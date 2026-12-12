@@ -1597,3 +1597,64 @@ body.no-shadows .logo-mark {
 .logo-dot-2 {
   fill: var(--accent-2);
 }
+
+/* ---------- "‹ Menu" back button (top left on every page) ---------- */
+.back-btn {
+  height: 44px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.back-btn:active {
+  background: var(--surface-2);
+}
+.back-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Title bars: three columns so the title stays centred no matter how wide
+   the "Menu" button or the right-hand item is. */
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.topbar > :first-child {
+  justify-self: start;
+}
+.topbar > :last-child {
+  justify-self: end;
+}
+.topbar h2 {
+  min-width: 0;
+}
+
+/* very narrow windows (smaller than an iPhone 5): keep the arrow, drop the word */
+@media (max-width: 319px) {
+  .back-btn span {
+    display: none;
+  }
+}
+
+/* iPhone 5/SE-1 width: slimmer level arrows so "‹ Menu" still fits */
+@media (max-width: 360px) {
+  .level-nav .icon-btn {
+    width: 34px;
+  }
+  .level-nav h2 {
+    min-width: 76px;
+  }
+  /* let the middle column shrink instead of overlapping the Menu button */
+  .play-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}

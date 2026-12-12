@@ -170,6 +170,12 @@ All in `js/config.js` → `FEATURES`:
 - Icons, the preview image and install screenshots are rendered from
   `tools/brand/` by `python3 tools/make-images.py`.
 - Service workers only run over HTTPS (or localhost).
+- The installed app opens **full screen** (`"display": "fullscreen"` in the
+  manifest). Chrome on Android colours its navigation bar from the manifest's
+  single `theme_color`, which can't follow the in-game theme, so full screen
+  hides that bar instead (swipe up from the bottom edge to show it). Desktop
+  browsers treat this as a normal app window. Already-installed copies pick up
+  the change when Chrome refreshes the app, or straight away after reinstalling.
 
 ## Screen sizes
 
