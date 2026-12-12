@@ -328,6 +328,14 @@ body.no-shadows .logo-mark {
 .footer a:hover {
   color: var(--accent);
 }
+.footer-links {
+  display: flex;
+  gap: 16px;
+}
+.update-result a {
+  color: var(--accent);
+  font-weight: 700;
+}
 
 /* ---------- play screen ---------- */
 .play-topbar {

@@ -48,6 +48,7 @@ const SHELL = [
     'scores',
     'storage',
     'themes',
+    'updates',
     'wheel',
   ].map((f) => `js/${f}.js`),
   'data/levels/index.json',

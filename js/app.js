@@ -12,6 +12,7 @@ import { Sound } from './audio.js';
 import { Wallet, Found, Stats, Backup } from './progress.js';
 import { Game } from './game.js';
 import { Native } from './native.js';
+import { checkForUpdate } from './updates.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionary', 'options', 'leaderboard'];
@@ -662,6 +663,33 @@ $('btn-reset').addEventListener('click', async () => {
   Store.set('settings', settings);
   location.hash = '#/menu';
   location.reload();
+});
+
+// check for updates (asks GitHub for the newest release)
+$('btn-update').addEventListener('click', async () => {
+  const out = $('update-result');
+  const btn = $('btn-update');
+  out.hidden = false;
+  out.textContent = 'Checking…';
+  btn.disabled = true;
+  try {
+    const r = await checkForUpdate();
+    if (r.status === 'current') {
+      out.textContent = `You have the latest version (v${CONFIG.VERSION}).`;
+    } else {
+      out.textContent = `Version ${r.tag} is available. `;
+      const a = document.createElement('a');
+      a.href = r.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = r.label;
+      out.appendChild(a);
+    }
+  } catch (err) {
+    out.textContent = `Couldn't check for updates: ${err.message}.`;
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 // backup

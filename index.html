@@ -349,12 +349,20 @@
             <input type="file" id="import-file" accept=".json,.txt,application/json,text/plain" hidden />
           </div>
           <div class="card">
+            <h3>Updates</h3>
+            <button class="btn" id="btn-update">Check for updates</button>
+            <p class="muted small update-result" id="update-result" aria-live="polite" hidden></p>
+          </div>
+          <div class="card">
             <button class="btn btn-danger" id="btn-reset">Reset progress and scores</button>
           </div>
         </div>
         <footer class="footer">
           <span class="muted small" id="version-label"></span>
-          <a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>
+          <span class="footer-links">
+            <a href="https://github.com/dannyhand/Lettersphere" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>
+          </span>
         </footer>
       </section>
 

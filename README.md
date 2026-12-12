@@ -53,6 +53,7 @@ js/
   daily.js            puzzle of the day (off — structure only)
   leaderboard.js      online leaderboard (off — structure only)
   native.js           Android app (Capacitor) glue; does nothing in a browser
+  updates.js          "Check for updates" in Options (newest GitHub release)
 data/
   levels/index.json   list of level packs
   levels/pack-001.json levels 1–50, one level per line
