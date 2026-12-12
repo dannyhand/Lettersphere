@@ -1,134 +1,215 @@
-// The six color schemes. Add a theme by adding an entry here — Options builds
-// its picker from this list.
+// The color schemes, grouped light / semi-dark / dark. Add a theme by adding an
+// entry here — Options builds its picker from this list, grouped by `mode`.
+//
+// Each var becomes a CSS custom property (--bg, --surface, ...):
+//   bg          page background            surface     cards, wheel, buttons
+//   surface-2   borders, inactive bits     text/muted  main / secondary text
+//   accent      main color (found cells, selected letters)
+//   accent-text text drawn on accent       accent-2    hint button, stars
+//   cell-empty  unsolved crossword squares cell-filled / cell-text  solved squares
+//   wheel-bg / wheel-letter               the letter circle
+//   shadow-color  "r, g, b" used for soft shadows
+
+// Short builder so each theme fits in a few lines.
+function theme(id, name, mode, c) {
+  return {
+    id,
+    name,
+    mode,
+    vars: {
+      bg: c.bg,
+      surface: c.surface,
+      'surface-2': c.surface2,
+      text: c.text,
+      muted: c.muted,
+      accent: c.accent,
+      'accent-text': c.accentText,
+      'accent-2': c.accent2,
+      'cell-empty': c.cellEmpty ?? c.surface2,
+      'cell-filled': c.cellFilled ?? c.accent,
+      'cell-text': c.cellText ?? c.accentText,
+      'wheel-bg': c.wheelBg ?? c.surface,
+      'wheel-letter': c.wheelLetter ?? c.text,
+      'shadow-color': c.shadow ?? '0, 0, 0',
+    },
+  };
+}
+
+export const MODES = [
+  { id: 'light', label: 'Light' },
+  { id: 'semi', label: 'Semi-dark' },
+  { id: 'dark', label: 'Dark' },
+];
+
 export const THEMES = [
-  // ---- light ----
-  {
-    id: 'daylight',
-    name: 'Daylight',
-    mode: 'light',
-    vars: {
-      bg: '#f4f6fb',
-      surface: '#ffffff',
-      'surface-2': '#e6ebf4',
-      text: '#1c2333',
-      muted: '#6b7489',
-      accent: '#3d6df2',
-      'accent-text': '#ffffff',
-      'accent-2': '#ffb020',
-      'cell-empty': '#dde4f0',
-      'cell-filled': '#3d6df2',
-      'cell-text': '#ffffff',
-      'wheel-bg': '#ffffff',
-      'wheel-letter': '#1c2333',
-      'shadow-color': '28, 35, 51',
-    },
-  },
-  {
-    id: 'mint',
-    name: 'Mint',
-    mode: 'light',
-    vars: {
-      bg: '#eef7f3',
-      surface: '#ffffff',
-      'surface-2': '#dcefe6',
-      text: '#15302a',
-      muted: '#5f7a72',
-      accent: '#10a37f',
-      'accent-text': '#ffffff',
-      'accent-2': '#ffc94d',
-      'cell-empty': '#d3e9df',
-      'cell-filled': '#10a37f',
-      'cell-text': '#ffffff',
-      'wheel-bg': '#ffffff',
-      'wheel-letter': '#15302a',
-      'shadow-color': '21, 48, 42',
-    },
-  },
-  {
-    id: 'coral',
-    name: 'Coral',
-    mode: 'light',
-    vars: {
-      bg: '#fdf3ee',
-      surface: '#ffffff',
-      'surface-2': '#f6e1d7',
-      text: '#3a1f17',
-      muted: '#8a6a5f',
-      accent: '#ef5d4f',
-      'accent-text': '#ffffff',
-      'accent-2': '#2fb5a8',
-      'cell-empty': '#f3ddd2',
-      'cell-filled': '#ef5d4f',
-      'cell-text': '#ffffff',
-      'wheel-bg': '#ffffff',
-      'wheel-letter': '#3a1f17',
-      'shadow-color': '58, 31, 23',
-    },
-  },
-  // ---- dark ----
-  {
-    id: 'midnight',
-    name: 'Midnight',
-    mode: 'dark',
-    vars: {
-      bg: '#0f1626',
-      surface: '#1a2338',
-      'surface-2': '#27324c',
-      text: '#eef2fb',
-      muted: '#8f9ab3',
-      accent: '#5d8bff',
-      'accent-text': '#ffffff',
-      'accent-2': '#ffc145',
-      'cell-empty': '#243049',
-      'cell-filled': '#5d8bff',
-      'cell-text': '#ffffff',
-      'wheel-bg': '#1a2338',
-      'wheel-letter': '#eef2fb',
-      'shadow-color': '0, 0, 0',
-    },
-  },
-  {
-    id: 'graphite',
-    name: 'Graphite',
-    mode: 'dark',
-    vars: {
-      bg: '#161618',
-      surface: '#232326',
-      'surface-2': '#323236',
-      text: '#f2f2f0',
-      muted: '#9a9a96',
-      accent: '#f5b13d',
-      'accent-text': '#1b1b1b',
-      'accent-2': '#4fc3a1',
-      'cell-empty': '#2d2d31',
-      'cell-filled': '#f5b13d',
-      'cell-text': '#1b1b1b',
-      'wheel-bg': '#232326',
-      'wheel-letter': '#f2f2f0',
-      'shadow-color': '0, 0, 0',
-    },
-  },
-  {
-    id: 'plum',
-    name: 'Plum',
-    mode: 'dark',
-    vars: {
-      bg: '#1b1324',
-      surface: '#271c34',
-      'surface-2': '#362849',
-      text: '#f4eefb',
-      muted: '#a596b8',
-      accent: '#c27dff',
-      'accent-text': '#1b1324',
-      'accent-2': '#ff8fab',
-      'cell-empty': '#33264a',
-      'cell-filled': '#c27dff',
-      'cell-text': '#1b1324',
-      'wheel-bg': '#271c34',
-      'wheel-letter': '#f4eefb',
-      'shadow-color': '0, 0, 0',
-    },
-  },
+  // ---------------- light ----------------
+  theme('daylight', 'Daylight', 'light', {
+    bg: '#f4f6fb',
+    surface: '#ffffff',
+    surface2: '#e6ebf4',
+    text: '#1c2333',
+    muted: '#6b7489',
+    accent: '#3d6df2',
+    accentText: '#ffffff',
+    accent2: '#ffb020',
+    cellEmpty: '#dde4f0',
+    shadow: '28, 35, 51',
+  }),
+  theme('mint', 'Mint', 'light', {
+    bg: '#eef7f3',
+    surface: '#ffffff',
+    surface2: '#dcefe6',
+    text: '#15302a',
+    muted: '#5f7a72',
+    accent: '#10a37f',
+    accentText: '#ffffff',
+    accent2: '#ffc94d',
+    cellEmpty: '#d3e9df',
+    shadow: '21, 48, 42',
+  }),
+  theme('coral', 'Coral', 'light', {
+    bg: '#fdf3ee',
+    surface: '#ffffff',
+    surface2: '#f6e1d7',
+    text: '#3a1f17',
+    muted: '#8a6a5f',
+    accent: '#ef5d4f',
+    accentText: '#ffffff',
+    accent2: '#2fb5a8',
+    cellEmpty: '#f3ddd2',
+    shadow: '58, 31, 23',
+  }),
+
+  // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
+  theme('dusk', 'Dusk', 'semi', {
+    bg: '#3b4660',
+    surface: '#4a5672',
+    surface2: '#5a6784',
+    text: '#f3f5fa',
+    muted: '#bcc5d8',
+    accent: '#8fb0ff',
+    accentText: '#18203a',
+    accent2: '#ffcf5c',
+  }),
+  theme('sage', 'Sage', 'semi', {
+    bg: '#3e5148',
+    surface: '#4c6156',
+    surface2: '#5b7165',
+    text: '#f1f6f2',
+    muted: '#bacbc1',
+    accent: '#8fdcb4',
+    accentText: '#13291c',
+    accent2: '#f6c26b',
+  }),
+  theme('clay', 'Clay', 'semi', {
+    bg: '#5a4440',
+    surface: '#6a524d',
+    surface2: '#7a615b',
+    text: '#fbf2ee',
+    muted: '#dbc3ba',
+    accent: '#ffab91',
+    accentText: '#3a1f17',
+    accent2: '#8fd3c7',
+  }),
+  theme('lilac', 'Lilac', 'semi', {
+    bg: '#4a4462',
+    surface: '#585174',
+    surface2: '#686185',
+    text: '#f5f2fb',
+    muted: '#c7c0da',
+    accent: '#c6adff',
+    accentText: '#231b36',
+    accent2: '#ffd27a',
+  }),
+  theme('lagoon', 'Lagoon', 'semi', {
+    bg: '#2e5157',
+    surface: '#3a6066',
+    surface2: '#486f75',
+    text: '#eefaf9',
+    muted: '#b4d1d2',
+    accent: '#7fe0d8',
+    accentText: '#0f2d2b',
+    accent2: '#ffb38a',
+  }),
+  theme('stone', 'Stone', 'semi', {
+    bg: '#4a4743',
+    surface: '#58554f',
+    surface2: '#68645d',
+    text: '#f5f3ef',
+    muted: '#c8c3ba',
+    accent: '#f2c46d',
+    accentText: '#2a2418',
+    accent2: '#9ec7f2',
+  }),
+
+  // ---------------- dark ----------------
+  theme('midnight', 'Midnight', 'dark', {
+    bg: '#0f1626',
+    surface: '#1a2338',
+    surface2: '#27324c',
+    text: '#eef2fb',
+    muted: '#8f9ab3',
+    accent: '#5d8bff',
+    accentText: '#ffffff',
+    accent2: '#ffc145',
+    cellEmpty: '#243049',
+  }),
+  theme('graphite', 'Graphite', 'dark', {
+    bg: '#161618',
+    surface: '#232326',
+    surface2: '#323236',
+    text: '#f2f2f0',
+    muted: '#9a9a96',
+    accent: '#f5b13d',
+    accentText: '#1b1b1b',
+    accent2: '#4fc3a1',
+    cellEmpty: '#2d2d31',
+  }),
+  theme('plum', 'Plum', 'dark', {
+    bg: '#1b1324',
+    surface: '#271c34',
+    surface2: '#362849',
+    text: '#f4eefb',
+    muted: '#a596b8',
+    accent: '#c27dff',
+    accentText: '#1b1324',
+    accent2: '#ff8fab',
+    cellEmpty: '#33264a',
+  }),
+  theme('forest', 'Forest', 'dark', {
+    bg: '#0e1914',
+    surface: '#182820',
+    surface2: '#24382d',
+    text: '#e9f5ee',
+    muted: '#8fa99a',
+    accent: '#3ecf8e',
+    accentText: '#08170f',
+    accent2: '#ffcf5c',
+    cellEmpty: '#20332a',
+  }),
+  theme('ember', 'Ember', 'dark', {
+    bg: '#1a1210',
+    surface: '#2a1d19',
+    surface2: '#3b2b25',
+    text: '#fbefe9',
+    muted: '#b39b91',
+    accent: '#ff7a45',
+    accentText: '#1a1210',
+    accent2: '#ffd166',
+    cellEmpty: '#35261f',
+  }),
+  // pure black background saves battery on OLED phone screens
+  theme('noir', 'Noir', 'dark', {
+    bg: '#000000',
+    surface: '#121212',
+    surface2: '#232323',
+    text: '#ffffff',
+    muted: '#9a9a9a',
+    accent: '#4dd0e1',
+    accentText: '#00171a',
+    accent2: '#ffd54f',
+    cellEmpty: '#1c1c1c',
+  }),
 ];
 
 export function getTheme(id) {
@@ -139,7 +220,8 @@ export function applyTheme(id) {
   const theme = getTheme(id);
   const root = document.documentElement;
   for (const [k, v] of Object.entries(theme.vars)) root.style.setProperty('--' + k, v);
-  root.style.colorScheme = theme.mode;
+  // semi-dark themes have light text, so browser widgets (scrollbars, inputs) go dark too
+  root.style.colorScheme = theme.mode === 'light' ? 'light' : 'dark';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.vars.bg);
   return theme;
 }

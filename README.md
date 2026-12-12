@@ -114,6 +114,7 @@ word.
 
 ## Other pages
 
+- **Themes**: 15 color schemes — 3 light, 6 semi-dark (mid-tone tinted), 6 dark — in `js/themes.js`.
 - **Play**: Prev/Next arrows beside the level number (Next unlocks once the level
   is beaten), and Restart (top right) for a fresh timer. Changing level after
   finding a word asks first; progress on the old level is kept.
@@ -151,6 +152,32 @@ All in `js/config.js` → `FEATURES`:
 - `dailyPuzzle` — see `data/daily/README.md` and `js/daily.js`
 - `onlineLeaderboard` — set `ENDPOINT` in `js/leaderboard.js`
 - `levelMinWordLength` — raises the 3-letter minimum by level using `MIN_WORD_LENGTH_SCHEDULE`
+
+## Install, offline and link previews (PWA)
+
+- `manifest.webmanifest` + `icons/` make it installable ("Add to Home screen" /
+  the install button in Chrome on Android, ChromeOS, Windows and Mac).
+- `sw.js` (service worker) caches the game so it runs offline: the app files,
+  every level pack and the 3–7 letter word lists right away, then the 8–12
+  letter lists in the background. When `CONFIG.VERSION` changes, the new
+  version installs in the background and loads the next time the main menu is
+  shown. **Bump the version on every release.**
+- Link previews (Facebook, Messenger, WhatsApp, iMessage, Google Messages,
+  Discord, X, Slack…) use the Open Graph / Twitter tags in `index.html` and
+  `icons/og-image.png` (1200×630). These need an absolute URL — they're set to
+  `https://dannyhand.us/lettersphere/`; if the game lives elsewhere, find and
+  replace that URL in `index.html`.
+- Icons, the preview image and install screenshots are rendered from
+  `tools/brand/` by `python3 tools/make-images.py`.
+- Service workers only run over HTTPS (or localhost).
+
+## Screen sizes
+
+The layout scales with the window, no setting needed: portrait phones (crossword
+over the wheel, from iPhone 5 / SE up), landscape phones, tablets, laptops and
+Chromebooks (crossword beside the wheel), unfolded foldables, and small pop-out /
+split-screen windows (preview floats over the grid, buttons stack beside the
+wheel). See the "Responsive layout" section at the end of `css/style.css`.
 
 ## Code style
 

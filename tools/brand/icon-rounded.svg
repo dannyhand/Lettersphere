@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- background: rounded square -->
+  <rect width="512" height="512" rx="112" fill="#3d6df2"/>
+  <!-- the letter wheel; content stays inside the 80% maskable safe zone -->
+  <circle cx="256" cy="256" r="150" fill="#ffffff"/>
+  <!-- a swipe path through three letters -->
+  <polyline points="256,166 334,301 178,301" fill="none" stroke="#3d6df2" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity="0.45"/>
+  <circle cx="256" cy="166" r="32" fill="#3d6df2"/>
+  <circle cx="334" cy="301" r="32" fill="#3d6df2"/>
+  <circle cx="178" cy="301" r="32" fill="#ffb020"/>
+</svg>

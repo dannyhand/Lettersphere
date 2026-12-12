@@ -3,7 +3,9 @@
 // free of browser-only globals.
 
 export const CONFIG = {
-  VERSION: '0.2.1',
+  // Bump on every release: it busts caches for data files and installs a new
+  // service worker (offline copy) for everyone.
+  VERSION: '0.2.2',
 
   // Shortest word the game accepts (crossword answers and bonus words).
   MIN_WORD_LENGTH: 3,

@@ -62,7 +62,7 @@ export class Board {
     const w = this.area.clientWidth - 28;
     const h = this.area.clientHeight - 16;
     if (w <= 0 || h <= 0) return;
-    const size = Math.floor(Math.min(w / (cols + (cols - 1) * 0.12), h / (rows + (rows - 1) * 0.12), 58));
+    const size = Math.floor(Math.min(w / (cols + (cols - 1) * 0.12), h / (rows + (rows - 1) * 0.12), 64));
     this.el.style.setProperty('--cell', size + 'px');
     this.el.style.setProperty('--gap', Math.max(2, Math.round(size * 0.12)) + 'px');
   }

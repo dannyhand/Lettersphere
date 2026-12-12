@@ -1,7 +1,7 @@
 // Lettersphere — app shell: screens, menu, level select, scores, stats, dictionary, options.
 import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
 import { Store, Settings } from './storage.js';
-import { THEMES, applyTheme } from './themes.js';
+import { THEMES, MODES, applyTheme } from './themes.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions } from './definitions.js';
@@ -252,6 +252,10 @@ document.addEventListener('click', (e) => {
 
 // ---------------- menu ----------------
 function renderMenu() {
+  if (updateReady) {
+    location.reload(); // a new version was installed while playing
+    return;
+  }
   const n = currentLevel();
   const total = Levels.total();
   $('menu-level-label').textContent = total && n > total ? 'All levels complete' : `Level ${n}`;
@@ -596,10 +600,16 @@ $('dict-more').addEventListener('click', () => dictSearch(true));
 // ---------------- options ----------------
 function renderOptions() {
   const current = Settings.get('theme');
-  for (const mode of ['light', 'dark']) {
-    const grid = $(`themes-${mode}`);
-    grid.innerHTML = '';
-    for (const t of THEMES.filter((x) => x.mode === mode)) {
+  const groups = $('theme-groups');
+  groups.innerHTML = '';
+  for (const mode of MODES) {
+    const label = document.createElement('p');
+    label.className = 'label';
+    label.textContent = mode.label;
+    const grid = document.createElement('div');
+    grid.className = 'theme-grid';
+    groups.append(label, grid);
+    for (const t of THEMES.filter((x) => x.mode === mode.id)) {
       const b = document.createElement('button');
       b.className = 'theme-swatch' + (t.id === current ? ' on' : '');
       b.style.background = t.vars.bg;
@@ -707,5 +717,29 @@ Levels.init()
     show('menu');
     toast("Couldn't load the levels — check your connection");
   });
+// ---------------- offline / install (PWA) ----------------
+// sw.js caches the game so it runs offline and can be installed as an app.
+// When a new version is published, the new worker takes over in the
+// background; the page reloads itself the next time the main menu is shown,
+// so nobody gets reloaded in the middle of a level.
+let updateReady = false;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const hadWorker = !!navigator.serviceWorker.controller; // false on the very first visit
+  navigator.serviceWorker
+    .register(`sw.js?v=${CONFIG.VERSION}`)
+    .then(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      // once things are quiet, fetch the big word lists for offline play
+      const warm = () => reg.active?.postMessage('warm');
+      'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 5000 }) : setTimeout(warm, 3000);
+    })
+    .catch(() => {}); // e.g. private browsing: the game still works online
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadWorker) return; // first install, nothing to reload
+    updateReady = true;
+    if (document.querySelector('[data-screen="menu"].active')) location.reload();
+  });
+}
+
 // Warm up the short word lists so the first level starts instantly.
 Dictionary.ensure(6);
