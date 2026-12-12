@@ -41,13 +41,15 @@ python3 -m http.server
 ```
 index.html            all screens (menu, play, scores, dictionary, options, name)
 css/style.css         flat styling; colors come from CSS variables
+css/backgrounds.css   animations for the theme backgrounds
 js/
   app.js              screens/routing, menu, scores, dictionary, options
   game.js             a level in play: timer, hints, bonus words, saving progress
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 6 color schemes
+  themes.js           the 18 color schemes
+  backgrounds.js      an animated geometric background for each theme (CSS + SVG)
   levels.js           loads data/levels/
   dictionary.js       loads data/words/
   scores.js           local scores per level
@@ -64,7 +66,7 @@ data/
   levels/pack-001.json levels 1–50, one level per line
   words/words-NN.txt  every accepted word, one file per length (3–12)
   definitions/        Wiktionary definitions, one file per first two letters (CC BY-SA)
-  daily/daily.json    366 Puzzle of the Day puzzles (15 letters)
+  daily/daily.json    366 Puzzle of the Day puzzles (10 letters)
 audio/                future: .wav sound effects
 tools/                word list and level generators (Node/Python, not served)
 ```
@@ -184,6 +186,14 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 
 - **Themes**: 18 color schemes — 3 light, 6 semi-dark, 6 dark, and High contrast,
   Monochrome and Neon — in `js/themes.js`.
+- **Backgrounds**: every theme except High contrast and Monochrome has its own
+  slowly moving geometric background (floating circles, waves, orbits, a
+  honeycomb, isometric cubes, a starfield, a blueprint grid, pine ridges with
+  fireflies, rising sparks, a synthwave sun and grid…), drawn from CSS shapes
+  and inline SVG in `js/backgrounds.js` — no image files. Colors come from the
+  theme, only movement and fading are animated (cheap for phones), and a soft
+  veil keeps it quiet behind the crossword and the top bar. Options → Animated
+  background turns it off; it holds still if the device asks for reduced motion.
 - **Share**: on the win card and Scores page — "Lettersphere #212 · ★11 · 1:43"
   (daily: "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4"), via the share sheet
   or copied to the clipboard.

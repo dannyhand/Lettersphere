@@ -24,6 +24,7 @@ const SHELL = [
   'index.html',
   'manifest.webmanifest',
   'css/style.css',
+  'css/backgrounds.css',
   'icon.svg',
   'favicon.ico',
   'icons/favicon-32.png',
@@ -35,6 +36,7 @@ const SHELL = [
   ...[
     'app',
     'audio',
+    'backgrounds',
     'board',
     'config',
     'daily',

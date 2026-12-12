@@ -1,0 +1,506 @@
+/* Animated theme backgrounds (built by js/backgrounds.js).
+   Only transform and opacity animate, so phones can run them on the graphics
+   chip without repainting. Durations are long so the motion stays calm. */
+
+#bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+#app {
+  z-index: 1; /* everything sits above the background */
+}
+#bg > * {
+  position: absolute;
+}
+#bg svg {
+  display: block;
+  overflow: visible;
+  /* undo the icon defaults in style.css (svg { stroke: currentColor ... }) */
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+}
+.bg-shape,
+.bg-orbit,
+.bg-center,
+.bg-wave,
+.bg-pan,
+.bg-drift {
+  will-change: transform;
+}
+.bg-shape > svg,
+.bg-orbit > svg,
+.bg-center svg,
+.bg-wave > svg,
+.bg-drift > svg {
+  width: 100%;
+  height: 100%;
+}
+.bg-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- shared motions ---------- */
+.bg-float {
+  animation: bg-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bg-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.bg-spin {
+  animation: bg-spin var(--d) linear var(--delay, 0s) infinite;
+}
+.bg-spin-rev {
+  animation: bg-spin var(--d) linear var(--delay, 0s) infinite reverse;
+}
+@keyframes bg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bg-pulse {
+  opacity: 0;
+  animation: bg-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bg-pulse {
+  50% {
+    opacity: var(--o);
+  }
+}
+
+/* patterns that glide by exactly one tile, so the loop is seamless */
+.bg-pan {
+  inset: 0;
+  animation: bg-pan var(--d) linear infinite;
+}
+.bg-pan > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+@keyframes bg-pan {
+  to {
+    transform: translate(var(--px), var(--py));
+  }
+}
+
+/* strips drawn twice side by side, slid by half their width */
+.bg-wave {
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 46%;
+  animation: bg-slide var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bg-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- per-design pieces ---------- */
+.bg-orbit {
+  left: 50%;
+  top: 62%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+}
+
+.bg-center {
+  left: 50%;
+  top: 46%;
+  width: 130vmax;
+  height: 130vmax;
+  margin: -65vmax 0 0 -65vmax;
+}
+.bg-breathe {
+  width: 100%;
+  height: 100%;
+  animation: bg-breathe var(--d) ease-in-out infinite alternate;
+}
+@keyframes bg-breathe {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.bg-sway {
+  transform: rotate(var(--rot));
+  animation: bg-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bg-sway {
+  from {
+    transform: rotate(calc(var(--rot) - var(--swing))) translateY(-1.5vmin);
+  }
+  to {
+    transform: rotate(calc(var(--rot) + var(--swing))) translateY(1.5vmin);
+  }
+}
+
+.bg-ripple {
+  border: 2px solid;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.05);
+  animation: bg-ripple var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes bg-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.05);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.bg-twinkle {
+  animation: bg-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bg-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.bg-shoot {
+  top: 14%;
+  left: -30%;
+  width: 26vmin;
+  height: 1.5px;
+  opacity: 0;
+  animation: bg-shoot var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bg-shoot {
+  0%,
+  90% {
+    transform: translate(0, 0) rotate(20deg);
+    opacity: 0;
+  }
+  92% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(150vw, 55vw) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+.bg-sweep {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  animation: bg-sweep var(--d) ease-in-out infinite;
+}
+@keyframes bg-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+
+.bg-firefly {
+  animation: bg-firefly var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bg-firefly {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0.15;
+  }
+}
+
+.bg-glow {
+  inset: 0;
+}
+.bg-rise {
+  opacity: 0;
+  animation: bg-rise var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bg-rise {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  70% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate(var(--sway), -118vh) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+.bg-drift {
+  inset: -10%;
+  animation: bg-drift var(--d) ease-in-out infinite alternate;
+}
+@keyframes bg-drift {
+  to {
+    transform: translateX(6%);
+  }
+}
+
+/* ---------- Neon: synthwave sun + grid floor ---------- */
+.bg-neon-sun {
+  left: 50%;
+  bottom: 43%;
+  width: 44vmin;
+  height: 44vmin;
+  margin-left: -22vmin;
+  border-radius: 50%;
+  background: linear-gradient(#ffd319, #ff8c1a 38%, #ff2bd6 78%);
+  opacity: 0.38;
+  /* the classic horizontal cut-outs across the lower half */
+  -webkit-mask-image: linear-gradient(
+    #000 52%,
+    transparent 52% 56%,
+    #000 56% 64%,
+    transparent 64% 69%,
+    #000 69% 76%,
+    transparent 76% 82%,
+    #000 82% 88%,
+    transparent 88% 95%,
+    #000 95%
+  );
+  mask-image: linear-gradient(
+    #000 52%,
+    transparent 52% 56%,
+    #000 56% 64%,
+    transparent 64% 69%,
+    #000 69% 76%,
+    transparent 76% 82%,
+    #000 82% 88%,
+    transparent 88% 95%,
+    #000 95%
+  );
+  animation: bg-sun 9s ease-in-out infinite alternate;
+}
+@keyframes bg-sun {
+  to {
+    opacity: 0.48;
+    transform: translateY(-0.8vmin);
+  }
+}
+.bg-neon-horizon {
+  left: 0;
+  right: 0;
+  top: 57%;
+  height: 2px;
+  background: #ff2bd6;
+  box-shadow: 0 0 14px 3px rgba(255, 43, 214, 0.55);
+  opacity: 0.55;
+}
+.bg-neon-floor {
+  left: 0;
+  right: 0;
+  top: 57%;
+  bottom: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--bg), color-mix(in srgb, #ff2bd6 12%, var(--bg)));
+  /* the grid fades in below the horizon */
+  -webkit-mask-image: linear-gradient(transparent 12%, #000 45%);
+  mask-image: linear-gradient(transparent 12%, #000 45%);
+}
+/* Cross lines rolling toward you. Each row is a full-height box whose top edge
+   draws the line; moving the box down by y% puts the line y% down the floor.
+   In perspective a line at depth d sits at 100/d % (d = 8 at the horizon end,
+   d = 1 at the bottom of the screen), so the keyframes below follow
+   y = 100 / (8 - 7t): slow far away, faster as it comes close. 20 rows share
+   one 120s animation, each 6s behind the next, so they stay evenly spaced. */
+.bg-neon-row {
+  position: absolute;
+  inset: 0;
+  border-top: 1.5px solid rgba(33, 230, 255, 0.3);
+  transform: translateY(var(--y));
+  will-change: transform;
+  animation: bg-row var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bg-row {
+  0% {
+    transform: translateY(12.5%);
+  }
+  5% {
+    transform: translateY(13.07%);
+  }
+  10% {
+    transform: translateY(13.7%);
+  }
+  15% {
+    transform: translateY(14.39%);
+  }
+  20% {
+    transform: translateY(15.15%);
+  }
+  25% {
+    transform: translateY(16%);
+  }
+  30% {
+    transform: translateY(16.95%);
+  }
+  35% {
+    transform: translateY(18.02%);
+  }
+  40% {
+    transform: translateY(19.23%);
+  }
+  45% {
+    transform: translateY(20.62%);
+  }
+  50% {
+    transform: translateY(22.22%);
+  }
+  55% {
+    transform: translateY(24.1%);
+  }
+  60% {
+    transform: translateY(26.32%);
+  }
+  65% {
+    transform: translateY(28.99%);
+  }
+  70% {
+    transform: translateY(32.26%);
+  }
+  75% {
+    transform: translateY(36.36%);
+  }
+  80% {
+    transform: translateY(41.67%);
+  }
+  82% {
+    transform: translateY(44.25%);
+  }
+  84% {
+    transform: translateY(47.17%);
+  }
+  86% {
+    transform: translateY(50.51%);
+  }
+  88% {
+    transform: translateY(54.35%);
+  }
+  90% {
+    transform: translateY(58.82%);
+  }
+  92% {
+    transform: translateY(64.1%);
+  }
+  94% {
+    transform: translateY(70.42%);
+  }
+  96% {
+    transform: translateY(78.12%);
+  }
+  98% {
+    transform: translateY(87.72%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Landscape (wheel beside the crossword): lower the horizon. */
+@media (min-aspect-ratio: 6/5) {
+  .bg-neon-sun {
+    bottom: 30%;
+    width: 40vmin;
+    height: 40vmin;
+    margin-left: -20vmin;
+  }
+  .bg-neon-horizon,
+  .bg-neon-floor {
+    top: 70%;
+  }
+}
+
+/* ---------- keep the background quiet where people read ---------- */
+/* a soft veil behind the crossword, and behind the top bar + stats row */
+body.bg-on .board {
+  position: relative;
+}
+body.bg-on .board::before {
+  /* sized to the crossword itself; its edges fade out over 56px on every side
+     (two gradient masks multiplied together), so there's no visible box */
+  content: '';
+  position: absolute;
+  inset: -56px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  --fade-x: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  --fade-y: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  -webkit-mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+body.bg-on .play-topbar {
+  background: linear-gradient(
+    color-mix(in srgb, var(--bg) 92%, transparent),
+    color-mix(in srgb, var(--bg) 80%, transparent)
+  );
+}
+body.bg-on .screen[data-screen='play'] .stats {
+  background: linear-gradient(color-mix(in srgb, var(--bg) 80%, transparent), transparent);
+}
+
+/* Reduced motion: the background stays, perfectly still. Pieces that only
+   appear while animating get a fixed resting state instead (--rs, 0-1). */
+@media (prefers-reduced-motion: reduce) {
+  #bg * {
+    animation: none !important;
+  }
+  #bg .bg-ripple {
+    opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
+    transform: translate(-50%, -50%) scale(var(--rs, 0.5));
+  }
+  #bg .bg-pulse {
+    opacity: calc(var(--o) * var(--rs, 0.5));
+  }
+  #bg .bg-rise {
+    opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
+    transform: translate(calc(var(--sway) * var(--rs, 0.5)), calc(var(--rs, 0.5) * -105vh));
+  }
+  #bg .bg-twinkle,
+  #bg .bg-firefly {
+    opacity: 0.45;
+  }
+  #bg .bg-neon-row {
+    transform: translateY(var(--y));
+  }
+}

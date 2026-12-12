@@ -1087,6 +1087,16 @@ body.no-shadows .logo-mark {
 .switch:checked::after {
   left: 23px;
 }
+.switch:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.switch-note {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

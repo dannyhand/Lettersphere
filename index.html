@@ -55,8 +55,11 @@
     <meta name="twitter:image:alt" content="Lettersphere: a crossword above a circle of letters" />
 
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/backgrounds.css" />
   </head>
   <body>
+    <!-- animated theme background, drawn by js/backgrounds.js -->
+    <div id="bg" aria-hidden="true"></div>
     <div id="app">
       <!-- ============ MAIN MENU ============ -->
       <section class="screen" data-screen="menu">
@@ -347,6 +350,13 @@
             <div id="theme-groups"></div>
           </div>
           <div class="card">
+            <label class="switch-row">
+              <span
+                >Animated background
+                <small class="switch-note" id="opt-bg-note" hidden>None for this color scheme</small></span
+              >
+              <input type="checkbox" id="opt-bg" class="switch" />
+            </label>
             <label class="switch-row">
               <span>Shadows</span>
               <input type="checkbox" id="opt-shadows" class="switch" />

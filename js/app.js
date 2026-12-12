@@ -1,7 +1,7 @@
 // Lettersphere — app shell: screens, menu, level select, scores, stats, dictionary, options.
 import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
 import { Store, Settings } from './storage.js';
-import { THEMES, MODES, applyTheme } from './themes.js';
+import { THEMES, MODES, applyTheme, getTheme } from './themes.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
@@ -14,6 +14,7 @@ import { Game } from './game.js';
 import { Native } from './native.js';
 import { checkForUpdate } from './updates.js';
 import { isNameBlocked } from './name-filter.js';
+import { Background } from './backgrounds.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionary', 'options', 'leaderboard'];
@@ -768,11 +769,16 @@ function renderOptions() {
       b.addEventListener('click', () => {
         Settings.set('theme', t.id);
         applyTheme(t.id);
+        drawBackground();
         renderOptions();
       });
       grid.appendChild(b);
     }
   }
+  const hasBg = Background.has(getTheme(current).id);
+  $('opt-bg').checked = Settings.get('backgrounds') !== false;
+  $('opt-bg').disabled = !hasBg; // High contrast and Monochrome have none
+  $('opt-bg-note').hidden = hasBg;
   $('opt-shadows').checked = Settings.get('shadows');
   $('opt-vibration-row').hidden = !Native.canVibrate;
   $('opt-vibration').checked = Settings.get('vibration') !== false;
@@ -795,6 +801,15 @@ function renderOptions() {
   }
 }
 
+/** Draw (or clear) the animated background for the current theme. */
+function drawBackground() {
+  const theme = getTheme(Settings.get('theme')).id; // same fallback as applyTheme
+  Background.render(theme, Settings.get('backgrounds') !== false);
+}
+$('opt-bg').addEventListener('change', (e) => {
+  Settings.set('backgrounds', e.target.checked);
+  drawBackground();
+});
 $('opt-shadows').addEventListener('change', (e) => {
   Settings.set('shadows', e.target.checked);
   document.body.classList.toggle('no-shadows', !e.target.checked);
@@ -915,6 +930,7 @@ $('import-file').addEventListener('change', async (e) => {
 
 // ---------------- boot ----------------
 applyTheme(Settings.get('theme'));
+drawBackground();
 document.body.classList.toggle('no-shadows', !Settings.get('shadows'));
 Sound.preload();
 Levels.init()
