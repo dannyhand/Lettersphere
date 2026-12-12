@@ -13,7 +13,7 @@ export const CONFIG = {
   // Each puzzle's shortest crossword answer sets its minimum word length:
   // if a puzzle has no 3-letter answers, 3-letter words are "locked" (shown
   // with a lock bubble and not accepted as bonus words), and so on. See
-  // lockedLengths() below. Daily puzzles use 5+ letter words only.
+  // lockedLengths() below. Daily puzzles (10 letters) use 5+ letter words only.
 
   // How many letters are in the circle, by level.
   // Levels 1-1500 are built (12 letters from 401 on). To add levels past the last built one, extend the
@@ -30,7 +30,7 @@ export const CONFIG = {
     { fromLevel: 401, letters: 12 },
   ],
 
-  MAX_LETTERS: 15, // longest word-list file (daily puzzles have 15 letters)
+  MAX_LETTERS: 12, // longest word-list file (no puzzle has more letters)
   MAX_LEVEL_LETTERS: 12, // most letters a numbered level (or challenge level) can have
 
   // ---- Challenge levels ----

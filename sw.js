@@ -7,7 +7,7 @@
 //   install   app shell (HTML, CSS, JS, icons), the level index, every level
 //             pack, and the 3-7 letter word lists (~0.3 MB gzipped) — enough to
 //             play levels 1-100 offline straight away.
-//   "warm"    the page asks for the 8-15 letter word lists after it loads, in
+//   "warm"    the page asks for the 8-12 letter word lists after it loads, in
 //             the background, so the big levels and the Dictionary work offline too.
 //   on use    anything else the game fetches (word definitions, a few KB per lookup).
 //
@@ -58,9 +58,7 @@ const SHELL = [
   'solutions/solutions.js',
 ];
 const SMALL_WORDS = [3, 4, 5, 6, 7].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
-const BIG_WORDS = [8, 9, 10, 11, 12, 13, 14, 15].map((n) =>
-  v(`data/words/words-${String(n).padStart(2, '0')}.txt`)
-);
+const BIG_WORDS = [8, 9, 10, 11, 12].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

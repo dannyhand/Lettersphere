@@ -396,7 +396,7 @@ function renderMenu() {
     const streak = Daily.streak();
     const fire = streak ? ` · 🔥 ${streak}-day streak` : '';
     $('menu-daily-label').textContent =
-      (Daily.isDone() ? 'Done today ✓' : '15 letters · new every day') + fire;
+      (Daily.isDone() ? 'Done today ✓' : '10 letters · new every day') + fire;
   }
   $('menu-leaderboard').hidden = !Leaderboard.enabled;
 }

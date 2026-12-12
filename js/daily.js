@@ -1,6 +1,6 @@
 // Puzzle of the Day + daily streaks.
 //
-// data/daily/daily.json holds 366 puzzles (15 letters, answers of 5+ letters).
+// data/daily/daily.json holds 366 puzzles (10 letters, answers of 5+ letters).
 // Day N of the year plays puzzle N, so everyone gets the same puzzle on the
 // same date; puzzle 366 is only reached on 31 December of a leap year.
 // Dates are the player's local date.

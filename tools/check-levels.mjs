@@ -18,6 +18,12 @@ for (const f of fs.readdirSync(path.join(ROOT, 'data', 'words'))) {
     if (w) dict.add(w);
 }
 
+const BONUS_ONLY = new Set(
+  fs
+    .readFileSync(path.join(ROOT, 'tools', 'bonus-only.txt'), 'utf8')
+    .split('\n')
+    .filter((s) => s && !s.startsWith('#'))
+);
 const problems = [];
 const bad = (lvl, msg) => problems.push(`level ${lvl.level}: ${msg}`);
 const levels = index.packs.flatMap((p) => JSON.parse(fs.readFileSync(path.join(DIR, p.file), 'utf8')).levels);
@@ -46,6 +52,7 @@ levels.forEach((lvl, i) => {
   const grid = {};
   for (const w of lvl.words) {
     if (!dict.has(w.word)) bad(lvl, `"${w.word}" not in dictionary`);
+    if (BONUS_ONLY.has(w.word)) bad(lvl, `"${w.word}" is bonus-only (slang/jargon), not an answer`);
     const left = { ...pool };
     for (const ch of w.word) if (!left[ch]--) bad(lvl, `"${w.word}" can't be made from ${lvl.letters}`);
     for (let k = 0; k < w.word.length; k++) {
@@ -68,7 +75,7 @@ if (fs.existsSync(dailyPath)) {
   daily.puzzles.forEach((p, i) => {
     dailyCount++;
     if (p.day !== i + 1) bad2(p, `expected day ${i + 1}`);
-    if (p.letters.length !== 15) bad2(p, `${p.letters.length} letters, expected 15`);
+    if (p.letters.length !== daily.letters) bad2(p, `${p.letters.length} letters, expected ${daily.letters}`);
     const key = [...p.letters].sort().join('');
     if (letterKeys.has(key)) bad2(p, `same letters as level/day ${letterKeys.get(key)}`);
     letterKeys.set(key, `day ${p.day}`);
@@ -78,6 +85,7 @@ if (fs.existsSync(dailyPath)) {
     for (const w of p.words) {
       if (w.word.length < daily.minWordLength) bad2(p, `"${w.word}" is shorter than ${daily.minWordLength}`);
       if (!dict.has(w.word)) bad2(p, `"${w.word}" not in dictionary`);
+      if (BONUS_ONLY.has(w.word)) bad2(p, `"${w.word}" is bonus-only (slang/jargon), not an answer`);
       const left = { ...pool };
       for (const ch of w.word) if (!left[ch]--) bad2(p, `"${w.word}" can't be made from ${p.letters}`);
       for (let k = 0; k < w.word.length; k++) {

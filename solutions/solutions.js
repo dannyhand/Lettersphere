@@ -32,7 +32,7 @@ async function open(n) {
   if (isDaily) {
     board.load(level);
     board.showAll();
-    $('title').textContent = `Daily puzzle ${level.day} · 15 letters`;
+    $('title').textContent = `Daily puzzle ${level.day} · ${level.letters.length} letters`;
     $('letters').innerHTML = [...level.letters].map((c) => `<span>${c}</span>`).join('');
     $('words').innerHTML = level.words
       .map((w) => w.word)

@@ -140,10 +140,10 @@ word.
 
 ## Puzzle of the Day
 
-366 puzzles in `data/daily/daily.json`, all 15 letters with 5+ letter answers
+366 puzzles in `data/daily/daily.json`, all 10 letters with 5+ letter answers
 (3- and 4-letter words are locked). Day N of the year plays puzzle N, so
 everyone gets the same one; #366 only comes up on 31 December of a leap year.
-The 15-letter word is a familiar one and the other answers are common words.
+The 10-letter word is a familiar one and the other answers are common words.
 Finishing it on consecutive days builds a streak (menu, win card, Stats).
 Rebuild with `node tools/generate-levels.mjs --daily`.
 
@@ -199,7 +199,7 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 
 ## Dictionary
 
-`data/words/` holds about 572,000 words from English Wiktionary (via the
+`data/words/` holds about 460,000 words from English Wiktionary (via the
 [wiktextract](https://github.com/tatuylonen/wiktextract) extract on
 [kaikki.org](https://kaikki.org/)):
 
@@ -223,6 +223,15 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   `tools/technical-words.txt`. Familiar words are never dropped (anything in
   SCOWL sizes 10–60, e.g. aspirin, virus, karma, kimono), nor words built from
   familiar parts (rock+slide, re+operation). Rules: `tools/technical_filter.py`.
+
+- **dropped:** rare/one-off words, dialect spellings and regional slang
+  (`goodo`, `prattie`), nonstandard forms (`beneficient`), and archaic
+  "-est/-eth" verb forms (`maintaineth`) — except core archaic words like
+  thou, hath, doth, art — about 23,000 words (`tools/usage-words.txt`).
+  Rules: `tools/usage_filter.py`.
+- **bonus-only:** slang/joke words and trade jargon (`yeeter`, `colarino`) still
+  count as bonus words but are never crossword answers (`tools/bonus-only.txt`;
+  `check-levels.mjs` enforces it).
 
 Rebuild with `tools/build-wordlist.sh`. Force words in or out with
 `tools/dictionary-add.txt` / `tools/dictionary-remove.txt`.

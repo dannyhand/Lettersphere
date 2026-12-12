@@ -44,6 +44,7 @@ const FROM = parseInt(args.from ?? '1', 10);
 const TO = parseInt(args.to ?? '50', 10);
 const PACK = args.pack ?? `pack-${String(Math.ceil(FROM / 50)).padStart(3, '0')}.json`;
 const SEED = parseInt(args.seed ?? '20261212', 10);
+const DAILY_LETTERS = 10; // letters in each Puzzle of the Day
 
 // ---------- rng ----------
 function mulberry32(a) {
@@ -83,6 +84,15 @@ const BLOCK = new Set(
     .filter((s) => s && !s.startsWith('#'))
 );
 
+// Slang/jargon words count as bonus words but are never crossword answers.
+const BONUS_ONLY = new Set(
+  fs
+    .readFileSync(path.join(__dirname, 'bonus-only.txt'), 'utf8')
+    .split('\n')
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith('#'))
+);
+for (const w of BONUS_ONLY) BLOCK.add(w);
 const clean = (list) => list.filter((w) => /^[a-z]+$/.test(w) && dict.has(w) && !BLOCK.has(w));
 const tierEasy = new Set(clean([...wordlist['english/10'], ...wordlist['english/20']]));
 const tierAll = new Set([...tierEasy, ...clean(wordlist['english/35'])]);
@@ -333,7 +343,12 @@ if (args['daily-fix']) {
   daily.puzzles = daily.puzzles.map((p) => {
     if (!p.words.some((w) => BLOCK.has(w.word) || !dict.has(w.word))) return p;
     rand = mulberry32(SEED * 7 + p.day * 101 + 9);
-    const lvl = buildLevel(p.day, 15, usedKeys, { bases: familiar, minLen: 5, words: [10, 13], dim: 15 });
+    const lvl = buildLevel(p.day, DAILY_LETTERS, usedKeys, {
+      bases: familiar,
+      minLen: 5,
+      words: [8, 11],
+      dim: DAILY_LETTERS + 1,
+    });
     delete lvl.level;
     fixed++;
     console.log(`D${p.day}  ${lvl.letters}  ${lvl.words.map((w) => w.word).join(', ')}`);
@@ -341,18 +356,18 @@ if (args['daily-fix']) {
   });
   fs.writeFileSync(
     file,
-    `{"days": ${daily.days}, "minWordLength": ${daily.minWordLength}, "puzzles": [\n` +
+    `{"days": ${daily.days}, "letters": ${daily.letters}, "minWordLength": ${daily.minWordLength}, "puzzles": [\n` +
       daily.puzzles.map((p) => '  ' + JSON.stringify(p)).join(',\n') +
       '\n]}\n'
   );
   console.log(`Rebuilt ${fixed} daily puzzle(s).`);
 } else if (args.daily) {
-  // ---------------- Puzzle of the Day: 366 puzzles, 15 letters, words of 5+ letters ----------------
+  // ---------------- Puzzle of the Day: 366 puzzles, 10 letters, words of 5+ letters ----------------
   // Day N of the year plays puzzle N (366 = 31 December in a leap year). The
-  // 15-letter word is from the familiar SCOWL tiers (10-55, most familiar
-  // first); every other answer is a common word, so they're hard but fair.
+  // 10-letter word is from the familiar SCOWL tiers (most familiar first);
+  // every other answer is a common word, so they're hard but fair.
   const DAYS = 366;
-  const N = 15;
+  const N = DAILY_LETTERS;
   const usedKeys = new Set();
   for (const p of index.packs) {
     for (const l of readPack(p.file).levels) usedKeys.add(sortKey(l.letters.toLowerCase()));
@@ -367,7 +382,7 @@ if (args['daily-fix']) {
   const puzzles = [];
   for (let day = 1; day <= DAYS; day++) {
     rand = mulberry32(SEED * 7 + day * 101);
-    const lvl = buildLevel(day, N, usedKeys, { bases, minLen: 5, words: [10, 13], dim: N });
+    const lvl = buildLevel(day, N, usedKeys, { bases, minLen: 5, words: [8, 11], dim: N + 1 });
     // remove the used base so the next day can't take it
     const used = bases.findIndex((w) => sortKey(w) === sortKey(lvl.letters.toLowerCase()));
     if (used >= 0) bases.splice(used, 1);
@@ -384,7 +399,7 @@ if (args['daily-fix']) {
   const out = path.join(ROOT, 'data', 'daily', 'daily.json');
   fs.writeFileSync(
     out,
-    `{"days": ${DAYS}, "minWordLength": 5, "puzzles": [\n` +
+    `{"days": ${DAYS}, "letters": ${N}, "minWordLength": 5, "puzzles": [\n` +
       order.map((p) => '  ' + JSON.stringify(p)).join(',\n') +
       '\n]}\n'
   );

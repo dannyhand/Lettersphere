@@ -1,4 +1,3 @@
-aad
 aah
 aak
 aal
@@ -28,7 +27,6 @@ afk
 aft
 aga
 age
-agg
 agh
 ago
 aha
@@ -37,7 +35,6 @@ ahi
 ahu
 aia
 aid
-aik
 ail
 aim
 ain
@@ -48,14 +45,12 @@ ajr
 aka
 ake
 akh
-aks
 ala
 alb
 ale
 alf
 alk
 all
-alm
 alp
 alt
 alu
@@ -86,7 +81,6 @@ aro
 arp
 arr
 art
-ary
 ase
 ash
 ask
@@ -96,7 +90,6 @@ ate
 atm
 att
 aua
-aud
 aue
 auk
 aul
@@ -123,7 +116,6 @@ ayu
 ayy
 azn
 azo
-azz
 baa
 bab
 bac
@@ -173,10 +165,8 @@ bio
 bip
 bis
 bit
-bix
 biz
 bla
-bly
 boa
 bob
 bod
@@ -216,8 +206,6 @@ bzz
 cab
 cad
 caf
-cag
-cah
 cak
 cal
 cam
@@ -227,12 +215,10 @@ car
 cat
 caw
 cay
-caz
 cba
 cdr
 cee
 cel
-cem
 ceo
 cep
 cfg
@@ -297,7 +283,6 @@ dan
 dao
 dap
 dar
-das
 daw
 day
 dba
@@ -306,14 +291,11 @@ dec
 ded
 dee
 def
-deg
 deh
 dei
 dek
 del
-dem
 den
-deo
 dep
 der
 dev
@@ -388,8 +370,6 @@ eee
 eef
 eek
 eel
-eem
-een
 eep
 eer
 eff
@@ -400,7 +380,6 @@ ego
 ehh
 ehm
 eid
-eir
 eke
 eki
 eld
@@ -410,7 +389,6 @@ elk
 ell
 elm
 elo
-elt
 ema
 eme
 emf
@@ -426,7 +404,6 @@ eor
 epi
 ept
 era
-erd
 ere
 erf
 erg
@@ -442,18 +419,13 @@ ess
 eta
 etc
 eth
-euk
 eve
-evo
 evs
 ewe
-ewk
 eww
 exe
 ext
-exy
 eye
-eyn
 eze
 ezh
 faa
@@ -496,7 +468,6 @@ flu
 fly
 fmz
 fob
-fod
 foe
 fog
 foi
@@ -504,7 +475,6 @@ fon
 foo
 fop
 for
-fou
 fox
 fra
 fro
@@ -540,7 +510,6 @@ gau
 gaw
 gbo
 gdi
-ged
 gee
 geg
 gel
@@ -550,7 +519,6 @@ geo
 ger
 get
 gex
-gey
 ghi
 gho
 gib
@@ -573,7 +541,6 @@ gol
 gom
 gon
 goo
-gop
 gos
 got
 gow
@@ -586,7 +553,6 @@ gry
 gtd
 gtt
 gub
-gud
 gue
 gug
 guk
@@ -603,7 +569,6 @@ gyp
 haa
 hab
 had
-hae
 hag
 hah
 hai
@@ -637,12 +602,10 @@ hhh
 hic
 hid
 hie
-hig
 hii
 him
 hin
 hip
-hir
 his
 hit
 hmm
@@ -665,10 +628,8 @@ how
 hoy
 hrm
 hru
-hse
 hts
 hub
-hud
 hue
 hug
 huh
@@ -680,7 +641,6 @@ hut
 hwu
 hyd
 hyp
-hys
 ibn
 ibu
 ice
@@ -725,7 +685,6 @@ jab
 jag
 jak
 jam
-jap
 jar
 jat
 jaw
@@ -733,7 +692,6 @@ jay
 jaz
 jee
 jeg
-jel
 jer
 jet
 jew
@@ -749,7 +707,6 @@ job
 jod
 joe
 jog
-joj
 jol
 joo
 jor
@@ -770,7 +727,6 @@ jux
 juz
 kab
 kaf
-kai
 kaj
 kak
 kan
@@ -793,7 +749,6 @@ ker
 kes
 ket
 kew
-kex
 key
 kha
 khi
@@ -806,14 +761,11 @@ kin
 kip
 kir
 kit
-kix
 kje
 kms
-kno
 koa
 kob
 koi
-kop
 kor
 kou
 kra
@@ -849,7 +801,6 @@ lei
 lek
 lel
 leo
-lep
 let
 leu
 lev
@@ -862,7 +813,6 @@ lid
 lie
 lig
 lil
-lin
 lip
 lis
 lit
@@ -881,10 +831,8 @@ low
 lox
 loy
 lth
-lue
 lug
 lul
-lum
 lun
 lur
 luv
@@ -894,12 +842,10 @@ lvl
 lwa
 lxd
 lye
-lyn
 maa
 mad
 mah
 maj
-mak
 mal
 mam
 man
@@ -932,7 +878,6 @@ mic
 mid
 mig
 mil
-mim
 min
 mir
 mit
@@ -955,7 +900,6 @@ mom
 mon
 moo
 mop
-mos
 mot
 mow
 mox
@@ -970,9 +914,6 @@ mut
 mux
 muy
 mwa
-mxn
-myn
-naa
 nab
 nad
 naf
@@ -982,18 +923,15 @@ nai
 nak
 nam
 nan
-nao
 nap
 nat
 nau
 nav
 naw
 nay
-neb
 nee
 nef
 neg
-nen
 neo
 nep
 ner
@@ -1009,7 +947,6 @@ nid
 nig
 nil
 nim
-nin
 nio
 nip
 nis
@@ -1029,10 +966,8 @@ nop
 nor
 not
 nou
-nov
 now
 nox
-noy
 nrg
 nth
 ntr
@@ -1044,13 +979,11 @@ nuh
 nuk
 num
 nun
-nup
 nus
 nut
 nvm
 nxm
 nya
-nyc
 nye
 nym
 nyo
@@ -1099,14 +1032,11 @@ oms
 one
 ong
 oni
-ony
 oof
 ooh
 ook
-ool
 ooo
 oop
-oot
 opa
 ope
 opo
@@ -1116,12 +1046,10 @@ opt
 ora
 orb
 orc
-ord
 ore
 orf
 ork
 orl
-orp
 ort
 ose
 osh
@@ -1137,12 +1065,10 @@ owd
 owe
 owl
 own
-owt
 owu
 oww
 oxi
 oxo
-oxy
 pac
 pad
 pah
@@ -1295,8 +1221,6 @@ rin
 rio
 rip
 riq
-rit
-riz
 rng
 rob
 roc
@@ -1305,7 +1229,6 @@ roe
 rog
 rok
 ron
-roo
 rot
 rov
 row
@@ -1357,11 +1280,9 @@ ses
 set
 sev
 sew
-sey
 sha
 she
 shh
-shi
 sho
 shy
 sia
@@ -1370,7 +1291,6 @@ sic
 sid
 sie
 sig
-sik
 sil
 sim
 sin
@@ -1396,14 +1316,12 @@ son
 soo
 sop
 sor
-sos
 sot
 sou
 sov
 sow
 sox
 soy
-soz
 spa
 spy
 ssa
@@ -1423,7 +1341,6 @@ sun
 sup
 suq
 sus
-sux
 swy
 sye
 taa
@@ -1469,7 +1386,6 @@ tfw
 tgt
 the
 tho
-thu
 thy
 tic
 tie
@@ -1531,7 +1447,6 @@ uey
 ufo
 ugg
 ugh
-uhu
 uid
 uie
 uji
@@ -1551,7 +1466,6 @@ uno
 uns
 upo
 ups
-ure
 urf
 uri
 urn
@@ -1559,7 +1473,6 @@ uro
 urp
 urs
 use
-ush
 uta
 ute
 utu
@@ -1608,7 +1521,6 @@ vug
 vum
 waa
 wad
-wae
 waf
 wag
 wah
@@ -1622,7 +1534,6 @@ wau
 waw
 wax
 way
-waz
 wbk
 wbu
 web
@@ -1630,7 +1541,6 @@ wed
 wee
 weh
 wel
-wem
 wen
 wer
 wet
@@ -1638,27 +1548,23 @@ wew
 wey
 who
 why
-wif
 wig
 win
 wit
 wiz
 wnt
-woa
 woe
 wog
 wok
 won
 woo
 wop
-wor
 wos
 wot
 wow
 wru
 wry
 wub
-wud
 wug
 wus
 wuv
@@ -1666,9 +1572,6 @@ wyd
 wye
 wyn
 xat
-xem
-xer
-xey
 xir
 xis
 xit
@@ -1676,7 +1579,6 @@ xor
 xuc
 xun
 xxx
-xyr
 yaa
 yad
 yae
@@ -1686,7 +1588,6 @@ yam
 yan
 yap
 yar
-yas
 yat
 yaw
 yay
@@ -1698,7 +1599,6 @@ yeh
 yel
 yem
 yen
-yeo
 yep
 yer
 yes
@@ -1706,17 +1606,12 @@ yet
 yew
 yex
 yey
-yez
 yid
-yif
 yin
 yip
 yis
-yit
 yiz
 yod
-yoe
-yoh
 yoi
 yok
 yon
@@ -1753,7 +1648,6 @@ zek
 zel
 zem
 zen
-zep
 zhe
 zho
 zhu
