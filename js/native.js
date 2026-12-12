@@ -78,7 +78,8 @@ export const Native = {
 
   /** Can this device vibrate at all? (Options hides the switch if not.) */
   get canVibrate() {
-    return this.isApp || 'vibrate' in navigator;
+    // Desktop browsers have navigator.vibrate but no motor; only offer it on touch devices.
+    return this.isApp || ('vibrate' in navigator && navigator.maxTouchPoints > 0);
   },
 
   /**

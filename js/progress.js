@@ -109,6 +109,8 @@ const BACKUP_KEYS = [
   'found',
   'stats',
   'settings',
+  'dailyDone', // finished daily puzzles (streaks)
+  'dailyBest',
 ];
 
 export const Backup = {

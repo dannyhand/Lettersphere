@@ -388,7 +388,8 @@ function renderMenu() {
   const n = currentLevel();
   const total = Levels.total();
   $('menu-level-label').textContent = total && n > total ? 'All levels complete' : `Level ${n}`;
-  $('menu-player-label').textContent = Store.get('playerName') || 'Player';
+  const name = Store.get('playerName');
+  $('menu-player-label').textContent = name && !isNameBlocked(name) ? name : 'Player';
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
   $('menu-daily').hidden = !Daily.enabled;
   if (Daily.enabled) {
@@ -929,13 +930,10 @@ Levels.init()
 // ---------------- Android Back button (app only) ----------------
 // Close an open pop-up first, then go back to the menu, then leave the app.
 Native.onBack(() => {
-  for (const id of ['confirm-overlay', 'bonus-overlay']) {
-    if (!$(id).hidden) {
-      if (id === 'confirm-overlay') $('confirm-no').click();
-      else $(id).hidden = true;
-      return;
-    }
-  }
+  // the top-most pop-up first (a definition can be open on top of the bonus list)
+  if (!$('confirm-overlay').hidden) return $('confirm-no').click();
+  if (!$('def-overlay').hidden) return closeDefinitions();
+  if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);
   if (document.querySelector('[data-screen="menu"].active')) Native.exit();
   else go('menu');
 });

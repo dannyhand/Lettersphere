@@ -276,6 +276,8 @@ export class Game {
       () => {
         this.holdPreview = false;
         el.className = 'preview';
+        // still typing (keyboard)? bring back the letters picked so far
+        this.preview(this.wheel.word());
       },
       mood === 'good' ? 420 : 650
     );
@@ -433,11 +435,22 @@ export class Game {
       }
       return true;
     }
-    if (key === 'Enter') return (this.wheel.submitTyped(), true);
-    if (key === 'Backspace') return (this.wheel.backspace(), true);
-    if (key === 'Escape') return (this.wheel.clearTyped(), true);
-    if (key === ' ' && !this.wheel.typing) return ($('btn-shuffle').click(), true);
-    return false;
+    switch (key) {
+      case 'Enter':
+        this.wheel.submitTyped();
+        return true;
+      case 'Backspace':
+        this.wheel.backspace();
+        return true;
+      case 'Escape':
+        this.wheel.clearTyped();
+        return true;
+      case ' ':
+        if (!this.wheel.typing) $('btn-shuffle').click();
+        return true;
+      default:
+        return false;
+    }
   }
 
   showBonus() {
