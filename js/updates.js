@@ -2,12 +2,10 @@
 //
 // Asks GitHub for the repo's releases, finds the highest version tag
 // (ignoring drafts and pre-releases) and compares it with CONFIG.VERSION.
-// In the Android app the link downloads the new APK; on the website the new
-// version arrives by itself once the server is updated, so the link just goes
-// to the release notes. GitHub's API allows this from any page (CORS), and
-// 60 checks an hour per IP without a token, so it only runs when tapped.
+// If there's a newer one, it links to that release's page on GitHub.
+// GitHub's API allows this from any page (CORS), and 60 checks an hour per IP
+// without a token, so it only runs when tapped.
 import { CONFIG } from './config.js';
-import { Native } from './native.js';
 
 export const REPO = 'dannyhand/Lettersphere';
 export const REPO_URL = `https://github.com/${REPO}`;
@@ -49,15 +47,11 @@ export async function checkForUpdate() {
   }
   if (!best || !isNewer(best.v, mine)) return { status: 'current' };
 
-  const { release } = best;
-  const apk = (release.assets || []).find((a) => /\.apk$/i.test(a.name));
-  if (Native.isApp && apk) {
-    return {
-      status: 'update',
-      tag: release.tag_name,
-      url: apk.browser_download_url,
-      label: 'Download the APK',
-    };
-  }
-  return { status: 'update', tag: release.tag_name, url: release.html_url, label: "See what's new" };
+  // Always the release page: it has the notes, the APK and the web zip.
+  return {
+    status: 'update',
+    tag: best.release.tag_name,
+    url: best.release.html_url,
+    label: 'Open the release page',
+  };
 }
