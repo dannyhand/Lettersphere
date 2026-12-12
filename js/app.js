@@ -121,10 +121,12 @@ function updateNav(level = game.level) {
   $('btn-prev').disabled = !isNum || n <= 1;
   // Next: only once this level has been beaten, and never past the last built level.
   $('btn-nextlvl').disabled = !isNum || n >= currentLevel() || n >= Levels.total();
+  $('next-hint').hidden = true; // only shown after "View" on the win card
 }
 $('btn-restart').addEventListener('click', async () => {
-  if (!game.level || game.done) return;
-  if (game.isStarted()) {
+  if (!game.level) return;
+  // A finished level (looking at it after "View") restarts without asking.
+  if (game.isStarted() && !game.done) {
     const ok = await confirmBox(
       'Restart level?',
       'Your found words, hints and timer for this level start over.',
@@ -148,6 +150,7 @@ $('btn-prev').addEventListener('click', () => {
 $('btn-nextlvl').addEventListener('click', () => {
   if (!$('btn-nextlvl').disabled) playLevel(game.level.level + 1);
 });
+$('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 
 /** Called the moment a level is solved (before the win card animates in). */
 function unlockAfter(level) {
@@ -245,6 +248,18 @@ $('btn-share-win').addEventListener('click', () => lastShare && share(lastShare)
 $('btn-next').addEventListener('click', () => {
   if (typeof lastPlayed === 'number') playLevel(lastPlayed + 1);
 });
+// Retry: play the same level again with a fresh timer (same as the Restart button).
+$('btn-win-retry').addEventListener('click', () => {
+  $('win-overlay').hidden = true;
+  game.restart();
+  restartAnim($('btn-restart'), 'spin-once');
+});
+// View: close the card to look at the solved crossword (tap words for their meanings).
+$('btn-win-view').addEventListener('click', () => {
+  $('win-overlay').hidden = true;
+  $('next-hint').hidden = $('btn-nextlvl').disabled;
+  toast('Tap a word to see what it means');
+});
 
 // ---------------- definitions popup ----------------
 // Opened by tapping a solved square (one or two words) or a bonus word.
@@ -324,6 +339,12 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (open || !document.querySelector('[data-screen="play"].active')) return;
+  // Looking at a solved level (after "View"): Enter goes on to the next one.
+  if (game.done && e.key === 'Enter' && !$('btn-nextlvl').disabled) {
+    e.preventDefault();
+    $('btn-nextlvl').click();
+    return;
+  }
   if (game.handleKey(e.key)) e.preventDefault();
 });
 
@@ -946,14 +967,15 @@ Levels.init()
     toast("Couldn't load the levels — check your connection");
   });
 // ---------------- Android Back button (app only) ----------------
-// Close an open pop-up first, then go back to the menu, then leave the app.
-Native.onBack(() => {
+// Close an open pop-up first, then go back to the menu, then (after asking) leave the app.
+Native.onBack(async () => {
   // the top-most pop-up first (a definition can be open on top of the bonus list)
   if (!$('confirm-overlay').hidden) return $('confirm-no').click();
   if (!$('def-overlay').hidden) return closeDefinitions();
   if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);
-  if (document.querySelector('[data-screen="menu"].active')) Native.exit();
-  else go('menu');
+  if (document.querySelector('[data-screen="menu"].active')) {
+    if (await confirmBox('Exit Lettersphere?', 'Are you sure you want to exit?', 'Exit')) Native.exit();
+  } else go('menu');
 });
 
 // ---------------- offline / install (PWA) ----------------

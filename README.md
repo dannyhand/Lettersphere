@@ -206,6 +206,11 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 - **Play**: Prev/Next arrows beside the level number (Next unlocks once the level
   is beaten), and Restart (top right) for a fresh timer. Changing level after
   finding a word asks first; progress on the old level is kept.
+- **Win card**: Next level, Retry (play it again with a fresh timer), View
+  (close the card to look at the solved crossword and tap words for their
+  meanings; a "Next level" bubble points at the › arrow), Share and Main menu.
+- **Android Back button**: closes pop-ups, then goes to the menu; on the menu it
+  asks "Are you sure you want to exit?" first.
 
 - **Level Select**: every level grouped by letter count, with best stars. Levels past
   the current one are locked.

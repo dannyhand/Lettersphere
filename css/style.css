@@ -1754,6 +1754,108 @@ body.no-shadows .logo-mark {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.win-actions {
+  display: grid;
+  gap: 10px;
+}
+/* Short landscape screens: wider win card with Retry, View, Share, Main menu in one row */
+@media (min-aspect-ratio: 6/5) and (max-height: 640px) {
+  .overlay .win-card {
+    max-width: 560px;
+  }
+  .win-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .win-actions .btn {
+    min-height: 40px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+}
+/* Very short windows (small landscape phones, pop-outs): tighter still */
+@media (min-aspect-ratio: 6/5) and (max-height: 360px) {
+  .overlay .win-card {
+    gap: 6px;
+    padding: 10px 14px;
+  }
+  .win-card h2 {
+    font-size: 18px;
+  }
+  .win-stats div {
+    padding: 4px;
+  }
+  .win-stats b {
+    font-size: 15px;
+  }
+}
+
+/* "Next level" bubble beside the › arrow, shown after "View" on the win card.
+   Positioned over the top bar so it never pushes the layout around. */
+.next-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.next-hint {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  z-index: 5;
+  margin-left: 2px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transform: translateY(-50%);
+  animation: hint-nudge 1.6s ease-in-out infinite;
+}
+.next-hint[hidden] {
+  display: none;
+}
+.next-hint::before {
+  /* little tail pointing at the arrow */
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  background: inherit;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+@keyframes hint-nudge {
+  50% {
+    transform: translate(4px, -50%);
+  }
+}
+/* Phones: no room beside the arrow, so the bubble hangs below it. */
+@media (max-width: 520px) {
+  .next-hint {
+    left: 50%;
+    top: 100%;
+    margin: 4px 0 0;
+    transform: translateX(-50%);
+    animation-name: hint-nudge-down;
+  }
+  .next-hint::before {
+    left: 50%;
+    top: -4px;
+    margin: 0 0 0 -4.5px;
+  }
+  @keyframes hint-nudge-down {
+    50% {
+      transform: translate(-50%, 3px);
+    }
+  }
+}
 
 /* ---------- High contrast theme: outlines on everything ---------- */
 [data-theme='contrast'] {

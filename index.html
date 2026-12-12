@@ -141,9 +141,13 @@
               <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" /></svg>
             </button>
             <h2 id="play-level-label">Level 1</h2>
-            <button class="icon-btn" id="btn-nextlvl" aria-label="Next level">
-              <svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
-            </button>
+            <span class="next-wrap">
+              <button class="icon-btn" id="btn-nextlvl" aria-label="Next level">
+                <svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
+              </button>
+              <!-- shown after "View" on the win card -->
+              <button class="next-hint" id="next-hint" hidden>Next level</button>
+            </span>
           </div>
           <button class="icon-btn" id="btn-restart" aria-label="Restart level" title="Restart level">
             <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>
@@ -227,9 +231,15 @@
             </div>
             <p class="win-note" id="win-note"></p>
             <button class="btn btn-primary" id="btn-next">Next level</button>
-            <div class="btn-pair">
-              <button class="btn" id="btn-share-win">Share</button>
-              <button class="btn" data-nav="menu">Main menu</button>
+            <div class="win-actions">
+              <div class="btn-pair">
+                <button class="btn" id="btn-win-retry">Retry</button>
+                <button class="btn" id="btn-win-view">View</button>
+              </div>
+              <div class="btn-pair">
+                <button class="btn" id="btn-share-win">Share</button>
+                <button class="btn" data-nav="menu">Main menu</button>
+              </div>
             </div>
           </div>
         </div>
