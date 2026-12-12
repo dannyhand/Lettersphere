@@ -185,6 +185,19 @@ Chromebooks (crossword beside the wheel), unfolded foldables, and small pop-out 
 split-screen windows (preview floats over the grid, buttons stack beside the
 wheel). See the "Responsive layout" section at the end of `css/style.css`.
 
+## Releasing
+
+1. Bump `VERSION` in `js/config.js` (e.g. `0.2.4`) and commit.
+2. Tag and push: `git tag v0.2.4 && git push origin v0.2.4`
+3. The **Release web zip** workflow (`.github/workflows/release.yml`) checks the
+   tag matches `VERSION`, runs the level checker, and attaches
+   `Lettersphere-v0.2.4-web.zip` to a GitHub Release.
+4. Unzip it into the server folder: `unzip -o Lettersphere-v0.2.4-web.zip -d /var/www/html/lettersphere`
+
+The zip holds only what the site needs (no `tools/`), including an `.htaccess`
+for Apache (manifest type, gzip compression, no-cache for the files that must
+update promptly).
+
 ## Code style
 
 Formatted with Prettier (`.prettierrc.json`): `cd tools && npm install && npx prettier --write "../**/*.{js,mjs,css,html}"`.

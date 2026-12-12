@@ -1,0 +1,76 @@
+# Builds the web release when a version tag is pushed.
+#
+#   git tag v0.2.4 && git push origin v0.2.4
+#
+# Produces Lettersphere-v0.2.4-web.zip (everything a web server needs, files at
+# the top level of the zip) and attaches it to a GitHub Release for that tag.
+# To deploy: unzip it into the folder the game is served from, e.g.
+#   unzip -o Lettersphere-v0.2.4-web.zip -d /var/www/html/lettersphere
+
+name: Release web zip
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: # also runnable by hand from the Actions tab (makes the zip, no release)
+
+permissions:
+  contents: write # needed to create the release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Work out the version
+        id: ver
+        run: |
+          APP_VERSION=$(node -e "import('./js/config.js').then(m => console.log(m.CONFIG.VERSION))")
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            # The tag must match CONFIG.VERSION, otherwise players' offline copies
+            # (service worker cache) wouldn't update. Bump js/config.js first.
+            if [ "${TAG}" != "v${APP_VERSION}" ]; then
+              echo "::error::Tag ${TAG} does not match CONFIG.VERSION ${APP_VERSION} in js/config.js"
+              exit 1
+            fi
+          else
+            TAG="v${APP_VERSION}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "zip=Lettersphere-${TAG}-web.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Check every level
+        run: node tools/check-levels.mjs
+
+      - name: Build the zip
+        run: |
+          mkdir -p dist/site
+          # Only what the server needs: no tools/, .github/ or dev files.
+          cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE \
+                css js data icons audio solutions dist/site/
+          cd dist/site
+          zip -r -9 -q "../${{ steps.ver.outputs.zip }}" . -x '*.DS_Store'
+          cd ..
+          unzip -l "${{ steps.ver.outputs.zip }}" | tail -1
+          ls -lh "${{ steps.ver.outputs.zip }}"
+
+      - name: Keep the zip as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.ver.outputs.zip }}
+          path: dist/${{ steps.ver.outputs.zip }}
+
+      - name: Publish the GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" "dist/${{ steps.ver.outputs.zip }}" \
+            --title "Lettersphere ${{ steps.ver.outputs.tag }}" \
+            --generate-notes

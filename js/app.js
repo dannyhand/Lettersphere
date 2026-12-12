@@ -629,7 +629,10 @@ function renderOptions() {
   $('opt-sound').checked = Settings.get('sound');
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   try {
-    $('btn-share').hidden = !(navigator.canShare && navigator.canShare({ files: [Backup.file()] }));
+    // only show Share where the browser says it can share this kind of file
+    $('btn-share').hidden = !(
+      navigator.canShare && navigator.canShare({ files: [Backup.file({ forShare: true })] })
+    );
   } catch {
     $('btn-share').hidden = true;
   }
@@ -656,7 +659,8 @@ $('btn-reset').addEventListener('click', async () => {
 
 // backup
 window.addEventListener('beforeunload', () => game.save());
-$('btn-export').addEventListener('click', () => {
+/** Save the backup to the device's Downloads. */
+function downloadBackup() {
   game.save();
   const file = Backup.file();
   const url = URL.createObjectURL(file);
@@ -667,15 +671,24 @@ $('btn-export').addEventListener('click', () => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+$('btn-export').addEventListener('click', () => {
+  downloadBackup();
   toast('Backup saved');
 });
+
 $('btn-share').addEventListener('click', async () => {
   game.save();
-  const file = Backup.file();
+  const file = Backup.file({ forShare: true });
   try {
-    await navigator.share({ files: [file], title: 'Lettersphere backup' });
-  } catch {
-    /* cancelled */
+    await navigator.share({ files: [file], title: 'Lettersphere backup', text: 'My Lettersphere backup' });
+  } catch (err) {
+    if (err?.name === 'AbortError') return; // the player closed the share sheet
+    // Share is blocked or unsupported here (some browsers, some installed apps):
+    // fall back to saving the file so the button always does something.
+    downloadBackup();
+    toast("Sharing isn't available here — saved the file instead");
   }
 });
 $('btn-import').addEventListener('click', () => $('import-file').click());

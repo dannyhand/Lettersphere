@@ -121,11 +121,19 @@ export const Backup = {
     return { app: 'lettersphere', version: 1, exported: new Date().toISOString(), data };
   },
 
-  file() {
+  /**
+   * The backup as a File. For sharing it's a .txt (text/plain): Chrome, Brave
+   * and Android only let web pages share certain file types, and .json isn't
+   * one of them. The contents are the same JSON either way, and Import accepts both.
+   */
+  file({ forShare = false } = {}) {
     const json = JSON.stringify(this.build(), null, 1);
     const d = new Date();
     const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    return new File([json], `lettersphere-backup-${stamp}.json`, { type: 'application/json' });
+    const name = `lettersphere-backup-${stamp}`;
+    return forShare
+      ? new File([json], `${name}.txt`, { type: 'text/plain' })
+      : new File([json], `${name}.json`, { type: 'application/json' });
   },
 
   /** Parse and check a backup file. Throws with a readable message if it isn't one. */

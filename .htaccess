@@ -1,0 +1,17 @@
+# Apache settings for Lettersphere (ignored if the server has AllowOverride None).
+
+# Correct type for the app manifest (needed for "Install app")
+AddType application/manifest+json .webmanifest
+AddType text/plain .txt
+
+# Compress text files: the word lists shrink from ~5.9 MB to ~1.5 MB
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Always check for a new version of these, so updates reach players
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|index\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
