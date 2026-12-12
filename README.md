@@ -10,6 +10,8 @@ Plain HTML, CSS, and JavaScript
 
 Try it out at [dannyhand.us/lettersphere](https://dannyhand.us/lettersphere/)
 
+Optional for Android: [Add Lettersphere to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22us.dannyhand.lettersphere%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fdannyhand%2FLettersphere%22%2C%22author%22%3A%22dannyhand%22%2C%22name%22%3A%22Lettersphere%22%7D)
+
 ## Screenshots
 
 <p align="center">
