@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Render the README screenshots into docs/screenshots/. Needs: pip install playwright && playwright install chromium"""
+import asyncio, json, mimetypes, pathlib, random, glob
+from playwright.async_api import async_playwright
+ROOT = pathlib.Path(__file__).resolve().parent.parent; BASE='https://lettersphere.local/'
+OUT = ROOT/'docs/screenshots'
+LV = {}
+for f in sorted(glob.glob(str(ROOT/'data/levels/pack-*.json'))):
+    for l in json.load(open(f))['levels']: LV[l['level']] = l
+async def serve(r):
+    p = r.request.url[len(BASE):].split('?')[0].split('#')[0] or 'index.html'
+    f = ROOT/p
+    await (r.fulfill(body=f.read_bytes(), content_type=mimetypes.guess_type(str(f))[0] or 'application/octet-stream') if f.is_file() else r.fulfill(status=404, body=''))
+random.seed(4)
+scores = {str(n): [{'name':'Danny','timeMs':random.randint(15000,90000),'hints':0,'freeHints':0,'bonus':random.randint(0,4),'stars':random.choice([12,12,11,10,9,12,8]),'date':'2026-12-12T15:00:00Z'}] for n in range(1,37)}
+def init(theme, cur=37, progress=None, extra=''):
+    st = {'lettersphere:settings': {'theme':theme,'shadows':True}, 'lettersphere:currentLevel': cur, 'lettersphere:scores': scores,
+          'lettersphere:playerName':'Danny', 'lettersphere:wallet': {'points':6,'freeHints':1,'earned':3},
+          'lettersphere:stats': {'wordsFound':512,'bonusFound':87,'hintsUsed':9,'freeHintsUsed':2,'levelsCompleted':41,'playMs':2350000,'longestWord':'shredded','shuffles':33}}
+    if progress: st['lettersphere:progress'] = progress
+    return 'localStorage.clear();' + ''.join(f'localStorage.setItem({json.dumps(k)}, {json.dumps(json.dumps(v))});' for k,v in st.items()) + extra
+def prog(n, found, hinted=(), bonus=(), ms=41000, hints=0):
+    return {str(n): {'found':list(found),'hinted':list(hinted),'bonus':list(bonus),'hints':hints,'freeHints':0,'elapsedMs':ms,'letters':LV[n]['letters']}}
+async def swipe(page, word):
+    pts = await page.evaluate('''(word) => { const nodes=[...document.querySelectorAll('#wheel .letter')]; const used=new Set(); const out=[];
+      for (const ch of word.toUpperCase()) { const n=nodes.find((x,i)=>x.textContent===ch && !used.has(i)); used.add(nodes.indexOf(n));
+      const r=n.getBoundingClientRect(); out.push([r.left+r.width/2, r.top+r.height/2]); } return out; }''', word)
+    await page.mouse.move(*pts[0]); await page.mouse.down()
+    for x,y in pts[1:]: await page.mouse.move(x,y,steps=4)
+    await page.mouse.up(); await page.wait_for_timeout(120)
+async def shot(browser, name, w, h, dpr, script, hash_, action=None, wait=900):
+    ctx = await browser.new_context(viewport={'width':w,'height':h}, device_scale_factor=dpr, has_touch=False)
+    await ctx.route(BASE+'**', serve); await ctx.add_init_script(f'if(!sessionStorage.done){{{script};sessionStorage.done=1}}')
+    page = await ctx.new_page(); await page.goto(BASE+'index.html#/'+hash_); await page.wait_for_timeout(wait)
+    if action: await action(page)
+    await page.screenshot(path=str(OUT/f'{name}.png')); await ctx.close(); print(name)
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        # phone 1: mid-level, Daylight, with a swipe in progress
+        n=24; l=LV[n]
+        async def midswipe(page):
+            w = l['words'][-1]['word'][:4]
+            pts = await page.evaluate('''(word) => { const nodes=[...document.querySelectorAll('#wheel .letter')]; const used=new Set(); const out=[];
+              for (const ch of word.toUpperCase()) { const n=nodes.find((x,i)=>x.textContent===ch && !used.has(i)); used.add(nodes.indexOf(n));
+              const r=n.getBoundingClientRect(); out.push([r.left+r.width/2, r.top+r.height/2]); } return out; }''', w)
+            await page.mouse.move(*pts[0]); await page.mouse.down()
+            for x,y in pts[1:]: await page.mouse.move(x,y,steps=4)
+            await page.mouse.move(pts[-1][0]+20, pts[-1][1]+25, steps=3); await page.wait_for_timeout(150)
+        await shot(b,'phone-play',390,844,2, init('daylight',n,prog(n,[0,2,4,5],bonus=['tea'],ms=38000)), 'play', midswipe)
+        # phone 2: win screen, Midnight
+        n=12; l=LV[n]
+        async def win(page):
+            for w in l['words']: await swipe(page, w['word'])
+            await page.wait_for_timeout(2600)
+        await shot(b,'phone-win',390,844,2, init('midnight',12), 'play', win)
+        # phone 3: level select, Dusk (semi-dark)
+        await shot(b,'phone-levels',390,844,2, init('dusk',37), 'levels', None, 1000)
+        # tablet 1: big challenge level in progress, Lagoon
+        n=72; l=LV[n]
+        await shot(b,'tablet-play',1180,820,1.5, init('lagoon',n,prog(n,[0,3,6,8,10],hinted=[],ms=96000)), 'play', None, 1200)
+        # tablet 2: Plum, 8-letter level
+        n=130; l=LV[n]
+        await shot(b,'tablet-play-dark',1180,820,1.5, init('plum',n,prog(n,[1,2,5,7,9],bonus=['tin'],ms=62000)), 'play', None, 1200)
+        await b.close()
+asyncio.run(main())

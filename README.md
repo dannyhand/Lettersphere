@@ -8,6 +8,16 @@ Crossword game where the words are swiped from a circle of letters.
 
 Plain HTML, CSS, and JavaScript
 
+<p align="center">
+  <img src="docs/screenshots/phone-play.png" width="30%" alt="Swiping a word on a phone (Daylight theme)">
+  <img src="docs/screenshots/phone-win.png" width="30%" alt="Level complete with 12 stars (Midnight theme)">
+  <img src="docs/screenshots/phone-levels.png" width="30%" alt="Level Select with stars per level (Dusk theme)">
+</p>
+<p align="center">
+  <img src="docs/screenshots/tablet-play.png" width="45%" alt="A 9-letter challenge level on a tablet (Lagoon theme)">
+  <img src="docs/screenshots/tablet-play-dark.png" width="45%" alt="An 8-letter level on a tablet (Plum theme)">
+</p>
+
 ## Running it
 
 The game loads its levels and word lists with `fetch()`, so it needs to be
