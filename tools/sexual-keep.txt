@@ -1,0 +1,15 @@
+# Words the sexual-content filter must NOT remove (their sexual meanings are still left out of the definitions).
+adulterate
+adulterated
+adulterates
+adulterating
+adulteration
+indiscriminate
+indiscriminately
+liberated
+passionate
+passionately
+infatuation
+infatuated
+infatuations
+underpants

@@ -20,6 +20,7 @@ def readlist(p):
     return {l.strip() for l in open(p) if l.strip() and not l.startswith('#')} if os.path.exists(p) else set()
 here = os.path.dirname(os.path.abspath(__file__))
 good -= readlist(os.path.join(here, 'dictionary-remove.txt'))
+good -= readlist(os.path.join(here, 'sexual-words.txt'))  # built by build-definitions.py
 good |= readlist(os.path.join(here, 'dictionary-add.txt'))
 by = collections.defaultdict(list)
 for w in sorted(good): by[len(w)].append(w)

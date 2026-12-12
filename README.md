@@ -208,6 +208,14 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 - **dropped:** words whose only senses are _obsolete_ (most Middle English/Chaucer-era forms),
   abbreviations/initialisms, misspellings, offensive-only words, proper nouns, prefixes and suffixes
 
+- **dropped:** sex and sexuality — any word whose meanings are mostly sexual
+  (intercourse, sexual acts, sexual orientation, genital anatomy, pornography,
+  prostitution) plus its forms (`aardvarking`, from the slang verb), about 5,000
+  words, listed in `tools/sexual-words.txt`. Words that also have ordinary
+  meanings stay (screw, mate, hen) but their sexual meanings are left out of
+  the definitions. Rules: `tools/sexual_filter.py`; exceptions:
+  `tools/sexual-keep.txt`.
+
 Rebuild with `tools/build-wordlist.sh`. Force words in or out with
 `tools/dictionary-add.txt` / `tools/dictionary-remove.txt`.
 

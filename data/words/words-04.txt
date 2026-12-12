@@ -198,7 +198,6 @@ allo
 alls
 ally
 alma
-alme
 alms
 alod
 aloe
@@ -340,7 +339,6 @@ arti
 arts
 arty
 arum
-arva
 arvo
 arvy
 aryk
@@ -516,7 +514,6 @@ baon
 baos
 baps
 bapu
-bara
 barb
 bard
 bare
@@ -535,15 +532,12 @@ bast
 bata
 bate
 bath
-bati
 bats
 batt
 batu
 batz
 baud
-bauf
 bave
-bawd
 bawk
 bawl
 bawn
@@ -565,7 +559,6 @@ bean
 bear
 beat
 beau
-beav
 beck
 bede
 beds
@@ -941,7 +934,6 @@ bwuh
 bxes
 byen
 byes
-byke
 byos
 byre
 byrl
@@ -1958,7 +1950,6 @@ erky
 erna
 erne
 erns
-erom
 eros
 errs
 ersh
@@ -2084,7 +2075,6 @@ fang
 fank
 fano
 fans
-faps
 faqs
 farb
 fard
@@ -2162,7 +2152,6 @@ fewe
 fewl
 fext
 feys
-fgts
 fiar
 fiat
 fibs
@@ -2253,7 +2242,6 @@ flus
 flux
 flye
 flys
-fnar
 foaf
 foal
 foam
@@ -2328,7 +2316,6 @@ froe
 frog
 from
 fros
-frot
 frow
 frrt
 frug
@@ -2385,7 +2372,6 @@ fvck
 fwbs
 fwds
 fwip
-fwop
 fwsh
 fwys
 fyke
@@ -2464,7 +2450,6 @@ gawm
 gawp
 gaws
 gayo
-gays
 gaze
 gazi
 gazy
@@ -2537,7 +2522,6 @@ gill
 gilo
 gilt
 gimp
-gina
 ging
 gink
 ginn
@@ -2558,7 +2542,6 @@ gite
 gith
 gits
 give
-gixy
 giyf
 gjes
 glad
@@ -2669,7 +2652,6 @@ gove
 govi
 govs
 gowk
-gowl
 gown
 gows
 gowt
@@ -2794,7 +2776,6 @@ habs
 habu
 hace
 hack
-hadd
 hade
 hadj
 haem
@@ -2911,7 +2892,6 @@ heng
 hens
 heor
 heps
-hera
 herb
 herd
 here
@@ -2925,7 +2905,6 @@ herx
 hesp
 heta
 heth
-hets
 hewn
 hews
 hexd
@@ -2984,8 +2963,6 @@ hmmm
 hmms
 hmpf
 hmph
-hngh
-hnng
 hoar
 hoax
 hobo
@@ -3050,7 +3027,6 @@ hoss
 host
 hotr
 hots
-hott
 hour
 hove
 howe
@@ -3103,7 +3079,6 @@ hush
 husi
 husk
 huso
-huss
 huts
 hwan
 hwyl
@@ -3358,7 +3333,6 @@ jehu
 jeju
 jeli
 jell
-jelq
 jeon
 jerk
 jers
@@ -3407,7 +3381,6 @@ jits
 jiva
 jive
 jivy
-jizz
 jjim
 jkts
 jnls
@@ -3446,7 +3419,6 @@ jooj
 jook
 jool
 joom
-jork
 jors
 jort
 josh
@@ -3531,7 +3503,6 @@ kalo
 kama
 kame
 kami
-kamp
 kana
 kane
 kang
@@ -3680,7 +3651,6 @@ kiss
 kist
 kite
 kith
-kito
 kits
 kitt
 kiva
@@ -3717,7 +3687,6 @@ knur
 knut
 koae
 koan
-koap
 koas
 koba
 kobo
@@ -3753,7 +3722,6 @@ kops
 kora
 kore
 kori
-koro
 korr
 kors
 koru
@@ -3949,14 +3917,11 @@ leud
 leva
 levs
 levy
-lewd
 lewk
 lews
 leyn
 leys
 lezh
-lezz
-lgbt
 lhbs
 liao
 liar
@@ -4142,7 +4107,6 @@ lurt
 lurv
 lush
 lusk
-lust
 lute
 luth
 lutz
@@ -4240,7 +4204,6 @@ mars
 mart
 maru
 marv
-mary
 marz
 masa
 masc
@@ -4599,7 +4562,6 @@ myxo
 myxy
 myza
 mzee
-naai
 naan
 naat
 nabe
@@ -4611,7 +4573,6 @@ naby
 nack
 nada
 nade
-nads
 naff
 nafs
 naga
@@ -4837,7 +4798,6 @@ nump
 nums
 nuna
 nuns
-nunu
 nurd
 nurk
 nurl
@@ -5005,7 +4965,6 @@ onyx
 onza
 ooaa
 ooch
-ooer
 ooff
 oofs
 ooft
@@ -5061,7 +5020,6 @@ orfs
 orge
 orgo
 orgs
-orgy
 orks
 orle
 orlo
@@ -5234,7 +5192,6 @@ pech
 peck
 pecs
 peda
-pedo
 peds
 peed
 peek
@@ -5244,7 +5201,6 @@ peep
 peer
 pees
 peet
-pego
 pegs
 pehs
 peil
@@ -5292,7 +5248,6 @@ pfui
 pfus
 phad
 phai
-phal
 phan
 phat
 pheo
@@ -5472,7 +5427,6 @@ popt
 pore
 pori
 pork
-porn
 port
 pory
 pose
@@ -5526,7 +5480,6 @@ proc
 prod
 prog
 prom
-pron
 prop
 pros
 prow
@@ -5639,7 +5592,6 @@ qari
 qasr
 qass
 qats
-qazf
 qazi
 qbit
 qeej
@@ -5739,8 +5691,6 @@ rani
 rank
 rann
 rant
-rape
-rapo
 raps
 rapt
 raqi
@@ -6120,7 +6070,6 @@ scon
 scop
 scot
 scow
-scro
 scry
 scud
 scug
@@ -6194,10 +6143,7 @@ sevo
 sewa
 sewn
 sews
-sexe
-sexo
 sext
-sexy
 shad
 shag
 shah
@@ -6299,7 +6245,6 @@ sipe
 sips
 sira
 sire
-siri
 sirs
 siss
 sist
@@ -6382,7 +6327,6 @@ smeb
 smee
 smeg
 smew
-smex
 smit
 smof
 smog
@@ -6657,7 +6601,6 @@ szns
 taan
 taar
 taas
-taba
 tabi
 tabs
 tabu
@@ -6927,7 +6870,6 @@ toea
 toed
 toer
 toes
-toey
 tofi
 toft
 tofu
@@ -7013,7 +6955,6 @@ tret
 trev
 trey
 trez
-trib
 trie
 trig
 trim
@@ -7085,7 +7026,6 @@ turt
 tush
 tusi
 tusk
-tuss
 tute
 tuts
 tutu
@@ -7133,7 +7073,6 @@ tzut
 uaru
 ubac
 uber
-ucky
 udad
 udal
 udic
@@ -7259,7 +7198,6 @@ uwah
 uzis
 vaad
 vaav
-vabs
 vaca
 vacs
 vada
@@ -7459,7 +7397,6 @@ wamp
 wand
 wane
 wang
-wank
 wans
 want
 wany
@@ -7746,7 +7683,6 @@ yana
 yang
 yank
 yano
-yaoi
 yapp
 yaps
 yarb
@@ -7868,7 +7804,6 @@ yolk
 yoll
 yolo
 yomp
-yoni
 yont
 yoof
 yooj
@@ -7914,7 +7849,6 @@ yump
 yunc
 yups
 yure
-yuri
 yurk
 yurs
 yurt
@@ -7937,7 +7871,6 @@ zain
 zaks
 zale
 zama
-zami
 zamn
 zams
 zany
@@ -8000,7 +7933,6 @@ zila
 zill
 zils
 zimb
-zina
 zinc
 zine
 zing
