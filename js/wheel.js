@@ -1,5 +1,9 @@
 // The circle of letters. Press a letter, drag across others, release to submit.
 // Dragging back onto the previous letter un-selects the last one.
+//
+// Coordinates: everything inside the wheel is measured in percent of the
+// wheel's size (0-100 on both axes), so the layout scales with the screen and
+// the SVG line uses the same numbers via viewBox="0 0 100 100".
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -17,11 +21,13 @@ export class LetterWheel {
     this.onSubmit = onSubmit || (() => {});
     this.onLetter = onLetter || (() => {});
     this.letters = [];
-    this.order = [];      // display slot -> letter index
-    this.positions = [];  // letter index -> {x, y} in %
-    this.path = [];       // selected letter indexes
-    this.pointer = null;  // current pointer {x, y} in %
-    this.activeId = null;
+    this.order = []; // display slot -> letter index
+    this.positions = []; // letter index -> {x, y} in %
+    this.path = []; // selected letter indexes, in swipe order
+    this.pointer = null; // current pointer {x, y} in %
+    this.activeId = null; // pointerId of the finger/mouse doing the swipe
+    this.rect = null; // wheel's screen rectangle, measured once per swipe
+    this.frame = 0; // pending requestAnimationFrame for the line
 
     this.svg = document.createElementNS(SVG_NS, 'svg');
     this.svg.setAttribute('viewBox', '0 0 100 100');
@@ -33,18 +39,24 @@ export class LetterWheel {
     el.addEventListener('pointermove', (e) => this.move(e));
     el.addEventListener('pointerup', (e) => this.up(e));
     el.addEventListener('pointercancel', (e) => this.up(e, true));
+    // Fires after pointerup too; up() ignores it once the swipe has ended.
     el.addEventListener('lostpointercapture', (e) => this.up(e));
   }
 
+  /** Show a new set of letters in the order given (the level file's order). */
   setLetters(letters) {
+    this.activeId = null; // drop any swipe that was in progress
     this.letters = [...letters.toUpperCase()];
     this.order = this.letters.map((_, i) => i);
+    this.positions = []; // must be cleared: the last level may have had more letters
     this.render();
   }
 
+  /** Rearrange the letters randomly (local to this player only). */
   shuffle() {
     if (this.path.length) return;
     const prev = this.order.join(',');
+    // a few tries so the letters visibly move
     for (let tries = 0; tries < 8 && this.order.join(',') === prev; tries++) {
       for (let i = this.order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -71,6 +83,7 @@ export class LetterWheel {
     this.reset();
   }
 
+  /** Place letters evenly around the ring, first slot at 12 o'clock. */
   layout() {
     const n = this.letters.length;
     const { radius } = geometry(n);
@@ -88,57 +101,86 @@ export class LetterWheel {
     return this.path.map((i) => this.letters[i]).join('');
   }
 
-  // --- pointer handling ---
+  // ---------- pointer handling ----------
+
   toLocal(e) {
-    const r = this.el.getBoundingClientRect();
+    const r = this.rect || this.el.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
   }
 
+  /** Index of the letter under point p, or -1. The hit circle is a bit smaller than the letter. */
   hit(p) {
     const { size } = geometry(this.letters.length);
     const reach = (size / 2) * 0.92;
-    let best = -1, bestD = Infinity;
+    let best = -1;
+    let bestD = Infinity;
     this.positions.forEach((pos, i) => {
       const d = Math.hypot(pos.x - p.x, pos.y - p.y);
-      if (d < reach && d < bestD) { best = i; bestD = d; }
+      if (d < reach && d < bestD) {
+        best = i;
+        bestD = d;
+      }
     });
     return best;
   }
 
   down(e) {
-    if (this.activeId !== null) return;
+    if (this.activeId !== null) return; // ignore a second finger
+    this.rect = this.el.getBoundingClientRect();
     const p = this.toLocal(e);
     const i = this.hit(p);
     if (i < 0) return;
     e.preventDefault();
     this.activeId = e.pointerId;
-    try { this.el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    try {
+      // keep receiving moves even if the finger leaves the wheel
+      this.el.setPointerCapture(e.pointerId);
+    } catch {
+      /* not supported — moves inside the wheel still work */
+    }
     this.pointer = p;
     this.add(i);
   }
 
   move(e) {
     if (e.pointerId !== this.activeId) return;
-    const p = this.toLocal(e);
-    this.pointer = p;
-    const i = this.hit(p);
-    if (i >= 0) {
-      const last = this.path[this.path.length - 1];
-      const prev = this.path[this.path.length - 2];
-      if (i === prev) {
-        this.path.pop();
-        this.nodes[last].classList.remove('sel');
-        this.onChange(this.word());
-      } else if (!this.path.includes(i)) {
-        this.add(i);
-      }
+    // Browsers batch fast movement into one event; the coalesced events hold
+    // every sample, so quick swipes don't miss letters.
+    const events = e.getCoalescedEvents?.() || [];
+    for (const ev of events.length ? events : [e]) this.track(this.toLocal(ev));
+    this.queueDraw();
+  }
+
+  /** Follow the pointer from its last spot to p, checking letters along the way. */
+  track(p) {
+    const from = this.pointer || p;
+    // step every ~3% of the wheel so a fast flick can't jump over a letter
+    const steps = Math.max(1, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / 3));
+    for (let s = 1; s <= steps; s++) {
+      const q = { x: from.x + ((p.x - from.x) * s) / steps, y: from.y + ((p.y - from.y) * s) / steps };
+      this.visit(this.hit(q));
     }
-    this.draw();
+    this.pointer = p;
+  }
+
+  /** Pointer is over letter i: add it, or step back if it's the one before the last. */
+  visit(i) {
+    if (i < 0) return;
+    const last = this.path[this.path.length - 1];
+    const prev = this.path[this.path.length - 2];
+    if (i === prev) {
+      this.path.pop();
+      this.nodes[last].classList.remove('sel');
+      this.onChange(this.word());
+    } else if (!this.path.includes(i)) {
+      this.add(i);
+    }
   }
 
   up(e, cancelled = false) {
     if (e.pointerId !== this.activeId) return;
     this.activeId = null;
+    this.rect = null;
     const word = this.word();
     this.reset();
     if (!cancelled && word) this.onSubmit(word);
@@ -149,7 +191,16 @@ export class LetterWheel {
     this.nodes[i].classList.add('sel');
     this.onLetter(this.path.length);
     this.onChange(this.word());
-    this.draw();
+    this.queueDraw();
+  }
+
+  /** Redraw the line at most once per screen frame. */
+  queueDraw() {
+    if (this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.draw();
+    });
   }
 
   draw() {
@@ -162,6 +213,8 @@ export class LetterWheel {
     this.path = [];
     this.pointer = null;
     this.nodes?.forEach((n) => n.classList.remove('sel'));
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = 0;
     this.line.setAttribute('points', '');
     this.onChange('');
   }

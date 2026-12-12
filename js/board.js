@@ -1,4 +1,8 @@
 // The crossword grid above the wheel.
+//
+// Cells are keyed "row,col". A cell shared by an across and a down word has
+// both word indexes in `words`. Empty grid positions are drawn as invisible
+// "void" divs so the CSS grid keeps its shape.
 
 export class Board {
   constructor(el, area) {
@@ -9,6 +13,7 @@ export class Board {
     new ResizeObserver(() => this.fit()).observe(area);
   }
 
+  /** Grid keys ("row,col") covered by a word placement, in letter order. */
   static cellsOf(w) {
     const out = [];
     for (let i = 0; i < w.word.length; i++) {
@@ -19,6 +24,7 @@ export class Board {
     return out;
   }
 
+  /** Build the empty grid for a level. */
   load(level) {
     this.level = level;
     this.cells.clear();
@@ -45,13 +51,17 @@ export class Board {
     this.fit();
   }
 
+  /**
+   * Size cells to fill the space above the wheel. With `cols` cells and
+   * `cols - 1` gaps of 0.12 cell each, the grid is cols + (cols-1)*0.12 cells
+   * wide; same for rows. Capped at 58px so small grids don't look huge.
+   */
   fit() {
     if (!this.level) return;
     const { rows, cols } = this.level;
     const w = this.area.clientWidth - 28;
     const h = this.area.clientHeight - 16;
     if (w <= 0 || h <= 0) return;
-    // gap is 12% of a cell
     const size = Math.floor(Math.min(w / (cols + (cols - 1) * 0.12), h / (rows + (rows - 1) * 0.12), 58));
     this.el.style.setProperty('--cell', size + 'px');
     this.el.style.setProperty('--gap', Math.max(2, Math.round(size * 0.12)) + 'px');
@@ -72,6 +82,7 @@ export class Board {
     }
     if (animate && (!wasShown || how === 'word')) {
       cell.el.style.animationDelay = delay + 'ms';
+      // remove + reflow + add restarts the CSS animation if it already ran
       cell.el.classList.remove('pop');
       void cell.el.offsetWidth;
       cell.el.classList.add('pop');
@@ -89,15 +100,17 @@ export class Board {
 
   /** Level-complete ripple, top-left to bottom-right. */
   celebrate() {
-    for (const [key, cell] of this.cells) {
+    const cells = [...this.cells];
+    for (const [, cell] of cells) cell.el.classList.remove('pop', 'flash', 'wave');
+    void this.el.offsetWidth; // one reflow for the whole grid, then restart
+    for (const [key, cell] of cells) {
       const [r, c] = key.split(',').map(Number);
-      cell.el.classList.remove('pop', 'flash', 'wave');
-      void cell.el.offsetWidth;
-      cell.el.style.animationDelay = (r + c) * 35 + 'ms';
+      cell.el.style.animationDelay = (r + c) * 35 + 'ms'; // diagonal ripple
       cell.el.classList.add('wave');
     }
   }
 
+  /** Wiggle a word that was already found (player swiped it again). */
   flashWord(wi) {
     Board.cellsOf(this.level.words[wi]).forEach((key, i) => {
       const el = this.cells.get(key).el;
@@ -108,5 +121,7 @@ export class Board {
     });
   }
 
-  isShown(key) { return !!this.cells.get(key)?.shown; }
+  isShown(key) {
+    return !!this.cells.get(key)?.shown;
+  }
 }

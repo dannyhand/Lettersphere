@@ -4,9 +4,15 @@
   "type": "module",
   "description": "Build scripts for Lettersphere word lists and levels",
   "scripts": {
-    "levels": "node generate-levels.mjs --from 1 --to 50 --pack pack-001.json"
+    "levels": "node generate-levels.mjs --from 1 --to 50 --pack pack-001.json",
+    "challenges": "node generate-levels.mjs --challenges",
+    "check": "node check-levels.mjs",
+    "format": "prettier --write \"../**/*.{js,mjs,css,html,json}\""
   },
   "dependencies": {
     "wordlist-english": "^1.2.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
   }
 }

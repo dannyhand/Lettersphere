@@ -19,7 +19,7 @@ function restart(el, cls) {
 
 export class Game {
   constructor(ui) {
-    this.ui = ui; // { toast(msg), onWin(result), onLevelChange(level) }
+    this.ui = ui; // { toast(msg), onWin(result), onComplete(level), onLevelChange(level) }
     this.board = new Board($('board'), document.querySelector('.board-area'));
     this.wheel = new LetterWheel($('wheel'), {
       onChange: (w) => this.preview(w),
@@ -38,10 +38,15 @@ export class Game {
     });
     $('btn-hint').addEventListener('click', () => this.hint());
     $('btn-bonus').addEventListener('click', () => this.showBonus());
-    $('btn-bonus-close').addEventListener('click', () => { $('bonus-overlay').hidden = true; });
-    $('bonus-overlay').addEventListener('click', (e) => { if (e.target.id === 'bonus-overlay') $('bonus-overlay').hidden = true; });
+    $('btn-bonus-close').addEventListener('click', () => {
+      $('bonus-overlay').hidden = true;
+    });
+    $('bonus-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'bonus-overlay') $('bonus-overlay').hidden = true;
+    });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) this.pause(); else if (this.visible) this.resume();
+      if (document.hidden) this.pause();
+      else if (this.visible) this.resume();
     });
     window.addEventListener('pagehide', () => this.save());
   }
@@ -54,13 +59,34 @@ export class Game {
     this.level = level;
     this.key = String(key);
     this.words = level.words.map((w) => w.word.toLowerCase());
-    this.minLen = typeof level.level === 'number' ? minWordLengthForLevel(level.level) : CONFIG.MIN_WORD_LENGTH;
+    this.minLen =
+      typeof level.level === 'number' ? minWordLengthForLevel(level.level) : CONFIG.MIN_WORD_LENGTH;
 
-    const saved = Store.get('progress', {})[this.key];
-    this.state = { found: [], hinted: [], bonus: [], hints: 0, freeHints: 0, elapsedMs: 0, ...saved };
+    // Resume saved progress, but only if it was saved for these exact letters.
+    // (If a level is ever rebuilt in an update, old word indexes would point at
+    // the wrong words, so start that level fresh instead.)
+    let saved = Store.get('progress', {})[this.key];
+    if (saved && saved.letters && saved.letters !== level.letters) saved = null;
+    // Saves from before v0.2.1 have no letters; challenge levels were rebuilt then.
+    if (saved && !saved.letters && level.challenge) saved = null;
+    if (saved && (saved.found || []).some((wi) => wi >= level.words.length)) saved = null;
+    this.state = {
+      found: [],
+      hinted: [],
+      bonus: [],
+      hints: 0,
+      freeHints: 0,
+      elapsedMs: 0,
+      ...saved,
+      letters: level.letters,
+    };
     this.done = false;
 
     $('play-level-label').textContent = level.daily ? 'Daily puzzle' : `Level ${level.level}`;
+    $('play-level-label').classList.toggle('challenge', !!level.challenge);
+    if (level.challenge && !saved && !Scores.forLevel(this.key).length) {
+      this.ui.toast(`Challenge level — ${level.letters.length} letters!`);
+    }
     $('win-overlay').hidden = true;
     $('bonus-overlay').hidden = true;
     $('preview').className = 'preview';
@@ -78,7 +104,30 @@ export class Game {
     this.dictReady = Dictionary.ensure(level.letters.length);
   }
 
-  get visible() { return document.querySelector('[data-screen="play"]').classList.contains('active'); }
+  /** True once the player has done anything on this level (word, bonus word or hint). */
+  isStarted() {
+    if (!this.level || this.done) return false;
+    const st = this.state;
+    return st.found.length > 0 || st.bonus.length > 0 || st.hinted.length > 0;
+  }
+
+  /**
+   * Start this level over: empty grid, fresh timer, hints and bonus words reset.
+   * Bonus points and free hints already earned/spent stay as they are.
+   */
+  async restart() {
+    if (!this.level) return;
+    const { level, key } = this;
+    clearInterval(this.tick);
+    this.running = false; // stop without saving, so the old state isn't written back
+    this.clearProgress();
+    await this.start(level, key);
+    if (this.visible) this.resume();
+  }
+
+  get visible() {
+    return document.querySelector('[data-screen="play"]').classList.contains('active');
+  }
 
   resume() {
     if (!this.level || this.done || this.running) return;
@@ -116,7 +165,9 @@ export class Game {
 
   // ---------- display ----------
 
-  currentStars() { return starsFor(this.level, this.elapsed(), this.state.hints); }
+  currentStars() {
+    return starsFor(this.level, this.elapsed(), this.state.hints);
+  }
 
   updateTime() {
     $('stat-time').textContent = formatTime(this.elapsed());
@@ -145,7 +196,9 @@ export class Game {
     $('btn-hint').classList.toggle('has-free', w.freeHints > 0);
   }
 
-  bump(id) { restart($(id).closest('.stat'), 'bump'); }
+  bump(id) {
+    restart($(id).closest('.stat'), 'bump');
+  }
 
   preview(word) {
     const el = $('preview');
@@ -167,7 +220,13 @@ export class Game {
     this.holdPreview = true;
     el.textContent = word;
     el.className = 'preview show ' + mood;
-    this.previewTimer = setTimeout(() => { this.holdPreview = false; el.className = 'preview'; }, mood === 'good' ? 420 : 650);
+    this.previewTimer = setTimeout(
+      () => {
+        this.holdPreview = false;
+        el.className = 'preview';
+      },
+      mood === 'good' ? 420 : 650
+    );
   }
 
   // ---------- play ----------
@@ -201,7 +260,11 @@ export class Game {
       const level = this.level;
       await this.dictReady; // big word lists still loading
       if (level !== this.level || this.done) return;
-      if (!Dictionary.has(word)) { this.flashPreview(raw, 'bad'); Sound.play('invalid'); return; }
+      if (!Dictionary.has(word)) {
+        this.flashPreview(raw, 'bad');
+        Sound.play('invalid');
+        return;
+      }
     }
 
     if (this.state.bonus.includes(word)) {
@@ -328,8 +391,14 @@ export class Game {
     Stats.bump('levelsCompleted');
     Stats.bump('playMs', timeMs);
     this.clearProgress();
+    this.ui.onComplete?.(this.level); // unlock the next level right away
     Sound.play('win');
-    this.board.celebrate();
-    setTimeout(() => this.ui.onWin({ level: this.level, entry, rank, prevBest }), 750);
+    // let the last word's pop finish, then ripple the grid, then show the card
+    const level = this.level;
+    setTimeout(() => this.level === level && this.board.celebrate(), 300);
+    setTimeout(() => {
+      // skip the card if the player already moved to another level
+      if (this.level === level) this.ui.onWin({ level, entry, rank, prevBest });
+    }, 900);
   }
 }

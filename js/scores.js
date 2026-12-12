@@ -11,13 +11,17 @@ const compare = (a, b) =>
   (b.stars ?? -1) - (a.stars ?? -1) || a.timeMs - b.timeMs || a.hints - b.hints || b.bonus - a.bonus;
 
 export const Scores = {
-  all() { return Store.get(KEY, {}); },
+  all() {
+    return Store.get(KEY, {});
+  },
 
   forLevel(level) {
     return (this.all()[level] || []).slice().sort(compare);
   },
 
-  best(level) { return this.forLevel(level)[0] || null; },
+  best(level) {
+    return this.forLevel(level)[0] || null;
+  },
 
   bestStars(level) {
     const list = this.all()[level];
@@ -41,7 +45,8 @@ export const Scores = {
   /** Score keys, numeric levels first in order, then daily puzzles. */
   levels() {
     return Object.keys(this.all()).sort((a, b) => {
-      const na = Number(a), nb = Number(b);
+      const na = Number(a),
+        nb = Number(b);
       if (Number.isNaN(na) && Number.isNaN(nb)) return String(a).localeCompare(String(b));
       if (Number.isNaN(na)) return 1;
       if (Number.isNaN(nb)) return -1;
@@ -59,7 +64,9 @@ export const Scores = {
 
 export function formatTime(ms) {
   const s = Math.floor(ms / 1000);
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const h = Math.floor(s / 3600),
+    m = Math.floor((s % 3600) / 60),
+    sec = s % 60;
   const p = (n) => String(n).padStart(2, '0');
   return h ? `${h}:${p(m)}:${p(sec)}` : `${m}:${p(sec)}`;
 }

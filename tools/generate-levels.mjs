@@ -7,6 +7,10 @@
  *   cd tools && npm install
  *   node generate-levels.mjs --from 1 --to 50 --pack pack-001.json
  *   node generate-levels.mjs --from 51 --to 100 --pack pack-002.json
+ *   node generate-levels.mjs --challenges     (rebuild only the challenge levels in existing packs)
+ *
+ * Challenge levels (1-2 letters more than their tier) are picked by
+ * challengeBump() in js/config.js and built automatically in every pack.
  *
  * Crossword answers come from a "common words" list (SCOWL sizes 10-35 via the
  * wordlist-english package) so puzzles use familiar words. Any other word in
@@ -19,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { CONFIG, letterCountForLevel } from '../js/config.js';
+import { CONFIG, letterCountForLevel, challengeBump } from '../js/config.js';
 
 const require = createRequire(import.meta.url);
 const wordlist = require('wordlist-english');
@@ -31,7 +35,8 @@ const LEVEL_DIR = path.join(ROOT, 'data', 'levels');
 // ---------- args ----------
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, arr) => {
-    if (a.startsWith('--')) acc.push([a.slice(2), arr[i + 1]]);
+    if (a.startsWith('--'))
+      acc.push([a.slice(2), arr[i + 1]?.startsWith('--') ? true : (arr[i + 1] ?? true)]);
     return acc;
   }, [])
 );
@@ -43,7 +48,8 @@ const SEED = parseInt(args.seed ?? '20261212', 10);
 // ---------- rng ----------
 function mulberry32(a) {
   return function () {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -64,21 +70,34 @@ function shuffle(arr) {
 const dict = new Set();
 for (const f of fs.readdirSync(path.join(ROOT, 'data', 'words'))) {
   if (!f.endsWith('.txt')) continue;
-  for (const w of fs.readFileSync(path.join(ROOT, 'data', 'words', f), 'utf8').split('\n')) if (w) dict.add(w);
+  for (const w of fs.readFileSync(path.join(ROOT, 'data', 'words', f), 'utf8').split('\n'))
+    if (w) dict.add(w);
 }
 
 // Words kept out of crossword answers (still allowed as bonus words if in the dictionary).
-const BLOCK = new Set(fs.readFileSync(path.join(__dirname, 'answer-blocklist.txt'), 'utf8')
-  .split('\n').map((s) => s.trim()).filter((s) => s && !s.startsWith('#')));
+const BLOCK = new Set(
+  fs
+    .readFileSync(path.join(__dirname, 'answer-blocklist.txt'), 'utf8')
+    .split('\n')
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith('#'))
+);
 
 const clean = (list) => list.filter((w) => /^[a-z]+$/.test(w) && dict.has(w) && !BLOCK.has(w));
 const tierEasy = new Set(clean([...wordlist['english/10'], ...wordlist['english/20']]));
 const tierAll = new Set([...tierEasy, ...clean(wordlist['english/35'])]);
 
-const counts = (w) => { const c = {}; for (const ch of w) c[ch] = (c[ch] || 0) + 1; return c; };
+const counts = (w) => {
+  const c = {};
+  for (const ch of w) c[ch] = (c[ch] || 0) + 1;
+  return c;
+};
 function canMake(word, pool) {
   const c = { ...pool };
-  for (const ch of word) { if (!c[ch]) return false; c[ch]--; }
+  for (const ch of word) {
+    if (!c[ch]) return false;
+    c[ch]--;
+  }
   return true;
 }
 const sortKey = (w) => [...w].sort().join('');
@@ -108,23 +127,27 @@ function tryLayout(words, want, limit) {
   const get = (r, c) => grid.get(key(r, c));
 
   function place(word, r, c, dir) {
-    const dr = dir === 'down' ? 1 : 0, dc = dir === 'across' ? 1 : 0;
+    const dr = dir === 'down' ? 1 : 0,
+      dc = dir === 'across' ? 1 : 0;
     for (let i = 0; i < word.length; i++) {
       const k = key(r + dr * i, c + dc * i);
       const cell = grid.get(k) || { ch: word[i], a: false, d: false };
-      if (dir === 'across') cell.a = true; else cell.d = true;
+      if (dir === 'across') cell.a = true;
+      else cell.d = true;
       grid.set(k, cell);
     }
     placed.push({ word, row: r, col: c, dir });
   }
 
   function valid(word, r, c, dir) {
-    const dr = dir === 'down' ? 1 : 0, dc = dir === 'across' ? 1 : 0;
+    const dr = dir === 'down' ? 1 : 0,
+      dc = dir === 'across' ? 1 : 0;
     // ends must be free
     if (get(r - dr, c - dc) || get(r + dr * word.length, c + dc * word.length)) return false;
     let crossings = 0;
     for (let i = 0; i < word.length; i++) {
-      const rr = r + dr * i, cc = c + dc * i;
+      const rr = r + dr * i,
+        cc = c + dc * i;
       const cell = get(rr, cc);
       if (cell) {
         if (cell.ch !== word[i]) return false;
@@ -140,9 +163,20 @@ function tryLayout(words, want, limit) {
   }
 
   function bounds(extra) {
-    let r0 = Infinity, r1 = -Infinity, c0 = Infinity, c1 = -Infinity;
-    const add = (r, c) => { r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, c); c1 = Math.max(c1, c); };
-    for (const k of grid.keys()) { const [r, c] = k.split(',').map(Number); add(r, c); }
+    let r0 = Infinity,
+      r1 = -Infinity,
+      c0 = Infinity,
+      c1 = -Infinity;
+    const add = (r, c) => {
+      r0 = Math.min(r0, r);
+      r1 = Math.max(r1, r);
+      c0 = Math.min(c0, c);
+      c1 = Math.max(c1, c);
+    };
+    for (const k of grid.keys()) {
+      const [r, c] = k.split(',').map(Number);
+      add(r, c);
+    }
     if (extra) {
       const { word, r, c, dir } = extra;
       add(r, c);
@@ -166,7 +200,8 @@ function tryLayout(words, want, limit) {
         for (let i = 0; i < word.length; i++) {
           if (word[i] !== cell.ch) continue;
           for (const dir of ['across', 'down']) {
-            const sr = dir === 'down' ? r - i : r, sc = dir === 'across' ? c - i : c;
+            const sr = dir === 'down' ? r - i : r,
+              sc = dir === 'across' ? c - i : c;
             if (!valid(word, sr, sc, dir)) continue;
             const b = bounds({ word, r: sr, c: sc, dir });
             if (b.rows > limit || b.cols > limit) continue;
@@ -201,7 +236,9 @@ function buildLevel(level, n, usedKeys) {
 
   for (const base of bases) {
     const pool = counts(base);
-    const subs = [...tierEasy].filter((w) => w.length >= CONFIG.MIN_WORD_LENGTH && w.length <= n && canMake(w, pool));
+    const subs = [...tierEasy].filter(
+      (w) => w.length >= CONFIG.MIN_WORD_LENGTH && w.length <= n && canMake(w, pool)
+    );
     if (!subs.includes(base)) subs.push(base);
     if (subs.length < minW) continue;
     // Too many easy-looking answers left out of the grid feels unfair; keep base words with a healthy mix.
@@ -211,7 +248,9 @@ function buildLevel(level, n, usedKeys) {
     for (let attempt = 0; attempt < (n <= 8 ? 250 : 120); attempt++) {
       const first = pick(fullLength);
       // longer words first, with some randomness
-      const others = shuffle(subs.filter((w) => w !== first)).sort((a, b) => b.length - a.length + (rand() - 0.5) * 2.2);
+      const others = shuffle(subs.filter((w) => w !== first)).sort(
+        (a, b) => b.length - a.length + (rand() - 0.5) * 2.2
+      );
       const want = minW + Math.floor(rand() * (maxW - minW + 1));
       const lay = tryLayout([first, ...others], want, maxDim(n));
       if (lay.words.length < minW) continue;
@@ -237,33 +276,87 @@ function buildLevel(level, n, usedKeys) {
 
 // ---------- main ----------
 const indexPath = path.join(LEVEL_DIR, 'index.json');
-const index = fs.existsSync(indexPath) ? JSON.parse(fs.readFileSync(indexPath, 'utf8')) : { version: 1, packs: [] };
+const index = fs.existsSync(indexPath)
+  ? JSON.parse(fs.readFileSync(indexPath, 'utf8'))
+  : { version: 1, packs: [] };
 
-// Avoid repeating a letter set that another pack already uses.
-const usedKeys = new Set();
-for (const p of index.packs) {
-  if (p.file === PACK) continue;
-  const levels = JSON.parse(fs.readFileSync(path.join(LEVEL_DIR, p.file), 'utf8')).levels;
-  for (const l of levels) usedKeys.add(sortKey(l.letters.toLowerCase()));
-}
+const readPack = (file) => JSON.parse(fs.readFileSync(path.join(LEVEL_DIR, file), 'utf8'));
 
-const levels = [];
-for (let level = FROM; level <= TO; level++) {
-  rand = mulberry32(SEED * 31 + level);
-  const n = letterCountForLevel(level);
-  const lvl = buildLevel(level, n, usedKeys);
-  levels.push(lvl);
-  console.log(`L${String(level).padStart(3)}  ${lvl.letters.padEnd(12)} ${lvl.rows}x${lvl.cols}  ${lvl.words.map((w) => w.word).join(', ')}`);
-}
-
-fs.mkdirSync(LEVEL_DIR, { recursive: true });
 // One level per line keeps the pack readable and easy to hand-edit.
-fs.writeFileSync(
-  path.join(LEVEL_DIR, PACK),
-  `{"first": ${FROM}, "last": ${TO}, "levels": [\n` + levels.map((l) => '  ' + JSON.stringify(l)).join(',\n') + '\n]}\n'
-);
-index.packs = index.packs.filter((p) => p.file !== PACK);
-index.packs.push({ file: PACK, first: FROM, last: TO });
-index.packs.sort((a, b) => a.first - b.first);
-fs.writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
-console.log(`Wrote ${PACK} (${levels.length} levels) and updated index.json`);
+function writePack(file, first, last, levels) {
+  fs.writeFileSync(
+    path.join(LEVEL_DIR, file),
+    `{"first": ${first}, "last": ${last}, "levels": [\n` +
+      levels.map((l) => '  ' + JSON.stringify(l)).join(',\n') +
+      '\n]}\n'
+  );
+}
+
+function logLevel(lvl) {
+  const tag = lvl.challenge ? ` (challenge +${lvl.letters.length - letterCountForLevel(lvl.level)})` : '';
+  console.log(
+    `L${String(lvl.level).padStart(3)}  ${lvl.letters.padEnd(12)} ${lvl.rows}x${lvl.cols}  ` +
+      lvl.words.map((w) => w.word).join(', ') +
+      tag
+  );
+}
+
+/** Build one level number, with the same random seed every run. */
+function makeLevel(level, usedKeys) {
+  rand = mulberry32(SEED * 31 + level);
+  const bump = challengeBump(level);
+  const lvl = buildLevel(level, letterCountForLevel(level) + bump, usedKeys);
+  if (bump) lvl.challenge = true;
+  return lvl;
+}
+
+if (args.challenges) {
+  // Rebuild just the challenge slots (and any level whose answers hit the
+  // blocklist) inside the packs that already exist. Everything else is untouched.
+  const packs = index.packs.map((p) => ({ ...p, data: readPack(p.file) }));
+  const all = packs.flatMap((p) => p.data.levels);
+  let changed = 0;
+  for (const p of packs) {
+    p.data.levels = p.data.levels.map((old) => {
+      const wantBump = challengeBump(old.level);
+      const isRight =
+        (wantBump
+          ? old.challenge && old.letters.length === letterCountForLevel(old.level) + wantBump
+          : !old.challenge) && !old.words.some((w) => BLOCK.has(w.word)); // also replace levels with a blocklisted answer
+      if (isRight) return old;
+      // every other level's letters stay off-limits
+      const usedKeys = new Set(
+        all.filter((l) => l.level !== old.level).map((l) => sortKey(l.letters.toLowerCase()))
+      );
+      const lvl = makeLevel(old.level, usedKeys);
+      all[all.indexOf(old)] = lvl;
+      logLevel(lvl);
+      changed++;
+      return lvl;
+    });
+    writePack(p.file, p.first, p.last, p.data.levels);
+  }
+  console.log(`Rebuilt ${changed} level(s).`);
+} else {
+  // Avoid repeating a letter set that another pack already uses.
+  const usedKeys = new Set();
+  for (const p of index.packs) {
+    if (p.file === PACK) continue;
+    for (const l of readPack(p.file).levels) usedKeys.add(sortKey(l.letters.toLowerCase()));
+  }
+
+  const levels = [];
+  for (let level = FROM; level <= TO; level++) {
+    const lvl = makeLevel(level, usedKeys);
+    levels.push(lvl);
+    logLevel(lvl);
+  }
+
+  fs.mkdirSync(LEVEL_DIR, { recursive: true });
+  writePack(PACK, FROM, TO, levels);
+  index.packs = index.packs.filter((p) => p.file !== PACK);
+  index.packs.push({ file: PACK, first: FROM, last: TO });
+  index.packs.sort((a, b) => a.first - b.first);
+  fs.writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
+  console.log(`Wrote ${PACK} (${levels.length} levels) and updated index.json`);
+}

@@ -62,6 +62,21 @@ Letters in the circle by level (set in `js/config.js` → `LETTER_SCHEDULE`):
 All 500 are built (`pack-001.json` … `pack-010.json`, 50 each). No two levels
 share the same letters or the same word list.
 
+**Challenge levels:** about 1 in 10 levels (never in the first 6 of a tier, never
+two in a row) has 1–2 more letters than its tier, e.g. a 7-letter puzzle among
+the 5-letter levels. They're marked with a small diamond once unlocked. Which
+levels they are is decided by `challengeBump()` in `js/config.js` from the level
+number alone, so the generator adds them to future packs automatically.
+
+**Same for everyone:** each level's letters are stored already scrambled in the
+pack file and the wheel shows them in that order, so every player gets the same
+wheel and answers. (Shuffle and hints are local to each player.) Data files are
+fetched with `?v=<version>` so an update never leaves someone on an old cached pack.
+
+`node tools/check-levels.mjs` verifies all of this (no repeats, every answer
+makes from the letters and is in the dictionary, challenge flags match, grids
+don't clash).
+
 ### Adding levels
 
 ```
@@ -88,15 +103,20 @@ word.
 ## Stars, hints and bonus points
 
 - Each level is worth up to **12 stars**. Finishing time sets the starting stars
-  (`STARS.TIME_TIERS` in `js/config.js`: for a 4-word level, under 0:15 = 12 stars,
-  under 0:20 = 11 … under 2:30 = 2, slower = 1). Levels with more words get
-  proportionally more time. Each hint then takes 1 star off. Scores show the
+  (`STARS.TIME_TIERS` in `js/config.js`: for a 4-letter, 4-word level, under
+  0:20 = 12 stars, under 0:27 = 11 … under 3:00 = 2, slower = 1). Times scale up
+  with the level's own word count and letter count, so a challenge level gets
+  the times of the tier it really belongs to. Each hint then takes 1 star off. Scores show the
   tiers for every level.
 - Every **new** bonus word on a level is 1 point (replays don't pay twice for the
   same word). **10 points = 1 free hint**, which costs no stars. Saved free hints
   are used before paid ones.
 
 ## Other pages
+
+- **Play**: Prev/Next arrows beside the level number (Next unlocks once the level
+  is beaten), and Restart (top right) for a fresh timer. Changing level after
+  finding a word asks first; progress on the old level is kept.
 
 - **Level Select**: every level grouped by letter count, with best stars. Levels past
   the current one are locked.
@@ -131,6 +151,10 @@ All in `js/config.js` → `FEATURES`:
 - `dailyPuzzle` — see `data/daily/README.md` and `js/daily.js`
 - `onlineLeaderboard` — set `ENDPOINT` in `js/leaderboard.js`
 - `levelMinWordLength` — raises the 3-letter minimum by level using `MIN_WORD_LENGTH_SCHEDULE`
+
+## Code style
+
+Formatted with Prettier (`.prettierrc.json`): `cd tools && npm install && npx prettier --write "../**/*.{js,mjs,css,html}"`.
 
 ## Credits
 

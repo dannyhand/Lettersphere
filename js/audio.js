@@ -5,22 +5,26 @@ import { CONFIG } from './config.js';
 import { Settings } from './storage.js';
 
 export const SOUND_FILES = {
-  letter: 'letter.wav',     // a letter is added while swiping
-  word: 'word.wav',         // crossword word found
-  bonus: 'bonus.wav',       // bonus word found
-  repeat: 'repeat.wav',     // word already found
-  invalid: 'invalid.wav',   // not a word
-  hint: 'hint.wav',         // hint used
-  shuffle: 'shuffle.wav',   // letters shuffled
-  win: 'win.wav',           // level complete
-  tap: 'tap.wav',           // menu button
+  letter: 'letter.wav', // a letter is added while swiping
+  word: 'word.wav', // crossword word found
+  bonus: 'bonus.wav', // bonus word found
+  repeat: 'repeat.wav', // word already found
+  invalid: 'invalid.wav', // not a word
+  hint: 'hint.wav', // hint used
+  shuffle: 'shuffle.wav', // letters shuffled
+  win: 'win.wav', // level complete
+  tap: 'tap.wav', // menu button
 };
 
 const cache = new Map();
 
 export const Sound = {
-  get available() { return CONFIG.FEATURES.audio; },
-  get enabled() { return CONFIG.FEATURES.audio && Settings.get('sound'); },
+  get available() {
+    return CONFIG.FEATURES.audio;
+  },
+  get enabled() {
+    return CONFIG.FEATURES.audio && Settings.get('sound');
+  },
 
   preload() {
     if (!this.available) return;

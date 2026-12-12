@@ -12,22 +12,40 @@ export const Store = {
     }
   },
   set(key, value) {
-    try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); } catch { /* storage full or blocked */ }
+    try {
+      localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    } catch {
+      /* storage full or blocked */
+    }
   },
   remove(key) {
-    try { localStorage.removeItem(PREFIX + key); } catch { /* ignore */ }
+    try {
+      localStorage.removeItem(PREFIX + key);
+    } catch {
+      /* ignore */
+    }
   },
   clearAll() {
     try {
-      Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
-    } catch { /* ignore */ }
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith(PREFIX))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch {
+      /* ignore */
+    }
   },
 };
 
 // Settings live under one key.
 const DEFAULT_SETTINGS = { theme: 'daylight', shadows: true, sound: false };
 export const Settings = {
-  all() { return { ...DEFAULT_SETTINGS, ...Store.get('settings', {}) }; },
-  get(k) { return this.all()[k]; },
-  set(k, v) { Store.set('settings', { ...this.all(), [k]: v }); },
+  all() {
+    return { ...DEFAULT_SETTINGS, ...Store.get('settings', {}) };
+  },
+  get(k) {
+    return this.all()[k];
+  },
+  set(k, v) {
+    Store.set('settings', { ...this.all(), [k]: v });
+  },
 };

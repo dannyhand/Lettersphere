@@ -5,7 +5,9 @@ import { Store } from './storage.js';
 
 // ---------------- bonus points -> free hints ----------------
 export const Wallet = {
-  get() { return { points: 0, freeHints: 0, earned: 0, ...Store.get('wallet', {}) }; },
+  get() {
+    return { points: 0, freeHints: 0, earned: 0, ...Store.get('wallet', {}) };
+  },
 
   /** Add one point. Returns true when that point completed a free hint. */
   addPoint() {
@@ -33,7 +35,9 @@ export const Wallet = {
 
 // Bonus words that have already paid a point on each level (replays don't pay twice).
 export const BonusSeen = {
-  has(levelKey, word) { return (Store.get('bonusSeen', {})[levelKey] || []).includes(word); },
+  has(levelKey, word) {
+    return (Store.get('bonusSeen', {})[levelKey] || []).includes(word);
+  },
   add(levelKey, word) {
     const all = Store.get('bonusSeen', {});
     (all[levelKey] ||= []).push(word);
@@ -48,24 +52,38 @@ export const Found = {
     if (!foundSet) foundSet = new Set(Store.get('found', []));
     return foundSet;
   },
-  has(word) { return this.set().has(word); },
+  has(word) {
+    return this.set().has(word);
+  },
   add(word) {
     const s = this.set();
     if (s.has(word)) return;
     s.add(word);
     Store.set('found', [...s]);
   },
-  sorted() { return [...this.set()].sort(); },
-  reset() { foundSet = null; },
+  sorted() {
+    return [...this.set()].sort();
+  },
+  reset() {
+    foundSet = null;
+  },
 };
 
 // ---------------- lifetime stats ----------------
 const STAT_DEFAULTS = {
-  wordsFound: 0, bonusFound: 0, hintsUsed: 0, freeHintsUsed: 0,
-  levelsCompleted: 0, playMs: 0, longestWord: '', shuffles: 0,
+  wordsFound: 0,
+  bonusFound: 0,
+  hintsUsed: 0,
+  freeHintsUsed: 0,
+  levelsCompleted: 0,
+  playMs: 0,
+  longestWord: '',
+  shuffles: 0,
 };
 export const Stats = {
-  get() { return { ...STAT_DEFAULTS, ...Store.get('stats', {}) }; },
+  get() {
+    return { ...STAT_DEFAULTS, ...Store.get('stats', {}) };
+  },
   bump(key, by = 1) {
     const s = this.get();
     s[key] = (s[key] || 0) + by;
@@ -73,12 +91,25 @@ export const Stats = {
   },
   word(word) {
     const s = this.get();
-    if (word.length > s.longestWord.length) { s.longestWord = word; Store.set('stats', s); }
+    if (word.length > s.longestWord.length) {
+      s.longestWord = word;
+      Store.set('stats', s);
+    }
   },
 };
 
 // ---------------- backup ----------------
-const BACKUP_KEYS = ['playerName', 'currentLevel', 'scores', 'progress', 'wallet', 'bonusSeen', 'found', 'stats', 'settings'];
+const BACKUP_KEYS = [
+  'playerName',
+  'currentLevel',
+  'scores',
+  'progress',
+  'wallet',
+  'bonusSeen',
+  'found',
+  'stats',
+  'settings',
+];
 
 export const Backup = {
   build() {
@@ -100,14 +131,20 @@ export const Backup = {
   /** Parse and check a backup file. Throws with a readable message if it isn't one. */
   async read(file) {
     let obj;
-    try { obj = JSON.parse(await file.text()); } catch { throw new Error("That file isn't a Lettersphere backup."); }
-    if (obj?.app !== 'lettersphere' || typeof obj.data !== 'object') throw new Error("That file isn't a Lettersphere backup.");
+    try {
+      obj = JSON.parse(await file.text());
+    } catch {
+      throw new Error("That file isn't a Lettersphere backup.");
+    }
+    if (obj?.app !== 'lettersphere' || typeof obj.data !== 'object')
+      throw new Error("That file isn't a Lettersphere backup.");
     return obj;
   },
 
   restore(obj) {
     for (const k of BACKUP_KEYS) {
-      if (k in obj.data) Store.set(k, obj.data[k]); else Store.remove(k);
+      if (k in obj.data) Store.set(k, obj.data[k]);
+      else Store.remove(k);
     }
     Found.reset();
   },

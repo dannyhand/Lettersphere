@@ -1,5 +1,5 @@
 // Lettersphere — app shell: screens, menu, level select, scores, stats, dictionary, options.
-import { CONFIG, starTiers, timeStars } from './config.js';
+import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
 import { Store, Settings } from './storage.js';
 import { THEMES, applyTheme } from './themes.js';
 import { Levels } from './levels.js';
@@ -15,7 +15,8 @@ import { Game } from './game.js';
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionary', 'options', 'leaderboard'];
 const STAR_PATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
-const starSvg = (cls = '') => `<svg class="star-solid ${cls}" viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>`;
+const starSvg = (cls = '') =>
+  `<svg class="star-solid ${cls}" viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>`;
 
 // ---------------- toast & confirm ----------------
 let toastTimer;
@@ -33,7 +34,10 @@ function confirmBox(title, text, yes = 'Yes') {
     $('confirm-text').textContent = text;
     $('confirm-yes').textContent = yes;
     $('confirm-overlay').hidden = false;
-    const done = (v) => { $('confirm-overlay').hidden = true; resolve(v); };
+    const done = (v) => {
+      $('confirm-overlay').hidden = true;
+      resolve(v);
+    };
     $('confirm-yes').onclick = () => done(true);
     $('confirm-no').onclick = () => done(false);
   });
@@ -44,12 +48,38 @@ function confirmBox(title, text, yes = 'Yes') {
 const currentLevel = () => Store.get('currentLevel', 1);
 
 // ---------------- game ----------------
-const game = new Game({ toast, onWin: showWin, onLevelChange: updateNav });
+const game = new Game({ toast, onWin: showWin, onComplete: unlockAfter, onLevelChange: updateNav });
 let lastPlayed = null; // the level number on the win screen
 
-async function playLevel(n) {
-  await Levels.init();
-  const level = await Levels.get(n);
+// Each call gets a ticket; if the player taps again before the level has
+// loaded (e.g. Next, Next), only the newest request is started.
+let playTicket = 0;
+
+/**
+ * Ask before leaving a level the player has started. Progress is kept either
+ * way (coming back resumes it), but this stops accidental taps from moving on.
+ */
+async function okToLeave(n) {
+  if (!game.isStarted() || game.level?.level === n) return true;
+  return confirmBox(
+    'Change level?',
+    `You've started ${game.level.daily ? 'this puzzle' : `level ${game.level.level}`}. Your progress there will be saved and the timer paused.`,
+    'Change level'
+  );
+}
+
+/** Load level n and open the play screen. `ask` = confirm first if the current level is started. */
+async function playLevel(n, { ask = true } = {}) {
+  if (ask && !(await okToLeave(n))) return;
+  const ticket = ++playTicket;
+  let level;
+  try {
+    level = await Levels.get(n);
+  } catch {
+    toast("Couldn't load that level — check your connection");
+    return;
+  }
+  if (ticket !== playTicket) return;
   if (!level) {
     toast('More levels coming soon!');
     go('menu');
@@ -61,6 +91,7 @@ async function playLevel(n) {
 }
 
 async function playDaily() {
+  if (!(await okToLeave(null))) return;
   await Levels.init();
   const puzzle = await Daily.getPuzzle();
   await game.start(puzzle, Daily.scoreKey(puzzle.daily));
@@ -75,13 +106,42 @@ function updateNav(level = game.level) {
   // Next: only once this level has been beaten, and never past the last built level.
   $('btn-nextlvl').disabled = !isNum || n >= currentLevel() || n >= Levels.total();
 }
-$('btn-prev').addEventListener('click', () => { if (!$('btn-prev').disabled) playLevel(game.level.level - 1); });
-$('btn-nextlvl').addEventListener('click', () => { if (!$('btn-nextlvl').disabled) playLevel(game.level.level + 1); });
+$('btn-restart').addEventListener('click', async () => {
+  if (!game.level || game.done) return;
+  if (game.isStarted()) {
+    const ok = await confirmBox(
+      'Restart level?',
+      'Your found words, hints and timer for this level start over.',
+      'Restart'
+    );
+    if (!ok) return;
+  }
+  game.restart();
+  restartAnim($('btn-restart'), 'spin-once');
+});
 
-function showWin({ level, entry, rank, prevBest }) {
+function restartAnim(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+$('btn-prev').addEventListener('click', () => {
+  if (!$('btn-prev').disabled) playLevel(game.level.level - 1);
+});
+$('btn-nextlvl').addEventListener('click', () => {
+  if (!$('btn-nextlvl').disabled) playLevel(game.level.level + 1);
+});
+
+/** Called the moment a level is solved (before the win card animates in). */
+function unlockAfter(level) {
   const n = level.level;
   if (typeof n === 'number' && n >= currentLevel()) Store.set('currentLevel', n + 1);
   updateNav(level);
+}
+
+function showWin({ level, entry, rank, prevBest }) {
+  const n = level.level;
   lastPlayed = n;
   $('win-level').textContent = level.daily ? `Daily puzzle · ${level.daily}` : `Level ${n}`;
   $('win-time').textContent = formatTime(entry.timeMs);
@@ -121,7 +181,13 @@ function showWin({ level, entry, rank, prevBest }) {
   }
   const num = $('win-star-num');
   num.textContent = '0';
-  for (let i = 1; i <= entry.stars; i++) setTimeout(() => { num.textContent = i; }, 280 + (i - 1) * 70 + 120);
+  for (let i = 1; i <= entry.stars; i++)
+    setTimeout(
+      () => {
+        num.textContent = i;
+      },
+      280 + (i - 1) * 70 + 120
+    );
 
   $('win-overlay').hidden = false;
   if (hasNext) Levels.prefetch(n + 1);
@@ -139,12 +205,23 @@ function go(name) {
 
 function show(name) {
   if (!SCREENS.includes(name)) name = 'menu';
-  if (name === 'play' && !game.level) { playLevel(Math.min(currentLevel(), Levels.total() || 1)); return; }
-  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.dataset.screen === name));
-  if (name === 'play') game.resume(); else game.pause();
+  if (name === 'play' && !game.level) {
+    playLevel(Math.min(currentLevel(), Levels.total() || 1));
+    return;
+  }
+  document
+    .querySelectorAll('.screen')
+    .forEach((s) => s.classList.toggle('active', s.dataset.screen === name));
+  if (name === 'play') game.resume();
+  else game.pause();
   ({
-    menu: renderMenu, name: renderName, levels: renderLevels, scores: renderScores,
-    stats: renderStats, dictionary: renderDictionary, options: renderOptions,
+    menu: renderMenu,
+    name: renderName,
+    levels: renderLevels,
+    scores: renderScores,
+    stats: renderStats,
+    dictionary: renderDictionary,
+    options: renderOptions,
   })[name]?.();
 }
 
@@ -153,13 +230,21 @@ window.addEventListener('hashchange', () => show(location.hash.replace('#/', '')
 // Use pointerdown-fast buttons: everything is a plain click, no delays.
 document.addEventListener('click', (e) => {
   const nav = e.target.closest('[data-nav]');
-  if (nav) { Sound.play('tap'); go(nav.dataset.nav); return; }
+  if (nav) {
+    Sound.play('tap');
+    go(nav.dataset.nav);
+    return;
+  }
   const act = e.target.closest('[data-action]');
   if (!act) return;
   Sound.play('tap');
   if (act.dataset.action === 'play') {
     const n = currentLevel();
-    if (n > Levels.total()) { toast('All levels complete — more coming soon!'); go('levels'); return; }
+    if (Levels.total() && n > Levels.total()) {
+      toast('All levels complete — more coming soon!');
+      go('levels');
+      return;
+    }
     playLevel(n);
   }
   if (act.dataset.action === 'daily') playDaily();
@@ -215,10 +300,15 @@ function renderLevels() {
       const b = document.createElement('button');
       b.className = 'lvl-tile';
       b.dataset.level = n;
-      if (n > cur) { b.classList.add('locked'); b.disabled = true; }
+      if (n > cur) {
+        b.classList.add('locked');
+        b.disabled = true;
+      }
       if (stars != null) b.classList.add('done');
       if (n === cur) b.classList.add('current');
       if (stars === CONFIG.STARS.MAX) b.classList.add('perfect');
+      // Challenge levels are only marked once unlocked, so they stay a surprise.
+      if (n <= cur && challengeBump(n)) b.classList.add('challenge');
       b.innerHTML = `<span class="num">${n}</span><span class="tile-stars">${stars != null ? starSvg() + stars : n > cur ? '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>' : ''}</span>`;
       grid.appendChild(b);
     }
@@ -238,8 +328,13 @@ $('levels-map').addEventListener('click', (e) => {
 // ---------------- scores ----------------
 function tierChips(level) {
   const tiers = starTiers(level);
-  return tiers.map((t, i) => `<span class="tier"><b>${CONFIG.STARS.MAX - i}</b>${starSvg()} &lt;${formatTime(t)}</span>`).join('')
-    + `<span class="tier"><b>1</b>${starSvg()} slower</span>`;
+  return (
+    tiers
+      .map(
+        (t, i) => `<span class="tier"><b>${CONFIG.STARS.MAX - i}</b>${starSvg()} &lt;${formatTime(t)}</span>`
+      )
+      .join('') + `<span class="tier"><b>1</b>${starSvg()} slower</span>`
+  );
 }
 
 async function renderScores() {
@@ -247,7 +342,8 @@ async function renderScores() {
   wrap.innerHTML = '';
   const levels = Scores.levels();
   if (!levels.length) {
-    wrap.innerHTML = '<div class="empty muted">No scores yet. Finish a level to see your stars and time here.</div>';
+    wrap.innerHTML =
+      '<div class="empty muted">No scores yet. Finish a level to see your stars and time here.</div>';
     return;
   }
   const chevron = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
@@ -268,11 +364,16 @@ async function renderScores() {
     body.className = 'score-body';
     const table = document.createElement('table');
     table.className = 'score-table';
-    table.innerHTML = '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Time</th><th>Hints</th><th>Bonus</th><th>Date</th></tr></thead>';
+    table.innerHTML =
+      '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Time</th><th>Hints</th><th>Bonus</th><th>Date</th></tr></thead>';
     const tbody = document.createElement('tbody');
     list.forEach((s, i) => {
       const tr = document.createElement('tr');
-      const date = new Date(s.date).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: '2-digit' });
+      const date = new Date(s.date).toLocaleDateString(undefined, {
+        month: 'numeric',
+        day: 'numeric',
+        year: '2-digit',
+      });
       const hints = s.freeHints ? `${s.hints}+${s.freeHints}f` : s.hints;
       [i + 1, s.name, s.stars ?? '–', formatTime(s.timeMs), hints, s.bonus, date].forEach((v, ci) => {
         const td = document.createElement('td');
@@ -291,7 +392,11 @@ async function renderScores() {
       tiers.className = 'tiers';
       tiers.innerHTML = '<p class="label">Star times (−1 per hint)</p><div class="tier-list"></div>';
       body.appendChild(tiers);
-      Levels.get(Number(key)).then((lvl) => { if (lvl) tiers.querySelector('.tier-list').innerHTML = tierChips(lvl); });
+      Levels.get(Number(key))
+        .catch(() => null)
+        .then((lvl) => {
+          if (lvl) tiers.querySelector('.tier-list').innerHTML = tierChips(lvl);
+        });
 
       const replay = document.createElement('button');
       replay.className = 'btn';
@@ -332,11 +437,19 @@ function renderStats() {
     ['Levels played', st.levelsCompleted, 'including replays'],
     ['Crossword words', st.wordsFound.toLocaleString(), ''],
     ['Bonus words', st.bonusFound.toLocaleString(), ''],
-    ['Longest word', st.longestWord ? st.longestWord.toUpperCase() : '–', st.longestWord ? `${st.longestWord.length} letters` : ''],
+    [
+      'Longest word',
+      st.longestWord ? st.longestWord.toUpperCase() : '–',
+      st.longestWord ? `${st.longestWord.length} letters` : '',
+    ],
     ['Unique words', Found.set().size.toLocaleString(), 'in the Dictionary'],
     ['Hints used', st.hintsUsed, ''],
     ['Free hints used', st.freeHintsUsed, `${wal.earned} earned`],
-    ['Bonus points', `${wal.points}/${CONFIG.POINTS_PER_FREE_HINT}`, `${wal.freeHints} free hint${wal.freeHints === 1 ? '' : 's'} saved`],
+    [
+      'Bonus points',
+      `${wal.points}/${CONFIG.POINTS_PER_FREE_HINT}`,
+      `${wal.freeHints} free hint${wal.freeHints === 1 ? '' : 's'} saved`,
+    ],
     ['Shuffles', st.shuffles, ''],
   ];
   const wrap = $('stats-page');
@@ -365,7 +478,10 @@ function buildLengthChips() {
   const found = document.createElement('button');
   found.className = 'found-chip';
   found.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Found';
-  found.addEventListener('click', () => { dict.foundOnly = !dict.foundOnly; dictSearch(); });
+  found.addEventListener('click', () => {
+    dict.foundOnly = !dict.foundOnly;
+    dictSearch();
+  });
   seg.appendChild(found);
   const opts = [0];
   for (let n = CONFIG.MIN_WORD_LENGTH; n <= CONFIG.MAX_LETTERS; n++) opts.push(n);
@@ -373,19 +489,29 @@ function buildLengthChips() {
     const b = document.createElement('button');
     b.textContent = n ? `${n}` : 'All';
     b.dataset.len = n;
-    b.addEventListener('click', () => { dict.length = n; dictSearch(); });
+    b.addEventListener('click', () => {
+      dict.length = n;
+      dictSearch();
+    });
     seg.appendChild(b);
   }
 }
 
 async function renderDictionary() {
   buildLengthChips();
-  if (dict.words || dict.loading) { dictSearch(); return; }
+  // reuse the loaded list, unless some files failed last time (then try again)
+  if ((dict.words && Dictionary.ready(CONFIG.MAX_LETTERS)) || dict.loading) {
+    dictSearch();
+    return;
+  }
   dict.loading = true;
   $('dict-status').textContent = 'Loading words…';
-  dict.words = await Dictionary.all((p) => { $('dict-status').textContent = `Loading words… ${Math.round(p * 100)}%`; });
+  dict.words = await Dictionary.all((p) => {
+    $('dict-status').textContent = `Loading words… ${Math.round(p * 100)}%`;
+  });
   dict.loading = false;
   dictSearch();
+  if (!Dictionary.ready(CONFIG.MAX_LETTERS)) toast('Some words could not load — check your connection');
 }
 
 async function dictSource() {
@@ -398,14 +524,22 @@ async function dictSource() {
 
 async function dictSearch(more = false) {
   if (!dict.words) return;
-  document.querySelectorAll('#dict-lengths button[data-len]').forEach((b) => b.classList.toggle('on', Number(b.dataset.len) === dict.length));
+  document
+    .querySelectorAll('#dict-lengths button[data-len]')
+    .forEach((b) => b.classList.toggle('on', Number(b.dataset.len) === dict.length));
   document.querySelector('#dict-lengths .found-chip').classList.toggle('on', dict.foundOnly);
-  const q = $('dict-search').value.trim().toLowerCase().replace(/[^a-z]/g, '');
+  const q = $('dict-search')
+    .value.trim()
+    .toLowerCase()
+    .replace(/[^a-z]/g, '');
   const src = await dictSource();
   const lo = q ? lowerBound(src, q) : 0;
   const hi = q ? lowerBound(src, q + '{') : src.length; // '{' sorts right after 'z'
   const total = hi - lo;
-  if (!more) { dict.shown = 0; $('dict-results').innerHTML = ''; }
+  if (!more) {
+    dict.shown = 0;
+    $('dict-results').innerHTML = '';
+  }
   const start = lo + dict.shown;
   const end = Math.min(hi, start + PAGE);
   const frag = document.createDocumentFragment();
@@ -413,8 +547,9 @@ async function dictSearch(more = false) {
   $('dict-results').appendChild(frag);
   dict.shown += end - start;
   const what = dict.foundOnly ? 'found word' : 'word';
-  $('dict-status').textContent = `${total.toLocaleString()} ${what}${total === 1 ? '' : 's'}${q ? ` starting with “${q}”` : ''}`
-    + (dict.foundOnly ? '' : ` · ${Found.set().size.toLocaleString()} found`);
+  $('dict-status').textContent =
+    `${total.toLocaleString()} ${what}${total === 1 ? '' : 's'}${q ? ` starting with “${q}”` : ''}` +
+    (dict.foundOnly ? '' : ` · ${Found.set().size.toLocaleString()} found`);
   $('dict-more').hidden = dict.shown >= total;
 }
 
@@ -426,7 +561,11 @@ function dictRow(word) {
   const w = document.createElement('span');
   w.className = 'dict-word';
   w.textContent = word;
-  if (Found.has(word)) w.insertAdjacentHTML('afterbegin', '<svg class="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+  if (Found.has(word))
+    w.insertAdjacentHTML(
+      'afterbegin',
+      '<svg class="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    );
   const a = document.createElement('a');
   a.className = 'dict-link';
   a.href = CONFIG.WIKTIONARY_URL(word);
@@ -481,7 +620,9 @@ function renderOptions() {
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   try {
     $('btn-share').hidden = !(navigator.canShare && navigator.canShare({ files: [Backup.file()] }));
-  } catch { $('btn-share').hidden = true; }
+  } catch {
+    $('btn-share').hidden = true;
+  }
 }
 
 $('opt-shadows').addEventListener('change', (e) => {
@@ -490,7 +631,11 @@ $('opt-shadows').addEventListener('change', (e) => {
 });
 $('opt-sound').addEventListener('change', (e) => Settings.set('sound', e.target.checked));
 $('btn-reset').addEventListener('click', async () => {
-  const ok = await confirmBox('Reset everything?', 'This clears your level progress, scores, stars, stats and player name. Your color scheme stays.', 'Reset');
+  const ok = await confirmBox(
+    'Reset everything?',
+    'This clears your level progress, scores, stars, stats and player name. Your color scheme stays.',
+    'Reset'
+  );
   if (!ok) return;
   const settings = Settings.all();
   Store.clearAll();
@@ -517,7 +662,11 @@ $('btn-export').addEventListener('click', () => {
 $('btn-share').addEventListener('click', async () => {
   game.save();
   const file = Backup.file();
-  try { await navigator.share({ files: [file], title: 'Lettersphere backup' }); } catch { /* cancelled */ }
+  try {
+    await navigator.share({ files: [file], title: 'Lettersphere backup' });
+  } catch {
+    /* cancelled */
+  }
 });
 $('btn-import').addEventListener('click', () => $('import-file').click());
 $('import-file').addEventListener('change', async (e) => {
@@ -530,8 +679,11 @@ $('import-file').addEventListener('change', async (e) => {
     const lvl = d.currentLevel ?? 1;
     const levelsBeaten = Object.keys(d.scores || {}).length;
     const when = backup.exported ? new Date(backup.exported).toLocaleString() : 'unknown date';
-    const ok = await confirmBox('Import backup?',
-      `From ${when}: level ${lvl}, ${levelsBeaten} level${levelsBeaten === 1 ? '' : 's'} with scores. This replaces your progress on this device.`, 'Import');
+    const ok = await confirmBox(
+      'Import backup?',
+      `From ${when}: level ${lvl}, ${levelsBeaten} level${levelsBeaten === 1 ? '' : 's'} with scores. This replaces your progress on this device.`,
+      'Import'
+    );
     if (!ok) return;
     Backup.restore(backup);
     location.hash = '#/menu';
@@ -545,9 +697,15 @@ $('import-file').addEventListener('change', async (e) => {
 applyTheme(Settings.get('theme'));
 document.body.classList.toggle('no-shadows', !Settings.get('shadows'));
 Sound.preload();
-Levels.init().then(() => {
-  show(location.hash.replace('#/', '') || 'menu');
-  Levels.prefetch(Math.min(currentLevel(), Levels.total()));
-});
+Levels.init()
+  .then(() => {
+    show(location.hash.replace('#/', '') || 'menu');
+    Levels.prefetch(Math.min(currentLevel(), Levels.total()));
+  })
+  .catch(() => {
+    // Offline or server error: still show the menu so options/scores work.
+    show('menu');
+    toast("Couldn't load the levels — check your connection");
+  });
 // Warm up the short word lists so the first level starts instantly.
 Dictionary.ensure(6);

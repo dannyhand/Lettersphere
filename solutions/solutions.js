@@ -1,5 +1,5 @@
 // Solutions viewer: every level unlocked, crossword shown solved.
-import { CONFIG } from '../js/config.js';
+import { CONFIG, challengeBump } from '../js/config.js';
 import { Settings } from '../js/storage.js';
 import { applyTheme } from '../js/themes.js';
 import { Levels } from '../js/levels.js';
@@ -18,12 +18,16 @@ async function open(n) {
   if (!level) return;
   current = n;
   $('view').hidden = false;
-  $('title').textContent = `Level ${n}`;
+  $('title').textContent =
+    `Level ${n} · ${level.letters.length} letters` + (level.challenge ? ' · challenge' : '');
   board.load(level);
   board.showAll();
   $('letters').innerHTML = [...level.letters].map((c) => `<span>${c}</span>`).join('');
-  $('words').innerHTML = level.words.map((w) => w.word).sort((a, b) => a.length - b.length || a.localeCompare(b))
-    .map((w) => `<span class="chip">${w}</span>`).join('');
+  $('words').innerHTML = level.words
+    .map((w) => w.word)
+    .sort((a, b) => a.length - b.length || a.localeCompare(b))
+    .map((w) => `<span class="chip">${w}</span>`)
+    .join('');
   $('prev').disabled = n <= 1;
   $('next').disabled = n >= Levels.total();
   document.querySelectorAll('.lvl-tile.sel').forEach((t) => t.classList.remove('sel'));
@@ -45,13 +49,24 @@ async function init() {
     sec.innerHTML = `<div class="chapter-head"><h3>${seg.letters} letters</h3><span class="muted small">Levels ${first}–${last}</span></div>`;
     const grid = document.createElement('div');
     grid.className = 'level-grid';
-    for (let n = first; n <= last; n++) grid.insertAdjacentHTML('beforeend', `<button class="lvl-tile" data-level="${n}"><span class="num">${n}</span></button>`);
+    for (let n = first; n <= last; n++) {
+      // challengeBump() is the same rule the generator used, so it marks the
+      // exact levels that are bigger than their tier.
+      const cls = challengeBump(n) ? 'lvl-tile challenge' : 'lvl-tile';
+      grid.insertAdjacentHTML(
+        'beforeend',
+        `<button class="${cls}" data-level="${n}"><span class="num">${n}</span></button>`
+      );
+    }
     sec.appendChild(grid);
     map.appendChild(sec);
   });
   map.addEventListener('click', (e) => {
     const t = e.target.closest('.lvl-tile');
-    if (t) { open(Number(t.dataset.level)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (t) {
+      open(Number(t.dataset.level));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   });
   $('prev').addEventListener('click', () => open(current - 1));
   $('next').addEventListener('click', () => open(current + 1));

@@ -1,254 +1,330 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#f4f6fb">
-  <meta name="description" content="Lettersphere — swipe letters in a circle to fill the crossword.">
-  <title>Lettersphere</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <div id="app">
-
-    <!-- ============ MAIN MENU ============ -->
-    <section class="screen" data-screen="menu">
-      <div class="menu-wrap">
-        <div class="logo">
-          <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r="46" class="logo-ring"/>
-            <circle cx="50" cy="22" r="11" class="logo-dot"/>
-            <circle cx="74" cy="64" r="11" class="logo-dot"/>
-            <circle cx="26" cy="64" r="11" class="logo-dot"/>
-            <polyline points="50,22 74,64 26,64" class="logo-line"/>
-          </svg>
-          <h1>Lettersphere</h1>
-          <div class="star-total" id="menu-stars"><svg class="star-solid" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><b>0</b></div>
-        </div>
-
-        <nav class="menu">
-          <button class="btn btn-primary btn-big" data-action="play">
-            <span>Play</span>
-            <small id="menu-level-label">Level 1</small>
-          </button>
-          <button class="btn" data-nav="levels">Level Select</button>
-          <button class="btn" data-action="daily" id="menu-daily" hidden>Puzzle of the Day</button>
-          <button class="btn" data-nav="name">
-            <span>Player Name</span>
-            <small id="menu-player-label">Player</small>
-          </button>
-          <div class="menu-pair">
-            <button class="btn" data-nav="scores">Scores</button>
-            <button class="btn" data-nav="stats">Stats</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#f4f6fb" />
+    <meta name="description" content="Lettersphere — swipe letters in a circle to fill the crossword." />
+    <title>Lettersphere</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- ============ MAIN MENU ============ -->
+      <section class="screen" data-screen="menu">
+        <div class="menu-wrap">
+          <div class="logo">
+            <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="46" class="logo-ring" />
+              <circle cx="50" cy="22" r="11" class="logo-dot" />
+              <circle cx="74" cy="64" r="11" class="logo-dot" />
+              <circle cx="26" cy="64" r="11" class="logo-dot" />
+              <polyline points="50,22 74,64 26,64" class="logo-line" />
+            </svg>
+            <h1>Lettersphere</h1>
+            <div class="star-total" id="menu-stars">
+              <svg class="star-solid" viewBox="0 0 24 24">
+                <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg
+              ><b>0</b>
+            </div>
           </div>
-          <button class="btn" data-nav="dictionary">Dictionary</button>
-          <button class="btn" data-nav="leaderboard" id="menu-leaderboard" hidden>Leaderboard</button>
-          <button class="btn" data-nav="options">Options</button>
-        </nav>
-      </div>
-    </section>
 
-    <!-- ============ PLAYER NAME ============ -->
-    <section class="screen" data-screen="name">
-      <header class="topbar">
-        <button class="icon-btn" data-nav="menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h2>Player Name</h2>
-        <span class="topbar-spacer"></span>
-      </header>
-      <div class="page">
-        <form id="name-form" class="card">
-          <label for="name-input" class="label">Name saved with your scores</label>
-          <input id="name-input" class="text-input" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Player">
-          <button class="btn btn-primary" type="submit">Save</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ============ PLAY ============ -->
-    <section class="screen" data-screen="play">
-      <header class="topbar play-topbar">
-        <button class="icon-btn" data-nav="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="level-nav">
-          <button class="icon-btn" id="btn-prev" aria-label="Previous level"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
-          <h2 id="play-level-label">Level 1</h2>
-          <button class="icon-btn" id="btn-nextlvl" aria-label="Next level"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+          <nav class="menu">
+            <button class="btn btn-primary btn-big" data-action="play">
+              <span>Play</span>
+              <small id="menu-level-label">Level 1</small>
+            </button>
+            <button class="btn" data-nav="levels">Level Select</button>
+            <button class="btn" data-action="daily" id="menu-daily" hidden>Puzzle of the Day</button>
+            <button class="btn" data-nav="name">
+              <span>Player Name</span>
+              <small id="menu-player-label">Player</small>
+            </button>
+            <div class="menu-pair">
+              <button class="btn" data-nav="scores">Scores</button>
+              <button class="btn" data-nav="stats">Stats</button>
+            </div>
+            <button class="btn" data-nav="dictionary">Dictionary</button>
+            <button class="btn" data-nav="leaderboard" id="menu-leaderboard" hidden>Leaderboard</button>
+            <button class="btn" data-nav="options">Options</button>
+          </nav>
         </div>
-        <span class="topbar-spacer"></span>
-      </header>
-      <div class="stats">
-        <span class="stat" title="Time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><b id="stat-time">0:00</b></span>
-        <span class="stat" title="Hints used"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><b id="stat-hints">0</b></span>
-        <span class="stat" title="Bonus words"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg><b id="stat-bonus">0</b></span>
-        <span class="stat stat-stars" title="Stars if you finish now"><svg class="star-solid" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><b id="stat-stars">12</b></span>
-      </div>
+      </section>
 
-      <div class="board-area">
-        <div id="board" class="board" aria-label="Crossword"></div>
-      </div>
+      <!-- ============ PLAYER NAME ============ -->
+      <section class="screen" data-screen="name">
+        <header class="topbar">
+          <button class="icon-btn" data-nav="menu" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <h2>Player Name</h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page">
+          <form id="name-form" class="card">
+            <label for="name-input" class="label">Name saved with your scores</label>
+            <input
+              id="name-input"
+              class="text-input"
+              maxlength="20"
+              autocomplete="nickname"
+              spellcheck="false"
+              placeholder="Player"
+            />
+            <button class="btn btn-primary" type="submit">Save</button>
+          </form>
+        </div>
+      </section>
 
-      <div class="preview-row">
-        <div id="preview" class="preview" aria-live="polite"></div>
-      </div>
-
-      <div class="wheel-area">
-        <button class="round-btn side-btn left-top" id="btn-shuffle" aria-label="Shuffle letters">
-          <svg viewBox="0 0 24 24"><path d="M4 7h3.5c2.5 0 4 1.2 5.2 3.3l1.6 3.4c1 2.1 2.7 3.3 5 3.3H20M17 14l3 3-3 3M4 17h3.5c1.4 0 2.6-.4 3.5-1.2M14 8.2c.9-.8 2-1.2 3.5-1.2H20M17 4l3 3-3 3"/></svg>
-        </button>
-        <button class="round-btn side-btn left-bottom" id="btn-bonus" aria-label="Bonus words">
-          <svg class="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" class="ring-bg"/><circle cx="26" cy="26" r="24" class="ring-fg" id="bonus-ring"/></svg>
-          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
-          <span class="badge" id="bonus-badge">0</span>
-        </button>
-        <div id="wheel" class="wheel"></div>
-        <button class="round-btn side-btn right-top" id="btn-hint" aria-label="Hint">
-          <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-          <span class="badge free-badge" id="free-badge" hidden>0</span>
-        </button>
-      </div>
-
-      <!-- level complete -->
-      <div class="overlay" id="win-overlay" hidden>
-        <div class="card win-card">
-          <h2>Level complete</h2>
-          <p class="win-level" id="win-level"></p>
-          <div class="win-stars" id="win-stars"></div>
-          <p class="win-star-count"><b id="win-star-num">0</b> / 12 stars</p>
-          <div class="win-stats">
-            <div><span>Time</span><b id="win-time">0:00</b></div>
-            <div><span>Hints used</span><b id="win-hints">0</b></div>
-            <div><span>Bonus words</span><b id="win-bonus">0</b></div>
+      <!-- ============ PLAY ============ -->
+      <section class="screen" data-screen="play">
+        <header class="topbar play-topbar">
+          <button class="icon-btn" data-nav="menu" aria-label="Menu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div class="level-nav">
+            <button class="icon-btn" id="btn-prev" aria-label="Previous level">
+              <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" /></svg>
+            </button>
+            <h2 id="play-level-label">Level 1</h2>
+            <button class="icon-btn" id="btn-nextlvl" aria-label="Next level">
+              <svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
+            </button>
           </div>
-          <p class="win-note" id="win-note"></p>
-          <button class="btn btn-primary" id="btn-next">Next level</button>
-          <button class="btn" data-nav="menu">Main menu</button>
+          <button class="icon-btn" id="btn-restart" aria-label="Restart level" title="Restart level">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>
+          </button>
+        </header>
+        <div class="stats">
+          <span class="stat" title="Time"
+            ><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2.5 2.5M9.5 2.5h5" /></svg
+            ><b id="stat-time">0:00</b></span
+          >
+          <span class="stat" title="Hints used"
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+              /></svg
+            ><b id="stat-hints">0</b></span
+          >
+          <span class="stat" title="Bonus words"
+            ><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7" /></svg><b id="stat-bonus">0</b></span
+          >
+          <span class="stat stat-stars" title="Stars if you finish now"
+            ><svg class="star-solid" viewBox="0 0 24 24">
+              <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg
+            ><b id="stat-stars">12</b></span
+          >
+        </div>
+
+        <div class="board-area">
+          <div id="board" class="board" aria-label="Crossword"></div>
+        </div>
+
+        <div class="preview-row">
+          <div id="preview" class="preview" aria-live="polite"></div>
+        </div>
+
+        <div class="wheel-area">
+          <button class="round-btn side-btn left-top" id="btn-shuffle" aria-label="Shuffle letters">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M4 7h3.5c2.5 0 4 1.2 5.2 3.3l1.6 3.4c1 2.1 2.7 3.3 5 3.3H20M17 14l3 3-3 3M4 17h3.5c1.4 0 2.6-.4 3.5-1.2M14 8.2c.9-.8 2-1.2 3.5-1.2H20M17 4l3 3-3 3"
+              />
+            </svg>
+          </button>
+          <button class="round-btn side-btn left-bottom" id="btn-bonus" aria-label="Bonus words">
+            <svg class="ring" viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="24" class="ring-bg" />
+              <circle cx="26" cy="26" r="24" class="ring-fg" id="bonus-ring" />
+            </svg>
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7" /></svg>
+            <span class="badge" id="bonus-badge">0</span>
+          </button>
+          <div id="wheel" class="wheel"></div>
+          <button class="round-btn side-btn right-top" id="btn-hint" aria-label="Hint">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+              />
+            </svg>
+            <span class="badge free-badge" id="free-badge" hidden>0</span>
+          </button>
+        </div>
+
+        <!-- level complete -->
+        <div class="overlay" id="win-overlay" hidden>
+          <div class="card win-card">
+            <h2>Level complete</h2>
+            <p class="win-level" id="win-level"></p>
+            <div class="win-stars" id="win-stars"></div>
+            <p class="win-star-count"><b id="win-star-num">0</b> / 12 stars</p>
+            <div class="win-stats">
+              <div><span>Time</span><b id="win-time">0:00</b></div>
+              <div><span>Hints used</span><b id="win-hints">0</b></div>
+              <div><span>Bonus words</span><b id="win-bonus">0</b></div>
+            </div>
+            <p class="win-note" id="win-note"></p>
+            <button class="btn btn-primary" id="btn-next">Next level</button>
+            <button class="btn" data-nav="menu">Main menu</button>
+          </div>
+        </div>
+
+        <!-- bonus words list -->
+        <div class="overlay" id="bonus-overlay" hidden>
+          <div class="card">
+            <h2>Bonus words</h2>
+            <p class="muted small">
+              Real words you found that aren't in the crossword. Every new one is a point —
+              <span id="bonus-points-text"></span>
+            </p>
+            <div id="bonus-list" class="chip-list"></div>
+            <button class="btn" id="btn-bonus-close">Close</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SCORES ============ -->
+      <section class="screen" data-screen="scores">
+        <header class="topbar">
+          <button class="icon-btn" data-nav="menu" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <h2>Scores</h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page" id="scores-list"></div>
+      </section>
+
+      <!-- ============ LEVEL SELECT ============ -->
+      <section class="screen" data-screen="levels">
+        <header class="topbar">
+          <button class="icon-btn" data-nav="menu" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <h2>Levels</h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page" id="levels-map"></div>
+      </section>
+
+      <!-- ============ STATS ============ -->
+      <section class="screen" data-screen="stats">
+        <header class="topbar">
+          <button class="icon-btn" data-nav="menu" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <h2>Stats</h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page" id="stats-page"></div>
+      </section>
+
+      <!-- ============ DICTIONARY ============ -->
+      <section class="screen" data-screen="dictionary">
+        <header class="topbar">
+          <button class="icon-btn" data-nav="menu" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <h2>Dictionary</h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page dict-page">
+          <div class="dict-controls">
+            <input
+              id="dict-search"
+              class="text-input"
+              type="search"
+              placeholder="Search words"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <div id="dict-lengths" class="seg"></div>
+          </div>
+          <p id="dict-status" class="muted small"></p>
+          <ul id="dict-results" class="dict-list"></ul>
+          <button class="btn" id="dict-more" hidden>Show more</button>
+        </div>
+      </section>
+
+      <!-- ============ LEADERBOARD (future) ============ -->
+      <section class="screen" data-screen="leaderboard">
+        <header class="topbar">
+          <button class="icon-btn" data-nav="menu" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <h2>Leaderboard</h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page" id="leaderboard-list"><p class="muted">Online leaderboard coming soon.</p></div>
+      </section>
+
+      <!-- ============ OPTIONS ============ -->
+      <section class="screen" data-screen="options">
+        <header class="topbar">
+          <button class="icon-btn" data-nav="menu" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <h2>Options</h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page">
+          <div class="card">
+            <h3>Color scheme</h3>
+            <p class="label">Light</p>
+            <div class="theme-grid" id="themes-light"></div>
+            <p class="label">Dark</p>
+            <div class="theme-grid" id="themes-dark"></div>
+          </div>
+          <div class="card">
+            <label class="switch-row">
+              <span>Shadows</span>
+              <input type="checkbox" id="opt-shadows" class="switch" />
+            </label>
+            <label class="switch-row" id="opt-sound-row" hidden>
+              <span>Sound</span>
+              <input type="checkbox" id="opt-sound" class="switch" />
+            </label>
+          </div>
+          <div class="card">
+            <h3>Backup</h3>
+            <p class="muted small">
+              Save your level, scores, stars and stats to a file, then import it on another device or browser.
+            </p>
+            <button class="btn" id="btn-export">Export to file</button>
+            <button class="btn" id="btn-share" hidden>Share backup file</button>
+            <button class="btn" id="btn-import">Import from file</button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden />
+          </div>
+          <div class="card">
+            <button class="btn btn-danger" id="btn-reset">Reset progress and scores</button>
+          </div>
+        </div>
+        <footer class="footer">
+          <span class="muted small" id="version-label"></span>
+          <a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>
+        </footer>
+      </section>
+
+      <!-- shared -->
+      <div class="overlay" id="confirm-overlay" hidden>
+        <div class="card">
+          <h2 id="confirm-title">Are you sure?</h2>
+          <p id="confirm-text" class="muted"></p>
+          <button class="btn btn-danger" id="confirm-yes">Yes</button>
+          <button class="btn" id="confirm-no">Cancel</button>
         </div>
       </div>
-
-      <!-- bonus words list -->
-      <div class="overlay" id="bonus-overlay" hidden>
-        <div class="card">
-          <h2>Bonus words</h2>
-          <p class="muted small">Real words you found that aren't in the crossword. Every new one is a point — <span id="bonus-points-text"></span></p>
-          <div id="bonus-list" class="chip-list"></div>
-          <button class="btn" id="btn-bonus-close">Close</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ SCORES ============ -->
-    <section class="screen" data-screen="scores">
-      <header class="topbar">
-        <button class="icon-btn" data-nav="menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h2>Scores</h2>
-        <span class="topbar-spacer"></span>
-      </header>
-      <div class="page" id="scores-list"></div>
-    </section>
-
-    <!-- ============ LEVEL SELECT ============ -->
-    <section class="screen" data-screen="levels">
-      <header class="topbar">
-        <button class="icon-btn" data-nav="menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h2>Levels</h2>
-        <span class="topbar-spacer"></span>
-      </header>
-      <div class="page" id="levels-map"></div>
-    </section>
-
-    <!-- ============ STATS ============ -->
-    <section class="screen" data-screen="stats">
-      <header class="topbar">
-        <button class="icon-btn" data-nav="menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h2>Stats</h2>
-        <span class="topbar-spacer"></span>
-      </header>
-      <div class="page" id="stats-page"></div>
-    </section>
-
-    <!-- ============ DICTIONARY ============ -->
-    <section class="screen" data-screen="dictionary">
-      <header class="topbar">
-        <button class="icon-btn" data-nav="menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h2>Dictionary</h2>
-        <span class="topbar-spacer"></span>
-      </header>
-      <div class="page dict-page">
-        <div class="dict-controls">
-          <input id="dict-search" class="text-input" type="search" placeholder="Search words" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <div id="dict-lengths" class="seg"></div>
-        </div>
-        <p id="dict-status" class="muted small"></p>
-        <ul id="dict-results" class="dict-list"></ul>
-        <button class="btn" id="dict-more" hidden>Show more</button>
-      </div>
-    </section>
-
-    <!-- ============ LEADERBOARD (future) ============ -->
-    <section class="screen" data-screen="leaderboard">
-      <header class="topbar">
-        <button class="icon-btn" data-nav="menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h2>Leaderboard</h2>
-        <span class="topbar-spacer"></span>
-      </header>
-      <div class="page" id="leaderboard-list"><p class="muted">Online leaderboard coming soon.</p></div>
-    </section>
-
-    <!-- ============ OPTIONS ============ -->
-    <section class="screen" data-screen="options">
-      <header class="topbar">
-        <button class="icon-btn" data-nav="menu" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h2>Options</h2>
-        <span class="topbar-spacer"></span>
-      </header>
-      <div class="page">
-        <div class="card">
-          <h3>Color scheme</h3>
-          <p class="label">Light</p>
-          <div class="theme-grid" id="themes-light"></div>
-          <p class="label">Dark</p>
-          <div class="theme-grid" id="themes-dark"></div>
-        </div>
-        <div class="card">
-          <label class="switch-row">
-            <span>Shadows</span>
-            <input type="checkbox" id="opt-shadows" class="switch">
-          </label>
-          <label class="switch-row" id="opt-sound-row" hidden>
-            <span>Sound</span>
-            <input type="checkbox" id="opt-sound" class="switch">
-          </label>
-        </div>
-        <div class="card">
-          <h3>Backup</h3>
-          <p class="muted small">Save your level, scores, stars and stats to a file, then import it on another device or browser.</p>
-          <button class="btn" id="btn-export">Export to file</button>
-          <button class="btn" id="btn-share" hidden>Share backup file</button>
-          <button class="btn" id="btn-import">Import from file</button>
-          <input type="file" id="import-file" accept=".json,application/json" hidden>
-        </div>
-        <div class="card">
-          <button class="btn btn-danger" id="btn-reset">Reset progress and scores</button>
-        </div>
-      </div>
-      <footer class="footer">
-        <span class="muted small" id="version-label"></span>
-        <a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>
-      </footer>
-    </section>
-
-    <!-- shared -->
-    <div class="overlay" id="confirm-overlay" hidden>
-      <div class="card">
-        <h2 id="confirm-title">Are you sure?</h2>
-        <p id="confirm-text" class="muted"></p>
-        <button class="btn btn-danger" id="confirm-yes">Yes</button>
-        <button class="btn" id="confirm-no">Cancel</button>
-      </div>
+      <div id="toast" class="toast" aria-live="polite"></div>
     </div>
-    <div id="toast" class="toast" aria-live="polite"></div>
-  </div>
 
-  <script type="module" src="js/app.js"></script>
-</body>
+    <script type="module" src="js/app.js"></script>
+  </body>
 </html>

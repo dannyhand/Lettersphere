@@ -11,9 +11,12 @@ const files = new Map(); // letter -> Promise<object>
 
 function loadLetter(letter) {
   if (!files.has(letter)) {
-    files.set(letter, fetch(`data/definitions/${letter}.json`)
-      .then((r) => (r.ok ? r.json() : {}))
-      .catch(() => ({})));
+    files.set(
+      letter,
+      fetch(`data/definitions/${letter}.json?v=${CONFIG.VERSION}`)
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}))
+    );
   }
   return files.get(letter);
 }

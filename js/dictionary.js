@@ -4,20 +4,32 @@
 import { CONFIG } from './config.js';
 
 const byLength = new Map(); // length -> Promise<string[]>
-const sets = new Map();     // length -> Set<string>
+const sets = new Map(); // length -> Set<string>
 let merged = null;
 
 const pad = (n) => String(n).padStart(2, '0');
 
+/**
+ * Download one length's word file (once). On a network error the result is an
+ * empty list for now, and the next call tries again.
+ */
 function loadLength(n) {
   if (!byLength.has(n)) {
-    byLength.set(n, fetch(`${Dictionary.base}data/words/words-${pad(n)}.txt`)
-      .then((r) => (r.ok ? r.text() : ''))
+    const job = fetch(`${Dictionary.base}data/words/words-${pad(n)}.txt?v=${CONFIG.VERSION}`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.text();
+      })
       .then((t) => {
         const list = t.split('\n').filter(Boolean);
         sets.set(n, new Set(list));
         return list;
-      }));
+      })
+      .catch(() => {
+        byLength.delete(n); // retry next time
+        return [];
+      });
+    byLength.set(n, job);
   }
   return byLength.get(n);
 }
@@ -27,14 +39,16 @@ export const Dictionary = {
 
   /** True once every length up to maxLen is in memory. */
   ready(maxLen) {
-    for (let n = CONFIG.MIN_WORD_LENGTH; n <= Math.min(maxLen, CONFIG.MAX_LETTERS); n++) if (!sets.has(n)) return false;
+    for (let n = CONFIG.MIN_WORD_LENGTH; n <= Math.min(maxLen, CONFIG.MAX_LETTERS); n++)
+      if (!sets.has(n)) return false;
     return true;
   },
 
   /** Make sure every word length up to maxLen is loaded. */
   async ensure(maxLen) {
     const jobs = [];
-    for (let n = CONFIG.MIN_WORD_LENGTH; n <= Math.min(maxLen, CONFIG.MAX_LETTERS); n++) jobs.push(loadLength(n));
+    for (let n = CONFIG.MIN_WORD_LENGTH; n <= Math.min(maxLen, CONFIG.MAX_LETTERS); n++)
+      jobs.push(loadLength(n));
     await Promise.all(jobs);
   },
 
@@ -53,22 +67,28 @@ export const Dictionary = {
     let done = 0;
     const total = CONFIG.MAX_LETTERS - CONFIG.MIN_WORD_LENGTH + 1;
     const lists = await Promise.all(
-      Array.from({ length: total }, (_, i) => loadLength(i + CONFIG.MIN_WORD_LENGTH).then((l) => {
-        onProgress?.(++done / total);
-        return l;
-      }))
+      Array.from({ length: total }, (_, i) =>
+        loadLength(i + CONFIG.MIN_WORD_LENGTH).then((l) => {
+          onProgress?.(++done / total);
+          return l;
+        })
+      )
     );
-    merged = lists.flat().sort();
-    return merged;
+    const all = lists.flat().sort();
+    // only keep the merged list if every file arrived
+    if (lists.every((l) => l.length)) merged = all;
+    return all;
   },
 };
 
 /** First index in a sorted array whose value is >= key. */
 export function lowerBound(arr, key) {
-  let lo = 0, hi = arr.length;
+  let lo = 0,
+    hi = arr.length;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (arr[mid] < key) lo = mid + 1; else hi = mid;
+    if (arr[mid] < key) lo = mid + 1;
+    else hi = mid;
   }
   return lo;
 }

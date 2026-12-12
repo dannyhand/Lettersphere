@@ -20,18 +20,24 @@ function hash(str) {
 }
 
 export const Daily = {
-  get enabled() { return CONFIG.FEATURES.dailyPuzzle; },
+  get enabled() {
+    return CONFIG.FEATURES.dailyPuzzle;
+  },
 
   async getPuzzle(key = todayKey()) {
     try {
       const r = await fetch(`data/daily/${key}.json`);
       if (r.ok) return { ...(await r.json()), daily: key };
-    } catch { /* fall through */ }
+    } catch {
+      /* fall through */
+    }
     const total = Levels.total();
     const n = (hash(key) % total) + 1;
     const lvl = await Levels.get(n);
     return { ...lvl, daily: key };
   },
 
-  scoreKey(key = todayKey()) { return `daily-${key}`; },
+  scoreKey(key = todayKey()) {
+    return `daily-${key}`;
+  },
 };

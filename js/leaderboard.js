@@ -13,14 +13,16 @@ const ENDPOINT = ''; // e.g. 'https://dannyhand.us/lettersphere/api'
 function clientId() {
   let id = Store.get('clientId');
   if (!id) {
-    id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+    id = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
     Store.set('clientId', id);
   }
   return id;
 }
 
 export const Leaderboard = {
-  get enabled() { return CONFIG.FEATURES.onlineLeaderboard && !!ENDPOINT; },
+  get enabled() {
+    return CONFIG.FEATURES.onlineLeaderboard && !!ENDPOINT;
+  },
 
   async submit(entry) {
     if (!this.enabled) return false;

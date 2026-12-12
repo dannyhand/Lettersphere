@@ -3,7 +3,7 @@
 // free of browser-only globals.
 
 export const CONFIG = {
-  VERSION: '0.2.0',
+  VERSION: '0.2.1',
 
   // Shortest word the game accepts (crossword answers and bonus words).
   MIN_WORD_LENGTH: 3,
@@ -33,19 +33,35 @@ export const CONFIG = {
 
   MAX_LETTERS: 12,
 
+  // ---- Challenge levels ----
+  // Some levels are built with 1 or 2 more letters than their tier, as a
+  // surprise. Which levels is fixed by the level number (see challengeBump
+  // below), so every player gets the same ones and the generator can add
+  // them to future packs too. The first MIN_INTO_TIER levels of each tier are
+  // always regular.
+  CHALLENGE: {
+    CHANCE: 0.1, // about 1 level in 10 after the start of a tier
+    MIN_INTO_TIER: 6, // levels at the start of each tier that are never challenges
+    TWO_UP_CHANCE: 0.35, // chance a challenge is +2 letters instead of +1
+    SEED: 15, // picked so every tier from 5 to 11 letters gets at least one
+  },
+
   // ---- Stars ----
-  // A level is worth up to 12 stars. Time sets the starting stars, then each
-  // (non-free) hint takes one away.
+  // A level is worth up to 12 stars. Finishing time sets the starting stars,
+  // then each (non-free) hint takes one away.
   STARS: {
     MAX: 12,
     MIN: 0,
     HINT_PENALTY: 1,
-    // Seconds for a 4-word level: under TIME_TIERS[0] = 12 stars, under
-    // TIME_TIERS[1] = 11 stars ... under the last = 2 stars, slower = 1 star.
-    // Levels with more words get proportionally more time (x words / 4),
-    // rounded to 5 seconds.
-    TIME_TIERS: [15, 20, 25, 30, 40, 50, 60, 75, 90, 120, 150],
+    // Seconds for a 4-letter, 4-word level: under TIME_TIERS[0] = 12 stars,
+    // under TIME_TIERS[1] = 11 stars ... under the last = 2 stars, slower = 1.
+    TIME_TIERS: [20, 27, 34, 42, 52, 64, 78, 95, 115, 145, 180],
+    // The times grow with the size of the level itself (not its position), so
+    // a 7-letter challenge level inside the 5-letter tier gets 7-letter times:
+    //   x (words / TIER_BASE_WORDS) — more words, more time
+    //   x (1 + PER_EXTRA_LETTER * (letters - 4)) — longer words are harder to spot
     TIER_BASE_WORDS: 4,
+    PER_EXTRA_LETTER: 0.08,
   },
 
   // ---- Bonus word points ----
@@ -55,10 +71,10 @@ export const CONFIG = {
 
   // Feature switches for things that have structure in place but aren't live yet.
   FEATURES: {
-    audio: false,              // js/audio.js — plays audio/*.wav
-    definitions: false,        // js/definitions.js — data/definitions/*.json
-    dailyPuzzle: false,        // js/daily.js — data/daily/
-    onlineLeaderboard: false,  // js/leaderboard.js
+    audio: false, // js/audio.js — plays audio/*.wav
+    definitions: false, // js/definitions.js — data/definitions/*.json
+    dailyPuzzle: false, // js/daily.js — data/daily/
+    onlineLeaderboard: false, // js/leaderboard.js
     levelMinWordLength: false, // MIN_WORD_LENGTH_SCHEDULE above
   },
 
@@ -78,11 +94,45 @@ export function minWordLengthForLevel(level) {
   return n;
 }
 
-/** Time thresholds (ms) for a level, index 0 = max stars. */
+/** Time thresholds (ms) for a level, index 0 = max stars. Rounded to 5 s. */
 export function starTiers(level) {
-  const words = level?.words?.length || CONFIG.STARS.TIER_BASE_WORDS;
-  const factor = Math.max(1, words / CONFIG.STARS.TIER_BASE_WORDS);
-  return CONFIG.STARS.TIME_TIERS.map((s) => Math.max(5, Math.round((s * factor) / 5) * 5) * 1000);
+  const S = CONFIG.STARS;
+  const words = level?.words?.length || S.TIER_BASE_WORDS;
+  const letters = level?.letters?.length || 4;
+  const factor = Math.max(1, words / S.TIER_BASE_WORDS) * (1 + S.PER_EXTRA_LETTER * Math.max(0, letters - 4));
+  return S.TIME_TIERS.map((sec) => Math.max(5, Math.round((sec * factor) / 5) * 5) * 1000);
+}
+
+/**
+ * How many extra letters a level gets as a challenge level (0, 1 or 2).
+ * Pure function of the level number, so it never changes between players or runs.
+ */
+export function challengeBump(level) {
+  const C = CONFIG.CHALLENGE;
+  const sched = CONFIG.LETTER_SCHEDULE;
+  // the tier this level belongs to
+  let tier = sched[0];
+  for (const s of sched) if (level >= s.fromLevel) tier = s;
+  if (level - tier.fromLevel < C.MIN_INTO_TIER) return 0;
+  if (tier.letters >= CONFIG.MAX_LETTERS) return 0;
+  // never two challenges in a row
+  if (level > 1 && rollChallenge(level - 1)) return 0;
+  if (!rollChallenge(level)) return 0;
+  const bump = hash01(level, C.SEED + 1) < C.TWO_UP_CHANCE ? 2 : 1;
+  return Math.min(bump, CONFIG.MAX_LETTERS - tier.letters);
+}
+
+// Deterministic 0..1 number from a level number (no Math.random).
+function hash01(n, salt) {
+  let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(salt, 0xc2b2ae35);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0x27d4eb2f);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+function rollChallenge(level) {
+  return hash01(level, CONFIG.CHALLENGE.SEED) < CONFIG.CHALLENGE.CHANCE;
 }
 
 /** Stars from time alone (before hint penalty). */
