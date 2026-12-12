@@ -184,32 +184,74 @@ const DESIGNS = {
     return h;
   },
 
-  // Bauhaus: big flat semicircles, quarter circles, triangles and bars swaying.
+  // A boho wall mural: rainbow arches rising from the bottom edge and a corner,
+  // plus a low sun. Each arch slowly swells while a soft shimmer runs through
+  // its bands from the outside in.
   clay(r) {
-    const shapes = [
-      `<path d="M0 50 A50 50 0 0 1 100 50 Z"/>`,
-      `<path d="M0 0 H100 A100 100 0 0 1 0 100 Z"/>`,
-      `<polygon points="50,0 100,100 0,100"/>`,
-      `<rect x="0" y="35" width="100" height="30" rx="15"/>`,
-      `<circle cx="50" cy="50" r="50"/>`,
+    const bands = [
+      ['accent', 0.14],
+      ['surface-2', 0.45],
+      ['accent-2', 0.12],
+      ['text', 0.07],
+      ['accent', 0.1],
     ];
-    let h = '';
-    for (let i = 0; i < 9; i++) {
-      const s = 18 + r() * 26;
-      const c = ['accent', 'accent-2', 'surface-2'][i % 3];
-      h += el(
-        'bg-shape bg-sway',
+    // Concentric rings centred on a point at the edge of the screen (x, y in %),
+    // so only the part that's on screen shows. size in vmin.
+    const rainbow = (x, y, size, count) => {
+      const shimmer = 10 + r() * 4;
+      let inner = '';
+      for (let k = 0; k < count; k++) {
+        const [col, op] = bands[k % bands.length];
+        const outer = 50 - k * (50 / count);
+        const width = (50 / count) * 0.78; // a gap between bands
+        const shape =
+          k === count - 1
+            ? `<circle r="${fx(outer)}" style="fill:var(--${col});fill-opacity:${op}"/>`
+            : `<circle r="${fx(outer - width / 2)}" style="fill:none;stroke:var(--${col});stroke-opacity:${op};stroke-width:${fx(width)}"/>`;
+        inner += el(
+          'bg-band',
+          { '--bd': `${fx(shimmer)}s`, '--bdelay': `${fx(k * 0.9 - shimmer)}s` },
+          `<svg viewBox="-50 -50 100 100">${shape}</svg>`
+        );
+      }
+      return el(
+        'bg-shape',
         {
-          left: `${fx(r() * 95 - 5)}%`,
-          top: `${fx(r() * 95 - 5)}%`,
-          width: `${fx(s)}vmin`,
-          height: `${fx(s)}vmin`,
-          '--rot': `${fx(r() * 360)}deg`,
-          '--swing': `${fx(6 + r() * 10)}deg`,
-          ...timing(r, 26, 48),
+          left: `calc(${x}% - ${size / 2}vmin)`,
+          top: `calc(${y}% - ${size / 2}vmin)`,
+          width: `${size}vmin`,
+          height: `${size}vmin`,
         },
-        `<svg viewBox="0 0 100 100" style="fill:var(--${c});fill-opacity:${c === 'surface-2' ? 0.5 : 0.13}">${shapes[i % shapes.length]}</svg>`
+        el('bg-arch bg-swell', timing(r, 18, 26), inner)
       );
+    };
+    let h = rainbow(50, 100, 150, 5) + rainbow(0, 0, 96, 4) + rainbow(100, 44, 52, 3);
+    // a low sun, drifting a little
+    h += el('bg-shape bg-float', {
+      left: '70%',
+      top: '14%',
+      width: '17vmin',
+      height: '17vmin',
+      'border-radius': '50%',
+      background: tint('accent-2', 15),
+      '--dx': '-2vmin',
+      '--dy': '3vmin',
+      ...timing(r, 22, 30),
+    });
+    // a few small dots for balance
+    for (let i = 0; i < 6; i++) {
+      const s = 1.6 + r() * 2.4;
+      h += el('bg-shape bg-float', {
+        left: `${fx(r() * 96)}%`,
+        top: `${fx(r() * 96)}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        'border-radius': '50%',
+        background: tint(i % 2 ? 'accent' : 'accent-2', 22),
+        '--dx': `${fx(r() * 6 - 3)}vmin`,
+        '--dy': `${fx(r() * 6 - 3)}vmin`,
+        ...timing(r, 20, 34),
+      });
     }
     return h;
   },

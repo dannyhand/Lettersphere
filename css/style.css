@@ -1,21 +1,23 @@
 /* Lettersphere — flat geometric styling. Colors come from js/themes.js as CSS variables. */
 
+/* Starting colors = Dusk, the default theme, so the first paint before
+   js/themes.js runs matches what a new player sees. */
 :root {
-  --bg: #f4f6fb;
-  --surface: #ffffff;
-  --surface-2: #e9edf5;
-  --text: #1c2333;
-  --muted: #6b7489;
-  --accent: #3d6df2;
-  --accent-text: #ffffff;
-  --accent-2: #ffb020;
-  --cell-empty: #dfe5f0;
-  --cell-filled: #3d6df2;
-  --cell-text: #ffffff;
-  --wheel-bg: #ffffff;
-  --wheel-letter: #1c2333;
+  --bg: #3b4660;
+  --surface: #4a5672;
+  --surface-2: #5a6784;
+  --text: #f3f5fa;
+  --muted: #bcc5d8;
+  --accent: #8fb0ff;
+  --accent-text: #18203a;
+  --accent-2: #ffcf5c;
+  --cell-empty: #5a6784;
+  --cell-filled: #8fb0ff;
+  --cell-text: #18203a;
+  --wheel-bg: #4a5672;
+  --wheel-letter: #f3f5fa;
   --danger: #e5484d;
-  --shadow-color: 28, 35, 51;
+  --shadow-color: 0, 0, 0;
   --shadow: 0 2px 6px rgba(var(--shadow-color), 0.14);
   --shadow-sm: 0 1px 3px rgba(var(--shadow-color), 0.16);
   --radius: 16px;

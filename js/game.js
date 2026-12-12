@@ -110,9 +110,12 @@ export class Game {
       hints: 0,
       freeHints: 0,
       elapsedMs: 0,
+      clock: false, // the timer waits for the first word (or hint)
       ...saved,
       letters: level.letters,
     };
+    // Saves from before v0.3.2 have no clock flag: their timer had already run.
+    if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
     this.done = false;
 
     $('play-level-label').textContent = level.daily ? 'Daily puzzle' : `Level ${level.level}`;
@@ -162,8 +165,19 @@ export class Game {
     return document.querySelector('[data-screen="play"]').classList.contains('active');
   }
 
+  /** Start the clock (first word swiped or typed, good or not, or first hint). */
+  startClock() {
+    if (this.state.clock || this.done) return;
+    this.state.clock = true;
+    if (this.visible && !document.hidden) this.resume();
+  }
+
   resume() {
     if (!this.level || this.done || this.running) return;
+    if (!this.state.clock) {
+      this.updateTime(); // shows 0:00 until the first word
+      return;
+    }
     this.running = true;
     this.startedAt = performance.now();
     clearInterval(this.tick);
@@ -288,6 +302,9 @@ export class Game {
   async submit(raw) {
     if (this.done) return;
     const word = raw.toLowerCase();
+    // Any attempt of 2+ letters starts the timer, even if it isn't a word.
+    // (A single letter is just a tap.)
+    if (word.length >= 2) this.startClock();
     if (word.length < this.minLen) {
       // Too short to be a word at all: ignore. A locked length: say so.
       if (word.length >= CONFIG.MIN_WORD_LENGTH) {
@@ -344,7 +361,6 @@ export class Game {
     buzz('bonus');
     Found.add(word);
     Stats.bump('bonusFound');
-    Stats.word(word);
     Sound.play('bonus');
 
     if (!BonusSeen.has(this.key, word)) {
@@ -373,7 +389,6 @@ export class Game {
     const w = this.words[wi];
     Found.add(w);
     Stats.bump('wordsFound');
-    Stats.word(w);
   }
 
   /** Words whose every letter is showing (via crossings or hints) count as found. */
@@ -402,6 +417,7 @@ export class Game {
     });
     if (!options.length) return;
     const key = options[Math.floor(Math.random() * options.length)];
+    this.startClock(); // using a hint counts as starting to play
 
     if (Wallet.useFreeHint()) {
       this.state.freeHints++;

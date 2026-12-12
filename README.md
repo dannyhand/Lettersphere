@@ -139,6 +139,9 @@ word.
   with the level's own word count and letter count, so a challenge level gets
   the times of the tier it really belongs to. Each hint then takes 1 star off. Scores show the
   tiers for every level.
+- The **timer** waits until the first word is played (swiped or typed, 2+
+  letters, even if it isn't a word) or a hint is used, so looking at a new
+  puzzle is free. It pauses when you leave the level or switch apps.
 - Every **new** bonus word on a level is 1 point (replays don't pay twice for the
   same word). **10 points = 1 free hint**, which costs no stars. Saved free hints
   are used before paid ones.
@@ -185,10 +188,11 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 ## Other pages
 
 - **Themes**: 18 color schemes — 3 light, 6 semi-dark, 6 dark, and High contrast,
-  Monochrome and Neon — in `js/themes.js`.
+  Monochrome and Neon — in `js/themes.js`. New players start on Dusk (players
+  from before v0.3.2 who never picked one keep Daylight).
 - **Backgrounds**: every theme except High contrast and Monochrome has its own
   slowly moving geometric background (floating circles, waves, orbits, a
-  honeycomb, isometric cubes, a starfield, a blueprint grid, pine ridges with
+  honeycomb, boho arches, isometric cubes, a starfield, a blueprint grid, pine ridges with
   fireflies, rising sparks, a synthwave sun and grid…), drawn from CSS shapes
   and inline SVG in `js/backgrounds.js` — no image files. Colors come from the
   theme, only movement and fading are animated (cheap for phones), and a soft

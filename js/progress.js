@@ -77,7 +77,6 @@ const STAT_DEFAULTS = {
   freeHintsUsed: 0,
   levelsCompleted: 0,
   playMs: 0,
-  longestWord: '',
   shuffles: 0,
 };
 export const Stats = {
@@ -88,13 +87,6 @@ export const Stats = {
     const s = this.get();
     s[key] = (s[key] || 0) + by;
     Store.set('stats', s);
-  },
-  word(word) {
-    const s = this.get();
-    if (word.length > s.longestWord.length) {
-      s.longestWord = word;
-      Store.set('stats', s);
-    }
   },
 };
 

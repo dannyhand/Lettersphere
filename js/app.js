@@ -589,11 +589,6 @@ function renderStats() {
     ['Levels played', st.levelsCompleted, 'including replays'],
     ['Crossword words', st.wordsFound.toLocaleString(), ''],
     ['Bonus words', st.bonusFound.toLocaleString(), ''],
-    [
-      'Longest word',
-      st.longestWord ? st.longestWord.toUpperCase() : '–',
-      st.longestWord ? `${st.longestWord.length} letters` : '',
-    ],
     ['Unique words', Found.set().size.toLocaleString(), 'in the Dictionary'],
     ['Hints used', st.hintsUsed, ''],
     ['Free hints used', st.freeHintsUsed, `${wal.earned} earned`],
@@ -929,6 +924,13 @@ $('import-file').addEventListener('change', async (e) => {
 });
 
 // ---------------- boot ----------------
+// v0.3.2 changed the default theme from Daylight to Dusk. Pin the theme on
+// first run so it's only new players who start on Dusk: anyone who already
+// played without ever picking a theme keeps Daylight.
+if (!('theme' in Store.get('settings', {}))) {
+  const played = ['currentLevel', 'progress', 'stats', 'found'].some((k) => Store.get(k, null) !== null);
+  Settings.set('theme', played ? 'daylight' : 'dusk');
+}
 applyTheme(Settings.get('theme'));
 drawBackground();
 document.body.classList.toggle('no-shadows', !Settings.get('shadows'));

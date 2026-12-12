@@ -266,7 +266,8 @@ export const THEMES = [
 ];
 
 export function getTheme(id) {
-  return THEMES.find((t) => t.id === id) || THEMES[0];
+  // unknown id (e.g. a theme removed in an update): the default, Dusk
+  return THEMES.find((t) => t.id === id) || THEMES.find((t) => t.id === 'dusk');
 }
 
 export function applyTheme(id) {

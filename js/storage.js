@@ -37,7 +37,7 @@ export const Store = {
 };
 
 // Settings live under one key.
-const DEFAULT_SETTINGS = { theme: 'daylight', backgrounds: true, shadows: true, sound: false };
+const DEFAULT_SETTINGS = { theme: 'dusk', backgrounds: true, shadows: true, sound: false };
 export const Settings = {
   all() {
     return { ...DEFAULT_SETTINGS, ...Store.get('settings', {}) };
