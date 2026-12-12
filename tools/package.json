@@ -13,6 +13,7 @@
     "wordlist-english": "^1.2.1"
   },
   "devDependencies": {
+    "naughty-words": "^1.2.0",
     "prettier": "^3.10.2"
   }
 }

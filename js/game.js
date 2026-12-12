@@ -1,6 +1,8 @@
 // One level of play: board, wheel, timer, hints, bonus words, stars, saving progress.
-import { CONFIG, minWordLengthForLevel, starsFor } from './config.js';
-import { Store } from './storage.js';
+import { CONFIG, minWordLength, lockedLengths, starsFor } from './config.js';
+import { Store, Settings } from './storage.js';
+import { Native } from './native.js';
+import { isNameBlocked } from './name-filter.js';
 import { Dictionary } from './dictionary.js';
 import { Scores, formatTime } from './scores.js';
 import { Board } from './board.js';
@@ -11,6 +13,16 @@ import { Wallet, BonusSeen, Found, Stats } from './progress.js';
 const $ = (id) => document.getElementById(id);
 const RING = 2 * Math.PI * 24; // bonus ring circumference (r=24)
 
+/** The saved player name, unless it's blocked (e.g. came in through a backup). */
+function safeName(name) {
+  return name && !isNameBlocked(name) ? name : 'Player';
+}
+
+/** Vibrate for a game event, if the player has Vibration on (Options). */
+function buzz(kind) {
+  if (Settings.get('vibration') !== false) Native.haptic(kind);
+}
+
 function restart(el, cls) {
   el.classList.remove(cls);
   void el.offsetWidth;
@@ -19,12 +31,15 @@ function restart(el, cls) {
 
 export class Game {
   constructor(ui) {
-    this.ui = ui; // { toast(msg), onWin(result), onComplete(level), onLevelChange(level) }
+    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff) }
     this.board = new Board($('board'), document.querySelector('.board-area'));
     this.wheel = new LetterWheel($('wheel'), {
       onChange: (w) => this.preview(w),
       onSubmit: (w) => this.submit(w),
-      onLetter: (n) => Sound.play('letter', { pitch: n }),
+      onLetter: (n) => {
+        Sound.play('letter', { pitch: n });
+        buzz('letter');
+      },
     });
     this.level = null;
     this.running = false;
@@ -38,6 +53,23 @@ export class Game {
     });
     $('btn-hint').addEventListener('click', () => this.hint());
     $('btn-bonus').addEventListener('click', () => this.showBonus());
+    // Tap a solved square to see the meaning of its word(s).
+    $('board').addEventListener('click', (e) => {
+      const key = e.target.closest('.cell')?.dataset.key;
+      if (!key || !this.level) return;
+      const found = this.board.wordsAt(key).filter((wi) => this.state.found.includes(wi));
+      if (found.length)
+        this.ui.onDefine?.(
+          found.map((wi) => this.words[wi]),
+          () => this.board.glow(found),
+          () => this.board.clearGlow()
+        );
+    });
+    // Tap a bonus word in the list for its meaning too.
+    $('bonus-list').addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (chip) this.ui.onDefine?.([chip.textContent]);
+    });
     $('btn-bonus-close').addEventListener('click', () => {
       $('bonus-overlay').hidden = true;
     });
@@ -59,8 +91,9 @@ export class Game {
     this.level = level;
     this.key = String(key);
     this.words = level.words.map((w) => w.word.toLowerCase());
-    this.minLen =
-      typeof level.level === 'number' ? minWordLengthForLevel(level.level) : CONFIG.MIN_WORD_LENGTH;
+    // Shortest answer sets the minimum: shorter words are "locked" (lock bubbles).
+    this.minLen = minWordLength(level);
+    this.renderLocks(lockedLengths(level));
 
     // Resume saved progress, but only if it was saved for these exact letters.
     // (If a level is ever rebuilt in an update, old word indexes would point at
@@ -165,6 +198,25 @@ export class Game {
 
   // ---------- display ----------
 
+  /** Lock bubbles in the stats row: one per word length that doesn't count here. */
+  renderLocks(lengths) {
+    const box = $('stat-locks');
+    box.innerHTML = '';
+    for (const n of lengths) {
+      const b = document.createElement('button');
+      b.className = 'stat lock';
+      b.title = `${n}-letter words don't count in this puzzle`;
+      b.innerHTML =
+        '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+      const num = document.createElement('b');
+      num.textContent = n;
+      b.appendChild(num);
+      b.addEventListener('click', () => this.ui.toast(`${n}-letter words don't count in this puzzle`));
+      box.appendChild(b);
+    }
+    box.hidden = !lengths.length;
+  }
+
   currentStars() {
     return starsFor(this.level, this.elapsed(), this.state.hints);
   }
@@ -234,7 +286,17 @@ export class Game {
   async submit(raw) {
     if (this.done) return;
     const word = raw.toLowerCase();
-    if (word.length < this.minLen) return;
+    if (word.length < this.minLen) {
+      // Too short to be a word at all: ignore. A locked length: say so.
+      if (word.length >= CONFIG.MIN_WORD_LENGTH) {
+        this.flashPreview(raw, 'bad');
+        this.ui.toast(`${word.length}-letter words are locked here`);
+        buzz('bad');
+        const locks = $('stat-locks');
+        restart(locks, 'bump');
+      }
+      return;
+    }
 
     const wi = this.words.indexOf(word);
     if (wi >= 0) {
@@ -246,6 +308,7 @@ export class Game {
       }
       this.flashPreview(raw, 'good');
       Sound.play('word');
+      buzz('word');
       this.markFound(wi);
       this.afterChange();
       return;
@@ -255,6 +318,7 @@ export class Game {
       if (Dictionary.ready(this.level.letters.length)) {
         this.flashPreview(raw, 'bad');
         Sound.play('invalid');
+        buzz('bad');
         return;
       }
       const level = this.level;
@@ -275,6 +339,7 @@ export class Game {
     }
     this.state.bonus.push(word);
     this.flashPreview(raw, 'bonus');
+    buzz('bonus');
     Found.add(word);
     Stats.bump('bonusFound');
     Stats.word(word);
@@ -349,7 +414,30 @@ export class Game {
     this.board.show(key, 'hint');
     this.updateWallet();
     Sound.play('hint');
+    buzz('hint');
     this.afterChange();
+  }
+
+  /**
+   * A key pressed on the play screen. Letters pick from the wheel, Enter
+   * submits, Backspace deletes, Escape clears, Space shuffles.
+   * Returns true if the key was used.
+   */
+  handleKey(key) {
+    if (this.done || !this.level) return false;
+    if (/^[a-z]$/i.test(key)) {
+      if (!this.wheel.typeLetter(key)) {
+        // not on the wheel (or all used): little shake as feedback
+        this.flashPreview(this.wheel.word() + key.toUpperCase(), 'bad');
+        buzz('bad');
+      }
+      return true;
+    }
+    if (key === 'Enter') return (this.wheel.submitTyped(), true);
+    if (key === 'Backspace') return (this.wheel.backspace(), true);
+    if (key === 'Escape') return (this.wheel.clearTyped(), true);
+    if (key === ' ' && !this.wheel.typing) return ($('btn-shuffle').click(), true);
+    return false;
   }
 
   showBonus() {
@@ -378,7 +466,7 @@ export class Game {
     clearTimeout(this.previewTimer);
     const timeMs = Math.round(this.state.elapsedMs);
     const entry = {
-      name: Store.get('playerName') || 'Player',
+      name: safeName(Store.get('playerName')),
       timeMs,
       hints: this.state.hints,
       freeHints: this.state.freeHints,
@@ -393,6 +481,7 @@ export class Game {
     this.clearProgress();
     this.ui.onComplete?.(this.level); // unlock the next level right away
     Sound.play('win');
+    buzz('win');
     // let the last word's pop finish, then ripple the grid, then show the card
     const level = this.level;
     setTimeout(() => this.level === level && this.board.celebrate(), 300);

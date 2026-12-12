@@ -51,17 +51,18 @@ js/
   scores.js           local scores per level
   storage.js          localStorage wrapper
   audio.js            sound effects (off — structure only)
-  definitions.js      word definitions (off — structure only)
-  daily.js            puzzle of the day (off — structure only)
+  definitions.js      word definitions (tap a solved square)
+  daily.js            puzzle of the day + daily streaks
   leaderboard.js      online leaderboard (off — structure only)
-  native.js           Android app (Capacitor) glue; does nothing in a browser
+  native.js           Android app (Capacitor) glue, haptics, sharing; no-op in a browser
+  name-filter.js      blocks hateful/obscene player names (list in name-filter-data.js)
   updates.js          "Check for updates" in Options (newest GitHub release)
 data/
   levels/index.json   list of level packs
   levels/pack-001.json levels 1–50, one level per line
   words/words-NN.txt  every accepted word, one file per length (3–12)
-  definitions/        future: a.json … z.json
-  daily/              future: YYYY-MM-DD.json
+  definitions/        Wiktionary definitions, one file per first two letters (CC BY-SA)
+  daily/daily.json    366 Puzzle of the Day puzzles (15 letters)
 audio/                future: .wav sound effects
 tools/                word list and level generators (Node/Python, not served)
 ```
@@ -135,9 +136,54 @@ word.
   same word). **10 points = 1 free hint**, which costs no stars. Saved free hints
   are used before paid ones.
 
+## Puzzle of the Day
+
+366 puzzles in `data/daily/daily.json`, all 15 letters with 5+ letter answers
+(3- and 4-letter words are locked). Day N of the year plays puzzle N, so
+everyone gets the same one; #366 only comes up on 31 December of a leap year.
+The 15-letter word is a familiar one and the other answers are common words.
+Finishing it on consecutive days builds a streak (menu, win card, Stats).
+Rebuild with `node tools/generate-levels.mjs --daily`.
+
+## Locked word lengths
+
+A puzzle's shortest crossword answer is its minimum: if a puzzle has no
+3-letter answers, 3-letter words don't count (not even as bonus words) and a
+lock bubble with a **3** shows in the stats row; no 4-letter answers adds a
+**4**, and so on.
+
+## Definitions
+
+Tap any solved square to see its word's meaning (both words if two cross
+there); the word glows until a couple of seconds after the popup closes. Bonus
+words in the bonus list and Dictionary entries have definitions too. Built from
+Wiktionary by `python3 tools/build-definitions.py` (up to two short senses per
+word). The definitions are **CC BY-SA 4.0** — see `data/definitions/LICENSE.md`.
+
+## Keyboard
+
+With a keyboard (laptop, Chromebook, tablet or phone with a keyboard, web and
+Android app): type letters to pick them off the wheel, **Enter** submits,
+**Backspace** deletes, **Esc** clears, **Space** shuffles. On the win card
+**Enter** goes to the next level; **Esc** closes pop-ups.
+
+## Player names
+
+Hateful, racist, discriminatory and obscene names are refused (`js/name-filter.js`).
+Names are normalised first (leetspeak like `4`→`a`, accents, repeated letters).
+The word list is the List of Dirty, Naughty, Obscene and Otherwise Bad Words
+(English + Spanish, CC BY 4.0) — rebuild with `node tools/build-name-filter.mjs`;
+add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.txt`.
+
 ## Other pages
 
-- **Themes**: 15 color schemes — 3 light, 6 semi-dark (mid-tone tinted), 6 dark — in `js/themes.js`.
+- **Themes**: 18 color schemes — 3 light, 6 semi-dark, 6 dark, and High contrast,
+  Monochrome and Neon — in `js/themes.js`.
+- **Share**: on the win card and Scores page — "Lettersphere #212 · ★11 · 1:43"
+  (daily: "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4"), via the share sheet
+  or copied to the clipboard.
+- **Vibration**: short haptics when picking letters, finding words and winning
+  (Options → Vibration; Android app and Android browsers).
 - **Play**: Prev/Next arrows beside the level number (Next unlocks once the level
   is beaten), and Restart (top right) for a fresh timer. Changing level after
   finding a word asks first; progress on the old level is kept.
@@ -171,10 +217,9 @@ for a 6-letter level). The Dictionary page loads the full list on first open.
 All in `js/config.js` → `FEATURES`:
 
 - `audio` — drop `.wav` files in `audio/` (see `audio/README.md`)
-- `definitions` — add `data/definitions/a.json` … (see its README)
-- `dailyPuzzle` — see `data/daily/README.md` and `js/daily.js`
 - `onlineLeaderboard` — set `ENDPOINT` in `js/leaderboard.js`
-- `levelMinWordLength` — raises the 3-letter minimum by level using `MIN_WORD_LENGTH_SCHEDULE`
+
+(`definitions` and `dailyPuzzle` are on.)
 
 ## Install, offline and link previews (PWA)
 
@@ -249,6 +294,9 @@ so it works offline from the first launch.
 Formatted with Prettier (`.prettierrc.json`): `cd tools && npm install && npx prettier --write "../**/*.{js,mjs,css,html}"`.
 
 ## Credits
+
+Player-name word list: [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) via `naughty-words` (CC BY 4.0).
+Definitions: Wiktionary (CC BY-SA 4.0).
 
 Word list derived from [Wiktionary](https://en.wiktionary.org/) (CC BY-SA 4.0)
 via kaikki.org. Common-word list for puzzle answers from SCOWL via the

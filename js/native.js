@@ -21,9 +21,9 @@ export const Native = {
    * themes, dark icons on light ones. (The app draws edge to edge, so the bar
    * backgrounds already show the game's own background.)
    */
-  setBarStyle(mode) {
+  setBarStyle(scheme) {
     if (!this.isApp) return;
-    const style = mode === 'light' ? 'LIGHT' : 'DARK'; // DARK = for dark backgrounds
+    const style = scheme === 'light' ? 'LIGHT' : 'DARK'; // DARK = for dark backgrounds
     plugin('SystemBars')
       ?.setStyle?.({ style })
       ?.catch?.(() => {});
@@ -55,5 +55,55 @@ export const Native = {
 
   exit() {
     plugin('App')?.exitApp?.();
+  },
+
+  /** Share a piece of text (results). Resolves to 'shared', 'copied' or 'cancelled'. */
+  async shareText(text) {
+    try {
+      if (this.isApp) {
+        await plugin('Share').share({ text });
+        return 'shared';
+      }
+      if (navigator.share) {
+        await navigator.share({ text });
+        return 'shared';
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || /cancel/i.test(err?.message || '')) return 'cancelled';
+      // otherwise fall through to copying
+    }
+    await navigator.clipboard.writeText(text);
+    return 'copied';
+  },
+
+  /** Can this device vibrate at all? (Options hides the switch if not.) */
+  get canVibrate() {
+    return this.isApp || 'vibrate' in navigator;
+  },
+
+  /**
+   * Short vibration for a game event. In the app this uses Android's haptic
+   * engine (crisper than a buzz); in a browser, navigator.vibrate (Android
+   * Chrome; iPhones don't support web vibration).
+   *   kind: 'letter' | 'word' | 'bonus' | 'bad' | 'hint' | 'win'
+   */
+  haptic(kind) {
+    if (this.isApp) {
+      const h = plugin('Haptics');
+      if (!h) return;
+      if (kind === 'win') h.notification?.({ type: 'SUCCESS' })?.catch?.(() => {});
+      else if (kind === 'bad') h.notification?.({ type: 'ERROR' })?.catch?.(() => {});
+      else h.impact?.({ style: kind === 'letter' ? 'LIGHT' : 'MEDIUM' })?.catch?.(() => {});
+      return;
+    }
+    const pattern = {
+      letter: 8,
+      word: 25,
+      bonus: [15, 40, 15],
+      bad: 40,
+      hint: 15,
+      win: [30, 60, 30, 60, 90],
+    }[kind];
+    if (pattern && navigator.vibrate) navigator.vibrate(pattern);
   },
 };

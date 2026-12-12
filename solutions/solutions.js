@@ -4,20 +4,48 @@ import { Settings } from '../js/storage.js';
 import { applyTheme } from '../js/themes.js';
 import { Levels } from '../js/levels.js';
 import { Board } from '../js/board.js';
+import { Daily } from '../js/daily.js';
 
 const $ = (id) => document.getElementById(id);
 Levels.base = '../';
+Daily.base = '../';
 applyTheme(Settings.get('theme'));
 document.body.classList.toggle('no-shadows', !Settings.get('shadows'));
 
 const board = new Board($('board'), document.querySelector('.sol-view .board-area'));
 let current = 0;
 
+let dailyPack = null;
+async function getDaily(day) {
+  // same URL as the game uses, so the offline copy matches
+  if (!dailyPack) dailyPack = await (await fetch(`../data/daily/daily.json?v=${CONFIG.VERSION}`)).json();
+  return dailyPack.puzzles[day - 1];
+}
+
+/** n = level number, or "d12" for puzzle-of-the-day 12. */
 async function open(n) {
-  const level = await Levels.get(n);
+  const isDaily = typeof n === 'string';
+  const level = isDaily ? await getDaily(Number(n.slice(1))) : await Levels.get(n);
   if (!level) return;
   current = n;
   $('view').hidden = false;
+  if (isDaily) {
+    board.load(level);
+    board.showAll();
+    $('title').textContent = `Daily puzzle ${level.day} · 15 letters`;
+    $('letters').innerHTML = [...level.letters].map((c) => `<span>${c}</span>`).join('');
+    $('words').innerHTML = level.words
+      .map((w) => w.word)
+      .sort((a, b) => a.length - b.length || a.localeCompare(b))
+      .map((w) => `<span class="chip">${w}</span>`)
+      .join('');
+    $('prev').disabled = level.day <= 1;
+    $('next').disabled = level.day >= dailyPack.puzzles.length;
+    document.querySelectorAll('.lvl-tile.sel').forEach((t) => t.classList.remove('sel'));
+    document.querySelector(`.lvl-tile[data-level="${n}"]`)?.classList.add('sel');
+    history.replaceState(null, '', `#${n}`);
+    return;
+  }
   $('title').textContent =
     `Level ${n} · ${level.letters.length} letters` + (level.challenge ? ' · challenge' : '');
   board.load(level);
@@ -61,16 +89,34 @@ async function init() {
     sec.appendChild(grid);
     map.appendChild(sec);
   });
+  // Puzzle of the Day (day N of the year plays puzzle N)
+  const sec = document.createElement('section');
+  sec.className = 'chapter';
+  sec.innerHTML =
+    '<div class="chapter-head"><h3>Puzzle of the Day</h3><span class="muted small">366 puzzles · day of the year</span></div>';
+  const dgrid = document.createElement('div');
+  dgrid.className = 'level-grid';
+  for (let d = 1; d <= 366; d++) {
+    dgrid.insertAdjacentHTML(
+      'beforeend',
+      `<button class="lvl-tile" data-level="d${d}"><span class="num">${d}</span></button>`
+    );
+  }
+  sec.appendChild(dgrid);
+  map.appendChild(sec);
+
   map.addEventListener('click', (e) => {
     const t = e.target.closest('.lvl-tile');
     if (t) {
-      open(Number(t.dataset.level));
+      const id = t.dataset.level;
+      open(id.startsWith('d') ? id : Number(id));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
-  $('prev').addEventListener('click', () => open(current - 1));
-  $('next').addEventListener('click', () => open(current + 1));
-  const start = Number(location.hash.slice(1));
-  if (start) open(start);
+  const step = (by) => open(typeof current === 'string' ? `d${Number(current.slice(1)) + by}` : current + by);
+  $('prev').addEventListener('click', () => step(-1));
+  $('next').addEventListener('click', () => step(1));
+  const start = location.hash.slice(1);
+  if (start) open(start.startsWith('d') ? start : Number(start));
 }
 init();

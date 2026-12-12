@@ -5,18 +5,15 @@
 export const CONFIG = {
   // Bump on every release: it busts caches for data files and installs a new
   // service worker (offline copy) for everyone.
-  VERSION: '0.2.6',
+  VERSION: '0.3.0',
 
   // Shortest word the game accepts (crossword answers and bonus words).
   MIN_WORD_LENGTH: 3,
 
-  // Planned: raise the minimum word length on later levels.
-  // Each entry applies from `fromLevel` onward. Not enforced in gameplay yet —
-  // flip FEATURES.levelMinWordLength to true to turn it on.
-  MIN_WORD_LENGTH_SCHEDULE: [
-    { fromLevel: 1, min: 3 },
-    // { fromLevel: 200, min: 4 },
-  ],
+  // Each puzzle's shortest crossword answer sets its minimum word length:
+  // if a puzzle has no 3-letter answers, 3-letter words are "locked" (shown
+  // with a lock bubble and not accepted as bonus words), and so on. See
+  // lockedLengths() below. Daily puzzles use 5+ letter words only.
 
   // How many letters are in the circle, by level.
   // Levels 1-1500 are built (12 letters from 401 on). To add levels past the last built one, extend the
@@ -33,7 +30,8 @@ export const CONFIG = {
     { fromLevel: 401, letters: 12 },
   ],
 
-  MAX_LETTERS: 12,
+  MAX_LETTERS: 15, // longest word-list file (daily puzzles have 15 letters)
+  MAX_LEVEL_LETTERS: 12, // most letters a numbered level (or challenge level) can have
 
   // ---- Challenge levels ----
   // Some levels are built with 1 or 2 more letters than their tier, as a
@@ -74,10 +72,9 @@ export const CONFIG = {
   // Feature switches for things that have structure in place but aren't live yet.
   FEATURES: {
     audio: false, // js/audio.js — plays audio/*.wav
-    definitions: false, // js/definitions.js — data/definitions/*.json
-    dailyPuzzle: false, // js/daily.js — data/daily/
+    definitions: true, // js/definitions.js — data/definitions/*.json
+    dailyPuzzle: true, // js/daily.js — data/daily/daily.json
     onlineLeaderboard: false, // js/leaderboard.js
-    levelMinWordLength: false, // MIN_WORD_LENGTH_SCHEDULE above
   },
 
   WIKTIONARY_URL: (word) => `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#English`,
@@ -89,11 +86,17 @@ export function letterCountForLevel(level) {
   return n;
 }
 
-export function minWordLengthForLevel(level) {
-  if (!CONFIG.FEATURES.levelMinWordLength) return CONFIG.MIN_WORD_LENGTH;
-  let n = CONFIG.MIN_WORD_LENGTH;
-  for (const s of CONFIG.MIN_WORD_LENGTH_SCHEDULE) if (level >= s.fromLevel) n = s.min;
-  return n;
+/** Shortest word that counts in this puzzle = its shortest crossword answer (at least 3). */
+export function minWordLength(level) {
+  const lengths = (level?.words || []).map((w) => w.word.length);
+  return Math.max(CONFIG.MIN_WORD_LENGTH, lengths.length ? Math.min(...lengths) : CONFIG.MIN_WORD_LENGTH);
+}
+
+/** Word lengths that don't count in this puzzle, e.g. [3, 4] for a 5+ puzzle. */
+export function lockedLengths(level) {
+  const out = [];
+  for (let n = CONFIG.MIN_WORD_LENGTH; n < minWordLength(level); n++) out.push(n);
+  return out;
 }
 
 /** Time thresholds (ms) for a level, index 0 = max stars. Rounded to 5 s. */
@@ -116,12 +119,12 @@ export function challengeBump(level) {
   let tier = sched[0];
   for (const s of sched) if (level >= s.fromLevel) tier = s;
   if (level - tier.fromLevel < C.MIN_INTO_TIER) return 0;
-  if (tier.letters >= CONFIG.MAX_LETTERS) return 0;
+  if (tier.letters >= CONFIG.MAX_LEVEL_LETTERS) return 0;
   // never two challenges in a row
   if (level > 1 && rollChallenge(level - 1)) return 0;
   if (!rollChallenge(level)) return 0;
   const bump = hash01(level, C.SEED + 1) < C.TWO_UP_CHANCE ? 2 : 1;
-  return Math.min(bump, CONFIG.MAX_LETTERS - tier.letters);
+  return Math.min(bump, CONFIG.MAX_LEVEL_LETTERS - tier.letters);
 }
 
 // Deterministic 0..1 number from a level number (no Math.random).

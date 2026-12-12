@@ -18,6 +18,8 @@ function theme(id, name, mode, c) {
     id,
     name,
     mode,
+    // light or dark, for browser widgets and the phone's status-bar icons
+    scheme: c.scheme ?? (mode === 'light' ? 'light' : 'dark'),
     vars: {
       bg: c.bg,
       surface: c.surface,
@@ -41,6 +43,7 @@ export const MODES = [
   { id: 'light', label: 'Light' },
   { id: 'semi', label: 'Semi-dark' },
   { id: 'dark', label: 'Dark' },
+  { id: 'special', label: 'Special' },
 ];
 
 export const THEMES = [
@@ -212,6 +215,54 @@ export const THEMES = [
     accent2: '#ffd54f',
     cellEmpty: '#1c1c1c',
   }),
+
+  // ---------------- special ----------------
+  // Maximum contrast: pure black and white with yellow, plus outlines on
+  // everything (see [data-theme='contrast'] in css/style.css).
+  theme('contrast', 'High contrast', 'special', {
+    bg: '#000000',
+    surface: '#000000',
+    surface2: '#ffffff',
+    text: '#ffffff',
+    muted: '#ffffff',
+    accent: '#ffe600',
+    accentText: '#000000',
+    accent2: '#ffe600',
+    cellEmpty: '#000000',
+    cellFilled: '#ffe600',
+    cellText: '#000000',
+    wheelBg: '#000000',
+    scheme: 'dark',
+  }),
+  // Greys only.
+  theme('mono', 'Monochrome', 'special', {
+    bg: '#f0f0f0',
+    surface: '#ffffff',
+    surface2: '#d9d9d9',
+    text: '#111111',
+    muted: '#5e5e5e',
+    accent: '#1a1a1a',
+    accentText: '#ffffff',
+    accent2: '#9a9a9a',
+    cellEmpty: '#d4d4d4',
+    shadow: '0, 0, 0',
+    scheme: 'light',
+  }),
+  // 80s synthwave / Outrun: deep purple, hot pink and electric cyan, with glow
+  // (see [data-theme='neon'] in css/style.css).
+  theme('neon', 'Neon', 'special', {
+    bg: '#14002e',
+    surface: '#220a44',
+    surface2: '#36135f',
+    text: '#fdeaff',
+    muted: '#bb9be0',
+    accent: '#ff2bd6',
+    accentText: '#1a0033',
+    accent2: '#21e6ff',
+    cellEmpty: '#2d0f55',
+    wheelBg: '#1d0740',
+    scheme: 'dark',
+  }),
 ];
 
 export function getTheme(id) {
@@ -222,9 +273,9 @@ export function applyTheme(id) {
   const theme = getTheme(id);
   const root = document.documentElement;
   for (const [k, v] of Object.entries(theme.vars)) root.style.setProperty('--' + k, v);
-  // semi-dark themes have light text, so browser widgets (scrollbars, inputs) go dark too
-  root.style.colorScheme = theme.mode === 'light' ? 'light' : 'dark';
+  root.style.colorScheme = theme.scheme; // browser widgets (scrollbars, inputs) match
+  root.dataset.theme = theme.id; // lets CSS add extras for some themes (outlines, glow)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.vars.bg);
-  Native.setBarStyle(theme.mode); // Android app: light or dark status-bar icons
+  Native.setBarStyle(theme.scheme); // Android app: light or dark status-bar icons
   return theme;
 }

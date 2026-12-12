@@ -59,7 +59,43 @@ levels.forEach((lvl, i) => {
   }
 });
 
+// ---- Puzzle of the Day (data/daily/daily.json) ----
+const dailyPath = path.join(ROOT, 'data', 'daily', 'daily.json');
+let dailyCount = 0;
+if (fs.existsSync(dailyPath)) {
+  const daily = JSON.parse(fs.readFileSync(dailyPath, 'utf8'));
+  const bad2 = (p, msg) => problems.push(`daily ${p.day}: ${msg}`);
+  daily.puzzles.forEach((p, i) => {
+    dailyCount++;
+    if (p.day !== i + 1) bad2(p, `expected day ${i + 1}`);
+    if (p.letters.length !== 15) bad2(p, `${p.letters.length} letters, expected 15`);
+    const key = [...p.letters].sort().join('');
+    if (letterKeys.has(key)) bad2(p, `same letters as level/day ${letterKeys.get(key)}`);
+    letterKeys.set(key, `day ${p.day}`);
+    const pool = {};
+    for (const c of p.letters.toLowerCase()) pool[c] = (pool[c] || 0) + 1;
+    const grid = {};
+    for (const w of p.words) {
+      if (w.word.length < daily.minWordLength) bad2(p, `"${w.word}" is shorter than ${daily.minWordLength}`);
+      if (!dict.has(w.word)) bad2(p, `"${w.word}" not in dictionary`);
+      const left = { ...pool };
+      for (const ch of w.word) if (!left[ch]--) bad2(p, `"${w.word}" can't be made from ${p.letters}`);
+      for (let k = 0; k < w.word.length; k++) {
+        const r = w.row + (w.dir === 'down' ? k : 0);
+        const c = w.col + (w.dir === 'across' ? k : 0);
+        if (r >= p.rows || c >= p.cols) bad2(p, `"${w.word}" runs off the grid`);
+        const cell = `${r},${c}`;
+        if (grid[cell] && grid[cell] !== w.word[k]) bad2(p, `clash at ${cell}`);
+        grid[cell] = w.word[k];
+      }
+    }
+  });
+  if (dailyCount !== daily.days) problems.push(`daily: ${dailyCount} puzzles, expected ${daily.days}`);
+}
+
 const challenges = levels.filter((l) => l.challenge).length;
-console.log(`${levels.length} levels, ${challenges} challenge levels, ${problems.length} problem(s)`);
+console.log(
+  `${levels.length} levels, ${challenges} challenge levels, ${dailyCount} daily puzzles, ${problems.length} problem(s)`
+);
 problems.forEach((p) => console.log('  ' + p));
 process.exit(problems.length ? 1 : 0);

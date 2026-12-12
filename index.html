@@ -83,7 +83,10 @@
               <small id="menu-level-label">Level 1</small>
             </button>
             <button class="btn" data-nav="levels">Level Select</button>
-            <button class="btn" data-action="daily" id="menu-daily" hidden>Puzzle of the Day</button>
+            <button class="btn" data-action="daily" id="menu-daily" hidden>
+              <span>Puzzle of the Day</span>
+              <small id="menu-daily-label"></small>
+            </button>
             <button class="btn" data-nav="name">
               <span>Player Name</span>
               <small id="menu-player-label">Player</small>
@@ -165,6 +168,8 @@
               <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg
             ><b id="stat-stars">12</b></span
           >
+          <!-- lock bubbles: word lengths that don't count in this puzzle (filled by game.js) -->
+          <span id="stat-locks" class="locks" hidden></span>
         </div>
 
         <div class="board-area">
@@ -219,7 +224,19 @@
             </div>
             <p class="win-note" id="win-note"></p>
             <button class="btn btn-primary" id="btn-next">Next level</button>
-            <button class="btn" data-nav="menu">Main menu</button>
+            <div class="btn-pair">
+              <button class="btn" id="btn-share-win">Share</button>
+              <button class="btn" data-nav="menu">Main menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- word definitions (tap a solved square or a bonus word) -->
+        <div class="overlay" id="def-overlay" hidden>
+          <div class="card def-card">
+            <div id="def-list" class="def-list"></div>
+            <p class="def-credit">Definitions from Wiktionary · CC BY-SA</p>
+            <button class="btn" id="btn-def-close">Close</button>
           </div>
         </div>
 
@@ -228,7 +245,8 @@
           <div class="card">
             <h2>Bonus words</h2>
             <p class="muted small">
-              Real words you found that aren't in the crossword. Every new one is a point —
+              Real words you found that aren't in the crossword (tap one for its meaning). Every new one is a
+              point —
               <span id="bonus-points-text"></span>
             </p>
             <div id="bonus-list" class="chip-list"></div>
@@ -332,6 +350,10 @@
             <label class="switch-row">
               <span>Shadows</span>
               <input type="checkbox" id="opt-shadows" class="switch" />
+            </label>
+            <label class="switch-row" id="opt-vibration-row" hidden>
+              <span>Vibration</span>
+              <input type="checkbox" id="opt-vibration" class="switch" />
             </label>
             <label class="switch-row" id="opt-sound-row" hidden>
               <span>Sound</span>

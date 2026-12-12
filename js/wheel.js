@@ -194,6 +194,45 @@ export class LetterWheel {
     this.queueDraw();
   }
 
+  // ---------- keyboard typing ----------
+  // Typing picks letters off the wheel just like a swipe: each key selects the
+  // next unused matching letter (going round the wheel in display order), the
+  // line is drawn between them, Backspace removes the last one, Enter submits.
+
+  /** Select a typed letter. Returns false if the wheel has no unused one. */
+  typeLetter(ch) {
+    if (this.activeId !== null) return true; // a swipe is in progress
+    const up = ch.toUpperCase();
+    const slot = this.order.find((i) => this.letters[i] === up && !this.path.includes(i));
+    if (slot === undefined) return false;
+    this.add(slot);
+    return true;
+  }
+
+  backspace() {
+    if (this.activeId !== null || !this.path.length) return;
+    const last = this.path.pop();
+    this.nodes[last].classList.remove('sel');
+    this.onChange(this.word());
+    this.queueDraw();
+  }
+
+  /** Submit what was typed (Enter). */
+  submitTyped() {
+    if (this.activeId !== null) return;
+    const word = this.word();
+    this.reset();
+    if (word) this.onSubmit(word);
+  }
+
+  clearTyped() {
+    if (this.activeId === null) this.reset();
+  }
+
+  get typing() {
+    return this.activeId === null && this.path.length > 0;
+  }
+
   /** Redraw the line at most once per screen frame. */
   queueDraw() {
     if (this.frame) return;

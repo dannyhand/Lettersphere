@@ -4,7 +4,7 @@ import { Store, Settings } from './storage.js';
 import { THEMES, MODES, applyTheme } from './themes.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
-import { getDefinitions } from './definitions.js';
+import { getDefinitions, Definitions } from './definitions.js';
 import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
 import { Daily } from './daily.js';
@@ -13,6 +13,7 @@ import { Wallet, Found, Stats, Backup } from './progress.js';
 import { Game } from './game.js';
 import { Native } from './native.js';
 import { checkForUpdate } from './updates.js';
+import { isNameBlocked } from './name-filter.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionary', 'options', 'leaderboard'];
@@ -50,7 +51,13 @@ function confirmBox(title, text, yes = 'Yes') {
 const currentLevel = () => Store.get('currentLevel', 1);
 
 // ---------------- game ----------------
-const game = new Game({ toast, onWin: showWin, onComplete: unlockAfter, onLevelChange: updateNav });
+const game = new Game({
+  toast,
+  onWin: showWin,
+  onComplete: unlockAfter,
+  onLevelChange: updateNav,
+  onDefine: showDefinitions,
+});
 let lastPlayed = null; // the level number on the win screen
 
 // Each call gets a ticket; if the player taps again before the level has
@@ -95,7 +102,13 @@ async function playLevel(n, { ask = true } = {}) {
 async function playDaily() {
   if (!(await okToLeave(null))) return;
   await Levels.init();
-  const puzzle = await Daily.getPuzzle();
+  let puzzle;
+  try {
+    puzzle = await Daily.getPuzzle();
+  } catch {
+    toast("Couldn't load today's puzzle — check your connection");
+    return;
+  }
   await game.start(puzzle, Daily.scoreKey(puzzle.daily));
   go('play');
 }
@@ -137,6 +150,7 @@ $('btn-nextlvl').addEventListener('click', () => {
 
 /** Called the moment a level is solved (before the win card animates in). */
 function unlockAfter(level) {
+  if (level.daily) Daily.markDone(level.daily); // counts toward the daily streak
   const n = level.level;
   if (typeof n === 'number' && n >= currentLevel()) Store.set('currentLevel', n + 1);
   updateNav(level);
@@ -161,6 +175,11 @@ function showWin({ level, entry, rank, prevBest }) {
   }
   const count = Scores.forLevel(game.key).length;
   if (count > 1 && rank > 0) notes.push(`#${rank + 1} of ${count} on this level`);
+  if (level.daily) {
+    const streak = Daily.streak();
+    notes.unshift(streak > 1 ? `${streak}-day streak!` : 'Daily streak started — come back tomorrow');
+  }
+  lastShare = shareText(level.daily ? `daily-${level.daily}` : String(n), entry);
   $('win-note').textContent = notes.join(' · ');
 
   const hasNext = typeof n === 'number' && n < Levels.total();
@@ -195,8 +214,116 @@ function showWin({ level, entry, rank, prevBest }) {
   if (hasNext) Levels.prefetch(n + 1);
 }
 
+// ---------------- share results ----------------
+let lastShare = '';
+const SITE = 'https://dannyhand.us/lettersphere/';
+
+/** "Lettersphere #212 · ★11 · 1:43" (or "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4") */
+function shareText(key, entry) {
+  let title;
+  if (key.startsWith('daily-')) {
+    const [, m, d] = key.slice(6).split('-').map(Number);
+    const streak = Daily.streak();
+    title = `Lettersphere Daily ${m}/${d} · ★${entry.stars} · ${formatTime(entry.timeMs)}${streak > 1 ? ` · 🔥${streak}` : ''}`;
+  } else {
+    title = `Lettersphere #${key} · ★${entry.stars} · ${formatTime(entry.timeMs)}`;
+  }
+  return `${title}\n${SITE}`;
+}
+
+async function share(text) {
+  try {
+    const how = await Native.shareText(text);
+    if (how === 'copied') toast('Copied — paste it anywhere');
+  } catch {
+    toast("Couldn't share");
+  }
+}
+$('btn-share-win').addEventListener('click', () => lastShare && share(lastShare));
+
 $('btn-next').addEventListener('click', () => {
   if (typeof lastPlayed === 'number') playLevel(lastPlayed + 1);
+});
+
+// ---------------- definitions popup ----------------
+// Opened by tapping a solved square (one or two words) or a bonus word.
+// The tapped word glows while the popup is open and for 2 seconds after.
+let glowOff = null;
+let glowTimer = null;
+async function showDefinitions(words, onOpen, onClose) {
+  clearTimeout(glowTimer);
+  glowOff?.();
+  glowOff = onClose || null;
+  onOpen?.();
+  const list = $('def-list');
+  list.innerHTML = '';
+  for (const word of words) {
+    const item = document.createElement('div');
+    item.className = 'def-item';
+    const h = document.createElement('h3');
+    h.textContent = word;
+    const body = document.createElement('div');
+    body.className = 'def-body muted';
+    body.textContent = 'Looking up…';
+    const more = document.createElement('a');
+    more.href = CONFIG.WIKTIONARY_URL(word);
+    more.target = '_blank';
+    more.rel = 'noopener';
+    more.className = 'dict-link';
+    more.textContent = 'More on Wiktionary ↗';
+    item.append(h, body, more);
+    list.appendChild(item);
+    Definitions.get(word).then((defs) => {
+      body.textContent = '';
+      if (!defs) {
+        body.textContent = 'No definition here yet.';
+        return;
+      }
+      for (const d of defs) {
+        const p = document.createElement('p');
+        const pos = document.createElement('em');
+        pos.textContent = d.pos + ' ';
+        p.append(pos, d.text);
+        body.appendChild(p);
+      }
+    });
+  }
+  $('def-overlay').hidden = false;
+}
+function closeDefinitions() {
+  $('def-overlay').hidden = true;
+  const off = glowOff;
+  glowOff = null;
+  if (off) glowTimer = setTimeout(off, 2000); // glow fades a couple of seconds after closing
+}
+$('btn-def-close').addEventListener('click', closeDefinitions);
+$('def-overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'def-overlay') closeDefinitions();
+});
+
+// ---------------- keyboard ----------------
+// On a computer, tablet or phone with a keyboard: type letters, Enter to
+// submit, Backspace to delete, Esc to clear, Space to shuffle.
+// Elsewhere: Esc closes pop-ups, Enter goes to the next level on the win card.
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const open = ['confirm-overlay', 'def-overlay', 'bonus-overlay', 'win-overlay'].find((id) => !$(id).hidden);
+  if (e.key === 'Escape' && open) {
+    e.preventDefault();
+    if (open === 'confirm-overlay') $('confirm-no').click();
+    else if (open === 'def-overlay') closeDefinitions();
+    else if (open === 'bonus-overlay') $('bonus-overlay').hidden = true;
+    return;
+  }
+  if (open === 'win-overlay' && e.key === 'Enter') {
+    e.preventDefault();
+    if (!$('btn-next').hidden && !$('btn-next').disabled) $('btn-next').click();
+    return;
+  }
+  if (open || !document.querySelector('[data-screen="play"].active')) return;
+  if (game.handleKey(e.key)) e.preventDefault();
 });
 
 // ---------------- routing ----------------
@@ -264,6 +391,12 @@ function renderMenu() {
   $('menu-player-label').textContent = Store.get('playerName') || 'Player';
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
   $('menu-daily').hidden = !Daily.enabled;
+  if (Daily.enabled) {
+    const streak = Daily.streak();
+    const fire = streak ? ` · 🔥 ${streak}-day streak` : '';
+    $('menu-daily-label').textContent =
+      (Daily.isDone() ? 'Done today ✓' : '15 letters · new every day') + fire;
+  }
   $('menu-leaderboard').hidden = !Leaderboard.enabled;
 }
 
@@ -274,6 +407,11 @@ function renderName() {
 $('name-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = $('name-input').value.trim().slice(0, 20);
+  if (isNameBlocked(name)) {
+    toast('Please choose a different name');
+    $('name-input').select();
+    return;
+  }
   Store.set('playerName', name || 'Player');
   $('name-input').blur();
   toast('Name saved');
@@ -393,6 +531,12 @@ async function renderScores() {
     table.appendChild(tbody);
     body.appendChild(table);
 
+    const shareBtn = document.createElement('button');
+    shareBtn.className = 'btn';
+    shareBtn.textContent = 'Share best result';
+    shareBtn.addEventListener('click', () => share(shareText(key, list[0])));
+    body.appendChild(shareBtn);
+
     if (!isDaily) {
       const tiers = document.createElement('div');
       tiers.className = 'tiers';
@@ -457,6 +601,8 @@ function renderStats() {
       `${wal.freeHints} free hint${wal.freeHints === 1 ? '' : 's'} saved`,
     ],
     ['Shuffles', st.shuffles, ''],
+    ['Daily streak', Daily.streak(), Daily.isDone() ? 'done today' : 'days in a row'],
+    ['Best streak', Daily.best(), `${Daily.done().length} daily puzzles done`],
   ];
   const wrap = $('stats-page');
   wrap.innerHTML = '<div class="stat-grid"></div>';
@@ -627,6 +773,8 @@ function renderOptions() {
     }
   }
   $('opt-shadows').checked = Settings.get('shadows');
+  $('opt-vibration-row').hidden = !Native.canVibrate;
+  $('opt-vibration').checked = Settings.get('vibration') !== false;
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
@@ -651,6 +799,10 @@ $('opt-shadows').addEventListener('change', (e) => {
   document.body.classList.toggle('no-shadows', !e.target.checked);
 });
 $('opt-sound').addEventListener('change', (e) => Settings.set('sound', e.target.checked));
+$('opt-vibration').addEventListener('change', (e) => {
+  Settings.set('vibration', e.target.checked);
+  if (e.target.checked) Native.haptic('word'); // a sample buzz
+});
 $('btn-reset').addEventListener('click', async () => {
   const ok = await confirmBox(
     'Reset everything?',

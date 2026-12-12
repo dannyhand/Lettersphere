@@ -138,7 +138,7 @@ jobs:
         run: |
           npm init -y > /dev/null
           npm i @capacitor/core@^8 @capacitor/android@^8 @capacitor/app@^8 \
-                @capacitor/filesystem@^8 @capacitor/share@^8
+                @capacitor/filesystem@^8 @capacitor/share@^8 @capacitor/haptics@^8
           npm i -D @capacitor/cli@^8
           npx cap init "Lettersphere" "us.dannyhand.lettersphere" --web-dir www
           npx cap add android

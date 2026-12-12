@@ -7,9 +7,9 @@
 //   install   app shell (HTML, CSS, JS, icons), the level index, every level
 //             pack, and the 3-7 letter word lists (~0.3 MB gzipped) — enough to
 //             play levels 1-100 offline straight away.
-//   "warm"    the page asks for the 8-12 letter word lists after it loads, in
+//   "warm"    the page asks for the 8-15 letter word lists after it loads, in
 //             the background, so the big levels and the Dictionary work offline too.
-//   on use    anything else the game fetches (e.g. the solutions page).
+//   on use    anything else the game fetches (word definitions, a few KB per lookup).
 //
 // Strategies:
 //   pages + level index  network first (so updates show up), cache if offline
@@ -43,6 +43,8 @@ const SHELL = [
     'game',
     'leaderboard',
     'levels',
+    'name-filter',
+    'name-filter-data',
     'native',
     'progress',
     'scores',
@@ -56,7 +58,9 @@ const SHELL = [
   'solutions/solutions.js',
 ];
 const SMALL_WORDS = [3, 4, 5, 6, 7].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
-const BIG_WORDS = [8, 9, 10, 11, 12].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
+const BIG_WORDS = [8, 9, 10, 11, 12, 13, 14, 15].map((n) =>
+  v(`data/words/words-${String(n).padStart(2, '0')}.txt`)
+);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -65,7 +69,7 @@ self.addEventListener('install', (event) => {
       // cache: 'reload' skips the browser's HTTP cache so a new release never
       // stores an old copy of a file.
       const add = (urls) => cache.addAll(urls.map((u) => new Request(u, { cache: 'reload' })));
-      await add([...SHELL, ...SMALL_WORDS]);
+      await add([...SHELL, ...SMALL_WORDS, v('data/daily/daily.json')]);
       // every level pack named in the index
       const index = await (await cache.match('data/levels/index.json')).json();
       await add(index.packs.map((p) => v(`data/levels/${p.file}`)));

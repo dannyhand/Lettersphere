@@ -1,15 +1,12 @@
-# Definitions (not built yet)
+# Definitions
 
-One JSON file per first letter: `a.json`, `b.json`, … `z.json`.
+Built by `tools/build-definitions.py` from English Wiktionary (CC BY-SA 4.0, see
+`LICENSE.md`). One JSON file per first two letters (`ca.json` holds "cat",
+"cave"…), so the game only downloads a small file when a word is tapped:
 
 ```json
-{
-  "cat": ["A small domesticated carnivorous mammal."],
-  "cats": ["Plural of cat."]
-}
+{ "cat": ["noun|A mammal of the family Felidae.", "noun|A carnivorous, four-legged…"] }
 ```
 
-Set `FEATURES.definitions: true` in `js/config.js` and the Dictionary page shows
-the first definition under each word (see `js/definitions.js`). The Wiktionary
-extract used for the word list (`tools/extract.py`) already reads every sense,
-so a definitions build can be added there later.
+Each entry is up to two `part of speech|meaning` strings (one for rarer words,
+and for forms like "cats" → "plural of cat").

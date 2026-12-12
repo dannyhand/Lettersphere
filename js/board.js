@@ -44,7 +44,10 @@ export class Board {
         const d = document.createElement('div');
         const cell = this.cells.get(`${r},${c}`);
         d.className = cell ? 'cell' : 'cell void';
-        if (cell) cell.el = d;
+        if (cell) {
+          cell.el = d;
+          d.dataset.key = `${r},${c}`; // lets a tap find its cell
+        }
         this.el.appendChild(d);
       }
     }
@@ -119,6 +122,23 @@ export class Board {
       el.style.animationDelay = i * 40 + 'ms';
       el.classList.add('flash');
     });
+  }
+
+  /** Indexes of the words that run through a cell. */
+  wordsAt(key) {
+    return this.cells.get(key)?.words || [];
+  }
+
+  /** Softly highlight words (definition popup); clearGlow() removes it. */
+  glow(wordIndexes) {
+    this.clearGlow();
+    for (const wi of wordIndexes) {
+      for (const key of Board.cellsOf(this.level.words[wi])) this.cells.get(key)?.el.classList.add('glow');
+    }
+  }
+
+  clearGlow() {
+    this.el.querySelectorAll('.cell.glow').forEach((el) => el.classList.remove('glow'));
   }
 
   isShown(key) {

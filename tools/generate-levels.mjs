@@ -229,16 +229,21 @@ function tryLayout(words, want, limit) {
   };
 }
 
-function buildLevel(level, n, usedKeys) {
-  const [minW, maxW] = targetWords(level, n);
+/**
+ * Build one crossword with n letters.
+ * opts (daily puzzles): { bases: [...], minLen, words: [min, max], dim }
+ */
+function buildLevel(level, n, usedKeys, opts = {}) {
+  const [minW, maxW] = opts.words || targetWords(level, n);
+  const minLen = opts.minLen || CONFIG.MIN_WORD_LENGTH;
   const tier = n <= 9 ? tierEasy : tierAll;
-  const bases = shuffle([...tier].filter((w) => w.length === n && !usedKeys.has(sortKey(w))));
+  const bases = (opts.bases || shuffle([...tier].filter((w) => w.length === n))).filter(
+    (w) => !usedKeys.has(sortKey(w))
+  );
 
   for (const base of bases) {
     const pool = counts(base);
-    const subs = [...tierEasy].filter(
-      (w) => w.length >= CONFIG.MIN_WORD_LENGTH && w.length <= n && canMake(w, pool)
-    );
+    const subs = [...tierEasy].filter((w) => w.length >= minLen && w.length <= n && canMake(w, pool));
     if (!subs.includes(base)) subs.push(base);
     if (subs.length < minW) continue;
     // Too many easy-looking answers left out of the grid feels unfair; keep base words with a healthy mix.
@@ -252,7 +257,7 @@ function buildLevel(level, n, usedKeys) {
         (a, b) => b.length - a.length + (rand() - 0.5) * 2.2
       );
       const want = minW + Math.floor(rand() * (maxW - minW + 1));
-      const lay = tryLayout([first, ...others], want, maxDim(n));
+      const lay = tryLayout([first, ...others], want, opts.dim || maxDim(n));
       if (lay.words.length < minW) continue;
       const score = lay.words.length * 100 - lay.rows * lay.cols - Math.abs(lay.rows - lay.cols) * 3;
       if (!best || score > best.score) best = { ...lay, score };
@@ -310,7 +315,50 @@ function makeLevel(level, usedKeys) {
   return lvl;
 }
 
-if (args.challenges) {
+if (args.daily) {
+  // ---------------- Puzzle of the Day: 366 puzzles, 15 letters, words of 5+ letters ----------------
+  // Day N of the year plays puzzle N (366 = 31 December in a leap year). The
+  // 15-letter word is from the familiar SCOWL tiers (10-55, most familiar
+  // first); every other answer is a common word, so they're hard but fair.
+  const DAYS = 366;
+  const N = 15;
+  const usedKeys = new Set();
+  for (const p of index.packs) {
+    for (const l of readPack(p.file).levels) usedKeys.add(sortKey(l.letters.toLowerCase()));
+  }
+  const familiar = [];
+  for (const t of ['10', '20', '35', '40', '50', '55']) {
+    for (const w of clean(wordlist['english/' + t]))
+      if (w.length === N && !familiar.includes(w)) familiar.push(w);
+  }
+  rand = mulberry32(SEED + 366);
+  const bases = familiar.slice(); // most familiar first; fall back to later tiers only if needed
+  const puzzles = [];
+  for (let day = 1; day <= DAYS; day++) {
+    rand = mulberry32(SEED * 7 + day * 101);
+    const lvl = buildLevel(day, N, usedKeys, { bases, minLen: 5, words: [10, 13], dim: N });
+    // remove the used base so the next day can't take it
+    const used = bases.findIndex((w) => sortKey(w) === sortKey(lvl.letters.toLowerCase()));
+    if (used >= 0) bases.splice(used, 1);
+    delete lvl.level;
+    puzzles.push({ day, ...lvl });
+    console.log(
+      `D${String(day).padStart(3)}  ${lvl.letters}  ${lvl.rows}x${lvl.cols}  ${lvl.words.map((w) => w.word).join(', ')}`
+    );
+  }
+  // Mix easier and harder words through the year (same order every run).
+  rand = mulberry32(SEED + 1);
+  const order = shuffle(puzzles.map((p) => ({ ...p })));
+  order.forEach((p, i) => (p.day = i + 1));
+  const out = path.join(ROOT, 'data', 'daily', 'daily.json');
+  fs.writeFileSync(
+    out,
+    `{"days": ${DAYS}, "minWordLength": 5, "puzzles": [\n` +
+      order.map((p) => '  ' + JSON.stringify(p)).join(',\n') +
+      '\n]}\n'
+  );
+  console.log(`Wrote data/daily/daily.json (${order.length} puzzles)`);
+} else if (args.challenges) {
   // Rebuild just the challenge slots (and any level whose answers hit the
   // blocklist) inside the packs that already exist. Everything else is untouched.
   const packs = index.packs.map((p) => ({ ...p, data: readPack(p.file) }));

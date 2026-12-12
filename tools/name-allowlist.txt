@@ -1,0 +1,1 @@
+# Words that should NOT be blocked in player names even if a list matches them (one per line).
