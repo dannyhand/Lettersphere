@@ -11,7 +11,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function loadLength(n) {
   if (!byLength.has(n)) {
-    byLength.set(n, fetch(`data/words/words-${pad(n)}.txt`)
+    byLength.set(n, fetch(`${Dictionary.base}data/words/words-${pad(n)}.txt`)
       .then((r) => (r.ok ? r.text() : ''))
       .then((t) => {
         const list = t.split('\n').filter(Boolean);
@@ -23,6 +23,14 @@ function loadLength(n) {
 }
 
 export const Dictionary = {
+  base: '',
+
+  /** True once every length up to maxLen is in memory. */
+  ready(maxLen) {
+    for (let n = CONFIG.MIN_WORD_LENGTH; n <= Math.min(maxLen, CONFIG.MAX_LETTERS); n++) if (!sets.has(n)) return false;
+    return true;
+  },
+
   /** Make sure every word length up to maxLen is loaded. */
   async ensure(maxLen) {
     const jobs = [];

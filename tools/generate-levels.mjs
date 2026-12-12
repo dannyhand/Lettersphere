@@ -89,10 +89,15 @@ function targetWords(level, n) {
   if (n === 4) return [3, 4];
   if (n === 5) return level < 10 ? [4, 5] : [5, 6];
   if (n === 6) return level < 30 ? [5, 7] : [6, 8];
-  // Structure for bigger levels (7-12 letters) — tune when those packs are built.
-  return [Math.min(n + 1, 10), Math.min(n + 4, 14)];
+  if (n === 7) return [7, 9];
+  if (n === 8) return [8, 10];
+  if (n === 9) return [9, 11];
+  if (n === 10) return [10, 12];
+  if (n === 11) return [10, 13];
+  return [11, 14];
 }
-const maxDim = (n) => Math.max(n + 2, 8);
+// Largest grid side, so big levels still fit a phone screen.
+const maxDim = (n) => (n <= 6 ? 8 : n <= 8 ? n + 2 : Math.max(n, 11));
 
 // ---------- crossword layout ----------
 function tryLayout(words, want, limit) {
@@ -191,18 +196,19 @@ function tryLayout(words, want, limit) {
 
 function buildLevel(level, n, usedKeys) {
   const [minW, maxW] = targetWords(level, n);
-  const tier = tierEasy;
+  const tier = n <= 9 ? tierEasy : tierAll;
   const bases = shuffle([...tier].filter((w) => w.length === n && !usedKeys.has(sortKey(w))));
 
   for (const base of bases) {
     const pool = counts(base);
     const subs = [...tierEasy].filter((w) => w.length >= CONFIG.MIN_WORD_LENGTH && w.length <= n && canMake(w, pool));
+    if (!subs.includes(base)) subs.push(base);
     if (subs.length < minW) continue;
     // Too many easy-looking answers left out of the grid feels unfair; keep base words with a healthy mix.
     const fullLength = subs.filter((w) => w.length === n);
 
     let best = null;
-    for (let attempt = 0; attempt < 250; attempt++) {
+    for (let attempt = 0; attempt < (n <= 8 ? 250 : 120); attempt++) {
       const first = pick(fullLength);
       // longer words first, with some randomness
       const others = shuffle(subs.filter((w) => w !== first)).sort((a, b) => b.length - a.length + (rand() - 0.5) * 2.2);

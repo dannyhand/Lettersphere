@@ -58,7 +58,7 @@ export class Board {
   }
 
   /** Show one cell. `how` is 'word' (found) or 'hint'. */
-  show(key, how = 'word', delay = 0) {
+  show(key, how = 'word', delay = 0, animate = true) {
     const cell = this.cells.get(key);
     if (!cell) return;
     const wasShown = cell.shown;
@@ -70,7 +70,7 @@ export class Board {
     } else if (!cell.el.classList.contains('filled')) {
       cell.el.classList.add('hinted');
     }
-    if (!wasShown || how === 'word') {
+    if (animate && (!wasShown || how === 'word')) {
       cell.el.style.animationDelay = delay + 'ms';
       cell.el.classList.remove('pop');
       void cell.el.offsetWidth;
@@ -79,7 +79,23 @@ export class Board {
   }
 
   showWord(wi, animate = true) {
-    Board.cellsOf(this.level.words[wi]).forEach((key, i) => this.show(key, 'word', animate ? i * 60 : 0));
+    Board.cellsOf(this.level.words[wi]).forEach((key, i) => this.show(key, 'word', i * 45, animate));
+  }
+
+  /** Show every word at once (solutions page). */
+  showAll() {
+    this.level.words.forEach((_, wi) => this.showWord(wi, false));
+  }
+
+  /** Level-complete ripple, top-left to bottom-right. */
+  celebrate() {
+    for (const [key, cell] of this.cells) {
+      const [r, c] = key.split(',').map(Number);
+      cell.el.classList.remove('pop', 'flash', 'wave');
+      void cell.el.offsetWidth;
+      cell.el.style.animationDelay = (r + c) * 35 + 'ms';
+      cell.el.classList.add('wave');
+    }
   }
 
   flashWord(wi) {

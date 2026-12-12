@@ -47,28 +47,33 @@ tools/                word list and level generators (Node/Python, not served)
 
 Letters in the circle by level (set in `js/config.js` → `LETTER_SCHEDULE`):
 
-| Levels | Letters | Status |
-|---|---|---|
-| 1–4 | 4 | built |
-| 5–14 | 5 | built |
-| 15–50 | 6 | built |
-| 51–80 | 7 | planned |
-| 81–110 | 8 | planned |
-| 111–140 | 9 | planned |
-| 141–170 | 10 | planned |
-| 171–200 | 11 | planned |
-| 201+ | 12 | planned |
+| Levels | Letters |
+|---|---|
+| 1–4 | 4 |
+| 5–14 | 5 |
+| 15–50 | 6 |
+| 51–100 | 7 |
+| 101–160 | 8 |
+| 161–230 | 9 |
+| 231–310 | 10 |
+| 311–400 | 11 |
+| 401–500 | 12 |
+
+All 500 are built (`pack-001.json` … `pack-010.json`, 50 each). No two levels
+share the same letters or the same word list.
 
 ### Adding levels
 
 ```
 cd tools
 npm install
-node generate-levels.mjs --from 51 --to 100 --pack pack-002.json
+node generate-levels.mjs --from 501 --to 550 --pack pack-011.json
 ```
 
-That writes `data/levels/pack-002.json` and adds it to `index.json`; the game
-picks it up automatically. Each level is one line of JSON, so a pack can also be
+That writes `data/levels/pack-011.json` and adds it to `index.json`; the game
+picks it up automatically (the Next button on level 500 unlocks by itself, since
+it checks the highest level in the index). The generator skips any letter set
+already used by another pack. Each level is one line of JSON, so a pack can also be
 hand-edited:
 
 ```json
@@ -79,6 +84,26 @@ Crossword answers come from a list of common words (SCOWL, sizes 10–20) so
 puzzles stay familiar; `tools/answer-blocklist.txt` keeps unwanted words out of
 the grid. Every other dictionary word made from the letters counts as a bonus
 word.
+
+## Stars, hints and bonus points
+
+- Each level is worth up to **12 stars**. Finishing time sets the starting stars
+  (`STARS.TIME_TIERS` in `js/config.js`: for a 4-word level, under 0:15 = 12 stars,
+  under 0:20 = 11 … under 2:30 = 2, slower = 1). Levels with more words get
+  proportionally more time. Each hint then takes 1 star off. Scores show the
+  tiers for every level.
+- Every **new** bonus word on a level is 1 point (replays don't pay twice for the
+  same word). **10 points = 1 free hint**, which costs no stars. Saved free hints
+  are used before paid ones.
+
+## Other pages
+
+- **Level Select**: every level grouped by letter count, with best stars. Levels past
+  the current one are locked.
+- **Stats**: totals across all play.
+- **Options → Backup**: export everything (level, scores, stars, stats, found
+  words, settings) to a `.json` file, share it, and import it on another device.
+- **/solutions/**: every level unlocked and shown solved. Not linked from the game.
 
 ## Dictionary
 
