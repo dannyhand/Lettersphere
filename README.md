@@ -88,7 +88,10 @@ Letters in the circle by level (set in `js/config.js` → `LETTER_SCHEDULE`):
 All 1,500 are built (`pack-001.json` … `pack-030.json`, 50 each). No two levels
 share the same letters or the same word list.
 
-**Challenge levels:** about 1 in 10 levels (never in the first 6 of a tier, never
+Levels 401+ mix sizes so later levels stay fun (`mix` in `LETTER_SCHEDULE`);
+their 12-letter puzzles use the most common long words.
+
+**Challenge levels:** about 1 in 10 levels (up to level 400) (never in the first 6 of a tier, never
 two in a row) has 1–2 more letters than its tier, e.g. a 7-letter puzzle among
 the 5-letter levels. They're marked with a small diamond once unlocked. Which
 levels they are is decided by `challengeBump()` in `js/config.js` from the level

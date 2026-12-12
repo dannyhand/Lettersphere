@@ -74,7 +74,7 @@ async function init() {
     if (first > total) return;
     const sec = document.createElement('section');
     sec.className = 'chapter';
-    sec.innerHTML = `<div class="chapter-head"><h3>${seg.letters} letters</h3><span class="muted small">Levels ${first}–${last}</span></div>`;
+    sec.innerHTML = `<div class="chapter-head"><h3>${seg.mix ? `Mixed, ${Math.min(...seg.mix)}–${Math.max(...seg.mix)} letters` : `${seg.letters} letters`}</h3><span class="muted small">Levels ${first}–${last}</span></div>`;
     const grid = document.createElement('div');
     grid.className = 'level-grid';
     for (let n = first; n <= last; n++) {

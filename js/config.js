@@ -27,7 +27,10 @@ export const CONFIG = {
     { fromLevel: 161, letters: 9 },
     { fromLevel: 231, letters: 10 },
     { fromLevel: 311, letters: 11 },
-    { fromLevel: 401, letters: 12 },
+    // From 401 on, levels are a mix: every block of 10 levels (401-410,
+    // 411-420, ...) has one level of each count in `mix`, in a shuffled order
+    // that's fixed by the level number. `letters` is the most it can have.
+    { fromLevel: 401, letters: 12, mix: [6, 7, 8, 8, 8, 9, 9, 10, 11, 12] },
   ],
 
   MAX_LETTERS: 12, // longest word-list file (no puzzle has more letters)
@@ -80,10 +83,25 @@ export const CONFIG = {
   WIKTIONARY_URL: (word) => `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#English`,
 };
 
+/** The schedule entry (tier) a level belongs to. */
+export function tierForLevel(level) {
+  let tier = CONFIG.LETTER_SCHEDULE[0];
+  for (const s of CONFIG.LETTER_SCHEDULE) if (level >= s.fromLevel) tier = s;
+  return tier;
+}
+
 export function letterCountForLevel(level) {
-  let n = CONFIG.LETTER_SCHEDULE[0].letters;
-  for (const s of CONFIG.LETTER_SCHEDULE) if (level >= s.fromLevel) n = s.letters;
-  return n;
+  const tier = tierForLevel(level);
+  if (!tier.mix) return tier.letters;
+  // Shuffle the mix once per block of mix.length levels (same result every time).
+  const size = tier.mix.length;
+  const block = Math.floor((level - tier.fromLevel) / size);
+  const order = tier.mix.slice();
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(hash01(block * 31 + i, 4242) * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order[(level - tier.fromLevel) % size];
 }
 
 /** Shortest word that counts in this puzzle = its shortest crossword answer (at least 3). */
@@ -114,10 +132,9 @@ export function starTiers(level) {
  */
 export function challengeBump(level) {
   const C = CONFIG.CHALLENGE;
-  const sched = CONFIG.LETTER_SCHEDULE;
-  // the tier this level belongs to
-  let tier = sched[0];
-  for (const s of sched) if (level >= s.fromLevel) tier = s;
+  // the tier this level belongs to (mixed tiers already vary, so no challenges there)
+  const tier = tierForLevel(level);
+  if (tier.mix) return 0;
   if (level - tier.fromLevel < C.MIN_INTO_TIER) return 0;
   if (tier.letters >= CONFIG.MAX_LEVEL_LETTERS) return 0;
   // never two challenges in a row

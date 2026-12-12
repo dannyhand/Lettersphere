@@ -458,7 +458,7 @@ function renderLevels() {
       grid.appendChild(b);
     }
     const possible = (last - first + 1) * CONFIG.STARS.MAX;
-    head.innerHTML = `<h3>${seg.letters} letters</h3><span class="muted small">Levels ${first}–${last} · ${starSvg()} ${earned}/${possible}</span>`;
+    head.innerHTML = `<h3>${seg.mix ? `Mixed, ${Math.min(...seg.mix)}–${Math.max(...seg.mix)} letters` : `${seg.letters} letters`}</h3><span class="muted small">Levels ${first}–${last} · ${starSvg()} ${earned}/${possible}</span>`;
     sec.append(head, grid);
     wrap.appendChild(sec);
   });

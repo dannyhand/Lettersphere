@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { CONFIG, letterCountForLevel, challengeBump } from '../js/config.js';
+import { CONFIG, letterCountForLevel, challengeBump, tierForLevel } from '../js/config.js';
 
 const require = createRequire(import.meta.url);
 const wordlist = require('wordlist-english');
@@ -316,11 +316,21 @@ function logLevel(lvl) {
   );
 }
 
+// Base words by how common they are (SCOWL size 10 = most common).
+const byTier = (t) => clean(wordlist['english/' + t]);
+const COMMON_TIERS = [byTier('10'), byTier('20'), byTier('35')];
+
 /** Build one level number, with the same random seed every run. */
 function makeLevel(level, usedKeys) {
   rand = mulberry32(SEED * 31 + level);
   const bump = challengeBump(level);
-  const lvl = buildLevel(level, letterCountForLevel(level) + bump, usedKeys);
+  const n = letterCountForLevel(level) + bump;
+  // In the mixed tier (401+), take the most common base words first: every
+  // size-10 word, then size 20, then size 35 (shuffled within each group).
+  const opts = tierForLevel(level).mix
+    ? { bases: COMMON_TIERS.flatMap((tier) => shuffle(tier.filter((w) => w.length === n))) }
+    : {};
+  const lvl = buildLevel(level, n, usedKeys, opts);
   if (bump) lvl.challenge = true;
   return lvl;
 }
@@ -409,6 +419,13 @@ if (args['daily-fix']) {
   // blocklist) inside the packs that already exist. Everything else is untouched.
   const packs = index.packs.map((p) => ({ ...p, data: readPack(p.file) }));
   const all = packs.flatMap((p) => p.data.levels);
+  // daily puzzles' letter sets are off-limits too
+  const dailyFile = path.join(ROOT, 'data', 'daily', 'daily.json');
+  const dailyKeys = new Set(
+    fs.existsSync(dailyFile)
+      ? JSON.parse(fs.readFileSync(dailyFile, 'utf8')).puzzles.map((p) => sortKey(p.letters.toLowerCase()))
+      : []
+  );
   let changed = 0;
   for (const p of packs) {
     p.data.levels = p.data.levels.map((old) => {
@@ -418,12 +435,14 @@ if (args['daily-fix']) {
           ? old.challenge && old.letters.length === letterCountForLevel(old.level) + wantBump
           : !old.challenge) &&
         // also replace levels with a blocklisted answer or one no longer in the dictionary
-        !old.words.some((w) => BLOCK.has(w.word) || !dict.has(w.word));
+        !old.words.some((w) => BLOCK.has(w.word) || !dict.has(w.word)) &&
+        !dailyKeys.has(sortKey(old.letters.toLowerCase()));
       if (isRight) return old;
       // every other level's letters stay off-limits
       const usedKeys = new Set(
         all.filter((l) => l.level !== old.level).map((l) => sortKey(l.letters.toLowerCase()))
       );
+      for (const k of dailyKeys) usedKeys.add(k);
       const lvl = makeLevel(old.level, usedKeys);
       all[all.indexOf(old)] = lvl;
       logLevel(lvl);
@@ -434,11 +453,16 @@ if (args['daily-fix']) {
   }
   console.log(`Rebuilt ${changed} level(s).`);
 } else {
-  // Avoid repeating a letter set that another pack already uses.
+  // Avoid repeating a letter set that another pack (or a daily puzzle) already uses.
   const usedKeys = new Set();
   for (const p of index.packs) {
     if (p.file === PACK) continue;
     for (const l of readPack(p.file).levels) usedKeys.add(sortKey(l.letters.toLowerCase()));
+  }
+  const dailyFile = path.join(ROOT, 'data', 'daily', 'daily.json');
+  if (fs.existsSync(dailyFile)) {
+    for (const p of JSON.parse(fs.readFileSync(dailyFile, 'utf8')).puzzles)
+      usedKeys.add(sortKey(p.letters.toLowerCase()));
   }
 
   const levels = [];
