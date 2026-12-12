@@ -1,3 +1,7 @@
+# Generated data: level packs are written one level per line on purpose
+# (readable, small diffs) and word lists are plain text.
 data/
+# Dependencies and build output
+node_modules/
 tools/node_modules/
-*.md
+cap-build/

@@ -10,6 +10,8 @@
 //   wheel-bg / wheel-letter               the letter circle
 //   shadow-color  "r, g, b" used for soft shadows
 
+import { Native } from './native.js';
+
 // Short builder so each theme fits in a few lines.
 function theme(id, name, mode, c) {
   return {
@@ -223,5 +225,6 @@ export function applyTheme(id) {
   // semi-dark themes have light text, so browser widgets (scrollbars, inputs) go dark too
   root.style.colorScheme = theme.mode === 'light' ? 'light' : 'dark';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.vars.bg);
+  Native.setBarStyle(theme.mode); // Android app: light or dark status-bar icons
   return theme;
 }

@@ -11,6 +11,7 @@ import { Daily } from './daily.js';
 import { Sound } from './audio.js';
 import { Wallet, Found, Stats, Backup } from './progress.js';
 import { Game } from './game.js';
+import { Native } from './native.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionary', 'options', 'leaderboard'];
@@ -628,6 +629,12 @@ function renderOptions() {
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
+  if (Native.isApp) {
+    // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
+    $('btn-export').textContent = 'Export / share backup';
+    $('btn-share').hidden = true;
+    return;
+  }
   try {
     // only show Share where the browser says it can share this kind of file
     $('btn-share').hidden = !(
@@ -673,7 +680,16 @@ function downloadBackup() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-$('btn-export').addEventListener('click', () => {
+$('btn-export').addEventListener('click', async () => {
+  if (Native.isApp) {
+    game.save();
+    try {
+      await Native.shareFile(Backup.file({ forShare: true }));
+    } catch (err) {
+      if (!/cancel/i.test(err?.message || '')) toast("Couldn't open the share sheet");
+    }
+    return;
+  }
   downloadBackup();
   toast('Backup saved');
 });
@@ -730,13 +746,28 @@ Levels.init()
     show('menu');
     toast("Couldn't load the levels — check your connection");
   });
+// ---------------- Android Back button (app only) ----------------
+// Close an open pop-up first, then go back to the menu, then leave the app.
+Native.onBack(() => {
+  for (const id of ['confirm-overlay', 'bonus-overlay']) {
+    if (!$(id).hidden) {
+      if (id === 'confirm-overlay') $('confirm-no').click();
+      else $(id).hidden = true;
+      return;
+    }
+  }
+  if (document.querySelector('[data-screen="menu"].active')) Native.exit();
+  else go('menu');
+});
+
 // ---------------- offline / install (PWA) ----------------
 // sw.js caches the game so it runs offline and can be installed as an app.
 // When a new version is published, the new worker takes over in the
 // background; the page reloads itself the next time the main menu is shown,
 // so nobody gets reloaded in the middle of a level.
 let updateReady = false;
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+// (Not in the Android app: its files are already on the phone.)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !Native.isApp) {
   const hadWorker = !!navigator.serviceWorker.controller; // false on the very first visit
   navigator.serviceWorker
     .register(`sw.js?v=${CONFIG.VERSION}`)

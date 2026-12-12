@@ -1,76 +1,279 @@
-# Builds the web release when a version tag is pushed.
+# Builds Lettersphere for the web and for Android when a version tag is pushed.
 #
-#   git tag v0.2.4 && git push origin v0.2.4
+#   1. Bump VERSION in js/config.js (e.g. '0.2.5') and push to main.
+#   2. git tag v0.2.5 && git push origin v0.2.5
 #
-# Produces Lettersphere-v0.2.4-web.zip (everything a web server needs, files at
-# the top level of the zip) and attaches it to a GitHub Release for that tag.
-# To deploy: unzip it into the folder the game is served from, e.g.
-#   unzip -o Lettersphere-v0.2.4-web.zip -d /var/www/html/lettersphere
+# The GitHub Release for the tag gets:
+#   Lettersphere-v0.2.5-web.zip      everything a web server needs (files at the top level)
+#   Lettersphere-v0.2.5-android.apk  signed APK to install / sideload
+# The Actions run page keeps an artifact with the APK and the signed .aab (for
+# Google Play) — the .aab is not put on the release.
+#
+# Can also be run by hand (Actions → Release → Run workflow): builds both and
+# keeps them as artifacts, without making a release.
+#
+# Android signing needs these repo secrets (Settings → Secrets → Actions), the
+# same upload keystore as the other apps, key alias "android":
+#   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_PASSWORD
 
-name: Release web zip
+name: Release
 
 on:
   push:
     tags: ['v*']
-  workflow_dispatch: # also runnable by hand from the Actions tab (makes the zip, no release)
-
-permissions:
-  contents: write # needed to create the release
+  workflow_dispatch:
 
 jobs:
-  build:
+  # ---------------------------------------------------------------------------
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      code: ${{ steps.v.outputs.code }}
+      tag: ${{ steps.v.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the version from js/config.js
+        id: v
+        run: |
+          VERSION=$(node -e "import('./js/config.js').then(m => console.log(m.CONFIG.VERSION))")
+          # Android versionCode must grow with every release: 0.2.5 -> 205, 1.10.3 -> 11003
+          CODE=$(echo "$VERSION" | awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }')
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            # Otherwise players' offline copies wouldn't update. Bump js/config.js first.
+            echo "::error::Tag $GITHUB_REF_NAME does not match CONFIG.VERSION $VERSION in js/config.js"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version $VERSION, versionCode $CODE"
+
+  # ---------------------------------------------------------------------------
+  web:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      ZIP: Lettersphere-${{ needs.version.outputs.tag }}-web.zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check every level
+        run: node tools/check-levels.mjs
+
+      - name: Build the web zip
+        run: |
+          STAGE="$RUNNER_TEMP/site"
+          mkdir -p "$STAGE" out
+          # Only what the server needs: no tools/, docs/, .github/ or dev files.
+          cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE \
+                css js data icons audio solutions "$STAGE/"
+          (cd "$STAGE" && zip -r -9 -q -X "$GITHUB_WORKSPACE/out/$ZIP" .)
+          unzip -l "out/$ZIP" | tail -1
+          ls -lh "out/$ZIP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lettersphere-${{ needs.version.outputs.tag }}-web
+          path: out/
+
+  # ---------------------------------------------------------------------------
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      CODE: ${{ needs.version.outputs.code }}
+      NAME: Lettersphere-${{ needs.version.outputs.tag }}-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the signing secrets are set
+        env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          KP: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYP: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KP" ] || [ -z "$KEYP" ]; then
+            echo "::error::Add KEYSTORE_BASE64, KEYSTORE_PASSWORD and KEY_PASSWORD to this repo's Actions secrets"
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Work out the version
-        id: ver
-        run: |
-          APP_VERSION=$(node -e "import('./js/config.js').then(m => console.log(m.CONFIG.VERSION))")
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            TAG="${GITHUB_REF_NAME}"
-            # The tag must match CONFIG.VERSION, otherwise players' offline copies
-            # (service worker cache) wouldn't update. Bump js/config.js first.
-            if [ "${TAG}" != "v${APP_VERSION}" ]; then
-              echo "::error::Tag ${TAG} does not match CONFIG.VERSION ${APP_VERSION} in js/config.js"
-              exit 1
-            fi
-          else
-            TAG="v${APP_VERSION}"
-          fi
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "zip=Lettersphere-${TAG}-web.zip" >> "$GITHUB_OUTPUT"
-
-      - name: Check every level
-        run: node tools/check-levels.mjs
-
-      - name: Build the zip
-        run: |
-          mkdir -p dist/site
-          # Only what the server needs: no tools/, .github/ or dev files.
-          cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE \
-                css js data icons audio solutions dist/site/
-          cd dist/site
-          zip -r -9 -q "../${{ steps.ver.outputs.zip }}" . -x '*.DS_Store'
-          cd ..
-          unzip -l "${{ steps.ver.outputs.zip }}" | tail -1
-          ls -lh "${{ steps.ver.outputs.zip }}"
-
-      - name: Keep the zip as a build artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/setup-java@v4
         with:
-          name: ${{ steps.ver.outputs.zip }}
-          path: dist/${{ steps.ver.outputs.zip }}
+          distribution: temurin
+          java-version: 21
 
-      - name: Publish the GitHub release
-        if: github.ref_type == 'tag'
+      # Caches Gradle downloads; also avoids Maven Central "429 Too Many Requests"
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The game files go inside the APK, so the app works offline from the first launch.
+      # Left out: dotfiles, dev folders, sw.js (files are already local, and a
+      # cache-first service worker could serve old files after an app update),
+      # and solutions/ (so answers can't be pulled out of the APK).
+      - name: Prepare web files
+        run: |
+          mkdir -p cap-build/www
+          rsync -a \
+            --exclude '.*' --exclude 'cap-build' --exclude 'node_modules' \
+            --exclude 'tools' --exclude 'docs' --exclude 'solutions' \
+            --exclude 'sw.js' --exclude 'README.md' --exclude 'LICENSE' \
+            ./ cap-build/www/
+          du -sh cap-build/www
+
+      - name: Create the Capacitor project
+        working-directory: cap-build
+        run: |
+          npm init -y > /dev/null
+          npm i @capacitor/core@^8 @capacitor/android@^8 @capacitor/app@^8 \
+                @capacitor/filesystem@^8 @capacitor/share@^8
+          npm i -D @capacitor/cli@^8
+          npx cap init "Lettersphere" "us.dannyhand.lettersphere" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Every launcher icon (legacy + adaptive) and the splash images, from the
+      # full-bleed maskable icon. Adaptive background = the icon's top-left pixel.
+      - name: Generate app icons
+        working-directory: cap-build/android/app/src/main/res
+        run: |
+          pip install --quiet pillow
+          python3 - <<'EOF'
+          import os
+          from PIL import Image
+
+          src = Image.open("../../../../../www/icons/icon-maskable-512.png").convert("RGBA")
+          r, g, b, a = src.getpixel((0, 0))
+          bg = "#{:02X}{:02X}{:02X}".format(r, g, b) if a > 0 else "#FFFFFF"
+
+          sizes = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
+          for dpi, s in sizes.items():
+              d = f"mipmap-{dpi}"
+              os.makedirs(d, exist_ok=True)
+              # legacy icons (Android 7 and older launchers)
+              legacy = src.resize((int(48 * s),) * 2, Image.LANCZOS)
+              legacy.save(f"{d}/ic_launcher.png")
+              legacy.save(f"{d}/ic_launcher_round.png")
+              # adaptive foreground: 108dp canvas, icon fills the 72dp visible area
+              canvas, inner = int(108 * s), int(72 * s)
+              fg = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+              icon = src.resize((inner, inner), Image.LANCZOS)
+              off = (canvas - inner) // 2
+              fg.paste(icon, (off, off), icon)
+              fg.save(f"{d}/ic_launcher_foreground.png")
+
+          adaptive = """<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          """
+          os.makedirs("mipmap-anydpi-v26", exist_ok=True)
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              open(f"mipmap-anydpi-v26/{name}", "w").write(adaptive)
+
+          os.makedirs("values", exist_ok=True)
+          open("values/ic_launcher_background.xml", "w").write(
+              '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+              f'    <color name="ic_launcher_background">{bg}</color>\n</resources>\n')
+
+          # splash: the icon centred on the icon colour
+          for root, _, files in os.walk("."):
+              for fn in files:
+                  if fn == "splash.png":
+                      p = os.path.join(root, fn)
+                      w, h = Image.open(p).size
+                      splash = Image.new("RGBA", (w, h), bg)
+                      size = min(w, h) // 3
+                      ic = src.resize((size, size), Image.LANCZOS)
+                      splash.paste(ic, ((w - size) // 2, (h - size) // 2), ic)
+                      splash.save(p)
+          print("Icons written, background", bg)
+          EOF
+
+      - name: Set version
+        working-directory: cap-build/android/app
+        run: |
+          sed -i "s/versionCode [0-9]*/versionCode $CODE/" build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" build.gradle
+          grep -E 'versionCode|versionName' build.gradle
+
+      - name: Build unsigned APK and AAB
+        working-directory: cap-build/android
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
+
+      - name: Sign
+        working-directory: cap-build/android/app/build/outputs
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/android.keystore"
+          echo "$KS_B64" | base64 -d > "$KS"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+
+          "$BT/zipalign" -p -f 4 apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias android \
+            --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+            --v4-signing-enabled false \
+            --out "$GITHUB_WORKSPACE/out/$NAME.apk" "$RUNNER_TEMP/aligned.apk"
+
+          cp bundle/release/app-release.aab "$GITHUB_WORKSPACE/out/$NAME.aab"
+          jarsigner -keystore "$KS" -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+            "$GITHUB_WORKSPACE/out/$NAME.aab" android
+
+          rm -f "$KS"
+          ls -lh "$GITHUB_WORKSPACE/out"
+
+      # APK + AAB stay here on the Actions run page
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: out/
+
+  # ---------------------------------------------------------------------------
+  release:
+    if: github.ref_type == 'tag'
+    needs: [version, web, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      # The APK and web zip go on the release; the .aab stays in the artifact only.
+      - name: Create or update the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
-          gh release create "${{ steps.ver.outputs.tag }}" "dist/${{ steps.ver.outputs.zip }}" \
-            --title "Lettersphere ${{ steps.ver.outputs.tag }}" \
-            --generate-notes
+          ls -l dist
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # re-run of the same tag: replace the files
+            gh release upload "$TAG" dist/*.apk dist/*-web.zip --clobber
+          else
+            gh release create "$TAG" dist/*.apk dist/*-web.zip \
+              --title "Lettersphere $TAG" \
+              --generate-notes
+          fi

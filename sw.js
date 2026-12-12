@@ -43,6 +43,7 @@ const SHELL = [
     'game',
     'leaderboard',
     'levels',
+    'native',
     'progress',
     'scores',
     'storage',

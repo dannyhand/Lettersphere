@@ -4,7 +4,7 @@
 
 <h1 align="center">Lettersphere</h1>
 
-Crossword game where the words are swiped from a circle of letters. 
+Crossword game where the words are swiped from a circle of letters.
 
 Plain HTML, CSS, and JavaScript
 
@@ -52,6 +52,7 @@ js/
   definitions.js      word definitions (off — structure only)
   daily.js            puzzle of the day (off — structure only)
   leaderboard.js      online leaderboard (off — structure only)
+  native.js           Android app (Capacitor) glue; does nothing in a browser
 data/
   levels/index.json   list of level packs
   levels/pack-001.json levels 1–50, one level per line
@@ -66,17 +67,17 @@ tools/                word list and level generators (Node/Python, not served)
 
 Letters in the circle by level (set in `js/config.js` → `LETTER_SCHEDULE`):
 
-| Levels | Letters |
-|---|---|
-| 1–4 | 4 |
-| 5–14 | 5 |
-| 15–50 | 6 |
-| 51–100 | 7 |
-| 101–160 | 8 |
-| 161–230 | 9 |
-| 231–310 | 10 |
-| 311–400 | 11 |
-| 401–500 | 12 |
+| Levels  | Letters |
+| ------- | ------- |
+| 1–4     | 4       |
+| 5–14    | 5       |
+| 15–50   | 6       |
+| 51–100  | 7       |
+| 101–160 | 8       |
+| 161–230 | 9       |
+| 231–310 | 10      |
+| 311–400 | 11      |
+| 401–500 | 12      |
 
 All 500 are built (`pack-001.json` … `pack-010.json`, 50 each). No two levels
 share the same letters or the same word list.
@@ -152,8 +153,8 @@ word.
 [kaikki.org](https://kaikki.org/)):
 
 - single lowercase words only (no spaces, hyphens, apostrophes or capitals), 3–12 letters
-- **kept:** words Wiktionary tags *archaic* or *dated* (thou, hath, forsooth, methinks)
-- **dropped:** words whose only senses are *obsolete* (most Middle English/Chaucer-era forms),
+- **kept:** words Wiktionary tags _archaic_ or _dated_ (thou, hath, forsooth, methinks)
+- **dropped:** words whose only senses are _obsolete_ (most Middle English/Chaucer-era forms),
   abbreviations/initialisms, misspellings, offensive-only words, proper nouns, prefixes and suffixes
 
 Rebuild with `tools/build-wordlist.sh`. Force words in or out with
@@ -206,16 +207,39 @@ wheel). See the "Responsive layout" section at the end of `css/style.css`.
 
 ## Releasing
 
-1. Bump `VERSION` in `js/config.js` (e.g. `0.2.4`) and commit.
-2. Tag and push: `git tag v0.2.4 && git push origin v0.2.4`
-3. The **Release web zip** workflow (`.github/workflows/release.yml`) checks the
-   tag matches `VERSION`, runs the level checker, and attaches
-   `Lettersphere-v0.2.4-web.zip` to a GitHub Release.
-4. Unzip it into the server folder: `unzip -o Lettersphere-v0.2.4-web.zip -d /var/www/html/lettersphere`
+1. Bump `VERSION` in `js/config.js` (e.g. `0.2.5`), commit and push.
+2. Tag and push: `git tag v0.2.5 && git push origin v0.2.5`
+3. The **Release** workflow (`.github/workflows/release.yml`) checks the tag
+   matches `VERSION`, runs the level checker, then builds in parallel:
+   - `Lettersphere-v0.2.5-web.zip` — everything the website needs
+   - `Lettersphere-v0.2.5-android.apk` — signed Android app
+   - `Lettersphere-v0.2.5-android.aab` — signed bundle for Google Play
+4. The APK and web zip are attached to the GitHub Release for the tag. The
+   `.aab` stays in the artifact on the Actions run page.
+5. Unzip the web zip into the server folder:
+   `unzip -o Lettersphere-v0.2.5-web.zip -d /var/www/html/lettersphere`
 
-The zip holds only what the site needs (no `tools/`), including an `.htaccess`
-for Apache (manifest type, gzip compression, no-cache for the files that must
-update promptly).
+The web zip holds only what the site needs (no `tools/`), including an
+`.htaccess` for Apache (manifest type, gzip compression, no-cache for the files
+that must update promptly). Running the workflow by hand (Actions → Release →
+Run workflow) builds everything as artifacts without making a release.
+
+## Android app
+
+Built with [Capacitor 8](https://capacitorjs.com/) in the Release workflow — no
+Android project is kept in the repo. The game files are bundled inside the APK,
+so it works offline from the first launch.
+
+- App ID `us.dannyhand.lettersphere`; versionCode comes from the version
+  (`0.2.5` → `205`), so it always goes up.
+- Needs the repo secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and
+  `KEY_PASSWORD` (upload keystore, key alias `android`).
+- Icons and splash come from `icons/icon-maskable-512.png`.
+- Not bundled: `sw.js` (not needed when the files are local) and `solutions/`.
+- `js/native.js` holds the app-only behaviour; in a browser it does nothing:
+  Export opens Android's share sheet (the browser download link doesn't work
+  in an app), Back closes pop-ups → returns to the menu → exits, and the status
+  bar icons switch light/dark with the theme.
 
 ## Code style
 
