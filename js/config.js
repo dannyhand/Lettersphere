@@ -19,7 +19,7 @@ export const CONFIG = {
   ],
 
   // How many letters are in the circle, by level.
-  // Levels 1-500 are built. To add levels past the last built one, extend the
+  // Levels 1-1500 are built (12 letters from 401 on). To add levels past the last built one, extend the
   // last entry or add new ones, then run tools/generate-levels.mjs.
   LETTER_SCHEDULE: [
     { fromLevel: 1, letters: 4 },

@@ -70,19 +70,19 @@ tools/                word list and level generators (Node/Python, not served)
 
 Letters in the circle by level (set in `js/config.js` → `LETTER_SCHEDULE`):
 
-| Levels  | Letters |
-| ------- | ------- |
-| 1–4     | 4       |
-| 5–14    | 5       |
-| 15–50   | 6       |
-| 51–100  | 7       |
-| 101–160 | 8       |
-| 161–230 | 9       |
-| 231–310 | 10      |
-| 311–400 | 11      |
-| 401–500 | 12      |
+| Levels   | Letters |
+| -------- | ------- |
+| 1–4      | 4       |
+| 5–14     | 5       |
+| 15–50    | 6       |
+| 51–100   | 7       |
+| 101–160  | 8       |
+| 161–230  | 9       |
+| 231–310  | 10      |
+| 311–400  | 11      |
+| 401–1500 | 12      |
 
-All 500 are built (`pack-001.json` … `pack-010.json`, 50 each). No two levels
+All 1,500 are built (`pack-001.json` … `pack-030.json`, 50 each). No two levels
 share the same letters or the same word list.
 
 **Challenge levels:** about 1 in 10 levels (never in the first 6 of a tier, never
@@ -105,11 +105,11 @@ don't clash).
 ```
 cd tools
 npm install
-node generate-levels.mjs --from 501 --to 550 --pack pack-011.json
+node generate-levels.mjs --from 1501 --to 1550 --pack pack-031.json
 ```
 
-That writes `data/levels/pack-011.json` and adds it to `index.json`; the game
-picks it up automatically (the Next button on level 500 unlocks by itself, since
+That writes `data/levels/pack-031.json` and adds it to `index.json`; the game
+picks it up automatically (the Next button on the last level unlocks by itself, since
 it checks the highest level in the index). The generator skips any letter set
 already used by another pack. Each level is one line of JSON, so a pack can also be
 hand-edited:

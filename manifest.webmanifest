@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Lettersphere",
   "short_name": "Lettersphere",
-  "description": "Swipe letters in a circle to fill the crossword. 500 levels, 12 stars each, plays offline.",
+  "description": "Swipe letters in a circle to fill the crossword. 1,500 levels, 12 stars each, plays offline.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
