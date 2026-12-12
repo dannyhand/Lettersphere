@@ -199,7 +199,7 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 
 ## Dictionary
 
-`data/words/` holds about 584,000 words from English Wiktionary (via the
+`data/words/` holds about 572,000 words from English Wiktionary (via the
 [wiktextract](https://github.com/tatuylonen/wiktextract) extract on
 [kaikki.org](https://kaikki.org/)):
 
@@ -215,6 +215,14 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   meanings stay (screw, mate, hen) but their sexual meanings are left out of
   the definitions. Rules: `tools/sexual_filter.py`; exceptions:
   `tools/sexual-keep.txt`.
+
+- **dropped:** research-paper and specialist vocabulary — words whose every
+  meaning is chemistry, pharmacology/drug names, medicine, anatomy, taxonomy,
+  mineralogy and similar (`aaptamine`, `abacavir`, `abanoquil`) — and obscure
+  regional/cultural terms (`abakwetha`), about 125,000 words, listed in
+  `tools/technical-words.txt`. Familiar words are never dropped (anything in
+  SCOWL sizes 10–60, e.g. aspirin, virus, karma, kimono), nor words built from
+  familiar parts (rock+slide, re+operation). Rules: `tools/technical_filter.py`.
 
 Rebuild with `tools/build-wordlist.sh`. Force words in or out with
 `tools/dictionary-add.txt` / `tools/dictionary-remove.txt`.

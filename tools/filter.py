@@ -21,6 +21,7 @@ def readlist(p):
 here = os.path.dirname(os.path.abspath(__file__))
 good -= readlist(os.path.join(here, 'dictionary-remove.txt'))
 good -= readlist(os.path.join(here, 'sexual-words.txt'))  # built by build-definitions.py
+good -= readlist(os.path.join(here, 'technical-words.txt'))  # built by build-definitions.py
 good |= readlist(os.path.join(here, 'dictionary-add.txt'))
 by = collections.defaultdict(list)
 for w in sorted(good): by[len(w)].append(w)
