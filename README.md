@@ -8,6 +8,10 @@ Crossword game where the words are swiped from a circle of letters.
 
 Plain HTML, CSS, and JavaScript
 
+Try it out at [dannyhand.us/lettersphere](https://dannyhand.us/lettersphere/)
+
+## Screenshots
+
 <p align="center">
   <img src="docs/screenshots/phone-play.png" width="30%" alt="Swiping a word on a phone (Daylight theme)">
   <img src="docs/screenshots/phone-win.png" width="30%" alt="Level complete with 12 stars (Midnight theme)">
