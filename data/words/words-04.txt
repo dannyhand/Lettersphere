@@ -68,7 +68,6 @@ aera
 aero
 aery
 aesc
-aett
 afam
 afar
 affs
@@ -112,7 +111,6 @@ aiee
 aiga
 ails
 aims
-ains
 airs
 airy
 aish
@@ -155,7 +153,6 @@ alfa
 alfs
 alga
 alie
-alif
 alim
 alit
 aliz
@@ -362,9 +359,7 @@ ayat
 ayed
 ayen
 ayes
-ayin
 aynd
-ayns
 ayoo
 ayre
 ayuh
@@ -483,7 +478,6 @@ beet
 bego
 begs
 bein
-beis
 beka
 beks
 beli
@@ -505,13 +499,11 @@ bers
 besa
 best
 beta
-beth
 bets
 bevy
 bewb
 beya
 beys
-beyt
 bffs
 bhai
 bhat
@@ -830,7 +822,6 @@ cant
 cany
 capa
 cape
-caph
 capi
 capo
 caps
@@ -905,8 +896,6 @@ chef
 chek
 chem
 cher
-ches
-chet
 chew
 chez
 chia
@@ -1141,8 +1130,6 @@ cyma
 cyme
 cyst
 czar
-daad
-daal
 dabs
 dace
 dack
@@ -1330,7 +1317,6 @@ dize
 dizi
 dizz
 djed
-djes
 djin
 djvu
 dnas
@@ -1543,7 +1529,6 @@ eddo
 eddy
 edge
 edgy
-edhs
 edit
 edot
 edut
@@ -1652,7 +1637,6 @@ etas
 etch
 etem
 ethe
-eths
 etic
 etna
 etui
@@ -1703,7 +1687,6 @@ eyup
 eyyy
 ezba
 ezes
-faas
 fabe
 fabs
 face
@@ -2135,7 +2118,6 @@ gith
 gits
 give
 giyf
-gjes
 glad
 glam
 gled
@@ -2434,8 +2416,6 @@ herm
 hero
 herp
 hers
-heta
-heth
 hewn
 hews
 hexd
@@ -2736,7 +2716,6 @@ jaks
 jali
 jalt
 jamb
-jamo
 jams
 jane
 jank
@@ -2770,7 +2749,6 @@ jear
 jeed
 jeej
 jeel
-jeem
 jeep
 jeer
 jees
@@ -2785,7 +2763,6 @@ jeli
 jell
 jeon
 jerk
-jers
 jesa
 jess
 jest
@@ -2892,7 +2869,6 @@ juve
 juvy
 juzh
 jynx
-kaaf
 kaak
 kaas
 kabs
@@ -2903,7 +2879,6 @@ kaen
 kaep
 kafi
 kafo
-kafs
 kafu
 kago
 kagu
@@ -2928,7 +2903,6 @@ kane
 kang
 kans
 kapa
-kaph
 kapo
 kapp
 kapu
@@ -2990,11 +2964,9 @@ kets
 kews
 kext
 keys
-khaf
 khan
 khel
 khen
-khet
 khia
 khim
 khis
@@ -3049,7 +3021,6 @@ kiva
 kive
 kiwi
 kiyi
-kjes
 klar
 klik
 klom
@@ -3094,7 +3065,6 @@ komi
 kong
 konk
 kook
-koph
 kopi
 kora
 kore
@@ -3119,7 +3089,6 @@ kudu
 kueh
 kues
 kufi
-kufs
 kuft
 kuhl
 kuhs
@@ -3148,7 +3117,6 @@ kyiv
 kype
 kyus
 laab
-laam
 labs
 lace
 lack
@@ -3539,7 +3507,6 @@ meds
 meed
 meef
 meek
-meem
 meep
 meer
 meet
@@ -4239,7 +4206,6 @@ owly
 owns
 oxen
 oxer
-oxia
 oxic
 oyan
 oyer
@@ -4674,7 +4640,6 @@ pyow
 pyre
 pyro
 pyzy
-qaaf
 qaid
 qama
 qari
@@ -4691,7 +4656,6 @@ qing
 qins
 qism
 qite
-qoph
 qsar
 quab
 quad
@@ -5012,7 +4976,6 @@ rynd
 rynt
 rype
 ryus
-saad
 saag
 saar
 saba
@@ -5023,8 +4986,6 @@ sack
 saco
 sacs
 sada
-sade
-sadi
 sado
 sads
 safe
@@ -5209,7 +5170,6 @@ shuk
 shul
 shun
 shut
-shva
 shvi
 shwa
 shxt
@@ -5692,15 +5652,12 @@ tern
 terp
 tesh
 test
-teth
 tets
 tews
 text
 teys
 tfui
 tgts
-thaa
-thal
 than
 that
 thaw
@@ -5881,9 +5838,7 @@ true
 trug
 trup
 trve
-tsan
 tsar
-tses
 tshk
 tskr
 tsks
@@ -5941,7 +5896,6 @@ twok
 twos
 twps
 txts
-tyan
 tyed
 tyee
 tyer
@@ -6097,9 +6051,6 @@ vati
 vato
 vats
 vatu
-vaus
-vavs
-vaws
 vaxx
 veal
 veda
@@ -6200,7 +6151,6 @@ vurp
 vyaz
 waag
 waah
-waaw
 wabi
 wack
 wadd
@@ -6260,13 +6210,10 @@ wast
 wats
 watt
 waul
-waus
 wave
 wavy
 wawa
-wawe
 wawl
-waws
 waxy
 ways
 weak
@@ -6434,8 +6381,6 @@ wyed
 wyes
 wyla
 wynd
-wynn
-wyns
 wyrd
 wyrm
 wyse
@@ -6459,14 +6404,12 @@ xvid
 xxxx
 xyla
 xyst
-yaas
 yabu
 yack
 yada
 yadi
 yads
 yadu
-yaes
 yaff
 yage
 yagi
@@ -6536,7 +6479,6 @@ yere
 yeri
 yerk
 yers
-yery
 yesh
 yesk
 yete
@@ -6564,7 +6506,6 @@ yock
 yodh
 yods
 yoga
-yogh
 yogi
 yoik
 yoit
@@ -6582,7 +6523,6 @@ yops
 yore
 york
 yote
-yots
 your
 yous
 yowl
@@ -6612,12 +6552,10 @@ yurt
 yutz
 yuzu
 zaar
-zaas
 zabt
 zack
 zacs
 zada
-zads
 zafu
 zags
 zaim
@@ -6638,8 +6576,6 @@ zati
 zavs
 zawg
 zawn
-zayn
-zays
 zaza
 zazz
 zeal
@@ -6664,7 +6600,6 @@ zets
 zetz
 zeze
 zhee
-zhes
 zhos
 zhou
 zhug
@@ -6680,7 +6615,6 @@ zine
 zing
 zink
 zins
-zion
 zios
 zipa
 zips

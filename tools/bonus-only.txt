@@ -166,7 +166,6 @@ aeromorph
 aerophonic
 aeropleustic
 aeroscreen
-aett
 aeviternal
 afanc
 affettuoso
@@ -736,7 +735,6 @@ awrah
 axionym
 ayanamsa
 aylet
-ayn
 ayy
 azipod
 azn
@@ -1747,7 +1745,6 @@ chilified
 chilihead
 chiliocosm
 chillax
-chillu
 chimere
 chinaman
 chindi
@@ -3508,7 +3505,6 @@ estover
 estovers
 estrepe
 estrepement
-etacism
 eternalism
 ethnonymics
 ethnonymy
@@ -4171,7 +4167,6 @@ ghamping
 ghana
 ghatam
 ghaychak
-ghayn
 ghayrah
 gheada
 ghettotech
@@ -4285,7 +4280,6 @@ gon
 gonality
 gonch
 gonfanon
-gongche
 gonihedric
 gooch
 goodfic
@@ -5306,7 +5300,6 @@ jeffing
 jeggings
 jellop
 jeofail
-jer
 jerkdar
 jerkism
 jerko
@@ -6606,7 +6599,6 @@ nanoimprint
 nanoindenter
 nanokernel
 nanopasta
-nanori
 nanosyntax
 naos
 nappuccino
@@ -7191,7 +7183,6 @@ owlsona
 ownship
 oword
 owtte
-oxia
 oxyarc
 oxygon
 oxytone
@@ -9550,7 +9541,6 @@ subfund
 subgender
 subgigabit
 subgigabyte
-subgradient
 subgrantee
 subgraph
 subgridding
@@ -10212,7 +10202,6 @@ tonogenetic
 tonological
 tonology
 tonomorpheme
-tonos
 tontine
 tontipop
 toolpathing
@@ -10910,7 +10899,6 @@ virole
 viroled
 virtualist
 virtualizer
-visarga
 vishap
 visionics
 visitator
@@ -10949,7 +10937,6 @@ vouchee
 voudon
 voussoir
 voussoiring
-vowelist
 vox
 voxelate
 voxelization
@@ -10993,7 +10980,6 @@ warfighting
 waridashi
 warwalking
 washint
-wasla
 wasm
 wassat
 wassup

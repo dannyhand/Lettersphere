@@ -195,7 +195,6 @@ aerie
 aeros
 aesir
 aetat
-aetts
 aeval
 aevum
 afaik
@@ -356,7 +355,6 @@ aland
 alans
 alant
 alapa
-alaph
 alaps
 alarm
 alary
@@ -392,7 +390,6 @@ alibi
 alief
 alien
 alife
-alifs
 align
 alike
 alims
@@ -935,7 +932,6 @@ ayein
 ayelp
 ayilo
 aying
-ayins
 aylet
 ayllu
 aynds
@@ -1336,7 +1332,6 @@ betas
 betch
 betel
 bethe
-beths
 betid
 betol
 betty
@@ -1355,7 +1350,6 @@ bewig
 bewin
 bewit
 bewon
-beyts
 bezel
 bezes
 bezil
@@ -2089,7 +2083,6 @@ buzzy
 bwaaa
 bwana
 bwarp
-byion
 bylaw
 byobu
 byock
@@ -2214,7 +2207,6 @@ capel
 caper
 capes
 capex
-caphs
 capiz
 capoc
 capon
@@ -2378,7 +2370,6 @@ chaja
 chala
 chalk
 chals
-chamo
 champ
 chams
 chang
@@ -2433,8 +2424,6 @@ chert
 chess
 chest
 chete
-cheth
-chets
 cheug
 chevy
 chews
@@ -3136,9 +3125,7 @@ cymwd
 cynic
 cyser
 cysts
-cyton
 czars
-daads
 daals
 dabai
 dabba
@@ -3178,7 +3165,6 @@ dalca
 daled
 dalek
 dales
-dalet
 dalks
 dalls
 dally
@@ -3188,7 +3174,6 @@ dambo
 damed
 damel
 dames
-damma
 damme
 dammy
 damnd
@@ -3447,7 +3432,6 @@ dewet
 dewey
 dexel
 dexes
-dhaal
 dhaba
 dhaki
 dhaks
@@ -4015,7 +3999,6 @@ dzhos
 dzomo
 dzong
 dzuds
-dzzhe
 eager
 eagle
 eagre
@@ -4107,7 +4090,6 @@ egoic
 egres
 egret
 egusi
-ehevi
 ehhed
 ehuru
 eider
@@ -4127,7 +4109,6 @@ ekers
 eking
 ekker
 ekmek
-elain
 eland
 elans
 elate
@@ -4509,7 +4490,6 @@ fatal
 fated
 fates
 fatha
-fathe
 fatly
 fatty
 fatwa
@@ -4778,7 +4758,6 @@ flerd
 flesh
 fleur
 flews
-flexo
 flexy
 flick
 flics
@@ -5348,13 +5327,11 @@ getts
 getup
 gewog
 gezve
-ghaap
 ghana
 ghast
 ghats
 ghaus
 ghaut
-ghayn
 ghees
 ghira
 ghods
@@ -5394,7 +5371,6 @@ gilos
 giloy
 gilse
 gilts
-gimel
 gimme
 gimps
 gimpy
@@ -5902,7 +5878,6 @@ gyger
 gyils
 gyles
 gymed
-gymel
 gymps
 gynae
 gynes
@@ -5935,7 +5910,6 @@ hadal
 hadje
 hadji
 hadst
-haemo
 haems
 hafod
 hafts
@@ -5993,7 +5967,6 @@ hames
 hammy
 hamon
 hamsa
-hamza
 hance
 hanch
 hande
@@ -6004,7 +5977,6 @@ hanfu
 hangi
 hangs
 hanif
-hanja
 hanko
 hanks
 hanky
@@ -6184,9 +6156,7 @@ hertz
 herye
 hesed
 heshe
-hetas
 heter
-heths
 heuke
 hevva
 hewed
@@ -6200,7 +6170,6 @@ hexes
 hexic
 hexie
 hexit
-hheth
 hiawa
 hibas
 hican
@@ -6247,8 +6216,6 @@ hired
 hiree
 hirer
 hires
-hirik
-hiriq
 hishi
 hispi
 hissy
@@ -6308,7 +6275,6 @@ hokie
 hokku
 hokum
 hokyo
-holam
 holan
 holde
 holds
@@ -6500,7 +6466,6 @@ husos
 hutch
 huzun
 huzza
-hwair
 hwans
 hwatu
 hwyls
@@ -6720,7 +6685,6 @@ inyan
 inyen
 iodes
 iodid
-iodol
 ionic
 ionno
 ioqua
@@ -6818,7 +6782,6 @@ jambu
 jamli
 jammy
 jamon
-jamos
 jamun
 janeu
 janky
@@ -6860,7 +6823,6 @@ jeast
 jebel
 jects
 jeels
-jeems
 jeeps
 jeers
 jeery
@@ -7079,7 +7041,6 @@ juxed
 juxes
 juxta
 jvara
-kaafs
 kabab
 kabam
 kabob
@@ -7175,7 +7136,6 @@ kaona
 kapal
 kapas
 kapha
-kaphs
 kapia
 kapoc
 kapok
@@ -7205,8 +7165,6 @@ kases
 kasha
 kashk
 kasme
-kasra
-kasre
 kassu
 kasts
 kaswa
@@ -7308,18 +7266,14 @@ keyed
 keyer
 khadi
 khaen
-khafs
 khair
 khaja
 khaki
 khans
-khaph
 khash
 khels
 khene
 khens
-kheth
-khets
 khims
 khipu
 khloy
@@ -7567,9 +7521,7 @@ kooks
 kooky
 koori
 kopek
-kophs
 kopis
-koppa
 koptu
 kopuz
 korai
@@ -7704,7 +7656,6 @@ kypes
 kyrie
 kyudo
 laabs
-laams
 laari
 laban
 labda
@@ -8675,7 +8626,6 @@ meean
 meeds
 meedy
 meeks
-meems
 meeow
 meeps
 meers
@@ -9526,7 +9476,6 @@ nikab
 nikau
 nikka
 nikko
-nikud
 nilas
 nimbi
 nimbo
@@ -9591,7 +9540,6 @@ noise
 noisy
 noken
 nokis
-nokta
 nomad
 nomen
 nomes
@@ -9676,7 +9624,6 @@ nubby
 nubia
 nubks
 nucca
-nucin
 nuddy
 nuder
 nudes
@@ -9695,7 +9642,6 @@ nugus
 nuked
 nuker
 nukes
-nukta
 nulla
 nullo
 nulls
@@ -9711,7 +9657,6 @@ nunky
 nunly
 nunny
 nunty
-nuqta
 nuque
 nurls
 nurrs
@@ -9901,7 +9846,6 @@ omens
 omers
 omiai
 omits
-omkar
 omlah
 ommin
 omnis
@@ -10046,7 +9990,6 @@ osmic
 osses
 ossia
 ossom
-osteo
 ostia
 ostro
 otaku
@@ -10120,12 +10063,10 @@ owwer
 owwie
 owzat
 oxbow
-oxeia
 oxens
 oxers
 oxeye
 oxfly
-oxiae
 oxide
 oxids
 oxlip
@@ -11147,7 +11088,6 @@ pyxes
 pyxie
 pyxis
 pzazz
-qaafs
 qabab
 qadad
 qadar
@@ -11195,8 +11135,6 @@ qiyan
 qiyas
 qobyz
 qomuz
-qophs
-qoppa
 qorma
 qsars
 qsour
@@ -12030,7 +11968,6 @@ rybat
 rynds
 rypes
 ryuha
-saads
 saafa
 saags
 saars
@@ -12055,15 +11992,12 @@ sacks
 sacos
 sacra
 sacre
-saded
 saden
 sades
 sadet
 sadge
-sadhe
 sadhu
 sadic
-sadis
 sadly
 saeta
 safed
@@ -12135,7 +12069,6 @@ salvo
 saman
 samba
 sambo
-samek
 samel
 samey
 samfu
@@ -12379,7 +12312,6 @@ seeya
 sefer
 segni
 segno
-segol
 segos
 segue
 sehar
@@ -12538,7 +12470,6 @@ shawm
 shaws
 shaya
 shays
-shcha
 shchi
 sheaf
 sheal
@@ -12564,8 +12495,6 @@ sherm
 shero
 sheth
 shets
-sheva
-shewa
 shewn
 shews
 shhed
@@ -12688,7 +12617,6 @@ shush
 shute
 shuts
 shuwa
-shvas
 shwag
 shwas
 shyer
@@ -13604,7 +13532,6 @@ sujud
 sujuk
 sukhs
 sukis
-sukun
 sulfa
 sulks
 sulky
@@ -13745,7 +13672,6 @@ swung
 swunk
 swyve
 syair
-syame
 sybau
 sybil
 sycee
@@ -14122,7 +14048,6 @@ testo
 tests
 testy
 tetel
-teths
 tetra
 tetri
 tewed
@@ -14133,7 +14058,6 @@ texes
 texta
 texts
 tgirl
-thaas
 thaba
 thack
 thagi
@@ -14324,7 +14248,6 @@ titer
 tithe
 titis
 title
-titlo
 titre
 titsy
 titty
@@ -14418,8 +14341,6 @@ tonka
 tonks
 tonne
 tonno
-tonoi
-tonos
 tonto
 tonus
 tonya
@@ -14629,9 +14550,6 @@ trvke
 tryer
 tryst
 tryte
-tsade
-tsadi
-tsans
 tsars
 tschk
 tsebe
@@ -14815,9 +14733,7 @@ tyrbe
 tyred
 tyres
 tyros
-tzadi
 tzars
-tzere
 tzitz
 tzute
 tzuts
@@ -15456,7 +15372,6 @@ vzvar
 waaay
 waags
 waala
-waaws
 wacko
 wacks
 wacky
@@ -15563,7 +15478,6 @@ warty
 washi
 washy
 wasir
-wasla
 wasms
 wasps
 waspy
@@ -15586,8 +15500,6 @@ waver
 waves
 wavey
 wawas
-wawed
-wawes
 wawls
 waxed
 waxen
@@ -15961,7 +15873,6 @@ wying
 wymin
 wynds
 wyngz
-wynns
 wyrds
 wyrms
 wyser
@@ -16159,7 +16070,6 @@ yodle
 yogas
 yogee
 yoghi
-yoghs
 yogic
 yogin
 yogis
@@ -16235,7 +16145,6 @@ yurla
 yurta
 yurts
 yuruk
-yuses
 yusho
 yuuge
 yuzus
@@ -16284,8 +16193,6 @@ zaxes
 zayat
 zayda
 zayde
-zayin
-zayns
 zayum
 zazas
 zazzy
@@ -16359,7 +16266,6 @@ zingy
 zinke
 zinks
 zinky
-zions
 zipas
 zippo
 zippy
@@ -16388,7 +16294,6 @@ zoili
 zoink
 zoism
 zoist
-zoite
 zokor
 zolly
 zombi

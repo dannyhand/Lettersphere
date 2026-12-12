@@ -11,6 +11,10 @@ A meaning is "regional/cultural" when it's labelled with a smaller English
 variety (South Africa, India, the Philippines, …), or its gloss describes a
 custom of one people or religion ("Among the Xhosa, …", "In Hinduism, …"),
 e.g. "abakwetha".
+A meaning is a "foreign symbol" when it names a letter, diacritic or numeral of
+another writing system ("The letter ض in the Arabic script" = daad, kasra,
+koppa, hwair) or a number from another counting system (Cumbrian sheep
+counting, duodecimal "dek").
 
 A word is removed only when ALL its meanings are like that (a "plural of …"
 counts as its base word), and never when it's familiar: in SCOWL sizes 10-60
@@ -72,6 +76,40 @@ CULTURE_LEAD = re.compile(
     r'^(Among|In) (the )?(Xhosa|Zulu|Maori|Māori|Inuit|Yoruba|Igbo|Hindu\w*|Buddhis\w*|Islam\w*|Jain\w*|'
     r'Sikh\w*|Shinto\w*|Tao\w*|Zoroastrian\w*|Aboriginal|Polynesian|Hawaiian)'
 )
+
+
+# Writing systems other than the English alphabet (incl. letters dropped from it: eth, wynn, yogh).
+SCRIPTS = (
+    r"(Arabic|Hebrew|Greek|Cyrillic|Glagolitic|Coptic|Syriac|Aramaic|Phoenician|Semitic|Proto-Canaanite|"
+    r"Devanagari|Indic|Brahmic|Bengali|Gurmukhi|Gujarati|Tamil|Telugu|Kannada|Malayalam|Sinhala|Tibetan|Thai|"
+    r"Lao|Khmer|Burmese|Javanese|Georgian|Armenian|Ethiopic|Ge'ez|Hangul|hangul|Korean|Japanese|kana|"
+    r"hiragana|katakana|kanji|Chinese|Runic|runic|futhark|Ogham|Gothic|Tifinagh|Persian|Urdu|Pashto|"
+    r"Ottoman|Old English|Middle English|Old Norse|Mongolian|Cherokee|Etruscan|Linear B)"
+)
+LETTERISH = r"(letters?|diacritic\w*|diacritical marks?|vowel (points?|signs?|marks?)|syllabograms?|runes?|numerals?)"
+# "letter ... Arabic script" or "Arabic letter ..." within one clause
+FOREIGN_SYMBOL_GLOSS = re.compile(
+    rf"\b{LETTERISH}\b[^.;:]{{0,60}}\b{SCRIPTS}\b|\b{SCRIPTS}\b[^.;:]{{0,40}}\b{LETTERISH}\b"
+)
+FOREIGN_CHARACTER = re.compile(
+    r"\b(Runic|runic|Chinese|Han|kanji|kana|hiragana|katakana) characters?\b|\bcharacters? (of|in|from) the \w+ (script|alphabet|syllabary)\b"
+)
+# Describes a letter/sound and shows it in another script: "In Iranian Persian ـِ represents the vowel /e/"
+NON_LATIN_CHAR = re.compile(r"[\u0370-\u03ff\u0400-\u052f\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0900-\u0dff\u0e00-\u0eff\u10a0-\u10ff\u1100-\u11ff\u1200-\u137f\u16a0-\u16ff\u3040-\u30ff\uac00-\ud7af]")
+SOUNDISH = re.compile(r"\b(letter|vowel|consonant|diacritic\w*|represents|pronounced|transliterat\w*)\b", re.I)
+FOREIGN_SYMBOL_CATEGORY = re.compile(r"^(?!Latin |English )[\w' -]+ letter names$")
+FOREIGN_NUMBER_GLOSS = re.compile(r"\b(sheep[- ]counting|counting rhyme|duodecimal|dozenal)\b", re.I)
+
+
+def is_foreign_symbol(gloss, categories):
+    g = gloss or ''
+    return (
+        any(FOREIGN_SYMBOL_CATEGORY.search(c) for c in categories)
+        or bool(FOREIGN_SYMBOL_GLOSS.search(g))
+        or bool(FOREIGN_CHARACTER.search(g))
+        or (bool(NON_LATIN_CHAR.search(g)) and bool(SOUNDISH.search(g)))
+        or bool(FOREIGN_NUMBER_GLOSS.search(g))
+    )
 
 
 def is_technical(gloss, topics, categories):

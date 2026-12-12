@@ -16,7 +16,7 @@ then: python3 tools/filter.py <wiktionary-words.tsv> data/words   (drops tools/s
 import collections, json, os, re, subprocess, sys
 import orjson
 from sexual_filter import is_sexual_text, word_is_sexual
-from technical_filter import is_technical, is_regional, is_familiar
+from technical_filter import is_technical, is_regional, is_foreign_symbol, is_familiar
 from usage_filter import is_removable_usage, is_archaic_verb_form, is_bonus_only, ARCHAIC_KEEP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -117,7 +117,11 @@ for line in gunzip.stdout:
         order += 1
         cats = [c['name'] if isinstance(c, dict) else c for c in (s.get('categories') or [])]
         topics = s.get('topics') or []
-        technical = is_technical(g, topics, cats) or is_regional(g, tags, cats)
+        technical = is_technical(g, topics, cats) or is_regional(g, tags, cats) or is_foreign_symbol(g, cats)
+        # A bare synonym ("aabomycin: venturicidin") follows the word it points to.
+        links = [x[0] if isinstance(x, list) else x for x in (s.get('links') or [])]
+        bare = g.strip().rstrip('.').strip()
+        synonym = bare if not is_form and re.fullmatch(r'[a-z]+', bare) and bare in links else None
         # usage: 'remove' (rare/dialect/nonstandard/archaic verb form) or 'bonus' (slang/jargon) or None
         raw_pos = d.get('pos', '')
         if is_removable_usage(tags) or is_archaic_verb_form(raw_pos, tags | ({'form-of'} if is_form else set())):
@@ -126,7 +130,7 @@ for line in gunzip.stdout:
             usage = 'bonus'
         else:
             usage = None
-        cands[w].append((rank, f'{pos}|{short(g)}', is_form, is_sexual_text(g), target, technical, usage))
+        cands[w].append((rank, f'{pos}|{short(g)}', is_form, is_sexual_text(g), target, technical, usage, synonym))
 
 # ---- sex/sexuality filter (rules in sexual_filter.py) ----
 # 1. words whose own meanings are mostly sexual
@@ -177,7 +181,9 @@ for _ in range(3):
         # a form of a plain a-z word the game doesn't have (usually obsolete) doesn't keep a word;
         # a form of an accented spelling ("consomme" -> "consommé") does
         if all(
-            (c[4] in technical or (c[4] not in cands and re.fullmatch(r'[a-z]+', c[4] or ''))) if c[2] else c[5]
+            (c[4] in technical or (c[4] not in cands and re.fullmatch(r'[a-z]+', c[4] or '')))
+            if c[2]
+            else (c[5] or c[7] in technical)
             for c in lst
         ):
             technical.add(w)
@@ -234,7 +240,7 @@ for w, lst in cands.items():
         continue
     limit = 2 if (w in COMMON and not lst[0][2]) else 1
     out = []
-    for _, item, is_form, _sx, _t, _tech, _use in lst:
+    for _, item, is_form, _sx, _t, _tech, _use, _syn in lst:
         if item not in out and (not out or not is_form):
             out.append(item)
         if len(out) >= limit:

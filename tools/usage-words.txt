@@ -559,7 +559,6 @@ agone
 agonious
 agonizeth
 agonous
-agranulosis
 agreedst
 agreeeth
 agreest
@@ -589,6 +588,8 @@ ailurophobiac
 ailurophobiacs
 aimest
 aimeth
+ain
+ains
 aint
 aircrash
 aircrashes
@@ -3560,7 +3561,6 @@ cauchie
 cauchies
 caughten
 caughtest
-cauligerous
 caum
 caumed
 cauming
@@ -4544,7 +4544,6 @@ conglobulate
 conglobulated
 conglobulates
 conglobulating
-congophilous
 congratulateth
 congregatest
 congregateth
@@ -6604,9 +6603,6 @@ downsies
 dowp
 dowps
 dowsome
-dozenalism
-dozenalist
-dozenalists
 dozenful
 dozenfuls
 drabbie
@@ -9038,7 +9034,6 @@ gerocomia
 gerocomy
 geroff
 gerroff
-gershayim
 gert
 gertcha
 gesturation
@@ -13517,7 +13512,6 @@ neuronauts
 neuroprofile
 neuroprofiles
 neurosthenia
-neurotrosis
 neve
 neven
 neves
@@ -13609,7 +13603,6 @@ nobliest
 nobut
 nocent
 nocents
-nocosomial
 noctambulism
 noctambulist
 noctambulists
@@ -15991,15 +15984,11 @@ quadrilliard
 quadrilliards
 quadrilogies
 quadrilogy
-quadrimer
-quadrimers
 quadringenaries
 quadringenary
 quadripennate
 quadrivious
 quadroclops
-quadromer
-quadromers
 quaffest
 quaffeth
 quaghog
@@ -16865,7 +16854,6 @@ rheumatise
 rheumatiz
 rheumatize
 rheumatizes
-rhinencephalous
 rhinoceri
 rhinodon
 rhinoesque
@@ -17175,7 +17163,10 @@ saddenest
 saddeneth
 saddlest
 saddleth
+sade
+saded
 sadful
+sading
 sadlarious
 sadless
 sadlier
@@ -21802,6 +21793,8 @@ vulgarisers
 vulnology
 vulpinary
 waahoo
+waaw
+waaws
 wabs
 wacken
 wadest
@@ -21975,6 +21968,12 @@ wavereth
 waverous
 wavest
 waveth
+waw
+wawe
+wawed
+wawes
+wawing
+waws
 waxathon
 waxathons
 waxbird
@@ -22717,8 +22716,12 @@ yorling
 yorlings
 yorn
 yoselves
+yot
+yots
 yottaton
 yottatons
+yotted
+yotting
 youk
 youked
 youking
@@ -22758,12 +22761,16 @@ yuking
 yungan
 yure
 yures
+yus
+yuses
 zabillion
 zabillions
 zackley
 zamzawed
 zapadnichestvo
 zappily
+zay
+zays
 zealful
 zeawant
 zebress

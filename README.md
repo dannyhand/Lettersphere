@@ -239,7 +239,15 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   regional/cultural terms (`abakwetha`), about 125,000 words, listed in
   `tools/technical-words.txt`. Familiar words are never dropped (anything in
   SCOWL sizes 10–60, e.g. aspirin, virus, karma, kimono), nor words built from
-  familiar parts (rock+slide, re+operation). Rules: `tools/technical_filter.py`.
+  familiar parts (rock+slide, re+operation). A word whose only meaning is a bare
+  synonym follows that synonym (`aabomycin` = venturicidin, a compound).
+  Rules: `tools/technical_filter.py`.
+
+- **dropped:** names of letters, vowel marks and numerals from other writing
+  systems (`daad` = the Arabic letter ض, `kasra`, Hebrew `samekh`, Greek
+  `koppa`, Old English `wynn`) and numbers from other counting systems
+  (Cumbrian sheep counting `bumfit`, `dovera`). Same file and rules as
+  above; familiar ones (alpha, beta, delta, sigma) stay.
 
 - **dropped:** rare/one-off words, dialect spellings and regional slang
   (`goodo`, `prattie`), nonstandard forms (`beneficient`), and archaic
