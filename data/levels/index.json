@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "file": "pack-001.json",
+      "first": 1,
+      "last": 50
+    }
+  ]
+}

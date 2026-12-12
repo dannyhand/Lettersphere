@@ -1,0 +1,66 @@
+// The word list: every accepted word, split by length into data/words/words-NN.txt.
+// Gameplay only loads the lengths it needs (a 6-letter level loads 3-6 letter words).
+// The Dictionary page loads everything on demand.
+import { CONFIG } from './config.js';
+
+const byLength = new Map(); // length -> Promise<string[]>
+const sets = new Map();     // length -> Set<string>
+let merged = null;
+
+const pad = (n) => String(n).padStart(2, '0');
+
+function loadLength(n) {
+  if (!byLength.has(n)) {
+    byLength.set(n, fetch(`data/words/words-${pad(n)}.txt`)
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((t) => {
+        const list = t.split('\n').filter(Boolean);
+        sets.set(n, new Set(list));
+        return list;
+      }));
+  }
+  return byLength.get(n);
+}
+
+export const Dictionary = {
+  /** Make sure every word length up to maxLen is loaded. */
+  async ensure(maxLen) {
+    const jobs = [];
+    for (let n = CONFIG.MIN_WORD_LENGTH; n <= Math.min(maxLen, CONFIG.MAX_LETTERS); n++) jobs.push(loadLength(n));
+    await Promise.all(jobs);
+  },
+
+  has(word) {
+    return !!sets.get(word.length)?.has(word.toLowerCase());
+  },
+
+  /** All words of one length, sorted. */
+  async listLength(n) {
+    return loadLength(n);
+  },
+
+  /** Every word, alphabetically (loads all files once). */
+  async all(onProgress) {
+    if (merged) return merged;
+    let done = 0;
+    const total = CONFIG.MAX_LETTERS - CONFIG.MIN_WORD_LENGTH + 1;
+    const lists = await Promise.all(
+      Array.from({ length: total }, (_, i) => loadLength(i + CONFIG.MIN_WORD_LENGTH).then((l) => {
+        onProgress?.(++done / total);
+        return l;
+      }))
+    );
+    merged = lists.flat().sort();
+    return merged;
+  },
+};
+
+/** First index in a sorted array whose value is >= key. */
+export function lowerBound(arr, key) {
+  let lo = 0, hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid] < key) lo = mid + 1; else hi = mid;
+  }
+  return lo;
+}

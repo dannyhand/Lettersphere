@@ -1,0 +1,1 @@
+# Words to force INTO the dictionary (one per line). Rebuild with build-wordlist.sh.
