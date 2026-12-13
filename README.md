@@ -334,6 +334,8 @@ best instead.
   Puzzles from the future, at most 120 submits per IP address per 10 minutes.
 - Each score also keeps the player's **color theme** as a two-digit code
   (`THEME_CODES` in `js/themes.js`), stored but never shown.
+- **Hints** on the leaderboard include free ones: they count when ranking
+  (after stars and time) but, as in the game, only paid hints cost stars.
 - **One score per player per level.** It's added when the level is first beaten
   and replaced only by a better result. Ranking: most stars, then fastest time,
   then fewest hints.

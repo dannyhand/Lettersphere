@@ -727,7 +727,7 @@ async function showLeaderboard(box, key, local) {
     name: name && !isNameBlocked(name) ? name : 'Player',
     stars: s.stars,
     timeMs: s.timeMs,
-    hints: s.hints,
+    hints: (s.hints || 0) + (s.freeHints || 0), // free ones too, as on the leaderboard
     date: s.date,
     me: true,
   }));

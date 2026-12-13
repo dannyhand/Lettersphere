@@ -77,7 +77,9 @@ export const Leaderboard = {
       name: shownName(),
       stars: entry.stars ?? 0,
       timeMs: Math.min(Math.max(0, Math.round(entry.timeMs) || 0), MAX_TIME_MS),
-      hints: entry.hints || 0, // hints that cost a star (free ones don't count)
+      // all hints used, free ones too: they count for the leaderboard's order
+      // (stars, then time, then hints), though only paid ones cost stars
+      hints: (entry.hints || 0) + (entry.freeHints || 0),
       bonus: entry.bonus || 0,
       theme: themeCode(Settings.get('theme')), // kept with the score, not shown
       // the Stars leaderboard: this device's stars and levels on the numbered levels
