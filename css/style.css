@@ -821,6 +821,31 @@ body.no-shadows .logo-mark {
   color: var(--muted);
   font-weight: 700;
 }
+/* while the win effect plays (js: unlockAfter) */
+#win-overlay {
+  transition: background-color 0.6s ease;
+}
+#win-overlay .win-card {
+  transition:
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+#win-overlay.see-through {
+  background-color: transparent;
+}
+#win-overlay.see-through .win-card {
+  background-color: transparent;
+  box-shadow: none;
+}
+/* ...and the game behind it steps aside too, so the card floats over just the
+   background (as in Options). It comes back when the card turns solid again,
+   or straight away if the card is closed (View, Retry, Next). */
+.screen[data-screen='play'] :is(.stats, .board-area, .controls) {
+  transition: opacity 0.6s ease;
+}
+.screen[data-screen='play']:has(#win-overlay.see-through:not([hidden])) :is(.stats, .board-area, .controls) {
+  opacity: 0;
+}
 .win-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

@@ -284,9 +284,19 @@ for (const [id, step] of [
 $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 
 /** Called the moment a level is solved (before the win card animates in). */
+let winSeeThroughTimer = 0;
 function unlockAfter(level) {
   // the background celebrates for a few seconds (if it's on and this theme has one)
-  Background.celebrate(getTheme(Settings.get('theme')).id);
+  const theme = getTheme(Settings.get('theme')).id;
+  if (Background.canCelebrate(theme)) {
+    Background.celebrate(theme);
+    // The Level Complete card (shown ~1 s in) and its dimmed backdrop stay
+    // see-through while it plays, plus a second, then fade back in. Only the
+    // card goes clear: its stars, numbers and buttons stay solid.
+    clearTimeout(winSeeThroughTimer);
+    $('win-overlay').classList.add('see-through');
+    winSeeThroughTimer = setTimeout(() => $('win-overlay').classList.remove('see-through'), 5000);
+  }
   // counts toward the daily streak only when it's that day's puzzle, played on the day
   if (level.daily && level.live) Daily.markDone(level.daily);
   const n = level.level;
