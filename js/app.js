@@ -21,6 +21,12 @@ const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionar
 const STAR_PATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const starSvg = (cls = '') =>
   `<svg class="star-solid ${cls}" viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>`;
+/** Daily streak flame: an outline like the other icons, coloured by the theme (not the 🔥 emoji). */
+const flameSvg = () =>
+  '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M12 2.8c.6 2.6 2.4 4.2 3.8 6 1.3 1.6 2.2 3.3 2.2 5.4a6 6 0 0 1-12 0c0-2.4 1.1-4.2 2.6-5.6.2 1.4.8 2.4 1.8 3 .2-3.6.9-6.4 1.6-8.8z"/>' +
+  '<path d="M12 20.2a2.6 2.6 0 0 1-2.6-2.6c0-1.6 1.2-2.6 2.6-4.2 1.4 1.6 2.6 2.6 2.6 4.2a2.6 2.6 0 0 1-2.6 2.6z"/>' +
+  '</svg>';
 
 // ---------------- toast & confirm ----------------
 let toastTimer;
@@ -579,9 +585,15 @@ function renderMenu() {
   $('menu-daily').hidden = !Daily.enabled;
   if (Daily.enabled) {
     const streak = Daily.streak();
-    const fire = streak ? ` · 🔥 ${streak}-day streak` : '';
-    $('menu-daily-label').textContent =
-      (Daily.isDone() ? 'Done today ✓' : '10 letters · new every day') + fire;
+    const label = $('menu-daily-label');
+    label.textContent = Daily.isDone() ? 'Done today ✓' : '10 letters · new every day';
+    if (streak) {
+      const s = document.createElement('span');
+      s.className = 'streak';
+      s.innerHTML = flameSvg();
+      s.append(`${streak}-day streak`);
+      label.append(' · ', s);
+    }
   }
   $('menu-leaderboard').hidden = !Leaderboard.enabled;
 }
@@ -810,6 +822,9 @@ function renderStats() {
     d.querySelector('.st-value').textContent = value;
     d.querySelector('.st-sub').textContent = sub;
     if (i === 0) d.querySelector('.st-value').insertAdjacentHTML('afterbegin', starSvg());
+    if (label === 'Daily streak' || label === 'Best streak') {
+      d.querySelector('.st-value').insertAdjacentHTML('afterbegin', flameSvg());
+    }
     grid.appendChild(d);
   });
 }
