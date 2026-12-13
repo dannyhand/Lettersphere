@@ -1983,6 +1983,34 @@ body.no-shadows .logo-mark {
 [data-theme='neon'] #btn-hint {
   box-shadow: 0 0 14px rgba(33, 230, 255, 0.6);
 }
+/* Neon Blue, Neon Orange and Neon Yellow: the same glow in their own colours */
+[data-theme^='neon-'] .cell.filled,
+[data-theme^='neon-'] .letter.sel {
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--accent) 75%, transparent),
+    0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+[data-theme^='neon-'] .wheel {
+  box-shadow:
+    0 0 0 2px var(--accent-2),
+    0 0 24px color-mix(in srgb, var(--accent-2) 35%, transparent);
+}
+[data-theme^='neon-'] .wheel svg.lines polyline {
+  opacity: 0.9;
+  filter: drop-shadow(0 0 2px var(--accent));
+}
+[data-theme^='neon-'] .logo h1,
+[data-theme^='neon-'] .play-topbar h2 {
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--accent) 80%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent-2) 40%, transparent);
+}
+[data-theme^='neon-'] .btn-primary {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+[data-theme^='neon-'] #btn-hint {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 60%, transparent);
+}
 
 /* the stats row can hold 6 chips on daily puzzles: let it wrap on narrow screens */
 .stats {
@@ -2279,4 +2307,55 @@ svg.flame {
 /* links that look like buttons (Support card) */
 a.btn {
   text-decoration: none;
+}
+
+/* ---------- theme tokens (js/unlocks.js) ---------- */
+.theme-tokens {
+  margin: -4px 0 4px;
+  font-weight: 700;
+}
+.theme-swatch {
+  position: relative;
+}
+/* locked themes keep their colours (that's the point) with a lock badge */
+.theme-swatch .lock {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.theme-swatch .lock svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.8;
+}
+.theme-swatch.previewing {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+/* the bar under a group while a locked theme is being tried */
+.preview-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.preview-bar p {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.preview-bar .btn {
+  min-height: 44px;
 }

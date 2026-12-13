@@ -10,38 +10,10 @@
 // lives inside those elements as SVG. Positions come from a seeded random
 // generator, so a theme always looks the same.
 
+import { seeded, fx, tint, el, timing, litWave, rings } from './bg-kit.js';
+import { EXTRA_DESIGNS, EXTRA_WINS, EXTRA_SEEDS } from './backgrounds-extra.js';
+
 const NONE = new Set(['contrast', 'mono']);
-
-// ---------------- helpers ----------------
-
-function seeded(seed) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const fx = (n) => +n.toFixed(2);
-
-/** A theme colour at some strength, for CSS backgrounds: tint('accent', 12) */
-const tint = (name, pct) => `color-mix(in srgb, var(--${name}) ${pct}%, transparent)`;
-
-/** An absolutely positioned element with CSS variables for its animation. */
-function el(cls, vars, inner = '') {
-  const style = Object.entries(vars)
-    .map(([k, v]) => `${k}:${v}`)
-    .join(';');
-  return `<div class="${cls}" style="${style}">${inner}</div>`;
-}
-
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
-function timing(rand, min, max) {
-  const d = min + rand() * (max - min);
-  return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
-}
 
 // ---------------- designs ----------------
 // Each returns HTML for the inside of #bg. Units: % of the screen, vmin for sizes.
@@ -547,43 +519,9 @@ const SEEDS = {
 
 const WIN_MS = 4000;
 
-/** Delay (s) for a wave that sweeps the screen in `secs`; f is 0..1 along it. */
-/**
- * A wave of tiles lighting up. Each tile is [cls, left px, top px, f] where f
- * (0..1) is how far along the wave it is; the wave crosses in `secs`.
- * Tiles that light at about the same moment share one animated layer (30
- * steps across the wave), so a big screen animates ~30 layers, not ~1,000 tiles.
- */
-function litWave(tiles, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
-  const STEPS = 30;
-  const groups = new Map();
-  for (const [cls, x, y, f] of tiles) {
-    const step = Math.round(Math.min(Math.max(f, 0), 1) * STEPS);
-    if (!groups.has(step)) groups.set(step, '');
-    groups.set(step, groups.get(step) + `<div class="${cls}" style="left:${fx(x)}px;top:${fx(y)}px"></div>`);
-  }
-  let h = '';
-  for (const [step, inner] of groups) {
-    h += el('bg-lit', { '--t': `${fx(0.25 + (step / STEPS) * secs)}s`, '--o': o, '--dur': `${dur}s` }, inner);
-  }
-  return h;
-}
-
-/**
- * Rings of light spreading out, as circles in one SVG whose radius grows (one
- * layer for all of them). Big scaled-up elements looked the same but made the
- * phone hold a screen-sized image per ring, which stuttered.
- * Each ring: [x, y (CSS lengths), start (s), colour, line width].
- */
-function rings(list) {
-  const circles = list
-    .map(
-      ([x, y, t, color, width]) =>
-        `<circle cx="${x}" cy="${y}" style="stroke:${color};stroke-width:${width};--t:${fx(t)}s"/>`
-    )
-    .join('');
-  return `<svg class="bg-full bg-rings">${circles}</svg>`;
-}
+// The extra (token-unlocked) themes' designs live in js/backgrounds-extra.js.
+Object.assign(DESIGNS, EXTRA_DESIGNS);
+Object.assign(SEEDS, EXTRA_SEEDS);
 
 const WINS = {
   // light rays fanning down from the top, slowly turning
@@ -737,6 +675,8 @@ const WINS = {
 
   // the grid rushes toward you and the sun and horizon glow
   neon: { speed: 6, draw: () => '<div class="bg-win-sunglow"></div><div class="bg-win-horizon"></div>' },
+
+  ...EXTRA_WINS,
 };
 
 let winRun = null;
@@ -782,7 +722,11 @@ export const Background = {
     if (box.dataset.bg === themeId) return; // already showing
     stopWin();
     box.dataset.bg = themeId;
-    box.innerHTML = design(seeded(SEEDS[themeId] || 1));
+    // a design returns its HTML, or { html, after } when it also needs to start
+    // script animations once its elements exist
+    const out = design(seeded(SEEDS[themeId] || 1));
+    box.innerHTML = typeof out === 'string' ? out : out.html;
+    if (out.after && !matchMedia('(prefers-reduced-motion: reduce)').matches) out.after(box);
   },
 
   /** Play this theme's 4-second win effect (if it has one and backgrounds are showing). */

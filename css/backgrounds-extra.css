@@ -1,0 +1,881 @@
+/* Backgrounds for the extra color schemes (js/backgrounds-extra.js).
+   Same rules as css/backgrounds.css: only transform and opacity animate. */
+
+/* inner pieces fill their parent */
+.bx-sway,
+.bx-tumble,
+.bx-fillbox,
+.bx-lamp,
+.bx-jelly {
+  width: 100%;
+  height: 100%;
+}
+.bx-sway > svg,
+.bx-tumble > svg,
+.bx-fillbox > svg,
+.bx-lamp > svg,
+.bx-jelly > svg,
+.bx-head > svg,
+.bx-ice > svg,
+.bx-bough > svg,
+.bx-kelp > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- drifting things: the outer element falls (or rises), the inner sways ---------- */
+.bx-fall {
+  top: 0;
+  will-change: transform;
+  animation: bx-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bx-fall {
+  from {
+    transform: translateY(var(--y0));
+  }
+  to {
+    transform: translateY(var(--y1));
+  }
+}
+.bx-sway {
+  animation: bx-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes bx-sway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.bx-tumble {
+  animation: bx-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes bx-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* a band along the bottom (ice, mountains, shore, seabed) */
+.bx-ice {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+}
+
+/* ---------- Blossom ---------- */
+.bx-bough {
+  left: -3vmin;
+  top: -3vmin;
+  width: min(92vmin, 82vw);
+  height: min(51vmin, 45vw);
+  transform-origin: 0 0;
+  will-change: transform;
+  animation: bx-bough var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.bx-bough-r {
+  left: auto;
+  right: -3vmin;
+  top: 15vh;
+  transform-origin: 100% 0;
+}
+@keyframes bx-bough {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+
+/* ---------- Sunflower ---------- */
+.bx-head {
+  will-change: transform;
+}
+
+/* ---------- Aurora: wavy curtains that sway, stretch and slide ---------- */
+.bx-curtain {
+  left: -10%;
+  width: 120%;
+  height: 46vh;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: bx-curtain var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bx-curtain {
+  from {
+    transform: skewX(-8deg) scaleY(0.82);
+  }
+  to {
+    transform: skewX(7deg) scaleY(1.08);
+  }
+}
+.bx-slide {
+  width: 200%;
+  height: 100%;
+  animation: bg-slide var(--d) linear var(--delay, 0s) infinite;
+}
+.bx-slide > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Storm: far-off lightning, a soft double flicker now and then ---------- */
+.bx-flash {
+  inset: 0;
+  opacity: 0;
+  animation: bx-flash var(--d) linear infinite;
+}
+@keyframes bx-flash {
+  0%,
+  88% {
+    opacity: 0;
+  }
+  89% {
+    opacity: 0.8;
+  }
+  90.5% {
+    opacity: 0.1;
+  }
+  92% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Lantern ---------- */
+.bx-lamp {
+  border-radius: 40%;
+  box-shadow: 0 0 3.2vmin color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: bx-flicker var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bx-flicker {
+  from {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+/* ---------- Cosmos: a tilted galaxy (flattened outside, turning inside) ---------- */
+.bx-galaxy {
+  left: 62%;
+  top: 26%;
+  width: 124vmin;
+  height: 124vmin;
+  margin: -62vmin 0 0 -62vmin;
+  transform: rotate(-24deg) scaleY(0.48);
+}
+.bx-galaxy-far {
+  left: 14%;
+  top: 76%;
+  width: 34vmin;
+  height: 34vmin;
+  margin: -17vmin 0 0 -17vmin;
+  transform: rotate(32deg) scaleY(0.4);
+  opacity: 0.55;
+}
+
+/* ---------- Deep Sea ---------- */
+.bx-ray {
+  top: -8%;
+  height: 95vh;
+  transform-origin: 50% 0;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent), transparent 85%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35% 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35% 65%, transparent);
+  will-change: transform;
+  animation: bx-ray var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bx-ray {
+  from {
+    transform: rotate(var(--r0));
+    opacity: 0.45;
+  }
+  to {
+    transform: rotate(var(--r1));
+    opacity: 1;
+  }
+}
+.bx-kelp {
+  bottom: 2%;
+  transform-origin: 50% 100%;
+  animation: bx-kelp var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bx-kelp {
+  from {
+    transform: rotate(var(--r0));
+  }
+  to {
+    transform: rotate(var(--r1));
+  }
+}
+.bx-jelly {
+  filter: drop-shadow(0 0 1.2vmin currentColor);
+  transform-origin: 50% 30%;
+  animation: bx-jelly var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bx-jelly {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(1.1, 0.86);
+  }
+  60% {
+    transform: scale(0.94, 1.06);
+  }
+}
+
+/* ---------- Circuit: a signal travelling along a trace (moved by script) ---------- */
+.bx-signal {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 8px var(--accent),
+    0 0 18px color-mix(in srgb, var(--accent) 50%, transparent);
+  will-change: transform, opacity;
+}
+
+/* ---------- neon glows (static: drawn once) ---------- */
+.bx-glow-1 {
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+.bx-glow-2 {
+  filter: drop-shadow(0 0 5px var(--accent-2));
+}
+
+/* ---------- Neon Blue ---------- */
+.bx-scan {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22vh;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 7%, transparent), transparent);
+  animation: bx-scan var(--d) linear infinite;
+}
+@keyframes bx-scan {
+  from {
+    transform: translateY(-25vh);
+  }
+  to {
+    transform: translateY(105vh);
+  }
+}
+.bx-trail {
+  left: 0;
+  height: 3px;
+  border-radius: 3px;
+  box-shadow: 0 0 10px var(--accent);
+  will-change: transform;
+  animation: bx-trail var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bx-trail {
+  from {
+    transform: translateX(var(--x0));
+  }
+  to {
+    transform: translateX(var(--x1));
+  }
+}
+
+/* ---------- Neon Orange: the ring thumps, the bars bounce ---------- */
+.bx-ring {
+  left: 50%;
+  top: 30%;
+  width: 52vmin;
+  height: 52vmin;
+  margin: -26vmin 0 0 -26vmin;
+  animation: bx-thump var(--d) ease-in-out infinite alternate;
+}
+@keyframes bx-thump {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+.bx-bar {
+  bottom: 0;
+  height: 36vh;
+  border-radius: 1vmin 1vmin 0 0;
+  background: linear-gradient(to top, var(--accent), color-mix(in srgb, var(--accent-2) 80%, transparent));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);
+  opacity: 0.4;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.3);
+  will-change: transform;
+}
+@keyframes bx-eq1 {
+  0% {
+    transform: scaleY(0.18);
+  }
+  30% {
+    transform: scaleY(0.62);
+  }
+  55% {
+    transform: scaleY(0.3);
+  }
+  80% {
+    transform: scaleY(0.84);
+  }
+  100% {
+    transform: scaleY(0.4);
+  }
+}
+@keyframes bx-eq2 {
+  0% {
+    transform: scaleY(0.5);
+  }
+  25% {
+    transform: scaleY(0.22);
+  }
+  60% {
+    transform: scaleY(0.95);
+  }
+  100% {
+    transform: scaleY(0.35);
+  }
+}
+@keyframes bx-eq3 {
+  0% {
+    transform: scaleY(0.3);
+  }
+  40% {
+    transform: scaleY(0.72);
+  }
+  70% {
+    transform: scaleY(0.45);
+  }
+  100% {
+    transform: scaleY(0.6);
+  }
+}
+@keyframes bx-eq4 {
+  0% {
+    transform: scaleY(0.12);
+  }
+  20% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(0.2);
+  }
+  85% {
+    transform: scaleY(0.68);
+  }
+  100% {
+    transform: scaleY(0.3);
+  }
+}
+
+/* ---------- Neon Yellow: laser beams turning on their emitters ---------- */
+.bx-beam {
+  width: 150vmax;
+  height: 2px;
+  margin-top: -1px;
+  transform-origin: 0 50%;
+  will-change: transform;
+  animation: bx-beam var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bx-beam {
+  from {
+    transform: rotate(var(--a0));
+  }
+  to {
+    transform: rotate(var(--a1));
+  }
+}
+.bx-emitter {
+  width: 3vmin;
+  height: 3vmin;
+  margin: -1.5vmin 0 0 -1.5vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--accent) 40%, transparent 70%);
+}
+
+/* Reduced motion: everything stays still; drifting things are spread out
+   (each at its own resting point) instead of bunched at the start line. */
+@media (prefers-reduced-motion: reduce) {
+  #bg .bx-fall {
+    transform: translateY(calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5)));
+  }
+  #bg .bx-flash {
+    opacity: 0;
+  }
+  #bg .bx-bar {
+    transform: scaleY(calc(0.15 + var(--rs, 0.5) * 0.6));
+  }
+  #bg .bx-beam {
+    transform: rotate(var(--a0));
+  }
+  #bg .bx-trail {
+    transform: translateX(var(--x0));
+  }
+}
+
+/* ======================= win effects (EXTRA_WINS) ======================= */
+.bx-wiggle {
+  width: 100%;
+  height: 100%;
+  animation: bx-wiggle var(--sd) ease-in-out infinite alternate;
+}
+.bx-wiggle > svg,
+.bx-crystal > svg,
+.bx-bloom > svg,
+.bx-sparkle > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-wiggle {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+/* Blossom: petals blown across, flowers bursting open */
+.bx-gust {
+  left: -8vw;
+  opacity: 0;
+  animation: bx-gust var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes bx-gust {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(118vw, var(--dy));
+    opacity: 0;
+  }
+}
+.bx-bloom {
+  opacity: 0;
+  animation: bx-bloom 2s ease-out var(--t) both;
+}
+@keyframes bx-bloom {
+  0% {
+    transform: scale(0) rotate(-50deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1) rotate(0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.15) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+/* Glacier: frost crystals growing; sparkles (also Neon Yellow) */
+.bx-crystal {
+  opacity: 0;
+  animation: bx-crystal 2.8s ease-out var(--t) both;
+}
+@keyframes bx-crystal {
+  0% {
+    transform: scale(0.1) rotate(-60deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  70% {
+    transform: scale(1) rotate(0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.06) rotate(4deg);
+    opacity: 0;
+  }
+}
+.bx-sparkle {
+  opacity: 0;
+  animation: bx-sparkle 0.9s ease-out var(--t) both;
+}
+@keyframes bx-sparkle {
+  0% {
+    transform: scale(0) rotate(0);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1) rotate(30deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+/* Sunflower: lit seeds (centred on their spot) and a burst of light */
+.bx-seed {
+  position: absolute;
+  width: 2.4vmin;
+  height: 2.4vmin;
+  margin: -1.2vmin 0 0 -1.2vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 15%, var(--accent-2) 55%);
+  box-shadow: 0 0 1.6vmin var(--accent-2);
+}
+.bx-sunburst {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
+  animation: bx-sunburst 4s ease-out both;
+}
+@keyframes bx-sunburst {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: scale(1.2);
+  }
+}
+
+/* Aurora: bright curtains rising, a corona overhead */
+.bx-surge {
+  inset: 0 0 35% 0;
+  transform-origin: 50% 0;
+  animation: bx-surge 4s ease-out both;
+}
+@keyframes bx-surge {
+  from {
+    transform: translateY(-6vh) scaleY(0.55);
+  }
+  to {
+    transform: translateY(0) scaleY(1.05);
+  }
+}
+.bx-corona {
+  left: 50%;
+  top: -10%;
+  width: 200vmax;
+  height: 200vmax;
+  margin-left: -100vmax;
+  margin-top: -100vmax;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--accent) 22%, transparent) 0deg 3deg,
+    transparent 3deg 9deg,
+    color-mix(in srgb, var(--accent-2) 16%, transparent) 9deg 11deg,
+    transparent 11deg 18deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, transparent 8%, #000 20%, transparent 55%);
+  mask-image: radial-gradient(closest-side, transparent 8%, #000 20%, transparent 55%);
+  animation: bx-corona 4s ease-in-out both;
+}
+@keyframes bx-corona {
+  from {
+    transform: rotate(-6deg) scale(0.9);
+  }
+  to {
+    transform: rotate(8deg) scale(1.05);
+  }
+}
+
+/* Storm: a strike (bolt + its flash) */
+.bx-strike {
+  inset: 0;
+  opacity: 0;
+  animation: bx-strike 1.3s ease-out var(--t) both;
+}
+.bx-bolt {
+  filter: drop-shadow(0 0 6px var(--accent-2)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.6));
+}
+@keyframes bx-strike {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  11% {
+    opacity: 0.2;
+  }
+  18% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Lantern: a release from the lake */
+.bx-warm {
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    color-mix(in srgb, var(--accent) 30%, transparent),
+    transparent 70%
+  );
+}
+.bx-launch {
+  top: 0;
+  opacity: 0;
+  animation: bx-launch var(--d) cubic-bezier(0.3, 0.2, 0.5, 1) var(--t) both;
+}
+@keyframes bx-launch {
+  0% {
+    transform: translateY(105vh);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-20vh);
+    opacity: 0.8;
+  }
+}
+
+/* Cosmos: hyperspace streaks from the middle */
+.bx-core {
+  left: 50%;
+  top: 46%;
+  width: 80vmin;
+  height: 80vmin;
+  margin: -40vmin 0 0 -40vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, #fff 55%, transparent),
+    color-mix(in srgb, var(--accent) 25%, transparent) 40%,
+    transparent
+  );
+  animation: bx-core 4s ease-in-out both;
+}
+@keyframes bx-core {
+  0% {
+    transform: scale(0.2);
+  }
+  50% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0.6);
+  }
+}
+.bx-warp {
+  left: 50%;
+  top: 46%;
+  width: 22vmin;
+  height: 2px;
+  margin-top: -1px;
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: bx-warp var(--d) cubic-bezier(0.55, 0, 1, 1) var(--t) both;
+}
+@keyframes bx-warp {
+  0% {
+    transform: rotate(var(--a)) translateX(3vmin) scaleX(0.2);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(85vmax) scaleX(2.4);
+    opacity: 0.2;
+  }
+}
+
+/* Deep Sea: schools of fish swimming by in a wave */
+.bx-swim {
+  left: -40vw;
+  opacity: 0;
+  animation: bx-swim var(--d) ease-in-out var(--t) both;
+}
+.bx-swim-back {
+  left: auto;
+  right: -40vw;
+  animation-name: bx-swim-back;
+}
+.bx-swim-back svg {
+  transform: scaleX(-1);
+}
+@keyframes bx-swim {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(60vw, -4vh);
+  }
+  65% {
+    transform: translate(105vw, 3vh);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(170vw, -2vh);
+    opacity: 0;
+  }
+}
+@keyframes bx-swim-back {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  40% {
+    transform: translate(-60vw, 3vh);
+  }
+  70% {
+    transform: translate(-110vw, -3vh);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-170vw, 0);
+    opacity: 0;
+  }
+}
+
+/* Circuit: the chip powers up */
+.bx-chipglow {
+  width: 60vmin;
+  height: 60vmin;
+  margin: -30vmin 0 0 -30vmin;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+  animation: bx-chipglow 0.8s ease-in-out infinite alternate;
+}
+@keyframes bx-chipglow {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+/* Neon Blue: a window lighting up; searchlights from the rooftops */
+.bx-window {
+  position: absolute;
+  width: 6px;
+  height: 8px;
+  background: var(--accent-2);
+  box-shadow: 0 0 6px var(--accent-2);
+}
+.bx-search {
+  bottom: 22%;
+  width: 26vmin;
+  height: 80vh;
+  margin-left: -13vmin;
+  transform-origin: 50% 100%;
+  clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0);
+  animation: bx-search var(--d) ease-in-out infinite alternate;
+}
+@keyframes bx-search {
+  from {
+    transform: rotate(-32deg);
+  }
+  to {
+    transform: rotate(32deg);
+  }
+}
+
+/* Neon Orange: the ring booms */
+.bx-boom {
+  left: 50%;
+  top: 30%;
+  width: 90vmin;
+  height: 90vmin;
+  margin: -45vmin 0 0 -45vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent-2) 45%, transparent),
+    color-mix(in srgb, var(--accent) 20%, transparent) 50%,
+    transparent
+  );
+  animation: bx-boom 0.84s ease-out infinite;
+}
+@keyframes bx-boom {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Neon Yellow: a fan of beams from the stage sweeping in time */
+.bx-fan {
+  left: 50%;
+  top: 100%;
+  width: 150vmax;
+  height: 3px;
+  margin-top: -1.5px;
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: bx-fan 4s ease-in-out both;
+}
+@keyframes bx-fan {
+  0% {
+    transform: rotate(calc(var(--a) - 22deg));
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  32% {
+    transform: rotate(calc(var(--a) + 22deg));
+  }
+  56% {
+    transform: rotate(calc(var(--a) - 22deg));
+  }
+  80% {
+    transform: rotate(calc(var(--a) + 22deg));
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotate(var(--a));
+    opacity: 0;
+  }
+}

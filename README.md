@@ -42,14 +42,18 @@ python3 -m http.server
 index.html            all screens (menu, play, scores, dictionary, options, name)
 css/style.css         flat styling; colors come from CSS variables
 css/backgrounds.css   animations for the theme backgrounds
+css/backgrounds-extra.css   the same for the 12 unlockable themes
 js/
   app.js              screens/routing, menu, scores, dictionary, options
   game.js             a level in play: timer, hints, bonus words, saving progress
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 18 color schemes
+  themes.js           the 30 color schemes (12 unlocked with theme tokens)
+  unlocks.js          theme tokens: earned by completing levels, spent on themes
   backgrounds.js      an animated geometric background for each theme (CSS + SVG)
+  backgrounds-extra.js  backgrounds and win effects of the 12 unlockable themes
+  bg-kit.js           shared helpers for both background files
   levels.js           loads data/levels/
   dictionary.js       loads data/words/
   scores.js           local scores per level
@@ -200,9 +204,21 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 
 ## Other pages
 
-- **Themes**: 18 color schemes — 3 light, 6 semi-dark, 6 dark, and High contrast,
-  Monochrome and Neon — in `js/themes.js`. New players start on Midnight
+- **Themes**: 30 color schemes — 6 light, 9 semi-dark, 9 dark, and High
+  contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
+  `js/themes.js`. 12 of them (marked `premium`, the last three in each group)
+  are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Aurora,
+  Storm, Lantern, Cosmos, Deep Sea, Circuit and the three new Neons. Each has
+  its own background and win effect (`js/backgrounds-extra.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
+- **Theme tokens** (`js/unlocks.js`): one after 10 levels completed, then one
+  every 20 levels (30, 50, 70...), up to 12. Locked themes show a lock in
+  Options; tapping one tries it out (with its win effect) and offers to unlock
+  it with a token. Tokens and unlocked themes are kept through a reset and are
+  part of backups. A Google Play build can later unlock them all with an in-app
+  purchase instead. **Debug mode**: type `CONFIG.DEBUG_CODE` (`8675309`) into the
+  Player ID box in Options for 1000 test tokens; type it again to turn it off
+  (themes unlocked in debug mode lock again).
 - **Backgrounds**: every theme except High contrast and Monochrome has its own
   slowly moving geometric background (floating circles, waves, orbits, a
   honeycomb, boho arches, isometric cubes, a starfield, a blueprint grid, pine ridges with
