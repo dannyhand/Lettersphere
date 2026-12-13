@@ -11,7 +11,8 @@ function numbers(saved, defaults) {
   return out;
 }
 
-/** Levels whose light-bulb word has paid out its free hint (once per level, ever). */
+/** Light-bulb words that have paid out their free hint (once each, ever):
+ *  "120" = level 120's first bulb, "120#2" its second. */
 export const Bulbs = {
   claimed(levelKey) {
     return Store.get('bulbs', []).includes(String(levelKey));

@@ -285,6 +285,8 @@ $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 
 /** Called the moment a level is solved (before the win card animates in). */
 function unlockAfter(level) {
+  // the background celebrates for a few seconds (if it's on and this theme has one)
+  Background.celebrate(getTheme(Settings.get('theme')).id);
   // counts toward the daily streak only when it's that day's puzzle, played on the day
   if (level.daily && level.live) Daily.markDone(level.daily);
   const n = level.level;

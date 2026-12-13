@@ -73,6 +73,8 @@ export const CONFIG = {
   // Puzzles with this many letters or more have one light-bulb word: finding it
   // gives a free hint (once per level).
   BULB_MIN_LETTERS: 6,
+  // ...and puzzles with this many words or more have a second one.
+  BULB2_MIN_WORDS: 8,
 
   POINTS_PER_FREE_HINT: 10,
 
