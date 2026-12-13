@@ -57,7 +57,7 @@ export const Scores = {
     all[level] = list;
     cache = all;
     Store.set(KEY, all);
-    Leaderboard.submit({ level, ...entry });
+    Leaderboard.submit(level, entry); // online only; local scores are kept either way
     return list.indexOf(entry); // 0 = new best
   },
 

@@ -297,9 +297,71 @@ for a 6-letter level). The Dictionary page loads the full list on first open.
 All in `js/config.js` → `FEATURES`:
 
 - `audio` — drop `.wav` files in `audio/` (see `audio/README.md`)
-- `onlineLeaderboard` — set `ENDPOINT` in `js/leaderboard.js`
 
-(`definitions` and `dailyPuzzle` are on.)
+(`definitions`, `dailyPuzzle` and `onlineLeaderboard` are on.)
+
+## Online leaderboard
+
+On the **Scores** page, opening a level shows its online **Top 10** (each
+player has one score per level) and **Your score** (with your rank, even outside
+the top 10). Offline, or if the server can't be reached, it shows this device's
+best instead.
+
+- A finished level is sent straight away **only if the game is online** at that
+  moment; nothing is saved up to send later.
+- Scores belong to the **player ID** (Options), so players with the same name
+  stay apart; the **name** is what's shown, and renaming updates all of a
+  player's rows. Names get the same 12-character limit and word filter as in
+  the game (checked again on the server).
+- **IDs stay private:** the server stores only a keyed hash (HMAC-SHA256) of
+  each ID and never sends IDs back; a player's own rows come marked `"me": true`.
+  So looking at the page source or network traffic shows names only.
+- Server checks: valid ID and level, 0–12 stars, a plausible time, no Daily
+  Puzzles from the future, at most 40 submits per IP per 10 minutes.
+- **One score per player per level.** It's added when the level is first beaten
+  and replaced only by a better result. Ranking: most stars, then fastest time,
+  then fewest hints.
+
+It's one PHP file, `api/leaderboard.php`, and an SQLite database. Both websites
+call their own copy (`api/leaderboard.php` next to `index.html`, so no address
+is needed in the code) and both copies use the same database, so there's one
+shared leaderboard. The Android app calls `CONFIG.LEADERBOARD_APP_URL`
+(`https://lettersphere.net/api/leaderboard.php`).
+
+### Server setup (Debian + Apache, once)
+
+```bash
+# 1. PHP with SQLite for Apache (skip what's already there: php -v, apache2ctl -M | grep php)
+sudo apt install php libapache2-mod-php php-sqlite3
+sudo systemctl restart apache2
+
+# 2. A folder outside the websites for the database and the hashing key,
+#    writable by Apache. Both sites share it.
+sudo mkdir -p /var/lib/lettersphere
+sudo chown www-data:www-data /var/lib/lettersphere
+sudo chmod 750 /var/lib/lettersphere
+```
+
+3. Deploy the game as usual to both sites (the web zip includes `api/`), e.g.
+   `/var/www/html/lettersphere/` and the lettersphere.net folder (run
+   `tools/set-site-url.sh` there as before).
+4. Check each site (should answer `{"top":[],"mine":[],"players":0}`):
+
+   ```bash
+   curl -X POST https://lettersphere.net/api/leaderboard.php \
+        -d '{"action":"top","id":"1234567890","level":"1"}'
+   curl -X POST https://dannyhand.us/lettersphere/api/leaderboard.php \
+        -d '{"action":"top","id":"1234567890","level":"1"}'
+   ```
+
+The first request creates `/var/lib/lettersphere/leaderboard.sqlite` and
+`/var/lib/lettersphere/secret` (the hashing key). **Back up both together**:
+without `secret`, existing scores can't be matched to their players any more.
+To keep the data elsewhere, add `SetEnv LETTERSPHERE_DATA /path` to both
+vhosts. `api/.htaccess` only lets `leaderboard.php` be served from that folder
+(it needs `AllowOverride All` or at least `AuthConfig Options` for the folder;
+the script works without it too). If PHP errors show up, they're in Apache's
+error log (`/var/log/apache2/error.log`), prefixed `Lettersphere leaderboard:`.
 
 ## Install, offline and link previews (PWA)
 
