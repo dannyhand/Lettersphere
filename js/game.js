@@ -568,7 +568,7 @@ export class Game {
     clearTimeout(this.previewTimer);
     const timeMs = Math.round(this.state.elapsedMs);
     const entry = {
-      name: safeName(Store.get('playerName', '')),
+      name: safeName(Store.get('playerName', '').slice(0, CONFIG.MAX_NAME)),
       timeMs,
       hints: this.state.hints,
       freeHints: this.state.freeHints,

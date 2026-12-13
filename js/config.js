@@ -76,6 +76,10 @@ export const CONFIG = {
   // ...and puzzles with this many words or more have a second one.
   BULB2_MIN_WORDS: 9,
 
+  // Longest player name (characters). Longer saved names (from before, or a
+  // backup) are cut to this wherever they're shown or saved with a score.
+  MAX_NAME: 12,
+
   POINTS_PER_FREE_HINT: 10,
 
   // Feature switches for things that have structure in place but aren't live yet.

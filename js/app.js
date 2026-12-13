@@ -579,7 +579,7 @@ function renderMenu() {
   const n = currentLevel();
   const total = Levels.total();
   $('menu-level-label').textContent = total && n > total ? 'All levels complete' : `Level ${n}`;
-  const name = Store.get('playerName', '');
+  const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
   $('menu-player-label').textContent = name && !isNameBlocked(name) ? name : 'Player';
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
   $('menu-daily').hidden = !Daily.enabled;
@@ -602,11 +602,11 @@ function renderMenu() {
 
 // ---------------- player name ----------------
 function renderName() {
-  $('name-input').value = Store.get('playerName', '') || '';
+  $('name-input').value = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
 }
 $('name-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const name = $('name-input').value.trim().slice(0, 20);
+  const name = $('name-input').value.trim().slice(0, CONFIG.MAX_NAME);
   if (isNameBlocked(name)) {
     toast('Please choose a different name');
     $('name-input').select();
