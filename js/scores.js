@@ -57,7 +57,12 @@ export const Scores = {
     all[level] = list;
     cache = all;
     Store.set(KEY, all);
-    Leaderboard.submit(level, entry); // online only; local scores are kept either way
+    // online only; local scores are kept either way
+    Leaderboard.submit(level, entry, {
+      stars: this.totalStars(),
+      levels: this.levelsDone(),
+      highest: this.highestLevel(),
+    });
     return list.indexOf(entry); // 0 = new best
   },
 
@@ -71,6 +76,16 @@ export const Scores = {
       if (Number.isNaN(nb)) return -1;
       return na - nb;
     });
+  },
+
+  /** How many numbered levels have a score. */
+  levelsDone() {
+    return Object.keys(this.all()).filter((k) => !Number.isNaN(Number(k))).length;
+  },
+
+  /** The highest numbered level with a score (0 if none). */
+  highestLevel() {
+    return Math.max(0, ...Object.keys(this.all()).map(Number).filter(Number.isInteger));
   },
 
   /** Sum of each numbered level's best stars. */

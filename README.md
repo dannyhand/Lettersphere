@@ -197,8 +197,8 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 ## Other pages
 
 - **Themes**: 18 color schemes — 3 light, 6 semi-dark, 6 dark, and High contrast,
-  Monochrome and Neon — in `js/themes.js`. New players start on Dusk (players
-  from before v0.3.2 who never picked one keep Daylight).
+  Monochrome and Neon — in `js/themes.js`. New players start on Midnight
+  (players from before v0.3.2 who never picked one keep Daylight).
 - **Backgrounds**: every theme except High contrast and Monochrome has its own
   slowly moving geometric background (floating circles, waves, orbits, a
   honeycomb, boho arches, isometric cubes, a starfield, a blueprint grid, pine ridges with
@@ -307,6 +307,16 @@ player has one score per level) and **Your score** (with your rank, even outside
 the top 10). Offline, or if the server can't be reached, it shows this device's
 best instead.
 
+- The Scores page lists **every level** (1 to 1500), beaten or not, so any
+  level's leaderboard can be checked; **↑** at the top right scrolls back to
+  the top.
+- The **Stars** card at the top of the Scores page ranks players by total
+  stars on the numbered levels (Daily Puzzles don't count), with each player's
+  highest level beside it: 25 at a time, **Show more** for the next 25, down to
+  500th place, and your own place always shown. Each win also sends the game's
+  star total, so levels beaten before the leaderboard existed count too. The
+  server keeps a player's highest total, so a second device with less progress
+  doesn't lower it.
 - A finished level is sent straight away **only if the game is online** at that
   moment; nothing is saved up to send later.
 - Scores belong to the **player ID** (Options), so players with the same name
@@ -318,6 +328,8 @@ best instead.
   So looking at the page source or network traffic shows names only.
 - Server checks: valid ID and level, 0–12 stars, a plausible time, no Daily
   Puzzles from the future, at most 120 submits per IP address per 10 minutes.
+- Each score also keeps the player's **color theme** as a two-digit code
+  (`THEME_CODES` in `js/themes.js`), stored but never shown.
 - **One score per player per level.** It's added when the level is first beaten
   and replaced only by a better result. Ranking: most stars, then fastest time,
   then fewest hints.

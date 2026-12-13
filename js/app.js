@@ -738,7 +738,7 @@ async function showLeaderboard(box, key, local) {
   } catch {
     box.replaceChildren(
       label('Your score'),
-      lbTable(localRows),
+      localRows.length ? lbTable(localRows) : note('Not beaten yet.'),
       note(
         Leaderboard.enabled
           ? "Can't reach the leaderboard right now — these are this device's scores."
@@ -751,6 +751,7 @@ async function showLeaderboard(box, key, local) {
   parts.push(data.top.length ? lbTable(data.top) : note('No online scores yet — be the first!'));
   parts.push(label('Your score'));
   if (data.mine.length) parts.push(lbTable(data.mine));
+  else if (!localRows.length) parts.push(note('Not beaten yet.'));
   else
     parts.push(
       lbTable(localRows),
@@ -759,28 +760,166 @@ async function showLeaderboard(box, key, local) {
   box.replaceChildren(...parts);
 }
 
+const STARS_MAX = 500; // places the star totals go down to
+
+/** Rows for the star totals table: rank, name, stars, highest level. */
+function starRows(tbody, rows) {
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    if (r.me) tr.className = 'me';
+    [r.rank ?? '', r.name, r.stars, r.highest || '–'].forEach((v, ci) => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      if (ci === 1) td.className = 'name';
+      if (ci === 2) td.className = 'stars-cell';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+}
+
+function starTable(rows) {
+  const table = document.createElement('table');
+  table.className = 'score-table';
+  table.innerHTML =
+    '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Level</th></tr></thead><tbody></tbody>';
+  starRows(table.tBodies[0], rows);
+  return table;
+}
+
+/**
+ * The "Stars" card at the top of the Scores page: everyone's total stars on
+ * the numbered levels, 25 at a time ("Show more", down to 500th place), and
+ * this player's own place always shown.
+ */
+function starsCard(chevron) {
+  const card = document.createElement('div');
+  card.className = 'card score-card stars-card';
+  const head = document.createElement('button');
+  head.className = 'score-head';
+  head.innerHTML = `<span class="lvl">Stars</span><span class="head-stars">${starSvg()}<b></b></span><span class="best"></span>${chevron}`;
+  head.querySelector('b').textContent = Scores.totalStars().toLocaleString();
+  const body = document.createElement('div');
+  body.className = 'score-body';
+  const box = document.createElement('div');
+  box.className = 'lb';
+  body.appendChild(box);
+
+  const label = (text) => {
+    const p = document.createElement('p');
+    p.className = 'label lb-label';
+    p.textContent = text;
+    return p;
+  };
+  const note = (text) => {
+    const p = document.createElement('p');
+    p.className = 'muted small lb-note';
+    p.textContent = text;
+    return p;
+  };
+  const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
+  const localRow = () => [
+    {
+      name: name && !isNameBlocked(name) ? name : 'Player',
+      stars: Scores.totalStars(),
+      highest: Scores.highestLevel(),
+      me: true,
+    },
+  ];
+
+  let opened = 0; // each opening starts over; an older one's replies are dropped
+  async function load() {
+    const ticket = ++opened;
+    box.replaceChildren(note('Loading the leaderboard…'));
+    let data;
+    try {
+      data = await Leaderboard.stars(0);
+    } catch {
+      if (ticket !== opened) return;
+      box.replaceChildren(
+        label('Your stars'),
+        starTable(localRow()),
+        note(
+          Leaderboard.enabled
+            ? "Can't reach the leaderboard right now — these are this device's stars."
+            : "These are this device's stars."
+        )
+      );
+      return;
+    }
+    if (ticket !== opened) return;
+    const parts = [label('Your place')];
+    if (data.mine.length) parts.push(starTable(data.mine));
+    else
+      parts.push(
+        starTable(localRow()),
+        note('Not on the leaderboard yet: your stars are sent when you finish a level online.')
+      );
+    const players = data.players;
+    parts.push(label(`Most stars · ${players} player${players === 1 ? '' : 's'}`));
+    if (!data.top.length) {
+      parts.push(note('No online scores yet — be the first!'));
+      box.replaceChildren(...parts);
+      return;
+    }
+    const table = starTable(data.top);
+    let shown = data.top.length;
+    const more = document.createElement('button');
+    more.className = 'btn';
+    more.textContent = 'Show more';
+    const last = Math.min(players, STARS_MAX);
+    more.hidden = shown >= last;
+    more.addEventListener('click', async () => {
+      more.disabled = true;
+      more.textContent = 'Loading…';
+      try {
+        const next = await Leaderboard.stars(shown);
+        if (ticket !== opened) return;
+        starRows(table.tBodies[0], next.top);
+        shown += next.top.length;
+        more.hidden = !next.top.length || shown >= Math.min(next.players, STARS_MAX);
+        more.textContent = 'Show more';
+      } catch {
+        more.textContent = "Can't load more — tap to try again";
+      }
+      more.disabled = false;
+    });
+    parts.push(table, more);
+    box.replaceChildren(...parts);
+  }
+
+  head.addEventListener('click', () => {
+    card.classList.toggle('open');
+    if (card.classList.contains('open')) load();
+    else opened++;
+  });
+  card.append(head, body);
+  return card;
+}
+
 async function renderScores() {
   const wrap = $('scores-list');
   wrap.innerHTML = '';
-  const levels = Scores.levels();
-  if (!levels.length) {
-    wrap.innerHTML =
-      '<div class="empty muted">No scores yet. Finish a level to see your stars and time here.</div>';
-    return;
-  }
   const chevron = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+  if (Leaderboard.enabled) wrap.appendChild(starsCard(chevron));
+  // Every level, beaten or not (so its leaderboard can be looked at), then the
+  // Daily Puzzles that have been played.
+  const levels = [];
+  for (let n = 1; n <= Levels.total(); n++) levels.push(String(n));
+  levels.push(...Scores.levels().filter((k) => k.startsWith('daily-')));
+  const frag = document.createDocumentFragment();
   for (const key of levels) {
     const list = Scores.forLevel(key);
     const isDaily = key.startsWith('daily-');
     const card = document.createElement('div');
-    card.className = 'card score-card';
+    card.className = list.length ? 'card score-card' : 'card score-card unbeaten';
 
     const best = Scores.bestStars(key);
     const head = document.createElement('button');
     head.className = 'score-head';
     head.innerHTML = `<span class="lvl"></span><span class="head-stars">${starSvg()}<b>${best ?? '–'}</b></span><span class="best"></span>${chevron}`;
     head.querySelector('.lvl').textContent = isDaily ? `Daily ${key.slice(6)}` : `Level ${key}`;
-    head.querySelector('.best').textContent = formatTime(Scores.fastest(key));
+    head.querySelector('.best').textContent = list.length ? formatTime(Scores.fastest(key)) : '–';
 
     // The table, share and replay buttons are built the first time a card is
     // opened: with hundreds of levels done, building them all up front was slow.
@@ -792,11 +931,13 @@ async function renderScores() {
     lb.className = 'lb';
     const fill = () => {
       body.appendChild(lb);
-      const shareBtn = document.createElement('button');
-      shareBtn.className = 'btn';
-      shareBtn.textContent = 'Share best result';
-      shareBtn.addEventListener('click', () => share(shareText(key, list[0])));
-      body.appendChild(shareBtn);
+      if (list.length) {
+        const shareBtn = document.createElement('button');
+        shareBtn.className = 'btn';
+        shareBtn.textContent = 'Share best result';
+        shareBtn.addEventListener('click', () => share(shareText(key, list[0])));
+        body.appendChild(shareBtn);
+      }
 
       if (!isDaily) {
         const tiers = document.createElement('div');
@@ -809,11 +950,14 @@ async function renderScores() {
             if (lvl) tiers.querySelector('.tier-list').innerHTML = tierChips(lvl);
           });
 
-        const replay = document.createElement('button');
-        replay.className = 'btn';
-        replay.textContent = `Replay level ${key}`;
-        replay.addEventListener('click', () => playLevel(Number(key)));
-        body.appendChild(replay);
+        // Replay a beaten level, or play one that's open but not beaten yet
+        if (list.length || Number(key) <= unlockedLevel()) {
+          const replay = document.createElement('button');
+          replay.className = 'btn';
+          replay.textContent = `${list.length ? 'Replay' : 'Play'} level ${key}`;
+          replay.addEventListener('click', () => playLevel(Number(key)));
+          body.appendChild(replay);
+        }
       }
     };
     head.addEventListener('click', () => {
@@ -822,9 +966,12 @@ async function renderScores() {
       if (card.classList.contains('open')) showLeaderboard(lb, key, list);
     });
     card.append(head, body);
-    wrap.appendChild(card);
+    frag.appendChild(card);
   }
+  wrap.appendChild(frag);
 }
+
+$('scores-top').addEventListener('click', () => $('scores-list').scrollTo({ top: 0, behavior: 'smooth' }));
 
 // ---------------- stats ----------------
 function renderStats() {
@@ -1264,12 +1411,12 @@ $('import-file').addEventListener('change', async (e) => {
 });
 
 // ---------------- boot ----------------
-// v0.3.2 changed the default theme from Daylight to Dusk. Pin the theme on
-// first run so it's only new players who start on Dusk: anyone who already
-// played without ever picking a theme keeps Daylight.
+// The default theme is Midnight (Dusk from v0.3.2, Daylight before that).
+// Settings pin the theme on first run, so only new players start on Midnight:
+// anyone who already played without ever picking a theme keeps Daylight.
 if (!('theme' in Store.get('settings', {}))) {
   const played = ['currentLevel', 'progress', 'stats', 'found'].some((k) => Store.get(k, null) !== null);
-  Settings.set('theme', played ? 'daylight' : 'dusk');
+  Settings.set('theme', played ? 'daylight' : 'midnight');
 }
 applyTheme(Settings.get('theme'));
 drawBackground();

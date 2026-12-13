@@ -265,9 +265,36 @@ export const THEMES = [
   }),
 ];
 
+// Two-digit code for each theme, sent with leaderboard scores (not shown
+// anywhere; might be useful later). Fixed numbers: never reuse or change one.
+const THEME_CODES = {
+  daylight: '01',
+  mint: '02',
+  coral: '03',
+  dusk: '04',
+  sage: '05',
+  clay: '06',
+  lilac: '07',
+  lagoon: '08',
+  stone: '09',
+  midnight: '10',
+  graphite: '11',
+  plum: '12',
+  forest: '13',
+  ember: '14',
+  noir: '15',
+  contrast: '16',
+  mono: '17',
+  neon: '18',
+};
+/** The theme's two-digit code ('00' if it has none). */
+export function themeCode(id) {
+  return THEME_CODES[getTheme(id).id] ?? '00';
+}
+
 export function getTheme(id) {
-  // unknown id (e.g. a theme removed in an update): the default, Dusk
-  return THEMES.find((t) => t.id === id) || THEMES.find((t) => t.id === 'dusk');
+  // unknown id (e.g. a theme removed in an update): the default, Midnight
+  return THEMES.find((t) => t.id === id) || THEMES.find((t) => t.id === 'midnight');
 }
 
 export function applyTheme(id) {

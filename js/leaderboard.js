@@ -9,10 +9,11 @@
 //   without any address in the code. The Android app has no server of its own,
 //   so it calls CONFIG.LEADERBOARD_APP_URL.
 import { CONFIG } from './config.js';
-import { Store } from './storage.js';
+import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
 import { playerId } from './progress.js';
 import { isNameBlocked } from './name-filter.js';
+import { themeCode } from './themes.js';
 
 const URL_ = Native.isApp ? CONFIG.LEADERBOARD_APP_URL : 'api/leaderboard.php';
 
@@ -53,13 +54,22 @@ async function call(body) {
 // for it, so the new score is already in the list.
 let sending = Promise.resolve();
 
+/** A real leaderboard reply (a server without PHP sends the script back as text). */
+function checked(data) {
+  if (!Array.isArray(data.top) || !Array.isArray(data.mine)) throw new Error('bad reply');
+  return data;
+}
+
 export const Leaderboard = {
   get enabled() {
     return CONFIG.FEATURES.onlineLeaderboard;
   },
 
-  /** Send a finished level (level key: "12" or "daily-2026-12-13"). Online only, no retry. */
-  async submit(level, entry) {
+  /**
+   * Send a finished level (level key: "12" or "daily-2026-12-13") and the
+   * player's totals ({ stars, levels, highest }). Online only, no retry.
+   */
+  async submit(level, entry, totals = null) {
     if (!this.enabled || navigator.onLine === false) return false;
     const sent = call({
       action: 'submit',
@@ -69,6 +79,9 @@ export const Leaderboard = {
       timeMs: Math.min(Math.max(0, Math.round(entry.timeMs) || 0), MAX_TIME_MS),
       hints: entry.hints || 0, // hints that cost a star (free ones don't count)
       bonus: entry.bonus || 0,
+      theme: themeCode(Settings.get('theme')), // kept with the score, not shown
+      // the Stars leaderboard: this device's stars and levels on the numbered levels
+      ...(totals && { totalStars: totals.stars, levelsDone: totals.levels, highestLevel: totals.highest }),
     }).then(
       () => true,
       () => false
@@ -86,9 +99,14 @@ export const Leaderboard = {
     if (navigator.onLine === false) throw new Error('offline');
     await sending;
     // the name goes along so a rename shows straight away, without a new win
-    const data = await call({ action: 'top', level: String(level), name: shownName() });
-    // e.g. a server without PHP sends the script back as text
-    if (!Array.isArray(data.top) || !Array.isArray(data.mine)) throw new Error('bad reply');
-    return data;
+    return checked(await call({ action: 'top', level: String(level), name: shownName() }));
+  },
+
+  /** Most stars on the numbered levels: 25 places from `offset` (up to 500), plus this player's. */
+  async stars(offset = 0) {
+    if (!this.enabled) throw new Error('off');
+    if (navigator.onLine === false) throw new Error('offline');
+    await sending;
+    return checked(await call({ action: 'stars', offset, name: shownName() }));
   },
 };
