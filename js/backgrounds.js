@@ -503,7 +503,7 @@ const DESIGNS = {
       rows += el('bg-neon-row', {
         '--d': `${ROWS * STEP}s`,
         '--delay': `${-i * STEP}s`,
-        '--y': `${fx(100 / (8 - (7 * i) / ROWS))}%`, // where it rests if motion is reduced
+        '--y': `${fx(100 / (8 - (7 * i) / ROWS))}cqh`, // where it rests if motion is reduced
       });
     }
     return (

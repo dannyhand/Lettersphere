@@ -93,7 +93,14 @@ svg.star-solid {
 }
 .screen.active {
   display: flex;
-  animation: fade 0.18s ease;
+  /* A small slide, no fade: fading from transparent let the animated
+     background flash through for a few frames on every screen change. */
+  animation: screen-in 0.18s ease-out;
+}
+@keyframes screen-in {
+  from {
+    transform: translateY(8px);
+  }
 }
 @keyframes fade {
   from {

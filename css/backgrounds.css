@@ -349,20 +349,25 @@
   top: 57%;
   bottom: 0;
   overflow: hidden;
+  container-type: size; /* lets the grid lines move in cqh (% of this box's height) */
   background: linear-gradient(var(--bg), color-mix(in srgb, #ff2bd6 12%, var(--bg)));
   /* the grid fades in below the horizon */
   -webkit-mask-image: linear-gradient(transparent 12%, #000 45%);
   mask-image: linear-gradient(transparent 12%, #000 45%);
 }
-/* Cross lines rolling toward you. Each row is a full-height box whose top edge
-   draws the line; moving the box down by y% puts the line y% down the floor.
+/* Cross lines rolling toward you. Each row is a line moved y% (cqh) down the floor.
    In perspective a line at depth d sits at 100/d % (d = 8 at the horizon end,
    d = 1 at the bottom of the screen), so the keyframes below follow
    y = 100 / (8 - 7t): slow far away, faster as it comes close. 20 rows share
    one 120s animation, each 6s behind the next, so they stay evenly spaced. */
 .bg-neon-row {
+  /* a thin line (not a full-height box), moved down by % of the floor's
+     height using container units, so each moving layer stays tiny */
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
   border-top: 1.5px solid rgba(33, 230, 255, 0.3);
   transform: translateY(var(--y));
   will-change: transform;
@@ -370,85 +375,85 @@
 }
 @keyframes bg-row {
   0% {
-    transform: translateY(12.5%);
+    transform: translateY(12.5cqh);
   }
   5% {
-    transform: translateY(13.07%);
+    transform: translateY(13.07cqh);
   }
   10% {
-    transform: translateY(13.7%);
+    transform: translateY(13.7cqh);
   }
   15% {
-    transform: translateY(14.39%);
+    transform: translateY(14.39cqh);
   }
   20% {
-    transform: translateY(15.15%);
+    transform: translateY(15.15cqh);
   }
   25% {
-    transform: translateY(16%);
+    transform: translateY(16cqh);
   }
   30% {
-    transform: translateY(16.95%);
+    transform: translateY(16.95cqh);
   }
   35% {
-    transform: translateY(18.02%);
+    transform: translateY(18.02cqh);
   }
   40% {
-    transform: translateY(19.23%);
+    transform: translateY(19.23cqh);
   }
   45% {
-    transform: translateY(20.62%);
+    transform: translateY(20.62cqh);
   }
   50% {
-    transform: translateY(22.22%);
+    transform: translateY(22.22cqh);
   }
   55% {
-    transform: translateY(24.1%);
+    transform: translateY(24.1cqh);
   }
   60% {
-    transform: translateY(26.32%);
+    transform: translateY(26.32cqh);
   }
   65% {
-    transform: translateY(28.99%);
+    transform: translateY(28.99cqh);
   }
   70% {
-    transform: translateY(32.26%);
+    transform: translateY(32.26cqh);
   }
   75% {
-    transform: translateY(36.36%);
+    transform: translateY(36.36cqh);
   }
   80% {
-    transform: translateY(41.67%);
+    transform: translateY(41.67cqh);
   }
   82% {
-    transform: translateY(44.25%);
+    transform: translateY(44.25cqh);
   }
   84% {
-    transform: translateY(47.17%);
+    transform: translateY(47.17cqh);
   }
   86% {
-    transform: translateY(50.51%);
+    transform: translateY(50.51cqh);
   }
   88% {
-    transform: translateY(54.35%);
+    transform: translateY(54.35cqh);
   }
   90% {
-    transform: translateY(58.82%);
+    transform: translateY(58.82cqh);
   }
   92% {
-    transform: translateY(64.1%);
+    transform: translateY(64.1cqh);
   }
   94% {
-    transform: translateY(70.42%);
+    transform: translateY(70.42cqh);
   }
   96% {
-    transform: translateY(78.12%);
+    transform: translateY(78.12cqh);
   }
   98% {
-    transform: translateY(87.72%);
+    transform: translateY(87.72cqh);
   }
   100% {
-    transform: translateY(100%);
+    transform: translateY(100cqh);
   }
 }
 
