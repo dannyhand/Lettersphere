@@ -293,6 +293,17 @@ body.no-shadows .logo-mark {
   flex-direction: column;
   gap: 12px;
 }
+/* Options: while a theme's win effect is being shown off, the cards themselves
+   fade to see-through (only the card; everything on it stays solid) */
+[data-screen='options'] .card {
+  transition:
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+[data-screen='options'].see-through .card {
+  background-color: transparent;
+  box-shadow: none;
+}
 .card h2,
 .card h3 {
   margin: 0;
@@ -400,7 +411,8 @@ body.no-shadows .logo-mark {
   font-variant-numeric: tabular-nums;
   min-width: 1ch;
 }
-.stat.bump {
+.stat.bump,
+.round-btn.bump {
   animation: bump 0.35s ease;
 }
 @keyframes bump {
@@ -808,6 +820,31 @@ body.no-shadows .logo-mark {
   margin: -6px 0 0;
   color: var(--muted);
   font-weight: 700;
+}
+/* while the win effect plays (js: unlockAfter) */
+#win-overlay {
+  transition: background-color 0.6s ease;
+}
+#win-overlay .win-card {
+  transition:
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+#win-overlay.see-through {
+  background-color: transparent;
+}
+#win-overlay.see-through .win-card {
+  background-color: transparent;
+  box-shadow: none;
+}
+/* ...and the game behind it steps aside too, so the card floats over just the
+   background (as in Options). It comes back when the card turns solid again,
+   or straight away if the card is closed (View, Retry, Next). */
+.screen[data-screen='play'] :is(.stats, .board-area, .controls) {
+  transition: opacity 0.6s ease;
+}
+.screen[data-screen='play']:has(#win-overlay.see-through:not([hidden])) :is(.stats, .board-area, .controls) {
+  opacity: 0;
 }
 .win-stats {
   display: grid;
@@ -1952,4 +1989,198 @@ body.no-shadows .logo-mark {
 }
 #confirm-overlay {
   z-index: 30;
+}
+
+/* ---------- daily puzzle: pick a day ---------- */
+/* "Daily puzzle" title is tappable (opens the calendar) */
+#play-level-label.pickable {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 2px 6px;
+}
+#play-level-label.pickable::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: -4px 0 0 6px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#play-level-label.pickable:focus-visible {
+  outline: 2px solid var(--accent);
+}
+/* calendar button hangs just below the Restart button */
+.restart-wrap {
+  position: relative;
+  display: inline-flex;
+}
+#btn-calendar {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 4;
+}
+#btn-calendar[hidden] {
+  display: none;
+}
+/* leave room for it beside the stats row (both sides, so the row stays centered) */
+.screen[data-screen='play'].is-daily .stats {
+  padding-left: 48px;
+  padding-right: 48px;
+}
+/* the calendar drops down under the top bar (top is set when it opens) */
+.cal-overlay {
+  place-items: start center;
+  padding-top: 8px;
+}
+.cal-card {
+  gap: 10px;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cal-head h2 {
+  font-size: 18px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.cal-dow {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  padding-bottom: 2px;
+}
+.cal-day {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.cal-day:disabled {
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: default;
+}
+.cal-day.today {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.cal-day.current {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.cal-day.solved::after {
+  content: '✓';
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--accent-2);
+}
+.cal-day.current.solved::after {
+  color: var(--accent-text);
+}
+.cal-note {
+  text-align: center;
+  margin: 0;
+}
+.cal-card .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* short screens (landscape phones): flatter day buttons so the whole calendar fits */
+@media (max-height: 560px) {
+  .cal-card {
+    gap: 6px;
+  }
+  .cal-day {
+    aspect-ratio: auto;
+    height: 30px;
+    font-size: 14px;
+  }
+  .cal-note {
+    display: none;
+  }
+}
+
+/* ---------- light-bulb word: its first square shows a bulb until it's found ---------- */
+.cell.bulb {
+  position: relative;
+}
+.cell.bulb::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  background: var(--accent-2);
+  /* the same bulb as the Hint button */
+  -webkit-mask: var(--bulb-icon) center / contain no-repeat;
+  mask: var(--bulb-icon) center / contain no-repeat;
+  opacity: 0.9;
+  pointer-events: none;
+}
+/* Once the square shows a letter (a crossing word found it, or a hint), the
+   bulb turns into a small round badge on the top-right corner, half outside
+   the square like a notification dot, so it never covers the letter. A ring in
+   the background colour keeps it readable on any square. */
+.cell.bulb.filled,
+.cell.bulb.hinted {
+  z-index: 1; /* the badge's outer half sits over the gap and neighbours */
+}
+.cell.bulb.filled::before,
+.cell.bulb.hinted::before {
+  content: '';
+  position: absolute;
+  top: -16%;
+  right: -16%;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
+}
+.cell.bulb.filled::after,
+.cell.bulb.hinted::after {
+  inset: auto;
+  top: -9%;
+  right: -9%;
+  width: 30%;
+  height: 30%;
+  /* dark bulb on the badge */
+  background: color-mix(in srgb, #000 72%, var(--accent-2));
+  opacity: 1;
+}
+:root {
+  --bulb-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/%3E%3C/svg%3E");
+}
+
+/* daily streak flame (menu, Stats): outline icon in the theme's colours */
+svg.flame {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+#menu-daily-label .streak {
+  white-space: nowrap;
+}
+#menu-daily-label svg.flame {
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0 2px -0.2em 0;
+  color: var(--accent-2);
 }

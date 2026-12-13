@@ -142,6 +142,15 @@ word.
 - The **timer** waits until the first word is played (swiped or typed, 2+
   letters, even if it isn't a word) or a hint is used, so looking at a new
   puzzle is free. It pauses when you leave the level or switch apps.
+- **Light-bulb words**: in every puzzle with 6+ letters (Puzzle of the Day
+  too), one word has a bulb on its first square, and puzzles with 9+ words have
+  a second one on a different word. Finding one gives a free hint, once per
+  bulb per level. If hints fill it in instead, there's no reward and the bulb
+  comes back on a replay.
+- **Puzzle of the Day calendar**: tap the "Daily puzzle" title or the calendar
+  button under Restart to play any day from January 1st this year up to today
+  (the arrows step a day at a time). Tap the title again to go back to today.
+  Only today's puzzle, played on the day, counts toward the streak.
 - Every **new** bonus word on a level is 1 point (replays don't pay twice for the
   same word). **10 points = 1 free hint**, which costs no stars. Saved free hints
   are used before paid ones.
@@ -198,6 +207,10 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   theme, only movement and fading are animated (cheap for phones), and a soft
   veil keeps it quiet behind the crossword and the top bar. Options → Animated
   background turns it off; it holds still if the device asks for reduced motion.
+  Solving a puzzle sets off a 4-second celebration in the background that eases
+  in and out (the honeycomb lights up corner to corner, meteors, fireflies,
+  sparks, ripples, a sun flare, the synthwave grid rushing...); themes speed up
+  their own motion for it too. Same switch, same reduced-motion rule.
 - **Share**: on the win card and Scores page — "Lettersphere #212 · ★11 · 1:43"
   (daily: "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4"), via the share sheet
   or copied to the clipboard.

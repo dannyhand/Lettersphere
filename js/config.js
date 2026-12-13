@@ -70,6 +70,12 @@ export const CONFIG = {
   // ---- Bonus word points ----
   // Each new bonus word = 1 point. This many points = 1 free hint
   // (a free hint costs no stars).
+  // Puzzles with this many letters or more have one light-bulb word: finding it
+  // gives a free hint (once per level).
+  BULB_MIN_LETTERS: 6,
+  // ...and puzzles with this many words or more have a second one.
+  BULB2_MIN_WORDS: 9,
+
   POINTS_PER_FREE_HINT: 10,
 
   // Feature switches for things that have structure in place but aren't live yet.

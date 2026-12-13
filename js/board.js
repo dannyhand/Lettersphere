@@ -92,6 +92,15 @@ export class Board {
     }
   }
 
+  /** Put a light bulb on the first square of each of these words (and nowhere else). */
+  setBulbs(list) {
+    this.el.querySelectorAll('.cell.bulb').forEach((c) => c.classList.remove('bulb'));
+    for (const wi of list) {
+      const key = Board.cellsOf(this.level.words[wi])[0];
+      this.cells.get(key)?.el.classList.add('bulb');
+    }
+  }
+
   showWord(wi, animate = true) {
     Board.cellsOf(this.level.words[wi]).forEach((key, i) => this.show(key, 'word', i * 45, animate));
   }

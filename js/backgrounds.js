@@ -535,6 +535,236 @@ const SEEDS = {
   neon: 26,
 };
 
+// ---------------- win effects ----------------
+// When a puzzle is solved, the background celebrates for 4 seconds:
+//  - speed: the theme's own animations speed up to this many times normal and
+//    back, ramping smoothly (their playback rate is eased up and down each frame,
+//    which keeps everything continuous: no jumps)
+//  - draw: an extra layer for the theme (lights, rings, sparks...) that fades in
+//    and out as a whole; `into` puts it inside a moving part (so lit tiles stay
+//    lined up with a pattern that drifts)
+// Positions are in px of the current window where tiles must line up.
+
+const WIN_MS = 4000;
+
+/** Delay (s) for a wave that sweeps the screen in `secs`; f is 0..1 along it. */
+/**
+ * A wave of tiles lighting up. Each tile is [cls, left px, top px, f] where f
+ * (0..1) is how far along the wave it is; the wave crosses in `secs`.
+ * Tiles that light at about the same moment share one animated layer (30
+ * steps across the wave), so a big screen animates ~30 layers, not ~1,000 tiles.
+ */
+function litWave(tiles, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
+  const STEPS = 30;
+  const groups = new Map();
+  for (const [cls, x, y, f] of tiles) {
+    const step = Math.round(Math.min(Math.max(f, 0), 1) * STEPS);
+    if (!groups.has(step)) groups.set(step, '');
+    groups.set(step, groups.get(step) + `<div class="${cls}" style="left:${fx(x)}px;top:${fx(y)}px"></div>`);
+  }
+  let h = '';
+  for (const [step, inner] of groups) {
+    h += el('bg-lit', { '--t': `${fx(0.25 + (step / STEPS) * secs)}s`, '--o': o, '--dur': `${dur}s` }, inner);
+  }
+  return h;
+}
+
+/**
+ * Rings of light spreading out, as circles in one SVG whose radius grows (one
+ * layer for all of them). Big scaled-up elements looked the same but made the
+ * phone hold a screen-sized image per ring, which stuttered.
+ * Each ring: [x, y (CSS lengths), start (s), colour, line width].
+ */
+function rings(list) {
+  const circles = list
+    .map(
+      ([x, y, t, color, width]) =>
+        `<circle cx="${x}" cy="${y}" style="stroke:${color};stroke-width:${width};--t:${fx(t)}s"/>`
+    )
+    .join('');
+  return `<svg class="bg-full bg-rings">${circles}</svg>`;
+}
+
+const WINS = {
+  // light rays fanning down from the top, slowly turning
+  daylight: { speed: 3, draw: () => '<div class="bg-beams"></div>' },
+
+  // the lattice's diamonds light up in a ring spreading out from the middle
+  mint: {
+    speed: 2,
+    into: '.bg-pan',
+    draw(r, W, H) {
+      const tiles = [];
+      const max = Math.hypot(W / 2, H / 2);
+      for (let x = 28; x < W + 112; x += 56) {
+        for (let y = 28; y < H + 112; y += 56) {
+          tiles.push(['bg-dia', x - 9, y - 9, Math.hypot(x - W / 2, y - H / 2) / max]);
+        }
+      }
+      return litWave(tiles, { o: 0.7 });
+    },
+  },
+
+  // the sun flares up while the waves roll in faster
+  coral: { speed: 4, draw: () => '<div class="bg-flare"></div>' },
+
+  // the planets race round their orbits
+  dusk: { speed: 10 },
+
+  // the honeycomb lights up in a wave from the top left to the bottom right
+  sage: {
+    speed: 2,
+    draw(r, W, H) {
+      const tiles = [];
+      // a 45-degree front moving from the top-left corner to the bottom-right
+      const add = (cx, cy) => tiles.push(['bg-hex', cx - 30, cy - 26, (cx + cy) / (W + H)]);
+      for (let x = 30; x < W + 90; x += 90) for (let y = 26; y < H + 52; y += 52) add(x, y);
+      for (let x = 75; x < W + 90; x += 90) for (let y = 0; y < H + 52; y += 52) add(x, y);
+      return litWave(tiles, { secs: 2.4, o: 0.45, dur: 1 });
+    },
+  },
+
+  // the shimmer races through the arches, and rainbow bands ripple up out of the
+  // big arch at the bottom
+  clay: {
+    speed: 5,
+    draw() {
+      const colors = ['accent', 'accent-2', 'text', 'accent', 'accent-2', 'text'];
+      return rings(
+        colors.map((c, i) => ['50%', '100%', 0.15 + i * 0.38, tint(c, c === 'text' ? 22 : 45), '3.2vmin'])
+      );
+    },
+  },
+
+  // the prisms spin
+  lilac: { speed: 10 },
+
+  // rings spread out from the middle, one after another
+  lagoon: {
+    speed: 2,
+    draw() {
+      const list = [];
+      for (let i = 0; i < 5; i++)
+        list.push(['50%', '42%', 0.1 + i * 0.45, tint(i % 2 ? 'accent-2' : 'accent', 90), '3px']);
+      return rings(list);
+    },
+  },
+
+  // the cube tops light up in a wave rising from the bottom
+  stone: {
+    speed: 2,
+    into: '.bg-pan',
+    draw(r, W, H) {
+      const tiles = [];
+      const add = (x, y) => tiles.push(['bg-top', x - 26, y, 1 - y / H]);
+      for (let y = 0; y < H + 180; y += 90) {
+        for (let x = 26; x < W + 52; x += 52) add(x, y);
+        for (let x = 0; x < W + 52; x += 52) add(x, y + 45);
+      }
+      return litWave(tiles, { o: 0.2 });
+    },
+  },
+
+  // a meteor shower
+  midnight: {
+    speed: 3,
+    draw(r) {
+      let h = '';
+      for (let i = 0; i < 14; i++) {
+        h += el('bg-meteor', {
+          left: `${fx(r() * 110 - 30)}%`,
+          top: `${fx(r() * 45 - 10)}%`,
+          '--t': `${fx(0.2 + r() * 2.6)}s`,
+          '--d': `${fx(0.8 + r() * 0.5)}s`,
+        });
+      }
+      return h;
+    },
+  },
+
+  // scan lines cross the blueprint while the compasses spin
+  graphite: { speed: 8, draw: () => '<div class="bg-scan-x"></div><div class="bg-scan-y"></div>' },
+
+  // the tunnel turns and pulses: warp speed
+  plum: { speed: 10 },
+
+  // a swarm of fireflies
+  forest: {
+    speed: 3,
+    draw(r) {
+      let h = '';
+      for (let i = 0; i < 30; i++) {
+        h += el('bg-win-fly', {
+          left: `${fx(r() * 100)}%`,
+          top: `${fx(25 + r() * 70)}%`,
+          '--dx': `${fx(r() * 16 - 8)}vmin`,
+          '--dy': `${fx(-6 - r() * 14)}vmin`,
+          '--t': `${fx(r() * 1.6)}s`,
+          '--d': `${fx(1.8 + r() * 1.4)}s`,
+        });
+      }
+      return h;
+    },
+  },
+
+  // the fire flares and throws up a burst of sparks
+  ember: {
+    speed: 3,
+    draw(r) {
+      let h = '<div class="bg-win-heat"></div>';
+      for (let i = 0; i < 40; i++) {
+        const s = 0.6 + r() * 1.2;
+        h += el('bg-win-spark', {
+          left: `${fx(r() * 100)}%`,
+          width: `${fx(s)}vmin`,
+          height: `${fx(s)}vmin`,
+          background: `var(--${i % 4 ? 'accent' : 'accent-2'})`,
+          'border-radius': i % 3 ? '50%' : '15%',
+          '--dx': `${fx(r() * 20 - 10)}vmin`,
+          '--t': `${fx(r() * 1.8)}s`,
+          '--d': `${fx(1.4 + r() * 1.1)}s`,
+        });
+      }
+      return h;
+    },
+  },
+
+  // two quiet rings of light
+  noir: {
+    speed: 4,
+    draw: () => rings([0.2, 1.1].map((t) => ['50%', '46%', t, tint('text', 42), '2px'])),
+  },
+
+  // the grid rushes toward you and the sun and horizon glow
+  neon: { speed: 6, draw: () => '<div class="bg-win-sunglow"></div><div class="bg-win-horizon"></div>' },
+};
+
+let winRun = null;
+
+/** Stop a running win effect: rates back to normal, extra layer removed. */
+function stopWin() {
+  if (!winRun) return;
+  cancelAnimationFrame(winRun.raf);
+  clearTimeout(winRun.timer);
+  for (const a of winRun.anims) {
+    try {
+      a.playbackRate = 1;
+    } catch {
+      /* animation already gone */
+    }
+  }
+  winRun.layer?.remove();
+  winRun = null;
+}
+
+/** 0 → 1 → 0 over the effect, easing in for the first quarter and out over the last 30%. */
+function envelope(t) {
+  const ease = (x) => x * x * (3 - 2 * x);
+  if (t < 0.25) return ease(t / 0.25);
+  if (t > 0.7) return ease(Math.max(0, (1 - t) / 0.3));
+  return 1;
+}
+
 export const Background = {
   /** Draw the background for a theme (or clear it). */
   render(themeId, enabled) {
@@ -544,13 +774,62 @@ export const Background = {
     const on = enabled && design && !NONE.has(themeId);
     document.body.classList.toggle('bg-on', !!on);
     if (!on) {
+      stopWin();
       box.innerHTML = '';
       box.removeAttribute('data-bg');
       return;
     }
     if (box.dataset.bg === themeId) return; // already showing
+    stopWin();
     box.dataset.bg = themeId;
     box.innerHTML = design(seeded(SEEDS[themeId] || 1));
+  },
+
+  /** Play this theme's 4-second win effect (if it has one and backgrounds are showing). */
+  celebrate(themeId) {
+    const box = document.getElementById('bg');
+    const spec = WINS[themeId];
+    if (!box || !spec || box.dataset.bg !== themeId) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    stopWin();
+    const W = box.clientWidth;
+    const H = box.clientHeight;
+    let layer = null;
+    if (spec.draw) {
+      layer = document.createElement('div');
+      layer.className = 'bg-win';
+      layer.innerHTML = spec.draw(seeded((Math.random() * 1e9) | 0), W, H);
+      (box.querySelector(spec.into) || box).appendChild(layer);
+    }
+    // the theme's own animations (not the new layer's)
+    const all = box.getAnimations ? box.getAnimations({ subtree: true }) : [];
+    const anims = all.filter((a) => !layer || !layer.contains(a.effect?.target));
+    const t0 = performance.now();
+    const peak = spec.speed || 1;
+    let last = 1;
+    const step = (now) => {
+      const t = (now - t0) / WIN_MS;
+      if (t >= 1) return stopWin();
+      const rate = 1 + (peak - 1) * envelope(t);
+      // only when it has really changed (not every frame of the steady middle part)
+      if (Math.abs(rate - last) > 0.02 * last) {
+        last = rate;
+        for (const a of anims) a.playbackRate = rate;
+      }
+      winRun.raf = requestAnimationFrame(step);
+    };
+    winRun = { layer, anims, raf: 0, timer: setTimeout(stopWin, WIN_MS + 100) };
+    if (peak > 1) winRun.raf = requestAnimationFrame(step);
+  },
+
+  /** Would celebrate(themeId) play right now? (background on and showing, motion allowed) */
+  canCelebrate(themeId) {
+    const box = document.getElementById('bg');
+    return (
+      !!WINS[themeId] &&
+      box?.dataset.bg === themeId &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   },
 
   /** Themes that have a background. */

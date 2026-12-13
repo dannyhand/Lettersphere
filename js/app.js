@@ -7,7 +7,7 @@ import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
 import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
-import { Daily, todayKey } from './daily.js';
+import { Daily, todayKey, daysBefore, firstDay, isPlayable } from './daily.js';
 import { Sound } from './audio.js';
 import { Wallet, Found, Stats, Backup } from './progress.js';
 import { Game } from './game.js';
@@ -21,6 +21,12 @@ const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionar
 const STAR_PATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const starSvg = (cls = '') =>
   `<svg class="star-solid ${cls}" viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>`;
+/** Daily streak flame: an outline like the other icons, coloured by the theme (not the 🔥 emoji). */
+const flameSvg = () =>
+  '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M12 2.8c.6 2.6 2.4 4.2 3.8 6 1.3 1.6 2.2 3.3 2.2 5.4a6 6 0 0 1-12 0c0-2.4 1.1-4.2 2.6-5.6.2 1.4.8 2.4 1.8 3 .2-3.6.9-6.4 1.6-8.8z"/>' +
+  '<path d="M12 20.2a2.6 2.6 0 0 1-2.6-2.6c0-1.6 1.2-2.6 2.6-4.2 1.4 1.6 2.6 2.6 2.6 4.2a2.6 2.6 0 0 1-2.6 2.6z"/>' +
+  '</svg>';
 
 // ---------------- toast & confirm ----------------
 let toastTimer;
@@ -102,23 +108,28 @@ async function playLevel(n, { ask = true } = {}) {
   Levels.prefetch(n + 1);
 }
 
-async function playDaily() {
-  // Coming back to today's puzzle while it's still loaded isn't "changing level".
-  const resuming = game.level?.daily === todayKey();
+/** Play the Puzzle of the Day: today's, or an earlier day picked in the calendar. */
+async function playDaily(key = todayKey()) {
+  if (!isPlayable(key)) return;
+  // Coming back to a day that's still loaded isn't "changing level".
+  const resuming = game.level?.daily === key;
   if (!resuming && !(await okToLeave(null))) return;
   await Levels.init();
   let puzzle;
   try {
-    puzzle = await Daily.getPuzzle();
+    puzzle = await Daily.getPuzzle(key);
   } catch {
-    toast("Couldn't load today's puzzle — check your connection");
+    toast("Couldn't load the puzzle — check your connection");
     return;
   }
+  // Only today's puzzle, started today, counts toward the streak.
+  puzzle.live = key === todayKey();
   await game.start(puzzle, Daily.scoreKey(puzzle.daily));
   go('play');
-  // An unfinished puzzle from an earlier day can't be played again: drop it.
+  // Unfinished puzzles from before this year can't be picked any more: drop them.
   const progress = Store.get('progress', {});
-  const stale = Object.keys(progress).filter((k) => k.startsWith('daily-') && k !== game.key);
+  const first = `daily-${firstDay()}`;
+  const stale = Object.keys(progress).filter((k) => k.startsWith('daily-') && k < first);
   if (stale.length) {
     stale.forEach((k) => delete progress[k]);
     Store.set('progress', progress);
@@ -129,10 +140,32 @@ async function playDaily() {
 function updateNav(level = game.level) {
   const n = level?.level;
   const isNum = typeof n === 'number';
-  $('btn-prev').disabled = !isNum || n <= 1;
-  // Next: only once this level has been beaten, and never past the last built level.
-  $('btn-nextlvl').disabled = !isNum || n >= unlockedLevel() || n >= Levels.total();
+  const day = level?.daily;
+  if (day) {
+    // Daily puzzles: the arrows go a day back / forward (from Jan 1st up to today).
+    $('btn-prev').disabled = !isPlayable(daysBefore(day, 1));
+    $('btn-nextlvl').disabled = !isPlayable(daysBefore(day, -1));
+  } else {
+    $('btn-prev').disabled = !isNum || n <= 1;
+    // Next: only once this level has been beaten, and never past the last built level.
+    $('btn-nextlvl').disabled = !isNum || n >= unlockedLevel() || n >= Levels.total();
+  }
+  $('btn-prev').setAttribute('aria-label', day ? 'Previous day' : 'Previous level');
+  $('btn-nextlvl').setAttribute('aria-label', day ? 'Next day' : 'Next level');
+  $('next-hint').textContent = day ? 'Next day' : 'Next level';
   $('next-hint').hidden = true; // only shown after "View" on the win card
+  // the calendar button and the tappable "Daily puzzle" title
+  $('btn-calendar').hidden = !day;
+  $('play-level-label').classList.toggle('pickable', !!day);
+  if (day) {
+    $('play-level-label').setAttribute('role', 'button');
+    $('play-level-label').tabIndex = 0;
+  } else {
+    $('play-level-label').removeAttribute('role');
+    $('play-level-label').removeAttribute('tabindex');
+  }
+  document.querySelector('[data-screen="play"]').classList.toggle('is-daily', !!day);
+  if (!day) closeCalendar();
 }
 $('btn-restart').addEventListener('click', async () => {
   if (!game.level) return;
@@ -156,16 +189,122 @@ function restartAnim(el, cls) {
 }
 
 $('btn-prev').addEventListener('click', () => {
+  if (game.level?.daily) {
+    if (!$('btn-prev').disabled) playDaily(daysBefore(game.level.daily, 1));
+    return;
+  }
   if (!$('btn-prev').disabled) playLevel(game.level.level - 1);
 });
 $('btn-nextlvl').addEventListener('click', () => {
-  if (!$('btn-nextlvl').disabled) playLevel(game.level.level + 1);
+  if ($('btn-nextlvl').disabled) return;
+  if (game.level.daily) playDaily(daysBefore(game.level.daily, -1));
+  else playLevel(game.level.level + 1);
 });
+
+// ---------------- daily puzzle calendar ----------------
+// Opens under the top bar from the "Daily puzzle" title or the calendar button.
+// Tapping the title (or the button) again closes it and goes back to today.
+let calMonth = ''; // "YYYY-MM" shown in the calendar
+function openCalendar() {
+  const day = game.level?.daily;
+  if (!day) return;
+  calMonth = day.slice(0, 7);
+  const bar = document.querySelector('[data-screen="play"] .play-topbar');
+  $('cal-overlay').style.top = `${bar.offsetTop + bar.offsetHeight}px`;
+  renderCalendar();
+  $('cal-overlay').hidden = false;
+}
+function closeCalendar() {
+  $('cal-overlay').hidden = true;
+}
+function toggleCalendar() {
+  if ($('cal-overlay').hidden) return openCalendar();
+  closeCalendar();
+  if (game.level?.daily !== todayKey()) playDaily(todayKey());
+}
+function renderCalendar() {
+  const today = todayKey();
+  const current = game.level?.daily;
+  const [y, m] = calMonth.split('-').map(Number);
+  $('cal-month').textContent = new Date(y, m - 1, 1).toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
+  $('cal-prev').disabled = calMonth <= firstDay(today).slice(0, 7);
+  $('cal-next').disabled = calMonth >= today.slice(0, 7);
+  $('cal-today').disabled = current === today;
+  const scores = Scores.all();
+  const grid = $('cal-grid');
+  grid.innerHTML = '';
+  for (const w of ['S', 'M', 'T', 'W', 'T', 'F', 'S']) {
+    const h = document.createElement('span');
+    h.className = 'cal-dow';
+    h.textContent = w;
+    grid.appendChild(h);
+  }
+  const startDow = new Date(y, m - 1, 1).getDay();
+  for (let i = 0; i < startDow; i++) grid.appendChild(document.createElement('span'));
+  const days = new Date(y, m, 0).getDate();
+  for (let d = 1; d <= days; d++) {
+    const key = `${calMonth}-${String(d).padStart(2, '0')}`;
+    const b = document.createElement('button');
+    b.className = 'cal-day';
+    b.textContent = d;
+    b.disabled = !isPlayable(key, today);
+    b.classList.toggle('today', key === today);
+    b.classList.toggle('current', key === current);
+    b.classList.toggle('solved', Daily.solved(key, scores));
+    b.addEventListener('click', () => {
+      closeCalendar();
+      if (key !== current) playDaily(key);
+    });
+    grid.appendChild(b);
+  }
+}
+$('play-level-label').addEventListener('click', () => game.level?.daily && toggleCalendar());
+$('play-level-label').addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && game.level?.daily) {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleCalendar();
+  }
+});
+$('btn-calendar').addEventListener('click', toggleCalendar);
+$('cal-close').addEventListener('click', closeCalendar);
+$('cal-today').addEventListener('click', () => {
+  closeCalendar();
+  playDaily(todayKey());
+});
+$('cal-overlay').addEventListener('click', (e) => e.target === $('cal-overlay') && closeCalendar());
+for (const [id, step] of [
+  ['cal-prev', -1],
+  ['cal-next', 1],
+]) {
+  $(id).addEventListener('click', () => {
+    const [y, m] = calMonth.split('-').map(Number);
+    const d = new Date(y, m - 1 + step, 1);
+    calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    renderCalendar();
+  });
+}
 $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 
 /** Called the moment a level is solved (before the win card animates in). */
+let winSeeThroughTimer = 0;
 function unlockAfter(level) {
-  if (level.daily) Daily.markDone(level.daily); // counts toward the daily streak
+  // the background celebrates for a few seconds (if it's on and this theme has one)
+  const theme = getTheme(Settings.get('theme')).id;
+  if (Background.canCelebrate(theme)) {
+    Background.celebrate(theme);
+    // The Level Complete card (shown ~1 s in) and its dimmed backdrop stay
+    // see-through while it plays, plus a second, then fade back in. Only the
+    // card goes clear: its stars, numbers and buttons stay solid.
+    clearTimeout(winSeeThroughTimer);
+    $('win-overlay').classList.add('see-through');
+    winSeeThroughTimer = setTimeout(() => $('win-overlay').classList.remove('see-through'), 5000);
+  }
+  // counts toward the daily streak only when it's that day's puzzle, played on the day
+  if (level.daily && level.live) Daily.markDone(level.daily);
   const n = level.level;
   if (typeof n === 'number' && n >= currentLevel()) Store.set('currentLevel', n + 1);
   updateNav(level);
@@ -190,17 +329,29 @@ function showWin({ level, entry, rank, prevBest }) {
   }
   const count = Scores.forLevel(game.key).length;
   if (count > 1 && rank > 0) notes.push(`#${rank + 1} of ${count} on this level`);
-  if (level.daily) {
+  if (level.daily && level.live) {
     const streak = Daily.streak();
     notes.unshift(streak > 1 ? `${streak}-day streak!` : 'Daily streak started — come back tomorrow');
+  } else if (level.daily) {
+    notes.unshift("An earlier day's puzzle — only today's counts toward your streak");
   }
   lastShare = shareText(level.daily ? `daily-${level.daily}` : String(n), entry);
   $('win-note').textContent = notes.join(' · ');
 
   const hasNext = typeof n === 'number' && n < Levels.total();
-  $('btn-next').hidden = !!level.daily;
-  $('btn-next').disabled = !hasNext;
-  $('btn-next').textContent = hasNext ? 'Next level' : 'More levels coming soon';
+  // Daily: "Next day" when there's a later day to play (from the calendar), else hidden.
+  if (level.daily) {
+    const next = daysBefore(level.daily, -1);
+    $('btn-next').hidden = !isPlayable(next);
+    $('btn-next').disabled = false;
+    $('btn-next').textContent = 'Next day';
+    $('btn-next').dataset.day = next;
+  } else {
+    delete $('btn-next').dataset.day;
+    $('btn-next').hidden = false;
+    $('btn-next').disabled = !hasNext;
+    $('btn-next').textContent = hasNext ? 'Next level' : 'More levels coming soon';
+  }
 
   // stars: fill one by one, count up
   const box = $('win-stars');
@@ -257,7 +408,8 @@ async function share(text) {
 $('btn-share-win').addEventListener('click', () => lastShare && share(lastShare));
 
 $('btn-next').addEventListener('click', () => {
-  if (typeof lastPlayed === 'number') playLevel(lastPlayed + 1);
+  if ($('btn-next').dataset.day) playDaily($('btn-next').dataset.day);
+  else if (typeof lastPlayed === 'number') playLevel(lastPlayed + 1);
 });
 // Retry: play the same level again with a fresh timer (same as the Restart button).
 $('btn-win-retry').addEventListener('click', () => {
@@ -336,12 +488,15 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-  const open = ['confirm-overlay', 'def-overlay', 'bonus-overlay', 'win-overlay'].find((id) => !$(id).hidden);
+  const open = ['confirm-overlay', 'def-overlay', 'bonus-overlay', 'cal-overlay', 'win-overlay'].find(
+    (id) => !$(id).hidden
+  );
   if (e.key === 'Escape' && open) {
     e.preventDefault();
     if (open === 'confirm-overlay') $('confirm-no').click();
     else if (open === 'def-overlay') closeDefinitions();
     else if (open === 'bonus-overlay') $('bonus-overlay').hidden = true;
+    else if (open === 'cal-overlay') closeCalendar();
     return;
   }
   if (open === 'win-overlay' && e.key === 'Enter') {
@@ -375,7 +530,10 @@ function show(name) {
     .querySelectorAll('.screen')
     .forEach((s) => s.classList.toggle('active', s.dataset.screen === name));
   if (name === 'play') game.resume();
-  else game.pause();
+  else {
+    game.pause();
+    closeCalendar();
+  }
   ({
     menu: renderMenu,
     name: renderName,
@@ -427,9 +585,15 @@ function renderMenu() {
   $('menu-daily').hidden = !Daily.enabled;
   if (Daily.enabled) {
     const streak = Daily.streak();
-    const fire = streak ? ` · 🔥 ${streak}-day streak` : '';
-    $('menu-daily-label').textContent =
-      (Daily.isDone() ? 'Done today ✓' : '10 letters · new every day') + fire;
+    const label = $('menu-daily-label');
+    label.textContent = Daily.isDone() ? 'Done today ✓' : '10 letters · new every day';
+    if (streak) {
+      const s = document.createElement('span');
+      s.className = 'streak';
+      s.innerHTML = flameSvg();
+      s.append(`${streak}-day streak`);
+      label.append(' · ', s);
+    }
   }
   $('menu-leaderboard').hidden = !Leaderboard.enabled;
 }
@@ -640,7 +804,11 @@ function renderStats() {
     ],
     ['Shuffles', st.shuffles, ''],
     ['Daily streak', Daily.streak(), Daily.isDone() ? 'done today' : 'days in a row'],
-    ['Best streak', Daily.best(), `${Daily.done().length} daily puzzles done`],
+    [
+      'Best streak',
+      Daily.best(),
+      `${Object.keys(Scores.all()).filter((k) => k.startsWith('daily-')).length} daily puzzles done`,
+    ],
   ];
   const wrap = $('stats-page');
   wrap.innerHTML = '<div class="stat-grid"></div>';
@@ -654,6 +822,9 @@ function renderStats() {
     d.querySelector('.st-value').textContent = value;
     d.querySelector('.st-sub').textContent = sub;
     if (i === 0) d.querySelector('.st-value').insertAdjacentHTML('afterbegin', starSvg());
+    if (label === 'Daily streak' || label === 'Best streak') {
+      d.querySelector('.st-value').insertAdjacentHTML('afterbegin', flameSvg());
+    }
     grid.appendChild(d);
   });
 }
@@ -807,6 +978,7 @@ function renderOptions() {
         applyTheme(t.id);
         drawBackground();
         renderOptions();
+        previewWinEffect(t.id);
       });
       grid.appendChild(b);
     }
@@ -838,6 +1010,29 @@ function renderOptions() {
   }
 }
 
+// Choosing a theme in Options shows off its win effect: the cards go see-through
+// (their text, buttons and switches stay solid) from 1 s before the effect to
+// 1 s after it, the effect starts 2 s after the tap. If the player leaves
+// Options the effect still plays out; only the Options cards change.
+const PREVIEW = { delay: 2000, effect: 4000, margin: 1000 };
+let previewTimers = [];
+function previewWinEffect(themeId) {
+  previewTimers.forEach(clearTimeout);
+  previewTimers = [];
+  const screen = document.querySelector('[data-screen="options"]');
+  if (!Background.canCelebrate(themeId)) {
+    screen.classList.remove('see-through');
+    return;
+  }
+  const at = (ms, fn) => previewTimers.push(setTimeout(fn, ms));
+  at(PREVIEW.delay - PREVIEW.margin, () => screen.classList.add('see-through'));
+  at(PREVIEW.delay, () => {
+    // still the chosen theme? (another tap restarts all this anyway)
+    if (getTheme(Settings.get('theme')).id === themeId) Background.celebrate(themeId);
+  });
+  at(PREVIEW.delay + PREVIEW.effect + PREVIEW.margin, () => screen.classList.remove('see-through'));
+}
+
 /** Draw (or clear) the animated background for the current theme. */
 function drawBackground() {
   const theme = getTheme(Settings.get('theme')).id; // same fallback as applyTheme
@@ -846,6 +1041,7 @@ function drawBackground() {
 $('opt-bg').addEventListener('change', (e) => {
   Settings.set('backgrounds', e.target.checked);
   drawBackground();
+  if (!e.target.checked) previewWinEffect(null); // stops a preview, cards back to solid
 });
 $('opt-shadows').addEventListener('change', (e) => {
   Settings.set('shadows', e.target.checked);
@@ -1015,6 +1211,7 @@ Native.onBack(async () => {
   if (!$('confirm-overlay').hidden) return $('confirm-no').click();
   if (!$('def-overlay').hidden) return closeDefinitions();
   if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);
+  if (!$('cal-overlay').hidden) return closeCalendar();
   if (document.querySelector('[data-screen="menu"].active')) {
     if (await confirmBox('Exit Lettersphere?', 'Are you sure you want to exit?', 'Exit')) Native.exit();
   } else go('menu');

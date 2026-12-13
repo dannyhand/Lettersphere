@@ -8,7 +8,8 @@ import { Scores, formatTime } from './scores.js';
 import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
-import { Wallet, BonusSeen, Found, Stats } from './progress.js';
+import { Wallet, BonusSeen, Found, Stats, Bulbs } from './progress.js';
+import { todayKey } from './daily.js';
 
 const $ = (id) => document.getElementById(id);
 const RING = 2 * Math.PI * 24; // bonus ring circumference (r=24)
@@ -27,6 +28,13 @@ function restart(el, cls) {
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
+}
+
+/** "Daily puzzle" for today, "Daily Dec 3" for an earlier day. */
+function dailyLabel(key) {
+  if (key === todayKey()) return 'Daily puzzle';
+  const [y, m, d] = key.split('-').map(Number);
+  return `Daily ${new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 }
 
 export class Game {
@@ -126,7 +134,7 @@ export class Game {
     if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
     this.done = false;
 
-    $('play-level-label').textContent = level.daily ? 'Daily puzzle' : `Level ${level.level}`;
+    $('play-level-label').textContent = level.daily ? dailyLabel(level.daily) : `Level ${level.level}`;
     $('play-level-label').classList.toggle('challenge', !!level.challenge);
     if (level.challenge && !saved && !Scores.forLevel(this.key).length) {
       this.ui.toast(`Challenge level — ${level.letters.length} letters!`);
@@ -139,6 +147,9 @@ export class Game {
     this.wheel.setLetters(level.letters);
     this.state.hinted.forEach((k) => this.board.show(k, 'hint', 0, false));
     this.state.found.forEach((wi) => this.board.showWord(wi, false));
+    // light-bulb words (until their free hints have been collected)
+    this.bulbs = this.pickBulbs();
+    this.board.setBulbs(this.bulbs.map((b) => b.wi));
     this.updateStats();
     this.updateWallet();
     this.ui.onLevelChange?.(level);
@@ -392,20 +403,72 @@ export class Game {
     this.save();
   }
 
-  markFound(wi, animate = true) {
+  markFound(wi, animate = true, byHint = false) {
     if (this.state.found.includes(wi)) return;
     this.state.found.push(wi);
     this.board.showWord(wi, animate);
     const w = this.words[wi];
     Found.add(w);
     Stats.bump('wordsFound');
+    const bulb = this.bulbs.find((b) => b.wi === wi);
+    if (bulb) this.collectBulb(bulb, byHint);
+  }
+
+  /**
+   * Which words carry a light bulb (the same for everyone, picked from the level key):
+   *  - one in every puzzle with 6+ letters
+   *  - one more (a different word) in every puzzle with 9+ words
+   * Each pays out once, ever; collected ones aren't shown again.
+   * Returns [{ wi: word index, id: what's stored once it's collected }].
+   */
+  pickBulbs() {
+    const { level, key } = this;
+    // Only words that are the sole word starting on their first square, so it's
+    // clear which word a bulb belongs to (an across and a down word can share it).
+    const starts = level.words.map((w) => Board.cellsOf(w)[0]);
+    const choices = level.words
+      .map((_, wi) => wi)
+      .filter((wi) => starts.filter((k) => k === starts[wi]).length === 1);
+    const pick = (salt, from) => {
+      let h = 2166136261; // FNV-1a hash
+      for (const ch of `${salt}:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+      return from[(h >>> 0) % from.length];
+    };
+    const bulbs = [];
+    if (level.letters.length >= CONFIG.BULB_MIN_LETTERS && choices.length) {
+      bulbs.push({ wi: pick('bulb', choices), id: String(key) });
+    }
+    if (level.words.length >= CONFIG.BULB2_MIN_WORDS) {
+      const rest = choices.filter((wi) => !bulbs.some((b) => b.wi === wi));
+      if (rest.length) bulbs.push({ wi: pick('bulb2', rest), id: `${key}#2` });
+    }
+    return bulbs.filter((b) => !Bulbs.claimed(b.id) && !this.state.found.includes(b.wi));
+  }
+
+  /** A light-bulb word was found: a free hint, unless hints filled it in. */
+  collectBulb(bulb, byHint) {
+    this.bulbs = this.bulbs.filter((b) => b !== bulb);
+    this.board.setBulbs(this.bulbs.map((b) => b.wi));
+    if (byHint) return; // revealed by hints: no reward (it comes back on a replay)
+    Bulbs.claim(bulb.id);
+    Wallet.addFreeHint();
+    this.updateWallet();
+    restart($('btn-hint'), 'bump');
+    buzz('bonus');
+    this.ui.toast('💡 Free hint!');
   }
 
   /** Words whose every letter is showing (via crossings or hints) count as found. */
   autoComplete() {
     this.level.words.forEach((w, wi) => {
-      if (!this.state.found.includes(wi) && Board.cellsOf(w).every((k) => this.board.isShown(k))) {
-        this.markFound(wi);
+      const cells = Board.cellsOf(w);
+      if (!this.state.found.includes(wi) && cells.every((k) => this.board.isShown(k))) {
+        // completed by other words' letters is fine; a hinted square means hints helped
+        this.markFound(
+          wi,
+          true,
+          cells.some((k) => this.state.hinted.includes(k))
+        );
       }
     });
   }

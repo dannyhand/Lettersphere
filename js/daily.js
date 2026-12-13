@@ -21,9 +21,24 @@ export function dayOfYear(key) {
 }
 
 /** The date key n days before `key`. */
-function daysBefore(key, n) {
+/** The day `n` days before `key` (negative n: after). */
+export function daysBefore(key, n) {
   const [y, m, d] = key.split('-').map(Number);
   return todayKey(new Date(y, m - 1, d - n));
+}
+
+/**
+ * First day that can be picked in the calendar: January 1st of this year.
+ * The 366 puzzles go by day of the year, so a day from last year would be a
+ * puzzle that comes round again later this year.
+ */
+export function firstDay(today = todayKey()) {
+  return `${today.slice(0, 4)}-01-01`;
+}
+
+/** Can this day's puzzle be played (from Jan 1st this year up to today)? */
+export function isPlayable(key, today = todayKey()) {
+  return /^\d{4}-\d\d-\d\d$/.test(key) && key >= firstDay(today) && key <= today;
 }
 
 export const Daily = {
@@ -57,6 +72,11 @@ export const Daily = {
 
   isDone(key = todayKey()) {
     return this.done().includes(key);
+  },
+
+  /** Solved at any time (today, or later from the calendar)? Uses the score list. */
+  solved(key, scores) {
+    return this.isDone(key) || !!scores?.[`daily-${key}`]?.length;
   },
 
   /** Record a finished daily. Returns the new streak. */

@@ -11,6 +11,19 @@ function numbers(saved, defaults) {
   return out;
 }
 
+/** Light-bulb words that have paid out their free hint (once each, ever):
+ *  "120" = level 120's first bulb, "120#2" its second. */
+export const Bulbs = {
+  claimed(levelKey) {
+    return Store.get('bulbs', []).includes(String(levelKey));
+  },
+  claim(levelKey) {
+    const list = Store.get('bulbs', []);
+    if (!list.includes(String(levelKey))) list.push(String(levelKey));
+    Store.set('bulbs', list);
+  },
+};
+
 export const Wallet = {
   get() {
     return numbers(Store.get('wallet', {}), { points: 0, freeHints: 0, earned: 0 });
@@ -29,6 +42,14 @@ export const Wallet = {
     }
     Store.set('wallet', w);
     return earned;
+  },
+
+  /** One free hint straight away (a light-bulb word). */
+  addFreeHint() {
+    const w = this.get();
+    w.freeHints++;
+    w.earned++;
+    Store.set('wallet', w);
   },
 
   useFreeHint() {
@@ -107,6 +128,7 @@ const BACKUP_KEYS = [
   'scores',
   'progress',
   'wallet',
+  'bulbs',
   'bonusSeen',
   'found',
   'stats',

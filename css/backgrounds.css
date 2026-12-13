@@ -471,6 +471,304 @@
   }
 }
 
+/* ---------- win effects (js/backgrounds.js, WINS) ---------- */
+/* The whole extra layer eases in, holds, and eases out over 4 seconds. */
+.bg-win {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: bg-win 4s ease-in-out forwards;
+}
+.bg-win > * {
+  position: absolute;
+}
+@keyframes bg-win {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.bg-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: bg-lit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes bg-lit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Sage: a hexagon the size of the honeycomb's cells, a little inset */
+.bg-hex {
+  position: absolute;
+  width: 60px;
+  height: 52px;
+  background: var(--accent);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  transform: scale(0.86);
+}
+/* Mint: a glowing diamond on the lattice */
+.bg-dia {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  transform: rotate(45deg);
+}
+/* Stone: the top face of a cube */
+.bg-top {
+  position: absolute;
+  width: 52px;
+  height: 30px;
+  background: var(--text);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* Daylight: rays fanning down from above, turning a little */
+.bg-beams {
+  left: 50%;
+  top: -12%;
+  width: 220vmax;
+  height: 220vmax;
+  margin: -110vmax 0 0 -110vmax;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--accent-2) 22%, transparent) 0deg 5deg,
+    transparent 5deg 15deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 62%);
+  mask-image: radial-gradient(closest-side, #000 10%, transparent 62%);
+  animation: bg-beams 4s linear both;
+}
+@keyframes bg-beams {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+/* Coral: the sun flares (centred on the sun drawn by the coral design) */
+.bg-flare {
+  left: calc(62% + 23vmin);
+  top: calc(30% + 23vmin);
+  width: 110vmin;
+  height: 110vmin;
+  margin: -55vmin 0 0 -55vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent-2) 38%, transparent) 0,
+    transparent 62%
+  );
+  animation: bg-flare 4s ease-in-out both;
+}
+@keyframes bg-flare {
+  from {
+    transform: scale(0.45);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+
+/* Clay, Lagoon and Noir: rings of light spreading out (one SVG, radius grows) */
+.bg-rings circle {
+  fill: none;
+  r: 0;
+  opacity: 0;
+  animation: bg-ring 2.4s ease-out var(--t) both;
+}
+@keyframes bg-ring {
+  0% {
+    r: 0;
+    opacity: 0.9;
+  }
+  100% {
+    r: 110vmax;
+    opacity: 0;
+  }
+}
+
+/* Midnight: meteors streaking down to the right */
+.bg-meteor {
+  width: 28vmin;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 85%, transparent));
+  opacity: 0;
+  animation: bg-meteor var(--d) ease-in var(--t) both;
+}
+@keyframes bg-meteor {
+  0% {
+    opacity: 0;
+    transform: rotate(25deg) translateX(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(25deg) translateX(70vmax);
+  }
+}
+
+/* Graphite: scan lines crossing the blueprint */
+.bg-scan-x,
+.bg-scan-y {
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 14px var(--accent);
+}
+.bg-scan-x {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  animation: bg-scan-x 3.2s ease-in-out 0.3s both;
+}
+.bg-scan-y {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  animation: bg-scan-y 3.2s ease-in-out 0.3s both;
+}
+@keyframes bg-scan-x {
+  from {
+    transform: translateX(-20px);
+  }
+  to {
+    transform: translateX(calc(100vw + 20px));
+  }
+}
+@keyframes bg-scan-y {
+  from {
+    transform: translateY(-20px);
+  }
+  to {
+    transform: translateY(calc(100vh + 20px));
+  }
+}
+
+/* Forest: fireflies drifting up and blinking */
+.bg-win-fly {
+  width: 1.1vmin;
+  height: 1.1vmin;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 2.2vmin color-mix(in srgb, var(--accent-2) 75%, transparent);
+  opacity: 0;
+  animation: bg-fly var(--d) ease-in-out var(--t) both;
+}
+@keyframes bg-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.35;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* Ember: the glow flares and a burst of sparks flies up */
+.bg-win-heat {
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 110%,
+    color-mix(in srgb, var(--accent) 32%, transparent),
+    transparent 62%
+  );
+}
+.bg-win-spark {
+  bottom: -2vmin;
+  opacity: 0;
+  animation: bg-spark var(--d) ease-out var(--t) both;
+}
+@keyframes bg-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -85vh) rotate(160deg);
+  }
+}
+
+/* Neon: the sun and horizon glow (placed like the sun in .bg-neon-sun) */
+.bg-win-sunglow {
+  left: 50%;
+  top: calc(57% - 22vmin);
+  width: 90vmin;
+  height: 90vmin;
+  margin: -45vmin 0 0 -45vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 140, 60, 0.45) 0,
+    rgba(255, 43, 214, 0.22) 35%,
+    transparent 62%
+  );
+  animation: bg-sunglow 2s ease-in-out infinite alternate;
+}
+@keyframes bg-sunglow {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+.bg-win-horizon {
+  left: 0;
+  right: 0;
+  top: 57%;
+  height: 3px;
+  margin-top: -1px;
+  background: #ff2bd6;
+  box-shadow: 0 0 30px 8px rgba(255, 43, 214, 0.7);
+}
+@media (min-aspect-ratio: 6/5) {
+  .bg-win-sunglow {
+    top: calc(70% - 20vmin);
+  }
+  .bg-win-horizon {
+    top: 70%;
+  }
+}
+
 /* ---------- keep the background quiet where people read ---------- */
 /* a soft veil behind the crossword, and behind the top bar + stats row */
 body.bg-on .board {
