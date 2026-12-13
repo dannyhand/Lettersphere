@@ -306,8 +306,11 @@ All in `js/config.js` → `FEATURES`:
 - Link previews (Facebook, Messenger, WhatsApp, iMessage, Google Messages,
   Discord, X, Slack…) use the Open Graph / Twitter tags in `index.html` and
   `icons/og-image.png` (1200×630). These need an absolute URL — they're set to
-  `https://dannyhand.us/lettersphere/`; if the game lives elsewhere, find and
-  replace that URL in `index.html`.
+  `https://dannyhand.us/lettersphere/`. To run a copy somewhere else, run
+  `bash tools/set-site-url.sh https://lettersphere.net/` in that copy's folder
+  (or pass the folder as a second argument): it swaps the address in
+  `index.html` and the share link in `js/app.js`, and can be run again to switch
+  back.
 - Icons, the preview image and install screenshots are rendered from
   `tools/brand/` by `python3 tools/make-images.py`.
 - Service workers only run over HTTPS (or localhost).
