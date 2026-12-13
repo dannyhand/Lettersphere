@@ -83,11 +83,14 @@ export const CONFIG = {
   POINTS_PER_FREE_HINT: 10,
 
   // Feature switches for things that have structure in place but aren't live yet.
+  // The Android app's leaderboard server (the websites use their own api/ folder).
+  LEADERBOARD_APP_URL: 'https://lettersphere.net/api/leaderboard.php',
+
   FEATURES: {
     audio: false, // js/audio.js — plays audio/*.wav
     definitions: true, // js/definitions.js — data/definitions/*.json
     dailyPuzzle: true, // js/daily.js — data/daily/daily.json
-    onlineLeaderboard: false, // js/leaderboard.js
+    onlineLeaderboard: true, // js/leaderboard.js + api/leaderboard.php on the server
   },
 
   WIKTIONARY_URL: (word) => `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#English`,

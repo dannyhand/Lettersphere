@@ -1,0 +1,5 @@
+Options -Indexes
+# only the leaderboard script is served from this folder
+<FilesMatch "^(?!leaderboard\.php$).*$">
+  Require all denied
+</FilesMatch>

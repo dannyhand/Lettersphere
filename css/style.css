@@ -2234,3 +2234,20 @@ svg.flame {
   background: #000000;
   border-color: #ffffff;
 }
+
+/* Scores page: online leaderboard in each level's card */
+.lb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lb-label {
+  margin: 4px 0 0;
+}
+.lb-note {
+  margin: 0;
+}
+.score-table tr.me td {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  font-weight: 800;
+}

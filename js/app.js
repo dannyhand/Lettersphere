@@ -17,7 +17,7 @@ import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionary', 'options', 'leaderboard'];
+const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionary', 'options'];
 const STAR_PATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const starSvg = (cls = '') =>
   `<svg class="star-solid ${cls}" viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>`;
@@ -597,7 +597,6 @@ function renderMenu() {
       label.append(' · ', s);
     }
   }
-  $('menu-leaderboard').hidden = !Leaderboard.enabled;
 }
 
 // ---------------- player name ----------------
@@ -682,6 +681,84 @@ function tierChips(level) {
   );
 }
 
+/** One leaderboard table: rank, name, stars, time, hints, date. */
+function lbTable(rows) {
+  const table = document.createElement('table');
+  table.className = 'score-table';
+  table.innerHTML =
+    '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Time</th><th>Hints</th><th>Date</th></tr></thead><tbody></tbody>';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    if (r.me) tr.className = 'me';
+    const date = new Date(r.date).toLocaleDateString(undefined, {
+      month: 'numeric',
+      day: 'numeric',
+      year: '2-digit',
+    });
+    [r.rank ?? '', r.name, r.stars ?? '–', formatTime(r.timeMs), r.hints, date].forEach((v, ci) => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      if (ci === 1) td.className = 'name';
+      if (ci === 2) td.className = 'stars-cell';
+      tr.appendChild(td);
+    });
+    table.tBodies[0].appendChild(tr);
+  }
+  return table;
+}
+
+/** Fill a Scores card's leaderboard part (local = this device's scores, best first). */
+async function showLeaderboard(box, key, local) {
+  const label = (text) => {
+    const p = document.createElement('p');
+    p.className = 'label lb-label';
+    p.textContent = text;
+    return p;
+  };
+  const note = (text) => {
+    const p = document.createElement('p');
+    p.className = 'muted small lb-note';
+    p.textContent = text;
+    return p;
+  };
+  // this device's best, shaped like a leaderboard row
+  const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
+  const localRows = local.slice(0, 1).map((s) => ({
+    name: name && !isNameBlocked(name) ? name : 'Player',
+    stars: s.stars,
+    timeMs: s.timeMs,
+    hints: s.hints,
+    date: s.date,
+    me: true,
+  }));
+  box.replaceChildren(note('Loading the leaderboard…'));
+  let data;
+  try {
+    data = await Leaderboard.top(key);
+  } catch {
+    box.replaceChildren(
+      label('Your score'),
+      lbTable(localRows),
+      note(
+        Leaderboard.enabled
+          ? "Can't reach the leaderboard right now — these are this device's scores."
+          : "These are this device's scores."
+      )
+    );
+    return;
+  }
+  const parts = [label(`Top 10 · ${data.players} player${data.players === 1 ? '' : 's'}`)];
+  parts.push(data.top.length ? lbTable(data.top) : note('No online scores yet — be the first!'));
+  parts.push(label('Your score'));
+  if (data.mine.length) parts.push(lbTable(data.mine));
+  else
+    parts.push(
+      lbTable(localRows),
+      note('Not on the leaderboard yet: scores are sent when you finish a level online.')
+    );
+  box.replaceChildren(...parts);
+}
+
 async function renderScores() {
   const wrap = $('scores-list');
   wrap.innerHTML = '';
@@ -709,33 +786,12 @@ async function renderScores() {
     // opened: with hundreds of levels done, building them all up front was slow.
     const body = document.createElement('div');
     body.className = 'score-body';
+    // Online: the level's top 10 and this player's score, fetched each time
+    // the card opens. Offline (or no server): this device's best instead.
+    const lb = document.createElement('div');
+    lb.className = 'lb';
     const fill = () => {
-      const table = document.createElement('table');
-      table.className = 'score-table';
-      table.innerHTML =
-        '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Time</th><th>Hints</th><th>Bonus</th><th>Date</th></tr></thead>';
-      const tbody = document.createElement('tbody');
-      list.forEach((s, i) => {
-        const tr = document.createElement('tr');
-        const date = new Date(s.date).toLocaleDateString(undefined, {
-          month: 'numeric',
-          day: 'numeric',
-          year: '2-digit',
-        });
-        const hints = s.freeHints ? `${s.hints}+${s.freeHints}f` : s.hints;
-        const name = s.name && !isNameBlocked(String(s.name)) ? s.name : 'Player';
-        [i + 1, name, s.stars ?? '–', formatTime(s.timeMs), hints, s.bonus, date].forEach((v, ci) => {
-          const td = document.createElement('td');
-          td.textContent = v;
-          if (ci === 1) td.className = 'name';
-          if (ci === 2) td.className = 'stars-cell';
-          tr.appendChild(td);
-        });
-        tbody.appendChild(tr);
-      });
-      table.appendChild(tbody);
-      body.appendChild(table);
-
+      body.appendChild(lb);
       const shareBtn = document.createElement('button');
       shareBtn.className = 'btn';
       shareBtn.textContent = 'Share best result';
@@ -763,6 +819,7 @@ async function renderScores() {
     head.addEventListener('click', () => {
       if (!body.childElementCount) fill();
       card.classList.toggle('open');
+      if (card.classList.contains('open')) showLeaderboard(lb, key, list);
     });
     card.append(head, body);
     wrap.appendChild(card);

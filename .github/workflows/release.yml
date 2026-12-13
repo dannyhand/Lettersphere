@@ -75,7 +75,7 @@ jobs:
           mkdir -p "$STAGE" out
           # Only what the server needs: no tools/, docs/, .github/ or dev files.
           cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE \
-                css js data icons audio solutions "$STAGE/"
+                css js data icons audio solutions api "$STAGE/"
           (cd "$STAGE" && zip -r -9 -q -X "$GITHUB_WORKSPACE/out/$ZIPNAME" .)
           unzip -l "out/$ZIPNAME" | tail -1
           ls -lh "out/$ZIPNAME"
@@ -129,7 +129,7 @@ jobs:
           rsync -a \
             --exclude '.*' --exclude 'cap-build' --exclude 'node_modules' \
             --exclude 'tools' --exclude 'docs' --exclude 'solutions' \
-            --exclude 'sw.js' --exclude 'README.md' --exclude 'LICENSE' \
+            --exclude 'sw.js' --exclude 'README.md' --exclude 'LICENSE' --exclude 'api' \
             ./ cap-build/www/
           du -sh cap-build/www
 
