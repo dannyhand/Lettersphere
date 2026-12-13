@@ -217,6 +217,9 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 - **Stats**: totals across all play.
 - **Options → Backup**: export everything (level, scores, stars, stats, found
   words, settings) to a `.json` file, share it, and import it on another device.
+- **Options → Unlock all levels**: opens every level in Level Select (and the ›
+  arrow) without touching stars or progress; Play still continues from the
+  first unbeaten level. The same button locks them again.
 - **/solutions/**: every level unlocked and shown solved. Not linked from the game.
 
 ## Dictionary

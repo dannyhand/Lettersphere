@@ -50,6 +50,8 @@ function confirmBox(title, text, yes = 'Yes') {
 // ---------------- progress ----------------
 /** Highest unlocked level (the one to play next). */
 const currentLevel = () => Store.get('currentLevel', 1);
+/** Highest level that can be opened: all of them after "Unlock all levels" in Options. */
+const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : currentLevel());
 
 // ---------------- game ----------------
 const game = new Game({
@@ -120,7 +122,7 @@ function updateNav(level = game.level) {
   const isNum = typeof n === 'number';
   $('btn-prev').disabled = !isNum || n <= 1;
   // Next: only once this level has been beaten, and never past the last built level.
-  $('btn-nextlvl').disabled = !isNum || n >= currentLevel() || n >= Levels.total();
+  $('btn-nextlvl').disabled = !isNum || n >= unlockedLevel() || n >= Levels.total();
   $('next-hint').hidden = true; // only shown after "View" on the win card
 }
 $('btn-restart').addEventListener('click', async () => {
@@ -445,7 +447,8 @@ $('name-form').addEventListener('submit', (e) => {
 function renderLevels() {
   const wrap = $('levels-map');
   const total = Levels.total();
-  const cur = currentLevel();
+  const cur = currentLevel(); // highlighted: where Play continues
+  const open = unlockedLevel(); // playable up to here
   wrap.innerHTML = '';
 
   // One section per letter count
@@ -467,7 +470,7 @@ function renderLevels() {
       const b = document.createElement('button');
       b.className = 'lvl-tile';
       b.dataset.level = n;
-      if (n > cur) {
+      if (n > open) {
         b.classList.add('locked');
         b.disabled = true;
       }
@@ -475,8 +478,8 @@ function renderLevels() {
       if (n === cur) b.classList.add('current');
       if (stars === CONFIG.STARS.MAX) b.classList.add('perfect');
       // Challenge levels are only marked once unlocked, so they stay a surprise.
-      if (n <= cur && challengeBump(n)) b.classList.add('challenge');
-      b.innerHTML = `<span class="num">${n}</span><span class="tile-stars">${stars != null ? starSvg() + stars : n > cur ? '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>' : ''}</span>`;
+      if (n <= open && challengeBump(n)) b.classList.add('challenge');
+      b.innerHTML = `<span class="num">${n}</span><span class="tile-stars">${stars != null ? starSvg() + stars : n > open ? '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>' : ''}</span>`;
       grid.appendChild(b);
     }
     const possible = (last - first + 1) * CONFIG.STARS.MAX;
@@ -815,6 +818,7 @@ function renderOptions() {
   } catch {
     $('btn-share').hidden = true;
   }
+  renderUnlock();
 }
 
 /** Draw (or clear) the animated background for the current theme. */
@@ -835,6 +839,27 @@ $('opt-vibration').addEventListener('change', (e) => {
   Settings.set('vibration', e.target.checked);
   if (e.target.checked) Native.haptic('word'); // a sample buzz
 });
+// Unlock all levels (or lock them again). Progress, stars and where Play continues don't change.
+function renderUnlock() {
+  $('btn-unlock').textContent = Store.get('unlockAll', false) ? 'Lock levels again' : 'Unlock all levels';
+}
+$('btn-unlock').addEventListener('click', async () => {
+  if (Store.get('unlockAll', false)) {
+    Store.remove('unlockAll');
+    toast(`Levels after ${currentLevel()} are locked again`);
+  } else {
+    const ok = await confirmBox(
+      'Unlock all levels?',
+      `Every level opens in Level Select. Your stars and progress stay, and Play still continues from level ${Math.min(currentLevel(), Levels.total())}.`,
+      'Unlock'
+    );
+    if (!ok) return;
+    Store.set('unlockAll', true);
+    toast(`All ${Levels.total().toLocaleString()} levels unlocked`);
+  }
+  renderUnlock();
+});
+
 $('btn-reset').addEventListener('click', async () => {
   const ok = await confirmBox(
     'Reset everything?',

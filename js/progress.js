@@ -94,6 +94,7 @@ export const Stats = {
 const BACKUP_KEYS = [
   'playerName',
   'currentLevel',
+  'unlockAll',
   'scores',
   'progress',
   'wallet',
