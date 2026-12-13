@@ -10,7 +10,7 @@
     <title>Lettersphere — swipe-the-letters crossword game</title>
     <meta
       name="description"
-      content="Swipe letters in a circle to fill the crossword. A free word game with 1,500 levels, 12 stars a level, and a new Puzzle of the Day every day."
+      content="Swipe letters in a circle to fill the crossword. A free word game with 1,500 levels, 12 stars a level, and a new Daily Puzzle every day."
     />
     <link rel="canonical" href="https://dannyhand.us/lettersphere/" />
 
@@ -34,7 +34,7 @@
     <meta property="og:title" content="Lettersphere" />
     <meta
       property="og:description"
-      content="Swipe letters in a circle to fill the crossword. A free word game with 1,500 levels, 12 stars a level, and a new Puzzle of the Day every day."
+      content="Swipe letters in a circle to fill the crossword. A free word game with 1,500 levels, 12 stars a level, and a new Daily Puzzle every day."
     />
     <meta property="og:url" content="https://dannyhand.us/lettersphere/" />
     <meta property="og:image" content="https://dannyhand.us/lettersphere/icons/og-image.png" />
@@ -49,7 +49,7 @@
     <meta name="twitter:title" content="Lettersphere" />
     <meta
       name="twitter:description"
-      content="Swipe letters in a circle to fill the crossword. A free word game with 1,500 levels, 12 stars a level, and a new Puzzle of the Day every day."
+      content="Swipe letters in a circle to fill the crossword. A free word game with 1,500 levels, 12 stars a level, and a new Daily Puzzle every day."
     />
     <meta name="twitter:image" content="https://dannyhand.us/lettersphere/icons/og-image.png" />
     <meta name="twitter:image:alt" content="Lettersphere: a crossword above a circle of letters" />
@@ -85,11 +85,13 @@
               <span>Play</span>
               <small id="menu-level-label">Level 1</small>
             </button>
-            <button class="btn" data-nav="levels">Level Select</button>
-            <button class="btn" data-action="daily" id="menu-daily" hidden>
-              <span>Puzzle of the Day</span>
-              <small id="menu-daily-label"></small>
-            </button>
+            <div class="menu-pair">
+              <button class="btn" data-nav="levels">Level Select</button>
+              <button class="btn" data-action="daily" id="menu-daily" hidden>
+                <span>Daily Puzzle</span>
+                <small id="menu-daily-label"></small>
+              </button>
+            </div>
             <button class="btn" data-nav="name">
               <span>Player Name</span>
               <small id="menu-player-label">Player</small>
@@ -98,9 +100,11 @@
               <button class="btn" data-nav="scores">Scores</button>
               <button class="btn" data-nav="stats">Stats</button>
             </div>
-            <button class="btn" data-nav="dictionary">Dictionary</button>
+            <div class="menu-pair">
+              <button class="btn" data-nav="dictionary">Dictionary</button>
+              <button class="btn btn-soft" data-nav="options">Options</button>
+            </div>
             <button class="btn" data-nav="leaderboard" id="menu-leaderboard" hidden>Leaderboard</button>
-            <button class="btn" data-nav="options">Options</button>
           </nav>
         </div>
       </section>

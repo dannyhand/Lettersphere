@@ -586,12 +586,14 @@ function renderMenu() {
   if (Daily.enabled) {
     const streak = Daily.streak();
     const label = $('menu-daily-label');
-    label.textContent = Daily.isDone() ? 'Done today ✓' : '10 letters · new every day';
+    // short enough for one line in a half-width button: "Done ✓ · (flame) 5"
+    label.textContent = Daily.isDone() ? 'Done ✓' : 'New today';
     if (streak) {
       const s = document.createElement('span');
       s.className = 'streak';
+      s.title = `${streak}-day streak`;
       s.innerHTML = flameSvg();
-      s.append(`${streak}-day streak`);
+      s.append(String(streak));
       label.append(' · ', s);
     }
   }

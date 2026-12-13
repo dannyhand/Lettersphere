@@ -93,7 +93,7 @@ async function init() {
   const sec = document.createElement('section');
   sec.className = 'chapter';
   sec.innerHTML =
-    '<div class="chapter-head"><h3>Puzzle of the Day</h3><span class="muted small">366 puzzles · day of the year</span></div>';
+    '<div class="chapter-head"><h3>Daily Puzzle</h3><span class="muted small">366 puzzles · day of the year</span></div>';
   const dgrid = document.createElement('div');
   dgrid.className = 'level-grid';
   for (let d = 1; d <= 366; d++) {

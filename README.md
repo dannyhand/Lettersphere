@@ -66,7 +66,7 @@ data/
   levels/pack-001.json levels 1–50, one level per line
   words/words-NN.txt  every accepted word, one file per length (3–12)
   definitions/        Wiktionary definitions, one file per first two letters (CC BY-SA)
-  daily/daily.json    366 Puzzle of the Day puzzles (10 letters)
+  daily/daily.json    366 Daily Puzzle puzzles (10 letters)
 audio/                future: .wav sound effects
 tools/                word list and level generators (Node/Python, not served)
 ```
@@ -142,12 +142,12 @@ word.
 - The **timer** waits until the first word is played (swiped or typed, 2+
   letters, even if it isn't a word) or a hint is used, so looking at a new
   puzzle is free. It pauses when you leave the level or switch apps.
-- **Light-bulb words**: in every puzzle with 6+ letters (Puzzle of the Day
+- **Light-bulb words**: in every puzzle with 6+ letters (Daily Puzzle
   too), one word has a bulb on its first square, and puzzles with 9+ words have
   a second one on a different word. Finding one gives a free hint, once per
   bulb per level. If hints fill it in instead, there's no reward and the bulb
   comes back on a replay.
-- **Puzzle of the Day calendar**: tap the "Daily puzzle" title or the calendar
+- **Daily Puzzle calendar**: tap the "Daily puzzle" title or the calendar
   button under Restart to play any day from January 1st this year up to today
   (the arrows step a day at a time). Tap the title again to go back to today.
   Only today's puzzle, played on the day, counts toward the streak.
@@ -155,7 +155,7 @@ word.
   same word). **10 points = 1 free hint**, which costs no stars. Saved free hints
   are used before paid ones.
 
-## Puzzle of the Day
+## Daily Puzzle
 
 366 puzzles in `data/daily/daily.json`, all 10 letters with 5+ letter answers
 (3- and 4-letter words are locked). Day N of the year plays puzzle N, so

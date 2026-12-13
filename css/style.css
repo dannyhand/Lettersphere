@@ -235,6 +235,17 @@ body.no-shadows .logo-mark {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+/* a pair with one button hidden (e.g. Daily Puzzle switched off) goes full width */
+.menu-pair:has(> [hidden]) {
+  grid-template-columns: 1fr;
+}
+/* Options on the menu: highlighted with the theme's accent, quieter than Play */
+.btn.btn-soft {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent),
+    var(--shadow-sm);
+}
 .star-total {
   display: inline-flex;
   align-items: center;
