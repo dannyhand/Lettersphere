@@ -89,6 +89,10 @@ export const CONFIG = {
   POINTS_PER_FREE_HINT_REPLAY: 15,
 
   // Feature switches for things that have structure in place but aren't live yet.
+  // Donations: shown in Options on the website only (Google Play doesn't allow
+  // payment links outside its own billing in apps). Empty = no Support card.
+  DONATE_URL: 'https://paypal.me/dannyhand',
+
   // The Android app's leaderboard server (the websites use their own api/ folder).
   LEADERBOARD_APP_URL: 'https://lettersphere.net/api/leaderboard.php',
 

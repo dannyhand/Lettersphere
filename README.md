@@ -475,3 +475,19 @@ Definitions: Wiktionary (CC BY-SA 4.0).
 Word list derived from [Wiktionary](https://en.wiktionary.org/) (CC BY-SA 4.0)
 via kaikki.org. Common-word list for puzzle answers from SCOWL via the
 `wordlist-english` npm package (tools only). Code under the MIT License.
+
+## Support
+
+Lettersphere is free, with no ads. If you enjoy it, you can
+[donate with PayPal](https://paypal.me/dannyhand). The website's Options page
+has the same link (`CONFIG.DONATE_URL`); the Android app leaves it out, since
+Google Play doesn't allow payment links outside its own billing.
+
+## License and name
+
+The code is under the [MIT License](LICENSE): use it, change it, share it,
+sell it. The **name "Lettersphere"** and the **app icon and logo** are not part
+of that license. If you publish your own version (on Google Play, another app
+store or a website), please give it a different name and icon so players can
+tell it apart from the original. The word list and definitions keep their own
+licenses (see Credits).

@@ -1352,6 +1352,10 @@ $('opt-vibration').addEventListener('change', (e) => {
   Settings.set('vibration', e.target.checked);
   if (e.target.checked) Native.haptic('word'); // a sample buzz
 });
+// Support card (website only, see CONFIG.DONATE_URL)
+$('support-card').hidden = Native.isApp || !CONFIG.DONATE_URL;
+$('btn-donate').addEventListener('click', () => window.open(CONFIG.DONATE_URL, '_blank', 'noopener'));
+
 // Unlock all levels (or lock them again). Progress, stars and where Play continues don't change.
 function renderUnlock() {
   $('btn-unlock').textContent = Store.get('unlockAll', false) ? 'Lock levels again' : 'Unlock all levels';
