@@ -149,9 +149,18 @@
               <button class="next-hint" id="next-hint" hidden>Next level</button>
             </span>
           </div>
-          <button class="icon-btn" id="btn-restart" aria-label="Restart level" title="Restart level">
-            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>
-          </button>
+          <span class="restart-wrap">
+            <button class="icon-btn" id="btn-restart" aria-label="Restart level" title="Restart level">
+              <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>
+            </button>
+            <!-- daily puzzles only: pick another day -->
+            <button class="icon-btn" id="btn-calendar" aria-label="Pick a day" title="Pick a day" hidden>
+              <svg viewBox="0 0 24 24">
+                <rect x="4" y="5" width="16" height="15" rx="2" />
+                <path d="M4 10h16M9 3v4M15 3v4" />
+              </svg>
+            </button>
+          </span>
         </header>
         <div class="stats">
           <span class="stat" title="Time"
@@ -240,6 +249,27 @@
                 <button class="btn" id="btn-share-win">Share</button>
                 <button class="btn" data-nav="menu">Main menu</button>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- daily puzzle calendar (tap "Daily puzzle" or the calendar button) -->
+        <div class="overlay cal-overlay" id="cal-overlay" hidden>
+          <div class="card cal-card">
+            <div class="cal-head">
+              <button class="icon-btn" id="cal-prev" aria-label="Previous month">
+                <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" /></svg>
+              </button>
+              <h2 id="cal-month">December 2026</h2>
+              <button class="icon-btn" id="cal-next" aria-label="Next month">
+                <svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
+              </button>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+            <p class="muted small cal-note">✓ solved · only today's puzzle counts toward your streak</p>
+            <div class="btn-pair">
+              <button class="btn" id="cal-today">Today</button>
+              <button class="btn" id="cal-close">Close</button>
             </div>
           </div>
         </div>

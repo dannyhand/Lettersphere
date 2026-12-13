@@ -9,6 +9,7 @@ import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
 import { Wallet, BonusSeen, Found, Stats } from './progress.js';
+import { todayKey } from './daily.js';
 
 const $ = (id) => document.getElementById(id);
 const RING = 2 * Math.PI * 24; // bonus ring circumference (r=24)
@@ -27,6 +28,13 @@ function restart(el, cls) {
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
+}
+
+/** "Daily puzzle" for today, "Daily Dec 3" for an earlier day. */
+function dailyLabel(key) {
+  if (key === todayKey()) return 'Daily puzzle';
+  const [y, m, d] = key.split('-').map(Number);
+  return `Daily ${new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 }
 
 export class Game {
@@ -126,7 +134,7 @@ export class Game {
     if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
     this.done = false;
 
-    $('play-level-label').textContent = level.daily ? 'Daily puzzle' : `Level ${level.level}`;
+    $('play-level-label').textContent = level.daily ? dailyLabel(level.daily) : `Level ${level.level}`;
     $('play-level-label').classList.toggle('challenge', !!level.challenge);
     if (level.challenge && !saved && !Scores.forLevel(this.key).length) {
       this.ui.toast(`Challenge level — ${level.letters.length} letters!`);

@@ -1953,3 +1953,129 @@ body.no-shadows .logo-mark {
 #confirm-overlay {
   z-index: 30;
 }
+
+/* ---------- daily puzzle: pick a day ---------- */
+/* "Daily puzzle" title is tappable (opens the calendar) */
+#play-level-label.pickable {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 2px 6px;
+}
+#play-level-label.pickable::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: -4px 0 0 6px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#play-level-label.pickable:focus-visible {
+  outline: 2px solid var(--accent);
+}
+/* calendar button hangs just below the Restart button */
+.restart-wrap {
+  position: relative;
+  display: inline-flex;
+}
+#btn-calendar {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 4;
+}
+#btn-calendar[hidden] {
+  display: none;
+}
+/* leave room for it beside the stats row (both sides, so the row stays centered) */
+.screen[data-screen='play'].is-daily .stats {
+  padding-left: 48px;
+  padding-right: 48px;
+}
+/* the calendar drops down under the top bar (top is set when it opens) */
+.cal-overlay {
+  place-items: start center;
+  padding-top: 8px;
+}
+.cal-card {
+  gap: 10px;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cal-head h2 {
+  font-size: 18px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.cal-dow {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  padding-bottom: 2px;
+}
+.cal-day {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.cal-day:disabled {
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: default;
+}
+.cal-day.today {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.cal-day.current {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.cal-day.solved::after {
+  content: '✓';
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--accent-2);
+}
+.cal-day.current.solved::after {
+  color: var(--accent-text);
+}
+.cal-note {
+  text-align: center;
+  margin: 0;
+}
+.cal-card .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* short screens (landscape phones): flatter day buttons so the whole calendar fits */
+@media (max-height: 560px) {
+  .cal-card {
+    gap: 6px;
+  }
+  .cal-day {
+    aspect-ratio: auto;
+    height: 30px;
+    font-size: 14px;
+  }
+  .cal-note {
+    display: none;
+  }
+}
