@@ -16,11 +16,11 @@ scores = {str(n): [{'name':'Danny','timeMs':random.randint(15000,90000),'hints':
 def init(theme, cur=37, progress=None, extra=''):
     st = {'lettersphere:settings': {'theme':theme,'shadows':True}, 'lettersphere:currentLevel': cur, 'lettersphere:scores': scores,
           'lettersphere:playerName':'Danny', 'lettersphere:wallet': {'points':6,'freeHints':1,'earned':3},
-          'lettersphere:stats': {'wordsFound':512,'bonusFound':87,'hintsUsed':9,'freeHintsUsed':2,'levelsCompleted':41,'playMs':2350000,'longestWord':'shredded','shuffles':33}}
+          'lettersphere:stats': {'wordsFound':512,'bonusFound':87,'hintsUsed':9,'freeHintsUsed':2,'levelsCompleted':41,'playMs':2350000,'shuffles':33}}
     if progress: st['lettersphere:progress'] = progress
     return 'localStorage.clear();' + ''.join(f'localStorage.setItem({json.dumps(k)}, {json.dumps(json.dumps(v))});' for k,v in st.items()) + extra
 def prog(n, found, hinted=(), bonus=(), ms=41000, hints=0):
-    return {str(n): {'found':list(found),'hinted':list(hinted),'bonus':list(bonus),'hints':hints,'freeHints':0,'elapsedMs':ms,'letters':LV[n]['letters']}}
+    return {str(n): {'found':list(found),'hinted':list(hinted),'bonus':list(bonus),'hints':hints,'freeHints':0,'elapsedMs':ms,'clock':True,'letters':LV[n]['letters']}}
 async def swipe(page, word):
     pts = await page.evaluate('''(word) => { const nodes=[...document.querySelectorAll('#wheel .letter')]; const used=new Set(); const out=[];
       for (const ch of word.toUpperCase()) { const n=nodes.find((x,i)=>x.textContent===ch && !used.has(i)); used.add(nodes.indexOf(n));
@@ -51,9 +51,11 @@ async def main():
         # phone 2: win screen, Midnight
         n=12; l=LV[n]
         async def win(page):
-            for w in l['words']: await swipe(page, w['word'])
-            await page.wait_for_timeout(2600)
-        await shot(b,'phone-win',390,844,2, init('midnight',12), 'play', win)
+            # all but the last two words were already found (timer at 0:48)
+            for w in l['words'][-2:]: await swipe(page, w['word'])
+            # wait for the background's win effect to finish so the card is solid again
+            await page.wait_for_timeout(6200)
+        await shot(b,'phone-win',390,844,2, init('midnight',12,prog(12,range(len(l['words'])-2),ms=48000)), 'play', win)
         # phone 3: level select, Dusk (semi-dark)
         await shot(b,'phone-levels',390,844,2, init('dusk',37), 'levels', None, 1000)
         # tablet 1: big challenge level in progress, Lagoon
