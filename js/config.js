@@ -65,6 +65,9 @@ export const CONFIG = {
     //   x (1 + PER_EXTRA_LETTER * (letters - 4)) — longer words are harder to spot
     TIER_BASE_WORDS: 4,
     PER_EXTRA_LETTER: 0.08,
+    // Big puzzles get extra time on top of that, per number of letters:
+    //   x (1 + LETTER_BONUS[letters]) — 8 letters +20% ... 12 letters +40%
+    LETTER_BONUS: { 8: 0.2, 9: 0.25, 10: 0.3, 11: 0.35, 12: 0.4 },
   },
 
   // ---- Bonus word points ----
@@ -135,7 +138,10 @@ export function starTiers(level) {
   const S = CONFIG.STARS;
   const words = level?.words?.length || S.TIER_BASE_WORDS;
   const letters = level?.letters?.length || 4;
-  const factor = Math.max(1, words / S.TIER_BASE_WORDS) * (1 + S.PER_EXTRA_LETTER * Math.max(0, letters - 4));
+  const factor =
+    Math.max(1, words / S.TIER_BASE_WORDS) *
+    (1 + S.PER_EXTRA_LETTER * Math.max(0, letters - 4)) *
+    (1 + (S.LETTER_BONUS[letters] || 0));
   return S.TIME_TIERS.map((sec) => Math.max(5, Math.round((sec * factor) / 5) * 5) * 1000);
 }
 

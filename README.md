@@ -137,7 +137,9 @@ word.
   (`STARS.TIME_TIERS` in `js/config.js`: for a 4-letter, 4-word level, under
   0:20 = 12 stars, under 0:27 = 11 … under 3:00 = 2, slower = 1). Times scale up
   with the level's own word count and letter count, so a challenge level gets
-  the times of the tier it really belongs to. Each hint then takes 1 star off. Scores show the
+  the times of the tier it really belongs to. Big puzzles get extra time on top
+  (`STARS.LETTER_BONUS`): 8 letters +20%, 9 +25%, 10 +30%, 11 +35%, 12 +40%.
+  Each hint then takes 1 star off. Scores show the
   tiers for every level.
 - The **timer** waits until the first word is played (swiped or typed, 2+
   letters, even if it isn't a word) or a hint is used, so looking at a new
