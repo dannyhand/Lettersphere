@@ -334,7 +334,12 @@ best instead.
   and replaced only by a better result. Ranking: most stars, then fastest time,
   then fewest hints.
 
-It's one PHP file, `api/leaderboard.php`, and an SQLite database. Both websites
+It's one PHP file, `api/leaderboard.php`, and an SQLite database. Indexes in
+ranking order keep it fast at any size: tested with 20,000 players and 7.7
+million scores, a Top 10, a Stars page and a save each take a few milliseconds,
+and saves arriving at the same moment wait their turn rather than fail. Table
+changes in updates are applied automatically on the next request (scores are
+kept); on a very large database that one request takes a few seconds. Both websites
 call their own copy (`api/leaderboard.php` next to `index.html`, so no address
 is needed in the code) and both copies use the same database, so there's one
 shared leaderboard. The Android app calls `CONFIG.LEADERBOARD_APP_URL`

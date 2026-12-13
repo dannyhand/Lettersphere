@@ -101,6 +101,10 @@ function secret(string $dir): string
     return $key;
 }
 
+// Bumped whenever the tables or indexes change; older databases are brought up
+// to date on their next request (scores are kept).
+const SCHEMA_VERSION = 3;
+
 function db(string $dir): PDO
 {
     $pdo = new PDO("sqlite:$dir/leaderboard.sqlite");
@@ -108,6 +112,18 @@ function db(string $dir): PDO
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA busy_timeout = 5000'); // first, so the next line waits too
     $pdo->exec('PRAGMA journal_mode = WAL');
+    // Set up or update the tables only when needed (a quick check per request).
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < SCHEMA_VERSION) setUp($pdo);
+    return $pdo;
+}
+
+function setUp(PDO $pdo): void
+{
+    $pdo->exec('BEGIN IMMEDIATE'); // one request at a time does this
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() >= SCHEMA_VERSION) {
+        $pdo->exec('COMMIT'); // another request just did it
+        return;
+    }
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS players (
             player TEXT PRIMARY KEY,   -- keyed hash of the player ID
@@ -122,7 +138,6 @@ function db(string $dir): PDO
             hints INTEGER NOT NULL,
             bonus INTEGER NOT NULL,
             created INTEGER NOT NULL,
-            theme TEXT,                -- color theme code ("10" = Midnight), not shown
             PRIMARY KEY (level, player) -- one score per player per level
         );
         CREATE TABLE IF NOT EXISTS hits (
@@ -131,30 +146,36 @@ function db(string $dir): PDO
         );
         CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, t);'
     );
-    // Star totals (added after the first release: older databases get the columns here)
-    $cols = array_column($pdo->query('PRAGMA table_info(players)')->fetchAll(), 'name');
-    foreach (['total_stars', 'levels_done', 'stars_at', 'highest_level'] as $col) {
-        if (in_array($col, $cols, true)) continue;
-        try {
-            $pdo->exec("ALTER TABLE players ADD COLUMN $col INTEGER NOT NULL DEFAULT 0");
-        } catch (PDOException $e) {
-            // another request added it at the same moment
+    // columns added after the first release
+    $add = [
+        'players' => ['total_stars' => 'INTEGER NOT NULL DEFAULT 0', 'levels_done' => 'INTEGER NOT NULL DEFAULT 0',
+                      'stars_at' => 'INTEGER NOT NULL DEFAULT 0', 'highest_level' => 'INTEGER NOT NULL DEFAULT 0'],
+        'scores' => ['theme' => 'TEXT'], // color theme code ("10" = Midnight), not shown
+    ];
+    foreach ($add as $table => $columns) {
+        $have = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');
+        foreach ($columns as $col => $type) {
+            if (!in_array($col, $have, true)) $pdo->exec("ALTER TABLE $table ADD COLUMN $col $type");
         }
     }
-    // scores.theme was added after the first release too
-    $cols = array_column($pdo->query('PRAGMA table_info(scores)')->fetchAll(), 'name');
-    if (!in_array('theme', $cols, true)) {
-        try {
-            $pdo->exec('ALTER TABLE scores ADD COLUMN theme TEXT');
-        } catch (PDOException $e) {
-            // another request added it at the same moment
-        }
-    }
-    return $pdo;
+    // Indexes in ranking order, so a Top 10 or a page of the Stars board reads
+    // just those rows, and a player's rank is a quick count, however many
+    // players there are.
+    $pdo->exec(
+        'CREATE INDEX IF NOT EXISTS scores_rank ON scores (level, stars DESC, time_ms, hints, created, player);
+        CREATE INDEX IF NOT EXISTS players_stars ON players (total_stars DESC, stars_at, player);
+        CREATE INDEX IF NOT EXISTS hits_t ON hits (t);'
+    );
+    $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
+    $pdo->exec('COMMIT');
 }
 
-// Most stars, then fastest, then fewest hints, then whoever got there first.
-const ORDER = 'stars DESC, time_ms ASC, hints ASC, created ASC';
+// Most stars, then fastest, then fewest hints, then whoever got there first
+// (same order as the scores_rank index).
+const ORDER = 's.stars DESC, s.time_ms, s.hints, s.created, s.player';
+// "Ahead of" a score in that order (:s/:t/:h/:c/:p = the score being ranked)
+const AHEAD = 'stars > :s OR (stars = :s AND (time_ms < :t OR (time_ms = :t AND (hints < :h
+               OR (hints = :h AND (created < :c OR (created = :c AND player < :p)))))))';
 
 // ---------- player names: same filter as js/name-filter.js ----------
 // (Works without the mbstring and intl PHP extensions; uses them if installed.)
@@ -269,15 +290,7 @@ try {
     }
 
     if ($action === 'submit') {
-        // a simple guard against floods: so many submits per address per 10 minutes
-        $ip = hashOf('ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
         $now = time();
-        $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
-        $count = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ?');
-        $count->execute([$ip]);
-        if ((int) $count->fetchColumn() >= RATE_LIMIT) fail(429, 'Too many scores at once — try again later.');
-        $pdo->prepare('INSERT INTO hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
-
         $int = fn($k, $min, $max) => is_int($in[$k] ?? null) && $in[$k] >= $min && $in[$k] <= $max ? $in[$k] : null;
         $stars = $int('stars', 0, 12);
         $timeMs = $int('timeMs', 0, 30 * 24 * 3600 * 1000); // the game caps it at 30 days
@@ -294,7 +307,23 @@ try {
             if (strtotime(substr($level, 6)) > $now + 86400) fail(400, 'Bad level.');
         }
 
-        $pdo->beginTransaction();
+        // One write transaction for the whole save. IMMEDIATE takes the write
+        // lock first (waiting its turn, up to busy_timeout), so saves arriving
+        // at the same moment queue up instead of failing with "database is locked".
+        $pdo->exec('BEGIN IMMEDIATE');
+        // a simple guard against floods: so many submits per address per 10 minutes
+        $ip = hashOf('ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
+        $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
+        $count = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ?');
+        $count->execute([$ip]);
+        $recent = (int) $count->fetchColumn();
+        $count->closeCursor();
+        if ($recent >= RATE_LIMIT) {
+            $pdo->exec('ROLLBACK');
+            fail(429, 'Too many scores at once — try again later.');
+        }
+        $pdo->prepare('INSERT INTO hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
+
         $pdo->prepare('INSERT INTO players (player, name, updated) VALUES (?, ?, ?)
                        ON CONFLICT(player) DO UPDATE SET name = excluded.name, updated = excluded.updated')
             ->execute([$me, cleanName($in['name'] ?? ''), $now]);
@@ -320,22 +349,20 @@ try {
                           OR (excluded.stars = scores.stars AND (excluded.time_ms < scores.time_ms
                               OR (excluded.time_ms = scores.time_ms AND excluded.hints < scores.hints)))')
             ->execute([$level, $me, $stars, $timeMs, $hints, $bonus, $now, $theme]);
-        $pdo->commit();
+        $pdo->exec('COMMIT');
         reply(200, ['ok' => true]);
     }
 
     if ($action === 'top') {
-        // Everyone's score on this level, ranked; the top 10 are shown.
-        $all = $pdo->prepare(
-            'SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created,
-                    ROW_NUMBER() OVER (ORDER BY ' . ORDER . ') AS rank
+        // The top 10, read straight from the scores_rank index
+        $q = $pdo->prepare(
+            'SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created
              FROM scores s JOIN players p ON p.player = s.player
-             WHERE s.level = ? ORDER BY rank'
+             WHERE s.level = ? ORDER BY ' . ORDER . ' LIMIT 10'
         );
-        $all->execute([$level]);
-        $rows = $all->fetchAll();
-        $row = fn($r) => [
-            'rank' => (int) $r['rank'],
+        $q->execute([$level]);
+        $row = fn($r, $rank) => [
+            'rank' => $rank,
             'name' => $r['name'],
             'stars' => (int) $r['stars'],
             'timeMs' => (int) $r['time_ms'],
@@ -344,48 +371,69 @@ try {
             'date' => gmdate('c', (int) $r['created']),
             'me' => $r['player'] === $me,
         ];
-        $top = array_map($row, array_slice($rows, 0, 10));
-        // this player's own score and rank, shown even when it's not in the top 10
+        $top = [];
+        foreach ($q->fetchAll() as $i => $r) $top[] = $row($r, $i + 1);
+        // this player's own score, ranked by counting the scores ahead of it
+        // (shown even when it's not in the top 10)
         $mine = [];
-        foreach ($rows as $r) {
-            if ($r['player'] === $me) {
-                $mine[] = $row($r);
-                break;
-            }
+        $q = $pdo->prepare('SELECT s.*, p.name FROM scores s JOIN players p ON p.player = s.player
+                            WHERE s.level = ? AND s.player = ?');
+        $q->execute([$level, $me]);
+        if ($r = $q->fetch()) {
+            $ahead = $pdo->prepare('SELECT COUNT(*) FROM scores WHERE level = :level AND (' . AHEAD . ')');
+            $ahead->execute([':level' => $level, ':s' => $r['stars'], ':t' => $r['time_ms'], ':h' => $r['hints'],
+                             ':c' => $r['created'], ':p' => $me]);
+            $mine[] = $row($r, (int) $ahead->fetchColumn() + 1);
         }
-        reply(200, ['top' => $top, 'mine' => $mine, 'players' => count($rows)]);
+        $count = $pdo->prepare('SELECT COUNT(*) FROM scores WHERE level = ?');
+        $count->execute([$level]);
+        reply(200, ['top' => $top, 'mine' => $mine, 'players' => (int) $count->fetchColumn()]);
     }
 
     if ($action === 'stars') {
-        // Most stars first; a tie goes to whoever got there first.
+        // Most stars first; a tie goes to whoever got there first. One page of
+        // 25, read straight from the players_stars index.
         $offset = $in['offset'] ?? 0;
         if (!is_int($offset) || $offset < 0 || $offset >= STARS_MAX) fail(400, 'Bad offset.');
-        $all = $pdo->query(
-            'SELECT player, name, total_stars AS total, levels_done AS levels, highest_level AS highest,
-                    ROW_NUMBER() OVER (ORDER BY total_stars DESC, stars_at ASC) AS rank
-             FROM players WHERE total_stars > 0 ORDER BY rank'
-        )->fetchAll();
-        $row = fn($r) => [
-            'rank' => (int) $r['rank'],
+        $q = $pdo->prepare(
+            'SELECT player, name, total_stars, highest_level FROM players WHERE total_stars > 0
+             ORDER BY total_stars DESC, stars_at, player LIMIT ? OFFSET ?'
+        );
+        $q->bindValue(1, min(STARS_PAGE, STARS_MAX - $offset), PDO::PARAM_INT);
+        $q->bindValue(2, $offset, PDO::PARAM_INT);
+        $q->execute();
+        $row = fn($r, $rank) => [
+            'rank' => $rank,
             'name' => $r['name'],
-            'stars' => (int) $r['total'],
-            'levels' => (int) $r['levels'],
-            'highest' => (int) $r['highest'],
+            'stars' => (int) $r['total_stars'],
+            'highest' => (int) $r['highest_level'],
             'me' => $r['player'] === $me,
         ];
-        $page = array_slice($all, $offset, min(STARS_PAGE, STARS_MAX - $offset));
+        $top = [];
+        foreach ($q->fetchAll() as $i => $r) $top[] = $row($r, $offset + $i + 1);
         $mine = [];
-        foreach ($all as $r) {
-            if ($r['player'] === $me) {
-                $mine[] = $row($r);
-                break;
-            }
+        $q = $pdo->prepare('SELECT player, name, total_stars, highest_level, stars_at FROM players
+                            WHERE player = ? AND total_stars > 0');
+        $q->execute([$me]);
+        if ($r = $q->fetch()) {
+            $ahead = $pdo->prepare('SELECT COUNT(*) FROM players WHERE total_stars > :s
+                OR (total_stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p)))');
+            $ahead->execute([':s' => $r['total_stars'], ':a' => $r['stars_at'], ':p' => $me]);
+            $mine[] = $row($r, (int) $ahead->fetchColumn() + 1);
         }
-        reply(200, ['top' => array_map($row, $page), 'mine' => $mine, 'players' => count($all)]);
+        $players = (int) $pdo->query('SELECT COUNT(*) FROM players WHERE total_stars > 0')->fetchColumn();
+        reply(200, ['top' => $top, 'mine' => $mine, 'players' => $players]);
     }
 
     fail(400, 'Unknown action.');
 } catch (Throwable $e) {
+    // undo a half-done save (does nothing if no transaction is open)
+    if (isset($pdo)) {
+        try {
+            $pdo->exec('ROLLBACK');
+        } catch (Throwable $ignored) {
+        }
+    }
     error_log('Lettersphere leaderboard: ' . $e->getMessage());
     fail(500, 'Leaderboard error.');
 }
