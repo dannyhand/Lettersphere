@@ -11,7 +11,8 @@ AddType text/plain .txt
 
 <IfModule mod_headers.c>
   # Always check for a new version of these, so updates reach players
-  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|index\.json)$">
+  # (JS and CSS too: a new index.html with an old app.js breaks buttons)
+  <FilesMatch "(^index\.html|^sw\.js|^manifest\.webmanifest|^index\.json|\.js|\.css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

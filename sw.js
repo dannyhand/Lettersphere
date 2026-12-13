@@ -12,8 +12,13 @@
 //   on use    anything else the game fetches (word definitions, a few KB per lookup).
 //
 // Strategies:
-//   pages + level index  network first (so updates show up), cache if offline
-//   everything else      cache first (fast, works offline), network if missing
+//   pages, code (JS/CSS), manifest, level index
+//                        network first (so the page and its code always match
+//                        after an upload, even before the version is bumped),
+//                        cache if offline
+//   data files           cache first (fast, works offline), network if missing;
+//                        they're requested with ?v=<version>, so a new release
+//                        never gets old ones
 
 const VERSION = new URL(self.location).searchParams.get('v') || 'dev';
 const CACHE = `lettersphere-${VERSION}`;
@@ -114,7 +119,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // e.g. Wiktionary links
 
-  const networkFirst = req.mode === 'navigate' || url.pathname.endsWith('/data/levels/index.json');
+  const networkFirst =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/data/levels/index.json') ||
+    /\.(html|js|css|webmanifest)$/.test(url.pathname);
   event.respondWith(networkFirst ? fromNetwork(req) : fromCache(req));
 });
 
@@ -122,7 +130,9 @@ async function fromNetwork(req) {
   const cache = await caches.open(CACHE);
   const url = new URL(req.url);
   try {
-    const res = await fetch(req);
+    // no-cache: check with the server (a quick "not modified" if unchanged)
+    // instead of trusting the browser's own cache. Page loads can't take options.
+    const res = await (req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' }));
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch {
