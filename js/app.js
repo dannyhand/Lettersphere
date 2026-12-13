@@ -9,7 +9,7 @@ import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
 import { Daily, todayKey, daysBefore, firstDay, isPlayable } from './daily.js';
 import { Sound } from './audio.js';
-import { Wallet, Found, Stats, Backup } from './progress.js';
+import { Wallet, Found, Stats, Backup, playerId } from './progress.js';
 import { Game } from './game.js';
 import { Native } from './native.js';
 import { checkForUpdate } from './updates.js';
@@ -993,6 +993,7 @@ function renderOptions() {
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
+  $('player-id').textContent = `Player ID ${playerId()}`;
   renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
@@ -1081,8 +1082,10 @@ $('btn-reset').addEventListener('click', async () => {
   );
   if (!ok) return;
   const settings = Settings.all();
+  const id = playerId();
   Store.clearAll();
   Store.set('settings', settings);
+  Store.set('playerId', id); // the player ID survives a reset
   location.hash = '#/menu';
   location.reload();
 });

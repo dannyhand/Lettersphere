@@ -24,6 +24,23 @@ export const Bulbs = {
   },
 };
 
+/**
+ * A random 10-digit player ID, made once per device and kept forever: through
+ * name changes and Reset, and never put in (or taken from) a backup. Meant for
+ * the online leaderboard, so two players with the same name stay apart.
+ */
+export function playerId() {
+  let id = Store.get('playerId', '');
+  if (!/^[1-9]\d{9}$/.test(id)) {
+    const n = new Uint32Array(2);
+    crypto.getRandomValues(n);
+    // first digit 1-9, then 9 more digits
+    id = String(1 + (n[0] % 9)) + String(n[1] % 1e9).padStart(9, '0');
+    Store.set('playerId', id);
+  }
+  return id;
+}
+
 export const Wallet = {
   get() {
     return numbers(Store.get('wallet', {}), { points: 0, freeHints: 0, earned: 0 });

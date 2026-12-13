@@ -2184,3 +2184,12 @@ svg.flame {
   margin: 0 2px -0.2em 0;
   color: var(--accent-2);
 }
+
+/* Options: the player ID, at the end of the scrolling page */
+.player-id {
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.8;
+  user-select: all; /* easy to copy if it's ever needed for support */
+}
