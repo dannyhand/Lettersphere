@@ -592,24 +592,21 @@
   }
 }
 
-/* Lagoon and Noir: a ring of light spreading out */
-.bg-win-ring {
-  width: 150vmax;
-  height: 150vmax;
-  border: 2px solid;
-  border-radius: 50%;
+/* Clay, Lagoon and Noir: rings of light spreading out (one SVG, radius grows) */
+.bg-rings circle {
+  fill: none;
+  r: 0;
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.02);
   animation: bg-ring 2.4s ease-out var(--t) both;
 }
 @keyframes bg-ring {
   0% {
+    r: 0;
     opacity: 0.9;
-    transform: translate(-50%, -50%) scale(0.02);
   }
   100% {
+    r: 110vmax;
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
   }
 }
 

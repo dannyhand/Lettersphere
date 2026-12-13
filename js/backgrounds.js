@@ -569,6 +569,22 @@ function litWave(tiles, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
   return h;
 }
 
+/**
+ * Rings of light spreading out, as circles in one SVG whose radius grows (one
+ * layer for all of them). Big scaled-up elements looked the same but made the
+ * phone hold a screen-sized image per ring, which stuttered.
+ * Each ring: [x, y (CSS lengths), start (s), colour, line width].
+ */
+function rings(list) {
+  const circles = list
+    .map(
+      ([x, y, t, color, width]) =>
+        `<circle cx="${x}" cy="${y}" style="stroke:${color};stroke-width:${width};--t:${fx(t)}s"/>`
+    )
+    .join('');
+  return `<svg class="bg-full bg-rings">${circles}</svg>`;
+}
+
 const WINS = {
   // light rays fanning down from the top, slowly turning
   daylight: { speed: 3, draw: () => '<div class="bg-beams"></div>' },
@@ -613,20 +629,10 @@ const WINS = {
   clay: {
     speed: 5,
     draw() {
-      let h = '';
       const colors = ['accent', 'accent-2', 'text', 'accent', 'accent-2', 'text'];
-      colors.forEach((c, i) => {
-        h += el('bg-win-ring', {
-          left: '50%',
-          top: '100%',
-          '--t': `${fx(0.15 + i * 0.38)}s`,
-          'border-color': tint(c, c === 'text' ? 22 : 45),
-          // the ring is drawn full size and scaled up from a dot, so its band is
-          // only this thick at the very end
-          'border-width': '7vmin',
-        });
-      });
-      return h;
+      return rings(
+        colors.map((c, i) => ['50%', '100%', 0.15 + i * 0.38, tint(c, c === 'text' ? 22 : 45), '3.2vmin'])
+      );
     },
   },
 
@@ -637,17 +643,10 @@ const WINS = {
   lagoon: {
     speed: 2,
     draw() {
-      let h = '';
-      for (let i = 0; i < 5; i++) {
-        h += el('bg-win-ring', {
-          left: '50%',
-          top: '42%',
-          '--t': `${fx(0.1 + i * 0.45)}s`,
-          'border-color': tint(i % 2 ? 'accent-2' : 'accent', 90),
-          'border-width': '8px',
-        });
-      }
-      return h;
+      const list = [];
+      for (let i = 0; i < 5; i++)
+        list.push(['50%', '42%', 0.1 + i * 0.45, tint(i % 2 ? 'accent-2' : 'accent', 90), '3px']);
+      return rings(list);
     },
   },
 
@@ -733,18 +732,7 @@ const WINS = {
   // two quiet rings of light
   noir: {
     speed: 4,
-    draw: () =>
-      [0.2, 1.1]
-        .map((t) =>
-          el('bg-win-ring', {
-            left: '50%',
-            top: '46%',
-            '--t': `${t}s`,
-            'border-color': tint('text', 42),
-            'border-width': '5px',
-          })
-        )
-        .join(''),
+    draw: () => rings([0.2, 1.1].map((t) => ['50%', '46%', t, tint('text', 42), '2px'])),
   },
 
   // the grid rushes toward you and the sun and horizon glow
@@ -818,11 +806,16 @@ export const Background = {
     const anims = all.filter((a) => !layer || !layer.contains(a.effect?.target));
     const t0 = performance.now();
     const peak = spec.speed || 1;
+    let last = 1;
     const step = (now) => {
       const t = (now - t0) / WIN_MS;
       if (t >= 1) return stopWin();
       const rate = 1 + (peak - 1) * envelope(t);
-      for (const a of anims) a.playbackRate = rate;
+      // only when it has really changed (not every frame of the steady middle part)
+      if (Math.abs(rate - last) > 0.02 * last) {
+        last = rate;
+        for (const a of anims) a.playbackRate = rate;
+      }
       winRun.raf = requestAnimationFrame(step);
     };
     winRun = { layer, anims, raf: 0, timer: setTimeout(stopWin, WIN_MS + 100) };
