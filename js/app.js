@@ -9,7 +9,7 @@ import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
 import { Daily, todayKey, daysBefore, firstDay, isPlayable } from './daily.js';
 import { Sound } from './audio.js';
-import { Wallet, Found, Stats, Backup, playerId } from './progress.js';
+import { Wallet, Found, Stats, Backup, playerId, PLAYER_ID } from './progress.js';
 import { Game } from './game.js';
 import { Native } from './native.js';
 import { checkForUpdate } from './updates.js';
@@ -993,7 +993,7 @@ function renderOptions() {
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
-  $('player-id').textContent = `Player ID ${playerId()}`;
+  $('player-id').value = playerId();
   renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
@@ -1033,6 +1033,24 @@ function previewWinEffect(themeId) {
   });
   at(PREVIEW.delay + PREVIEW.effect + PREVIEW.margin, () => screen.classList.remove('see-through'));
 }
+
+// Player ID: digits only, saved when it's a full 10 digits
+$('player-id').addEventListener('input', (e) => {
+  const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+  if (digits !== e.target.value) e.target.value = digits;
+});
+$('player-id').addEventListener('change', (e) => {
+  const v = e.target.value;
+  if (v === playerId()) return;
+  if (!PLAYER_ID.test(v)) {
+    e.target.value = playerId();
+    toast('A player ID is 10 digits — not changed');
+    return;
+  }
+  Store.set('playerId', v);
+  toast('Player ID saved');
+});
+$('player-id').addEventListener('keydown', (e) => e.key === 'Enter' && e.target.blur());
 
 /** Draw (or clear) the animated background for the current theme. */
 function drawBackground() {

@@ -25,13 +25,16 @@ export const Bulbs = {
 };
 
 /**
- * A random 10-digit player ID, made once per device and kept forever: through
- * name changes and Reset, and never put in (or taken from) a backup. Meant for
- * the online leaderboard, so two players with the same name stay apart.
+ * A 10-digit player ID, made at random once per device and kept through name
+ * changes and Reset. Players can type in their own (e.g. the one from another
+ * device) in Options. Backups record it but importing never changes it, so an
+ * old backup shows the ID a player had. Meant for the online leaderboard, so
+ * two players with the same name stay apart.
  */
+export const PLAYER_ID = /^\d{10}$/;
 export function playerId() {
   let id = Store.get('playerId', '');
-  if (!/^[1-9]\d{9}$/.test(id)) {
+  if (!PLAYER_ID.test(id)) {
     const n = new Uint32Array(2);
     crypto.getRandomValues(n);
     // first digit 1-9, then 9 more digits
@@ -161,7 +164,14 @@ export const Backup = {
       const v = Store.get(k);
       if (v !== null) data[k] = v;
     }
-    return { app: 'lettersphere', version: 1, exported: new Date().toISOString(), data };
+    // the player ID is saved as a record only: restore() never reads it
+    return {
+      app: 'lettersphere',
+      version: 1,
+      exported: new Date().toISOString(),
+      playerId: playerId(),
+      data,
+    };
   },
 
   /**

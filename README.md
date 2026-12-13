@@ -230,10 +230,13 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 - **Stats**: totals across all play.
 - **Options → Backup**: export everything (level, scores, stars, stats, found
   words, settings) to a `.json` file, share it, and import it on another device.
-- **Player ID**: a random 10-digit number made once per device (shown in
-  small print at the very bottom of Options). It stays the same through name
-  changes and Reset, and is never put in or taken from a backup, so a future
-  online leaderboard can tell two players with the same name apart.
+- **Player ID**: a 10-digit number made at random once per device, shown at the
+  very bottom of Options. Players can type in another 10-digit ID (e.g. the one
+  from their phone) to use the same ID on the website, the Android app and other
+  devices. It stays the same through name changes and Reset. Backups record it
+  (as `playerId`, next to the date) but importing never changes it, so an old
+  backup shows the ID a player had before starting over. Meant for a future
+  online leaderboard, so two players with the same name stay apart.
 - **Options → Unlock all levels**: opens every level in Level Select (and the ›
   arrow) without touching stars or progress; Play still continues from the
   first unbeaten level. The same button locks them again.

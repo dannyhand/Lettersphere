@@ -431,8 +431,23 @@
               <button class="btn btn-danger" id="btn-reset">Reset progress and scores</button>
             </div>
           </div>
-          <!-- at the very end of the scrolling page: seen only after scrolling down -->
-          <p class="muted small player-id" id="player-id"></p>
+          <!-- at the very end of the scrolling page: seen only after scrolling down.
+               Editable, so one player can use the same ID on the web, the app and other devices. -->
+          <label class="player-id">
+            <span class="muted small">Player ID</span>
+            <input
+              class="text-input"
+              id="player-id"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="10"
+              spellcheck="false"
+              aria-describedby="player-id-note"
+            />
+            <span class="muted small" id="player-id-note"
+              >10 digits · use the same ID on all your devices</span
+            >
+          </label>
         </div>
         <footer class="footer">
           <span class="muted small" id="version-label"></span>
