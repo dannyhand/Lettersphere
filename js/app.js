@@ -1352,9 +1352,16 @@ $('opt-vibration').addEventListener('change', (e) => {
   Settings.set('vibration', e.target.checked);
   if (e.target.checked) Native.haptic('word'); // a sample buzz
 });
-// Support card (website only, see CONFIG.DONATE_URL)
-$('support-card').hidden = Native.isApp || !CONFIG.DONATE_URL;
-$('btn-donate').addEventListener('click', () => window.open(CONFIG.DONATE_URL, '_blank', 'noopener'));
+// Support card (website only, see CONFIG.DONATE_LINKS)
+$('support-card').hidden = Native.isApp || !CONFIG.DONATE_LINKS.length;
+for (const { label, url } of CONFIG.DONATE_LINKS) {
+  const b = document.createElement('button');
+  b.className = 'btn btn-soft';
+  b.textContent = label;
+  b.setAttribute('aria-label', `Donate with ${label}`);
+  b.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
+  $('donate-buttons').appendChild(b);
+}
 
 // Unlock all levels (or lock them again). Progress, stars and where Play continues don't change.
 function renderUnlock() {

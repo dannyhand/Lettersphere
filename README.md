@@ -478,9 +478,9 @@ via kaikki.org. Common-word list for puzzle answers from SCOWL via the
 
 ## Support
 
-Lettersphere is free, with no ads. If you enjoy it, you can
-[donate with PayPal](https://paypal.me/dannyhand). The website's Options page
-has the same link (`CONFIG.DONATE_URL`); the Android app leaves it out, since
+Lettersphere is free, with no ads. If you enjoy it, you can donate with
+[PayPal](https://paypal.me/dannyhand) or [Cash App](https://cash.app/$dannyhandjr).
+The website's Options page has the same links (`CONFIG.DONATE_LINKS`); the Android app leaves it out, since
 Google Play doesn't allow payment links outside its own billing.
 
 ## License and name
