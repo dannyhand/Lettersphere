@@ -2256,3 +2256,8 @@ svg.flame {
 .score-card.unbeaten:not(.open) .score-head {
   opacity: 0.6;
 }
+/* two icon buttons at the right of a top bar (Scores: daily scores + back to top) */
+.topbar-icons {
+  display: flex;
+  gap: 2px;
+}

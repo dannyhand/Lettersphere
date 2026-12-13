@@ -313,7 +313,10 @@ best instead.
 
 - The Scores page lists **every level** (1 to 1500), beaten or not, so any
   level's leaderboard can be checked; **↑** at the top right scrolls back to
-  the top.
+  the top. The **calendar** button next to it opens **Daily Scores**: every
+  Daily Puzzle from January 1st up to today (plus older ones you played), in a
+  section per year, opening at today. Each day has its leaderboard and a
+  Play/Replay button while it can still be played.
 - The **Stars** card at the top of the Scores page ranks players by total
   stars on the numbered levels (Daily Puzzles don't count), with each player's
   highest level beside it: 25 at a time, **Show more** for the next 25, down to

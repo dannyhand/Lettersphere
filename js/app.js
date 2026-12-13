@@ -17,7 +17,17 @@ import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['menu', 'name', 'play', 'levels', 'scores', 'stats', 'dictionary', 'options'];
+const SCREENS = [
+  'menu',
+  'name',
+  'play',
+  'levels',
+  'scores',
+  'daily-scores',
+  'stats',
+  'dictionary',
+  'options',
+];
 const STAR_PATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const starSvg = (cls = '') =>
   `<svg class="star-solid ${cls}" viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>`;
@@ -539,6 +549,7 @@ function show(name) {
     name: renderName,
     levels: renderLevels,
     scores: renderScores,
+    'daily-scores': renderDailyScores,
     stats: renderStats,
     dictionary: renderDictionary,
     options: renderOptions,
@@ -897,81 +908,132 @@ function starsCard(chevron) {
   return card;
 }
 
+const CHEVRON = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+
+/** A level's or Daily Puzzle's card on the Scores pages (collapsed until tapped). */
+function scoreCard(key, title) {
+  const list = Scores.forLevel(key);
+  const isDaily = key.startsWith('daily-');
+  const card = document.createElement('div');
+  card.className = list.length ? 'card score-card' : 'card score-card unbeaten';
+
+  const best = Scores.bestStars(key);
+  const head = document.createElement('button');
+  head.className = 'score-head';
+  head.innerHTML = `<span class="lvl"></span><span class="head-stars">${starSvg()}<b>${best ?? '–'}</b></span><span class="best"></span>${CHEVRON}`;
+  head.querySelector('.lvl').textContent = title;
+  head.querySelector('.best').textContent = list.length ? formatTime(Scores.fastest(key)) : '–';
+
+  // The table, share and replay buttons are built the first time a card is
+  // opened: with hundreds of levels done, building them all up front was slow.
+  const body = document.createElement('div');
+  body.className = 'score-body';
+  // Online: the top 10 and this player's score, fetched each time the card
+  // opens. Offline (or no server): this device's best instead.
+  const lb = document.createElement('div');
+  lb.className = 'lb';
+  const button = (text, onClick) => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = text;
+    b.addEventListener('click', onClick);
+    body.appendChild(b);
+  };
+  const fill = () => {
+    body.appendChild(lb);
+    if (list.length) button('Share best result', () => share(shareText(key, list[0])));
+    if (isDaily) {
+      // days from January 1st this year up to today can be played (again)
+      const day = key.slice(6);
+      if (isPlayable(day)) button(list.length ? 'Replay this day' : 'Play this day', () => playDaily(day));
+      return;
+    }
+    const tiers = document.createElement('div');
+    tiers.className = 'tiers';
+    tiers.innerHTML = '<p class="label">Star times (−1 per hint)</p><div class="tier-list"></div>';
+    body.appendChild(tiers);
+    Levels.get(Number(key))
+      .catch(() => null)
+      .then((lvl) => {
+        if (lvl) tiers.querySelector('.tier-list').innerHTML = tierChips(lvl);
+      });
+    // Replay a beaten level, or play one that's open but not beaten yet
+    if (list.length || Number(key) <= unlockedLevel()) {
+      button(`${list.length ? 'Replay' : 'Play'} level ${key}`, () => playLevel(Number(key)));
+    }
+  };
+  head.addEventListener('click', () => {
+    if (!body.childElementCount) fill();
+    card.classList.toggle('open');
+    if (card.classList.contains('open')) showLeaderboard(lb, key, list);
+  });
+  card.append(head, body);
+  return card;
+}
+
+/** Scores: the Stars leaderboard, then every level, beaten or not (so its leaderboard can be looked at). */
 async function renderScores() {
   const wrap = $('scores-list');
   wrap.innerHTML = '';
-  const chevron = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
-  if (Leaderboard.enabled) wrap.appendChild(starsCard(chevron));
-  // Every level, beaten or not (so its leaderboard can be looked at), then the
-  // Daily Puzzles that have been played.
-  const levels = [];
-  for (let n = 1; n <= Levels.total(); n++) levels.push(String(n));
-  levels.push(...Scores.levels().filter((k) => k.startsWith('daily-')));
+  if (Leaderboard.enabled) wrap.appendChild(starsCard(CHEVRON));
   const frag = document.createDocumentFragment();
-  for (const key of levels) {
-    const list = Scores.forLevel(key);
-    const isDaily = key.startsWith('daily-');
-    const card = document.createElement('div');
-    card.className = list.length ? 'card score-card' : 'card score-card unbeaten';
-
-    const best = Scores.bestStars(key);
-    const head = document.createElement('button');
-    head.className = 'score-head';
-    head.innerHTML = `<span class="lvl"></span><span class="head-stars">${starSvg()}<b>${best ?? '–'}</b></span><span class="best"></span>${chevron}`;
-    head.querySelector('.lvl').textContent = isDaily ? `Daily ${key.slice(6)}` : `Level ${key}`;
-    head.querySelector('.best').textContent = list.length ? formatTime(Scores.fastest(key)) : '–';
-
-    // The table, share and replay buttons are built the first time a card is
-    // opened: with hundreds of levels done, building them all up front was slow.
-    const body = document.createElement('div');
-    body.className = 'score-body';
-    // Online: the level's top 10 and this player's score, fetched each time
-    // the card opens. Offline (or no server): this device's best instead.
-    const lb = document.createElement('div');
-    lb.className = 'lb';
-    const fill = () => {
-      body.appendChild(lb);
-      if (list.length) {
-        const shareBtn = document.createElement('button');
-        shareBtn.className = 'btn';
-        shareBtn.textContent = 'Share best result';
-        shareBtn.addEventListener('click', () => share(shareText(key, list[0])));
-        body.appendChild(shareBtn);
-      }
-
-      if (!isDaily) {
-        const tiers = document.createElement('div');
-        tiers.className = 'tiers';
-        tiers.innerHTML = '<p class="label">Star times (−1 per hint)</p><div class="tier-list"></div>';
-        body.appendChild(tiers);
-        Levels.get(Number(key))
-          .catch(() => null)
-          .then((lvl) => {
-            if (lvl) tiers.querySelector('.tier-list').innerHTML = tierChips(lvl);
-          });
-
-        // Replay a beaten level, or play one that's open but not beaten yet
-        if (list.length || Number(key) <= unlockedLevel()) {
-          const replay = document.createElement('button');
-          replay.className = 'btn';
-          replay.textContent = `${list.length ? 'Replay' : 'Play'} level ${key}`;
-          replay.addEventListener('click', () => playLevel(Number(key)));
-          body.appendChild(replay);
-        }
-      }
-    };
-    head.addEventListener('click', () => {
-      if (!body.childElementCount) fill();
-      card.classList.toggle('open');
-      if (card.classList.contains('open')) showLeaderboard(lb, key, list);
-    });
-    card.append(head, body);
-    frag.appendChild(card);
-  }
+  for (let n = 1; n <= Levels.total(); n++) frag.appendChild(scoreCard(String(n), `Level ${n}`));
   wrap.appendChild(frag);
 }
 
-$('scores-top').addEventListener('click', () => $('scores-list').scrollTo({ top: 0, behavior: 'smooth' }));
+/**
+ * Daily Scores (calendar button on Scores): every Daily Puzzle that can be
+ * played (January 1st this year up to today) plus any older one with a
+ * score, in date order with a section per year. Opens scrolled to today.
+ */
+function renderDailyScores() {
+  const wrap = $('daily-list');
+  wrap.innerHTML = '';
+  const today = todayKey();
+  const days = new Set(
+    Scores.levels()
+      .filter((k) => k.startsWith('daily-'))
+      .map((k) => k.slice(6))
+  );
+  for (let d = today; d >= firstDay(today); d = daysBefore(d, 1)) days.add(d);
+  const byYear = new Map();
+  for (const d of [...days].sort()) {
+    if (d > today) continue; // a clock set wrong once: nothing to show for the future
+    const y = d.slice(0, 4);
+    if (!byYear.has(y)) byYear.set(y, []);
+    byYear.get(y).push(d);
+  }
+  const frag = document.createDocumentFragment();
+  for (const [year, list] of byYear) {
+    const played = list.filter((d) => Scores.forLevel(`daily-${d}`).length).length;
+    const sec = document.createElement('section');
+    sec.className = 'chapter';
+    sec.innerHTML = `<div class="chapter-head"><h3>${year}</h3><span class="muted small">${played} played</span></div>`;
+    for (const d of list) {
+      const [y, m, dd] = d.split('-').map(Number);
+      const date = new Date(y, m - 1, dd).toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      });
+      const card = scoreCard(`daily-${d}`, d === today ? `Today · ${date}` : date);
+      if (d === today) card.classList.add('today');
+      sec.appendChild(card);
+    }
+    frag.appendChild(sec);
+  }
+  wrap.appendChild(frag);
+  // start at today (the newest), not January 1st
+  const card = wrap.querySelector('.score-card.today');
+  if (card) wrap.scrollTop = card.offsetTop - wrap.offsetTop - 12;
+}
+
+// the ↑ buttons on the Scores pages
+document
+  .querySelectorAll('[data-top]')
+  .forEach((b) =>
+    b.addEventListener('click', () => $(b.dataset.top).scrollTo({ top: 0, behavior: 'smooth' }))
+  );
 
 // ---------------- stats ----------------
 function renderStats() {
@@ -1439,7 +1501,7 @@ Native.onBack(async () => {
   if (!$('cal-overlay').hidden) return closeCalendar();
   if (document.querySelector('[data-screen="menu"].active')) {
     if (await confirmBox('Exit Lettersphere?', 'Are you sure you want to exit?', 'Exit')) Native.exit();
-  } else go('menu');
+  } else go(document.querySelector('[data-screen="daily-scores"].active') ? 'scores' : 'menu');
 });
 
 // ---------------- offline / install (PWA) ----------------
