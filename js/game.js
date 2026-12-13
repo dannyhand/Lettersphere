@@ -134,6 +134,12 @@ export class Game {
     if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
     this.done = false;
 
+    // Replaying a level that's already been won: bonus words need 15 points
+    // per free hint (10 otherwise, restarts included), and no light bulbs.
+    this.replay = Scores.forLevel(this.key).length > 0;
+    this.pointsNeed = this.replay ? CONFIG.POINTS_PER_FREE_HINT_REPLAY : CONFIG.POINTS_PER_FREE_HINT;
+    const settled = Wallet.settle(this.pointsNeed);
+
     $('play-level-label').textContent = level.daily ? dailyLabel(level.daily) : `Level ${level.level}`;
     $('play-level-label').classList.toggle('challenge', !!level.challenge);
     if (level.challenge && !saved && !Scores.forLevel(this.key).length) {
@@ -152,6 +158,7 @@ export class Game {
     this.board.setBulbs(this.bulbs.map((b) => b.wi));
     this.updateStats();
     this.updateWallet();
+    if (settled) this.ui.toast(settled > 1 ? `${settled} free hints earned!` : 'Free hint earned!');
     this.ui.onLevelChange?.(level);
 
     // Word lists for this many letters. Gameplay doesn't wait for it; a bonus
@@ -274,7 +281,8 @@ export class Game {
 
   updateWallet() {
     const w = Wallet.get();
-    $('bonus-ring').style.strokeDasharray = `${(w.points / CONFIG.POINTS_PER_FREE_HINT) * RING} ${RING}`;
+    const fill = Math.min(1, w.points / (this.pointsNeed || CONFIG.POINTS_PER_FREE_HINT));
+    $('bonus-ring').style.strokeDasharray = `${fill * RING} ${RING}`;
     const badge = $('free-badge');
     badge.hidden = w.freeHints <= 0;
     badge.textContent = w.freeHints;
@@ -386,7 +394,7 @@ export class Game {
 
     if (!BonusSeen.has(this.key, word)) {
       BonusSeen.add(this.key, word);
-      const earned = Wallet.addPoint();
+      const earned = Wallet.addPoint(this.pointsNeed);
       if (earned) {
         this.ui.toast('Free hint earned!');
         restart($('btn-hint'), 'pop-big');
@@ -418,11 +426,13 @@ export class Game {
    * Which words carry a light bulb (the same for everyone, picked from the level key):
    *  - one in every puzzle with 6+ letters
    *  - one more (a different word) in every puzzle with 9+ words
-   * Each pays out once, ever; collected ones aren't shown again.
+   * Each pays out once, ever; collected ones aren't shown again, and a level
+   * that's already been won shows none (all its words were found before).
    * Returns [{ wi: word index, id: what's stored once it's collected }].
    */
   pickBulbs() {
     const { level, key } = this;
+    if (this.replay) return [];
     // Only words that are the sole word starting on their first square, so it's
     // clear which word a bulb belongs to (an across and a down word can share it).
     const starts = level.words.map((w) => Board.cellsOf(w)[0]);
@@ -555,9 +565,11 @@ export class Game {
       list.appendChild(c);
     }
     const wal = Wallet.get();
-    const need = CONFIG.POINTS_PER_FREE_HINT - wal.points;
+    const per = this.pointsNeed;
+    const need = per - wal.points;
     $('bonus-points-text').textContent =
-      `${wal.points}/${CONFIG.POINTS_PER_FREE_HINT} points, ${need} more for a free hint` +
+      `${wal.points}/${per} points, ${need} more for a free hint` +
+      (this.replay ? ' (15 when replaying a won level)' : '') +
       (wal.freeHints ? ` (${wal.freeHints} saved).` : '.');
     $('bonus-overlay').hidden = false;
   }

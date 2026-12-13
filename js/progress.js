@@ -49,19 +49,33 @@ export const Wallet = {
     return numbers(Store.get('wallet', {}), { points: 0, freeHints: 0, earned: 0 });
   },
 
-  /** Add one point. Returns true when that point completed a free hint. */
-  addPoint() {
+  /**
+   * Add one point; `need` = points per free hint on this level (10, or 15 on
+   * a replay). Returns true when that point completed a free hint.
+   */
+  addPoint(need = CONFIG.POINTS_PER_FREE_HINT) {
     const w = this.get();
     w.points++;
-    let earned = false;
-    if (w.points >= CONFIG.POINTS_PER_FREE_HINT) {
-      w.points -= CONFIG.POINTS_PER_FREE_HINT;
+    Store.set('wallet', w);
+    return this.settle(need) > 0;
+  },
+
+  /**
+   * Turn points into free hints while there are `need` or more. Points saved
+   * up on a replay (toward 15) can already be enough on a new level (10).
+   * Returns how many free hints that made.
+   */
+  settle(need = CONFIG.POINTS_PER_FREE_HINT) {
+    const w = this.get();
+    let made = 0;
+    while (w.points >= need) {
+      w.points -= need;
       w.freeHints++;
       w.earned++;
-      earned = true;
+      made++;
     }
-    Store.set('wallet', w);
-    return earned;
+    if (made) Store.set('wallet', w);
+    return made;
   },
 
   /** One free hint straight away (a light-bulb word). */

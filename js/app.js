@@ -1003,11 +1003,7 @@ function renderStats() {
     ['Unique words', Found.set().size.toLocaleString(), 'in the Dictionary'],
     ['Hints used', st.hintsUsed, ''],
     ['Free hints used', st.freeHintsUsed, `${wal.earned} earned`],
-    [
-      'Bonus points',
-      `${wal.points}/${CONFIG.POINTS_PER_FREE_HINT}`,
-      `${wal.freeHints} free hint${wal.freeHints === 1 ? '' : 's'} saved`,
-    ],
+    ['Bonus points', `${wal.points}`, `${wal.freeHints} free hint${wal.freeHints === 1 ? '' : 's'} saved`],
     ['Shuffles', st.shuffles, ''],
     ['Daily streak', Daily.streak(), Daily.isDone() ? 'done today' : 'days in a row'],
     [

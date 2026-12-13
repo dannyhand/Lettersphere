@@ -147,15 +147,17 @@ word.
 - **Light-bulb words**: in every puzzle with 6+ letters (Daily Puzzle
   too), one word has a bulb on its first square, and puzzles with 9+ words have
   a second one on a different word. Finding one gives a free hint, once per
-  bulb per level. If hints fill it in instead, there's no reward and the bulb
-  comes back on a replay.
+  bulb per level. If hints fill it in instead, there's no reward. Replays of a
+  level that's already been won show no bulbs (its words were all found before).
 - **Daily Puzzle calendar**: tap the "Daily puzzle" title or the calendar
   button under Restart to play any day from January 1st this year up to today
   (the arrows step a day at a time). Tap the title again to go back to today.
   Only today's puzzle, played on the day, counts toward the streak.
 - Every **new** bonus word on a level is 1 point (replays don't pay twice for the
-  same word). **10 points = 1 free hint**, which costs no stars. Saved free hints
-  are used before paid ones.
+  same word). **10 points = 1 free hint**, which costs no stars; on a replay of a
+  level that's already been won it takes **15** (restarting a level that hasn't
+  been won keeps 10). The ring around the bonus button fills toward whichever
+  applies. Saved free hints are used before paid ones.
 
 ## Daily Puzzle
 
