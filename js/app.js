@@ -953,6 +953,7 @@ function renderOptions() {
         applyTheme(t.id);
         drawBackground();
         renderOptions();
+        previewWinEffect(t.id);
       });
       grid.appendChild(b);
     }
@@ -984,6 +985,29 @@ function renderOptions() {
   }
 }
 
+// Choosing a theme in Options shows off its win effect: the cards go see-through
+// (their text, buttons and switches stay solid) from 1 s before the effect to
+// 1 s after it, the effect starts 2 s after the tap. If the player leaves
+// Options the effect still plays out; only the Options cards change.
+const PREVIEW = { delay: 2000, effect: 4000, margin: 1000 };
+let previewTimers = [];
+function previewWinEffect(themeId) {
+  previewTimers.forEach(clearTimeout);
+  previewTimers = [];
+  const screen = document.querySelector('[data-screen="options"]');
+  if (!Background.canCelebrate(themeId)) {
+    screen.classList.remove('see-through');
+    return;
+  }
+  const at = (ms, fn) => previewTimers.push(setTimeout(fn, ms));
+  at(PREVIEW.delay - PREVIEW.margin, () => screen.classList.add('see-through'));
+  at(PREVIEW.delay, () => {
+    // still the chosen theme? (another tap restarts all this anyway)
+    if (getTheme(Settings.get('theme')).id === themeId) Background.celebrate(themeId);
+  });
+  at(PREVIEW.delay + PREVIEW.effect + PREVIEW.margin, () => screen.classList.remove('see-through'));
+}
+
 /** Draw (or clear) the animated background for the current theme. */
 function drawBackground() {
   const theme = getTheme(Settings.get('theme')).id; // same fallback as applyTheme
@@ -992,6 +1016,7 @@ function drawBackground() {
 $('opt-bg').addEventListener('change', (e) => {
   Settings.set('backgrounds', e.target.checked);
   drawBackground();
+  if (!e.target.checked) previewWinEffect(null); // stops a preview, cards back to solid
 });
 $('opt-shadows').addEventListener('change', (e) => {
   Settings.set('shadows', e.target.checked);

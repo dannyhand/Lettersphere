@@ -829,6 +829,16 @@ export const Background = {
     if (peak > 1) winRun.raf = requestAnimationFrame(step);
   },
 
+  /** Would celebrate(themeId) play right now? (background on and showing, motion allowed) */
+  canCelebrate(themeId) {
+    const box = document.getElementById('bg');
+    return (
+      !!WINS[themeId] &&
+      box?.dataset.bg === themeId &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  },
+
   /** Themes that have a background. */
   has(themeId) {
     return !!DESIGNS[themeId] && !NONE.has(themeId);
