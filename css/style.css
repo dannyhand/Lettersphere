@@ -2209,6 +2209,13 @@ svg.flame {
 .player-id .text-input:focus {
   border-color: var(--accent);
 }
+/* "Tap to show": quieter and without the wide digit spacing */
+.player-id .text-input::placeholder {
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: normal;
+  opacity: 1;
+}
 #player-id-note {
   font-size: 11px;
 }

@@ -993,7 +993,7 @@ function renderOptions() {
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
-  $('player-id').value = playerId();
+  $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
@@ -1034,19 +1034,20 @@ function previewWinEffect(themeId) {
   at(PREVIEW.delay + PREVIEW.effect + PREVIEW.margin, () => screen.classList.remove('see-through'));
 }
 
-// Player ID: digits only, saved when it's a full 10 digits
+// Player ID: blank until tapped (streamers won't show it by accident) and left
+// out of Tab order. Digits only; saved when it's a full 10 digits.
+$('player-id').addEventListener('focus', (e) => {
+  e.target.value = playerId();
+});
 $('player-id').addEventListener('input', (e) => {
   const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
   if (digits !== e.target.value) e.target.value = digits;
 });
-$('player-id').addEventListener('change', (e) => {
+$('player-id').addEventListener('blur', (e) => {
   const v = e.target.value;
+  e.target.value = ''; // hide it again
   if (v === playerId()) return;
-  if (!PLAYER_ID.test(v)) {
-    e.target.value = playerId();
-    toast('A player ID is 10 digits — not changed');
-    return;
-  }
+  if (!PLAYER_ID.test(v)) return toast('A player ID is 10 digits — not changed');
   Store.set('playerId', v);
   toast('Player ID saved');
 });
@@ -1213,6 +1214,7 @@ if (!('theme' in Store.get('settings', {}))) {
 }
 applyTheme(Settings.get('theme'));
 drawBackground();
+playerId(); // make this device's player ID on first run
 document.body.classList.toggle('no-shadows', !Settings.get('shadows'));
 Sound.preload();
 Levels.init()
