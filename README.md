@@ -307,6 +307,13 @@ player has one score per level) and **Your score** (with your rank, even outside
 the top 10). Offline, or if the server can't be reached, it shows this device's
 best instead.
 
+- The **Stars** card at the top of the Scores page ranks players by total
+  stars on the numbered levels (Daily Puzzles don't count), with each player's
+  highest level beside it: 25 at a time, **Show more** for the next 25, down to
+  500th place, and your own place always shown. Each win also sends the game's
+  star total, so levels beaten before the leaderboard existed count too. The
+  server keeps a player's highest total, so a second device with less progress
+  doesn't lower it.
 - A finished level is sent straight away **only if the game is online** at that
   moment; nothing is saved up to send later.
 - Scores belong to the **player ID** (Options), so players with the same name
