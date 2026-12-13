@@ -417,7 +417,7 @@ export class Game {
   /**
    * Which words carry a light bulb (the same for everyone, picked from the level key):
    *  - one in every puzzle with 6+ letters
-   *  - one more (a different word) in every puzzle with 8+ words
+   *  - one more (a different word) in every puzzle with 9+ words
    * Each pays out once, ever; collected ones aren't shown again.
    * Returns [{ wi: word index, id: what's stored once it's collected }].
    */

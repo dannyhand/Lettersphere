@@ -143,7 +143,7 @@ word.
   letters, even if it isn't a word) or a hint is used, so looking at a new
   puzzle is free. It pauses when you leave the level or switch apps.
 - **Light-bulb words**: in every puzzle with 6+ letters (Puzzle of the Day
-  too), one word has a bulb on its first square, and puzzles with 8+ words have
+  too), one word has a bulb on its first square, and puzzles with 9+ words have
   a second one on a different word. Finding one gives a free hint, once per
   bulb per level. If hints fill it in instead, there's no reward and the bulb
   comes back on a replay.

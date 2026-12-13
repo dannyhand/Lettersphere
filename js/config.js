@@ -74,7 +74,7 @@ export const CONFIG = {
   // gives a free hint (once per level).
   BULB_MIN_LETTERS: 6,
   // ...and puzzles with this many words or more have a second one.
-  BULB2_MIN_WORDS: 8,
+  BULB2_MIN_WORDS: 9,
 
   POINTS_PER_FREE_HINT: 10,
 
