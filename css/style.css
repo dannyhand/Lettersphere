@@ -400,7 +400,8 @@ body.no-shadows .logo-mark {
   font-variant-numeric: tabular-nums;
   min-width: 1ch;
 }
-.stat.bump {
+.stat.bump,
+.round-btn.bump {
   animation: bump 0.35s ease;
 }
 @keyframes bump {
@@ -2078,4 +2079,31 @@ body.no-shadows .logo-mark {
   .cal-note {
     display: none;
   }
+}
+
+/* ---------- light-bulb word: its first square shows a bulb until it's found ---------- */
+.cell.bulb {
+  position: relative;
+}
+.cell.bulb::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  background: var(--accent-2);
+  /* the same bulb as the Hint button */
+  -webkit-mask: var(--bulb-icon) center / contain no-repeat;
+  mask: var(--bulb-icon) center / contain no-repeat;
+  opacity: 0.9;
+  pointer-events: none;
+}
+/* once a hint has put a letter there, the bulb moves to the corner */
+.cell.bulb.hinted::after {
+  inset: auto -3px auto auto;
+  top: -3px;
+  width: 42%;
+  height: 42%;
+  opacity: 1;
+}
+:root {
+  --bulb-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/%3E%3C/svg%3E");
 }

@@ -92,6 +92,14 @@ export class Board {
     }
   }
 
+  /** Mark (or unmark) the first square of a word with a light bulb. */
+  setBulb(wi) {
+    this.el.querySelectorAll('.cell.bulb').forEach((c) => c.classList.remove('bulb'));
+    if (wi == null || wi < 0) return;
+    const key = Board.cellsOf(this.level.words[wi])[0];
+    this.cells.get(key)?.el.classList.add('bulb');
+  }
+
   showWord(wi, animate = true) {
     Board.cellsOf(this.level.words[wi]).forEach((key, i) => this.show(key, 'word', i * 45, animate));
   }

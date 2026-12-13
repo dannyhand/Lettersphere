@@ -8,7 +8,7 @@ import { Scores, formatTime } from './scores.js';
 import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
-import { Wallet, BonusSeen, Found, Stats } from './progress.js';
+import { Wallet, BonusSeen, Found, Stats, Bulbs } from './progress.js';
 import { todayKey } from './daily.js';
 
 const $ = (id) => document.getElementById(id);
@@ -147,6 +147,9 @@ export class Game {
     this.wheel.setLetters(level.letters);
     this.state.hinted.forEach((k) => this.board.show(k, 'hint', 0, false));
     this.state.found.forEach((wi) => this.board.showWord(wi, false));
+    // the light-bulb word (6+ letters, until its free hint has been collected)
+    this.bulbWord = this.pickBulb();
+    this.board.setBulb(this.bulbWord);
     this.updateStats();
     this.updateWallet();
     this.ui.onLevelChange?.(level);
@@ -400,20 +403,61 @@ export class Game {
     this.save();
   }
 
-  markFound(wi, animate = true) {
+  markFound(wi, animate = true, byHint = false) {
     if (this.state.found.includes(wi)) return;
     this.state.found.push(wi);
     this.board.showWord(wi, animate);
     const w = this.words[wi];
     Found.add(w);
     Stats.bump('wordsFound');
+    if (wi === this.bulbWord) this.collectBulb(byHint);
+  }
+
+  /**
+   * Which word carries the light bulb: one per puzzle with 6+ letters, the same
+   * for everyone (picked from the level key), and gone once its hint is collected.
+   * Returns the word's index, or -1.
+   */
+  pickBulb() {
+    const { level, key } = this;
+    if (level.letters.length < CONFIG.BULB_MIN_LETTERS || Bulbs.claimed(key)) return -1;
+    // Only words that are the sole word starting on their first square, so it's
+    // clear which word the bulb belongs to (an across and a down word can share it).
+    const starts = level.words.map((w) => Board.cellsOf(w)[0]);
+    const choices = level.words
+      .map((_, wi) => wi)
+      .filter((wi) => starts.filter((k) => k === starts[wi]).length === 1);
+    if (!choices.length) return -1;
+    let h = 2166136261; // FNV-1a hash of the key
+    for (const ch of `bulb:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    const wi = choices[(h >>> 0) % choices.length];
+    return this.state.found.includes(wi) ? -1 : wi;
+  }
+
+  /** The light-bulb word was found: a free hint, unless hints filled it in. */
+  collectBulb(byHint) {
+    this.bulbWord = -1;
+    this.board.setBulb(-1);
+    if (byHint) return; // revealed by hints: no reward (it comes back on a replay)
+    Bulbs.claim(this.key);
+    Wallet.addFreeHint();
+    this.updateWallet();
+    restart($('btn-hint'), 'bump');
+    buzz('bonus');
+    this.ui.toast('💡 Free hint!');
   }
 
   /** Words whose every letter is showing (via crossings or hints) count as found. */
   autoComplete() {
     this.level.words.forEach((w, wi) => {
-      if (!this.state.found.includes(wi) && Board.cellsOf(w).every((k) => this.board.isShown(k))) {
-        this.markFound(wi);
+      const cells = Board.cellsOf(w);
+      if (!this.state.found.includes(wi) && cells.every((k) => this.board.isShown(k))) {
+        // completed by other words' letters is fine; a hinted square means hints helped
+        this.markFound(
+          wi,
+          true,
+          cells.some((k) => this.state.hinted.includes(k))
+        );
       }
     });
   }
