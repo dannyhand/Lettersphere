@@ -28,6 +28,11 @@ const SCREENS = [
   'dictionary',
   'options',
 ];
+// Daily Scores: the first year there were Daily Puzzles; the arrows go from
+// there up to next year.
+const FIRST_DAILY_YEAR = 2026;
+let dailyYear = null; // the year shown (null: this year, on the next visit)
+
 const STAR_PATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const starSvg = (cls = '') =>
   `<svg class="star-solid ${cls}" viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>`;
@@ -532,6 +537,7 @@ function go(name) {
 
 function show(name) {
   if (!SCREENS.includes(name)) name = 'menu';
+  if (name !== 'daily-scores') dailyYear = null; // Daily Scores opens at this year
   if (name === 'play' && !game.level) {
     playLevel(Math.min(currentLevel(), Levels.total() || 1));
     return;
@@ -982,51 +988,61 @@ async function renderScores() {
 }
 
 /**
- * Daily Scores (calendar button on Scores): every Daily Puzzle that can be
- * played (January 1st this year up to today) plus any older one with a
- * score, in date order with a section per year. Opens scrolled to today.
+ * Daily Scores (calendar button on Scores): one year per page, picked with the
+ * arrows at the top. This year: January 1st up to today, opening at today.
+ * Earlier years: every day (their leaderboards; they can't be played any
+ * more). Next year: nothing yet.
  */
 function renderDailyScores() {
+  const today = todayKey();
+  const thisYear = Number(today.slice(0, 4));
+  const last = thisYear + 1;
+  if (dailyYear === null) dailyYear = thisYear;
+  dailyYear = Math.min(Math.max(dailyYear, Math.min(FIRST_DAILY_YEAR, thisYear)), last);
+  $('daily-year').textContent = dailyYear;
+  $('daily-year-prev').disabled = dailyYear <= Math.min(FIRST_DAILY_YEAR, thisYear);
+  $('daily-year-next').disabled = dailyYear >= last;
+
   const wrap = $('daily-list');
   wrap.innerHTML = '';
-  const today = todayKey();
-  const days = new Set(
-    Scores.levels()
-      .filter((k) => k.startsWith('daily-'))
-      .map((k) => k.slice(6))
-  );
-  for (let d = today; d >= firstDay(today); d = daysBefore(d, 1)) days.add(d);
-  const byYear = new Map();
-  for (const d of [...days].sort()) {
-    if (d > today) continue; // a clock set wrong once: nothing to show for the future
-    const y = d.slice(0, 4);
-    if (!byYear.has(y)) byYear.set(y, []);
-    byYear.get(y).push(d);
+  wrap.scrollTop = 0;
+  const y = String(dailyYear);
+  if (dailyYear > thisYear) {
+    wrap.innerHTML = `<div class="empty muted">The ${y} Daily Puzzles start on January 1st.</div>`;
+    return;
   }
-  const frag = document.createDocumentFragment();
-  for (const [year, list] of byYear) {
-    const played = list.filter((d) => Scores.forLevel(`daily-${d}`).length).length;
-    const sec = document.createElement('section');
-    sec.className = 'chapter';
-    sec.innerHTML = `<div class="chapter-head"><h3>${year}</h3><span class="muted small">${played} played</span></div>`;
-    for (const d of list) {
-      const [y, m, dd] = d.split('-').map(Number);
-      const date = new Date(y, m - 1, dd).toLocaleDateString(undefined, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-      });
-      const card = scoreCard(`daily-${d}`, d === today ? `Today · ${date}` : date);
-      if (d === today) card.classList.add('today');
-      sec.appendChild(card);
-    }
-    frag.appendChild(sec);
+  const end = dailyYear === thisYear ? today : `${y}-12-31`;
+  const days = [];
+  for (let d = `${y}-01-01`; d <= end; d = daysBefore(d, -1)) days.push(d);
+  const played = days.filter((d) => Scores.forLevel(`daily-${d}`).length).length;
+  const sec = document.createElement('section');
+  sec.className = 'chapter';
+  sec.innerHTML = `<div class="chapter-head"><h3>Daily Puzzles</h3><span class="muted small">${played} played</span></div>`;
+  for (const d of days) {
+    const [yy, m, dd] = d.split('-').map(Number);
+    const date = new Date(yy, m - 1, dd).toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    });
+    const card = scoreCard(`daily-${d}`, d === today ? `Today · ${date}` : date);
+    if (d === today) card.classList.add('today');
+    sec.appendChild(card);
   }
-  wrap.appendChild(frag);
-  // start at today (the newest), not January 1st
+  wrap.appendChild(sec);
+  // this year starts at today (the newest), not January 1st
   const card = wrap.querySelector('.score-card.today');
   if (card) wrap.scrollTop = card.offsetTop - wrap.offsetTop - 12;
 }
+
+$('daily-year-prev').addEventListener('click', () => {
+  dailyYear--;
+  renderDailyScores();
+});
+$('daily-year-next').addEventListener('click', () => {
+  dailyYear++;
+  renderDailyScores();
+});
 
 // the ↑ buttons on the Scores pages
 document

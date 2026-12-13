@@ -335,11 +335,20 @@
 
       <!-- ============ DAILY PUZZLE SCORES ============ -->
       <section class="screen" data-screen="daily-scores">
-        <header class="topbar">
-          <button class="back-btn" data-nav="scores" aria-label="Back to scores">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Scores</span>
+        <header class="topbar daily-topbar">
+          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
           </button>
-          <h2>Daily Scores</h2>
+          <!-- one year per page: Daily Puzzle scores for the year shown -->
+          <div class="level-nav">
+            <button class="icon-btn" id="daily-year-prev" aria-label="Previous year">
+              <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" /></svg>
+            </button>
+            <h2 id="daily-year">2026</h2>
+            <button class="icon-btn" id="daily-year-next" aria-label="Next year">
+              <svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
+            </button>
+          </div>
           <span class="topbar-icons">
             <!-- back to the level scores (a list), where the calendar button was -->
             <button class="icon-btn" data-nav="scores" aria-label="Level scores" title="Level scores">

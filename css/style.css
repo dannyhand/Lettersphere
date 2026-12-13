@@ -2261,3 +2261,18 @@ svg.flame {
   display: flex;
   gap: 2px;
 }
+/* Daily Scores top bar: ‹ Menu | ‹ year › | list ↑ */
+.daily-topbar .level-nav h2 {
+  min-width: 64px;
+}
+@media (max-width: 360px) {
+  .daily-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .daily-topbar .level-nav h2 {
+    min-width: 52px;
+  }
+  .daily-topbar .topbar-icons .icon-btn {
+    width: 38px;
+  }
+}
