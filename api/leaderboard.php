@@ -13,7 +13,9 @@
 // Requests are POST with a JSON body (sent as text/plain, so browsers don't need a
 // CORS preflight):
 //   { "action": "submit", "id": "1234567890", "name": "Danny", "level": "12",
-//     "stars": 11, "timeMs": 52340, "hints": 1, "bonus": 2 }
+//     "stars": 11, "timeMs": 52340, "hints": 1, "bonus": 2, "theme": "10" }
+//   (theme: the player's color theme as a two-digit code, kept with the score
+//   but never sent back; see THEME_CODES in js/themes.js)
 //   { "action": "top", "id": "1234567890", "level": "12" }
 //     -> { "top": [10 rows], "mine": [this player's row, if any], "players": 57 }
 //   (a submit also carries "totalStars", "levelsDone" and "highestLevel": the
@@ -120,6 +122,7 @@ function db(string $dir): PDO
             hints INTEGER NOT NULL,
             bonus INTEGER NOT NULL,
             created INTEGER NOT NULL,
+            theme TEXT,                -- color theme code ("10" = Midnight), not shown
             PRIMARY KEY (level, player) -- one score per player per level
         );
         CREATE TABLE IF NOT EXISTS hits (
@@ -134,6 +137,15 @@ function db(string $dir): PDO
         if (in_array($col, $cols, true)) continue;
         try {
             $pdo->exec("ALTER TABLE players ADD COLUMN $col INTEGER NOT NULL DEFAULT 0");
+        } catch (PDOException $e) {
+            // another request added it at the same moment
+        }
+    }
+    // scores.theme was added after the first release too
+    $cols = array_column($pdo->query('PRAGMA table_info(scores)')->fetchAll(), 'name');
+    if (!in_array('theme', $cols, true)) {
+        try {
+            $pdo->exec('ALTER TABLE scores ADD COLUMN theme TEXT');
         } catch (PDOException $e) {
             // another request added it at the same moment
         }
@@ -276,6 +288,7 @@ try {
         $done = $int('levelsDone', 0, MAX_LEVEL);
         if ($total === null || $done === null || $total > 12 * $done) $total = $done = null; // ignored
         $highest = $int('highestLevel', 0, MAX_LEVEL);
+        $theme = is_string($in['theme'] ?? null) && preg_match('/^\d\d$/', $in['theme']) ? $in['theme'] : null;
         if ($isDaily) {
             // a daily puzzle from the future isn't possible (a day of slack for time zones)
             if (strtotime(substr($level, 6)) > $now + 86400) fail(400, 'Bad level.');
@@ -298,15 +311,15 @@ try {
                 ->execute([$highest, $me, $highest]);
         }
         // added the first time; replaced only by a better result
-        $pdo->prepare('INSERT INTO scores (level, player, stars, time_ms, hints, bonus, created)
-                       VALUES (?, ?, ?, ?, ?, ?, ?)
+        $pdo->prepare('INSERT INTO scores (level, player, stars, time_ms, hints, bonus, created, theme)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                        ON CONFLICT(level, player) DO UPDATE SET
                          stars = excluded.stars, time_ms = excluded.time_ms, hints = excluded.hints,
-                         bonus = excluded.bonus, created = excluded.created
+                         bonus = excluded.bonus, created = excluded.created, theme = excluded.theme
                        WHERE excluded.stars > scores.stars
                           OR (excluded.stars = scores.stars AND (excluded.time_ms < scores.time_ms
                               OR (excluded.time_ms = scores.time_ms AND excluded.hints < scores.hints)))')
-            ->execute([$level, $me, $stars, $timeMs, $hints, $bonus, $now]);
+            ->execute([$level, $me, $stars, $timeMs, $hints, $bonus, $now, $theme]);
         $pdo->commit();
         reply(200, ['ok' => true]);
     }
