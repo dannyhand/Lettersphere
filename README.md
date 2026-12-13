@@ -480,8 +480,9 @@ via kaikki.org. Common-word list for puzzle answers from SCOWL via the
 
 Lettersphere is free, with no ads. If you enjoy it, you can donate with
 [PayPal](https://paypal.me/dannyhand) or [Cash App](https://cash.app/$dannyhandjr).
-The website's Options page has the same links (`CONFIG.DONATE_LINKS`); the Android app leaves it out, since
-Google Play doesn't allow payment links outside its own billing.
+The Options page has the same links (`CONFIG.DONATE_LINKS`), on the website and in the Android app. A build
+for **Google Play** must leave them out (Play doesn't allow payment links outside its own billing): set
+`CONFIG.PLAY_STORE_BUILD` to `true` for that build.
 
 ## License and name
 

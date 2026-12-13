@@ -2276,3 +2276,7 @@ svg.flame {
     width: 38px;
   }
 }
+/* links that look like buttons (Support card) */
+a.btn {
+  text-decoration: none;
+}

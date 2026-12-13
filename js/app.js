@@ -1352,15 +1352,18 @@ $('opt-vibration').addEventListener('change', (e) => {
   Settings.set('vibration', e.target.checked);
   if (e.target.checked) Native.haptic('word'); // a sample buzz
 });
-// Support card (website only, see CONFIG.DONATE_LINKS)
-$('support-card').hidden = Native.isApp || !CONFIG.DONATE_LINKS.length;
+// Support card (CONFIG.DONATE_LINKS; left out of the Google Play build).
+// Plain links, so the Android app opens them in the phone's browser.
+$('support-card').hidden = CONFIG.PLAY_STORE_BUILD || !CONFIG.DONATE_LINKS.length;
 for (const { label, url } of CONFIG.DONATE_LINKS) {
-  const b = document.createElement('button');
-  b.className = 'btn btn-soft';
-  b.textContent = label;
-  b.setAttribute('aria-label', `Donate with ${label}`);
-  b.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
-  $('donate-buttons').appendChild(b);
+  const a = document.createElement('a');
+  a.className = 'btn btn-soft';
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = label;
+  a.setAttribute('aria-label', `Donate with ${label}`);
+  $('donate-buttons').appendChild(a);
 }
 
 // Unlock all levels (or lock them again). Progress, stars and where Play continues don't change.

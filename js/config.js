@@ -89,8 +89,10 @@ export const CONFIG = {
   POINTS_PER_FREE_HINT_REPLAY: 15,
 
   // Feature switches for things that have structure in place but aren't live yet.
-  // Donations: buttons in Options on the website only (Google Play doesn't
-  // allow payment links outside its own billing in apps). Empty = no Support card.
+  // Donations: buttons on the Support card in Options. Empty = no Support card.
+  // The Google Play build must leave them out (Play doesn't allow payment links
+  // outside its own billing): set PLAY_STORE_BUILD to true for that build.
+  PLAY_STORE_BUILD: false,
   DONATE_LINKS: [
     { label: 'PayPal', url: 'https://paypal.me/dannyhand' },
     { label: 'Cash App', url: 'https://cash.app/$dannyhandjr' },
