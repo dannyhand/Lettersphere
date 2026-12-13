@@ -27,6 +27,9 @@
 
 declare(strict_types=1);
 
+// Warnings must not end up in the JSON replies (they go to Apache's error log).
+ini_set('display_errors', '0');
+
 // ---------- settings ----------
 // Where the database and the secret key live: outside the website folders, so
 // they can't be downloaded. Override with SetEnv LETTERSPHERE_DATA in Apache.
@@ -41,7 +44,9 @@ $ALLOWED_ORIGINS = [
     'capacitor://localhost',
 ];
 const MAX_LEVEL = 5000;
-const RATE_LIMIT = 40; // submits per IP per 10 minutes
+// Submits per IP address per 10 minutes. Generous, because a household, a
+// workplace Wi-Fi or a phone carrier can put many players behind one address.
+const RATE_LIMIT = 120;
 
 // ---------- helpers ----------
 function reply(int $status, array $body): void
@@ -70,10 +75,20 @@ function secret(string $dir): string
         if (!is_dir($dir) || !is_writable($dir)) {
             fail(500, "Leaderboard storage isn't set up on the server ($dir must exist and be writable by the web server).");
         }
-        file_put_contents($file, bin2hex(random_bytes(32)), LOCK_EX);
-        chmod($file, 0600);
+        // Written to a temporary file and then linked into place, so two first
+        // requests at the same moment can't each make (or half-read) a key:
+        // link() fails if the other one got there first, and theirs is used.
+        $tmp = "$file." . bin2hex(random_bytes(6));
+        file_put_contents($tmp, bin2hex(random_bytes(32)));
+        chmod($tmp, 0640);
+        @link($tmp, $file);
+        @unlink($tmp);
     }
-    return trim((string) file_get_contents($file));
+    $key = trim((string) @file_get_contents($file));
+    // Never carry on with a missing or unreadable key: every player's scores
+    // would silently stop matching them.
+    if (strlen($key) < 32) fail(500, "Leaderboard key can't be read ($file).");
+    return $key;
 }
 
 function db(string $dir): PDO
@@ -81,8 +96,8 @@ function db(string $dir): PDO
     $pdo = new PDO("sqlite:$dir/leaderboard.sqlite");
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdo->exec('PRAGMA busy_timeout = 5000'); // first, so the next line waits too
     $pdo->exec('PRAGMA journal_mode = WAL');
-    $pdo->exec('PRAGMA busy_timeout = 3000');
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS players (
             player TEXT PRIMARY KEY,   -- keyed hash of the player ID
@@ -112,9 +127,21 @@ function db(string $dir): PDO
 const ORDER = 'stars DESC, time_ms ASC, hints ASC, created ASC';
 
 // ---------- player names: same filter as js/name-filter.js ----------
+// (Works without the mbstring and intl PHP extensions; uses them if installed.)
+function lower(string $s): string
+{
+    return function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
+}
+
+/** The first $n characters (not bytes) of a UTF-8 string. */
+function firstChars(string $s, int $n): string
+{
+    return preg_match('/^.{0,' . $n . '}/us', $s, $m) ? $m[0] : '';
+}
+
 function normaliseName(string $s): string
 {
-    $s = mb_strtolower($s, 'UTF-8');
+    $s = lower($s);
     if (class_exists('Normalizer')) {
         $s = (string) Normalizer::normalize($s, Normalizer::FORM_KD);
         $s = (string) preg_replace('/\p{Mn}+/u', '', $s); // accents
@@ -136,7 +163,7 @@ function blockedTerms(): array
         $t = normaliseName($raw);
         $squashed = (string) preg_replace('/[^a-z]/', '', $t);
         if ($squashed === '') continue;
-        $terms['words'][str_contains($t, ' ') ? $squashed : $t] = true;
+        $terms['words'][strpos($t, ' ') !== false ? $squashed : $t] = true;
         if (strlen($squashed) >= 5) $terms['long'][] = $squashed;
     }
     return $terms;
@@ -153,7 +180,7 @@ function nameBlocked(string $name): bool
         if ($token !== '' && isset($terms['words'][$token])) return true;
     }
     foreach ($terms['long'] as $t) {
-        if (str_contains($squashed, $t)) return true;
+        if (strpos($squashed, $t) !== false) return true;
     }
     return false;
 }
@@ -161,10 +188,14 @@ function nameBlocked(string $name): bool
 function cleanName($name): string
 {
     $name = is_string($name) ? $name : '';
-    $name = (string) preg_replace('/[\p{C}]+/u', '', $name); // control/invisible characters
+    // control and invisible characters, including right-to-left overrides
+    // (the zero-width joiner stays: emoji like 👨‍👩‍👧 need it)
+    $name = (string) preg_replace('/(?!\x{200D})[\p{Cc}\p{Cf}\p{Co}\p{Cn}]/u', '', $name);
     $name = trim((string) preg_replace('/\s+/u', ' ', $name));
-    $name = mb_substr($name, 0, 12, 'UTF-8');
-    return $name === '' || nameBlocked($name) ? 'Player' : $name;
+    $name = trim(firstChars($name, 12));
+    // nothing visible left (only spaces, joiners or accents)
+    if (!preg_match('/[^\p{Z}\p{M}\x{200D}]/u', $name)) return 'Player';
+    return nameBlocked($name) ? 'Player' : $name;
 }
 
 // ---------- request ----------
@@ -211,7 +242,7 @@ try {
 
         $int = fn($k, $min, $max) => is_int($in[$k] ?? null) && $in[$k] >= $min && $in[$k] <= $max ? $in[$k] : null;
         $stars = $int('stars', 0, 12);
-        $timeMs = $int('timeMs', 1000, 24 * 3600 * 1000);
+        $timeMs = $int('timeMs', 0, 30 * 24 * 3600 * 1000); // the game caps it at 30 days
         $hints = $int('hints', 0, 500);
         $bonus = $int('bonus', 0, 2000);
         if ($stars === null || $timeMs === null || $hints === null || $bonus === null) fail(400, 'Bad score.');
@@ -239,6 +270,12 @@ try {
     }
 
     if ($action === 'top') {
+        // Renamed since their last win? Show the new name now (only writes if it changed).
+        if (isset($in['name'])) {
+            $name = cleanName($in['name']);
+            $pdo->prepare('UPDATE players SET name = ?, updated = ? WHERE player = ? AND name <> ?')
+                ->execute([$name, time(), $me, $name]);
+        }
         // Everyone's score on this level, ranked; the top 10 are shown.
         $all = $pdo->prepare(
             'SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created,

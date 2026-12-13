@@ -317,7 +317,7 @@ best instead.
   each ID and never sends IDs back; a player's own rows come marked `"me": true`.
   So looking at the page source or network traffic shows names only.
 - Server checks: valid ID and level, 0–12 stars, a plausible time, no Daily
-  Puzzles from the future, at most 40 submits per IP per 10 minutes.
+  Puzzles from the future, at most 120 submits per IP address per 10 minutes.
 - **One score per player per level.** It's added when the level is first beaten
   and replaced only by a better result. Ranking: most stars, then fastest time,
   then fewest hints.

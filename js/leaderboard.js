@@ -16,24 +16,42 @@ import { isNameBlocked } from './name-filter.js';
 
 const URL_ = Native.isApp ? CONFIG.LEADERBOARD_APP_URL : 'api/leaderboard.php';
 
+const TIMEOUT_MS = 8000;
+const MAX_TIME_MS = 30 * 24 * 3600 * 1000; // the server's limit
+
 /** The name shown on the leaderboard (same rules as the menu: 12 characters, filtered). */
 function shownName() {
-  const name = Store.get('playerName', '').trim().slice(0, CONFIG.MAX_NAME);
+  const name = Store.get('playerName', '')
+    .trim()
+    .slice(0, CONFIG.MAX_NAME)
+    // an emoji cut in half at the 12th character would make the request invalid
+    .replace(/[\uD800-\uDBFF]$/, '');
   return name && !isNameBlocked(name) ? name : 'Player';
 }
 
 async function call(body) {
-  // Sent as text/plain: a "simple" request, so the app doesn't need a CORS preflight.
-  const r = await fetch(URL_, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ ...body, id: playerId() }),
-    cache: 'no-store',
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
-  return data;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
+  try {
+    // Sent as text/plain: a "simple" request, so the app doesn't need a CORS preflight.
+    const r = await fetch(URL_, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ ...body, id: playerId() }),
+      cache: 'no-store',
+      signal: stop.signal,
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
+
+// The last score being sent: opening the Scores page right after a win waits
+// for it, so the new score is already in the list.
+let sending = Promise.resolve();
 
 export const Leaderboard = {
   get enabled() {
@@ -43,20 +61,20 @@ export const Leaderboard = {
   /** Send a finished level (level key: "12" or "daily-2026-12-13"). Online only, no retry. */
   async submit(level, entry) {
     if (!this.enabled || navigator.onLine === false) return false;
-    try {
-      await call({
-        action: 'submit',
-        level: String(level),
-        name: shownName(),
-        stars: entry.stars ?? 0,
-        timeMs: Math.round(entry.timeMs),
-        hints: entry.hints || 0, // hints that cost a star (free ones don't count)
-        bonus: entry.bonus || 0,
-      });
-      return true;
-    } catch {
-      return false;
-    }
+    const sent = call({
+      action: 'submit',
+      level: String(level),
+      name: shownName(),
+      stars: entry.stars ?? 0,
+      timeMs: Math.min(Math.max(0, Math.round(entry.timeMs) || 0), MAX_TIME_MS),
+      hints: entry.hints || 0, // hints that cost a star (free ones don't count)
+      bonus: entry.bonus || 0,
+    }).then(
+      () => true,
+      () => false
+    );
+    sending = sent;
+    return sent;
   },
 
   /**
@@ -65,7 +83,10 @@ export const Leaderboard = {
    */
   async top(level) {
     if (!this.enabled) throw new Error('off');
-    const data = await call({ action: 'top', level: String(level) });
+    if (navigator.onLine === false) throw new Error('offline');
+    await sending;
+    // the name goes along so a rename shows straight away, without a new win
+    const data = await call({ action: 'top', level: String(level), name: shownName() });
     // e.g. a server without PHP sends the script back as text
     if (!Array.isArray(data.top) || !Array.isArray(data.mine)) throw new Error('bad reply');
     return data;
