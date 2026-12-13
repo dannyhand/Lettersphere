@@ -2096,12 +2096,36 @@ body.no-shadows .logo-mark {
   opacity: 0.9;
   pointer-events: none;
 }
-/* once a hint has put a letter there, the bulb moves to the corner */
+/* Once the square shows a letter (a crossing word found it, or a hint), the
+   bulb turns into a small round badge on the top-right corner, half outside
+   the square like a notification dot, so it never covers the letter. A ring in
+   the background colour keeps it readable on any square. */
+.cell.bulb.filled,
+.cell.bulb.hinted {
+  z-index: 1; /* the badge's outer half sits over the gap and neighbours */
+}
+.cell.bulb.filled::before,
+.cell.bulb.hinted::before {
+  content: '';
+  position: absolute;
+  top: -16%;
+  right: -16%;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
+}
+.cell.bulb.filled::after,
 .cell.bulb.hinted::after {
-  inset: auto -3px auto auto;
-  top: -3px;
-  width: 42%;
-  height: 42%;
+  inset: auto;
+  top: -9%;
+  right: -9%;
+  width: 30%;
+  height: 30%;
+  /* dark bulb on the badge */
+  background: color-mix(in srgb, #000 72%, var(--accent-2));
   opacity: 1;
 }
 :root {
