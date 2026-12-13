@@ -340,9 +340,22 @@
             <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Scores</span>
           </button>
           <h2>Daily Scores</h2>
-          <button class="icon-btn" data-top="daily-list" aria-label="Back to the top" title="Back to the top">
-            <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-          </button>
+          <span class="topbar-icons">
+            <!-- back to the level scores (a list), where the calendar button was -->
+            <button class="icon-btn" data-nav="scores" aria-label="Level scores" title="Level scores">
+              <svg viewBox="0 0 24 24">
+                <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+              </svg>
+            </button>
+            <button
+              class="icon-btn"
+              data-top="daily-list"
+              aria-label="Back to the top"
+              title="Back to the top"
+            >
+              <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+            </button>
+          </span>
         </header>
         <div class="page" id="daily-list"></div>
       </section>
