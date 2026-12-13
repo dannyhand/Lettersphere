@@ -131,6 +131,7 @@ export class LetterWheel {
     const i = this.hit(p);
     if (i < 0) return;
     e.preventDefault();
+    if (this.path.length) this.reset(); // letters typed on a keyboard: the swipe starts fresh
     this.activeId = e.pointerId;
     try {
       // keep receiving moves even if the finger leaves the wheel

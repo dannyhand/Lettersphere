@@ -1,12 +1,20 @@
 // Small localStorage wrapper. Every key is prefixed so it never collides with
 // other apps hosted on the same domain.
 const PREFIX = 'lettersphere:';
+const kind = (x) => (Array.isArray(x) ? 'array' : x === null ? 'null' : typeof x);
 
 export const Store = {
+  /**
+   * A saved value, or `fallback`. If a fallback is given, a saved value of a
+   * different kind (damaged, or a hand-edited backup) is ignored, so one bad
+   * value can't stop the game from starting.
+   */
   get(key, fallback = null) {
     try {
       const v = localStorage.getItem(PREFIX + key);
-      return v == null ? fallback : JSON.parse(v);
+      if (v == null) return fallback;
+      const value = JSON.parse(v);
+      return fallback !== null && kind(value) !== kind(fallback) ? fallback : value;
     } catch {
       return fallback;
     }

@@ -44,6 +44,10 @@ export class Game {
     this.level = null;
     this.running = false;
     this.tick = null;
+    // Bumped every time a level (re)starts. Delayed work (the win card, a bonus
+    // word waiting for the word list) checks it so it can't land on a new round,
+    // e.g. Restart pressed in the second between solving and the win card.
+    this.session = 0;
 
     $('btn-shuffle').addEventListener('click', () => {
       this.wheel.shuffle();
@@ -88,6 +92,7 @@ export class Game {
   /** level: a level object; key: progress/score key (level number or e.g. "daily-2026-12-12") */
   async start(level, key = level.level) {
     this.pause();
+    this.session++;
     this.level = level;
     this.key = String(key);
     this.words = level.words.map((w) => w.word.toLowerCase());
@@ -102,6 +107,9 @@ export class Game {
     if (saved && saved.letters && saved.letters !== level.letters) saved = null;
     // Saves from before v0.2.1 have no letters; challenge levels were rebuilt then.
     if (saved && !saved.letters && level.challenge) saved = null;
+    // ...and only if it looks right (not damaged, e.g. by a hand-edited backup)
+    const lists = (s) => ['found', 'hinted', 'bonus'].every((k) => Array.isArray(s[k] ?? []));
+    if (saved && (typeof saved !== 'object' || !lists(saved))) saved = null;
     if (saved && (saved.found || []).some((wi) => wi >= level.words.length)) saved = null;
     this.state = {
       found: [],
@@ -137,7 +145,7 @@ export class Game {
 
     // Word lists for this many letters. Gameplay doesn't wait for it; a bonus
     // word swiped before it finishes is checked once it arrives.
-    this.dictReady = Dictionary.ensure(level.letters.length);
+    Dictionary.ensure(level.letters.length);
   }
 
   /** True once the player has done anything on this level (word, bonus word or hint). */
@@ -340,12 +348,14 @@ export class Game {
         buzz('bad');
         return;
       }
-      const level = this.level;
-      await this.dictReady; // big word lists still loading
-      if (level !== this.level || this.done) return;
+      const session = this.session;
+      // big word lists still loading (ensure() also retries any that failed offline)
+      await Dictionary.ensure(this.level.letters.length);
+      if (session !== this.session || this.done) return;
       if (!Dictionary.has(word)) {
         this.flashPreview(raw, 'bad');
         Sound.play('invalid');
+        buzz('bad');
         return;
       }
     }
@@ -495,7 +505,7 @@ export class Game {
     clearTimeout(this.previewTimer);
     const timeMs = Math.round(this.state.elapsedMs);
     const entry = {
-      name: safeName(Store.get('playerName')),
+      name: safeName(Store.get('playerName', '')),
       timeMs,
       hints: this.state.hints,
       freeHints: this.state.freeHints,
@@ -512,11 +522,11 @@ export class Game {
     Sound.play('win');
     buzz('win');
     // let the last word's pop finish, then ripple the grid, then show the card
-    const level = this.level;
-    setTimeout(() => this.level === level && this.board.celebrate(), 300);
+    const { level, session } = this;
+    setTimeout(() => this.session === session && this.board.celebrate(), 300);
     setTimeout(() => {
-      // skip the card if the player already moved to another level
-      if (this.level === level) this.ui.onWin({ level, entry, rank, prevBest });
+      // skip the card if the player already moved on (another level, or Restart)
+      if (this.session === session) this.ui.onWin({ level, entry, rank, prevBest });
     }, 900);
   }
 }

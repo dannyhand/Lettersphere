@@ -10,9 +10,27 @@ const MAX_PER_LEVEL = 25;
 const compare = (a, b) =>
   (b.stars ?? -1) - (a.stars ?? -1) || a.timeMs - b.timeMs || a.hints - b.hints || b.bonus - a.bonus;
 
+// Kept in memory: Level Select, Stats and the menu ask for every level's best
+// stars, and re-reading the whole list from storage each time got slow (seconds
+// on a phone) once a player had hundreds of levels done. Only add() changes it
+// (an import or reset reloads the page).
+let cache = null;
+
+/** Saved scores, skipping anything damaged (e.g. from a hand-edited backup). */
+function load() {
+  const raw = Store.get(KEY, {});
+  const out = {};
+  for (const [k, list] of Object.entries(raw)) {
+    if (!Array.isArray(list)) continue;
+    const ok = list.filter((s) => s && typeof s === 'object' && Number.isFinite(s.timeMs));
+    if (ok.length) out[k] = ok;
+  }
+  return out;
+}
+
 export const Scores = {
   all() {
-    return Store.get(KEY, {});
+    return (cache ||= load());
   },
 
   forLevel(level) {
@@ -37,6 +55,7 @@ export const Scores = {
     const all = this.all();
     const list = (all[level] || []).concat(entry).sort(compare).slice(0, MAX_PER_LEVEL);
     all[level] = list;
+    cache = all;
     Store.set(KEY, all);
     Leaderboard.submit({ level, ...entry });
     return list.indexOf(entry); // 0 = new best

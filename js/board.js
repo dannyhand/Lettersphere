@@ -57,7 +57,7 @@ export class Board {
   /**
    * Size cells to fill the space above the wheel. With `cols` cells and
    * `cols - 1` gaps of 0.12 cell each, the grid is cols + (cols-1)*0.12 cells
-   * wide; same for rows. Capped at 58px so small grids don't look huge.
+   * wide; same for rows. Capped at 64px so small grids don't look huge.
    */
   fit() {
     if (!this.level) return;

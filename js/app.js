@@ -7,7 +7,7 @@ import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
 import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
-import { Daily } from './daily.js';
+import { Daily, todayKey } from './daily.js';
 import { Sound } from './audio.js';
 import { Wallet, Found, Stats, Backup } from './progress.js';
 import { Game } from './game.js';
@@ -103,7 +103,9 @@ async function playLevel(n, { ask = true } = {}) {
 }
 
 async function playDaily() {
-  if (!(await okToLeave(null))) return;
+  // Coming back to today's puzzle while it's still loaded isn't "changing level".
+  const resuming = game.level?.daily === todayKey();
+  if (!resuming && !(await okToLeave(null))) return;
   await Levels.init();
   let puzzle;
   try {
@@ -114,6 +116,13 @@ async function playDaily() {
   }
   await game.start(puzzle, Daily.scoreKey(puzzle.daily));
   go('play');
+  // An unfinished puzzle from an earlier day can't be played again: drop it.
+  const progress = Store.get('progress', {});
+  const stale = Object.keys(progress).filter((k) => k.startsWith('daily-') && k !== game.key);
+  if (stale.length) {
+    stale.forEach((k) => delete progress[k]);
+    Store.set('progress', progress);
+  }
 }
 
 // Previous / Next level buttons on the play screen
@@ -412,7 +421,7 @@ function renderMenu() {
   const n = currentLevel();
   const total = Levels.total();
   $('menu-level-label').textContent = total && n > total ? 'All levels complete' : `Level ${n}`;
-  const name = Store.get('playerName');
+  const name = Store.get('playerName', '');
   $('menu-player-label').textContent = name && !isNameBlocked(name) ? name : 'Player';
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
   $('menu-daily').hidden = !Daily.enabled;
@@ -427,7 +436,7 @@ function renderMenu() {
 
 // ---------------- player name ----------------
 function renderName() {
-  $('name-input').value = Store.get('playerName') || '';
+  $('name-input').value = Store.get('playerName', '') || '';
 }
 $('name-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -530,57 +539,65 @@ async function renderScores() {
     head.querySelector('.lvl').textContent = isDaily ? `Daily ${key.slice(6)}` : `Level ${key}`;
     head.querySelector('.best').textContent = formatTime(Scores.fastest(key));
 
+    // The table, share and replay buttons are built the first time a card is
+    // opened: with hundreds of levels done, building them all up front was slow.
     const body = document.createElement('div');
     body.className = 'score-body';
-    const table = document.createElement('table');
-    table.className = 'score-table';
-    table.innerHTML =
-      '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Time</th><th>Hints</th><th>Bonus</th><th>Date</th></tr></thead>';
-    const tbody = document.createElement('tbody');
-    list.forEach((s, i) => {
-      const tr = document.createElement('tr');
-      const date = new Date(s.date).toLocaleDateString(undefined, {
-        month: 'numeric',
-        day: 'numeric',
-        year: '2-digit',
-      });
-      const hints = s.freeHints ? `${s.hints}+${s.freeHints}f` : s.hints;
-      [i + 1, s.name, s.stars ?? '–', formatTime(s.timeMs), hints, s.bonus, date].forEach((v, ci) => {
-        const td = document.createElement('td');
-        td.textContent = v;
-        if (ci === 1) td.className = 'name';
-        if (ci === 2) td.className = 'stars-cell';
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    });
-    table.appendChild(tbody);
-    body.appendChild(table);
-
-    const shareBtn = document.createElement('button');
-    shareBtn.className = 'btn';
-    shareBtn.textContent = 'Share best result';
-    shareBtn.addEventListener('click', () => share(shareText(key, list[0])));
-    body.appendChild(shareBtn);
-
-    if (!isDaily) {
-      const tiers = document.createElement('div');
-      tiers.className = 'tiers';
-      tiers.innerHTML = '<p class="label">Star times (−1 per hint)</p><div class="tier-list"></div>';
-      body.appendChild(tiers);
-      Levels.get(Number(key))
-        .catch(() => null)
-        .then((lvl) => {
-          if (lvl) tiers.querySelector('.tier-list').innerHTML = tierChips(lvl);
+    const fill = () => {
+      const table = document.createElement('table');
+      table.className = 'score-table';
+      table.innerHTML =
+        '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Time</th><th>Hints</th><th>Bonus</th><th>Date</th></tr></thead>';
+      const tbody = document.createElement('tbody');
+      list.forEach((s, i) => {
+        const tr = document.createElement('tr');
+        const date = new Date(s.date).toLocaleDateString(undefined, {
+          month: 'numeric',
+          day: 'numeric',
+          year: '2-digit',
         });
+        const hints = s.freeHints ? `${s.hints}+${s.freeHints}f` : s.hints;
+        const name = s.name && !isNameBlocked(String(s.name)) ? s.name : 'Player';
+        [i + 1, name, s.stars ?? '–', formatTime(s.timeMs), hints, s.bonus, date].forEach((v, ci) => {
+          const td = document.createElement('td');
+          td.textContent = v;
+          if (ci === 1) td.className = 'name';
+          if (ci === 2) td.className = 'stars-cell';
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      body.appendChild(table);
 
-      const replay = document.createElement('button');
-      replay.className = 'btn';
-      replay.textContent = `Replay level ${key}`;
-      replay.addEventListener('click', () => playLevel(Number(key)));
-      body.appendChild(replay);
-    }
-    head.addEventListener('click', () => card.classList.toggle('open'));
+      const shareBtn = document.createElement('button');
+      shareBtn.className = 'btn';
+      shareBtn.textContent = 'Share best result';
+      shareBtn.addEventListener('click', () => share(shareText(key, list[0])));
+      body.appendChild(shareBtn);
+
+      if (!isDaily) {
+        const tiers = document.createElement('div');
+        tiers.className = 'tiers';
+        tiers.innerHTML = '<p class="label">Star times (−1 per hint)</p><div class="tier-list"></div>';
+        body.appendChild(tiers);
+        Levels.get(Number(key))
+          .catch(() => null)
+          .then((lvl) => {
+            if (lvl) tiers.querySelector('.tier-list').innerHTML = tierChips(lvl);
+          });
+
+        const replay = document.createElement('button');
+        replay.className = 'btn';
+        replay.textContent = `Replay level ${key}`;
+        replay.addEventListener('click', () => playLevel(Number(key)));
+        body.appendChild(replay);
+      }
+    };
+    head.addEventListener('click', () => {
+      if (!body.childElementCount) fill();
+      card.classList.toggle('open');
+    });
     card.append(head, body);
     wrap.appendChild(card);
   }
@@ -804,6 +821,7 @@ function renderOptions() {
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
+  renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
     $('btn-export').textContent = 'Export / share backup';
@@ -818,7 +836,6 @@ function renderOptions() {
   } catch {
     $('btn-share').hidden = true;
   }
-  renderUnlock();
 }
 
 /** Draw (or clear) the animated background for the current theme. */

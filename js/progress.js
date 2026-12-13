@@ -4,9 +4,16 @@ import { CONFIG } from './config.js';
 import { Store } from './storage.js';
 
 // ---------------- bonus points -> free hints ----------------
+/** Only the keys of `defaults`, each a finite number (anything damaged reads as the default). */
+function numbers(saved, defaults) {
+  const out = { ...defaults };
+  for (const k of Object.keys(defaults)) if (Number.isFinite(saved[k])) out[k] = saved[k];
+  return out;
+}
+
 export const Wallet = {
   get() {
-    return { points: 0, freeHints: 0, earned: 0, ...Store.get('wallet', {}) };
+    return numbers(Store.get('wallet', {}), { points: 0, freeHints: 0, earned: 0 });
   },
 
   /** Add one point. Returns true when that point completed a free hint. */
@@ -36,11 +43,13 @@ export const Wallet = {
 // Bonus words that have already paid a point on each level (replays don't pay twice).
 export const BonusSeen = {
   has(levelKey, word) {
-    return (Store.get('bonusSeen', {})[levelKey] || []).includes(word);
+    const list = Store.get('bonusSeen', {})[levelKey];
+    return Array.isArray(list) && list.includes(word);
   },
   add(levelKey, word) {
     const all = Store.get('bonusSeen', {});
-    (all[levelKey] ||= []).push(word);
+    if (!Array.isArray(all[levelKey])) all[levelKey] = [];
+    all[levelKey].push(word);
     Store.set('bonusSeen', all);
   },
 };
@@ -81,7 +90,7 @@ const STAT_DEFAULTS = {
 };
 export const Stats = {
   get() {
-    return { ...STAT_DEFAULTS, ...Store.get('stats', {}) };
+    return numbers(Store.get('stats', {}), STAT_DEFAULTS);
   },
   bump(key, by = 1) {
     const s = this.get();
