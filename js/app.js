@@ -571,7 +571,11 @@ function show(name) {
   })[name]?.();
 }
 
-window.addEventListener('hashchange', () => show(location.hash.replace('#/', '')));
+window.addEventListener('hashchange', () => {
+  // the browser's Back (or a link) while an "Are you sure?" box is open: that's a no
+  if (!$('confirm-overlay').hidden) $('confirm-no').click();
+  show(location.hash.replace('#/', ''));
+});
 
 // Use pointerdown-fast buttons: everything is a plain click, no delays.
 document.addEventListener('click', (e) => {

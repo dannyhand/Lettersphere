@@ -1162,6 +1162,15 @@ svg {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
+/* pages without js/motion.js (the solutions page) still follow the device */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 /* ---------- level select ---------- */
 .chapter {

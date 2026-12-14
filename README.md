@@ -55,6 +55,7 @@ js/
   backgrounds-extra.js  backgrounds and win effects of the 12 unlockable themes
   bg-kit.js           shared helpers for both background files
   levels.js           loads data/levels/
+  motion.js           reduced motion (Options switch or the device setting)
   dictionary.js       loads data/words/
   scores.js           local scores per level
   storage.js          localStorage wrapper
@@ -245,15 +246,18 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   fireflies, rising sparks, a synthwave sun and grid…), drawn from CSS shapes
   and inline SVG in `js/backgrounds.js` — no image files. Colors come from the
   theme, only movement and fading are animated (cheap for phones), and a soft
-  veil keeps it quiet behind the crossword and the top bar. Options → Animated
-  background turns it off; it holds still if the device asks for reduced motion.
+  veil keeps it quiet behind the crossword and the top bar. It's always on;
+  Options → Reduce motion (or the device's reduced-motion setting) holds it still.
   Solving a puzzle sets off a 4-second celebration in the background that eases
   in and out (the honeycomb lights up corner to corner, meteors, fireflies,
   sparks, ripples, a sun flare, the synthwave grid rushing...); themes speed up
-  their own motion for it too. Same switch, same reduced-motion rule.
+  their own motion for it too. Reduce motion turns these off.
 - **Share**: on the win card and Scores page — "Lettersphere #212 · ★11 · 1:43"
   (daily: "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4"), via the share sheet
   or copied to the clipboard.
+- **Left-handed layout** (Options): hint button on the left of the wheel,
+  shuffle and bonus words on the right; in landscape the wheel goes left of the
+  crossword.
 - **Vibration**: short haptics when picking letters, finding words and winning
   (Options → Vibration; Android app and Android browsers).
 - **Play**: Prev/Next arrows beside the level number (Next unlocks once the level
