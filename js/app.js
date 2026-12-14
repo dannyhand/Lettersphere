@@ -614,6 +614,8 @@ function renderMenu() {
   const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
   $('menu-player-label').textContent = name && !isNameBlocked(name) ? name : 'Player';
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
+  $('menu-tokens').querySelector('b').textContent =
+    `${Unlocks.tokens().toLocaleString()}/${Unlocks.earned().toLocaleString()}`;
   $('menu-daily').hidden = !Daily.enabled;
   if (Daily.enabled) {
     const streak = Daily.streak();

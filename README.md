@@ -212,6 +212,8 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 
 - **Themes & Perks** (a page of its own, highlighted on the menu): the theme
   picker and the Special Tokens card.
+- **Menu pills** under the title: total stars (opens Scores) and special
+  tokens as left/earned (opens Themes & Perks).
 - **Themes**: 30 themes — 6 light, 9 semi-dark, 9 dark, and High
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
   `js/themes.js`. 12 of them (marked `premium`, the last three in each group)

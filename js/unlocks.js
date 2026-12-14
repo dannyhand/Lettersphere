@@ -136,6 +136,11 @@ export const Unlocks = {
     return at == null ? null : Math.max(1, at - Scores.levelsDone());
   },
 
+  /** Tokens earned in all (in debug mode, the debug tokens). */
+  earned() {
+    return this.debug ? DEBUG_TOKENS : load().earned;
+  },
+
   /** Tokens left to spend. */
   tokens() {
     if (this.debug) return DEBUG_TOKENS - debugThemes().length - cost(debugPerks());
