@@ -119,12 +119,15 @@ export const CONFIG = {
 
   // The Android app's leaderboard server (the websites use their own api/ folder).
   LEADERBOARD_APP_URL: 'https://lettersphere.net/api/leaderboard.php',
+  // ...and its cloud save (js/cloud.js)
+  CLOUD_APP_URL: 'https://lettersphere.net/api/cloud.php',
 
   FEATURES: {
     audio: false, // js/audio.js — plays audio/*.wav
     definitions: true, // js/definitions.js — data/definitions/*.json
     dailyPuzzle: true, // js/daily.js — data/daily/daily.json
     onlineLeaderboard: true, // js/leaderboard.js + api/leaderboard.php on the server
+    cloudSave: true, // js/cloud.js + api/cloud.php on the server
   },
 
   WIKTIONARY_URL: (word) => `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#English`,

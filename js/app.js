@@ -17,6 +17,7 @@ import { checkForUpdate } from './updates.js';
 import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
 import { Motion } from './motion.js';
+import { Cloud } from './cloud.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = [
@@ -1357,6 +1358,7 @@ function renderOptions() {
   $('opt-lefty').checked = Settings.get('leftHanded') === true;
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
+  renderCloud();
   renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
@@ -1701,6 +1703,128 @@ function downloadBackup() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// ---------------- Cloud save (js/cloud.js) ----------------
+/** "just now", "5 minutes ago", "3 hours ago", "2 days ago" */
+function ago(iso) {
+  const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  if (!Number.isFinite(s)) return '';
+  if (s < 60) return 'just now';
+  const [n, unit] = s < 3600 ? [s / 60, 'minute'] : s < 86400 ? [s / 3600, 'hour'] : [s / 86400, 'day'];
+  const k = Math.floor(n);
+  return `${k} ${unit}${k === 1 ? '' : 's'} ago`;
+}
+/** "Danny · level 131 · 1,204 stars · saved 2 hours ago (lettersphere.net)" */
+function describeSave(sum, saved) {
+  const bits = [sum.name || 'Player'];
+  if (sum.level) bits.push(`level ${sum.level}`);
+  if (Number.isInteger(sum.stars)) bits.push(`${sum.stars.toLocaleString()} stars`);
+  if (sum.dailies) bits.push(`${sum.dailies} daily puzzles`);
+  return `${bits.join(' · ')} · saved ${ago(saved)}${sum.device ? ` (${sum.device})` : ''}`;
+}
+function renderCloud() {
+  $('cloud-card').hidden = !Cloud.available;
+  if (!Cloud.available) return;
+  const on = Cloud.on;
+  const st = Cloud.status();
+  $('opt-cloud').checked = on;
+  $('cloud-on').hidden = !on;
+  $('cloud-status').textContent = !on
+    ? 'Off: nothing is saved online'
+    : st.behind
+      ? 'Another device has more progress online'
+      : st.saved
+        ? `Saved ${ago(st.saved)}`
+        : st.error
+          ? `Couldn’t save: ${st.error}`
+          : 'Saves after you finish a level';
+  if (!on) return;
+  $('cloud-code').textContent = Cloud.pretty();
+  $('cloud-behind').hidden = !st.behind;
+  if (st.behind) {
+    $('cloud-behind-text').textContent =
+      `The online save has more progress than this device: ${describeSave(st.behind.summary || {}, st.behind.saved)}. Which one do you want to keep?`;
+  }
+}
+// keep the card up to date while it's open
+Store.onChange((key) => {
+  if ((key === 'cloudStatus' || key === 'cloudCode') && $('cloud-card').offsetParent) renderCloud();
+});
+$('opt-cloud').addEventListener('change', async (e) => {
+  if (e.target.checked) {
+    Cloud.turnOn();
+    renderCloud();
+    return;
+  }
+  e.target.checked = true; // until they say yes
+  if (
+    !(await confirmBox(
+      'Stop saving online?',
+      'Your online save will be deleted. Your progress on this device stays.',
+      'Stop saving'
+    ))
+  )
+    return;
+  try {
+    await Cloud.turnOff();
+  } catch {
+    toast('Can’t reach the cloud save right now. Try again when you’re online.');
+  }
+  renderCloud();
+});
+$('btn-cloud-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(Cloud.pretty());
+    toast('Cloud code copied');
+  } catch {
+    // no clipboard: select the code so it can be copied by hand
+    getSelection().selectAllChildren($('cloud-code'));
+  }
+});
+/** Load the online save for `code` after asking; the page reloads with it. */
+async function loadCloud(code) {
+  let found;
+  try {
+    found = await Cloud.fetch(code);
+  } catch (err) {
+    toast(err.message);
+    return;
+  }
+  const ok = await confirmBox(
+    'Load this cloud save?',
+    `${describeSave(found.summary, found.saved)}. It replaces this device’s progress, scores and stats.`,
+    'Load'
+  );
+  if (!ok) return;
+  Cloud.use(code, found.backup);
+  location.reload();
+}
+$('cloud-load-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = Cloud.parse($('cloud-load-input').value);
+  if (!code) {
+    toast('That doesn’t look like a cloud code (12 letters and numbers).');
+    return;
+  }
+  if (Cloud.on && code === Cloud.code()) {
+    toast('That’s this device’s own code.');
+    return;
+  }
+  $('cloud-load-input').blur();
+  loadCloud(code);
+});
+$('btn-cloud-take').addEventListener('click', () => loadCloud(Cloud.code()));
+$('btn-cloud-keep').addEventListener('click', async () => {
+  const ok = await confirmBox(
+    'Keep this device’s progress?',
+    'The online save will be replaced with this device’s progress, which has less.',
+    'Replace online save'
+  );
+  if (!ok) return;
+  Store.set('cloudStatus', {}); // not "behind" any more
+  if (!(await Cloud.save({ force: true }))) toast('Can’t reach the cloud save right now.');
+  renderCloud();
+});
+
 $('btn-export').addEventListener('click', async () => {
   if (Native.isApp) {
     game.save();
@@ -1766,6 +1890,7 @@ if (!('theme' in Store.get('settings', {}))) {
 }
 // Tokens for levels completed before theme tokens existed (or on another
 // device, after importing a backup), and never start on a locked theme.
+Cloud.start(); // saves progress online after changes (Options → Cloud save)
 const bootTokens = Unlocks.sync() && Unlocks.tokens();
 {
   // a locked theme, or one that doesn't exist (an old or edited setting): Midnight

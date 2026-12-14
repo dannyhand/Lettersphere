@@ -62,7 +62,8 @@ js/
   audio.js            sound effects (off — structure only)
   definitions.js      word definitions (tap a solved square)
   daily.js            puzzle of the day + daily streaks
-  leaderboard.js      online leaderboard (off — structure only)
+  leaderboard.js      online leaderboard (api/leaderboard.php)
+  cloud.js            cloud save (api/cloud.php)
   native.js           Android app (Capacitor) glue, haptics, sharing; no-op in a browser
   name-filter.js      blocks hateful/obscene player names (list in name-filter-data.js)
   updates.js          "Check for updates" in Options (newest GitHub release)
@@ -395,8 +396,27 @@ best instead.
 - **IDs stay private:** the server stores only a keyed hash (HMAC-SHA256) of
   each ID and never sends IDs back; a player's own rows come marked `"me": true`.
   So looking at the page source or network traffic shows names only.
-- Server checks: valid ID and level, 0–12 stars, a plausible time, no Daily
-  Puzzles from the future, at most 120 submits per IP address per 10 minutes.
+- Server checks: valid ID and level, 0–12 stars, no Daily Puzzles from the
+  future, at most 120 submits per IP address per 10 minutes, and a **cheat
+  check** (the game is open source, so a score could be sent by hand). The
+  server reads the level's answers from `data/` and turns away a score that's:
+  - **too fast**: quicker than typing every answer at 120 words a minute
+    (100 ms a letter + 150 ms a word) with no thinking time at all;
+  - **too many stars** for its time, by the game's own star times (read from
+    `js/config.js`, with 20% slack for an app a version behind; skipped if
+    they can't be read);
+  - for a **level that doesn't exist**, or with star totals that don't add up.
+
+  Turned-away scores stay on the player's device and are noted in the
+  `rejected` table for 30 days. To look at them on the server:
+
+  ```bash
+  sudo sqlite3 /var/lib/lettersphere/leaderboard.sqlite \
+    "SELECT datetime(t,'unixepoch'), level, name, stars, time_ms, reason FROM rejected ORDER BY t DESC LIMIT 20"
+  ```
+
+  (`sudo apt install sqlite3` if it isn't there.)
+
 - Each score also keeps the player's **color theme** as a two-digit code
   (`THEME_CODES` in `js/themes.js`), stored but never shown.
 - **Hints** on the leaderboard include free ones: they count when ranking
@@ -416,7 +436,41 @@ is needed in the code) and both copies use the same database, so there's one
 shared leaderboard. The Android app calls `CONFIG.LEADERBOARD_APP_URL`
 (`https://lettersphere.net/api/leaderboard.php`).
 
-### Server setup (Debian + Apache, once)
+## Cloud save
+
+Options → **Cloud save** keeps a copy of the player's progress online (the same
+data as a backup file: level, scores, stars, stats, tokens and themes,
+settings), on by default.
+
+- **Automatic:** saved about 15 seconds after anything changes (at most every
+  2 minutes while playing) and when the game goes to the background, once the
+  player has finished a level or a Daily Puzzle. Offline, it waits until the
+  game is back online.
+- **Moving devices:** Options shows a private **cloud code** like
+  `7K2Q-X9MB-RT4H` (Copy button). Typing it under "Load a save from another
+  device" on another phone, browser or the app shows whose save it is (name,
+  level, stars, when and where it was saved) and, after a yes, replaces that
+  device's progress with it, **player ID included**, so the leaderboard carries
+  on as the same player. Both devices then keep saving to the same code.
+- **An older device can't overwrite newer progress:** if the online copy has
+  more levels + Daily Puzzles done than the device saving (say an old phone
+  opened after moving to a new one), it isn't replaced; Options says "Another
+  device has more progress online" and offers **Load online save** or **Keep
+  this device's**.
+- **Off** asks first, deletes the online copy and stops saving. Turning it back
+  on makes a new code.
+- **Private:** the code is 12 random characters (60 bits). The server stores
+  only a keyed hash of it, so a copy of the database can't be used to find or
+  load anyone's save; loading is limited to 20 tries per address per 10
+  minutes, so codes can't be guessed. Saves are gzip-compressed (a player with
+  all 1500 levels done sends under 100 KB).
+
+It's `api/cloud.php` with its own database, `cloud.sqlite`, in the same folder
+as the leaderboard's (sharing its `secret`). The Android app calls
+`CONFIG.CLOUD_APP_URL` (`https://lettersphere.net/api/cloud.php`).
+`CONFIG.FEATURES.cloudSave` switches it off entirely.
+
+## Server setup: leaderboard and cloud save (Debian + Apache, once)
 
 ```bash
 # 1. PHP with SQLite for Apache (skip what's already there: php -v, apache2ctl -M | grep php)
@@ -433,23 +487,27 @@ sudo chmod 750 /var/lib/lettersphere
 3. Deploy the game as usual to both sites (the web zip includes `api/`), e.g.
    `/var/www/html/lettersphere/` and the lettersphere.net folder (run
    `tools/set-site-url.sh` there as before).
-4. Check each site (should answer `{"top":[],"mine":[],"players":0}`):
+4. Check each site (the leaderboard should answer `{"top":[],...}` and the
+   cloud save `{"error":"No save with that code."}`):
 
    ```bash
    curl -X POST https://lettersphere.net/api/leaderboard.php \
         -d '{"action":"top","id":"1234567890","level":"1"}'
    curl -X POST https://dannyhand.us/lettersphere/api/leaderboard.php \
         -d '{"action":"top","id":"1234567890","level":"1"}'
+   curl -X POST https://lettersphere.net/api/cloud.php \
+        -d '{"action":"get","code":"000000000000"}'
    ```
 
 The first request creates `/var/lib/lettersphere/leaderboard.sqlite` and
-`/var/lib/lettersphere/secret` (the hashing key). **Back up both together**:
+`/var/lib/lettersphere/secret` (the hashing key); the first cloud save creates
+`cloud.sqlite`. **Back up all three together**:
 without `secret`, existing scores can't be matched to their players any more.
 To keep the data elsewhere, add `SetEnv LETTERSPHERE_DATA /path` to both
-vhosts. `api/.htaccess` only lets `leaderboard.php` be served from that folder
+vhosts. `api/.htaccess` only lets `leaderboard.php` and `cloud.php` be served from that folder
 (it needs `AllowOverride All` or at least `AuthConfig Options` for the folder;
 the script works without it too). If PHP errors show up, they're in Apache's
-error log (`/var/log/apache2/error.log`), prefixed `Lettersphere leaderboard:`.
+error log (`/var/log/apache2/error.log`), prefixed `Lettersphere leaderboard:` or `Lettersphere cloud:`.
 
 ## Install, offline and link previews (PWA)
 

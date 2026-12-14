@@ -521,6 +521,47 @@
               <input type="checkbox" id="opt-sound" class="switch" />
             </label>
           </div>
+          <div class="card" id="cloud-card" hidden>
+            <h3>Cloud save</h3>
+            <label class="switch-row">
+              <span
+                >Save my progress online
+                <small class="switch-note" id="cloud-status" aria-live="polite"></small
+              ></span>
+              <input type="checkbox" id="opt-cloud" class="switch" />
+            </label>
+            <div id="cloud-on">
+              <p class="muted small">
+                Your cloud code. Type it on another device to carry on there; keep it private.
+              </p>
+              <div class="cloud-code-row">
+                <code class="cloud-code" id="cloud-code"></code>
+                <button class="btn" id="btn-cloud-copy">Copy</button>
+              </div>
+              <div class="cloud-behind" id="cloud-behind" hidden>
+                <p id="cloud-behind-text"></p>
+                <div class="btn-pair">
+                  <button class="btn" id="btn-cloud-take">Load online save</button>
+                  <button class="btn" id="btn-cloud-keep">Keep this device’s</button>
+                </div>
+              </div>
+            </div>
+            <form class="cloud-load" id="cloud-load-form">
+              <label class="muted small" for="cloud-load-input">Load a save from another device</label>
+              <div class="cloud-code-row">
+                <input
+                  class="text-input"
+                  id="cloud-load-input"
+                  placeholder="XXXX-XXXX-XXXX"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="16"
+                />
+                <button class="btn" type="submit">Load</button>
+              </div>
+            </form>
+          </div>
           <div class="card">
             <h3>Backup</h3>
             <p class="muted small">

@@ -2301,6 +2301,71 @@ svg.flame {
 }
 
 /* Options: the player ID, at the end of the scrolling page */
+/* ---------- Options: cloud save ---------- */
+.cloud-code-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.cloud-code-row .btn {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding-inline: 18px;
+}
+.cloud-code {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 800;
+  font-size: clamp(14px, 4.4vw, 19px); /* the whole code fits on the narrowest phones */
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-align: center;
+  user-select: all;
+  white-space: nowrap;
+}
+.cloud-load {
+  margin-top: 16px;
+}
+.cloud-load .text-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: clamp(16px, 4.4vw, 17px); /* 16px+ stops phones zooming in on tap */
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+}
+.cloud-load .text-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.cloud-load .text-input:focus {
+  border-color: var(--accent);
+}
+.cloud-behind {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+}
+.cloud-behind p {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
 .player-id {
   display: flex;
   flex-direction: column;

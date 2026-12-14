@@ -103,7 +103,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 function db(string $dir): PDO
 {
@@ -144,7 +144,18 @@ function setUp(PDO $pdo): void
             ip TEXT NOT NULL,          -- keyed hash of the IP address
             t INTEGER NOT NULL
         );
-        CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, t);'
+        CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, t);
+        CREATE TABLE IF NOT EXISTS rejected (  -- scores the cheat check turned away
+            t INTEGER NOT NULL,
+            level TEXT NOT NULL,
+            player TEXT NOT NULL,
+            name TEXT NOT NULL,
+            stars INTEGER NOT NULL,
+            time_ms INTEGER NOT NULL,
+            hints INTEGER NOT NULL,
+            reason TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS rejected_t ON rejected (t);'
     );
     // columns added after the first release
     $add = [
@@ -277,6 +288,102 @@ function cleanName($name): string
     return nameBlocked($name) ? 'Player' : $name;
 }
 
+// ---------- cheat check: could a player really have scored this? ----------
+// The game is open source, so a score could be sent by hand. These checks turn
+// away the impossible ones; a rejected score is noted in the "rejected" table
+// (see README.md, "Online leaderboard") and the game keeps it on the device.
+//
+// - Faster than typing every answer at MIN_MS_PER_LETTER (100 ms a letter is
+//   120 words a minute) plus MIN_MS_PER_WORD for each word, with no thinking
+//   time at all.
+// - More stars than the time can earn. The star times are read from the game's
+//   own js/config.js, with STAR_SLACK spare (an app that's a version behind may
+//   have slightly different times). If they can't be read, this check is skipped.
+// - A level that doesn't exist, or totals that don't add up.
+const MIN_MS_PER_LETTER = 100;
+const MIN_MS_PER_WORD = 150; // (pressing Enter)
+const STAR_SLACK = 0.8; // stars are checked as if the time were 20% faster
+
+/** Answers and letters of a level ("12" or "daily-2026-12-13"); null if the game's data can't be read. */
+function puzzle(string $level): ?array
+{
+    $data = __DIR__ . '/../data';
+    if (preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d)) {
+        $pack = json_decode((string) @file_get_contents("$data/daily/daily.json"), true);
+        $all = $pack['puzzles'] ?? null;
+        if (!is_array($all) || !$all) return null;
+        // day of the year, as js/daily.js counts it
+        $day = (int) gmdate('z', gmmktime(0, 0, 0, (int) $d[2], (int) $d[3], (int) $d[1])) + 1;
+        $p = $all[($day - 1) % count($all)];
+        return ['letters' => strlen((string) ($p['letters'] ?? '')), 'words' => array_column($p['words'] ?? [], 'word'), 'daily' => true];
+    }
+    $n = (int) $level;
+    $index = json_decode((string) @file_get_contents("$data/levels/index.json"), true);
+    if (!is_array($index['packs'] ?? null)) return null;
+    foreach ($index['packs'] as $pack) {
+        if ($n < ($pack['first'] ?? 0) || $n > ($pack['last'] ?? 0)) continue;
+        $levels = json_decode((string) @file_get_contents("$data/levels/" . basename((string) $pack['file'])), true)['levels'] ?? [];
+        foreach ($levels as $l) {
+            if (($l['level'] ?? 0) === $n) {
+                return ['letters' => strlen((string) ($l['letters'] ?? '')), 'words' => array_column($l['words'] ?? [], 'word'), 'daily' => false];
+            }
+        }
+        return null;
+    }
+    return ['missing' => true]; // past the last level there is
+}
+
+/** CONFIG.STARS from js/config.js (the game's star rules), or null if it can't be read. */
+function starRules(): ?array
+{
+    $js = (string) @file_get_contents(__DIR__ . '/../js/config.js');
+    $at = strpos($js, 'STARS: {');
+    if ($at === false) return null;
+    // the { ... } block, by counting braces
+    $depth = 0;
+    $start = $at + strlen('STARS: ');
+    for ($i = $start; $i < strlen($js); $i++) {
+        if ($js[$i] === '{') $depth++;
+        if ($js[$i] === '}' && --$depth === 0) break;
+    }
+    $block = substr($js, $start, $i - $start + 1);
+    $block = (string) preg_replace('~//[^\n]*~', '', $block); // comments
+    $block = (string) preg_replace('/([{,]\s*)([A-Za-z_][A-Za-z_0-9]*|\d+)\s*:/', '$1"$2":', $block); // keys
+    $block = (string) preg_replace('/,(\s*[}\]])/', '$1', $block); // trailing commas
+    $rules = json_decode($block, true);
+    $ok = is_array($rules) && is_array($rules['TIME_TIERS'] ?? null) && is_int($rules['MAX'] ?? null)
+        && is_numeric($rules['TIER_BASE_WORDS'] ?? null) && is_numeric($rules['PER_EXTRA_LETTER'] ?? null);
+    return $ok ? $rules : null;
+}
+
+/** Stars the time alone earns on this puzzle: starTiers() and timeStars() in js/config.js. */
+function timeStars(array $rules, array $p, float $timeMs): int
+{
+    $words = count($p['words']) ?: $rules['TIER_BASE_WORDS'];
+    $letters = $p['letters'] ?: 4;
+    $factor = max(1, $words / $rules['TIER_BASE_WORDS'])
+        * (1 + $rules['PER_EXTRA_LETTER'] * max(0, $letters - 4))
+        * ($p['daily'] ? ($rules['DAILY_TIME'] ?? 1) : ($rules['LETTER_TIME'][(string) $letters] ?? 1));
+    foreach ($rules['TIME_TIERS'] as $i => $sec) {
+        $limit = max(5, round(($sec * $factor) / 5) * 5) * 1000;
+        if ($timeMs < $limit) return $rules['MAX'] - $i;
+    }
+    return $rules['MAX'] - count($rules['TIME_TIERS']);
+}
+
+/** Why this score can't be real, or null if it could be. */
+function implausible(string $level, int $stars, int $timeMs): ?string
+{
+    $p = puzzle($level);
+    if ($p === null) return null; // the game's data isn't next to this script: can't tell
+    if (!empty($p['missing'])) return 'no such level';
+    $letters = array_sum(array_map('strlen', $p['words']));
+    if ($timeMs < $letters * MIN_MS_PER_LETTER + count($p['words']) * MIN_MS_PER_WORD) return 'too fast';
+    $rules = starRules();
+    if ($rules !== null && $stars > timeStars($rules, $p, $timeMs * STAR_SLACK)) return 'too many stars';
+    return null;
+}
+
 // ---------- request ----------
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -325,10 +432,21 @@ try {
         $hints = $int('hints', 0, 500);
         $bonus = $int('bonus', 0, 2000);
         if ($stars === null || $timeMs === null || $hints === null || $bonus === null) fail(400, 'Bad score.');
+        $why = implausible($level, $stars, $timeMs);
+        if ($why === 'no such level') fail(400, 'Bad level.');
+        if ($why !== null) {
+            // noted for a look later (a month's worth), and turned away
+            $pdo->prepare('DELETE FROM rejected WHERE t < ?')->execute([$now - 30 * 86400]);
+            $pdo->prepare('INSERT INTO rejected (t, level, player, name, stars, time_ms, hints, reason)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$now, $level, $me, cleanName($in['name'] ?? ''), $stars, $timeMs, $hints, $why]);
+            fail(422, 'Score not accepted.');
+        }
         $total = $int('totalStars', 0, 12 * MAX_LEVEL);
         $done = $int('levelsDone', 0, MAX_LEVEL);
         if ($total === null || $done === null || $total > 12 * $done) $total = $done = null; // ignored
         $highest = $int('highestLevel', 0, MAX_LEVEL);
+        if ($highest !== null && $done !== null && $done > $highest) $total = $done = null; // can't add up
         $theme = is_string($in['theme'] ?? null) && preg_match('/^\d\d$/', $in['theme']) ? $in['theme'] : null;
         if ($isDaily) {
             // a daily puzzle from the future isn't possible (a day of slack for time zones)
