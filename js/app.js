@@ -1543,8 +1543,21 @@ function motionChanged() {
   drawBackground();
   if (document.querySelector('.screen[data-screen="options"].active')) renderOptions();
 }
-$('opt-motion').addEventListener('change', (e) => {
-  Settings.set('reduceMotion', e.target.checked);
+$('opt-motion').addEventListener('change', async (e) => {
+  const on = e.target.checked;
+  // turning it on asks first (turning it off doesn't)
+  if (
+    on &&
+    !(await confirmBox(
+      'Reduce motion?',
+      'The background will stay still and wins won’t play their effects. You can turn this back off any time.',
+      'Turn on'
+    ))
+  ) {
+    e.target.checked = false;
+    return;
+  }
+  Settings.set('reduceMotion', on);
   motionChanged();
 });
 Motion.onSystemChange(motionChanged);
