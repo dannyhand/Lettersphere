@@ -308,7 +308,7 @@ export const EXTRA_DESIGNS = {
       );
     };
     const M = Math.max(W, H);
-    layout.sun = { R: M * 0.62, seeds: 520 };
+    layout.sun = { R: M * 0.62, seeds: 520, cx: W * 0.12, cy: H * 0.9 };
     let h = el('bg-glow', {
       background: `radial-gradient(ellipse at 15% 95%, ${tint('accent', 12)}, transparent 65%)`,
     });
@@ -1079,21 +1079,30 @@ export const EXTRA_WINS = {
 
   // the seeds light up in turn from the centre out while the flower spins
   sunflower: {
-    speed: 6,
-    into: '.bx-head',
-    draw() {
-      const { R, seeds } = layout.sun;
+    // The flower eases to a stop (rather than spinning faster) and the lit
+    // seeds go in screen-sized layers over it, placed at the angle the flower
+    // has stopped at. (Lighting them inside the huge spinning head made the
+    // phone turn ~30 oversized layers every frame: it stuttered.)
+    speed: 0,
+    draw(r, W, H) {
+      const { R, seeds, cx, cy } = layout.sun;
       const Rs = R * 0.6;
+      // how far the head has turned right now
+      const head = document.querySelector('#bg .bx-head');
+      const m = head ? new DOMMatrixReadOnly(getComputedStyle(head).transform) : null;
+      const turn = m ? Math.atan2(m.b, m.a) : 0;
       const tiles = [];
       for (let k = 1; k <= seeds; k += 2) {
         const q = Math.sqrt(k / seeds);
-        const a = k * 2.39996;
-        tiles.push(['bx-seed', R + Math.cos(a) * Rs * q, R + Math.sin(a) * Rs * q, q]);
+        const a = k * 2.39996 + turn;
+        const x = cx + Math.cos(a) * Rs * q;
+        const y = cy + Math.sin(a) * Rs * q;
+        if (x > -20 && y > -20 && x < W + 20 && y < H + 20) tiles.push(['bx-seed', x, y, q]); // on screen only
       }
       return (
         el('bx-sunburst', {
-          left: `${fx(R - Rs * 1.3)}px`,
-          top: `${fx(R - Rs * 1.3)}px`,
+          left: `${fx(cx - Rs * 1.3)}px`,
+          top: `${fx(cy - Rs * 1.3)}px`,
           width: `${fx(Rs * 2.6)}px`,
           height: `${fx(Rs * 2.6)}px`,
         }) + litWave(tiles, { secs: 2.2, o: 0.95, dur: 1.4 })

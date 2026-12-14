@@ -770,7 +770,7 @@ export const Background = {
     const all = box.getAnimations ? box.getAnimations({ subtree: true }) : [];
     const anims = all.filter((a) => !layer || !layer.contains(a.effect?.target));
     const t0 = performance.now();
-    const peak = spec.speed || 1;
+    const peak = spec.speed ?? 1; // (0 is allowed: things ease to a stop)
     let last = 1;
     const step = (now) => {
       const t = (now - t0) / WIN_MS;
@@ -784,7 +784,7 @@ export const Background = {
       winRun.raf = requestAnimationFrame(step);
     };
     winRun = { layer, anims, raf: 0, timer: setTimeout(stopWin, WIN_MS + 100) };
-    if (peak > 1) winRun.raf = requestAnimationFrame(step);
+    if (peak !== 1) winRun.raf = requestAnimationFrame(step); // (below 1 slows things down)
   },
 
   /** Would celebrate(themeId) play right now? (background on and showing, motion allowed) */
