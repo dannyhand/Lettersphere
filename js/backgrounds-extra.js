@@ -124,6 +124,50 @@ function bolt(r, x, len) {
   return d;
 }
 
+/** A stained-glass rose window (viewBox -100..100): petals of coloured glass in dark leading. */
+function roseWindow() {
+  const lead = 'stroke:var(--bg);stroke-width:2.4;stroke-linejoin:round';
+  const glass = ['accent', 'accent-2', 'text'];
+  let g =
+    '<circle r="96" style="fill:var(--surface-2);fill-opacity:.35;stroke:var(--accent);stroke-width:2;stroke-opacity:.5"/>';
+  for (let k = 0; k < 12; k++) {
+    const a = k * 30;
+    const c = glass[k % 2];
+    // a pointed petal from the middle ring out to the rim
+    g += `<path d="M0-34C14-48 16-70 0-92-16-70-14-48 0-34Z" transform="rotate(${a})" style="fill:var(--${c});fill-opacity:.42;${lead}"/>`;
+    g += `<circle cy="-82" r="6" transform="rotate(${a + 15})" style="fill:var(--${glass[(k + 1) % 3]});fill-opacity:.4;${lead}"/>`;
+  }
+  for (let k = 0; k < 8; k++) {
+    g += `<path d="M0-8L9-30-9-30Z" transform="rotate(${k * 45})" style="fill:var(--${k % 2 ? 'accent-2' : 'accent'});fill-opacity:.5;${lead}"/>`;
+  }
+  g += `<circle r="9" style="fill:var(--accent-2);fill-opacity:.55;${lead}"/>`;
+  g += `<circle r="34" style="fill:none;${lead}"/><circle r="96" style="fill:none;${lead}"/>`;
+  return g;
+}
+
+/** A floating crystal, leaning `tilt` degrees: two lit faces and a bright edge. */
+function crystal(c, tilt = 0) {
+  return (
+    `<svg viewBox="-14 -18 28 36"><g transform="rotate(${fx(tilt)})">` +
+    `<polygon points="0,-16 -7,-7 -6,9 0,16" style="fill:var(--${c});fill-opacity:.75"/>` +
+    `<polygon points="0,-16 7,-7 6,9 0,16" style="fill:var(--${c});fill-opacity:.38"/>` +
+    '<polygon points="0,-16 -7,-7 0,-4 7,-7" style="fill:var(--text);fill-opacity:.35"/>' +
+    '<path d="M0-16V16" style="stroke:var(--text);stroke-width:.6;stroke-opacity:.7"/>' +
+    '</g></svg>'
+  );
+}
+
+/** An airship in silhouette, lights in its gondola. */
+const AIRSHIP =
+  '<svg viewBox="-40 -20 80 40">' +
+  '<ellipse cx="0" cy="-6" rx="30" ry="10" style="fill:var(--surface-2)"/>' +
+  '<path d="M-24-6H24" style="stroke:var(--muted);stroke-width:.8;stroke-opacity:.5"/>' +
+  '<polygon points="-27,-6 -37,-15 -34,-6 -37,3" style="fill:var(--surface-2)"/>' +
+  '<path d="M-10 3L-7 11M10 3L7 11" style="stroke:var(--muted);stroke-width:.8"/>' +
+  '<rect x="-9" y="10" width="18" height="5" rx="1.5" style="fill:var(--surface-2)"/>' +
+  '<circle cx="-4" cy="12.5" r="1" style="fill:var(--accent-2)"/><circle cx="0" cy="12.5" r="1" style="fill:var(--accent-2)"/><circle cx="4" cy="12.5" r="1" style="fill:var(--accent-2)"/>' +
+  '</svg>';
+
 // ---------------- designs ----------------
 
 export const EXTRA_DESIGNS = {
@@ -766,6 +810,158 @@ export const EXTRA_DESIGNS = {
     }
     return h;
   },
+
+  // A ringworld arcing up from the horizon of a dark planet, its sunlit side
+  // glowing, with a holographic display over it: turning reticles, corner
+  // brackets and a slow scan line.
+  ringworld(r) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const M = Math.min(W, H);
+    // the ring: an ellipse leaning a little, its lower half behind the planet
+    const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
+    layout.ring = ring;
+    const planetR = Math.max(W, H) * 1.6;
+    const horizon = H * 0.82; // top of the planet
+    layout.horizon = horizon;
+    let stars = '';
+    for (let i = 0; i < 140; i++) {
+      stars += `<circle cx="${fx(r() * W)}" cy="${fx(r() * horizon)}" r="${fx(between(r, 0.5, 1.4))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.2, 0.7))}"/>`;
+    }
+    const band = (w, o, c = 'url(#bx-ringlit)') =>
+      `<ellipse cx="0" cy="0" rx="${fx(ring.rx)}" ry="${fx(ring.ry)}" style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-opacity:${o}"/>`;
+    const ringSvg =
+      `<defs><linearGradient id="bx-ringlit" gradientUnits="userSpaceOnUse" x1="${fx(-ring.rx)}" y1="0" x2="${fx(ring.rx)}" y2="0">` +
+      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".25"/><stop offset=".55" stop-color="var(--accent)"/>' +
+      '<stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs>' +
+      `<g transform="translate(${fx(ring.cx)} ${fx(ring.cy)}) rotate(${ring.rot})">` +
+      band(M * 0.11, 0.1) + // the ring's inner surface: a wide ribbon of land
+      band(M * 0.05, 0.22) +
+      band(M * 0.016, 0.7) + // the bright rim
+      band(M * 0.003, 0.9, 'var(--text)') +
+      '</g>';
+    let h = screen(stars + ringSvg);
+    // the sun, just above the horizon on the right, and its glow on the ring
+    h += el('bg-pulse bx-sun', {
+      left: `${fx(W * 0.82)}px`,
+      top: `${fx(horizon - M * 0.05)}px`,
+      '--o': 0.95,
+      '--d': '9s',
+    });
+    // the planet: a huge dark curve along the bottom with a glowing rim of air
+    h += screen(
+      `<defs><radialGradient id="bx-air" gradientUnits="userSpaceOnUse" cx="${fx(W / 2)}" cy="${fx(horizon + planetR)}" r="${fx(planetR + M * 0.08)}">` +
+        `<stop offset="${fx(planetR / (planetR + M * 0.08) - 0.002)}" stop-color="var(--accent-2)" stop-opacity=".55"/>` +
+        '<stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></radialGradient></defs>' +
+        `<circle cx="${fx(W / 2)}" cy="${fx(horizon + planetR)}" r="${fx(planetR + M * 0.08)}" style="fill:url(#bx-air)"/>` +
+        `<circle cx="${fx(W / 2)}" cy="${fx(horizon + planetR)}" r="${fx(planetR)}" style="fill:var(--bg)"/>` +
+        `<circle cx="${fx(W / 2)}" cy="${fx(horizon + planetR)}" r="${fx(planetR)}" style="fill:none;stroke:var(--accent-2);stroke-width:1.5;stroke-opacity:.7"/>`
+    );
+    // a few stars twinkling
+    for (let i = 0; i < 10; i++) {
+      h += el('bg-shape bg-twinkle', {
+        left: `${fx(r() * 100)}%`,
+        top: `${fx(r() * 70)}%`,
+        width: '0.7vmin',
+        height: '0.7vmin',
+        'border-radius': '50%',
+        background: `var(--${i % 3 ? 'text' : 'accent'})`,
+        ...timing(r, 3, 7),
+      });
+    }
+    // the holographic display: reticles turning, brackets in the corners, a scan line
+    const reticle = (x, y, size, d, rev, o) =>
+      el(
+        `bx-reticle ${rev ? 'bg-spin-rev' : 'bg-spin'}`,
+        {
+          left: x,
+          top: y,
+          width: `${size}vmin`,
+          height: `${size}vmin`,
+          margin: `${-size / 2}vmin 0 0 ${-size / 2}vmin`,
+          '--d': d,
+          opacity: o,
+        },
+        '<svg viewBox="-50 -50 100 100"><circle r="46" style="fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:22 6 4 6"/>' +
+          '<circle r="36" style="fill:none;stroke:var(--accent);stroke-width:.8;stroke-dasharray:2 5"/>' +
+          '<path d="M0-50V-40M0 40V50M-50 0H-40M40 0H50" style="stroke:var(--accent);stroke-width:1.6"/></svg>'
+      );
+    h += reticle('16%', '18%', 26, '40s', false, 0.35);
+    h += reticle('86%', '30%', 16, '28s', true, 0.3);
+    h += reticle('70%', '64%', 11, '18s', false, 0.28);
+    h += el(
+      'bx-brackets',
+      {},
+      '<svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M3 9V3H9M91 3H97V9M97 91V97H91M9 97H3V91" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-opacity:.35"/></svg>'
+    );
+    h += el('bx-scan', { '--d': '11s' });
+    return h;
+  },
+
+  // A twilight sky full of stars, with a stained-glass rose window turning
+  // slowly overhead, crystals floating and bobbing, and airships drifting by.
+  'crystal-sky'(r) {
+    let stars = '';
+    for (let i = 0; i < 150; i++) {
+      stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 1000)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.2, 0.7))}"/>`;
+    }
+    let h = el(
+      'bg-drift',
+      { '--d': '120s' },
+      `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${stars}</svg>`
+    );
+    for (let i = 0; i < 12; i++) {
+      h += el('bg-shape bg-twinkle', {
+        left: `${fx(r() * 100)}%`,
+        top: `${fx(r() * 100)}%`,
+        width: '0.8vmin',
+        height: '0.8vmin',
+        'border-radius': '50%',
+        background: `var(--${i % 3 ? 'text' : 'accent-2'})`,
+        ...timing(r, 3, 7),
+      });
+    }
+    h += el(
+      'bx-rose',
+      {},
+      el('bg-spin bx-fillbox', { '--d': '240s' }, `<svg viewBox="-100 -100 200 200">${roseWindow()}</svg>`)
+    );
+    // airships, far away, drifting across (each starts somewhere along its way)
+    for (let i = 0; i < 3; i++) {
+      const size = between(r, 12, 22);
+      h += el(
+        'bx-airship',
+        {
+          top: `${fx(between(r, 12, 58))}%`,
+          width: `${fx(size)}vmin`,
+          height: `${fx(size * 0.5)}vmin`,
+          opacity: fx(0.45 + size / 40),
+          '--rs': fx(r()), // where it waits when motion is reduced
+          ...timing(r, 90, 150),
+        },
+        el('bx-ship-bob', { '--sd': `${fx(between(r, 3, 5))}s` }, AIRSHIP)
+      );
+    }
+    // floating crystals: big and clear in front, small and faint behind
+    for (let i = 0; i < 9; i++) {
+      const size = between(r, 6, 17);
+      h += el(
+        'bg-shape bg-float bx-gem',
+        {
+          left: `${fx(between(r, 2, 92))}%`,
+          top: `${fx(between(r, 4, 86))}%`,
+          width: `${fx(size)}vmin`,
+          height: `${fx(size * 1.6)}vmin`,
+          opacity: fx(0.35 + size / 30),
+          '--dx': `${fx(between(r, -1.5, 1.5))}vmin`,
+          '--dy': `${fx(between(r, -4, -2))}vmin`,
+          ...timing(r, 5, 9),
+        },
+        crystal(i % 3 === 2 ? 'accent-2' : 'accent', between(r, -18, 18))
+      );
+    }
+    return h;
+  },
 };
 
 // ---------------- pieces used by several designs and their win effects ----------------
@@ -995,6 +1191,8 @@ export const EXTRA_SEEDS = {
   'neon-blue': 36,
   'neon-orange': 37,
   'neon-yellow': 38,
+  ringworld: 39,
+  'crystal-sky': 40,
 };
 
 // ---------------- win effects (see WINS in js/backgrounds.js) ----------------
@@ -1332,6 +1530,66 @@ export const EXTRA_WINS = {
         });
       }
       return h + sparkles(r, 34, ['var(--accent)', 'var(--accent-2)', '#fff']);
+    },
+  },
+
+  // the ring lights up end to end from the sun, the display rings out, the horizon flares
+  ringworld: {
+    speed: 3,
+    draw(rand, W, H) {
+      const { cx, cy, rx, ry, rot } = layout.ring;
+      const c = Math.cos((rot * Math.PI) / 180);
+      const sn = Math.sin((rot * Math.PI) / 180);
+      const tiles = [];
+      const N = 110;
+      for (let i = 0; i <= N; i++) {
+        // along the upper half, from the sun's side (right) over to the left
+        const a = (i / N) * Math.PI;
+        const x0 = rx * Math.cos(a);
+        const y0 = -ry * Math.sin(a);
+        const x = cx + x0 * c - y0 * sn;
+        const y = cy + x0 * sn + y0 * c;
+        if (x < -20 || x > W + 20 || y < -20 || y > layout.horizon) continue;
+        tiles.push([i % 4 ? 'bx-ringdot' : 'bx-ringdot bx-ringdot-hot', x, y, i / N]);
+      }
+      return (
+        el('bx-flare', { top: `${fx(layout.horizon)}px` }) +
+        rings([
+          [`${fx(W * 0.82)}px`, `${fx(layout.horizon)}px`, 0.1, tint('accent-2', 80), '3px'],
+          ['50%', '45%', 0.5, tint('accent', 70), '2px'],
+          ['50%', '45%', 0.9, tint('accent', 50), '1.5px'],
+        ]) +
+        litWave(tiles, { secs: 1.8, o: 1, dur: 1.5 })
+      );
+    },
+  },
+
+  // the crystals ring: the rose window blazes and shards of crystal burst out
+  'crystal-sky': {
+    speed: 2,
+    draw(rand) {
+      let h = el('bx-rose bx-rose-flash', {}, `<svg viewBox="-100 -100 200 200">${roseWindow()}</svg>`);
+      h += rings([
+        ['50%', '22%', 0.1, tint('accent-2', 70), '2px'],
+        ['50%', '22%', 0.45, tint('accent', 70), '2px'],
+      ]);
+      for (let i = 0; i < 70; i++) {
+        const s = between(rand, 3, 6.5);
+        h += el(
+          'bx-shard',
+          {
+            width: `${fx(s)}vmin`,
+            height: `${fx(s * 1.7)}vmin`,
+            '--a': deg(rand() * 360),
+            '--spin': deg(between(rand, -540, 540)),
+            '--far': `${fx(between(rand, 45, 90))}vmax`,
+            '--t': `${fx(0.15 + rand() * 1.4)}s`,
+            '--d': `${fx(between(rand, 1.6, 2.4))}s`,
+          },
+          crystal(i % 3 ? 'accent' : 'accent-2')
+        );
+      }
+      return h;
     },
   },
 };

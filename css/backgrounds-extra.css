@@ -439,6 +439,111 @@
   transform: translateX(var(--x0));
 }
 
+/* ---------- Ringworld ---------- */
+.bx-sun {
+  width: 26vmin;
+  height: 26vmin;
+  margin: -13vmin 0 0 -13vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff 6%,
+    color-mix(in srgb, var(--accent-2) 70%, transparent) 16%,
+    color-mix(in srgb, var(--accent-2) 18%, transparent) 50%,
+    transparent
+  );
+}
+.bx-reticle > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bx-brackets {
+  inset: 3vmin;
+}
+.bx-brackets > svg {
+  display: block;
+}
+/* a faint line of light sweeping down the display */
+.bx-scan {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14vh;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--accent) 2.5%, transparent) 85%,
+    color-mix(in srgb, var(--accent) 12%, transparent) 99%,
+    transparent
+  );
+  animation: bx-scan var(--d) linear infinite;
+  will-change: transform;
+}
+@keyframes bx-scan {
+  from {
+    transform: translateY(-14vh);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+:root.reduce-motion #bg .bx-scan {
+  opacity: 0;
+}
+
+/* ---------- Crystal Sky ---------- */
+.bx-rose {
+  left: 50%;
+  top: 22%;
+  width: 78vmin;
+  height: 78vmin;
+  margin: -39vmin 0 0 -39vmin;
+  opacity: 0.32;
+}
+.bx-rose > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bx-gem > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 1.2vmin color-mix(in srgb, var(--accent) 45%, transparent));
+}
+/* airships crossing the sky, bobbing a little */
+.bx-airship {
+  left: 0;
+  will-change: transform;
+  animation: bx-airship var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bx-airship {
+  from {
+    transform: translateX(-30vmin);
+  }
+  to {
+    transform: translateX(calc(100vw + 10vmin));
+  }
+}
+.bx-ship-bob {
+  width: 100%;
+  height: 100%;
+  animation: bx-ship-bob var(--sd) ease-in-out infinite alternate;
+}
+.bx-ship-bob > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-ship-bob {
+  to {
+    transform: translateY(-0.8vmin) rotate(1.5deg);
+  }
+}
+:root.reduce-motion #bg .bx-airship {
+  transform: translateX(calc(var(--rs, 0.4) * 80vw));
+}
+
 /* ======================= win effects (EXTRA_WINS) ======================= */
 .bx-wiggle {
   width: 100%;
@@ -879,6 +984,83 @@
   }
   100% {
     transform: rotate(var(--a));
+    opacity: 0;
+  }
+}
+
+/* Ringworld: lights running along the ring, the horizon flaring */
+.bx-ringdot {
+  position: absolute;
+  width: 1.4vmin;
+  height: 1.4vmin;
+  margin: -0.7vmin 0 0 -0.7vmin;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 1.6vmin var(--accent);
+}
+.bx-ringdot-hot {
+  background: #fff;
+  box-shadow: 0 0 2.2vmin var(--accent-2);
+}
+.bx-flare {
+  left: 0;
+  right: 0;
+  height: 40vh;
+  margin-top: -24vh;
+  background: radial-gradient(
+    60% 55% at 82% 60%,
+    color-mix(in srgb, var(--accent-2) 55%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  animation: bx-flare 4s ease-in-out both;
+}
+@keyframes bx-flare {
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Crystal Sky: the rose window blazes, shards of crystal burst out */
+.bx-rose-flash {
+  opacity: 0;
+  filter: saturate(1.4) brightness(1.4);
+  animation: bx-rose-flash 4s ease-in-out both;
+}
+@keyframes bx-rose-flash {
+  20%,
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bx-shard {
+  left: 50%;
+  top: 22%;
+  opacity: 0;
+  animation: bx-shard var(--d) cubic-bezier(0.2, 0.7, 0.4, 1) var(--t) both;
+}
+.bx-shard > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-shard {
+  0% {
+    transform: rotate(var(--a)) translateX(2vmin) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--far)) rotate(var(--spin));
     opacity: 0;
   }
 }
