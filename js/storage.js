@@ -3,7 +3,15 @@
 const PREFIX = 'lettersphere:';
 const kind = (x) => (Array.isArray(x) ? 'array' : x === null ? 'null' : typeof x);
 
+// Called with the key after every set() and remove() (cloud save listens).
+const listeners = [];
+
 export const Store = {
+  /** Call fn(key) whenever a saved value changes. */
+  onChange(fn) {
+    listeners.push(fn);
+  },
+
   /**
    * A saved value, or `fallback`. If a fallback is given, a saved value of a
    * different kind (damaged, or a hand-edited backup) is ignored, so one bad
@@ -25,6 +33,7 @@ export const Store = {
     } catch {
       /* storage full or blocked */
     }
+    changed(key);
   },
   remove(key) {
     try {
@@ -32,6 +41,7 @@ export const Store = {
     } catch {
       /* ignore */
     }
+    changed(key);
   },
   clearAll() {
     try {
@@ -63,3 +73,13 @@ export const Settings = {
     Store.set('settings', { ...this.all(), [k]: v });
   },
 };
+
+function changed(key) {
+  for (const fn of listeners) {
+    try {
+      fn(key);
+    } catch {
+      /* a listener's problem isn't the caller's */
+    }
+  }
+}

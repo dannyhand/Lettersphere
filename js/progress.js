@@ -157,7 +157,7 @@ export const Stats = {
 };
 
 // ---------------- backup ----------------
-const BACKUP_KEYS = [
+export const BACKUP_KEYS = [
   'playerName',
   'currentLevel',
   'unlockAll',
@@ -218,6 +218,11 @@ export const Backup = {
     } catch {
       throw new Error("That file isn't a Lettersphere backup.");
     }
+    return this.check(obj);
+  },
+
+  /** The backup, if it is one (else throws). Also used for cloud saves. */
+  check(obj) {
     // data must be a plain object (null or a list would wipe everything on import)
     const data = obj?.data;
     if (obj?.app !== 'lettersphere' || !data || typeof data !== 'object' || Array.isArray(data))

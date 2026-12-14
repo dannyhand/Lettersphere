@@ -59,6 +59,8 @@ const SHELL = [
     'storage',
     'themes',
     'unlocks',
+    'cloud',
+    'reminder',
     'updates',
     'wheel',
   ].map((f) => `js/${f}.js`),
@@ -69,6 +71,7 @@ const SHELL = [
 // Nice to have offline, but a missing one mustn't stop the game being cached
 // (images live in img/, not icons/: Apache serves its own icons at /icons/).
 const EXTRAS = [
+  'privacy/',
   'img/favicon-32.png',
   'img/apple-touch-icon.png',
   'img/icon-192.png',

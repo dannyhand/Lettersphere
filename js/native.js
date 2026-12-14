@@ -76,6 +76,11 @@ export const Native = {
     return 'copied';
   },
 
+  /** A Capacitor plugin by name (null on the website or if it isn't installed). */
+  plugin(name) {
+    return this.isApp ? plugin(name) : null;
+  },
+
   /** Can this device vibrate at all? (Options hides the switch if not.) */
   get canVibrate() {
     // Desktop browsers have navigator.vibrate but no motor; only offer it on touch devices.

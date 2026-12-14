@@ -75,7 +75,7 @@ jobs:
           mkdir -p "$STAGE" out
           # Only what the server needs: no tools/, docs/, .github/ or dev files.
           cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE \
-                css js data img audio solutions api "$STAGE/"
+                css js data img audio solutions privacy api "$STAGE/"
           (cd "$STAGE" && zip -r -9 -q -X "$GITHUB_WORKSPACE/out/$ZIPNAME" .)
           unzip -l "out/$ZIPNAME" | tail -1
           ls -lh "out/$ZIPNAME"
@@ -138,10 +138,30 @@ jobs:
         run: |
           npm init -y > /dev/null
           npm i @capacitor/core@^8 @capacitor/android@^8 @capacitor/app@^8 \
-                @capacitor/filesystem@^8 @capacitor/share@^8 @capacitor/haptics@^8
+                @capacitor/filesystem@^8 @capacitor/share@^8 @capacitor/haptics@^8 \
+                @capacitor/local-notifications@^8
           npm i -D @capacitor/cli@^8
           npx cap init "Lettersphere" "us.dannyhand.lettersphere" --web-dir www
+          # Daily Puzzle reminders (js/reminder.js): a white status-bar icon
+          node -e '
+            const fs = require("fs");
+            const c = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+            c.plugins = { ...(c.plugins || {}), LocalNotifications: { smallIcon: "ic_stat_lettersphere", iconColor: "#5D8BFF" } };
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(c, null, 2));
+          '
           npx cap add android
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_stat_lettersphere.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+                android:pathData="M12,2A10,10 0,1 1,2 12A10,10 0,0 1,12 2M12,4A8,8 0,1 0,20 12A8,8 0,0 0,12 4M9,7H11V15H15V17H9Z"/>
+          </vector>
+          XML
+          # Android 13+: ask before showing notifications
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q POST_NOTIFICATIONS "$M" || \
+            sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' "$M"
           npx cap sync android
 
       - uses: actions/setup-python@v5

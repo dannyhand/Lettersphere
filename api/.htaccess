@@ -1,5 +1,5 @@
 Options -Indexes
-# only the leaderboard script is served from this folder
-<FilesMatch "^(?!leaderboard\.php$).*$">
+# only the leaderboard and cloud save scripts are served from this folder
+<FilesMatch "^(?!(leaderboard|cloud)\.php$).*$">
   Require all denied
 </FilesMatch>

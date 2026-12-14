@@ -93,15 +93,16 @@ export const Leaderboard = {
   },
 
   /**
-   * The level's top 25 (one score per player) and this player's own score and rank.
+   * The level's top 25 (one score per player) and this player's own score and
+   * rank, for `period`: "day" (today, UTC), "week" (from Monday, UTC) or "all".
    * Resolves to { top, mine, players }; rejects when offline or unreachable.
    */
-  async top(level) {
+  async top(level, period = 'all') {
     if (!this.enabled) throw new Error('off');
     if (navigator.onLine === false) throw new Error('offline');
     await sending;
     // the name goes along so a rename shows straight away, without a new win
-    return checked(await call({ action: 'top', level: String(level), name: shownName() }));
+    return checked(await call({ action: 'top', level: String(level), period, name: shownName() }));
   },
 
   /**
@@ -114,11 +115,11 @@ export const Leaderboard = {
     sending.then(() => call({ action: 'stars', offset: 0, name: shownName() })).catch(() => {});
   },
 
-  /** Most stars on the numbered levels: 25 places from `offset` (up to 500), plus this player's. */
-  async stars(offset = 0) {
+  /** Most stars on the numbered levels (in `period`, as for top()): 25 places from `offset` (up to 500), plus this player's. */
+  async stars(offset = 0, period = 'all') {
     if (!this.enabled) throw new Error('off');
     if (navigator.onLine === false) throw new Error('offline');
     await sending;
-    return checked(await call({ action: 'stars', offset, name: shownName() }));
+    return checked(await call({ action: 'stars', offset, period, name: shownName() }));
   },
 };

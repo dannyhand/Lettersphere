@@ -17,6 +17,8 @@ import { checkForUpdate } from './updates.js';
 import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
 import { Motion } from './motion.js';
+import { Cloud } from './cloud.js';
+import { Reminder } from './reminder.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = [
@@ -747,7 +749,42 @@ function lbTable(rows) {
 }
 
 /** Fill a Scores card's leaderboard part (local = this device's scores, best first). */
-async function showLeaderboard(box, key, local) {
+// ---------------- Scores: Today / This week / All time ----------------
+let scoresPeriod = 'all';
+const PERIOD_WORDS = { day: ' today', week: ' this week', all: '' };
+/** When the period started (ms): today 00:00 UTC, or Monday 00:00 UTC. */
+function periodStart(period) {
+  if (period === 'all') return 0;
+  const day = Math.floor(Date.now() / 86400000) * 86400000;
+  if (period === 'day') return day;
+  const weekday = (new Date(day).getUTCDay() + 6) % 7; // Monday = 0
+  return day - weekday * 86400000;
+}
+/** This device's scores for a level from the period. */
+const inPeriod = (list, period) => list.filter((s) => Date.parse(s.date) >= periodStart(period));
+/** This device's stars on the numbered levels from the period (each level's best in it). */
+function localStarsIn(period) {
+  if (period === 'all') return Scores.totalStars();
+  let n = 0;
+  for (const k of Scores.levels()) {
+    if (!/^\d+$/.test(k)) continue;
+    const list = inPeriod(Scores.forLevel(k), period);
+    if (list.length) n += Math.max(...list.map((s) => s.stars ?? 0));
+  }
+  return n;
+}
+$('scores-period').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-period]');
+  if (!b || b.dataset.period === scoresPeriod) return;
+  scoresPeriod = b.dataset.period;
+  for (const x of $('scores-period').children) x.classList.toggle('on', x === b);
+  // open cards show the new period's leaderboards
+  for (const card of $('scores-list').querySelectorAll('.score-card.open')) card.reload?.();
+});
+
+async function showLeaderboard(box, key, allLocal, period = 'all') {
+  const local = inPeriod(allLocal, period);
+  const when = PERIOD_WORDS[period];
   const label = (text) => {
     const p = document.createElement('p');
     p.className = 'label lb-label';
@@ -773,11 +810,13 @@ async function showLeaderboard(box, key, local) {
   box.replaceChildren(note('Loading the leaderboard…'));
   let data;
   try {
-    data = await Leaderboard.top(key);
+    data = await Leaderboard.top(key, period);
   } catch {
     box.replaceChildren(
       label('Your score'),
-      localRows.length ? lbTable(localRows) : note('Not beaten yet.'),
+      localRows.length
+        ? lbTable(localRows)
+        : note(period === 'all' ? 'Not beaten yet.' : `Not played${when}.`),
       note(
         Leaderboard.enabled
           ? "Can't reach the leaderboard right now — these are this device's scores."
@@ -786,11 +825,11 @@ async function showLeaderboard(box, key, local) {
     );
     return;
   }
-  const parts = [label(`Top 25 · ${data.players} player${data.players === 1 ? '' : 's'}`)];
-  parts.push(data.top.length ? lbTable(data.top) : note('No online scores yet — be the first!'));
+  const parts = [label(`Top 25${when} · ${data.players} player${data.players === 1 ? '' : 's'}`)];
+  parts.push(data.top.length ? lbTable(data.top) : note(`No online scores${when || ''} yet — be the first!`));
   parts.push(label('Your score'));
   if (data.mine.length) parts.push(lbTable(data.mine));
-  else if (!localRows.length) parts.push(note('Not beaten yet.'));
+  else if (!localRows.length) parts.push(note(period === 'all' ? 'Not beaten yet.' : `Not played${when}.`));
   else
     parts.push(
       lbTable(localRows),
@@ -857,10 +896,10 @@ function starsCard(chevron) {
     return p;
   };
   const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
-  const localRow = () => [
+  const localRow = (period) => [
     {
       name: name && !isNameBlocked(name) ? name : 'Player',
-      stars: Scores.totalStars(),
+      stars: localStarsIn(period),
       highest: Scores.highestLevel(),
       me: true,
     },
@@ -869,15 +908,17 @@ function starsCard(chevron) {
   let opened = 0; // each opening starts over; an older one's replies are dropped
   async function load() {
     const ticket = ++opened;
+    const period = scoresPeriod;
+    const when = PERIOD_WORDS[period];
     box.replaceChildren(note('Loading the leaderboard…'));
     let data;
     try {
-      data = await Leaderboard.stars(0);
+      data = await Leaderboard.stars(0, period);
     } catch {
       if (ticket !== opened) return;
       box.replaceChildren(
-        label('Your stars'),
-        starTable(localRow()),
+        label(`Your stars${when}`),
+        starTable(localRow(period)),
         note(
           Leaderboard.enabled
             ? "Can't reach the leaderboard right now — these are this device's stars."
@@ -891,13 +932,17 @@ function starsCard(chevron) {
     if (data.mine.length) parts.push(starTable(data.mine));
     else
       parts.push(
-        starTable(localRow()),
-        note('Not on the leaderboard yet: your stars are sent when you finish a level online.')
+        starTable(localRow(period)),
+        note(
+          period === 'all'
+            ? 'Not on the leaderboard yet: your stars are sent when you finish a level online.'
+            : `Not on the leaderboard${when} yet: stars are sent when you finish a level online.`
+        )
       );
     const players = data.players;
-    parts.push(label(`Most stars · ${players} player${players === 1 ? '' : 's'}`));
+    parts.push(label(`Most stars${when} · ${players} player${players === 1 ? '' : 's'}`));
     if (!data.top.length) {
-      parts.push(note('No online scores yet — be the first!'));
+      parts.push(note(`No online scores${when} yet — be the first!`));
       box.replaceChildren(...parts);
       return;
     }
@@ -912,7 +957,7 @@ function starsCard(chevron) {
       more.disabled = true;
       more.textContent = 'Loading…';
       try {
-        const next = await Leaderboard.stars(shown);
+        const next = await Leaderboard.stars(shown, period);
         if (ticket !== opened) return;
         starRows(table.tBodies[0], next.top);
         shown += next.top.length;
@@ -932,6 +977,7 @@ function starsCard(chevron) {
     if (card.classList.contains('open')) load();
     else opened++;
   });
+  card.reload = load; // the period changed
   card.append(head, body);
   return card;
 }
@@ -939,7 +985,7 @@ function starsCard(chevron) {
 const CHEVRON = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
 /** A level's or Daily Puzzle's card on the Scores pages (collapsed until tapped). */
-function scoreCard(key, title) {
+function scoreCard(key, title, period = () => scoresPeriod) {
   const list = Scores.forLevel(key);
   const isDaily = key.startsWith('daily-');
   const card = document.createElement('div');
@@ -956,7 +1002,7 @@ function scoreCard(key, title) {
   // opened: with hundreds of levels done, building them all up front was slow.
   const body = document.createElement('div');
   body.className = 'score-body';
-  // Online: the top 10 and this player's score, fetched each time the card
+  // Online: the top 25 (for the period picked at the top) and this player's score, fetched each time the card
   // opens. Offline (or no server): this device's best instead.
   const lb = document.createElement('div');
   lb.className = 'lb';
@@ -993,8 +1039,9 @@ function scoreCard(key, title) {
   head.addEventListener('click', () => {
     if (!body.childElementCount) fill();
     card.classList.toggle('open');
-    if (card.classList.contains('open')) showLeaderboard(lb, key, list);
+    if (card.classList.contains('open')) showLeaderboard(lb, key, list, period());
   });
+  card.reload = () => showLeaderboard(lb, key, list, period()); // the period changed
   card.append(head, body);
   return card;
 }
@@ -1059,7 +1106,7 @@ function renderDailyScores() {
       month: 'short',
       day: 'numeric',
     });
-    const card = scoreCard(`daily-${d}`, d === today ? `Today · ${date}` : date);
+    const card = scoreCard(`daily-${d}`, d === today ? `Today · ${date}` : date, () => 'all');
     if (d === today) card.classList.add('today');
     sec.appendChild(card);
   }
@@ -1355,8 +1402,16 @@ function renderOptions() {
     ? "On in your device's accessibility settings"
     : 'The background stays still; no win effects';
   $('opt-lefty').checked = Settings.get('leftHanded') === true;
+  $('opt-big').checked = Settings.get('bigLetters') === true;
+  // Daily Puzzle reminder: Android app only
+  $('opt-reminder-block').hidden = !Reminder.available;
+  $('opt-reminder').checked = Reminder.on;
+  $('opt-reminder-time-row').hidden = !Reminder.on;
+  $('opt-reminder-time').value = Reminder.time;
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
+  renderCloud();
+  if (Native.isApp) $('privacy-link').href = CONFIG.PRIVACY_URL; // opens in the browser
   renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
@@ -1595,10 +1650,27 @@ $('opt-lefty').addEventListener('change', (e) => {
   Settings.set('leftHanded', e.target.checked);
   applyLayout();
 });
-/** Left-handed layout: mirrors the round buttons around the wheel (CSS). */
+/** Left-handed layout: mirrors the round buttons around the wheel (CSS). Big letters: CSS too. */
 function applyLayout() {
   document.body.classList.toggle('left-handed', Settings.get('leftHanded') === true);
+  document.body.classList.toggle('big-letters', Settings.get('bigLetters') === true);
 }
+$('opt-big').addEventListener('change', (e) => {
+  Settings.set('bigLetters', e.target.checked);
+  applyLayout();
+});
+$('opt-reminder').addEventListener('change', async (e) => {
+  if (e.target.checked) {
+    if (!(await Reminder.turnOn())) {
+      e.target.checked = false;
+      toast('Notifications are off for Lettersphere: allow them in Android’s settings first.');
+    }
+  } else await Reminder.turnOff();
+  $('opt-reminder-time-row').hidden = !Reminder.on;
+});
+$('opt-reminder-time').addEventListener('change', (e) => {
+  if (/^\d\d:\d\d$/.test(e.target.value)) Reminder.setTime(e.target.value);
+});
 applyLayout();
 $('opt-sound').addEventListener('change', (e) => Settings.set('sound', e.target.checked));
 $('opt-vibration').addEventListener('change', (e) => {
@@ -1701,6 +1773,128 @@ function downloadBackup() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// ---------------- Cloud save (js/cloud.js) ----------------
+/** "just now", "5 minutes ago", "3 hours ago", "2 days ago" */
+function ago(iso) {
+  const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  if (!Number.isFinite(s)) return '';
+  if (s < 60) return 'just now';
+  const [n, unit] = s < 3600 ? [s / 60, 'minute'] : s < 86400 ? [s / 3600, 'hour'] : [s / 86400, 'day'];
+  const k = Math.floor(n);
+  return `${k} ${unit}${k === 1 ? '' : 's'} ago`;
+}
+/** "Danny · level 131 · 1,204 stars · saved 2 hours ago (lettersphere.net)" */
+function describeSave(sum, saved) {
+  const bits = [sum.name || 'Player'];
+  if (sum.level) bits.push(`level ${sum.level}`);
+  if (Number.isInteger(sum.stars)) bits.push(`${sum.stars.toLocaleString()} stars`);
+  if (sum.dailies) bits.push(`${sum.dailies} daily puzzles`);
+  return `${bits.join(' · ')} · saved ${ago(saved)}${sum.device ? ` (${sum.device})` : ''}`;
+}
+function renderCloud() {
+  $('cloud-card').hidden = !Cloud.available;
+  if (!Cloud.available) return;
+  const on = Cloud.on;
+  const st = Cloud.status();
+  $('opt-cloud').checked = on;
+  $('cloud-on').hidden = !on;
+  $('cloud-status').textContent = !on
+    ? 'Off: nothing is saved online'
+    : st.behind
+      ? 'Another device has more progress online'
+      : st.saved
+        ? `Saved ${ago(st.saved)}`
+        : st.error
+          ? `Couldn’t save: ${st.error}`
+          : 'Saves after you finish a level';
+  if (!on) return;
+  $('cloud-code').textContent = Cloud.pretty();
+  $('cloud-behind').hidden = !st.behind;
+  if (st.behind) {
+    $('cloud-behind-text').textContent =
+      `The online save has more progress than this device: ${describeSave(st.behind.summary || {}, st.behind.saved)}. Which one do you want to keep?`;
+  }
+}
+// keep the card up to date while it's open
+Store.onChange((key) => {
+  if ((key === 'cloudStatus' || key === 'cloudCode') && $('cloud-card').offsetParent) renderCloud();
+});
+$('opt-cloud').addEventListener('change', async (e) => {
+  if (e.target.checked) {
+    Cloud.turnOn();
+    renderCloud();
+    return;
+  }
+  e.target.checked = true; // until they say yes
+  if (
+    !(await confirmBox(
+      'Stop saving online?',
+      'Your online save will be deleted. Your progress on this device stays.',
+      'Stop saving'
+    ))
+  )
+    return;
+  try {
+    await Cloud.turnOff();
+  } catch {
+    toast('Can’t reach the cloud save right now. Try again when you’re online.');
+  }
+  renderCloud();
+});
+$('btn-cloud-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(Cloud.pretty());
+    toast('Cloud code copied');
+  } catch {
+    // no clipboard: select the code so it can be copied by hand
+    getSelection().selectAllChildren($('cloud-code'));
+  }
+});
+/** Load the online save for `code` after asking; the page reloads with it. */
+async function loadCloud(code) {
+  let found;
+  try {
+    found = await Cloud.fetch(code);
+  } catch (err) {
+    toast(err.message);
+    return;
+  }
+  const ok = await confirmBox(
+    'Load this cloud save?',
+    `${describeSave(found.summary, found.saved)}. It replaces this device’s progress, scores and stats.`,
+    'Load'
+  );
+  if (!ok) return;
+  Cloud.use(code, found.backup);
+  location.reload();
+}
+$('cloud-load-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = Cloud.parse($('cloud-load-input').value);
+  if (!code) {
+    toast('That doesn’t look like a cloud code (12 letters and numbers).');
+    return;
+  }
+  if (Cloud.on && code === Cloud.code()) {
+    toast('That’s this device’s own code.');
+    return;
+  }
+  $('cloud-load-input').blur();
+  loadCloud(code);
+});
+$('btn-cloud-take').addEventListener('click', () => loadCloud(Cloud.code()));
+$('btn-cloud-keep').addEventListener('click', async () => {
+  const ok = await confirmBox(
+    'Keep this device’s progress?',
+    'The online save will be replaced with this device’s progress, which has less.',
+    'Replace online save'
+  );
+  if (!ok) return;
+  Store.set('cloudStatus', {}); // not "behind" any more
+  if (!(await Cloud.save({ force: true }))) toast('Can’t reach the cloud save right now.');
+  renderCloud();
+});
+
 $('btn-export').addEventListener('click', async () => {
   if (Native.isApp) {
     game.save();
@@ -1766,6 +1960,8 @@ if (!('theme' in Store.get('settings', {}))) {
 }
 // Tokens for levels completed before theme tokens existed (or on another
 // device, after importing a backup), and never start on a locked theme.
+Cloud.start(); // saves progress online after changes (Options → Cloud save)
+Reminder.start((day) => playDaily(day)); // Android: Daily Puzzle reminders
 const bootTokens = Unlocks.sync() && Unlocks.tokens();
 {
   // a locked theme, or one that doesn't exist (an old or edited setting): Midnight

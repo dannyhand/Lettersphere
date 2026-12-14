@@ -1,0 +1,250 @@
+// Cloud save (api/cloud.php on the server).
+//
+// - The player's progress (the same data as a backup file) is kept online
+//   under a private 12-character code, shown in Options. Typing the code on
+//   another device loads it there, player ID included, so the leaderboard
+//   carries on too.
+// - Saving is automatic: a little while after anything worth keeping changes
+//   (and when the game goes to the background), only once the player has
+//   finished at least one level or daily puzzle. Offline, it waits.
+// - A device that's behind (less progress than the online copy, say an old
+//   phone opened after moving to a new one) doesn't overwrite it: Options asks
+//   which one to keep.
+// - The websites call their own copy of the script; the Android app calls
+//   CONFIG.CLOUD_APP_URL. Off in Options = nothing is sent, and the online copy
+//   is deleted.
+import { CONFIG } from './config.js';
+import { Store, Settings } from './storage.js';
+import { Native } from './native.js';
+import { Backup, BACKUP_KEYS, PLAYER_ID } from './progress.js';
+import { Scores } from './scores.js';
+
+const URL_ = Native.isApp ? CONFIG.CLOUD_APP_URL : 'api/cloud.php';
+const TIMEOUT_MS = 15000;
+const QUIET_MS = 15000; // save this long after the last change...
+const MAX_WAIT_MS = 120000; // ...but no later than this after the first one
+// Crockford's base 32: no I, L, O or U, so a code can't be misread
+const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+export const CODE = /^[0-9A-HJKMNP-TV-Z]{12}$/;
+
+async function call(body) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(URL_, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' }, // no CORS preflight
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: stop.signal,
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const err = new Error(data.error || `HTTP ${r.status}`);
+      err.status = r.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ---- packing: gzip + base64 where the browser can, plain JSON where it can't ----
+async function pack(obj) {
+  const json = JSON.stringify(obj);
+  if (typeof CompressionStream !== 'function') return { enc: 'json', data: json };
+  const gz = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
+  const bytes = new Uint8Array(await new Response(gz).arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { enc: 'gzip', data: btoa(bin) };
+}
+
+async function unpack(enc, data) {
+  if (enc === 'json') return JSON.parse(data);
+  if (typeof DecompressionStream !== 'function') throw new Error('This browser can’t open cloud saves.');
+  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  const json = await new Response(
+    new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  ).text();
+  return JSON.parse(json);
+}
+
+/** Levels + daily puzzles finished: a device with less than the online copy is "behind". */
+function progress() {
+  return Scores.levelsDone() + Store.get('dailyDone', []).length;
+}
+
+function summary() {
+  return {
+    name: Store.get('playerName', '').trim() || 'Player',
+    level: Number(Store.get('currentLevel', 1)) || 1,
+    stars: Scores.totalStars(),
+    levels: Scores.levelsDone(),
+    dailies: Store.get('dailyDone', []).length,
+    device: Native.isApp ? 'Android app' : location.host,
+  };
+}
+
+let timer = null;
+let firstChange = 0;
+let saving = null;
+
+export const Cloud = {
+  get available() {
+    return CONFIG.FEATURES.cloudSave;
+  },
+  /** Saving online is on (the default). */
+  get on() {
+    return this.available && Settings.get('cloudSave') !== false;
+  },
+
+  /** This device's code, made the first time it's needed. */
+  code() {
+    let code = Store.get('cloudCode', '');
+    if (!CODE.test(code)) {
+      const bytes = crypto.getRandomValues(new Uint8Array(12));
+      code = [...bytes].map((b) => ALPHABET[b & 31]).join('');
+      Store.set('cloudCode', code);
+    }
+    return code;
+  },
+
+  /** "7K2Q-X9MB-RT4H" */
+  pretty(code = this.code()) {
+    return code.match(/.{4}/g).join('-');
+  },
+
+  /** What the player typed, as a code ("7k2q x9mb-rt4h", O for 0, I/L for 1), or null. */
+  parse(text) {
+    const code = String(text || '')
+      .toUpperCase()
+      .replace(/[\s-]/g, '')
+      .replace(/O/g, '0')
+      .replace(/[IL]/g, '1');
+    return CODE.test(code) ? code : null;
+  },
+
+  /** { saved, error, behind: { summary, saved } } — what Options shows. */
+  status() {
+    return Store.get('cloudStatus', {});
+  },
+
+  /** Start watching for changes (once, at boot). */
+  start() {
+    if (!this.available) return;
+    Store.onChange((key) => {
+      if (BACKUP_KEYS.includes(key) && this.on) {
+        Store.set('cloudDirty', true);
+        this.schedule();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') this.flush();
+    });
+    addEventListener('online', () => this.flush());
+    if (Store.get('cloudDirty', false)) this.schedule();
+  },
+
+  schedule() {
+    const now = Date.now();
+    if (!timer) firstChange = now;
+    clearTimeout(timer);
+    const wait = Math.max(0, Math.min(QUIET_MS, firstChange + MAX_WAIT_MS - now));
+    timer = setTimeout(() => this.flush(), wait);
+  },
+
+  /** Save now if there's anything new (and it's allowed). */
+  flush() {
+    clearTimeout(timer);
+    timer = null;
+    if (!this.on || !Store.get('cloudDirty', false) || this.status().behind) return Promise.resolve(false);
+    if (progress() === 0) return Promise.resolve(false); // nothing worth keeping yet
+    return this.save();
+  },
+
+  /** Send this device's progress. `force` overwrites an online copy that has more. */
+  async save({ force = false } = {}) {
+    if (!this.available || navigator.onLine === false) return false;
+    if (saving) await saving.catch(() => {});
+    saving = (async () => {
+      const code = this.code();
+      const { enc, data } = await pack(Backup.build());
+      try {
+        const r = await call({
+          action: 'put',
+          code,
+          data,
+          enc,
+          progress: progress(),
+          summary: summary(),
+          force,
+        });
+        // (a server without PHP sends the script back as text: not a save)
+        if (r.ok !== true)
+          throw Object.assign(new Error('The cloud save isn’t set up on this server.'), { status: 1 });
+        Store.set('cloudStatus', { saved: r.saved });
+        Store.remove('cloudDirty');
+        return true;
+      } catch (e) {
+        if (e.status === 409 && e.data?.cloud) {
+          Store.set('cloudStatus', { ...this.status(), behind: e.data.cloud });
+        } else if (e.status) {
+          Store.set('cloudStatus', { ...this.status(), error: e.message });
+        }
+        return false; // offline / unreachable: tried again at the next change or when back online
+      }
+    })();
+    try {
+      return await saving;
+    } finally {
+      saving = null;
+    }
+  },
+
+  /** The online save for `code`: { backup, summary, saved }. Throws with a readable message. */
+  async fetch(code) {
+    if (navigator.onLine === false) throw new Error('You’re offline.');
+    let r;
+    try {
+      r = await call({ action: 'get', code });
+    } catch (e) {
+      if (e.status === 404) throw new Error('There’s no cloud save with that code.');
+      if (e.status === 429) throw new Error('Too many tries — wait a few minutes and try again.');
+      throw new Error('Can’t reach the cloud save right now.');
+    }
+    if (typeof r.data !== 'string') throw new Error('Can’t reach the cloud save right now.');
+    const backup = Backup.check(await unpack(r.enc, r.data));
+    return { backup, summary: r.summary || {}, saved: r.saved };
+  },
+
+  /** Replace this device's progress with an online save (the caller reloads the page). */
+  use(code, backup) {
+    Backup.restore(backup);
+    // the same player on the leaderboard too
+    if (PLAYER_ID.test(backup.playerId)) Store.set('playerId', backup.playerId);
+    Store.set('cloudCode', code);
+    Store.set('cloudStatus', { saved: new Date().toISOString() });
+    Store.remove('cloudDirty');
+  },
+
+  /** Stop saving online and delete the online copy. */
+  async turnOff() {
+    clearTimeout(timer);
+    timer = null;
+    const code = Store.get('cloudCode', '');
+    if (CODE.test(code)) await call({ action: 'delete', code }); // throws if it can't
+    Settings.set('cloudSave', false);
+    Store.remove('cloudCode');
+    Store.remove('cloudStatus');
+    Store.remove('cloudDirty');
+  },
+
+  turnOn() {
+    Settings.set('cloudSave', true);
+    Store.set('cloudDirty', true);
+    return this.flush();
+  },
+};

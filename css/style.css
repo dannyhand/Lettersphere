@@ -380,10 +380,13 @@ svg {
 
 .footer {
   display: flex;
+  flex-wrap: wrap; /* the links go under the version on the narrowest phones */
   justify-content: space-between;
   align-items: center;
+  gap: 6px 12px;
   padding: 12px 18px 16px;
   font-size: 13px;
+  white-space: nowrap;
 }
 .footer a {
   color: var(--muted);
@@ -1071,6 +1074,17 @@ svg {
   background: var(--accent);
   color: var(--accent-text);
 }
+/* Scores: Today / This week / All time, under the top bar (it doesn't scroll away) */
+.period-seg {
+  justify-content: center;
+  flex: none;
+  padding: 4px 12px 8px;
+}
+.period-seg button {
+  flex: 1 1 0;
+  max-width: 150px;
+  white-space: nowrap;
+}
 .dict-list {
   list-style: none;
   margin: 0;
@@ -1652,6 +1666,40 @@ body.left-handed .right-top {
     left: auto;
     right: var(--btn-inset);
   }
+}
+
+/* Options: the reminder's time, under its switch */
+.time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 8px;
+  font-weight: 600;
+}
+.time-row .text-input {
+  width: auto;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 12%, transparent);
+  color-scheme: inherit;
+}
+
+/* ---------- Options → Big letters ---------- */
+body.big-letters .wheel {
+  --letter-scale: 1.28;
+}
+body.big-letters .wheel:is([data-n='9'], [data-n='10'], [data-n='11'], [data-n='12']) {
+  --letter-scale: 1.18; /* less room between letters on big wheels */
+}
+body.big-letters .cell {
+  font-size: calc(var(--cell, 40px) * 0.7);
+}
+body.big-letters .preview {
+  font-size: min(32px, 7.4vw); /* a 12-letter word still fits on a small phone */
 }
 
 /* Very narrow windows (pop-out / split-screen on Android): tighter stat chips */
@@ -2301,6 +2349,71 @@ svg.flame {
 }
 
 /* Options: the player ID, at the end of the scrolling page */
+/* ---------- Options: cloud save ---------- */
+.cloud-code-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.cloud-code-row .btn {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding-inline: 18px;
+}
+.cloud-code {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 800;
+  font-size: clamp(14px, 4.4vw, 19px); /* the whole code fits on the narrowest phones */
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-align: center;
+  user-select: all;
+  white-space: nowrap;
+}
+.cloud-load {
+  margin-top: 16px;
+}
+.cloud-load .text-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: clamp(16px, 4.4vw, 17px); /* 16px+ stops phones zooming in on tap */
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+}
+.cloud-load .text-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.cloud-load .text-input:focus {
+  border-color: var(--accent);
+}
+.cloud-behind {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+}
+.cloud-behind p {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
 .player-id {
   display: flex;
   flex-direction: column;

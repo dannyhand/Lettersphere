@@ -352,6 +352,12 @@
             </button>
           </span>
         </header>
+        <!-- which leaderboards: Today (from 00:00 UTC), This week (from Monday 00:00 UTC), All time -->
+        <div class="seg period-seg" id="scores-period" role="group" aria-label="Leaderboard period">
+          <button data-period="day">Today</button>
+          <button data-period="week">This week</button>
+          <button data-period="all" class="on">All time</button>
+        </div>
         <div class="page" id="scores-list"></div>
       </section>
 
@@ -512,6 +518,28 @@
               >
               <input type="checkbox" id="opt-lefty" class="switch" />
             </label>
+            <label class="switch-row">
+              <span
+                >Big letters
+                <small class="switch-note">Larger letters on the wheel and the crossword</small></span
+              >
+              <input type="checkbox" id="opt-big" class="switch" />
+            </label>
+            <div id="opt-reminder-block" hidden>
+              <label class="switch-row">
+                <span
+                  >Daily Puzzle reminder
+                  <small class="switch-note" id="opt-reminder-note"
+                    >A notification when it's time to play</small
+                  ></span
+                >
+                <input type="checkbox" id="opt-reminder" class="switch" />
+              </label>
+              <label class="time-row" id="opt-reminder-time-row" hidden>
+                <span>Remind me at</span>
+                <input type="time" class="text-input" id="opt-reminder-time" />
+              </label>
+            </div>
             <label class="switch-row" id="opt-vibration-row" hidden>
               <span>Vibration</span>
               <input type="checkbox" id="opt-vibration" class="switch" />
@@ -520,6 +548,47 @@
               <span>Sound</span>
               <input type="checkbox" id="opt-sound" class="switch" />
             </label>
+          </div>
+          <div class="card" id="cloud-card" hidden>
+            <h3>Cloud save</h3>
+            <label class="switch-row">
+              <span
+                >Save my progress online
+                <small class="switch-note" id="cloud-status" aria-live="polite"></small
+              ></span>
+              <input type="checkbox" id="opt-cloud" class="switch" />
+            </label>
+            <div id="cloud-on">
+              <p class="muted small">
+                Your cloud code. Type it on another device to carry on there; keep it private.
+              </p>
+              <div class="cloud-code-row">
+                <code class="cloud-code" id="cloud-code"></code>
+                <button class="btn" id="btn-cloud-copy">Copy</button>
+              </div>
+              <div class="cloud-behind" id="cloud-behind" hidden>
+                <p id="cloud-behind-text"></p>
+                <div class="btn-pair">
+                  <button class="btn" id="btn-cloud-take">Load online save</button>
+                  <button class="btn" id="btn-cloud-keep">Keep this device’s</button>
+                </div>
+              </div>
+            </div>
+            <form class="cloud-load" id="cloud-load-form">
+              <label class="muted small" for="cloud-load-input">Load a save from another device</label>
+              <div class="cloud-code-row">
+                <input
+                  class="text-input"
+                  id="cloud-load-input"
+                  placeholder="XXXX-XXXX-XXXX"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="16"
+                />
+                <button class="btn" type="submit">Load</button>
+              </div>
+            </form>
           </div>
           <div class="card">
             <h3>Backup</h3>
@@ -576,6 +645,7 @@
           <span class="footer-links">
             <a href="https://github.com/dannyhand/Lettersphere" target="_blank" rel="noopener">GitHub</a>
             <a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>
+            <a href="privacy/" target="_blank" rel="noopener" id="privacy-link">Privacy</a>
           </span>
         </footer>
       </section>

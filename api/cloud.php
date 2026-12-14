@@ -1,0 +1,212 @@
+<?php
+// Lettersphere cloud save.
+//
+// Keeps a copy of a player's progress (the same data as a backup file) under a
+// private 12-character code, so they can carry on on another device by typing
+// the code in there. One small PHP file + one SQLite database (cloud.sqlite,
+// next to the leaderboard's). Both websites have their own copy of this file,
+// sharing the database; the Android app calls the lettersphere.net copy.
+//
+// Requests are POST with a JSON body, sent as text/plain (no CORS preflight):
+//   { "action": "put", "code": "7K2QX9MBRT4H", "data": "<base64>", "enc": "gzip",
+//     "progress": 140, "summary": { "name": "Danny", "level": 131, ... },
+//     "force": false }
+//     -> { "ok": true, "saved": "2026-12-14T19:02:11+00:00" }
+//     -> 409 { "error": "behind", "cloud": { "summary": {...}, "saved": "..." } }
+//        when the online copy has more progress (levels + daily puzzles done)
+//        than this one, e.g. an old phone opened after moving to a new one.
+//        "force": true saves anyway.
+//   { "action": "get", "code": "7K2QX9MBRT4H" }
+//     -> { "data": "...", "enc": "gzip", "summary": {...}, "saved": "..." }
+//     -> 404 when there's no save for that code
+//   { "action": "delete", "code": "7K2QX9MBRT4H" } -> { "ok": true }
+//
+// Saves nobody has updated for KEEP_DAYS are deleted (on the next save by anyone).
+// The code is made at random by the game (60 bits), and the database keeps
+// only a keyed hash of it: a copy of the database can't be used to find or
+// load anyone's save. Looking codes up is limited per address, so they can't
+// be guessed.
+
+declare(strict_types=1);
+ini_set('display_errors', '0');
+
+// ---------- settings ----------
+// Same folder (and secret key) as api/leaderboard.php.
+$DATA_DIR = getenv('LETTERSPHERE_DATA') ?: '/var/lib/lettersphere';
+$ALLOWED_ORIGINS = [
+    'https://dannyhand.us',
+    'https://lettersphere.net',
+    'https://www.lettersphere.net',
+    'https://localhost',
+    'capacitor://localhost',
+];
+const MAX_DATA = 2000000; // characters of (base64) save data
+const PUT_LIMIT = 60; // saves per address per 10 minutes
+const GET_LIMIT = 20; // loads and deletes per address per 10 minutes (no guessing codes)
+const CODE = '/^[0-9A-HJKMNP-TV-Z]{12}$/'; // Crockford base32: no I, L, O or U
+const KEEP_DAYS = 730; // a save nobody has updated for 2 years is deleted (see privacy/)
+
+// ---------- helpers ----------
+function reply(int $status, array $body): void
+{
+    http_response_code($status);
+    echo json_encode($body);
+    exit;
+}
+
+function fail(int $status, string $message, array $extra = []): void
+{
+    reply($status, ['error' => $message] + $extra);
+}
+
+/** The leaderboard's secret key (made by whichever script runs first). */
+function secret(string $dir): string
+{
+    $file = "$dir/secret";
+    if (!is_file($file)) {
+        if (!is_dir($dir) || !is_writable($dir)) {
+            fail(500, "Cloud save storage isn't set up on the server ($dir must exist and be writable by the web server).");
+        }
+        $tmp = "$file." . bin2hex(random_bytes(6));
+        file_put_contents($tmp, bin2hex(random_bytes(32)));
+        chmod($tmp, 0640);
+        @link($tmp, $file);
+        @unlink($tmp);
+    }
+    $key = trim((string) @file_get_contents($file));
+    if (strlen($key) < 32) fail(500, "Cloud save key can't be read ($file).");
+    return $key;
+}
+
+function db(string $dir): PDO
+{
+    $pdo = new PDO("sqlite:$dir/cloud.sqlite");
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdo->exec('PRAGMA busy_timeout = 5000');
+    $pdo->exec('PRAGMA journal_mode = WAL');
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 2) {
+        $pdo->exec('BEGIN IMMEDIATE');
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS saves (
+                code TEXT PRIMARY KEY,      -- keyed hash of the code
+                data BLOB NOT NULL,         -- the save, as the game sent it
+                enc TEXT NOT NULL,          -- "gzip" or "json"
+                summary TEXT NOT NULL,      -- small JSON shown before loading it
+                progress INTEGER NOT NULL,  -- levels + daily puzzles done
+                updated INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS hits (
+                ip TEXT NOT NULL,           -- keyed hash of the IP address
+                kind TEXT NOT NULL,         -- "put" or "get"
+                t INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, kind, t);
+            CREATE INDEX IF NOT EXISTS saves_updated ON saves (updated);
+            PRAGMA user_version = 2;'
+        );
+        $pdo->exec('COMMIT');
+    }
+    return $pdo;
+}
+
+/** So many requests of a kind per address per 10 minutes. */
+function limit(PDO $pdo, string $ip, string $kind, int $max): void
+{
+    $now = time();
+    $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
+    $q = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ? AND kind = ?');
+    $q->execute([$ip, $kind]);
+    if ((int) $q->fetchColumn() >= $max) fail(429, 'Too many requests — try again in a few minutes.');
+    $pdo->prepare('INSERT INTO hits (ip, kind, t) VALUES (?, ?, ?)')->execute([$ip, $kind, $now]);
+}
+
+/** The summary the game sent, kept small and plain. */
+function summary($s): array
+{
+    if (!is_array($s)) return [];
+    $out = [];
+    foreach (['name' => 'string', 'level' => 'int', 'stars' => 'int', 'levels' => 'int', 'dailies' => 'int', 'device' => 'string'] as $k => $type) {
+        $v = $s[$k] ?? null;
+        if ($type === 'int' && is_int($v) && $v >= 0 && $v < 1000000) $out[$k] = $v;
+        if ($type === 'string' && is_string($v) && preg_match('/^.{0,40}/us', $v, $m)) $out[$k] = $m[0];
+    }
+    return $out;
+}
+
+// ---------- request ----------
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($origin !== '' && in_array($origin, $ALLOWED_ORIGINS, true)) {
+    header("Access-Control-Allow-Origin: $origin");
+    header('Access-Control-Allow-Methods: POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Vary: Origin');
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') reply(204, []);
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') fail(405, 'Use POST.');
+$raw = (string) file_get_contents('php://input', false, null, 0, MAX_DATA + 10000);
+if (strlen($raw) > MAX_DATA + 5000) fail(413, 'That save is too big.');
+$in = json_decode($raw, true);
+if (!is_array($in)) fail(400, 'Bad request.');
+$code = strtoupper((string) ($in['code'] ?? ''));
+if (!preg_match(CODE, $code)) fail(400, 'Bad code.');
+$action = $in['action'] ?? '';
+try {
+    $secret = secret($DATA_DIR);
+    $pdo = db($DATA_DIR);
+    $key = hash_hmac('sha256', "cloud:$code", $secret);
+    $ip = hash_hmac('sha256', 'ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
+    $saved = fn(int $t) => gmdate('c', $t);
+
+    if ($action === 'put') {
+        $data = $in['data'] ?? null;
+        $enc = $in['enc'] ?? '';
+        $progress = $in['progress'] ?? null;
+        if (!is_string($data) || $data === '' || strlen($data) > MAX_DATA) fail(400, 'Bad save.');
+        if (!in_array($enc, ['gzip', 'json'], true) || !is_int($progress) || $progress < 0) fail(400, 'Bad save.');
+        if ($enc === 'gzip' && !preg_match('/^[A-Za-z0-9+\/]+={0,2}$/', $data)) fail(400, 'Bad save.');
+        $now = time();
+        $pdo->exec('BEGIN IMMEDIATE');
+        limit($pdo, $ip, 'put', PUT_LIMIT);
+        $pdo->prepare('DELETE FROM saves WHERE updated < ?')->execute([$now - KEEP_DAYS * 86400]);
+        $q = $pdo->prepare('SELECT summary, progress, updated FROM saves WHERE code = ?');
+        $q->execute([$key]);
+        $old = $q->fetch();
+        $q->closeCursor();
+        // Don't let a device that's behind overwrite more progress, unless asked to.
+        if ($old && $progress < (int) $old['progress'] && empty($in['force'])) {
+            $pdo->exec('ROLLBACK');
+            fail(409, 'behind', ['cloud' => ['summary' => json_decode($old['summary'], true), 'saved' => $saved((int) $old['updated'])]]);
+        }
+        $pdo->prepare('INSERT INTO saves (code, data, enc, summary, progress, updated) VALUES (?, ?, ?, ?, ?, ?)
+                       ON CONFLICT(code) DO UPDATE SET data = excluded.data, enc = excluded.enc,
+                         summary = excluded.summary, progress = excluded.progress, updated = excluded.updated')
+            ->execute([$key, $data, $enc, json_encode(summary($in['summary'] ?? null)), $progress, $now]);
+        $pdo->exec('COMMIT');
+        reply(200, ['ok' => true, 'saved' => $saved($now)]);
+    }
+
+    if ($action === 'get' || $action === 'delete') {
+        $pdo->exec('BEGIN IMMEDIATE');
+        limit($pdo, $ip, 'get', GET_LIMIT);
+        $pdo->exec('COMMIT');
+        if ($action === 'delete') {
+            $pdo->prepare('DELETE FROM saves WHERE code = ?')->execute([$key]);
+            reply(200, ['ok' => true]);
+        }
+        $q = $pdo->prepare('SELECT data, enc, summary, updated FROM saves WHERE code = ?');
+        $q->execute([$key]);
+        $row = $q->fetch();
+        if (!$row) fail(404, 'No save with that code.');
+        reply(200, ['data' => $row['data'], 'enc' => $row['enc'], 'summary' => json_decode($row['summary'], true),
+                    'saved' => $saved((int) $row['updated'])]);
+    }
+
+    fail(400, 'Unknown action.');
+} catch (Throwable $e) {
+    error_log('Lettersphere cloud: ' . $e->getMessage());
+    fail(500, 'Cloud save error.');
+}

@@ -103,7 +103,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 5;
 
 function db(string $dir): PDO
 {
@@ -144,7 +144,46 @@ function setUp(PDO $pdo): void
             ip TEXT NOT NULL,          -- keyed hash of the IP address
             t INTEGER NOT NULL
         );
-        CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, t);'
+        CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, t);
+        CREATE TABLE IF NOT EXISTS rejected (  -- scores the cheat check turned away
+            t INTEGER NOT NULL,
+            level TEXT NOT NULL,
+            player TEXT NOT NULL,
+            name TEXT NOT NULL,
+            stars INTEGER NOT NULL,
+            time_ms INTEGER NOT NULL,
+            hints INTEGER NOT NULL,
+            reason TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS rejected_t ON rejected (t);
+        -- Today and This week: the best score of each player per level in the
+        -- period ("d2026-12-14" = that UTC day, "w2026-12-14" = the week from
+        -- that Monday 00:00 UTC), and their stars on the numbered levels in it.
+        -- Rows are deleted once their period is over.
+        CREATE TABLE IF NOT EXISTS period_scores (
+            period TEXT NOT NULL,
+            level TEXT NOT NULL,
+            player TEXT NOT NULL,
+            stars INTEGER NOT NULL,
+            time_ms INTEGER NOT NULL,
+            hints INTEGER NOT NULL,
+            bonus INTEGER NOT NULL,
+            created INTEGER NOT NULL,
+            ends INTEGER NOT NULL,
+            PRIMARY KEY (period, level, player)
+        );
+        CREATE INDEX IF NOT EXISTS period_rank ON period_scores (period, level, stars DESC, time_ms, hints, created, player);
+        CREATE INDEX IF NOT EXISTS period_ends ON period_scores (ends);
+        CREATE TABLE IF NOT EXISTS period_stars (
+            period TEXT NOT NULL,
+            player TEXT NOT NULL,
+            stars INTEGER NOT NULL,
+            stars_at INTEGER NOT NULL,
+            ends INTEGER NOT NULL,
+            PRIMARY KEY (period, player)
+        );
+        CREATE INDEX IF NOT EXISTS period_stars_rank ON period_stars (period, stars DESC, stars_at, player);
+        CREATE INDEX IF NOT EXISTS period_stars_ends ON period_stars (ends);'
     );
     // columns added after the first release
     $add = [
@@ -277,6 +316,135 @@ function cleanName($name): string
     return nameBlocked($name) ? 'Player' : $name;
 }
 
+// ---------- cheat check: could a player really have scored this? ----------
+// The game is open source, so a score could be sent by hand. These checks turn
+// away the impossible ones; a rejected score is noted in the "rejected" table
+// (see README.md, "Online leaderboard") and the game keeps it on the device.
+//
+// - Faster than typing every answer at MIN_MS_PER_LETTER (100 ms a letter is
+//   120 words a minute) plus MIN_MS_PER_WORD for each word, with no thinking
+//   time at all.
+// - More stars than the time can earn. The star times are read from the game's
+//   own js/config.js, with STAR_SLACK spare (an app that's a version behind may
+//   have slightly different times). If they can't be read, this check is skipped.
+// - A level that doesn't exist, or totals that don't add up.
+const MIN_MS_PER_LETTER = 100;
+const MIN_MS_PER_WORD = 150; // (pressing Enter)
+const STAR_SLACK = 0.8; // stars are checked as if the time were 20% faster
+
+/** Answers and letters of a level ("12" or "daily-2026-12-13"); null if the game's data can't be read. */
+function puzzle(string $level): ?array
+{
+    $data = __DIR__ . '/../data';
+    if (preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d)) {
+        $pack = json_decode((string) @file_get_contents("$data/daily/daily.json"), true);
+        $all = $pack['puzzles'] ?? null;
+        if (!is_array($all) || !$all) return null;
+        // day of the year, as js/daily.js counts it
+        $day = (int) gmdate('z', gmmktime(0, 0, 0, (int) $d[2], (int) $d[3], (int) $d[1])) + 1;
+        $p = $all[($day - 1) % count($all)];
+        return ['letters' => strlen((string) ($p['letters'] ?? '')), 'words' => array_column($p['words'] ?? [], 'word'), 'daily' => true];
+    }
+    $n = (int) $level;
+    $index = json_decode((string) @file_get_contents("$data/levels/index.json"), true);
+    if (!is_array($index['packs'] ?? null)) return null;
+    foreach ($index['packs'] as $pack) {
+        if ($n < ($pack['first'] ?? 0) || $n > ($pack['last'] ?? 0)) continue;
+        $levels = json_decode((string) @file_get_contents("$data/levels/" . basename((string) $pack['file'])), true)['levels'] ?? [];
+        foreach ($levels as $l) {
+            if (($l['level'] ?? 0) === $n) {
+                return ['letters' => strlen((string) ($l['letters'] ?? '')), 'words' => array_column($l['words'] ?? [], 'word'), 'daily' => false];
+            }
+        }
+        return null;
+    }
+    return ['missing' => true]; // past the last level there is
+}
+
+/** CONFIG.STARS from js/config.js (the game's star rules), or null if it can't be read. */
+function starRules(): ?array
+{
+    $js = (string) @file_get_contents(__DIR__ . '/../js/config.js');
+    $at = strpos($js, 'STARS: {');
+    if ($at === false) return null;
+    // the { ... } block, by counting braces
+    $depth = 0;
+    $start = $at + strlen('STARS: ');
+    for ($i = $start; $i < strlen($js); $i++) {
+        if ($js[$i] === '{') $depth++;
+        if ($js[$i] === '}' && --$depth === 0) break;
+    }
+    $block = substr($js, $start, $i - $start + 1);
+    $block = (string) preg_replace('~//[^\n]*~', '', $block); // comments
+    $block = (string) preg_replace('/([{,]\s*)([A-Za-z_][A-Za-z_0-9]*|\d+)\s*:/', '$1"$2":', $block); // keys
+    $block = (string) preg_replace('/,(\s*[}\]])/', '$1', $block); // trailing commas
+    $rules = json_decode($block, true);
+    $ok = is_array($rules) && is_array($rules['TIME_TIERS'] ?? null) && is_int($rules['MAX'] ?? null)
+        && is_numeric($rules['TIER_BASE_WORDS'] ?? null) && is_numeric($rules['PER_EXTRA_LETTER'] ?? null);
+    return $ok ? $rules : null;
+}
+
+/** Stars the time alone earns on this puzzle: starTiers() and timeStars() in js/config.js. */
+function timeStars(array $rules, array $p, float $timeMs): int
+{
+    $words = count($p['words']) ?: $rules['TIER_BASE_WORDS'];
+    $letters = $p['letters'] ?: 4;
+    $factor = max(1, $words / $rules['TIER_BASE_WORDS'])
+        * (1 + $rules['PER_EXTRA_LETTER'] * max(0, $letters - 4))
+        * ($p['daily'] ? ($rules['DAILY_TIME'] ?? 1) : ($rules['LETTER_TIME'][(string) $letters] ?? 1));
+    foreach ($rules['TIME_TIERS'] as $i => $sec) {
+        $limit = max(5, round(($sec * $factor) / 5) * 5) * 1000;
+        if ($timeMs < $limit) return $rules['MAX'] - $i;
+    }
+    return $rules['MAX'] - count($rules['TIME_TIERS']);
+}
+
+/** Why this score can't be real, or null if it could be. */
+function implausible(string $level, int $stars, int $timeMs): ?string
+{
+    $p = puzzle($level);
+    if ($p === null) return null; // the game's data isn't next to this script: can't tell
+    if (!empty($p['missing'])) return 'no such level';
+    $letters = array_sum(array_map('strlen', $p['words']));
+    if ($timeMs < $letters * MIN_MS_PER_LETTER + count($p['words']) * MIN_MS_PER_WORD) return 'too fast';
+    $rules = starRules();
+    if ($rules !== null && $stars > timeStars($rules, $p, $timeMs * STAR_SLACK)) return 'too many stars';
+    return null;
+}
+
+// ---------- Today / This week ----------
+/** The current period key and when it ends: "day" from 00:00 UTC, "week" from Monday 00:00 UTC. */
+function period(string $which, int $now): array
+{
+    $day = intdiv($now, 86400) * 86400;
+    if ($which === 'day') return ['d' . gmdate('Y-m-d', $day), $day + 86400];
+    $monday = $day - ((int) gmdate('N', $day) - 1) * 86400;
+    return ['w' . gmdate('Y-m-d', $monday), $monday + 7 * 86400];
+}
+
+/** Keep the score as the player's best of the period; add any new stars to their period total. */
+function savePeriodScore(PDO $pdo, array $per, string $level, string $me, int $stars, int $timeMs, int $hints,
+                         int $bonus, int $now, bool $numbered): void
+{
+    [$key, $ends] = $per;
+    $q = $pdo->prepare('SELECT stars, time_ms, hints FROM period_scores WHERE period = ? AND level = ? AND player = ?');
+    $q->execute([$key, $level, $me]);
+    $old = $q->fetch();
+    $q->closeCursor();
+    $better = !$old || $stars > $old['stars'] || ($stars === (int) $old['stars']
+        && ($timeMs < $old['time_ms'] || ($timeMs === (int) $old['time_ms'] && $hints < $old['hints'])));
+    if (!$better) return;
+    $pdo->prepare('INSERT OR REPLACE INTO period_scores (period, level, player, stars, time_ms, hints, bonus, created, ends)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([$key, $level, $me, $stars, $timeMs, $hints, $bonus, $now, $ends]);
+    $gain = $stars - ($old ? (int) $old['stars'] : 0);
+    if ($numbered && $gain > 0) {
+        $pdo->prepare('INSERT INTO period_stars (period, player, stars, stars_at, ends) VALUES (?, ?, ?, ?, ?)
+                       ON CONFLICT(period, player) DO UPDATE SET stars = stars + excluded.stars, stars_at = excluded.stars_at')
+            ->execute([$key, $me, $gain, $now, $ends]);
+    }
+}
+
 // ---------- request ----------
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -303,6 +471,9 @@ $isLevel = preg_match('/^[1-9]\d{0,3}$/', $level) && (int) $level <= MAX_LEVEL;
 $isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1]);
 $action = $in['action'] ?? '';
 if ($action !== 'stars' && !$isLevel && !$isDaily) fail(400, 'Bad level.');
+// "day" (Today), "week" (This week) or "all" (All time, the default)
+$which = $in['period'] ?? 'all';
+if (!in_array($which, ['day', 'week', 'all'], true)) fail(400, 'Bad period.');
 
 try {
     $secret = secret($DATA_DIR);
@@ -325,10 +496,21 @@ try {
         $hints = $int('hints', 0, 500);
         $bonus = $int('bonus', 0, 2000);
         if ($stars === null || $timeMs === null || $hints === null || $bonus === null) fail(400, 'Bad score.');
+        $why = implausible($level, $stars, $timeMs);
+        if ($why === 'no such level') fail(400, 'Bad level.');
+        if ($why !== null) {
+            // noted for a look later (a month's worth), and turned away
+            $pdo->prepare('DELETE FROM rejected WHERE t < ?')->execute([$now - 30 * 86400]);
+            $pdo->prepare('INSERT INTO rejected (t, level, player, name, stars, time_ms, hints, reason)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$now, $level, $me, cleanName($in['name'] ?? ''), $stars, $timeMs, $hints, $why]);
+            fail(422, 'Score not accepted.');
+        }
         $total = $int('totalStars', 0, 12 * MAX_LEVEL);
         $done = $int('levelsDone', 0, MAX_LEVEL);
         if ($total === null || $done === null || $total > 12 * $done) $total = $done = null; // ignored
         $highest = $int('highestLevel', 0, MAX_LEVEL);
+        if ($highest !== null && $done !== null && $done > $highest) $total = $done = null; // can't add up
         $theme = is_string($in['theme'] ?? null) && preg_match('/^\d\d$/', $in['theme']) ? $in['theme'] : null;
         if ($isDaily) {
             // a daily puzzle from the future isn't possible (a day of slack for time zones)
@@ -377,6 +559,12 @@ try {
                           OR (excluded.stars = scores.stars AND (excluded.time_ms < scores.time_ms
                               OR (excluded.time_ms = scores.time_ms AND excluded.hints < scores.hints)))')
             ->execute([$level, $me, $stars, $timeMs, $hints, $bonus, $now, $theme]);
+        // Today and This week
+        $pdo->prepare('DELETE FROM period_scores WHERE ends <= ?')->execute([$now]);
+        $pdo->prepare('DELETE FROM period_stars WHERE ends <= ?')->execute([$now]);
+        foreach (['day', 'week'] as $which) {
+            savePeriodScore($pdo, period($which, $now), $level, $me, $stars, $timeMs, $hints, $bonus, $now, $isLevel);
+        }
         $pdo->exec('COMMIT');
         reply(200, ['ok' => true]);
     }
@@ -384,12 +572,16 @@ try {
     if ($action === 'top') {
         // The top 25, read straight from the scores_rank index (ties: the score
         // sent first ranks higher: `created` in ORDER)
+        // All time: scores; Today / This week: period_scores, same columns, one period
+        [$table, $where, $args] = $which === 'all'
+            ? ['scores', '', []]
+            : ['period_scores', 'period = :per AND ', [':per' => period($which, time())[0]]];
         $q = $pdo->prepare(
-            'SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created
-             FROM scores s JOIN players p ON p.player = s.player
-             WHERE s.level = ? ORDER BY ' . ORDER . ' LIMIT 25'
+            "SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created
+             FROM $table s JOIN players p ON p.player = s.player
+             WHERE " . str_replace('period', 's.period', $where) . 's.level = :level ORDER BY ' . ORDER . ' LIMIT 25'
         );
-        $q->execute([$level]);
+        $q->execute($args + [':level' => $level]);
         $row = fn($r, $rank) => [
             'rank' => $rank,
             'name' => $r['name'],
@@ -405,17 +597,17 @@ try {
         // this player's own score, ranked by counting the scores ahead of it
         // (shown even when it's not in the top 25)
         $mine = [];
-        $q = $pdo->prepare('SELECT s.*, p.name FROM scores s JOIN players p ON p.player = s.player
-                            WHERE s.level = ? AND s.player = ?');
-        $q->execute([$level, $me]);
+        $q = $pdo->prepare("SELECT s.*, p.name FROM $table s JOIN players p ON p.player = s.player
+                            WHERE " . str_replace('period', 's.period', $where) . 's.level = :level AND s.player = :me');
+        $q->execute($args + [':level' => $level, ':me' => $me]);
         if ($r = $q->fetch()) {
-            $ahead = $pdo->prepare('SELECT COUNT(*) FROM scores WHERE level = :level AND (' . AHEAD . ')');
-            $ahead->execute([':level' => $level, ':s' => $r['stars'], ':t' => $r['time_ms'], ':h' => $r['hints'],
+            $ahead = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level AND (" . AHEAD . ')');
+            $ahead->execute($args + [':level' => $level, ':s' => $r['stars'], ':t' => $r['time_ms'], ':h' => $r['hints'],
                              ':c' => $r['created'], ':p' => $me]);
             $mine[] = $row($r, (int) $ahead->fetchColumn() + 1);
         }
-        $count = $pdo->prepare('SELECT COUNT(*) FROM scores WHERE level = ?');
-        $count->execute([$level]);
+        $count = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level");
+        $count->execute($args + [':level' => $level]);
         reply(200, ['top' => $top, 'mine' => $mine, 'players' => (int) $count->fetchColumn()]);
     }
 
@@ -424,12 +616,18 @@ try {
         // 25, read straight from the players_stars index.
         $offset = $in['offset'] ?? 0;
         if (!is_int($offset) || $offset < 0 || $offset >= STARS_MAX) fail(400, 'Bad offset.');
-        $q = $pdo->prepare(
-            'SELECT player, name, total_stars, highest_level FROM players WHERE total_stars > 0
-             ORDER BY total_stars DESC, stars_at, player LIMIT ? OFFSET ?'
-        );
-        $q->bindValue(1, min(STARS_PAGE, STARS_MAX - $offset), PDO::PARAM_INT);
-        $q->bindValue(2, $offset, PDO::PARAM_INT);
+        // All time: players' totals; Today / This week: stars won in the period
+        // (each level's best of the period counts), from period_stars
+        $per = $which === 'all' ? null : period($which, time())[0];
+        $q = $pdo->prepare($per === null
+            ? 'SELECT player, name, total_stars, highest_level FROM players WHERE total_stars > 0
+               ORDER BY total_stars DESC, stars_at, player LIMIT :n OFFSET :o'
+            : 'SELECT t.player, p.name, t.stars AS total_stars, p.highest_level FROM period_stars t
+               JOIN players p ON p.player = t.player WHERE t.period = :per AND t.stars > 0
+               ORDER BY t.stars DESC, t.stars_at, t.player LIMIT :n OFFSET :o');
+        $q->bindValue(':n', min(STARS_PAGE, STARS_MAX - $offset), PDO::PARAM_INT);
+        $q->bindValue(':o', $offset, PDO::PARAM_INT);
+        if ($per !== null) $q->bindValue(':per', $per);
         $q->execute();
         $row = fn($r, $rank) => [
             'rank' => $rank,
@@ -441,16 +639,32 @@ try {
         $top = [];
         foreach ($q->fetchAll() as $i => $r) $top[] = $row($r, $offset + $i + 1);
         $mine = [];
-        $q = $pdo->prepare('SELECT player, name, total_stars, highest_level, stars_at FROM players
-                            WHERE player = ? AND total_stars > 0');
-        $q->execute([$me]);
+        if ($per === null) {
+            $q = $pdo->prepare('SELECT player, name, total_stars, highest_level, stars_at FROM players
+                                WHERE player = ? AND total_stars > 0');
+            $q->execute([$me]);
+        } else {
+            $q = $pdo->prepare('SELECT t.player, p.name, t.stars AS total_stars, p.highest_level, t.stars_at
+                                FROM period_stars t JOIN players p ON p.player = t.player
+                                WHERE t.period = ? AND t.player = ? AND t.stars > 0');
+            $q->execute([$per, $me]);
+        }
         if ($r = $q->fetch()) {
-            $ahead = $pdo->prepare('SELECT COUNT(*) FROM players WHERE total_stars > :s
-                OR (total_stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p)))');
-            $ahead->execute([':s' => $r['total_stars'], ':a' => $r['stars_at'], ':p' => $me]);
+            $ahead = $pdo->prepare($per === null
+                ? 'SELECT COUNT(*) FROM players WHERE total_stars > :s
+                   OR (total_stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p)))'
+                : 'SELECT COUNT(*) FROM period_stars WHERE period = :per AND (stars > :s
+                   OR (stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p))))');
+            $ahead->execute([':s' => $r['total_stars'], ':a' => $r['stars_at'], ':p' => $me] + ($per === null ? [] : [':per' => $per]));
             $mine[] = $row($r, (int) $ahead->fetchColumn() + 1);
         }
-        $players = (int) $pdo->query('SELECT COUNT(*) FROM players WHERE total_stars > 0')->fetchColumn();
+        if ($per === null) {
+            $players = (int) $pdo->query('SELECT COUNT(*) FROM players WHERE total_stars > 0')->fetchColumn();
+        } else {
+            $c = $pdo->prepare('SELECT COUNT(*) FROM period_stars WHERE period = ? AND stars > 0');
+            $c->execute([$per]);
+            $players = (int) $c->fetchColumn();
+        }
         reply(200, ['top' => $top, 'mine' => $mine, 'players' => $players]);
     }
 
