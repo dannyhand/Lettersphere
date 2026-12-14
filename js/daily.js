@@ -6,6 +6,7 @@
 // Dates are the player's local date.
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
+import { Unlocks } from './unlocks.js';
 
 let pack = null;
 
@@ -95,12 +96,21 @@ export const Daily = {
    */
   streak() {
     const done = new Set(this.done());
+    // Streak Shield perk: a single missed day doesn't end the streak, at most
+    // one covered day in any 7 (it "recharges" after a week). Covered days
+    // don't add to the count.
+    const shield = Unlocks.perkOn('streakShield');
     let key = todayKey();
     if (!done.has(key)) key = daysBefore(key, 1);
     let n = 0;
-    while (done.has(key)) {
-      n++;
+    let back = 0; // days before the start of the count
+    let covered = -Infinity; // `back` of the last covered day
+    for (;;) {
+      if (done.has(key)) n++;
+      else if (shield && back - covered >= 7 && done.has(daysBefore(key, 1))) covered = back;
+      else break;
       key = daysBefore(key, 1);
+      back++;
     }
     return n;
   },

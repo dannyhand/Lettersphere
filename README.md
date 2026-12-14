@@ -212,17 +212,28 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   its own background and win effect (`js/backgrounds-extra.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
 - **Tokens** (`js/unlocks.js`): one for completing 10, 20, 40, 60, 80, 100,
-  130, 160, 190, 220, 250, 300, 350, 400 and 450 levels (`CONFIG.TOKEN_LEVELS`;
-  15 in all), shown in Options on the **Special Tokens** card (held, levels for
-  the next one, used). Each unlockable theme costs 1 token. Locked themes show a lock in
-  Options; tapping one tries it out (with its win effect) and offers to unlock
-  it with a token. Tokens and what they bought are kept through a reset and are
-  part of backups.
-- **Perks** (`PERKS` in `js/unlocks.js`, listed on the Special Tokens card with
-  a lock until bought): **Double
-  free hints** costs 3 tokens and makes every free hint earned (10 bonus points,
-  a light-bulb word) count twice; it has an on/off setting (`doubleHints`). 12
-  themes + 3 = all 15 tokens.
+  120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490
+  and 500 levels (`CONFIG.TOKEN_LEVELS`; 22 in all; the short 10-level steps
+  reward reaching 300, 400 and 500). Options has a **Special Tokens** card
+  (held, levels for the next one, used). Each unlockable theme costs 1 token;
+  locked themes show a lock and can be tried out before unlocking. **Refund all
+  tokens** (on the card, once something's bought) locks everything again and
+  gives the tokens back. Tokens and what they bought are kept through a reset
+  and are part of backups.
+- **Perks** (`PERKS` in `js/unlocks.js`, on the Special Tokens card with a lock
+  and their cost until bought, then an on/off switch):
+  - **Double free hints** (3): every free hint earned (10 bonus points, a
+    light-bulb word) counts twice.
+  - **Streak Shield** (2): one missed day doesn't end the Daily Puzzle streak;
+    at most one covered day in any 7 (`Daily.streak` in `js/daily.js`).
+  - **Bonus Word Finder** (1): the bonus words list says how many bonus words
+    the level still hides.
+  - **Lucky Bulbs** (3): half of all levels (the same half every time, any
+    size) get an extra light-bulb word.
+  - **Golden Letters** (1): gold letters on the wheel.
+
+  12 themes + 10 for the perks = all 22 tokens.
+
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).
 - **Debug mode**: type `CONFIG.DEBUG_CODE` (`8675309`) into the Player ID box in

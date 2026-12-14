@@ -1245,6 +1245,40 @@ $('dict-more').addEventListener('click', () => dictSearch(true));
 // ---------------- options ----------------
 const HINT_SVG =
   '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
+// Each perk's icon on the Special Tokens card (once bought; a lock before)
+const PERK_ICONS = {
+  doubleHints: HINT_SVG,
+  streakShield:
+    '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  bonusFinder: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>',
+  luckyBulbs:
+    '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 5a5.5 5.5 0 0 0-3.2 10c.5.4.9 1.1.9 1.8V17h4.6v-.2c0-.7.4-1.4.9-1.8A5.5 5.5 0 0 0 12 5z"/><path d="M19 2.5v3M17.5 4h3M4.5 4v2.4M3.3 5.2h2.4"/></svg>',
+  goldenLetters: '<svg viewBox="0 0 24 24"><path d="M5 20L12 4l7 16M8 14h8"/></svg>',
+};
+// Refund all tokens: everything bought locks again, the tokens come back.
+$('btn-refund').addEventListener('click', async () => {
+  const used = Unlocks.used();
+  const ok = await confirmBox(
+    'Refund all tokens?',
+    `This locks every color scheme and perk you unlocked and gives back ${used} token${used === 1 ? '' : 's'} to spend again.`,
+    'Refund'
+  );
+  if (!ok) return;
+  previewing = null;
+  const back = Unlocks.refundAll();
+  if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
+  applyTheme(Settings.get('theme'));
+  drawBackground();
+  applyPerks();
+  renderOptions();
+  toast(`${back} token${back === 1 ? '' : 's'} refunded`);
+});
+
+/** Turn on/off whatever the perks change straight away (Golden Letters). */
+function applyPerks() {
+  document.body.classList.toggle('golden-letters', Unlocks.perkOn('goldenLetters'));
+}
+
 const LOCK_SVG =
   '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
@@ -1326,6 +1360,7 @@ function renderTokens() {
   $('tok-held').textContent = held.toLocaleString() + (Unlocks.debug ? ' (debug)' : '');
   $('tok-next').textContent = toNext == null ? 'All earned' : `${toNext} (at ${Unlocks.nextAt()})`;
   $('tok-used').textContent = Unlocks.used().toLocaleString();
+  $('btn-refund').hidden = Unlocks.used() === 0;
   $('tok-note').textContent =
     `Earn a token for completing ${CONFIG.TOKEN_LEVELS.slice(0, 5).join(', ')}… up to ` +
     `${CONFIG.TOKEN_LEVELS.at(-1)} levels. Spend them on the locked color schemes above and on perks.`;
@@ -1338,24 +1373,23 @@ function renderTokens() {
     row.className = 'perk' + (owned ? ' owned' : ' locked');
     const cost = Array.from({ length: perk.cost }, () => `<i class="token-mini">${TOKEN_SVG}</i>`).join('');
     row.innerHTML =
-      `<div class="perk-top"><span class="perk-icon">${owned ? HINT_SVG : LOCK_SVG}</span><b></b>` +
+      `<div class="perk-top"><span class="perk-icon">${owned ? PERK_ICONS[id] || HINT_SVG : LOCK_SVG}</span><b></b>` +
       `<span class="perk-cost" title="Costs ${perk.cost} tokens">${cost}<em>${perk.cost}×</em></span></div>` +
       `<small class="perk-about"></small>`;
     row.querySelector('b').textContent = perk.name;
     row.querySelector('small').textContent = perk.about;
     if (owned) {
-      // the on/off switch
-      const label = document.createElement('label');
-      label.className = 'switch-row';
-      label.innerHTML = '<span></span><input type="checkbox" class="switch" />';
-      label.querySelector('span').textContent = Unlocks.perkOn(id) ? 'On' : 'Off';
-      const box = label.querySelector('input');
+      // the on/off switch takes the cost's place in the top row
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'switch';
       box.checked = Unlocks.perkOn(id);
+      box.setAttribute('aria-label', `${perk.name}: on or off`);
       box.addEventListener('change', () => {
         Unlocks.setPerk(id, box.checked);
-        label.querySelector('span').textContent = box.checked ? 'On' : 'Off';
+        applyPerks();
       });
-      row.appendChild(label);
+      row.querySelector('.perk-cost').replaceWith(box);
     } else {
       const btn = document.createElement('button');
       btn.className = 'btn btn-primary';
@@ -1369,6 +1403,7 @@ function renderTokens() {
           'Unlock'
         );
         if (!ok || !Unlocks.buyPerk(id)) return;
+        applyPerks();
         renderTokens();
         toast(`${perk.name} unlocked!`);
       });
@@ -1481,6 +1516,7 @@ $('player-id').addEventListener('blur', (e) => {
     applyTheme(Settings.get('theme'));
     drawBackground();
     renderOptions();
+    applyPerks();
     toast(on ? 'Debug mode on: 1000 tokens' : 'Debug mode off');
     return;
   }
@@ -1671,6 +1707,7 @@ const bootTokens = Unlocks.sync() && Unlocks.tokens();
 if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
 applyTheme(Settings.get('theme'));
 drawBackground();
+applyPerks();
 if (bootTokens) {
   setTimeout(
     () =>

@@ -440,11 +440,12 @@ export class Game {
     const choices = level.words
       .map((_, wi) => wi)
       .filter((wi) => starts.filter((k) => k === starts[wi]).length === 1);
-    const pick = (salt, from) => {
+    const hash = (salt) => {
       let h = 2166136261; // FNV-1a hash
       for (const ch of `${salt}:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-      return from[(h >>> 0) % from.length];
+      return h >>> 0;
     };
+    const pick = (salt, from) => from[hash(salt) % from.length];
     const bulbs = [];
     if (level.letters.length >= CONFIG.BULB_MIN_LETTERS && choices.length) {
       bulbs.push({ wi: pick('bulb', choices), id: String(key) });
@@ -452,6 +453,19 @@ export class Game {
     if (level.words.length >= CONFIG.BULB2_MIN_WORDS) {
       const rest = choices.filter((wi) => !bulbs.some((b) => b.wi === wi));
       if (rest.length) bulbs.push({ wi: pick('bulb2', rest), id: `${key}#2` });
+    }
+    // Lucky Bulbs perk: half of all levels (the same half every time) get one more
+    // (the hash is mixed further first: on its own, its odd/even just
+    // alternates level by level; this gives an even, patternless split)
+    let h = hash('lucky');
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    if (Unlocks.perkOn('luckyBulbs') && (h >>> 0) % 2 === 1) {
+      const rest = choices.filter((wi) => !bulbs.some((b) => b.wi === wi));
+      if (rest.length) bulbs.push({ wi: pick('bulb3', rest), id: `${key}#lucky` });
     }
     return bulbs.filter((b) => !Bulbs.claimed(b.id) && !this.state.found.includes(b.wi));
   }
@@ -573,6 +587,26 @@ export class Game {
       (this.replay ? ' (15 when replaying a won level)' : '') +
       (wal.freeHints ? ` (${wal.freeHints} saved).` : '.');
     $('bonus-overlay').hidden = false;
+    this.showBonusLeft();
+  }
+
+  /** Bonus Word Finder perk: how many bonus words this level still hides. */
+  async showBonusLeft() {
+    const box = $('bonus-left');
+    box.hidden = !Unlocks.perkOn('bonusFinder');
+    if (box.hidden) return;
+    const { key, session } = this;
+    if (this.bonusTotal?.key !== key) {
+      box.textContent = 'Counting bonus words…';
+      const all = await Dictionary.formable(this.level.letters, this.minLen);
+      if (session !== this.session) return;
+      this.bonusTotal = { key, words: all.filter((w) => !this.words.includes(w)) };
+    }
+    const left = this.bonusTotal.words.filter((w) => !this.state.bonus.includes(w)).length;
+    box.textContent =
+      left === 0
+        ? 'You found every bonus word here!'
+        : `${left} bonus word${left === 1 ? '' : 's'} still hidden here.`;
   }
 
   win() {

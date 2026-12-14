@@ -1,10 +1,10 @@
 // Tokens: earned by completing levels, spent on extras.
 //
 // One token for completing each number of levels in CONFIG.TOKEN_LEVELS (10,
-// 20, 40, ... 450: 15 in all). Tokens buy:
+// 20, 40, ... 500: 22 in all). Tokens buy:
 //   - the extra color schemes (PREMIUM in js/themes.js), 1 token each
-//   - perks (PERKS below), e.g. Double free hints for 3 tokens
-// 12 themes + 3 for the perk = the 15 tokens there are.
+//   - perks (PERKS below), 1-3 tokens each
+// 12 themes + 10 for the perks = the 22 tokens there are.
 //
 // Saved under 'themeTokens' (its name from before perks) as
 //   { earned, unlocked: [theme ids], perks: [perk ids] }
@@ -27,14 +27,46 @@ import { PREMIUM } from './themes.js';
 
 const DEBUG_TOKENS = 1000;
 
-/** What tokens buy besides themes. Not in the interface yet. */
+/**
+ * What tokens buy besides themes, in the order the Special Tokens card in
+ * Options lists them. Each has an on/off setting (on once bought); where it
+ * takes effect is noted.
+ */
 export const PERKS = {
-  // Every free hint earned (10 bonus points, a light-bulb word) counts twice.
+  // js/game.js (Wallet: bonus points, light-bulb words)
   doubleHints: {
     name: 'Double free hints',
     about: 'Every free hint you earn from bonus words and light bulbs counts twice.',
     cost: 3,
     setting: 'doubleHints',
+  },
+  // js/daily.js (Daily.streak)
+  streakShield: {
+    name: 'Streak Shield',
+    about: 'Miss a day and your Daily Puzzle streak survives. Covers one missed day a week.',
+    cost: 2,
+    setting: 'streakShield',
+  },
+  // js/game.js (showBonus)
+  bonusFinder: {
+    name: 'Bonus Word Finder',
+    about: 'The bonus words list shows how many bonus words each level still hides.',
+    cost: 1,
+    setting: 'bonusFinder',
+  },
+  // js/game.js (pickBulbs)
+  luckyBulbs: {
+    name: 'Lucky Bulbs',
+    about: 'Half of all levels get an extra light-bulb word, on any size of puzzle.',
+    cost: 3,
+    setting: 'luckyBulbs',
+  },
+  // css/style.css (body.golden-letters)
+  goldenLetters: {
+    name: 'Golden Letters',
+    about: 'The letters on the wheel shine gold.',
+    cost: 1,
+    setting: 'goldenLetters',
   },
 };
 
@@ -109,6 +141,21 @@ export const Unlocks = {
     if (this.debug) return DEBUG_TOKENS - debugThemes().length - cost(debugPerks());
     const s = load();
     return Math.max(0, s.earned - s.unlocked.length - cost(s.perks));
+  },
+
+  /**
+   * Give back every token spent: all extra themes and perks lock again (in
+   * debug mode, what was bought there). Returns how many came back.
+   */
+  refundAll() {
+    const back = this.used();
+    if (this.debug) {
+      Store.remove('themeDebugUnlocked');
+      Store.remove('themeDebugPerks');
+    } else {
+      Store.set('themeTokens', { ...load(), unlocked: [], perks: [] });
+    }
+    return back;
   },
 
   // ---------------- themes ----------------
