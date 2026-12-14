@@ -306,6 +306,41 @@ function glassShard(r, c) {
   );
 }
 
+// A long golden feather hanging from its base at 0,0, 100 units long (Plumage).
+const FEATHER =
+  'M0 0C10 6 13 28 12 50L8 54 12 57C11 74 7 89 2 100 0 95-3 86-5 76L-2 72-6 70C-9 46-10 12 0 0Z';
+// barbs: fine lines sweeping from the shaft down to the edges
+const FEATHER_BARBS = (() => {
+  let d = '';
+  for (let y = 8; y < 90; y += 4.5) {
+    const w = 10.5 * Math.sin(((y + 4) / 104) * Math.PI);
+    d += `M${fx(y * 0.015)} ${fx(y)}q${fx(w * 0.5)} 3 ${fx(w)} 10M${fx(y * 0.015)} ${fx(y)}q${fx(-w * 0.4)} 3 ${fx(-w * 0.8)} 10`;
+  }
+  return d;
+})();
+const FEATHER_SHAFT = 'M0 0Q1.6 50 1.6 97';
+/** Three shades of feather, darker at the base and bright at the tip. */
+function featherGradients(id) {
+  const stops = [
+    ['accent-2', 55, 'accent', 85, 'accent', 100],
+    ['accent-2', 70, 'accent', 100, 'text', 30],
+    ['accent-2', 45, 'accent-2', 90, 'accent', 100],
+  ];
+  return stops
+    .map(([a, ap, b, bp, c, cp], k) => {
+      const col = (n, p) =>
+        n === 'text'
+          ? `color-mix(in srgb, var(--text) ${p}%, var(--accent))`
+          : `color-mix(in srgb, var(--${n}) ${p}%, var(--bg))`;
+      return (
+        `<linearGradient id="${id}-${k}" x1="0" y1="0" x2="0" y2="1">` +
+        `<stop offset="0" stop-color="${col(a, ap)}"/><stop offset=".55" stop-color="${col(b, bp)}"/>` +
+        `<stop offset="1" stop-color="${col(c, cp)}"/></linearGradient>`
+      );
+    })
+    .join('');
+}
+
 // ---------------- designs ----------------
 
 export const EXTRA_DESIGNS = {
@@ -1339,6 +1374,64 @@ export const EXTRA_DESIGNS = {
     }
     return h;
   },
+  // Golden plumage covering the screen, row over row, a breeze ruffling down
+  // through it, a sheen of light gliding across and a few loose feathers
+  // drifting by.
+  plumage(r) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const M = Math.min(W, H);
+    const L = M * 0.52; // a feather's length (they hang down from their base)
+    const gap = L * 0.3; // between rows
+    const cw = L * 0.17; // between feathers in a row
+    const rows = Math.ceil((H + L) / gap) + 1;
+    const cols = Math.ceil(W / cw) + 2;
+    const s = L / 100; // FEATHER is 100 units long
+    let h = '';
+    // bottom rows first, so each row's tips lie over the bases of the row below
+    for (let row = rows - 1; row >= 0; row--) {
+      const top = -L * 0.6 + row * gap;
+      const id = `bx-plume${row}`;
+      let g = '';
+      for (let c = 0; c < cols; c++) {
+        const x = (c - 1) * cw + (row % 2 ? cw / 2 : 0) + between(r, -cw * 0.15, cw * 0.15);
+        const t = `translate(${fx(x)} ${fx(between(r, 0, gap * 0.2))}) rotate(${fx(between(r, -9, 9))}) scale(${fx(s * between(r, 0.9, 1.08))})`;
+        const v = Math.floor(r() * 3);
+        g +=
+          `<g transform="${t}">` +
+          `<path d="${FEATHER}" transform="translate(3 7)" style="fill:#000;fill-opacity:.38"/>` +
+          `<path d="${FEATHER}" style="fill:url(#${id}-${v})"/>` +
+          `<path d="${FEATHER_BARBS}" style="fill:none;stroke:var(--bg);stroke-opacity:.22;stroke-width:.6"/>` +
+          `<path d="${FEATHER_SHAFT}" style="fill:none;stroke:var(--text);stroke-opacity:.35;stroke-width:1.1"/></g>`;
+      }
+      h += el(
+        'bx-frow',
+        { top: `${fx(top)}px`, height: `${fx(L * 1.15)}px`, '--delay': `${fx(-row * 0.32)}s` },
+        `<svg width="100%" height="100%"><defs>${featherGradients(id)}</defs>${g}</svg>`
+      );
+    }
+    h += el('bx-sheen', { '--d': '16s' });
+    h += el('bg-full bx-plume-shade', {}); // calms the gold so the game reads on top
+    for (let i = 0; i < 6; i++) {
+      const size = between(r, 6, 10);
+      const t0 = between(r, -40, 40);
+      h += drifter(
+        r,
+        {
+          x: r() * 100,
+          size,
+          fall: [16, 26],
+          sway: [3, 5],
+          swayX: between(r, 4, 9),
+          turn: [t0, t0 + between(r, 30, 70)],
+        },
+        `<svg viewBox="-18 -5 36 110"><defs>${featherGradients(`bx-loose${i}`)}</defs><path d="${FEATHER}" style="fill:url(#bx-loose${i}-${i % 3})"/>` +
+          `<path d="${FEATHER_BARBS}" style="fill:none;stroke:var(--bg);stroke-opacity:.22;stroke-width:.6"/>` +
+          `<path d="${FEATHER_SHAFT}" style="fill:none;stroke:var(--text);stroke-opacity:.4;stroke-width:1.1"/></svg>`
+      );
+    }
+    return h;
+  },
 };
 
 // ---------------- pieces used by several designs and their win effects ----------------
@@ -1570,6 +1663,7 @@ export const EXTRA_SEEDS = {
   'neon-yellow': 38,
   ringworld: 39,
   temple: 40,
+  plumage: 41,
 };
 
 // ---------------- win effects (see WINS in js/backgrounds.js) ----------------
@@ -1990,6 +2084,41 @@ export const EXTRA_WINS = {
             '--d': `${fx(between(rand, 1.6, 2.4))}s`,
           },
           glassShard(rand, colors[i % colors.length])
+        );
+      }
+      return h;
+    },
+  },
+  // a puff of feathers bursts out and floats down, with a flash of gold
+  plumage: {
+    speed: 2,
+    draw(rand) {
+      let h = rings([
+        ['50%', '45%', 0.1, tint('accent', 80), '3px'],
+        ['50%', '45%', 0.4, tint('accent-2', 70), '2px'],
+      ]);
+      for (let i = 0; i < 46; i++) {
+        const a = rand() * Math.PI * 2;
+        const far = between(rand, 18, 48);
+        const size = between(rand, 9, 15);
+        const r0 = between(rand, -180, 180);
+        h += el(
+          'bx-puff',
+          {
+            width: `${fx(size * 0.36)}vmin`,
+            height: `${fx(size)}vmin`,
+            margin: `${fx(-size / 2)}vmin 0 0 ${fx(-size * 0.18)}vmin`,
+            '--x': `${fx(Math.cos(a) * far)}vmin`,
+            '--y': `${fx(Math.sin(a) * far)}vmin`,
+            '--r0': deg(r0),
+            '--r1': deg(r0 + between(rand, -160, 160)),
+            '--fall': `${fx(between(rand, 25, 45))}vh`,
+            '--t': `${fx(rand() * 0.35)}s`,
+            '--d': `${fx(between(rand, 2.6, 3.6))}s`,
+          },
+          `<svg viewBox="-18 -5 36 110"><defs>${featherGradients(`bx-puff${i}`)}</defs><path d="${FEATHER}" style="fill:url(#bx-puff${i}-${i % 3})"/>` +
+            `<path d="${FEATHER_BARBS}" style="fill:none;stroke:var(--bg);stroke-opacity:.22;stroke-width:.6"/>` +
+            `<path d="${FEATHER_SHAFT}" style="fill:none;stroke:var(--text);stroke-opacity:.4;stroke-width:1.1"/></svg>`
         );
       }
       return h;

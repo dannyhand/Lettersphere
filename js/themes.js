@@ -242,6 +242,19 @@ export const THEMES = [
     accent2: '#ff9ee0',
     cellEmpty: '#2a2450',
   }),
+  // golden plumage, row over row, ruffled by a breeze
+  theme('plumage', 'Plumage', 'semi', {
+    premium: true,
+    bg: '#2a1b06',
+    surface: '#3a2709',
+    surface2: '#4d340e',
+    text: '#fff6dc',
+    muted: '#d8c08e',
+    accent: '#ffc928',
+    accentText: '#2b1a00',
+    accent2: '#ff8a1c',
+    cellEmpty: '#3d2a0c',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -495,6 +508,7 @@ const THEME_CODES = {
   'neon-yellow': '30',
   ringworld: '31',
   temple: '32',
+  plumage: '33',
 };
 /** The theme's two-digit code ('00' if it has none). */
 export function themeCode(id) {
