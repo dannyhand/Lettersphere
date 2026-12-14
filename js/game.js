@@ -600,13 +600,21 @@ export class Game {
       box.textContent = 'Counting bonus words…';
       const all = await Dictionary.formable(this.level.letters, this.minLen);
       if (session !== this.session) return;
+      // word lists that didn't download (offline) would make the count too low
+      if (!Dictionary.ready(this.level.letters.length)) {
+        box.textContent = "Can't count bonus words until the word list has loaded.";
+        return;
+      }
       this.bonusTotal = { key, words: all.filter((w) => !this.words.includes(w)) };
     }
+    const total = this.bonusTotal.words.length;
     const left = this.bonusTotal.words.filter((w) => !this.state.bonus.includes(w)).length;
     box.textContent =
-      left === 0
-        ? 'You found every bonus word here!'
-        : `${left} bonus word${left === 1 ? '' : 's'} still hidden here.`;
+      total === 0
+        ? 'This level has no bonus words.'
+        : left === 0
+          ? 'You found every bonus word here!'
+          : `${left} bonus word${left === 1 ? '' : 's'} still hidden here.`;
   }
 
   win() {

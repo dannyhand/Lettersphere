@@ -1265,6 +1265,7 @@ $('btn-refund').addEventListener('click', async () => {
   );
   if (!ok) return;
   previewing = null;
+  previewWinEffect(null); // a locked theme being tried: stop its pending effect
   const back = Unlocks.refundAll();
   if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
   applyTheme(Settings.get('theme'));
