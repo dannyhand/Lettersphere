@@ -2355,6 +2355,11 @@ a.btn {
 .preview-bar .btn {
   min-height: 44px;
 }
+/* just a Back button (no token to spend): center it */
+.preview-bar .btn-pair:has(> .btn:only-child) {
+  grid-template-columns: minmax(0, 50%);
+  justify-content: center;
+}
 
 /* ---------- Special Tokens card ---------- */
 .tokens-card {
