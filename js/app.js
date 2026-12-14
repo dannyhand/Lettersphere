@@ -1338,9 +1338,9 @@ function renderTokens() {
     row.className = 'perk' + (owned ? ' owned' : ' locked');
     const cost = Array.from({ length: perk.cost }, () => `<i class="token-mini">${TOKEN_SVG}</i>`).join('');
     row.innerHTML =
-      `<div class="perk-top"><span class="perk-icon">${owned ? HINT_SVG : LOCK_SVG}</span>` +
-      `<div class="perk-text"><b></b><small></small></div>` +
-      `<span class="perk-cost" title="Costs ${perk.cost} tokens">${cost}<em>${perk.cost}×</em></span></div>`;
+      `<div class="perk-top"><span class="perk-icon">${owned ? HINT_SVG : LOCK_SVG}</span><b></b>` +
+      `<span class="perk-cost" title="Costs ${perk.cost} tokens">${cost}<em>${perk.cost}×</em></span></div>` +
+      `<small class="perk-about"></small>`;
     row.querySelector('b').textContent = perk.name;
     row.querySelector('small').textContent = perk.about;
     if (owned) {
