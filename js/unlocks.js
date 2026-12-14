@@ -30,7 +30,12 @@ const DEBUG_TOKENS = 1000;
 /** What tokens buy besides themes. Not in the interface yet. */
 export const PERKS = {
   // Every free hint earned (10 bonus points, a light-bulb word) counts twice.
-  doubleHints: { name: 'Double free hints', cost: 3, setting: 'doubleHints' },
+  doubleHints: {
+    name: 'Double free hints',
+    about: 'Every free hint you earn from bonus words and light bulbs counts twice.',
+    cost: 3,
+    setting: 'doubleHints',
+  },
 };
 
 function load() {
@@ -84,6 +89,19 @@ export const Unlocks = {
     Store.remove('themeDebugUnlocked');
     Store.remove('themeDebugPerks');
     return this.debug;
+  },
+
+  /** Tokens spent so far (themes + perks). */
+  used() {
+    if (this.debug) return debugThemes().length + cost(debugPerks());
+    const s = load();
+    return s.unlocked.length + cost(s.perks);
+  },
+
+  /** Levels still to complete for the next token (null when all are earned). */
+  levelsToNext() {
+    const at = this.nextAt();
+    return at == null ? null : Math.max(1, at - Scores.levelsDone());
   },
 
   /** Tokens left to spend. */

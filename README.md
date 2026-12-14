@@ -213,11 +213,13 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   (players from before v0.3.2 who never picked one keep Daylight).
 - **Tokens** (`js/unlocks.js`): one for completing 10, 20, 40, 60, 80, 100,
   130, 160, 190, 220, 250, 300, 350, 400 and 450 levels (`CONFIG.TOKEN_LEVELS`;
-  15 in all). Each unlockable theme costs 1 token. Locked themes show a lock in
+  15 in all), shown in Options on the **Special Tokens** card (held, levels for
+  the next one, used). Each unlockable theme costs 1 token. Locked themes show a lock in
   Options; tapping one tries it out (with its win effect) and offers to unlock
   it with a token. Tokens and what they bought are kept through a reset and are
   part of backups.
-- **Perks** (`PERKS` in `js/unlocks.js`, not in the interface yet): **Double
+- **Perks** (`PERKS` in `js/unlocks.js`, listed on the Special Tokens card with
+  a lock until bought): **Double
   free hints** costs 3 tokens and makes every free hint earned (10 bonus points,
   a light-bulb word) count twice; it has an on/off setting (`doubleHints`). 12
   themes + 3 = all 15 tokens.

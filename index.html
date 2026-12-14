@@ -434,9 +434,30 @@
         <div class="page">
           <div class="card">
             <h3>Color scheme</h3>
-            <p class="muted small theme-tokens" id="theme-tokens" hidden></p>
             <!-- filled from js/themes.js, one group per mode -->
             <div id="theme-groups"></div>
+          </div>
+          <!-- tokens: earned by completing levels, spent on locked themes and perks (js/unlocks.js) -->
+          <div class="card tokens-card">
+            <div class="tokens-head">
+              <span class="token-icon" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="12" cy="12" r="7" />
+                  <path
+                    d="M12 7.6l1.35 2.75 3.03.44-2.19 2.13.52 3.02L12 14.5l-2.71 1.44.52-3.02-2.19-2.13 3.03-.44z"
+                  /></svg
+              ></span>
+              <h3>Special Tokens</h3>
+            </div>
+            <div class="token-rows">
+              <div class="token-row"><span>Held tokens</span><b id="tok-held">0</b></div>
+              <div class="token-row"><span>Levels for next token</span><b id="tok-next">10</b></div>
+              <div class="token-row"><span>Used tokens</span><b id="tok-used">0</b></div>
+            </div>
+            <p class="muted small" id="tok-note"></p>
+            <!-- filled from PERKS in js/unlocks.js -->
+            <div id="perk-list"></div>
           </div>
           <div class="card">
             <label class="switch-row">

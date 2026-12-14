@@ -2,7 +2,7 @@
 import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
 import { Store, Settings } from './storage.js';
 import { THEMES, MODES, applyTheme, getTheme } from './themes.js';
-import { Unlocks } from './unlocks.js';
+import { Unlocks, PERKS } from './unlocks.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
@@ -354,7 +354,7 @@ function showWin({ level, entry, rank, prevBest }) {
     notes.unshift("An earlier day's puzzle — only today's counts toward your streak");
   }
   if (tokenNote) {
-    notes.unshift('Theme token earned! Unlock a new color scheme in Options');
+    notes.unshift('Special token earned! Spend it in Options');
     tokenNote = 0;
   }
   lastShare = shareText(level.daily ? `daily-${level.daily}` : String(n), entry);
@@ -1243,6 +1243,8 @@ $('dict-search').addEventListener('input', () => {
 $('dict-more').addEventListener('click', () => dictSearch(true));
 
 // ---------------- options ----------------
+const HINT_SVG =
+  '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
 const LOCK_SVG =
   '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
@@ -1314,20 +1316,66 @@ function chooseTheme(id) {
   previewWinEffect(id);
 }
 
-/** "Theme tokens: 2 · next after 50 levels" under the Color scheme heading. */
+const TOKEN_SVG =
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="M12 7.6l1.35 2.75 3.03.44-2.19 2.13.52 3.02L12 14.5l-2.71 1.44.52-3.02-2.19-2.13 3.03-.44z"/></svg>';
+
+/** The Special Tokens card: held / levels for next / used, then the perks. */
 function renderTokens() {
-  const box = $('theme-tokens');
-  if (Unlocks.allUnlocked() && !Unlocks.debug) {
-    box.hidden = true;
-    return;
+  const held = Unlocks.tokens();
+  const toNext = Unlocks.levelsToNext();
+  $('tok-held').textContent = held.toLocaleString() + (Unlocks.debug ? ' (debug)' : '');
+  $('tok-next').textContent = toNext == null ? 'All earned' : `${toNext} (at ${Unlocks.nextAt()})`;
+  $('tok-used').textContent = Unlocks.used().toLocaleString();
+  $('tok-note').textContent =
+    `Earn a token for completing ${CONFIG.TOKEN_LEVELS.slice(0, 5).join(', ')}… up to ` +
+    `${CONFIG.TOKEN_LEVELS.at(-1)} levels. Spend them on the locked color schemes above and on perks.`;
+
+  const list = $('perk-list');
+  list.innerHTML = '';
+  for (const [id, perk] of Object.entries(PERKS)) {
+    const owned = Unlocks.ownsPerk(id);
+    const row = document.createElement('div');
+    row.className = 'perk' + (owned ? ' owned' : ' locked');
+    const cost = Array.from({ length: perk.cost }, () => `<i class="token-mini">${TOKEN_SVG}</i>`).join('');
+    row.innerHTML =
+      `<div class="perk-top"><span class="perk-icon">${owned ? HINT_SVG : LOCK_SVG}</span>` +
+      `<div class="perk-text"><b></b><small></small></div>` +
+      `<span class="perk-cost" title="Costs ${perk.cost} tokens">${cost}<em>${perk.cost}×</em></span></div>`;
+    row.querySelector('b').textContent = perk.name;
+    row.querySelector('small').textContent = perk.about;
+    if (owned) {
+      // the on/off switch
+      const label = document.createElement('label');
+      label.className = 'switch-row';
+      label.innerHTML = '<span></span><input type="checkbox" class="switch" />';
+      label.querySelector('span').textContent = Unlocks.perkOn(id) ? 'On' : 'Off';
+      const box = label.querySelector('input');
+      box.checked = Unlocks.perkOn(id);
+      box.addEventListener('change', () => {
+        Unlocks.setPerk(id, box.checked);
+        label.querySelector('span').textContent = box.checked ? 'On' : 'Off';
+      });
+      row.appendChild(label);
+    } else {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      const enough = held >= perk.cost;
+      btn.disabled = !enough;
+      btn.textContent = enough ? `Unlock for ${perk.cost} tokens` : `Needs ${perk.cost} tokens`;
+      btn.addEventListener('click', async () => {
+        const ok = await confirmBox(
+          `Unlock ${perk.name}?`,
+          `This uses ${perk.cost} of your ${held.toLocaleString()} tokens.`,
+          'Unlock'
+        );
+        if (!ok || !Unlocks.buyPerk(id)) return;
+        renderTokens();
+        toast(`${perk.name} unlocked!`);
+      });
+      row.appendChild(btn);
+    }
+    list.appendChild(row);
   }
-  box.hidden = false;
-  const n = Unlocks.tokens();
-  const next = Unlocks.nextAt();
-  const parts = [`Theme tokens: ${n.toLocaleString()}${Unlocks.debug ? ' (debug mode)' : ''}`];
-  if (next != null) parts.push(`next after ${next} levels completed`);
-  box.textContent = parts.join(' · ');
-  box.title = `Earn one for completing ${CONFIG.TOKEN_LEVELS.join(', ')} levels. Each unlocks a color scheme marked with a lock.`;
 }
 
 // Trying a locked theme: it's shown (with its win effect) but not saved; the
@@ -1360,10 +1408,10 @@ function previewBar(t) {
   const tokens = Unlocks.tokens();
   const next = Unlocks.nextAt();
   if (tokens > 0) {
-    p.textContent = `Trying ${t.name}. Unlock it with a theme token? You have ${tokens.toLocaleString()}.`;
+    p.textContent = `Trying ${t.name}. Unlock it with a token? You have ${tokens.toLocaleString()}.`;
   } else {
     p.textContent =
-      `Trying ${t.name}. Unlock it with a theme token` +
+      `Trying ${t.name}. Unlock it with a token` +
       (next != null ? `: your next one comes after ${next} levels completed.` : '.');
   }
   const row = document.createElement('div');
@@ -1433,7 +1481,7 @@ $('player-id').addEventListener('blur', (e) => {
     applyTheme(Settings.get('theme'));
     drawBackground();
     renderOptions();
-    toast(on ? 'Debug mode on: 1000 theme tokens' : 'Debug mode off');
+    toast(on ? 'Debug mode on: 1000 tokens' : 'Debug mode off');
     return;
   }
   if (!PLAYER_ID.test(v)) return toast('A player ID is 10 digits — not changed');
@@ -1628,8 +1676,8 @@ if (bootTokens) {
     () =>
       toast(
         bootTokens > 1
-          ? `You have ${bootTokens} theme tokens — unlock new color schemes in Options`
-          : 'Theme token earned — unlock a new color scheme in Options'
+          ? `You have ${bootTokens} special tokens to spend in Options`
+          : 'Special token earned — spend it in Options'
       ),
     1200
   );

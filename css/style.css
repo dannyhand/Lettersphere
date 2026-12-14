@@ -2310,10 +2310,6 @@ a.btn {
 }
 
 /* ---------- theme tokens (js/unlocks.js) ---------- */
-.theme-tokens {
-  margin: -4px 0 4px;
-  font-weight: 700;
-}
 .theme-swatch {
   position: relative;
 }
@@ -2358,4 +2354,132 @@ a.btn {
 }
 .preview-bar .btn {
   min-height: 44px;
+}
+
+/* ---------- Special Tokens card ---------- */
+.tokens-card {
+  border: 2px solid color-mix(in srgb, var(--accent-2) 55%, transparent);
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--accent-2) 14%, var(--surface)),
+    var(--surface) 60%
+  );
+}
+.tokens-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.token-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 22%, var(--surface));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 45%, transparent);
+}
+.token-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.6;
+}
+.token-icon svg path,
+.token-mini svg path {
+  fill: currentColor;
+}
+.token-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.token-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 700;
+}
+.token-row b {
+  font-size: 18px;
+  color: var(--accent-2);
+}
+#tok-note {
+  margin: 0;
+}
+#perk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.perk {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border: 2px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+.perk.owned {
+  border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+}
+.perk-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.perk-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--text);
+  color: var(--surface);
+}
+.perk.owned .perk-icon {
+  background: var(--accent-2);
+  color: var(--bg);
+}
+.perk-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+.perk-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.perk-text small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.perk-cost {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+  color: var(--accent-2);
+}
+.perk-cost em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 15px;
+  margin-left: 4px;
+}
+.token-mini svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.perk .btn:disabled {
+  opacity: 0.55;
 }
