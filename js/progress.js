@@ -51,39 +51,41 @@ export const Wallet = {
 
   /**
    * Add one point; `need` = points per free hint on this level (10, or 15 on
-   * a replay). Returns true when that point completed a free hint.
+   * a replay), `per` = free hints each one is worth (2 with the Double free
+   * hints perk). Returns how many free hints that point made (0 if none).
    */
-  addPoint(need = CONFIG.POINTS_PER_FREE_HINT) {
+  addPoint(need = CONFIG.POINTS_PER_FREE_HINT, per = 1) {
     const w = this.get();
     w.points++;
     Store.set('wallet', w);
-    return this.settle(need) > 0;
+    return this.settle(need, per);
   },
 
   /**
    * Turn points into free hints while there are `need` or more. Points saved
    * up on a replay (toward 15) can already be enough on a new level (10).
-   * Returns how many free hints that made.
+   * Returns how many free hints that made (`per` for each `need` points).
    */
-  settle(need = CONFIG.POINTS_PER_FREE_HINT) {
+  settle(need = CONFIG.POINTS_PER_FREE_HINT, per = 1) {
     const w = this.get();
     let made = 0;
     while (w.points >= need) {
       w.points -= need;
-      w.freeHints++;
-      w.earned++;
-      made++;
+      w.freeHints += per;
+      w.earned += per;
+      made += per;
     }
     if (made) Store.set('wallet', w);
     return made;
   },
 
-  /** One free hint straight away (a light-bulb word). */
-  addFreeHint() {
+  /** Free hints straight away (a light-bulb word): `per` of them (2 with the perk). */
+  addFreeHint(per = 1) {
     const w = this.get();
-    w.freeHints++;
-    w.earned++;
+    w.freeHints += per;
+    w.earned += per;
     Store.set('wallet', w);
+    return per;
   },
 
   useFreeHint() {

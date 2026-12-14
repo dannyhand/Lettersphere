@@ -1,44 +1,59 @@
-// Theme tokens: the extra color schemes (PREMIUM in js/themes.js) are unlocked
-// one at a time with tokens earned by completing levels: the first after
-// CONFIG.THEME_TOKENS.FIRST levels (10), then one every EVERY levels (30, 50,
-// 70...), one per extra theme. The player picks which theme each token opens.
+// Tokens: earned by completing levels, spent on extras.
 //
-// Saved under 'themeTokens' as { earned, unlocked: [ids] }: `earned` only ever
-// goes up (a reset or a lost score doesn't take a token back, and replaying
-// after a reset doesn't pay twice); tokens left = earned - unlocked.length.
-// It's part of backups (so is everything else, so it can be edited; that's fine).
+// One token for completing each number of levels in CONFIG.TOKEN_LEVELS (10,
+// 20, 40, ... 450: 15 in all). Tokens buy:
+//   - the extra color schemes (PREMIUM in js/themes.js), 1 token each
+//   - perks (PERKS below), e.g. Double free hints for 3 tokens
+// 12 themes + 3 for the perk = the 15 tokens there are.
+//
+// Saved under 'themeTokens' (its name from before perks) as
+//   { earned, unlocked: [theme ids], perks: [perk ids] }
+// `earned` only ever goes up (a reset or a lost score doesn't take a token
+// back, and replaying after a reset doesn't pay twice); tokens left = earned
+// minus what was spent. It's part of backups (and can be edited there; fine).
+// A perk's on/off switch is a setting (PERKS[id].setting), on once bought.
+//
+// The Google Play build will also sell everything at once as one in-app
+// purchase: packOwned() is where that will plug in.
 //
 // Debug mode (CONFIG.DEBUG_CODE typed into the Player ID box in Options) adds
-// 1000 tokens for testing. Themes unlocked in debug mode are kept apart and go
+// 1000 tokens for testing. What's bought in debug mode is kept apart and goes
 // away when it's turned off. It isn't part of backups.
 
 import { CONFIG } from './config.js';
-import { Store } from './storage.js';
+import { Store, Settings } from './storage.js';
 import { Scores } from './scores.js';
 import { PREMIUM } from './themes.js';
 
 const DEBUG_TOKENS = 1000;
 
+/** What tokens buy besides themes. Not in the interface yet. */
+export const PERKS = {
+  // Every free hint earned (10 bonus points, a light-bulb word) counts twice.
+  doubleHints: { name: 'Double free hints', cost: 3, setting: 'doubleHints' },
+};
+
 function load() {
   const s = Store.get('themeTokens', {});
   const earned = Number.isInteger(s.earned) && s.earned > 0 ? s.earned : 0;
   const unlocked = Array.isArray(s.unlocked) ? s.unlocked.filter((id) => PREMIUM.includes(id)) : [];
-  return { earned, unlocked: [...new Set(unlocked)] };
+  const perks = Array.isArray(s.perks) ? s.perks.filter((id) => id in PERKS) : [];
+  return { earned, unlocked: [...new Set(unlocked)], perks: [...new Set(perks)] };
 }
 
-export const ThemeUnlocks = {
+const cost = (perks) => perks.reduce((sum, id) => sum + PERKS[id].cost, 0);
+const debugThemes = () => Store.get('themeDebugUnlocked', []);
+const debugPerks = () => Store.get('themeDebugPerks', []).filter((id) => id in PERKS);
+
+export const Unlocks = {
   /** Tokens earned for completing `done` levels. */
   earnedFor(done) {
-    const { FIRST, EVERY } = CONFIG.THEME_TOKENS;
-    if (done < FIRST) return 0;
-    return Math.min(PREMIUM.length, 1 + Math.floor((done - FIRST) / EVERY));
+    return CONFIG.TOKEN_LEVELS.filter((n) => done >= n).length;
   },
 
   /** How many completed levels the next token needs (null when all are earned). */
   nextAt() {
-    const { FIRST, EVERY } = CONFIG.THEME_TOKENS;
-    const n = load().earned;
-    return n >= PREMIUM.length ? null : FIRST + n * EVERY;
+    return CONFIG.TOKEN_LEVELS[load().earned] ?? null;
   },
 
   /**
@@ -53,6 +68,11 @@ export const ThemeUnlocks = {
     return now - s.earned;
   },
 
+  /** The Google Play in-app purchase (every theme and perk at once). Not sold yet. */
+  packOwned() {
+    return false;
+  },
+
   get debug() {
     return Store.get('themeDebug', false) === true;
   },
@@ -62,32 +82,35 @@ export const ThemeUnlocks = {
     if (this.debug) Store.remove('themeDebug');
     else Store.set('themeDebug', true);
     Store.remove('themeDebugUnlocked');
+    Store.remove('themeDebugPerks');
     return this.debug;
   },
 
   /** Tokens left to spend. */
   tokens() {
+    if (this.debug) return DEBUG_TOKENS - debugThemes().length - cost(debugPerks());
     const s = load();
-    if (this.debug) return DEBUG_TOKENS - Store.get('themeDebugUnlocked', []).length;
-    return Math.max(0, s.earned - s.unlocked.length);
+    return Math.max(0, s.earned - s.unlocked.length - cost(s.perks));
   },
+
+  // ---------------- themes ----------------
 
   /** Unlocked extra themes. */
   unlocked() {
     const own = load().unlocked;
-    return this.debug ? [...new Set([...own, ...Store.get('themeDebugUnlocked', [])])] : own;
+    return this.debug ? [...new Set([...own, ...debugThemes()])] : own;
   },
 
   /** Can this theme be used? (every theme that isn't one of the extra ones can) */
   isUnlocked(id) {
-    return !PREMIUM.includes(id) || this.unlocked().includes(id);
+    return !PREMIUM.includes(id) || this.packOwned() || this.unlocked().includes(id);
   },
 
   /** Spend a token on a theme. Returns false if there's no token left (or it's already open). */
   unlock(id) {
     if (!PREMIUM.includes(id) || this.isUnlocked(id) || this.tokens() < 1) return false;
     if (this.debug) {
-      Store.set('themeDebugUnlocked', [...Store.get('themeDebugUnlocked', []), id]);
+      Store.set('themeDebugUnlocked', [...debugThemes(), id]);
     } else {
       const s = load();
       Store.set('themeTokens', { ...s, unlocked: [...s.unlocked, id] });
@@ -98,5 +121,41 @@ export const ThemeUnlocks = {
   /** All extra themes unlocked? */
   allUnlocked() {
     return PREMIUM.every((id) => this.isUnlocked(id));
+  },
+
+  // ---------------- perks ----------------
+
+  /** Has the player got this perk (bought with tokens, in debug mode, or the pack)? */
+  ownsPerk(id) {
+    if (!(id in PERKS)) return false;
+    return this.packOwned() || load().perks.includes(id) || (this.debug && debugPerks().includes(id));
+  },
+
+  /** Spend PERKS[id].cost tokens on a perk. Returns false if not enough (or already owned). */
+  buyPerk(id) {
+    if (!(id in PERKS) || this.ownsPerk(id) || this.tokens() < PERKS[id].cost) return false;
+    if (this.debug) {
+      Store.set('themeDebugPerks', [...debugPerks(), id]);
+    } else {
+      const s = load();
+      Store.set('themeTokens', { ...s, perks: [...s.perks, id] });
+    }
+    Settings.set(PERKS[id].setting, true); // on once bought
+    return true;
+  },
+
+  /** Owned and switched on? (on unless the player turned it off) */
+  perkOn(id) {
+    return this.ownsPerk(id) && Settings.get(PERKS[id].setting) !== false;
+  },
+
+  /** The on/off switch for an owned perk. */
+  setPerk(id, on) {
+    if (id in PERKS) Settings.set(PERKS[id].setting, !!on);
+  },
+
+  /** Free hints each earned free hint is worth (2 with Double free hints on). */
+  hintsPerEarn() {
+    return this.perkOn('doubleHints') ? 2 : 1;
   },
 };

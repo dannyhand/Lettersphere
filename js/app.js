@@ -2,7 +2,7 @@
 import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
 import { Store, Settings } from './storage.js';
 import { THEMES, MODES, applyTheme, getTheme } from './themes.js';
-import { ThemeUnlocks } from './unlocks.js';
+import { Unlocks } from './unlocks.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
@@ -309,7 +309,7 @@ $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 let winSeeThroughTimer = 0;
 let tokenNote = 0; // theme tokens just earned, for the win card
 function unlockAfter(level) {
-  tokenNote = ThemeUnlocks.sync();
+  tokenNote = Unlocks.sync();
   // the background celebrates for a few seconds (if it's on and this theme has one)
   const theme = getTheme(Settings.get('theme')).id;
   if (Background.canCelebrate(theme)) {
@@ -1259,7 +1259,7 @@ function renderOptions() {
     grid.className = 'theme-grid';
     groups.append(label, grid);
     for (const t of THEMES.filter((x) => x.mode === mode.id)) {
-      const locked = !ThemeUnlocks.isUnlocked(t.id);
+      const locked = !Unlocks.isUnlocked(t.id);
       const b = document.createElement('button');
       b.className =
         'theme-swatch' +
@@ -1317,18 +1317,17 @@ function chooseTheme(id) {
 /** "Theme tokens: 2 · next after 50 levels" under the Color scheme heading. */
 function renderTokens() {
   const box = $('theme-tokens');
-  if (ThemeUnlocks.allUnlocked() && !ThemeUnlocks.debug) {
+  if (Unlocks.allUnlocked() && !Unlocks.debug) {
     box.hidden = true;
     return;
   }
   box.hidden = false;
-  const n = ThemeUnlocks.tokens();
-  const next = ThemeUnlocks.nextAt();
-  const parts = [`Theme tokens: ${n.toLocaleString()}${ThemeUnlocks.debug ? ' (debug mode)' : ''}`];
+  const n = Unlocks.tokens();
+  const next = Unlocks.nextAt();
+  const parts = [`Theme tokens: ${n.toLocaleString()}${Unlocks.debug ? ' (debug mode)' : ''}`];
   if (next != null) parts.push(`next after ${next} levels completed`);
   box.textContent = parts.join(' · ');
-  const { FIRST, EVERY } = CONFIG.THEME_TOKENS;
-  box.title = `Earn one after ${FIRST} levels, then every ${EVERY} levels. Each unlocks a color scheme marked with a lock.`;
+  box.title = `Earn one for completing ${CONFIG.TOKEN_LEVELS.join(', ')} levels. Each unlocks a color scheme marked with a lock.`;
 }
 
 // Trying a locked theme: it's shown (with its win effect) but not saved; the
@@ -1358,8 +1357,8 @@ function previewBar(t) {
   const bar = document.createElement('div');
   bar.className = 'preview-bar';
   const p = document.createElement('p');
-  const tokens = ThemeUnlocks.tokens();
-  const next = ThemeUnlocks.nextAt();
+  const tokens = Unlocks.tokens();
+  const next = Unlocks.nextAt();
   if (tokens > 0) {
     p.textContent = `Trying ${t.name}. Unlock it with a theme token? You have ${tokens.toLocaleString()}.`;
   } else {
@@ -1379,7 +1378,7 @@ function previewBar(t) {
     go.className = 'btn btn-primary';
     go.textContent = 'Unlock';
     go.addEventListener('click', () => {
-      if (!ThemeUnlocks.unlock(t.id)) return;
+      if (!Unlocks.unlock(t.id)) return;
       chooseTheme(t.id);
       toast(`${t.name} unlocked!`);
     });
@@ -1427,10 +1426,10 @@ $('player-id').addEventListener('blur', (e) => {
   if (v === playerId()) return;
   if (v === CONFIG.DEBUG_CODE) {
     // debug mode (js/unlocks.js): 1000 theme tokens for testing, or back to normal
-    const on = ThemeUnlocks.toggleDebug();
+    const on = Unlocks.toggleDebug();
     previewing = null;
     previewWinEffect(null); // stop a preview's pending effect
-    if (!ThemeUnlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
+    if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
     applyTheme(Settings.get('theme'));
     drawBackground();
     renderOptions();
@@ -1620,8 +1619,8 @@ if (!('theme' in Store.get('settings', {}))) {
 }
 // Tokens for levels completed before theme tokens existed (or on another
 // device, after importing a backup), and never start on a locked theme.
-const bootTokens = ThemeUnlocks.sync() && ThemeUnlocks.tokens();
-if (!ThemeUnlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
+const bootTokens = Unlocks.sync() && Unlocks.tokens();
+if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
 applyTheme(Settings.get('theme'));
 drawBackground();
 if (bootTokens) {

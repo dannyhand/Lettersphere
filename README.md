@@ -211,14 +211,21 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   Storm, Lantern, Cosmos, Deep Sea, Circuit and the three new Neons. Each has
   its own background and win effect (`js/backgrounds-extra.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
-- **Theme tokens** (`js/unlocks.js`): one after 10 levels completed, then one
-  every 20 levels (30, 50, 70...), up to 12. Locked themes show a lock in
+- **Tokens** (`js/unlocks.js`): one for completing 10, 20, 40, 60, 80, 100,
+  130, 160, 190, 220, 250, 300, 350, 400 and 450 levels (`CONFIG.TOKEN_LEVELS`;
+  15 in all). Each unlockable theme costs 1 token. Locked themes show a lock in
   Options; tapping one tries it out (with its win effect) and offers to unlock
-  it with a token. Tokens and unlocked themes are kept through a reset and are
-  part of backups. A Google Play build can later unlock them all with an in-app
-  purchase instead. **Debug mode**: type `CONFIG.DEBUG_CODE` (`8675309`) into the
-  Player ID box in Options for 1000 test tokens; type it again to turn it off
-  (themes unlocked in debug mode lock again).
+  it with a token. Tokens and what they bought are kept through a reset and are
+  part of backups.
+- **Perks** (`PERKS` in `js/unlocks.js`, not in the interface yet): **Double
+  free hints** costs 3 tokens and makes every free hint earned (10 bonus points,
+  a light-bulb word) count twice; it has an on/off setting (`doubleHints`). 12
+  themes + 3 = all 15 tokens.
+- **Google Play**: an in-app purchase will unlock every theme and perk at once
+  (`Unlocks.packOwned()`, not sold yet).
+- **Debug mode**: type `CONFIG.DEBUG_CODE` (`8675309`) into the Player ID box in
+  Options for 1000 test tokens; type it again to turn it off (whatever was
+  unlocked in debug mode locks again).
 - **Backgrounds**: every theme except High contrast and Monochrome has its own
   slowly moving geometric background (floating circles, waves, orbits, a
   honeycomb, boho arches, isometric cubes, a starfield, a blueprint grid, pine ridges with

@@ -9,6 +9,7 @@ import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
 import { Wallet, BonusSeen, Found, Stats, Bulbs } from './progress.js';
+import { Unlocks } from './unlocks.js';
 import { todayKey } from './daily.js';
 
 const $ = (id) => document.getElementById(id);
@@ -138,7 +139,7 @@ export class Game {
     // per free hint (10 otherwise, restarts included), and no light bulbs.
     this.replay = Scores.forLevel(this.key).length > 0;
     this.pointsNeed = this.replay ? CONFIG.POINTS_PER_FREE_HINT_REPLAY : CONFIG.POINTS_PER_FREE_HINT;
-    const settled = Wallet.settle(this.pointsNeed);
+    const settled = Wallet.settle(this.pointsNeed, Unlocks.hintsPerEarn());
 
     $('play-level-label').textContent = level.daily ? dailyLabel(level.daily) : `Level ${level.level}`;
     $('play-level-label').classList.toggle('challenge', !!level.challenge);
@@ -394,9 +395,9 @@ export class Game {
 
     if (!BonusSeen.has(this.key, word)) {
       BonusSeen.add(this.key, word);
-      const earned = Wallet.addPoint(this.pointsNeed);
+      const earned = Wallet.addPoint(this.pointsNeed, Unlocks.hintsPerEarn());
       if (earned) {
-        this.ui.toast('Free hint earned!');
+        this.ui.toast(earned > 1 ? `${earned} free hints earned!` : 'Free hint earned!');
         restart($('btn-hint'), 'pop-big');
       } else {
         this.ui.toast('Bonus word +1');
@@ -461,11 +462,11 @@ export class Game {
     this.board.setBulbs(this.bulbs.map((b) => b.wi));
     if (byHint) return; // revealed by hints: no reward (it comes back on a replay)
     Bulbs.claim(bulb.id);
-    Wallet.addFreeHint();
+    const got = Wallet.addFreeHint(Unlocks.hintsPerEarn());
     this.updateWallet();
     restart($('btn-hint'), 'bump');
     buzz('bonus');
-    this.ui.toast('💡 Free hint!');
+    this.ui.toast(got > 1 ? `💡 ${got} free hints!` : '💡 Free hint!');
   }
 
   /** Words whose every letter is showing (via crossings or hints) count as found. */

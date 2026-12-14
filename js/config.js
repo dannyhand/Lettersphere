@@ -83,9 +83,9 @@ export const CONFIG = {
   // backup) are cut to this wherever they're shown or saved with a score.
   MAX_NAME: 12,
 
-  // Theme tokens (js/unlocks.js): the first after this many levels completed,
-  // then one every EVERY levels; each unlocks one of the extra color schemes.
-  THEME_TOKENS: { FIRST: 10, EVERY: 20 },
+  // Tokens (js/unlocks.js): one for completing each of these numbers of levels
+  // (15 in all). They unlock the extra color schemes (1 each) and perks.
+  TOKEN_LEVELS: [10, 20, 40, 60, 80, 100, 130, 160, 190, 220, 250, 300, 350, 400, 450],
   // Typed into the Player ID box in Options: debug mode on/off (1000 theme
   // tokens for testing). Not 10 digits, so it can never be a real player ID.
   DEBUG_CODE: '8675309',
