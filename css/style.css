@@ -1155,13 +1155,12 @@ svg {
   color: var(--muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+/* (the device setting or the Options switch: see js/motion.js) */
+:root.reduce-motion *,
+:root.reduce-motion *::before,
+:root.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* ---------- level select ---------- */
@@ -1569,6 +1568,43 @@ svg {
   }
   .board-area {
     padding: 4px 6px;
+  }
+}
+
+/* ---------- left-handed layout: the round buttons mirrored round the wheel ---------- */
+body.left-handed .left-top,
+body.left-handed .left-bottom {
+  left: auto;
+  right: var(--btn-inset);
+}
+body.left-handed .right-top {
+  right: auto;
+  left: var(--btn-inset);
+}
+/* landscape: the wheel on the left, the crossword on the right */
+@media (min-aspect-ratio: 6/5) {
+  body.left-handed .screen[data-screen='play'].active {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'top top'
+      'stats stats'
+      'controls board';
+  }
+  body.left-handed .controls {
+    padding-right: 0;
+    padding-left: env(safe-area-inset-left);
+  }
+}
+/* short landscape: the three buttons in one column right of the wheel */
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) {
+  body.left-handed .wheel-area {
+    justify-items: start;
+    padding-right: 0;
+    padding-left: var(--btn-inset);
+  }
+  body.left-handed .right-top {
+    left: auto;
+    right: var(--btn-inset);
   }
 }
 

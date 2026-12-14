@@ -16,6 +16,7 @@ import { Native } from './native.js';
 import { checkForUpdate } from './updates.js';
 import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
+import { Motion } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = [
@@ -1318,8 +1319,13 @@ function renderOptions() {
   $('opt-vibration').checked = Settings.get('vibration') !== false;
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
-  // the switches card only shows when it has a switch (no sound or vibration on the web)
-  $('opt-switches').hidden = $('opt-vibration-row').hidden && $('opt-sound-row').hidden;
+  // reduce motion: when the device asks for it, the switch shows on and can't be turned off here
+  $('opt-motion').checked = Motion.reduced;
+  $('opt-motion').disabled = Motion.system;
+  $('opt-motion-note').textContent = Motion.system
+    ? "On in your device's accessibility settings"
+    : 'The background stays still; no win effects';
+  $('opt-lefty').checked = Settings.get('leftHanded') === true;
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderUnlock();
@@ -1529,6 +1535,28 @@ function drawBackground() {
   const theme = getTheme(shownTheme()).id; // same fallback as applyTheme
   Background.render(theme, true); // always on (High contrast and Monochrome have none)
 }
+/** Reduce motion changed (Options or the device): restyle and redraw the background. */
+function motionChanged() {
+  Motion.apply();
+  previewWinEffect(null); // cancel a theme's win-effect preview
+  $('bg').removeAttribute('data-bg'); // redraw: some backgrounds start script animations
+  drawBackground();
+  if (document.querySelector('.screen[data-screen="options"].active')) renderOptions();
+}
+$('opt-motion').addEventListener('change', (e) => {
+  Settings.set('reduceMotion', e.target.checked);
+  motionChanged();
+});
+Motion.onSystemChange(motionChanged);
+$('opt-lefty').addEventListener('change', (e) => {
+  Settings.set('leftHanded', e.target.checked);
+  applyLayout();
+});
+/** Left-handed layout: mirrors the round buttons around the wheel (CSS). */
+function applyLayout() {
+  document.body.classList.toggle('left-handed', Settings.get('leftHanded') === true);
+}
+applyLayout();
 $('opt-sound').addEventListener('change', (e) => Settings.set('sound', e.target.checked));
 $('opt-vibration').addEventListener('change', (e) => {
   Settings.set('vibration', e.target.checked);

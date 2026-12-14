@@ -833,26 +833,25 @@ body.bg-on .wheel {
 
 /* Reduced motion: the background stays, perfectly still. Pieces that only
    appear while animating get a fixed resting state instead (--rs, 0-1). */
-@media (prefers-reduced-motion: reduce) {
-  #bg * {
-    animation: none !important;
-  }
-  #bg .bg-ripple {
-    opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
-    transform: translate(-50%, -50%) scale(var(--rs, 0.5));
-  }
-  #bg .bg-pulse {
-    opacity: calc(var(--o) * var(--rs, 0.5));
-  }
-  #bg .bg-rise {
-    opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
-    transform: translate(calc(var(--sway) * var(--rs, 0.5)), calc(var(--rs, 0.5) * -105vh));
-  }
-  #bg .bg-twinkle,
-  #bg .bg-firefly {
-    opacity: 0.45;
-  }
-  #bg .bg-neon-row {
-    transform: translateY(var(--y));
-  }
+/* (the device setting or the Options switch: see js/motion.js) */
+:root.reduce-motion #bg * {
+  animation: none !important;
+}
+:root.reduce-motion #bg .bg-ripple {
+  opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
+  transform: translate(-50%, -50%) scale(var(--rs, 0.5));
+}
+:root.reduce-motion #bg .bg-pulse {
+  opacity: calc(var(--o) * var(--rs, 0.5));
+}
+:root.reduce-motion #bg .bg-rise {
+  opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
+  transform: translate(calc(var(--sway) * var(--rs, 0.5)), calc(var(--rs, 0.5) * -105vh));
+}
+:root.reduce-motion #bg .bg-twinkle,
+:root.reduce-motion #bg .bg-firefly {
+  opacity: 0.45;
+}
+:root.reduce-motion #bg .bg-neon-row {
+  transform: translateY(var(--y));
 }
