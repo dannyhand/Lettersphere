@@ -1411,6 +1411,7 @@ function renderOptions() {
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderCloud();
+  hideCloudCode(); // until tapped, like the player ID (so it doesn't show on a stream)
   if (Native.isApp) $('privacy-link').href = CONFIG.PRIVACY_URL; // opens in the browser
   renderUnlock();
   if (Native.isApp) {
@@ -1808,7 +1809,6 @@ function renderCloud() {
           ? `Couldn’t save: ${st.error}`
           : 'Saves after you finish a level';
   if (!on) return;
-  $('cloud-code').textContent = Cloud.pretty();
   $('cloud-behind').hidden = !st.behind;
   if (st.behind) {
     $('cloud-behind-text').textContent =
@@ -1823,6 +1823,7 @@ $('opt-cloud').addEventListener('change', async (e) => {
   if (e.target.checked) {
     Cloud.turnOn();
     renderCloud();
+    hideCloudCode(); // a new code
     return;
   }
   e.target.checked = true; // until they say yes
@@ -1841,12 +1842,25 @@ $('opt-cloud').addEventListener('change', async (e) => {
   }
   renderCloud();
 });
+function hideCloudCode() {
+  $('cloud-code').textContent = 'Tap to show';
+  $('cloud-code').classList.add('hidden-code');
+  $('cloud-code').setAttribute('aria-label', 'Show your cloud code');
+}
+// tap to show, tap again to hide
+$('cloud-code').addEventListener('click', () => {
+  if (!$('cloud-code').classList.contains('hidden-code')) return hideCloudCode();
+  $('cloud-code').textContent = Cloud.pretty();
+  $('cloud-code').classList.remove('hidden-code');
+  $('cloud-code').setAttribute('aria-label', 'Hide your cloud code');
+});
 $('btn-cloud-copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(Cloud.pretty());
-    toast('Cloud code copied');
+    toast('Cloud code copied'); // (copied without showing it)
   } catch {
-    // no clipboard: select the code so it can be copied by hand
+    // no clipboard: show and select the code so it can be copied by hand
+    if ($('cloud-code').classList.contains('hidden-code')) $('cloud-code').click();
     getSelection().selectAllChildren($('cloud-code'));
   }
 });
