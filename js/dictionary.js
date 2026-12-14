@@ -56,6 +56,35 @@ export const Dictionary = {
     return !!sets.get(word.length)?.has(word.toLowerCase());
   },
 
+  /**
+   * Every word that can be made from `letters` (each used at most as often as
+   * it appears), `minLen` letters or longer. Loads what it needs first.
+   */
+  async formable(letters, minLen) {
+    const have = {};
+    for (const ch of letters.toLowerCase()) have[ch] = (have[ch] || 0) + 1;
+    const out = [];
+    for (
+      let n = Math.max(minLen, CONFIG.MIN_WORD_LENGTH);
+      n <= Math.min(letters.length, CONFIG.MAX_LETTERS);
+      n++
+    ) {
+      for (const w of await loadLength(n)) {
+        const need = {};
+        let ok = true;
+        for (const ch of w) {
+          need[ch] = (need[ch] || 0) + 1;
+          if (need[ch] > (have[ch] || 0)) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) out.push(w);
+      }
+    }
+    return out;
+  },
+
   /** All words of one length, sorted. */
   async listLength(n) {
     return loadLength(n);

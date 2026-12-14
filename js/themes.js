@@ -18,6 +18,8 @@ function theme(id, name, mode, c) {
     id,
     name,
     mode,
+    // unlocked with a theme token (js/unlocks.js); free from the start otherwise
+    premium: !!c.premium,
     // light or dark, for browser widgets and the phone's status-bar icons
     scheme: c.scheme ?? (mode === 'light' ? 'light' : 'dark'),
     vars: {
@@ -84,6 +86,48 @@ export const THEMES = [
     cellEmpty: '#f3ddd2',
     shadow: '58, 31, 23',
   }),
+  // cherry petals drifting down from two flowering branches
+  theme('blossom', 'Blossom', 'light', {
+    premium: true,
+    bg: '#fdf0f3',
+    surface: '#ffffff',
+    surface2: '#f6dbe3',
+    text: '#3d1f2b',
+    muted: '#8f6878',
+    accent: '#dc4b77',
+    accentText: '#ffffff',
+    accent2: '#efa23a',
+    cellEmpty: '#f3d6df',
+    shadow: '61, 31, 43',
+  }),
+  // snowflakes over faceted blue ice
+  theme('glacier', 'Glacier', 'light', {
+    premium: true,
+    bg: '#edf5fa',
+    surface: '#ffffff',
+    surface2: '#d8e8f2',
+    text: '#12304a',
+    muted: '#5d7a90',
+    accent: '#2b82d9',
+    accentText: '#ffffff',
+    accent2: '#9566f5',
+    cellEmpty: '#d3e4f0',
+    shadow: '18, 48, 74',
+  }),
+  // a giant sunflower head: seeds in a golden-angle spiral, slowly turning
+  theme('sunflower', 'Sunflower', 'light', {
+    premium: true,
+    bg: '#fff8e4',
+    surface: '#fffdf5',
+    surface2: '#f5e6bd',
+    text: '#3a2b0c',
+    muted: '#86744a',
+    accent: '#e39a0c',
+    accentText: '#2a1c00',
+    accent2: '#d4553a',
+    cellEmpty: '#f1e1b3',
+    shadow: '58, 43, 12',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -145,6 +189,45 @@ export const THEMES = [
     accent: '#f2c46d',
     accentText: '#2a2418',
     accent2: '#9ec7f2',
+  }),
+  // northern lights rippling over dark mountains
+  theme('aurora', 'Aurora', 'semi', {
+    premium: true,
+    bg: '#25374a',
+    surface: '#30445a',
+    surface2: '#3e536b',
+    text: '#ecf7f6',
+    muted: '#b0c5cf',
+    accent: '#5cefbb',
+    accentText: '#0b2a22',
+    accent2: '#c59cff',
+    cellEmpty: '#394e66',
+  }),
+  // rain, rolling clouds and far-off lightning
+  theme('storm', 'Storm', 'semi', {
+    premium: true,
+    bg: '#353d4b',
+    surface: '#414a5a',
+    surface2: '#505a6c',
+    text: '#f0f3f7',
+    muted: '#b7c0cd',
+    accent: '#6cc0ff',
+    accentText: '#0e2238',
+    accent2: '#ffd84d',
+    cellEmpty: '#4a5466',
+  }),
+  // paper lanterns drifting up into a violet evening sky
+  theme('lantern', 'Lantern', 'semi', {
+    premium: true,
+    bg: '#3e3350',
+    surface: '#4b3f60',
+    surface2: '#5a4d71',
+    text: '#fbf3ea',
+    muted: '#d2c3d3',
+    accent: '#ffab4c',
+    accentText: '#3a1c02',
+    accent2: '#ffe08a',
+    cellEmpty: '#54476a',
   }),
 
   // ---------------- dark ----------------
@@ -215,6 +298,45 @@ export const THEMES = [
     accent2: '#ffd54f',
     cellEmpty: '#1c1c1c',
   }),
+  // a spiral galaxy turning among nebulas
+  theme('cosmos', 'Cosmos', 'dark', {
+    premium: true,
+    bg: '#080716',
+    surface: '#13122a',
+    surface2: '#201e3f',
+    text: '#eceaff',
+    muted: '#9b97c7',
+    accent: '#9a7cff',
+    accentText: '#ffffff',
+    accent2: '#ffcf6b',
+    cellEmpty: '#1c1a38',
+  }),
+  // light shafts, drifting specks and glowing jellyfish
+  theme('deep-sea', 'Deep Sea', 'dark', {
+    premium: true,
+    bg: '#04141f',
+    surface: '#0b2230',
+    surface2: '#133243',
+    text: '#e0f5fa',
+    muted: '#84a8b6',
+    accent: '#1fd1c1',
+    accentText: '#022421',
+    accent2: '#ff8fc7',
+    cellEmpty: '#0f2b3a',
+  }),
+  // a circuit board with signals running along its traces
+  theme('circuit', 'Circuit', 'dark', {
+    premium: true,
+    bg: '#090d0b',
+    surface: '#121a15',
+    surface2: '#1d2a22',
+    text: '#e6f5ea',
+    muted: '#88a393',
+    accent: '#7dff5a',
+    accentText: '#0a1a05',
+    accent2: '#ffb547',
+    cellEmpty: '#17241c',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -263,7 +385,53 @@ export const THEMES = [
     wheelBg: '#1d0740',
     scheme: 'dark',
   }),
+  // The other neons glow too (see [data-theme^='neon-'] in css/style.css).
+  // A neon city skyline with light trails.
+  theme('neon-blue', 'Neon Blue', 'special', {
+    premium: true,
+    bg: '#020a1c',
+    surface: '#06173a',
+    surface2: '#0c2654',
+    text: '#e4f5ff',
+    muted: '#7ea6cb',
+    accent: '#1fb4ff',
+    accentText: '#001526',
+    accent2: '#00ffc8',
+    cellEmpty: '#08204a',
+    wheelBg: '#041431',
+  }),
+  // A glowing equalizer pumping under a neon ring.
+  theme('neon-orange', 'Neon Orange', 'special', {
+    premium: true,
+    bg: '#170600',
+    surface: '#2a0e02',
+    surface2: '#3f1806',
+    text: '#fff0e2',
+    muted: '#cc9b79',
+    accent: '#ff7a18',
+    accentText: '#1f0800',
+    accent2: '#ffd23f',
+    cellEmpty: '#361404',
+    wheelBg: '#200a01',
+  }),
+  // A laser show in the haze.
+  theme('neon-yellow', 'Neon Yellow', 'special', {
+    premium: true,
+    bg: '#0e0d02',
+    surface: '#1c1a06',
+    surface2: '#2d2a0b',
+    text: '#fffbe0',
+    muted: '#bdb47a',
+    accent: '#ffe81a',
+    accentText: '#141200',
+    accent2: '#4dfff3',
+    cellEmpty: '#262409',
+    wheelBg: '#161403',
+  }),
 ];
+
+/** The themes unlocked with theme tokens (see js/unlocks.js). */
+export const PREMIUM = THEMES.filter((t) => t.premium).map((t) => t.id);
 
 // Two-digit code for each theme, sent with leaderboard scores (not shown
 // anywhere; might be useful later). Fixed numbers: never reuse or change one.
@@ -286,6 +454,18 @@ const THEME_CODES = {
   contrast: '16',
   mono: '17',
   neon: '18',
+  blossom: '19',
+  glacier: '20',
+  sunflower: '21',
+  aurora: '22',
+  storm: '23',
+  lantern: '24',
+  cosmos: '25',
+  'deep-sea': '26',
+  circuit: '27',
+  'neon-blue': '28',
+  'neon-orange': '29',
+  'neon-yellow': '30',
 };
 /** The theme's two-digit code ('00' if it has none). */
 export function themeCode(id) {

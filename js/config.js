@@ -83,6 +83,16 @@ export const CONFIG = {
   // backup) are cut to this wherever they're shown or saved with a score.
   MAX_NAME: 12,
 
+  // Tokens (js/unlocks.js): one for completing each of these numbers of levels
+  // (22 in all; the short 10-level steps reward reaching 300, 400 and 500).
+  // They unlock the extra color schemes (1 each) and perks: 12 + 10 = 22.
+  TOKEN_LEVELS: [
+    10, 20, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490, 500,
+  ],
+  // Typed into the Player ID box in Options: debug mode on/off (1000 theme
+  // tokens for testing). Not 10 digits, so it can never be a real player ID.
+  DEBUG_CODE: '8675309',
+
   // Bonus points for a free hint: 10 on a level not won yet (restarts too),
   // 15 when replaying a level that's already been won.
   POINTS_PER_FREE_HINT: 10,
