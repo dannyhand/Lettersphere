@@ -439,6 +439,175 @@
   transform: translateX(var(--x0));
 }
 
+/* ---------- Ringworld ---------- */
+.bx-sun {
+  width: 26vmin;
+  height: 26vmin;
+  margin: -13vmin 0 0 -13vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff 6%,
+    color-mix(in srgb, var(--accent-2) 70%, transparent) 16%,
+    color-mix(in srgb, var(--accent-2) 18%, transparent) 50%,
+    transparent
+  );
+}
+.bx-reticle > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bx-brackets {
+  inset: 3vmin;
+}
+.bx-brackets > svg {
+  display: block;
+}
+/* a faint line of light sweeping down the display */
+.bx-scan {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14vh;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--accent) 2.5%, transparent) 85%,
+    color-mix(in srgb, var(--accent) 12%, transparent) 99%,
+    transparent
+  );
+  animation: bx-scan var(--d) linear infinite;
+  will-change: transform;
+}
+@keyframes bx-scan {
+  from {
+    transform: translateY(-14vh);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+:root.reduce-motion #bg .bx-scan {
+  opacity: 0;
+}
+/* a faint band of the galaxy behind the stars */
+.bx-galaxy {
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 13%, transparent), transparent),
+    radial-gradient(40% 60% at 62% 50%, color-mix(in srgb, var(--accent-2) 6%, transparent), transparent);
+}
+.bx-sun-core {
+  width: 2.4vmin;
+  height: 2.4vmin;
+  margin: -1.2vmin 0 0 -1.2vmin;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 2vmin #fff,
+    0 0 5vmin var(--accent-2);
+}
+/* the sun's glare: a long thin streak along the horizon */
+.bx-glare {
+  width: 110vmin;
+  height: 0.5vmin;
+  margin: -0.25vmin 0 0 -55vmin;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent-2) 45%, transparent) 35%,
+    #fff 50%,
+    color-mix(in srgb, var(--accent-2) 45%, transparent) 65%,
+    transparent
+  );
+  opacity: 0.8;
+}
+/* a ship crossing high up, then a long wait before the next pass */
+.bx-ship {
+  left: 0;
+  width: 12vmin;
+  height: 2.4vmin;
+  will-change: transform;
+  transform: translate(-20vmin, 0);
+  animation: bx-ship var(--d) linear var(--delay, 0s) infinite;
+}
+.bx-ship > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-ship {
+  0% {
+    transform: translate(-20vmin, 4vh) rotate(-3deg);
+  }
+  55%,
+  100% {
+    transform: translate(calc(100vw + 20vmin), -4vh) rotate(-3deg);
+  }
+}
+:root.reduce-motion #bg .bx-ship {
+  transform: translate(calc(var(--rs) * 100vw), 0) rotate(-3deg);
+}
+.bx-blip {
+  width: 1.2vmin;
+  height: 1.2vmin;
+  margin: -0.6vmin 0 0 -0.6vmin;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 1.2vmin var(--accent);
+}
+
+/* ---------- Temple ---------- */
+.bx-rose {
+  left: 50%;
+  top: 22%;
+  width: 78vmin;
+  height: 78vmin;
+  margin: -39vmin 0 0 -39vmin;
+  opacity: 0.42;
+}
+.bx-rose > svg,
+.bx-roundel > svg,
+.bx-lancet > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bx-roundel {
+  top: 12%;
+  opacity: 0.4;
+}
+/* tall pointed windows standing along the bottom */
+.bx-lancet {
+  opacity: 0.6;
+}
+.bx-lancet.bg-pulse {
+  opacity: 0;
+}
+@media (orientation: portrait) {
+  #bg .bx-lancet-inner {
+    display: none;
+  }
+  /* below the rose window, above the lancets */
+  #bg .bx-roundel {
+    top: 52%;
+  }
+}
+/* shafts of coloured light falling from the rose window */
+.bx-shaft {
+  left: 50%;
+  top: 22%;
+  height: 95vh;
+  transform-origin: 50% 0;
+  transform: rotate(var(--a));
+}
+.bx-mote {
+  width: 0.7vmin;
+  height: 0.7vmin;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 1vmin var(--accent);
+}
+
 /* ======================= win effects (EXTRA_WINS) ======================= */
 .bx-wiggle {
   width: 100%;
@@ -879,6 +1048,113 @@
   }
   100% {
     transform: rotate(var(--a));
+    opacity: 0;
+  }
+}
+
+/* Ringworld: the ring powers up, lights run along it, the horizon flares */
+.bx-ringpower path {
+  fill: color-mix(in srgb, var(--accent) 55%, #fff);
+}
+.bx-ringpower {
+  opacity: 0;
+  animation: bx-ringpower 3.6s ease-in-out both;
+}
+@keyframes bx-ringpower {
+  30%,
+  55% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bx-ringdot {
+  position: absolute;
+  width: 1.4vmin;
+  height: 1.4vmin;
+  margin: -0.7vmin 0 0 -0.7vmin;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 1.6vmin var(--accent);
+}
+.bx-ringdot-hot {
+  background: #fff;
+  box-shadow: 0 0 2.2vmin var(--accent-2);
+}
+.bx-flare {
+  left: 0;
+  right: 0;
+  height: 40vh;
+  margin-top: -24vh;
+  background: radial-gradient(
+    60% 55% at 82% 60%,
+    color-mix(in srgb, var(--accent-2) 55%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  animation: bx-flare 4s ease-in-out both;
+}
+@keyframes bx-flare {
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Temple: the windows light up, the rose blazes, shards of glass burst out */
+.bx-lancet-lit {
+  opacity: 0;
+  filter: brightness(1.9) saturate(1.3);
+  animation: bx-lancet-lit 3s ease-out var(--t) both;
+}
+@keyframes bx-lancet-lit {
+  20%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bx-rose-flash {
+  opacity: 0;
+  filter: saturate(1.4) brightness(1.4);
+  animation: bx-rose-flash 4s ease-in-out both;
+}
+@keyframes bx-rose-flash {
+  20%,
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bx-shard {
+  left: 50%;
+  top: 22%;
+  opacity: 0;
+  animation: bx-shard var(--d) cubic-bezier(0.2, 0.7, 0.4, 1) var(--t) both;
+}
+.bx-shard > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-shard {
+  0% {
+    transform: rotate(var(--a)) translateX(2vmin) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--far)) rotate(var(--spin));
     opacity: 0;
   }
 }

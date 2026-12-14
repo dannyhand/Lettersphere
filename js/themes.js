@@ -229,6 +229,19 @@ export const THEMES = [
     accent2: '#ffe08a',
     cellEmpty: '#54476a',
   }),
+  // twilight through stained glass: a rose window, lancet windows, falling light
+  theme('temple', 'Temple', 'semi', {
+    premium: true,
+    bg: '#1a1735',
+    surface: '#252046',
+    surface2: '#332c5b',
+    text: '#f1edff',
+    muted: '#a9a2d1',
+    accent: '#7fd8ff',
+    accentText: '#06202c',
+    accent2: '#ff9ee0',
+    cellEmpty: '#2a2450',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -336,6 +349,20 @@ export const THEMES = [
     accentText: '#0a1a05',
     accent2: '#ffb547',
     cellEmpty: '#17241c',
+  }),
+
+  // a ringworld rising from a dark planet's horizon, under a holographic display
+  theme('ringworld', 'Ringworld', 'dark', {
+    premium: true,
+    bg: '#050d16',
+    surface: '#0c1a26',
+    surface2: '#152838',
+    text: '#e2f3ff',
+    muted: '#86a1b5',
+    accent: '#2fd6e0',
+    accentText: '#021a1d',
+    accent2: '#ff9a3c',
+    cellEmpty: '#11222f',
   }),
 
   // ---------------- special ----------------
@@ -466,6 +493,8 @@ const THEME_CODES = {
   'neon-blue': '28',
   'neon-orange': '29',
   'neon-yellow': '30',
+  ringworld: '31',
+  temple: '32',
 };
 /** The theme's two-digit code ('00' if it has none). */
 export function themeCode(id) {

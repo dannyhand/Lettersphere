@@ -89,10 +89,11 @@ export const CONFIG = {
   MAX_NAME: 12,
 
   // Tokens (js/unlocks.js): one for completing each of these numbers of levels
-  // (22 in all; the short 10-level steps reward reaching 300, 400 and 500).
-  // They unlock the extra themes (1 each) and perks: 12 + 10 = 22.
+  // (24 in all; the short 10-level steps reward reaching 300, 400 and 500).
+  // They unlock the extra themes (1 each) and perks: 14 + 10 = 24.
   TOKEN_LEVELS: [
     10, 20, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490, 500,
+    530, 560,
   ],
   // Typed into the Player ID box in Options: debug mode on/off (1000 theme
   // tokens for testing). Not 10 digits, so it can never be a real player ID.
