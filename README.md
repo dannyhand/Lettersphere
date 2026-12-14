@@ -465,7 +465,8 @@ settings), on by default.
   player has finished a level or a Daily Puzzle. Offline, it waits until the
   game is back online.
 - **Moving devices:** Options shows a private **cloud code** like
-  `7K2Q-X9MB-RT4H` (Copy button). Typing it under "Load a save from another
+  `7K2Q-X9MB-RT4H`, hidden until tapped like the player ID (so it never shows
+  on a stream by accident; Copy works without showing it). Typing it under "Load a save from another
   device" on another phone, browser or the app shows whose save it is (name,
   level, stars, when and where it was saved) and, after a yes, replaces that
   device's progress with it, **player ID included**, so the leaderboard carries

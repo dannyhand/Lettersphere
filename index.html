@@ -563,7 +563,10 @@
                 Your cloud code. Type it on another device to carry on there; keep it private.
               </p>
               <div class="cloud-code-row">
-                <code class="cloud-code" id="cloud-code"></code>
+                <!-- hidden until tapped, like the player ID (so it doesn't show on a stream) -->
+                <button class="cloud-code hidden-code" id="cloud-code" aria-label="Show your cloud code">
+                  Tap to show
+                </button>
                 <button class="btn" id="btn-cloud-copy">Copy</button>
               </div>
               <div class="cloud-behind" id="cloud-behind" hidden>

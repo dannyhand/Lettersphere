@@ -2377,6 +2377,17 @@ svg.flame {
   text-align: center;
   user-select: all;
   white-space: nowrap;
+  border: 0;
+  cursor: pointer;
+}
+/* "Tap to show": quieter, in the body font */
+.cloud-code.hidden-code {
+  color: var(--muted);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: normal;
+  user-select: none;
 }
 .cloud-load {
   margin-top: 16px;
