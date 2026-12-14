@@ -10,7 +10,6 @@ const $ = (id) => document.getElementById(id);
 Levels.base = '../';
 Daily.base = '../';
 applyTheme(Settings.get('theme'));
-document.body.classList.toggle('no-shadows', !Settings.get('shadows'));
 
 const board = new Board($('board'), document.querySelector('.sol-view .board-area'));
 let current = 0;

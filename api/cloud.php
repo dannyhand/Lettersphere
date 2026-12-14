@@ -21,6 +21,7 @@
 //     -> 404 when there's no save for that code
 //   { "action": "delete", "code": "7K2QX9MBRT4H" } -> { "ok": true }
 //
+// Saves nobody has updated for KEEP_DAYS are deleted (on the next save by anyone).
 // The code is made at random by the game (60 bits), and the database keeps
 // only a keyed hash of it: a copy of the database can't be used to find or
 // load anyone's save. Looking codes up is limited per address, so they can't
@@ -43,6 +44,7 @@ const MAX_DATA = 2000000; // characters of (base64) save data
 const PUT_LIMIT = 60; // saves per address per 10 minutes
 const GET_LIMIT = 20; // loads and deletes per address per 10 minutes (no guessing codes)
 const CODE = '/^[0-9A-HJKMNP-TV-Z]{12}$/'; // Crockford base32: no I, L, O or U
+const KEEP_DAYS = 730; // a save nobody has updated for 2 years is deleted (see privacy/)
 
 // ---------- helpers ----------
 function reply(int $status, array $body): void
@@ -83,7 +85,7 @@ function db(string $dir): PDO
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA busy_timeout = 5000');
     $pdo->exec('PRAGMA journal_mode = WAL');
-    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 1) {
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 2) {
         $pdo->exec('BEGIN IMMEDIATE');
         $pdo->exec(
             'CREATE TABLE IF NOT EXISTS saves (
@@ -100,7 +102,8 @@ function db(string $dir): PDO
                 t INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, kind, t);
-            PRAGMA user_version = 1;'
+            CREATE INDEX IF NOT EXISTS saves_updated ON saves (updated);
+            PRAGMA user_version = 2;'
         );
         $pdo->exec('COMMIT');
     }
@@ -168,6 +171,7 @@ try {
         $now = time();
         $pdo->exec('BEGIN IMMEDIATE');
         limit($pdo, $ip, 'put', PUT_LIMIT);
+        $pdo->prepare('DELETE FROM saves WHERE updated < ?')->execute([$now - KEEP_DAYS * 86400]);
         $q = $pdo->prepare('SELECT summary, progress, updated FROM saves WHERE code = ?');
         $q->execute([$key]);
         $old = $q->fetch();

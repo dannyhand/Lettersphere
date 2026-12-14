@@ -121,6 +121,8 @@ export const CONFIG = {
   LEADERBOARD_APP_URL: 'https://lettersphere.net/api/leaderboard.php',
   // ...and its cloud save (js/cloud.js)
   CLOUD_APP_URL: 'https://lettersphere.net/api/cloud.php',
+  // The privacy policy (privacy/index.html); the app opens the website's copy
+  PRIVACY_URL: 'https://lettersphere.net/privacy/',
 
   FEATURES: {
     audio: false, // js/audio.js — plays audio/*.wav

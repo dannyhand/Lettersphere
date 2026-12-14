@@ -470,6 +470,32 @@ as the leaderboard's (sharing its `secret`). The Android app calls
 `CONFIG.CLOUD_APP_URL` (`https://lettersphere.net/api/cloud.php`).
 `CONFIG.FEATURES.cloudSave` switches it off entirely.
 
+## Privacy
+
+The privacy policy is `privacy/index.html` (lettersphere.net/privacy/, shown in
+the player's theme), linked from the bottom of Options; the Android app opens
+the website's copy (`CONFIG.PRIVACY_URL`). Contact: Lettersphere@moist.biz.
+**Keep it in step with the code**: update it (and its date) when what's sent
+online changes. It says that cloud saves not updated for 2 years are deleted
+(`KEEP_DAYS` in `api/cloud.php`), rejected scores are kept 30 days, hashed IP
+addresses 10 minutes, and Apache's logs "a short time" (Debian's default
+`/etc/logrotate.d/apache2` keeps 14 days).
+
+Answers for Google Play's **Data safety** form:
+
+- Collects data: **yes**. Shares data with third parties: **no**. Encrypted in
+  transit: **yes** (HTTPS). Users can ask for deletion: **yes** (email, and
+  turning off cloud save deletes it).
+- **Personal info → Name**: collected, not shared, optional (the player name;
+  "Player" otherwise). Purpose: app functionality (the leaderboard).
+- **Personal info → User IDs**: collected, not shared, required (the random
+  player ID, stored hashed on the leaderboard; inside cloud saves). Purpose:
+  app functionality.
+- **App activity → Other actions** (gameplay: scores, times, progress):
+  collected, not shared. Purpose: app functionality (leaderboard, cloud save).
+- Nothing else: no location, contacts, device or advertising IDs, analytics or
+  crash reports. (IP addresses are only used, hashed, to limit request floods.)
+
 ## Server setup: leaderboard and cloud save (Debian + Apache, once)
 
 ```bash

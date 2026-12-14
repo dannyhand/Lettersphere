@@ -1359,6 +1359,7 @@ function renderOptions() {
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderCloud();
+  if (Native.isApp) $('privacy-link').href = CONFIG.PRIVACY_URL; // opens in the browser
   renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
