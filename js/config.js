@@ -66,10 +66,13 @@ export const CONFIG = {
     TIER_BASE_WORDS: 4,
     PER_EXTRA_LETTER: 0.08,
     // Bigger puzzles get extra time on top of that, per number of letters:
-    //   x LETTER_TIME[letters]. 5-6 letters +30%, 7 letters +90%, and 8-12
-    //   letters 3.5x what they had before v0.5 (+250%; that was +20% for 8
-    //   letters up to +40% for 12, so 1.2 x 3.5 = 4.2 ... 1.4 x 3.5 = 4.9).
-    LETTER_TIME: { 5: 1.3, 6: 1.3, 7: 1.9, 8: 4.2, 9: 4.375, 10: 4.55, 11: 4.725, 12: 4.9 },
+    //   x LETTER_TIME[letters]. 5-6 letters +30%, 7 letters +90%; 8-12 letters
+    //   are set so a typical (median) puzzle's 12 stars is under 3:00 (8),
+    //   3:30 (9), 4:45 (10), 6:20 (11) and 8:00 (12). Daily Puzzles (10
+    //   letters) use DAILY_TIME instead: 12 stars under 4:45 on a typical day.
+    //   Every other star time scales with it.
+    LETTER_TIME: { 5: 1.3, 6: 1.3, 7: 1.9, 8: 2.727, 9: 2.727, 10: 3.21, 11: 3.77, 12: 4.18 },
+    DAILY_TIME: 3.5,
   },
 
   // ---- Bonus word points ----
@@ -177,7 +180,7 @@ export function starTiers(level) {
   const factor =
     Math.max(1, words / S.TIER_BASE_WORDS) *
     (1 + S.PER_EXTRA_LETTER * Math.max(0, letters - 4)) *
-    (S.LETTER_TIME[letters] || 1);
+    (level?.daily ? S.DAILY_TIME : S.LETTER_TIME[letters] || 1);
   return S.TIME_TIERS.map((sec) => Math.max(5, Math.round((sec * factor) / 5) * 5) * 1000);
 }
 

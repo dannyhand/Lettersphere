@@ -144,7 +144,9 @@ word.
   with the level's own word count and letter count, so a challenge level gets
   the times of the tier it really belongs to. Bigger puzzles get extra time on
   top (`STARS.LETTER_TIME`): 5–6 letters ×1.3, 7 letters ×1.9, and 8–12 letters
-  ×4.2 to ×4.9 (3.5 times what they had before v0.5).
+  set so a typical puzzle's 12 stars is under 3:00 (8 letters), 3:30 (9), 4:45
+  (10), 6:20 (11) and 8:00 (12). Daily Puzzles use `STARS.DAILY_TIME`: 4:45 for
+  12 stars on a typical day. The other star times scale with it.
   Each hint then takes 1 star off. Scores show the
   tiers for every level.
 - The **timer** waits until the first word is played (swiped or typed, 2+
