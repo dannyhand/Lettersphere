@@ -9,15 +9,16 @@
 //     of 5+ letters inside it (catches "X_slur_X"), while shorter entries only
 //     match whole words so ordinary names like "Cassandra" aren't blocked.
 // The list itself is in name-filter-data.js (built by tools/build-name-filter.mjs).
-import { BLOCKED_B64 } from './name-filter-data.js';
+import { BLOCKED_B64, ALLOWED_NAMES } from './name-filter-data.js';
 
 const LEET = { 4: 'a', '@': 'a', 3: 'e', 1: 'i', '!': 'i', 0: 'o', 5: 's', $: 's', 7: 't', 8: 'b', 9: 'g' };
 
-// Ordinary words and names that only match a listed word once repeats are
-// squeezed ("bob" / "boob", "but" / "butt", "as", "con", "jugs"...): allowed when
-// written with single letters, still blocked when the letters are doubled.
-// (The same list is in api/leaderboard.php.)
-const ALLOW = new Set(['as', 'bob', 'bobs', 'but', 'buts', 'con', 'cons', 'domes', 'jugs', 'pon', 'x', 'bw']);
+// Real names (and ordinary words) allowed exactly as written even though a
+// blocked word hides in them: "Corina", "Mari Carmen", "Bob" (see
+// tools/name-allowed-names.txt). The leaderboard server reads the same list.
+let allow = null;
+const allowed = (letters) =>
+  (allow ||= new Set(ALLOWED_NAMES.map((n) => plain(n).replace(/[^a-z]/g, '')))).has(letters);
 
 /** Lower case, no accents, look-alikes mapped to letters (repeats kept). */
 function plain(s) {
@@ -57,10 +58,17 @@ export function isNameBlocked(name) {
   const { words, long, symbols } = load();
   if (symbols.some((sym) => String(name || '').includes(sym))) return true;
   const raw = plain(String(name || ''));
-  const squashed = squeeze(raw.replace(/[^a-z]/g, ''));
-  if (!squashed) return false;
-  if (words.has(squashed) && !ALLOW.has(raw.replace(/[^a-z]/g, ''))) return true;
-  const tokens = raw.split(/[^a-z]+/).filter((t) => t && !ALLOW.has(t));
+  const letters = raw.replace(/[^a-z]/g, '');
+  const squashed = squeeze(letters);
+  if (!squashed || allowed(letters)) return false;
+  if (words.has(squashed)) return true;
+  // drop allowed names, one word ("Corina") or two ("Mari Carmen")
+  const tokens = [];
+  for (const t of raw.split(/[^a-z]+/).filter(Boolean)) {
+    if (allowed(t)) continue;
+    if (tokens.length && allowed(tokens.at(-1) + t)) tokens.pop();
+    else tokens.push(t);
+  }
   if (tokens.some((t) => words.has(squeeze(t)))) return true;
   const rest = squeeze(tokens.join('')); // long words hidden across the name
   return long.some((t) => rest.includes(t));

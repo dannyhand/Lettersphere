@@ -190,11 +190,6 @@ function firstChars(string $s, int $n): string
     return preg_match('/^.{0,' . $n . '}/us', $s, $m) ? $m[0] : '';
 }
 
-// Ordinary words and names that only match a listed word once repeats are
-// squeezed ("bob" / "boob", "but" / "butt"...): allowed with single letters.
-// Same list as ALLOW in js/name-filter.js.
-const NAME_ALLOW = ['as', 'bob', 'bobs', 'but', 'buts', 'con', 'cons', 'domes', 'jugs', 'pon', 'x', 'bw'];
-
 function normaliseName(string $s, bool $squeeze = true): string
 {
     $s = lower($s);
@@ -216,9 +211,16 @@ function blockedTerms(): array
 {
     static $terms = null;
     if ($terms !== null) return $terms;
-    $terms = ['words' => [], 'long' => [], 'symbols' => []];
+    $terms = ['words' => [], 'long' => [], 'symbols' => [], 'allow' => []];
     $js = @file_get_contents(__DIR__ . '/../js/name-filter-data.js');
     if ($js === false || !preg_match("/BLOCKED_B64\s*=\s*'([^']*)'/", $js, $m)) return $terms;
+    // real names allowed as written even though a blocked word hides in them
+    // (the strings of the list, however it's laid out)
+    if (preg_match('/ALLOWED_NAMES\s*=\s*\[(.*?)\]/s', $js, $al) && preg_match_all("/['\"]([^'\"]*)['\"]/", $al[1], $names)) {
+        foreach ($names[1] as $n) {
+            $terms['allow'][(string) preg_replace('/[^a-z]/', '', normaliseName((string) $n, false))] = true;
+        }
+    }
     foreach (explode("\n", (string) base64_decode($m[1])) as $raw) {
         if ($raw === '') continue;
         $t = normaliseName($raw);
@@ -243,9 +245,15 @@ function nameBlocked(string $name): bool
     $raw = normaliseName($name, false);
     $rawLetters = (string) preg_replace('/[^a-z]/', '', $raw);
     $squashed = squeezeRepeats($rawLetters);
-    if ($squashed === '') return false;
-    if (isset($terms['words'][$squashed]) && !in_array($rawLetters, NAME_ALLOW, true)) return true;
-    $tokens = array_filter(preg_split('/[^a-z]+/', $raw) ?: [], fn($t) => $t !== '' && !in_array($t, NAME_ALLOW, true));
+    if ($squashed === '' || isset($terms['allow'][$rawLetters])) return false;
+    if (isset($terms['words'][$squashed])) return true;
+    // drop allowed names, one word ("Corina") or two ("Mari Carmen")
+    $tokens = [];
+    foreach (preg_split('/[^a-z]+/', $raw) ?: [] as $t) {
+        if ($t === '' || isset($terms['allow'][$t])) continue;
+        if ($tokens && isset($terms['allow'][end($tokens) . $t])) array_pop($tokens);
+        else $tokens[] = $t;
+    }
     foreach ($tokens as $token) {
         if (isset($terms['words'][squeezeRepeats($token)])) return true;
     }
