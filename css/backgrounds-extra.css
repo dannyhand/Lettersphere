@@ -422,22 +422,21 @@
 
 /* Reduced motion: everything stays still; drifting things are spread out
    (each at its own resting point) instead of bunched at the start line. */
-@media (prefers-reduced-motion: reduce) {
-  #bg .bx-fall {
-    transform: translateY(calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5)));
-  }
-  #bg .bx-flash {
-    opacity: 0;
-  }
-  #bg .bx-bar {
-    transform: scaleY(calc(0.15 + var(--rs, 0.5) * 0.6));
-  }
-  #bg .bx-beam {
-    transform: rotate(var(--a0));
-  }
-  #bg .bx-trail {
-    transform: translateX(var(--x0));
-  }
+/* (the device setting or the Options switch: see js/motion.js) */
+:root.reduce-motion #bg .bx-fall {
+  transform: translateY(calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5)));
+}
+:root.reduce-motion #bg .bx-flash {
+  opacity: 0;
+}
+:root.reduce-motion #bg .bx-bar {
+  transform: scaleY(calc(0.15 + var(--rs, 0.5) * 0.6));
+}
+:root.reduce-motion #bg .bx-beam {
+  transform: rotate(var(--a0));
+}
+:root.reduce-motion #bg .bx-trail {
+  transform: translateX(var(--x0));
 }
 
 /* ======================= win effects (EXTRA_WINS) ======================= */

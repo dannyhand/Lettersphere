@@ -462,17 +462,24 @@
             <div id="perk-list"></div>
             <button class="btn btn-danger" id="btn-refund" hidden>Refund all tokens</button>
           </div>
-          <div class="card">
+          <div class="card" id="opt-switches">
             <label class="switch-row">
               <span
-                >Animated background
-                <small class="switch-note" id="opt-bg-note" hidden>None for this color scheme</small></span
+                >Reduce motion
+                <small class="switch-note" id="opt-motion-note"
+                  >The background stays still; no win effects</small
+                ></span
               >
-              <input type="checkbox" id="opt-bg" class="switch" />
+              <input type="checkbox" id="opt-motion" class="switch" />
             </label>
             <label class="switch-row">
-              <span>Shadows</span>
-              <input type="checkbox" id="opt-shadows" class="switch" />
+              <span
+                >Left-handed layout
+                <small class="switch-note"
+                  >Hint button on the left, shuffle and bonus words on the right</small
+                ></span
+              >
+              <input type="checkbox" id="opt-lefty" class="switch" />
             </label>
             <label class="switch-row" id="opt-vibration-row" hidden>
               <span>Vibration</span>

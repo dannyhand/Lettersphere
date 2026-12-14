@@ -16,6 +16,7 @@ import { Native } from './native.js';
 import { checkForUpdate } from './updates.js';
 import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
+import { Motion } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = [
@@ -570,7 +571,11 @@ function show(name) {
   })[name]?.();
 }
 
-window.addEventListener('hashchange', () => show(location.hash.replace('#/', '')));
+window.addEventListener('hashchange', () => {
+  // the browser's Back (or a link) while an "Are you sure?" box is open: that's a no
+  if (!$('confirm-overlay').hidden) $('confirm-no').click();
+  show(location.hash.replace('#/', ''));
+});
 
 // Use pointerdown-fast buttons: everything is a plain click, no delays.
 document.addEventListener('click', (e) => {
@@ -1314,15 +1319,17 @@ function renderOptions() {
       if (t.id === previewing) groups.insertBefore(previewBar(t), grid.nextSibling);
     }
   }
-  const hasBg = Background.has(getTheme(current).id);
-  $('opt-bg').checked = Settings.get('backgrounds') !== false;
-  $('opt-bg').disabled = !hasBg; // High contrast and Monochrome have none
-  $('opt-bg-note').hidden = hasBg;
-  $('opt-shadows').checked = Settings.get('shadows');
   $('opt-vibration-row').hidden = !Native.canVibrate;
   $('opt-vibration').checked = Settings.get('vibration') !== false;
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
+  // reduce motion: when the device asks for it, the switch shows on and can't be turned off here
+  $('opt-motion').checked = Motion.reduced;
+  $('opt-motion').disabled = Motion.system;
+  $('opt-motion-note').textContent = Motion.system
+    ? "On in your device's accessibility settings"
+    : 'The background stays still; no win effects';
+  $('opt-lefty').checked = Settings.get('leftHanded') === true;
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderUnlock();
@@ -1530,17 +1537,43 @@ $('player-id').addEventListener('keydown', (e) => e.key === 'Enter' && e.target.
 /** Draw (or clear) the animated background for the current theme. */
 function drawBackground() {
   const theme = getTheme(shownTheme()).id; // same fallback as applyTheme
-  Background.render(theme, Settings.get('backgrounds') !== false);
+  Background.render(theme, true); // always on (High contrast and Monochrome have none)
 }
-$('opt-bg').addEventListener('change', (e) => {
-  Settings.set('backgrounds', e.target.checked);
+/** Reduce motion changed (Options or the device): restyle and redraw the background. */
+function motionChanged() {
+  Motion.apply();
+  previewWinEffect(null); // cancel a theme's win-effect preview
+  $('bg').removeAttribute('data-bg'); // redraw: some backgrounds start script animations
   drawBackground();
-  if (!e.target.checked) previewWinEffect(null); // stops a preview, cards back to solid
+  if (document.querySelector('.screen[data-screen="options"].active')) renderOptions();
+}
+$('opt-motion').addEventListener('change', async (e) => {
+  const on = e.target.checked;
+  // turning it on asks first (turning it off doesn't)
+  if (
+    on &&
+    !(await confirmBox(
+      'Reduce motion?',
+      'The background will stay still and wins won’t play their effects. You can turn this back off any time.',
+      'Turn on'
+    ))
+  ) {
+    e.target.checked = false;
+    return;
+  }
+  Settings.set('reduceMotion', on);
+  motionChanged();
 });
-$('opt-shadows').addEventListener('change', (e) => {
-  Settings.set('shadows', e.target.checked);
-  document.body.classList.toggle('no-shadows', !e.target.checked);
+Motion.onSystemChange(motionChanged);
+$('opt-lefty').addEventListener('change', (e) => {
+  Settings.set('leftHanded', e.target.checked);
+  applyLayout();
 });
+/** Left-handed layout: mirrors the round buttons around the wheel (CSS). */
+function applyLayout() {
+  document.body.classList.toggle('left-handed', Settings.get('leftHanded') === true);
+}
+applyLayout();
 $('opt-sound').addEventListener('change', (e) => Settings.set('sound', e.target.checked));
 $('opt-vibration').addEventListener('change', (e) => {
   Settings.set('vibration', e.target.checked);
@@ -1721,7 +1754,6 @@ if (bootTokens) {
   );
 }
 playerId(); // make this device's player ID on first run
-document.body.classList.toggle('no-shadows', !Settings.get('shadows'));
 Sound.preload();
 Levels.init()
   .then(() => {

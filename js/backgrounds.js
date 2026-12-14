@@ -11,6 +11,7 @@
 // generator, so a theme always looks the same.
 
 import { seeded, fx, tint, el, timing, litWave, rings } from './bg-kit.js';
+import { Motion } from './motion.js';
 import { EXTRA_DESIGNS, EXTRA_WINS, EXTRA_SEEDS } from './backgrounds-extra.js';
 
 const NONE = new Set(['contrast', 'mono']);
@@ -747,7 +748,7 @@ export const Background = {
     // script animations once its elements exist
     const out = design(seeded(SEEDS[themeId] || 1));
     box.innerHTML = typeof out === 'string' ? out : out.html;
-    if (out.after && !matchMedia('(prefers-reduced-motion: reduce)').matches) out.after(box);
+    if (out.after && !Motion.reduced) out.after(box);
   },
 
   /** Play this theme's 4-second win effect (if it has one and backgrounds are showing). */
@@ -755,7 +756,7 @@ export const Background = {
     const box = document.getElementById('bg');
     const spec = WINS[themeId];
     if (!box || !spec || box.dataset.bg !== themeId) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (Motion.reduced) return;
     stopWin();
     const W = box.clientWidth;
     const H = box.clientHeight;
@@ -790,11 +791,7 @@ export const Background = {
   /** Would celebrate(themeId) play right now? (background on and showing, motion allowed) */
   canCelebrate(themeId) {
     const box = document.getElementById('bg');
-    return (
-      !!WINS[themeId] &&
-      box?.dataset.bg === themeId &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
+    return !!WINS[themeId] && box?.dataset.bg === themeId && !Motion.reduced;
   },
 
   /** Themes that have a background. */

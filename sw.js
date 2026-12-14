@@ -53,6 +53,7 @@ const SHELL = [
     'game',
     'leaderboard',
     'levels',
+    'motion',
     'name-filter',
     'name-filter-data',
     'native',
