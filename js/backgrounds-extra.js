@@ -231,9 +231,12 @@ export const EXTRA_DESIGNS = {
       {},
       `<svg viewBox="0 0 1000 400" preserveAspectRatio="none"><g style="stroke:#fff;stroke-opacity:.35;stroke-width:1;stroke-linejoin:round">${ice}</g></svg>`
     );
+    // the glint over the ice fades in from above (no hard top edge)
     h += el('bg-sweep', {
       '--d': '14s',
-      top: '55%',
+      top: '45%',
+      '-webkit-mask-image': 'linear-gradient(transparent, #000 40%)',
+      'mask-image': 'linear-gradient(transparent, #000 40%)',
       background: `linear-gradient(100deg, transparent 20%, ${tint('accent', 12)}, rgba(255,255,255,.35), transparent 80%)`,
     });
     for (let i = 0; i < 12; i++) {
@@ -336,7 +339,7 @@ export const EXTRA_DESIGNS = {
   aurora(r) {
     let stars = '';
     for (let i = 0; i < 90; i++) {
-      stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 650)}" r="${fx(between(r, 0.6, 1.6))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.15, 0.5))}"/>`;
+      stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 650)}" r="${fx(between(r, 0.6, 1.6))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.25, 0.7))}"/>`;
     }
     let h = `<svg class="bg-full" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${stars}</svg>`;
     for (let i = 0; i < 8; i++) {
@@ -477,7 +480,7 @@ export const EXTRA_DESIGNS = {
   cosmos(r) {
     let stars = '';
     for (let i = 0; i < 170; i++) {
-      stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 1000)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.12, 0.55))}"/>`;
+      stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 1000)}" r="${fx(between(r, 0.5, 1.6))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.25, 0.75))}"/>`;
     }
     let h = el(
       'bg-drift',
@@ -497,9 +500,9 @@ export const EXTRA_DESIGNS = {
         ...timing(r, 30, 50),
       });
     h +=
-      nebula(-20, 50, 110, 'accent', 22) +
-      nebula(40, -10, 90, 'accent-2', 10) +
-      nebula(20, 20, 70, 'accent', 12);
+      nebula(-20, 50, 110, 'accent', 30) +
+      nebula(40, -10, 90, 'accent-2', 17) +
+      nebula(20, 20, 70, 'accent', 18);
     for (let i = 0; i < 14; i++) {
       h += el('bg-shape bg-twinkle', {
         left: `${fx(r() * 100)}%`,
@@ -816,13 +819,13 @@ function auroraCurtains(r, n, glow, tops = [2, 22]) {
       'bx-curtain',
       {
         top: `${fx(tops[0] + ((tops[1] - tops[0]) * (i + r() * 0.6)) / n)}%`,
-        opacity: fx(Math.min(1, (between(r, 0.45, 0.7) + (i === 0 ? 0.15 : 0)) * (glow > 1 ? 1.6 : 1))),
+        opacity: fx(Math.min(1, (between(r, 0.6, 0.85) + (i === 0 ? 0.15 : 0)) * (glow > 1 ? 1.6 : 1))),
         ...timing(r, 7, 12),
       },
       el(
         'bx-slide',
         { '--d': `${fx(between(r, 70, 120))}s`, '--delay': `${fx(-r() * 100)}s` },
-        `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${other})" stop-opacity="0"/><stop offset=".3" stop-color="var(--${other})" stop-opacity=".16"/><stop offset=".72" stop-color="var(--${c})" stop-opacity=".38"/><stop offset=".9" stop-color="var(--${c})" stop-opacity=".6"/><stop offset="1" stop-color="var(--${c})" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><path d="${ribbon}"/></clipPath></defs><g clip-path="url(#${id}c)"><path d="${ribbon}" fill="url(#${id})"/>${rays}</g></svg>`
+        `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${other})" stop-opacity="0"/><stop offset=".3" stop-color="var(--${other})" stop-opacity=".24"/><stop offset=".72" stop-color="var(--${c})" stop-opacity=".55"/><stop offset=".9" stop-color="var(--${c})" stop-opacity=".82"/><stop offset="1" stop-color="var(--${c})" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><path d="${ribbon}"/></clipPath></defs><g clip-path="url(#${id}c)"><path d="${ribbon}" fill="url(#${id})"/>${rays}</g></svg>`
       )
     );
   }
@@ -1102,7 +1105,8 @@ export const EXTRA_WINS = {
         // on screen (with room for the few degrees it turns during the effect)?
         const sx = cx + Math.cos(a + turn) * Rs * q;
         const sy = cy + Math.sin(a + turn) * Rs * q;
-        if (sx > -60 && sy > -60 && sx < W + 60 && sy < H + 60) tiles.push(['bx-seed', x, y, q]);
+        if (sx > -60 && sy > -60 && sx < W + 60 && sy < H + 60)
+          tiles.push([k % 4 === 1 ? 'bx-seed' : 'bx-seed bx-seed-b', x, y, q]);
       }
       return (
         el('bx-sunburst', {

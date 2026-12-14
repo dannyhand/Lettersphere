@@ -778,6 +778,10 @@
 :root[data-premium] {
   --veil: 45%;
 }
+:root[data-theme='aurora'],
+:root[data-theme='cosmos'] {
+  --veil: 30%; /* night skies: let more of them through */
+}
 body.bg-on .board {
   position: relative;
 }

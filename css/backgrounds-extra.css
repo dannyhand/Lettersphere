@@ -190,7 +190,7 @@
   height: 34vmin;
   margin: -17vmin 0 0 -17vmin;
   transform: rotate(32deg) scaleY(0.4);
-  opacity: 0.55;
+  opacity: 0.75;
 }
 
 /* ---------- Deep Sea ---------- */
@@ -562,8 +562,10 @@
   height: 2.4vmin;
   margin: -1.2vmin 0 0 -1.2vmin;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 15%, var(--accent-2) 55%);
-  box-shadow: 0 0 1.6vmin var(--accent-2);
+  background: var(--accent); /* flat: golden seeds, some a deeper amber */
+}
+.bx-seed.bx-seed-b {
+  background: color-mix(in srgb, var(--accent) 72%, var(--text));
 }
 .bx-sunburst {
   border-radius: 50%;
