@@ -124,49 +124,187 @@ function bolt(r, x, len) {
   return d;
 }
 
-/** A stained-glass rose window (viewBox -100..100): petals of coloured glass in dark leading. */
+// Stained glass (Crystal Sky). Colours come from the theme, mixed for more hues.
+const GLASS = {
+  cyan: 'var(--accent)',
+  pink: 'var(--accent-2)',
+  violet: 'color-mix(in srgb, var(--accent) 45%, var(--accent-2))',
+  rose: 'color-mix(in srgb, var(--accent-2) 55%, var(--text))',
+  ice: 'color-mix(in srgb, var(--accent) 45%, var(--text))',
+  pale: 'var(--text)',
+};
+const LEAD = 'stroke:var(--bg);stroke-linejoin:round';
+const pane = (d, c, o) =>
+  `<path d="${d}" style="fill:${GLASS[c]};fill-opacity:${o};${LEAD};stroke-width:2"/>`;
+let glassIds = 0; // ids for clip paths, unique on the page
+
+/** A stained-glass rose window (viewBox -100..100): rings of coloured glass in dark leading. */
 function roseWindow() {
-  const lead = 'stroke:var(--bg);stroke-width:2.4;stroke-linejoin:round';
-  const glass = ['accent', 'accent-2', 'text'];
-  let g =
-    '<circle r="96" style="fill:var(--surface-2);fill-opacity:.35;stroke:var(--accent);stroke-width:2;stroke-opacity:.5"/>';
+  let g = `<circle r="96" style="fill:var(--surface-2);fill-opacity:.4;stroke:var(--accent);stroke-width:2;stroke-opacity:.5"/>`;
+  // the outer ring of small lobes
+  for (let k = 0; k < 24; k++) {
+    g += `<circle cy="-86" r="7" transform="rotate(${k * 15 + 7.5})" style="fill:${GLASS[k % 2 ? 'rose' : 'ice']};fill-opacity:.5;${LEAD};stroke-width:2"/>`;
+  }
+  // twelve pointed petals, each split down the middle with a jewel in it
   for (let k = 0; k < 12; k++) {
     const a = k * 30;
-    const c = glass[k % 2];
-    // a pointed petal from the middle ring out to the rim
-    g += `<path d="M0-34C14-48 16-70 0-92-16-70-14-48 0-34Z" transform="rotate(${a})" style="fill:var(--${c});fill-opacity:.42;${lead}"/>`;
-    g += `<circle cy="-82" r="6" transform="rotate(${a + 15})" style="fill:var(--${glass[(k + 1) % 3]});fill-opacity:.4;${lead}"/>`;
+    const [c1, c2] = k % 2 ? ['pink', 'rose'] : ['cyan', 'ice'];
+    g += `<g transform="rotate(${a})">`;
+    g += pane('M0-36C13-46 15-62 0-78V-36Z', c1, 0.5);
+    g += pane('M0-36C-13-46-15-62 0-78V-36Z', c2, 0.45);
+    g += pane('M0-52a5 5 0 1 0 0.01 0Z', k % 2 ? 'violet' : 'pink', 0.7);
+    g += '</g>';
+    // small trefoils between the petals
+    g += `<circle cy="-70" r="4.5" transform="rotate(${a + 15})" style="fill:${GLASS.violet};fill-opacity:.55;${LEAD};stroke-width:1.6"/>`;
   }
-  for (let k = 0; k < 8; k++) {
-    g += `<path d="M0-8L9-30-9-30Z" transform="rotate(${k * 45})" style="fill:var(--${k % 2 ? 'accent-2' : 'accent'});fill-opacity:.5;${lead}"/>`;
+  // the inner ring: little pointed arches
+  for (let k = 0; k < 12; k++) {
+    g += `<g transform="rotate(${k * 30 + 15})">${pane('M-6-14V-24C-6-30-2-33 0-35 2-33 6-30 6-24V-14Z', k % 2 ? 'violet' : 'cyan', 0.55)}</g>`;
   }
-  g += `<circle r="9" style="fill:var(--accent-2);fill-opacity:.55;${lead}"/>`;
-  g += `<circle r="34" style="fill:none;${lead}"/><circle r="96" style="fill:none;${lead}"/>`;
+  // the rosette in the middle
+  for (let k = 0; k < 6; k++) {
+    g += `<g transform="rotate(${k * 60})">${pane('M0-3C5-5 6-11 0-13-6-11-5-5 0-3Z', k % 2 ? 'pink' : 'rose', 0.65)}</g>`;
+  }
+  g += `<circle r="3.5" style="fill:${GLASS.pale};fill-opacity:.7;${LEAD};stroke-width:1.6"/>`;
+  g += `<circle r="36" style="fill:none;${LEAD};stroke-width:3"/><circle r="79" style="fill:none;${LEAD};stroke-width:2.5"/><circle r="96" style="fill:none;${LEAD};stroke-width:3"/>`;
   return g;
 }
 
-/** A floating crystal, leaning `tilt` degrees: two lit faces and a bright edge. */
-function crystal(c, tilt = 0) {
+/** A small quatrefoil roundel (viewBox -50..50). */
+function roundel() {
+  let g = `<circle r="46" style="fill:var(--surface-2);fill-opacity:.45;${LEAD};stroke-width:3"/>`;
+  for (let k = 0; k < 8; k++) {
+    g += `<circle cy="-38" r="6" transform="rotate(${k * 45 + 22.5})" style="fill:${GLASS[k % 2 ? 'pink' : 'cyan']};fill-opacity:.5;${LEAD};stroke-width:2"/>`;
+  }
+  for (let k = 0; k < 4; k++) {
+    g += `<circle cy="-15" r="14" transform="rotate(${k * 90})" style="fill:${GLASS[k % 2 ? 'violet' : 'ice']};fill-opacity:.5;${LEAD};stroke-width:2.2"/>`;
+  }
+  g += `<circle r="9" style="fill:${GLASS.rose};fill-opacity:.65;${LEAD};stroke-width:2.2"/>`;
+  return g;
+}
+
+/**
+ * Where the lancet windows stand: two tall ones at the edges and, on wide
+ * screens, two shorter ones inside them (CSS hides those in portrait).
+ */
+function lancets() {
+  const list = [];
+  for (const [x, w, inner] of [
+    [6, 22, false],
+    [94, 22, false],
+    [21, 16, true],
+    [79, 16, true],
+  ]) {
+    list.push({
+      inner,
+      box: {
+        left: `calc(${x}% - ${w / 2}vmin)`,
+        bottom: '-3vmin',
+        width: `${w}vmin`,
+        height: `${w * 3.2}vmin`,
+      },
+    });
+  }
+  return list;
+}
+
+// A lancet window, viewBox 0 0 100 320: an equilateral pointed arch holding
+// two lights under a roundel. Each light is a lattice of diamond panes with
+// three medallions of coloured glass.
+const LANCET = 'M0 320V90A100 100 0 0 1 50 3.4 100 100 0 0 1 100 90V320Z';
+const light = (x) => `M${x} 320V122A36 36 0 0 1 ${x + 18} 90.8 36 36 0 0 1 ${x + 36} 122V320Z`;
+
+/** Colours for each pane of a lancet, chosen once per window. */
+function seededPanes(r) {
+  const tint = r() < 0.5 ? ['cyan', 'pink'] : ['pink', 'cyan'];
+  return { tint, sprinkle: Array.from({ length: 400 }, () => r()) };
+}
+
+function lancetSvg({ tint, sprinkle }) {
+  const id = `bx-light${++glassIds}`;
+  const groups = {}; // colour -> path data, so each colour is one path
+  const add = (c, d) => (groups[c] = (groups[c] || '') + d);
+  let lattice = '';
+  let rings = '';
+  let n = 0;
+  for (const [k, x0] of [
+    [0, 10],
+    [1, 54],
+  ]) {
+    const cx = x0 + 18;
+    const medallions = [150, 210, 270].map((y, m) => ({ y, c: tint[(m + k) % 2] }));
+    for (let row = 0; row < 30; row++) {
+      const y = 86 + row * 8;
+      for (let col = -1; col < 4; col++) {
+        const x = x0 + col * 12 + (row % 2 ? 6 : 0);
+        const s = sprinkle[n++ % sprinkle.length];
+        const med = medallions.find((md) => Math.hypot(x - cx, y - md.y) < 15);
+        let c;
+        if (med) c = Math.hypot(x - cx, y - med.y) < 7 ? 'pale' : med.c;
+        else if (s < 0.12) c = 'violet';
+        else if (s < 0.2) c = 'rose';
+        else if (s < 0.28) c = 'ice';
+        else c = 'grey';
+        add(c, `M${x} ${y - 8}L${x + 6} ${y} ${x} ${y + 8} ${x - 6} ${y}Z`);
+      }
+    }
+    for (const md of medallions) rings += `<circle cx="${cx}" cy="${md.y}" r="15"/>`;
+    // the diamond lattice
+    // (the panes' edges run at 4:3, through every 16 units down the light's side)
+    for (let d = 14; d < 390; d += 16) lattice += `M${x0} ${d}l40 53.33M${x0} ${d}l40 -53.33`;
+  }
+  const op = { pale: 0.7, cyan: 0.6, pink: 0.6, violet: 0.5, rose: 0.5, ice: 0.45, grey: 0.16 };
+  let glass = '';
+  for (const [c, d] of Object.entries(groups)) {
+    glass += `<path d="${d}" style="fill:${c === 'grey' ? 'var(--muted)' : GLASS[c]};fill-opacity:${op[c]}"/>`;
+  }
   return (
-    `<svg viewBox="-14 -18 28 36"><g transform="rotate(${fx(tilt)})">` +
-    `<polygon points="0,-16 -7,-7 -6,9 0,16" style="fill:var(--${c});fill-opacity:.75"/>` +
-    `<polygon points="0,-16 7,-7 6,9 0,16" style="fill:var(--${c});fill-opacity:.38"/>` +
-    '<polygon points="0,-16 -7,-7 0,-4 7,-7" style="fill:var(--text);fill-opacity:.35"/>' +
-    '<path d="M0-16V16" style="stroke:var(--text);stroke-width:.6;stroke-opacity:.7"/>' +
-    '</g></svg>'
+    `<svg viewBox="0 0 100 320" preserveAspectRatio="none"><defs><clipPath id="${id}"><path d="${light(10)}${light(54)}"/></clipPath></defs>` +
+    `<path d="${LANCET}" style="fill:var(--surface-2);fill-opacity:.55"/>` +
+    `<g clip-path="url(#${id})">${glass}` +
+    `<path d="${lattice}" style="fill:none;stroke:var(--bg);stroke-width:1.3;stroke-opacity:.85"/>` +
+    `<g style="fill:none;stroke:var(--bg);stroke-width:2">${rings}</g></g>` +
+    // the roundel in the head: a quatrefoil
+    '<g transform="translate(50 52)">' +
+    `<circle r="20" style="fill:${GLASS.violet};fill-opacity:.35;${LEAD};stroke-width:2.5"/>` +
+    [0, 90, 180, 270]
+      .map(
+        (a, i) =>
+          `<circle cy="-9" r="8" transform="rotate(${a})" style="fill:${GLASS[i % 2 ? tint[1] : tint[0]]};fill-opacity:.6;${LEAD};stroke-width:2"/>`
+      )
+      .join('') +
+    `<circle r="4" style="fill:${GLASS.pale};fill-opacity:.7;${LEAD};stroke-width:1.5"/></g>` +
+    // the stone: lights, mullion and arch
+    `<path d="${light(10)}${light(54)}" style="fill:none;stroke:var(--bg);stroke-width:3.5"/>` +
+    `<path d="${LANCET}" style="fill:none;stroke:var(--surface-2);stroke-width:5"/>` +
+    `<path d="${LANCET}" style="fill:none;stroke:var(--accent);stroke-width:1;stroke-opacity:.45"/>` +
+    '</svg>'
   );
 }
 
-/** An airship in silhouette, lights in its gondola. */
-const AIRSHIP =
-  '<svg viewBox="-40 -20 80 40">' +
-  '<ellipse cx="0" cy="-6" rx="30" ry="10" style="fill:var(--surface-2)"/>' +
-  '<path d="M-24-6H24" style="stroke:var(--muted);stroke-width:.8;stroke-opacity:.5"/>' +
-  '<polygon points="-27,-6 -37,-15 -34,-6 -37,3" style="fill:var(--surface-2)"/>' +
-  '<path d="M-10 3L-7 11M10 3L7 11" style="stroke:var(--muted);stroke-width:.8"/>' +
-  '<rect x="-9" y="10" width="18" height="5" rx="1.5" style="fill:var(--surface-2)"/>' +
-  '<circle cx="-4" cy="12.5" r="1" style="fill:var(--accent-2)"/><circle cx="0" cy="12.5" r="1" style="fill:var(--accent-2)"/><circle cx="4" cy="12.5" r="1" style="fill:var(--accent-2)"/>' +
-  '</svg>';
+/** Light glowing through a lancet's two lights and roundel (for the pulse and the win). */
+function lancetGlow(c, o) {
+  return (
+    `<svg viewBox="0 0 100 320" preserveAspectRatio="none"><g style="fill:${c};fill-opacity:${o}">` +
+    `<path d="${light(10)}${light(54)}"/><circle cx="50" cy="52" r="20"/></g></svg>`
+  );
+}
+const LANCET_GLOW = lancetGlow(GLASS.ice, 0.22);
+
+/** A shard of coloured glass with its leading, for the win (viewBox -10..10). */
+function glassShard(r, c) {
+  const n = 3 + Math.floor(r() * 2);
+  const pts = [];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + between(r, -0.4, 0.4);
+    const d = between(r, 5, 9.5);
+    pts.push(`${fx(Math.cos(a) * d)},${fx(Math.sin(a) * d * 1.3)}`);
+  }
+  return (
+    `<svg viewBox="-10 -13 20 26"><polygon points="${pts.join(' ')}" style="fill:${GLASS[c]};fill-opacity:.85;${LEAD};stroke-width:1.4"/>` +
+    `<polyline points="${pts[0]} ${pts[1]}" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:.8"/></svg>`
+  );
+}
 
 // ---------------- designs ----------------
 
@@ -811,52 +949,218 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // A ringworld arcing up from the horizon of a dark planet, its sunlit side
-  // glowing, with a holographic display over it: turning reticles, corner
-  // brackets and a slow scan line.
+  // A ringworld rising from the horizon of a dark planet at sunrise: the
+  // inside of the ring is a ribbon of seas, lands and clouds, lit on the sun's
+  // side and dotted with lights on the night side. Over it a holographic
+  // display: a target locked on the ring, turning reticles, corner brackets, a
+  // range ladder and a slow scan line. Now and then a ship crosses.
   ringworld(r) {
     const W = window.innerWidth;
     const H = window.innerHeight;
     const M = Math.min(W, H);
-    // the ring: an ellipse leaning a little, its lower half behind the planet
-    const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
-    layout.ring = ring;
-    const planetR = Math.max(W, H) * 1.6;
     const horizon = H * 0.82; // top of the planet
+    const planetR = Math.max(W, H) * 1.6;
+    const pcx = W / 2;
+    const pcy = horizon + planetR;
+    const limbY = (x) => pcy - Math.sqrt(Math.max(planetR * planetR - (x - pcx) ** 2, 0));
+    const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
+    const sun = { x: W * 0.82, y: limbY(W * 0.82) - 2 };
+    layout.ring = ring;
     layout.horizon = horizon;
-    let stars = '';
-    for (let i = 0; i < 140; i++) {
-      stars += `<circle cx="${fx(r() * W)}" cy="${fx(r() * horizon)}" r="${fx(between(r, 0.5, 1.4))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.2, 0.7))}"/>`;
+    layout.sun = sun;
+    layout.planet = { x: pcx, y: pcy, r: planetR };
+    const cos = Math.cos((ring.rot * Math.PI) / 180);
+    const sin = Math.sin((ring.rot * Math.PI) / 180);
+    // a point on the ring's rim (a = 0 right, PI/2 top), moved `off` px inwards
+    const at = (a, off = 0) => {
+      let nx = Math.cos(a) / ring.rx;
+      let ny = -Math.sin(a) / ring.ry;
+      const nl = Math.hypot(nx, ny);
+      nx /= nl;
+      ny /= nl;
+      const x = ring.rx * Math.cos(a) - nx * off;
+      const y = -ring.ry * Math.sin(a) - ny * off;
+      return [ring.cx + x * cos - y * sin, ring.cy + x * sin + y * cos];
+    };
+    // the ribbon is narrow far away at the top and widens as it comes towards us
+    const width = (a) => M * (0.042 + 0.11 * Math.pow(1 - Math.sin(a), 1.3));
+    const N = 180;
+    const A0 = -0.03 * Math.PI; // (the legs end off-screen: further round, they would come back into view)
+    const A1 = 1.03 * Math.PI;
+    const angle = (i) => A0 + (i / N) * (A1 - A0);
+    const across = (i, f) => at(angle(i), width(angle(i)) * f);
+    const P = ([x, y]) => `${fx(x)} ${fx(y)}`;
+    // a strip of the ribbon from segment i0 to i1, between fractions f0 and f1 across
+    const strip = (i0, i1, f0, f1) => {
+      let d = `M${P(across(i0, f0))}`;
+      for (let i = i0 + 1; i <= i1; i++) d += `L${P(across(i, f0))}`;
+      for (let i = i1; i >= i0; i--) d += `L${P(across(i, f1))}`;
+      return d + 'Z';
+    };
+    const edge = (f) => {
+      let d = `M${P(across(0, f))}`;
+      for (let i = 1; i <= N; i++) d += `L${P(across(i, f))}`;
+      return d;
+    };
+    // smooth noise along the ring, for continents
+    const smooth = (step) => {
+      const knots = Array.from({ length: Math.ceil(N / step) + 2 }, () => r());
+      return (i) => {
+        const k = Math.floor(i / step);
+        const t = (1 - Math.cos(((i % step) / step) * Math.PI)) / 2;
+        return knots[k] * (1 - t) + knots[k + 1] * t;
+      };
+    };
+    // continents: wherever the noise rises past a level, land spreads across
+    // the ribbon (wider where it rises higher), its middle wandering; deserts
+    // lie inside the biggest ones
+    const big = smooth(16);
+    const wander = smooth(7);
+    const coast = smooth(3);
+    const shapes = (level, grow) => {
+      const span = (i) => {
+        const v = big(i) + (coast(i) - 0.5) * 0.12;
+        if (v <= level) return null;
+        const half = Math.min(((v - level) / (1 - level)) * grow, 0.48);
+        const mid = Math.min(Math.max(0.5 + (wander(i) - 0.5) * 0.5, half + 0.02), 0.98 - half);
+        return [mid - half, mid + half];
+      };
+      let d = '';
+      let run = [];
+      const flush = () => {
+        if (run.length > 1) {
+          d += `M${P(across(run[0][0], run[0][1]))}`;
+          for (const [i, lo] of run) d += `L${P(across(i, lo))}`;
+          for (let k = run.length - 1; k >= 0; k--) d += `L${P(across(run[k][0], run[k][2]))}`;
+          d += 'Z';
+        }
+        run = [];
+      };
+      for (let i = 0; i <= N; i++) {
+        const sp = span(i);
+        if (sp) run.push([i, sp[0], sp[1]]);
+        else flush();
+      }
+      flush();
+      return d;
+    };
+    const land = shapes(0.36, 1.5);
+    const desert = shapes(0.68, 1.1);
+    // clouds: thin streaks along the ribbon
+    let clouds = '';
+    for (let c = 0; c < 26; c++) {
+      const i0 = Math.floor(r() * (N - 12));
+      const len = 3 + Math.floor(r() * 9);
+      const f = between(r, 0.15, 0.85);
+      clouds += `M${P(across(i0, f))}`;
+      for (let i = i0 + 1; i <= i0 + len; i++) clouds += `L${P(across(i, f + Math.sin(i * 0.9) * 0.05))}`;
     }
-    const band = (w, o, c = 'url(#bx-ringlit)') =>
-      `<ellipse cx="0" cy="0" rx="${fx(ring.rx)}" ry="${fx(ring.ry)}" style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-opacity:${o}"/>`;
+    // ribs: the ring is built in sections
+    let ribs = '';
+    for (let i = 0; i <= N; i += 6) ribs += `M${P(across(i, 0))}L${P(across(i, 1))}`;
+    const ribbon = strip(0, N, 0, 1);
+    layout.ribbon = ribbon;
+    const mix = (a, b, p) => `color-mix(in srgb, var(--${a}) ${p}%, var(--${b}))`;
+    const sea = mix('accent', 'bg', 46);
+    const green = `color-mix(in srgb, ${mix('accent', 'accent-2', 55)} 80%, var(--bg))`;
+    const sand = `color-mix(in srgb, ${mix('accent-2', 'text', 60)} 75%, var(--bg))`;
+    const glow = (w, o) =>
+      `<ellipse cx="0" cy="0" rx="${fx(ring.rx)}" ry="${fx(ring.ry)}" transform="translate(${fx(ring.cx)} ${fx(ring.cy)}) rotate(${ring.rot})" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(w)};stroke-opacity:${o}"/>`;
     const ringSvg =
-      `<defs><linearGradient id="bx-ringlit" gradientUnits="userSpaceOnUse" x1="${fx(-ring.rx)}" y1="0" x2="${fx(ring.rx)}" y2="0">` +
-      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".25"/><stop offset=".55" stop-color="var(--accent)"/>' +
-      '<stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs>' +
-      `<g transform="translate(${fx(ring.cx)} ${fx(ring.cy)}) rotate(${ring.rot})">` +
-      band(M * 0.11, 0.1) + // the ring's inner surface: a wide ribbon of land
-      band(M * 0.05, 0.22) +
-      band(M * 0.016, 0.7) + // the bright rim
-      band(M * 0.003, 0.9, 'var(--text)') +
-      '</g>';
-    let h = screen(stars + ringSvg);
-    // the sun, just above the horizon on the right, and its glow on the ring
+      '<defs>' +
+      `<linearGradient id="bx-ringlit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${fx(W)}" y2="0">` +
+      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".3"/><stop offset=".55" stop-color="var(--accent)"/>' +
+      '<stop offset="1" stop-color="var(--accent-2)"/></linearGradient>' +
+      // the sun lights the right-hand side; the left is in shadow
+      `<linearGradient id="bx-daylight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${fx(W)}" y2="0">` +
+      '<stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/>' +
+      '<stop offset="1" stop-color="#fff"/></linearGradient>' +
+      `<mask id="bx-daymask" maskUnits="userSpaceOnUse" x="0" y="0" width="${fx(W)}" height="${fx(H)}"><rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-daylight)"/></mask>` +
+      '</defs>' +
+      glow(M * 0.16, 0.06) +
+      glow(M * 0.08, 0.1) +
+      '<g mask="url(#bx-daymask)">' +
+      `<path d="${ribbon}" style="fill:${sea}"/>` +
+      `<path d="${land}" style="fill:${green}"/>` +
+      `<path d="${desert}" style="fill:${sand}"/>` +
+      `<path d="${clouds}" style="fill:none;stroke:var(--text);stroke-opacity:.42;stroke-width:${fx(M * 0.006)};stroke-linecap:round;stroke-linejoin:round"/>` +
+      `<path d="${ribs}" style="stroke:var(--bg);stroke-opacity:.55;stroke-width:1"/>` +
+      '</g>' +
+      // the rim walls: the outer one catches the light
+      `<path d="${edge(1)}" style="fill:none;stroke:var(--bg);stroke-width:${fx(M * 0.005)}"/>` +
+      `<path d="${edge(1)}" style="fill:none;stroke:url(#bx-ringlit);stroke-width:1;stroke-opacity:.6"/>` +
+      `<path d="${edge(0)}" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(M * 0.008)}"/>` +
+      `<path d="${edge(0)}" style="fill:none;stroke:var(--text);stroke-width:${fx(M * 0.002)};stroke-opacity:.85"/>`;
+    // the sky: stars, thicker along a faint band of the galaxy
+    let stars = '';
+    for (let i = 0; i < 120; i++) {
+      stars += `<circle cx="${fx(r() * W)}" cy="${fx(r() * horizon)}" r="${fx(between(r, 0.5, 1.3))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.18, 0.6))}"/>`;
+    }
+    const band = (t) => [W * (-0.1 + t * 1.2), H * (0.05 + t * 0.5)];
+    for (let i = 0; i < 160; i++) {
+      const [x, y] = band(r());
+      const off = (r() + r() + r() - 1.5) * M * 0.12;
+      stars += `<circle cx="${fx(x + off * 0.45)}" cy="${fx(y - off)}" r="${fx(between(r, 0.4, 1))}" style="fill:var(--${i % 5 ? 'text' : 'accent'});fill-opacity:${fx(between(r, 0.15, 0.5))}"/>`;
+    }
+    const tilt = (Math.atan2(H * 0.5, W * 1.2) * 180) / Math.PI;
+    const [gx, gy] = band(0.5);
+    let h = el('bx-galaxy', {
+      left: `${fx(gx)}px`,
+      top: `${fx(gy)}px`,
+      width: `${fx(Math.hypot(W * 1.2, H * 0.5) * 1.1)}px`,
+      height: `${fx(M * 0.34)}px`,
+      transform: `translate(-50%, -50%) rotate(${fx(tilt)}deg)`,
+    });
+    h += screen(stars + ringSvg);
+    // lights on the night side of the ring
+    for (let i = 0; i < 14; i++) {
+      const k = Math.floor(between(r, 0.62, 0.95) * N);
+      const [x, y] = across(k, between(r, 0.15, 0.85));
+      if (x < 0 || y < 0 || y > horizon) continue;
+      h += el('bg-shape bg-twinkle', {
+        left: `${fx(x)}px`,
+        top: `${fx(y)}px`,
+        width: '0.6vmin',
+        height: '0.6vmin',
+        'border-radius': '50%',
+        background: `var(--${i % 3 ? 'accent-2' : 'text'})`,
+        ...timing(r, 2.5, 6),
+      });
+    }
+    // the planet: night below, a thin sunlit limb, bands of cloud, cities
+    let planet =
+      `<defs><radialGradient id="bx-air" gradientUnits="userSpaceOnUse" cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR + M * 0.08)}">` +
+      `<stop offset="${fx(planetR / (planetR + M * 0.08) - 0.002)}" stop-color="var(--accent-2)" stop-opacity=".5"/>` +
+      '<stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></radialGradient>' +
+      `<radialGradient id="bx-dawn" gradientUnits="userSpaceOnUse" cx="${fx(sun.x)}" cy="${fx(sun.y)}" r="${fx(Math.max(W, H) * 0.7)}" gradientTransform="translate(${fx(sun.x)} ${fx(sun.y)}) scale(1 .22) translate(${fx(-sun.x)} ${fx(-sun.y)})">` +
+      '<stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".06" stop-color="var(--accent-2)" stop-opacity=".75"/>' +
+      '<stop offset=".35" stop-color="var(--accent-2)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></radialGradient></defs>' +
+      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR + M * 0.08)}" style="fill:url(#bx-air)"/>` +
+      `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn)"/>` +
+      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR)}" style="fill:var(--bg)"/>`;
+    for (let k = 1; k <= 5; k++) {
+      planet += `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR - M * (0.012 * k * k + 0.01))}" style="fill:none;stroke:var(--surface-2);stroke-width:${fx(M * 0.006)};stroke-opacity:${fx(0.5 - k * 0.07)};stroke-dasharray:${fx(M * between(r, 0.2, 0.6))} ${fx(M * between(r, 0.05, 0.2))}"/>`;
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = r() * W;
+      const y = limbY(x) + M * 0.02 + r() * (H - limbY(x));
+      planet += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(between(r, 0.5, 1.2))}" style="fill:var(--accent-2);fill-opacity:${fx(between(r, 0.25, 0.6))}"/>`;
+    }
+    planet +=
+      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR)}" style="fill:none;stroke:var(--accent-2);stroke-width:1.5;stroke-opacity:.75"/>` +
+      // the edge of the day creeping over the limb near the sun
+      `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn);opacity:.3"/>`;
+    h += screen(planet);
+    // the sun coming up, and the streak of its glare
     h += el('bg-pulse bx-sun', {
-      left: `${fx(W * 0.82)}px`,
-      top: `${fx(horizon - M * 0.05)}px`,
+      left: `${fx(sun.x)}px`,
+      top: `${fx(sun.y)}px`,
       '--o': 0.95,
       '--d': '9s',
+      '--rs': 0.9,
     });
-    // the planet: a huge dark curve along the bottom with a glowing rim of air
-    h += screen(
-      `<defs><radialGradient id="bx-air" gradientUnits="userSpaceOnUse" cx="${fx(W / 2)}" cy="${fx(horizon + planetR)}" r="${fx(planetR + M * 0.08)}">` +
-        `<stop offset="${fx(planetR / (planetR + M * 0.08) - 0.002)}" stop-color="var(--accent-2)" stop-opacity=".55"/>` +
-        '<stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></radialGradient></defs>' +
-        `<circle cx="${fx(W / 2)}" cy="${fx(horizon + planetR)}" r="${fx(planetR + M * 0.08)}" style="fill:url(#bx-air)"/>` +
-        `<circle cx="${fx(W / 2)}" cy="${fx(horizon + planetR)}" r="${fx(planetR)}" style="fill:var(--bg)"/>` +
-        `<circle cx="${fx(W / 2)}" cy="${fx(horizon + planetR)}" r="${fx(planetR)}" style="fill:none;stroke:var(--accent-2);stroke-width:1.5;stroke-opacity:.7"/>`
-    );
+    h += el('bx-sun-core', { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` });
+    h += el('bx-glare', { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` });
     // a few stars twinkling
     for (let i = 0; i < 10; i++) {
       h += el('bg-shape bg-twinkle', {
@@ -869,8 +1173,48 @@ export const EXTRA_DESIGNS = {
         ...timing(r, 3, 7),
       });
     }
-    // the holographic display: reticles turning, brackets in the corners, a scan line
-    const reticle = (x, y, size, d, rev, o) =>
+    // a ship crossing now and then, high up
+    h += el(
+      'bx-ship',
+      { top: `${fx(between(r, 0.1, 0.2) * H)}px`, '--d': '46s', '--delay': '-30s', '--rs': 0.3 },
+      '<svg viewBox="-60 -8 80 16"><defs><linearGradient id="bx-trail" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".7"/></linearGradient></defs>' +
+        '<rect x="-58" y="-.7" width="46" height="1.4" rx=".7" style="fill:url(#bx-trail)"/>' +
+        '<circle cx="-11" r="2.2" style="fill:var(--accent);fill-opacity:.6"/><circle cx="-11" r="1" style="fill:#fff"/>' +
+        '<path d="M-12-3.2L4-1.6 16 0 4 1.6-12 3.2-9.5 0Z" style="fill:var(--surface-2);stroke:var(--muted);stroke-width:.5"/>' +
+        '<path d="M-6-3L-1-7 3-2ZM-6 3L-1 7 3 2Z" style="fill:var(--surface-2);stroke:var(--muted);stroke-width:.5"/>' +
+        '<circle cx="6" cy="0" r=".8" style="fill:var(--accent-2)"/></svg>'
+    );
+    // the display: a target locked on the ring, reading out
+    const HUD = 'stroke:var(--accent);fill:none';
+    const [tx, ty] = across(Math.round(N * 0.56), 0.5);
+    const box = { x: tx + M * 0.1, y: Math.max(ty - M * 0.2, M * 0.16) };
+    let bars = '';
+    for (let k = 0; k < 4; k++) {
+      bars += `<rect x="${fx(box.x + M * 0.012)}" y="${fx(box.y + M * (0.014 + k * 0.022))}" width="${fx(M * between(r, 0.05, 0.13))}" height="${fx(M * 0.007)}" style="fill:var(--accent);fill-opacity:${k ? 0.35 : 0.6}"/>`;
+    }
+    h += screen(
+      `<path d="M${fx(tx + M * 0.035)} ${fx(ty - M * 0.035)}L${fx(box.x)} ${fx(box.y + M * 0.05)}V${fx(box.y)}H${fx(box.x + M * 0.17)}" style="${HUD};stroke-width:1;stroke-opacity:.45"/>` +
+        `<path d="M${fx(box.x)} ${fx(box.y + M * 0.11)}H${fx(box.x + M * 0.17)}" style="${HUD};stroke-width:1;stroke-opacity:.25"/>` +
+        bars +
+        // a range ladder down the right-hand edge
+        (() => {
+          let d = '';
+          const x = W - M * 0.06;
+          for (let k = 0; k <= 24; k++) {
+            const y = H * (0.22 + k * 0.022);
+            d += `M${fx(x)} ${fx(y)}h${fx(k % 4 ? M * 0.012 : M * 0.026)}`;
+          }
+          return `<path d="${d}" style="${HUD};stroke-width:1;stroke-opacity:.3"/>`;
+        })()
+    );
+    h += el('bg-pulse bx-blip', {
+      left: `${fx(box.x + M * 0.17)}px`,
+      top: `${fx(box.y)}px`,
+      '--o': 1,
+      '--d': '1.6s',
+      '--rs': 0.6,
+    });
+    const reticle = (x, y, size, d, rev, o, lock) =>
       el(
         `bx-reticle ${rev ? 'bg-spin-rev' : 'bg-spin'}`,
         {
@@ -884,11 +1228,14 @@ export const EXTRA_DESIGNS = {
         },
         '<svg viewBox="-50 -50 100 100"><circle r="46" style="fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:22 6 4 6"/>' +
           '<circle r="36" style="fill:none;stroke:var(--accent);stroke-width:.8;stroke-dasharray:2 5"/>' +
+          (lock
+            ? '<path d="M-20-12V-20H-12M12-20H20V-12M20 12V20H12M-12 20H-20V12" style="fill:none;stroke:var(--accent-2);stroke-width:2.4"/>'
+            : '') +
           '<path d="M0-50V-40M0 40V50M-50 0H-40M40 0H50" style="stroke:var(--accent);stroke-width:1.6"/></svg>'
       );
-    h += reticle('16%', '18%', 26, '40s', false, 0.35);
-    h += reticle('86%', '30%', 16, '28s', true, 0.3);
-    h += reticle('70%', '64%', 11, '18s', false, 0.28);
+    h += reticle(`${fx(tx)}px`, `${fx(ty)}px`, 14, '16s', false, 0.55, true);
+    h += reticle('14%', '20%', 24, '40s', true, 0.3);
+    h += reticle('72%', '64%', 10, '22s', false, 0.25);
     h += el(
       'bx-brackets',
       {},
@@ -898,8 +1245,9 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // A twilight sky full of stars, with a stained-glass rose window turning
-  // slowly overhead, crystals floating and bobbing, and airships drifting by.
+  // Twilight, seen through stained glass: a great rose window turning slowly
+  // overhead, tall lancet windows down the sides, and coloured light falling
+  // from the rose through drifting motes, with stars beyond.
   'crystal-sky'(r) {
     let stars = '';
     for (let i = 0; i < 150; i++) {
@@ -921,43 +1269,72 @@ export const EXTRA_DESIGNS = {
         ...timing(r, 3, 7),
       });
     }
+    // light falling from the rose window, each shaft brightening in turn
+    const shafts = [
+      [-24, 'accent', 9],
+      [-11, 'accent-2', 12],
+      [0, 'glass-violet', 14],
+      [11, 'accent', 11],
+      [24, 'accent-2', 8],
+    ];
+    shafts.forEach(([a, c, w], i) => {
+      const color = c === 'glass-violet' ? GLASS.violet : `var(--${c})`;
+      h += el('bg-pulse bx-shaft', {
+        '--a': deg(a),
+        width: `${w}vmin`,
+        margin: `0 0 0 ${-w / 2}vmin`,
+        background: `radial-gradient(50% 100% at 50% 0, color-mix(in srgb, ${color} 42%, transparent), color-mix(in srgb, ${color} 14%, transparent) 55%, transparent)`,
+        '--o': 0.75,
+        '--rs': 0.8,
+        '--d': `${fx(between(r, 9, 14))}s`,
+        '--delay': `${fx(-i * 2.3)}s`,
+      });
+    });
+    // motes drifting in the light
+    for (let i = 0; i < 18; i++) {
+      h += el('bg-shape bg-float bx-mote', {
+        left: `${fx(between(r, 25, 75))}%`,
+        top: `${fx(between(r, 30, 85))}%`,
+        '--dx': `${fx(between(r, -3, 3))}vmin`,
+        '--dy': `${fx(between(r, -6, -2))}vmin`,
+        opacity: fx(between(r, 0.3, 0.8)),
+        ...timing(r, 6, 11),
+      });
+    }
+    // the lancet windows down the sides, glowing gently
+    layout.panes = [];
+    for (const w of lancets()) {
+      const inner = w.inner ? ' bx-lancet-inner' : '';
+      const panes = seededPanes(r);
+      layout.panes.push(panes); // the win lights the same glass
+      h += el(`bx-lancet${inner}`, w.box, lancetSvg(panes));
+      h += el(
+        `bg-pulse bx-lancet${inner}`,
+        { ...w.box, '--o': 0.7, '--rs': 0.5, ...timing(r, 7, 11) },
+        LANCET_GLOW
+      );
+    }
+    // the rose window overhead, and two small roundels turning the other way
     h += el(
       'bx-rose',
       {},
       el('bg-spin bx-fillbox', { '--d': '240s' }, `<svg viewBox="-100 -100 200 200">${roseWindow()}</svg>`)
     );
-    // airships, far away, drifting across (each starts somewhere along its way)
-    for (let i = 0; i < 3; i++) {
-      const size = between(r, 12, 22);
+    // (up in the corners on wide screens; CSS moves them down the sides in portrait)
+    for (const [x, s] of [
+      [12, 18],
+      [88, 18],
+    ]) {
       h += el(
-        'bx-airship',
+        'bx-roundel bg-spin-rev',
         {
-          top: `${fx(between(r, 12, 58))}%`,
-          width: `${fx(size)}vmin`,
-          height: `${fx(size * 0.5)}vmin`,
-          opacity: fx(0.45 + size / 40),
-          '--rs': fx(r()), // where it waits when motion is reduced
-          ...timing(r, 90, 150),
+          left: `${x}%`,
+          width: `${s}vmin`,
+          height: `${s}vmin`,
+          margin: `${-s / 2}vmin 0 0 ${-s / 2}vmin`,
+          '--d': '160s',
         },
-        el('bx-ship-bob', { '--sd': `${fx(between(r, 3, 5))}s` }, AIRSHIP)
-      );
-    }
-    // floating crystals: big and clear in front, small and faint behind
-    for (let i = 0; i < 9; i++) {
-      const size = between(r, 6, 17);
-      h += el(
-        'bg-shape bg-float bx-gem',
-        {
-          left: `${fx(between(r, 2, 92))}%`,
-          top: `${fx(between(r, 4, 86))}%`,
-          width: `${fx(size)}vmin`,
-          height: `${fx(size * 1.6)}vmin`,
-          opacity: fx(0.35 + size / 30),
-          '--dx': `${fx(between(r, -1.5, 1.5))}vmin`,
-          '--dy': `${fx(between(r, -4, -2))}vmin`,
-          ...timing(r, 5, 9),
-        },
-        crystal(i % 3 === 2 ? 'accent-2' : 'accent', between(r, -18, 18))
+        `<svg viewBox="-50 -50 100 100">${roundel()}</svg>`
       );
     }
     return h;
@@ -1533,29 +1910,43 @@ export const EXTRA_WINS = {
     },
   },
 
-  // the ring lights up end to end from the sun, the display rings out, the horizon flares
+  // the ring powers up: its surface brightens, lights race along it from the
+  // sun's side, the display rings out and the horizon flares
   ringworld: {
     speed: 3,
     draw(rand, W, H) {
       const { cx, cy, rx, ry, rot } = layout.ring;
+      const sky = (w, h) => {
+        const { x, y, r } = layout.planet;
+        return `M0 0H${fx(w)}V${fx(h)}H0ZM${fx(x - r)} ${fx(y)}a${fx(r)} ${fx(r)} 0 1 0 ${fx(2 * r)} 0a${fx(r)} ${fx(r)} 0 1 0 ${fx(-2 * r)} 0Z`;
+      };
       const c = Math.cos((rot * Math.PI) / 180);
       const sn = Math.sin((rot * Math.PI) / 180);
+      const M = Math.min(W, H);
       const tiles = [];
       const N = 110;
       for (let i = 0; i <= N; i++) {
-        // along the upper half, from the sun's side (right) over to the left
+        // along the upper half, from the sun's side (right) over to the left,
+        // down the middle of the ribbon (about half its width in from the rim)
         const a = (i / N) * Math.PI;
-        const x0 = rx * Math.cos(a);
-        const y0 = -ry * Math.sin(a);
+        const w = M * (0.042 + 0.11 * Math.pow(1 - Math.sin(a), 1.3)) * 0.5;
+        let nx = Math.cos(a) / rx;
+        let ny = -Math.sin(a) / ry;
+        const nl = Math.hypot(nx, ny);
+        const x0 = rx * Math.cos(a) - (nx / nl) * w;
+        const y0 = -ry * Math.sin(a) - (ny / nl) * w;
         const x = cx + x0 * c - y0 * sn;
         const y = cy + x0 * sn + y0 * c;
         if (x < -20 || x > W + 20 || y < -20 || y > layout.horizon) continue;
         tiles.push([i % 4 ? 'bx-ringdot' : 'bx-ringdot bx-ringdot-hot', x, y, i / N]);
       }
       return (
+        // (the ring's legs go behind the planet, so the glow stops at the sky)
+        `<svg class="bg-full bx-ringpower"><defs><clipPath id="bx-sky"><path d="${sky(W, H)}" style="clip-rule:evenodd"/></clipPath></defs>` +
+        `<path d="${layout.ribbon}" clip-path="url(#bx-sky)"/></svg>` +
         el('bx-flare', { top: `${fx(layout.horizon)}px` }) +
         rings([
-          [`${fx(W * 0.82)}px`, `${fx(layout.horizon)}px`, 0.1, tint('accent-2', 80), '3px'],
+          [`${fx(layout.sun.x)}px`, `${fx(layout.sun.y)}px`, 0.1, tint('accent-2', 80), '3px'],
           ['50%', '45%', 0.5, tint('accent', 70), '2px'],
           ['50%', '45%', 0.9, tint('accent', 50), '1.5px'],
         ]) +
@@ -1564,29 +1955,41 @@ export const EXTRA_WINS = {
     },
   },
 
-  // the crystals ring: the rose window blazes and shards of crystal burst out
+  // the glass sings: the windows light up one by one, the rose blazes and
+  // shards of coloured glass burst out of it
   'crystal-sky': {
     speed: 2,
     draw(rand) {
-      let h = el('bx-rose bx-rose-flash', {}, `<svg viewBox="-100 -100 200 200">${roseWindow()}</svg>`);
+      let h = '';
+      // the windows light up one after another, left to right
+      const order = [0, 3, 1, 2]; // where each window stands, counting from the left
+      lancets().forEach((w, k) => {
+        h += el(
+          `bx-lancet bx-lancet-lit${w.inner ? ' bx-lancet-inner' : ''}`,
+          { ...w.box, '--t': `${fx(0.1 + order[k] * 0.3)}s` },
+          lancetSvg(layout.panes?.[k] || seededPanes(rand))
+        );
+      });
+      h += el('bx-rose bx-rose-flash', {}, `<svg viewBox="-100 -100 200 200">${roseWindow()}</svg>`);
       h += rings([
-        ['50%', '22%', 0.1, tint('accent-2', 70), '2px'],
-        ['50%', '22%', 0.45, tint('accent', 70), '2px'],
+        ['50%', '22%', 0.9, tint('accent-2', 70), '2px'],
+        ['50%', '22%', 1.25, tint('accent', 70), '2px'],
       ]);
-      for (let i = 0; i < 70; i++) {
-        const s = between(rand, 3, 6.5);
+      const colors = ['cyan', 'pink', 'violet', 'rose', 'ice'];
+      for (let i = 0; i < 60; i++) {
+        const s = between(rand, 4, 8);
         h += el(
           'bx-shard',
           {
             width: `${fx(s)}vmin`,
-            height: `${fx(s * 1.7)}vmin`,
+            height: `${fx(s * 1.3)}vmin`,
             '--a': deg(rand() * 360),
             '--spin': deg(between(rand, -540, 540)),
             '--far': `${fx(between(rand, 45, 90))}vmax`,
-            '--t': `${fx(0.15 + rand() * 1.4)}s`,
+            '--t': `${fx(0.9 + rand() * 1.2)}s`,
             '--d': `${fx(between(rand, 1.6, 2.4))}s`,
           },
-          crystal(i % 3 ? 'accent' : 'accent-2')
+          glassShard(rand, colors[i % colors.length])
         );
       }
       return h;

@@ -229,7 +229,7 @@ export const THEMES = [
     accent2: '#ffe08a',
     cellEmpty: '#54476a',
   }),
-  // a twilight sky: a stained-glass rose window, floating crystals, airships
+  // twilight through stained glass: a rose window, lancet windows, falling light
   theme('crystal-sky', 'Crystal Sky', 'semi', {
     premium: true,
     bg: '#1a1735',

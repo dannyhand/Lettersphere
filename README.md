@@ -230,11 +230,12 @@ the leaderboards as soon as it's saved (when online).
   `js/themes.js`. 14 of them (marked `premium`, the last ones in each group)
   are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Aurora,
   Storm, Lantern, Crystal Sky, Cosmos, Deep Sea, Circuit, Ringworld and the
-  three new Neons. **Ringworld**: a ringworld arching up from a dark planet's
-  glowing horizon under a holographic display (win: lights race along the
-  ring). **Crystal Sky**: a twilight sky with a turning stained-glass rose
-  window, floating crystals and airships (win: the window blazes and crystal
-  shards burst out). Both are original designs, in the spirit of sci-fi and
+  three new Neons. **Ringworld**: a ringworld of seas, lands and clouds
+  arching up from a dark planet at sunrise, under a holographic display with a
+  target locked on the ring (win: the ring powers up and lights race along
+  it). **Crystal Sky**: twilight through stained glass — a turning rose
+  window, lancet windows and shafts of coloured light (win: the windows fill
+  with light and shards of glass burst out). Both are original designs, in the spirit of sci-fi and
   fantasy games without using anyone's art or names. Each has
   its own background and win effect (`js/backgrounds-extra.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
