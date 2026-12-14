@@ -190,7 +190,7 @@ function firstChars(string $s, int $n): string
     return preg_match('/^.{0,' . $n . '}/us', $s, $m) ? $m[0] : '';
 }
 
-function normaliseName(string $s): string
+function normaliseName(string $s, bool $squeeze = true): string
 {
     $s = lower($s);
     if (class_exists('Normalizer')) {
@@ -198,7 +198,12 @@ function normaliseName(string $s): string
         $s = (string) preg_replace('/\p{Mn}+/u', '', $s); // accents
     }
     $s = strtr($s, ['4' => 'a', '@' => 'a', '3' => 'e', '1' => 'i', '!' => 'i', '0' => 'o', '5' => 's', '$' => 's', '7' => 't', '8' => 'b', '9' => 'g']);
-    return (string) preg_replace('/(.)\1+/u', '$1', $s); // squeeze repeats
+    return $squeeze ? squeezeRepeats($s) : $s;
+}
+
+function squeezeRepeats(string $s): string
+{
+    return (string) preg_replace('/(.)\1+/u', '$1', $s); // "niiice" -> "nice"
 }
 
 /** Blocked words from the game's own list (js/name-filter-data.js), loaded once. */
@@ -206,14 +211,25 @@ function blockedTerms(): array
 {
     static $terms = null;
     if ($terms !== null) return $terms;
-    $terms = ['words' => [], 'long' => []];
+    $terms = ['words' => [], 'long' => [], 'symbols' => [], 'allow' => []];
     $js = @file_get_contents(__DIR__ . '/../js/name-filter-data.js');
     if ($js === false || !preg_match("/BLOCKED_B64\s*=\s*'([^']*)'/", $js, $m)) return $terms;
+    // real names allowed as written even though a blocked word hides in them
+    // (the strings of the list, however it's laid out)
+    if (preg_match('/ALLOWED_NAMES\s*=\s*\[(.*?)\]/s', $js, $al) && preg_match_all("/['\"]([^'\"]*)['\"]/", $al[1], $names)) {
+        foreach ($names[1] as $n) {
+            $terms['allow'][(string) preg_replace('/[^a-z]/', '', normaliseName((string) $n, false))] = true;
+        }
+    }
     foreach (explode("\n", (string) base64_decode($m[1])) as $raw) {
         if ($raw === '') continue;
         $t = normaliseName($raw);
-        $squashed = (string) preg_replace('/[^a-z]/', '', $t);
-        if ($squashed === '') continue;
+        $squashed = squeezeRepeats((string) preg_replace('/[^a-z]/', '', $t)); // as names are checked
+        if ($squashed === '') {
+            // no letters at all (an emoji): matched as it is
+            if (!preg_match('/[a-z0-9]/i', $raw)) $terms['symbols'][] = $raw;
+            continue;
+        }
         $terms['words'][strpos($t, ' ') !== false ? $squashed : $t] = true;
         if (strlen($squashed) >= 5) $terms['long'][] = $squashed;
     }
@@ -223,15 +239,27 @@ function blockedTerms(): array
 function nameBlocked(string $name): bool
 {
     $terms = blockedTerms();
-    $n = normaliseName($name);
-    $squashed = (string) preg_replace('/[^a-z]/', '', $n);
-    if ($squashed === '') return false;
-    if (isset($terms['words'][$squashed])) return true;
-    foreach (preg_split('/[^a-z]+/', $n) ?: [] as $token) {
-        if ($token !== '' && isset($terms['words'][$token])) return true;
+    foreach ($terms['symbols'] as $sym) {
+        if (strpos($name, $sym) !== false) return true;
     }
+    $raw = normaliseName($name, false);
+    $rawLetters = (string) preg_replace('/[^a-z]/', '', $raw);
+    $squashed = squeezeRepeats($rawLetters);
+    if ($squashed === '' || isset($terms['allow'][$rawLetters])) return false;
+    if (isset($terms['words'][$squashed])) return true;
+    // drop allowed names, one word ("Corina") or two ("Mari Carmen")
+    $tokens = [];
+    foreach (preg_split('/[^a-z]+/', $raw) ?: [] as $t) {
+        if ($t === '' || isset($terms['allow'][$t])) continue;
+        if ($tokens && isset($terms['allow'][end($tokens) . $t])) array_pop($tokens);
+        else $tokens[] = $t;
+    }
+    foreach ($tokens as $token) {
+        if (isset($terms['words'][squeezeRepeats($token)])) return true;
+    }
+    $rest = squeezeRepeats(implode('', $tokens)); // long words hidden across the name
     foreach ($terms['long'] as $t) {
-        if (strpos($squashed, $t) !== false) return true;
+        if (strpos($rest, $t) !== false) return true;
     }
     return false;
 }

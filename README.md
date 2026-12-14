@@ -207,6 +207,15 @@ Names are normalised first (leetspeak like `4`→`a`, accents, repeated letters)
 The word list is the List of Dirty, Naughty, Obscene and Otherwise Bad Words
 (English + Spanish, CC BY 4.0) — rebuild with `node tools/build-name-filter.mjs`;
 add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.txt`.
+Real names that a listed word hides inside ("Corina", "Mari Carmen", "Yasemen",
+"Vergara") or that only match once repeated letters are squeezed ("Bob" /
+"boob") are allowed as written: `tools/name-allowed-names.txt`, built into
+`js/name-filter-data.js` (`ALLOWED_NAMES`). Names that are themselves an obvious
+expletive or slur stay blocked. Checked against the 31,000 most common first
+names and 11,000 most common surnames of 105 countries (the `names-dataset`
+Python package): only Dick, Negro, Nazi, Kike, Marica, Cono, Twinks, Butt and
+De Cock are refused. The leaderboard server runs the same check. A new name shows on
+the leaderboards as soon as it's saved (when online).
 
 ## Other pages
 
