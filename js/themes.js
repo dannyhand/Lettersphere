@@ -483,6 +483,7 @@ export function applyTheme(id) {
   for (const [k, v] of Object.entries(theme.vars)) root.style.setProperty('--' + k, v);
   root.style.colorScheme = theme.scheme; // browser widgets (scrollbars, inputs) match
   root.dataset.theme = theme.id; // lets CSS add extras for some themes (outlines, glow)
+  root.toggleAttribute('data-premium', theme.premium); // the token themes: a lighter veil
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.vars.bg);
   Native.setBarStyle(theme.scheme); // Android app: light or dark status-bar icons
   return theme;
