@@ -781,7 +781,7 @@ async function showLeaderboard(box, key, local) {
     );
     return;
   }
-  const parts = [label(`Top 10 · ${data.players} player${data.players === 1 ? '' : 's'}`)];
+  const parts = [label(`Top 25 · ${data.players} player${data.players === 1 ? '' : 's'}`)];
   parts.push(data.top.length ? lbTable(data.top) : note('No online scores yet — be the first!'));
   parts.push(label('Your score'));
   if (data.mine.length) parts.push(lbTable(data.mine));
@@ -998,11 +998,23 @@ function scoreCard(key, title) {
 async function renderScores() {
   const wrap = $('scores-list');
   wrap.innerHTML = '';
-  if (Leaderboard.enabled) wrap.appendChild(starsCard(CHEVRON));
+  const stars = Leaderboard.enabled ? starsCard(CHEVRON) : null;
+  if (stars) wrap.appendChild(stars);
   const frag = document.createDocumentFragment();
   for (let n = 1; n <= Levels.total(); n++) frag.appendChild(scoreCard(String(n), `Level ${n}`));
   wrap.appendChild(frag);
+  if (openStarsNext) {
+    // from the menu's stars pill: at the top, with the Stars leaderboard open
+    openStarsNext = false;
+    wrap.closest('.page').scrollTop = 0;
+    stars?.querySelector('.score-head').click();
+  }
 }
+let openStarsNext = false;
+$('menu-stars').addEventListener('click', () => {
+  openStarsNext = true;
+  go('scores');
+});
 
 /**
  * Daily Scores (calendar button on Scores): one year per page, picked with the

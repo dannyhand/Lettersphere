@@ -212,7 +212,8 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 
 - **Themes & Perks** (a page of its own, highlighted on the menu): the theme
   picker and the Special Tokens card.
-- **Menu pills** under the title: total stars (opens Scores) and special
+- **Menu pills** under the title: total stars (opens Scores at the top with the
+  Stars leaderboard open) and special
   tokens as left/earned (opens Themes & Perks).
 - **Themes**: 30 themes — 6 light, 9 semi-dark, 9 dark, and High
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
@@ -355,9 +356,9 @@ All in `js/config.js` → `FEATURES`:
 
 ## Online leaderboard
 
-On the **Scores** page, opening a level shows its online **Top 10** (each
-player has one score per level) and **Your score** (with your rank, even outside
-the top 10). Offline, or if the server can't be reached, it shows this device's
+On the **Scores** page, opening a level shows its online **Top 25** (each
+player has one score per level; a complete tie goes to the score sent first) and
+**Your score** (with your rank, even outside the top 25). Offline, or if the server can't be reached, it shows this device's
 best instead.
 
 - The Scores page lists **every level** (1 to 1500), beaten or not, so any
@@ -397,7 +398,7 @@ best instead.
 
 It's one PHP file, `api/leaderboard.php`, and an SQLite database. Indexes in
 ranking order keep it fast at any size: tested with 20,000 players and 7.7
-million scores, a Top 10, a Stars page and a save each take a few milliseconds,
+million scores, a Top 25, a Stars page and a save each take a few milliseconds,
 and saves arriving at the same moment wait their turn rather than fail. Table
 changes in updates are applied automatically on the next request (scores are
 kept); on a very large database that one request takes a few seconds. Both websites
