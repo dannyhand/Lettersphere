@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icons/icon-512.png" width="128" height="128" alt="Lettersphere App Icon">
+  <img src="img/icon-512.png" width="128" height="128" alt="Lettersphere App Icon">
 </p>
 
 <h1 align="center">Lettersphere</h1>
@@ -444,16 +444,20 @@ error log (`/var/log/apache2/error.log`), prefixed `Lettersphere leaderboard:`.
 
 ## Install, offline and link previews (PWA)
 
-- `manifest.webmanifest` + `icons/` make it installable ("Add to Home screen" /
+- `manifest.webmanifest` + `img/` make it installable ("Add to Home screen" /
   the install button in Chrome on Android, ChromeOS, Windows and Mac).
 - `sw.js` (service worker) caches the game so it runs offline: the app files,
   every level pack and the 3–7 letter word lists right away, then the 8–12
   letter lists in the background. When `CONFIG.VERSION` changes, the new
   version installs in the background and loads the next time the main menu is
   shown. **Bump the version on every release.**
+  Images are in `img/`, not `icons/`: Apache (Debian's default `alias.conf`)
+  serves its own icons at `/icons/` on every site, which hid the game's icons on
+  a domain root and stopped the offline copy from installing. Pages are cached
+  by folder address, so servers that redirect `index.html` to `/` work offline too.
 - Link previews (Facebook, Messenger, WhatsApp, iMessage, Google Messages,
   Discord, X, Slack…) use the Open Graph / Twitter tags in `index.html` and
-  `icons/og-image.png` (1200×630). These need an absolute URL — they're set to
+  `img/og-image.png` (1200×630). These need an absolute URL — they're set to
   `https://dannyhand.us/lettersphere/`. To run a copy somewhere else, run
   `bash tools/set-site-url.sh https://lettersphere.net/` in that copy's folder
   (or pass the folder as a second argument): it swaps the address in
@@ -506,7 +510,7 @@ so it works offline from the first launch.
   (`0.2.5` → `205`), so it always goes up.
 - Needs the repo secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and
   `KEY_PASSWORD` (upload keystore, key alias `android`).
-- Icons and splash come from `icons/icon-maskable-512.png`.
+- Icons and splash come from `img/icon-maskable-512.png`.
 - Not bundled: `sw.js` (not needed when the files are local) and `solutions/`.
 - `js/native.js` holds the app-only behaviour; in a browser it does nothing:
   Export opens Android's share sheet (the browser download link doesn't work
