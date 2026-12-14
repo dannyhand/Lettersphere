@@ -13,14 +13,22 @@ import { BLOCKED_B64 } from './name-filter-data.js';
 
 const LEET = { 4: 'a', '@': 'a', 3: 'e', 1: 'i', '!': 'i', 0: 'o', 5: 's', $: 's', 7: 't', 8: 'b', 9: 'g' };
 
-function normalise(s) {
+// Ordinary words and names that only match a listed word once repeats are
+// squeezed ("bob" / "boob", "but" / "butt", "as", "con", "jugs"...): allowed when
+// written with single letters, still blocked when the letters are doubled.
+// (The same list is in api/leaderboard.php.)
+const ALLOW = new Set(['as', 'bob', 'bobs', 'but', 'buts', 'con', 'cons', 'domes', 'jugs', 'pon', 'x', 'bw']);
+
+/** Lower case, no accents, look-alikes mapped to letters (repeats kept). */
+function plain(s) {
   return s
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '') // accents
-    .replace(/[4@31!05$789]/g, (c) => LEET[c])
-    .replace(/(.)\1+/g, '$1'); // squeeze repeats
+    .replace(/[4@31!05$789]/g, (c) => LEET[c]);
 }
+const squeeze = (s) => s.replace(/(.)\1+/g, '$1'); // "niiice" -> "nice"
+const normalise = (s) => squeeze(plain(s));
 
 let terms = null; // { words: Set, long: string[] } — built on first use
 function load() {
@@ -29,24 +37,31 @@ function load() {
   const list = new TextDecoder().decode(bytes).split('\n').filter(Boolean);
   const words = new Set();
   const long = [];
+  const symbols = []; // entries with no letters at all (an emoji): matched as they are
   for (const raw of list) {
     const t = normalise(raw);
-    const squashed = t.replace(/[^a-z]/g, '');
-    if (!squashed) continue;
+    const squashed = squeeze(t.replace(/[^a-z]/g, '')); // as names are checked
+    if (!squashed) {
+      if (!/[a-z0-9]/i.test(raw)) symbols.push(raw);
+      continue;
+    }
     words.add(t.includes(' ') ? squashed : t);
     if (squashed.length >= 5) long.push(squashed);
   }
-  terms = { words, long };
+  terms = { words, long, symbols };
   return terms;
 }
 
 /** True if the name contains a blocked word. */
 export function isNameBlocked(name) {
-  const { words, long } = load();
-  const n = normalise(String(name || ''));
-  const squashed = n.replace(/[^a-z]/g, '');
+  const { words, long, symbols } = load();
+  if (symbols.some((sym) => String(name || '').includes(sym))) return true;
+  const raw = plain(String(name || ''));
+  const squashed = squeeze(raw.replace(/[^a-z]/g, ''));
   if (!squashed) return false;
-  if (words.has(squashed)) return true;
-  for (const token of n.split(/[^a-z]+/)) if (token && words.has(token)) return true;
-  return long.some((t) => squashed.includes(t));
+  if (words.has(squashed) && !ALLOW.has(raw.replace(/[^a-z]/g, ''))) return true;
+  const tokens = raw.split(/[^a-z]+/).filter((t) => t && !ALLOW.has(t));
+  if (tokens.some((t) => words.has(squeeze(t)))) return true;
+  const rest = squeeze(tokens.join('')); // long words hidden across the name
+  return long.some((t) => rest.includes(t));
 }

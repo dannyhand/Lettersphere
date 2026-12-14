@@ -93,7 +93,7 @@ export const Leaderboard = {
   },
 
   /**
-   * The level's top 10 (one score per player) and this player's own score and rank.
+   * The level's top 25 (one score per player) and this player's own score and rank.
    * Resolves to { top, mine, players }; rejects when offline or unreachable.
    */
   async top(level) {
@@ -102,6 +102,16 @@ export const Leaderboard = {
     await sending;
     // the name goes along so a rename shows straight away, without a new win
     return checked(await call({ action: 'top', level: String(level), name: shownName() }));
+  },
+
+  /**
+   * Show the player's current name on the leaderboards now (after a rename),
+   * not only at their next win or visit to Scores. Fire and forget: the server
+   * renames a player it already knows whenever a read carries the name.
+   */
+  rename() {
+    if (!this.enabled || navigator.onLine === false) return;
+    sending.then(() => call({ action: 'stars', offset: 0, name: shownName() })).catch(() => {});
   },
 
   /** Most stars on the numbered levels: 25 places from `offset` (up to 500), plus this player's. */

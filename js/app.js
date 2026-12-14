@@ -639,13 +639,18 @@ function renderName() {
 }
 $('name-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const name = $('name-input').value.trim().slice(0, CONFIG.MAX_NAME);
+  const name = $('name-input')
+    .value.trim()
+    .slice(0, CONFIG.MAX_NAME)
+    .replace(/[\uD800-\uDBFF]$/, '') // not half an emoji at the 12th character
+    .trim();
   if (isNameBlocked(name)) {
     toast('Please choose a different name');
     $('name-input').select();
     return;
   }
   Store.set('playerName', name || 'Player');
+  Leaderboard.rename(); // the new name on the leaderboards straight away (if online)
   $('name-input').blur();
   toast('Name saved');
   go('menu');

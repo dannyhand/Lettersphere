@@ -207,6 +207,11 @@ Names are normalised first (leetspeak like `4`→`a`, accents, repeated letters)
 The word list is the List of Dirty, Naughty, Obscene and Otherwise Bad Words
 (English + Spanish, CC BY 4.0) — rebuild with `node tools/build-name-filter.mjs`;
 add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.txt`.
+Ordinary names that only match once repeated letters are squeezed ("Bob" and
+"boob", "But", "Con", "Jugs"…) are allowed as written (`ALLOW` in
+`js/name-filter.js`, `NAME_ALLOW` in `api/leaderboard.php`); doubled, they're
+still blocked. The leaderboard server runs the same check. A new name shows on
+the leaderboards as soon as it's saved (when online).
 
 ## Other pages
 
