@@ -142,8 +142,9 @@ word.
   (`STARS.TIME_TIERS` in `js/config.js`: for a 4-letter, 4-word level, under
   0:20 = 12 stars, under 0:27 = 11 … under 3:00 = 2, slower = 1). Times scale up
   with the level's own word count and letter count, so a challenge level gets
-  the times of the tier it really belongs to. Big puzzles get extra time on top
-  (`STARS.LETTER_BONUS`): 8 letters +20%, 9 +25%, 10 +30%, 11 +35%, 12 +40%.
+  the times of the tier it really belongs to. Bigger puzzles get extra time on
+  top (`STARS.LETTER_TIME`): 5–6 letters ×1.3, 7 letters ×1.9, and 8–12 letters
+  ×4.2 to ×4.9 (3.5 times what they had before v0.5).
   Each hint then takes 1 star off. Scores show the
   tiers for every level.
 - The **timer** waits until the first word is played (swiped or typed, 2+
@@ -159,9 +160,11 @@ word.
   (the arrows step a day at a time). Tap the title again to go back to today.
   Only today's puzzle, played on the day, counts toward the streak.
 - Every **new** bonus word on a level is 1 point (replays don't pay twice for the
-  same word). **10 points = 1 free hint**, which costs no stars; on a replay of a
-  level that's already been won it takes **15** (restarting a level that hasn't
-  been won keeps 10). The ring around the bonus button fills toward whichever
+  same word). A free hint costs no stars and takes **10 points** on levels 1–14,
+  **25** from level 15 on and on Daily Puzzles, and **40** on a replay of a
+  puzzle that's already been won (so farming old levels doesn't pay; restarting
+  a puzzle that hasn't been won keeps its number). `pointsPerFreeHint()` in
+  `js/config.js`. The ring around the bonus button fills toward whichever
   applies. Saved free hints are used before paid ones.
 
 ## Daily Puzzle
@@ -225,7 +228,7 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
   and are part of backups.
 - **Perks** (`PERKS` in `js/unlocks.js`, on the Special Tokens card with a lock
   and their cost until bought, then an on/off switch):
-  - **Double free hints** (3): every free hint earned (10 bonus points, a
+  - **Double free hints** (3): every free hint earned (from bonus points or a
     light-bulb word) counts twice.
   - **Streak Shield** (2): one missed day doesn't end the Daily Puzzle streak;
     at most one covered day in any 7 (`Daily.streak` in `js/daily.js`).

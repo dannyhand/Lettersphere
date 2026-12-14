@@ -1,5 +1,5 @@
 // One level of play: board, wheel, timer, hints, bonus words, stars, saving progress.
-import { CONFIG, minWordLength, lockedLengths, starsFor } from './config.js';
+import { CONFIG, minWordLength, lockedLengths, starsFor, pointsPerFreeHint } from './config.js';
 import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
 import { isNameBlocked } from './name-filter.js';
@@ -135,10 +135,11 @@ export class Game {
     if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
     this.done = false;
 
-    // Replaying a level that's already been won: bonus words need 15 points
-    // per free hint (10 otherwise, restarts included), and no light bulbs.
+    // Bonus words per free hint: 10 on levels 1-14, 25 from level 15 and on
+    // Daily Puzzles, 40 when replaying a puzzle that's already been won (which
+    // also shows no light bulbs). Restarts of an unwon puzzle keep its number.
     this.replay = Scores.forLevel(this.key).length > 0;
-    this.pointsNeed = this.replay ? CONFIG.POINTS_PER_FREE_HINT_REPLAY : CONFIG.POINTS_PER_FREE_HINT;
+    this.pointsNeed = pointsPerFreeHint(level, this.replay);
     const settled = Wallet.settle(this.pointsNeed, Unlocks.hintsPerEarn());
 
     $('play-level-label').textContent = level.daily ? dailyLabel(level.daily) : `Level ${level.level}`;
@@ -584,7 +585,7 @@ export class Game {
     const need = per - wal.points;
     $('bonus-points-text').textContent =
       `${wal.points}/${per} points, ${need} more for a free hint` +
-      (this.replay ? ' (15 when replaying a won level)' : '') +
+      (this.replay ? ' (more on a puzzle you’ve already won)' : '') +
       (wal.freeHints ? ` (${wal.freeHints} saved).` : '.');
     $('bonus-overlay').hidden = false;
     this.showBonusLeft();
