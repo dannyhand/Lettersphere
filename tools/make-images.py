@@ -12,7 +12,7 @@ from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BRAND = ROOT / 'tools' / 'brand'
-OUT = ROOT / 'icons'
+OUT = ROOT / 'img'
 BASE = 'https://lettersphere.local/'
 
 

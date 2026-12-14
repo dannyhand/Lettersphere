@@ -4,7 +4,7 @@
 // installs a fresh worker with its own cache, and old caches are deleted.
 //
 // What gets cached:
-//   install   app shell (HTML, CSS, JS, icons), the level index, every level
+//   install   app shell (page, CSS, JS, images), the level index, every level
 //             pack, and the 3-7 letter word lists (~0.3 MB gzipped) — enough to
 //             play levels 1-100 offline straight away.
 //   "warm"    the page asks for the 8-12 letter word lists after it loads, in
@@ -25,20 +25,17 @@ const CACHE = `lettersphere-${VERSION}`;
 const v = (path) => `${path}?v=${VERSION}`; // data files are requested with ?v=, match exactly
 
 // When you add a file the game needs offline, list it here.
+// Pages are cached by their folder address ('./', 'solutions/'): some servers
+// redirect ".../index.html" to the folder, and a redirected copy can't be used
+// to open a page offline.
 const SHELL = [
-  'index.html',
+  './',
   'manifest.webmanifest',
   'css/style.css',
   'css/backgrounds.css',
   'css/backgrounds-extra.css',
   'icon.svg',
   'favicon.ico',
-  'icons/favicon-32.png',
-  'icons/apple-touch-icon.png',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/icon-maskable-192.png',
-  'icons/icon-maskable-512.png',
   ...[
     'app',
     'audio',
@@ -66,8 +63,18 @@ const SHELL = [
     'wheel',
   ].map((f) => `js/${f}.js`),
   'data/levels/index.json',
-  'solutions/index.html',
+  'solutions/',
   'solutions/solutions.js',
+];
+// Nice to have offline, but a missing one mustn't stop the game being cached
+// (images live in img/, not icons/: Apache serves its own icons at /icons/).
+const EXTRAS = [
+  'img/favicon-32.png',
+  'img/apple-touch-icon.png',
+  'img/icon-192.png',
+  'img/icon-512.png',
+  'img/icon-maskable-192.png',
+  'img/icon-maskable-512.png',
 ];
 const SMALL_WORDS = [3, 4, 5, 6, 7].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
 const BIG_WORDS = [8, 9, 10, 11, 12].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
@@ -78,8 +85,16 @@ self.addEventListener('install', (event) => {
       const cache = await caches.open(CACHE);
       // cache: 'reload' skips the browser's HTTP cache so a new release never
       // stores an old copy of a file.
-      const add = (urls) => cache.addAll(urls.map((u) => new Request(u, { cache: 'reload' })));
+      const add = (urls) =>
+        Promise.all(
+          urls.map(async (u) => {
+            const res = await fetch(new Request(u, { cache: 'reload' }));
+            if (!res.ok) throw new Error(`${u}: ${res.status}`);
+            await cache.put(u, await clean(res));
+          })
+        );
       await add([...SHELL, ...SMALL_WORDS, v('data/daily/daily.json')]);
+      await Promise.all(EXTRAS.map((u) => add([u]).catch(() => {})));
       // every level pack named in the index
       const index = await (await cache.match('data/levels/index.json')).json();
       await add(index.packs.map((p) => v(`data/levels/${p.file}`)));
@@ -138,18 +153,34 @@ async function fromNetwork(req) {
     // no-cache: check with the server (a quick "not modified" if unchanged)
     // instead of trusting the browser's own cache. Page loads can't take options.
     const res = await (req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' }));
-    if (res.ok) cache.put(req, res.clone());
+    if (res.ok) await cache.put(asFolder(url), await clean(res.clone()));
     return res;
   } catch {
-    // Offline. ignoreSearch so "index.html#/play" or "?utm=..." still match.
-    // A folder address ("/lettersphere/", "/solutions/") is its index.html.
-    const asFile = url.pathname.endsWith('/') ? new URL('index.html', url) : url;
+    // Offline. ignoreSearch so "?utm=..." still matches.
     return (
-      (await cache.match(asFile.href, { ignoreSearch: true })) ||
-      (req.mode === 'navigate' ? await cache.match('index.html') : undefined) ||
+      (await cache.match(asFolder(url), { ignoreSearch: true })) ||
+      (req.mode === 'navigate' ? await cache.match('./') : undefined) ||
       Response.error()
     );
   }
+}
+
+/** ".../index.html" is kept under its folder address ".../" (see SHELL). */
+function asFolder(url) {
+  return url.pathname.endsWith('/index.html') ? new URL('./', url).href : url.href;
+}
+
+/**
+ * A copy that's safe to keep: a response that came through a redirect can't be
+ * used to open a page, so it's rebuilt as a plain one.
+ */
+async function clean(res) {
+  if (!res.redirected) return res;
+  return new Response(await res.blob(), {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers,
+  });
 }
 
 async function fromCache(req) {
@@ -158,7 +189,7 @@ async function fromCache(req) {
   if (hit) return hit;
   try {
     const res = await fetch(req);
-    if (res.ok) cache.put(req, res.clone());
+    if (res.ok) cache.put(req, await clean(res.clone()));
     return res;
   } catch {
     return Response.error();

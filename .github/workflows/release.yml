@@ -75,7 +75,7 @@ jobs:
           mkdir -p "$STAGE" out
           # Only what the server needs: no tools/, docs/, .github/ or dev files.
           cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE \
-                css js data icons audio solutions api "$STAGE/"
+                css js data img audio solutions api "$STAGE/"
           (cd "$STAGE" && zip -r -9 -q -X "$GITHUB_WORKSPACE/out/$ZIPNAME" .)
           unzip -l "out/$ZIPNAME" | tail -1
           ls -lh "out/$ZIPNAME"
@@ -158,7 +158,7 @@ jobs:
           import os
           from PIL import Image
 
-          src = Image.open("../../../../../www/icons/icon-maskable-512.png").convert("RGBA")
+          src = Image.open("../../../../../www/img/icon-maskable-512.png").convert("RGBA")
           r, g, b, a = src.getpixel((0, 0))
           bg = "#{:02X}{:02X}{:02X}".format(r, g, b) if a > 0 else "#FFFFFF"
 
