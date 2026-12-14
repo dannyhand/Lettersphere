@@ -103,7 +103,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 function db(string $dir): PDO
 {
@@ -155,7 +155,35 @@ function setUp(PDO $pdo): void
             hints INTEGER NOT NULL,
             reason TEXT NOT NULL
         );
-        CREATE INDEX IF NOT EXISTS rejected_t ON rejected (t);'
+        CREATE INDEX IF NOT EXISTS rejected_t ON rejected (t);
+        -- Today and This week: the best score of each player per level in the
+        -- period ("d2026-12-14" = that UTC day, "w2026-12-14" = the week from
+        -- that Monday 00:00 UTC), and their stars on the numbered levels in it.
+        -- Rows are deleted once their period is over.
+        CREATE TABLE IF NOT EXISTS period_scores (
+            period TEXT NOT NULL,
+            level TEXT NOT NULL,
+            player TEXT NOT NULL,
+            stars INTEGER NOT NULL,
+            time_ms INTEGER NOT NULL,
+            hints INTEGER NOT NULL,
+            bonus INTEGER NOT NULL,
+            created INTEGER NOT NULL,
+            ends INTEGER NOT NULL,
+            PRIMARY KEY (period, level, player)
+        );
+        CREATE INDEX IF NOT EXISTS period_rank ON period_scores (period, level, stars DESC, time_ms, hints, created, player);
+        CREATE INDEX IF NOT EXISTS period_ends ON period_scores (ends);
+        CREATE TABLE IF NOT EXISTS period_stars (
+            period TEXT NOT NULL,
+            player TEXT NOT NULL,
+            stars INTEGER NOT NULL,
+            stars_at INTEGER NOT NULL,
+            ends INTEGER NOT NULL,
+            PRIMARY KEY (period, player)
+        );
+        CREATE INDEX IF NOT EXISTS period_stars_rank ON period_stars (period, stars DESC, stars_at, player);
+        CREATE INDEX IF NOT EXISTS period_stars_ends ON period_stars (ends);'
     );
     // columns added after the first release
     $add = [
@@ -384,6 +412,39 @@ function implausible(string $level, int $stars, int $timeMs): ?string
     return null;
 }
 
+// ---------- Today / This week ----------
+/** The current period key and when it ends: "day" from 00:00 UTC, "week" from Monday 00:00 UTC. */
+function period(string $which, int $now): array
+{
+    $day = intdiv($now, 86400) * 86400;
+    if ($which === 'day') return ['d' . gmdate('Y-m-d', $day), $day + 86400];
+    $monday = $day - ((int) gmdate('N', $day) - 1) * 86400;
+    return ['w' . gmdate('Y-m-d', $monday), $monday + 7 * 86400];
+}
+
+/** Keep the score as the player's best of the period; add any new stars to their period total. */
+function savePeriodScore(PDO $pdo, array $per, string $level, string $me, int $stars, int $timeMs, int $hints,
+                         int $bonus, int $now, bool $numbered): void
+{
+    [$key, $ends] = $per;
+    $q = $pdo->prepare('SELECT stars, time_ms, hints FROM period_scores WHERE period = ? AND level = ? AND player = ?');
+    $q->execute([$key, $level, $me]);
+    $old = $q->fetch();
+    $q->closeCursor();
+    $better = !$old || $stars > $old['stars'] || ($stars === (int) $old['stars']
+        && ($timeMs < $old['time_ms'] || ($timeMs === (int) $old['time_ms'] && $hints < $old['hints'])));
+    if (!$better) return;
+    $pdo->prepare('INSERT OR REPLACE INTO period_scores (period, level, player, stars, time_ms, hints, bonus, created, ends)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([$key, $level, $me, $stars, $timeMs, $hints, $bonus, $now, $ends]);
+    $gain = $stars - ($old ? (int) $old['stars'] : 0);
+    if ($numbered && $gain > 0) {
+        $pdo->prepare('INSERT INTO period_stars (period, player, stars, stars_at, ends) VALUES (?, ?, ?, ?, ?)
+                       ON CONFLICT(period, player) DO UPDATE SET stars = stars + excluded.stars, stars_at = excluded.stars_at')
+            ->execute([$key, $me, $gain, $now, $ends]);
+    }
+}
+
 // ---------- request ----------
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -410,6 +471,9 @@ $isLevel = preg_match('/^[1-9]\d{0,3}$/', $level) && (int) $level <= MAX_LEVEL;
 $isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1]);
 $action = $in['action'] ?? '';
 if ($action !== 'stars' && !$isLevel && !$isDaily) fail(400, 'Bad level.');
+// "day" (Today), "week" (This week) or "all" (All time, the default)
+$which = $in['period'] ?? 'all';
+if (!in_array($which, ['day', 'week', 'all'], true)) fail(400, 'Bad period.');
 
 try {
     $secret = secret($DATA_DIR);
@@ -495,6 +559,12 @@ try {
                           OR (excluded.stars = scores.stars AND (excluded.time_ms < scores.time_ms
                               OR (excluded.time_ms = scores.time_ms AND excluded.hints < scores.hints)))')
             ->execute([$level, $me, $stars, $timeMs, $hints, $bonus, $now, $theme]);
+        // Today and This week
+        $pdo->prepare('DELETE FROM period_scores WHERE ends <= ?')->execute([$now]);
+        $pdo->prepare('DELETE FROM period_stars WHERE ends <= ?')->execute([$now]);
+        foreach (['day', 'week'] as $which) {
+            savePeriodScore($pdo, period($which, $now), $level, $me, $stars, $timeMs, $hints, $bonus, $now, $isLevel);
+        }
         $pdo->exec('COMMIT');
         reply(200, ['ok' => true]);
     }
@@ -502,12 +572,16 @@ try {
     if ($action === 'top') {
         // The top 25, read straight from the scores_rank index (ties: the score
         // sent first ranks higher: `created` in ORDER)
+        // All time: scores; Today / This week: period_scores, same columns, one period
+        [$table, $where, $args] = $which === 'all'
+            ? ['scores', '', []]
+            : ['period_scores', 'period = :per AND ', [':per' => period($which, time())[0]]];
         $q = $pdo->prepare(
-            'SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created
-             FROM scores s JOIN players p ON p.player = s.player
-             WHERE s.level = ? ORDER BY ' . ORDER . ' LIMIT 25'
+            "SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created
+             FROM $table s JOIN players p ON p.player = s.player
+             WHERE " . str_replace('period', 's.period', $where) . 's.level = :level ORDER BY ' . ORDER . ' LIMIT 25'
         );
-        $q->execute([$level]);
+        $q->execute($args + [':level' => $level]);
         $row = fn($r, $rank) => [
             'rank' => $rank,
             'name' => $r['name'],
@@ -523,17 +597,17 @@ try {
         // this player's own score, ranked by counting the scores ahead of it
         // (shown even when it's not in the top 25)
         $mine = [];
-        $q = $pdo->prepare('SELECT s.*, p.name FROM scores s JOIN players p ON p.player = s.player
-                            WHERE s.level = ? AND s.player = ?');
-        $q->execute([$level, $me]);
+        $q = $pdo->prepare("SELECT s.*, p.name FROM $table s JOIN players p ON p.player = s.player
+                            WHERE " . str_replace('period', 's.period', $where) . 's.level = :level AND s.player = :me');
+        $q->execute($args + [':level' => $level, ':me' => $me]);
         if ($r = $q->fetch()) {
-            $ahead = $pdo->prepare('SELECT COUNT(*) FROM scores WHERE level = :level AND (' . AHEAD . ')');
-            $ahead->execute([':level' => $level, ':s' => $r['stars'], ':t' => $r['time_ms'], ':h' => $r['hints'],
+            $ahead = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level AND (" . AHEAD . ')');
+            $ahead->execute($args + [':level' => $level, ':s' => $r['stars'], ':t' => $r['time_ms'], ':h' => $r['hints'],
                              ':c' => $r['created'], ':p' => $me]);
             $mine[] = $row($r, (int) $ahead->fetchColumn() + 1);
         }
-        $count = $pdo->prepare('SELECT COUNT(*) FROM scores WHERE level = ?');
-        $count->execute([$level]);
+        $count = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level");
+        $count->execute($args + [':level' => $level]);
         reply(200, ['top' => $top, 'mine' => $mine, 'players' => (int) $count->fetchColumn()]);
     }
 
@@ -542,12 +616,18 @@ try {
         // 25, read straight from the players_stars index.
         $offset = $in['offset'] ?? 0;
         if (!is_int($offset) || $offset < 0 || $offset >= STARS_MAX) fail(400, 'Bad offset.');
-        $q = $pdo->prepare(
-            'SELECT player, name, total_stars, highest_level FROM players WHERE total_stars > 0
-             ORDER BY total_stars DESC, stars_at, player LIMIT ? OFFSET ?'
-        );
-        $q->bindValue(1, min(STARS_PAGE, STARS_MAX - $offset), PDO::PARAM_INT);
-        $q->bindValue(2, $offset, PDO::PARAM_INT);
+        // All time: players' totals; Today / This week: stars won in the period
+        // (each level's best of the period counts), from period_stars
+        $per = $which === 'all' ? null : period($which, time())[0];
+        $q = $pdo->prepare($per === null
+            ? 'SELECT player, name, total_stars, highest_level FROM players WHERE total_stars > 0
+               ORDER BY total_stars DESC, stars_at, player LIMIT :n OFFSET :o'
+            : 'SELECT t.player, p.name, t.stars AS total_stars, p.highest_level FROM period_stars t
+               JOIN players p ON p.player = t.player WHERE t.period = :per AND t.stars > 0
+               ORDER BY t.stars DESC, t.stars_at, t.player LIMIT :n OFFSET :o');
+        $q->bindValue(':n', min(STARS_PAGE, STARS_MAX - $offset), PDO::PARAM_INT);
+        $q->bindValue(':o', $offset, PDO::PARAM_INT);
+        if ($per !== null) $q->bindValue(':per', $per);
         $q->execute();
         $row = fn($r, $rank) => [
             'rank' => $rank,
@@ -559,16 +639,32 @@ try {
         $top = [];
         foreach ($q->fetchAll() as $i => $r) $top[] = $row($r, $offset + $i + 1);
         $mine = [];
-        $q = $pdo->prepare('SELECT player, name, total_stars, highest_level, stars_at FROM players
-                            WHERE player = ? AND total_stars > 0');
-        $q->execute([$me]);
+        if ($per === null) {
+            $q = $pdo->prepare('SELECT player, name, total_stars, highest_level, stars_at FROM players
+                                WHERE player = ? AND total_stars > 0');
+            $q->execute([$me]);
+        } else {
+            $q = $pdo->prepare('SELECT t.player, p.name, t.stars AS total_stars, p.highest_level, t.stars_at
+                                FROM period_stars t JOIN players p ON p.player = t.player
+                                WHERE t.period = ? AND t.player = ? AND t.stars > 0');
+            $q->execute([$per, $me]);
+        }
         if ($r = $q->fetch()) {
-            $ahead = $pdo->prepare('SELECT COUNT(*) FROM players WHERE total_stars > :s
-                OR (total_stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p)))');
-            $ahead->execute([':s' => $r['total_stars'], ':a' => $r['stars_at'], ':p' => $me]);
+            $ahead = $pdo->prepare($per === null
+                ? 'SELECT COUNT(*) FROM players WHERE total_stars > :s
+                   OR (total_stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p)))'
+                : 'SELECT COUNT(*) FROM period_stars WHERE period = :per AND (stars > :s
+                   OR (stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p))))');
+            $ahead->execute([':s' => $r['total_stars'], ':a' => $r['stars_at'], ':p' => $me] + ($per === null ? [] : [':per' => $per]));
             $mine[] = $row($r, (int) $ahead->fetchColumn() + 1);
         }
-        $players = (int) $pdo->query('SELECT COUNT(*) FROM players WHERE total_stars > 0')->fetchColumn();
+        if ($per === null) {
+            $players = (int) $pdo->query('SELECT COUNT(*) FROM players WHERE total_stars > 0')->fetchColumn();
+        } else {
+            $c = $pdo->prepare('SELECT COUNT(*) FROM period_stars WHERE period = ? AND stars > 0');
+            $c->execute([$per]);
+            $players = (int) $c->fetchColumn();
+        }
         reply(200, ['top' => $top, 'mine' => $mine, 'players' => $players]);
     }
 

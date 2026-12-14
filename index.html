@@ -352,6 +352,12 @@
             </button>
           </span>
         </header>
+        <!-- which leaderboards: Today (from 00:00 UTC), This week (from Monday 00:00 UTC), All time -->
+        <div class="seg period-seg" id="scores-period" role="group" aria-label="Leaderboard period">
+          <button data-period="day">Today</button>
+          <button data-period="week">This week</button>
+          <button data-period="all" class="on">All time</button>
+        </div>
         <div class="page" id="scores-list"></div>
       </section>
 

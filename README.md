@@ -371,6 +371,13 @@ player has one score per level; a complete tie goes to the score sent first) and
 **Your score** (with your rank, even outside the top 25). Offline, or if the server can't be reached, it shows this device's
 best instead.
 
+- **Today / This week / All time** at the top of the Scores page picks the
+  leaderboards for both the Stars card and the levels: Today starts at 00:00
+  UTC, This week on Monday at 00:00 UTC. A period's Stars count the best score
+  of each numbered level from that period; its level boards show each player's
+  best score from it. The server keeps these in `period_scores` /
+  `period_stars` and deletes them once the period is over. Offline, the cards
+  show this device's scores from the period.
 - The Scores page lists **every level** (1 to 1500), beaten or not, so any
   level's leaderboard can be checked; **↑** at the top right scrolls back to
   the top. The **calendar** button next to it opens **Daily Scores**: one

@@ -1074,6 +1074,17 @@ svg {
   background: var(--accent);
   color: var(--accent-text);
 }
+/* Scores: Today / This week / All time, under the top bar (it doesn't scroll away) */
+.period-seg {
+  justify-content: center;
+  flex: none;
+  padding: 4px 12px 8px;
+}
+.period-seg button {
+  flex: 1 1 0;
+  max-width: 150px;
+  white-space: nowrap;
+}
 .dict-list {
   list-style: none;
   margin: 0;

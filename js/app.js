@@ -748,7 +748,42 @@ function lbTable(rows) {
 }
 
 /** Fill a Scores card's leaderboard part (local = this device's scores, best first). */
-async function showLeaderboard(box, key, local) {
+// ---------------- Scores: Today / This week / All time ----------------
+let scoresPeriod = 'all';
+const PERIOD_WORDS = { day: ' today', week: ' this week', all: '' };
+/** When the period started (ms): today 00:00 UTC, or Monday 00:00 UTC. */
+function periodStart(period) {
+  if (period === 'all') return 0;
+  const day = Math.floor(Date.now() / 86400000) * 86400000;
+  if (period === 'day') return day;
+  const weekday = (new Date(day).getUTCDay() + 6) % 7; // Monday = 0
+  return day - weekday * 86400000;
+}
+/** This device's scores for a level from the period. */
+const inPeriod = (list, period) => list.filter((s) => Date.parse(s.date) >= periodStart(period));
+/** This device's stars on the numbered levels from the period (each level's best in it). */
+function localStarsIn(period) {
+  if (period === 'all') return Scores.totalStars();
+  let n = 0;
+  for (const k of Scores.levels()) {
+    if (!/^\d+$/.test(k)) continue;
+    const list = inPeriod(Scores.forLevel(k), period);
+    if (list.length) n += Math.max(...list.map((s) => s.stars ?? 0));
+  }
+  return n;
+}
+$('scores-period').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-period]');
+  if (!b || b.dataset.period === scoresPeriod) return;
+  scoresPeriod = b.dataset.period;
+  for (const x of $('scores-period').children) x.classList.toggle('on', x === b);
+  // open cards show the new period's leaderboards
+  for (const card of $('scores-list').querySelectorAll('.score-card.open')) card.reload?.();
+});
+
+async function showLeaderboard(box, key, allLocal, period = 'all') {
+  const local = inPeriod(allLocal, period);
+  const when = PERIOD_WORDS[period];
   const label = (text) => {
     const p = document.createElement('p');
     p.className = 'label lb-label';
@@ -774,11 +809,13 @@ async function showLeaderboard(box, key, local) {
   box.replaceChildren(note('Loading the leaderboard…'));
   let data;
   try {
-    data = await Leaderboard.top(key);
+    data = await Leaderboard.top(key, period);
   } catch {
     box.replaceChildren(
       label('Your score'),
-      localRows.length ? lbTable(localRows) : note('Not beaten yet.'),
+      localRows.length
+        ? lbTable(localRows)
+        : note(period === 'all' ? 'Not beaten yet.' : `Not played${when}.`),
       note(
         Leaderboard.enabled
           ? "Can't reach the leaderboard right now — these are this device's scores."
@@ -787,11 +824,11 @@ async function showLeaderboard(box, key, local) {
     );
     return;
   }
-  const parts = [label(`Top 25 · ${data.players} player${data.players === 1 ? '' : 's'}`)];
-  parts.push(data.top.length ? lbTable(data.top) : note('No online scores yet — be the first!'));
+  const parts = [label(`Top 25${when} · ${data.players} player${data.players === 1 ? '' : 's'}`)];
+  parts.push(data.top.length ? lbTable(data.top) : note(`No online scores${when || ''} yet — be the first!`));
   parts.push(label('Your score'));
   if (data.mine.length) parts.push(lbTable(data.mine));
-  else if (!localRows.length) parts.push(note('Not beaten yet.'));
+  else if (!localRows.length) parts.push(note(period === 'all' ? 'Not beaten yet.' : `Not played${when}.`));
   else
     parts.push(
       lbTable(localRows),
@@ -858,10 +895,10 @@ function starsCard(chevron) {
     return p;
   };
   const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
-  const localRow = () => [
+  const localRow = (period) => [
     {
       name: name && !isNameBlocked(name) ? name : 'Player',
-      stars: Scores.totalStars(),
+      stars: localStarsIn(period),
       highest: Scores.highestLevel(),
       me: true,
     },
@@ -870,15 +907,17 @@ function starsCard(chevron) {
   let opened = 0; // each opening starts over; an older one's replies are dropped
   async function load() {
     const ticket = ++opened;
+    const period = scoresPeriod;
+    const when = PERIOD_WORDS[period];
     box.replaceChildren(note('Loading the leaderboard…'));
     let data;
     try {
-      data = await Leaderboard.stars(0);
+      data = await Leaderboard.stars(0, period);
     } catch {
       if (ticket !== opened) return;
       box.replaceChildren(
-        label('Your stars'),
-        starTable(localRow()),
+        label(`Your stars${when}`),
+        starTable(localRow(period)),
         note(
           Leaderboard.enabled
             ? "Can't reach the leaderboard right now — these are this device's stars."
@@ -892,13 +931,17 @@ function starsCard(chevron) {
     if (data.mine.length) parts.push(starTable(data.mine));
     else
       parts.push(
-        starTable(localRow()),
-        note('Not on the leaderboard yet: your stars are sent when you finish a level online.')
+        starTable(localRow(period)),
+        note(
+          period === 'all'
+            ? 'Not on the leaderboard yet: your stars are sent when you finish a level online.'
+            : `Not on the leaderboard${when} yet: stars are sent when you finish a level online.`
+        )
       );
     const players = data.players;
-    parts.push(label(`Most stars · ${players} player${players === 1 ? '' : 's'}`));
+    parts.push(label(`Most stars${when} · ${players} player${players === 1 ? '' : 's'}`));
     if (!data.top.length) {
-      parts.push(note('No online scores yet — be the first!'));
+      parts.push(note(`No online scores${when} yet — be the first!`));
       box.replaceChildren(...parts);
       return;
     }
@@ -913,7 +956,7 @@ function starsCard(chevron) {
       more.disabled = true;
       more.textContent = 'Loading…';
       try {
-        const next = await Leaderboard.stars(shown);
+        const next = await Leaderboard.stars(shown, period);
         if (ticket !== opened) return;
         starRows(table.tBodies[0], next.top);
         shown += next.top.length;
@@ -933,6 +976,7 @@ function starsCard(chevron) {
     if (card.classList.contains('open')) load();
     else opened++;
   });
+  card.reload = load; // the period changed
   card.append(head, body);
   return card;
 }
@@ -940,7 +984,7 @@ function starsCard(chevron) {
 const CHEVRON = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
 /** A level's or Daily Puzzle's card on the Scores pages (collapsed until tapped). */
-function scoreCard(key, title) {
+function scoreCard(key, title, period = () => scoresPeriod) {
   const list = Scores.forLevel(key);
   const isDaily = key.startsWith('daily-');
   const card = document.createElement('div');
@@ -957,7 +1001,7 @@ function scoreCard(key, title) {
   // opened: with hundreds of levels done, building them all up front was slow.
   const body = document.createElement('div');
   body.className = 'score-body';
-  // Online: the top 10 and this player's score, fetched each time the card
+  // Online: the top 25 (for the period picked at the top) and this player's score, fetched each time the card
   // opens. Offline (or no server): this device's best instead.
   const lb = document.createElement('div');
   lb.className = 'lb';
@@ -994,8 +1038,9 @@ function scoreCard(key, title) {
   head.addEventListener('click', () => {
     if (!body.childElementCount) fill();
     card.classList.toggle('open');
-    if (card.classList.contains('open')) showLeaderboard(lb, key, list);
+    if (card.classList.contains('open')) showLeaderboard(lb, key, list, period());
   });
+  card.reload = () => showLeaderboard(lb, key, list, period()); // the period changed
   card.append(head, body);
   return card;
 }
@@ -1060,7 +1105,7 @@ function renderDailyScores() {
       month: 'short',
       day: 'numeric',
     });
-    const card = scoreCard(`daily-${d}`, d === today ? `Today · ${date}` : date);
+    const card = scoreCard(`daily-${d}`, d === today ? `Today · ${date}` : date, () => 'all');
     if (d === today) card.classList.add('today');
     sec.appendChild(card);
   }
