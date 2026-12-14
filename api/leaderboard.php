@@ -14,10 +14,10 @@
 // CORS preflight):
 //   { "action": "submit", "id": "1234567890", "name": "Danny", "level": "12",
 //     "stars": 11, "timeMs": 52340, "hints": 1, "bonus": 2, "theme": "10" }
-//   (theme: the player's color theme as a two-digit code, kept with the score
+//   (theme: the player's theme as a two-digit code, kept with the score
 //   but never sent back; see THEME_CODES in js/themes.js)
 //   { "action": "top", "id": "1234567890", "level": "12" }
-//     -> { "top": [10 rows], "mine": [this player's row, if any], "players": 57 }
+//     -> { "top": [25 rows], "mine": [this player's row, if any], "players": 57 }
 //   (a submit also carries "totalStars", "levelsDone" and "highestLevel": the
 //   player's stars, levels finished and highest level finished on the numbered
 //   levels, counted by the game)
@@ -354,11 +354,12 @@ try {
     }
 
     if ($action === 'top') {
-        // The top 10, read straight from the scores_rank index
+        // The top 25, read straight from the scores_rank index (ties: the score
+        // sent first ranks higher: `created` in ORDER)
         $q = $pdo->prepare(
             'SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created
              FROM scores s JOIN players p ON p.player = s.player
-             WHERE s.level = ? ORDER BY ' . ORDER . ' LIMIT 10'
+             WHERE s.level = ? ORDER BY ' . ORDER . ' LIMIT 25'
         );
         $q->execute([$level]);
         $row = fn($r, $rank) => [
@@ -374,7 +375,7 @@ try {
         $top = [];
         foreach ($q->fetchAll() as $i => $r) $top[] = $row($r, $i + 1);
         // this player's own score, ranked by counting the scores ahead of it
-        // (shown even when it's not in the top 10)
+        // (shown even when it's not in the top 25)
         $mine = [];
         $q = $pdo->prepare('SELECT s.*, p.name FROM scores s JOIN players p ON p.player = s.player
                             WHERE s.level = ? AND s.player = ?');

@@ -50,8 +50,8 @@ export const Wallet = {
   },
 
   /**
-   * Add one point; `need` = points per free hint on this level (10, or 15 on
-   * a replay), `per` = free hints each one is worth (2 with the Double free
+   * Add one point; `need` = points per free hint on this level (10, 25 or 40:
+   * pointsPerFreeHint() in js/config.js), `per` = free hints each one is worth (2 with the Double free
    * hints perk). Returns how many free hints that point made (0 if none).
    */
   addPoint(need = CONFIG.POINTS_PER_FREE_HINT, per = 1) {
@@ -63,7 +63,7 @@ export const Wallet = {
 
   /**
    * Turn points into free hints while there are `need` or more. Points saved
-   * up on a replay (toward 15) can already be enough on a new level (10).
+   * up toward a bigger number (a replay's 40) can already be enough elsewhere.
    * Returns how many free hints that made (`per` for each `need` points).
    */
   settle(need = CONFIG.POINTS_PER_FREE_HINT, per = 1) {
@@ -218,7 +218,9 @@ export const Backup = {
     } catch {
       throw new Error("That file isn't a Lettersphere backup.");
     }
-    if (obj?.app !== 'lettersphere' || typeof obj.data !== 'object')
+    // data must be a plain object (null or a list would wipe everything on import)
+    const data = obj?.data;
+    if (obj?.app !== 'lettersphere' || !data || typeof data !== 'object' || Array.isArray(data))
       throw new Error("That file isn't a Lettersphere backup.");
     return obj;
   },

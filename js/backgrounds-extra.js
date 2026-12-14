@@ -1,4 +1,4 @@
-// Animated backgrounds and win effects for the extra color schemes (the ones
+// Animated backgrounds and win effects for the extra themes (the ones
 // unlocked with theme tokens, see js/unlocks.js). Same rules as
 // js/backgrounds.js: only transform and opacity animate (phones run that on the
 // graphics chip), colours come from the theme's CSS variables, and layouts come

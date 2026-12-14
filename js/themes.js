@@ -1,5 +1,5 @@
-// The color schemes, grouped light / semi-dark / dark. Add a theme by adding an
-// entry here — Options builds its picker from this list, grouped by `mode`.
+// The themes, grouped light / semi-dark / dark. Add a theme by adding an
+// entry here — Themes & Perks builds its picker from this list, grouped by `mode`.
 //
 // Each var becomes a CSS custom property (--bg, --surface, ...):
 //   bg          page background            surface     cards, wheel, buttons

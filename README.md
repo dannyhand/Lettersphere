@@ -49,7 +49,7 @@ js/
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 30 color schemes (12 unlocked with theme tokens)
+  themes.js           the 30 themes (12 unlocked with theme tokens)
   unlocks.js          theme tokens: earned by completing levels, spent on themes
   backgrounds.js      an animated geometric background for each theme (CSS + SVG)
   backgrounds-extra.js  backgrounds and win effects of the 12 unlockable themes
@@ -142,8 +142,11 @@ word.
   (`STARS.TIME_TIERS` in `js/config.js`: for a 4-letter, 4-word level, under
   0:20 = 12 stars, under 0:27 = 11 … under 3:00 = 2, slower = 1). Times scale up
   with the level's own word count and letter count, so a challenge level gets
-  the times of the tier it really belongs to. Big puzzles get extra time on top
-  (`STARS.LETTER_BONUS`): 8 letters +20%, 9 +25%, 10 +30%, 11 +35%, 12 +40%.
+  the times of the tier it really belongs to. Bigger puzzles get extra time on
+  top (`STARS.LETTER_TIME`): 5–6 letters ×1.3, 7 letters ×1.9, and 8–12 letters
+  set so a typical puzzle's 12 stars is under 3:00 (8 letters), 3:30 (9), 4:45
+  (10), 6:20 (11) and 8:00 (12). Daily Puzzles use `STARS.DAILY_TIME`: 4:45 for
+  12 stars on a typical day. The other star times scale with it.
   Each hint then takes 1 star off. Scores show the
   tiers for every level.
 - The **timer** waits until the first word is played (swiped or typed, 2+
@@ -159,9 +162,11 @@ word.
   (the arrows step a day at a time). Tap the title again to go back to today.
   Only today's puzzle, played on the day, counts toward the streak.
 - Every **new** bonus word on a level is 1 point (replays don't pay twice for the
-  same word). **10 points = 1 free hint**, which costs no stars; on a replay of a
-  level that's already been won it takes **15** (restarting a level that hasn't
-  been won keeps 10). The ring around the bonus button fills toward whichever
+  same word). A free hint costs no stars and takes **10 points** on levels 1–14,
+  **25** from level 15 on and on Daily Puzzles, and **40** on a replay of a
+  puzzle that's already been won (so farming old levels doesn't pay; restarting
+  a puzzle that hasn't been won keeps its number). `pointsPerFreeHint()` in
+  `js/config.js`. The ring around the bonus button fills toward whichever
   applies. Saved free hints are used before paid ones.
 
 ## Daily Puzzle
@@ -205,7 +210,12 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 
 ## Other pages
 
-- **Themes**: 30 color schemes — 6 light, 9 semi-dark, 9 dark, and High
+- **Themes & Perks** (a page of its own, highlighted on the menu): the theme
+  picker and the Special Tokens card.
+- **Menu pills** under the title: total stars (opens Scores at the top with the
+  Stars leaderboard open) and special
+  tokens as left/earned (opens Themes & Perks).
+- **Themes**: 30 themes — 6 light, 9 semi-dark, 9 dark, and High
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
   `js/themes.js`. 12 of them (marked `premium`, the last three in each group)
   are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Aurora,
@@ -215,15 +225,15 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 - **Tokens** (`js/unlocks.js`): one for completing 10, 20, 40, 60, 80, 100,
   120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490
   and 500 levels (`CONFIG.TOKEN_LEVELS`; 22 in all; the short 10-level steps
-  reward reaching 300, 400 and 500). Options has a **Special Tokens** card
+  reward reaching 300, 400 and 500). Themes & Perks has a **Special Tokens** card
   (held, levels for the next one, used). Each unlockable theme costs 1 token;
-  locked themes show a lock and can be tried out before unlocking. **Refund all
+  locked themes show a golden token and can be tried out before unlocking. **Refund all
   tokens** (on the card, once something's bought) locks everything again and
   gives the tokens back. Tokens and what they bought are kept through a reset
   and are part of backups.
 - **Perks** (`PERKS` in `js/unlocks.js`, on the Special Tokens card with a lock
   and their cost until bought, then an on/off switch):
-  - **Double free hints** (3): every free hint earned (10 bonus points, a
+  - **Double free hints** (3): every free hint earned (from bonus points or a
     light-bulb word) counts twice.
   - **Streak Shield** (2): one missed day doesn't end the Daily Puzzle streak;
     at most one covered day in any 7 (`Daily.streak` in `js/daily.js`).
@@ -346,9 +356,9 @@ All in `js/config.js` → `FEATURES`:
 
 ## Online leaderboard
 
-On the **Scores** page, opening a level shows its online **Top 10** (each
-player has one score per level) and **Your score** (with your rank, even outside
-the top 10). Offline, or if the server can't be reached, it shows this device's
+On the **Scores** page, opening a level shows its online **Top 25** (each
+player has one score per level; a complete tie goes to the score sent first) and
+**Your score** (with your rank, even outside the top 25). Offline, or if the server can't be reached, it shows this device's
 best instead.
 
 - The Scores page lists **every level** (1 to 1500), beaten or not, so any
@@ -388,7 +398,7 @@ best instead.
 
 It's one PHP file, `api/leaderboard.php`, and an SQLite database. Indexes in
 ranking order keep it fast at any size: tested with 20,000 players and 7.7
-million scores, a Top 10, a Stars page and a save each take a few milliseconds,
+million scores, a Top 25, a Stars page and a save each take a few milliseconds,
 and saves arriving at the same moment wait their turn rather than fail. Table
 changes in updates are applied automatically on the next request (scores are
 kept); on a very large database that one request takes a few seconds. Both websites

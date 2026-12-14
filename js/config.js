@@ -65,9 +65,14 @@ export const CONFIG = {
     //   x (1 + PER_EXTRA_LETTER * (letters - 4)) — longer words are harder to spot
     TIER_BASE_WORDS: 4,
     PER_EXTRA_LETTER: 0.08,
-    // Big puzzles get extra time on top of that, per number of letters:
-    //   x (1 + LETTER_BONUS[letters]) — 8 letters +20% ... 12 letters +40%
-    LETTER_BONUS: { 8: 0.2, 9: 0.25, 10: 0.3, 11: 0.35, 12: 0.4 },
+    // Bigger puzzles get extra time on top of that, per number of letters:
+    //   x LETTER_TIME[letters]. 5-6 letters +30%, 7 letters +90%; 8-12 letters
+    //   are set so a typical (median) puzzle's 12 stars is under 3:00 (8),
+    //   3:30 (9), 4:45 (10), 6:20 (11) and 8:00 (12). Daily Puzzles (10
+    //   letters) use DAILY_TIME instead: 12 stars under 4:45 on a typical day.
+    //   Every other star time scales with it.
+    LETTER_TIME: { 5: 1.3, 6: 1.3, 7: 1.9, 8: 2.727, 9: 2.727, 10: 3.21, 11: 3.77, 12: 4.18 },
+    DAILY_TIME: 3.5,
   },
 
   // ---- Bonus word points ----
@@ -85,7 +90,7 @@ export const CONFIG = {
 
   // Tokens (js/unlocks.js): one for completing each of these numbers of levels
   // (22 in all; the short 10-level steps reward reaching 300, 400 and 500).
-  // They unlock the extra color schemes (1 each) and perks: 12 + 10 = 22.
+  // They unlock the extra themes (1 each) and perks: 12 + 10 = 22.
   TOKEN_LEVELS: [
     10, 20, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490, 500,
   ],
@@ -93,10 +98,14 @@ export const CONFIG = {
   // tokens for testing). Not 10 digits, so it can never be a real player ID.
   DEBUG_CODE: '8675309',
 
-  // Bonus points for a free hint: 10 on a level not won yet (restarts too),
-  // 15 when replaying a level that's already been won.
+  // Bonus words (points) for a free hint, on a puzzle not won yet (restarts
+  // too): 10 on levels 1 to 14, 25 from level 15 on and on Daily Puzzles.
+  // Replaying a puzzle that's already been won takes 40 (no farming old levels).
+  // See pointsPerFreeHint() below.
   POINTS_PER_FREE_HINT: 10,
-  POINTS_PER_FREE_HINT_REPLAY: 15,
+  POINTS_PER_FREE_HINT_FROM_LEVEL: 15,
+  POINTS_PER_FREE_HINT_LATER: 25,
+  POINTS_PER_FREE_HINT_REPLAY: 40,
 
   // Feature switches for things that have structure in place but aren't live yet.
   // Donations: buttons on the Support card in Options. Empty = no Support card.
@@ -155,6 +164,14 @@ export function lockedLengths(level) {
   return out;
 }
 
+/** Bonus words (points) per free hint on this puzzle; `replay` = it's been won before. */
+export function pointsPerFreeHint(level, replay) {
+  if (replay) return CONFIG.POINTS_PER_FREE_HINT_REPLAY;
+  if (level?.daily || (level?.level ?? 0) >= CONFIG.POINTS_PER_FREE_HINT_FROM_LEVEL)
+    return CONFIG.POINTS_PER_FREE_HINT_LATER;
+  return CONFIG.POINTS_PER_FREE_HINT;
+}
+
 /** Time thresholds (ms) for a level, index 0 = max stars. Rounded to 5 s. */
 export function starTiers(level) {
   const S = CONFIG.STARS;
@@ -163,7 +180,7 @@ export function starTiers(level) {
   const factor =
     Math.max(1, words / S.TIER_BASE_WORDS) *
     (1 + S.PER_EXTRA_LETTER * Math.max(0, letters - 4)) *
-    (1 + (S.LETTER_BONUS[letters] || 0));
+    (level?.daily ? S.DAILY_TIME : S.LETTER_TIME[letters] || 1);
   return S.TIME_TIERS.map((sec) => Math.max(5, Math.round((sec * factor) / 5) * 5) * 1000);
 }
 
