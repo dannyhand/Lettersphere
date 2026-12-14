@@ -45,10 +45,16 @@ export const Store = {
 };
 
 // Settings live under one key.
-const DEFAULT_SETTINGS = { theme: 'midnight', backgrounds: true, shadows: true, sound: false };
+const DEFAULT_SETTINGS = { theme: 'midnight', sound: false };
+// Animated backgrounds and shadows used to be options; they're always on now.
+// Old saved values (or ones in an imported backup) are dropped, so a player
+// who had them off gets them back.
+const RETIRED_SETTINGS = ['backgrounds', 'shadows'];
 export const Settings = {
   all() {
-    return { ...DEFAULT_SETTINGS, ...Store.get('settings', {}) };
+    const all = { ...DEFAULT_SETTINGS, ...Store.get('settings', {}) };
+    for (const k of RETIRED_SETTINGS) delete all[k];
+    return all;
   },
   get(k) {
     return this.all()[k];

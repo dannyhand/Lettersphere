@@ -1314,15 +1314,12 @@ function renderOptions() {
       if (t.id === previewing) groups.insertBefore(previewBar(t), grid.nextSibling);
     }
   }
-  const hasBg = Background.has(getTheme(current).id);
-  $('opt-bg').checked = Settings.get('backgrounds') !== false;
-  $('opt-bg').disabled = !hasBg; // High contrast and Monochrome have none
-  $('opt-bg-note').hidden = hasBg;
-  $('opt-shadows').checked = Settings.get('shadows');
   $('opt-vibration-row').hidden = !Native.canVibrate;
   $('opt-vibration').checked = Settings.get('vibration') !== false;
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
+  // the switches card only shows when it has a switch (no sound or vibration on the web)
+  $('opt-switches').hidden = $('opt-vibration-row').hidden && $('opt-sound-row').hidden;
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderUnlock();
@@ -1530,17 +1527,8 @@ $('player-id').addEventListener('keydown', (e) => e.key === 'Enter' && e.target.
 /** Draw (or clear) the animated background for the current theme. */
 function drawBackground() {
   const theme = getTheme(shownTheme()).id; // same fallback as applyTheme
-  Background.render(theme, Settings.get('backgrounds') !== false);
+  Background.render(theme, true); // always on (High contrast and Monochrome have none)
 }
-$('opt-bg').addEventListener('change', (e) => {
-  Settings.set('backgrounds', e.target.checked);
-  drawBackground();
-  if (!e.target.checked) previewWinEffect(null); // stops a preview, cards back to solid
-});
-$('opt-shadows').addEventListener('change', (e) => {
-  Settings.set('shadows', e.target.checked);
-  document.body.classList.toggle('no-shadows', !e.target.checked);
-});
 $('opt-sound').addEventListener('change', (e) => Settings.set('sound', e.target.checked));
 $('opt-vibration').addEventListener('change', (e) => {
   Settings.set('vibration', e.target.checked);
@@ -1721,7 +1709,6 @@ if (bootTokens) {
   );
 }
 playerId(); // make this device's player ID on first run
-document.body.classList.toggle('no-shadows', !Settings.get('shadows'));
 Sound.preload();
 Levels.init()
   .then(() => {
