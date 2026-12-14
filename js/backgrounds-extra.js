@@ -124,7 +124,7 @@ function bolt(r, x, len) {
   return d;
 }
 
-// Stained glass (Crystal Sky). Colours come from the theme, mixed for more hues.
+// Stained glass (Temple). Colours come from the theme, mixed for more hues.
 const GLASS = {
   cyan: 'var(--accent)',
   pink: 'var(--accent-2)',
@@ -1248,7 +1248,7 @@ export const EXTRA_DESIGNS = {
   // Twilight, seen through stained glass: a great rose window turning slowly
   // overhead, tall lancet windows down the sides, and coloured light falling
   // from the rose through drifting motes, with stars beyond.
-  'crystal-sky'(r) {
+  temple(r) {
     let stars = '';
     for (let i = 0; i < 150; i++) {
       stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 1000)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.2, 0.7))}"/>`;
@@ -1569,7 +1569,7 @@ export const EXTRA_SEEDS = {
   'neon-orange': 37,
   'neon-yellow': 38,
   ringworld: 39,
-  'crystal-sky': 40,
+  temple: 40,
 };
 
 // ---------------- win effects (see WINS in js/backgrounds.js) ----------------
@@ -1957,7 +1957,7 @@ export const EXTRA_WINS = {
 
   // the glass sings: the windows light up one by one, the rose blazes and
   // shards of coloured glass burst out of it
-  'crystal-sky': {
+  temple: {
     speed: 2,
     draw(rand) {
       let h = '';

@@ -93,7 +93,7 @@ export const CONFIG = {
   // They unlock the extra themes (1 each) and perks: 14 + 10 = 24.
   TOKEN_LEVELS: [
     10, 20, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490, 500,
-    550, 600,
+    530, 560,
   ],
   // Typed into the Player ID box in Options: debug mode on/off (1000 theme
   // tokens for testing). Not 10 digits, so it can never be a real player ID.

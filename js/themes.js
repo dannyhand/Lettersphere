@@ -230,7 +230,7 @@ export const THEMES = [
     cellEmpty: '#54476a',
   }),
   // twilight through stained glass: a rose window, lancet windows, falling light
-  theme('crystal-sky', 'Crystal Sky', 'semi', {
+  theme('temple', 'Temple', 'semi', {
     premium: true,
     bg: '#1a1735',
     surface: '#252046',
@@ -494,7 +494,7 @@ const THEME_CODES = {
   'neon-orange': '29',
   'neon-yellow': '30',
   ringworld: '31',
-  'crystal-sky': '32',
+  temple: '32',
 };
 /** The theme's two-digit code ('00' if it has none). */
 export function themeCode(id) {

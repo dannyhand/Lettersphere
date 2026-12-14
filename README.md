@@ -229,11 +229,11 @@ the leaderboards as soon as it's saved (when online).
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
   `js/themes.js`. 14 of them (marked `premium`, the last ones in each group)
   are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Aurora,
-  Storm, Lantern, Crystal Sky, Cosmos, Deep Sea, Circuit, Ringworld and the
+  Storm, Lantern, Temple, Cosmos, Deep Sea, Circuit, Ringworld and the
   three new Neons. **Ringworld**: a ringworld of seas, lands and clouds
   arching up from a dark planet at sunrise, under a holographic display with a
   target locked on the ring (win: the ring powers up and lights race along
-  it). **Crystal Sky**: twilight through stained glass — a turning rose
+  it). **Temple**: twilight through stained glass — a turning rose
   window, lancet windows and shafts of coloured light (win: the windows fill
   with light and shards of glass burst out). Both are original designs, in the spirit of sci-fi and
   fantasy games without using anyone's art or names. Each has
@@ -241,7 +241,7 @@ the leaderboards as soon as it's saved (when online).
   (players from before v0.3.2 who never picked one keep Daylight).
 - **Tokens** (`js/unlocks.js`): one for completing 10, 20, 40, 60, 80, 100,
   120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
-  500, 550 and 600 levels (`CONFIG.TOKEN_LEVELS`; 24 in all; the short
+  500, 530 and 560 levels (`CONFIG.TOKEN_LEVELS`; 24 in all; the short
   10-level steps reward reaching 300, 400 and 500). Themes & Perks has a **Special Tokens** card
   (held, levels for the next one, used). Each unlockable theme costs 1 token;
   locked themes show a golden token and can be tried out before unlocking. **Refund all
