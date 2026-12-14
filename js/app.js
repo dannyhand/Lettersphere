@@ -1624,7 +1624,7 @@ $('btn-unlock').addEventListener('click', async () => {
 $('btn-reset').addEventListener('click', async () => {
   const ok = await confirmBox(
     'Reset everything?',
-    'This clears your level progress, scores, stars, stats and player name. Your theme and unlocked themes stay.',
+    'This clears your level progress, scores, stars, stats and player name. Your theme, tokens, unlocked themes and perks stay.',
     'Reset'
   );
   if (!ok) return;
@@ -1717,9 +1717,12 @@ $('import-file').addEventListener('change', async (e) => {
   try {
     const backup = await Backup.read(file);
     const d = backup.data;
-    const lvl = d.currentLevel ?? 1;
-    const levelsBeaten = Object.keys(d.scores || {}).length;
-    const when = backup.exported ? new Date(backup.exported).toLocaleString() : 'unknown date';
+    // (only for the question below; odd values in a hand-edited file are ignored on load)
+    const lvl = Number.isInteger(d.currentLevel) ? d.currentLevel : 1;
+    const scores = d.scores && typeof d.scores === 'object' && !Array.isArray(d.scores) ? d.scores : {};
+    const levelsBeaten = Object.keys(scores).length;
+    const date = new Date(backup.exported);
+    const when = backup.exported && !isNaN(date) ? date.toLocaleString() : 'an unknown date';
     const ok = await confirmBox(
       'Import backup?',
       `From ${when}: level ${lvl}, ${levelsBeaten} level${levelsBeaten === 1 ? '' : 's'} with scores. This replaces your progress on this device.`,
@@ -1745,7 +1748,11 @@ if (!('theme' in Store.get('settings', {}))) {
 // Tokens for levels completed before theme tokens existed (or on another
 // device, after importing a backup), and never start on a locked theme.
 const bootTokens = Unlocks.sync() && Unlocks.tokens();
-if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
+{
+  // a locked theme, or one that doesn't exist (an old or edited setting): Midnight
+  const saved = Settings.get('theme');
+  if (getTheme(saved).id !== saved || !Unlocks.isUnlocked(saved)) Settings.set('theme', 'midnight');
+}
 applyTheme(Settings.get('theme'));
 drawBackground();
 applyPerks();

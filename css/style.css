@@ -1196,10 +1196,13 @@ svg {
 }
 .level-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* minmax(0, …): 4-digit level numbers can't push the grid wider than the screen */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 .lvl-tile {
+  min-width: 0;
+  padding: 0;
   aspect-ratio: 1;
   border: 0;
   border-radius: 14px;
@@ -1218,7 +1221,7 @@ svg {
 }
 .lvl-tile .num {
   font-weight: 800;
-  font-size: 18px;
+  font-size: clamp(15px, 5vw, 18px); /* "1500" fits a tile on the smallest phones */
 }
 .lvl-tile .tile-stars {
   display: flex;

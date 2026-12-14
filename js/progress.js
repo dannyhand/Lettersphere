@@ -218,7 +218,9 @@ export const Backup = {
     } catch {
       throw new Error("That file isn't a Lettersphere backup.");
     }
-    if (obj?.app !== 'lettersphere' || typeof obj.data !== 'object')
+    // data must be a plain object (null or a list would wipe everything on import)
+    const data = obj?.data;
+    if (obj?.app !== 'lettersphere' || !data || typeof data !== 'object' || Array.isArray(data))
       throw new Error("That file isn't a Lettersphere backup.");
     return obj;
   },
