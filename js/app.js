@@ -28,6 +28,7 @@ const SCREENS = [
   'daily-scores',
   'stats',
   'dictionary',
+  'themes',
   'options',
 ];
 // Daily Scores: the first year there were Daily Puzzles; the arrows go from
@@ -355,7 +356,7 @@ function showWin({ level, entry, rank, prevBest }) {
     notes.unshift("An earlier day's puzzle — only today's counts toward your streak");
   }
   if (tokenNote) {
-    notes.unshift('Special token earned! Spend it in Options');
+    notes.unshift('Special token earned! Spend it in Themes & Perks');
     tokenNote = 0;
   }
   lastShare = shareText(level.daily ? `daily-${level.daily}` : String(n), entry);
@@ -546,7 +547,7 @@ function go(name) {
 function show(name) {
   if (!SCREENS.includes(name)) name = 'menu';
   if (name !== 'daily-scores') dailyYear = null; // Daily Scores opens at this year
-  if (name !== 'options' && previewing) endPreview(); // a locked theme was being tried
+  if (name !== 'themes' && previewing) endPreview(); // a locked theme was being tried
   if (name === 'play' && !game.level) {
     playLevel(Math.min(currentLevel(), Levels.total() || 1));
     return;
@@ -567,6 +568,7 @@ function show(name) {
     'daily-scores': renderDailyScores,
     stats: renderStats,
     dictionary: renderDictionary,
+    themes: renderThemes,
     options: renderOptions,
   })[name]?.();
 }
@@ -1265,7 +1267,7 @@ $('btn-refund').addEventListener('click', async () => {
   const used = Unlocks.used();
   const ok = await confirmBox(
     'Refund all tokens?',
-    `This locks every color scheme and perk you unlocked and gives back ${used} token${used === 1 ? '' : 's'} to spend again.`,
+    `This locks every theme and perk you unlocked and gives back ${used} token${used === 1 ? '' : 's'} to spend again.`,
     'Refund'
   );
   if (!ok) return;
@@ -1276,7 +1278,7 @@ $('btn-refund').addEventListener('click', async () => {
   applyTheme(Settings.get('theme'));
   drawBackground();
   applyPerks();
-  renderOptions();
+  renderThemes();
   toast(`${back} token${back === 1 ? '' : 's'} refunded`);
 });
 
@@ -1288,7 +1290,8 @@ function applyPerks() {
 const LOCK_SVG =
   '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
-function renderOptions() {
+/** Themes & Perks: the theme picker and the Special Tokens card. */
+function renderThemes() {
   const current = shownTheme();
   renderTokens();
   const groups = $('theme-groups');
@@ -1310,7 +1313,7 @@ function renderOptions() {
         (t.id === previewing ? ' previewing' : '');
       b.style.background = t.vars.bg;
       b.style.color = t.vars.text;
-      b.innerHTML = `<div class="dots"><i style="background:${t.vars.accent}"></i><i style="background:${t.vars['cell-empty']}"></i><i style="background:${t.vars['accent-2']}"></i></div><span></span>${locked ? `<b class="lock">${LOCK_SVG}</b>` : ''}`;
+      b.innerHTML = `<div class="dots"><i style="background:${t.vars.accent}"></i><i style="background:${t.vars['cell-empty']}"></i><i style="background:${t.vars['accent-2']}"></i></div><span></span>${locked ? `<b class="lock">${TOKEN_SVG}</b>` : ''}`;
       b.querySelector('span').textContent = t.name;
       b.setAttribute('aria-label', locked ? `${t.name} (locked: tap to try it)` : t.name);
       b.addEventListener('click', () => (locked ? startPreview(t) : chooseTheme(t.id)));
@@ -1319,6 +1322,9 @@ function renderOptions() {
       if (t.id === previewing) groups.insertBefore(previewBar(t), grid.nextSibling);
     }
   }
+}
+
+function renderOptions() {
   $('opt-vibration-row').hidden = !Native.canVibrate;
   $('opt-vibration').checked = Settings.get('vibration') !== false;
   $('opt-sound-row').hidden = !Sound.available;
@@ -1354,7 +1360,7 @@ function chooseTheme(id) {
   Settings.set('theme', id);
   applyTheme(id);
   drawBackground();
-  renderOptions();
+  renderThemes();
   previewWinEffect(id);
 }
 
@@ -1371,7 +1377,7 @@ function renderTokens() {
   $('btn-refund').hidden = Unlocks.used() === 0;
   $('tok-note').textContent =
     `Earn a token for completing ${CONFIG.TOKEN_LEVELS.slice(0, 5).join(', ')}… up to ` +
-    `${CONFIG.TOKEN_LEVELS.at(-1)} levels. Spend them on the locked color schemes above and on perks.`;
+    `${CONFIG.TOKEN_LEVELS.at(-1)} levels. Spend them on the locked themes above and on perks.`;
 
   const list = $('perk-list');
   list.innerHTML = '';
@@ -1422,7 +1428,7 @@ function renderTokens() {
 }
 
 // Trying a locked theme: it's shown (with its win effect) but not saved; the
-// bar under its group unlocks it with a token or goes back. Leaving Options,
+// bar under its group unlocks it with a token or goes back. Leaving Themes & Perks,
 // or picking another theme, ends the preview.
 let previewing = null;
 /** The theme on screen: the one being tried, else the chosen one. */
@@ -1432,7 +1438,7 @@ function startPreview(t) {
   previewing = t.id;
   applyTheme(t.id);
   drawBackground();
-  renderOptions();
+  renderThemes();
   previewWinEffect(t.id);
 }
 
@@ -1441,7 +1447,7 @@ function endPreview() {
   applyTheme(Settings.get('theme'));
   drawBackground();
   previewWinEffect(null);
-  if (document.querySelector('[data-screen="options"].active')) renderOptions();
+  if (document.querySelector('[data-screen="themes"].active')) renderThemes();
 }
 
 function previewBar(t) {
@@ -1479,16 +1485,16 @@ function previewBar(t) {
   return bar;
 }
 
-// Choosing a theme in Options shows off its win effect: the cards go see-through
+// Choosing a theme in Themes & Perks shows off its win effect: the cards go see-through
 // (their text, buttons and switches stay solid) from 1 s before the effect to
 // 1 s after it, the effect starts 2 s after the tap. If the player leaves
-// Options the effect still plays out; only the Options cards change.
+// the page the effect still plays out; only its cards change.
 const PREVIEW = { delay: 2000, effect: 4000, margin: 1000 };
 let previewTimers = [];
 function previewWinEffect(themeId) {
   previewTimers.forEach(clearTimeout);
   previewTimers = [];
-  const screen = document.querySelector('[data-screen="options"]');
+  const screen = document.querySelector('[data-screen="themes"]');
   if (!Background.canCelebrate(themeId)) {
     screen.classList.remove('see-through');
     return;
@@ -1546,6 +1552,7 @@ function motionChanged() {
   $('bg').removeAttribute('data-bg'); // redraw: some backgrounds start script animations
   drawBackground();
   if (document.querySelector('.screen[data-screen="options"].active')) renderOptions();
+  if (document.querySelector('.screen[data-screen="themes"].active')) renderThemes();
 }
 $('opt-motion').addEventListener('change', async (e) => {
   const on = e.target.checked;
@@ -1617,7 +1624,7 @@ $('btn-unlock').addEventListener('click', async () => {
 $('btn-reset').addEventListener('click', async () => {
   const ok = await confirmBox(
     'Reset everything?',
-    'This clears your level progress, scores, stars, stats and player name. Your color scheme and unlocked themes stay.',
+    'This clears your level progress, scores, stars, stats and player name. Your theme and unlocked themes stay.',
     'Reset'
   );
   if (!ok) return;
@@ -1747,8 +1754,8 @@ if (bootTokens) {
     () =>
       toast(
         bootTokens > 1
-          ? `You have ${bootTokens} special tokens to spend in Options`
-          : 'Special token earned — spend it in Options'
+          ? `You have ${bootTokens} special tokens to spend in Themes & Perks`
+          : 'Special token earned — spend it in Themes & Perks'
       ),
     1200
   );

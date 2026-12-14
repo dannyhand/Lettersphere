@@ -2,7 +2,7 @@
 //
 // One token for completing each number of levels in CONFIG.TOKEN_LEVELS (10,
 // 20, 40, ... 500: 22 in all). Tokens buy:
-//   - the extra color schemes (PREMIUM in js/themes.js), 1 token each
+//   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each
 // 12 themes + 10 for the perks = the 22 tokens there are.
 //
@@ -29,7 +29,7 @@ const DEBUG_TOKENS = 1000;
 
 /**
  * What tokens buy besides themes, in the order the Special Tokens card in
- * Options lists them. Each has an on/off setting (on once bought); where it
+ * Themes & Perks lists them. Each has an on/off setting (on once bought); where it
  * takes effect is noted.
  */
 export const PERKS = {

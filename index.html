@@ -101,9 +101,10 @@
               <button class="btn" data-nav="scores">Scores</button>
               <button class="btn" data-nav="stats">Stats</button>
             </div>
+            <button class="btn btn-soft" data-nav="themes">Themes &amp; Perks</button>
             <div class="menu-pair">
               <button class="btn" data-nav="dictionary">Dictionary</button>
-              <button class="btn btn-soft" data-nav="options">Options</button>
+              <button class="btn" data-nav="options">Options</button>
             </div>
           </nav>
         </div>
@@ -423,19 +424,18 @@
           <button class="btn" id="dict-more" hidden>Show more</button>
         </div>
       </section>
-
-      <!-- ============ OPTIONS ============ -->
-      <section class="screen" data-screen="options">
+      <!-- ============ THEMES & PERKS ============ -->
+      <section class="screen" data-screen="themes">
         <header class="topbar">
           <button class="back-btn" data-nav="menu" aria-label="Back to menu">
             <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
           </button>
-          <h2>Options</h2>
+          <h2>Themes &amp; Perks</h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page">
           <div class="card">
-            <h3>Color scheme</h3>
+            <h3>Themes</h3>
             <!-- filled from js/themes.js, one group per mode -->
             <div id="theme-groups"></div>
           </div>
@@ -462,6 +462,19 @@
             <div id="perk-list"></div>
             <button class="btn btn-danger" id="btn-refund" hidden>Refund all tokens</button>
           </div>
+        </div>
+      </section>
+
+      <!-- ============ OPTIONS ============ -->
+      <section class="screen" data-screen="options">
+        <header class="topbar">
+          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          </button>
+          <h2>Options</h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page">
           <div class="card" id="opt-switches">
             <label class="switch-row">
               <span

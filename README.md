@@ -49,7 +49,7 @@ js/
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 30 color schemes (12 unlocked with theme tokens)
+  themes.js           the 30 themes (12 unlocked with theme tokens)
   unlocks.js          theme tokens: earned by completing levels, spent on themes
   backgrounds.js      an animated geometric background for each theme (CSS + SVG)
   backgrounds-extra.js  backgrounds and win effects of the 12 unlockable themes
@@ -205,7 +205,9 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 
 ## Other pages
 
-- **Themes**: 30 color schemes — 6 light, 9 semi-dark, 9 dark, and High
+- **Themes & Perks** (a page of its own, highlighted on the menu): the theme
+  picker and the Special Tokens card.
+- **Themes**: 30 themes — 6 light, 9 semi-dark, 9 dark, and High
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
   `js/themes.js`. 12 of them (marked `premium`, the last three in each group)
   are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Aurora,
@@ -215,9 +217,9 @@ add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.
 - **Tokens** (`js/unlocks.js`): one for completing 10, 20, 40, 60, 80, 100,
   120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490
   and 500 levels (`CONFIG.TOKEN_LEVELS`; 22 in all; the short 10-level steps
-  reward reaching 300, 400 and 500). Options has a **Special Tokens** card
+  reward reaching 300, 400 and 500). Themes & Perks has a **Special Tokens** card
   (held, levels for the next one, used). Each unlockable theme costs 1 token;
-  locked themes show a lock and can be tried out before unlocking. **Refund all
+  locked themes show a golden token and can be tried out before unlocking. **Refund all
   tokens** (on the card, once something's bought) locks everything again and
   gives the tokens back. Tokens and what they bought are kept through a reset
   and are part of backups.

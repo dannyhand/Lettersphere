@@ -233,7 +233,7 @@ svg {
 .menu-pair:has(> [hidden]) {
   grid-template-columns: 1fr;
 }
-/* Options on the menu: highlighted with the theme's accent, quieter than Play */
+/* Themes & Perks on the menu: highlighted with the theme's accent, quieter than Play */
 .btn.btn-soft {
   background: color-mix(in srgb, var(--accent) 20%, var(--surface));
   box-shadow:
@@ -298,14 +298,14 @@ svg {
   flex-direction: column;
   gap: 12px;
 }
-/* Options: while a theme's win effect is being shown off, the cards themselves
-   fade to see-through (only the card; everything on it stays solid) */
-[data-screen='options'] .card {
+/* Themes & Perks: while a theme's win effect is being shown off, the cards
+   themselves fade to see-through (only the card; everything on it stays solid) */
+[data-screen='themes'] .card {
   transition:
     background-color 0.6s ease,
     box-shadow 0.6s ease;
 }
-[data-screen='options'].see-through .card {
+[data-screen='themes'].see-through .card {
   background-color: transparent;
   box-shadow: none;
 }
@@ -2352,23 +2352,29 @@ a.btn {
   position: relative;
 }
 /* locked themes keep their colours (that's the point) with a lock badge */
+/* a locked theme: a golden token on its corner (the same token as Special Tokens) */
 .theme-swatch .lock {
   position: absolute;
-  top: -7px;
-  right: -7px;
-  width: 22px;
-  height: 22px;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--text);
-  color: var(--surface);
-  box-shadow: 0 0 0 2px var(--surface);
+  color: #7a4f00;
+  background: radial-gradient(circle at 35% 30%, #ffe680, #f5c22e 55%, #d99a00);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 8px rgb(245 194 46 / 0.55);
 }
 .theme-swatch .lock svg {
-  width: 12px;
-  height: 12px;
-  stroke-width: 2.8;
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+.theme-swatch .lock svg path {
+  fill: currentColor;
 }
 .theme-swatch.previewing {
   border-color: var(--accent);
