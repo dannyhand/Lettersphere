@@ -770,7 +770,14 @@
 }
 
 /* ---------- keep the background quiet where people read ---------- */
-/* a soft veil behind the crossword, and behind the top bar + stats row */
+/* a soft veil behind the crossword, and one at the top behind the top bar +
+   stats row. The token themes' backgrounds are the show, so theirs is lighter. */
+:root {
+  --veil: 80%;
+}
+:root[data-premium] {
+  --veil: 45%;
+}
 body.bg-on .board {
   position: relative;
 }
@@ -781,7 +788,7 @@ body.bg-on .board::before {
   position: absolute;
   inset: -56px;
   z-index: -1;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  background: color-mix(in srgb, var(--bg) var(--veil), transparent);
   --fade-x: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
   --fade-y: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent);
   -webkit-mask-image: var(--fade-x), var(--fade-y);
@@ -790,14 +797,34 @@ body.bg-on .board::before {
   mask-composite: intersect;
   pointer-events: none;
 }
-body.bg-on .play-topbar {
+/* The top veil: one layer the full width of the window, behind the top bar and
+   stats, fading out gently well below them (no edge where one part ends). */
+body.bg-on .screen[data-screen='play'] {
+  position: relative;
+}
+body.bg-on .screen[data-screen='play']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: calc(env(safe-area-inset-top) + 170px);
+  margin-left: -50vw;
+  z-index: -1;
+  pointer-events: none;
+  --v: color-mix(in srgb, var(--bg) 85%, transparent);
   background: linear-gradient(
-    color-mix(in srgb, var(--bg) 92%, transparent),
-    color-mix(in srgb, var(--bg) 80%, transparent)
+    var(--v) 0,
+    var(--v) calc(env(safe-area-inset-top) + 44px),
+    color-mix(in srgb, var(--bg) 62%, transparent) calc(env(safe-area-inset-top) + 82px),
+    color-mix(in srgb, var(--bg) 30%, transparent) calc(env(safe-area-inset-top) + 120px),
+    color-mix(in srgb, var(--bg) 9%, transparent) calc(env(safe-area-inset-top) + 150px),
+    transparent
   );
 }
-body.bg-on .screen[data-screen='play'] .stats {
-  background: linear-gradient(color-mix(in srgb, var(--bg) 80%, transparent), transparent);
+/* a letter wheel you can see the background through */
+body.bg-on .wheel {
+  background: color-mix(in srgb, var(--wheel-bg) 72%, transparent);
 }
 
 /* Reduced motion: the background stays, perfectly still. Pieces that only

@@ -308,11 +308,11 @@ export const EXTRA_DESIGNS = {
       );
     };
     const M = Math.max(W, H);
-    layout.sun = { R: M * 0.62, seeds: 520, cx: W * 0.12, cy: H * 0.9 };
+    layout.sun = { R: M * 0.62, seeds: 520, cx: W * 0.12, cy: H * 0.9, spin: 320 };
     let h = el('bg-glow', {
       background: `radial-gradient(ellipse at 15% 95%, ${tint('accent', 12)}, transparent 65%)`,
     });
-    h += head(W * 0.12, H * 0.9, M * 0.62, 520, 320, false);
+    h += head(W * 0.12, H * 0.9, M * 0.62, 520, layout.sun.spin, false);
     h += head(W * 0.96, H * 0.05, M * 0.26, 200, 240, true);
     for (let i = 0; i < 16; i++) {
       const s = between(r, 0.6, 1.4);
@@ -1077,27 +1077,32 @@ export const EXTRA_WINS = {
     },
   },
 
-  // the seeds light up in turn from the centre out while the flower spins
+  // the seeds light up in turn from the centre out while the flower turns
   sunflower: {
-    // The flower eases to a stop (rather than spinning faster) and the lit
-    // seeds go in screen-sized layers over it, placed at the angle the flower
-    // has stopped at. (Lighting them inside the huge spinning head made the
-    // phone turn ~30 oversized layers every frame: it stuttered.)
-    speed: 0,
+    // The flower keeps turning at its normal speed (changing its speed every
+    // frame made phones jerk as the effect started and ended). The lit seeds
+    // go in a small layer of their own, pinned to the flower's centre and
+    // turning with the same animation in step with it, so they stay on their
+    // seeds. Only seeds on screen are drawn, so the layers stay screen-sized.
+    // (Lighting them inside the huge head itself made ~30 oversized layers.)
     draw(r, W, H) {
-      const { R, seeds, cx, cy } = layout.sun;
+      const { R, seeds, cx, cy, spin } = layout.sun;
       const Rs = R * 0.6;
-      // how far the head has turned right now
+      // where the flower's turn is right now (ms into its animation)
       const head = document.querySelector('#bg .bx-head');
-      const m = head ? new DOMMatrixReadOnly(getComputedStyle(head).transform) : null;
-      const turn = m ? Math.atan2(m.b, m.a) : 0;
+      const anim = head?.getAnimations?.()[0];
+      const ms = Number(anim?.currentTime) || 0;
+      const turn = ((ms / 1000 / spin) % 1) * Math.PI * 2;
       const tiles = [];
       for (let k = 1; k <= seeds; k += 2) {
         const q = Math.sqrt(k / seeds);
-        const a = k * 2.39996 + turn;
-        const x = cx + Math.cos(a) * Rs * q;
-        const y = cy + Math.sin(a) * Rs * q;
-        if (x > -20 && y > -20 && x < W + 20 && y < H + 20) tiles.push(['bx-seed', x, y, q]); // on screen only
+        const a = k * 2.39996;
+        const x = Math.cos(a) * Rs * q;
+        const y = Math.sin(a) * Rs * q;
+        // on screen (with room for the few degrees it turns during the effect)?
+        const sx = cx + Math.cos(a + turn) * Rs * q;
+        const sy = cy + Math.sin(a + turn) * Rs * q;
+        if (sx > -60 && sy > -60 && sx < W + 60 && sy < H + 60) tiles.push(['bx-seed', x, y, q]);
       }
       return (
         el('bx-sunburst', {
@@ -1105,7 +1110,17 @@ export const EXTRA_WINS = {
           top: `${fx(cy - Rs * 1.3)}px`,
           width: `${fx(Rs * 2.6)}px`,
           height: `${fx(Rs * 2.6)}px`,
-        }) + litWave(tiles, { secs: 2.2, o: 0.95, dur: 1.4 })
+        }) +
+        el(
+          'bx-seedspin bg-spin',
+          {
+            left: `${fx(cx)}px`,
+            top: `${fx(cy)}px`,
+            '--d': `${spin}s`,
+            '--delay': `${fx(-ms / 1000)}s`,
+          },
+          litWave(tiles, { secs: 2.2, o: 0.95, dur: 1.4 })
+        )
       );
     },
   },
