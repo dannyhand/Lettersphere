@@ -705,6 +705,26 @@ function envelope(t) {
   return 1;
 }
 
+// Designs laid out in screen pixels (so win effects line up with them) are
+// drawn again when the window changes shape: turning a phone or tablet, or
+// resizing a browser window. Small height changes (a phone's address bar
+// sliding away, the keyboard) don't count.
+const PIXEL_DESIGNS = new Set(['sage', 'sunflower', 'circuit', 'neon-blue']);
+let drawnAt = [0, 0];
+let resizeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const box = document.getElementById('bg');
+    const theme = box?.dataset.bg;
+    if (!theme || !PIXEL_DESIGNS.has(theme)) return;
+    const [w, h] = drawnAt;
+    if (Math.abs(window.innerWidth - w) < 2 && Math.abs(window.innerHeight - h) < h * 0.2) return;
+    box.removeAttribute('data-bg');
+    Background.render(theme, true);
+  }, 250);
+});
+
 export const Background = {
   /** Draw the background for a theme (or clear it). */
   render(themeId, enabled) {
@@ -722,6 +742,7 @@ export const Background = {
     if (box.dataset.bg === themeId) return; // already showing
     stopWin();
     box.dataset.bg = themeId;
+    drawnAt = [window.innerWidth, window.innerHeight];
     // a design returns its HTML, or { html, after } when it also needs to start
     // script animations once its elements exist
     const out = design(seeded(SEEDS[themeId] || 1));

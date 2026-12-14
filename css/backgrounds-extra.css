@@ -105,6 +105,7 @@
 
 /* ---------- Aurora: wavy curtains that sway, stretch and slide ---------- */
 .bx-curtain {
+  position: absolute;
   left: -10%;
   width: 120%;
   height: 46vh;
@@ -265,6 +266,11 @@
 }
 
 /* ---------- Neon Blue ---------- */
+.bx-city {
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
 .bx-scan {
   left: 0;
   right: 0;
@@ -555,15 +561,6 @@
 .bx-sunburst {
   border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
-  animation: bx-sunburst 4s ease-out both;
-}
-@keyframes bx-sunburst {
-  from {
-    transform: scale(0.3);
-  }
-  to {
-    transform: scale(1.2);
-  }
 }
 
 /* Aurora: bright curtains rising, a corona overhead */
@@ -583,26 +580,26 @@
 .bx-corona {
   left: 50%;
   top: -10%;
-  width: 200vmax;
-  height: 200vmax;
-  margin-left: -100vmax;
-  margin-top: -100vmax;
+  width: 120vmax;
+  height: 120vmax;
+  margin-left: -60vmax;
+  margin-top: -60vmax;
   background: repeating-conic-gradient(
     color-mix(in srgb, var(--accent) 22%, transparent) 0deg 3deg,
     transparent 3deg 9deg,
     color-mix(in srgb, var(--accent-2) 16%, transparent) 9deg 11deg,
     transparent 11deg 18deg
   );
-  -webkit-mask-image: radial-gradient(closest-side, transparent 8%, #000 20%, transparent 55%);
-  mask-image: radial-gradient(closest-side, transparent 8%, #000 20%, transparent 55%);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 13%, #000 33%, transparent 92%);
+  mask-image: radial-gradient(closest-side, transparent 13%, #000 33%, transparent 92%);
   animation: bx-corona 4s ease-in-out both;
 }
 @keyframes bx-corona {
   from {
-    transform: rotate(-6deg) scale(0.9);
+    transform: rotate(-6deg);
   }
   to {
-    transform: rotate(8deg) scale(1.05);
+    transform: rotate(8deg);
   }
 }
 
@@ -682,13 +679,13 @@
 }
 @keyframes bx-core {
   0% {
-    transform: scale(0.2);
+    opacity: 0.2;
   }
   50% {
-    transform: scale(1);
+    opacity: 1;
   }
   100% {
-    transform: scale(0.6);
+    opacity: 0.5;
   }
 }
 .bx-warp {
@@ -785,10 +782,10 @@
 }
 @keyframes bx-chipglow {
   from {
-    transform: scale(0.6);
+    opacity: 0.35;
   }
   to {
-    transform: scale(1.05);
+    opacity: 1;
   }
 }
 
@@ -801,7 +798,7 @@
   box-shadow: 0 0 6px var(--accent-2);
 }
 .bx-search {
-  bottom: 22%;
+  bottom: 50%;
   width: 26vmin;
   height: 80vh;
   margin-left: -13vmin;
@@ -836,11 +833,9 @@
 }
 @keyframes bx-boom {
   from {
-    transform: scale(0.4);
     opacity: 1;
   }
   to {
-    transform: scale(1.1);
     opacity: 0;
   }
 }

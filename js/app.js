@@ -1317,7 +1317,7 @@ function chooseTheme(id) {
 /** "Theme tokens: 2 · next after 50 levels" under the Color scheme heading. */
 function renderTokens() {
   const box = $('theme-tokens');
-  if (ThemeUnlocks.allUnlocked()) {
+  if (ThemeUnlocks.allUnlocked() && !ThemeUnlocks.debug) {
     box.hidden = true;
     return;
   }
@@ -1327,8 +1327,8 @@ function renderTokens() {
   const parts = [`Theme tokens: ${n.toLocaleString()}${ThemeUnlocks.debug ? ' (debug mode)' : ''}`];
   if (next != null) parts.push(`next after ${next} levels completed`);
   box.textContent = parts.join(' · ');
-  box.title =
-    'Earn one after 10 levels, then every 20 levels. Each unlocks a color scheme marked with a lock.';
+  const { FIRST, EVERY } = CONFIG.THEME_TOKENS;
+  box.title = `Earn one after ${FIRST} levels, then every ${EVERY} levels. Each unlocks a color scheme marked with a lock.`;
 }
 
 // Trying a locked theme: it's shown (with its win effect) but not saved; the
@@ -1428,7 +1428,8 @@ $('player-id').addEventListener('blur', (e) => {
   if (v === CONFIG.DEBUG_CODE) {
     // debug mode (js/unlocks.js): 1000 theme tokens for testing, or back to normal
     const on = ThemeUnlocks.toggleDebug();
-    if (previewing) previewing = null;
+    previewing = null;
+    previewWinEffect(null); // stop a preview's pending effect
     if (!ThemeUnlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
     applyTheme(Settings.get('theme'));
     drawBackground();
@@ -1619,7 +1620,7 @@ if (!('theme' in Store.get('settings', {}))) {
 }
 // Tokens for levels completed before theme tokens existed (or on another
 // device, after importing a backup), and never start on a locked theme.
-const bootTokens = ThemeUnlocks.sync();
+const bootTokens = ThemeUnlocks.sync() && ThemeUnlocks.tokens();
 if (!ThemeUnlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
 applyTheme(Settings.get('theme'));
 drawBackground();

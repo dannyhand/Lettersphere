@@ -21,7 +21,7 @@ const deg = (d) => `${fx(d)}deg`;
  */
 function drifter(
   r,
-  { x, size, y0 = '-12vh', y1 = '112vh', fall, sway, swayX, turn = [0, 0], inner = 'bx-sway' },
+  { x, size, y0 = '-12vh', y1 = '112vh', fall, sway, swayX, turn = [0, 0], inner = 'bx-sway', op = 1 },
   svg
 ) {
   const r0 = turn[0];
@@ -32,6 +32,7 @@ function drifter(
       left: `${fx(x)}%`,
       width: `${fx(size)}vmin`,
       height: `${fx(size)}vmin`,
+      ...(op < 1 && { opacity: fx(op) }), // depth: the outer element only moves, so this sticks
       '--y0': y0,
       '--y1': y1,
       '--rs': fx(r()),
@@ -249,7 +250,7 @@ export const EXTRA_DESIGNS = {
         `<svg viewBox="-10 -10 20 20"><path d="${SPARKLE}" style="fill:#fff"/></svg>`
       );
     }
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 30; i++) {
       const s = between(r, 1.8, 6);
       h += drifter(
         r,
@@ -457,11 +458,11 @@ export const EXTRA_DESIGNS = {
           sway: [5, 9],
           swayX: between(r, 1.5, 4),
           turn: [-4, 4],
+          op: 0.5 + near * 0.5, // far lanterns are dimmer
         },
         el(
           'bx-lamp',
           {
-            opacity: fx(0.5 + near * 0.5),
             '--d': `${fx(between(r, 1.6, 3))}s`,
             '--delay': `${fx(-r() * 3)}s`,
           },
@@ -558,14 +559,19 @@ export const EXTRA_DESIGNS = {
       { height: '12%' },
       `<svg viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M0 50C150 30 260 70 420 48S700 30 820 52 960 40 1000 46V120H0Z" style="fill:#000;fill-opacity:.35"/></svg>`
     );
-    for (let i = 0; i < 40; i++) {
-      const s = between(r, 0.25, 0.7);
-      h += drifter(
-        r,
-        { x: r() * 100, size: s, fall: [40, 90], sway: [5, 10], swayX: between(r, 1, 4) },
-        `<svg viewBox="-1 -1 2 2"><circle r="1" style="fill:var(--text);fill-opacity:${fx(between(r, 0.2, 0.5))}"/></svg>`
-      );
+    // marine snow: specks in a tile that drifts slowly down (one moving layer)
+    let specks = '';
+    for (let i = 0; i < 14; i++) {
+      const x = between(r, 0, 240);
+      const y = between(r, 0, 300);
+      const c = `r="${fx(between(r, 0.8, 1.8))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.15, 0.45))}"`;
+      specks += `<circle cx="${fx(x)}" cy="${fx(y)}" ${c}/><circle cx="${fx(x)}" cy="${fx(y - 300)}" ${c}/>`;
     }
+    h += el(
+      'bg-pan',
+      { '--px': '-240px', '--py': '300px', '--d': '80s' },
+      `<svg class="bg-tile" width="200%" height="200%" style="top:-300px;left:0"><defs><pattern id="bxSnow" width="240" height="300" patternUnits="userSpaceOnUse">${specks}</pattern></defs><rect width="100%" height="100%" fill="url(#bxSnow)"/></svg>`
+    );
     for (let i = 0; i < 5; i++) {
       const s = between(r, 10, 19);
       const c = i % 2 ? 'accent' : 'accent-2';
@@ -633,7 +639,7 @@ export const EXTRA_DESIGNS = {
 
   // A neon city skyline with lit windows, a neon moon and light trails below.
   'neon-blue'(r) {
-    const { svg, windows } = skyline(r);
+    const { svg, windows, height } = skyline(r);
     layout.city = { windows };
     let h = el('bg-glow', { background: `linear-gradient(transparent 40%, ${tint('accent', 12)})` });
     h += el(
@@ -642,7 +648,12 @@ export const EXTRA_DESIGNS = {
       `<svg viewBox="-50 -50 100 100" class="bx-glow-2"><circle r="44" style="fill:var(--accent-2);fill-opacity:.05;stroke:var(--accent-2);stroke-opacity:.6;stroke-width:1.4"/><circle r="36" style="fill:none;stroke:var(--accent);stroke-opacity:.25;stroke-width:.8"/></svg>`
     );
     h += el('bx-scan', { '--d': '11s' });
-    h += screen(svg, 'bg-full bx-glow-1');
+    // the skyline sits on the bottom edge whatever the window's height does
+    h += el(
+      'bx-city',
+      { height: `${height}px` },
+      `<svg class="bg-full bx-glow-1" width="100%" height="100%">${svg}</svg>`
+    );
     for (let i = 0; i < 9; i++) {
       const back = i % 3 === 0;
       h += el('bx-trail', {
@@ -774,8 +785,11 @@ const JELLY_SVG =
   '<path d="M-6 1C-8 6-4 9-6 15M-2 2C-3 8 0 11-2 18M2 2C3 7 0 11 2 17M6 1C8 6 4 10 6 14" style="fill:none;stroke:currentColor;stroke-opacity:.4;stroke-width:.7;stroke-linecap:round"/>' +
   '</svg>';
 
-/** Aurora curtains (glow: 1 normal, higher for the win effect). */
-function auroraCurtains(r, n, glow) {
+/**
+ * Aurora curtains (glow: 1 normal, 2 brighter for the win effect), spread
+ * between `tops` (% of their container's height).
+ */
+function auroraCurtains(r, n, glow, tops = [2, 22]) {
   let h = '';
   for (let i = 0; i < n; i++) {
     const c = i % 3 === 1 ? 'accent-2' : 'accent';
@@ -801,7 +815,7 @@ function auroraCurtains(r, n, glow) {
     h += el(
       'bx-curtain',
       {
-        top: `${fx(between(r, 2, 22))}%`,
+        top: `${fx(tops[0] + ((tops[1] - tops[0]) * (i + r() * 0.6)) / n)}%`,
         opacity: fx(Math.min(1, (between(r, 0.45, 0.7) + (i === 0 ? 0.15 : 0)) * (glow > 1 ? 1.6 : 1))),
         ...timing(r, 7, 12),
       },
@@ -925,14 +939,15 @@ function board(r) {
  */
 function skyline(r) {
   const W = window.innerWidth;
-  const H = window.innerHeight;
+  const SH = window.innerHeight; // building heights are a share of the screen
+  const H = Math.round(SH * 0.44); // the box it's drawn in, on the bottom edge
   const windows = [];
   const row = (minH, maxH, far) => {
     let g = '';
     let x = -10;
     while (x < W + 10) {
       const w = between(r, 34, 90);
-      const h = between(r, minH, maxH) * H;
+      const h = between(r, minH, maxH) * SH;
       const top = H - h;
       g += `<rect x="${fx(x)}" y="${fx(top)}" width="${fx(w)}" height="${fx(h + 4)}"/>`;
       if (!far && r() < 0.3) {
@@ -959,7 +974,7 @@ function skyline(r) {
   const svg =
     `<g style="fill:var(--surface);fill-opacity:.5;stroke:var(--accent);stroke-opacity:.18;stroke-width:1">${far}</g>` +
     `<g style="fill:var(--bg);stroke:var(--accent);stroke-opacity:.7;stroke-width:1.5">${near}</g>${lit}`;
-  return { svg, windows };
+  return { svg, windows, height: H };
 }
 
 // ---------------- seeds (one fixed layout per theme) ----------------
@@ -1089,7 +1104,7 @@ export const EXTRA_WINS = {
   // the lights surge: bright new curtains rise and a corona flares overhead
   aurora: {
     speed: 5,
-    draw: (r) => '<div class="bx-corona"></div>' + el('bx-surge', {}, auroraCurtains(r, 3, 2)),
+    draw: (r) => '<div class="bx-corona"></div>' + el('bx-surge', {}, auroraCurtains(r, 3, 2, [0, 50])),
   },
 
   // lightning strikes, three times
@@ -1140,13 +1155,14 @@ export const EXTRA_WINS = {
           el(
             'bx-sway',
             {
+              opacity: fx(0.6 + near * 0.4), // the sway only moves, so this sticks
               '--sx': `${fx(between(r, 1, 3))}vmin`,
               '--r0': '-5deg',
               '--r1': '5deg',
               '--sd': `${fx(between(r, 0.8, 1.4))}s`,
               '--sdelay': '0s',
             },
-            el('bx-lamp', { opacity: fx(0.6 + near * 0.4), '--d': '1.2s', '--delay': '0s' }, LANTERN_SVG)
+            el('bx-lamp', { '--d': '1.2s', '--delay': '0s' }, LANTERN_SVG)
           )
         );
       }
@@ -1159,7 +1175,7 @@ export const EXTRA_WINS = {
     speed: 10,
     draw(r) {
       let h = '<div class="bx-core"></div>';
-      for (let i = 0; i < 200; i++) {
+      for (let i = 0; i < 140; i++) {
         h += el('bx-warp', {
           '--a': deg(r() * 360),
           '--t': `${fx(0.15 + r() * 2.8)}s`,
@@ -1241,8 +1257,12 @@ export const EXTRA_WINS = {
   // the city lights up window by window, left to right, with searchlights
   'neon-blue': {
     speed: 5,
+    into: '.bx-city',
     draw(r, W) {
-      const tiles = layout.city.windows.map(([x, y]) => ['bx-window', x, y, x / W]);
+      // (on a huge screen, only some of the windows, to keep it light)
+      const all = layout.city.windows;
+      const step = Math.ceil(all.length / 1400);
+      const tiles = all.filter((_, i) => i % step === 0).map(([x, y]) => ['bx-window', x, y, x / W]);
       let h = litWave(tiles, { secs: 2.4, o: 0.95, dur: 1.8 });
       for (const [x, c] of [
         [22, 'accent'],
