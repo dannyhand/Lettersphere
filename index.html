@@ -518,6 +518,28 @@
               >
               <input type="checkbox" id="opt-lefty" class="switch" />
             </label>
+            <label class="switch-row">
+              <span
+                >Big letters
+                <small class="switch-note">Larger letters on the wheel and the crossword</small></span
+              >
+              <input type="checkbox" id="opt-big" class="switch" />
+            </label>
+            <div id="opt-reminder-block" hidden>
+              <label class="switch-row">
+                <span
+                  >Daily Puzzle reminder
+                  <small class="switch-note" id="opt-reminder-note"
+                    >A notification when it's time to play</small
+                  ></span
+                >
+                <input type="checkbox" id="opt-reminder" class="switch" />
+              </label>
+              <label class="time-row" id="opt-reminder-time-row" hidden>
+                <span>Remind me at</span>
+                <input type="time" class="text-input" id="opt-reminder-time" />
+              </label>
+            </div>
             <label class="switch-row" id="opt-vibration-row" hidden>
               <span>Vibration</span>
               <input type="checkbox" id="opt-vibration" class="switch" />

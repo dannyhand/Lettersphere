@@ -18,6 +18,7 @@ import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
 import { Motion } from './motion.js';
 import { Cloud } from './cloud.js';
+import { Reminder } from './reminder.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = [
@@ -1401,6 +1402,12 @@ function renderOptions() {
     ? "On in your device's accessibility settings"
     : 'The background stays still; no win effects';
   $('opt-lefty').checked = Settings.get('leftHanded') === true;
+  $('opt-big').checked = Settings.get('bigLetters') === true;
+  // Daily Puzzle reminder: Android app only
+  $('opt-reminder-block').hidden = !Reminder.available;
+  $('opt-reminder').checked = Reminder.on;
+  $('opt-reminder-time-row').hidden = !Reminder.on;
+  $('opt-reminder-time').value = Reminder.time;
   $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderCloud();
@@ -1643,10 +1650,27 @@ $('opt-lefty').addEventListener('change', (e) => {
   Settings.set('leftHanded', e.target.checked);
   applyLayout();
 });
-/** Left-handed layout: mirrors the round buttons around the wheel (CSS). */
+/** Left-handed layout: mirrors the round buttons around the wheel (CSS). Big letters: CSS too. */
 function applyLayout() {
   document.body.classList.toggle('left-handed', Settings.get('leftHanded') === true);
+  document.body.classList.toggle('big-letters', Settings.get('bigLetters') === true);
 }
+$('opt-big').addEventListener('change', (e) => {
+  Settings.set('bigLetters', e.target.checked);
+  applyLayout();
+});
+$('opt-reminder').addEventListener('change', async (e) => {
+  if (e.target.checked) {
+    if (!(await Reminder.turnOn())) {
+      e.target.checked = false;
+      toast('Notifications are off for Lettersphere: allow them in Android’s settings first.');
+    }
+  } else await Reminder.turnOff();
+  $('opt-reminder-time-row').hidden = !Reminder.on;
+});
+$('opt-reminder-time').addEventListener('change', (e) => {
+  if (/^\d\d:\d\d$/.test(e.target.value)) Reminder.setTime(e.target.value);
+});
 applyLayout();
 $('opt-sound').addEventListener('change', (e) => Settings.set('sound', e.target.checked));
 $('opt-vibration').addEventListener('change', (e) => {
@@ -1937,6 +1961,7 @@ if (!('theme' in Store.get('settings', {}))) {
 // Tokens for levels completed before theme tokens existed (or on another
 // device, after importing a backup), and never start on a locked theme.
 Cloud.start(); // saves progress online after changes (Options → Cloud save)
+Reminder.start((day) => playDaily(day)); // Android: Daily Puzzle reminders
 const bootTokens = Unlocks.sync() && Unlocks.tokens();
 {
   // a locked theme, or one that doesn't exist (an old or edited setting): Midnight

@@ -1668,6 +1668,40 @@ body.left-handed .right-top {
   }
 }
 
+/* Options: the reminder's time, under its switch */
+.time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 8px;
+  font-weight: 600;
+}
+.time-row .text-input {
+  width: auto;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 12%, transparent);
+  color-scheme: inherit;
+}
+
+/* ---------- Options → Big letters ---------- */
+body.big-letters .wheel {
+  --letter-scale: 1.28;
+}
+body.big-letters .wheel:is([data-n='9'], [data-n='10'], [data-n='11'], [data-n='12']) {
+  --letter-scale: 1.18; /* less room between letters on big wheels */
+}
+body.big-letters .cell {
+  font-size: calc(var(--cell, 40px) * 0.7);
+}
+body.big-letters .preview {
+  font-size: min(32px, 7.4vw); /* a 12-letter word still fits on a small phone */
+}
+
 /* Very narrow windows (pop-out / split-screen on Android): tighter stat chips */
 @media (max-width: 360px) {
   .stats {

@@ -60,6 +60,7 @@ const SHELL = [
     'themes',
     'unlocks',
     'cloud',
+    'reminder',
     'updates',
     'wheel',
   ].map((f) => `js/${f}.js`),

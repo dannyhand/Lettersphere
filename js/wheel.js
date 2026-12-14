@@ -68,6 +68,7 @@ export class LetterWheel {
 
   render() {
     this.el.innerHTML = '';
+    this.el.dataset.n = this.letters.length; // (Big letters grow less on crowded wheels)
     this.el.appendChild(this.svg);
     const { size } = geometry(this.letters.length);
     this.nodes = this.letters.map((ch) => {
@@ -75,7 +76,8 @@ export class LetterWheel {
       d.className = 'letter';
       d.textContent = ch;
       d.style.width = d.style.height = size + '%';
-      d.style.fontSize = `calc(var(--wheel) * ${(size * 0.0068).toFixed(3)})`;
+      // --letter-scale: Options → Big letters (css/style.css)
+      d.style.fontSize = `calc(var(--wheel) * ${(size * 0.0068).toFixed(3)} * var(--letter-scale, 1))`;
       this.el.appendChild(d);
       return d;
     });

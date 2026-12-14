@@ -275,6 +275,17 @@ the leaderboards as soon as it's saved (when online).
 - **Share**: on the win card and Scores page — "Lettersphere #212 · ★11 · 1:43"
   (daily: "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4"), via the share sheet
   or copied to the clipboard.
+- **Big letters** (Options, off by default): larger letters on the wheel
+  (a little less on 9–12-letter wheels, so they never touch), in the
+  crossword squares and in the word being spelled; checked down to 320×568.
+- **Daily Puzzle reminder** (Options, Android app only, off by default): a
+  notification at a chosen time (6:00 pm unless changed), asking Android for
+  permission when switched on. Planned two weeks ahead and again whenever the
+  app opens or a Daily Puzzle is finished, skipping days already done (so a
+  player who stops playing stops being reminded). Tapping it opens today's
+  puzzle. `js/reminder.js`, using `@capacitor/local-notifications` (installed,
+  with its status-bar icon and the Android 13 notification permission, by
+  `.github/workflows/release.yml`).
 - **Left-handed layout** (Options): hint button on the left of the wheel,
   shuffle and bonus words on the right; in landscape the wheel goes left of the
   crossword.
