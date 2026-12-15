@@ -2294,7 +2294,6 @@ antifaction
 antifactory
 antifactual
 antifadants
-antifaggots
 antifailure
 antifanatic
 antifarming
@@ -19560,9 +19559,6 @@ faddishness
 fadeometers
 faeculences
 fafrotskies
-faggishness
-faggotfaces
-faggotizing
 failingness
 failureless
 fainaiguers
@@ -24984,7 +24980,6 @@ homoeotherm
 homoepitaxy
 homoerotics
 homoerotism
-homofaggots
 homofascist
 homogametic
 homogenated
@@ -34588,7 +34583,6 @@ mootsuddies
 mootusudees
 mophrodites
 morabitinos
-moralfagged
 moralisings
 moralistics
 moralizings
@@ -35552,7 +35546,6 @@ namechanger
 namechecked
 namedropped
 namedropper
-namefagging
 namefellows
 namegivings
 nameplating
@@ -51967,7 +51960,6 @@ salvationed
 salvificity
 salvinorins
 sambadromes
-samefagging
 samefooding
 sameishness
 samgyeopsal
