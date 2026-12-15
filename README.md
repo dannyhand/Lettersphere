@@ -246,11 +246,14 @@ the leaderboards as soon as it's saved (when online).
   fantasy games without using anyone's art or names. Each has
   its own background and win effect (`js/backgrounds-extra.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
-- **Tokens** (`js/unlocks.js`): one for completing 3, 10, 20, 40, 60, 80, 100,
-  120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
-  500, 530, 560, 590, 620, 650 and 680 levels (`CONFIG.TOKEN_LEVELS`; 29 in all; the first comes
-  early, and the short 10-level steps reward reaching 300, 400 and 500). Themes & Perks has a **Special Tokens** card
-  (held, levels for the next one, used). Each unlockable theme costs 1 token;
+- **Tokens** (`js/unlocks.js`): one for completing
+  3, 10, 20, 30, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
+  500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830, 860, 890, 900, 930, 960, 990, 1000,
+  1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290, 1300, 1330, 1360, 1390, 1400, 1430,
+  1360, 1390, 1400, 1430, 1460, 1490, and 1500
+  levels (`CONFIG.TOKEN_LEVELS`; 68 in all; the first comes
+  early, and the short 10-level steps reward reaching 300, 400, 500, etc). Themes & Perks has a **Special Tokens**
+  card (held, levels for the next one, used). Each unlockable theme costs 1 token;
   locked themes show a golden token and can be tried out before unlocking. **Refund all
   tokens** (on the card, once something's bought) locks everything again and
   gives the tokens back. Tokens and what they bought are kept through a reset
@@ -267,7 +270,7 @@ the leaderboards as soon as it's saved (when online).
     size) get an extra light-bulb word.
   - **Golden Letters** (1): gold letters on the wheel.
 
-  18 themes + 10 for the perks = 28 tokens, so earning all 29 leaves one spare.
+  18 themes + 10 for the perks = 28 tokens, so earning all of them leaves spares for now.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).
