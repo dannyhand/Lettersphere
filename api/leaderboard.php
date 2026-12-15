@@ -394,7 +394,7 @@ function tokenLevels(): array
     return array_map('intval', $n[0]);
 }
 
-/** Global Stats: today, this week, this month (UTC) and all time; theme counts all time. */
+/** Global Stats: today, this week, this month (UTC) and all time, with scores per theme for each. */
 function globalStats(PDO $pdo, int $now): array
 {
     $day = intdiv($now, 86400) * 86400;
@@ -405,6 +405,7 @@ function globalStats(PDO $pdo, int $now): array
         'all' => 0,
     ];
     $out = [];
+    $themes = [];
     foreach ($starts as $key => $from) {
         $q = $pdo->prepare('SELECT COUNT(DISTINCT player) AS players, COALESCE(SUM(first), 0) AS beaten,
                                    COUNT(*) AS scores, COALESCE(SUM(hints), 0) AS hints,
@@ -421,10 +422,10 @@ function globalStats(PDO $pdo, int $now): array
         $q->execute([$from]);
         $row['theme'] = $q->fetchColumn() ?: null;
         $out[$key] = $row;
-    }
-    $themes = [];
-    foreach ($pdo->query('SELECT theme, COUNT(*) AS n FROM plays WHERE theme IS NOT NULL GROUP BY theme') as $r) {
-        $themes[$r['theme']] = (int) $r['n'];
+        // scores per theme in the period (Theme Stats)
+        $q = $pdo->prepare('SELECT theme, COUNT(*) AS n FROM plays WHERE t >= ? AND theme IS NOT NULL GROUP BY theme');
+        $q->execute([$from]);
+        $themes[$key] = (object) array_map('intval', array_column($q->fetchAll(), 'n', 'theme'));
     }
     return ['periods' => $out, 'themes' => $themes, 'at' => gmdate('c', $now)];
 }

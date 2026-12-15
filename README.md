@@ -323,16 +323,17 @@ the leaderboards as soon as it's saved (when online).
 - **Level Select**: every level grouped by letter count, with best stars. Levels past
   the current one are locked.
 - **Stats**: totals across all play.
-- **Global Stats** (the card at the top of Stats): everyone's play, today,
-  this week, this month and all time (UTC; weeks from Monday): unique players,
-  levels beaten (first times only), scores submitted (replays too), 12-star
-  levels (one per player per level), hints used (paid), free hints used, tokens
-  earned (first times on a token level) and the most popular theme; then
-  **Theme Stats**: every theme's share of all scores, with bars in its colour.
-  From the server's `plays` table (every score sent; `action: 'global'` in
-  `api/leaderboard.php`, worked out at most once a minute). Scores from before
-  it existed were added once, one per player per level (no replays or free
-  hints from then).
+- **Global Stats** (the card at the top of Stats): everyone's play, with a
+  Today / This week / This month / All time switcher (UTC; weeks from Monday):
+  unique players, levels beaten (first times only), scores submitted (replays
+  too), 12-star levels (one per player per level), hints used (paid), free
+  hints used, tokens earned (first times on a token level) and the most popular
+  theme. Below it, **Theme Stats** with its own switcher: every theme's share of
+  the period's scores, with bars in its colour; switching slides the themes to
+  their new places and grows or shrinks the bars. From the server's `plays`
+  table (every score sent; `action: 'global'` in `api/leaderboard.php`, worked
+  out at most once a minute). Scores from before it existed were added once,
+  one per player per level (no replays or free hints from then).
 - **Options → Backup**: export everything (level, scores, stars, stats, found
   words, settings) to a `.json` file, share it, and import it on another device.
 - **Player ID**: a 10-digit number made at random once per device, shown at the
