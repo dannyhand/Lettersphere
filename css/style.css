@@ -2609,6 +2609,39 @@ a.btn {
 .token-mini svg path {
   fill: currentColor;
 }
+/* the win card's token, left of Next level (the button keeps its text centred in itself) */
+.next-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.next-row > .btn {
+  flex: 1;
+  min-width: 0;
+}
+.win-token {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.win-token[hidden] {
+  display: none;
+}
+.win-token svg {
+  width: 38px;
+  height: 38px;
+}
+.win-token.spin {
+  animation: win-token-spin 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes win-token-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .token-rows {
   display: flex;
   flex-direction: column;

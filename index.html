@@ -262,7 +262,25 @@
               <div><span>Bonus words</span><b id="win-bonus">0</b></div>
             </div>
             <p class="win-note" id="win-note"></p>
-            <button class="btn btn-primary" id="btn-next">Next level</button>
+            <!-- a special token beside Next level when this level just earned one (tap: it spins) -->
+            <div class="next-row">
+              <button
+                class="token-icon win-token"
+                id="win-token"
+                type="button"
+                aria-label="Special token earned"
+                hidden
+              >
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="12" cy="12" r="7" />
+                  <path
+                    d="M12 7.6l1.35 2.75 3.03.44-2.19 2.13.52 3.02L12 14.5l-2.71 1.44.52-3.02-2.19-2.13 3.03-.44z"
+                  />
+                </svg>
+              </button>
+              <button class="btn btn-primary" id="btn-next">Next level</button>
+            </div>
             <div class="win-actions">
               <div class="btn-pair">
                 <button class="btn" id="btn-win-retry">Retry</button>

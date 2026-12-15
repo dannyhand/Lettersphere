@@ -360,6 +360,9 @@ function showWin({ level, entry, rank, prevBest }) {
   } else if (level.daily) {
     notes.unshift("An earlier day's puzzle — only today's counts toward your streak");
   }
+  // a token earned with this level (never on a replay: it's earned once)
+  $('win-token').hidden = !tokenNote;
+  $('win-token').classList.remove('spin');
   if (tokenNote) {
     notes.unshift('Special token earned! Spend it in Themes & Perks');
     tokenNote = 0;
@@ -436,6 +439,14 @@ async function share(text) {
 }
 $('btn-share-win').addEventListener('click', () => lastShare && share(lastShare));
 
+// tapping the win card's token spins it once round (again from the start if tapped mid-spin)
+$('win-token').addEventListener('click', () => {
+  const t = $('win-token');
+  t.classList.remove('spin');
+  void t.offsetWidth; // restart the animation
+  t.classList.add('spin');
+});
+$('win-token').addEventListener('animationend', () => $('win-token').classList.remove('spin'));
 $('btn-next').addEventListener('click', () => {
   if ($('btn-next').dataset.day) playDaily($('btn-next').dataset.day);
   else if (typeof lastPlayed === 'number') playLevel(lastPlayed + 1);
