@@ -49,7 +49,7 @@ js/
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 33 themes (15 unlocked with theme tokens)
+  themes.js           the 36 themes (18 unlocked with theme tokens)
   unlocks.js          theme tokens: earned by completing levels, spent on themes
   backgrounds.js      an animated geometric background for each theme (CSS + SVG)
   backgrounds-extra.js  backgrounds and win effects of the 14 unlockable themes
@@ -225,11 +225,11 @@ the leaderboards as soon as it's saved (when online).
 - **Menu pills** under the title: total stars (opens Scores at the top with the
   Stars leaderboard open) and special
   tokens as left/earned (opens Themes & Perks).
-- **Themes**: 33 themes — 6 light, 11 semi-dark, 10 dark, and High
+- **Themes**: 36 themes — 7 light, 12 semi-dark, 11 dark, and High
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
-  `js/themes.js`. 15 of them (marked `premium`, the last ones in each group)
-  are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Aurora,
-  Storm, Lantern, Temple, Plumage, Cosmos, Deep Sea, Circuit, Ringworld and the
+  `js/themes.js`. 18 of them (marked `premium`, the last ones in each group)
+  are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Meadow, Aurora,
+  Storm, Lantern, Temple, Swamp, Plumage, Cosmos, Deep Sea, Circuit, Ringworld, Alleycat and the
   three new Neons. **Ringworld**: a ringworld of seas, lands and clouds
   arching up from a dark planet at sunrise, under a holographic display with a
   target locked on the ring (win: the ring powers up and lights race along
@@ -237,13 +237,18 @@ the leaderboards as soon as it's saved (when online).
   window, lancet windows and shafts of coloured light (win: the windows fill
   with light and shards of glass burst out). **Plumage**: golden feathers
   cover the screen row over row, a breeze ruffling down through them (win: a
-  puff of feathers bursts out and floats down). Both are original designs, in the spirit of sci-fi and
+  puff of feathers bursts out and floats down). **Meadow**: rolling hills
+  dotted with flowers, clouds sailing over, grass and butterflies (win: petals
+  blow across, flowers pop open). **Swamp**: cypress trees, mist, lily pads,
+  bubbles, cattails and fireflies (win: bubbles stream up). **Alleycat**:
+  pixel-art stray cats in a rainy neon city (win: the windows light up from the
+  street, the cats' eyes shine). Both are original designs, in the spirit of sci-fi and
   fantasy games without using anyone's art or names. Each has
   its own background and win effect (`js/backgrounds-extra.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
 - **Tokens** (`js/unlocks.js`): one for completing 10, 20, 40, 60, 80, 100,
   120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
-  500, 530, 560 and 590 levels (`CONFIG.TOKEN_LEVELS`; 25 in all; the short
+  500, 530, 560, 590, 620, 650 and 680 levels (`CONFIG.TOKEN_LEVELS`; 28 in all; the short
   10-level steps reward reaching 300, 400 and 500). Themes & Perks has a **Special Tokens** card
   (held, levels for the next one, used). Each unlockable theme costs 1 token;
   locked themes show a golden token and can be tried out before unlocking. **Refund all
@@ -262,7 +267,7 @@ the leaderboards as soon as it's saved (when online).
     size) get an extra light-bulb word.
   - **Golden Letters** (1): gold letters on the wheel.
 
-  15 themes + 10 for the perks = all 25 tokens.
+  18 themes + 10 for the perks = all 28 tokens.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).

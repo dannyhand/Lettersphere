@@ -710,7 +710,17 @@ function envelope(t) {
 // drawn again when the window changes shape: turning a phone or tablet, or
 // resizing a browser window. Small height changes (a phone's address bar
 // sliding away, the keyboard) don't count.
-const PIXEL_DESIGNS = new Set(['sage', 'sunflower', 'circuit', 'neon-blue', 'ringworld', 'plumage']);
+const PIXEL_DESIGNS = new Set([
+  'sage',
+  'sunflower',
+  'circuit',
+  'neon-blue',
+  'ringworld',
+  'plumage',
+  'meadow',
+  'swamp',
+  'alleycat',
+]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
 window.addEventListener('resize', () => {

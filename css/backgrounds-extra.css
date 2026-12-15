@@ -1244,3 +1244,243 @@
     opacity: 0;
   }
 }
+
+/* ---------- Meadow ---------- */
+.bx-cloud {
+  left: 0;
+  will-change: transform;
+  animation: bx-cloud var(--d) linear var(--delay, 0s) infinite;
+}
+.bx-cloud > svg,
+.bx-blades > svg,
+.bx-flap > svg,
+.bx-cat > div > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-cloud {
+  from {
+    transform: translateX(-70vmin);
+  }
+  to {
+    transform: translateX(calc(100vw + 5vmin));
+  }
+}
+:root.reduce-motion #bg .bx-cloud {
+  transform: translateX(calc(var(--rs) * 100vw - 30vmin));
+}
+/* grass and reeds swing from the ground */
+.bx-blades {
+  bottom: -1px;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: bx-blades var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bx-blades {
+  from {
+    transform: skewX(-5deg);
+  }
+  to {
+    transform: skewX(5deg);
+  }
+}
+.bx-flap {
+  width: 100%;
+  height: 100%;
+  animation: bx-flap var(--sd) ease-in-out infinite alternate;
+}
+@keyframes bx-flap {
+  to {
+    transform: scaleX(0.25);
+  }
+}
+
+/* ---------- Swamp ---------- */
+/* a bubble rises a little, swells and pops; a ring spreads where it surfaced */
+.bx-bubble {
+  margin: 0 0 0 -0.5vmin;
+  border-radius: 50%;
+  border: 1px solid rgba(220, 240, 200, 0.7);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.7) 0 15%,
+    rgba(200, 230, 180, 0.12) 40%
+  );
+  opacity: 0;
+  animation: bx-bubble var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes bx-bubble {
+  0% {
+    transform: translateY(0) scale(0.3);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateY(-2.5vmin) scale(1);
+    opacity: 0.9;
+  }
+  60% {
+    transform: translateY(-2.8vmin) scale(1.5);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bx-sripple {
+  border: 1.5px solid rgba(210, 232, 196, 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.1);
+  animation: bx-sripple var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes bx-sripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 0.8;
+  }
+  40%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+/* the win: streams of bubbles */
+.bx-bubup {
+  border-radius: 50%;
+  border: 1px solid rgba(220, 240, 200, 0.8);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.8) 0 15%,
+    rgba(200, 230, 180, 0.15) 40%
+  );
+  opacity: 0;
+  animation: bx-bubup var(--d) ease-in var(--t) both;
+}
+@keyframes bx-bubup {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--sx), -30vh) scale(1);
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(0, -62vh) scale(1.3);
+    opacity: 0;
+  }
+}
+
+/* ---------- Alleycat ---------- */
+.bx-neon {
+  animation: bx-neon var(--d) step-end var(--delay, 0s) infinite;
+}
+/* a neon sign buzzing: steady, then a quick stutter */
+@keyframes bx-neon {
+  0% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.35;
+  }
+  92% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.2;
+  }
+  96% {
+    opacity: 1;
+  }
+}
+.bx-cat {
+  position: absolute;
+}
+.bx-cat > * {
+  position: absolute;
+  inset: 0;
+}
+.bx-flip {
+  transform: scaleX(-1);
+}
+.bx-blink {
+  animation: bx-blink var(--d) step-end var(--delay, 0s) infinite;
+}
+@keyframes bx-blink {
+  0% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0;
+  }
+  97% {
+    opacity: 1;
+  }
+}
+/* the tail: two frames taking turns */
+.bx-tail {
+  animation: bx-tail var(--d) step-end infinite;
+}
+.bx-tail-b {
+  opacity: 0;
+  animation-delay: calc(var(--d) / -2);
+}
+@keyframes bx-tail {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bx-tail-b {
+  opacity: 0;
+}
+/* the win */
+.bx-winlit {
+  position: absolute;
+  width: 1vmin;
+  height: 1vmin;
+  margin: -0.5vmin 0 0 -0.5vmin;
+  background: #ffe08a;
+  box-shadow: 0 0 1.2vmin #ffcf5a;
+}
+.bx-winlit-pink {
+  background: #ff8fc0;
+  box-shadow: 0 0 1.2vmin var(--accent);
+}
+.bx-neonflash {
+  inset: 0;
+  background:
+    radial-gradient(40% 50% at 8% 30%, color-mix(in srgb, var(--accent) 35%, transparent), transparent),
+    radial-gradient(40% 50% at 92% 30%, color-mix(in srgb, var(--accent-2) 35%, transparent), transparent);
+  opacity: 0;
+  animation: bx-flare 3.6s ease-in-out both;
+}
+.bx-eyeshine {
+  width: 3vmin;
+  height: 3vmin;
+  margin: -1.5vmin 0 0 -1.5vmin;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 160, 0.6) 30%, transparent);
+  opacity: 0;
+  animation: bx-eyeshine 2.2s ease-in-out var(--t) both;
+}
+@keyframes bx-eyeshine {
+  30%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

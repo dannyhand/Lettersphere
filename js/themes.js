@@ -128,6 +128,20 @@ export const THEMES = [
     cellEmpty: '#f1e1b3',
     shadow: '58, 43, 12',
   }),
+  // rolling green hills dotted with flowers under a sunny sky
+  theme('meadow', 'Meadow', 'light', {
+    premium: true,
+    bg: '#eaf6ff',
+    surface: '#ffffff',
+    surface2: '#d6ebd3',
+    text: '#1d3a1b',
+    muted: '#5d7b58',
+    accent: '#3f9e3a',
+    accentText: '#ffffff',
+    accent2: '#ee9a2a',
+    cellEmpty: '#d4ead0',
+    shadow: '29, 58, 27',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -241,6 +255,19 @@ export const THEMES = [
     accentText: '#06202c',
     accent2: '#ff9ee0',
     cellEmpty: '#2a2450',
+  }),
+  // a swamp at dusk: lily pads, bubbles, mist and fireflies
+  theme('swamp', 'Swamp', 'semi', {
+    premium: true,
+    bg: '#1c2a22',
+    surface: '#26372c',
+    surface2: '#34493a',
+    text: '#e9f2df',
+    muted: '#a8bb9f',
+    accent: '#8fd16a',
+    accentText: '#13200f',
+    accent2: '#f49ac1',
+    cellEmpty: '#2c3e31',
   }),
   // golden plumage, row over row, ruffled by a breeze
   theme('plumage', 'Plumage', 'semi', {
@@ -377,6 +404,19 @@ export const THEMES = [
     accent2: '#ff9a3c',
     cellEmpty: '#11222f',
   }),
+  // stray cats in a rainy derelict city, in pixel art
+  theme('alleycat', 'Alleycat', 'dark', {
+    premium: true,
+    bg: '#0b0d13',
+    surface: '#161a24',
+    surface2: '#232938',
+    text: '#e6ecf5',
+    muted: '#8b96aa',
+    accent: '#ff4f9a',
+    accentText: '#1a0410',
+    accent2: '#3fe0d0',
+    cellEmpty: '#1a1f2b',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -509,6 +549,9 @@ const THEME_CODES = {
   ringworld: '31',
   temple: '32',
   plumage: '33',
+  meadow: '34',
+  swamp: '35',
+  alleycat: '36',
 };
 /** The theme's two-digit code ('00' if it has none). */
 export function themeCode(id) {
