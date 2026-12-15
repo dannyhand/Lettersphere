@@ -1445,40 +1445,109 @@
 :root.reduce-motion #bg .bx-tail-b {
   opacity: 0;
 }
-/* the win */
-.bx-winlit {
-  position: absolute;
-  width: 1vmin;
-  height: 1vmin;
-  margin: -0.5vmin 0 0 -0.5vmin;
-  background: #ffe08a;
-  box-shadow: 0 0 1.2vmin #ffcf5a;
+/* a sleeping cat's Zs drifting up */
+.bx-zed {
+  opacity: 0;
+  animation: bx-zed var(--d) ease-out var(--delay, 0s) infinite;
 }
-.bx-winlit-pink {
-  background: #ff8fc0;
-  box-shadow: 0 0 1.2vmin var(--accent);
+.bx-zed > svg {
+  display: block;
 }
+@keyframes bx-zed {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(2vmin, -7vmin) scale(1);
+    opacity: 0;
+  }
+}
+/* the win: a neon cat's head buzzes on, sparks fly, paw prints trot across */
 .bx-neonflash {
   inset: 0;
   background:
-    radial-gradient(40% 50% at 8% 30%, color-mix(in srgb, var(--accent) 35%, transparent), transparent),
-    radial-gradient(40% 50% at 92% 30%, color-mix(in srgb, var(--accent-2) 35%, transparent), transparent);
+    radial-gradient(40% 50% at 8% 30%, color-mix(in srgb, var(--accent) 30%, transparent), transparent),
+    radial-gradient(40% 50% at 92% 30%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent);
   opacity: 0;
-  animation: bx-flare 3.6s ease-in-out both;
+  animation: bx-flare 3.6s ease-in-out 0.5s both;
 }
-.bx-eyeshine {
-  width: 3vmin;
-  height: 3vmin;
-  margin: -1.5vmin 0 0 -1.5vmin;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fff, rgba(255, 255, 160, 0.6) 30%, transparent);
+.bx-catsign,
+.bx-catsign-glow {
   opacity: 0;
-  animation: bx-eyeshine 2.2s ease-in-out var(--t) both;
+  animation: bx-catsign 3.4s linear both;
 }
-@keyframes bx-eyeshine {
-  30%,
-  60% {
+.bx-catsign > svg {
+  display: block;
+}
+.bx-catsign-glow {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+}
+/* it stutters a few times before it catches */
+@keyframes bx-catsign {
+  0%,
+  6% {
+    opacity: 0;
+  }
+  7%,
+  9% {
+    opacity: 0.8;
+  }
+  10%,
+  14% {
+    opacity: 0;
+  }
+  15% {
     opacity: 1;
+  }
+  17%,
+  19% {
+    opacity: 0.25;
+  }
+  20%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bx-spark {
+  opacity: 0;
+  animation: bx-spark 0.9s ease-out var(--t) both;
+}
+@keyframes bx-spark {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + 6vmin));
+    opacity: 0;
+  }
+}
+.bx-paw {
+  opacity: 0;
+  margin: -2vmin 0 0 -2vmin;
+  animation: bx-paw 1.6s ease-out var(--t) both;
+}
+.bx-paw > svg {
+  display: block;
+}
+@keyframes bx-paw {
+  0% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  10% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.8;
   }
   100% {
     opacity: 0;
