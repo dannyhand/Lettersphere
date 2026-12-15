@@ -260,7 +260,7 @@ the leaderboards as soon as it's saved (when online).
   and are part of backups.
 - **Perks** (`PERKS` in `js/unlocks.js`, on the Special Tokens card with a lock
   and their cost until bought, then an on/off switch):
-  - **Double free hints** (3): every free hint earned (from bonus points or a
+  - **Double Free Hints** (3): every free hint earned (from bonus points or a
     light-bulb word) counts twice.
   - **Streak Shield** (2): one missed day doesn't end the Daily Puzzle streak;
     at most one covered day in any 7 (`Daily.streak` in `js/daily.js`).
@@ -269,8 +269,11 @@ the leaderboards as soon as it's saved (when online).
   - **Lucky Bulbs** (3): half of all levels (the same half every time, any
     size) get an extra light-bulb word.
   - **Golden Letters** (1): gold letters on the wheel.
+  - **Neon Everywhere** (2): the Neon themes' glow (filled cells, picked
+    letters, the wheel and its lines, titles, the Play and hint buttons) on
+    any theme, in that theme's own colours (`body.neon-everywhere`).
 
-  18 themes + 10 for the perks = 28 tokens, so earning all of them leaves spares for now.
+  18 themes + 12 for the perks = 30 tokens, so earning all of them leaves spares for now.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).

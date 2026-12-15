@@ -1330,6 +1330,8 @@ const PERK_ICONS = {
   luckyBulbs:
     '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 5a5.5 5.5 0 0 0-3.2 10c.5.4.9 1.1.9 1.8V17h4.6v-.2c0-.7.4-1.4.9-1.8A5.5 5.5 0 0 0 12 5z"/><path d="M19 2.5v3M17.5 4h3M4.5 4v2.4M3.3 5.2h2.4"/></svg>',
   goldenLetters: '<svg viewBox="0 0 24 24"><path d="M5 20L12 4l7 16M8 14h8"/></svg>',
+  neonEverywhere:
+    '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="5"/><path d="M12 2.5v2M4.5 4.5l1.4 1.4M19.5 4.5l-1.4 1.4M12 21.5v-2"/></svg>',
 };
 // Refund all tokens: everything bought locks again, the tokens come back.
 $('btn-refund').addEventListener('click', async () => {
@@ -1351,9 +1353,10 @@ $('btn-refund').addEventListener('click', async () => {
   toast(`${back} token${back === 1 ? '' : 's'} refunded`);
 });
 
-/** Turn on/off whatever the perks change straight away (Golden Letters). */
+/** Turn on/off whatever the perks change straight away (Golden Letters, Neon Everywhere). */
 function applyPerks() {
   document.body.classList.toggle('golden-letters', Unlocks.perkOn('goldenLetters'));
+  document.body.classList.toggle('neon-everywhere', Unlocks.perkOn('neonEverywhere'));
 }
 
 const LOCK_SVG =
