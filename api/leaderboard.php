@@ -417,6 +417,12 @@ function globalStats(PDO $pdo, int $now): array
         $q = $pdo->prepare('SELECT COUNT(*) FROM (SELECT DISTINCT level, player FROM plays WHERE t >= ? AND stars = 12)');
         $q->execute([$from]);
         $row['perfect'] = (int) $q->fetchColumn();
+        // players still called "Player" (the default, also given to blocked
+        // names) who beat level 1 for the first time in the period
+        $q = $pdo->prepare("SELECT COUNT(DISTINCT p.player) FROM plays p JOIN players n ON n.player = p.player
+                            WHERE p.t >= ? AND p.level = '1' AND p.first = 1 AND lower(trim(n.name)) = 'player'");
+        $q->execute([$from]);
+        $row['nameless'] = (int) $q->fetchColumn();
         $q = $pdo->prepare('SELECT theme FROM plays WHERE t >= ? AND theme IS NOT NULL
                             GROUP BY theme ORDER BY COUNT(*) DESC, theme LIMIT 1');
         $q->execute([$from]);

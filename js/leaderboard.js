@@ -117,7 +117,7 @@ export const Leaderboard = {
   },
 
   /**
-   * Global Stats: { periods: { day, week, month, all: { players, beaten,
+   * Global Stats: { periods: { day, week, month, all: { players, nameless, beaten,
    * scores, perfect, hints, free_hints, tokens, theme } }, themes: { code:
    * scores }, at }. Rejects when offline or unreachable.
    */
