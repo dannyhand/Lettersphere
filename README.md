@@ -246,10 +246,10 @@ the leaderboards as soon as it's saved (when online).
   fantasy games without using anyone's art or names. Each has
   its own background and win effect (`js/backgrounds-extra.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
-- **Tokens** (`js/unlocks.js`): one for completing 10, 20, 40, 60, 80, 100,
+- **Tokens** (`js/unlocks.js`): one for completing 3, 10, 20, 40, 60, 80, 100,
   120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
-  500, 530, 560, 590, 620, 650 and 680 levels (`CONFIG.TOKEN_LEVELS`; 28 in all; the short
-  10-level steps reward reaching 300, 400 and 500). Themes & Perks has a **Special Tokens** card
+  500, 530, 560, 590, 620, 650 and 680 levels (`CONFIG.TOKEN_LEVELS`; 29 in all; the first comes
+  early, and the short 10-level steps reward reaching 300, 400 and 500). Themes & Perks has a **Special Tokens** card
   (held, levels for the next one, used). Each unlockable theme costs 1 token;
   locked themes show a golden token and can be tried out before unlocking. **Refund all
   tokens** (on the card, once something's bought) locks everything again and
@@ -267,7 +267,7 @@ the leaderboards as soon as it's saved (when online).
     size) get an extra light-bulb word.
   - **Golden Letters** (1): gold letters on the wheel.
 
-  18 themes + 10 for the perks = all 28 tokens.
+  18 themes + 10 for the perks = 28 tokens, so earning all 29 leaves one spare.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).
