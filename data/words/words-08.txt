@@ -7412,7 +7412,6 @@ brailles
 brainbow
 brainbox
 brainers
-brainfag
 brainful
 brainial
 brainier
@@ -9394,7 +9393,6 @@ cashcard
 cashdesk
 cashdrag
 casheers
-cashfags
 cashflow
 cashgirl
 cashgrab
@@ -11592,7 +11590,6 @@ cockered
 cockerel
 cockeyed
 cockeyes
-cockfags
 cockfish
 cockiest
 cockings
@@ -13796,7 +13793,6 @@ cunnings
 cuntbags
 cuntboys
 cuntface
-cuntfags
 cuntings
 cuntlets
 cuntline
@@ -20346,11 +20342,6 @@ faerydom
 faffling
 fafiated
 fafiates
-faggoted
-faggoter
-fagoters
-fagoting
-fagottos
 fahlores
 faiences
 faifeaus
@@ -21427,7 +21418,6 @@ fishcamp
 fishcams
 fisheyed
 fisheyes
-fishfags
 fishfall
 fishfeed
 fishfolk
@@ -24479,7 +24469,6 @@ girlchik
 girlcott
 girleens
 girlface
-girlfags
 girlfail
 girlhood
 girliest
@@ -33915,7 +33904,6 @@ lullabye
 lulliloo
 lullsome
 lulzcows
-lulzfags
 lulziest
 lumbagos
 lumbangs
@@ -38353,7 +38341,6 @@ nameably
 namebook
 namecall
 namedrop
-namefags
 nameless
 namelier
 nameplay
@@ -39016,7 +39003,6 @@ niftiest
 nigellas
 nigerite
 nigerose
-niggards
 niggered
 nigglers
 niggling
@@ -52187,7 +52173,6 @@ sambusak
 sambusas
 sambuseh
 sambuusa
-samefags
 samefood
 sameness
 samesies
@@ -62851,7 +62836,6 @@ tripcode
 tripedal
 tripeman
 tripemen
-tripfags
 triphase
 triphone
 tripiest
@@ -64468,7 +64452,6 @@ unfabled
 unfacile
 unfacing
 unfading
-unfagged
 unfailed
 unfainly
 unfaired

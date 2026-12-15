@@ -426,7 +426,6 @@ fab
 fac
 fad
 fae
-fag
 fah
 fam
 fan
@@ -930,7 +929,6 @@ nia
 nib
 nic
 nid
-nig
 nil
 nim
 nio
