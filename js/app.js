@@ -1,7 +1,7 @@
 // Lettersphere — app shell: screens, menu, level select, scores, stats, dictionary, options.
 import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
 import { Store, Settings } from './storage.js';
-import { THEMES, MODES, applyTheme, getTheme } from './themes.js';
+import { THEMES, MODES, applyTheme, getTheme, themeByCode, themeCode } from './themes.js';
 import { Unlocks, PERKS } from './unlocks.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
@@ -32,6 +32,7 @@ const SCREENS = [
   'scores',
   'daily-scores',
   'stats',
+  'global',
   'dictionary',
   'themes',
   'options',
@@ -583,6 +584,7 @@ function show(name) {
     scores: renderScores,
     'daily-scores': renderDailyScores,
     stats: renderStats,
+    global: renderGlobal,
     dictionary: renderDictionary,
     themes: renderThemes,
     options: renderOptions,
@@ -1186,8 +1188,13 @@ function renderStats() {
     ],
   ];
   const wrap = $('stats-page');
-  wrap.innerHTML = '<div class="stat-grid"></div>';
-  const grid = wrap.firstChild;
+  wrap.innerHTML =
+    // everyone's play: the Global Stats page
+    '<button class="card global-link" data-nav="global"><span class="token-icon">' +
+    GLOBE_SVG +
+    '</span><span><b>Global Stats</b><small>Everyone playing Lettersphere: today, this week, this month and all time</small></span>' +
+    '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="stat-grid"></div>';
+  const grid = wrap.lastChild;
   tiles.forEach(([label, value, sub], i) => {
     const d = document.createElement('div');
     d.className = 'stat-tile' + (i === 0 ? ' wide' : '');
@@ -1202,6 +1209,80 @@ function renderStats() {
     }
     grid.appendChild(d);
   });
+}
+
+// ---------------- global stats ----------------
+const GLOBE_SVG =
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>';
+const GLOBAL_ROWS = [
+  ['players', 'Unique players'],
+  ['beaten', 'Levels beaten'],
+  ['scores', 'Scores submitted'],
+  ['perfect', '12-star levels'],
+  ['hints', 'Hints used'],
+  ['free_hints', 'Free hints used'],
+  ['tokens', 'Tokens earned'],
+];
+const GLOBAL_PERIODS = [
+  ['day', 'Today'],
+  ['week', 'This week'],
+  ['month', 'This month'],
+  ['all', 'All time'],
+];
+let globalLoad = 0; // the newest request (an older one answering late is ignored)
+
+async function renderGlobal() {
+  const page = $('global-page');
+  const ask = ++globalLoad;
+  if (!page.firstChild) page.innerHTML = '<p class="muted center global-msg">Loading…</p>';
+  let data;
+  try {
+    data = await Leaderboard.global();
+  } catch (e) {
+    if (ask !== globalLoad) return;
+    page.innerHTML =
+      `<p class="muted center global-msg">${e.message === 'offline' ? "You're offline." : "Global stats can't be loaded right now."}</p>` +
+      '<button class="btn" id="global-retry">Try again</button>';
+    $('global-retry').addEventListener('click', () => {
+      page.innerHTML = '';
+      renderGlobal();
+    });
+    return;
+  }
+  if (ask !== globalLoad) return;
+  let table = `<table class="global-table"><thead><tr><th></th>${GLOBAL_PERIODS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>`;
+  for (const [key, label] of GLOBAL_ROWS) {
+    table += `<tr><th>${label}</th>${GLOBAL_PERIODS.map(([p]) => `<td>${(data.periods[p]?.[key] ?? 0).toLocaleString()}</td>`).join('')}</tr>`;
+  }
+  table += '</tbody></table>';
+  // the most popular theme: its own little list (four theme names won't fit across a phone)
+  let popular = '<h4 class="global-sub">Most popular theme</h4><div class="global-popular">';
+  for (const [p, label] of GLOBAL_PERIODS) {
+    const t = data.periods[p]?.theme ? themeByCode(data.periods[p].theme) : null;
+    popular += `<span>${label}</span><b>${t ? `<i style="background:${t.vars.accent}"></i>${t.name}` : '–'}</b>`;
+  }
+  popular += '</div>';
+
+  // every theme: its share of all scores sent, the count, and a bar (the
+  // biggest share spans the whole width, the others in proportion, never
+  // too thin to see)
+  const counts = data.themes || {};
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const rows = THEMES.map((t) => ({ t, n: counts[themeCode(t.id)] || 0 })).sort(
+    (a, b) => b.n - a.n || THEMES.indexOf(a.t) - THEMES.indexOf(b.t)
+  );
+  const top = rows[0]?.n || 1;
+  let bars = '';
+  for (const { t, n } of rows) {
+    const pct = total ? (n / total) * 100 : 0;
+    bars +=
+      `<span class="ts-name">${t.name}</span><span class="ts-pct">${pct.toFixed(1)}%</span>` +
+      `<span class="ts-n">(${n.toLocaleString()})</span>` +
+      `<span class="ts-bar"><i style="width:max(4px, ${((n / top) * 100).toFixed(2)}%);background:${t.vars.accent}"></i></span>`;
+  }
+  page.innerHTML =
+    `<div class="card"><h3>Global Stats</h3>${table}${popular}<p class="muted small">Days, weeks and months start at midnight UTC; weeks on Monday.</p></div>` +
+    `<div class="card"><h3>Theme Stats</h3><div class="theme-stats">${bars}</div></div>`;
 }
 
 // ---------------- dictionary ----------------

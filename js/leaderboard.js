@@ -80,6 +80,7 @@ export const Leaderboard = {
       // all hints used, free ones too: they count for the leaderboard's order
       // (stars, then time, then hints), though only paid ones cost stars
       hints: (entry.hints || 0) + (entry.freeHints || 0),
+      freeHints: entry.freeHints || 0, // the free ones among them (Global Stats counts them apart)
       bonus: entry.bonus || 0,
       theme: themeCode(Settings.get('theme')), // kept with the score, not shown
       // the Stars leaderboard: this device's stars and levels on the numbered levels
@@ -113,6 +114,20 @@ export const Leaderboard = {
   rename() {
     if (!this.enabled || navigator.onLine === false) return;
     sending.then(() => call({ action: 'stars', offset: 0, name: shownName() })).catch(() => {});
+  },
+
+  /**
+   * Global Stats: { periods: { day, week, month, all: { players, beaten,
+   * scores, perfect, hints, free_hints, tokens, theme } }, themes: { code:
+   * scores }, at }. Rejects when offline or unreachable.
+   */
+  async global() {
+    if (!this.enabled) throw new Error('off');
+    if (navigator.onLine === false) throw new Error('offline');
+    await sending;
+    const data = await call({ action: 'global' });
+    if (!data.periods?.all || typeof data.themes !== 'object') throw new Error('bad reply');
+    return data;
   },
 
   /** Most stars on the numbered levels (in `period`, as for top()): 25 places from `offset` (up to 500), plus this player's. */

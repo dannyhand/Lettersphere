@@ -553,6 +553,11 @@ const THEME_CODES = {
   swamp: '35',
   alleycat: '36',
 };
+/** The theme with this two-digit code (null if none has it). */
+export function themeByCode(code) {
+  const id = Object.keys(THEME_CODES).find((k) => THEME_CODES[k] === code);
+  return id ? THEMES.find((t) => t.id === id) || null : null;
+}
 /** The theme's two-digit code ('00' if it has none). */
 export function themeCode(id) {
   return THEME_CODES[getTheme(id).id] ?? '00';

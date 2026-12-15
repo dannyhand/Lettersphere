@@ -103,7 +103,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 function db(string $dir): PDO
 {
@@ -183,8 +183,32 @@ function setUp(PDO $pdo): void
             PRIMARY KEY (period, player)
         );
         CREATE INDEX IF NOT EXISTS period_stars_rank ON period_stars (period, stars DESC, stars_at, player);
-        CREATE INDEX IF NOT EXISTS period_stars_ends ON period_stars (ends);'
+        CREATE INDEX IF NOT EXISTS period_stars_ends ON period_stars (ends);
+        -- Global Stats: every score sent, replays too (hints = paid hints only;
+        -- first = the first time this player beat this level; token = a first
+        -- time on a token level, CONFIG.TOKEN_LEVELS)
+        CREATE TABLE IF NOT EXISTS plays (
+            t INTEGER NOT NULL,
+            level TEXT NOT NULL,
+            player TEXT NOT NULL,
+            stars INTEGER NOT NULL,
+            hints INTEGER NOT NULL,
+            free_hints INTEGER NOT NULL,
+            theme TEXT,
+            first INTEGER NOT NULL,
+            token INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS plays_t ON plays (t);'
     );
+    // From before Global Stats there are only the best scores: one play each
+    // (a first time, dated when that best was set; hints as sent, free ones
+    // included, as they weren't told apart then).
+    if ((int) $pdo->query('SELECT COUNT(*) FROM plays')->fetchColumn() === 0) {
+        $tokens = tokenLevels();
+        $in = $tokens ? implode(',', array_map(fn($n) => $pdo->quote((string) $n), $tokens)) : "''";
+        $pdo->exec("INSERT INTO plays (t, level, player, stars, hints, free_hints, theme, first, token)
+                    SELECT created, level, player, stars, hints, 0, theme, 1, level IN ($in) FROM scores");
+    }
     // columns added after the first release
     $add = [
         'players' => ['total_stars' => 'INTEGER NOT NULL DEFAULT 0', 'levels_done' => 'INTEGER NOT NULL DEFAULT 0',
@@ -361,6 +385,50 @@ function puzzle(string $level): ?array
     return ['missing' => true]; // past the last level there is
 }
 
+/** CONFIG.TOKEN_LEVELS from js/config.js (levels that earn a special token), or [] if it can't be read. */
+function tokenLevels(): array
+{
+    $js = (string) @file_get_contents(__DIR__ . '/../js/config.js');
+    if (!preg_match('/TOKEN_LEVELS:\s*\[([^\]]*)\]/', $js, $m)) return [];
+    preg_match_all('/\d+/', $m[1], $n);
+    return array_map('intval', $n[0]);
+}
+
+/** Global Stats: today, this week, this month (UTC) and all time; theme counts all time. */
+function globalStats(PDO $pdo, int $now): array
+{
+    $day = intdiv($now, 86400) * 86400;
+    $starts = [
+        'day' => $day,
+        'week' => $day - ((int) gmdate('N', $day) - 1) * 86400,
+        'month' => gmmktime(0, 0, 0, (int) gmdate('n', $now), 1, (int) gmdate('Y', $now)),
+        'all' => 0,
+    ];
+    $out = [];
+    foreach ($starts as $key => $from) {
+        $q = $pdo->prepare('SELECT COUNT(DISTINCT player) AS players, COALESCE(SUM(first), 0) AS beaten,
+                                   COUNT(*) AS scores, COALESCE(SUM(hints), 0) AS hints,
+                                   COALESCE(SUM(free_hints), 0) AS free_hints, COALESCE(SUM(token), 0) AS tokens
+                            FROM plays WHERE t >= ?');
+        $q->execute([$from]);
+        $row = array_map('intval', $q->fetch());
+        // one per player per level, however many times they got 12 stars on it
+        $q = $pdo->prepare('SELECT COUNT(*) FROM (SELECT DISTINCT level, player FROM plays WHERE t >= ? AND stars = 12)');
+        $q->execute([$from]);
+        $row['perfect'] = (int) $q->fetchColumn();
+        $q = $pdo->prepare('SELECT theme FROM plays WHERE t >= ? AND theme IS NOT NULL
+                            GROUP BY theme ORDER BY COUNT(*) DESC, theme LIMIT 1');
+        $q->execute([$from]);
+        $row['theme'] = $q->fetchColumn() ?: null;
+        $out[$key] = $row;
+    }
+    $themes = [];
+    foreach ($pdo->query('SELECT theme, COUNT(*) AS n FROM plays WHERE theme IS NOT NULL GROUP BY theme') as $r) {
+        $themes[$r['theme']] = (int) $r['n'];
+    }
+    return ['periods' => $out, 'themes' => $themes, 'at' => gmdate('c', $now)];
+}
+
 /** CONFIG.STARS from js/config.js (the game's star rules), or null if it can't be read. */
 function starRules(): ?array
 {
@@ -470,7 +538,7 @@ $level = (string) ($in['level'] ?? '');
 $isLevel = preg_match('/^[1-9]\d{0,3}$/', $level) && (int) $level <= MAX_LEVEL;
 $isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1]);
 $action = $in['action'] ?? '';
-if ($action !== 'stars' && !$isLevel && !$isDaily) fail(400, 'Bad level.');
+if (!in_array($action, ['stars', 'global'], true) && !$isLevel && !$isDaily) fail(400, 'Bad level.');
 // "day" (Today), "week" (This week) or "all" (All time, the default)
 $which = $in['period'] ?? 'all';
 if (!in_array($which, ['day', 'week', 'all'], true)) fail(400, 'Bad period.');
@@ -493,7 +561,9 @@ try {
         $int = fn($k, $min, $max) => is_int($in[$k] ?? null) && $in[$k] >= $min && $in[$k] <= $max ? $in[$k] : null;
         $stars = $int('stars', 0, 12);
         $timeMs = $int('timeMs', 0, 30 * 24 * 3600 * 1000); // the game caps it at 30 days
-        $hints = $int('hints', 0, 500);
+        $hints = $int('hints', 0, 500); // all hints, free ones too (they count in the ranking)
+        // the free ones among them (sent since Global Stats; older apps: 0)
+        $free = min($int('freeHints', 0, 500) ?? 0, $hints ?? 0);
         $bonus = $int('bonus', 0, 2000);
         if ($stars === null || $timeMs === null || $hints === null || $bonus === null) fail(400, 'Bad score.');
         $why = implausible($level, $stars, $timeMs);
@@ -549,6 +619,15 @@ try {
             $pdo->prepare('UPDATE players SET highest_level = ? WHERE player = ? AND highest_level < ?')
                 ->execute([$highest, $me, $highest]);
         }
+        // Global Stats: every score, replays too
+        $q = $pdo->prepare('SELECT 1 FROM scores WHERE level = ? AND player = ?');
+        $q->execute([$level, $me]);
+        $first = $q->fetchColumn() === false;
+        $q->closeCursor();
+        $token = $first && $isLevel && in_array((int) $level, tokenLevels(), true);
+        $pdo->prepare('INSERT INTO plays (t, level, player, stars, hints, free_hints, theme, first, token)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute([$now, $level, $me, $stars, $hints - $free, $free, $theme, (int) $first, (int) $token]);
         // added the first time; replaced only by a better result
         $pdo->prepare('INSERT INTO scores (level, player, stars, time_ms, hints, bonus, created, theme)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -609,6 +688,16 @@ try {
         $count = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level");
         $count->execute($args + [':level' => $level]);
         reply(200, ['top' => $top, 'mine' => $mine, 'players' => (int) $count->fetchColumn()]);
+    }
+
+    if ($action === 'global') {
+        // worked out at most once a minute, whoever asks
+        $file = "$DATA_DIR/global-stats.json";
+        $cached = json_decode((string) @file_get_contents($file), true);
+        if (is_array($cached) && ($cached['made'] ?? 0) > time() - 60) reply(200, $cached['stats']);
+        $stats = globalStats($pdo, time());
+        @file_put_contents($file, json_encode(['made' => time(), 'stats' => $stats]), LOCK_EX);
+        reply(200, $stats);
     }
 
     if ($action === 'stars') {
