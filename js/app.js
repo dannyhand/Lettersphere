@@ -1,7 +1,7 @@
 // Lettersphere — app shell: screens, menu, level select, scores, stats, dictionary, options.
 import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
 import { Store, Settings } from './storage.js';
-import { THEMES, MODES, applyTheme, getTheme } from './themes.js';
+import { THEMES, MODES, applyTheme, getTheme, themeByCode, themeCode } from './themes.js';
 import { Unlocks, PERKS } from './unlocks.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
@@ -32,6 +32,7 @@ const SCREENS = [
   'scores',
   'daily-scores',
   'stats',
+  'global',
   'dictionary',
   'themes',
   'options',
@@ -583,6 +584,7 @@ function show(name) {
     scores: renderScores,
     'daily-scores': renderDailyScores,
     stats: renderStats,
+    global: renderGlobal,
     dictionary: renderDictionary,
     themes: renderThemes,
     options: renderOptions,
@@ -1186,8 +1188,13 @@ function renderStats() {
     ],
   ];
   const wrap = $('stats-page');
-  wrap.innerHTML = '<div class="stat-grid"></div>';
-  const grid = wrap.firstChild;
+  wrap.innerHTML =
+    // everyone's play: the Global Stats page
+    '<button class="card global-link" data-nav="global"><span class="token-icon">' +
+    GLOBE_SVG +
+    '</span><span><b>Global Stats</b><small>Everyone playing Lettersphere: today, this week, this month and all time</small></span>' +
+    '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="stat-grid"></div>';
+  const grid = wrap.lastChild;
   tiles.forEach(([label, value, sub], i) => {
     const d = document.createElement('div');
     d.className = 'stat-tile' + (i === 0 ? ' wide' : '');
@@ -1202,6 +1209,149 @@ function renderStats() {
     }
     grid.appendChild(d);
   });
+}
+
+// ---------------- global stats ----------------
+const GLOBE_SVG =
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>';
+const GLOBAL_ROWS = [
+  ['players', 'Unique players'],
+  ['beaten', 'Levels beaten'],
+  ['scores', 'Scores submitted'],
+  ['perfect', '12-star levels'],
+  ['hints', 'Hints used'],
+  ['free_hints', 'Free hints used'],
+  ['tokens', 'Tokens earned'],
+];
+const GLOBAL_PERIODS = [
+  ['day', 'Today'],
+  ['week', 'This week'],
+  ['month', 'This month'],
+  ['all', 'All time'],
+];
+const globalView = { data: null, stats: 'all', themes: 'all' }; // the reply, and each card's period
+let globalLoad = 0; // the newest request (an older one answering late is ignored)
+
+/** A Today / This week / This month / All time switcher, like the Scores page's. */
+function periodSwitch(card, onPick) {
+  const seg = document.createElement('div');
+  seg.className = 'seg period-seg global-seg';
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-label', 'Period');
+  for (const [p, label] of GLOBAL_PERIODS) {
+    const b = document.createElement('button');
+    b.dataset.period = p;
+    b.textContent = label;
+    b.classList.toggle('on', p === globalView[card]);
+    seg.appendChild(b);
+  }
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-period]');
+    if (!b || b.dataset.period === globalView[card]) return;
+    Sound.play('tap');
+    globalView[card] = b.dataset.period;
+    for (const x of seg.children) x.classList.toggle('on', x === b);
+    onPick();
+  });
+  return seg;
+}
+
+async function renderGlobal() {
+  const page = $('global-page');
+  const ask = ++globalLoad;
+  if (!globalView.data) page.innerHTML = '<p class="muted center global-msg">Loading…</p>';
+  let data;
+  try {
+    data = await Leaderboard.global();
+  } catch (e) {
+    if (ask !== globalLoad) return;
+    if (globalView.data) return; // keep showing the last numbers
+    page.innerHTML =
+      `<p class="muted center global-msg">${e.message === 'offline' ? "You're offline." : "Global stats can't be loaded right now."}</p>` +
+      '<button class="btn" id="global-retry">Try again</button>';
+    $('global-retry').addEventListener('click', () => renderGlobal());
+    return;
+  }
+  if (ask !== globalLoad) return;
+  globalView.data = data;
+  page.innerHTML = '';
+
+  // Global Stats: one row per number, like the Scores page
+  const stats = document.createElement('div');
+  stats.className = 'card global-card';
+  stats.innerHTML = '<h3>Global Stats</h3>';
+  const rows = document.createElement('div');
+  rows.className = 'global-rows';
+  const fill = () => {
+    const per = globalView.data.periods[globalView.stats] || {};
+    const t = per.theme ? themeByCode(per.theme) : null;
+    rows.innerHTML =
+      GLOBAL_ROWS.map(
+        ([key, label]) =>
+          `<div class="global-row"><span>${label}</span><b>${(per[key] ?? 0).toLocaleString()}</b></div>`
+      ).join('') +
+      `<div class="global-row"><span>Most popular theme</span><b>${t ? `<i style="background:${t.vars.accent}"></i>${t.name}` : '–'}</b></div>`;
+  };
+  stats.append(periodSwitch('stats', fill), rows);
+  fill();
+  stats.insertAdjacentHTML(
+    'beforeend',
+    '<p class="muted small">Days, weeks and months start at midnight UTC; weeks on Monday.</p>'
+  );
+
+  // Theme Stats: every theme's share of the period's scores, with a bar
+  const themes = document.createElement('div');
+  themes.className = 'card global-card';
+  themes.innerHTML = '<h3>Theme Stats</h3>';
+  const list = document.createElement('div');
+  list.className = 'theme-stats';
+  const rowOf = new Map(); // theme id -> its row (kept, so it can move when the order changes)
+  for (const t of THEMES) {
+    const r = document.createElement('div');
+    r.className = 'ts-row';
+    r.innerHTML = `<span class="ts-name"></span><span class="ts-pct"></span><span class="ts-n"></span><span class="ts-bar"><i style="background:${t.vars.accent}"></i></span>`;
+    r.querySelector('.ts-name').textContent = t.name;
+    rowOf.set(t.id, r);
+  }
+  const order = (animate) => {
+    const counts = globalView.data.themes?.[globalView.themes] || {};
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const sorted = THEMES.map((t) => ({ t, n: counts[themeCode(t.id)] || 0 })).sort(
+      (a, b) => b.n - a.n || THEMES.indexOf(a.t) - THEMES.indexOf(b.t)
+    );
+    const top = sorted[0]?.n || 1;
+    // FLIP: where each row is now, then the new order, then slide from old to new
+    const before = new Map();
+    if (animate) for (const [id, r] of rowOf) before.set(id, r.getBoundingClientRect().top);
+    for (const { t, n } of sorted) {
+      const r = rowOf.get(t.id);
+      r.querySelector('.ts-pct').textContent = `${(total ? (n / total) * 100 : 0).toFixed(1)}%`;
+      r.querySelector('.ts-n').textContent = `(${n.toLocaleString()})`;
+      r.querySelector('.ts-bar i').style.width = `${((n / top) * 100).toFixed(2)}%`; // (CSS: never under 4px)
+      list.appendChild(r); // in the new order
+    }
+    if (!animate || Motion.reduced) return;
+    for (const [id, r] of rowOf) {
+      const dy = before.get(id) - r.getBoundingClientRect().top;
+      if (!dy) continue;
+      r.style.transition = 'none';
+      r.style.transform = `translateY(${dy}px)`;
+      r.classList.toggle('rising', dy > 0); // moving up the list: passes over the others
+    }
+    void list.offsetHeight; // apply the starting places, then let them slide
+    for (const r of rowOf.values()) {
+      if (!r.style.transform) continue;
+      r.style.transition = '';
+      r.style.transform = '';
+      r.addEventListener('transitionend', () => r.classList.remove('rising'), { once: true });
+    }
+  };
+  themes.append(
+    periodSwitch('themes', () => order(true)),
+    list
+  );
+  order(false);
+  page.append(stats, themes);
 }
 
 // ---------------- dictionary ----------------
