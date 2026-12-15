@@ -483,8 +483,13 @@ function paintFeathers(canvas, rows, sprites, { shadowY, shadowBlur, W, H, left,
   layer.height = canvas.height;
   const lc = layer.getContext('2d');
   for (const row of rows) {
+    // the strip this row covers (its feathers hang about 1.15 lengths, plus its shadow)
+    const ys = row.map((f) => f[1]);
+    const len = Math.max(...row.map((f) => f[3])) * 100;
+    const y0 = Math.max(0, Math.floor((Math.min(...ys) - len * 0.12) * dpr));
+    const y1 = Math.min(layer.height, Math.ceil((Math.max(...ys) + len * 1.15) * dpr));
     lc.setTransform(1, 0, 0, 1, 0, 0);
-    lc.clearRect(0, 0, layer.width, layer.height);
+    lc.clearRect(0, y0, layer.width, y1 - y0);
     for (const [x, y, turn, scale, v] of row) {
       lc.setTransform(dpr, 0, 0, dpr, 0, 0);
       lc.translate(x, y);
@@ -497,7 +502,7 @@ function paintFeathers(canvas, rows, sprites, { shadowY, shadowBlur, W, H, left,
     ctx.shadowColor = 'rgba(42,16,0,.6)';
     ctx.shadowOffsetY = shadowY * dpr;
     ctx.shadowBlur = shadowBlur * dpr * 2;
-    ctx.drawImage(layer, 0, 0);
+    ctx.drawImage(layer, 0, y0, layer.width, y1 - y0, 0, y0, layer.width, y1 - y0); // only its strip
     ctx.restore();
   }
   // the light over it all, in screen terms (this canvas starts at left, top):
