@@ -1,3 +1,13 @@
 # Words to force OUT of the dictionary (one per line). Rebuild with build-wordlist.sh.
 rape
 daal
+nig
+niggard
+niggards
+niggarded
+niggardly
+niggarding
+niggardish
+niggardlily
+niggardness
+niggardliest

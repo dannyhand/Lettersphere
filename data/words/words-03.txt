@@ -930,7 +930,6 @@ nia
 nib
 nic
 nid
-nig
 nil
 nim
 nio

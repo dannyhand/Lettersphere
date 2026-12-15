@@ -1,1 +1,3 @@
 # Extra words to block in player names (one per line), added to the naughty-words lists.
+nig
+niggard
