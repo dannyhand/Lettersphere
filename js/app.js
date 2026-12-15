@@ -20,6 +20,9 @@ import { Motion } from './motion.js';
 import { Cloud } from './cloud.js';
 import { Reminder } from './reminder.js';
 
+/** "1 token", "3 tokens", "1,200 stars". */
+const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
+
 const $ = (id) => document.getElementById(id);
 const SCREENS = [
   'menu',
@@ -1463,7 +1466,7 @@ function renderTokens() {
     const cost = Array.from({ length: perk.cost }, () => `<i class="token-mini">${TOKEN_SVG}</i>`).join('');
     row.innerHTML =
       `<div class="perk-top"><span class="perk-icon">${owned ? PERK_ICONS[id] || HINT_SVG : LOCK_SVG}</span><b></b>` +
-      `<span class="perk-cost" title="Costs ${perk.cost} tokens">${cost}<em>${perk.cost}×</em></span></div>` +
+      `<span class="perk-cost" title="Costs ${plural(perk.cost, 'token')}">${cost}<em>${perk.cost}×</em></span></div>` +
       `<small class="perk-about"></small>`;
     row.querySelector('b').textContent = perk.name;
     row.querySelector('small').textContent = perk.about;
@@ -1484,11 +1487,13 @@ function renderTokens() {
       btn.className = 'btn btn-primary';
       const enough = held >= perk.cost;
       btn.disabled = !enough;
-      btn.textContent = enough ? `Unlock for ${perk.cost} tokens` : `Needs ${perk.cost} tokens`;
+      btn.textContent = enough
+        ? `Unlock for ${plural(perk.cost, 'token')}`
+        : `Needs ${plural(perk.cost, 'token')}`;
       btn.addEventListener('click', async () => {
         const ok = await confirmBox(
           `Unlock ${perk.name}?`,
-          `This uses ${perk.cost} of your ${held.toLocaleString()} tokens.`,
+          `This uses ${perk.cost} of your ${plural(held, 'token')}.`,
           'Unlock'
         );
         if (!ok || !Unlocks.buyPerk(id)) return;
@@ -1788,8 +1793,8 @@ function ago(iso) {
 function describeSave(sum, saved) {
   const bits = [sum.name || 'Player'];
   if (sum.level) bits.push(`level ${sum.level}`);
-  if (Number.isInteger(sum.stars)) bits.push(`${sum.stars.toLocaleString()} stars`);
-  if (sum.dailies) bits.push(`${sum.dailies} daily puzzles`);
+  if (Number.isInteger(sum.stars)) bits.push(plural(sum.stars, 'star'));
+  if (sum.dailies) bits.push(plural(sum.dailies, 'daily puzzle'));
   return `${bits.join(' · ')} · saved ${ago(saved)}${sum.device ? ` (${sum.device})` : ''}`;
 }
 function renderCloud() {
