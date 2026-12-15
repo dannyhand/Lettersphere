@@ -1158,3 +1158,425 @@
     opacity: 0;
   }
 }
+
+/* ---------- Plumage ---------- */
+/* each row of feathers swings from its bases; the breeze runs down the rows */
+.bx-frow {
+  left: 0;
+  right: 0;
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: bx-ruffle 5s ease-in-out var(--delay, 0s) infinite alternate;
+}
+.bx-frow > svg {
+  display: block;
+}
+@keyframes bx-ruffle {
+  from {
+    transform: skewX(-2.5deg);
+  }
+  to {
+    transform: skewX(2.5deg) translateY(0.3vmin);
+  }
+}
+/* a sheen of light gliding across the feathers now and then */
+.bx-sheen {
+  top: -50vh;
+  left: 0;
+  width: 50vmax;
+  height: 200vh;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, #fff 12%, transparent) 45%,
+    color-mix(in srgb, #fff 18%, transparent) 50%,
+    color-mix(in srgb, #fff 12%, transparent) 55%,
+    transparent
+  );
+  will-change: transform;
+  animation: bx-sheen var(--d) ease-in-out infinite;
+}
+@keyframes bx-sheen {
+  0% {
+    transform: translateX(-60vmax) rotate(18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(calc(100vw + 20vmax)) rotate(18deg);
+  }
+}
+.bx-plume-shade {
+  background:
+    radial-gradient(ellipse at 22% 12%, rgba(255, 240, 190, 0.14), transparent 55%),
+    radial-gradient(ellipse at 50% 45%, transparent 35%, color-mix(in srgb, var(--bg) 55%, transparent)),
+    color-mix(in srgb, #4a2400 14%, transparent);
+}
+:root.reduce-motion #bg .bx-sheen {
+  opacity: 0;
+}
+/* the win: a golden shimmer sweeps across, feathers puff out, then float down turning */
+.bx-goldsweep {
+  top: -50vh;
+  left: 0;
+  width: 70vmax;
+  height: 200vh;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 245, 200, 0.25) 35%,
+    rgba(255, 252, 235, 0.75) 50%,
+    rgba(255, 245, 200, 0.25) 65%,
+    transparent
+  );
+  opacity: 0;
+  animation: bx-goldsweep 1.8s ease-in-out both;
+}
+@keyframes bx-goldsweep {
+  0% {
+    transform: translateX(-80vmax) rotate(18deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(100vw + 20vmax)) rotate(18deg);
+    opacity: 1;
+  }
+}
+.bx-puff {
+  left: 50%;
+  top: 45%;
+  opacity: 0;
+  animation: bx-puff var(--d) ease-out var(--t) both;
+}
+.bx-puff > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-puff {
+  0% {
+    transform: translate(0, 0) rotate(var(--r0)) scale(0.3);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r0)) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + var(--fall))) rotate(var(--r1)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Meadow ---------- */
+.bx-cloud {
+  left: 0;
+  will-change: transform;
+  animation: bx-cloud var(--d) linear var(--delay, 0s) infinite;
+}
+.bx-cloud > svg,
+.bx-blades > svg,
+.bx-flap > svg,
+.bx-cat > div > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-cloud {
+  from {
+    transform: translateX(-70vmin);
+  }
+  to {
+    transform: translateX(calc(100vw + 5vmin));
+  }
+}
+:root.reduce-motion #bg .bx-cloud {
+  transform: translateX(calc(var(--rs) * 100vw - 30vmin));
+}
+/* grass and reeds swing from the ground */
+.bx-blades {
+  bottom: -1px;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: bx-blades var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bx-blades {
+  from {
+    transform: skewX(-5deg);
+  }
+  to {
+    transform: skewX(5deg);
+  }
+}
+.bx-flap {
+  width: 100%;
+  height: 100%;
+  animation: bx-flap var(--sd) ease-in-out infinite alternate;
+}
+@keyframes bx-flap {
+  to {
+    transform: scaleX(0.25);
+  }
+}
+
+/* ---------- Swamp ---------- */
+/* a bubble rises a little, swells and pops; a ring spreads where it surfaced */
+.bx-bubble {
+  margin: 0 0 0 -0.5vmin;
+  border-radius: 50%;
+  border: 1px solid rgba(220, 240, 200, 0.7);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.7) 0 15%,
+    rgba(200, 230, 180, 0.12) 40%
+  );
+  opacity: 0;
+  animation: bx-bubble var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes bx-bubble {
+  0% {
+    transform: translateY(0) scale(0.3);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateY(-2.5vmin) scale(1);
+    opacity: 0.9;
+  }
+  60% {
+    transform: translateY(-2.8vmin) scale(1.5);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bx-sripple {
+  border: 1.5px solid rgba(210, 232, 196, 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.1);
+  animation: bx-sripple var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes bx-sripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 0.8;
+  }
+  40%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+/* the win: streams of bubbles */
+.bx-bubup {
+  border-radius: 50%;
+  border: 1px solid rgba(220, 240, 200, 0.8);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.8) 0 15%,
+    rgba(200, 230, 180, 0.15) 40%
+  );
+  opacity: 0;
+  animation: bx-bubup var(--d) ease-in var(--t) both;
+}
+@keyframes bx-bubup {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--sx), -30vh) scale(1);
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(0, -62vh) scale(1.3);
+    opacity: 0;
+  }
+}
+
+/* ---------- Alleycat ---------- */
+.bx-neon {
+  animation: bx-neon var(--d) step-end var(--delay, 0s) infinite;
+}
+/* a neon sign buzzing: steady, then a quick stutter */
+@keyframes bx-neon {
+  0% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.35;
+  }
+  92% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.2;
+  }
+  96% {
+    opacity: 1;
+  }
+}
+.bx-cat {
+  position: absolute;
+}
+.bx-cat > * {
+  position: absolute;
+  inset: 0;
+}
+.bx-flip {
+  transform: scaleX(-1);
+}
+.bx-blink {
+  animation: bx-blink var(--d) step-end var(--delay, 0s) infinite;
+}
+@keyframes bx-blink {
+  0% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0;
+  }
+  97% {
+    opacity: 1;
+  }
+}
+/* the tail: two frames taking turns */
+.bx-tail {
+  animation: bx-tail var(--d) step-end infinite;
+}
+.bx-tail-b {
+  opacity: 0;
+  animation-delay: calc(var(--d) / -2);
+}
+@keyframes bx-tail {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bx-tail-b {
+  opacity: 0;
+}
+/* a sleeping cat's Zs drifting up */
+.bx-zed {
+  opacity: 0;
+  animation: bx-zed var(--d) ease-out var(--delay, 0s) infinite;
+}
+.bx-zed > svg {
+  display: block;
+}
+@keyframes bx-zed {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(2vmin, -7vmin) scale(1);
+    opacity: 0;
+  }
+}
+/* the win: a neon cat's head buzzes on, sparks fly, paw prints trot across */
+.bx-neonflash {
+  inset: 0;
+  background:
+    radial-gradient(40% 50% at 8% 30%, color-mix(in srgb, var(--accent) 30%, transparent), transparent),
+    radial-gradient(40% 50% at 92% 30%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent);
+  opacity: 0;
+  animation: bx-flare 3.6s ease-in-out 0.5s both;
+}
+.bx-catsign,
+.bx-catsign-glow {
+  opacity: 0;
+  animation: bx-catsign 3.4s linear both;
+}
+.bx-catsign > svg {
+  display: block;
+}
+.bx-catsign-glow {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+}
+/* it stutters a few times before it catches */
+@keyframes bx-catsign {
+  0%,
+  6% {
+    opacity: 0;
+  }
+  7%,
+  9% {
+    opacity: 0.8;
+  }
+  10%,
+  14% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  17%,
+  19% {
+    opacity: 0.25;
+  }
+  20%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bx-spark {
+  opacity: 0;
+  animation: bx-spark 0.9s ease-out var(--t) both;
+}
+@keyframes bx-spark {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + 6vmin));
+    opacity: 0;
+  }
+}
+.bx-paw {
+  opacity: 0;
+  margin: -2vmin 0 0 -2vmin;
+  animation: bx-paw 1.6s ease-out var(--t) both;
+}
+.bx-paw > svg {
+  display: block;
+}
+@keyframes bx-paw {
+  0% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  10% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}

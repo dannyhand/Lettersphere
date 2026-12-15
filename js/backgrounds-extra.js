@@ -306,6 +306,406 @@ function glassShard(r, c) {
   );
 }
 
+// Feathers (Plumage). Three variants are drawn once, in a hidden <defs>, and
+// every feather on screen is a <use> of one of them. A feather hangs from its
+// base at 0,0 and is 100 units long, with a rounded tip, a lit side and a
+// shadow side, fine barbs inside, a soft fringe of barbs along its edges and a
+// split or two in the vane.
+function featherDefs(p) {
+  const shades = [
+    [
+      'color-mix(in srgb, var(--accent-2) 75%, var(--bg))',
+      'var(--accent)',
+      'color-mix(in srgb, var(--accent) 75%, #fff)',
+    ],
+    [
+      'color-mix(in srgb, var(--accent-2) 70%, var(--bg))',
+      'color-mix(in srgb, var(--accent) 85%, var(--accent-2))',
+      'color-mix(in srgb, var(--accent) 90%, #fff)',
+    ],
+    [
+      'color-mix(in srgb, var(--accent-2) 85%, var(--bg))',
+      'color-mix(in srgb, var(--accent) 65%, var(--accent-2))',
+      'var(--accent)',
+    ],
+  ];
+  let defs = '';
+  shades.forEach(([a, b, c], v) => {
+    defs +=
+      `<linearGradient id="${p}g${v}" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+    const notchAt = [13, 16, 19][v]; // which sample the split is at
+    const bend = [1.8, -1.4, 2.6][v];
+    const cx = (y) => bend * (y / 100) ** 2; // the shaft curves a little
+    // widening from the base, then a rounded end
+    const half = (y, side) => {
+      const w =
+        y <= 70
+          ? 15 * Math.sin((Math.PI / 2) * (y / 70)) ** 0.6
+          : 15 * Math.sqrt(Math.max(0, 1 - ((y - 70) / 32) ** 2));
+      return side > 0 ? w : w * 0.88;
+    };
+    const ys = [];
+    for (let y = 0; y <= 100; y += 4) ys.push(y);
+    ys.push(102);
+    const edge = (side) =>
+      ys.map((y, i) => {
+        let w = half(y, side);
+        if (side > 0 && (i === notchAt || i === notchAt + 1)) w *= 0.72; // the split
+        if (side < 0 && i === notchAt - 6) w *= 0.8;
+        return [cx(y) + side * w, y];
+      });
+    const R = edge(1);
+    const Lf = edge(-1).reverse();
+    const outline = 'M' + [...R, ...Lf].map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L') + 'Z';
+    const shadowSide =
+      'M' +
+      [
+        ...R,
+        ...ys
+          .slice()
+          .reverse()
+          .map((y) => [cx(y), y]),
+      ]
+        .map(([x, y]) => `${fx(x)} ${fx(y)}`)
+        .join('L') +
+      'Z';
+    let barbs = '';
+    let fringe = '';
+    for (let y = 6; y < 92; y += 3.5) {
+      for (const side of [1, -1]) {
+        const w = half(y, side);
+        barbs += `M${fx(cx(y))} ${fx(y)}L${fx(cx(y) + side * w * 0.85)} ${fx(y + 9)}`;
+      }
+    }
+    let k = v * 7;
+    for (let y = 3; y < 99; y += 1.5) {
+      for (const side of [1, -1]) {
+        const w = half(y, side);
+        const len = (y < 18 ? 2.2 : 1) * (0.5 + ((k++ * 37) % 10) / 12); // uneven, fluffier near the base
+        fringe += `M${fx(cx(y) + side * (w - 1.5))} ${fx(y - 0.5)}l${fx(side * 1.6 * len)} ${fx(2.2 * len)}`;
+      }
+    }
+    defs +=
+      `<g id="${p}${v}">` +
+      `<path d="${outline}" style="fill:url(#${p}g${v})"/>` +
+      `<path d="${fringe}" style="fill:none;stroke:url(#${p}g${v});stroke-width:.5;stroke-opacity:.45;stroke-linecap:round"/>` +
+      `<path d="${shadowSide}" style="fill:#3a1800;fill-opacity:.2"/>` +
+      `<path d="${barbs}" style="fill:none;stroke:#3a1800;stroke-opacity:.07;stroke-width:.5"/>` +
+      `<path d="M0 0${ys
+        .filter((y) => y <= 92)
+        .map((y) => `L${fx(cx(y))} ${y}`)
+        .join(
+          ''
+        )}" style="fill:none;stroke:color-mix(in srgb, var(--accent) 50%, #fff);stroke-opacity:.6;stroke-width:1.1"/>` +
+      '</g>';
+  });
+  return defs;
+}
+/** A lone feather (for loose and flying feathers), using defs with prefix `p`. */
+const featherSvg = (p, v) => `<svg viewBox="-22 -4 44 108"><use href="#${p}${v}"/></svg>`;
+
+// ---------------- Meadow, Swamp and Alleycat pieces ----------------
+
+/** A smooth rolling line across the screen, as the top of a filled shape down to `bottom` (px). */
+function hillPath(r, W, base, amp, bottom) {
+  const waves = [0, 1, 2].map((k) => ({
+    f: (k + 1) * between(r, 0.6, 1.3),
+    p: r() * 6.3,
+    a: amp / (k + 1.2),
+  }));
+  let d = '';
+  for (let x = -20; x <= W + 20; x += 12) {
+    const y = base + waves.reduce((s, w) => s + Math.sin((x / W) * Math.PI * w.f + w.p) * w.a, 0);
+    d += `${d ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
+  }
+  return `${d}L${fx(W + 20)} ${fx(bottom)}L-20 ${fx(bottom)}Z`;
+}
+
+/**
+ * A cumulus cloud (viewBox 0 0 100 60): a dome of puffs with a flat bottom,
+ * shaded in three tones — blue-grey underneath, then pale, then white on top —
+ * each tone following the puffs' outline.
+ */
+let cloudIds = 0;
+function flatCloud(r) {
+  const id = `bx-cloudclip${++cloudIds}`;
+  // puffs along a dome: big ones in the middle, small at the ends, all
+  // overlapping so the outline is one soft lumpy curve
+  const puffs = [];
+  const n = 11 + Math.floor(r() * 4);
+  const lean = between(r, -0.15, 0.15);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const dome = Math.pow(
+      Math.sin(Math.min(Math.max(t + lean * Math.sin(t * Math.PI), 0), 1) * Math.PI),
+      0.8
+    );
+    const rad = 5 + dome * between(r, 11, 17);
+    puffs.push([6 + t * 88 + between(r, -2, 2), 52 - rad * 0.85 - dome * between(r, 4, 9), rad]);
+  }
+  // a second, smaller dome or two on top
+  for (let i = 0; i < 2; i++) {
+    if (r() < 0.4) continue;
+    puffs.push([between(r, 30, 70), between(r, 14, 22), between(r, 9, 13)]);
+  }
+  const shape = (dx, dy, k) =>
+    puffs.map(([x, y, rad]) => `<circle cx="${fx(x + dx)}" cy="${fx(y + dy)}" r="${fx(rad * k)}"/>`).join('');
+  return (
+    `<svg viewBox="0 0 100 60"><defs><clipPath id="${id}"><rect width="100" height="51"/></clipPath></defs>` +
+    `<g clip-path="url(#${id})"><g style="fill:#b7d2ee">${shape(0, 0, 1)}</g>` +
+    `<g style="fill:#e3effb">${shape(-0.5, -3.5, 0.97)}</g>` +
+    `<g style="fill:#ffffff">${shape(-1.5, -6, 0.86)}</g></g></svg>`
+  );
+}
+/** A long thin wisp of cloud (viewBox 0 0 100 10). */
+function wisp(r) {
+  let g = '';
+  for (let i = 0; i < 3; i++) {
+    g += `<ellipse cx="${fx(between(r, 35, 65))}" cy="${fx(4 + i * 1.6)}" rx="${fx(between(r, 25, 48))}" ry="${fx(between(r, 1.2, 2))}" style="fill:#fff;fill-opacity:${fx(between(r, 0.45, 0.8))}"/>`;
+  }
+  return `<svg viewBox="0 0 100 10" preserveAspectRatio="none">${g}</svg>`;
+}
+
+/** A soft irregular blob (for leaves and foliage), as a closed path. */
+function blob(r, cx, cy, rx, ry, n = 12, jitter = 0.25) {
+  const pts = [];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2;
+    const j = 1 - jitter + r() * jitter * 2;
+    pts.push([cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j]);
+  }
+  const mid = (i) => {
+    const [x1, y1] = pts[i % n];
+    const [x2, y2] = pts[(i + 1) % n];
+    return [(x1 + x2) / 2, (y1 + y2) / 2];
+  };
+  let d = `M${fx(mid(0)[0])} ${fx(mid(0)[1])}`;
+  for (let i = 1; i <= n; i++)
+    d += `Q${fx(pts[i % n][0])} ${fx(pts[i % n][1])} ${fx(mid(i)[0])} ${fx(mid(i)[1])}`;
+  return d + 'Z';
+}
+
+/**
+ * A bald cypress standing in water (px, base at y0): a buttressed trunk,
+ * crooked branches holding flat clumps of feathery foliage, Spanish moss
+ * hanging in drapes, and a few knees poking out of the water.
+ */
+function cypress(r, x, y0, s, color, moss) {
+  const lean = between(r, -6, 6) * s;
+  const H = 150 * s;
+  const at = (t) => x + lean * t * t; // the trunk's middle at height t (0..1)
+  let L = '';
+  let R = '';
+  for (let k = 0; k <= 12; k++) {
+    const t = k / 12;
+    // wide flared base narrowing fast, then a slow taper
+    const w = (2.2 + 9 * Math.pow(1 - Math.min(t * 4, 1), 2) + 1.8 * (1 - t)) * s;
+    const y = y0 - t * H;
+    L += `${k ? 'L' : 'M'}${fx(at(t) - w)} ${fx(y)}`;
+    R = `L${fx(at(t) + w)} ${fx(y)}` + R;
+  }
+  let g = `<path d="${L}${R}Z"/>`;
+  // knees around the base
+  for (let k = 0; k < 4; k++) {
+    const kx = x + between(r, -26, 26) * s;
+    const kh = between(r, 3, 7) * s;
+    g += `<path d="M${fx(kx - 2.2 * s)} ${fx(y0)}L${fx(kx)} ${fx(y0 - kh)}L${fx(kx + 2.2 * s)} ${fx(y0)}Z"/>`;
+  }
+  let branches = '';
+  let leaves = '';
+  let drapes = '';
+  const nb = 6 + Math.floor(r() * 3);
+  for (let b = 0; b < nb; b++) {
+    const t = 0.42 + (b / nb) * 0.55;
+    const side = b % 2 ? 1 : -1;
+    const bx = at(t);
+    const by = y0 - t * H;
+    const len = between(r, 14, 30) * s * (1.15 - t * 0.5);
+    const ex = bx + side * len;
+    const ey = by - between(r, 4, 12) * s;
+    branches += `M${fx(bx)} ${fx(by)}Q${fx(bx + side * len * 0.5)} ${fx(by - 2 * s)} ${fx(ex)} ${fx(ey)}`;
+    // a clump of foliage on the branch: flat on top, ragged
+    const cx = bx + side * len * 0.75;
+    for (let k = 0; k < 3; k++) {
+      const lx = cx + between(r, -8, 8) * s;
+      const ly = ey + between(r, -5, 2) * s;
+      const rx = between(r, 9, 15) * s;
+      leaves += blob(r, lx, ly, rx, rx * 0.42, 12, 0.3);
+      // moss hanging from it in thin wavy strands
+      const strands = Math.floor(between(r, 0, 4));
+      for (let m = 0; m < strands; m++) {
+        const mx = lx + between(r, -rx * 0.7, rx * 0.7);
+        const my = ly + rx * 0.2;
+        const ml = between(r, 6, 34) * s;
+        const wv = between(r, 0.8, 2) * s * (r() < 0.5 ? -1 : 1);
+        drapes += `M${fx(mx)} ${fx(my)}q${fx(wv)} ${fx(ml / 4)} 0 ${fx(ml / 2)}t0 ${fx(ml / 2)}`;
+      }
+    }
+  }
+  // a crown at the top
+  leaves += blob(r, at(1), y0 - H - 2 * s, 14 * s, 6 * s, 12, 0.3);
+  return (
+    `<g style="fill:${color}">${g}<path d="${leaves}"/></g>` +
+    `<path d="${branches}" style="fill:none;stroke:${color};stroke-width:${fx(2.4 * s)};stroke-linecap:round"/>` +
+    `<path d="${drapes}" style="fill:none;stroke:${moss};stroke-width:${fx(1.3 * s)};stroke-linecap:round"/>`
+  );
+}
+
+/** A little daisy-like flower (viewBox -10..10). */
+function meadowFlower(petal, middle = '#ffd84a') {
+  let g = '';
+  for (let k = 0; k < 6; k++)
+    g += `<ellipse cy="-5" rx="2.6" ry="4.6" transform="rotate(${k * 60})" style="fill:${petal}"/>`;
+  return `<svg viewBox="-10 -10 20 20">${g}<circle r="2.6" style="fill:${middle}"/></svg>`;
+}
+const MEADOW_PETALS = ['#ffffff', '#f7a8c8', '#ffe066', '#cdb0f5'];
+
+/** A butterfly (viewBox -10..10); the wings flap by squashing sideways. */
+function butterfly(c) {
+  return (
+    `<svg viewBox="-10 -10 20 20"><g style="fill:${c}">` +
+    '<path d="M0-1C-4-9-10-8-9-3-8 1-3 1 0 0ZM0-1C4-9 10-8 9-3 8 1 3 1 0 0Z"/>' +
+    '<path d="M0 0C-3 1-7 4-5 7-3 8-1 4 0 1ZM0 0C3 1 7 4 5 7 3 8 1 4 0 1Z" style="fill-opacity:.8"/></g>' +
+    '<path d="M0-3V5" style="stroke:#3a2a1a;stroke-width:1.2;stroke-linecap:round"/></svg>'
+  );
+}
+
+/** Rain as a tile that glides down (a bg-pan layer); `id` must be unique. */
+function rainTile(r, id, w, hgt, n, op, len) {
+  let lines = '';
+  for (let i = 0; i < n; i++) {
+    const x = between(r, 0, w);
+    const y = between(r, 0, hgt);
+    lines += `<line x1="${fx(x)}" y1="${fx(y)}" x2="${fx(x - len * 0.12)}" y2="${fx(y + len)}"/>`;
+    lines += `<line x1="${fx(x)}" y1="${fx(y - hgt)}" x2="${fx(x - len * 0.12)}" y2="${fx(y - hgt + len)}"/>`;
+  }
+  return `<svg class="bg-tile" width="200%" height="200%" style="top:-${hgt}px;left:-${w}px"><defs><pattern id="${id}" width="${w}" height="${hgt}" patternUnits="userSpaceOnUse"><g style="stroke:var(--text);stroke-opacity:${op};stroke-width:1.3;stroke-linecap:round">${lines}</g></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+}
+
+/**
+ * Pixel art: rows of characters drawn as p-sized squares, one colour per
+ * character (`colors`), runs merged into single rects. Other characters are
+ * left empty.
+ */
+function pixels(rows, colors, p, x0 = 0, y0 = 0) {
+  let out = '';
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const ch = row[x];
+      let n = 1;
+      while (row[x + n] === ch) n++;
+      if (colors[ch])
+        out += `<rect x="${fx(x0 + x * p)}" y="${fx(y0 + y * p)}" width="${fx(n * p)}" height="${fx(p)}" style="fill:${colors[ch]}"/>`;
+      x += n;
+    }
+  });
+  return out;
+}
+
+// Pixel cats. O outline (a darker shade of the fur), B fur, L light fur, P
+// pink (ears, nose), E eye, W the eye's shine. Eyes are also drawn in their
+// own layer so they can blink; the tail has two frames, so it swishes.
+const CAT_SIT = [
+  '..O.......O.......',
+  '.OPO.....OPO......',
+  '.OPBO...OBPO......',
+  '.OBBBOOOBBBO......',
+  'OBBBBBBBBBBBO.....',
+  'OBBBBBBBBBBBO.....',
+  'OBWEBBBBBWEBO.....',
+  'OBEEBBBBBEEBO.....',
+  'OBBBLLPLLBBBO.....',
+  '.OBBLLLLLBBO......',
+  '..OBBLLLBBBOO.....',
+  '..OBLLLBBBBBBO....',
+  '.OBBLLLBBBBBBBO...',
+  '.OBBLLLBBBBBBBO...',
+  '.OBBLLLBBBBBBBBO..',
+  '.OBBLLBBBBBBBBBO..',
+  '.OBLOLBBBBBBBBBO..',
+  '.OLLOLLOBBBBBBBO..',
+  '..OOOOOOOOOOOOO...',
+];
+const CAT_TAILS = [
+  [
+    '....................',
+    '.................OO.',
+    '................OBBO',
+    '................OBO.',
+    '...............OBBO.',
+    '..............OBBO..',
+    '..............OOO...',
+  ],
+  [
+    '....................',
+    '....................',
+    '..................O.',
+    '.................OBO',
+    '................OBO.',
+    '..............OOBO..',
+    '..............OOO...',
+  ],
+];
+const CAT_LOAF = [
+  '..O.......O.........',
+  '.OPO.....OPO........',
+  '.OPBO...OBPO........',
+  '.OBBBOOOBBBOOOOOO...',
+  'OBBBBBBBBBBBBBBBBOO.',
+  'OBWEBBBBBWEBBBBBBBBO',
+  'OBEEBBBBBEEBBBBBBBBO',
+  'OBBBLLPLLBBBBBBBBBBO',
+  '.OBBLLLLLBBBBBBBBBBO',
+  '..OLLOLLOBBBBBBBBBBO',
+  '..OOOOOOOOOOOOOOOOO.',
+];
+// asleep, curled up (eyes shut, so no eye layer)
+const CAT_SLEEP = [
+  '..O...O.............',
+  '.OPO.OPO............',
+  '.OBBOBBOOOOOOOO.....',
+  'OBBBBBBBBBBBBBBOO...',
+  'OBOOBOOBBBBBBBBBBO..',
+  'OBBBPBBBBBBBBBBBBBO.',
+  'OLLLLLLBBBBBBBBBBBO.',
+  '.OLLLLOBBBBBBBBBBBO.',
+  '..OOOOBBBBBBBBBBBO..',
+  '...OBBBBBBBBBBBOOBO.',
+  '....OOOOOOOOOOOBBO..',
+  '..............OOO...',
+];
+const CAT_COATS = [
+  { O: '#8a4416', B: '#e5893a', L: '#f8e8d2', W: '#d8ff9a' }, // ginger
+  { O: '#4b505c', B: '#959baa', L: '#e0e4ea', W: '#ffe07a' }, // grey
+  { O: '#5e5e78', B: '#26262f', L: '#3a3a48', W: '#c6ff5a' }, // black
+  { O: '#7d7a72', B: '#ece8df', L: '#ffffff', W: '#9fe8ff' }, // white
+  { O: '#5e5e78', B: '#23232c', L: '#f0eee8', W: '#9fe8ff' }, // tuxedo
+  { O: '#5a3a22', B: '#a87b52', L: '#e8d5bd', W: '#ffd84a' }, // brown tabby
+];
+// the win: a neon cat's head that flickers on, and paw prints
+const NEON_CAT = [
+  '....X...............X....',
+  '....XX.............XX....',
+  '....X.X...........X.X....',
+  '....X..X.........X..X....',
+  '....X...XXXXXXXXX...X....',
+  '...X.................X...',
+  '...X.................X...',
+  '..X....YY.......YY....X..',
+  '..X....YY.......YY....X..',
+  '..X...................X..',
+  'WWX.........P.........XWW',
+  '..X........P.P........X..',
+  'WWWX....P.......P....XWWW',
+  '....X....PPPPPPP....X....',
+  '.....XX...........XX.....',
+  '.......XXXXXXXXXXX.......',
+];
+const PAW = ['.X.X.', 'X...X', '.XXX.', 'XXXXX', '.XXX.'];
+const ZED = ['XXX', '..X', '.X.', 'X..', 'XXX'];
+
 // ---------------- designs ----------------
 
 export const EXTRA_DESIGNS = {
@@ -1339,6 +1739,598 @@ export const EXTRA_DESIGNS = {
     }
     return h;
   },
+  // Golden plumage covering the screen, row over row, a breeze ruffling down
+  // through it, a sheen of light gliding across and a few loose feathers
+  // drifting by.
+  plumage(r) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const M = Math.min(W, H);
+    const L = M * 0.46; // a feather's length (they hang down from their base)
+    const gap = L * 0.3; // between rows
+    const cw = L * 0.18; // between feathers in a row
+    const rows = Math.ceil((H + L) / gap) + 1;
+    const cols = Math.ceil(W / cw) + 2;
+    const s = L / 100;
+    // the feathers, drawn once; each row casts a soft shadow on the row below
+    let h =
+      '<svg style="position:absolute;width:0;height:0"><defs>' +
+      featherDefs('bx-fea') +
+      `<filter id="bx-fshadow" x="-5%" y="-5%" width="110%" height="130%">` +
+      // a touch of blur softens every edge so the barbs blend in, then the shadow under it
+      `<feGaussianBlur in="SourceGraphic" stdDeviation="${fx(M / 600)}" result="soft"/>` +
+      `<feDropShadow in="soft" dx="0" dy="${fx(L * 0.04)}" stdDeviation="${fx(L * 0.03)}" flood-color="#2a1000" flood-opacity=".6"/>` +
+      '</filter>' +
+      '</defs></svg>';
+    // bottom rows first, so each row's tips lie over the bases of the row below
+    for (let row = rows - 1; row >= 0; row--) {
+      const top = -L * 0.6 + row * gap;
+      let g = '';
+      for (let c = 0; c < cols; c++) {
+        const x = (c - 1) * cw + (row % 2 ? cw / 2 : 0) + between(r, -cw * 0.15, cw * 0.15);
+        const t = `translate(${fx(x)} ${fx(between(r, 0, gap * 0.2))}) rotate(${fx(between(r, -10, 10))}) scale(${fx(s * between(r, 0.9, 1.1))})`;
+        g += `<use href="#bx-fea${Math.floor(r() * 3)}" transform="${t}"/>`;
+      }
+      h += el(
+        'bx-frow',
+        { top: `${fx(top)}px`, height: `${fx(L * 1.25)}px`, '--delay': `${fx(-row * 0.32)}s` },
+        `<svg width="100%" height="100%"><g filter="url(#bx-fshadow)">${g}</g></svg>`
+      );
+    }
+    h += el('bx-sheen', { '--d': '16s' });
+    h += el('bg-full bx-plume-shade', {}); // warm light from the top left, calm enough for the game on top
+    for (let i = 0; i < 6; i++) {
+      const size = between(r, 7, 11);
+      const t0 = between(r, -40, 40);
+      h += drifter(
+        r,
+        {
+          x: r() * 100,
+          size,
+          fall: [16, 26],
+          sway: [3, 5],
+          swayX: between(r, 4, 9),
+          turn: [t0, t0 + between(r, 30, 70)],
+        },
+        featherSvg('bx-fea', i % 3)
+      );
+    }
+    return h;
+  },
+  // A sunny meadow: rolling green hills dotted with flowers under a blue sky,
+  // flat white clouds sailing over, grass swaying in front, butterflies.
+  meadow(r) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const M = Math.min(W, H);
+    const horizon = H * 0.5;
+    let h = el('bg-glow', { background: 'linear-gradient(#7ab8f0, #b9dcfa 42%, #e4f3ff 52%)' });
+    // wisps high up and low down, then clouds sailing across: small and slow
+    // near the horizon, big up high
+    for (let i = 0; i < 4; i++) {
+      const w = between(r, 40, 80);
+      h += el(
+        'bx-cloud',
+        {
+          top: `${fx(i % 2 ? between(r, 4, 14) : between(r, 30, 40))}%`,
+          width: `${fx(w)}vmin`,
+          height: `${fx(w * 0.08)}vmin`,
+          '--rs': fx(r()),
+          ...timing(r, 160, 220),
+        },
+        wisp(r)
+      );
+    }
+    const clouds = [];
+    for (let i = 0; i < 7; i++) clouds.push(between(r, 0.02, 0.4));
+    clouds.sort((a, b) => b - a); // the low, far ones first, so the near ones pass in front
+    for (const y of clouds) {
+      const size = 20 + (0.42 - y) * 120 + r() * 10;
+      h += el(
+        'bx-cloud',
+        {
+          top: `${fx(y * 100)}%`,
+          width: `${fx(size)}vmin`,
+          height: `${fx(size * 0.6)}vmin`,
+          '--rs': fx(r()),
+          ...timing(r, 130 - size * 0.6, 180 - size * 0.6),
+        },
+        flatCloud(r)
+      );
+    }
+    // the hills and meadow, with tufts of grass and flowers, bigger as they come closer
+    const far = hillPath(r, W, horizon - M * 0.03, M * 0.05, H);
+    const mid = hillPath(r, W, horizon + M * 0.03, M * 0.06, H);
+    const near = hillPath(r, W, horizon + H * 0.14, M * 0.05, H);
+    let tufts = '';
+    let flowers = '';
+    for (let i = 0; i < (W * H) / 900; i++) {
+      const t = Math.sqrt(r());
+      const y = horizon + M * 0.02 + t * (H - horizon);
+      const x = r() * W;
+      const s = (0.5 + t * 2.4) * (M / 400);
+      tufts += `<path d="M${fx(x - 2 * s)} ${fx(y)}l${fx(1.5 * s)} ${fx(-4 * s)} ${fx(0.6 * s)} ${fx(3.4 * s)} ${fx(1.4 * s)} ${fx(-5 * s)} ${fx(0.6 * s)} ${fx(4.4 * s)} ${fx(1.6 * s)} ${fx(-3.6 * s)} ${fx(0.4 * s)} ${fx(4.4 * s)}Z" style="fill:${r() < 0.5 ? '#5d9e36' : '#c9ec78'};fill-opacity:.7"/>`;
+    }
+    for (let i = 0; i < (W * H) / 1500; i++) {
+      const t = Math.pow(r(), 0.6);
+      const y = horizon + M * 0.03 + t * (H - horizon);
+      const x = r() * W;
+      const s = (0.6 + t * 2.6) * (M / 400);
+      const c = MEADOW_PETALS[Math.floor(r() * MEADOW_PETALS.length)];
+      if (s < 1.8) flowers += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s)}" style="fill:${c}"/>`;
+      else {
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2;
+          flowers += `<circle cx="${fx(x + Math.cos(a) * s)}" cy="${fx(y + Math.sin(a) * s * 0.8)}" r="${fx(s * 0.75)}" style="fill:${c}"/>`;
+        }
+        flowers += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * 0.6)}" style="fill:#ffcf3a"/>`;
+      }
+    }
+    h += screen(
+      `<defs><linearGradient id="bx-meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e061"/><stop offset="1" stop-color="#6fb543"/></linearGradient></defs>` +
+        `<path d="${far}" style="fill:#94c9a6"/>` +
+        `<path d="${mid}" style="fill:#8acb58"/>` +
+        `<path d="${near}" style="fill:url(#bx-meadow)"/>` +
+        tufts +
+        flowers
+    );
+    // tall grass along the bottom, swaying in the breeze
+    for (let g = 0; g < 5; g++) {
+      const gw = W * 0.32;
+      const gh = M * 0.2;
+      let blades = '';
+      for (let i = 0; i < 26; i++) {
+        const x = r() * gw;
+        const bh = gh * between(r, 0.35, 1);
+        const lean = between(r, -gh * 0.12, gh * 0.12);
+        blades += `<path d="M${fx(x - 3)} ${fx(gh)}Q${fx(x + lean * 0.4)} ${fx(gh - bh * 0.5)} ${fx(x + lean)} ${fx(gh - bh)}Q${fx(x + 1)} ${fx(gh - bh * 0.5)} ${fx(x + 3)} ${fx(gh)}Z" style="fill:${r() < 0.5 ? '#4f9a35' : '#7cc24a'}"/>`;
+      }
+      h += el(
+        'bx-blades',
+        {
+          left: `${fx(g * W * 0.22 - W * 0.05)}px`,
+          width: `${fx(gw)}px`,
+          height: `${fx(gh)}px`,
+          '--d': `${fx(between(r, 3.5, 5))}s`,
+          '--delay': `${fx(-g * 0.6)}s`,
+        },
+        `<svg width="100%" height="100%">${blades}</svg>`
+      );
+    }
+    // butterflies wandering about
+    ['#ffb02e', '#ffffff', '#f48fc0'].forEach((c, i) => {
+      h += el(
+        'bg-shape bg-float',
+        {
+          left: `${fx(between(r, 10, 80))}%`,
+          top: `${fx(between(r, 50, 80))}%`,
+          width: '5vmin',
+          height: '5vmin',
+          '--dx': `${fx(between(r, -25, 25))}vmin`,
+          '--dy': `${fx(between(r, -14, 4))}vmin`,
+          ...timing(r, 7, 11),
+        },
+        el('bx-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterfly(c))
+      );
+    });
+    return h;
+  },
+
+  // A swamp at dusk: cypress trees and their reflections, mist drifting, lily
+  // pads bobbing (some in flower), bubbles rising and popping with little
+  // rings, reeds and cattails swaying at the sides, fireflies.
+  swamp(r) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const M = Math.min(W, H);
+    const horizon = H * 0.42;
+    let h = el('bg-glow', {
+      background: `radial-gradient(circle at 72% 14%, #e9f0cf 0 2.2vmin, ${tint('accent', 14)} 2.6vmin, transparent 22vmin), linear-gradient(var(--bg), #3c5242 ${fx((horizon / H) * 100)}%, #1f3027 ${fx((horizon / H) * 100)}%, #0f1a14)`,
+    });
+    // bald cypresses: a misty row far off, then bigger, darker ones nearer
+    let trees = '';
+    for (let i = 0; i < 7; i++) {
+      trees += cypress(
+        r,
+        ((i + between(r, 0.2, 0.8)) / 7) * W,
+        horizon,
+        (M / 520) * between(r, 0.7, 1),
+        '#38503f',
+        'rgba(150,175,140,.3)'
+      );
+    }
+    for (const t of [0.04, 0.3, 0.7, 0.96]) {
+      trees += cypress(
+        r,
+        t * W + between(r, -20, 20),
+        horizon,
+        (M / 330) * between(r, 0.85, 1.15),
+        '#17241c',
+        'rgba(130,158,120,.5)'
+      );
+    }
+    h += screen(
+      // reflections first (upside down, faint), then the trees and the waterline
+      `<g transform="translate(0 ${fx(horizon * 2)}) scale(1 -1)" style="opacity:.22">${trees}</g>` +
+        trees +
+        `<path d="M0 ${fx(horizon)}H${fx(W)}" style="stroke:#9fb894;stroke-opacity:.25;stroke-width:1.5"/>`
+    );
+    // light glinting on the water
+    for (let i = 0; i < 14; i++) {
+      const y = horizon + Math.pow(r(), 1.5) * (H - horizon) * 0.9 + 6;
+      const w = between(r, 3, 12) * (1 + (y - horizon) / (H - horizon));
+      h += el('bg-pulse', {
+        left: `${fx(r() * 95)}%`,
+        top: `${fx(y)}px`,
+        width: `${fx(w)}vmin`,
+        height: '2px',
+        'border-radius': '1px',
+        background: '#cfe2b8',
+        '--o': 0.35,
+        '--rs': fx(r()),
+        ...timing(r, 4, 8),
+      });
+    }
+    // mist drifting low over the water
+    for (let i = 0; i < 4; i++) {
+      h += el('bg-shape bg-float', {
+        left: `${fx(between(r, -40, 40))}%`,
+        top: `${fx(((horizon - M * 0.08) / H) * 100 + i * 7)}%`,
+        width: '110vw',
+        height: `${fx(between(r, 10, 18))}vmin`,
+        background: 'radial-gradient(closest-side, rgba(214,232,200,.13), transparent)',
+        '--dx': `${fx(between(r, 15, 35))}vw`,
+        '--dy': '0px',
+        ...timing(r, 28, 46),
+      });
+    }
+    // lily pads: flattened by distance, bigger near the bottom; some in flower
+    const pads = [];
+    for (let i = 0; i < 16; i++) {
+      const t = (i + r()) / 16;
+      pads.push({
+        t,
+        x: between(r, 0.04, 0.96) * W,
+        y: horizon + M * 0.04 + Math.pow(t, 1.3) * (H - horizon - M * 0.06),
+      });
+    }
+    for (const p of pads) {
+      const w = M * (0.07 + p.t * 0.2);
+      const flat = 0.3 + p.t * 0.18;
+      const a1 = between(r, -1.2, 1);
+      const a2 = a1 + 0.45;
+      const pt = (a) => `${fx(Math.cos(a) * 48)} ${fx(Math.sin(a) * 48 * flat)}`;
+      let veins = '';
+      for (let k = 1; k < 8; k++) veins += `M0 0L${pt(a2 + k * 0.72)}`;
+      const flower = r() < 0.35;
+      let bloom = '';
+      if (flower) {
+        for (const [a, l, c] of [
+          [-55, 20, 'accent-2'],
+          [55, 20, 'accent-2'],
+          [-25, 26, 'accent-2'],
+          [25, 26, 'accent-2'],
+          [0, 30, 'text'],
+        ])
+          bloom += `<path d="M0 0C-6 -${l * 0.4} -4 -${l * 0.8} 0 -${l}C4 -${l * 0.8} 6 -${l * 0.4} 0 0Z" transform="rotate(${a})" style="fill:var(--${c});fill-opacity:${c === 'text' ? 0.85 : 0.9}"/>`;
+        bloom = `<g transform="translate(${fx(between(r, -10, 10))} -2)">${bloom}<circle r="3.5" cy="-4" style="fill:#ffd84a"/></g>`;
+      }
+      h += el(
+        'bg-shape bg-float',
+        {
+          left: `${fx(p.x - w / 2)}px`,
+          top: `${fx(p.y - w * 0.4)}px`,
+          width: `${fx(w)}px`,
+          height: `${fx(w * 0.8)}px`,
+          '--dx': `${fx(between(r, -0.6, 0.6))}vmin`,
+          '--dy': `${fx(between(r, 0.2, 0.5))}vmin`,
+          ...timing(r, 3, 5),
+        },
+        `<svg viewBox="-50 -50 100 80">` +
+          `<ellipse cy="${fx(6 * flat)}" rx="50" ry="${fx(50 * flat)}" style="fill:#000;fill-opacity:.25"/>` +
+          `<path d="M0 0L${pt(a1)}A48 ${fx(48 * flat)} 0 1 0 ${pt(a2)}Z" style="fill:color-mix(in srgb, var(--accent) 55%, #1f3027);stroke:color-mix(in srgb, var(--accent) 85%, #fff);stroke-width:1.2;stroke-opacity:.6"/>` +
+          `<path d="${veins}" style="stroke:#1f3027;stroke-opacity:.35;stroke-width:1"/>` +
+          bloom +
+          '</svg>'
+      );
+    }
+    // bubbles rising from the water and popping, each with a ring spreading
+    for (let i = 0; i < 12; i++) {
+      const t = r();
+      const y = horizon + M * 0.03 + t * (H - horizon - M * 0.05);
+      const s = 1.2 + t * 2.2;
+      const tm = timing(r, 3.5, 7);
+      const at = { left: `${fx(r() * 96)}%`, top: `${fx(y)}px` };
+      h += el('bx-sripple', { ...at, width: `${fx(s * 5)}vmin`, height: `${fx(s * 1.6)}vmin`, ...tm });
+      h += el('bx-bubble', { ...at, width: `${fx(s)}vmin`, height: `${fx(s)}vmin`, ...tm });
+    }
+    // reeds and cattails at both sides
+    for (const side of [0, 1]) {
+      const rw = W * 0.3;
+      const rh = H * 0.34;
+      let reeds = '';
+      for (let i = 0; i < 16; i++) {
+        const x = side ? rw - Math.pow(r(), 1.6) * rw : Math.pow(r(), 1.6) * rw;
+        const bh = rh * between(r, 0.4, 1);
+        const lean = between(r, -16, 16);
+        reeds += `<path d="M${fx(x - 2.5)} ${fx(rh)}Q${fx(x + lean * 0.3)} ${fx(rh - bh * 0.6)} ${fx(x + lean)} ${fx(rh - bh)}Q${fx(x + 1)} ${fx(rh - bh * 0.5)} ${fx(x + 2.5)} ${fx(rh)}Z" style="fill:${i % 3 ? '#2b4630' : '#3c5c3c'}"/>`;
+        if (i % 4 === 0) {
+          const cx = x + lean * 0.55;
+          const cy = rh - bh * 0.72;
+          reeds += `<path d="M${fx(x)} ${fx(rh)}Q${fx(x + lean * 0.2)} ${fx(cy + 20)} ${fx(cx)} ${fx(cy - 16)}" style="fill:none;stroke:#3c5c3c;stroke-width:2"/><rect x="${fx(cx - 3.5)}" y="${fx(cy)}" width="7" height="${fx(rh * 0.09)}" rx="3.5" style="fill:#5b3b24"/>`;
+        }
+      }
+      h += el(
+        'bx-blades',
+        {
+          left: side ? 'auto' : '-2vw',
+          right: side ? '-2vw' : 'auto',
+          width: `${fx(rw)}px`,
+          height: `${fx(rh)}px`,
+          '--d': `${fx(between(r, 4.5, 6))}s`,
+          '--delay': `${fx(-side * 2)}s`,
+        },
+        `<svg width="100%" height="100%">${reeds}</svg>`
+      );
+    }
+    // fireflies
+    for (let i = 0; i < 14; i++) {
+      h += el('bg-shape bg-firefly', {
+        left: `${fx(r() * 100)}%`,
+        top: `${fx(between(r, 25, 85))}%`,
+        width: '1vmin',
+        height: '1vmin',
+        'border-radius': '50%',
+        background: '#e6ff8a',
+        'box-shadow': '0 0 1.6vmin #d4ff5a',
+        '--dx': `${fx(between(r, -8, 8))}vmin`,
+        '--dy': `${fx(between(r, -8, 8))}vmin`,
+        ...timing(r, 4, 8),
+      });
+    }
+    return h;
+  },
+
+  // A derelict city at night in pixel art: rain, towers with a few lit
+  // windows, buzzing neon signs, cables strung across, and stray cats sitting
+  // about on ledges and air conditioners, blinking and swishing their tails.
+  alleycat(r) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const M = Math.min(W, H);
+    const p = Math.max(3, Math.round(M / 100)); // one art pixel
+    const GW = Math.ceil(W / p);
+    const GH = Math.ceil(H / p);
+    const rect = (x, y, w, hh, c, o = 1) =>
+      `<rect x="${x * p}" y="${y * p}" width="${w * p}" height="${hh * p}" style="fill:${c}${o < 1 ? `;fill-opacity:${o}` : ''}"/>`;
+    const perches = [];
+    let h = el('bg-glow', { background: 'linear-gradient(#07080d, #141027 55%, #2a1534 80%, #0b0c12)' });
+    let far = '';
+    let mid = '';
+    // far towers: tall, dim, a few warm or teal windows
+    for (let x = -2; x < GW;) {
+      const w = 6 + Math.floor(r() * 9);
+      const top = Math.floor(GH * between(r, 0.18, 0.5));
+      far += rect(x, top, w, GH - top, '#121624');
+      if (r() < 0.4) far += rect(x + Math.floor(w / 2), top - 4, 1, 4, '#121624'); // an antenna
+      for (let wy = top + 2; wy < GH - 2; wy += 3)
+        for (let wx = x + 1; wx < x + w - 1; wx += 2) {
+          if (r() < 0.05) far += rect(wx, wy, 1, 1, r() < 0.7 ? '#e8b85a' : '#4fd6c8', 0.5);
+        }
+      x += w + (r() < 0.3 ? 1 : 0);
+    }
+    // nearer blocks: lower, darker, ledges along the top, bigger windows; cats sit on the roofs
+    for (let x = -3; x < GW;) {
+      const w = 10 + Math.floor(r() * 12);
+      const top = Math.floor(GH * between(r, 0.48, 0.72));
+      // the block, a lit parapet along its roof, and a water tank or vent on some
+      mid +=
+        rect(x, top, w, GH - top, '#181d2b') +
+        rect(x - 1, top, w + 2, 1, '#3a4258') +
+        rect(x - 1, top + 1, w + 2, 1, '#0c0f17');
+      if (r() < 0.5) {
+        const tx = x + 2 + Math.floor(r() * (w - 7));
+        mid +=
+          rect(tx, top - 5, 4, 4, '#222838') +
+          rect(tx, top - 5, 4, 1, '#30384c') +
+          rect(tx, top - 1, 1, 1, '#222838') +
+          rect(tx + 3, top - 1, 1, 1, '#222838');
+      }
+      for (let wy = top + 4; wy < GH - 4; wy += 5)
+        for (let wx = x + 2; wx < x + w - 3; wx += 4) {
+          const lit = r() < 0.08;
+          mid += rect(wx, wy, 2, 3, lit ? (r() < 0.6 ? '#f0c060' : '#ff6fac') : '#0f121b', lit ? 0.6 : 1);
+        }
+      if (x > 2 && x + w < GW - 2 && w > 20)
+        perches.push({ x: (x + 1 + r() * (w - 20)) * p, y: top * p, w: 18 * p });
+      x += w;
+    }
+    // the near walls at both sides: ledges, air conditioners, pipes, a neon sign each
+    const wallW = Math.max(14, Math.floor(GW * 0.17));
+    let near = '';
+    const signs = [];
+    for (const side of [0, 1]) {
+      const x0 = side ? GW - wallW : 0;
+      near += rect(x0, 0, wallW, GH, '#090b11');
+      const edge = side ? x0 : x0 + wallW - 1;
+      near += rect(edge, 0, 1, GH, '#1c2130');
+      // a drainpipe
+      const px = x0 + (side ? wallW - 4 : 3);
+      near += rect(px, 0, 1, GH, '#1a1f2c');
+      for (let y = Math.floor(GH * 0.12); y < GH - 8; y += Math.floor(GH * between(r, 0.14, 0.2))) {
+        // a ledge sticking out towards the street
+        const lx = side ? x0 - 6 : x0;
+        near +=
+          rect(lx, y, wallW + 6, 1, '#465069') +
+          rect(lx, y + 1, wallW + 6, 1, '#2a3144') +
+          rect(lx, y + 2, wallW + 6, 1, '#05060a');
+        // a cat here sits at the ledge's outer end, facing the street
+        perches.push(
+          side
+            ? { x: (x0 - 6) * p, y: y * p, w: 18 * p, flip: false }
+            : { x: (x0 + wallW + 6 - 18) * p, y: y * p, w: 18 * p, flip: true }
+        );
+        // an air conditioner hanging under it
+        if (r() < 0.6) {
+          const ax = side ? x0 - 12 : x0 + wallW;
+          const ay = y + 6;
+          near +=
+            rect(ax, ay, 12, 7, '#3a4152') +
+            rect(ax, ay, 12, 1, '#5a6378') +
+            rect(side ? ax + 11 : ax, ay, 1, 7, '#2a3040');
+          for (let g = 2; g < 11; g += 2) near += rect(ax + g, ay + 2, 1, 4, '#23283a');
+          near += rect(ax + (side ? 10 : 1), ay + 7, 1, 2, '#1c202c'); // its drip pipe
+          perches.push({ x: (ax - (side ? 3 : 0)) * p, y: ay * p, w: 15 * p, flip: !side });
+        }
+      }
+      // the sign: a tall box of glyph-like bars (no real letters)
+      const sy = Math.floor(GH * between(r, 0.22, 0.36));
+      const sx = side ? x0 - 6 : x0 + wallW + 1;
+      signs.push({ x: sx, y: sy, c: side ? '#3fe0d0' : '#ff4f9a' });
+    }
+    // cables strung across the street, sagging
+    let cables = '';
+    for (let i = 0; i < 4; i++) {
+      const y1 = H * between(r, 0.08, 0.45);
+      const y2 = y1 + between(r, -H * 0.08, H * 0.08);
+      const sag = between(r, H * 0.04, H * 0.1);
+      cables += `M0 ${fx(y1)}Q${fx(W / 2)} ${fx((y1 + y2) / 2 + sag * 2)} ${fx(W)} ${fx(y2)}`;
+    }
+    // puddles on the street catch the neon
+    let street = rect(0, GH - 6, GW, 6, '#0b0d13');
+    for (let i = 0; i < 9; i++) {
+      street += rect(
+        Math.floor(r() * GW),
+        GH - 5 + Math.floor(r() * 4),
+        3 + Math.floor(r() * 10),
+        1,
+        i % 2 ? '#ff4f9a' : '#3fe0d0',
+        0.35
+      );
+    }
+    h += screen(`<g style="shape-rendering:crispEdges">${far}${mid}</g>`);
+    h += el(
+      'bg-pan',
+      { '--px': '0px', '--py': '160px', '--d': '1.1s' },
+      rainTile(r, 'bxAlleyRainA', 80, 160, 6, 0.12, 22)
+    );
+    h += screen(
+      `<g style="shape-rendering:crispEdges">${near}${street}</g><path d="${cables}" style="fill:none;stroke:#04050a;stroke-width:${fx(p * 0.6)}"/>`
+    );
+    // the signs: glow behind, then the sign, buzzing now and then
+    for (const s of signs) {
+      let glyphs =
+        rect(0, 0, 5, 16, '#0b0d13') +
+        rect(0, 0, 5, 1, s.c) +
+        rect(0, 15, 5, 1, s.c) +
+        rect(0, 0, 1, 16, s.c) +
+        rect(4, 0, 1, 16, s.c);
+      for (let y = 2; y < 14; y += 3) {
+        const shape = Math.floor(r() * 4);
+        glyphs +=
+          shape === 0
+            ? rect(2, y, 1, 2, s.c)
+            : shape === 1
+              ? rect(1.5, y, 2, 1, s.c) + rect(2, y + 1, 1, 1, s.c)
+              : shape === 2
+                ? rect(1.5, y, 2, 2, s.c)
+                : rect(1.5, y + 1, 2, 1, s.c);
+      }
+      h += el('bx-neonglow', {
+        left: `${(s.x - 4) * p}px`,
+        top: `${(s.y - 4) * p}px`,
+        width: `${13 * p}px`,
+        height: `${24 * p}px`,
+        background: `radial-gradient(closest-side, color-mix(in srgb, ${s.c} 35%, transparent), transparent)`,
+      });
+      h += el(
+        'bx-neon',
+        {
+          left: `${s.x * p}px`,
+          top: `${s.y * p}px`,
+          width: `${5 * p}px`,
+          height: `${16 * p}px`,
+          '--d': `${fx(between(r, 5, 9))}s`,
+          '--delay': `${fx(-r() * 5)}s`,
+        },
+        `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${glyphs}</svg>`
+      );
+    }
+    h += el(
+      'bg-pan',
+      { '--px': '0px', '--py': '220px', '--d': '0.55s' },
+      rainTile(r, 'bxAlleyRainB', 110, 220, 5, 0.2, 40)
+    );
+    // the cats: sitting (blinking, tail swishing), loafing (blinking) or asleep
+    const chosen = [];
+    // (not on top of the signs)
+    const pool = perches.filter(
+      (q) =>
+        q.y > 20 * p + H * 0.03 && // room for a sitting cat's ears
+        q.y < H * 0.97 &&
+        !signs.some((s) => Math.abs(q.y / p - (s.y + 8)) < 16 && Math.abs(q.x / p - s.x) < 20)
+    );
+    while (chosen.length < 6 && pool.length) {
+      const q = pool.splice(Math.floor(r() * pool.length), 1)[0];
+      if (chosen.some((c) => Math.abs(c.x - q.x) < 22 * p && Math.abs(c.y - q.y) < 22 * p)) continue;
+      chosen.push(q);
+    }
+    const sleepers = [];
+    const px = (rows, colors, y0 = 0) =>
+      `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colors, p, 0, y0)}</svg>`;
+    chosen.forEach((q, k) => {
+      const coat = CAT_COATS[k % CAT_COATS.length];
+      const pose = ['sit', 'loaf', 'sit', 'sleep', 'sit', 'loaf'][k % 6];
+      const art = pose === 'sit' ? CAT_SIT : pose === 'loaf' ? CAT_LOAF : CAT_SLEEP;
+      const cw = 20 * p;
+      const ch = art.length * p;
+      const flip = q.flip ?? r() < 0.5;
+      const left = q.x - (flip ? cw - q.w : 0); // keep the body over the perch either way
+      const colors = { ...coat, P: '#f29bb0', E: '#1a2412' };
+      // with the eyes shut: the top row of each eye is fur, the bottom row a lid
+      const shut = art.map((row) => (row.includes('W') ? row.replace(/[WE]/g, 'B') : row.replace(/E/g, 'O')));
+      let inner = px(shut, colors);
+      if (pose !== 'sleep') {
+        inner += el(
+          'bx-blink',
+          { '--d': `${fx(between(r, 4, 8))}s`, '--delay': `${fx(-r() * 6)}s` },
+          px(
+            art.map((row) => row.replace(/[^WE]/g, '.')),
+            colors
+          )
+        );
+      } else sleepers.push([left + (flip ? cw - 4 * p : 4 * p), q.y - ch]);
+      if (pose === 'sit') {
+        const d = fx(between(r, 1.6, 2.6));
+        CAT_TAILS.forEach((t, f) => {
+          inner += el(`bx-tail${f ? ' bx-tail-b' : ''}`, { '--d': `${d}s` }, px(t, coat, 12 * p));
+        });
+      }
+      h += el(
+        `bx-cat${flip ? ' bx-flip' : ''}`,
+        { left: `${fx(left)}px`, top: `${fx(q.y - ch)}px`, width: `${cw}px`, height: `${ch}px` },
+        inner
+      );
+    });
+    // Zs drifting up from the sleepers
+    for (const [x, y] of sleepers) {
+      for (let k = 0; k < 2; k++) {
+        h += el(
+          'bx-zed',
+          {
+            left: `${fx(x)}px`,
+            top: `${fx(y)}px`,
+            width: `${3 * p}px`,
+            height: `${5 * p}px`,
+            '--d': '4s',
+            '--delay': `${-k * 2}s`,
+          },
+          px(ZED, { X: '#cfd6ff' })
+        );
+      }
+    }
+    return h;
+  },
 };
 
 // ---------------- pieces used by several designs and their win effects ----------------
@@ -1570,6 +2562,10 @@ export const EXTRA_SEEDS = {
   'neon-yellow': 38,
   ringworld: 39,
   temple: 40,
+  plumage: 41,
+  meadow: 42,
+  swamp: 43,
+  alleycat: 44,
 };
 
 // ---------------- win effects (see WINS in js/backgrounds.js) ----------------
@@ -1990,6 +2986,174 @@ export const EXTRA_WINS = {
             '--d': `${fx(between(rand, 1.6, 2.4))}s`,
           },
           glassShard(rand, colors[i % colors.length])
+        );
+      }
+      return h;
+    },
+  },
+  // a puff of feathers bursts out and floats down, with a flash of gold
+  plumage: {
+    speed: 2,
+    draw(rand) {
+      let h =
+        `<svg style="position:absolute;width:0;height:0"><defs>${featherDefs('bx-wfea')}</defs></svg>` +
+        rings([
+          ['50%', '45%', 0.1, tint('accent', 80), '3px'],
+          ['50%', '45%', 0.4, tint('accent-2', 70), '2px'],
+        ]);
+      h += el('bx-goldsweep', {});
+      for (let i = 0; i < 56; i++) {
+        const a = rand() * Math.PI * 2;
+        const far = between(rand, 20, 55);
+        const size = between(rand, 13, 22);
+        const r0 = between(rand, -180, 180);
+        h += el(
+          'bx-puff',
+          {
+            width: `${fx(size * 0.4)}vmin`,
+            height: `${fx(size)}vmin`,
+            margin: `${fx(-size / 2)}vmin 0 0 ${fx(-size * 0.2)}vmin`,
+            '--x': `${fx(Math.cos(a) * far)}vmin`,
+            '--y': `${fx(Math.sin(a) * far)}vmin`,
+            '--r0': deg(r0),
+            '--r1': deg(r0 + between(rand, -160, 160)),
+            '--fall': `${fx(between(rand, 25, 45))}vh`,
+            '--t': `${fx(rand() * 0.35)}s`,
+            '--d': `${fx(between(rand, 2.6, 3.6))}s`,
+          },
+          featherSvg('bx-wfea', i % 3)
+        );
+      }
+      return h;
+    },
+  },
+  // a breeze sweeps the meadow: petals blow across and flowers pop open
+  meadow: {
+    speed: 3,
+    draw(r) {
+      let h = '';
+      for (let i = 0; i < 46; i++) {
+        const s = between(r, 2.2, 4.6);
+        const t0 = r() * 360;
+        h += el(
+          'bx-gust',
+          {
+            top: `${fx(between(r, -5, 95))}%`,
+            width: `${fx(s)}vmin`,
+            height: `${fx(s)}vmin`,
+            '--dy': `${fx(between(r, -30, 12))}vh`,
+            '--t': `${fx(r() * 1.9)}s`,
+            '--d': `${fx(between(r, 1.4, 2.4))}s`,
+          },
+          el(
+            'bx-tumble',
+            {
+              '--sx': '1.5vmin',
+              '--r0': deg(t0),
+              '--r1': deg(t0 + 320),
+              '--sd': `${fx(between(r, 0.35, 0.7))}s`,
+              '--sdelay': '0s',
+            },
+            `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fill:${MEADOW_PETALS[i % 4]}"/></svg>`
+          )
+        );
+      }
+      for (let i = 0; i < 12; i++) {
+        const s = between(r, 7, 14);
+        h += el(
+          'bx-bloom',
+          {
+            left: `calc(${fx(between(r, 4, 92))}% - ${fx(s / 2)}vmin)`,
+            top: `calc(${fx(between(r, 52, 92))}% - ${fx(s / 2)}vmin)`,
+            width: `${fx(s)}vmin`,
+            height: `${fx(s)}vmin`,
+            '--t': `${fx(0.2 + r() * 1.8)}s`,
+          },
+          meadowFlower(MEADOW_PETALS[i % 4] === '#ffe066' ? '#ffffff' : MEADOW_PETALS[i % 4])
+        );
+      }
+      return h;
+    },
+  },
+
+  // the swamp bubbles over: bubbles stream up everywhere and fireflies swarm
+  swamp: {
+    speed: 2,
+    draw(r) {
+      let h = '';
+      for (let i = 0; i < 50; i++) {
+        const s = between(r, 1.5, 5);
+        h += el('bx-bubup', {
+          left: `${fx(r() * 98)}%`,
+          top: `${fx(between(r, 60, 100))}%`,
+          width: `${fx(s)}vmin`,
+          height: `${fx(s)}vmin`,
+          '--sx': `${fx(between(r, -4, 4))}vmin`,
+          '--t': `${fx(r() * 1.6)}s`,
+          '--d': `${fx(between(r, 1.8, 2.8))}s`,
+        });
+      }
+      return h + sparkles(r, 30, ['#e6ff8a', '#d4ff5a', '#fff8b0']);
+    },
+  },
+
+  // a neon cat's head buzzes on over the street, sparks fly from it, and a
+  // trail of paw prints runs across the screen
+  alleycat: {
+    speed: 3,
+    draw(r, W, H) {
+      const M = Math.min(W, H);
+      const q = Math.max(3, Math.round(M / 70)); // the sign's pixel
+      const sw = 25 * q;
+      const sh = 16 * q;
+      const sx = (W - sw) / 2;
+      const sy = H * 0.24 - sh / 2;
+      const neon = pixels(NEON_CAT, { X: '#ff4f9a', P: '#ff4f9a', Y: '#3fe0d0', W: '#ffd84a' }, q);
+      let h = el('bx-neonflash', {});
+      h += el('bx-catsign-glow', {
+        left: `${fx(sx - sw * 0.3)}px`,
+        top: `${fx(sy - sh * 0.4)}px`,
+        width: `${fx(sw * 1.6)}px`,
+        height: `${fx(sh * 1.8)}px`,
+      });
+      h += el(
+        'bx-catsign',
+        { left: `${fx(sx)}px`, top: `${fx(sy)}px`, width: `${sw}px`, height: `${sh}px` },
+        `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${neon}</svg>`
+      );
+      // sparks: little square pixels flying out once it catches
+      for (let i = 0; i < 26; i++) {
+        const a = r() * Math.PI * 2;
+        const far = between(r, M * 0.12, M * 0.4);
+        h += el('bx-spark', {
+          left: `${fx(W / 2 + Math.cos(a) * sw * 0.3)}px`,
+          top: `${fx(sy + sh / 2 + Math.sin(a) * sh * 0.3)}px`,
+          width: `${q}px`,
+          height: `${q}px`,
+          background: ['#ff4f9a', '#3fe0d0', '#ffd84a', '#fff'][i % 4],
+          '--x': `${fx(Math.cos(a) * far)}px`,
+          '--y': `${fx(Math.sin(a) * far * 0.7)}px`,
+          '--t': `${fx(0.55 + r() * 0.5)}s`,
+        });
+      }
+      // paw prints: a cat trotting across, left paw, right paw
+      const pp = Math.max(3, Math.round(M / 110));
+      const y0 = H * between(r, 0.62, 0.8);
+      const steps = 14;
+      for (let i = 0; i < steps; i++) {
+        const t = i / (steps - 1);
+        const x = W * (-0.04 + t * 1.08);
+        const y = y0 - Math.sin(t * Math.PI) * H * 0.12 + (i % 2 ? pp * 3 : -pp * 3);
+        h += el(
+          'bx-paw',
+          {
+            left: `${fx(x)}px`,
+            top: `${fx(y)}px`,
+            width: `${5 * pp}px`,
+            height: `${5 * pp}px`,
+            '--t': `${fx(0.3 + t * 1.6)}s`,
+          },
+          `<svg width="100%" height="100%" style="shape-rendering:crispEdges;transform:rotate(90deg)">${pixels(PAW, { X: '#ff8fc0' }, pp)}</svg>`
         );
       }
       return h;
