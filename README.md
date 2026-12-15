@@ -250,9 +250,9 @@ the leaderboards as soon as it's saved (when online).
   3, 10, 20, 30, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
   500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830, 860, 890, 900, 930, 960, 990, 1000,
   1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290, 1300, 1330, 1360, 1390, 1400, 1430,
-  1360, 1390, 1400, 1430, 1460, 1490, and 1500
-  levels (`CONFIG.TOKEN_LEVELS`; 68 in all; the first comes
-  early, and the short 10-level steps reward reaching 300, 400, 500, etc). Themes & Perks has a **Special Tokens**
+  1460, 1490 and 1500
+  levels (`CONFIG.TOKEN_LEVELS`; 64 in all; the first comes
+  early, and the short 10-level steps reward reaching each hundred from 300 on). Themes & Perks has a **Special Tokens**
   card (held, levels for the next one, used). Each unlockable theme costs 1 token;
   locked themes show a golden token and can be tried out before unlocking. **Refund all
   tokens** (on the card, once something's bought) locks everything again and
