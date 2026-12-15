@@ -2106,32 +2106,41 @@ body.big-letters .preview {
 [data-theme='neon'] #btn-hint {
   box-shadow: 0 0 14px rgba(33, 230, 255, 0.6);
 }
-/* Neon Blue, Neon Orange and Neon Yellow: the same glow in their own colours */
+/* Neon Blue, Neon Orange and Neon Yellow, and any theme with the Neon Everywhere
+   perk (js/unlocks.js): the same glow in their own colours */
 [data-theme^='neon-'] .cell.filled,
-[data-theme^='neon-'] .letter.sel {
+[data-theme^='neon-'] .letter.sel,
+:root:not([data-theme='neon']) body.neon-everywhere .cell.filled,
+:root:not([data-theme='neon']) body.neon-everywhere .letter.sel {
   box-shadow:
     0 0 10px color-mix(in srgb, var(--accent) 75%, transparent),
     0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
 }
-[data-theme^='neon-'] .wheel {
+[data-theme^='neon-'] .wheel,
+:root:not([data-theme='neon']) body.neon-everywhere .wheel {
   box-shadow:
     0 0 0 2px var(--accent-2),
     0 0 24px color-mix(in srgb, var(--accent-2) 35%, transparent);
 }
-[data-theme^='neon-'] .wheel svg.lines polyline {
+[data-theme^='neon-'] .wheel svg.lines polyline,
+:root:not([data-theme='neon']) body.neon-everywhere .wheel svg.lines polyline {
   opacity: 0.9;
   filter: drop-shadow(0 0 2px var(--accent));
 }
 [data-theme^='neon-'] .logo h1,
-[data-theme^='neon-'] .play-topbar h2 {
+[data-theme^='neon-'] .play-topbar h2,
+:root:not([data-theme='neon']) body.neon-everywhere .logo h1,
+:root:not([data-theme='neon']) body.neon-everywhere .play-topbar h2 {
   text-shadow:
     0 0 8px color-mix(in srgb, var(--accent) 80%, transparent),
     0 0 18px color-mix(in srgb, var(--accent-2) 40%, transparent);
 }
-[data-theme^='neon-'] .btn-primary {
+[data-theme^='neon-'] .btn-primary,
+:root:not([data-theme='neon']) body.neon-everywhere .btn-primary {
   box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
 }
-[data-theme^='neon-'] #btn-hint {
+[data-theme^='neon-'] #btn-hint,
+:root:not([data-theme='neon']) body.neon-everywhere #btn-hint {
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 60%, transparent);
 }
 
@@ -2599,6 +2608,39 @@ a.btn {
 .token-icon svg path,
 .token-mini svg path {
   fill: currentColor;
+}
+/* the win card's token, left of Next level (the button keeps its text centred in itself) */
+.next-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.next-row > .btn {
+  flex: 1;
+  min-width: 0;
+}
+.win-token {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.win-token[hidden] {
+  display: none;
+}
+.win-token svg {
+  width: 38px;
+  height: 38px;
+}
+.win-token.spin {
+  animation: win-token-spin 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes win-token-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .token-rows {
   display: flex;

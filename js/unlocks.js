@@ -4,7 +4,7 @@
 // 10, 20, 30, 40, ... 1500: 64 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each
-// 18 themes + 10 for the perks = 28 tokens, so earning all leaves spares.
+// 18 themes + 12 for the perks = 30 tokens, so earning all leaves spares.
 //
 // Saved under 'themeTokens' (its name from before perks) as
 //   { earned, unlocked: [theme ids], perks: [perk ids] }
@@ -35,7 +35,7 @@ const DEBUG_TOKENS = 1000;
 export const PERKS = {
   // js/game.js (Wallet: bonus points, light-bulb words)
   doubleHints: {
-    name: 'Double free hints',
+    name: 'Double Free Hints',
     about: 'Every free hint you earn from bonus words and light bulbs counts twice.',
     cost: 3,
     setting: 'doubleHints',
@@ -67,6 +67,13 @@ export const PERKS = {
     about: 'The letters on the wheel shine gold.',
     cost: 1,
     setting: 'goldenLetters',
+  },
+  // css/style.css (body.neon-everywhere)
+  neonEverywhere: {
+    name: 'Neon Everywhere',
+    about: "Every theme glows like the Neon themes, in the theme's own colours.",
+    cost: 2,
+    setting: 'neonEverywhere',
   },
 };
 
@@ -224,7 +231,7 @@ export const Unlocks = {
     if (id in PERKS) Settings.set(PERKS[id].setting, !!on);
   },
 
-  /** Free hints each earned free hint is worth (2 with Double free hints on). */
+  /** Free hints each earned free hint is worth (2 with Double Free Hints on). */
   hintsPerEarn() {
     return this.perkOn('doubleHints') ? 2 : 1;
   },

@@ -782,6 +782,10 @@
 :root[data-theme='cosmos'] {
   --veil: 30%; /* night skies: let more of them through */
 }
+:root[data-theme='plumage'],
+:root[data-theme='alleycat'] {
+  --veil: 15%; /* dark brown over gold, near-black over a dark city: a little goes a long way */
+}
 body.bg-on .board {
   position: relative;
 }
