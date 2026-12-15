@@ -383,13 +383,13 @@ function featherDefs(p) {
       for (const side of [1, -1]) {
         const w = half(y, side);
         const len = (y < 18 ? 2.2 : 1) * (0.5 + ((k++ * 37) % 10) / 12); // uneven, fluffier near the base
-        fringe += `M${fx(cx(y) + side * (w - 1.5))} ${fx(y - 0.5)}l${fx(side * 2.1 * len)} ${fx(2.6 * len)}`;
+        fringe += `M${fx(cx(y) + side * (w - 1.5))} ${fx(y - 0.5)}l${fx(side * 1.6 * len)} ${fx(2.2 * len)}`;
       }
     }
     defs +=
       `<g id="${p}${v}">` +
       `<path d="${outline}" style="fill:url(#${p}g${v})"/>` +
-      `<path d="${fringe}" style="fill:none;stroke:url(#${p}g${v});stroke-width:.5;stroke-opacity:.7;stroke-linecap:round"/>` +
+      `<path d="${fringe}" style="fill:none;stroke:url(#${p}g${v});stroke-width:.5;stroke-opacity:.45;stroke-linecap:round"/>` +
       `<path d="${shadowSide}" style="fill:#3a1800;fill-opacity:.2"/>` +
       `<path d="${barbs}" style="fill:none;stroke:#3a1800;stroke-opacity:.07;stroke-width:.5"/>` +
       `<path d="M0 0${ys
@@ -1756,7 +1756,11 @@ export const EXTRA_DESIGNS = {
     let h =
       '<svg style="position:absolute;width:0;height:0"><defs>' +
       featherDefs('bx-fea') +
-      `<filter id="bx-fshadow" x="-5%" y="-5%" width="110%" height="130%"><feDropShadow dx="0" dy="${fx(L * 0.04)}" stdDeviation="${fx(L * 0.03)}" flood-color="#2a1000" flood-opacity=".6"/></filter>` +
+      `<filter id="bx-fshadow" x="-5%" y="-5%" width="110%" height="130%">` +
+      // a touch of blur softens every edge so the barbs blend in, then the shadow under it
+      `<feGaussianBlur in="SourceGraphic" stdDeviation="${fx(M / 600)}" result="soft"/>` +
+      `<feDropShadow in="soft" dx="0" dy="${fx(L * 0.04)}" stdDeviation="${fx(L * 0.03)}" flood-color="#2a1000" flood-opacity=".6"/>` +
+      '</filter>' +
       '</defs></svg>';
     // bottom rows first, so each row's tips lie over the bases of the row below
     for (let row = rows - 1; row >= 0; row--) {
