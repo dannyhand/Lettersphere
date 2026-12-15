@@ -1162,14 +1162,15 @@
 /* ---------- Plumage ---------- */
 /* each row of feathers swings from its bases; the breeze runs down the rows */
 .bx-frow {
-  left: 0;
-  right: 0;
   transform-origin: 50% 0;
   will-change: transform;
   animation: bx-ruffle 5s ease-in-out var(--delay, 0s) infinite alternate;
 }
-.bx-frow > svg {
+.bx-frow > canvas,
+.bx-frow > img {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 @keyframes bx-ruffle {
   from {
@@ -1247,7 +1248,8 @@
   opacity: 0;
   animation: bx-puff var(--d) ease-out var(--t) both;
 }
-.bx-puff > svg {
+.bx-puff > img,
+.bx-sway > img {
   display: block;
   width: 100%;
   height: 100%;

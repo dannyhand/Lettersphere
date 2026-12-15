@@ -754,10 +754,12 @@ export const Background = {
     stopWin();
     box.dataset.bg = themeId;
     drawnAt = [window.innerWidth, window.innerHeight];
-    // a design returns its HTML, or { html, after } when it also needs to start
-    // script animations once its elements exist
+    // a design returns its HTML, or { html, after, paint } when it also needs
+    // to start script animations once its elements exist (after), or to draw
+    // into canvases (paint, which runs even with motion reduced)
     const out = design(seeded(SEEDS[themeId] || 1));
     box.innerHTML = typeof out === 'string' ? out : out.html;
+    if (out.paint) out.paint(box);
     if (out.after && !Motion.reduced) out.after(box);
   },
 

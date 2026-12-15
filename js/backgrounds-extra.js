@@ -311,99 +311,186 @@ function glassShard(r, c) {
 // base at 0,0 and is 100 units long, with a rounded tip, a lit side and a
 // shadow side, fine barbs inside, a soft fringe of barbs along its edges and a
 // split or two in the vane.
-function featherDefs(p) {
-  const shades = [
-    [
-      'color-mix(in srgb, var(--accent-2) 75%, var(--bg))',
-      'var(--accent)',
-      'color-mix(in srgb, var(--accent) 75%, #fff)',
-    ],
-    [
-      'color-mix(in srgb, var(--accent-2) 70%, var(--bg))',
-      'color-mix(in srgb, var(--accent) 85%, var(--accent-2))',
-      'color-mix(in srgb, var(--accent) 90%, #fff)',
-    ],
-    [
-      'color-mix(in srgb, var(--accent-2) 85%, var(--bg))',
-      'color-mix(in srgb, var(--accent) 65%, var(--accent-2))',
-      'var(--accent)',
-    ],
-  ];
-  let defs = '';
-  shades.forEach(([a, b, c], v) => {
-    defs +=
-      `<linearGradient id="${p}g${v}" x1="0" y1="0" x2="0" y2="1">` +
-      `<stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
-    const notchAt = [13, 16, 19][v]; // which sample the split is at
-    const bend = [1.8, -1.4, 2.6][v];
-    const cx = (y) => bend * (y / 100) ** 2; // the shaft curves a little
-    // widening from the base, then a rounded end
-    const half = (y, side) => {
-      const w =
-        y <= 70
-          ? 15 * Math.sin((Math.PI / 2) * (y / 70)) ** 0.6
-          : 15 * Math.sqrt(Math.max(0, 1 - ((y - 70) / 32) ** 2));
-      return side > 0 ? w : w * 0.88;
-    };
-    const ys = [];
-    for (let y = 0; y <= 100; y += 4) ys.push(y);
-    ys.push(102);
-    const edge = (side) =>
-      ys.map((y, i) => {
-        let w = half(y, side);
-        if (side > 0 && (i === notchAt || i === notchAt + 1)) w *= 0.72; // the split
-        if (side < 0 && i === notchAt - 6) w *= 0.8;
-        return [cx(y) + side * w, y];
-      });
-    const R = edge(1);
-    const Lf = edge(-1).reverse();
-    const outline = 'M' + [...R, ...Lf].map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L') + 'Z';
-    const shadowSide =
-      'M' +
-      [
-        ...R,
-        ...ys
-          .slice()
-          .reverse()
-          .map((y) => [cx(y), y]),
-      ]
-        .map(([x, y]) => `${fx(x)} ${fx(y)}`)
-        .join('L') +
-      'Z';
-    let barbs = '';
-    let fringe = '';
-    for (let y = 6; y < 92; y += 3.5) {
-      for (const side of [1, -1]) {
-        const w = half(y, side);
-        barbs += `M${fx(cx(y))} ${fx(y)}L${fx(cx(y) + side * w * 0.85)} ${fx(y + 9)}`;
-      }
-    }
-    let k = v * 7;
-    for (let y = 3; y < 99; y += 1.5) {
-      for (const side of [1, -1]) {
-        const w = half(y, side);
-        const len = (y < 18 ? 2.2 : 1) * (0.5 + ((k++ * 37) % 10) / 12); // uneven, fluffier near the base
-        fringe += `M${fx(cx(y) + side * (w - 1.5))} ${fx(y - 0.5)}l${fx(side * 1.6 * len)} ${fx(2.2 * len)}`;
-      }
-    }
-    defs +=
-      `<g id="${p}${v}">` +
-      `<path d="${outline}" style="fill:url(#${p}g${v})"/>` +
-      `<path d="${fringe}" style="fill:none;stroke:url(#${p}g${v});stroke-width:.5;stroke-opacity:.45;stroke-linecap:round"/>` +
-      `<path d="${shadowSide}" style="fill:#3a1800;fill-opacity:.2"/>` +
-      `<path d="${barbs}" style="fill:none;stroke:#3a1800;stroke-opacity:.07;stroke-width:.5"/>` +
-      `<path d="M0 0${ys
-        .filter((y) => y <= 92)
-        .map((y) => `L${fx(cx(y))} ${y}`)
-        .join(
-          ''
-        )}" style="fill:none;stroke:color-mix(in srgb, var(--accent) 50%, #fff);stroke-opacity:.6;stroke-width:1.1"/>` +
-      '</g>';
-  });
-  return defs;
+/** The shapes of feather variant v (0-2), as SVG path data (worked out once). */
+const featherShapes = [];
+function featherShape(v) {
+  return (featherShapes[v] ??= makeFeatherShape(v));
 }
-/** A lone feather (for loose and flying feathers), using defs with prefix `p`. */
-const featherSvg = (p, v) => `<svg viewBox="-22 -4 44 108"><use href="#${p}${v}"/></svg>`;
+function makeFeatherShape(v) {
+  const notchAt = [13, 16, 19][v]; // which sample the split is at
+  const bend = [1.8, -1.4, 2.6][v];
+  const cx = (y) => bend * (y / 100) ** 2; // the shaft curves a little
+  // widening from the base, then a rounded end
+  const half = (y, side) => {
+    const w =
+      y <= 70
+        ? 15 * Math.sin((Math.PI / 2) * (y / 70)) ** 0.6
+        : 15 * Math.sqrt(Math.max(0, 1 - ((y - 70) / 32) ** 2));
+    return side > 0 ? w : w * 0.88;
+  };
+  const ys = [];
+  for (let y = 0; y <= 100; y += 4) ys.push(y);
+  ys.push(102);
+  const edge = (side) =>
+    ys.map((y, i) => {
+      let w = half(y, side);
+      if (side > 0 && (i === notchAt || i === notchAt + 1)) w *= 0.72; // the split
+      if (side < 0 && i === notchAt - 6) w *= 0.8;
+      return [cx(y) + side * w, y];
+    });
+  const line = (pts) => pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L');
+  const R = edge(1);
+  const outline = `M${line([...R, ...edge(-1).reverse()])}Z`;
+  const shadowSide = `M${line([...R, ...ys.map((y) => [cx(y), y]).reverse()])}Z`;
+  let barbs = '';
+  let fringe = '';
+  for (let y = 6; y < 92; y += 3.5) {
+    for (const side of [1, -1]) {
+      barbs += `M${fx(cx(y))} ${fx(y)}L${fx(cx(y) + side * half(y, side) * 0.85)} ${fx(y + 9)}`;
+    }
+  }
+  let k = v * 7;
+  for (let y = 3; y < 99; y += 1.5) {
+    for (const side of [1, -1]) {
+      const w = half(y, side);
+      const len = (y < 18 ? 2.2 : 1) * (0.5 + ((k++ * 37) % 10) / 12); // uneven, fluffier near the base
+      fringe += `M${fx(cx(y) + side * (w - 1.5))} ${fx(y - 0.5)}l${fx(side * 1.6 * len)} ${fx(2.2 * len)}`;
+    }
+  }
+  const shaft = `M0 0L${line(ys.filter((y) => y <= 92).map((y) => [cx(y), y]))}`;
+  return { outline, shadowSide, barbs, fringe, shaft };
+}
+
+// the three feathers' colours: base, middle, tip (as [colour, colour, share of the first])
+const FEATHER_SHADES = [
+  [
+    ['accent-2', 'bg', 0.75],
+    ['accent', 'accent', 1],
+    ['accent', '#fff', 0.75],
+  ],
+  [
+    ['accent-2', 'bg', 0.7],
+    ['accent', 'accent-2', 0.85],
+    ['accent', '#fff', 0.9],
+  ],
+  [
+    ['accent-2', 'bg', 0.85],
+    ['accent', 'accent-2', 0.65],
+    ['accent', 'accent', 1],
+  ],
+];
+
+let plumageUrls = []; // Plumage's row pictures (object URLs), freed when redrawn
+
+/** The theme's feather colours and shapes, ready to draw on a canvas context like `ctx`. */
+function featherKit(ctx) {
+  // the theme's colours, mixed here (a canvas can't use CSS variables)
+  const root = getComputedStyle(document.documentElement);
+  const hex = (c) => {
+    const x = c.length === 4 ? [...c.slice(1)].map((d) => d + d).join('') : c.slice(1, 7);
+    return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
+  };
+  const rgb = (name) => {
+    const c = name[0] === '#' ? name : root.getPropertyValue(`--${name}`).trim();
+    return c[0] === '#' ? hex(c) : (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+  };
+  const mix = ([a, b, k], alpha = 1) => {
+    const A = rgb(a);
+    const B = rgb(b);
+    return `rgba(${A.map((x, i) => Math.round(x * k + B[i] * (1 - k))).join(',')},${alpha})`;
+  };
+  const shapes = [0, 1, 2].map((v) => {
+    const f = featherShape(v);
+    const grad = ctx.createLinearGradient(0, 0, 0, 102);
+    FEATHER_SHADES[v].forEach((s, i) => grad.addColorStop(i / 2, mix(s)));
+    return { grad, ...Object.fromEntries(Object.entries(f).map(([k, d]) => [k, new Path2D(d)])) };
+  });
+  const shaftColor = mix(['accent', '#fff', 0.5], 0.6);
+  const draw = (c, f) => {
+    c.fillStyle = f.grad;
+    c.fill(f.outline);
+    c.strokeStyle = f.grad;
+    c.lineCap = 'round';
+    c.globalAlpha = 0.45;
+    c.lineWidth = 0.5;
+    c.stroke(f.fringe);
+    c.globalAlpha = 0.2;
+    c.fillStyle = '#3a1800';
+    c.fill(f.shadowSide);
+    c.globalAlpha = 0.07;
+    c.strokeStyle = '#3a1800';
+    c.stroke(f.barbs);
+    c.globalAlpha = 1;
+    c.strokeStyle = shaftColor;
+    c.lineWidth = 1.1;
+    c.stroke(f.shaft);
+  };
+  return { shapes, draw };
+}
+
+/**
+ * The three feathers drawn once each, as small canvases at `k` pixels per
+ * unit; everything else stamps copies of these, which is far quicker than
+ * drawing every barb of every feather.
+ */
+function featherSprites(k) {
+  let kit;
+  return [0, 1, 2].map((v) => {
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(44 * k);
+    c.height = Math.ceil(108 * k);
+    const ctx = c.getContext('2d');
+    kit ??= featherKit(ctx); // (its gradients and shapes work on any canvas)
+    ctx.setTransform(k, 0, 0, k, 22 * k, 4 * k);
+    kit.draw(ctx, kit.shapes[v]);
+    return c;
+  });
+}
+/** Draw sprite f (from featherSprites) with its base at the current origin, 100 units long. */
+const stamp = (ctx, f) => ctx.drawImage(f, -22, -4, 44, 108);
+
+/** The three feathers as pictures (data URLs), for feathers that fly about. */
+function featherPictures() {
+  return featherSprites(3).map((c) => c.toDataURL());
+}
+
+/**
+ * Paints feathers into a canvas (Plumage's rows). A canvas is a plain picture
+ * once drawn, so moving it costs the phone almost nothing; SVG feathers with
+ * a blur and a shadow made it redo the filters as the rows rippled.
+ * `rows` are drawn bottom row first, each casting a soft shadow on the ones
+ * under it. Each feather is [x, y, turn (deg), scale, variant].
+ */
+function paintFeathers(canvas, rows, sprites, { shadowY, shadowBlur }) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // a touch below the screen's sharpness: softer edges, and much less to draw
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext('2d');
+  const layer = document.createElement('canvas');
+  layer.width = canvas.width;
+  layer.height = canvas.height;
+  const lc = layer.getContext('2d');
+  for (const row of rows) {
+    lc.setTransform(1, 0, 0, 1, 0, 0);
+    lc.clearRect(0, 0, layer.width, layer.height);
+    for (const [x, y, turn, scale, v] of row) {
+      lc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lc.translate(x, y);
+      lc.rotate((turn * Math.PI) / 180);
+      lc.scale(scale, scale);
+      stamp(lc, sprites[v]);
+    }
+    // onto the canvas with its shadow
+    ctx.save();
+    ctx.shadowColor = 'rgba(42,16,0,.6)';
+    ctx.shadowOffsetY = shadowY * dpr;
+    ctx.shadowBlur = shadowBlur * dpr * 2;
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  }
+}
 
 // ---------------- Meadow, Swamp and Alleycat pieces ----------------
 
@@ -1750,31 +1837,46 @@ export const EXTRA_DESIGNS = {
     const gap = L * 0.3; // between rows
     const cw = L * 0.18; // between feathers in a row
     const rows = Math.ceil((H + L) / gap) + 1;
-    const cols = Math.ceil(W / cw) + 2;
+    const cols = Math.ceil((W + 2 * Math.max(24, L * 0.15)) / cw) + 2;
     const s = L / 100;
-    // the feathers, drawn once; each row casts a soft shadow on the row below
-    let h =
-      '<svg style="position:absolute;width:0;height:0"><defs>' +
-      featherDefs('bx-fea') +
-      `<filter id="bx-fshadow" x="-5%" y="-5%" width="110%" height="130%">` +
-      // a touch of blur softens every edge so the barbs blend in, then the shadow under it
-      `<feGaussianBlur in="SourceGraphic" stdDeviation="${fx(M / 600)}" result="soft"/>` +
-      `<feDropShadow in="soft" dx="0" dy="${fx(L * 0.04)}" stdDeviation="${fx(L * 0.03)}" flood-color="#2a1000" flood-opacity=".6"/>` +
-      '</filter>' +
-      '</defs></svg>';
-    // bottom rows first, so each row's tips lie over the bases of the row below
+    // the plumage is painted into canvases (see paint below); loose feathers are pictures
+    const pics = featherPictures();
+    layout.featherPics = pics; // the win uses them too
+    let h = '';
+    // Rows go in pairs, one canvas a pair, so a phone moves half as many
+    // layers; the breeze still ripples down them. Bottom rows come first, so
+    // each row's tips lie over the bases of the row below.
+    const pairs = [];
+    const pad = Math.max(24, L * 0.15); // rows are wider than the screen, so their swaying never shows an edge
     for (let row = rows - 1; row >= 0; row--) {
-      const top = -L * 0.6 + row * gap;
-      let g = '';
+      const p = Math.floor(row / 2);
+      if (!pairs.length || pairs[pairs.length - 1].p !== p)
+        pairs.push({ p, top: -L * 0.6 + p * 2 * gap, rows: [] });
+      const dy = (row % 2) * gap; // the lower row of the pair sits one gap down
+      const feathers = [];
       for (let c = 0; c < cols; c++) {
-        const x = (c - 1) * cw + (row % 2 ? cw / 2 : 0) + between(r, -cw * 0.15, cw * 0.15);
-        const t = `translate(${fx(x)} ${fx(between(r, 0, gap * 0.2))}) rotate(${fx(between(r, -10, 10))}) scale(${fx(s * between(r, 0.9, 1.1))})`;
-        g += `<use href="#bx-fea${Math.floor(r() * 3)}" transform="${t}"/>`;
+        const x = pad + (c - 1) * cw + (row % 2 ? cw / 2 : 0) + between(r, -cw * 0.15, cw * 0.15);
+        feathers.push([
+          x,
+          dy + between(r, 0, gap * 0.2),
+          between(r, -10, 10),
+          s * between(r, 0.9, 1.1),
+          Math.floor(r() * 3),
+        ]);
       }
+      pairs[pairs.length - 1].rows.push(feathers);
+    }
+    for (const pair of pairs) {
       h += el(
         'bx-frow',
-        { top: `${fx(top)}px`, height: `${fx(L * 1.25)}px`, '--delay': `${fx(-row * 0.32)}s` },
-        `<svg width="100%" height="100%"><g filter="url(#bx-fshadow)">${g}</g></svg>`
+        {
+          top: `${fx(pair.top)}px`,
+          left: `${fx(-pad)}px`,
+          width: `${fx(W + 2 * pad)}px`,
+          height: `${fx(gap + L * 1.25)}px`,
+          '--delay': `${fx(-pair.p * 0.64)}s`,
+        },
+        '<canvas></canvas>'
       );
     }
     h += el('bx-sheen', { '--d': '16s' });
@@ -1792,10 +1894,36 @@ export const EXTRA_DESIGNS = {
           swayX: between(r, 4, 9),
           turn: [t0, t0 + between(r, 30, 70)],
         },
-        featherSvg('bx-fea', i % 3)
+        `<img src="${pics[i % 3]}" alt="">`
       );
     }
-    return h;
+    return {
+      html: h,
+      paint(box) {
+        const opts = { shadowY: L * 0.04, shadowBlur: L * 0.03 };
+        // the feathers drawn once, sharp enough for the biggest at this screen's pixel density
+        const sprites = featherSprites(s * 1.1 * Math.min(window.devicePixelRatio || 1, 1.5) * 1.05);
+        plumageUrls.forEach((u) => URL.revokeObjectURL(u)); // the pictures from last time
+        plumageUrls = [];
+        box.querySelectorAll('.bx-frow > canvas').forEach((c, i) => {
+          paintFeathers(c, pairs[i].rows, sprites, opts);
+          // then swap the canvas for a plain picture of it: phones move
+          // pictures around more cheaply than canvases
+          c.toBlob((b) => {
+            if (!b || !c.isConnected) return;
+            const url = URL.createObjectURL(b);
+            plumageUrls.push(url);
+            const img = new Image();
+            img.alt = '';
+            img.src = url;
+            img.decode().then(
+              () => c.isConnected && c.replaceWith(img),
+              () => {}
+            );
+          });
+        });
+      },
+    };
   },
   // A sunny meadow: rolling green hills dotted with flowers under a blue sky,
   // flat white clouds sailing over, grass swaying in front, butterflies.
@@ -2995,14 +3123,13 @@ export const EXTRA_WINS = {
   plumage: {
     speed: 2,
     draw(rand) {
-      let h =
-        `<svg style="position:absolute;width:0;height:0"><defs>${featherDefs('bx-wfea')}</defs></svg>` +
-        rings([
-          ['50%', '45%', 0.1, tint('accent', 80), '3px'],
-          ['50%', '45%', 0.4, tint('accent-2', 70), '2px'],
-        ]);
+      const pics = layout.featherPics || featherPictures();
+      let h = rings([
+        ['50%', '45%', 0.1, tint('accent', 80), '3px'],
+        ['50%', '45%', 0.4, tint('accent-2', 70), '2px'],
+      ]);
       h += el('bx-goldsweep', {});
-      for (let i = 0; i < 56; i++) {
+      for (let i = 0; i < 40; i++) {
         const a = rand() * Math.PI * 2;
         const far = between(rand, 20, 55);
         const size = between(rand, 13, 22);
@@ -3021,7 +3148,7 @@ export const EXTRA_WINS = {
             '--t': `${fx(rand() * 0.35)}s`,
             '--d': `${fx(between(rand, 2.6, 3.6))}s`,
           },
-          featherSvg('bx-wfea', i % 3)
+          `<img src="${pics[i % 3]}" alt="">`
         );
       }
       return h;
