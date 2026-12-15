@@ -570,6 +570,7 @@ export function applyTheme(id) {
   root.style.colorScheme = theme.scheme; // browser widgets (scrollbars, inputs) match
   root.dataset.theme = theme.id; // lets CSS add extras for some themes (outlines, glow)
   root.toggleAttribute('data-premium', theme.premium); // the token themes: a lighter veil
+  root.dataset.scheme = theme.scheme; // light or dark (a glow needs to be stronger on light)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.vars.bg);
   Native.setBarStyle(theme.scheme); // Android app: light or dark status-bar icons
   return theme;

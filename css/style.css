@@ -274,13 +274,15 @@ svg {
 }
 /* the golden token (same as on locked themes) */
 .menu-token {
+  /* the flat token from the Special Tokens card's header, smaller */
   width: 24px;
   height: 24px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #7a4f00;
-  background: radial-gradient(circle at 35% 30%, #ffe680, #f5c22e 55%, #d99a00);
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 22%, var(--surface));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-2) 45%, transparent);
 }
 .menu-token svg {
   width: 22px;
@@ -2142,6 +2144,65 @@ body.big-letters .preview {
 [data-theme^='neon-'] #btn-hint,
 :root:not([data-theme='neon']) body.neon-everywhere #btn-hint {
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 60%, transparent);
+}
+
+/* Neon Everywhere on a light theme: a glow barely shows on a bright background,
+   so it is stronger there (deeper colour, wider, plus a crisp inner line) */
+:root[data-scheme='light'] body.neon-everywhere .cell.filled,
+:root[data-scheme='light'] body.neon-everywhere .letter.sel {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--accent) 85%, #000),
+    0 0 12px var(--accent),
+    0 0 28px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+:root[data-scheme='light'] body.neon-everywhere .wheel {
+  box-shadow:
+    0 0 0 2.5px var(--accent-2),
+    0 0 18px var(--accent-2),
+    0 0 40px color-mix(in srgb, var(--accent-2) 60%, transparent);
+}
+:root[data-scheme='light'] body.neon-everywhere .wheel svg.lines polyline {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 2px var(--accent));
+}
+:root[data-scheme='light'] body.neon-everywhere .logo h1,
+:root[data-scheme='light'] body.neon-everywhere .play-topbar h2 {
+  text-shadow:
+    0 0 10px var(--accent),
+    0 0 24px color-mix(in srgb, var(--accent-2) 70%, transparent);
+}
+:root[data-scheme='light'] body.neon-everywhere .btn-primary {
+  box-shadow:
+    0 0 14px var(--accent),
+    0 0 30px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+:root[data-scheme='light'] body.neon-everywhere #btn-hint {
+  box-shadow:
+    0 0 12px var(--accent-2),
+    0 0 26px color-mix(in srgb, var(--accent-2) 60%, transparent);
+}
+/* ...and on Meadow, where green glows into green grass: the Play button and
+   titles glow in its warm orange, like the wheel */
+:root[data-theme='meadow'] body.neon-everywhere .btn-primary {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent-2) 80%, #fff),
+    0 0 16px var(--accent-2),
+    0 0 34px color-mix(in srgb, var(--accent-2) 60%, transparent);
+}
+:root[data-theme='meadow'] body.neon-everywhere .logo h1,
+:root[data-theme='meadow'] body.neon-everywhere .play-topbar h2 {
+  text-shadow:
+    0 0 10px #fff,
+    0 0 18px var(--accent-2),
+    0 0 30px color-mix(in srgb, var(--accent-2) 70%, transparent);
+}
+/* ...and on Plumage, where the Play button's gold would glow into gold feathers:
+   a pale glowing rim instead */
+:root[data-theme='plumage'] body.neon-everywhere .btn-primary {
+  box-shadow:
+    0 0 0 2px rgba(255, 246, 214, 0.9),
+    0 0 14px rgba(255, 246, 214, 0.75),
+    0 0 30px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 /* the stats row can hold 6 chips on daily puzzles: let it wrap on narrow screens */
