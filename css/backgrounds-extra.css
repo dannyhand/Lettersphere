@@ -1182,10 +1182,10 @@
 }
 /* a sheen of light gliding across the feathers now and then */
 .bx-sheen {
-  top: -50vh;
+  top: -15vh;
   left: 0;
-  width: 50vmax;
-  height: 200vh;
+  width: 26vmax;
+  height: 130vh;
   background: linear-gradient(
     90deg,
     transparent,
@@ -1199,18 +1199,12 @@
 }
 @keyframes bx-sheen {
   0% {
-    transform: translateX(-60vmax) rotate(18deg);
+    transform: translateX(-40vmax) rotate(18deg);
   }
   60%,
   100% {
     transform: translateX(calc(100vw + 20vmax)) rotate(18deg);
   }
-}
-.bx-plume-shade {
-  background:
-    radial-gradient(ellipse at 22% 12%, rgba(255, 240, 190, 0.14), transparent 55%),
-    radial-gradient(ellipse at 50% 45%, transparent 35%, color-mix(in srgb, var(--bg) 55%, transparent)),
-    color-mix(in srgb, #4a2400 14%, transparent);
 }
 :root.reduce-motion #bg .bx-sheen {
   opacity: 0;

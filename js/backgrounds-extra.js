@@ -380,6 +380,16 @@ const FEATHER_SHADES = [
   ],
 ];
 
+/** A theme colour (CSS variable name, no --) as "r,g,b". */
+function featherRgb(name) {
+  const c = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+  if (c[0] === '#') {
+    const x = c.length === 4 ? [...c.slice(1)].map((d) => d + d).join('') : c.slice(1, 7);
+    return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)).join(',');
+  }
+  return (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).join(',');
+}
+
 let plumageUrls = []; // Plumage's row pictures (object URLs), freed when redrawn
 
 /** The theme's feather colours and shapes, ready to draw on a canvas context like `ctx`. */
@@ -461,7 +471,7 @@ function featherPictures() {
  * `rows` are drawn bottom row first, each casting a soft shadow on the ones
  * under it. Each feather is [x, y, turn (deg), scale, variant].
  */
-function paintFeathers(canvas, rows, sprites, { shadowY, shadowBlur }) {
+function paintFeathers(canvas, rows, sprites, { shadowY, shadowBlur, W, H, left, top }) {
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // a touch below the screen's sharpness: softer edges, and much less to draw
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
@@ -473,8 +483,13 @@ function paintFeathers(canvas, rows, sprites, { shadowY, shadowBlur }) {
   layer.height = canvas.height;
   const lc = layer.getContext('2d');
   for (const row of rows) {
+    // the strip this row covers (its feathers hang about 1.15 lengths, plus its shadow)
+    const ys = row.map((f) => f[1]);
+    const len = Math.max(...row.map((f) => f[3])) * 100;
+    const y0 = Math.max(0, Math.floor((Math.min(...ys) - len * 0.12) * dpr));
+    const y1 = Math.min(layer.height, Math.ceil((Math.max(...ys) + len * 1.15) * dpr));
     lc.setTransform(1, 0, 0, 1, 0, 0);
-    lc.clearRect(0, 0, layer.width, layer.height);
+    lc.clearRect(0, y0, layer.width, y1 - y0);
     for (const [x, y, turn, scale, v] of row) {
       lc.setTransform(dpr, 0, 0, dpr, 0, 0);
       lc.translate(x, y);
@@ -487,9 +502,41 @@ function paintFeathers(canvas, rows, sprites, { shadowY, shadowBlur }) {
     ctx.shadowColor = 'rgba(42,16,0,.6)';
     ctx.shadowOffsetY = shadowY * dpr;
     ctx.shadowBlur = shadowBlur * dpr * 2;
-    ctx.drawImage(layer, 0, 0);
+    ctx.drawImage(layer, 0, y0, layer.width, y1 - y0, 0, y0, layer.width, y1 - y0); // only its strip
     ctx.restore();
   }
+  // the light over it all, in screen terms (this canvas starts at left, top):
+  // a warm glow from the top left, a warm tint, and darker edges
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
+  // CSS-style elliptical gradients reaching the farthest corner
+  const glow = (fx0, fy0, stops) => {
+    const cx = W * fx0;
+    const cy = H * fy0;
+    const rx = Math.max(cx, W - cx) * Math.SQRT2;
+    const ry = Math.max(cy, H - cy) * Math.SQRT2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(rx / ry, 1);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, ry);
+    stops.forEach(([o, c]) => g.addColorStop(o, c));
+    ctx.fillStyle = g;
+    ctx.fillRect((-cx - 10) * (ry / rx), -cy - 10, (W + 20) * (ry / rx), H + 20);
+    ctx.restore();
+  };
+  ctx.fillStyle = 'rgba(74,36,0,.14)';
+  ctx.fillRect(-10, -10, W + 20, H + 20);
+  const bg = featherRgb('bg');
+  glow(0.5, 0.45, [
+    [0.35, `rgba(${bg},0)`],
+    [1, `rgba(${bg},.55)`],
+  ]);
+  glow(0.22, 0.12, [
+    [0, 'rgba(255,240,190,.14)'],
+    [0.55, 'rgba(255,240,190,0)'],
+  ]);
+  ctx.restore();
 }
 
 // ---------------- Meadow, Swamp and Alleycat pieces ----------------
@@ -1843,16 +1890,25 @@ export const EXTRA_DESIGNS = {
     const pics = featherPictures();
     layout.featherPics = pics; // the win uses them too
     let h = '';
-    // Rows go in pairs, one canvas a pair, so a phone moves half as many
-    // layers; the breeze still ripples down them. Bottom rows come first, so
-    // each row's tips lie over the bases of the row below.
-    const pairs = [];
-    const pad = Math.max(24, L * 0.15); // rows are wider than the screen, so their swaying never shows an edge
+    // The rows are painted into three bands (top, middle, bottom), each one
+    // picture, so a phone has only three big layers to move and keep in
+    // memory (too many made it drop parts of the game from the screen). Each
+    // band sways from its top, a little behind the one above, like a breeze.
+    // Bottom rows come first, so each row's tips lie over the bases of the
+    // row below; the bottom band comes first for the same reason.
+    const BANDS = 3;
+    const per = Math.ceil(rows / BANDS);
+    const bands = [];
+    const pad = Math.max(24, L * 0.15); // bands are wider than the screen, so their swaying never shows an edge
     for (let row = rows - 1; row >= 0; row--) {
-      const p = Math.floor(row / 2);
-      if (!pairs.length || pairs[pairs.length - 1].p !== p)
-        pairs.push({ p, top: -L * 0.6 + p * 2 * gap, rows: [] });
-      const dy = (row % 2) * gap; // the lower row of the pair sits one gap down
+      const k = Math.floor(row / per);
+      if (!bands.length || bands[bands.length - 1].k !== k) {
+        const first = k * per; // the band's top row
+        const last = Math.min(rows, first + per) - 1;
+        bands.push({ k, top: -L * 0.6 + first * gap, height: (last - first) * gap + L * 1.25, rows: [] });
+      }
+      const band = bands[bands.length - 1];
+      const dy = -L * 0.6 + row * gap - band.top;
       const feathers = [];
       for (let c = 0; c < cols; c++) {
         const x = pad + (c - 1) * cw + (row % 2 ? cw / 2 : 0) + between(r, -cw * 0.15, cw * 0.15);
@@ -1864,23 +1920,22 @@ export const EXTRA_DESIGNS = {
           Math.floor(r() * 3),
         ]);
       }
-      pairs[pairs.length - 1].rows.push(feathers);
+      band.rows.push(feathers);
     }
-    for (const pair of pairs) {
+    for (const band of bands) {
       h += el(
         'bx-frow',
         {
-          top: `${fx(pair.top)}px`,
+          top: `${fx(band.top)}px`,
           left: `${fx(-pad)}px`,
           width: `${fx(W + 2 * pad)}px`,
-          height: `${fx(gap + L * 1.25)}px`,
-          '--delay': `${fx(-pair.p * 0.64)}s`,
+          height: `${fx(band.height)}px`,
+          '--delay': `${fx(-band.k * 1.3)}s`,
         },
         '<canvas></canvas>'
       );
     }
     h += el('bx-sheen', { '--d': '16s' });
-    h += el('bg-full bx-plume-shade', {}); // warm light from the top left, calm enough for the game on top
     for (let i = 0; i < 6; i++) {
       const size = between(r, 7, 11);
       const t0 = between(r, -40, 40);
@@ -1900,13 +1955,14 @@ export const EXTRA_DESIGNS = {
     return {
       html: h,
       paint(box) {
-        const opts = { shadowY: L * 0.04, shadowBlur: L * 0.03 };
+        // (the warm light and darker edges are painted in too: one layer fewer)
+        const opts = { shadowY: L * 0.04, shadowBlur: L * 0.03, W, H, left: -pad };
         // the feathers drawn once, sharp enough for the biggest at this screen's pixel density
         const sprites = featherSprites(s * 1.1 * Math.min(window.devicePixelRatio || 1, 1.5) * 1.05);
         plumageUrls.forEach((u) => URL.revokeObjectURL(u)); // the pictures from last time
         plumageUrls = [];
         box.querySelectorAll('.bx-frow > canvas').forEach((c, i) => {
-          paintFeathers(c, pairs[i].rows, sprites, opts);
+          paintFeathers(c, bands[i].rows, sprites, { ...opts, top: bands[i].top });
           // then swap the canvas for a plain picture of it: phones move
           // pictures around more cheaply than canvases
           c.toBlob((b) => {
