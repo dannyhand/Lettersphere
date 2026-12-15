@@ -92,9 +92,9 @@ export const CONFIG = {
   // (29 in all; the first comes early, at 3, and the short 10-level steps
   // reward reaching 300, 400 and 500). They unlock the extra themes (1 each)
   // and perks: 18 + 10 = 28, so a player who earns them all has one to spare.
-  TOKEN_LEVELS: [
-    3, 10, 20, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
-    500, 530, 560, 590, 620, 650, 680,
+TOKEN_LEVELS: [
+    3, 10, 20, 30, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
+    500, 530, 560, 590, 600, 630, 660, 690, 700,
   ],
   // Typed into the Player ID box in Options: debug mode on/off (1000 theme
   // tokens for testing). Not 10 digits, so it can never be a real player ID.
