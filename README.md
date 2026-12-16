@@ -141,7 +141,7 @@ word.
 
 - Each level is worth up to **12 stars**. Finishing time sets the starting stars
   (`STARS.TIME_TIERS` in `js/config.js`: for a 4-letter, 4-word level, under
-  0:20 = 12 stars, under 0:27 = 11 … under 3:00 = 2, slower = 1). Times scale up
+  0:20 = 12 stars, under 0:27 = 11 … under 2:40 = 2, slower = 1). Times scale up
   with the level's own word count and letter count, so a challenge level gets
   the times of the tier it really belongs to. Bigger puzzles get extra time on
   top (`STARS.LETTER_TIME`): 5–6 letters ×1.3, and 7–12 letters

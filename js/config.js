@@ -58,7 +58,7 @@ export const CONFIG = {
     HINT_PENALTY: 1,
     // Seconds for a 4-letter, 4-word level: under TIME_TIERS[0] = 12 stars,
     // under TIME_TIERS[1] = 11 stars ... under the last = 2 stars, slower = 1.
-    TIME_TIERS: [20, 27, 34, 42, 52, 64, 78, 95, 115, 145, 180],
+    TIME_TIERS: [20, 27, 34, 40, 50, 60, 70, 80, 105, 130, 160],
     // The times grow with the size of the level itself (not its position), so
     // a 7-letter challenge level inside the 5-letter tier gets 7-letter times:
     //   x (words / TIER_BASE_WORDS) — more words, more time
