@@ -119,7 +119,46 @@ function db(string $dir): PDO
         if ($version > 0) copyBeforeUpgrade($pdo, $dir, $version);
         setUp($pdo);
     }
+    syncTokenLevels($pdo, $dir);
     return $pdo;
+}
+
+/**
+ * When token levels are added (CONFIG.TOKEN_LEVELS), Global Stats' token
+ * counts are worked out again: every first win is marked by the list
+ * (plays.token) and the day totals are recounted (play_days.tokens). Once per
+ * change, all or nothing; every level it has used is kept in token-levels.txt.
+ * Only ever adds: the beta and the main site share this database, and while
+ * one has an older (shorter) list it changes nothing, so they don't undo each
+ * other. Nothing else is touched (scores, players and star totals stay as they are).
+ */
+function syncTokenLevels(PDO $pdo, string $dir): void
+{
+    $now = tokenLevels();
+    if (!$now) return; // the list can't be read: leave everything as it is
+    $file = "$dir/token-levels.txt";
+    $known = array_map('intval', array_filter(explode(',', (string) @file_get_contents($file)), 'strlen'));
+    if (!array_diff($now, $known)) return; // nothing new
+    $levels = array_values(array_unique(array_merge($known, $now)));
+    sort($levels);
+    $sig = implode(',', $levels);
+    $in = implode(',', array_map(fn($n) => $pdo->quote((string) $n), $levels));
+    $pdo->exec('BEGIN IMMEDIATE');
+    try {
+        $mark = "(first = 1 AND level IN ($in))";
+        $pdo->exec("UPDATE plays SET token = $mark WHERE token <> $mark");
+        $pdo->exec('UPDATE play_days SET tokens = 0');
+        $set = $pdo->prepare('UPDATE play_days SET tokens = ? WHERE day = ? AND theme = ?');
+        $q = $pdo->query("SELECT t / 86400 * 86400 AS day, COALESCE(theme, '') AS theme, SUM(token) AS n
+                          FROM plays WHERE token = 1 GROUP BY 1, 2");
+        foreach ($q->fetchAll() as $d) $set->execute([$d['n'], $d['day'], $d['theme']]);
+        $pdo->exec('COMMIT');
+    } catch (Throwable $e) {
+        $pdo->exec('ROLLBACK');
+        throw $e;
+    }
+    @file_put_contents($file, $sig, LOCK_EX);
+    @unlink("$dir/global-stats.json"); // counted again on the next look
 }
 
 /**

@@ -1,7 +1,7 @@
 // Tokens: earned by completing levels, spent on extras.
 //
 // One token for completing each number of levels in CONFIG.TOKEN_LEVELS (3,
-// 10, 20, 30, 40, ... 1500: 64 in all). Tokens buy:
+// 5, 10, 15, 20, ... 1500: 69 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each
 // 24 themes + 12 for the perks = 36 tokens, so earning all leaves spares.
