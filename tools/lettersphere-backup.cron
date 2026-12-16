@@ -1,0 +1,3 @@
+# /etc/cron.d/lettersphere-backup: back up the Lettersphere server data every
+# night at 09:00 UTC (3 am Central in winter, 4 am in summer). See the README.
+0 9 * * * root /usr/local/sbin/lettersphere-backup >> /var/log/lettersphere-backup.log 2>&1
