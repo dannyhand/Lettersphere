@@ -14,6 +14,7 @@ import { Stats } from './progress.js';
 import { Daily } from './daily.js';
 import { Unlocks } from './unlocks.js';
 import { PREMIUM } from './themes.js';
+import { CONFIG } from './config.js';
 
 // what each one measures, worked out once per check
 function facts() {
@@ -22,7 +23,7 @@ function facts() {
   let unaided = 0;
   for (const [key, list] of Object.entries(all)) {
     if (!Array.isArray(list) || !list.length) continue;
-    if (Scores.bestStars(key) === 12) perfect++;
+    if (Scores.bestStars(key) === CONFIG.STARS.MAX) perfect++;
     if (list.some((e) => !e.hints && !e.freeHints)) unaided++;
   }
   const s = Stats.get();
@@ -36,7 +37,7 @@ function facts() {
     streak: Daily.best(),
     bonus: s.bonusFound,
     words: s.wordsFound,
-    themes: Unlocks.unlocked().filter((id) => PREMIUM.includes(id)).length,
+    themes: Unlocks.ownedThemes().length,
     sweep: ev.sweep || 0,
     lightning: ev.lightning || 0,
     marathon: ev.marathon || 0,
@@ -85,7 +86,14 @@ export const ACHIEVEMENTS = LIST.map(([id, name, about, icon, fact, need]) => ({
 function state() {
   const s = Store.get('achievements', {});
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-  return { earned: obj(s.earned), events: obj(s.events) };
+  // (anything damaged is dropped: an achievement is simply earned again)
+  const earned = Object.fromEntries(
+    Object.entries(obj(s?.earned)).filter(([, d]) => typeof d === 'string' && !Number.isNaN(Date.parse(d)))
+  );
+  const events = Object.fromEntries(
+    Object.entries(obj(s?.events)).filter(([, n]) => Number.isFinite(n) && n > 0)
+  );
+  return { earned, events };
 }
 
 export const Achievements = {

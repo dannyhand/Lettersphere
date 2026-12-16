@@ -96,6 +96,7 @@ const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : cu
 const game = new Game({
   toast,
   onWin: showWin,
+  onAchievement: announceAchievements,
   onComplete: unlockAfter,
   onLevelChange: updateNav,
   onDefine: showDefinitions,
@@ -1233,6 +1234,16 @@ function renderStats() {
 }
 
 // ---------------- achievements ----------------
+/** Achievements reached away from the win card (a theme unlocked, a late check): on the card if it's up, else a toast. */
+function announceAchievements() {
+  const fresh = Achievements.check();
+  if (!fresh.length) return;
+  const text = fresh.map((a) => `Achievement: ${a.name}${a.name.endsWith('!') ? '' : '!'}`).join(' · ');
+  const note = $('win-note');
+  if (!$('win-overlay').hidden) note.textContent = note.textContent ? `${text} · ${note.textContent}` : text;
+  else toast(text);
+}
+
 const ACHIEVE_ICONS = {
   trophy:
     '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>',
@@ -1799,6 +1810,7 @@ function previewBar(t) {
       if (!Unlocks.unlock(t.id)) return;
       chooseTheme(t.id);
       toast(`${t.name} unlocked!`);
+      setTimeout(announceAchievements, 1500); // after that toast
     });
     row.appendChild(go);
   }
@@ -1962,7 +1974,7 @@ $('btn-unlock').addEventListener('click', async () => {
 $('btn-reset').addEventListener('click', async () => {
   const ok = await confirmBox(
     'Reset everything?',
-    'This clears your level progress, scores, stars, stats and player name. Your theme, tokens, unlocked themes and perks stay.',
+    'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes and perks stay.',
     'Reset'
   );
   if (!ok) return;

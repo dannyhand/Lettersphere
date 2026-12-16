@@ -1,0 +1,347 @@
+<?php
+// Lettersphere moderation: the server side of admin/ (the moderation page).
+//
+// Look up players (by name, or by the 10-digit player ID they read out from
+// Options), see their scores and the cheat check's rejected scores, and:
+//   rename  - their name becomes "Player"; sending the same name again keeps it
+//             "Player" (a different, allowed name is fine)
+//   hide    - left off every board and count (they still see their own scores);
+//             "unhide" undoes it
+//   delete scores - their leaderboard scores and star totals are removed
+//             (Global Stats history stays)
+//   delete player - everything the leaderboard has on them (a deletion request)
+// Every action is written to the admin_log table and shown on the Log tab.
+//
+// Sign-in: one password, stored as a hash in $DATA_DIR/admin-password. Set it
+// (or change it, which signs everyone out) on the server with:
+//   sudo -u www-data php /var/www/html/lettersphere/api/admin.php set-password
+// Until it's set, the page says so and nothing can be done. Five wrong
+// passwords from an address (or 20 from anywhere) in 15 minutes lock sign-in
+// for the rest of those 15 minutes. A sign-in lasts until the browser closes
+// (12 hours at most).
+//
+// Requests are POST with a JSON body, from the same site only:
+//   { "action": "login", "password": "..." }   { "action": "logout" }
+//   { "action": "status" }   -> { "signedIn": bool, "ready": bool }
+//   { "action": "players", "q": "name or ID", "offset": 0 }
+//   { "action": "player", "ref": "<player>" }
+//   { "action": "rename" | "hide" | "unhide" | "deleteScores" | "deletePlayer", "ref": "<player>" }
+//   { "action": "rejected", "offset": 0 }   { "action": "log", "offset": 0 }
+// "ref" is the player's hashed ID as the database keeps it (never the ID itself).
+
+declare(strict_types=1);
+
+define('LETTERSPHERE_LIB', true);
+require __DIR__ . '/leaderboard.php'; // $DATA_DIR, db(), secret(), hashOf(), cleanName(), sameName()
+
+const ADMIN_HOURS = 12; // longest a sign-in lasts
+const LOGIN_WINDOW = 900; // 15 minutes
+const LOGIN_TRIES = 5; // wrong passwords per address per window
+const LOGIN_TRIES_ALL = 20; // ... and from everywhere together
+const PAGE = 30;
+
+// ---------- setting the password (on the server, from the command line) ----------
+if (PHP_SAPI === 'cli') {
+    if (($argv[1] ?? '') !== 'set-password') {
+        fwrite(STDERR, "Usage: sudo -u www-data php admin.php set-password\n");
+        exit(1);
+    }
+    $ask = function (string $prompt): string {
+        fwrite(STDOUT, $prompt);
+        $tty = stream_isatty(STDIN);
+        if ($tty) shell_exec('stty -echo');
+        $line = rtrim((string) fgets(STDIN), "\r\n");
+        if ($tty) {
+            shell_exec('stty echo');
+            fwrite(STDOUT, "\n");
+        }
+        return $line;
+    };
+    $pw = $ask('New moderation password (12 characters or more): ');
+    if (strlen($pw) < 12) {
+        fwrite(STDERR, "Too short.\n");
+        exit(1);
+    }
+    if ($ask('Again: ') !== $pw) {
+        fwrite(STDERR, "They don't match.\n");
+        exit(1);
+    }
+    $file = "$DATA_DIR/admin-password";
+    if (@file_put_contents($file, password_hash($pw, PASSWORD_DEFAULT), LOCK_EX) === false) {
+        fwrite(STDERR, "Can't write $file (run it as www-data: sudo -u www-data php admin.php set-password).\n");
+        exit(1);
+    }
+    chmod($file, 0640);
+    fwrite(STDOUT, "Saved. Anyone signed in has been signed out.\n");
+    exit(0);
+}
+
+// ---------- requests ----------
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') fail(405, 'Use POST.');
+// Only the moderation page on this same site: it sends this header, which
+// another site's page can't send without permission (none is given here).
+// With the SameSite=Strict cookie, a page elsewhere can't act as you.
+if (($_SERVER['HTTP_X_LETTERSPHERE_ADMIN'] ?? '') !== '1') fail(403, 'Not allowed.');
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($origin !== '') {
+    $o = parse_url($origin);
+    $host = ($o['host'] ?? '') . (isset($o['port']) ? ':' . $o['port'] : '');
+    if (strcasecmp($host, $_SERVER['HTTP_HOST'] ?? '') !== 0) fail(403, 'Not allowed.');
+}
+
+$in = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true);
+if (!is_array($in)) fail(400, 'Bad request.');
+$action = (string) ($in['action'] ?? '');
+
+/** The password hash, or '' if it hasn't been set yet. */
+function passwordHash(string $dir): string
+{
+    return trim((string) @file_get_contents("$dir/admin-password"));
+}
+
+/** The sign-in cookie's value for a time it runs out: changes if the password changes. */
+function ticket(int $until, string $secret, string $hash): string
+{
+    return $until . '.' . hash_hmac('sha256', "admin|$until|$hash", $secret);
+}
+
+function cookiePath(): string
+{
+    return rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/') . '/';
+}
+
+function setTicket(string $value, int $until): void
+{
+    setcookie('lettersphere_admin', $value, [
+        // until the browser closes (and $until on the server); signing out deletes it
+        'expires' => $value === '' ? time() - 86400 : 0,
+        'path' => cookiePath(),
+        'secure' => ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off',
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
+}
+
+function signedIn(string $secret, string $hash): bool
+{
+    if ($hash === '') return false;
+    $c = (string) ($_COOKIE['lettersphere_admin'] ?? '');
+    if (!preg_match('/^(\d{10})\.[0-9a-f]{64}$/', $c, $m) || (int) $m[1] < time()) return false;
+    return hash_equals(ticket((int) $m[1], $secret, $hash), $c);
+}
+
+function logAction(PDO $pdo, string $action, ?string $player, ?string $name, string $detail = ''): void
+{
+    $pdo->prepare('INSERT INTO admin_log (t, action, player, name, detail) VALUES (?, ?, ?, ?, ?)')
+        ->execute([time(), $action, $player, $name, $detail]);
+}
+
+/** A player as the list and the detail show them. */
+function playerRow(array $r): array
+{
+    return [
+        'ref' => $r['player'],
+        'name' => $r['name'],
+        'stars' => (int) $r['total_stars'],
+        'levels' => (int) $r['levels_done'],
+        'highest' => (int) $r['highest_level'],
+        'scores' => (int) ($r['scores'] ?? 0),
+        'rejected' => (int) ($r['rejected'] ?? 0),
+        'seen' => gmdate('c', (int) ($r['seen'] ?? $r['updated'])),
+        'hidden' => (bool) $r['hidden'],
+        'removedNames' => removedNames($r['removed_name']),
+    ];
+}
+
+const PLAYER_COLUMNS = "p.*,
+    (SELECT COUNT(*) FROM scores s WHERE s.player = p.player) AS scores,
+    (SELECT COUNT(*) FROM rejected r WHERE r.player = p.player) AS rejected,
+    p.updated AS seen"; // (updated on every score sent, and on a new name)
+
+function findPlayer(PDO $pdo, $ref): array
+{
+    if (!is_string($ref) || !preg_match('/^[0-9a-f]{64}$/', $ref)) fail(400, 'Bad player.');
+    $q = $pdo->prepare('SELECT ' . PLAYER_COLUMNS . ' FROM players p WHERE p.player = ?');
+    $q->execute([$ref]);
+    $r = $q->fetch();
+    if (!$r) fail(404, 'No such player (deleted?).');
+    return $r;
+}
+
+function offset($v): int
+{
+    return is_int($v) && $v >= 0 && $v <= 100000 ? $v : 0;
+}
+
+try {
+    $secret = secret($DATA_DIR);
+    $pdo = db($DATA_DIR);
+    $hash = passwordHash($DATA_DIR);
+    $now = time();
+
+    if ($action === 'status') reply(200, ['signedIn' => signedIn($secret, $hash), 'ready' => $hash !== '']);
+
+    if ($action === 'login') {
+        if ($hash === '') fail(503, 'No password set yet: see the top of api/admin.php.');
+        $ip = hashOf('admin-ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
+        $pdo->prepare('DELETE FROM admin_hits WHERE t < ?')->execute([$now - LOGIN_WINDOW]);
+        $mine = $pdo->prepare('SELECT COUNT(*) FROM admin_hits WHERE ip = ?');
+        $mine->execute([$ip]);
+        $all = (int) $pdo->query('SELECT COUNT(*) FROM admin_hits')->fetchColumn();
+        if ((int) $mine->fetchColumn() >= LOGIN_TRIES || $all >= LOGIN_TRIES_ALL) {
+            fail(429, 'Too many wrong passwords. Try again in 15 minutes.');
+        }
+        $pw = $in['password'] ?? '';
+        if (!is_string($pw) || !password_verify($pw, $hash)) {
+            $pdo->prepare('INSERT INTO admin_hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
+            usleep(500000); // a little slower to guess
+            fail(401, 'Wrong password.');
+        }
+        $until = $now + ADMIN_HOURS * 3600;
+        setTicket(ticket($until, $secret, $hash), $until);
+        logAction($pdo, 'sign in', null, null);
+        reply(200, ['ok' => true]);
+    }
+
+    if ($action === 'logout') {
+        setTicket('', 0);
+        reply(200, ['ok' => true]);
+    }
+
+    // everything else needs a sign-in
+    if (!signedIn($secret, $hash)) fail(401, 'Signed out.');
+
+    if ($action === 'players') {
+        // a name (part of it), a 10-digit player ID, or nothing: most recent first
+        $q = trim((string) ($in['q'] ?? ''));
+        $off = offset($in['offset'] ?? 0);
+        $sql = 'SELECT ' . PLAYER_COLUMNS . ' FROM players p';
+        $args = [];
+        if (preg_match('/^\d{10}$/', $q)) {
+            $sql .= ' WHERE p.player = ?';
+            $args[] = hashOf($q, $secret);
+        } elseif ($q !== '') {
+            // case-insensitive for ASCII; LIKE's own wildcards are taken literally
+            $sql .= " WHERE p.name LIKE ? ESCAPE '\\' OR p.removed_name LIKE ? ESCAPE '\\'";
+            $like = '%' . addcslashes($q, '%_\\') . '%';
+            $args = [$like, $like];
+        }
+        $sql .= ' ORDER BY seen DESC LIMIT ' . (PAGE + 1) . " OFFSET $off";
+        $st = $pdo->prepare($sql);
+        $st->execute($args);
+        $rows = $st->fetchAll();
+        reply(200, ['players' => array_map('playerRow', array_slice($rows, 0, PAGE)), 'more' => count($rows) > PAGE,
+                    'total' => (int) $pdo->query('SELECT COUNT(*) FROM players')->fetchColumn()]);
+    }
+
+    if ($action === 'player') {
+        $p = findPlayer($pdo, $in['ref'] ?? null);
+        $q = $pdo->prepare('SELECT t, level, stars, hints, free_hints, first FROM plays WHERE player = ? ORDER BY t DESC LIMIT 40');
+        $q->execute([$p['player']]);
+        $plays = array_map(fn($r) => ['t' => gmdate('c', (int) $r['t']), 'level' => $r['level'], 'stars' => (int) $r['stars'],
+            'hints' => (int) $r['hints'] + (int) $r['free_hints'], 'first' => (bool) $r['first']], $q->fetchAll());
+        // their scores on the board, with times (plays doesn't keep times), newest first
+        $q = $pdo->prepare('SELECT level, stars, time_ms, hints, created FROM scores WHERE player = ?
+                            ORDER BY created DESC LIMIT 40');
+        $q->execute([$p['player']]);
+        $best = array_map(fn($r) => ['level' => $r['level'], 'stars' => (int) $r['stars'], 'timeMs' => (int) $r['time_ms'],
+            'hints' => (int) $r['hints'], 't' => gmdate('c', (int) $r['created'])], $q->fetchAll());
+        $q = $pdo->prepare('SELECT t, level, name, stars, time_ms, hints, reason FROM rejected WHERE player = ? ORDER BY t DESC LIMIT 40');
+        $q->execute([$p['player']]);
+        $rejected = array_map(fn($r) => ['t' => gmdate('c', (int) $r['t']), 'level' => $r['level'], 'name' => $r['name'],
+            'stars' => (int) $r['stars'], 'timeMs' => (int) $r['time_ms'], 'hints' => (int) $r['hints'], 'reason' => $r['reason']],
+            $q->fetchAll());
+        $q = $pdo->prepare('SELECT t, action, detail FROM admin_log WHERE player = ? ORDER BY t DESC LIMIT 20');
+        $q->execute([$p['player']]);
+        $log = array_map(fn($r) => ['t' => gmdate('c', (int) $r['t']), 'action' => $r['action'], 'detail' => $r['detail']],
+            $q->fetchAll());
+        reply(200, ['player' => playerRow($p), 'plays' => $plays, 'best' => $best, 'rejected' => $rejected, 'log' => $log]);
+    }
+
+    if (in_array($action, ['rename', 'hide', 'unhide', 'deleteScores', 'deletePlayer'], true)) {
+        $p = findPlayer($pdo, $in['ref'] ?? null);
+        $me = $p['player'];
+        if ($action === 'rename' && sameName($p['name'], 'Player')) fail(400, 'Already called Player.');
+        $pdo->exec('BEGIN IMMEDIATE');
+        if ($action === 'rename') {
+            // every name taken away is kept (one per line; names have no line breaks), the newest last
+            $removed = array_slice(array_merge(removedNames($p['removed_name']), [$p['name']]), -20);
+            $pdo->prepare("UPDATE players SET name = 'Player', removed_name = ? WHERE player = ?")
+                ->execute([implode("\n", $removed), $me]);
+            logAction($pdo, 'rename', $me, $p['name'], 'to Player');
+        } elseif ($action === 'hide' || $action === 'unhide') {
+            $pdo->prepare('UPDATE players SET hidden = ? WHERE player = ?')->execute([(int) ($action === 'hide'), $me]);
+            logAction($pdo, $action, $me, $p['name']);
+        } else {
+            foreach (['scores', 'period_scores', 'period_stars'] as $t) {
+                $pdo->prepare("DELETE FROM $t WHERE player = ?")->execute([$me]);
+            }
+            if ($action === 'deleteScores') {
+                $pdo->prepare('UPDATE players SET total_stars = 0, levels_done = 0, highest_level = 0, stars_at = 0 WHERE player = ?')
+                    ->execute([$me]);
+                logAction($pdo, 'delete scores', $me, $p['name'], "{$p['scores']} scores, {$p['total_stars']} stars");
+            } else {
+                // their plays come out of Global Stats' day totals too
+                $q = $pdo->prepare("SELECT t / 86400 * 86400 AS day, COALESCE(theme, '') AS theme, COUNT(*) AS n,
+                                           SUM(first) AS b, SUM(hints) AS h, SUM(free_hints) AS f, SUM(token) AS k
+                                    FROM plays WHERE player = ? GROUP BY 1, 2");
+                $q->execute([$me]);
+                $less = $pdo->prepare('UPDATE play_days SET scores = scores - ?, beaten = beaten - ?, hints = hints - ?,
+                                         free_hints = free_hints - ?, tokens = tokens - ? WHERE day = ? AND theme = ?');
+                foreach ($q->fetchAll() as $d) {
+                    $less->execute([$d['n'], $d['b'], $d['h'], $d['f'], $d['k'], $d['day'], $d['theme']]);
+                }
+                $pdo->exec('DELETE FROM play_days WHERE scores <= 0');
+                foreach (['plays', 'rejected', 'players'] as $t) {
+                    $pdo->prepare("DELETE FROM $t WHERE player = ?")->execute([$me]);
+                }
+                // the log keeps that it happened, not who it was
+                $pdo->prepare('UPDATE admin_log SET player = NULL, name = NULL WHERE player = ?')->execute([$me]);
+                logAction($pdo, 'delete player', null, null, "{$p['scores']} scores");
+            }
+            @unlink("$DATA_DIR/global-stats.json"); // Global Stats counts again on its next look
+        }
+        $pdo->exec('COMMIT');
+        reply(200, ['ok' => true]);
+    }
+
+    if ($action === 'rejected') {
+        $off = offset($in['offset'] ?? 0);
+        $q = $pdo->query('SELECT r.t, r.level, r.name, r.stars, r.time_ms, r.hints, r.reason, r.player,
+                                 p.name AS now_name, p.hidden FROM rejected r LEFT JOIN players p ON p.player = r.player
+                          ORDER BY r.t DESC LIMIT ' . (PAGE + 1) . " OFFSET $off");
+        $rows = $q->fetchAll();
+        $out = array_map(fn($r) => ['t' => gmdate('c', (int) $r['t']), 'level' => $r['level'], 'name' => $r['name'],
+            'stars' => (int) $r['stars'], 'timeMs' => (int) $r['time_ms'], 'hints' => (int) $r['hints'], 'reason' => $r['reason'],
+            // the player, if they have scores on the board (a rejected score alone doesn't make a player)
+            'ref' => $r['now_name'] !== null ? $r['player'] : null, 'nowName' => $r['now_name'], 'hidden' => (bool) $r['hidden']],
+            array_slice($rows, 0, PAGE));
+        reply(200, ['rejected' => $out, 'more' => count($rows) > PAGE]);
+    }
+
+    if ($action === 'log') {
+        $off = offset($in['offset'] ?? 0);
+        $q = $pdo->query('SELECT l.t, l.action, l.name, l.detail, l.player, p.player AS still FROM admin_log l
+                          LEFT JOIN players p ON p.player = l.player ORDER BY l.t DESC LIMIT ' . (PAGE + 1) . " OFFSET $off");
+        $rows = $q->fetchAll();
+        $out = array_map(fn($r) => ['t' => gmdate('c', (int) $r['t']), 'action' => $r['action'], 'name' => $r['name'],
+            'detail' => $r['detail'], 'ref' => $r['still']], array_slice($rows, 0, PAGE));
+        reply(200, ['log' => $out, 'more' => count($rows) > PAGE]);
+    }
+
+    fail(400, 'Unknown action.');
+} catch (Throwable $e) {
+    if (isset($pdo)) {
+        try {
+            $pdo->exec('ROLLBACK');
+        } catch (Throwable $ignored) {
+        }
+    }
+    error_log('Lettersphere admin: ' . $e->getMessage());
+    fail(500, 'Server error.');
+}

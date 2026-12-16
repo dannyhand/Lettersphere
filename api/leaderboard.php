@@ -57,6 +57,7 @@ const MAX_LEVEL = 5000;
 const RATE_LIMIT = 120;
 const STARS_PAGE = 25; // star totals per page
 const STARS_MAX = 500; // places listed in the star totals
+const REJECTED_MAX = 5000; // rejected scores kept (the newest)
 
 // ---------- helpers ----------
 function reply(int $status, array $body): void
@@ -103,7 +104,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 8;
 
 function db(string $dir): PDO
 {
@@ -113,8 +114,41 @@ function db(string $dir): PDO
     $pdo->exec('PRAGMA busy_timeout = 5000'); // first, so the next line waits too
     $pdo->exec('PRAGMA journal_mode = WAL');
     // Set up or update the tables only when needed (a quick check per request).
-    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < SCHEMA_VERSION) setUp($pdo);
+    $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
+    if ($version < SCHEMA_VERSION) {
+        if ($version > 0) copyBeforeUpgrade($pdo, $dir, $version);
+        setUp($pdo);
+    }
     return $pdo;
+}
+
+/**
+ * Before an update changes the tables, a copy of the database as it was:
+ * leaderboard-before-v8.sqlite (from version 7), next to it. The update itself
+ * is all-or-nothing, but if it ever did something wrong, this is the way back.
+ * Made once per version, by one request (the others wait for it).
+ */
+function copyBeforeUpgrade(PDO $pdo, string $dir, int $version): void
+{
+    $lock = @fopen("$dir/upgrade.lock", 'c');
+    if ($lock) flock($lock, LOCK_EX);
+    $copy = "$dir/leaderboard-before-v" . SCHEMA_VERSION . '.sqlite';
+    try {
+        // (another request may have finished the update while this one waited)
+        $still = (int) $pdo->query('PRAGMA user_version')->fetchColumn() < SCHEMA_VERSION;
+        if ($still && !is_file($copy)) {
+            $tmp = "$copy.part";
+            @unlink($tmp);
+            $pdo->exec('VACUUM INTO ' . $pdo->quote($tmp));
+            @chmod($tmp, 0640);
+            rename($tmp, $copy);
+        }
+    } catch (Throwable $e) {
+        // no room for a copy (say): the update goes ahead (it's all-or-nothing, and there are the nightly backups)
+        error_log("Lettersphere leaderboard: no copy before the update from version $version: " . $e->getMessage());
+        @unlink("$copy.part");
+    }
+    if ($lock) flock($lock, LOCK_UN);
 }
 
 function setUp(PDO $pdo): void
@@ -198,8 +232,50 @@ function setUp(PDO $pdo): void
             first INTEGER NOT NULL,
             token INTEGER NOT NULL
         );
-        CREATE INDEX IF NOT EXISTS plays_t ON plays (t);'
+        -- Global Stats: running totals per UTC day and theme (empty = not sent),
+        -- kept as scores arrive, so a period adds up days instead of reading
+        -- every play (the counts of different players come from plays)
+        CREATE TABLE IF NOT EXISTS play_days (
+            day INTEGER NOT NULL,      -- the day, as its midnight UTC (unix time)
+            theme TEXT NOT NULL,
+            scores INTEGER NOT NULL,
+            beaten INTEGER NOT NULL,   -- first times
+            hints INTEGER NOT NULL,    -- paid
+            free_hints INTEGER NOT NULL,
+            tokens INTEGER NOT NULL,
+            PRIMARY KEY (day, theme)
+        );
+        -- Moderation (api/admin.php): what was done, and failed sign-ins
+        CREATE TABLE IF NOT EXISTS admin_log (
+            t INTEGER NOT NULL,
+            action TEXT NOT NULL,      -- "rename", "hide", "unhide", "delete scores", ...
+            player TEXT,
+            name TEXT,                 -- their name at the time
+            detail TEXT
+        );
+        CREATE INDEX IF NOT EXISTS admin_log_t ON admin_log (t);
+        CREATE TABLE IF NOT EXISTS admin_hits (
+            ip TEXT NOT NULL,          -- keyed hash of the IP address
+            t INTEGER NOT NULL
+        );'
     );
+    // columns added after the first release
+    $add = [
+        'players' => ['total_stars' => 'INTEGER NOT NULL DEFAULT 0', 'levels_done' => 'INTEGER NOT NULL DEFAULT 0',
+                      'stars_at' => 'INTEGER NOT NULL DEFAULT 0', 'highest_level' => 'INTEGER NOT NULL DEFAULT 0',
+                      // moderation: left off every board (they still see their own scores)
+                      'hidden' => 'INTEGER NOT NULL DEFAULT 0',
+                      // names moderation took away (one per line): sending one again shows "Player"
+                      'removed_name' => 'TEXT'],
+        'scores' => ['theme' => 'TEXT'], // color theme code ("10" = Midnight), not shown
+    ];
+    foreach ($add as $table => $columns) {
+        $have = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');
+        foreach ($columns as $col => $type) {
+            if (!in_array($col, $have, true)) $pdo->exec("ALTER TABLE $table ADD COLUMN $col $type");
+        }
+    }
+    // (After the columns above: it reads scores.theme.)
     // From before Global Stats there are only the best scores: one play each
     // (a first time, dated when that best was set; hints as sent, free ones
     // included, as they weren't told apart then).
@@ -209,17 +285,11 @@ function setUp(PDO $pdo): void
         $pdo->exec("INSERT INTO plays (t, level, player, stars, hints, free_hints, theme, first, token)
                     SELECT created, level, player, stars, hints, 0, theme, 1, level IN ($in) FROM scores");
     }
-    // columns added after the first release
-    $add = [
-        'players' => ['total_stars' => 'INTEGER NOT NULL DEFAULT 0', 'levels_done' => 'INTEGER NOT NULL DEFAULT 0',
-                      'stars_at' => 'INTEGER NOT NULL DEFAULT 0', 'highest_level' => 'INTEGER NOT NULL DEFAULT 0'],
-        'scores' => ['theme' => 'TEXT'], // color theme code ("10" = Midnight), not shown
-    ];
-    foreach ($add as $table => $columns) {
-        $have = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');
-        foreach ($columns as $col => $type) {
-            if (!in_array($col, $have, true)) $pdo->exec("ALTER TABLE $table ADD COLUMN $col $type");
-        }
+    // Global Stats' day totals, from the plays so far (once)
+    if ((int) $pdo->query('SELECT COUNT(*) FROM play_days')->fetchColumn() === 0) {
+        $pdo->exec("INSERT INTO play_days (day, theme, scores, beaten, hints, free_hints, tokens)
+                    SELECT t / 86400 * 86400, COALESCE(theme, ''), COUNT(*), SUM(first), SUM(hints), SUM(free_hints), SUM(token)
+                    FROM plays GROUP BY 1, 2");
     }
     // Indexes in ranking order, so a Top 10 or a page of the Stars board reads
     // just those rows, and a player's rank is a quick count, however many
@@ -227,11 +297,23 @@ function setUp(PDO $pdo): void
     $pdo->exec(
         'CREATE INDEX IF NOT EXISTS scores_rank ON scores (level, stars DESC, time_ms, hints, created, player);
         CREATE INDEX IF NOT EXISTS players_stars ON players (total_stars DESC, stars_at, player);
-        CREATE INDEX IF NOT EXISTS hits_t ON hits (t);'
+        CREATE INDEX IF NOT EXISTS hits_t ON hits (t);
+        CREATE INDEX IF NOT EXISTS players_hidden ON players (player) WHERE hidden = 1;
+        CREATE INDEX IF NOT EXISTS scores_player ON scores (player);
+        CREATE INDEX IF NOT EXISTS plays_player ON plays (player, t);
+        -- Global Stats: different players, 12-star levels and nameless players
+        -- in a period, each read from a small index of its own
+        CREATE INDEX IF NOT EXISTS plays_t_player ON plays (t, player);
+        CREATE INDEX IF NOT EXISTS plays_perfect ON plays (t, level, player) WHERE stars = 12;
+        CREATE INDEX IF NOT EXISTS plays_first1 ON plays (t, player) WHERE level = \'1\' AND first = 1;
+        DROP INDEX IF EXISTS plays_t; -- (plays_t_player does its job)'
     );
     $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
     $pdo->exec('COMMIT');
 }
+
+// Hidden players (moderation) are left out of the boards and the counts.
+const NOT_HIDDEN = 'player NOT IN (SELECT player FROM players WHERE hidden = 1)';
 
 // Most stars, then fastest, then fewest hints, then whoever got there first
 // (same order as the scores_rank index).
@@ -340,6 +422,33 @@ function cleanName($name): string
     return nameBlocked($name) ? 'Player' : $name;
 }
 
+/** Two names the same, give or take case, spaces, accents and look-alike characters ("B0b" = "bob")? */
+function sameName(string $a, string $b): bool
+{
+    $key = fn($s) => (string) preg_replace('/\s+/u', '', normaliseName($s));
+    return $key($a) === $key($b);
+}
+
+/** Names moderation took away from a player (players.removed_name: one per line). */
+function removedNames($column): array
+{
+    return is_string($column) ? array_values(array_filter(explode("\n", $column), 'strlen')) : [];
+}
+
+/** The name to keep for a player: cleanName(), or "Player" if it's a name moderation took away from them. */
+function playerName(PDO $pdo, string $player, $raw): string
+{
+    $name = cleanName($raw);
+    $q = $pdo->prepare('SELECT removed_name FROM players WHERE player = ?');
+    $q->execute([$player]);
+    $removed = removedNames($q->fetchColumn());
+    $q->closeCursor();
+    foreach ($removed as $r) {
+        if (sameName($name, $r)) return 'Player';
+    }
+    return $name;
+}
+
 // ---------- cheat check: could a player really have scored this? ----------
 // The game is open source, so a score could be sent by hand. These checks turn
 // away the impossible ones; a rejected score is noted in the "rejected" table
@@ -407,12 +516,21 @@ function globalStats(PDO $pdo, int $now): array
     $out = [];
     $themes = [];
     foreach ($starts as $key => $from) {
-        $q = $pdo->prepare('SELECT COUNT(DISTINCT player) AS players, COALESCE(SUM(first), 0) AS beaten,
-                                   COUNT(*) AS scores, COALESCE(SUM(hints), 0) AS hints,
-                                   COALESCE(SUM(free_hints), 0) AS free_hints, COALESCE(SUM(token), 0) AS tokens
-                            FROM plays WHERE t >= ?');
+        // added up from the day totals (every start is a midnight UTC)
+        $q = $pdo->prepare('SELECT COALESCE(SUM(beaten), 0) AS beaten, COALESCE(SUM(scores), 0) AS scores,
+                                   COALESCE(SUM(hints), 0) AS hints, COALESCE(SUM(free_hints), 0) AS free_hints,
+                                   COALESCE(SUM(tokens), 0) AS tokens FROM play_days WHERE day >= ?');
         $q->execute([$from]);
         $row = array_map('intval', $q->fetch());
+        // different players who sent a score in the period (all time: every
+        // player with a play, read from the players instead of every play)
+        if ($from === 0) {
+            $q = $pdo->query('SELECT COUNT(*) FROM players p WHERE EXISTS (SELECT 1 FROM plays WHERE player = p.player)');
+        } else {
+            $q = $pdo->prepare('SELECT COUNT(DISTINCT player) FROM plays WHERE t >= ?');
+            $q->execute([$from]);
+        }
+        $row = ['players' => (int) $q->fetchColumn()] + $row;
         // one per player per level, however many times they got 12 stars on it
         $q = $pdo->prepare('SELECT COUNT(*) FROM (SELECT DISTINCT level, player FROM plays WHERE t >= ? AND stars = 12)');
         $q->execute([$from]);
@@ -423,15 +541,14 @@ function globalStats(PDO $pdo, int $now): array
                             WHERE p.t >= ? AND p.level = '1' AND p.first = 1 AND lower(trim(n.name)) = 'player'");
         $q->execute([$from]);
         $row['nameless'] = (int) $q->fetchColumn();
-        $q = $pdo->prepare('SELECT theme FROM plays WHERE t >= ? AND theme IS NOT NULL
-                            GROUP BY theme ORDER BY COUNT(*) DESC, theme LIMIT 1');
+        // scores per theme in the period (Theme Stats), and the most used one
+        $q = $pdo->prepare("SELECT theme, SUM(scores) AS n FROM play_days WHERE day >= ? AND theme <> ''
+                            GROUP BY theme HAVING n > 0 ORDER BY n DESC, theme");
         $q->execute([$from]);
-        $row['theme'] = $q->fetchColumn() ?: null;
+        $counts = array_map('intval', array_column($q->fetchAll(), 'n', 'theme'));
+        $row['theme'] = $counts ? (string) array_key_first($counts) : null;
         $out[$key] = $row;
-        // scores per theme in the period (Theme Stats)
-        $q = $pdo->prepare('SELECT theme, COUNT(*) AS n FROM plays WHERE t >= ? AND theme IS NOT NULL GROUP BY theme');
-        $q->execute([$from]);
-        $themes[$key] = (object) array_map('intval', array_column($q->fetchAll(), 'n', 'theme'));
+        $themes[$key] = (object) $counts;
     }
     return ['periods' => $out, 'themes' => $themes, 'at' => gmdate('c', $now)];
 }
@@ -520,6 +637,9 @@ function savePeriodScore(PDO $pdo, array $per, string $level, string $me, int $s
     }
 }
 
+// api/admin.php uses the functions above and handles its own requests
+if (defined('LETTERSPHERE_LIB')) return;
+
 // ---------- request ----------
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -558,7 +678,7 @@ try {
     // Renamed since their last win? Viewing scores shows the new name straight
     // away (only writes if it changed).
     if ($action !== 'submit' && isset($in['name'])) {
-        $name = cleanName($in['name']);
+        $name = playerName($pdo, $me, $in['name']);
         $pdo->prepare('UPDATE players SET name = ?, updated = ? WHERE player = ? AND name <> ?')
             ->execute([$name, time(), $me, $name]);
     }
@@ -575,14 +695,6 @@ try {
         if ($stars === null || $timeMs === null || $hints === null || $bonus === null) fail(400, 'Bad score.');
         $why = implausible($level, $stars, $timeMs);
         if ($why === 'no such level') fail(400, 'Bad level.');
-        if ($why !== null) {
-            // noted for a look later (a month's worth), and turned away
-            $pdo->prepare('DELETE FROM rejected WHERE t < ?')->execute([$now - 30 * 86400]);
-            $pdo->prepare('INSERT INTO rejected (t, level, player, name, stars, time_ms, hints, reason)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-                ->execute([$now, $level, $me, cleanName($in['name'] ?? ''), $stars, $timeMs, $hints, $why]);
-            fail(422, 'Score not accepted.');
-        }
         $total = $int('totalStars', 0, 12 * MAX_LEVEL);
         $done = $int('levelsDone', 0, MAX_LEVEL);
         if ($total === null || $done === null || $total > 12 * $done) $total = $done = null; // ignored
@@ -610,10 +722,22 @@ try {
             fail(429, 'Too many scores at once — try again later.');
         }
         $pdo->prepare('INSERT INTO hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
+        if ($why !== null) {
+            // Noted for a look later (a month's worth, REJECTED_MAX at most, so
+            // a flood of made-up scores can't grow the database), and turned away.
+            $pdo->prepare('DELETE FROM rejected WHERE t < ?')->execute([$now - 30 * 86400]);
+            $pdo->prepare('INSERT INTO rejected (t, level, player, name, stars, time_ms, hints, reason)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$now, $level, $me, cleanName($in['name'] ?? ''), $stars, $timeMs, $hints, $why]);
+            $pdo->exec('DELETE FROM rejected WHERE rowid IN (SELECT rowid FROM rejected ORDER BY t DESC, rowid DESC
+                        LIMIT -1 OFFSET ' . REJECTED_MAX . ')');
+            $pdo->exec('COMMIT');
+            fail(422, 'Score not accepted.');
+        }
 
         $pdo->prepare('INSERT INTO players (player, name, updated) VALUES (?, ?, ?)
                        ON CONFLICT(player) DO UPDATE SET name = excluded.name, updated = excluded.updated')
-            ->execute([$me, cleanName($in['name'] ?? ''), $now]);
+            ->execute([$me, playerName($pdo, $me, $in['name'] ?? ''), $now]);
         // The player's star total: the highest one any of their devices has sent
         // (a second device with less progress doesn't lower it). stars_at is
         // when it last went up, for ties: whoever got there first.
@@ -635,6 +759,11 @@ try {
         $pdo->prepare('INSERT INTO plays (t, level, player, stars, hints, free_hints, theme, first, token)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
             ->execute([$now, $level, $me, $stars, $hints - $free, $free, $theme, (int) $first, (int) $token]);
+        $pdo->prepare('INSERT INTO play_days (day, theme, scores, beaten, hints, free_hints, tokens) VALUES (?, ?, 1, ?, ?, ?, ?)
+                       ON CONFLICT(day, theme) DO UPDATE SET scores = scores + 1, beaten = beaten + excluded.beaten,
+                         hints = hints + excluded.hints, free_hints = free_hints + excluded.free_hints,
+                         tokens = tokens + excluded.tokens')
+            ->execute([intdiv($now, 86400) * 86400, $theme ?? '', (int) $first, $hints - $free, $free, (int) $token]);
         // added the first time; replaced only by a better result
         $pdo->prepare('INSERT INTO scores (level, player, stars, time_ms, hints, bonus, created, theme)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -665,7 +794,8 @@ try {
         $q = $pdo->prepare(
             "SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created
              FROM $table s JOIN players p ON p.player = s.player
-             WHERE " . str_replace('period', 's.period', $where) . 's.level = :level ORDER BY ' . ORDER . ' LIMIT 25'
+             WHERE " . str_replace('period', 's.period', $where) . 's.level = :level AND p.hidden = 0
+             ORDER BY ' . ORDER . ' LIMIT 25'
         );
         $q->execute($args + [':level' => $level]);
         $row = fn($r, $rank) => [
@@ -687,23 +817,40 @@ try {
                             WHERE " . str_replace('period', 's.period', $where) . 's.level = :level AND s.player = :me');
         $q->execute($args + [':level' => $level, ':me' => $me]);
         if ($r = $q->fetch()) {
-            $ahead = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level AND (" . AHEAD . ')');
+            $ahead = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level AND " . NOT_HIDDEN
+                                   . ' AND (' . AHEAD . ')');
             $ahead->execute($args + [':level' => $level, ':s' => $r['stars'], ':t' => $r['time_ms'], ':h' => $r['hints'],
                              ':c' => $r['created'], ':p' => $me]);
             $mine[] = $row($r, (int) $ahead->fetchColumn() + 1);
         }
-        $count = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level");
+        $count = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level AND " . NOT_HIDDEN);
         $count->execute($args + [':level' => $level]);
         reply(200, ['top' => $top, 'mine' => $mine, 'players' => (int) $count->fetchColumn()]);
     }
 
     if ($action === 'global') {
-        // worked out at most once a minute, whoever asks
+        // Worked out at most once a minute, whoever asks, and by one request at
+        // a time: while one works them out, the others get the last numbers.
         $file = "$DATA_DIR/global-stats.json";
-        $cached = json_decode((string) @file_get_contents($file), true);
-        if (is_array($cached) && ($cached['made'] ?? 0) > time() - 60) reply(200, $cached['stats']);
+        $read = function () use ($file) {
+            $c = json_decode((string) @file_get_contents($file), true);
+            return is_array($c) && is_array($c['stats'] ?? null) && is_int($c['made'] ?? null) ? $c : null;
+        };
+        $cached = $read();
+        if ($cached && $cached['made'] > time() - 60 && $cached['made'] <= time()) reply(200, $cached['stats']);
+        $lock = @fopen("$DATA_DIR/global-stats.lock", 'c');
+        if ($lock && !flock($lock, LOCK_EX | LOCK_NB)) {
+            if ($cached) reply(200, $cached['stats']); // being worked out: the last numbers
+            flock($lock, LOCK_EX); // none yet: wait for that request's
+            $cached = $read();
+            if ($cached && $cached['made'] > time() - 60) reply(200, $cached['stats']);
+        }
         $stats = globalStats($pdo, time());
-        @file_put_contents($file, json_encode(['made' => time(), 'stats' => $stats]), LOCK_EX);
+        // written whole, then swapped in, so a reader never sees half a file
+        $tmp = "$file." . bin2hex(random_bytes(4));
+        if (@file_put_contents($tmp, json_encode(['made' => time(), 'stats' => $stats])) !== false) @rename($tmp, $file);
+        else @unlink($tmp);
+        if ($lock) flock($lock, LOCK_UN);
         reply(200, $stats);
     }
 
@@ -716,10 +863,10 @@ try {
         // (each level's best of the period counts), from period_stars
         $per = $which === 'all' ? null : period($which, time())[0];
         $q = $pdo->prepare($per === null
-            ? 'SELECT player, name, total_stars, highest_level FROM players WHERE total_stars > 0
+            ? 'SELECT player, name, total_stars, highest_level FROM players WHERE total_stars > 0 AND hidden = 0
                ORDER BY total_stars DESC, stars_at, player LIMIT :n OFFSET :o'
             : 'SELECT t.player, p.name, t.stars AS total_stars, p.highest_level FROM period_stars t
-               JOIN players p ON p.player = t.player WHERE t.period = :per AND t.stars > 0
+               JOIN players p ON p.player = t.player WHERE t.period = :per AND t.stars > 0 AND p.hidden = 0
                ORDER BY t.stars DESC, t.stars_at, t.player LIMIT :n OFFSET :o');
         $q->bindValue(':n', min(STARS_PAGE, STARS_MAX - $offset), PDO::PARAM_INT);
         $q->bindValue(':o', $offset, PDO::PARAM_INT);
@@ -747,17 +894,17 @@ try {
         }
         if ($r = $q->fetch()) {
             $ahead = $pdo->prepare($per === null
-                ? 'SELECT COUNT(*) FROM players WHERE total_stars > :s
-                   OR (total_stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p)))'
-                : 'SELECT COUNT(*) FROM period_stars WHERE period = :per AND (stars > :s
+                ? 'SELECT COUNT(*) FROM players WHERE hidden = 0 AND (total_stars > :s
+                   OR (total_stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p))))'
+                : 'SELECT COUNT(*) FROM period_stars WHERE period = :per AND ' . NOT_HIDDEN . ' AND (stars > :s
                    OR (stars = :s AND (stars_at < :a OR (stars_at = :a AND player < :p))))');
             $ahead->execute([':s' => $r['total_stars'], ':a' => $r['stars_at'], ':p' => $me] + ($per === null ? [] : [':per' => $per]));
             $mine[] = $row($r, (int) $ahead->fetchColumn() + 1);
         }
         if ($per === null) {
-            $players = (int) $pdo->query('SELECT COUNT(*) FROM players WHERE total_stars > 0')->fetchColumn();
+            $players = (int) $pdo->query('SELECT COUNT(*) FROM players WHERE total_stars > 0 AND hidden = 0')->fetchColumn();
         } else {
-            $c = $pdo->prepare('SELECT COUNT(*) FROM period_stars WHERE period = ? AND stars > 0');
+            $c = $pdo->prepare('SELECT COUNT(*) FROM period_stars WHERE period = ? AND stars > 0 AND ' . NOT_HIDDEN);
             $c->execute([$per]);
             $players = (int) $c->fetchColumn();
         }

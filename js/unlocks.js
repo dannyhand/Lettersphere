@@ -182,6 +182,14 @@ export const Unlocks = {
   // ---------------- themes ----------------
 
   /** Unlocked extra themes. */
+  /**
+   * Token themes really owned, for achievements: all of them with the theme
+   * pack, never debug-mode ones.
+   */
+  ownedThemes() {
+    return this.packOwned() ? [...PREMIUM] : load().unlocked.filter((id) => PREMIUM.includes(id));
+  },
+
   unlocked() {
     const own = load().unlocked;
     return this.debug ? [...new Set([...own, ...debugThemes()])] : own;

@@ -41,6 +41,8 @@ php -r '
   }
 ' -- "$DATA" "$work"
 if [ -f "$DATA/secret" ]; then cp "$DATA/secret" "$work/secret"; fi
+# the moderation page's password (hashed), if one is set
+if [ -f "$DATA/admin-password" ]; then cp "$DATA/admin-password" "$work/admin-password"; fi
 
 tar -czf "$DEST/.lettersphere-$stamp.tar.gz.part" -C "$work" .
 mv "$DEST/.lettersphere-$stamp.tar.gz.part" "$DEST/lettersphere-$stamp.tar.gz"

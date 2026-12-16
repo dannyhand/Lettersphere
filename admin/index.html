@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Lettersphere moderation</title>
+    <link rel="icon" href="../icon.svg" />
+    <!--
+      Moderation page (not part of the game: no links to it, not in the app or the
+      service worker's files). Talks to ../api/admin.php; see the top of that file
+      for setting the password.
+    -->
+    <style>
+      :root {
+        --bg: #f3f4f9;
+        --card: #fff;
+        --text: #1c2233;
+        --muted: #6b7286;
+        --line: #e3e6ef;
+        --accent: #3d6df2;
+        --danger: #d43c3c;
+        --warn: #b7791f;
+        --ok: #2f9e5b;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #11151f;
+          --card: #1b2130;
+          --text: #e8ebf3;
+          --muted: #9097ab;
+          --line: #2a3142;
+          --accent: #6b93ff;
+          --danger: #ff6b6b;
+          --warn: #f0b44c;
+          --ok: #5fd08a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.4 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 16px 14px calc(40px + env(safe-area-inset-bottom));
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      header h1 {
+        flex: 1;
+        margin: 0;
+        font-size: 20px;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 14px;
+        background: var(--line);
+        color: var(--text);
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      button.danger {
+        background: color-mix(in srgb, var(--danger) 14%, var(--card));
+        color: var(--danger);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .row:disabled {
+        opacity: 1;
+      }
+      input {
+        font: inherit;
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--text);
+      }
+      .card {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .error {
+        color: var(--danger);
+        min-height: 1.4em;
+        margin: 8px 0 0;
+      }
+      #signin {
+        max-width: 380px;
+        margin: 12vh auto 0;
+      }
+      #signin form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+        background: var(--line);
+      }
+      .tabs button {
+        flex: 1;
+        background: none;
+        padding: 8px;
+      }
+      .tabs button[aria-selected='true'] {
+        background: var(--card);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+      }
+      .search {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .row {
+        display: block;
+        width: 100%;
+        text-align: left;
+        font-weight: 400;
+        background: var(--card);
+        border-radius: 12px;
+        padding: 10px 12px;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+      }
+      .row b {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+      }
+      .row small {
+        display: block;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 7px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 700;
+        vertical-align: 2px;
+        background: color-mix(in srgb, var(--warn) 18%, var(--card));
+        color: var(--warn);
+      }
+      .badge.red {
+        background: color-mix(in srgb, var(--danger) 15%, var(--card));
+        color: var(--danger);
+      }
+      .more {
+        margin: 10px auto 0;
+        display: block;
+      }
+      .reason {
+        color: var(--danger);
+      }
+      /* one player */
+      #detail h2 {
+        margin: 0 0 2px;
+        font-size: 22px;
+        overflow-wrap: anywhere;
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 6px 12px;
+        margin: 12px 0;
+      }
+      .facts div small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .actions p {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 13px;
+      }
+      #detail h3 {
+        margin: 18px 0 6px;
+        font-size: 15px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 5px 6px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(24px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        padding: 10px 16px;
+        border-radius: 12px;
+        background: var(--text);
+        color: var(--bg);
+        font-weight: 600;
+        box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="signin" class="card" hidden>
+        <h1 style="margin: 0 0 4px; font-size: 20px">Lettersphere moderation</h1>
+        <p class="muted" id="signin-note" style="margin: 0 0 12px">Sign in to continue.</p>
+        <form id="signin-form">
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            required
+          />
+          <button class="primary" type="submit">Sign in</button>
+        </form>
+        <p class="error" id="signin-error"></p>
+      </section>
+
+      <section id="app" hidden>
+        <header>
+          <h1>Moderation</h1>
+          <button id="signout">Sign out</button>
+        </header>
+
+        <div id="lists">
+          <div class="tabs" role="tablist">
+            <button role="tab" data-tab="players" aria-selected="true">Players</button>
+            <button role="tab" data-tab="rejected" aria-selected="false">Rejected</button>
+            <button role="tab" data-tab="log" aria-selected="false">Log</button>
+          </div>
+
+          <div data-panel="players">
+            <form class="search" id="search-form">
+              <input id="search" type="search" placeholder="Name or 10-digit player ID" autocomplete="off" />
+              <button class="primary" type="submit">Find</button>
+            </form>
+            <p class="muted" id="players-note"></p>
+            <div class="list" id="players"></div>
+            <button class="more" id="players-more" hidden>Show more</button>
+          </div>
+
+          <div data-panel="rejected" hidden>
+            <p class="muted" style="margin-top: 0">
+              Scores the cheat check turned away (kept 30 days). Tap one to see that player.
+            </p>
+            <div class="list" id="rejected"></div>
+            <button class="more" id="rejected-more" hidden>Show more</button>
+          </div>
+
+          <div data-panel="log" hidden>
+            <div class="list" id="log"></div>
+            <button class="more" id="log-more" hidden>Show more</button>
+          </div>
+        </div>
+
+        <div id="detail" hidden>
+          <button id="back" style="margin-bottom: 12px">‹ Back</button>
+          <div class="card" id="detail-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      'use strict';
+      const API = '../api/admin.php';
+      const $ = (id) => document.getElementById(id);
+
+      // Names come from players: always put in as text, never as HTML.
+      const esc = (s) =>
+        String(s ?? '').replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+        );
+
+      async function call(action, body = {}) {
+        const res = await fetch(API, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-Lettersphere-Admin': '1' },
+          body: JSON.stringify({ action, ...body }),
+        });
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {
+          // not JSON: PHP missing, or the server's error page
+        }
+        if (res.status === 401 && action !== 'login') {
+          showSignin('Signed out. Sign in again.');
+          throw new Error('signed out');
+        }
+        if (!res.ok) throw new Error(data.error || `Server error (${res.status})`);
+        return data;
+      }
+
+      function toast(text) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = text;
+        document.body.append(t);
+        setTimeout(() => t.remove(), 2600);
+      }
+
+      // ---------- times ----------
+      function ago(iso) {
+        const s = (Date.now() - new Date(iso)) / 1000;
+        if (s < 60) return 'just now';
+        if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+        if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+        if (s < 86400 * 30) return `${Math.floor(s / 86400)} d ago`;
+        return new Date(iso).toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+      }
+      const when = (iso) =>
+        new Date(iso).toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+      function clock(ms) {
+        const s = Math.round(ms / 1000);
+        return s >= 3600
+          ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+          : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
+      const levelName = (l) => (l.startsWith('daily-') ? `Daily ${l.slice(6)}` : `Level ${l}`);
+      const n = (x) => Number(x).toLocaleString();
+      const count = (x, word) => `${n(x)} ${word}${x === 1 ? '' : 's'}`;
+
+      // ---------- sign in ----------
+      function showSignin(note) {
+        $('app').hidden = true;
+        $('signin').hidden = false;
+        $('signin-note').textContent = note || 'Sign in to continue.';
+        $('password').value = '';
+        $('password').focus();
+      }
+
+      $('signin-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('signin-error').textContent = '';
+        try {
+          await call('login', { password: $('password').value });
+          start();
+        } catch (err) {
+          $('signin-error').textContent = err.message;
+        }
+      });
+
+      $('signout').addEventListener('click', async () => {
+        await call('logout').catch(() => {});
+        showSignin('Signed out.');
+      });
+
+      async function boot() {
+        try {
+          const s = await call('status');
+          if (!s.ready) {
+            showSignin(
+              'No password is set yet. On the server, run: sudo -u www-data php api/admin.php set-password'
+            );
+            $('signin-form').hidden = true;
+          } else if (s.signedIn) start();
+          else showSignin();
+        } catch (err) {
+          showSignin(`Can't reach the server: ${err.message}`);
+        }
+      }
+
+      function start() {
+        $('signin').hidden = true;
+        $('app').hidden = false;
+        loadPlayers(true);
+      }
+
+      // ---------- tabs ----------
+      let tab = 'players';
+      const loaded = {};
+      document.querySelectorAll('[data-tab]').forEach((b) =>
+        b.addEventListener('click', () => {
+          tab = b.dataset.tab;
+          document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
+          document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
+          if (tab === 'rejected') loadRejected(true);
+          if (tab === 'log') loadLog(true);
+        })
+      );
+
+      // ---------- players ----------
+      let playersOff = 0;
+      let query = '';
+      function playerLine(p) {
+        return (
+          `<button class="row" data-ref="${esc(p.ref)}"><b>${esc(p.name)}</b>` +
+          (p.hidden ? '<span class="badge red">Hidden</span>' : '') +
+          (p.removedNames.length ? `<span class="badge">was ${esc(p.removedNames.at(-1))}</span>` : '') +
+          (p.rejected ? `<span class="badge red">${p.rejected} rejected</span>` : '') +
+          `<small>★ ${n(p.stars)} · ${count(p.levels, 'level')}${p.highest ? ` (up to ${n(p.highest)})` : ''} · ` +
+          `${count(p.scores, 'score')} · ${ago(p.seen)}</small></button>`
+        );
+      }
+      async function loadPlayers(fresh) {
+        if (fresh) playersOff = 0;
+        try {
+          const d = await call('players', { q: query, offset: playersOff });
+          const html = d.players.map(playerLine).join('');
+          if (fresh) $('players').innerHTML = html;
+          else $('players').insertAdjacentHTML('beforeend', html);
+          playersOff += d.players.length;
+          $('players-more').hidden = !d.more;
+          $('players-note').textContent = query
+            ? d.players.length || !fresh
+              ? `Matching “${query}”, most recent first.`
+              : `No players match “${query}”.`
+            : `${n(d.total)} players, most recently active first.`;
+        } catch (err) {
+          if (err.message !== 'signed out') $('players-note').textContent = err.message;
+        }
+      }
+      $('search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        query = $('search').value.trim();
+        loadPlayers(true);
+      });
+      $('players-more').addEventListener('click', () => loadPlayers(false));
+
+      // ---------- rejected ----------
+      const rejectedText = (r) =>
+        `<small>${levelName(r.level)} · ${r.stars}★ in ${clock(r.timeMs)} · ${count(r.hints, 'hint')} · ${ago(r.t)}</small>` +
+        `<small class="reason">${esc(r.reason)}</small>`;
+      let rejectedOff = 0;
+      async function loadRejected(fresh) {
+        if (fresh) rejectedOff = 0;
+        try {
+          const d = await call('rejected', { offset: rejectedOff });
+          const html = d.rejected
+            .map(
+              (r) =>
+                `<button class="row" ${r.ref ? `data-ref="${esc(r.ref)}"` : 'disabled'}><b>${esc(r.name)}</b>` +
+                (r.nowName && r.nowName !== r.name
+                  ? `<span class="badge">now ${esc(r.nowName)}</span>`
+                  : '') +
+                (r.hidden ? '<span class="badge red">Hidden</span>' : '') +
+                rejectedText(r) +
+                '</button>'
+            )
+            .join('');
+          if (fresh)
+            $('rejected').innerHTML = html || '<p class="muted">Nothing rejected in the last 30 days.</p>';
+          else $('rejected').insertAdjacentHTML('beforeend', html);
+          rejectedOff += d.rejected.length;
+          $('rejected-more').hidden = !d.more;
+        } catch (err) {
+          if (err.message !== 'signed out') $('rejected').textContent = err.message;
+        }
+      }
+      $('rejected-more').addEventListener('click', () => loadRejected(false));
+
+      // ---------- log ----------
+      let logOff = 0;
+      async function loadLog(fresh) {
+        if (fresh) logOff = 0;
+        try {
+          const d = await call('log', { offset: logOff });
+          const html = d.log
+            .map(
+              (r) =>
+                `<button class="row" ${r.ref ? `data-ref="${esc(r.ref)}"` : 'disabled'}><b>${esc(r.action)}</b>` +
+                (r.name ? ` · ${esc(r.name)}` : '') +
+                `<small>${when(r.t)}${r.detail ? ' · ' + esc(r.detail) : ''}</small></button>`
+            )
+            .join('');
+          if (fresh) $('log').innerHTML = html || '<p class="muted">Nothing yet.</p>';
+          else $('log').insertAdjacentHTML('beforeend', html);
+          logOff += d.log.length;
+          $('log-more').hidden = !d.more;
+        } catch (err) {
+          if (err.message !== 'signed out') $('log').textContent = err.message;
+        }
+      }
+      $('log-more').addEventListener('click', () => loadLog(false));
+
+      // ---------- one player ----------
+      let current = null;
+      document.addEventListener('click', (e) => {
+        const row = e.target.closest('.row[data-ref]');
+        if (row && !row.closest('#detail')) openPlayer(row.dataset.ref);
+      });
+      $('back').addEventListener('click', closePlayer);
+
+      function closePlayer() {
+        $('detail').hidden = true;
+        $('lists').hidden = false;
+        current = null;
+        // the lists may have changed (a rename, a deletion)
+        if (tab === 'players') loadPlayers(true);
+        if (tab === 'rejected') loadRejected(true);
+        if (tab === 'log') loadLog(true);
+      }
+
+      async function openPlayer(ref) {
+        current = ref;
+        $('lists').hidden = true;
+        $('detail').hidden = false;
+        $('detail-body').innerHTML = '<p class="muted">Loading…</p>';
+        scrollTo(0, 0);
+        try {
+          showPlayer(await call('player', { ref }));
+        } catch (err) {
+          if (err.message !== 'signed out') $('detail-body').textContent = err.message;
+        }
+      }
+
+      function table(head, rows) {
+        if (!rows.length) return '<p class="muted">None.</p>';
+        return (
+          '<div class="scroll"><table><tr>' +
+          head.map((h) => `<th>${h}</th>`).join('') +
+          '</tr>' +
+          rows.map((r) => '<tr>' + r.map((c) => `<td>${c}</td>`).join('') + '</tr>').join('') +
+          '</table></div>'
+        );
+      }
+
+      function showPlayer(d) {
+        const p = d.player;
+        const isDefault = p.name.trim().toLowerCase() === 'player';
+        $('detail-body').innerHTML =
+          `<h2>${esc(p.name)}</h2>` +
+          (p.hidden ? '<span class="badge red" style="margin:0">Hidden from the boards</span> ' : '') +
+          (p.removedNames.length
+            ? `<span class="badge" style="margin:0">Renamed from ${esc(p.removedNames.join(', '))}</span>`
+            : '') +
+          '<div class="facts">' +
+          [
+            ['Total stars', n(p.stars)],
+            ['Levels beaten', n(p.levels)],
+            ['Highest level', n(p.highest)],
+            ['Scores on the board', n(p.scores)],
+            ['Rejected scores', n(p.rejected)],
+            ['Last active', ago(p.seen)],
+          ]
+            .map(([k, v]) => `<div><small>${k}</small>${v}</div>`)
+            .join('') +
+          '</div>' +
+          '<div class="actions">' +
+          `<button data-act="rename" ${isDefault ? 'disabled' : ''}>Rename to Player</button>` +
+          `<button data-act="${p.hidden ? 'unhide' : 'hide'}">${p.hidden ? 'Show on boards' : 'Hide from boards'}</button>` +
+          `<button class="danger" data-act="deleteScores" ${p.scores || p.stars ? '' : 'disabled'}>Delete scores</button>` +
+          '<button class="danger" data-act="deletePlayer">Delete player</button>' +
+          '<p class="muted">Rename: if they send that name again it stays “Player”. Hide: off every board; they still see their own scores. ' +
+          'Delete scores: their board scores and star totals (they come back if they play on). Delete player: everything kept about them, for a deletion request.</p>' +
+          '</div>' +
+          '<h3>Rejected scores</h3>' +
+          (d.rejected.length
+            ? '<div class="list">' +
+              d.rejected
+                .map(
+                  (r) =>
+                    `<div class="row"><b>${esc(r.name)}</b><small>${when(r.t)}</small>${rejectedText(r)}</div>`
+                )
+                .join('') +
+              '</div>'
+            : '<p class="muted">None.</p>') +
+          '<h3>Scores on the board (newest first)</h3>' +
+          table(
+            ['Level', 'Stars', 'Time', 'Hints', 'Set'],
+            d.best.map((r) => [levelName(r.level), r.stars, clock(r.timeMs), r.hints, when(r.t)])
+          ) +
+          '<h3>Recent plays</h3>' +
+          table(
+            ['When', 'Level', 'Stars', 'Hints', ''],
+            d.plays.map((r) => [
+              when(r.t),
+              levelName(r.level),
+              r.stars,
+              r.hints,
+              r.first ? 'first' : 'replay',
+            ])
+          ) +
+          '<h3>Moderation</h3>' +
+          table(
+            ['When', 'Action', 'Detail'],
+            d.log.map((r) => [when(r.t), esc(r.action), esc(r.detail)])
+          );
+        $('detail-body')
+          .querySelectorAll('[data-act]')
+          .forEach((b) => b.addEventListener('click', () => act(b.dataset.act, p)));
+      }
+
+      const ASK = {
+        rename: (p) => `Rename “${p.name}” to Player?`,
+        hide: (p) => `Hide “${p.name}” from every board?`,
+        unhide: (p) => `Show “${p.name}” on the boards again?`,
+        deleteScores: (p) =>
+          `Delete all ${n(p.scores)} of “${p.name}”’s scores and their star total? This can't be undone.`,
+        deletePlayer: (p) =>
+          `Delete “${p.name}” completely: scores, star totals, play history and rejected scores? This can't be undone.`,
+      };
+      const DONE = {
+        rename: 'Renamed to Player',
+        hide: 'Hidden',
+        unhide: 'Shown again',
+        deleteScores: 'Scores deleted',
+        deletePlayer: 'Player deleted',
+      };
+
+      async function act(action, p) {
+        if (!confirm(ASK[action](p))) return;
+        try {
+          await call(action, { ref: p.ref });
+          toast(DONE[action]);
+          if (action === 'deletePlayer') closePlayer();
+          else openPlayer(p.ref);
+        } catch (err) {
+          if (err.message !== 'signed out') toast(err.message);
+        }
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
