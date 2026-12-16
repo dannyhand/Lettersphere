@@ -271,12 +271,15 @@ the leaderboards as soon as it's saved (when online).
   (`js/backgrounds-extra.js`, the newest in `js/backgrounds-more.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
 - **Tokens** (`js/unlocks.js`): one for completing
-  3, 10, 20, 30, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
+  3, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
   500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830, 860, 890, 900, 930, 960, 990, 1000,
   1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290, 1300, 1330, 1360, 1390, 1400, 1430,
   1460, 1490 and 1500
-  levels (`CONFIG.TOKEN_LEVELS`; 64 in all; the first comes
-  early, and the short 10-level steps reward reaching each hundred from 300 on). Themes & Perks has a **Special Tokens**
+  levels (`CONFIG.TOKEN_LEVELS`; 69 in all; they come quickly at first, and
+  the short 10-level steps reward reaching each hundred from 300 on). Players
+  already past a newly added number get its token when the game next starts,
+  and the leaderboard re-marks Global Stats' token counts by itself
+  (`syncTokenLevels` in `api/leaderboard.php`, once per added level). Themes & Perks has a **Special Tokens**
   card (held, levels for the next one, used). Each unlockable theme costs 1 token;
   locked themes show a golden token and can be tried out before unlocking. **Refund all
   tokens** (on the card, once something's bought) locks everything again and
