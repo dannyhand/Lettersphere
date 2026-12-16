@@ -324,6 +324,17 @@ the leaderboards as soon as it's saved (when online).
 - **Level Select**: every level grouped by letter count, with best stars. Levels past
   the current one are locked.
 - **Stats**: totals across all play.
+- **Achievements** (a card on Stats): 26 milestones, just for show: levels
+  beaten (1 to 1,000), 12-star puzzles (1, 25, 100), total stars (1,000,
+  5,000), puzzles beaten without a hint (10, 50), Daily Puzzles (the first; 7-,
+  30- and 100-day streaks), bonus words (100, 1,000; every bonus word on a
+  puzzle), 5,000 words, 12 stars on an 8+ letter puzzle, a 12-letter level, and
+  5 or all token themes. Earned ones show in the theme's colour with the date,
+  the rest a progress bar. New ones are announced on the win card; ones already
+  deserved (the first run with achievements) are given quietly. Most are worked
+  out from scores, daily puzzles and stats; three (every bonus word, 12 stars on
+  8+ letters, a 12-letter level) are noted as they happen. `js/achievements.js`;
+  saved as `achievements` (in backups and cloud saves).
 - **Global Stats** (the card at the top of Stats): everyone's play, with a
   Today / This week / This month / All time switcher (UTC; weeks from Monday):
   unique players, nameless players (still called "Player" and beat level 1

@@ -2961,3 +2961,89 @@ body.golden-letters .letter:not(.sel) {
 :root.reduce-motion .ts-bar i {
   transition: none;
 }
+
+/* ---------- Achievements (from Stats) ---------- */
+.achieve-count {
+  margin: 0 0 12px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+}
+.achieve-count b {
+  color: var(--text);
+  font-size: 20px;
+}
+.achieve-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.achieve {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.achieve-icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 14%, var(--surface));
+}
+.achieve-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* earned: in the theme's colour, with a glow */
+.achieve.got .achieve-icon {
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 22%, var(--surface));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 40%, transparent);
+}
+.achieve:not(.got) .achieve-text b {
+  color: color-mix(in srgb, var(--text) 75%, var(--surface));
+}
+.achieve-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.achieve-text b {
+  font-size: 16px;
+}
+.achieve-text small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.achieve-when {
+  font-weight: 700;
+  color: color-mix(in srgb, var(--accent-2) 70%, var(--text)) !important;
+}
+.achieve-bar {
+  display: block;
+  height: 6px;
+  margin: 5px 0 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  overflow: hidden;
+}
+.achieve-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}

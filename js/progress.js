@@ -173,6 +173,7 @@ export const BACKUP_KEYS = [
   'dailyDone', // finished daily puzzles (streaks)
   'dailyBest',
   'themeTokens', // theme tokens earned and the themes unlocked with them
+  'achievements', // when each was earned, and the win-time events some need
 ];
 
 export const Backup = {
