@@ -1681,7 +1681,7 @@ function boltPath(r, x, len) {
 // Lavender
 // ======================================================================
 
-const LAV = { deep: '#5b3d9a', mid: '#7d5fc2', light: '#a487de', pale: '#c8b5ee', stem: '#7f9468' };
+const LAV = { deep: '#5b3d9a', mid: '#7d5fc2', light: '#a487de', pale: '#c8b5ee', stem: '#8f9585' };
 
 /** Lavender stalks standing in a w x h box (their feet along the bottom): a thin stem, a spike of buds. */
 function lavenderStalks(r, w, h, n) {
@@ -1745,7 +1745,7 @@ function lavender(r) {
   let art =
     '<defs>' +
     `<radialGradient id="bm-sun" cx="${fx(W * 0.82)}" cy="${fx(H * 0.08)}" r="${fx(Math.max(W, H) * 0.55)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff4d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>` +
-    `<linearGradient id="bm-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe3ee" stop-opacity=".7"/><stop offset="1" stop-color="#efe3ee" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="bm-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3aee6" stop-opacity=".8"/><stop offset="1" stop-color="#c3aee6" stop-opacity="0"/></linearGradient>` +
     '</defs>' +
     `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-sun)"/>`;
   // a few soft clouds, far off
@@ -1789,11 +1789,11 @@ function lavender(r) {
       art += `<ellipse cx="${fx(x)}" cy="${fx(hz - tr * 0.6)}" rx="${fx(tr * 1.2)}" ry="${fx(tr)}" style="fill:#7d8f6c"/>`;
     }
   }
-  // the field: soil, then rows of lavender running to a point on the horizon,
+  // the field: soil (in a purple haze), then rows of lavender running to a point on the horizon,
   // each rounded (a light side and a shadowed side) and dotted with buds
   // (in the distance the rows blur together, so the ground there is lavender too)
   art +=
-    `<defs><linearGradient id="bm-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b84c8"/><stop offset=".3" stop-color="#a39488"/><stop offset="1" stop-color="#a8a06f"/></linearGradient></defs>` +
+    `<defs><linearGradient id="bm-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a82cc"/><stop offset=".3" stop-color="#9886b8"/><stop offset="1" stop-color="#8f80a6"/></linearGradient></defs>` +
     `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#bm-soil)"/>`;
   const vx = W * between(r, 0.4, 0.6);
   const rows = 18;
