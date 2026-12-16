@@ -587,6 +587,54 @@ vhosts. `api/.htaccess` only lets `leaderboard.php` and `cloud.php` be served fr
 the script works without it too). If PHP errors show up, they're in Apache's
 error log (`/var/log/apache2/error.log`), prefixed `Lettersphere leaderboard:` or `Lettersphere cloud:`.
 
+## Nightly backups (server)
+
+`tools/lettersphere-backup.sh` backs up everything the server keeps in
+`/var/lib/lettersphere`: `leaderboard.sqlite` (scores, Global Stats),
+`cloud.sqlite` (cloud saves) and `secret` (the key player IDs and cloud codes
+are hashed with: a database restored without it matches no one). The databases
+are copied with SQLite's own backup through PHP (nothing to install), so the
+copy is whole even while scores come in, and each copy is checked before it's
+kept. One file a night, `/var/backups/lettersphere/lettersphere-YYYY-MM-DD.tar.gz`;
+the last 14 days are kept, then Sundays for 12 weeks. Backups hold the secret
+key, so they're root-only.
+
+Install once on the server (the release zip leaves out `tools/`, so fetch the
+two files from GitHub):
+
+```sh
+R=https://raw.githubusercontent.com/dannyhand/Lettersphere/main/tools
+sudo curl -fsSL "$R/lettersphere-backup.sh" -o /usr/local/sbin/lettersphere-backup
+sudo curl -fsSL "$R/lettersphere-backup.cron" -o /etc/cron.d/lettersphere-backup
+sudo chmod 755 /usr/local/sbin/lettersphere-backup
+sudo chmod 644 /etc/cron.d/lettersphere-backup
+sudo lettersphere-backup          # try it now: it says what it saved
+sudo ls -l /var/backups/lettersphere
+```
+
+It then runs every night at 09:00 UTC (3 am Central in winter) and logs to
+`/var/log/lettersphere-backup.log`.
+
+**Off the server too:** these copies live on the same disk, so also turn on
+**automatic snapshots** for the instance in the Lightsail console (Snapshots
+tab): a daily snapshot of the whole disk, nightly backups included, kept for 7
+days.
+
+**Restoring** (say from the 14th):
+
+```sh
+mkdir /tmp/restore && sudo tar -xzf /var/backups/lettersphere/lettersphere-2026-12-14.tar.gz -C /tmp/restore
+sudo systemctl stop apache2
+sudo rm -f /var/lib/lettersphere/*.sqlite-wal /var/lib/lettersphere/*.sqlite-shm
+sudo cp /tmp/restore/* /var/lib/lettersphere/
+sudo chown -R www-data:www-data /var/lib/lettersphere
+sudo systemctl start apache2
+sudo rm -rf /tmp/restore
+```
+
+Scores and cloud saves sent after that night's backup are lost, so restore only
+when something has gone wrong.
+
 ## Install, offline and link previews (PWA)
 
 - `manifest.webmanifest` + `img/` make it installable ("Add to Home screen" /
