@@ -142,6 +142,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // e.g. Wiktionary links
+  if (url.pathname.includes('/admin/')) return; // the moderation page isn't part of the game
 
   const networkFirst =
     req.mode === 'navigate' ||

@@ -593,10 +593,49 @@ The first request creates `/var/lib/lettersphere/leaderboard.sqlite` and
 `cloud.sqlite`. **Back up all three together**:
 without `secret`, existing scores can't be matched to their players any more.
 To keep the data elsewhere, add `SetEnv LETTERSPHERE_DATA /path` to both
-vhosts. `api/.htaccess` only lets `leaderboard.php` and `cloud.php` be served from that folder
+vhosts. `api/.htaccess` only lets `leaderboard.php`, `cloud.php` and `admin.php` be served from that folder
 (it needs `AllowOverride All` or at least `AuthConfig Options` for the folder;
 the script works without it too). If PHP errors show up, they're in Apache's
 error log (`/var/log/apache2/error.log`), prefixed `Lettersphere leaderboard:` or `Lettersphere cloud:`.
+
+## Moderation page (server)
+
+`admin/` (e.g. lettersphere.net/admin/) is a password-protected page for
+looking after the leaderboard. It isn't linked from the game, isn't in the
+Android app or the service worker's files, and asks search engines not to list
+it. Its server side is `api/admin.php`, using the leaderboard's database.
+
+- **Players:** most recently active first, or search by name (part of one) or
+  by the **10-digit player ID** a player reads out from Options (the server
+  hashes it the same way to find them). Each shows stars, levels, scores,
+  rejected scores and when they were last active; tap one for their scores,
+  recent plays, rejected scores and what's been done to them.
+- **Rename to Player:** if they send that same name again (any case, spaces,
+  accents or look-alike characters like `B0b`) it stays "Player"; a different,
+  allowed name is fine.
+- **Hide from boards:** off every board and count (Top 25, Stars, Today, This
+  week); they still see their own scores, ranked among everyone else. Undo
+  with **Show on boards**. Global Stats still counts them.
+- **Delete scores:** their board scores and star totals (they come back if
+  they keep playing; hide them too to keep them off). **Delete player:**
+  everything the leaderboard keeps about them, for a deletion request; the log
+  keeps that it happened but not who.
+- **Rejected:** the cheat check's turned-away scores (30 days), tap one to see
+  that player. **Log:** every sign-in and action, with the name at the time.
+
+**Setup, once, after deploying:** set the password (12 characters or more;
+running it again changes it and signs everyone out):
+
+```bash
+sudo -u www-data php /var/www/html/lettersphere/api/admin.php set-password
+```
+
+It's kept hashed in `/var/lib/lettersphere/admin-password` (so it's in the
+backups). Both sites have the page; a sign-in on one doesn't carry to the other.
+A sign-in lasts until the browser closes (12 hours at most). Five wrong
+passwords from one address, or 20 from anywhere, in 15 minutes lock sign-in
+for the rest of those 15 minutes. Only the page on the same site can call
+`api/admin.php`.
 
 ## Nightly backups (server)
 
