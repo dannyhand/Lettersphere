@@ -2750,6 +2750,11 @@ export const EXTRA_SEEDS = {
   meadow: 42,
   swamp: 43,
   alleycat: 44,
+  watercolor: 45,
+  porcelain: 46,
+  seaside: 47,
+  notebook: 48,
+  'rainy-window': 49,
 };
 
 // ---------------- win effects (see WINS in js/backgrounds.js) ----------------

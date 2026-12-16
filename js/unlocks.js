@@ -4,7 +4,7 @@
 // 10, 20, 30, 40, ... 1500: 64 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each
-// 18 themes + 12 for the perks = 30 tokens, so earning all leaves spares.
+// 23 themes + 12 for the perks = 35 tokens, so earning all leaves spares.
 //
 // Saved under 'themeTokens' (its name from before perks) as
 //   { earned, unlocked: [theme ids], perks: [perk ids] }

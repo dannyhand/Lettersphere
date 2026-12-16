@@ -1,0 +1,565 @@
+/* Backgrounds for the five newest token themes (js/backgrounds-more.js).
+   Same rules as css/backgrounds.css: only transform and opacity animate. */
+
+.bm-boil > svg,
+.bm-plane > svg,
+.bm-launch > svg,
+.bm-stamp > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Notebook ---------- */
+/* a doodle drawn three times, shown one after another a few times a second */
+.bm-boil > svg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: bm-boil 0.6s steps(1, end) var(--delay, 0s) infinite;
+}
+.bm-boil > svg:nth-child(2) {
+  animation-delay: calc(var(--delay, 0s) - 0.2s);
+}
+.bm-boil > svg:nth-child(3) {
+  animation-delay: calc(var(--delay, 0s) - 0.4s);
+}
+@keyframes bm-boil {
+  0% {
+    opacity: 1;
+  }
+  33.3% {
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bm-boil > svg:first-child {
+  opacity: 1;
+}
+
+/* a paper airplane glides across, then the sky stays empty for a while */
+.bm-plane {
+  opacity: 0;
+  will-change: transform;
+  animation: bm-plane var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bm-plane {
+  0% {
+    transform: translate(var(--x0), var(--y0)) scaleX(var(--flip)) rotate(var(--a0));
+    opacity: 1;
+  }
+  22% {
+    transform: translate(var(--xm), var(--ym)) scaleX(var(--flip)) rotate(0deg);
+  }
+  44% {
+    transform: translate(var(--x1), var(--y1)) scaleX(var(--flip)) rotate(var(--a1));
+    opacity: 1;
+  }
+  44.1%,
+  100% {
+    transform: translate(var(--x1), var(--y1)) scaleX(var(--flip)) rotate(var(--a1));
+    opacity: 0;
+  }
+}
+
+/* the win: airplanes take off together... */
+.bm-launch {
+  opacity: 0;
+  animation: bm-launch var(--d) cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--t) both;
+}
+@keyframes bm-launch {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--a0)) scale(0.7);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--xm), var(--ym)) rotate(var(--am)) scale(1);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--a1)) scale(1.1);
+    opacity: 0;
+  }
+}
+/* ...and gold stars are stamped on, one after another */
+.bm-stamp {
+  opacity: 0;
+  animation: bm-stamp 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2) var(--t) both;
+}
+@keyframes bm-stamp {
+  0% {
+    transform: rotate(var(--r)) scale(2.2);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--r)) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- Watercolor ---------- */
+.bm-wash > canvas,
+.bm-wash > img,
+.bm-spray > canvas,
+.bm-spray > img,
+.bm-splash > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* washes drifting slowly over one another */
+.bm-wash {
+  will-change: transform;
+  animation: bm-wash var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bm-wash {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(var(--s1)) rotate(var(--r1));
+  }
+}
+/* the win: splashes bloom out, and drops fly from them */
+.bm-splash {
+  opacity: 0;
+  animation: bm-splash 2.2s cubic-bezier(0.15, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes bm-splash {
+  0% {
+    transform: rotate(var(--r)) scale(0.15);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: rotate(var(--r)) scale(1.1);
+    opacity: 0;
+  }
+}
+.bm-drop {
+  border-radius: 50%;
+  opacity: 0;
+  animation: bm-drop 1.1s cubic-bezier(0.2, 0.7, 0.4, 1) var(--t) both;
+}
+@keyframes bm-drop {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Porcelain ---------- */
+/* a glint of light gliding across the glaze now and then */
+.bm-glint {
+  top: -15vh;
+  left: 0;
+  width: 14vmax;
+  height: 130vh;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55) 50%, transparent);
+  will-change: transform;
+  animation: bm-glint var(--d) ease-in-out infinite;
+}
+@keyframes bm-glint {
+  0% {
+    transform: translateX(-30vmax) rotate(20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(calc(100vw + 20vmax)) rotate(20deg);
+  }
+}
+:root.reduce-motion #bg .bm-glint {
+  opacity: 0;
+}
+/* swallows: they glide across along a gentle arc, wings beating */
+.bm-swallow,
+.bm-burst {
+  will-change: transform;
+}
+.bm-swallow > svg,
+.bm-burst > svg,
+.bm-wings,
+.bm-wings > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bm-wings {
+  transform-origin: 50% 50%;
+  animation: bm-flap var(--fd) ease-in-out infinite alternate;
+}
+@keyframes bm-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.55);
+  }
+}
+.bm-swallow {
+  opacity: 0;
+  animation: bm-swallow var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bm-swallow {
+  0% {
+    transform: translate(var(--x0), var(--y0)) scaleX(var(--flip));
+    opacity: 1;
+  }
+  20% {
+    transform: translate(var(--xm), var(--ym)) scaleX(var(--flip)) rotate(-4deg);
+  }
+  40% {
+    transform: translate(var(--x1), var(--y1)) scaleX(var(--flip));
+    opacity: 1;
+  }
+  40.1%,
+  100% {
+    transform: translate(var(--x1), var(--y1)) scaleX(var(--flip));
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bm-swallow {
+  opacity: 0;
+}
+/* the win: petals unfurl from the middle, blossoms open, swallows burst out */
+.bm-petal {
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: bm-petal 1.2s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--t) both;
+}
+.bm-petal > svg,
+.bm-bud > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bm-petal {
+  0% {
+    transform: rotate(var(--a)) scale(0.2, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) scale(1, 1);
+    opacity: 1;
+  }
+}
+.bm-bud {
+  opacity: 0;
+  animation: bm-bud 1s cubic-bezier(0.2, 0.8, 0.3, 1.2) var(--t) both;
+}
+@keyframes bm-bud {
+  0% {
+    transform: scale(0) rotate(-60deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+.bm-burst {
+  opacity: 0;
+  animation: bm-burst 2s cubic-bezier(0.3, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes bm-burst {
+  0% {
+    transform: translate(0, 0) scaleX(var(--flip)) scale(0.3);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scaleX(var(--flip)) scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* ---------- Seaside ---------- */
+.bm-deep,
+.bm-wave,
+.bm-bigwave {
+  left: 0;
+  right: 0;
+}
+.bm-deep {
+  bottom: 0;
+}
+.bm-deep > svg,
+.bm-wave > svg,
+.bm-bigwave > svg,
+.bm-gull > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* a wave washes up the sand, then slides back, fading as it thins out */
+.bm-wave {
+  will-change: transform;
+  animation: bm-wave var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bm-wave {
+  0% {
+    transform: translateY(var(--out));
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(var(--in));
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(var(--out));
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bm-wave {
+  opacity: 0.8;
+}
+/* gulls glide over, banking a little */
+.bm-gull {
+  opacity: 0;
+  will-change: transform;
+  animation: bm-gull var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bm-gull {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--rot));
+    opacity: 1;
+  }
+  20% {
+    transform: translate(var(--xm), var(--ym)) rotate(calc(var(--rot) + var(--bank)));
+  }
+  40% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--rot));
+    opacity: 1;
+  }
+  40.1%,
+  100% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bm-gull {
+  opacity: 0;
+}
+/* the win: a big wave sweeps up the screen and back down */
+.bm-bigwave {
+  top: 0;
+  height: 130vh;
+  transform: translateY(100vh);
+  animation: bm-bigwave 3.4s ease-in-out 0.1s both;
+}
+@keyframes bm-bigwave {
+  0% {
+    transform: translateY(100vh);
+  }
+  45% {
+    transform: translateY(-8vh);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+/* ---------- Rainy Window ---------- */
+#bg svg.bm-clip {
+  overflow: hidden;
+}
+/* a traffic light: red for a while, then green */
+.bm-signal > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: bm-signal var(--d) steps(1, end) infinite;
+}
+.bm-red {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 70, 60, 0.45),
+    rgba(255, 70, 60, 0.32) 85%,
+    transparent
+  );
+}
+.bm-green {
+  background: radial-gradient(
+    closest-side,
+    rgba(80, 240, 150, 0.4),
+    rgba(80, 240, 150, 0.28) 85%,
+    transparent
+  );
+  animation-direction: reverse;
+}
+@keyframes bm-signal {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bm-green {
+  opacity: 0;
+}
+/* a car's lights passing in the street (headlights one way, tail lights the other) */
+.bm-car {
+  opacity: 0;
+  will-change: transform;
+  animation: bm-car var(--d) linear var(--delay, 0s) infinite;
+}
+.bm-car > i {
+  position: absolute;
+  top: 0;
+  width: 34%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--c),
+    color-mix(in srgb, var(--c) 60%, transparent) 70%,
+    transparent
+  );
+  opacity: 0.55;
+}
+.bm-car > i:last-child {
+  right: 0;
+}
+@keyframes bm-car {
+  0% {
+    transform: translateX(var(--x0));
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(var(--x1));
+    opacity: 1;
+  }
+  50.1%,
+  100% {
+    transform: translateX(var(--x1));
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bm-car {
+  opacity: 0;
+}
+/* a raindrop lands on the glass, grows a little, and after a while runs off */
+.bm-plink {
+  opacity: 0;
+  animation: bm-plink var(--d) ease-out var(--delay, 0s) infinite;
+}
+.bm-plink > svg,
+.bm-run > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bm-plink {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  4% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bm-plink {
+  opacity: 1;
+}
+/* a drop running down the glass: it sticks, slips, sticks again */
+.bm-run {
+  will-change: transform;
+  animation: bm-run var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bm-run {
+  0% {
+    transform: translateY(0);
+  }
+  12% {
+    transform: translateY(calc(var(--fall) * 0.12));
+  }
+  30% {
+    transform: translateY(calc(var(--fall) * 0.14));
+  }
+  40% {
+    transform: translateY(calc(var(--fall) * 0.42));
+  }
+  58% {
+    transform: translateY(calc(var(--fall) * 0.45));
+  }
+  70% {
+    transform: translateY(calc(var(--fall) * 0.7));
+  }
+  82% {
+    transform: translateY(calc(var(--fall) * 0.72));
+  }
+  100% {
+    transform: translateY(var(--fall));
+  }
+}
+:root.reduce-motion #bg .bm-run {
+  transform: translateY(calc(var(--fall) * 0.4));
+}
+/* the win: a flash lights the sky (a double flicker), then fades */
+.bm-flash {
+  inset: 0;
+  opacity: 0;
+  animation: bm-flash 1.6s ease-out var(--t) both;
+}
+@keyframes bm-flash {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: var(--o);
+  }
+  12% {
+    opacity: calc(var(--o) * 0.15);
+  }
+  22% {
+    opacity: var(--o);
+  }
+  60% {
+    opacity: calc(var(--o) * 0.35);
+  }
+  100% {
+    opacity: 0;
+  }
+}

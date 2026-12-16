@@ -142,6 +142,62 @@ export const THEMES = [
     cellEmpty: '#d4ead0',
     shadow: '29, 58, 27',
   }),
+  // soft washes of colour bleeding into each other on textured paper
+  theme('watercolor', 'Watercolor', 'light', {
+    premium: true,
+    bg: '#fbf7f1',
+    surface: '#ffffff',
+    surface2: '#efe5dc',
+    text: '#2e2833',
+    muted: '#7b7280',
+    accent: '#3f74b5',
+    accentText: '#ffffff',
+    accent2: '#e07a52',
+    cellEmpty: '#eee3d8',
+    shadow: '46, 40, 51',
+  }),
+  // white glaze painted in cobalt blue: vines, a tile band and swallows
+  theme('porcelain', 'Porcelain', 'light', {
+    premium: true,
+    bg: '#f3f6fb',
+    surface: '#ffffff',
+    surface2: '#dde6f3',
+    text: '#13264d',
+    muted: '#5b6c8e',
+    accent: '#1f4fa8',
+    accentText: '#ffffff',
+    accent2: '#c79a3e',
+    cellEmpty: '#d9e3f1',
+    shadow: '19, 38, 77',
+  }),
+  // a sandy beach from above: shells, gulls and waves washing in
+  theme('seaside', 'Seaside', 'light', {
+    premium: true,
+    bg: '#fbf2e2',
+    surface: '#fffdf8',
+    surface2: '#f0e2c6',
+    text: '#24363d',
+    muted: '#76808a',
+    accent: '#1690a6',
+    accentText: '#ffffff',
+    accent2: '#ef8458',
+    cellEmpty: '#efe0c4',
+    shadow: '36, 54, 61',
+  }),
+  // lined notebook paper with pencil doodles and paper airplanes
+  theme('notebook', 'Notebook', 'light', {
+    premium: true,
+    bg: '#fbf9f2',
+    surface: '#ffffff',
+    surface2: '#e9e5d7',
+    text: '#262a37',
+    muted: '#6c7080',
+    accent: '#2f5fd0',
+    accentText: '#ffffff',
+    accent2: '#f0b22e',
+    cellEmpty: '#ebe6d6',
+    shadow: '38, 42, 55',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -417,6 +473,19 @@ export const THEMES = [
     accent2: '#3fe0d0',
     cellEmpty: '#1a1f2b',
   }),
+  // rain on a window at night, the city's lights blurred behind it
+  theme('rainy-window', 'Rainy Window', 'dark', {
+    premium: true,
+    bg: '#0b111d',
+    surface: '#141c2b',
+    surface2: '#212b3f',
+    text: '#e4eaf4',
+    muted: '#8b97ad',
+    accent: '#f0a44c',
+    accentText: '#221303',
+    accent2: '#72b8ea',
+    cellEmpty: '#182133',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -552,6 +621,11 @@ const THEME_CODES = {
   meadow: '34',
   swamp: '35',
   alleycat: '36',
+  watercolor: '37',
+  porcelain: '38',
+  seaside: '39',
+  notebook: '40',
+  'rainy-window': '41',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
