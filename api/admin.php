@@ -118,7 +118,8 @@ function cookiePath(): string
 function setTicket(string $value, int $until): void
 {
     setcookie('lettersphere_admin', $value, [
-        'expires' => 0, // until the browser closes (and $until on the server)
+        // until the browser closes (and $until on the server); signing out deletes it
+        'expires' => $value === '' ? time() - 86400 : 0,
         'path' => cookiePath(),
         'secure' => ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off',
         'httponly' => true,
@@ -153,7 +154,7 @@ function playerRow(array $r): array
         'rejected' => (int) ($r['rejected'] ?? 0),
         'seen' => gmdate('c', (int) ($r['seen'] ?? $r['updated'])),
         'hidden' => (bool) $r['hidden'],
-        'removedName' => $r['removed_name'],
+        'removedNames' => removedNames($r['removed_name']),
     ];
 }
 
@@ -265,11 +266,13 @@ try {
     if (in_array($action, ['rename', 'hide', 'unhide', 'deleteScores', 'deletePlayer'], true)) {
         $p = findPlayer($pdo, $in['ref'] ?? null);
         $me = $p['player'];
+        if ($action === 'rename' && sameName($p['name'], 'Player')) fail(400, 'Already called Player.');
         $pdo->exec('BEGIN IMMEDIATE');
         if ($action === 'rename') {
-            // keep the first name taken away if they were renamed before and are "Player" now
-            $removed = strcasecmp(trim($p['name']), 'Player') === 0 && $p['removed_name'] ? $p['removed_name'] : $p['name'];
-            $pdo->prepare("UPDATE players SET name = 'Player', removed_name = ? WHERE player = ?")->execute([$removed, $me]);
+            // every name taken away is kept (one per line; names have no line breaks), the newest last
+            $removed = array_slice(array_merge(removedNames($p['removed_name']), [$p['name']]), -20);
+            $pdo->prepare("UPDATE players SET name = 'Player', removed_name = ? WHERE player = ?")
+                ->execute([implode("\n", $removed), $me]);
             logAction($pdo, 'rename', $me, $p['name'], 'to Player');
         } elseif ($action === 'hide' || $action === 'unhide') {
             $pdo->prepare('UPDATE players SET hidden = ? WHERE player = ?')->execute([(int) ($action === 'hide'), $me]);
@@ -283,6 +286,17 @@ try {
                     ->execute([$me]);
                 logAction($pdo, 'delete scores', $me, $p['name'], "{$p['scores']} scores, {$p['total_stars']} stars");
             } else {
+                // their plays come out of Global Stats' day totals too
+                $q = $pdo->prepare("SELECT t / 86400 * 86400 AS day, COALESCE(theme, '') AS theme, COUNT(*) AS n,
+                                           SUM(first) AS b, SUM(hints) AS h, SUM(free_hints) AS f, SUM(token) AS k
+                                    FROM plays WHERE player = ? GROUP BY 1, 2");
+                $q->execute([$me]);
+                $less = $pdo->prepare('UPDATE play_days SET scores = scores - ?, beaten = beaten - ?, hints = hints - ?,
+                                         free_hints = free_hints - ?, tokens = tokens - ? WHERE day = ? AND theme = ?');
+                foreach ($q->fetchAll() as $d) {
+                    $less->execute([$d['n'], $d['b'], $d['h'], $d['f'], $d['k'], $d['day'], $d['theme']]);
+                }
+                $pdo->exec('DELETE FROM play_days WHERE scores <= 0');
                 foreach (['plays', 'rejected', 'players'] as $t) {
                     $pdo->prepare("DELETE FROM $t WHERE player = ?")->execute([$me]);
                 }

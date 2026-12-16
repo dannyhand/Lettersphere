@@ -43,6 +43,9 @@ $ALLOWED_ORIGINS = [
 const MAX_DATA = 2000000; // characters of (base64) save data
 const PUT_LIMIT = 60; // saves per address per 10 minutes
 const GET_LIMIT = 20; // loads and deletes per address per 10 minutes (no guessing codes)
+const NEW_LIMIT = 10; // new saves (codes not seen before) per address per day
+// below this much free disk space no new data is taken (the leaderboard shares the disk)
+const MIN_FREE_DISK = 300 * 1024 * 1024;
 const CODE = '/^[0-9A-HJKMNP-TV-Z]{12}$/'; // Crockford base32: no I, L, O or U
 const KEEP_DAYS = 730; // a save nobody has updated for 2 years is deleted (see privacy/)
 
@@ -98,7 +101,7 @@ function db(string $dir): PDO
             );
             CREATE TABLE IF NOT EXISTS hits (
                 ip TEXT NOT NULL,           -- keyed hash of the IP address
-                kind TEXT NOT NULL,         -- "put" or "get"
+                kind TEXT NOT NULL,         -- "put", "get" or "new"
                 t INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, kind, t);
@@ -110,14 +113,18 @@ function db(string $dir): PDO
     return $pdo;
 }
 
-/** So many requests of a kind per address per 10 minutes. */
+/** So many requests of a kind per address per 10 minutes ("new": per day). Call inside a transaction. */
 function limit(PDO $pdo, string $ip, string $kind, int $max): void
 {
     $now = time();
-    $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
+    $pdo->prepare("DELETE FROM hits WHERE t < ? AND kind <> 'new'")->execute([$now - 600]);
+    $pdo->prepare("DELETE FROM hits WHERE t < ? AND kind = 'new'")->execute([$now - 86400]);
     $q = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ? AND kind = ?');
     $q->execute([$ip, $kind]);
-    if ((int) $q->fetchColumn() >= $max) fail(429, 'Too many requests — try again in a few minutes.');
+    if ((int) $q->fetchColumn() >= $max) {
+        $pdo->exec('ROLLBACK');
+        fail(429, $kind === 'new' ? 'Too many new saves from here today.' : 'Too many requests — try again in a few minutes.');
+    }
     $pdo->prepare('INSERT INTO hits (ip, kind, t) VALUES (?, ?, ?)')->execute([$ip, $kind, $now]);
 }
 
@@ -169,6 +176,11 @@ try {
         if (!in_array($enc, ['gzip', 'json'], true) || !is_int($progress) || $progress < 0) fail(400, 'Bad save.');
         if ($enc === 'gzip' && !preg_match('/^[A-Za-z0-9+\/]+={0,2}$/', $data)) fail(400, 'Bad save.');
         $now = time();
+        $free = @disk_free_space($DATA_DIR);
+        if ($free !== false && $free < MIN_FREE_DISK) {
+            error_log("Lettersphere cloud: disk nearly full ($free bytes free), save refused");
+            fail(507, 'Cloud save is full right now — try again later.');
+        }
         $pdo->exec('BEGIN IMMEDIATE');
         limit($pdo, $ip, 'put', PUT_LIMIT);
         $pdo->prepare('DELETE FROM saves WHERE updated < ?')->execute([$now - KEEP_DAYS * 86400]);
@@ -176,6 +188,7 @@ try {
         $q->execute([$key]);
         $old = $q->fetch();
         $q->closeCursor();
+        if (!$old) limit($pdo, $ip, 'new', NEW_LIMIT); // a new code: only so many a day
         // Don't let a device that's behind overwrite more progress, unless asked to.
         if ($old && $progress < (int) $old['progress'] && empty($in['force'])) {
             $pdo->exec('ROLLBACK');
@@ -207,6 +220,12 @@ try {
 
     fail(400, 'Unknown action.');
 } catch (Throwable $e) {
+    if (isset($pdo)) {
+        try {
+            $pdo->exec('ROLLBACK'); // (does nothing if no transaction is open)
+        } catch (Throwable $ignored) {
+        }
+    }
     error_log('Lettersphere cloud: ' . $e->getMessage());
     fail(500, 'Cloud save error.');
 }

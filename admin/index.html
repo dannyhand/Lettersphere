@@ -459,7 +459,7 @@
         return (
           `<button class="row" data-ref="${esc(p.ref)}"><b>${esc(p.name)}</b>` +
           (p.hidden ? '<span class="badge red">Hidden</span>' : '') +
-          (p.removedName ? `<span class="badge">was ${esc(p.removedName)}</span>` : '') +
+          (p.removedNames.length ? `<span class="badge">was ${esc(p.removedNames.at(-1))}</span>` : '') +
           (p.rejected ? `<span class="badge red">${p.rejected} rejected</span>` : '') +
           `<small>★ ${n(p.stars)} · ${count(p.levels, 'level')}${p.highest ? ` (up to ${n(p.highest)})` : ''} · ` +
           `${count(p.scores, 'score')} · ${ago(p.seen)}</small></button>`
@@ -594,8 +594,8 @@
         $('detail-body').innerHTML =
           `<h2>${esc(p.name)}</h2>` +
           (p.hidden ? '<span class="badge red" style="margin:0">Hidden from the boards</span> ' : '') +
-          (p.removedName
-            ? `<span class="badge" style="margin:0">Renamed from ${esc(p.removedName)}</span>`
+          (p.removedNames.length
+            ? `<span class="badge" style="margin:0">Renamed from ${esc(p.removedNames.join(', '))}</span>`
             : '') +
           '<div class="facts">' +
           [

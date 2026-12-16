@@ -345,8 +345,12 @@ the leaderboards as soon as it's saved (when online).
   the period's scores, with bars in its colour; switching slides the themes to
   their new places and grows or shrinks the bars. From the server's `plays`
   table (every score sent; `action: 'global'` in `api/leaderboard.php`, worked
-  out at most once a minute). Scores from before it existed were added once,
-  one per player per level (no replays or free hints from then).
+  out at most once a minute, by one request at a time while the others get the
+  last numbers). Counts that add up (scores, levels beaten, hints, tokens,
+  themes) come from running totals per day (`play_days`), and the counts of
+  different players from small indexes, so it stays quick however many scores
+  there are (about 2 seconds with 3 million). Scores from before it existed
+  were added once, one per player per level (no replays or free hints from then).
 - **Options → Backup**: export everything (level, scores, stars, stats, found
   words, settings) to a `.json` file, share it, and import it on another device.
 - **Player ID**: a 10-digit number made at random once per device, shown at the
@@ -540,8 +544,8 @@ the player's theme), linked from the bottom of Options; the Android app opens
 the website's copy (`CONFIG.PRIVACY_URL`). Contact: Lettersphere@moist.biz.
 **Keep it in step with the code**: update it (and its date) when what's sent
 online changes. It says that cloud saves not updated for 2 years are deleted
-(`KEEP_DAYS` in `api/cloud.php`), rejected scores are kept 30 days, hashed IP
-addresses 10 minutes, and Apache's logs "a short time" (Debian's default
+(`KEEP_DAYS` in `api/cloud.php`), rejected scores are kept 30 days (5,000 at most), hashed IP
+addresses 10 minutes (a day for counting new cloud saves), and Apache's logs "a short time" (Debian's default
 `/etc/logrotate.d/apache2` keeps 14 days).
 
 Answers for Google Play's **Data safety** form:
@@ -610,9 +614,9 @@ it. Its server side is `api/admin.php`, using the leaderboard's database.
   hashes it the same way to find them). Each shows stars, levels, scores,
   rejected scores and when they were last active; tap one for their scores,
   recent plays, rejected scores and what's been done to them.
-- **Rename to Player:** if they send that same name again (any case, spaces,
+- **Rename to Player:** if they send that name again (any case, spaces,
   accents or look-alike characters like `B0b`) it stays "Player"; a different,
-  allowed name is fine.
+  allowed name is fine. Every name taken away is remembered, not just the last.
 - **Hide from boards:** off every board and count (Top 25, Stars, Today, This
   week); they still see their own scores, ranked among everyone else. Undo
   with **Show on boards**. Global Stats still counts them.
@@ -636,6 +640,25 @@ A sign-in lasts until the browser closes (12 hours at most). Five wrong
 passwords from one address, or 20 from anywhere, in 15 minutes lock sign-in
 for the rest of those 15 minutes. Only the page on the same site can call
 `api/admin.php`.
+
+## Keeping the databases safe (server)
+
+- **Every change is all-or-nothing** (one transaction per save, rename or
+  deletion), and saves arriving at the same moment wait their turn (tested
+  with 8 at once, moderation deletions included).
+- **Before an update changes the tables**, the leaderboard copies itself to
+  `/var/lib/lettersphere/leaderboard-before-v8.sqlite` (the number is the new
+  version) and then updates in one step. If an update ever went wrong, stop
+  Apache and copy that file back over `leaderboard.sqlite` (deleting the
+  `-wal` and `-shm` files), as in the restore steps below. Once the new version
+  has run fine for a while, the copy can be deleted.
+- **Floods can't grow the databases:** the leaderboard takes 120 scores per
+  address per 10 minutes, fake ones included, and keeps at most 5,000 rejected
+  scores. Cloud saves: 60 per address per 10 minutes, at most 10 new ones per
+  address per day, up to 2 MB each, and none at all while the disk has under
+  300 MB free (the leaderboard shares the disk), which is logged as
+  `Lettersphere cloud: disk nearly full`.
+- **Nightly backups** below, checked with SQLite's integrity check.
 
 ## Nightly backups (server)
 

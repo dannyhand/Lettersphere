@@ -49,7 +49,7 @@ function dailyLabel(key) {
 
 export class Game {
   constructor(ui) {
-    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff) }
+    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff), onAchievement }
     this.board = new Board($('board'), document.querySelector('.board-area'));
     this.wheel = new LetterWheel($('wheel'), {
       onChange: (w) => this.preview(w),
@@ -606,11 +606,15 @@ export class Game {
   async checkSweep(found) {
     if (!found.length) return;
     const { letters } = this.level;
-    const { words, minLen } = this; // (the player may have moved on before the lookup finishes)
+    const { words, minLen, session } = this; // (the player may have moved on before the lookup finishes)
     const all = await Dictionary.formable(letters, minLen);
     if (!Dictionary.ready(letters.length)) return; // word lists missing (offline): can't tell
     const bonus = all.filter((w) => !words.includes(w));
-    if (bonus.length && bonus.every((w) => found.includes(w))) Achievements.event('sweep');
+    if (!bonus.length || !bonus.every((w) => found.includes(w))) return;
+    Achievements.event('sweep');
+    // Usually done before the win card, which announces it. If the card is
+    // already up (a slow phone) or the player moved on, announce it now.
+    if (this.cardShown === session || this.session !== session) this.ui.onAchievement?.();
   }
 
   /** Bonus Word Finder perk: how many bonus words this level still hides. */
@@ -672,7 +676,9 @@ export class Game {
     setTimeout(() => this.session === session && this.board.celebrate(), 300);
     setTimeout(() => {
       // skip the card if the player already moved on (another level, or Restart)
-      if (this.session === session) this.ui.onWin({ level, entry, rank, prevBest });
+      if (this.session !== session) return;
+      this.cardShown = session;
+      this.ui.onWin({ level, entry, rank, prevBest });
     }, 900);
   }
 }
