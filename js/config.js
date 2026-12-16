@@ -66,12 +66,12 @@ export const CONFIG = {
     TIER_BASE_WORDS: 4,
     PER_EXTRA_LETTER: 0.08,
     // Bigger puzzles get extra time on top of that, per number of letters:
-    //   x LETTER_TIME[letters]. 5-6 letters +30%, 7 letters +90%; 8-12 letters
-    //   are set so a typical (median) puzzle's 12 stars is under 3:00 (8),
-    //   3:30 (9), 4:45 (10), 6:20 (11) and 8:00 (12). Daily Puzzles (10
-    //   letters) use DAILY_TIME instead: 12 stars under 4:45 on a typical day.
+    //   x LETTER_TIME[letters]. 5-6 letters +30%; 7-12 letters are set so a
+    //   typical (median) puzzle's 12 stars is under 2:20 (7), 3:55 (8), 4:35
+    //   (9), 6:10 (10), 8:15 (11) and 10:25 (12). Daily Puzzles (10 letters)
+    //   use DAILY_TIME instead: 12 stars under 4:45 on a typical day.
     //   Every other star time scales with it.
-    LETTER_TIME: { 5: 1.3, 6: 1.3, 7: 1.9, 8: 2.727, 9: 2.727, 10: 3.21, 11: 3.77, 12: 4.18 },
+    LETTER_TIME: { 5: 1.3, 6: 1.3, 7: 2.47, 8: 3.545, 9: 3.545, 10: 4.173, 11: 4.901, 12: 5.434 },
     DAILY_TIME: 3.5,
   },
 
