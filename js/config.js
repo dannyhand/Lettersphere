@@ -110,6 +110,9 @@ export const CONFIG = {
   POINTS_PER_FREE_HINT_FROM_LEVEL: 15,
   POINTS_PER_FREE_HINT_LATER: 25,
   POINTS_PER_FREE_HINT_REPLAY: 40,
+  // A new bonus word is worth 1 point, or a quarter of one if it has only 3
+  // letters (four make a point). See bonusPoints() below.
+  BONUS_POINTS_SHORT: 0.25,
 
   // Feature switches for things that have structure in place but aren't live yet.
   // Donations: buttons on the Support card in Options. Empty = no Support card.
@@ -171,6 +174,16 @@ export function lockedLengths(level) {
   const out = [];
   for (let n = CONFIG.MIN_WORD_LENGTH; n < minWordLength(level); n++) out.push(n);
   return out;
+}
+
+/** Points a new bonus word is worth toward a free hint (it still counts as one word everywhere else). */
+export function bonusPoints(word) {
+  return word.length <= 3 ? CONFIG.BONUS_POINTS_SHORT : 1;
+}
+
+/** Points shown to people: whole when whole, else as many decimals as needed (2.25, 0.5). */
+export function showPoints(n) {
+  return (Math.round(n * 100) / 100).toLocaleString();
 }
 
 /** Bonus words (points) per free hint on this puzzle; `replay` = it's been won before. */

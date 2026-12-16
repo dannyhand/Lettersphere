@@ -1,5 +1,13 @@
 // One level of play: board, wheel, timer, hints, bonus words, stars, saving progress.
-import { CONFIG, minWordLength, lockedLengths, starsFor, pointsPerFreeHint } from './config.js';
+import {
+  CONFIG,
+  minWordLength,
+  lockedLengths,
+  starsFor,
+  pointsPerFreeHint,
+  bonusPoints,
+  showPoints,
+} from './config.js';
 import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
 import { isNameBlocked } from './name-filter.js';
@@ -396,12 +404,13 @@ export class Game {
 
     if (!BonusSeen.has(this.key, word)) {
       BonusSeen.add(this.key, word);
-      const earned = Wallet.addPoint(this.pointsNeed, Unlocks.hintsPerEarn());
+      const pts = bonusPoints(word); // a 3-letter word is a quarter point
+      const earned = Wallet.addPoint(this.pointsNeed, Unlocks.hintsPerEarn(), pts);
       if (earned) {
         this.ui.toast(earned > 1 ? `${earned} free hints earned!` : 'Free hint earned!');
         restart($('btn-hint'), 'pop-big');
       } else {
-        this.ui.toast('Bonus word +1');
+        this.ui.toast(pts === 1 ? 'Bonus word +1' : `Bonus word +${pts === 0.25 ? '¼' : showPoints(pts)}`);
       }
       restart($('btn-bonus'), 'pop-big');
     } else {
@@ -584,9 +593,10 @@ export class Game {
     const per = this.pointsNeed;
     const need = per - wal.points;
     $('bonus-points-text').textContent =
-      `${wal.points}/${per} points, ${need} more for a free hint` +
+      `${showPoints(wal.points)}/${per} points, ${showPoints(need)} more for a free hint` +
       (this.replay ? ' (more on a puzzle you’ve already won)' : '') +
-      (wal.freeHints ? ` (${wal.freeHints} saved).` : '.');
+      (wal.freeHints ? ` (${wal.freeHints} saved).` : '.') +
+      ' 3-letter words are worth ¼ point.';
     $('bonus-overlay').hidden = false;
     this.showBonusLeft();
   }

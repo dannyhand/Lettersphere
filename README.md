@@ -162,8 +162,9 @@ word.
   button under Restart to play any day from January 1st this year up to today
   (the arrows step a day at a time). Tap the title again to go back to today.
   Only today's puzzle, played on the day, counts toward the streak.
-- Every **new** bonus word on a level is 1 point (replays don't pay twice for the
-  same word). A free hint costs no stars and takes **10 points** on levels 1–14,
+- Every **new** bonus word on a level is 1 point, or **¼ point** if it has only
+  3 letters (four make a point; it still counts as one bonus word in the stats).
+  Replays don't pay twice for the same word. A free hint costs no stars and takes **10 points** on levels 1–14,
   **25** from level 15 on and on Daily Puzzles, and **40** on a replay of a
   puzzle that's already been won (so farming old levels doesn't pay; restarting
   a puzzle that hasn't been won keeps its number). `pointsPerFreeHint()` in
