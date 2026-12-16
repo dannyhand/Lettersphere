@@ -19,6 +19,7 @@ import { Background } from './backgrounds.js';
 import { Motion } from './motion.js';
 import { Cloud } from './cloud.js';
 import { Reminder } from './reminder.js';
+import { Achievements, ACHIEVEMENTS } from './achievements.js';
 
 /** "1 token", "3 tokens", "1,200 stars". */
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
@@ -33,6 +34,7 @@ const SCREENS = [
   'daily-scores',
   'stats',
   'global',
+  'achievements',
   'dictionary',
   'themes',
   'options',
@@ -369,6 +371,9 @@ function showWin({ level, entry, rank, prevBest }) {
     notes.unshift("An earlier day's puzzle — only today's counts toward your streak");
   }
   // a token earned with this level (never on a replay: it's earned once)
+  // achievements just earned
+  for (const a of Achievements.check().reverse())
+    notes.unshift(`Achievement: ${a.name}${a.name.endsWith('!') ? '' : '!'}`);
   $('win-token').hidden = !tokenNote;
   $('win-token').classList.remove('spin');
   if (tokenNote) {
@@ -592,6 +597,7 @@ function show(name) {
     'daily-scores': renderDailyScores,
     stats: renderStats,
     global: renderGlobal,
+    achievements: renderAchievements,
     dictionary: renderDictionary,
     themes: renderThemes,
     options: renderOptions,
@@ -1204,6 +1210,10 @@ function renderStats() {
     '<button class="card global-link" data-nav="global"><span class="token-icon">' +
     GLOBE_SVG +
     '</span><span><b>Global Stats</b><small>Everyone playing Lettersphere: today, this week, this month and all time</small></span>' +
+    '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' +
+    // your achievements
+    `<button class="card global-link" data-nav="achievements"><span class="token-icon">${ACHIEVE_ICONS.trophy}</span>` +
+    `<span><b>Achievements</b><small>${Object.keys(Achievements.earned()).length} of ${ACHIEVEMENTS.length} earned</small></span>` +
     '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="stat-grid"></div>';
   const grid = wrap.lastChild;
   tiles.forEach(([label, value, sub], i) => {
@@ -1220,6 +1230,55 @@ function renderStats() {
     }
     grid.appendChild(d);
   });
+}
+
+// ---------------- achievements ----------------
+const ACHIEVE_ICONS = {
+  trophy:
+    '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>',
+  flag: '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></svg>',
+  crown: '<svg viewBox="0 0 24 24"><path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9zM5 20h14"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  stars:
+    '<svg viewBox="0 0 24 24"><path d="M8 3l1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11.2l-3.2 1.7.6-3.6L2.8 6.8l3.6-.5zM16.5 11l1.4 2.8 3.1.5-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.5z"/></svg>',
+  nohint:
+    '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3zM4 4l16 16"/></svg>',
+  calendar:
+    '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
+  flame:
+    '<svg viewBox="0 0 24 24"><path d="M12 21c-4 0-6.5-2.7-6.5-6.2 0-4.3 4-6.3 4.5-10.8 2.6 1.7 4.4 4.2 4.6 7 1-.8 1.6-2 1.8-3.2 1.6 1.7 2.1 3.8 2.1 5.4C18.5 18.3 16 21 12 21z"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
+  sweep:
+    '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M7.8 10.6l2 2 3.6-3.8"/></svg>',
+  book: '<svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg>',
+  mountain:
+    '<svg viewBox="0 0 24 24"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.5 6 8zM7.2 11.7L9 13l1.6-1.4"/></svg>',
+  palette:
+    '<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.8-1 1.3-2-.6-1.2.2-2.5 1.6-2.5H17a3.5 3.5 0 0 0 3.5-3.7C20.3 7.4 16.5 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg>',
+};
+
+function renderAchievements() {
+  Achievements.check(); // (anything reached outside a win, e.g. a theme just unlocked)
+  const earned = Achievements.earned();
+  const prog = Achievements.progress();
+  const page = $('achievements-page');
+  const n = Object.keys(earned).length;
+  let h = `<p class="achieve-count"><b>${n}</b> of ${ACHIEVEMENTS.length} earned</p><div class="achieve-list">`;
+  for (const a of ACHIEVEMENTS) {
+    const when = earned[a.id];
+    const [have, need] = prog[a.id];
+    h +=
+      `<div class="achieve${when ? ' got' : ''}"><span class="achieve-icon">${ACHIEVE_ICONS[a.icon]}</span>` +
+      `<span class="achieve-text"><b>${a.name}</b><small>${a.about}</small>` +
+      (when
+        ? `<small class="achieve-when">Earned ${new Date(when).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</small>`
+        : need > 1
+          ? `<span class="achieve-bar"><i style="width:${((have / need) * 100).toFixed(1)}%"></i></span><small>${have.toLocaleString()} / ${need.toLocaleString()}</small>`
+          : '') +
+      '</span></div>';
+  }
+  page.innerHTML = h + '</div>';
 }
 
 // ---------------- global stats ----------------
@@ -2164,6 +2223,8 @@ if (!('theme' in Store.get('settings', {}))) {
 Cloud.start(); // saves progress online after changes (Options → Cloud save)
 Reminder.start((day) => playDaily(day)); // Android: Daily Puzzle reminders
 const bootTokens = Unlocks.sync() && Unlocks.tokens();
+// achievements already deserved (e.g. the first run with achievements): earned quietly, not on the next win card
+Achievements.check();
 {
   // a locked theme, or one that doesn't exist (an old or edited setting): Midnight
   const saved = Settings.get('theme');

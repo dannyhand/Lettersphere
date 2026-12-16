@@ -61,6 +61,7 @@ const SHELL = [
     'unlocks',
     'cloud',
     'reminder',
+    'achievements',
     'updates',
     'wheel',
   ].map((f) => `js/${f}.js`),

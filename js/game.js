@@ -19,6 +19,7 @@ import { Sound } from './audio.js';
 import { Wallet, BonusSeen, Found, Stats, Bulbs } from './progress.js';
 import { Unlocks } from './unlocks.js';
 import { todayKey } from './daily.js';
+import { Achievements } from './achievements.js';
 
 const $ = (id) => document.getElementById(id);
 const RING = 2 * Math.PI * 24; // bonus ring circumference (r=24)
@@ -601,6 +602,17 @@ export class Game {
     this.showBonusLeft();
   }
 
+  /** Clean Sweep achievement: were all this puzzle's bonus words found? (looked up while the win plays) */
+  async checkSweep(found) {
+    if (!found.length) return;
+    const { letters } = this.level;
+    const { words, minLen } = this; // (the player may have moved on before the lookup finishes)
+    const all = await Dictionary.formable(letters, minLen);
+    if (!Dictionary.ready(letters.length)) return; // word lists missing (offline): can't tell
+    const bonus = all.filter((w) => !words.includes(w));
+    if (bonus.length && bonus.every((w) => found.includes(w))) Achievements.event('sweep');
+  }
+
   /** Bonus Word Finder perk: how many bonus words this level still hides. */
   async showBonusLeft() {
     const box = $('bonus-left');
@@ -646,6 +658,11 @@ export class Game {
     const rank = Scores.add(this.key, entry);
     Stats.bump('levelsCompleted');
     Stats.bump('playMs', timeMs);
+    // achievements that depend on the puzzle itself (the rest come from the scores)
+    const size = this.level.letters.length;
+    if (entry.stars === CONFIG.STARS.MAX && size >= 8) Achievements.event('lightning');
+    if (size >= 12 && !this.level.daily) Achievements.event('marathon');
+    this.checkSweep([...this.state.bonus]);
     this.clearProgress();
     this.ui.onComplete?.(this.level); // unlock the next level right away
     Sound.play('win');
