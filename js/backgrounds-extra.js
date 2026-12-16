@@ -2755,6 +2755,7 @@ export const EXTRA_SEEDS = {
   seaside: 47,
   notebook: 48,
   'rainy-window': 49,
+  lavender: 50,
 };
 
 // ---------------- win effects (see WINS in js/backgrounds.js) ----------------

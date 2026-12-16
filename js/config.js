@@ -92,7 +92,7 @@ export const CONFIG = {
   // Tokens (js/unlocks.js): one for completing each of these numbers of levels
   // (64 in all; the first comes early, at 3, and the short 10-level steps
   // reward reaching each hundred from 300 on). They unlock the extra themes (1 each)
-  // and perks: 23 + 12 = 35, so a player who earns them all has spares for now.
+  // and perks: 24 + 12 = 36, so a player who earns them all has spares for now.
   TOKEN_LEVELS: [
     3, 10, 20, 30, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
     500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830, 860, 890, 900, 930, 960, 990, 1000,

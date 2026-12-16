@@ -49,11 +49,11 @@ js/
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 41 themes (23 unlocked with theme tokens)
+  themes.js           the 42 themes (24 unlocked with theme tokens)
   unlocks.js          theme tokens: earned by completing levels, spent on themes
   backgrounds.js      an animated geometric background for each theme (CSS + SVG)
   backgrounds-extra.js  backgrounds and win effects of the unlockable themes
-  backgrounds-more.js   ...and of the five newest: Watercolor, Porcelain, Seaside, Notebook, Rainy Window
+  backgrounds-more.js   ...and of the newest: Watercolor, Porcelain, Seaside, Notebook, Rainy Window, Lavender
   bg-kit.js           shared helpers for both background files
   levels.js           loads data/levels/
   motion.js           reduced motion (Options switch or the device setting)
@@ -227,11 +227,11 @@ the leaderboards as soon as it's saved (when online).
 - **Menu pills** under the title: total stars (opens Scores at the top with the
   Stars leaderboard open) and special
   tokens as left/earned (opens Themes & Perks).
-- **Themes**: 41 themes — 11 light, 12 semi-dark, 12 dark, and High
+- **Themes**: 42 themes — 12 light, 12 semi-dark, 12 dark, and High
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
-  `js/themes.js`. 23 of them (marked `premium`, the last ones in each group)
+  `js/themes.js`. 24 of them (marked `premium`, the last ones in each group)
   are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Meadow, Watercolor,
-  Porcelain, Seaside, Notebook, Aurora, Storm, Lantern, Temple, Swamp, Plumage,
+  Porcelain, Seaside, Notebook, Lavender, Aurora, Storm, Lantern, Temple, Swamp, Plumage,
   Cosmos, Deep Sea, Circuit, Ringworld, Alleycat, Rainy Window and the
   three new Neons. **Ringworld**: a ringworld of seas, lands and clouds
   arching up from a dark planet at sunrise, under a holographic display with a
@@ -261,10 +261,14 @@ the leaderboards as soon as it's saved (when online).
   on). **Rainy Window**: rain on a window at night, the city's lights blurred
   behind it: beads of water, drops landing and running down, a traffic light,
   cars passing (win: lightning lights up the sky behind the glass and the
-  skyline shows; at most two flashes a second). All are original designs
+  skyline shows; at most two flashes a second). **Lavender**: rows of
+  lavender running to a hazy horizon in Provence, a farmhouse with cypresses on
+  a far hill, tall stalks swaying at the bottom, a ripple of light through the
+  rows and bees wandering (win: bees spiral up out of the field and buds blow
+  across). All are original designs
   (Ringworld and Temple in the spirit of sci-fi and fantasy games) without
   using anyone's art or names. Each has its own background and win effect
-  (`js/backgrounds-extra.js`, the five newest in `js/backgrounds-more.js`). New players start on Midnight
+  (`js/backgrounds-extra.js`, the newest in `js/backgrounds-more.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
 - **Tokens** (`js/unlocks.js`): one for completing
   3, 10, 20, 30, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
@@ -293,7 +297,7 @@ the leaderboards as soon as it's saved (when online).
     letters, the wheel and its lines, titles, the Play and hint buttons) on
     any theme, in that theme's own colours (`body.neon-everywhere`).
 
-  23 themes + 12 for the perks = 35 tokens, so earning all of them leaves spares for now.
+  24 themes + 12 for the perks = 36 tokens, so earning all of them leaves spares for now.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).
