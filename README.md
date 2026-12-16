@@ -49,10 +49,11 @@ js/
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 36 themes (18 unlocked with theme tokens)
+  themes.js           the 41 themes (23 unlocked with theme tokens)
   unlocks.js          theme tokens: earned by completing levels, spent on themes
   backgrounds.js      an animated geometric background for each theme (CSS + SVG)
-  backgrounds-extra.js  backgrounds and win effects of the 14 unlockable themes
+  backgrounds-extra.js  backgrounds and win effects of the unlockable themes
+  backgrounds-more.js   ...and of the five newest: Watercolor, Porcelain, Seaside, Notebook, Rainy Window
   bg-kit.js           shared helpers for both background files
   levels.js           loads data/levels/
   motion.js           reduced motion (Options switch or the device setting)
@@ -226,11 +227,12 @@ the leaderboards as soon as it's saved (when online).
 - **Menu pills** under the title: total stars (opens Scores at the top with the
   Stars leaderboard open) and special
   tokens as left/earned (opens Themes & Perks).
-- **Themes**: 36 themes — 7 light, 12 semi-dark, 11 dark, and High
+- **Themes**: 41 themes — 11 light, 12 semi-dark, 12 dark, and High
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
-  `js/themes.js`. 18 of them (marked `premium`, the last ones in each group)
-  are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Meadow, Aurora,
-  Storm, Lantern, Temple, Swamp, Plumage, Cosmos, Deep Sea, Circuit, Ringworld, Alleycat and the
+  `js/themes.js`. 23 of them (marked `premium`, the last ones in each group)
+  are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Meadow, Watercolor,
+  Porcelain, Seaside, Notebook, Aurora, Storm, Lantern, Temple, Swamp, Plumage,
+  Cosmos, Deep Sea, Circuit, Ringworld, Alleycat, Rainy Window and the
   three new Neons. **Ringworld**: a ringworld of seas, lands and clouds
   arching up from a dark planet at sunrise, under a holographic display with a
   target locked on the ring (win: the ring powers up and lights race along
@@ -243,9 +245,26 @@ the leaderboards as soon as it's saved (when online).
   blow across, flowers pop open). **Swamp**: cypress trees, mist, lily pads,
   bubbles, cattails and fireflies (win: bubbles stream up). **Alleycat**:
   pixel-art stray cats in a rainy neon city (win: the windows light up from the
-  street, the cats' eyes shine). Both are original designs, in the spirit of sci-fi and
-  fantasy games without using anyone's art or names. Each has
-  its own background and win effect (`js/backgrounds-extra.js`). New players start on Midnight
+  street, the cats' eyes shine). **Watercolor**: soft washes of colour
+  drifting over textured paper, with loose sprays of painted leaves and flowers
+  in two corners (painted once on canvases and turned into pictures; win:
+  splashes of paint bloom out). **Porcelain**: cobalt brushwork on white glaze:
+  a scalloped rim, vines with peonies up both sides, a faint plate centre, a
+  band of Delft-style tiles, swallows gliding over and a glint on the glaze
+  (win: a great blue flower unfurls, blossoms open, swallows burst out).
+  **Seaside**: a beach from above: sand with ripples, shells, starfish and gull
+  tracks, two waves taking turns to wash in, gulls gliding over with their
+  shadows (win: a big wave sweeps up the screen and back). **Notebook**: lined
+  paper with a red margin and punched holes, pencil doodles that "boil" like
+  hand-drawn cartoons, a sticky note, a pencil, a coffee ring and paper
+  airplanes (win: a fleet of airplanes takes off and gold stars are stamped
+  on). **Rainy Window**: rain on a window at night, the city's lights blurred
+  behind it: beads of water, drops landing and running down, a traffic light,
+  cars passing (win: lightning lights up the sky behind the glass and the
+  skyline shows; at most two flashes a second). All are original designs
+  (Ringworld and Temple in the spirit of sci-fi and fantasy games) without
+  using anyone's art or names. Each has its own background and win effect
+  (`js/backgrounds-extra.js`, the five newest in `js/backgrounds-more.js`). New players start on Midnight
   (players from before v0.3.2 who never picked one keep Daylight).
 - **Tokens** (`js/unlocks.js`): one for completing
   3, 10, 20, 30, 40, 60, 80, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
@@ -274,7 +293,7 @@ the leaderboards as soon as it's saved (when online).
     letters, the wheel and its lines, titles, the Play and hint buttons) on
     any theme, in that theme's own colours (`body.neon-everywhere`).
 
-  18 themes + 12 for the perks = 30 tokens, so earning all of them leaves spares for now.
+  23 themes + 12 for the perks = 35 tokens, so earning all of them leaves spares for now.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).

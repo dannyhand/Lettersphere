@@ -34,6 +34,7 @@ const SHELL = [
   'css/style.css',
   'css/backgrounds.css',
   'css/backgrounds-extra.css',
+  'css/backgrounds-more.css',
   'icon.svg',
   'favicon.ico',
   ...[
@@ -41,6 +42,7 @@ const SHELL = [
     'audio',
     'backgrounds',
     'backgrounds-extra',
+    'backgrounds-more',
     'bg-kit',
     'board',
     'config',

@@ -13,6 +13,7 @@
 import { seeded, fx, tint, el, timing, litWave, rings } from './bg-kit.js';
 import { Motion } from './motion.js';
 import { EXTRA_DESIGNS, EXTRA_WINS, EXTRA_SEEDS } from './backgrounds-extra.js';
+import { MORE_DESIGNS, MORE_WINS } from './backgrounds-more.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -521,7 +522,7 @@ const SEEDS = {
 const WIN_MS = 4000;
 
 // The extra (token-unlocked) themes' designs live in js/backgrounds-extra.js.
-Object.assign(DESIGNS, EXTRA_DESIGNS);
+Object.assign(DESIGNS, EXTRA_DESIGNS, MORE_DESIGNS);
 Object.assign(SEEDS, EXTRA_SEEDS);
 
 const WINS = {
@@ -678,6 +679,7 @@ const WINS = {
   neon: { speed: 6, draw: () => '<div class="bg-win-sunglow"></div><div class="bg-win-horizon"></div>' },
 
   ...EXTRA_WINS,
+  ...MORE_WINS,
 };
 
 let winRun = null;
@@ -720,6 +722,11 @@ const PIXEL_DESIGNS = new Set([
   'meadow',
   'swamp',
   'alleycat',
+  'watercolor',
+  'porcelain',
+  'seaside',
+  'notebook',
+  'rainy-window',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
