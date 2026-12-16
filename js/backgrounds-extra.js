@@ -522,11 +522,13 @@ function paintFeathers(canvas, rows, sprites, { shadowY, shadowBlur, W, H, left,
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, ry);
     stops.forEach(([o, c]) => g.addColorStop(o, c));
     ctx.fillStyle = g;
-    ctx.fillRect((-cx - 10) * (ry / rx), -cy - 10, (W + 20) * (ry / rx), H + 20);
+    // the whole band, not just the screen: it's wider than the screen so its
+    // swaying never shows an edge, and that overhang must be shaded too
+    ctx.fillRect(-1e4, -1e4, 2e4, 2e4);
     ctx.restore();
   };
   ctx.fillStyle = 'rgba(74,36,0,.14)';
-  ctx.fillRect(-10, -10, W + 20, H + 20);
+  ctx.fillRect(-1e4, -1e4, 2e4, 2e4);
   const bg = featherRgb('bg');
   glow(0.5, 0.45, [
     [0.35, `rgba(${bg},0)`],

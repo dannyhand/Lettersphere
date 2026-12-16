@@ -837,6 +837,34 @@ body.bg-on .screen[data-screen='play']::before {
     transparent
   );
 }
+/* ...and a shorter one behind the other screens' top bars (Back button and
+   title), so they stay readable over a busy background (Porcelain's rim,
+   Notebook's doodles, a swallow flying by) */
+body.bg-on .screen:not([data-screen='play']) {
+  position: relative;
+}
+body.bg-on .screen:not([data-screen='play'])::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: calc(env(safe-area-inset-top) + 96px);
+  margin-left: -50vw;
+  z-index: -1;
+  pointer-events: none;
+  --v: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: linear-gradient(
+    var(--v) 0,
+    var(--v) calc(env(safe-area-inset-top) + 56px),
+    color-mix(in srgb, var(--bg) 45%, transparent) calc(env(safe-area-inset-top) + 78px),
+    transparent
+  );
+}
+/* (the menu has no top bar: its title sits lower and has room) */
+body.bg-on .screen[data-screen='menu']::before {
+  display: none;
+}
 /* a letter wheel you can see the background through */
 body.bg-on .wheel {
   background: color-mix(in srgb, var(--wheel-bg) 72%, transparent);
