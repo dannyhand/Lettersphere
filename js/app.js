@@ -62,17 +62,24 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 1300);
 }
 
-function confirmBox(title, text, yes = 'Yes') {
+/**
+ * Ask yes or no: resolves true (yes) or false (Cancel). With `alt`, a second
+ * choice between them, which resolves 'alt'.
+ */
+function confirmBox(title, text, yes = 'Yes', alt = null) {
   return new Promise((resolve) => {
     $('confirm-title').textContent = title;
     $('confirm-text').textContent = text;
     $('confirm-yes').textContent = yes;
+    $('confirm-alt').hidden = !alt;
+    $('confirm-alt').textContent = alt || '';
     $('confirm-overlay').hidden = false;
     const done = (v) => {
       $('confirm-overlay').hidden = true;
       resolve(v);
     };
     $('confirm-yes').onclick = () => done(true);
+    $('confirm-alt').onclick = () => done('alt');
     $('confirm-no').onclick = () => done(false);
   });
 }
@@ -1499,18 +1506,24 @@ const PERK_ICONS = {
   neonEverywhere:
     '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="5"/><path d="M12 2.5v2M4.5 4.5l1.4 1.4M19.5 4.5l-1.4 1.4M12 21.5v-2"/></svg>',
 };
-// Refund all tokens: everything bought locks again, the tokens come back.
+// Refund all tokens: everything bought locks again, the tokens come back
+// (or everything but Streak Shield, if it's unlocked and the player says so).
 $('btn-refund').addEventListener('click', async () => {
   const used = Unlocks.used();
-  const ok = await confirmBox(
+  const shield = Unlocks.ownsPerk('streakShield');
+  const answer = await confirmBox(
     'Refund all tokens?',
-    `This locks every theme and perk you unlocked and gives back ${used} token${used === 1 ? '' : 's'} to spend again.`,
-    'Refund'
+    `This locks every theme and perk you unlocked and gives back ${plural(used, 'token')} to spend again.` +
+      (shield
+        ? ` Or keep Streak Shield and get back ${plural(Unlocks.refundable(['streakShield']), 'token')}.`
+        : ''),
+    'Refund all tokens',
+    shield ? 'Refund but keep Streak Shield' : null
   );
-  if (!ok) return;
+  if (!answer) return;
   previewing = null;
   previewWinEffect(null); // a locked theme being tried: stop its pending effect
-  const back = Unlocks.refundAll();
+  const back = Unlocks.refundAll(answer === 'alt' ? ['streakShield'] : []);
   if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
   applyTheme(Settings.get('theme'));
   drawBackground();

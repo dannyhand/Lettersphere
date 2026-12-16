@@ -157,17 +157,26 @@ export const Unlocks = {
 
   /**
    * Give back every token spent: all extra themes and perks lock again (in
-   * debug mode, what was bought there). Returns how many came back.
+   * debug mode, what was bought there), except any perks in `keep` (e.g.
+   * ['streakShield']). Returns how many tokens came back.
    */
-  refundAll() {
-    const back = this.used();
+  refundAll(keep = []) {
+    const before = this.used();
     if (this.debug) {
       Store.remove('themeDebugUnlocked');
-      Store.remove('themeDebugPerks');
+      const kept = debugPerks().filter((id) => keep.includes(id));
+      if (kept.length) Store.set('themeDebugPerks', kept);
+      else Store.remove('themeDebugPerks');
     } else {
-      Store.set('themeTokens', { ...load(), unlocked: [], perks: [] });
+      const s = load();
+      Store.set('themeTokens', { ...s, unlocked: [], perks: s.perks.filter((id) => keep.includes(id)) });
     }
-    return back;
+    return before - this.used();
+  },
+
+  /** Tokens a refund would give back if the perks in `keep` stay. */
+  refundable(keep = []) {
+    return this.used() - cost(keep.filter((id) => this.ownsPerk(id)));
   },
 
   // ---------------- themes ----------------
