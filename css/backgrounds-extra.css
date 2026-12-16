@@ -1210,30 +1210,29 @@
   opacity: 0;
 }
 /* the win: a golden shimmer sweeps across, feathers puff out, then float down turning */
+/* (kept narrow and not much taller than the screen: it was 4½ screens of
+   picture, which a phone has to hold while it moves) */
 .bx-goldsweep {
-  top: -50vh;
+  top: -20vh;
   left: 0;
-  width: 70vmax;
-  height: 200vh;
+  width: 34vmax;
+  height: 140vh;
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 245, 200, 0.25) 35%,
+    rgba(255, 245, 200, 0.25) 22%,
     rgba(255, 252, 235, 0.75) 50%,
-    rgba(255, 245, 200, 0.25) 65%,
+    rgba(255, 245, 200, 0.25) 78%,
     transparent
   );
-  opacity: 0;
   animation: bx-goldsweep 1.8s ease-in-out both;
 }
 @keyframes bx-goldsweep {
   0% {
-    transform: translateX(-80vmax) rotate(18deg);
-    opacity: 1;
+    transform: translateX(-50vmax) rotate(18deg);
   }
   100% {
     transform: translateX(calc(100vw + 20vmax)) rotate(18deg);
-    opacity: 1;
   }
 }
 .bx-puff {

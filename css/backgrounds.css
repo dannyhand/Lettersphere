@@ -477,6 +477,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* nothing past the screen's edge is seen, so none of it is kept: without
+     this, rings spreading out made this layer several screens big */
+  overflow: hidden;
+  contain: paint;
   animation: bg-win 4s ease-in-out forwards;
 }
 .bg-win > * {
@@ -592,21 +596,24 @@
   }
 }
 
-/* Clay, Lagoon and Noir: rings of light spreading out (one SVG, radius grows) */
+/* Clay, Lagoon and Noir: rings of light spreading out (one SVG, radius grows).
+   They fade with stroke-opacity, not opacity: a fading opacity makes the phone
+   give each ring a layer of its own, which grew to several screens wide and
+   was drawn again every frame (lag that built up win after win). */
 .bg-rings circle {
   fill: none;
   r: 0;
-  opacity: 0;
+  stroke-opacity: 0;
   animation: bg-ring 2.4s ease-out var(--t) both;
 }
 @keyframes bg-ring {
   0% {
     r: 0;
-    opacity: 0.9;
+    stroke-opacity: 0.9;
   }
   100% {
     r: 110vmax;
-    opacity: 0;
+    stroke-opacity: 0;
   }
 }
 
