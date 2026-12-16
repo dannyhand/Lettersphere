@@ -727,6 +727,7 @@ const PIXEL_DESIGNS = new Set([
   'seaside',
   'notebook',
   'rainy-window',
+  'lavender',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

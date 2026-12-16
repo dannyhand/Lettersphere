@@ -563,3 +563,85 @@
     opacity: 0;
   }
 }
+
+/* ---------- Lavender ---------- */
+/* a ripple of light running across the rows as the breeze passes */
+.bm-ripple {
+  left: 0;
+  background: radial-gradient(closest-side, rgba(255, 246, 255, 0.4), transparent);
+  will-change: transform;
+  animation: bm-ripple var(--d) ease-in-out infinite;
+}
+@keyframes bm-ripple {
+  0% {
+    transform: translateX(-80vmin) scaleY(0.6);
+  }
+  55%,
+  100% {
+    transform: translateX(calc(100vw + 10vmin)) scaleY(0.6);
+  }
+}
+:root.reduce-motion #bg .bm-ripple {
+  opacity: 0;
+}
+/* a bee: its wings a blur of beating */
+.bm-bee {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.bm-bee svg,
+.bm-beewings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bm-beewings {
+  transform-origin: 50% 30%;
+  animation: bm-buzz 0.07s linear infinite alternate;
+}
+@keyframes bm-buzz {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+/* the win: bees spiral up out of the field */
+.bm-swirl {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: bm-swirl var(--d) ease-in var(--t) both;
+}
+@keyframes bm-swirl {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), -75vh);
+    opacity: 0;
+  }
+}
+.bm-orbit {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: bm-orbit var(--od) linear infinite;
+}
+.bm-orbit > .bm-bee {
+  position: absolute;
+  left: var(--rad);
+}
+@keyframes bm-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -198,6 +198,20 @@ export const THEMES = [
     cellEmpty: '#ebe6d6',
     shadow: '38, 42, 55',
   }),
+  // rows of lavender running to a hazy horizon, a farmhouse, bees
+  theme('lavender', 'Lavender', 'light', {
+    premium: true,
+    bg: '#f6f2fb',
+    surface: '#ffffff',
+    surface2: '#e7def3',
+    text: '#2d2342',
+    muted: '#756b8a',
+    accent: '#7656c0',
+    accentText: '#ffffff',
+    accent2: '#e49b2f',
+    cellEmpty: '#e6dcf2',
+    shadow: '45, 35, 66',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -626,6 +640,7 @@ const THEME_CODES = {
   seaside: '39',
   notebook: '40',
   'rainy-window': '41',
+  lavender: '42',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
