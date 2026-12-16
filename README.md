@@ -141,13 +141,14 @@ word.
 
 - Each level is worth up to **12 stars**. Finishing time sets the starting stars
   (`STARS.TIME_TIERS` in `js/config.js`: for a 4-letter, 4-word level, under
-  0:20 = 12 stars, under 0:27 = 11 … under 3:00 = 2, slower = 1). Times scale up
+  0:20 = 12 stars, under 0:27 = 11 … under 2:40 = 2, slower = 1). Times scale up
   with the level's own word count and letter count, so a challenge level gets
   the times of the tier it really belongs to. Bigger puzzles get extra time on
-  top (`STARS.LETTER_TIME`): 5–6 letters ×1.3, 7 letters ×1.9, and 8–12 letters
-  set so a typical puzzle's 12 stars is under 3:00 (8 letters), 3:30 (9), 4:45
-  (10), 6:20 (11) and 8:00 (12). Daily Puzzles use `STARS.DAILY_TIME`: 4:45 for
-  12 stars on a typical day. The other star times scale with it.
+  top (`STARS.LETTER_TIME`): 5–6 letters ×1.3, and 7–12 letters
+  set so a typical puzzle's 12 stars is under 2:20 (7 letters), 3:55 (8), 4:35
+  (9), 6:10 (10), 7:15 (11) and 8:00 (12). Daily Puzzles use their own
+  `STARS.DAILY_TIME`, set to match 10 letters: 6:10 for 12 stars on a typical
+  day. The other star times scale with it.
   Each hint then takes 1 star off. Scores show the
   tiers for every level.
 - The **timer** waits until the first word is played (swiped or typed, 2+
