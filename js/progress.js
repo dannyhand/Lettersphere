@@ -50,13 +50,14 @@ export const Wallet = {
   },
 
   /**
-   * Add one point; `need` = points per free hint on this level (10, 25 or 40:
-   * pointsPerFreeHint() in js/config.js), `per` = free hints each one is worth (2 with the Double free
-   * hints perk). Returns how many free hints that point made (0 if none).
+   * Add `amount` points (1, or 0.25 for a 3-letter word: bonusPoints() in
+   * js/config.js); `need` = points per free hint on this level (10, 25 or 40:
+   * pointsPerFreeHint()), `per` = free hints each one is worth (2 with the
+   * Double Free Hints perk). Returns how many free hints that made (0 if none).
    */
-  addPoint(need = CONFIG.POINTS_PER_FREE_HINT, per = 1) {
+  addPoint(need = CONFIG.POINTS_PER_FREE_HINT, per = 1, amount = 1) {
     const w = this.get();
-    w.points++;
+    w.points += amount;
     Store.set('wallet', w);
     return this.settle(need, per);
   },

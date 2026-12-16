@@ -1,5 +1,5 @@
 // Lettersphere — app shell: screens, menu, level select, scores, stats, dictionary, options.
-import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
+import { CONFIG, starTiers, timeStars, challengeBump, showPoints } from './config.js';
 import { Store, Settings } from './storage.js';
 import { THEMES, MODES, applyTheme, getTheme, themeByCode, themeCode } from './themes.js';
 import { Unlocks, PERKS } from './unlocks.js';
@@ -1178,7 +1178,11 @@ function renderStats() {
     ['Unique words', Found.set().size.toLocaleString(), 'in the Dictionary'],
     ['Hints used', st.hintsUsed, ''],
     ['Free hints used', st.freeHintsUsed, `${wal.earned} earned`],
-    ['Bonus points', `${wal.points}`, `${wal.freeHints} free hint${wal.freeHints === 1 ? '' : 's'} saved`],
+    [
+      'Bonus points',
+      showPoints(wal.points),
+      `${wal.freeHints} free hint${wal.freeHints === 1 ? '' : 's'} saved`,
+    ],
     ['Shuffles', st.shuffles, ''],
     ['Daily streak', Daily.streak(), Daily.isDone() ? 'done today' : 'days in a row'],
     [
