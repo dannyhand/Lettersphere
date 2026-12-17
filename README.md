@@ -265,6 +265,9 @@ the leaderboards as soon as it's saved (when online).
   switching apps). Prices, odds and thresholds are read from `CONFIG`, and the
   rocket and round-button wording follows Mega Rockets and the left-handed
   layout. Closes with ×, Esc, the Android Back button or the browser's Back.
+  Until a player opens it for the first time, every **?** glows with a slow
+  pulse (a steady glow with reduced motion); `settings.helpSeen` then stops it
+  for good (kept in backups and cloud saves, and through Reset).
 
 - **Themes & Perks** (a page of its own, highlighted on the menu): the theme
   picker and the Special Tokens card.

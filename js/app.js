@@ -605,6 +605,10 @@ function openHelp(section = null) {
   $('help-body').innerHTML = sections;
   helpFrom = document.activeElement;
   $('help-overlay').hidden = false;
+  if (Settings.get('helpSeen') !== true) {
+    Settings.set('helpSeen', true); // no more pulsing "?"
+    applyLayout();
+  }
   if (document.querySelector('[data-screen="play"].active')) game.hold(true);
   helpScroll(section, false);
   $('help-close').focus({ preventScroll: true });
@@ -2170,6 +2174,9 @@ $('opt-lefty').addEventListener('change', (e) => {
 function applyLayout() {
   document.body.classList.toggle('left-handed', Settings.get('leftHanded') === true);
   document.body.classList.toggle('big-letters', Settings.get('bigLetters') === true);
+  // the Help "?" buttons pulse until the player opens Help for the first time
+  // (remembered in settings, so backups, cloud saves and Reset keep it)
+  document.body.classList.toggle('help-new', Settings.get('helpSeen') !== true);
 }
 $('opt-big').addEventListener('change', (e) => {
   Settings.set('bigLetters', e.target.checked);

@@ -3367,6 +3367,38 @@ body.left-handed .right-bottom {
   }
 }
 
+/* until Help has been opened once (settings.helpSeen), every "?" glows with a
+   slow pulse; with reduced motion, a steady glow instead */
+body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats) {
+  color: var(--accent);
+  animation: help-pulse 2.4s ease-in-out infinite;
+}
+@keyframes help-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent),
+      0 0 18px 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+:root.reduce-motion body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats) {
+  animation: none;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 14px 2px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+body.help-new #btn-help-play {
+  border-radius: 50%;
+}
+body.help-new .stat-help svg {
+  color: var(--accent);
+}
+
 /* the page: the whole screen on phones, a panel on big screens */
 .help-overlay {
   z-index: 28; /* over everything but "Are you sure?" boxes */
