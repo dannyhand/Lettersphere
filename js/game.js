@@ -138,7 +138,9 @@ export class Game {
       freeHints: 0,
       elapsedMs: 0,
       clock: false, // the timer waits for the first word (or hint)
-      // rockets found, bought and used on this play (sent with the score, for Global Stats)
+      // free hints found (bulbs, bonus points) and rockets found, bought and
+      // used on this play (sent with the score, for Global Stats)
+      freeHintsFound: 0,
       rocketsFound: 0,
       rocketsBought: 0,
       rocketsUsed: 0,
@@ -155,6 +157,7 @@ export class Game {
     this.replay = Scores.forLevel(this.key).length > 0;
     this.pointsNeed = pointsPerFreeHint(level, this.replay);
     const settled = Wallet.settle(this.pointsNeed, Unlocks.hintsPerEarn());
+    this.state.freeHintsFound += settled;
 
     $('play-level-label').textContent = level.daily ? dailyLabel(level.daily) : `Level ${level.level}`;
     $('play-level-label').classList.toggle('challenge', !!level.challenge);
@@ -202,9 +205,10 @@ export class Game {
     clearInterval(this.tick);
     this.running = false; // stop without saving, so the old state isn't written back
     this.clearProgress();
-    // rockets found, bought or used before the restart still count (they're won or spent)
-    const { rocketsFound, rocketsBought, rocketsUsed } = this.state;
+    // free hints and rockets found, bought or used before the restart still count (they're kept or spent)
+    const { freeHintsFound, rocketsFound, rocketsBought, rocketsUsed } = this.state;
     await this.start(level, key);
+    this.state.freeHintsFound += freeHintsFound; // (plus any the restart settled)
     Object.assign(this.state, { rocketsFound, rocketsBought, rocketsUsed });
     if (this.visible) this.resume();
   }
@@ -423,6 +427,7 @@ export class Game {
       BonusSeen.add(this.key, word);
       const pts = bonusPoints(word); // a 3-letter word is a quarter point
       const earned = Wallet.addPoint(this.pointsNeed, Unlocks.hintsPerEarn(), pts);
+      this.state.freeHintsFound += earned;
       if (earned) {
         this.ui.toast(earned > 1 ? `${earned} free hints earned!` : 'Free hint earned!');
         restart($('btn-hint'), 'pop-big');
@@ -526,6 +531,7 @@ export class Game {
   /** A rocket was bought (js/app.js) during this play: counted with the score. */
   rocketBought() {
     this.state.rocketsBought++;
+    Stats.bump('rocketsBought');
     this.updateWallet();
     this.save();
   }
@@ -626,6 +632,7 @@ export class Game {
     if (byHint) return; // revealed by hints: no reward (it comes back on a replay)
     Bulbs.claim(bulb.id);
     const got = Wallet.addFreeHint(Unlocks.hintsPerEarn());
+    this.state.freeHintsFound += got;
     this.updateWallet();
     restart($('btn-hint'), 'bump');
     buzz('bonus');
@@ -790,6 +797,7 @@ export class Game {
     // a replay pays out the rockets whose words were found on the way
     const rocketsWon = this.replay ? this.rockets.filter((rk) => rk.won).length : 0;
     const rockets = {
+      freeHintsFound: this.state.freeHintsFound,
       rocketsFound: this.state.rocketsFound + rocketsWon,
       rocketsBought: this.state.rocketsBought,
       rocketsUsed: this.state.rocketsUsed,
@@ -802,7 +810,7 @@ export class Game {
       bonus: this.state.bonus.length,
       stars: starsFor(this.level, timeMs, this.state.hints),
       date: new Date().toISOString(),
-      // rockets on this play, if any (Global Stats)
+      // free hints found and rockets on this play, if any (Global Stats)
       ...Object.fromEntries(Object.entries(rockets).filter(([, n]) => n > 0)),
     };
     const prevBest = Scores.bestStars(this.key);

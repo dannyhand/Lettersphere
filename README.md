@@ -399,7 +399,8 @@ the leaderboards as soon as it's saved (when online).
   unique players, nameless players (still called "Player" and beat level 1
   for the first time in the period), levels beaten (first times only), scores submitted (replays
   too), 12-star levels (one per player per level), hints used (paid), free
-  hints used, rockets found, bought and used (sent with each score, so they
+  hints used, free hints found (light bulbs and bonus points; buying a rocket
+  doesn't count as using free hints), rockets found, bought and used (sent with each score, so they
   count once the level is beaten; rockets used are among the paid hints),
   tokens earned (first times on a token level) and the most popular
   theme. Below it, **Theme Stats** with its own switcher: every theme's share of

@@ -172,6 +172,7 @@ const STAT_DEFAULTS = {
   playMs: 0,
   shuffles: 0,
   rocketsFound: 0, // on the board (first plays, and replays won)
+  rocketsBought: 0, // with free hints (not counted in freeHintsUsed)
   rocketsUsed: 0, // also counted in hintsUsed
 };
 export const Stats = {
