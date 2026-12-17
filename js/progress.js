@@ -115,6 +115,16 @@ export const Wallet = {
     return true;
   },
 
+  /** Repair a dud rocket (a replay's win card): `price` free hints for a rocket. Returns false if not enough. */
+  repairRocket(price) {
+    const w = this.get();
+    if (w.freeHints < price) return false;
+    w.freeHints -= price;
+    w.rockets += 1;
+    Store.set('wallet', w);
+    return true;
+  },
+
   useFreeHint() {
     const w = this.get();
     if (w.freeHints <= 0) return false;
@@ -173,6 +183,7 @@ const STAT_DEFAULTS = {
   shuffles: 0,
   rocketsFound: 0, // on the board (first plays, and replays won)
   rocketsBought: 0, // with free hints (not counted in freeHintsUsed)
+  rocketsRepaired: 0, // a replay's duds, repaired with free hints (nor these)
   rocketsUsed: 0, // also counted in hintsUsed
   megaRocketsUsed: 0, // among rocketsUsed: with the Mega Rockets perk on
 };

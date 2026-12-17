@@ -917,6 +917,29 @@ svg {
   color: var(--muted);
   font-size: 14px;
 }
+/* a replay's dud rocket, with its repair offer */
+.win-dud {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px dashed var(--surface-2);
+}
+.win-dud[hidden] {
+  display: none;
+}
+.win-dud p {
+  margin: 0;
+  font-weight: 700;
+}
+.win-dud .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.win-dud small {
+  color: var(--muted);
+}
 .chip-list {
   display: flex;
   flex-wrap: wrap;

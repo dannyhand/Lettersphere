@@ -820,11 +820,15 @@ export class Game {
     this.done = true;
     clearTimeout(this.previewTimer);
     const timeMs = Math.round(this.state.elapsedMs);
-    // a replay pays out the rockets whose words were found on the way
-    const rocketsWon = this.replay ? this.rockets.filter((rk) => rk.won).length : 0;
+    // a replay pays out the rockets whose words were found on the way, but
+    // each may turn out a dud (no rocket; the win card offers a repair)
+    const earned = this.replay ? this.rockets.filter((rk) => rk.won).length : 0;
+    let rocketDuds = 0;
+    for (let i = 0; i < earned; i++) if (Math.random() < CONFIG.ROCKET_DUD_CHANCE) rocketDuds++;
+    const rocketsWon = earned - rocketDuds;
     const rockets = {
       freeHintsFound: this.state.freeHintsFound,
-      rocketsFound: this.state.rocketsFound + rocketsWon,
+      rocketsFound: this.state.rocketsFound + earned, // duds were found too
       rocketsBought: this.state.rocketsBought,
       rocketsUsed: this.state.rocketsUsed,
       megaRocketsUsed: this.state.megaRocketsUsed,
@@ -842,10 +846,8 @@ export class Game {
     };
     const prevBest = Scores.bestStars(this.key);
     const rank = Scores.add(this.key, entry);
-    if (rocketsWon) {
-      Wallet.addRocket(rocketsWon);
-      Stats.bump('rocketsFound', rocketsWon);
-    }
+    if (rocketsWon) Wallet.addRocket(rocketsWon);
+    if (earned) Stats.bump('rocketsFound', earned);
     Stats.bump('levelsCompleted');
     Stats.bump('playMs', timeMs);
     // achievements that depend on the puzzle itself (the rest come from the scores)
@@ -864,7 +866,7 @@ export class Game {
       // skip the card if the player already moved on (another level, or Restart)
       if (this.session !== session) return;
       this.cardShown = session;
-      this.ui.onWin({ level, entry, rank, prevBest, rocketsWon });
+      this.ui.onWin({ level, entry, rank, prevBest, rocketsWon, rocketDuds });
     }, 900);
   }
 }

@@ -179,7 +179,12 @@ word.
 
   Each row is its own roll, so a big level can have more than one. On a first
   play a rocket is won once, as soon as its word is found. On a replay the
-  rockets still show, and are won when the level is beaten again. With no
+  rockets still show, and are won when the level is beaten again, but each has
+  a 33% chance of being a dud (`CONFIG.ROCKET_DUD_CHANCE`): no rocket, and the
+  win card offers to repair it for 10 free hints (`CONFIG.ROCKET_REPAIR_PRICE`;
+  shown but not pressable without enough, and only while the card is open).
+  Repairs, like buying, don't count as free hints used; duds still count as
+  rockets found. With no
   rockets, the button offers to trade 10 free hints for one
   (`CONFIG.ROCKETS`, `CONFIG.ROCKET_PRICE`).
 
