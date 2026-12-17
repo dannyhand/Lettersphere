@@ -275,6 +275,12 @@
               <div><span>Bonus words</span><b id="win-bonus">0</b></div>
             </div>
             <p class="win-note" id="win-note"></p>
+            <!-- a replay's rocket that turned out a dud: repair it for free hints -->
+            <div class="win-dud" id="win-dud" hidden>
+              <p><i class="dud-icon" aria-hidden="true"></i><span id="win-dud-text"></span></p>
+              <button class="btn" id="btn-repair"></button>
+              <small id="win-dud-have"></small>
+            </div>
             <!-- a special token beside Next level when this level just earned one (tap: it spins) -->
             <div class="next-row">
               <button

@@ -347,7 +347,7 @@ function unlockAfter(level) {
   updateNav(level);
 }
 
-function showWin({ level, entry, rank, prevBest, rocketsWon = 0 }) {
+function showWin({ level, entry, rank, prevBest, rocketsWon = 0, rocketDuds = 0 }) {
   const n = level.level;
   lastPlayed = n;
   $('win-level').textContent = level.daily ? `Daily puzzle · ${level.daily}` : `Level ${n}`;
@@ -381,6 +381,8 @@ function showWin({ level, entry, rank, prevBest, rocketsWon = 0 }) {
   if (tokenNote) {
     notes.unshift('Special token earned! Spend it in Themes & Perks');
   }
+  dudsLeft = dudsAll = rocketDuds;
+  showDud();
   if (rocketsWon) {
     notes.unshift(rocketsWon > 1 ? `🚀 ${rocketsWon} rockets won!` : '🚀 Rocket won!');
     tokenNote = 0;
@@ -573,6 +575,37 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------------- rockets ----------------
+// A replay's win card: rockets that turned out duds, each repairable for
+// CONFIG.ROCKET_REPAIR_PRICE free hints (shown even without enough, but then
+// it can't be pressed). Lasts while the card is open.
+let dudsLeft = 0;
+let dudsAll = 0; // on this card, repaired or not
+function showDud() {
+  const box = $('win-dud');
+  box.hidden = dudsLeft <= 0;
+  if (box.hidden) return;
+  const price = CONFIG.ROCKET_REPAIR_PRICE;
+  const have = Wallet.get().freeHints;
+  $('win-dud-text').textContent =
+    dudsLeft > 1
+      ? `${dudsLeft} of your rockets were duds`
+      : dudsAll > 1
+        ? 'One rocket is still a dud'
+        : 'Your rocket was a dud';
+  $('btn-repair').textContent = `Repair it for ${price} free hints`;
+  $('btn-repair').disabled = have < price;
+  $('win-dud-have').textContent = `You have ${plural(have, 'free hint')}`;
+}
+$('btn-repair').addEventListener('click', () => {
+  if (dudsLeft <= 0 || !Wallet.repairRocket(CONFIG.ROCKET_REPAIR_PRICE)) return;
+  dudsLeft--;
+  Stats.bump('rocketsRepaired');
+  Sound.play('tap');
+  game.updateWallet();
+  toast('🚀 Rocket repaired!');
+  showDud();
+});
+
 // Tap: launch one (js/game.js launchRocket). None held: trade free hints for
 // one (CONFIG.ROCKET_PRICE), or say how to get one.
 $('btn-rocket').addEventListener('click', async () => {
@@ -1233,7 +1266,11 @@ function renderStats() {
     ['Hints used', st.hintsUsed, 'cost a star (rockets too)'],
     ['Free hints used', st.freeHintsUsed, ''],
     ['Free hints found', wal.earned, 'light bulbs and bonus points'],
-    ['Rockets found', st.rocketsFound, `${wal.rockets} held`],
+    [
+      'Rockets found',
+      st.rocketsFound,
+      `${wal.rockets} held` + (st.rocketsRepaired ? ` · ${st.rocketsRepaired} duds repaired` : ''),
+    ],
     ['Rockets bought', st.rocketsBought, `${CONFIG.ROCKET_PRICE} free hints each`],
     ['Rockets used', st.rocketsUsed, ''],
     ['Mega Rockets used', st.megaRocketsUsed, 'with the perk on'],
