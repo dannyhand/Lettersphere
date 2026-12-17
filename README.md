@@ -181,7 +181,7 @@ word.
   play a rocket is won once, as soon as its word is found. On a replay the
   rockets still show, and are won when the level is beaten again, but each has
   a 33% chance of being a dud (`CONFIG.ROCKET_DUD_CHANCE`): no rocket, and the
-  win card offers to repair it for 10 free hints (`CONFIG.ROCKET_REPAIR_PRICE`;
+  win card offers to repair it for 5 free hints (`CONFIG.ROCKET_REPAIR_PRICE`;
   shown but not pressable without enough, and only while the card is open).
   Repairs, like buying, don't count as free hints used; duds still count as
   rockets found. With no

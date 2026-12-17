@@ -588,10 +588,10 @@ function showDud() {
   const have = Wallet.get().freeHints;
   $('win-dud-text').textContent =
     dudsLeft > 1
-      ? `💥 ${dudsLeft} of your rockets were duds`
+      ? `${dudsLeft} of your rockets were duds`
       : dudsAll > 1
-        ? '💥 One rocket is still a dud'
-        : '💥 Your rocket was a dud';
+        ? 'One rocket is still a dud'
+        : 'Your rocket was a dud';
   $('btn-repair').textContent = `Repair it for ${price} free hints`;
   $('btn-repair').disabled = have < price;
   $('win-dud-have').textContent = `You have ${plural(have, 'free hint')}`;
