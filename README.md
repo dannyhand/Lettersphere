@@ -399,7 +399,9 @@ the leaderboards as soon as it's saved (when online).
   unique players, nameless players (still called "Player" and beat level 1
   for the first time in the period), levels beaten (first times only), scores submitted (replays
   too), 12-star levels (one per player per level), hints used (paid), free
-  hints used, tokens earned (first times on a token level) and the most popular
+  hints used, rockets found, bought and used (sent with each score, so they
+  count once the level is beaten; rockets used are among the paid hints),
+  tokens earned (first times on a token level) and the most popular
   theme. Below it, **Theme Stats** with its own switcher: every theme's share of
   the period's scores, with bars in its colour; switching slides the themes to
   their new places and grows or shrinks the bars. From the server's `plays`
@@ -706,7 +708,7 @@ for the rest of those 15 minutes. Only the page on the same site can call
   deletion), and saves arriving at the same moment wait their turn (tested
   with 8 at once, moderation deletions included).
 - **Before an update changes the tables**, the leaderboard copies itself to
-  `/var/lib/lettersphere/leaderboard-before-v8.sqlite` (the number is the new
+  `/var/lib/lettersphere/leaderboard-before-v9.sqlite` (the number is the new
   version) and then updates in one step. If an update ever went wrong, stop
   Apache and copy that file back over `leaderboard.sqlite` (deleting the
   `-wal` and `-shm` files), as in the restore steps below. Once the new version

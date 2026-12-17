@@ -138,6 +138,10 @@ export class Game {
       freeHints: 0,
       elapsedMs: 0,
       clock: false, // the timer waits for the first word (or hint)
+      // rockets found, bought and used on this play (sent with the score, for Global Stats)
+      rocketsFound: 0,
+      rocketsBought: 0,
+      rocketsUsed: 0,
       ...saved,
       letters: level.letters,
     };
@@ -198,7 +202,10 @@ export class Game {
     clearInterval(this.tick);
     this.running = false; // stop without saving, so the old state isn't written back
     this.clearProgress();
+    // rockets found, bought or used before the restart still count (they're won or spent)
+    const { rocketsFound, rocketsBought, rocketsUsed } = this.state;
     await this.start(level, key);
+    Object.assign(this.state, { rocketsFound, rocketsBought, rocketsUsed });
     if (this.visible) this.resume();
   }
 
@@ -508,11 +515,19 @@ export class Game {
     this.board.setRockets(this.rockets.map((x) => x.cell));
     Bulbs.claim(rk.id);
     Wallet.addRocket();
+    this.state.rocketsFound++;
     Stats.bump('rocketsFound');
     this.updateWallet();
     restart($('btn-rocket'), 'bump');
     buzz('bonus');
     this.ui.toast('🚀 Rocket found!');
+  }
+
+  /** A rocket was bought (js/app.js) during this play: counted with the score. */
+  rocketBought() {
+    this.state.rocketsBought++;
+    this.updateWallet();
+    this.save();
   }
 
   /**
@@ -541,6 +556,7 @@ export class Game {
     const keys = open.slice(0, want);
     this.startClock(); // like a hint, it starts the clock
     this.state.hints++;
+    this.state.rocketsUsed++;
     Stats.bump('hintsUsed');
     Stats.bump('rocketsUsed');
     this.bump('stat-hints');
@@ -771,6 +787,13 @@ export class Game {
     this.done = true;
     clearTimeout(this.previewTimer);
     const timeMs = Math.round(this.state.elapsedMs);
+    // a replay pays out the rockets whose words were found on the way
+    const rocketsWon = this.replay ? this.rockets.filter((rk) => rk.won).length : 0;
+    const rockets = {
+      rocketsFound: this.state.rocketsFound + rocketsWon,
+      rocketsBought: this.state.rocketsBought,
+      rocketsUsed: this.state.rocketsUsed,
+    };
     const entry = {
       name: safeName(Store.get('playerName', '').slice(0, CONFIG.MAX_NAME)),
       timeMs,
@@ -779,11 +802,11 @@ export class Game {
       bonus: this.state.bonus.length,
       stars: starsFor(this.level, timeMs, this.state.hints),
       date: new Date().toISOString(),
+      // rockets on this play, if any (Global Stats)
+      ...Object.fromEntries(Object.entries(rockets).filter(([, n]) => n > 0)),
     };
     const prevBest = Scores.bestStars(this.key);
     const rank = Scores.add(this.key, entry);
-    // a replay pays out the rockets whose words were found on the way
-    const rocketsWon = this.replay ? this.rockets.filter((rk) => rk.won).length : 0;
     if (rocketsWon) {
       Wallet.addRocket(rocketsWon);
       Stats.bump('rocketsFound', rocketsWon);

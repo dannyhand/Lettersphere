@@ -595,7 +595,7 @@ $('btn-rocket').addEventListener('click', async () => {
     'Buy'
   );
   if (!ok || !Wallet.buyRocket(price)) return;
-  game.updateWallet();
+  game.rocketBought();
   toast('🚀 Rocket ready — tap to launch it');
 });
 
@@ -1339,6 +1339,9 @@ const GLOBAL_ROWS = [
   ['perfect', '12-star levels'],
   ['hints', 'Hints used'],
   ['free_hints', 'Free hints used'],
+  ['rockets_found', 'Rockets found'],
+  ['rockets_bought', 'Rockets bought'],
+  ['rockets_used', 'Rockets used'],
   ['tokens', 'Tokens earned'],
 ];
 const GLOBAL_PERIODS = [
