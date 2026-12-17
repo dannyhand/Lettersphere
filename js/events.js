@@ -72,7 +72,7 @@ function clean(e) {
   const n = (v, max) => (Number.isInteger(v) ? Math.min(Math.max(v, 0), max) : 0);
   return {
     id: e.id,
-    message: e.message.slice(0, 200),
+    message: Array.from(e.message).slice(0, 200).join(''), // (200 characters, emoji counting as one, as the server counts)
     icon: e.icon in ICONS ? e.icon : 'none',
     freeHints: n(e.freeHints, 1000),
     rockets: n(e.rockets, 100),
@@ -89,6 +89,7 @@ let queue = [];
 let showing = null; // the event on screen
 let opened = false; // its gift was tapped
 let lastCheck = 0;
+let reached = false; // the last check got an answer from the server
 let checking = false;
 
 export const Events = {
@@ -103,6 +104,10 @@ export const Events = {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && Date.now() - lastCheck > RECHECK_MS) this.check();
     });
+    // started offline (or the server couldn't be reached): ask once the connection is back
+    window.addEventListener('online', () => {
+      if (!reached) this.check();
+    });
   },
 
   get isOpen() {
@@ -116,6 +121,7 @@ export const Events = {
     lastCheck = Date.now();
     try {
       const list = (await Leaderboard.events()).map(clean).filter(Boolean);
+      reached = true;
       const had = seen();
       for (const e of list) {
         // already given here, but the server didn't hear: tell it again
