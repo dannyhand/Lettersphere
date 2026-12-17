@@ -764,6 +764,23 @@
           <div class="help-body" id="help-body"></div>
         </div>
       </div>
+      <!-- an event's message and gift (js/events.js; set up on the moderation page) -->
+      <div
+        class="overlay event-overlay"
+        id="event-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="event-message"
+        hidden
+      >
+        <div class="card event-card" id="event-card" tabindex="-1">
+          <span class="event-icon" id="event-icon" aria-hidden="true"></span>
+          <p class="event-message" id="event-message"></p>
+          <button class="event-gift" id="event-gift" aria-label="Open your gift"></button>
+          <p class="event-reward" id="event-reward" aria-live="polite"></p>
+          <button class="btn" id="event-close">Close</button>
+        </div>
+      </div>
       <div id="toast" class="toast" aria-live="polite"></div>
     </div>
 

@@ -24,6 +24,12 @@
 //   { "action": "stars", "id": "1234567890", "offset": 0 }
 //     -> { "top": [25 rows], "mine": [...], "players": 57 }  most stars, 25 at a
 //        time, up to 500 places
+//   { "action": "events", "id": "1234567890" }
+//     -> { "events": [{ "id": 1, "message": "...", "icon": "holly",
+//          "freeHints": 100, "rockets": 10 }] }  events on today (the server's
+//        date) this player hasn't had yet (set up on the moderation page)
+//   { "action": "claim", "id": "1234567890", "event": 1 }  the game showed it
+//        (and gave the gift): it won't be sent to this player again
 //
 // One score per player per level: the first time a level is beaten it's added,
 // and a later win replaces it only if it's better. Order: most stars, then
@@ -104,7 +110,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 function db(string $dir): PDO
 {
@@ -163,7 +169,7 @@ function syncTokenLevels(PDO $pdo, string $dir): void
 
 /**
  * Before an update changes the tables, a copy of the database as it was:
- * leaderboard-before-v10.sqlite (from version 9), next to it. The update itself
+ * leaderboard-before-v11.sqlite (from version 10), next to it. The update itself
  * is all-or-nothing, but if it ever did something wrong, this is the way back.
  * Made once per version, by one request (the others wait for it).
  */
@@ -296,8 +302,35 @@ function setUp(PDO $pdo): void
         CREATE TABLE IF NOT EXISTS admin_hits (
             ip TEXT NOT NULL,          -- keyed hash of the IP address
             t INTEGER NOT NULL
+        );
+        -- Events (the moderation page\'s Events tab): a message and a gift for
+        -- every player who opens the game between two dates (the server\'s own
+        -- dates, both included), once per player
+        CREATE TABLE IF NOT EXISTS events (
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,        -- for the moderation page only
+            starts TEXT NOT NULL,      -- YYYY-MM-DD
+            ends TEXT NOT NULL,        -- YYYY-MM-DD, included
+            message TEXT NOT NULL,
+            icon TEXT NOT NULL,        -- the popup\'s corner icon (EVENT_ICONS)
+            free_hints INTEGER NOT NULL,
+            rockets INTEGER NOT NULL,
+            created INTEGER NOT NULL,
+            deleted INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE IF NOT EXISTS event_claims (
+            event INTEGER NOT NULL,
+            player TEXT NOT NULL,      -- keyed hash of the player ID
+            t INTEGER NOT NULL,
+            PRIMARY KEY (event, player)
         );'
     );
+    // the first event: Christmas 2026 (only into an empty list, so deleting it sticks)
+    if ((int) $pdo->query('SELECT COUNT(*) FROM events')->fetchColumn() === 0) {
+        $pdo->prepare('INSERT INTO events (name, starts, ends, message, icon, free_hints, rockets, created)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute(['Christmas 2026', '2026-12-24', '2026-12-26', 'Happy Christmas from Danny', 'holly', 100, 10, time()]);
+    }
     // columns added after the first release
     $add = [
         'players' => ['total_stars' => 'INTEGER NOT NULL DEFAULT 0', 'levels_done' => 'INTEGER NOT NULL DEFAULT 0',
@@ -605,6 +638,30 @@ function globalStats(PDO $pdo, int $now): array
     return ['periods' => $out, 'themes' => $themes, 'at' => gmdate('c', $now)];
 }
 
+// ---------- events ----------
+// The corner icons an event's popup can have (drawn by the game, js/events.js)
+const EVENT_ICONS = ['holly', 'snowflake', 'star', 'heart', 'pumpkin', 'party', 'none'];
+const EVENT_MESSAGE_MAX = 200;
+const EVENT_HINTS_MAX = 1000;
+const EVENT_ROCKETS_MAX = 100;
+
+/** Today on the server's own clock and time zone (PHP's date.timezone), as YYYY-MM-DD. */
+function eventToday(): string
+{
+    return date('Y-m-d');
+}
+
+/** Events on `today` that `player` (a hashed ID) hasn't had yet, as the game shows them. */
+function activeEvents(PDO $pdo, string $player, string $today): array
+{
+    $q = $pdo->prepare('SELECT e.* FROM events e WHERE e.deleted = 0 AND e.starts <= ? AND e.ends >= ?
+                          AND NOT EXISTS (SELECT 1 FROM event_claims c WHERE c.event = e.id AND c.player = ?)
+                        ORDER BY e.starts, e.id');
+    $q->execute([$today, $today, $player]);
+    return array_map(fn($e) => ['id' => (int) $e['id'], 'message' => $e['message'], 'icon' => $e['icon'],
+        'freeHints' => (int) $e['free_hints'], 'rockets' => (int) $e['rockets']], $q->fetchAll());
+}
+
 /** CONFIG.STARS from js/config.js (the game's star rules), or null if it can't be read. */
 function starRules(): ?array
 {
@@ -717,7 +774,7 @@ $level = (string) ($in['level'] ?? '');
 $isLevel = preg_match('/^[1-9]\d{0,3}$/', $level) && (int) $level <= MAX_LEVEL;
 $isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1]);
 $action = $in['action'] ?? '';
-if (!in_array($action, ['stars', 'global'], true) && !$isLevel && !$isDaily) fail(400, 'Bad level.');
+if (!in_array($action, ['stars', 'global', 'events', 'claim'], true) && !$isLevel && !$isDaily) fail(400, 'Bad level.');
 // "day" (Today), "week" (This week) or "all" (All time, the default)
 $which = $in['period'] ?? 'all';
 if (!in_array($which, ['day', 'week', 'all'], true)) fail(400, 'Bad period.');
@@ -894,6 +951,39 @@ try {
         $count = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $where level = :level AND " . NOT_HIDDEN);
         $count->execute($args + [':level' => $level]);
         reply(200, ['top' => $top, 'mine' => $mine, 'players' => (int) $count->fetchColumn()]);
+    }
+
+    if ($action === 'events') {
+        reply(200, ['events' => activeEvents($pdo, $me, eventToday())]);
+    }
+
+    if ($action === 'claim') {
+        // Only for an event that's on (or ended in the last week, for a game
+        // that showed it offline and is sending this late), once per player.
+        $event = $in['event'] ?? null;
+        if (!is_int($event) || $event < 1) fail(400, 'Bad event.');
+        $now = time();
+        $q = $pdo->prepare('SELECT 1 FROM events WHERE id = ? AND deleted = 0 AND starts <= ? AND ends >= ?');
+        $q->execute([$event, eventToday(), date('Y-m-d', $now - 7 * 86400)]);
+        $on = $q->fetchColumn() !== false;
+        $q->closeCursor();
+        if (!$on) fail(404, 'No such event.');
+        $pdo->exec('BEGIN IMMEDIATE');
+        // the same guard against floods as scores
+        $ip = hashOf('ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
+        $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
+        $count = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ?');
+        $count->execute([$ip]);
+        $recent = (int) $count->fetchColumn();
+        $count->closeCursor();
+        if ($recent >= RATE_LIMIT) {
+            $pdo->exec('ROLLBACK');
+            fail(429, 'Too many at once — try again later.');
+        }
+        $pdo->prepare('INSERT INTO hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
+        $pdo->prepare('INSERT OR IGNORE INTO event_claims (event, player, t) VALUES (?, ?, ?)')->execute([$event, $me, $now]);
+        $pdo->exec('COMMIT');
+        reply(200, ['ok' => true]);
     }
 
     if ($action === 'global') {

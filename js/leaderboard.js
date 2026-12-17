@@ -128,6 +128,27 @@ export const Leaderboard = {
    * scores, perfect, hints, free_hints, tokens, theme } }, themes: { code:
    * scores }, at }. Rejects when offline or unreachable.
    */
+  /**
+   * Events on today (the server's date) this player hasn't had yet:
+   * [{ id, message, icon, freeHints, rockets }]. Rejects when offline or unreachable.
+   */
+  async events() {
+    if (!this.enabled) throw new Error('off');
+    if (navigator.onLine === false) throw new Error('offline');
+    const data = await call({ action: 'events' });
+    if (!Array.isArray(data.events)) throw new Error('bad reply');
+    return data.events;
+  },
+
+  /** Tell the server an event was shown (and its gift given), so it isn't sent again. */
+  async claimEvent(id) {
+    if (!this.enabled || navigator.onLine === false) return false;
+    return call({ action: 'claim', event: id }).then(
+      () => true,
+      () => false
+    );
+  },
+
   async global() {
     if (!this.enabled) throw new Error('off');
     if (navigator.onLine === false) throw new Error('offline');

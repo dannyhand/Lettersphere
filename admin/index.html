@@ -93,7 +93,9 @@
       .row:disabled {
         opacity: 1;
       }
-      input {
+      input,
+      select,
+      textarea {
         font: inherit;
         width: 100%;
         padding: 11px 12px;
@@ -255,6 +257,67 @@
         font-weight: 600;
         box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
       }
+      /* events */
+      .event-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .event-form h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .event-form label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .event-form .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .event-form textarea {
+        font: inherit;
+        resize: vertical;
+      }
+      .preview-pop {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 18px 44px 14px;
+        border-radius: 14px;
+        background: var(--bg);
+        text-align: center;
+      }
+      .preview-pop b {
+        font-size: 20px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      .preview-icon {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        font-size: 26px;
+      }
+      .preview-gift {
+        font-size: 40px;
+        filter: drop-shadow(0 0 8px gold);
+      }
+      .badge.green {
+        background: color-mix(in srgb, var(--ok) 16%, var(--card));
+        color: var(--ok);
+      }
+      .badge.grey {
+        background: var(--line);
+        color: var(--muted);
+      }
       [hidden] {
         display: none !important;
       }
@@ -289,6 +352,7 @@
             <button role="tab" data-tab="players" aria-selected="true">Players</button>
             <button role="tab" data-tab="rejected" aria-selected="false">Rejected</button>
             <button role="tab" data-tab="log" aria-selected="false">Log</button>
+            <button role="tab" data-tab="events" aria-selected="false">Events</button>
           </div>
 
           <div data-panel="players">
@@ -312,6 +376,65 @@
           <div data-panel="log" hidden>
             <div class="list" id="log"></div>
             <button class="more" id="log-more" hidden>Show more</button>
+          </div>
+
+          <div data-panel="events" hidden>
+            <p class="muted" style="margin-top: 0">
+              A message and a gift for every player who opens the game between two dates, once each (the
+              server's dates, both included). <span id="server-now"></span>
+            </p>
+            <button class="primary" id="event-new" style="margin-bottom: 10px">New event</button>
+            <form class="card event-form" id="event-form" hidden>
+              <h2 id="event-form-title">New event</h2>
+              <label
+                >Name <small class="muted">(only shown here)</small>
+                <input id="ev-name" maxlength="60" required placeholder="Christmas 2027" />
+              </label>
+              <div class="pair">
+                <label>Starts <input id="ev-starts" type="date" required /></label>
+                <label
+                  >Ends <small class="muted">(included)</small> <input id="ev-ends" type="date" required
+                /></label>
+              </div>
+              <label
+                >Message <small class="muted" id="ev-count"></small>
+                <textarea
+                  id="ev-message"
+                  rows="3"
+                  maxlength="200"
+                  required
+                  placeholder="Happy Christmas from Danny"
+                ></textarea>
+              </label>
+              <label
+                >Icon <small class="muted">(top-right corner of the popup)</small>
+                <select id="ev-icon"></select>
+              </label>
+              <div class="pair">
+                <label
+                  >Free hints <input id="ev-hints" type="number" min="0" max="1000" step="1" required
+                /></label>
+                <label
+                  >Rockets <input id="ev-rockets" type="number" min="0" max="100" step="1" required
+                /></label>
+              </div>
+              <div class="preview-pop" aria-label="Preview">
+                <span class="preview-icon" id="ev-preview-icon"></span>
+                <b id="ev-preview-message"></b>
+                <span class="preview-gift" id="ev-preview-gift">🎁</span>
+                <small id="ev-preview-reward"></small>
+              </div>
+              <p class="muted" id="ev-claims" style="margin: 0"></p>
+              <div class="actions">
+                <button type="button" id="ev-cancel">Cancel</button>
+                <button class="primary" type="submit">Save</button>
+                <button type="button" class="danger" id="ev-delete" style="grid-column: 1 / -1" hidden>
+                  Delete event
+                </button>
+              </div>
+              <p class="error" id="ev-error"></p>
+            </form>
+            <div class="list" id="events"></div>
           </div>
         </div>
 
@@ -449,6 +572,7 @@
           document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
           if (tab === 'rejected') loadRejected(true);
           if (tab === 'log') loadLog(true);
+          if (tab === 'events') loadEvents();
         })
       );
 
@@ -545,6 +669,146 @@
         }
       }
       $('log-more').addEventListener('click', () => loadLog(false));
+
+      // ---------- events ----------
+      // (an event's popup in the game: its icon in the corner, the message, a
+      // glowing gift; js/events.js draws the real icons, shown here as emoji)
+      const ICON_LOOK = {
+        holly: '🌿 Holly',
+        snowflake: '❄️ Snowflake',
+        star: '⭐ Star',
+        heart: '❤️ Heart',
+        pumpkin: '🎃 Pumpkin',
+        party: '🎉 Party',
+        none: 'No icon',
+      };
+      let events = [];
+      let editing = null; // the event being edited (null: a new one)
+      let serverToday = new Date().toISOString().slice(0, 10); // replaced by the server's
+      const reward = (e) =>
+        [e.freeHints ? count(e.freeHints, 'free hint') : '', e.rockets ? count(e.rockets, 'rocket') : '']
+          .filter(Boolean)
+          .join(' and ') || 'no gift';
+      const day = (d) =>
+        new Date(`${d}T12:00:00`).toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+      const dates = (e) => (e.starts === e.ends ? day(e.starts) : `${day(e.starts)} – ${day(e.ends)}`);
+
+      async function loadEvents() {
+        try {
+          const d = await call('events');
+          events = d.events;
+          const s = d.server;
+          serverToday = s.today;
+          $('server-now').textContent = `Server: ${day(s.today)}, ${s.time} (${s.zone}).`;
+          $('ev-icon').innerHTML = d.icons
+            .map((i) => `<option value="${esc(i)}">${esc(ICON_LOOK[i] || i)}</option>`)
+            .join('');
+          $('events').innerHTML = events.length
+            ? events
+                .map((e) => {
+                  const badge = {
+                    on: '<span class="badge green">on now</span>',
+                    upcoming: '<span class="badge">upcoming</span>',
+                    ended: '<span class="badge grey">ended</span>',
+                  }[e.state];
+                  return (
+                    `<button class="row" data-event="${e.id}"><b>${esc(e.name)}</b>${badge}` +
+                    `<small>${esc(dates(e))} · ${esc(ICON_LOOK[e.icon] || e.icon)} · ${esc(reward(e))}</small>` +
+                    `<small>“${esc(e.message)}” · given to ${count(e.claims, 'player')}</small></button>`
+                  );
+                })
+                .join('')
+            : '<p class="muted">No events yet.</p>';
+        } catch (err) {
+          if (err.message !== 'signed out')
+            $('events').innerHTML = `<p class="error">${esc(err.message)}</p>`;
+        }
+      }
+
+      function preview() {
+        const icon = $('ev-icon').value;
+        $('ev-preview-icon').textContent = icon === 'none' ? '' : (ICON_LOOK[icon] || '').split(' ')[0];
+        $('ev-preview-message').textContent = $('ev-message').value.trim() || 'Your message';
+        const r = reward({ freeHints: +$('ev-hints').value || 0, rockets: +$('ev-rockets').value || 0 });
+        $('ev-preview-gift').hidden = r === 'no gift';
+        $('ev-preview-reward').textContent = r === 'no gift' ? 'No gift: just the message' : `The gift: ${r}`;
+        $('ev-count').textContent = `(${$('ev-message').value.length}/200)`;
+      }
+      ['ev-message', 'ev-icon', 'ev-hints', 'ev-rockets'].forEach((id) =>
+        $(id).addEventListener('input', preview)
+      );
+
+      function editEvent(e) {
+        editing = e;
+        $('event-form-title').textContent = e ? `Edit “${e.name}”` : 'New event';
+        $('ev-name').value = e?.name ?? '';
+        $('ev-starts').value = e?.starts ?? serverToday;
+        $('ev-ends').value = e?.ends ?? serverToday;
+        $('ev-message').value = e?.message ?? '';
+        $('ev-icon').value = e?.icon ?? 'none';
+        $('ev-hints').value = e?.freeHints ?? 10;
+        $('ev-rockets').value = e?.rockets ?? 0;
+        $('ev-delete').hidden = !e;
+        $('ev-claims').textContent = e
+          ? `Given to ${count(e.claims, 'player')} so far. Players who already had it won't get it again, even if you change it.`
+          : '';
+        $('ev-error').textContent = '';
+        $('event-form').hidden = false;
+        $('event-new').hidden = true;
+        preview();
+        $('ev-name').focus();
+      }
+      function closeEventForm() {
+        $('event-form').hidden = true;
+        $('event-new').hidden = false;
+        editing = null;
+      }
+      $('event-new').addEventListener('click', () => editEvent(null));
+      $('ev-cancel').addEventListener('click', closeEventForm);
+      $('events').addEventListener('click', (ev) => {
+        const row = ev.target.closest('[data-event]');
+        if (row) editEvent(events.find((e) => e.id === +row.dataset.event) || null);
+      });
+
+      $('event-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        $('ev-error').textContent = '';
+        const event = {
+          name: $('ev-name').value,
+          starts: $('ev-starts').value,
+          ends: $('ev-ends').value,
+          message: $('ev-message').value,
+          icon: $('ev-icon').value,
+          freeHints: parseInt($('ev-hints').value, 10),
+          rockets: parseInt($('ev-rockets').value, 10),
+        };
+        if (editing) event.id = editing.id;
+        try {
+          await call('eventSave', { event });
+          toast(editing ? 'Event saved' : 'Event added');
+          closeEventForm();
+          loadEvents();
+        } catch (err) {
+          $('ev-error').textContent = err.message;
+        }
+      });
+
+      $('ev-delete').addEventListener('click', async () => {
+        if (!editing || !confirm(`Delete “${editing.name}”? Players who haven't had it yet won't get it.`))
+          return;
+        try {
+          await call('eventDelete', { id: editing.id });
+          toast('Event deleted');
+          closeEventForm();
+          loadEvents();
+        } catch (err) {
+          $('ev-error').textContent = err.message;
+        }
+      });
 
       // ---------- one player ----------
       let current = null;
