@@ -101,6 +101,12 @@ export class Board {
     }
   }
 
+  /** Rockets: squares (keys) that carry one, drawn like the light bulbs. */
+  setRockets(keys) {
+    this.el.querySelectorAll('.cell.rocket').forEach((c) => c.classList.remove('rocket'));
+    for (const key of keys) this.cells.get(key)?.el.classList.add('rocket');
+  }
+
   showWord(wi, animate = true) {
     Board.cellsOf(this.level.words[wi]).forEach((key, i) => this.show(key, 'word', i * 45, animate));
   }

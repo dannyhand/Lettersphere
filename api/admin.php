@@ -288,13 +288,18 @@ try {
             } else {
                 // their plays come out of Global Stats' day totals too
                 $q = $pdo->prepare("SELECT t / 86400 * 86400 AS day, COALESCE(theme, '') AS theme, COUNT(*) AS n,
-                                           SUM(first) AS b, SUM(hints) AS h, SUM(free_hints) AS f, SUM(token) AS k
+                                           SUM(first) AS b, SUM(hints) AS h, SUM(free_hints) AS f, SUM(token) AS k, SUM(free_hints_found) AS ff,
+                                           SUM(rockets_found) AS rf, SUM(rockets_bought) AS rb, SUM(rockets_used) AS ru
                                     FROM plays WHERE player = ? GROUP BY 1, 2");
                 $q->execute([$me]);
                 $less = $pdo->prepare('UPDATE play_days SET scores = scores - ?, beaten = beaten - ?, hints = hints - ?,
-                                         free_hints = free_hints - ?, tokens = tokens - ? WHERE day = ? AND theme = ?');
+                                         free_hints = free_hints - ?, tokens = tokens - ?, free_hints_found = free_hints_found - ?,
+                                         rockets_found = rockets_found - ?,
+                                         rockets_bought = rockets_bought - ?, rockets_used = rockets_used - ?
+                                         WHERE day = ? AND theme = ?');
                 foreach ($q->fetchAll() as $d) {
-                    $less->execute([$d['n'], $d['b'], $d['h'], $d['f'], $d['k'], $d['day'], $d['theme']]);
+                    $less->execute([$d['n'], $d['b'], $d['h'], $d['f'], $d['k'], $d['ff'], $d['rf'], $d['rb'], $d['ru'],
+                                    $d['day'], $d['theme']]);
                 }
                 $pdo->exec('DELETE FROM play_days WHERE scores <= 0');
                 foreach (['plays', 'rejected', 'players'] as $t) {

@@ -82,6 +82,11 @@ export const Leaderboard = {
       // (stars, then time, then hints), though only paid ones cost stars
       hints: (entry.hints || 0) + (entry.freeHints || 0),
       freeHints: entry.freeHints || 0, // the free ones among them (Global Stats counts them apart)
+      // rockets found, bought and used on this play (Global Stats); rockets used are among the hints
+      freeHintsFound: entry.freeHintsFound || 0, // earned on this play (bulbs, bonus points)
+      rocketsFound: entry.rocketsFound || 0,
+      rocketsBought: entry.rocketsBought || 0,
+      rocketsUsed: entry.rocketsUsed || 0,
       bonus: entry.bonus || 0,
       theme: themeCode(Shuffle.active()), // the theme on screen (Theme Shuffle's, if on); kept with the score, not shown
       // the Stars leaderboard: this device's stars and levels on the numbered levels

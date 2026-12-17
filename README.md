@@ -160,6 +160,29 @@ word.
   a second one on a different word. Finding one gives a free hint, once per
   bulb per level. If hints fill it in instead, there's no reward. Replays of a
   level that's already been won show no bulbs (its words were all found before).
+- **Rockets**: the button under the hint button launches one, showing the
+  first letter of half the level's words (words still missing it, chosen at
+  random). A rocket counts as a hint: 1 star off, and a hint on the leaderboard.
+  Some levels have a rocket on a square of one long word, on the same square
+  for every player (from the level key, so Daily Puzzles too), never on a
+  light-bulb square. Finding that word (not by hints) wins the rocket:
+
+  | Word length | Wheel letters | Levels with one |
+  | ----------- | ------------- | --------------- |
+  | 6           | 6             | 25%             |
+  | 7           | 7             | 33%             |
+  | 8           | 8             | 33%             |
+  | 9           | 9             | 33%             |
+  | 10          | 10 or more    | 33%             |
+  | 11          | 11–12         | 40%             |
+  | 12          | 12            | 50%             |
+
+  Each row is its own roll, so a big level can have more than one. On a first
+  play a rocket is won once, as soon as its word is found. On a replay the
+  rockets still show, and are won when the level is beaten again. With no
+  rockets, the button offers to trade 10 free hints for one
+  (`CONFIG.ROCKETS`, `CONFIG.ROCKET_PRICE`).
+
 - **Daily Puzzle calendar**: tap the "Daily puzzle" title or the calendar
   button under Restart to play any day from January 1st this year up to today
   (the arrows step a day at a time). Tap the title again to go back to today.
@@ -376,7 +399,10 @@ the leaderboards as soon as it's saved (when online).
   unique players, nameless players (still called "Player" and beat level 1
   for the first time in the period), levels beaten (first times only), scores submitted (replays
   too), 12-star levels (one per player per level), hints used (paid), free
-  hints used, tokens earned (first times on a token level) and the most popular
+  hints used, free hints found (light bulbs and bonus points; buying a rocket
+  doesn't count as using free hints), rockets found, bought and used (sent with each score, so they
+  count once the level is beaten; rockets used are among the paid hints),
+  tokens earned (first times on a token level) and the most popular
   theme. Below it, **Theme Stats** with its own switcher: every theme's share of
   the period's scores, with bars in its colour; switching slides the themes to
   their new places and grows or shrinks the bars. From the server's `plays`
@@ -683,7 +709,7 @@ for the rest of those 15 minutes. Only the page on the same site can call
   deletion), and saves arriving at the same moment wait their turn (tested
   with 8 at once, moderation deletions included).
 - **Before an update changes the tables**, the leaderboard copies itself to
-  `/var/lib/lettersphere/leaderboard-before-v8.sqlite` (the number is the new
+  `/var/lib/lettersphere/leaderboard-before-v9.sqlite` (the number is the new
   version) and then updates in one step. If an update ever went wrong, stop
   Apache and copy that file back over `leaderboard.sqlite` (deleting the
   `-wal` and `-shm` files), as in the restore steps below. Once the new version

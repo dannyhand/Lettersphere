@@ -12,7 +12,8 @@ function numbers(saved, defaults) {
 }
 
 /** Light-bulb words that have paid out their free hint (once each, ever):
- *  "120" = level 120's first bulb, "120#2" its second. */
+ *  "120" = level 120's first bulb, "120#2" its second. Rockets found on a
+ *  first play are kept here too: "120#rocket8" (the one on an 8-letter word). */
 export const Bulbs = {
   claimed(levelKey) {
     return Store.get('bulbs', []).includes(String(levelKey));
@@ -46,7 +47,7 @@ export function playerId() {
 
 export const Wallet = {
   get() {
-    return numbers(Store.get('wallet', {}), { points: 0, freeHints: 0, earned: 0 });
+    return numbers(Store.get('wallet', {}), { points: 0, freeHints: 0, earned: 0, rockets: 0 });
   },
 
   /**
@@ -87,6 +88,31 @@ export const Wallet = {
     w.earned += per;
     Store.set('wallet', w);
     return per;
+  },
+
+  /** Rockets: one more (won on the board or bought). */
+  addRocket(n = 1) {
+    const w = this.get();
+    w.rockets += n;
+    Store.set('wallet', w);
+  },
+
+  useRocket() {
+    const w = this.get();
+    if (w.rockets <= 0) return false;
+    w.rockets--;
+    Store.set('wallet', w);
+    return true;
+  },
+
+  /** Trade `price` free hints for a rocket (only when none are left). Returns false if not enough. */
+  buyRocket(price) {
+    const w = this.get();
+    if (w.rockets > 0 || w.freeHints < price) return false;
+    w.freeHints -= price;
+    w.rockets += 1;
+    Store.set('wallet', w);
+    return true;
   },
 
   useFreeHint() {
@@ -145,6 +171,9 @@ const STAT_DEFAULTS = {
   levelsCompleted: 0,
   playMs: 0,
   shuffles: 0,
+  rocketsFound: 0, // on the board (first plays, and replays won)
+  rocketsBought: 0, // with free hints (not counted in freeHintsUsed)
+  rocketsUsed: 0, // also counted in hintsUsed
 };
 export const Stats = {
   get() {
