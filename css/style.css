@@ -3265,3 +3265,386 @@ body.left-handed .right-bottom {
     transparent 72%
   );
 }
+
+/* ---------- Help (js/help.js) ---------- */
+/* the menu's "?" in the top-right corner, like the pills under the title
+   (inside the menu column, so on a small screen it scrolls away with it) */
+.menu-wrap {
+  position: relative;
+}
+.menu-help {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+.menu-help:active {
+  transform: scale(0.95);
+}
+.menu-help svg {
+  width: 24px;
+  height: 24px;
+}
+/* short landscape: the buttons fill the right column to the top, so the "?"
+   goes in the empty corner above the logo (see the menu's short-landscape layout) */
+@media (min-aspect-ratio: 6/5) and (max-height: 600px) {
+  .menu-help {
+    right: auto;
+    left: 12px;
+  }
+}
+/* the play screen's "?" sits just left of Restart (the calendar stays under Restart)... */
+.restart-wrap {
+  gap: 0;
+}
+/* ...except on a Daily Puzzle on a phone, where its longer title fills the
+   top bar: there it's a chip in the stats row, on the second line with the
+   lock bubbles (a Daily Puzzle always has two, and up to 440px they already
+   wrap there, so it takes no room from the board) */
+.stat-help {
+  display: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.stat-help svg {
+  stroke-width: 2.8;
+  color: var(--text);
+}
+@media (max-width: 440px) {
+  .is-daily #btn-help-play {
+    display: none;
+  }
+  .is-daily .stat-help {
+    display: flex;
+  }
+}
+@media (max-width: 480px) {
+  /* the top bar's sides size to what they hold, so "‹ Menu" never runs into
+     the level arrows (the Daily Puzzle's longer title) */
+  .play-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+/* the narrowest phones (iPhone SE first generation): slimmer arrows and buttons
+   so "‹ Menu", the level, "?" and Restart all fit */
+@media (max-width: 340px) {
+  .play-topbar {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .play-topbar .back-btn {
+    padding-right: 2px;
+  }
+  .play-topbar .level-nav .icon-btn {
+    width: 30px;
+  }
+  .restart-wrap .icon-btn {
+    width: 36px;
+  }
+}
+/* ...and there the Daily Puzzle's longer title is a little smaller, with
+   slimmer arrows still */
+@media (max-width: 340px) {
+  .is-daily .level-nav .icon-btn {
+    width: 28px;
+  }
+  .is-daily .level-nav h2 {
+    min-width: 0;
+    font-size: 16px;
+  }
+}
+
+/* until Help has been opened once (settings.helpSeen), every "?" glows with a
+   slow pulse; with reduced motion, a steady glow instead */
+body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats) {
+  color: var(--accent);
+  animation: help-pulse 2.4s ease-in-out infinite;
+}
+@keyframes help-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent),
+      0 0 18px 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+:root.reduce-motion body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats) {
+  animation: none;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 14px 2px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+body.help-new #btn-help-play {
+  border-radius: 50%;
+}
+body.help-new .stat-help svg {
+  color: var(--accent);
+}
+
+/* the page: the whole screen on phones, a panel on big screens */
+.help-overlay {
+  z-index: 28; /* over everything but "Are you sure?" boxes */
+  padding: 0;
+  /* flex, not the overlays' grid: a grid column would grow to the chips' full width */
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+.help-sheet {
+  width: 100%;
+  max-width: 600px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  animation: help-in 0.22s ease-out both;
+}
+@keyframes help-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .help-overlay {
+    padding: 28px;
+  }
+  .help-sheet {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 0;
+    overflow: hidden;
+  }
+}
+.help-top {
+  flex: none;
+}
+/* topic chips: one row that scrolls sideways */
+.help-jump {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 14px 10px;
+  scrollbar-width: none;
+}
+.help-jump::-webkit-scrollbar {
+  display: none;
+}
+.help-chip {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 13px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.help-chip.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.help-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.help-section {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px 16px 14px;
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: 4px;
+}
+.help-section h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 800;
+}
+.help-section h4 {
+  margin: 16px 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.help-section h4 small {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.help-section h3 + h4 {
+  margin-top: 6px;
+}
+.help-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.45;
+}
+.help-list li::marker {
+  color: var(--accent);
+}
+.help-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.help-row > div > b {
+  display: block;
+}
+.help-row p {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* the icons: copies of the real buttons, squares and bubbles, smaller */
+.help-row > :first-child {
+  justify-self: center;
+}
+.help-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.help-btn.hint {
+  background: var(--accent-2);
+  color: #1c1c1c;
+}
+.help-btn.rocket {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.help-btn svg,
+.help-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.help-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+.help-stat {
+  min-width: 36px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+.help-stat svg {
+  width: 16px;
+  height: 16px;
+}
+.help-stat .star-solid {
+  color: var(--accent-2);
+}
+.help-lock {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+.help-row > .help-lock {
+  min-width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+.help-sq {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 22%;
+  display: grid;
+  place-items: center;
+  background: var(--cell-empty);
+  font-weight: 800;
+  font-size: 20px;
+}
+.help-sq.filled {
+  background: var(--cell-filled);
+  color: var(--cell-text);
+}
+.help-sq.hinted {
+  background: var(--bg);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.help-sq.bulb::after,
+.help-sq.rocket::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  opacity: 0.9;
+}
+.help-sq.bulb::after {
+  background: var(--accent-2);
+  -webkit-mask: var(--bulb-icon) center / contain no-repeat;
+  mask: var(--bulb-icon) center / contain no-repeat;
+}
+.help-sq.rocket::after {
+  background: var(--accent);
+  -webkit-mask: var(--rocket-icon) center / contain no-repeat;
+  mask: var(--rocket-icon) center / contain no-repeat;
+}
+/* High contrast: outlines, like everything else there */
+[data-theme='contrast'] .help-section,
+[data-theme='contrast'] .help-chip:not(.on),
+[data-theme='contrast'] .help-btn:not(.hint):not(.rocket),
+[data-theme='contrast'] .help-stat,
+[data-theme='contrast'] .help-row > .help-lock,
+[data-theme='contrast'] .help-sq:not(.filled):not(.hinted),
+[data-theme='contrast'] .menu-help {
+  border: 2px solid #ffffff;
+}

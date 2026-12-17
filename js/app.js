@@ -21,6 +21,7 @@ import { Motion } from './motion.js';
 import { Cloud } from './cloud.js';
 import { Reminder } from './reminder.js';
 import { Achievements, ACHIEVEMENTS } from './achievements.js';
+import { helpHtml } from './help.js';
 
 /** "1 token", "3 tokens", "1,200 stars". */
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
@@ -548,12 +549,18 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-  const open = ['confirm-overlay', 'def-overlay', 'bonus-overlay', 'cal-overlay', 'win-overlay'].find(
-    (id) => !$(id).hidden
-  );
+  const open = [
+    'confirm-overlay',
+    'help-overlay',
+    'def-overlay',
+    'bonus-overlay',
+    'cal-overlay',
+    'win-overlay',
+  ].find((id) => !$(id).hidden);
   if (e.key === 'Escape' && open) {
     e.preventDefault();
     if (open === 'confirm-overlay') $('confirm-no').click();
+    else if (open === 'help-overlay') closeHelp();
     else if (open === 'def-overlay') closeDefinitions();
     else if (open === 'bonus-overlay') $('bonus-overlay').hidden = true;
     else if (open === 'cal-overlay') closeCalendar();
@@ -564,6 +571,15 @@ document.addEventListener('keydown', (e) => {
     if (!$('btn-next').hidden && !$('btn-next').disabled) $('btn-next').click();
     return;
   }
+  // "?" opens Help (on a level: at "On this screen"; on the menu: at the top)
+  if (e.key === '?' && !open) {
+    const where = document.querySelector('.screen.active')?.dataset.screen;
+    if (where === 'play' || where === 'menu') {
+      e.preventDefault();
+      openHelp(where === 'play' ? 'screen' : null);
+      return;
+    }
+  }
   if (open || !document.querySelector('[data-screen="play"].active')) return;
   // Looking at a solved level (after "View"): Enter goes on to the next one.
   if (game.done && e.key === 'Enter' && !$('btn-nextlvl').disabled) {
@@ -573,6 +589,95 @@ document.addEventListener('keydown', (e) => {
   }
   if (game.handleKey(e.key)) e.preventDefault();
 });
+
+// ---------------- help ----------------
+// One page for the whole game (js/help.js), over whatever screen is showing:
+// the menu's "?" opens it at the top, the play screen's at "On this screen".
+// Over a level the timer stays stopped until it's closed.
+let helpFrom = null; // what had focus, to go back to on close
+function openHelp(section = null) {
+  if (!$('help-overlay').hidden) return;
+  const { jump, sections } = helpHtml({
+    mega: Unlocks.perkOn('megaRockets'),
+    lefty: Settings.get('leftHanded') === true,
+  });
+  $('help-jump').innerHTML = jump;
+  $('help-body').innerHTML = sections;
+  helpFrom = document.activeElement;
+  $('help-overlay').hidden = false;
+  if (Settings.get('helpSeen') !== true) {
+    Settings.set('helpSeen', true); // no more pulsing "?"
+    applyLayout();
+  }
+  if (document.querySelector('[data-screen="play"].active')) game.hold(true);
+  helpScroll(section, false);
+  $('help-close').focus({ preventScroll: true });
+}
+function closeHelp() {
+  if ($('help-overlay').hidden) return;
+  $('help-overlay').hidden = true;
+  game.hold(false);
+  helpFrom?.focus?.({ preventScroll: true });
+  helpFrom = null;
+}
+/** Scroll the page to a section (null: the top) and mark its jump chip. */
+function helpScroll(section, smooth = true) {
+  const body = $('help-body');
+  const target = section ? $(`help-${section}`) : null;
+  const top = target ? target.offsetTop - body.offsetTop : 0;
+  body.scrollTo({ top, behavior: smooth && !Motion.reduced ? 'smooth' : 'auto' });
+  markHelpChip(section || 'basics');
+}
+function markHelpChip(id) {
+  for (const c of $('help-jump').children) {
+    const on = c.dataset.helpJump === id;
+    c.classList.toggle('on', on);
+    if (on) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+}
+$('btn-help-menu').addEventListener('click', () => {
+  Sound.play('tap');
+  openHelp();
+});
+// (the top bar's, or on phones in portrait the one at the end of the stats row)
+for (const id of ['btn-help-play', 'btn-help-stats']) {
+  $(id).addEventListener('click', () => {
+    Sound.play('tap');
+    openHelp('screen');
+  });
+}
+$('help-close').addEventListener('click', () => {
+  Sound.play('tap');
+  closeHelp();
+});
+$('help-jump').addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-help-jump]');
+  if (!chip) return;
+  Sound.play('tap');
+  helpScroll(chip.dataset.helpJump);
+});
+// tapping the dimmed edge around the page (wide screens) closes it too
+$('help-overlay').addEventListener('click', (e) => {
+  if (e.target === $('help-overlay')) closeHelp();
+});
+// the jump chip follows the section being read
+$('help-body').addEventListener(
+  'scroll',
+  () => {
+    const body = $('help-body');
+    let current = 'basics';
+    for (const s of body.querySelectorAll('.help-section')) {
+      if (s.offsetTop - body.offsetTop <= body.scrollTop + 40) current = s.id.replace('help-', '');
+    }
+    // at the very bottom, the last section (it may be too short to reach the top)
+    if (body.scrollTop + body.clientHeight >= body.scrollHeight - 2) {
+      current = body.lastElementChild?.id.replace('help-', '') ?? current;
+    }
+    const on = $('help-jump').querySelector('.on')?.dataset.helpJump;
+    if (on !== current) markHelpChip(current);
+  },
+  { passive: true }
+);
 
 // ---------------- rockets ----------------
 // A replay's win card: rockets that turned out duds, each repairable for
@@ -680,6 +785,7 @@ function show(name) {
 window.addEventListener('hashchange', () => {
   // the browser's Back (or a link) while an "Are you sure?" box is open: that's a no
   if (!$('confirm-overlay').hidden) $('confirm-no').click();
+  closeHelp();
   show(location.hash.replace('#/', ''));
 });
 
@@ -2068,6 +2174,9 @@ $('opt-lefty').addEventListener('change', (e) => {
 function applyLayout() {
   document.body.classList.toggle('left-handed', Settings.get('leftHanded') === true);
   document.body.classList.toggle('big-letters', Settings.get('bigLetters') === true);
+  // the Help "?" buttons pulse until the player opens Help for the first time
+  // (remembered in settings, so backups, cloud saves and Reset keep it)
+  document.body.classList.toggle('help-new', Settings.get('helpSeen') !== true);
 }
 $('opt-big').addEventListener('change', (e) => {
   Settings.set('bigLetters', e.target.checked);
@@ -2428,6 +2537,7 @@ Levels.init()
 Native.onBack(async () => {
   // the top-most pop-up first (a definition can be open on top of the bonus list)
   if (!$('confirm-overlay').hidden) return $('confirm-no').click();
+  if (!$('help-overlay').hidden) return closeHelp();
   if (!$('def-overlay').hidden) return closeDefinitions();
   if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);
   if (!$('cal-overlay').hidden) return closeCalendar();

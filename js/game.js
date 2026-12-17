@@ -233,7 +233,7 @@ export class Game {
   }
 
   resume() {
-    if (!this.level || this.done || this.running) return;
+    if (!this.level || this.done || this.running || this.held) return;
     if (!this.state.clock) {
       this.updateTime(); // shows 0:00 until the first word
       return;
@@ -243,6 +243,17 @@ export class Game {
     clearInterval(this.tick);
     this.tick = setInterval(() => this.updateTime(), 250);
     this.updateTime();
+  }
+
+  /**
+   * Keep the timer stopped while something sits over the level (Help), even
+   * through switching apps and back; letting go starts it again if the level
+   * is on screen.
+   */
+  hold(on) {
+    this.held = !!on;
+    if (this.held) this.pause();
+    else if (this.visible) this.resume();
   }
 
   pause() {
