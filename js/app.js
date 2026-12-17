@@ -67,14 +67,15 @@ function toast(msg) {
 }
 
 /**
- * Ask yes or no: resolves true (yes) or false (Cancel). With `alt`, a second
- * choice between them, which resolves 'alt'.
+ * Ask yes or no: resolves true (yes) or false (Cancel, or `no`'s wording).
+ * With `alt`, a second choice between them, which resolves 'alt'.
  */
-function confirmBox(title, text, yes = 'Yes', alt = null) {
+function confirmBox(title, text, yes = 'Yes', alt = null, no = 'Cancel') {
   return new Promise((resolve) => {
     $('confirm-title').textContent = title;
     $('confirm-text').textContent = text;
     $('confirm-yes').textContent = yes;
+    $('confirm-no').textContent = no;
     $('confirm-alt').hidden = !alt;
     $('confirm-alt').textContent = alt || '';
     $('confirm-overlay').hidden = false;
@@ -102,6 +103,7 @@ const game = new Game({
   onComplete: unlockAfter,
   onLevelChange: updateNav,
   onDefine: showDefinitions,
+  onCarry: askCarry,
 });
 let lastPlayed = null; // the level number on the win screen
 
@@ -723,8 +725,9 @@ $('btn-rocket').addEventListener('click', async () => {
     return;
   }
   const price = CONFIG.ROCKET_PRICE;
-  if (!game.rocketTargets().length) {
-    toast("Every word's first letter is already showing");
+  const blocked = game.rocketBlocked();
+  if (blocked) {
+    if (blocked !== 'done') toast(blocked);
     return;
   }
   if (w.freeHints < price) {
@@ -742,6 +745,31 @@ $('btn-rocket').addEventListener('click', async () => {
   game.rocketBought();
   toast('🚀 Rocket ready — tap to launch it');
 });
+
+/**
+ * A fresh attempt at a level that brought back the letters rockets showed
+ * before (js/game.js start): each rocket counts as a hint again (a star), or
+ * trade CONFIG.ROCKET_CARRY_PRICE free hints per rocket to keep the stars.
+ */
+async function askCarry(rockets) {
+  const price = CONFIG.ROCKET_CARRY_PRICE * rockets;
+  const have = Wallet.get().freeHints;
+  const what = rockets > 1 ? `${rockets} rockets` : 'a rocket';
+  const stars = rockets > 1 ? `${rockets} stars` : '1 star';
+  if (have < price) {
+    game.settleCarry(false);
+    toast(`🚀 Letters from ${what} are back: −${stars}`);
+    return;
+  }
+  const ok = await confirmBox(
+    'Rocket letters are back',
+    `The first letters ${what} showed on this level are still here. They count as ${rockets > 1 ? 'hints' : 'a hint'}: −${stars}, unless you trade ${price} of your ${have} free hints.`,
+    `Trade ${price} free hints`,
+    null,
+    `Keep, −${stars}`
+  );
+  game.settleCarry(ok === true);
+}
 
 // ---------------- routing ----------------
 function go(name) {

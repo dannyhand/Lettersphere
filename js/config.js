@@ -105,6 +105,10 @@ export const CONFIG = {
   // (no rocket), which the win card offers to repair for ROCKET_REPAIR_PRICE free hints.
   ROCKET_DUD_CHANCE: 0.33,
   ROCKET_REPAIR_PRICE: 5,
+  // Letters a rocket showed stay on that level for good (restarts and replays
+  // too). Each later attempt counts each rocket as a hint (a star) again,
+  // unless the player trades this many free hints per rocket when it starts.
+  ROCKET_CARRY_PRICE: 5,
 
   // Longest player name (characters). Longer saved names (from before, or a
   // backup) are cut to this wherever they're shown or saved with a score.

@@ -138,11 +138,13 @@ export function helpHtml({ mega = false, lefty = false } = {}) {
 
     rockets: list([
       `A rocket shows the first letter of <b>${rocketReach}</b> still missing one. It counts as a hint: one star off.`,
+      'A second rocket on the same level shows <b>all</b> the first letters still hidden. Once every first letter shows, rockets can’t be used there.',
+      `The letters a rocket shows <b>stay on that level</b>, even after Restart or a replay. Each time you play it again they count as a hint again (a star per rocket), unless you trade <b>${C.ROCKET_CARRY_PRICE} free hints</b> per rocket when it starts.`,
       `Some levels have a rocket on a square of a long word (${minRocketLen} letters or more). Find that word yourself to win the rocket. Everyone gets the same rockets on the same squares.`,
       'On a replay, the rockets show again, and you win them when you beat the level.',
       `But a replay’s rocket has a ${pct(C.ROCKET_DUD_CHANCE)} chance of being a <b>dud</b>. The win card offers to repair it for <b>${C.ROCKET_REPAIR_PRICE} free hints</b>.`,
       `Out of rockets? Tap the button to trade <b>${C.ROCKET_PRICE} free hints</b> for one.`,
-      `The <b>${PERKS.megaRockets.name}</b> perk makes every rocket show the first letter of every word.`,
+      `The <b>${PERKS.megaRockets.name}</b> perk makes every rocket show the first letter of every word. After one, that level takes no more rockets.`,
     ]),
 
     daily: list([
