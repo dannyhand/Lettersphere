@@ -3127,12 +3127,14 @@ body.golden-letters .letter:not(.sel) {
   color: var(--accent-text);
 }
 /* none held: dimmed (a tap explains, or offers to trade free hints for one) */
-#btn-rocket.out {
+#btn-rocket.out,
+#btn-rocket.blocked {
   /* like Shuffle and Bonus, with a faded icon (works on every theme, High contrast too) */
   background: var(--surface);
   color: var(--muted);
 }
-#btn-rocket.out svg {
+#btn-rocket.out svg,
+#btn-rocket.blocked svg {
   opacity: 0.6;
 }
 .rocket-badge {

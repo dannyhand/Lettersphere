@@ -188,6 +188,20 @@ word.
   rockets, the button offers to trade 10 free hints for one
   (`CONFIG.ROCKETS`, `CONFIG.ROCKET_PRICE`).
 
+  The first rocket on a level shows half the words' first letters; once one
+  has been used there, the next shows all the first letters still hidden. Only
+  words whose first letter isn't showing yet (by a hint, a rocket or a crossing
+  word) are picked. A Mega Rocket is the last rocket a level takes (even with
+  the perk switched off afterwards), and no rocket can be used once every first
+  letter shows (the button dims, and buying is refused). What rockets showed
+  is kept per level for good (`rocketLetters`, in backups and cloud saves), so
+  Restart, a replay (from Level Select too) or a Daily Puzzle played again
+  brings the letters back. Each later attempt counts each rocket as a hint
+  again (a star), unless the player trades 5 free hints per rocket when it
+  starts (`CONFIG.ROCKET_CARRY_PRICE`; then it's a free hint, no star); with
+  too few free hints it just says the star is taken. The timer still waits for
+  the first word.
+
 - **Daily Puzzle calendar**: tap the "Daily puzzle" title or the calendar
   button under Restart to play any day from January 1st this year up to today
   (the arrows step a day at a time). Tap the title again to go back to today.

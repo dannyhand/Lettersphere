@@ -16,7 +16,7 @@ import { Scores, formatTime } from './scores.js';
 import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
-import { Wallet, BonusSeen, Found, Stats, Bulbs } from './progress.js';
+import { Wallet, BonusSeen, Found, Stats, Bulbs, RocketLetters } from './progress.js';
 import { Unlocks } from './unlocks.js';
 import { todayKey } from './daily.js';
 import { Achievements } from './achievements.js';
@@ -154,6 +154,10 @@ export class Game {
       if (!Number.isInteger(this.state[k]) || this.state[k] < 0) this.state[k] = 0;
     }
     if (!Array.isArray(this.state.rocketsPending)) this.state.rocketsPending = [];
+    const c = this.state.carry;
+    if (c !== undefined && !(c && typeof c === 'object' && Number.isInteger(c.rockets) && c.rockets > 0)) {
+      delete this.state.carry;
+    }
     // Saves from before v0.3.2 have no clock flag: their timer had already run.
     if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
     this.done = false;
@@ -175,6 +179,19 @@ export class Game {
     $('bonus-overlay').hidden = true;
     $('preview').className = 'preview';
 
+    // a fresh attempt at a level where rockets were used before: their letters
+    // come back (each rocket counts as a hint again unless traded: settleCarry)
+    const carried = RocketLetters.get(this.key);
+    if (carried && !saved) {
+      const squares = new Set(level.words.flatMap((w) => Board.cellsOf(w)));
+      const back = carried.cells.filter((k) => squares.has(k) && !this.state.hinted.includes(k));
+      if (back.length) {
+        this.state.hinted.push(...back);
+        // (`cells`: how many of the hinted squares came back, so they alone don't count as starting)
+        this.state.carry = { rockets: carried.used, settled: false, cells: back.length };
+      }
+    }
+
     this.board.load(level);
     this.wheel.setLetters(level.letters);
     this.state.hinted.forEach((k) => this.board.show(k, 'hint', 0, false));
@@ -189,6 +206,14 @@ export class Game {
     this.updateWallet();
     if (settled) this.ui.toast(settled > 1 ? `${settled} free hints earned!` : 'Free hint earned!');
     this.ui.onLevelChange?.(level);
+    // rocket letters brought back: once the level is on screen, a star each or a trade
+    if (this.state.carry && !this.state.carry.settled) {
+      const session = this.session;
+      setTimeout(() => {
+        if (this.session === session && !this.done && !this.state.carry.settled)
+          this.ui.onCarry?.(this.state.carry.rockets);
+      }, 350);
+    }
 
     // Word lists for this many letters. Gameplay doesn't wait for it; a bonus
     // word swiped before it finishes is checked once it arrives.
@@ -199,7 +224,9 @@ export class Game {
   isStarted() {
     if (!this.level || this.done) return false;
     const st = this.state;
-    return st.found.length > 0 || st.bonus.length > 0 || st.hinted.length > 0;
+    // (letters rockets showed on an earlier attempt don't count: nothing would be lost)
+    const carried = Number.isInteger(st.carry?.cells) ? st.carry.cells : 0;
+    return st.found.length > 0 || st.bonus.length > 0 || st.hinted.length > carried;
   }
 
   /**
@@ -337,6 +364,7 @@ export class Game {
     rb.hidden = w.rockets <= 0;
     rb.textContent = w.rockets;
     $('btn-rocket').classList.toggle('out', w.rockets <= 0);
+    this.updateRocketButton();
     $('btn-rocket').setAttribute(
       'aria-label',
       `Rocket (${w.rockets} held): show the first letter of ${Unlocks.perkOn('megaRockets') ? 'every word' : 'half the words'}`
@@ -554,6 +582,30 @@ export class Game {
     this.ui.toast('🚀 Rocket found!');
   }
 
+  /**
+   * Rocket letters brought back to a fresh attempt (start): each rocket counts
+   * as a hint again (a star off), or, with `trade`, as a free hint for
+   * CONFIG.ROCKET_CARRY_PRICE free hints each (no star). Asked once per attempt.
+   */
+  settleCarry(trade) {
+    const c = this.state.carry;
+    if (!c || c.settled || this.done) return;
+    c.settled = true;
+    if (trade && Wallet.spendFreeHints(CONFIG.ROCKET_CARRY_PRICE * c.rockets)) {
+      c.traded = true;
+      this.state.freeHints += c.rockets; // a hint on the leaderboard, but no star
+      Stats.bump('freeHintsUsed', c.rockets);
+    } else {
+      this.state.hints += c.rockets;
+      Stats.bump('hintsUsed', c.rockets);
+      this.bump('stat-hints');
+    }
+    this.updateStats();
+    this.updateTime();
+    this.updateWallet();
+    this.save();
+  }
+
   /** A rocket was bought (js/app.js) during this play: counted with the score. */
   rocketBought() {
     this.state.rocketsBought++;
@@ -567,32 +619,66 @@ export class Game {
    * missing it, chosen at random), or of every word with the Mega Rockets perk. Counts as a hint: one star, and a hint on
    * the leaderboard. Returns false if there's nothing to show or no rocket.
    */
-  /** Squares a rocket could show: the first squares of words not found yet that aren't showing. */
+  /**
+   * Words a rocket could help: not found yet, and their first letter not
+   * showing (a hint, another rocket or a crossing word may have shown it).
+   * Returns [{ wi, first }].
+   */
   rocketTargets() {
-    const open = [];
+    const out = [];
     this.level.words.forEach((w, wi) => {
       const first = Board.cellsOf(w)[0];
-      if (!this.state.found.includes(wi) && !this.board.isShown(first) && !open.includes(first))
-        open.push(first);
+      if (!this.state.found.includes(wi) && !this.board.isShown(first)) out.push({ wi, first });
     });
-    return open;
+    return out;
   }
 
+  /** Why no rocket can be used here right now (a message), or null if one can. */
+  rocketBlocked() {
+    if (this.done || !this.level) return 'done';
+    if (RocketLetters.get(this.key)?.mega) return 'A Mega Rocket was already used on this level';
+    if (!this.rocketTargets().length) return "Every word's first letter is already showing";
+    return null;
+  }
+
+  /** The Rocket button: dimmed while none are held or none can be used here. */
+  updateRocketButton() {
+    if (!this.level) return;
+    $('btn-rocket').classList.toggle('blocked', !!this.rocketBlocked());
+  }
+
+  /**
+   * Launch a rocket. The first one on a level shows the first letter of half
+   * the level's words; once one has been used there, the next shows all the
+   * ones left; a Mega Rocket shows them all at once (and is the last rocket
+   * that level takes). Only words whose first letter isn't showing are picked.
+   */
   launchRocket() {
-    if (this.done || !this.level) return false;
-    const open = this.rocketTargets();
-    if (!open.length) {
-      this.ui.toast("Every word's first letter is already showing");
+    const blocked = this.rocketBlocked();
+    if (blocked) {
+      if (blocked !== 'done') this.ui.toast(blocked);
       return false;
     }
+    const targets = this.rocketTargets();
     if (!Wallet.useRocket()) return false;
     const mega = Unlocks.perkOn('megaRockets');
-    const want = mega ? open.length : Math.ceil(this.level.words.length / 2);
-    for (let i = open.length - 1; i > 0; i--) {
+    const before = !!RocketLetters.get(this.key);
+    for (let i = targets.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [open[i], open[j]] = [open[j], open[i]];
+      [targets[i], targets[j]] = [targets[j], targets[i]];
     }
-    const keys = open.slice(0, want);
+    // every one left, or words in random order until half the level's words
+    // have their first letter (a square two words start on counts for both)
+    const want = mega || before ? Infinity : Math.ceil(this.level.words.length / 2);
+    const keys = [];
+    let covered = 0;
+    for (const t of targets) {
+      if (covered >= want) break;
+      if (keys.includes(t.first)) continue;
+      keys.push(t.first);
+      covered += targets.filter((x) => x.first === t.first).length;
+    }
+    RocketLetters.add(this.key, keys, mega);
     this.startClock(); // like a hint, it starts the clock
     this.state.hints++;
     this.state.rocketsUsed++;
@@ -694,6 +780,7 @@ export class Game {
   afterChange() {
     this.autoComplete();
     this.updateStats();
+    this.updateRocketButton();
     this.save();
     if (this.state.found.length === this.level.words.length) this.win();
   }

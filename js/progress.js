@@ -125,6 +125,15 @@ export const Wallet = {
     return true;
   },
 
+  /** Spend `n` free hints on something (not a hint). Returns false if there aren't enough. */
+  spendFreeHints(n) {
+    const w = this.get();
+    if (n <= 0 || w.freeHints < n) return false;
+    w.freeHints -= n;
+    Store.set('wallet', w);
+    return true;
+  },
+
   useFreeHint() {
     const w = this.get();
     if (w.freeHints <= 0) return false;
@@ -198,6 +207,32 @@ export const Stats = {
   },
 };
 
+// ---------------- rocket letters ----------------
+// What rockets have shown on each level, kept for good so a restart or a
+// replay brings the letters back: { [level key]: { cells: ['r,c', ...],
+// used: rockets launched there, mega: a Mega Rocket was one of them } }.
+// After a Mega Rocket no more rockets can be used on that level.
+export const RocketLetters = {
+  all() {
+    const v = Store.get('rocketLetters', {});
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  },
+  get(key) {
+    const r = this.all()[key];
+    if (!r || typeof r !== 'object' || !Array.isArray(r.cells)) return null;
+    const cells = r.cells.filter((k) => typeof k === 'string' && /^\d+,\d+$/.test(k));
+    const used = Number.isInteger(r.used) && r.used > 0 ? r.used : 0;
+    if (!cells.length || !used) return null;
+    return { cells, used, mega: r.mega === true };
+  },
+  add(key, cells, mega) {
+    const all = this.all();
+    const r = this.get(key) || { cells: [], used: 0, mega: false };
+    all[key] = { cells: [...new Set([...r.cells, ...cells])], used: r.used + 1, mega: r.mega || !!mega };
+    Store.set('rocketLetters', all);
+  },
+};
+
 // ---------------- backup ----------------
 export const BACKUP_KEYS = [
   'playerName',
@@ -215,6 +250,7 @@ export const BACKUP_KEYS = [
   'dailyBest',
   'themeTokens', // theme tokens earned and the themes unlocked with them
   'achievements', // when each was earned, and the win-time events some need
+  'rocketLetters', // first letters rockets showed, per level (they stay)
 ];
 
 export const Backup = {
