@@ -347,7 +347,7 @@ function unlockAfter(level) {
   updateNav(level);
 }
 
-function showWin({ level, entry, rank, prevBest }) {
+function showWin({ level, entry, rank, prevBest, rocketsWon = 0 }) {
   const n = level.level;
   lastPlayed = n;
   $('win-level').textContent = level.daily ? `Daily puzzle · ${level.daily}` : `Level ${n}`;
@@ -380,6 +380,9 @@ function showWin({ level, entry, rank, prevBest }) {
   $('win-token').classList.remove('spin');
   if (tokenNote) {
     notes.unshift('Special token earned! Spend it in Themes & Perks');
+  }
+  if (rocketsWon) {
+    notes.unshift(rocketsWon > 1 ? `🚀 ${rocketsWon} rockets won!` : '🚀 Rocket won!');
     tokenNote = 0;
   }
   lastShare = shareText(level.daily ? `daily-${level.daily}` : String(n), entry);
@@ -567,6 +570,33 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (game.handleKey(e.key)) e.preventDefault();
+});
+
+// ---------------- rockets ----------------
+// Tap: launch one (js/game.js launchRocket). None held: trade free hints for
+// one (CONFIG.ROCKET_PRICE), or say how to get one.
+$('btn-rocket').addEventListener('click', async () => {
+  if (game.done || !game.level) return;
+  const w = Wallet.get();
+  if (w.rockets > 0) {
+    game.launchRocket();
+    return;
+  }
+  const price = CONFIG.ROCKET_PRICE;
+  if (w.freeHints < price) {
+    toast(
+      `No rockets. Find one on the board, or trade ${price} free hints for one (you have ${w.freeHints})`
+    );
+    return;
+  }
+  const ok = await confirmBox(
+    'Buy a rocket?',
+    `Trade ${price} of your ${w.freeHints} free hints for a rocket. It shows the first letter of half the words, and counts as a hint (one star).`,
+    'Buy'
+  );
+  if (!ok || !Wallet.buyRocket(price)) return;
+  game.updateWallet();
+  toast('🚀 Rocket ready — tap to launch it');
 });
 
 // ---------------- routing ----------------
@@ -1197,6 +1227,7 @@ function renderStats() {
     ['Unique words', Found.set().size.toLocaleString(), 'in the Dictionary'],
     ['Hints used', st.hintsUsed, ''],
     ['Free hints used', st.freeHintsUsed, `${wal.earned} earned`],
+    ['Rockets used', st.rocketsUsed, `${st.rocketsFound} found · ${wal.rockets} held`],
     [
       'Bonus points',
       showPoints(wal.points),

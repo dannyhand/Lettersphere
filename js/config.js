@@ -85,6 +85,23 @@ export const CONFIG = {
   // ...and puzzles with this many words or more have a second one.
   BULB2_MIN_WORDS: 9,
 
+  // Rockets (js/game.js): an item that shows the first letter of half the
+  // level's words, at the cost of a hint (one star, and a hint on the
+  // leaderboard). Some levels carry one on a square of a long word, the same
+  // square for everyone; finding that word wins it (on a replay, beating the
+  // level again does). [word length, % of levels, letters on the wheel: from, to]
+  ROCKETS: [
+    [6, 25, 6, 6],
+    [7, 33, 7, 7],
+    [8, 33, 8, 8],
+    [9, 33, 9, 9],
+    [10, 33, 10, 99],
+    [11, 40, 11, 12],
+    [12, 50, 12, 12],
+  ],
+  // With none left, a rocket costs this many free hints.
+  ROCKET_PRICE: 10,
+
   // Longest player name (characters). Longer saved names (from before, or a
   // backup) are cut to this wherever they're shown or saved with a score.
   MAX_NAME: 12,

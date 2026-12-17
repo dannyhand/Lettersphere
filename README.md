@@ -160,6 +160,29 @@ word.
   a second one on a different word. Finding one gives a free hint, once per
   bulb per level. If hints fill it in instead, there's no reward. Replays of a
   level that's already been won show no bulbs (its words were all found before).
+- **Rockets**: the button under the hint button launches one, showing the
+  first letter of half the level's words (words still missing it, chosen at
+  random). A rocket counts as a hint: 1 star off, and a hint on the leaderboard.
+  Some levels have a rocket on a square of one long word, on the same square
+  for every player (from the level key, so Daily Puzzles too), never on a
+  light-bulb square. Finding that word (not by hints) wins the rocket:
+
+  | Word length | Wheel letters | Levels with one |
+  | ----------- | ------------- | --------------- |
+  | 6           | 6             | 25%             |
+  | 7           | 7             | 33%             |
+  | 8           | 8             | 33%             |
+  | 9           | 9             | 33%             |
+  | 10          | 10 or more    | 33%             |
+  | 11          | 11–12         | 40%             |
+  | 12          | 12            | 50%             |
+
+  Each row is its own roll, so a big level can have more than one. On a first
+  play a rocket is won once, as soon as its word is found. On a replay the
+  rockets still show, and are won when the level is beaten again. With no
+  rockets, the button offers to trade 10 free hints for one
+  (`CONFIG.ROCKETS`, `CONFIG.ROCKET_PRICE`).
+
 - **Daily Puzzle calendar**: tap the "Daily puzzle" title or the calendar
   button under Restart to play any day from January 1st this year up to today
   (the arrows step a day at a time). Tap the title again to go back to today.

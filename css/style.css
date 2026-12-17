@@ -1615,7 +1615,7 @@ svg {
     padding: 4px 7px;
     font-size: 13px;
   }
-  /* all three round buttons in one column left of the wheel (saves width) */
+  /* all four round buttons in one column left of the wheel (saves width) */
   .controls {
     width: calc(var(--wheel) + var(--btn) + 3 * var(--btn-inset));
   }
@@ -1626,7 +1626,14 @@ svg {
   .right-top {
     right: auto;
     left: var(--btn-inset);
-    top: calc(50% - var(--btn) / 2 - 3px);
+    /* evenly spaced between Shuffle (6px from the top) and Bonus (22px from the bottom) */
+    top: calc(6px + (100% - 28px - var(--btn)) / 3);
+  }
+  .right-bottom {
+    right: auto;
+    left: var(--btn-inset);
+    bottom: auto;
+    top: calc(6px + (100% - 28px - var(--btn)) * 2 / 3);
   }
   .board-area {
     padding: 4px 6px;
@@ -1657,14 +1664,15 @@ body.left-handed .right-top {
     padding-left: env(safe-area-inset-left);
   }
 }
-/* short landscape: the three buttons in one column right of the wheel */
+/* short landscape: the four buttons in one column right of the wheel */
 @media (min-aspect-ratio: 6/5) and (max-height: 500px) {
   body.left-handed .wheel-area {
     justify-items: start;
     padding-right: 0;
     padding-left: var(--btn-inset);
   }
-  body.left-handed .right-top {
+  body.left-handed .right-top,
+  body.left-handed .right-bottom {
     left: auto;
     right: var(--btn-inset);
   }
@@ -3071,4 +3079,72 @@ body.golden-letters .letter:not(.sel) {
   height: 18px;
   margin: 0;
   accent-color: var(--accent);
+}
+
+/* ---------- Rockets (js/game.js) ---------- */
+.right-bottom {
+  right: var(--btn-inset);
+  bottom: 22px;
+}
+#btn-rocket {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+/* none held: dimmed (a tap explains, or offers to trade free hints for one) */
+#btn-rocket.out {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.rocket-badge {
+  background: var(--text);
+  color: var(--bg);
+}
+body.left-handed .right-bottom {
+  right: auto;
+  left: var(--btn-inset);
+}
+/* a rocket on its square, like the light bulbs (in the accent colour) */
+:root {
+  --rocket-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 5c-4.6 0-8.2 2.8-10.2 7.2l3 3C16.2 13.2 19 9.6 19 5zM16 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM8.8 12.4 5.4 12 3.8 14.6l4.1 1M11.6 15.2l.4 3.4-2.6 1.6-1-4.1M7.3 17.1c-1.1.6-2.1 1.9-2.6 3.3 1.4-.5 2.7-1.5 3.3-2.6'/%3E%3C/svg%3E");
+}
+.cell.rocket {
+  position: relative;
+}
+.cell.rocket::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  background: var(--accent);
+  -webkit-mask: var(--rocket-icon) center / contain no-repeat;
+  mask: var(--rocket-icon) center / contain no-repeat;
+  opacity: 0.9;
+  pointer-events: none;
+}
+/* once the square shows a letter: a small badge on its top-right corner */
+.cell.rocket.filled,
+.cell.rocket.hinted {
+  z-index: 1;
+}
+.cell.rocket.filled::before,
+.cell.rocket.hinted::before {
+  content: '';
+  position: absolute;
+  top: -16%;
+  right: -16%;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
+}
+.cell.rocket.filled::after,
+.cell.rocket.hinted::after {
+  inset: auto;
+  top: -9%;
+  right: -9%;
+  width: 30%;
+  height: 30%;
+  background: var(--accent-text);
+  opacity: 1;
 }
