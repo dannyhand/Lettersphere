@@ -1,0 +1,151 @@
+// Theme Shuffle (a perk, js/unlocks.js): a different theme every three levels,
+// locked themes included, and a different one each day for Daily Puzzles.
+//
+// - Levels 1-3 always get a starting theme: Midnight if Dark is in the pool,
+//   else Seaside if Light is, else Sage if Semi-dark is, else Neon.
+// - After that, blocks of three levels (4-6, 7-9, ...) go through the pool in
+//   a shuffled order, every theme once before any comes back, never the same
+//   theme twice in a row. The order depends only on the pool, so every player
+//   with the same groups picked sees the same theme on the same level.
+// - Daily Puzzles get a theme per day the same way (in their own order).
+// - The pool: the theme groups picked under the perk (Light, Semi-dark, Dark,
+//   Neon; all four at first). High contrast and Monochrome are never in it.
+//
+// The theme the player chose themselves (Settings 'theme') is left alone, so
+// turning the perk off goes back to it; choosing a theme turns the perk off.
+// What's shown follows where the player is (setContext): the level or daily
+// being played, otherwise the level Play continues from.
+
+import { THEMES } from './themes.js';
+import { Store, Settings } from './storage.js';
+import { Unlocks } from './unlocks.js';
+
+export const SHUFFLE_GROUPS = [
+  { id: 'light', label: 'Light' },
+  { id: 'semi', label: 'Semi-dark' },
+  { id: 'dark', label: 'Dark' },
+  { id: 'neon', label: 'Neon' },
+];
+const ALL = SHUFFLE_GROUPS.map((g) => g.id);
+
+/** A theme's group for the shuffle (null: never shuffled in). */
+const groupOf = (t) => (t.mode !== 'special' ? t.mode : t.id.startsWith('neon') ? 'neon' : null);
+
+/** Random numbers from a seed (the same seed, the same numbers, on every device). */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const hash = (s) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+};
+
+const decks = new Map(); // worked-out rounds of a deck: "pool|kind|round" -> theme ids
+
+/**
+ * Round `c` of a deck: the pool in a shuffled order. Its first theme is never
+ * the one just before it (the last of the round before, or `before`).
+ */
+function round(ids, kind, c, before) {
+  const key = `${ids.join(',')}|${kind}|${c}|${before}`;
+  if (decks.has(key)) return decks.get(key);
+  const r = seeded(hash(`${kind}|${c}|${ids.join(',')}`));
+  const order = [...ids];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const prev = c > 0 ? round(ids, kind, c - 1, before).at(-1) : before;
+  if (order.length > 1 && order[0] === prev) [order[0], order[1]] = [order[1], order[0]];
+  decks.set(key, order);
+  return order;
+}
+
+/** The i-th theme (from 0) of a deck that goes round and round. */
+const nth = (ids, kind, i, before = null) =>
+  round(ids, kind, Math.floor(i / ids.length), before)[i % ids.length];
+
+let context = null; // { level: n } or { daily: 'YYYY-MM-DD' } while one is being played
+
+export const Shuffle = {
+  /** Bought and switched on? */
+  get on() {
+    return Unlocks.perkOn('themeShuffle');
+  },
+
+  /** The groups picked (ids from SHUFFLE_GROUPS). */
+  groups() {
+    const g = Settings.get('shuffleGroups');
+    return Array.isArray(g) ? ALL.filter((id) => g.includes(id)) : [...ALL];
+  },
+
+  /** Pick or drop a group. Returns the groups now picked (empty: none left). */
+  setGroup(id, on) {
+    const now = new Set(this.groups());
+    if (on) now.add(id);
+    else now.delete(id);
+    const list = ALL.filter((g) => now.has(g));
+    Settings.set('shuffleGroups', list);
+    return list;
+  },
+
+  /** All four groups again (when the perk is bought). */
+  resetGroups() {
+    Settings.set('shuffleGroups', [...ALL]);
+  },
+
+  /** The themes in the pool, in THEMES order (so everyone's deck is the same). */
+  pool(groups = this.groups()) {
+    return THEMES.filter((t) => groups.includes(groupOf(t))).map((t) => t.id);
+  },
+
+  /** The theme for levels 1-3. */
+  first(groups = this.groups()) {
+    if (groups.includes('dark')) return 'midnight';
+    if (groups.includes('light')) return 'seaside';
+    if (groups.includes('semi')) return 'sage';
+    return 'neon';
+  },
+
+  /** The theme for level n (1, 2, 3...). */
+  forLevel(n, groups = this.groups()) {
+    const ids = this.pool(groups);
+    if (!ids.length) return null;
+    const block = Math.floor((Math.max(1, n) - 1) / 3);
+    const first = this.first(groups);
+    return block === 0 ? first : nth(ids, 'levels', block - 1, first);
+  },
+
+  /** The theme for a day's Daily Puzzle ('YYYY-MM-DD'). */
+  forDay(key, groups = this.groups()) {
+    const ids = this.pool(groups);
+    if (!ids.length) return null;
+    const day = Math.round((Date.parse(`${key}T00:00:00Z`) - Date.UTC(2026, 0, 1)) / 86400000);
+    if (!Number.isFinite(day)) return ids[0];
+    // (days before 2026 count back from the end of a long run of rounds)
+    return nth(ids, 'daily', ((day % (ids.length * 1000)) + ids.length * 1000) % (ids.length * 1000));
+  },
+
+  /** Where the player is: the level or daily being played, or null (the menu and other screens). */
+  setContext(c) {
+    context = c;
+  },
+
+  /** The theme to show (not counting a theme being tried in Themes & Perks). */
+  active() {
+    const chosen = Settings.get('theme');
+    if (!this.on) return chosen;
+    const t = context?.daily
+      ? this.forDay(context.daily)
+      : this.forLevel(context?.level ?? Store.get('currentLevel', 1));
+    return t || chosen;
+  },
+};

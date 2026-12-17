@@ -63,6 +63,7 @@ const SHELL = [
     'unlocks',
     'cloud',
     'reminder',
+    'shuffle',
     'achievements',
     'updates',
     'wheel',

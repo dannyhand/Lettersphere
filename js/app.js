@@ -3,6 +3,7 @@ import { CONFIG, starTiers, timeStars, challengeBump, showPoints } from './confi
 import { Store, Settings } from './storage.js';
 import { THEMES, MODES, applyTheme, getTheme, themeByCode, themeCode } from './themes.js';
 import { Unlocks, PERKS } from './unlocks.js';
+import { Shuffle, SHUFFLE_GROUPS } from './shuffle.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
@@ -329,7 +330,7 @@ let tokenNote = 0; // theme tokens just earned, for the win card
 function unlockAfter(level) {
   tokenNote = Unlocks.sync();
   // the background celebrates for a few seconds (if it's on and this theme has one)
-  const theme = getTheme(Settings.get('theme')).id;
+  const theme = getTheme(shownTheme()).id;
   if (Background.canCelebrate(theme)) {
     Background.celebrate(theme);
     // The Level Complete card (shown ~1 s in) and its dimmed backdrop stay
@@ -582,6 +583,10 @@ function show(name) {
     playLevel(Math.min(currentLevel(), Levels.total() || 1));
     return;
   }
+  // Theme Shuffle: the level (or day) being played picks the theme; elsewhere, the level Play continues from
+  const lv = name === 'play' ? game.level : null;
+  Shuffle.setContext(lv ? (lv.daily ? { daily: lv.daily } : { level: lv.level }) : null);
+  refreshTheme();
   document
     .querySelectorAll('.screen')
     .forEach((s) => s.classList.toggle('active', s.dataset.screen === name));
@@ -1573,6 +1578,8 @@ const PERK_ICONS = {
   luckyBulbs:
     '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 5a5.5 5.5 0 0 0-3.2 10c.5.4.9 1.1.9 1.8V17h4.6v-.2c0-.7.4-1.4.9-1.8A5.5 5.5 0 0 0 12 5z"/><path d="M19 2.5v3M17.5 4h3M4.5 4v2.4M3.3 5.2h2.4"/></svg>',
   goldenLetters: '<svg viewBox="0 0 24 24"><path d="M5 20L12 4l7 16M8 14h8"/></svg>',
+  themeShuffle:
+    '<svg viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8C14.3 16.1 15.5 17 17.5 17H21M3 17h3.5c1.5 0 2.5-.5 3.4-1.5M14 8.5c.9-1 1.9-1.5 3.5-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
   neonEverywhere:
     '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="5"/><path d="M12 2.5v2M4.5 4.5l1.4 1.4M19.5 4.5l-1.4 1.4M12 21.5v-2"/></svg>',
 };
@@ -1595,7 +1602,7 @@ $('btn-refund').addEventListener('click', async () => {
   previewWinEffect(null); // a locked theme being tried: stop its pending effect
   const back = Unlocks.refundAll(answer === 'alt' ? ['streakShield'] : []);
   if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
-  applyTheme(Settings.get('theme'));
+  applyTheme(shownTheme());
   drawBackground();
   applyPerks();
   renderThemes();
@@ -1687,6 +1694,11 @@ function renderOptions() {
 
 function chooseTheme(id) {
   previewing = null;
+  // choosing a theme ends Theme Shuffle (it's then the player's theme)
+  if (Shuffle.on) {
+    Unlocks.setPerk('themeShuffle', false);
+    toast('Theme Shuffle turned off');
+  }
   Settings.set('theme', id);
   applyTheme(id);
   drawBackground();
@@ -1732,8 +1744,14 @@ function renderTokens() {
       box.addEventListener('change', () => {
         Unlocks.setPerk(id, box.checked);
         applyPerks();
+        if (id === 'themeShuffle') {
+          // on: the current level's theme straight away; off: back to the player's own
+          refreshTheme();
+          renderThemes();
+        }
       });
       row.querySelector('.perk-cost').replaceWith(box);
+      if (id === 'themeShuffle' && Unlocks.perkOn(id)) row.appendChild(shuffleGroups());
     } else {
       const btn = document.createElement('button');
       btn.className = 'btn btn-primary';
@@ -1750,7 +1768,11 @@ function renderTokens() {
         );
         if (!ok || !Unlocks.buyPerk(id)) return;
         applyPerks();
-        renderTokens();
+        if (id === 'themeShuffle') {
+          Shuffle.resetGroups(); // all four groups to start with
+          refreshTheme();
+          renderThemes();
+        } else renderTokens();
         toast(`${perk.name} unlocked!`);
       });
       row.appendChild(btn);
@@ -1759,12 +1781,59 @@ function renderTokens() {
   }
 }
 
+/** Theme Shuffle's groups (Light, Semi-dark, Dark, Neon): which themes it picks from. */
+function shuffleGroups() {
+  const box = document.createElement('div');
+  box.className = 'shuffle-groups';
+  const picked = Shuffle.groups();
+  for (const g of SHUFFLE_GROUPS) {
+    const label = document.createElement('label');
+    label.className = 'chip-check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = picked.includes(g.id);
+    input.addEventListener('change', async () => {
+      const left = Shuffle.setGroup(g.id, input.checked);
+      if (!left.length) {
+        // none left: the perk goes back, tokens and all (or keep the last group)
+        const cost = PERKS.themeShuffle.cost;
+        const ok = await confirmBox(
+          'Turn off Theme Shuffle?',
+          `With no groups picked, Theme Shuffle is turned off and its ${plural(cost, 'token')} come back to you.`,
+          'Refund'
+        );
+        if (!ok) {
+          Shuffle.setGroup(g.id, true);
+          input.checked = true;
+          return;
+        }
+        Unlocks.refundPerk('themeShuffle');
+        Shuffle.resetGroups(); // all four again if it's bought again
+        toast(`Theme Shuffle refunded: ${plural(cost, 'token')} back`);
+      }
+      refreshTheme();
+      renderThemes();
+    });
+    label.append(input, document.createTextNode(g.label));
+    box.appendChild(label);
+  }
+  return box;
+}
+
 // Trying a locked theme: it's shown (with its win effect) but not saved; the
 // bar under its group unlocks it with a token or goes back. Leaving Themes & Perks,
 // or picking another theme, ends the preview.
 let previewing = null;
 /** The theme on screen: the one being tried, else the chosen one. */
-const shownTheme = () => previewing || Settings.get('theme');
+const shownTheme = () => previewing || Shuffle.active();
+
+/** Show the theme that belongs on screen now (Theme Shuffle), if it isn't already. */
+function refreshTheme() {
+  const id = getTheme(shownTheme()).id;
+  if (document.documentElement.dataset.theme === id) return;
+  applyTheme(id);
+  drawBackground();
+}
 
 function startPreview(t) {
   previewing = t.id;
@@ -1776,7 +1845,7 @@ function startPreview(t) {
 
 function endPreview() {
   previewing = null;
-  applyTheme(Settings.get('theme'));
+  applyTheme(shownTheme());
   drawBackground();
   previewWinEffect(null);
   if (document.querySelector('[data-screen="themes"].active')) renderThemes();
@@ -1860,7 +1929,7 @@ $('player-id').addEventListener('blur', (e) => {
     previewing = null;
     previewWinEffect(null); // stop a preview's pending effect
     if (!Unlocks.isUnlocked(Settings.get('theme'))) Settings.set('theme', 'midnight');
-    applyTheme(Settings.get('theme'));
+    applyTheme(shownTheme());
     drawBackground();
     renderOptions();
     applyPerks();
@@ -2242,7 +2311,7 @@ Achievements.check();
   const saved = Settings.get('theme');
   if (getTheme(saved).id !== saved || !Unlocks.isUnlocked(saved)) Settings.set('theme', 'midnight');
 }
-applyTheme(Settings.get('theme'));
+applyTheme(shownTheme()); // (Theme Shuffle: the current level's theme)
 drawBackground();
 applyPerks();
 if (bootTokens) {
