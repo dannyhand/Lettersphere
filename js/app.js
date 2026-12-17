@@ -583,6 +583,10 @@ $('btn-rocket').addEventListener('click', async () => {
     return;
   }
   const price = CONFIG.ROCKET_PRICE;
+  if (!game.rocketTargets().length) {
+    toast("Every word's first letter is already showing");
+    return;
+  }
   if (w.freeHints < price) {
     toast(
       `No rockets. Find one on the board, or trade ${price} free hints for one (you have ${w.freeHints})`
@@ -594,7 +598,7 @@ $('btn-rocket').addEventListener('click', async () => {
     `Trade ${price} of your ${w.freeHints} free hints for a rocket. It shows the first letter of half the words, and counts as a hint (one star).`,
     'Buy'
   );
-  if (!ok || !Wallet.buyRocket(price)) return;
+  if (!ok || game.done || !Wallet.buyRocket(price)) return;
   game.rocketBought();
   toast('🚀 Rocket ready — tap to launch it');
 });

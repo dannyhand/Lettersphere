@@ -144,9 +144,15 @@ export class Game {
       rocketsFound: 0,
       rocketsBought: 0,
       rocketsUsed: 0,
+      rocketsPending: [], // a replay: rockets whose words were found, paid when it's beaten
       ...saved,
       letters: level.letters,
     };
+    // (counts and lists that may be missing or damaged in an older or hand-edited save)
+    for (const k of ['freeHintsFound', 'rocketsFound', 'rocketsBought', 'rocketsUsed']) {
+      if (!Number.isInteger(this.state[k]) || this.state[k] < 0) this.state[k] = 0;
+    }
+    if (!Array.isArray(this.state.rocketsPending)) this.state.rocketsPending = [];
     // Saves from before v0.3.2 have no clock flag: their timer had already run.
     if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
     this.done = false;
@@ -210,6 +216,7 @@ export class Game {
     await this.start(level, key);
     this.state.freeHintsFound += freeHintsFound; // (plus any the restart settled)
     Object.assign(this.state, { rocketsFound, rocketsBought, rocketsUsed });
+    if (this.state.freeHintsFound || rocketsFound || rocketsBought || rocketsUsed) this.save(); // (kept if they leave now)
     if (this.visible) this.resume();
   }
 
@@ -496,11 +503,11 @@ export class Game {
       rockets.push({ cell: pool[mix(`rocketcell${len}`) % pool.length], wi, id: `${key}#rocket${len}` });
     }
     if (this.replay) {
-      // resumed mid-replay: words already found (not all by hints) still count
-      for (const rk of rockets) {
-        rk.won = this.state.found.includes(rk.wi) && cells[rk.wi].some((k) => !this.state.hinted.includes(k));
-      }
-      return rockets;
+      // (resumed mid-replay: the ones already won stay; ones hints filled in are gone)
+      const pending = this.state.rocketsPending;
+      return rockets
+        .filter((rk) => !this.state.found.includes(rk.wi) || pending.includes(rk.id))
+        .map((rk) => ({ ...rk, won: pending.includes(rk.id) }));
     }
     return rockets.filter((rk) => !Bulbs.claimed(rk.id) && !this.state.found.includes(rk.wi));
   }
@@ -514,6 +521,9 @@ export class Game {
     }
     if (this.replay) {
       rk.won = true; // paid out by win()
+      if (!this.state.rocketsPending.includes(rk.id)) this.state.rocketsPending.push(rk.id);
+      restart($('btn-rocket'), 'bump');
+      this.ui.toast('🚀 Rocket — yours when you finish the level');
       return;
     }
     this.rockets = this.rockets.filter((x) => x !== rk);
@@ -541,14 +551,20 @@ export class Game {
    * missing it, chosen at random). Counts as a hint: one star, and a hint on
    * the leaderboard. Returns false if there's nothing to show or no rocket.
    */
-  launchRocket() {
-    if (this.done || !this.level) return false;
+  /** Squares a rocket could show: the first squares of words not found yet that aren't showing. */
+  rocketTargets() {
     const open = [];
     this.level.words.forEach((w, wi) => {
       const first = Board.cellsOf(w)[0];
       if (!this.state.found.includes(wi) && !this.board.isShown(first) && !open.includes(first))
         open.push(first);
     });
+    return open;
+  }
+
+  launchRocket() {
+    if (this.done || !this.level) return false;
+    const open = this.rocketTargets();
     if (!open.length) {
       this.ui.toast("Every word's first letter is already showing");
       return false;
