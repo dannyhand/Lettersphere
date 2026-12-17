@@ -9,11 +9,12 @@
 //   without any address in the code. The Android app has no server of its own,
 //   so it calls CONFIG.LEADERBOARD_APP_URL.
 import { CONFIG } from './config.js';
-import { Store, Settings } from './storage.js';
+import { Store } from './storage.js';
 import { Native } from './native.js';
 import { playerId } from './progress.js';
 import { isNameBlocked } from './name-filter.js';
 import { themeCode } from './themes.js';
+import { Shuffle } from './shuffle.js';
 
 const URL_ = Native.isApp ? CONFIG.LEADERBOARD_APP_URL : 'api/leaderboard.php';
 
@@ -82,7 +83,7 @@ export const Leaderboard = {
       hints: (entry.hints || 0) + (entry.freeHints || 0),
       freeHints: entry.freeHints || 0, // the free ones among them (Global Stats counts them apart)
       bonus: entry.bonus || 0,
-      theme: themeCode(Settings.get('theme')), // kept with the score, not shown
+      theme: themeCode(Shuffle.active()), // the theme on screen (Theme Shuffle's, if on); kept with the score, not shown
       // the Stars leaderboard: this device's stars and levels on the numbered levels
       ...(totals && { totalStars: totals.stars, levelsDone: totals.levels, highestLevel: totals.highest }),
     }).then(

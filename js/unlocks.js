@@ -4,7 +4,7 @@
 // 5, 10, 15, 20, ... 1500: 69 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each
-// 24 themes + 12 for the perks = 36 tokens, so earning all leaves spares.
+// 24 themes + 14 for the perks = 38 tokens, so earning all leaves spares.
 //
 // Saved under 'themeTokens' (its name from before perks) as
 //   { earned, unlocked: [theme ids], perks: [perk ids] }
@@ -74,6 +74,14 @@ export const PERKS = {
     about: "Every theme glows like the Neon themes, in the theme's own colours.",
     cost: 2,
     setting: 'neonEverywhere',
+  },
+  // js/shuffle.js (which theme when); js/app.js (shownTheme, the group switches)
+  themeShuffle: {
+    name: 'Theme Shuffle',
+    about:
+      'A different theme every three levels, and each day for Daily Puzzles, locked themes included. Choosing a theme turns it off.',
+    cost: 2,
+    setting: 'themeShuffle',
   },
 };
 
@@ -236,6 +244,22 @@ export const Unlocks = {
     }
     Settings.set(PERKS[id].setting, true); // on once bought
     return true;
+  },
+
+  /** Give one perk back (its tokens return), e.g. Theme Shuffle with no groups left. */
+  refundPerk(id) {
+    if (!this.ownsPerk(id) || this.packOwned()) return 0;
+    if (this.debug && debugPerks().includes(id)) {
+      Store.set(
+        'themeDebugPerks',
+        debugPerks().filter((p) => p !== id)
+      );
+    } else {
+      const s = load();
+      Store.set('themeTokens', { ...s, perks: s.perks.filter((p) => p !== id) });
+    }
+    Settings.set(PERKS[id].setting, false);
+    return PERKS[id].cost;
   },
 
   /** Owned and switched on? (on unless the player turned it off) */

@@ -92,7 +92,7 @@ export const CONFIG = {
   // Tokens (js/unlocks.js): one for completing each of these numbers of levels
   // (69 in all; they come quickly at first, at 3, 5, 10 and 15, and the short
   // 10-level steps reward reaching each hundred from 300 on). They unlock the
-  // extra themes (1 each) and perks: 24 + 12 = 36, so a player who earns them
+  // extra themes (1 each) and perks: 24 + 14 = 38, so a player who earns them
   // all has spares for now. Players who are already past a newly added number
   // get its token the next time the game starts (Unlocks.sync), and the
   // leaderboard notices the change by itself (syncTokenLevels).

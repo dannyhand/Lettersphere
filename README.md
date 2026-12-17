@@ -299,8 +299,18 @@ the leaderboards as soon as it's saved (when online).
   - **Neon Everywhere** (2): the Neon themes' glow (filled cells, picked
     letters, the wheel and its lines, titles, the Play and hint buttons) on
     any theme, in that theme's own colours (`body.neon-everywhere`).
+  - **Theme Shuffle** (2): a different theme every three levels (levels 1-3,
+    4-6, 7-9...), locked themes included, and a different one each day for
+    Daily Puzzles; every player gets the same theme on the same level. Under it,
+    Light, Semi-dark, Dark and Neon choose the pool (all at first; High contrast
+    and Monochrome are never in it). Levels 1-3 are Midnight, or Seaside, Sage or
+    Neon when Dark (then Light, Semi-dark) isn't picked. Replays show their own
+    level's theme; the menu and other screens show the theme of the level Play
+    continues from, and it changes when Next level starts a new block. Choosing a
+    theme turns it off; switching it off goes back to the player's own theme;
+    unpicking every group gives the perk back (tokens and all). `js/shuffle.js`.
 
-  24 themes + 12 for the perks = 36 tokens, so earning all of them leaves spares for now.
+  24 themes + 14 for the perks = 38 tokens, so earning all of them leaves spares for now.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).
