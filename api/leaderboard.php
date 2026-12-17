@@ -104,7 +104,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 function db(string $dir): PDO
 {
@@ -163,7 +163,7 @@ function syncTokenLevels(PDO $pdo, string $dir): void
 
 /**
  * Before an update changes the tables, a copy of the database as it was:
- * leaderboard-before-v9.sqlite (from version 8), next to it. The update itself
+ * leaderboard-before-v10.sqlite (from version 9), next to it. The update itself
  * is all-or-nothing, but if it ever did something wrong, this is the way back.
  * Made once per version, by one request (the others wait for it).
  */
@@ -309,9 +309,12 @@ function setUp(PDO $pdo): void
         'scores' => ['theme' => 'TEXT'], // color theme code ("10" = Midnight), not shown
         // Global Stats: free hints found, rockets found, bought and used on a play (v9; 0 before)
         'plays' => ['free_hints_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_bought' => 'INTEGER NOT NULL DEFAULT 0',
-                    'rockets_used' => 'INTEGER NOT NULL DEFAULT 0'],
+                    'rockets_used' => 'INTEGER NOT NULL DEFAULT 0',
+                    // Mega Rockets used, among the rockets used (v10)
+                    'mega_rockets_used' => 'INTEGER NOT NULL DEFAULT 0'],
         'play_days' => ['free_hints_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_bought' => 'INTEGER NOT NULL DEFAULT 0',
-                        'rockets_used' => 'INTEGER NOT NULL DEFAULT 0'],
+                        'rockets_used' => 'INTEGER NOT NULL DEFAULT 0',
+                        'mega_rockets_used' => 'INTEGER NOT NULL DEFAULT 0'],
     ];
     foreach ($add as $table => $columns) {
         $have = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');
@@ -567,6 +570,7 @@ function globalStats(PDO $pdo, int $now): array
                                    COALESCE(SUM(rockets_found), 0) AS rockets_found,
                                    COALESCE(SUM(rockets_bought), 0) AS rockets_bought,
                                    COALESCE(SUM(rockets_used), 0) AS rockets_used,
+                                   COALESCE(SUM(mega_rockets_used), 0) AS mega_rockets_used,
                                    COALESCE(SUM(tokens), 0) AS tokens FROM play_days WHERE day >= ?');
         $q->execute([$from]);
         $row = array_map('intval', $q->fetch());
@@ -744,6 +748,7 @@ try {
         $rFound = $int('rocketsFound', 0, 20) ?? 0;
         $rBought = $int('rocketsBought', 0, 500) ?? 0;
         $rUsed = $int('rocketsUsed', 0, 500) ?? 0;
+        $rMega = min($int('megaRocketsUsed', 0, 500) ?? 0, $rUsed); // among the rockets used
         $bonus = $int('bonus', 0, 2000);
         if ($stars === null || $timeMs === null || $hints === null || $bonus === null) fail(400, 'Bad score.');
         $why = implausible($level, $stars, $timeMs);
@@ -810,21 +815,23 @@ try {
         $q->closeCursor();
         $token = $first && $isLevel && in_array((int) $level, tokenLevels(), true);
         $pdo->prepare('INSERT INTO plays (t, level, player, stars, hints, free_hints, theme, first, token,
-                                          free_hints_found, rockets_found, rockets_bought, rockets_used)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                                          free_hints_found, rockets_found, rockets_bought, rockets_used, mega_rockets_used)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
             ->execute([$now, $level, $me, $stars, $hints - $free, $free, $theme, (int) $first, (int) $token,
-                       $fFound, $rFound, $rBought, $rUsed]);
+                       $fFound, $rFound, $rBought, $rUsed, $rMega]);
         $pdo->prepare('INSERT INTO play_days (day, theme, scores, beaten, hints, free_hints, tokens,
-                                              free_hints_found, rockets_found, rockets_bought, rockets_used)
-                       VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)
+                                              free_hints_found, rockets_found, rockets_bought, rockets_used,
+                                              mega_rockets_used)
+                       VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                        ON CONFLICT(day, theme) DO UPDATE SET scores = scores + 1, beaten = beaten + excluded.beaten,
                          hints = hints + excluded.hints, free_hints = free_hints + excluded.free_hints,
                          tokens = tokens + excluded.tokens,
                          free_hints_found = free_hints_found + excluded.free_hints_found, rockets_found = rockets_found + excluded.rockets_found,
                          rockets_bought = rockets_bought + excluded.rockets_bought,
-                         rockets_used = rockets_used + excluded.rockets_used')
+                         rockets_used = rockets_used + excluded.rockets_used,
+                         mega_rockets_used = mega_rockets_used + excluded.mega_rockets_used')
             ->execute([intdiv($now, 86400) * 86400, $theme ?? '', (int) $first, $hints - $free, $free, (int) $token,
-                       $fFound, $rFound, $rBought, $rUsed]);
+                       $fFound, $rFound, $rBought, $rUsed, $rMega]);
         // added the first time; replaced only by a better result
         $pdo->prepare('INSERT INTO scores (level, player, stars, time_ms, hints, bonus, created, theme)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)

@@ -174,6 +174,7 @@ const STAT_DEFAULTS = {
   rocketsFound: 0, // on the board (first plays, and replays won)
   rocketsBought: 0, // with free hints (not counted in freeHintsUsed)
   rocketsUsed: 0, // also counted in hintsUsed
+  megaRocketsUsed: 0, // among rocketsUsed: with the Mega Rockets perk on
 };
 export const Stats = {
   get() {

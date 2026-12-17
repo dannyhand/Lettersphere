@@ -595,7 +595,7 @@ $('btn-rocket').addEventListener('click', async () => {
   }
   const ok = await confirmBox(
     'Buy a rocket?',
-    `Trade ${price} of your ${w.freeHints} free hints for a rocket. It shows the first letter of half the words, and counts as a hint (one star).`,
+    `Trade ${price} of your ${w.freeHints} free hints for a rocket. It shows the first letter of ${Unlocks.perkOn('megaRockets') ? 'every word' : 'half the words'}, and counts as a hint (one star).`,
     'Buy'
   );
   if (!ok || game.done || !Wallet.buyRocket(price)) return;
@@ -1236,6 +1236,7 @@ function renderStats() {
     ['Rockets found', st.rocketsFound, `${wal.rockets} held`],
     ['Rockets bought', st.rocketsBought, `${CONFIG.ROCKET_PRICE} free hints each`],
     ['Rockets used', st.rocketsUsed, ''],
+    ['Mega Rockets used', st.megaRocketsUsed, 'with the perk on'],
     ['Tokens earned', Unlocks.earned(), `${Unlocks.tokens()} to spend`],
     [
       'Bonus points',
@@ -1352,6 +1353,7 @@ const GLOBAL_ROWS = [
   ['rockets_found', 'Rockets found'],
   ['rockets_bought', 'Rockets bought'],
   ['rockets_used', 'Rockets used'],
+  ['mega_rockets_used', 'Mega Rockets used'],
   ['tokens', 'Tokens earned'],
 ];
 const GLOBAL_PERIODS = [
@@ -1621,6 +1623,9 @@ const PERK_ICONS = {
   bonusFinder: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>',
   luckyBulbs:
     '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 5a5.5 5.5 0 0 0-3.2 10c.5.4.9 1.1.9 1.8V17h4.6v-.2c0-.7.4-1.4.9-1.8A5.5 5.5 0 0 0 12 5z"/><path d="M19 2.5v3M17.5 4h3M4.5 4v2.4M3.3 5.2h2.4"/></svg>',
+  // the Rocket button's rocket, with sparks
+  megaRockets:
+    '<svg viewBox="0 0 24 24"><path d="M19 5c-4.6 0-8.2 2.8-10.2 7.2l3 3C16.2 13.2 19 9.6 19 5zM16 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM8.8 12.4 5.4 12 3.8 14.6l4.1 1M11.6 15.2l.4 3.4-2.6 1.6-1-4.1M7.3 17.1c-1.1.6-2.1 1.9-2.6 3.3 1.4-.5 2.7-1.5 3.3-2.6"/><path d="M21.5 13.5v3M20 15h3M3 3.5v2.4M1.8 4.7h2.4"/></svg>',
   goldenLetters: '<svg viewBox="0 0 24 24"><path d="M5 20L12 4l7 16M8 14h8"/></svg>',
   themeShuffle:
     '<svg viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8C14.3 16.1 15.5 17 17.5 17H21M3 17h3.5c1.5 0 2.5-.5 3.4-1.5M14 8.5c.9-1 1.9-1.5 3.5-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',

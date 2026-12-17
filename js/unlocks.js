@@ -61,6 +61,13 @@ export const PERKS = {
     cost: 3,
     setting: 'luckyBulbs',
   },
+  // js/game.js (launchRocket)
+  megaRockets: {
+    name: 'Mega Rockets',
+    about: 'A rocket shows the first letter of every word, not just half of them.',
+    cost: 2,
+    setting: 'megaRockets',
+  },
   // css/style.css (body.golden-letters)
   goldenLetters: {
     name: 'Golden Letters',
