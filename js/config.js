@@ -86,7 +86,7 @@ export const CONFIG = {
   BULB2_MIN_WORDS: 9,
 
   // Rockets (js/game.js): an item that shows the first letter of half the
-  // level's words, at the cost of a hint (one star, and a hint on the
+  // level's words (every word, with the Mega Rockets perk), at the cost of a hint (one star, and a hint on the
   // leaderboard). Some levels carry one on a square of a long word, the same
   // square for everyone; finding that word wins it (on a replay, beating the
   // level again does). [word length, % of levels, letters on the wheel: from, to]

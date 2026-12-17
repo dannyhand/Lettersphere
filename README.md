@@ -162,7 +162,7 @@ word.
   level that's already been won show no bulbs (its words were all found before).
 - **Rockets**: the button under the hint button launches one, showing the
   first letter of half the level's words (words still missing it, chosen at
-  random). A rocket counts as a hint: 1 star off, and a hint on the leaderboard.
+  random), or of every word with the Mega Rockets perk. A rocket counts as a hint: 1 star off, and a hint on the leaderboard.
   Some levels have a rocket on a square of one long word, on the same square
   for every player (from the level key, so Daily Puzzles too), never on a
   light-bulb square. Finding that word (not by hints) wins the rocket:
@@ -318,6 +318,8 @@ the leaderboards as soon as it's saved (when online).
     the level still hides.
   - **Lucky Bulbs** (3): half of all levels (the same half every time, any
     size) get an extra light-bulb word.
+  - **Mega Rockets** (2): a rocket shows the first letter of every word still
+    missing it, not half of them (still one hint, one star).
   - **Golden Letters** (1): gold letters on the wheel.
   - **Neon Everywhere** (2): the Neon themes' glow (filled cells, picked
     letters, the wheel and its lines, titles, the Play and hint buttons) on
@@ -333,7 +335,7 @@ the leaderboards as soon as it's saved (when online).
     theme turns it off; switching it off goes back to the player's own theme;
     unpicking every group gives the perk back (tokens and all). `js/shuffle.js`.
 
-  24 themes + 14 for the perks = 38 tokens, so earning all of them leaves spares for now.
+  24 themes + 16 for the perks = 40 tokens, so earning all of them leaves spares for now.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).
@@ -400,7 +402,7 @@ the leaderboards as soon as it's saved (when online).
   for the first time in the period), levels beaten (first times only), scores submitted (replays
   too), 12-star levels (one per player per level), hints used (paid), free
   hints used, free hints found (light bulbs and bonus points; buying a rocket
-  doesn't count as using free hints), rockets found, bought and used (sent with each score, so they
+  doesn't count as using free hints), rockets found, bought and used, Mega Rockets used (sent with each score, so they
   count once the level is beaten; rockets used are among the paid hints),
   tokens earned (first times on a token level) and the most popular
   theme. Below it, **Theme Stats** with its own switcher: every theme's share of
@@ -709,7 +711,7 @@ for the rest of those 15 minutes. Only the page on the same site can call
   deletion), and saves arriving at the same moment wait their turn (tested
   with 8 at once, moderation deletions included).
 - **Before an update changes the tables**, the leaderboard copies itself to
-  `/var/lib/lettersphere/leaderboard-before-v9.sqlite` (the number is the new
+  `/var/lib/lettersphere/leaderboard-before-v10.sqlite` (the number is the new
   version) and then updates in one step. If an update ever went wrong, stop
   Apache and copy that file back over `leaderboard.sqlite` (deleting the
   `-wal` and `-shm` files), as in the restore steps below. Once the new version

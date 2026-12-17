@@ -144,12 +144,13 @@ export class Game {
       rocketsFound: 0,
       rocketsBought: 0,
       rocketsUsed: 0,
+      megaRocketsUsed: 0, // among rocketsUsed: with the Mega Rockets perk on
       rocketsPending: [], // a replay: rockets whose words were found, paid when it's beaten
       ...saved,
       letters: level.letters,
     };
     // (counts and lists that may be missing or damaged in an older or hand-edited save)
-    for (const k of ['freeHintsFound', 'rocketsFound', 'rocketsBought', 'rocketsUsed']) {
+    for (const k of ['freeHintsFound', 'rocketsFound', 'rocketsBought', 'rocketsUsed', 'megaRocketsUsed']) {
       if (!Number.isInteger(this.state[k]) || this.state[k] < 0) this.state[k] = 0;
     }
     if (!Array.isArray(this.state.rocketsPending)) this.state.rocketsPending = [];
@@ -212,10 +213,10 @@ export class Game {
     this.running = false; // stop without saving, so the old state isn't written back
     this.clearProgress();
     // free hints and rockets found, bought or used before the restart still count (they're kept or spent)
-    const { freeHintsFound, rocketsFound, rocketsBought, rocketsUsed } = this.state;
+    const { freeHintsFound, rocketsFound, rocketsBought, rocketsUsed, megaRocketsUsed } = this.state;
     await this.start(level, key);
     this.state.freeHintsFound += freeHintsFound; // (plus any the restart settled)
-    Object.assign(this.state, { rocketsFound, rocketsBought, rocketsUsed });
+    Object.assign(this.state, { rocketsFound, rocketsBought, rocketsUsed, megaRocketsUsed });
     if (this.state.freeHintsFound || rocketsFound || rocketsBought || rocketsUsed) this.save(); // (kept if they leave now)
     if (this.visible) this.resume();
   }
@@ -325,6 +326,10 @@ export class Game {
     rb.hidden = w.rockets <= 0;
     rb.textContent = w.rockets;
     $('btn-rocket').classList.toggle('out', w.rockets <= 0);
+    $('btn-rocket').setAttribute(
+      'aria-label',
+      `Rocket (${w.rockets} held): show the first letter of ${Unlocks.perkOn('megaRockets') ? 'every word' : 'half the words'}`
+    );
   }
 
   bump(id) {
@@ -548,7 +553,7 @@ export class Game {
 
   /**
    * Launch a rocket: the first letter of half the level's words (words still
-   * missing it, chosen at random). Counts as a hint: one star, and a hint on
+   * missing it, chosen at random), or of every word with the Mega Rockets perk. Counts as a hint: one star, and a hint on
    * the leaderboard. Returns false if there's nothing to show or no rocket.
    */
   /** Squares a rocket could show: the first squares of words not found yet that aren't showing. */
@@ -570,7 +575,8 @@ export class Game {
       return false;
     }
     if (!Wallet.useRocket()) return false;
-    const want = Math.ceil(this.level.words.length / 2);
+    const mega = Unlocks.perkOn('megaRockets');
+    const want = mega ? open.length : Math.ceil(this.level.words.length / 2);
     for (let i = open.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [open[i], open[j]] = [open[j], open[i]];
@@ -581,6 +587,10 @@ export class Game {
     this.state.rocketsUsed++;
     Stats.bump('hintsUsed');
     Stats.bump('rocketsUsed');
+    if (mega) {
+      this.state.megaRocketsUsed++;
+      Stats.bump('megaRocketsUsed');
+    }
     this.bump('stat-hints');
     keys.forEach((key, i) => {
       this.state.hinted.push(key);
@@ -817,6 +827,7 @@ export class Game {
       rocketsFound: this.state.rocketsFound + rocketsWon,
       rocketsBought: this.state.rocketsBought,
       rocketsUsed: this.state.rocketsUsed,
+      megaRocketsUsed: this.state.megaRocketsUsed,
     };
     const entry = {
       name: safeName(Store.get('playerName', '').slice(0, CONFIG.MAX_NAME)),
