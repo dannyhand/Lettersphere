@@ -571,12 +571,12 @@ document.addEventListener('keydown', (e) => {
     if (!$('btn-next').hidden && !$('btn-next').disabled) $('btn-next').click();
     return;
   }
-  // "?" opens Help (on a level: at "On this screen"; on the menu: at the top)
+  // "?" opens Help (at the top, Basics) on the menu or a level
   if (e.key === '?' && !open) {
     const where = document.querySelector('.screen.active')?.dataset.screen;
     if (where === 'play' || where === 'menu') {
       e.preventDefault();
-      openHelp(where === 'play' ? 'screen' : null);
+      openHelp();
       return;
     }
   }
@@ -592,7 +592,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---------------- help ----------------
 // One page for the whole game (js/help.js), over whatever screen is showing:
-// the menu's "?" opens it at the top, the play screen's at "On this screen".
+// every "?" opens it at the top (Basics).
 // Over a level the timer stays stopped until it's closed.
 let helpFrom = null; // what had focus, to go back to on close
 function openHelp(section = null) {
@@ -643,7 +643,7 @@ $('btn-help-menu').addEventListener('click', () => {
 for (const id of ['btn-help-play', 'btn-help-stats']) {
   $(id).addEventListener('click', () => {
     Sound.play('tap');
-    openHelp('screen');
+    openHelp();
   });
 }
 $('help-close').addEventListener('click', () => {
@@ -665,9 +665,11 @@ $('help-body').addEventListener(
   'scroll',
   () => {
     const body = $('help-body');
+    // the last section whose top has passed a reading line a little below the
+    // top (the space under the last card lets every section get there)
     let current = 'basics';
     for (const s of body.querySelectorAll('.help-section')) {
-      if (s.offsetTop - body.offsetTop <= body.scrollTop + 40) current = s.id.replace('help-', '');
+      if (s.offsetTop - body.offsetTop <= body.scrollTop + 80) current = s.id.replace('help-', '');
     }
     // at the very bottom, the last section (it may be too short to reach the top)
     if (body.scrollTop + body.clientHeight >= body.scrollHeight - 2) {

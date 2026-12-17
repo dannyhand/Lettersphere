@@ -1,5 +1,5 @@
-// Help: one page explaining the game, opened with the "?" on the main menu (at
-// the top) or on the play screen (at "On this screen"). js/app.js opens and
+// Help: one page explaining the game, opened at the top (Basics) with the "?"
+// on the main menu or the play screen. js/app.js opens and
 // closes it; this module only writes its contents.
 //
 // Prices, odds and thresholds come from CONFIG, so the page stays right when
@@ -11,7 +11,7 @@ import { PERKS } from './unlocks.js';
 /** Sections in page order: [id, label on the jump chips, title]. */
 export const HELP_SECTIONS = [
   ['basics', 'Basics', 'How to play'],
-  ['screen', 'On this screen', 'On this screen'],
+  ['screen', 'Game Board', 'Game Board'],
   ['stars', 'Stars', 'Stars'],
   ['free', 'Free hints', 'Free hints and bonus points'],
   ['bulbs', 'Light bulbs', 'Light bulbs'],
