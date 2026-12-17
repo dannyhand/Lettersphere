@@ -3473,7 +3473,10 @@ body.help-new .stat-help svg {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 16px 32px;
+  /* a third of a screen of space under the last card, so the last few sections
+     can scroll up far enough for their chips to light up in turn */
+  padding: 4px 16px 34vh; /* (for browsers without dvh) */
+  padding: 4px 16px 34dvh;
   display: flex;
   flex-direction: column;
   gap: 14px;

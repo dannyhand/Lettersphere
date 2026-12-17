@@ -251,12 +251,12 @@ the leaderboards as soon as it's saved (when online).
 
 ## Other pages
 
-- **Help** (`js/help.js`): one page explaining the game: how to play, **On this
-  screen** (every button, stat and board icon, with copies of their icons),
+- **Help** (`js/help.js`): one page explaining the game: how to play, **Game
+  Board** (every button, stat and board icon, with copies of their icons),
   stars, free hints and bonus points, light bulbs, rockets, the Daily Puzzle,
   tokens and perks, and the other pages. Opened with the **?** in the main
-  menu's top-right corner (at the top; top-left in short landscape) or on the
-  play screen (at "On this screen"): left of Restart, or on a Daily Puzzle on a
+  menu's top-right corner (top-left in short landscape) or on the play screen
+  (both open it at the top, Basics): left of Restart, or on a Daily Puzzle on a
   phone (440px wide or less, where its longer title fills the top bar) as a
   chip beside the lock bubbles, on the stats row's second line, which they
   already need there. Topic chips at the top jump to each section and follow along while
