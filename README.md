@@ -230,7 +230,8 @@ word). The definitions are **CC BY-SA 4.0** — see `data/definitions/LICENSE.md
 With a keyboard (laptop, Chromebook, tablet or phone with a keyboard, web and
 Android app): type letters to pick them off the wheel, **Enter** submits,
 **Backspace** deletes, **Esc** clears, **Space** shuffles. On the win card
-**Enter** goes to the next level; **Esc** closes pop-ups.
+**Enter** goes to the next level; **Esc** closes pop-ups. **?** opens Help (on the
+menu or a level).
 
 ## Player names
 
@@ -249,6 +250,21 @@ Python package). The leaderboard server runs the same check. A new name shows on
 the leaderboards as soon as it's saved (when online).
 
 ## Other pages
+
+- **Help** (`js/help.js`): one page explaining the game: how to play, **On this
+  screen** (every button, stat and board icon, with copies of their icons),
+  stars, free hints and bonus points, light bulbs, rockets, the Daily Puzzle,
+  tokens and perks, and the other pages. Opened with the **?** in the main
+  menu's top-right corner (at the top; top-left in short landscape) or on the
+  play screen (at "On this screen"): left of Restart, or on a Daily Puzzle on a
+  phone (440px wide or less, where its longer title fills the top bar) as a
+  chip beside the lock bubbles, on the stats row's second line, which they
+  already need there. Topic chips at the top jump to each section and follow along while
+  scrolling. It covers the whole screen on phones and is a panel on big
+  screens; over a level the timer stays stopped while it's open (even through
+  switching apps). Prices, odds and thresholds are read from `CONFIG`, and the
+  rocket and round-button wording follows Mega Rockets and the left-handed
+  layout. Closes with ×, Esc, the Android Back button or the browser's Back.
 
 - **Themes & Perks** (a page of its own, highlighted on the menu): the theme
   picker and the Special Tokens card.

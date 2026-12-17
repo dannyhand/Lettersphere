@@ -66,6 +66,12 @@
       <!-- ============ MAIN MENU ============ -->
       <section class="screen" data-screen="menu">
         <div class="menu-wrap">
+          <!-- Help (js/help.js), top right; inside the menu so it scrolls with it -->
+          <button class="menu-help" id="btn-help-menu" aria-label="Help" title="Help">
+            <svg viewBox="0 0 24 24">
+              <path d="M9.1 9.3a3 3 0 1 1 4.2 2.8c-.8.4-1.3 1-1.3 1.9v.6M12 18.2h.01" />
+            </svg>
+          </button>
           <div class="logo">
             <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true">
               <circle cx="50" cy="50" r="46" class="logo-ring" />
@@ -174,6 +180,12 @@
             </span>
           </div>
           <span class="restart-wrap">
+            <!-- Help (js/help.js), opened at "On this screen" -->
+            <button class="icon-btn" id="btn-help-play" aria-label="Help" title="Help">
+              <svg viewBox="0 0 24 24">
+                <path d="M9.1 9.3a3 3 0 1 1 4.2 2.8c-.8.4-1.3 1-1.3 1.9v.6M12 18.2h.01" />
+              </svg>
+            </button>
             <button class="icon-btn" id="btn-restart" aria-label="Restart level" title="Restart level">
               <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>
             </button>
@@ -210,6 +222,12 @@
           >
           <!-- lock bubbles: word lengths that don't count in this puzzle (filled by game.js) -->
           <span id="stat-locks" class="locks" hidden></span>
+          <!-- Help on phones in portrait, where the top bar has no room left (css: .stat-help) -->
+          <button class="stat stat-help" id="btn-help-stats" aria-label="Help" title="Help">
+            <svg viewBox="0 0 24 24">
+              <path d="M9.1 9.3a3 3 0 1 1 4.2 2.8c-.8.4-1.3 1-1.3 1.9v.6M12 18.2h.01" />
+            </svg>
+          </button>
         </div>
 
         <div class="board-area">
@@ -723,6 +741,27 @@
           <!-- a second choice, when a question has one (e.g. Refund but keep Streak Shield) -->
           <button class="btn btn-primary" id="confirm-alt" hidden></button>
           <button class="btn" id="confirm-no">Cancel</button>
+        </div>
+      </div>
+      <!-- Help: the menu's "?" opens it at the top, the play screen's at "On this screen" (js/help.js) -->
+      <div
+        class="overlay help-overlay"
+        id="help-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="help-title"
+        hidden
+      >
+        <div class="help-sheet">
+          <header class="topbar help-top">
+            <span class="topbar-spacer"></span>
+            <h2 id="help-title">Help</h2>
+            <button class="icon-btn" id="help-close" aria-label="Close help">
+              <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </header>
+          <nav class="help-jump" id="help-jump" aria-label="Help topics"></nav>
+          <div class="help-body" id="help-body"></div>
         </div>
       </div>
       <div id="toast" class="toast" aria-live="polite"></div>

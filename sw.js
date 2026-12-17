@@ -50,6 +50,7 @@ const SHELL = [
     'definitions',
     'dictionary',
     'game',
+    'help',
     'leaderboard',
     'levels',
     'motion',
