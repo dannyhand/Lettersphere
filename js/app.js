@@ -22,6 +22,7 @@ import { Cloud } from './cloud.js';
 import { Reminder } from './reminder.js';
 import { Achievements, ACHIEVEMENTS } from './achievements.js';
 import { helpHtml } from './help.js';
+import { Events } from './events.js';
 
 /** "1 token", "3 tokens", "1,200 stars". */
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
@@ -553,6 +554,7 @@ document.addEventListener('keydown', (e) => {
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   const open = [
     'confirm-overlay',
+    'event-overlay',
     'help-overlay',
     'def-overlay',
     'bonus-overlay',
@@ -562,6 +564,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && open) {
     e.preventDefault();
     if (open === 'confirm-overlay') $('confirm-no').click();
+    else if (open === 'event-overlay') Events.close();
     else if (open === 'help-overlay') closeHelp();
     else if (open === 'def-overlay') closeDefinitions();
     else if (open === 'bonus-overlay') $('bonus-overlay').hidden = true;
@@ -592,6 +595,22 @@ document.addEventListener('keydown', (e) => {
   if (game.handleKey(e.key)) e.preventDefault();
 });
 
+// ---------------- pop-ups over a level ----------------
+/** Help or an event's popup over a level keeps its timer stopped until both are closed. */
+function holdForPopups() {
+  const open = !$('help-overlay').hidden || !$('event-overlay').hidden;
+  if (!open) game.hold(false);
+  else if (document.querySelector('[data-screen="play"].active')) game.hold(true);
+}
+
+// ---------------- events ----------------
+// A message and a gift between two dates, set on the moderation page (js/events.js)
+Events.init({
+  toast,
+  hold: () => holdForPopups(),
+  changed: () => game.level && game.updateWallet(),
+});
+
 // ---------------- help ----------------
 // One page for the whole game (js/help.js), over whatever screen is showing:
 // every "?" opens it at the top (Basics).
@@ -611,14 +630,14 @@ function openHelp(section = null) {
     Settings.set('helpSeen', true); // no more pulsing "?"
     applyLayout();
   }
-  if (document.querySelector('[data-screen="play"].active')) game.hold(true);
+  holdForPopups();
   helpScroll(section, false);
   $('help-close').focus({ preventScroll: true });
 }
 function closeHelp() {
   if ($('help-overlay').hidden) return;
   $('help-overlay').hidden = true;
-  game.hold(false);
+  holdForPopups();
   helpFrom?.focus?.({ preventScroll: true });
   helpFrom = null;
 }
@@ -2556,6 +2575,7 @@ Levels.init()
   .then(() => {
     show(location.hash.replace('#/', '') || 'menu');
     Levels.prefetch(Math.min(currentLevel(), Levels.total()));
+    Events.check(); // a holiday message and gift, if one is on (the server's dates)
   })
   .catch(() => {
     // Offline or server error: still show the menu so options/scores work.
@@ -2567,6 +2587,7 @@ Levels.init()
 Native.onBack(async () => {
   // the top-most pop-up first (a definition can be open on top of the bonus list)
   if (!$('confirm-overlay').hidden) return $('confirm-no').click();
+  if (!$('event-overlay').hidden) return Events.close();
   if (!$('help-overlay').hidden) return closeHelp();
   if (!$('def-overlay').hidden) return closeDefinitions();
   if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);

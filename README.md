@@ -743,13 +743,42 @@ passwords from one address, or 20 from anywhere, in 15 minutes lock sign-in
 for the rest of those 15 minutes. Only the page on the same site can call
 `api/admin.php`.
 
+## Events (holidays and the like)
+
+A message and a gift for every player who opens the game between two dates,
+once each: set up on the moderation page's **Events** tab (a name for the list,
+start and end dates, the message, a corner icon — holly, snowflake, star,
+heart, pumpkin, party or none — and a gift of free hints and rockets, with a
+preview). The first one, **Christmas 2026** (December 24–26: "Happy Christmas
+from Danny" with holly, 100 free hints and 10 rockets), is added by the
+database update itself.
+
+- **Dates** are the server's own (PHP's `date.timezone`; the Events tab shows
+  the server's date, time and time zone), both included.
+- **The game** asks the server when it starts (and again on coming back after
+  half an hour away): `action: 'events'` in `api/leaderboard.php` sends the
+  events on today that this player ID hasn't had. The popup has the icon in
+  the top-right corner, the message, and a glowing gift; tapping the gift
+  opens it ("You got 100 free hints and 10 rockets!"), and closing it without
+  opening says what was added. Over a level the timer waits.
+- **Given before it shows:** the gift goes into the wallet and the event is
+  noted (`eventsSeen`, in backups and cloud saves) before the popup appears,
+  so closing the game or refreshing can't lose it, and it never shows twice.
+  The server is told (`action: 'claim'`, kept in `event_claims`), so the same
+  player ID on another device doesn't get it again; if that couldn't be sent,
+  it's sent the next time.
+- Editing an event doesn't give it again to players who already had it.
+  Deleting one stops it for everyone who hasn't (it's kept, marked deleted,
+  with its claims). Deleting a player on the Players tab removes their claims.
+  Adding, editing and deleting are on the Log tab. `js/events.js`.
+
 ## Keeping the databases safe (server)
 
 - **Every change is all-or-nothing** (one transaction per save, rename or
   deletion), and saves arriving at the same moment wait their turn (tested
   with 8 at once, moderation deletions included).
 - **Before an update changes the tables**, the leaderboard copies itself to
-  `/var/lib/lettersphere/leaderboard-before-v10.sqlite` (the number is the new
+  `/var/lib/lettersphere/leaderboard-before-v11.sqlite` (the number is the new
   version) and then updates in one step. If an update ever went wrong, stop
   Apache and copy that file back over `leaderboard.sqlite` (deleting the
   `-wal` and `-shm` files), as in the restore steps below. Once the new version

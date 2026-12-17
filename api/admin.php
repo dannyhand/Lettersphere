@@ -27,6 +27,11 @@
 //   { "action": "player", "ref": "<player>" }
 //   { "action": "rename" | "hide" | "unhide" | "deleteScores" | "deletePlayer", "ref": "<player>" }
 //   { "action": "rejected", "offset": 0 }   { "action": "log", "offset": 0 }
+//   { "action": "events" }  -> every event, with how many players have had it,
+//        and the server's date, time and time zone (events go by those)
+//   { "action": "eventSave", "event": { "id"?: 1, "name", "starts", "ends",
+//        "message", "icon", "freeHints", "rockets" } }  (no id: a new event)
+//   { "action": "eventDelete", "id": 1 }
 // "ref" is the player's hashed ID as the database keeps it (never the ID itself).
 
 declare(strict_types=1);
@@ -173,6 +178,12 @@ function findPlayer(PDO $pdo, $ref): array
     return $r;
 }
 
+/** Characters (not bytes) in a UTF-8 string, without needing mbstring. */
+function chars(string $s): int
+{
+    return (int) preg_match_all('/./su', $s);
+}
+
 function offset($v): int
 {
     return is_int($v) && $v >= 0 && $v <= 100000 ? $v : 0;
@@ -302,7 +313,7 @@ try {
                                     $d['day'], $d['theme']]);
                 }
                 $pdo->exec('DELETE FROM play_days WHERE scores <= 0');
-                foreach (['plays', 'rejected', 'players'] as $t) {
+                foreach (['plays', 'rejected', 'event_claims', 'players'] as $t) {
                     $pdo->prepare("DELETE FROM $t WHERE player = ?")->execute([$me]);
                 }
                 // the log keeps that it happened, not who it was
@@ -327,6 +338,74 @@ try {
             'ref' => $r['now_name'] !== null ? $r['player'] : null, 'nowName' => $r['now_name'], 'hidden' => (bool) $r['hidden']],
             array_slice($rows, 0, PAGE));
         reply(200, ['rejected' => $out, 'more' => count($rows) > PAGE]);
+    }
+
+    if ($action === 'events') {
+        $rows = $pdo->query('SELECT e.*, (SELECT COUNT(*) FROM event_claims c WHERE c.event = e.id) AS claims
+                             FROM events e WHERE e.deleted = 0 ORDER BY e.starts DESC, e.id DESC')->fetchAll();
+        $today = eventToday();
+        reply(200, [
+            'events' => array_map(fn($e) => ['id' => (int) $e['id'], 'name' => $e['name'], 'starts' => $e['starts'],
+                'ends' => $e['ends'], 'message' => $e['message'], 'icon' => $e['icon'],
+                'freeHints' => (int) $e['free_hints'], 'rockets' => (int) $e['rockets'], 'claims' => (int) $e['claims'],
+                'state' => $e['ends'] < $today ? 'ended' : ($e['starts'] > $today ? 'upcoming' : 'on')], $rows),
+            'icons' => EVENT_ICONS,
+            'server' => ['today' => $today, 'time' => date('H:i'), 'zone' => date_default_timezone_get()],
+            'limits' => ['message' => EVENT_MESSAGE_MAX, 'freeHints' => EVENT_HINTS_MAX, 'rockets' => EVENT_ROCKETS_MAX],
+        ]);
+    }
+
+    if ($action === 'eventSave') {
+        $e = $in['event'] ?? null;
+        if (!is_array($e)) fail(400, 'Bad event.');
+        $date = function ($v) {
+            return is_string($v) && preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $v, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $v : null;
+        };
+        $name = trim(preg_replace('/\s+/u', ' ', (string) ($e['name'] ?? '')));
+        $message = trim(str_replace("\r", '', (string) ($e['message'] ?? '')));
+        $message = preg_replace("/\n{3,}/", "\n\n", $message); // at most one empty line in a row
+        $starts = $date($e['starts'] ?? null);
+        $ends = $date($e['ends'] ?? null);
+        $icon = $e['icon'] ?? '';
+        $hints = $e['freeHints'] ?? null;
+        $rockets = $e['rockets'] ?? null;
+        if ($name === '' || chars($name) > 60) fail(400, 'Give it a name (60 characters at most).');
+        if (!$starts || !$ends) fail(400, 'Pick a start and an end date.');
+        if ($ends < $starts) fail(400, 'The end date is before the start date.');
+        if ($message === '' || chars($message) > EVENT_MESSAGE_MAX) fail(400, 'Write a message (' . EVENT_MESSAGE_MAX . ' characters at most).');
+        if (!in_array($icon, EVENT_ICONS, true)) fail(400, 'Pick an icon.');
+        if (!is_int($hints) || $hints < 0 || $hints > EVENT_HINTS_MAX) fail(400, 'Free hints: 0 to ' . EVENT_HINTS_MAX . '.');
+        if (!is_int($rockets) || $rockets < 0 || $rockets > EVENT_ROCKETS_MAX) fail(400, 'Rockets: 0 to ' . EVENT_ROCKETS_MAX . '.');
+        $what = "$starts to $ends: $hints free hints, $rockets rockets";
+        $id = $e['id'] ?? null;
+        if ($id === null) {
+            $pdo->prepare('INSERT INTO events (name, starts, ends, message, icon, free_hints, rockets, created)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([$name, $starts, $ends, $message, $icon, $hints, $rockets, $now]);
+            $id = (int) $pdo->lastInsertId();
+            logAction($pdo, 'add event', null, $name, $what);
+        } else {
+            if (!is_int($id)) fail(400, 'Bad event.');
+            $q = $pdo->prepare('UPDATE events SET name = ?, starts = ?, ends = ?, message = ?, icon = ?, free_hints = ?, rockets = ?
+                                WHERE id = ? AND deleted = 0');
+            $q->execute([$name, $starts, $ends, $message, $icon, $hints, $rockets, $id]);
+            if ($q->rowCount() === 0) fail(404, 'No such event (deleted?).');
+            logAction($pdo, 'edit event', null, $name, $what);
+        }
+        reply(200, ['ok' => true, 'id' => $id]);
+    }
+
+    if ($action === 'eventDelete') {
+        $id = $in['id'] ?? null;
+        if (!is_int($id)) fail(400, 'Bad event.');
+        $q = $pdo->prepare('SELECT name FROM events WHERE id = ? AND deleted = 0');
+        $q->execute([$id]);
+        $name = $q->fetchColumn();
+        $q->closeCursor();
+        if ($name === false) fail(404, 'No such event (deleted?).');
+        // kept (marked deleted) with its claims, so the log and Christmas's "only into an empty list" hold
+        $pdo->prepare('UPDATE events SET deleted = 1 WHERE id = ?')->execute([$id]);
+        logAction($pdo, 'delete event', null, $name);
+        reply(200, ['ok' => true]);
     }
 
     if ($action === 'log') {

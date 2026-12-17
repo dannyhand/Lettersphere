@@ -125,6 +125,14 @@ export const Wallet = {
     return true;
   },
 
+  /** An event's gift (js/events.js): free hints and rockets, not counted as earned in play. */
+  gift(freeHints, rockets) {
+    const w = this.get();
+    w.freeHints += Math.max(0, freeHints | 0);
+    w.rockets += Math.max(0, rockets | 0);
+    Store.set('wallet', w);
+  },
+
   /** Spend `n` free hints on something (not a hint). Returns false if there aren't enough. */
   spendFreeHints(n) {
     const w = this.get();
@@ -251,6 +259,7 @@ export const BACKUP_KEYS = [
   'themeTokens', // theme tokens earned and the themes unlocked with them
   'achievements', // when each was earned, and the win-time events some need
   'rocketLetters', // first letters rockets showed, per level (they stay)
+  'eventsSeen', // events (js/events.js) already shown and given
 ];
 
 export const Backup = {
