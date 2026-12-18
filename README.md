@@ -479,8 +479,7 @@ the leaderboards as soon as it's saved (when online).
   abbreviations/initialisms, misspellings, offensive-only words, proper nouns, prefixes and suffixes
 
 - **dropped:** sex and sexuality — any word whose meanings are mostly sexual
-  (intercourse, sexual acts, sexual orientation, genital anatomy, pornography,
-  prostitution) plus its forms, about 5,000
+  plus its forms, about 5,000
   words, listed in `tools/sexual-words.txt`. Words that also have ordinary
   meanings stay but their sexual meanings are left out of
   the definitions. Rules: `tools/sexual_filter.py`; exceptions:
@@ -488,26 +487,24 @@ the leaderboards as soon as it's saved (when online).
 
 - **dropped:** research-paper and specialist vocabulary — words whose every
   meaning is chemistry, pharmacology/drug names, medicine, anatomy, taxonomy,
-  mineralogy and similar (`aaptamine`, `abacavir`, `abanoquil`) — and obscure
-  regional/cultural terms (`abakwetha`), about 125,000 words, listed in
+  mineralogy and similar — and obscure
+  regional/cultural terms, about 125,000 words, listed in
   `tools/technical-words.txt`. Familiar words are never dropped (anything in
   SCOWL sizes 10–60, e.g. aspirin, virus, karma, kimono), nor words built from
   familiar parts (rock+slide, re+operation). A word whose only meaning is a bare
-  synonym follows that synonym (`aabomycin` = venturicidin, a compound).
+  synonym follows that synonym.
   Rules: `tools/technical_filter.py`.
 
 - **dropped:** names of letters, vowel marks and numerals from other writing
-  systems (`daad` = the Arabic letter ض, `kasra`, Hebrew `samekh`, Greek
-  `koppa`, Old English `wynn`) and numbers from other counting systems
-  (Cumbrian sheep counting `bumfit`, `dovera`). Same file and rules as
+  systems, and numbers from other counting systems. Same file and rules as
   above; familiar ones (alpha, beta, delta, sigma) stay.
 
-- **dropped:** rare/one-off words, dialect spellings and regional slang
-  (`goodo`, `prattie`), nonstandard forms (`beneficient`), and archaic
-  "-est/-eth" verb forms (`maintaineth`) — except core archaic words like
+- **dropped:** rare/one-off words, dialect spellings and regional slang,
+  nonstandard forms, and archaic
+  "-est/-eth" verb forms — except core archaic words like
   thou, hath, doth, art — about 23,000 words (`tools/usage-words.txt`).
   Rules: `tools/usage_filter.py`.
-- **bonus-only:** slang/joke words and trade jargon (`yeeter`, `colarino`) still
+- **bonus-only:** slang/joke words and trade jargon still
   count as bonus words but are never crossword answers (`tools/bonus-only.txt`;
   `check-levels.mjs` enforces it).
 
