@@ -787,14 +787,15 @@ export class Game {
 
   hint() {
     if (this.done) return;
-    const options = [];
+    // any hidden square of a word not found yet, at random (not first to last;
+    // a square two words share is counted once, so every square has the same chance)
+    const options = new Set();
     this.level.words.forEach((w, wi) => {
       if (this.state.found.includes(wi)) return;
-      const next = Board.cellsOf(w).find((k) => !this.board.isShown(k));
-      if (next) options.push(next);
+      for (const k of Board.cellsOf(w)) if (!this.board.isShown(k)) options.add(k);
     });
-    if (!options.length) return;
-    const key = options[Math.floor(Math.random() * options.length)];
+    if (!options.size) return;
+    const key = [...options][Math.floor(Math.random() * options.size)];
     this.startClock(); // using a hint counts as starting to play
 
     if (Wallet.useFreeHint()) {
