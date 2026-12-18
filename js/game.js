@@ -54,6 +54,7 @@ import { Unlocks } from './unlocks.js';
 import { Boosts } from './boosts.js';
 import { todayKey } from './daily.js';
 import { Achievements } from './achievements.js';
+import { tr, language } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const RING = 2 * Math.PI * 24; // bonus ring circumference (r=24)
@@ -77,9 +78,10 @@ function restart(el, cls) {
 
 /** "Daily puzzle" for today, "Daily Dec 3" for an earlier day. */
 function dailyLabel(key) {
-  if (key === todayKey()) return 'Daily puzzle';
+  if (key === todayKey()) return tr('play.dailyToday');
   const [y, m, d] = key.split('-').map(Number);
-  return `Daily ${new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+  const date = new Date(y, m - 1, d).toLocaleDateString(language(), { month: 'short', day: 'numeric' });
+  return tr('play.dailyOn', { date });
 }
 
 export class Game {
@@ -215,10 +217,12 @@ export class Game {
     const settled = Wallet.settle(this.pointsNeed, Unlocks.hintsPerEarn());
     this.state.freeHintsFound += settled;
 
-    $('play-level-label').textContent = level.daily ? dailyLabel(level.daily) : `Level ${level.level}`;
+    $('play-level-label').textContent = level.daily
+      ? dailyLabel(level.daily)
+      : tr('common.levelN', { n: level.level });
     $('play-level-label').classList.toggle('challenge', !!level.challenge);
     if (level.challenge && !saved && !Scores.forLevel(this.key).length) {
-      this.ui.toast(`Challenge level — ${level.letters.length} letters!`);
+      this.ui.toast(tr('play.challenge', { n: level.letters.length }));
     }
     $('win-overlay').hidden = true;
     $('bonus-overlay').hidden = true;
@@ -249,7 +253,7 @@ export class Game {
     this.board.setRockets(this.rockets.map((rk) => rk.cell));
     this.updateStats();
     this.updateWallet();
-    if (settled) this.ui.toast(settled > 1 ? `${settled} free hints earned!` : 'Free hint earned!');
+    if (settled) this.ui.toast(tr('play.freeHintsEarned', { n: settled }));
     this.ui.onLevelChange?.(level);
     // rocket letters brought back: once the level is on screen, a star each or a trade
     if (this.state.carry && !this.state.carry.settled) {
@@ -449,13 +453,13 @@ export class Game {
     for (const n of lengths) {
       const b = document.createElement('button');
       b.className = 'stat lock';
-      b.title = `${n}-letter words don't count in this puzzle`;
+      b.title = tr('play.lengthLocked', { n });
       b.innerHTML =
         '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
       const num = document.createElement('b');
       num.textContent = n;
       b.appendChild(num);
-      b.addEventListener('click', () => this.ui.toast(`${n}-letter words don't count in this puzzle`));
+      b.addEventListener('click', () => this.ui.toast(tr('play.lengthLocked', { n })));
       box.appendChild(b);
     }
     box.hidden = !lengths.length;
@@ -503,7 +507,7 @@ export class Game {
     this.updateRocketButton();
     $('btn-rocket').setAttribute(
       'aria-label',
-      `Rocket (${w.rockets} held): show the first letter of ${Unlocks.perkOn('megaRockets') ? 'every word' : 'half the words'}`
+      tr(Unlocks.perkOn('megaRockets') ? 'play.rocketLabelMega' : 'play.rocketLabel', { n: w.rockets })
     );
   }
 
@@ -563,7 +567,7 @@ export class Game {
       // Too short to be a word at all: ignore. A locked length: say so.
       if (word.length >= CONFIG.MIN_WORD_LENGTH) {
         this.flashPreview(raw, 'bad');
-        this.ui.toast(`${word.length}-letter words are locked here`);
+        this.ui.toast(tr('play.lengthLockedHere', { n: word.length }));
         buzz('bad');
         const locks = $('stat-locks');
         restart(locks, 'bump');
@@ -608,7 +612,7 @@ export class Game {
 
     if (this.state.bonus.includes(word)) {
       this.flashPreview(raw, 'dupe');
-      this.ui.toast('Already found');
+      this.ui.toast(tr('play.alreadyFound'));
       Sound.play('repeat');
       return;
     }
@@ -625,14 +629,14 @@ export class Game {
       const earned = Wallet.addPoint(this.pointsNeed, Unlocks.hintsPerEarn(), pts);
       this.state.freeHintsFound += earned;
       if (earned) {
-        this.ui.toast(earned > 1 ? `${earned} free hints earned!` : 'Free hint earned!');
+        this.ui.toast(tr('play.freeHintsEarned', { n: earned }));
         restart($('btn-hint'), 'pop-big');
       } else {
-        this.ui.toast(pts === 1 ? 'Bonus word +1' : `Bonus word +${pts === 0.25 ? '¼' : showPoints(pts)}`);
+        this.ui.toast(tr('play.bonusPlus', { pts: pts === 0.25 ? '¼' : showPoints(pts) }));
       }
       restart($('btn-bonus'), 'pop-big');
     } else {
-      this.ui.toast('Bonus word');
+      this.ui.toast(tr('play.bonusWord'));
     }
     this.updateStats();
     this.updateWallet();
@@ -721,7 +725,7 @@ export class Game {
       rk.won = true; // paid out by win()
       if (!this.state.rocketsPending.includes(rk.id)) this.state.rocketsPending.push(rk.id);
       restart($('btn-rocket'), 'bump');
-      this.ui.toast('🚀 Rocket — yours when you finish the level');
+      this.ui.toast(tr('play.rocketPending'));
       return;
     }
     this.rockets = this.rockets.filter((x) => x !== rk);
@@ -734,7 +738,7 @@ export class Game {
     this.updateWallet();
     restart($('btn-rocket'), 'bump');
     buzz('bonus');
-    this.ui.toast(n > 1 ? `🚀 Rocket found: ${n} rockets (event bonus)!` : '🚀 Rocket found!');
+    this.ui.toast(tr('play.rocketFound', { n }));
   }
 
   /**
@@ -791,8 +795,8 @@ export class Game {
   /** Why no rocket can be used here right now (a message), or null if one can. */
   rocketBlocked() {
     if (this.done || !this.level) return 'done';
-    if (RocketLetters.get(this.key, this.level)?.mega) return 'A Mega Rocket was already used on this level';
-    if (!this.rocketTargets().length) return "Every word's first letter is already showing";
+    if (RocketLetters.get(this.key, this.level)?.mega) return tr('play.megaUsed');
+    if (!this.rocketTargets().length) return tr('play.allFirstLetters');
     return null;
   }
 
@@ -918,7 +922,7 @@ export class Game {
     this.updateWallet();
     restart($('btn-hint'), 'bump');
     buzz('bonus');
-    this.ui.toast(got > 1 ? `💡 ${got} free hints!` : '💡 Free hint!');
+    this.ui.toast(tr('play.bulb', { n: got }));
   }
 
   /** Words whose every letter is showing (via crossings or hints) count as found. */
@@ -963,7 +967,7 @@ export class Game {
     if (Wallet.useFreeHint()) {
       this.state.freeHints++;
       Stats.bump('freeHintsUsed');
-      this.ui.toast('Free hint — no star lost');
+      this.ui.toast(tr('play.freeHintUsed'));
     } else {
       this.state.hints++;
       Stats.bump('hintsUsed');
@@ -1015,7 +1019,7 @@ export class Game {
     const list = $('bonus-list');
     list.innerHTML = '';
     if (!this.state.bonus.length) {
-      list.innerHTML = '<p class="muted small">None yet — any real word from these letters counts.</p>';
+      list.innerHTML = `<p class="muted small">${tr('bonus.noneYet')}</p>`;
     }
     for (const w of this.state.bonus.slice().sort()) {
       const c = document.createElement('span');
@@ -1027,10 +1031,10 @@ export class Game {
     const per = this.pointsNeed;
     const need = per - wal.points;
     $('bonus-points-text').textContent =
-      `${showPoints(wal.points)}/${per} points, ${showPoints(need)} more for a free hint` +
-      (this.replay ? ' (more on a puzzle you’ve already won)' : '') +
-      (wal.freeHints ? ` (${wal.freeHints} saved).` : '.') +
-      ' 3-letter words are worth ¼ point.';
+      tr('bonus.points', { have: showPoints(wal.points), per, need: showPoints(need) }) +
+      (this.replay ? tr('bonus.replayMore') : '') +
+      (wal.freeHints ? tr('bonus.saved', { n: wal.freeHints }) : '.') +
+      tr('bonus.quarter');
     $('bonus-overlay').hidden = false;
     this.showBonusLeft();
   }
@@ -1057,12 +1061,12 @@ export class Game {
     if (box.hidden) return;
     const { key, session } = this;
     if (this.bonusTotal?.key !== key) {
-      box.textContent = 'Counting bonus words…';
+      box.textContent = tr('bonus.counting');
       const all = await Dictionary.formable(this.level.letters, this.minLen);
       if (session !== this.session) return;
       // word lists that didn't download (offline) would make the count too low
       if (!Dictionary.ready(this.level.letters.length)) {
-        box.textContent = "Can't count bonus words until the word list has loaded.";
+        box.textContent = tr('bonus.cantCount');
         return;
       }
       this.bonusTotal = { key, words: all.filter((w) => !this.words.includes(w)) };
@@ -1070,11 +1074,7 @@ export class Game {
     const total = this.bonusTotal.words.length;
     const left = this.bonusTotal.words.filter((w) => !this.state.bonus.includes(w)).length;
     box.textContent =
-      total === 0
-        ? 'This level has no bonus words.'
-        : left === 0
-          ? 'You found every bonus word here!'
-          : `${left} bonus word${left === 1 ? '' : 's'} still hidden here.`;
+      total === 0 ? tr('bonus.noBonus') : left === 0 ? tr('bonus.allFound') : tr('bonus.left', { n: left });
   }
 
   /**

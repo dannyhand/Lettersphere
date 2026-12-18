@@ -11,12 +11,19 @@
 //   shadow-color  "r, g, b" used for soft shadows
 
 import { Native } from './native.js';
+import { tr } from './i18n.js';
 
-// Short builder so each theme fits in a few lines.
+// Short builder so each theme fits in a few lines. `name` is the English name:
+// the game shows theme.<id> from js/i18n/en-US.js (the same, or a
+// translation), and the server reads the English one from this file for the
+// moderation page (api/leaderboard.php premiumThemes), so keep it here too.
 function theme(id, name, mode, c) {
   return {
     id,
-    name,
+    englishName: name,
+    get name() {
+      return tr(`theme.${id}`);
+    },
     mode,
     // unlocked with a theme token (js/unlocks.js); free from the start otherwise
     premium: !!c.premium,
@@ -41,12 +48,13 @@ function theme(id, name, mode, c) {
   };
 }
 
-export const MODES = [
-  { id: 'light', label: 'Light' },
-  { id: 'semi', label: 'Semi-dark' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'special', label: 'Special' },
-];
+// The theme groups on Themes & Perks (labels: themes.mode.<id>)
+export const MODES = ['light', 'semi', 'dark', 'special'].map((id) => ({
+  id,
+  get label() {
+    return tr(`themes.mode.${id}`);
+  },
+}));
 
 export const THEMES = [
   // ---------------- light ----------------

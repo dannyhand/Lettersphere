@@ -14,6 +14,7 @@
 // hand-edited backup): it falls back to empty or zero.
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
+import { tr } from './i18n.js';
 
 // ---------------- bonus points -> free hints ----------------
 /** Only the keys of `defaults`, each a finite number (anything damaged reads as the default). */
@@ -364,7 +365,7 @@ export const Backup = {
     try {
       obj = JSON.parse(await file.text());
     } catch {
-      throw new Error("That file isn't a Lettersphere backup.");
+      throw new Error(tr('backup.notBackup'));
     }
     return this.check(obj);
   },
@@ -374,7 +375,7 @@ export const Backup = {
     // data must be a plain object (null or a list would wipe everything on import)
     const data = obj?.data;
     if (obj?.app !== 'lettersphere' || !data || typeof data !== 'object' || Array.isArray(data))
-      throw new Error("That file isn't a Lettersphere backup.");
+      throw new Error(tr('backup.notBackup'));
     return obj;
   },
 

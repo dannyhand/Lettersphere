@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="text-wait">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -67,7 +67,11 @@
       <section class="screen" data-screen="menu">
         <div class="menu-wrap">
           <!-- Help (js/help.js), top right; inside the menu so it scrolls with it -->
-          <button class="menu-help" id="btn-help-menu" aria-label="Help" title="Help">
+          <button
+            class="menu-help"
+            id="btn-help-menu"
+            data-i18n-attr="aria-label:common.help;title:common.help"
+          >
             <svg viewBox="0 0 24 24">
               <path d="M9.1 9.3a3 3 0 1 1 4.2 2.8c-.8.4-1.3 1-1.3 1.9v.6M12 18.2h.01" />
             </svg>
@@ -82,7 +86,7 @@
             </svg>
             <h1>Lettersphere</h1>
             <div class="menu-pills">
-              <button class="star-total" id="menu-stars" aria-label="Stars: open Scores">
+              <button class="star-total" id="menu-stars" data-i18n-attr="aria-label:menu.menuStars">
                 <svg class="star-solid" viewBox="0 0 24 24">
                   <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg
                 ><b>0</b>
@@ -92,7 +96,7 @@
                 class="star-total token-total"
                 id="menu-tokens"
                 data-nav="themes"
-                aria-label="Special tokens: open Themes &amp; Perks"
+                data-i18n-attr="aria-label:menu.menuTokens"
               >
                 <span class="menu-token"
                   ><svg viewBox="0 0 24 24">
@@ -108,28 +112,28 @@
 
           <nav class="menu">
             <button class="btn btn-primary btn-big" data-action="play">
-              <span>Play</span>
-              <small id="menu-level-label">Level 1</small>
+              <span data-i18n="menu.play"></span>
+              <small id="menu-level-label" data-i18n="common.level1"></small>
             </button>
             <div class="menu-pair">
-              <button class="btn" data-nav="levels">Level Select</button>
+              <button class="btn" data-nav="levels" data-i18n="menu.levelSelect"></button>
               <button class="btn" data-action="daily" id="menu-daily" hidden>
-                <span>Daily Puzzle</span>
+                <span data-i18n="menu.dailyPuzzle"></span>
                 <small id="menu-daily-label"></small>
               </button>
             </div>
             <button class="btn" data-nav="name" id="menu-player">
-              <span>Player Name</span>
-              <small id="menu-player-label">Player</small>
+              <span data-i18n="common.playerName"></span>
+              <small id="menu-player-label" data-i18n="common.player"></small>
             </button>
             <div class="menu-pair">
-              <button class="btn" data-nav="scores">Scores</button>
-              <button class="btn" data-nav="stats">Stats</button>
+              <button class="btn" data-nav="scores" data-i18n="common.scores"></button>
+              <button class="btn" data-nav="stats" data-i18n="common.stats"></button>
             </div>
-            <button class="btn btn-soft" data-nav="themes">Themes &amp; Perks</button>
+            <button class="btn btn-soft" data-nav="themes" data-i18n="common.themesPerks"></button>
             <div class="menu-pair">
-              <button class="btn" data-nav="dictionary">Dictionary</button>
-              <button class="btn" data-nav="options">Options</button>
+              <button class="btn" data-nav="dictionary" data-i18n="common.dictionary"></button>
+              <button class="btn" data-nav="options" data-i18n="common.options"></button>
             </div>
           </nav>
         </div>
@@ -138,24 +142,24 @@
       <!-- ============ PLAYER NAME ============ -->
       <section class="screen" data-screen="name">
         <header class="topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
-          <h2>Player Name</h2>
+          <h2 data-i18n="common.playerName"></h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page">
           <form id="name-form" class="card">
-            <label for="name-input" class="label">Name saved with your scores</label>
+            <label for="name-input" class="label" data-i18n="name.nameSavedWithYour"></label>
             <input
               id="name-input"
               class="text-input"
               maxlength="12"
               autocomplete="nickname"
               spellcheck="false"
-              placeholder="Player"
+              data-i18n-attr="placeholder:common.player"
             />
-            <button class="btn btn-primary" type="submit">Save</button>
+            <button class="btn btn-primary" type="submit" data-i18n="name.save"></button>
           </form>
         </div>
       </section>
@@ -163,34 +167,47 @@
       <!-- ============ PLAY ============ -->
       <section class="screen" data-screen="play">
         <header class="topbar play-topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
           <div class="level-nav">
-            <button class="icon-btn" id="btn-prev" aria-label="Previous level">
+            <button class="icon-btn" id="btn-prev" data-i18n-attr="aria-label:play.btnPrev">
               <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" /></svg>
             </button>
-            <h2 id="play-level-label">Level 1</h2>
+            <h2 id="play-level-label" data-i18n="common.level1"></h2>
             <span class="next-wrap">
-              <button class="icon-btn" id="btn-nextlvl" aria-label="Next level">
+              <button class="icon-btn" id="btn-nextlvl" data-i18n-attr="aria-label:common.nextLevel">
                 <svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
               </button>
               <!-- shown after "View" on the win card -->
-              <button class="next-hint" id="next-hint" hidden>Next level</button>
+              <button class="next-hint" id="next-hint" hidden data-i18n="common.nextLevel"></button>
             </span>
           </div>
           <span class="restart-wrap">
             <!-- Help (js/help.js) -->
-            <button class="icon-btn" id="btn-help-play" aria-label="Help" title="Help">
+            <button
+              class="icon-btn"
+              id="btn-help-play"
+              data-i18n-attr="aria-label:common.help;title:common.help"
+            >
               <svg viewBox="0 0 24 24">
                 <path d="M9.1 9.3a3 3 0 1 1 4.2 2.8c-.8.4-1.3 1-1.3 1.9v.6M12 18.2h.01" />
               </svg>
             </button>
-            <button class="icon-btn" id="btn-restart" aria-label="Restart level" title="Restart level">
+            <button
+              class="icon-btn"
+              id="btn-restart"
+              data-i18n-attr="aria-label:play.btnRestart;title:play.btnRestartTitle"
+            >
               <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>
             </button>
             <!-- daily puzzles only: pick another day -->
-            <button class="icon-btn" id="btn-calendar" aria-label="Pick a day" title="Pick a day" hidden>
+            <button
+              class="icon-btn"
+              id="btn-calendar"
+              hidden
+              data-i18n-attr="aria-label:play.btnCalendar;title:play.btnCalendarTitle"
+            >
               <svg viewBox="0 0 24 24">
                 <rect x="4" y="5" width="16" height="15" rx="2" />
                 <path d="M4 10h16M9 3v4M15 3v4" />
@@ -199,23 +216,23 @@
           </span>
         </header>
         <div class="stats">
-          <span class="stat" title="Time"
+          <span class="stat" data-i18n-attr="title:common.time"
             ><svg viewBox="0 0 24 24">
               <circle cx="12" cy="13" r="8" />
               <path d="M12 9v4l2.5 2.5M9.5 2.5h5" /></svg
             ><b id="stat-time">0:00</b></span
           >
-          <span class="stat" title="Hints used"
+          <span class="stat" data-i18n-attr="title:common.hintsUsed"
             ><svg viewBox="0 0 24 24">
               <path
                 d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
               /></svg
             ><b id="stat-hints">0</b></span
           >
-          <span class="stat" title="Bonus words"
+          <span class="stat" data-i18n-attr="title:common.bonusWords"
             ><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7" /></svg><b id="stat-bonus">0</b></span
           >
-          <span class="stat stat-stars" title="Stars if you finish now"
+          <span class="stat stat-stars" data-i18n-attr="title:play.starsIfYouTitle"
             ><svg class="star-solid" viewBox="0 0 24 24">
               <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg
             ><b id="stat-stars">12</b></span
@@ -223,7 +240,11 @@
           <!-- lock bubbles: word lengths that don't count in this puzzle (filled by game.js) -->
           <span id="stat-locks" class="locks" hidden></span>
           <!-- Help on phones in portrait, where the top bar has no room left (css: .stat-help) -->
-          <button class="stat stat-help" id="btn-help-stats" aria-label="Help" title="Help">
+          <button
+            class="stat stat-help"
+            id="btn-help-stats"
+            data-i18n-attr="aria-label:common.help;title:common.help"
+          >
             <svg viewBox="0 0 24 24">
               <path d="M9.1 9.3a3 3 0 1 1 4.2 2.8c-.8.4-1.3 1-1.3 1.9v.6M12 18.2h.01" />
             </svg>
@@ -231,7 +252,7 @@
         </div>
 
         <div class="board-area">
-          <div id="board" class="board" aria-label="Crossword"></div>
+          <div id="board" class="board" data-i18n-attr="aria-label:play.board"></div>
         </div>
 
         <!-- preview + wheel; sits under the grid in portrait, beside it in landscape -->
@@ -241,14 +262,22 @@
           </div>
 
           <div class="wheel-area">
-            <button class="round-btn side-btn left-top" id="btn-shuffle" aria-label="Shuffle letters">
+            <button
+              class="round-btn side-btn left-top"
+              id="btn-shuffle"
+              data-i18n-attr="aria-label:play.btnShuffle"
+            >
               <svg viewBox="0 0 24 24">
                 <path
                   d="M4 7h3.5c2.5 0 4 1.2 5.2 3.3l1.6 3.4c1 2.1 2.7 3.3 5 3.3H20M17 14l3 3-3 3M4 17h3.5c1.4 0 2.6-.4 3.5-1.2M14 8.2c.9-.8 2-1.2 3.5-1.2H20M17 4l3 3-3 3"
                 />
               </svg>
             </button>
-            <button class="round-btn side-btn left-bottom" id="btn-bonus" aria-label="Bonus words">
+            <button
+              class="round-btn side-btn left-bottom"
+              id="btn-bonus"
+              data-i18n-attr="aria-label:common.bonusWords"
+            >
               <svg class="ring" viewBox="0 0 52 52">
                 <circle cx="26" cy="26" r="24" class="ring-bg" />
                 <circle cx="26" cy="26" r="24" class="ring-fg" id="bonus-ring" />
@@ -257,7 +286,11 @@
               <span class="badge" id="bonus-badge">0</span>
             </button>
             <div id="wheel" class="wheel"></div>
-            <button class="round-btn side-btn right-top" id="btn-hint" aria-label="Hint">
+            <button
+              class="round-btn side-btn right-top"
+              id="btn-hint"
+              data-i18n-attr="aria-label:play.btnHint"
+            >
               <svg viewBox="0 0 24 24">
                 <path
                   d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
@@ -268,7 +301,7 @@
             <button
               class="round-btn side-btn right-bottom out"
               id="btn-rocket"
-              aria-label="Rocket: show the first letter of half the words"
+              data-i18n-attr="aria-label:play.btnRocket"
             >
               <svg viewBox="0 0 24 24">
                 <path
@@ -283,14 +316,14 @@
         <!-- level complete -->
         <div class="overlay" id="win-overlay" hidden>
           <div class="card win-card">
-            <h2>Level complete</h2>
+            <h2 data-i18n="win.levelComplete"></h2>
             <p class="win-level" id="win-level"></p>
             <div class="win-stars" id="win-stars"></div>
-            <p class="win-star-count"><b id="win-star-num">0</b> / 12 stars</p>
+            <p class="win-star-count"><b id="win-star-num">0</b> <span data-i18n="win.ofStars"></span></p>
             <div class="win-stats">
-              <div><span>Time</span><b id="win-time">0:00</b></div>
-              <div><span>Hints used</span><b id="win-hints">0</b></div>
-              <div><span>Bonus words</span><b id="win-bonus">0</b></div>
+              <div><span data-i18n="common.time"></span><b id="win-time">0:00</b></div>
+              <div><span data-i18n="common.hintsUsed"></span><b id="win-hints">0</b></div>
+              <div><span data-i18n="common.bonusWords"></span><b id="win-bonus">0</b></div>
             </div>
             <p class="win-note" id="win-note"></p>
             <!-- a replay's rocket that turned out a dud: repair it for free hints -->
@@ -305,8 +338,8 @@
                 class="token-icon win-token"
                 id="win-token"
                 type="button"
-                aria-label="Special token earned"
                 hidden
+                data-i18n-attr="aria-label:win.winToken"
               >
                 <svg viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="10" />
@@ -316,16 +349,16 @@
                   />
                 </svg>
               </button>
-              <button class="btn btn-primary" id="btn-next">Next level</button>
+              <button class="btn btn-primary" id="btn-next" data-i18n="common.nextLevel"></button>
             </div>
             <div class="win-actions">
               <div class="btn-pair">
-                <button class="btn" id="btn-win-retry">Retry</button>
-                <button class="btn" id="btn-win-view">View</button>
+                <button class="btn" id="btn-win-retry" data-i18n="win.btnWinRetry"></button>
+                <button class="btn" id="btn-win-view" data-i18n="win.btnWinView"></button>
               </div>
               <div class="btn-pair">
-                <button class="btn" id="btn-share-win">Share</button>
-                <button class="btn" data-nav="menu">Main menu</button>
+                <button class="btn" id="btn-share-win" data-i18n="win.btnShareWin"></button>
+                <button class="btn" data-nav="menu" data-i18n="win.mainMenu"></button>
               </div>
             </div>
           </div>
@@ -335,19 +368,19 @@
         <div class="overlay cal-overlay" id="cal-overlay" hidden>
           <div class="card cal-card">
             <div class="cal-head">
-              <button class="icon-btn" id="cal-prev" aria-label="Previous month">
+              <button class="icon-btn" id="cal-prev" data-i18n-attr="aria-label:cal.calPrev">
                 <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" /></svg>
               </button>
-              <h2 id="cal-month">December 2026</h2>
-              <button class="icon-btn" id="cal-next" aria-label="Next month">
+              <h2 id="cal-month"></h2>
+              <button class="icon-btn" id="cal-next" data-i18n-attr="aria-label:cal.calNext">
                 <svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
               </button>
             </div>
             <div class="cal-grid" id="cal-grid"></div>
-            <p class="muted small cal-note">✓ solved · only today's puzzle counts toward your streak</p>
+            <p class="muted small cal-note" data-i18n="cal.solvedOnlyTodayS"></p>
             <div class="btn-pair">
-              <button class="btn" id="cal-today">Today</button>
-              <button class="btn" id="cal-close">Close</button>
+              <button class="btn" id="cal-today" data-i18n="common.today"></button>
+              <button class="btn" id="cal-close" data-i18n="common.close"></button>
             </div>
           </div>
         </div>
@@ -356,24 +389,23 @@
         <div class="overlay" id="def-overlay" hidden>
           <div class="card def-card">
             <div id="def-list" class="def-list"></div>
-            <p class="def-credit">Definitions from Wiktionary · CC BY-SA</p>
-            <button class="btn" id="btn-def-close">Close</button>
+            <p class="def-credit" data-i18n="def.definitionsFromWiktionaryCc"></p>
+            <button class="btn" id="btn-def-close" data-i18n="common.close"></button>
           </div>
         </div>
 
         <!-- bonus words list -->
         <div class="overlay" id="bonus-overlay" hidden>
           <div class="card">
-            <h2>Bonus words</h2>
+            <h2 data-i18n="common.bonusWords"></h2>
             <p class="muted small">
-              Real words you found that aren't in the crossword (tap one for its meaning). Every new one is a
-              point —
+              <span data-i18n="bonus.about"></span>
               <span id="bonus-points-text"></span>
             </p>
             <div id="bonus-list" class="chip-list"></div>
             <!-- Bonus Word Finder perk (js/game.js) -->
             <p class="bonus-left" id="bonus-left" hidden></p>
-            <button class="btn" id="btn-bonus-close">Close</button>
+            <button class="btn" id="btn-bonus-close" data-i18n="common.close"></button>
           </div>
         </div>
       </section>
@@ -381,16 +413,15 @@
       <!-- ============ SCORES ============ -->
       <section class="screen" data-screen="scores">
         <header class="topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
-          <h2>Scores</h2>
+          <h2 data-i18n="common.scores"></h2>
           <span class="topbar-icons">
             <button
               class="icon-btn"
               data-nav="daily-scores"
-              aria-label="Daily Puzzle scores"
-              title="Daily Puzzle scores"
+              data-i18n-attr="aria-label:scores.dailyPuzzleScores;title:scores.dailyPuzzleScoresTitle"
             >
               <svg viewBox="0 0 24 24">
                 <rect x="4" y="5" width="16" height="15" rx="2" />
@@ -400,18 +431,22 @@
             <button
               class="icon-btn"
               data-top="scores-list"
-              aria-label="Back to the top"
-              title="Back to the top"
+              data-i18n-attr="aria-label:common.backToTheTop;title:common.backToTheTop"
             >
               <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </button>
           </span>
         </header>
         <!-- which leaderboards: Today (from 00:00 UTC), This week (from Monday 00:00 UTC), All time -->
-        <div class="seg period-seg" id="scores-period" role="group" aria-label="Leaderboard period">
-          <button data-period="day">Today</button>
-          <button data-period="week">This week</button>
-          <button data-period="all" class="on">All time</button>
+        <div
+          class="seg period-seg"
+          id="scores-period"
+          role="group"
+          data-i18n-attr="aria-label:scores.scoresPeriod"
+        >
+          <button data-period="day" data-i18n="common.today"></button>
+          <button data-period="week" data-i18n="scores.thisWeek"></button>
+          <button data-period="all" class="on" data-i18n="scores.allTime"></button>
         </div>
         <div class="page" id="scores-list"></div>
       </section>
@@ -419,22 +454,34 @@
       <!-- ============ DAILY PUZZLE SCORES ============ -->
       <section class="screen" data-screen="daily-scores">
         <header class="topbar daily-topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
           <!-- one year per page: Daily Puzzle scores for the year shown -->
           <div class="level-nav">
-            <button class="icon-btn" id="daily-year-prev" aria-label="Previous year">
+            <button
+              class="icon-btn"
+              id="daily-year-prev"
+              data-i18n-attr="aria-label:dailyScores.dailyYearPrev"
+            >
               <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" /></svg>
             </button>
             <h2 id="daily-year">2026</h2>
-            <button class="icon-btn" id="daily-year-next" aria-label="Next year">
+            <button
+              class="icon-btn"
+              id="daily-year-next"
+              data-i18n-attr="aria-label:dailyScores.dailyYearNext"
+            >
               <svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
             </button>
           </div>
           <span class="topbar-icons">
             <!-- back to the level scores (a list), where the calendar button was -->
-            <button class="icon-btn" data-nav="scores" aria-label="Level scores" title="Level scores">
+            <button
+              class="icon-btn"
+              data-nav="scores"
+              data-i18n-attr="aria-label:dailyScores.levelScores;title:dailyScores.levelScoresTitle"
+            >
               <svg viewBox="0 0 24 24">
                 <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
               </svg>
@@ -442,8 +489,7 @@
             <button
               class="icon-btn"
               data-top="daily-list"
-              aria-label="Back to the top"
-              title="Back to the top"
+              data-i18n-attr="aria-label:common.backToTheTop;title:common.backToTheTop"
             >
               <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </button>
@@ -455,10 +501,10 @@
       <!-- ============ LEVEL SELECT ============ -->
       <section class="screen" data-screen="levels">
         <header class="topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
-          <h2>Levels</h2>
+          <h2 data-i18n="levels.levels"></h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page" id="levels-map"></div>
@@ -467,10 +513,10 @@
       <!-- ============ STATS ============ -->
       <section class="screen" data-screen="stats">
         <header class="topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
-          <h2>Stats</h2>
+          <h2 data-i18n="common.stats"></h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page" id="stats-page"></div>
@@ -479,10 +525,10 @@
       <!-- ============ GLOBAL STATS (from Stats) ============ -->
       <section class="screen" data-screen="global">
         <header class="topbar">
-          <button class="back-btn" data-nav="stats" aria-label="Back to Stats">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Stats</span>
+          <button class="back-btn" data-nav="stats" data-i18n-attr="aria-label:common.backToStats">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.stats"></span>
           </button>
-          <h2>Global Stats</h2>
+          <h2 data-i18n="global.globalStats"></h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page" id="global-page"></div>
@@ -491,10 +537,10 @@
       <!-- ============ ACHIEVEMENTS (from Stats) ============ -->
       <section class="screen" data-screen="achievements">
         <header class="topbar">
-          <button class="back-btn" data-nav="stats" aria-label="Back to Stats">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Stats</span>
+          <button class="back-btn" data-nav="stats" data-i18n-attr="aria-label:common.backToStats">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.stats"></span>
           </button>
-          <h2>Achievements</h2>
+          <h2 data-i18n="achievements.achievements"></h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page" id="achievements-page"></div>
@@ -503,10 +549,10 @@
       <!-- ============ DICTIONARY ============ -->
       <section class="screen" data-screen="dictionary">
         <header class="topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
-          <h2>Dictionary</h2>
+          <h2 data-i18n="common.dictionary"></h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page dict-page">
@@ -515,30 +561,30 @@
               id="dict-search"
               class="text-input"
               type="search"
-              placeholder="Search words"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
+              data-i18n-attr="placeholder:dictionary.dictSearchPlaceholder"
             />
             <div id="dict-lengths" class="seg"></div>
           </div>
           <p id="dict-status" class="muted small"></p>
           <ul id="dict-results" class="dict-list"></ul>
-          <button class="btn" id="dict-more" hidden>Show more</button>
+          <button class="btn" id="dict-more" hidden data-i18n="dictionary.dictMore"></button>
         </div>
       </section>
       <!-- ============ THEMES & PERKS ============ -->
       <section class="screen" data-screen="themes">
         <header class="topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
-          <h2>Themes &amp; Perks</h2>
+          <h2 data-i18n="common.themesPerks"></h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page">
           <div class="card">
-            <h3>Themes</h3>
+            <h3 data-i18n="themes.themes"></h3>
             <!-- an event's free theme of the player's choice, not picked yet -->
             <p class="voucher-note" id="voucher-note" hidden></p>
             <!-- filled from js/themes.js, one group per mode -->
@@ -555,17 +601,19 @@
                     d="M12 7.6l1.35 2.75 3.03.44-2.19 2.13.52 3.02L12 14.5l-2.71 1.44.52-3.02-2.19-2.13 3.03-.44z"
                   /></svg
               ></span>
-              <h3>Special Tokens</h3>
+              <h3 data-i18n="themes.specialTokens"></h3>
             </div>
             <div class="token-rows">
-              <div class="token-row"><span>Held tokens</span><b id="tok-held">0</b></div>
-              <div class="token-row"><span>Levels for next token</span><b id="tok-next">10</b></div>
-              <div class="token-row"><span>Used tokens</span><b id="tok-used">0</b></div>
+              <div class="token-row"><span data-i18n="themes.heldTokens"></span><b id="tok-held">0</b></div>
+              <div class="token-row">
+                <span data-i18n="themes.levelsForNextToken"></span><b id="tok-next">10</b>
+              </div>
+              <div class="token-row"><span data-i18n="themes.usedTokens"></span><b id="tok-used">0</b></div>
             </div>
             <p class="muted small" id="tok-note"></p>
             <!-- filled from PERKS in js/unlocks.js -->
             <div id="perk-list"></div>
-            <button class="btn btn-danger" id="btn-refund" hidden>Refund all tokens</button>
+            <button class="btn btn-danger" id="btn-refund" hidden data-i18n="themes.btnRefund"></button>
           </div>
         </div>
       </section>
@@ -573,170 +621,162 @@
       <!-- ============ OPTIONS ============ -->
       <section class="screen" data-screen="options">
         <header class="topbar">
-          <button class="back-btn" data-nav="menu" aria-label="Back to menu">
-            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span>Menu</span>
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
           </button>
-          <h2>Options</h2>
+          <h2 data-i18n="common.options"></h2>
           <span class="topbar-spacer"></span>
         </header>
         <div class="page">
           <div class="card" id="opt-switches">
             <label class="switch-row">
               <span
-                >Reduce motion
-                <small class="switch-note" id="opt-motion-note"
-                  >The background stays still; no win effects</small
-                ></span
-              >
+                ><span data-i18n="options.reduceMotion"></span>
+                <small class="switch-note" id="opt-motion-note" data-i18n="options.optMotionNote"></small
+              ></span>
               <input type="checkbox" id="opt-motion" class="switch" />
             </label>
             <label class="switch-row">
               <span
-                >Left-handed layout
-                <small class="switch-note"
-                  >Hint button on the left, shuffle and bonus words on the right</small
-                ></span
-              >
+                ><span data-i18n="options.leftHanded"></span>
+                <small class="switch-note" data-i18n="options.hintButtonOnThe"></small
+              ></span>
               <input type="checkbox" id="opt-lefty" class="switch" />
             </label>
             <label class="switch-row">
               <span
-                >Big letters
-                <small class="switch-note">Larger letters on the wheel and the crossword</small></span
-              >
+                ><span data-i18n="options.bigLetters"></span>
+                <small class="switch-note" data-i18n="options.largerLettersOnThe"></small
+              ></span>
               <input type="checkbox" id="opt-big" class="switch" />
             </label>
             <label class="switch-row">
               <span
-                >Nudges
-                <small class="switch-note">When you're stuck, the wheel shows how a word starts</small></span
-              >
+                ><span data-i18n="options.nudges"></span>
+                <small class="switch-note" data-i18n="options.whenYouReStuck"></small
+              ></span>
               <input type="checkbox" id="opt-nudges" class="switch" />
             </label>
             <div id="opt-reminder-block" hidden>
               <label class="switch-row">
                 <span
-                  >Daily Puzzle reminder
-                  <small class="switch-note" id="opt-reminder-note"
-                    >A notification when it's time to play</small
-                  ></span
-                >
+                  ><span data-i18n="options.dailyReminder"></span>
+                  <small
+                    class="switch-note"
+                    id="opt-reminder-note"
+                    data-i18n="options.optReminderNote"
+                  ></small
+                ></span>
                 <input type="checkbox" id="opt-reminder" class="switch" />
               </label>
               <label class="time-row" id="opt-reminder-time-row" hidden>
-                <span>Remind me at</span>
+                <span data-i18n="options.remindMeAt"></span>
                 <input type="time" class="text-input" id="opt-reminder-time" />
               </label>
             </div>
             <label class="switch-row" id="opt-vibration-row" hidden>
-              <span>Vibration</span>
+              <span data-i18n="options.vibration"></span>
               <input type="checkbox" id="opt-vibration" class="switch" />
             </label>
             <label class="switch-row" id="opt-sound-row" hidden>
-              <span>Sound</span>
+              <span data-i18n="options.sound"></span>
               <input type="checkbox" id="opt-sound" class="switch" />
             </label>
           </div>
           <div class="card" id="cloud-card" hidden>
-            <h3>Cloud save</h3>
+            <h3 data-i18n="options.cloudSave"></h3>
             <label class="switch-row">
               <span
-                >Save my progress online
+                ><span data-i18n="options.cloudSaveSwitch"></span>
                 <small class="switch-note" id="cloud-status" aria-live="polite"></small
               ></span>
               <input type="checkbox" id="opt-cloud" class="switch" />
             </label>
             <div id="cloud-on">
-              <p class="muted small">
-                Your cloud code. Type it on another device to carry on there; keep it private.
-              </p>
+              <p class="muted small" data-i18n="options.yourCloudCodeType"></p>
               <div class="cloud-code-row">
                 <!-- hidden until tapped, like the player ID (so it doesn't show on a stream) -->
-                <button class="cloud-code hidden-code" id="cloud-code" aria-label="Show your cloud code">
-                  Tap to show
-                </button>
-                <button class="btn" id="btn-cloud-copy">Copy</button>
+                <button
+                  class="cloud-code hidden-code"
+                  id="cloud-code"
+                  data-i18n="options.cloudCode2"
+                  data-i18n-attr="aria-label:options.cloudCode"
+                ></button>
+                <button class="btn" id="btn-cloud-copy" data-i18n="options.btnCloudCopy"></button>
               </div>
               <div class="cloud-behind" id="cloud-behind" hidden>
                 <p id="cloud-behind-text"></p>
                 <div class="btn-pair">
-                  <button class="btn" id="btn-cloud-take">Load online save</button>
-                  <button class="btn" id="btn-cloud-keep">Keep this device’s</button>
+                  <button class="btn" id="btn-cloud-take" data-i18n="options.btnCloudTake"></button>
+                  <button class="btn" id="btn-cloud-keep" data-i18n="options.btnCloudKeep"></button>
                 </div>
               </div>
             </div>
             <form class="cloud-load" id="cloud-load-form">
-              <label class="muted small" for="cloud-load-input">Load a save from another device</label>
+              <label class="muted small" for="cloud-load-input" data-i18n="options.loadASaveFrom"></label>
               <div class="cloud-code-row">
                 <input
                   class="text-input"
                   id="cloud-load-input"
-                  placeholder="XXXX-XXXX-XXXX"
                   autocomplete="off"
                   autocapitalize="characters"
                   spellcheck="false"
                   maxlength="16"
+                  placeholder="XXXX-XXXX-XXXX"
                 />
-                <button class="btn" type="submit">Load</button>
+                <button class="btn" type="submit" data-i18n="options.load"></button>
               </div>
             </form>
           </div>
           <div class="card">
-            <h3>Backup</h3>
-            <p class="muted small">
-              Save your level, scores, stars and stats to a file, then import it on another device or browser.
-            </p>
-            <button class="btn" id="btn-export">Export to file</button>
-            <button class="btn" id="btn-share" hidden>Share backup file</button>
-            <button class="btn" id="btn-import">Import from file</button>
+            <h3 data-i18n="options.backup"></h3>
+            <p class="muted small" data-i18n="options.saveYourLevelScores"></p>
+            <button class="btn" id="btn-export" data-i18n="options.btnExport"></button>
+            <button class="btn" id="btn-share" hidden data-i18n="options.btnShare"></button>
+            <button class="btn" id="btn-import" data-i18n="options.btnImport"></button>
             <input type="file" id="import-file" accept=".json,.txt,application/json,text/plain" hidden />
           </div>
           <div class="card">
-            <h3>Updates</h3>
+            <h3 data-i18n="options.updates"></h3>
             <!-- Android app only -->
             <label class="switch-row" id="opt-update-start-row" hidden>
               <span
-                >Check when the app starts
-                <small class="switch-note">Tells you when a new version is out</small></span
-              >
+                ><span data-i18n="options.updateOnStart"></span>
+                <small class="switch-note" data-i18n="options.tellsYouWhenA"></small
+              ></span>
               <input type="checkbox" id="opt-update-start" class="switch" />
             </label>
-            <button class="btn" id="btn-update">Check for updates</button>
+            <button class="btn" id="btn-update" data-i18n="options.btnUpdate"></button>
             <p class="muted small update-result" id="update-result" aria-live="polite" hidden></p>
           </div>
           <!-- hidden in the Google Play build (CONFIG.PLAY_STORE_BUILD) -->
           <div class="card" id="support-card" hidden>
-            <h3>Support Lettersphere</h3>
-            <p class="muted small">
-              Lettersphere is free and open source, with no ads. If you enjoy it, you can chip in to help keep
-              it going.
-            </p>
+            <h3 data-i18n="options.supportLettersphere"></h3>
+            <p class="muted small" data-i18n="options.lettersphereIsFreeAnd"></p>
             <div class="btn-pair" id="donate-buttons"></div>
           </div>
           <div class="card">
             <div class="btn-pair">
-              <button class="btn" id="btn-unlock">Unlock all levels</button>
-              <button class="btn btn-danger" id="btn-reset">Reset progress and scores</button>
+              <button class="btn" id="btn-unlock" data-i18n="options.btnUnlock"></button>
+              <button class="btn btn-danger" id="btn-reset" data-i18n="options.btnReset"></button>
             </div>
           </div>
           <!-- at the very end of the scrolling page: seen only after scrolling down.
                Editable, so one player can use the same ID on the web, the app and other devices. -->
           <label class="player-id">
-            <span class="muted small">Player ID</span>
+            <span class="muted small" data-i18n="options.playerId"></span>
             <input
               class="text-input"
               id="player-id"
               tabindex="-1"
-              placeholder="Tap to show"
               inputmode="numeric"
               autocomplete="off"
               maxlength="10"
               spellcheck="false"
               aria-describedby="player-id-note"
+              data-i18n-attr="placeholder:options.playerIdPlaceholder"
             />
-            <span class="muted small" id="player-id-note"
-              >10 digits · use the same ID on all your devices</span
-            >
+            <span class="muted small" id="player-id-note" data-i18n="options.playerIdNote"></span>
           </label>
         </div>
         <footer class="footer">
@@ -744,7 +784,13 @@
           <span class="footer-links">
             <a href="https://github.com/dannyhand/Lettersphere" target="_blank" rel="noopener">GitHub</a>
             <a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>
-            <a href="privacy/" target="_blank" rel="noopener" id="privacy-link">Privacy</a>
+            <a
+              href="privacy/"
+              target="_blank"
+              rel="noopener"
+              id="privacy-link"
+              data-i18n="options.privacyLink"
+            ></a>
           </span>
         </footer>
       </section>
@@ -752,12 +798,12 @@
       <!-- shared -->
       <div class="overlay" id="confirm-overlay" hidden>
         <div class="card">
-          <h2 id="confirm-title">Are you sure?</h2>
+          <h2 id="confirm-title" data-i18n="confirm.confirmTitle"></h2>
           <p id="confirm-text" class="muted"></p>
-          <button class="btn btn-danger" id="confirm-yes">Yes</button>
+          <button class="btn btn-danger" id="confirm-yes" data-i18n="confirm.confirmYes"></button>
           <!-- a second choice, when a question has one (e.g. Refund but keep Streak Shield) -->
           <button class="btn btn-primary" id="confirm-alt" hidden></button>
-          <button class="btn" id="confirm-no">Cancel</button>
+          <button class="btn" id="confirm-no" data-i18n="confirm.confirmNo"></button>
         </div>
       </div>
       <!-- Help: every "?" opens it at the top (js/help.js) -->
@@ -772,12 +818,12 @@
         <div class="help-sheet">
           <header class="topbar help-top">
             <span class="topbar-spacer"></span>
-            <h2 id="help-title">Help</h2>
-            <button class="icon-btn" id="help-close" aria-label="Close help">
+            <h2 id="help-title" data-i18n="common.help"></h2>
+            <button class="icon-btn" id="help-close" data-i18n-attr="aria-label:help.helpClose">
               <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </header>
-          <nav class="help-jump" id="help-jump" aria-label="Help topics"></nav>
+          <nav class="help-jump" id="help-jump" data-i18n-attr="aria-label:help.helpJump"></nav>
           <div class="help-body" id="help-body"></div>
         </div>
       </div>
@@ -793,12 +839,12 @@
         <div class="card event-card" id="event-card" tabindex="-1">
           <span class="event-icon" id="event-icon" aria-hidden="true"></span>
           <p class="event-message" id="event-message"></p>
-          <button class="event-gift" id="event-gift" aria-label="Open your gift"></button>
+          <button class="event-gift" id="event-gift" data-i18n-attr="aria-label:event.eventGift"></button>
           <p class="event-reward" id="event-reward" aria-live="polite"></p>
           <!-- what else the event does (js/events.js) -->
           <ul class="event-extras" id="event-extras" hidden></ul>
-          <button class="btn btn-primary" id="event-themes" hidden>Pick your free theme</button>
-          <button class="btn" id="event-close">Close</button>
+          <button class="btn btn-primary" id="event-themes" hidden data-i18n="event.eventThemes"></button>
+          <button class="btn" id="event-close" data-i18n="common.close"></button>
         </div>
       </div>
       <div id="toast" class="toast" aria-live="polite"></div>

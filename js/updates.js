@@ -13,6 +13,7 @@
 // replace this there later: it would plug in at checkForUpdate.)
 import { CONFIG } from './config.js';
 import { Native } from './native.js';
+import { tr } from './i18n.js';
 
 export const REPO = 'dannyhand/Lettersphere';
 export const REPO_URL = `https://github.com/${REPO}`;
@@ -39,10 +40,10 @@ export function updateStore() {
 /** The link to get a new version: { url, label }. `release` is GitHub's release (its page, for GitHub). */
 export function updateLink(release) {
   const where = updateStore();
-  if (where === 'play') return { url: CONFIG.PLAY_STORE_URL, label: 'Open Google Play' };
-  if (where === 'appstore') return { url: CONFIG.APP_STORE_URL, label: 'Open the App Store' };
+  if (where === 'play') return { url: CONFIG.PLAY_STORE_URL, label: tr('update.openPlay') };
+  if (where === 'appstore') return { url: CONFIG.APP_STORE_URL, label: tr('update.openAppStore') };
   // the release page: it has the notes, the APK and the web zip
-  return { url: release.html_url, label: 'Open the release page' };
+  return { url: release.html_url, label: tr('update.openRelease') };
 }
 
 /**
@@ -59,10 +60,10 @@ export async function checkForUpdate() {
       cache: 'no-store',
     });
   } catch {
-    throw new Error('no connection');
+    throw new Error(tr('update.noConnection'));
   }
-  if (res.status === 403 || res.status === 429) throw new Error('GitHub is busy, try again later');
-  if (!res.ok) throw new Error(`GitHub said ${res.status}`);
+  if (res.status === 403 || res.status === 429) throw new Error(tr('update.busy'));
+  if (!res.ok) throw new Error(tr('update.githubSaid', { status: res.status }));
 
   let best = null;
   for (const r of await res.json()) {

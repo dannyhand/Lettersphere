@@ -18,6 +18,7 @@ import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
 import { Backup, BACKUP_KEYS } from './progress.js';
 import { Scores } from './scores.js';
+import { tr } from './i18n.js';
 
 const URL_ = Native.isApp ? CONFIG.CLOUD_APP_URL : 'api/cloud.php';
 const TIMEOUT_MS = 15000;
@@ -66,7 +67,7 @@ async function pack(obj) {
 /** A save's backup object from the server's form: plain JSON ('json'), or gzip in base64 ('gzip'). */
 async function unpack(enc, data) {
   if (enc === 'json') return JSON.parse(data);
-  if (typeof DecompressionStream !== 'function') throw new Error('This browser can’t open cloud saves.');
+  if (typeof DecompressionStream !== 'function') throw new Error(tr('cloud.browserCant'));
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
   const json = await new Response(
     new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
@@ -87,7 +88,7 @@ function summary() {
     stars: Scores.totalStars(),
     levels: Scores.levelsDone(),
     dailies: Store.get('dailyDone', []).length,
-    device: Native.isApp ? 'Android app' : location.host,
+    device: Native.isApp ? 'Android app' : location.host, // (shown in the player's language: js/app.js describeSave)
   };
 }
 
@@ -191,8 +192,7 @@ export const Cloud = {
           force,
         });
         // (a server without PHP sends the script back as text: not a save)
-        if (r.ok !== true)
-          throw Object.assign(new Error('The cloud save isn’t set up on this server.'), { status: 1 });
+        if (r.ok !== true) throw Object.assign(new Error(tr('cloud.notSetUp')), { status: 1 });
         Store.set('cloudStatus', { saved: r.saved });
         Store.remove('cloudDirty');
         return true;
@@ -214,16 +214,16 @@ export const Cloud = {
 
   /** The online save for `code`: { backup, summary, saved }. Throws with a readable message. */
   async fetch(code) {
-    if (navigator.onLine === false) throw new Error('You’re offline.');
+    if (navigator.onLine === false) throw new Error(tr('cloud.offline'));
     let r;
     try {
       r = await call({ action: 'get', code });
     } catch (e) {
-      if (e.status === 404) throw new Error('There’s no cloud save with that code.');
-      if (e.status === 429) throw new Error('Too many tries — wait a few minutes and try again.');
-      throw new Error('Can’t reach the cloud save right now.');
+      if (e.status === 404) throw new Error(tr('cloud.noSave'));
+      if (e.status === 429) throw new Error(tr('cloud.tooMany'));
+      throw new Error(tr('cloud.unreachable'));
     }
-    if (typeof r.data !== 'string') throw new Error('Can’t reach the cloud save right now.');
+    if (typeof r.data !== 'string') throw new Error(tr('cloud.unreachable'));
     const backup = Backup.check(await unpack(r.enc, r.data));
     return { backup, summary: r.summary || {}, saved: r.saved };
   },

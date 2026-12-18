@@ -37,6 +37,12 @@ the comment at the top of `js/app.js`; every file opens with what it does.
   every detail. Danny trimmed it once because it said far too much.
 - New features also get a line in the in-game Help (`js/help.js`) when players
   need to know about them.
+- **Text players see** goes in `js/i18n/en-US.js`, never straight in the code
+  or `index.html`: `tr('key')` in JS (`countOf()` for "3 stars"), and
+  `data-i18n="key"` (or `data-i18n-attr`) in the HTML. Whole sentences, not
+  pieces joined together, so they can be translated. The puzzle words aren't
+  game text. Theme names are in both places: the server reads the English
+  ones from `js/themes.js`.
 - Comments in plain English, saying why, not just what. Keep them true: fix a
   comment when the code it describes changes.
 

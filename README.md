@@ -72,6 +72,8 @@ js/
   name-filter.js      blocks hateful/obscene player names (list in name-filter-data.js)
   updates.js          "Check for updates" in Options (newest GitHub release; the
                       Android app also checks when it starts, switch in Options)
+  i18n.js             the game's text by key: tr('menu.play'), and data-i18n in index.html
+  i18n/en-US.js       every word the game shows players (American English)
 data/
   levels/index.json   list of level packs
   levels/pack-001.json levels 1–50, one level per line
@@ -860,6 +862,13 @@ so it works offline from the first launch.
   Export opens Android's share sheet (the browser download link doesn't work
   in an app), Back closes pop-ups → returns to the menu → exits, and the status
   bar icons switch light/dark with the theme.
+
+## Translations
+
+All the game's text (not the puzzle words) is in `js/i18n/en-US.js`. A
+translation is a copy of that file with the same keys; anything it leaves
+out shows in English. A language picker isn't built yet: `setLanguage()` in
+`js/i18n.js` is where it plugs in.
 
 ## Code style
 
