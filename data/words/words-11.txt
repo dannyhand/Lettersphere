@@ -871,6 +871,7 @@ affrighting
 affrontable
 affrontings
 affrontment
+afghanistan
 aficionados
 aflagellate
 afloqualone
@@ -3177,6 +3178,7 @@ argentalium
 argentamine
 argentarium
 argentating
+argentinian
 argentinoid
 argentophil
 argialbolls
@@ -4158,6 +4160,7 @@ azadiractin
 azafranillo
 azananohoop
 azeotroping
+azerbaijani
 azhdarchids
 azhdarchoid
 azimuthally
@@ -4583,6 +4586,7 @@ banefullest
 banefulness
 bangbellies
 bangiophyte
+bangladeshi
 banglaphone
 bangtailing
 banhammered
@@ -7691,6 +7695,7 @@ camerawoman
 camerawomen
 cameraworks
 camerlengos
+cameroonian
 camerostome
 camiknicker
 camionettes
@@ -28878,6 +28883,7 @@ kawanatanga
 kayaktivism
 kayaktivist
 kayakujutsu
+kazakhstani
 kazillionth
 keelboaters
 keelboatman
@@ -31513,6 +31519,7 @@ maudlinizes
 maudlinness
 maudlinwort
 maunderings
+mauritanian
 mauvelouses
 maverickers
 mavericking
@@ -32699,6 +32706,7 @@ micromusics
 micronapped
 micronation
 microneedle
+micronesian
 microneural
 micronewton
 microniches
@@ -34541,6 +34549,7 @@ monstrosify
 monstrosity
 monstrously
 montelimars
+montenegrin
 monticulate
 monticulose
 monticulous
@@ -41278,6 +41287,7 @@ paleostream
 paleoswamps
 paleosystem
 paleovalley
+palestinian
 palestrians
 palestrical
 palettelike
@@ -43121,6 +43131,7 @@ philatelism
 philatelist
 philatories
 philhellene
+philippines
 philippised
 philippises
 philippized
@@ -53458,6 +53469,7 @@ sextonships
 sextremists
 sexualisers
 sexualizers
+seychellois
 sgraffiatos
 sgraffitoed
 sgraffitoes
@@ -54174,6 +54186,7 @@ sinequanons
 sinfonietta
 sinfoniette
 singability
+singaporean
 singingness
 singlefoots
 singlehands
@@ -58335,6 +58348,7 @@ switchplate
 switchports
 switchrooms
 switchyards
+switzerland
 swivelchair
 swivellings
 swollenness

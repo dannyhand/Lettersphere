@@ -24,6 +24,8 @@ good -= readlist(os.path.join(here, 'sexual-words.txt'))  # built by build-defin
 good -= readlist(os.path.join(here, 'technical-words.txt'))  # built by build-definitions.py
 good -= readlist(os.path.join(here, 'usage-words.txt'))  # built by build-definitions.py
 good |= readlist(os.path.join(here, 'dictionary-add.txt'))
+# Proper nouns and adjectives (countries, peoples): always in, whatever the lists above say
+good |= readlist(os.path.join(here, 'proper-words.txt'))
 by = collections.defaultdict(list)
 for w in sorted(good): by[len(w)].append(w)
 os.makedirs(outdir, exist_ok=True)

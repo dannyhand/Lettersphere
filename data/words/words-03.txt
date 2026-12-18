@@ -769,6 +769,7 @@ lag
 lah
 lai
 lam
+lao
 lap
 lar
 lat

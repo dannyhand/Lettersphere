@@ -95,6 +95,9 @@ const BONUS_ONLY = new Set(
     .filter((s) => s && !s.startsWith('#'))
 );
 for (const w of BONUS_ONLY) BLOCK.add(w);
+// Proper nouns and adjectives (countries, peoples) are bonus words only, too.
+for (const w of fs.readFileSync(path.join(__dirname, 'proper-words.txt'), 'utf8').split('\n'))
+  if (w.trim() && !w.startsWith('#')) BLOCK.add(w.trim());
 const clean = (list) => list.filter((w) => /^[a-z]+$/.test(w) && dict.has(w) && !BLOCK.has(w));
 const tierEasy = new Set(clean([...wordlist['english/10'], ...wordlist['english/20']]));
 const tierAll = new Set([...tierEasy, ...clean(wordlist['english/35'])]);

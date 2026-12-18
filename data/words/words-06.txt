@@ -915,6 +915,7 @@ angler
 angles
 anglos
 angmoh
+angola
 angons
 angora
 angpau
@@ -1121,6 +1122,7 @@ aranga
 arango
 ararao
 araras
+arawak
 arayes
 arbajo
 arbers
@@ -1651,6 +1653,7 @@ ayeeko
 ayeing
 aylets
 ayllus
+aymara
 ayoayo
 azabon
 azalai
@@ -2372,6 +2375,7 @@ belike
 belime
 belite
 belive
+belize
 belled
 beller
 bellos
@@ -2439,6 +2443,7 @@ berain
 beraka
 berate
 berays
+berber
 berbes
 berdes
 beread
@@ -2613,6 +2618,7 @@ bhunas
 bhungi
 bhurji
 bhurta
+bhutan
 bialys
 biarcs
 biased
@@ -3307,6 +3313,7 @@ bosbok
 boshed
 boshes
 bosket
+bosnia
 bosoms
 bosomy
 bosque
@@ -3663,6 +3670,7 @@ brumal
 brumby
 brumes
 brunch
+brunei
 brunes
 brunet
 brunne
@@ -4483,6 +4491,7 @@ cayaks
 cayman
 cayuca
 cayuco
+cayuga
 cayuse
 cazern
 cazics
@@ -4524,6 +4533,7 @@ celled
 cellie
 cellos
 cellys
+celtic
 celure
 cembra
 cement
@@ -6272,6 +6282,7 @@ cyphel
 cypher
 cyprid
 cypris
+cyprus
 cysers
 cysted
 cyster
@@ -6343,6 +6354,7 @@ dakhma
 dakine
 dakini
 dakked
+dakota
 dalasi
 dalcas
 dalcha
@@ -9257,6 +9269,7 @@ figura
 figure
 figury
 fijagh
+fijian
 fikery
 fiking
 filaos
@@ -9780,6 +9793,7 @@ framer
 frames
 framey
 framis
+france
 franco
 francs
 franga
@@ -10103,6 +10117,7 @@ gadjos
 gadman
 gadmen
 gadoid
+gaelic
 gaffed
 gaffer
 gaffes
@@ -10181,6 +10196,7 @@ gamays
 gambas
 gamber
 gambes
+gambia
 gambir
 gambit
 gamble
@@ -11085,6 +11101,7 @@ grebes
 grebos
 gredas
 greebo
+greece
 greeds
 greedy
 greeks
@@ -11392,6 +11409,7 @@ gutted
 gutter
 guttie
 guvnor
+guyana
 guydom
 guying
 guyish
@@ -13149,6 +13167,7 @@ isotac
 isotim
 isovel
 isoxyl
+israel
 issant
 isseis
 isshar
@@ -13557,6 +13576,7 @@ joojes
 jooked
 jooker
 jorams
+jordan
 jorims
 joromi
 joropo
@@ -13951,6 +13971,7 @@ kayoed
 kayoes
 kayser
 kazaam
+kazakh
 kazans
 kazoom
 kazoos
@@ -14049,6 +14070,7 @@ kensho
 kental
 kented
 kentle
+kenyan
 keoras
 keping
 kepone
@@ -14571,6 +14593,7 @@ kopoti
 korari
 korban
 kordax
+korean
 korins
 korkir
 korlan
@@ -14587,6 +14610,7 @@ koshas
 kosher
 kosmoi
 kosmos
+kosovo
 kotare
 kotars
 kothon
@@ -14740,6 +14764,7 @@ kuttar
 kutums
 kutwal
 kuvasz
+kuwait
 kuylak
 kuzhal
 kvells
@@ -14773,6 +14798,7 @@ kyogen
 kyoung
 kyphos
 kyping
+kyrgyz
 kyries
 kyrioi
 kyrios
@@ -14877,6 +14903,7 @@ laking
 lakish
 lakmus
 lakorn
+lakota
 laksas
 lallas
 lalled
@@ -15051,6 +15078,7 @@ latter
 lattes
 lattie
 lattis
+latvia
 lauans
 lauded
 lauder
@@ -15223,6 +15251,7 @@ lemons
 lemony
 lemure
 lemurs
+lenape
 lended
 lendee
 lender
@@ -15325,6 +15354,7 @@ libfix
 librae
 libras
 libres
+libyan
 lichee
 lichen
 liches
@@ -15914,6 +15944,7 @@ lyssic
 maaing
 maamar
 maanja
+maasai
 maasha
 maaveh
 mabain
@@ -16071,11 +16102,13 @@ malabi
 malady
 malapi
 malars
+malawi
 malbec
 malded
 malder
 malest
 malfed
+malian
 malibu
 malice
 malign
@@ -16142,6 +16175,7 @@ manchi
 mancia
 mancus
 mandal
+mandan
 manded
 mandem
 mander
@@ -16755,6 +16789,7 @@ mewing
 mewled
 mewler
 mewses
+mexico
 mezail
 mezair
 mezcal
@@ -16924,6 +16959,7 @@ minmax
 minned
 minnie
 minnow
+minoan
 minors
 minows
 minted
@@ -17069,6 +17105,7 @@ mixing
 mixins
 mixish
 mixnet
+mixtec
 mixtes
 mixtly
 mixups
@@ -17214,6 +17251,7 @@ mommes
 mommet
 mommie
 mommom
+monaco
 monact
 monads
 mondes
@@ -17222,6 +17260,7 @@ moneme
 moneys
 monger
 mongoe
+mongol
 mongos
 mongra
 monial
@@ -17782,6 +17821,7 @@ nakirs
 nakoda
 nakodo
 nakong
+nakota
 naleds
 nalita
 nallah
@@ -17880,7 +17920,9 @@ naught
 nausea
 nauses
 nautic
+navaho
 navaid
+navajo
 navars
 navbar
 navbox
@@ -17976,6 +18018,7 @@ neopro
 neotic
 neozas
 neozoa
+nepali
 nephew
 nepits
 nepman
@@ -18361,6 +18404,7 @@ normie
 noromo
 norsel
 norths
+norway
 nosely
 nosers
 noseys
@@ -18741,6 +18785,8 @@ oinked
 oinker
 ointed
 oitava
+ojibwa
+ojibwe
 ojimes
 okanje
 okanye
@@ -18829,6 +18875,7 @@ onding
 ondist
 ondols
 onebag
+oneida
 oneish
 oneism
 onesie
@@ -19094,6 +19141,7 @@ otlums
 otonal
 ottars
 ottava
+ottawa
 otters
 ottery
 ouanga
@@ -19387,6 +19435,7 @@ paisan
 paisas
 paiseh
 paises
+paiute
 paizas
 pajama
 pajata
@@ -19914,6 +19963,7 @@ peptic
 peptid
 pequin
 pequis
+pequot
 peraea
 perahu
 peraia
@@ -20590,6 +20640,7 @@ pokies
 pokily
 poking
 polacs
+poland
 polaoo
 polaos
 polari
@@ -21385,6 +21436,7 @@ qasgiq
 qashta
 qasida
 qaspeq
+qatari
 qawali
 qawals
 qawwal
@@ -23257,6 +23309,7 @@ rushes
 rusked
 russel
 russet
+russia
 rusted
 rustic
 rustle
@@ -23269,6 +23322,7 @@ ruttee
 rutter
 rutway
 rvalue
+rwanda
 ryasna
 rybats
 ryokan
@@ -23494,6 +23548,7 @@ sammed
 sammel
 sammie
 sammos
+samoan
 samoom
 samosa
 samoun
@@ -24114,6 +24169,7 @@ sended
 sendee
 sender
 sendup
+seneca
 senget
 sengis
 sengon
@@ -24170,6 +24226,7 @@ serais
 serape
 seraph
 seraya
+serbia
 sercon
 serdab
 serdar
@@ -25128,6 +25185,7 @@ sloshy
 sloths
 slouch
 slough
+slovak
 sloven
 slowed
 slower
@@ -25447,6 +25505,7 @@ solved
 solver
 solves
 somaas
+somali
 somalo
 somasi
 somata
@@ -26546,6 +26605,7 @@ sweary
 sweats
 sweaty
 sweded
+sweden
 swedes
 swedge
 sweeny
@@ -26620,6 +26680,7 @@ synthy
 sypher
 syphon
 syrahs
+syrian
 syrinx
 syrmak
 syrmas
@@ -26736,6 +26797,7 @@ taipos
 taique
 tairas
 taisch
+taiwan
 tajine
 tajins
 tajwid
@@ -27767,6 +27829,7 @@ tolled
 toller
 tolley
 tolmen
+toltec
 tolted
 toluic
 tomans
@@ -27800,6 +27863,7 @@ tondos
 toneme
 toners
 tonfas
+tongan
 tonged
 tonger
 tonges
@@ -28459,6 +28523,7 @@ tutter
 tuttis
 tutued
 tutuli
+tuvalu
 tuxedo
 tuxied
 tuxies
@@ -28603,6 +28668,7 @@ udoxes
 udults
 uffdah
 ufocal
+uganda
 ugaris
 uggers
 ugging
@@ -31096,6 +31162,7 @@ yahans
 yahoos
 yakalo
 yakals
+yakama
 yakare
 yakata
 yakdan
@@ -31214,6 +31281,7 @@ yellow
 yelman
 yelped
 yelper
+yemeni
 yenned
 yentas
 yentes
@@ -31322,6 +31390,7 @@ yorgas
 yoriki
 yorked
 yorker
+yoruba
 yoting
 yotten
 yotzei
@@ -31401,6 +31470,7 @@ zalouk
 zamaks
 zamang
 zamans
+zambia
 zambos
 zambra
 zambuk
