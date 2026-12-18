@@ -358,8 +358,8 @@ the leaderboards as soon as it's saved (when online).
 - **Nudges** (Options, on by default): after a while without a word landing
   on the board (`CONFIG.NUDGE`: 20 s on 4 letters up to 90 s on 12; hints and
   rockets restart it), the wheel draws the first letters of an unfound word
-  (up to 4, never the whole word) as a see-through line. Free; repeats for
-  another word after the same wait.
+  (up to 4, never the whole word) as a see-through line, again every 5 s
+  until a word lands on the board. Hidden while the wheel is in use. Free.
 - **Left-handed layout** (Options): hint button on the left of the wheel,
   shuffle and bonus words on the right; in landscape the wheel goes left of the
   crossword.

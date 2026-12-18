@@ -2230,7 +2230,7 @@ function applyLayout() {
 }
 $('opt-nudges').addEventListener('change', (e) => {
   Settings.set('nudges', e.target.checked); // (on unless switched off)
-  if (!e.target.checked) game.wheel.cancelGhost();
+  if (!e.target.checked) game.clearNudge();
 });
 $('opt-big').addEventListener('change', (e) => {
   Settings.set('bigLetters', e.target.checked);

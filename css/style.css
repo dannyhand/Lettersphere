@@ -3867,3 +3867,35 @@ body.help-new .stat-help svg {
 .wheel.ghost-out .letter.ghost:not(.sel) {
   background: transparent;
 }
+/* while the wheel is touched (or letters typed) a nudge is hidden completely;
+   letting go brings it back over 3 s (js/wheel.js dimGhost) */
+.wheel .ghost-layer {
+  transition: opacity 0.2s ease;
+}
+.wheel.ghost-dim .ghost-layer {
+  opacity: 0;
+  transition: none;
+}
+.wheel.ghost-return .ghost-layer {
+  transition: opacity 3s ease;
+}
+.wheel.ghost-dim .letter.ghost:not(.sel) {
+  background: transparent;
+  transition: none;
+}
+.wheel.ghost-return .letter.ghost:not(.sel) {
+  transition:
+    background-color 3s ease,
+    color 0.1s ease,
+    left 0.3s ease,
+    top 0.3s ease;
+}
+/* (each drawing's own fade-out still wins) */
+.wheel.ghost-out .letter.ghost:not(.sel) {
+  background: transparent;
+  transition:
+    background-color 0.6s ease,
+    color 0.1s ease,
+    left 0.3s ease,
+    top 0.3s ease;
+}
