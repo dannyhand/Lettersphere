@@ -96,10 +96,10 @@ Letters in the circle by level (set in `js/config.js` → `LETTER_SCHEDULE`):
 | 161–230  | 5 (10%), 6 (15%), 7 (25%), 8 (30%), 9 (20%)        |
 | 231–310  | 5 (5%), 6 (10%), 7 (15%), 8 (25%), 9 (25%), 10 (20%) |
 | 311–400  | 6 (5%), 7 (10%), 8 (15%), 9 (25%), 10 (25%), 11 (20%) |
-| 401–1500 | 7 (5%), 8 (10%), 9 (15%), 10 (25%), 11 (25%), 12 (20%) |
+| 401–2000 | 7 (5%), 8 (10%), 9 (15%), 10 (25%), 11 (25%), 12 (20%) |
 
 Each block of 20 levels has exactly that mix, in a shuffled order fixed by the
-level number. All 1,500 are built (`pack-001.json` … `pack-030.json`, 50 each).
+level number. All 2,000 are built (`pack-001.json` … `pack-040.json`, 50 each).
 No two levels share the same letters or the same word list.
 
 **Challenge levels:** about 1 in 20 levels from 15 on (never in the first 6 of
@@ -299,9 +299,9 @@ the leaderboards as soon as it's saved (when online).
   500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830,
   860, 890, 900, 930, 960, 990, 1000,
   1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290, 1300,
-  1330, 1360, 1390, 1400, 1430,
-  1460, 1490 and 1500
-  levels (`CONFIG.TOKEN_LEVELS`); 69 in all
+  1330, 1360, 1390, 1400, 1430, 1460, 1490, 1500, and on the same way
+  (every 30, and each hundred) to 2000
+  levels (`CONFIG.TOKEN_LEVELS`); 89 in all
 
   Themes & Perks has a **Special Tokens**
   card (held, levels for the next one, used). Each unlockable theme costs 1 token;
@@ -476,7 +476,7 @@ best instead.
   best score from it. The server keeps these in `period_scores` /
   `period_stars` and deletes them once the period is over. Offline, the cards
   show this device's scores from the period.
-- The Scores page lists **every level** (1 to 1500), beaten or not, so any
+- The Scores page lists **every level** (1 to 2000), beaten or not, so any
   level's leaderboard can be checked; **↑** at the top right scrolls back to
   the top. The **calendar** button next to it opens **Daily Scores**: one
   year per page, picked with the ‹ › arrows at the top (from 2026 up to next
@@ -569,7 +569,7 @@ settings), on by default.
   only a keyed hash of it, so a copy of the database can't be used to find or
   load anyone's save; loading is limited to 20 tries per address per 10
   minutes, so codes can't be guessed. Saves are gzip-compressed (a player with
-  all 1500 levels done sends under 100 KB).
+  all 2,000 levels done sends about 110 KB; the limit is 2 MB).
 
 It's `api/cloud.php` with its own database, `cloud.sqlite`, in the same folder
 as the leaderboard's (sharing its `secret`). The Android app calls

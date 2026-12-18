@@ -16,8 +16,9 @@ export const CONFIG = {
   // lockedLengths() below. Daily puzzles (10 letters) use 5+ letter words only.
 
   // How many letters are in the circle, by level.
-  // Levels 1-1500 are built (12 letters from 401 on). To add levels past the last built one, extend the
-  // last entry or add new ones, then run tools/generate-levels.mjs.
+  // Levels 1-2000 are built (the last range's mix carries on past 401). To add
+  // levels past the last built one, add packs with tools/generate-levels.mjs
+  // (--from, --to, --pack), and extend TOKEN_LEVELS below.
   LETTER_SCHEDULE: [
     { fromLevel: 1, letters: 4 },
     { fromLevel: 5, letters: 5 },
@@ -131,7 +132,7 @@ export const CONFIG = {
   MAX_NAME: 12,
 
   // Tokens (js/unlocks.js): one for completing each of these numbers of levels
-  // (69 in all; they come quickly at first, at 3, 5, 10 and 15, and the short
+  // (89 in all; they come quickly at first, at 3, 5, 10 and 15, and the short
   // 10-level steps reward reaching each hundred from 300 on). They unlock the
   // extra themes (1 each) and perks: 24 + 12 = 36 (Theme Shuffle is free), so a
   // player who earns them all has spares for now. Players who are already past a newly added number
@@ -141,7 +142,8 @@ export const CONFIG = {
     3, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390,
     400, 430, 460, 490, 500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830, 860, 890, 900,
     930, 960, 990, 1000, 1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290, 1300, 1330, 1360,
-    1390, 1400, 1430, 1460, 1490, 1500,
+    1390, 1400, 1430, 1460, 1490, 1500, 1530, 1560, 1590, 1600, 1630, 1660, 1690, 1700, 1730, 1760, 1790,
+    1800, 1830, 1860, 1890, 1900, 1930, 1960, 1990, 2000,
   ],
   // Typed into the Player ID box in Options: debug mode on/off (1000 theme
   // tokens for testing). Not 10 digits, so it can never be a real player ID.
