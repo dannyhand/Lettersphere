@@ -212,7 +212,7 @@ export default {
   'themes.themes': 'Temas',
   'themes.specialTokens': 'Fichas especiales',
   'themes.heldTokens': 'Fichas que tienes',
-  'themes.levelsForNextToken': 'Niveles para la siguiente ficha',
+  'themes.levelsForNextToken': 'Niveles para otra ficha',
   'themes.usedTokens': 'Fichas usadas',
   'themes.btnRefund': 'Devolver todas las fichas',
   'themes.vouchers': {
@@ -323,7 +323,7 @@ export default {
   'help.everyWord': 'todas las palabras',
   'help.halfTheWords': 'la mitad de las palabras',
   'help.basics.1':
-    '<b>Desliza</b> el dedo por las letras de la rueda para formar una palabra y luego levántalo. Con teclado, escribe las letras y pulsa <b>Enter</b>.',
+    '<b>Desliza</b> el dedo por las letras de la rueda para formar una palabra y luego levántalo. Con teclado, escribe las letras y oprime <b>Enter</b>.',
   'help.basics.2':
     'Las palabras (en inglés) que caben en el crucigrama se colocan solas. <b>Encuéntralas todas</b> para terminar el nivel.',
   'help.basics.3':
@@ -334,7 +334,7 @@ export default {
     'Un pequeño <b>◆</b> junto al número de nivel marca un <b>nivel desafío</b>, con una o dos letras más de lo normal.',
   'help.basics.6': '<b>Toca una casilla resuelta</b> para ver qué significa su palabra.',
   'help.basics.7':
-    '<b>¿Atascado?</b> Si pasas un rato sin encontrar palabras, la rueda dibuja cómo empieza una, con una línea transparente. Se repite hasta que encuentres una palabra del tablero (Opciones → Sugerencias).',
+    '<b>¿Te atascaste?</b> Si pasas un rato sin encontrar palabras, la rueda dibuja cómo empieza una, con una línea transparente. Se repite hasta que encuentres una palabra del tablero (Opciones → Sugerencias).',
   'help.basics.8':
     'Teclado: <b>Retroceso</b> borra una letra, <b>Esc</b> lo borra todo, <b>Espacio</b> mezcla, <b>?</b> abre esta ayuda.',
   'help.topBar': 'Barra de arriba',
@@ -372,8 +372,8 @@ export default {
     'Muestra la primera letra de {reach}. El número es cuántos tienes. Cuesta una estrella, como una pista.',
   'help.onBoard': 'En el tablero',
   'help.row.bulb': 'Bombilla',
-  'help.row.bulbText': 'Encuentra esta palabra tú solo y gana una pista gratis.',
-  'help.row.rocketSquareText': 'Encuentra esta palabra tú solo y gana un cohete.',
+  'help.row.bulbText': 'Encuentra esta palabra por tu cuenta y gana una pista gratis.',
+  'help.row.rocketSquareText': 'Encuentra esta palabra por tu cuenta y gana un cohete.',
   'help.row.hinted': 'Letra de pista',
   'help.row.hintedText': 'Una letra que te mostró una pista o un cohete.',
   'help.row.found': 'Encontrada',
@@ -392,7 +392,7 @@ export default {
   'help.bulbs.1':
     'Los crucigramas de {letters} letras o más (5 o más desde el nivel {from}) tienen una bombilla en la primera casilla de una palabra, y los de {words} palabras o más tienen una segunda.',
   'help.bulbs.2':
-    'Encuentra esa palabra tú solo y ganas una <b>pista gratis</b>. Si la llenan las pistas, no hay premio.',
+    'Encuentra esa palabra por tu cuenta y ganas una <b>pista gratis</b>. Si la llenan las pistas, no hay premio.',
   'help.bulbs.3': 'Cada bombilla paga una sola vez. Al repetir un nivel superado no hay bombillas.',
   'help.rockets.1':
     'Un cohete muestra la primera letra de <b>{reach}</b> que todavía no la tienen. Cuenta como una pista: una estrella menos.',
@@ -401,7 +401,7 @@ export default {
   'help.rockets.3':
     'Las letras que muestra un cohete <b>se quedan en ese nivel</b>, aunque reinicies o lo repitas. Cada vez que lo vuelvas a jugar cuentan otra vez como pista (una estrella por cohete), salvo que cambies <b>{n} pistas gratis</b> por cohete al empezar.',
   'help.rockets.4':
-    'Algunos niveles tienen un cohete en una casilla de una palabra larga ({n} letras o más). Encuentra esa palabra tú solo para ganar el cohete. Todos tienen los mismos cohetes en las mismas casillas.',
+    'Algunos niveles tienen un cohete en una casilla de una palabra larga ({n} letras o más). Encuentra esa palabra por tu cuenta para ganar el cohete. Todos tienen los mismos cohetes en las mismas casillas.',
   'help.rockets.5': 'Al repetir un nivel, los cohetes vuelven a salir y los ganas cuando superas el nivel.',
   'help.rockets.6':
     'Pero un cohete de un nivel repetido tiene un {pct} de probabilidad de ser un <b>cohete fallido</b>. La tarjeta de victoria ofrece repararlo por <b>{n} pistas gratis</b> (la mitad en algunos eventos).',
@@ -527,9 +527,9 @@ export default {
     one: 'Top 25 de esta semana · {n} jugador',
     other: 'Top 25 de esta semana · {n} jugadores',
   },
-  'lb.noScores.all': 'Todavía no hay puntuaciones en línea. ¡Sé el primero!',
-  'lb.noScores.day': 'Todavía no hay puntuaciones en línea hoy. ¡Sé el primero!',
-  'lb.noScores.week': 'Todavía no hay puntuaciones en línea esta semana. ¡Sé el primero!',
+  'lb.noScores.all': 'Todavía no hay puntuaciones en línea. ¡Llega antes que nadie!',
+  'lb.noScores.day': 'Todavía no hay puntuaciones en línea hoy. ¡Llega antes que nadie!',
+  'lb.noScores.week': 'Todavía no hay puntuaciones en línea esta semana. ¡Llega antes que nadie!',
   'lb.notListed':
     'Todavía no estás en la clasificación: las puntuaciones se envían cuando terminas un nivel con conexión.',
   'lb.yourStars.all': 'Tus estrellas',
@@ -562,7 +562,7 @@ export default {
   'stats.highestLevel': 'Nivel más alto',
   'stats.timePlayed': 'Tiempo jugado',
   'stats.finishedLevels': 'niveles terminados',
-  'stats.averageTime': 'Tiempo medio',
+  'stats.averageTime': 'Tiempo promedio',
   'stats.perLevel': 'por nivel',
   'stats.fastestLevel': 'Nivel más rápido',
   'stats.levelN': 'nivel {n}',
@@ -620,7 +620,7 @@ export default {
   'shuffle.group.neon': 'Neón',
   // ---- Fichas especiales ----
   'tokens.allEarned': 'Todas ganadas',
-  'tokens.next': '{n} (en el {at})',
+  'tokens.next': '{n} (meta: {at})',
   'tokens.note':
     'Gana una ficha al completar {first}… hasta {last} niveles. Úsalas en los temas bloqueados de arriba y en las ventajas.',
   'tokens.haveMany': 'Tienes {n} fichas especiales para usar en Temas y ventajas',
@@ -735,7 +735,7 @@ export default {
   'achv.perfect100.about': 'Consigue 12 estrellas en 100 crucigramas',
   'achv.stars1000': 'Coleccionista de estrellas',
   'achv.stars1000.about': 'Gana 1000 estrellas',
-  'achv.stars5000': 'Acumulador de estrellas',
+  'achv.stars5000': 'Acaparador de estrellas',
   'achv.stars5000.about': 'Gana 5000 estrellas',
   'achv.unaided10': 'Sin ayuda',
   'achv.unaided10.about': 'Supera 10 crucigramas sin pistas',
@@ -743,7 +743,7 @@ export default {
   'achv.unaided50.about': 'Supera 50 crucigramas sin pistas',
   'achv.daily1': 'Hábito diario',
   'achv.daily1.about': 'Termina un crucigrama del día',
-  'achv.streak7': 'Fiel cada semana',
+  'achv.streak7': 'Constancia semanal',
   'achv.streak7.about': 'Llega a una racha de 7 días en el crucigrama del día',
   'achv.streak30': 'Constante',
   'achv.streak30.about': 'Llega a una racha de 30 días en el crucigrama del día',
@@ -751,7 +751,7 @@ export default {
   'achv.streak100.about': 'Llega a una racha de 100 días en el crucigrama del día',
   'achv.bonus100': 'Cazador de extras',
   'achv.bonus100.about': 'Encuentra 100 palabras extra',
-  'achv.bonus1000': 'Acumulador de extras',
+  'achv.bonus1000': 'Acaparador de extras',
   'achv.bonus1000.about': 'Encuentra 1000 palabras extra',
   'achv.sweep': 'Limpieza total',
   'achv.sweep.about': 'Encuentra todas las palabras extra de un crucigrama',
