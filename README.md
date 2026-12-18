@@ -162,7 +162,8 @@ word.
   level that's already been won show no bulbs (its words were all found before).
 - **Rockets**: the button under the hint button launches one, showing the
   first letter of half the level's words (words still missing it, chosen at
-  random), or of every word with the Mega Rockets perk. A rocket counts as a hint: 1 star off, and a hint on the leaderboard.
+  random), or of every word with the Mega Rockets perk. A rocket counts as a hint:
+  1 star off, and a hint on the leaderboard.
   Some levels have a rocket on a square of one long word, on the same square
   for every player (from the level key, so Daily Puzzles too), never on a
   light-bulb square. Finding that word (not by hints) wins the rocket:
@@ -208,7 +209,8 @@ word.
   Only today's puzzle, played on the day, counts toward the streak.
 - Every **new** bonus word on a level is 1 point, or **¼ point** if it has only
   3 letters (four make a point; it still counts as one bonus word in the stats).
-  Replays don't pay twice for the same word. A free hint costs no stars and takes **10 points** on levels 1–14,
+  Replays don't pay twice for the same word. A free hint costs no stars and takes
+  **10 points** on levels 1–14,
   **25** from level 15 on and on Daily Puzzles, and **40** on a replay of a
   puzzle that's already been won (so farming old levels doesn't pay; restarting
   a puzzle that hasn't been won keeps its number). `pointsPerFreeHint()` in
@@ -265,25 +267,14 @@ the leaderboards as soon as it's saved (when online).
 
 ## Other pages
 
-- **Help** (`js/help.js`): one page explaining the game: how to play, **Game
-  Board** (every button, stat and board icon, with copies of their icons),
-  stars, free hints and bonus points, light bulbs, rockets, the Daily Puzzle,
-  tokens and perks, and the other pages. Opened with the **?** in the main
-  menu's top-right corner (top-left in short landscape) or on the play screen
-  (both open it at the top, Basics): left of Restart, or on a Daily Puzzle on a
-  phone (440px wide or less, where its longer title fills the top bar) as a
-  chip beside the lock bubbles, on the stats row's second line, which they
-  already need there. Topic chips at the top jump to each section and follow along while
-  scrolling. It covers the whole screen on phones and is a panel on big
-  screens; over a level the timer stays stopped while it's open (even through
-  switching apps). Prices, odds and thresholds are read from `CONFIG`, and the
-  rocket and round-button wording follows Mega Rockets and the left-handed
-  layout. Closes with ×, Esc, the Android Back button or the browser's Back.
+- **Help** (`js/help.js`): one page explaining the game. Opened with the **?**
+  in the main
+  menu's top-right corner (top-left in short landscape) or on the play screen.
+  Prices, odds and thresholds are read from `CONFIG`.
   Until a player opens it for the first time, every **?** glows with a slow
-  pulse (a steady glow with reduced motion); `settings.helpSeen` then stops it
+  pulse; `settings.helpSeen` then stops it
   for good (kept in backups and cloud saves, and through Reset).
-
-- **Themes & Perks** (a page of its own, highlighted on the menu): the theme
+- **Themes & Perks**: the theme
   picker and the Special Tokens card.
 - **Menu pills** under the title: total stars (opens Scores at the top with the
   Stars leaderboard open) and special
@@ -291,61 +282,28 @@ the leaderboards as soon as it's saved (when online).
 - **Themes**: 42 themes — 12 light, 12 semi-dark, 12 dark, and High
   contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
   `js/themes.js`. 24 of them (marked `premium`, the last ones in each group)
-  are unlocked with **theme tokens**: Blossom, Glacier, Sunflower, Meadow, Watercolor,
-  Porcelain, Seaside, Notebook, Lavender, Aurora, Storm, Lantern, Temple, Swamp, Plumage,
-  Cosmos, Deep Sea, Circuit, Ringworld, Alleycat, Rainy Window and the
-  three new Neons. **Ringworld**: a ringworld of seas, lands and clouds
-  arching up from a dark planet at sunrise, under a holographic display with a
-  target locked on the ring (win: the ring powers up and lights race along
-  it). **Temple**: twilight through stained glass — a turning rose
-  window, lancet windows and shafts of coloured light (win: the windows fill
-  with light and shards of glass burst out). **Plumage**: golden feathers
-  cover the screen row over row, a breeze ruffling down through them (win: a
-  puff of feathers bursts out and floats down). **Meadow**: rolling hills
-  dotted with flowers, clouds sailing over, grass and butterflies (win: petals
-  blow across, flowers pop open). **Swamp**: cypress trees, mist, lily pads,
-  bubbles, cattails and fireflies (win: bubbles stream up). **Alleycat**:
-  pixel-art stray cats in a rainy neon city (win: the windows light up from the
-  street, the cats' eyes shine). **Watercolor**: soft washes of colour
-  drifting over textured paper, with loose sprays of painted leaves and flowers
-  in two corners (painted once on canvases and turned into pictures; win:
-  splashes of paint bloom out). **Porcelain**: cobalt brushwork on white glaze:
-  a scalloped rim, vines with peonies up both sides, a faint plate centre, a
-  band of Delft-style tiles, swallows gliding over and a glint on the glaze
-  (win: a great blue flower unfurls, blossoms open, swallows burst out).
-  **Seaside**: a beach from above: sand with ripples, shells, starfish and gull
-  tracks, two waves taking turns to wash in, gulls gliding over with their
-  shadows (win: a big wave sweeps up the screen and back). **Notebook**: lined
-  paper with a red margin and punched holes, pencil doodles that "boil" like
-  hand-drawn cartoons, a sticky note, a pencil, a coffee ring and paper
-  airplanes (win: a fleet of airplanes takes off and gold stars are stamped
-  on). **Rainy Window**: rain on a window at night, the city's lights blurred
-  behind it: beads of water, drops landing and running down, a traffic light,
-  cars passing (win: lightning lights up the sky behind the glass and the
-  skyline shows; at most two flashes a second). **Lavender**: rows of
-  lavender running to a hazy horizon in Provence, a farmhouse with cypresses on
-  a far hill, tall stalks swaying at the bottom, a ripple of light through the
-  rows and bees wandering (win: bees spiral up out of the field and buds blow
-  across). All are original designs
-  (Ringworld and Temple in the spirit of sci-fi and fantasy games) without
-  using anyone's art or names. Each has its own background and win effect
-  (`js/backgrounds-extra.js`, the newest in `js/backgrounds-more.js`). New players start on Midnight
-  (players from before v0.3.2 who never picked one keep Daylight).
+  are unlocked with **theme tokens**: All are original designs.
+  Each has its own background and win effect
+  (`js/backgrounds-extra.js`, the newest in `js/backgrounds-more.js`).
+  New players start on Midnight
+  
 - **Tokens** (`js/unlocks.js`): one for completing
-  3, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
-  500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830, 860, 890, 900, 930, 960, 990, 1000,
-  1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290, 1300, 1330, 1360, 1390, 1400, 1430,
+  3, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 170, 200,
+  230, 260, 290, 300, 330, 360, 390, 400, 430, 460, 490,
+  500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830,
+  860, 890, 900, 930, 960, 990, 1000,
+  1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290, 1300,
+  1330, 1360, 1390, 1400, 1430,
   1460, 1490 and 1500
-  levels (`CONFIG.TOKEN_LEVELS`; 69 in all; they come quickly at first, and
-  the short 10-level steps reward reaching each hundred from 300 on). Players
-  already past a newly added number get its token when the game next starts,
-  and the leaderboard re-marks Global Stats' token counts by itself
-  (`syncTokenLevels` in `api/leaderboard.php`, once per added level). Themes & Perks has a **Special Tokens**
+  levels (`CONFIG.TOKEN_LEVELS`; 69 in all
+
+  Themes & Perks has a **Special Tokens**
   card (held, levels for the next one, used). Each unlockable theme costs 1 token;
   locked themes show a golden token and can be tried out before unlocking. **Refund all
   tokens** (on the card, once something's bought) locks everything again and
   gives the tokens back. Tokens and what they bought are kept through a reset
   and are part of backups.
+  
 - **Perks** (`PERKS` in `js/unlocks.js`, on the Special Tokens card with a lock
   and their cost until bought, then an on/off switch):
   - **Double Free Hints** (3): every free hint earned (from bonus points or a
@@ -366,12 +324,7 @@ the leaderboards as soon as it's saved (when online).
     4-6, 7-9...), locked themes included, and a different one each day for
     Daily Puzzles; every player gets the same theme on the same level. Under it,
     Light, Semi-dark, Dark and Neon choose the pool (all at first; High contrast
-    and Monochrome are never in it). Levels 1-3 are Midnight, or Seaside, Sage or
-    Neon when Dark (then Light, Semi-dark) isn't picked. Replays show their own
-    level's theme; the menu and other screens show the theme of the level Play
-    continues from, and it changes when Next level starts a new block. Choosing a
-    theme turns it off; switching it off goes back to the player's own theme;
-    unpicking every group gives the perk back (tokens and all). `js/shuffle.js`.
+    and Monochrome are never in it). `js/shuffle.js`.
 
   24 themes + 16 for the perks = 40 tokens, so earning all of them leaves spares for now.
 
@@ -381,17 +334,13 @@ the leaderboards as soon as it's saved (when online).
   Options for 1000 test tokens; type it again to turn it off (whatever was
   unlocked in debug mode locks again).
 - **Backgrounds**: every theme except High contrast and Monochrome has its own
-  slowly moving geometric background (floating circles, waves, orbits, a
-  honeycomb, boho arches, isometric cubes, a starfield, a blueprint grid, pine ridges with
-  fireflies, rising sparks, a synthwave sun and grid…), drawn from CSS shapes
+  slowly moving geometric background, drawn from CSS shapes
   and inline SVG in `js/backgrounds.js` — no image files. Colors come from the
   theme, only movement and fading are animated (cheap for phones), and a soft
   veil keeps it quiet behind the crossword and the top bar. It's always on;
   Options → Reduce motion (or the device's reduced-motion setting) holds it still.
   Solving a puzzle sets off a 4-second celebration in the background that eases
-  in and out (the honeycomb lights up corner to corner, meteors, fireflies,
-  sparks, ripples, a sun flare, the synthwave grid rushing...); themes speed up
-  their own motion for it too. Reduce motion turns these off.
+  in and out. Reduce motion turns these off.
 - **Share**: on the win card and Scores page — "Lettersphere #212 · ★11 · 1:43"
   (daily: "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4"), via the share sheet
   or copied to the clipboard.
@@ -417,33 +366,19 @@ the leaderboards as soon as it's saved (when online).
 - **Win card**: Next level, Retry (play it again with a fresh timer), View
   (close the card to look at the solved crossword and tap words for their
   meanings; a "Next level" bubble points at the › arrow), Share and Main menu.
-- **Android Back button**: closes pop-ups, then goes to the menu; on the menu it
-  asks "Are you sure you want to exit?" first.
-
 - **Level Select**: every level grouped by letter count, with best stars. Levels past
   the current one are locked.
 - **Stats**: totals across all play.
-- **Achievements** (a card on Stats): 26 milestones, just for show: levels
-  beaten (1 to 1,000), 12-star puzzles (1, 25, 100), total stars (1,000,
-  5,000), puzzles beaten without a hint (10, 50), Daily Puzzles (the first; 7-,
-  30- and 100-day streaks), bonus words (100, 1,000; every bonus word on a
-  puzzle), 5,000 words, 12 stars on an 8+ letter puzzle, a 12-letter level, and
-  5 or all token themes. Earned ones show in the theme's colour with the date,
+- **Achievements** (a card on Stats): 26 milestones, just for show. Earned ones show
+  in the theme's colour with the date,
   the rest a progress bar. New ones are announced on the win card; ones already
   deserved (the first run with achievements) are given quietly. Most are worked
   out from scores, daily puzzles and stats; three (every bonus word, 12 stars on
   8+ letters, a 12-letter level) are noted as they happen. `js/achievements.js`;
   saved as `achievements` (in backups and cloud saves).
 - **Global Stats** (the card at the top of Stats): everyone's play, with a
-  Today / This week / This month / All time switcher (UTC; weeks from Monday):
-  unique players, nameless players (still called "Player" and beat level 1
-  for the first time in the period), levels beaten (first times only), scores submitted (replays
-  too), 12-star levels (one per player per level), hints used (paid), free
-  hints used, free hints found (light bulbs and bonus points; buying a rocket
-  doesn't count as using free hints), rockets found, bought and used, Mega Rockets used (sent with each score, so they
-  count once the level is beaten; rockets used are among the paid hints),
-  tokens earned (first times on a token level) and the most popular
-  theme. Below it, **Theme Stats** with its own switcher: every theme's share of
+  Today / This week / This month / All time switcher (UTC; weeks from Monday).
+  Below it, **Theme Stats** with its own switcher: every theme's share of
   the period's scores, with bars in its colour; switching slides the themes to
   their new places and grows or shrinks the bars. From the server's `plays`
   table (every score sent; `action: 'global'` in `api/leaderboard.php`, worked
@@ -451,8 +386,7 @@ the leaderboards as soon as it's saved (when online).
   last numbers). Counts that add up (scores, levels beaten, hints, tokens,
   themes) come from running totals per day (`play_days`), and the counts of
   different players from small indexes, so it stays quick however many scores
-  there are (about 2 seconds with 3 million). Scores from before it existed
-  were added once, one per player per level (no replays or free hints from then).
+  there are (about 2 seconds with 3 million).
 - **Options → Backup**: export everything (level, scores, stars, stats, found
   words, settings) to a `.json` file, share it, and import it on another device.
 - **Player ID**: a 10-digit number made at random once per device, shown at the
@@ -460,8 +394,7 @@ the leaderboards as soon as it's saved (when online).
   from their phone) to use the same ID on the website, the Android app and other
   devices. It stays the same through name changes and Reset. Backups record it
   (as `playerId`, next to the date) but importing never changes it, so an old
-  backup shows the ID a player had before starting over. Meant for a future
-  online leaderboard, so two players with the same name stay apart.
+  backup shows the ID a player had before starting over.
 - **Options → Unlock all levels**: opens every level in Level Select (and the ›
   arrow) without touching stars or progress; Play still continues from the
   first unbeaten level. The same button locks them again.
@@ -477,14 +410,12 @@ the leaderboards as soon as it's saved (when online).
 - **kept:** words Wiktionary tags _archaic_ or _dated_ (thou, hath, forsooth, methinks)
 - **dropped:** words whose only senses are _obsolete_ (most Middle English/Chaucer-era forms),
   abbreviations/initialisms, misspellings, offensive-only words, proper nouns, prefixes and suffixes
-
 - **dropped:** sex and sexuality — any word whose meanings are mostly sexual
   plus its forms, about 5,000
   words, listed in `tools/sexual-words.txt`. Words that also have ordinary
   meanings stay but their sexual meanings are left out of
   the definitions. Rules: `tools/sexual_filter.py`; exceptions:
   `tools/sexual-keep.txt`.
-
 - **dropped:** research-paper and specialist vocabulary — words whose every
   meaning is chemistry, pharmacology/drug names, medicine, anatomy, taxonomy,
   mineralogy and similar — and obscure
@@ -494,11 +425,9 @@ the leaderboards as soon as it's saved (when online).
   familiar parts (rock+slide, re+operation). A word whose only meaning is a bare
   synonym follows that synonym.
   Rules: `tools/technical_filter.py`.
-
 - **dropped:** names of letters, vowel marks and numerals from other writing
   systems, and numbers from other counting systems. Same file and rules as
   above; familiar ones (alpha, beta, delta, sigma) stay.
-
 - **dropped:** rare/one-off words, dialect spellings and regional slang,
   nonstandard forms, and archaic
   "-est/-eth" verb forms — except core archaic words like
