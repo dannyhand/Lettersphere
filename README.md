@@ -295,7 +295,7 @@ the leaderboards as soon as it's saved (when online).
   1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290, 1300,
   1330, 1360, 1390, 1400, 1430,
   1460, 1490 and 1500
-  levels (`CONFIG.TOKEN_LEVELS`; 69 in all
+  levels (`CONFIG.TOKEN_LEVELS`); 69 in all
 
   Themes & Perks has a **Special Tokens**
   card (held, levels for the next one, used). Each unlockable theme costs 1 token;
