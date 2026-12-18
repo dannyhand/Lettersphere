@@ -63,21 +63,41 @@ POS_RANK = {p: i for i, p in enumerate(['noun', 'verb', 'adjective', 'adverb', '
                                         'conjunction', 'determiner', 'interjection', 'number'])}
 SOFT_TAGS = {'rare', 'archaic', 'dated', 'dialectal', 'slang', 'informal', 'colloquial', 'nonstandard',
              'humorous', 'jargon', 'figuratively', 'Internet'}
+# Proper nouns and adjectives (tools/proper-words.txt: countries, peoples):
+# their meanings come from the capitalized page ("Afghanistan"), never the
+# lowercase one ("arab" is something else), and they're never removed.
+PROPER = set()
+if os.path.exists(os.path.join(HERE, 'proper-words.txt')):
+    PROPER = {l.strip() for l in open(os.path.join(HERE, 'proper-words.txt')) if l.strip() and not l.startswith('#')}
+TITLES = {}  # proper word -> the Wiktionary page its meanings are from (data/definitions/titles.json)
+
 cands = collections.defaultdict(list)  # word -> [(rank tuple, item)]
 order = 0
-stream = subprocess.Popen(['curl', '-s', '-H', 'Accept-Encoding: gzip', URL], stdout=subprocess.PIPE)
-gunzip = subprocess.Popen(['gunzip'], stdin=stream.stdout, stdout=subprocess.PIPE)
+# (KAIKKI_FILE: a downloaded copy of the extract instead, e.g. for testing)
+if os.environ.get('KAIKKI_FILE'):
+    gunzip = subprocess.Popen(['gunzip', '-cf', os.environ['KAIKKI_FILE']], stdout=subprocess.PIPE)
+else:
+    stream = subprocess.Popen(['curl', '-s', '-H', 'Accept-Encoding: gzip', URL], stdout=subprocess.PIPE)
+    gunzip = subprocess.Popen(['gunzip'], stdin=stream.stdout, stdout=subprocess.PIPE)
 for line in gunzip.stdout:
     try:
         d = orjson.loads(line)
     except Exception:
         continue
     w = d.get('word', '')
+    page = None
     if w not in words:
-        continue
-    pos = POS.get(d.get('pos', ''))
+        if w == w.capitalize() and w.lower() in PROPER:
+            page, w = w, w.lower()  # a proper word's own page
+        else:
+            continue
+    elif w in PROPER:
+        continue  # (the lowercase page of a proper word is another word)
+    pos = POS.get(d.get('pos', '')) or ('proper noun' if page and d.get('pos') == 'name' else None)
     if not pos:
         continue
+    if page:
+        TITLES.setdefault(w, page)
     etym = etymology(d)
     for s in d.get('senses') or []:
         g = sense_gloss(s)
@@ -193,6 +213,7 @@ open(os.path.join(HERE, 'usage-words.txt'), 'w').write(
     + '\n'.join(sorted(usage_removed)) + '\n')
 print(len(usage_removed), 'rare/dialect/nonstandard/archaic-form words removed (tools/usage-words.txt)', file=sys.stderr)
 removed |= usage_removed
+removed -= PROPER  # (proper words stay, whatever the lists say)
 
 # ---- bonus-only: slang/joke words and trade jargon (never crossword answers) ----
 bonus_only = sorted(
@@ -245,6 +266,10 @@ for key, table in shards.items():
     data = json.dumps(dict(sorted(table.items())), ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(OUT, f'{key}.json'), 'w', encoding='utf-8').write(data)
     total += len(data.encode())
+# the Wiktionary page of each defined proper word, for the game's link ("Afghanistan")
+titles = {w: TITLES[w] for w in sorted(TITLES) if w in shards.get(w[:2], {})}
+open(os.path.join(OUT, 'titles.json'), 'w', encoding='utf-8').write(
+    json.dumps(titles, ensure_ascii=False, separators=(',', ':')))
 missing += len(removed)
 print(f'{len(words) - missing} words defined, {missing} without a definition, '
       f'{len(shards)} files, {total / 1e6:.1f} MB', file=sys.stderr)

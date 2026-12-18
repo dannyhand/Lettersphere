@@ -5,6 +5,8 @@
 // Files are fetched only when a word is looked up, then kept in memory.
 // Words added on the moderation page aren't in them: the server looks those up
 // on Wiktionary and sends their definitions with the word list (js/dictionary.js).
+// data/definitions/titles.json lists the words whose Wiktionary page isn't
+// the word itself: proper words like "afghanistan" -> "Afghanistan".
 import { CONFIG } from './config.js';
 import { Dictionary } from './dictionary.js';
 
@@ -26,6 +28,13 @@ function loadShard(key) {
 
 export const Definitions = {
   base: '',
+
+  /** The Wiktionary page for a word: "Afghanistan" for "afghanistan", else the word (or an added word's page). */
+  async title(word) {
+    const w = word.toLowerCase();
+    const titles = await loadShard('titles'); // (data/definitions/titles.json, fetched once)
+    return titles[w] || Dictionary.wiktionaryTitle(w);
+  },
 
   /** [{ pos: 'noun', text: 'A mammal…' }, …] or null if there's none. */
   async get(word) {

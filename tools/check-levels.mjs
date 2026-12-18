@@ -24,6 +24,9 @@ const BONUS_ONLY = new Set(
     .split('\n')
     .filter((s) => s && !s.startsWith('#'))
 );
+// Proper nouns and adjectives (countries, peoples) are bonus words only, too.
+for (const w of fs.readFileSync(path.join(ROOT, 'tools', 'proper-words.txt'), 'utf8').split('\n'))
+  if (w.trim() && !w.startsWith('#')) BONUS_ONLY.add(w.trim());
 const problems = [];
 const bad = (lvl, msg) => problems.push(`level ${lvl.level}: ${msg}`);
 const levels = index.packs.flatMap((p) => JSON.parse(fs.readFileSync(path.join(DIR, p.file), 'utf8')).levels);
@@ -52,7 +55,8 @@ levels.forEach((lvl, i) => {
   const grid = {};
   for (const w of lvl.words) {
     if (!dict.has(w.word)) bad(lvl, `"${w.word}" not in dictionary`);
-    if (BONUS_ONLY.has(w.word)) bad(lvl, `"${w.word}" is bonus-only (slang/jargon), not an answer`);
+    if (BONUS_ONLY.has(w.word))
+      bad(lvl, `"${w.word}" is bonus-only (slang, jargon or a proper noun), not an answer`);
     const left = { ...pool };
     for (const ch of w.word) if (!left[ch]--) bad(lvl, `"${w.word}" can't be made from ${lvl.letters}`);
     for (let k = 0; k < w.word.length; k++) {
@@ -85,7 +89,8 @@ if (fs.existsSync(dailyPath)) {
     for (const w of p.words) {
       if (w.word.length < daily.minWordLength) bad2(p, `"${w.word}" is shorter than ${daily.minWordLength}`);
       if (!dict.has(w.word)) bad2(p, `"${w.word}" not in dictionary`);
-      if (BONUS_ONLY.has(w.word)) bad2(p, `"${w.word}" is bonus-only (slang/jargon), not an answer`);
+      if (BONUS_ONLY.has(w.word))
+        bad2(p, `"${w.word}" is bonus-only (slang, jargon or a proper noun), not an answer`);
       const left = { ...pool };
       for (const ch of w.word) if (!left[ch]--) bad2(p, `"${w.word}" can't be made from ${p.letters}`);
       for (let k = 0; k < w.word.length; k++) {

@@ -449,6 +449,9 @@ the leaderboards as soon as it's saved (when online).
 - **bonus-only:** slang/joke words and trade jargon still
   count as bonus words but are never crossword answers (`tools/bonus-only.txt`;
   `check-levels.mjs` enforces it).
+- **proper words:** countries, their adjectives, Native American nations and
+  other peoples (`tools/proper-words.txt`, kept by hand): bonus words only,
+  with meanings from the capitalized Wiktionary page ("Afghanistan").
 
 Rebuild with `tools/build-wordlist.sh`. Force words in or out with
 `tools/dictionary-add.txt` / `tools/dictionary-remove.txt`.

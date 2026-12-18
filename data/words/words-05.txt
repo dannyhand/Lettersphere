@@ -374,6 +374,7 @@ alefs
 aleft
 aleph
 alert
+aleut
 alfar
 alfas
 alfet
@@ -949,6 +950,7 @@ azoic
 azote
 azoth
 azran
+aztec
 azuki
 azure
 azury
@@ -1288,6 +1290,7 @@ benes
 benet
 benew
 benga
+benin
 benjo
 benks
 benna
@@ -2039,6 +2042,7 @@ burin
 burka
 burls
 burly
+burma
 burns
 burnt
 burny
@@ -2236,6 +2240,7 @@ caret
 carfs
 carga
 cargo
+carib
 carks
 carls
 carns
@@ -3012,6 +3017,7 @@ cryer
 cryod
 crypt
 cryse
+cuban
 cubby
 cubeb
 cubed
@@ -3126,6 +3132,7 @@ cynic
 cyser
 cysts
 czars
+czech
 daals
 dabai
 dabba
@@ -4090,6 +4097,7 @@ egoic
 egres
 egret
 egusi
+egypt
 ehhed
 ehuru
 eider
@@ -5092,6 +5100,7 @@ gabba
 gabby
 gabey
 gable
+gabon
 gabra
 gacha
 gacks
@@ -5915,6 +5924,7 @@ hafus
 haggy
 hahas
 haick
+haida
 haikh
 haiks
 haiku
@@ -5922,6 +5932,7 @@ hails
 haily
 hairs
 hairy
+haiti
 hajes
 hajib
 hajis
@@ -6034,6 +6045,7 @@ haulm
 hauls
 haums
 haunt
+hausa
 haute
 havan
 haven
@@ -6451,6 +6463,7 @@ huque
 hural
 hurds
 hurls
+huron
 hurra
 hurrs
 hurry
@@ -6612,6 +6625,7 @@ inarm
 inawe
 inbox
 inbye
+incan
 incap
 incar
 inchi
@@ -6673,6 +6687,7 @@ intel
 inter
 intis
 intro
+inuit
 inula
 inure
 inurn
@@ -6694,11 +6709,13 @@ iqama
 iqmik
 iqyax
 irade
+iraqi
 irate
 irbis
 irian
 irids
 iring
+irish
 irked
 irmoi
 irmos
@@ -6722,6 +6739,7 @@ issue
 issur
 istle
 iswas
+italy
 itchy
 items
 itive
@@ -7238,6 +7256,7 @@ kenim
 kenpo
 kente
 kents
+kenya
 keora
 kepis
 kerbs
@@ -7360,6 +7379,7 @@ kioea
 kiore
 kiosk
 kioum
+kiowa
 kipah
 kipas
 kiped
@@ -7524,6 +7544,7 @@ koptu
 kopuz
 korai
 koras
+korea
 kores
 korin
 koris
@@ -7942,6 +7963,7 @@ liber
 libra
 libre
 libri
+libya
 licey
 lichi
 licit
@@ -8470,6 +8492,7 @@ manty
 manul
 manus
 maoli
+maori
 mapas
 maple
 maply
@@ -8574,6 +8597,7 @@ maxed
 maxes
 maxim
 maxis
+mayan
 maybe
 mayed
 mayor
@@ -8904,6 +8928,7 @@ model
 modem
 modes
 modii
+modoc
 modus
 moege
 moels
@@ -9341,6 +9366,7 @@ natty
 natya
 nauga
 naula
+nauru
 nause
 naval
 navar
@@ -9398,6 +9424,7 @@ nenia
 neons
 neony
 neoza
+nepal
 nepit
 neppy
 nerds
@@ -9578,6 +9605,7 @@ norma
 norms
 norra
 norry
+norse
 north
 nosed
 noser
@@ -9733,6 +9761,7 @@ octos
 oculi
 odahs
 odals
+odawa
 odder
 oddly
 odedi
@@ -9821,6 +9850,7 @@ ollas
 ollav
 ollay
 ollie
+olmec
 ology
 oloid
 olona
@@ -9828,7 +9858,9 @@ olpae
 olpai
 olpes
 omads
+omaha
 omake
+omani
 omars
 omata
 omato
@@ -9977,6 +10009,7 @@ ortol
 orujo
 orutu
 orval
+osage
 osari
 osars
 oscar
@@ -10743,6 +10776,7 @@ pomis
 pomme
 pommy
 pomps
+ponca
 ponde
 pondi
 ponds
@@ -11105,6 +11139,7 @@ qarin
 qaris
 qasab
 qasrs
+qatar
 qawal
 qbits
 qeejs
@@ -12072,6 +12107,7 @@ samey
 samfu
 sammo
 sammy
+samoa
 sampi
 samps
 samsa
@@ -12137,6 +12173,7 @@ satyr
 sauba
 sauce
 saucy
+saudi
 saugh
 sauls
 sault
@@ -12159,6 +12196,7 @@ sawed
 sawer
 saxed
 saxes
+saxon
 sayee
 sayer
 sayon
@@ -12691,6 +12729,7 @@ sinik
 sinks
 sinky
 sinus
+sioux
 siped
 sipes
 sippy
@@ -13164,6 +13203,7 @@ spado
 spads
 spahi
 spaik
+spain
 spake
 spale
 spall
@@ -13621,6 +13661,7 @@ swash
 swath
 swats
 sways
+swazi
 swazz
 sweal
 swear
@@ -13687,6 +13728,7 @@ syncs
 synod
 synth
 syrah
+syria
 syrma
 syrop
 syrts
@@ -13748,6 +13790,7 @@ taiga
 taiji
 taiko
 tails
+taino
 taint
 taipo
 taira
@@ -13755,6 +13798,7 @@ taish
 taits
 tajes
 tajga
+tajik
 tajin
 takas
 taked
@@ -14330,6 +14374,7 @@ toner
 tones
 toney
 tonfa
+tonga
 tongs
 tonic
 tonir
@@ -15071,6 +15116,7 @@ uwaaa
 uwaah
 uyezd
 uzara
+uzbek
 uzvar
 vaads
 vaala
@@ -15551,6 +15597,7 @@ welds
 welks
 wells
 welly
+welsh
 welts
 wench
 wends
@@ -15890,6 +15937,7 @@ xeric
 xerif
 xerox
 xhair
+xhosa
 xians
 xiaos
 xiphe
@@ -16012,6 +16060,7 @@ yelps
 yelpt
 yelpy
 yelts
+yemen
 yenny
 yenta
 yente
@@ -16132,6 +16181,7 @@ yummy
 yumps
 yuncs
 yunga
+yupik
 yupon
 yuppo
 yurei

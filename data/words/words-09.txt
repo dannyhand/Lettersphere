@@ -1441,6 +1441,7 @@ algivores
 algocracy
 algogenic
 algometer
+algonquin
 algophile
 algoraves
 algorists
@@ -3334,6 +3335,7 @@ aretology
 argamannu
 argentate
 argenteus
+argentina
 argentine
 argentous
 argifying
@@ -4044,6 +4046,7 @@ austerely
 austerest
 austerian
 austerity
+australia
 australly
 autarchic
 autarkies
@@ -5138,6 +5141,7 @@ baratheas
 barathrum
 barbacans
 barbacked
+barbadian
 barbamide
 barbarian
 barbarise
@@ -6598,6 +6602,7 @@ bezoartic
 bhatooras
 bhelpoori
 bhelpuris
+bhutanese
 biadjoint
 biajaibas
 bialgebra
@@ -8279,6 +8284,7 @@ botmaster
 botomancy
 botrytise
 botrytize
+botswanan
 bottargas
 bottlecap
 bottlefly
@@ -8597,6 +8603,7 @@ brazeless
 brazenest
 brazening
 brazilein
+brazilian
 breachers
 breaching
 breachway
@@ -9142,6 +9149,7 @@ bulbhorns
 bulbiform
 bulbosity
 bulbously
+bulgarian
 bulgecins
 bulgeless
 bulgelike
@@ -9327,6 +9335,7 @@ burgraves
 burgwalls
 burinated
 burinists
+burkinabe
 burladero
 burlapped
 burlesque
@@ -9375,6 +9384,7 @@ burstlets
 burstones
 burstwise
 burthened
+burundian
 burunduks
 buscadero
 bushbirds
@@ -9859,6 +9869,7 @@ cambering
 cambiatas
 cambisols
 cambistry
+cambodian
 cambooses
 cambouses
 cambozola
@@ -11674,6 +11685,7 @@ chicaning
 chichemes
 chichling
 chickadee
+chickasaw
 chickeens
 chickened
 chickhood
@@ -13516,6 +13528,7 @@ colocolos
 colocynth
 cologning
 cololiths
+colombian
 colometry
 colonades
 colonates
@@ -14036,6 +14049,7 @@ congiaria
 congiuses
 conglobed
 conglobes
+congolese
 congrated
 congroids
 congruent
@@ -19466,6 +19480,7 @@ dominator
 dominecks
 domineers
 dominical
+dominican
 dominions
 dominiums
 dominoing
@@ -22626,6 +22641,7 @@ ethicized
 ethicizes
 ethicless
 ethiology
+ethiopian
 ethirimol
 ethmolith
 ethnarchs
@@ -28904,6 +28920,7 @@ gregarine
 gregorian
 gremolata
 grenaches
+grenadian
 grenadier
 grenadine
 grenading
@@ -29200,6 +29217,7 @@ guardship
 guardsman
 guardsmen
 guatambus
+guatemala
 guayabera
 guayacans
 guazatine
@@ -32050,6 +32068,7 @@ hundredal
 hundreder
 hundredor
 hundredth
+hungarian
 hungerers
 hungering
 hungriest
@@ -32461,6 +32480,7 @@ icefields
 icefished
 icefishes
 icehouses
+icelandic
 icemakers
 icemaking
 icepicked
@@ -33142,6 +33162,7 @@ individua
 indocible
 indolence
 indolones
+indonesia
 indoramin
 indorsees
 indorsers
@@ -34892,6 +34913,7 @@ jonnycake
 jonokuchi
 jonquille
 jonquills
+jordanian
 joshandas
 joshiness
 joshingly
@@ -37526,6 +37548,7 @@ lithotome
 lithotype
 lithotypy
 lithouses
+lithuania
 litigable
 litigants
 litigated
@@ -38613,9 +38636,11 @@ malaxable
 malaxated
 malaxates
 malaxator
+malaysian
 malbrouck
 malcreate
 maldanids
+maldivian
 maleamide
 maleberry
 maledicta
@@ -39332,6 +39357,8 @@ maundered
 maunderer
 maundfuls
 maundrils
+mauritian
+mauritius
 mausoleal
 mausolean
 mausoleum
@@ -39889,6 +39916,7 @@ meniscate
 meniscoid
 menologem
 menologia
+menominee
 menopause
 menorrhea
 menschier
@@ -43258,6 +43286,7 @@ muzzlings
 mwahahaha
 mycangial
 mycangium
+mycenaean
 mycetisms
 mycetomes
 mycetomic
@@ -44190,6 +44219,7 @@ ngultrums
 nibblable
 nibblings
 niblicked
+nicaragua
 niceliest
 nicelings
 nicheless
@@ -45561,6 +45591,7 @@ northside
 northward
 northwest
 northwind
+norwegian
 norwester
 noscoping
 nosebands
@@ -48603,6 +48634,7 @@ pakhanate
 pakhavajs
 pakhawajs
 pakicetid
+pakistani
 palaceful
 palacinke
 paladares
@@ -48664,6 +48696,7 @@ paleotree
 paleotype
 paleowind
 paleozoic
+palestine
 palestrae
 palestral
 palestras
@@ -63472,6 +63505,7 @@ sinfuller
 singagram
 singalike
 singalong
+singapore
 singbacks
 singeings
 singingly
@@ -64143,6 +64177,8 @@ slouching
 sloughage
 sloughing
 slounging
+slovakian
+slovenian
 slowbacks
 slowballs
 slowcoach
@@ -68717,6 +68753,7 @@ swavering
 swaybacks
 swayingly
 swaymeter
+swaziland
 swazzling
 swealings
 swearable
@@ -69331,6 +69368,7 @@ tailwhips
 tailwinds
 taintable
 taintless
+taiwanese
 takamakas
 takanakuy
 takeaways
@@ -69512,6 +69550,7 @@ tantrummy
 tanycytes
 tanycytic
 tanylobic
+tanzanian
 tanzanite
 taoiseach
 tapacolos
@@ -72773,6 +72812,7 @@ turtledom
 turtleish
 turtlette
 turtlings
+tuscarora
 tusheries
 tusslings
 tussocked
@@ -73030,6 +73070,7 @@ ugniberry
 ugrandite
 uintahite
 uintaites
+ukrainian
 ukrainica
 ukranazis
 ukrynazis
@@ -76768,6 +76809,7 @@ urticants
 urticaria
 urticated
 urticates
+uruguayan
 urushinic
 usability
 usdagalun
@@ -77244,6 +77286,7 @@ venerated
 venerates
 venerator
 veneroids
+venezuela
 vengeably
 vengeance
 veniality
@@ -78179,6 +78222,7 @@ waltziest
 waltzings
 waltzlike
 wambenger
+wampanoag
 wanderers
 wanderess
 wandering
@@ -79353,6 +79397,7 @@ wingwomen
 winkfests
 winkiness
 winkingly
+winnebago
 winninger
 winningly
 winninish

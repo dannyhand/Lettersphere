@@ -630,6 +630,7 @@ async function showDefinitions(words, onOpen, onClose) {
     body.textContent = tr('def.lookingUp');
     const more = document.createElement('a');
     more.href = CONFIG.WIKTIONARY_URL(Dictionary.wiktionaryTitle(word));
+    Definitions.title(word).then((t) => (more.href = CONFIG.WIKTIONARY_URL(t))); // ("Afghanistan" for "afghanistan")
     more.target = '_blank';
     more.rel = 'noopener';
     more.className = 'dict-link';
@@ -1986,6 +1987,7 @@ function dictRow(word) {
   const a = document.createElement('a');
   a.className = 'dict-link';
   a.href = CONFIG.WIKTIONARY_URL(Dictionary.wiktionaryTitle(word));
+  Definitions.title(word).then((t) => (a.href = CONFIG.WIKTIONARY_URL(t))); // ("Afghanistan" for "afghanistan")
   a.target = '_blank';
   a.rel = 'noopener';
   a.textContent = tr('dictionary.wiktionary');

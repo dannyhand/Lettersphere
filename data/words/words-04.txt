@@ -248,6 +248,7 @@ apud
 aqal
 aqas
 aqua
+arab
 arad
 arak
 araq
@@ -1061,6 +1062,7 @@ crap
 craw
 cray
 cred
+cree
 crep
 crew
 cria
@@ -1083,6 +1085,7 @@ crux
 cryo
 crys
 ctfu
+cuba
 cube
 cubs
 cuca
@@ -1802,6 +1805,7 @@ fife
 figo
 figs
 fihs
+fiji
 fika
 fike
 file
@@ -2033,6 +2037,7 @@ gate
 gats
 gaub
 gaud
+gaul
 gaum
 gaus
 gaut
@@ -2513,6 +2518,7 @@ hoop
 hoos
 hoot
 hope
+hopi
 hops
 hopt
 hora
@@ -2606,6 +2612,7 @@ idts
 idyl
 iffy
 ifil
+igbo
 iggs
 iggy
 ight
@@ -2639,6 +2646,7 @@ immy
 impi
 imps
 inby
+inca
 inch
 incy
 indo
@@ -2668,6 +2676,8 @@ ions
 iota
 ipil
 ipus
+iran
+iraq
 ired
 ires
 irid
@@ -3099,6 +3109,7 @@ kuli
 kuna
 kune
 kupo
+kurd
 kuri
 kush
 kuti
@@ -4084,6 +4095,7 @@ olla
 olms
 olpe
 omad
+oman
 omao
 omar
 omas
@@ -4340,6 +4352,7 @@ pern
 perp
 perq
 pert
+peru
 perv
 peso
 pest
@@ -5657,6 +5670,7 @@ text
 teys
 tfui
 tgts
+thai
 than
 that
 thaw
@@ -5745,6 +5759,7 @@ toft
 tofu
 toga
 toge
+togo
 togs
 toil
 toke
@@ -6655,6 +6670,7 @@ zuke
 zule
 zulm
 zulu
+zuni
 zuns
 zupa
 zurf
