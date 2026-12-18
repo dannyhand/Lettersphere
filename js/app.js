@@ -128,10 +128,14 @@ function toast(msg) {
 
 /**
  * Ask yes or no: resolves true (yes) or false (Cancel, or `no`'s wording).
- * With `alt`, a second choice between them, which resolves 'alt'.
+ * With `alt`, a second choice between them, which resolves 'alt'. The yes
+ * button is red (a warning) unless `calm`: then it's the theme's accent colour,
+ * for a question that isn't about losing or spending anything.
  */
-function confirmBox(title, text, yes = 'Yes', alt = null, no = 'Cancel') {
+function confirmBox(title, text, yes = 'Yes', alt = null, no = 'Cancel', { calm = false } = {}) {
   return new Promise((resolve) => {
+    $('confirm-yes').classList.toggle('btn-danger', !calm);
+    $('confirm-yes').classList.toggle('btn-primary', calm);
     $('confirm-title').textContent = title;
     $('confirm-text').textContent = text;
     $('confirm-yes').textContent = yes;
@@ -2571,7 +2575,8 @@ async function startupUpdateCheck() {
     `Lettersphere ${r.tag} is out. You have v${CONFIG.VERSION}.`,
     r.label,
     null,
-    'Not now'
+    'Not now',
+    { calm: true }
   );
   if (ok) openLink(r.url);
 }
