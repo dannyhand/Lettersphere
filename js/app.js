@@ -1,4 +1,54 @@
 // Lettersphere — app shell: screens, menu, level select, scores, stats, dictionary, options.
+//
+// ---------------- How the game fits together (start here) ----------------
+// Plain HTML, CSS and ES modules: no framework and no build step. index.html
+// holds every screen and pop-up; this file (loaded by index.html as a module)
+// wires them up and is the only file that touches most of the page. Serve the
+// folder from a web server to try it (modules don't load from file://), e.g.
+// `python3 -m http.server` in the repo, then open /index.html.
+//
+// Screens: each is a <section class="screen" data-screen="NAME"> in
+// index.html, listed in SCREENS below. The address bar says which one is
+// showing (#/menu, #/play, #/options...): go(name) changes it, and show(name)
+// (on every hashchange) marks that section .active and calls its render
+// function (renderMenu, renderLevels, ...), which fills it in fresh each time.
+// Buttons with data-nav="NAME" go to a screen; data-action="play" / "daily"
+// start a level. Pop-ups (confirmBox, help, events, definitions, the calendar)
+// are overlays in index.html, shown and hidden with the `hidden` attribute.
+//
+// The modules (js/):
+//   game.js        one level being played (board, wheel, timer, hints, rockets,
+//                  bonus words, winning); talks back through the callbacks below
+//   board.js       the crossword grid      wheel.js   the circle of letters
+//   levels.js      loads data/levels/      daily.js   Daily Puzzles and streaks
+//   dictionary.js  the word lists (bonus words; the Dictionary screen)
+//   definitions.js word definitions         scores.js  best times and stars
+//   progress.js    wallet (free hints, rockets), words found, stats, backups
+//   unlocks.js     tokens, extra themes and perks   shuffle.js  Theme Shuffle
+//   themes.js      every theme's colours    backgrounds*.js, bg-kit.js  animated
+//                  backgrounds and win effects per theme
+//   achievements.js  events.js (holiday popups)  boosts.js (event boosts)
+//   leaderboard.js, cloud.js  talk to api/leaderboard.php and api/cloud.php
+//   native.js      the Android app (Capacitor); no-ops in a browser
+//   storage.js     localStorage, every key prefixed "lettersphere:"
+//   config.js      the numbers that tune the game (stars, prices, tokens...)
+//   help.js, updates.js, reminder.js, motion.js, audio.js, name-filter*.js
+// The server side (PHP + SQLite) is api/: leaderboard.php (scores, events,
+// word-list changes), cloud.php (cloud saves) and admin.php (the moderation
+// page, admin/index.html). sw.js caches everything for offline play.
+//
+// Where things are saved: the browser's localStorage, through Store and
+// Settings (js/storage.js). The keys a backup carries are BACKUP_KEYS in
+// js/progress.js; a new kind of saved progress usually belongs there too.
+//
+// Reading this file: it's grouped by screen and feature under
+// "// ---------------- name ----------------" lines. Functions declared with
+// `function` can be used before the line that defines them (and are, a lot);
+// `const`/`let` values can't, which matters for the start-up code at the
+// bottom ("boot"), which runs last and in order.
+//
+// Code style: Prettier (tools/node_modules/.bin/prettier), comments in plain
+// English saying why, not just what.
 import { CONFIG, starTiers, timeStars, challengeBump, showPoints } from './config.js';
 import { Store, Settings } from './storage.js';
 import { THEMES, MODES, applyTheme, getTheme, themeByCode, themeCode } from './themes.js';
@@ -28,7 +78,9 @@ import { Boosts } from './boosts.js';
 /** "1 token", "3 tokens", "1,200 stars". */
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
+/** The element with this id (short, as it's used everywhere). */
 const $ = (id) => document.getElementById(id);
+/** Every screen's name: its data-screen in index.html, and its address (#/name). */
 const SCREENS = [
   'menu',
   'name',
@@ -49,6 +101,7 @@ const FIRST_DAILY_YEAR = 2026;
 let dailyYear = null; // the year shown (null: this year, on the next visit)
 
 const STAR_PATH = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
+/** A filled star icon (HTML), coloured by CSS; `cls` adds classes (e.g. 'gold'). */
 const starSvg = (cls = '') =>
   `<svg class="star-solid ${cls}" viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>`;
 /** Daily streak flame: an outline like the other icons, coloured by the theme (not the 🔥 emoji). */
@@ -60,6 +113,11 @@ const flameSvg = () =>
 
 // ---------------- toast & confirm ----------------
 let toastTimer;
+/**
+ * A short message at the bottom of the screen for 1.3 s (#toast in
+ * index.html). A new one replaces the one showing. Passed to the game and
+ * other modules as their way to tell the player something.
+ */
 function toast(msg) {
   const t = $('toast');
   t.textContent = msg;
@@ -81,6 +139,7 @@ function confirmBox(title, text, yes = 'Yes', alt = null, no = 'Cancel') {
     $('confirm-alt').hidden = !alt;
     $('confirm-alt').textContent = alt || '';
     $('confirm-overlay').hidden = false;
+    // (the buttons' onclick is replaced each time, so only this box's answer resolves)
     const done = (v) => {
       $('confirm-overlay').hidden = true;
       resolve(v);
@@ -98,6 +157,13 @@ const currentLevel = () => Store.get('currentLevel', 1);
 const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : currentLevel());
 
 // ---------------- game ----------------
+// The one Game (js/game.js) for the whole app: it plays whichever level or
+// Daily Puzzle is loaded (game.level, null before the first) and calls back
+// here for everything outside the play screen: toast(text); onWin(...) shows
+// the win card; onAchievement() announces new achievements; onComplete(n)
+// unlocks the next level; onLevelChange(level) updates the arrows and title;
+// onDefine(words) opens definitions; onCarry(rockets) asks about rocket
+// letters carried into a new attempt.
 const game = new Game({
   toast,
   onWin: showWin,
@@ -222,6 +288,7 @@ $('btn-restart').addEventListener('click', async () => {
   restartAnim($('btn-restart'), 'spin-once');
 });
 
+/** Play a CSS animation class on `el` again from the start (removing and re-adding it; reading offsetWidth makes the browser notice). */
 function restartAnim(el, cls) {
   el.classList.remove(cls);
   void el.offsetWidth;
@@ -245,6 +312,7 @@ $('btn-nextlvl').addEventListener('click', () => {
 // Opens under the top bar from the "Daily puzzle" title or the calendar button.
 // Tapping the title (or the button) again closes it and goes back to today.
 let calMonth = ''; // "YYYY-MM" shown in the calendar
+/** Open the month of the Daily Puzzle being played, just under the play screen's top bar. */
 function openCalendar() {
   const day = game.level?.daily;
   if (!day) return;
@@ -257,11 +325,17 @@ function openCalendar() {
 function closeCalendar() {
   $('cal-overlay').hidden = true;
 }
+/** The title or calendar button: open the calendar, or close it and go back to today's puzzle. */
 function toggleCalendar() {
   if ($('cal-overlay').hidden) return openCalendar();
   closeCalendar();
   if (game.level?.daily !== todayKey()) playDaily(todayKey());
 }
+/**
+ * Draw calMonth: a header row of weekdays, blanks up to the 1st's weekday,
+ * then a button per day (disabled outside the playable range: daily.js
+ * isPlayable; marked today / current / solved).
+ */
 function renderCalendar() {
   const today = todayKey();
   const current = game.level?.daily;
@@ -329,9 +403,13 @@ for (const [id, step] of [
 }
 $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 
-/** Called the moment a level is solved (before the win card animates in). */
 let winSeeThroughTimer = 0;
 let tokenNote = 0; // theme tokens just earned, for the win card
+/**
+ * The game's onComplete: called the moment a level is solved (before the win
+ * card animates in). Credits tokens, starts the theme's win effect, marks the
+ * Daily Puzzle done for the streak, and moves currentLevel past this level.
+ */
 function unlockAfter(level) {
   tokenNote = Unlocks.sync();
   // the background celebrates for a few seconds (if it's on and this theme has one)
@@ -352,6 +430,14 @@ function unlockAfter(level) {
   updateNav(level);
 }
 
+/**
+ * The game's onWin: fill in and show the Level Complete card (#win-overlay).
+ * `entry` is the score just saved (stars, timeMs, hints, freeHints, bonus);
+ * `rank` its place among this device's scores for the level (0 = best);
+ * `prevBest` the best stars before (null the first time); rocketsWon and
+ * rocketDuds are a replay's rockets (duds can be repaired: showDud). Runs
+ * after unlockAfter, so tokenNote is already set.
+ */
 function showWin({ level, entry, rank, prevBest, rocketsWon = 0, rocketDuds = 0 }) {
   const n = level.level;
   lastPlayed = n;
@@ -454,6 +540,7 @@ function shareText(key, entry) {
   return `${title}\n${SITE}`;
 }
 
+/** Share `text` with the phone's share sheet, or copy it where there's none (Native.shareText). */
 async function share(text) {
   try {
     const how = await Native.shareText(text);
@@ -494,6 +581,11 @@ $('btn-win-view').addEventListener('click', () => {
 // The tapped word glows while the popup is open and for 2 seconds after.
 let glowOff = null;
 let glowTimer = null;
+/**
+ * The game's onDefine: a popup with each word's definitions (loaded as it
+ * opens: js/definitions.js) and a Wiktionary link. onOpen/onClose start and
+ * stop the tapped word's glow on the board.
+ */
 async function showDefinitions(words, onOpen, onClose) {
   clearTimeout(glowTimer);
   glowOff?.();
@@ -534,6 +626,7 @@ async function showDefinitions(words, onOpen, onClose) {
   }
   $('def-overlay').hidden = false;
 }
+/** Close the definitions popup; the word's glow stops 2 s later. */
 function closeDefinitions() {
   $('def-overlay').hidden = true;
   const off = glowOff;
@@ -621,6 +714,11 @@ Events.init({
 // every "?" opens it at the top (Basics).
 // Over a level the timer stays stopped until it's closed.
 let helpFrom = null; // what had focus, to go back to on close
+/**
+ * Open Help, built fresh by js/help.js (so it shows the current prices and
+ * the player's perks), scrolled to `section` (an id from HELP_SECTIONS; null
+ * is the top). The first time, the pulsing "?" stops (helpSeen).
+ */
 function openHelp(section = null) {
   if (!$('help-overlay').hidden) return;
   const { jump, sections } = helpHtml({
@@ -639,6 +737,7 @@ function openHelp(section = null) {
   helpScroll(section, false);
   $('help-close').focus({ preventScroll: true });
 }
+/** Close Help (if open): the level's timer can run again, and focus goes back where it was. */
 function closeHelp() {
   if ($('help-overlay').hidden) return;
   $('help-overlay').hidden = true;
@@ -654,6 +753,7 @@ function helpScroll(section, smooth = true) {
   body.scrollTo({ top, behavior: smooth && !Motion.reduced ? 'smooth' : 'auto' });
   markHelpChip(section || 'basics');
 }
+/** Highlight the jump chip of section `id` (at the top of Help), scrolled into view. */
 function markHelpChip(id) {
   for (const c of $('help-jump').children) {
     const on = c.dataset.helpJump === id;
@@ -709,10 +809,12 @@ $('help-body').addEventListener(
 
 // ---------------- rockets ----------------
 // A replay's win card: rockets that turned out duds, each repairable for
-// CONFIG.ROCKET_REPAIR_PRICE free hints (shown even without enough, but then
-// it can't be pressed). Lasts while the card is open.
+// CONFIG.ROCKET_REPAIR_PRICE free hints, or half during an event
+// (Boosts.repairPrice; shown even without enough, but then it can't be
+// pressed). Lasts while the card is open.
 let dudsLeft = 0;
 let dudsAll = 0; // on this card, repaired or not
+/** The win card's dud box: how many are left, the repair button and its price. */
 function showDud() {
   const box = $('win-dud');
   box.hidden = dudsLeft <= 0;
@@ -799,11 +901,18 @@ async function askCarry(rockets) {
 }
 
 // ---------------- routing ----------------
+/** Go to a screen: changes the address (#/name), which calls show(); or shows it again if it's already there. */
 function go(name) {
   if (location.hash !== '#/' + name) location.hash = '#/' + name;
   else show(name);
 }
 
+/**
+ * Show a screen (an unknown name shows the menu): leaving a level pauses it,
+ * coming back resumes it; "play" with no level loaded starts the current
+ * level instead; Theme Shuffle is told where the player is; then the screen's
+ * render function (the table at the end) fills it in.
+ */
 function show(name) {
   if (!SCREENS.includes(name)) name = 'menu';
   if (name !== 'daily-scores') dailyYear = null; // Daily Scores opens at this year
@@ -846,7 +955,8 @@ window.addEventListener('hashchange', () => {
   show(location.hash.replace('#/', ''));
 });
 
-// Use pointerdown-fast buttons: everything is a plain click, no delays.
+// One click handler for every [data-nav] button (go to a screen) and
+// [data-action] button (Play, Daily Puzzle) anywhere in the page.
 document.addEventListener('click', (e) => {
   const nav = e.target.closest('[data-nav]');
   if (nav) {
@@ -870,6 +980,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------------- menu ----------------
+/** The main menu: level to play, name, stars, tokens, the Daily Puzzle button and streak. */
 function renderMenu() {
   if (updateReady) {
     location.reload(); // a new version was installed while playing
@@ -901,6 +1012,7 @@ function renderMenu() {
 }
 
 // ---------------- player name ----------------
+/** The Player Name screen: the saved name in the box. Saving checks it against the name filter. */
 function renderName() {
   $('name-input').value = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
 }
@@ -924,6 +1036,11 @@ $('name-form').addEventListener('submit', (e) => {
 });
 
 // ---------------- level select ----------------
+/**
+ * Level select: a section per letter count (CONFIG.LETTER_SCHEDULE), a tile
+ * per level with its best stars (or a lock past the levels open), scrolled
+ * to the level Play continues from.
+ */
 function renderLevels() {
   const wrap = $('levels-map');
   const total = Levels.total();
@@ -976,6 +1093,7 @@ $('levels-map').addEventListener('click', (e) => {
 });
 
 // ---------------- scores ----------------
+/** The stars-for-time chips for a level ("12★ <0:40 ... 1★ slower"), from config.js starTiers. */
 function tierChips(level) {
   const tiers = starTiers(level);
   return (
@@ -1013,7 +1131,6 @@ function lbTable(rows) {
   return table;
 }
 
-/** Fill a Scores card's leaderboard part (local = this device's scores, best first). */
 // ---------------- Scores: Today / This week / All time ----------------
 let scoresPeriod = 'all';
 const PERIOD_WORDS = { day: ' today', week: ' this week', all: '' };
@@ -1047,9 +1164,15 @@ $('scores-period').addEventListener('click', (e) => {
   for (const card of $('scores-list').querySelectorAll('.score-card.open')) card.reload?.();
 });
 
+/**
+ * Fill a Scores card's leaderboard part (`box`) for level `key`: the online
+ * top 25 for the period with this player's own rank, or, offline (or with no
+ * leaderboard), this device's scores (`allLocal`, best first) for the period.
+ */
 async function showLeaderboard(box, key, allLocal, period = 'all') {
   const local = inPeriod(allLocal, period);
   const when = PERIOD_WORDS[period];
+  // small builders: a heading line and a grey note
   const label = (text) => {
     const p = document.createElement('p');
     p.className = 'label lb-label';
@@ -1121,6 +1244,7 @@ function starRows(tbody, rows) {
   }
 }
 
+/** The star totals table (rank, name, stars, highest level) with `rows` in it. */
 function starTable(rows) {
   const table = document.createElement('table');
   table.className = 'score-table';
@@ -1148,6 +1272,7 @@ function starsCard(chevron) {
   box.className = 'lb';
   body.appendChild(box);
 
+  // small builders: a heading line and a grey note
   const label = (text) => {
     const p = document.createElement('p');
     p.className = 'label lb-label';
@@ -1161,6 +1286,7 @@ function starsCard(chevron) {
     return p;
   };
   const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
+  // this device's own row, for when the leaderboard can't be reached or doesn't list the player yet
   const localRow = (period) => [
     {
       name: name && !isNameBlocked(name) ? name : 'Player',
@@ -1171,6 +1297,7 @@ function starsCard(chevron) {
   ];
 
   let opened = 0; // each opening starts over; an older one's replies are dropped
+  /** Fetch the first page for the period picked at the top, and wire up "Show more". */
   async function load() {
     const ticket = ++opened;
     const period = scoresPeriod;
@@ -1271,6 +1398,7 @@ function scoreCard(key, title, period = () => scoresPeriod) {
   // opens. Offline (or no server): this device's best instead.
   const lb = document.createElement('div');
   lb.className = 'lb';
+  // a button at the end of the card's body
   const button = (text, onClick) => {
     const b = document.createElement('button');
     b.className = 'btn';
@@ -1278,6 +1406,7 @@ function scoreCard(key, title, period = () => scoresPeriod) {
     b.addEventListener('click', onClick);
     body.appendChild(b);
   };
+  // the card's body, built on first opening: leaderboard, share, replay, star times
   const fill = () => {
     body.appendChild(lb);
     if (list.length) button('Share best result', () => share(shareText(key, list[0])));
@@ -1398,6 +1527,11 @@ document
   );
 
 // ---------------- stats ----------------
+/**
+ * Stats: links to Global Stats and Achievements, then a tile per number.
+ * Counts come from Stats (js/progress.js: bumped as things happen), the
+ * scores, the wallet and the tokens. A new tile is one more row in `tiles`.
+ */
 function renderStats() {
   const st = Stats.get();
   const all = Scores.all();
@@ -1490,6 +1624,7 @@ function announceAchievements() {
   else toast(text);
 }
 
+/** Achievement icons (line drawings, coloured by CSS), keyed by each achievement's `icon` in js/achievements.js. */
 const ACHIEVE_ICONS = {
   trophy:
     '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>',
@@ -1515,6 +1650,7 @@ const ACHIEVE_ICONS = {
     '<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.8-1 1.3-2-.6-1.2.2-2.5 1.6-2.5H17a3.5 3.5 0 0 0 3.5-3.7C20.3 7.4 16.5 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg>',
 };
 
+/** The Achievements screen: every achievement, earned ones first with when, the rest with how far along. */
 function renderAchievements() {
   Achievements.check(); // (anything reached outside a win, e.g. a theme just unlocked)
   const earned = Achievements.earned();
@@ -1541,6 +1677,9 @@ function renderAchievements() {
 // ---------------- global stats ----------------
 const GLOBE_SVG =
   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>';
+// One row per number on the Global Stats card: [the key in the server's reply
+// (api/leaderboard.php "global": globalStats()), its label]. A new number
+// needs both a key here and the server counting it.
 const GLOBAL_ROWS = [
   ['players', 'Unique players'],
   ['nameless', 'Nameless players'],
@@ -1589,6 +1728,12 @@ function periodSwitch(card, onPick) {
   return seg;
 }
 
+/**
+ * Global Stats: everyone's numbers from the server (worked out there at most
+ * once a minute), as two cards: the totals, and each theme's share of the
+ * scores, each with its own period switch. Offline: the last numbers stay,
+ * or a "Try again" button.
+ */
 async function renderGlobal() {
   const page = $('global-page');
   const ask = ++globalLoad;
@@ -1615,6 +1760,7 @@ async function renderGlobal() {
   stats.innerHTML = '<h3>Global Stats</h3>';
   const rows = document.createElement('div');
   rows.className = 'global-rows';
+  // (again whenever the period changes)
   const fill = () => {
     const per = globalView.data.periods[globalView.stats] || {};
     const t = per.theme ? themeByCode(per.theme) : null;
@@ -1646,6 +1792,7 @@ async function renderGlobal() {
     r.querySelector('.ts-name').textContent = t.name;
     rowOf.set(t.id, r);
   }
+  // put the rows in order for the period picked (sliding them there with `animate`)
   const order = (animate) => {
     const counts = globalView.data.themes?.[globalView.themes] || {};
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -1688,9 +1835,14 @@ async function renderGlobal() {
 }
 
 // ---------------- dictionary ----------------
-const PAGE = 100;
+// Every accepted word (or just the ones found), filtered by length and by
+// what's typed (words starting with it), 100 at a time ("Show more").
+const PAGE = 100; // rows added at a time
+// The Dictionary screen's state: every word (sorted; null until loaded), the
+// length picked (0 = all), "Found" only, rows shown so far, and a load in progress.
 const dict = { words: null, length: 0, foundOnly: false, shown: 0, loading: false };
 
+/** The Found chip and the length chips (All, 3...12), made once. */
 function buildLengthChips() {
   const seg = $('dict-lengths');
   if (seg.childElementCount) return;
@@ -1730,6 +1882,7 @@ async function syncWords() {
   }
 }
 
+/** The Dictionary screen: loads every word list the first time (with a progress %), then searches. */
 async function renderDictionary() {
   buildLengthChips();
   // reuse the loaded list, unless some files failed last time (then try again)
@@ -1747,6 +1900,7 @@ async function renderDictionary() {
   if (!Dictionary.ready(CONFIG.MAX_LETTERS)) toast('Some words could not load — check your connection');
 }
 
+/** The sorted list to search: every word or the found ones, of the length picked. */
 async function dictSource() {
   if (dict.foundOnly) {
     const f = Found.sorted();
@@ -1755,6 +1909,11 @@ async function dictSource() {
   return dict.length ? Dictionary.listLength(dict.length) : dict.words;
 }
 
+/**
+ * Show the words starting with what's typed (letters only). The lists are
+ * sorted, so the matches are one run found by binary search (lowerBound).
+ * `more`: add the next 100 instead of starting over.
+ */
 async function dictSearch(more = false) {
   if (!dict.words) return;
   document
@@ -1786,6 +1945,7 @@ async function dictSearch(more = false) {
   $('dict-more').hidden = dict.shown >= total;
 }
 
+/** One word's row: a tick if found, a Wiktionary link, and its first definition (loaded after). */
 function dictRow(word) {
   const li = document.createElement('li');
   if (Found.has(word)) li.className = 'found';
@@ -1827,6 +1987,11 @@ $('dict-search').addEventListener('input', () => {
 $('dict-more').addEventListener('click', () => dictSearch(true));
 
 // ---------------- options ----------------
+// (This part has the Themes & Perks screen too: the theme picker, trying a
+// locked theme, the Special Tokens card with the perks, Theme Shuffle's
+// groups and the win effect preview; then the Options screen itself:
+// switches, backups, unlocking levels, and below it Cloud save.)
+/** The light bulb (Double Free Hints' icon, and the fallback for a perk with none). */
 const HINT_SVG =
   '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
 // Each perk's icon on the Special Tokens card (once bought; a lock before)
@@ -1920,6 +2085,12 @@ function renderThemes() {
   }
 }
 
+/**
+ * The Options screen: every switch set from its setting (each switch's
+ * change handler, further down, saves it), the parts only the Android app
+ * has (vibration, reminders), version, cloud save, and the share button where
+ * the browser can share files.
+ */
 function renderOptions() {
   $('opt-vibration-row').hidden = !Native.canVibrate;
   $('opt-vibration').checked = Settings.get('vibration') !== false;
@@ -1961,6 +2132,7 @@ function renderOptions() {
   }
 }
 
+/** The player picks a theme (an unlocked one): it's saved, shown, and its win effect previewed. Turns Theme Shuffle off. */
 function chooseTheme(id) {
   previewing = null;
   // choosing a theme ends Theme Shuffle (it's then the player's theme)
@@ -2103,6 +2275,7 @@ function refreshTheme() {
   drawBackground();
 }
 
+/** Try locked theme `t`: shown and previewed, not saved; the bar under its group offers to unlock it. */
 function startPreview(t) {
   previewing = t.id;
   applyTheme(t.id);
@@ -2111,6 +2284,7 @@ function startPreview(t) {
   previewWinEffect(t.id);
 }
 
+/** Stop trying a locked theme: back to the theme that belongs on screen. */
 function endPreview() {
   previewing = null;
   applyTheme(shownTheme());
@@ -2119,6 +2293,10 @@ function endPreview() {
   if (document.querySelector('[data-screen="themes"].active')) renderThemes();
 }
 
+/**
+ * The bar under a locked theme being tried: take it free with an event's
+ * voucher, unlock it with a token, or (with neither) when the next token comes.
+ */
 function previewBar(t) {
   const bar = document.createElement('div');
   bar.className = 'preview-bar';
@@ -2408,6 +2586,11 @@ function describeSave(sum, saved) {
   if (sum.dailies) bits.push(plural(sum.dailies, 'daily puzzle'));
   return `${bits.join(' · ')} · saved ${ago(saved)}${sum.device ? ` (${sum.device})` : ''}`;
 }
+/**
+ * The Cloud save card in Options: the switch, what was last saved, and (when
+ * another device has saved more progress under the same code) the choice of
+ * which to keep. Hidden where there's no cloud server (Cloud.available).
+ */
 function renderCloud() {
   $('cloud-card').hidden = !Cloud.available;
   if (!Cloud.available) return;
@@ -2458,6 +2641,7 @@ $('opt-cloud').addEventListener('change', async (e) => {
   }
   renderCloud();
 });
+/** The cloud code is hidden until tapped (like the player ID), so it isn't shown on a stream by accident. */
 function hideCloudCode() {
   $('cloud-code').textContent = 'Tap to show';
   $('cloud-code').classList.add('hidden-code');
@@ -2581,6 +2765,11 @@ $('import-file').addEventListener('change', async (e) => {
 });
 
 // ---------------- boot ----------------
+// Everything above only defines things and wires up buttons; this runs once
+// when the page loads, in this order: settings fixed up, saved progress
+// brought up to date, the theme and background drawn, then the levels list
+// loaded and the screen in the address shown (the menu by default), then
+// events checked. The service worker and the first word lists come last.
 // The default theme is Midnight (Dusk from v0.3.2, Daylight before that).
 // Settings pin the theme on first run, so only new players start on Midnight:
 // anyone who already played without ever picking a theme keeps Daylight.
@@ -2588,11 +2777,11 @@ if (!('theme' in Store.get('settings', {}))) {
   const played = ['currentLevel', 'progress', 'stats', 'found'].some((k) => Store.get(k, null) !== null);
   Settings.set('theme', played ? 'daylight' : 'midnight');
 }
-// Tokens for levels completed before theme tokens existed (or on another
-// device, after importing a backup), and never start on a locked theme.
 Cloud.start(); // saves progress online after changes (Options → Cloud save)
 Reminder.start((day) => playDaily(day)); // Android: Daily Puzzle reminders
 const shuffleBack = Unlocks.freeShuffle(); // Theme Shuffle is free now: its tokens come back (once)
+// Tokens for levels completed before theme tokens existed (or on another
+// device, after importing a backup); told with a toast below.
 const bootTokens = Unlocks.sync() && Unlocks.tokens();
 // achievements already deserved (e.g. the first run with achievements): earned quietly, not on the next win card
 Achievements.check();
