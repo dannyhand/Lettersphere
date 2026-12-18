@@ -71,6 +71,7 @@ const STARS_MAX = 500; // places listed in the star totals
 const REJECTED_MAX = 5000; // rejected scores kept (the newest)
 
 // ---------- helpers ----------
+/** Send $body as JSON with this HTTP status, and stop. */
 function reply(int $status, array $body): void
 {
     http_response_code($status);
@@ -78,6 +79,7 @@ function reply(int $status, array $body): void
     exit;
 }
 
+/** Stop with an error: { "error": message }. */
 function fail(int $status, string $message): void
 {
     reply($status, ['error' => $message]);
@@ -117,6 +119,11 @@ function secret(string $dir): string
 // to date on their next request (scores are kept).
 const SCHEMA_VERSION = 13;
 
+/**
+ * The leaderboard database ($dir/leaderboard.sqlite, shared by every site on
+ * the server), brought up to SCHEMA_VERSION if it's older (setUp), and the
+ * token levels kept in step with the game's.
+ */
 function db(string $dir): PDO
 {
     $pdo = new PDO("sqlite:$dir/leaderboard.sqlite");
@@ -201,6 +208,12 @@ function copyBeforeUpgrade(PDO $pdo, string $dir, int $version): void
     if ($lock) flock($lock, LOCK_UN);
 }
 
+/**
+ * Make every table and index, or bring an older database up to date: new
+ * tables are CREATE IF NOT EXISTS, new columns go in $add below (old rows get
+ * the default). All in one transaction; then PRAGMA user_version is set to
+ * SCHEMA_VERSION. Changing the tables means adding here and bumping SCHEMA_VERSION.
+ */
 function setUp(PDO $pdo): void
 {
     $pdo->exec('BEGIN IMMEDIATE'); // one request at a time does this
@@ -436,6 +449,11 @@ function firstChars(string $s, int $n): string
     return preg_match('/^.{0,' . $n . '}/us', $s, $m) ? $m[0] : '';
 }
 
+/**
+ * A name made plain for checking: lower case, accents off, look-alike
+ * characters as letters ("B0b" -> "bob"), and (with $squeeze) repeated
+ * letters as one. The same steps as js/name-filter.js, so both agree.
+ */
 function normaliseName(string $s, bool $squeeze = true): string
 {
     $s = lower($s);
@@ -447,6 +465,7 @@ function normaliseName(string $s, bool $squeeze = true): string
     return $squeeze ? squeezeRepeats($s) : $s;
 }
 
+/** Repeated characters as one. */
 function squeezeRepeats(string $s): string
 {
     return (string) preg_replace('/(.)\1+/u', '$1', $s); // "niiice" -> "nice"
@@ -482,6 +501,12 @@ function blockedTerms(): array
     return $terms;
 }
 
+/**
+ * Is this name blocked? The same checks as js/name-filter.js (the game checks
+ * first; this stops a name sent some other way): emoji in the list, the
+ * whole name, each word in it, and long blocked words hidden across words,
+ * leaving out allowed real names ("Corina").
+ */
 function nameBlocked(string $name): bool
 {
     $terms = blockedTerms();
@@ -510,6 +535,7 @@ function nameBlocked(string $name): bool
     return false;
 }
 
+/** A name as it's stored: invisible characters out, spaces tidied, 12 characters at most, "Player" if empty or blocked. */
 function cleanName($name): string
 {
     $name = is_string($name) ? $name : '';
@@ -913,6 +939,7 @@ try {
             ->execute([$name, time(), $me, $name]);
     }
 
+    // A level won: check the score (the cheat check), keep it if it's this player's best, update star totals and Global Stats.
     if ($action === 'submit') {
         $now = time();
         $int = fn($k, $min, $max) => is_int($in[$k] ?? null) && $in[$k] >= $min && $in[$k] <= $max ? $in[$k] : null;
@@ -1030,6 +1057,7 @@ try {
         reply(200, ['ok' => true]);
     }
 
+    // A level's leaderboard: the top 25 for the period, and this player's own place.
     if ($action === 'top') {
         // The top 25, read straight from the scores_rank index (ties: the score
         // sent first ranks higher: `created` in ORDER)
@@ -1074,6 +1102,7 @@ try {
         reply(200, ['top' => $top, 'mine' => $mine, 'players' => (int) $count->fetchColumn()]);
     }
 
+    // The game starting: events to show this player, and what every event on today does to play.
     if ($action === 'events') {
         $today = eventToday();
         reply(200, ['events' => activeEvents($pdo, $me, $today), 'boosts' => eventBoosts($pdo, $today)]);
@@ -1138,6 +1167,7 @@ try {
         reply(200, $stats);
     }
 
+    // The Stars leaderboard: star totals, 25 a page, and this player's own place.
     if ($action === 'stars') {
         // Most stars first; a tie goes to whoever got there first. One page of
         // 25, read straight from the players_stars index.

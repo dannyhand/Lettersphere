@@ -123,11 +123,13 @@ function ticket(int $until, string $secret, string $hash): string
     return $until . '.' . hash_hmac('sha256', "admin|$until|$hash", $secret);
 }
 
+/** The folder the sign-in cookie belongs to (this script's: e.g. /lettersphere/api/), so each site keeps its own sign-in. */
 function cookiePath(): string
 {
     return rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/') . '/';
 }
 
+/** Set the sign-in cookie to $value (a ticket), or delete it ('' signs out). */
 function setTicket(string $value, int $until): void
 {
     setcookie('lettersphere_admin', $value, [
@@ -140,6 +142,7 @@ function setTicket(string $value, int $until): void
     ]);
 }
 
+/** Does this request carry a valid sign-in that hasn't run out (and was made with the current password)? */
 function signedIn(string $secret, string $hash): bool
 {
     if ($hash === '') return false;
@@ -148,6 +151,7 @@ function signedIn(string $secret, string $hash): bool
     return hash_equals(ticket((int) $m[1], $secret, $hash), $c);
 }
 
+/** Write a moderation action to admin_log (the Log tab): what, which player (hashed ID, or null), their name then, and details. */
 function logAction(PDO $pdo, string $action, ?string $player, ?string $name, string $detail = ''): void
 {
     $pdo->prepare('INSERT INTO admin_log (t, action, player, name, detail) VALUES (?, ?, ?, ?, ?)')
@@ -176,6 +180,7 @@ const PLAYER_COLUMNS = "p.*,
     (SELECT COUNT(*) FROM rejected r WHERE r.player = p.player) AS rejected,
     p.updated AS seen"; // (updated on every score sent, and on a new name)
 
+/** The player row for a "ref" (the hashed ID the page was given); stops with 400/404 if it's bad or gone. */
 function findPlayer(PDO $pdo, $ref): array
 {
     if (!is_string($ref) || !preg_match('/^[0-9a-f]{64}$/', $ref)) fail(400, 'Bad player.');
@@ -192,6 +197,7 @@ function chars(string $s): int
     return (int) preg_match_all('/./su', $s);
 }
 
+/** A list's paging offset from the request (0 if missing or silly). */
 function offset($v): int
 {
     return is_int($v) && $v >= 0 && $v <= 100000 ? $v : 0;
@@ -205,6 +211,7 @@ try {
 
     if ($action === 'status') reply(200, ['signedIn' => signedIn($secret, $hash), 'ready' => $hash !== '']);
 
+    // Sign in: check the password (with the lockout for wrong ones) and set the cookie.
     if ($action === 'login') {
         if ($hash === '') fail(503, 'No password set yet: see the top of api/admin.php.');
         $ip = hashOf('admin-ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
@@ -227,6 +234,7 @@ try {
         reply(200, ['ok' => true]);
     }
 
+    // Sign out: the cookie is deleted.
     if ($action === 'logout') {
         setTicket('', 0);
         reply(200, ['ok' => true]);
@@ -235,6 +243,7 @@ try {
     // everything else needs a sign-in
     if (!signedIn($secret, $hash)) fail(401, 'Signed out.');
 
+    // The Players tab: a page of players, newest activity first, or a search by name or 10-digit ID.
     if ($action === 'players') {
         // a name (part of it), a 10-digit player ID, or nothing: most recent first
         $q = trim((string) ($in['q'] ?? ''));
@@ -258,6 +267,7 @@ try {
                     'total' => (int) $pdo->query('SELECT COUNT(*) FROM players')->fetchColumn()]);
     }
 
+    // One player's page: their scores, recent plays, rejected scores and what's been done to them.
     if ($action === 'player') {
         $p = findPlayer($pdo, $in['ref'] ?? null);
         $q = $pdo->prepare('SELECT t, level, stars, hints, free_hints, first FROM plays WHERE player = ? ORDER BY t DESC LIMIT 40');
@@ -334,6 +344,7 @@ try {
         reply(200, ['ok' => true]);
     }
 
+    // The Rejected tab: scores the cheat check turned away, newest first.
     if ($action === 'rejected') {
         $off = offset($in['offset'] ?? 0);
         $q = $pdo->query('SELECT r.t, r.level, r.name, r.stars, r.time_ms, r.hints, r.reason, r.player,
@@ -348,6 +359,7 @@ try {
         reply(200, ['rejected' => $out, 'more' => count($rows) > PAGE]);
     }
 
+    // The Events tab's list (every event not deleted), the icons and themes to pick from, and the server's clock.
     if ($action === 'events') {
         $rows = $pdo->query('SELECT e.*, (SELECT COUNT(*) FROM event_claims c WHERE c.event = e.id) AS claims
                              FROM events e WHERE e.deleted = 0 ORDER BY e.starts DESC, e.id DESC')->fetchAll();
@@ -365,6 +377,7 @@ try {
         ]);
     }
 
+    // Add an event, or change one (with its id). Checked here: the page's own checks can be got round.
     if ($action === 'eventSave') {
         $e = $in['event'] ?? null;
         if (!is_array($e)) fail(400, 'Bad event.');
@@ -415,6 +428,7 @@ try {
         reply(200, ['ok' => true, 'id' => $id]);
     }
 
+    // Delete an event (kept, marked deleted).
     if ($action === 'eventDelete') {
         $id = $in['id'] ?? null;
         if (!is_int($id)) fail(400, 'Bad event.');
@@ -429,6 +443,7 @@ try {
         reply(200, ['ok' => true]);
     }
 
+    // The Words tab's two lists.
     if ($action === 'words') {
         $out = ['remove' => [], 'add' => []];
         foreach ($pdo->query('SELECT word, change, t FROM word_changes ORDER BY word') as $r)
@@ -509,6 +524,7 @@ try {
         reply(200, ['undone' => count($gone)]);
     }
 
+    // The Log tab: every sign-in and action, newest first.
     if ($action === 'log') {
         $off = offset($in['offset'] ?? 0);
         $q = $pdo->query('SELECT l.t, l.action, l.name, l.detail, l.player, p.player AS still FROM admin_log l
