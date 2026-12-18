@@ -9,7 +9,7 @@
 //    - keys missing from it (they'd show in English) and keys English doesn't
 //      have (spelling mistakes, or left over after a key was renamed);
 //    - plurals: a { one, other } value must be one in the translation too,
-//      with every form its language uses (Intl.PluralRules: Russian needs one,
+//      with every form its counts use (Intl.PluralRules: Russian needs one,
 //      few, many and other; Japanese only other), and a plain text must stay
 //      plain;
 //    - {placeholders}: none left out, none made up (a made-up one would show
@@ -96,7 +96,12 @@ for (const file of files) {
     error(`can't read it: ${e.message}`);
     continue;
   }
-  const needs = new Intl.PluralRules(tag).resolvedOptions().pluralCategories; // e.g. ['one', 'other']
+  // the plural forms its counts need: "other" (the fallback) and every form
+  // whole numbers up to 10,000 use. (Spanish also has "many", but only for
+  // round millions, which the game never counts.)
+  const rules = new Intl.PluralRules(tag);
+  const needs = [...new Set(['other', ...Array.from({ length: 10001 }, (_, i) => rules.select(i))])];
+  const known = rules.resolvedOptions().pluralCategories;
   const missing = Object.keys(EN).filter((k) => !(k in T));
   if (missing.length) {
     warn(`${missing.length} key(s) missing (shown in English):`);
@@ -118,8 +123,7 @@ for (const file of files) {
     }
     if (plural) {
       for (const c of needs) if (!(c in v)) error(`"${k}" needs its "${c}" form for ${tag}`);
-      for (const c of Object.keys(v))
-        if (!needs.includes(c) && c !== 'other') warn(`"${k}": ${tag} never uses "${c}"`);
+      for (const c of Object.keys(v)) if (!known.includes(c)) warn(`"${k}": ${tag} never uses "${c}"`);
     }
     // placeholders: the English ones (all forms together); the "other" form must keep them all
     const enPh = new Set(forms(en).flatMap((f) => [...placeholders(f)]));
