@@ -70,7 +70,8 @@ js/
   cloud.js            cloud save (api/cloud.php)
   native.js           Android app (Capacitor) glue, haptics, sharing; no-op in a browser
   name-filter.js      blocks hateful/obscene player names (list in name-filter-data.js)
-  updates.js          "Check for updates" in Options (newest GitHub release)
+  updates.js          "Check for updates" in Options (newest GitHub release; the
+                      Android app also checks when it starts, switch in Options)
 data/
   levels/index.json   list of level packs
   levels/pack-001.json levels 1–50, one level per line
@@ -319,12 +320,12 @@ the leaderboards as soon as it's saved (when online).
     light-bulb word) counts twice.
   - **Streak Shield** (2): one missed day doesn't end the Daily Puzzle streak;
     at most one covered day in any 7 (`Daily.streak` in `js/daily.js`).
-  - **Bonus Word Finder** (1): the bonus words list says how many bonus words
-    the level still hides.
   - **Lucky Bulbs** (3): half of all levels (the same half every time, any
     size) get an extra light-bulb word.
   - **Mega Rockets** (2): a rocket shows the first letter of every word still
     missing it, not half of them (still one hint, one star).
+  - **Bonus Word Finder** (1): the bonus words list says how many bonus words
+    the level still hides.
   - **Golden Letters** (1): gold letters on the wheel.
   - **Neon Everywhere** (2): the Neon themes' glow (filled cells, picked
     letters, the wheel and its lines, titles, the Play and hint buttons) on
@@ -401,9 +402,8 @@ the leaderboards as soon as it's saved (when online).
 - **Player ID**: a 10-digit number made at random once per device, shown at the
   very bottom of Options. Players can type in another 10-digit ID (e.g. the one
   from their phone) to use the same ID on the website, the Android app and other
-  devices. It stays the same through name changes and Reset. Backups record it
-  (as `playerId`, next to the date) but importing never changes it, so an old
-  backup shows the ID a player had before starting over.
+  devices. It stays the same through name changes and Reset. Backups and cloud
+  saves carry it, and importing one brings its ID with it.
 - **Options → Unlock all levels**: opens every level in Level Select (and the ›
   arrow) without touching stars or progress; Play still continues from the
   first unbeaten level. The same button locks them again.
@@ -875,7 +875,8 @@ via kaikki.org. Common-word list for puzzle answers from SCOWL via the
 ## Support
 
 Lettersphere is free, with no ads. If you enjoy it, you can donate with
-[PayPal](https://paypal.me/dannyhand) or [Cash App](https://cash.app/$dannyhandjr).
+[PayPal](https://paypal.me/dannyhand), [Cash App](https://cash.app/$dannyhandjr),
+[Ko-fi](https://ko-fi.com/dannyhand) or [GitHub Sponsors](https://github.com/sponsors/dannyhand).
 The Options page has the same links (`CONFIG.DONATE_LINKS`), on the website and in the Android app. A build
 for **Google Play** must leave them out (Play doesn't allow payment links outside its own billing): set
 `CONFIG.PLAY_STORE_BUILD` to `true` for that build.

@@ -693,6 +693,14 @@
           </div>
           <div class="card">
             <h3>Updates</h3>
+            <!-- Android app only -->
+            <label class="switch-row" id="opt-update-start-row" hidden>
+              <span
+                >Check when the app starts
+                <small class="switch-note">Tells you when a new version is out</small></span
+              >
+              <input type="checkbox" id="opt-update-start" class="switch" />
+            </label>
             <button class="btn" id="btn-update">Check for updates</button>
             <p class="muted small update-result" id="update-result" aria-live="polite" hidden></p>
           </div>

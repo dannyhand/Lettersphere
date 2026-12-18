@@ -16,7 +16,7 @@
 import { CONFIG } from './config.js';
 import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
-import { Backup, BACKUP_KEYS, PLAYER_ID } from './progress.js';
+import { Backup, BACKUP_KEYS } from './progress.js';
 import { Scores } from './scores.js';
 
 const URL_ = Native.isApp ? CONFIG.CLOUD_APP_URL : 'api/cloud.php';
@@ -230,9 +230,7 @@ export const Cloud = {
 
   /** Replace this device's progress with an online save (the caller reloads the page). */
   use(code, backup) {
-    Backup.restore(backup);
-    // the same player on the leaderboard too
-    if (PLAYER_ID.test(backup.playerId)) Store.set('playerId', backup.playerId);
+    Backup.restore(backup); // (its player ID too: the same player on the leaderboard)
     Store.set('cloudCode', code);
     Store.set('cloudStatus', { saved: new Date().toISOString() });
     Store.remove('cloudDirty');

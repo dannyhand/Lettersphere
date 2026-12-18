@@ -63,13 +63,6 @@ export const PERKS = {
     cost: 2,
     setting: 'streakShield',
   },
-  // js/game.js (showBonus)
-  bonusFinder: {
-    name: 'Bonus Word Finder',
-    about: 'The bonus words list shows how many bonus words each level still hides.',
-    cost: 1,
-    setting: 'bonusFinder',
-  },
   // js/game.js (pickBulbs)
   luckyBulbs: {
     name: 'Lucky Bulbs',
@@ -83,6 +76,13 @@ export const PERKS = {
     about: 'A rocket shows the first letter of every word, not just half of them.',
     cost: 2,
     setting: 'megaRockets',
+  },
+  // js/game.js (showBonus)
+  bonusFinder: {
+    name: 'Bonus Word Finder',
+    about: 'The bonus words list shows how many bonus words each level still hides.',
+    cost: 1,
+    setting: 'bonusFinder',
   },
   // css/style.css (body.golden-letters)
   goldenLetters: {

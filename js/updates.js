@@ -1,11 +1,18 @@
-// "Check for updates" (Options page).
+// "Check for updates" (Options page), and the check when the Android app
+// starts (Options → Updates; on unless switched off: js/app.js startupUpdateCheck).
 //
 // Asks GitHub for the repo's releases, finds the highest version tag
 // (ignoring drafts and pre-releases) and compares it with CONFIG.VERSION.
-// If there's a newer one, it links to that release's page on GitHub.
+// If there's a newer one, it links to where to get it (updateStore): the
+// release page on GitHub, or for a Google Play or App Store build, the store.
 // GitHub's API allows this from any page (CORS), and 60 checks an hour per IP
-// without a token, so it only runs when tapped.
+// without a token, so it only runs when tapped or when the app starts.
+//
+// (For a store build, a newer GitHub release may not be in the store yet
+// while it's being reviewed. Google Play's own in-app update check could
+// replace this there later: it would plug in at checkForUpdate.)
 import { CONFIG } from './config.js';
+import { Native } from './native.js';
 
 export const REPO = 'dannyhand/Lettersphere';
 export const REPO_URL = `https://github.com/${REPO}`;
@@ -20,6 +27,22 @@ function parse(tag) {
 function isNewer(a, b) {
   for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
   return false;
+}
+
+/** Where a new version comes from: 'play' (the Google Play build), 'appstore' (an iOS app with an App Store page), or 'github'. */
+export function updateStore() {
+  if (CONFIG.PLAY_STORE_BUILD) return 'play';
+  if (Native.platform === 'ios' && CONFIG.APP_STORE_URL) return 'appstore';
+  return 'github';
+}
+
+/** The link to get a new version: { url, label }. `release` is GitHub's release (its page, for GitHub). */
+export function updateLink(release) {
+  const where = updateStore();
+  if (where === 'play') return { url: CONFIG.PLAY_STORE_URL, label: 'Open Google Play' };
+  if (where === 'appstore') return { url: CONFIG.APP_STORE_URL, label: 'Open the App Store' };
+  // the release page: it has the notes, the APK and the web zip
+  return { url: release.html_url, label: 'Open the release page' };
 }
 
 /**
@@ -48,11 +71,5 @@ export async function checkForUpdate() {
   }
   if (!best || !isNewer(best.v, mine)) return { status: 'current' };
 
-  // Always the release page: it has the notes, the APK and the web zip.
-  return {
-    status: 'update',
-    tag: best.release.tag_name,
-    url: best.release.html_url,
-    label: 'Open the release page',
-  };
+  return { status: 'update', tag: best.release.tag_name, ...updateLink(best.release) };
 }

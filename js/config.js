@@ -158,10 +158,20 @@ export const CONFIG = {
   // The Google Play build must leave them out (Play doesn't allow payment links
   // outside its own billing): set PLAY_STORE_BUILD to true for that build.
   PLAY_STORE_BUILD: false,
+  // (two to a row, in this order)
   DONATE_LINKS: [
     { label: 'PayPal', url: 'https://paypal.me/dannyhand' },
     { label: 'Cash App', url: 'https://cash.app/$dannyhandjr' },
+    { label: 'Ko-fi', url: 'https://ko-fi.com/dannyhand' },
+    { label: 'GitHub Sponsors', url: 'https://github.com/sponsors/dannyhand' },
   ],
+
+  // Where a new version is got (js/updates.js updateStore): the GitHub
+  // release page (the APK and web zip) for the website and this Android app;
+  // Google Play for the Google Play build (PLAY_STORE_BUILD); the App Store
+  // for an iOS app. Fill in APP_STORE_URL once there's an iOS version.
+  PLAY_STORE_URL: 'https://play.google.com/store/apps/details?id=us.dannyhand.lettersphere',
+  APP_STORE_URL: '',
 
   // The Android app's leaderboard server (the websites use their own api/ folder).
   LEADERBOARD_APP_URL: 'https://lettersphere.net/api/leaderboard.php',

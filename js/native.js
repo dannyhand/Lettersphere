@@ -17,6 +17,9 @@ export const Native = {
   /** True inside the Android app, false on the website / installed PWA. */
   isApp: !!Cap?.isNativePlatform?.(),
 
+  /** 'android' or 'ios' in an app, 'web' in a browser (where an update comes from: js/updates.js). */
+  platform: Cap?.getPlatform?.() || 'web',
+
   /**
    * Match the status/navigation bar icons to the theme: light icons on dark
    * themes, dark icons on light ones. (The app draws edge to edge, so the bar
