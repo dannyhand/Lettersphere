@@ -73,5 +73,7 @@ the comment at the top of `js/app.js`; every file opens with what it does.
   leaderboard, events and cloud save just stay off.
 - With the PHP side: `LETTERSPHERE_DATA=/tmp/somewhere php -S 127.0.0.1:8000 -t <folder holding a lettersphere/ link to the repo>`.
 - Check the levels with `node tools/check-levels.mjs` (the release runs it too).
+- Check the game's text with `node tools/check-translations.mjs` (the release
+  runs it too): every key the code asks for must be in `en-US.js`.
 - Test in a browser (Playwright works well), on a phone-sized window as well
   as a big one, and check for errors in the console.

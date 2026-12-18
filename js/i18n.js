@@ -106,18 +106,22 @@ export function language() {
  *    buttons, the stats tiles, the perk rows and the win card on a phone.
  *
  * What stays English, by design: the puzzle words (the word lists and levels
- * are English), the server's own error messages (api/), the moderation page,
- * the solutions page, the privacy policy, event messages (typed by the
- * moderator), and the player name "Player" as stored on the leaderboards.
- * Theme names live in js/themes.js as well as here, because the server reads
- * the English ones from that file.
+ * are English) and their definitions (from the English Wiktionary), the
+ * server's own error messages (api/), the moderation page, the solutions page,
+ * the privacy policy, event messages (typed by the moderator), players' names
+ * (and "Player" as stored on the leaderboards), the donation buttons (brand
+ * names), and what index.html and manifest.webmanifest say for link previews,
+ * search engines and installing (read before any script runs; the tab's title
+ * does follow the language: page.title). Theme names live in js/themes.js as
+ * well as here, because the server reads the English ones from that file.
  *
  * Translators: keep the keys and every {placeholder}, keep any HTML tags
  * (<b>, <br>), and give the plural forms the language needs. Players include
  * people reading English as a second language, so plain, short words are
- * best in every language. There's no check for a translation yet: a small
- * script in tools/ listing the keys a translation is missing (or has extra)
- * would help.
+ * best in every language. Check a translation with
+ * node tools/check-translations.mjs: it lists missing and unknown keys,
+ * plural forms the language needs, and placeholders or HTML tags that don't
+ * match English.
  */
 export function setLanguage(tag, table) {
   lang = tag;
@@ -129,6 +133,8 @@ export function setLanguage(tag, table) {
 
 /** Fill in the page's marked text and labels (index.html), within `root`. */
 export function applyI18n(root = document) {
+  // the browser tab's title (index.html keeps the English one for link previews and search engines)
+  if (root === document) document.title = tr('page.title');
   root.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = tr(el.dataset.i18n)));
   root.querySelectorAll('[data-i18n-html]').forEach((el) => (el.innerHTML = tr(el.dataset.i18nHtml)));
   root.querySelectorAll('[data-i18n-attr]').forEach((el) => {

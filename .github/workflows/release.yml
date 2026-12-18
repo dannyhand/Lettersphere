@@ -69,6 +69,9 @@ jobs:
       - name: Check every level
         run: node tools/check-levels.mjs
 
+      - name: Check the game's text and translations
+        run: node tools/check-translations.mjs
+
       - name: Build the web zip
         run: |
           STAGE="$RUNNER_TEMP/site"

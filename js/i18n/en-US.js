@@ -9,6 +9,7 @@
 // puzzle words aren't (they're the game, not its text).
 export default {
   // ---- Used in several places ----
+  'page.title': 'Lettersphere — swipe-the-letters crossword game',
   'common.help': 'Help',
   'common.level1': 'Level 1',
   'common.playerName': 'Player Name',

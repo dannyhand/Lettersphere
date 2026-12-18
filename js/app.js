@@ -1956,9 +1956,15 @@ async function dictSearch(more = false) {
   for (let i = start; i < end; i++) frag.appendChild(dictRow(src[i]));
   $('dict-results').appendChild(frag);
   dict.shown += end - start;
-  const what = dict.foundOnly ? 'dictionary.foundWords' : 'dictionary.words';
+  const what = dict.foundOnly
+    ? q
+      ? 'dictionary.foundWordsFrom'
+      : 'dictionary.foundWords'
+    : q
+      ? 'dictionary.wordsFrom'
+      : 'dictionary.words';
   $('dict-status').textContent =
-    countOf(q ? `${what}From` : what, total, { start: q }) +
+    countOf(what, total, { start: q }) +
     (dict.foundOnly ? '' : tr('dictionary.foundCount', { n: num(Found.set().size) }));
   $('dict-more').hidden = dict.shown >= total;
 }

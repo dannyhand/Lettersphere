@@ -868,7 +868,9 @@ so it works offline from the first launch.
 All the game's text (not the puzzle words) is in `js/i18n/en-US.js`. A
 translation is a copy of that file with the same keys; anything it leaves
 out shows in English. A language picker isn't built yet: `setLanguage()` in
-`js/i18n.js` is where it plugs in.
+`js/i18n.js` is where it plugs in (with notes on what's left to do).
+`node tools/check-translations.mjs` checks the text against the code and each
+translation against English (the release runs it too).
 
 ## Code style
 
