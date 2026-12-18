@@ -54,7 +54,7 @@ export class Game {
     // nudges: time on the level without a board word (see idleTick)
     this.idleMs = 0;
     this.idleLast = 0;
-    this.nudgedWord = null;
+    this.nudgedWord = this.nudgedStart = null;
     setInterval(() => this.idleTick(), 500);
     this.board = new Board($('board'), document.querySelector('.board-area'));
     this.wheel = new LetterWheel($('wheel'), {
@@ -122,7 +122,7 @@ export class Game {
     this.key = String(key);
     this.words = level.words.map((w) => w.word.toLowerCase());
     this.idleMs = 0; // (nudges: a fresh wait on every level)
-    this.nudgedWord = null;
+    this.nudgedWord = this.nudgedStart = null;
     // Shortest answer sets the minimum: shorter words are "locked" (lock bubbles).
     this.minLen = minWordLength(level);
     this.renderLocks(lockedLengths(level));
@@ -315,17 +315,33 @@ export class Game {
 
   /**
    * Draw the start of a word not found yet on the wheel: up to
-   * CONFIG.NUDGE.LETTERS letters, but never the whole word. A different word
-   * from the last nudge when there's a choice. Free (not a hint).
+   * CONFIG.NUDGE.LETTERS letters, but never the whole word, and never letters
+   * that spell another word still to find (one fewer instead: "lied" draws LI,
+   * not LIE). Prefers a word whose start differs from the last nudge's, and
+   * at least two letters. Free (not a hint).
    */
   nudge() {
     const left = this.words.filter((w, wi) => !this.state.found.includes(wi));
     if (!left.length) return false;
-    const pool = left.length > 1 ? left.filter((w) => w !== this.nudgedWord) : left;
-    const word = pool[Math.floor(Math.random() * pool.length)];
-    const n = Math.min(CONFIG.NUDGE.LETTERS, word.length - 1);
-    this.nudgedWord = word;
-    return this.wheel.ghost(word.slice(0, n), { reduced: Motion.reduced });
+    const unfound = new Set(left);
+    const start = (w) => {
+      let n = Math.min(CONFIG.NUDGE.LETTERS, w.length - 1);
+      while (n > 1 && unfound.has(w.slice(0, n))) n--;
+      return w.slice(0, n);
+    };
+    const options = left.map((w) => ({ word: w, start: start(w) }));
+    // best first: a new start of 2+ letters, then any 2+ letters, then anything
+    const pool =
+      [
+        options.filter(
+          (o) => o.start.length > 1 && o.start !== this.nudgedStart && o.word !== this.nudgedWord
+        ),
+        options.filter((o) => o.start.length > 1),
+      ].find((p) => p.length) || options;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    this.nudgedWord = pick.word;
+    this.nudgedStart = pick.start;
+    return this.wheel.ghost(pick.start, { reduced: Motion.reduced });
   }
 
   /**
@@ -340,6 +356,7 @@ export class Game {
   }
 
   pause() {
+    this.wheel.cancelGhost(); // (a nudge stops too: leaving, a win, Help...)
     if (!this.running) return;
     this.state.elapsedMs = this.elapsed();
     this.running = false;
