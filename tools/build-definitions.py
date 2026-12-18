@@ -18,20 +18,13 @@ import orjson
 from sexual_filter import is_sexual_text, word_is_sexual
 from technical_filter import is_technical, is_regional, is_foreign_symbol, is_familiar
 from usage_filter import is_removable_usage, is_archaic_verb_form, is_bonus_only, ARCHAIC_KEEP
+# which senses count, and how a meaning is shortened (shared with build-server-definitions.py)
+from definition_rules import URL, MAX_LEN, SKIP_TAGS, POS, short, sense_gloss, etymology
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'data', 'definitions')
-URL = 'https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl'
 MAX_SENSES = 2
-MAX_LEN = 120
-
-SKIP_TAGS = {'obsolete', 'offensive', 'vulgar', 'derogatory', 'slur', 'ethnic', 'pejorative',
-             'abbreviation', 'initialism', 'acronym', 'misspelling', 'nonstandard-spelling'}
-POS = {'noun': 'noun', 'verb': 'verb', 'adj': 'adjective', 'adv': 'adverb', 'intj': 'interjection',
-       'pron': 'pronoun', 'prep': 'preposition', 'conj': 'conjunction', 'det': 'determiner',
-       'num': 'number', 'contraction': 'contraction', 'particle': 'particle', 'article': 'article',
-       'phrase': 'phrase', 'prep_phrase': 'phrase'}
 
 words = set()
 for f in os.listdir(os.path.join(ROOT, 'data', 'words')):
@@ -43,14 +36,6 @@ for _name in ('sexual-words.txt', 'technical-words.txt', 'usage-words.txt'):
     if os.path.exists(_prev):
         words.update(l.strip() for l in open(_prev) if l.strip() and not l.startswith('#'))
 print(len(words), 'words to define', file=sys.stderr)
-
-
-def short(text):
-    text = re.sub(r'\s+', ' ', text).strip()
-    if len(text) <= MAX_LEN:
-        return text
-    cut = text[:MAX_LEN].rsplit(' ', 1)[0].rstrip(',;:')
-    return cut + '…'
 
 
 # Common words (the ones players meet most) keep 2 meanings, the rest 1.
@@ -93,20 +78,12 @@ for line in gunzip.stdout:
     pos = POS.get(d.get('pos', ''))
     if not pos:
         continue
-    try:
-        etym = int(d.get('etymology_number') or 1)
-    except (TypeError, ValueError):
-        etym = 1
+    etym = etymology(d)
     for s in d.get('senses') or []:
+        g = sense_gloss(s)
+        if g is None:
+            continue
         tags = set(s.get('tags') or [])
-        glosses = s.get('glosses') or []
-        if not glosses or tags & SKIP_TAGS:
-            continue
-        g = glosses[-1]  # the most specific gloss of a nested sense
-        if g.startswith(('...', '…')) and len(glosses) > 1:
-            g = glosses[-2].rstrip('.… ') + ' ' + g.lstrip('.… ')  # sub-sense that continues its parent
-        if g.lower().startswith('obsolete') or 'misspelling of' in g.lower():
-            continue
         is_form = 'form_of' in s or 'alt_of' in s
         target = None
         if s.get('form_of'):

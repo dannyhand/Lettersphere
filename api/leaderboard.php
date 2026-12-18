@@ -724,10 +724,13 @@ function wordChanges(PDO $pdo): array
 // ---------- definitions of added words ----------
 // The game's definitions (data/definitions/) are built from a Wiktionary
 // download at release time, so words added on the moderation page have none.
-// The moderation page asks the server to look each one up on Wiktionary (its
-// definition API), keeps the result with the word, and the game gets them
-// with the word list. Same rules as tools/build-definitions.py: up to two
-// meanings, 120 characters each, leaving out offensive and obsolete senses.
+// The moderation page asks the server to look each one up, keeps the result
+// with the word, and the game gets them with the word list. It looks first in
+// the server's own copy of that same download (definitions.sqlite in the data
+// folder, made by tools/build-server-definitions.py with the same rules as
+// the game's), then, for a word that copy doesn't have, on Wiktionary's
+// website (its definition API, with the same rules as far as it allows: up to
+// two meanings, 120 characters each, leaving out offensive and obsolete ones).
 const DEF_SENSES = 2;
 const DEF_LEN = 120;
 // a sense whose label says one of these is left out
@@ -807,15 +810,75 @@ function wiktionaryPage(string $title, int &$status = 0): ?array
     return $out;
 }
 
+/** The server's copy of the Wiktionary definitions (read only), or null if it isn't installed. */
+function localDefinitions(): ?PDO
+{
+    static $db = false;
+    if ($db !== false) return $db;
+    global $DATA_DIR;
+    $file = "$DATA_DIR/definitions.sqlite";
+    $db = null;
+    if (is_readable($file)) {
+        try {
+            $db = new PDO("sqlite:$file", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
+        } catch (Throwable $e) {
+            error_log('Lettersphere: definitions.sqlite: ' . $e->getMessage());
+            $db = null;
+        }
+    }
+    return $db;
+}
+
+/** When the server's copy was built and how many words it has (['built' => …, 'words' => …]), or null. */
+function localDefinitionsInfo(): ?array
+{
+    $db = localDefinitions();
+    if (!$db) return null;
+    try {
+        $info = $db->query('SELECT key, value FROM info')->fetchAll(PDO::FETCH_KEY_PAIR);
+        return ['built' => $info['built'] ?? '', 'words' => (int) ($info['words'] ?? 0)];
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
 /**
- * Look up a word the game keeps in lowercase: its own page first, then the
- * capitalized one ("norse" has no English entry; "Norse" does).
+ * A word in the server's copy: ['definition' => [...], 'title' => page], its
+ * own spelling first, then the capitalized one, then any other; or null if
+ * the copy doesn't have it (or isn't installed).
+ */
+function localLookup(string $word): ?array
+{
+    $db = localDefinitions();
+    if (!$db) return null;
+    try {
+        $q = $db->prepare('SELECT title, senses FROM defs WHERE word = ?');
+        $q->execute([$word]);
+        $rows = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+    } catch (Throwable $e) {
+        return null;
+    }
+    foreach (array_unique(array_merge([$word, ucfirst($word)], array_keys($rows))) as $title) {
+        $list = isset($rows[$title]) ? json_decode($rows[$title], true) : null;
+        if (is_array($list) && $list) return ['definition' => $list, 'title' => (string) $title];
+    }
+    return null;
+}
+
+/**
+ * Look up a word the game keeps in lowercase: in the server's copy, else on
+ * Wiktionary's website. Its own page first, then the capitalized one ("norse"
+ * has no English entry; "Norse" does).
  * ['definition' => [...], 'title' => page] (an empty list: Wiktionary has
  * nothing), or null if Wiktionary couldn't be reached or answered with an
  * error (`status`: its HTTP status, 0 if it couldn't be reached at all).
  */
 function wiktionaryLookup(string $word, int &$status = 0): ?array
 {
+    $status = 200;
+    $local = localLookup($word);
+    if ($local) return $local;
     $titles = array_unique([$word, ucfirst($word)]);
     foreach ($titles as $title) {
         $list = wiktionaryPage($title, $status);

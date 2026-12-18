@@ -458,6 +458,7 @@ try {
                          'title' => $r['def_title']];
             $out[$r['change']][] = $row;
         }
+        $out['localCopy'] = localDefinitionsInfo(); // the server's copy of Wiktionary (null: not installed)
         reply(200, $out);
     }
 
@@ -480,14 +481,16 @@ try {
         $defined = [];
         $failed = [];
         $error = '';
+        $offline = false; // Wiktionary's website unreachable: only the server's copy for the rest
         foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $w) {
             $status = 0;
-            $found = wiktionaryLookup($w, $status);
+            $found = $offline ? localLookup($w) : wiktionaryLookup($w, $status);
             if ($found === null) { // (nothing saved: it's tried again next time)
-                // Wiktionary unreachable, or asking us to slow down: stop for now
-                if ($status === 0 || $status === 429) {
-                    $error = "Wiktionary can't be reached right now. Try again later.";
-                    break;
+                // the website unreachable, or asking us to slow down: no more website lookups this time
+                if ($offline || $status === 0 || $status === 429) {
+                    $offline = true;
+                    $error = "Wiktionary's website can't be reached right now. Try again later.";
+                    continue;
                 }
                 $failed[] = $w; // an error for this word only: on to the next
                 continue;

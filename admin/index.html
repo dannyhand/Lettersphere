@@ -697,9 +697,11 @@
                 Added words are looked up on Wiktionary, and the game shows their meaning like any other
                 word's. Where Wiktionary has none (dotted underline above), you can type one here.
               </p>
+              <p class="def-now muted" id="def-source"></p>
               <p id="def-status" class="def-now"></p>
               <div class="pick-bar">
                 <button type="button" id="def-lookup" hidden>Look up missing definitions</button>
+                <button type="button" id="def-retry" hidden>Look up the ones without again</button>
               </div>
               <form class="def-form" id="def-form">
                 <input
@@ -1196,6 +1198,7 @@
       // ---------- words ----------
       let wordLists = { remove: [], add: [] };
       const addInfo = new Map(); // added word -> { definition: ["noun|…"], source, title } (its definition)
+      let localCopy = null; // the server's copy of Wiktionary: { built, words }, or null if it isn't installed
       const picked = { remove: new Set(), add: new Set() }; // words selected in each list
       const LIST_NAME = { remove: 'Removed', add: 'Added' };
 
@@ -1206,6 +1209,7 @@
           wordLists = { remove: d.remove.map((x) => x.word), add: d.add.map((x) => x.word) };
           addInfo.clear();
           for (const x of d.add) addInfo.set(x.word, x);
+          localCopy = d.localCopy || null;
           for (const change of ['remove', 'add'])
             for (const w of picked[change]) if (!wordLists[change].includes(w)) picked[change].delete(w);
           showWords();
@@ -1280,6 +1284,12 @@
           (none.length ? ` Wiktionary has none for: ${some(none)}.` : '') +
           (notYet.length ? ` Not looked up yet: ${n(notYet.length)}.` : '');
         $('def-lookup').hidden = !notYet.length || looking;
+        $('def-retry').hidden = !none.length || looking;
+        $('def-source').textContent = localCopy
+          ? `Looked up in the server's copy of Wiktionary (built ${localCopy.built}, ${n(localCopy.words)} words), ` +
+            "then on Wiktionary's website for words it doesn't have."
+          : "Looked up on Wiktionary's website. (The server's own copy isn't installed: see " +
+            'tools/build-server-definitions.py.)';
         $('def-words').innerHTML = all.map((w) => `<option value="${esc(w)}">`).join('');
         showDefFor();
       }
@@ -1315,7 +1325,9 @@
       async function lookUpDefinitions(words = null) {
         if (looking) return;
         looking = true;
-        $('def-lookup').hidden = true;
+        $('def-lookup').hidden = $('def-retry').hidden = true;
+        const batches = []; // named words go 10 at a time (the server's limit)
+        if (words) for (let i = 0; i < words.length; i += 10) batches.push(words.slice(i, i + 10));
         const out = $('def-result');
         out.className = 'word-result';
         out.textContent = 'Looking up definitions on Wiktionary…';
@@ -1323,7 +1335,7 @@
         let none = 0;
         try {
           for (;;) {
-            const d = await call('wordDefine', words ? { words } : {});
+            const d = await call('wordDefine', words ? { words: batches.shift() } : {});
             for (const x of d.defined) {
               addInfo.set(x.word, x);
               if (x.definition.length) found++;
@@ -1334,13 +1346,13 @@
               out.textContent = d.error;
               break;
             }
-            if (words || !d.left || !d.defined.length) {
+            if (words ? !batches.length : !d.left || !d.defined.length) {
               out.textContent =
                 `Found ${count(found, 'definition')} on Wiktionary.` +
                 (none ? ` It has none for ${count(none, 'word')}: you can type one above.` : '');
               break;
             }
-            out.textContent = `Looking up definitions on Wiktionary… ${n(d.left)} to go`;
+            out.textContent = `Looking up definitions on Wiktionary… ${n(words ? batches.length * 10 : d.left)} to go`;
             showWords();
           }
         } catch (err) {
@@ -1352,6 +1364,9 @@
         }
       }
       $('def-lookup').addEventListener('click', () => lookUpDefinitions());
+      $('def-retry').addEventListener('click', () =>
+        lookUpDefinitions(wordLists.add.filter((w) => addInfo.get(w)?.source === 'none'))
+      );
 
       // a moderator's own definition
       $('def-form').addEventListener('submit', async (e) => {
