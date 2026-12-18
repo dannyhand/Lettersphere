@@ -3838,3 +3838,27 @@ body.help-new .stat-help svg {
 [data-theme='contrast'] .event-gift .bow {
   fill: #000000;
 }
+
+/* ---------- nudges (js/wheel.js ghost) ---------- */
+/* the start of a word drawn see-through on the wheel when the player is stuck,
+   so it can't be mistaken for their own line or letters */
+:root .wheel svg.lines polyline.ghost {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  opacity: 0.32;
+  filter: none;
+  transition: opacity 0.6s ease;
+}
+:root .wheel svg.lines.ghost-out polyline.ghost {
+  opacity: 0;
+}
+.letter.ghost:not(.sel) {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: background-color 0.6s ease;
+}
+.wheel.ghost-out .letter.ghost:not(.sel) {
+  background: transparent;
+}

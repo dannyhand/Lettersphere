@@ -56,6 +56,7 @@ export function helpHtml({ mega = false, lefty = false } = {}) {
       `Words need at least ${C.MIN_WORD_LENGTH} letters. A ${lockBubble} lock in the stats row means words that short don’t count in this puzzle.`,
       'A small <b>◆</b> by the level number marks a <b>challenge level</b>, with a letter or two more than usual.',
       '<b>Tap a solved square</b> to see what its word means.',
+      '<b>Stuck?</b> After a while without finding a word, the wheel draws how one starts, in a see-through line (Options → Nudges).',
       'Keyboard: <b>Backspace</b> deletes a letter, <b>Esc</b> clears, <b>Space</b> shuffles, <b>?</b> opens this help.',
     ]),
 
