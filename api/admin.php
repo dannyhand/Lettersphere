@@ -32,6 +32,11 @@
 //   { "action": "eventSave", "event": { "id"?: 1, "name", "starts", "ends",
 //        "message", "icon", "freeHints", "rockets" } }  (no id: a new event)
 //   { "action": "eventDelete", "id": 1 }
+//   { "action": "words" }  -> the Words tab's changes: { "remove": [{ "word", "t" }], "add": [...] }
+//   { "action": "wordsChange", "change": "remove" | "add", "words": ["..."] }
+//        (one word, or an imported file's: added to that list, never replacing it)
+//        -> what happened to each. A word can be on both lists: Removed wins.
+//   { "action": "wordUndo", "change": "remove" | "add", "words": ["..."] }  take words off that list
 // "ref" is the player's hashed ID as the database keeps it (never the ID itself).
 
 declare(strict_types=1);
@@ -44,6 +49,7 @@ const LOGIN_WINDOW = 900; // 15 minutes
 const LOGIN_TRIES = 5; // wrong passwords per address per window
 const LOGIN_TRIES_ALL = 20; // ... and from everywhere together
 const PAGE = 30;
+const IMPORT_MAX = 20000; // words in one import
 
 // ---------- setting the password (on the server, from the command line) ----------
 if (PHP_SAPI === 'cli') {
@@ -99,7 +105,7 @@ if ($origin !== '') {
     if (strcasecmp($host, $_SERVER['HTTP_HOST'] ?? '') !== 0) fail(403, 'Not allowed.');
 }
 
-$in = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true);
+$in = json_decode((string) file_get_contents('php://input', false, null, 0, 1 << 20), true);
 if (!is_array($in)) fail(400, 'Bad request.');
 $action = (string) ($in['action'] ?? '');
 
@@ -406,6 +412,86 @@ try {
         $pdo->prepare('UPDATE events SET deleted = 1 WHERE id = ?')->execute([$id]);
         logAction($pdo, 'delete event', null, $name);
         reply(200, ['ok' => true]);
+    }
+
+    if ($action === 'words') {
+        $out = ['remove' => [], 'add' => []];
+        foreach ($pdo->query('SELECT word, change, t FROM word_changes ORDER BY word') as $r)
+            $out[$r['change']][] = ['word' => $r['word'], 't' => gmdate('c', (int) $r['t'])];
+        reply(200, $out);
+    }
+
+    if ($action === 'wordsChange') {
+        // Put words on the Removed or Added list: one typed in, or a whole
+        // imported file (added to the list, never replacing it). The two lists
+        // are separate; a word on both is removed (js/dictionary.js does the same).
+        $change = $in['change'] ?? '';
+        $words = $in['words'] ?? null;
+        if (!in_array($change, ['remove', 'add'], true) || !is_array($words)) fail(400, 'Bad request.');
+        if (count($words) > IMPORT_MAX) fail(400, 'Too many words at once (' . number_format(IMPORT_MAX) . ' at most).');
+        $now = time();
+        $done = $already = $stock = $putBack = $blocked = $invalid = $notListed = $answers = [];
+        $pdo->exec('BEGIN IMMEDIATE');
+        $have = ['remove' => [], 'add' => []];
+        foreach ($pdo->query('SELECT word, change FROM word_changes') as $r) $have[$r['change']][$r['word']] = true;
+        $put = $pdo->prepare('INSERT OR IGNORE INTO word_changes (word, change, t) VALUES (?, ?, ?)');
+        foreach ($words as $w) {
+            $w = is_string($w) ? strtolower(trim($w)) : '';
+            if (!preg_match('/^[a-z]{' . WORD_MIN . ',' . WORD_MAX . '}$/', $w)) {
+                if ($w !== '' && count($invalid) < 50 && !in_array($w, $invalid, true)) $invalid[] = mb_substr($w, 0, 20);
+                continue;
+            }
+            if (isset($have[$change][$w])) { // (on the list already, or twice in one file)
+                if (!isset($done[$w])) $already[$w] = true;
+                continue;
+            }
+            if ($change === 'remove') {
+                if (!stockWord($w) && !isset($have['add'][$w])) { $notListed[$w] = true; continue; }
+                $where = answerAt($w);
+                if ($where !== null) { $answers[$w] = "$w ($where)"; continue; }
+            } else {
+                if (stockWord($w)) { // (in the word list as released: it needs taking off Removed, if anything)
+                    if (isset($have['remove'][$w])) $putBack[$w] = true;
+                    else $stock[$w] = true;
+                    continue;
+                }
+                if (isset($have['remove'][$w])) $blocked[] = $w; // on Removed too: stays out
+            }
+            $put->execute([$w, $change, $now]);
+            $have[$change][$w] = true;
+            $done[$w] = true;
+        }
+        if ($done) {
+            $list = array_keys($done);
+            $detail = count($list) . ' word' . (count($list) === 1 ? '' : 's') . ': ' . implode(', ', array_slice($list, 0, 20))
+                . (count($list) > 20 ? ', …' : '');
+            logAction($pdo, $change === 'remove' ? 'remove words' : 'add words', null, null, $detail);
+        }
+        $pdo->exec('COMMIT');
+        reply(200, ['done' => array_keys($done), 'already' => array_keys($already), 'stock' => array_keys($stock), 'putBack' => array_keys($putBack),
+            'blocked' => $blocked, 'invalid' => $invalid, 'notListed' => array_keys($notListed),
+            'answers' => array_values($answers)]);
+    }
+
+    if ($action === 'wordUndo') {
+        // Take words off the Removed or Added list: one, or several picked at once
+        $change = $in['change'] ?? '';
+        $words = $in['words'] ?? null;
+        if (!in_array($change, ['remove', 'add'], true) || !is_array($words) || !$words || count($words) > IMPORT_MAX)
+            fail(400, 'Bad request.');
+        $pdo->exec('BEGIN IMMEDIATE');
+        $drop = $pdo->prepare('DELETE FROM word_changes WHERE word = ? AND change = ?');
+        $gone = [];
+        foreach (array_unique($words) as $w) {
+            if (!is_string($w) || !preg_match('/^[a-z]{1,20}$/', $w)) continue;
+            $drop->execute([$w, $change]);
+            if ($drop->rowCount()) $gone[] = $w; // (not there: taken off already)
+        }
+        if ($gone) logAction($pdo, $change === 'remove' ? 'put words back' : 'take added words out', null, null,
+            count($gone) . ' word' . (count($gone) === 1 ? '' : 's') . ': ' . implode(', ', array_slice($gone, 0, 20))
+            . (count($gone) > 20 ? ', …' : ''));
+        $pdo->exec('COMMIT');
+        reply(200, ['undone' => count($gone)]);
     }
 
     if ($action === 'log') {

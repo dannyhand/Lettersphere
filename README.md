@@ -659,6 +659,11 @@ it. Its server side is `api/admin.php`, using the leaderboard's database.
   keeps that it happened but not who.
 - **Rejected:** the cheat check's turned-away scores (30 days), tap one to see
   that player. **Log:** every sign-in and action, with the name at the time.
+- **Words:** take words out of the game's word list or add new ones (typed
+  in, or imported from a comma-separated text file, which adds to the list;
+  Export saves one). Kept in the database (`word_changes`), so a new release
+  doesn't undo them; the game fetches them and keeps a copy for offline play.
+  A word on both lists stays out. Puzzle answers can't be removed.
 
 **Setup, once, after deploying:** set the password (12 characters or more;
 running it again changes it and signs everyone out):

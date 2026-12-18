@@ -1708,6 +1708,20 @@ function buildLengthChips() {
   }
 }
 
+// The moderation page's changes to the word list (words taken out or added),
+// from the server; the last ones are kept for offline play (js/dictionary.js).
+let wordsChecked = 0;
+async function syncWords() {
+  wordsChecked = Date.now();
+  try {
+    if (!Dictionary.setChanges(await Leaderboard.wordChanges())) return;
+    dict.words = null; // the Dictionary page reloads its list
+    game.bonusTotal = null; // Bonus Word Finder counts again
+  } catch {
+    // offline, or no server: the kept changes still apply
+  }
+}
+
 async function renderDictionary() {
   buildLengthChips();
   // reuse the loaded list, unless some files failed last time (then try again)
@@ -2576,6 +2590,10 @@ if (bootTokens) {
 }
 playerId(); // make this device's player ID on first run
 Sound.preload();
+syncWords();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - wordsChecked > 30 * 60 * 1000) syncWords();
+});
 Levels.init()
   .then(() => {
     show(location.hash.replace('#/', '') || 'menu');

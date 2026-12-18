@@ -140,6 +140,18 @@ export const Leaderboard = {
     return data.events;
   },
 
+  /**
+   * The moderation page's changes to the word list: { remove: [...], add: [...] }.
+   * Rejects when offline or unreachable.
+   */
+  async wordChanges() {
+    if (!this.enabled) throw new Error('off');
+    if (navigator.onLine === false) throw new Error('offline');
+    const data = await call({ action: 'words' });
+    if (!Array.isArray(data.remove) || !Array.isArray(data.add)) throw new Error('bad reply');
+    return data;
+  },
+
   /** Tell the server an event was shown (and its gift given), so it isn't sent again. */
   async claimEvent(id) {
     if (!this.enabled || navigator.onLine === false) return false;

@@ -318,6 +318,107 @@
         background: var(--line);
         color: var(--muted);
       }
+      /* words */
+      .word-form {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 8px;
+      }
+      .word-result {
+        margin: 8px 0 0;
+        font-size: 14px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      .word-result:empty {
+        display: none;
+      }
+      .word-list {
+        margin-top: 12px;
+      }
+      .word-list h2 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 4px;
+        font-size: 17px;
+      }
+      .word-list h2 span {
+        flex: 1;
+        min-width: 8em;
+      }
+      .word-list h2 button {
+        padding: 6px 11px;
+        font-size: 14px;
+      }
+      .word-list > p {
+        margin: 0 0 8px;
+        font-size: 13px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px 3px 3px 10px;
+        border-radius: 999px;
+        background: var(--line);
+        font-weight: 600;
+      }
+      .chip button {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1;
+      }
+      .chip button:hover {
+        color: var(--text);
+      }
+      .chip .pick {
+        width: auto;
+        height: auto;
+        padding: 2px 2px 2px 0;
+        border-radius: 0;
+        color: inherit;
+        font-size: inherit;
+      }
+      .chip.out .pick {
+        text-decoration: line-through;
+        color: var(--muted);
+      }
+      .chip.picked {
+        background: var(--accent);
+        color: #fff;
+      }
+      .chip.picked .pick,
+      .chip.picked button {
+        color: rgb(255 255 255 / 0.85);
+      }
+      .pick-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .pick-bar button {
+        padding: 6px 11px;
+        font-size: 14px;
+      }
+      @media (max-width: 420px) {
+        .tabs button {
+          padding: 9px 4px;
+          font-size: 14px;
+        }
+      }
       [hidden] {
         display: none !important;
       }
@@ -353,6 +454,7 @@
             <button role="tab" data-tab="rejected" aria-selected="false">Rejected</button>
             <button role="tab" data-tab="log" aria-selected="false">Log</button>
             <button role="tab" data-tab="events" aria-selected="false">Events</button>
+            <button role="tab" data-tab="words" aria-selected="false">Words</button>
           </div>
 
           <div data-panel="players">
@@ -435,6 +537,72 @@
               <p class="error" id="ev-error"></p>
             </form>
             <div class="list" id="events"></div>
+          </div>
+
+          <div data-panel="words" hidden>
+            <p class="muted" style="margin-top: 0">
+              Changes to the game's word list (the bonus words it accepts, and its Dictionary). They're kept
+              on the server, so installing a new release doesn't undo them. A word that's an answer on a level
+              or Daily Puzzle can't be removed.
+            </p>
+            <form class="card" id="word-form">
+              <div class="word-form">
+                <input
+                  id="word-input"
+                  placeholder="A word"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  maxlength="12"
+                  aria-label="Word"
+                />
+                <button class="danger" type="button" data-change="remove">Remove</button>
+                <button type="button" data-change="add">Add</button>
+              </div>
+              <p class="word-result" id="word-result"></p>
+            </form>
+            <input
+              id="filter-words"
+              type="search"
+              placeholder="Find in these lists"
+              style="margin-top: 12px"
+            />
+            <section class="card word-list" data-list="remove">
+              <h2>
+                <span>Removed <small class="muted" data-count></small></span>
+                <button type="button" data-import>Import</button>
+                <button type="button" data-export>Export</button>
+              </h2>
+              <div class="pick-bar">
+                <button type="button" data-pick-all>Select all</button>
+                <button type="button" data-pick-none hidden>Clear</button>
+                <button type="button" class="danger" data-undo-picked hidden></button>
+              </div>
+              <p class="muted">Not accepted by the game. Tap words to select them; × puts one back.</p>
+              <div class="chips"></div>
+            </section>
+            <section class="card word-list" data-list="add">
+              <h2>
+                <span>Added <small class="muted" data-count></small></span>
+                <button type="button" data-import>Import</button>
+                <button type="button" data-export>Export</button>
+              </h2>
+              <div class="pick-bar">
+                <button type="button" data-pick-all>Select all</button>
+                <button type="button" data-pick-none hidden>Clear</button>
+                <button type="button" class="danger" data-undo-picked hidden></button>
+              </div>
+              <p class="muted">
+                Accepted as bonus words (3 to 12 letters, a to z), unless they're on the Removed list too
+                (crossed out here: Removed wins). Tap words to select them; × takes one out.
+              </p>
+              <div class="chips"></div>
+            </section>
+            <p class="muted" style="font-size: 13px">
+              Import and Export use a text file of words separated by commas. Importing adds the file's words
+              to the list (words already there are skipped); it never replaces it.
+            </p>
+            <input type="file" id="word-file" accept=".txt,.csv,text/plain,text/csv" hidden />
           </div>
         </div>
 
@@ -573,6 +741,7 @@
           if (tab === 'rejected') loadRejected(true);
           if (tab === 'log') loadLog(true);
           if (tab === 'events') loadEvents();
+          if (tab === 'words') loadWords();
         })
       );
 
@@ -808,6 +977,197 @@
         } catch (err) {
           $('ev-error').textContent = err.message;
         }
+      });
+
+      // ---------- words ----------
+      let wordLists = { remove: [], add: [] };
+      const picked = { remove: new Set(), add: new Set() }; // words selected in each list
+      const LIST_NAME = { remove: 'Removed', add: 'Added' };
+
+      async function loadWords() {
+        try {
+          const d = await call('words');
+          wordLists = { remove: d.remove.map((x) => x.word), add: d.add.map((x) => x.word) };
+          for (const change of ['remove', 'add'])
+            for (const w of picked[change]) if (!wordLists[change].includes(w)) picked[change].delete(w);
+          showWords();
+        } catch (err) {
+          if (err.message !== 'signed out') $('word-result').textContent = err.message;
+        }
+      }
+
+      function showWords() {
+        const q = $('filter-words').value.trim().toLowerCase();
+        const removedSet = new Set(wordLists.remove);
+        for (const change of ['remove', 'add']) {
+          const box = document.querySelector(`[data-list="${change}"]`);
+          const all = wordLists[change];
+          const shown = q ? all.filter((w) => w.includes(q)) : all;
+          box.querySelector('[data-count]').textContent = q
+            ? `(${n(shown.length)} of ${n(all.length)})`
+            : `(${n(all.length)})`;
+          box.querySelector('[data-export]').disabled = !all.length;
+          const undo = change === 'remove' ? 'Put back' : 'Take out';
+          const sel = picked[change];
+          box.querySelector('[data-pick-all]').hidden = !shown.length || shown.every((w) => sel.has(w));
+          box.querySelector('[data-pick-none]').hidden = !sel.size;
+          const go = box.querySelector('[data-undo-picked]');
+          go.hidden = !sel.size;
+          go.textContent = `${undo} ${count(sel.size, 'word')}`;
+          box.querySelector('.chips').innerHTML = shown.length
+            ? shown
+                .map(
+                  (w) =>
+                    `<span class="chip${sel.has(w) ? ' picked' : ''}${change === 'add' && removedSet.has(w) ? ' out' : ''}"` +
+                    (change === 'add' && removedSet.has(w)
+                      ? ' title="Also on the Removed list, so the game leaves it out"'
+                      : '') +
+                    '>' +
+                    `<button type="button" class="pick" data-pick="${esc(w)}" aria-pressed="${sel.has(w)}">${esc(w)}</button>` +
+                    `<button type="button" data-undo="${esc(w)}" aria-label="${undo} ${esc(w)}" title="${undo}">×</button></span>`
+                )
+                .join('')
+            : `<span class="muted">${q ? 'No matches.' : 'None yet.'}</span>`;
+        }
+      }
+      $('filter-words').addEventListener('input', showWords);
+
+      /** Send words to a list; says what happened in the result line. */
+      async function changeWords(change, words, from) {
+        const out = $('word-result');
+        out.className = 'word-result';
+        out.textContent = 'Saving…';
+        try {
+          // (a big file goes in parts)
+          const d = {
+            done: [],
+            already: [],
+            stock: [],
+            putBack: [],
+            blocked: [],
+            notListed: [],
+            answers: [],
+            invalid: [],
+          };
+          for (let i = 0; i < words.length; i += 5000) {
+            if (words.length > 5000) out.textContent = `Saving… ${n(i)} of ${n(words.length)}`;
+            const part = await call('wordsChange', { change, words: words.slice(i, i + 5000) });
+            for (const k of Object.keys(d)) d[k].push(...part[k]);
+          }
+          const lines = [];
+          const verb = change === 'remove' ? 'Removed' : 'Added';
+          const some = (list, max = 12) =>
+            list.slice(0, max).join(', ') + (list.length > max ? `, and ${n(list.length - max)} more` : '');
+          if (d.done.length) lines.push(`${verb} ${count(d.done.length, 'word')}: ${some(d.done)}.`);
+          if (d.blocked.length)
+            lines.push(`On the Removed list too, so the game still leaves them out: ${some(d.blocked)}.`);
+          if (d.already.length)
+            lines.push(`Already ${change === 'remove' ? 'removed' : 'added'}: ${some(d.already)}.`);
+          if (d.stock.length) lines.push(`Already in the game's word list: ${some(d.stock)}.`);
+          if (d.putBack.length)
+            lines.push(
+              `In the game's word list but on the Removed list (× there puts them back): ${some(d.putBack)}.`
+            );
+          if (d.notListed.length)
+            lines.push(`Not in the word list, so nothing to remove: ${some(d.notListed)}.`);
+          if (d.answers.length) lines.push(`Answers on a puzzle, so they stay: ${some(d.answers, 6)}.`);
+          if (d.invalid.length) lines.push(`Not words (3 to 12 letters, a to z): ${some(d.invalid, 6)}.`);
+          if (!lines.length) lines.push('No words found.');
+          if (from) lines.unshift(`From ${from}:`);
+          out.textContent = lines.join('\n');
+          if (!d.done.length) out.classList.add('error');
+          if (d.done.length) toast(`${verb} ${count(d.done.length, 'word')}`);
+          loadWords();
+          return d;
+        } catch (err) {
+          out.classList.add('error');
+          out.textContent = err.message;
+        }
+      }
+
+      // (Enter does nothing: Remove or Add has to be picked)
+      $('word-form').addEventListener('submit', (e) => e.preventDefault());
+      $('word-form').addEventListener('click', async (e) => {
+        const change = e.target.closest('[data-change]')?.dataset.change;
+        if (!change) return;
+        const word = $('word-input').value.trim();
+        if (!word) return $('word-input').focus();
+        const d = await changeWords(change, [word]);
+        if (d?.done.length) $('word-input').value = '';
+      });
+
+      document.querySelector('[data-panel="words"]').addEventListener('click', async (e) => {
+        const list = e.target.closest('[data-list]')?.dataset.list;
+        const pick = e.target.closest('[data-pick]');
+        if (pick) {
+          const w = pick.dataset.pick;
+          if (picked[list].has(w)) picked[list].delete(w);
+          else picked[list].add(w);
+          return showWords();
+        }
+        if (e.target.closest('[data-pick-all]')) {
+          const q = $('filter-words').value.trim().toLowerCase();
+          for (const w of wordLists[list]) if (!q || w.includes(q)) picked[list].add(w);
+          return showWords();
+        }
+        if (e.target.closest('[data-pick-none]')) {
+          picked[list].clear();
+          return showWords();
+        }
+        const one = e.target.closest('[data-undo]');
+        const many = e.target.closest('[data-undo-picked]');
+        if (one || many) {
+          const words = one ? [one.dataset.undo] : [...picked[list]];
+          const back = list === 'remove';
+          if (many && !confirm(`${back ? 'Put back' : 'Take out'} ${count(words.length, 'word')}?`)) return;
+          try {
+            await call('wordUndo', { change: list, words });
+            for (const w of words) picked[list].delete(w);
+            toast(
+              words.length === 1
+                ? `“${words[0]}” ${back ? 'is back in the word list' : 'taken out'}`
+                : `${count(words.length, 'word')} ${back ? 'put back' : 'taken out'}`
+            );
+            loadWords();
+          } catch (err) {
+            $('word-result').textContent = err.message;
+          }
+          return;
+        }
+        if (e.target.closest('[data-export]')) {
+          // a text file: the words, separated by commas
+          const blob = new Blob([wordLists[list].join(', ') + '\n'], { type: 'text/plain' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `lettersphere-${list === 'remove' ? 'removed' : 'added'}-words.txt`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        if (e.target.closest('[data-import]')) {
+          $('word-file').dataset.list = list;
+          $('word-file').value = '';
+          $('word-file').click();
+        }
+      });
+
+      $('word-file').addEventListener('change', async () => {
+        const file = $('word-file').files[0];
+        const list = $('word-file').dataset.list;
+        if (!file || !list) return;
+        if (file.size > 900 * 1024) {
+          $('word-result').className = 'word-result error';
+          $('word-result').textContent = `${file.name} is too big (900 KB at most).`;
+          return;
+        }
+        // commas between words (new lines, spaces and semicolons work too)
+        const words = (await file.text()).split(/[\s,;]+/).filter(Boolean);
+        if (!words.length) {
+          $('word-result').className = 'word-result error';
+          $('word-result').textContent = `No words in ${file.name}.`;
+          return;
+        }
+        if (!confirm(`Add ${count(words.length, 'word')} from ${file.name} to ${LIST_NAME[list]}?`)) return;
+        changeWords(list, words, file.name);
       });
 
       // ---------- one player ----------

@@ -49794,7 +49794,6 @@ pedomancy
 pedometer
 pedometry
 pedomotor
-pedophagy
 pedorthic
 pedoscope
 pedotypes
