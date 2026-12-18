@@ -691,15 +691,18 @@ for the rest of those 15 minutes. Only the page on the same site can call
 `api/admin.php`.
 
 **Definitions for added words (optional, recommended):** the server's own copy
-of the same kaikki.org Wiktionary data the game's definitions come from. Build
-it on your computer (it streams the ~2.5 GB download), copy it over, and run it
-again now and then for new words. Without it, words are looked up on
-Wiktionary's website only.
+of the same kaikki.org Wiktionary data the game's definitions come from, built
+on the server (it streams the ~2.5 GB download; little memory, a few hundred MB
+of disk while it works). Run it again now and then for new words. Without it,
+words are looked up on Wiktionary's website only.
 
 ```bash
-python3 tools/build-server-definitions.py
-scp lettersphere-definitions.sqlite server:/tmp/
-sudo install -o www-data -g www-data -m 640 /tmp/lettersphere-definitions.sqlite \
+mkdir -p ~/lettersphere-defs && cd ~/lettersphere-defs
+for f in build-server-definitions.py definition_rules.py sexual_filter.py; do
+  curl -fsSLO "https://raw.githubusercontent.com/dannyhand/Lettersphere/main/tools/$f"
+done
+python3 build-server-definitions.py
+sudo install -o www-data -g www-data -m 640 lettersphere-definitions.sqlite \
   /var/lib/lettersphere/definitions.sqlite
 ```
 
