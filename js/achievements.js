@@ -83,6 +83,11 @@ export const ACHIEVEMENTS = LIST.map(([id, name, about, icon, fact, need]) => ({
   need,
 }));
 
+/**
+ * The saved 'achievements', checked: { earned: { id: date earned }, events: {
+ * name: count } } (events are things only a win can tell, like a 12-star
+ * 8-letter level: Achievements.event).
+ */
 function state() {
   const s = Store.get('achievements', {});
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});

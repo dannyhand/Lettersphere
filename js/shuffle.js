@@ -1,5 +1,6 @@
-// Theme Shuffle (a perk, js/unlocks.js): a different theme every three levels,
-// locked themes included, and a different one each day for Daily Puzzles.
+// Theme Shuffle (a free perk everyone has, on until turned off: js/unlocks.js):
+// a different theme every three levels, locked themes included, and a
+// different one each day for Daily Puzzles.
 //
 // - Levels 1-3 always get a starting theme: Midnight if Dark is in the pool,
 //   else Seaside if Light is, else Sage if Semi-dark is, else Neon.
@@ -42,6 +43,7 @@ function seeded(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+/** A string's FNV-1a hash (a seed for `seeded`). */
 const hash = (s) => {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);

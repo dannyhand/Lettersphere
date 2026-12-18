@@ -31,6 +31,7 @@ function shownName() {
   return name && !isNameBlocked(name) ? name : 'Player';
 }
 
+/** POST `body` (plus this device's player ID) to the leaderboard; the reply's JSON, or throws (offline, a timeout, an error from the server). */
 async function call(body) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
@@ -62,6 +63,7 @@ function checked(data) {
 }
 
 export const Leaderboard = {
+  /** Is the online leaderboard in this build (CONFIG.FEATURES.onlineLeaderboard)? Everything here does nothing (or throws 'off') without it. */
   get enabled() {
     return CONFIG.FEATURES.onlineLeaderboard;
   },

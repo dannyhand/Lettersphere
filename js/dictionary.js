@@ -17,6 +17,7 @@ let merged = null;
 const WORD = /^[a-z]+$/;
 /** { remove: Set, add: Set } from a stored or downloaded { remove: [], add: [] }. */
 function readChanges(c) {
+  // the words of a list that could be real words (a-z, 3 to 12 letters)
   const list = (v) =>
     Array.isArray(v)
       ? v.filter(
@@ -40,7 +41,7 @@ function applyChanges(n, list) {
   return out;
 }
 
-const pad = (n) => String(n).padStart(2, '0');
+const pad = (n) => String(n).padStart(2, '0'); // 4 -> "04" (the files' names)
 
 /**
  * Download one length's word file (once). On a network error the result is an
@@ -76,6 +77,7 @@ export const Dictionary = {
    */
   setChanges(c) {
     const next = readChanges(c);
+    // (nothing changed: nothing to do)
     const same = (a, b) => a.size === b.size && [...a].every((w) => b.has(w));
     if (same(next.remove, changes.remove) && same(next.add, changes.add)) return false;
     changes = next;
@@ -100,6 +102,7 @@ export const Dictionary = {
     await Promise.all(jobs);
   },
 
+  /** Is it a word? (false for a length not loaded yet: check ready() first) */
   has(word) {
     return !!sets.get(word.length)?.has(word.toLowerCase());
   },

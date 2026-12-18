@@ -10,6 +10,7 @@ import { Unlocks } from './unlocks.js';
 
 let pack = null;
 
+/** A day as "YYYY-MM-DD" on the player's own clock (today by default): the Daily Puzzle's key. */
 export function todayKey(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
@@ -44,10 +45,12 @@ export function isPlayable(key, today = todayKey()) {
 
 export const Daily = {
   base: '',
+  /** Is the Daily Puzzle in this build (CONFIG.FEATURES.dailyPuzzle)? */
   get enabled() {
     return CONFIG.FEATURES.dailyPuzzle;
   },
 
+  /** Where a day's scores and progress are kept: "daily-YYYY-MM-DD". */
   scoreKey(key = todayKey()) {
     return `daily-${key}`;
   },
@@ -115,6 +118,7 @@ export const Daily = {
     return n;
   },
 
+  /** The longest streak ever ('dailyBest', raised by markDone; or the current one, if longer). */
   best() {
     return Math.max(Store.get('dailyBest', 0) || 0, this.streak());
   },

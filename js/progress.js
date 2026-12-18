@@ -1,5 +1,17 @@
 // Player progress that spans levels: bonus points & free hints, words found
 // (for the Dictionary), lifetime stats, and backup export/import.
+//
+// Each part is a small object over one localStorage key (js/storage.js):
+//   Bulbs 'bulbs'            light bulbs (and first-play rockets) already paid
+//   playerId 'playerId'      this device's 10-digit player ID
+//   Wallet 'wallet'          { points, freeHints, earned, rockets }
+//   BonusSeen 'bonusSeen'    { [level key]: bonus words that already paid a point }
+//   Found 'found'            every word ever found (the Dictionary's ticks)
+//   Stats 'stats'            lifetime counts (Stats screen, achievements)
+//   RocketLetters 'rocketLetters'  letters rockets showed, per level, for good
+//   Backup                   export/import of everything in BACKUP_KEYS
+// Reading always copes with a missing or damaged value (an old version, a
+// hand-edited backup): it falls back to empty or zero.
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
 
@@ -15,9 +27,11 @@ function numbers(saved, defaults) {
  *  "120" = level 120's first bulb, "120#2" its second. Rockets found on a
  *  first play are kept here too: "120#rocket8" (the one on an 8-letter word). */
 export const Bulbs = {
+  /** Has this one (a key like "120" or "120#rocket8") paid out already? */
   claimed(levelKey) {
     return Store.get('bulbs', []).includes(String(levelKey));
   },
+  /** Mark it paid (it won't show on the board again). */
   claim(levelKey) {
     const list = Store.get('bulbs', []);
     if (!list.includes(String(levelKey))) list.push(String(levelKey));
@@ -33,6 +47,7 @@ export const Bulbs = {
  * two players with the same name stay apart.
  */
 export const PLAYER_ID = /^\d{10}$/;
+/** This device's player ID (made the first time it's asked for). */
 export function playerId() {
   let id = Store.get('playerId', '');
   if (!PLAYER_ID.test(id)) {
@@ -45,7 +60,10 @@ export function playerId() {
   return id;
 }
 
+// The wallet: bonus points (toward the next free hint), free hints held,
+// free hints `earned` in all (Stats; gifts don't count), and rockets held.
 export const Wallet = {
+  /** The wallet now ({ points, freeHints, earned, rockets }, every one a number). */
   get() {
     return numbers(Store.get('wallet', {}), { points: 0, freeHints: 0, earned: 0, rockets: 0 });
   },
@@ -97,6 +115,7 @@ export const Wallet = {
     Store.set('wallet', w);
   },
 
+  /** Take one rocket to launch. Returns false if there's none. */
   useRocket() {
     const w = this.get();
     if (w.rockets <= 0) return false;
@@ -145,6 +164,7 @@ export const Wallet = {
     return true;
   },
 
+  /** Spend one free hint on a hint (no star lost). Returns false if there's none. */
   useFreeHint() {
     const w = this.get();
     if (w.freeHints <= 0) return false;
@@ -156,10 +176,12 @@ export const Wallet = {
 
 // Bonus words that have already paid a point on each level (replays don't pay twice).
 export const BonusSeen = {
+  /** Has `word` already paid its point on this level? */
   has(levelKey, word) {
     const list = Store.get('bonusSeen', {})[levelKey];
     return Array.isArray(list) && list.includes(word);
   },
+  /** Note that `word` has paid its point on this level. */
   add(levelKey, word) {
     const all = Store.get('bonusSeen', {});
     if (!Array.isArray(all[levelKey])) all[levelKey] = [];
@@ -169,30 +191,37 @@ export const BonusSeen = {
 };
 
 // ---------------- words found (Dictionary marks) ----------------
-let foundSet = null;
+let foundSet = null; // read from Store once, then kept in memory
 export const Found = {
+  /** Every word ever found, board or bonus (a Set; don't change it, use add). */
   set() {
     if (!foundSet) foundSet = new Set(Store.get('found', []));
     return foundSet;
   },
+  /** Found before? */
   has(word) {
     return this.set().has(word);
   },
+  /** A word found (saved straight away). */
   add(word) {
     const s = this.set();
     if (s.has(word)) return;
     s.add(word);
     Store.set('found', [...s]);
   },
+  /** Every found word, alphabetically (the Dictionary's "Found" list). */
   sorted() {
     return [...this.set()].sort();
   },
+  /** Forget the copy in memory (after a reset or an import changed 'found' underneath). */
   reset() {
     foundSet = null;
   },
 };
 
 // ---------------- lifetime stats ----------------
+// Every count the Stats screen and the achievements read. A new one needs a
+// line here (so old saves read it as 0) and a Stats.bump where it happens.
 const STAT_DEFAULTS = {
   wordsFound: 0,
   bonusFound: 0,
@@ -208,9 +237,11 @@ const STAT_DEFAULTS = {
   megaRocketsUsed: 0, // among rocketsUsed: with the Mega Rockets perk on
 };
 export const Stats = {
+  /** Every count (missing ones are 0). */
   get() {
     return numbers(Store.get('stats', {}), STAT_DEFAULTS);
   },
+  /** Add `by` to one count. */
   bump(key, by = 1) {
     const s = this.get();
     s[key] = (s[key] || 0) + by;
@@ -224,10 +255,12 @@ export const Stats = {
 // used: rockets launched there, mega: a Mega Rocket was one of them } }.
 // After a Mega Rocket no more rockets can be used on that level.
 export const RocketLetters = {
+  /** Every level's record (damaged data reads as none). */
   all() {
     const v = Store.get('rocketLetters', {});
     return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   },
+  /** One level's { cells, used, mega }, or null if rockets showed nothing there. */
   get(key) {
     const r = this.all()[key];
     if (!r || typeof r !== 'object' || !Array.isArray(r.cells)) return null;
@@ -236,6 +269,7 @@ export const RocketLetters = {
     if (!cells.length || !used) return null;
     return { cells, used, mega: r.mega === true };
   },
+  /** A rocket launched on level `key`: the squares it showed are added, and one more rocket counted. */
   add(key, cells, mega) {
     const all = this.all();
     const r = this.get(key) || { cells: [], used: 0, mega: false };
@@ -266,6 +300,7 @@ export const BACKUP_KEYS = [
 ];
 
 export const Backup = {
+  /** The backup as an object: { app, version, exported, playerId, data: { key: value } }. */
   build() {
     const data = {};
     for (const k of BACKUP_KEYS) {
@@ -321,6 +356,7 @@ export const Backup = {
     return obj;
   },
 
+  /** Replace this device's progress with a checked backup's (keys it doesn't have are cleared). */
   restore(obj) {
     for (const k of BACKUP_KEYS) {
       if (k in obj.data) Store.set(k, obj.data[k]);

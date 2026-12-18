@@ -4,10 +4,16 @@
 // Coordinates: everything inside the wheel is measured in percent of the
 // wheel's size (0-100 on both axes), so the layout scales with the screen and
 // the SVG line uses the same numbers via viewBox="0 0 100 100".
+//
+// Letters are known by their index in `letters` (the level's order, which
+// never changes); Shuffle only changes `order`, which slot round the ring
+// each letter sits in. js/game.js makes one wheel and gets the word through
+// the callbacks: onChange(word so far), onSubmit(word), onLetter(how many).
+// Pointer events cover touch, mouse and pen alike.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-// Letter size (% of wheel) and ring radius (% of wheel) by letter count.
+/** Letter size (% of wheel) and ring radius (% of wheel) for `n` letters: more letters, smaller and further out. */
 function geometry(n) {
   const size = n <= 4 ? 27 : n <= 5 ? 25 : n <= 6 ? 23 : n <= 7 ? 21 : n <= 8 ? 19 : n <= 10 ? 17 : 15;
   const radius = n <= 6 ? 31 : n <= 8 ? 33 : 35.5;
@@ -15,6 +21,7 @@ function geometry(n) {
 }
 
 export class LetterWheel {
+  /** `el`: the #wheel element (emptied and filled here). The callbacks are described at the top. */
   constructor(el, { onChange, onSubmit, onLetter } = {}) {
     this.el = el;
     this.onChange = onChange || (() => {});
@@ -78,6 +85,7 @@ export class LetterWheel {
     this.layout();
   }
 
+  /** Build the letter elements (and the SVG for the lines) for `letters`, sized for how many there are. */
   render() {
     this.el.innerHTML = '';
     this.el.dataset.n = this.letters.length; // (Big letters grow less on crowded wheels)
@@ -112,12 +120,14 @@ export class LetterWheel {
     if (this.ghostPhase === 'hold') this.ghostRefresh?.(); // a nudge's line follows the letters
   }
 
+  /** The word picked so far (capitals). */
   word() {
     return this.path.map((i) => this.letters[i]).join('');
   }
 
   // ---------- pointer handling ----------
 
+  /** A pointer event's spot in the wheel's % coordinates. */
   toLocal(e) {
     const r = this.rect || this.el.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
@@ -139,6 +149,7 @@ export class LetterWheel {
     return best;
   }
 
+  /** A press: starts a swipe if it's on a letter (and hides a nudge while the wheel is in use). */
   down(e) {
     if (this.activeId !== null) return; // ignore a second finger
     this.rect = this.el.getBoundingClientRect();
@@ -159,6 +170,7 @@ export class LetterWheel {
     this.add(i);
   }
 
+  /** The swipe moving: letters passed over are picked (or the last one dropped, going back). */
   move(e) {
     if (e.pointerId !== this.activeId) return;
     // Browsers batch fast movement into one event; the coalesced events hold
@@ -194,6 +206,7 @@ export class LetterWheel {
     }
   }
 
+  /** The swipe ends: the word is submitted (not if the browser cancelled it, e.g. a system gesture). */
   up(e, cancelled = false) {
     if (e.pointerId !== this.activeId) return;
     this.activeId = null;
@@ -204,6 +217,7 @@ export class LetterWheel {
     this.dimGhost(false); // (a board word clears the nudge first: then this does nothing)
   }
 
+  /** Pick letter i: highlighted, the line extended, and the game told. */
   add(i) {
     this.path.push(i);
     this.nodes[i].classList.add('sel');
@@ -228,6 +242,7 @@ export class LetterWheel {
     return true;
   }
 
+  /** Drop the last typed letter (Backspace). */
   backspace() {
     if (this.activeId !== null || !this.path.length) return;
     const last = this.path.pop();
@@ -246,12 +261,14 @@ export class LetterWheel {
     this.dimGhost(false);
   }
 
+  /** Drop every typed letter (Escape). */
   clearTyped() {
     if (this.activeId !== null) return;
     this.reset();
     this.dimGhost(false);
   }
 
+  /** Letters picked with the keyboard and not yet submitted? (Space then types nothing instead of shuffling) */
   get typing() {
     return this.activeId === null && this.path.length > 0;
   }
@@ -265,6 +282,7 @@ export class LetterWheel {
     });
   }
 
+  /** The player's line: through each picked letter, then to the finger while swiping. */
   draw() {
     const pts = this.path.map((i) => this.positions[i]);
     if (this.pointer && this.activeId !== null) pts.push(this.pointer);
@@ -293,8 +311,10 @@ export class LetterWheel {
     const HOLD = 1300; // ms the whole drawing stays before fading
     const FADE = 600; // (css: .ghost-out)
     const PAUSE = 5000; // ms with nothing shown before it's drawn again
+    // (helpers) still this nudge? (cancelGhost or a newer one stops it); a pause
     const live = () => run === this.ghostRun;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    // light the first n picked letters; set the ghost line's points; the whole line
     const mark = (n) =>
       this.nodes.forEach((node, i) => node.classList.toggle('ghost', picks.slice(0, n).includes(i)));
     const points = (pts) =>
@@ -316,6 +336,7 @@ export class LetterWheel {
         let start = null;
         mark(1);
         points([this.positions[picks[0]]]);
+        // one animation frame of the line growing (`now`: the frame's time)
         const frame = (now) => {
           if (!live()) return done();
           // Timed from the first frame's own clock: on some phones a frame's
@@ -358,6 +379,7 @@ export class LetterWheel {
     return true;
   }
 
+  /** Is a nudge being shown (drawn, waiting or hidden by a touch)? */
   get ghosting() {
     return this.ghostRun !== 0;
   }
@@ -390,6 +412,7 @@ export class LetterWheel {
     this.clearLines();
   }
 
+  /** Take the nudge's line and letter highlights off (between its repeats, and when it's cancelled). */
   clearLines() {
     this.ghostLine.setAttribute('points', '');
     this.nodes?.forEach((n) => n.classList.remove('ghost'));
@@ -397,6 +420,7 @@ export class LetterWheel {
     this.el.classList.remove('ghost-out');
   }
 
+  /** Nothing picked: no highlights, no line, the preview emptied. */
   reset() {
     this.path = [];
     this.pointer = null;

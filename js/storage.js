@@ -1,6 +1,7 @@
 // Small localStorage wrapper. Every key is prefixed so it never collides with
 // other apps hosted on the same domain.
 const PREFIX = 'lettersphere:';
+/** A value's JSON kind ('array', 'null', 'object', 'number'...): a saved value of the wrong kind reads as the fallback. */
 const kind = (x) => (Array.isArray(x) ? 'array' : x === null ? 'null' : typeof x);
 
 // Called with the key after every set() and remove() (cloud save listens).
@@ -27,6 +28,7 @@ export const Store = {
       return fallback;
     }
   },
+  /** Save `value` (anything JSON can hold) under `key`. Quietly does nothing if storage is full or blocked. */
   set(key, value) {
     try {
       localStorage.setItem(PREFIX + key, JSON.stringify(value));
@@ -35,6 +37,7 @@ export const Store = {
     }
     changed(key);
   },
+  /** Delete `key`. */
   remove(key) {
     try {
       localStorage.removeItem(PREFIX + key);
@@ -43,6 +46,7 @@ export const Store = {
     }
     changed(key);
   },
+  /** Delete every Lettersphere key (Reset everything: js/app.js puts back what it keeps). Other sites' keys are left alone. */
   clearAll() {
     try {
       Object.keys(localStorage)
@@ -61,19 +65,23 @@ const DEFAULT_SETTINGS = { theme: 'midnight', sound: false };
 // who had them off gets them back.
 const RETIRED_SETTINGS = ['backgrounds', 'shadows'];
 export const Settings = {
+  /** Every setting: the defaults, then what's saved (without retired ones). */
   all() {
     const all = { ...DEFAULT_SETTINGS, ...Store.get('settings', {}) };
     for (const k of RETIRED_SETTINGS) delete all[k];
     return all;
   },
+  /** One setting (undefined if it's never been set and has no default: most switches treat that as on). */
   get(k) {
     return this.all()[k];
   },
+  /** Change one setting (all of them are saved together, under 'settings'). */
   set(k, v) {
     Store.set('settings', { ...this.all(), [k]: v });
   },
 };
 
+/** Tell every onChange listener that `key` changed. */
 function changed(key) {
   for (const fn of listeners) {
     try {

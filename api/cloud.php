@@ -50,6 +50,7 @@ const CODE = '/^[0-9A-HJKMNP-TV-Z]{12}$/'; // Crockford base32: no I, L, O or U
 const KEEP_DAYS = 730; // a save nobody has updated for 2 years is deleted (see privacy/)
 
 // ---------- helpers ----------
+/** Send $body as JSON with this HTTP status, and stop. */
 function reply(int $status, array $body): void
 {
     http_response_code($status);
@@ -57,6 +58,7 @@ function reply(int $status, array $body): void
     exit;
 }
 
+/** Stop with an error: { "error": message } (plus $extra), which the game shows. */
 function fail(int $status, string $message, array $extra = []): void
 {
     reply($status, ['error' => $message] + $extra);
@@ -81,6 +83,7 @@ function secret(string $dir): string
     return $key;
 }
 
+/** The cloud saves database ($dir/cloud.sqlite), its table made or brought up to date on first use. */
 function db(string $dir): PDO
 {
     $pdo = new PDO("sqlite:$dir/cloud.sqlite");
@@ -168,6 +171,7 @@ try {
     $ip = hash_hmac('sha256', 'ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
     $saved = fn(int $t) => gmdate('c', $t);
 
+    // Save: store the game's backup under this code (only if it has at least as much progress, unless forced).
     if ($action === 'put') {
         $data = $in['data'] ?? null;
         $enc = $in['enc'] ?? '';
@@ -202,6 +206,7 @@ try {
         reply(200, ['ok' => true, 'saved' => $saved($now)]);
     }
 
+    // Load the save for this code, or delete it (cloud save turned off).
     if ($action === 'get' || $action === 'delete') {
         $pdo->exec('BEGIN IMMEDIATE');
         limit($pdo, $ip, 'get', GET_LIMIT);

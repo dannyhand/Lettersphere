@@ -188,6 +188,7 @@ export function tierForLevel(level) {
   return tier;
 }
 
+/** How many letters level n has: its tier's count, or for a mixed tier, one from the mix (shuffled per block, the same for everyone). */
 export function letterCountForLevel(level) {
   const tier = tierForLevel(level);
   if (!tier.mix) return tier.letters;
@@ -272,6 +273,7 @@ function hash01(n, salt) {
   return (h >>> 0) / 4294967296;
 }
 
+/** Is level n one of the rare challenge levels? (CONFIG.CHALLENGE.CHANCE of them, picked by a fixed hash) */
 function rollChallenge(level) {
   return hash01(level, CONFIG.CHALLENGE.SEED) < CONFIG.CHALLENGE.CHANCE;
 }
@@ -283,6 +285,7 @@ export function timeStars(level, timeMs) {
   return i === -1 ? CONFIG.STARS.MAX - tiers.length : CONFIG.STARS.MAX - i;
 }
 
+/** A level's stars: its time stars, minus HINT_PENALTY per hint (never under MIN). Free hints don't count. */
 export function starsFor(level, timeMs, hints) {
   const S = CONFIG.STARS;
   return Math.max(S.MIN, timeStars(level, timeMs) - hints * S.HINT_PENALTY);

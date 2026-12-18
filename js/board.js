@@ -5,6 +5,7 @@
 // "void" divs so the CSS grid keeps its shape.
 
 export class Board {
+  /** `el`: the #board grid; `area`: the space it has (it's sized to fit, again whenever that changes). */
   constructor(el, area) {
     this.el = el;
     this.area = area;
@@ -107,6 +108,7 @@ export class Board {
     for (const key of keys) this.cells.get(key)?.el.classList.add('rocket');
   }
 
+  /** Show word `wi`'s letters, one after another (45 ms apart) when animated. */
   showWord(wi, animate = true) {
     Board.cellsOf(this.level.words[wi]).forEach((key, i) => this.show(key, 'word', i * 45, animate));
   }
@@ -152,10 +154,12 @@ export class Board {
     }
   }
 
+  /** Stop every square's glow (the definitions popup has closed). */
   clearGlow() {
     this.el.querySelectorAll('.cell.glow').forEach((el) => el.classList.remove('glow'));
   }
 
+  /** Is square `key` ("r,c") showing its letter (found, or shown by a hint or rocket)? */
   isShown(key) {
     return !!this.cells.get(key)?.shown;
   }

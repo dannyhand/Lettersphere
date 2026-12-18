@@ -1,7 +1,11 @@
 // Shared pieces for the animated backgrounds (js/backgrounds.js and
-// js/backgrounds-extra.js): seeded randomness, element builders and the
+// js/backgrounds-extra.js, js/backgrounds-more.js): seeded randomness, element builders and the
 // win-effect helpers.
 
+/**
+ * Random numbers (0 to 1) from a seed: the same seed gives the same numbers
+ * on every device, which is what keeps each theme's layout fixed (mulberry32).
+ */
 export function seeded(seed) {
   let a = seed;
   return () => {
@@ -12,6 +16,7 @@ export function seeded(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+/** A number cut to 2 decimals, to keep the generated HTML and SVG short. */
 export const fx = (n) => +n.toFixed(2);
 
 /** A theme colour at some strength, for CSS backgrounds: tint('accent', 12) */

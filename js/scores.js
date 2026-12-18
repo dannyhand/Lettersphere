@@ -29,28 +29,38 @@ function load() {
 }
 
 export const Scores = {
+  /** Every level's scores: { [level key]: [entry] } (read once, then kept in memory). */
   all() {
     return (cache ||= load());
   },
 
+  /** One level's scores, best first (a copy). */
   forLevel(level) {
     return (this.all()[level] || []).slice().sort(compare);
   },
 
+  /** The best score on a level, or null. */
   best(level) {
     return this.forLevel(level)[0] || null;
   },
 
+  /** The most stars ever got on a level, or null if never beaten. */
   bestStars(level) {
     const list = this.all()[level];
     return list?.length ? Math.max(...list.map((s) => s.stars ?? 0)) : null;
   },
 
+  /** The fastest time (ms) on a level, or null (not always the best score: hints cost stars). */
   fastest(level) {
     const list = this.all()[level];
     return list?.length ? Math.min(...list.map((s) => s.timeMs)) : null;
   },
 
+  /**
+   * Save a win: kept with the level's best MAX_PER_LEVEL, and sent to the
+   * online leaderboard. Returns its place among this device's kept scores
+   * (0 = best; -1 if it isn't good enough to be kept).
+   */
   add(level, entry) {
     const all = this.all();
     const list = (all[level] || []).concat(entry).sort(compare).slice(0, MAX_PER_LEVEL);
@@ -96,6 +106,7 @@ export const Scores = {
   },
 };
 
+/** "1:05", or "1:02:09" past an hour. */
 export function formatTime(ms) {
   const s = Math.floor(ms / 1000);
   const h = Math.floor(s / 3600),

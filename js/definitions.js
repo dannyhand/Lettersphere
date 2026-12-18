@@ -7,6 +7,7 @@ import { CONFIG } from './config.js';
 
 const files = new Map(); // "ca" -> Promise<object>
 
+/** One definitions file (e.g. "ca" for words starting "ca"), fetched once; {} if it's missing. */
 function loadShard(key) {
   if (!files.has(key)) {
     const job = fetch(`${Definitions.base}data/definitions/${key}.json?v=${CONFIG.VERSION}`)

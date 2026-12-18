@@ -15,6 +15,7 @@ const board = new Board($('board'), document.querySelector('.sol-view .board-are
 let current = 0;
 
 let dailyPack = null;
+/** Daily Puzzle number `day` (1 = January 1st) from data/daily/daily.json. */
 async function getDaily(day) {
   // same URL as the game uses, so the offline copy matches
   if (!dailyPack) dailyPack = await (await fetch(`../data/daily/daily.json?v=${CONFIG.VERSION}`)).json();
@@ -62,6 +63,7 @@ async function open(n) {
   history.replaceState(null, '', `#${n}`);
 }
 
+/** Build the level map (one section per letter count, then the Daily Puzzles) and wire up the arrows. */
 async function init() {
   await Levels.init();
   const total = Levels.total();

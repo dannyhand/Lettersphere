@@ -4,15 +4,27 @@
 // graphics chip), colours come from the theme's CSS variables, and layouts come
 // from a seeded random generator so a theme always looks the same.
 // Styles: css/backgrounds-extra.css (classes start with bx-).
+//
+// The exports, joined to the rest in js/backgrounds.js (which explains them):
+//   EXTRA_DESIGNS  theme id -> (r) => the background's HTML, or { html,
+//                  after(box), paint(box) } (r: seeded random numbers, 0-1)
+//   EXTRA_WINS     theme id -> { speed, into?, draw(r, W, H) } win effects
+//   EXTRA_SEEDS    each theme's seed (its fixed layout), the -more file's too
+// File order: shapes and pieces used by the designs, then the designs, then
+// pieces shared with the win effects, the seeds, and the win effects.
 
 import { fx, tint, el, timing, litWave, rings } from './bg-kit.js';
 
+/** One of `list`, at random. */
 const pick = (r, list) => list[Math.floor(r() * list.length)];
 
-// Layouts the win effects must line up with (set when the design is drawn).
+// Layouts the win effects must line up with (set when the design is drawn):
+// e.g. layout.ring, layout.planet, layout.ribbon for Ringworld. A win effect
+// only plays over its own theme's background (Background.celebrate checks),
+// so the design has always run, and set these, first.
 const layout = {};
-const between = (r, a, b) => a + r() * (b - a);
-const deg = (d) => `${fx(d)}deg`;
+const between = (r, a, b) => a + r() * (b - a); // a random number from a to b
+const deg = (d) => `${fx(d)}deg`; // degrees for a CSS transform
 
 /**
  * Something drifting across the screen: the outer element travels from --y0 to
@@ -103,6 +115,7 @@ function softCloud(r) {
 
 /** A jagged lightning bolt from (x, 0) down to y = len, with a branch or two (px). */
 function bolt(r, x, len) {
+  // a zigzag path from (x0, y0): `steps` segments going down, each wandering up to `spread` sideways
   const step = (x0, y0, steps, spread) => {
     let d = `M${fx(x0)} ${fx(y0)}`;
     let cx = x0;
@@ -134,6 +147,7 @@ const GLASS = {
   pale: 'var(--text)',
 };
 const LEAD = 'stroke:var(--bg);stroke-linejoin:round';
+/** One piece of glass: path d in GLASS colour c at opacity o, with dark leading round it. */
 const pane = (d, c, o) =>
   `<path d="${d}" style="fill:${GLASS[c]};fill-opacity:${o};${LEAD};stroke-width:2"/>`;
 let glassIds = 0; // ids for clip paths, unique on the page
@@ -212,6 +226,7 @@ function lancets() {
 // two lights under a roundel. Each light is a lattice of diamond panes with
 // three medallions of coloured glass.
 const LANCET = 'M0 320V90A100 100 0 0 1 50 3.4 100 100 0 0 1 100 90V320Z';
+/** One tall round-topped window opening (a "light") at x, 36 wide. */
 const light = (x) => `M${x} 320V122A36 36 0 0 1 ${x + 18} 90.8 36 36 0 0 1 ${x + 36} 122V320Z`;
 
 /** Colours for each pane of a lancet, chosen once per window. */
@@ -220,6 +235,7 @@ function seededPanes(r) {
   return { tint, sprinkle: Array.from({ length: 400 }, () => r()) };
 }
 
+/** A lancet window's SVG from its colours (seededPanes): two lights of diamond panes and medallions under a roundel. */
 function lancetSvg({ tint, sprinkle }) {
   const id = `bx-light${++glassIds}`;
   const groups = {}; // colour -> path data, so each colour is one path
@@ -313,9 +329,11 @@ function glassShard(r, c) {
 // split or two in the vane.
 /** The shapes of feather variant v (0-2), as SVG path data (worked out once). */
 const featherShapes = [];
+/** Feather variant v's shapes (made the first time, then reused). */
 function featherShape(v) {
   return (featherShapes[v] ??= makeFeatherShape(v));
 }
+/** Work out feather variant v: its outline, shaded side, shaft, barbs and fringe as path data (0..100 long). */
 function makeFeatherShape(v) {
   const notchAt = [13, 16, 19][v]; // which sample the split is at
   const bend = [1.8, -1.4, 2.6][v];
@@ -331,6 +349,7 @@ function makeFeatherShape(v) {
   const ys = [];
   for (let y = 0; y <= 100; y += 4) ys.push(y);
   ys.push(102);
+  // the outline down one side (1 or -1), with the split in the vane
   const edge = (side) =>
     ys.map((y, i) => {
       let w = half(y, side);
@@ -338,7 +357,7 @@ function makeFeatherShape(v) {
       if (side < 0 && i === notchAt - 6) w *= 0.8;
       return [cx(y) + side * w, y];
     });
-  const line = (pts) => pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L');
+  const line = (pts) => pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L'); // points -> path data
   const R = edge(1);
   const outline = `M${line([...R, ...edge(-1).reverse()])}Z`;
   const shadowSide = `M${line([...R, ...ys.map((y) => [cx(y), y]).reverse()])}Z`;
@@ -396,6 +415,8 @@ let plumageUrls = []; // Plumage's row pictures (object URLs), freed when redraw
 function featherKit(ctx) {
   // the theme's colours, mixed here (a canvas can't use CSS variables)
   const root = getComputedStyle(document.documentElement);
+  // "#abc" / "#aabbcc" -> [r, g, b]; a theme colour (by its variable name, or a #hex) -> [r, g, b];
+  // a mix of two colours ([a, b, share of a]) at some opacity -> a canvas colour
   const hex = (c) => {
     const x = c.length === 4 ? [...c.slice(1)].map((d) => d + d).join('') : c.slice(1, 7);
     return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
@@ -416,6 +437,7 @@ function featherKit(ctx) {
     return { grad, ...Object.fromEntries(Object.entries(f).map(([k, d]) => [k, new Path2D(d)])) };
   });
   const shaftColor = mix(['accent', '#fff', 0.5], 0.6);
+  // draw feather shapes f onto canvas context c (the caller positions and turns it)
   const draw = (c, f) => {
     c.fillStyle = f.grad;
     c.fill(f.outline);
@@ -563,7 +585,7 @@ function hillPath(r, W, base, amp, bottom) {
  * shaded in three tones — blue-grey underneath, then pale, then white on top —
  * each tone following the puffs' outline.
  */
-let cloudIds = 0;
+let cloudIds = 0; // ids for clip paths, unique on the page
 function flatCloud(r) {
   const id = `bx-cloudclip${++cloudIds}`;
   // puffs along a dome: big ones in the middle, small at the ends, all
@@ -585,6 +607,7 @@ function flatCloud(r) {
     if (r() < 0.4) continue;
     puffs.push([between(r, 30, 70), between(r, 14, 22), between(r, 9, 13)]);
   }
+  // every puff, moved by dx,dy and scaled by k (one tone of the cloud)
   const shape = (dx, dy, k) =>
     puffs.map(([x, y, rad]) => `<circle cx="${fx(x + dx)}" cy="${fx(y + dy)}" r="${fx(rad * k)}"/>`).join('');
   return (
@@ -611,6 +634,7 @@ function blob(r, cx, cy, rx, ry, n = 12, jitter = 0.25) {
     const j = 1 - jitter + r() * jitter * 2;
     pts.push([cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j]);
   }
+  // the midpoint between point i and the next (the curve passes through these)
   const mid = (i) => {
     const [x1, y1] = pts[i % n];
     const [x2, y2] = pts[(i + 1) % n];
@@ -847,6 +871,7 @@ const ZED = ['XXX', '..X', '.X.', 'X..', 'XXX'];
 export const EXTRA_DESIGNS = {
   // Two flowering cherry boughs swaying in the top corners, petals tumbling down.
   blossom(r) {
+    // one bough (flip: the mirror one, for the other corner): a branch with flowers along it
     const bough = (flip) => {
       let flowers = '';
       const pts = [
@@ -935,6 +960,7 @@ export const EXTRA_DESIGNS = {
       const [x0, y0] = top[i];
       const [x1, y1] = top[i + 1];
       const mid = [(x0 + x1) / 2 + between(r, -10, 10), between(r, 300, 360)];
+      // a facet's fill: theme colour c at opacity o
       const shade = (o, c = 'accent') => `style="fill:var(--${c});fill-opacity:${fx(o)}"`;
       ice += `<polygon points="${x0},${fx(y0)} ${x1},${fx(y1)} ${fx(mid[0])},${fx(mid[1])}" ${shade(between(r, 0.08, 0.16))}/>`;
       ice += `<polygon points="${x0},${fx(y0)} ${fx(mid[0])},${fx(mid[1])} ${x0},400" ${shade(between(r, 0.05, 0.1))}/>`;
@@ -994,6 +1020,7 @@ export const EXTRA_DESIGNS = {
   sunflower(r) {
     const W = window.innerWidth;
     const H = window.innerHeight;
+    // one sunflower head at cx,cy (radius R): two rings of petals round a disc of `seeds` in spirals
     const head = (cx, cy, R, seeds, spin, rev) => {
       const Rs = R * 0.6; // seed disc
       let svg = '';
@@ -1093,6 +1120,7 @@ export const EXTRA_DESIGNS = {
 
   // Rain in two layers, slow clouds, and now and then lightning far away.
   storm(r) {
+    // a tile of n slanted raindrops (w x hgt px, `len` long) that repeats as it falls: one layer of rain
     const rain = (id, w, hgt, n, op, len) => {
       let lines = '';
       for (let i = 0; i < n; i++) {
@@ -1205,6 +1233,7 @@ export const EXTRA_DESIGNS = {
       { '--d': '90s' },
       `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${stars}</svg>`
     );
+    // a soft glowing cloud of colour c, drifting
     const nebula = (x, y, s, c, o) =>
       el('bg-shape bg-float', {
         left: `${x}%`,
@@ -1335,6 +1364,7 @@ export const EXTRA_DESIGNS = {
     h += dots;
     return {
       html: h,
+      // (once on screen) each signal dot gets its own animation along its trace, made here as keyframes
       after(box) {
         box.querySelectorAll('.bx-signal').forEach((dot) => {
           const t = moving[Number(dot.dataset.i)];
@@ -1498,6 +1528,7 @@ export const EXTRA_DESIGNS = {
     const planetR = Math.max(W, H) * 1.6;
     const pcx = W / 2;
     const pcy = horizon + planetR;
+    // the planet's edge (a huge circle below the horizon): its height at x
     const limbY = (x) => pcy - Math.sqrt(Math.max(planetR * planetR - (x - pcx) ** 2, 0));
     const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
     const sun = { x: W * 0.82, y: limbY(W * 0.82) - 2 };
@@ -1523,6 +1554,8 @@ export const EXTRA_DESIGNS = {
     const N = 180;
     const A0 = -0.03 * Math.PI; // (the legs end off-screen: further round, they would come back into view)
     const A1 = 1.03 * Math.PI;
+    // the ribbon in N segments: segment i's angle round the ring; the point a
+    // fraction f across the ribbon's width there (0 inner edge, 1 outer); a point as path data
     const angle = (i) => A0 + (i / N) * (A1 - A0);
     const across = (i, f) => at(angle(i), width(angle(i)) * f);
     const P = ([x, y]) => `${fx(x)} ${fx(y)}`;
@@ -1533,6 +1566,7 @@ export const EXTRA_DESIGNS = {
       for (let i = i1; i >= i0; i--) d += `L${P(across(i, f1))}`;
       return d + 'Z';
     };
+    // a line along the whole ribbon, fraction f across it
     const edge = (f) => {
       let d = `M${P(across(0, f))}`;
       for (let i = 1; i <= N; i++) d += `L${P(across(i, f))}`;
@@ -1553,6 +1587,9 @@ export const EXTRA_DESIGNS = {
     const big = smooth(16);
     const wander = smooth(7);
     const coast = smooth(3);
+    // land (or anything) where the noise is above `level`: one path. For each
+    // segment, span(i) is the part of the width it covers ([from, to], or null);
+    // a run of covered segments becomes one shape (flush)
     const shapes = (level, grow) => {
       const span = (i) => {
         const v = big(i) + (coast(i) - 0.5) * 0.12;
@@ -1596,10 +1633,11 @@ export const EXTRA_DESIGNS = {
     for (let i = 0; i <= N; i += 6) ribs += `M${P(across(i, 0))}L${P(across(i, 1))}`;
     const ribbon = strip(0, N, 0, 1);
     layout.ribbon = ribbon;
-    const mix = (a, b, p) => `color-mix(in srgb, var(--${a}) ${p}%, var(--${b}))`;
+    const mix = (a, b, p) => `color-mix(in srgb, var(--${a}) ${p}%, var(--${b}))`; // p% of theme colour a, the rest b
     const sea = mix('accent', 'bg', 46);
     const green = `color-mix(in srgb, ${mix('accent', 'accent-2', 55)} 80%, var(--bg))`;
     const sand = `color-mix(in srgb, ${mix('accent-2', 'text', 60)} 75%, var(--bg))`;
+    // the ring's ellipse as a soft line (width w, opacity o)
     const glow = (w, o) =>
       `<ellipse cx="0" cy="0" rx="${fx(ring.rx)}" ry="${fx(ring.ry)}" transform="translate(${fx(ring.cx)} ${fx(ring.cy)}) rotate(${ring.rot})" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(w)};stroke-opacity:${o}"/>`;
     const ringSvg =
@@ -1632,7 +1670,7 @@ export const EXTRA_DESIGNS = {
     for (let i = 0; i < 120; i++) {
       stars += `<circle cx="${fx(r() * W)}" cy="${fx(r() * horizon)}" r="${fx(between(r, 0.5, 1.3))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.18, 0.6))}"/>`;
     }
-    const band = (t) => [W * (-0.1 + t * 1.2), H * (0.05 + t * 0.5)];
+    const band = (t) => [W * (-0.1 + t * 1.2), H * (0.05 + t * 0.5)]; // a point t (0-1) along the galaxy's band, a diagonal
     for (let i = 0; i < 160; i++) {
       const [x, y] = band(r());
       const off = (r() + r() + r() - 1.5) * M * 0.12;
@@ -1750,6 +1788,7 @@ export const EXTRA_DESIGNS = {
       '--d': '1.6s',
       '--rs': 0.6,
     });
+    // a turning targeting reticle at x,y (spin time d, reversed with rev; `lock` adds corner brackets)
     const reticle = (x, y, size, d, rev, o, lock) =>
       el(
         `bx-reticle ${rev ? 'bg-spin-rev' : 'bg-spin'}`,
@@ -1956,6 +1995,7 @@ export const EXTRA_DESIGNS = {
     }
     return {
       html: h,
+      // the feathers are drawn into canvases once the HTML is in
       paint(box) {
         // (the warm light and darker edges are painted in too: one layer fewer)
         const opts = { shadowY: L * 0.04, shadowBlur: L * 0.03, W, H, left: -pad };
@@ -2185,7 +2225,7 @@ export const EXTRA_DESIGNS = {
       const flat = 0.3 + p.t * 0.18;
       const a1 = between(r, -1.2, 1);
       const a2 = a1 + 0.45;
-      const pt = (a) => `${fx(Math.cos(a) * 48)} ${fx(Math.sin(a) * 48 * flat)}`;
+      const pt = (a) => `${fx(Math.cos(a) * 48)} ${fx(Math.sin(a) * 48 * flat)}`; // the pad's edge at angle a (squashed: seen at a slant)
       let veins = '';
       for (let k = 1; k < 8; k++) veins += `M0 0L${pt(a2 + k * 0.72)}`;
       const flower = r() < 0.35;
@@ -2287,6 +2327,7 @@ export const EXTRA_DESIGNS = {
     const p = Math.max(3, Math.round(M / 100)); // one art pixel
     const GW = Math.ceil(W / p);
     const GH = Math.ceil(H / p);
+    // a rectangle in art pixels (each p screen pixels), colour c, opacity o
     const rect = (x, y, w, hh, c, o = 1) =>
       `<rect x="${x * p}" y="${y * p}" width="${w * p}" height="${hh * p}" style="fill:${c}${o < 1 ? `;fill-opacity:${o}` : ''}"/>`;
     const perches = [];
@@ -2462,6 +2503,7 @@ export const EXTRA_DESIGNS = {
       chosen.push(q);
     }
     const sleepers = [];
+    // pixel art (rows of colour letters) as a crisp SVG
     const px = (rows, colors, y0 = 0) =>
       `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colors, p, 0, y0)}</svg>`;
     chosen.forEach((q, k) => {
@@ -2618,7 +2660,7 @@ function board(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const G = 36;
-  const snap = (v) => Math.round(v / G) * G;
+  const snap = (v) => Math.round(v / G) * G; // onto the board's grid
   const chip = { x: snap(W * 0.74), y: snap(H * 0.2), w: G * 4, h: G * 3 };
   const traces = [];
   const dirs = [
@@ -2631,6 +2673,7 @@ function board(r) {
     [1, -1],
     [-1, -1],
   ];
+  // a trace from x,y heading `dir`, turning now and then: its corner points
   const walk = (x, y, dir, steps) => {
     const pts = [[x, y]];
     let [dx, dy] = dir;
@@ -2696,6 +2739,7 @@ function skyline(r) {
   const SH = window.innerHeight; // building heights are a share of the screen
   const H = Math.round(SH * 0.44); // the box it's drawn in, on the bottom edge
   const windows = [];
+  // a row of buildings across the screen (heights a share of the screen), with lit windows
   const row = (minH, maxH, far) => {
     let g = '';
     let x = -10;
@@ -2982,6 +3026,7 @@ export const EXTRA_WINS = {
   'deep-sea': {
     speed: 3,
     draw(r) {
+      // a little glowing fish in theme colour c; a school of n of them crossing at height y0
       const fish = (c) =>
         `<svg viewBox="-13 -6 26 12" class="${c === 'accent' ? 'bx-glow-1' : 'bx-glow-2'}"><ellipse rx="7" ry="3.3" style="fill:var(--${c});fill-opacity:.85"/><polygon points="-6,0 -12,-4.5 -12,4.5" style="fill:var(--${c});fill-opacity:.7"/><circle cx="4" cy="-0.8" r=".8" style="fill:var(--bg)"/></svg>`;
       let h = rings([
@@ -3104,6 +3149,7 @@ export const EXTRA_WINS = {
     speed: 3,
     draw(rand, W, H) {
       const { cx, cy, rx, ry, rot } = layout.ring;
+      // the whole w x h box with the planet's disc as a hole (clip-rule evenodd): the sky only
       const sky = (w, h) => {
         const { x, y, r } = layout.planet;
         return `M0 0H${fx(w)}V${fx(h)}H0ZM${fx(x - r)} ${fx(y)}a${fx(r)} ${fx(r)} 0 1 0 ${fx(2 * r)} 0a${fx(r)} ${fx(r)} 0 1 0 ${fx(-2 * r)} 0Z`;

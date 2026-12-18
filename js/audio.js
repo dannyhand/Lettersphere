@@ -16,16 +16,19 @@ export const SOUND_FILES = {
   tap: 'tap.wav', // menu button
 };
 
-const cache = new Map();
+const cache = new Map(); // name -> its loaded Audio (copied for each play, so sounds can overlap)
 
 export const Sound = {
+  /** Is sound in this build? (Options shows the switch only then) */
   get available() {
     return CONFIG.FEATURES.audio;
   },
+  /** In this build and switched on in Options? */
   get enabled() {
     return CONFIG.FEATURES.audio && Settings.get('sound');
   },
 
+  /** Start loading every sound (at start-up), so the first play has no delay. */
   preload() {
     if (!this.available) return;
     for (const [name, file] of Object.entries(SOUND_FILES)) {
@@ -35,6 +38,7 @@ export const Sound = {
     }
   },
 
+  /** Play a sound by its SOUND_FILES name, if sound is on. */
   play(name, { pitch = 0 } = {}) {
     if (!this.enabled) return;
     const base = cache.get(name);

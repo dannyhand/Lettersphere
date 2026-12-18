@@ -1,4 +1,36 @@
-/* Lettersphere — flat geometric styling. Colors come from js/themes.js as CSS variables. */
+/* Lettersphere — flat geometric styling. Colors come from js/themes.js as CSS variables.
+
+   How it's put together:
+   - Colours: every colour is a variable (--bg, --surface, --text, --accent,
+     --accent-2, --cell-empty...), set on <html> by applyTheme() in
+     js/themes.js. Use the variables, never fixed colours, so all themes work;
+     color-mix(in srgb, var(--accent) 20%, transparent) makes a tint.
+   - Sizes on the play screen come from --wheel and --btn (see "Responsive
+     layout" below); the crossword takes the space that's left.
+   - Switches on <html> and <body>, set by the scripts (js/app.js, motion.js,
+     themes.js, backgrounds.js):
+       html[data-theme='neon']   the theme showing (extras for some themes)
+       html.reduce-motion        no animations (Options, or the device)
+       body.left-handed, body.big-letters      Options
+       body.golden-letters, body.neon-everywhere   perks
+       body.help-new             the "?" pulses until Help is first opened
+       body.bg-on                an animated background is showing
+   - Pop-ups are .overlay elements, shown and hidden with the hidden attribute.
+   - Animated backgrounds have their own files: css/backgrounds.css,
+     backgrounds-extra.css (bx- classes) and backgrounds-more.css (bm-).
+
+   The sections, in order (later rules win, so screen-size and theme rules
+   come after the parts they change; a feature's rules may be in more than
+   one place, so search for its class names):
+     variables and base styles; buttons; menu; top bar / pages; play screen;
+     overlays; scores; dictionary; options; level select; scores extras;
+     stats; dictionary found; challenge levels;
+     Responsive layout (screen sizes and orientations); left-handed layout;
+     big letters; more screen-size rules; back button and title bars; lock
+     bubbles; definitions popup; High contrast; Neon and Neon Everywhere;
+     daily puzzle calendar; light bulbs; cloud save; leaderboards in score
+     cards; theme tokens; Special Tokens card and perks; Global Stats;
+     Achievements; Theme Shuffle groups; rockets; Help; events; nudges. */
 
 /* Starting colors = Midnight, the default theme, so the first paint before
    js/themes.js runs matches what a new player sees. */
