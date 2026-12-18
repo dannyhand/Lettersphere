@@ -3412,9 +3412,13 @@ body.left-handed .right-bottom {
 }
 
 /* until Help has been opened once (settings.helpSeen), every "?" glows with a
-   slow pulse; with reduced motion, a steady glow instead */
+   slow pulse; with reduced motion, a steady glow instead. The menu's Player
+   Name button does the same while the name is still "Player" (.name-new). */
 body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats) {
   color: var(--accent);
+  animation: help-pulse 2.4s ease-in-out infinite;
+}
+#menu-player.name-new {
   animation: help-pulse 2.4s ease-in-out infinite;
 }
 @keyframes help-pulse {
@@ -3430,7 +3434,8 @@ body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats) {
       0 0 18px 4px color-mix(in srgb, var(--accent) 45%, transparent);
   }
 }
-:root.reduce-motion body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats) {
+:root.reduce-motion body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats),
+:root.reduce-motion #menu-player.name-new {
   animation: none;
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent),

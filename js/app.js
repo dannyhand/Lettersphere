@@ -990,7 +990,10 @@ function renderMenu() {
   const total = Levels.total();
   $('menu-level-label').textContent = total && n > total ? 'All levels complete' : `Level ${n}`;
   const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
-  $('menu-player-label').textContent = name && !isNameBlocked(name) ? name : 'Player';
+  const shown = name && !isNameBlocked(name) ? name : 'Player';
+  $('menu-player-label').textContent = shown;
+  // no name of their own yet: the button pulses like the Help "?" until one is set
+  $('menu-player').classList.toggle('name-new', shown.trim().toLowerCase() === 'player');
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
   $('menu-tokens').querySelector('b').textContent =
     `${Unlocks.tokens().toLocaleString()}/${Unlocks.earned().toLocaleString()}`;
