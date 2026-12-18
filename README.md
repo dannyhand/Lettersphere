@@ -671,7 +671,9 @@ it. Its server side is `api/admin.php`, using the leaderboard's database.
   in, or imported from a comma-separated text file, which adds to the list;
   Export saves one). Kept in the database (`word_changes`), so a new release
   doesn't undo them; the game fetches them and keeps a copy for offline play.
-  A word on both lists stays out. Puzzle answers can't be removed.
+  A word on both lists stays out. Puzzle answers can't be removed. Added
+  words get their definition from Wiktionary (the server looks them up; the
+  capitalized page if the lowercase one has none, e.g. Norse), or one typed in.
 
 **Setup, once, after deploying:** set the password (12 characters or more;
 running it again changes it and signs everyone out):

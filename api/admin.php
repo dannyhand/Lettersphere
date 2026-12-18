@@ -52,6 +52,10 @@ const LOGIN_TRIES = 5; // wrong passwords per address per window
 const LOGIN_TRIES_ALL = 20; // ... and from everywhere together
 const PAGE = 30;
 const IMPORT_MAX = 20000; // words in one import
+const DEFINE_BATCH = 10; // added words looked up on Wiktionary per request (the page asks again for the rest)
+// the parts of speech a moderator can give a definition
+const DEF_POS = ['noun', 'proper noun', 'verb', 'adjective', 'adverb', 'interjection', 'pronoun', 'preposition',
+                 'conjunction', 'phrase', 'word'];
 
 // ---------- setting the password (on the server, from the command line) ----------
 if (PHP_SAPI === 'cli') {
@@ -446,9 +450,80 @@ try {
     // The Words tab's two lists.
     if ($action === 'words') {
         $out = ['remove' => [], 'add' => []];
-        foreach ($pdo->query('SELECT word, change, t FROM word_changes ORDER BY word') as $r)
-            $out[$r['change']][] = ['word' => $r['word'], 't' => gmdate('c', (int) $r['t'])];
+        foreach ($pdo->query('SELECT word, change, t, definition, def_source, def_title FROM word_changes ORDER BY word') as $r) {
+            $row = ['word' => $r['word'], 't' => gmdate('c', (int) $r['t'])];
+            // an added word's definition: the meanings, where they came from, and the Wiktionary page
+            if ($r['change'] === 'add')
+                $row += ['definition' => json_decode((string) $r['definition'], true) ?: [], 'source' => $r['def_source'],
+                         'title' => $r['def_title']];
+            $out[$r['change']][] = $row;
+        }
         reply(200, $out);
+    }
+
+    if ($action === 'wordDefine') {
+        // Look up added words on Wiktionary, DEFINE_BATCH at a time: the ones
+        // not looked up yet, or the ones named (to look them up again). The
+        // page asks again while `left` isn't 0. A moderator's own definition
+        // isn't replaced.
+        $named = $in['words'] ?? null;
+        if ($named !== null && (!is_array($named) || count($named) > DEFINE_BATCH)) fail(400, 'Bad request.');
+        if ($named) {
+            $named = array_values(array_filter($named, fn($w) => is_string($w) && preg_match('/^[a-z]{1,20}$/', $w)));
+            $q = $pdo->prepare("SELECT word FROM word_changes WHERE change = 'add' AND def_source != 'moderator' AND word IN ("
+                . implode(',', array_fill(0, max(1, count($named)), '?')) . ')');
+            $q->execute($named ?: ['']);
+        } else {
+            $q = $pdo->query("SELECT word FROM word_changes WHERE change = 'add' AND def_source = '' ORDER BY t, word LIMIT " . DEFINE_BATCH);
+        }
+        $save = $pdo->prepare("UPDATE word_changes SET definition = ?, def_source = ?, def_title = ? WHERE word = ? AND change = 'add'");
+        $defined = [];
+        $failed = [];
+        $error = '';
+        foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $w) {
+            $status = 0;
+            $found = wiktionaryLookup($w, $status);
+            if ($found === null) { // (nothing saved: it's tried again next time)
+                // Wiktionary unreachable, or asking us to slow down: stop for now
+                if ($status === 0 || $status === 429) {
+                    $error = "Wiktionary can't be reached right now. Try again later.";
+                    break;
+                }
+                $failed[] = $w; // an error for this word only: on to the next
+                continue;
+            }
+            $list = $found['definition'];
+            $save->execute([$list ? json_encode($list, JSON_UNESCAPED_UNICODE) : '', $list ? 'wiktionary' : 'none', $found['title'], $w]);
+            $defined[] = ['word' => $w, 'definition' => $list, 'source' => $list ? 'wiktionary' : 'none', 'title' => $found['title']];
+        }
+        if ($failed && !$error)
+            $error = 'Wiktionary gave an error for: ' . implode(', ', $failed) . '. Try them again later.';
+        $left = (int) $pdo->query("SELECT COUNT(*) FROM word_changes WHERE change = 'add' AND def_source = ''")->fetchColumn();
+        reply(200, ['defined' => $defined, 'left' => $left, 'error' => $error]);
+    }
+
+    if ($action === 'wordDefinition') {
+        // A moderator's own definition for an added word (when Wiktionary has
+        // none, or a better one), or `clear` to go back to Wiktionary's.
+        $w = $in['word'] ?? '';
+        if (!is_string($w) || !preg_match('/^[a-z]{1,20}$/', $w)) fail(400, 'Bad word.');
+        $have = $pdo->prepare("SELECT 1 FROM word_changes WHERE word = ? AND change = 'add'");
+        $have->execute([$w]);
+        if (!$have->fetchColumn()) fail(400, "“{$w}” isn't on the Added list.");
+        $save = $pdo->prepare("UPDATE word_changes SET definition = ?, def_source = ?, def_title = ? WHERE word = ? AND change = 'add'");
+        if (!empty($in['clear'])) {
+            $save->execute(['', '', '', $w]); // looked up again by the next wordDefine
+            logAction($pdo, 'clear definition', null, null, $w);
+            reply(200, ['ok' => true]);
+        }
+        $pos = $in['pos'] ?? '';
+        $text = plainText(is_string($in['text'] ?? null) ? $in['text'] : '');
+        if (!in_array($pos, DEF_POS, true)) fail(400, 'Pick a part of speech.');
+        if ($text === '') fail(400, 'Type the meaning.');
+        if (mb_strlen($text) > DEF_LEN) fail(400, 'The meaning can be ' . DEF_LEN . ' characters at most.');
+        $save->execute([json_encode(["$pos|$text"], JSON_UNESCAPED_UNICODE), 'moderator', '', $w]);
+        logAction($pdo, 'define word', null, null, "$w: $text");
+        reply(200, ['ok' => true]);
     }
 
     if ($action === 'wordsChange') {

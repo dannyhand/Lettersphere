@@ -3,7 +3,10 @@
 // data/definitions/<first two letters>.json, e.g. ca.json:
 //   { "cat": ["noun|A mammal of the family Felidae.", "noun|A carnivorous, …"] }
 // Files are fetched only when a word is looked up, then kept in memory.
+// Words added on the moderation page aren't in them: the server looks those up
+// on Wiktionary and sends their definitions with the word list (js/dictionary.js).
 import { CONFIG } from './config.js';
+import { Dictionary } from './dictionary.js';
 
 const files = new Map(); // "ca" -> Promise<object>
 
@@ -29,7 +32,8 @@ export const Definitions = {
     if (!CONFIG.FEATURES.definitions || !word || word.length < 2) return null;
     const w = word.toLowerCase();
     const table = await loadShard(w.slice(0, 2));
-    const list = table[w];
+    // (a word added on the moderation page isn't in the files: its definition comes from the server)
+    const list = table[w] || Dictionary.addedDefinitions(w);
     if (!list?.length) return null;
     return list.map((s) => {
       const bar = s.indexOf('|');

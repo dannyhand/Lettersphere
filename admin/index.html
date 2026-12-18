@@ -444,6 +444,32 @@
       .chip.picked button {
         color: rgb(255 255 255 / 0.85);
       }
+      /* an added word Wiktionary has no definition for */
+      .chip.nodef .pick {
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+      }
+      .def-form {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      .def-form #def-text {
+        grid-column: 1 / -1;
+      }
+      .def-form .def-buttons {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .def-now {
+        margin: 8px 0 0;
+        font-size: 14px;
+      }
+      .def-now:empty {
+        display: none;
+      }
       .pick-bar {
         display: flex;
         flex-wrap: wrap;
@@ -664,6 +690,55 @@
                 (crossed out here: Removed wins). Tap words to select them; × takes one out.
               </p>
               <div class="chips"></div>
+            </section>
+            <section class="card word-list" id="def-card">
+              <h2><span>Definitions of added words</span></h2>
+              <p class="muted">
+                Added words are looked up on Wiktionary, and the game shows their meaning like any other
+                word's. Where Wiktionary has none (dotted underline above), you can type one here.
+              </p>
+              <p id="def-status" class="def-now"></p>
+              <div class="pick-bar">
+                <button type="button" id="def-lookup" hidden>Look up missing definitions</button>
+              </div>
+              <form class="def-form" id="def-form">
+                <input
+                  id="def-word"
+                  list="def-words"
+                  placeholder="An added word"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  maxlength="12"
+                  aria-label="Added word"
+                />
+                <select id="def-pos" aria-label="Part of speech">
+                  <option value="noun">noun</option>
+                  <option value="proper noun">proper noun</option>
+                  <option value="verb">verb</option>
+                  <option value="adjective">adjective</option>
+                  <option value="adverb">adverb</option>
+                  <option value="interjection">interjection</option>
+                  <option value="pronoun">pronoun</option>
+                  <option value="preposition">preposition</option>
+                  <option value="conjunction">conjunction</option>
+                  <option value="phrase">phrase</option>
+                  <option value="word">other</option>
+                </select>
+                <input
+                  id="def-text"
+                  maxlength="120"
+                  placeholder="Its meaning (120 characters at most)"
+                  aria-label="Meaning"
+                />
+                <div class="def-buttons">
+                  <button type="submit">Save definition</button>
+                  <button type="button" id="def-again">Use Wiktionary's</button>
+                </div>
+              </form>
+              <datalist id="def-words"></datalist>
+              <p class="def-now muted" id="def-now"></p>
+              <p class="word-result" id="def-result"></p>
             </section>
             <p class="muted" style="font-size: 13px">
               Import and Export use a text file of words separated by commas. Importing adds the file's words
@@ -1120,6 +1195,7 @@
 
       // ---------- words ----------
       let wordLists = { remove: [], add: [] };
+      const addInfo = new Map(); // added word -> { definition: ["noun|…"], source, title } (its definition)
       const picked = { remove: new Set(), add: new Set() }; // words selected in each list
       const LIST_NAME = { remove: 'Removed', add: 'Added' };
 
@@ -1128,9 +1204,13 @@
         try {
           const d = await call('words');
           wordLists = { remove: d.remove.map((x) => x.word), add: d.add.map((x) => x.word) };
+          addInfo.clear();
+          for (const x of d.add) addInfo.set(x.word, x);
           for (const change of ['remove', 'add'])
             for (const w of picked[change]) if (!wordLists[change].includes(w)) picked[change].delete(w);
           showWords();
+          // added words not looked up yet (just added, or from before definitions were looked up)
+          if (d.add.some((x) => x.source === '')) lookUpDefinitions();
         } catch (err) {
           if (err.message !== 'signed out') $('word-result').textContent = err.message;
         }
@@ -1159,10 +1239,13 @@
             ? shown
                 .map(
                   (w) =>
-                    `<span class="chip${sel.has(w) ? ' picked' : ''}${change === 'add' && removedSet.has(w) ? ' out' : ''}"` +
+                    `<span class="chip${sel.has(w) ? ' picked' : ''}${change === 'add' && removedSet.has(w) ? ' out' : ''}` +
+                    `${change === 'add' && addInfo.get(w)?.source === 'none' ? ' nodef' : ''}"` +
                     (change === 'add' && removedSet.has(w)
                       ? ' title="Also on the Removed list, so the game leaves it out"'
-                      : '') +
+                      : change === 'add'
+                        ? ` title="${esc(defSummary(w))}"`
+                        : '') +
                     '>' +
                     `<button type="button" class="pick" data-pick="${esc(w)}" aria-pressed="${sel.has(w)}">${esc(w)}</button>` +
                     `<button type="button" data-undo="${esc(w)}" aria-label="${undo} ${esc(w)}" title="${undo}">×</button></span>`
@@ -1170,7 +1253,135 @@
                 .join('')
             : `<span class="muted">${q ? 'No matches.' : 'None yet.'}</span>`;
         }
+        showDefinitions();
       }
+
+      // ---------- definitions of added words ----------
+      /** An added word's definition in one line: "noun: A … · verb: …", or why there's none. */
+      function defSummary(w) {
+        const x = addInfo.get(w);
+        if (!x || x.source === '') return 'Definition not looked up yet';
+        if (!x.definition.length) return 'No definition on Wiktionary';
+        const text = x.definition.map((s) => s.replace('|', ': ')).join(' · ');
+        return x.source === 'moderator' ? `${text} (yours)` : text;
+      }
+
+      /** The Definitions card: how many have one, the ones without, and the word typed in the form. */
+      function showDefinitions() {
+        const all = wordLists.add;
+        $('def-card').hidden = !all.length;
+        const none = all.filter((w) => addInfo.get(w)?.source === 'none');
+        const notYet = all.filter((w) => addInfo.get(w)?.source === '');
+        const have = all.length - none.length - notYet.length;
+        const some = (list) =>
+          list.slice(0, 20).join(', ') + (list.length > 20 ? `, and ${n(list.length - 20)} more` : '');
+        $('def-status').textContent =
+          `${n(have)} of ${count(all.length, 'added word')} have a definition.` +
+          (none.length ? ` Wiktionary has none for: ${some(none)}.` : '') +
+          (notYet.length ? ` Not looked up yet: ${n(notYet.length)}.` : '');
+        $('def-lookup').hidden = !notYet.length || looking;
+        $('def-words').innerHTML = all.map((w) => `<option value="${esc(w)}">`).join('');
+        showDefFor();
+      }
+
+      /** Under the form: the typed word's definition now, and where it's from. */
+      function showDefFor() {
+        const w = $('def-word').value.trim().toLowerCase();
+        const x = addInfo.get(w);
+        $('def-again').disabled = !x || x.source !== 'moderator';
+        $('def-now').textContent = !x
+          ? ''
+          : `Now: ${defSummary(w)}` +
+            (x.source === 'wiktionary' && x.title && x.title !== w ? ` (Wiktionary page “${x.title}”)` : '');
+      }
+      $('def-word').addEventListener('input', () => {
+        showDefFor();
+        // a word with a definition: put it in the form to edit
+        const x = addInfo.get($('def-word').value.trim().toLowerCase());
+        const first = x?.definition[0];
+        if (first) {
+          const bar = first.indexOf('|');
+          const pos = first.slice(0, bar);
+          $('def-pos').value = [...$('def-pos').options].some((o) => o.value === pos) ? pos : 'word';
+          $('def-text').value = first.slice(bar + 1);
+        }
+      });
+
+      let looking = false; // a lookup is running (one at a time)
+      /**
+       * Look up added words on Wiktionary: the ones not looked up yet, a
+       * batch per request until none are left, or just `words`.
+       */
+      async function lookUpDefinitions(words = null) {
+        if (looking) return;
+        looking = true;
+        $('def-lookup').hidden = true;
+        const out = $('def-result');
+        out.className = 'word-result';
+        out.textContent = 'Looking up definitions on Wiktionary…';
+        let found = 0;
+        let none = 0;
+        try {
+          for (;;) {
+            const d = await call('wordDefine', words ? { words } : {});
+            for (const x of d.defined) {
+              addInfo.set(x.word, x);
+              if (x.definition.length) found++;
+              else none++;
+            }
+            if (d.error) {
+              out.classList.add('error');
+              out.textContent = d.error;
+              break;
+            }
+            if (words || !d.left || !d.defined.length) {
+              out.textContent =
+                `Found ${count(found, 'definition')} on Wiktionary.` +
+                (none ? ` It has none for ${count(none, 'word')}: you can type one above.` : '');
+              break;
+            }
+            out.textContent = `Looking up definitions on Wiktionary… ${n(d.left)} to go`;
+            showWords();
+          }
+        } catch (err) {
+          out.classList.add('error');
+          out.textContent = err.message;
+        } finally {
+          looking = false;
+          showWords();
+        }
+      }
+      $('def-lookup').addEventListener('click', () => lookUpDefinitions());
+
+      // a moderator's own definition
+      $('def-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const word = $('def-word').value.trim().toLowerCase();
+        const out = $('def-result');
+        out.className = 'word-result';
+        try {
+          await call('wordDefinition', { word, pos: $('def-pos').value, text: $('def-text').value });
+          toast(`Definition saved for “${word}”`);
+          out.textContent = '';
+          $('def-text').value = '';
+          await loadWords();
+        } catch (err) {
+          out.classList.add('error');
+          out.textContent = err.message;
+        }
+      });
+      // back to Wiktionary's (looked up again straight away)
+      $('def-again').addEventListener('click', async () => {
+        const word = $('def-word').value.trim().toLowerCase();
+        try {
+          await call('wordDefinition', { word, clear: true });
+          $('def-text').value = '';
+          await loadWords();
+        } catch (err) {
+          $('def-result').className = 'word-result error';
+          $('def-result').textContent = err.message;
+        }
+      });
       $('filter-words').addEventListener('input', showWords);
 
       /** Send words to a list; says what happened in the result line. */

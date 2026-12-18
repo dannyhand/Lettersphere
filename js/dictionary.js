@@ -5,7 +5,10 @@
 // The moderation page's Words tab can take words out or add new ones; those
 // changes come from the server (Leaderboard.wordChanges(), set with
 // Dictionary.setChanges) and are kept here for offline play. They're applied
-// on top of the downloaded files, which each release replaces.
+// on top of the downloaded files, which each release replaces. Added words
+// come with their definitions (looked up on Wiktionary by the server, as the
+// release's data/definitions/ doesn't have them: js/definitions.js asks here).
+
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
 
@@ -15,7 +18,11 @@ const sets = new Map(); // length -> Set<string>
 let merged = null;
 
 const WORD = /^[a-z]+$/;
-/** { remove: Set, add: Set } from a stored or downloaded { remove: [], add: [] }. */
+const MEANING = /^[a-z ]{1,20}\|.{1,200}$/; // "noun|A …", as in data/definitions/
+/**
+ * { remove: Set, add: Set, defs: Map, titles: Map } from a stored or
+ * downloaded { remove: [], add: [], defs: { word: ["noun|…"] }, titles: { word: "Norse" } }.
+ */
 function readChanges(c) {
   // the words of a list that could be real words (a-z, 3 to 12 letters)
   const list = (v) =>
@@ -28,7 +35,18 @@ function readChanges(c) {
             w.length <= CONFIG.MAX_LETTERS
         )
       : [];
-  return { remove: new Set(list(c?.remove)), add: new Set(list(c?.add)) };
+  const add = new Set(list(c?.add));
+  // an added word's definitions (up to 3 meanings), and the Wiktionary page
+  // they're on when it isn't the word itself ("Norse" for "norse")
+  const defs = new Map();
+  for (const [w, v] of Object.entries(c?.defs && typeof c.defs === 'object' ? c.defs : {})) {
+    const ok = Array.isArray(v) ? v.filter((s) => typeof s === 'string' && MEANING.test(s)).slice(0, 3) : [];
+    if (add.has(w) && ok.length) defs.set(w, ok);
+  }
+  const titles = new Map();
+  for (const [w, t] of Object.entries(c?.titles && typeof c.titles === 'object' ? c.titles : {}))
+    if (add.has(w) && typeof t === 'string' && t.toLowerCase() === w) titles.set(w, t);
+  return { remove: new Set(list(c?.remove)), add, defs, titles };
 }
 let changes = readChanges(Store.get('wordChanges', null));
 
@@ -79,12 +97,30 @@ export const Dictionary = {
     const next = readChanges(c);
     // (nothing changed: nothing to do)
     const same = (a, b) => a.size === b.size && [...a].every((w) => b.has(w));
-    if (same(next.remove, changes.remove) && same(next.add, changes.add)) return false;
+    const sameMap = (a, b) => JSON.stringify([...a]) === JSON.stringify([...b]);
+    const listsSame = same(next.remove, changes.remove) && same(next.add, changes.add);
+    if (listsSame && sameMap(next.defs, changes.defs) && sameMap(next.titles, changes.titles)) return false;
     changes = next;
-    Store.set('wordChanges', { remove: [...next.remove], add: [...next.add] });
+    Store.set('wordChanges', {
+      remove: [...next.remove],
+      add: [...next.add],
+      defs: Object.fromEntries(next.defs),
+      titles: Object.fromEntries(next.titles),
+    });
+    if (listsSame) return false; // (only definitions changed: the word lists stay as they are)
     for (const [n, list] of raw) byLength.set(n, Promise.resolve(applyChanges(n, list)));
     merged = null;
     return true;
+  },
+
+  /** An added word's definitions (["noun|…"], from the server), or null. */
+  addedDefinitions(word) {
+    return changes.remove.has(word) ? null : changes.defs.get(word) || null;
+  },
+
+  /** The Wiktionary page for a word: itself, or the one its definition came from ("Norse" for "norse"). */
+  wiktionaryTitle(word) {
+    return changes.titles.get(word) || word;
   },
 
   /** True once every length up to maxLen is in memory. */
