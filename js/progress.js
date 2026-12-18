@@ -42,9 +42,10 @@ export const Bulbs = {
 /**
  * A 10-digit player ID, made at random once per device and kept through name
  * changes and Reset. Players can type in their own (e.g. the one from another
- * device) in Options. Backups record it but importing never changes it, so an
- * old backup shows the ID a player had. Meant for the online leaderboard, so
- * two players with the same name stay apart.
+ * device) in Options. Backups and cloud saves carry it, and importing one
+ * (or loading a cloud save) brings its ID with it, so the player stays the
+ * same player on the leaderboard. Meant for the online leaderboard, so two
+ * players with the same name stay apart.
  */
 export const PLAYER_ID = /^\d{10}$/;
 /** This device's player ID (made the first time it's asked for). */
@@ -307,7 +308,7 @@ export const Backup = {
       const v = Store.get(k);
       if (v !== null) data[k] = v;
     }
-    // the player ID is saved as a record only: restore() never reads it
+    // (the player ID: restore() takes it, so the leaderboard knows the same player)
     return {
       app: 'lettersphere',
       version: 1,
@@ -356,12 +357,16 @@ export const Backup = {
     return obj;
   },
 
-  /** Replace this device's progress with a checked backup's (keys it doesn't have are cleared). */
+  /**
+   * Replace this device's progress with a checked backup's (keys it doesn't
+   * have are cleared), and take its player ID (if it has a valid one).
+   */
   restore(obj) {
     for (const k of BACKUP_KEYS) {
       if (k in obj.data) Store.set(k, obj.data[k]);
       else Store.remove(k);
     }
+    if (PLAYER_ID.test(obj.playerId)) Store.set('playerId', obj.playerId);
     Found.reset();
   },
 };

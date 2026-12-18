@@ -133,6 +133,12 @@ let opened = false; // its gift was tapped
 let lastCheck = 0;
 let reached = false; // the last check got an answer from the server
 let checking = false;
+let waiting = []; // settled() promises still waiting
+
+/** Resolve settled() once nothing is being checked, shown or waiting to show. */
+function settle() {
+  if (!checking && !showing && !queue.length) waiting.splice(0).forEach((done) => done());
+}
 
 export const Events = {
   /**
@@ -161,6 +167,18 @@ export const Events = {
   },
 
   /** Is an event's popup on screen? */
+  /**
+   * Resolves once the events are done with: checked, and every popup closed
+   * (straight away if there are none). Whatever pops up next (the Android
+   * app's update notice) waits for this, so it comes after them.
+   */
+  settled() {
+    return new Promise((done) => {
+      waiting.push(done);
+      settle();
+    });
+  },
+
   get isOpen() {
     return !$('event-overlay').hidden;
   },
@@ -186,6 +204,7 @@ export const Events = {
       // offline, or no server: try again next time
     } finally {
       checking = false;
+      settle();
     }
   },
 
@@ -202,7 +221,7 @@ export const Events = {
 
   /** Show the next event waiting in the queue (one at a time; close() moves on). */
   next() {
-    if (showing || !queue.length) return;
+    if (showing || !queue.length) return settle();
     const e = queue.shift();
     showing = e;
     opened = false;

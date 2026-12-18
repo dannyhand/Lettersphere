@@ -2105,6 +2105,9 @@ function renderOptions() {
   $('opt-lefty').checked = Settings.get('leftHanded') === true;
   $('opt-big').checked = Settings.get('bigLetters') === true;
   $('opt-nudges').checked = Settings.get('nudges') !== false;
+  // checking for updates when the Android app starts (on unless switched off)
+  $('opt-update-start-row').hidden = !Native.isApp;
+  $('opt-update-start').checked = Settings.get('updateCheck') !== false;
   // Daily Puzzle reminder: Android app only
   $('opt-reminder-block').hidden = !Reminder.available;
   $('opt-reminder').checked = Reminder.on;
@@ -2525,6 +2528,54 @@ $('btn-reset').addEventListener('click', async () => {
   location.reload();
 });
 
+$('opt-update-start').addEventListener('change', (e) => Settings.set('updateCheck', e.target.checked));
+
+/** Open a link outside the game (the phone's browser or store app, in the Android app; a new tab on the web). */
+function openLink(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.click();
+}
+
+/** Resolves once no other popup (an "Are you sure?", Help, an event) is open. */
+function noPopups() {
+  const open = () => ['confirm-overlay', 'help-overlay', 'event-overlay'].some((id) => !$(id).hidden);
+  return new Promise((done) => {
+    const wait = () => (open() ? setTimeout(wait, 400) : done());
+    wait();
+  });
+}
+
+/**
+ * The Android app, when it starts (Options → Updates, on unless switched
+ * off): checks for a newer version quietly, and if there is one, asks after
+ * any event popups whether to open where to get it (js/updates.js updateLink:
+ * the GitHub release page, or a store for a store build). Offline, or GitHub
+ * not answering: nothing is said.
+ */
+async function startupUpdateCheck() {
+  if (!Native.isApp || Settings.get('updateCheck') === false) return;
+  let r;
+  try {
+    r = await checkForUpdate();
+  } catch {
+    return;
+  }
+  if (r.status !== 'update') return;
+  await Events.settled();
+  await noPopups();
+  const ok = await confirmBox(
+    'Update available',
+    `Lettersphere ${r.tag} is out. You have v${CONFIG.VERSION}.`,
+    r.label,
+    null,
+    'Not now'
+  );
+  if (ok) openLink(r.url);
+}
+
 // check for updates (asks GitHub for the newest release)
 $('btn-update').addEventListener('click', async () => {
   const out = $('update-result');
@@ -2752,7 +2803,10 @@ $('import-file').addEventListener('change', async (e) => {
     const when = backup.exported && !isNaN(date) ? date.toLocaleString() : 'an unknown date';
     const ok = await confirmBox(
       'Import backup?',
-      `From ${when}: level ${lvl}, ${levelsBeaten} level${levelsBeaten === 1 ? '' : 's'} with scores. This replaces your progress on this device.`,
+      `From ${when}: level ${lvl}, ${levelsBeaten} level${levelsBeaten === 1 ? '' : 's'} with scores. This replaces your progress on this device` +
+        (PLAYER_ID.test(backup.playerId) && backup.playerId !== playerId()
+          ? ', and your player ID becomes the backup’s.'
+          : '.'),
       'Import'
     );
     if (!ok) return;
@@ -2821,6 +2875,7 @@ Levels.init()
     show(location.hash.replace('#/', '') || 'menu');
     Levels.prefetch(Math.min(currentLevel(), Levels.total()));
     Events.check(); // a holiday message and gift, if one is on (the server's dates)
+    startupUpdateCheck(); // Android app: a newer version? (asks after the events)
   })
   .catch(() => {
     // Offline or server error: still show the menu so options/scores work.
