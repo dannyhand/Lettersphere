@@ -1,4 +1,36 @@
 // One level of play: board, wheel, timer, hints, bonus words, stars, saving progress.
+//
+// js/app.js makes one Game and calls start(level) for each level or Daily
+// Puzzle; everything on the play screen is handled here, and the game calls
+// back to app.js (this.ui: toast, onWin, onComplete...) for the rest.
+//
+// A level (js/levels.js, data/levels/): { level: n (or daily: 'YYYY-MM-DD'),
+// letters: 'EIDL', rows, cols, words: [{ word, row, col, dir: 'across' |
+// 'down' }], challenge? }. Words are referred to by their index in
+// level.words ("wi"); squares by Board's "row,col" keys.
+//
+// this.key is where the level's progress and scores are saved: "12", or
+// "daily-2026-12-12" for a Daily Puzzle. this.state is the progress, saved
+// in Store 'progress'[key] (save(): on pause, after each change, on leaving
+// the page) and picked up again by start():
+//   found: [wi]        words on the board        bonus: ['word'] bonus words
+//   hinted: ['r,c']    squares shown by hints and rockets
+//   hints              hints that cost a star    freeHints  free hints used
+//   elapsedMs, clock   time so far; the clock starts with the first word or hint
+//   freeHintsFound, rocketsFound/Bought/Used, megaRocketsUsed   (Global Stats)
+//   rocketsPending     a replay's rockets won, paid out at the win
+//   carry              rocket letters brought back from an earlier attempt
+//   letters            the wheel's letters (a rebuilt level starts fresh)
+//
+// The flow: the wheel (js/wheel.js) calls submit(word) -> a board word goes
+// through markFound(wi) (which also collects its light bulb or rocket), a
+// real word that isn't on the board is a bonus word (points toward free
+// hints) -> afterChange() saves and, once every word is found, win().
+//
+// "Replay": a puzzle already won on this device (this.replay). It takes more
+// bonus points per free hint, shows no light bulbs, and pays its rockets at
+// the win, where each may be a dud. this.session is bumped on every start, so
+// delayed work can tell the level changed under it.
 import {
   CONFIG,
   minWordLength,
@@ -36,6 +68,7 @@ function buzz(kind) {
   if (Settings.get('vibration') !== false) Native.haptic(kind);
 }
 
+/** Play a CSS animation class on `el` again from the start (re-adding it after a reflow). */
 function restart(el, cls) {
   el.classList.remove(cls);
   void el.offsetWidth;
@@ -50,6 +83,7 @@ function dailyLabel(key) {
 }
 
 export class Game {
+  /** `ui`: the callbacks to js/app.js (see the `game` it makes). The play screen's buttons are wired up here, once. */
   constructor(ui) {
     this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff), onAchievement }
     // nudges: time on the level without a board word (see idleTick)
@@ -259,6 +293,7 @@ export class Game {
     if (this.visible) this.resume();
   }
 
+  /** Is the play screen the one showing? (the timer only runs then) */
   get visible() {
     return document.querySelector('[data-screen="play"]').classList.contains('active');
   }
@@ -270,6 +305,7 @@ export class Game {
     if (this.visible && !document.hidden) this.resume();
   }
 
+  /** Run the timer (if the level's clock has started; otherwise just show 0:00). */
   resume() {
     if (!this.level || this.done || this.running || this.held) return;
     if (!this.state.clock) {
@@ -335,6 +371,7 @@ export class Game {
     const left = this.words.filter((w, wi) => !this.state.found.includes(wi));
     if (!left.length) return false;
     const unfound = new Set(left);
+    // the letters to draw for word w
     const start = (w) => {
       let n = Math.min(CONFIG.NUDGE.LETTERS, w.length - 1);
       while (n > 1 && unfound.has(w.slice(0, n))) n--;
@@ -374,6 +411,7 @@ export class Game {
     else if (this.visible) this.resume();
   }
 
+  /** Stop the timer and save (leaving the screen, the app going to the background, a pop-up). */
   pause() {
     if (!this.running) return;
     this.state.elapsedMs = this.elapsed();
@@ -382,10 +420,12 @@ export class Game {
     this.save();
   }
 
+  /** Time on the level so far (ms), counting the part since the timer last started. */
   elapsed() {
     return this.state.elapsedMs + (this.running ? performance.now() - this.startedAt : 0);
   }
 
+  /** Write this.state into Store 'progress' under this.key (not once the level is won). */
   save() {
     if (!this.level || this.done) return;
     const all = Store.get('progress', {});
@@ -393,6 +433,7 @@ export class Game {
     Store.set('progress', all);
   }
 
+  /** Forget this level's saved progress (a restart, or the win). */
   clearProgress() {
     const all = Store.get('progress', {});
     delete all[this.key];
@@ -420,10 +461,12 @@ export class Game {
     box.hidden = !lengths.length;
   }
 
+  /** Stars the level would give right now (time and hints so far: config.js starsFor). */
   currentStars() {
     return starsFor(this.level, this.elapsed(), this.state.hints);
   }
 
+  /** The timer and stars in the stats row (every 250 ms while running); the stars drop with a little animation. */
   updateTime() {
     $('stat-time').textContent = formatTime(this.elapsed());
     const stars = String(this.currentStars());
@@ -434,6 +477,7 @@ export class Game {
     }
   }
 
+  /** Hints and bonus-word counts in the stats row (and the time and stars). */
   updateStats() {
     $('stat-hints').textContent = this.state.hints;
     $('stat-bonus').textContent = this.state.bonus.length;
@@ -442,6 +486,7 @@ export class Game {
     this.updateTime();
   }
 
+  /** The wallet on the play screen: the bonus ring's fill, free hints and rockets on their buttons. */
   updateWallet() {
     const w = Wallet.get();
     const fill = Math.min(1, w.points / (this.pointsNeed || CONFIG.POINTS_PER_FREE_HINT));
@@ -462,10 +507,12 @@ export class Game {
     );
   }
 
+  /** A little bump on a stats-row number that just changed. */
   bump(id) {
     restart($(id).closest('.stat'), 'bump');
   }
 
+  /** The word being swiped, above the board (nothing: hide it, unless a result is still flashing). */
   preview(word) {
     const el = $('preview');
     if (word) {
@@ -480,6 +527,7 @@ export class Game {
     }
   }
 
+  /** Show a word's result above the board for a moment: `mood` is good, bonus, dupe or bad (CSS colours). */
   flashPreview(word, mood) {
     const el = $('preview');
     clearTimeout(this.previewTimer);
@@ -499,6 +547,12 @@ export class Game {
 
   // ---------- play ----------
 
+  /**
+   * A word swiped or typed (the wheel's onSubmit). Too short or a locked
+   * length: ignored or told. On the board: found. Else, if it's in the word
+   * list (waiting for the list to load if it must), a bonus word: points
+   * toward free hints the first time it's found on this level (BonusSeen).
+   */
   async submit(raw) {
     if (this.done) return;
     const word = raw.toLowerCase();
@@ -586,6 +640,11 @@ export class Game {
     this.save();
   }
 
+  /**
+   * Put word `wi` on the board (found by the player, or completed by hints:
+   * `byHint`), collecting its light bulb and rockets. The caller then calls
+   * afterChange(), which may win the level.
+   */
   markFound(wi, animate = true, byHint = false) {
     if (this.state.found.includes(wi)) return;
     this.state.found.push(wi);
@@ -613,6 +672,7 @@ export class Game {
   pickRockets() {
     const { level, key } = this;
     const letters = level.letters.length;
+    // a number from the level key and `salt` (the same on every device)
     const mix = (salt) => {
       let h = 2166136261; // FNV-1a, then mixed (so neighbouring levels don't follow a pattern)
       for (const ch of `${salt}:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -819,7 +879,7 @@ export class Game {
       for (const ch of `${salt}:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
       return h >>> 0;
     };
-    const pick = (salt, from) => from[hash(salt) % from.length];
+    const pick = (salt, from) => from[hash(salt) % from.length]; // one of `from`, the same for everyone
     const bulbs = [];
     if (level.letters.length >= CONFIG.BULB_MIN_LETTERS && choices.length) {
       bulbs.push({ wi: pick('bulb', choices), id: String(key) });
@@ -873,6 +933,7 @@ export class Game {
     });
   }
 
+  /** After the board changes: words completed by hints count as found, counts update, save, and win if every word is in. */
   afterChange() {
     this.autoComplete();
     this.updateStats();
@@ -881,6 +942,7 @@ export class Game {
     if (this.state.found.length === this.level.words.length) this.win();
   }
 
+  /** The Hint button: show one random hidden square of a word not found yet (a free hint if there's one, else a star). */
   hint() {
     if (this.done) return;
     // any hidden square of a word not found yet, at random (not first to last;
@@ -945,6 +1007,7 @@ export class Game {
     }
   }
 
+  /** The bonus words list (Bonus button): this level's bonus words, the points toward the next free hint, and Bonus Word Finder's count. */
   showBonus() {
     const list = $('bonus-list');
     list.innerHTML = '';
@@ -1011,6 +1074,13 @@ export class Game {
           : `${left} bonus word${left === 1 ? '' : 's'} still hidden here.`;
   }
 
+  /**
+   * Every word is in: stop, save the score (Scores.add, which also sends it
+   * to the leaderboard), pay a replay's rockets (some may be duds), bump
+   * stats and achievements, forget the level's progress, and tell app.js
+   * (onComplete at once, onWin for the card a moment later, after the
+   * board's celebration).
+   */
   win() {
     this.clearNudge();
     this.pause();
