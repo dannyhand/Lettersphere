@@ -16,6 +16,7 @@ function parse(tag) {
   return m ? [+m[1], +m[2], +(m[3] || 0)] : null;
 }
 
+/** Is version `a` ([major, minor, patch]) newer than `b`? */
 function isNewer(a, b) {
   for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
   return false;

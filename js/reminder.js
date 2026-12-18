@@ -14,6 +14,7 @@ const FIRST_ID = 4100; // notification ids 4100–4113
 const DAYS = 14;
 const DEFAULT_TIME = '18:00';
 
+/** Capacitor's local notifications plugin (null outside the Android app). */
 const notes = () => Native.plugin('LocalNotifications');
 
 export const Reminder = {
@@ -21,6 +22,7 @@ export const Reminder = {
   get available() {
     return !!notes();
   },
+  /** Has the player turned reminders on? (off by default) */
   get on() {
     return this.available && Settings.get('dailyReminder') === true;
   },
@@ -42,16 +44,19 @@ export const Reminder = {
     return true;
   },
 
+  /** Reminders off: the planned ones are cancelled. */
   async turnOff() {
     Settings.set('dailyReminder', false);
     await this.cancel();
   },
 
+  /** A new time ("HH:MM"): the reminders are planned again for it. */
   async setTime(t) {
     Settings.set('reminderTime', t);
     await this.plan();
   },
 
+  /** Cancel every planned reminder (they use the ids FIRST_ID onward, one a day). */
   async cancel() {
     const n = notes();
     const ids = Array.from({ length: DAYS }, (_, i) => ({ id: FIRST_ID + i }));

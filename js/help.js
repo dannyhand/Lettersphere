@@ -21,7 +21,10 @@ export const HELP_SECTIONS = [
   ['more', 'More', 'Scores, stats and your progress'],
 ];
 
-// small helpers for the page's markup (all text here is our own, never a player's)
+// small helpers for the page's markup (all text here is our own, never a player's):
+// a button's icon copied from the play screen (so Help always matches it),
+// shown as a round button or a plain icon; a board square; a row (icon,
+// title, text); a bullet list; a lock bubble; a stats-row icon
 const svgOf = (id) => document.querySelector(`#${id} svg:not(.ring)`)?.outerHTML ?? '';
 const roundIcon = (id, cls = '') => `<span class="help-btn ${cls}" aria-hidden="true">${svgOf(id)}</span>`;
 const iconIcon = (id) => `<span class="help-icon" aria-hidden="true">${svgOf(id)}</span>`;
@@ -34,8 +37,8 @@ const stat = (id) => {
   const el = document.getElementById(id)?.closest('.stat');
   return `<span class="help-stat" aria-hidden="true">${el?.querySelector('svg')?.outerHTML ?? ''}</span>`;
 };
-const n = (x) => x.toLocaleString();
-const pct = (x) => `${Math.round(x * 100)}%`;
+const n = (x) => x.toLocaleString(); // 1,500
+const pct = (x) => `${Math.round(x * 100)}%`; // 0.33 -> "33%"
 
 /**
  * The page's HTML. `mega`: the Mega Rockets perk is on; `lefty`: the

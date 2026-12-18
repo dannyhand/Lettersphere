@@ -7,6 +7,7 @@
 
 const Cap = window.Capacitor;
 
+/** A Capacitor plugin by name (e.g. 'Haptics'), or null in a browser. */
 function plugin(name) {
   if (!Cap) return null;
   return Cap.Plugins?.[name] || Cap.registerPlugin?.(name) || null;
@@ -53,6 +54,7 @@ export const Native = {
     plugin('App')?.addListener?.('backButton', handler);
   },
 
+  /** Close the app (Android's Back on the menu, after asking). */
   exit() {
     plugin('App')?.exitApp?.();
   },

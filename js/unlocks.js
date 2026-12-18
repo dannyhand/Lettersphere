@@ -100,6 +100,11 @@ export const PERKS = {
   },
 };
 
+/**
+ * The saved 'themeTokens', checked: unknown themes and perks dropped, free
+ * perks left out (they're owned by everyone), and a theme that's both given
+ * and bought counted as given. Every change here goes through this.
+ */
 function load() {
   const s = Store.get('themeTokens', {});
   const earned = Number.isInteger(s.earned) && s.earned > 0 ? s.earned : 0;
@@ -112,6 +117,7 @@ function load() {
   return { earned, unlocked: bought, perks: [...new Set(perks)], free: [...new Set(free)], vouchers };
 }
 
+// tokens a list of perks cost; what debug mode unlocked (kept apart from the real ones)
 const cost = (perks) => perks.reduce((sum, id) => sum + PERKS[id].cost, 0);
 const debugThemes = () => Store.get('themeDebugUnlocked', []);
 const debugPerks = () => Store.get('themeDebugPerks', []).filter((id) => id in PERKS);
@@ -156,6 +162,7 @@ export const Unlocks = {
     return false;
   },
 
+  /** Is debug mode on? */
   get debug() {
     return Store.get('themeDebug', false) === true;
   },
@@ -220,7 +227,6 @@ export const Unlocks = {
 
   // ---------------- themes ----------------
 
-  /** Unlocked extra themes. */
   /**
    * Token themes really owned, for achievements: all of them with the theme
    * pack, never debug-mode ones.
@@ -230,6 +236,7 @@ export const Unlocks = {
     return this.packOwned() ? [...PREMIUM] : [...s.unlocked, ...s.free].filter((id) => PREMIUM.includes(id));
   },
 
+  /** Unlocked extra themes: bought, given by events, and (in debug mode) the debug ones. */
   unlocked() {
     const s = load();
     const own = [...s.unlocked, ...s.free];

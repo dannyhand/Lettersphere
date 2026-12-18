@@ -157,6 +157,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(networkFirst ? fromNetwork(req) : fromCache(req));
 });
 
+/** Network first (pages, code, the level index): the newest copy, saved for offline; the saved one when offline. */
 async function fromNetwork(req) {
   const cache = await caches.open(CACHE);
   const url = new URL(req.url);
@@ -194,6 +195,11 @@ async function clean(res) {
   });
 }
 
+/**
+ * Cache first (levels, word lists, definitions, images, sounds): the saved
+ * copy, else fetched and saved. The game asks for data files with ?v=VERSION,
+ * so a new release's files have new addresses and are fetched fresh.
+ */
 async function fromCache(req) {
   const cache = await caches.open(CACHE);
   const hit = await cache.match(req);

@@ -13,6 +13,7 @@ import { Store } from './storage.js';
 export const BOOSTS = ['doubleHints', 'doubleRockets', 'halfRockets', 'halfRepairs'];
 const DAY = 86400 * 1000;
 
+/** The kept boosts (damaged ones dropped). */
 function list() {
   const v = Store.get('eventBoosts', []);
   return Array.isArray(v) ? v.filter((b) => b && Number.isFinite(b.until)) : [];

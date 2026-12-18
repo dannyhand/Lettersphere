@@ -27,6 +27,7 @@ const MAX_WAIT_MS = 120000; // ...but no later than this after the first one
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 export const CODE = /^[0-9A-HJKMNP-TV-Z]{12}$/;
 
+/** POST `body` to api/cloud.php (as text/plain, so the browser sends it straight away); the reply's JSON, or throws with a readable message. */
 async function call(body) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
@@ -62,6 +63,7 @@ async function pack(obj) {
   return { enc: 'gzip', data: btoa(bin) };
 }
 
+/** A save's backup object from the server's form: plain JSON ('json'), or gzip in base64 ('gzip'). */
 async function unpack(enc, data) {
   if (enc === 'json') return JSON.parse(data);
   if (typeof DecompressionStream !== 'function') throw new Error('This browser can’t open cloud saves.');
@@ -77,6 +79,7 @@ function progress() {
   return Scores.levelsDone() + Store.get('dailyDone', []).length;
 }
 
+/** What a save is, in short (sent with it, so another device can show "level 131 · 1,204 stars" before loading it). */
 function summary() {
   return {
     name: Store.get('playerName', '').trim() || 'Player',
@@ -93,6 +96,7 @@ let firstChange = 0;
 let saving = null;
 
 export const Cloud = {
+  /** Does this build have a cloud save (CONFIG.FEATURES.cloudSave)? */
   get available() {
     return CONFIG.FEATURES.cloudSave;
   },
@@ -148,6 +152,10 @@ export const Cloud = {
     if (Store.get('cloudDirty', false)) this.schedule();
   },
 
+  /**
+   * Save soon after a change: once things have been quiet for QUIET_MS, but
+   * never later than MAX_WAIT_MS after the first change, so steady play still saves.
+   */
   schedule() {
     const now = Date.now();
     if (!timer) firstChange = now;
@@ -242,6 +250,7 @@ export const Cloud = {
     Store.remove('cloudDirty');
   },
 
+  /** Switch saving online back on (Options), saving now. */
   turnOn() {
     Settings.set('cloudSave', true);
     Store.set('cloudDirty', true);

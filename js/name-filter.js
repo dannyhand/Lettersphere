@@ -16,7 +16,8 @@ const LEET = { 4: 'a', '@': 'a', 3: 'e', 1: 'i', '!': 'i', 0: 'o', 5: 's', $: 's
 // Real names (and ordinary words) allowed exactly as written even though a
 // blocked word hides in them: "Corina", "Mari Carmen", "Bob" (see
 // tools/name-allowed-names.txt). The leaderboard server reads the same list.
-let allow = null;
+let allow = null; // the allowed names, made plain (built on first use)
+/** Is this name (letters only, made plain) one of the allowed ones? */
 const allowed = (letters) =>
   (allow ||= new Set(ALLOWED_NAMES.map((n) => plain(n).replace(/[^a-z]/g, '')))).has(letters);
 
@@ -32,6 +33,7 @@ const squeeze = (s) => s.replace(/(.)\1+/g, '$1'); // "niiice" -> "nice"
 const normalise = (s) => squeeze(plain(s));
 
 let terms = null; // { words: Set, long: string[] } — built on first use
+/** Decode the blocked list (base64 in name-filter-data.js) into whole words and longer terms. */
 function load() {
   if (terms) return terms;
   const bytes = Uint8Array.from(atob(BLOCKED_B64), (c) => c.charCodeAt(0));

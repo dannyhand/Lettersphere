@@ -652,11 +652,13 @@ export function themeCode(id) {
   return THEME_CODES[getTheme(id).id] ?? '00';
 }
 
+/** A theme by id (an unknown one gives Midnight). */
 export function getTheme(id) {
   // unknown id (e.g. a theme removed in an update): the default, Midnight
   return THEMES.find((t) => t.id === id) || THEMES.find((t) => t.id === 'midnight');
 }
 
+/** Show a theme: its colours become CSS variables on <html> (--bg, --accent...), which the whole stylesheet uses. */
 export function applyTheme(id) {
   const theme = getTheme(id);
   const root = document.documentElement;

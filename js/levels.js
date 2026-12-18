@@ -13,6 +13,7 @@ import { CONFIG } from './config.js';
 const packs = new Map(); // file -> Promise<pack>
 let index = null;
 
+/** Fetch and parse a JSON file (throws on an HTTP error). */
 async function getJSON(url, options) {
   const r = await fetch(url, options);
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
@@ -36,6 +37,7 @@ export const Levels = {
     return index ? Math.max(0, ...index.packs.map((p) => p.last)) : 0;
   },
 
+  /** The index entry ({ file, first, last }) of the pack holding level n, or null. */
   packFor(n) {
     return index?.packs.find((p) => n >= p.first && n <= p.last) || null;
   },

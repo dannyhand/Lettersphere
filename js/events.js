@@ -66,6 +66,7 @@ const GIFT =
   // sparkles that come out when it opens
   '<g class="gift-spark"><path d="M32 4v7M21 9l3 5M43 9l-3 5M14 19l5 2M50 19l-5 2"/></g></svg>';
 
+/** "1 rocket", "10 rockets". */
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 /** "100 free hints and 10 rockets" (or just one of them). */
 function rewardText(e) {
@@ -79,7 +80,7 @@ function rewardText(e) {
 function clean(e) {
   if (!e || !Number.isInteger(e.id) || e.id < 1 || typeof e.message !== 'string' || !e.message.trim())
     return null;
-  const n = (v, max) => (Number.isInteger(v) ? Math.min(Math.max(v, 0), max) : 0);
+  const n = (v, max) => (Number.isInteger(v) ? Math.min(Math.max(v, 0), max) : 0); // a whole number from 0 to max
   return {
     id: e.id,
     message: Array.from(e.message).slice(0, 200).join(''), // (200 characters, emoji counting as one, as the server counts)
@@ -119,12 +120,13 @@ function extras(e) {
   return out;
 }
 
+/** The ids of events already given on this device ('eventsSeen'). */
 const seen = () => {
   const v = Store.get('eventsSeen', []);
   return Array.isArray(v) ? v.filter(Number.isInteger) : [];
 };
 
-let hooks = {}; // { toast, hold(on), changed() } from js/app.js
+let hooks = {}; // { toast, hold(on), changed(), openThemes() } from js/app.js
 let queue = [];
 let showing = null; // the event on screen
 let opened = false; // its gift was tapped
@@ -158,6 +160,7 @@ export const Events = {
     });
   },
 
+  /** Is an event's popup on screen? */
   get isOpen() {
     return !$('event-overlay').hidden;
   },
@@ -197,6 +200,7 @@ export const Events = {
     queue.push(e);
   },
 
+  /** Show the next event waiting in the queue (one at a time; close() moves on). */
   next() {
     if (showing || !queue.length) return;
     const e = queue.shift();
@@ -230,6 +234,7 @@ export const Events = {
     $('event-reward').classList.add('got');
   },
 
+  /** Close the popup (a toast says what was added if the gift wasn't opened), then the next event, if any. */
   close() {
     if (!showing) return;
     const e = showing;
