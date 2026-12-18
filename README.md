@@ -356,7 +356,7 @@ the leaderboards as soon as it's saved (when online).
   with its status-bar icon and the Android 13 notification permission, by
   `.github/workflows/release.yml`).
 - **Nudges** (Options, on by default): after a while without a word landing
-  on the board (`CONFIG.NUDGE`: 15 s on 4 letters up to 90 s on 12; hints and
+  on the board (`CONFIG.NUDGE`: 20 s on 4 letters up to 90 s on 12; hints and
   rockets restart it), the wheel draws the first letters of an unfound word
   (up to 4, never the whole word) as a see-through line. Free; repeats for
   another word after the same wait.

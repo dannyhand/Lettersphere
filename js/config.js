@@ -82,7 +82,7 @@ export const CONFIG = {
   // a word as a see-through line, by letters on the wheel. Then again after the
   // same time, for a different word. Free; Options → Nudges turns them off.
   NUDGE: {
-    SECONDS: { 4: 15, 5: 30, 6: 50, 7: 60, 8: 70, 9: 70, 10: 80, 11: 80, 12: 90 },
+    SECONDS: { 4: 20, 5: 35, 6: 50, 7: 60, 8: 70, 9: 70, 10: 80, 11: 80, 12: 90 },
     LETTERS: 4, // drawn, but always at least one short of the whole word
   },
 
