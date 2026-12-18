@@ -95,6 +95,9 @@ export const CONFIG = {
   // Puzzles with this many letters or more have one light-bulb word: finding it
   // gives a free hint (once per level).
   BULB_MIN_LETTERS: 6,
+  // ...and from this level on, 5-letter levels have one too (the mixed ranges
+  // have plenty of them, so the early game keeps its free hints).
+  BULB_5_FROM_LEVEL: 15,
   // ...and puzzles with this many words or more have a second one.
   BULB2_MIN_WORDS: 9,
 

@@ -161,8 +161,8 @@ word.
 - The **timer** waits until the first word is played (swiped or typed, 2+
   letters, even if it isn't a word) or a hint is used, so looking at a new
   puzzle is free. It pauses when you leave the level or switch apps.
-- **Light-bulb words**: in every puzzle with 6+ letters (Daily Puzzle
-  too), one word has a bulb on its first square, and puzzles with 9+ words have
+- **Light-bulb words**: in every puzzle with 6+ letters (5+ from level 15;
+  Daily Puzzle too), one word has a bulb on its first square, and puzzles with 9+ words have
   a second one on a different word. Finding one gives a free hint, once per
   bulb per level. If hints fill it in instead, there's no reward. Replays of a
   level that's already been won show no bulbs (its words were all found before).

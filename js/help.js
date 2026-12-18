@@ -136,7 +136,7 @@ export function helpHtml({ mega = false, lefty = false } = {}) {
     ]),
 
     bulbs: list([
-      `Puzzles with ${C.BULB_MIN_LETTERS} or more letters have a light bulb on the first square of one word, and puzzles with ${C.BULB2_MIN_WORDS} or more words have a second.`,
+      `Puzzles with ${C.BULB_MIN_LETTERS} or more letters (5 or more from level ${C.BULB_5_FROM_LEVEL}) have a light bulb on the first square of one word, and puzzles with ${C.BULB2_MIN_WORDS} or more words have a second.`,
       'Find that word yourself and you get a <b>free hint</b>. If hints fill it in, there’s no reward.',
       'Each bulb pays once. Replays of a beaten level don’t have bulbs.',
     ]),

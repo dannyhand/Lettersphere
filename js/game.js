@@ -881,7 +881,10 @@ export class Game {
     };
     const pick = (salt, from) => from[hash(salt) % from.length]; // one of `from`, the same for everyone
     const bulbs = [];
-    if (level.letters.length >= CONFIG.BULB_MIN_LETTERS && choices.length) {
+    const letters = level.letters.length;
+    const bulbSized =
+      letters >= CONFIG.BULB_MIN_LETTERS || (letters === 5 && (level.level ?? 0) >= CONFIG.BULB_5_FROM_LEVEL);
+    if (bulbSized && choices.length) {
       bulbs.push({ wi: pick('bulb', choices), id: String(key) });
     }
     if (level.words.length >= CONFIG.BULB2_MIN_WORDS) {
