@@ -55,6 +55,7 @@ export class Game {
     this.idleMs = 0;
     this.idleLast = 0;
     this.nudgedWord = this.nudgedStart = null;
+    this.nudging = false; // a nudge is up until a word lands on the board
     setInterval(() => this.idleTick(), 500);
     this.board = new Board($('board'), document.querySelector('.board-area'));
     this.wheel = new LetterWheel($('wheel'), {
@@ -123,6 +124,7 @@ export class Game {
     this.words = level.words.map((w) => w.word.toLowerCase());
     this.idleMs = 0; // (nudges: a fresh wait on every level)
     this.nudgedWord = this.nudgedStart = null;
+    this.nudging = false;
     // Shortest answer sets the minimum: shorter words are "locked" (lock bubbles).
     this.minLen = minWordLength(level);
     this.renderLocks(lockedLengths(level));
@@ -290,10 +292,18 @@ export class Game {
     const now = performance.now();
     const dt = Math.min(1000, now - (this.idleLast || now));
     this.idleLast = now;
-    if (!this.level || this.done || this.held || !this.visible || document.hidden) return;
-    if (Settings.get('nudges') === false) return;
+    const on = Settings.get('nudges') !== false;
+    // a nudge is up: it stays until a word lands on the board, put away while
+    // the player is off the level and drawn again when they're back
+    if (this.nudging) {
+      if (!on || !this.level || this.done) return this.clearNudge();
+      if (!this.visible) return this.wheel.ghosting && this.wheel.cancelGhost();
+      if (!this.wheel.ghosting) this.wheel.ghost(this.nudgedStart, { reduced: Motion.reduced });
+      return;
+    }
+    if (!this.level || this.done || this.held || !this.visible || document.hidden || !on) return;
     if (document.querySelector('.overlay:not([hidden])')) return;
-    if (this.wheel.path.length || this.wheel.ghosting) return;
+    if (this.wheel.path.length) return;
     this.idleMs += dt;
     const S = CONFIG.NUDGE.SECONDS;
     const n = this.level.letters.length;
@@ -341,7 +351,15 @@ export class Game {
     const pick = pool[Math.floor(Math.random() * pool.length)];
     this.nudgedWord = pick.word;
     this.nudgedStart = pick.start;
-    return this.wheel.ghost(pick.start, { reduced: Motion.reduced });
+    this.nudging = this.wheel.ghost(pick.start, { reduced: Motion.reduced });
+    return this.nudging;
+  }
+
+  /** The nudge is done with (a word on the board, a win, a new level, switched off). */
+  clearNudge() {
+    this.nudging = false;
+    this.idleMs = 0;
+    this.wheel.cancelGhost();
   }
 
   /**
@@ -356,7 +374,6 @@ export class Game {
   }
 
   pause() {
-    this.wheel.cancelGhost(); // (a nudge stops too: leaving, a win, Help...)
     if (!this.running) return;
     this.state.elapsedMs = this.elapsed();
     this.running = false;
@@ -572,7 +589,8 @@ export class Game {
     if (this.state.found.includes(wi)) return;
     this.state.found.push(wi);
     this.idleMs = 0; // a word on the board: the nudge wait starts over
-    if (this.words[wi] === this.nudgedWord) this.wheel.cancelGhost();
+    // a word played onto the board clears a nudge (so does hints finishing the nudged word)
+    if (!byHint || this.words[wi] === this.nudgedWord) this.clearNudge();
     this.board.showWord(wi, animate);
     const w = this.words[wi];
     Found.add(w);
@@ -992,6 +1010,7 @@ export class Game {
   }
 
   win() {
+    this.clearNudge();
     this.pause();
     this.done = true;
     clearTimeout(this.previewTimer);
