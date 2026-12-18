@@ -117,7 +117,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 13;
+const SCHEMA_VERSION = 14;
 
 /**
  * The leaderboard database ($dir/leaderboard.sqlite, shared by every site on
@@ -382,6 +382,12 @@ function setUp(PDO $pdo): void
         'events' => ['double_hints' => 'INTEGER NOT NULL DEFAULT 0', 'double_rockets' => 'INTEGER NOT NULL DEFAULT 0',
                      'half_rockets' => 'INTEGER NOT NULL DEFAULT 0', 'half_repairs' => 'INTEGER NOT NULL DEFAULT 0',
                      'theme' => "TEXT NOT NULL DEFAULT ''", 'theme_choice' => 'INTEGER NOT NULL DEFAULT 0'],
+        // An added word's definition (v14): up to two "part of speech|meaning"
+        // lines as JSON; where it came from ('' not looked up yet,
+        // 'wiktionary', 'none' when Wiktionary has no English entry, or
+        // 'moderator'); and the Wiktionary page it's on ("Norse" for "norse")
+        'word_changes' => ['definition' => "TEXT NOT NULL DEFAULT ''", 'def_source' => "TEXT NOT NULL DEFAULT ''",
+                           'def_title' => "TEXT NOT NULL DEFAULT ''"],
     ];
     foreach ($add as $table => $columns) {
         $have = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');
@@ -694,12 +700,192 @@ function globalStats(PDO $pdo, int $now): array
 const WORD_MIN = 3; // CONFIG.MIN_WORD_LENGTH
 const WORD_MAX = 12; // CONFIG.MAX_LETTERS
 
-/** ['remove' => [...], 'add' => [...]], each sorted. */
+/**
+ * ['remove' => [...], 'add' => [...], 'defs' => [word => ["noun|A …"]],
+ * 'titles' => [word => "Norse"]]: the lists sorted, then the added words'
+ * definitions, and their Wiktionary page where it isn't the word itself.
+ */
 function wordChanges(PDO $pdo): array
 {
-    $out = ['remove' => [], 'add' => []];
-    foreach ($pdo->query('SELECT word, change FROM word_changes ORDER BY word') as $r) $out[$r['change']][] = $r['word'];
+    $out = ['remove' => [], 'add' => [], 'defs' => [], 'titles' => []];
+    foreach ($pdo->query('SELECT word, change, definition, def_title FROM word_changes ORDER BY word') as $r) {
+        $out[$r['change']][] = $r['word'];
+        if ($r['change'] !== 'add') continue;
+        $list = json_decode((string) $r['definition'], true);
+        if (is_array($list) && $list) $out['defs'][$r['word']] = $list;
+        if ($r['def_title'] !== '' && $r['def_title'] !== $r['word']) $out['titles'][$r['word']] = $r['def_title'];
+    }
+    // (as objects, even when empty, so the game always gets the same shape)
+    $out['defs'] = (object) $out['defs'];
+    $out['titles'] = (object) $out['titles'];
     return $out;
+}
+
+// ---------- definitions of added words ----------
+// The game's definitions (data/definitions/) are built from a Wiktionary
+// download at release time, so words added on the moderation page have none.
+// The moderation page asks the server to look each one up, keeps the result
+// with the word, and the game gets them with the word list. It looks first in
+// the server's own copy of that same download (definitions.sqlite in the data
+// folder, made by tools/build-server-definitions.py with the same rules as
+// the game's), then, for a word that copy doesn't have, on Wiktionary's
+// website (its definition API, with the same rules as far as it allows: up to
+// two meanings, 120 characters each, leaving out offensive and obsolete ones).
+const DEF_SENSES = 2;
+const DEF_LEN = 120;
+// a sense whose label says one of these is left out
+const DEF_SKIP = ['obsolete', 'offensive', 'vulgar', 'derogatory', 'slur', 'pejorative', 'abbreviation',
+                  'initialism', 'acronym', 'misspelling', 'nonstandard'];
+// The definition API (Wikimedia asks for a User-Agent saying who's asking).
+// LETTERSPHERE_WIKTIONARY points it somewhere else for testing.
+function wiktionaryApi(): string
+{
+    return getenv('LETTERSPHERE_WIKTIONARY') ?: 'https://en.wiktionary.org/api/rest_v1/page/definition/';
+}
+const WIKTIONARY_AGENT = 'Lettersphere/1.0 (https://lettersphere.net; Lettersphere@moist.biz) moderation page word definitions';
+
+/** GET a URL: [HTTP status, body], or [0, null] if it can't be reached. */
+function httpGet(string $url): array
+{
+    if (function_exists('curl_init')) {
+        $c = curl_init($url);
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 10,
+            CURLOPT_USERAGENT => WIKTIONARY_AGENT, CURLOPT_HTTPHEADER => ['Accept: application/json']]);
+        $body = curl_exec($c);
+        $status = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        curl_close($c);
+        return $body === false ? [0, null] : [$status, $body];
+    }
+    $ctx = stream_context_create(['http' => ['timeout' => 10, 'ignore_errors' => true,
+        'header' => 'User-Agent: ' . WIKTIONARY_AGENT . "\r\nAccept: application/json\r\n"]]);
+    $body = @file_get_contents($url, false, $ctx);
+    if ($body === false) return [0, null];
+    $status = preg_match('#^HTTP/\S+ (\d+)#', $http_response_header[0] ?? '', $m) ? (int) $m[1] : 0;
+    return [$status, $body];
+}
+
+/** HTML (or a moderator's text) as plain text on one line. */
+function plainText(string $html): string
+{
+    return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+}
+
+/** A meaning shortened to DEF_LEN characters (on a word break, with "…"). */
+function defShort(string $text): string
+{
+    if (mb_strlen($text) <= DEF_LEN) return $text;
+    $cut = mb_substr($text, 0, DEF_LEN);
+    $space = mb_strrpos($cut, ' ');
+    if ($space !== false) $cut = mb_substr($cut, 0, $space);
+    return rtrim($cut, ',;:') . '…';
+}
+
+/**
+ * One Wiktionary page's English meanings, as "part of speech|meaning": a list
+ * (empty if the page has no English entry), or null if Wiktionary couldn't
+ * be reached (so it's tried again later).
+ */
+function wiktionaryPage(string $title, int &$status = 0): ?array
+{
+    [$status, $body] = httpGet(wiktionaryApi() . rawurlencode($title));
+    if ($status === 404) return [];
+    if ($status !== 200 || $body === null) return null;
+    $data = json_decode($body, true);
+    if (!is_array($data)) return null;
+    $out = [];
+    foreach ($data['en'] ?? [] as $group) {
+        $pos = strtolower(trim((string) ($group['partOfSpeech'] ?? ''))) ?: 'word';
+        foreach ($group['definitions'] ?? [] as $d) {
+            $text = plainText((string) ($d['definition'] ?? ''));
+            if ($text === '') continue;
+            // a label in front, "(slang)" or "(obsolete, offensive)": left out if it's one of DEF_SKIP, else kept
+            if (preg_match('/^\(([^)]*)\)\s*/u', $text, $m)) {
+                $label = strtolower($m[1]);
+                foreach (DEF_SKIP as $skip) if (str_contains($label, $skip)) continue 2;
+            }
+            $out[] = "$pos|" . defShort($text);
+            if (count($out) >= DEF_SENSES) break 2;
+        }
+    }
+    return $out;
+}
+
+/** The server's copy of the Wiktionary definitions (read only), or null if it isn't installed. */
+function localDefinitions(): ?PDO
+{
+    static $db = false;
+    if ($db !== false) return $db;
+    global $DATA_DIR;
+    $file = "$DATA_DIR/definitions.sqlite";
+    $db = null;
+    if (is_readable($file)) {
+        try {
+            $db = new PDO("sqlite:$file", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
+        } catch (Throwable $e) {
+            error_log('Lettersphere: definitions.sqlite: ' . $e->getMessage());
+            $db = null;
+        }
+    }
+    return $db;
+}
+
+/** When the server's copy was built and how many words it has (['built' => …, 'words' => …]), or null. */
+function localDefinitionsInfo(): ?array
+{
+    $db = localDefinitions();
+    if (!$db) return null;
+    try {
+        $info = $db->query('SELECT key, value FROM info')->fetchAll(PDO::FETCH_KEY_PAIR);
+        return ['built' => $info['built'] ?? '', 'words' => (int) ($info['words'] ?? 0)];
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+/**
+ * A word in the server's copy: ['definition' => [...], 'title' => page], its
+ * own spelling first, then the capitalized one, then any other; or null if
+ * the copy doesn't have it (or isn't installed).
+ */
+function localLookup(string $word): ?array
+{
+    $db = localDefinitions();
+    if (!$db) return null;
+    try {
+        $q = $db->prepare('SELECT title, senses FROM defs WHERE word = ?');
+        $q->execute([$word]);
+        $rows = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+    } catch (Throwable $e) {
+        return null;
+    }
+    foreach (array_unique(array_merge([$word, ucfirst($word)], array_keys($rows))) as $title) {
+        $list = isset($rows[$title]) ? json_decode($rows[$title], true) : null;
+        if (is_array($list) && $list) return ['definition' => $list, 'title' => (string) $title];
+    }
+    return null;
+}
+
+/**
+ * Look up a word the game keeps in lowercase: in the server's copy, else on
+ * Wiktionary's website. Its own page first, then the capitalized one ("norse"
+ * has no English entry; "Norse" does).
+ * ['definition' => [...], 'title' => page] (an empty list: Wiktionary has
+ * nothing), or null if Wiktionary couldn't be reached or answered with an
+ * error (`status`: its HTTP status, 0 if it couldn't be reached at all).
+ */
+function wiktionaryLookup(string $word, int &$status = 0): ?array
+{
+    $status = 200;
+    $local = localLookup($word);
+    if ($local) return $local;
+    $titles = array_unique([$word, ucfirst($word)]);
+    foreach ($titles as $title) {
+        $list = wiktionaryPage($title, $status);
+        if ($list === null) return null;
+        if ($list) return ['definition' => $list, 'title' => $title];
+    }
+    return ['definition' => [], 'title' => ''];
 }
 
 /** True if `word` is in the word list as released (data/words/words-NN.txt). */

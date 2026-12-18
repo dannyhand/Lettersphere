@@ -671,7 +671,10 @@ it. Its server side is `api/admin.php`, using the leaderboard's database.
   in, or imported from a comma-separated text file, which adds to the list;
   Export saves one). Kept in the database (`word_changes`), so a new release
   doesn't undo them; the game fetches them and keeps a copy for offline play.
-  A word on both lists stays out. Puzzle answers can't be removed.
+  A word on both lists stays out. Puzzle answers can't be removed. Added
+  words get their definition from Wiktionary (the capitalized page if the
+  lowercase one has none, e.g. Norse), or one typed in: the server looks in
+  its own copy first (below), then on Wiktionary's website.
 
 **Setup, once, after deploying:** set the password (12 characters or more;
 running it again changes it and signs everyone out):
@@ -686,6 +689,22 @@ A sign-in lasts until the browser closes (12 hours at most). Five wrong
 passwords from one address, or 20 from anywhere, in 15 minutes lock sign-in
 for the rest of those 15 minutes. Only the page on the same site can call
 `api/admin.php`.
+
+**Definitions for added words (optional, recommended):** the server's own copy
+of the same kaikki.org Wiktionary data the game's definitions come from, built
+on the server (it streams the ~2.5 GB download; little memory, a few hundred MB
+of disk while it works). Run it again now and then for new words. Without it,
+words are looked up on Wiktionary's website only.
+
+```bash
+mkdir -p ~/lettersphere-defs && cd ~/lettersphere-defs
+for f in build-server-definitions.py definition_rules.py sexual_filter.py; do
+  curl -fsSLO "https://raw.githubusercontent.com/dannyhand/Lettersphere/main/tools/$f"
+done
+python3 build-server-definitions.py
+sudo install -o www-data -g www-data -m 640 lettersphere-definitions.sqlite \
+  /var/lib/lettersphere/definitions.sqlite
+```
 
 ## Events (holidays and the like)
 

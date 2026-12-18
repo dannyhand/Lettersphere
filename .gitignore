@@ -1,3 +1,4 @@
 node_modules/
 wiktionary-words.tsv
 __pycache__/
+lettersphere-definitions.sqlite*
