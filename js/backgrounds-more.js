@@ -7,8 +7,17 @@
 // Styles: css/backgrounds-more.css (classes start with bm-). Their seeds are
 // in EXTRA_SEEDS (js/backgrounds-extra.js).
 
+//
+// Each theme here is a design function (`name(r)`, r: the theme's seeded
+// random numbers) returning the background's HTML, or { html, paint } where
+// it also draws into a canvas, and a win effect (`nameWin(r, W, H)`: W and H
+// the window in px) returning the extra layer's HTML. They're exported at the
+// bottom (MORE_DESIGNS, MORE_WINS) and joined to the rest in js/backgrounds.js,
+// which explains both and how a win plays.
+
 import { fx, el, seeded } from './bg-kit.js';
 
+// random helpers: a number between a and b; degrees for CSS; one of a list
 const between = (r, a, b) => a + r() * (b - a);
 const deg = (d) => `${fx(d)}deg`;
 const pick = (r, list) => list[Math.floor(r() * list.length)];
@@ -64,6 +73,7 @@ function sketch(r, pts, j = 1.4, closed = false) {
   return d + `L${fx(z[0])} ${fx(z[1])}`;
 }
 
+/** Points round an ellipse (centre cx,cy; radii rx,ry), from angle a0, `turns` times round: n+1 points. */
 const ring = (cx, cy, rx, ry, n = 24, a0 = 0, turns = 1) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const a = a0 + (i / n) * Math.PI * 2 * turns;
@@ -253,6 +263,7 @@ const STAR_STICKER =
   '<path d="M-1.8-6.2-.6-3.4" style="stroke:#fff6c8;stroke-width:1.4;stroke-linecap:round"/>' +
   '</svg>';
 
+/** Notebook: a ruled page with a red margin and punched holes, a coffee ring, a pencil and a sticky to-do note. */
 function notebook(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -468,6 +479,7 @@ const PAINT = {
   leaf: [72, 140, 110],
   ochre: [228, 184, 92],
 };
+/** A CSS colour from [r, g, b], at opacity a, darkened by `dark` (0-1). */
 const rgba = ([r, g, b], a, dark = 0) =>
   `rgba(${Math.round(r * (1 - dark))},${Math.round(g * (1 - dark))},${Math.round(b * (1 - dark))},${a})`;
 
@@ -525,6 +537,7 @@ function wash(
   { layers = 16, alpha = 0.045, spread = 0.22, grain = 1, bleed = null, pools = 0, bloom = 0 } = {}
 ) {
   const base = deform(r, pts, 3, spread);
+  // n see-through coats of colour c over `shape`, each a little differently deformed (amp)
   const layer = (shape, c, a, n, amp, rim = true) => {
     for (let l = 0; l < n; l++) {
       const p = deform(r, shape, 3, amp);
@@ -641,6 +654,7 @@ function blobPts(r, cx, cy, rx, ry, rot = 0, n = 10, wobble = 0.18) {
 
 /** A leaf from (x, y) pointing at angle `a`, `len` long. */
 function leafPts(x, y, a, len, w) {
+  // one edge of the leaf (s = 1 or -1): 7 points out to its width and back to the tip
   const side = (s) =>
     Array.from({ length: 7 }, (_, i) => {
       const t = (i + 1) / 8;
@@ -799,6 +813,7 @@ function swapForPictures(box, paintOne) {
 
 const WASH_COLORS = ['rose', 'blue', 'peach', 'lavender', 'teal', 'ochre', 'rose', 'blue'];
 
+/** Watercolor: washes of colour drifting slowly over textured paper, with sprays of leaves and flowers in two corners. */
 function watercolor(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -850,6 +865,7 @@ function watercolor(r) {
   );
   return {
     html: h,
+    // the canvases are painted once, after the HTML is in (they don't animate)
     paint(box) {
       const pr = seeded(4545);
       swapForPictures(box, (what, i, w, hh) => {
@@ -1063,6 +1079,7 @@ const SWALLOW_WINGS =
   `<path d="M6-2C2-10-4-18-14-22-8-14-6-8-2 0Z" style="fill:${COBALT.deep}"/>` +
   '</svg>';
 
+/** Porcelain: a blue-and-white plate: a scalloped rim, a faint centre medallion, vines, a band of tiles, a glint and swallows. */
 function porcelain(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -1272,6 +1289,7 @@ const STARFISH = (() => {
   }
   return `<path d="${d}Z" style="fill:#ef8d5a;stroke:#d26c3c;stroke-width:3;stroke-linejoin:round"/>${dots}`;
 })();
+/** A pebble in colour c (in a 100x100 box), with a shine. */
 const PEBBLE = (c) =>
   `<ellipse cx="50" cy="52" rx="34" ry="24" style="fill:${c}"/><ellipse cx="44" cy="44" rx="16" ry="8" style="fill:#fff;fill-opacity:.25"/>`;
 
@@ -1310,6 +1328,7 @@ function seaEdge(r, w, hh, id) {
   );
 }
 
+/** Seaside: rippled dry sand, wet sand and the sea with two waves taking turns to wash in, shells and a gull's footprints. */
 function seaside(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -1487,6 +1506,7 @@ function bokeh(x, y, rr, c, o) {
   return `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rr)}" style="fill:${c};fill-opacity:${fx(o)};stroke:${c};stroke-opacity:${fx(o * 0.9)};stroke-width:${fx(Math.max(1, rr * 0.06))}"/>`;
 }
 
+/** Rainy Window: a city at night seen blurred through wet glass: distant lit windows, lights, a traffic light and cars, drops and mist. */
 function rainyWindow(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -1737,6 +1757,7 @@ function hills(r, W, base, amp, H) {
   return d + `V${fx(H)}Z`;
 }
 
+/** Lavender: Provence: clouds, hills with a farmhouse and cypresses, and rows of lavender running to the horizon. */
 function lavender(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -1806,6 +1827,7 @@ function lavender(r) {
     const g = (b - a) * 0.12; // soil between the rows
     const L = a + g;
     const R = b - g;
+    // a strip from the vanishing point to x0..x1 along the bottom
     const wedge = (x0, x1, fill) =>
       `<path d="M${fx(vx - 0.4)} ${fx(hz)}H${fx(vx + 0.4)}L${fx(x1)} ${fx(H)}H${fx(x0)}Z" style="fill:${fill}"/>`;
     field += wedge(L, R, LAV.mid);

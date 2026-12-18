@@ -9,6 +9,20 @@
 // on the graphics chip without repainting. Static detail (patterns, rings)
 // lives inside those elements as SVG. Positions come from a seeded random
 // generator, so a theme always looks the same.
+//
+// Giving a theme a background (its id as in js/themes.js):
+//   1. a design: a function in DESIGNS below (or EXTRA_DESIGNS in
+//      js/backgrounds-extra.js, MORE_DESIGNS in js/backgrounds-more.js) that
+//      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
+//      { html, after(box), paint(box) } (see Background.render)
+//   2. its seed in SEEDS (or EXTRA_SEEDS): any number, fixed for good
+//   3. its styles and animations in css/backgrounds.css (or -extra.css, with
+//      bx- classes; -more.css, bm-), using the shared ones there where they fit
+//   4. optionally a win effect in WINS (or EXTRA_WINS / MORE_WINS), and, if
+//      the design is laid out in screen pixels, its id in PIXEL_DESIGNS
+// Shared helpers (el, tint, timing, rings, litWave...) are in js/bg-kit.js.
+// The app calls Background.render(theme) when the theme changes and
+// Background.celebrate(theme) when a level is won.
 
 import { seeded, fx, tint, el, timing, litWave, rings } from './bg-kit.js';
 import { Motion } from './motion.js';
@@ -64,6 +78,7 @@ const DESIGNS = {
 
   // Layered waves rolling slowly along the bottom, with a low sun.
   coral(r) {
+    // one wave's path: height amp, along y
     const wave = (amp, y) => {
       // two identical periods so a -50% slide loops seamlessly
       let d = `M0 ${y}`;
@@ -114,6 +129,7 @@ const DESIGNS = {
   // in screen pixels (no viewBox), so the glowing cells line up with it.
   sage(r) {
     const S = 30; // hex radius (px); flat-topped hexes tile every 90 x 52px
+    // a hexagon's corner points round cx,cy
     const hex = (cx, cy) =>
       Array.from({ length: 6 }, (_, k) => {
         const a = (Math.PI / 3) * k;
@@ -286,6 +302,7 @@ const DESIGNS = {
     const top = `style="fill:var(--text);fill-opacity:.05"`;
     const side = `style="fill:#000;fill-opacity:.06"`;
     const edge = `style="fill:none;stroke:var(--text);stroke-opacity:.08;stroke-width:1;stroke-linejoin:round"`;
+    // one cube (its top, shaded side and outline) with its top corner at x,y
     const cube = (x, y) =>
       `<polygon points="${x},${y} ${x + 26},${y + 15} ${x},${y + 30} ${x - 26},${y + 15}" ${top}/>` +
       `<polygon points="${x + 26},${y + 15} ${x},${y + 30} ${x},${y + 60} ${x + 26},${y + 45}" ${side}/>` +
@@ -702,7 +719,7 @@ function stopWin() {
 
 /** 0 → 1 → 0 over the effect, easing in for the first quarter and out over the last 30%. */
 function envelope(t) {
-  const ease = (x) => x * x * (3 - 2 * x);
+  const ease = (x) => x * x * (3 - 2 * x); // smoothstep: gentle at both ends
   if (t < 0.25) return ease(t / 0.25);
   if (t > 0.7) return ease(Math.max(0, (1 - t) / 0.3));
   return 1;
@@ -793,6 +810,7 @@ export const Background = {
     const t0 = performance.now();
     const peak = spec.speed ?? 1; // (0 is allowed: things ease to a stop)
     let last = 1;
+    // each frame: the animations' speed for this moment of the effect
     const step = (now) => {
       const t = (now - t0) / WIN_MS;
       if (t >= 1) return stopWin();
