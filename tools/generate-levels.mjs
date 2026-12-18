@@ -7,7 +7,9 @@
  *   cd tools && npm install
  *   node generate-levels.mjs --from 1 --to 50 --pack pack-001.json
  *   node generate-levels.mjs --from 51 --to 100 --pack pack-002.json
- *   node generate-levels.mjs --challenges     (rebuild only the challenge levels in existing packs)
+ *   node generate-levels.mjs --remix          (after changing LETTER_SCHEDULE or CHALLENGE:
+ *                                              rebuild only the levels whose letter count is now wrong)
+ *   node generate-levels.mjs --challenges     (the same; its older name)
  *
  * Challenge levels (1-2 letters more than their tier) are picked by
  * challengeBump() in js/config.js and built automatically in every pack.
@@ -414,9 +416,12 @@ if (args['daily-fix']) {
       '\n]}\n'
   );
   console.log(`Wrote data/daily/daily.json (${order.length} puzzles)`);
-} else if (args.challenges) {
-  // Rebuild just the challenge slots (and any level whose answers hit the
-  // blocklist) inside the packs that already exist. Everything else is untouched.
+} else if (args.challenges || args.remix) {
+  // Rebuild just the levels that no longer match js/config.js (their letter
+  // count, with any challenge letters), and any level whose answers hit the
+  // blocklist, inside the packs that already exist. A level whose letter
+  // count is still right is kept as it is (only its challenge flag is
+  // updated), so players' puzzles change as little as possible.
   const packs = index.packs.map((p) => ({ ...p, data: readPack(p.file) }));
   const all = packs.flatMap((p) => p.data.levels);
   // daily puzzles' letter sets are off-limits too
@@ -427,17 +432,22 @@ if (args['daily-fix']) {
       : []
   );
   let changed = 0;
+  let flagged = 0;
   for (const p of packs) {
     p.data.levels = p.data.levels.map((old) => {
       const wantBump = challengeBump(old.level);
       const isRight =
-        (wantBump
-          ? old.challenge && old.letters.length === letterCountForLevel(old.level) + wantBump
-          : !old.challenge) &&
+        old.letters.length === letterCountForLevel(old.level) + wantBump &&
         // also replace levels with a blocklisted answer or one no longer in the dictionary
         !old.words.some((w) => BLOCK.has(w.word) || !dict.has(w.word)) &&
         !dailyKeys.has(sortKey(old.letters.toLowerCase()));
-      if (isRight) return old;
+      if (isRight) {
+        if (!!old.challenge === wantBump > 0) return old;
+        // the right size already: only whether it counts as a challenge changed
+        flagged++;
+        const { challenge, ...rest } = old;
+        return wantBump ? { ...rest, challenge: true } : rest;
+      }
       // every other level's letters stay off-limits
       const usedKeys = new Set(
         all.filter((l) => l.level !== old.level).map((l) => sortKey(l.letters.toLowerCase()))
@@ -451,7 +461,7 @@ if (args['daily-fix']) {
     });
     writePack(p.file, p.first, p.last, p.data.levels);
   }
-  console.log(`Rebuilt ${changed} level(s).`);
+  console.log(`Rebuilt ${changed} level(s); ${flagged} kept with their challenge flag changed.`);
 } else {
   // Avoid repeating a letter set that another pack (or a daily puzzle) already uses.
   const usedKeys = new Set();

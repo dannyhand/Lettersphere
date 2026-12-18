@@ -21,32 +21,35 @@ export const CONFIG = {
   LETTER_SCHEDULE: [
     { fromLevel: 1, letters: 4 },
     { fromLevel: 5, letters: 5 },
-    { fromLevel: 15, letters: 6 },
-    { fromLevel: 51, letters: 7 },
-    { fromLevel: 101, letters: 8 },
-    { fromLevel: 161, letters: 9 },
-    { fromLevel: 231, letters: 10 },
-    { fromLevel: 311, letters: 11 },
-    // From 401 on, levels are a mix: every block of 10 levels (401-410,
-    // 411-420, ...) has one level of each count in `mix`, in a shuffled order
-    // that's fixed by the level number. `letters` is the most it can have.
-    { fromLevel: 401, letters: 12, mix: [6, 7, 8, 8, 8, 9, 9, 10, 11, 12] },
+    // From 15 on, each range is a mix of letter counts: every block of 20
+    // levels from the range's start (15-34, 35-54...) has exactly the counts
+    // in `mix` (one per level: 20 entries, 5% each), in a shuffled order
+    // that's fixed by the level number, the same for everyone. A range's
+    // last block can be cut short by the next range. `letters` is the most.
+    { fromLevel: 15, letters: 6, mix: mix({ 5: 30, 6: 70 }) },
+    { fromLevel: 51, letters: 7, mix: mix({ 5: 30, 6: 40, 7: 30 }) },
+    { fromLevel: 101, letters: 8, mix: mix({ 5: 20, 6: 25, 7: 35, 8: 20 }) },
+    { fromLevel: 161, letters: 9, mix: mix({ 5: 10, 6: 15, 7: 25, 8: 30, 9: 20 }) },
+    { fromLevel: 231, letters: 10, mix: mix({ 5: 5, 6: 10, 7: 15, 8: 25, 9: 25, 10: 20 }) },
+    { fromLevel: 311, letters: 11, mix: mix({ 6: 5, 7: 10, 8: 15, 9: 25, 10: 25, 11: 20 }) },
+    { fromLevel: 401, letters: 12, mix: mix({ 7: 5, 8: 10, 9: 15, 10: 25, 11: 25, 12: 20 }) },
   ],
 
   MAX_LETTERS: 12, // longest word-list file (no puzzle has more letters)
   MAX_LEVEL_LETTERS: 12, // most letters a numbered level (or challenge level) can have
 
   // ---- Challenge levels ----
-  // Some levels are built with 1 or 2 more letters than their tier, as a
+  // Some levels are built with 1 or 2 more letters than they'd have, as a
   // surprise. Which levels is fixed by the level number (see challengeBump
   // below), so every player gets the same ones and the generator can add
-  // them to future packs too. The first MIN_INTO_TIER levels of each tier are
-  // always regular.
+  // them to future packs too. None before FROM_LEVEL, and the first
+  // MIN_INTO_TIER levels of each range are always regular.
   CHALLENGE: {
-    CHANCE: 0.1, // about 1 level in 10 after the start of a tier
-    MIN_INTO_TIER: 6, // levels at the start of each tier that are never challenges
+    CHANCE: 0.05, // about 1 level in 20 after the start of a range
+    FROM_LEVEL: 15, // levels 1-14 never are
+    MIN_INTO_TIER: 6, // levels at the start of each range that are never challenges
     TWO_UP_CHANCE: 0.35, // chance a challenge is +2 letters instead of +1
-    SEED: 15, // picked so every tier from 5 to 11 letters gets at least one
+    SEED: 15, // (changing it moves which levels are challenges: their puzzles would need building again)
   },
 
   // ---- Stars ----
@@ -191,6 +194,17 @@ export const CONFIG = {
   WIKTIONARY_URL: (word) => `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#English`,
 };
 
+/**
+ * A range's mix from percentages ({ 5: 30, 6: 70 }: 30% five-letter levels):
+ * the 20 counts for one block of 20 levels (each 5%), smallest first.
+ */
+function mix(percent) {
+  const out = [];
+  for (const [n, pct] of Object.entries(percent)) for (let i = 0; i < pct / 5; i++) out.push(+n);
+  if (out.length !== 20) throw new Error(`a mix must add up to 100%: ${JSON.stringify(percent)}`);
+  return out;
+}
+
 /** The schedule entry (tier) a level belongs to. */
 export function tierForLevel(level) {
   let tier = CONFIG.LETTER_SCHEDULE[0];
@@ -202,15 +216,33 @@ export function tierForLevel(level) {
 export function letterCountForLevel(level) {
   const tier = tierForLevel(level);
   if (!tier.mix) return tier.letters;
-  // Shuffle the mix once per block of mix.length levels (same result every time).
+  // Shuffle the mix once per block of mix.length levels (same result every
+  // time; each range and block shuffled differently).
   const size = tier.mix.length;
   const block = Math.floor((level - tier.fromLevel) / size);
-  const order = tier.mix.slice();
+  const start = tier.fromLevel + block * size;
+  // a range's last block, cut short by the next range: its counts in the
+  // same proportions (largest remainders), so the range keeps its percentages
+  const next = CONFIG.LETTER_SCHEDULE.find((s) => s.fromLevel > tier.fromLevel)?.fromLevel ?? Infinity;
+  const order = next - start < size ? apportion(tier.mix, next - start) : tier.mix.slice();
   for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(hash01(block * 31 + i, 4242) * (i + 1));
+    const j = Math.floor(hash01(block * 31 + i, 4242 + tier.fromLevel) * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
-  return order[(level - tier.fromLevel) % size];
+  return order[level - start];
+}
+
+/** `k` of a mix's counts, each count in proportion to how often it's in the mix (largest remainder). */
+function apportion(mixList, k) {
+  const counts = {};
+  for (const n of mixList) counts[n] = (counts[n] || 0) + 1;
+  const shares = Object.entries(counts).map(([n, c]) => {
+    const exact = (c * k) / mixList.length;
+    return { n: +n, take: Math.floor(exact), rest: exact - Math.floor(exact) };
+  });
+  let left = k - shares.reduce((a, s) => a + s.take, 0);
+  for (const s of [...shares].sort((a, b) => b.rest - a.rest || a.n - b.n)) if (left-- > 0) s.take++;
+  return shares.flatMap((s) => Array(s.take).fill(s.n));
 }
 
 /** Shortest word that counts in this puzzle = its shortest crossword answer (at least 3). */
@@ -262,16 +294,17 @@ export function starTiers(level) {
  */
 export function challengeBump(level) {
   const C = CONFIG.CHALLENGE;
-  // the tier this level belongs to (mixed tiers already vary, so no challenges there)
+  if (level < C.FROM_LEVEL) return 0;
   const tier = tierForLevel(level);
-  if (tier.mix) return 0;
   if (level - tier.fromLevel < C.MIN_INTO_TIER) return 0;
-  if (tier.letters >= CONFIG.MAX_LEVEL_LETTERS) return 0;
+  // on top of the letters the level would have (its range's mix), up to the most a level can have
+  const n = letterCountForLevel(level);
+  if (n >= CONFIG.MAX_LEVEL_LETTERS) return 0;
   // never two challenges in a row
   if (level > 1 && rollChallenge(level - 1)) return 0;
   if (!rollChallenge(level)) return 0;
   const bump = hash01(level, C.SEED + 1) < C.TWO_UP_CHANCE ? 2 : 1;
-  return Math.min(bump, CONFIG.MAX_LEVEL_LETTERS - tier.letters);
+  return Math.min(bump, CONFIG.MAX_LEVEL_LETTERS - n);
 }
 
 // Deterministic 0..1 number from a level number (no Math.random).

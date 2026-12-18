@@ -86,29 +86,31 @@ tools/                word list and level generators (Node/Python, not served)
 
 Letters in the circle by level (set in `js/config.js` → `LETTER_SCHEDULE`):
 
-| Levels   | Letters |
-| -------- | ------- |
-| 1–4      | 4       |
-| 5–14     | 5       |
-| 15–50    | 6       |
-| 51–100   | 7       |
-| 101–160  | 8       |
-| 161–230  | 9       |
-| 231–310  | 10      |
-| 311–400  | 11      |
-| 401–1500 | 12      |
+| Levels   | Letters (share of levels)                          |
+| -------- | -------------------------------------------------- |
+| 1–4      | 4                                                  |
+| 5–14     | 5                                                  |
+| 15–50    | 5 (30%), 6 (70%)                                   |
+| 51–100   | 5 (30%), 6 (40%), 7 (30%)                          |
+| 101–160  | 5 (20%), 6 (25%), 7 (35%), 8 (20%)                 |
+| 161–230  | 5 (10%), 6 (15%), 7 (25%), 8 (30%), 9 (20%)        |
+| 231–310  | 5 (5%), 6 (10%), 7 (15%), 8 (25%), 9 (25%), 10 (20%) |
+| 311–400  | 6 (5%), 7 (10%), 8 (15%), 9 (25%), 10 (25%), 11 (20%) |
+| 401–1500 | 7 (5%), 8 (10%), 9 (15%), 10 (25%), 11 (25%), 12 (20%) |
 
-All 1,500 are built (`pack-001.json` … `pack-030.json`, 50 each). No two levels
-share the same letters or the same word list.
+Each block of 20 levels has exactly that mix, in a shuffled order fixed by the
+level number. All 1,500 are built (`pack-001.json` … `pack-030.json`, 50 each).
+No two levels share the same letters or the same word list.
 
-Levels 401+ mix sizes so later levels stay fun (`mix` in `LETTER_SCHEDULE`);
-their 12-letter puzzles use the most common long words.
+**Challenge levels:** about 1 in 20 levels from 15 on (never in the first 6 of
+a range, never two in a row) has 1–2 more letters than it would, e.g. a
+7-letter puzzle where a 5 was due. They're marked with a small diamond once
+unlocked. Which levels they are is decided by `challengeBump()` in
+`js/config.js` from the level number alone.
 
-**Challenge levels:** about 1 in 10 levels (up to level 400) (never in the first 6 of a tier, never
-two in a row) has 1–2 more letters than its tier, e.g. a 7-letter puzzle among
-the 5-letter levels. They're marked with a small diamond once unlocked. Which
-levels they are is decided by `challengeBump()` in `js/config.js` from the level
-number alone, so the generator adds them to future packs automatically.
+**Changing the mix:** edit `LETTER_SCHEDULE` (or `CHALLENGE`), then
+`node tools/generate-levels.mjs --remix`: it rebuilds only the levels whose
+letter count changed. Scores and stars already earned on a level are kept.
 
 **Same for everyone:** each level's letters are stored already scrambled in the
 pack file and the wheel shows them in that order, so every player gets the same
