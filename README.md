@@ -38,6 +38,9 @@ python3 -m http.server
 
 ## Layout
 
+New to the code? Start with the comment at the top of `js/app.js`: how the
+pieces fit together. Each file opens with what it does.
+
 ```
 index.html            all screens (menu, play, scores, dictionary, options, name)
 css/style.css         flat styling; colors come from CSS variables
