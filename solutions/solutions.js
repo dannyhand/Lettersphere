@@ -1,5 +1,5 @@
 // Solutions viewer: every level unlocked, crossword shown solved.
-import { CONFIG, challengeBump } from '../js/config.js';
+import { CONFIG, challengeBump, letterCountForLevel } from '../js/config.js';
 import { Settings } from '../js/storage.js';
 import { applyTheme } from '../js/themes.js';
 import { Levels } from '../js/levels.js';
@@ -79,12 +79,15 @@ async function init() {
     const grid = document.createElement('div');
     grid.className = 'level-grid';
     for (let n = first; n <= last; n++) {
-      // challengeBump() is the same rule the generator used, so it marks the
-      // exact levels that are bigger than their tier.
-      const cls = challengeBump(n) ? 'lvl-tile challenge' : 'lvl-tile';
+      // challengeBump() and letterCountForLevel() are the rules the generator
+      // used, so each tile says its level's letters (ranges from 15 on are a
+      // mix) and marks the challenge levels, without loading the packs.
+      const bump = challengeBump(n);
+      const letters = letterCountForLevel(n) + bump;
       grid.insertAdjacentHTML(
         'beforeend',
-        `<button class="${cls}" data-level="${n}"><span class="num">${n}</span></button>`
+        `<button class="lvl-tile${bump ? ' challenge' : ''}" data-level="${n}" aria-label="Level ${n}, ${letters} letters">` +
+          `<span class="num">${n}</span><span class="lets">${letters}</span></button>`
       );
     }
     sec.appendChild(grid);

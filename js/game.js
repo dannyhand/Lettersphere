@@ -226,7 +226,7 @@ export class Game {
 
     // a fresh attempt at a level where rockets were used before: their letters
     // come back (each rocket counts as a hint again unless traded: settleCarry)
-    const carried = RocketLetters.get(this.key);
+    const carried = RocketLetters.get(this.key, level); // (not from an older puzzle of this level)
     if (carried && !saved) {
       const squares = new Set(level.words.flatMap((w) => Board.cellsOf(w)));
       const back = carried.cells.filter((k) => squares.has(k) && !this.state.hinted.includes(k));
@@ -791,7 +791,7 @@ export class Game {
   /** Why no rocket can be used here right now (a message), or null if one can. */
   rocketBlocked() {
     if (this.done || !this.level) return 'done';
-    if (RocketLetters.get(this.key)?.mega) return 'A Mega Rocket was already used on this level';
+    if (RocketLetters.get(this.key, this.level)?.mega) return 'A Mega Rocket was already used on this level';
     if (!this.rocketTargets().length) return "Every word's first letter is already showing";
     return null;
   }
@@ -818,7 +818,7 @@ export class Game {
     if (!Wallet.useRocket()) return false;
     this.idleMs = 0;
     const mega = Unlocks.perkOn('megaRockets');
-    const before = !!RocketLetters.get(this.key);
+    const before = !!RocketLetters.get(this.key, this.level);
     for (let i = targets.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [targets[i], targets[j]] = [targets[j], targets[i]];
@@ -834,7 +834,7 @@ export class Game {
       keys.push(t.first);
       covered += targets.filter((x) => x.first === t.first).length;
     }
-    RocketLetters.add(this.key, keys, mega);
+    RocketLetters.add(this.key, keys, mega, this.level);
     this.startClock(); // like a hint, it starts the clock
     this.state.hints++;
     this.state.rocketsUsed++;
@@ -881,7 +881,10 @@ export class Game {
     };
     const pick = (salt, from) => from[hash(salt) % from.length]; // one of `from`, the same for everyone
     const bulbs = [];
-    if (level.letters.length >= CONFIG.BULB_MIN_LETTERS && choices.length) {
+    const letters = level.letters.length;
+    const bulbSized =
+      letters >= CONFIG.BULB_MIN_LETTERS || (letters === 5 && (level.level ?? 0) >= CONFIG.BULB_5_FROM_LEVEL);
+    if (bulbSized && choices.length) {
       bulbs.push({ wi: pick('bulb', choices), id: String(key) });
     }
     if (level.words.length >= CONFIG.BULB2_MIN_WORDS) {

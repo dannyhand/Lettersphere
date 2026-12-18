@@ -71,6 +71,22 @@
       .sol .lvl-tile .num {
         font-size: 14px;
       }
+      /* the level's letter count, under its number */
+      .sol .lvl-tile .lets {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .sol .lvl-tile.sel .lets {
+        color: inherit;
+      }
+      /* (these tiles are small: the challenge diamond goes right in the corner) */
+      .sol .lvl-tile.challenge::after {
+        top: 3px;
+        right: 3px;
+        width: 6px;
+        height: 6px;
+      }
       .sol .lvl-tile.sel {
         background: var(--accent);
         color: var(--accent-text);
@@ -81,8 +97,8 @@
     <div class="sol">
       <h1>Lettersphere solutions</h1>
       <p class="muted small" style="text-align: center">
-        Tap a level to see it solved. Levels with a diamond are challenge levels, with 1–2 more letters than
-        their tier.
+        Tap a level to see it solved. The small number under each is its letters. Levels with a diamond are
+        challenge levels, with 1–2 more letters than they'd have.
       </p>
       <div class="sol-view card" id="view" hidden>
         <div class="sol-nav">

@@ -251,30 +251,51 @@ export const Stats = {
 };
 
 // ---------------- rocket letters ----------------
+/** Is every square in `cells` the first square of one of the level's words? */
+function onFirsts(cells, level) {
+  const firsts = new Set((level.words || []).map((w) => `${w.row},${w.col}`));
+  return cells.every((k) => firsts.has(k));
+}
+
 // What rockets have shown on each level, kept for good so a restart or a
 // replay brings the letters back: { [level key]: { cells: ['r,c', ...],
-// used: rockets launched there, mega: a Mega Rocket was one of them } }.
+// used: rockets launched there, mega: a Mega Rocket was one of them,
+// letters: the level's letters then } }.
 // After a Mega Rocket no more rockets can be used on that level.
+// A level can be rebuilt by an update (a new letter mix): a record from its
+// old puzzle doesn't count. `letters` tells; records from before it was kept
+// count only if every square is still a word's first square (all a rocket shows).
 export const RocketLetters = {
   /** Every level's record (damaged data reads as none). */
   all() {
     const v = Store.get('rocketLetters', {});
     return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   },
-  /** One level's { cells, used, mega }, or null if rockets showed nothing there. */
-  get(key) {
+  /**
+   * One level's { cells, used, mega }, or null if rockets showed nothing
+   * there, or only on an older puzzle of that level (`level`: the puzzle now).
+   */
+  get(key, level) {
     const r = this.all()[key];
     if (!r || typeof r !== 'object' || !Array.isArray(r.cells)) return null;
     const cells = r.cells.filter((k) => typeof k === 'string' && /^\d+,\d+$/.test(k));
     const used = Number.isInteger(r.used) && r.used > 0 ? r.used : 0;
     if (!cells.length || !used) return null;
+    if (level) {
+      if (typeof r.letters === 'string' ? r.letters !== level.letters : !onFirsts(cells, level)) return null;
+    }
     return { cells, used, mega: r.mega === true };
   },
-  /** A rocket launched on level `key`: the squares it showed are added, and one more rocket counted. */
-  add(key, cells, mega) {
+  /** A rocket launched on `level` (key `key`): the squares it showed are added, and one more rocket counted. */
+  add(key, cells, mega, level) {
     const all = this.all();
-    const r = this.get(key) || { cells: [], used: 0, mega: false };
-    all[key] = { cells: [...new Set([...r.cells, ...cells])], used: r.used + 1, mega: r.mega || !!mega };
+    const r = this.get(key, level) || { cells: [], used: 0, mega: false };
+    all[key] = {
+      cells: [...new Set([...r.cells, ...cells])],
+      used: r.used + 1,
+      mega: r.mega || !!mega,
+      letters: level.letters,
+    };
     Store.set('rocketLetters', all);
   },
 };
