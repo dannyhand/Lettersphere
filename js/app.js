@@ -1906,6 +1906,7 @@ function renderOptions() {
     : 'The background stays still; no win effects';
   $('opt-lefty').checked = Settings.get('leftHanded') === true;
   $('opt-big').checked = Settings.get('bigLetters') === true;
+  $('opt-nudges').checked = Settings.get('nudges') !== false;
   // Daily Puzzle reminder: Android app only
   $('opt-reminder-block').hidden = !Reminder.available;
   $('opt-reminder').checked = Reminder.on;
@@ -2227,6 +2228,10 @@ function applyLayout() {
   // (remembered in settings, so backups, cloud saves and Reset keep it)
   document.body.classList.toggle('help-new', Settings.get('helpSeen') !== true);
 }
+$('opt-nudges').addEventListener('change', (e) => {
+  Settings.set('nudges', e.target.checked); // (on unless switched off)
+  if (!e.target.checked) game.wheel.cancelGhost();
+});
 $('opt-big').addEventListener('change', (e) => {
   Settings.set('bigLetters', e.target.checked);
   applyLayout();

@@ -76,6 +76,16 @@ export const CONFIG = {
     DAILY_TIME: 4.55,
   },
 
+  // ---- Nudges ----
+  // Seconds on a level without a word landing on the board (bonus words don't
+  // count; hints and rockets start it over) before the wheel draws the start of
+  // a word as a see-through line, by letters on the wheel. Then again after the
+  // same time, for a different word. Free; Options → Nudges turns them off.
+  NUDGE: {
+    SECONDS: { 4: 20, 5: 35, 6: 50, 7: 60, 8: 70, 9: 70, 10: 80, 11: 80, 12: 90 },
+    LETTERS: 4, // drawn, but always at least one short of the whole word
+  },
+
   // ---- Bonus word points ----
   // Each new bonus word = 1 point. This many points = 1 free hint
   // (a free hint costs no stars).

@@ -9,6 +9,7 @@ import {
   showPoints,
 } from './config.js';
 import { Store, Settings } from './storage.js';
+import { Motion } from './motion.js';
 import { Native } from './native.js';
 import { isNameBlocked } from './name-filter.js';
 import { Dictionary } from './dictionary.js';
@@ -50,6 +51,11 @@ function dailyLabel(key) {
 export class Game {
   constructor(ui) {
     this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff), onAchievement }
+    // nudges: time on the level without a board word (see idleTick)
+    this.idleMs = 0;
+    this.idleLast = 0;
+    this.nudgedWord = this.nudgedStart = null;
+    setInterval(() => this.idleTick(), 500);
     this.board = new Board($('board'), document.querySelector('.board-area'));
     this.wheel = new LetterWheel($('wheel'), {
       onChange: (w) => this.preview(w),
@@ -115,6 +121,8 @@ export class Game {
     this.level = level;
     this.key = String(key);
     this.words = level.words.map((w) => w.word.toLowerCase());
+    this.idleMs = 0; // (nudges: a fresh wait on every level)
+    this.nudgedWord = this.nudgedStart = null;
     // Shortest answer sets the minimum: shorter words are "locked" (lock bubbles).
     this.minLen = minWordLength(level);
     this.renderLocks(lockedLengths(level));
@@ -273,6 +281,70 @@ export class Game {
   }
 
   /**
+   * Nudges: counts time on the level without a word landing on the board,
+   * only while the player can play (the level on screen, nothing over it, no
+   * swipe or typing under way). After CONFIG.NUDGE.SECONDS for the level's
+   * letters, the wheel draws the start of a word not found yet (see nudge).
+   */
+  idleTick() {
+    const now = performance.now();
+    const dt = Math.min(1000, now - (this.idleLast || now));
+    this.idleLast = now;
+    if (!this.level || this.done || this.held || !this.visible || document.hidden) return;
+    if (Settings.get('nudges') === false) return;
+    if (document.querySelector('.overlay:not([hidden])')) return;
+    if (this.wheel.path.length || this.wheel.ghosting) return;
+    this.idleMs += dt;
+    const S = CONFIG.NUDGE.SECONDS;
+    const n = this.level.letters.length;
+    const wait =
+      (S[n] ??
+        S[
+          Math.max(
+            ...Object.keys(S)
+              .map(Number)
+              .filter((k) => k <= n)
+          )
+        ] ??
+        60) * 1000;
+    if (this.idleMs >= wait) {
+      this.idleMs = 0;
+      this.nudge();
+    }
+  }
+
+  /**
+   * Draw the start of a word not found yet on the wheel: up to
+   * CONFIG.NUDGE.LETTERS letters, but never the whole word, and never letters
+   * that spell another word still to find (one fewer instead: "lied" draws LI,
+   * not LIE). Prefers a word whose start differs from the last nudge's, and
+   * at least two letters. Free (not a hint).
+   */
+  nudge() {
+    const left = this.words.filter((w, wi) => !this.state.found.includes(wi));
+    if (!left.length) return false;
+    const unfound = new Set(left);
+    const start = (w) => {
+      let n = Math.min(CONFIG.NUDGE.LETTERS, w.length - 1);
+      while (n > 1 && unfound.has(w.slice(0, n))) n--;
+      return w.slice(0, n);
+    };
+    const options = left.map((w) => ({ word: w, start: start(w) }));
+    // best first: a new start of 2+ letters, then any 2+ letters, then anything
+    const pool =
+      [
+        options.filter(
+          (o) => o.start.length > 1 && o.start !== this.nudgedStart && o.word !== this.nudgedWord
+        ),
+        options.filter((o) => o.start.length > 1),
+      ].find((p) => p.length) || options;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    this.nudgedWord = pick.word;
+    this.nudgedStart = pick.start;
+    return this.wheel.ghost(pick.start, { reduced: Motion.reduced });
+  }
+
+  /**
    * Keep the timer stopped while something sits over the level (Help), even
    * through switching apps and back; letting go starts it again if the level
    * is on screen.
@@ -284,6 +356,7 @@ export class Game {
   }
 
   pause() {
+    this.wheel.cancelGhost(); // (a nudge stops too: leaving, a win, Help...)
     if (!this.running) return;
     this.state.elapsedMs = this.elapsed();
     this.running = false;
@@ -498,6 +571,8 @@ export class Game {
   markFound(wi, animate = true, byHint = false) {
     if (this.state.found.includes(wi)) return;
     this.state.found.push(wi);
+    this.idleMs = 0; // a word on the board: the nudge wait starts over
+    if (this.words[wi] === this.nudgedWord) this.wheel.cancelGhost();
     this.board.showWord(wi, animate);
     const w = this.words[wi];
     Found.add(w);
@@ -661,6 +736,7 @@ export class Game {
     }
     const targets = this.rocketTargets();
     if (!Wallet.useRocket()) return false;
+    this.idleMs = 0;
     const mega = Unlocks.perkOn('megaRockets');
     const before = !!RocketLetters.get(this.key);
     for (let i = targets.length - 1; i > 0; i--) {
@@ -798,6 +874,7 @@ export class Game {
     const key = [...options][Math.floor(Math.random() * options.size)];
     this.startClock(); // using a hint counts as starting to play
 
+    this.idleMs = 0; // (a hint is doing something: the nudge wait starts over)
     if (Wallet.useFreeHint()) {
       this.state.freeHints++;
       Stats.bump('freeHintsUsed');

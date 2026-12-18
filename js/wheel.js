@@ -33,7 +33,12 @@ export class LetterWheel {
     this.svg.setAttribute('viewBox', '0 0 100 100');
     this.svg.classList.add('lines');
     this.line = document.createElementNS(SVG_NS, 'polyline');
-    this.svg.appendChild(this.line);
+    // a nudge's see-through line (ghost), under the player's own
+    this.ghostLine = document.createElementNS(SVG_NS, 'polyline');
+    this.ghostLine.classList.add('ghost');
+    this.svg.append(this.ghostLine, this.line);
+    this.ghostSeq = 0; // every nudge drawn gets a new number...
+    this.ghostRun = 0; // ...and this is the one being drawn now (0: none)
 
     el.addEventListener('pointerdown', (e) => this.down(e));
     el.addEventListener('pointermove', (e) => this.move(e));
@@ -45,6 +50,7 @@ export class LetterWheel {
 
   /** Show a new set of letters in the order given (the level file's order). */
   setLetters(letters) {
+    this.cancelGhost();
     this.activeId = null; // drop any swipe that was in progress
     this.letters = [...letters.toUpperCase()];
     this.order = this.letters.map((_, i) => i);
@@ -55,6 +61,7 @@ export class LetterWheel {
   /** Rearrange the letters randomly (local to this player only). */
   shuffle() {
     if (this.path.length) return;
+    this.cancelGhost();
     const prev = this.order.join(',');
     // a few tries so the letters visibly move
     for (let tries = 0; tries < 8 && this.order.join(',') === prev; tries++) {
@@ -128,6 +135,7 @@ export class LetterWheel {
 
   down(e) {
     if (this.activeId !== null) return; // ignore a second finger
+    this.cancelGhost();
     this.rect = this.el.getBoundingClientRect();
     const p = this.toLocal(e);
     const i = this.hit(p);
@@ -205,6 +213,7 @@ export class LetterWheel {
   /** Select a typed letter. Returns false if the wheel has no unused one. */
   typeLetter(ch) {
     if (this.activeId !== null) return true; // a swipe is in progress
+    this.cancelGhost();
     const up = ch.toUpperCase();
     const slot = this.order.find((i) => this.letters[i] === up && !this.path.includes(i));
     if (slot === undefined) return false;
@@ -249,6 +258,102 @@ export class LetterWheel {
     const pts = this.path.map((i) => this.positions[i]);
     if (this.pointer && this.activeId !== null) pts.push(this.pointer);
     this.line.setAttribute('points', pts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
+  }
+
+  // ---------- nudges ----------
+  // When the player is stuck (js/game.js), the start of a word is drawn on the
+  // wheel as a see-through line, letter by letter, twice, then it fades. Any
+  // touch, typing or shuffle stops it.
+
+  /** Draw `letters` (e.g. "PLAN") as a nudge. Returns false if the wheel can't spell them. */
+  ghost(letters, { reduced = false } = {}) {
+    this.cancelGhost();
+    const picks = [];
+    for (const ch of letters.toUpperCase()) {
+      const i = this.order.find((j) => this.letters[j] === ch && !picks.includes(j));
+      if (i === undefined) return false;
+      picks.push(i);
+    }
+    const run = ++this.ghostSeq;
+    this.ghostRun = run;
+    const STEP = 450; // ms from one letter to the next
+    const HOLD = 1300; // ms the whole drawing stays before fading
+    const FADE = 600; // (css: .lines.ghost-out)
+    const live = () => run === this.ghostRun;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const mark = (n) =>
+      this.nodes.forEach((node, i) => node.classList.toggle('ghost', picks.slice(0, n).includes(i)));
+    const points = (pts) =>
+      this.ghostLine.setAttribute('points', pts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
+    // one pass: the line grows from letter to letter (all at once with reduced motion)
+    const pass = () =>
+      new Promise((done) => {
+        this.svg.classList.remove('ghost-out');
+        this.el.classList.remove('ghost-out');
+        if (reduced || picks.length < 2) {
+          mark(picks.length);
+          points(picks.map((i) => this.positions[i]));
+          return done();
+        }
+        const start = performance.now();
+        const total = STEP * (picks.length - 1);
+        mark(1);
+        const frame = (now) => {
+          if (!live()) return done();
+          const t = Math.min(1, (now - start) / total);
+          const at = t * (picks.length - 1); // how far along, in letters
+          const k = Math.floor(at);
+          const pts = picks.slice(0, k + 1).map((i) => this.positions[i]);
+          if (k < picks.length - 1) {
+            const a = this.positions[picks[k]];
+            const b = this.positions[picks[k + 1]];
+            const f = at - k;
+            pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+          }
+          mark(k + 1);
+          points(pts);
+          if (t < 1) requestAnimationFrame(frame);
+          else done();
+        };
+        requestAnimationFrame(frame);
+      });
+    const fade = async () => {
+      this.svg.classList.add('ghost-out');
+      this.el.classList.add('ghost-out');
+      await wait(FADE);
+      if (live()) this.clearGhost();
+    };
+    (async () => {
+      for (let n = 0; n < 2 && live(); n++) {
+        await wait(n ? 400 : 0);
+        if (!live()) return;
+        await pass();
+        if (!live()) return;
+        await wait(HOLD);
+        if (!live()) return;
+        await fade();
+      }
+      if (live()) this.ghostRun = 0;
+    })();
+    return true;
+  }
+
+  get ghosting() {
+    return this.ghostRun !== 0;
+  }
+
+  /** Stop a nudge being drawn (the player's doing something). */
+  cancelGhost() {
+    if (!this.ghostRun) return;
+    this.ghostRun = 0; // the drawing sees it's no longer live and stops
+    this.clearGhost();
+  }
+
+  clearGhost() {
+    this.ghostLine.setAttribute('points', '');
+    this.nodes?.forEach((n) => n.classList.remove('ghost'));
+    this.svg.classList.remove('ghost-out');
+    this.el.classList.remove('ghost-out');
   }
 
   reset() {
