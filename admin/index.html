@@ -11,6 +11,12 @@
       Moderation page (not part of the game: no links to it, not in the app or the
       service worker's files). Talks to ../api/admin.php; see the top of that file
       for setting the password.
+
+      One file: the styles, then the markup (a sign-in card, then tabs: Players,
+      Rejected, Log, Events, Words, and a player's detail page), then the script.
+      Every request goes through call(action, body). Anything a player wrote
+      (names) or that came from the server is put in with esc() or textContent,
+      never as raw HTML.
     -->
     <style>
       :root {
@@ -686,6 +692,11 @@
           (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
         );
 
+      /**
+       * Ask api/admin.php to do `action` (with `body`'s fields). Resolves to the
+       * reply; throws with the server's message. Signed out: shows the sign-in.
+       * The X-Lettersphere-Admin header proves the request is from this page.
+       */
       async function call(action, body = {}) {
         const res = await fetch(API, {
           method: 'POST',
@@ -707,6 +718,7 @@
         return data;
       }
 
+      /** A message at the bottom for 2.6 s. */
       function toast(text) {
         const t = document.createElement('div');
         t.className = 'toast';
@@ -716,6 +728,7 @@
       }
 
       // ---------- times ----------
+      /** "5 min ago", "3 h ago", "2 d ago", or the date after a month. */
       function ago(iso) {
         const s = (Date.now() - new Date(iso)) / 1000;
         if (s < 60) return 'just now';
@@ -728,6 +741,7 @@
           year: 'numeric',
         });
       }
+      /** "Dec 18, 8:07 AM" (the moderator's own time zone). */
       const when = (iso) =>
         new Date(iso).toLocaleString(undefined, {
           month: 'short',
@@ -735,17 +749,20 @@
           hour: 'numeric',
           minute: '2-digit',
         });
+      /** A level's time: "1:05" or "1:02:09". */
       function clock(ms) {
         const s = Math.round(ms / 1000);
         return s >= 3600
           ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
           : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       }
+      // "Level 12" / "Daily 2026-12-18"; 1,234; "3 players"
       const levelName = (l) => (l.startsWith('daily-') ? `Daily ${l.slice(6)}` : `Level ${l}`);
       const n = (x) => Number(x).toLocaleString();
       const count = (x, word) => `${n(x)} ${word}${x === 1 ? '' : 's'}`;
 
       // ---------- sign in ----------
+      /** The sign-in card, with a note (why it's showing). */
       function showSignin(note) {
         $('app').hidden = true;
         $('signin').hidden = false;
@@ -770,6 +787,7 @@
         showSignin('Signed out.');
       });
 
+      /** On load: the sign-in card, or straight in if still signed in (or a note if no password is set yet). */
       async function boot() {
         try {
           const s = await call('status');
@@ -785,6 +803,7 @@
         }
       }
 
+      /** Signed in: the tabs, starting on Players. */
       function start() {
         $('signin').hidden = true;
         $('app').hidden = false;
@@ -809,6 +828,7 @@
       // ---------- players ----------
       let playersOff = 0;
       let query = '';
+      /** A player's row in a list: name, badges (hidden, renamed, rejected scores), stars, levels, last seen. */
       function playerLine(p) {
         return (
           `<button class="row" data-ref="${esc(p.ref)}"><b>${esc(p.name)}</b>` +
@@ -819,6 +839,7 @@
           `${count(p.scores, 'score')} · ${ago(p.seen)}</small></button>`
         );
       }
+      /** The Players list for the search box's text: `fresh` starts over, else "Show more" adds the next page. */
       async function loadPlayers(fresh) {
         if (fresh) playersOff = 0;
         try {
@@ -849,6 +870,7 @@
         `<small>${levelName(r.level)} · ${r.stars}★ in ${clock(r.timeMs)} · ${count(r.hints, 'hint')} · ${ago(r.t)}</small>` +
         `<small class="reason">${esc(r.reason)}</small>`;
       let rejectedOff = 0;
+      /** The Rejected list (fresh: from the top; else the next page). */
       async function loadRejected(fresh) {
         if (fresh) rejectedOff = 0;
         try {
@@ -878,6 +900,7 @@
 
       // ---------- log ----------
       let logOff = 0;
+      /** The Log list (fresh: from the top; else the next page). */
       async function loadLog(fresh) {
         if (fresh) logOff = 0;
         try {
@@ -954,6 +977,7 @@
         });
       const dates = (e) => (e.starts === e.ends ? day(e.starts) : `${day(e.starts)} – ${day(e.ends)}`);
 
+      /** The Events tab: the list, the icon and theme choices, and the server's date and time. */
       async function loadEvents() {
         try {
           const d = await call('events');
@@ -993,6 +1017,7 @@
         }
       }
 
+      /** The form's preview: how the popup will look in the game (icons shown as emoji here). */
       function preview() {
         const icon = $('ev-icon').value;
         $('ev-preview-icon').textContent = icon === 'none' ? '' : (ICON_LOOK[icon] || '').split(' ')[0];
@@ -1019,6 +1044,7 @@
         'ev-theme-choice',
       ].forEach((id) => $(id).addEventListener('input', preview));
 
+      /** Open the form for event e, or a new one (null), filled in. */
       function editEvent(e) {
         editing = e;
         $('event-form-title').textContent = e ? `Edit “${e.name}”` : 'New event';
@@ -1042,6 +1068,7 @@
         preview();
         $('ev-name').focus();
       }
+      /** Close the event form without saving. */
       function closeEventForm() {
         $('event-form').hidden = true;
         $('event-new').hidden = false;
@@ -1096,6 +1123,7 @@
       const picked = { remove: new Set(), add: new Set() }; // words selected in each list
       const LIST_NAME = { remove: 'Removed', add: 'Added' };
 
+      /** The Words tab: both lists from the server (selections of words no longer listed are dropped). */
       async function loadWords() {
         try {
           const d = await call('words');
@@ -1108,6 +1136,7 @@
         }
       }
 
+      /** Draw both lists as chips (filtered by the search box), with the counts and selection buttons. */
       function showWords() {
         const q = $('filter-words').value.trim().toLowerCase();
         const removedSet = new Set(wordLists.remove);
@@ -1290,6 +1319,7 @@
       });
       $('back').addEventListener('click', closePlayer);
 
+      /** Back from a player's page to the tab that was open (reloaded: it may have changed). */
       function closePlayer() {
         $('detail').hidden = true;
         $('lists').hidden = false;
@@ -1300,6 +1330,7 @@
         if (tab === 'log') loadLog(true);
       }
 
+      /** Open a player's page (`ref`: their hashed ID, as the lists give it). */
       async function openPlayer(ref) {
         current = ref;
         $('lists').hidden = true;
@@ -1313,6 +1344,10 @@
         }
       }
 
+      /**
+       * A table from column headings and rows of cells. The cells go in as
+       * HTML: anything from a player must already be escaped with esc().
+       */
       function table(head, rows) {
         if (!rows.length) return '<p class="muted">None.</p>';
         return (
@@ -1324,6 +1359,7 @@
         );
       }
 
+      /** Fill a player's page from the server's reply: facts, the actions, their scores, recent plays and rejected scores. */
       function showPlayer(d) {
         const p = d.player;
         const isDefault = p.name.trim().toLowerCase() === 'player';
@@ -1407,6 +1443,7 @@
         deletePlayer: 'Player deleted',
       };
 
+      /** Do one of the actions on player p (rename, hide, delete...) after asking (ASK), then say so (DONE). */
       async function act(action, p) {
         if (!confirm(ASK[action](p))) return;
         try {

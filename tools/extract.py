@@ -1,3 +1,10 @@
+# Step 1 of tools/build-wordlist.sh: read the Wiktionary extract (one JSON
+# entry per line, on stdin) and write one TSV line per entry (stdout):
+#   word  part-of-speech  senses  clean-senses  obsolete  archaic  offensive
+#   abbreviation  misspelling  form-of
+# (each count is how many of its senses carry that kind of label). A sense is
+# "clean" when it isn't obsolete, offensive, an abbreviation or a misspelling.
+# Only lowercase a-z words are kept. tools/filter.py decides what goes in the game.
 import sys, re, orjson
 ok = re.compile(r'^[a-z]+$')
 OBS = {'obsolete'}
@@ -13,6 +20,7 @@ for line in sys.stdin.buffer:
     if not ok.match(w): continue
     pos = d.get('pos','')
     senses = d.get('senses') or []
+    # c: senses that are obsolete, archaic, offensive, abbreviations, misspellings, "form of" another word
     n=len(senses); c=[0,0,0,0,0,0]; clean=0
     for s in senses:
         t=set(s.get('tags') or [])
