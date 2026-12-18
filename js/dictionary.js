@@ -1,11 +1,44 @@
 // The word list: every accepted word, split by length into data/words/words-NN.txt.
 // Gameplay only loads the lengths it needs (a 6-letter level loads 3-6 letter words).
 // The Dictionary page loads everything on demand.
+//
+// The moderation page's Words tab can take words out or add new ones; those
+// changes come from the server (Leaderboard.wordChanges(), set with
+// Dictionary.setChanges) and are kept here for offline play. They're applied
+// on top of the downloaded files, which each release replaces.
 import { CONFIG } from './config.js';
+import { Store } from './storage.js';
 
-const byLength = new Map(); // length -> Promise<string[]>
+const byLength = new Map(); // length -> Promise<string[]> (changes applied)
+const raw = new Map(); // length -> string[], as downloaded
 const sets = new Map(); // length -> Set<string>
 let merged = null;
+
+const WORD = /^[a-z]+$/;
+/** { remove: Set, add: Set } from a stored or downloaded { remove: [], add: [] }. */
+function readChanges(c) {
+  const list = (v) =>
+    Array.isArray(v)
+      ? v.filter(
+          (w) =>
+            typeof w === 'string' &&
+            WORD.test(w) &&
+            w.length >= CONFIG.MIN_WORD_LENGTH &&
+            w.length <= CONFIG.MAX_LETTERS
+        )
+      : [];
+  return { remove: new Set(list(c?.remove)), add: new Set(list(c?.add)) };
+}
+let changes = readChanges(Store.get('wordChanges', null));
+
+/** One length's words with the changes applied (sorted). */
+function applyChanges(n, list) {
+  const extra = [...changes.add].filter((w) => w.length === n && !changes.remove.has(w));
+  let out = changes.remove.size ? list.filter((w) => !changes.remove.has(w)) : list;
+  if (extra.length) out = [...new Set([...out, ...extra])].sort();
+  sets.set(n, new Set(out));
+  return out;
+}
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -22,8 +55,8 @@ function loadLength(n) {
       })
       .then((t) => {
         const list = t.split('\n').filter(Boolean);
-        sets.set(n, new Set(list));
-        return list;
+        raw.set(n, list);
+        return applyChanges(n, list);
       })
       .catch(() => {
         byLength.delete(n); // retry next time
@@ -36,6 +69,21 @@ function loadLength(n) {
 
 export const Dictionary = {
   base: '',
+
+  /**
+   * The server's changes to the word list ({ remove: [...], add: [...] }):
+   * kept for next time and applied to the lists already loaded.
+   */
+  setChanges(c) {
+    const next = readChanges(c);
+    const same = (a, b) => a.size === b.size && [...a].every((w) => b.has(w));
+    if (same(next.remove, changes.remove) && same(next.add, changes.add)) return false;
+    changes = next;
+    Store.set('wordChanges', { remove: [...next.remove], add: [...next.add] });
+    for (const [n, list] of raw) byLength.set(n, Promise.resolve(applyChanges(n, list)));
+    merged = null;
+    return true;
+  },
 
   /** True once every length up to maxLen is in memory. */
   ready(maxLen) {

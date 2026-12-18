@@ -30,6 +30,8 @@
 //        date) this player hasn't had yet (set up on the moderation page)
 //   { "action": "claim", "id": "1234567890", "event": 1 }  the game showed it
 //        (and gave the gift): it won't be sent to this player again
+//   { "action": "words", "id": "1234567890" } -> { "remove": [...], "add": [...] }
+//        the moderation page's changes to the word list (data/words/)
 //
 // One score per player per level: the first time a level is beaten it's added,
 // and a later win replaces it only if it's better. Order: most stars, then
@@ -110,7 +112,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 
 function db(string $dir): PDO
 {
@@ -323,6 +325,16 @@ function setUp(PDO $pdo): void
             player TEXT NOT NULL,      -- keyed hash of the player ID
             t INTEGER NOT NULL,
             PRIMARY KEY (event, player)
+        );
+        -- Word changes (the moderation page\'s Words tab): words taken out of
+        -- the game\'s word list, or added to it, on top of data/words/ (which
+        -- each release replaces; this stays)
+        -- (a word can be on both lists: then it\'s removed)
+        CREATE TABLE IF NOT EXISTS word_changes (
+            word TEXT NOT NULL,        -- lowercase a-z
+            change TEXT NOT NULL,      -- "remove" or "add"
+            t INTEGER NOT NULL,
+            PRIMARY KEY (word, change)
         );'
     );
     // the first event: Christmas 2026 (only into an empty list, so deleting it sticks)
@@ -638,6 +650,57 @@ function globalStats(PDO $pdo, int $now): array
     return ['periods' => $out, 'themes' => $themes, 'at' => gmdate('c', $now)];
 }
 
+// ---------- word changes ----------
+// The moderation page's Words tab takes words out of the game's word list or
+// adds new ones. They're kept in the database (word_changes), not in
+// data/words/, so installing a new release doesn't undo them; the game asks
+// for them ("words") and applies them to the lists it downloads. A word on
+// both lists is removed.
+const WORD_MIN = 3; // CONFIG.MIN_WORD_LENGTH
+const WORD_MAX = 12; // CONFIG.MAX_LETTERS
+
+/** ['remove' => [...], 'add' => [...]], each sorted. */
+function wordChanges(PDO $pdo): array
+{
+    $out = ['remove' => [], 'add' => []];
+    foreach ($pdo->query('SELECT word, change FROM word_changes ORDER BY word') as $r) $out[$r['change']][] = $r['word'];
+    return $out;
+}
+
+/** True if `word` is in the word list as released (data/words/words-NN.txt). */
+function stockWord(string $word): bool
+{
+    static $lists = [];
+    $n = strlen($word);
+    if (!isset($lists[$n])) {
+        $file = __DIR__ . sprintf('/../data/words/words-%02d.txt', $n);
+        $lists[$n] = array_flip(array_filter(explode("\n", (string) @file_get_contents($file)), 'strlen'));
+    }
+    return isset($lists[$n][$word]);
+}
+
+/**
+ * Where `word` is an answer on the board ("level 12", "Daily Puzzle 40"), or
+ * null: those can't be taken out of the word list (the puzzle would break).
+ */
+function answerAt(string $word): ?string
+{
+    static $at = null;
+    if ($at === null) {
+        $at = [];
+        $add = function ($words, string $where) use (&$at) {
+            foreach ((array) $words as $w) if (isset($w['word']) && !isset($at[$w['word']])) $at[$w['word']] = $where;
+        };
+        foreach (glob(__DIR__ . '/../data/levels/pack-*.json') ?: [] as $f) {
+            $pack = json_decode((string) file_get_contents($f), true);
+            foreach ($pack['levels'] ?? [] as $l) $add($l['words'] ?? [], 'level ' . ($l['level'] ?? '?'));
+        }
+        $daily = json_decode((string) @file_get_contents(__DIR__ . '/../data/daily/daily.json'), true);
+        foreach ($daily['puzzles'] ?? [] as $d) $add($d['words'] ?? [], 'Daily Puzzle ' . ($d['day'] ?? '?'));
+    }
+    return $at[$word] ?? null;
+}
+
 // ---------- events ----------
 // The corner icons an event's popup can have (drawn by the game, js/events.js)
 const EVENT_ICONS = ['holly', 'snowflake', 'star', 'heart', 'pumpkin', 'party', 'none'];
@@ -774,7 +837,7 @@ $level = (string) ($in['level'] ?? '');
 $isLevel = preg_match('/^[1-9]\d{0,3}$/', $level) && (int) $level <= MAX_LEVEL;
 $isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1]);
 $action = $in['action'] ?? '';
-if (!in_array($action, ['stars', 'global', 'events', 'claim'], true) && !$isLevel && !$isDaily) fail(400, 'Bad level.');
+if (!in_array($action, ['stars', 'global', 'events', 'claim', 'words'], true) && !$isLevel && !$isDaily) fail(400, 'Bad level.');
 // "day" (Today), "week" (This week) or "all" (All time, the default)
 $which = $in['period'] ?? 'all';
 if (!in_array($which, ['day', 'week', 'all'], true)) fail(400, 'Bad period.');
@@ -955,6 +1018,10 @@ try {
 
     if ($action === 'events') {
         reply(200, ['events' => activeEvents($pdo, $me, eventToday())]);
+    }
+
+    if ($action === 'words') {
+        reply(200, wordChanges($pdo)); // (the Words tab's changes to the word list)
     }
 
     if ($action === 'claim') {
