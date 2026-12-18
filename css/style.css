@@ -2674,6 +2674,16 @@ a.btn {
 .preview-bar .btn {
   min-height: 44px;
 }
+/* an event's free theme to pick (js/app.js renderThemes) */
+.voucher-note {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-2) 18%, var(--surface));
+  border: 2px solid color-mix(in srgb, var(--accent-2) 55%, transparent);
+  font-weight: 700;
+  font-size: 14px;
+}
 /* just a Back button (no token to spend): center it */
 .preview-bar .btn-pair:has(> .btn:only-child) {
   grid-template-columns: minmax(0, 50%);
@@ -3766,8 +3776,28 @@ body.help-new .stat-help svg {
   font-size: 18px;
   font-weight: 800;
 }
-.event-card #event-close {
+.event-card #event-close,
+.event-card #event-themes {
   align-self: stretch;
+}
+.event-extras {
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+}
+.event-extras li + li {
+  margin-top: 6px;
+}
+.event-extras small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-weight: 500;
 }
 /* the corner icons' own colours */
 .ev-holly .leaf {

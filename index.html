@@ -539,6 +539,8 @@
         <div class="page">
           <div class="card">
             <h3>Themes</h3>
+            <!-- an event's free theme of the player's choice, not picked yet -->
+            <p class="voucher-note" id="voucher-note" hidden></p>
             <!-- filled from js/themes.js, one group per mode -->
             <div id="theme-groups"></div>
           </div>
@@ -785,6 +787,9 @@
           <p class="event-message" id="event-message"></p>
           <button class="event-gift" id="event-gift" aria-label="Open your gift"></button>
           <p class="event-reward" id="event-reward" aria-live="polite"></p>
+          <!-- what else the event does (js/events.js) -->
+          <ul class="event-extras" id="event-extras" hidden></ul>
+          <button class="btn btn-primary" id="event-themes" hidden>Pick your free theme</button>
           <button class="btn" id="event-close">Close</button>
         </div>
       </div>

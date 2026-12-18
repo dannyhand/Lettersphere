@@ -306,6 +306,12 @@ the leaderboards as soon as it's saved (when online).
   
 - **Perks** (`PERKS` in `js/unlocks.js`, on the Special Tokens card with a lock
   and their cost until bought, then an on/off switch):
+  - **Theme Shuffle** (free for everyone, on until turned off): a different
+    theme every three levels (levels 1-3, 4-6, 7-9...), locked themes
+    included, and a different one each day for Daily Puzzles; every player gets
+    the same theme on the same level. Under it, Light, Semi-dark, Dark and Neon
+    choose the pool (all at first; High contrast and Monochrome are never in
+    it). `js/shuffle.js`. Players who bought it got their 2 tokens back.
   - **Double Free Hints** (3): every free hint earned (from bonus points or a
     light-bulb word) counts twice.
   - **Streak Shield** (2): one missed day doesn't end the Daily Puzzle streak;
@@ -320,13 +326,8 @@ the leaderboards as soon as it's saved (when online).
   - **Neon Everywhere** (2): the Neon themes' glow (filled cells, picked
     letters, the wheel and its lines, titles, the Play and hint buttons) on
     any theme, in that theme's own colours (`body.neon-everywhere`).
-  - **Theme Shuffle** (2): a different theme every three levels (levels 1-3,
-    4-6, 7-9...), locked themes included, and a different one each day for
-    Daily Puzzles; every player gets the same theme on the same level. Under it,
-    Light, Semi-dark, Dark and Neon choose the pool (all at first; High contrast
-    and Monochrome are never in it). `js/shuffle.js`.
 
-  24 themes + 16 for the perks = 40 tokens, so earning all of them leaves spares for now.
+  24 themes + 14 for the perks = 38 tokens, so earning all of them leaves spares for now.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).
@@ -707,6 +708,11 @@ database update itself.
   Deleting one stops it for everyone who hasn't (it's kept, marked deleted,
   with its claims). Deleting a player on the Players tab removes their claims.
   Adding, editing and deleting are on the Log tab. `js/events.js`.
+- **While it's on**, an event can also double the free hints earned (×4 with
+  Double Free Hints) and the rockets won on the board, and halve the price of
+  rockets and dud repairs, for every player (`js/boosts.js`). It can give a
+  theme for good, or a free theme of the player's choice (picked any time in
+  Themes & Perks); both are kept through token refunds and in backups.
 
 ## Keeping the databases safe (server)
 

@@ -23,6 +23,7 @@ import { Reminder } from './reminder.js';
 import { Achievements, ACHIEVEMENTS } from './achievements.js';
 import { helpHtml } from './help.js';
 import { Events } from './events.js';
+import { Boosts } from './boosts.js';
 
 /** "1 token", "3 tokens", "1,200 stars". */
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
@@ -608,7 +609,11 @@ function holdForPopups() {
 Events.init({
   toast,
   hold: () => holdForPopups(),
-  changed: () => game.level && game.updateWallet(),
+  changed: () => {
+    if (game.level) game.updateWallet();
+    if (document.querySelector('[data-screen="themes"].active')) renderThemes(); // (a theme given)
+  },
+  openThemes: () => go('themes'),
 });
 
 // ---------------- help ----------------
@@ -712,7 +717,7 @@ function showDud() {
   const box = $('win-dud');
   box.hidden = dudsLeft <= 0;
   if (box.hidden) return;
-  const price = CONFIG.ROCKET_REPAIR_PRICE;
+  const price = Boosts.repairPrice(); // (half during an event)
   const have = Wallet.get().freeHints;
   $('win-dud-text').textContent =
     dudsLeft > 1
@@ -720,17 +725,19 @@ function showDud() {
       : dudsAll > 1
         ? 'One rocket is still a dud'
         : 'Your rocket was a dud';
-  $('btn-repair').textContent = `Repair it for ${price} free hints`;
+  $('btn-repair').textContent =
+    `Repair it for ${price} free hints` + (price < CONFIG.ROCKET_REPAIR_PRICE ? ' (half price!)' : '');
   $('btn-repair').disabled = have < price;
   $('win-dud-have').textContent = `You have ${plural(have, 'free hint')}`;
 }
 $('btn-repair').addEventListener('click', () => {
-  if (dudsLeft <= 0 || !Wallet.repairRocket(CONFIG.ROCKET_REPAIR_PRICE)) return;
+  const n = Boosts.rocketsPerWin();
+  if (dudsLeft <= 0 || !Wallet.repairRocket(Boosts.repairPrice(), n)) return;
   dudsLeft--;
   Stats.bump('rocketsRepaired');
   Sound.play('tap');
   game.updateWallet();
-  toast('🚀 Rocket repaired!');
+  toast(n > 1 ? `🚀 Rocket repaired: ${n} rockets!` : '🚀 Rocket repaired!');
   showDud();
 });
 
@@ -743,7 +750,8 @@ $('btn-rocket').addEventListener('click', async () => {
     game.launchRocket();
     return;
   }
-  const price = CONFIG.ROCKET_PRICE;
+  const price = Boosts.rocketPrice(); // (half during an event)
+  const sale = price < CONFIG.ROCKET_PRICE ? ' (half price today!)' : '';
   const blocked = game.rocketBlocked();
   if (blocked) {
     if (blocked !== 'done') toast(blocked);
@@ -757,7 +765,7 @@ $('btn-rocket').addEventListener('click', async () => {
   }
   const ok = await confirmBox(
     'Buy a rocket?',
-    `Trade ${price} of your ${w.freeHints} free hints for a rocket. It shows the first letter of ${Unlocks.perkOn('megaRockets') ? 'every word' : 'half the words'}, and counts as a hint (one star).`,
+    `Trade ${price} of your ${w.freeHints} free hints for a rocket${sale}. It shows the first letter of ${Unlocks.perkOn('megaRockets') ? 'every word' : 'half the words'}, and counts as a hint (one star).`,
     'Buy'
   );
   if (!ok || game.done || !Wallet.buyRocket(price)) return;
@@ -1426,7 +1434,7 @@ function renderStats() {
       st.rocketsFound,
       `${wal.rockets} held` + (st.rocketsRepaired ? ` · ${st.rocketsRepaired} duds repaired` : ''),
     ],
-    ['Rockets bought', st.rocketsBought, `${CONFIG.ROCKET_PRICE} free hints each`],
+    ['Rockets bought', st.rocketsBought, 'with free hints'],
     ['Rockets used', st.rocketsUsed, ''],
     ['Mega Rockets used', st.megaRocketsUsed, 'with the perk on'],
     ['Tokens earned', Unlocks.earned(), `${Unlocks.tokens()} to spend`],
@@ -1877,6 +1885,11 @@ const LOCK_SVG =
 function renderThemes() {
   const current = shownTheme();
   renderTokens();
+  const vouchers = Unlocks.vouchers();
+  $('voucher-note').hidden = !vouchers || Unlocks.allUnlocked();
+  $('voucher-note').textContent =
+    `🎁 You have ${vouchers > 1 ? `${vouchers} free themes` : 'a free theme'} to pick! ` +
+    'Tap a locked theme to try it, then take it for free.';
   const groups = $('theme-groups');
   groups.innerHTML = '';
   for (const mode of MODES) {
@@ -2051,21 +2064,20 @@ function shuffleGroups() {
     input.addEventListener('change', async () => {
       const left = Shuffle.setGroup(g.id, input.checked);
       if (!left.length) {
-        // none left: the perk goes back, tokens and all (or keep the last group)
-        const cost = PERKS.themeShuffle.cost;
+        // none left: Theme Shuffle turns off (or keep the last group)
         const ok = await confirmBox(
           'Turn off Theme Shuffle?',
-          `With no groups picked, Theme Shuffle is turned off and its ${plural(cost, 'token')} come back to you.`,
-          'Refund'
+          'With no groups picked, Theme Shuffle is turned off. You can turn it back on here any time.',
+          'Turn off'
         );
         if (!ok) {
           Shuffle.setGroup(g.id, true);
           input.checked = true;
           return;
         }
-        Unlocks.refundPerk('themeShuffle');
-        Shuffle.resetGroups(); // all four again if it's bought again
-        toast(`Theme Shuffle refunded: ${plural(cost, 'token')} back`);
+        Unlocks.setPerk('themeShuffle', false);
+        Shuffle.resetGroups(); // all four groups again when it's turned back on
+        toast('Theme Shuffle turned off');
       }
       refreshTheme();
       renderThemes();
@@ -2113,7 +2125,10 @@ function previewBar(t) {
   const p = document.createElement('p');
   const tokens = Unlocks.tokens();
   const next = Unlocks.nextAt();
-  if (tokens > 0) {
+  const voucher = Unlocks.vouchers() > 0; // an event's free theme of the player's choice
+  if (voucher) {
+    p.textContent = `Trying ${t.name}. Take it as your free theme?`;
+  } else if (tokens > 0) {
     p.textContent = `Trying ${t.name}. Unlock it with a token? You have ${tokens.toLocaleString()}.`;
   } else {
     p.textContent =
@@ -2124,10 +2139,21 @@ function previewBar(t) {
   row.className = 'btn-pair';
   const back = document.createElement('button');
   back.className = 'btn';
-  back.textContent = tokens > 0 ? 'Not now' : 'Back';
+  back.textContent = tokens > 0 || voucher ? 'Not now' : 'Back';
   back.addEventListener('click', endPreview);
   row.appendChild(back);
-  if (tokens > 0) {
+  if (voucher) {
+    const go = document.createElement('button');
+    go.className = 'btn btn-primary';
+    go.textContent = 'Take it free';
+    go.addEventListener('click', () => {
+      if (!Unlocks.useVoucher(t.id)) return;
+      chooseTheme(t.id);
+      toast(`${t.name} is yours for good!`);
+      setTimeout(announceAchievements, 1500); // after that toast
+    });
+    row.appendChild(go);
+  } else if (tokens > 0) {
     const go = document.createElement('button');
     go.className = 'btn btn-primary';
     go.textContent = 'Unlock';
@@ -2566,6 +2592,7 @@ if (!('theme' in Store.get('settings', {}))) {
 // device, after importing a backup), and never start on a locked theme.
 Cloud.start(); // saves progress online after changes (Options → Cloud save)
 Reminder.start((day) => playDaily(day)); // Android: Daily Puzzle reminders
+const shuffleBack = Unlocks.freeShuffle(); // Theme Shuffle is free now: its tokens come back (once)
 const bootTokens = Unlocks.sync() && Unlocks.tokens();
 // achievements already deserved (e.g. the first run with achievements): earned quietly, not on the next win card
 Achievements.check();
@@ -2586,6 +2613,12 @@ if (bootTokens) {
           : 'Special token earned — spend it in Themes & Perks'
       ),
     1200
+  );
+}
+if (shuffleBack) {
+  setTimeout(
+    () => toast(`Theme Shuffle is free for everyone now: your ${shuffleBack} tokens are back`),
+    bootTokens ? 4500 : 1200
   );
 }
 playerId(); // make this device's player ID on first run

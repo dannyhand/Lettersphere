@@ -45,6 +45,7 @@ const SHELL = [
     'backgrounds-more',
     'bg-kit',
     'board',
+    'boosts',
     'config',
     'daily',
     'definitions',

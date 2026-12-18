@@ -45,7 +45,8 @@ export function helpHtml({ mega = false, lefty = false } = {}) {
   const C = CONFIG;
   const rocketReach = mega ? 'every word' : 'half the words';
   const firstTokens = C.TOKEN_LEVELS.slice(0, 5).join(', ');
-  const perkCost = Object.values(PERKS).reduce((a, p) => a + p.cost, 0);
+  const paid = Object.values(PERKS).filter((p) => !p.free);
+  const perkCost = paid.reduce((a, p) => a + p.cost, 0);
   const minRocketLen = Math.min(...C.ROCKETS.map((r) => r[0]));
 
   const body = {
@@ -143,8 +144,8 @@ export function helpHtml({ mega = false, lefty = false } = {}) {
       `The letters a rocket shows <b>stay on that level</b>, even after Restart or a replay. Each time you play it again they count as a hint again (a star per rocket), unless you trade <b>${C.ROCKET_CARRY_PRICE} free hints</b> per rocket when it starts.`,
       `Some levels have a rocket on a square of a long word (${minRocketLen} letters or more). Find that word yourself to win the rocket. Everyone gets the same rockets on the same squares.`,
       'On a replay, the rockets show again, and you win them when you beat the level.',
-      `But a replay’s rocket has a ${pct(C.ROCKET_DUD_CHANCE)} chance of being a <b>dud</b>. The win card offers to repair it for <b>${C.ROCKET_REPAIR_PRICE} free hints</b>.`,
-      `Out of rockets? Tap the button to trade <b>${C.ROCKET_PRICE} free hints</b> for one.`,
+      `But a replay’s rocket has a ${pct(C.ROCKET_DUD_CHANCE)} chance of being a <b>dud</b>. The win card offers to repair it for <b>${C.ROCKET_REPAIR_PRICE} free hints</b> (half during some events).`,
+      `Out of rockets? Tap the button to trade <b>${C.ROCKET_PRICE} free hints</b> for one (half during some events).`,
       `The <b>${PERKS.megaRockets.name}</b> perk makes every rocket show the first letter of every word. After one, that level takes no more rockets.`,
     ]),
 
@@ -158,9 +159,11 @@ export function helpHtml({ mega = false, lefty = false } = {}) {
 
     tokens: list([
       `You earn a <b>special token</b> for beating ${firstTokens}… levels, up to ${n(C.TOKEN_LEVELS.at(-1))} (${C.TOKEN_LEVELS.length} in all).`,
-      `Spend them in <b>Themes & Perks</b>: each extra theme costs 1, and perks cost ${Math.min(...Object.values(PERKS).map((p) => p.cost))}–${Math.max(...Object.values(PERKS).map((p) => p.cost))} (${perkCost} for all of them).`,
+      `Spend them in <b>Themes & Perks</b>: each extra theme costs 1, and perks cost ${Math.min(...paid.map((p) => p.cost))}–${Math.max(...paid.map((p) => p.cost))} (${perkCost} for all of them).`,
+      `<b>${PERKS.themeShuffle.name}</b> is free for everyone: a different theme every three levels, locked ones too. Choosing a theme turns it off.`,
       'You can try a locked theme before unlocking it. Perks you own can be switched on and off.',
-      '<b>Refund all tokens</b> gives everything back to spend again.',
+      '<b>Refund all tokens</b> gives everything back to spend again. Themes an event gave you stay yours.',
+      '<b>Events</b> sometimes double the free hints or rockets you earn, halve prices, or give a theme for good.',
     ]),
 
     more: list([

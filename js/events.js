@@ -9,10 +9,20 @@
 // what was added. The server is told too ("claim"), so another device with the
 // same player ID doesn't get it again; if that can't be sent, it's sent the
 // next time the server still lists the event.
+//
+// An event can also, while it's on, double the free hints and the board's
+// rockets players earn and halve the price of rockets and dud repairs (for
+// everyone, seen or not: js/boosts.js), and give a theme for good, or a free
+// theme of the player's choice (js/unlocks.js: kept through token refunds,
+// in backups and cloud saves). The themes are given with the gift.
 
 import { Store } from './storage.js';
 import { Wallet } from './progress.js';
 import { Leaderboard } from './leaderboard.js';
+import { Unlocks } from './unlocks.js';
+import { Boosts, BOOSTS } from './boosts.js';
+import { CONFIG } from './config.js';
+import { THEMES, PREMIUM } from './themes.js';
 
 const $ = (id) => document.getElementById(id);
 const RECHECK_MS = 30 * 60 * 1000; // coming back to the game: ask again after this long
@@ -76,7 +86,37 @@ function clean(e) {
     icon: e.icon in ICONS ? e.icon : 'none',
     freeHints: n(e.freeHints, 1000),
     rockets: n(e.rockets, 100),
+    theme: PREMIUM.includes(e.theme) ? e.theme : '',
+    themeChoice: e.themeChoice === true,
+    ends: typeof e.ends === 'string' && /^\d{4}-\d\d-\d\d$/.test(e.ends) ? e.ends : '',
+    ...Object.fromEntries(BOOSTS.map((k) => [k, e[k] === true])),
   };
+}
+
+/** "Saturday, December 26" for an event's last day. */
+const dayName = (ymd) =>
+  new Date(`${ymd}T12:00:00`).toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+
+/** What else an event does, as lines for its popup (HTML, from fixed words). */
+function extras(e) {
+  const out = [];
+  if (e.doubleHints) out.push('💡 Every free hint you earn counts double');
+  if (e.doubleRockets) out.push('🚀 Rockets you win on the board count double');
+  if (e.halfRockets) out.push(`🏷️ Rockets cost half: ${Math.floor(CONFIG.ROCKET_PRICE / 2)} free hints`);
+  if (e.halfRepairs)
+    out.push(`🔧 Dud repairs cost half: ${Math.floor(CONFIG.ROCKET_REPAIR_PRICE / 2)} free hints`);
+  const timed = out.length;
+  if (e.theme) {
+    const name = THEMES.find((t) => t.id === e.theme)?.name || e.theme;
+    out.push(`🎨 The <b>${name}</b> theme is yours for good`);
+  }
+  if (e.themeChoice) out.push('🎁 Pick any theme you like, free, for good');
+  if (timed && e.ends) out.push(`<small>Until the end of ${dayName(e.ends)}.</small>`);
+  return out;
 }
 
 const seen = () => {
@@ -93,11 +133,19 @@ let reached = false; // the last check got an answer from the server
 let checking = false;
 
 export const Events = {
-  /** Wire up the popup; `hooks`: toast(text), hold(on) (keep a level's timer stopped), changed() (the wallet changed). */
+  /**
+   * Wire up the popup; `hooks`: toast(text), hold(on) (keep a level's timer
+   * stopped), changed() (the wallet or themes changed), openThemes().
+   */
   init(h) {
     hooks = h;
     $('event-gift').addEventListener('click', () => this.openGift());
     $('event-close').addEventListener('click', () => this.close());
+    // a free theme of their choice: close, then Themes & Perks
+    $('event-themes').addEventListener('click', () => {
+      this.close();
+      hooks.openThemes?.();
+    });
     $('event-overlay').addEventListener('click', (e) => {
       if (e.target === $('event-overlay')) this.close();
     });
@@ -120,7 +168,9 @@ export const Events = {
     checking = true;
     lastCheck = Date.now();
     try {
-      const list = (await Leaderboard.events()).map(clean).filter(Boolean);
+      const data = await Leaderboard.events();
+      Boosts.set(data.boosts); // what's on for everyone (double hints, half prices...)
+      const list = data.events.map(clean).filter(Boolean);
       reached = true;
       const had = seen();
       for (const e of list) {
@@ -139,6 +189,8 @@ export const Events = {
   /** Give the gift and note the event as seen, before anything is shown. */
   give(e) {
     Wallet.gift(e.freeHints, e.rockets);
+    if (e.theme) Unlocks.giveTheme(e.theme);
+    if (e.themeChoice) Unlocks.addVoucher();
     Store.set('eventsSeen', [...seen(), e.id]);
     hooks.changed?.();
     Leaderboard.claimEvent(e.id);
@@ -159,6 +211,11 @@ export const Events = {
     $('event-gift').classList.remove('open');
     $('event-reward').textContent = reward ? 'Tap the gift to open it' : '';
     $('event-reward').classList.remove('got');
+    $('event-reward').hidden = !reward;
+    const more = extras(e);
+    $('event-extras').innerHTML = more.map((x) => `<li>${x}</li>`).join('');
+    $('event-extras').hidden = !more.length;
+    $('event-themes').hidden = !e.themeChoice || Unlocks.vouchers() < 1;
     $('event-overlay').hidden = false;
     hooks.hold?.(true);
     $('event-card').focus({ preventScroll: true }); // (the popup, so keys go to it; no ring on a button)

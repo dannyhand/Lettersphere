@@ -115,12 +115,15 @@ export const Wallet = {
     return true;
   },
 
-  /** Repair a dud rocket (a replay's win card): `price` free hints for a rocket. Returns false if not enough. */
-  repairRocket(price) {
+  /**
+   * Repair a dud rocket (a replay's win card): `price` free hints for `n`
+   * rockets (2 during a double rockets event). Returns false if not enough.
+   */
+  repairRocket(price, n = 1) {
     const w = this.get();
     if (w.freeHints < price) return false;
     w.freeHints -= price;
-    w.rockets += 1;
+    w.rockets += n;
     Store.set('wallet', w);
     return true;
   },
