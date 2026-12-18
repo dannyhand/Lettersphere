@@ -26,8 +26,11 @@
 //        time, up to 500 places
 //   { "action": "events", "id": "1234567890" }
 //     -> { "events": [{ "id": 1, "message": "...", "icon": "holly",
-//          "freeHints": 100, "rockets": 10 }] }  events on today (the server's
-//        date) this player hasn't had yet (set up on the moderation page)
+//          "freeHints": 100, "rockets": 10, "theme": "", "themeChoice": false,
+//          "doubleHints": false, ... }], "boosts": [{ "id", "endsIn", "doubleHints",
+//          "doubleRockets", "halfRockets", "halfRepairs" }] }  events on today (the
+//        server's date) this player hasn't had yet (set up on the moderation
+//        page), and what every event on today does to play (seconds left)
 //   { "action": "claim", "id": "1234567890", "event": 1 }  the game showed it
 //        (and gave the gift): it won't be sent to this player again
 //   { "action": "words", "id": "1234567890" } -> { "remove": [...], "add": [...] }
@@ -112,7 +115,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 12;
+const SCHEMA_VERSION = 13;
 
 function db(string $dir): PDO
 {
@@ -360,6 +363,12 @@ function setUp(PDO $pdo): void
         'play_days' => ['free_hints_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_bought' => 'INTEGER NOT NULL DEFAULT 0',
                         'rockets_used' => 'INTEGER NOT NULL DEFAULT 0',
                         'mega_rockets_used' => 'INTEGER NOT NULL DEFAULT 0'],
+        // Events (v13): while one is on, free hints and the board's rockets
+        // count double, and rockets and dud repairs cost half; a theme given
+        // for good, or a free theme of the player's choice
+        'events' => ['double_hints' => 'INTEGER NOT NULL DEFAULT 0', 'double_rockets' => 'INTEGER NOT NULL DEFAULT 0',
+                     'half_rockets' => 'INTEGER NOT NULL DEFAULT 0', 'half_repairs' => 'INTEGER NOT NULL DEFAULT 0',
+                     'theme' => "TEXT NOT NULL DEFAULT ''", 'theme_choice' => 'INTEGER NOT NULL DEFAULT 0'],
     ];
     foreach ($add as $table => $columns) {
         $have = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');
@@ -714,6 +723,20 @@ function eventToday(): string
     return date('Y-m-d');
 }
 
+// What an event does while it's on, besides its gift (the game: js/events.js)
+const EVENT_BOOSTS = ['doubleHints' => 'double_hints', 'doubleRockets' => 'double_rockets',
+                      'halfRockets' => 'half_rockets', 'halfRepairs' => 'half_repairs'];
+
+/** An event as the game gets it. */
+function gameEvent(array $e): array
+{
+    $out = ['id' => (int) $e['id'], 'message' => $e['message'], 'icon' => $e['icon'],
+        'freeHints' => (int) $e['free_hints'], 'rockets' => (int) $e['rockets'],
+        'theme' => (string) ($e['theme'] ?? ''), 'themeChoice' => !empty($e['theme_choice']), 'ends' => $e['ends']];
+    foreach (EVENT_BOOSTS as $key => $col) $out[$key] = !empty($e[$col]);
+    return $out;
+}
+
 /** Events on `today` that `player` (a hashed ID) hasn't had yet, as the game shows them. */
 function activeEvents(PDO $pdo, string $player, string $today): array
 {
@@ -721,8 +744,43 @@ function activeEvents(PDO $pdo, string $player, string $today): array
                           AND NOT EXISTS (SELECT 1 FROM event_claims c WHERE c.event = e.id AND c.player = ?)
                         ORDER BY e.starts, e.id');
     $q->execute([$today, $today, $player]);
-    return array_map(fn($e) => ['id' => (int) $e['id'], 'message' => $e['message'], 'icon' => $e['icon'],
-        'freeHints' => (int) $e['free_hints'], 'rockets' => (int) $e['rockets']], $q->fetchAll());
+    return array_map('gameEvent', $q->fetchAll());
+}
+
+/**
+ * Every event on today that changes play (double free hints or rockets, half
+ * prices), for everyone, seen or not: what it does and how many seconds it
+ * has left (to the end of its last day, on the server's clock).
+ */
+function eventBoosts(PDO $pdo, string $today): array
+{
+    $any = implode(' OR ', array_map(fn($c) => "$c = 1", EVENT_BOOSTS));
+    $q = $pdo->prepare("SELECT * FROM events WHERE deleted = 0 AND starts <= ? AND ends >= ? AND ($any)");
+    $q->execute([$today, $today]);
+    $out = [];
+    foreach ($q->fetchAll() as $e) {
+        $b = ['id' => (int) $e['id'], 'endsIn' => max(0, strtotime($e['ends'] . ' +1 day') - time())];
+        foreach (EVENT_BOOSTS as $key => $col) $b[$key] = !empty($e[$col]);
+        $out[] = $b;
+    }
+    return $out;
+}
+
+/** The extra themes (js/themes.js, premium: true) as id => name, in the game's order. */
+function premiumThemes(): array
+{
+    static $out = null;
+    if ($out !== null) return $out;
+    $js = (string) @file_get_contents(__DIR__ . '/../js/themes.js');
+    preg_match_all('/theme\(\s*\'([a-z0-9-]+)\',\s*([\'"])(.*?)\2/s', $js, $m, PREG_OFFSET_CAPTURE);
+    $out = [];
+    $n = count($m[0]);
+    for ($i = 0; $i < $n; $i++) {
+        $from = $m[0][$i][1];
+        $to = $i + 1 < $n ? $m[0][$i + 1][1] : strlen($js);
+        if (preg_match('/premium:\s*true/', substr($js, $from, $to - $from))) $out[$m[1][$i][0]] = $m[3][$i][0];
+    }
+    return $out;
 }
 
 /** CONFIG.STARS from js/config.js (the game's star rules), or null if it can't be read. */
@@ -1017,7 +1075,8 @@ try {
     }
 
     if ($action === 'events') {
-        reply(200, ['events' => activeEvents($pdo, $me, eventToday())]);
+        $today = eventToday();
+        reply(200, ['events' => activeEvents($pdo, $me, $today), 'boosts' => eventBoosts($pdo, $today)]);
     }
 
     if ($action === 'words') {

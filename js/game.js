@@ -19,6 +19,7 @@ import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
 import { Wallet, BonusSeen, Found, Stats, Bulbs, RocketLetters } from './progress.js';
 import { Unlocks } from './unlocks.js';
+import { Boosts } from './boosts.js';
 import { todayKey } from './daily.js';
 import { Achievements } from './achievements.js';
 
@@ -666,13 +667,14 @@ export class Game {
     this.rockets = this.rockets.filter((x) => x !== rk);
     this.board.setRockets(this.rockets.map((x) => x.cell));
     Bulbs.claim(rk.id);
-    Wallet.addRocket();
+    const n = Boosts.rocketsPerWin(); // (2 during a double rockets event)
+    Wallet.addRocket(n);
     this.state.rocketsFound++;
     Stats.bump('rocketsFound');
     this.updateWallet();
     restart($('btn-rocket'), 'bump');
     buzz('bonus');
-    this.ui.toast('🚀 Rocket found!');
+    this.ui.toast(n > 1 ? `🚀 Rocket found: ${n} rockets (event bonus)!` : '🚀 Rocket found!');
   }
 
   /**
@@ -1020,7 +1022,8 @@ export class Game {
     const earned = this.replay ? this.rockets.filter((rk) => rk.won).length : 0;
     let rocketDuds = 0;
     for (let i = 0; i < earned; i++) if (Math.random() < CONFIG.ROCKET_DUD_CHANCE) rocketDuds++;
-    const rocketsWon = earned - rocketDuds;
+    // each rocket that isn't a dud is worth 2 during a double rockets event
+    const rocketsWon = (earned - rocketDuds) * Boosts.rocketsPerWin();
     const rockets = {
       freeHintsFound: this.state.freeHintsFound,
       rocketsFound: this.state.rocketsFound + earned, // duds were found too

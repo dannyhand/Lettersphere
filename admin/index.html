@@ -284,6 +284,41 @@
         font: inherit;
         resize: vertical;
       }
+      .event-form fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 10px 12px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .event-form legend {
+        padding: 0 4px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .event-form label.check {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+      }
+      .event-form label.check input {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        flex: none;
+      }
+      .preview-extras {
+        margin: 2px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 13px;
+      }
+      .preview-extras:empty {
+        display: none;
+      }
       .preview-pop {
         position: relative;
         display: flex;
@@ -520,11 +555,37 @@
                   >Rockets <input id="ev-rockets" type="number" min="0" max="100" step="1" required
                 /></label>
               </div>
+              <fieldset>
+                <legend>While it's on (for every player)</legend>
+                <label class="check"
+                  ><input type="checkbox" id="ev-double-hints" /> Double free hints (bonus words and light
+                  bulbs; ×4 with the Double Free Hints perk)</label
+                >
+                <label class="check"
+                  ><input type="checkbox" id="ev-double-rockets" /> Double rockets from the board</label
+                >
+                <label class="check"><input type="checkbox" id="ev-half-rockets" /> Half-price rockets</label>
+                <label class="check"
+                  ><input type="checkbox" id="ev-half-repairs" /> Half-price dud repairs (replays)</label
+                >
+              </fieldset>
+              <fieldset>
+                <legend>Themes (kept for good)</legend>
+                <label
+                  >Unlock this theme for everyone who opens the game
+                  <select id="ev-theme"></select>
+                </label>
+                <label class="check"
+                  ><input type="checkbox" id="ev-theme-choice" /> A free theme of their choice (they pick it
+                  in Themes &amp; Perks, any time)</label
+                >
+              </fieldset>
               <div class="preview-pop" aria-label="Preview">
                 <span class="preview-icon" id="ev-preview-icon"></span>
                 <b id="ev-preview-message"></b>
                 <span class="preview-gift" id="ev-preview-gift">🎁</span>
                 <small id="ev-preview-reward"></small>
+                <ul class="preview-extras" id="ev-preview-extras"></ul>
               </div>
               <p class="muted" id="ev-claims" style="margin: 0"></p>
               <div class="actions">
@@ -854,6 +915,33 @@
       let events = [];
       let editing = null; // the event being edited (null: a new one)
       let serverToday = new Date().toISOString().slice(0, 10); // replaced by the server's
+      let themeNames = {}; // the extra themes: id -> name (from the server, which reads js/themes.js)
+      // what an event does besides its gift, in words
+      const EXTRAS = {
+        doubleHints: 'Double free hints',
+        doubleRockets: 'Double rockets from the board',
+        halfRockets: 'Half-price rockets',
+        halfRepairs: 'Half-price dud repairs',
+      };
+      const extras = (e) => [
+        ...Object.keys(EXTRAS)
+          .filter((k) => e[k])
+          .map((k) => EXTRAS[k]),
+        ...(e.theme ? [`Unlocks ${themeNames[e.theme] || e.theme}`] : []),
+        ...(e.themeChoice ? ['A free theme of their choice'] : []),
+      ];
+      const BOX = {
+        doubleHints: 'ev-double-hints',
+        doubleRockets: 'ev-double-rockets',
+        halfRockets: 'ev-half-rockets',
+        halfRepairs: 'ev-half-repairs',
+      };
+      /** The form's extras, as an event has them. */
+      const formExtras = () => ({
+        ...Object.fromEntries(Object.entries(BOX).map(([k, id]) => [k, $(id).checked])),
+        theme: $('ev-theme').value,
+        themeChoice: $('ev-theme-choice').checked,
+      });
       const reward = (e) =>
         [e.freeHints ? count(e.freeHints, 'free hint') : '', e.rockets ? count(e.rockets, 'rocket') : '']
           .filter(Boolean)
@@ -876,6 +964,12 @@
           $('ev-icon').innerHTML = d.icons
             .map((i) => `<option value="${esc(i)}">${esc(ICON_LOOK[i] || i)}</option>`)
             .join('');
+          themeNames = d.themes || {};
+          $('ev-theme').innerHTML =
+            '<option value="">None</option>' +
+            Object.entries(themeNames)
+              .map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`)
+              .join('');
           $('events').innerHTML = events.length
             ? events
                 .map((e) => {
@@ -887,6 +981,7 @@
                   return (
                     `<button class="row" data-event="${e.id}"><b>${esc(e.name)}</b>${badge}` +
                     `<small>${esc(dates(e))} · ${esc(ICON_LOOK[e.icon] || e.icon)} · ${esc(reward(e))}</small>` +
+                    (extras(e).length ? `<small>${esc(extras(e).join(' · '))}</small>` : '') +
                     `<small>“${esc(e.message)}” · given to ${count(e.claims, 'player')}</small></button>`
                   );
                 })
@@ -904,12 +999,25 @@
         $('ev-preview-message').textContent = $('ev-message').value.trim() || 'Your message';
         const r = reward({ freeHints: +$('ev-hints').value || 0, rockets: +$('ev-rockets').value || 0 });
         $('ev-preview-gift').hidden = r === 'no gift';
-        $('ev-preview-reward').textContent = r === 'no gift' ? 'No gift: just the message' : `The gift: ${r}`;
+        const more = extras(formExtras());
+        $('ev-preview-reward').textContent =
+          r !== 'no gift'
+            ? `The gift: ${r}`
+            : more.length
+              ? 'No free hints or rockets'
+              : 'No gift: just the message';
+        $('ev-preview-extras').innerHTML = more.map((x) => `<li>✨ ${esc(x)}</li>`).join('');
         $('ev-count').textContent = `(${$('ev-message').value.length}/200)`;
       }
-      ['ev-message', 'ev-icon', 'ev-hints', 'ev-rockets'].forEach((id) =>
-        $(id).addEventListener('input', preview)
-      );
+      [
+        'ev-message',
+        'ev-icon',
+        'ev-hints',
+        'ev-rockets',
+        'ev-theme',
+        ...Object.values(BOX),
+        'ev-theme-choice',
+      ].forEach((id) => $(id).addEventListener('input', preview));
 
       function editEvent(e) {
         editing = e;
@@ -921,6 +1029,9 @@
         $('ev-icon').value = e?.icon ?? 'none';
         $('ev-hints').value = e?.freeHints ?? 10;
         $('ev-rockets').value = e?.rockets ?? 0;
+        for (const [k, id] of Object.entries(BOX)) $(id).checked = !!e?.[k];
+        $('ev-theme').value = e?.theme ?? '';
+        $('ev-theme-choice').checked = !!e?.themeChoice;
         $('ev-delete').hidden = !e;
         $('ev-claims').textContent = e
           ? `Given to ${count(e.claims, 'player')} so far. Players who already had it won't get it again, even if you change it.`
@@ -954,6 +1065,7 @@
           icon: $('ev-icon').value,
           freeHints: parseInt($('ev-hints').value, 10),
           rockets: parseInt($('ev-rockets').value, 10),
+          ...formExtras(),
         };
         if (editing) event.id = editing.id;
         try {

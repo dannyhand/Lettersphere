@@ -30,7 +30,9 @@
 //   { "action": "events" }  -> every event, with how many players have had it,
 //        and the server's date, time and time zone (events go by those)
 //   { "action": "eventSave", "event": { "id"?: 1, "name", "starts", "ends",
-//        "message", "icon", "freeHints", "rockets" } }  (no id: a new event)
+//        "message", "icon", "freeHints", "rockets", "doubleHints", "doubleRockets",
+//        "halfRockets", "halfRepairs", "theme" (an extra theme's id, or ""),
+//        "themeChoice" } }  (no id: a new event)
 //   { "action": "eventDelete", "id": 1 }
 //   { "action": "words" }  -> the Words tab's changes: { "remove": [{ "word", "t" }], "add": [...] }
 //   { "action": "wordsChange", "change": "remove" | "add", "words": ["..."] }
@@ -354,8 +356,10 @@ try {
             'events' => array_map(fn($e) => ['id' => (int) $e['id'], 'name' => $e['name'], 'starts' => $e['starts'],
                 'ends' => $e['ends'], 'message' => $e['message'], 'icon' => $e['icon'],
                 'freeHints' => (int) $e['free_hints'], 'rockets' => (int) $e['rockets'], 'claims' => (int) $e['claims'],
-                'state' => $e['ends'] < $today ? 'ended' : ($e['starts'] > $today ? 'upcoming' : 'on')], $rows),
+                'state' => $e['ends'] < $today ? 'ended' : ($e['starts'] > $today ? 'upcoming' : 'on')]
+                + array_diff_key(gameEvent($e), ['id' => 0, 'message' => 0, 'icon' => 0, 'ends' => 0]), $rows),
             'icons' => EVENT_ICONS,
+            'themes' => premiumThemes(),
             'server' => ['today' => $today, 'time' => date('H:i'), 'zone' => date_default_timezone_get()],
             'limits' => ['message' => EVENT_MESSAGE_MAX, 'freeHints' => EVENT_HINTS_MAX, 'rockets' => EVENT_ROCKETS_MAX],
         ]);
@@ -382,18 +386,29 @@ try {
         if (!in_array($icon, EVENT_ICONS, true)) fail(400, 'Pick an icon.');
         if (!is_int($hints) || $hints < 0 || $hints > EVENT_HINTS_MAX) fail(400, 'Free hints: 0 to ' . EVENT_HINTS_MAX . '.');
         if (!is_int($rockets) || $rockets < 0 || $rockets > EVENT_ROCKETS_MAX) fail(400, 'Rockets: 0 to ' . EVENT_ROCKETS_MAX . '.');
-        $what = "$starts to $ends: $hints free hints, $rockets rockets";
+        $flags = [];
+        foreach (EVENT_BOOSTS as $key => $col) $flags[$col] = ($e[$key] ?? false) === true ? 1 : 0;
+        $theme = $e['theme'] ?? '';
+        if (!is_string($theme) || ($theme !== '' && !isset(premiumThemes()[$theme]))) fail(400, 'Pick a theme from the list.');
+        $flags['theme_choice'] = ($e['themeChoice'] ?? false) === true ? 1 : 0;
+        $what = "$starts to $ends: $hints free hints, $rockets rockets"
+            . implode('', array_map(fn($k) => $flags[EVENT_BOOSTS[$k]] ? ", $k" : '', array_keys(EVENT_BOOSTS)))
+            . ($theme !== '' ? ", theme $theme" : '') . ($flags['theme_choice'] ? ', a free theme of their choice' : '');
         $id = $e['id'] ?? null;
         if ($id === null) {
-            $pdo->prepare('INSERT INTO events (name, starts, ends, message, icon, free_hints, rockets, created)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([$name, $starts, $ends, $message, $icon, $hints, $rockets, $now]);
+            $pdo->prepare('INSERT INTO events (name, starts, ends, message, icon, free_hints, rockets, created, double_hints,
+                           double_rockets, half_rockets, half_repairs, theme, theme_choice) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$name, $starts, $ends, $message, $icon, $hints, $rockets, $now, $flags['double_hints'],
+                    $flags['double_rockets'], $flags['half_rockets'], $flags['half_repairs'], $theme, $flags['theme_choice']]);
             $id = (int) $pdo->lastInsertId();
             logAction($pdo, 'add event', null, $name, $what);
         } else {
             if (!is_int($id)) fail(400, 'Bad event.');
-            $q = $pdo->prepare('UPDATE events SET name = ?, starts = ?, ends = ?, message = ?, icon = ?, free_hints = ?, rockets = ?
+            $q = $pdo->prepare('UPDATE events SET name = ?, starts = ?, ends = ?, message = ?, icon = ?, free_hints = ?, rockets = ?,
+                                double_hints = ?, double_rockets = ?, half_rockets = ?, half_repairs = ?, theme = ?, theme_choice = ?
                                 WHERE id = ? AND deleted = 0');
-            $q->execute([$name, $starts, $ends, $message, $icon, $hints, $rockets, $id]);
+            $q->execute([$name, $starts, $ends, $message, $icon, $hints, $rockets, $flags['double_hints'], $flags['double_rockets'],
+                $flags['half_rockets'], $flags['half_repairs'], $theme, $flags['theme_choice'], $id]);
             if ($q->rowCount() === 0) fail(404, 'No such event (deleted?).');
             logAction($pdo, 'edit event', null, $name, $what);
         }

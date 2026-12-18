@@ -3,15 +3,19 @@
 // One token for completing each number of levels in CONFIG.TOKEN_LEVELS (3,
 // 5, 10, 15, 20, ... 1500: 69 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
-//   - perks (PERKS below), 1-3 tokens each
-// 24 themes + 14 for the perks = 38 tokens, so earning all leaves spares.
+//   - perks (PERKS below), 1-3 tokens each (Theme Shuffle is free for everyone)
+// 24 themes + 12 for the perks = 36 tokens, so earning all leaves spares.
 //
 // Saved under 'themeTokens' (its name from before perks) as
-//   { earned, unlocked: [theme ids], perks: [perk ids] }
+//   { earned, unlocked: [theme ids], perks: [perk ids], free: [theme ids], vouchers: n }
 // `earned` only ever goes up (a reset or a lost score doesn't take a token
 // back, and replaying after a reset doesn't pay twice); tokens left = earned
-// minus what was spent. It's part of backups (and can be edited there; fine).
-// A perk's on/off switch is a setting (PERKS[id].setting), on once bought.
+// minus what was spent. `free` are themes events gave (js/events.js), and
+// `vouchers` free themes of the player's choice an event gave and not yet
+// picked: neither costs tokens, so refunding tokens leaves them. It's all part
+// of backups and cloud saves (and can be edited there; fine).
+// A perk's on/off switch is a setting (PERKS[id].setting), on once bought
+// (Theme Shuffle's is on unless turned off).
 //
 // The Google Play build will also sell everything at once as one in-app
 // purchase: packOwned() is where that will plug in.
@@ -24,6 +28,7 @@ import { CONFIG } from './config.js';
 import { Store, Settings } from './storage.js';
 import { Scores } from './scores.js';
 import { PREMIUM } from './themes.js';
+import { Boosts } from './boosts.js';
 
 const DEBUG_TOKENS = 1000;
 
@@ -33,6 +38,17 @@ const DEBUG_TOKENS = 1000;
  * takes effect is noted.
  */
 export const PERKS = {
+  // js/shuffle.js (which theme when); js/app.js (shownTheme, the group switches).
+  // Free (`free`): everyone has it, and it's on until turned off, so players
+  // see the other themes (the locked ones too) and can try them.
+  themeShuffle: {
+    name: 'Theme Shuffle',
+    about:
+      'Free for everyone. A different theme every three levels, and each day for Daily Puzzles, locked themes included, so you can try them all. Choosing a theme turns it off.',
+    cost: 0,
+    free: true,
+    setting: 'themeShuffle',
+  },
   // js/game.js (Wallet: bonus points, light-bulb words)
   doubleHints: {
     name: 'Double Free Hints',
@@ -82,22 +98,18 @@ export const PERKS = {
     cost: 2,
     setting: 'neonEverywhere',
   },
-  // js/shuffle.js (which theme when); js/app.js (shownTheme, the group switches)
-  themeShuffle: {
-    name: 'Theme Shuffle',
-    about:
-      'A different theme every three levels, and each day for Daily Puzzles, locked themes included. Choosing a theme turns it off.',
-    cost: 2,
-    setting: 'themeShuffle',
-  },
 };
 
 function load() {
   const s = Store.get('themeTokens', {});
   const earned = Number.isInteger(s.earned) && s.earned > 0 ? s.earned : 0;
   const unlocked = Array.isArray(s.unlocked) ? s.unlocked.filter((id) => PREMIUM.includes(id)) : [];
-  const perks = Array.isArray(s.perks) ? s.perks.filter((id) => id in PERKS) : [];
-  return { earned, unlocked: [...new Set(unlocked)], perks: [...new Set(perks)] };
+  const perks = Array.isArray(s.perks) ? s.perks.filter((id) => id in PERKS && !PERKS[id].free) : [];
+  const free = Array.isArray(s.free) ? s.free.filter((id) => PREMIUM.includes(id)) : [];
+  const vouchers = Number.isInteger(s.vouchers) && s.vouchers > 0 ? s.vouchers : 0;
+  // (a theme given free isn't also counted as bought)
+  const bought = [...new Set(unlocked)].filter((id) => !free.includes(id));
+  return { earned, unlocked: bought, perks: [...new Set(perks)], free: [...new Set(free)], vouchers };
 }
 
 const cost = (perks) => perks.reduce((sum, id) => sum + PERKS[id].cost, 0);
@@ -125,6 +137,18 @@ export const Unlocks = {
     if (now <= s.earned) return 0;
     Store.set('themeTokens', { ...s, earned: now });
     return now - s.earned;
+  },
+
+  /**
+   * Theme Shuffle used to cost 2 tokens; it's free now. Takes it off the list
+   * of perks bought (so those tokens come back) once. Returns the tokens given
+   * back (0 if it wasn't bought), to tell the player.
+   */
+  freeShuffle() {
+    const raw = Store.get('themeTokens', {});
+    if (!Array.isArray(raw.perks) || !raw.perks.includes('themeShuffle')) return 0;
+    Store.set('themeTokens', { ...load() }); // (load() leaves free perks out)
+    return 2;
   },
 
   /** The Google Play in-app purchase (every theme and perk at once). Not sold yet. */
@@ -202,12 +226,47 @@ export const Unlocks = {
    * pack, never debug-mode ones.
    */
   ownedThemes() {
-    return this.packOwned() ? [...PREMIUM] : load().unlocked.filter((id) => PREMIUM.includes(id));
+    const s = load();
+    return this.packOwned() ? [...PREMIUM] : [...s.unlocked, ...s.free].filter((id) => PREMIUM.includes(id));
   },
 
   unlocked() {
-    const own = load().unlocked;
+    const s = load();
+    const own = [...s.unlocked, ...s.free];
     return this.debug ? [...new Set([...own, ...debugThemes()])] : own;
+  },
+
+  // ---------------- free themes (events) ----------------
+
+  /**
+   * An event's theme, for good. If a token was spent on it, that token comes
+   * back. Returns true if it's new (false: already given, or not an extra theme).
+   */
+  giveTheme(id) {
+    const s = load();
+    if (!PREMIUM.includes(id) || s.free.includes(id)) return false;
+    Store.set('themeTokens', { ...s, free: [...s.free, id], unlocked: s.unlocked.filter((t) => t !== id) });
+    return true;
+  },
+
+  /** Free themes of the player's choice still to pick. */
+  vouchers() {
+    return load().vouchers;
+  },
+
+  /** An event's free theme of the player's choice (picked later, in Themes & Perks). */
+  addVoucher(n = 1) {
+    const s = load();
+    Store.set('themeTokens', { ...s, vouchers: s.vouchers + n });
+  },
+
+  /** Pick a free theme with a voucher. Returns false if there's none (or it's already the player's). */
+  useVoucher(id) {
+    const s = load();
+    if (s.vouchers < 1 || !PREMIUM.includes(id) || s.free.includes(id) || s.unlocked.includes(id))
+      return false;
+    Store.set('themeTokens', { ...s, free: [...s.free, id], vouchers: s.vouchers - 1 });
+    return true;
   },
 
   /** Can this theme be used? (every theme that isn't one of the extra ones can) */
@@ -237,12 +296,13 @@ export const Unlocks = {
   /** Has the player got this perk (bought with tokens, in debug mode, or the pack)? */
   ownsPerk(id) {
     if (!(id in PERKS)) return false;
+    if (PERKS[id].free) return true;
     return this.packOwned() || load().perks.includes(id) || (this.debug && debugPerks().includes(id));
   },
 
   /** Spend PERKS[id].cost tokens on a perk. Returns false if not enough (or already owned). */
   buyPerk(id) {
-    if (!(id in PERKS) || this.ownsPerk(id) || this.tokens() < PERKS[id].cost) return false;
+    if (!(id in PERKS) || PERKS[id].free || this.ownsPerk(id) || this.tokens() < PERKS[id].cost) return false;
     if (this.debug) {
       Store.set('themeDebugPerks', [...debugPerks(), id]);
     } else {
@@ -255,7 +315,7 @@ export const Unlocks = {
 
   /** Give one perk back (its tokens return), e.g. Theme Shuffle with no groups left. */
   refundPerk(id) {
-    if (!this.ownsPerk(id) || this.packOwned()) return 0;
+    if (!this.ownsPerk(id) || this.packOwned() || PERKS[id].free) return 0;
     if (this.debug && debugPerks().includes(id)) {
       Store.set(
         'themeDebugPerks',
@@ -279,8 +339,11 @@ export const Unlocks = {
     if (id in PERKS) Settings.set(PERKS[id].setting, !!on);
   },
 
-  /** Free hints each earned free hint is worth (2 with Double Free Hints on). */
+  /**
+   * Free hints each earned free hint is worth: 2 with Double Free Hints on, 2
+   * during a double free hints event, 4 with both.
+   */
   hintsPerEarn() {
-    return this.perkOn('doubleHints') ? 2 : 1;
+    return (this.perkOn('doubleHints') ? 2 : 1) * Boosts.hintFactor();
   },
 };

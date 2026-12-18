@@ -129,15 +129,17 @@ export const Leaderboard = {
    * scores }, at }. Rejects when offline or unreachable.
    */
   /**
-   * Events on today (the server's date) this player hasn't had yet:
-   * [{ id, message, icon, freeHints, rockets }]. Rejects when offline or unreachable.
+   * { events, boosts }: the events on today (the server's date) this player
+   * hasn't had yet ([{ id, message, icon, freeHints, rockets, theme, ... }]),
+   * and what every event on today does to play (js/boosts.js). Rejects when
+   * offline or unreachable.
    */
   async events() {
     if (!this.enabled) throw new Error('off');
     if (navigator.onLine === false) throw new Error('offline');
     const data = await call({ action: 'events' });
     if (!Array.isArray(data.events)) throw new Error('bad reply');
-    return data.events;
+    return { events: data.events, boosts: Array.isArray(data.boosts) ? data.boosts : [] };
   },
 
   /**
