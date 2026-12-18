@@ -803,7 +803,7 @@ $('help-body').addEventListener(
     }
     // at the very bottom, the last section (it may be too short to reach the top)
     if (body.scrollTop + body.clientHeight >= body.scrollHeight - 2) {
-      current = body.lastElementChild?.id.replace('help-', '') ?? current;
+      current = [...body.querySelectorAll('.help-section')].at(-1)?.id.replace('help-', '') ?? current;
     }
     const on = $('help-jump').querySelector('.on')?.dataset.helpJump;
     if (on !== current) markHelpChip(current);

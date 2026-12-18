@@ -3537,6 +3537,16 @@ body.help-new .stat-help svg {
   box-shadow: var(--shadow-sm);
   scroll-margin-top: 4px;
 }
+.help-footer {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.help-footer a {
+  color: var(--accent);
+}
 .help-section h3 {
   margin: 0 0 8px;
   font-size: 19px;

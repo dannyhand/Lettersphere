@@ -186,5 +186,10 @@ export function helpHtml({ mega = false, lefty = false } = {}) {
       `<section class="help-section" id="help-${id}" aria-labelledby="help-h-${id}">` +
       `<h3 id="help-h-${id}">${title}</h3>${body[id]}</section>`
   ).join('');
-  return { jump, sections };
+  // a small note under the last card
+  const footer =
+    '<p class="help-footer">Lettersphere is a game by ' +
+    '<a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a><br>' +
+    'Danny sincerely hopes you enjoy it.</p>';
+  return { jump, sections: sections + footer };
 }
