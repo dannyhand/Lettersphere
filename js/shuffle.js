@@ -20,13 +20,15 @@
 import { THEMES } from './themes.js';
 import { Store, Settings } from './storage.js';
 import { Unlocks } from './unlocks.js';
+import { tr } from './i18n.js';
 
-export const SHUFFLE_GROUPS = [
-  { id: 'light', label: 'Light' },
-  { id: 'semi', label: 'Semi-dark' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'neon', label: 'Neon' },
-];
+// (labels: shuffle.group.<id> in js/i18n/en-US.js)
+export const SHUFFLE_GROUPS = ['light', 'semi', 'dark', 'neon'].map((id) => ({
+  id,
+  get label() {
+    return tr(`shuffle.group.${id}`);
+  },
+}));
 const ALL = SHUFFLE_GROUPS.map((g) => g.id);
 
 /** A theme's group for the shuffle (null: never shuffled in). */

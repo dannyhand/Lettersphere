@@ -1,3 +1,9 @@
+/* (the page's words are filled in by js/i18n.js as the game starts: until
+   then, show nothing rather than empty buttons) */
+html.text-wait body {
+  visibility: hidden;
+}
+
 /* Lettersphere — flat geometric styling. Colors come from js/themes.js as CSS variables.
 
    How it's put together:

@@ -49,6 +49,8 @@ const SHELL = [
     'config',
     'daily',
     'definitions',
+    'i18n',
+    'i18n/en-US', // the game's text (a translation would go here too)
     'dictionary',
     'game',
     'help',

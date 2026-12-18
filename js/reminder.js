@@ -9,6 +9,7 @@
 import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
 import { todayKey } from './daily.js';
+import { tr } from './i18n.js';
 
 const FIRST_ID = 4100; // notification ids 4100–4113
 const DAYS = 14;
@@ -82,10 +83,7 @@ export const Reminder = {
       list.push({
         id: FIRST_ID + i,
         title: 'Lettersphere',
-        body:
-          i === 0 && done.size
-            ? 'Your Daily Puzzle is waiting. Keep your streak going!'
-            : 'Today’s Daily Puzzle is ready.',
+        body: i === 0 && done.size ? tr('reminder.streak') : tr('reminder.ready'),
         schedule: { at, allowWhileIdle: true },
         extra: { daily: todayKey(at) },
       });

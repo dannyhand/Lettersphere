@@ -23,6 +23,7 @@ import { Unlocks } from './unlocks.js';
 import { Boosts, BOOSTS } from './boosts.js';
 import { CONFIG } from './config.js';
 import { THEMES, PREMIUM } from './themes.js';
+import { tr, countOf, language } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const RECHECK_MS = 30 * 60 * 1000; // coming back to the game: ask again after this long
@@ -66,14 +67,11 @@ const GIFT =
   // sparkles that come out when it opens
   '<g class="gift-spark"><path d="M32 4v7M21 9l3 5M43 9l-3 5M14 19l5 2M50 19l-5 2"/></g></svg>';
 
-/** "1 rocket", "10 rockets". */
-const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 /** "100 free hints and 10 rockets" (or just one of them). */
 function rewardText(e) {
-  const parts = [];
-  if (e.freeHints > 0) parts.push(plural(e.freeHints, 'free hint'));
-  if (e.rockets > 0) parts.push(plural(e.rockets, 'rocket'));
-  return parts.join(' and ');
+  const hints = e.freeHints > 0 ? countOf('count.freeHint', e.freeHints) : '';
+  const rockets = e.rockets > 0 ? countOf('count.rocket', e.rockets) : '';
+  return hints && rockets ? tr('event.both', { hints, rockets }) : hints || rockets;
 }
 
 /** A sane event from the server, or null. */
@@ -96,7 +94,7 @@ function clean(e) {
 
 /** "Saturday, December 26" for an event's last day. */
 const dayName = (ymd) =>
-  new Date(`${ymd}T12:00:00`).toLocaleDateString(undefined, {
+  new Date(`${ymd}T12:00:00`).toLocaleDateString(language(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -105,18 +103,17 @@ const dayName = (ymd) =>
 /** What else an event does, as lines for its popup (HTML, from fixed words). */
 function extras(e) {
   const out = [];
-  if (e.doubleHints) out.push('💡 Every free hint you earn counts double');
-  if (e.doubleRockets) out.push('🚀 Rockets you win on the board count double');
-  if (e.halfRockets) out.push(`🏷️ Rockets cost half: ${Math.floor(CONFIG.ROCKET_PRICE / 2)} free hints`);
-  if (e.halfRepairs)
-    out.push(`🔧 Dud repairs cost half: ${Math.floor(CONFIG.ROCKET_REPAIR_PRICE / 2)} free hints`);
+  if (e.doubleHints) out.push(tr('event.doubleHints'));
+  if (e.doubleRockets) out.push(tr('event.doubleRockets'));
+  if (e.halfRockets) out.push(tr('event.halfRockets', { n: Math.floor(CONFIG.ROCKET_PRICE / 2) }));
+  if (e.halfRepairs) out.push(tr('event.halfRepairs', { n: Math.floor(CONFIG.ROCKET_REPAIR_PRICE / 2) }));
   const timed = out.length;
   if (e.theme) {
     const name = THEMES.find((t) => t.id === e.theme)?.name || e.theme;
-    out.push(`🎨 The <b>${name}</b> theme is yours for good`);
+    out.push(tr('event.themeGiven', { name }));
   }
-  if (e.themeChoice) out.push('🎁 Pick any theme you like, free, for good');
-  if (timed && e.ends) out.push(`<small>Until the end of ${dayName(e.ends)}.</small>`);
+  if (e.themeChoice) out.push(tr('event.themeChoice'));
+  if (timed && e.ends) out.push(`<small>${tr('event.until', { day: dayName(e.ends) })}</small>`);
   return out;
 }
 
@@ -232,7 +229,7 @@ export const Events = {
     $('event-gift').innerHTML = GIFT;
     $('event-gift').hidden = !reward;
     $('event-gift').classList.remove('open');
-    $('event-reward').textContent = reward ? 'Tap the gift to open it' : '';
+    $('event-reward').textContent = reward ? tr('event.tapGift') : '';
     $('event-reward').classList.remove('got');
     $('event-reward').hidden = !reward;
     const more = extras(e);
@@ -249,7 +246,7 @@ export const Events = {
     if (!showing || opened) return;
     opened = true;
     $('event-gift').classList.add('open');
-    $('event-reward').textContent = `You got ${rewardText(showing)}!`;
+    $('event-reward').textContent = tr('event.got', { what: rewardText(showing) });
     $('event-reward').classList.add('got');
   },
 
@@ -257,7 +254,7 @@ export const Events = {
   close() {
     if (!showing) return;
     const e = showing;
-    if (!opened && rewardText(e)) hooks.toast?.(`🎁 ${rewardText(e)} added`);
+    if (!opened && rewardText(e)) hooks.toast?.(tr('event.added', { what: rewardText(e) }));
     showing = null;
     $('event-overlay').hidden = true;
     hooks.hold?.(false);

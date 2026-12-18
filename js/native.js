@@ -5,6 +5,8 @@
 // reached through Capacitor.Plugins (or registerPlugin) because the game has no
 // JS bundler. The native plugins are installed by .github/workflows/release.yml.
 
+import { tr } from './i18n.js';
+
 const Cap = window.Capacitor;
 
 /** A Capacitor plugin by name (e.g. 'Haptics'), or null in a browser. */
@@ -48,7 +50,7 @@ export const Native = {
       directory: 'CACHE',
       encoding: 'utf8',
     });
-    await share.share({ title: 'Lettersphere backup', files: [uri] });
+    await share.share({ title: tr('backup.shareTitle'), files: [uri] });
   },
 
   /** Run handler when the Android Back button/gesture is used. */

@@ -15,6 +15,7 @@ import { Daily } from './daily.js';
 import { Unlocks } from './unlocks.js';
 import { PREMIUM } from './themes.js';
 import { CONFIG } from './config.js';
+import { tr } from './i18n.js';
 
 // what each one measures, worked out once per check
 function facts() {
@@ -44,40 +45,46 @@ function facts() {
   };
 }
 
-// [id, name, what to do, icon, fact, how many]
+// [id, icon, fact, how many]. Each one's name is achv.<id> and what to do
+// achv.<id>.about in js/i18n/en-US.js.
 const LIST = [
-  ['first', 'First Steps', 'Beat your first level', 'flag', 'levels', 1],
-  ['levels10', 'Getting Going', 'Beat 10 levels', 'flag', 'levels', 10],
-  ['levels50', 'Half Century', 'Beat 50 levels', 'flag', 'levels', 50],
-  ['levels100', 'Centurion', 'Beat 100 levels', 'flag', 'levels', 100],
-  ['levels250', 'Word Wanderer', 'Beat 250 levels', 'flag', 'levels', 250],
-  ['levels500', 'Word Master', 'Beat 500 levels', 'flag', 'levels', 500],
-  ['levels1000', 'Lexicon Legend', 'Beat 1,000 levels', 'crown', 'levels', 1000],
-  ['perfect1', 'Perfect!', 'Get 12 stars on a puzzle', 'star', 'perfect', 1],
-  ['perfect25', 'Perfectionist', 'Get 12 stars on 25 puzzles', 'star', 'perfect', 25],
-  ['perfect100', 'Flawless', 'Get 12 stars on 100 puzzles', 'star', 'perfect', 100],
-  ['stars1000', 'Star Collector', 'Earn 1,000 stars', 'stars', 'stars', 1000],
-  ['stars5000', 'Star Hoarder', 'Earn 5,000 stars', 'stars', 'stars', 5000],
-  ['unaided10', 'Unaided', 'Beat 10 puzzles without a hint', 'nohint', 'unaided', 10],
-  ['unaided50', 'Self-Made', 'Beat 50 puzzles without a hint', 'nohint', 'unaided', 50],
-  ['daily1', 'Daily Habit', 'Finish a Daily Puzzle', 'calendar', 'dailies', 1],
-  ['streak7', 'Weekly Regular', 'Reach a 7-day Daily Puzzle streak', 'flame', 'streak', 7],
-  ['streak30', 'Devoted', 'Reach a 30-day Daily Puzzle streak', 'flame', 'streak', 30],
-  ['streak100', 'Unstoppable', 'Reach a 100-day Daily Puzzle streak', 'flame', 'streak', 100],
-  ['bonus100', 'Bonus Hunter', 'Find 100 bonus words', 'search', 'bonus', 100],
-  ['bonus1000', 'Bonus Hoarder', 'Find 1,000 bonus words', 'search', 'bonus', 1000],
-  ['sweep', 'Clean Sweep', 'Find every bonus word on a puzzle', 'sweep', 'sweep', 1],
-  ['words5000', 'Wordsmith', 'Find 5,000 words', 'book', 'words', 5000],
-  ['lightning', 'Lightning', 'Get 12 stars on a puzzle of 8 letters or more', 'bolt', 'lightning', 1],
-  ['marathon', 'Marathon', 'Beat a 12-letter level', 'mountain', 'marathon', 1],
-  ['themes5', 'Collector', 'Unlock 5 token themes', 'palette', 'themes', 5],
-  ['themesAll', 'Completionist', 'Unlock every token theme', 'palette', 'themes', PREMIUM.length],
+  ['first', 'flag', 'levels', 1],
+  ['levels10', 'flag', 'levels', 10],
+  ['levels50', 'flag', 'levels', 50],
+  ['levels100', 'flag', 'levels', 100],
+  ['levels250', 'flag', 'levels', 250],
+  ['levels500', 'flag', 'levels', 500],
+  ['levels1000', 'crown', 'levels', 1000],
+  ['perfect1', 'star', 'perfect', 1],
+  ['perfect25', 'star', 'perfect', 25],
+  ['perfect100', 'star', 'perfect', 100],
+  ['stars1000', 'stars', 'stars', 1000],
+  ['stars5000', 'stars', 'stars', 5000],
+  ['unaided10', 'nohint', 'unaided', 10],
+  ['unaided50', 'nohint', 'unaided', 50],
+  ['daily1', 'calendar', 'dailies', 1],
+  ['streak7', 'flame', 'streak', 7],
+  ['streak30', 'flame', 'streak', 30],
+  ['streak100', 'flame', 'streak', 100],
+  ['bonus100', 'search', 'bonus', 100],
+  ['bonus1000', 'search', 'bonus', 1000],
+  ['sweep', 'sweep', 'sweep', 1],
+  ['words5000', 'book', 'words', 5000],
+  ['lightning', 'bolt', 'lightning', 1],
+  ['marathon', 'mountain', 'marathon', 1],
+  ['themes5', 'palette', 'themes', 5],
+  ['themesAll', 'palette', 'themes', PREMIUM.length],
 ];
 
-export const ACHIEVEMENTS = LIST.map(([id, name, about, icon, fact, need]) => ({
+export const ACHIEVEMENTS = LIST.map(([id, icon, fact, need]) => ({
   id,
-  name,
-  about,
+  // (looked up when shown, so they follow the language)
+  get name() {
+    return tr(`achv.${id}`);
+  },
+  get about() {
+    return tr(`achv.${id}.about`);
+  },
   icon,
   fact,
   need,

@@ -74,9 +74,14 @@ import { Achievements, ACHIEVEMENTS } from './achievements.js';
 import { helpHtml } from './help.js';
 import { Events } from './events.js';
 import { Boosts } from './boosts.js';
+import { tr, applyI18n, language, num, countOf } from './i18n.js';
+
+// The page's own words (index.html) come from js/i18n/en-US.js: put them in
+// first, then show the page (hidden until now so it never shows without them).
+applyI18n();
+document.documentElement.classList.remove('text-wait');
 
 /** "1 token", "3 tokens", "1,200 stars". */
-const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
 /** The element with this id (short, as it's used everywhere). */
 const $ = (id) => document.getElementById(id);
@@ -132,7 +137,14 @@ function toast(msg) {
  * button is red (a warning) unless `calm`: then it's the theme's accent colour,
  * for a question that isn't about losing or spending anything.
  */
-function confirmBox(title, text, yes = 'Yes', alt = null, no = 'Cancel', { calm = false } = {}) {
+function confirmBox(
+  title,
+  text,
+  yes = tr('confirm.confirmYes'),
+  alt = null,
+  no = tr('confirm.confirmNo'),
+  { calm = false } = {}
+) {
   return new Promise((resolve) => {
     $('confirm-yes').classList.toggle('btn-danger', !calm);
     $('confirm-yes').classList.toggle('btn-primary', calm);
@@ -190,9 +202,9 @@ let playTicket = 0;
 async function okToLeave(n) {
   if (!game.isStarted() || game.level?.level === n) return true;
   return confirmBox(
-    'Change level?',
-    `You've started ${game.level.daily ? 'this puzzle' : `level ${game.level.level}`}. Your progress there will be saved and the timer paused.`,
-    'Change level'
+    tr('play.leaveTitle'),
+    game.level.daily ? tr('play.leaveDaily') : tr('play.leaveLevel', { n: game.level.level }),
+    tr('play.leaveYes')
   );
 }
 
@@ -204,12 +216,12 @@ async function playLevel(n, { ask = true } = {}) {
   try {
     level = await Levels.get(n);
   } catch {
-    toast("Couldn't load that level — check your connection");
+    toast(tr('play.loadFailed'));
     return;
   }
   if (ticket !== playTicket) return;
   if (!level) {
-    toast('More levels coming soon!');
+    toast(tr('play.moreSoon'));
     go('menu');
     return;
   }
@@ -229,7 +241,7 @@ async function playDaily(key = todayKey()) {
   try {
     puzzle = await Daily.getPuzzle(key);
   } catch {
-    toast("Couldn't load the puzzle — check your connection");
+    toast(tr('play.dailyLoadFailed'));
     return;
   }
   // Only today's puzzle, started today, counts toward the streak.
@@ -260,9 +272,9 @@ function updateNav(level = game.level) {
     // Next: only once this level has been beaten, and never past the last built level.
     $('btn-nextlvl').disabled = !isNum || n >= unlockedLevel() || n >= Levels.total();
   }
-  $('btn-prev').setAttribute('aria-label', day ? 'Previous day' : 'Previous level');
-  $('btn-nextlvl').setAttribute('aria-label', day ? 'Next day' : 'Next level');
-  $('next-hint').textContent = day ? 'Next day' : 'Next level';
+  $('btn-prev').setAttribute('aria-label', day ? tr('play.prevDay') : tr('play.btnPrev'));
+  $('btn-nextlvl').setAttribute('aria-label', day ? tr('play.nextDay') : tr('common.nextLevel'));
+  $('next-hint').textContent = day ? tr('play.nextDay') : tr('common.nextLevel');
   $('next-hint').hidden = true; // only shown after "View" on the win card
   // the calendar button and the tappable "Daily puzzle" title
   $('btn-calendar').hidden = !day;
@@ -281,11 +293,7 @@ $('btn-restart').addEventListener('click', async () => {
   if (!game.level) return;
   // A finished level (looking at it after "View") restarts without asking.
   if (game.isStarted() && !game.done) {
-    const ok = await confirmBox(
-      'Restart level?',
-      'Your found words, hints and timer for this level start over.',
-      'Restart'
-    );
+    const ok = await confirmBox(tr('play.restartTitle'), tr('play.restartText'), tr('play.restartYes'));
     if (!ok) return;
   }
   game.restart();
@@ -344,7 +352,7 @@ function renderCalendar() {
   const today = todayKey();
   const current = game.level?.daily;
   const [y, m] = calMonth.split('-').map(Number);
-  $('cal-month').textContent = new Date(y, m - 1, 1).toLocaleDateString('en-US', {
+  $('cal-month').textContent = new Date(y, m - 1, 1).toLocaleDateString(language(), {
     month: 'long',
     year: 'numeric',
   });
@@ -354,10 +362,11 @@ function renderCalendar() {
   const scores = Scores.all();
   const grid = $('cal-grid');
   grid.innerHTML = '';
-  for (const w of ['S', 'M', 'T', 'W', 'T', 'F', 'S']) {
+  // the weekdays' initials, Sunday first, in the game's language (Jan 1st 2023 was a Sunday)
+  for (let i = 0; i < 7; i++) {
     const h = document.createElement('span');
     h.className = 'cal-dow';
-    h.textContent = w;
+    h.textContent = new Date(2023, 0, 1 + i).toLocaleDateString(language(), { weekday: 'narrow' });
     grid.appendChild(h);
   }
   const startDow = new Date(y, m - 1, 1).getDay();
@@ -445,41 +454,49 @@ function unlockAfter(level) {
 function showWin({ level, entry, rank, prevBest, rocketsWon = 0, rocketDuds = 0 }) {
   const n = level.level;
   lastPlayed = n;
-  $('win-level').textContent = level.daily ? `Daily puzzle · ${level.daily}` : `Level ${n}`;
+  $('win-level').textContent = level.daily
+    ? tr('win.dailyTitle', { day: level.daily })
+    : tr('common.levelN', { n });
   $('win-time').textContent = formatTime(entry.timeMs);
-  $('win-hints').textContent = entry.freeHints ? `${entry.hints} +${entry.freeHints} free` : entry.hints;
+  $('win-hints').textContent = entry.freeHints
+    ? tr('win.hintsWithFree', { n: entry.hints, free: entry.freeHints })
+    : entry.hints;
   $('win-bonus').textContent = entry.bonus;
 
   // notes
   const notes = [];
-  if (prevBest != null && entry.stars > prevBest) notes.push(`New best for this level! (was ${prevBest})`);
-  if (entry.hints) notes.push(`−${entry.hints} star${entry.hints > 1 ? 's' : ''} for hints`);
+  if (prevBest != null && entry.stars > prevBest) notes.push(tr('win.newBest', { n: prevBest }));
+  if (entry.hints) notes.push(tr('win.hintStars', { n: entry.hints }));
   const ts = timeStars(level, entry.timeMs);
   if (ts < CONFIG.STARS.MAX) {
     const tiers = starTiers(level);
-    notes.push(`Finish under ${formatTime(tiers[CONFIG.STARS.MAX - ts - 1])} for ${ts + 1} time stars`);
+    notes.push(tr('win.finishUnder', { time: formatTime(tiers[CONFIG.STARS.MAX - ts - 1]), n: ts + 1 }));
   }
   const count = Scores.forLevel(game.key).length;
-  if (count > 1 && rank > 0) notes.push(`#${rank + 1} of ${count} on this level`);
+  if (count > 1 && rank > 0) notes.push(tr('win.rank', { rank: rank + 1, n: count }));
   if (level.daily && level.live) {
     const streak = Daily.streak();
-    notes.unshift(streak > 1 ? `${streak}-day streak!` : 'Daily streak started — come back tomorrow');
+    notes.unshift(streak > 1 ? tr('win.streak', { n: streak }) : tr('win.streakStarted'));
   } else if (level.daily) {
-    notes.unshift("An earlier day's puzzle — only today's counts toward your streak");
+    notes.unshift(tr('win.earlierDay'));
   }
   // a token earned with this level (never on a replay: it's earned once)
   // achievements just earned
   for (const a of Achievements.check().reverse())
-    notes.unshift(`Achievement: ${a.name}${a.name.endsWith('!') ? '' : '!'}`);
+    notes.unshift(
+      a.name.endsWith('!')
+        ? tr('win.achievementBang', { name: a.name })
+        : tr('win.achievement', { name: a.name })
+    );
   $('win-token').hidden = !tokenNote;
   $('win-token').classList.remove('spin');
   if (tokenNote) {
-    notes.unshift('Special token earned! Spend it in Themes & Perks');
+    notes.unshift(tr('win.tokenEarned'));
   }
   dudsLeft = dudsAll = rocketDuds;
   showDud();
   if (rocketsWon) {
-    notes.unshift(rocketsWon > 1 ? `🚀 ${rocketsWon} rockets won!` : '🚀 Rocket won!');
+    notes.unshift(tr('win.rocketsWon', { n: rocketsWon }));
     tokenNote = 0;
   }
   lastShare = shareText(level.daily ? `daily-${level.daily}` : String(n), entry);
@@ -491,13 +508,13 @@ function showWin({ level, entry, rank, prevBest, rocketsWon = 0, rocketDuds = 0 
     const next = daysBefore(level.daily, -1);
     $('btn-next').hidden = !isPlayable(next);
     $('btn-next').disabled = false;
-    $('btn-next').textContent = 'Next day';
+    $('btn-next').textContent = tr('play.nextDay');
     $('btn-next').dataset.day = next;
   } else {
     delete $('btn-next').dataset.day;
     $('btn-next').hidden = false;
     $('btn-next').disabled = !hasNext;
-    $('btn-next').textContent = hasNext ? 'Next level' : 'More levels coming soon';
+    $('btn-next').textContent = hasNext ? tr('common.nextLevel') : tr('win.moreSoon');
   }
 
   // stars: fill one by one, count up
@@ -537,9 +554,15 @@ function shareText(key, entry) {
   if (key.startsWith('daily-')) {
     const [, m, d] = key.slice(6).split('-').map(Number);
     const streak = Daily.streak();
-    title = `Lettersphere Daily ${m}/${d} · ★${entry.stars} · ${formatTime(entry.timeMs)}${streak > 1 ? ` · 🔥${streak}` : ''}`;
+    const date = new Date(2000, m - 1, d).toLocaleDateString(language(), {
+      month: 'numeric',
+      day: 'numeric',
+    });
+    title =
+      tr('win.shareDaily', { date, stars: entry.stars, time: formatTime(entry.timeMs) }) +
+      (streak > 1 ? tr('win.shareStreak', { n: streak }) : '');
   } else {
-    title = `Lettersphere #${key} · ★${entry.stars} · ${formatTime(entry.timeMs)}`;
+    title = tr('win.shareLevel', { n: key, stars: entry.stars, time: formatTime(entry.timeMs) });
   }
   return `${title}\n${SITE}`;
 }
@@ -548,9 +571,9 @@ function shareText(key, entry) {
 async function share(text) {
   try {
     const how = await Native.shareText(text);
-    if (how === 'copied') toast('Copied — paste it anywhere');
+    if (how === 'copied') toast(tr('share.copied'));
   } catch {
-    toast("Couldn't share");
+    toast(tr('share.failed'));
   }
 }
 $('btn-share-win').addEventListener('click', () => lastShare && share(lastShare));
@@ -577,7 +600,7 @@ $('btn-win-retry').addEventListener('click', () => {
 $('btn-win-view').addEventListener('click', () => {
   $('win-overlay').hidden = true;
   $('next-hint').hidden = $('btn-nextlvl').disabled;
-  toast('Tap a word to see what it means');
+  toast(tr('win.tapWord'));
 });
 
 // ---------------- definitions popup ----------------
@@ -604,19 +627,19 @@ async function showDefinitions(words, onOpen, onClose) {
     h.textContent = word;
     const body = document.createElement('div');
     body.className = 'def-body muted';
-    body.textContent = 'Looking up…';
+    body.textContent = tr('def.lookingUp');
     const more = document.createElement('a');
     more.href = CONFIG.WIKTIONARY_URL(word);
     more.target = '_blank';
     more.rel = 'noopener';
     more.className = 'dict-link';
-    more.textContent = 'More on Wiktionary ↗';
+    more.textContent = tr('def.more');
     item.append(h, body, more);
     list.appendChild(item);
     Definitions.get(word).then((defs) => {
       body.textContent = '';
       if (!defs) {
-        body.textContent = 'No definition here yet.';
+        body.textContent = tr('def.none');
         return;
       }
       for (const d of defs) {
@@ -826,15 +849,11 @@ function showDud() {
   const price = Boosts.repairPrice(); // (half during an event)
   const have = Wallet.get().freeHints;
   $('win-dud-text').textContent =
-    dudsLeft > 1
-      ? `${dudsLeft} of your rockets were duds`
-      : dudsAll > 1
-        ? 'One rocket is still a dud'
-        : 'Your rocket was a dud';
+    dudsLeft > 1 ? tr('dud.many', { n: dudsLeft }) : dudsAll > 1 ? tr('dud.oneLeft') : tr('dud.one');
   $('btn-repair').textContent =
-    `Repair it for ${price} free hints` + (price < CONFIG.ROCKET_REPAIR_PRICE ? ' (half price!)' : '');
+    tr('dud.repair', { n: price }) + (price < CONFIG.ROCKET_REPAIR_PRICE ? tr('dud.halfPrice') : '');
   $('btn-repair').disabled = have < price;
-  $('win-dud-have').textContent = `You have ${plural(have, 'free hint')}`;
+  $('win-dud-have').textContent = tr('dud.have', { hints: countOf('count.freeHint', have) });
 }
 $('btn-repair').addEventListener('click', () => {
   const n = Boosts.rocketsPerWin();
@@ -843,7 +862,7 @@ $('btn-repair').addEventListener('click', () => {
   Stats.bump('rocketsRepaired');
   Sound.play('tap');
   game.updateWallet();
-  toast(n > 1 ? `🚀 Rocket repaired: ${n} rockets!` : '🚀 Rocket repaired!');
+  toast(tr('dud.repaired', { n }));
   showDud();
 });
 
@@ -857,26 +876,28 @@ $('btn-rocket').addEventListener('click', async () => {
     return;
   }
   const price = Boosts.rocketPrice(); // (half during an event)
-  const sale = price < CONFIG.ROCKET_PRICE ? ' (half price today!)' : '';
+  const sale = price < CONFIG.ROCKET_PRICE ? tr('rocket.halfPriceToday') : '';
   const blocked = game.rocketBlocked();
   if (blocked) {
     if (blocked !== 'done') toast(blocked);
     return;
   }
   if (w.freeHints < price) {
-    toast(
-      `No rockets. Find one on the board, or trade ${price} free hints for one (you have ${w.freeHints})`
-    );
+    toast(tr('rocket.none', { price, have: w.freeHints }));
     return;
   }
   const ok = await confirmBox(
-    'Buy a rocket?',
-    `Trade ${price} of your ${w.freeHints} free hints for a rocket${sale}. It shows the first letter of ${Unlocks.perkOn('megaRockets') ? 'every word' : 'half the words'}, and counts as a hint (one star).`,
-    'Buy'
+    tr('rocket.buyTitle'),
+    tr(Unlocks.perkOn('megaRockets') ? 'rocket.buyTextMega' : 'rocket.buyText', {
+      price,
+      have: w.freeHints,
+      sale,
+    }),
+    tr('rocket.buyYes')
   );
   if (!ok || game.done || !Wallet.buyRocket(price)) return;
   game.rocketBought();
-  toast('🚀 Rocket ready — tap to launch it');
+  toast(tr('rocket.ready'));
 });
 
 /**
@@ -887,19 +908,18 @@ $('btn-rocket').addEventListener('click', async () => {
 async function askCarry(rockets) {
   const price = CONFIG.ROCKET_CARRY_PRICE * rockets;
   const have = Wallet.get().freeHints;
-  const what = rockets > 1 ? `${rockets} rockets` : 'a rocket';
-  const stars = rockets > 1 ? `${rockets} stars` : '1 star';
+  const n = rockets;
   if (have < price) {
     game.settleCarry(false);
-    toast(`🚀 Letters from ${what} are back: −${stars}`);
+    toast(tr('carry.back', { n }));
     return;
   }
   const ok = await confirmBox(
-    'Rocket letters are back',
-    `The first letters ${what} showed on this level are still here. They count as ${rockets > 1 ? 'hints' : 'a hint'}: −${stars}, unless you trade ${price} of your ${have} free hints.`,
-    `Trade ${price} free hints`,
+    tr('carry.title'),
+    tr('carry.text', { n, price, have }),
+    tr('carry.trade', { n: price }),
     null,
-    `Keep, −${stars}`
+    tr('carry.keep', { n })
   );
   game.settleCarry(ok === true);
 }
@@ -974,7 +994,7 @@ document.addEventListener('click', (e) => {
   if (act.dataset.action === 'play') {
     const n = currentLevel();
     if (Levels.total() && n > Levels.total()) {
-      toast('All levels complete — more coming soon!');
+      toast(tr('menu.allDoneToast'));
       go('levels');
       return;
     }
@@ -992,12 +1012,14 @@ function renderMenu() {
   }
   const n = currentLevel();
   const total = Levels.total();
-  $('menu-level-label').textContent = total && n > total ? 'All levels complete' : `Level ${n}`;
+  $('menu-level-label').textContent = total && n > total ? tr('menu.allDone') : tr('common.levelN', { n });
   const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
-  const shown = name && !isNameBlocked(name) ? name : 'Player';
-  $('menu-player-label').textContent = shown;
+  // (the saved default name is "Player" in every language: it's what the
+  // leaderboard knows; it shows here in the game's language)
+  const own = name && !isNameBlocked(name) && name.trim().toLowerCase() !== 'player';
+  $('menu-player-label').textContent = own ? name : tr('common.player');
   // no name of their own yet: the button pulses like the Help "?" until one is set
-  $('menu-player').classList.toggle('name-new', shown.trim().toLowerCase() === 'player');
+  $('menu-player').classList.toggle('name-new', !own);
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
   $('menu-tokens').querySelector('b').textContent =
     `${Unlocks.tokens().toLocaleString()}/${Unlocks.earned().toLocaleString()}`;
@@ -1006,11 +1028,11 @@ function renderMenu() {
     const streak = Daily.streak();
     const label = $('menu-daily-label');
     // short enough for one line in a half-width button: "Done ✓ · (flame) 5"
-    label.textContent = Daily.isDone() ? 'Done ✓' : 'New today';
+    label.textContent = Daily.isDone() ? tr('menu.dailyDone') : tr('menu.dailyNew');
     if (streak) {
       const s = document.createElement('span');
       s.className = 'streak';
-      s.title = `${streak}-day streak`;
+      s.title = tr('menu.streakTitle', { n: streak });
       s.innerHTML = flameSvg();
       s.append(String(streak));
       label.append(' · ', s);
@@ -1031,14 +1053,14 @@ $('name-form').addEventListener('submit', (e) => {
     .replace(/[\uD800-\uDBFF]$/, '') // not half an emoji at the 12th character
     .trim();
   if (isNameBlocked(name)) {
-    toast('Please choose a different name');
+    toast(tr('name.blocked'));
     $('name-input').select();
     return;
   }
   Store.set('playerName', name || 'Player');
   Leaderboard.rename(); // the new name on the leaderboards straight away (if online)
   $('name-input').blur();
-  toast('Name saved');
+  toast(tr('name.saved'));
   go('menu');
 });
 
@@ -1087,7 +1109,10 @@ function renderLevels() {
       grid.appendChild(b);
     }
     const possible = (last - first + 1) * CONFIG.STARS.MAX;
-    head.innerHTML = `<h3>${seg.mix ? `Mixed, ${Math.min(...seg.mix)}–${Math.max(...seg.mix)} letters` : `${seg.letters} letters`}</h3><span class="muted small">Levels ${first}–${last} · ${starSvg()} ${earned}/${possible}</span>`;
+    const title = seg.mix
+      ? tr('levels.mixed', { from: Math.min(...seg.mix), to: Math.max(...seg.mix) })
+      : tr('levels.letters', { n: seg.letters });
+    head.innerHTML = `<h3>${title}</h3><span class="muted small">${tr('levels.range', { from: first, to: last })} · ${starSvg()} ${earned}/${possible}</span>`;
     sec.append(head, grid);
     wrap.appendChild(sec);
   });
@@ -1108,7 +1133,7 @@ function tierChips(level) {
       .map(
         (t, i) => `<span class="tier"><b>${CONFIG.STARS.MAX - i}</b>${starSvg()} &lt;${formatTime(t)}</span>`
       )
-      .join('') + `<span class="tier"><b>1</b>${starSvg()} slower</span>`
+      .join('') + `<span class="tier"><b>1</b>${starSvg()} ${tr('scores.slower')}</span>`
   );
 }
 
@@ -1117,11 +1142,12 @@ function lbTable(rows) {
   const table = document.createElement('table');
   table.className = 'score-table';
   table.innerHTML =
-    '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Time</th><th>Hints</th><th>Date</th></tr></thead><tbody></tbody>';
+    `<thead><tr><th>#</th><th>${tr('lb.name')}</th><th>${tr('lb.stars')}</th><th>${tr('common.time')}</th>` +
+    `<th>${tr('lb.hints')}</th><th>${tr('lb.date')}</th></tr></thead><tbody></tbody>`;
   for (const r of rows) {
-    const tr = document.createElement('tr');
-    if (r.me) tr.className = 'me';
-    const date = new Date(r.date).toLocaleDateString(undefined, {
+    const row = document.createElement('tr');
+    if (r.me) row.className = 'me';
+    const date = new Date(r.date).toLocaleDateString(language(), {
       month: 'numeric',
       day: 'numeric',
       year: '2-digit',
@@ -1131,16 +1157,15 @@ function lbTable(rows) {
       td.textContent = v;
       if (ci === 1) td.className = 'name';
       if (ci === 2) td.className = 'stars-cell';
-      tr.appendChild(td);
+      row.appendChild(td);
     });
-    table.tBodies[0].appendChild(tr);
+    table.tBodies[0].appendChild(row);
   }
   return table;
 }
 
 // ---------------- Scores: Today / This week / All time ----------------
 let scoresPeriod = 'all';
-const PERIOD_WORDS = { day: ' today', week: ' this week', all: '' };
 /** When the period started (ms): today 00:00 UTC, or Monday 00:00 UTC. */
 function periodStart(period) {
   if (period === 'all') return 0;
@@ -1178,7 +1203,8 @@ $('scores-period').addEventListener('click', (e) => {
  */
 async function showLeaderboard(box, key, allLocal, period = 'all') {
   const local = inPeriod(allLocal, period);
-  const when = PERIOD_WORDS[period];
+  // (sentences that change with the period have a key per period: lb.notPlayed.week, ...)
+  const per = (key, vars) => tr(`${key}.${period}`, vars);
   // small builders: a heading line and a grey note
   const label = (text) => {
     const p = document.createElement('p');
@@ -1195,41 +1221,31 @@ async function showLeaderboard(box, key, allLocal, period = 'all') {
   // this device's best, shaped like a leaderboard row
   const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
   const localRows = local.slice(0, 1).map((s) => ({
-    name: name && !isNameBlocked(name) ? name : 'Player',
+    name: name && !isNameBlocked(name) ? name : tr('common.player'),
     stars: s.stars,
     timeMs: s.timeMs,
     hints: (s.hints || 0) + (s.freeHints || 0), // free ones too, as on the leaderboard
     date: s.date,
     me: true,
   }));
-  box.replaceChildren(note('Loading the leaderboard…'));
+  box.replaceChildren(note(tr('lb.loading')));
   let data;
   try {
     data = await Leaderboard.top(key, period);
   } catch {
     box.replaceChildren(
-      label('Your score'),
-      localRows.length
-        ? lbTable(localRows)
-        : note(period === 'all' ? 'Not beaten yet.' : `Not played${when}.`),
-      note(
-        Leaderboard.enabled
-          ? "Can't reach the leaderboard right now — these are this device's scores."
-          : "These are this device's scores."
-      )
+      label(tr('lb.yourScore')),
+      localRows.length ? lbTable(localRows) : note(per('lb.notPlayed')),
+      note(Leaderboard.enabled ? tr('lb.offlineScores') : tr('lb.deviceScores'))
     );
     return;
   }
-  const parts = [label(`Top 25${when} · ${data.players} player${data.players === 1 ? '' : 's'}`)];
-  parts.push(data.top.length ? lbTable(data.top) : note(`No online scores${when || ''} yet — be the first!`));
-  parts.push(label('Your score'));
+  const parts = [label(per('lb.top25', { n: data.players }))];
+  parts.push(data.top.length ? lbTable(data.top) : note(per('lb.noScores')));
+  parts.push(label(tr('lb.yourScore')));
   if (data.mine.length) parts.push(lbTable(data.mine));
-  else if (!localRows.length) parts.push(note(period === 'all' ? 'Not beaten yet.' : `Not played${when}.`));
-  else
-    parts.push(
-      lbTable(localRows),
-      note('Not on the leaderboard yet: scores are sent when you finish a level online.')
-    );
+  else if (!localRows.length) parts.push(note(per('lb.notPlayed')));
+  else parts.push(lbTable(localRows), note(tr('lb.notListed')));
   box.replaceChildren(...parts);
 }
 
@@ -1238,16 +1254,16 @@ const STARS_MAX = 500; // places the star totals go down to
 /** Rows for the star totals table: rank, name, stars, highest level. */
 function starRows(tbody, rows) {
   for (const r of rows) {
-    const tr = document.createElement('tr');
-    if (r.me) tr.className = 'me';
+    const row = document.createElement('tr');
+    if (r.me) row.className = 'me';
     [r.rank ?? '', r.name, r.stars, r.highest || '–'].forEach((v, ci) => {
       const td = document.createElement('td');
       td.textContent = v;
       if (ci === 1) td.className = 'name';
       if (ci === 2) td.className = 'stars-cell';
-      tr.appendChild(td);
+      row.appendChild(td);
     });
-    tbody.appendChild(tr);
+    tbody.appendChild(row);
   }
 }
 
@@ -1256,7 +1272,8 @@ function starTable(rows) {
   const table = document.createElement('table');
   table.className = 'score-table';
   table.innerHTML =
-    '<thead><tr><th>#</th><th>Name</th><th>Stars</th><th>Level</th></tr></thead><tbody></tbody>';
+    `<thead><tr><th>#</th><th>${tr('lb.name')}</th><th>${tr('lb.stars')}</th><th>${tr('lb.level')}</th></tr></thead>` +
+    '<tbody></tbody>';
   starRows(table.tBodies[0], rows);
   return table;
 }
@@ -1271,7 +1288,7 @@ function starsCard(chevron) {
   card.className = 'card score-card stars-card';
   const head = document.createElement('button');
   head.className = 'score-head';
-  head.innerHTML = `<span class="lvl">Stars</span><span class="head-stars">${starSvg()}<b></b></span><span class="best"></span>${chevron}`;
+  head.innerHTML = `<span class="lvl">${tr('lb.stars')}</span><span class="head-stars">${starSvg()}<b></b></span><span class="best"></span>${chevron}`;
   head.querySelector('b').textContent = Scores.totalStars().toLocaleString();
   const body = document.createElement('div');
   body.className = 'score-body';
@@ -1296,7 +1313,7 @@ function starsCard(chevron) {
   // this device's own row, for when the leaderboard can't be reached or doesn't list the player yet
   const localRow = (period) => [
     {
-      name: name && !isNameBlocked(name) ? name : 'Player',
+      name: name && !isNameBlocked(name) ? name : tr('common.player'),
       stars: localStarsIn(period),
       highest: Scores.highestLevel(),
       me: true,
@@ -1308,40 +1325,28 @@ function starsCard(chevron) {
   async function load() {
     const ticket = ++opened;
     const period = scoresPeriod;
-    const when = PERIOD_WORDS[period];
-    box.replaceChildren(note('Loading the leaderboard…'));
+    const per = (key, vars) => tr(`${key}.${period}`, vars); // (a key per period, as above)
+    box.replaceChildren(note(tr('lb.loading')));
     let data;
     try {
       data = await Leaderboard.stars(0, period);
     } catch {
       if (ticket !== opened) return;
       box.replaceChildren(
-        label(`Your stars${when}`),
+        label(per('lb.yourStars')),
         starTable(localRow(period)),
-        note(
-          Leaderboard.enabled
-            ? "Can't reach the leaderboard right now — these are this device's stars."
-            : "These are this device's stars."
-        )
+        note(Leaderboard.enabled ? tr('lb.offlineStars') : tr('lb.deviceStars'))
       );
       return;
     }
     if (ticket !== opened) return;
-    const parts = [label('Your place')];
+    const parts = [label(tr('lb.yourPlace'))];
     if (data.mine.length) parts.push(starTable(data.mine));
-    else
-      parts.push(
-        starTable(localRow(period)),
-        note(
-          period === 'all'
-            ? 'Not on the leaderboard yet: your stars are sent when you finish a level online.'
-            : `Not on the leaderboard${when} yet: stars are sent when you finish a level online.`
-        )
-      );
+    else parts.push(starTable(localRow(period)), note(per('lb.starsNotListed')));
     const players = data.players;
-    parts.push(label(`Most stars${when} · ${players} player${players === 1 ? '' : 's'}`));
+    parts.push(label(per('lb.mostStars', { n: players })));
     if (!data.top.length) {
-      parts.push(note(`No online scores${when} yet — be the first!`));
+      parts.push(note(per('lb.noScores')));
       box.replaceChildren(...parts);
       return;
     }
@@ -1349,21 +1354,21 @@ function starsCard(chevron) {
     let shown = data.top.length;
     const more = document.createElement('button');
     more.className = 'btn';
-    more.textContent = 'Show more';
+    more.textContent = tr('lb.showMore');
     const last = Math.min(players, STARS_MAX);
     more.hidden = shown >= last;
     more.addEventListener('click', async () => {
       more.disabled = true;
-      more.textContent = 'Loading…';
+      more.textContent = tr('lb.loadingMore');
       try {
         const next = await Leaderboard.stars(shown, period);
         if (ticket !== opened) return;
         starRows(table.tBodies[0], next.top);
         shown += next.top.length;
         more.hidden = !next.top.length || shown >= Math.min(next.players, STARS_MAX);
-        more.textContent = 'Show more';
+        more.textContent = tr('lb.showMore');
       } catch {
-        more.textContent = "Can't load more — tap to try again";
+        more.textContent = tr('lb.moreFailed');
       }
       more.disabled = false;
     });
@@ -1416,16 +1421,17 @@ function scoreCard(key, title, period = () => scoresPeriod) {
   // the card's body, built on first opening: leaderboard, share, replay, star times
   const fill = () => {
     body.appendChild(lb);
-    if (list.length) button('Share best result', () => share(shareText(key, list[0])));
+    if (list.length) button(tr('scores.share'), () => share(shareText(key, list[0])));
     if (isDaily) {
       // days from January 1st this year up to today can be played (again)
       const day = key.slice(6);
-      if (isPlayable(day)) button(list.length ? 'Replay this day' : 'Play this day', () => playDaily(day));
+      if (isPlayable(day))
+        button(list.length ? tr('scores.replayDay') : tr('scores.playDay'), () => playDaily(day));
       return;
     }
     const tiers = document.createElement('div');
     tiers.className = 'tiers';
-    tiers.innerHTML = '<p class="label">Star times (−1 per hint)</p><div class="tier-list"></div>';
+    tiers.innerHTML = `<p class="label">${tr('scores.starTimes')}</p><div class="tier-list"></div>`;
     body.appendChild(tiers);
     Levels.get(Number(key))
       .catch(() => null)
@@ -1434,7 +1440,9 @@ function scoreCard(key, title, period = () => scoresPeriod) {
       });
     // Replay a beaten level, or play one that's open but not beaten yet
     if (list.length || Number(key) <= unlockedLevel()) {
-      button(`${list.length ? 'Replay' : 'Play'} level ${key}`, () => playLevel(Number(key)));
+      button(tr(list.length ? 'scores.replayLevel' : 'scores.playLevel', { n: key }), () =>
+        playLevel(Number(key))
+      );
     }
   };
   head.addEventListener('click', () => {
@@ -1454,7 +1462,8 @@ async function renderScores() {
   const stars = Leaderboard.enabled ? starsCard(CHEVRON) : null;
   if (stars) wrap.appendChild(stars);
   const frag = document.createDocumentFragment();
-  for (let n = 1; n <= Levels.total(); n++) frag.appendChild(scoreCard(String(n), `Level ${n}`));
+  for (let n = 1; n <= Levels.total(); n++)
+    frag.appendChild(scoreCard(String(n), tr('common.levelN', { n })));
   wrap.appendChild(frag);
   if (openStarsNext) {
     // from the menu's stars pill: at the top, with the Stars leaderboard open
@@ -1490,7 +1499,7 @@ function renderDailyScores() {
   wrap.scrollTop = 0;
   const y = String(dailyYear);
   if (dailyYear > thisYear) {
-    wrap.innerHTML = `<div class="empty muted">The ${y} Daily Puzzles start on January 1st.</div>`;
+    wrap.innerHTML = `<div class="empty muted">${tr('dailyScores.notYet', { year: y })}</div>`;
     return;
   }
   const end = dailyYear === thisYear ? today : `${y}-12-31`;
@@ -1499,15 +1508,15 @@ function renderDailyScores() {
   const played = days.filter((d) => Scores.forLevel(`daily-${d}`).length).length;
   const sec = document.createElement('section');
   sec.className = 'chapter';
-  sec.innerHTML = `<div class="chapter-head"><h3>Daily Puzzles</h3><span class="muted small">${played} played</span></div>`;
+  sec.innerHTML = `<div class="chapter-head"><h3>${tr('dailyScores.title')}</h3><span class="muted small">${tr('dailyScores.played', { n: played })}</span></div>`;
   for (const d of days) {
     const [yy, m, dd] = d.split('-').map(Number);
-    const date = new Date(yy, m - 1, dd).toLocaleDateString(undefined, {
+    const date = new Date(yy, m - 1, dd).toLocaleDateString(language(), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
     });
-    const card = scoreCard(`daily-${d}`, d === today ? `Today · ${date}` : date, () => 'all');
+    const card = scoreCard(`daily-${d}`, d === today ? tr('dailyScores.today', { date }) : date, () => 'all');
     if (d === today) card.classList.add('today');
     sec.appendChild(card);
   }
@@ -1554,42 +1563,44 @@ function renderStats() {
   const wal = Wallet.get();
   const avg = st.levelsCompleted ? st.playMs / st.levelsCompleted : 0;
 
+  // [name (a key: stats.<name>), value, the small line under it]
   const tiles = [
-    ['Total stars', `${stars.toLocaleString()}`, `of ${(total * CONFIG.STARS.MAX).toLocaleString()}`],
-    ['Levels beaten', numeric.length, `of ${total}`],
-    ['12-star levels', perfect, ''],
-    ['Highest level', Math.min(currentLevel(), total), ''],
-    ['Time played', formatTime(st.playMs), 'finished levels'],
-    ['Average time', formatTime(avg), 'per level'],
-    ['Fastest level', fastest ? formatTime(fastest.t) : '–', fastest ? `level ${fastest.k}` : ''],
-    ['Levels played', st.levelsCompleted, 'including replays'],
-    ['Crossword words', st.wordsFound.toLocaleString(), ''],
-    ['Bonus words', st.bonusFound.toLocaleString(), ''],
-    ['Unique words', Found.set().size.toLocaleString(), 'in the Dictionary'],
+    ['totalStars', num(stars), tr('stats.of', { n: num(total * CONFIG.STARS.MAX) })],
+    ['levelsBeaten', numeric.length, tr('stats.of', { n: total })],
+    ['perfectLevels', perfect, ''],
+    ['highestLevel', Math.min(currentLevel(), total), ''],
+    ['timePlayed', formatTime(st.playMs), tr('stats.finishedLevels')],
+    ['averageTime', formatTime(avg), tr('stats.perLevel')],
+    [
+      'fastestLevel',
+      fastest ? formatTime(fastest.t) : '–',
+      fastest ? tr('stats.levelN', { n: fastest.k }) : '',
+    ],
+    ['levelsPlayed', st.levelsCompleted, tr('stats.includingReplays')],
+    ['crosswordWords', num(st.wordsFound), ''],
+    ['bonusWords', num(st.bonusFound), ''],
+    ['uniqueWords', num(Found.set().size), tr('stats.inDictionary')],
     // the same hint, rocket and token counts as Global Stats, for this player
-    ['Hints used', st.hintsUsed, 'cost a star (rockets too)'],
-    ['Free hints used', st.freeHintsUsed, ''],
-    ['Free hints found', wal.earned, 'light bulbs and bonus points'],
+    ['hintsUsed', st.hintsUsed, tr('stats.costStar')],
+    ['freeHintsUsed', st.freeHintsUsed, ''],
+    ['freeHintsFound', wal.earned, tr('stats.bulbsAndPoints')],
     [
-      'Rockets found',
+      'rocketsFound',
       st.rocketsFound,
-      `${wal.rockets} held` + (st.rocketsRepaired ? ` · ${st.rocketsRepaired} duds repaired` : ''),
+      tr('stats.held', { n: wal.rockets }) +
+        (st.rocketsRepaired ? tr('stats.dudsRepaired', { n: st.rocketsRepaired }) : ''),
     ],
-    ['Rockets bought', st.rocketsBought, 'with free hints'],
-    ['Rockets used', st.rocketsUsed, ''],
-    ['Mega Rockets used', st.megaRocketsUsed, 'with the perk on'],
-    ['Tokens earned', Unlocks.earned(), `${Unlocks.tokens()} to spend`],
+    ['rocketsBought', st.rocketsBought, tr('stats.withFreeHints')],
+    ['rocketsUsed', st.rocketsUsed, ''],
+    ['megaRocketsUsed', st.megaRocketsUsed, tr('stats.withPerk')],
+    ['tokensEarned', Unlocks.earned(), tr('stats.toSpend', { n: Unlocks.tokens() })],
+    ['bonusPoints', showPoints(wal.points), tr('stats.hintsSaved', { n: wal.freeHints })],
+    ['shuffles', st.shuffles, ''],
+    ['dailyStreak', Daily.streak(), Daily.isDone() ? tr('stats.doneToday') : tr('stats.daysInRow')],
     [
-      'Bonus points',
-      showPoints(wal.points),
-      `${wal.freeHints} free hint${wal.freeHints === 1 ? '' : 's'} saved`,
-    ],
-    ['Shuffles', st.shuffles, ''],
-    ['Daily streak', Daily.streak(), Daily.isDone() ? 'done today' : 'days in a row'],
-    [
-      'Best streak',
+      'bestStreak',
       Daily.best(),
-      `${Object.keys(Scores.all()).filter((k) => k.startsWith('daily-')).length} daily puzzles done`,
+      tr('stats.dailiesDone', { n: Object.keys(Scores.all()).filter((k) => k.startsWith('daily-')).length }),
     ],
   ];
   const wrap = $('stats-page');
@@ -1597,11 +1608,11 @@ function renderStats() {
     // everyone's play: the Global Stats page
     '<button class="card global-link" data-nav="global"><span class="token-icon">' +
     GLOBE_SVG +
-    '</span><span><b>Global Stats</b><small>Everyone playing Lettersphere: today, this week, this month and all time</small></span>' +
+    `</span><span><b>${tr('stats.globalTitle')}</b><small>${tr('stats.globalAbout')}</small></span>` +
     '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' +
     // your achievements
     `<button class="card global-link" data-nav="achievements"><span class="token-icon">${ACHIEVE_ICONS.trophy}</span>` +
-    `<span><b>Achievements</b><small>${Object.keys(Achievements.earned()).length} of ${ACHIEVEMENTS.length} earned</small></span>` +
+    `<span><b>${tr('stats.achievementsTitle')}</b><small>${tr('stats.achievementsEarned', { n: Object.keys(Achievements.earned()).length, total: ACHIEVEMENTS.length })}</small></span>` +
     '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="stat-grid"></div>';
   const grid = wrap.lastChild;
   tiles.forEach(([label, value, sub], i) => {
@@ -1609,11 +1620,11 @@ function renderStats() {
     d.className = 'stat-tile' + (i === 0 ? ' wide' : '');
     d.style.animationDelay = i * 25 + 'ms';
     d.innerHTML = '<span class="st-label"></span><b class="st-value"></b><span class="st-sub"></span>';
-    d.querySelector('.st-label').textContent = label;
+    d.querySelector('.st-label').textContent = tr(`stats.${label}`);
     d.querySelector('.st-value').textContent = value;
     d.querySelector('.st-sub').textContent = sub;
     if (i === 0) d.querySelector('.st-value').insertAdjacentHTML('afterbegin', starSvg());
-    if (label === 'Daily streak' || label === 'Best streak') {
+    if (label === 'dailyStreak' || label === 'bestStreak') {
       d.querySelector('.st-value').insertAdjacentHTML('afterbegin', flameSvg());
     }
     grid.appendChild(d);
@@ -1625,7 +1636,13 @@ function renderStats() {
 function announceAchievements() {
   const fresh = Achievements.check();
   if (!fresh.length) return;
-  const text = fresh.map((a) => `Achievement: ${a.name}${a.name.endsWith('!') ? '' : '!'}`).join(' · ');
+  const text = fresh
+    .map((a) =>
+      a.name.endsWith('!')
+        ? tr('win.achievementBang', { name: a.name })
+        : tr('win.achievement', { name: a.name })
+    )
+    .join(' · ');
   const note = $('win-note');
   if (!$('win-overlay').hidden) note.textContent = note.textContent ? `${text} · ${note.textContent}` : text;
   else toast(text);
@@ -1664,7 +1681,7 @@ function renderAchievements() {
   const prog = Achievements.progress();
   const page = $('achievements-page');
   const n = Object.keys(earned).length;
-  let h = `<p class="achieve-count"><b>${n}</b> of ${ACHIEVEMENTS.length} earned</p><div class="achieve-list">`;
+  let h = `<p class="achieve-count">${tr('achievements.count', { n: `<b>${n}</b>`, total: ACHIEVEMENTS.length })}</p><div class="achieve-list">`;
   for (const a of ACHIEVEMENTS) {
     const when = earned[a.id];
     const [have, need] = prog[a.id];
@@ -1672,9 +1689,9 @@ function renderAchievements() {
       `<div class="achieve${when ? ' got' : ''}"><span class="achieve-icon">${ACHIEVE_ICONS[a.icon]}</span>` +
       `<span class="achieve-text"><b>${a.name}</b><small>${a.about}</small>` +
       (when
-        ? `<small class="achieve-when">Earned ${new Date(when).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</small>`
+        ? `<small class="achieve-when">${tr('achievements.earnedOn', { date: new Date(when).toLocaleDateString(language(), { month: 'short', day: 'numeric', year: 'numeric' }) })}</small>`
         : need > 1
-          ? `<span class="achieve-bar"><i style="width:${((have / need) * 100).toFixed(1)}%"></i></span><small>${have.toLocaleString()} / ${need.toLocaleString()}</small>`
+          ? `<span class="achieve-bar"><i style="width:${((have / need) * 100).toFixed(1)}%"></i></span><small>${num(have)} / ${num(need)}</small>`
           : '') +
       '</span></div>';
   }
@@ -1684,30 +1701,26 @@ function renderAchievements() {
 // ---------------- global stats ----------------
 const GLOBE_SVG =
   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>';
-// One row per number on the Global Stats card: [the key in the server's reply
-// (api/leaderboard.php "global": globalStats()), its label]. A new number
-// needs both a key here and the server counting it.
+// One row per number on the Global Stats card: the key in the server's reply
+// (api/leaderboard.php "global": globalStats()); its label is global.<key> in
+// js/i18n/en-US.js. A new number needs a key here, its label, and the server
+// counting it.
 const GLOBAL_ROWS = [
-  ['players', 'Unique players'],
-  ['nameless', 'Nameless players'],
-  ['beaten', 'Levels beaten'],
-  ['scores', 'Scores submitted'],
-  ['perfect', '12-star levels'],
-  ['hints', 'Hints used'],
-  ['free_hints', 'Free hints used'],
-  ['free_hints_found', 'Free hints found'],
-  ['rockets_found', 'Rockets found'],
-  ['rockets_bought', 'Rockets bought'],
-  ['rockets_used', 'Rockets used'],
-  ['mega_rockets_used', 'Mega Rockets used'],
-  ['tokens', 'Tokens earned'],
+  'players',
+  'nameless',
+  'beaten',
+  'scores',
+  'perfect',
+  'hints',
+  'free_hints',
+  'free_hints_found',
+  'rockets_found',
+  'rockets_bought',
+  'rockets_used',
+  'mega_rockets_used',
+  'tokens',
 ];
-const GLOBAL_PERIODS = [
-  ['day', 'Today'],
-  ['week', 'This week'],
-  ['month', 'This month'],
-  ['all', 'All time'],
-];
+const GLOBAL_PERIODS = ['day', 'week', 'month', 'all']; // (labels: global.period.<period>)
 const globalView = { data: null, stats: 'all', themes: 'all' }; // the reply, and each card's period
 let globalLoad = 0; // the newest request (an older one answering late is ignored)
 
@@ -1716,11 +1729,11 @@ function periodSwitch(card, onPick) {
   const seg = document.createElement('div');
   seg.className = 'seg period-seg global-seg';
   seg.setAttribute('role', 'group');
-  seg.setAttribute('aria-label', 'Period');
-  for (const [p, label] of GLOBAL_PERIODS) {
+  seg.setAttribute('aria-label', tr('global.periodLabel'));
+  for (const p of GLOBAL_PERIODS) {
     const b = document.createElement('button');
     b.dataset.period = p;
-    b.textContent = label;
+    b.textContent = tr(`global.period.${p}`);
     b.classList.toggle('on', p === globalView[card]);
     seg.appendChild(b);
   }
@@ -1744,7 +1757,7 @@ function periodSwitch(card, onPick) {
 async function renderGlobal() {
   const page = $('global-page');
   const ask = ++globalLoad;
-  if (!globalView.data) page.innerHTML = '<p class="muted center global-msg">Loading…</p>';
+  if (!globalView.data) page.innerHTML = `<p class="muted center global-msg">${tr('lb.loadingMore')}</p>`;
   let data;
   try {
     data = await Leaderboard.global();
@@ -1752,8 +1765,8 @@ async function renderGlobal() {
     if (ask !== globalLoad) return;
     if (globalView.data) return; // keep showing the last numbers
     page.innerHTML =
-      `<p class="muted center global-msg">${e.message === 'offline' ? "You're offline." : "Global stats can't be loaded right now."}</p>` +
-      '<button class="btn" id="global-retry">Try again</button>';
+      `<p class="muted center global-msg">${e.message === 'offline' ? tr('global.offline') : tr('global.failed')}</p>` +
+      `<button class="btn" id="global-retry">${tr('global.retry')}</button>`;
     $('global-retry').addEventListener('click', () => renderGlobal());
     return;
   }
@@ -1764,7 +1777,7 @@ async function renderGlobal() {
   // Global Stats: one row per number, like the Scores page
   const stats = document.createElement('div');
   stats.className = 'card global-card';
-  stats.innerHTML = '<h3>Global Stats</h3>';
+  stats.innerHTML = `<h3>${tr('stats.globalTitle')}</h3>`;
   const rows = document.createElement('div');
   rows.className = 'global-rows';
   // (again whenever the period changes)
@@ -1773,22 +1786,19 @@ async function renderGlobal() {
     const t = per.theme ? themeByCode(per.theme) : null;
     rows.innerHTML =
       GLOBAL_ROWS.map(
-        ([key, label]) =>
-          `<div class="global-row"><span>${label}</span><b>${(per[key] ?? 0).toLocaleString()}</b></div>`
+        (key) =>
+          `<div class="global-row"><span>${tr(`global.${key}`)}</span><b>${num(per[key] ?? 0)}</b></div>`
       ).join('') +
-      `<div class="global-row"><span>Most popular theme</span><b>${t ? `<i style="background:${t.vars.accent}"></i>${t.name}` : '–'}</b></div>`;
+      `<div class="global-row"><span>${tr('global.topTheme')}</span><b>${t ? `<i style="background:${t.vars.accent}"></i>${t.name}` : '–'}</b></div>`;
   };
   stats.append(periodSwitch('stats', fill), rows);
   fill();
-  stats.insertAdjacentHTML(
-    'beforeend',
-    '<p class="muted small">Days, weeks and months start at midnight UTC; weeks on Monday.</p>'
-  );
+  stats.insertAdjacentHTML('beforeend', `<p class="muted small">${tr('global.utcNote')}</p>`);
 
   // Theme Stats: every theme's share of the period's scores, with a bar
   const themes = document.createElement('div');
   themes.className = 'card global-card';
-  themes.innerHTML = '<h3>Theme Stats</h3>';
+  themes.innerHTML = `<h3>${tr('global.themeStats')}</h3>`;
   const list = document.createElement('div');
   list.className = 'theme-stats';
   const rowOf = new Map(); // theme id -> its row (kept, so it can move when the order changes)
@@ -1855,7 +1865,8 @@ function buildLengthChips() {
   if (seg.childElementCount) return;
   const found = document.createElement('button');
   found.className = 'found-chip';
-  found.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Found';
+  found.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  found.append(tr('dictionary.found'));
   found.addEventListener('click', () => {
     dict.foundOnly = !dict.foundOnly;
     dictSearch();
@@ -1865,7 +1876,7 @@ function buildLengthChips() {
   for (let n = CONFIG.MIN_WORD_LENGTH; n <= CONFIG.MAX_LETTERS; n++) opts.push(n);
   for (const n of opts) {
     const b = document.createElement('button');
-    b.textContent = n ? `${n}` : 'All';
+    b.textContent = n ? `${n}` : tr('dictionary.all');
     b.dataset.len = n;
     b.addEventListener('click', () => {
       dict.length = n;
@@ -1898,13 +1909,13 @@ async function renderDictionary() {
     return;
   }
   dict.loading = true;
-  $('dict-status').textContent = 'Loading words…';
+  $('dict-status').textContent = tr('dictionary.loading');
   dict.words = await Dictionary.all((p) => {
-    $('dict-status').textContent = `Loading words… ${Math.round(p * 100)}%`;
+    $('dict-status').textContent = tr('dictionary.loadingPct', { pct: Math.round(p * 100) });
   });
   dict.loading = false;
   dictSearch();
-  if (!Dictionary.ready(CONFIG.MAX_LETTERS)) toast('Some words could not load — check your connection');
+  if (!Dictionary.ready(CONFIG.MAX_LETTERS)) toast(tr('dictionary.loadFailed'));
 }
 
 /** The sorted list to search: every word or the found ones, of the length picked. */
@@ -1945,10 +1956,16 @@ async function dictSearch(more = false) {
   for (let i = start; i < end; i++) frag.appendChild(dictRow(src[i]));
   $('dict-results').appendChild(frag);
   dict.shown += end - start;
-  const what = dict.foundOnly ? 'found word' : 'word';
+  const what = dict.foundOnly
+    ? q
+      ? 'dictionary.foundWordsFrom'
+      : 'dictionary.foundWords'
+    : q
+      ? 'dictionary.wordsFrom'
+      : 'dictionary.words';
   $('dict-status').textContent =
-    `${total.toLocaleString()} ${what}${total === 1 ? '' : 's'}${q ? ` starting with “${q}”` : ''}` +
-    (dict.foundOnly ? '' : ` · ${Found.set().size.toLocaleString()} found`);
+    countOf(what, total, { start: q }) +
+    (dict.foundOnly ? '' : tr('dictionary.foundCount', { n: num(Found.set().size) }));
   $('dict-more').hidden = dict.shown >= total;
 }
 
@@ -1971,7 +1988,7 @@ function dictRow(word) {
   a.href = CONFIG.WIKTIONARY_URL(word);
   a.target = '_blank';
   a.rel = 'noopener';
-  a.textContent = 'Wiktionary ↗';
+  a.textContent = tr('dictionary.wiktionary');
   row.append(w, a);
   li.appendChild(row);
   if (CONFIG.FEATURES.definitions) {
@@ -2024,13 +2041,15 @@ $('btn-refund').addEventListener('click', async () => {
   const used = Unlocks.used();
   const shield = Unlocks.ownsPerk('streakShield');
   const answer = await confirmBox(
-    'Refund all tokens?',
-    `This locks every theme and perk you unlocked and gives back ${plural(used, 'token')} to spend again.` +
+    tr('refund.title'),
+    tr('refund.text', { tokens: countOf('count.token', used) }) +
       (shield
-        ? ` Or keep Streak Shield and get back ${plural(Unlocks.refundable(['streakShield']), 'token')}.`
+        ? tr('refund.keepShieldText', {
+            tokens: countOf('count.token', Unlocks.refundable(['streakShield'])),
+          })
         : ''),
-    'Refund all tokens',
-    shield ? 'Refund but keep Streak Shield' : null
+    tr('refund.yes'),
+    shield ? tr('refund.keepShield') : null
   );
   if (!answer) return;
   previewing = null;
@@ -2041,7 +2060,7 @@ $('btn-refund').addEventListener('click', async () => {
   drawBackground();
   applyPerks();
   renderThemes();
-  toast(`${back} token${back === 1 ? '' : 's'} refunded`);
+  toast(tr('refund.done', { n: back }));
 });
 
 /** Turn on/off whatever the perks change straight away (Golden Letters, Neon Everywhere). */
@@ -2059,9 +2078,7 @@ function renderThemes() {
   renderTokens();
   const vouchers = Unlocks.vouchers();
   $('voucher-note').hidden = !vouchers || Unlocks.allUnlocked();
-  $('voucher-note').textContent =
-    `🎁 You have ${vouchers > 1 ? `${vouchers} free themes` : 'a free theme'} to pick! ` +
-    'Tap a locked theme to try it, then take it for free.';
+  $('voucher-note').textContent = tr('themes.vouchers', { n: vouchers });
   const groups = $('theme-groups');
   groups.innerHTML = '';
   for (const mode of MODES) {
@@ -2083,7 +2100,7 @@ function renderThemes() {
       b.style.color = t.vars.text;
       b.innerHTML = `<div class="dots"><i style="background:${t.vars.accent}"></i><i style="background:${t.vars['cell-empty']}"></i><i style="background:${t.vars['accent-2']}"></i></div><span></span>${locked ? `<b class="lock">${TOKEN_SVG}</b>` : ''}`;
       b.querySelector('span').textContent = t.name;
-      b.setAttribute('aria-label', locked ? `${t.name} (locked: tap to try it)` : t.name);
+      b.setAttribute('aria-label', locked ? tr('themes.lockedLabel', { name: t.name }) : t.name);
       b.addEventListener('click', () => (locked ? startPreview(t) : chooseTheme(t.id)));
       grid.appendChild(b);
       // trying a locked theme: unlock it or go back (right under its group)
@@ -2106,9 +2123,7 @@ function renderOptions() {
   // reduce motion: when the device asks for it, the switch shows on and can't be turned off here
   $('opt-motion').checked = Motion.reduced;
   $('opt-motion').disabled = Motion.system;
-  $('opt-motion-note').textContent = Motion.system
-    ? "On in your device's accessibility settings"
-    : 'The background stays still; no win effects';
+  $('opt-motion-note').textContent = Motion.system ? tr('options.motionSystem') : tr('options.motionNote');
   $('opt-lefty').checked = Settings.get('leftHanded') === true;
   $('opt-big').checked = Settings.get('bigLetters') === true;
   $('opt-nudges').checked = Settings.get('nudges') !== false;
@@ -2120,7 +2135,7 @@ function renderOptions() {
   $('opt-reminder').checked = Reminder.on;
   $('opt-reminder-time-row').hidden = !Reminder.on;
   $('opt-reminder-time').value = Reminder.time;
-  $('version-label').textContent = `Lettersphere v${CONFIG.VERSION}`;
+  $('version-label').textContent = tr('options.version', { v: CONFIG.VERSION });
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderCloud();
   hideCloudCode(); // until tapped, like the player ID (so it doesn't show on a stream)
@@ -2128,7 +2143,7 @@ function renderOptions() {
   renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
-    $('btn-export').textContent = 'Export / share backup';
+    $('btn-export').textContent = tr('options.exportShare');
     $('btn-share').hidden = true;
     return;
   }
@@ -2148,7 +2163,7 @@ function chooseTheme(id) {
   // choosing a theme ends Theme Shuffle (it's then the player's theme)
   if (Shuffle.on) {
     Unlocks.setPerk('themeShuffle', false);
-    toast('Theme Shuffle turned off');
+    toast(tr('shuffle.turnedOff'));
   }
   Settings.set('theme', id);
   applyTheme(id);
@@ -2164,13 +2179,15 @@ const TOKEN_SVG =
 function renderTokens() {
   const held = Unlocks.tokens();
   const toNext = Unlocks.levelsToNext();
-  $('tok-held').textContent = held.toLocaleString() + (Unlocks.debug ? ' (debug)' : '');
-  $('tok-next').textContent = toNext == null ? 'All earned' : `${toNext} (at ${Unlocks.nextAt()})`;
+  $('tok-held').textContent = num(held) + (Unlocks.debug ? ' (debug)' : '');
+  $('tok-next').textContent =
+    toNext == null ? tr('tokens.allEarned') : tr('tokens.next', { n: toNext, at: Unlocks.nextAt() });
   $('tok-used').textContent = Unlocks.used().toLocaleString();
   $('btn-refund').hidden = Unlocks.used() === 0;
-  $('tok-note').textContent =
-    `Earn a token for completing ${CONFIG.TOKEN_LEVELS.slice(0, 5).join(', ')}… up to ` +
-    `${CONFIG.TOKEN_LEVELS.at(-1)} levels. Spend them on the locked themes above and on perks.`;
+  $('tok-note').textContent = tr('tokens.note', {
+    first: CONFIG.TOKEN_LEVELS.slice(0, 5).join(', '),
+    last: CONFIG.TOKEN_LEVELS.at(-1),
+  });
 
   const list = $('perk-list');
   list.innerHTML = '';
@@ -2181,7 +2198,7 @@ function renderTokens() {
     const cost = Array.from({ length: perk.cost }, () => `<i class="token-mini">${TOKEN_SVG}</i>`).join('');
     row.innerHTML =
       `<div class="perk-top"><span class="perk-icon">${owned ? PERK_ICONS[id] || HINT_SVG : LOCK_SVG}</span><b></b>` +
-      `<span class="perk-cost" title="Costs ${plural(perk.cost, 'token')}">${cost}<em>${perk.cost}×</em></span></div>` +
+      `<span class="perk-cost" title="${tr('perks.costs', { tokens: countOf('count.token', perk.cost) })}">${cost}<em>${perk.cost}×</em></span></div>` +
       `<small class="perk-about"></small>`;
     row.querySelector('b').textContent = perk.name;
     row.querySelector('small').textContent = perk.about;
@@ -2191,7 +2208,7 @@ function renderTokens() {
       box.type = 'checkbox';
       box.className = 'switch';
       box.checked = Unlocks.perkOn(id);
-      box.setAttribute('aria-label', `${perk.name}: on or off`);
+      box.setAttribute('aria-label', tr('perks.switchLabel', { name: perk.name }));
       box.addEventListener('change', () => {
         Unlocks.setPerk(id, box.checked);
         applyPerks();
@@ -2208,14 +2225,13 @@ function renderTokens() {
       btn.className = 'btn btn-primary';
       const enough = held >= perk.cost;
       btn.disabled = !enough;
-      btn.textContent = enough
-        ? `Unlock for ${plural(perk.cost, 'token')}`
-        : `Needs ${plural(perk.cost, 'token')}`;
+      const tokens = countOf('count.token', perk.cost);
+      btn.textContent = enough ? tr('perks.unlockFor', { tokens }) : tr('perks.needs', { tokens });
       btn.addEventListener('click', async () => {
         const ok = await confirmBox(
-          `Unlock ${perk.name}?`,
-          `This uses ${perk.cost} of your ${plural(held, 'token')}.`,
-          'Unlock'
+          tr('perks.unlockTitle', { name: perk.name }),
+          tr('perks.unlockText', { n: perk.cost, tokens: countOf('count.token', held) }),
+          tr('perks.unlock')
         );
         if (!ok || !Unlocks.buyPerk(id)) return;
         applyPerks();
@@ -2224,7 +2240,7 @@ function renderTokens() {
           refreshTheme();
           renderThemes();
         } else renderTokens();
-        toast(`${perk.name} unlocked!`);
+        toast(tr('perks.unlocked', { name: perk.name }));
       });
       row.appendChild(btn);
     }
@@ -2247,11 +2263,7 @@ function shuffleGroups() {
       const left = Shuffle.setGroup(g.id, input.checked);
       if (!left.length) {
         // none left: Theme Shuffle turns off (or keep the last group)
-        const ok = await confirmBox(
-          'Turn off Theme Shuffle?',
-          'With no groups picked, Theme Shuffle is turned off. You can turn it back on here any time.',
-          'Turn off'
-        );
+        const ok = await confirmBox(tr('shuffle.offTitle'), tr('shuffle.offText'), tr('shuffle.offYes'));
         if (!ok) {
           Shuffle.setGroup(g.id, true);
           input.checked = true;
@@ -2259,7 +2271,7 @@ function shuffleGroups() {
         }
         Unlocks.setPerk('themeShuffle', false);
         Shuffle.resetGroups(); // all four groups again when it's turned back on
-        toast('Theme Shuffle turned off');
+        toast(tr('shuffle.turnedOff'));
       }
       refreshTheme();
       renderThemes();
@@ -2315,40 +2327,41 @@ function previewBar(t) {
   const next = Unlocks.nextAt();
   const voucher = Unlocks.vouchers() > 0; // an event's free theme of the player's choice
   if (voucher) {
-    p.textContent = `Trying ${t.name}. Take it as your free theme?`;
+    p.textContent = tr('preview.voucher', { name: t.name });
   } else if (tokens > 0) {
-    p.textContent = `Trying ${t.name}. Unlock it with a token? You have ${tokens.toLocaleString()}.`;
+    p.textContent = tr('preview.tokens', { name: t.name, n: num(tokens) });
   } else {
     p.textContent =
-      `Trying ${t.name}. Unlock it with a token` +
-      (next != null ? `: your next one comes after ${next} levels completed.` : '.');
+      next != null
+        ? tr('preview.nextToken', { name: t.name, n: next })
+        : tr('preview.noToken', { name: t.name });
   }
   const row = document.createElement('div');
   row.className = 'btn-pair';
   const back = document.createElement('button');
   back.className = 'btn';
-  back.textContent = tokens > 0 || voucher ? 'Not now' : 'Back';
+  back.textContent = tokens > 0 || voucher ? tr('common.notNow') : tr('common.back');
   back.addEventListener('click', endPreview);
   row.appendChild(back);
   if (voucher) {
     const go = document.createElement('button');
     go.className = 'btn btn-primary';
-    go.textContent = 'Take it free';
+    go.textContent = tr('preview.takeFree');
     go.addEventListener('click', () => {
       if (!Unlocks.useVoucher(t.id)) return;
       chooseTheme(t.id);
-      toast(`${t.name} is yours for good!`);
+      toast(tr('preview.yours', { name: t.name }));
       setTimeout(announceAchievements, 1500); // after that toast
     });
     row.appendChild(go);
   } else if (tokens > 0) {
     const go = document.createElement('button');
     go.className = 'btn btn-primary';
-    go.textContent = 'Unlock';
+    go.textContent = tr('perks.unlock');
     go.addEventListener('click', () => {
       if (!Unlocks.unlock(t.id)) return;
       chooseTheme(t.id);
-      toast(`${t.name} unlocked!`);
+      toast(tr('perks.unlocked', { name: t.name }));
       setTimeout(announceAchievements, 1500); // after that toast
     });
     row.appendChild(go);
@@ -2403,12 +2416,12 @@ $('player-id').addEventListener('blur', (e) => {
     drawBackground();
     renderOptions();
     applyPerks();
-    toast(on ? 'Debug mode on: 1000 tokens' : 'Debug mode off');
+    toast(on ? tr('options.debugOn') : tr('options.debugOff'));
     return;
   }
-  if (!PLAYER_ID.test(v)) return toast('A player ID is 10 digits — not changed');
+  if (!PLAYER_ID.test(v)) return toast(tr('options.badPlayerId'));
   Store.set('playerId', v);
-  toast('Player ID saved');
+  toast(tr('options.playerIdSaved'));
 });
 $('player-id').addEventListener('keydown', (e) => e.key === 'Enter' && e.target.blur());
 
@@ -2431,11 +2444,7 @@ $('opt-motion').addEventListener('change', async (e) => {
   // turning it on asks first (turning it off doesn't)
   if (
     on &&
-    !(await confirmBox(
-      'Reduce motion?',
-      'The background will stay still and wins won’t play their effects. You can turn this back off any time.',
-      'Turn on'
-    ))
+    !(await confirmBox(tr('options.motionTitle'), tr('options.motionText'), tr('options.motionYes')))
   ) {
     e.target.checked = false;
     return;
@@ -2468,7 +2477,7 @@ $('opt-reminder').addEventListener('change', async (e) => {
   if (e.target.checked) {
     if (!(await Reminder.turnOn())) {
       e.target.checked = false;
-      toast('Notifications are off for Lettersphere: allow them in Android’s settings first.');
+      toast(tr('options.notificationsOff'));
     }
   } else await Reminder.turnOff();
   $('opt-reminder-time-row').hidden = !Reminder.on;
@@ -2492,37 +2501,35 @@ for (const { label, url } of CONFIG.DONATE_LINKS) {
   a.target = '_blank';
   a.rel = 'noopener';
   a.textContent = label;
-  a.setAttribute('aria-label', `Donate with ${label}`);
+  a.setAttribute('aria-label', tr('options.donateWith', { name: label }));
   $('donate-buttons').appendChild(a);
 }
 
 // Unlock all levels (or lock them again). Progress, stars and where Play continues don't change.
 function renderUnlock() {
-  $('btn-unlock').textContent = Store.get('unlockAll', false) ? 'Lock levels again' : 'Unlock all levels';
+  $('btn-unlock').textContent = Store.get('unlockAll', false)
+    ? tr('options.lockAgain')
+    : tr('options.unlockAll');
 }
 $('btn-unlock').addEventListener('click', async () => {
   if (Store.get('unlockAll', false)) {
     Store.remove('unlockAll');
-    toast(`Levels after ${currentLevel()} are locked again`);
+    toast(tr('options.lockedAgain', { n: currentLevel() }));
   } else {
     const ok = await confirmBox(
-      'Unlock all levels?',
-      `Every level opens in Level Select. Your stars and progress stay, and Play still continues from level ${Math.min(currentLevel(), Levels.total())}.`,
-      'Unlock'
+      tr('options.unlockAllTitle'),
+      tr('options.unlockAllText', { n: Math.min(currentLevel(), Levels.total()) }),
+      tr('perks.unlock')
     );
     if (!ok) return;
     Store.set('unlockAll', true);
-    toast(`All ${Levels.total().toLocaleString()} levels unlocked`);
+    toast(tr('options.unlockedAll', { n: num(Levels.total()) }));
   }
   renderUnlock();
 });
 
 $('btn-reset').addEventListener('click', async () => {
-  const ok = await confirmBox(
-    'Reset everything?',
-    'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes and perks stay.',
-    'Reset'
-  );
+  const ok = await confirmBox(tr('options.resetTitle'), tr('options.resetText'), tr('options.resetYes'));
   if (!ok) return;
   const settings = Settings.all();
   const id = playerId();
@@ -2574,11 +2581,11 @@ async function startupUpdateCheck() {
   await Events.settled();
   await noPopups();
   const ok = await confirmBox(
-    'Update available',
-    `Lettersphere ${r.tag} is out. You have v${CONFIG.VERSION}.`,
+    tr('update.title'),
+    tr('update.text', { tag: r.tag, v: CONFIG.VERSION }),
     r.label,
     null,
-    'Not now',
+    tr('common.notNow'),
     { calm: true }
   );
   if (ok) openLink(r.url);
@@ -2589,14 +2596,14 @@ $('btn-update').addEventListener('click', async () => {
   const out = $('update-result');
   const btn = $('btn-update');
   out.hidden = false;
-  out.textContent = 'Checking…';
+  out.textContent = tr('update.checking');
   btn.disabled = true;
   try {
     const r = await checkForUpdate();
     if (r.status === 'current') {
-      out.textContent = `You have the latest version (v${CONFIG.VERSION}).`;
+      out.textContent = tr('update.latest', { v: CONFIG.VERSION });
     } else {
-      out.textContent = `Version ${r.tag} is available. `;
+      out.textContent = tr('update.available', { tag: r.tag }) + ' ';
       const a = document.createElement('a');
       a.href = r.url;
       a.target = '_blank';
@@ -2605,7 +2612,7 @@ $('btn-update').addEventListener('click', async () => {
       out.appendChild(a);
     }
   } catch (err) {
-    out.textContent = `Couldn't check for updates: ${err.message}.`;
+    out.textContent = tr('update.failed', { why: err.message });
   } finally {
     btn.disabled = false;
   }
@@ -2632,18 +2639,20 @@ function downloadBackup() {
 function ago(iso) {
   const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
   if (!Number.isFinite(s)) return '';
-  if (s < 60) return 'just now';
+  if (s < 60) return tr('cloud.justNow');
   const [n, unit] = s < 3600 ? [s / 60, 'minute'] : s < 86400 ? [s / 3600, 'hour'] : [s / 86400, 'day'];
-  const k = Math.floor(n);
-  return `${k} ${unit}${k === 1 ? '' : 's'} ago`;
+  // "5 minutes ago" in the game's language, worded by the browser
+  return new Intl.RelativeTimeFormat(language(), { numeric: 'always' }).format(-Math.floor(n), unit);
 }
 /** "Danny · level 131 · 1,204 stars · saved 2 hours ago (lettersphere.net)" */
 function describeSave(sum, saved) {
-  const bits = [sum.name || 'Player'];
-  if (sum.level) bits.push(`level ${sum.level}`);
-  if (Number.isInteger(sum.stars)) bits.push(plural(sum.stars, 'star'));
-  if (sum.dailies) bits.push(plural(sum.dailies, 'daily puzzle'));
-  return `${bits.join(' · ')} · saved ${ago(saved)}${sum.device ? ` (${sum.device})` : ''}`;
+  const bits = [sum.name || tr('common.player')];
+  if (sum.level) bits.push(tr('stats.levelN', { n: sum.level }));
+  if (Number.isInteger(sum.stars)) bits.push(countOf('count.star', sum.stars));
+  if (sum.dailies) bits.push(countOf('count.dailyPuzzle', sum.dailies));
+  // (saved from the app: "Android app", in this player's language)
+  const device = sum.device === 'Android app' ? tr('cloud.androidApp') : sum.device;
+  return `${bits.join(' · ')} · ${tr('cloud.savedAgo', { ago: ago(saved) })}${device ? ` (${device})` : ''}`;
 }
 /**
  * The Cloud save card in Options: the switch, what was last saved, and (when
@@ -2658,19 +2667,20 @@ function renderCloud() {
   $('opt-cloud').checked = on;
   $('cloud-on').hidden = !on;
   $('cloud-status').textContent = !on
-    ? 'Off: nothing is saved online'
+    ? tr('cloud.off')
     : st.behind
-      ? 'Another device has more progress online'
+      ? tr('cloud.behind')
       : st.saved
-        ? `Saved ${ago(st.saved)}`
+        ? tr('cloud.saved', { ago: ago(st.saved) })
         : st.error
-          ? `Couldn’t save: ${st.error}`
-          : 'Saves after you finish a level';
+          ? tr('cloud.saveFailed', { why: st.error })
+          : tr('cloud.savesAfter');
   if (!on) return;
   $('cloud-behind').hidden = !st.behind;
   if (st.behind) {
-    $('cloud-behind-text').textContent =
-      `The online save has more progress than this device: ${describeSave(st.behind.summary || {}, st.behind.saved)}. Which one do you want to keep?`;
+    $('cloud-behind-text').textContent = tr('cloud.behindText', {
+      save: describeSave(st.behind.summary || {}, st.behind.saved),
+    });
   }
 }
 // keep the card up to date while it's open
@@ -2685,38 +2695,31 @@ $('opt-cloud').addEventListener('change', async (e) => {
     return;
   }
   e.target.checked = true; // until they say yes
-  if (
-    !(await confirmBox(
-      'Stop saving online?',
-      'Your online save will be deleted. Your progress on this device stays.',
-      'Stop saving'
-    ))
-  )
-    return;
+  if (!(await confirmBox(tr('cloud.stopTitle'), tr('cloud.stopText'), tr('cloud.stopYes')))) return;
   try {
     await Cloud.turnOff();
   } catch {
-    toast('Can’t reach the cloud save right now. Try again when you’re online.');
+    toast(tr('cloud.unreachableRetry'));
   }
   renderCloud();
 });
 /** The cloud code is hidden until tapped (like the player ID), so it isn't shown on a stream by accident. */
 function hideCloudCode() {
-  $('cloud-code').textContent = 'Tap to show';
+  $('cloud-code').textContent = tr('cloud.tapToShow');
   $('cloud-code').classList.add('hidden-code');
-  $('cloud-code').setAttribute('aria-label', 'Show your cloud code');
+  $('cloud-code').setAttribute('aria-label', tr('cloud.showCode'));
 }
 // tap to show, tap again to hide
 $('cloud-code').addEventListener('click', () => {
   if (!$('cloud-code').classList.contains('hidden-code')) return hideCloudCode();
   $('cloud-code').textContent = Cloud.pretty();
   $('cloud-code').classList.remove('hidden-code');
-  $('cloud-code').setAttribute('aria-label', 'Hide your cloud code');
+  $('cloud-code').setAttribute('aria-label', tr('cloud.hideCode'));
 });
 $('btn-cloud-copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(Cloud.pretty());
-    toast('Cloud code copied'); // (copied without showing it)
+    toast(tr('cloud.copied')); // (copied without showing it)
   } catch {
     // no clipboard: show and select the code so it can be copied by hand
     if ($('cloud-code').classList.contains('hidden-code')) $('cloud-code').click();
@@ -2733,9 +2736,9 @@ async function loadCloud(code) {
     return;
   }
   const ok = await confirmBox(
-    'Load this cloud save?',
-    `${describeSave(found.summary, found.saved)}. It replaces this device’s progress, scores and stats.`,
-    'Load'
+    tr('cloud.loadTitle'),
+    tr('cloud.loadText', { save: describeSave(found.summary, found.saved) }),
+    tr('cloud.loadYes')
   );
   if (!ok) return;
   Cloud.use(code, found.backup);
@@ -2745,11 +2748,11 @@ $('cloud-load-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const code = Cloud.parse($('cloud-load-input').value);
   if (!code) {
-    toast('That doesn’t look like a cloud code (12 letters and numbers).');
+    toast(tr('cloud.badCode'));
     return;
   }
   if (Cloud.on && code === Cloud.code()) {
-    toast('That’s this device’s own code.');
+    toast(tr('cloud.ownCode'));
     return;
   }
   $('cloud-load-input').blur();
@@ -2757,14 +2760,10 @@ $('cloud-load-form').addEventListener('submit', (e) => {
 });
 $('btn-cloud-take').addEventListener('click', () => loadCloud(Cloud.code()));
 $('btn-cloud-keep').addEventListener('click', async () => {
-  const ok = await confirmBox(
-    'Keep this device’s progress?',
-    'The online save will be replaced with this device’s progress, which has less.',
-    'Replace online save'
-  );
+  const ok = await confirmBox(tr('cloud.keepTitle'), tr('cloud.keepText'), tr('cloud.keepYes'));
   if (!ok) return;
   Store.set('cloudStatus', {}); // not "behind" any more
-  if (!(await Cloud.save({ force: true }))) toast('Can’t reach the cloud save right now.');
+  if (!(await Cloud.save({ force: true }))) toast(tr('cloud.unreachable'));
   renderCloud();
 });
 
@@ -2774,25 +2773,25 @@ $('btn-export').addEventListener('click', async () => {
     try {
       await Native.shareFile(Backup.file({ forShare: true }));
     } catch (err) {
-      if (!/cancel/i.test(err?.message || '')) toast("Couldn't open the share sheet");
+      if (!/cancel/i.test(err?.message || '')) toast(tr('backup.shareSheetFailed'));
     }
     return;
   }
   downloadBackup();
-  toast('Backup saved');
+  toast(tr('backup.saved'));
 });
 
 $('btn-share').addEventListener('click', async () => {
   game.save();
   const file = Backup.file({ forShare: true });
   try {
-    await navigator.share({ files: [file], title: 'Lettersphere backup', text: 'My Lettersphere backup' });
+    await navigator.share({ files: [file], title: tr('backup.shareTitle'), text: tr('backup.shareText') });
   } catch (err) {
     if (err?.name === 'AbortError') return; // the player closed the share sheet
     // Share is blocked or unsupported here (some browsers, some installed apps):
     // fall back to saving the file so the button always does something.
     downloadBackup();
-    toast("Sharing isn't available here — saved the file instead");
+    toast(tr('backup.shareFallback'));
   }
 });
 $('btn-import').addEventListener('click', () => $('import-file').click());
@@ -2808,14 +2807,12 @@ $('import-file').addEventListener('change', async (e) => {
     const scores = d.scores && typeof d.scores === 'object' && !Array.isArray(d.scores) ? d.scores : {};
     const levelsBeaten = Object.keys(scores).length;
     const date = new Date(backup.exported);
-    const when = backup.exported && !isNaN(date) ? date.toLocaleString() : 'an unknown date';
+    const when = backup.exported && !isNaN(date) ? date.toLocaleString(language()) : tr('backup.unknownDate');
+    const newId = PLAYER_ID.test(backup.playerId) && backup.playerId !== playerId();
     const ok = await confirmBox(
-      'Import backup?',
-      `From ${when}: level ${lvl}, ${levelsBeaten} level${levelsBeaten === 1 ? '' : 's'} with scores. This replaces your progress on this device` +
-        (PLAYER_ID.test(backup.playerId) && backup.playerId !== playerId()
-          ? ', and your player ID becomes the backup’s.'
-          : '.'),
-      'Import'
+      tr('backup.importTitle'),
+      tr(newId ? 'backup.importTextNewId' : 'backup.importText', { when, level: lvl, n: levelsBeaten }),
+      tr('backup.importYes')
     );
     if (!ok) return;
     Backup.restore(backup);
@@ -2857,20 +2854,12 @@ drawBackground();
 applyPerks();
 if (bootTokens) {
   setTimeout(
-    () =>
-      toast(
-        bootTokens > 1
-          ? `You have ${bootTokens} special tokens to spend in Themes & Perks`
-          : 'Special token earned — spend it in Themes & Perks'
-      ),
+    () => toast(bootTokens > 1 ? tr('tokens.haveMany', { n: bootTokens }) : tr('tokens.earnedOne')),
     1200
   );
 }
 if (shuffleBack) {
-  setTimeout(
-    () => toast(`Theme Shuffle is free for everyone now: your ${shuffleBack} tokens are back`),
-    bootTokens ? 4500 : 1200
-  );
+  setTimeout(() => toast(tr('shuffle.refunded', { n: shuffleBack })), bootTokens ? 4500 : 1200);
 }
 playerId(); // make this device's player ID on first run
 Sound.preload();
@@ -2888,7 +2877,7 @@ Levels.init()
   .catch(() => {
     // Offline or server error: still show the menu so options/scores work.
     show('menu');
-    toast("Couldn't load the levels — check your connection");
+    toast(tr('play.levelsLoadFailed'));
   });
 // ---------------- Android Back button (app only) ----------------
 // Close an open pop-up first, then go back to the menu, then (after asking) leave the app.
@@ -2901,7 +2890,7 @@ Native.onBack(async () => {
   if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);
   if (!$('cal-overlay').hidden) return closeCalendar();
   if (document.querySelector('[data-screen="menu"].active')) {
-    if (await confirmBox('Exit Lettersphere?', 'Are you sure you want to exit?', 'Exit')) Native.exit();
+    if (await confirmBox(tr('exit.title'), tr('exit.text'), tr('exit.yes'))) Native.exit();
   } else go(document.querySelector('[data-screen="daily-scores"].active') ? 'scores' : 'menu');
 });
 

@@ -29,6 +29,7 @@ import { Store, Settings } from './storage.js';
 import { Scores } from './scores.js';
 import { PREMIUM } from './themes.js';
 import { Boosts } from './boosts.js';
+import { tr } from './i18n.js';
 
 const DEBUG_TOKENS = 1000;
 
@@ -42,63 +43,52 @@ export const PERKS = {
   // Free (`free`): everyone has it, and it's on until turned off, so players
   // see the other themes (the locked ones too) and can try them.
   themeShuffle: {
-    name: 'Theme Shuffle',
-    about:
-      'Free for everyone. A different theme every three levels, and each day for Daily Puzzles, locked themes included, so you can try them all. Choosing a theme turns it off.',
     cost: 0,
     free: true,
     setting: 'themeShuffle',
   },
   // js/game.js (Wallet: bonus points, light-bulb words)
   doubleHints: {
-    name: 'Double Free Hints',
-    about: 'Every free hint you earn from bonus words and light bulbs counts twice.',
     cost: 3,
     setting: 'doubleHints',
   },
   // js/daily.js (Daily.streak)
   streakShield: {
-    name: 'Streak Shield',
-    about: 'Miss a day and your Daily Puzzle streak survives. Covers one missed day a week.',
     cost: 2,
     setting: 'streakShield',
   },
   // js/game.js (pickBulbs)
   luckyBulbs: {
-    name: 'Lucky Bulbs',
-    about: 'Half of all levels get an extra light-bulb word, on any size of puzzle.',
     cost: 3,
     setting: 'luckyBulbs',
   },
   // js/game.js (launchRocket)
   megaRockets: {
-    name: 'Mega Rockets',
-    about: 'A rocket shows the first letter of every word, not just half of them.',
     cost: 2,
     setting: 'megaRockets',
   },
   // js/game.js (showBonus)
   bonusFinder: {
-    name: 'Bonus Word Finder',
-    about: 'The bonus words list shows how many bonus words each level still hides.',
     cost: 1,
     setting: 'bonusFinder',
   },
   // css/style.css (body.golden-letters)
   goldenLetters: {
-    name: 'Golden Letters',
-    about: 'The letters on the wheel shine gold.',
     cost: 1,
     setting: 'goldenLetters',
   },
   // css/style.css (body.neon-everywhere)
   neonEverywhere: {
-    name: 'Neon Everywhere',
-    about: "Every theme glows like the Neon themes, in the theme's own colours.",
     cost: 2,
     setting: 'neonEverywhere',
   },
 };
+// Each perk's name (perk.<id>) and what it does (perk.<id>.about) are in
+// js/i18n/en-US.js, looked up when shown so they follow the language.
+for (const [id, perk] of Object.entries(PERKS)) {
+  Object.defineProperty(perk, 'name', { get: () => tr(`perk.${id}`), enumerable: true });
+  Object.defineProperty(perk, 'about', { get: () => tr(`perk.${id}.about`), enumerable: true });
+}
 
 /**
  * The saved 'themeTokens', checked: unknown themes and perks dropped, free
