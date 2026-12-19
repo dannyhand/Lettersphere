@@ -484,7 +484,8 @@ svg {
 }
 .footer-links {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap; /* (a very narrow window: a link goes on the next line, not off the edge) */
+  gap: 6px 16px;
 }
 .update-result a {
   color: var(--accent);
@@ -1283,11 +1284,38 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   font-weight: 700;
   cursor: pointer;
 }
+.switch-row > :first-child {
+  min-width: 0; /* (only a word too long for the whole line breaks) */
+  overflow-wrap: break-word;
+}
+/* A very narrow window (Android's pop-up windows can be under 200px): the
+   text gets the whole width, the switch goes under it on the right */
+@media (max-width: 220px) {
+  .switch-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .switch-row > :first-child {
+    flex-basis: 100%;
+    hyphens: auto;
+  }
+  .switch-row > .switch {
+    margin-left: auto;
+  }
+  /* buttons and pickers: a little smaller, so "Desbloquear" and "Español" fit */
+  .btn,
+  .time-row .text-input {
+    font-size: 15px;
+    padding-inline: 8px;
+  }
+}
 .switch {
   appearance: none;
+  flex: none; /* never squeezed by long text beside it (the text wraps instead) */
   width: 50px;
   height: 30px;
   border-radius: 15px;
@@ -1810,6 +1838,15 @@ body.left-handed .right-top {
 /* the language picker in Options: as bold as the switch rows under it */
 .lang-row {
   font-weight: 700;
+}
+/* A very narrow window: the picker or the time goes under its label, still on
+   the right, rather than being squeezed until its text is cut off */
+.time-row {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.time-row > :last-child {
+  margin-left: auto;
 }
 .time-row .text-input {
   width: auto;
@@ -2637,6 +2674,7 @@ svg.flame {
 }
 .player-id .text-input {
   width: 12.5em;
+  max-width: 100%;
   padding: 8px 12px;
   font-size: 16px; /* 16px+ stops phones zooming in on tap */
   font-weight: 700;
@@ -2853,14 +2891,21 @@ a.btn {
 }
 .token-row {
   display: flex;
+  flex-wrap: wrap; /* (a very narrow window: the number goes under, on the right) */
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  gap: 0 12px;
   font-weight: 700;
 }
 .token-row b {
+  margin-left: auto;
   text-align: right;
   white-space: nowrap;
+}
+@media (max-width: 220px) {
+  .token-row b {
+    white-space: normal; /* ("100 (goal: 100)" alone is wider than the card) */
+  }
 }
 .token-row b {
   font-size: 18px;
@@ -2913,6 +2958,21 @@ a.btn {
 .perk-top b {
   flex: 1;
   min-width: 0;
+}
+/* a narrow screen: the name gets its own line under the icon and the switch
+   (or price), instead of a sliver between them */
+@media (max-width: 300px) {
+  .perk-top {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .perk-top b {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .perk-top > :last-child {
+    margin-left: auto;
+  }
 }
 .perk-about {
   color: var(--muted);
