@@ -4020,3 +4020,91 @@ body.help-new .stat-help svg {
     left 0.3s ease,
     top 0.3s ease;
 }
+
+/* ---------------- narrow phones (down to 280 px, a folded Galaxy Fold) ----------------
+   Grids of equal columns use minmax(0, 1fr), so a long word (Spanish
+   "Estadísticas", "Semioscuros") can't push a column past the screen's edge;
+   a word too long for its box's whole line breaks (rare: no hyphenation, it
+   cut ordinary words into hard-to-read pieces). */
+.stat-grid,
+.btn-pair,
+.shuffle-groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.theme-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.btn-pair .btn,
+.stat-tile,
+.perk-top b,
+.chip-check,
+.theme-swatch span {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+/* A perk's name shares its row with the price or switch, and a Theme Shuffle
+   group's name its row with a checkbox, so on a narrow phone a long one
+   ("Bombillas de la suerte", "Semioscuros") breaks; a hyphen at a syllable reads
+   better than a word cut anywhere. (The page's lang picks the right rules.) */
+.perk-top b,
+.chip-check {
+  hyphens: auto;
+}
+.cloud-code.hidden-code {
+  white-space: normal; /* ("Tap to show" may take two lines; the code itself never does) */
+}
+/* a leaderboard too wide for its card scrolls sideways inside it, not off the screen */
+.lb {
+  overflow-x: auto;
+}
+/* The shading behind the crossword reaches 56 px past it to fade out
+   (backgrounds.css .board::before). When the crossword nearly fills a narrow
+   screen, that would let the play screen scroll sideways (and jump when a
+   button takes focus): cut it at the screen's edge, where it's unseen anyway. */
+.board-area {
+  overflow-x: clip;
+}
+@media (max-width: 360px) {
+  /* titles: between the side buttons, a little smaller, "…" as a last resort
+     (centred on the screen only when there's room) */
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .topbar h2 {
+    font-size: clamp(16px, 6vw, 20px);
+    line-height: 1.15;
+    overflow-wrap: break-word; /* (a long title takes two lines rather than running into the buttons) */
+  }
+  /* leaderboards: smaller, tighter, long names cut short */
+  .score-table {
+    font-size: 12px;
+  }
+  .score-table th {
+    font-size: 9.5px;
+    letter-spacing: 0;
+  }
+  .score-table td,
+  .score-table th {
+    padding-inline: 2px;
+  }
+  .score-table td.name {
+    max-width: 64px;
+  }
+}
+@media (max-width: 330px) {
+  /* two buttons side by side go one above the other: each gets the whole width */
+  .btn-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* a level's leaderboard (6 columns) leaves out the date: it doesn't fit */
+  .score-table th:nth-child(6),
+  .score-table td:nth-child(6) {
+    display: none;
+  }
+}
+@media (max-width: 330px) {
+  /* two theme swatches a row: three don't fit their colour dots */
+  .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
