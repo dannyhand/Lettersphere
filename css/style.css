@@ -279,8 +279,25 @@ svg {
 }
 .menu-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* (minmax 0: both halves stay equal, however long a word, instead of the
+     longer one pushing past the edge) */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+/* Narrow phones: the half-width buttons' words shrink with the screen, so the
+   longest ("Estadísticas", "⚙ Opciones") fit down to 280 px */
+@media (max-width: 360px) {
+  .menu-pair .btn {
+    font-size: clamp(13px, 4.7vw, 17px);
+    padding-inline: 8px;
+  }
+  .menu-pair .btn.btn-icon {
+    gap: 6px;
+  }
+  .menu-pair .btn-icon svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 /* a pair with one button hidden (e.g. Daily Puzzle switched off) goes full width */
 .menu-pair:has(> [hidden]) {
