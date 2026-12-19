@@ -456,6 +456,11 @@ the leaderboards as soon as it's saved (when online).
 Rebuild with `tools/build-wordlist.sh`. Force words in or out with
 `tools/dictionary-add.txt` / `tools/dictionary-remove.txt`.
 
+On the website, **Options → Offline dictionary** saves every definition on the
+device (about 29 MB, in a cache kept across releases) so they work offline;
+`data/definitions/manifest.json` (`tools/definitions-manifest.mjs`) tells it
+when there's a newer one. The apps have them built in.
+
 Gameplay only downloads the word lengths the level needs (about 75 KB gzipped
 for a 6-letter level). The Dictionary page loads the full list on first open.
 

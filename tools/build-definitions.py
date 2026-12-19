@@ -271,5 +271,7 @@ titles = {w: TITLES[w] for w in sorted(TITLES) if w in shards.get(w[:2], {})}
 open(os.path.join(OUT, 'titles.json'), 'w', encoding='utf-8').write(
     json.dumps(titles, ensure_ascii=False, separators=(',', ':')))
 missing += len(removed)
+# the list of files, their size and a version, for the website's Offline dictionary
+subprocess.run(['node', os.path.join(HERE, 'definitions-manifest.mjs')], check=True)
 print(f'{len(words) - missing} words defined, {missing} without a definition, '
       f'{len(shards)} files, {total / 1e6:.1f} MB', file=sys.stderr)

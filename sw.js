@@ -10,6 +10,9 @@
 //   "warm"    the page asks for the 8-12 letter word lists after it loads, in
 //             the background, so the big levels and the Dictionary work offline too.
 //   on use    anything else the game fetches (word definitions, a few KB per lookup).
+//   Options → Offline dictionary (js/offline-dictionary.js) saves every
+//             definition in a cache of its own, "lettersphere-dictionary-<its
+//             version>", which outlives releases: kept here, not deleted.
 //
 // Strategies:
 //   pages, code (JS/CSS), manifest, level index
@@ -23,6 +26,7 @@
 const VERSION = new URL(self.location).searchParams.get('v') || 'dev';
 const CACHE = `lettersphere-${VERSION}`;
 const v = (path) => `${path}?v=${VERSION}`; // data files are requested with ?v=, match exactly
+const DICTIONARY = 'lettersphere-dictionary-'; // the Offline dictionary's cache (js/offline-dictionary.js)
 
 // When you add a file the game needs offline, list it here.
 // Pages are cached by their folder address ('./', 'solutions/'): some servers
@@ -49,6 +53,7 @@ const SHELL = [
     'config',
     'daily',
     'definitions',
+    'offline-dictionary',
     'i18n',
     'i18n/en-US', // the game's text, in each language (js/i18n.js LANGUAGES)
     'i18n/es',
@@ -120,7 +125,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) {
-        if (key.startsWith('lettersphere-') && key !== CACHE) await caches.delete(key);
+        if (key.startsWith('lettersphere-') && key !== CACHE && !key.startsWith(DICTIONARY))
+          await caches.delete(key);
       }
       await self.clients.claim();
     })()
@@ -152,6 +158,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // e.g. Wiktionary links
   if (url.pathname.includes('/admin/')) return; // the moderation page isn't part of the game
+  // the Offline dictionary's download: saved by the page in its own cache, not here too
+  if (url.searchParams.has('offline-dictionary')) return;
 
   const networkFirst =
     req.mode === 'navigate' ||

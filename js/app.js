@@ -64,6 +64,7 @@ import { Sound } from './audio.js';
 import { Wallet, Found, Stats, Backup, playerId, PLAYER_ID } from './progress.js';
 import { Game } from './game.js';
 import { Native } from './native.js';
+import { OfflineDictionary } from './offline-dictionary.js';
 import { checkForUpdate } from './updates.js';
 import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
@@ -756,6 +757,7 @@ function openHelp(section = null) {
   const { jump, sections } = helpHtml({
     mega: Unlocks.perkOn('megaRockets'),
     lefty: Settings.get('leftHanded') === true,
+    offlineDict: OfflineDictionary.available,
   });
   $('help-jump').innerHTML = jump;
   $('help-body').innerHTML = sections;
@@ -2149,6 +2151,7 @@ function renderOptions() {
   $('version-label').textContent = tr('options.version', { v: CONFIG.VERSION });
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderCloud();
+  renderOfflineDictionary();
   hideCloudCode(); // until tapped, like the player ID (so it doesn't show on a stream)
   if (Native.isApp) $('privacy-link').href = CONFIG.PRIVACY_URL; // opens in the browser
   renderUnlock();
@@ -2634,6 +2637,66 @@ $('btn-update').addEventListener('click', async () => {
   } finally {
     btn.disabled = false;
   }
+});
+
+// ---------------- Offline dictionary (js/offline-dictionary.js) ----------------
+// Website only: every definition saved on this device, so they work offline.
+let dictBusy = false; // a download is running
+/** "29 MB" in the game's language (never split over two lines). */
+const megabytes = (bytes) =>
+  new Intl.NumberFormat(language(), { style: 'unit', unit: 'megabyte', maximumFractionDigits: 0 })
+    .format(Math.max(1, Math.round(bytes / 1e6)))
+    .replace(/ /g, '\u00a0');
+/** The Offline dictionary card: not saved (Download), saved, or saved but older than this release's (Update). */
+async function renderOfflineDictionary() {
+  $('offline-dict-card').hidden = !OfflineDictionary.available;
+  if (!OfflineDictionary.available || dictBusy) return;
+  const btn = $('btn-offline-dict');
+  const text = $('offline-dict-text');
+  const have = await OfflineDictionary.savedVersion();
+  let m = null;
+  try {
+    m = await OfflineDictionary.manifest();
+  } catch {
+    // offline: what's saved still works
+  }
+  $('btn-offline-dict-remove').hidden = !have;
+  btn.disabled = !m;
+  if (!have) {
+    text.textContent = m ? tr('offline.about', { size: megabytes(m.bytes) }) : tr('offline.needOnline');
+    btn.hidden = false;
+    btn.textContent = m ? tr('offline.download', { size: megabytes(m.bytes) }) : tr('offline.downloadPlain');
+  } else if (m && m.version !== have) {
+    text.textContent = tr('offline.newer');
+    btn.hidden = false;
+    btn.textContent = tr('offline.update', { size: megabytes(m.bytes) });
+  } else {
+    text.textContent = tr('offline.saved');
+    btn.hidden = true;
+  }
+}
+$('btn-offline-dict').addEventListener('click', async () => {
+  if (dictBusy) return;
+  dictBusy = true;
+  const btn = $('btn-offline-dict');
+  btn.disabled = true;
+  $('btn-offline-dict-remove').hidden = true;
+  btn.textContent = tr('offline.downloading', { pct: 0 });
+  try {
+    await OfflineDictionary.download(
+      (p) => (btn.textContent = tr('offline.downloading', { pct: Math.floor(p * 100) }))
+    );
+    toast(tr('offline.done'));
+  } catch {
+    toast(tr('offline.failed'));
+  }
+  dictBusy = false;
+  renderOfflineDictionary();
+});
+$('btn-offline-dict-remove').addEventListener('click', async () => {
+  await OfflineDictionary.remove();
+  toast(tr('offline.removed'));
+  renderOfflineDictionary();
 });
 
 // backup
