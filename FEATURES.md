@@ -1,0 +1,180 @@
+# Lettersphere features
+
+Everything the game, the server and the moderation page already do, in short.
+**Check this list before suggesting a feature**, so ideas build on what's here
+instead of repeating it. How each one works in detail is in README.md and the
+comment at the top of each file. Keep this list up to date (see CLAUDE.md): add
+a line when a feature goes in, change it when one changes, remove it when one
+goes away.
+
+## Playing
+
+- Swipe letters on the wheel to spell words; words that fit fill the crossword,
+  and finding them all wins the level. Keyboard play: type, Enter, Backspace,
+  Esc clears, Space shuffles, ? opens Help (`js/game.js`, `js/wheel.js`).
+- Shuffle button; word preview while spelling; "Already found" notice.
+- Bonus words: real words not in the crossword. They earn points toward free
+  hints (¼ point for 3-letter words). Bonus words list per level, with
+  definitions and a ring filling toward the next free hint.
+- Locked word lengths: if a puzzle has no 3-letter answers, 3-letter words
+  don't count (lock bubble in the stats row), and so on for longer lengths.
+- Stats row: timer, hints used, bonus words, stars if finished now, locked lengths.
+- Timer starts at the first word or hint, and pauses when leaving the level,
+  switching apps or opening Help.
+- Nudges (on by default): after a while with no word, the wheel draws how an
+  unfound word starts, as a see-through line.
+- Tap a solved square for its word's meaning.
+- Prev/Next level arrows, Restart, and a prompt before leaving a started level
+  (its progress is kept).
+- Win card: stars, time, hints, new best, rank on the level, streak, tokens,
+  achievements and rockets won, with Next, Retry, View (look at the solved
+  board), Share and Main menu.
+- Win celebration in each theme's background; Reduce motion turns it off.
+
+## Levels and puzzles
+
+- 2,000 levels in 40 packs; letters per level grow from 4 to 12
+  (`LETTER_SCHEDULE` in `js/config.js`). Same letters and answers for everyone;
+  no two levels share letters or word lists.
+- Challenge levels: about 1 in 20 from level 15 has 1–2 extra letters, marked ◆.
+- Daily Puzzle: 366 puzzles of 10 letters, the same for everyone each day,
+  with streaks.
+- Daily Puzzle calendar: play any day from January 1 of this year to today.
+  Only today's counts toward the streak.
+- Level Select grouped by letter count, with best stars. Options → Unlock all
+  levels opens them all (and can lock them again).
+- `/solutions/`: every level shown solved (not linked from the game).
+
+## Stars, hints and rewards
+
+- Up to 12 stars per level, set by finishing time (tiers scale with the level's
+  size; Daily Puzzles have their own). Each hint or rocket takes a star off.
+- Hints show one letter. Free hints (from bonus points and light bulbs) are used
+  first and cost no stars. Points per free hint: 10 on levels 1–14, 25 from
+  level 15 and on Daily Puzzles, 40 on replays of won puzzles.
+- Light bulbs: from level 15 and on every Daily Puzzle, one word gives a free
+  hint when found by the player; puzzles with 9+ words have a second.
+- Rockets: show the first letter of half the words, or all with Mega Rockets.
+  They're won from rocket squares on long words, bought for 10 free hints, and
+  carried into replays for 5 free hints. Replays can give duds, repaired for 5
+  free hints.
+
+## Themes, tokens and perks
+
+- 42 themes (light, semi-dark, dark, High contrast, Monochrome, 4 Neon), each
+  with its own animated geometric background and win effect (`js/themes.js`,
+  `js/backgrounds*.js`). Locked themes can be tried before unlocking.
+- Special tokens: 89 earned at level milestones up to 2000 (`TOKEN_LEVELS`).
+  24 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+- Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
+  token theme every 2 levels and each day, with group filters), Double Free
+  Hints, Streak Shield, Lucky Bulbs, Mega Rockets, Bonus Word Finder, Golden
+  Letters, Neon Everywhere.
+- Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).
+- Debug mode: code 8675309 in the Player ID box gives 1000 test tokens.
+
+## Scores, stats and achievements
+
+- Scores page: every level 1–2000 with its online Top 25 and the player's own
+  rank; Today / This week / All time; device scores when offline; ↑ back to top.
+- Stars leaderboard: total stars on numbered levels, with each player's
+  highest level, 25 at a time up to 500th, own place always shown.
+- Daily Scores: a page per year with each day's leaderboard and Play/Replay.
+- Scores played offline are sent once back online, dated when they were played
+  (`js/leaderboard.js`).
+- Share results (win card and Scores): "Lettersphere #212 · ★11 · 1:43".
+- Stats page: totals across all play (stars, levels, times, words, hints,
+  rockets…).
+- Global Stats: everyone's play, for Today / This week / This month / All time,
+  plus Theme Stats with each theme's share.
+- 26 achievements with dates and progress bars, announced on the win card
+  (`js/achievements.js`).
+
+## Dictionary and definitions
+
+- About 460,000 words from Wiktionary, filtered for offensive, sexual,
+  illegal-drug, technical, obscure and dialect words (`tools/*_filter.py`,
+  `tools/dictionary-remove.txt`). Slang and jargon are bonus-only. Countries,
+  their adjectives and peoples are bonus words (`tools/proper-words.txt`).
+- Definitions for every word (up to two short senses, CC BY-SA), Wiktionary link.
+- Dictionary page: search, filter by length, all words or found words only.
+- Offline dictionary (website): Options saves every definition on the device
+  and offers updates (`js/offline-dictionary.js`). The apps have them built in.
+
+## Progress and saving
+
+- Everything saves on the device as it happens.
+- Cloud save (on by default): automatic, a private cloud code to move devices,
+  and an older device can't overwrite newer progress (`js/cloud.js`, `api/cloud.php`).
+- Backup: export, share and import a `.json` file.
+- Player ID: 10 digits, can be typed in to use the same ID across devices.
+- Reset everything (keeps settings, player ID and tokens).
+
+## Options and accessibility
+
+- Language: English and Español; defaults to the device's language.
+- Reduce motion, Left-handed layout, Big letters, Nudges, Vibration.
+- Sound switch (the audio itself is waiting to be switched on: see below).
+- Daily Puzzle reminder notification at a chosen time (Android app).
+- Check for updates, and check when the app starts (Android app).
+- Player name with a word filter (English + Spanish, leetspeak-aware, real
+  names allowed), shown on the leaderboards.
+- Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors. Privacy page (`privacy/`).
+- Layout fits every screen: phones from 280 px wide, landscape, tablets,
+  desktops, foldables, split screen.
+
+## Help and text
+
+- Help page with topic chips (Basics, Game Board, Stars, Free hints, Light
+  bulbs, Rockets, Daily Puzzle, Tokens & perks, More), opened with **?**. It
+  pulses until first opened. Numbers come from `CONFIG`.
+- All game text in `js/i18n/en-US.js`, with a Spanish translation (`es.js`)
+  and `tools/check-translations.mjs`.
+
+## Events
+
+- Set on the moderation page: dates, message, corner icon, and a gift of free
+  hints and rockets, with a preview. Shown once per player ID, given before
+  it shows (`js/events.js`).
+- While on, an event can double free hints and rockets won, halve rocket and
+  repair prices, give a theme for good, or a free theme of the player's choice
+  (`js/boosts.js`).
+
+## Server
+
+- One leaderboard shared by lettersphere.net, dannyhand.us/lettersphere and the
+  app: PHP + SQLite (`api/leaderboard.php`). Player IDs are stored hashed.
+- Cheat check (too fast, too many stars, no such level), rate limit, rejected
+  scores kept 30 days.
+- Database updates run themselves and copy the database first. Nightly
+  backups (README).
+- The server's own copy of Wiktionary for definitions of added words
+  (`tools/build-server-definitions.py`).
+
+## Moderation page (`admin/`)
+
+- Password sign-in with lockout after wrong tries.
+- Players: search by name or player ID; see scores, plays and rejected scores;
+  rename to Player (the name stays blocked), hide from boards, delete scores,
+  delete player.
+- Rejected scores, and a log of every sign-in and action.
+- Words: remove words from or add words to the game, survive updates,
+  import/export comma-separated lists, multi-select removal, definitions looked
+  up automatically or typed in.
+- Events: add, edit, delete, preview.
+
+## Platforms
+
+- Website as an installable PWA that works offline, with link previews
+  (`sw.js`, `manifest.webmanifest`).
+- Android app (Capacitor 8) with everything bundled, Back button handling and
+  status bar colours (`js/native.js`).
+- Release workflow: tagged releases build the web zip, APK and AAB, after
+  level and translation checks.
+
+## Waiting or planned (not built yet)
+
+- Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
+- Google Play release (separate .aab without donate links) with one in-app
+  purchase unlocking every theme and perk (`Unlocks.packOwned()`, not sold yet).
+- iOS (App Store) and desktop versions, bundled the same way as Android.
