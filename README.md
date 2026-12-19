@@ -315,11 +315,10 @@ the leaderboards as soon as it's saved (when online).
 - **Perks** (`PERKS` in `js/unlocks.js`, on the Special Tokens card with a lock
   and their cost until bought, then an on/off switch):
   - **Theme Shuffle** (free for everyone, on until turned off): a different
-    theme every three levels (levels 1-3, 4-6, 7-9...), locked themes
-    included, and a different one each day for Daily Puzzles; every player gets
-    the same theme on the same level. Under it, Light, Semi-dark, Dark and Neon
-    choose the pool (all at first; High contrast and Monochrome are never in
-    it). `js/shuffle.js`. Players who bought it got their 2 tokens back.
+    token theme every two levels (Midnight for levels 1-2, then 3-4, 5-6...),
+    locked or not, and a different one each day for Daily Puzzles; every player
+    gets the same theme on the same level. Under it, Light, Semi-dark, Dark and
+    Neon choose the pool (all at first). `js/shuffle.js`. Players who bought it got their 2 tokens back.
   - **Double Free Hints** (3): every free hint earned (from bonus points or a
     light-bulb word) counts twice.
   - **Streak Shield** (2): one missed day doesn't end the Daily Puzzle streak;

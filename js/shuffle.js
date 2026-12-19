@@ -1,16 +1,19 @@
 // Theme Shuffle (a free perk everyone has, on until turned off: js/unlocks.js):
-// a different theme every three levels, locked themes included, and a
-// different one each day for Daily Puzzles.
+// a different token theme every two levels, locked or not, and a different
+// one each day for Daily Puzzles.
 //
-// - Levels 1-3 always get a starting theme: Midnight if Dark is in the pool,
-//   else Seaside if Light is, else Sage if Semi-dark is, else Neon.
-// - After that, blocks of three levels (4-6, 7-9, ...) go through the pool in
+// - Levels 1-2 always get a starting theme: Midnight if Dark is picked, else
+//   Seaside if Light is, else Sage if Semi-dark is, else Neon.
+// - After that, blocks of two levels (3-4, 5-6, ...) go through the pool in
 //   a shuffled order, every theme once before any comes back, never the same
 //   theme twice in a row. The order depends only on the pool, so every player
 //   with the same groups picked sees the same theme on the same level.
 // - Daily Puzzles get a theme per day the same way (in their own order).
-// - The pool: the theme groups picked under the perk (Light, Semi-dark, Dark,
-//   Neon; all four at first). High contrast and Monochrome are never in it.
+// - The pool: the themes that cost a token (`premium` in js/themes.js),
+//   unlocked or not (bought or given by an event), from the groups picked
+//   under the perk (Light, Semi-dark, Dark, Neon; all four at first). Free
+//   themes are left out: the perk is there to show off the others. Every group
+//   has token themes; High contrast and Monochrome are never in it.
 //
 // The theme the player chose themselves (Settings 'theme') is left alone, so
 // turning the perk off goes back to it; choosing a theme turns the perk off.
@@ -30,6 +33,9 @@ export const SHUFFLE_GROUPS = ['light', 'semi', 'dark', 'neon'].map((id) => ({
   },
 }));
 const ALL = SHUFFLE_GROUPS.map((g) => g.id);
+
+/** Levels per theme (after the starting theme, which has the first BLOCK levels). */
+const BLOCK = 2;
 
 /** A theme's group for the shuffle (null: never shuffled in). */
 const groupOf = (t) => (t.mode !== 'special' ? t.mode : t.id.startsWith('neon') ? 'neon' : null);
@@ -106,12 +112,12 @@ export const Shuffle = {
     Settings.set('shuffleGroups', [...ALL]);
   },
 
-  /** The themes in the pool, in THEMES order (so everyone's deck is the same). */
+  /** The themes in the pool (token themes only), in THEMES order (so everyone's deck is the same). */
   pool(groups = this.groups()) {
-    return THEMES.filter((t) => groups.includes(groupOf(t))).map((t) => t.id);
+    return THEMES.filter((t) => t.premium && groups.includes(groupOf(t))).map((t) => t.id);
   },
 
-  /** The theme for levels 1-3. */
+  /** The theme for levels 1-2. */
   first(groups = this.groups()) {
     if (groups.includes('dark')) return 'midnight';
     if (groups.includes('light')) return 'seaside';
@@ -123,7 +129,7 @@ export const Shuffle = {
   forLevel(n, groups = this.groups()) {
     const ids = this.pool(groups);
     if (!ids.length) return null;
-    const block = Math.floor((Math.max(1, n) - 1) / 3);
+    const block = Math.floor((Math.max(1, n) - 1) / BLOCK);
     const first = this.first(groups);
     return block === 0 ? first : nth(ids, 'levels', block - 1, first);
   },
