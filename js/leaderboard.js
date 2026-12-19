@@ -3,7 +3,8 @@
 // - A finished level is sent straight away. If the game is offline (or the
 //   server can't be reached), the score waits on this device (the "outbox")
 //   and goes out, oldest first, once the game is back online: at start, when
-//   the connection comes back, and before the next score. Each one carries
+//   the connection comes back, when the game is opened again, and before the
+//   next score. Each one carries
 //   when it was played, so it lands in the right Today / This week (or none,
 //   once that's over). Local scores are always kept anyway.
 // - Scores belong to the player ID (Options), but only names are ever shown.
@@ -62,8 +63,11 @@ async function call(body) {
 }
 
 // The last score being sent: opening the Scores page right after a win waits
-// for it, so the new score is already in the list.
+// for it (up to waitForSend()), so the new score is already in the list.
 let sending = Promise.resolve();
+
+/** Wait for the score being sent, but no longer than one request's timeout (a long backlog keeps going in the background). */
+const waitForSend = () => Promise.race([sending, new Promise((ok) => setTimeout(ok, TIMEOUT_MS))]);
 
 /**
  * Was a score turned down for good? The server said no (a bad score, or one
@@ -73,20 +77,74 @@ let sending = Promise.resolve();
  */
 const refused = (err) => err?.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429;
 
-const outbox = () => {
-  const list = Store.get(OUTBOX, []);
-  return Array.isArray(list)
-    ? list.filter(
-        (s) => s && typeof s === 'object' && typeof s.level === 'string' && Number.isFinite(s.playedAt)
-      )
-    : [];
-};
+// ---------------- the outbox ----------------
+// Saved in localStorage, so it survives closing the game. If storage is full or
+// blocked, the list is kept in memory instead (until the game closes): a score
+// still goes out, and a sent one still leaves the list (it would otherwise be
+// sent again and again).
+let memory = null; // the list, once storage has failed
 
-// Sending the outbox: one run at a time.
-let flushing = null;
+const isScore = (s) =>
+  s && typeof s === 'object' && typeof s.level === 'string' && Number.isFinite(s.playedAt);
+
+function outbox() {
+  if (memory) return [...memory];
+  const list = Store.get(OUTBOX, []);
+  return Array.isArray(list) ? list.filter(isScore) : [];
+}
+
+function saveOutbox(list) {
+  if (!memory) {
+    Store.set(OUTBOX, list);
+    if (JSON.stringify(Store.get(OUTBOX, [])) === JSON.stringify(list)) return;
+  }
+  memory = [...list]; // storage didn't take it
+}
+
 const keyOf = (s) => `${s.level}@${s.playedAt}`;
-// scores the server took (by keyOf), for submit()'s answer
+// Scores submit() is waiting on (by keyOf), and which of them the server took.
+const waitingOn = new Set();
 const accepted = new Set();
+
+// Sending the outbox: one run at a time in this page, and (with Web Locks)
+// one at a time across pages, so two open tabs don't send the same score twice.
+let flushing = null;
+let retryTimer = 0;
+// At most this many scores per run, then a pause: the server takes 120 per 10
+// minutes from each address (RATE_LIMIT in api/leaderboard.php), and everyone
+// on the same network (a school, a family) shares that.
+const PER_RUN = 40;
+const PAUSE_MS = 5 * 60 * 1000;
+
+/** Send waiting scores, oldest first, until one can't get through. Resolves when done. */
+async function sendWaiting() {
+  for (let n = 0; n < PER_RUN; n++) {
+    const score = outbox()[0];
+    if (!score) return;
+    if (navigator.onLine === false) return;
+    try {
+      // the name as it is now (a rename since is shown either way), and how long
+      // ago it was played (in seconds: the server works out when, by its own
+      // clock, so a phone with its clock set wrong doesn't matter)
+      const { playedAt, ...rest } = score;
+      await call({
+        ...rest,
+        action: 'submit',
+        name: shownName(),
+        playedAgo: Math.max(0, Math.round((Date.now() - playedAt) / 1000)),
+      });
+      if (waitingOn.has(keyOf(score))) accepted.add(keyOf(score));
+    } catch (err) {
+      if (!refused(err)) return; // try again later
+    }
+    // sent (or turned down for good): off the list. Read again, as a new score
+    // may have been added (here or in another tab) while this one was on its way.
+    saveOutbox(outbox().filter((s) => keyOf(s) !== keyOf(score)));
+  }
+  // more than one run's worth: the rest a little later
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => Leaderboard.flush(), PAUSE_MS);
+}
 
 /** A real leaderboard reply (a server without PHP sends the script back as text). */
 function checked(data) {
@@ -129,8 +187,12 @@ export const Leaderboard = {
       ...(totals && { totalStars: totals.stars, levelsDone: totals.levels, highestLevel: totals.highest }),
     };
     // after any older ones, so they go out in the order they were played
-    Store.set(OUTBOX, [...outbox(), score].slice(-OUTBOX_MAX));
-    const sent = this.flush().then(() => accepted.delete(keyOf(score)));
+    saveOutbox([...outbox(), score].slice(-OUTBOX_MAX));
+    waitingOn.add(keyOf(score));
+    const sent = this.flush().then(() => {
+      waitingOn.delete(keyOf(score));
+      return accepted.delete(keyOf(score));
+    });
     sending = sent;
     return sent;
   },
@@ -143,44 +205,28 @@ export const Leaderboard = {
   /**
    * Send the scores waiting in the outbox, oldest first. Stops at the first
    * one that can't get through (it's tried again next time: at start, when
-   * the connection comes back, before the next score). One run at a time.
+   * the connection comes back, the game is opened again, before the next
+   * score). One run at a time, PER_RUN scores at most (then a pause).
    */
   flush() {
     if (!this.enabled || navigator.onLine === false || !outbox().length) return flushing || Promise.resolve();
     if (flushing) return flushing;
-    flushing = (async () => {
-      try {
-        for (let score = outbox()[0]; score; score = outbox()[0]) {
-          try {
-            // the name as it is now (a rename since is shown either way); the time
-            // played in whole seconds, as the server keeps times
-            await call({
-              ...score,
-              action: 'submit',
-              name: shownName(),
-              playedAt: Math.floor(score.playedAt / 1000),
-            });
-            accepted.add(keyOf(score));
-          } catch (err) {
-            if (!refused(err)) return; // try again later
-          }
-          // sent (or turned down for good): off the list. Read again, as a new
-          // score may have been added while this one was on its way.
-          const rest = outbox();
-          if (rest[0] && keyOf(rest[0]) === keyOf(score)) rest.shift();
-          Store.set(OUTBOX, rest);
-        }
-      } finally {
-        flushing = null;
-      }
-    })();
+    const run = () => sendWaiting().catch(() => {});
+    flushing = (
+      navigator.locks && !memory
+        ? navigator.locks.request('lettersphere-score-outbox', run).catch(run)
+        : run()
+    ).finally(() => (flushing = null));
     return flushing;
   },
 
-  /** Send waiting scores at start and whenever the connection comes back (once, at boot). */
+  /** Send waiting scores at start, whenever the connection comes back, and when the game is opened again (once, at boot). */
   start() {
     if (!this.enabled) return;
     addEventListener('online', () => this.flush());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.flush();
+    });
     this.flush();
   },
 
@@ -192,7 +238,7 @@ export const Leaderboard = {
   async top(level, period = 'all') {
     if (!this.enabled) throw new Error('off');
     if (navigator.onLine === false) throw new Error('offline');
-    await sending;
+    await waitForSend();
     // the name goes along so a rename shows straight away, without a new win
     return checked(await call({ action: 'top', level: String(level), period, name: shownName() }));
   },
@@ -204,7 +250,9 @@ export const Leaderboard = {
    */
   rename() {
     if (!this.enabled || navigator.onLine === false) return;
-    sending.then(() => call({ action: 'stars', offset: 0, name: shownName() })).catch(() => {});
+    waitForSend()
+      .then(() => call({ action: 'stars', offset: 0, name: shownName() }))
+      .catch(() => {});
   },
 
   /**
@@ -250,7 +298,7 @@ export const Leaderboard = {
   async global() {
     if (!this.enabled) throw new Error('off');
     if (navigator.onLine === false) throw new Error('offline');
-    await sending;
+    await waitForSend();
     const data = await call({ action: 'global' });
     if (!data.periods?.all || typeof data.themes !== 'object') throw new Error('bad reply');
     return data;
@@ -260,7 +308,7 @@ export const Leaderboard = {
   async stars(offset = 0, period = 'all') {
     if (!this.enabled) throw new Error('off');
     if (navigator.onLine === false) throw new Error('offline');
-    await sending;
+    await waitForSend();
     return checked(await call({ action: 'stars', offset, period, name: shownName() }));
   },
 };
