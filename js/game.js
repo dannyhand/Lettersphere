@@ -210,10 +210,10 @@ export class Game {
     this.done = false;
 
     // Points per free hint: 10 until the player reaches level 15, then 25, on
-    // any puzzle. A replay of a puzzle already won (which also shows no light
+    // any level; 25 on Daily Puzzles. A replay of a puzzle already won (which also shows no light
     // bulbs) pays half a point for longer bonus words instead (bonusPoints()).
     this.replay = Scores.forLevel(this.key).length > 0;
-    this.pointsNeed = pointsPerFreeHint(Store.get('currentLevel', 1));
+    this.pointsNeed = pointsPerFreeHint(Store.get('currentLevel', 1), !!level.daily);
     const settled = Wallet.settle(this.pointsNeed, Unlocks.hintsPerEarn());
     this.state.freeHintsFound += settled;
 

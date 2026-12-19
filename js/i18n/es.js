@@ -404,7 +404,7 @@ export default {
   'help.free.1':
     'Cada palabra extra <b>nueva</b> en un nivel vale un punto, o un cuarto de punto si solo tiene {n} letras. En un nivel que ya superaste, vale medio punto.',
   'help.free.2':
-    'Los puntos se convierten en una pista gratis: cada <b>{first}</b> hasta que llegues al nivel {from}, y después cada <b>{later}</b>, en cualquier nivel o crucigrama del día.',
+    'Los puntos se convierten en una pista gratis: cada <b>{first}</b> hasta que llegues al nivel {from}, y después cada <b>{later}</b>. Los crucigramas del día siempre piden <b>{later}</b>.',
   'help.free.3': 'Las bombillas también dan pistas gratis.',
   'help.free.4':
     'Las pistas gratis se usan antes que las que cuestan una estrella, y nunca cuestan estrellas.',

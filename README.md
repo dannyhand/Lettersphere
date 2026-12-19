@@ -220,8 +220,8 @@ word.
   On a replay of a puzzle already won, longer words are **½ point** (so farming
   old levels doesn't pay), and replays don't pay twice for the same word. A
   free hint costs no stars and takes **10 points** until the player reaches
-  level 15, then **25**, on every puzzle, so moving between puzzles never turns
-  saved points into free hints at once. `bonusPoints()` and
+  level 15, then **25**, on any level, so moving between levels never turns
+  saved points into free hints at once. Daily Puzzles always take **25**. `bonusPoints()` and
   `pointsPerFreeHint()` in `js/config.js`. Saved free hints are used before
   paid ones.
 

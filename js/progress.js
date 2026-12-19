@@ -84,9 +84,10 @@ export const Wallet = {
   },
 
   /**
-   * Turn points into free hints while there are `need` or more. (The number
-   * only goes up, once, at level 15, so this rarely does anything at the start
-   * of a puzzle: older saves, or points from before an update.)
+   * Turn points into free hints while there are `need` or more. On levels the
+   * number only goes up, once, at level 15; this does something at the start
+   * of a puzzle only after a Daily Puzzle (25) for a player below level 15
+   * (10), or for points saved before an update.
    * Returns how many free hints that made (`per` for each `need` points).
    */
   settle(need = CONFIG.POINTS_PER_FREE_HINT, per = 1) {

@@ -150,9 +150,9 @@ export const CONFIG = {
   DEBUG_CODE: '8675309',
 
   // Points for a free hint: 10 until the player reaches level 15, then 25, on
-  // every puzzle (new levels, replays, Daily Puzzles). It depends only on how
-  // far the player has got, never on the puzzle, so it can't drop when moving
-  // from one puzzle to another and turn saved-up points into free hints at
+  // levels (new or replayed); Daily Puzzles always take 25. On levels it
+  // depends only on how far the player has got, never on the level, so moving
+  // from a replay to a new level can't turn saved-up points into free hints at
   // once. See pointsPerFreeHint() below.
   POINTS_PER_FREE_HINT: 10,
   POINTS_PER_FREE_HINT_FROM_LEVEL: 15,
@@ -279,9 +279,13 @@ export function showPoints(n) {
   return (Math.round(n * 100) / 100).toLocaleString();
 }
 
-/** Points per free hint, by the furthest level the player has reached (`currentLevel`), whatever the puzzle. */
-export function pointsPerFreeHint(reached) {
-  return reached >= CONFIG.POINTS_PER_FREE_HINT_FROM_LEVEL
+/**
+ * Points per free hint: on a level, by the furthest level the player has
+ * reached (`currentLevel`), whichever level it is; on a Daily Puzzle (`daily`),
+ * always the later number.
+ */
+export function pointsPerFreeHint(reached, daily = false) {
+  return daily || reached >= CONFIG.POINTS_PER_FREE_HINT_FROM_LEVEL
     ? CONFIG.POINTS_PER_FREE_HINT_LATER
     : CONFIG.POINTS_PER_FREE_HINT;
 }

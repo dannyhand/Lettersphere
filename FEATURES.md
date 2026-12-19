@@ -51,7 +51,7 @@ goes away.
   size; Daily Puzzles have their own). Each hint or rocket takes a star off.
 - Hints show one letter. Free hints (from bonus points and light bulbs) are used
   first and cost no stars. Points per free hint: 10 until the player reaches
-  level 15, then 25 on every puzzle. Bonus words are 1 point (¼ with 3 letters,
+  level 15, then 25 on every level; always 25 on Daily Puzzles. Bonus words are 1 point (¼ with 3 letters,
   ½ on replays of won puzzles).
 - Light bulbs: from level 15 and on every Daily Puzzle, one word gives a free
   hint when found by the player; puzzles with 9+ words have a second.
