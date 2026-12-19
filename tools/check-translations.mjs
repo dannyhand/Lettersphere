@@ -29,6 +29,9 @@ let errors = 0;
 let warnings = 0;
 const error = (msg) => (errors++, console.log('  ✗ ' + msg));
 const warn = (msg) => (warnings++, console.log('  ! ' + msg));
+// Text that stays in English in every language, so translations leave it out:
+// the menu's "Switch to English", for someone who can't read the language in use.
+const ENGLISH_ONLY = new Set(['menu.switchToEnglish']);
 
 // ---------- 1. English against the code ----------
 console.log('en-US.js against the code');
@@ -115,7 +118,8 @@ for (const file of files) {
   const rules = new Intl.PluralRules(tag);
   const needs = [...new Set(['other', ...Array.from({ length: 10001 }, (_, i) => rules.select(i))])];
   const known = rules.resolvedOptions().pluralCategories;
-  const missing = Object.keys(EN).filter((k) => !(k in T));
+  const missing = Object.keys(EN).filter((k) => !(k in T) && !ENGLISH_ONLY.has(k));
+  for (const k of ENGLISH_ONLY) if (k in T) error(`"${k}" stays in English: leave it out of the translation`);
   if (missing.length) {
     warn(`${missing.length} key(s) missing (shown in English):`);
     for (const k of missing) console.log(`      ${k}: ${JSON.stringify(EN[k]).slice(0, 80)}`);
@@ -152,7 +156,8 @@ for (const file of files) {
       error(`"${k}" should have the same HTML tags as English (${list || 'none'})`);
     }
   }
-  console.log(`  ${Object.keys(EN).length - missing.length} of ${Object.keys(EN).length} keys translated\n`);
+  const toTranslate = Object.keys(EN).length - ENGLISH_ONLY.size;
+  console.log(`  ${toTranslate - missing.length} of ${toTranslate} keys translated\n`);
 }
 
 console.log(

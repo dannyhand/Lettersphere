@@ -112,7 +112,9 @@ goes away.
 
 ## Options and accessibility
 
-- Language: English and Español; defaults to the device's language.
+- Language: English and Español; defaults to the device's language. In any
+  language but English, a "Switch to English" button on the menu (beside the
+  ?) goes back to English in one tap.
 - Reduce motion, Left-handed layout, Big letters, Nudges, Vibration.
 - Sound switch (the audio itself is waiting to be switched on: see below).
 - Daily Puzzle reminder notification at a chosen time (Android app).
