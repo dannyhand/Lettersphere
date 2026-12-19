@@ -2109,6 +2109,14 @@ body.big-letters .preview {
 #bonus-list .chip {
   cursor: pointer;
 }
+/* words found on an earlier play: under their own line, faded (no points again) */
+.bonus-before {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+}
+#bonus-list .chip-before {
+  opacity: 0.55;
+}
 
 /* two buttons side by side (win card: Share + Main menu) */
 .btn-pair {

@@ -86,7 +86,7 @@ export default {
   'play.lengthLockedHere': 'Las palabras de {n} letras están bloqueadas aquí',
   'play.alreadyFound': 'Ya la encontraste',
   'play.bonusPlus': 'Palabra extra +{pts}',
-  'play.bonusWord': 'Palabra extra',
+  'play.bonusFoundBefore': 'Palabra extra, ya encontrada: sin puntos',
   'play.rocketPending': '🚀 Cohete: es tuyo cuando termines el nivel',
   'play.rocketFound': {
     one: '🚀 ¡Encontraste un cohete!',
@@ -474,6 +474,7 @@ export default {
   // ---- Palabras extra ----
   'bonus.about':
     'Palabras reales que encontraste y que no están en el crucigrama (toca una para ver su significado). Cada una nueva vale un punto:',
+  'bonus.foundBefore': 'Encontradas en otra partida (no dan puntos otra vez):',
   'bonus.noneYet': 'Ninguna todavía: cuenta cualquier palabra real con estas letras.',
   'bonus.points': '{have}/{per} puntos, faltan {need} para una pista gratis',
   'bonus.replay':

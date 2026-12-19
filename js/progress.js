@@ -185,6 +185,11 @@ export const BonusSeen = {
     const list = Store.get('bonusSeen', {})[levelKey];
     return Array.isArray(list) && list.includes(word);
   },
+  /** The words that have already paid their point on this level (earlier plays included). */
+  list(levelKey) {
+    const list = Store.get('bonusSeen', {})[levelKey];
+    return Array.isArray(list) ? list.filter((w) => typeof w === 'string') : [];
+  },
   /** Note that `word` has paid its point on this level. */
   add(levelKey, word) {
     const all = Store.get('bonusSeen', {});

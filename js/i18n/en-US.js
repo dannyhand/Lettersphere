@@ -86,7 +86,7 @@ export default {
   'play.lengthLockedHere': '{n}-letter words are locked here',
   'play.alreadyFound': 'Already found',
   'play.bonusPlus': 'Bonus word +{pts}',
-  'play.bonusWord': 'Bonus word',
+  'play.bonusFoundBefore': 'Bonus word, found before: no points',
   'play.rocketPending': '🚀 Rocket — yours when you finish the level',
   'play.rocketFound': { one: '🚀 Rocket found!', other: '🚀 Rocket found: {n} rockets (event bonus)!' },
   'play.megaUsed': 'A Mega Rocket was already used on this level',
@@ -464,6 +464,7 @@ export default {
   'bonus.about':
     "Real words you found that aren't in the crossword (tap one for its meaning). Every new one is a point —",
   'bonus.noneYet': 'None yet — any real word from these letters counts.',
+  'bonus.foundBefore': 'Found on an earlier play (no points again):',
   'bonus.points': '{have}/{per} points, {need} more for a free hint',
   // (a replay of a puzzle already won: bonusPoints() in js/config.js)
   'bonus.replay':
