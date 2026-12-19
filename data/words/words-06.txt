@@ -923,7 +923,6 @@ angpow
 angrez
 angsts
 angsty
-anhero
 anhima
 anicca
 anicom
@@ -1317,7 +1316,6 @@ ashbin
 ashbox
 ashcan
 ashens
-ashers
 ashery
 ashets
 ashier
@@ -2993,7 +2991,6 @@ blowby
 blowed
 blower
 blowes
-blowie
 blowsy
 blowth
 blowup
@@ -13278,7 +13275,6 @@ jathas
 jatjuk
 jatoba
 jatras
-jauhar
 jaunce
 jaunts
 jaunty
@@ -13635,7 +13631,6 @@ junker
 junket
 junkie
 junque
-junshi
 juntas
 juntos
 jupati
@@ -14065,7 +14060,6 @@ ketuba
 kevels
 kevils
 kevlar
-kevork
 kewick
 kewpie
 keyage
@@ -21455,7 +21449,6 @@ queaps
 queasy
 queazy
 quebec
-queefy
 queeks
 queens
 queeny
@@ -24478,7 +24471,6 @@ shleps
 shlick
 shlock
 shloka
-shlong
 shlump
 shlurp
 shmagh
@@ -25194,7 +25186,6 @@ smokos
 smokum
 smoler
 smolts
-smonks
 smooch
 smooge
 smoosh
@@ -26237,7 +26228,6 @@ stylos
 stylus
 stymie
 styrax
-styros
 stythy
 suable
 suaver

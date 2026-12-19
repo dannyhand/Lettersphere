@@ -5428,11 +5428,9 @@ sued
 suer
 sues
 suet
-suey
 sugi
 sugs
 suid
-suis
 suit
 suji
 sukh
@@ -5611,7 +5609,6 @@ tehm
 tein
 teip
 teju
-teks
 tele
 tell
 tels

@@ -95,7 +95,7 @@ goes away.
 
 ## Dictionary and definitions
 
-- About 460,000 words from Wiktionary, filtered for offensive, sexual,
+- About 460,000 words from Wiktionary, filtered for offensive, sexual, suicide,
   illegal-drug, technical, obscure and dialect words (`tools/*_filter.py`,
   `tools/dictionary-remove.txt`). Slang and jargon are bonus-only. Countries,
   their adjectives and peoples are bonus words (`tools/proper-words.txt`).
