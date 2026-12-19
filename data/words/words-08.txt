@@ -1977,7 +1977,6 @@ anticlan
 anticlog
 anticlot
 anticoal
-anticoca
 anticode
 anticold
 anticore
@@ -4524,7 +4523,6 @@ batonnet
 batooned
 batooras
 batphone
-batshite
 batsicle
 batskins
 batsonas
@@ -4794,7 +4792,6 @@ becrowns
 becrying
 becudgel
 becuffed
-becunted
 becurled
 becursed
 becurses
@@ -6129,15 +6126,6 @@ bitarray
 bitboard
 bitbrace
 bitcents
-bitchass
-bitchbag
-bitchboy
-bitchdom
-bitchers
-bitchery
-bitchier
-bitchies
-bitching
 bitcoins
 bitcrush
 biteable
@@ -6202,7 +6190,6 @@ bizarrer
 bizarres
 bizarros
 biznagas
-biznatch
 bizspeak
 blabbers
 blabbery
@@ -7353,7 +7340,6 @@ boychick
 boychiks
 boychild
 boycotts
-boycunts
 boyfails
 boyhoods
 boyishly
@@ -8075,8 +8061,6 @@ bullrout
 bullruns
 bullrush
 bullseye
-bullshat
-bullshit
 bullshot
 bullsnot
 bullsona
@@ -8832,7 +8816,6 @@ camsites
 camstone
 camucamu
 camwheel
-camwhore
 camwoods
 canadews
 canadian
@@ -8908,17 +8891,13 @@ canister
 cankered
 canmaker
 cannabev
-cannabic
-cannabis
 cannable
 cannakin
-cannamom
 cannella
 cannibal
 canniest
 cannikin
 cannings
-cannista
 cannolis
 cannoned
 cannoner
@@ -9571,7 +9550,6 @@ catsfoot
 catshank
 catshark
 catships
-catshits
 catsicle
 catskins
 catslide
@@ -10409,7 +10387,6 @@ chilians
 chiliasm
 chiliast
 chilidog
-chillams
 chillers
 chillest
 chillier
@@ -10418,7 +10395,6 @@ chillily
 chilling
 chillish
 chillout
-chillums
 chilmole
 chilopod
 chilorio
@@ -10725,7 +10701,6 @@ chubbier
 chubbies
 chubbily
 chubbing
-chubbler
 chubhead
 chubster
 chucalho
@@ -11573,8 +11548,6 @@ cobstone
 cobuilds
 cobwalls
 cobwebby
-cocained
-cocaines
 cocalero
 cocamide
 cocamine
@@ -12059,7 +12032,6 @@ comeling
 comember
 comeouts
 comeover
-comeslut
 comfiest
 comfited
 comforts
@@ -12490,7 +12462,6 @@ coolship
 coolsome
 coomette
 coomkees
-coondick
 coondogs
 coonjine
 coonkies
@@ -13795,14 +13766,12 @@ cumberer
 cumbring
 cumbrous
 cumdachs
-cumholes
 cummocks
 cumomers
 cumquats
 cumquots
 cumrades
 cumshaws
-cumshots
 cumulant
 cumulate
 cumulose
@@ -13816,13 +13785,6 @@ cuniform
 cunjeboi
 cunjevoi
 cunnings
-cuntbags
-cuntboys
-cuntface
-cuntings
-cuntlets
-cuntline
-cuntrags
 cupboard
 cupcaked
 cupcakes
@@ -16207,7 +16169,6 @@ dippiest
 dippings
 dipsadid
 dipsetic
-dipshits
 dipslide
 dipsogen
 dipstick
@@ -16732,7 +16693,6 @@ dogwhelk
 dogwhips
 dogwoods
 dohickey
-doinkers
 doinking
 doissant
 dojigger
@@ -16740,7 +16700,6 @@ dojinshi
 dojochos
 dokhonas
 dokkaebi
-dokshits
 dolabrae
 dolcetti
 dolcetto
@@ -16903,7 +16862,6 @@ dooryard
 dooziest
 dopamine
 dopeface
-dopeless
 dopeness
 dopesick
 dopester
@@ -17463,11 +17421,8 @@ druggies
 druggily
 drugging
 druggist
-drughead
 drugless
 druglike
-druglord
-druglore
 drugomes
 drugshop
 drugular
@@ -17800,7 +17755,6 @@ dustcart
 dustcoat
 dustfall
 dustfree
-dusthead
 dustheap
 dusthole
 dustiest
@@ -20571,7 +20525,6 @@ fantasia
 fantasms
 fantasts
 fantroll
-fanwanks
 fanworks
 fanworms
 fanziner
@@ -20722,7 +20675,6 @@ fatphile
 fatphobe
 fatshame
 fatshion
-fatshits
 fatstock
 fatsuits
 fattened
@@ -21506,7 +21458,6 @@ fissured
 fissures
 fistball
 fistbump
-fistfuck
 fistfuls
 fistiana
 fistical
@@ -22370,7 +22321,6 @@ footrubs
 footrule
 footsies
 footslog
-footslut
 footsock
 footsore
 footspur
@@ -23269,25 +23219,6 @@ fuchsias
 fuchsine
 fuchsins
 fucivore
-fuckbags
-fuckbook
-fuckbots
-fuckboys
-fuckeder
-fuckings
-fucklets
-fucknuts
-fuckoffs
-fuckpads
-fuckpigs
-fuckpots
-fuckrods
-fucktons
-fucktoys
-fuckwads
-fuckwind
-fuckwits
-fuckyeah
 fudadome
 fudanshi
 fuddlers
@@ -23981,7 +23912,6 @@ gauchars
 gauchely
 gauchers
 gauchest
-gauching
 gauchoes
 gaudiest
 gaudless
@@ -24850,7 +24780,6 @@ goatback
 goatboys
 goatbush
 goatfish
-goatfuck
 goathair
 goatherd
 goathood
@@ -24865,7 +24794,6 @@ goatling
 goatmeat
 goatmilk
 goatroot
-goatshit
 goatskin
 goatsona
 goattaur
@@ -25118,7 +25046,6 @@ gotrocks
 gotukola
 gouached
 gouaches
-gouching
 goudrons
 gougings
 goulasch
@@ -26643,8 +26570,6 @@ hashbang
 hashbits
 hashcode
 hashflag
-hashhead
-hashiest
 hashings
 hashioki
 hashiyas
@@ -26654,7 +26579,6 @@ hashlike
 hashlock
 hashmaps
 hashmark
-hashpipe
 hashrate
 hashtags
 hashtree
@@ -27421,7 +27345,6 @@ highgate
 highjack
 highking
 highland
-highless
 highlier
 highlife
 highline
@@ -30028,7 +29951,6 @@ jackpots
 jackroll
 jacksaws
 jackshay
-jackshit
 jacksies
 jackstay
 jacktans
@@ -30409,7 +30331,6 @@ jivaatma
 jivadaya
 jivatmas
 jixuecao
-jizzwads
 jobanowl
 jobation
 jobbings
@@ -30616,7 +30537,6 @@ junkball
 junketed
 junketer
 junkfood
-junkhead
 junkheap
 junkiest
 junkless
@@ -30627,7 +30547,6 @@ junkroom
 junkshop
 junkware
 junkyard
-junkyism
 juntaism
 junwangs
 jupettes
@@ -31759,7 +31678,6 @@ koupreys
 kourbash
 kousapws
 kouskous
-koutchie
 kouxians
 kowliang
 kowtowed
@@ -34106,7 +34024,6 @@ lyricons
 lyriform
 lysdexia
 lysdexic
-lysergic
 lysocyte
 lysotype
 lysylate
@@ -34580,7 +34497,6 @@ mancipia
 manciple
 mancosus
 mancozeb
-mancunts
 mancuses
 mandaism
 mandalas
@@ -35144,7 +35060,6 @@ mauzadar
 maverick
 mawmenny
 mawmetry
-mawseeds
 mawshots
 mawworms
 maxheaps
@@ -35314,7 +35229,6 @@ mediated
 mediates
 mediatic
 mediator
-medibles
 medicals
 medicane
 medicare
@@ -35714,7 +35628,6 @@ merwoman
 merwomen
 merworld
 mesalike
-mescalin
 mescluns
 mesdames
 mesdemet
@@ -36662,7 +36575,6 @@ misfools
 misforge
 misforms
 misframe
-misfucks
 misfuels
 misgaged
 misgages
@@ -37922,7 +37834,6 @@ mugcakes
 muggable
 muggiest
 muggings
-muggling
 mugshots
 mugworts
 mugwumps
@@ -38040,7 +37951,6 @@ mummying
 mummyish
 mumsiest
 munchers
-munchied
 munchier
 munchies
 munching
@@ -39065,7 +38975,6 @@ nigerian
 nigerien
 nigerite
 nigerose
-niggered
 nigglers
 niggling
 niggunim
@@ -39889,7 +39798,6 @@ noonward
 noosfias
 noosigns
 noosings
-nooticed
 nootices
 nopalito
 nopesies
@@ -40857,8 +40765,6 @@ opinants
 opinicus
 opinings
 opinions
-opiumism
-opiumist
 oplateks
 opopanax
 opoponax
@@ -41193,7 +41099,6 @@ outbiked
 outbikes
 outbingo
 outbirth
-outbitch
 outbites
 outblaze
 outbleat
@@ -41370,7 +41275,6 @@ outfreak
 outfront
 outfrown
 outfroze
-outfucks
 outfunds
 outfunny
 outgains
@@ -41644,7 +41548,6 @@ outslope
 outslugs
 outslung
 outslunk
-outsluts
 outsmart
 outsmell
 outsmelt
@@ -41768,7 +41671,6 @@ outweigh
 outweird
 outwells
 outwhirl
-outwhore
 outwicks
 outwiled
 outwiles
@@ -42017,7 +41919,6 @@ overidle
 overinks
 overjaws
 overjets
-overjolt
 overjoys
 overjump
 overjust
@@ -44043,8 +43944,6 @@ pevatron
 pewmates
 pewtered
 pewterer
-peyotism
-peyotist
 peytrals
 peytrels
 pfaffian
@@ -44186,7 +44085,6 @@ phubbees
 phubbers
 phubbing
 phuchkas
-phucking
 phugoids
 phulkari
 phulouri
@@ -45947,7 +45845,6 @@ potcheen
 potchers
 potching
 potences
-potender
 potently
 potgirls
 potheads
@@ -49145,7 +49042,6 @@ redsears
 redshank
 redshirt
 redshort
-redskins
 redsmith
 redstart
 redstone
@@ -49340,7 +49236,6 @@ refronts
 refrozen
 refrying
 refsheet
-refucked
 refueled
 refueler
 refugeed
@@ -49853,7 +49748,6 @@ renewing
 renibbed
 renicing
 renickel
-renigged
 renillid
 renitent
 renminbi
@@ -50156,7 +50050,6 @@ rerinses
 rerising
 rerivets
 reroasts
-rerocked
 reroling
 rerolled
 reroller
@@ -50509,7 +50402,6 @@ retangle
 retanned
 retaping
 retapped
-retarded
 retarder
 retarget
 retariff
@@ -52631,7 +52523,6 @@ scabrule
 scabweed
 scabwort
 scaffold
-scagging
 scalable
 scalably
 scalarly
@@ -54476,28 +54367,6 @@ shishing
 shishito
 shishyas
 shitakes
-shitbags
-shitbowl
-shitbums
-shitcans
-shitfits
-shitgaze
-shitheel
-shitlets
-shitpits
-shitpots
-shitrags
-shitshow
-shittens
-shitters
-shittest
-shitties
-shitting
-shittles
-shittons
-shitwads
-shitwits
-shitwork
 shivaree
 shivered
 shiverer
@@ -54767,7 +54636,6 @@ shrithes
 shrivels
 shrivers
 shriving
-shroomed
 shroomer
 shrouded
 shrouder
@@ -55977,15 +55845,6 @@ slushier
 slushies
 slushily
 slushing
-slutbags
-sluthers
-sluttery
-sluttier
-sluttily
-slutting
-sluttish
-slutwads
-slutwear
 slyboots
 smackdab
 smackees
@@ -56083,7 +55942,6 @@ smokebox
 smokeful
 smokehos
 smokened
-smokeout
 smokepot
 smokiest
 smokings
@@ -56092,7 +55950,6 @@ smolders
 smollest
 smoltify
 smombies
-smonking
 smooched
 smoocher
 smooches
@@ -57365,7 +57222,6 @@ splendor
 splenial
 splicers
 splicing
-spliffed
 splining
 splinted
 splinter
@@ -58324,7 +58180,6 @@ stonable
 stonebow
 stonecat
 stonecut
-stonedly
 stonefly
 stonelet
 stoneman
@@ -60185,7 +60040,6 @@ takiyahs
 takiyyas
 takkanah
 takoyaki
-takrouri
 talaiots
 talaisim
 talakawa
@@ -60630,7 +60484,6 @@ taxyings
 tayammum
 tayberry
 tchicked
-tchilims
 tchungke
 teabacco
 teaballs
@@ -60648,7 +60501,6 @@ teacloth
 teadress
 teaettes
 teagowns
-teaheads
 teahouse
 teakwood
 tealight
@@ -61770,7 +61622,6 @@ titanize
 titchier
 titching
 titering
-titfucks
 tithable
 titheman
 tithemen
@@ -62504,7 +62355,6 @@ trankeys
 tranking
 trankums
 trannels
-trannies
 tranquil
 transact
 transats
@@ -63508,8 +63358,6 @@ twangler
 twangles
 twankays
 twanking
-twattier
-twatting
 twattled
 twattler
 twattles
@@ -63982,7 +63830,6 @@ unbinder
 unbinned
 unbirths
 unbishop
-unbitchy
 unbiting
 unbitted
 unbitten
@@ -64666,7 +64513,6 @@ unfrugal
 unfruity
 unfrumpy
 unfrying
-unfucked
 unfudged
 unfueled
 unfulfil
@@ -65752,7 +65598,6 @@ unsloppy
 unslowed
 unsluice
 unslushy
-unslutty
 unsmells
 unsmelly
 unsmiled
@@ -67799,8 +67644,6 @@ wangling
 wanhopes
 wanigans
 waningly
-wankiest
-wankjobs
 wannabee
 wannabes
 wannakai
@@ -68379,7 +68222,6 @@ westside
 westward
 westwind
 westwork
-wetbacks
 wetdowns
 wethered
 wetlands
@@ -68674,7 +68516,6 @@ whooties
 whoozits
 whoppers
 whopping
-whoreish
 whorlbat
 whorlers
 whorling

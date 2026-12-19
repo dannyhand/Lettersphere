@@ -1891,7 +1891,6 @@ bandhs
 bandit
 bandle
 bandlo
-bandoe
 bandog
 bandom
 bandos
@@ -1902,7 +1901,6 @@ banger
 banghy
 bangle
 bangra
-bangue
 banhus
 banian
 baning
@@ -2053,8 +2051,6 @@ basted
 baster
 bastes
 bastos
-basuco
-basuko
 batabs
 bataca
 batard
@@ -2129,8 +2125,6 @@ bazeen
 bazils
 bazoom
 bazoos
-bazuco
-bazuko
 bboard
 beachy
 beacon
@@ -2594,7 +2588,6 @@ bezils
 bezoar
 bezzie
 bezzle
-bhaang
 bhabar
 bhabur
 bhagat
@@ -2668,8 +2661,6 @@ biflux
 bifold
 bifora
 biform
-biftas
-bifter
 bigamy
 bigass
 bigate
@@ -2839,8 +2830,6 @@ bistek
 bister
 bistre
 bistro
-bitcas
-bitchy
 bitcom
 bitees
 biterm
@@ -2904,7 +2893,6 @@ blatch
 blated
 blater
 blawgs
-blazed
 blazen
 blazer
 blazes
@@ -3188,7 +3176,6 @@ bonded
 bonder
 bonduc
 boneen
-boners
 bonged
 bonges
 bongos
@@ -3718,7 +3705,6 @@ budbod
 buddas
 budded
 budder
-buddha
 buddhi
 buddle
 budged
@@ -4637,7 +4623,6 @@ champs
 chamsa
 chance
 chancy
-chandu
 change
 changs
 chanks
@@ -4655,7 +4640,6 @@ chapka
 chapli
 chappe
 chappy
-charas
 chards
 chared
 chares
@@ -4715,7 +4699,6 @@ checks
 checky
 chedda
 cheder
-cheeba
 cheeko
 cheeks
 cheeky
@@ -4738,7 +4721,6 @@ chegre
 cheikh
 chekis
 chelae
-chelam
 chelas
 chelem
 chelev
@@ -4815,7 +4797,6 @@ chifir
 chigoe
 chigre
 chikee
-chilam
 childe
 childs
 chiles
@@ -4843,7 +4824,6 @@ chined
 chines
 chings
 chinic
-chinks
 chinky
 chinny
 chinos
@@ -5425,7 +5405,6 @@ colics
 colies
 coline
 colins
-colita
 collab
 collar
 colled
@@ -5513,7 +5492,6 @@ condes
 condop
 condor
 condos
-coners
 coneys
 confer
 config
@@ -5580,7 +5558,6 @@ coolly
 coolth
 coombe
 coombs
-cooned
 coonty
 cooold
 cooool
@@ -5794,7 +5771,6 @@ coween
 cowers
 cowgal
 cowier
-cowies
 cowife
 cowing
 cowish
@@ -5953,7 +5929,6 @@ cricky
 criers
 crikes
 crikey
-crillz
 crimed
 crimen
 crimes
@@ -6120,12 +6095,10 @@ cumaru
 cumber
 cumbia
 cumbre
-cumcow
 cumecs
 cumhal
 cuming
 cumins
-cummie
 cummin
 cumsha
 cumuli
@@ -6299,7 +6272,6 @@ dabble
 dabeli
 dabkah
 dabkeh
-daccha
 dachas
 dachel
 dacked
@@ -7038,7 +7010,6 @@ dialer
 dialog
 dialup
 diamat
-diamba
 diambs
 diaper
 diarch
@@ -7232,7 +7203,6 @@ dismay
 dismil
 disown
 dispel
-dispos
 dissed
 disses
 distal
@@ -7283,7 +7253,6 @@ dizing
 dizzed
 dizzen
 dizzes
-djamba
 djebel
 djehad
 djelis
@@ -7441,7 +7410,6 @@ donums
 donuts
 donzel
 doober
-doobie
 doobry
 dooced
 doodab
@@ -7581,7 +7549,6 @@ dowing
 dowlas
 dowles
 downed
-downer
 downie
 dowral
 dowsed
@@ -8542,7 +8509,6 @@ erbium
 erects
 eremic
 erenow
-ergine
 erging
 ergism
 ergons
@@ -9050,7 +9016,6 @@ faying
 fayrer
 fayres
 fazing
-fcking
 feague
 feaked
 fealed
@@ -9925,7 +9890,6 @@ ftiras
 fuangs
 fubars
 fuchka
-fucked
 fucoid
 fudder
 fuddle
@@ -10076,7 +10040,6 @@ futwas
 futzed
 futzer
 futzes
-fuuuck
 fuzees
 fuzils
 fuzing
@@ -10084,7 +10047,6 @@ fuzzed
 fuzzer
 fuzzes
 fuzzle
-fvcked
 fwoosh
 fyborg
 fyking
@@ -10239,8 +10201,6 @@ gangle
 gangly
 gangsa
 gangue
-ganjah
-ganjas
 ganjes
 ganked
 ganker
@@ -10398,7 +10358,6 @@ gedunk
 geegaw
 geeing
 geeked
-geeker
 geekly
 geerah
 geests
@@ -10946,7 +10905,6 @@ gooier
 gooies
 gooily
 gooing
-gooked
 goomah
 goomar
 goomba
@@ -11454,7 +11412,6 @@ gynies
 gynoid
 gyojis
 gyozas
-gypped
 gypper
 gypset
 gypsic
@@ -11962,7 +11919,6 @@ hernia
 heroed
 heroes
 heroic
-heroin
 herons
 heroon
 herper
@@ -12043,8 +11999,6 @@ hikkis
 hikmah
 hikmat
 hikois
-hikuli
-hikuri
 hilair
 hilals
 hilare
@@ -12126,7 +12080,6 @@ hoagie
 hoards
 hoardy
 hoarse
-hoasca
 hoaxed
 hoaxee
 hoaxer
@@ -13508,7 +13461,6 @@ jivers
 jivest
 jivier
 jiving
-jizzum
 jjigae
 jnanas
 joaned
@@ -14470,7 +14422,6 @@ knight
 knived
 knives
 knobby
-knocko
 knocks
 knockt
 knocky
@@ -15816,7 +15767,6 @@ lucumo
 luddoo
 ludeme
 ludify
-luding
 ludoos
 luffas
 luffed
@@ -16067,7 +16017,6 @@ maimee
 maimer
 maimes
 mained
-mainer
 maines
 mainly
 maitri
@@ -16835,7 +16784,6 @@ middot
 midear
 midgap
 midges
-midget
 midgey
 midkey
 midleg
@@ -17289,7 +17237,6 @@ months
 monton
 montre
 moobed
-moocah
 moocow
 mooded
 moodir
@@ -17317,7 +17264,6 @@ moorva
 mooses
 moosey
 mooshy
-mootah
 mooted
 mooter
 mootie
@@ -17530,7 +17476,6 @@ muggas
 mugged
 muggee
 mugger
-muggle
 muggur
 mugham
 muguet
@@ -17871,7 +17816,6 @@ nappie
 napsin
 naqibs
 narced
-narcos
 nardoo
 nardus
 nareal
@@ -18150,14 +18094,8 @@ niffed
 niffer
 nifkin
 nigari
-niggas
-niggaz
-nigged
-nigger
-nigget
 niggle
 niggly
-niggro
 niggun
 nighed
 nighen
@@ -18166,7 +18104,6 @@ nighly
 nights
 nighty
 nigiri
-nignog
 nigori
 nigral
 nigres
@@ -18984,7 +18921,6 @@ operad
 operas
 operon
 opiate
-opiism
 opilio
 opined
 opiner
@@ -19607,7 +19543,6 @@ pargos
 pariah
 parial
 parian
-parica
 paring
 parish
 parity
@@ -20056,8 +19991,6 @@ pewing
 pewits
 pewter
 peyiss
-peyote
-peyotl
 pfaffs
 pfaugh
 pfella
@@ -20131,7 +20064,6 @@ phrase
 phrasy
 phreak
 phrogs
-phucks
 phulka
 phumdi
 phweep
@@ -22230,7 +22162,6 @@ regent
 regets
 reggae
 reggay
-reggie
 reggos
 regies
 regift
@@ -22519,7 +22450,6 @@ rereel
 rerent
 rerigs
 rerise
-rerock
 rerole
 reroll
 reroof
@@ -22635,7 +22565,6 @@ retame
 retans
 retape
 retaps
-retard
 retars
 retask
 retcon
@@ -23022,7 +22951,6 @@ roesti
 roffle
 rogers
 roggan
-rogged
 rogued
 roguer
 rogues
@@ -23704,7 +23632,6 @@ sating
 satins
 satiny
 satire
-sativa
 satnav
 satori
 satrap
@@ -23771,7 +23698,6 @@ saysos
 sazans
 sazhen
 sazzes
-sbassa
 sbirri
 sbirro
 sbiten
@@ -23872,7 +23798,6 @@ schuln
 schuls
 schuss
 schuyt
-schwag
 schwar
 schwas
 schwis
@@ -24044,7 +23969,6 @@ seawan
 seaway
 seaxes
 sebils
-sebsis
 sebums
 secant
 seccos
@@ -24266,8 +24190,6 @@ sesame
 seshed
 seshes
 sesmas
-sessed
-sesses
 sester
 sestet
 seston
@@ -24480,7 +24402,6 @@ sheqel
 sherds
 sheria
 sherif
-sherms
 sherpa
 sherry
 sherut
@@ -24507,7 +24428,6 @@ shifta
 shifts
 shifty
 shifus
-shiiit
 shijos
 shikar
 shikho
@@ -24543,10 +24463,6 @@ shirty
 shisha
 shisho
 shists
-shited
-shiten
-shiter
-shites
 shitor
 shiurs
 shivah
@@ -24570,7 +24486,6 @@ shmalz
 shmata
 shmate
 shmear
-shmeck
 shmeer
 shmeks
 shmirs
@@ -24676,7 +24591,6 @@ shrink
 shrive
 shrnas
 shrogs
-shroom
 shroud
 shrove
 shrubs
@@ -25214,7 +25128,6 @@ slurpy
 slurry
 slurve
 slushy
-slutty
 slyest
 slyish
 slypes
@@ -25810,8 +25723,6 @@ spleen
 spleet
 splibs
 splice
-spliff
-splifs
 spline
 splint
 splish
@@ -27184,7 +27095,6 @@ teered
 teerut
 teesra
 teests
-teetee
 teeter
 teethe
 teeths
@@ -27206,11 +27116,8 @@ teinds
 tejons
 tekiah
 tekieh
-teking
 tekiot
 tekiye
-tekked
-tekken
 tekkes
 tekton
 tekyeh
@@ -27816,7 +27723,6 @@ tokaji
 tokays
 tokden
 tokens
-tokers
 tokhes
 toking
 tokins
@@ -28092,7 +27998,6 @@ trance
 trancy
 tranka
 tranks
-tranny
 trants
 trapan
 traped
@@ -28594,7 +28499,6 @@ twoers
 twofer
 twofie
 twoish
-twomps
 twoosh
 twovel
 twpsyn
@@ -30143,14 +30047,12 @@ vomito
 vomits
 vomity
 vommed
-vonces
 voodoo
 voolay
 vooley
 vooped
 vorago
 vorant
-voring
 vorish
 vorpal
 vortal
@@ -30317,7 +30219,6 @@ wangst
 wangun
 waning
 wanion
-wankly
 wanned
 wanner
 wannit
@@ -30944,7 +30845,6 @@ woowoo
 wooyen
 woozed
 woozes
-wopped
 worble
 worded
 worder
@@ -31651,7 +31551,6 @@ zonked
 zonker
 zonkey
 zonoid
-zoobie
 zoodle
 zooeae
 zooeal
@@ -31666,10 +31565,8 @@ zoomie
 zoonal
 zoonic
 zoonym
-zooted
 zooter
 zootic
-zootie
 zootje
 zorbed
 zorber

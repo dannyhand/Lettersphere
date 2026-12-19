@@ -420,7 +420,6 @@ band
 bane
 bang
 bani
-banj
 bank
 bans
 bant
@@ -489,7 +488,6 @@ bema
 beme
 bend
 bene
-benj
 benk
 bens
 bent
@@ -1016,7 +1014,6 @@ coof
 cook
 cool
 coom
-coon
 coop
 coos
 coot
@@ -1126,7 +1123,6 @@ cute
 cuts
 cuty
 cuzz
-cvnt
 cwms
 cyan
 cyma
@@ -1318,7 +1314,6 @@ dixy
 diya
 dize
 dizi
-dizz
 djed
 djin
 djvu
@@ -1343,7 +1338,6 @@ dogy
 doha
 dohs
 doit
-doja
 dojo
 doki
 doko
@@ -1460,7 +1454,6 @@ duet
 duff
 dugs
 duit
-duji
 duke
 duku
 dull
@@ -1494,7 +1487,6 @@ dyed
 dyer
 dyes
 dyet
-dyke
 dyne
 dyno
 dyun
@@ -1972,10 +1964,8 @@ fuse
 fuss
 fust
 futz
-fuxk
 fuze
 fuzz
-fvck
 fwbs
 fwip
 fwsh
@@ -2181,7 +2171,6 @@ gonk
 gons
 good
 goof
-gook
 goom
 goon
 goop
@@ -2210,7 +2199,6 @@ gove
 govi
 gowk
 gown
-gows
 gowt
 goya
 goys
@@ -2300,7 +2288,6 @@ gymp
 gyms
 gyne
 gyny
-gyps
 gyra
 gyre
 gyro
@@ -2503,7 +2490,6 @@ holy
 homa
 home
 homi
-homo
 homy
 hone
 hong
@@ -2894,7 +2880,6 @@ kagu
 kaha
 kahu
 kaid
-kaif
 kaik
 kail
 kaim
@@ -2937,7 +2922,6 @@ keas
 kebs
 keck
 keds
-keef
 keel
 keen
 keep
@@ -2991,7 +2975,6 @@ kibo
 kiby
 kick
 kids
-kief
 kier
 kiev
 kife
@@ -3111,7 +3094,6 @@ kune
 kupo
 kurd
 kuri
-kush
 kuti
 kutu
 kuzu
@@ -3370,7 +3352,6 @@ lube
 luce
 luck
 lucy
-lude
 ludi
 ludo
 luff
@@ -3560,14 +3541,12 @@ meso
 mess
 meta
 mete
-meth
 mett
 meum
 meus
 mewl
 mews
 meze
-mezz
 mhmm
 mhos
 miai
@@ -3711,7 +3690,6 @@ mosk
 moss
 most
 mosy
-mota
 mote
 moth
 moto
@@ -3774,7 +3752,6 @@ mush
 musk
 muss
 must
-muta
 mute
 muts
 mutt
@@ -3826,7 +3803,6 @@ napa
 nape
 naps
 napu
-narc
 nard
 narg
 nark
@@ -3894,7 +3870,6 @@ niet
 nife
 niff
 nigh
-nigs
 nils
 nimb
 nims
@@ -4194,7 +4169,6 @@ ouds
 oued
 ouer
 ough
-ouid
 ouji
 ours
 oust
@@ -4245,7 +4219,6 @@ pail
 pain
 pair
 pake
-paki
 paks
 pala
 pale
@@ -4625,7 +4598,6 @@ pure
 puri
 purl
 puro
-purp
 purr
 purs
 push
@@ -4889,7 +4861,6 @@ rode
 rods
 roes
 roex
-rogs
 rohu
 roil
 roji
@@ -5057,7 +5028,6 @@ sawt
 says
 scab
 scad
-scag
 scam
 scan
 scap
@@ -5132,7 +5102,6 @@ serf
 serg
 sers
 sesh
-sess
 seta
 sets
 sett
@@ -5166,7 +5135,6 @@ shin
 ship
 shir
 shiv
-shlt
 shod
 shoe
 shog
@@ -5184,8 +5152,6 @@ shun
 shut
 shvi
 shwa
-shxt
-shyt
 siah
 sial
 siam
@@ -5646,7 +5612,6 @@ tein
 teip
 teju
 teks
-tekt
 tele
 tell
 tels
@@ -5893,7 +5858,6 @@ turn
 turs
 turt
 tush
-tusi
 tusk
 tute
 tuts
@@ -6355,7 +6319,6 @@ wool
 woop
 woos
 woot
-wops
 word
 wore
 work
@@ -6461,7 +6424,6 @@ yawn
 yawp
 yaws
 yaya
-yayo
 yays
 yazh
 yeah
@@ -6499,7 +6461,6 @@ yets
 yett
 yews
 yewy
-yeyo
 ygmi
 yick
 yids
@@ -6523,7 +6484,6 @@ yoik
 yoit
 yoke
 yoks
-yola
 yole
 yolk
 yoll
@@ -6588,7 +6548,6 @@ zati
 zavs
 zawg
 zawn
-zaza
 zazz
 zeal
 zebu

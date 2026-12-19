@@ -489,7 +489,6 @@ amity
 amlas
 ammas
 ammer
-ammie
 ammos
 amnia
 amnio
@@ -1074,7 +1073,6 @@ bangs
 bangy
 banhu
 banja
-banjh
 banjo
 banks
 banky
@@ -1118,7 +1116,6 @@ basan
 basas
 based
 basen
-baser
 bases
 basha
 basho
@@ -1332,7 +1329,6 @@ bests
 besty
 betag
 betas
-betch
 betel
 bethe
 betid
@@ -1361,7 +1357,6 @@ bezzo
 bhais
 bhaji
 bhand
-bhang
 bhats
 bhava
 bheer
@@ -1396,7 +1391,6 @@ bifan
 biffs
 biffy
 bifid
-bifta
 bigae
 bigas
 biggy
@@ -1465,8 +1459,6 @@ bisht
 biski
 bisks
 bison
-bitca
-bitch
 bited
 bitee
 biter
@@ -1688,7 +1680,6 @@ bonce
 bonch
 bonds
 boned
-boner
 bones
 boney
 bonge
@@ -2435,7 +2426,6 @@ chews
 chewy
 chiao
 chias
-chiba
 chibi
 chica
 chich
@@ -2458,7 +2448,6 @@ chimo
 china
 chine
 ching
-chink
 chino
 chins
 chipa
@@ -2470,7 +2459,6 @@ chirr
 chirs
 chiru
 chits
-chiva
 chive
 chivs
 chivy
@@ -2721,10 +2709,8 @@ coipu
 coirs
 coits
 cokcs
-coked
 coker
 cokes
-cokey
 colas
 colde
 colds
@@ -2769,7 +2755,6 @@ conda
 conde
 condy
 coned
-coner
 cones
 coney
 conga
@@ -2793,7 +2778,6 @@ cooli
 cools
 cooly
 coomb
-coons
 coops
 coopt
 coose
@@ -2879,7 +2863,6 @@ cowal
 cowan
 cowed
 cower
-cowie
 cowls
 cowps
 cowry
@@ -3053,11 +3036,9 @@ cumec
 cumed
 cumes
 cumin
-cummy
 cunca
 cunei
 cunit
-cunts
 cupel
 cupey
 cupid
@@ -3112,7 +3093,6 @@ cuzza
 cuzzi
 cuzzo
 cuzzy
-cvnts
 cwmwd
 cwtch
 cwtsh
@@ -3133,7 +3113,6 @@ cyser
 cysts
 czars
 czech
-daals
 dabai
 dabba
 dabby
@@ -3558,7 +3537,6 @@ dishy
 disir
 disks
 disky
-dispo
 disty
 ditag
 dital
@@ -3695,7 +3673,6 @@ donsu
 donum
 donut
 doobs
-dooby
 doods
 doody
 doofs
@@ -3903,7 +3880,6 @@ duett
 duffo
 duffs
 duffy
-dugee
 duhos
 duits
 dukat
@@ -3997,7 +3973,6 @@ dyets
 dying
 dyked
 dyker
-dykes
 dylib
 dynam
 dynes
@@ -4164,7 +4139,6 @@ embox
 embus
 emcee
 emeer
-emeff
 ememe
 emend
 emeri
@@ -4720,7 +4694,6 @@ fizzy
 fjard
 fjeld
 fjord
-fking
 flabs
 flack
 flags
@@ -5016,7 +4989,6 @@ fuang
 fubar
 fubby
 fubsy
-fucks
 fudds
 fudge
 fudgy
@@ -5088,7 +5060,6 @@ fuzee
 fuzes
 fuzil
 fuzzy
-fvcks
 fwoom
 fwump
 fyked
@@ -5174,7 +5145,6 @@ ganga
 gange
 gangs
 gangy
-ganja
 ganjs
 ganks
 ganpi
@@ -5220,7 +5190,6 @@ gatha
 gatka
 gator
 gatra
-gauch
 gauds
 gaudy
 gauge
@@ -5582,7 +5551,6 @@ gooey
 goofs
 goofy
 googa
-gooks
 gooky
 gooms
 goona
@@ -5623,7 +5591,6 @@ goths
 gothy
 gotos
 gotta
-gouch
 gouda
 gouds
 gouge
@@ -5697,7 +5664,6 @@ grids
 grief
 gries
 griff
-grifo
 grifs
 grift
 grigs
@@ -6022,7 +5988,6 @@ harrs
 harry
 harsh
 harts
-hashy
 hasps
 hassa
 hasta
@@ -6308,7 +6273,6 @@ homes
 homey
 homie
 homis
-homos
 honda
 honed
 honer
@@ -6962,7 +6926,6 @@ jolts
 jolty
 jomos
 joned
-jones
 jongs
 jonse
 jonty
@@ -8246,8 +8209,6 @@ lucks
 lucky
 lucmo
 lucre
-luded
-ludes
 ludic
 ludoo
 ludos
@@ -8636,7 +8597,6 @@ meaws
 mecca
 mecha
 mechs
-mecon
 medal
 medar
 meddy
@@ -8716,7 +8676,6 @@ meron
 meros
 merry
 merse
-mersh
 merus
 mesad
 mesas
@@ -8967,7 +8926,6 @@ moley
 molka
 molla
 molls
-molly
 moloi
 molts
 momes
@@ -9019,7 +8977,6 @@ moors
 moory
 moose
 moosh
-moota
 moots
 moped
 moper
@@ -9223,7 +9180,6 @@ musou
 mussy
 musts
 musty
-mutah
 mutat
 mutch
 muted
@@ -9339,8 +9295,6 @@ nappe
 nappy
 napus
 naqib
-narco
-narcs
 nards
 nares
 nargs
@@ -10160,7 +10114,6 @@ pairs
 paisa
 paise
 paiza
-pakis
 pakka
 pakol
 pakul
@@ -10499,7 +10452,6 @@ phrog
 phrrp
 phrrt
 phubs
-phuck
 phums
 phuts
 phyla
@@ -10643,7 +10595,6 @@ pized
 pizer
 pizes
 pizza
-pizzo
 place
 plaid
 plain
@@ -11521,7 +11472,6 @@ regas
 regen
 reget
 reggo
-reggy
 regie
 regio
 regna
@@ -12206,7 +12156,6 @@ sazan
 sazes
 scabs
 scads
-scags
 scala
 scald
 scale
@@ -12321,7 +12270,6 @@ seans
 sears
 seats
 sebil
-sebsi
 sebum
 secco
 secle
@@ -12527,7 +12475,6 @@ shens
 shent
 sheps
 sherd
-sherm
 shero
 sheth
 shets
@@ -12568,7 +12515,6 @@ shish
 shiso
 shist
 shito
-shits
 shiur
 shiva
 shive
@@ -12653,13 +12599,11 @@ shush
 shute
 shuts
 shuwa
-shwag
 shwas
 shyer
 shyly
 siafu
 siala
-sibsi
 sibyl
 siced
 sices
@@ -12943,7 +12887,6 @@ slurb
 slurp
 slurs
 slush
-sluts
 slyer
 slyly
 slype
@@ -12959,7 +12902,6 @@ smart
 smash
 smaze
 smear
-smeck
 smees
 smegs
 smell
@@ -12985,7 +12927,6 @@ smoke
 smoko
 smoky
 smolt
-smonk
 smoot
 smort
 smote
@@ -13286,7 +13227,6 @@ spivs
 splat
 splay
 splib
-splif
 split
 splog
 splop
@@ -14340,7 +14280,6 @@ toise
 tokay
 toked
 token
-toker
 tokes
 tokin
 tokis
@@ -14707,7 +14646,6 @@ tuzla
 twain
 twang
 twank
-twats
 tweak
 tweeb
 tweed
@@ -14739,7 +14677,6 @@ twits
 twixt
 twock
 twoer
-twomp
 twoth
 twttr
 twunk
@@ -15371,7 +15308,6 @@ volti
 volts
 volva
 vomit
-vonce
 vooks
 voops
 vorts
@@ -15486,7 +15422,6 @@ wanes
 waney
 wanga
 wango
-wanky
 wanly
 wanna
 wanst
@@ -16238,7 +16173,6 @@ zayat
 zayda
 zayde
 zayum
-zazas
 zazzy
 zeale
 zeals
