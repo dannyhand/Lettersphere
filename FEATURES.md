@@ -124,6 +124,9 @@ goes away.
 - Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors. Privacy page (`privacy/`).
 - Layout fits every screen: phones from 280 px wide, landscape, tablets,
   desktops, foldables, split screen.
+- Text keeps the game's sizes whatever the phone's text size setting (Android
+  app and browsers), so it can't overflow; when Chrome zooms the whole page
+  instead, everything still fits down to 256 px wide.
 
 ## Help and text
 

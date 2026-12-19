@@ -156,6 +156,28 @@ jobs:
             fs.writeFileSync("capacitor.config.json", JSON.stringify(c, null, 2));
           '
           npx cap add android
+          # Text stays the size the game sets: Android's WebView scales text by
+          # the phone's font size setting, which would overflow the layout
+          # (css/style.css, html). setTextZoom(100) turns that off, every
+          # time the app comes back (the setting can change meanwhile).
+          MA=$(find android/app/src/main/java -name MainActivity.java)
+          PKG=$(grep -m1 '^package ' "$MA")
+          cat > "$MA" <<JAVA
+          $PKG
+
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onResume() {
+                  super.onResume();
+                  if (bridge != null && bridge.getWebView() != null) {
+                      bridge.getWebView().getSettings().setTextZoom(100);
+                  }
+              }
+          }
+          JAVA
+          cat "$MA"
           mkdir -p android/app/src/main/res/drawable
           cat > android/app/src/main/res/drawable/ic_stat_lettersphere.xml <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
