@@ -3,7 +3,8 @@
 //
 // Source: "List of Dirty, Naughty, Obscene and Otherwise Bad Words" (English +
 // Spanish) from the naughty-words npm package (CC BY 4.0), plus
-// tools/name-blocklist-extra.txt, minus tools/name-allowlist.txt.
+// tools/name-blocklist-extra.txt, minus tools/name-allowlist.txt. An extra
+// word written "=word" is only blocked as a whole word (js/name-filter.js).
 // The list is stored base64-encoded so the repo doesn't display slurs in plain
 // text; it is not meant to be secret.
 //
@@ -27,7 +28,7 @@ const allow = new Set(read('name-allowlist.txt'));
 const words = new Set(
   [...naughty.en, ...naughty.es, ...read('name-blocklist-extra.txt')].map((w) => w.toLowerCase())
 );
-const list = [...words].filter((w) => !allow.has(w)).sort();
+const list = [...words].filter((w) => !allow.has(w.replace(/^=/, ''))).sort();
 const b64 = Buffer.from(list.join('\n'), 'utf8').toString('base64');
 // names allowed exactly as written (see tools/name-allowed-names.txt)
 const allowedNames = read('name-allowed-names.txt').sort();

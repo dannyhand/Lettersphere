@@ -507,6 +507,8 @@ function blockedTerms(): array
     }
     foreach (explode("\n", (string) base64_decode($m[1])) as $raw) {
         if ($raw === '') continue;
+        $whole = $raw[0] === '='; // "=word": whole words only, however long (js/name-filter.js)
+        if ($whole) $raw = substr($raw, 1);
         $t = normaliseName($raw);
         $squashed = squeezeRepeats((string) preg_replace('/[^a-z]/', '', $t)); // as names are checked
         if ($squashed === '') {
@@ -515,7 +517,7 @@ function blockedTerms(): array
             continue;
         }
         $terms['words'][strpos($t, ' ') !== false ? $squashed : $t] = true;
-        if (strlen($squashed) >= 5) $terms['long'][] = $squashed;
+        if (strlen($squashed) >= 5 && !$whole) $terms['long'][] = $squashed;
     }
     return $terms;
 }

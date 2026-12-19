@@ -8,6 +8,8 @@
 //   - the name with spaces/punctuation removed is checked for any listed word
 //     of 5+ letters inside it (catches "X_slur_X"), while shorter entries only
 //     match whole words so ordinary names like "Cassandra" aren't blocked.
+//     An entry written "=word" also only matches whole words, however long:
+//     for words hidden in real names or ordinary words ("Pakistan", "Stoker").
 // The list itself is in name-filter-data.js (built by tools/build-name-filter.mjs).
 import { BLOCKED_B64, ALLOWED_NAMES } from './name-filter-data.js';
 
@@ -41,7 +43,9 @@ function load() {
   const words = new Set();
   const long = [];
   const symbols = []; // entries with no letters at all (an emoji): matched as they are
-  for (const raw of list) {
+  for (const entry of list) {
+    const whole = entry.startsWith('='); // "=word": whole words only (see the top)
+    const raw = whole ? entry.slice(1) : entry;
     const t = normalise(raw);
     const squashed = squeeze(t.replace(/[^a-z]/g, '')); // as names are checked
     if (!squashed) {
@@ -49,7 +53,7 @@ function load() {
       continue;
     }
     words.add(t.includes(' ') ? squashed : t);
-    if (squashed.length >= 5) long.push(squashed);
+    if (squashed.length >= 5 && !whole) long.push(squashed);
   }
   terms = { words, long, symbols };
   return terms;
