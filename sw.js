@@ -50,7 +50,8 @@ const SHELL = [
     'daily',
     'definitions',
     'i18n',
-    'i18n/en-US', // the game's text (a translation would go here too)
+    'i18n/en-US', // the game's text, in each language (js/i18n.js LANGUAGES)
+    'i18n/es',
     'dictionary',
     'game',
     'help',

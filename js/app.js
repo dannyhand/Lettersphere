@@ -74,9 +74,13 @@ import { Achievements, ACHIEVEMENTS } from './achievements.js';
 import { helpHtml } from './help.js';
 import { Events } from './events.js';
 import { Boosts } from './boosts.js';
-import { tr, applyI18n, language, num, countOf } from './i18n.js';
+import { tr, applyI18n, language, num, countOf, LANGUAGES, pickLanguage, loadLanguage } from './i18n.js';
 
-// The page's own words (index.html) come from js/i18n/en-US.js: put them in
+// The game's language: the one picked in Options, else the device's (Spanish
+// on a Spanish phone), else English. Loaded before anything is drawn: every
+// module's text is looked up when it's shown, never when it loads.
+await loadLanguage(pickLanguage(Settings.get('language')));
+// The page's own words (index.html) come from the language file: put them in
 // first, then show the page (hidden until now so it never shows without them).
 applyI18n();
 document.documentElement.classList.remove('text-wait');
@@ -2123,6 +2127,11 @@ function renderOptions() {
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
   // reduce motion: when the device asks for it, the switch shows on and can't be turned off here
+  // the language picker: each language by its own name, the one in use picked
+  const pick = $('opt-language');
+  if (!pick.options.length)
+    for (const [tag, name] of Object.entries(LANGUAGES)) pick.add(new Option(name, tag));
+  pick.value = language();
   $('opt-motion').checked = Motion.reduced;
   $('opt-motion').disabled = Motion.system;
   $('opt-motion-note').textContent = Motion.system ? tr('options.motionSystem') : tr('options.motionNote');
@@ -2441,6 +2450,13 @@ function motionChanged() {
   if (document.querySelector('.screen[data-screen="options"].active')) renderOptions();
   if (document.querySelector('.screen[data-screen="themes"].active')) renderThemes();
 }
+// Another language: saved, then the game starts again in it (everything on
+// screen, Help, the theme names, the reminders, is drawn fresh in it).
+$('opt-language').addEventListener('change', (e) => {
+  Settings.set('language', e.target.value);
+  game.save();
+  location.reload();
+});
 $('opt-motion').addEventListener('change', async (e) => {
   const on = e.target.checked;
   // turning it on asks first (turning it off doesn't)

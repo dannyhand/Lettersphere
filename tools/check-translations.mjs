@@ -84,6 +84,19 @@ const files = named.length
       .filter((f) => f.endsWith('.js') && f !== 'en-US.js')
       .map((f) => path.join(I18N, f));
 if (!files.length) console.log('No translations yet (js/i18n/ has only en-US.js).');
+// Each language must be in the picker's list (js/i18n.js LANGUAGES) and in
+// sw.js's (so it works offline).
+const i18nSrc = fs.readFileSync(path.join(ROOT, 'js', 'i18n.js'), 'utf8');
+const listed = new Set(
+  [...(i18nSrc.match(/LANGUAGES = \{([^}]*)\}/)?.[1] ?? '').matchAll(/'?([\w-]+)'?\s*:/g)].map((m) => m[1])
+);
+const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+for (const f of fs.readdirSync(I18N).filter((f) => f.endsWith('.js'))) {
+  const tag = path.basename(f, '.js');
+  if (!listed.has(tag)) error(`js/i18n/${f} isn't in LANGUAGES in js/i18n.js (the language picker)`);
+  if (!swSrc.includes(`'i18n/${tag}'`))
+    error(`js/i18n/${f} isn't in sw.js's list (it wouldn't work offline)`);
+}
 
 for (const file of files) {
   const tag = path.basename(file, '.js'); // the file's name is its language: es.js, pt-BR.js
