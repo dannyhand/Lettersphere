@@ -97,3 +97,8 @@ do**: read it before suggesting features.
   runs it too): every key the code asks for must be in `en-US.js`.
 - Test in a browser (Playwright works well), on a phone-sized window as well
   as a big one, and check for errors in the console.
+- **Every change to what players see must fit at every size, from 280 px wide**
+  (a folded Galaxy Fold) up to desktop, including phone landscape (e.g.
+  740×360): nothing overlapping, nothing cut off or running off the screen, and
+  no sideways scrolling. Check it in English and Spanish (Spanish words run
+  longer), and look at screenshots, not just measurements.
