@@ -72,6 +72,18 @@ body {
   margin: 0;
   height: 100%;
 }
+/* Text stays the size the game sets, whatever the phone's text size setting:
+   the layout is built for these sizes (down to 280 px wide), and bigger text
+   would spill out of buttons and squares. This stops the browser enlarging
+   text by itself (Chrome's text boosting, Firefox's font inflation, iOS on
+   rotation). Options → Big letters makes the puzzle letters bigger instead.
+   The Android app also fixes its WebView's text zoom (MainActivity, made in
+   .github/workflows/release.yml). Zooming the whole page still works: the
+   layout scales with it. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   background: var(--bg);
   color: var(--text);
@@ -250,7 +262,9 @@ svg {
 }
 .logo h1 {
   margin: 10px 0 0;
-  font-size: 36px;
+  /* 36px, a little smaller when the screen is under about 280px (a narrow
+     phone zoomed by its text size setting): the name always fits on one line */
+  font-size: min(36px, calc((100vw - 48px) / 6.3));
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -1799,6 +1813,7 @@ body.left-handed .right-top {
 }
 .time-row .text-input {
   width: auto;
+  min-width: 0; /* (a narrow screen squeezes the picker, not the row) */
   padding: 8px 12px;
   font-size: 16px;
   font-weight: 700;
@@ -4115,7 +4130,10 @@ body.help-new .stat-help svg {
   .topbar h2 {
     font-size: clamp(16px, 6vw, 20px);
     line-height: 1.15;
-    overflow-wrap: break-word; /* (a long title takes two lines rather than running into the buttons) */
+    /* (a long title takes two lines rather than running into the buttons; a
+       word too long for a line breaks at a syllable, with a hyphen) */
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   /* leaderboards: smaller, tighter, long names cut short */
   .score-table {
@@ -4148,5 +4166,17 @@ body.help-new .stat-help svg {
   /* two theme swatches a row: three don't fit their colour dots */
   .theme-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Under 280px: a narrow phone with Chrome zooming the page for a large text
+   setting (the game's text keeps its size; the whole page grows instead) */
+@media (max-width: 279px) {
+  .lvl-tile .num {
+    font-size: 13px; /* "2000" fits its tile */
+  }
+  /* a level's leaderboard also leaves out the hints (the date is already out) */
+  .score-table th:nth-child(5),
+  .score-table td:nth-child(5) {
+    display: none;
   }
 }
