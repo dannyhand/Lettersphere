@@ -755,7 +755,6 @@ ascar
 ascot
 ashed
 ashen
-asher
 ashes
 ashet
 ashik
@@ -5542,7 +5541,6 @@ gonks
 gonna
 gonys
 gonzo
-gooch
 goods
 goodt
 goody
@@ -12444,7 +12442,6 @@ shard
 share
 shari
 shark
-sharm
 sharp
 shath
 shats
@@ -13473,7 +13470,6 @@ styli
 styll
 stylo
 stymy
-styro
 suave
 suavo
 subak
@@ -13494,7 +13490,6 @@ suene
 suers
 suets
 suety
-sueys
 sugan
 sugar
 sugma

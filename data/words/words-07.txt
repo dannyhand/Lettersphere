@@ -1405,7 +1405,6 @@ angster
 anguine
 anguish
 angular
-anheros
 anhimas
 anhinga
 anhyzer
@@ -4769,7 +4768,6 @@ blowers
 blowfly
 blowgun
 blowier
-blowies
 blowing
 blownup
 blowoff
@@ -5080,7 +5078,6 @@ boobies
 boobing
 boobird
 boobish
-boobjob
 booboos
 boocoos
 booders
@@ -14006,7 +14003,6 @@ epoxied
 epoxies
 epoxyed
 epsilon
-epstein
 epurals
 epurate
 epyllia
@@ -15941,7 +15937,6 @@ footful
 footgun
 footies
 footing
-footjob
 footled
 footler
 footles
@@ -17017,7 +17012,6 @@ gatting
 gauchar
 gauched
 gaucher
-gauches
 gauchos
 gaudery
 gaudful
@@ -17898,8 +17892,6 @@ gonners
 gonophs
 goobers
 goobery
-gooched
-gooches
 goodbye
 goodbys
 goodens
@@ -22767,7 +22759,6 @@ ketubah
 ketubot
 kevalin
 kevlars
-kevorks
 kevutza
 kewicks
 kewpies
@@ -34466,7 +34457,6 @@ pupping
 puptons
 pupunha
 pupusas
-puputan
 puquios
 puraque
 purdahs
@@ -36415,7 +36405,6 @@ rerisen
 rerises
 rerivet
 reroast
-rerocks
 reroled
 reroles
 rerolls
@@ -37354,7 +37343,6 @@ ropable
 ropalic
 ropaxes
 ropeman
-ropemax
 ropemen
 ropeway
 ropiest
@@ -38404,7 +38392,6 @@ schlepp
 schleps
 schlich
 schlock
-schlong
 schloop
 schlump
 schlups
@@ -39009,7 +38996,6 @@ sephira
 sepians
 sepioid
 sepoose
-seppuku
 septage
 septans
 septate
@@ -39369,7 +39355,6 @@ shedded
 shedder
 shedful
 shedrow
-shedtwt
 sheelin
 sheened
 sheener
@@ -39546,7 +39531,6 @@ shlitty
 shlocks
 shlocky
 shlokas
-shlongs
 shlubby
 shlumps
 shlumpy
@@ -42518,11 +42502,8 @@ sugarer
 suggane
 suggest
 sugging
-suibait
-suicide
 suidian
 suiform
-suifuel
 suimate
 suimono
 suiseki
@@ -45967,7 +45948,6 @@ unalert
 unalias
 unalike
 unalist
-unalive
 unallot
 unalone
 unalter

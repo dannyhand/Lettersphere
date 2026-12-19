@@ -5168,7 +5168,6 @@ barchanoid
 bardacious
 bardically
 barebacked
-barebacker
 barefisted
 barefooted
 barefooter
@@ -7342,13 +7341,11 @@ blouselike
 bloviating
 bloviation
 bloviators
-blowbanged
 blowdriers
 blowdryers
 blowdrying
 blowfishes
 blowholing
-blowjobber
 blowpipers
 blowpiping
 blowsiness
@@ -8705,7 +8702,6 @@ bullspeaks
 bullspinks
 bullspoken
 bullwhacks
-bullycides
 bullyingly
 bullyishly
 bullyproof
@@ -11577,7 +11573,6 @@ circalunar
 circatidal
 circensian
 circingles
-circlejerk
 circlelike
 circleness
 circlewise
@@ -12233,8 +12228,6 @@ cobwebbing
 cobwebless
 cobweblike
 cobwebsite
-cocainises
-cocainizes
 cocaptains
 cocashweed
 cocategory
@@ -16300,7 +16293,6 @@ deepfrying
 deepnesses
 deeprooted
 deepstates
-deepthroat
 deerburger
 deerhounds
 deerslayer
@@ -17311,8 +17303,6 @@ destructor
 desuckered
 desuetudes
 desugaring
-desuicided
-desuicides
 desulfated
 desulfates
 desulfured
@@ -21342,7 +21332,6 @@ epruvettes
 epsilonics
 epsilonize
 epsilontic
-epsteining
 epupillate
 epurations
 equability
@@ -25738,7 +25727,6 @@ gamphoside
 gandharvas
 gandingans
 ganetespib
-gangbanged
 gangbanger
 gangboards
 gangbuster
@@ -41597,7 +41585,6 @@ murderates
 murderball
 murderbird
 murderbots
-murdercide
 murderfest
 murderhood
 murderings
@@ -44268,7 +44255,6 @@ nonsuccess
 nonsucrose
 nonsuction
 nonsugared
-nonsuicide
 nonsuiting
 nonsulcate
 nonsulphur
@@ -53107,7 +53093,6 @@ prestudies
 prestyloid
 presubject
 presubmits
-presuicide
 presumable
 presumably
 presumedly
@@ -53841,7 +53826,6 @@ prostrater
 prostrates
 prostrator
 prostriate
-prosuicide
 protamoeba
 protanopes
 protanopic
@@ -59043,8 +59027,6 @@ ropefishes
 ropeladder
 ropemakers
 ropemaking
-ropemaxxed
-ropemaxxes
 ropesmiths
 ropeswings
 ropetricks
@@ -60170,7 +60152,6 @@ schlimazls
 schlockers
 schlockier
 schlockily
-schlonging
 schlooping
 schlubbier
 schlumpier
@@ -62282,9 +62263,6 @@ sillograph
 sillometer
 sillonated
 sillsallat
-sillycidal
-sillycided
-sillycides
 sillyheads
 sillyhoods
 silometers
@@ -66566,9 +66544,6 @@ suggesting
 suggestion
 suggestive
 suggestors
-suibaiting
-suicidally
-suicidists
 suitcasing
 suitedness
 suitemates
