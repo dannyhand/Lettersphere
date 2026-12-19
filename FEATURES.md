@@ -15,7 +15,8 @@ goes away.
 - Shuffle button; word preview while spelling; "Already found" notice.
 - Bonus words: real words not in the crossword. They earn points toward free
   hints (¼ point for 3-letter words). Bonus words list per level, with
-  definitions and a ring filling toward the next free hint.
+  definitions and a ring filling toward the next free hint; words found on an
+  earlier play of the level (no points again) are listed faded.
 - Locked word lengths: if a puzzle has no 3-letter answers, 3-letter words
   don't count (lock bubble in the stats row), and so on for longer lengths.
 - Stats row: timer, hints used, bonus words, stars if finished now, locked lengths.

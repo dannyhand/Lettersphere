@@ -636,7 +636,7 @@ export class Game {
       }
       restart($('btn-bonus'), 'pop-big');
     } else {
-      this.ui.toast(tr('play.bonusWord'));
+      this.ui.toast(tr('play.bonusFoundBefore')); // found on an earlier play: no point again
     }
     this.updateStats();
     this.updateWallet();
@@ -1014,28 +1014,46 @@ export class Game {
     }
   }
 
-  /** The bonus words list (Bonus button): this level's bonus words, the points toward the next free hint, and Bonus Word Finder's count. */
+  /**
+   * The bonus words list (Bonus button): this play's bonus words, then (dimmed)
+   * the ones found on an earlier play of this puzzle, which won't pay a point
+   * again (a replay or a restart); the points toward the next free hint, and
+   * Bonus Word Finder's count.
+   */
   showBonus() {
     const list = $('bonus-list');
     list.innerHTML = '';
     if (!this.state.bonus.length) {
       list.innerHTML = `<p class="muted small">${tr('bonus.noneYet')}</p>`;
     }
-    for (const w of this.state.bonus.slice().sort()) {
+    const chip = (w, before) => {
       const c = document.createElement('span');
-      c.className = 'chip';
+      c.className = before ? 'chip chip-before' : 'chip';
       c.textContent = w;
       list.appendChild(c);
+    };
+    for (const w of this.state.bonus.slice().sort()) chip(w, false);
+    const before = BonusSeen.list(this.key)
+      .filter((w) => !this.state.bonus.includes(w))
+      .sort();
+    if (before.length) {
+      const h = document.createElement('p');
+      h.className = 'bonus-before muted small';
+      h.textContent = tr('bonus.foundBefore');
+      list.appendChild(h);
+      for (const w of before) chip(w, true);
     }
     const wal = Wallet.get();
     const per = this.pointsNeed;
     const need = per - wal.points;
     $('bonus-points-text').textContent =
       tr('bonus.points', { have: showPoints(wal.points), per, need: showPoints(need) }) +
-      (this.replay ? tr('bonus.replayMore') : '') +
       (wal.freeHints ? tr('bonus.saved', { n: wal.freeHints }) : '.') +
-      tr('bonus.quarter');
+      tr('bonus.quarter') +
+      (this.replay ? tr('bonus.replay') : '');
     $('bonus-overlay').hidden = false;
+    // a "Bonus word +½" toast would sit over the list's title for seconds: the list says it all
+    $('toast').classList.remove('show');
     this.showBonusLeft();
   }
 
