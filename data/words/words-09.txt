@@ -369,7 +369,6 @@ achromous
 achteling
 aciculate
 acidaemic
-acidheads
 acidified
 acidifies
 acidising
@@ -2647,7 +2646,6 @@ antinukes
 antiobese
 antiomega
 antiopera
-antiopium
 antiovine
 antiozone
 antipanic
@@ -2676,7 +2674,6 @@ antipolar
 antipoles
 antipolio
 antipopes
-antipoppy
 antiports
 antiposed
 antiposes
@@ -4404,7 +4401,6 @@ axostyles
 axotomies
 axotomise
 axotomize
-ayahuasca
 ayanamsas
 ayanamsha
 ayatollah
@@ -9099,7 +9095,6 @@ budgeting
 budgetize
 budozones
 budsticks
-budtender
 buffaloed
 buffaloes
 buffcoats
@@ -10030,14 +10025,12 @@ canmaking
 cannabevs
 cannabine
 cannakins
-cannamoms
 canneloid
 cannelure
 canneries
 cannibals
 cannikins
 canniness
-cannistas
 cannonade
 cannoneer
 cannoners
@@ -12100,7 +12093,6 @@ chrysopal
 chthonian
 chubascos
 chubbiest
-chubblers
 chubheads
 chubsters
 chucalhos
@@ -13044,11 +13036,6 @@ cobrother
 cobstones
 cobuilder
 cobwebbed
-cocaining
-cocainise
-cocainism
-cocainist
-cocainize
 cocaleros
 cocamines
 cocaptain
@@ -13399,8 +13386,6 @@ coinvests
 coinvolve
 coisolate
 coistrels
-cokefiend
-cokeheads
 cokernels
 cokernuts
 cokeworks
@@ -13634,7 +13619,6 @@ comanager
 comanages
 comandras
 comarkets
-comatoast
 comatosed
 comatoses
 comaximal
@@ -13972,7 +13956,6 @@ conebills
 coneheads
 conenoses
 conepates
-conepiece
 conessine
 coneworms
 confabbed
@@ -14821,7 +14804,6 @@ couchfuls
 couchings
 couchless
 couchlike
-couchlock
 couchmate
 couchness
 couchside
@@ -15020,7 +15002,6 @@ crackback
 crackdown
 crackedly
 crackfics
-crackhemp
 crackiest
 crackings
 cracklers
@@ -15034,7 +15015,6 @@ cracknels
 crackness
 cracknuts
 crackowes
-crackpipe
 crackpots
 crackship
 crackshot
@@ -20180,8 +20160,6 @@ druggable
 druggiest
 druggings
 druggists
-drugheads
-druglords
 drugmaker
 drugproof
 drugshops
@@ -20490,7 +20468,6 @@ dustcoats
 dustcover
 dustdevil
 dustfalls
-dustheads
 dustheaps
 dustholes
 dustified
@@ -26319,7 +26296,6 @@ frecklish
 fredaines
 freeballs
 freebased
-freebaser
 freebases
 freebench
 freebirth
@@ -29126,7 +29102,6 @@ grovelled
 groveller
 growboxes
 groweries
-growhouse
 growingly
 growliest
 growlings
@@ -30139,20 +30114,16 @@ harvestee
 harvester
 harvestry
 hasapikos
-haschisch
 hashbangs
 hashbrown
 hashcodes
 hashflags
 hashgacha
-hashheads
 hashhouse
-hashishes
 hashkabah
 hashkafah
 hashlocks
 hashmarks
-hashpipes
 hashrates
 hashtable
 hashtrees
@@ -30905,7 +30876,6 @@ heroicity
 heroicize
 heroinely
 heroinism
-heroinist
 heroinize
 heroising
 heroistic
@@ -35059,9 +35029,7 @@ junketers
 junketing
 junketted
 junkfoods
-junkheads
 junkheaps
-junkiedom
 junkiness
 junkmails
 junkpiles
@@ -35968,7 +35936,6 @@ koulibiak
 koulouria
 koumbaroi
 koumbaros
-koutchies
 kowabonga
 kowabunga
 kowtowers
@@ -38991,7 +38958,6 @@ maracaist
 maracocks
 maracujas
 marageing
-marajuana
 marasmics
 marasmoid
 marathons
@@ -39042,7 +39008,6 @@ marialite
 marigolds
 marigrams
 marigraph
-marijuana
 marikinas
 mariliths
 marimbist
@@ -40037,7 +40002,6 @@ mertilize
 merulinid
 merwolves
 mesangial
-mescaline
 mescalism
 meseemeth
 meshblock
@@ -40291,10 +40255,8 @@ methanols
 methazole
 methectic
 metheglin
-methheads
 methiglum
 methinkst
-methmouth
 methoding
 methodise
 methodism
@@ -40339,7 +40301,6 @@ mewmaxxed
 mewmaxxes
 mewnicorn
 mezcalero
-mezcaline
 mezereons
 mezereums
 mezquitas
@@ -42538,7 +42499,6 @@ motleying
 motocross
 motocycle
 motograph
-motokwane
 motophone
 motorable
 motorails
@@ -43651,7 +43611,6 @@ narangies
 narcissus
 narcistic
 narcolept
-narcopath
 narcosubs
 narcotics
 narcotise
@@ -46557,10 +46516,6 @@ opination
 opinative
 opinional
 opinioned
-opiomania
-opiophile
-opiumists
-opiumlike
 opopponax
 opponency
 opponents
@@ -47967,7 +47922,6 @@ overinked
 overissue
 overjaded
 overjawed
-overjolts
 overjoyed
 overjudge
 overjuicy
@@ -50476,7 +50430,6 @@ pewfellow
 pewholder
 pewterers
 pewtering
-peyotists
 pfaffians
 pfennings
 phacellae
@@ -52694,7 +52647,6 @@ postwoman
 postwomen
 postyield
 potagerie
-potaholic
 potamonym
 potashery
 potashing
@@ -54789,8 +54741,6 @@ pushcards
 pushcarts
 pushchair
 pushdowns
-pusherman
-pushermen
 pushfully
 pushiness
 pushingly
@@ -58083,7 +58033,6 @@ rerighted
 rerinsing
 reriveted
 reroasted
-rerocking
 rerollers
 rerolling
 reroofing
@@ -62581,7 +62530,6 @@ sheriffcy
 sheriffed
 sheriffry
 sherlocks
-shermhead
 sherpaing
 sherwanis
 shetadlan
@@ -63070,7 +63018,6 @@ shriveler
 shrivings
 shroffage
 shroomers
-shrooming
 shrouders
 shroudies
 shrouding
@@ -64347,7 +64294,6 @@ smokejack
 smokeless
 smokelike
 smokening
-smokeouts
 smokepipe
 smokepots
 smokeries
@@ -65727,7 +65673,6 @@ splenials
 splenical
 splenitic
 splicings
-spliffing
 splintage
 splinters
 splintery
@@ -66894,7 +66839,6 @@ stonefall
 stonefish
 stonegall
 stonehard
-stonehead
 stoneless
 stonelets
 stonelike

@@ -420,7 +420,6 @@ band
 bane
 bang
 bani
-banj
 bank
 bans
 bant
@@ -489,7 +488,6 @@ bema
 beme
 bend
 bene
-benj
 benk
 bens
 bent
@@ -1318,7 +1316,6 @@ dixy
 diya
 dize
 dizi
-dizz
 djed
 djin
 djvu
@@ -1343,7 +1340,6 @@ dogy
 doha
 dohs
 doit
-doja
 dojo
 doki
 doko
@@ -1460,7 +1456,6 @@ duet
 duff
 dugs
 duit
-duji
 duke
 duku
 dull
@@ -2210,7 +2205,6 @@ gove
 govi
 gowk
 gown
-gows
 gowt
 goya
 goys
@@ -2894,7 +2888,6 @@ kagu
 kaha
 kahu
 kaid
-kaif
 kaik
 kail
 kaim
@@ -2937,7 +2930,6 @@ keas
 kebs
 keck
 keds
-keef
 keel
 keen
 keep
@@ -2991,7 +2983,6 @@ kibo
 kiby
 kick
 kids
-kief
 kier
 kiev
 kife
@@ -3111,7 +3102,6 @@ kune
 kupo
 kurd
 kuri
-kush
 kuti
 kutu
 kuzu
@@ -3370,7 +3360,6 @@ lube
 luce
 luck
 lucy
-lude
 ludi
 ludo
 luff
@@ -3560,14 +3549,12 @@ meso
 mess
 meta
 mete
-meth
 mett
 meum
 meus
 mewl
 mews
 meze
-mezz
 mhmm
 mhos
 miai
@@ -3711,7 +3698,6 @@ mosk
 moss
 most
 mosy
-mota
 mote
 moth
 moto
@@ -3774,7 +3760,6 @@ mush
 musk
 muss
 must
-muta
 mute
 muts
 mutt
@@ -3826,7 +3811,6 @@ napa
 nape
 naps
 napu
-narc
 nard
 narg
 nark
@@ -4194,7 +4178,6 @@ ouds
 oued
 ouer
 ough
-ouid
 ouji
 ours
 oust
@@ -4625,7 +4608,6 @@ pure
 puri
 purl
 puro
-purp
 purr
 purs
 push
@@ -4889,7 +4871,6 @@ rode
 rods
 roes
 roex
-rogs
 rohu
 roil
 roji
@@ -5057,7 +5038,6 @@ sawt
 says
 scab
 scad
-scag
 scam
 scan
 scap
@@ -5132,7 +5112,6 @@ serf
 serg
 sers
 sesh
-sess
 seta
 sets
 sett
@@ -5646,7 +5625,6 @@ tein
 teip
 teju
 teks
-tekt
 tele
 tell
 tels
@@ -5893,7 +5871,6 @@ turn
 turs
 turt
 tush
-tusi
 tusk
 tute
 tuts
@@ -6461,7 +6438,6 @@ yawn
 yawp
 yaws
 yaya
-yayo
 yays
 yazh
 yeah
@@ -6499,7 +6475,6 @@ yets
 yett
 yews
 yewy
-yeyo
 ygmi
 yick
 yids
@@ -6523,7 +6498,6 @@ yoik
 yoit
 yoke
 yoks
-yola
 yole
 yolk
 yoll
@@ -6588,7 +6562,6 @@ zati
 zavs
 zawg
 zawn
-zaza
 zazz
 zeal
 zebu

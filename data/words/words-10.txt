@@ -2619,7 +2619,6 @@ antihelium
 antiheresy
 antiheroes
 antiheroic
-antiheroin
 antiherpes
 antihiatic
 antihijack
@@ -4523,7 +4522,6 @@ axospinous
 axotomised
 axotomized
 axotomizes
-ayahuascas
 ayanamshas
 ayatollahs
 azaleamums
@@ -8639,8 +8637,6 @@ budgetizer
 budgetizes
 budgetless
 budgetwise
-budtenders
-budtending
 budyonovka
 buffalobur
 buffaloing
@@ -9435,14 +9431,12 @@ cankersome
 cankerweed
 cankerworm
 cankerwort
-cannabises
 cannellini
 cannelloni
 cannelured
 cannelures
 canneryman
 cannerymen
-cannflavin
 cannibalic
 cannibally
 cannonaded
@@ -12260,10 +12254,7 @@ cobwebbing
 cobwebless
 cobweblike
 cobwebsite
-cocainised
 cocainises
-cocainists
-cocainized
 cocainizes
 cocaptains
 cocashweed
@@ -12628,7 +12619,6 @@ coislander
 coisolated
 coisolates
 cokebottle
-cokefiends
 colabeling
 colabelled
 colaborers
@@ -13302,7 +13292,6 @@ condylarth
 condylures
 coneflower
 coneheaded
-conepieces
 conessines
 conetainer
 confabbing
@@ -14466,14 +14455,10 @@ crackbacks
 crackberry
 crackbrain
 crackdowns
-crackheads
-crackhemps
-crackhouse
 crackiness
 crackliest
 cracklings
 crackmeter
-crackpipes
 crackpotty
 crackproof
 crackropes
@@ -14818,7 +14803,6 @@ crossdates
 crossdress
 crossettes
 crossfaces
-crossfaded
 crossfader
 crossfades
 crossfalls
@@ -19476,7 +19460,6 @@ drudgeries
 drudgerous
 drudgework
 drudgingly
-drugbuster
 drugeteria
 druggeries
 druggeting
@@ -25078,7 +25061,6 @@ frecklings
 freeballed
 freeballer
 freebander
-freebasers
 freebasing
 freebirths
 freeboards
@@ -25833,7 +25815,6 @@ gangstress
 gangwaying
 gangwayman
 gangwaymen
-ganjaphile
 gannetries
 gannisters
 ganoblasts
@@ -27645,7 +27626,6 @@ grovelings
 grovellers
 grovelling
 grovelsome
-growhouses
 growleries
 growliness
 growlingly
@@ -29285,10 +29265,8 @@ heroicizes
 heroicness
 heroicomic
 heroinedom
-heroinists
 heroinized
 heroinizes
-heroinlike
 heroinware
 heronsbill
 heronshaws
@@ -33926,8 +33904,6 @@ junkdrawer
 junketeers
 junketings
 junketting
-junkiehood
-junkieness
 junkscapes
 junkspaces
 juntocracy
@@ -37293,7 +37269,6 @@ marialites
 marialitic
 marigolded
 marigraphs
-marijuanas
 marimbists
 marimbulas
 marimondas
@@ -38232,7 +38207,6 @@ merulinids
 merwitches
 mesaharaty
 mescalbean
-mescalines
 mesengenic
 mesetiform
 meshblocks
@@ -38542,11 +38516,9 @@ methanizes
 methanogen
 methanolic
 methectics
-methedrine
 metheglins
 methinketh
 methiodide
-methmouths
 methodical
 methodised
 methodiser
@@ -42266,14 +42238,11 @@ narcissine
 narcissism
 narcissist
 narcissize
-narcocracy
 narcodolar
 narcolepsy
 narcolepts
 narcomania
-narcopaths
 narcossism
-narcostate
 narcotical
 narcotinic
 narcotised
@@ -45533,8 +45502,6 @@ opinioning
 opinionist
 opinionize
 opioidlike
-opiomaniac
-opiophiles
 opiophilia
 opiophobia
 opisometer
@@ -52172,7 +52139,6 @@ posynomial
 potability
 potabilize
 potageries
-potaholics
 potamology
 potamonyms
 potassions
@@ -61246,13 +61212,11 @@ senologist
 sensactors
 sensations
 sensawunda
-sensemilla
 senshuraku
 sensibilia
 sensiblest
 sensically
 sensillary
-sensimilla
 sensimotor
 sensitised
 sensitiser
@@ -61813,7 +61777,6 @@ sheriffdom
 sheriffess
 sheriffing
 sherlocked
-shermheads
 sherrified
 sherrifies
 sherrylike
@@ -62193,7 +62156,6 @@ shrivelers
 shriveling
 shrivelled
 shriveller
-shroomhead
 shroudings
 shroudless
 shroudlike
@@ -62574,7 +62536,6 @@ sinophiles
 sinophobia
 sinophones
 sinoscopic
-sinsemilla
 sinterable
 sinterings
 sintilimab
@@ -64123,7 +64084,6 @@ speedbumps
 speedcubed
 speedcuber
 speedcubes
-speedfreak
 speedfully
 speedgames
 speedhumps
@@ -65448,20 +65408,17 @@ stonechats
 stonecraft
 stonecress
 stonecrops
-stonedness
 stonefaced
 stonefalls
 stoneflies
 stonefruit
 stonegalls
 stonehatch
-stoneheads
 stonehorse
 stonelayer
 stonemason
 stonepaste
 stoneproof
-stonerlike
 stonerocks
 stoneseeds
 stoneshots
@@ -71482,7 +71439,6 @@ twangingly
 twanglings
 twangsters
 twayblades
-tweakified
 tweakments
 tweediness
 tweenagers
@@ -77627,13 +77583,11 @@ wedgeheads
 wedgetails
 wedgewires
 wedleasing
-weedaholic
 weedeaters
 weedeating
 weedicides
 weedkiller
 weedscapes
-weedsplain
 weedwacker
 weedwhacks
 weekdayish

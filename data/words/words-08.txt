@@ -1977,7 +1977,6 @@ anticlan
 anticlog
 anticlot
 anticoal
-anticoca
 anticode
 anticold
 anticore
@@ -8908,17 +8907,13 @@ canister
 cankered
 canmaker
 cannabev
-cannabic
-cannabis
 cannable
 cannakin
-cannamom
 cannella
 cannibal
 canniest
 cannikin
 cannings
-cannista
 cannolis
 cannoned
 cannoner
@@ -10409,7 +10404,6 @@ chilians
 chiliasm
 chiliast
 chilidog
-chillams
 chillers
 chillest
 chillier
@@ -10418,7 +10412,6 @@ chillily
 chilling
 chillish
 chillout
-chillums
 chilmole
 chilopod
 chilorio
@@ -10725,7 +10718,6 @@ chubbier
 chubbies
 chubbily
 chubbing
-chubbler
 chubhead
 chubster
 chucalho
@@ -11573,8 +11565,6 @@ cobstone
 cobuilds
 cobwalls
 cobwebby
-cocained
-cocaines
 cocalero
 cocamide
 cocamine
@@ -16732,7 +16722,6 @@ dogwhelk
 dogwhips
 dogwoods
 dohickey
-doinkers
 doinking
 doissant
 dojigger
@@ -16903,7 +16892,6 @@ dooryard
 dooziest
 dopamine
 dopeface
-dopeless
 dopeness
 dopesick
 dopester
@@ -17463,11 +17451,8 @@ druggies
 druggily
 drugging
 druggist
-drughead
 drugless
 druglike
-druglord
-druglore
 drugomes
 drugshop
 drugular
@@ -17800,7 +17785,6 @@ dustcart
 dustcoat
 dustfall
 dustfree
-dusthead
 dustheap
 dusthole
 dustiest
@@ -23981,7 +23965,6 @@ gauchars
 gauchely
 gauchers
 gauchest
-gauching
 gauchoes
 gaudiest
 gaudless
@@ -25118,7 +25101,6 @@ gotrocks
 gotukola
 gouached
 gouaches
-gouching
 goudrons
 gougings
 goulasch
@@ -26643,8 +26625,6 @@ hashbang
 hashbits
 hashcode
 hashflag
-hashhead
-hashiest
 hashings
 hashioki
 hashiyas
@@ -26654,7 +26634,6 @@ hashlike
 hashlock
 hashmaps
 hashmark
-hashpipe
 hashrate
 hashtags
 hashtree
@@ -27421,7 +27400,6 @@ highgate
 highjack
 highking
 highland
-highless
 highlier
 highlife
 highline
@@ -30616,7 +30594,6 @@ junkball
 junketed
 junketer
 junkfood
-junkhead
 junkheap
 junkiest
 junkless
@@ -30627,7 +30604,6 @@ junkroom
 junkshop
 junkware
 junkyard
-junkyism
 juntaism
 junwangs
 jupettes
@@ -31759,7 +31735,6 @@ koupreys
 kourbash
 kousapws
 kouskous
-koutchie
 kouxians
 kowliang
 kowtowed
@@ -34106,7 +34081,6 @@ lyricons
 lyriform
 lysdexia
 lysdexic
-lysergic
 lysocyte
 lysotype
 lysylate
@@ -35144,7 +35118,6 @@ mauzadar
 maverick
 mawmenny
 mawmetry
-mawseeds
 mawshots
 mawworms
 maxheaps
@@ -35314,7 +35287,6 @@ mediated
 mediates
 mediatic
 mediator
-medibles
 medicals
 medicane
 medicare
@@ -35714,7 +35686,6 @@ merwoman
 merwomen
 merworld
 mesalike
-mescalin
 mescluns
 mesdames
 mesdemet
@@ -38040,7 +38011,6 @@ mummying
 mummyish
 mumsiest
 munchers
-munchied
 munchier
 munchies
 munching
@@ -40857,8 +40827,6 @@ opinants
 opinicus
 opinings
 opinions
-opiumism
-opiumist
 oplateks
 opopanax
 opoponax
@@ -42017,7 +41985,6 @@ overidle
 overinks
 overjaws
 overjets
-overjolt
 overjoys
 overjump
 overjust
@@ -44043,8 +44010,6 @@ pevatron
 pewmates
 pewtered
 pewterer
-peyotism
-peyotist
 peytrals
 peytrels
 pfaffian
@@ -50156,7 +50121,6 @@ rerinses
 rerising
 rerivets
 reroasts
-rerocked
 reroling
 rerolled
 reroller
@@ -52631,7 +52595,6 @@ scabrule
 scabweed
 scabwort
 scaffold
-scagging
 scalable
 scalably
 scalarly
@@ -54767,7 +54730,6 @@ shrithes
 shrivels
 shrivers
 shriving
-shroomed
 shroomer
 shrouded
 shrouder
@@ -56083,7 +56045,6 @@ smokebox
 smokeful
 smokehos
 smokened
-smokeout
 smokepot
 smokiest
 smokings
@@ -56092,7 +56053,6 @@ smolders
 smollest
 smoltify
 smombies
-smonking
 smooched
 smoocher
 smooches
@@ -57365,7 +57325,6 @@ splendor
 splenial
 splicers
 splicing
-spliffed
 splining
 splinted
 splinter
@@ -58324,7 +58283,6 @@ stonable
 stonebow
 stonecat
 stonecut
-stonedly
 stonefly
 stonelet
 stoneman
@@ -60185,7 +60143,6 @@ takiyahs
 takiyyas
 takkanah
 takoyaki
-takrouri
 talaiots
 talaisim
 talakawa
@@ -60630,7 +60587,6 @@ taxyings
 tayammum
 tayberry
 tchicked
-tchilims
 tchungke
 teabacco
 teaballs
@@ -60648,7 +60604,6 @@ teacloth
 teadress
 teaettes
 teagowns
-teaheads
 teahouse
 teakwood
 tealight

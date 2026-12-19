@@ -54,7 +54,6 @@ alp
 alt
 alu
 ama
-amm
 amp
 amt
 ana
@@ -331,7 +330,6 @@ dot
 dow
 dox
 doy
-dro
 dry
 dso
 dtf
@@ -534,7 +532,6 @@ gon
 goo
 gos
 got
-gow
 gox
 goy
 gro
@@ -728,7 +725,6 @@ kea
 keb
 ked
 kee
-kef
 keg
 kei
 kek
@@ -742,7 +738,6 @@ key
 khi
 khu
 kid
-kif
 kig
 kim
 kin
@@ -1208,9 +1203,7 @@ rob
 roc
 rod
 roe
-rog
 rok
-ron
 rot
 rov
 row
@@ -1258,7 +1251,6 @@ sei
 sen
 sep
 ser
-ses
 set
 sev
 sew
@@ -1357,7 +1349,6 @@ tee
 tef
 teg
 tej
-tek
 tel
 ten
 tet

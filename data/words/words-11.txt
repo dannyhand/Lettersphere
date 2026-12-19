@@ -2224,7 +2224,6 @@ anticlinals
 anticliques
 anticloning
 anticlutter
-anticocaine
 anticoherer
 anticollege
 anticolored
@@ -7806,8 +7805,6 @@ canisterise
 canisterize
 cankerworms
 cankerworts
-cannabutter
-cannaphobia
 cannellated
 cannellinis
 cannibalise
@@ -10155,10 +10152,6 @@ cobratoxins
 cobrotoxins
 cobwebbiest
 cobwebsites
-cocaineless
-cocainelike
-cocainising
-cocainizing
 cocaptaincy
 cocaptained
 cocapturing
@@ -12388,7 +12381,6 @@ crackerjack
 crackerless
 crackerlike
 crackermeal
-crackhouses
 cracklessly
 crackleware
 crackliness
@@ -13809,7 +13801,6 @@ declustered
 declutching
 decluttered
 declutterer
-decocainize
 decocooning
 decodifying
 decoherence
@@ -16797,7 +16788,6 @@ droughtiest
 droughtless
 drownproofs
 drugability
-drugbusters
 drugeterias
 druggedness
 druggetings
@@ -21901,7 +21891,6 @@ gangstering
 gangsterish
 gangsterism
 gangsterize
-ganjaphiles
 gaolbreaker
 gaoleresses
 gaolerships
@@ -23936,7 +23925,6 @@ harvestless
 harvestries
 harvesttime
 harzburgite
-hashbrownie
 hashmagandy
 hashslinger
 hashtaggers
@@ -31289,7 +31277,6 @@ marguerites
 mariacheros
 mariculture
 marigraphic
-marihoochie
 marimbalike
 marinations
 marinership
@@ -32359,7 +32346,6 @@ methanizing
 methanogens
 methanolate
 methanolics
-methedrines
 methfuroxam
 methiodides
 methionemia
@@ -35756,7 +35742,6 @@ narcodollar
 narcoleptic
 narcologist
 narcomaniac
-narcostates
 narcoterror
 narcoticize
 narcotising
@@ -39097,8 +39082,6 @@ opinionizer
 opinionizes
 opinionless
 opioidergic
-opiomaniacs
-opiophagism
 opisometers
 opisthaptor
 opisthodome
@@ -53210,11 +53193,9 @@ sensational
 sensatorial
 senselessly
 sensemaking
-sensemillas
 sensibility
 sensiferous
 sensigenous
-sensimillia
 sensitisers
 sensitising
 sensitively
@@ -53912,7 +53893,6 @@ shrivalties
 shrivelings
 shrivellers
 shrivelling
-shroomheads
 shropsavine
 shrubberied
 shrubberies
@@ -54220,7 +54200,6 @@ sinological
 sinologists
 sinotubular
 sinsational
-sinsemillas
 sinuosities
 sinuousness
 sinusitides
@@ -55251,8 +55230,6 @@ speechifier
 speechifies
 speechmaker
 speechreads
-speedballed
-speedballer
 speedboards
 speedboated
 speedboater
@@ -55260,7 +55237,6 @@ speedbridge
 speedcubers
 speedcubing
 speededness
-speedfreaks
 speedletter
 speedlights
 speedloader
@@ -61161,7 +61137,6 @@ trimetallic
 trimethylol
 trimetrical
 trimetrogon
-trimmigrant
 trimnasiums
 trimodality
 trimorphous
@@ -67021,8 +66996,6 @@ weddingmoon
 weddingwear
 wedgefishes
 wedgemussel
-weedaholics
-weediquette
 weedkillers
 weedkilling
 weedsplains

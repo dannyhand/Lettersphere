@@ -1550,7 +1550,6 @@ antioil
 antipet
 antipig
 antipop
-antipot
 antipox
 antiqua
 antique
@@ -2943,7 +2942,6 @@ bandlet
 bandlos
 bandman
 bandmen
-bandoes
 bandogs
 bandola
 bandora
@@ -4217,7 +4215,6 @@ biforas
 biforms
 bifront
 bifteki
-bifters
 bigamic
 bigback
 bigenic
@@ -4825,7 +4822,6 @@ blunder
 blunged
 blunges
 blunked
-blunted
 blunter
 bluntly
 blurbed
@@ -7489,8 +7485,6 @@ chances
 chancey
 chancla
 chancre
-chandoo
-chandul
 chanfan
 changed
 changer
@@ -7685,7 +7679,6 @@ chegres
 cheider
 cheikhs
 chekmak
-chelams
 chelems
 chelfie
 chemics
@@ -7790,7 +7783,6 @@ chikara
 chikees
 chikuwa
 chilaca
-chilams
 childed
 childer
 childie
@@ -7800,14 +7792,12 @@ chiliad
 chilian
 chilies
 chilips
-chillam
 chillas
 chillax
 chilled
 chiller
 chillin
 chillis
-chillum
 chiltes
 chilver
 chimaek
@@ -8556,7 +8546,6 @@ cobwebs
 cobwork
 cobyric
 cocadas
-cocaine
 cocarde
 cocasts
 cocause
@@ -8768,7 +8757,6 @@ colical
 colicky
 colimit
 colines
-colitas
 colitic
 colitis
 collabo
@@ -9205,7 +9193,6 @@ coremia
 coreset
 corgies
 corings
-corinne
 coriums
 corival
 corkage
@@ -12120,7 +12107,6 @@ doileys
 doilied
 doilies
 doinked
-doinker
 doiting
 dojangs
 dojikko
@@ -12213,9 +12199,7 @@ donnism
 donship
 donutty
 donzels
-doobage
 doobers
-doobies
 doobrey
 doobrie
 doodabs
@@ -12629,7 +12613,6 @@ drudgey
 drugged
 drugger
 drugget
-drugola
 drugome
 druidic
 druidry
@@ -17149,7 +17132,6 @@ geegaws
 geekasm
 geekdar
 geekdom
-geekers
 geekery
 geekier
 geekily
@@ -18063,8 +18045,6 @@ gottans
 gottcha
 gouache
 goubers
-gouched
-gouches
 goudron
 gougees
 gougers
@@ -19216,9 +19196,7 @@ hasbeen
 hasekis
 hashbit
 hashers
-hashier
 hashing
-hashish
 hashiya
 hashmap
 hashtag
@@ -19388,7 +19366,6 @@ headend
 headers
 headful
 headier
-headies
 headily
 heading
 headlap
@@ -19675,7 +19652,6 @@ heroics
 heroify
 heroine
 heroing
-heroins
 heroise
 heroism
 heroize
@@ -25553,7 +25529,6 @@ mailvan
 maimees
 maimers
 maiming
-mainers
 mainfer
 mainful
 maining
@@ -26177,7 +26152,6 @@ mawkins
 mawkish
 mawlids
 mawmets
-mawseed
 mawshot
 mawworm
 maxflow
@@ -26295,7 +26269,6 @@ medians
 mediant
 mediary
 mediate
-medible
 medical
 medicos
 mediety
@@ -27520,7 +27493,6 @@ mohairs
 mohalim
 mohalla
 moharra
-mohasky
 mohatra
 mohawks
 mohegan
@@ -28520,7 +28492,6 @@ naqareh
 naqqali
 naqqara
 narangy
-narcing
 narcism
 narcist
 narcoma
@@ -31598,7 +31569,6 @@ passbys
 passees
 passels
 passers
-passewa
 passing
 passion
 passive
@@ -32281,7 +32251,6 @@ pewmate
 pewsful
 pewters
 pewtery
-peyotes
 peytral
 peytrel
 pfaffed
@@ -32314,7 +32283,6 @@ phasing
 phasors
 phataka
 phatter
-phattie
 phecode
 pheneme
 phenols
@@ -37332,7 +37300,6 @@ rogaine
 rogalik
 rogered
 roggans
-rogging
 roguers
 roguery
 roguier
@@ -38365,7 +38332,6 @@ scabble
 scabies
 scabini
 scabish
-scagged
 scaglia
 scalars
 scalded
@@ -39184,7 +39150,6 @@ sesamum
 seshies
 seshing
 sesioid
-sessing
 session
 sesters
 sestets
@@ -39810,7 +39775,6 @@ shrived
 shrivel
 shriven
 shrives
-shrooms
 shroomy
 shrouds
 shroudy
@@ -40715,7 +40679,6 @@ smolder
 smolest
 smoller
 smombie
-smonked
 smoochy
 smoodge
 smooged
@@ -41522,7 +41485,6 @@ spitwad
 spitzer
 spitzes
 spivery
-spivias
 spivish
 splaboo
 splades
@@ -41541,7 +41503,6 @@ spleets
 spliced
 splicer
 splices
-spliffs
 spliffy
 splined
 splines
@@ -43689,7 +43650,6 @@ taxying
 taysaam
 tazeeas
 tchicks
-tchilim
 teabags
 teaball
 teabell
@@ -43703,7 +43663,6 @@ teacosy
 teacups
 teaette
 teagown
-teahead
 tealeaf
 tealery
 tealess
@@ -43818,7 +43777,6 @@ tekioth
 tekiyeh
 tekiyes
 tekkers
-tekking
 tektite
 tekufah
 telamon
@@ -49028,8 +48986,6 @@ weedier
 weedily
 weeding
 weedish
-weedman
-weedmen
 weedout
 weefies
 weejuns
@@ -50103,7 +50059,6 @@ yarligh
 yarling
 yarlygs
 yarlyks
-yarndie
 yarners
 yarning
 yarnuts
@@ -50626,7 +50581,6 @@ zonular
 zonulet
 zooaria
 zoobait
-zoobies
 zoocarp
 zoocide
 zoocyst
@@ -50657,7 +50611,6 @@ zoosemy
 zootaxy
 zooters
 zootier
-zooties
 zooting
 zootjes
 zootope
