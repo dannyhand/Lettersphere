@@ -120,7 +120,7 @@ export const CONFIG = {
   ROCKET_PRICE: 10,
   // Replays only: each rocket won at the end has this chance of being a dud
   // (no rocket), which the win card offers to repair for ROCKET_REPAIR_PRICE free hints.
-  ROCKET_DUD_CHANCE: 0.33,
+  ROCKET_DUD_CHANCE: 0.75,
   ROCKET_REPAIR_PRICE: 5,
   // Letters a rocket showed stay on that level for good (restarts and replays
   // too). Each later attempt counts each rocket as a hint (a star) again,
