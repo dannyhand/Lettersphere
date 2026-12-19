@@ -407,7 +407,7 @@ export default {
   'help.free.4':
     'Las pistas gratis se usan antes que las que cuestan una estrella, y nunca cuestan estrellas.',
   'help.bulbs.1':
-    'Los crucigramas de {letters} letras o más (5 o más desde el nivel {from}) tienen una bombilla en la primera casilla de una palabra, y los de {words} palabras o más tienen una segunda.',
+    'Desde el nivel {from}, cada crucigrama tiene una bombilla en la primera casilla de una palabra, y los de {words} palabras o más tienen una segunda. Los crucigramas del día también las tienen.',
   'help.bulbs.2':
     'Encuentra esa palabra por tu cuenta y ganas una <b>pista gratis</b>. Si la llenan las pistas, no hay premio.',
   'help.bulbs.3': 'Cada bombilla paga una sola vez. Al repetir un nivel superado no hay bombillas.',

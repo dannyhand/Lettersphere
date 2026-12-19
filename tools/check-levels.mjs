@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { letterCountForLevel, challengeBump } from '../js/config.js';
+import { CONFIG, letterCountForLevel, challengeBump } from '../js/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'data', 'levels');
@@ -28,6 +28,9 @@ const BONUS_ONLY = new Set(
 for (const w of fs.readFileSync(path.join(ROOT, 'tools', 'proper-words.txt'), 'utf8').split('\n'))
   if (w.trim() && !w.startsWith('#')) BONUS_ONLY.add(w.trim());
 const problems = [];
+/** Does a puzzle get its first light bulb? (The rule in js/game.js.) */
+const hasBulb = (letters, level) =>
+  letters >= CONFIG.BULB_MIN_LETTERS || (letters === 5 && level >= CONFIG.BULB_5_FROM_LEVEL);
 const bad = (lvl, msg) => problems.push(`level ${lvl.level}: ${msg}`);
 const levels = index.packs.flatMap((p) => JSON.parse(fs.readFileSync(path.join(DIR, p.file), 'utf8')).levels);
 const letterKeys = new Map();
@@ -49,6 +52,10 @@ levels.forEach((lvl, i) => {
   if (lvl.letters.length !== expected) bad(lvl, `has ${lvl.letters.length} letters, expected ${expected}`);
   if (!!lvl.challenge !== challengeBump(lvl.level) > 0) bad(lvl, 'challenge flag mismatch');
   if (!lvl.words.some((w) => w.word.length === lvl.letters.length)) bad(lvl, 'no word uses every letter');
+  // Help tells players "from level 15, every puzzle has a light bulb" (help.bulbs.1):
+  // the letter rule in js/game.js must still work out that way
+  if (hasBulb(lvl.letters.length, lvl.level) !== lvl.level >= CONFIG.BULB_5_FROM_LEVEL)
+    bad(lvl, `${hasBulb(lvl.letters.length, lvl.level) ? 'has' : 'has no'} light bulb: Help says otherwise`);
 
   const pool = {};
   for (const c of lvl.letters.toLowerCase()) pool[c] = (pool[c] || 0) + 1;
@@ -76,6 +83,8 @@ let dailyCount = 0;
 if (fs.existsSync(dailyPath)) {
   const daily = JSON.parse(fs.readFileSync(dailyPath, 'utf8'));
   const bad2 = (p, msg) => problems.push(`daily ${p.day}: ${msg}`);
+  // Help: Daily Puzzles have light bulbs too
+  if (!hasBulb(daily.letters, 0)) problems.push('daily: no light bulbs, but Help says they have them');
   daily.puzzles.forEach((p, i) => {
     dailyCount++;
     if (p.day !== i + 1) bad2(p, `expected day ${i + 1}`);

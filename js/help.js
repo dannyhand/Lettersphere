@@ -116,8 +116,10 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
     ]),
 
     bulbs: list([
+      // The rule in js/game.js is by letters (6 or more, or 5 from level 15),
+      // but every level from 15 has 5 or more and every Daily Puzzle 6 or more,
+      // and none before 15 qualifies: so players are told it by level.
       tr('help.bulbs.1', {
-        letters: C.BULB_MIN_LETTERS,
         from: C.BULB_5_FROM_LEVEL,
         words: C.BULB2_MIN_WORDS,
       }),

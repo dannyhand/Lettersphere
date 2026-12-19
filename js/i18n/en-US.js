@@ -395,7 +395,7 @@ export default {
   'help.free.3': 'Light bulbs give free hints too.',
   'help.free.4': 'Free hints are used before ones that cost a star, and they never cost stars.',
   'help.bulbs.1':
-    'Puzzles with {letters} or more letters (5 or more from level {from}) have a light bulb on the first square of one word, and puzzles with {words} or more words have a second.',
+    'From level {from}, every puzzle has a light bulb on the first square of one word, and puzzles with {words} or more words have a second. Daily Puzzles have them too.',
   'help.bulbs.2':
     'Find that word yourself and you get a <b>free hint</b>. If hints fill it in, there’s no reward.',
   'help.bulbs.3': 'Each bulb pays once. Replays of a beaten level don’t have bulbs.',
