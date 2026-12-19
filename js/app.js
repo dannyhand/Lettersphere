@@ -799,6 +799,15 @@ $('btn-help-menu').addEventListener('click', () => {
   Sound.play('tap');
   openHelp();
 });
+// "Switch to English" on the menu, in any other language (see index.html):
+// the same as picking English in Options
+$('btn-english').hidden = language() === 'en-US';
+$('btn-english').addEventListener('click', () => {
+  Sound.play('tap');
+  Settings.set('language', 'en-US');
+  game.save();
+  location.reload();
+});
 // (the top bar's, or on phones in portrait the one at the end of the stats row)
 for (const id of ['btn-help-play', 'btn-help-stats']) {
   $(id).addEventListener('click', () => {

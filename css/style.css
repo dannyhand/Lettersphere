@@ -3390,6 +3390,47 @@ body.left-handed .right-bottom {
     left: 12px;
   }
 }
+/* "Switch to English" (other languages only), just left of the "?", in the
+   same accent highlight as Themes & Perks (.btn-soft) */
+.menu-english {
+  position: absolute;
+  top: 12px;
+  right: 64px; /* the "?" (44px) and a gap */
+  z-index: 2;
+  height: 44px;
+  max-width: calc(100% - 88px);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent),
+    var(--shadow-sm);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+.menu-english:active {
+  transform: scale(0.95);
+}
+/* it reaches the middle on a phone, so the logo starts below it */
+.menu-wrap:has(> .menu-english:not([hidden])) {
+  padding-top: 68px;
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 600px) {
+  .menu-english {
+    right: auto;
+    left: 64px; /* right of the "?", which is on the left here */
+  }
+  /* (the logo is in the left column's middle, well below it) */
+  .menu-wrap:has(> .menu-english:not([hidden])) {
+    padding-top: 24px;
+  }
+}
 /* the play screen's "?" sits just left of Restart (the calendar stays under Restart)... */
 .restart-wrap {
   gap: 0;
@@ -3751,7 +3792,8 @@ body.help-new .stat-help svg {
 [data-theme='contrast'] .help-stat,
 [data-theme='contrast'] .help-row > .help-lock,
 [data-theme='contrast'] .help-sq:not(.filled):not(.hinted),
-[data-theme='contrast'] .menu-help {
+[data-theme='contrast'] .menu-help,
+[data-theme='contrast'] .menu-english {
   border: 2px solid #ffffff;
 }
 

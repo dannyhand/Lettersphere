@@ -43,6 +43,10 @@ export default {
   'menu.dailyDone': 'Done ✓',
   'menu.dailyNew': 'New today',
   'menu.streakTitle': '{n}-day streak',
+  // The menu's button back to English, shown in every other language. It stays
+  // in English on purpose (someone who can't read the language picked by
+  // mistake has to be able to read it): translations leave it out.
+  'menu.switchToEnglish': 'Switch to English',
   // ---- Player Name ----
   'name.nameSavedWithYour': 'Name saved with your scores',
   'name.save': 'Save',
