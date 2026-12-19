@@ -2,6 +2,8 @@
 
 Notes for Claude (and anyone new). For how the code fits together, start with
 the comment at the top of `js/app.js`; every file opens with what it does.
+**`FEATURES.md` lists everything the game, server and moderation page already
+do**: read it before suggesting features.
 
 ## The project
 
@@ -31,6 +33,16 @@ the comment at the top of `js/app.js`; every file opens with what it does.
   ("Remove some offensive words", "Block abbreviated and modified slurs").
 - PR descriptions: what changed, why, and how it was tested.
 - If a PR is built on another one that isn't merged yet, say so at the top.
+- **Keep `FEATURES.md` up to date** in the same PR: a short line for a new
+  feature, a changed line when one changes, a removed line when one goes away.
+
+## Suggesting features
+
+- Read `FEATURES.md` first. Don't suggest what's already there; suggest
+  improvements to it, or something new. Its last section lists what's planned
+  but not built yet.
+- Keep in mind who plays: ages 13 and up, and some players read English as a
+  second language.
 
 ## Style
 
