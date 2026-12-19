@@ -5,7 +5,7 @@
 export const CONFIG = {
   // Bump on every release: it busts caches for data files and installs a new
   // service worker (offline copy) for everyone.
-  VERSION: '0.7.5',
+  VERSION: '0.7.6',
 
   // Shortest word the game accepts (crossword answers and bonus words).
   MIN_WORD_LENGTH: 3,
