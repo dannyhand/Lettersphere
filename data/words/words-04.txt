@@ -1014,7 +1014,6 @@ coof
 cook
 cool
 coom
-coon
 coop
 coos
 coot
@@ -1124,7 +1123,6 @@ cute
 cuts
 cuty
 cuzz
-cvnt
 cwms
 cyan
 cyma
@@ -1489,7 +1487,6 @@ dyed
 dyer
 dyes
 dyet
-dyke
 dyne
 dyno
 dyun
@@ -1967,10 +1964,8 @@ fuse
 fuss
 fust
 futz
-fuxk
 fuze
 fuzz
-fvck
 fwbs
 fwip
 fwsh
@@ -2176,7 +2171,6 @@ gonk
 gons
 good
 goof
-gook
 goom
 goon
 goop
@@ -2294,7 +2288,6 @@ gymp
 gyms
 gyne
 gyny
-gyps
 gyra
 gyre
 gyro
@@ -2497,7 +2490,6 @@ holy
 homa
 home
 homi
-homo
 homy
 hone
 hong
@@ -3878,7 +3870,6 @@ niet
 nife
 niff
 nigh
-nigs
 nils
 nimb
 nims
@@ -4228,7 +4219,6 @@ pail
 pain
 pair
 pake
-paki
 paks
 pala
 pale
@@ -5145,7 +5135,6 @@ shin
 ship
 shir
 shiv
-shlt
 shod
 shoe
 shog
@@ -5163,8 +5152,6 @@ shun
 shut
 shvi
 shwa
-shxt
-shyt
 siah
 sial
 siam
@@ -6332,7 +6319,6 @@ wool
 woop
 woos
 woot
-wops
 word
 wore
 work

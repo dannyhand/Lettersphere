@@ -3270,12 +3270,10 @@ batonic
 batoons
 batoora
 batpoop
-batshit
 batskin
 batsman
 batsmen
 batsona
-batspit
 batteau
 battels
 battens
@@ -3935,7 +3933,6 @@ beshame
 beshare
 beshear
 beshert
-beshite
 beshlik
 beshmet
 beshoed
@@ -4019,7 +4016,6 @@ betaken
 betakes
 betamax
 betaxed
-betches
 betells
 bethaks
 bethels
@@ -4532,12 +4528,6 @@ bistrot
 bitable
 bitaura
 bitcent
-bitched
-bitchen
-bitcher
-bitches
-bitchin
-bitchly
 bitcoin
 bitcoms
 biteful
@@ -4582,7 +4572,6 @@ biwired
 bixafen
 bizarre
 bizarro
-bizatch
 bizjets
 biznaga
 bizonal
@@ -5449,7 +5438,6 @@ boyband
 boybits
 boychik
 boycott
-boycunt
 boyeens
 boyfail
 boyfies
@@ -7827,7 +7815,6 @@ chingma
 chingon
 chingri
 chining
-chinked
 chinker
 chinkie
 chinkle
@@ -9075,7 +9062,6 @@ coomkee
 cooncan
 coondog
 cooning
-coonish
 coonkie
 coontie
 coopers
@@ -9986,14 +9972,10 @@ cumbent
 cumbers
 cumbias
 cumbred
-cumcows
 cumdach
 cumhals
-cumhole
 cuminal
 cuminic
-cummies
-cumming
 cummock
 cumomer
 cumquat
@@ -10008,7 +9990,6 @@ cuneify
 cunette
 cunners
 cunning
-cunting
 cupcake
 cupeled
 cupfuls
@@ -12081,7 +12062,6 @@ dogpile
 dograma
 dogrose
 dogship
-dogshit
 dogsick
 dogsits
 dogskin
@@ -12112,7 +12092,6 @@ dojikko
 dojocho
 dokhmas
 dokhona
-dokshit
 dolabra
 dolamas
 dolcian
@@ -13495,7 +13474,6 @@ embrute
 embryon
 embryos
 embuias
-emeffer
 emended
 emender
 emerald
@@ -14755,7 +14733,6 @@ fantasy
 fantods
 fantoms
 fanvids
-fanwank
 fanware
 fanwars
 fanwear
@@ -16464,10 +16441,6 @@ fuchkas
 fuchsia
 fuchsin
 fucidin
-fuckbot
-fuckboy
-fuckers
-fucking
 fucoids
 fucosal
 fucused
@@ -16694,7 +16667,6 @@ fuzzily
 fuzzing
 fuzzled
 fuzzles
-fvcking
 fwhoosh
 fwoomph
 fyborgs
@@ -17958,7 +17930,6 @@ googobs
 googols
 googoos
 gooiest
-gooking
 goolike
 goomahs
 goomars
@@ -18780,7 +18751,6 @@ gyotaku
 gyplure
 gyppers
 gyppery
-gypping
 gyprock
 gypsids
 gypsied
@@ -19585,7 +19555,6 @@ henotic
 henpeck
 henpens
 henries
-henshit
 henting
 henware
 henwife
@@ -22077,8 +22046,6 @@ jitting
 jivatma
 jiveass
 jiviest
-jizzums
-jizzwad
 joaning
 joannes
 jobbers
@@ -22161,7 +22128,6 @@ joltier
 joltily
 jolting
 jomokes
-jonesed
 jonesin
 jongpen
 jongpon
@@ -23311,7 +23277,6 @@ knobend
 knoblet
 knocked
 knocker
-knockos
 knockup
 knoedel
 knolled
@@ -25695,7 +25660,6 @@ manchis
 manchua
 mancono
 mancosi
-mancunt
 mandala
 mandals
 mandara
@@ -26704,7 +26668,6 @@ midgait
 midgame
 midgaps
 midgate
-midgets
 midgety
 midgeys
 midhead
@@ -28007,7 +27970,6 @@ muggier
 muggily
 mugging
 muggins
-muggled
 muggurs
 mughams
 mugicha
@@ -28893,13 +28855,9 @@ niftily
 nigella
 nigeran
 nigeria
-niggers
-niggets
-nigging
 niggled
 niggler
 niggles
-niggros
 nigguns
 nighens
 nighers
@@ -28910,7 +28868,6 @@ nighten
 nighter
 nightie
 nightly
-nignogs
 nigredo
 nigress
 nigrify
@@ -29391,7 +29348,6 @@ noosers
 noosfia
 noosign
 noosing
-nootice
 nopales
 nophono
 noplace
@@ -30758,7 +30714,6 @@ outskip
 outskis
 outslid
 outslug
-outslut
 outsnap
 outsnob
 outsoar
@@ -32354,11 +32309,9 @@ phubbed
 phubbee
 phubber
 phuchka
-phucked
 phugoid
 phulkas
 phumdis
-phuqing
 phutted
 phutter
 phycids
@@ -32502,7 +32455,6 @@ pigfest
 pigfish
 pigfood
 pigfoot
-pigfuck
 piggals
 piggers
 piggery
@@ -33771,7 +33723,6 @@ precoup
 precoxa
 precued
 precues
-precums
 precure
 precuts
 precyst
@@ -35799,7 +35750,6 @@ redrove
 redrugs
 redrums
 redrunk
-redskin
 redstem
 redtail
 redtape
@@ -35943,7 +35893,6 @@ refried
 refries
 refront
 refroze
-refucks
 refuels
 refuged
 refugee
@@ -36690,7 +36639,6 @@ retamed
 retames
 retaped
 retapes
-retards
 retasks
 retaste
 retaxed
@@ -39577,16 +39525,8 @@ shished
 shishes
 shishya
 shitake
-shitass
-shitfit
-shiting
-shitrag
 shittah
-shitted
-shitten
-shitter
 shittim
-shittle
 shiurim
 shivahs
 shivers
@@ -40590,7 +40530,6 @@ slushee
 slusher
 slushes
 slushie
-slutish
 slyness
 smaaall
 smaaart
@@ -43748,8 +43687,6 @@ teering
 teertha
 teeruts
 teesras
-teeteed
-teetees
 teeters
 teetery
 teethed
@@ -44486,7 +44423,6 @@ titbits
 titched
 titches
 titered
-titfuck
 tithers
 tithing
 titians
@@ -45061,7 +44997,6 @@ tranked
 trankey
 trankum
 trannel
-trannie
 transat
 transed
 transes
@@ -46292,7 +46227,6 @@ unction
 uncubed
 uncuffs
 uncular
-uncunts
 uncurbs
 uncured
 uncures
@@ -46465,7 +46399,6 @@ unfrizz
 unfrock
 unfrost
 unfroze
-unfucks
 unfuels
 unfully
 unfumed
@@ -47059,7 +46992,6 @@ unshell
 unshift
 unshiny
 unships
-unshits
 unshoed
 unshoes
 unshone
@@ -48654,8 +48586,6 @@ wanhorn
 wanigan
 wanings
 wanions
-wankers
-wankier
 wanness
 wannest
 wannion
@@ -49714,7 +49644,6 @@ wooyens
 woozier
 woozily
 woozing
-wopping
 worbles
 wordage
 wordcel

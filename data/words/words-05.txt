@@ -1329,7 +1329,6 @@ bests
 besty
 betag
 betas
-betch
 betel
 bethe
 betid
@@ -1460,8 +1459,6 @@ bisht
 biski
 bisks
 bison
-bitca
-bitch
 bited
 bitee
 biter
@@ -1683,7 +1680,6 @@ bonce
 bonch
 bonds
 boned
-boner
 bones
 boney
 bonge
@@ -2452,7 +2448,6 @@ chimo
 china
 chine
 ching
-chink
 chino
 chins
 chipa
@@ -2783,7 +2778,6 @@ cooli
 cools
 cooly
 coomb
-coons
 coops
 coopt
 coose
@@ -3042,11 +3036,9 @@ cumec
 cumed
 cumes
 cumin
-cummy
 cunca
 cunei
 cunit
-cunts
 cupel
 cupey
 cupid
@@ -3101,7 +3093,6 @@ cuzza
 cuzzi
 cuzzo
 cuzzy
-cvnts
 cwmwd
 cwtch
 cwtsh
@@ -3122,7 +3113,6 @@ cyser
 cysts
 czars
 czech
-daals
 dabai
 dabba
 dabby
@@ -3983,7 +3973,6 @@ dyets
 dying
 dyked
 dyker
-dykes
 dylib
 dynam
 dynes
@@ -4150,7 +4139,6 @@ embox
 embus
 emcee
 emeer
-emeff
 ememe
 emend
 emeri
@@ -4706,7 +4694,6 @@ fizzy
 fjard
 fjeld
 fjord
-fking
 flabs
 flack
 flags
@@ -5002,7 +4989,6 @@ fuang
 fubar
 fubby
 fubsy
-fucks
 fudds
 fudge
 fudgy
@@ -5074,7 +5060,6 @@ fuzee
 fuzes
 fuzil
 fuzzy
-fvcks
 fwoom
 fwump
 fyked
@@ -5566,7 +5551,6 @@ gooey
 goofs
 goofy
 googa
-gooks
 gooky
 gooms
 goona
@@ -6289,7 +6273,6 @@ homes
 homey
 homie
 homis
-homos
 honda
 honed
 honer
@@ -10131,7 +10114,6 @@ pairs
 paisa
 paise
 paiza
-pakis
 pakka
 pakol
 pakul
@@ -10470,7 +10452,6 @@ phrog
 phrrp
 phrrt
 phubs
-phuck
 phums
 phuts
 phyla
@@ -12534,7 +12515,6 @@ shish
 shiso
 shist
 shito
-shits
 shiur
 shiva
 shive
@@ -12907,7 +12887,6 @@ slurb
 slurp
 slurs
 slush
-sluts
 slyer
 slyly
 slype
@@ -14667,7 +14646,6 @@ tuzla
 twain
 twang
 twank
-twats
 tweak
 tweeb
 tweed
@@ -15444,7 +15422,6 @@ wanes
 waney
 wanga
 wango
-wanky
 wanly
 wanna
 wanst

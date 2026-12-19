@@ -2830,8 +2830,6 @@ bistek
 bister
 bistre
 bistro
-bitcas
-bitchy
 bitcom
 bitees
 biterm
@@ -3178,7 +3176,6 @@ bonded
 bonder
 bonduc
 boneen
-boners
 bonged
 bonges
 bongos
@@ -4827,7 +4824,6 @@ chined
 chines
 chings
 chinic
-chinks
 chinky
 chinny
 chinos
@@ -5562,7 +5558,6 @@ coolly
 coolth
 coombe
 coombs
-cooned
 coonty
 cooold
 cooool
@@ -6100,12 +6095,10 @@ cumaru
 cumber
 cumbia
 cumbre
-cumcow
 cumecs
 cumhal
 cuming
 cumins
-cummie
 cummin
 cumsha
 cumuli
@@ -9023,7 +9016,6 @@ faying
 fayrer
 fayres
 fazing
-fcking
 feague
 feaked
 fealed
@@ -9898,7 +9890,6 @@ ftiras
 fuangs
 fubars
 fuchka
-fucked
 fucoid
 fudder
 fuddle
@@ -10049,7 +10040,6 @@ futwas
 futzed
 futzer
 futzes
-fuuuck
 fuzees
 fuzils
 fuzing
@@ -10057,7 +10047,6 @@ fuzzed
 fuzzer
 fuzzes
 fuzzle
-fvcked
 fwoosh
 fyborg
 fyking
@@ -10916,7 +10905,6 @@ gooier
 gooies
 gooily
 gooing
-gooked
 goomah
 goomar
 goomba
@@ -11424,7 +11412,6 @@ gynies
 gynoid
 gyojis
 gyozas
-gypped
 gypper
 gypset
 gypsic
@@ -12093,7 +12080,6 @@ hoagie
 hoards
 hoardy
 hoarse
-hoasca
 hoaxed
 hoaxee
 hoaxer
@@ -13475,7 +13461,6 @@ jivers
 jivest
 jivier
 jiving
-jizzum
 jjigae
 jnanas
 joaned
@@ -14437,7 +14422,6 @@ knight
 knived
 knives
 knobby
-knocko
 knocks
 knockt
 knocky
@@ -16800,7 +16784,6 @@ middot
 midear
 midgap
 midges
-midget
 midgey
 midkey
 midleg
@@ -18111,14 +18094,8 @@ niffed
 niffer
 nifkin
 nigari
-niggas
-niggaz
-nigged
-nigger
-nigget
 niggle
 niggly
-niggro
 niggun
 nighed
 nighen
@@ -18127,7 +18104,6 @@ nighly
 nights
 nighty
 nigiri
-nignog
 nigori
 nigral
 nigres
@@ -20088,7 +20064,6 @@ phrase
 phrasy
 phreak
 phrogs
-phucks
 phulka
 phumdi
 phweep
@@ -22590,7 +22565,6 @@ retame
 retans
 retape
 retaps
-retard
 retars
 retask
 retcon
@@ -24454,7 +24428,6 @@ shifta
 shifts
 shifty
 shifus
-shiiit
 shijos
 shikar
 shikho
@@ -24490,10 +24463,6 @@ shirty
 shisha
 shisho
 shists
-shited
-shiten
-shiter
-shites
 shitor
 shiurs
 shivah
@@ -25159,7 +25128,6 @@ slurpy
 slurry
 slurve
 slushy
-slutty
 slyest
 slyish
 slypes
@@ -27127,7 +27095,6 @@ teered
 teerut
 teesra
 teests
-teetee
 teeter
 teethe
 teeths
@@ -28031,7 +27998,6 @@ trance
 trancy
 tranka
 tranks
-tranny
 trants
 trapan
 traped
@@ -30087,7 +30053,6 @@ vooley
 vooped
 vorago
 vorant
-voring
 vorish
 vorpal
 vortal
@@ -30254,7 +30219,6 @@ wangst
 wangun
 waning
 wanion
-wankly
 wanned
 wanner
 wannit
@@ -30881,7 +30845,6 @@ woowoo
 wooyen
 woozed
 woozes
-wopped
 worble
 worded
 worder

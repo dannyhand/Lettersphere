@@ -260,7 +260,6 @@ cus
 cut
 cuy
 cuz
-cvm
 cvt
 cwm
 cwt
@@ -553,7 +552,6 @@ guv
 guy
 guz
 gym
-gyp
 haa
 hab
 had
@@ -1525,7 +1523,6 @@ wog
 wok
 won
 woo
-wop
 wos
 wot
 wow
