@@ -12,9 +12,9 @@
 //   <p data-i18n-html="help.intro"></p>                its HTML (only our own markup)
 //   <button data-i18n-attr="aria-label:play.restart;title:play.restart">
 //
-// A translation is another file like en-US.js (say js/i18n/es.js) with the
-// same keys; anything it leaves out falls back to English. Picking one isn't
-// built yet: setLanguage() is where a language switch would plug in.
+// A translation is another file like en-US.js (js/i18n/es.js) with the same
+// keys; anything it leaves out falls back to English. Players pick one in
+// Options (LANGUAGES, below); with none picked, the device's language is used.
 //
 // Plurals use the language's own rules (Intl.PluralRules): a value can be
 // { zero, one, two, few, many, other } (English uses one and other), picked by
@@ -43,6 +43,44 @@ export function tr(key, vars = {}) {
   return s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 }
 
+/**
+ * The languages the game has: its tag (and file name, js/i18n/<tag>.js) ->
+ * its name in itself, as the language picker in Options shows it. A new
+ * language: its file, a line here, and a line in sw.js's list (offline).
+ */
+export const LANGUAGES = { 'en-US': 'English', es: 'Español' };
+
+/**
+ * The language to use: the one picked in Options (`saved`), else the
+ * device's first language the game has ("es-MX" -> es), else English.
+ */
+export function pickLanguage(saved) {
+  if (saved in LANGUAGES) return saved;
+  const tags = Object.keys(LANGUAGES);
+  for (const want of navigator.languages?.length ? navigator.languages : [navigator.language || '']) {
+    const w = String(want).toLowerCase();
+    const tag =
+      tags.find((t) => t.toLowerCase() === w) || tags.find((t) => t.split('-')[0] === w.split('-')[0]);
+    if (tag) return tag;
+  }
+  return 'en-US';
+}
+
+/**
+ * Use language `tag`: its file is loaded (only that one), then setLanguage.
+ * English is built in; if a file can't load (offline before it was saved),
+ * the game stays in English.
+ */
+export async function loadLanguage(tag) {
+  if (tag === 'en-US' || !(tag in LANGUAGES)) return;
+  try {
+    const file = await import(`./i18n/${tag}.js`);
+    setLanguage(tag, file.default);
+  } catch (err) {
+    console.warn(`Lettersphere: couldn't load the ${tag} text, so English it is`, err);
+  }
+}
+
 /** A number written the language's way ("1,200" in English). */
 export function num(n) {
   return Number(n).toLocaleString(lang);
@@ -62,48 +100,28 @@ export function language() {
  * Use a language's strings ({ key: text }, as in en-US.js) from now on, and
  * redo the page's own text. (For the language switch to come.)
  *
- * Building the language picker: notes for whoever does it
+ * How the language is picked (built; js/app.js and Options):
+ * - The saved choice is the `language` setting (js/storage.js Settings, so
+ *   backups and cloud saves carry it and "Reset everything" keeps it). With
+ *   none, pickLanguage() takes the device's first language the game has.
+ * - js/app.js loads it (loadLanguage: only that file) before the page's text
+ *   goes in, so players never see English first; offline before its file was
+ *   saved, the game stays in English.
+ * - Picking another one in Options saves it and reloads the game, so
+ *   everything is drawn fresh in it, and the Android reminders are planned
+ *   again in it (Reminder.start).
  *
- * Done already: tr()/countOf() read the new table at once, plurals follow the
- * language's rules, <html lang> changes, and applyI18n() refills everything
- * marked in index.html. Dates, the calendar's weekday letters and "5 minutes
- * ago" use language() through the browser's Intl, so they follow too.
- *
- * Still to do:
- * 1. The files. One per language in js/i18n/ (es.js, pt-BR.js...), copied
- *    from en-US.js. Add each to the list in sw.js, or it won't work offline
- *    (the Android build copies the whole js/ folder already). Load only the
- *    one chosen, with import(`./i18n/${tag}.js`), rather than importing them
- *    all here: each is about 40 KB.
- * 2. Remembering the choice. A setting in js/storage.js (DEFAULT_SETTINGS,
- *    e.g. language: '' for "the device's language"). Settings already go in
- *    backups and cloud saves and survive "Reset everything". With no choice
- *    made, navigator.languages could pick the first language there's a file
- *    for, else en-US.
- * 3. Startup. js/app.js calls applyI18n() before anything is drawn (the page
- *    is hidden by the html.text-wait class until then). Load the saved
- *    language before that call, so players never see English first. The
- *    import is async: top-level await in app.js works, but keep it quick, and
- *    fall back to English if the file fails to load (offline, first visit).
- * 4. The picker. A row in Options (index.html, with its label in en-US.js).
- *    Show each language by its own name ("Español", not "Spanish"), which
- *    Intl.DisplayNames(tag, { type: 'language' }).of(tag) can give.
- * 5. Redrawing after a switch. Only index.html's marked text changes here:
- *    whatever JS has already drawn keeps the old words until it's drawn again.
- *    Redraw the screen showing (show() in js/app.js runs its render function),
- *    plus anything open: the play screen's labels (game.updateWallet(), the
- *    level label), Help (built fresh each time it opens) and the win card.
- *    Simplest: save the choice and location.reload(), as Reset already does.
- * 6. Android reminders. Their text is set when they're planned, up to two
- *    weeks ahead: call Reminder.plan() (js/reminder.js) after a switch.
- * 7. Right-to-left languages (Arabic, Hebrew). Also set
- *    document.documentElement.dir = 'rtl' here, and check the layout: the
- *    left-handed option, the round buttons and the arrows assume left-to-right.
- * 8. Fonts. --font in css/style.css is a rounded Latin font with system
- *    fonts after it; most scripts fall back fine, but check one or two (e.g.
- *    Japanese, Hindi) on Android and in a browser.
- * 9. Longer words. German and others run longer than English: look at the
- *    buttons, the stats tiles, the perk rows and the win card on a phone.
+ * Adding a language: copy en-US.js to js/i18n/<tag>.js and translate it, then
+ * add it to LANGUAGES above and to sw.js's list (check-translations.mjs
+ * checks all three). Also look at:
+ * - Right-to-left languages (Arabic, Hebrew): set
+ *   document.documentElement.dir = 'rtl' here, and check the layout (the
+ *   left-handed option, the round buttons and the arrows assume left-to-right).
+ * - Fonts: --font in css/style.css is a rounded Latin font with system fonts
+ *   after it; most scripts fall back fine, but check one or two (Japanese,
+ *   Hindi) on Android and in a browser.
+ * - Longer words (German, say): look at the buttons, the stats tiles, the
+ *   perk rows and the win card on a phone.
  *
  * What stays English, by design: the puzzle words (the word lists and levels
  * are English) and their definitions (from the English Wiktionary), the

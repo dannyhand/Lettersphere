@@ -11,7 +11,11 @@ the comment at the top of `js/app.js`; every file opens with what it does.
   lettersphere.net/beta. All three share one database folder on the server,
   `/var/lib/lettersphere`.
 - The Android app is the same files wrapped with Capacitor, built by
-  `.github/workflows/release.yml` (it copies the whole `js/` folder).
+  `.github/workflows/release.yml`. It copies the whole game folder into the
+  APK (all of `js/`, every language in `js/i18n/`, and `data/` with the
+  dictionary's definitions), leaving out only server and developer files, so
+  the app works offline from its first launch, definitions and languages
+  included. Future iOS and desktop builds should bundle the same way.
 - Some players read English as a second language: keep game text short and
   plain.
 

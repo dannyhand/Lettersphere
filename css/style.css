@@ -1761,6 +1761,10 @@ body.left-handed .right-top {
   padding: 4px 0 8px;
   font-weight: 600;
 }
+/* the language picker in Options: as bold as the switch rows under it */
+.lang-row {
+  font-weight: 700;
+}
 .time-row .text-input {
   width: auto;
   padding: 8px 12px;
