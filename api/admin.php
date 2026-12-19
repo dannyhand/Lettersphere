@@ -335,6 +335,14 @@ try {
                                     $d['day'], $d['theme']]);
                 }
                 $pdo->exec('DELETE FROM play_days WHERE scores <= 0');
+                // and out of Theme Stats (the plays that say who chose the theme)
+                $q = $pdo->prepare("SELECT t / 86400 * 86400 AS day, CASE WHEN shuffled = 1 THEN 'shuffle' ELSE theme END AS k,
+                                           COUNT(*) AS n FROM plays
+                                    WHERE player = ? AND (shuffled = 1 OR (shuffled = 0 AND theme IS NOT NULL)) GROUP BY 1, 2");
+                $q->execute([$me]);
+                $less = $pdo->prepare('UPDATE theme_days SET scores = scores - ? WHERE day = ? AND theme = ?');
+                foreach ($q->fetchAll() as $d) $less->execute([$d['n'], $d['day'], $d['k']]);
+                $pdo->exec('DELETE FROM theme_days WHERE scores <= 0');
                 foreach (['plays', 'rejected', 'event_claims', 'players'] as $t) {
                     $pdo->prepare("DELETE FROM $t WHERE player = ?")->execute([$me]);
                 }

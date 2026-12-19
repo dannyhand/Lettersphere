@@ -2003,7 +2003,10 @@ body.big-letters .preview {
    the "Menu" button or the right-hand item is. */
 .topbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* the title centred; when a long back label leaves no room for that (Spanish:
+     "Estadísticas" back from "Estadísticas globales"), the title moves over and
+     wraps instead of running under the label */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
 }
 .topbar > :first-child {
   justify-self: start;
@@ -3135,11 +3138,32 @@ body.golden-letters .letter:not(.sel) {
   gap: 8px;
   transition: transform 0.5s cubic-bezier(0.3, 0, 0.2, 1);
 }
+/* with room to spare, longer names on one line (the bar is still wide) */
+@media (min-width: 361px) {
+  .ts-row {
+    grid-template-columns: 8.4em 3.6em 3.4em 1fr;
+  }
+}
+/* a narrow phone: no room for the bar beside the numbers, so it goes on the
+   whole width under them */
+@media (max-width: 360px) {
+  .ts-row {
+    grid-template-columns: minmax(0, 1fr) 3.6em 3.4em;
+    row-gap: 3px;
+    padding-bottom: 4px;
+  }
+  .ts-bar {
+    grid-column: 1 / -1;
+    height: 8px;
+  }
+}
 .ts-name {
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.15;
+  /* a long name ("Ventana con lluvia") takes two lines, not "…"; a word too
+     long for one breaks at a syllable, with a hyphen */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .ts-pct {
   font-weight: 800;
@@ -3151,6 +3175,10 @@ body.golden-letters .letter:not(.sel) {
 }
 .ts-bar {
   height: 12px;
+}
+/* Theme Shuffle's row: a bar of many themes' colours */
+.ts-shuffle .ts-bar i {
+  background: linear-gradient(90deg, #e8505b, #f5a623, #3fa34d, #2f80ed, #9b51e0);
 }
 .ts-bar i {
   display: block;

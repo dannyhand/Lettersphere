@@ -178,9 +178,10 @@ export default {
   'global.offline': "You're offline.",
   'global.failed': "Global stats can't be loaded right now.",
   'global.retry': 'Try again',
-  'global.topTheme': 'Most popular theme',
+  'global.topTheme': 'Most picked theme',
   'global.utcNote': 'Days, weeks and months start at midnight UTC; weeks on Monday.',
   'global.themeStats': 'Theme Stats',
+  'global.themeStatsNote': 'The themes players picked, and games played with Theme Shuffle on.',
   // ---- Achievements ----
   'achievements.achievements': 'Achievements',
   'achievements.count': '{n} of {total} earned',
