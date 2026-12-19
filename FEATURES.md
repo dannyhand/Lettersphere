@@ -86,7 +86,8 @@ goes away.
 - Stats page: totals across all play (stars, levels, times, words, hints,
   rockets…).
 - Global Stats: everyone's play, for Today / This week / This month / All time,
-  plus Theme Stats with each theme's share.
+  plus Theme Stats: each picked theme's share, and a Theme Shuffle row for
+  games played with it on (themes it showed aren't counted as picked).
 - 26 achievements with dates and progress bars, announced on the win card
   (`js/achievements.js`).
 

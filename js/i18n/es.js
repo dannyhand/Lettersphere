@@ -181,9 +181,11 @@ export default {
   'global.offline': 'No tienes conexión.',
   'global.failed': 'Ahora no se pueden cargar las estadísticas globales.',
   'global.retry': 'Intentar de nuevo',
-  'global.topTheme': 'Tema más popular',
+  'global.topTheme': 'Tema más elegido',
   'global.utcNote': 'Los días, semanas y meses empiezan a medianoche UTC; las semanas, el lunes.',
   'global.themeStats': 'Estadísticas de temas',
+  'global.themeStatsNote':
+    'Los temas que eligen los jugadores, y las partidas jugadas con Temas al azar activado.',
   // ---- Logros ----
   'achievements.achievements': 'Logros',
   'achievements.count': '{n} de {total} conseguidos',

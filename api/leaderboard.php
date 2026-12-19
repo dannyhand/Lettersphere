@@ -15,7 +15,8 @@
 //   { "action": "submit", "id": "1234567890", "name": "Danny", "level": "12",
 //     "stars": 11, "timeMs": 52340, "hints": 1, "bonus": 2, "theme": "10" }
 //   (theme: the player's theme as a two-digit code, kept with the score
-//   but never sent back; see THEME_CODES in js/themes.js)
+//   but never sent back; see THEME_CODES in js/themes.js. "shuffle": true when
+//   Theme Shuffle chose it, false when the player did; older apps leave it out)
 //   { "action": "top", "id": "1234567890", "level": "12" }
 //     -> { "top": [25 rows], "mine": [this player's row, if any], "players": 57 }
 //   (a submit also carries "totalStars", "levelsDone" and "highestLevel": the
@@ -117,7 +118,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 14;
+const SCHEMA_VERSION = 15;
 
 /**
  * The leaderboard database ($dir/leaderboard.sqlite, shared by every site on
@@ -308,6 +309,16 @@ function setUp(PDO $pdo): void
             tokens INTEGER NOT NULL,
             PRIMARY KEY (day, theme)
         );
+        -- Theme Stats (v15): scores per UTC day for each theme the player picked
+        -- (its code), and those played with Theme Shuffle on ("shuffle"). Only
+        -- from apps that say which (plays.shuffled); scores from before are not
+        -- in it, as themes from Theme Shuffle and picked ones cannot be told apart.
+        CREATE TABLE IF NOT EXISTS theme_days (
+            day INTEGER NOT NULL,
+            theme TEXT NOT NULL,
+            scores INTEGER NOT NULL,
+            PRIMARY KEY (day, theme)
+        );
         -- Moderation (api/admin.php): what was done, and failed sign-ins
         CREATE TABLE IF NOT EXISTS admin_log (
             t INTEGER NOT NULL,
@@ -372,7 +383,9 @@ function setUp(PDO $pdo): void
         'plays' => ['free_hints_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_bought' => 'INTEGER NOT NULL DEFAULT 0',
                     'rockets_used' => 'INTEGER NOT NULL DEFAULT 0',
                     // Mega Rockets used, among the rockets used (v10)
-                    'mega_rockets_used' => 'INTEGER NOT NULL DEFAULT 0'],
+                    'mega_rockets_used' => 'INTEGER NOT NULL DEFAULT 0',
+                    // Theme Shuffle chose the theme: 1, the player did: 0, not known (before v15, older apps): NULL
+                    'shuffled' => 'INTEGER'],
         'play_days' => ['free_hints_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_bought' => 'INTEGER NOT NULL DEFAULT 0',
                         'rockets_used' => 'INTEGER NOT NULL DEFAULT 0',
                         'mega_rockets_used' => 'INTEGER NOT NULL DEFAULT 0'],
@@ -679,12 +692,14 @@ function globalStats(PDO $pdo, int $now): array
                             WHERE p.t >= ? AND p.level = '1' AND p.first = 1 AND lower(trim(n.name)) = 'player'");
         $q->execute([$from]);
         $row['nameless'] = (int) $q->fetchColumn();
-        // scores per theme in the period (Theme Stats), and the most used one
-        $q = $pdo->prepare("SELECT theme, SUM(scores) AS n FROM play_days WHERE day >= ? AND theme <> ''
-                            GROUP BY theme HAVING n > 0 ORDER BY n DESC, theme");
+        // Theme Stats: scores per theme players picked, and with Theme Shuffle
+        // on ("shuffle"); the most popular theme is the most picked one
+        $q = $pdo->prepare('SELECT theme, SUM(scores) AS n FROM theme_days WHERE day >= ?
+                            GROUP BY theme HAVING n > 0 ORDER BY n DESC, theme');
         $q->execute([$from]);
         $counts = array_map('intval', array_column($q->fetchAll(), 'n', 'theme'));
-        $row['theme'] = $counts ? (string) array_key_first($counts) : null;
+        $picked = array_diff_key($counts, ['shuffle' => 0]);
+        $row['theme'] = $picked ? (string) array_key_first($picked) : null;
         $out[$key] = $row;
         $themes[$key] = (object) $counts;
     }
@@ -1150,6 +1165,8 @@ try {
         $highest = $int('highestLevel', 0, MAX_LEVEL);
         if ($highest !== null && $done !== null && $done > $highest) $total = $done = null; // can't add up
         $theme = is_string($in['theme'] ?? null) && preg_match('/^\d\d$/', $in['theme']) ? $in['theme'] : null;
+        // Theme Shuffle on (true) or a theme the player picked (false); older apps don't say
+        $shuffled = is_bool($in['shuffle'] ?? null) ? (int) $in['shuffle'] : null;
         // When it was played: a score played offline arrives later
         // (js/leaderboard.js keeps it until the game is online). It decides the
         // Today / This week lists and the Global Stats day. The game sends how
@@ -1217,10 +1234,18 @@ try {
         $q->closeCursor();
         $token = $first && $isLevel && in_array((int) $level, tokenLevels(), true);
         $pdo->prepare('INSERT INTO plays (t, level, player, stars, hints, free_hints, theme, first, token,
-                                          free_hints_found, rockets_found, rockets_bought, rockets_used, mega_rockets_used)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                                          free_hints_found, rockets_found, rockets_bought, rockets_used, mega_rockets_used,
+                                          shuffled)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
             ->execute([$at, $level, $me, $stars, $hints - $free, $free, $theme, (int) $first, (int) $token,
-                       $fFound, $rFound, $rBought, $rUsed, $rMega]);
+                       $fFound, $rFound, $rBought, $rUsed, $rMega, $shuffled]);
+        // Theme Stats: under Theme Shuffle, or the theme picked
+        $statKey = $shuffled === 1 ? 'shuffle' : ($shuffled === 0 ? $theme : null);
+        if ($statKey !== null) {
+            $pdo->prepare('INSERT INTO theme_days (day, theme, scores) VALUES (?, ?, 1)
+                           ON CONFLICT(day, theme) DO UPDATE SET scores = scores + 1')
+                ->execute([intdiv($at, 86400) * 86400, $statKey]);
+        }
         $pdo->prepare('INSERT INTO play_days (day, theme, scores, beaten, hints, free_hints, tokens,
                                               free_hints_found, rockets_found, rockets_bought, rockets_used,
                                               mega_rockets_used)

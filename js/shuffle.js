@@ -151,11 +151,20 @@ export const Shuffle = {
 
   /** The theme to show (not counting a theme being tried in Themes & Perks). */
   active() {
-    const chosen = Settings.get('theme');
-    if (!this.on) return chosen;
-    const t = context?.daily
-      ? this.forDay(context.daily)
-      : this.forLevel(context?.level ?? Store.get('currentLevel', 1));
-    return t || chosen;
+    return this.shuffled() || Settings.get('theme');
+  },
+
+  /**
+   * The theme Theme Shuffle puts here, or null when it's off (or has nothing
+   * to pick from): then the player's own theme shows. Sent with each score,
+   * so Theme Stats counts only the themes players pick.
+   */
+  shuffled() {
+    if (!this.on) return null;
+    return (
+      (context?.daily
+        ? this.forDay(context.daily)
+        : this.forLevel(context?.level ?? Store.get('currentLevel', 1))) || null
+    );
   },
 };

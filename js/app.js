@@ -1813,27 +1813,35 @@ async function renderGlobal() {
   fill();
   stats.insertAdjacentHTML('beforeend', `<p class="muted small">${tr('global.utcNote')}</p>`);
 
-  // Theme Stats: every theme's share of the period's scores, with a bar
+  // Theme Stats: every theme's share of the period's scores, with a bar: the
+  // themes players picked, and one row for Theme Shuffle (scores played with
+  // it on, whatever theme it showed)
   const themes = document.createElement('div');
   themes.className = 'card global-card';
   themes.innerHTML = `<h3>${tr('global.themeStats')}</h3>`;
   const list = document.createElement('div');
   list.className = 'theme-stats';
-  const rowOf = new Map(); // theme id -> its row (kept, so it can move when the order changes)
-  for (const t of THEMES) {
+  const SHUFFLE_ROW = { id: 'shuffle', code: 'shuffle', name: tr('perk.themeShuffle'), color: null };
+  const statRows = [
+    SHUFFLE_ROW,
+    ...THEMES.map((t) => ({ id: t.id, code: themeCode(t.id), name: t.name, color: t.vars.accent })),
+  ];
+  const rowOf = new Map(); // row id -> its row (kept, so it can move when the order changes)
+  for (const s of statRows) {
     const r = document.createElement('div');
-    r.className = 'ts-row';
-    r.innerHTML = `<span class="ts-name"></span><span class="ts-pct"></span><span class="ts-n"></span><span class="ts-bar"><i style="background:${t.vars.accent}"></i></span>`;
-    r.querySelector('.ts-name').textContent = t.name;
-    rowOf.set(t.id, r);
+    r.className = 'ts-row' + (s.color ? '' : ' ts-shuffle');
+    r.innerHTML = `<span class="ts-name"></span><span class="ts-pct"></span><span class="ts-n"></span><span class="ts-bar"><i></i></span>`;
+    if (s.color) r.querySelector('.ts-bar i').style.background = s.color;
+    r.querySelector('.ts-name').textContent = s.name;
+    rowOf.set(s.id, r);
   }
   // put the rows in order for the period picked (sliding them there with `animate`)
   const order = (animate) => {
     const counts = globalView.data.themes?.[globalView.themes] || {};
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    const sorted = THEMES.map((t) => ({ t, n: counts[themeCode(t.id)] || 0 })).sort(
-      (a, b) => b.n - a.n || THEMES.indexOf(a.t) - THEMES.indexOf(b.t)
-    );
+    const sorted = statRows
+      .map((t) => ({ t, n: counts[t.code] || 0 }))
+      .sort((a, b) => b.n - a.n || statRows.indexOf(a.t) - statRows.indexOf(b.t));
     const top = sorted[0]?.n || 1;
     // FLIP: where each row is now, then the new order, then slide from old to new
     const before = new Map();
@@ -1865,6 +1873,7 @@ async function renderGlobal() {
     periodSwitch('themes', () => order(true)),
     list
   );
+  themes.insertAdjacentHTML('beforeend', `<p class="muted small">${tr('global.themeStatsNote')}</p>`);
   order(false);
   page.append(stats, themes);
 }

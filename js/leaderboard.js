@@ -183,6 +183,7 @@ export const Leaderboard = {
       megaRocketsUsed: entry.megaRocketsUsed || 0, // among them: with the Mega Rockets perk
       bonus: entry.bonus || 0,
       theme: themeCode(Shuffle.active()), // the theme on screen (Theme Shuffle's, if on); kept with the score, not shown
+      shuffle: !!Shuffle.shuffled(), // Theme Shuffle chose it: Theme Stats counts it as Theme Shuffle, not as that theme
       // the Stars leaderboard: this device's stars and levels on the numbered levels
       ...(totals && { totalStars: totals.stars, levelsDone: totals.levels, highestLevel: totals.highest }),
     };

@@ -392,7 +392,9 @@ the leaderboards as soon as it's saved (when online).
 - **Global Stats** (the card at the top of Stats): everyone's play, with a
   Today / This week / This month / All time switcher (UTC; weeks from Monday).
   Below it, **Theme Stats** with its own switcher: every theme's share of
-  the period's scores, with bars in its colour; switching slides the themes to
+  the period's scores, with bars in its colour, counting only themes players
+  picked; games with Theme Shuffle on have their own row (`theme_days`, from
+  v15); switching slides the themes to
   their new places and grows or shrinks the bars. From the server's `plays`
   table (every score sent; `action: 'global'` in `api/leaderboard.php`, worked
   out at most once a minute, by one request at a time while the others get the
