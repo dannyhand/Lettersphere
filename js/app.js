@@ -1243,7 +1243,8 @@ async function showLeaderboard(box, key, allLocal, period = 'all') {
     box.replaceChildren(
       label(tr('lb.yourScore')),
       localRows.length ? lbTable(localRows) : note(per('lb.notPlayed')),
-      note(Leaderboard.enabled ? tr('lb.offlineScores') : tr('lb.deviceScores'))
+      note(Leaderboard.enabled ? tr('lb.offlineScores') : tr('lb.deviceScores')),
+      ...(Leaderboard.waiting() ? [note(tr('lb.waiting'))] : [])
     );
     return;
   }
@@ -1342,7 +1343,8 @@ function starsCard(chevron) {
       box.replaceChildren(
         label(per('lb.yourStars')),
         starTable(localRow(period)),
-        note(Leaderboard.enabled ? tr('lb.offlineStars') : tr('lb.deviceStars'))
+        note(Leaderboard.enabled ? tr('lb.offlineStars') : tr('lb.deviceStars')),
+        ...(Leaderboard.waiting() ? [note(tr('lb.waiting'))] : [])
       );
       return;
     }
@@ -2943,6 +2945,7 @@ if (shuffleBack) {
   setTimeout(() => toast(tr('shuffle.refunded', { n: shuffleBack })), bootTokens ? 4500 : 1200);
 }
 playerId(); // make this device's player ID on first run
+Leaderboard.start(); // scores played offline go out now, or when the connection comes back
 Sound.preload();
 syncWords();
 document.addEventListener('visibilitychange', () => {
