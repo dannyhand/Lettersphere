@@ -264,6 +264,9 @@ Names are normalised first (leetspeak like `4`→`a`, accents, repeated letters)
 The word list is the List of Dirty, Naughty, Obscene and Otherwise Bad Words
 (English + Spanish, CC BY 4.0) — rebuild with `node tools/build-name-filter.mjs`;
 add or exempt words in `tools/name-blocklist-extra.txt` / `tools/name-allowlist.txt`.
+The extra list also has the words removed from the dictionary; one written
+`=word` is only blocked as a whole word (for words hidden in real names, like
+"Pakistan").
 Real names that a listed word hides inside or that only match once repeated letters
 are squeezed ("Bob" /
 "boob") are allowed as written: `tools/name-allowed-names.txt`, built into

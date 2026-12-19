@@ -122,7 +122,8 @@ goes away.
 - Daily Puzzle reminder notification at a chosen time (Android app).
 - Check for updates, and check when the app starts (Android app).
 - Player name with a word filter (English + Spanish, leetspeak-aware, real
-  names allowed), shown on the leaderboards.
+  names allowed, and the words removed from the dictionary), shown on the
+  leaderboards.
 - Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors. Privacy page (`privacy/`).
 - Layout fits every screen: phones from 280 px wide, landscape, tablets,
   desktops, foldables, split screen.
