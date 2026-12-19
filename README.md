@@ -217,13 +217,13 @@ word.
   Only today's puzzle, played on the day, counts toward the streak.
 - Every **new** bonus word on a level is 1 point, or **¼ point** if it has only
   3 letters (four make a point; it still counts as one bonus word in the stats).
-  Replays don't pay twice for the same word. A free hint costs no stars and takes
-  **10 points** on levels 1–14,
-  **25** from level 15 on and on Daily Puzzles, and **40** on a replay of a
-  puzzle that's already been won (so farming old levels doesn't pay; restarting
-  a puzzle that hasn't been won keeps its number). `pointsPerFreeHint()` in
-  `js/config.js`. The ring around the bonus button fills toward whichever
-  applies. Saved free hints are used before paid ones.
+  On a replay of a puzzle already won, longer words are **½ point** (so farming
+  old levels doesn't pay), and replays don't pay twice for the same word. A
+  free hint costs no stars and takes **10 points** until the player reaches
+  level 15, then **25**, on every puzzle, so moving between puzzles never turns
+  saved points into free hints at once. `bonusPoints()` and
+  `pointsPerFreeHint()` in `js/config.js`. Saved free hints are used before
+  paid ones.
 
 ## Daily Puzzle
 

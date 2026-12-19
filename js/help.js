@@ -106,10 +106,8 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       tr('help.free.1', { n: C.MIN_WORD_LENGTH }),
       tr('help.free.2', {
         first: C.POINTS_PER_FREE_HINT,
-        until: C.POINTS_PER_FREE_HINT_FROM_LEVEL - 1,
         later: C.POINTS_PER_FREE_HINT_LATER,
         from: C.POINTS_PER_FREE_HINT_FROM_LEVEL,
-        replay: C.POINTS_PER_FREE_HINT_REPLAY,
       }),
       tr('help.free.3'),
       tr('help.free.4'),

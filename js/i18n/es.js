@@ -402,9 +402,9 @@ export default {
   'help.stars.2': 'Cada pista o cohete quita <b>{n} estrella</b>. Las pistas gratis no.',
   'help.stars.3': 'Repite un nivel cuando quieras: cuenta tu mejor resultado.',
   'help.free.1':
-    'Cada palabra extra <b>nueva</b> en un nivel vale un punto, o un cuarto de punto si solo tiene {n} letras.',
+    'Cada palabra extra <b>nueva</b> en un nivel vale un punto, o un cuarto de punto si solo tiene {n} letras. En un nivel que ya superaste, vale medio punto.',
   'help.free.2':
-    'Los puntos se convierten en una pista gratis: cada <b>{first}</b> en los niveles 1–{until}, cada <b>{later}</b> desde el nivel {from} y en los crucigramas del día, y cada <b>{replay}</b> al repetir un nivel que ya superaste.',
+    'Los puntos se convierten en una pista gratis: cada <b>{first}</b> hasta que llegues al nivel {from}, y después cada <b>{later}</b>, en cualquier nivel o crucigrama del día.',
   'help.free.3': 'Las bombillas también dan pistas gratis.',
   'help.free.4':
     'Las pistas gratis se usan antes que las que cuestan una estrella, y nunca cuestan estrellas.',

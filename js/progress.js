@@ -72,7 +72,7 @@ export const Wallet = {
 
   /**
    * Add `amount` points (1, or 0.25 for a 3-letter word: bonusPoints() in
-   * js/config.js); `need` = points per free hint on this level (10, 25 or 40:
+   * js/config.js); `need` = points per free hint (10 or 25:
    * pointsPerFreeHint()), `per` = free hints each one is worth (2 with the
    * Double Free Hints perk). Returns how many free hints that made (0 if none).
    */
@@ -84,8 +84,9 @@ export const Wallet = {
   },
 
   /**
-   * Turn points into free hints while there are `need` or more. Points saved
-   * up toward a bigger number (a replay's 40) can already be enough elsewhere.
+   * Turn points into free hints while there are `need` or more. (The number
+   * only goes up, once, at level 15, so this rarely does anything at the start
+   * of a puzzle: older saves, or points from before an update.)
    * Returns how many free hints that made (`per` for each `need` points).
    */
   settle(need = CONFIG.POINTS_PER_FREE_HINT, per = 1) {
