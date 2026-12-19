@@ -394,7 +394,7 @@ export default {
   'help.stars.2': 'Each hint or rocket takes <b>{n} star</b> off. Free hints don’t.',
   'help.stars.3': 'Replay a level any time: your best result is the one that counts.',
   'help.free.1':
-    'Every <b>new</b> bonus word on a level is a point, or a quarter point if it has only {n} letters. On a level you’ve already beaten, it’s half a point.',
+    'Every <b>new</b> bonus word on a level is a point, or a quarter point if it has only {n} letters. On a level you’ve already beaten, it’s half a point, and words you found on an earlier play don’t count again.',
   'help.free.2':
     'Points turn into a free hint: every <b>{first}</b> until you reach level {from}, then every <b>{later}</b>. Daily Puzzles always take <b>{later}</b>.',
   'help.free.3': 'Light bulbs give free hints too.',
@@ -465,7 +465,9 @@ export default {
     "Real words you found that aren't in the crossword (tap one for its meaning). Every new one is a point —",
   'bonus.noneYet': 'None yet — any real word from these letters counts.',
   'bonus.points': '{have}/{per} points, {need} more for a free hint',
-  'bonus.replayMore': ' (more on a puzzle you’ve already won)',
+  // (a replay of a puzzle already won: bonusPoints() in js/config.js)
+  'bonus.replay':
+    ' You’ve already won this puzzle, so longer words are worth ½ point here, and words found on an earlier play don’t count again.',
   'bonus.saved': ' ({n} saved).',
   'bonus.quarter': ' 3-letter words are worth ¼ point.',
   'bonus.counting': 'Counting bonus words…',

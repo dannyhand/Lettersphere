@@ -402,7 +402,7 @@ export default {
   'help.stars.2': 'Cada pista o cohete quita <b>{n} estrella</b>. Las pistas gratis no.',
   'help.stars.3': 'Repite un nivel cuando quieras: cuenta tu mejor resultado.',
   'help.free.1':
-    'Cada palabra extra <b>nueva</b> en un nivel vale un punto, o un cuarto de punto si solo tiene {n} letras. En un nivel que ya superaste, vale medio punto.',
+    'Cada palabra extra <b>nueva</b> en un nivel vale un punto, o un cuarto de punto si solo tiene {n} letras. En un nivel que ya superaste, vale medio punto, y las que encontraste en otra partida no cuentan otra vez.',
   'help.free.2':
     'Los puntos se convierten en una pista gratis: cada <b>{first}</b> hasta que llegues al nivel {from}, y después cada <b>{later}</b>. Los crucigramas del día siempre piden <b>{later}</b>.',
   'help.free.3': 'Las bombillas también dan pistas gratis.',
@@ -476,7 +476,8 @@ export default {
     'Palabras reales que encontraste y que no están en el crucigrama (toca una para ver su significado). Cada una nueva vale un punto:',
   'bonus.noneYet': 'Ninguna todavía: cuenta cualquier palabra real con estas letras.',
   'bonus.points': '{have}/{per} puntos, faltan {need} para una pista gratis',
-  'bonus.replayMore': ' (más en un crucigrama que ya ganaste)',
+  'bonus.replay':
+    ' Ya ganaste este crucigrama, así que aquí las palabras más largas valen ½ punto, y las que encontraste en otra partida no cuentan otra vez.',
   'bonus.saved': ' ({n} guardadas).',
   'bonus.quarter': ' Las palabras de 3 letras valen ¼ de punto.',
   'bonus.counting': 'Contando palabras extra…',

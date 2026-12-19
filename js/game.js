@@ -1032,10 +1032,12 @@ export class Game {
     const need = per - wal.points;
     $('bonus-points-text').textContent =
       tr('bonus.points', { have: showPoints(wal.points), per, need: showPoints(need) }) +
-      (this.replay ? tr('bonus.replayMore') : '') +
       (wal.freeHints ? tr('bonus.saved', { n: wal.freeHints }) : '.') +
-      tr('bonus.quarter');
+      tr('bonus.quarter') +
+      (this.replay ? tr('bonus.replay') : '');
     $('bonus-overlay').hidden = false;
+    // a "Bonus word +½" toast would sit over the list's title for seconds: the list says it all
+    $('toast').classList.remove('show');
     this.showBonusLeft();
   }
 
