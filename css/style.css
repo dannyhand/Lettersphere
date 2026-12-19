@@ -147,6 +147,21 @@ svg.star-solid {
 }
 
 /* ---------- buttons ---------- */
+/* a menu button with an icon before its word (Options' gear): side by side */
+.btn.btn-icon {
+  flex-direction: row;
+  gap: 8px;
+}
+.btn-icon svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  transition: transform 0.3s ease; /* (a little turn when pressed, as in Embiggen) */
+}
+.btn-icon:hover svg,
+.btn-icon:active svg {
+  transform: rotate(60deg);
+}
 .btn {
   display: flex;
   flex-direction: column;
