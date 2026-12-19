@@ -394,9 +394,9 @@ export default {
   'help.stars.2': 'Each hint or rocket takes <b>{n} star</b> off. Free hints don’t.',
   'help.stars.3': 'Replay a level any time: your best result is the one that counts.',
   'help.free.1':
-    'Every <b>new</b> bonus word on a level is a point, or a quarter point if it has only {n} letters.',
+    'Every <b>new</b> bonus word on a level is a point, or a quarter point if it has only {n} letters. On a level you’ve already beaten, it’s half a point.',
   'help.free.2':
-    'Points turn into a free hint: every <b>{first}</b> on levels 1–{until}, every <b>{later}</b> from level {from} on and on Daily Puzzles, and every <b>{replay}</b> when replaying a level you’ve already beaten.',
+    'Points turn into a free hint: every <b>{first}</b> until you reach level {from}, then every <b>{later}</b>. Daily Puzzles always take <b>{later}</b>.',
   'help.free.3': 'Light bulbs give free hints too.',
   'help.free.4': 'Free hints are used before ones that cost a star, and they never cost stars.',
   'help.bulbs.1':

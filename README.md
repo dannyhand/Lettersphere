@@ -189,7 +189,7 @@ word.
   Each row is its own roll, so a big level can have more than one. On a first
   play a rocket is won once, as soon as its word is found. On a replay the
   rockets still show, and are won when the level is beaten again, but each has
-  a 33% chance of being a dud (`CONFIG.ROCKET_DUD_CHANCE`): no rocket, and the
+  a 75% chance of being a dud (`CONFIG.ROCKET_DUD_CHANCE`): no rocket, and the
   win card offers to repair it for 5 free hints (`CONFIG.ROCKET_REPAIR_PRICE`;
   shown but not pressable without enough, and only while the card is open).
   Repairs, like buying, don't count as free hints used; duds still count as
@@ -217,13 +217,13 @@ word.
   Only today's puzzle, played on the day, counts toward the streak.
 - Every **new** bonus word on a level is 1 point, or **¼ point** if it has only
   3 letters (four make a point; it still counts as one bonus word in the stats).
-  Replays don't pay twice for the same word. A free hint costs no stars and takes
-  **10 points** on levels 1–14,
-  **25** from level 15 on and on Daily Puzzles, and **40** on a replay of a
-  puzzle that's already been won (so farming old levels doesn't pay; restarting
-  a puzzle that hasn't been won keeps its number). `pointsPerFreeHint()` in
-  `js/config.js`. The ring around the bonus button fills toward whichever
-  applies. Saved free hints are used before paid ones.
+  On a replay of a puzzle already won, longer words are **½ point** (so farming
+  old levels doesn't pay), and replays don't pay twice for the same word. A
+  free hint costs no stars and takes **10 points** until the player reaches
+  level 15, then **25**, on any level, so moving between levels never turns
+  saved points into free hints at once. Daily Puzzles always take **25**. `bonusPoints()` and
+  `pointsPerFreeHint()` in `js/config.js`. Saved free hints are used before
+  paid ones.
 
 ## Daily Puzzle
 

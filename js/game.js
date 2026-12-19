@@ -209,11 +209,11 @@ export class Game {
     if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
     this.done = false;
 
-    // Bonus words per free hint: 10 on levels 1-14, 25 from level 15 and on
-    // Daily Puzzles, 40 when replaying a puzzle that's already been won (which
-    // also shows no light bulbs). Restarts of an unwon puzzle keep its number.
+    // Points per free hint: 10 until the player reaches level 15, then 25, on
+    // any level; 25 on Daily Puzzles. A replay of a puzzle already won (which also shows no light
+    // bulbs) pays half a point for longer bonus words instead (bonusPoints()).
     this.replay = Scores.forLevel(this.key).length > 0;
-    this.pointsNeed = pointsPerFreeHint(level, this.replay);
+    this.pointsNeed = pointsPerFreeHint(Store.get('currentLevel', 1), !!level.daily);
     const settled = Wallet.settle(this.pointsNeed, Unlocks.hintsPerEarn());
     this.state.freeHintsFound += settled;
 
@@ -625,14 +625,14 @@ export class Game {
 
     if (!BonusSeen.has(this.key, word)) {
       BonusSeen.add(this.key, word);
-      const pts = bonusPoints(word); // a 3-letter word is a quarter point
+      const pts = bonusPoints(word, this.replay); // 1, ½ on a replay, ¼ with 3 letters
       const earned = Wallet.addPoint(this.pointsNeed, Unlocks.hintsPerEarn(), pts);
       this.state.freeHintsFound += earned;
       if (earned) {
         this.ui.toast(tr('play.freeHintsEarned', { n: earned }));
         restart($('btn-hint'), 'pop-big');
       } else {
-        this.ui.toast(tr('play.bonusPlus', { pts: pts === 0.25 ? '¼' : showPoints(pts) }));
+        this.ui.toast(tr('play.bonusPlus', { pts: { 0.25: '¼', 0.5: '½' }[pts] ?? showPoints(pts) }));
       }
       restart($('btn-bonus'), 'pop-big');
     } else {

@@ -120,7 +120,7 @@ export const CONFIG = {
   ROCKET_PRICE: 10,
   // Replays only: each rocket won at the end has this chance of being a dud
   // (no rocket), which the win card offers to repair for ROCKET_REPAIR_PRICE free hints.
-  ROCKET_DUD_CHANCE: 0.33,
+  ROCKET_DUD_CHANCE: 0.75,
   ROCKET_REPAIR_PRICE: 5,
   // Letters a rocket showed stay on that level for good (restarts and replays
   // too). Each later attempt counts each rocket as a hint (a star) again,
@@ -149,17 +149,19 @@ export const CONFIG = {
   // tokens for testing). Not 10 digits, so it can never be a real player ID.
   DEBUG_CODE: '8675309',
 
-  // Bonus words (points) for a free hint, on a puzzle not won yet (restarts
-  // too): 10 on levels 1 to 14, 25 from level 15 on and on Daily Puzzles.
-  // Replaying a puzzle that's already been won takes 40 (no farming old levels).
-  // See pointsPerFreeHint() below.
+  // Points for a free hint: 10 until the player reaches level 15, then 25, on
+  // levels (new or replayed); Daily Puzzles always take 25. On levels it
+  // depends only on how far the player has got, never on the level, so moving
+  // from a replay to a new level can't turn saved-up points into free hints at
+  // once. See pointsPerFreeHint() below.
   POINTS_PER_FREE_HINT: 10,
   POINTS_PER_FREE_HINT_FROM_LEVEL: 15,
   POINTS_PER_FREE_HINT_LATER: 25,
-  POINTS_PER_FREE_HINT_REPLAY: 40,
   // A new bonus word is worth 1 point, or a quarter of one if it has only 3
-  // letters (four make a point). See bonusPoints() below.
+  // letters (four make a point). On a replay of a puzzle already won, a longer
+  // word is worth half a point (no farming old levels). See bonusPoints() below.
   BONUS_POINTS_SHORT: 0.25,
+  BONUS_POINTS_REPLAY: 0.5,
 
   // Feature switches for things that have structure in place but aren't live yet.
   // Donations: buttons on the Support card in Options. Empty = no Support card.
@@ -263,9 +265,13 @@ export function lockedLengths(level) {
   return out;
 }
 
-/** Points a new bonus word is worth toward a free hint (it still counts as one word everywhere else). */
-export function bonusPoints(word) {
-  return word.length <= 3 ? CONFIG.BONUS_POINTS_SHORT : 1;
+/**
+ * Points a new bonus word is worth toward a free hint (it still counts as one
+ * word everywhere else); `replay` = the puzzle has been won before.
+ */
+export function bonusPoints(word, replay = false) {
+  if (word.length <= 3) return CONFIG.BONUS_POINTS_SHORT;
+  return replay ? CONFIG.BONUS_POINTS_REPLAY : 1;
 }
 
 /** Points shown to people: whole when whole, else as many decimals as needed (2.25, 0.5). */
@@ -273,12 +279,15 @@ export function showPoints(n) {
   return (Math.round(n * 100) / 100).toLocaleString();
 }
 
-/** Bonus words (points) per free hint on this puzzle; `replay` = it's been won before. */
-export function pointsPerFreeHint(level, replay) {
-  if (replay) return CONFIG.POINTS_PER_FREE_HINT_REPLAY;
-  if (level?.daily || (level?.level ?? 0) >= CONFIG.POINTS_PER_FREE_HINT_FROM_LEVEL)
-    return CONFIG.POINTS_PER_FREE_HINT_LATER;
-  return CONFIG.POINTS_PER_FREE_HINT;
+/**
+ * Points per free hint: on a level, by the furthest level the player has
+ * reached (`currentLevel`), whichever level it is; on a Daily Puzzle (`daily`),
+ * always the later number.
+ */
+export function pointsPerFreeHint(reached, daily = false) {
+  return daily || reached >= CONFIG.POINTS_PER_FREE_HINT_FROM_LEVEL
+    ? CONFIG.POINTS_PER_FREE_HINT_LATER
+    : CONFIG.POINTS_PER_FREE_HINT;
 }
 
 /** Time thresholds (ms) for a level, index 0 = max stars. Rounded to 5 s. */

@@ -123,8 +123,11 @@ const flameSvg = () =>
 
 // ---------------- toast & confirm ----------------
 let toastTimer;
+// How long a toast stays: long enough to read twice (players reading English
+// as a second language included). 1.3 s before 0.8.4 was too quick.
+const TOAST_MS = 3900;
 /**
- * A short message at the bottom of the screen for 1.3 s (#toast in
+ * A short message near the top of the screen for TOAST_MS (#toast in
  * index.html). A new one replaces the one showing. Passed to the game and
  * other modules as their way to tell the player something.
  */
@@ -133,7 +136,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 1300);
+  toastTimer = setTimeout(() => t.classList.remove('show'), TOAST_MS);
 }
 
 /**
