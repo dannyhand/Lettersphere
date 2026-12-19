@@ -424,7 +424,7 @@ export default {
   'help.tokens.2':
     'Spend them in <b>Themes & Perks</b>: each extra theme costs 1, and perks cost {min}–{max} ({all} for all of them).',
   'help.tokens.3':
-    '<b>{perk}</b> is free for everyone: a different theme every three levels, locked ones too. Choosing a theme turns it off.',
+    '<b>{perk}</b> is free for everyone: a different token theme every two levels, locked ones too. Choosing a theme turns it off.',
   'help.tokens.4':
     'You can try a locked theme before unlocking it. Perks you own can be switched on and off.',
   'help.tokens.5':
@@ -802,7 +802,7 @@ export default {
   // ---- Perks ----
   'perk.themeShuffle': 'Theme Shuffle',
   'perk.themeShuffle.about':
-    'Free for everyone. A different theme every three levels, and each day for Daily Puzzles, locked themes included, so you can try them all. Choosing a theme turns it off.',
+    'Free for everyone. A different token theme every two levels, and each day for Daily Puzzles, locked ones included, so you can try them all. Choosing a theme turns it off.',
   'perk.doubleHints': 'Double Free Hints',
   'perk.doubleHints.about': 'Every free hint you earn from bonus words and light bulbs counts twice.',
   'perk.streakShield': 'Streak Shield',

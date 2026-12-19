@@ -437,7 +437,7 @@ export default {
   'help.tokens.2':
     'Úsalas en <b>Temas y ventajas</b>: cada tema extra cuesta 1, y las ventajas cuestan {min}–{max} ({all} por todas).',
   'help.tokens.3':
-    '<b>{perk}</b> es gratis para todos: un tema distinto cada tres niveles, también los bloqueados. Al elegir un tema se desactiva.',
+    '<b>{perk}</b> es gratis para todos: un tema con fichas distinto cada dos niveles, también los bloqueados. Al elegir un tema se desactiva.',
   'help.tokens.4':
     'Puedes probar un tema bloqueado antes de desbloquearlo. Las ventajas que tienes se pueden activar y desactivar.',
   'help.tokens.5':
@@ -830,7 +830,7 @@ export default {
   // ---- Ventajas ----
   'perk.themeShuffle': 'Temas al azar',
   'perk.themeShuffle.about':
-    'Gratis para todos. Un tema distinto cada tres niveles, y cada día en los crucigramas del día, también los bloqueados, para que los pruebes todos. Al elegir un tema se desactiva.',
+    'Gratis para todos. Un tema con fichas distinto cada dos niveles, y cada día en los crucigramas del día, también los bloqueados, para que los pruebes todos. Al elegir un tema se desactiva.',
   'perk.doubleHints': 'Pistas gratis dobles',
   'perk.doubleHints.about': 'Cada pista gratis que ganas con palabras extra y bombillas cuenta doble.',
   'perk.streakShield': 'Escudo de racha',
