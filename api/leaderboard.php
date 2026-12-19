@@ -1150,13 +1150,17 @@ try {
         $highest = $int('highestLevel', 0, MAX_LEVEL);
         if ($highest !== null && $done !== null && $done > $highest) $total = $done = null; // can't add up
         $theme = is_string($in['theme'] ?? null) && preg_match('/^\d\d$/', $in['theme']) ? $in['theme'] : null;
-        // When it was played (seconds): a score played offline arrives later
+        // When it was played: a score played offline arrives later
         // (js/leaderboard.js keeps it until the game is online). It decides the
-        // Today / This week lists and the Global Stats day. Older apps don't
-        // send it: now. Never in the future, nor more than 30 days back.
+        // Today / This week lists and the Global Stats day. The game sends how
+        // many seconds ago (playedAgo), so a phone with its clock set wrong
+        // doesn't matter; 0.7.9 sent the time itself (playedAt); older apps
+        // neither: now. Never in the future, nor more than 30 days back.
         // Ties on a level still go by when the score got here (`created`), so
         // an earlier time sent with a score can't put it ahead of anyone.
-        $at = is_int($in['playedAt'] ?? null) ? max($now - 30 * 86400, min($now, $in['playedAt'])) : $now;
+        $at = is_int($in['playedAgo'] ?? null) ? $now - $in['playedAgo']
+            : (is_int($in['playedAt'] ?? null) ? $in['playedAt'] : $now);
+        $at = max($now - 30 * 86400, min($now, $at));
         if ($isDaily) {
             // a daily puzzle from the future isn't possible (a day of slack for time zones)
             if (strtotime(substr($level, 6)) > $now + 86400) fail(400, 'Bad level.');
