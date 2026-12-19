@@ -445,7 +445,7 @@ export default {
   'help.tokens.6':
     'Los <b>eventos</b> a veces duplican las pistas gratis o los cohetes que ganas, bajan los precios a la mitad o regalan un tema para siempre.',
   'help.more.1':
-    '<b>Puntuaciones</b>: tu mejor resultado en cada nivel, el top 25 en línea de cada nivel y la clasificación de estrellas. Toca las estrellas del menú para ir allí.',
+    '<b>Puntuaciones</b>: tu mejor resultado en cada nivel, el top 25 en línea de cada nivel y la clasificación de estrellas. Toca las estrellas del menú para ir allí. Los niveles que superes sin conexión pasan a la clasificación cuando vuelvas a estar en línea.',
   'help.more.2':
     '<b>Estadísticas</b>: tus totales, tus logros y las estadísticas globales de todos los jugadores.',
   'help.more.3': '<b>Diccionario</b>: busca cualquier palabra y mira todas las que encontraste.',
@@ -540,6 +540,7 @@ export default {
   'lb.offlineScores':
     'Ahora no se puede llegar a la clasificación: estas son las puntuaciones de este dispositivo.',
   'lb.deviceScores': 'Estas son las puntuaciones de este dispositivo.',
+  'lb.waiting': 'Tus puntuaciones de cuando no tenías conexión se enviarán cuando vuelvas a estar en línea.',
   'lb.top25.all': { one: 'Top 25 · {n} jugador', other: 'Top 25 · {n} jugadores' },
   'lb.top25.day': { one: 'Top 25 de hoy · {n} jugador', other: 'Top 25 de hoy · {n} jugadores' },
   'lb.top25.week': {

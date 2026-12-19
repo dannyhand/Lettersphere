@@ -501,8 +501,9 @@ best instead.
   star total, so levels beaten before the leaderboard existed count too. The
   server keeps a player's highest total, so a second device with less progress
   doesn't lower it.
-- A finished level is sent straight away **only if the game is online** at that
-  moment; nothing is saved up to send later.
+- A finished level is sent straight away. **Offline**, it waits on the device
+  and is sent once the game is back online, counting for the day and week it
+  was played.
 - Scores belong to the **player ID** (Options), so players with the same name
   stay apart; the **name** is what's shown, and renaming updates all of a
   player's rows. Names get the same 12-character limit and word filter as in

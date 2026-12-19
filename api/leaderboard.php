@@ -1150,6 +1150,13 @@ try {
         $highest = $int('highestLevel', 0, MAX_LEVEL);
         if ($highest !== null && $done !== null && $done > $highest) $total = $done = null; // can't add up
         $theme = is_string($in['theme'] ?? null) && preg_match('/^\d\d$/', $in['theme']) ? $in['theme'] : null;
+        // When it was played (seconds): a score played offline arrives later
+        // (js/leaderboard.js keeps it until the game is online). It decides the
+        // Today / This week lists and the Global Stats day. Older apps don't
+        // send it: now. Never in the future, nor more than 30 days back.
+        // Ties on a level still go by when the score got here (`created`), so
+        // an earlier time sent with a score can't put it ahead of anyone.
+        $at = is_int($in['playedAt'] ?? null) ? max($now - 30 * 86400, min($now, $in['playedAt'])) : $now;
         if ($isDaily) {
             // a daily puzzle from the future isn't possible (a day of slack for time zones)
             if (strtotime(substr($level, 6)) > $now + 86400) fail(400, 'Bad level.');
@@ -1208,7 +1215,7 @@ try {
         $pdo->prepare('INSERT INTO plays (t, level, player, stars, hints, free_hints, theme, first, token,
                                           free_hints_found, rockets_found, rockets_bought, rockets_used, mega_rockets_used)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-            ->execute([$now, $level, $me, $stars, $hints - $free, $free, $theme, (int) $first, (int) $token,
+            ->execute([$at, $level, $me, $stars, $hints - $free, $free, $theme, (int) $first, (int) $token,
                        $fFound, $rFound, $rBought, $rUsed, $rMega]);
         $pdo->prepare('INSERT INTO play_days (day, theme, scores, beaten, hints, free_hints, tokens,
                                               free_hints_found, rockets_found, rockets_bought, rockets_used,
@@ -1221,7 +1228,7 @@ try {
                          rockets_bought = rockets_bought + excluded.rockets_bought,
                          rockets_used = rockets_used + excluded.rockets_used,
                          mega_rockets_used = mega_rockets_used + excluded.mega_rockets_used')
-            ->execute([intdiv($now, 86400) * 86400, $theme ?? '', (int) $first, $hints - $free, $free, (int) $token,
+            ->execute([intdiv($at, 86400) * 86400, $theme ?? '', (int) $first, $hints - $free, $free, (int) $token,
                        $fFound, $rFound, $rBought, $rUsed, $rMega]);
         // added the first time; replaced only by a better result
         $pdo->prepare('INSERT INTO scores (level, player, stars, time_ms, hints, bonus, created, theme)
@@ -1233,11 +1240,12 @@ try {
                           OR (excluded.stars = scores.stars AND (excluded.time_ms < scores.time_ms
                               OR (excluded.time_ms = scores.time_ms AND excluded.hints < scores.hints)))')
             ->execute([$level, $me, $stars, $timeMs, $hints, $bonus, $now, $theme]);
-        // Today and This week
+        // Today and This week: the day and week it was played in, if they aren't over yet
         $pdo->prepare('DELETE FROM period_scores WHERE ends <= ?')->execute([$now]);
         $pdo->prepare('DELETE FROM period_stars WHERE ends <= ?')->execute([$now]);
         foreach (['day', 'week'] as $which) {
-            savePeriodScore($pdo, period($which, $now), $level, $me, $stars, $timeMs, $hints, $bonus, $now, $isLevel);
+            $per = period($which, $at);
+            if ($per[1] > $now) savePeriodScore($pdo, $per, $level, $me, $stars, $timeMs, $hints, $bonus, $now, $isLevel);
         }
         $pdo->exec('COMMIT');
         reply(200, ['ok' => true]);

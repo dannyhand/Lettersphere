@@ -432,7 +432,7 @@ export default {
   'help.tokens.6':
     '<b>Events</b> sometimes double the free hints or rockets you earn, halve prices, or give a theme for good.',
   'help.more.1':
-    '<b>Scores</b>: your best on every level, the online top 25 for each level, and the Stars leaderboard. Tap the stars on the menu to go there.',
+    '<b>Scores</b>: your best on every level, the online top 25 for each level, and the Stars leaderboard. Tap the stars on the menu to go there. Levels you beat offline go on the leaderboard once you’re back online.',
   'help.more.2': '<b>Stats</b>: your totals, your achievements, and Global Stats for everyone playing.',
   'help.more.3': '<b>Dictionary</b>: look up any word, and see every word you’ve found.',
   'help.more.4': '<b>Player Name</b>: the name shown with your scores.',
@@ -520,6 +520,7 @@ export default {
   'lb.notPlayed.day': 'Not played today.',
   'lb.notPlayed.week': 'Not played this week.',
   'lb.offlineScores': "Can't reach the leaderboard right now — these are this device's scores.",
+  'lb.waiting': 'Your scores from offline play will be sent when you’re back online.',
   'lb.deviceScores': "These are this device's scores.",
   'lb.top25.all': { one: 'Top 25 · {n} player', other: 'Top 25 · {n} players' },
   'lb.top25.day': { one: 'Top 25 today · {n} player', other: 'Top 25 today · {n} players' },
