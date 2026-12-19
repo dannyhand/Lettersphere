@@ -288,6 +288,22 @@ export default {
   'options.resetText':
     'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes and perks stay.',
   'options.resetYes': 'Reset',
+  // ---- Offline dictionary (Options, website only) ----
+  'offline.title': 'Offline dictionary',
+  'offline.about':
+    'Save every word’s meaning on this device ({size}), so definitions work without a connection.',
+  'offline.needOnline':
+    'Save every word’s meaning on this device, so definitions work without a connection. Connect to the internet to download it.',
+  'offline.download': 'Download ({size})',
+  'offline.downloadPlain': 'Download',
+  'offline.downloading': 'Downloading… {pct}%',
+  'offline.saved': 'Saved on this device: definitions work without a connection.',
+  'offline.newer': 'A newer dictionary is out. The one saved on this device still works.',
+  'offline.update': 'Update ({size})',
+  'offline.remove': 'Remove from this device',
+  'offline.done': 'Dictionary saved for offline use',
+  'offline.failed': 'The download stopped — check your connection and try again',
+  'offline.removed': 'Offline dictionary removed',
   // ---- Yes/no boxes ----
   'confirm.confirmTitle': 'Are you sure?',
   'confirm.confirmYes': 'Yes',
@@ -422,6 +438,8 @@ export default {
   'help.more.4': '<b>Player Name</b>: the name shown with your scores.',
   'help.more.5':
     '<b>Options</b> → Cloud save keeps your progress online. To move to another device, enter your cloud code there. You can also export a backup file.',
+  'help.more.offlineDict':
+    '<b>Options</b> → Offline dictionary saves every word’s meaning on this device, so definitions work without a connection.',
   'help.footer': 'Lettersphere is a game by {site}<br>Danny sincerely hopes you enjoy it.',
   // ---- Events (holiday pop-ups) ----
   'event.eventGift': 'Open your gift',

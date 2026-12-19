@@ -732,6 +732,13 @@
               </div>
             </form>
           </div>
+          <!-- website only: the apps have the definitions built in (js/offline-dictionary.js) -->
+          <div class="card" id="offline-dict-card" hidden>
+            <h3 data-i18n="offline.title"></h3>
+            <p class="muted small" id="offline-dict-text"></p>
+            <button class="btn" id="btn-offline-dict"></button>
+            <button class="btn" id="btn-offline-dict-remove" hidden data-i18n="offline.remove"></button>
+          </div>
           <div class="card">
             <h3 data-i18n="options.backup"></h3>
             <p class="muted small" data-i18n="options.saveYourLevelScores"></p>

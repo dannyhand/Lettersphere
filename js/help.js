@@ -46,9 +46,10 @@ const pct = (x) => `${Math.round(x * 100)}%`; // 0.33 -> "33%"
 
 /**
  * The page's HTML. `mega`: the Mega Rockets perk is on; `lefty`: the
- * left-handed layout is on (the round buttons swap sides).
+ * left-handed layout is on (the round buttons swap sides); `offlineDict`: the
+ * Offline dictionary is offered (the website; the apps have it built in).
  */
-export function helpHtml({ mega = false, lefty = false } = {}) {
+export function helpHtml({ mega = false, lefty = false, offlineDict = false } = {}) {
   const C = CONFIG;
   const rocketReach = mega ? tr('help.everyWord') : tr('help.halfTheWords');
   const firstTokens = C.TOKEN_LEVELS.slice(0, 5).join(', ');
@@ -160,6 +161,7 @@ export function helpHtml({ mega = false, lefty = false } = {}) {
       tr('help.more.3'),
       tr('help.more.4'),
       tr('help.more.5'),
+      ...(offlineDict ? [tr('help.more.offlineDict')] : []),
     ]),
   };
 

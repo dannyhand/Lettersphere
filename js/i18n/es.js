@@ -296,6 +296,22 @@ export default {
   'options.resetText':
     'Se borran tu avance, puntuaciones, estrellas, estadísticas, logros y nombre de jugador. Tu tema, tus fichas, los temas desbloqueados y las ventajas se quedan.',
   'options.resetYes': 'Borrar',
+  // ---- Diccionario sin conexión (Opciones, solo en la web) ----
+  'offline.title': 'Diccionario sin conexión',
+  'offline.about':
+    'Guarda el significado de todas las palabras en este dispositivo ({size}), para ver las definiciones sin conexión.',
+  'offline.needOnline':
+    'Guarda el significado de todas las palabras en este dispositivo, para ver las definiciones sin conexión. Conéctate a internet para descargarlo.',
+  'offline.download': 'Descargar ({size})',
+  'offline.downloadPlain': 'Descargar',
+  'offline.downloading': 'Descargando… {pct} %',
+  'offline.saved': 'Guardado en este dispositivo: las definiciones funcionan sin conexión.',
+  'offline.newer': 'Hay un diccionario más nuevo. El que tienes guardado sigue funcionando.',
+  'offline.update': 'Actualizar ({size})',
+  'offline.remove': 'Quitar de este dispositivo',
+  'offline.done': 'Diccionario guardado para usar sin conexión',
+  'offline.failed': 'La descarga se detuvo. Revisa tu conexión e inténtalo de nuevo.',
+  'offline.removed': 'Diccionario sin conexión quitado',
   // ---- Cuadros de sí/no ----
   'confirm.confirmTitle': '¿Seguro?',
   'confirm.confirmYes': 'Sí',
@@ -436,6 +452,8 @@ export default {
   'help.more.4': '<b>Nombre de jugador</b>: el nombre que aparece con tus puntuaciones.',
   'help.more.5':
     '<b>Opciones</b> → Guardado en la nube guarda tu avance en línea. Para pasar a otro dispositivo, escribe allí tu código de la nube. También puedes exportar una copia de seguridad.',
+  'help.more.offlineDict':
+    '<b>Opciones</b> → Diccionario sin conexión guarda el significado de todas las palabras en este dispositivo, para ver las definiciones sin conexión.',
   'help.footer': 'Lettersphere es un juego de {site}<br>Danny espera de corazón que lo disfrutes.',
   // ---- Eventos (avisos de fiestas) ----
   'event.eventGift': 'Abre tu regalo',

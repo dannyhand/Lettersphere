@@ -9,11 +9,12 @@
 // the word itself: proper words like "afghanistan" -> "Afghanistan".
 import { CONFIG } from './config.js';
 import { Dictionary } from './dictionary.js';
+import { OfflineDictionary } from './offline-dictionary.js';
 
 const files = new Map(); // "ca" -> Promise<object>
 
 /** One definitions file (e.g. "ca" for words starting "ca"), fetched once; {} if it's missing. */
-function loadShard(key) {
+function fetchShard(key) {
   if (!files.has(key)) {
     const job = fetch(`${Definitions.base}data/definitions/${key}.json?v=${CONFIG.VERSION}`)
       .then((r) => (r.ok ? r.json() : {}))
@@ -26,23 +27,33 @@ function loadShard(key) {
   return files.get(key);
 }
 
+/**
+ * One definitions file, and `word` from it: the Offline dictionary's saved
+ * copy first (works offline), else (not saved, or saved before a release that
+ * added the word) the game's own file.
+ */
+async function lookUp(key, word) {
+  const saved = await OfflineDictionary.read(key);
+  if (saved?.[word]) return saved[word];
+  return (await fetchShard(key))[word];
+}
+
 export const Definitions = {
   base: '',
 
   /** The Wiktionary page for a word: "Afghanistan" for "afghanistan", else the word (or an added word's page). */
   async title(word) {
     const w = word.toLowerCase();
-    const titles = await loadShard('titles'); // (data/definitions/titles.json, fetched once)
-    return titles[w] || Dictionary.wiktionaryTitle(w);
+    // (data/definitions/titles.json)
+    return (await lookUp('titles', w)) || Dictionary.wiktionaryTitle(w);
   },
 
   /** [{ pos: 'noun', text: 'A mammal…' }, …] or null if there's none. */
   async get(word) {
     if (!CONFIG.FEATURES.definitions || !word || word.length < 2) return null;
     const w = word.toLowerCase();
-    const table = await loadShard(w.slice(0, 2));
     // (a word added on the moderation page isn't in the files: its definition comes from the server)
-    const list = table[w] || Dictionary.addedDefinitions(w);
+    const list = (await lookUp(w.slice(0, 2), w)) || Dictionary.addedDefinitions(w);
     if (!list?.length) return null;
     return list.map((s) => {
       const bar = s.indexOf('|');

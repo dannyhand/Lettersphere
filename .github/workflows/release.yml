@@ -72,6 +72,9 @@ jobs:
       - name: Check the game's text and translations
         run: node tools/check-translations.mjs
 
+      - name: Check the definitions' manifest (the website's Offline dictionary)
+        run: node tools/definitions-manifest.mjs --check
+
       - name: Build the web zip
         run: |
           STAGE="$RUNNER_TEMP/site"
