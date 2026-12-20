@@ -25,6 +25,26 @@ AddType text/plain .txt
 </IfModule>
 
 <IfModule mod_headers.c>
+  # Security headers.
+  # Browsers don't guess at file types, and links out of the game tell the
+  # other site only this site's address, not which page.
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # The moderation page can't be shown inside another site's page (where a
+  # hidden copy could be lined up under something else to click).
+  <If "%{REQUEST_URI} =~ m#/admin/#">
+    Header always set X-Frame-Options "DENY"
+    Header always set Content-Security-Policy "frame-ancestors 'none'"
+  </If>
+  # The game's pages run only the game's own script files, and talk only to
+  # this site: if some text from outside ever got onto a page as HTML, the
+  # browser still wouldn't run it. (Styles written on elements are allowed:
+  # the backgrounds are made of them. The moderation and privacy pages keep
+  # their scripts in the page, so they're left out.)
+  <If "%{REQUEST_URI} !~ m#/(admin|privacy|api)/# && %{REQUEST_URI} =~ m#(/|\.html)$#">
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://lettersphere.net; object-src 'none'; base-uri 'self'; form-action 'self'"
+  </If>
+
   # The beta copy (lettersphere.net/beta/) stays out of search results; its
   # pages already name lettersphere.net as the original (canonical link).
   <If "%{REQUEST_URI} =~ m#^/beta(/|$)#">

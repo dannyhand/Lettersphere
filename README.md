@@ -794,7 +794,11 @@ database update itself.
   scores. Cloud saves: 60 per address per 10 minutes, at most 10 new ones per
   address per day, up to 2 MB each, and none at all while the disk has under
   300 MB free (the leaderboard shares the disk), which is logged as
-  `Lettersphere cloud: disk nearly full`.
+  `Lettersphere cloud: disk nearly full`. An IPv6 address is counted as its
+  /64 network, so changing address inside one doesn't get round the limits.
+- **Security headers** (`.htaccess`, needs `mod_headers`): the game's pages run
+  only the game's own script files and talk only to this site
+  (Content-Security-Policy), and the moderation page can't be put in a frame.
 - **Nightly backups** below, checked with SQLite's integrity check.
 
 ## Nightly backups (server)

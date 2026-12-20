@@ -171,8 +171,13 @@ goes away.
 
 - One leaderboard shared by lettersphere.net, dannyhand.us/lettersphere and the
   app: PHP + SQLite (`api/leaderboard.php`). Player IDs are stored hashed.
-- Cheat check (too fast, too many stars, no such level), rate limit, rejected
-  scores kept 30 days.
+- Cheat check (too fast, too many stars, no such level, star totals for more
+  levels than there are), rejected scores kept 30 days.
+- Rate limits per address (an IPv6 address counts as its /64 network) on
+  scores, claims, name changes, cloud saves and loads, and moderation
+  sign-in.
+- Security headers from `.htaccess`: the game's pages run only the game's own
+  scripts (Content-Security-Policy), and the moderation page can't be framed.
 - Database updates run themselves and copy the database first. Nightly
   backups (README).
 - The server's own copy of Wiktionary for definitions of added words

@@ -64,6 +64,20 @@ function fail(int $status, string $message, array $extra = []): void
     reply($status, ['error' => $message] + $extra);
 }
 
+/**
+ * The address requests are counted by: an IPv4 address as it is, an IPv6
+ * address as its network (the first 64 bits), since one home or phone line has
+ * a whole IPv6 network to pick addresses from. (The same as api/leaderboard.php's.)
+ */
+function clientAddress(): string
+{
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $bin = @inet_pton($ip);
+    if ($bin === false || strlen($bin) !== 16) return $ip;
+    if (substr($bin, 0, 12) === str_repeat("\0", 10) . "\xff\xff") return (string) inet_ntop(substr($bin, 12));
+    return inet_ntop(substr($bin, 0, 8) . str_repeat("\0", 8)) . '/64';
+}
+
 /** The leaderboard's secret key (made by whichever script runs first). */
 function secret(string $dir): string
 {
@@ -168,7 +182,7 @@ try {
     $secret = secret($DATA_DIR);
     $pdo = db($DATA_DIR);
     $key = hash_hmac('sha256', "cloud:$code", $secret);
-    $ip = hash_hmac('sha256', 'ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
+    $ip = hash_hmac('sha256', 'ip:' . clientAddress(), $secret);
     $saved = fn(int $t) => gmdate('c', $t);
 
     // Save: store the game's backup under this code (only if it has at least as much progress, unless forced).
@@ -185,8 +199,14 @@ try {
             error_log("Lettersphere cloud: disk nearly full ($free bytes free), save refused");
             fail(507, 'Cloud save is full right now — try again later.');
         }
+        // Counted first, and kept whatever happens next: if this were part of
+        // the save's own transaction, a save that's turned away (a new code
+        // over the day's limit, or "behind") would take its count back with
+        // it, and codes could be tried without end.
         $pdo->exec('BEGIN IMMEDIATE');
         limit($pdo, $ip, 'put', PUT_LIMIT);
+        $pdo->exec('COMMIT');
+        $pdo->exec('BEGIN IMMEDIATE');
         $pdo->prepare('DELETE FROM saves WHERE updated < ?')->execute([$now - KEEP_DAYS * 86400]);
         $q = $pdo->prepare('SELECT summary, progress, updated FROM saves WHERE code = ?');
         $q->execute([$key]);

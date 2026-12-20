@@ -64,6 +64,8 @@ $ALLOWED_ORIGINS = [
     'capacitor://localhost',
 ];
 const MAX_LEVEL = 5000;
+// Daily Puzzles start here (the game's first year): no scores for days before it.
+const DAILY_FROM = '2026-01-01';
 // Submits per IP address per 10 minutes. Generous, because a household, a
 // workplace Wi-Fi or a phone carrier can put many players behind one address.
 const RATE_LIMIT = 120;
@@ -90,6 +92,39 @@ function fail(int $status, string $message): void
 function hashOf(string $value, string $secret): string
 {
     return hash_hmac('sha256', $value, $secret);
+}
+
+/**
+ * The address requests are counted by (the rate limits): an IPv4 address as
+ * it is, an IPv6 address as its network (the first 64 bits). One home or phone
+ * line is given a whole IPv6 network, so counting single addresses would let
+ * it send as much as it liked by changing address each time.
+ */
+function clientAddress(): string
+{
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $bin = @inet_pton($ip);
+    if ($bin === false || strlen($bin) !== 16) return $ip;
+    // (an IPv4 address written the IPv6 way, ::ffff:1.2.3.4, is that IPv4 address)
+    if (substr($bin, 0, 12) === str_repeat("\0", 10) . "\xff\xff") return (string) inet_ntop(substr($bin, 12));
+    return inet_ntop(substr($bin, 0, 8) . str_repeat("\0", 8)) . '/64';
+}
+
+/**
+ * The guard against floods: counts this request against its address (RATE_LIMIT
+ * per 10 minutes, for everything that writes: scores, claims, new names).
+ * False when the address has used them up. Call inside a write transaction.
+ */
+function allowed(PDO $pdo, string $ip, int $now): bool
+{
+    $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
+    $count = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ?');
+    $count->execute([$ip]);
+    $recent = (int) $count->fetchColumn();
+    $count->closeCursor();
+    if ($recent >= RATE_LIMIT) return false;
+    $pdo->prepare('INSERT INTO hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
+    return true;
 }
 
 /** The secret key for hashing, made on first use. */
@@ -462,6 +497,12 @@ function lower(string $s): string
     return function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
 }
 
+/** Characters (not bytes) in a UTF-8 string, without needing mbstring. */
+function chars(string $s): int
+{
+    return (int) preg_match_all('/./su', $s);
+}
+
 /** The first $n characters (not bytes) of a UTF-8 string. */
 function firstChars(string $s, int $n): string
 {
@@ -642,6 +683,17 @@ function puzzle(string $level): ?array
     return ['missing' => true]; // past the last level there is
 }
 
+/** The last level there is (from the level packs' index), or MAX_LEVEL if it can't be read. */
+function lastLevel(): int
+{
+    static $last = null;
+    if ($last !== null) return $last;
+    $index = json_decode((string) @file_get_contents(__DIR__ . '/../data/levels/index.json'), true);
+    $ends = array_map(fn($p) => (int) ($p['last'] ?? 0), is_array($index['packs'] ?? null) ? $index['packs'] : []);
+    $last = $ends && max($ends) > 0 ? min(MAX_LEVEL, max($ends)) : MAX_LEVEL;
+    return $last;
+}
+
 /** CONFIG.TOKEN_LEVELS from js/config.js (levels that earn a special token), or [] if it can't be read. */
 function tokenLevels(): array
 {
@@ -766,7 +818,10 @@ function httpGet(string $url): array
 {
     if (function_exists('curl_init')) {
         $c = curl_init($url);
-        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 10,
+        // (web addresses only, and only a few redirects: a reply can't send this somewhere else)
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_TIMEOUT => 10,
             CURLOPT_USERAGENT => WIKTIONARY_AGENT, CURLOPT_HTTPHEADER => ['Accept: application/json']]);
         $body = curl_exec($c);
         $status = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
@@ -790,10 +845,11 @@ function plainText(string $html): string
 /** A meaning shortened to DEF_LEN characters (on a word break, with "…"). */
 function defShort(string $text): string
 {
-    if (mb_strlen($text) <= DEF_LEN) return $text;
-    $cut = mb_substr($text, 0, DEF_LEN);
-    $space = mb_strrpos($cut, ' ');
-    if ($space !== false) $cut = mb_substr($cut, 0, $space);
+    // (chars() and firstChars(), not mb_*: PHP's mbstring isn't always installed)
+    if (chars($text) <= DEF_LEN) return $text;
+    $cut = firstChars($text, DEF_LEN);
+    $space = strrpos($cut, ' ');
+    if ($space !== false) $cut = substr($cut, 0, $space);
     return rtrim($cut, ',;:') . '…';
 }
 
@@ -1122,7 +1178,8 @@ $id = (string) ($in['id'] ?? '');
 if (!preg_match('/^\d{10}$/', $id)) fail(400, 'Bad player ID.');
 $level = (string) ($in['level'] ?? '');
 $isLevel = preg_match('/^[1-9]\d{0,3}$/', $level) && (int) $level <= MAX_LEVEL;
-$isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1]);
+$isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1])
+    && substr($level, 6) >= DAILY_FROM;
 $action = $in['action'] ?? '';
 if (!in_array($action, ['stars', 'global', 'events', 'claim', 'words'], true) && !$isLevel && !$isDaily) fail(400, 'Bad level.');
 // "day" (Today), "week" (This week) or "all" (All time, the default)
@@ -1133,13 +1190,24 @@ try {
     $secret = secret($DATA_DIR);
     $pdo = db($DATA_DIR);
     $me = hashOf($id, $secret);
+    $ip = hashOf('ip:' . clientAddress(), $secret);
 
     // Renamed since their last win? Viewing scores shows the new name straight
-    // away (only writes if it changed).
+    // away. Only writes if it changed, and a change counts against the flood
+    // guard like a score does (over the limit, the old name just stays).
     if ($action !== 'submit' && isset($in['name'])) {
         $name = playerName($pdo, $me, $in['name']);
-        $pdo->prepare('UPDATE players SET name = ?, updated = ? WHERE player = ? AND name <> ?')
-            ->execute([$name, time(), $me, $name]);
+        $q = $pdo->prepare('SELECT name FROM players WHERE player = ?');
+        $q->execute([$me]);
+        $old = $q->fetchColumn();
+        $q->closeCursor();
+        if ($old !== false && $old !== $name) {
+            $pdo->exec('BEGIN IMMEDIATE');
+            if (allowed($pdo, $ip, time())) {
+                $pdo->prepare('UPDATE players SET name = ?, updated = ? WHERE player = ?')->execute([$name, time(), $me]);
+            }
+            $pdo->exec('COMMIT');
+        }
     }
 
     // A level won: check the score (the cheat check), keep it if it's this player's best, update star totals and Global Stats.
@@ -1161,10 +1229,11 @@ try {
         if ($stars === null || $timeMs === null || $hints === null || $bonus === null) fail(400, 'Bad score.');
         $why = implausible($level, $stars, $timeMs);
         if ($why === 'no such level') fail(400, 'Bad level.');
-        $total = $int('totalStars', 0, 12 * MAX_LEVEL);
-        $done = $int('levelsDone', 0, MAX_LEVEL);
+        // (no more levels than there are: one made-up score can't claim 60,000 stars)
+        $total = $int('totalStars', 0, 12 * lastLevel());
+        $done = $int('levelsDone', 0, lastLevel());
         if ($total === null || $done === null || $total > 12 * $done) $total = $done = null; // ignored
-        $highest = $int('highestLevel', 0, MAX_LEVEL);
+        $highest = $int('highestLevel', 0, lastLevel());
         if ($highest !== null && $done !== null && $done > $highest) $total = $done = null; // can't add up
         $theme = is_string($in['theme'] ?? null) && preg_match('/^\d\d$/', $in['theme']) ? $in['theme'] : null;
         // Theme Shuffle on (true) or a theme the player picked (false); older apps don't say
@@ -1190,17 +1259,10 @@ try {
         // at the same moment queue up instead of failing with "database is locked".
         $pdo->exec('BEGIN IMMEDIATE');
         // a simple guard against floods: so many submits per address per 10 minutes
-        $ip = hashOf('ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
-        $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
-        $count = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ?');
-        $count->execute([$ip]);
-        $recent = (int) $count->fetchColumn();
-        $count->closeCursor();
-        if ($recent >= RATE_LIMIT) {
+        if (!allowed($pdo, $ip, $now)) {
             $pdo->exec('ROLLBACK');
             fail(429, 'Too many scores at once — try again later.');
         }
-        $pdo->prepare('INSERT INTO hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
         if ($why !== null) {
             // Noted for a look later (a month's worth, REJECTED_MAX at most, so
             // a flood of made-up scores can't grow the database), and turned away.
@@ -1350,17 +1412,10 @@ try {
         if (!$on) fail(404, 'No such event.');
         $pdo->exec('BEGIN IMMEDIATE');
         // the same guard against floods as scores
-        $ip = hashOf('ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
-        $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
-        $count = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ?');
-        $count->execute([$ip]);
-        $recent = (int) $count->fetchColumn();
-        $count->closeCursor();
-        if ($recent >= RATE_LIMIT) {
+        if (!allowed($pdo, $ip, $now)) {
             $pdo->exec('ROLLBACK');
             fail(429, 'Too many at once — try again later.');
         }
-        $pdo->prepare('INSERT INTO hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
         $pdo->prepare('INSERT OR IGNORE INTO event_claims (event, player, t) VALUES (?, ?, ?)')->execute([$event, $me, $now]);
         $pdo->exec('COMMIT');
         reply(200, ['ok' => true]);
