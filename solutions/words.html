@@ -106,6 +106,27 @@
       .aw-more {
         align-self: center;
       }
+      /* level ranges, any number at once (Theme Shuffle's chip look, style.css .chip-check) */
+      .aw-ranges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+      }
+      .aw-ranges .chip-check {
+        font-variant-numeric: tabular-nums;
+      }
+      .aw-ranges .btn-all {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 99px;
+        background: none;
+        color: var(--accent);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
       /* a narrow phone: less padding, so the table stays inside its card */
       @media (max-width: 360px) {
         .aw .card {
@@ -123,8 +144,8 @@
       <a class="small" href="./">← Solutions</a>
       <h1>Answer words</h1>
       <p class="muted small" style="text-align: center">
-        How many puzzles each word is an answer in, most first. Tap a word for its puzzles; each one opens
-        solved.
+        How many puzzles each word is an answer in, most first, counting only the level ranges ticked. Tap a
+        word for its puzzles; each one opens solved.
       </p>
       <div class="aw-controls">
         <select class="text-input" id="scope" aria-label="Puzzles">
@@ -137,6 +158,7 @@
         </select>
         <input class="text-input" id="find" type="search" placeholder="Find a word" autocomplete="off" />
       </div>
+      <div class="aw-ranges" id="ranges" aria-label="Level ranges"></div>
       <p class="muted small" id="summary" style="text-align: center">Loading every puzzle…</p>
       <div class="card">
         <table class="aw-table">

@@ -12,9 +12,22 @@ Levels.base = '../';
 applyTheme(Settings.get('theme'));
 
 const PAGE = 200; // rows shown at first, and per "Show more"
+// Level ranges to count in (any number at once; all at first). The last one
+// runs to the highest level there is.
+const RANGES = [
+  [1, 4],
+  [5, 14],
+  [15, 50],
+  [51, 100],
+  [101, 160],
+  [161, 230],
+  [231, 310],
+  [311, 400],
+  [401, Infinity],
+];
 // word -> { levels: [numbers], daily: [day numbers] }
 const uses = new Map();
-let counts = { levels: 0, daily: 0 };
+let counts = { numbers: [], daily: 0 };
 let shown = PAGE;
 
 /** Note each answer of a puzzle: `kind` = 'levels' or 'daily', `n` = its number. */
@@ -31,28 +44,52 @@ async function load() {
   // every pack at once (Levels.get() fetches each pack once)
   const levels = await Promise.all(Array.from({ length: total }, (_, i) => Levels.get(i + 1)));
   for (const l of levels) if (l) add(l, 'levels', l.level);
-  counts.levels = levels.filter(Boolean).length;
+  counts.numbers = levels.filter(Boolean).map((l) => l.level); // for the ranges' share
   const daily = await (await fetch(`../data/daily/daily.json?v=${CONFIG.VERSION}`)).json();
   for (const p of daily.puzzles) add(p, 'daily', p.day);
   counts.daily = daily.puzzles.length;
+  // the level ranges: a checkbox each, all ticked, and All / None
+  const box = $('ranges');
+  RANGES.forEach(([a, b], i) => {
+    const last = b === Infinity ? total : b;
+    box.insertAdjacentHTML(
+      'beforeend',
+      `<label class="chip-check"><input type="checkbox" data-range="${i}" checked />${a}–${last}</label>`
+    );
+  });
+  box.insertAdjacentHTML('beforeend', '<button class="btn-all" id="all-ranges" type="button">None</button>');
   // the length filter: every answer length there is
   const lengths = [...new Set([...uses.keys()].map((w) => w.length))].sort((a, b) => a - b);
   for (const n of lengths)
     $('len').insertAdjacentHTML('beforeend', `<option value="${n}">${n} letters</option>`);
 }
 
-/** The puzzles a word is in, for the scope picked. */
+/** Is level n in one of the ranges ticked? */
+function inRanges(n) {
+  return [...document.querySelectorAll('#ranges input:checked')].some((c) => {
+    const [a, b] = RANGES[c.dataset.range];
+    return n >= a && n <= b;
+  });
+}
+
+/** The puzzles a word is in, for the scope and level ranges picked. */
 function where(u, scope) {
-  if (scope === 'levels') return { levels: u.levels, daily: [] };
-  if (scope === 'daily') return { levels: [], daily: u.daily };
-  return u;
+  return {
+    levels: scope === 'daily' ? [] : u.levels.filter(inRanges),
+    daily: scope === 'levels' ? [] : u.daily,
+  };
 }
 
 function render() {
   const scope = $('scope').value;
   const len = Number($('len').value);
   const find = $('find').value.trim().toLowerCase();
-  const puzzles = scope === 'all' ? counts.levels + counts.daily : counts[scope];
+  // the ranges only apply to levels: hidden for Daily Puzzles alone
+  $('ranges').hidden = scope === 'daily';
+  const ticked = [...document.querySelectorAll('#ranges input')];
+  $('all-ranges').textContent = ticked.every((c) => c.checked) ? 'None' : 'All';
+  const levelsIn = scope === 'daily' ? 0 : counts.numbers.filter(inRanges).length;
+  const puzzles = levelsIn + (scope === 'levels' ? 0 : counts.daily);
   const list = [];
   for (const [word, u] of uses) {
     const w = where(u, scope);
@@ -75,7 +112,7 @@ function render() {
     .map(
       (r) =>
         `<tr class="word" data-word="${r.word}"><td class="rank">${r.rank}</td><td class="w">${r.word}</td>` +
-        `<td>${r.n}</td><td class="pct">${((r.n / puzzles) * 100).toFixed(1)}%<i style="width:${Math.max(4, (r.n / top) * 100)}%"></i></td></tr>`
+        `<td>${r.n}</td><td class="pct">${puzzles ? ((r.n / puzzles) * 100).toFixed(1) : '0.0'}%<i style="width:${Math.max(4, (r.n / top) * 100)}%"></i></td></tr>`
     )
     .join('');
   $('more').hidden = rows.length <= shown;
@@ -107,6 +144,17 @@ load().then(
         render();
       });
     }
+    $('ranges').addEventListener('change', () => {
+      shown = PAGE;
+      render();
+    });
+    // All ticks every range, None unticks them all
+    $('all-ranges').addEventListener('click', () => {
+      const on = $('all-ranges').textContent === 'All';
+      document.querySelectorAll('#ranges input').forEach((c) => (c.checked = on));
+      shown = PAGE;
+      render();
+    });
     $('more').addEventListener('click', () => {
       shown += PAGE;
       render();
