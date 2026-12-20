@@ -2387,6 +2387,12 @@ body.big-letters .preview {
     0 0 18px var(--accent-2),
     0 0 30px color-mix(in srgb, var(--accent-2) 70%, transparent);
 }
+/* Plumage's title is cream on gold feathers: a dark edge keeps it readable */
+:root[data-theme='plumage'] .logo h1 {
+  text-shadow:
+    0 1px 2px rgba(42, 16, 0, 0.9),
+    0 2px 10px rgba(42, 16, 0, 0.75);
+}
 /* ...and on Plumage, where the Play button's gold would glow into gold feathers:
    a pale glowing rim instead */
 :root[data-theme='plumage'] body.neon-everywhere .btn-primary {

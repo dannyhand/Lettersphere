@@ -15,7 +15,7 @@
 // bottom (MORE_DESIGNS, MORE_WINS) and joined to the rest in js/backgrounds.js,
 // which explains both and how a win plays.
 
-import { fx, el, seeded, between, deg, pick, screen, edgeSpots } from './bg-kit.js';
+import { fx, el, seeded, between, deg, pick, screen, edgeSpots, inTurn, pictureOf } from './bg-kit.js';
 
 // ======================================================================
 // Notebook
@@ -765,28 +765,43 @@ function paperGrain() {
   return c.toDataURL();
 }
 
-let watercolorUrls = []; // the painted pictures (object URLs), freed when drawn again
+// The painted pictures (object URLs, one per canvas) and the window they were
+// painted for: showing the theme again at the same size reuses them instead
+// of painting again (about half a second of work on a phone). They're freed
+// when the window changes size.
+let watercolorUrls = [];
+let watercolorKey = '';
 let watercolorWinPics = []; // splashes for the win (data URLs)
 
-/** Paint each canvas in `box` (data-paint says what), then swap it for a plain picture. */
-function swapForPictures(box, paintOne) {
-  watercolorUrls.forEach((u) => URL.revokeObjectURL(u));
-  watercolorUrls = [];
-  box.querySelectorAll('canvas[data-paint]').forEach((c, i) => {
+/**
+ * Paint each canvas in `box` (data-paint says what), then swap it for a plain
+ * picture. One canvas a frame (inTurn), so the game never stops while they're
+ * painted, then the jobs in `after` the same way. Pictures painted before for
+ * this window size (`key`) are used again straight away.
+ */
+function swapForPictures(box, key, paintOne, after) {
+  const canvases = [...box.querySelectorAll('canvas[data-paint]')];
+  if (key === watercolorKey && watercolorUrls.filter(Boolean).length === canvases.length) {
+    canvases.forEach((c, i) => c.replaceWith(pictureOf(watercolorUrls[i])));
+    inTurn(after);
+    return;
+  }
+  watercolorUrls.forEach((u) => u && URL.revokeObjectURL(u));
+  const urls = (watercolorUrls = new Array(canvases.length));
+  watercolorKey = key;
+  const jobs = canvases.map((c, i) => () => {
     const { c: canvas } = paintOne(c.dataset.paint, i, c.clientWidth || 1, c.clientHeight || 1);
     canvas.toBlob((b) => {
-      if (!b || !c.isConnected) return;
-      const url = URL.createObjectURL(b);
-      watercolorUrls.push(url);
-      const img = new Image();
-      img.alt = '';
-      img.src = url;
+      if (!b || urls !== watercolorUrls) return; // (painted again since, for another size)
+      urls[i] = URL.createObjectURL(b);
+      const img = pictureOf(urls[i]);
       img.decode().then(
         () => c.isConnected && c.replaceWith(img),
         () => {}
       );
     });
   });
+  inTurn([...jobs, ...after], () => canvases[0]?.isConnected || !canvases.length);
 }
 
 const WASH_COLORS = ['rose', 'blue', 'peach', 'lavender', 'teal', 'ochre', 'rose', 'blue'];
@@ -846,7 +861,8 @@ function watercolor(r) {
     // the canvases are painted once, after the HTML is in (they don't animate)
     paint(box) {
       const pr = seeded(4545);
-      swapForPictures(box, (what, i, w, hh) => {
+      const key = `${W}x${H}@${window.devicePixelRatio || 1}`;
+      const paintOne = (what, i, w, hh) => {
         const pc = paperCanvas(w, hh);
         if (what.startsWith('wash')) {
           const k = +what.slice(4);
@@ -870,19 +886,22 @@ function watercolor(r) {
           paintSpray(pr, pc.ctx, w);
         }
         return pc;
-      });
-      // the win's splashes, painted now so the win starts straight away
-      watercolorWinPics = ['rose', 'blue', 'peach', 'teal', 'lavender'].map((name) => {
+      };
+      // the win's splashes, painted ahead (once) so the win starts straight away
+      const wr = seeded(4546);
+      const winPics = ['rose', 'blue', 'peach', 'teal', 'lavender'].map((name, i) => () => {
+        if (watercolorWinPics[i]) return;
         const pc = paperCanvas(220, 220);
-        wash(pc.ctx, pr, blobPts(pr, 110, 110, 76, 68, pr() * 3, 11, 0.32), PAINT[name], {
+        wash(pc.ctx, wr, blobPts(wr, 110, 110, 76, 68, wr() * 3, 11, 0.32), PAINT[name], {
           layers: 24,
           alpha: 0.04,
           spread: 0.28,
           grain: 0.4,
           pools: 2,
         });
-        return pc.c.toDataURL();
+        watercolorWinPics[i] = pc.c.toDataURL();
       });
+      swapForPictures(box, key, paintOne, winPics);
     },
   };
 }

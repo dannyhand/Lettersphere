@@ -13,7 +13,7 @@
 // File order: shapes and pieces used by the designs, then the designs, then
 // pieces shared with the win effects, the seeds, and the win effects.
 
-import { fx, tint, el, timing, litWave, rings } from './bg-kit.js';
+import { fx, tint, el, timing, litWave, rings, inTurn, pictureOf } from './bg-kit.js';
 
 /** One of `list`, at random. */
 const pick = (r, list) => list[Math.floor(r() * list.length)];
@@ -409,7 +409,11 @@ function featherRgb(name) {
   return (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).join(',');
 }
 
-let plumageUrls = []; // Plumage's row pictures (object URLs), freed when redrawn
+// Plumage's row pictures (object URLs) and the window they were painted for:
+// showing the theme again at the same size reuses them instead of painting
+// again (over half a second of work on a phone). Freed when the size changes.
+let plumageUrls = [];
+let plumageKey = '';
 
 /** The theme's feather colours and shapes, ready to draw on a canvas context like `ctx`. */
 function featherKit(ctx) {
@@ -483,8 +487,10 @@ const stamp = (ctx, f) => ctx.drawImage(f, -22, -4, 44, 108);
 
 /** The three feathers as pictures (data URLs), for feathers that fly about. */
 function featherPictures() {
-  return featherSprites(3).map((c) => c.toDataURL());
+  featherPics ??= featherSprites(3).map((c) => c.toDataURL()); // (made once: they never change)
+  return featherPics;
 }
+let featherPics = null;
 
 /**
  * Paints feathers into a canvas (Plumage's rows). A canvas is a plain picture
@@ -1134,13 +1140,14 @@ export const EXTRA_DESIGNS = {
     };
     let h = el('bg-glow', { background: `linear-gradient(${tint('surface-2', 30)}, transparent 45%)` });
     // far lightning: a soft glow in the clouds and a faint bolt
-    h += el('bx-flash', {
-      '--d': '13s',
-      background: `radial-gradient(ellipse at 30% 8%, rgba(255,255,255,.28), transparent 55%)`,
-    });
+    // (the glow and the bolt flicker together, so they're one layer, not two)
     h += el(
       'bx-flash',
-      { '--d': '13s', inset: 0 },
+      {
+        '--d': '13s',
+        inset: 0,
+        background: `radial-gradient(ellipse at 30% 8%, rgba(255,255,255,.28), transparent 55%)`,
+      },
       `<svg class="bg-full" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"><path d="${bolt(r, 300, 330)}" style="fill:none;stroke:var(--accent-2);stroke-opacity:.5;stroke-width:2;stroke-linejoin:round"/></svg>`
     );
     h += el(
@@ -2000,26 +2007,36 @@ export const EXTRA_DESIGNS = {
         // (the warm light and darker edges are painted in too: one layer fewer)
         const opts = { shadowY: L * 0.04, shadowBlur: L * 0.03, W, H, left: -pad };
         // the feathers drawn once, sharp enough for the biggest at this screen's pixel density
-        const sprites = featherSprites(s * 1.1 * Math.min(window.devicePixelRatio || 1, 1.5) * 1.05);
-        plumageUrls.forEach((u) => URL.revokeObjectURL(u)); // the pictures from last time
-        plumageUrls = [];
-        box.querySelectorAll('.bx-frow > canvas').forEach((c, i) => {
-          paintFeathers(c, bands[i].rows, sprites, { ...opts, top: bands[i].top });
-          // then swap the canvas for a plain picture of it: phones move
-          // pictures around more cheaply than canvases
-          c.toBlob((b) => {
-            if (!b || !c.isConnected) return;
-            const url = URL.createObjectURL(b);
-            plumageUrls.push(url);
-            const img = new Image();
-            img.alt = '';
-            img.src = url;
-            img.decode().then(
-              () => c.isConnected && c.replaceWith(img),
-              () => {}
-            );
-          });
-        });
+        let made = null; // (only when a band has to be painted)
+        const sprites = () =>
+          (made ??= featherSprites(s * 1.1 * Math.min(window.devicePixelRatio || 1, 1.5) * 1.05));
+        const canvases = [...box.querySelectorAll('.bx-frow > canvas')];
+        const key = `${W}x${H}@${window.devicePixelRatio || 1}`;
+        if (key === plumageKey && plumageUrls.filter(Boolean).length === canvases.length) {
+          canvases.forEach((c, i) => c.replaceWith(pictureOf(plumageUrls[i])));
+          return;
+        }
+        plumageUrls.forEach((u) => u && URL.revokeObjectURL(u)); // the pictures from another size
+        const urls = (plumageUrls = new Array(canvases.length));
+        plumageKey = key;
+        // one band a frame (inTurn), so the game never stops while they're painted
+        inTurn(
+          canvases.map((c, i) => () => {
+            paintFeathers(c, bands[i].rows, sprites(), { ...opts, top: bands[i].top });
+            // then swap the canvas for a plain picture of it: phones move
+            // pictures around more cheaply than canvases
+            c.toBlob((b) => {
+              if (!b || urls !== plumageUrls) return; // (painted again since, for another size)
+              urls[i] = URL.createObjectURL(b);
+              const img = pictureOf(urls[i]);
+              img.decode().then(
+                () => c.isConnected && c.replaceWith(img),
+                () => {}
+              );
+            });
+          }),
+          () => canvases[0]?.isConnected
+        );
       },
     };
   },

@@ -91,13 +91,17 @@
 }
 
 /* ---------- Prism ---------- */
+.bs-room {
+  inset: 0;
+}
+.bs-room > .bs-tilt {
+  position: absolute;
+}
+/* (--spec: the spectrum as a picture, soft at every edge: js/backgrounds-special.js) */
 .bs-tilt > .bs-spectrum {
   position: absolute;
   inset: 0;
-  border-radius: 40%;
-  /* soft along its long edges too */
-  -webkit-mask-image: linear-gradient(transparent, #000 38%, #000 62%, transparent);
-  mask-image: linear-gradient(transparent, #000 38%, #000 62%, transparent);
+  background: var(--spec) center / 100% 100% no-repeat;
   opacity: var(--o);
   will-change: transform;
   animation: bs-spectrum var(--d) ease-in-out var(--delay, 0s) infinite alternate;

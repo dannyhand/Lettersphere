@@ -25,7 +25,6 @@
   stroke-width: 1;
 }
 .bg-shape,
-.bg-orbit,
 .bg-center,
 .bg-wave,
 .bg-pan,
@@ -33,7 +32,6 @@
   will-change: transform;
 }
 .bg-shape > svg,
-.bg-orbit > svg,
 .bg-center svg,
 .bg-wave > svg,
 .bg-drift > svg {
@@ -110,12 +108,29 @@
 }
 
 /* ---------- per-design pieces ---------- */
-.bg-orbit {
+/* orbits that are plain circles: drawn once and left still... */
+.bg-orbits {
   left: 50%;
   top: 62%;
   width: 150vmax;
   height: 150vmax;
   margin: -75vmax 0 0 -75vmax;
+}
+/* ...while a small round planet goes round the centre, --R out, starting at
+   angle --a (where it also rests with motion reduced) */
+.bg-moon {
+  border-radius: 50%;
+  transform: rotate(var(--a)) translateX(var(--R));
+  will-change: transform;
+  animation: bg-moon var(--d) linear infinite;
+}
+.bg-moon-rev {
+  animation-direction: reverse;
+}
+@keyframes bg-moon {
+  to {
+    transform: rotate(calc(var(--a) + 360deg)) translateX(var(--R));
+  }
 }
 
 .bg-center {
@@ -789,9 +804,11 @@
 :root[data-theme='cosmos'] {
   --veil: 30%; /* night skies: let more of them through */
 }
-:root[data-theme='plumage'],
+:root[data-theme='plumage'] {
+  --veil: 15%; /* dark brown over gold: a little goes a long way */
+}
 :root[data-theme='alleycat'] {
-  --veil: 15%; /* dark brown over gold, near-black over a dark city: a little goes a long way */
+  --veil: 38%; /* enough for the empty squares to show against the buildings and cats */
 }
 body.bg-on .board {
   position: relative;
