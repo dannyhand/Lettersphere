@@ -3,7 +3,9 @@
 Notes for Claude (and anyone new). For how the code fits together, start with
 the comment at the top of `js/app.js`; every file opens with what it does.
 **`FEATURES.md` lists everything the game, server and moderation page already
-do**: read it before suggesting features.
+do**: read it before suggesting features. **`TOOLS.md` is the manual for
+`tools/`**: keep it up to date in the same PR when a tool or its options
+change, or a new one is added.
 
 ## The project
 
