@@ -3028,6 +3028,12 @@ a.btn {
 .perk .btn:disabled {
   opacity: 0.55;
 }
+/* the Shop (in-app purchases): like the perks, one item a row, a little apart */
+#shop-items {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 12px;
+}
 
 /* Bonus Word Finder perk: the count under the bonus words list */
 .bonus-left {

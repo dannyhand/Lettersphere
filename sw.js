@@ -77,6 +77,7 @@ const SHELL = [
     'unlocks',
     'cloud',
     'game-saves',
+    'purchases',
     'reminder',
     'shuffle',
     'achievements',

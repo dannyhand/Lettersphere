@@ -62,6 +62,7 @@ import { Leaderboard } from './leaderboard.js';
 import { Daily, todayKey, daysBefore, firstDay, isPlayable } from './daily.js';
 import { Sound } from './audio.js';
 import { Wallet, Found, Stats, Backup, playerId, PLAYER_ID } from './progress.js';
+import { Purchases } from './purchases.js';
 import { Game } from './game.js';
 import { Native } from './native.js';
 import { OfflineDictionary } from './offline-dictionary.js';
@@ -2067,6 +2068,71 @@ const PERK_ICONS = {
   neonEverywhere:
     '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="5"/><path d="M12 2.5v2M4.5 4.5l1.4 1.4M19.5 4.5l-1.4 1.4M12 21.5v-2"/></svg>',
 };
+// ---------------- Shop (in-app purchases, the store apps only: js/purchases.js) ----------------
+const SHOP_ICONS = {
+  unlock_everything:
+    '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>',
+  hints: HINT_SVG,
+};
+/** The Shop card on Themes & Perks: each product with its price, and Restore purchases. */
+function renderShop() {
+  $('shop-card').hidden = !Purchases.available;
+  if (!Purchases.available) return;
+  const box = $('shop-items');
+  box.innerHTML = '';
+  for (const [id, p] of Object.entries(CONFIG.STORE_PRODUCTS)) {
+    const owned = Purchases.owns(id);
+    const row = document.createElement('div');
+    row.className = 'perk shop-item' + (owned ? ' owned' : '');
+    row.innerHTML =
+      `<div class="perk-top"><span class="perk-icon">${p.pack ? SHOP_ICONS.unlock_everything : SHOP_ICONS.hints}</span><b></b></div>` +
+      '<small class="perk-about"></small>';
+    row.querySelector('b').textContent = p.pack
+      ? tr('shop.packName')
+      : tr('shop.hintsName', { hints: num(p.freeHints), rockets: num(p.rockets) });
+    row.querySelector('small').textContent = p.pack ? tr('shop.packAbout') : tr('shop.hintsAbout');
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    const price = Purchases.price(id);
+    if (owned) {
+      btn.textContent = tr('shop.owned');
+      btn.disabled = true;
+    } else {
+      btn.textContent =
+        Purchases.busy === id
+          ? tr('shop.waiting')
+          : price
+            ? tr('shop.buyFor', { price })
+            : tr('shop.loading');
+      btn.disabled = !price || !!Purchases.busy;
+      btn.addEventListener('click', () => Purchases.buy(id));
+    }
+    row.appendChild(btn);
+    box.appendChild(row);
+  }
+}
+$('shop-restore').addEventListener('click', async () => {
+  await Purchases.restore();
+  toast(tr(Purchases.owns('unlock_everything') ? 'shop.restored' : 'shop.nothingToRestore'));
+});
+Purchases.onChange(() => {
+  const err = Purchases.takeError();
+  if (err) toast(tr('shop.failed', { why: err }));
+  if (document.querySelector('[data-screen="themes"].active')) renderThemes();
+});
+// what was bought, as soon as it's given
+Purchases.onGiven = (id) => {
+  const p = CONFIG.STORE_PRODUCTS[id];
+  toast(
+    p.pack
+      ? tr('shop.packGiven')
+      : tr('shop.hintsGiven', { hints: num(p.freeHints), rockets: num(p.rockets) })
+  );
+  applyPerks();
+  refreshTheme();
+};
+Purchases.start(); // (does nothing on the website or the APK on GitHub)
+
 // Refund all tokens: everything bought locks again, the tokens come back
 // (or everything but Streak Shield, if it's unlocked and the player says so).
 $('btn-refund').addEventListener('click', async () => {
@@ -2104,10 +2170,11 @@ function applyPerks() {
 const LOCK_SVG =
   '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
-/** Themes & Perks: the theme picker and the Special Tokens card. */
+/** Themes & Perks: the theme picker, the Special Tokens card and the Shop. */
 function renderThemes() {
   const current = shownTheme();
   renderTokens();
+  renderShop();
   const vouchers = Unlocks.vouchers();
   $('voucher-note').hidden = !vouchers || Unlocks.allUnlocked();
   $('voucher-note').textContent = tr('themes.vouchers', { n: vouchers });
@@ -2538,9 +2605,9 @@ $('opt-vibration').addEventListener('change', (e) => {
   Settings.set('vibration', e.target.checked);
   if (e.target.checked) Native.haptic('word'); // a sample buzz
 });
-// Support card (CONFIG.DONATE_LINKS; left out of the Google Play build).
+// Support card (CONFIG.DONATE_LINKS; left out of the store apps, which sell in-app purchases instead).
 // Plain links, so the Android app opens them in the phone's browser.
-$('support-card').hidden = CONFIG.PLAY_STORE_BUILD || !CONFIG.DONATE_LINKS.length;
+$('support-card').hidden = Purchases.sells || !CONFIG.DONATE_LINKS.length; // (not in a store app)
 for (const { label, url } of CONFIG.DONATE_LINKS) {
   const a = document.createElement('a');
   a.className = 'btn btn-soft';
@@ -2576,15 +2643,30 @@ $('btn-unlock').addEventListener('click', async () => {
 });
 
 $('btn-reset').addEventListener('click', async () => {
-  const ok = await confirmBox(tr('options.resetTitle'), tr('options.resetText'), tr('options.resetYes'));
+  // (once hints have been bought, Reset keeps free hints and rockets: they were paid for)
+  const bought = Store.get('hintsBought', false) === true;
+  const ok = await confirmBox(
+    tr('options.resetTitle'),
+    tr(bought ? 'options.resetTextBought' : 'options.resetText'),
+    tr('options.resetYes')
+  );
   if (!ok) return;
   const settings = Settings.all();
   const id = playerId();
   const tokens = Store.get('themeTokens');
+  const pack = Store.get('storePack', false); // (paid for: js/purchases.js)
+  const given = Store.get('purchasesGiven', null);
+  const wallet = Wallet.get();
   Store.clearAll();
   Store.set('settings', settings);
   Store.set('playerId', id); // the player ID survives a reset
   if (tokens) Store.set('themeTokens', tokens); // so do theme tokens and unlocked themes
+  if (pack) Store.set('storePack', true); // ...and anything bought
+  if (given) Store.set('purchasesGiven', given);
+  if (bought) {
+    Store.set('hintsBought', true);
+    Wallet.gift(wallet.freeHints, wallet.rockets);
+  }
   location.hash = '#/menu';
   location.reload();
 });

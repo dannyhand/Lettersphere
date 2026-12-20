@@ -80,6 +80,12 @@ goes away.
   black, still background), Neon. Token: 3 more Neons, Newspaper (a printed
   crossword grid), Blueprint (dashed outlines), Prism (each word its own
   colour), Winter Lights (snow on the squares, lights round the wheel).
+- In-app purchases in the store apps only (`js/purchases.js`,
+  `docs/in-app-purchases.md`): a Shop card on Themes & Perks with Unlock
+  everything (one-time, every token theme and perk) and two hint packs (500
+  free hints + 50 rockets, 1,500 + 150), and Restore purchases. The Google Play
+  .aab is built with them and without the donation links; the website and the
+  GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 89 earned at level milestones up to 2000 (`TOKEN_LEVELS`).
   28 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
@@ -93,7 +99,7 @@ goes away.
 ## Scores, stats and achievements
 
 - Scores page: every level 1–2000 with its online Top 25 and the player's own
-  rank; Today / This week / All time; device scores when offline; ↑ back to top.
+  rank (ranked by stars, then fewest hints, free ones too, then time); Today / This week / All time; device scores when offline; ↑ back to top.
 - Stars leaderboard: total stars on numbered levels, with each player's
   highest level, 25 at a time up to 500th, own place always shown.
 - Daily Scores: a page per year with each day's leaderboard and Play/Replay.
@@ -140,7 +146,8 @@ goes away.
 - Player name with a word filter (English + Spanish, leetspeak-aware, real
   names allowed, and the words removed from the dictionary), shown on the
   leaderboards.
-- Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors. Privacy page (`privacy/`).
+- Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors (not in the store
+  apps). Privacy page (`privacy/`).
 - How to play page (`how-to-play/`, website only): rules, tips and questions
   in plain HTML, for new players and search engines; linked from the Options
   footer and in the sitemap.
@@ -216,6 +223,4 @@ goes away.
   is written (`native/ios/`, Game Center) for a future iOS app; the Android one
   isn't yet (`docs/game-saves.md`).
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
-- Google Play release (separate .aab without donate links) with one in-app
-  purchase unlocking every theme and perk (`Unlocks.packOwned()`, not sold yet).
 - iOS (App Store) and desktop versions, bundled the same way as Android.

@@ -1,0 +1,186 @@
+// In-app purchases, in the store apps only: the Google Play build
+// (CONFIG.PLAY_STORE_BUILD) and an iOS app. The website and the APK on GitHub
+// sell nothing; they have the Support card's donation links instead.
+//
+// Three products (CONFIG.STORE_PRODUCTS has their ids and what they give):
+//   unlock_everything  bought once: every token theme and perk, now and later
+//                      (Unlocks.packOwned). Kept for good, in backups and
+//                      cloud saves, and through Reset; Restore purchases
+//                      brings it back on a new phone.
+//   hints_small        500 free hints and 50 rockets, buy as often as wanted
+//   hints_large        1,500 free hints and 150 rockets
+//
+// The stores are reached through cordova-plugin-purchase (installed by
+// .github/workflows/release.yml), which puts a global CdvPurchase in the app.
+// There's no server check of purchases: what the store says is bought is
+// given, then the purchase is marked finished (Google refunds one that isn't
+// finished within three days). Each purchase is given once: its transaction
+// id is noted first ('purchasesGiven'), so one the store sends again (the app
+// closed before finishing it) is only finished.
+// Setup in Google Play Console / App Store Connect: docs/in-app-purchases.md.
+
+import { CONFIG } from './config.js';
+import { Store } from './storage.js';
+import { Native } from './native.js';
+import { Wallet } from './progress.js';
+import { tr } from './i18n.js';
+
+const GIVEN = 'purchasesGiven'; // transaction ids already given (the newest 200)
+
+let ready = false;
+let busy = null; // the product id being bought
+const listeners = new Set();
+let lastError = '';
+
+/** The plugin's namespace, or null (website, APK on GitHub, or an app built without it). */
+function plugin() {
+  return window.CdvPurchase?.store ? window.CdvPurchase : null;
+}
+
+/** The store this app sells through, as the plugin names it. */
+function platform(P) {
+  return Native.platform === 'ios' ? P.Platform.APPLE_APPSTORE : P.Platform.GOOGLE_PLAY;
+}
+
+const changed = () => listeners.forEach((fn) => fn());
+
+/** Give what a product gives (once per transaction). */
+function give(id, txId) {
+  const given = Store.get(GIVEN, []);
+  if (txId && given.includes(txId)) return false;
+  const p = CONFIG.STORE_PRODUCTS[id];
+  if (!p) return false;
+  // noted first: if the app stops between the two, nothing is given twice
+  if (txId) Store.set(GIVEN, [...given, txId].slice(-200));
+  if (p.pack) Store.set('storePack', true);
+  else {
+    Wallet.gift(p.freeHints || 0, p.rockets || 0);
+    Store.set('hintsBought', true); // (Reset keeps the wallet from now on: js/app.js)
+  }
+  return true;
+}
+
+export const Purchases = {
+  /** Does this build sell anything (a store app)? */
+  get sells() {
+    return Native.isApp && (CONFIG.PLAY_STORE_BUILD || Native.platform === 'ios');
+  },
+
+  /** Ready to sell: the store answered and the products are known. */
+  get available() {
+    return this.sells && ready;
+  },
+
+  /** Is a purchase being made right now (its product id), so its button can wait? */
+  get busy() {
+    return busy;
+  },
+
+  /** The last error to show (cleared when read). */
+  takeError() {
+    const e = lastError;
+    lastError = '';
+    return e;
+  },
+
+  /** Called whenever prices, ownership or a purchase change (the Shop card redraws). */
+  onChange(fn) {
+    listeners.add(fn);
+  },
+
+  /** onGiven(id): something bought was just given (a toast says what). */
+  onGiven: null,
+
+  /** Connect to the store (once, at start). Quiet if there's nothing to connect to. */
+  async start() {
+    const P = plugin();
+    if (!this.sells || !P) return;
+    const store = P.store;
+    const where = platform(P);
+    store.register(
+      Object.entries(CONFIG.STORE_PRODUCTS).map(([id, p]) => ({
+        id,
+        type: p.pack ? P.ProductType.NON_CONSUMABLE : P.ProductType.CONSUMABLE,
+        platform: where,
+      }))
+    );
+    store.error((e) => {
+      // (the player closing the store's own payment sheet isn't an error)
+      if (e?.code !== P.ErrorCode?.PAYMENT_CANCELLED) lastError = e?.message || String(e);
+      busy = null;
+      changed();
+    });
+    store
+      .when()
+      .productUpdated(changed)
+      // a purchase the store approved (just now, or one not finished before)
+      .approved((tx) => {
+        for (const { id } of tx.products || []) {
+          if (give(id, tx.transactionId)) this.onGiven?.(id);
+        }
+        busy = null;
+        tx.finish();
+        changed();
+      })
+      // what the store says this account owns (at start, and after Restore)
+      .receiptUpdated(() => {
+        for (const [id, p] of Object.entries(CONFIG.STORE_PRODUCTS)) {
+          if (p.pack && store.owned(id) && !Store.get('storePack', false)) {
+            Store.set('storePack', true);
+            this.onGiven?.(id);
+          }
+        }
+        changed();
+      });
+    try {
+      await store.initialize([where]);
+      ready = true;
+    } catch (e) {
+      lastError = e?.message || String(e);
+    }
+    changed();
+  },
+
+  /** A product's price as the store shows it ("$1.49", "1,49 €"), or '' if it isn't known yet. */
+  price(id) {
+    const P = plugin();
+    if (!P || !ready) return '';
+    const p = P.store.get(id, platform(P));
+    return p?.pricing?.price || p?.getOffer?.()?.pricingPhases?.[0]?.price || '';
+  },
+
+  /** Is the one-time purchase (or another product) owned? */
+  owns(id) {
+    return CONFIG.STORE_PRODUCTS[id]?.pack ? Store.get('storePack', false) === true : false;
+  },
+
+  /** Buy a product: the store's own payment sheet opens. Resolves when it's answered. */
+  async buy(id) {
+    const P = plugin();
+    if (!P || !ready || busy) return;
+    const offer = P.store.get(id, platform(P))?.getOffer?.();
+    if (!offer) {
+      lastError = tr('shop.notAvailable');
+      changed();
+      return;
+    }
+    busy = id;
+    changed();
+    const err = await P.store.order(offer);
+    // (approved() above gives it; an error or a cancel lands here)
+    if (err) {
+      if (err.code !== P.ErrorCode?.PAYMENT_CANCELLED) lastError = err.message || String(err);
+      busy = null;
+      changed();
+    }
+  },
+
+  /** Ask the store again what this account owns (the one-time purchase on a new phone). */
+  async restore() {
+    const P = plugin();
+    if (!P || !ready) return;
+    const err = await P.store.restorePurchases();
+    if (err) lastError = err.message || String(err);
+    changed();
+  },
+};

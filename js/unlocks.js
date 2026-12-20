@@ -17,8 +17,8 @@
 // A perk's on/off switch is a setting (PERKS[id].setting), on once bought
 // (Theme Shuffle's is on unless turned off).
 //
-// The Google Play build will also sell everything at once as one in-app
-// purchase: packOwned() is where that will plug in.
+// The store apps also sell everything at once as one in-app purchase
+// (js/purchases.js): packOwned() is true once it's bought.
 //
 // Debug mode (CONFIG.DEBUG_CODE typed into the Player ID box in Options) adds
 // 1000 tokens for testing. What's bought in debug mode is kept apart and goes
@@ -147,9 +147,12 @@ export const Unlocks = {
     return 2;
   },
 
-  /** The Google Play in-app purchase (every theme and perk at once). Not sold yet. */
+  /**
+   * The in-app purchase that unlocks everything (js/purchases.js): every
+   * token theme and perk, including ones added later. Kept as 'storePack'.
+   */
   packOwned() {
-    return false;
+    return Store.get('storePack', false) === true;
   },
 
   /** Is debug mode on? */

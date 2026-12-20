@@ -39,7 +39,7 @@
 //
 // One score per player per level: the first time a level is beaten it's added,
 // and a later win replaces it only if it's better. Order: most stars, then
-// fastest, then fewest hints (then whoever got there first).
+// fewest hints (free ones too), then fastest (then whoever got there first).
 //
 // Player IDs never leave this script: the database keeps only a keyed hash of each
 // ID, and answers mark the asking player's own rows with "me": true instead of
@@ -153,7 +153,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 15;
+const SCHEMA_VERSION = 16;
 
 /**
  * The leaderboard database ($dir/leaderboard.sqlite, shared by every site on
@@ -305,7 +305,8 @@ function setUp(PDO $pdo): void
             ends INTEGER NOT NULL,
             PRIMARY KEY (period, level, player)
         );
-        CREATE INDEX IF NOT EXISTS period_rank ON period_scores (period, level, stars DESC, time_ms, hints, created, player);
+        DROP INDEX IF EXISTS period_rank; -- (v16: hints before time; made again below)
+        CREATE INDEX IF NOT EXISTS period_ranked ON period_scores (period, level, stars DESC, hints, time_ms, created, player);
         CREATE INDEX IF NOT EXISTS period_ends ON period_scores (ends);
         CREATE TABLE IF NOT EXISTS period_stars (
             period TEXT NOT NULL,
@@ -463,7 +464,8 @@ function setUp(PDO $pdo): void
     // just those rows, and a player's rank is a quick count, however many
     // players there are.
     $pdo->exec(
-        'CREATE INDEX IF NOT EXISTS scores_rank ON scores (level, stars DESC, time_ms, hints, created, player);
+        'DROP INDEX IF EXISTS scores_rank; -- (v16: hints before time)
+        CREATE INDEX IF NOT EXISTS scores_ranked ON scores (level, stars DESC, hints, time_ms, created, player);
         CREATE INDEX IF NOT EXISTS players_stars ON players (total_stars DESC, stars_at, player);
         CREATE INDEX IF NOT EXISTS hits_t ON hits (t);
         CREATE INDEX IF NOT EXISTS players_hidden ON players (player) WHERE hidden = 1;
@@ -483,12 +485,22 @@ function setUp(PDO $pdo): void
 // Hidden players (moderation) are left out of the boards and the counts.
 const NOT_HIDDEN = 'player NOT IN (SELECT player FROM players WHERE hidden = 1)';
 
-// Most stars, then fastest, then fewest hints, then whoever got there first
-// (same order as the scores_rank index).
-const ORDER = 's.stars DESC, s.time_ms, s.hints, s.created, s.player';
-// "Ahead of" a score in that order (:s/:t/:h/:c/:p = the score being ranked)
-const AHEAD = 'stars > :s OR (stars = :s AND (time_ms < :t OR (time_ms = :t AND (hints < :h
-               OR (hints = :h AND (created < :c OR (created = :c AND player < :p)))))))';
+// Most stars, then fewest hints (free ones included), then fastest, then
+// whoever got there first (same order as the scores_ranked index). Hints come
+// before time so free hints count: they cost no stars, and can be bought in
+// the store apps, but a level done with fewer of them ranks higher.
+const ORDER = 's.stars DESC, s.hints, s.time_ms, s.created, s.player';
+// "Ahead of" a score in that order (:s/:h/:t/:c/:p = the score being ranked)
+const AHEAD = 'stars > :s OR (stars = :s AND (hints < :h OR (hints = :h AND (time_ms < :t
+               OR (time_ms = :t AND (created < :c OR (created = :c AND player < :p)))))))';
+
+/** Is score a better than score b ([stars, hints, timeMs])? The same order as ORDER. */
+function betterScore(array $a, array $b): bool
+{
+    if ($a[0] !== $b[0]) return $a[0] > $b[0];
+    if ($a[1] !== $b[1]) return $a[1] < $b[1];
+    return $a[2] < $b[2];
+}
 
 // ---------- player names: same filter as js/name-filter.js ----------
 // (Works without the mbstring and intl PHP extensions; uses them if installed.)
@@ -1138,8 +1150,7 @@ function savePeriodScore(PDO $pdo, array $per, string $level, string $me, int $s
     $q->execute([$key, $level, $me]);
     $old = $q->fetch();
     $q->closeCursor();
-    $better = !$old || $stars > $old['stars'] || ($stars === (int) $old['stars']
-        && ($timeMs < $old['time_ms'] || ($timeMs === (int) $old['time_ms'] && $hints < $old['hints'])));
+    $better = !$old || betterScore([$stars, $hints, $timeMs], [(int) $old['stars'], (int) $old['hints'], (int) $old['time_ms']]);
     if (!$better) return;
     $pdo->prepare('INSERT OR REPLACE INTO period_scores (period, level, player, stars, time_ms, hints, bonus, created, ends)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -1330,8 +1341,8 @@ try {
                          stars = excluded.stars, time_ms = excluded.time_ms, hints = excluded.hints,
                          bonus = excluded.bonus, created = excluded.created, theme = excluded.theme
                        WHERE excluded.stars > scores.stars
-                          OR (excluded.stars = scores.stars AND (excluded.time_ms < scores.time_ms
-                              OR (excluded.time_ms = scores.time_ms AND excluded.hints < scores.hints)))')
+                          OR (excluded.stars = scores.stars AND (excluded.hints < scores.hints
+                              OR (excluded.hints = scores.hints AND excluded.time_ms < scores.time_ms)))')
             ->execute([$level, $me, $stars, $timeMs, $hints, $bonus, $now, $theme]);
         // Today and This week: the day and week it was played in, if they aren't over yet
         $pdo->prepare('DELETE FROM period_scores WHERE ends <= ?')->execute([$now]);

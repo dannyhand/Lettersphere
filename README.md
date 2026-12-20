@@ -358,8 +358,9 @@ the leaderboards as soon as it's saved (when online).
 
   28 themes + 14 for the perks = 42 tokens, so earning all of them leaves spares for now.
 
-- **Google Play**: an in-app purchase will unlock every theme and perk at once
-  (`Unlocks.packOwned()`, not sold yet).
+- **Store apps**: a Shop card sells Unlock everything ($1.49, every theme and
+  perk, `Unlocks.packOwned()`) and two hint packs ($0.99 and $1.99). Store
+  builds only (`js/purchases.js`); setup in `docs/in-app-purchases.md`.
 - **Debug mode**: type `CONFIG.DEBUG_CODE` (`8675309`) into the Player ID box in
   Options for 1000 test tokens; type it again to turn it off (whatever was
   unlocked in debug mode locks again).
@@ -562,10 +563,10 @@ best instead.
 - Each score also keeps the player's **color theme** as a two-digit code
   (`THEME_CODES` in `js/themes.js`), stored but never shown.
 - **Hints** on the leaderboard include free ones: they count when ranking
-  (after stars and time) but, as in the game, only paid hints cost stars.
+  (right after stars, before time) but, as in the game, only paid hints cost stars.
 - **One score per player per level.** It's added when the level is first beaten
-  and replaced only by a better result. Ranking: most stars, then fastest time,
-  then fewest hints.
+  and replaced only by a better result. Ranking: most stars, then fewest hints
+  (free hints count too), then fastest time.
 
 It's one PHP file, `api/leaderboard.php`, and an SQLite database. Indexes in
 ranking order keep it fast at any size: tested with 20,000 players and 7.7
@@ -639,6 +640,9 @@ Answers for Google Play's **Data safety** form:
   app functionality.
 - **App activity → Other actions** (gameplay: scores, times, progress):
   collected, not shared. Purpose: app functionality (leaderboard, cloud save).
+- **Financial info → Purchase history**: not collected by the game (Google
+  Play handles purchases; the game keeps what was bought on the device and in
+  cloud saves, as app functionality).
 - Nothing else: no location, contacts, device or advertising IDs, analytics or
   crash reports. (IP addresses are only used, hashed, to limit request floods.)
 
@@ -902,7 +906,8 @@ wheel). See the "Responsive layout" section at the end of `css/style.css`.
    matches `VERSION`, runs the level checker, then builds in parallel:
    - `Lettersphere-v0.2.5-web.zip` — everything the website needs
    - `Lettersphere-v0.2.5-android.apk` — signed Android app
-   - `Lettersphere-v0.2.5-android.aab` — signed bundle for Google Play
+   - `Lettersphere-v0.2.5-android.aab` — signed bundle for Google Play (the
+     Play build: in-app purchases, no donation links)
 4. The APK and web zip are attached to the GitHub Release for the tag. The
    `.aab` stays in the artifact on the Actions run page.
 5. Unzip the web zip into the server folder:
@@ -960,9 +965,9 @@ via kaikki.org. Common-word list for puzzle answers from SCOWL via the
 Lettersphere is free, with no ads. If you enjoy it, you can donate with
 [PayPal](https://paypal.me/dannyhand), [Cash App](https://cash.app/$dannyhandjr),
 [Ko-fi](https://ko-fi.com/dannyhand) or [GitHub Sponsors](https://github.com/sponsors/dannyhand).
-The Options page has the same links (`CONFIG.DONATE_LINKS`), on the website and in the Android app. A build
-for **Google Play** must leave them out (Play doesn't allow payment links outside its own billing): set
-`CONFIG.PLAY_STORE_BUILD` to `true` for that build.
+The Options page has the same links (`CONFIG.DONATE_LINKS`), on the website and in the Android app. The **Google Play**
+build leaves them out (Play doesn't allow payment links outside its own billing) and has the Shop instead:
+the release workflow builds the `.aab` with `CONFIG.PLAY_STORE_BUILD` set to `true`.
 
 ## License and name
 

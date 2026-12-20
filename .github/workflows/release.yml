@@ -147,6 +147,9 @@ jobs:
           npm i @capacitor/core@^8 @capacitor/android@^8 @capacitor/app@^8 \
                 @capacitor/filesystem@^8 @capacitor/share@^8 @capacitor/haptics@^8 \
                 @capacitor/local-notifications@^8
+          # in-app purchases (js/purchases.js): a Cordova plugin, which Capacitor
+          # runs as it is; it gives the game a global CdvPurchase (no bundler needed)
+          npm i cordova-plugin-purchase@^13
           npm i -D @capacitor/cli@^8
           npx cap init "Lettersphere" "us.dannyhand.lettersphere" --web-dir www
           # Daily Puzzle reminders (js/reminder.js): a white status-bar icon
@@ -263,9 +266,21 @@ jobs:
           sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" build.gradle
           grep -E 'versionCode|versionName' build.gradle
 
-      - name: Build unsigned APK and AAB
+      # Two builds from the same project. The APK (on the GitHub release) is
+      # the game as on the website: donation links, no shop. The AAB (for
+      # Google Play) is the Play build (CONFIG.PLAY_STORE_BUILD): in-app
+      # purchases instead of donation links, and updates from Play.
+      - name: Build unsigned APK (GitHub)
         working-directory: cap-build/android
-        run: ./gradlew assembleRelease bundleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Build unsigned AAB (Google Play)
+        working-directory: cap-build
+        run: |
+          sed -i 's/PLAY_STORE_BUILD: false/PLAY_STORE_BUILD: true/' www/js/config.js
+          grep -q 'PLAY_STORE_BUILD: true' www/js/config.js || { echo "::error::PLAY_STORE_BUILD not found in js/config.js"; exit 1; }
+          npx cap copy android
+          cd android && ./gradlew bundleRelease --no-daemon
 
       - name: Sign
         working-directory: cap-build/android/app/build/outputs
