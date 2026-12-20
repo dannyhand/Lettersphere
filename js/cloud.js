@@ -54,7 +54,8 @@ async function call(body) {
 }
 
 // ---- packing: gzip + base64 where the browser can, plain JSON where it can't ----
-async function pack(obj) {
+// (js/game-saves.js packs its saves the same way)
+export async function pack(obj) {
   const json = JSON.stringify(obj);
   if (typeof CompressionStream !== 'function') return { enc: 'json', data: json };
   const gz = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
@@ -65,7 +66,7 @@ async function pack(obj) {
 }
 
 /** A save's backup object from the server's form: plain JSON ('json'), or gzip in base64 ('gzip'). */
-async function unpack(enc, data) {
+export async function unpack(enc, data) {
   if (enc === 'json') return JSON.parse(data);
   if (typeof DecompressionStream !== 'function') throw new Error(tr('cloud.browserCant'));
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
@@ -76,19 +77,20 @@ async function unpack(enc, data) {
 }
 
 /** Levels + daily puzzles finished: a device with less than the online copy is "behind". */
-function progress() {
+export function progress() {
   return Scores.levelsDone() + Store.get('dailyDone', []).length;
 }
 
 /** What a save is, in short (sent with it, so another device can show "level 131 · 1,204 stars" before loading it). */
-function summary() {
+export function summary() {
   return {
     name: Store.get('playerName', '').trim() || 'Player',
     level: Number(Store.get('currentLevel', 1)) || 1,
     stars: Scores.totalStars(),
     levels: Scores.levelsDone(),
     dailies: Store.get('dailyDone', []).length,
-    device: Native.isApp ? 'Android app' : location.host, // (shown in the player's language: js/app.js describeSave)
+    // (shown in the player's language: js/app.js describeSave)
+    device: Native.isApp ? (Native.platform === 'ios' ? 'iOS app' : 'Android app') : location.host,
   };
 }
 

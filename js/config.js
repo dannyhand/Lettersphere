@@ -196,6 +196,7 @@ export const CONFIG = {
     dailyPuzzle: true, // js/daily.js — data/daily/daily.json
     onlineLeaderboard: true, // js/leaderboard.js + api/leaderboard.php on the server
     cloudSave: true, // js/cloud.js + api/cloud.php on the server
+    gameSaves: false, // js/game-saves.js — Google Play Games / Game Center saves; needs the app's GameSaves plugin (docs/game-saves.md)
   },
 
   WIKTIONARY_URL: (word) => `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#English`,

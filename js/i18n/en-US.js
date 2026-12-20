@@ -690,6 +690,7 @@ export default {
   'cloud.noSave': 'There’s no cloud save with that code.',
   'cloud.tooMany': 'Too many tries — wait a few minutes and try again.',
   'cloud.androidApp': 'Android app',
+  'cloud.iosApp': 'iOS app',
   // ---- Backups ----
   'backup.shareSheetFailed': "Couldn't open the share sheet",
   'backup.saved': 'Backup saved',

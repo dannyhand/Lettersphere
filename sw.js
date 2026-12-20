@@ -73,6 +73,7 @@ const SHELL = [
     'themes',
     'unlocks',
     'cloud',
+    'game-saves',
     'reminder',
     'shuffle',
     'achievements',
