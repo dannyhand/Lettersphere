@@ -82,6 +82,8 @@ const SHELL = [
   'data/levels/index.json',
   'solutions/',
   'solutions/solutions.js',
+  'solutions/words.html',
+  'solutions/words.js',
 ];
 // Nice to have offline, but a missing one mustn't stop the game being cached
 // (images live in img/, not icons/: Apache serves its own icons at /icons/).

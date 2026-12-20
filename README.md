@@ -416,6 +416,9 @@ the leaderboards as soon as it's saved (when online).
   arrow) without touching stars or progress; Play still continues from the
   first unbeaten level. The same button locks them again.
 - **/solutions/**: every level unlocked and shown solved. Not linked from the game.
+  Its **Answer words** page ranks words by how many puzzles they're an answer
+  in, with the share of puzzles, to find overused ones. The same list in the
+  terminal: `node tools/answer-words.mjs --help`.
 
 ## Dictionary
 
