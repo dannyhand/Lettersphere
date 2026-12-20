@@ -46,17 +46,19 @@ index.html            all screens (menu, play, scores, dictionary, options, name
 css/style.css         flat styling; colors come from CSS variables
 css/backgrounds.css   animations for the theme backgrounds
 css/backgrounds-extra.css   the same for the 14 unlockable themes
+css/themes-special.css      how the newer Special themes draw the squares and wheel
 js/
   app.js              screens/routing, menu, scores, dictionary, options
   game.js             a level in play: timer, hints, bonus words, saving progress
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 42 themes (24 unlocked with theme tokens)
+  themes.js           the 48 themes (28 unlocked with theme tokens)
   unlocks.js          theme tokens: earned by completing levels, spent on themes
   backgrounds.js      an animated geometric background for each theme (CSS + SVG)
   backgrounds-extra.js  backgrounds and win effects of the unlockable themes
-  backgrounds-more.js   ...and of the newest: Watercolor, Porcelain, Seaside, Notebook, Rainy Window, Lavender
+  backgrounds-more.js   ...and of Watercolor, Porcelain, Seaside, Notebook, Rainy Window, Lavender
+  backgrounds-special.js  ...and of the Special themes: Newspaper, Blueprint, Prism, Winter Lights, Night Red
   bg-kit.js           shared helpers for both background files
   levels.js           loads data/levels/
   motion.js           reduced motion (Options switch or the device setting)
@@ -302,12 +304,17 @@ the leaderboards as soon as it's saved (when online).
 - **Menu pills** under the title: total stars (opens Scores at the top with the
   Stars leaderboard open) and special
   tokens as left/earned (opens Themes & Perks).
-- **Themes**: 42 themes — 12 light, 12 semi-dark, 12 dark, and High
-  contrast, Monochrome, Neon, Neon Blue, Neon Orange and Neon Yellow — in
-  `js/themes.js`. 24 of them (marked `premium`, the last ones in each group)
-  are unlocked with **theme tokens**: All are original designs.
-  Each has its own background and win effect
-  (`js/backgrounds-extra.js`, the newest in `js/backgrounds-more.js`).
+- **Themes**: 48 themes — 12 light, 12 semi-dark, 12 dark and 12 special —
+  in `js/themes.js`. 28 of them (marked `premium`) are unlocked with **theme
+  tokens**. All are original designs. Each has its own background and win
+  effect (`js/backgrounds-extra.js`, `js/backgrounds-more.js`,
+  `js/backgrounds-special.js`).
+  The Special themes also change how the squares and wheel are drawn
+  (`css/themes-special.css`). Free: High contrast, Monochrome, **Color-safe**
+  (blue and orange, with patterns, for colour-blind players), **Night Red**
+  (dim red on black) and Neon. Token: three more Neons, **Newspaper** (a
+  printed crossword), **Blueprint**, **Prism** (each word its own colour) and
+  **Winter Lights**.
   New players start on Midnight
   
 - **Tokens** (`js/unlocks.js`): one for completing
@@ -332,8 +339,8 @@ the leaderboards as soon as it's saved (when online).
   - **Theme Shuffle** (free for everyone, on until turned off): a different
     token theme every two levels (Midnight for levels 1-2, then 3-4, 5-6...),
     locked or not, and a different one each day for Daily Puzzles; every player
-    gets the same theme on the same level. Under it, Light, Semi-dark, Dark and
-    Neon choose the pool (all at first). `js/shuffle.js`. Players who bought it got their 2 tokens back.
+    gets the same theme on the same level. Under it, Light, Semi-dark, Dark,
+    Neon and Special choose the pool (all at first). `js/shuffle.js`. Players who bought it got their 2 tokens back.
   - **Double Free Hints** (3): every free hint earned (from bonus points or a
     light-bulb word) counts twice.
   - **Streak Shield** (2): one missed day doesn't end the Daily Puzzle streak;
@@ -349,7 +356,7 @@ the leaderboards as soon as it's saved (when online).
     letters, the wheel and its lines, titles, the Play and hint buttons) on
     any theme, in that theme's own colours (`body.neon-everywhere`).
 
-  24 themes + 14 for the perks = 38 tokens, so earning all of them leaves spares for now.
+  28 themes + 14 for the perks = 42 tokens, so earning all of them leaves spares for now.
 
 - **Google Play**: an in-app purchase will unlock every theme and perk at once
   (`Unlocks.packOwned()`, not sold yet).

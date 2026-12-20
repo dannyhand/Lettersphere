@@ -662,6 +662,7 @@ svg {
 }
 .preview.good {
   background: var(--cell-filled);
+  color: var(--cell-text); /* (the found squares' colours: Newspaper's are ink on paper) */
   animation: rise 0.42s ease forwards;
 }
 @keyframes rise {

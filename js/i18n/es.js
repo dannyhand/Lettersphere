@@ -642,6 +642,7 @@ export default {
   'shuffle.group.semi': 'Semioscuros',
   'shuffle.group.dark': 'Oscuros',
   'shuffle.group.neon': 'Neón',
+  'shuffle.group.special': 'Especiales',
   // ---- Fichas especiales ----
   'tokens.allEarned': 'Todas ganadas',
   'tokens.next': '{n} (meta: {at})',
@@ -833,6 +834,12 @@ export default {
   'theme.neon-blue': 'Neón azul',
   'theme.neon-orange': 'Neón naranja',
   'theme.neon-yellow': 'Neón amarillo',
+  'theme.color-safe': 'Colores seguros',
+  'theme.night-red': 'Rojo nocturno',
+  'theme.newspaper': 'Periódico',
+  'theme.blueprint': 'Plano',
+  'theme.prism': 'Prisma',
+  'theme.winter-lights': 'Luces de invierno',
   // ---- Ventajas ----
   'perk.themeShuffle': 'Temas al azar',
   'perk.themeShuffle.about':

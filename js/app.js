@@ -2276,7 +2276,7 @@ function renderTokens() {
         if (!ok || !Unlocks.buyPerk(id)) return;
         applyPerks();
         if (id === 'themeShuffle') {
-          Shuffle.resetGroups(); // all four groups to start with
+          Shuffle.resetGroups(); // every group to start with
           refreshTheme();
           renderThemes();
         } else renderTokens();
@@ -2288,7 +2288,7 @@ function renderTokens() {
   }
 }
 
-/** Theme Shuffle's groups (Light, Semi-dark, Dark, Neon): which themes it picks from. */
+/** Theme Shuffle's groups (Light, Semi-dark, Dark, Neon, Special): which themes it picks from. */
 function shuffleGroups() {
   const box = document.createElement('div');
   box.className = 'shuffle-groups';
@@ -2310,7 +2310,7 @@ function shuffleGroups() {
           return;
         }
         Unlocks.setPerk('themeShuffle', false);
-        Shuffle.resetGroups(); // all four groups again when it's turned back on
+        Shuffle.resetGroups(); // every group again when it's turned back on
         toast(tr('shuffle.turnedOff'));
       }
       refreshTheme();

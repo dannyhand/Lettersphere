@@ -2,7 +2,8 @@
 //
 // Each theme gets its own geometric design, drawn into <div id="bg"> (fixed,
 // behind everything). Colours come from the theme's CSS variables, so a design
-// always matches its theme. High contrast and Monochrome have none.
+// always matches its theme. High contrast, Monochrome and Color-safe have
+// none (they're for seeing the game clearly).
 //
 // Performance: everything that moves is its own element animated with
 // `transform` / `opacity` only (see css/backgrounds.css), which phones can do
@@ -12,7 +13,8 @@
 //
 // Giving a theme a background (its id as in js/themes.js):
 //   1. a design: a function in DESIGNS below (or EXTRA_DESIGNS in
-//      js/backgrounds-extra.js, MORE_DESIGNS in js/backgrounds-more.js) that
+//      js/backgrounds-extra.js, MORE_DESIGNS in js/backgrounds-more.js,
+//      SPECIAL_DESIGNS in js/backgrounds-special.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in SEEDS (or EXTRA_SEEDS): any number, fixed for good
@@ -28,6 +30,7 @@ import { seeded, fx, tint, el, timing, litWave, rings } from './bg-kit.js';
 import { Motion } from './motion.js';
 import { EXTRA_DESIGNS, EXTRA_WINS, EXTRA_SEEDS } from './backgrounds-extra.js';
 import { MORE_DESIGNS, MORE_WINS } from './backgrounds-more.js';
+import { SPECIAL_DESIGNS, SPECIAL_WINS, SPECIAL_SEEDS } from './backgrounds-special.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -539,8 +542,8 @@ const SEEDS = {
 const WIN_MS = 4000;
 
 // The extra (token-unlocked) themes' designs live in js/backgrounds-extra.js.
-Object.assign(DESIGNS, EXTRA_DESIGNS, MORE_DESIGNS);
-Object.assign(SEEDS, EXTRA_SEEDS);
+Object.assign(DESIGNS, EXTRA_DESIGNS, MORE_DESIGNS, SPECIAL_DESIGNS);
+Object.assign(SEEDS, EXTRA_SEEDS, SPECIAL_SEEDS);
 
 const WINS = {
   // light rays fanning down from the top, slowly turning
@@ -697,6 +700,7 @@ const WINS = {
 
   ...EXTRA_WINS,
   ...MORE_WINS,
+  ...SPECIAL_WINS,
 };
 
 let winRun = null;
@@ -745,6 +749,11 @@ const PIXEL_DESIGNS = new Set([
   'notebook',
   'rainy-window',
   'lavender',
+  'night-red',
+  'newspaper',
+  'blueprint',
+  'prism',
+  'winter-lights',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

@@ -1,5 +1,9 @@
-// The themes, grouped light / semi-dark / dark. Add a theme by adding an
-// entry here — Themes & Perks builds its picker from this list, grouped by `mode`.
+// The themes, grouped light / semi-dark / dark / special. Add a theme by adding
+// an entry here — Themes & Perks builds its picker from this list, grouped by
+// `mode`, in this order. A new theme also needs: its name (theme.<id>) in
+// js/i18n/, a code in THEME_CODES below, and usually a background
+// (js/backgrounds.js explains how). The Special themes also change how the
+// squares and wheel are drawn: css/themes-special.css.
 //
 // Each var becomes a CSS custom property (--bg, --surface, ...):
 //   bg          page background            surface     cards, wheel, buttons
@@ -541,6 +545,41 @@ export const THEMES = [
     shadow: '0, 0, 0',
     scheme: 'light',
   }),
+  // For colour-blind players: blue and orange (told apart with every kind of
+  // colour blindness), and found / hinted / empty squares that also differ by
+  // pattern (css/themes-special.css). No background, to keep it clear.
+  theme('color-safe', 'Color-safe', 'special', {
+    bg: '#f7f7f2',
+    surface: '#ffffff',
+    surface2: '#d9dbe0',
+    text: '#111418',
+    muted: '#51586a',
+    accent: '#0072b2',
+    accentText: '#ffffff',
+    accent2: '#e69f00',
+    cellEmpty: '#ffffff',
+    shadow: '17, 20, 24',
+    scheme: 'light',
+  }),
+  // For playing in the dark: dim red on black, which is easy on eyes used to
+  // the dark and doesn't light up the room. Its background (a moon and a few
+  // stars) never moves.
+  theme('night-red', 'Night Red', 'special', {
+    bg: '#000000',
+    surface: '#120100',
+    surface2: '#2c0603',
+    text: '#e8443a',
+    muted: '#c23b31',
+    accent: '#d63a30',
+    accentText: '#000000',
+    accent2: '#ff5c33',
+    cellEmpty: '#200401',
+    // found squares: a dark fill with a bright letter (a bright fill would light up the room)
+    cellFilled: '#5c110c',
+    cellText: '#ff7a6b',
+    wheelBg: '#0d0100',
+    scheme: 'dark',
+  }),
   // 80s synthwave / Outrun: deep purple, hot pink and electric cyan, with glow
   // (see [data-theme='neon'] in css/style.css).
   theme('neon', 'Neon', 'special', {
@@ -599,6 +638,74 @@ export const THEMES = [
     cellEmpty: '#262409',
     wheelBg: '#161403',
   }),
+  // The crossword in the daily paper: newsprint, black ink, a ruled grid with
+  // black squares, serif letters and red pen for hints.
+  theme('newspaper', 'Newspaper', 'special', {
+    premium: true,
+    bg: '#e9e5d9',
+    surface: '#f4f1e7',
+    surface2: '#d3cebf',
+    text: '#1c1b19',
+    muted: '#5f5b52',
+    accent: '#1c1b19',
+    accentText: '#f7f5ee',
+    accent2: '#b3261e',
+    cellEmpty: '#fbfaf5',
+    cellFilled: '#fbfaf5',
+    cellText: '#1c1b19',
+    wheelBg: '#fbfaf5',
+    shadow: '40, 36, 28',
+    scheme: 'light',
+  }),
+  // A technical drawing: white lines on blueprint blue. Empty squares are
+  // dashed outlines that turn solid when found.
+  theme('blueprint', 'Blueprint', 'special', {
+    premium: true,
+    bg: '#173f8a',
+    surface: '#1d4a9c',
+    surface2: '#2b5cb3',
+    text: '#eef5ff',
+    muted: '#a9c3ea',
+    accent: '#f4f8ff',
+    accentText: '#173f8a',
+    accent2: '#ffd84a',
+    cellEmpty: '#1b4692',
+    wheelBg: '#1a4490',
+    shadow: '6, 20, 52',
+    scheme: 'dark',
+  }),
+  // A white room with rainbows thrown across it by hanging crystals. Every
+  // word found gets its own colour (css/themes-special.css).
+  theme('prism', 'Prism', 'special', {
+    premium: true,
+    bg: '#f8f8fb',
+    surface: '#ffffff',
+    surface2: '#e4e6ef',
+    text: '#1b1d2a',
+    muted: '#666b82',
+    accent: '#5a45d6',
+    accentText: '#ffffff',
+    accent2: '#ff9f1c',
+    cellEmpty: '#e7e9f2',
+    shadow: '40, 44, 80',
+    scheme: 'light',
+  }),
+  // A snowy evening with strings of coloured lights. Snow settles on the
+  // squares and the wheel has its own string of lights.
+  theme('winter-lights', 'Winter Lights', 'special', {
+    premium: true,
+    bg: '#14233f',
+    surface: '#1d3155',
+    surface2: '#2b4570',
+    text: '#f2f7ff',
+    muted: '#a3b7d6',
+    accent: '#8fd0ff',
+    accentText: '#0c1a30',
+    accent2: '#ffcf5a',
+    cellEmpty: '#243a60',
+    wheelBg: '#1a2c4e',
+    scheme: 'dark',
+  }),
 ];
 
 /** The themes unlocked with theme tokens (see js/unlocks.js). */
@@ -649,6 +756,12 @@ const THEME_CODES = {
   notebook: '40',
   'rainy-window': '41',
   lavender: '42',
+  'color-safe': '43',
+  'night-red': '44',
+  newspaper: '45',
+  blueprint: '46',
+  prism: '47',
+  'winter-lights': '48',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
