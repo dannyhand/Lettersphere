@@ -713,6 +713,7 @@ export default {
   'cloud.noSave': 'No hay ningún guardado en la nube con ese código.',
   'cloud.tooMany': 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
   'cloud.androidApp': 'app de Android',
+  'cloud.iosApp': 'app de iOS',
   // ---- Copias de seguridad ----
   'backup.shareSheetFailed': 'No se pudo abrir el menú para compartir',
   'backup.saved': 'Copia de seguridad guardada',

@@ -595,6 +595,9 @@ settings), on by default.
   this device's**.
 - **Off** asks first, deletes the online copy and stops saving. Turning it back
   on makes a new code.
+- **Later, in the apps:** saves through Google Play Games / Game Center, so a
+  new phone on the same account finds the progress without a code. The game's
+  side is ready and off; see `docs/game-saves.md`.
 - **Private:** the code is 12 random characters (60 bits). The server stores
   only a keyed hash of it, so a copy of the database can't be used to find or
   load anyone's save; loading is limited to 20 tries per address per 10

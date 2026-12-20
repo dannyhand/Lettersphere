@@ -70,6 +70,7 @@ import { isNameBlocked } from './name-filter.js';
 import { Background } from './backgrounds.js';
 import { Motion } from './motion.js';
 import { Cloud } from './cloud.js';
+import { GameSaves } from './game-saves.js';
 import { Reminder } from './reminder.js';
 import { Achievements, ACHIEVEMENTS } from './achievements.js';
 import { helpHtml } from './help.js';
@@ -2756,8 +2757,13 @@ function describeSave(sum, saved) {
   if (sum.level) bits.push(tr('stats.levelN', { n: sum.level }));
   if (Number.isInteger(sum.stars)) bits.push(countOf('count.star', sum.stars));
   if (sum.dailies) bits.push(countOf('count.dailyPuzzle', sum.dailies));
-  // (saved from the app: "Android app", in this player's language)
-  const device = sum.device === 'Android app' ? tr('cloud.androidApp') : sum.device;
+  // (saved from an app: "Android app" / "iOS app", in this player's language)
+  const device =
+    sum.device === 'Android app'
+      ? tr('cloud.androidApp')
+      : sum.device === 'iOS app'
+        ? tr('cloud.iosApp')
+        : sum.device;
   return `${bits.join(' · ')} · ${tr('cloud.savedAgo', { ago: ago(saved) })}${device ? ` (${device})` : ''}`;
 }
 /**
@@ -2832,6 +2838,29 @@ $('btn-cloud-copy').addEventListener('click', async () => {
     getSelection().selectAllChildren($('cloud-code'));
   }
 });
+/**
+ * In the app, with Google Play Games / Game Center saves (js/game-saves.js):
+ * start them, and if the account's save has more progress than this device
+ * (a new phone, say), offer to load it, worded like loading a cloud save.
+ * Does nothing until CONFIG.FEATURES.gameSaves is on and the plugin exists.
+ */
+async function offerGameSave() {
+  await GameSaves.start();
+  const found = await GameSaves.offer();
+  if (!found) return;
+  const ok = await confirmBox(
+    tr('cloud.loadTitle'),
+    tr('cloud.loadText', { save: describeSave(found.summary, found.saved) }),
+    tr('cloud.loadYes')
+  );
+  if (!ok) {
+    GameSaves.keepThisDevice(found);
+    return;
+  }
+  GameSaves.use(found);
+  location.reload();
+}
+
 /** Load the online save for `code` after asking; the page reloads with it. */
 async function loadCloud(code) {
   let found;
@@ -2943,6 +2972,7 @@ if (!('theme' in Store.get('settings', {}))) {
   Settings.set('theme', played ? 'daylight' : 'midnight');
 }
 Cloud.start(); // saves progress online after changes (Options → Cloud save)
+offerGameSave(); // the app: Google Play Games / Game Center saves (off until its plugin exists)
 Reminder.start((day) => playDaily(day)); // Android: Daily Puzzle reminders
 const shuffleBack = Unlocks.freeShuffle(); // Theme Shuffle is free now: its tokens come back (once)
 // Tokens for levels completed before theme tokens existed (or on another

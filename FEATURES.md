@@ -198,6 +198,10 @@ goes away.
 
 ## Waiting or planned (not built yet)
 
+- Saves through Google Play Games (Android) and Game Center (iOS): a phone on
+  the same account finds the progress with no code. The game's side is ready
+  and off (`js/game-saves.js`, `CONFIG.FEATURES.gameSaves`); it needs the
+  app's `GameSaves` plugin (`docs/game-saves.md`).
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - Google Play release (separate .aab without donate links) with one in-app
   purchase unlocking every theme and perk (`Unlocks.packOwned()`, not sold yet).
