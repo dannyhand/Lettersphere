@@ -865,8 +865,10 @@ body.bg-on .screen:not([data-screen='play'])::before {
 body.bg-on .screen[data-screen='menu']::before {
   display: none;
 }
-/* a letter wheel you can see the background through */
-body.bg-on .wheel {
+/* a letter wheel you can see the background through (and toasts, which
+   look like it: style.css .toast) */
+body.bg-on .wheel,
+body.bg-on .toast {
   background: color-mix(in srgb, var(--wheel-bg) 72%, transparent);
 }
 
