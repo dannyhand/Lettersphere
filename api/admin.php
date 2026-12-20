@@ -98,6 +98,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex');
+header('X-Frame-Options: DENY');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') fail(405, 'Use POST.');
 // Only the moderation page on this same site: it sends this header, which
@@ -195,12 +196,6 @@ function findPlayer(PDO $pdo, $ref): array
     return $r;
 }
 
-/** Characters (not bytes) in a UTF-8 string, without needing mbstring. */
-function chars(string $s): int
-{
-    return (int) preg_match_all('/./su', $s);
-}
-
 /** A list's paging offset from the request (0 if missing or silly). */
 function offset($v): int
 {
@@ -218,20 +213,34 @@ try {
     // Sign in: check the password (with the lockout for wrong ones) and set the cookie.
     if ($action === 'login') {
         if ($hash === '') fail(503, 'No password set yet: see the top of api/admin.php.');
-        $ip = hashOf('admin-ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), $secret);
+        $ip = hashOf('admin-ip:' . clientAddress(), $secret);
+        // The try is counted first, in one write transaction, and only then
+        // is the password checked (which takes a while): tries sent at the
+        // same moment queue up here, so they can't all slip under the limit,
+        // and none fails with "database is locked". A right password takes
+        // its own try off again.
+        $pdo->exec('BEGIN IMMEDIATE');
         $pdo->prepare('DELETE FROM admin_hits WHERE t < ?')->execute([$now - LOGIN_WINDOW]);
         $mine = $pdo->prepare('SELECT COUNT(*) FROM admin_hits WHERE ip = ?');
         $mine->execute([$ip]);
-        $all = (int) $pdo->query('SELECT COUNT(*) FROM admin_hits')->fetchColumn();
-        if ((int) $mine->fetchColumn() >= LOGIN_TRIES || $all >= LOGIN_TRIES_ALL) {
+        $tries = (int) $mine->fetchColumn();
+        $mine->closeCursor();
+        $q = $pdo->query('SELECT COUNT(*) FROM admin_hits');
+        $all = (int) $q->fetchColumn();
+        $q->closeCursor();
+        if ($tries >= LOGIN_TRIES || $all >= LOGIN_TRIES_ALL) {
+            $pdo->exec('ROLLBACK');
             fail(429, 'Too many wrong passwords. Try again in 15 minutes.');
         }
+        $pdo->prepare('INSERT INTO admin_hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
+        $try = (int) $pdo->lastInsertId();
+        $pdo->exec('COMMIT');
         $pw = $in['password'] ?? '';
         if (!is_string($pw) || !password_verify($pw, $hash)) {
-            $pdo->prepare('INSERT INTO admin_hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
             usleep(500000); // a little slower to guess
             fail(401, 'Wrong password.');
         }
+        $pdo->prepare('DELETE FROM admin_hits WHERE rowid = ?')->execute([$try]);
         $until = $now + ADMIN_HOURS * 3600;
         setTicket(ticket($until, $secret, $hash), $until);
         logAction($pdo, 'sign in', null, null);
@@ -531,7 +540,7 @@ try {
         $text = plainText(is_string($in['text'] ?? null) ? $in['text'] : '');
         if (!in_array($pos, DEF_POS, true)) fail(400, 'Pick a part of speech.');
         if ($text === '') fail(400, 'Type the meaning.');
-        if (mb_strlen($text) > DEF_LEN) fail(400, 'The meaning can be ' . DEF_LEN . ' characters at most.');
+        if (chars($text) > DEF_LEN) fail(400, 'The meaning can be ' . DEF_LEN . ' characters at most.');
         $save->execute([json_encode(["$pos|$text"], JSON_UNESCAPED_UNICODE), 'moderator', '', $w]);
         logAction($pdo, 'define word', null, null, "$w: $text");
         reply(200, ['ok' => true]);
@@ -554,7 +563,7 @@ try {
         foreach ($words as $w) {
             $w = is_string($w) ? strtolower(trim($w)) : '';
             if (!preg_match('/^[a-z]{' . WORD_MIN . ',' . WORD_MAX . '}$/', $w)) {
-                if ($w !== '' && count($invalid) < 50 && !in_array($w, $invalid, true)) $invalid[] = mb_substr($w, 0, 20);
+                if ($w !== '' && count($invalid) < 50 && !in_array($w, $invalid, true)) $invalid[] = firstChars($w, 20);
                 continue;
             }
             if (isset($have[$change][$w])) { // (on the list already, or twice in one file)
