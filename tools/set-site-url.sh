@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Point a copy of Lettersphere at a different web address.
+# Point a copy of Lettersphere's share link at a different web address.
 #
-# A few lines need the game's full address: the link-preview tags and canonical
-# link in index.html, and the link added to shared results (SITE in js/app.js).
-# Everything else (offline cache, app manifest, data files) is relative and
-# works from any folder or domain.
+# The link added to shared results (SITE in js/app.js) is the one line that
+# needs the game's full address. Everything else (offline cache, app manifest,
+# data files) is relative and works from any folder or domain.
+#
+# The canonical link and link-preview tags in index.html always name the main
+# address, https://lettersphere.net/, whichever copy serves them, so search
+# engines list the game once and shared links show the same preview. This
+# script leaves them alone; if the main address ever changes, edit them by hand
+# (and robots.txt, sitemap.xml and privacy/index.html).
 #
 # Usage, from the folder that holds index.html:
 #   bash set-site-url.sh                          -> https://lettersphere.net/
@@ -25,7 +30,7 @@ if [[ ! "$NEW" =~ ^https?://[^[:space:]\|]+/$ ]]; then
 fi
 
 cd "$DIR"
-FILES=(index.html js/app.js)
+FILES=(js/app.js)
 for f in "${FILES[@]}"; do
   if [[ ! -f "$f" ]]; then
     echo "Can't find $f here ($(pwd)). Run this in the Lettersphere folder, or pass the folder as the 2nd argument." >&2
@@ -57,7 +62,9 @@ for f in "${FILES[@]}"; do
   total=$((total + n))
 done
 
-left=$(grep -l -- "$OLD" "${FILES[@]}" || true)
+# (Skipped when the new address contains the old one, e.g. adding /beta/.)
+left=""
+[[ "$NEW" == *"$OLD"* ]] || left=$(grep -l -- "$OLD" "${FILES[@]}" || true)
 if [[ -n "$left" ]]; then
   echo "Some lines still have the old address in: $left" >&2
   exit 1

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages search engines should list. Everything else is either the game
+     itself (one page) or kept out of search on purpose (solutions, admin, beta). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://lettersphere.net/</loc></url>
+  <url><loc>https://lettersphere.net/privacy/</loc></url>
+</urlset>

@@ -9,7 +9,8 @@
 // puzzle words aren't (they're the game, not its text).
 export default {
   // ---- Used in several places ----
-  'page.title': 'Lettersphere — swipe-the-letters crossword game',
+  // the page title search engines show (keep it as in index.html's <title>)
+  'page.title': 'Lettersphere: Free Online Word Puzzle & Crossword Game',
   'common.help': 'Help',
   'common.level1': 'Level 1',
   'common.playerName': 'Player Name',

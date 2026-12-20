@@ -176,6 +176,9 @@ goes away.
 
 - Website as an installable PWA that works offline, with link previews
   (`sw.js`, `manifest.webmanifest`).
+- Search: every copy names lettersphere.net as the original (canonical link);
+  structured data, `robots.txt` and `sitemap.xml`; the beta, solutions and
+  moderation pages are kept out of search.
 - Android app (Capacitor 8) with everything bundled, Back button handling and
   status bar colours (`js/native.js`).
 - Release workflow: tagged releases build the web zip, APK and AAB, after

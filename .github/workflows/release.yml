@@ -80,7 +80,7 @@ jobs:
           STAGE="$RUNNER_TEMP/site"
           mkdir -p "$STAGE" out
           # Only what the server needs: no tools/, docs/, .github/ or dev files.
-          cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE \
+          cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE robots.txt sitemap.xml \
                 css js data img audio solutions privacy api admin "$STAGE/"
           (cd "$STAGE" && zip -r -9 -q -X "$GITHUB_WORKSPACE/out/$ZIPNAME" .)
           unzip -l "out/$ZIPNAME" | tail -1
@@ -136,6 +136,7 @@ jobs:
             --exclude '.*' --exclude 'cap-build' --exclude 'node_modules' \
             --exclude 'tools' --exclude 'docs' --exclude 'solutions' \
             --exclude 'sw.js' --exclude 'README.md' --exclude 'LICENSE' --exclude 'api' --exclude 'admin' \
+            --exclude 'robots.txt' --exclude 'sitemap.xml' \
             ./ cap-build/www/
           du -sh cap-build/www
 
