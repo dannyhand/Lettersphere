@@ -71,13 +71,20 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 42 themes (light, semi-dark, dark, High contrast, Monochrome, 4 Neon), each
-  with its own animated geometric background and win effect (`js/themes.js`,
-  `js/backgrounds*.js`). Locked themes can be tried before unlocking.
+- 48 themes: 12 each of light, semi-dark, dark and special, each with its own
+  animated background and win effect (`js/themes.js`, `js/backgrounds*.js`).
+  Locked themes can be tried before unlocking.
+- Special themes also change how the squares and wheel look
+  (`css/themes-special.css`). Free: High contrast, Monochrome, Color-safe
+  (blue/orange plus patterns, for colour-blind players), Night Red (dim red on
+  black, still background), Neon. Token: 3 more Neons, Newspaper (a printed
+  crossword grid), Blueprint (dashed outlines), Prism (each word its own
+  colour), Winter Lights (snow on the squares, lights round the wheel).
 - Special tokens: 89 earned at level milestones up to 2000 (`TOKEN_LEVELS`).
-  24 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  28 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
-  token theme every 2 levels and each day, with group filters), Double Free
+  token theme every 2 levels and each day, with group filters: Light,
+  Semi-dark, Dark, Neon, Special), Double Free
   Hints, Streak Shield, Lucky Bulbs, Mega Rockets, Bonus Word Finder, Golden
   Letters, Neon Everywhere.
 - Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).

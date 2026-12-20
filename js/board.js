@@ -110,7 +110,13 @@ export class Board {
 
   /** Show word `wi`'s letters, one after another (45 ms apart) when animated. */
   showWord(wi, animate = true) {
-    Board.cellsOf(this.level.words[wi]).forEach((key, i) => this.show(key, 'word', i * 45, animate));
+    Board.cellsOf(this.level.words[wi]).forEach((key, i) => {
+      // Which word found the square first (0-7, going round): the Prism theme
+      // gives each word its own colour with it (css/themes-special.css).
+      const el = this.cells.get(key)?.el;
+      if (el && !el.dataset.w) el.dataset.w = wi % 8;
+      this.show(key, 'word', i * 45, animate);
+    });
   }
 
   /** Show every word at once (solutions page). */

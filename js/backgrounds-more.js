@@ -15,29 +15,7 @@
 // bottom (MORE_DESIGNS, MORE_WINS) and joined to the rest in js/backgrounds.js,
 // which explains both and how a win plays.
 
-import { fx, el, seeded } from './bg-kit.js';
-
-// random helpers: a number between a and b; degrees for CSS; one of a list
-const between = (r, a, b) => a + r() * (b - a);
-const deg = (d) => `${fx(d)}deg`;
-const pick = (r, list) => list[Math.floor(r() * list.length)];
-
-/** A full-screen SVG drawn in screen pixels. */
-const screen = (inner, cls = 'bg-full') => `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
-
-/** Some spots around the edges of the screen, away from the crossword in the middle. */
-function edgeSpots(r, W, H, n, size) {
-  const spots = [];
-  for (let tries = 0; spots.length < n && tries < n * 60; tries++) {
-    const x = between(r, size * 0.6, W - size * 0.6);
-    const y = between(r, size * 0.6, H - size * 0.6);
-    const edge = x < W * 0.2 || x > W * 0.8 || y < H * 0.13 || y > H * 0.86;
-    if (!edge) continue;
-    if (spots.some((s) => Math.hypot(s.x - x, s.y - y) < size * 1.25)) continue;
-    spots.push({ x, y });
-  }
-  return spots;
-}
+import { fx, el, seeded, between, deg, pick, screen, edgeSpots } from './bg-kit.js';
 
 // ======================================================================
 // Notebook

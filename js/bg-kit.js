@@ -1,5 +1,6 @@
-// Shared pieces for the animated backgrounds (js/backgrounds.js and
-// js/backgrounds-extra.js, js/backgrounds-more.js): seeded randomness, element builders and the
+// Shared pieces for the animated backgrounds (js/backgrounds.js,
+// js/backgrounds-extra.js, js/backgrounds-more.js and
+// js/backgrounds-special.js): seeded randomness, element builders and the
 // win-effect helpers.
 
 /**
@@ -71,4 +72,28 @@ export function rings(list) {
     )
     .join('');
   return `<svg class="bg-full bg-rings">${circles}</svg>`;
+}
+
+// random helpers (r: a seeded generator): a number between a and b; degrees
+// for CSS; one of a list
+export const between = (r, a, b) => a + r() * (b - a);
+export const deg = (d) => `${fx(d)}deg`;
+export const pick = (r, list) => list[Math.floor(r() * list.length)];
+
+/** A full-screen SVG drawn in screen pixels. */
+export const screen = (inner, cls = 'bg-full') =>
+  `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
+
+/** Some spots around the edges of the screen, away from the crossword in the middle. */
+export function edgeSpots(r, W, H, n, size) {
+  const spots = [];
+  for (let tries = 0; spots.length < n && tries < n * 60; tries++) {
+    const x = between(r, size * 0.6, W - size * 0.6);
+    const y = between(r, size * 0.6, H - size * 0.6);
+    const edge = x < W * 0.2 || x > W * 0.8 || y < H * 0.13 || y > H * 0.86;
+    if (!edge) continue;
+    if (spots.some((s) => Math.hypot(s.x - x, s.y - y) < size * 1.25)) continue;
+    spots.push({ x, y });
+  }
+  return spots;
 }

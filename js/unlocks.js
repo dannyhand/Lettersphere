@@ -4,7 +4,7 @@
 // 5, 10, 15, 20, ... 2000: 89 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each (Theme Shuffle is free for everyone)
-// 24 themes + 12 for the perks = 36 tokens, so earning all leaves spares.
+// 28 themes + 14 for the perks = 42 tokens, so earning all leaves spares.
 //
 // Saved under 'themeTokens' (its name from before perks) as
 //   { earned, unlocked: [theme ids], perks: [perk ids], free: [theme ids], vouchers: n }

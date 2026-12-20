@@ -11,9 +11,11 @@
 // - Daily Puzzles get a theme per day the same way (in their own order).
 // - The pool: the themes that cost a token (`premium` in js/themes.js),
 //   unlocked or not (bought or given by an event), from the groups picked
-//   under the perk (Light, Semi-dark, Dark, Neon; all four at first). Free
-//   themes are left out: the perk is there to show off the others. Every group
-//   has token themes; High contrast and Monochrome are never in it.
+//   under the perk (Light, Semi-dark, Dark, Neon, Special; all five at
+//   first). Free themes are left out: the perk is there to show off the
+//   others. Every group has token themes. Special is the Special section's
+//   token themes that aren't neon (Newspaper, Blueprint...); its free themes
+//   (High contrast, Monochrome, Color-safe, Night Red) are never in it.
 //
 // The theme the player chose themselves (Settings 'theme') is left alone, so
 // turning the perk off goes back to it; choosing a theme turns the perk off.
@@ -26,7 +28,7 @@ import { Unlocks } from './unlocks.js';
 import { tr } from './i18n.js';
 
 // (labels: shuffle.group.<id> in js/i18n/en-US.js)
-export const SHUFFLE_GROUPS = ['light', 'semi', 'dark', 'neon'].map((id) => ({
+export const SHUFFLE_GROUPS = ['light', 'semi', 'dark', 'neon', 'special'].map((id) => ({
   id,
   get label() {
     return tr(`shuffle.group.${id}`);
@@ -38,7 +40,7 @@ const ALL = SHUFFLE_GROUPS.map((g) => g.id);
 const BLOCK = 2;
 
 /** A theme's group for the shuffle (null: never shuffled in). */
-const groupOf = (t) => (t.mode !== 'special' ? t.mode : t.id.startsWith('neon') ? 'neon' : null);
+const groupOf = (t) => (t.mode !== 'special' ? t.mode : t.id.startsWith('neon') ? 'neon' : 'special');
 
 /** Random numbers from a seed (the same seed, the same numbers, on every device). */
 function seeded(seed) {
@@ -93,7 +95,14 @@ export const Shuffle = {
 
   /** The groups picked (ids from SHUFFLE_GROUPS). */
   groups() {
-    const g = Settings.get('shuffleGroups');
+    let g = Settings.get('shuffleGroups');
+    // A list saved before the Special group existed: Special starts picked,
+    // as every group does (once; after that the player's choice stands).
+    if (Array.isArray(g) && !Settings.get('shuffleHasSpecial')) {
+      g = [...g, 'special'];
+      Settings.set('shuffleGroups', g);
+      Settings.set('shuffleHasSpecial', true);
+    }
     return Array.isArray(g) ? ALL.filter((id) => g.includes(id)) : [...ALL];
   },
 
@@ -104,12 +113,14 @@ export const Shuffle = {
     else now.delete(id);
     const list = ALL.filter((g) => now.has(g));
     Settings.set('shuffleGroups', list);
+    Settings.set('shuffleHasSpecial', true);
     return list;
   },
 
-  /** All four groups again (when the perk is bought). */
+  /** Every group again (when the perk is turned back on). */
   resetGroups() {
     Settings.set('shuffleGroups', [...ALL]);
+    Settings.set('shuffleHasSpecial', true);
   },
 
   /** The themes in the pool (token themes only), in THEMES order (so everyone's deck is the same). */
