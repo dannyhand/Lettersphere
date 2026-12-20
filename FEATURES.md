@@ -49,6 +49,10 @@ goes away.
   (count and %, levels / Daily Puzzles / both, any of 9 level ranges, by
   length), each with links to its puzzles. The same ranking in the terminal:
   `tools/answer-words.mjs` (ranges, length, one word's puzzles, CSV).
+- Level tools: `generate-levels.mjs --reroll` rebuilds chosen levels, or just
+  enough to bring every answer down to `--max-uses N` levels (`--max-uses` also
+  limits new packs); `tools/similar-levels.mjs` lists near-duplicate levels
+  (most answers shared, or letters one apart).
 
 ## Stars, hints and rewards
 

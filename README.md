@@ -146,6 +146,16 @@ puzzles stay familiar; `tools/answer-blocklist.txt` keeps unwanted words out of
 the grid. Every other dictionary word made from the letters counts as a bonus
 word.
 
+### Overused words and look-alike levels
+
+- `node tools/answer-words.mjs`: the answers used in the most levels.
+- `node tools/similar-levels.mjs`: levels that share most of their answers, or
+  whose letters differ by one.
+- `node tools/generate-levels.mjs --reroll --max-uses 30` rebuilds just enough
+  levels that no answer is in more than 30; `--reroll --levels 22,33` rebuilds
+  those. Add `--dry-run` to see the changes first, `--from`/`--to` to only touch
+  some levels. `--max-uses` also works when adding a pack.
+
 ## Stars, hints and bonus points
 
 - Each level is worth up to **12 stars**. Finishing time sets the starting stars

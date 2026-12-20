@@ -11,6 +11,27 @@
  *                                              rebuild only the levels whose letter count is now wrong)
  *   node generate-levels.mjs --challenges     (the same; its older name)
  *
+ * Limiting how many levels share an answer (so words like "gin" don't keep
+ * coming back):
+ *   --max-uses 30    with any of the above: new or rebuilt levels don't use a
+ *                    word that's already an answer in 30 other levels
+ *   node generate-levels.mjs --reroll --max-uses 30
+ *                    rebuild just enough levels to bring every answer down to
+ *                    30 levels, taking the levels where the word comes up most
+ *                    closely together first
+ *   node generate-levels.mjs --reroll --max-uses 20 --word gin,into
+ *                    the same for only those words
+ *   node generate-levels.mjs --reroll --levels 22,33 [--word gin]
+ *                    rebuild these levels (without those words)
+ *   with --reroll:   --from 15 --to 400  only rebuild levels in this range
+ *                    --keep-letters      try each level's own letters first
+ *                    --dry-run           show what would change, write nothing
+ * A rebuilt level keeps its number, letter count and challenge flag, and gets
+ * new letters (or, with --keep-letters, its letters in a new order, which
+ * makes the game start that level fresh for anyone partway through it).
+ * Scores and stars already earned are kept. See tools/answer-words.mjs for
+ * which words are used most, and tools/similar-levels.mjs for near-duplicates.
+ *
  * Challenge levels (1-2 letters more than their tier) are picked by
  * challengeBump() in js/config.js and built automatically in every pack.
  *
@@ -47,6 +68,18 @@ const TO = parseInt(args.to ?? '50', 10);
 const PACK = args.pack ?? `pack-${String(Math.ceil(FROM / 50)).padStart(3, '0')}.json`;
 const SEED = parseInt(args.seed ?? '20261212', 10);
 const DAILY_LETTERS = 10; // letters in each Puzzle of the Day
+const MAX_USES = args['max-uses'] === undefined ? Infinity : Number(args['max-uses']);
+if (!(MAX_USES >= 1) || (MAX_USES !== Infinity && !Number.isInteger(MAX_USES))) {
+  console.error('--max-uses needs a whole number, 1 or more');
+  process.exit(1);
+}
+const listArg = (a) =>
+  typeof a === 'string'
+    ? a
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean)
+    : [];
 
 // ---------- rng ----------
 function mulberry32(a) {
@@ -247,22 +280,29 @@ function tryLayout(words, want, limit) {
 /**
  * Build one crossword with n letters.
  * opts (daily puzzles): { bases: [...], minLen, words: [min, max], dim }
+ * opts.first: base words to try before the others (--keep-letters)
+ * opts.avoid: a Set of words that mustn't be answers (--max-uses, --word)
  */
 function buildLevel(level, n, usedKeys, opts = {}) {
   const [minW, maxW] = opts.words || targetWords(level, n);
   const minLen = opts.minLen || CONFIG.MIN_WORD_LENGTH;
   const tier = n <= 9 ? tierEasy : tierAll;
-  const bases = (opts.bases || shuffle([...tier].filter((w) => w.length === n))).filter(
-    (w) => !usedKeys.has(sortKey(w))
-  );
+  const avoid = opts.avoid || new Set();
+  const bases = [
+    ...(opts.first || []),
+    ...(opts.bases || shuffle([...tier].filter((w) => w.length === n))),
+  ].filter((w) => !usedKeys.has(sortKey(w)));
 
   for (const base of bases) {
     const pool = counts(base);
-    const subs = [...tierEasy].filter((w) => w.length >= minLen && w.length <= n && canMake(w, pool));
-    if (!subs.includes(base)) subs.push(base);
+    const subs = [...tierEasy].filter(
+      (w) => w.length >= minLen && w.length <= n && canMake(w, pool) && !avoid.has(w)
+    );
+    if (!subs.includes(base) && !avoid.has(base)) subs.push(base);
     if (subs.length < minW) continue;
     // Too many easy-looking answers left out of the grid feels unfair; keep base words with a healthy mix.
     const fullLength = subs.filter((w) => w.length === n);
+    if (!fullLength.length) continue; // every full-length word is one to avoid
 
     let best = null;
     for (let attempt = 0; attempt < (n <= 8 ? 250 : 120); attempt++) {
@@ -315,7 +355,7 @@ function writePack(file, first, last, levels) {
 function logLevel(lvl) {
   const tag = lvl.challenge ? ` (challenge +${lvl.letters.length - letterCountForLevel(lvl.level)})` : '';
   console.log(
-    `L${String(lvl.level).padStart(3)}  ${lvl.letters.padEnd(12)} ${lvl.rows}x${lvl.cols}  ` +
+    `L${String(lvl.level).padStart(4)}  ${lvl.letters.padEnd(12)} ${lvl.rows}x${lvl.cols}  ` +
       lvl.words.map((w) => w.word).join(', ') +
       tag
   );
@@ -325,8 +365,11 @@ function logLevel(lvl) {
 const byTier = (t) => clean(wordlist['english/' + t]);
 const COMMON_TIERS = [byTier('10'), byTier('20'), byTier('35')];
 
-/** Build one level number, with the same random seed every run. */
-function makeLevel(level, usedKeys) {
+/**
+ * Build one level number, with the same random seed every run.
+ * extra: { avoid, first } are passed on to buildLevel().
+ */
+function makeLevel(level, usedKeys, extra = {}) {
   rand = mulberry32(SEED * 31 + level);
   const bump = challengeBump(level);
   const n = letterCountForLevel(level) + bump;
@@ -335,10 +378,32 @@ function makeLevel(level, usedKeys) {
   const opts = tierForLevel(level).mix
     ? { bases: COMMON_TIERS.flatMap((tier) => shuffle(tier.filter((w) => w.length === n))) }
     : {};
-  const lvl = buildLevel(level, n, usedKeys, opts);
+  const lvl = buildLevel(level, n, usedKeys, { ...opts, ...extra });
   if (bump) lvl.challenge = true;
   return lvl;
 }
+
+// ---------- how many levels use each answer (--max-uses) ----------
+const uses = new Map(); // word -> number of levels it's an answer in
+const countUses = (lvl, d) => {
+  for (const { word } of lvl.words) uses.set(word, (uses.get(word) || 0) + d);
+};
+/** Words a new or rebuilt level mustn't use: they're answers in MAX_USES other levels already. */
+function overLimit(old) {
+  const out = new Set();
+  if (MAX_USES === Infinity) return out;
+  for (const [w, n] of uses) {
+    const own = old && old.words.some((x) => x.word === w) ? 1 : 0;
+    if (n - own >= MAX_USES) out.add(w);
+  }
+  return out;
+}
+const dailyLetterKeys = () => {
+  const f = path.join(ROOT, 'data', 'daily', 'daily.json');
+  return fs.existsSync(f)
+    ? JSON.parse(fs.readFileSync(f, 'utf8')).puzzles.map((p) => sortKey(p.letters.toLowerCase()))
+    : [];
+};
 
 if (args['daily-fix']) {
   // Rebuild only the daily puzzles that use a blocked or removed word, keeping
@@ -419,6 +484,121 @@ if (args['daily-fix']) {
       '\n]}\n'
   );
   console.log(`Wrote data/daily/daily.json (${order.length} puzzles)`);
+} else if (args.reroll) {
+  // Rebuild chosen levels: the ones named with --levels, or just enough to
+  // bring answers used in more than --max-uses levels down to that many.
+  const packs = index.packs.map((p) => ({ ...p, data: readPack(p.file) }));
+  const byNumber = new Map();
+  for (const p of packs) for (const l of p.data.levels) byNumber.set(l.level, l);
+  for (const l of byNumber.values()) countUses(l, 1);
+  const dailyKeys = new Set(dailyLetterKeys());
+  const lo = args.from === undefined ? 1 : FROM;
+  const hi = args.to === undefined ? Infinity : TO;
+  const inRange = (n) => n >= lo && n <= hi;
+  const words = listArg(args.word); // only these words (with --max-uses), or words to leave out (with --levels)
+  const named = listArg(args.levels).map(Number);
+  if (named.some((n) => !byNumber.has(n))) {
+    console.error(`No such level: ${named.filter((n) => !byNumber.has(n)).join(', ')}`);
+    process.exit(1);
+  }
+  if (!named.length && MAX_USES === Infinity) {
+    console.error(
+      'Say which levels to rebuild: --levels 22,33, or --max-uses N to bring every answer down to N levels.\n' +
+        '(To keep a word out of every level, add it to tools/answer-blocklist.txt and run --remix.)'
+    );
+    process.exit(1);
+  }
+
+  const changed = new Set(); // level numbers rebuilt
+  const failed = new Set(); // level numbers that couldn't be rebuilt without the words to avoid
+  function rebuild(old, reason) {
+    const usedKeys = new Set(dailyKeys);
+    for (const l of byNumber.values())
+      if (l.level !== old.level) usedKeys.add(sortKey(l.letters.toLowerCase()));
+    const avoid = overLimit(old);
+    for (const w of words) avoid.add(w);
+    const extra = { avoid };
+    if (args['keep-letters']) {
+      // its own letters first (as a full-length answer, so they're a known word)
+      extra.first = old.words.filter((w) => w.word.length === old.letters.length).map((w) => w.word);
+    } else usedKeys.add(sortKey(old.letters.toLowerCase())); // new letters
+    let lvl;
+    try {
+      lvl = makeLevel(old.level, usedKeys, extra);
+    } catch {
+      failed.add(old.level);
+      console.log(`L${String(old.level).padStart(4)}  couldn't be rebuilt without ${reason}`);
+      return;
+    }
+    // The same letters in the same order would resume old saved progress, whose
+    // word numbers no longer match: always change the order.
+    for (let i = 0; i < 50 && lvl.letters === old.letters; i++)
+      lvl.letters = shuffle([...lvl.letters]).join('');
+    if (lvl.letters === old.letters) {
+      failed.add(old.level);
+      return;
+    }
+    countUses(old, -1);
+    countUses(lvl, 1);
+    byNumber.set(old.level, lvl);
+    changed.add(old.level);
+    console.log(`L${String(old.level).padStart(4)}  ${old.letters} (${reason}) →`);
+    logLevel(lvl);
+  }
+
+  if (named.length) {
+    for (const n of named) rebuild(byNumber.get(n), words.length ? words.join(', ') : 'asked for');
+  } else {
+    // Over and over: take the most used answer still over the limit, and
+    // rebuild the level where it comes closest to another level with it
+    // (a later level on a tie, since fewer players have reached it).
+    const stuck = new Set();
+    for (;;) {
+      const over = [...uses]
+        .filter(([w, n]) => n > MAX_USES && !stuck.has(w) && (!words.length || words.includes(w)))
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      if (!over.length) break;
+      const [w] = over[0];
+      const all = [...byNumber.values()]
+        .filter((l) => l.words.some((x) => x.word === w))
+        .map((l) => l.level)
+        .sort((a, b) => a - b);
+      const gap = (i) =>
+        Math.min(i > 0 ? all[i] - all[i - 1] : Infinity, i < all.length - 1 ? all[i + 1] - all[i] : Infinity);
+      const choices = all
+        .map((n, i) => ({ n, gap: gap(i) }))
+        .filter((c) => inRange(c.n) && !failed.has(c.n))
+        .sort((a, b) => a.gap - b.gap || b.n - a.n);
+      if (!choices.length) {
+        stuck.add(w);
+        continue;
+      }
+      rebuild(byNumber.get(choices[0].n), `${w}: ${uses.get(w)} levels`);
+    }
+  }
+
+  const still = [...uses].filter(([w, n]) => n > MAX_USES && (!words.length || words.includes(w)));
+  console.log(`\n${args['dry-run'] ? 'Would rebuild' : 'Rebuilt'} ${changed.size} level(s).`);
+  if (failed.size) console.log(`Couldn't rebuild: ${[...failed].sort((a, b) => a - b).join(', ')}`);
+  if (MAX_USES !== Infinity && !named.length)
+    console.log(
+      still.length
+        ? `Still in more than ${MAX_USES} levels (no level left in range to rebuild): ` +
+            still.map(([w, n]) => `${w} ${n}`).join(', ')
+        : `Every answer${words.length ? ' asked about' : ''} is now in ${MAX_USES} levels or fewer.`
+    );
+  if (!args['dry-run'] && changed.size) {
+    for (const p of packs) {
+      if (!p.data.levels.some((l) => changed.has(l.level))) continue;
+      writePack(
+        p.file,
+        p.first,
+        p.last,
+        p.data.levels.map((l) => byNumber.get(l.level))
+      );
+    }
+    console.log('Now run: node tools/check-levels.mjs');
+  }
 } else if (args.challenges || args.remix) {
   // Rebuild just the levels that no longer match js/config.js (their letter
   // count, with any challenge letters), and any level whose answers hit the
@@ -434,6 +614,7 @@ if (args['daily-fix']) {
       ? JSON.parse(fs.readFileSync(dailyFile, 'utf8')).puzzles.map((p) => sortKey(p.letters.toLowerCase()))
       : []
   );
+  for (const l of all) countUses(l, 1);
   let changed = 0;
   let flagged = 0;
   for (const p of packs) {
@@ -456,7 +637,9 @@ if (args['daily-fix']) {
         all.filter((l) => l.level !== old.level).map((l) => sortKey(l.letters.toLowerCase()))
       );
       for (const k of dailyKeys) usedKeys.add(k);
-      const lvl = makeLevel(old.level, usedKeys);
+      const lvl = makeLevel(old.level, usedKeys, { avoid: overLimit(old) });
+      countUses(old, -1);
+      countUses(lvl, 1);
       all[all.indexOf(old)] = lvl;
       logLevel(lvl);
       changed++;
@@ -470,7 +653,10 @@ if (args['daily-fix']) {
   const usedKeys = new Set();
   for (const p of index.packs) {
     if (p.file === PACK) continue;
-    for (const l of readPack(p.file).levels) usedKeys.add(sortKey(l.letters.toLowerCase()));
+    for (const l of readPack(p.file).levels) {
+      usedKeys.add(sortKey(l.letters.toLowerCase()));
+      countUses(l, 1);
+    }
   }
   const dailyFile = path.join(ROOT, 'data', 'daily', 'daily.json');
   if (fs.existsSync(dailyFile)) {
@@ -480,7 +666,8 @@ if (args['daily-fix']) {
 
   const levels = [];
   for (let level = FROM; level <= TO; level++) {
-    const lvl = makeLevel(level, usedKeys);
+    const lvl = makeLevel(level, usedKeys, { avoid: overLimit(null) });
+    countUses(lvl, 1);
     levels.push(lvl);
     logLevel(lvl);
   }
