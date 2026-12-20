@@ -840,7 +840,9 @@ when something has gone wrong.
   canonical link and preview tags name it, so search engines list the game
   once. `index.html` also has structured data (a free web game), and
   `robots.txt` and `sitemap.xml` are for the main site. The beta is kept out of
-  search (`.htaccess`), and so are `/solutions/` and `/admin/`. For shared
+  search (`.htaccess`), and so are `/solutions/` and `/admin/`. The old address,
+  `dannyhand.us/lettersphere/`, redirects to lettersphere.net (`.htaccess`,
+  needs `mod_rewrite`), except its `api/`. For shared
   results to link to another copy, run `bash tools/set-site-url.sh <address>`
   in its folder.
 - Icons, the preview image and install screenshots are rendered from

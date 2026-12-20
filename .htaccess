@@ -1,5 +1,20 @@
 # Apache settings for Lettersphere (ignored if the server has AllowOverride None).
 
+# The game moved from dannyhand.us/lettersphere/ to lettersphere.net: every
+# request to the old address is sent to the same page there (301, permanent, so
+# search engines move their listing too). This file is shared by every copy;
+# the rule only acts on requests for dannyhand.us. Installed copies on the old
+# address move too: their pages load network first (sw.js), so they follow the
+# redirect whenever they're opened online.
+# api/ is left out, so a game still open on the old address can send its
+# score (both addresses share one database).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(www\.)?dannyhand\.us$ [NC]
+  RewriteCond %{REQUEST_URI} !/api/
+  RewriteRule ^(.*)$ https://lettersphere.net/$1 [R=301,L]
+</IfModule>
+
 # Correct type for the app manifest (needed for "Install app")
 AddType application/manifest+json .webmanifest
 AddType text/plain .txt

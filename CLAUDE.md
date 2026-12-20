@@ -9,10 +9,12 @@ do**: read it before suggesting features.
 
 - A swipe-the-letters crossword game: plain HTML, CSS and ES modules, no
   framework and no build step. PHP + SQLite on the server (`api/`).
-- Live at lettersphere.net, dannyhand.us/lettersphere/ and a beta copy at
-  lettersphere.net/beta. All three share one database folder on the server,
-  `/var/lib/lettersphere`. **lettersphere.net is the main address**: canonical
-  links, link previews, `robots.txt` and `sitemap.xml` all name it.
+- Live at lettersphere.net and a beta copy at lettersphere.net/beta. Both
+  share one database folder on the server, `/var/lib/lettersphere`.
+  dannyhand.us/lettersphere/ was the first address: it now redirects to
+  lettersphere.net (`.htaccess`), apart from its `api/`. **lettersphere.net is
+  the main address**: canonical links, link previews, `robots.txt` and
+  `sitemap.xml` all name it.
 - The Android app is the same files wrapped with Capacitor, built by
   `.github/workflows/release.yml`. It copies the whole game folder into the
   APK (all of `js/`, every language in `js/i18n/`, and `data/` with the
