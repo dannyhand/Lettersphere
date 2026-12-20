@@ -1063,8 +1063,11 @@ svg {
   z-index: 30;
   padding: 8px 16px;
   border-radius: 19px; /* a pill on one line, rounded corners on two */
-  background: var(--text);
-  color: var(--bg);
+  /* the letter wheel's look: its colour and letters, see-through like it
+     when the theme's background is on (backgrounds.css, body.bg-on) */
+  background: var(--wheel-bg);
+  color: var(--wheel-letter);
+  box-shadow: var(--shadow);
   font-weight: 700;
   font-size: 15px;
   opacity: 0;
@@ -1082,6 +1085,10 @@ svg {
 .toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+/* High contrast: outlined like its other boxes (the toast is black on black) */
+[data-theme='contrast'] .toast {
+  border: 2px solid #ffffff;
 }
 
 /* ---------- scores ---------- */
