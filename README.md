@@ -857,7 +857,9 @@ when something has gone wrong.
   `robots.txt` and `sitemap.xml` are for the main site. The beta is kept out of
   search (`.htaccess`), and so are `/solutions/` and `/admin/`. The old address,
   `dannyhand.us/lettersphere/`, redirects to lettersphere.net (`.htaccess`,
-  needs `mod_rewrite`), except its `api/`. For shared
+  needs `mod_rewrite`), except its `api/`. `how-to-play/` is a plain page about
+  the game that search engines can read without running JavaScript (linked
+  from the Options footer; not in the app). For shared
   results to link to another copy, run `bash tools/set-site-url.sh <address>`
   in its folder.
 - Icons, the preview image and install screenshots are rendered from

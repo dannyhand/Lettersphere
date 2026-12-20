@@ -259,6 +259,7 @@ export default {
   'options.playerIdPlaceholder': 'Tap to show',
   'options.playerIdNote': '10 digits · use the same ID on all your devices',
   'options.privacyLink': 'Privacy',
+  'options.howToPlayLink': 'How to play',
   'options.language': 'Language',
   'options.reduceMotion': 'Reduce motion',
   'options.leftHanded': 'Left-handed layout',

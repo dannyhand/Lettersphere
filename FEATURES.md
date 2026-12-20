@@ -134,6 +134,9 @@ goes away.
   names allowed, and the words removed from the dictionary), shown on the
   leaderboards.
 - Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors. Privacy page (`privacy/`).
+- How to play page (`how-to-play/`, website only): rules, tips and questions
+  in plain HTML, for new players and search engines; linked from the Options
+  footer and in the sitemap.
 - Layout fits every screen: phones from 280 px wide, landscape, tablets,
   desktops, foldables, split screen.
 - Text keeps the game's sizes whatever the phone's text size setting (Android

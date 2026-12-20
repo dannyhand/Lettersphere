@@ -88,6 +88,8 @@ change, or a new one is added.
   `node tools/definitions-manifest.mjs` (`build-definitions.py` does it
   itself). The release fails while the manifest is out of date, which the
   website's Offline dictionary uses to offer an update.
+- **`how-to-play/`** repeats a few facts from the game (level count, letters
+  per level, stars, the Daily Puzzle's rules): update it when they change.
 - **The moderation page** (`admin/index.html`) puts some content in as HTML:
   escape anything a player wrote with `esc()`.
 
