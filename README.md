@@ -81,7 +81,7 @@ data/
   definitions/        Wiktionary definitions, one file per first two letters (CC BY-SA)
   daily/daily.json    366 Daily Puzzle puzzles (10 letters)
 audio/                future: .wav sound effects
-tools/                word list and level generators (Node/Python, not served)
+tools/                word list, level and other build tools (not served; see TOOLS.md)
 ```
 
 ## Levels
@@ -147,6 +147,8 @@ the grid. Every other dictionary word made from the letters counts as a bonus
 word.
 
 ### Overused words and look-alike levels
+
+(`TOOLS.md` is the full manual for every tool.)
 
 - `node tools/answer-words.mjs`: the answers used in the most levels.
 - `node tools/similar-levels.mjs`: levels that share most of their answers, or
