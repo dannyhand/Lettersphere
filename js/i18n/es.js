@@ -298,6 +298,26 @@ export default {
   'options.resetText':
     'Se borran tu avance, puntuaciones, estrellas, estadísticas, logros y nombre de jugador. Tu tema, tus fichas, los temas desbloqueados y las ventajas se quedan.',
   'options.resetYes': 'Borrar',
+  'shop.title': 'Tienda',
+  'shop.packName': 'Desbloquear todo',
+  'shop.packAbout':
+    'Todos los temas especiales y las ventajas, también los que se añadan después. Se compra una vez y es tuyo.',
+  'shop.hintsName': '{hints} pistas gratis y {rockets} cohetes',
+  'shop.hintsAbout':
+    'Las pistas gratis no cuestan estrellas. En las clasificaciones, menos pistas cuentan más, así que siguen contando.',
+  'shop.buyFor': 'Comprar por {price}',
+  'shop.loading': 'Cargando precio…',
+  'shop.waiting': 'Esperando a la tienda…',
+  'shop.owned': 'Comprado',
+  'shop.restore': 'Restaurar compras',
+  'shop.restored': 'Tu compra ha vuelto: todo está desbloqueado.',
+  'shop.nothingToRestore': 'No hay nada que restaurar en esta cuenta.',
+  'shop.failed': 'La compra no se completó: {why}',
+  'shop.notAvailable': 'Esto no está disponible ahora. Inténtalo más tarde.',
+  'shop.packGiven': 'Todo está desbloqueado. ¡Gracias!',
+  'shop.hintsGiven': 'Se añadieron {hints} pistas gratis y {rockets} cohetes. ¡Gracias!',
+  'options.resetTextBought':
+    'Se borran tu avance, puntuaciones, estrellas, estadísticas, logros y nombre de jugador. Tu tema, tus fichas, los temas desbloqueados y las ventajas se quedan, y también tus pistas gratis y cohetes.',
   // ---- Diccionario sin conexión (Opciones, solo en la web) ----
   'offline.title': 'Diccionario sin conexión',
   'offline.about':
@@ -407,7 +427,7 @@ export default {
     'Los puntos se convierten en una pista gratis: cada <b>{first}</b> hasta que llegues al nivel {from}, y después cada <b>{later}</b>. Los crucigramas del día siempre piden <b>{later}</b>.',
   'help.free.3': 'Las bombillas también dan pistas gratis.',
   'help.free.4':
-    'Las pistas gratis se usan antes que las que cuestan una estrella, y nunca cuestan estrellas.',
+    'Las pistas gratis se usan antes que las que cuestan una estrella, y nunca cuestan estrellas. En las clasificaciones, menos pistas (también las gratis) cuentan más que un tiempo más rápido.',
   'help.bulbs.1':
     'Desde el nivel {from}, cada crucigrama tiene una bombilla en la primera casilla de una palabra, y los de {words} palabras o más tienen una segunda. Los crucigramas del día también las tienen.',
   'help.bulbs.2':

@@ -166,7 +166,9 @@ export const CONFIG = {
   // Feature switches for things that have structure in place but aren't live yet.
   // Donations: buttons on the Support card in Options. Empty = no Support card.
   // The Google Play build must leave them out (Play doesn't allow payment links
-  // outside its own billing): set PLAY_STORE_BUILD to true for that build.
+  // outside its own billing), and sells in-app purchases instead: the release
+  // workflow sets PLAY_STORE_BUILD to true for the .aab it makes for Play. An
+  // iOS app is always a store build (Native.platform 'ios').
   PLAY_STORE_BUILD: false,
   // (two to a row, in this order)
   DONATE_LINKS: [
@@ -175,6 +177,17 @@ export const CONFIG = {
     { label: 'Ko-fi', url: 'https://ko-fi.com/dannyhand' },
     { label: 'GitHub Sponsors', url: 'https://github.com/sponsors/dannyhand' },
   ],
+
+  // In-app purchases (js/purchases.js), sold only in the store apps (the
+  // Google Play build and an iOS app). The ids are the product ids made in
+  // Google Play Console and App Store Connect (docs/in-app-purchases.md);
+  // prices are set there. `pack`: bought once, unlocks every token theme and
+  // perk; the others give free hints and rockets each time.
+  STORE_PRODUCTS: {
+    unlock_everything: { pack: true },
+    hints_small: { freeHints: 500, rockets: 50 },
+    hints_large: { freeHints: 1500, rockets: 150 },
+  },
 
   // Where a new version is got (js/updates.js updateStore): the GitHub
   // release page (the APK and web zip) for the website and this Android app;

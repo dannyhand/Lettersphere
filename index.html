@@ -682,6 +682,13 @@
             <div id="perk-list"></div>
             <button class="btn btn-danger" id="btn-refund" hidden data-i18n="themes.btnRefund"></button>
           </div>
+          <!-- in-app purchases: the store apps only (js/purchases.js) -->
+          <div class="card shop-card" id="shop-card" hidden>
+            <h3 data-i18n="shop.title"></h3>
+            <!-- filled from CONFIG.STORE_PRODUCTS -->
+            <div id="shop-items"></div>
+            <button class="btn" id="shop-restore" data-i18n="shop.restore"></button>
+          </div>
         </div>
       </section>
 

@@ -6,9 +6,11 @@ import { Leaderboard } from './leaderboard.js';
 const KEY = 'scores';
 const MAX_PER_LEVEL = 25;
 
-// Most stars first, then fastest, then fewer hints, then more bonus words.
+// Most stars first, then fewest hints (free ones too), then fastest, then more
+// bonus words: the online leaderboard's order (api/leaderboard.php ORDER).
+const allHints = (s) => (s.hints || 0) + (s.freeHints || 0);
 const compare = (a, b) =>
-  (b.stars ?? -1) - (a.stars ?? -1) || a.timeMs - b.timeMs || a.hints - b.hints || b.bonus - a.bonus;
+  (b.stars ?? -1) - (a.stars ?? -1) || allHints(a) - allHints(b) || a.timeMs - b.timeMs || b.bonus - a.bonus;
 
 // Kept in memory: Level Select, Stats and the menu ask for every level's best
 // stars, and re-reading the whole list from storage each time got slow (seconds

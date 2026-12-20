@@ -294,6 +294,25 @@ export default {
   'options.resetText':
     'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes and perks stay.',
   'options.resetYes': 'Reset',
+  'shop.title': 'Shop',
+  'shop.packName': 'Unlock everything',
+  'shop.packAbout': 'Every special theme and perk, including ones added later. Buy once and keep it.',
+  'shop.hintsName': '{hints} free hints and {rockets} rockets',
+  'shop.hintsAbout':
+    'Free hints cost no stars. On the leaderboards, fewer hints rank higher, so they still count.',
+  'shop.buyFor': 'Buy for {price}',
+  'shop.loading': 'Loading price…',
+  'shop.waiting': 'Waiting for the store…',
+  'shop.owned': 'Owned',
+  'shop.restore': 'Restore purchases',
+  'shop.restored': 'Your purchase is back: everything is unlocked.',
+  'shop.nothingToRestore': 'There’s nothing to restore on this account.',
+  'shop.failed': 'The purchase didn’t go through: {why}',
+  'shop.notAvailable': 'This isn’t available right now. Try again later.',
+  'shop.packGiven': 'Everything is unlocked. Thank you!',
+  'shop.hintsGiven': '{hints} free hints and {rockets} rockets added. Thank you!',
+  'options.resetTextBought':
+    'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes and perks stay, and so do your free hints and rockets.',
   // ---- Offline dictionary (Options, website only) ----
   'offline.title': 'Offline dictionary',
   'offline.about':
@@ -399,7 +418,8 @@ export default {
   'help.free.2':
     'Points turn into a free hint: every <b>{first}</b> until you reach level {from}, then every <b>{later}</b>. Daily Puzzles always take <b>{later}</b>.',
   'help.free.3': 'Light bulbs give free hints too.',
-  'help.free.4': 'Free hints are used before ones that cost a star, and they never cost stars.',
+  'help.free.4':
+    'Free hints are used before ones that cost a star, and they never cost stars. On the leaderboards, fewer hints (free ones too) rank higher than a faster time.',
   'help.bulbs.1':
     'From level {from}, every puzzle has a light bulb on the first square of one word, and puzzles with {words} or more words have a second. Daily Puzzles have them too.',
   'help.bulbs.2':

@@ -327,6 +327,7 @@ export const BACKUP_KEYS = [
   'achievements', // when each was earned, and the win-time events some need
   'rocketLetters', // first letters rockets showed, per level (they stay)
   'eventsSeen', // events (js/events.js) already shown and given
+  'storePack', // the in-app purchase that unlocks everything (js/purchases.js)
 ];
 
 export const Backup = {
@@ -392,6 +393,8 @@ export const Backup = {
    */
   restore(obj) {
     for (const k of BACKUP_KEYS) {
+      // something paid for is never taken away by loading an older save
+      if (k === 'storePack' && Store.get(k, false) === true) continue;
       if (k in obj.data) Store.set(k, obj.data[k]);
       else Store.remove(k);
     }
