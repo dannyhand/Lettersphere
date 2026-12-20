@@ -116,16 +116,31 @@ const DESIGNS = {
   },
 
   // Concentric orbits with small planets turning at different speeds.
+  // The orbits are circles, so they don't need to turn: they're drawn once,
+  // and only each small planet moves (a layer the size of a planet; turning
+  // the whole orbit meant five moving layers each bigger than the screen).
   dusk(r) {
-    let h = '';
+    const U = 0.75; // the orbits' 200-unit drawing is 150vmax wide: vmax per unit
     const radii = [16, 26, 37, 49, 62];
+    let orbits = '';
+    let planets = '';
     radii.forEach((rad, i) => {
       const a = r() * 360;
       const planet = 0.9 + r() * 1.4;
-      const svg = `<svg viewBox="-100 -100 200 200"><circle r="${rad}" style="fill:none;stroke:var(--text);stroke-opacity:.09;stroke-width:.35"/><circle cx="${fx(Math.cos(a) * rad)}" cy="${fx(Math.sin(a) * rad)}" r="${fx(planet)}" style="fill:var(--${i % 2 ? 'accent-2' : 'accent'});fill-opacity:.55"/></svg>`;
-      h += el(`bg-orbit ${i % 2 ? 'bg-spin-rev' : 'bg-spin'}`, { '--d': `${80 + i * 35}s` }, svg);
+      orbits += `<circle r="${rad}" style="fill:none;stroke:var(--text);stroke-opacity:.09;stroke-width:.35"/>`;
+      planets += el(`bg-moon${i % 2 ? ' bg-moon-rev' : ''}`, {
+        left: '50%',
+        top: '62%',
+        width: `${fx(planet * 2 * U)}vmax`,
+        height: `${fx(planet * 2 * U)}vmax`,
+        margin: `${fx(-planet * U)}vmax 0 0 ${fx(-planet * U)}vmax`,
+        background: tint(i % 2 ? 'accent-2' : 'accent', 55),
+        '--a': `${fx(a % (Math.PI * 2))}rad`,
+        '--R': `${fx(rad * U)}vmax`,
+        '--d': `${80 + i * 35}s`,
+      });
     });
-    return h;
+    return `<svg class="bg-orbits" viewBox="-100 -100 200 200">${orbits}</svg>${planets}`;
   },
 
   // A honeycomb outline with a few cells gently glowing in turn. The grid is
@@ -468,11 +483,20 @@ const DESIGNS = {
       { '--d': '60s' },
       `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${lines}</svg>`
     );
-    h += el(
-      'bg-center bg-spin',
-      { '--d': '90s' },
-      `<svg viewBox="-100 -100 200 200"><circle cx="70" cy="0" r="1.4" style="fill:var(--accent);fill-opacity:.6"/><circle r="70" style="fill:none;stroke:var(--text);stroke-opacity:.04;stroke-width:.4"/></svg>`
-    );
+    // one faint orbit (drawn once) with a small light going round it; only
+    // the light moves, as on Dusk. (Its 200-unit drawing is 130vmax wide.)
+    h += `<svg class="bg-orbits" style="top:46%;width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax" viewBox="-100 -100 200 200"><circle r="70" style="fill:none;stroke:var(--text);stroke-opacity:.04;stroke-width:.4"/></svg>`;
+    h += el('bg-moon', {
+      left: '50%',
+      top: '46%',
+      width: '1.82vmax',
+      height: '1.82vmax',
+      margin: '-0.91vmax 0 0 -0.91vmax',
+      background: tint('accent', 60),
+      '--a': '0rad',
+      '--R': '45.5vmax',
+      '--d': '90s',
+    });
     return h;
   },
 

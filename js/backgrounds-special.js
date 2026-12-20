@@ -423,9 +423,44 @@ const CRYSTAL =
   '<path d="M30 60L34 52M44 40L47 36" style="stroke:#ffffff;stroke-width:2.4;stroke-linecap:round"/>' +
   '</svg>';
 
-// a band of the spectrum, fading out at both ends
-const SPECTRUM =
-  'linear-gradient(90deg, rgba(255,70,90,0), rgba(255,70,90,.8) 10%, rgba(255,150,40,.8) 26%, rgba(250,215,50,.8) 42%, rgba(70,200,110,.8) 58%, rgba(60,150,255,.8) 74%, rgba(150,90,235,.8) 90%, rgba(150,90,235,0))';
+/**
+ * A band of the spectrum as a small picture (a data URL), soft at its ends
+ * and along its edges. Painted once: a CSS gradient with a mask over it
+ * looked the same, but a phone then had to apply the mask to every drifting
+ * rainbow on every frame.
+ */
+let spectrumPic = '';
+function spectrum() {
+  if (spectrumPic) return spectrumPic;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  const across = ctx.createLinearGradient(0, 0, 256, 0);
+  [
+    [0, '255,70,90', 0],
+    [0.1, '255,70,90', 0.8],
+    [0.26, '255,150,40', 0.8],
+    [0.42, '250,215,50', 0.8],
+    [0.58, '70,200,110', 0.8],
+    [0.74, '60,150,255', 0.8],
+    [0.9, '150,90,235', 0.8],
+    [1, '150,90,235', 0],
+  ].forEach(([at, rgb, a]) => across.addColorStop(at, `rgba(${rgb},${a})`));
+  ctx.fillStyle = across;
+  ctx.fillRect(0, 0, 256, 64);
+  // fade it out toward its long edges
+  const down = ctx.createLinearGradient(0, 0, 0, 64);
+  down.addColorStop(0, 'rgba(0,0,0,0)');
+  down.addColorStop(0.38, '#000');
+  down.addColorStop(0.62, '#000');
+  down.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.fillStyle = down;
+  ctx.fillRect(0, 0, 256, 64);
+  spectrumPic = c.toDataURL();
+  return spectrumPic;
+}
 
 /**
  * Prism: a white room with crystals hanging in the window. They sway on
@@ -434,13 +469,14 @@ const SPECTRUM =
 function prism(r) {
   const [W, H, M] = win();
   let h = '';
+  let bows = '';
   // the rainbows: each one a tilted band (the tilt is on the outside, so the
   // drift inside it stays a plain move)
   const n = Math.round(Math.max(9, (W * H) / 52000));
   for (let i = 0; i < n; i++) {
     const w = M * between(r, 0.2, 0.42);
     const bh = w * between(r, 0.2, 0.3);
-    h += el(
+    bows += el(
       'bs-tilt',
       {
         left: `${fx(r() * (W + w) - w)}px`,
@@ -450,7 +486,6 @@ function prism(r) {
         transform: `rotate(${deg(between(r, -38, -8))})`,
       },
       el('bs-spectrum', {
-        background: SPECTRUM,
         '--dx': `${fx(between(r, 4, 10))}vmin`,
         '--dy': `${fx(between(r, -3, 3))}vmin`,
         '--o': fx(between(r, 0.45, 1)),
@@ -459,6 +494,8 @@ function prism(r) {
       })
     );
   }
+  // (the picture is given once, to the box they're all in)
+  h += `<div class="bs-room" style="--spec:url(${spectrum()})">${bows}</div>`;
   // the crystals, hanging from the top on threads of different lengths
   const count = W < 520 ? 3 : W < 1000 ? 4 : 6;
   for (let i = 0; i < count; i++) {
@@ -623,7 +660,7 @@ function winterLights(r) {
   });
 
   // falling snow
-  const flakes = Math.round(Math.min(70, Math.max(34, (W * H) / 9000)));
+  const flakes = Math.round(Math.min(48, Math.max(28, (W * H) / 11000)));
   for (let i = 0; i < flakes; i++) {
     const s = between(r, 2, 5.5);
     const d = between(r, 9, 18) * (6 / (s + 2)); // small (far) flakes fall more slowly
