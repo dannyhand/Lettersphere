@@ -554,7 +554,7 @@ function showWin({ level, entry, rank, prevBest, rocketsWon = 0, rocketDuds = 0 
 
 // ---------------- share results ----------------
 let lastShare = '';
-const SITE = 'https://dannyhand.us/lettersphere/';
+const SITE = 'https://lettersphere.net/';
 
 /** "Lettersphere #212 · ★11 · 1:43" (or "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4") */
 function shareText(key, entry) {

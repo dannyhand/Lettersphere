@@ -13,7 +13,7 @@
 // Sugerencias.
 export default {
   // ---- Usado en varios sitios ----
-  'page.title': 'Lettersphere — crucigrama de deslizar letras',
+  'page.title': 'Lettersphere: juego gratis de palabras y crucigramas en línea',
   'common.help': 'Ayuda',
   'common.level1': 'Nivel 1',
   'common.playerName': 'Nombre de jugador',

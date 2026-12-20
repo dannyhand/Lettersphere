@@ -7,12 +7,15 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
     />
     <meta name="theme-color" content="#0f1626" />
-    <title>Lettersphere — swipe-the-letters crossword game</title>
+    <!-- Search: the title and description are what Google shows. Every copy
+         (lettersphere.net, the beta, any other address) names lettersphere.net
+         as the original, so search engines list the game once, there. -->
+    <title>Lettersphere: Free Online Word Puzzle &amp; Crossword Game</title>
     <meta
       name="description"
-      content="Swipe letters in a circle to fill the crossword. A free word game with 2,000 levels, 12 stars a level, and a new Daily Puzzle every day."
+      content="Swipe letters in a circle to fill the crossword. Free to play in your browser or on Android: 2,000 levels, a new Daily Puzzle every day, and no sign-up."
     />
-    <link rel="canonical" href="https://dannyhand.us/lettersphere/" />
+    <link rel="canonical" href="https://lettersphere.net/" />
 
     <!-- Install as an app (PWA) -->
     <link rel="manifest" href="manifest.webmanifest" />
@@ -28,17 +31,17 @@
     <meta name="format-detection" content="telephone=no" />
 
     <!-- Link previews (Facebook, Messenger, WhatsApp, iMessage, Google Messages, Discord, Slack, LinkedIn…).
-         Image URLs must be absolute: if the game moves, change https://dannyhand.us/lettersphere/ here. -->
+         Image URLs must be absolute: they name the main address, https://lettersphere.net/. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lettersphere" />
     <meta property="og:title" content="Lettersphere" />
     <meta
       property="og:description"
-      content="Swipe letters in a circle to fill the crossword. A free word game with 2,000 levels, 12 stars a level, and a new Daily Puzzle every day."
+      content="Swipe letters in a circle to fill the crossword. Free to play in your browser or on Android: 2,000 levels, a new Daily Puzzle every day, and no sign-up."
     />
-    <meta property="og:url" content="https://dannyhand.us/lettersphere/" />
-    <meta property="og:image" content="https://dannyhand.us/lettersphere/img/og-image.png" />
-    <meta property="og:image:secure_url" content="https://dannyhand.us/lettersphere/img/og-image.png" />
+    <meta property="og:url" content="https://lettersphere.net/" />
+    <meta property="og:image" content="https://lettersphere.net/img/og-image.png" />
+    <meta property="og:image:secure_url" content="https://lettersphere.net/img/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -49,10 +52,46 @@
     <meta name="twitter:title" content="Lettersphere" />
     <meta
       name="twitter:description"
-      content="Swipe letters in a circle to fill the crossword. A free word game with 2,000 levels, 12 stars a level, and a new Daily Puzzle every day."
+      content="Swipe letters in a circle to fill the crossword. Free to play in your browser or on Android: 2,000 levels, a new Daily Puzzle every day, and no sign-up."
     />
-    <meta name="twitter:image" content="https://dannyhand.us/lettersphere/img/og-image.png" />
+    <meta name="twitter:image" content="https://lettersphere.net/img/og-image.png" />
     <meta name="twitter:image:alt" content="Lettersphere: a crossword above a circle of letters" />
+
+    <!-- Structured data: tells search engines this page is a free web game,
+         who makes it, and what it's called (the WebSite name is the site name
+         Google shows above the result). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://lettersphere.net/#website",
+            "name": "Lettersphere",
+            "url": "https://lettersphere.net/"
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://lettersphere.net/#game",
+            "name": "Lettersphere",
+            "url": "https://lettersphere.net/",
+            "description": "Swipe letters in a circle to fill the crossword. 2,000 levels, a new Daily Puzzle every day, themes, leaderboards and word meanings.",
+            "image": "https://lettersphere.net/img/og-image.png",
+            "screenshot": "https://lettersphere.net/img/screenshot-narrow.png",
+            "genre": ["Word game", "Puzzle", "Crossword"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any web browser, Android",
+            "gamePlatform": ["Web browser", "Android"],
+            "playMode": "SinglePlayer",
+            "inLanguage": ["en", "es"],
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "author": { "@type": "Person", "name": "Danny Hand", "url": "https://dannyhand.us/" },
+            "isPartOf": { "@id": "https://lettersphere.net/#website" }
+          }
+        ]
+      }
+    </script>
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/backgrounds.css" />

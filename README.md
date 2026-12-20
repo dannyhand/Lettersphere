@@ -655,7 +655,7 @@ sudo chmod 750 /var/lib/lettersphere
    ```bash
    curl -X POST https://lettersphere.net/api/leaderboard.php \
         -d '{"action":"top","id":"1234567890","level":"1"}'
-   curl -X POST https://dannyhand.us/lettersphere/api/leaderboard.php \
+   curl -X POST https://lettersphere.net/api/leaderboard.php \
         -d '{"action":"top","id":"1234567890","level":"1"}'
    curl -X POST https://lettersphere.net/api/cloud.php \
         -d '{"action":"get","code":"000000000000"}'
@@ -850,12 +850,14 @@ when something has gone wrong.
   by folder address, so servers that redirect `index.html` to `/` work offline too.
 - Link previews (Facebook, Messenger, WhatsApp, iMessage, Google Messages,
   Discord, X, Slack…) use the Open Graph / Twitter tags in `index.html` and
-  `img/og-image.png` (1200×630). These need an absolute URL — they're set to
-  `https://dannyhand.us/lettersphere/`. To run a copy somewhere else, run
-  `bash tools/set-site-url.sh https://lettersphere.net/` in that copy's folder
-  (or pass the folder as a second argument): it swaps the address in
-  `index.html` and the share link in `js/app.js`, and can be run again to switch
-  back.
+  `img/og-image.png` (1200×630).
+- **Search:** `https://lettersphere.net/` is the main address. Every copy's
+  canonical link and preview tags name it, so search engines list the game
+  once. `index.html` also has structured data (a free web game), and
+  `robots.txt` and `sitemap.xml` are for the main site. The beta is kept out of
+  search (`.htaccess`), and so are `/solutions/` and `/admin/`. For shared
+  results to link to another copy, run `bash tools/set-site-url.sh <address>`
+  in its folder.
 - Icons, the preview image and install screenshots are rendered from
   `tools/brand/` by `python3 tools/make-images.py`.
 - Service workers only run over HTTPS (or localhost).
