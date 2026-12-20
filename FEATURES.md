@@ -47,7 +47,8 @@ goes away.
 - `/solutions/`: every level shown solved (not linked from the game), and
   `solutions/words.html`: answer words ranked by how many puzzles use them
   (count and %, levels / Daily Puzzles / both, any of 9 level ranges, by
-  length), each with links to its puzzles.
+  length), each with links to its puzzles. The same ranking in the terminal:
+  `tools/answer-words.mjs` (ranges, length, one word's puzzles, CSV).
 
 ## Stars, hints and rewards
 
