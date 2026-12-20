@@ -636,7 +636,7 @@ export class Game {
       }
       restart($('btn-bonus'), 'pop-big');
     } else {
-      this.ui.toast(tr('play.bonusFoundBefore')); // found on an earlier play: no point again
+      this.ui.toast(tr('play.alreadyFound')); // found on an earlier play: no point again
     }
     this.updateStats();
     this.updateWallet();

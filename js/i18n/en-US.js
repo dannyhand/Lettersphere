@@ -86,7 +86,6 @@ export default {
   'play.lengthLockedHere': '{n}-letter words are locked here',
   'play.alreadyFound': 'Already found',
   'play.bonusPlus': 'Bonus word +{pts}',
-  'play.bonusFoundBefore': 'Bonus word, found before: no points',
   'play.rocketPending': '🚀 Rocket — yours when you finish the level',
   'play.rocketFound': { one: '🚀 Rocket found!', other: '🚀 Rocket found: {n} rockets (event bonus)!' },
   'play.megaUsed': 'A Mega Rocket was already used on this level',
