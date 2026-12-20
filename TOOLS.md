@@ -349,9 +349,9 @@ python3 tools/make-screenshots.py
 
 ### set-site-url.sh: point a copy at another address
 
-A few lines need the game's full web address: the link-preview tags and
-canonical link in `index.html`, and the link added to shared results (`SITE`
-in `js/app.js`). Everything else works from any folder or domain.
+Changes the game's full web address where a copy needs it: the link added to
+shared results (`SITE` in `js/app.js`). Everything else works from any folder
+or domain. The script's own comment lists exactly which lines it changes.
 
 ```
 bash tools/set-site-url.sh                                    https://lettersphere.net/
