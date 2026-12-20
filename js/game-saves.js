@@ -1,8 +1,9 @@
 // Saves through the phone's own game service: Google Play Games (Saved Games)
 // on Android, Game Center (iCloud) on iOS. Ready for later: it does nothing
 // until CONFIG.FEATURES.gameSaves is on AND the app has a native plugin named
-// "GameSaves" (not written yet). docs/game-saves.md has the plugin's methods,
-// what to set up in Google Play Console / App Store Connect, and the plan.
+// "GameSaves": native/ios/GameSavesPlugin.swift for iOS (Game Center); the
+// Android one isn't written yet. docs/game-saves.md has the plugin's methods,
+// what to set up in Google Play Console / Xcode, and the plan.
 //
 // What it adds next to cloud save (js/cloud.js), which keeps working as it is:
 // on a new phone signed in to the same Google / Apple account, the game finds
@@ -31,11 +32,17 @@ let timer = null;
 let firstChange = 0;
 let writing = null;
 
-/** The native plugin, or null (website, or an app built without it). */
+/**
+ * The native plugin, or null on the website. In an app built without it,
+ * Capacitor still hands back an object whose calls fail, so start() finds
+ * nothing and everything stays off.
+ */
 function plugin() {
   if (!Native.isApp || !CONFIG.FEATURES.gameSaves) return null;
   const cap = window.Capacitor;
-  return cap?.Plugins?.GameSaves || null;
+  // registerPlugin: how a plugin that lives in the app itself is reached
+  // (native/ios/GameSavesPlugin.swift); there's no JS bundler to import it.
+  return cap?.Plugins?.GameSaves || cap?.registerPlugin?.('GameSaves') || null;
 }
 
 /** A stored save (the plugin's string) as { backup, progress, summary, saved, cloudCode }, or null if it isn't one of ours. */

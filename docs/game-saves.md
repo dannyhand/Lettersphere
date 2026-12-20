@@ -1,8 +1,9 @@
 # Saves through Google Play Games and Game Center
 
-**Status: the game's side is ready and switched off.** It needs a small native
-plugin in the app, which can only be built and tested once the game is in
-Google Play Console (or App Store Connect for iOS).
+**Status: switched off.** The game's side is ready (`js/game-saves.js`), and so
+is the iOS plugin (`native/ios/`, for a future iOS app). The Android plugin
+isn't written yet: it can only be tested once the game is in Google Play
+Console.
 
 ## What it's for
 
@@ -98,33 +99,64 @@ so `status()` will say `signedIn: false` and the game carries on without it.
 
 ### iOS: Game Center saved games (stored in iCloud)
 
-For a future iOS app (Capacitor, bundled like the Android one):
+**The plugin is written:** `native/ios/`. It's for a future iOS app (Capacitor,
+bundled like the Android one). It hasn't been built yet, because that needs a
+Mac with Xcode; expect small fixes the first time it's compiled.
 
-1. In Xcode, add the **Game Center** capability, and the **iCloud** capability
-   with **iCloud Documents** ticked and a container
-   (e.g. `iCloud.us.dannyhand.lettersphere`).
-2. Turn on Game Center for the app in App Store Connect.
-3. In the plugin:
-   - Sign in with `GKLocalPlayer.local.authenticateHandler`.
-   - `status()`: available when the player is authenticated.
-   - `read()`: `fetchSavedGames()`, keep those named `progress`, and
-     `loadData()` each one. Two or more with the same name is a conflict:
-     return them all.
-   - `write()`: `saveGameData(data, withName: "progress")`. If there was a
-     conflict, `resolveConflictingSavedGames(_:with:)` with the new data
-     settles it.
-4. The player needs to be signed in to iCloud with **iCloud Drive** on.
-   Without it, `status()` should say `signedIn: false`.
+| File | What it is |
+|---|---|
+| `GameSavesPlugin.swift` | The plugin: `status`, `read` and `write` through GameKit. |
+| `LettersphereViewController.swift` | The app's main screen, which registers the plugin with Capacitor. |
+| `App.entitlements` | For reference: what the Game Center and iCloud capabilities add. |
 
-Things developers often hit with GameKit saved games:
-- `fetchSavedGames` can come back empty on the first try after a fresh
-  install. Try again once after a short wait before saying there's no save.
-- Saves sync through iCloud, so one made on another phone can take a little
-  while to show up.
+What the plugin does:
+- **Sign-in:** Game Center signs the player in when the app starts
+  (`GKLocalPlayer.local.authenticateHandler`). If they aren't signed in on the
+  device, Game Center shows its own sign-in screen once. `status()` waits for
+  that, up to 10 seconds.
+- **`status()`:** signed in when Game Center is and the device has iCloud
+  (`FileManager.default.ubiquityIdentityToken`). Saved games are kept in
+  iCloud Drive, so without it there's nowhere to put them.
+- **`read()`:** `fetchSavedGames()`, keeps the ones named `progress`, and loads
+  each. Two or more copies with that name is a conflict, so it returns them
+  all and the game picks the one with the most progress.
+- **`write()`:** `saveGameData(data, withName:)`. If there's a conflict, it uses
+  `resolveConflictingSavedGames(_:with:)`, which replaces every copy with this
+  save.
+- **Fresh installs:** `fetchSavedGames` can come back empty the first time
+  after a fresh install even when there are saves, so an empty answer is
+  checked once more after 2 seconds.
+- **Not used:** `description` and `progressValue` (GameKit has no place for
+  them).
+
+Setting up the iOS app, once there is one:
+
+1. `npx cap add ios`, then open `ios/App/App.xcworkspace` in Xcode.
+2. Drag `GameSavesPlugin.swift` and `LettersphereViewController.swift` into
+   the **App** group (target: App).
+3. Open `Main.storyboard` and select **Bridge View Controller**. In the
+   Identity inspector, set **Class** to `LettersphereViewController` and
+   **Module** to `App`. Capacitor only registers the plugin through this
+   class.
+4. **Signing & Capabilities:**
+   - Add **Game Center**.
+   - Add **iCloud**, tick **iCloud Documents**, and add the container
+     `iCloud.us.dannyhand.lettersphere` (or whatever it's called in the
+     Apple Developer account).
+   - Compare the resulting `App.entitlements` with the one in `native/ios/`.
+5. Turn on Game Center for the app in App Store Connect.
+6. Test on a real device signed in to Game Center and iCloud, with iCloud
+   Drive on. In the browser console (Safari → Develop → the device),
+   `Capacitor.registerPlugin('GameSaves').status()` should give
+   `{ available: true, signedIn: true, service: 'game-center' }`.
+
+Saves sync through iCloud, so one made on another device can take a little
+while to show up.
 
 ## Turning it on
 
-1. Build and register the plugin (above), and test it on a Play testing track.
+1. Build and register the plugin (above): on Android, test it on a Play
+   testing track; on iOS, on a device signed in to Game Center and iCloud.
 2. Set `gameSaves: true` in `CONFIG.FEATURES` (`js/config.js`).
 3. Add a line to Help, FEATURES.md and the privacy page (progress is then also
    kept in the player's Google Play Games / iCloud account).
