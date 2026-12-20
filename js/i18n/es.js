@@ -86,7 +86,6 @@ export default {
   'play.lengthLockedHere': 'Las palabras de {n} letras están bloqueadas aquí',
   'play.alreadyFound': 'Ya la encontraste',
   'play.bonusPlus': 'Palabra extra +{pts}',
-  'play.bonusFoundBefore': 'Palabra extra, ya encontrada: sin puntos',
   'play.rocketPending': '🚀 Cohete: es tuyo cuando termines el nivel',
   'play.rocketFound': {
     one: '🚀 ¡Encontraste un cohete!',
