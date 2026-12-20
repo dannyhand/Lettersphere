@@ -2177,6 +2177,8 @@ function renderOptions() {
   renderOfflineDictionary();
   hideCloudCode(); // until tapped, like the player ID (so it doesn't show on a stream)
   if (Native.isApp) $('privacy-link').href = CONFIG.PRIVACY_URL; // opens in the browser
+  // The How to play page is for the website (and search engines); the app has Help.
+  if (Native.isApp) $('how-to-play-link').hidden = true;
   renderUnlock();
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)

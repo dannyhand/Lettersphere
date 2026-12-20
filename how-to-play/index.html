@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1626" />
+    <!--
+      How to play: a plain page that search engines can read without running
+      JavaScript (the game page itself is mostly built by JavaScript). It's
+      also for anyone who wants to know what the game is before playing.
+      The game opens straight to its main menu; this page is linked from the
+      Options footer and listed in sitemap.xml.
+
+      It repeats a few facts from the game: keep them true when they change
+      (2,000 levels, 4 to 12 letters, 12 stars, a star off per hint, the
+      Daily Puzzle's 10 letters and 5-letter words, English and Spanish).
+      In-game, Help (js/help.js) is the full guide.
+    -->
+    <title>How to Play Lettersphere: Free Word Puzzle Game</title>
+    <meta
+      name="description"
+      content="How to play Lettersphere, a free word puzzle game: swipe letters on a wheel to fill the crossword. Rules, stars, hints, bonus words, the Daily Puzzle and tips."
+    />
+    <link rel="canonical" href="https://lettersphere.net/how-to-play/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Lettersphere" />
+    <meta property="og:title" content="How to play Lettersphere" />
+    <meta
+      property="og:description"
+      content="Swipe letters on a wheel to fill the crossword. A free word puzzle game with 2,000 levels and a new Daily Puzzle every day."
+    />
+    <meta property="og:url" content="https://lettersphere.net/how-to-play/" />
+    <meta property="og:image" content="https://lettersphere.net/img/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+      body {
+        overflow: auto;
+      }
+      .guide {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: max(16px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom));
+        line-height: 1.55;
+        font-size: 16px;
+        overflow-wrap: break-word;
+      }
+      .guide h1 {
+        margin: 8px 0 8px;
+        font-size: 28px;
+        line-height: 1.2;
+      }
+      .guide h2 {
+        margin: 32px 0 8px;
+        font-size: 21px;
+        line-height: 1.25;
+      }
+      .guide h3 {
+        margin: 18px 0 4px;
+        font-size: 17px;
+      }
+      .guide p,
+      .guide ul,
+      .guide ol {
+        margin: 0 0 12px;
+      }
+      .guide ul,
+      .guide ol {
+        padding-left: 22px;
+      }
+      .guide li {
+        margin-bottom: 6px;
+      }
+      .guide a {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .guide .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .guide .lead {
+        font-size: 18px;
+      }
+      /* the Play button: the game's own big button, as a link */
+      .guide a.btn {
+        color: inherit;
+        text-decoration: none;
+        display: flex;
+        justify-content: center;
+        max-width: 320px;
+        margin: 20px auto;
+        text-align: center;
+      }
+      .guide a.btn-primary {
+        color: var(--accent-text);
+      }
+      .guide figure {
+        margin: 24px auto;
+        text-align: center;
+      }
+      .guide figure img {
+        width: min(100%, 260px);
+        height: auto;
+        border-radius: 18px;
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+      }
+      .guide figcaption {
+        margin-top: 8px;
+      }
+      .guide .card {
+        margin: 18px 0;
+      }
+      .guide .card > :last-child {
+        margin-bottom: 0;
+      }
+      .guide footer {
+        margin-top: 36px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="guide">
+      <div class="top">
+        <a href="../">‹ Lettersphere</a>
+      </div>
+
+      <h1>How to play Lettersphere</h1>
+      <p class="lead">
+        Lettersphere is a free word puzzle game. Swipe across the letters on a wheel to spell words, and the
+        words fill in a crossword. Find every word to finish the level.
+      </p>
+      <p>
+        It works in any web browser, on a phone, tablet or computer, and there's an Android app. There are no
+        ads and no accounts to make.
+      </p>
+
+      <a class="btn btn-primary btn-big" href="../">Play Lettersphere</a>
+
+      <figure>
+        <img
+          src="../img/screenshot-narrow.png"
+          width="780"
+          height="1688"
+          loading="lazy"
+          alt="A Lettersphere level on a phone: a crossword with some words filled in, above a wheel of letters"
+        />
+        <figcaption class="muted small">The crossword above, the letter wheel below.</figcaption>
+      </figure>
+
+      <h2>The basics</h2>
+      <ol>
+        <li>
+          <b>Swipe</b> from letter to letter on the wheel to spell a word, then lift your finger. On a
+          computer you can also type the letters and press Enter.
+        </li>
+        <li>If the word is in the crossword, it fills in. <b>Find all the words</b> to finish the level.</li>
+        <li>Words need at least 3 letters, and each letter on the wheel can be used once per word.</li>
+        <li>
+          Real words that aren't in the crossword are <b>bonus words</b>. They don't finish the level, but
+          they earn points toward free hints.
+        </li>
+        <li>Tap a square of a word you've found to see what the word means.</li>
+      </ol>
+
+      <h2>Levels</h2>
+      <p>
+        There are <b>2,000 levels</b>. The first ones have 4 letters and a few short words. Later levels have
+        up to 12 letters and longer words. Everyone gets the same letters and the same crossword on each
+        level.
+      </p>
+      <p>
+        A small <b>◆</b> by the level number marks a <b>challenge level</b>: it has a letter or two more than
+        the levels around it.
+      </p>
+
+      <h2>Stars and hints</h2>
+      <ul>
+        <li>Each level is worth up to <b>12 stars</b>. The faster you finish, the more stars you get.</li>
+        <li>
+          Stuck on a word? A <b>hint</b> shows one of its letters, but it takes a star off.
+          <b>Free hints</b> don't cost a star. You earn them by finding bonus words and light bulb words.
+        </li>
+        <li>
+          A <b>light bulb</b> on a square means: find that word yourself to win a free hint (from level 15).
+        </li>
+        <li>
+          A <b>rocket</b> shows the first letter of half the words still missing. Some levels have a rocket on
+          a long word: find that word yourself to win it.
+        </li>
+        <li>You can replay any level. Your best result is the one that counts.</li>
+      </ul>
+
+      <h2>The Daily Puzzle</h2>
+      <p>
+        There's a new Daily Puzzle every day, the same for everyone. It has <b>10 letters</b>, and only words
+        of 5 letters or more count. Finish it each day to build a <b>streak</b>. You can also play earlier
+        days from this year.
+      </p>
+
+      <h2>Tips</h2>
+      <ul>
+        <li><b>Shuffle</b> the wheel to see the letters in a new order. New words often jump out.</li>
+        <li>Start with short words. Letters they fill in help you see the long ones.</li>
+        <li>Look at the empty squares: the length of each gap tells you how long the word is.</li>
+        <li>Try endings like <b>-S</b>, <b>-ED</b>, <b>-ER</b> and <b>-ING</b> on words you've found.</li>
+        <li>
+          The longest word uses every letter on the wheel. Find it early and much of the board fills in.
+        </li>
+        <li>
+          If you go a while without finding a word, the wheel draws how one starts, as a see-through line.
+        </li>
+      </ul>
+
+      <h2>More to play with</h2>
+      <ul>
+        <li><b>Leaderboards</b> for every level and every Daily Puzzle, and a total stars ranking.</li>
+        <li>
+          <b>Themes</b>, each with its own animated background, and <b>tokens</b> to unlock more as you go.
+        </li>
+        <li><b>Perks</b> like Mega Rockets and Streak Shield, bought with tokens.</li>
+        <li><b>Achievements</b> and stats for everything you've played.</li>
+        <li>A <b>dictionary</b> with the meaning of every word.</li>
+        <li>In-game <b>Help</b> (the ? button) explains everything in more detail.</li>
+      </ul>
+
+      <h2>Questions</h2>
+      <h3>Is Lettersphere free?</h3>
+      <p>Yes. Every level is free, with no ads. You can support it with a donation if you'd like.</p>
+
+      <h3>Do I need to sign up?</h3>
+      <p>
+        No. Your progress saves on your device as you play. Cloud save keeps a copy online, so you can move
+        your progress to another device with a code.
+      </p>
+
+      <h3>Does it work offline?</h3>
+      <p>
+        Yes. Open the game once while online, and it keeps working without a connection. Scores from levels
+        you finish offline go on the leaderboard when you're back online. You can also install it on your
+        phone or computer from your browser's menu.
+      </p>
+
+      <h3>Is there an app?</h3>
+      <p>
+        Yes, for Android:
+        <a href="https://github.com/dannyhand/Lettersphere/releases/latest">download the latest version</a>
+        (the file ending in <b>.apk</b>). On an iPhone or iPad, play in Safari, and use Share → Add to Home
+        Screen to keep it on your home screen.
+      </p>
+
+      <h3>What languages can I play in?</h3>
+      <p>
+        The game's buttons and help are in English and Spanish (Options → Language). The puzzles use English
+        words.
+      </p>
+
+      <h3>Who makes Lettersphere?</h3>
+      <p>
+        Danny Hand (<a href="https://dannyhand.us">dannyhand.us</a>). The game is open source: its code is on
+        <a href="https://github.com/dannyhand/Lettersphere">GitHub</a>. Word meanings come from Wiktionary.
+      </p>
+
+      <a class="btn btn-primary btn-big" href="../">Play Lettersphere</a>
+
+      <footer class="small">
+        <a href="../">Play</a>
+        <a href="../privacy/">Privacy</a>
+        <a href="https://github.com/dannyhand/Lettersphere">GitHub</a>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -263,6 +263,7 @@ export default {
   'options.playerIdPlaceholder': 'Toca para ver',
   'options.playerIdNote': '10 dígitos · usa el mismo ID en todos tus dispositivos',
   'options.privacyLink': 'Privacidad',
+  'options.howToPlayLink': 'Cómo jugar',
   'options.language': 'Idioma',
   'options.reduceMotion': 'Reducir movimiento',
   'options.leftHanded': 'Modo zurdo',
