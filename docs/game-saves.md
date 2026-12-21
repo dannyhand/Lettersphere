@@ -1,9 +1,8 @@
 # Saves through Google Play Games and Game Center
 
-**Status:** built into the Android app and switched on in the game
-(`CONFIG.FEATURES.gameSaves`), but **off until `CONFIG.PLAY_GAMES_PROJECT_ID`
-is set** in `js/config.js` (the Play Console steps below). Not tried on a
-phone yet. The iOS plugin is written (`native/ios/`) for a future iOS app.
+**Status:** built into the Android app and switched on
+(`CONFIG.FEATURES.gameSaves`, and the Play Games project ID in
+`CONFIG.PLAY_GAMES_PROJECT_ID`). Not tried on a phone yet. The iOS plugin is written (`native/ios/`) for a future iOS app.
 
 ## What it's for
 

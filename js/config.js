@@ -131,7 +131,7 @@ export const CONFIG = {
   // Configuration), a number of about 12 digits. The Android build puts it in
   // the app; while it's empty, saves through Play Games stay off
   // (docs/game-saves.md).
-  PLAY_GAMES_PROJECT_ID: '',
+  PLAY_GAMES_PROJECT_ID: '198572105140',
 
   // A brand-new player starts with these, to try them out (given once: js/app.js starterGift).
   STARTER_FREE_HINTS: 5,
