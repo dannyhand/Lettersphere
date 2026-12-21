@@ -2464,8 +2464,8 @@ body.big-letters .preview {
 }
 /* leave room for it beside the stats row (both sides, so the row stays centered) */
 .screen[data-screen='play'].is-daily .stats {
-  padding-left: 48px;
-  padding-right: 48px;
+  padding-left: 56px; /* (the button reaches 54px in from the edge) */
+  padding-right: 56px;
 }
 /* the calendar drops down under the top bar (top is set when it opens) */
 .cal-overlay {
@@ -3809,6 +3809,154 @@ body.left-handed .right-bottom {
   }
   .is-daily .level-nav h2 {
     min-width: 0;
+    font-size: 16px;
+  }
+}
+/* A four-digit level ("Level 2000") is the widest title: on a phone it gets
+   just the room it needs, and "?" and Restart sit a little closer, so the
+   level arrows don't run under "Menu" and "?". */
+@media (max-width: 400px) {
+  .level-nav h2 {
+    min-width: 0;
+    font-size: 18px;
+  }
+  .restart-wrap .icon-btn {
+    width: 38px;
+  }
+}
+@media (max-width: 359px) {
+  .level-nav h2 {
+    font-size: 17px;
+  }
+  .play-topbar .level-nav .icon-btn {
+    width: 28px;
+  }
+  .restart-wrap .icon-btn {
+    width: 34px;
+  }
+  .play-topbar .back-btn {
+    padding-right: 0;
+  }
+}
+@media (max-width: 300px) {
+  .level-nav h2 {
+    font-size: 17px;
+  }
+  .play-topbar .level-nav .icon-btn {
+    width: 26px;
+  }
+  .restart-wrap .icon-btn {
+    width: 32px;
+  }
+}
+
+/* ---- Short landscape (a phone sideways, a small landscape screen): the top
+   bar shares its row with the stats, in the column left of the wheel. That
+   column is often narrower than the bar's buttons, which then ran into each
+   other. So here the bar is as wide as its buttons need: it reaches into the
+   stats' cell, whose chips sit at the far right. ---- */
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) {
+  .play-topbar {
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    width: max-content;
+    min-width: 100%;
+    position: relative; /* (over the stats' empty left side) */
+    z-index: 1;
+  }
+  .play-topbar .level-nav h2 {
+    min-width: 0;
+  }
+}
+/* ...narrower, the bar is packed tighter to leave the stats their room: the
+   back arrow without its word, slimmer buttons */
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) and (max-width: 719px) {
+  .play-topbar {
+    grid-template-columns: auto auto auto;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .play-topbar .back-btn span {
+    display: none;
+  }
+  .play-topbar .back-btn {
+    padding-right: 2px;
+  }
+  .play-topbar .level-nav .icon-btn {
+    width: 32px;
+  }
+  .restart-wrap .icon-btn {
+    width: 38px;
+  }
+  .play-topbar .level-nav h2 {
+    font-size: 18px;
+  }
+}
+/* ...and when even that can't fit beside the stats (a small 4:3 screen), the
+   stats go back on their own row under the bar, and the wheel gives up the
+   height for it */
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) and (max-width: 599px) {
+  .screen[data-screen='play'] {
+    --wheel: clamp(130px, min(46vw, calc(100dvh - 152px)), 460px);
+  }
+  .screen[data-screen='play'].active {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'top top'
+      'stats stats'
+      'board controls';
+  }
+  .screen[data-screen='play'] .stats {
+    align-self: auto;
+    justify-content: center;
+    padding: 0 10px;
+  }
+  .play-topbar {
+    width: auto;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+/* A Daily Puzzle has a longer title, a calendar button and more stats: it
+   keeps the stats on their own row up to a wider screen (the same rules) */
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) and (max-width: 899px) {
+  .screen[data-screen='play'].is-daily {
+    --wheel: clamp(130px, min(46vw, calc(100dvh - 152px)), 460px);
+  }
+  .screen[data-screen='play'].is-daily.active {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'top top'
+      'stats stats'
+      'board controls';
+  }
+  .screen[data-screen='play'].is-daily .stats {
+    align-self: auto;
+    justify-content: center;
+    padding: 0 56px; /* (clear of the calendar button under Restart) */
+  }
+  .is-daily .play-topbar {
+    width: auto;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+/* The Daily Puzzle's title can be long ("Crucigrama del día"): where it
+   doesn't fit between the arrows it takes two lines, instead of pushing the
+   arrows under "Menu" and Restart. */
+.level-nav {
+  min-width: 0;
+}
+.is-daily .level-nav h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.1;
+  text-wrap: balance;
+  hyphens: none; /* (two whole-word lines, not "Cruci-grama") */
+  overflow-wrap: normal;
+}
+@media (max-width: 400px) {
+  .is-daily .level-nav h2 {
     font-size: 16px;
   }
 }
