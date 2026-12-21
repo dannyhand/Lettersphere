@@ -9,7 +9,7 @@ GitHub sell nothing and keep their donation links.
 
 | Product id | Type | Price | Gives |
 |---|---|---|---|
-| `unlock_everything` | one-time (non-consumable) | $1.49 | every token theme and perk, including ones added later |
+| `unlock_everything` | one-time (non-consumable) | $1.99 | every token theme and perk, including ones added later |
 | `hints_small` | consumable | $0.99 | 500 free hints and 50 rockets |
 | `hints_large` | consumable | $1.99 | 1,500 free hints and 150 rockets |
 
