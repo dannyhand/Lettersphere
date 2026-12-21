@@ -1,5 +1,9 @@
-// Android app glue (Capacitor). Everything here is a no-op in a normal browser,
-// so the same files serve the website and the app.
+// App glue: the Android app (Capacitor) and the desktop app (Tauri, in
+// desktop/). Everything here is a no-op in a normal browser, so the same files
+// serve the website and the apps.
+//
+// The desktop app loads desktop/shim.js before the game, which sets
+// window.LettersphereDesktop: { platform, openUrl(url), saveFile(name, text) }.
 //
 // Capacitor injects window.Capacitor before the page's scripts run. Plugins are
 // reached through Capacitor.Plugins (or registerPlugin) because the game has no
@@ -8,6 +12,7 @@
 import { tr } from './i18n.js';
 
 const Cap = window.Capacitor;
+const Desk = window.LettersphereDesktop || null; // the desktop app (desktop/shim.js)
 
 /** A Capacitor plugin by name (e.g. 'Haptics'), or null in a browser. */
 function plugin(name) {
@@ -32,11 +37,31 @@ if (Cap?.isNativePlatform?.()) {
 }
 
 export const Native = {
-  /** True inside the Android app, false on the website / installed PWA. */
-  isApp: !!Cap?.isNativePlatform?.(),
+  /** True inside an app (Android, iOS, desktop), false on the website / installed PWA. */
+  isApp: !!Cap?.isNativePlatform?.() || !!Desk,
 
-  /** 'android' or 'ios' in an app, 'web' in a browser (where an update comes from: js/updates.js). */
-  platform: Cap?.getPlatform?.() || 'web',
+  /** True in the desktop app (Windows, macOS, Linux). */
+  isDesktop: !!Desk,
+
+  /**
+   * 'android' or 'ios' in a phone app, 'windows', 'macos' or 'linux' in the
+   * desktop app, 'web' in a browser (where an update comes from: js/updates.js).
+   */
+  platform: Desk?.platform || Cap?.getPlatform?.() || 'web',
+
+  /** Open a link outside the game, in the desktop app (its window can't open one by itself). */
+  openUrl(url) {
+    return Desk ? Desk.openUrl(url) : Promise.reject(new Error('Not the desktop app'));
+  },
+
+  /**
+   * Desktop app: ask where to save a file, and save it. Resolves true if it
+   * was saved, false if the player closed the dialog.
+   */
+  async saveFile(file) {
+    if (!Desk) throw new Error('Not the desktop app');
+    return Desk.saveFile(file.name, await file.text());
+  },
 
   /**
    * Match the status/navigation bar icons to the theme: light icons on dark
@@ -91,11 +116,12 @@ export const Native = {
   /** Share a piece of text (results). Resolves to 'shared', 'copied' or 'cancelled'. */
   async shareText(text) {
     try {
-      if (this.isApp) {
+      // (the desktop app has no share sheet: the text is copied, below)
+      if (this.isApp && !Desk) {
         await plugin('Share').share({ text });
         return 'shared';
       }
-      if (navigator.share) {
+      if (navigator.share && !Desk) {
         await navigator.share({ text });
         return 'shared';
       }
@@ -115,6 +141,7 @@ export const Native = {
   /** Can this device vibrate at all? (Options hides the switch if not.) */
   get canVibrate() {
     // Desktop browsers have navigator.vibrate but no motor; only offer it on touch devices.
+    if (Desk) return false;
     return this.isApp || ('vibrate' in navigator && navigator.maxTouchPoints > 0);
   },
 

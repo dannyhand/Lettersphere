@@ -22,7 +22,13 @@ change, or a new one is added.
   APK (all of `js/`, every language in `js/i18n/`, and `data/` with the
   dictionary's definitions), leaving out only server and developer files, so
   the app works offline from its first launch, definitions and languages
-  included. Future iOS and desktop builds should bundle the same way.
+  included. A future iOS build should bundle the same way.
+- The desktop apps (Windows, macOS, Linux) are the same files in a Tauri
+  window (`desktop/`, Rust), built by the same workflow.
+  `desktop/prepare.mjs` copies in everything except its left-out list: **a new
+  top-level folder that isn't part of the game** (server or developer files)
+  must be added to that list, and to the Android step's `--exclude`s.
+  `Native.isApp` is true there too; `Native.isDesktop` tells them apart.
 - Some players read English as a second language: keep game text short and
   plain.
 

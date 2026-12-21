@@ -746,6 +746,9 @@ export default {
   'cloud.tooMany': 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
   'cloud.androidApp': 'app de Android',
   'cloud.iosApp': 'app de iOS',
+  'cloud.windowsApp': 'app de Windows',
+  'cloud.macApp': 'app de macOS',
+  'cloud.linuxApp': 'app de Linux',
   // ---- Copias de seguridad ----
   'backup.shareSheetFailed': 'No se pudo abrir el menú para compartir',
   'backup.saved': 'Copia de seguridad guardada',

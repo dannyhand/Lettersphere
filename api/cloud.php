@@ -39,6 +39,10 @@ $ALLOWED_ORIGINS = [
     'https://www.lettersphere.net',
     'https://localhost',
     'capacitor://localhost',
+    // the desktop app (Tauri): macOS and Linux, then Windows
+    'tauri://localhost',
+    'http://tauri.localhost',
+    'https://tauri.localhost',
 ];
 const MAX_DATA = 2000000; // characters of (base64) save data
 const PUT_LIMIT = 60; // saves per address per 10 minutes

@@ -2312,7 +2312,7 @@ function renderOptions() {
   $('opt-lefty').checked = Settings.get('leftHanded') === true;
   $('opt-big').checked = Settings.get('bigLetters') === true;
   $('opt-nudges').checked = Settings.get('nudges') !== false;
-  // checking for updates when the Android app starts (on unless switched off)
+  // checking for updates when an app starts (on unless switched off)
   $('opt-update-start-row').hidden = !Native.isApp;
   $('opt-update-start').checked = Settings.get('updateCheck') !== false;
   // Daily Puzzle reminder: Android app only
@@ -2329,6 +2329,11 @@ function renderOptions() {
   // The How to play page is for the website (and search engines); the app has Help.
   if (Native.isApp) $('how-to-play-link').hidden = true;
   renderUnlock();
+  if (Native.isDesktop) {
+    // The desktop app: Export asks where to save the file; there's no share sheet
+    $('btn-share').hidden = true;
+    return;
+  }
   if (Native.isApp) {
     // In the Android app, Export opens the share sheet (Save to Files/Drive, send...)
     $('btn-export').textContent = tr('options.exportShare');
@@ -2752,8 +2757,12 @@ $('btn-reset').addEventListener('click', async () => {
 
 $('opt-update-start').addEventListener('change', (e) => Settings.set('updateCheck', e.target.checked));
 
-/** Open a link outside the game (the phone's browser or store app, in the Android app; a new tab on the web). */
+/** Open a link outside the game (the phone's browser or store app, in the Android app; the computer's browser, in the desktop app; a new tab on the web). */
 function openLink(url) {
+  if (Native.isDesktop) {
+    Native.openUrl(url).catch(() => {});
+    return;
+  }
   const a = document.createElement('a');
   a.href = url;
   a.target = '_blank';
@@ -2918,13 +2927,16 @@ function describeSave(sum, saved) {
   if (sum.level) bits.push(tr('stats.levelN', { n: sum.level }));
   if (Number.isInteger(sum.stars)) bits.push(countOf('count.star', sum.stars));
   if (sum.dailies) bits.push(countOf('count.dailyPuzzle', sum.dailies));
-  // (saved from an app: "Android app" / "iOS app", in this player's language)
-  const device =
-    sum.device === 'Android app'
-      ? tr('cloud.androidApp')
-      : sum.device === 'iOS app'
-        ? tr('cloud.iosApp')
-        : sum.device;
+  // (saved from an app: "Android app", "Windows app"..., in this player's language;
+  // otherwise the website's address)
+  const apps = {
+    'Android app': 'cloud.androidApp',
+    'iOS app': 'cloud.iosApp',
+    'Windows app': 'cloud.windowsApp',
+    'macOS app': 'cloud.macApp',
+    'Linux app': 'cloud.linuxApp',
+  };
+  const device = Object.prototype.hasOwnProperty.call(apps, sum.device) ? tr(apps[sum.device]) : sum.device;
   return `${bits.join(' · ')} · ${tr('cloud.savedAgo', { ago: ago(saved) })}${device ? ` (${device})` : ''}`;
 }
 /**
@@ -3064,6 +3076,16 @@ $('btn-cloud-keep').addEventListener('click', async () => {
 });
 
 $('btn-export').addEventListener('click', async () => {
+  if (Native.isDesktop) {
+    // (a download link does nothing in the app's window: the app saves the file)
+    game.save();
+    try {
+      if (await Native.saveFile(Backup.file())) toast(tr('backup.saved'));
+    } catch (err) {
+      toast(err?.message || tr('backup.shareSheetFailed'));
+    }
+    return;
+  }
   if (Native.isApp) {
     game.save();
     try {

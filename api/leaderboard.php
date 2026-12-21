@@ -62,6 +62,10 @@ $ALLOWED_ORIGINS = [
     'https://www.lettersphere.net',
     'https://localhost',
     'capacitor://localhost',
+    // the desktop app (Tauri): macOS and Linux, then Windows
+    'tauri://localhost',
+    'http://tauri.localhost',
+    'https://tauri.localhost',
 ];
 const MAX_LEVEL = 5000;
 // Daily Puzzles start here (the game's first year): no scores for days before it.
