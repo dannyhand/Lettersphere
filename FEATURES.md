@@ -87,8 +87,9 @@ goes away.
   purchases. Each has its own picture and chips saying what it gives; "Best
   value" marks the pack that's cheapest per hint at the store's prices. A
   Shop button among a level's stats opens it; with no free hints left it
-  grows a little and glows. With Unlock Everything, the Special Tokens card says tokens aren't
-  needed. The Google Play
+  grows a little and glows, and its bag turns once every 30 seconds. With
+  Unlock Everything, the Special Tokens card says tokens aren't needed. The
+  Google Play
   .aab is built with them and without the donation links; the website and the
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 89 earned at level milestones up to 2000 (`TOKEN_LEVELS`).

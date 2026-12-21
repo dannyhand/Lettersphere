@@ -3810,8 +3810,23 @@ body.left-handed .right-bottom {
       0 0 20px 3px color-mix(in srgb, var(--accent-2) 85%, transparent);
   }
 }
-/* (without animations it keeps its size and a steady glow) */
-:root.reduce-motion .stat-shop.out {
+/* ...and its bag turns once round as the glow starts, then every 30 seconds
+   (the turn is the first 0.9 s of each 30) */
+.stat-shop.out svg {
+  animation: shop-spin 30s ease-in-out infinite;
+}
+@keyframes shop-spin {
+  0% {
+    transform: rotate(0);
+  }
+  3%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+/* (without animations it keeps its size and a steady glow, and doesn't turn) */
+:root.reduce-motion .stat-shop.out,
+:root.reduce-motion .stat-shop.out svg {
   animation: none;
 }
 @media (max-width: 440px) {
