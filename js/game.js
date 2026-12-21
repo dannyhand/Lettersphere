@@ -968,10 +968,15 @@ export class Game {
       this.state.freeHints++;
       Stats.bump('freeHintsUsed');
       this.ui.toast(tr('play.freeHintUsed'));
+      // (the store apps say where to get more: js/app.js)
+      if (Wallet.get().freeHints === 0) this.ui.onLastFreeHint?.();
     } else {
       this.state.hints++;
       Stats.bump('hintsUsed');
       this.bump('stat-hints');
+      // told once a level, not at every hint
+      if (this.toldStarHint !== this.level) this.ui.onStarHint?.();
+      this.toldStarHint = this.level;
     }
     this.state.hinted.push(key);
     this.board.show(key, 'hint');

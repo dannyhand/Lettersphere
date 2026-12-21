@@ -9,6 +9,7 @@
 import { CONFIG } from './config.js';
 import { PERKS } from './unlocks.js';
 import { tr, num } from './i18n.js';
+import { Purchases } from './purchases.js';
 
 /**
  * Sections in page order, by id. The label on the jump chips is
@@ -111,6 +112,8 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       }),
       tr('help.free.3'),
       tr('help.free.4'),
+      // the store apps only: the website and the APK from GitHub sell nothing
+      ...(Purchases.sells ? [tr('help.free.shop')] : []),
     ]),
 
     bulbs: list([
