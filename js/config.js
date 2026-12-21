@@ -127,6 +127,10 @@ export const CONFIG = {
   // unless the player trades this many free hints per rocket when it starts.
   ROCKET_CARRY_PRICE: 5,
 
+  // A brand-new player starts with these, to try them out (given once: js/app.js starterGift).
+  STARTER_FREE_HINTS: 5,
+  STARTER_ROCKETS: 2,
+
   // Longest player name (characters). Longer saved names (from before, or a
   // backup) are cut to this wherever they're shown or saved with a score.
   MAX_NAME: 12,

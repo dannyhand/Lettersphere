@@ -2727,6 +2727,7 @@ $('btn-reset').addEventListener('click', async () => {
   if (tokens) Store.set('themeTokens', tokens); // so do theme tokens and unlocked themes
   if (pack) Store.set('storePack', true); // ...and anything bought
   if (given) Store.set('purchasesGiven', given);
+  Store.set('starter', true); // (a new player's free hints and rockets were given once: not again)
   // Free hints and rockets stay too: some were bought, and a child who taps
   // through the warning shouldn't lose what was saved up.
   Wallet.gift(wallet.freeHints, wallet.rockets);
@@ -3133,6 +3134,33 @@ Achievements.check();
 applyTheme(shownTheme()); // (Theme Shuffle: the current level's theme)
 drawBackground();
 applyPerks();
+// A brand-new player starts with a few free hints and rockets, to try them
+// out (CONFIG.STARTER_*). Given once: `starter` is noted the first time this
+// runs, for everyone, and someone who has played before (a score, a level in
+// progress, a wallet) only gets the note. Reset keeps the note, so resetting
+// doesn't give them again.
+const starter = (() => {
+  if (Store.get('starter', false) === true) return false;
+  const played =
+    Object.keys(Store.get('scores', {})).length > 0 ||
+    Object.keys(Store.get('progress', {})).length > 0 ||
+    Store.get('wallet') !== null ||
+    Store.get('currentLevel') !== null ||
+    Store.get('dailyDone', []).length > 0;
+  Store.set('starter', true);
+  if (played) return false;
+  Wallet.gift(CONFIG.STARTER_FREE_HINTS, CONFIG.STARTER_ROCKETS);
+  return true;
+})();
+if (starter) {
+  setTimeout(
+    () =>
+      toast(
+        tr('starter.gift', { hints: num(CONFIG.STARTER_FREE_HINTS), rockets: num(CONFIG.STARTER_ROCKETS) })
+      ),
+    1200
+  );
+}
 if (bootTokens && !Unlocks.packOwned()) {
   setTimeout(
     () => toast(bootTokens > 1 ? tr('tokens.haveMany', { n: bootTokens }) : tr('tokens.earnedOne')),

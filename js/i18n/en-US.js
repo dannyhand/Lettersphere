@@ -294,6 +294,7 @@ export default {
   'options.resetText':
     'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes, perks, free hints and rockets stay.',
   'options.resetYes': 'Reset',
+  'starter.gift': 'Welcome! You start with {hints} free hints and {rockets} rockets.',
   'shop.title': 'Shop',
   'shop.name.unlock_everything': 'Unlock Everything',
   'shop.name.hints_small': 'Hint Pack',
@@ -424,6 +425,7 @@ export default {
   'help.free.3': 'Light bulbs give free hints too.',
   'help.free.4':
     'Free hints are used before ones that cost a star, and they never cost stars. On the leaderboards, fewer hints (free ones too) rank higher than a faster time.',
+  'help.free.start': 'New players start with {hints} free hints and {rockets} rockets.',
   'help.free.shop':
     'The <b>Shop</b>, at the top of Themes & Perks, sells free hints and rockets, and Unlock Everything. The bag button on a level opens it. <b>Restore purchases</b> there brings Unlock Everything back on a new phone.',
   'help.bulbs.1':

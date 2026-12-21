@@ -58,6 +58,8 @@ goes away.
 
 - Up to 12 stars per level, set by finishing time (tiers scale with the level's
   size; Daily Puzzles have their own). Each hint or rocket takes a star off.
+- A brand-new player starts with 5 free hints and 2 rockets
+  (`CONFIG.STARTER_*`), given once.
 - Hints show one letter. Free hints (from bonus points and light bulbs) are used
   first and cost no stars. Points per free hint: 10 until the player reaches
   level 15, then 25 on every level; always 25 on Daily Puzzles. Bonus words are 1 point (¼ with 3 letters,

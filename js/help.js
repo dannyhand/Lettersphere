@@ -112,6 +112,7 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       }),
       tr('help.free.3'),
       tr('help.free.4'),
+      tr('help.free.start', { hints: num(C.STARTER_FREE_HINTS), rockets: num(C.STARTER_ROCKETS) }),
       // the store apps only: the website and the APK from GitHub sell nothing
       ...(Purchases.sells ? [tr('help.free.shop')] : []),
     ]),

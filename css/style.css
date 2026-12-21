@@ -1218,6 +1218,20 @@ svg {
   max-width: 150px;
   white-space: nowrap;
 }
+/* the narrowest phones: all three fit ("Hoy", "Esta semana", "Siempre" ran 2px
+   off each side at 256px) */
+@media (max-width: 300px) {
+  .period-seg {
+    gap: 4px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .period-seg button {
+    flex: 0 1 auto;
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+}
 .dict-list {
   list-style: none;
   margin: 0;
