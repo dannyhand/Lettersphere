@@ -499,6 +499,7 @@ export class Game {
     badge.hidden = w.freeHints <= 0;
     badge.textContent = w.freeHints;
     $('btn-hint').classList.toggle('has-free', w.freeHints > 0);
+    this.ui.onWallet?.(w); // (the store apps' Shop button: js/app.js)
     // rockets held (none: the button dims; it may offer to trade free hints for one)
     const rb = $('rocket-badge');
     rb.hidden = w.rockets <= 0;
@@ -964,20 +965,14 @@ export class Game {
     this.startClock(); // using a hint counts as starting to play
 
     this.idleMs = 0; // (a hint is doing something: the nudge wait starts over)
-    let tell = null; // what to say once the hint is on the board (unless it won the level)
     if (Wallet.useFreeHint()) {
       this.state.freeHints++;
       Stats.bump('freeHintsUsed');
       this.ui.toast(tr('play.freeHintUsed'));
-      // (the store apps say where to get more: js/app.js)
-      if (Wallet.get().freeHints === 0) tell = this.ui.onLastFreeHint;
     } else {
       this.state.hints++;
       Stats.bump('hintsUsed');
       this.bump('stat-hints');
-      // told once a level, not at every hint
-      if (this.toldStarHint !== this.level) tell = this.ui.onStarHint;
-      this.toldStarHint = this.level;
     }
     this.state.hinted.push(key);
     this.board.show(key, 'hint');
@@ -985,7 +980,6 @@ export class Game {
     Sound.play('hint');
     buzz('hint');
     this.afterChange();
-    if (!this.done) tell?.(); // (not over the win card)
   }
 
   /**

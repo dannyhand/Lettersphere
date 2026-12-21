@@ -133,40 +133,13 @@ const TOAST_MS = 3900;
  * index.html). A new one replaces the one showing. Passed to the game and
  * other modules as their way to tell the player something.
  */
-function toast(msg, onTap = null) {
+function toast(msg) {
   const t = $('toast');
   t.textContent = msg;
-  toastTap = onTap; // with onTap, the message can be tapped (it says so itself)
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    t.classList.remove('show');
-    toastTap = null;
-  }, TOAST_MS);
+  toastTimer = setTimeout(() => t.classList.remove('show'), TOAST_MS);
 }
-// A message that leads somewhere when tapped ("Tap here to get more."). Taps
-// still go through the toast, so one that lands on the letter wheel or a
-// button under it (phone landscape) plays as usual; any other tap on the
-// message, on the level's own screen, follows it.
-let toastTap = null;
-document.addEventListener(
-  'pointerdown',
-  (e) => {
-    if (!toastTap) return;
-    const box = $('toast').getBoundingClientRect();
-    const inside =
-      e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
-    // (only on the level itself: not through a pop-up that opened over it,
-    // the win card for one, nor on another screen while it's still showing)
-    if (!inside || !document.querySelector('[data-screen="play"].active')) return;
-    if (e.target.closest?.('.overlay, .wheel-area, button, a, input')) return;
-    const follow = toastTap;
-    toastTap = null;
-    $('toast').classList.remove('show');
-    follow();
-  },
-  true
-);
 
 /**
  * Ask yes or no: resolves true (yes) or false (Cancel, or `no`'s wording).
@@ -217,6 +190,19 @@ const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : cu
 // unlocks the next level; onLevelChange(level) updates the arrows and title;
 // onDefine(words) opens definitions; onCarry(rockets) asks about rocket
 // letters carried into a new attempt.
+/**
+ * The Shop button among a level's stats (the store apps only). It's always
+ * there; with no free hints left it grows a little and glows, which is all the
+ * game says about buying more.
+ */
+function showShopButton(wallet = Wallet.get()) {
+  const btn = $('btn-shop-play');
+  btn.hidden = !Purchases.available;
+  btn.classList.toggle('out', wallet.freeHints <= 0);
+}
+// (the level is kept, as on any way out; the Shop is the first card there)
+$('btn-shop-play').addEventListener('click', () => go('themes'));
+
 const game = new Game({
   toast,
   onWin: showWin,
@@ -225,10 +211,7 @@ const game = new Game({
   onLevelChange: updateNav,
   onDefine: showDefinitions,
   onCarry: askCarry,
-  // The store apps: when free hints run out, the message leads to the Shop
-  // (at the top of Themes & Perks). The level is kept, as on any way out.
-  onLastFreeHint: () => Purchases.available && toast(tr('shop.lastFreeHint'), () => go('themes')),
-  onStarHint: () => Purchases.available && toast(tr('shop.noFreeHints'), () => go('themes')),
+  onWallet: showShopButton,
 });
 let lastPlayed = null; // the level number on the win screen
 
@@ -2197,6 +2180,7 @@ $('shop-restore').addEventListener('click', async () => {
   else toast(tr(Purchases.owns('unlock_everything') ? 'shop.restored' : 'shop.nothingToRestore'));
 });
 Purchases.onChange(() => {
+  showShopButton(); // (the Shop is there once the store has answered)
   const err = Purchases.takeError();
   if (err) toast(tr('shop.failed', { why: err }));
   if (document.querySelector('[data-screen="themes"].active')) renderThemes();
@@ -2748,6 +2732,7 @@ $('btn-reset').addEventListener('click', async () => {
   if (tokens) Store.set('themeTokens', tokens); // so do theme tokens and unlocked themes
   if (pack) Store.set('storePack', true); // ...and anything bought
   if (given) Store.set('purchasesGiven', given);
+  Store.set('starter', true); // (a new player's free hints and rockets were given once: not again)
   // Free hints and rockets stay too: some were bought, and a child who taps
   // through the warning shouldn't lose what was saved up.
   Wallet.gift(wallet.freeHints, wallet.rockets);
@@ -3171,6 +3156,33 @@ Achievements.check();
 applyTheme(shownTheme()); // (Theme Shuffle: the current level's theme)
 drawBackground();
 applyPerks();
+// A brand-new player starts with a few free hints and rockets, to try them
+// out (CONFIG.STARTER_*). Given once: `starter` is noted the first time this
+// runs, for everyone, and someone who has played before (a score, a level in
+// progress, a wallet) only gets the note. Reset keeps the note, so resetting
+// doesn't give them again.
+const starter = (() => {
+  if (Store.get('starter', false) === true) return false;
+  const played =
+    Object.keys(Store.get('scores', {})).length > 0 ||
+    Object.keys(Store.get('progress', {})).length > 0 ||
+    Store.get('wallet') !== null ||
+    Store.get('currentLevel') !== null ||
+    Store.get('dailyDone', []).length > 0;
+  Store.set('starter', true);
+  if (played) return false;
+  Wallet.gift(CONFIG.STARTER_FREE_HINTS, CONFIG.STARTER_ROCKETS);
+  return true;
+})();
+if (starter) {
+  setTimeout(
+    () =>
+      toast(
+        tr('starter.gift', { hints: num(CONFIG.STARTER_FREE_HINTS), rockets: num(CONFIG.STARTER_ROCKETS) })
+      ),
+    1200
+  );
+}
 if (bootTokens && !Unlocks.packOwned()) {
   setTimeout(
     () => toast(bootTokens > 1 ? tr('tokens.haveMany', { n: bootTokens }) : tr('tokens.earnedOne')),

@@ -294,6 +294,7 @@ export default {
   'options.resetText':
     'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes, perks, free hints and rockets stay.',
   'options.resetYes': 'Reset',
+  'starter.gift': 'Welcome! You start with {hints} free hints and {rockets} rockets.',
   'shop.title': 'Shop',
   'shop.name.unlock_everything': 'Unlock Everything',
   'shop.name.hints_small': 'Hint Pack',
@@ -305,8 +306,6 @@ export default {
   'shop.about.hints_large': 'The big one: {times} times as many hints and rockets as the Hint Pack.',
   'shop.bestValue': 'Best value',
   'shop.note': 'On the leaderboards, fewer hints rank higher, free ones too.',
-  'shop.lastFreeHint': 'That was your last free hint. Tap here to get more.',
-  'shop.noFreeHints': 'That hint cost a star. Tap here to get free hints.',
   'shop.buyFor': 'Buy for {price}',
   'shop.loading': 'Loading price…',
   'shop.waiting': 'Waiting for the store…',
@@ -426,8 +425,9 @@ export default {
   'help.free.3': 'Light bulbs give free hints too.',
   'help.free.4':
     'Free hints are used before ones that cost a star, and they never cost stars. On the leaderboards, fewer hints (free ones too) rank higher than a faster time.',
+  'help.free.start': 'New players start with {hints} free hints and {rockets} rockets.',
   'help.free.shop':
-    'The <b>Shop</b>, at the top of Themes & Perks, sells free hints and rockets, and Unlock Everything. <b>Restore purchases</b> there brings Unlock Everything back on a new phone.',
+    'The <b>Shop</b>, at the top of Themes & Perks, sells free hints and rockets, and Unlock Everything. The bag button on a level opens it. <b>Restore purchases</b> there brings Unlock Everything back on a new phone.',
   'help.bulbs.1':
     'From level {from}, every puzzle has a light bulb on the first square of one word, and puzzles with {words} or more words have a second. Daily Puzzles have them too.',
   'help.bulbs.2':

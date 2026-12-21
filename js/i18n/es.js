@@ -298,6 +298,7 @@ export default {
   'options.resetText':
     'Se borran tu avance, puntuaciones, estrellas, estadísticas, logros y nombre de jugador. Tu tema, tus fichas, los temas desbloqueados, las ventajas, las pistas gratis y los cohetes se quedan.',
   'options.resetYes': 'Borrar',
+  'starter.gift': '¡Hola! Empiezas con {hints} pistas gratis y {rockets} cohetes.',
   'shop.title': 'Tienda',
   'shop.name.unlock_everything': 'Desbloquear todo',
   'shop.name.hints_small': 'Paquete de pistas',
@@ -309,8 +310,6 @@ export default {
   'shop.about.hints_large': '{times} veces más pistas y cohetes que el Paquete de pistas.',
   'shop.bestValue': 'Mejor oferta',
   'shop.note': 'En las clasificaciones, menos pistas cuentan más, también las gratis.',
-  'shop.lastFreeHint': 'Era tu última pista gratis. Toca aquí para conseguir más.',
-  'shop.noFreeHints': 'Esa pista costó una estrella. Toca aquí para conseguir pistas gratis.',
   'shop.buyFor': 'Comprar por {price}',
   'shop.loading': 'Cargando precio…',
   'shop.waiting': 'Esperando a la tienda…',
@@ -433,8 +432,9 @@ export default {
   'help.free.3': 'Las bombillas también dan pistas gratis.',
   'help.free.4':
     'Las pistas gratis se usan antes que las que cuestan una estrella, y nunca cuestan estrellas. En las clasificaciones, menos pistas (también las gratis) cuentan más que un tiempo más rápido.',
+  'help.free.start': 'Los jugadores nuevos empiezan con {hints} pistas gratis y {rockets} cohetes.',
   'help.free.shop':
-    'La <b>Tienda</b>, arriba en Temas y ventajas, vende pistas gratis y cohetes, y Desbloquear todo. <b>Restaurar compras</b> te devuelve Desbloquear todo en un teléfono nuevo.',
+    'La <b>Tienda</b>, arriba en Temas y ventajas, vende pistas gratis y cohetes, y Desbloquear todo. El botón de la bolsa en un nivel la abre. <b>Restaurar compras</b> te devuelve Desbloquear todo en un teléfono nuevo.',
   'help.bulbs.1':
     'Desde el nivel {from}, cada crucigrama tiene una bombilla en la primera casilla de una palabra, y los de {words} palabras o más tienen una segunda. Los crucigramas del día también las tienen.',
   'help.bulbs.2':

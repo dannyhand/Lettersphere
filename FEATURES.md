@@ -58,6 +58,8 @@ goes away.
 
 - Up to 12 stars per level, set by finishing time (tiers scale with the level's
   size; Daily Puzzles have their own). Each hint or rocket takes a star off.
+- A brand-new player starts with 5 free hints and 2 rockets
+  (`CONFIG.STARTER_*`), given once.
 - Hints show one letter. Free hints (from bonus points and light bulbs) are used
   first and cost no stars. Points per free hint: 10 until the player reaches
   level 15, then 25 on every level; always 25 on Daily Puzzles. Bonus words are 1 point (¼ with 3 letters,
@@ -85,10 +87,11 @@ goes away.
   Everything (one-time, every token theme and perk), a Hint Pack (500 free
   hints + 50 rockets) and a Mega Hint Pack (1,500 + 150), and Restore
   purchases. Each has its own picture and chips saying what it gives; "Best
-  value" marks the pack that's cheapest per hint at the store's prices. When
-  free hints run out in a level, a message that can be tapped leads to the
-  Shop. With Unlock Everything, the Special Tokens card says tokens aren't
-  needed. The Google Play
+  value" marks the pack that's cheapest per hint at the store's prices. A
+  Shop button among a level's stats opens it; with no free hints left it
+  grows a little and glows, and its bag turns once every 30 seconds. With
+  Unlock Everything, the Special Tokens card says tokens aren't needed. The
+  Google Play
   .aab is built with them and without the donation links; the website and the
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 89 earned at level milestones up to 2000 (`TOKEN_LEVELS`).
