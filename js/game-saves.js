@@ -74,6 +74,9 @@ export const GameSaves = {
   /** True once the plugin says the service is there and the player is signed in. */
   ready: false,
 
+  /** The service's own reason the last signIn() failed, if it gave one ("code 10: DEVELOPER_ERROR"). */
+  lastError: '',
+
   /** Check for the service (once, at boot) and start watching for changes. */
   async start() {
     const p = plugin();
@@ -97,17 +100,34 @@ export const GameSaves = {
   async signIn() {
     const p = plugin();
     if (!p || !this.available) return false;
+    this.lastError = '';
     try {
       const r = await p.signIn();
       this.ready = !!r?.signedIn;
-    } catch {
+      this.lastError = r?.error || '';
+    } catch (e) {
       this.ready = false;
+      this.lastError = e?.message || String(e);
     }
     if (this.ready) {
       Store.set('gameSavesDirty', true); // (this device's progress hasn't been saved there yet)
       this.watch();
     }
     return this.ready;
+  },
+
+  /**
+   * For finding out why sign-in fails (shown in debug mode: js/app.js): the
+   * app's package, the keys it's signed with, and the service's own error.
+   */
+  async diagnose() {
+    const p = plugin();
+    if (!p?.diagnose) return null;
+    try {
+      return await p.diagnose();
+    } catch (e) {
+      return { error: e?.message || String(e) };
+    }
   },
 
   /** Save after changes, and when the app goes to the background. */

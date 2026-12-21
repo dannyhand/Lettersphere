@@ -3040,6 +3040,18 @@ $('btn-games-signin').addEventListener('click', async () => {
   btn.disabled = false;
   if (!ok) {
     toast(tr('gameSaves.signInFailed', { service: gameService() }));
+    // Debug mode: what the service said, and the keys this app is signed
+    // with (a credential that doesn't match them is the usual cause). Not
+    // translated: it's for whoever set the service up.
+    if (Unlocks.debug) {
+      const d = (await GameSaves.diagnose()) || {};
+      await confirmBox(
+        'Play Games sign-in',
+        `Error: ${GameSaves.lastError || d.error || 'none given'}\n` +
+          `Package: ${d.package || '?'}\nSigned with (SHA-1):\n${(d.signedWith || []).join('\n') || '?'}`,
+        'OK'
+      );
+    }
     return;
   }
   offerGameSave(false); // (a save already in the account? ask which to keep)

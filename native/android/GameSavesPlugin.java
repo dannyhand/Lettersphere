@@ -6,7 +6,9 @@ package us.dannyhand.lettersphere;
 // (native/ios/GameSavesPlugin.swift), described in docs/game-saves.md.
 //
 //   status()  -> { available, signedIn, service: "play-games" }
-//   signIn()  -> { signedIn }        shows Play Games' own sign-in, if needed
+//   signIn()  -> { signedIn, error } shows Play Games' own sign-in, if needed
+//   diagnose() -> { package, signedWith: [SHA-1...], error }   for finding out
+//                 why sign-in fails (shown in the game's debug mode)
 //   read({ name })  -> { saves: [{ data, modified }] }   (none yet: [])
 //   write({ name, data, description, progressValue }) -> {}
 //
@@ -29,9 +31,16 @@ import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.SnapshotsClient;
 import com.google.android.gms.games.snapshot.Snapshot;
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.os.Build;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 @CapacitorPlugin(name = "GameSaves")
 public class GameSavesPlugin extends Plugin {
@@ -75,9 +84,99 @@ public class GameSavesPlugin extends Plugin {
         PlayGames.getGamesSignInClient(getActivity())
             .signIn()
             .addOnCompleteListener(task -> {
-                out.put("signedIn", task.isSuccessful() && task.getResult() != null && task.getResult().isAuthenticated());
-                call.resolve(out);
+                boolean ok = task.isSuccessful() && task.getResult() != null && task.getResult().isAuthenticated();
+                out.put("signedIn", ok);
+                if (ok) {
+                    call.resolve(out);
+                    return;
+                }
+                // Sign-in only says yes or no. Asking for the player then
+                // fails with Play Games' reason, which is worth passing on.
+                whyNot(task.getException(), why -> {
+                    out.put("error", why);
+                    call.resolve(out);
+                });
             });
+    }
+
+    /** For finding out why sign-in fails: the app's package, the keys it's signed with, and Play Games' error. */
+    @PluginMethod
+    public void diagnose(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("package", getContext().getPackageName());
+        out.put("signedWith", signedWith());
+        if (!configured() || getActivity() == null) {
+            out.put("error", "no Play Games project ID in this build");
+            call.resolve(out);
+            return;
+        }
+        whyNot(null, why -> {
+            out.put("error", why);
+            call.resolve(out);
+        });
+    }
+
+    private interface Why {
+        void say(String why);
+    }
+
+    /** Play Games' reason for not being signed in ("" if it is), as "code 10: DEVELOPER_ERROR ...". */
+    private void whyNot(Exception first, Why done) {
+        String before = first == null ? "" : describe(first);
+        try {
+            PlayGames.getPlayersClient(getActivity())
+                .getCurrentPlayerId()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) done.say(before);
+                    else done.say((before.isEmpty() ? "" : before + "; ") + describe(task.getException()));
+                });
+        } catch (Exception e) {
+            done.say((before.isEmpty() ? "" : before + "; ") + describe(e));
+        }
+    }
+
+    private static String describe(Exception e) {
+        if (e == null) return "unknown";
+        if (e instanceof ApiException) {
+            int code = ((ApiException) e).getStatusCode();
+            String message = e.getMessage() == null ? "" : " " + e.getMessage();
+            return "code " + code + ": " + CommonStatusCodes.getStatusCodeString(code) + message;
+        }
+        return e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+    }
+
+    /** The SHA-1 of each certificate the installed app is signed with (what the Play Games credential must match). */
+    @SuppressWarnings("deprecation")
+    private JSArray signedWith() {
+        JSArray out = new JSArray();
+        try {
+            PackageManager pm = getContext().getPackageManager();
+            String name = getContext().getPackageName();
+            Signature[] signatures;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                PackageInfo info = pm.getPackageInfo(name, PackageManager.GET_SIGNING_CERTIFICATES);
+                signatures = info.signingInfo == null
+                    ? new Signature[0]
+                    : info.signingInfo.hasMultipleSigners()
+                        ? info.signingInfo.getApkContentsSigners()
+                        : info.signingInfo.getSigningCertificateHistory();
+            } else {
+                signatures = pm.getPackageInfo(name, PackageManager.GET_SIGNATURES).signatures;
+            }
+            if (signatures == null) return out;
+            MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
+            for (Signature signature : signatures) {
+                StringBuilder hex = new StringBuilder();
+                for (byte b : sha1.digest(signature.toByteArray())) {
+                    if (hex.length() > 0) hex.append(':');
+                    hex.append(String.format("%02X", b));
+                }
+                out.put(hex.toString());
+            }
+        } catch (Exception e) {
+            out.put("couldn't read: " + e.getMessage());
+        }
+        return out;
     }
 
     @PluginMethod
