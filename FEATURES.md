@@ -81,7 +81,7 @@ goes away.
   crossword grid), Blueprint (dashed outlines), Prism (each word its own
   colour), Winter Lights (snow on the squares, lights round the wheel).
 - In-app purchases in the store apps only (`js/purchases.js`,
-  `docs/in-app-purchases.md`): a Shop card on Themes & Perks with Unlock
+  `docs/in-app-purchases.md`): a Shop card at the top of Themes & Perks with Unlock
   everything (one-time, every token theme and perk) and two hint packs (500
   free hints + 50 rockets, 1,500 + 150), and Restore purchases. The Google Play
   .aab is built with them and without the donation links; the website and the

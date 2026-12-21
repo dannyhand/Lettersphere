@@ -650,6 +650,21 @@
           <span class="topbar-spacer"></span>
         </header>
         <div class="page">
+          <!-- in-app purchases: the store apps only (js/purchases.js); first, so
+               players see it, styled like the Special Tokens card -->
+          <div class="card tokens-card shop-card" id="shop-card" hidden>
+            <div class="tokens-head">
+              <span class="token-icon shop-icon" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <path d="M5.5 8h13l-1.2 12.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8z" />
+                  <path d="M9 10V7a3 3 0 0 1 6 0v3" /></svg
+              ></span>
+              <h3 data-i18n="shop.title"></h3>
+            </div>
+            <!-- filled from CONFIG.STORE_PRODUCTS -->
+            <div id="shop-items"></div>
+            <button class="btn" id="shop-restore" data-i18n="shop.restore"></button>
+          </div>
           <div class="card">
             <h3 data-i18n="themes.themes"></h3>
             <!-- an event's free theme of the player's choice, not picked yet -->
@@ -681,13 +696,6 @@
             <!-- filled from PERKS in js/unlocks.js -->
             <div id="perk-list"></div>
             <button class="btn btn-danger" id="btn-refund" hidden data-i18n="themes.btnRefund"></button>
-          </div>
-          <!-- in-app purchases: the store apps only (js/purchases.js) -->
-          <div class="card shop-card" id="shop-card" hidden>
-            <h3 data-i18n="shop.title"></h3>
-            <!-- filled from CONFIG.STORE_PRODUCTS -->
-            <div id="shop-items"></div>
-            <button class="btn" id="shop-restore" data-i18n="shop.restore"></button>
           </div>
         </div>
       </section>
