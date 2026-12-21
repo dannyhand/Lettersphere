@@ -603,9 +603,9 @@ settings), on by default.
   this device's**.
 - **Off** asks first, deletes the online copy and stops saving. Turning it back
   on makes a new code.
-- **Later, in the apps:** saves through Google Play Games / Game Center, so a
-  new phone on the same account finds the progress without a code. The game's
-  side is ready and off; see `docs/game-saves.md`.
+- **In the Android app:** progress is also saved through Google Play Games, so
+  a new phone on the same Google account offers to load it without a code.
+  Setup, and Game Center for a future iOS app: `docs/game-saves.md`.
 - **Private:** the code is 12 random characters (60 bits). The server stores
   only a keyed hash of it, so a copy of the database can't be used to find or
   load anyone's save; loading is limited to 20 tries per address per 10
@@ -643,6 +643,9 @@ Answers for Google Play's **Data safety** form:
 - **Financial info → Purchase history**: not collected by the game (Google
   Play handles purchases; the game keeps what was bought on the device and in
   cloud saves, as app functionality).
+- **Google Play Games saves**: the game sends nothing to its own server for
+  these; the copy is kept by Google. Check the form against what Google lists
+  for the Play Games SDK (`docs/game-saves.md`).
 - Nothing else: no location, contacts, device or advertising IDs, analytics or
   crash reports. (IP addresses are only used, hashed, to limit request floods.)
 

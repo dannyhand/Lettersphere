@@ -1,9 +1,9 @@
 # Saves through Google Play Games and Game Center
 
-**Status: switched off.** The game's side is ready (`js/game-saves.js`), and so
-is the iOS plugin (`native/ios/`, for a future iOS app). The Android plugin
-isn't written yet: it can only be tested once the game is in Google Play
-Console.
+**Status:** built into the Android app and switched on in the game
+(`CONFIG.FEATURES.gameSaves`), but **off until `CONFIG.PLAY_GAMES_PROJECT_ID`
+is set** in `js/config.js` (the Play Console steps below). Not tried on a
+phone yet. The iOS plugin is written (`native/ios/`) for a future iOS app.
 
 ## What it's for
 
@@ -18,7 +18,10 @@ website and the app, or between an Android phone and an iPhone.
 ## How the game's side works (`js/game-saves.js`)
 
 - It does nothing unless `CONFIG.FEATURES.gameSaves` is `true` **and** the app
-  has a Capacitor plugin named `GameSaves`. The website never uses it.
+  has a Capacitor plugin named `GameSaves` that says the service is available.
+  The website and the desktop apps never use it.
+- **Options → Cloud save** has a line saying progress is also saved to the
+  account, or a **Sign in** button when the player isn't signed in.
 - It keeps **one save**, named `progress`. The save holds:
   - the same backup cloud save sends (gzip, base64);
   - how much progress it holds (levels + Daily Puzzles finished);
@@ -39,16 +42,22 @@ website and the app, or between an Android phone and an iPhone.
 
 ## The plugin the app needs: `GameSaves`
 
-The same three methods on Android and iOS. All of them return promises (a
+The same methods on Android and iOS (`signIn` is Android's only so far: the
+iOS plugin needs it added before an iOS release, or Options' Sign in button
+will say it failed). All of them return promises (a
 Capacitor plugin's usual `call.resolve(...)` / `call.reject(...)`).
 
 ```js
 // Is the service there, and is the player signed in?
 status() → { available: boolean, signedIn: boolean, service: 'play-games' | 'game-center' }
 
-// Every saved copy with this name. Usually one; two or more when the service
-// has a conflict (two phones saved while apart). The game keeps the one with
-// the most progress and writes it back, which settles the conflict.
+// Show the service's own sign-in, for a player who wasn't signed in at start.
+signIn() → { signedIn: boolean }
+
+// Every saved copy with this name. Usually one. A plugin may return two or
+// more when the service has a conflict (two phones saved while apart): the
+// game keeps the one with the most progress. (Android settles a conflict
+// itself, by the same rule, and always returns one.)
 read({ name: string }) → { saves: [{ data: string, modified?: number }] }
 // (no save yet: { saves: [] })
 
@@ -64,38 +73,54 @@ should say `signedIn: false`; the game then leaves it alone.
 
 ### Android: Google Play Games Services v2, Saved Games
 
-Setup in Google Play Console (the game has to be there first):
+**The plugin is written:** `native/android/`. The release workflow copies it
+into the app, registers it in `MainActivity`, adds the library
+(`play-services-games-v2`) and puts the project ID in the app.
+
+| File | What it is |
+|---|---|
+| `GameSavesPlugin.java` | The plugin: `status`, `signIn`, `read` and `write` through the Snapshots client. |
+| `LettersphereApp.java` | The app class: starts the Play Games SDK when the app starts, which signs the player in. |
+
+- With no project ID, the plugin is still built in, but `status()` says
+  `available: false` and nothing else happens.
+- **Conflicts** (two phones saved while apart) are settled when the save is
+  opened: the copy with the bigger `progressValue` stays.
+
+**Setup in Google Play Console:**
 
 1. **Grow users → Play Games Services → Setup and management → Configuration**:
-   create a Play Games Services project for Lettersphere.
-2. Add an **Android credential** for the app's package name
-   (`us.dannyhand.lettersphere`) with the SHA-1 of the signing key. With Play
-   App Signing, that's the key in **Setup → App signing**, not the upload key.
-3. Turn on **Saved Games** in the project's settings.
-4. Note the **project ID** (a number). The app needs it in
-   `AndroidManifest.xml`:
-   `<meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id"/>`
-5. Publish the Play Games Services project (it has its own Publish button).
+   create a Play Games Services project for Lettersphere ("No, my game
+   doesn't use Google APIs" makes a new cloud project for it).
+2. Add a **credential** of type Android for the package
+   `us.dannyhand.lettersphere`. It asks for an OAuth client: make one in
+   Google Cloud Console with the **SHA-1 of the app signing key** from
+   **Setup → App signing** (Play App Signing's key, not the upload key).
+   - Optional: a second credential with the upload key's SHA-1 makes it work
+     in the APK from GitHub too.
+3. In the project's **Configuration → Properties**, turn on **Saved Games**.
+4. Copy the **project ID** (a number of about 12 digits, at the top of the
+   Configuration page) into `PLAY_GAMES_PROJECT_ID` in `js/config.js`.
+5. **Testers:** until the Play Games project is published, only accounts
+   listed under **Play Games Services → Testers** can sign in. Add yours.
+6. Release a build to the internal testing track and try it (below). When it
+   works, **Publish** the Play Games Services project (its own button, under
+   **Review and publish**) so every player can sign in.
+7. Check the Data safety form against Google's own list of what the Play
+   Games SDK collects ("Play Games Services" in the Google Play SDK Index),
+   and update it if it asks for more than the form says now.
 
-In the app (built by `.github/workflows/release.yml`, which already writes
-`MainActivity` and the manifest changes):
+**Testing on a phone** (a build installed from Play's testing track):
 
-- Add the dependency `com.google.android.gms:play-services-games-v2`.
-- Call `PlayGamesSdk.initialize(context)` when the app starts. With v2,
-  players are signed in automatically; there's no Google Sign-In step.
-- `status()`: `PlayGames.getGamesSignInClient(activity).isAuthenticated()`.
-- `read()` and `write()`: `PlayGames.getSnapshotsClient(activity)`.
-  - `open(name, createIfNotFound = true, RESOLUTION_POLICY_MANUAL)`.
-  - If it reports a conflict, return both the server's and the phone's
-    version. After `write()`, settle it with `resolveConflict(...)`.
-  - `write()` sets the snapshot's contents, then
-    `commitAndClose(snapshot, SnapshotMetadataChange.Builder().setDescription(...).setProgressValue(...).build())`.
-- Register the plugin the same way the workflow registers its others.
-
-Testing: Play Games Services only works in builds installed from Google
-Play, through a testing track (internal testing is fine), signed with the
-key registered above. A build installed from the APK on GitHub can't sign in,
-so `status()` will say `signedIn: false` and the game carries on without it.
+- When the app starts, Play Games' "signed in" banner should show. Options →
+  Cloud save should say "Google Play Games: your progress is also saved to
+  your account."
+- Finish a level, then send the app to the background. The save should show
+  in the Play Games app (Profile → your games, or Settings → Your data).
+- Clear the app's data or reinstall: at start it should ask "Load your Google
+  Play Games save?".
+- If Options shows **Sign in** and it fails, the usual causes are a SHA-1 that
+  doesn't match, or an account that isn't a tester of an unpublished project.
 
 ### iOS: Game Center saved games (stored in iCloud)
 
@@ -153,16 +178,9 @@ Setting up the iOS app, once there is one:
 Saves sync through iCloud, so one made on another device can take a little
 while to show up.
 
-## Turning it on
+## Still to decide
 
-1. Build and register the plugin (above): on Android, test it on a Play
-   testing track; on iOS, on a device signed in to Game Center and iCloud.
-2. Set `gameSaves: true` in `CONFIG.FEATURES` (`js/config.js`).
-3. Add a line to Help, FEATURES.md and the privacy page (progress is then also
-   kept in the player's Google Play Games / iCloud account).
-
-Things to decide then, not built yet:
 - An Options switch to turn it off. For now it follows the service's own
   setting: a player who isn't signed in to Play Games gets nothing.
-- Whether a save loaded from the service should also sign in to Play Games
-  achievements and leaderboards (a separate feature of the same service).
+- Play Games achievements and leaderboards (a separate feature of the same
+  service).
