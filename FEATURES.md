@@ -136,6 +136,10 @@ goes away.
 ## Progress and saving
 
 - Everything saves on the device as it happens.
+- Saves through Google Play Games in the Android app (`js/game-saves.js`,
+  `native/android/`, `docs/game-saves.md`): progress is also kept in the
+  player's Google account, and a new phone on that account offers to load it,
+  with no code. Options says so, with Sign in if needed.
 - Cloud save (on by default): automatic, a private cloud code to move devices,
   and an older device can't overwrite newer progress (`js/cloud.js`, `api/cloud.php`).
 - Backup: export, share and import a `.json` file.
@@ -229,10 +233,7 @@ goes away.
 
 ## Waiting or planned (not built yet)
 
-- Saves through Google Play Games (Android) and Game Center (iOS): a phone on
-  the same account finds the progress with no code. The game's side is ready
-  and off (`js/game-saves.js`, `CONFIG.FEATURES.gameSaves`). The iOS plugin
-  is written (`native/ios/`, Game Center) for a future iOS app; the Android one
-  isn't yet (`docs/game-saves.md`).
+- Game Center saves on iOS: the plugin is written (`native/ios/`) for a future
+  iOS app.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.

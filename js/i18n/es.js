@@ -481,6 +481,8 @@ export default {
   'help.more.4': '<b>Nombre de jugador</b>: el nombre que aparece con tus puntuaciones.',
   'help.more.5':
     '<b>Opciones</b> → Guardado en la nube guarda tu avance en línea. Para pasar a otro dispositivo, escribe allí tu código de la nube. También puedes exportar una copia de seguridad.',
+  'help.more.gameSaves':
+    'En la app, tu progreso también se guarda en tu cuenta de Google Play Juegos o Game Center. Un teléfono nuevo con la misma cuenta te ofrece cargarlo.',
   'help.more.offlineDict':
     '<b>Opciones</b> → Diccionario sin conexión guarda el significado de todas las palabras en este dispositivo, para ver las definiciones sin conexión.',
   'help.footer': 'Lettersphere es un juego de {site}<br>Danny espera de corazón que lo disfrutes.',
@@ -712,6 +714,13 @@ export default {
   'update.busy': 'GitHub está ocupado, inténtalo más tarde',
   'update.githubSaid': 'GitHub respondió {status}',
   // ---- Guardado en la nube ----
+  'gameSaves.playGames': 'Google Play Juegos',
+  'gameSaves.gameCenter': 'Game Center',
+  'gameSaves.loadTitle': '¿Cargar tu partida de {service}?',
+  'gameSaves.on': '{service}: tu progreso también se guarda en tu cuenta.',
+  'gameSaves.off': 'Inicia sesión en {service} para guardar también tu progreso en tu cuenta.',
+  'gameSaves.signIn': 'Iniciar sesión',
+  'gameSaves.signInFailed': 'No se pudo iniciar sesión en {service}.',
   'cloud.justNow': 'ahora mismo',
   'cloud.savedAgo': 'guardado {ago}',
   'cloud.off': 'Desactivado: no se guarda nada en línea',

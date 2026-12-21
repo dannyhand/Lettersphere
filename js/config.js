@@ -127,6 +127,12 @@ export const CONFIG = {
   // unless the player trades this many free hints per rocket when it starts.
   ROCKET_CARRY_PRICE: 5,
 
+  // Google Play Games: the project ID from Play Console (Play Games Services →
+  // Configuration), a number of about 12 digits. The Android build puts it in
+  // the app; while it's empty, saves through Play Games stay off
+  // (docs/game-saves.md).
+  PLAY_GAMES_PROJECT_ID: '198572105140',
+
   // A brand-new player starts with these, to try them out (given once: js/app.js starterGift).
   STARTER_FREE_HINTS: 5,
   STARTER_ROCKETS: 2,
@@ -216,7 +222,7 @@ export const CONFIG = {
     dailyPuzzle: true, // js/daily.js — data/daily/daily.json
     onlineLeaderboard: true, // js/leaderboard.js + api/leaderboard.php on the server
     cloudSave: true, // js/cloud.js + api/cloud.php on the server
-    gameSaves: false, // js/game-saves.js — Google Play Games / Game Center saves; needs the app's GameSaves plugin (docs/game-saves.md)
+    gameSaves: true, // js/game-saves.js — Google Play Games / Game Center saves, in an app that has the GameSaves plugin (docs/game-saves.md)
   },
 
   WIKTIONARY_URL: (word) => `https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#English`,

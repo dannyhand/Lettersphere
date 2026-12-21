@@ -29,6 +29,8 @@ change, or a new one is added.
   top-level folder that isn't part of the game** (server or developer files)
   must be added to that list, and to the Android step's `--exclude`s.
   `Native.isApp` is true there too; `Native.isDesktop` tells them apart.
+- `native/android/` holds Java the workflow copies into the Android app (the
+  Google Play Games saves plugin); `native/ios/` is for a future iOS app.
 - Some players read English as a second language: keep game text short and
   plain.
 

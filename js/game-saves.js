@@ -1,9 +1,10 @@
 // Saves through the phone's own game service: Google Play Games (Saved Games)
-// on Android, Game Center (iCloud) on iOS. Ready for later: it does nothing
-// until CONFIG.FEATURES.gameSaves is on AND the app has a native plugin named
-// "GameSaves": native/ios/GameSavesPlugin.swift for iOS (Game Center); the
-// Android one isn't written yet. docs/game-saves.md has the plugin's methods,
-// what to set up in Google Play Console / Xcode, and the plan.
+// on Android, Game Center (iCloud) on iOS. It does nothing unless
+// CONFIG.FEATURES.gameSaves is on AND the app has a native plugin named
+// "GameSaves" that says the service is there: native/android/ (Play Games,
+// built into the Android app; off until CONFIG.PLAY_GAMES_PROJECT_ID is set)
+// and native/ios/ (Game Center, for a future iOS app). docs/game-saves.md has
+// the plugin's methods and what to set up in Google Play Console / Xcode.
 //
 // What it adds next to cloud save (js/cloud.js), which keeps working as it is:
 // on a new phone signed in to the same Google / Apple account, the game finds
@@ -31,6 +32,7 @@ const FORMAT = 1; // bump if the save's layout changes (read() checks it)
 let timer = null;
 let firstChange = 0;
 let writing = null;
+let watching = false; // (the listeners in watch() are added once)
 
 /**
  * The native plugin, or null on the website. In an app built without it,
@@ -66,6 +68,9 @@ export const GameSaves = {
   /** 'play-games', 'game-center' or '' (none): which service this device saves to. */
   service: '',
 
+  /** True when the app has the service (signed in or not): Options then says so. */
+  available: false,
+
   /** True once the plugin says the service is there and the player is signed in. */
   ready: false,
 
@@ -76,11 +81,39 @@ export const GameSaves = {
     try {
       const st = await p.status();
       this.service = st?.service || '';
+      this.available = !!st?.available;
       this.ready = !!(st?.available && st?.signedIn);
     } catch {
       this.ready = false;
     }
-    if (!this.ready) return;
+    if (this.ready) this.watch();
+  },
+
+  /**
+   * Sign in to the service (Options), for a player who wasn't signed in when
+   * the app started. Resolves true when signed in; the caller then looks for
+   * a save to offer (offer()).
+   */
+  async signIn() {
+    const p = plugin();
+    if (!p || !this.available) return false;
+    try {
+      const r = await p.signIn();
+      this.ready = !!r?.signedIn;
+    } catch {
+      this.ready = false;
+    }
+    if (this.ready) {
+      Store.set('gameSavesDirty', true); // (this device's progress hasn't been saved there yet)
+      this.watch();
+    }
+    return this.ready;
+  },
+
+  /** Save after changes, and when the app goes to the background. */
+  watch() {
+    if (watching) return;
+    watching = true;
     Store.onChange((key) => {
       if (BACKUP_KEYS.includes(key)) {
         Store.set('gameSavesDirty', true);
@@ -170,6 +203,12 @@ export const GameSaves = {
     }
     if (!found || found.progress <= progress()) {
       Store.remove('gameSavesBehind');
+      // nothing saved there yet, or less than this device has (the game was
+      // played before this was switched on): save it soon
+      if (progress() > (found?.progress || 0)) {
+        Store.set('gameSavesDirty', true);
+        this.schedule();
+      }
       return null;
     }
     // asked already about this very save, and the player kept this device's

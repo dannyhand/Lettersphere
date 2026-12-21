@@ -10,6 +10,7 @@ import { CONFIG } from './config.js';
 import { PERKS } from './unlocks.js';
 import { tr, num } from './i18n.js';
 import { Purchases } from './purchases.js';
+import { GameSaves } from './game-saves.js';
 
 /**
  * Sections in page order, by id. The label on the jump chips is
@@ -165,6 +166,8 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       tr('help.more.3'),
       tr('help.more.4'),
       tr('help.more.5'),
+      // an app that saves to the player's Google / Apple account
+      ...(GameSaves.available ? [tr('help.more.gameSaves')] : []),
       ...(offlineDict ? [tr('help.more.offlineDict')] : []),
     ]),
   };
