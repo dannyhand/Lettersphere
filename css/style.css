@@ -2885,6 +2885,15 @@ a.btn {
 .token-mini svg path {
   fill: currentColor;
 }
+/* the Shop card's bag: an outline, unlike the filled token star */
+.token-icon.shop-icon svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+}
+.token-icon.shop-icon svg path {
+  fill: none;
+}
 /* the win card's token, left of Next level (the button keeps its text centred in itself) */
 .next-row {
   display: flex;
