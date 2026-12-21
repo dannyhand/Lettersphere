@@ -789,6 +789,6 @@ export function applyTheme(id) {
   root.toggleAttribute('data-premium', theme.premium); // the token themes: a lighter veil
   root.dataset.scheme = theme.scheme; // light or dark (a glow needs to be stronger on light)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.vars.bg);
-  Native.setBarStyle(theme.scheme); // Android app: light or dark status-bar icons
+  Native.setBarStyle(theme.scheme, theme.vars.bg); // Android app: status-bar icons, and the strips behind the bars
   return theme;
 }
