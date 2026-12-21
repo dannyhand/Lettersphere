@@ -15,6 +15,22 @@ function plugin(name) {
   return Cap.Plugins?.[name] || Cap.registerPlugin?.(name) || null;
 }
 
+// The colour of the app's window, behind the system bars (setBarStyle below).
+// Sent again when the page has loaded and when the app comes back: the first
+// time can be before Android has given the page the object to call.
+let windowColour = '';
+function paintWindow() {
+  try {
+    if (windowColour) window.LettersphereWindow?.setBackground?.(windowColour);
+  } catch {
+    /* (an app built before this: nothing to paint) */
+  }
+}
+if (Cap?.isNativePlatform?.()) {
+  window.addEventListener('load', paintWindow);
+  document.addEventListener('visibilitychange', () => document.hidden || paintWindow());
+}
+
 export const Native = {
   /** True inside the Android app, false on the website / installed PWA. */
   isApp: !!Cap?.isNativePlatform?.(),
@@ -24,15 +40,23 @@ export const Native = {
 
   /**
    * Match the status/navigation bar icons to the theme: light icons on dark
-   * themes, dark icons on light ones. (The app draws edge to edge, so the bar
-   * backgrounds already show the game's own background.)
+   * themes, dark icons on light ones. The app draws edge to edge, so the bar
+   * backgrounds show the game's own background, except on a device with an
+   * old WebView (before Chromium 140): there the game is kept clear of the
+   * bars, and the strips behind them are the app's window. `background` (the
+   * theme's, "#rrggbb") paints that window, so the strips match the theme
+   * instead of staying light (MainActivity, made in release.yml).
    */
-  setBarStyle(scheme) {
+  setBarStyle(scheme, background) {
     if (!this.isApp) return;
     const style = scheme === 'light' ? 'LIGHT' : 'DARK'; // DARK = for dark backgrounds
     plugin('SystemBars')
       ?.setStyle?.({ style })
       ?.catch?.(() => {});
+    if (background) {
+      windowColour = background;
+      paintWindow();
+    }
   },
 
   /**

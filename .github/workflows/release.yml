@@ -169,9 +169,48 @@ jobs:
           cat > "$MA" <<JAVA
           $PKG
 
+          import android.graphics.Color;
+          import android.graphics.drawable.ColorDrawable;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.webkit.JavascriptInterface;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
+              // The strips behind the status and navigation bars. On a device
+              // whose WebView is older than Chromium 140, Capacitor keeps the
+              // game clear of the system bars by padding it, and the padding
+              // shows the window behind: a light strip, whatever the theme.
+              // The game says its theme's background colour
+              // (window.LettersphereWindow.setBackground, js/native.js) and
+              // the window is painted with it. On newer WebViews the game
+              // draws behind the bars itself and this is never seen.
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  if (bridge != null && bridge.getWebView() != null) {
+                      bridge.getWebView().addJavascriptInterface(new Object() {
+                          @JavascriptInterface
+                          public void setBackground(final String color) {
+                              runOnUiThread(() -> paintWindow(color));
+                          }
+                      }, "LettersphereWindow");
+                  }
+              }
+
+              private void paintWindow(String color) {
+                  try {
+                      int c = Color.parseColor(color);
+                      getWindow().setBackgroundDrawable(new ColorDrawable(c));
+                      if (bridge != null && bridge.getWebView() != null
+                              && bridge.getWebView().getParent() instanceof View) {
+                          ((View) bridge.getWebView().getParent()).setBackgroundColor(c);
+                      }
+                  } catch (Exception e) {
+                      // (not a colour: the window stays as it is)
+                  }
+              }
+
               @Override
               public void onResume() {
                   super.onResume();
