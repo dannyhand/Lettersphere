@@ -3059,6 +3059,19 @@ a.btn {
 .perk .btn:disabled {
   opacity: 0.55;
 }
+/* Options, Cloud save: the line about Google Play Games / Game Center saves */
+.games-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 10px 0 14px;
+}
+.games-row p {
+  flex: 1 1 180px;
+  margin: 0;
+}
+
 /* ---------- the Shop (in-app purchases, js/app.js renderShop) ---------- */
 /* one item a row, apart enough for the "Best value" flag to sit between them */
 #shop-items {

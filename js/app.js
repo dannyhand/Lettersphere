@@ -3002,12 +3002,13 @@ $('btn-cloud-copy').addEventListener('click', async () => {
  * (a new phone, say), offer to load it, worded like loading a cloud save.
  * Does nothing until CONFIG.FEATURES.gameSaves is on and the plugin exists.
  */
-async function offerGameSave() {
-  await GameSaves.start();
+async function offerGameSave(start = true) {
+  if (start) await GameSaves.start();
+  renderGameSaves();
   const found = await GameSaves.offer();
   if (!found) return;
   const ok = await confirmBox(
-    tr('cloud.loadTitle'),
+    tr('gameSaves.loadTitle', { service: gameService() }),
     tr('cloud.loadText', { save: describeSave(found.summary, found.saved) }),
     tr('cloud.loadYes')
   );
@@ -3018,6 +3019,31 @@ async function offerGameSave() {
   GameSaves.use(found);
   location.reload();
 }
+
+/** The game service's name as players know it. */
+function gameService() {
+  return tr(GameSaves.service === 'game-center' ? 'gameSaves.gameCenter' : 'gameSaves.playGames');
+}
+/** Options, in the Cloud save card: whether progress is also saved to the Google / Apple account, with Sign in when it isn't. */
+function renderGameSaves() {
+  $('games-row').hidden = !GameSaves.available;
+  if (!GameSaves.available) return;
+  $('games-status').textContent = tr(GameSaves.ready ? 'gameSaves.on' : 'gameSaves.off', {
+    service: gameService(),
+  });
+  $('btn-games-signin').hidden = GameSaves.ready;
+}
+$('btn-games-signin').addEventListener('click', async () => {
+  const btn = $('btn-games-signin');
+  btn.disabled = true;
+  const ok = await GameSaves.signIn();
+  btn.disabled = false;
+  if (!ok) {
+    toast(tr('gameSaves.signInFailed', { service: gameService() }));
+    return;
+  }
+  offerGameSave(false); // (a save already in the account? ask which to keep)
+});
 
 /** Load the online save for `code` after asking; the page reloads with it. */
 async function loadCloud(code) {
@@ -3140,7 +3166,7 @@ if (!('theme' in Store.get('settings', {}))) {
   Settings.set('theme', played ? 'daylight' : 'midnight');
 }
 Cloud.start(); // saves progress online after changes (Options → Cloud save)
-offerGameSave(); // the app: Google Play Games / Game Center saves (off until its plugin exists)
+offerGameSave(); // the app: Google Play Games / Game Center saves (where the app has them)
 Reminder.start((day) => playDaily(day)); // Android: Daily Puzzle reminders
 const shuffleBack = Unlocks.freeShuffle(); // Theme Shuffle is free now: its tokens come back (once)
 // Tokens for levels completed before theme tokens existed (or on another

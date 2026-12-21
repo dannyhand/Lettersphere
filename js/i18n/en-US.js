@@ -472,6 +472,8 @@ export default {
   'help.more.4': '<b>Player Name</b>: the name shown with your scores.',
   'help.more.5':
     '<b>Options</b> → Cloud save keeps your progress online. To move to another device, enter your cloud code there. You can also export a backup file.',
+  'help.more.gameSaves':
+    'In the app, your progress is also saved to your Google Play Games or Game Center account. A new phone signed in to the same account offers to load it.',
   'help.more.offlineDict':
     '<b>Options</b> → Offline dictionary saves every word’s meaning on this device, so definitions work without a connection.',
   'help.footer': 'Lettersphere is a game by {site}<br>Danny sincerely hopes you enjoy it.',
@@ -690,6 +692,13 @@ export default {
   'update.busy': 'GitHub is busy, try again later',
   'update.githubSaid': 'GitHub said {status}',
   // ---- Cloud save ----
+  'gameSaves.playGames': 'Google Play Games',
+  'gameSaves.gameCenter': 'Game Center',
+  'gameSaves.loadTitle': 'Load your {service} save?',
+  'gameSaves.on': '{service}: your progress is also saved to your account.',
+  'gameSaves.off': 'Sign in to {service} to also save your progress to your account.',
+  'gameSaves.signIn': 'Sign in',
+  'gameSaves.signInFailed': 'Couldn’t sign in to {service}.',
   'cloud.justNow': 'just now',
   'cloud.savedAgo': 'saved {ago}',
   'cloud.off': 'Off: nothing is saved online',
