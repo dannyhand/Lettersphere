@@ -41,6 +41,10 @@ store gives, in the player's currency.
   says the account owns it when the app starts, or after Restore purchases.
 - **Hint packs** go straight into the wallet. Reset keeps free hints and
   rockets (bought or not).
+- **When the store can't be reached** (the app started offline), nothing is
+  said: the Shop shows "Loading price…" and asks the store again when it's
+  opened (at most every 30 seconds). Only an error while buying or restoring
+  is shown to the player.
 - There's **no server check** of purchases. Someone could fake one in a
   modified app, as they could already edit tokens in a backup file. A
   receipt check on the server can be added later if it's ever needed.
