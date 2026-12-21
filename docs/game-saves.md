@@ -81,7 +81,9 @@ into the app, registers it in `MainActivity`, adds the library
 | `GameSavesPlugin.java` | The plugin: `status`, `signIn`, `read` and `write` through the Snapshots client. |
 | `LettersphereApp.java` | The app class: starts the Play Games SDK when the app starts, which signs the player in. |
 
-- With no project ID, the plugin is still built in, but `status()` says
+- **The Google Play build only.** The workflow puts the project ID into the
+  `.aab` alone. The APK on GitHub has the plugin but no ID, so it never
+  starts Play Games or asks anyone to sign in: `status()` says
   `available: false` and nothing else happens.
 - **Conflicts** (two phones saved while apart) are settled when the save is
   opened: the copy with the bigger `progressValue` stays.
@@ -95,8 +97,6 @@ into the app, registers it in `MainActivity`, adds the library
    `us.dannyhand.lettersphere`. It asks for an OAuth client: make one in
    Google Cloud Console with the **SHA-1 of the app signing key** from
    **Setup → App signing** (Play App Signing's key, not the upload key).
-   - Optional: a second credential with the upload key's SHA-1 makes it work
-     in the APK from GitHub too.
 3. In the project's **Configuration → Properties**, turn on **Saved Games**.
 4. Copy the **project ID** (a number of about 12 digits, at the top of the
    Configuration page) into `PLAY_GAMES_PROJECT_ID` in `js/config.js`.
