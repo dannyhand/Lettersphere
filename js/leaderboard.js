@@ -172,7 +172,7 @@ export const Leaderboard = {
       stars: entry.stars ?? 0,
       timeMs: Math.min(Math.max(0, Math.round(entry.timeMs) || 0), MAX_TIME_MS),
       // all hints used, free ones too: they count for the leaderboard's order
-      // (stars, then time, then hints), though only paid ones cost stars
+      // (stars, then hints, then time), though only paid ones cost stars
       hints: (entry.hints || 0) + (entry.freeHints || 0),
       freeHints: entry.freeHints || 0, // the free ones among them (Global Stats counts them apart)
       // rockets found, bought and used on this play (Global Stats); rockets used are among the hints

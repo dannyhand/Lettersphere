@@ -147,7 +147,7 @@ function toast(msg, onTap = null) {
 // A message that leads somewhere when tapped ("Tap here to get more."). Taps
 // still go through the toast, so one that lands on the letter wheel or a
 // button under it (phone landscape) plays as usual; any other tap on the
-// message follows it.
+// message, on the level's own screen, follows it.
 let toastTap = null;
 document.addEventListener(
   'pointerdown',
@@ -156,7 +156,10 @@ document.addEventListener(
     const box = $('toast').getBoundingClientRect();
     const inside =
       e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
-    if (!inside || e.target.closest?.('.wheel-area, button, a, input')) return;
+    // (only on the level itself: not through a pop-up that opened over it,
+    // the win card for one, nor on another screen while it's still showing)
+    if (!inside || !document.querySelector('[data-screen="play"].active')) return;
+    if (e.target.closest?.('.overlay, .wheel-area, button, a, input')) return;
     const follow = toastTap;
     toastTap = null;
     $('toast').classList.remove('show');
@@ -2137,6 +2140,8 @@ function renderShop() {
   const box = $('shop-items');
   box.innerHTML = '';
   const best = bestValuePack();
+  // prices that never came (the app started offline): ask the store again
+  if (Object.keys(CONFIG.STORE_PRODUCTS).some((id) => !Purchases.price(id))) Purchases.refresh();
   // (the bigger pack's text says how many times the smallest one it is)
   const smallest = Math.min(...Object.values(CONFIG.STORE_PRODUCTS).map((p) => p.freeHints || Infinity));
   for (const [id, p] of Object.entries(CONFIG.STORE_PRODUCTS)) {
@@ -2185,8 +2190,11 @@ function renderShop() {
   }
 }
 $('shop-restore').addEventListener('click', async () => {
-  await Purchases.restore();
-  toast(tr(Purchases.owns('unlock_everything') ? 'shop.restored' : 'shop.nothingToRestore'));
+  const why = await Purchases.restore();
+  if (why === null) return;
+  // (the store couldn't be asked: that isn't "nothing to restore")
+  if (why && !Purchases.owns('unlock_everything')) toast(tr('shop.restoreFailed', { why }));
+  else toast(tr(Purchases.owns('unlock_everything') ? 'shop.restored' : 'shop.nothingToRestore'));
 });
 Purchases.onChange(() => {
   const err = Purchases.takeError();

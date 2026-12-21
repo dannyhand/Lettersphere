@@ -29,6 +29,12 @@ const GIVEN = 'purchasesGiven'; // transaction ids already given (the newest 200
 
 let ready = false;
 let busy = null; // the product id being bought
+let restoring = false; // Restore purchases is under way
+let lastRefresh = 0; // when the products were last asked for again (refresh())
+// How long a button waits for the store after its payment sheet closes with
+// no error and no purchase (a payment still pending, say) before it's usable
+// again.
+const BUSY_MS = 15000;
 const listeners = new Set();
 let lastError = '';
 
@@ -52,8 +58,11 @@ function give(id, txId) {
   if (!p) return false;
   // noted first: if the app stops between the two, nothing is given twice
   if (txId) Store.set(GIVEN, [...given, txId].slice(-200));
-  if (p.pack) Store.set('storePack', true);
-  else Wallet.gift(p.freeHints || 0, p.rockets || 0);
+  if (p.pack) {
+    // (already unlocked by the store's receipt a moment ago: nothing new to say)
+    if (Store.get('storePack', false) === true) return false;
+    Store.set('storePack', true);
+  } else Wallet.gift(p.freeHints || 0, p.rockets || 0);
   return true;
 }
 
@@ -102,8 +111,12 @@ export const Purchases = {
       }))
     );
     store.error((e) => {
-      // (the player closing the store's own payment sheet isn't an error)
-      if (e?.code !== P.ErrorCode?.PAYMENT_CANCELLED) lastError = e?.message || String(e);
+      // Only an error while buying is shown. The store also
+      // reports its own troubles here (no connection when the app starts,
+      // products that didn't load), and those aren't a purchase that failed.
+      // (The player closing the store's own payment sheet isn't an error.)
+      // (Restore's own error is told by restore().)
+      if (busy && e?.code !== P.ErrorCode?.PAYMENT_CANCELLED) lastError = e?.message || String(e);
       busy = null;
       changed();
     });
@@ -129,13 +142,27 @@ export const Purchases = {
         }
         changed();
       });
+    // (a store that can't be reached, e.g. the app started offline, isn't
+    // told to the player: the Shop shows "Loading price…" and refresh() asks
+    // again later)
     try {
       await store.initialize([where]);
-      ready = true;
-    } catch (e) {
-      lastError = e?.message || String(e);
+    } catch {
+      /* the same: the Shop waits */
     }
+    ready = true;
     changed();
+  },
+
+  /**
+   * Ask the store for the products again, when their prices never came (the
+   * app started with no connection). At most every 30 seconds.
+   */
+  refresh() {
+    const P = plugin();
+    if (!P || !ready || Date.now() - lastRefresh < 30000) return;
+    lastRefresh = Date.now();
+    P.store.update?.();
   },
 
   /** A product's price as the store shows it ("$1.49", "1,49 €"), or '' if it isn't known yet. */
@@ -177,15 +204,40 @@ export const Purchases = {
       if (err.code !== P.ErrorCode?.PAYMENT_CANCELLED) lastError = err.message || String(err);
       busy = null;
       changed();
+      return;
     }
+    // No error, and usually approved() has given it by now. If not (the
+    // payment is still pending, or the sheet just closed), the buttons don't
+    // stay on "Waiting for the store…" until the app is restarted.
+    setTimeout(() => {
+      if (busy !== id) return;
+      busy = null;
+      changed();
+    }, BUSY_MS);
   },
 
-  /** Ask the store again what this account owns (the one-time purchase on a new phone). */
+  /**
+   * Ask the store again what this account owns (the one-time purchase on a
+   * new phone). Resolves with '' when the store answered, or with what went
+   * wrong when it couldn't be asked (null: it's already being asked).
+   */
   async restore() {
     const P = plugin();
-    if (!P || !ready) return;
-    const err = await P.store.restorePurchases();
-    if (err) lastError = err.message || String(err);
+    if (!P || !ready) return tr('shop.notAvailable');
+    if (restoring) return null; // (asked twice: the first answer says it)
+    restoring = true;
+    let err;
+    try {
+      err = await P.store.restorePurchases();
+    } finally {
+      restoring = false;
+    }
+    // (read here too: the store's own "receipt updated" news can come after
+    // this, and the caller says straight away whether anything came back)
+    for (const [id, p] of Object.entries(CONFIG.STORE_PRODUCTS)) {
+      if (p.pack && P.store.owned(id)) Store.set('storePack', true);
+    }
     changed();
+    return err ? err.message || String(err) : '';
   },
 };

@@ -315,6 +315,7 @@ export default {
   'shop.restored': 'Your purchase is back: everything is unlocked.',
   'shop.nothingToRestore': 'There’s nothing to restore on this account.',
   'shop.failed': 'The purchase didn’t go through: {why}',
+  'shop.restoreFailed': 'Couldn’t restore purchases: {why}',
   'shop.notAvailable': 'This isn’t available right now. Try again later.',
   'shop.packGiven': 'Everything is unlocked. Thank you!',
   'shop.hintsGiven': '{hints} free hints and {rockets} rockets added. Thank you!',

@@ -319,6 +319,7 @@ export default {
   'shop.restored': 'Tu compra ha vuelto: todo está desbloqueado.',
   'shop.nothingToRestore': 'No hay nada que restaurar en esta cuenta.',
   'shop.failed': 'La compra no se completó: {why}',
+  'shop.restoreFailed': 'No se pudieron restaurar las compras: {why}',
   'shop.notAvailable': 'Esto no está disponible ahora. Inténtalo más tarde.',
   'shop.packGiven': 'Todo está desbloqueado. ¡Gracias!',
   'shop.hintsGiven': 'Se añadieron {hints} pistas gratis y {rockets} cohetes. ¡Gracias!',
