@@ -182,7 +182,10 @@ export const CONFIG = {
   // Google Play build and an iOS app). The ids are the product ids made in
   // Google Play Console and App Store Connect (docs/in-app-purchases.md);
   // prices are set there. `pack`: bought once, unlocks every token theme and
-  // perk; the others give free hints and rockets each time.
+  // perk; the others give free hints and rockets each time. Each has a name
+  // and a line of text (shop.name.<id>, shop.about.<id> in js/i18n/) and a
+  // picture (SHOP_ART in js/app.js). hints_large's text says how many times
+  // hints_small it is: keep it a whole multiple, hints and rockets alike.
   STORE_PRODUCTS: {
     unlock_everything: { pack: true },
     hints_small: { freeHints: 500, rockets: 50 },

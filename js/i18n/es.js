@@ -299,12 +299,16 @@ export default {
     'Se borran tu avance, puntuaciones, estrellas, estadísticas, logros y nombre de jugador. Tu tema, tus fichas, los temas desbloqueados, las ventajas, las pistas gratis y los cohetes se quedan.',
   'options.resetYes': 'Borrar',
   'shop.title': 'Tienda',
-  'shop.packName': 'Desbloquear todo',
-  'shop.packAbout':
-    'Todos los temas especiales y las ventajas, también los que se añadan después. Se compra una vez y es tuyo.',
-  'shop.hintsName': '{hints} pistas gratis y {rockets} cohetes',
-  'shop.hintsAbout':
-    'Las pistas gratis no cuestan estrellas. En las clasificaciones, menos pistas cuentan más, así que siguen contando.',
+  'shop.name.unlock_everything': 'Desbloquear todo',
+  'shop.name.hints_small': 'Paquete de pistas',
+  'shop.name.hints_large': 'Gran paquete de pistas',
+  'shop.about.unlock_everything':
+    'Todos los temas bloqueados y todas las ventajas, sin gastar fichas. Los nuevos también. Pagas una vez y es tuyo para siempre.',
+  'shop.about.hints_small':
+    '¿No te sale una palabra? Una pista gratis muestra una letra y no cuesta estrellas. Los cohetes muestran primeras letras.',
+  'shop.about.hints_large': '{times} veces más pistas y cohetes que el Paquete de pistas.',
+  'shop.bestValue': 'Mejor oferta',
+  'shop.note': 'En las clasificaciones, menos pistas cuentan más, también las gratis.',
   'shop.buyFor': 'Comprar por {price}',
   'shop.loading': 'Cargando precio…',
   'shop.waiting': 'Esperando a la tienda…',
@@ -516,6 +520,8 @@ export default {
   'count.star': { one: '{n} estrella', other: '{n} estrellas' },
   'count.dailyPuzzle': { one: '{n} crucigrama del día', other: '{n} crucigramas del día' },
   'count.rocket': { one: '{n} cohete', other: '{n} cohetes' },
+  'count.perk': { one: '{n} ventaja', other: '{n} ventajas' },
+  'count.theme': { one: '{n} tema', other: '{n} temas' },
   // ---- Cohetes fallidos (tarjeta de victoria) ----
   'dud.many': '{n} de tus cohetes fallaron',
   'dud.oneLeft': 'Todavía queda un cohete fallido',

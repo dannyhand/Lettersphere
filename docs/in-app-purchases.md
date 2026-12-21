@@ -13,6 +13,12 @@ GitHub sell nothing and keep their donation links.
 | `hints_small` | consumable | $0.99 | 500 free hints and 50 rockets |
 | `hints_large` | consumable | $1.99 | 1,500 free hints and 150 rockets |
 
+In the game they're called **Unlock Everything**, **Hint Pack** and **Mega
+Hint Pack** (`shop.name.<id>` in `js/i18n/`); the same names suit the
+products in the stores. The Shop marks a hint pack "Best value" when the
+store's prices make it the cheapest per hint, so the label stays true if a
+price changes.
+
 The ids and amounts are in `CONFIG.STORE_PRODUCTS` (`js/config.js`). Prices
 are set in the stores, not in the game: the game shows whatever price the
 store gives, in the player's currency.
