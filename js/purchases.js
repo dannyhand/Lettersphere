@@ -146,6 +146,14 @@ export const Purchases = {
     return p?.pricing?.price || p?.getOffer?.()?.pricingPhases?.[0]?.price || '';
   },
 
+  /** A product's price in millionths of its currency (to compare packs), or 0 if it isn't known. */
+  micros(id) {
+    const P = plugin();
+    if (!P || !ready) return 0;
+    const p = P.store.get(id, platform(P));
+    return p?.pricing?.priceMicros || p?.getOffer?.()?.pricingPhases?.[0]?.priceMicros || 0;
+  },
+
   /** Is the one-time purchase (or another product) owned? */
   owns(id) {
     return CONFIG.STORE_PRODUCTS[id]?.pack ? Store.get('storePack', false) === true : false;

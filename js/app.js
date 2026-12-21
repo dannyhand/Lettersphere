@@ -2069,28 +2069,73 @@ const PERK_ICONS = {
     '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="5"/><path d="M12 2.5v2M4.5 4.5l1.4 1.4M19.5 4.5l-1.4 1.4M12 21.5v-2"/></svg>',
 };
 // ---------------- Shop (in-app purchases, the store apps only: js/purchases.js) ----------------
-const SHOP_ICONS = {
+// The Shop's pictures: an open padlock, and bulbs with rockets (more of them
+// for the bigger pack). Their colours come from the theme (css: .shop-art), so
+// they suit every theme. Drawn on a 48-unit square.
+const SHOP_ART = {
   unlock_everything:
-    '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>',
-  hints: HINT_SVG,
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="k" d="M16 22v-6.2a8 8 0 0 1 15.3-3.3"/><rect class="b" x="9.5" y="21.5" width="29" height="21" rx="6"/><circle class="w" cx="24" cy="30" r="3.2"/><rect class="w" x="22.5" y="31" width="3" height="6.6" rx="1.5"/><path class="s" d="M40 3.0Q41.1 7.4 45.5 8.5Q41.1 9.6 40 14.0Q38.9 9.6 34.5 8.5Q38.9 7.4 40 3.0z"/><path class="s" d="M7.5 6.9Q8.2 9.8 11.1 10.5Q8.2 11.2 7.5 14.1Q6.8 11.2 3.9 10.5Q6.8 9.8 7.5 6.9z"/><path class="s" d="M42.5 16.6Q43.0 18.5 44.9 19Q43.0 19.5 42.5 21.4Q42.0 19.5 40.1 19Q42.0 18.5 42.5 16.6z"/></svg>',
+  hints_small:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="y" d="M7.4 9.7L4.4 8.0M12.7 4.4L11.0 1.4M20.0 2.4L20.0 -1.0M27.3 4.4L29.0 1.4M32.6 9.7L35.6 8.0"/><g transform="translate(20 20) scale(1.3)"><path class="b" d="M0-11a9 9 0 0 0-5 16.5c.9.7 1.4 1.7 1.4 2.8v1.2h7.2V8.3c0-1.1.5-2.1 1.4-2.8A9 9 0 0 0 0-11z"/><path class="h" d="M-3.4-7.6a6 6 0 0 0-2.7 4"/><rect class="g" x="-3.6" y="10.7" width="7.2" height="2" rx="1"/><rect class="g" x="-2.6" y="13.6" width="5.2" height="1.8" rx=".9"/></g><g transform="translate(36.5 35.5) rotate(45) scale(0.92)"><path class="f" d="M-2.3 7.4c-1 3 0 5.6 2.3 7.6 2.3-2 3.3-4.6 2.3-7.6z"/><path class="d" d="M-3.6 2.6-7.6 6v3.4L-3 7.6zM3.6 2.6 7.6 6v3.4L3 7.6z"/><path class="r" d="M0-12.5c-4.2 3.2-5.4 9-4.6 16l1 4.3h7.2l1-4.3c.8-7-.4-12.8-4.6-16z"/><path class="d" d="M0-12.5c-1.9 1.5-3.2 3.4-3.9 5.7h7.8C3.2-9.1 1.9-11 0-12.5z"/><circle class="w" cy="-2.2" r="2.2"/></g></svg>',
+  hints_large:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(9 22) scale(0.78)" class="back"><path class="b" d="M0-11a9 9 0 0 0-5 16.5c.9.7 1.4 1.7 1.4 2.8v1.2h7.2V8.3c0-1.1.5-2.1 1.4-2.8A9 9 0 0 0 0-11z"/><path class="h" d="M-3.4-7.6a6 6 0 0 0-2.7 4"/><rect class="g" x="-3.6" y="10.7" width="7.2" height="2" rx="1"/><rect class="g" x="-2.6" y="13.6" width="5.2" height="1.8" rx=".9"/></g><g transform="translate(39 22) scale(0.78)" class="back"><path class="b" d="M0-11a9 9 0 0 0-5 16.5c.9.7 1.4 1.7 1.4 2.8v1.2h7.2V8.3c0-1.1.5-2.1 1.4-2.8A9 9 0 0 0 0-11z"/><path class="h" d="M-3.4-7.6a6 6 0 0 0-2.7 4"/><rect class="g" x="-3.6" y="10.7" width="7.2" height="2" rx="1"/><rect class="g" x="-2.6" y="13.6" width="5.2" height="1.8" rx=".9"/></g><path class="y" d="M14.8 5.0L12.8 3.0M24.0 1.2L24.0 -1.6M33.2 5.0L35.2 3.0"/><g transform="translate(24 17) scale(1.18)"><path class="b" d="M0-11a9 9 0 0 0-5 16.5c.9.7 1.4 1.7 1.4 2.8v1.2h7.2V8.3c0-1.1.5-2.1 1.4-2.8A9 9 0 0 0 0-11z"/><path class="h" d="M-3.4-7.6a6 6 0 0 0-2.7 4"/><rect class="g" x="-3.6" y="10.7" width="7.2" height="2" rx="1"/><rect class="g" x="-2.6" y="13.6" width="5.2" height="1.8" rx=".9"/></g><g transform="translate(11.5 39) rotate(-45) scale(0.74)"><path class="f" d="M-2.3 7.4c-1 3 0 5.6 2.3 7.6 2.3-2 3.3-4.6 2.3-7.6z"/><path class="d" d="M-3.6 2.6-7.6 6v3.4L-3 7.6zM3.6 2.6 7.6 6v3.4L3 7.6z"/><path class="r" d="M0-12.5c-4.2 3.2-5.4 9-4.6 16l1 4.3h7.2l1-4.3c.8-7-.4-12.8-4.6-16z"/><path class="d" d="M0-12.5c-1.9 1.5-3.2 3.4-3.9 5.7h7.8C3.2-9.1 1.9-11 0-12.5z"/><circle class="w" cy="-2.2" r="2.2"/></g><g transform="translate(36.5 39) rotate(45) scale(0.74)"><path class="f" d="M-2.3 7.4c-1 3 0 5.6 2.3 7.6 2.3-2 3.3-4.6 2.3-7.6z"/><path class="d" d="M-3.6 2.6-7.6 6v3.4L-3 7.6zM3.6 2.6 7.6 6v3.4L3 7.6z"/><path class="r" d="M0-12.5c-4.2 3.2-5.4 9-4.6 16l1 4.3h7.2l1-4.3c.8-7-.4-12.8-4.6-16z"/><path class="d" d="M0-12.5c-1.9 1.5-3.2 3.4-3.9 5.7h7.8C3.2-9.1 1.9-11 0-12.5z"/><circle class="w" cy="-2.2" r="2.2"/></g></svg>',
 };
-/** The Shop card on Themes & Perks: each product with its price, and Restore purchases. */
+// the small pictures on an item's "what you get" chips
+const CHIP_ICONS = {
+  hints: HINT_SVG,
+  rockets:
+    '<svg viewBox="0 0 24 24"><path d="M19 5c-4.6 0-8.2 2.8-10.2 7.2l3 3C16.2 13.2 19 9.6 19 5zM8.8 12.4 5.4 12 3.8 14.6l4.1 1M11.6 15.2l.4 3.4-2.6 1.6-1-4.1"/></svg>',
+  themes:
+    '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
+  perks: '<svg viewBox="0 0 24 24"><path d="M12 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9z"/></svg>',
+};
+/**
+ * The hint pack with the most hints for the money, going by the store's own
+ * prices (so "Best value" stays true if a price changes), or null when the
+ * prices aren't known or no pack is cheaper per hint.
+ */
+function bestValuePack() {
+  const packs = Object.entries(CONFIG.STORE_PRODUCTS)
+    .filter(([, p]) => !p.pack)
+    .map(([id, p]) => ({ id, each: Purchases.micros(id) / p.freeHints }))
+    .sort((a, b) => a.each - b.each);
+  if (packs.length < 2 || packs.some((x) => !(x.each > 0))) return null;
+  return packs[0].each < packs[1].each ? packs[0].id : null;
+}
+/** The Shop card on Themes & Perks: each product with what it gives and its price, and Restore purchases. */
 function renderShop() {
   $('shop-card').hidden = !Purchases.available;
   if (!Purchases.available) return;
   const box = $('shop-items');
   box.innerHTML = '';
+  const best = bestValuePack();
+  // (the bigger pack's text says how many times the smallest one it is)
+  const smallest = Math.min(...Object.values(CONFIG.STORE_PRODUCTS).map((p) => p.freeHints || Infinity));
   for (const [id, p] of Object.entries(CONFIG.STORE_PRODUCTS)) {
     const owned = Purchases.owns(id);
     const row = document.createElement('div');
-    row.className = 'perk shop-item' + (owned ? ' owned' : '');
+    row.className = 'perk shop-item' + (owned ? ' owned' : '') + (id === best ? ' best' : '');
+    // what you get, as chips: the numbers read at a glance in any language
+    const chips = p.pack
+      ? [
+          ['themes', countOf('count.theme', THEMES.filter((t) => t.premium).length)],
+          ['perks', countOf('count.perk', Object.values(PERKS).filter((k) => !k.free).length)],
+        ]
+      : [
+          ['hints', countOf('count.freeHint', p.freeHints)],
+          ['rockets', countOf('count.rocket', p.rockets)],
+        ];
     row.innerHTML =
-      `<div class="perk-top"><span class="perk-icon">${p.pack ? SHOP_ICONS.unlock_everything : SHOP_ICONS.hints}</span><b></b></div>` +
+      (id === best ? '<span class="shop-flag"></span>' : '') +
+      `<div class="shop-top"><span class="shop-art">${SHOP_ART[id] || SHOP_ART.hints_small}</span><b></b>` +
+      `<div class="shop-chips">${chips.map(([icon]) => `<span class="shop-chip">${CHIP_ICONS[icon]}<i></i></span>`).join('')}</div></div>` +
       '<small class="perk-about"></small>';
-    row.querySelector('b').textContent = p.pack
-      ? tr('shop.packName')
-      : tr('shop.hintsName', { hints: num(p.freeHints), rockets: num(p.rockets) });
-    row.querySelector('small').textContent = p.pack ? tr('shop.packAbout') : tr('shop.hintsAbout');
+    if (id === best) row.querySelector('.shop-flag').textContent = tr('shop.bestValue');
+    row.querySelector('b').textContent = tr(`shop.name.${id}`);
+    row.querySelectorAll('.shop-chip i').forEach((el, i) => (el.textContent = chips[i][1]));
+    row.querySelector('small').textContent = tr(`shop.about.${id}`, {
+      times: num(Math.round((p.freeHints || 0) / smallest)),
+    });
     const btn = document.createElement('button');
     btn.className = 'btn btn-primary';
     const price = Purchases.price(id);

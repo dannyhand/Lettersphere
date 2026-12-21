@@ -82,8 +82,10 @@ goes away.
   colour), Winter Lights (snow on the squares, lights round the wheel).
 - In-app purchases in the store apps only (`js/purchases.js`,
   `docs/in-app-purchases.md`): a Shop card at the top of Themes & Perks with Unlock
-  everything (one-time, every token theme and perk) and two hint packs (500
-  free hints + 50 rockets, 1,500 + 150), and Restore purchases. The Google Play
+  Everything (one-time, every token theme and perk), a Hint Pack (500 free
+  hints + 50 rockets) and a Mega Hint Pack (1,500 + 150), and Restore
+  purchases. Each has its own picture and chips saying what it gives; "Best
+  value" marks the pack that's cheapest per hint at the store's prices. The Google Play
   .aab is built with them and without the donation links; the website and the
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 89 earned at level milestones up to 2000 (`TOKEN_LEVELS`).

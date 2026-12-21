@@ -295,11 +295,16 @@ export default {
     'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes, perks, free hints and rockets stay.',
   'options.resetYes': 'Reset',
   'shop.title': 'Shop',
-  'shop.packName': 'Unlock everything',
-  'shop.packAbout': 'Every special theme and perk, including ones added later. Buy once and keep it.',
-  'shop.hintsName': '{hints} free hints and {rockets} rockets',
-  'shop.hintsAbout':
-    'Free hints cost no stars. On the leaderboards, fewer hints rank higher, so they still count.',
+  'shop.name.unlock_everything': 'Unlock Everything',
+  'shop.name.hints_small': 'Hint Pack',
+  'shop.name.hints_large': 'Mega Hint Pack',
+  'shop.about.unlock_everything':
+    'Every locked theme and every perk, with no tokens needed. New ones are included too. Pay once, keep it forever.',
+  'shop.about.hints_small':
+    'Stuck on a word? A free hint shows a letter and costs no stars. Rockets show first letters.',
+  'shop.about.hints_large': 'The big one: {times} times as many hints and rockets as the Hint Pack.',
+  'shop.bestValue': 'Best value',
+  'shop.note': 'On the leaderboards, fewer hints rank higher, free ones too.',
   'shop.buyFor': 'Buy for {price}',
   'shop.loading': 'Loading price…',
   'shop.waiting': 'Waiting for the store…',
@@ -504,6 +509,8 @@ export default {
   'count.star': { one: '{n} star', other: '{n} stars' },
   'count.dailyPuzzle': { one: '{n} daily puzzle', other: '{n} daily puzzles' },
   'count.rocket': { one: '{n} rocket', other: '{n} rockets' },
+  'count.perk': { one: '{n} perk', other: '{n} perks' },
+  'count.theme': { one: '{n} theme', other: '{n} themes' },
   // ---- Dud rockets (win card) ----
   'dud.many': '{n} of your rockets were duds',
   'dud.oneLeft': 'One rocket is still a dud',
