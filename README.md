@@ -358,7 +358,7 @@ the leaderboards as soon as it's saved (when online).
 
   28 themes + 14 for the perks = 42 tokens, so earning all of them leaves spares for now.
 
-- **Store apps**: a Shop card sells Unlock everything ($1.49, every theme and
+- **Store apps**: a Shop card sells Unlock everything ($1.99, every theme and
   perk, `Unlocks.packOwned()`) and two hint packs ($0.99 and $1.99). Store
   builds only (`js/purchases.js`); setup in `docs/in-app-purchases.md`.
 - **Debug mode**: type `CONFIG.DEBUG_CODE` (`8675309`) into the Player ID box in
