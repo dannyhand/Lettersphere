@@ -169,8 +169,13 @@ export const Unlocks = {
     return this.debug;
   },
 
-  /** Tokens spent so far (themes + perks). */
+  /**
+   * Tokens spent so far (themes + perks). None with Unlock Everything: the
+   * purchase covers what tokens had bought, so those tokens count as held
+   * again (what was saved isn't changed).
+   */
   used() {
+    if (this.packOwned()) return 0;
     if (this.debug) return debugThemes().length + cost(debugPerks());
     const s = load();
     return s.unlocked.length + cost(s.perks);
@@ -189,6 +194,7 @@ export const Unlocks = {
 
   /** Tokens left to spend. */
   tokens() {
+    if (this.packOwned()) return this.earned();
     if (this.debug) return DEBUG_TOKENS - debugThemes().length - cost(debugPerks());
     const s = load();
     return Math.max(0, s.earned - s.unlocked.length - cost(s.perks));
