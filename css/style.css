@@ -1286,9 +1286,16 @@ svg {
   border-radius: 5px;
   display: block;
 }
+.theme-swatch {
+  container-type: inline-size; /* (for the name's size below) */
+}
+/* The name shrinks on narrow swatches (a small phone, or two cards side by
+   side) so a one-word name like "Monochrome" stays on one line instead of
+   breaking inside the word. */
 .theme-swatch span {
-  font-size: 13px;
+  font-size: min(13px, 15cqi);
   font-weight: 800;
+  overflow-wrap: normal;
 }
 .switch-row {
   display: flex;
