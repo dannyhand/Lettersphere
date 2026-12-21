@@ -1,0 +1,23 @@
+[package]
+name = "lettersphere"
+version = "0.0.0" # (the release sets the real one, from VERSION in js/config.js)
+description = "Lettersphere desktop app"
+authors = ["Danny Hand"]
+license = "MIT"
+repository = "https://github.com/dannyhand/Lettersphere"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+url = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

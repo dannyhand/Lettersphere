@@ -70,7 +70,7 @@ js/
   daily.js            puzzle of the day + daily streaks
   leaderboard.js      online leaderboard (api/leaderboard.php)
   cloud.js            cloud save (api/cloud.php)
-  native.js           Android app (Capacitor) glue, haptics, sharing; no-op in a browser
+  native.js           Android and desktop app glue, haptics, sharing; no-op in a browser
   name-filter.js      blocks hateful/obscene player names (list in name-filter-data.js)
   updates.js          "Check for updates" in Options (newest GitHub release; the
                       Android app also checks when it starts, switch in Options)
@@ -908,8 +908,9 @@ wheel). See the "Responsive layout" section at the end of `css/style.css`.
    - `Lettersphere-v0.2.5-android.apk` — signed Android app
    - `Lettersphere-v0.2.5-android.aab` — signed bundle for Google Play (the
      Play build: in-app purchases, no donation links)
-4. The APK and web zip are attached to the GitHub Release for the tag. The
-   `.aab` stays in the artifact on the Actions run page.
+   - the desktop apps for Windows, macOS and Linux (see below)
+4. The APK, web zip and desktop apps are attached to the GitHub Release for
+   the tag. The `.aab` stays in the artifact on the Actions run page.
 5. Unzip the web zip into the server folder:
    `unzip -o Lettersphere-v0.2.5-web.zip -d /var/www/html/lettersphere`
 
@@ -917,6 +918,24 @@ The web zip holds only what the site needs (no `tools/`), including an
 `.htaccess` for Apache (manifest type, gzip compression, no-cache for the files
 that must update promptly). Running the workflow by hand (Actions → Release →
 Run workflow) builds everything as artifacts without making a release.
+
+## Desktop apps
+
+Windows, macOS and Linux apps, built with [Tauri 2](https://tauri.app/) (Rust)
+from `desktop/` in the Release workflow. The game files are bundled inside, so
+they play offline; the leaderboard and cloud save use lettersphere.net, like
+the Android app.
+
+- Each release gets installers (`.exe`/`.msi`, `.dmg`, `.deb`/`.rpm`/`.AppImage`)
+  and a portable zip per system. They aren't code-signed: `desktop/PORTABLE.txt`
+  says how to open them the first time.
+- `desktop/prepare.mjs` copies the game in (everything except its left-out
+  list); `desktop/shim.js` and `desktop/src-tauri/src/main.rs` do what a
+  desktop window can't: open links in the browser, save an exported backup,
+  full screen (F11).
+- To run it yourself: install Rust and Tauri's
+  [system packages](https://tauri.app/start/prerequisites/), then
+  `cd desktop && npx @tauri-apps/cli@^2 dev`.
 
 ## Android app
 

@@ -1,4 +1,5 @@
-# Builds Lettersphere for the web and for Android when a version tag is pushed.
+# Builds Lettersphere for the web, Android and the desktop (Windows, macOS,
+# Linux) when a version tag is pushed.
 #
 #   1. Bump VERSION in js/config.js (e.g. '0.2.5') and push to main.
 #   2. git tag v0.2.5 && git push origin v0.2.5
@@ -6,10 +7,13 @@
 # The GitHub Release for the tag gets:
 #   Lettersphere-v0.2.5-web.zip      everything a web server needs (files at the top level)
 #   Lettersphere-v0.2.5-android.apk  signed APK to install / sideload
+#   Lettersphere-v0.2.5-windows-x64-setup.exe / .msi, -macos-universal.dmg,
+#   -linux-amd64.deb / -x86_64.rpm / .AppImage, and a -portable.zip for each
+#                                    the desktop apps (desktop/, Tauri)
 # The Actions run page keeps an artifact with the APK and the signed .aab (for
 # Google Play) — the .aab is not put on the release.
 #
-# Can also be run by hand (Actions → Release → Run workflow): builds both and
+# Can also be run by hand (Actions → Release → Run workflow): builds them all and
 # keeps them as artifacts, without making a release.
 #
 # Android signing needs these repo secrets (Settings → Secrets → Actions), the
@@ -136,7 +140,7 @@ jobs:
             --exclude '.*' --exclude 'cap-build' --exclude 'node_modules' \
             --exclude 'tools' --exclude 'docs' --exclude 'solutions' \
             --exclude 'sw.js' --exclude 'README.md' --exclude 'LICENSE' --exclude 'api' --exclude 'admin' \
-            --exclude 'robots.txt' --exclude 'sitemap.xml' --exclude 'how-to-play' --exclude 'native' \
+            --exclude 'robots.txt' --exclude 'sitemap.xml' --exclude 'how-to-play' --exclude 'native' --exclude 'desktop' \
             ./ cap-build/www/
           du -sh cap-build/www
 
@@ -353,9 +357,109 @@ jobs:
           path: out/
 
   # ---------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
+  # The desktop apps (Tauri / Rust, in desktop/): installers and a portable
+  # zip for Windows, macOS and Linux. desktop/prepare.mjs (run by Tauri) copies
+  # the game into the app, like "Prepare web files" does for Android.
+  desktop:
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            os: ubuntu-22.04        # older glibc, so the Linux build runs on more distros
+            args: ''
+            target: release
+          - platform: windows
+            os: windows-latest
+            args: ''
+            target: release
+          - platform: macos
+            os: macos-latest
+            args: --target universal-apple-darwin   # one app for Intel and Apple Silicon
+            target: universal-apple-darwin/release
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      NAME: Lettersphere-${{ needs.version.outputs.tag }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+          key: ${{ matrix.platform }}
+
+      - name: Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev patchelf file
+
+      # The app's version is the game's (VERSION in js/config.js), not the
+      # placeholder in tauri.conf.json.
+      - name: Build
+        working-directory: desktop
+        run: |
+          echo "{\"version\": \"$VERSION\"}" > "$RUNNER_TEMP/version.json"
+          npx --yes @tauri-apps/cli@^2 build ${{ matrix.args }} --config "$RUNNER_TEMP/version.json"
+
+      # Installers, named like the other release files, plus a portable zip
+      # (no install needed) for each system.
+      - name: Collect installers and portable zip
+        run: |
+          B="desktop/src-tauri/target/${{ matrix.target }}"
+          mkdir -p out stage/Lettersphere
+          cp desktop/PORTABLE.txt LICENSE stage/Lettersphere/
+          case "${{ matrix.platform }}" in
+            linux)
+              cp "$B"/bundle/deb/*.deb "out/$NAME-linux-amd64.deb"
+              cp "$B"/bundle/rpm/*.rpm "out/$NAME-linux-x86_64.rpm"
+              cp "$B"/bundle/appimage/*.AppImage "out/$NAME-linux-x86_64.AppImage"
+              cp "$B/lettersphere" stage/Lettersphere/
+              chmod +x stage/Lettersphere/lettersphere
+              (cd stage && zip -r -X "../out/$NAME-linux-x86_64-portable.zip" Lettersphere)
+              ;;
+            windows)
+              cp "$B"/bundle/msi/*.msi "out/$NAME-windows-x64-setup.msi"
+              cp "$B"/bundle/nsis/*.exe "out/$NAME-windows-x64-setup.exe"
+              cp "$B/lettersphere.exe" "stage/Lettersphere/Lettersphere.exe"
+              (cd stage && 7z a -tzip "../out/$NAME-windows-x64-portable.zip" Lettersphere)
+              ;;
+            macos)
+              cp "$B"/bundle/dmg/*.dmg "out/$NAME-macos-universal.dmg"
+              cp -R "$B/bundle/macos/Lettersphere.app" stage/Lettersphere/
+              ditto -c -k --keepParent stage/Lettersphere "out/$NAME-macos-universal-portable.zip"
+              ;;
+          esac
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}-${{ matrix.platform }}
+          path: out/
+
+  # ---------------------------------------------------------------------------
+  # A desktop build that fails doesn't hold back the website and the Android
+  # app: the release is made with whatever desktop files there are.
   release:
-    if: github.ref_type == 'tag'
-    needs: [version, web, android]
+    if: >-
+      !cancelled() && github.ref_type == 'tag' &&
+      needs.web.result == 'success' && needs.android.result == 'success'
+    needs: [version, web, android, desktop]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -367,18 +471,22 @@ jobs:
           path: dist
           merge-multiple: true
 
-      # The APK and web zip go on the release; the .aab stays in the artifact only.
+      # The APK, the web zip and the desktop apps go on the release; the .aab
+      # stays in the artifact only.
       - name: Create or update the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           ls -l dist
+          shopt -s nullglob   # (no desktop files, if that build failed: just the others)
+          FILES=(dist/*.apk dist/*-web.zip dist/*.exe dist/*.msi dist/*.dmg dist/*.deb dist/*.rpm
+                 dist/*.AppImage dist/*-portable.zip)
           if gh release view "$TAG" > /dev/null 2>&1; then
             # re-run of the same tag: replace the files
-            gh release upload "$TAG" dist/*.apk dist/*-web.zip --clobber
+            gh release upload "$TAG" "${FILES[@]}" --clobber
           else
-            gh release create "$TAG" dist/*.apk dist/*-web.zip \
+            gh release create "$TAG" "${FILES[@]}" \
               --title "Lettersphere $TAG" \
               --generate-notes
           fi

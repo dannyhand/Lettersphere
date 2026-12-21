@@ -147,7 +147,7 @@ goes away.
 - Reduce motion, Left-handed layout, Big letters, Nudges, Vibration.
 - Sound switch (the audio itself is waiting to be switched on: see below).
 - Daily Puzzle reminder notification at a chosen time (Android app).
-- Check for updates, and check when the app starts (Android app).
+- Check for updates, and check when the app starts (Android and desktop apps).
 - Player name with a word filter (English + Spanish, leetspeak-aware, real
   names allowed, and the words removed from the dictionary), shown on the
   leaderboards.
@@ -217,8 +217,12 @@ goes away.
   redirects to lettersphere.net.
 - Android app (Capacitor 8) with everything bundled, Back button handling and
   status bar colours (`js/native.js`).
-- Release workflow: tagged releases build the web zip, APK and AAB, after
-  level and translation checks.
+- Desktop apps for Windows, macOS and Linux (Tauri / Rust, `desktop/`): the
+  same files with everything bundled, so they play offline; installers and
+  portable zips. Links open in the browser, Export backup asks where to save,
+  F11 is full screen; donation links, no shop.
+- Release workflow: tagged releases build the web zip, APK, AAB and the
+  desktop apps, after level and translation checks.
 
 ## Waiting or planned (not built yet)
 
@@ -228,4 +232,4 @@ goes away.
   is written (`native/ios/`, Game Center) for a future iOS app; the Android one
   isn't yet (`docs/game-saves.md`).
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
-- iOS (App Store) and desktop versions, bundled the same way as Android.
+- An iOS (App Store) version, bundled the same way as Android.
