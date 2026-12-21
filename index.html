@@ -306,6 +306,18 @@
           >
           <!-- lock bubbles: word lengths that don't count in this puzzle (filled by game.js) -->
           <span id="stat-locks" class="locks" hidden></span>
+          <!-- the store apps: opens the Shop; glows when free hints run out (js/app.js showShopButton) -->
+          <button
+            class="stat stat-shop"
+            id="btn-shop-play"
+            hidden
+            data-i18n-attr="aria-label:shop.title;title:shop.title"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M5.5 8h13l-1.2 12.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8z" />
+              <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+            </svg>
+          </button>
           <!-- Help on phones in portrait, where the top bar has no room left (css: .stat-help) -->
           <button
             class="stat stat-help"

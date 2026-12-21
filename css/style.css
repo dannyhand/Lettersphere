@@ -3769,6 +3769,51 @@ body.left-handed .right-bottom {
   stroke-width: 2.8;
   color: var(--text);
 }
+/* The Shop button (the store apps): a quiet round button at the end of the
+   stats. With no free hints left (.out) it's 15% bigger and glows, pulsing
+   slowly: easy to find, and never in the way. */
+.stat-shop {
+  border: 0;
+  padding: 6px 7px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    background 0.25s;
+}
+.stat-shop[hidden] {
+  display: none;
+}
+.stat-shop svg {
+  stroke-width: 2.2;
+  color: var(--text);
+}
+.stat-shop.out {
+  transform: scale(1.15);
+  transform-origin: 50% 0; /* (it grows downwards: "?" and Restart are just above) */
+  margin: 0 4px; /* (room for the extra size and the ring beside the other stats) */
+  background: color-mix(in srgb, var(--accent-2) 24%, var(--surface));
+  box-shadow:
+    0 0 0 1.5px var(--accent-2),
+    0 0 12px color-mix(in srgb, var(--accent-2) 60%, transparent);
+  animation: shop-pulse 2.2s ease-in-out infinite;
+}
+.stat-shop.out svg {
+  color: var(--accent-2);
+}
+@keyframes shop-pulse {
+  50% {
+    box-shadow:
+      0 0 0 1.5px var(--accent-2),
+      0 0 20px 3px color-mix(in srgb, var(--accent-2) 85%, transparent);
+  }
+}
+/* (without animations it keeps its size and a steady glow) */
+:root.reduce-motion .stat-shop.out {
+  animation: none;
+}
 @media (max-width: 440px) {
   .is-daily #btn-help-play {
     display: none;
@@ -3894,7 +3939,7 @@ body.left-handed .right-bottom {
 /* ...and when even that can't fit beside the stats (a small 4:3 screen), the
    stats go back on their own row under the bar, and the wheel gives up the
    height for it */
-@media (min-aspect-ratio: 6/5) and (max-height: 500px) and (max-width: 599px) {
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) and (max-width: 619px) {
   .screen[data-screen='play'] {
     --wheel: clamp(130px, min(46vw, calc(100dvh - 152px)), 460px);
   }
@@ -3918,7 +3963,7 @@ body.left-handed .right-bottom {
 }
 /* A Daily Puzzle has a longer title, a calendar button and more stats: it
    keeps the stats on their own row up to a wider screen (the same rules) */
-@media (min-aspect-ratio: 6/5) and (max-height: 500px) and (max-width: 899px) {
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) and (max-width: 959px) {
   .screen[data-screen='play'].is-daily {
     --wheel: clamp(130px, min(46vw, calc(100dvh - 152px)), 460px);
   }
