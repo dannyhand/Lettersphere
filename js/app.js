@@ -133,13 +133,37 @@ const TOAST_MS = 3900;
  * index.html). A new one replaces the one showing. Passed to the game and
  * other modules as their way to tell the player something.
  */
-function toast(msg) {
+function toast(msg, onTap = null) {
   const t = $('toast');
   t.textContent = msg;
+  toastTap = onTap; // with onTap, the message can be tapped (it says so itself)
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), TOAST_MS);
+  toastTimer = setTimeout(() => {
+    t.classList.remove('show');
+    toastTap = null;
+  }, TOAST_MS);
 }
+// A message that leads somewhere when tapped ("Tap here to get more."). Taps
+// still go through the toast, so one that lands on the letter wheel or a
+// button under it (phone landscape) plays as usual; any other tap on the
+// message follows it.
+let toastTap = null;
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (!toastTap) return;
+    const box = $('toast').getBoundingClientRect();
+    const inside =
+      e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+    if (!inside || e.target.closest?.('.wheel-area, button, a, input')) return;
+    const follow = toastTap;
+    toastTap = null;
+    $('toast').classList.remove('show');
+    follow();
+  },
+  true
+);
 
 /**
  * Ask yes or no: resolves true (yes) or false (Cancel, or `no`'s wording).
@@ -198,6 +222,10 @@ const game = new Game({
   onLevelChange: updateNav,
   onDefine: showDefinitions,
   onCarry: askCarry,
+  // The store apps: when free hints run out, the message leads to the Shop
+  // (at the top of Themes & Perks). The level is kept, as on any way out.
+  onLastFreeHint: () => Purchases.available && toast(tr('shop.lastFreeHint'), () => go('themes')),
+  onStarHint: () => Purchases.available && toast(tr('shop.noFreeHints'), () => go('themes')),
 });
 let lastPlayed = null; // the level number on the win screen
 
@@ -501,7 +529,7 @@ function showWin({ level, entry, rank, prevBest, rocketsWon = 0, rocketDuds = 0 
   $('win-token').hidden = !tokenNote;
   $('win-token').classList.remove('spin');
   if (tokenNote) {
-    notes.unshift(tr('win.tokenEarned'));
+    notes.unshift(tr(Unlocks.packOwned() ? 'win.winToken' : 'win.tokenEarned')); // (nothing to spend it on)
   }
   dudsLeft = dudsAll = rocketDuds;
   showDud();
@@ -2335,11 +2363,16 @@ function renderTokens() {
   $('tok-next').textContent =
     toNext == null ? tr('tokens.allEarned') : tr('tokens.next', { n: toNext, at: Unlocks.nextAt() });
   $('tok-used').textContent = Unlocks.used().toLocaleString();
-  $('btn-refund').hidden = Unlocks.used() === 0;
-  $('tok-note').textContent = tr('tokens.note', {
-    first: CONFIG.TOKEN_LEVELS.slice(0, 5).join(', '),
-    last: CONFIG.TOKEN_LEVELS.at(-1),
-  });
+  // Unlock Everything (the Shop): nothing is left to spend tokens on, so the
+  // note says so, and there's nothing worth refunding.
+  const pack = Unlocks.packOwned();
+  $('btn-refund').hidden = pack || Unlocks.used() === 0;
+  $('tok-note').textContent = pack
+    ? tr('tokens.notePack')
+    : tr('tokens.note', {
+        first: CONFIG.TOKEN_LEVELS.slice(0, 5).join(', '),
+        last: CONFIG.TOKEN_LEVELS.at(-1),
+      });
 
   const list = $('perk-list');
   list.innerHTML = '';
@@ -3108,7 +3141,7 @@ Achievements.check();
 applyTheme(shownTheme()); // (Theme Shuffle: the current level's theme)
 drawBackground();
 applyPerks();
-if (bootTokens) {
+if (bootTokens && !Unlocks.packOwned()) {
   setTimeout(
     () => toast(bootTokens > 1 ? tr('tokens.haveMany', { n: bootTokens }) : tr('tokens.earnedOne')),
     1200
