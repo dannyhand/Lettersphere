@@ -53,10 +53,7 @@ function give(id, txId) {
   // noted first: if the app stops between the two, nothing is given twice
   if (txId) Store.set(GIVEN, [...given, txId].slice(-200));
   if (p.pack) Store.set('storePack', true);
-  else {
-    Wallet.gift(p.freeHints || 0, p.rockets || 0);
-    Store.set('hintsBought', true); // (Reset keeps the wallet from now on: js/app.js)
-  }
+  else Wallet.gift(p.freeHints || 0, p.rockets || 0);
   return true;
 }
 

@@ -296,7 +296,7 @@ export default {
   'options.unlockedAll': '{n} niveles desbloqueados',
   'options.resetTitle': '¿Borrarlo todo?',
   'options.resetText':
-    'Se borran tu avance, puntuaciones, estrellas, estadísticas, logros y nombre de jugador. Tu tema, tus fichas, los temas desbloqueados y las ventajas se quedan.',
+    'Se borran tu avance, puntuaciones, estrellas, estadísticas, logros y nombre de jugador. Tu tema, tus fichas, los temas desbloqueados, las ventajas, las pistas gratis y los cohetes se quedan.',
   'options.resetYes': 'Borrar',
   'shop.title': 'Tienda',
   'shop.packName': 'Desbloquear todo',
@@ -316,8 +316,6 @@ export default {
   'shop.notAvailable': 'Esto no está disponible ahora. Inténtalo más tarde.',
   'shop.packGiven': 'Todo está desbloqueado. ¡Gracias!',
   'shop.hintsGiven': 'Se añadieron {hints} pistas gratis y {rockets} cohetes. ¡Gracias!',
-  'options.resetTextBought':
-    'Se borran tu avance, puntuaciones, estrellas, estadísticas, logros y nombre de jugador. Tu tema, tus fichas, los temas desbloqueados y las ventajas se quedan, y también tus pistas gratis y cohetes.',
   // ---- Diccionario sin conexión (Opciones, solo en la web) ----
   'offline.title': 'Diccionario sin conexión',
   'offline.about':
