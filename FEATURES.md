@@ -132,7 +132,7 @@ goes away.
   and an older device can't overwrite newer progress (`js/cloud.js`, `api/cloud.php`).
 - Backup: export, share and import a `.json` file.
 - Player ID: 10 digits, can be typed in to use the same ID across devices.
-- Reset everything (keeps settings, player ID and tokens).
+- Reset everything (keeps settings, player ID, tokens, free hints and rockets).
 
 ## Options and accessibility
 

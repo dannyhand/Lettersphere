@@ -292,7 +292,7 @@ export default {
   'options.unlockedAll': 'All {n} levels unlocked',
   'options.resetTitle': 'Reset everything?',
   'options.resetText':
-    'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes and perks stay.',
+    'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes, perks, free hints and rockets stay.',
   'options.resetYes': 'Reset',
   'shop.title': 'Shop',
   'shop.packName': 'Unlock everything',
@@ -311,8 +311,6 @@ export default {
   'shop.notAvailable': 'This isn’t available right now. Try again later.',
   'shop.packGiven': 'Everything is unlocked. Thank you!',
   'shop.hintsGiven': '{hints} free hints and {rockets} rockets added. Thank you!',
-  'options.resetTextBought':
-    'This clears your level progress, scores, stars, stats, achievements and player name. Your theme, tokens, unlocked themes and perks stay, and so do your free hints and rockets.',
   // ---- Offline dictionary (Options, website only) ----
   'offline.title': 'Offline dictionary',
   'offline.about':

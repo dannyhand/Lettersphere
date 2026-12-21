@@ -2643,13 +2643,7 @@ $('btn-unlock').addEventListener('click', async () => {
 });
 
 $('btn-reset').addEventListener('click', async () => {
-  // (once hints have been bought, Reset keeps free hints and rockets: they were paid for)
-  const bought = Store.get('hintsBought', false) === true;
-  const ok = await confirmBox(
-    tr('options.resetTitle'),
-    tr(bought ? 'options.resetTextBought' : 'options.resetText'),
-    tr('options.resetYes')
-  );
+  const ok = await confirmBox(tr('options.resetTitle'), tr('options.resetText'), tr('options.resetYes'));
   if (!ok) return;
   const settings = Settings.all();
   const id = playerId();
@@ -2663,10 +2657,9 @@ $('btn-reset').addEventListener('click', async () => {
   if (tokens) Store.set('themeTokens', tokens); // so do theme tokens and unlocked themes
   if (pack) Store.set('storePack', true); // ...and anything bought
   if (given) Store.set('purchasesGiven', given);
-  if (bought) {
-    Store.set('hintsBought', true);
-    Wallet.gift(wallet.freeHints, wallet.rockets);
-  }
+  // Free hints and rockets stay too: some were bought, and a child who taps
+  // through the warning shouldn't lose what was saved up.
+  Wallet.gift(wallet.freeHints, wallet.rockets);
   location.hash = '#/menu';
   location.reload();
 });

@@ -33,8 +33,8 @@ store gives, in the player's currency.
   It goes in backups and cloud saves, so it carries to the website too; Reset
   and loading an older save never take it away. On a new phone, the store
   says the account owns it when the app starts, or after Restore purchases.
-- **Hint packs** go straight into the wallet. Once one has been bought, Reset
-  keeps free hints and rockets (its message says so).
+- **Hint packs** go straight into the wallet. Reset keeps free hints and
+  rockets (bought or not).
 - There's **no server check** of purchases. Someone could fake one in a
   modified app, as they could already edit tokens in a backup file. A
   receipt check on the server can be added later if it's ever needed.
