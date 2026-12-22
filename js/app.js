@@ -2260,7 +2260,10 @@ function renderThemes() {
       b.style.background = t.vars.bg;
       b.style.color = t.vars.text;
       b.innerHTML = `<div class="dots"><i style="background:${t.vars.accent}"></i><i style="background:${t.vars['cell-empty']}"></i><i style="background:${t.vars['accent-2']}"></i></div><span></span>${locked ? `<b class="lock">${TOKEN_SVG}</b>` : ''}`;
-      b.querySelector('span').textContent = t.name;
+      const label = b.querySelector('span');
+      label.textContent = t.name;
+      // (a very long single word gets smaller type on a narrow swatch: css/style.css)
+      if (t.name.split(/\s+/).some((w) => w.length > 11)) label.classList.add('long');
       b.setAttribute('aria-label', locked ? tr('themes.lockedLabel', { name: t.name }) : t.name);
       b.addEventListener('click', () => (locked ? startPreview(t) : chooseTheme(t.id)));
       grid.appendChild(b);
