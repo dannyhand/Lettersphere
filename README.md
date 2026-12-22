@@ -351,7 +351,7 @@ the leaderboards as soon as it's saved (when online).
     missing it, not half of them (still one hint, one star).
   - **Bonus Word Finder** (1): the bonus words list says how many bonus words
     the level still hides.
-  - **Golden Letters** (1): shiny gold letters, a gold swipe trail, and a gold flash on found words.
+  - **Golden Letters** (1): gold letters on the wheel.
   - **Neon Everywhere** (2): the Neon themes' glow (filled cells, picked
     letters, the wheel and its lines, titles, the Play and hint buttons) on
     any theme, in that theme's own colours (`body.neon-everywhere`).
