@@ -2232,9 +2232,6 @@ function applyPerks() {
   document.body.classList.toggle('neon-everywhere', Unlocks.perkOn('neonEverywhere'));
 }
 
-const LOCK_SVG =
-  '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-
 /** Themes & Perks: the theme picker, the Special Tokens card and the Shop. */
 function renderThemes() {
   const current = shownTheme();
@@ -2380,7 +2377,7 @@ function renderTokens() {
     row.dataset.perk = id; // (css/style.css gives Golden Letters a gold icon)
     const cost = Array.from({ length: perk.cost }, () => `<i class="token-mini">${TOKEN_SVG}</i>`).join('');
     row.innerHTML =
-      `<div class="perk-top"><span class="perk-icon">${owned ? PERK_ICONS[id] || HINT_SVG : LOCK_SVG}</span><b></b>` +
+      `<div class="perk-top"><span class="perk-icon">${PERK_ICONS[id] || HINT_SVG}</span><b></b>` +
       `<span class="perk-cost" title="${tr('perks.costs', { tokens: countOf('count.token', perk.cost) })}">${cost}<em>${perk.cost}×</em></span></div>` +
       `<small class="perk-about"></small>`;
     row.querySelector('b').textContent = perk.name;
