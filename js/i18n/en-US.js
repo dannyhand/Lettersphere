@@ -876,7 +876,8 @@ export default {
   'perk.bonusFinder': 'Bonus Word Finder',
   'perk.bonusFinder.about': 'The bonus words list shows how many bonus words each level still hides.',
   'perk.goldenLetters': 'Golden Letters',
-  'perk.goldenLetters.about': 'The letters on the wheel shine gold.',
+  'perk.goldenLetters.about':
+    'Shiny gold letters, a gold trail as you swipe, and a flash of gold for every word you find.',
   'perk.neonEverywhere': 'Neon Everywhere',
   'perk.neonEverywhere.about': "Every theme glows like the Neon themes, in the theme's own colours.",
   // ---- Daily Puzzle reminders (notifications) ----
