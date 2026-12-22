@@ -236,28 +236,22 @@ jobs:
           </vector>
           XML
           # Saves through Google Play Games (js/game-saves.js, docs/game-saves.md):
-          # the plugin and the app class from native/android/, the Play Games
-          # library, and the project ID from CONFIG.PLAY_GAMES_PROJECT_ID. With
-          # no ID yet, the plugin is built in but stays off.
+          # the plugin and the app class from native/android/, and the Play
+          # Games library. Without a project ID the plugin is built in but
+          # stays off.
           M=android/app/src/main/AndroidManifest.xml
           cp ../native/android/*.java "$(dirname "$MA")/"
-          PGS_ID=$(node -e '
-            const m = require("fs").readFileSync("www/js/config.js", "utf8").match(/PLAY_GAMES_PROJECT_ID:\s*\x27(\d*)\x27/);
-            if (!m) { console.error("PLAY_GAMES_PROJECT_ID not found in js/config.js"); process.exit(1); }
-            process.stdout.write(m[1]);
-          ')
-          echo "Play Games project ID: ${PGS_ID:-none (saves through Play Games stay off)}"
+          # (the project ID goes in for the Google Play build only: see
+          # "Build unsigned AAB". The APK on GitHub has an empty one, so it
+          # never starts Play Games or asks anyone to sign in.)
           cat > android/app/src/main/res/values/game_services.xml <<XML
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <string name="game_services_project_id" translatable="false">$PGS_ID</string>
+              <string name="game_services_project_id" translatable="false"></string>
           </resources>
           XML
           sed -i 's#<application#<application android:name=".LettersphereApp"#' "$M"
           grep -q 'android:name=".LettersphereApp"' "$M" || { echo "::error::<application> not found in AndroidManifest.xml"; exit 1; }
-          if [ -n "$PGS_ID" ]; then
-            sed -i 's#</application>#        <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id" />\n    </application>#' "$M"
-          fi
           sed -i 's#^dependencies {#dependencies {\n    implementation "com.google.android.gms:play-services-games-v2:20.1.2"#' android/app/build.gradle
           grep -q 'play-services-games-v2' android/app/build.gradle || { echo "::error::dependencies not found in app/build.gradle"; exit 1; }
           # Android 13+: ask before showing notifications
@@ -349,6 +343,21 @@ jobs:
           sed -i 's/PLAY_STORE_BUILD: false/PLAY_STORE_BUILD: true/' www/js/config.js
           grep -q 'PLAY_STORE_BUILD: true' www/js/config.js || { echo "::error::PLAY_STORE_BUILD not found in js/config.js"; exit 1; }
           npx cap copy android
+          # Saves through Google Play Games, in this build only: the project ID
+          # from CONFIG.PLAY_GAMES_PROJECT_ID (empty = off here too).
+          PGS_ID=$(node -e '
+            const m = require("fs").readFileSync("www/js/config.js", "utf8").match(/PLAY_GAMES_PROJECT_ID:\s*\x27(\d*)\x27/);
+            if (!m) { console.error("PLAY_GAMES_PROJECT_ID not found in js/config.js"); process.exit(1); }
+            process.stdout.write(m[1]);
+          ')
+          echo "Play Games project ID: ${PGS_ID:-none (saves through Play Games stay off)}"
+          if [ -n "$PGS_ID" ]; then
+            M=android/app/src/main/AndroidManifest.xml
+            sed -i "s#\(name=\"game_services_project_id\"[^>]*>\)[^<]*<#\1$PGS_ID<#" android/app/src/main/res/values/game_services.xml
+            grep -q ">$PGS_ID<" android/app/src/main/res/values/game_services.xml || { echo "::error::game_services.xml wasn't updated"; exit 1; }
+            sed -i 's#</application>#        <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id" />\n    </application>#' "$M"
+            grep -q 'com.google.android.gms.games.APP_ID' "$M" || { echo "::error::</application> not found in AndroidManifest.xml"; exit 1; }
+          fi
           cd android && ./gradlew bundleRelease --no-daemon
 
       - name: Sign
