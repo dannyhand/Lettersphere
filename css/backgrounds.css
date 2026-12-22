@@ -918,6 +918,32 @@ body.bg-on .screen:not([data-screen='play'])::before {
 body.bg-on .screen[data-screen='menu']::before {
   display: none;
 }
+/* ...but in Clockwork the gears turn right behind the game's name there, so
+   the name gets a veil of its own: an oval that fades out at its edge (never
+   wider than the name's own box, so nothing is cut off on a narrow screen), in
+   the colour of the veil behind the crossword; and a dark edge on the letters,
+   unless Neon Everywhere is giving them its glow (css/style.css). */
+:root[data-theme='clockwork'] body.bg-on .logo h1 {
+  position: relative;
+}
+:root[data-theme='clockwork'] body.bg-on:not(.neon-everywhere) .logo h1 {
+  text-shadow:
+    0 1px 2px rgba(6, 22, 20, 0.6),
+    0 0 10px rgba(20, 42, 39, 0.9);
+}
+:root[data-theme='clockwork'] body.bg-on .logo h1::before {
+  content: '';
+  position: absolute;
+  top: -1em;
+  bottom: -1em;
+  left: 50%;
+  width: min(9.6em, 100%);
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+  --v: color-mix(in srgb, var(--veil-color) 82%, transparent);
+  background: radial-gradient(closest-side, var(--v), var(--v) 50%, transparent);
+}
 /* a letter wheel you can see the background through (and toasts, which
    look like it: style.css .toast) */
 body.bg-on .wheel,
