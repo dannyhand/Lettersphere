@@ -90,7 +90,8 @@ goes away.
   value" marks the pack that's cheapest per hint at the store's prices. A
   Shop button among a level's stats opens it; with no free hints left it
   grows a little and glows, and its bag turns once every 30 seconds. With
-  Unlock Everything, the Special Tokens card says tokens aren't needed. The
+  Unlock Everything, the Special Tokens card says tokens aren't needed, and
+  Golden Letters and Neon Everywhere start switched off (the others start on). The
   Google Play
   .aab is built with them and without the donation links; the website and the
   GitHub APK keep the links. Not tried in a real store yet.
