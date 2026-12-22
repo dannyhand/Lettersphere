@@ -3004,6 +3004,30 @@ a.btn {
   background: var(--text);
   color: var(--surface);
 }
+/* a locked perk: its own icon greyed out, with a small lock on the corner */
+.perk.locked .perk-icon {
+  position: relative;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  color: var(--muted);
+}
+.perk-lock {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.perk-icon .perk-lock svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.8;
+}
 .perk.owned .perk-icon {
   background: var(--accent-2);
   color: var(--bg);

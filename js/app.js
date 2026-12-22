@@ -2379,7 +2379,7 @@ function renderTokens() {
     row.className = 'perk' + (owned ? ' owned' : ' locked');
     const cost = Array.from({ length: perk.cost }, () => `<i class="token-mini">${TOKEN_SVG}</i>`).join('');
     row.innerHTML =
-      `<div class="perk-top"><span class="perk-icon">${owned ? PERK_ICONS[id] || HINT_SVG : LOCK_SVG}</span><b></b>` +
+      `<div class="perk-top"><span class="perk-icon">${PERK_ICONS[id] || HINT_SVG}${owned ? '' : `<i class="perk-lock">${LOCK_SVG}</i>`}</span><b></b>` +
       `<span class="perk-cost" title="${tr('perks.costs', { tokens: countOf('count.token', perk.cost) })}">${cost}<em>${perk.cost}×</em></span></div>` +
       `<small class="perk-about"></small>`;
     row.querySelector('b').textContent = perk.name;
