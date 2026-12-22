@@ -41,8 +41,12 @@ AddType text/plain .txt
   # browser still wouldn't run it. (Styles written on elements are allowed:
   # the backgrounds are made of them. The moderation and privacy pages keep
   # their scripts in the page, so they're left out.)
+  # The one other place the game talks to is api.github.com, which "Check for
+  # updates" asks for the latest release (js/updates.js). Anything new the
+  # game fetches from another site has to be added to connect-src here, or
+  # the browser stops it and the game sees only "no connection".
   <If "%{REQUEST_URI} !~ m#/(admin|privacy|api)/# && %{REQUEST_URI} =~ m#(/|\.html)$#">
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://lettersphere.net; object-src 'none'; base-uri 'self'; form-action 'self'"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://lettersphere.net https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'"
   </If>
 
   # The beta copy (lettersphere.net/beta/) stays out of search results; its
