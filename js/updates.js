@@ -1,16 +1,19 @@
 // "Check for updates" (Options page), and the check when the Android app
 // starts (Options → Updates; on unless switched off: js/app.js startupUpdateCheck).
 //
-// Asks GitHub for the repo's releases, finds the highest version tag
-// (ignoring drafts and pre-releases) and compares it with CONFIG.VERSION.
-// If there's a newer one, it links to where to get it (updateStore): the
-// release page on GitHub, or for a Google Play or App Store build, the store.
-// GitHub's API allows this from any page (CORS), and 60 checks an hour per IP
-// without a token, so it only runs when tapped or when the app starts.
+// Where the answer comes from depends on the build (updateStore):
 //
-// (For a store build, a newer GitHub release may not be in the store yet
-// while it's being reviewed. Google Play's own in-app update check could
-// replace this there later: it would plug in at checkForUpdate.)
+// - The Google Play build asks Google Play itself (the PlayUpdate plugin,
+//   native/android/PlayUpdatePlugin.java). A release reaches GitHub days
+//   before Play has reviewed it, so asking GitHub would announce a version
+//   the player can't get yet. Play doesn't say the version's name, only that
+//   one is there; it can install it in place (`install`).
+// - Everything else asks GitHub for the repo's releases, finds the highest
+//   version tag (ignoring drafts and pre-releases) and compares it with
+//   CONFIG.VERSION. If there's a newer one, it links to the release page (or
+//   the App Store, for an iOS app with a page there).
+//   GitHub's API allows this from any page (CORS), and 60 checks an hour per
+//   IP without a token, so it only runs when tapped or when the app starts.
 import { CONFIG } from './config.js';
 import { Native } from './native.js';
 import { tr } from './i18n.js';
@@ -46,12 +49,49 @@ export function updateLink(release) {
   return { url: release.html_url, label: tr('update.openRelease') };
 }
 
+/** The Google Play build's plugin (native/android/PlayUpdatePlugin.java), or null. */
+function playPlugin() {
+  const cap = window.Capacitor;
+  return cap?.Plugins?.PlayUpdate || cap?.registerPlugin?.('PlayUpdate') || null;
+}
+
+/**
+ * The Google Play build: what Play says. `tag` is '' (Play doesn't name the
+ * version). `install()` opens Play's own update screen and resolves true if
+ * it did; if not, the caller opens the store page (url).
+ */
+async function checkPlay() {
+  const p = playPlugin();
+  let r;
+  try {
+    if (!p?.check) throw new Error('no plugin');
+    r = await p.check();
+  } catch {
+    throw new Error(tr('update.playSilent'));
+  }
+  if (!r?.available) return { status: 'current' };
+  const out = { status: 'update', tag: '', url: CONFIG.PLAY_STORE_URL, label: tr('update.openPlay') };
+  if (r.canInstall) {
+    out.label = tr('update.install');
+    out.install = async () => {
+      try {
+        return !!(await p.start())?.started;
+      } catch {
+        return false;
+      }
+    };
+  }
+  return out;
+}
+
 /**
  * Returns { status: 'current' } or
- * { status: 'update', tag, url, label } where url/label is the link to show.
- * Throws with a readable message if GitHub can't be reached.
+ * { status: 'update', tag, url, label, install? } where url/label is the
+ * link to show (and `install`, in the Google Play build, updates in place).
+ * Throws with a readable message if GitHub (or Google Play) can't be reached.
  */
 export async function checkForUpdate() {
+  if (updateStore() === 'play') return checkPlay();
   const mine = parse(CONFIG.VERSION);
   let res;
   try {

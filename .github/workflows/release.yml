@@ -199,6 +199,8 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   // saves through Google Play Games (native/android/, js/game-saves.js)
                   registerPlugin(GameSavesPlugin.class);
+                  // "Check for updates" asks Google Play in the Play build (js/updates.js)
+                  registerPlugin(PlayUpdatePlugin.class);
                   super.onCreate(savedInstanceState);
                   if (bridge != null && bridge.getWebView() != null) {
                       bridge.getWebView().addJavascriptInterface(new Object() {
@@ -269,7 +271,7 @@ jobs:
           XML
           sed -i 's#<application#<application android:name=".LettersphereApp"#' "$M"
           grep -q 'android:name=".LettersphereApp"' "$M" || { echo "::error::<application> not found in AndroidManifest.xml"; exit 1; }
-          sed -i 's#^dependencies {#dependencies {\n    implementation "com.google.android.gms:play-services-games-v2:20.1.2"#' android/app/build.gradle
+          sed -i 's#^dependencies {#dependencies {\n    implementation "com.google.android.gms:play-services-games-v2:20.1.2"\n    implementation "com.google.android.play:app-update:2.1.0"#' android/app/build.gradle
           grep -q 'play-services-games-v2' android/app/build.gradle || { echo "::error::dependencies not found in app/build.gradle"; exit 1; }
           # Android 13+: ask before showing notifications
           grep -q POST_NOTIFICATIONS "$M" || \

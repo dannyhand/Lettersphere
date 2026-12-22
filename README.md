@@ -72,8 +72,8 @@ js/
   cloud.js            cloud save (api/cloud.php)
   native.js           Android and desktop app glue, haptics, sharing; no-op in a browser
   name-filter.js      blocks hateful/obscene player names (list in name-filter-data.js)
-  updates.js          "Check for updates" in Options (newest GitHub release; the
-                      Android app also checks when it starts, switch in Options)
+  updates.js          "Check for updates" in Options (newest GitHub release, or
+                      Google Play in its build; the apps also check when they start)
   i18n.js             the game's text by key: tr('menu.play'), and data-i18n in index.html
   i18n/en-US.js       every word the game shows players (American English)
 data/
