@@ -2762,12 +2762,19 @@ function noPopups() {
   });
 }
 
+/** Get the update found: Google Play's own update screen if it can, else the page to get it from. */
+async function getUpdate(r) {
+  if (r.install && (await r.install())) return;
+  openLink(r.url);
+}
+
 /**
  * The Android app, when it starts (Options → Updates, on unless switched
  * off): checks for a newer version quietly, and if there is one, asks after
  * any event popups whether to open where to get it (js/updates.js updateLink:
- * the GitHub release page, or a store for a store build). Offline, or GitHub
- * not answering: nothing is said.
+ * the GitHub release page, or a store for a store build; the Google Play
+ * build asks Play, which can update in place). Offline, or no answer:
+ * nothing is said.
  */
 async function startupUpdateCheck() {
   if (!Native.isApp || Settings.get('updateCheck') === false) return;
@@ -2782,16 +2789,16 @@ async function startupUpdateCheck() {
   await noPopups();
   const ok = await confirmBox(
     tr('update.title'),
-    tr('update.text', { tag: r.tag, v: CONFIG.VERSION }),
+    r.tag ? tr('update.text', { tag: r.tag, v: CONFIG.VERSION }) : tr('update.textPlay'),
     r.label,
     null,
     tr('common.notNow'),
     { calm: true }
   );
-  if (ok) openLink(r.url);
+  if (ok) getUpdate(r);
 }
 
-// check for updates (asks GitHub for the newest release)
+// check for updates (asks GitHub for the newest release, or Google Play in its build)
 $('btn-update').addEventListener('click', async () => {
   const out = $('update-result');
   const btn = $('btn-update');
@@ -2803,12 +2810,19 @@ $('btn-update').addEventListener('click', async () => {
     if (r.status === 'current') {
       out.textContent = tr('update.latest', { v: CONFIG.VERSION });
     } else {
-      out.textContent = tr('update.available', { tag: r.tag }) + ' ';
+      out.textContent = (r.tag ? tr('update.available', { tag: r.tag }) : tr('update.availablePlay')) + ' ';
       const a = document.createElement('a');
       a.href = r.url;
       a.target = '_blank';
       a.rel = 'noopener';
       a.textContent = r.label;
+      // (Google Play build: its update screen, without leaving the game)
+      if (r.install) {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          getUpdate(r);
+        });
+      }
       out.appendChild(a);
     }
   } catch (err) {

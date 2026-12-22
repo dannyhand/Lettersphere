@@ -158,6 +158,7 @@ goes away.
 - Sound switch (the audio itself is waiting to be switched on: see below).
 - Daily Puzzle reminder notification at a chosen time (Android app).
 - Check for updates, and check when the app starts (Android and desktop apps).
+  The Google Play build asks Google Play, and updates in place.
 - Player name with a word filter (English + Spanish, leetspeak-aware, real
   names allowed, and the words removed from the dictionary), shown on the
   leaderboards.
