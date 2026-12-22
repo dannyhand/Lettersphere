@@ -1,0 +1,271 @@
+/* Backgrounds for Dunes, Autumn and Lighthouse (js/backgrounds-scenes.js).
+   Same rules as css/backgrounds.css: only transform and opacity animate. */
+
+#bg [class^='bn-'],
+#bg [class*=' bn-'] {
+  position: absolute;
+}
+#bg [class^='bn-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Dunes ---------- */
+/* the sun's glow, breathing */
+.bn-sunglow {
+  border-radius: 50%;
+  margin: -25vmin 0 0 -25vmin;
+  background: radial-gradient(
+    circle,
+    rgba(255, 247, 214, 0.75),
+    rgba(255, 233, 181, 0.28) 40%,
+    transparent 68%
+  );
+  will-change: transform, opacity;
+  animation: bn-sunglow 7s ease-in-out infinite alternate;
+}
+@keyframes bn-sunglow {
+  from {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+/* the camels, walking the far ridge from one side of the screen to the other */
+.bn-caravan {
+  left: 0;
+  will-change: transform;
+  animation: bn-cross var(--d) linear infinite;
+  animation-delay: calc(var(--d) * -0.4);
+}
+@keyframes bn-cross {
+  from {
+    transform: translateX(-40vmin);
+  }
+  to {
+    transform: translateX(calc(100vw + 4vmin));
+  }
+}
+/* sand blowing off a crest: a pale streak that slides and fades */
+.bn-wisp {
+  height: 0.5vmin;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 222, 0.85), transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-wisp var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bn-wisp {
+  0% {
+    transform: translateX(-6vmin) scaleX(0.5);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(20vmin) scaleX(1.3);
+    opacity: 0;
+  }
+}
+.bn-cactus {
+  transform-origin: 50% 100%;
+  animation: bn-lean 6s ease-in-out infinite alternate;
+}
+@keyframes bn-lean {
+  from {
+    transform: rotate(-0.8deg);
+  }
+  to {
+    transform: rotate(0.8deg);
+  }
+}
+/* a tumbleweed: across the screen in the first third of its time, then a wait */
+.bn-roll {
+  left: 0;
+  will-change: transform;
+  animation: bn-roll var(--d) linear infinite;
+}
+@keyframes bn-roll {
+  0% {
+    transform: translate(-14vmin, 0);
+  }
+  8% {
+    transform: translate(calc((100vw + 28vmin) * 0.25 - 14vmin), -3vmin);
+  }
+  16% {
+    transform: translate(calc((100vw + 28vmin) * 0.5 - 14vmin), 0);
+  }
+  24% {
+    transform: translate(calc((100vw + 28vmin) * 0.75 - 14vmin), -2vmin);
+  }
+  32%,
+  100% {
+    transform: translate(calc(100vw + 14vmin), 0);
+  }
+}
+.bn-spin {
+  width: 100%;
+  height: 100%;
+  animation: bg-spin var(--sd) linear infinite;
+}
+/* the win's sand: grains and streaks on the wind */
+.bn-grain {
+  border-radius: 50%;
+  background: #f6dfb6;
+  box-shadow: 0 0 0 1px rgba(185, 128, 73, 0.25);
+}
+
+/* ---------- Autumn ---------- */
+/* light between the trees, slowly brightening and dimming */
+.bn-shafts {
+  animation: bn-shafts 9s ease-in-out infinite alternate;
+}
+@keyframes bn-shafts {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Lighthouse ---------- */
+/* the beam: both shafts shorten to nothing and lengthen again as the lamp turns */
+.bn-beam {
+  will-change: transform;
+  animation: bn-beam var(--d) linear infinite;
+}
+@keyframes bn-beam {
+  /* (slow while it points along the coast, quick as it swings past) */
+  0%,
+  100% {
+    transform: scaleX(1);
+    animation-timing-function: ease-in;
+  }
+  25% {
+    transform: scaleX(0.02);
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: scaleX(1);
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: scaleX(0.02);
+    animation-timing-function: ease-out;
+  }
+}
+/* the lamp's glow: a flare each time a shaft swings past the viewer */
+.bn-flare {
+  border-radius: 50%;
+  margin: -15vmin 0 0 -15vmin;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 214, 0.95),
+    rgba(255, 233, 166, 0.4) 30%,
+    transparent 66%
+  );
+  will-change: transform, opacity;
+  animation: bn-flare var(--d) ease-in-out infinite;
+}
+@keyframes bn-flare {
+  0%,
+  50%,
+  100% {
+    transform: scale(0.45);
+    opacity: 0.55;
+  }
+  25%,
+  75% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+/* the ship, right to left along the horizon */
+.bn-ship {
+  left: 0;
+  will-change: transform;
+  animation: bn-ship var(--d) linear infinite;
+  animation-delay: calc(var(--d) * -0.35);
+}
+@keyframes bn-ship {
+  from {
+    transform: translateX(calc(100vw + 4vmin));
+  }
+  to {
+    transform: translateX(-16vmin);
+  }
+}
+.bn-bob {
+  transform-origin: 50% 85%;
+  animation: bn-bob var(--d) ease-in-out infinite alternate;
+}
+@keyframes bn-bob {
+  from {
+    transform: translateY(-0.7vmin) rotate(-7deg);
+  }
+  to {
+    transform: translateY(0.7vmin) rotate(7deg);
+  }
+}
+/* the buoy's green light */
+.bn-wink {
+  left: 50%;
+  top: 0;
+  width: 1.6vmin;
+  height: 1.6vmin;
+  margin: -0.4vmin 0 0 -0.8vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d8ffe4, #45e07f 45%, transparent 72%);
+  animation: bn-wink var(--d) steps(1) infinite;
+}
+@keyframes bn-wink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.12;
+  }
+}
+/* the win's glitter on the sea */
+.bn-glint {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffe9a6 40%, transparent 70%);
+  opacity: 0;
+  animation: bn-glint 0.9s ease-out var(--t) both;
+}
+@keyframes bn-glint {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: things that cross the screen rest part-way across, and
+   the fading-in pieces are shown or hidden for good. */
+:root.reduce-motion #bg .bn-caravan {
+  transform: translateX(calc(var(--rs) * 100vw - 20vmin));
+}
+:root.reduce-motion #bg .bn-ship {
+  transform: translateX(calc(var(--rs) * 100vw));
+}
+:root.reduce-motion #bg .bn-roll {
+  transform: translateX(-30vmin);
+}
+:root.reduce-motion #bg .bn-wisp {
+  opacity: 0.5;
+}

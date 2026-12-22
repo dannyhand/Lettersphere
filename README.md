@@ -53,12 +53,13 @@ js/
   board.js            crossword grid
   wheel.js            the letter circle and swipe handling
   config.js           level/letter schedule, min word length, feature switches
-  themes.js           the 48 themes (28 unlocked with theme tokens)
+  themes.js           the 51 themes (31 unlocked with theme tokens)
   unlocks.js          theme tokens: earned by completing levels, spent on themes
   backgrounds.js      an animated geometric background for each theme (CSS + SVG)
   backgrounds-extra.js  backgrounds and win effects of the unlockable themes
   backgrounds-more.js   ...and of Watercolor, Porcelain, Seaside, Notebook, Rainy Window, Lavender
   backgrounds-special.js  ...and of the Special themes: Newspaper, Blueprint, Prism, Winter Lights, Night Red
+  backgrounds-scenes.js   ...and of Dunes, Autumn, Lighthouse
   bg-kit.js           shared helpers for both background files
   levels.js           loads data/levels/
   motion.js           reduced motion (Options switch or the device setting)
@@ -304,11 +305,11 @@ the leaderboards as soon as it's saved (when online).
 - **Menu pills** under the title: total stars (opens Scores at the top with the
   Stars leaderboard open) and special
   tokens as left/earned (opens Themes & Perks).
-- **Themes**: 48 themes — 12 light, 12 semi-dark, 12 dark and 12 special —
-  in `js/themes.js`. 28 of them (marked `premium`) are unlocked with **theme
+- **Themes**: 51 themes — 13 light, 13 semi-dark, 13 dark and 12 special —
+  in `js/themes.js`. 31 of them (marked `premium`) are unlocked with **theme
   tokens**. All are original designs. Each has its own background and win
   effect (`js/backgrounds-extra.js`, `js/backgrounds-more.js`,
-  `js/backgrounds-special.js`).
+  `js/backgrounds-special.js`, `js/backgrounds-scenes.js`).
   The Special themes also change how the squares and wheel are drawn
   (`css/themes-special.css`). Free: High contrast, Monochrome, **Color-safe**
   (blue and orange, with patterns, for colour-blind players), **Night Red**
@@ -356,7 +357,7 @@ the leaderboards as soon as it's saved (when online).
     letters, the wheel and its lines, titles, the Play and hint buttons) on
     any theme, in that theme's own colours (`body.neon-everywhere`).
 
-  28 themes + 14 for the perks = 42 tokens, so earning all of them leaves spares for now.
+  31 themes + 14 for the perks = 45 tokens, so earning all of them leaves spares for now.
 
 - **Store apps**: a Shop card sells Unlock everything ($1.99, every theme and
   perk, `Unlocks.packOwned()`) and two hint packs ($0.99 and $1.99). Store
