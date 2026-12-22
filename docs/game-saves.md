@@ -177,6 +177,20 @@ Setting up the iOS app, once there is one:
 Saves sync through iCloud, so one made on another device can take a little
 while to show up.
 
+## If sign-in fails on Android
+
+Turn on the game's debug mode, then tap **Sign in** in Options. After the
+"Couldn't sign in" message, a box shows Play Games' own error, the app's
+package name, and the SHA-1 of every key the installed app is signed with.
+
+- **code 10 (DEVELOPER_ERROR)** nearly always means no Android credential in
+  Play Console matches the package name plus one of those SHA-1s. Add a
+  credential (and OAuth client) for each SHA-1 the box lists that isn't
+  there yet. If Play Console's App signing page shows a previous app
+  signing key, the app can be signed with that one too.
+- A tester who isn't on the Play Games Services testers list also fails
+  while the project is unpublished.
+
 ## Still to decide
 
 - An Options switch to turn it off. For now it follows the service's own

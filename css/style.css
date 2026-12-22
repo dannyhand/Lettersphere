@@ -3059,6 +3059,12 @@ a.btn {
 .perk .btn:disabled {
   opacity: 0.55;
 }
+/* a confirm box's text keeps its line breaks, and a long code wraps (the
+   debug details after a failed Play Games sign-in) */
+#confirm-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 /* Options, Cloud save: the line about Google Play Games / Game Center saves */
 .games-row {
   display: flex;

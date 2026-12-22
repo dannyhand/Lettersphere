@@ -102,7 +102,9 @@ goes away.
   Hints, Streak Shield, Lucky Bulbs, Mega Rockets, Bonus Word Finder, Golden
   Letters, Neon Everywhere.
 - Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).
-- Debug mode: code 8675309 in the Player ID box gives 1000 test tokens.
+- Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In
+  it, a failed Play Games sign-in also shows the service's error and the
+  keys the app is signed with.
 
 ## Scores, stats and achievements
 
