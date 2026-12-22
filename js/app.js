@@ -2374,7 +2374,6 @@ function renderTokens() {
     const owned = Unlocks.ownsPerk(id);
     const row = document.createElement('div');
     row.className = 'perk' + (owned ? ' owned' : ' locked');
-    row.dataset.perk = id; // (css/style.css gives Golden Letters a gold icon)
     const cost = Array.from({ length: perk.cost }, () => `<i class="token-mini">${TOKEN_SVG}</i>`).join('');
     row.innerHTML =
       `<div class="perk-top"><span class="perk-icon">${PERK_ICONS[id] || HINT_SVG}</span><b></b>` +
