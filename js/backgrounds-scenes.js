@@ -258,6 +258,17 @@ function dunesWin(r, W, H) {
 
 const FALL = ['#e8722c', '#f2a03d', '#c9432b', '#edc34a', '#d9572b', '#b5352a'];
 
+// the canopy's leaves in shadow, further up
+const FALL_DEEP = ['#c4531f', '#a8361f', '#d98a2b', '#b9461f', '#8f2c1c', '#cf6a24'];
+
+// Leaf outlines for the canopy, each about 20 units across, centre 0 0: a
+// maple leaf, an oak leaf and a pointed oval one.
+const LEAF_SHAPES = [
+  'M0-10 2.2-4.6 7.6-7 5.4-1.4 10 1.6 4 3.2 4.6 8.6 0 5.6-4.6 8.6-4 3.2-10 1.6-5.4-1.4-7.6-7-2.2-4.6Z',
+  'M0-10C2-9 3-8 2.6-6.4 5-7 6.4-5 5-3.2 7.6-3 8-.4 6 .8 8 2 7 4.6 4.6 4.4 5 7 2.6 8 0 10-2.6 8-5 7-4.6 4.4-7 4.6-8 2-6 .8-8-.4-7.6-3-5-3.2-6.4-5-5-7-2.6-6.4-3-8-2-9 0-10Z',
+  'M0-10C5-6 6 2 0 10-6 2-5-6 0-10Z',
+];
+
 /** A maple leaf in a 24 x 24 box (centre 0 0), in one of the autumn colours. */
 function leaf(color) {
   return (
@@ -313,15 +324,30 @@ function autumn(r) {
   near += `<path d="M${fx(W * 0.03)} ${fx(H * 0.2)}C${fx(W * 0.14)} ${fx(H * 0.14)} ${fx(W * 0.22)} ${fx(H * 0.1)} ${fx(W * 0.31)} ${fx(H * 0.04)}" style="fill:none;stroke:${dark};stroke-width:${fx(M * 0.022)};stroke-linecap:round"/>`;
   near += `<path d="M${fx(W * 0.2)} ${fx(H * 0.11)}C${fx(W * 0.24)} ${fx(H * 0.07)} ${fx(W * 0.25)} ${fx(H * 0.04)} ${fx(W * 0.3)} ${fx(H * 0.02)}" style="fill:none;stroke:${dark};stroke-width:${fx(M * 0.012)};stroke-linecap:round"/>`;
   near += `<path d="M${fx(W * 0.98)} ${fx(H * 0.27)}C${fx(W * 0.9)} ${fx(H * 0.2)} ${fx(W * 0.84)} ${fx(H * 0.14)} ${fx(W * 0.74)} ${fx(H * 0.05)}" style="fill:none;stroke:${dark};stroke-width:${fx(M * 0.02)};stroke-linecap:round"/>`;
-  // the canopy: clumps of turning leaves across the top, thickest in the corners
-  let canopy = '';
-  const clumps = Math.round(46 + (W / M) * 26);
-  for (let i = 0; i < clumps; i++) {
-    const x = r() * W;
-    const side = Math.abs(x / W - 0.5) * 2; // 0 in the middle, 1 at the edges
-    const y = between(r, -0.02, 0.05 + side * 0.11) * H;
-    const rr = M * between(r, 0.035, 0.075);
-    canopy += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rr)}" style="fill:${pick(r, FALL)};fill-opacity:${fx(between(r, 0.75, 0.95))}"/>`;
+  // the canopy: boughs of turning leaves across the top, deepest in the
+  // corners. Shadowed masses first, then leaf upon leaf over them, the
+  // lowest ones hanging clear so the edge is ragged, not a line.
+  const depth = (x) => (0.06 + Math.abs(x / W - 0.5) * 2 * 0.1) * H; // how far down the leaves reach at x
+  let canopy = '<defs>' + LEAF_SHAPES.map((d, i) => `<path id="bn-leaf${i}" d="${d}"/>`).join('') + '</defs>';
+  for (let x = -M * 0.05; x < W + M * 0.05; x += M * 0.07) {
+    const d = depth(x);
+    canopy += `<ellipse cx="${fx(x)}" cy="${fx(d * 0.25)}" rx="${fx(M * between(r, 0.07, 0.1))}" ry="${fx(d * between(r, 0.55, 0.7))}" style="fill:#6e2a1a"/>`;
+  }
+  // (enough to cover the boughs about three leaves deep)
+  const leaves = Math.round(((W * H * 0.11) / (M * M * 0.0045)) * 7);
+  const placed = [];
+  for (let i = 0; i < leaves; i++) {
+    const x = between(r, -0.02, 1.02) * W;
+    // (more of them high up, a few hanging low)
+    const y = -M * 0.02 + Math.pow(r(), 1.5) * (depth(x) + M * 0.03);
+    placed.push([y, x]);
+  }
+  // back to front: the highest first, so lower leaves overlap them
+  placed.sort((p, q) => p[0] - q[0]);
+  for (const [y, x] of placed) {
+    const s = (M * between(r, 0.05, 0.085)) / 20; // (the shapes are 20 units across)
+    const lit = y > depth(x) * 0.5; // the lower leaves catch the low sun
+    canopy += `<use href="#bn-leaf${Math.floor(r() * LEAF_SHAPES.length)}" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, 0, 360))}) scale(${fx(s)})" style="fill:${pick(r, lit ? FALL : FALL_DEEP)}"/>`;
   }
   // leaves lying on the ground
   let litter = '';
@@ -457,8 +483,12 @@ function lighthouse(r) {
     const y = hz + (H - hz) * t * t;
     art += `<path transform="translate(${fx(-r() * 40)} ${fx(y)})" d="${crests(r, W + 60, M * (0.05 + t * 0.12), M * (0.003 + t * 0.008))}" style="fill:none;stroke:#7fa3d6;stroke-opacity:${fx(0.12 + t * 0.18)};stroke-width:${fx(1 + t)};stroke-linecap:round"/>`;
   }
-  // the headland: dark rock rising out of the sea at the left
-  const hw = Math.max(W * 0.38, tx + M * 0.2);
+  // the keeper's house stands beside the tower (drawn below)
+  const kw = M * 0.085;
+  const kx = tx + M * 0.05;
+  // the headland: dark rock rising out of the sea at the left. Its level top
+  // runs to 55% of its width, so it's made wide enough to carry the house.
+  const hw = Math.max(W * 0.38, (kx + kw + M * 0.04) / 0.55);
   art +=
     `<path d="M0 ${fx(foot - M * 0.03)}C${fx(hw * 0.2)} ${fx(foot - M * 0.035)} ${fx(hw * 0.4)} ${fx(foot + M * 0.005)} ${fx(hw * 0.55)} ${fx(foot + M * 0.004)}C${fx(hw * 0.7)} ${fx(foot + M * 0.01)} ${fx(hw * 0.76)} ${fx(hz + M * 0.01)} ${fx(hw * 0.86)} ${fx(hz + M * 0.03)}L${fx(hw)} ${fx(hz + M * 0.075)}L${fx(hw * 0.8)} ${fx(hz + M * 0.11)}L${fx(hw * 0.55)} ${fx(hz + M * 0.17)}L${fx(hw * 0.22)} ${fx(hz + M * 0.2)}L0 ${fx(hz + M * 0.25)}Z" style="fill:#0a1220"/>` +
     `<path d="M${fx(hw * 0.55)} ${fx(foot + M * 0.004)}C${fx(hw * 0.7)} ${fx(foot + M * 0.01)} ${fx(hw * 0.76)} ${fx(hz + M * 0.01)} ${fx(hw * 0.86)} ${fx(hz + M * 0.03)}L${fx(hw)} ${fx(hz + M * 0.075)}L${fx(hw * 0.8)} ${fx(hz + M * 0.11)}L${fx(hw * 0.7)} ${fx(hz + M * 0.03)}Z" style="fill:#16233a"/>` +
@@ -466,8 +496,6 @@ function lighthouse(r) {
     `<path transform="translate(${fx(hw * 0.2)} ${fx(hz + M * 0.2)})" d="${crests(r, hw * 0.85, M * 0.05, M * 0.006)}" style="fill:none;stroke:#cfe0ff;stroke-opacity:.45;stroke-width:1.6;stroke-linecap:round"/>`;
   // the keeper's house, one window lit
   {
-    const kw = M * 0.085;
-    const kx = tx + M * 0.05;
     const kh = kw * 0.5;
     art +=
       `<rect x="${fx(kx)}" y="${fx(foot - kh + M * 0.004)}" width="${fx(kw)}" height="${fx(kh)}" style="fill:#c9d2de"/>` +
