@@ -224,6 +224,20 @@ export const THEMES = [
     cellEmpty: '#e6dcf2',
     shadow: '45, 35, 66',
   }),
+  // a desert morning: dune after dune, mesas, cacti and a line of camels
+  theme('dunes', 'Dunes', 'light', {
+    premium: true,
+    bg: '#fbf0dc',
+    surface: '#fffaf0',
+    surface2: '#efdcbc',
+    text: '#45291a',
+    muted: '#8a6a52',
+    accent: '#c2571f',
+    accentText: '#ffffff',
+    accent2: '#1f93a0',
+    cellEmpty: '#e6cba0',
+    shadow: '69, 41, 26',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -363,6 +377,19 @@ export const THEMES = [
     accentText: '#2b1a00',
     accent2: '#ff8a1c',
     cellEmpty: '#3d2a0c',
+  }),
+  // a wood in low sun: tall trunks, a turning canopy and falling leaves
+  theme('autumn', 'Autumn', 'semi', {
+    premium: true,
+    bg: '#5c3423',
+    surface: '#6e4130',
+    surface2: '#84523d',
+    text: '#fff3e3',
+    muted: '#e6c5a6',
+    accent: '#f5a742',
+    accentText: '#3b1f0c',
+    accent2: '#a8d08d',
+    shadow: '30, 14, 8',
   }),
 
   // ---------------- dark ----------------
@@ -511,6 +538,19 @@ export const THEMES = [
     accentText: '#221303',
     accent2: '#72b8ea',
     cellEmpty: '#182133',
+  }),
+  // a headland at night: the lamp's beam sweeping, a moon on the water
+  theme('lighthouse', 'Lighthouse', 'dark', {
+    premium: true,
+    bg: '#0a1424',
+    surface: '#14243c',
+    surface2: '#213655',
+    text: '#eaf2fc',
+    muted: '#8ea6c4',
+    accent: '#f4c653',
+    accentText: '#1c1503',
+    accent2: '#ff7d66',
+    cellEmpty: '#1c2f4b',
   }),
 
   // ---------------- special ----------------
@@ -762,6 +802,9 @@ const THEME_CODES = {
   blueprint: '46',
   prism: '47',
   'winter-lights': '48',
+  dunes: '49',
+  autumn: '50',
+  lighthouse: '51',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
