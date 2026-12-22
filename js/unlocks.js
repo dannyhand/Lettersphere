@@ -73,9 +73,14 @@ export const PERKS = {
     setting: 'bonusFinder',
   },
   // css/style.css (body.golden-letters)
+  // `packOff`: when it comes with Unlock Everything it starts switched off
+  // (it changes how the wheel looks, which not everyone who bought the pack
+  // wants); the player turns it on in Themes & Perks. Bought with a token,
+  // it starts on like the others.
   goldenLetters: {
     cost: 1,
     setting: 'goldenLetters',
+    packOff: true,
   },
   // css/style.css (body.neon-everywhere)
   neonEverywhere: {
@@ -337,7 +342,11 @@ export const Unlocks = {
 
   /** Owned and switched on? (on unless the player turned it off) */
   perkOn(id) {
-    return this.ownsPerk(id) && Settings.get(PERKS[id].setting) !== false;
+    if (!this.ownsPerk(id)) return false;
+    const set = Settings.get(PERKS[id].setting);
+    // a `packOff` perk owned only through Unlock Everything: off until switched on
+    if (PERKS[id].packOff && this.packOwned() && !load().perks.includes(id)) return set === true;
+    return set !== false;
   },
 
   /** The on/off switch for an owned perk. */
