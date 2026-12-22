@@ -238,6 +238,20 @@ export const THEMES = [
     cellEmpty: '#e6cba0',
     shadow: '69, 41, 26',
   }),
+  // a cold fizzy drink from inside the glass: citrus slices, mint, bubbles
+  theme('citrus', 'Citrus', 'light', {
+    premium: true,
+    bg: '#fffbe4',
+    surface: '#ffffff',
+    surface2: '#f3ecbc',
+    text: '#2f3a12',
+    muted: '#727a45',
+    accent: '#e8690b',
+    accentText: '#ffffff',
+    accent2: '#6fae14',
+    cellEmpty: '#efe6a8',
+    shadow: '74, 66, 14',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -390,6 +404,19 @@ export const THEMES = [
     accentText: '#3b1f0c',
     accent2: '#a8d08d',
     shadow: '30, 14, 8',
+  }),
+  // a wall of books by lamplight: a ladder, a clock, a globe, dust in the light
+  theme('library', 'Library', 'semi', {
+    premium: true,
+    bg: '#4a2530',
+    surface: '#5b303b',
+    surface2: '#72424d',
+    text: '#fbeee0',
+    muted: '#dbb9ad',
+    accent: '#f0dbad',
+    accentText: '#3a2314',
+    accent2: '#e3a94b',
+    shadow: '20, 6, 10',
   }),
 
   // ---------------- dark ----------------
@@ -551,6 +578,19 @@ export const THEMES = [
     accentText: '#1c1503',
     accent2: '#ff7d66',
     cellEmpty: '#1c2f4b',
+  }),
+  // a wood at night lit by its mushrooms, spores drifting up
+  theme('glowshrooms', 'Glowshrooms', 'dark', {
+    premium: true,
+    bg: '#120e26',
+    surface: '#1c1738',
+    surface2: '#2a2352',
+    text: '#f0efff',
+    muted: '#9f9bc9',
+    accent: '#b9f15a',
+    accentText: '#172006',
+    accent2: '#63e0ff',
+    cellEmpty: '#302a5e',
   }),
 
   // ---------------- special ----------------
@@ -805,6 +845,9 @@ const THEME_CODES = {
   dunes: '49',
   autumn: '50',
   lighthouse: '51',
+  citrus: '52',
+  library: '53',
+  glowshrooms: '54',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

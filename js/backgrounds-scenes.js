@@ -1,8 +1,9 @@
-// Backgrounds and win effects for Dunes, Autumn and Lighthouse. Same rules as
-// the other background files (js/backgrounds.js explains them): only
-// transform and opacity animate, layouts come from a seeded random generator
-// so a theme always looks the same, and each scene is one still picture (an
-// SVG drawn in screen pixels) with a few small things moving over it.
+// Backgrounds and win effects for Dunes, Autumn, Lighthouse, Citrus, Library
+// and Glowshrooms. Same rules as the other background files
+// (js/backgrounds.js explains them): only transform and opacity animate,
+// layouts come from a seeded random generator so a theme always looks the
+// same, and each scene is a still picture (SVG drawn in screen pixels) with
+// small things moving over it.
 // Styles: css/backgrounds-scenes.css (classes start with bn-).
 //
 // Each theme here is a design function (`name(r)`, r: the theme's seeded
@@ -666,8 +667,1653 @@ function lighthouseWin(r, W, H) {
 }
 
 // ======================================================================
+// Citrus
+// ======================================================================
 
-export const SCENE_DESIGNS = { dunes, autumn, lighthouse };
+// The fruit: rind (and its darker cut edge), the white pith, the flesh (and
+// the line round each segment), the pale juice sacs, and how many pips.
+const CITRUS = {
+  orange: {
+    rind: '#f39a1f',
+    edge: '#e2800f',
+    pith: '#fff3d6',
+    flesh: '#ffb347',
+    line: '#f59a2a',
+    sac: '#ffdba3',
+    pips: 2,
+  },
+  lemon: {
+    rind: '#f7d42e',
+    edge: '#e4ba1a',
+    pith: '#fffbe0',
+    flesh: '#ffe96e',
+    line: '#f1d142',
+    sac: '#fff8c4',
+    pips: 2,
+  },
+  lime: {
+    rind: '#7fbb2c',
+    edge: '#62a01e',
+    pith: '#f3fad6',
+    flesh: '#c4e068',
+    line: '#a4cc47',
+    sac: '#eaf6b2',
+    pips: 0,
+  },
+  grapefruit: {
+    rind: '#f5b452',
+    edge: '#e39b36',
+    pith: '#ffeedd',
+    flesh: '#ff8f79',
+    line: '#f17462',
+    sac: '#ffc7b9',
+    pips: 1,
+  },
+  blood: {
+    rind: '#ee8a26',
+    edge: '#d9731a',
+    pith: '#ffe8d6',
+    flesh: '#e4514f',
+    line: '#c93b44',
+    sac: '#f8958a',
+    pips: 1,
+  },
+};
+
+/**
+ * A slice of citrus fruit, cut across: rind, pith, nine to eleven segments
+ * with their juice sacs, a pip or two, a wet shine. In a 104 x 104 box
+ * (centre 0 0). No two come out the same.
+ */
+function citrusSlice(r, kind) {
+  const c = CITRUS[kind];
+  const n = Math.round(between(r, 9, 11));
+  const step = (Math.PI * 2) / n;
+  const a0 = r() * step;
+  const at = (rad, a) => `${fx(Math.cos(a) * rad)} ${fx(Math.sin(a) * rad)}`;
+  const R = 41; // how far out the flesh reaches
+  let segs = '';
+  let sacs = '';
+  for (let i = 0; i < n; i++) {
+    // a segment: a point near the middle, widening to a rounded outer edge
+    const a = a0 + i * step + 0.07;
+    const b = a0 + (i + 1) * step - 0.07;
+    const mid = (a + b) / 2;
+    const k = 0.1; // (how far round the corners' curves reach)
+    segs += `<path d="M${at(5, mid)}L${at(R - 5, a)}Q${at(R, a)} ${at(R, a + k)}A${R} ${R} 0 0 1 ${at(R, b - k)}Q${at(R, b)} ${at(R - 5, b)}Z"/>`;
+    // juice sacs: short pale strokes pointing at the middle, kept inside the
+    // segment (which narrows towards the middle)
+    for (let s = 0; s < 6; s++) {
+      const r0 = between(r, 12, 33);
+      const t = mid + between(r, -1, 1) * (b - a) * 0.4 * Math.min(1, r0 / 30);
+      sacs += `M${at(r0, t)}L${at(r0 + between(r, 2.5, 6), t)}`;
+    }
+  }
+  // pips, each in a segment of its own, pointing at the middle
+  let pips = '';
+  const first = Math.floor(r() * n);
+  for (let p = 0; p < c.pips; p++) {
+    const mid = a0 + ((first + p * Math.ceil(n / 2)) % n) * step + step / 2;
+    pips += `<ellipse cx="${fx(between(r, 15, 19))}" rx="3.3" ry="1.7" transform="rotate(${fx((mid * 180) / Math.PI)})" style="fill:#fff8de;stroke:#d9c088;stroke-width:.5"/>`;
+  }
+  // a few bubbles clinging to it
+  let bubbles = '';
+  for (let i = 0; i < 5; i++) {
+    const a = r() * Math.PI * 2;
+    bubbles += `<circle cx="${fx(Math.cos(a) * between(r, 10, 46))}" cy="${fx(Math.sin(a) * between(r, 10, 46))}" r="${fx(between(r, 0.9, 2.4))}" style="fill:#fff;fill-opacity:.45;stroke:#fff;stroke-opacity:.9;stroke-width:.5"/>`;
+  }
+  return (
+    '<svg viewBox="-52 -52 104 104">' +
+    // (a soft shadow, as if it hung in the drink)
+    '<circle cx="1.4" cy="2.2" r="50" style="fill:#b47a16;fill-opacity:.16"/>' +
+    `<circle r="50" style="fill:${c.edge}"/><circle r="48.6" style="fill:${c.rind}"/><circle r="45" style="fill:${c.pith}"/>` +
+    `<g style="fill:${c.flesh};stroke:${c.line};stroke-width:.9;stroke-linejoin:round">${segs}</g>` +
+    `<path d="${sacs}" style="fill:none;stroke:${c.sac};stroke-width:1.5;stroke-linecap:round;stroke-opacity:.9"/>` +
+    pips +
+    `<circle r="4" style="fill:${c.pith}"/>` +
+    // the shine: a bright arc on the rind and a wet patch across the flesh
+    `<path d="M${at(47.2, -2.55)}A47.2 47.2 0 0 1 ${at(47.2, -1.55)}" style="fill:none;stroke:#fff;stroke-opacity:.65;stroke-width:1.8;stroke-linecap:round"/>` +
+    '<ellipse cx="-13" cy="-17" rx="21" ry="11" transform="rotate(-38 -13 -17)" style="fill:#fff;fill-opacity:.14"/>' +
+    bubbles +
+    '</svg>'
+  );
+}
+
+/** A mint leaf in a 24 x 48 box (centre 0 0). */
+const MINT =
+  '<svg viewBox="-12 -24 24 48"><path d="M0-23C10-13 11 7 0 23C-11 7-10-13 0-23Z" style="fill:#63b04b"/>' +
+  '<path d="M0-23C10-13 11 7 0 23Z" style="fill:#4f9c3b"/>' +
+  '<path d="M0-21V22M0-11 5.5-15.5M0-3 7-8.5M0 5.5 6.5 0M0 13 4.5 9M0-11-5.5-15.5M0-3-7-8.5M0 5.5-6.5 0M0 13-4.5 9" style="fill:none;stroke:#e9f7cf;stroke-opacity:.7;stroke-width:.8;stroke-linecap:round"/></svg>';
+
+/** A four-pointed glint of light. */
+const GLINT =
+  '<svg viewBox="-10 -10 20 20"><path d="M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z" style="fill:#fff;stroke:#f3cf5b;stroke-opacity:.55;stroke-width:.6"/></svg>';
+
+/**
+ * Citrus: inside a glass of something cold and fizzy: slices of orange,
+ * lemon, lime, grapefruit and blood orange turning slowly, mint leaves,
+ * bubbles streaming up to the surface.
+ */
+function citrus(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const M = Math.min(W, H);
+  const wide = W / M > 1.3;
+  // light falling through the drink: soft bright patches
+  let art =
+    '<defs><radialGradient id="bn-lit"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+  for (let i = 0; i < 6; i++) {
+    const rx = M * between(r, 0.25, 0.5);
+    art += `<ellipse cx="${fx(r() * W)}" cy="${fx(r() * H)}" rx="${fx(rx)}" ry="${fx(rx * between(r, 0.45, 0.8))}" transform="rotate(${fx(between(r, -30, 30))} ${fx(W / 2)} ${fx(H / 2)})" style="fill:url(#bn-lit);fill-opacity:${fx(between(r, 0.45, 0.8))}"/>`;
+  }
+  let h =
+    el('bg-glow', { background: 'linear-gradient(#fffdf0, #fff4c4 42%, #f6f3b4 78%, #eef2ac)' }) +
+    screen(art);
+  // The slices: [x, y (parts of the screen), size (parts of its short side),
+  // fruit, whole or half]. The big ones hang off the edges, clear of the
+  // crossword and the wheel; a wide screen has room for more.
+  const slices = [
+    [0.04, 0.07, 0.54, 'orange'],
+    [0.97, 0.22, 0.36, 'lime'],
+    [0.03, 0.47, 0.3, 'lemon'],
+    [0.99, 0.56, 0.44, 'grapefruit'],
+    [0.1, 0.93, 0.46, 'blood'],
+    [0.82, 0.97, 0.36, 'lemon'],
+    [wide ? 0.5 : 0.58, 0.035, 0.26, 'lemon', 'half'],
+    [0.46, 0.605, 0.2, 'lime'],
+    [0.3, 0.3, 0.17, 'orange', 'half'],
+    ...(wide
+      ? [
+          [0.4, 0.99, 0.28, 'orange'],
+          [0.745, 0.05, 0.26, 'grapefruit'],
+          [0.52, 0.42, 0.2, 'lemon'],
+          [0.24, 0.62, 0.19, 'lime', 'half'],
+          [0.74, 0.6, 0.2, 'blood', 'half'],
+        ]
+      : []),
+  ];
+  layout.citrus = [];
+  slices.forEach(([x, y, size, kind, form], i) => {
+    const s = M * size;
+    layout.citrus.push({ x: x * W, y: y * H, s, kind });
+    const svg = citrusSlice(r, kind);
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(x * W - s / 2)}px`,
+        top: `${fx(y * H - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--dx': `${fx(between(r, -3, 3))}vmin`,
+        '--dy': `${fx(between(r, -4.5, 4.5))}vmin`,
+        '--d': `${fx(between(r, 13, 22))}s`,
+        '--delay': `${fx(-r() * 20)}s`,
+      },
+      // (the inner piece turns; a half slice is the top half of a whole one)
+      `<div class="bn-spin${i % 2 ? ' bn-rev' : ''}" style="--sd:${fx(between(r, 70, 150))}s;animation-delay:${fx(-r() * 150)}s">${form === 'half' ? `<div class="bn-half">${svg}</div>` : svg}</div>`
+    );
+  });
+  // mint leaves drifting among them
+  const leaves = wide ? 8 : 6;
+  for (let i = 0; i < leaves; i++) {
+    const s = between(r, 7, 11);
+    const t0 = r() * 360;
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(between(r, 4, 90))}%`,
+        top: `${fx(between(r, 8, 90))}%`,
+        width: `${fx(s / 2)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--dx': `${fx(between(r, -6, 6))}vmin`,
+        '--dy': `${fx(between(r, -8, 4))}vmin`,
+        '--d': `${fx(between(r, 11, 19))}s`,
+        '--delay': `${fx(-r() * 19)}s`,
+      },
+      `<div class="bn-rock" style="--r0:${deg(t0)};--r1:${deg(t0 + between(r, 30, 80))};--sd:${fx(between(r, 7, 12))}s">${MINT}</div>`
+    );
+  }
+  // bubbles streaming up, wobbling as they go
+  const bubbles = Math.round(26 + (W / M) * 8);
+  for (let i = 0; i < bubbles; i++) {
+    const s = between(r, 0.9, 3.4);
+    const d = between(r, 7, 15) * (1 - s * 0.08); // (big bubbles rise faster)
+    h += el(
+      'bn-bubble',
+      {
+        left: `${fx(between(r, 1, 98))}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-r() * d)}s`,
+        '--rs': fx(r()),
+      },
+      `<i class="bn-wob" style="--sx:${fx(between(r, 0.6, 2.2))}vmin;--sd:${fx(between(r, 1.1, 2.3))}s;--sdelay:${fx(-r() * 2)}s"></i>`
+    );
+  }
+  // glints where the light catches
+  for (let i = 0; i < 9; i++) {
+    const s = between(r, 2.4, 4.6);
+    h += el(
+      'bg-shape bg-twinkle',
+      {
+        left: `${fx(between(r, 4, 94))}%`,
+        top: `${fx(between(r, 6, 94))}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--d': `${fx(between(r, 2.6, 5))}s`,
+        '--delay': `${fx(-r() * 5)}s`,
+      },
+      GLINT
+    );
+  }
+  // The surface of the drink along the top: a rocking line with the bubbles
+  // that have gathered under it. Two screens wide and the same in each, so
+  // sliding it one screen to the side brings it back to where it began.
+  {
+    const sh = M * 0.075;
+    const y0 = sh * 0.55;
+    let line = '';
+    for (let i = 0; i < 8; i++) line += `q${fx(W / 8)} ${fx(i % 2 ? -sh * 0.3 : sh * 0.3)} ${fx(W / 4)} 0`;
+    // (the same bubbles in both halves)
+    let foam = '';
+    for (let i = 0; i < Math.round(W / (M * 0.03)); i++) {
+      const rad = M * between(r, 0.004, 0.012);
+      const x = r() * W;
+      const y = sh * between(r, 0.66, 0.94);
+      for (const off of [0, W]) {
+        foam += `<circle cx="${fx(x + off)}" cy="${fx(y)}" r="${fx(rad)}" style="fill:#fff;fill-opacity:.55;stroke:#e6c452;stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, M * 0.0015))}"/>`;
+      }
+    }
+    h += el(
+      'bn-surface',
+      { height: `${fx(sh)}px`, '--d': '26s' },
+      `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh)}" preserveAspectRatio="none">` +
+        `<path d="M0 0V${fx(y0)}${line}V0Z" style="fill:#fffef6"/>` +
+        `<path d="M0 ${fx(y0)}${line}" style="fill:none;stroke:#f0d66c;stroke-opacity:.75;stroke-width:${fx(Math.max(1, M * 0.004))}"/>` +
+        `${foam}</svg>`
+    );
+  }
+  return h;
+}
+
+/** Win: the drink fizzes over: bubbles rush up, the biggest slices squirt juice, light sparkles everywhere (and everything turns and rises faster). */
+function citrusWin(r, W, H) {
+  const M = Math.min(W, H);
+  let h = '';
+  for (let i = 0; i < 90; i++) {
+    const s = between(r, 1.4, 5.6);
+    h += el(
+      'bn-bubble bn-fizz',
+      {
+        left: `${fx(between(r, 0, 97))}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--d': `${fx(between(r, 1, 1.9))}s`,
+        '--t': `${fx(r() * 2.5)}s`,
+      },
+      `<i class="bn-wob" style="--sx:${fx(between(r, 0.5, 1.8))}vmin;--sd:${fx(between(r, 0.3, 0.6))}s;--sdelay:0s"></i>`
+    );
+  }
+  // the three biggest slices squirt, one after another: a ring of spray, then drops flying
+  const big = [...(layout.citrus || [])].sort((a, b) => b.s - a.s).slice(0, 3);
+  big.forEach((sl, bi) => {
+    const c = CITRUS[sl.kind];
+    const t0 = 0.2 + bi * 0.55;
+    const R = sl.s * 0.85;
+    h += el('bn-flash', {
+      left: `${fx(sl.x - R)}px`,
+      top: `${fx(sl.y - R)}px`,
+      width: `${fx(R * 2)}px`,
+      height: `${fx(R * 2)}px`,
+      background: `radial-gradient(circle, transparent 42%, ${c.sac} 52%, ${c.flesh} 58%, transparent 68%)`,
+      '--t': `${fx(t0)}s`,
+    });
+    for (let i = 0; i < 24; i++) {
+      const a = r() * Math.PI * 2;
+      const far = sl.s * between(r, 0.5, 1.25);
+      const s = M * between(r, 0.02, 0.05);
+      h += el('bn-burst', {
+        left: `${fx(sl.x + Math.cos(a) * sl.s * 0.34 - s / 2)}px`,
+        top: `${fx(sl.y + Math.sin(a) * sl.s * 0.34 - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        'border-radius': '50%',
+        background: `radial-gradient(circle at 34% 30%, #fff 0 14%, ${c.sac} 30%, ${c.flesh} 62%, ${c.line})`,
+        '--dx': `${fx(Math.cos(a) * far)}px`,
+        // (flung out, then falling)
+        '--dy': `${fx(Math.sin(a) * far + M * 0.12)}px`,
+        '--d': `${fx(between(r, 1, 1.6))}s`,
+        '--t': `${fx(t0 + r() * 0.3)}s`,
+      });
+    }
+  });
+  // glints all over, like sun on a shaken glass
+  for (let i = 0; i < 22; i++) {
+    const s = M * between(r, 0.05, 0.11);
+    h += el(
+      'bn-flash',
+      {
+        left: `${fx(r() * W - s / 2)}px`,
+        top: `${fx(r() * H - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--t': `${fx(0.2 + r() * 2.6)}s`,
+      },
+      GLINT
+    );
+  }
+  return h;
+}
+
+// ======================================================================
+// Library
+// ======================================================================
+
+// Spines: cloth and leather in old colours. The last two are pale, so what's
+// stamped on them is dark, not gilt.
+const SPINES = [
+  '#7c2f3a',
+  '#2f5d50',
+  '#2c4770',
+  '#a87b32',
+  '#2f6f7a',
+  '#5a3a6a',
+  '#9a4f2c',
+  '#6b6b34',
+  '#4d5566',
+  '#8a3b2e',
+  '#3b5a3a',
+  '#73452f',
+  '#cdbb92',
+  '#b9ad8f',
+];
+const PALE = new Set(['#cdbb92', '#b9ad8f']);
+const GILT = '#e2c170';
+const BRASS = '#b8923e';
+
+/**
+ * A book standing on a shelf, seen spine on: x its left edge, base its foot.
+ * `style` is how the spine is dressed: 0 double gilt lines top and bottom,
+ * 1 a title label, 2 raised bands, 3 an emblem, 4 a darker head.
+ */
+function spine(x, base, w, h, color, style) {
+  const deco = PALE.has(color) ? '#5b3f25' : GILT;
+  const y = base - h;
+  const band = (t) => `M${fx(x + w * 0.12)} ${fx(y + h * t)}h${fx(w * 0.76)}`;
+  const lines = [
+    band(0.09) + band(0.13) + band(0.87) + band(0.91),
+    band(0.07) + band(0.93),
+    band(0.18) + band(0.36) + band(0.54) + band(0.72) + band(0.9),
+    band(0.1) + band(0.9),
+    band(0.22) + band(0.25),
+  ][style];
+  let g = `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}" rx="${fx(Math.min(1.6, w * 0.12))}" style="fill:${color}"/>`;
+  if (style === 1) {
+    g += `<rect x="${fx(x + w * 0.14)}" y="${fx(y + h * 0.18)}" width="${fx(w * 0.72)}" height="${fx(h * 0.22)}" style="fill:${PALE.has(color) ? '#7c2f3a' : '#ead9ad'}"/>`;
+  } else if (style === 3) {
+    g += `<circle cx="${fx(x + w / 2)}" cy="${fx(y + h * 0.3)}" r="${fx(w * 0.2)}" style="fill:${deco}"/>`;
+  } else if (style === 4) {
+    g += `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h * 0.2)}" rx="${fx(Math.min(1.6, w * 0.12))}" style="fill:#000;fill-opacity:.25"/>`;
+  }
+  return (
+    g +
+    `<path d="${lines}" style="stroke:${deco};stroke-opacity:.85;stroke-width:${fx(Math.max(0.6, w * 0.07))}"/>` +
+    // a spine is round: darker towards one edge, a line of light near the other
+    `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w * 0.22)}" height="${fx(h)}" style="fill:#000;fill-opacity:.2"/>` +
+    `<rect x="${fx(x + w * 0.74)}" y="${fx(y)}" width="${fx(w * 0.1)}" height="${fx(h)}" style="fill:#fff;fill-opacity:.11"/>`
+  );
+}
+
+/** Books lying flat in a pile `len` long, `n` high. Returns the picture and how high it stands. */
+function pile(r, x, base, len, n, M) {
+  let g = '';
+  let y = base;
+  for (let i = 0; i < n; i++) {
+    const t = M * between(r, 0.017, 0.027);
+    const l = len * between(r, 0.8, 1);
+    const x0 = x + (len - l) * r();
+    const color = pick(r, SPINES);
+    y -= t;
+    const band = (f) => `M${fx(x0 + l * f)} ${fx(y)}v${fx(t)}`;
+    g +=
+      `<rect x="${fx(x0)}" y="${fx(y)}" width="${fx(l)}" height="${fx(t)}" rx="1.2" style="fill:${color}"/>` +
+      `<path d="${band(0.1) + band(0.14) + band(0.86) + band(0.9)}" style="stroke:${PALE.has(color) ? '#5b3f25' : GILT};stroke-opacity:.8;stroke-width:${fx(Math.max(0.6, t * 0.08))}"/>` +
+      `<rect x="${fx(x0)}" y="${fx(y)}" width="${fx(l)}" height="${fx(t * 0.22)}" style="fill:#fff;fill-opacity:.1"/>` +
+      `<rect x="${fx(x0)}" y="${fx(y + t * 0.74)}" width="${fx(l)}" height="${fx(t * 0.26)}" style="fill:#000;fill-opacity:.22"/>`;
+  }
+  return [g, base - y];
+}
+
+// Things kept on the shelves among the books. Each is drawn standing on
+// `base` around `cx`, sized to a shelf `s` high, and takes `w` shelf-heights
+// of room. A moving part is pushed onto `live` (HTML put over the picture).
+const ORNAMENTS = {
+  // a bracket clock, its pendulum swinging behind a little window
+  clock: {
+    w: 0.62,
+    draw(r, cx, base, s, live) {
+      const cw = s * 0.5;
+      const sh = s * 0.56; // where the case's shoulders are
+      const dy = base - sh - s * 0.04;
+      let ticks = '';
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ticks += `M${fx(cx + Math.cos(a) * cw * 0.27)} ${fx(dy + Math.sin(a) * cw * 0.27)}L${fx(cx + Math.cos(a) * cw * 0.33)} ${fx(dy + Math.sin(a) * cw * 0.33)}`;
+      }
+      const wy = base - s * 0.36; // the window's top
+      const pl = s * 0.24; // the pendulum's length
+      live.push(
+        el(
+          'bn-pend',
+          {
+            left: `${fx(cx - s * 0.05)}px`,
+            top: `${fx(wy + s * 0.01)}px`,
+            width: `${fx(s * 0.1)}px`,
+            height: `${fx(pl)}px`,
+          },
+          `<svg viewBox="0 0 20 48"><path d="M10 0V36" style="stroke:${GILT};stroke-width:1.6"/><circle cx="10" cy="39" r="7" style="fill:${GILT}"/><circle cx="8" cy="37" r="2.4" style="fill:#fff;fill-opacity:.5"/></svg>`
+        )
+      );
+      return (
+        `<rect x="${fx(cx - cw * 0.6)}" y="${fx(base - s * 0.05)}" width="${fx(cw * 1.2)}" height="${fx(s * 0.05)}" style="fill:#4f2f1d"/>` +
+        `<path d="M${fx(cx - cw / 2)} ${fx(base - s * 0.05)}V${fx(base - sh)}A${fx(cw / 2)} ${fx(cw / 2)} 0 0 1 ${fx(cx + cw / 2)} ${fx(base - sh)}V${fx(base - s * 0.05)}Z" style="fill:#7d4c2e;stroke:#4a2b1a;stroke-width:${fx(Math.max(1, s * 0.014))}"/>` +
+        `<circle cx="${fx(cx)}" cy="${fx(dy)}" r="${fx(cw * 0.37)}" style="fill:#f3e6c4;stroke:${GILT};stroke-width:${fx(Math.max(1, s * 0.02))}"/>` +
+        `<path d="${ticks}" style="stroke:#3a2416;stroke-width:${fx(Math.max(0.7, s * 0.008))}"/>` +
+        `<path d="M${fx(cx)} ${fx(dy)}L${fx(cx - cw * 0.14)} ${fx(dy - cw * 0.11)}M${fx(cx)} ${fx(dy)}L${fx(cx + cw * 0.2)} ${fx(dy - cw * 0.14)}" style="stroke:#2b1a12;stroke-width:${fx(Math.max(1, s * 0.016))};stroke-linecap:round"/>` +
+        `<rect x="${fx(cx - cw * 0.27)}" y="${fx(wy)}" width="${fx(cw * 0.54)}" height="${fx(s * 0.27)}" rx="2" style="fill:#1b110f;stroke:${GILT};stroke-opacity:.7;stroke-width:${fx(Math.max(0.7, s * 0.01))}"/>`
+      );
+    },
+  },
+  // a globe on a brass stand, turning
+  globe: {
+    w: 0.7,
+    draw(r, cx, base, s, live) {
+      const gr = s * 0.27;
+      const cy = base - s * 0.47;
+      let land = '';
+      for (let i = 0; i < 6; i++) {
+        const x = between(r, 14, 86);
+        const y = between(r, 22, 78);
+        for (let k = 0; k < 3; k++) {
+          const ex = x + between(r, -6, 6);
+          const ey = y + between(r, -7, 7);
+          const rx = between(r, 4, 9);
+          const ry = between(r, 4, 8);
+          // (twice, a strip's width apart, so the turning never shows a join)
+          for (const off of [0, 100]) {
+            land += `<ellipse cx="${fx(ex + off)}" cy="${fx(ey)}" rx="${fx(rx)}" ry="${fx(ry)}"/>`;
+          }
+        }
+      }
+      live.push(
+        el(
+          'bn-globe',
+          {
+            left: `${fx(cx - gr)}px`,
+            top: `${fx(cy - gr)}px`,
+            width: `${fx(gr * 2)}px`,
+            height: `${fx(gr * 2)}px`,
+            '--d': '28s',
+          },
+          `<svg viewBox="0 0 200 100" preserveAspectRatio="none"><rect width="200" height="100" style="fill:#2f7391"/><g style="fill:#9cbd72">${land}</g></svg>`
+        )
+      );
+      return (
+        `<ellipse cx="${fx(cx)}" cy="${fx(base - s * 0.025)}" rx="${fx(s * 0.17)}" ry="${fx(s * 0.03)}" style="fill:#8a6a2c"/>` +
+        `<rect x="${fx(cx - s * 0.018)}" y="${fx(base - s * 0.2)}" width="${fx(s * 0.036)}" height="${fx(s * 0.18)}" style="fill:${BRASS}"/>` +
+        `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(gr * 1.1)}" style="fill:none;stroke:${BRASS};stroke-width:${fx(Math.max(1, s * 0.025))}"/>` +
+        `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(gr)}" style="fill:#2f7391"/>`
+      );
+    },
+  },
+  // a candle in a brass holder, its flame alive
+  candle: {
+    w: 0.42,
+    draw(r, cx, base, s, live) {
+      const top = base - s * 0.44; // the top of the wax
+      const fw = s * 0.11;
+      const fh = s * 0.21;
+      const R = s * 0.62;
+      live.push(
+        el('bn-warm', {
+          left: `${fx(cx - R)}px`,
+          top: `${fx(top - fh * 0.6 - R)}px`,
+          width: `${fx(R * 2)}px`,
+          height: `${fx(R * 2)}px`,
+          '--d': `${fx(between(r, 1.4, 2.2))}s`,
+          '--delay': `${fx(-r() * 2)}s`,
+        }),
+        el(
+          'bn-flame',
+          {
+            left: `${fx(cx - fw / 2)}px`,
+            top: `${fx(top - s * 0.025 - fh)}px`,
+            width: `${fx(fw)}px`,
+            height: `${fx(fh)}px`,
+            '--d': `${fx(between(r, 0.5, 0.8))}s`,
+          },
+          '<svg viewBox="0 0 20 40"><path d="M10 0C16 12 20 20 20 28A10 11 0 0 1 0 28C0 20 4 12 10 0Z" style="fill:#ffb13b"/><path d="M10 12C14 20 15.5 25 15.5 30A5.5 7 0 0 1 4.5 30C4.5 25 6 20 10 12Z" style="fill:#fff3bf"/></svg>'
+        )
+      );
+      return (
+        `<ellipse cx="${fx(cx)}" cy="${fx(base - s * 0.02)}" rx="${fx(s * 0.15)}" ry="${fx(s * 0.03)}" style="fill:#8f6f2c"/>` +
+        `<path d="M${fx(cx - s * 0.07)} ${fx(base - s * 0.02)}L${fx(cx - s * 0.055)} ${fx(base - s * 0.09)}H${fx(cx + s * 0.055)}L${fx(cx + s * 0.07)} ${fx(base - s * 0.02)}Z" style="fill:${BRASS}"/>` +
+        `<circle cx="${fx(cx + s * 0.16)}" cy="${fx(base - s * 0.05)}" r="${fx(s * 0.035)}" style="fill:none;stroke:${BRASS};stroke-width:${fx(Math.max(1, s * 0.016))}"/>` +
+        `<rect x="${fx(cx - s * 0.045)}" y="${fx(top)}" width="${fx(s * 0.09)}" height="${fx(s * 0.36)}" rx="${fx(s * 0.01)}" style="fill:#f3e8ce"/>` +
+        `<rect x="${fx(cx + s * 0.012)}" y="${fx(top)}" width="${fx(s * 0.033)}" height="${fx(s * 0.36)}" style="fill:#b99a68;fill-opacity:.45"/>` +
+        // wax that ran down, and the wick
+        `<path d="M${fx(cx - s * 0.045)} ${fx(top)}v${fx(s * 0.14)}q${fx(s * 0.012)} ${fx(s * 0.03)} ${fx(s * 0.024)} 0V${fx(top)}Z" style="fill:#fff7e3"/>` +
+        `<path d="M${fx(cx)} ${fx(top)}v${fx(-s * 0.03)}" style="stroke:#2b1a12;stroke-width:${fx(Math.max(0.8, s * 0.01))}"/>`
+      );
+    },
+  },
+  // ivy in a clay pot, trailing down over the shelf below
+  ivy: {
+    w: 0.5,
+    draw(r, cx, base, s, live) {
+      const leaf = (x, y, a, k) =>
+        `<path transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${fx(k)})" d="M0 0C-5-3-6-9 0-13C6-9 5-3 0 0Z"/>`;
+      let vines = '';
+      let leaves = '';
+      for (let v = 0; v < 4; v++) {
+        const x0 = 30 + (v - 1.5) * 7;
+        const len = between(r, 50, 96);
+        const sway = between(r, 5, 11) * (v % 2 ? 1 : -1);
+        vines += `M${fx(x0)} 4C${fx(x0 + sway)} ${fx(len * 0.3)} ${fx(x0 - sway)} ${fx(len * 0.65)} ${fx(x0 + sway * 0.4)} ${fx(len)}`;
+        for (let k = 1; k <= 7; k++) {
+          const t = k / 7;
+          // (a point on that curve)
+          const u = 1 - t;
+          const x =
+            u * u * u * x0 +
+            3 * u * u * t * (x0 + sway) +
+            3 * u * t * t * (x0 - sway) +
+            t * t * t * (x0 + sway * 0.4);
+          const y = u * u * u * 4 + 3 * u * u * t * len * 0.3 + 3 * u * t * t * len * 0.65 + t * t * t * len;
+          leaves += leaf(
+            x,
+            y,
+            (k % 2 ? 1 : -1) * between(r, 60, 120),
+            between(r, 0.5, 0.85) * (1.1 - t * 0.35)
+          );
+        }
+      }
+      live.push(
+        el(
+          'bn-ivy',
+          {
+            left: `${fx(cx - s * 0.3)}px`,
+            top: `${fx(base - s * 0.27)}px`,
+            width: `${fx(s * 0.6)}px`,
+            height: `${fx(s)}px`,
+            '--d': `${fx(between(r, 4.5, 6.5))}s`,
+            '--delay': `${fx(-r() * 6)}s`,
+            '--a': '2deg',
+          },
+          `<svg viewBox="0 0 60 100" style="overflow:visible"><path d="${vines}" style="fill:none;stroke:#3c6b3a;stroke-width:1.2;stroke-linecap:round"/><g style="fill:#5b9a53">${leaves}</g></svg>`
+        )
+      );
+      // the pot, and the leaves standing up out of it
+      let up = '';
+      for (let i = 0; i < 7; i++) {
+        up += leaf(
+          cx + between(r, -0.11, 0.11) * s,
+          base - s * 0.25,
+          between(r, -50, 50),
+          (s / 100) * between(r, 0.9, 1.5)
+        );
+      }
+      return (
+        `<g style="fill:#4a8446">${up}</g>` +
+        `<path d="M${fx(cx - s * 0.14)} ${fx(base - s * 0.24)}H${fx(cx + s * 0.14)}L${fx(cx + s * 0.1)} ${fx(base)}H${fx(cx - s * 0.1)}Z" style="fill:#b5653a"/>` +
+        `<rect x="${fx(cx - s * 0.155)}" y="${fx(base - s * 0.27)}" width="${fx(s * 0.31)}" height="${fx(s * 0.05)}" rx="1.5" style="fill:#c9774a"/>` +
+        `<path d="M${fx(cx + s * 0.03)} ${fx(base - s * 0.22)}H${fx(cx + s * 0.14)}L${fx(cx + s * 0.1)} ${fx(base)}H${fx(cx + s * 0.05)}Z" style="fill:#000;fill-opacity:.18"/>`
+      );
+    },
+  },
+  // a bronze owl that blinks now and then
+  owl: {
+    w: 0.52,
+    draw(r, cx, base, s, live) {
+      const er = s * 0.062; // an eye's radius
+      const ey = base - s * 0.5;
+      let feathers = '';
+      for (let row = 0; row < 3; row++) {
+        for (let k = -1; k <= 1; k++) {
+          const x = cx + (k + (row % 2) * 0.5 - 0.25) * s * 0.09;
+          const y = base - s * 0.3 + row * s * 0.07;
+          feathers += `M${fx(x - s * 0.04)} ${fx(y)}q${fx(s * 0.04)} ${fx(s * 0.05)} ${fx(s * 0.08)} 0`;
+        }
+      }
+      for (const side of [-1, 1]) {
+        live.push(
+          el('bn-lid', {
+            left: `${fx(cx + side * s * 0.085 - er)}px`,
+            top: `${fx(ey - er)}px`,
+            width: `${fx(er * 2)}px`,
+            height: `${fx(er * 2)}px`,
+            '--delay': `${fx(-r() * 2)}s`,
+          })
+        );
+      }
+      return (
+        `<rect x="${fx(cx - s * 0.16)}" y="${fx(base - s * 0.04)}" width="${fx(s * 0.32)}" height="${fx(s * 0.04)}" style="fill:#3d2a1c"/>` +
+        // ear tufts, body, wings
+        `<path d="M${fx(cx - s * 0.16)} ${fx(base - s * 0.5)}L${fx(cx - s * 0.17)} ${fx(base - s * 0.68)}L${fx(cx - s * 0.05)} ${fx(base - s * 0.6)}ZM${fx(cx + s * 0.16)} ${fx(base - s * 0.5)}L${fx(cx + s * 0.17)} ${fx(base - s * 0.68)}L${fx(cx + s * 0.05)} ${fx(base - s * 0.6)}Z" style="fill:#7a5a2e"/>` +
+        `<path d="M${fx(cx)} ${fx(base - s * 0.63)}C${fx(cx + s * 0.22)} ${fx(base - s * 0.63)} ${fx(cx + s * 0.2)} ${fx(base - s * 0.2)} ${fx(cx + s * 0.13)} ${fx(base - s * 0.04)}H${fx(cx - s * 0.13)}C${fx(cx - s * 0.2)} ${fx(base - s * 0.2)} ${fx(cx - s * 0.22)} ${fx(base - s * 0.63)} ${fx(cx)} ${fx(base - s * 0.63)}Z" style="fill:#94703a"/>` +
+        `<path d="M${fx(cx - s * 0.165)} ${fx(base - s * 0.4)}C${fx(cx - s * 0.19)} ${fx(base - s * 0.25)} ${fx(cx - s * 0.16)} ${fx(base - s * 0.1)} ${fx(cx - s * 0.12)} ${fx(base - s * 0.05)}C${fx(cx - s * 0.1)} ${fx(base - s * 0.2)} ${fx(cx - s * 0.11)} ${fx(base - s * 0.3)} ${fx(cx - s * 0.165)} ${fx(base - s * 0.4)}ZM${fx(cx + s * 0.165)} ${fx(base - s * 0.4)}C${fx(cx + s * 0.19)} ${fx(base - s * 0.25)} ${fx(cx + s * 0.16)} ${fx(base - s * 0.1)} ${fx(cx + s * 0.12)} ${fx(base - s * 0.05)}C${fx(cx + s * 0.1)} ${fx(base - s * 0.2)} ${fx(cx + s * 0.11)} ${fx(base - s * 0.3)} ${fx(cx + s * 0.165)} ${fx(base - s * 0.4)}Z" style="fill:#6c4f28"/>` +
+        `<path d="${feathers}" style="fill:none;stroke:#5c4322;stroke-width:${fx(Math.max(0.7, s * 0.012))};stroke-linecap:round"/>` +
+        // eyes and beak
+        [-1, 1]
+          .map(
+            (side) =>
+              `<circle cx="${fx(cx + side * s * 0.085)}" cy="${fx(ey)}" r="${fx(er)}" style="fill:#f6e7b6;stroke:${GILT};stroke-width:${fx(Math.max(0.8, s * 0.014))}"/>` +
+              `<circle cx="${fx(cx + side * s * 0.085)}" cy="${fx(ey)}" r="${fx(er * 0.48)}" style="fill:#1c1410"/>`
+          )
+          .join('') +
+        `<path d="M${fx(cx - s * 0.025)} ${fx(ey + s * 0.04)}H${fx(cx + s * 0.025)}L${fx(cx)} ${fx(ey + s * 0.1)}Z" style="fill:#d6aa4a"/>`
+      );
+    },
+  },
+  // an hourglass, part run through
+  hourglass: {
+    w: 0.4,
+    draw(r, cx, base, s) {
+      const a = s * 0.1; // half the glass's width
+      const n = s * 0.012; // half the neck's
+      const y1 = base - s * 0.52;
+      const y2 = base - s * 0.05;
+      const ym = (y1 + y2) / 2;
+      const bar = (y) =>
+        `<rect x="${fx(cx - s * 0.14)}" y="${fx(y)}" width="${fx(s * 0.28)}" height="${fx(s * 0.045)}" rx="1.5" style="fill:#6a4530"/>`;
+      return (
+        `<path d="M${fx(cx - s * 0.12)} ${fx(y1)}V${fx(y2)}M${fx(cx + s * 0.12)} ${fx(y1)}V${fx(y2)}" style="stroke:#8a5e3c;stroke-width:${fx(Math.max(1, s * 0.02))}"/>` +
+        // sand below (a heap), above (what's left) and falling
+        `<path d="M${fx(cx - a * 0.86)} ${fx(y2)}Q${fx(cx)} ${fx(y2 - s * 0.2)} ${fx(cx + a * 0.86)} ${fx(y2)}Z" style="fill:#e6c57c"/>` +
+        `<path d="M${fx(cx - a * 0.5)} ${fx(ym - s * 0.09)}H${fx(cx + a * 0.5)}L${fx(cx)} ${fx(ym - s * 0.005)}Z" style="fill:#e6c57c"/>` +
+        `<path d="M${fx(cx)} ${fx(ym)}V${fx(y2 - s * 0.08)}" style="stroke:#e6c57c;stroke-width:${fx(Math.max(0.7, s * 0.008))}"/>` +
+        `<path d="M${fx(cx - a)} ${fx(y1)}C${fx(cx - a)} ${fx(ym - s * 0.08)} ${fx(cx - n)} ${fx(ym - s * 0.04)} ${fx(cx - n)} ${fx(ym)}C${fx(cx - n)} ${fx(ym + s * 0.04)} ${fx(cx - a)} ${fx(ym + s * 0.08)} ${fx(cx - a)} ${fx(y2)}H${fx(cx + a)}C${fx(cx + a)} ${fx(ym + s * 0.08)} ${fx(cx + n)} ${fx(ym + s * 0.04)} ${fx(cx + n)} ${fx(ym)}C${fx(cx + n)} ${fx(ym - s * 0.04)} ${fx(cx + a)} ${fx(ym - s * 0.08)} ${fx(cx + a)} ${fx(y1)}Z" style="fill:#cfe8ef;fill-opacity:.2;stroke:#e6f3f6;stroke-opacity:.6;stroke-width:${fx(Math.max(0.7, s * 0.01))}"/>` +
+        bar(y1 - s * 0.045) +
+        bar(y2)
+      );
+    },
+  },
+  // a small painting in a gilt frame, leaning back against the wall
+  frame: {
+    w: 0.56,
+    draw(r, cx, base, s) {
+      const w = s * 0.44;
+      const h = s * 0.54;
+      const x = cx - w / 2;
+      const y = base - h;
+      const m = w * 0.13; // the frame's width
+      return (
+        `<g transform="rotate(${fx(between(r, -4, 4))} ${fx(cx)} ${fx(base)})">` +
+        `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}" rx="1.5" style="fill:${BRASS}"/>` +
+        `<rect x="${fx(x + m * 0.4)}" y="${fx(y + m * 0.4)}" width="${fx(w - m * 0.8)}" height="${fx(h - m * 0.8)}" style="fill:none;stroke:#e9cf86;stroke-width:${fx(Math.max(0.6, m * 0.16))}"/>` +
+        `<rect x="${fx(x + m)}" y="${fx(y + m)}" width="${fx(w - m * 2)}" height="${fx(h - m * 2)}" style="fill:#a9cbd3"/>` +
+        `<circle cx="${fx(x + w * 0.64)}" cy="${fx(y + h * 0.36)}" r="${fx(w * 0.08)}" style="fill:#f6d57a"/>` +
+        `<path d="M${fx(x + m)} ${fx(y + h * 0.62)}Q${fx(x + w * 0.36)} ${fx(y + h * 0.42)} ${fx(x + w * 0.56)} ${fx(y + h * 0.6)}T${fx(x + w - m)} ${fx(y + h * 0.56)}V${fx(y + h - m)}H${fx(x + m)}Z" style="fill:#5f8a5a"/>` +
+        `<path d="M${fx(x + m)} ${fx(y + h * 0.74)}Q${fx(x + w * 0.5)} ${fx(y + h * 0.62)} ${fx(x + w - m)} ${fx(y + h * 0.76)}V${fx(y + h - m)}H${fx(x + m)}Z" style="fill:#3f6b46"/>` +
+        '</g>'
+      );
+    },
+  },
+  // an inkwell with a quill standing in it
+  inkwell: {
+    w: 0.5,
+    draw(r, cx, base, s) {
+      const bw = s * 0.2;
+      const bh = s * 0.15;
+      const x = cx - s * 0.08;
+      // the quill: from the bottle's mouth, up and away to the right
+      const qx = x;
+      const qy = base - bh - s * 0.03;
+      return (
+        `<g transform="rotate(24 ${fx(qx)} ${fx(qy)})">` +
+        `<path d="M${fx(qx)} ${fx(qy + s * 0.03)}V${fx(qy - s * 0.56)}" style="stroke:#e9dfc6;stroke-width:${fx(Math.max(0.8, s * 0.012))};stroke-linecap:round"/>` +
+        `<path d="M${fx(qx)} ${fx(qy - s * 0.12)}C${fx(qx - s * 0.09)} ${fx(qy - s * 0.2)} ${fx(qx - s * 0.085)} ${fx(qy - s * 0.44)} ${fx(qx)} ${fx(qy - s * 0.58)}C${fx(qx + s * 0.085)} ${fx(qy - s * 0.44)} ${fx(qx + s * 0.09)} ${fx(qy - s * 0.2)} ${fx(qx)} ${fx(qy - s * 0.12)}Z" style="fill:#f4ecd6"/>` +
+        `<path d="M${fx(qx)} ${fx(qy - s * 0.12)}C${fx(qx + s * 0.09)} ${fx(qy - s * 0.2)} ${fx(qx + s * 0.085)} ${fx(qy - s * 0.44)} ${fx(qx)} ${fx(qy - s * 0.58)}Z" style="fill:#d9ceb2"/>` +
+        '</g>' +
+        `<rect x="${fx(x - bw / 2)}" y="${fx(base - bh)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(s * 0.02)}" style="fill:#1f2a44"/>` +
+        `<rect x="${fx(x - bw * 0.3)}" y="${fx(base - bh - s * 0.04)}" width="${fx(bw * 0.6)}" height="${fx(s * 0.05)}" rx="1" style="fill:#2c3a5c"/>` +
+        `<rect x="${fx(x - bw * 0.36)}" y="${fx(base - bh * 0.8)}" width="${fx(bw * 0.14)}" height="${fx(bh * 0.6)}" style="fill:#fff;fill-opacity:.22"/>`
+      );
+    },
+  },
+};
+// (the ones that can turn up anywhere; the rest are placed, one or two each)
+const SMALL_ORNAMENTS = ['hourglass', 'frame', 'inkwell'];
+
+/**
+ * One shelf's contents between x0 and x1, standing on `base` with `clear`
+ * head room: books upright (singly, in matching sets, now and then one
+ * leaning on its neighbours), piles lying flat, small things, gaps.
+ * `special` is an ornament that must be there (at the `side` end); `plain`
+ * keeps other ornaments off the shelf.
+ */
+function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false) {
+  let g = '';
+  let x = x0 + M * 0.005;
+  let end = x1 - M * 0.005;
+  const gap = M * 0.012;
+  if (special) {
+    const w = ORNAMENTS[special].w * clear;
+    if (side === 'start') {
+      g += ORNAMENTS[special].draw(r, x + w / 2, base, clear, live);
+      x += w + gap;
+    } else {
+      g += ORNAMENTS[special].draw(r, end - w / 2, base, clear, live);
+      end -= w + gap;
+    }
+  }
+  let set = null; // a run of matching volumes still to draw
+  let small = !!special || plain; // (one ornament a shelf is plenty; none where `plain`)
+  let last = 0; // the height of the book just drawn (0: none to lean on)
+  while (x < end - M * 0.02) {
+    const left = end - x;
+    if (set) {
+      g += spine(x, base, set.w, set.h, set.color, set.style);
+      x += set.w;
+      last = set.h;
+      if (--set.n <= 0) set = null;
+      continue;
+    }
+    const roll = r();
+    if (roll < 0.13 && left > M * 0.14) {
+      set = {
+        n: 3 + Math.floor(r() * 4),
+        w: M * between(r, 0.024, 0.036),
+        h: clear * between(r, 0.7, 0.92),
+        color: pick(r, SPINES),
+        style: Math.floor(r() * 5),
+      };
+      continue;
+    }
+    if (roll < 0.2 && left > M * 0.13) {
+      const len = Math.min(left - gap, M * between(r, 0.085, 0.12));
+      g += pile(r, x + gap * 0.5, base, len, 2 + Math.floor(r() * 3), M)[0];
+      x += len + gap * 1.5;
+      last = 0;
+      continue;
+    }
+    if (roll < 0.27 && !small) {
+      const kind = pick(r, SMALL_ORNAMENTS);
+      const w = ORNAMENTS[kind].w * clear;
+      if (left > w + gap) {
+        g += ORNAMENTS[kind].draw(r, x + gap * 0.5 + w / 2, base, clear, live);
+        x += w + gap;
+        small = true;
+        last = 0;
+        continue;
+      }
+    }
+    if (roll < 0.31) {
+      x += M * between(r, 0.008, 0.03);
+      last = 0;
+      continue;
+    }
+    const w = M * between(r, 0.02, 0.04);
+    const h = clear * between(r, 0.58, 0.94);
+    // now and then a book has slumped against the ones before it
+    const lean = between(r, 9, 16);
+    const reach = h * Math.sin((lean * Math.PI) / 180);
+    if (r() < 0.1 && last > h * 0.8 && left > reach + w + gap) {
+      g += `<g transform="rotate(${fx(-lean)} ${fx(x + reach)} ${fx(base)})">${spine(x + reach, base, w, h, pick(r, SPINES), Math.floor(r() * 5))}</g>`;
+      x += reach + w + gap * 0.6;
+      last = 0;
+      continue;
+    }
+    if (w > left) break;
+    g += spine(x, base, w, h, pick(r, SPINES), Math.floor(r() * 5));
+    x += w;
+    last = h;
+  }
+  return g;
+}
+
+/**
+ * Library: a wall of books by lamplight: shelf upon shelf, a rolling ladder
+ * on its brass rail, wall lamps, a clock ticking, a globe turning, candles,
+ * ivy, and dust drifting in the light.
+ */
+function library(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const M = Math.min(W, H);
+  const uw = M * 0.024; // an upright's width
+  const top = M * 0.052; // the cornice
+  const foot = M * 0.066; // the plinth
+  const bays = Math.max(2, Math.round(W / (M * 0.47)));
+  const rows = Math.max(3, Math.round((H - top - foot) / (M * 0.235)));
+  const bw = (W - uw * (bays + 1)) / bays;
+  const ch = (H - top - foot) / rows; // a shelf's height, board and all
+  const bt = M * 0.017; // a board's thickness
+  const clear = ch - bt;
+  const live = [];
+  // the wall lamps: one on each outer upright, between the crossword and the wheel
+  const sy = H * (W < H ? 0.59 : 0.45);
+  const lamps = [
+    [uw + M * 0.062, 1],
+    [W - uw - M * 0.062, -1],
+  ];
+  const lampRow = Math.min(rows - 1, Math.max(0, Math.floor((sy - top) / ch)));
+  // Where the bigger things go: [bay, how far down (0-1), what]. They stand
+  // at the outer ends of the outer bays, where the game covers them least.
+  const special = new Map();
+  const place = (bay, down, what) => {
+    let row = Math.min(rows - 1, Math.max(0, Math.round(down * (rows - 1))));
+    // (the lamp's own shelf, and one already taken, are passed over)
+    for (let tries = 0; tries < rows; tries++, row = (row + 1) % rows) {
+      const outer = bay === 0 || bay === bays - 1;
+      if (!special.has(`${bay},${row}`) && !(outer && row === lampRow)) {
+        special.set(`${bay},${row}`, what);
+        return;
+      }
+    }
+  };
+  place(0, 0.1, 'ivy');
+  place(0, 0.72, 'clock');
+  place(0, 0.95, 'candle');
+  place(bays - 1, 0.3, 'globe');
+  place(bays - 1, 0.78, 'candle');
+  place(bays - 1, 1, 'ivy');
+  place(bays > 2 ? 1 : bays - 1, 0, 'owl');
+  if (bays > 2) place(bays - 2, 0.5, 'ivy');
+
+  const wood = '#6a4530';
+  let art =
+    '<defs>' +
+    '<linearGradient id="bn-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0506" stop-opacity=".62"/><stop offset="1" stop-color="#0c0506" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="bn-dim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0608" stop-opacity=".6"/><stop offset=".24" stop-color="#0e0608" stop-opacity="0"/><stop offset=".72" stop-color="#0e0608" stop-opacity="0"/><stop offset="1" stop-color="#0e0608" stop-opacity=".66"/></linearGradient>' +
+    `<linearGradient id="bn-mid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e0608" stop-opacity="0"/><stop offset=".5" stop-color="#0e0608" stop-opacity="${fx(Math.min(0.42, Math.max(0, (W / M - 1) * 0.3)))}"/><stop offset="1" stop-color="#0e0608" stop-opacity="0"/></linearGradient>` +
+    '<radialGradient id="bn-lamp"><stop offset="0" stop-color="#ffcf86" stop-opacity=".5"/><stop offset=".45" stop-color="#ffb060" stop-opacity=".17"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>' +
+    `<linearGradient id="bn-rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d58c"/><stop offset="1" stop-color="#96712a"/></linearGradient>` +
+    '</defs>' +
+    // the back of the case
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:#2a1613"/>`;
+  // shelf by shelf: the books, then the shadow of the board above them
+  let shades = '';
+  for (let b = 0; b < bays; b++) {
+    const x0 = uw + b * (bw + uw);
+    for (let row = 0; row < rows; row++) {
+      const base = top + (row + 1) * ch - bt;
+      const what = special.get(`${b},${row}`);
+      // (only books on a shelf that has a wall lamp in front of it)
+      const lit = row === lampRow && (b === 0 || b === bays - 1);
+      art += shelfRun(r, x0, x0 + bw, base, clear, M, live, what, b === 0 ? 'start' : 'end', lit);
+      shades += `<rect x="${fx(x0)}" y="${fx(base - clear)}" width="${fx(bw)}" height="${fx(clear * 0.42)}"/>`;
+    }
+  }
+  art += `<g style="fill:url(#bn-shade)">${shades}</g>`;
+  // the boards, each with a lit front edge and a shadow line under it
+  for (let row = 0; row <= rows; row++) {
+    const y = top + row * ch - bt;
+    if (row === 0) continue;
+    art +=
+      `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(bt)}" style="fill:${wood}"/>` +
+      `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(bt * 0.22)}" style="fill:#9a6d4a"/>` +
+      `<rect y="${fx(y + bt * 0.8)}" width="${fx(W)}" height="${fx(bt * 0.2)}" style="fill:#2f1c14"/>`;
+  }
+  // the uprights between the bays
+  for (let b = 0; b <= bays; b++) {
+    const x = b * (bw + uw);
+    art +=
+      `<rect x="${fx(x)}" y="${fx(top)}" width="${fx(uw)}" height="${fx(H - top)}" style="fill:#5d3b28"/>` +
+      `<rect x="${fx(x)}" y="${fx(top)}" width="${fx(uw * 0.18)}" height="${fx(H - top)}" style="fill:#8a5f40"/>` +
+      `<rect x="${fx(x + uw * 0.8)}" y="${fx(top)}" width="${fx(uw * 0.2)}" height="${fx(H - top)}" style="fill:#2f1c14"/>` +
+      `<path d="M${fx(x + uw * 0.42)} ${fx(top)}V${fx(H)}M${fx(x + uw * 0.6)} ${fx(top)}V${fx(H)}" style="stroke:#3f281b;stroke-width:${fx(Math.max(0.6, uw * 0.05))}"/>`;
+  }
+  // the cornice (with a row of dentils) and the plinth (a panel under each bay)
+  {
+    let dentils = '';
+    const dw = M * 0.012;
+    for (let x = dw * 0.5; x < W; x += dw * 2) {
+      dentils += `<rect x="${fx(x)}" y="${fx(top * 0.56)}" width="${fx(dw)}" height="${fx(top * 0.22)}"/>`;
+    }
+    art +=
+      `<rect width="${fx(W)}" height="${fx(top)}" style="fill:#4b2d1e"/>` +
+      `<rect width="${fx(W)}" height="${fx(top * 0.2)}" style="fill:#7a5237"/>` +
+      `<rect y="${fx(top * 0.34)}" width="${fx(W)}" height="${fx(top * 0.1)}" style="fill:#2f1c14"/>` +
+      `<g style="fill:#7a5237">${dentils}</g>` +
+      `<rect y="${fx(top * 0.9)}" width="${fx(W)}" height="${fx(top * 0.1)}" style="fill:#2a1712"/>` +
+      `<rect y="${fx(H - foot)}" width="${fx(W)}" height="${fx(foot)}" style="fill:#4b2d1e"/>` +
+      `<rect y="${fx(H - foot)}" width="${fx(W)}" height="${fx(foot * 0.14)}" style="fill:#7a5237"/>`;
+    for (let b = 0; b < bays; b++) {
+      const x0 = uw + b * (bw + uw);
+      art += `<rect x="${fx(x0 + bw * 0.06)}" y="${fx(H - foot * 0.72)}" width="${fx(bw * 0.88)}" height="${fx(foot * 0.5)}" rx="1.5" style="fill:#3a2218;stroke:#6a4530;stroke-width:${fx(Math.max(0.8, M * 0.003))}"/>`;
+    }
+  }
+  // the brass rail the ladder runs on, held off the case by a bracket at each upright
+  const railY = top + ch - bt - M * 0.012;
+  {
+    const rt = M * 0.011;
+    for (let b = 0; b <= bays; b++) {
+      const x = b * (bw + uw) + uw / 2;
+      art += `<rect x="${fx(x - rt * 0.6)}" y="${fx(railY - rt * 0.3)}" width="${fx(rt * 1.2)}" height="${fx(rt * 1.6)}" rx="1" style="fill:#8a6a2c"/>`;
+    }
+    art += `<rect y="${fx(railY)}" width="${fx(W)}" height="${fx(rt)}" rx="${fx(rt / 2)}" style="fill:url(#bn-rail)"/>`;
+    // the ladder: hooked over the rail, wheels on the floor, a soft shadow
+    // on the books behind it
+    const bay = Math.floor(bays / 2);
+    const lx = uw + bay * (bw + uw) + bw * 0.34;
+    const wb = M * 0.13; // its width at the foot
+    const wt = wb * 0.86; // and at the top
+    const y0 = railY - M * 0.012;
+    const y1 = H - foot * 0.12;
+    const rail = M * 0.014;
+    const ladder = (dx, dy, fill, op) => {
+      let g = '';
+      for (const side of [-1, 1]) {
+        g += `<path d="M${fx(lx + (side * wt) / 2 - rail / 2 + dx)} ${fx(y0 + dy)}H${fx(lx + (side * wt) / 2 + rail / 2 + dx)}L${fx(lx + (side * wb) / 2 + rail / 2 + dx)} ${fx(y1 + dy)}H${fx(lx + (side * wb) / 2 - rail / 2 + dx)}Z"/>`;
+      }
+      const n = Math.round((y1 - y0) / (M * 0.07));
+      for (let i = 1; i < n; i++) {
+        const t = i / n;
+        const w = wt + (wb - wt) * t;
+        g += `<rect x="${fx(lx - w / 2 + dx)}" y="${fx(y0 + (y1 - y0) * t - rail * 0.4 + dy)}" width="${fx(w)}" height="${fx(rail * 0.8)}" rx="${fx(rail * 0.3)}"/>`;
+      }
+      return `<g style="fill:${fill};fill-opacity:${op}">${g}</g>`;
+    };
+    art += ladder(M * 0.012, M * 0.006, '#0c0506', 0.4) + ladder(0, 0, '#a2714a', 1);
+    // a lit edge on each side rail, the hooks and the wheels
+    for (const side of [-1, 1]) {
+      art +=
+        `<path d="M${fx(lx + (side * wt) / 2 - rail / 2)} ${fx(y0)}L${fx(lx + (side * wb) / 2 - rail / 2)} ${fx(y1)}" style="stroke:#d09a69;stroke-width:${fx(Math.max(0.8, rail * 0.22))}"/>` +
+        `<path d="M${fx(lx + (side * wt) / 2)} ${fx(y0 + M * 0.01)}V${fx(railY - M * 0.012)}a${fx(M * 0.008)} ${fx(M * 0.008)} 0 0 1 ${fx(M * 0.016)} 0V${fx(railY + M * 0.012)}" style="fill:none;stroke:${GILT};stroke-width:${fx(Math.max(1, M * 0.005))}"/>` +
+        `<circle cx="${fx(lx + (side * wb) / 2)}" cy="${fx(y1)}" r="${fx(M * 0.012)}" style="fill:#1c1210;stroke:#8a6a2c;stroke-width:${fx(Math.max(0.8, M * 0.003))}"/>`;
+    }
+  }
+  // the light: dim towards the top and the foot (and, on a wide wall, the
+  // middle), warm round each lamp
+  art +=
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-dim)"/>` +
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-mid)"/>`;
+  for (const [lx] of lamps) {
+    const R = M * 0.72;
+    art += `<rect x="${fx(lx - R)}" y="${fx(sy - R)}" width="${fx(R * 2)}" height="${fx(R * 2)}" style="fill:url(#bn-lamp)"/>`;
+  }
+  // the lamps themselves: a brass plate and arm, a glass globe alight
+  for (const [lx, dir] of lamps) {
+    const px = lx - dir * M * 0.05; // the plate, on the upright
+    const gr = M * 0.03;
+    art +=
+      `<ellipse cx="${fx(px)}" cy="${fx(sy + M * 0.05)}" rx="${fx(M * 0.012)}" ry="${fx(M * 0.034)}" style="fill:${BRASS}"/>` +
+      `<path d="M${fx(px)} ${fx(sy + M * 0.05)}Q${fx(lx)} ${fx(sy + M * 0.085)} ${fx(lx)} ${fx(sy + gr * 1.3)}" style="fill:none;stroke:${BRASS};stroke-width:${fx(Math.max(1.2, M * 0.008))};stroke-linecap:round"/>` +
+      `<path d="M${fx(lx - gr * 0.6)} ${fx(sy + gr * 0.95)}H${fx(lx + gr * 0.6)}L${fx(lx + gr * 0.3)} ${fx(sy + gr * 1.5)}H${fx(lx - gr * 0.3)}Z" style="fill:#d2aa52"/>` +
+      `<circle cx="${fx(lx)}" cy="${fx(sy)}" r="${fx(gr)}" style="fill:#ffe5a8;stroke:#e9bf63;stroke-width:${fx(Math.max(0.8, M * 0.003))}"/>` +
+      `<circle cx="${fx(lx)}" cy="${fx(sy + gr * 0.1)}" r="${fx(gr * 0.56)}" style="fill:#fff8e2"/>`;
+  }
+  let h = screen(art);
+  // each lamp's glow, wavering a little like gaslight
+  for (const [lx] of lamps) {
+    const R = M * 0.3;
+    h += el('bn-warm', {
+      left: `${fx(lx - R)}px`,
+      top: `${fx(sy - R)}px`,
+      width: `${fx(R * 2)}px`,
+      height: `${fx(R * 2)}px`,
+      '--d': `${fx(between(r, 2.6, 3.8))}s`,
+      '--delay': `${fx(-r() * 3)}s`,
+    });
+  }
+  h += live.join('');
+  // dust in the lamplight, drifting and catching the light by turns
+  const motes = Math.round(22 + (W / M) * 6);
+  for (let i = 0; i < motes; i++) {
+    const [lx] = lamps[i % 2];
+    const a = r() * Math.PI * 2;
+    const far = M * between(r, 0.04, 0.46);
+    const s = between(r, 0.5, 1.2);
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(Math.min(W - 4, Math.max(4, lx + Math.cos(a) * far)))}px`,
+        top: `${fx(sy + Math.sin(a) * far)}px`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--dx': `${fx(between(r, -7, 7))}vmin`,
+        '--dy': `${fx(between(r, -9, 5))}vmin`,
+        '--d': `${fx(between(r, 9, 20))}s`,
+        '--delay': `${fx(-r() * 20)}s`,
+      },
+      `<i class="bn-mote" style="--sd:${fx(between(r, 3, 7))}s;--sdelay:${fx(-r() * 7)}s"></i>`
+    );
+  }
+  return h;
+}
+
+/** Win: the books give up their words: gilt letters drift up off the shelves (the clock races, the flames dance). */
+function libraryWin(r) {
+  const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let h = '';
+  for (let i = 0; i < 46; i++) {
+    const t0 = between(r, -30, 30);
+    h += el(
+      'bn-letter',
+      {
+        left: `${fx(between(r, 2, 92))}%`,
+        top: `${fx(between(r, 22, 96))}%`,
+        '--fs': `${fx(between(r, 4, 9))}vmin`,
+        '--dx': `${fx(between(r, -8, 8))}vmin`,
+        '--dy': `${fx(-between(r, 22, 52))}vmin`,
+        '--r0': deg(t0),
+        '--r1': deg(t0 + between(r, -40, 40)),
+        '--d': `${fx(between(r, 1.8, 2.8))}s`,
+        '--t': `${fx(r() * 1.5)}s`,
+      },
+      ABC[Math.floor(r() * 26)]
+    );
+  }
+  return h;
+}
+
+// ======================================================================
+// Glowshrooms
+// ======================================================================
+
+// The three lights in the wood: a cap's colour, its brightest and its
+// deepest, and the same colour as "r, g, b" for glows.
+const GLOW = {
+  lime: { cap: '#b9f15a', hi: '#f1ffc9', deep: '#4c8a24', rgb: '185, 241, 90' },
+  aqua: { cap: '#5fe9e0', hi: '#d6fffb', deep: '#1b7c85', rgb: '95, 233, 224' },
+  violet: { cap: '#d58bff', hi: '#f7e0ff', deep: '#6c36a4', rgb: '213, 139, 255' },
+};
+
+/** Where the end of a stalk `len` long is, standing at (x, y) and leaning `lean` degrees. */
+const tipOf = (x, y, len, lean) => [
+  x + len * Math.sin((lean * Math.PI) / 180),
+  y - len * Math.cos((lean * Math.PI) / 180),
+];
+
+/** A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. */
+function parasol(r, x, y, h, cw, hue, lean) {
+  const c = GLOW[hue];
+  const ch = cw * 0.44; // the cap's height
+  const sw = cw * 0.1; // the stem's width under the cap
+  const t = -h;
+  let spots = '';
+  for (let i = 0; i < 6; i++) {
+    const u = between(r, -0.36, 0.36) * cw;
+    const dome = ch * Math.sqrt(Math.max(0, 1 - (u / (cw / 2)) ** 2));
+    const rx = cw * between(r, 0.025, 0.055);
+    spots += `<ellipse cx="${fx(u)}" cy="${fx(t - dome * between(r, 0.3, 0.8))}" rx="${fx(rx)}" ry="${fx(rx * 0.7)}"/>`;
+  }
+  let gills = '';
+  for (let k = -5; k <= 5; k++) {
+    gills += `M${fx(k * sw * 0.1)} ${fx(t + ch * 0.25)}L${fx(k * cw * 0.085)} ${fx(t + ch * (0.12 - 0.08 * (Math.abs(k) / 5)))}`;
+  }
+  return (
+    `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(lean)})">` +
+    // the stem, flaring a little at the foot, and the skirt round it
+    `<path d="M${fx(-sw / 2)} ${fx(t)}C${fx(-sw * 0.7)} ${fx(t * 0.6)} ${fx(-sw * 0.9)} ${fx(t * 0.25)} ${fx(-sw * 1.3)} 0H${fx(sw * 1.3)}C${fx(sw * 0.9)} ${fx(t * 0.25)} ${fx(sw * 0.7)} ${fx(t * 0.6)} ${fx(sw / 2)} ${fx(t)}Z" style="fill:url(#bn-stem-${hue})"/>` +
+    `<path d="M${fx(-sw * 0.8)} ${fx(t * 0.74)}Q0 ${fx(t * 0.74 + sw)} ${fx(sw * 0.8)} ${fx(t * 0.74)}Q0 ${fx(t * 0.74 - sw * 0.35)} ${fx(-sw * 0.8)} ${fx(t * 0.74)}Z" style="fill:${c.hi};fill-opacity:.5"/>` +
+    // under the cap: the gills, lit from within
+    `<ellipse cy="${fx(t + ch * 0.07)}" rx="${fx(cw * 0.465)}" ry="${fx(ch * 0.21)}" style="fill:${c.deep}"/>` +
+    `<path d="${gills}" style="stroke:${c.hi};stroke-opacity:.65;stroke-width:${fx(Math.max(0.6, cw * 0.012))}"/>` +
+    // the cap, its spots, and its rim (the brightest line of all)
+    `<path d="M${fx(-cw / 2)} ${fx(t)}C${fx(-cw / 2)} ${fx(t - ch * 1.35)} ${fx(cw / 2)} ${fx(t - ch * 1.35)} ${fx(cw / 2)} ${fx(t)}Q0 ${fx(t + ch * 0.26)} ${fx(-cw / 2)} ${fx(t)}Z" style="fill:url(#bn-cap-${hue})"/>` +
+    `<g style="fill:${c.hi};fill-opacity:.62">${spots}</g>` +
+    `<path d="M${fx(-cw / 2)} ${fx(t)}Q0 ${fx(t + ch * 0.26)} ${fx(cw / 2)} ${fx(t)}" style="fill:none;stroke:${c.hi};stroke-opacity:.9;stroke-width:${fx(Math.max(0.8, cw * 0.018))};stroke-linecap:round"/>` +
+    '</g>'
+  );
+}
+
+/** A bell mushroom: a tall ribbed cap, cw wide, on a thin bent stem h high. */
+function bell(r, x, y, h, cw, hue, lean) {
+  const c = GLOW[hue];
+  const ch = cw * 1.12;
+  const sw = cw * 0.09;
+  const t = -h;
+  const bend = between(r, -1, 1) * cw * 0.3;
+  let ribs = '';
+  for (let k = -3; k <= 3; k++) {
+    ribs += `M0 ${fx(t - ch * 0.96)}Q${fx(k * cw * 0.1)} ${fx(t - ch * 0.5)} ${fx(k * cw * 0.15)} ${fx(t + ch * 0.03 * (1 - Math.abs(k) / 3))}`;
+  }
+  return (
+    `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(lean)})">` +
+    `<path d="M${fx(-sw / 2)} ${fx(t)}Q${fx(bend - sw / 2)} ${fx(t * 0.5)} ${fx(-sw * 0.8)} 0H${fx(sw * 0.8)}Q${fx(bend + sw / 2)} ${fx(t * 0.5)} ${fx(sw / 2)} ${fx(t)}Z" style="fill:url(#bn-stem-${hue})"/>` +
+    `<ellipse cy="${fx(t + ch * 0.02)}" rx="${fx(cw * 0.46)}" ry="${fx(ch * 0.075)}" style="fill:${c.deep}"/>` +
+    `<path d="M${fx(-cw / 2)} ${fx(t)}C${fx(-cw * 0.5)} ${fx(t - ch * 0.55)} ${fx(-cw * 0.26)} ${fx(t - ch)} 0 ${fx(t - ch)}C${fx(cw * 0.26)} ${fx(t - ch)} ${fx(cw * 0.5)} ${fx(t - ch * 0.55)} ${fx(cw / 2)} ${fx(t)}Q0 ${fx(t + ch * 0.1)} ${fx(-cw / 2)} ${fx(t)}Z" style="fill:url(#bn-cap-${hue})"/>` +
+    `<path d="${ribs}" style="fill:none;stroke:${c.deep};stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, cw * 0.02))}"/>` +
+    `<path d="M${fx(-cw / 2)} ${fx(t)}Q0 ${fx(t + ch * 0.1)} ${fx(cw / 2)} ${fx(t)}" style="fill:none;stroke:${c.hi};stroke-opacity:.9;stroke-width:${fx(Math.max(0.8, cw * 0.03))};stroke-linecap:round"/>` +
+    '</g>'
+  );
+}
+
+/** A little round mushroom, s across, standing at (x, y). */
+function button(x, y, s, hue, lean = 0) {
+  return (
+    `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(lean)})">` +
+    `<rect x="${fx(-s * 0.12)}" y="${fx(-s * 0.56)}" width="${fx(s * 0.24)}" height="${fx(s * 0.56)}" rx="${fx(s * 0.08)}" style="fill:url(#bn-stem-${hue})"/>` +
+    `<path d="M${fx(-s / 2)} ${fx(-s * 0.5)}A${fx(s / 2)} ${fx(s * 0.46)} 0 0 1 ${fx(s / 2)} ${fx(-s * 0.5)}Q0 ${fx(-s * 0.36)} ${fx(-s / 2)} ${fx(-s * 0.5)}Z" style="fill:url(#bn-cap-${hue})"/>` +
+    '</g>'
+  );
+}
+
+/** A bracket fungus growing out of a trunk at (x, y), w long, to the right (dir 1) or the left (-1). */
+function bracket(x, y, w, hue, dir) {
+  const c = GLOW[hue];
+  const X = (f) => fx(dir * w * f);
+  return (
+    `<g transform="translate(${fx(x)} ${fx(y)})">` +
+    // its lit underside, then the shelf itself with a growth ring or two
+    `<path d="M0 ${fx(w * 0.12)}C${X(0.3)} ${fx(w * 0.15)} ${X(0.72)} ${fx(w * 0.15)} ${X(1)} ${fx(w * 0.02)}C${X(0.74)} ${fx(w * 0.28)} ${X(0.3)} ${fx(w * 0.3)} 0 ${fx(w * 0.26)}Z" style="fill:${c.hi};fill-opacity:.8"/>` +
+    `<path d="M0 ${fx(-w * 0.1)}C${X(0.5)} ${fx(-w * 0.22)} ${X(1)} ${fx(-w * 0.1)} ${X(1)} ${fx(w * 0.02)}C${X(0.72)} ${fx(w * 0.16)} ${X(0.3)} ${fx(w * 0.16)} 0 ${fx(w * 0.13)}Z" style="fill:url(#bn-cap-${hue})"/>` +
+    `<path d="M${X(0.1)} ${fx(-w * 0.05)}Q${X(0.5)} ${fx(-w * 0.12)} ${X(0.86)} ${fx(-w * 0.01)}M${X(0.1)} ${fx(w * 0.03)}Q${X(0.45)} ${fx(-w * 0.03)} ${X(0.7)} ${fx(w * 0.05)}" style="fill:none;stroke:${c.deep};stroke-opacity:.5;stroke-width:${fx(Math.max(0.6, w * 0.02))}"/>` +
+    '</g>'
+  );
+}
+
+/**
+ * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the
+ * start and w1 at the end. Returns its outline and the points along its
+ * upper side (where things can grow).
+ */
+function limb(p0, p1, p2, w0, w1, n = 14) {
+  const up = [];
+  const down = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const u = 1 - t;
+    const x = u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0];
+    const y = u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1];
+    // the way the curve is heading here, and the direction square to it (upwards)
+    const dx = 2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]);
+    const dy = 2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+    const len = Math.hypot(dx, dy) || 1;
+    let nx = -dy / len;
+    let ny = dx / len;
+    if (ny > 0) [nx, ny] = [-nx, -ny];
+    const w = (w0 + (w1 - w0) * t) / 2;
+    up.push([x + nx * w, y + ny * w]);
+    down.push([x - nx * w, y - ny * w]);
+  }
+  const line = (pts) => pts.map((p) => `${fx(p[0])} ${fx(p[1])}`).join('L');
+  return [`M${line(up)}L${line([...down].reverse())}Z`, up];
+}
+
+/** A fern: `n` fronds fanning out from a point, each `len` long, in a box len*1.6 wide and len high (its foot at the middle of the bottom). */
+function fern(r, len, n) {
+  let g = '';
+  for (let f = 0; f < n; f++) {
+    const a = ((f / (n - 1 || 1)) * 2 - 1) * 58 + between(r, -6, 6); // degrees from upright
+    const L = len * between(r, 0.7, 1);
+    const droop = (a / 58) * L * 0.35;
+    // the midrib: up and out, drooping at the tip
+    const p0 = [0, 0];
+    const p1 = [Math.sin((a * Math.PI) / 180) * L * 0.55, -Math.cos((a * Math.PI) / 180) * L * 0.75];
+    const p2 = [Math.sin((a * Math.PI) / 180) * L + droop, -Math.cos((a * Math.PI) / 180) * L * 0.86];
+    let leaflets = '';
+    const pairs = 11;
+    for (let k = 1; k <= pairs; k++) {
+      const t = k / (pairs + 1);
+      const u = 1 - t;
+      const x = u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0];
+      const y = u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1];
+      const dir =
+        (Math.atan2(
+          2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]),
+          2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0])
+        ) *
+          180) /
+        Math.PI;
+      const s = L * 0.17 * Math.sin(Math.PI * (0.12 + t * 0.84)); // longest in the middle of the frond
+      for (const side of [-1, 1]) {
+        leaflets += `<path transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(dir + side * 62)})" d="M0 0Q${fx(s * 0.5)} ${fx(-s * 0.2)} ${fx(s)} 0Q${fx(s * 0.5)} ${fx(s * 0.2)} 0 0Z"/>`;
+      }
+    }
+    g +=
+      `<g style="fill:${f % 2 ? '#123a31' : '#0d2a25'}">${leaflets}</g>` +
+      `<path d="M0 0Q${fx(p1[0])} ${fx(p1[1])} ${fx(p2[0])} ${fx(p2[1])}" style="fill:none;stroke:#1a4a3d;stroke-width:${fx(Math.max(0.8, len * 0.012))};stroke-linecap:round"/>`;
+  }
+  return `<svg viewBox="${fx(-len * 0.8)} ${fx(-len)} ${fx(len * 1.6)} ${fx(len)}" style="overflow:visible">${g}</svg>`;
+}
+
+/** A hanging vine `len` long in a strip `w` wide, with a few glowing buds towards its end. */
+function vine(r, w, len, hue) {
+  const c = GLOW[hue];
+  const steps = 5;
+  let d = `M${fx(w / 2)} 0`;
+  let px = w / 2;
+  let leaves = '';
+  let buds = '';
+  for (let i = 1; i <= steps; i++) {
+    const y0 = ((i - 1) / steps) * len;
+    const y1 = (i / steps) * len;
+    const x = w / 2 + (i % 2 ? 1 : -1) * w * between(r, 0.12, 0.32);
+    d += `C${fx(px)} ${fx((y0 + y1) / 2)} ${fx(x)} ${fx((y0 + y1) / 2)} ${fx(x)} ${fx(y1)}`;
+    const s = w * between(r, 0.2, 0.3);
+    leaves += `<ellipse cx="${fx(x + (i % 2 ? s : -s) * 0.7)}" cy="${fx(y1 - len * 0.03)}" rx="${fx(s)}" ry="${fx(s * 0.45)}" transform="rotate(${fx((i % 2 ? 1 : -1) * 28)} ${fx(x)} ${fx(y1)})"/>`;
+    if (i >= steps - 2) {
+      const br = w * between(r, 0.09, 0.14);
+      buds +=
+        `<circle cx="${fx(x)}" cy="${fx(y1 + br)}" r="${fx(br * 3.2)}" style="fill:rgba(${c.rgb}, .16)"/>` +
+        `<circle cx="${fx(x)}" cy="${fx(y1 + br)}" r="${fx(br)}" style="fill:${c.cap}"/>` +
+        `<circle cx="${fx(x - br * 0.25)}" cy="${fx(y1 + br * 0.7)}" r="${fx(br * 0.4)}" style="fill:${c.hi}"/>`;
+    }
+    px = x;
+  }
+  return `<svg viewBox="0 0 ${fx(w)} ${fx(len)}" style="overflow:visible"><path d="${d}" style="fill:none;stroke:#14332c;stroke-width:${fx(Math.max(1, w * 0.045))};stroke-linecap:round"/><g style="fill:#123a31">${leaves}</g>${buds}</svg>`;
+}
+
+/** A snail with a glowing shell, in a 60 x 38 box, heading right. */
+const SNAIL =
+  '<svg viewBox="0 0 60 38" style="overflow:visible">' +
+  '<circle cx="25" cy="18" r="22" style="fill:rgba(95, 233, 224, .14)"/>' +
+  '<path d="M3 34C9 28 30 29 43 29C49 29 52 24 53 17L57 17.5C57 26 54 34 46 35H7Z" style="fill:#33455c"/>' +
+  '<path d="M53.5 18 51.5 8.5M56.5 18 59 9.5" style="fill:none;stroke:#33455c;stroke-width:1.6;stroke-linecap:round"/>' +
+  '<circle cx="51.3" cy="7.8" r="1.5" style="fill:#d6fffb"/><circle cx="59.2" cy="8.8" r="1.5" style="fill:#d6fffb"/>' +
+  '<circle cx="25" cy="18" r="13.5" style="fill:#2ba6a6"/>' +
+  '<path d="M25 18a2.6 2.6 0 1 1 2.6 2.6a5.6 5.6 0 1 1-5.6-5.6a8.6 8.6 0 1 1 8.6 8.6a11.4 11.4 0 1 1-11.4-11.4" style="fill:none;stroke:#d6fffb;stroke-width:1.9;stroke-linecap:round"/>' +
+  '</svg>';
+
+/**
+ * Glowshrooms: a wood at night, lit only by what grows in it: parasols,
+ * bells and brackets glowing lime, aqua and violet among the roots, on a
+ * bough, along a ridge; ferns, hanging vines, mist, and spores drifting up.
+ */
+function glowshrooms(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const M = Math.min(W, H);
+  const wide = W / M > 1.3;
+  const caps = []; // the big caps: { x, y, R, hue } (halos, spores and the win start here)
+  let defs = '';
+  for (const [hue, c] of Object.entries(GLOW)) {
+    defs +=
+      // a cap glows from underneath: bright at the rim, deep on top
+      `<radialGradient id="bn-cap-${hue}" cx=".5" cy="1" r="1"><stop offset="0" stop-color="${c.hi}"/><stop offset=".42" stop-color="${c.cap}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>` +
+      `<linearGradient id="bn-stem-${hue}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.hi}" stop-opacity=".98"/><stop offset=".4" stop-color="${c.cap}" stop-opacity=".88"/><stop offset="1" stop-color="${c.deep}" stop-opacity=".8"/></linearGradient>` +
+      `<radialGradient id="bn-halo-${hue}"><stop offset="0" stop-color="rgb(${c.rgb})" stop-opacity=".5"/><stop offset=".45" stop-color="rgb(${c.rgb})" stop-opacity=".16"/><stop offset="1" stop-color="rgb(${c.rgb})" stop-opacity="0"/></radialGradient>`;
+  }
+  defs +=
+    `<radialGradient id="bn-moonlit" cx="${fx(W * 0.62)}" cy="${fx(-H * 0.06)}" r="${fx(Math.max(W, H) * 0.75)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8f9bff" stop-opacity=".3"/><stop offset="1" stop-color="#8f9bff" stop-opacity="0"/></radialGradient>` +
+    '<linearGradient id="bn-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea2ff" stop-opacity="0"/><stop offset=".6" stop-color="#8ea2ff" stop-opacity=".13"/><stop offset="1" stop-color="#8ea2ff" stop-opacity="0"/></linearGradient>' +
+    `<linearGradient id="bn-slope" x1="0" y1="${fx(H * 0.58)}" x2="0" y2="${fx(H)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#14123a"/><stop offset=".35" stop-color="#0e0d28"/><stop offset="1" stop-color="#08081a"/></linearGradient>` +
+    '<linearGradient id="bn-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0d20"/><stop offset="1" stop-color="#05050c"/></linearGradient>' +
+    // (the light on the trunks' inner edges: strongest beside the mushrooms, gone by the roots)
+    `<linearGradient id="bn-rim" x1="0" y1="${fx(H * 0.2)}" x2="0" y2="${fx(H * 0.97)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="rgb(${GLOW.aqua.rgb})" stop-opacity="0"/><stop offset=".5" stop-color="rgb(${GLOW.aqua.rgb})" stop-opacity=".2"/><stop offset=".8" stop-color="rgb(${GLOW.lime.rgb})" stop-opacity=".22"/><stop offset="1" stop-color="rgb(${GLOW.lime.rgb})" stop-opacity="0"/></linearGradient>`;
+  let far = `<defs>${defs}</defs><rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-moonlit)"/>`;
+  // moonlight slanting down through the leaves
+  for (let i = 0; i < 5; i++) {
+    const x = W * between(r, 0.3, 0.95);
+    const w = M * between(r, 0.04, 0.1);
+    const slant = H * between(r, 0.25, 0.4);
+    far += `<path d="M${fx(x)} 0H${fx(x + w)}L${fx(x + w * 1.6 - slant)} ${fx(H * 0.8)}H${fx(x - slant - w * 0.6)}Z" style="fill:#9aa8ff;fill-opacity:${fx(between(r, 0.025, 0.05))}"/>`;
+  }
+  // the ridge across the middle (level enough for a snail to walk), and
+  // behind it, trees going back into the mist
+  const ridge = H * (W < H ? 0.6 : 0.66);
+  const ry = (x) => ridge + M * 0.006 * Math.sin((x / W) * 11 + 2);
+  for (let x = between(r, 0, M * 0.06); x < W; x += M * between(r, 0.06, 0.14)) {
+    const w = M * between(r, 0.016, 0.05);
+    const lean = between(r, -w, w) * 1.5;
+    far += `<path d="M${fx(x - w / 2)} ${fx(ridge + M * 0.02)}L${fx(x - w * 0.36 + lean)} -4H${fx(x + w * 0.36 + lean)}L${fx(x + w / 2)} ${fx(ridge + M * 0.02)}Z" style="fill:#1b1846;fill-opacity:${fx(between(r, 0.45, 0.95))}"/>`;
+  }
+  far +=
+    `<rect y="${fx(ridge - H * 0.26)}" width="${fx(W)}" height="${fx(H * 0.32)}" style="fill:url(#bn-mist)"/>` +
+    // (a glow from over the ridge: more of them, out of sight)
+    `<ellipse cx="${fx(W * 0.45)}" cy="${fx(ridge)}" rx="${fx(W * 0.6)}" ry="${fx(M * 0.13)}" style="fill:url(#bn-halo-lime);fill-opacity:.5"/>`;
+  const rpts = [];
+  for (let i = -1; i <= 13; i++) rpts.push([(i / 12) * W, ry((i / 12) * W)]);
+  let mid = `<path d="M${fx(rpts[0][0])} ${fx(rpts[0][1])}${curve(rpts)}V${fx(H)}H${fx(rpts[0][0])}Z" style="fill:url(#bn-slope)"/>`;
+  // mossy humps break up its edge, which catches a little of the light
+  for (let x = between(r, 0, M * 0.1); x < W; x += M * between(r, 0.09, 0.22)) {
+    const rx = M * between(r, 0.05, 0.12);
+    mid += `<ellipse cx="${fx(x)}" cy="${fx(ry(x) + M * 0.012)}" rx="${fx(rx)}" ry="${fx(M * between(r, 0.018, 0.032))}" style="fill:#100f2e"/>`;
+  }
+  mid += `<path d="M${fx(rpts[0][0])} ${fx(rpts[0][1])}${curve(rpts)}" style="fill:none;stroke:rgba(${GLOW.aqua.rgb}, .16);stroke-width:${fx(Math.max(1, M * 0.004))}"/>`;
+  // mushrooms along the ridge, each with its own patch of light
+  const along = wide ? [0.2, 0.3, 0.37, 0.47, 0.56, 0.63, 0.72, 0.8] : [0.2, 0.32, 0.44, 0.58, 0.7, 0.8];
+  along.forEach((f, i) => {
+    const x = W * (f + between(r, -0.025, 0.025));
+    const hue = ['aqua', 'lime', 'violet'][i % 3];
+    const h = M * between(r, 0.05, 0.1);
+    const cw = M * between(r, 0.05, 0.085);
+    const lean = between(r, -10, 10);
+    const [cx, cy] = tipOf(x, ry(x), h + cw * 0.2, lean);
+    mid +=
+      `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(cw * 1.7)}" style="fill:url(#bn-halo-${hue})"/>` +
+      `<ellipse cx="${fx(x)}" cy="${fx(ry(x) + M * 0.004)}" rx="${fx(cw * 1.7)}" ry="${fx(cw * 0.26)}" style="fill:url(#bn-halo-${hue});fill-opacity:.75"/>` +
+      (hue === 'violet'
+        ? bell(r, x, ry(x), h, cw * 0.55, hue, lean)
+        : parasol(r, x, ry(x), h, cw, hue, lean)) +
+      button(x + cw * 0.8, ry(x + cw * 0.8), cw * 0.42, hue, between(r, -12, 12)) +
+      button(x - cw * 0.7, ry(x - cw * 0.7), cw * 0.3, hue, between(r, -12, 12));
+    caps.push({ x: cx, y: cy, R: cw * 1.5, hue, small: true });
+  });
+  // more of them scattered down the slope towards us, bigger as they come nearer
+  {
+    const slope = [];
+    const room = H - M * 0.16 - ridge;
+    const n = Math.max(0, Math.round((room / (M * 0.085)) * (wide ? 1.8 : 1.2)));
+    for (let i = 0; i < n; i++) {
+      const x = W * between(r, 0.14, 0.86);
+      const t = between(r, 0.12, 0.92);
+      slope.push([ridge + room * t, x, t]);
+    }
+    slope.sort((p, q) => p[0] - q[0]);
+    for (const [y, x, t] of slope) {
+      const hue = pick(r, ['aqua', 'lime', 'violet', 'aqua', 'lime']);
+      const cw = M * (0.05 + 0.06 * t) * between(r, 0.8, 1.15);
+      const h = cw * between(r, 0.9, 1.5);
+      const lean = between(r, -11, 11);
+      const tall = hue === 'violet';
+      const [cx, cy] = tipOf(x, y, h + cw * (tall ? 0.3 : 0.2), lean);
+      mid +=
+        `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(cw * 1.7)}" style="fill:url(#bn-halo-${hue})"/>` +
+        `<ellipse cx="${fx(x)}" cy="${fx(y + M * 0.004)}" rx="${fx(cw * 1.9)}" ry="${fx(cw * 0.3)}" style="fill:url(#bn-halo-${hue});fill-opacity:.75"/>` +
+        (tall ? bell(r, x, y, h, cw * 0.55, hue, lean) : parasol(r, x, y, h, cw, hue, lean)) +
+        button(x + cw * 0.75, y + M * 0.004, cw * 0.36, hue, between(r, -12, 12));
+      caps.push({ x: cx, y: cy, R: cw * 1.5, hue, small: true });
+    }
+  }
+  // tufts of grass along the ridge
+  let tufts = '';
+  for (let x = 0; x < W; x += M * between(r, 0.015, 0.04)) {
+    const len = M * between(r, 0.012, 0.03);
+    tufts += `M${fx(x)} ${fx(ry(x) + 1)}q${fx(between(r, -0.3, 0.3) * len)} ${fx(-len * 0.6)} ${fx(between(r, -0.6, 0.6) * len)} ${fx(-len)}`;
+  }
+  mid += `<path d="${tufts}" style="fill:none;stroke:#1d4a3f;stroke-opacity:.8;stroke-width:${fx(Math.max(0.8, M * 0.0035))};stroke-linecap:round"/>`;
+
+  // the near ground, rising to the roots at each side
+  const gy = (x) =>
+    H - M * 0.1 - M * 0.018 * Math.sin((x / W) * 7 + 1) - M * 0.05 * (Math.abs(x / W - 0.5) * 2) ** 2;
+  const gpts = [];
+  for (let i = -1; i <= 13; i++) gpts.push([(i / 12) * W, gy((i / 12) * W)]);
+  let near = `<path d="M${fx(gpts[0][0])} ${fx(gpts[0][1])}${curve(gpts)}V${fx(H)}H${fx(gpts[0][0])}Z" style="fill:url(#bn-earth)"/>`;
+  // two great trunks, one at each side, the light catching their inner edges
+  const trunks = [
+    [1, M * 0.13],
+    [-1, M * 0.11],
+  ];
+  for (const [dir, a] of trunks) {
+    const X = (x) => fx(dir > 0 ? x : W - x);
+    const g0 = gy(dir > 0 ? a : W - a);
+    const edge = `C${X(a - M * 0.035)} ${fx(H * 0.3)} ${X(a - M * 0.055)} ${fx(H * 0.5)} ${X(a - M * 0.025)} ${fx(g0 - M * 0.17)}C${X(a)} ${fx(g0 - M * 0.06)} ${X(a + M * 0.07)} ${fx(g0 - M * 0.015)} ${X(a + M * 0.16)} ${fx(g0 + M * 0.02)}`;
+    near +=
+      `<path d="M${X(-4)} -4H${X(a)}${edge}V${fx(H)}H${X(-4)}Z" style="fill:#07060f"/>` +
+      `<path d="M${X(a)} -4${edge}" style="fill:none;stroke:url(#bn-rim);stroke-width:${fx(Math.max(1.2, M * 0.006))};stroke-linecap:round"/>`;
+    // bark
+    for (let i = 1; i <= 3; i++) {
+      const x = a * (i / 4);
+      near += `<path d="M${X(x)} 0C${X(x - M * 0.02)} ${fx(H * 0.3)} ${X(x + M * 0.015)} ${fx(H * 0.55)} ${X(x - M * 0.01)} ${fx(g0)}" style="fill:none;stroke:#100e24;stroke-width:${fx(Math.max(1, M * 0.004))}"/>`;
+    }
+    // bracket fungi up the trunk, lighting the bark round them
+    const n = W < H ? 5 : 3;
+    for (let i = 0; i < n; i++) {
+      const y = H * (0.2 + (i / n) * 0.42 + between(r, 0, 0.05));
+      // (the trunk's edge here, near enough)
+      const t = Math.min(1, Math.max(0, (y - H * 0.1) / (g0 - M * 0.17 - H * 0.1)));
+      const ex = a - M * 0.05 * Math.sin(t * Math.PI * 0.9);
+      const w = M * between(r, 0.055, 0.1);
+      const hue = dir > 0 ? (i % 2 ? 'lime' : 'aqua') : i % 2 ? 'aqua' : 'violet';
+      const bx = dir > 0 ? ex - M * 0.012 : W - ex + M * 0.012;
+      near +=
+        `<circle cx="${fx(bx + dir * w * 0.5)}" cy="${fx(y + w * 0.12)}" r="${fx(w * 1.25)}" style="fill:url(#bn-halo-${hue})"/>` +
+        bracket(bx, y, w, hue, dir);
+      caps.push({ x: bx + dir * w * 0.5, y: y + w * 0.1, R: w * 1.1, hue, small: true });
+    }
+  }
+  // a bough reaching out from the right-hand trunk across the top, mushrooms
+  // growing along it and moss hanging from it
+  {
+    const p0 = [W - M * 0.09, H * 0.36];
+    const p1 = [W * 0.74, H * 0.13];
+    const p2 = [W * 0.4, H * 0.115];
+    const [outline, up] = limb(p0, p1, p2, M * 0.034, M * 0.008);
+    let moss = '';
+    let on = '';
+    for (let i = 2; i < up.length - 1; i++) {
+      const [x, y] = up[i];
+      const k = 1 - i / up.length; // (smaller towards the end of the bough)
+      if (i % 2 === 0) {
+        const hue = i % 4 ? 'aqua' : 'lime';
+        const cw = M * (0.035 + 0.04 * k) * between(r, 0.8, 1.1);
+        const h = cw * between(r, 0.8, 1.3);
+        const lean = between(r, -14, 14);
+        const [cx, cy] = tipOf(x, y, h + cw * 0.2, lean);
+        on +=
+          `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(cw * 1.7)}" style="fill:url(#bn-halo-${hue})"/>` +
+          parasol(r, x, y + 1, h, cw, hue, lean);
+        caps.push({ x: cx, y: cy, R: cw * 1.5, hue, small: true });
+      } else {
+        on += button(x, y + 1, M * 0.02 * between(r, 0.8, 1.3), 'aqua', between(r, -15, 15));
+      }
+      const drop = M * between(r, 0.015, 0.05) * (0.5 + k);
+      moss += `M${fx(x + between(r, -4, 4))} ${fx(y + M * (0.008 + 0.026 * k))}v${fx(drop)}`;
+    }
+    near +=
+      `<path d="${moss}" style="fill:none;stroke:#14332c;stroke-width:${fx(Math.max(1, M * 0.004))};stroke-linecap:round"/>` +
+      `<path d="${outline}" style="fill:#07060f"/>` +
+      `<path d="M${up.map((p) => `${fx(p[0])} ${fx(p[1])}`).join('L')}" style="fill:none;stroke:rgba(${GLOW.aqua.rgb}, .3);stroke-width:${fx(Math.max(1, M * 0.004))};stroke-linecap:round"/>` +
+      on;
+  }
+  // leaves closing in overhead, darkest in the corners
+  for (let i = 0; i < Math.round(10 + (W / M) * 6); i++) {
+    const x = r() * W;
+    const side = Math.abs(x / W - 0.5) * 2;
+    near += `<ellipse cx="${fx(x)}" cy="${fx(-M * 0.02 + side * M * 0.03)}" rx="${fx(M * between(r, 0.07, 0.14))}" ry="${fx(M * between(r, 0.03, 0.05 + side * 0.06))}" style="fill:#07060f"/>`;
+  }
+  // The mushrooms close by: [kind, x (part of the width), height and cap
+  // width (parts of the screen's short side), colour, lean]. Lime parasols by
+  // the left-hand roots, violet bells by the right, aqua between.
+  const stand = [
+    ['parasol', 0.2, 0.31, 0.27, 'lime', -3],
+    ['parasol', 0.065, 0.21, 0.17, 'lime', -11],
+    ['parasol', 0.34, 0.13, 0.125, 'lime', 9],
+    ['bell', 0.83, 0.33, 0.11, 'violet', 4],
+    ['bell', 0.945, 0.3, 0.1, 'violet', 9],
+    ['bell', 0.76, 0.2, 0.085, 'violet', -8],
+    ['bell', 0.895, 0.16, 0.075, 'violet', -3],
+    ['parasol', 0.655, 0.16, 0.155, 'aqua', 5],
+    ['parasol', 0.565, 0.095, 0.1, 'aqua', -8],
+    ['parasol', 0.455, 0.075, 0.085, 'aqua', 4],
+    ...(wide
+      ? [
+          ['bell', 0.41, 0.18, 0.08, 'violet', 6],
+          ['bell', 0.385, 0.11, 0.065, 'violet', -9],
+          ['parasol', 0.51, 0.2, 0.19, 'lime', -4],
+          ['parasol', 0.28, 0.09, 0.09, 'aqua', -6],
+        ]
+      : []),
+  ]
+    .map(([kind, xf, hf, cf, hue, lean]) => ({ kind, x: xf * W, h: hf * M, cw: cf * M, hue, lean }))
+    // (the ones standing further back first)
+    .sort((p, q) => p.h - q.h);
+  let stood = '';
+  let pools = '';
+  for (const s of stand) {
+    const y = gy(s.x) + M * 0.012;
+    const capH = s.kind === 'bell' ? s.cw * 0.55 : s.cw * 0.22;
+    const [cx, cy] = tipOf(s.x, y, s.h + capH, s.lean);
+    const R = s.kind === 'bell' ? s.cw * 2.3 : s.cw * 1.25;
+    pools += `<ellipse cx="${fx(s.x)}" cy="${fx(y)}" rx="${fx(R * 1.5)}" ry="${fx(R * 0.24)}" style="fill:url(#bn-halo-${s.hue});fill-opacity:.8"/>`;
+    stood +=
+      s.kind === 'bell'
+        ? bell(r, s.x, y, s.h, s.cw, s.hue, s.lean)
+        : parasol(r, s.x, y, s.h, s.cw, s.hue, s.lean);
+    caps.push({ x: cx, y: cy, R, hue: s.hue });
+    // little ones round its foot
+    for (let i = 0; i < 3; i++) {
+      const bx = s.x + between(r, -1, 1) * s.cw * 0.9;
+      stood += button(bx, gy(bx) + M * 0.014, s.cw * between(r, 0.14, 0.26), s.hue, between(r, -14, 14));
+    }
+  }
+  near += pools + stood;
+  // grass in front of them, dark against the glow
+  let blades = '';
+  for (let x = 0; x < W; x += M * between(r, 0.012, 0.03)) {
+    const len = M * between(r, 0.02, 0.055);
+    blades += `M${fx(x)} ${fx(gy(x) + M * 0.02)}q${fx(between(r, -0.3, 0.3) * len)} ${fx(-len * 0.6)} ${fx(between(r, -0.7, 0.7) * len)} ${fx(-len)}`;
+  }
+  near += `<path d="${blades}" style="fill:none;stroke:#0a1a1c;stroke-width:${fx(Math.max(1, M * 0.005))};stroke-linecap:round"/>`;
+  layout.caps = caps;
+
+  let h =
+    el('bg-glow', { background: 'linear-gradient(#090716, #110d29 40%, #131a33 68%, #0a1218)' }) +
+    screen(far) +
+    screen(mid);
+  // a snail making its way along the ridge, in no hurry at all
+  {
+    const sw = M * 0.085;
+    const x0 = W * 0.1;
+    h += el(
+      'bn-snail',
+      {
+        left: `${fx(x0)}px`,
+        top: `${fx(ridge - sw * 0.6)}px`,
+        width: `${fx(sw)}px`,
+        height: `${fx(sw * 0.633)}px`,
+        '--dx': `${fx(W * 0.62)}px`,
+        '--d': `${fx(Math.max(90, (W * 0.62) / (M * 0.0045)))}s`,
+        '--rs': 0.3,
+      },
+      SNAIL
+    );
+  }
+  // ferns on the ridge, swaying
+  for (const [xf, len] of [[0.13, 0.17], [0.9, 0.2], ...(wide ? [[0.52, 0.13]] : [])]) {
+    const L = M * len;
+    h += el(
+      'bn-frond',
+      {
+        left: `${fx(xf * W - L * 0.8)}px`,
+        top: `${fx(ry(xf * W) + M * 0.01 - L)}px`,
+        width: `${fx(L * 1.6)}px`,
+        height: `${fx(L)}px`,
+        '--d': `${fx(between(r, 4.5, 6.5))}s`,
+        '--delay': `${fx(-r() * 6)}s`,
+        '--a': '1.6deg',
+      },
+      fern(r, L, 5)
+    );
+  }
+  h += screen(near);
+  // ferns in the bottom corners, in front of everything
+  for (const xf of [0.02, 0.99]) {
+    const L = M * 0.26;
+    h += el(
+      'bn-frond',
+      {
+        left: `${fx(xf * W - L * 0.8)}px`,
+        top: `${fx(H + M * 0.02 - L)}px`,
+        width: `${fx(L * 1.6)}px`,
+        height: `${fx(L)}px`,
+        '--d': `${fx(between(r, 5, 7))}s`,
+        '--delay': `${fx(-r() * 7)}s`,
+        '--a': '2deg',
+      },
+      fern(r, L, 6)
+    );
+  }
+  // vines hanging from overhead, their buds alight
+  const hang = wide ? [0.17, 0.3, 0.5, 0.63, 0.85] : [0.2, 0.36, 0.86];
+  hang.forEach((xf, i) => {
+    const vw = M * 0.1;
+    const len = H * between(r, 0.14, 0.3);
+    h += el(
+      'bn-vine',
+      {
+        left: `${fx(xf * W - vw / 2)}px`,
+        top: `${fx(-M * 0.01)}px`,
+        width: `${fx(vw)}px`,
+        height: `${fx(len)}px`,
+        '--d': `${fx(between(r, 5, 8))}s`,
+        '--delay': `${fx(-r() * 8)}s`,
+        '--a': `${fx(between(r, 2, 3.5))}deg`,
+      },
+      vine(r, vw, len, ['aqua', 'lime', 'violet'][i % 3])
+    );
+  });
+  // every big cap breathes light
+  for (const c of caps) {
+    if (c.small) continue;
+    const R = c.R * 1.1;
+    h += el('bn-halo', {
+      left: `${fx(c.x - R)}px`,
+      top: `${fx(c.y - R)}px`,
+      width: `${fx(R * 2)}px`,
+      height: `${fx(R * 2)}px`,
+      background: `radial-gradient(circle, rgba(${GLOW[c.hue].rgb}, .36), rgba(${GLOW[c.hue].rgb}, .12) 45%, transparent 70%)`,
+      '--d': `${fx(between(r, 3, 6))}s`,
+      '--delay': `${fx(-r() * 6)}s`,
+    });
+  }
+  // spores lifting off the caps and wandering up into the dark
+  const spores = Math.round(34 + (W / M) * 10);
+  for (let i = 0; i < spores; i++) {
+    const c = caps[Math.floor(r() * caps.length)];
+    const s = between(r, 0.5, 1.2);
+    const d = between(r, 9, 19);
+    h += el(
+      'bn-spore',
+      {
+        left: `${fx(c.x + between(r, -1, 1) * c.R * 0.7)}px`,
+        top: `${fx(c.y - c.R * 0.2)}px`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--dy': `${fx(-between(r, 24, 62))}vmin`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-r() * d)}s`,
+        '--rs': fx(r()),
+      },
+      `<i class="bn-wob" style="background:radial-gradient(circle, ${GLOW[c.hue].hi}, rgba(${GLOW[c.hue].rgb}, .7) 40%, transparent 72%);--sx:${fx(between(r, 1, 3.4))}vmin;--sd:${fx(between(r, 2.4, 4.6))}s;--sdelay:${fx(-r() * 4)}s"></i>`
+    );
+  }
+  return h;
+}
+
+/** Win: every cap puffs: a flash of light and a cloud of spores from each, the big ones twice (and they all breathe faster). */
+function glowshroomsWin(r, W, H) {
+  const M = Math.min(W, H);
+  const caps = layout.caps || [];
+  // (the big ones, and enough of the small ones to light the whole wood)
+  const from = [...caps.filter((c) => !c.small), ...caps.filter((c) => c.small)].slice(0, 18);
+  let h = '';
+  const puff = (c, t0, strength) => {
+    const g = GLOW[c.hue];
+    const R = c.R * (c.small ? 1.9 : 1.5);
+    h += el('bn-flash', {
+      left: `${fx(c.x - R)}px`,
+      top: `${fx(c.y - R)}px`,
+      width: `${fx(R * 2)}px`,
+      height: `${fx(R * 2)}px`,
+      background: `radial-gradient(circle, rgba(${g.rgb}, ${fx(0.7 * strength)}), rgba(${g.rgb}, ${fx(0.22 * strength)}) 40%, transparent 70%)`,
+      '--t': `${fx(t0)}s`,
+    });
+    const n = Math.round((c.small ? 7 : 14) * strength);
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + between(r, -1.2, 1.2); // up, fanning out
+      const far = (c.small ? M * 0.15 : M * 0.34) * between(r, 0.45, 1.2);
+      const s = M * between(r, 0.01, 0.026);
+      h += el('bn-burst', {
+        left: `${fx(c.x + between(r, -1, 1) * c.R * 0.5 - s / 2)}px`,
+        top: `${fx(c.y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        'border-radius': '50%',
+        background: `radial-gradient(circle, ${g.hi}, rgba(${g.rgb}, .8) 45%, transparent 75%)`,
+        '--dx': `${fx(Math.cos(a) * far)}px`,
+        '--dy': `${fx(Math.sin(a) * far)}px`,
+        '--d': `${fx(between(r, 1.3, 2.2))}s`,
+        '--t': `${fx(t0 + r() * 0.25)}s`,
+      });
+    }
+  };
+  from.forEach((c, ci) => {
+    const t0 = 0.15 + (ci % 6) * 0.2 + r() * 0.2;
+    puff(c, t0, 1);
+    if (!c.small) puff(c, t0 + 1.35, 0.7);
+  });
+  return h;
+}
+
+// ======================================================================
+
+export const SCENE_DESIGNS = { dunes, autumn, lighthouse, citrus, library, glowshrooms };
 
 export const SCENE_WINS = {
   // a gust: sand streams across and tumbleweeds bowl through
@@ -676,7 +2322,20 @@ export const SCENE_WINS = {
   autumn: { speed: 3, draw: autumnWin },
   // rings of light from the lamp and a glittering sea (the beam sweeps faster)
   lighthouse: { speed: 4, draw: lighthouseWin },
+  // the drink fizzes over and the slices squirt (everything turns and rises faster)
+  citrus: { speed: 4, draw: citrusWin },
+  // gilt letters drift up off the shelves (the clock races, the flames dance)
+  library: { speed: 2.5, draw: libraryWin },
+  // every cap flashes and puffs out spores (and they all breathe faster)
+  glowshrooms: { speed: 3, draw: glowshroomsWin },
 };
 
 // One fixed seed per theme, so its layout never changes between visits.
-export const SCENE_SEEDS = { dunes: 71, autumn: 72, lighthouse: 73 };
+export const SCENE_SEEDS = {
+  dunes: 71,
+  autumn: 72,
+  lighthouse: 73,
+  citrus: 74,
+  library: 75,
+  glowshrooms: 76,
+};
