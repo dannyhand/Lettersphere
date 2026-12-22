@@ -784,6 +784,9 @@ const PIXEL_DESIGNS = new Set([
   'dunes',
   'autumn',
   'lighthouse',
+  'citrus',
+  'library',
+  'glowshrooms',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
