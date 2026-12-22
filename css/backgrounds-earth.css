@@ -1,0 +1,450 @@
+/* Backgrounds of Picnic, Volcano and Crystal Cave (built by
+   js/backgrounds-earth.js). Same rule as css/backgrounds.css: only transform
+   and opacity animate. */
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.be-still > svg,
+.be-toss > svg,
+.be-bolt > svg,
+.be-shine > svg,
+.be-glint > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Picnic ---------- */
+/* the shade of a tree shifting on the grass and the cloth */
+.be-shade {
+  border-radius: 46% 54% 60% 40% / 50% 44% 56% 50%;
+  background: radial-gradient(closest-side, rgba(52, 110, 70, 0.2), rgba(52, 110, 70, 0.1) 62%, transparent);
+}
+/* a bee circling the jug: round and round, a little off true, its wings a blur */
+.be-bee {
+  will-change: transform;
+  animation: bg-spin var(--d) linear infinite;
+}
+.be-buzz {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2.6vmin;
+  height: 1.8vmin;
+  margin-left: -1.3vmin;
+  animation: be-buzz 0.12s linear infinite alternate;
+}
+@keyframes be-buzz {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.78);
+  }
+}
+/* the win: a piece of the picnic tossed up, tumbling, and coming down */
+.be-toss {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-toss var(--d) linear var(--t) both;
+}
+@keyframes be-toss {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--dx), var(--up)) rotate(calc(var(--spin) * 0.5)) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  100% {
+    transform: translate(calc(var(--dx) * 2), calc(var(--up) * 0.2)) rotate(var(--spin)) scale(1);
+    opacity: 0;
+  }
+}
+/* ...and a puff of petals, one piece (js: cluster) */
+.be-petals {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-petals var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes be-petals {
+  0% {
+    transform: scale(calc(var(--s) * 0.1)) rotate(0deg);
+    opacity: 0;
+  }
+  18%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ---------- Volcano ---------- */
+/* the crater's light on the sky, flickering */
+.be-craterglow {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 150, 70, 0.5),
+    rgba(255, 110, 60, 0.16) 55%,
+    transparent
+  );
+  will-change: transform, opacity;
+  animation: bw-firelight 3.4s ease-in-out infinite;
+}
+/* ash: up out of the crater and away on the wind, spreading as it thins */
+.be-ash {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(122, 102, 146, 0.8),
+    rgba(104, 86, 130, 0.42) 58%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-ash var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes be-ash {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(3);
+    opacity: 0;
+  }
+}
+/* lightning in it: dark for a long wait, then two quick flashes */
+.be-bolt {
+  opacity: 0;
+  will-change: opacity;
+  animation: be-bolt var(--d) steps(1) var(--delay, 0s) infinite;
+}
+@keyframes be-bolt {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0;
+  }
+  93.5% {
+    opacity: 0.8;
+  }
+  96% {
+    opacity: 0;
+  }
+}
+/* the lava moving: two sets of bright dashes, one fading in as the other fades out */
+.be-flow {
+  will-change: opacity;
+  animation: be-flow 2.2s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes be-flow {
+  from {
+    opacity: 0.05;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+/* a lump of lava lobbed out of the crater: up and over, then down the slope */
+.be-bomb {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff3c4, #ff8a3d 60%, rgba(255, 90, 40, 0));
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-bomb var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes be-bomb {
+  0%,
+  70% {
+    transform: translate(0, 0);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  72% {
+    opacity: 1;
+  }
+  84% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(var(--dx), var(--down));
+    opacity: 0;
+  }
+}
+/* the win: the flash of the eruption */
+.be-erupt {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 236, 170, 0.85),
+    rgba(255, 140, 60, 0.4) 45%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-blaze 2.8s ease-out 0.05s both;
+}
+/* ...the shock going out through the air, as a ring */
+.be-shock {
+  border-radius: 50%;
+  border: 3px solid rgba(255, 220, 170, 0.8);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-shock 1.5s ease-out var(--t) both;
+}
+@keyframes be-shock {
+  0% {
+    transform: scale(0.08);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+/* ...a spray of lava, one piece (js: cluster): thrown up, then falling */
+.be-fountain {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-fountain var(--d) linear var(--t) both;
+}
+@keyframes be-fountain {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.08));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(0) scale(var(--s));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translateY(var(--fall)) scale(calc(var(--s) * 1.06));
+    opacity: 0;
+  }
+}
+/* ...and lightning, struck once */
+.be-bolt.be-strike {
+  animation: be-strike 0.7s steps(1) var(--t) both;
+}
+@keyframes be-strike {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Crystal Cave ---------- */
+/* a cluster's glow on the rock, breathing */
+.be-aura {
+  border-radius: 50%;
+  will-change: opacity;
+  animation: be-aura var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes be-aura {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* the brighter picture of a cluster, coming and going over the plain one */
+.be-shine {
+  opacity: 0;
+  will-change: opacity;
+  animation: be-shine var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes be-shine {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+/* a glint at a crystal's point: out, turning, and gone */
+.be-glint {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-glint var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes be-glint {
+  0%,
+  60%,
+  100% {
+    transform: scale(0.1) rotate(0deg);
+    opacity: 0;
+  }
+  80% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+}
+/* a drop falling to the pool (the last tenth of its time), and the ring it
+   leaves (the first half of the next) */
+.be-drop {
+  width: 0.8vmin;
+  height: 1.2vmin;
+  margin-left: -0.4vmin;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: #bfe6ff;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-drop var(--d) ease-in var(--delay, 0s) infinite;
+}
+@keyframes be-drop {
+  0%,
+  86% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  89% {
+    transform: translateY(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(var(--fall)) scale(1);
+    opacity: 0.8;
+  }
+}
+.be-ripple {
+  border-radius: 50%;
+  border: 1.5px solid rgba(200, 230, 255, 0.7);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-ripple var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes be-ripple {
+  0% {
+    transform: scale(0.05);
+    opacity: 0.9;
+  }
+  45%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+/* the win: a cluster flashing */
+.be-flare {
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-flare 1.8s ease-out var(--t) both;
+}
+@keyframes be-flare {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+/* ...a beam of its colour shot across the cave: out from its near end along --a */
+.be-beam {
+  border-radius: 2vmin;
+  opacity: 0;
+  transform-origin: 0 50%;
+  will-change: transform, opacity;
+  animation: be-beam 1.9s ease-out var(--t) both;
+}
+@keyframes be-beam {
+  0% {
+    transform: rotate(var(--a)) scaleX(0.02);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  45% {
+    transform: rotate(var(--a)) scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotate(var(--a)) scaleX(1);
+    opacity: 0;
+  }
+}
+/* ...and a shower of sparks from it, one piece (js: cluster) */
+.be-shower {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-petals var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+/* the pool ringing: the same ring, once */
+.be-ripple.be-once {
+  animation: be-ripple-once 1.8s ease-out var(--t) both;
+}
+@keyframes be-ripple-once {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* With motion reduced nothing runs: things that only show while moving are
+   given a place to rest, so the picture is still complete. */
+:root.reduce-motion #bg .be-ash {
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
+    scale(calc(0.5 + var(--rest) * 2.4));
+  opacity: calc(0.95 - var(--rest) * 0.85);
+}
+:root.reduce-motion #bg .be-shine {
+  opacity: 0.35;
+}
+:root.reduce-motion #bg .be-flow {
+  opacity: 0.5;
+}

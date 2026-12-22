@@ -280,6 +280,34 @@ export const THEMES = [
     cellEmpty: '#dfead7',
     shadow: '40, 70, 50',
   }),
+  // a fair on a summer afternoon: a big wheel, a roundabout, striped tents and bunting
+  theme('fairground', 'Fairground', 'light', {
+    premium: true,
+    bg: '#fff5ec',
+    surface: '#ffffff',
+    surface2: '#fbe6d8',
+    text: '#2f2a3d',
+    muted: '#8b7d8a',
+    accent: '#0b8f99',
+    accentText: '#ffffff',
+    accent2: '#f0557f',
+    cellEmpty: '#f1d2bd',
+    shadow: '90, 50, 40',
+  }),
+  // seen from above: a gingham blanket on the grass, a spread of food, butterflies and a bee
+  theme('picnic', 'Picnic', 'light', {
+    premium: true,
+    bg: '#fff6ef',
+    surface: '#ffffff',
+    surface2: '#fbe4de',
+    text: '#33272a',
+    muted: '#8f7b7d',
+    accent: '#d9434e',
+    accentText: '#ffffff',
+    accent2: '#3f9a4a',
+    cellEmpty: '#f7ddd6',
+    shadow: '90, 40, 40',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -471,6 +499,32 @@ export const THEMES = [
     accentText: '#3a0f08',
     accent2: '#ffd95e',
     shadow: '8, 14, 48',
+  }),
+  // the works of a great clock: brass wheels turning each other, the escapement ticking
+  theme('clockwork', 'Clockwork', 'semi', {
+    premium: true,
+    bg: '#22403c',
+    surface: '#2d4f4a',
+    surface2: '#3a605a',
+    text: '#f3efe2',
+    muted: '#b3c4bd',
+    accent: '#e8b54a',
+    accentText: '#2a1c05',
+    accent2: '#e58a5e',
+    shadow: '6, 22, 20',
+  }),
+  // an island volcano at dusk: lava running to the sea, ash and lightning above it
+  theme('volcano', 'Volcano', 'semi', {
+    premium: true,
+    bg: '#2f3150',
+    surface: '#3b3e62',
+    surface2: '#4a4e77',
+    text: '#f6f1f4',
+    muted: '#bdb9d2',
+    accent: '#ff6f43',
+    accentText: '#3a0d02',
+    accent2: '#ffc65c',
+    shadow: '10, 8, 30',
   }),
 
   // ---------------- dark ----------------
@@ -671,6 +725,32 @@ export const THEMES = [
     accentText: '#2a1200',
     accent2: '#7fd8c4',
     cellEmpty: '#1b2f39',
+  }),
+  // a display over a river at night: rockets bursting above the city, mirrored in the water
+  theme('fireworks', 'Fireworks', 'dark', {
+    premium: true,
+    bg: '#0d0b1e',
+    surface: '#191632',
+    surface2: '#262248',
+    text: '#f5f0ff',
+    muted: '#a39dc4',
+    accent: '#ff5d73',
+    accentText: '#2a0510',
+    accent2: '#ffd166',
+    cellEmpty: '#1f1b3c',
+  }),
+  // a cavern of great crystals, glowing: a still pool, water dripping
+  theme('crystal-cave', 'Crystal Cave', 'dark', {
+    premium: true,
+    bg: '#0d1226',
+    surface: '#171d3a',
+    surface2: '#232a52',
+    text: '#eef3ff',
+    muted: '#9aa5cc',
+    accent: '#8fe4ff',
+    accentText: '#06263a',
+    accent2: '#c79bff',
+    cellEmpty: '#1c2344',
   }),
 
   // ---------------- special ----------------
@@ -934,6 +1014,12 @@ const THEME_CODES = {
   greenhouse: '58',
   reef: '59',
   campfire: '60',
+  fairground: '61',
+  picnic: '62',
+  clockwork: '63',
+  volcano: '64',
+  fireworks: '65',
+  'crystal-cave': '66',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

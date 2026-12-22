@@ -7,8 +7,8 @@
 //
 // Two more rules these keep, learned from the Glowshrooms win: a win has few
 // moving pieces (a swirl of sparks or a shoal of fish is ONE piece with its
-// bits painted on it: see `cluster`), and no see-through piece is much bigger
-// than what it shows.
+// bits painted on it: see `cluster` in js/bg-kit.js), and no see-through
+// piece is much bigger than what it shows.
 //
 // Each theme here is a design function (`name(r)`, r: the theme's seeded
 // random numbers) returning the background's HTML, and a win effect
@@ -16,67 +16,11 @@
 // HTML. They're exported at the bottom and joined to the rest in
 // js/backgrounds.js.
 
-import { fx, el, between, deg, pick, screen } from './bg-kit.js';
+import { fx, el, between, deg, pick, screen, put, sprite, cluster, dot, mix, lumps } from './bg-kit.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
 const layout = {};
-
-/** SVG drawn in its own units, put at (x, y) and scaled by s (sx, sy to stretch or flip). */
-const put = (inner, x, y, sx, sy = sx) =>
-  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${+sx.toFixed(4)} ${+sy.toFixed(4)})">${inner}</g>`;
-
-/** A small picture as its own element: its top left at (x, y), w wide and h tall, the SVG in a `box` viewBox. */
-const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
-  el(
-    cls,
-    { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
-    `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
-  );
-
-// A win's clusters are laid out at this part of their full size and grown the
-// rest of the way by their animation (--s), which quarters the memory each
-// takes. They are small soft things, so it doesn't show.
-const CLUSTER = 0.5;
-
-/**
- * Many small things as ONE moving piece: `bits` are [x, y, size, paint],
- * measured from (cx, cy), where they are at full size; paint is a CSS image
- * that fills a bit's square (a gradient, say). The piece grows and turns
- * about (cx, cy). The bits are on a sheet inside the piece that moves, not on
- * the piece itself: the browser looks again at a moving piece's style every
- * frame, and a long list of bits is slow to look at.
- */
-function cluster(cls, cx, cy, bits, vars = {}) {
-  const k = CLUSTER;
-  const x0 = Math.min(0, ...bits.map(([x, , s]) => x - s / 2));
-  const y0 = Math.min(0, ...bits.map(([, y, s]) => y - s / 2));
-  const x1 = Math.max(0, ...bits.map(([x, , s]) => x + s / 2));
-  const y1 = Math.max(0, ...bits.map(([, y, s]) => y + s / 2));
-  const sheet = bits
-    .map(
-      ([x, y, s, paint]) =>
-        `${paint} ${fx((x - s / 2 - x0) * k)}px ${fx((y - s / 2 - y0) * k)}px / ${fx(s * k)}px ${fx(s * k)}px no-repeat`
-    )
-    .join(',');
-  return el(
-    cls,
-    {
-      left: `${fx(cx + x0 * k)}px`,
-      top: `${fx(cy + y0 * k)}px`,
-      width: `${fx((x1 - x0) * k)}px`,
-      height: `${fx((y1 - y0) * k)}px`,
-      'transform-origin': `${fx(-x0 * k)}px ${fx(-y0 * k)}px`,
-      '--s': fx(1 / k),
-      ...vars,
-    },
-    `<i style="background:${sheet}"></i>`
-  );
-}
-
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
-const dot = (core, rgb, a = 0.8) =>
-  `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 
 // ======================================================================
 // Campfire
@@ -663,29 +607,8 @@ function campfireWin(r, W, H) {
 // Reef
 // ======================================================================
 
-/** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
-function mix(a, b, t) {
-  const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-  const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return `#${A.map((v, i) =>
-    Math.round(v + (B[i] - v) * t)
-      .toString(16)
-      .padStart(2, '0')
-  ).join('')}`;
-}
-
 // The water's colour at the reef's depth: shaded and far things lean towards it.
 const WATER = '#2f4189';
-
-/** A lumpy line through points [[x, y]...]: smooth, passing between them. */
-function lumps(pts) {
-  let d = `M${fx(pts[0][0])} ${fx(pts[0][1])}`;
-  for (let i = 1; i < pts.length - 1; i++) {
-    d += `Q${fx(pts[i][0])} ${fx(pts[i][1])} ${fx((pts[i][0] + pts[i + 1][0]) / 2)} ${fx((pts[i][1] + pts[i + 1][1]) / 2)}`;
-  }
-  const last = pts[pts.length - 1];
-  return `${d}L${fx(last[0])} ${fx(last[1])}`;
-}
 
 /** How high a mound of rock stands (0 to 1) at t (0 to 1) across it: things growing on it are planted there. */
 const domed = (t) => Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.7);
@@ -1714,7 +1637,7 @@ const butterfly = (wing, edge) =>
   `<g style="fill:${mix(wing, '#ffffff', 0.6)}"><circle cx="8" cy="8" r="1.6"/><circle cx="32" cy="8" r="1.6"/><circle cx="12" cy="24" r="1.2"/><circle cx="28" cy="24" r="1.2"/></g>` +
   '<path d="M20 10L17 4.5M20 10L23 4.5" style="fill:none;stroke:#3a2a22;stroke-width:.8;stroke-linecap:round"/>' +
   '<ellipse cx="20" cy="16.5" rx="1.5" ry="7" style="fill:#3a2a22"/>';
-const BUTTERFLIES = [
+export const BUTTERFLIES = [
   butterfly('#f59a2e', '#7a3f12'),
   butterfly('#5aa9f5', '#1f4f8f'),
   butterfly('#f7e36a', '#9a7a14'),
@@ -1723,7 +1646,7 @@ const BUTTERFLIES = [
 ];
 
 /** A butterfly on the wing: its place, size, and the loop it flies (in px, from where it starts). */
-function flit(r, x, y, size, M, kind, secs, delay) {
+export function flit(r, x, y, size, M, kind, secs, delay) {
   const hop = () => `${fx(between(r, -1, 1) * M * 0.16)}px`;
   return el(
     'bw-flit',
