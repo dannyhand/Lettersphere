@@ -45,6 +45,13 @@
   height: 100%;
 }
 
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (js/bg-kit.js: cluster) */
+.bg-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
 /* ---------- shared motions ---------- */
 .bg-float {
   animation: bg-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;

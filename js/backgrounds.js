@@ -15,7 +15,9 @@
 //   1. a design: a function in DESIGNS below (or EXTRA_DESIGNS in
 //      js/backgrounds-extra.js, MORE_DESIGNS in js/backgrounds-more.js,
 //      SPECIAL_DESIGNS in js/backgrounds-special.js, SCENE_DESIGNS in
-//      js/backgrounds-scenes.js, WILD_DESIGNS in js/backgrounds-wild.js) that
+//      js/backgrounds-scenes.js, WILD_DESIGNS in js/backgrounds-wild.js,
+//      FAIR_DESIGNS in js/backgrounds-fair.js, EARTH_DESIGNS in
+//      js/backgrounds-earth.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in SEEDS (or EXTRA_SEEDS): any number, fixed for good
@@ -34,6 +36,8 @@ import { MORE_DESIGNS, MORE_WINS } from './backgrounds-more.js';
 import { SPECIAL_DESIGNS, SPECIAL_WINS, SPECIAL_SEEDS } from './backgrounds-special.js';
 import { SCENE_DESIGNS, SCENE_WINS, SCENE_SEEDS } from './backgrounds-scenes.js';
 import { WILD_DESIGNS, WILD_WINS, WILD_SEEDS } from './backgrounds-wild.js';
+import { FAIR_DESIGNS, FAIR_WINS, FAIR_SEEDS } from './backgrounds-fair.js';
+import { EARTH_DESIGNS, EARTH_WINS, EARTH_SEEDS } from './backgrounds-earth.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -569,8 +573,17 @@ const SEEDS = {
 const WIN_MS = 4000;
 
 // The extra (token-unlocked) themes' designs live in js/backgrounds-extra.js.
-Object.assign(DESIGNS, EXTRA_DESIGNS, MORE_DESIGNS, SPECIAL_DESIGNS, SCENE_DESIGNS, WILD_DESIGNS);
-Object.assign(SEEDS, EXTRA_SEEDS, SPECIAL_SEEDS, SCENE_SEEDS, WILD_SEEDS);
+Object.assign(
+  DESIGNS,
+  EXTRA_DESIGNS,
+  MORE_DESIGNS,
+  SPECIAL_DESIGNS,
+  SCENE_DESIGNS,
+  WILD_DESIGNS,
+  FAIR_DESIGNS,
+  EARTH_DESIGNS
+);
+Object.assign(SEEDS, EXTRA_SEEDS, SPECIAL_SEEDS, SCENE_SEEDS, WILD_SEEDS, FAIR_SEEDS, EARTH_SEEDS);
 
 const WINS = {
   // light rays fanning down from the top, slowly turning
@@ -730,6 +743,8 @@ const WINS = {
   ...SPECIAL_WINS,
   ...SCENE_WINS,
   ...WILD_WINS,
+  ...FAIR_WINS,
+  ...EARTH_WINS,
 };
 
 let winRun = null;
@@ -795,6 +810,12 @@ const PIXEL_DESIGNS = new Set([
   'greenhouse',
   'reef',
   'campfire',
+  'fairground',
+  'picnic',
+  'clockwork',
+  'volcano',
+  'fireworks',
+  'crystal-cave',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

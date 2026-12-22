@@ -97,6 +97,83 @@ export function edgeSpots(r, W, H, n, size) {
   return spots;
 }
 
+/** SVG drawn in its own units, put at (x, y) and scaled by s (sx, sy to stretch or flip). */
+export const put = (inner, x, y, sx, sy = sx) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${+sx.toFixed(4)} ${+sy.toFixed(4)})">${inner}</g>`;
+
+/** A small picture as its own element: its top left at (x, y), w wide and h tall, the SVG in a `box` viewBox. */
+export const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
+  el(
+    cls,
+    { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
+    `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
+  );
+
+// A win's clusters are laid out at this part of their full size and grown the
+// rest of the way by their animation (--s), which quarters the memory each
+// takes. They are small soft things, so it doesn't show.
+const CLUSTER = 0.5;
+
+/**
+ * Many small things as ONE moving piece: `bits` are [x, y, size, paint],
+ * measured from (cx, cy), where they are at full size; paint is a CSS image
+ * that fills a bit's square (a gradient, say). The piece grows and turns
+ * about (cx, cy). The bits are on a sheet inside the piece that moves, not on
+ * the piece itself: the browser looks again at a moving piece's style every
+ * frame, and a long list of bits is slow to look at.
+ */
+export function cluster(cls, cx, cy, bits, vars = {}) {
+  const k = CLUSTER;
+  const x0 = Math.min(0, ...bits.map(([x, , s]) => x - s / 2));
+  const y0 = Math.min(0, ...bits.map(([, y, s]) => y - s / 2));
+  const x1 = Math.max(0, ...bits.map(([x, , s]) => x + s / 2));
+  const y1 = Math.max(0, ...bits.map(([, y, s]) => y + s / 2));
+  const sheet = bits
+    .map(
+      ([x, y, s, paint]) =>
+        `${paint} ${fx((x - s / 2 - x0) * k)}px ${fx((y - s / 2 - y0) * k)}px / ${fx(s * k)}px ${fx(s * k)}px no-repeat`
+    )
+    .join(',');
+  return el(
+    `bg-cluster ${cls}`,
+    {
+      left: `${fx(cx + x0 * k)}px`,
+      top: `${fx(cy + y0 * k)}px`,
+      width: `${fx((x1 - x0) * k)}px`,
+      height: `${fx((y1 - y0) * k)}px`,
+      'transform-origin': `${fx(-x0 * k)}px ${fx(-y0 * k)}px`,
+      '--s': fx(1 / k),
+      ...vars,
+    },
+    `<i style="background:${sheet}"></i>`
+  );
+}
+
+/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+export const dot = (core, rgb, a = 0.8) =>
+  `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
+
+/** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
+export function mix(a, b, t) {
+  const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${A.map((v, i) =>
+    Math.round(v + (B[i] - v) * t)
+      .toString(16)
+      .padStart(2, '0')
+  ).join('')}`;
+}
+
+/** A lumpy line through points [[x, y]...]: smooth, passing between them. */
+export function lumps(pts) {
+  let d = `M${fx(pts[0][0])} ${fx(pts[0][1])}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    d += `Q${fx(pts[i][0])} ${fx(pts[i][1])} ${fx((pts[i][0] + pts[i + 1][0]) / 2)} ${fx((pts[i][1] + pts[i + 1][1]) / 2)}`;
+  }
+  const last = pts[pts.length - 1];
+  return `${d}L${fx(last[0])} ${fx(last[1])}`;
+}
+
 let turn = 0;
 /**
  * Run `jobs` (functions) one after another with a frame between them, so

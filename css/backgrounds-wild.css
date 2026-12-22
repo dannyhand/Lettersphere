@@ -17,16 +17,6 @@
   height: 100%;
 }
 
-/* a win's cluster of small things: one moving piece, its bits painted on the
-   sheet inside it (js: cluster) */
-.bw-whirl > i,
-.bw-newstars > i,
-.bw-fizz > i,
-.bw-bloom > i {
-  position: absolute;
-  inset: 0;
-}
-
 /* ---------- Campfire ---------- */
 /* a flame, standing on the middle of its foot. The tongue is its place (and
    lean); the flame inside flickers: squeezed and stretched, leaning each way. */
