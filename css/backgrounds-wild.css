@@ -1,0 +1,788 @@
+/* Backgrounds of Greenhouse, Reef and Campfire (built by
+   js/backgrounds-wild.js). Same rule as css/backgrounds.css: only transform
+   and opacity animate. */
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.bw-still > svg,
+.bw-breathe > svg,
+.bw-blink > svg,
+.bw-flame > svg,
+.bw-sway > svg,
+.bw-waft > svg,
+.bw-dart > svg,
+.bw-layer > svg,
+.bw-flipper > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (js: cluster) */
+.bw-whirl > i,
+.bw-newstars > i,
+.bw-fizz > i,
+.bw-bloom > i {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Campfire ---------- */
+/* a flame, standing on the middle of its foot. The tongue is its place (and
+   lean); the flame inside flickers: squeezed and stretched, leaning each way. */
+.bw-tongue {
+  transform-origin: 50% 100%;
+}
+.bw-flame {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: bw-flame var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bw-flame {
+  0%,
+  100% {
+    transform: scale(1) skewX(0deg);
+  }
+  17% {
+    transform: scale(0.92, 1.1) skewX(5deg);
+  }
+  36% {
+    transform: scale(1.07, 0.9) skewX(-7deg);
+  }
+  55% {
+    transform: scale(0.94, 1.15) skewX(3deg);
+  }
+  78% {
+    transform: scale(1.05, 0.95) skewX(-4deg);
+  }
+}
+/* a spark: up, wandering, and out */
+.bw-spark {
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-spark var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes bw-spark {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--mx), calc(var(--dy) * 0.55)) scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    opacity: 0;
+  }
+}
+/* a puff of smoke: up and away on the wind, spreading and thinning */
+.bw-smoke {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(186, 204, 212, 0.3),
+    rgba(186, 204, 212, 0.14) 50%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-smoke var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bw-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(2.6);
+    opacity: 0;
+  }
+}
+/* the fire's light on the clearing, never quite steady */
+.bw-firelight {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 150, 60, 0.42),
+    rgba(255, 120, 40, 0.16) 52%,
+    transparent
+  );
+  will-change: transform, opacity;
+  animation: bw-firelight 2.7s ease-in-out infinite;
+}
+@keyframes bw-firelight {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.84;
+  }
+  23% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  47% {
+    transform: scale(0.98);
+    opacity: 0.76;
+  }
+  71% {
+    transform: scale(1.03);
+    opacity: 0.96;
+  }
+}
+/* mist on the lake */
+.bw-mist {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(190, 220, 226, 0.13), transparent);
+}
+/* the lantern's light */
+.bw-halo {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 224, 150, 0.5),
+    rgba(255, 200, 110, 0.14) 55%,
+    transparent
+  );
+}
+/* a moth: a speck on the rim of a turning circle (bg-spin), fluttering */
+.bw-moth {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0.9vmin;
+  height: 0.55vmin;
+  margin-left: -0.45vmin;
+  border-radius: 50%;
+  background: #f3e9d2;
+  animation: bw-flutter var(--d) ease-in-out infinite alternate;
+}
+@keyframes bw-flutter {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(0.5, 1.3) translateY(0.6vmin);
+  }
+}
+/* the owl's eyes: open, but for a blink now and then */
+.bw-blink {
+  animation: bw-blink var(--d) linear infinite;
+}
+@keyframes bw-blink {
+  0%,
+  43%,
+  47%,
+  88%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  44.5%,
+  45.8%,
+  89.5%,
+  90.6% {
+    opacity: 0;
+  }
+}
+/* the dog asleep: its side rising and falling */
+.bw-breathe {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: bw-breathe 3.4s ease-in-out infinite alternate;
+}
+@keyframes bw-breathe {
+  to {
+    transform: scaleY(1.05);
+  }
+}
+/* a shooting star: a streak along its own slope (--a), seen for a moment at
+   the end of each long wait */
+.bw-shoot,
+.bw-meteor {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  opacity: 0;
+  transform-origin: 100% 50%;
+  will-change: transform, opacity;
+}
+.bw-shoot {
+  animation: bw-shoot var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bw-shoot {
+  0%,
+  92% {
+    transform: rotate(var(--a)) translateX(0);
+    opacity: 0;
+  }
+  93.5% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--run));
+    opacity: 0;
+  }
+}
+/* the win's falling stars: the same streak, once */
+.bw-meteor {
+  height: 3px;
+  animation: bw-meteor 0.9s ease-in var(--t) both;
+}
+@keyframes bw-meteor {
+  0% {
+    transform: rotate(var(--a)) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--run));
+    opacity: 0;
+  }
+}
+/* the win: a burst of light from the fire */
+.bw-blaze {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 214, 130, 0.75),
+    rgba(255, 150, 60, 0.28) 55%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-blaze 2.6s ease-out 0.1s both;
+}
+@keyframes bw-blaze {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.5);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+/* ...and one great flame leaping out of it, twice */
+.bw-leap {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: bw-leap 2.8s ease-in-out 0.1s both;
+}
+@keyframes bw-leap {
+  0% {
+    transform: scale(0.8, 0.5);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.1, 1.5) skewX(-5deg);
+    opacity: 0.95;
+  }
+  34% {
+    transform: scale(0.95, 1.05) skewX(4deg);
+    opacity: 0.8;
+  }
+  56% {
+    transform: scale(1.05, 1.4) skewX(-4deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(0.9, 0.7);
+    opacity: 0;
+  }
+}
+/* ...its sparks going up in a whirl: each whirl one piece (js: cluster) */
+.bw-whirl {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-whirl var(--d) cubic-bezier(0.2, 0.6, 0.35, 1) var(--t) both;
+}
+@keyframes bw-whirl {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.12)) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+/* ...and new stars coming out, a patch of sky at a time */
+.bw-newstars {
+  opacity: 0;
+  transform: scale(var(--s));
+  will-change: opacity;
+  animation: bw-newstars 2.4s ease-in-out var(--t) both;
+}
+@keyframes bw-newstars {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Reef ---------- */
+/* the surface from underneath: a band of ripples drawn twice, slid by half its width */
+.bw-surface {
+  left: 0;
+  top: 0;
+  width: 200%;
+  will-change: transform;
+  animation: bg-slide var(--d) linear infinite;
+}
+.bw-surface.bw-rev {
+  animation-direction: reverse;
+}
+/* a shaft of sunlight: leaning (--a), swinging a little, brightening and dimming */
+.bw-shaft {
+  top: 0;
+  opacity: var(--o);
+  transform: rotate(var(--a));
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+  animation: bw-shaft var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bw-shaft {
+  from {
+    transform: rotate(calc(var(--a) - 1.5deg));
+    opacity: calc(var(--o) * 0.45);
+  }
+  to {
+    transform: rotate(calc(var(--a) + 1.5deg));
+    opacity: var(--o);
+  }
+}
+/* light on the sand: two nets of lines that take turns showing */
+.bw-caustic {
+  will-change: opacity;
+  animation: bw-caustic 4.2s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bw-caustic {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* fans and grass rocking on their foot in the swell */
+.bw-sway,
+.bw-waft {
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.bw-sway {
+  animation: bw-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bw-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* the anemone's arms, leaning over with the water and back */
+.bw-waft {
+  animation: bw-waft var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bw-waft {
+  from {
+    transform: skewX(calc(var(--turn) * -1.6)) scaleY(0.96);
+  }
+  to {
+    transform: skewX(calc(var(--turn) * 1.6)) scaleY(1.04);
+  }
+}
+/* something swimming across: from off one side to off the other (--w is its
+   own width). bw-left goes the other way. With motion reduced it rests --rs
+   of the way across. */
+.bw-swim {
+  left: 0;
+  will-change: transform;
+  animation: bw-swim var(--d) linear var(--delay, 0s) infinite;
+}
+.bw-swim.bw-left {
+  animation-direction: reverse;
+}
+@keyframes bw-swim {
+  from {
+    transform: translateX(calc(var(--w) * -1));
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+.bw-swim svg,
+.bw-shoal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* ...rising and sinking a little as it goes, nose up on the way up */
+.bw-bob {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: bw-bob var(--d) ease-in-out infinite alternate;
+}
+@keyframes bw-bob {
+  from {
+    transform: translateY(calc(var(--dy) * -1)) rotate(-2deg);
+  }
+  to {
+    transform: translateY(var(--dy)) rotate(2deg);
+  }
+}
+/* the manta's wings beating: seen from below, that is the ray growing
+   narrower and wider */
+.bw-flap {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: bw-flap var(--d) ease-in-out infinite alternate;
+}
+@keyframes bw-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.66);
+  }
+}
+/* the turtle: body and flippers are the same size, one over another, and each
+   front flipper strokes about its shoulder */
+.bw-layer,
+.bw-flipper {
+  position: absolute;
+  inset: 0;
+}
+.bw-flipper {
+  transform-origin: 65% 67%;
+  will-change: transform;
+  animation: bw-stroke var(--d) ease-in-out infinite alternate;
+}
+.bw-flipper.bw-far {
+  transform-origin: 65% 33%;
+  animation-name: bw-stroke-far;
+}
+@keyframes bw-stroke {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes bw-stroke-far {
+  from {
+    transform: rotate(26deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+/* a clownfish: out from the anemone and back, turning round at each end
+   (--flip: 1 for something that doesn't turn: the crab, going sideways) */
+.bw-dart {
+  will-change: transform;
+  animation: bw-dart var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bw-dart {
+  0%,
+  8% {
+    transform: translate(0, 0) scaleX(1);
+  }
+  40%,
+  46% {
+    transform: translate(var(--dx), var(--dy)) scaleX(1);
+  }
+  52%,
+  58% {
+    transform: translate(var(--dx), var(--dy)) scaleX(var(--flip, -1));
+  }
+  92%,
+  96% {
+    transform: translate(0, 0) scaleX(var(--flip, -1));
+  }
+  100% {
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+/* a bubble going up, wobbling */
+.bw-bubble {
+  border-radius: 50%;
+  border: 1px solid rgba(235, 243, 255, 0.7);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.55), transparent 42%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-bubble var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bw-bubble {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(var(--mx), calc(var(--dy) * 0.5)) scale(0.9);
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.2);
+    opacity: 0;
+  }
+}
+/* the win: a shoal pouring across in a shallow curve, one piece */
+.bw-shoal {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-shoal var(--d) cubic-bezier(0.3, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes bw-shoal {
+  0% {
+    transform: translate(0, 0) rotate(var(--tilt));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--arc)) rotate(0deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 0) rotate(calc(var(--tilt) * -1));
+    opacity: 0;
+  }
+}
+/* ...and a burst of bubbles going up off the reef, one piece (js: cluster) */
+.bw-fizz {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-fizz var(--d) cubic-bezier(0.2, 0.5, 0.4, 1) var(--t) both;
+}
+@keyframes bw-fizz {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.2));
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* ---------- Greenhouse ---------- */
+/* (palms, baskets and the corner leaves rock with bw-sway: see Reef) */
+/* sunlight crossing the glass: a soft slanting band, to and fro */
+.bw-sunband {
+  top: -20%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent);
+  transform: translateX(0) rotate(16deg);
+  will-change: transform, opacity;
+  animation: bw-sunband 36s ease-in-out infinite alternate;
+}
+@keyframes bw-sunband {
+  from {
+    transform: translateX(calc(var(--run) * -1)) rotate(16deg);
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(var(--run)) rotate(16deg);
+    opacity: 0.5;
+  }
+}
+/* a butterfly wandering: round a loop of three places and home again, turning as it goes */
+.bw-flit {
+  will-change: transform;
+  animation: bw-flit var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bw-flit {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(var(--a0));
+  }
+  25% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--a1));
+  }
+  50% {
+    transform: translate(var(--x2), var(--y2)) rotate(var(--a2));
+  }
+  75% {
+    transform: translate(var(--x3), var(--y3)) rotate(var(--a1));
+  }
+}
+/* ...its wings beating: from above, that is the pair closing up towards the body */
+.bw-wings {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: bw-wings var(--d) ease-in-out infinite alternate;
+}
+.bw-wings > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bw-wings {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.22);
+  }
+}
+/* a drop of water: nothing for a long wait, then it falls */
+.bw-drip {
+  width: 0.9vmin;
+  height: 1.3vmin;
+  margin-left: -0.45vmin;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: #8fc5e6;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-drip var(--d) ease-in var(--delay, 0s) infinite;
+}
+@keyframes bw-drip {
+  0%,
+  78% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  82% {
+    transform: translateY(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(var(--fall)) scale(1);
+    opacity: 0.7;
+  }
+}
+/* the win: a rainbow in the mist, coming and going */
+.bw-rainbow {
+  opacity: 0;
+  will-change: opacity;
+  animation: bw-rainbow 3.6s ease-in-out 0.2s both;
+}
+@keyframes bw-rainbow {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  62% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* ...blossom bursting open: each burst one piece (js: cluster), opening out and turning */
+.bw-bloom {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-bloom var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes bw-bloom {
+  0% {
+    transform: scale(calc(var(--s) * 0.1)) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+/* ...and butterflies going up and away, each on its own curve */
+.bw-rise {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bw-rise var(--d) ease-in-out var(--t) both;
+}
+@keyframes bw-rise {
+  0% {
+    transform: translate(0, 0) rotate(var(--a0)) scale(0.5);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--mx), calc(var(--dy) * 0.5)) rotate(var(--a1)) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a0)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* With motion reduced nothing runs: the things that only show while moving
+   are given a place to rest, so the picture is still complete. */
+/* (--rest: how far along its way each one stands, so a thread of smoke or
+   bubbles is still a thread) */
+:root.reduce-motion #bg .bw-smoke {
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
+    scale(calc(0.4 + var(--rest) * 2));
+  opacity: calc(0.75 - var(--rest) * 0.7);
+}
+:root.reduce-motion #bg .bw-spark {
+  transform: translate(var(--mx), calc(var(--dy) * 0.45));
+  opacity: 0.8;
+}
+:root.reduce-motion #bg .bw-swim {
+  transform: translateX(calc(var(--rs) * 100vw));
+}
+:root.reduce-motion #bg .bw-bubble {
+  transform: translate(var(--mx), calc(var(--dy) * var(--rest) * 0.8));
+  opacity: 0.8;
+}

@@ -1,7 +1,6 @@
-// Shared pieces for the animated backgrounds (js/backgrounds.js,
-// js/backgrounds-extra.js, js/backgrounds-more.js and
-// js/backgrounds-special.js): seeded randomness, element builders and the
-// win-effect helpers.
+// Shared pieces for the animated backgrounds (js/backgrounds.js and the
+// js/backgrounds-*.js files beside it): seeded randomness, element builders
+// and the win-effect helpers.
 
 /**
  * Random numbers (0 to 1) from a seed: the same seed gives the same numbers

@@ -266,6 +266,20 @@ export const THEMES = [
     cellEmpty: '#ece2d0',
     shadow: '60, 48, 30',
   }),
+  // inside an old glasshouse: white ironwork, orchids, big leaves and butterflies
+  theme('greenhouse', 'Greenhouse', 'light', {
+    premium: true,
+    bg: '#f3f8ee',
+    surface: '#ffffff',
+    surface2: '#e2eedc',
+    text: '#22312a',
+    muted: '#6b7d70',
+    accent: '#b5308a',
+    accentText: '#ffffff',
+    accent2: '#2f9460',
+    cellEmpty: '#dfead7',
+    shadow: '40, 70, 50',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -444,6 +458,19 @@ export const THEMES = [
     accentText: '#06302b',
     accent2: '#ffb454',
     shadow: '30, 8, 26',
+  }),
+  // a coral garden in warm, shallow water: fish, a turtle, light from above
+  theme('reef', 'Reef', 'semi', {
+    premium: true,
+    bg: '#2c3b80',
+    surface: '#384a92',
+    surface2: '#475ba6',
+    text: '#f4f6ff',
+    muted: '#bcc6ea',
+    accent: '#ff8a73',
+    accentText: '#3a0f08',
+    accent2: '#ffd95e',
+    shadow: '8, 14, 48',
   }),
 
   // ---------------- dark ----------------
@@ -631,6 +658,19 @@ export const THEMES = [
     accentText: '#141a3a',
     accent2: '#ffcf7a',
     cellEmpty: '#1e2654',
+  }),
+  // a camp in the pines at night: the fire, a lit tent, mountains and stars
+  theme('campfire', 'Campfire', 'dark', {
+    premium: true,
+    bg: '#0b1820',
+    surface: '#15262f',
+    surface2: '#213741',
+    text: '#fbeedd',
+    muted: '#9fb1b5',
+    accent: '#ff9440',
+    accentText: '#2a1200',
+    accent2: '#7fd8c4',
+    cellEmpty: '#1b2f39',
   }),
 
   // ---------------- special ----------------
@@ -891,6 +931,9 @@ const THEME_CODES = {
   origami: '55',
   canyon: '56',
   constellations: '57',
+  greenhouse: '58',
+  reef: '59',
+  campfire: '60',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
