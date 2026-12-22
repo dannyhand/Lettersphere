@@ -35,14 +35,25 @@ function curve(pts) {
 // Dunes
 // ======================================================================
 
-/** A camel seen from the side, in a 40 x 30 box, facing right. */
+/** A camel seen from the side, in a 40 x 30 box, facing right: everything but its legs. */
 const CAMEL =
   '<ellipse cx="18" cy="14" rx="11" ry="5.2"/>' +
   '<path d="M10.5 11.5Q16 0 22.5 10.5Z"/>' +
   '<path d="M26 12C30.5 12 30.5 6.5 32.5 3L36 3.6C34.6 7 35 13.5 29 17.5Z"/>' +
   '<ellipse cx="36.2" cy="3.6" rx="3.1" ry="1.8"/>' +
-  '<path d="M9.4 16.5 8.4 29h1.8l1.9-11.5zM15.5 18l.3 11h1.8l.5-11zM21.6 18l.7 11h1.8l-.3-11zM26 16.5 28.1 29h1.8l-1.5-13.5z"/>' +
   '<path d="M7.2 12.5C5.4 14 5.4 17 5.8 19.5" style="fill:none;stroke-width:1;stroke-linecap:round"/>';
+
+// Its legs, in the same box, as two pairs: a back leg and a front leg each.
+// A camel paces: both legs of one side step together, then both of the other.
+const CAMEL_LEGS = [
+  'M9.4 16.5 8.4 29h1.8l1.9-11.5zM21.6 18l.7 11h1.8l-.3-11z',
+  'M15.5 18l.3 11h1.8l.5-11zM26 16.5 28.1 29h1.8l-1.5-13.5z',
+];
+// Where the legs join the body (down the box), how far they swing each way
+// (degrees), and how long they are (as a part of the camel's height).
+const CAMEL_HIP = 17 / 30;
+const CAMEL_SWING = 15;
+const CAMEL_LEG = 12 / 30;
 
 /** A saguaro cactus standing in a 40 x 80 box. */
 function cactus(light, dark) {
@@ -162,9 +173,22 @@ function dunes(r) {
   {
     const ch = M * 0.05;
     const cw = (ch * 40) / 30;
+    const cross = 150; // seconds from one side to the other
+    // They walk rather than slide: while a foot is down it is carried back
+    // exactly as fast as the camel moves forward, so it stays where it was
+    // put. That fixes how long a step takes: a foot goes from full forward to
+    // full back in half of it. (The caravan travels the screen's width and
+    // 44vmin more: see bn-cross.)
+    const reach = 2 * CAMEL_LEG * ch * Math.tan((CAMEL_SWING * Math.PI) / 180);
+    const pace = (2 * reach * cross) / (W + M * 0.44);
     let camels = '';
     for (let i = 0; i < 4; i++) {
-      camels += `<svg viewBox="0 0 40 30" style="position:absolute;left:${fx(i * cw * 1.25)}px;top:${fx(i % 2 ? ch * 0.03 : 0)}px;width:${fx(cw)}px;height:${fx(ch)}px;fill:#8d5f43;stroke:#8d5f43">${CAMEL}</svg>`;
+      // (each camel a little out of step with the one in front)
+      const legs = CAMEL_LEGS.map(
+        (d, pair) =>
+          `<svg class="bn-leg" viewBox="0 0 40 30" style="--a:${CAMEL_SWING}deg;--hip:${fx(CAMEL_HIP * 100)}%;--d:${fx(pace)}s;--delay:${fx(-pace * (i * 0.29 + pair * 0.5))}s"><path d="${d}"/></svg>`
+      ).join('');
+      camels += `<i class="bn-camel" style="left:${fx(i * cw * 1.25)}px;top:${fx(i % 2 ? ch * 0.03 : 0)}px;width:${fx(cw)}px;height:${fx(ch)}px"><svg viewBox="0 0 40 30">${CAMEL}</svg>${legs}</i>`;
     }
     h += el(
       'bn-caravan',
@@ -172,7 +196,7 @@ function dunes(r) {
         top: `${fx(hz - ch * 0.94)}px`,
         width: `${fx(cw * 5)}px`,
         height: `${fx(ch)}px`,
-        '--d': '150s',
+        '--d': `${cross}s`,
         '--rs': 0.55,
       },
       camels
@@ -2267,47 +2291,94 @@ function glowshrooms(r) {
   return h;
 }
 
-/** Win: every cap puffs: a flash of light and a cloud of spores from each, the big ones twice (and they all breathe faster). */
+// The win's pieces are kept few. A cloud of spores is one piece with its dots
+// painted on it, growing out of its cap; a piece for every spore (there are
+// some two hundred) made the win stutter on phones, where each moving piece
+// costs a little every frame. Clouds and flashes are also laid out at this
+// part of their full size and grown the rest of the way by the animation,
+// which quarters the memory they take. They are soft glows: it doesn't show.
+const PUFF_SCALE = 0.5;
+
+/**
+ * One cloud of spores from the cap c: n dots that end up fanned out above it, `far` away or so (to the left for side -1, the right for 1, both for 0).
+ */
+function sporeCloud(r, c, side, n, far, M, t0) {
+  const g = GLOW[c.hue];
+  const k = PUFF_SCALE;
+  // where each dot ends up, measured from the cap: [x, y, size]
+  const dots = [];
+  for (let i = 0; i < n; i++) {
+    const a = between(r, side > 0 ? 0 : -1.2, side < 0 ? 0 : 1.2); // up, fanning out
+    const reach = far * between(r, 0.45, 1.2);
+    dots.push([Math.sin(a) * reach, -Math.cos(a) * reach, M * between(r, 0.01, 0.026)]);
+  }
+  // the box that just holds them all (and the cap, which it grows out of)
+  const x0 = Math.min(0, ...dots.map(([x, , s]) => x - s / 2));
+  const y0 = Math.min(0, ...dots.map(([, y, s]) => y - s / 2));
+  const x1 = Math.max(0, ...dots.map(([x, , s]) => x + s / 2));
+  const y1 = Math.max(0, ...dots.map(([, y, s]) => y + s / 2));
+  const spots = dots.map(
+    ([x, y, s]) =>
+      `radial-gradient(closest-side, ${g.hi}, rgba(${g.rgb}, .8) 64%, transparent) ${fx((x - s / 2 - x0) * k)}px ${fx((y - s / 2 - y0) * k)}px / ${fx(s * k)}px ${fx(s * k)}px no-repeat`
+  );
+  // (The dots are on a sheet inside the piece that moves, not on the piece
+  // itself: the browser looks again at a moving piece's style every frame,
+  // and this long list of dots is slow to look at.)
+  return el(
+    'bn-puff',
+    {
+      left: `${fx(c.x + x0 * k)}px`,
+      top: `${fx(c.y + y0 * k)}px`,
+      width: `${fx((x1 - x0) * k)}px`,
+      height: `${fx((y1 - y0) * k)}px`,
+      'transform-origin': `${fx(-x0 * k)}px ${fx(-y0 * k)}px`,
+      '--s': fx(1 / k),
+      // (the cloud curls outwards as it thins)
+      '--turn': `${fx((side || (r() < 0.5 ? -1 : 1)) * between(r, 4, 10))}deg`,
+      '--d': `${fx(between(r, 1.4, 2.2))}s`,
+      '--t': `${fx(t0 + r() * 0.2)}s`,
+    },
+    `<i style="background:${spots.join(',')}"></i>`
+  );
+}
+
+/** Win: every cap puffs: a flash of light and a cloud of spores from each, the biggest ones twice (and they all breathe faster). */
 function glowshroomsWin(r, W, H) {
   const M = Math.min(W, H);
+  const k = PUFF_SCALE;
   const caps = layout.caps || [];
+  const big = caps.filter((c) => !c.small);
   // (the big ones, and enough of the small ones to light the whole wood)
-  const from = [...caps.filter((c) => !c.small), ...caps.filter((c) => c.small)].slice(0, 18);
+  const from = [...big, ...caps.filter((c) => c.small)].slice(0, 18);
+  const twice = new Set([...big].sort((a, b) => b.R - a.R).slice(0, 4));
   let h = '';
-  const puff = (c, t0, strength) => {
+  from.forEach((c, ci) => {
     const g = GLOW[c.hue];
-    const R = c.R * (c.small ? 1.9 : 1.5);
-    h += el('bn-flash', {
-      left: `${fx(c.x - R)}px`,
-      top: `${fx(c.y - R)}px`,
-      width: `${fx(R * 2)}px`,
-      height: `${fx(R * 2)}px`,
-      background: `radial-gradient(circle, rgba(${g.rgb}, ${fx(0.7 * strength)}), rgba(${g.rgb}, ${fx(0.22 * strength)}) 40%, transparent 70%)`,
+    const t0 = 0.15 + (ci % 6) * 0.2 + r() * 0.2;
+    // (Glows this size cover a good part of the screen between them, and
+    // every bit of screen a see-through piece covers has to be mixed again
+    // each frame: so the flash stays near its cap, and the widest is held in.)
+    const R = Math.min(c.R * (c.small ? 1.7 : 1.2), M * 0.3);
+    h += el('bn-capglow', {
+      left: `${fx(c.x - R * k)}px`,
+      top: `${fx(c.y - R * k)}px`,
+      width: `${fx(R * 2 * k)}px`,
+      height: `${fx(R * 2 * k)}px`,
+      background: `radial-gradient(closest-side, rgba(${g.rgb}, .7), rgba(${g.rgb}, .22) 57%, transparent)`,
+      '--s': fx(1 / k),
       '--t': `${fx(t0)}s`,
     });
-    const n = Math.round((c.small ? 7 : 14) * strength);
-    for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + between(r, -1.2, 1.2); // up, fanning out
-      const far = (c.small ? M * 0.15 : M * 0.34) * between(r, 0.45, 1.2);
-      const s = M * between(r, 0.01, 0.026);
-      h += el('bn-burst', {
-        left: `${fx(c.x + between(r, -1, 1) * c.R * 0.5 - s / 2)}px`,
-        top: `${fx(c.y - s / 2)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s)}px`,
-        'border-radius': '50%',
-        background: `radial-gradient(circle, ${g.hi}, rgba(${g.rgb}, .8) 45%, transparent 75%)`,
-        '--dx': `${fx(Math.cos(a) * far)}px`,
-        '--dy': `${fx(Math.sin(a) * far)}px`,
-        '--d': `${fx(between(r, 1.3, 2.2))}s`,
-        '--t': `${fx(t0 + r() * 0.25)}s`,
-      });
+    if (c.small) {
+      h += sporeCloud(r, c, 0, 7, M * 0.15, M, t0);
+    } else {
+      // a bigger cap throws its spores further
+      const far = Math.max(M * 0.16, Math.min(M * 0.34, c.R * 1.4));
+      // (its cloud in two halves, which drift apart at their own speeds)
+      h += sporeCloud(r, c, -1, 8, far, M, t0);
+      h += sporeCloud(r, c, 1, 8, far, M, t0);
+      // and from the biggest, a second, thinner puff
+      if (twice.has(c)) h += sporeCloud(r, c, 0, 10, far, M, t0 + 1.35);
     }
-  };
-  from.forEach((c, ci) => {
-    const t0 = 0.15 + (ci % 6) * 0.2 + r() * 0.2;
-    puff(c, t0, 1);
-    if (!c.small) puff(c, t0 + 1.35, 0.7);
   });
   return h;
 }

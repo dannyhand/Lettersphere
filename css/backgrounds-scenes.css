@@ -51,6 +51,42 @@
     transform: translateX(calc(100vw + 4vmin));
   }
 }
+/* One camel: its body, and its legs as two pairs laid over it. */
+.bn-camel {
+  position: absolute;
+}
+#bg .bn-camel > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #8d5f43;
+  stroke: #8d5f43;
+}
+/* A pair of legs stepping (the camels face right). Leaning the pair over from
+   the hips moves the feet and leaves the hips where they are. A foot is down
+   for the first half, carried from the front to the back at a steady speed
+   (the camel's own: see the design), then lifted and swung forward again. */
+#bg .bn-camel > .bn-leg {
+  stroke: none;
+  transform-origin: 50% var(--hip);
+  will-change: transform;
+  animation: bn-step var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bn-step {
+  0% {
+    transform: skewX(var(--a)) scaleY(1);
+  }
+  50% {
+    transform: skewX(calc(var(--a) * -1)) scaleY(1);
+  }
+  75% {
+    transform: skewX(0deg) scaleY(0.9);
+  }
+  100% {
+    transform: skewX(var(--a)) scaleY(1);
+  }
+}
 /* sand blowing off a crest: a pale streak that slides and fades */
 .bn-wisp {
   height: 0.5vmin;
@@ -295,7 +331,7 @@
     transform: rotate(var(--a, 2deg));
   }
 }
-/* a win's flying bits (juice, spores): out along --dx, --dy and gone */
+/* a win's flying bits (Citrus's drops of juice): out along --dx, --dy and gone */
 .bn-burst {
   opacity: 0;
   animation: bn-burst var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
@@ -600,7 +636,7 @@
     opacity: 0;
   }
 }
-/* the win: a flash from a cap */
+/* a win's flash, swelling and fading (Citrus's rings of spray and its glints) */
 .bn-flash {
   border-radius: 50%;
   opacity: 0;
@@ -616,6 +652,51 @@
   }
   100% {
     transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* the win: a cloud of spores from a cap, as one piece with its dots painted
+   on it. It is laid out small and grows out of the cap (its transform-origin)
+   to --s times that, curling a little, as it thins. */
+.bn-puff {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-puff var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
+}
+.bn-puff > i {
+  position: absolute;
+  inset: 0;
+}
+@keyframes bn-puff {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+/* the win: the flash from that cap, laid out small in the same way */
+.bn-capglow {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-capglow 1.4s ease-out var(--t) both;
+}
+@keyframes bn-capglow {
+  0% {
+    transform: scale(calc(var(--s) * 0.5));
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(calc(var(--s) * 1.5));
     opacity: 0;
   }
 }
