@@ -8,6 +8,9 @@
 //   a shuffled order, every theme once before any comes back, never the same
 //   theme twice in a row. The order depends only on the pool, so every player
 //   with the same groups picked sees the same theme on the same level.
+// - The first time through, the Special group's themes (Newspaper,
+//   Blueprint...) wait until level 23: they change the whole look of the
+//   game, which is jarring on a new player's third level.
 // - Daily Puzzles get a theme per day the same way (in their own order).
 // - The pool: the themes that cost a token (`premium` in js/themes.js),
 //   unlocked or not (bought or given by an event), from the groups picked
@@ -39,6 +42,12 @@ const ALL = SHUFFLE_GROUPS.map((g) => g.id);
 /** Levels per theme (after the starting theme, which has the first BLOCK levels). */
 const BLOCK = 2;
 
+/**
+ * The first time through the levels' deck, no Special theme comes in the
+ * first HOLD places (levels 3 to 2 + HOLD * BLOCK).
+ */
+const HOLD = 10;
+
 /** A theme's group for the shuffle (null: never shuffled in). */
 const groupOf = (t) => (t.mode !== 'special' ? t.mode : t.id.startsWith('neon') ? 'neon' : 'special');
 
@@ -60,6 +69,9 @@ const hash = (s) => {
   return h >>> 0;
 };
 
+const byId = new Map(THEMES.map((t) => [t.id, t]));
+const isSpecial = (id) => groupOf(byId.get(id)) === 'special';
+
 const decks = new Map(); // worked-out rounds of a deck: "pool|kind|round" -> theme ids
 
 /**
@@ -74,6 +86,17 @@ function round(ids, kind, c, before) {
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
+  }
+  // A Special theme early in the first round of levels trades places with
+  // the first ordinary theme after the held places (if there is one: a pool
+  // that's small, or nearly all Special, is left as it fell).
+  if (kind === 'levels' && c === 0) {
+    for (let i = 0; i < Math.min(HOLD, order.length); i++) {
+      if (!isSpecial(order[i])) continue;
+      const j = order.findIndex((id, k) => k >= HOLD && !isSpecial(id));
+      if (j < 0) break;
+      [order[i], order[j]] = [order[j], order[i]];
+    }
   }
   const prev = c > 0 ? round(ids, kind, c - 1, before).at(-1) : before;
   if (order.length > 1 && order[0] === prev) [order[0], order[1]] = [order[1], order[0]];
