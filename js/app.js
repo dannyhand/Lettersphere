@@ -2232,7 +2232,6 @@ function applyPerks() {
   document.body.classList.toggle('neon-everywhere', Unlocks.perkOn('neonEverywhere'));
 }
 
-
 /** Themes & Perks: the theme picker, the Special Tokens card and the Shop. */
 function renderThemes() {
   const current = shownTheme();
