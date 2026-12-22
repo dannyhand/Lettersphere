@@ -86,6 +86,7 @@ export const PERKS = {
   neonEverywhere: {
     cost: 2,
     setting: 'neonEverywhere',
+    packOff: true, // (as Golden Letters: it changes the look of every theme)
   },
 };
 // Each perk's name (perk.<id>) and what it does (perk.<id>.about) are in
