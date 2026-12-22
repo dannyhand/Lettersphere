@@ -1,5 +1,6 @@
-// Backgrounds and win effects for Dunes, Autumn, Lighthouse, Citrus, Library
-// and Glowshrooms. Same rules as the other background files
+// Backgrounds and win effects for Dunes, Autumn, Lighthouse, Citrus, Library,
+// Glowshrooms, Origami, Canyon and Constellations. Same rules as the other
+// background files
 // (js/backgrounds.js explains them): only transform and opacity animate,
 // layouts come from a seeded random generator so a theme always looks the
 // same, and each scene is a still picture (SVG drawn in screen pixels) with
@@ -2312,8 +2313,1490 @@ function glowshroomsWin(r, W, H) {
 }
 
 // ======================================================================
+// Origami
+// ======================================================================
 
-export const SCENE_DESIGNS = { dunes, autumn, lighthouse, citrus, library, glowshrooms };
+// Origami paper: each colour as [light, mid, dark], for the faces of a
+// folded shape that catch the light, lie flat, or turn away.
+const WASHI = {
+  red: ['#f2705c', '#d7263d', '#a51c31'],
+  indigo: ['#6c8ad6', '#34509f', '#243a78'],
+  teal: ['#63cbbd', '#2a9d8f', '#1d7269'],
+  gold: ['#f8d67c', '#e9b44c', '#be8829'],
+  pink: ['#fbd0da', '#f4a6b8', '#d77e95'],
+  plum: ['#b874b5', '#8e4585', '#682e61'],
+  leaf: ['#acd964', '#7cb518', '#588a0e'],
+  sky: ['#aee2f7', '#6cc5e9', '#3d9ac2'],
+};
+const WASHI_NAMES = Object.keys(WASHI);
+
+/** Flat faces: [[points, fill]...] as SVG polygons, with a hairline of the same colour so no gaps show between them. */
+const faces = (list) =>
+  list
+    .map(
+      ([pts, fill]) =>
+        `<polygon points="${pts}" style="fill:${fill};stroke:${fill};stroke-width:.5;stroke-linejoin:round"/>`
+    )
+    .join('');
+
+/** A paper crane seen from the side, flying left, in a 100 x 80 box. */
+function crane(name) {
+  const [lt, mid, dk] = WASHI[name];
+  return (
+    '<svg viewBox="0 0 100 80">' +
+    faces([
+      // the far wing, the tail, the neck and head, the body, the near wing
+      ['40,54 58,54 34,7', dk],
+      ['53,52 64,58 97,24', mid],
+      ['53,52 59,50 97,24', lt],
+      ['36,58 47,52 8,28', mid],
+      ['36,58 40,58 8,28', dk],
+      ['8,28 0,38 12,35', dk],
+      ['35,57 50,57 50,74', mid],
+      ['50,57 65,57 50,74', dk],
+      ['37,55 51,55 64,3', lt],
+      ['51,55 63,55 64,3', mid],
+    ]) +
+    // creases
+    '<path d="M51 55 64 3M35 57H65M50 57V74" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.7"/>' +
+    '</svg>'
+  );
+}
+
+/** A paper boat in a 100 x 70 box. */
+function boat(name) {
+  const [lt, mid, dk] = WASHI[name];
+  return (
+    '<svg viewBox="0 0 100 70">' +
+    faces([
+      ['36,36 50,36 50,6', lt],
+      ['50,36 64,36 50,6', mid],
+      ['4,36 50,36 50,64 27,64', lt],
+      ['50,36 96,36 73,64 50,64', mid],
+      ['4,36 96,36 89,44 11,44', dk],
+    ]) +
+    '<path d="M50 6V64M11 44H89" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.7"/>' +
+    '</svg>'
+  );
+}
+
+/** A pinwheel's head in a 100 x 100 box (centre 0 0): four folded sails round a pin. */
+function pinwheel(a, b) {
+  const [, midA, dkA] = WASHI[a];
+  const [ltB, midB] = WASHI[b];
+  let g = '';
+  for (let k = 0; k < 4; k++) {
+    g +=
+      `<g transform="rotate(${k * 90})">` +
+      faces([
+        ['0,0 -46,-46 0,-46', midA],
+        ['0,0 -23,-23 0,-46', dkA],
+        ['0,0 0,-46 25,-25', ltB],
+        ['0,0 25,-25 12,-12', midB],
+      ]) +
+      '</g>';
+  }
+  return `<svg viewBox="-50 -50 100 100">${g}<circle r="5" style="fill:#fff"/><circle r="2.6" style="fill:#c9b79a"/></svg>`;
+}
+
+/** A folded lucky star in a 100 x 100 box (centre 0 0): ten faces, light and dark by turns. */
+function luckyStar(name) {
+  const [lt, mid] = WASHI[name];
+  const list = [];
+  for (let i = 0; i < 10; i++) {
+    const a0 = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const a1 = ((i + 1) / 10) * Math.PI * 2 - Math.PI / 2;
+    const r0 = i % 2 ? 20 : 46;
+    const r1 = i % 2 ? 46 : 20;
+    list.push([
+      `0,0 ${fx(Math.cos(a0) * r0)},${fx(Math.sin(a0) * r0)} ${fx(Math.cos(a1) * r1)},${fx(Math.sin(a1) * r1)}`,
+      i % 2 ? mid : lt,
+    ]);
+  }
+  return `<svg viewBox="-50 -50 100 100">${faces(list)}</svg>`;
+}
+
+/**
+ * A string of cranes to hang from the top of the screen, `len` long in a
+ * strip `w` wide: the thread, a crane every so often (facing left and right
+ * by turns), a bead and a tassel at the end.
+ */
+function craneString(r, w, len, cw) {
+  const n = Math.max(2, Math.round(len / (cw * 1.25)));
+  let g = `<path d="M${fx(w / 2)} 0V${fx(len - cw * 0.3)}" style="stroke:#b9a88c;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>`;
+  const names = [...WASHI_NAMES].sort(() => r() - 0.5);
+  for (let i = 0; i < n; i++) {
+    const y = ((i + 0.55) / n) * (len - cw * 0.5);
+    const flip = (i + (r() < 0.5 ? 1 : 0)) % 2 ? -1 : 1;
+    // (each crane hangs by its back, tipped a little)
+    g += `<g transform="translate(${fx(w / 2)} ${fx(y)}) rotate(${fx(between(r, -8, 8))}) scale(${fx((flip * cw) / 100)} ${fx(cw / 100)}) translate(-50 -46)">${crane(names[i % names.length]).replace(/<\/?svg[^>]*>/g, '')}</g>`;
+  }
+  const end = len - cw * 0.3;
+  g +=
+    `<circle cx="${fx(w / 2)}" cy="${fx(end)}" r="${fx(cw * 0.05)}" style="fill:#d7263d"/>` +
+    `<path d="M${fx(w / 2)} ${fx(end)}v${fx(cw * 0.3)}M${fx(w / 2)} ${fx(end + cw * 0.04)}l${fx(-cw * 0.04)} ${fx(cw * 0.26)}M${fx(w / 2)} ${fx(end + cw * 0.04)}l${fx(cw * 0.04)} ${fx(cw * 0.26)}" style="fill:none;stroke:#d7263d;stroke-width:${fx(Math.max(0.8, cw * 0.016))};stroke-linecap:round"/>`;
+  return `<svg viewBox="0 0 ${fx(w)} ${fx(len)}" style="overflow:visible">${g}</svg>`;
+}
+
+/**
+ * Origami: a world folded from paper: strings of cranes hanging overhead, a
+ * pleated sun, mountains, pinwheels turning, boats on folded waves, lucky
+ * stars, all on a sheet that has been creased and smoothed flat again.
+ */
+function origami(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const M = Math.min(W, H);
+  const wide = W / M > 1.3;
+  // The sheet: its creases divide it into triangles, each catching the light
+  // a little differently; fibres run through the paper.
+  let art = '';
+  {
+    const g = M * 0.36;
+    const cols = Math.ceil(W / g) + 1;
+    const rows = Math.ceil(H / g) + 1;
+    const x0 = (W - cols * g) / 2;
+    const y0 = (H - rows * g) / 2;
+    let tris = '';
+    let creases = '';
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        const x = x0 + i * g;
+        const y = y0 + j * g;
+        const c = [x + g / 2, y + g / 2];
+        const corners = [
+          [x, y],
+          [x + g, y],
+          [x + g, y + g],
+          [x, y + g],
+        ];
+        for (let k = 0; k < 4; k++) {
+          const a = corners[k];
+          const b = corners[(k + 1) % 4];
+          const shade = r();
+          tris += `<polygon points="${fx(a[0])},${fx(a[1])} ${fx(b[0])},${fx(b[1])} ${fx(c[0])},${fx(c[1])}" style="fill:${shade < 0.5 ? '#8a7350' : '#fff'};fill-opacity:${fx(shade < 0.5 ? shade * 0.09 : (shade - 0.5) * 0.9)}"/>`;
+        }
+        creases += `M${fx(x)} ${fx(y)}l${fx(g)} ${fx(g)}M${fx(x + g)} ${fx(y)}l${fx(-g)} ${fx(g)}M${fx(x)} ${fx(y)}h${fx(g)}M${fx(x)} ${fx(y)}v${fx(g)}`;
+      }
+    }
+    let fibres = '';
+    for (let i = 0; i < Math.round(110 + (W / M) * 60); i++) {
+      const len = M * between(r, 0.008, 0.03);
+      const a = r() * Math.PI;
+      fibres += `M${fx(r() * W)} ${fx(r() * H)}l${fx(Math.cos(a) * len)} ${fx(Math.sin(a) * len)}`;
+    }
+    art +=
+      tris +
+      // each crease: a soft dark line with a line of light beside it
+      `<path d="${creases}" style="fill:none;stroke:#7d6848;stroke-opacity:.1;stroke-width:${fx(Math.max(1, M * 0.003))}"/>` +
+      `<path transform="translate(1 1)" d="${creases}" style="fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:${fx(Math.max(0.8, M * 0.002))}"/>` +
+      `<path d="${fibres}" style="fill:none;stroke:#b49f7c;stroke-opacity:.28;stroke-width:${fx(Math.max(0.6, M * 0.0015))};stroke-linecap:round"/>`;
+  }
+  // The sea line, and mountains folded from pale paper standing behind it,
+  // each with a lit side, a side in shade and a cap of snow.
+  const sea = H - M * 0.13;
+  {
+    const peaks = wide
+      ? [
+          [0.08, 0.3, 0.2],
+          [0.27, 0.44, 0.3],
+          [0.47, 0.34, 0.22],
+          [0.66, 0.5, 0.33],
+          [0.87, 0.36, 0.25],
+        ]
+      : [
+          [0.1, 0.5, 0.26],
+          [0.42, 0.6, 0.34],
+          [0.8, 0.56, 0.3],
+        ];
+    const tones = [
+      ['#e7ecf8', '#c3cee9'],
+      ['#dfe6f6', '#b3c1e3'],
+      ['#eef1fa', '#ccd5ee'],
+    ];
+    peaks
+      .map(([xf, wf, hf], i) => ({ x: xf * W, w: wf * M * (wide ? 1 : 1.1), h: hf * M, i }))
+      .sort((p, q) => q.h - p.h)
+      .forEach((p) => {
+        const [lit, shade] = tones[p.i % 3];
+        const top = [p.x + p.w * 0.04, sea - p.h];
+        const L = [p.x - p.w / 2, sea + 2];
+        const Rt = [p.x + p.w / 2, sea + 2];
+        const foot = [p.x + p.w * 0.12, sea + 2]; // where the ridge between the two sides comes down
+        const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        const pt = (q) => `${fx(q[0])},${fx(q[1])}`;
+        const s1 = at(top, L, 0.3);
+        const s2 = at(top, foot, 0.36);
+        const s3 = at(top, Rt, 0.3);
+        art +=
+          // (the shadow it casts on the sheet)
+          `<polygon points="${pt([L[0] + M * 0.012, L[1]])} ${pt([top[0] + M * 0.012, top[1] + M * 0.008])} ${pt([Rt[0] + M * 0.014, Rt[1]])}" style="fill:#6b5a3c;fill-opacity:.12"/>` +
+          faces([
+            [`${pt(L)} ${pt(top)} ${pt(foot)}`, lit],
+            [`${pt(foot)} ${pt(top)} ${pt(Rt)}`, shade],
+            [
+              `${pt(s1)} ${pt(top)} ${pt(s2)} ${pt(at(s1, s2, 0.5).map((v, k) => v + (k ? M * 0.012 : 0)))}`,
+              '#ffffff',
+            ],
+            [
+              `${pt(s2)} ${pt(top)} ${pt(s3)} ${pt(at(s2, s3, 0.5).map((v, k) => v + (k ? M * 0.012 : 0)))}`,
+              '#e9eefb',
+            ],
+          ]);
+      });
+  }
+  let h = el('bg-glow', { background: 'linear-gradient(#fdfaf3, #fbf5ea 60%, #f6eedf)' }) + screen(art);
+  // the sun: a pleated paper rosette, turning very slowly
+  {
+    const s = M * 0.4;
+    let pleats = '';
+    const n = 32;
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2;
+      const a1 = ((i + 1) / n) * Math.PI * 2;
+      const r0 = i % 2 ? 48 : 44;
+      const r1 = i % 2 ? 44 : 48;
+      pleats += `<polygon points="0,0 ${fx(Math.cos(a0) * r0)},${fx(Math.sin(a0) * r0)} ${fx(Math.cos(a1) * r1)},${fx(Math.sin(a1) * r1)}" style="fill:${i % 2 ? '#f9dc8e' : '#f3c765'}"/>`;
+    }
+    h += el(
+      'bn-sunpaper',
+      {
+        left: `${fx(W * 0.83 - s / 2)}px`,
+        top: `${fx(H * 0.19 - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+      },
+      `<div class="bn-spin" style="--sd:240s"><svg viewBox="-50 -50 100 100"><circle cx="1.5" cy="2" r="48" style="fill:#6b5a3c;fill-opacity:.13"/>${pleats}<circle r="9" style="fill:#fbe9b7"/><circle r="3" style="fill:#e9b44c"/></svg></div>`
+    );
+  }
+  // lucky stars scattered across the sheet, rocking
+  const stars = wide ? 9 : 7;
+  for (let i = 0; i < stars; i++) {
+    const s = between(r, 4.5, 8);
+    const t0 = r() * 72;
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(between(r, 6, 88))}%`,
+        top: `${fx(between(r, 10, 70))}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--dx': `${fx(between(r, -3, 3))}vmin`,
+        '--dy': `${fx(between(r, -4, 4))}vmin`,
+        '--d': `${fx(between(r, 9, 16))}s`,
+        '--delay': `${fx(-r() * 16)}s`,
+      },
+      `<div class="bn-rock" style="--r0:${deg(t0 - 14)};--r1:${deg(t0 + 14)};--sd:${fx(between(r, 3, 6))}s">${luckyStar(WASHI_NAMES[i % WASHI_NAMES.length])}</div>`
+    );
+  }
+  // cranes gliding across, one behind another
+  for (let i = 0; i < 3; i++) {
+    const s = M * between(r, 0.1, 0.15);
+    const d = between(r, 46, 70);
+    h += el(
+      'bn-glide',
+      {
+        top: `${fx(H * (0.3 + i * 0.13) + between(r, -0.03, 0.03) * H)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.8)}px`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-r() * d)}s`,
+        '--rs': fx(0.2 + i * 0.3),
+      },
+      `<div class="bn-rock" style="--r0:-5deg;--r1:6deg;--sd:${fx(between(r, 1.6, 2.6))}s">${crane(['indigo', 'red', 'teal'][i])}</div>`
+    );
+  }
+  // pinwheels on their sticks, one each side, standing in the sea
+  for (const [xf, size, a, b, secs] of [
+    [0.12, 0.24, 'red', 'gold', 9],
+    [0.9, 0.18, 'indigo', 'sky', 13],
+  ]) {
+    const s = M * size;
+    const top = sea - s * 1.25;
+    h +=
+      el('bn-stick', {
+        left: `${fx(xf * W - M * 0.005)}px`,
+        top: `${fx(top + s / 2)}px`,
+        width: `${fx(M * 0.01)}px`,
+        height: `${fx(H - top)}px`,
+      }) +
+      el(
+        'bn-pin',
+        { left: `${fx(xf * W - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
+        `<div class="bn-spin" style="--sd:${secs}s">${pinwheel(a, b)}</div>`
+      );
+  }
+  // The sea: three strips of paper pleated into waves, sliding past each
+  // other; boats ride between them. Each strip is two screens wide, a whole
+  // number of pleats, so one screen's slide brings it back to where it began.
+  const strip = (i, fill) => {
+    const sh = M * 0.085;
+    const n = Math.max(4, Math.round((W * 2) / (M * (0.11 + i * 0.02)))) & ~1; // (an even number: half of them cross one screen)
+    const p = (W * 2) / n;
+    let lit = '';
+    let dark = '';
+    for (let k = 0; k < n; k++) {
+      const x = k * p;
+      lit += `M${fx(x)} ${fx(sh)}V${fx(sh * 0.42)}L${fx(x + p * 0.5)} 0V${fx(sh)}Z`;
+      dark += `M${fx(x + p * 0.5)} ${fx(sh)}V0L${fx(x + p)} ${fx(sh * 0.42)}V${fx(sh)}Z`;
+    }
+    return el(
+      `bn-surface${i % 2 ? ' bn-rev' : ''}`,
+      {
+        top: `${fx(sea - sh * 0.2 + i * sh * 0.55)}px`,
+        height: `${fx(sh + (H - sea))}px`,
+        '--d': `${30 + i * 13}s`,
+      },
+      `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh + (H - sea))}" preserveAspectRatio="none"><path d="${lit}" style="fill:${fill[0]}"/><path d="${dark}" style="fill:${fill[1]}"/><rect y="${fx(sh - 0.5)}" width="${fx(W * 2)}" height="${fx(H - sea + 1)}" style="fill:${fill[1]}"/></svg>`
+    );
+  };
+  const bobbing = (xf, size, name, i, row) => {
+    const s = M * size;
+    return el(
+      'bn-bob',
+      {
+        left: `${fx(xf * W - s / 2)}px`,
+        top: `${fx(sea - s * 0.52 + row * M * 0.047)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.7)}px`,
+        '--d': `${fx(2.6 + i * 0.5)}s`,
+      },
+      boat(name)
+    );
+  };
+  h += strip(0, ['#b9e6f5', '#8fd0ea']);
+  // (one boat sails right across, behind the middle strip)
+  {
+    const s = M * 0.13;
+    h += el(
+      'bn-caravan',
+      {
+        top: `${fx(sea - s * 0.5)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.7)}px`,
+        '--d': '95s',
+        '--rs': 0.62,
+      },
+      `<div class="bn-bob" style="inset:0;--d:3.1s">${boat('gold')}</div>`
+    );
+  }
+  h += strip(1, ['#83c3e6', '#5ea6d4']);
+  h +=
+    bobbing(0.3, 0.15, 'red', 0, 1) +
+    bobbing(0.7, 0.12, 'plum', 1, 1) +
+    (wide ? bobbing(0.5, 0.1, 'leaf', 2, 1) : '');
+  h += strip(2, ['#5b8fd0', '#3f6fb8']);
+  // the strings of cranes, swaying: long ones at the sides, short ones between
+  const hang = wide
+    ? [
+        [0.05, 0.62],
+        [0.2, 0.3],
+        [0.4, 0.22],
+        [0.6, 0.26],
+        [0.74, 0.2],
+        [0.96, 0.56],
+      ]
+    : [
+        [0.07, 0.5],
+        [0.3, 0.2],
+        [0.94, 0.43],
+      ];
+  hang.forEach(([xf, lf]) => {
+    const cw = M * between(r, 0.13, 0.16);
+    const w = cw * 1.2;
+    const len = Math.min(H * lf, sea - M * 0.2);
+    h += el(
+      'bn-vine',
+      {
+        left: `${fx(xf * W - w / 2)}px`,
+        top: `${fx(-M * 0.01)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(len)}px`,
+        '--d': `${fx(between(r, 4.5, 7))}s`,
+        '--delay': `${fx(-r() * 7)}s`,
+        '--a': `${fx(between(r, 1.4, 2.6))}deg`,
+      },
+      craneString(r, w, len, cw)
+    );
+  });
+  return h;
+}
+
+/** Win: a thousand cranes: a flock takes off across the sheet and squares of paper flutter after it (the pinwheels whirl). */
+function origamiWin(r) {
+  let h = '';
+  for (let i = 0; i < 28; i++) {
+    const s = between(r, 7, 14);
+    h += el(
+      'bx-gust',
+      {
+        top: `${fx(between(r, 8, 92))}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s * 0.8)}vmin`,
+        '--dy': `${fx(between(r, -46, -6))}vh`,
+        '--t': `${fx(r() * 2)}s`,
+        '--d': `${fx(between(r, 1.6, 2.6))}s`,
+      },
+      // (they face left as drawn: turned round to fly right, wings beating)
+      `<div class="bn-beat" style="--sd:${fx(between(r, 0.16, 0.26))}s">${crane(WASHI_NAMES[i % WASHI_NAMES.length])}</div>`
+    );
+  }
+  for (let i = 0; i < 34; i++) {
+    const s = between(r, 1.6, 3.4);
+    const t0 = r() * 360;
+    const [lt, mid] = WASHI[WASHI_NAMES[i % WASHI_NAMES.length]];
+    h += el(
+      'bx-gust',
+      {
+        top: `${fx(between(r, 4, 96))}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--dy': `${fx(between(r, -24, 14))}vh`,
+        '--t': `${fx(r() * 2.2)}s`,
+        '--d': `${fx(between(r, 1.3, 2.3))}s`,
+      },
+      el(
+        'bx-tumble',
+        {
+          '--sx': '1.5vmin',
+          '--r0': deg(t0),
+          '--r1': deg(t0 + 300),
+          '--sd': `${fx(between(r, 0.3, 0.6))}s`,
+          '--sdelay': '0s',
+        },
+        `<svg viewBox="0 0 10 10"><polygon points="0,0 10,0 0,10" style="fill:${lt}"/><polygon points="10,0 10,10 0,10" style="fill:${mid}"/></svg>`
+      )
+    );
+  }
+  return h;
+}
+
+// ======================================================================
+// Canyon
+// ======================================================================
+
+// Sandstone, layer on layer.
+const STRATA = [
+  '#c2502f',
+  '#d96c39',
+  '#b03d33',
+  '#e5874b',
+  '#a43838',
+  '#cf5d3a',
+  '#ee9d5a',
+  '#94303a',
+  '#dd7a44',
+];
+
+/** A colour part-way from one "#rrggbb" to another (t: 0 the first, 1 the second). */
+function blend(a, b, t) {
+  const n = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2]
+    .map((i) =>
+      Math.round(n(a, i) + (n(b, i) - n(a, i)) * t)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`;
+}
+
+/** A hawk seen from below, wings spread, in a 60 x 24 box. */
+const HAWK =
+  '<svg viewBox="0 0 60 24"><path d="M30 9C24 5 14 1 1 3C8 7 14 9 20 11C14 12 8 14 3 17C13 18 22 16 28 14L30 21L32 14C38 16 47 18 57 17C52 14 46 12 40 11C46 9 52 7 59 3C46 1 36 5 30 9Z" style="fill:#2b1230"/></svg>';
+
+/** A small bird on the wing (for the win's flock), in a 40 x 16 box. */
+const SWIFT =
+  '<svg viewBox="0 0 40 16"><path d="M1 3C9 2 15 5 20 10C25 5 31 2 39 3C32 5 26 8 20 15C14 8 8 5 1 3Z" style="fill:#2b1230"/></svg>';
+
+/**
+ * One wall of the canyon, as a cut-out standing at some depth: from its rim
+ * it steps down, cliff and ledge by turns, to its foot by the river.
+ * `dir` 1 is a wall on the left (its distances are from the left edge), -1
+ * on the right. `rim` and `foot` are [distance from the edge, y]; `depth`
+ * 0 (near) to 1 (far) pales it with distance. Returns its picture and its
+ * profile (screen points from the rim down to the foot).
+ */
+function canyonWall(r, id, W, H, M, dir, rim, foot, steps, depth) {
+  const X = (d) => (dir > 0 ? d : W - d);
+  // the profile, from the rim down: [distance from the edge, y]
+  const prof = [[rim[0], rim[1]]];
+  let d = rim[0];
+  let y = rim[1];
+  for (let i = 0; i < steps; i++) {
+    const last = i === steps - 1;
+    const y1 = last ? foot[1] : y + ((foot[1] - rim[1]) / steps) * between(r, 0.8, 1.15);
+    const d1 = d + M * between(r, 0.004, 0.018); // (a cliff leans out a touch as it drops)
+    prof.push([last ? foot[0] : d1, y1]);
+    if (last) break;
+    d = d1 + ((foot[0] - rim[0]) / steps) * between(r, 0.75, 1.25);
+    y = y1 + M * between(r, 0.006, 0.02);
+    prof.push([d, y]);
+  }
+  const pt = (p) => `${fx(X(p[0]))} ${fx(p[1])}`;
+  const outline =
+    `M${fx(X(-8))} ${fx(rim[1] - M * 0.012)}L${prof.map(pt).join('L')}` +
+    // back along its base to the edge (a near wall's foot is below the screen)
+    `L${fx(X(-8))} ${fx(foot[1] + M * 0.05)}Z`;
+  // what the far haze does to a colour
+  const far = (c) => blend(c, '#d98aa2', depth * 0.55);
+  // the layers of rock: bands right across, cut to the wall's shape
+  let bands = '';
+  for (let by = rim[1] - M * 0.03; by < Math.min(H, foot[1] + M * 0.06);) {
+    const t = M * between(r, 0.012, 0.05) * (1 - depth * 0.4);
+    bands += `<rect x="${fx(dir > 0 ? -8 : W - foot[0] - 8)}" y="${fx(by)}" width="${fx(foot[0] + 16)}" height="${fx(t + 1)}" style="fill:${far(pick(r, STRATA))}"/>`;
+    if (r() < 0.5) {
+      bands += `<rect x="${fx(dir > 0 ? -8 : W - foot[0] - 8)}" y="${fx(by + t * 0.78)}" width="${fx(foot[0] + 16)}" height="${fx(Math.max(1, t * 0.1))}" style="fill:#5a1f36;fill-opacity:${fx(0.35 * (1 - depth * 0.5))}"/>`;
+    }
+    by += t;
+  }
+  // each cliff: a shadow under the ledge above it, cracks down its face
+  let marks = '';
+  let lit = '';
+  for (let i = 0; i + 1 < prof.length; i += 2) {
+    const [d0, y0] = prof[i];
+    const [d1, y1] = prof[i + 1];
+    marks += `<path d="M${fx(X(-8))} ${fx(y0)}H${fx(X(d0))}L${fx(X(d0 + (d1 - d0) * 0.12))} ${fx(y0 + (y1 - y0) * 0.12)}H${fx(X(-8))}Z" style="fill:#3b1638;fill-opacity:${fx(0.32 * (1 - depth * 0.5))}"/>`;
+    const cracks = Math.round(between(r, 2, 5) * (1 - depth * 0.5));
+    for (let k = 0; k < cracks; k++) {
+      const cd = d0 * between(r, 0.1, 0.95);
+      let c = `M${fx(X(cd))} ${fx(y0 + (y1 - y0) * between(r, 0.05, 0.3))}`;
+      for (let s = 0; s < 4; s++)
+        c += `l${fx(between(r, -1, 1) * M * 0.008)} ${fx((y1 - y0) * between(r, 0.08, 0.2))}`;
+      marks += `<path d="${c}" style="fill:none;stroke:#4a1a34;stroke-opacity:${fx(0.4 * (1 - depth * 0.5))};stroke-width:${fx(Math.max(0.8, M * 0.003))}"/>`;
+    }
+    // the last of the sun along the ledge's lip and down the cliff's edge
+    lit += `M${fx(X(i ? prof[i - 1][0] : -8))} ${fx(i ? prof[i - 1][1] : rim[1] - M * 0.012)}L${pt(prof[i])}L${pt(prof[i + 1])}`;
+  }
+  // scrub on the ledges
+  let scrub = '';
+  for (let i = 2; i < prof.length; i += 2) {
+    const [d0, y0] = prof[i];
+    const [dp] = prof[i - 1];
+    for (let k = 0; k < 2; k++) {
+      const bd = dp + (d0 - dp) * between(r, 0.15, 0.85);
+      const s = M * between(r, 0.012, 0.024) * (1 - depth * 0.45);
+      const by = prof[i - 1][1] + (y0 - prof[i - 1][1]) * ((bd - dp) / (d0 - dp || 1));
+      for (const [ox, oy, k2] of [
+        [-0.6, -0.35, 0.6],
+        [0.55, -0.4, 0.65],
+        [0, -0.75, 0.75],
+      ]) {
+        scrub += `<circle cx="${fx(X(bd) + ox * s)}" cy="${fx(by + oy * s)}" r="${fx(s * k2)}"/>`;
+      }
+    }
+  }
+  const svg =
+    `<clipPath id="bn-wall${id}"><path d="${outline}"/></clipPath>` +
+    `<g clip-path="url(#bn-wall${id})">${bands}${marks}` +
+    // the deep of the canyon is already in shade
+    `<rect x="${fx(dir > 0 ? -8 : W - foot[0] - 8)}" y="${fx(rim[1] - M * 0.03)}" width="${fx(foot[0] + 16)}" height="${fx(Math.max(1, foot[1] + M * 0.06 - rim[1]))}" style="fill:url(#bn-deep);fill-opacity:${fx(1 - depth * 0.45)}"/></g>` +
+    `<path d="${lit}" style="fill:none;stroke:#ffd28a;stroke-opacity:${fx(0.7 - depth * 0.3)};stroke-width:${fx(Math.max(1, M * 0.004 * (1 - depth * 0.4)))};stroke-linejoin:round"/>` +
+    `<g style="fill:${far('#3b2f3a')}">${scrub}</g>`;
+  return { svg, prof: prof.map((p) => [X(p[0]), p[1]]) };
+}
+
+/** A butte far off on the plain: x its middle, standing w wide and h high on `base`. `sun` 1 if the sun is to its right. */
+function butte(x, base, w, h, fill, lit, sun) {
+  const p = (f, g) => `${fx(x + w * f)} ${fx(base - h * g)}`;
+  return (
+    `<path d="M${p(-0.62, 0)}L${p(-0.38, 0.42)}L${p(-0.33, 0.5)}L${p(-0.31, 0.93)}L${p(-0.26, 1)}H${fx(x + w * 0.25)}L${p(0.31, 0.9)}L${p(0.33, 0.5)}L${p(0.4, 0.4)}L${p(0.62, 0)}Z" style="fill:${fill}"/>` +
+    // the side that still has the sun on it
+    (sun > 0
+      ? `<path d="M${p(0.25, 1)}L${p(0.31, 0.9)}L${p(0.33, 0.5)}L${p(0.4, 0.4)}L${p(0.62, 0)}H${fx(x + w * 0.44)}L${p(0.27, 0.42)}L${p(0.2, 0.96)}Z" style="fill:${lit}"/>`
+      : `<path d="M${p(-0.26, 1)}L${p(-0.31, 0.93)}L${p(-0.33, 0.5)}L${p(-0.38, 0.42)}L${p(-0.62, 0)}H${fx(x - w * 0.44)}L${p(-0.27, 0.42)}L${p(-0.2, 0.96)}Z" style="fill:${lit}"/>`)
+  );
+}
+
+/** A streak of evening cloud, w long: dusk above, the sun's colour underneath. */
+const cloudStreak = (x, y, w, h) =>
+  `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(w / 2)}" ry="${fx(h)}" style="fill:#6c2f72;fill-opacity:.6"/>` +
+  `<ellipse cx="${fx(x + w * 0.04)}" cy="${fx(y + h * 0.55)}" rx="${fx(w * 0.42)}" ry="${fx(h * 0.45)}" style="fill:#ff9d6c;fill-opacity:.8"/>`;
+
+/**
+ * Canyon: looking down a red-rock canyon as the sun sets at its far end:
+ * walls stepping away into the haze, buttes on the plain beyond, a river
+ * catching the sky, a waterfall, hawks turning on the last warm air.
+ */
+function canyon(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const M = Math.min(W, H);
+  const hz = H * 0.46; // the horizon
+  const sun = [W * 0.51, hz - M * 0.018];
+  layout.canyon = { sun, river: [] };
+  let sky =
+    '<defs>' +
+    `<radialGradient id="bn-set" cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(Math.max(W, H) * 0.6)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff0b8" stop-opacity=".95"/><stop offset=".16" stop-color="#ffc56e" stop-opacity=".6"/><stop offset=".5" stop-color="#ff8a5a" stop-opacity=".2"/><stop offset="1" stop-color="#ff8a5a" stop-opacity="0"/></radialGradient>` +
+    '<linearGradient id="bn-deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1640" stop-opacity="0"/><stop offset=".35" stop-color="#3a1640" stop-opacity=".12"/><stop offset="1" stop-color="#2c1038" stop-opacity=".8"/></linearGradient>' +
+    `<linearGradient id="bn-floor2" x1="0" y1="${fx(hz)}" x2="0" y2="${fx(H)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c95a5c"/><stop offset=".25" stop-color="#8a3352"/><stop offset="1" stop-color="#351536"/></linearGradient>` +
+    `<linearGradient id="bn-river" x1="0" y1="${fx(hz)}" x2="0" y2="${fx(H)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe1a6"/><stop offset=".22" stop-color="#ff9f73"/><stop offset=".5" stop-color="#5fb7b0"/><stop offset="1" stop-color="#1c7484"/></linearGradient>` +
+    '</defs>';
+  // the first stars, high up
+  for (let i = 0; i < Math.round(26 + (W / M) * 12); i++) {
+    sky += `<circle cx="${fx(r() * W)}" cy="${fx(r() * hz * 0.5)}" r="${fx(between(r, 0.4, 1.1))}" style="fill:#fff;fill-opacity:${fx(between(r, 0.2, 0.7))}"/>`;
+  }
+  // the sun going down, rays fanning out from it, streaks of cloud
+  sky += `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-set)"/>`;
+  let rays = '';
+  for (let i = 0; i < 9; i++) {
+    const a = -Math.PI * between(r, 0.08, 0.92);
+    const spread = between(r, 0.03, 0.07);
+    const far = Math.max(W, H) * 1.2;
+    rays += `<path d="M${fx(sun[0])} ${fx(sun[1])}L${fx(sun[0] + Math.cos(a) * far)} ${fx(sun[1] + Math.sin(a) * far)}L${fx(sun[0] + Math.cos(a + spread) * far)} ${fx(sun[1] + Math.sin(a + spread) * far)}Z"/>`;
+  }
+  sky += `<circle cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(M * 0.088)}" style="fill:#fff6d0"/>`;
+  for (let i = 0; i < 9; i++) {
+    const w = M * between(r, 0.2, 0.55);
+    sky += cloudStreak(r() * W, hz * between(r, 0.18, 0.82), w, w * between(r, 0.03, 0.05));
+  }
+  // the plain beyond the canyon's mouth: buttes one behind another, and an arch
+  {
+    const n = Math.round(5 + (W / M) * 3);
+    for (let i = 0; i < n; i++) {
+      const x = W * (0.3 + 0.4 * ((i + between(r, 0.1, 0.9)) / n));
+      const w = M * between(r, 0.05, 0.11);
+      sky += butte(x, hz + 2, w, w * between(r, 0.5, 1.1), '#c85f78', '#ee8e6e', x < sun[0] ? 1 : -1);
+    }
+    for (const [xf, wf, hf] of [
+      [0.36, 0.13, 0.11],
+      [0.445, 0.05, 0.13],
+      [0.6, 0.15, 0.13],
+      [0.67, 0.045, 0.1],
+    ]) {
+      sky += butte(xf * W, hz + 3, wf * M, hf * M, '#9e3d5e', '#e2714f', xf * W < sun[0] ? 1 : -1);
+    }
+    // (the arch: a wall of rock with the sky showing through it)
+    const ax = W * 0.405;
+    const aw = M * 0.075;
+    const ah = M * 0.07;
+    sky += `<path fill-rule="evenodd" d="M${fx(ax - aw * 0.7)} ${fx(hz + 3)}L${fx(ax - aw * 0.5)} ${fx(hz - ah * 0.8)}L${fx(ax - aw * 0.3)} ${fx(hz - ah)}H${fx(ax + aw * 0.4)}L${fx(ax + aw * 0.55)} ${fx(hz - ah * 0.7)}L${fx(ax + aw * 0.7)} ${fx(hz + 3)}ZM${fx(ax - aw * 0.25)} ${fx(hz + 3)}V${fx(hz - ah * 0.35)}A${fx(aw * 0.25)} ${fx(ah * 0.35)} 0 0 1 ${fx(ax + aw * 0.25)} ${fx(hz - ah * 0.35)}V${fx(hz + 3)}Z" style="fill:#9e3d5e"/>`;
+  }
+  // the canyon's floor, and the river winding down it towards us
+  let land = `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#bn-floor2)"/>`;
+  {
+    const course = [
+      [0.515, hz + (H - hz) * 0.03, 0.006],
+      [0.47, hz + (H - hz) * 0.2, 0.022],
+      [0.55, hz + (H - hz) * 0.42, 0.05],
+      [0.45, hz + (H - hz) * 0.7, 0.1],
+      [0.52, H * 1.04, 0.17],
+    ].map(([xf, y, half]) => [xf * W, y, half * M]);
+    layout.canyon.river = course;
+    // each bank: a smooth line through the course's points, half its width to one side
+    const bank = (side) => {
+      let d = '';
+      for (let i = 1; i < course.length; i++) {
+        const [x0, y0, h0] = course[i - 1];
+        const [x1, y1, h1] = course[i];
+        const ym = (y0 + y1) / 2;
+        d += `C${fx(x0 + side * h0)} ${fx(ym)} ${fx(x1 + side * h1)} ${fx(ym)} ${fx(x1 + side * h1)} ${fx(y1)}`;
+      }
+      return d;
+    };
+    const back = () => {
+      let d = '';
+      for (let i = course.length - 1; i > 0; i--) {
+        const [x0, y0, h0] = course[i];
+        const [x1, y1, h1] = course[i - 1];
+        const ym = (y0 + y1) / 2;
+        d += `C${fx(x0 + h0)} ${fx(ym)} ${fx(x1 + h1)} ${fx(ym)} ${fx(x1 + h1)} ${fx(y1)}`;
+      }
+      return d;
+    };
+    const [x0, y0, h0] = course[0];
+    const end = course[course.length - 1];
+    const water = `M${fx(x0 - h0)} ${fx(y0)}${bank(-1)}L${fx(end[0] + end[2])} ${fx(end[1])}${back()}Z`;
+    land +=
+      // sand along the banks, then the water
+      `<path d="${water}" style="fill:none;stroke:#e9a878;stroke-opacity:.55;stroke-width:${fx(M * 0.03)};stroke-linejoin:round"/>` +
+      `<path d="${water}" style="fill:url(#bn-river)"/>`;
+    // the current: light lines following the course
+    for (const off of [-0.45, 0.1, 0.5]) {
+      let d = `M${fx(x0 + off * h0)} ${fx(y0)}`;
+      for (let i = 1; i < course.length; i++) {
+        const [xa, ya, ha] = course[i - 1];
+        const [xb, yb, hb] = course[i];
+        const ym = (ya + yb) / 2;
+        d += `C${fx(xa + off * ha)} ${fx(ym)} ${fx(xb + off * hb)} ${fx(ym)} ${fx(xb + off * hb)} ${fx(yb)}`;
+      }
+      land += `<path d="${d}" style="fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:${fx(Math.max(1, M * 0.004))};stroke-dasharray:${fx(M * 0.05)} ${fx(M * 0.07)}"/>`;
+    }
+    // boulders along the floor
+    for (let i = 0; i < 26; i++) {
+      const t = between(r, 0.1, 1);
+      const y = hz + (H - hz) * t;
+      const x = W * between(r, 0.2, 0.8);
+      // (the river's middle and half-width at this height: boulders keep to the banks)
+      const k = Math.max(
+        1,
+        course.findIndex((c) => c[1] >= y)
+      );
+      const u = Math.min(1, Math.max(0, (y - course[k - 1][1]) / (course[k][1] - course[k - 1][1] || 1)));
+      const mid = course[k - 1][0] + (course[k][0] - course[k - 1][0]) * u;
+      const half = course[k - 1][2] + (course[k][2] - course[k - 1][2]) * u;
+      if (Math.abs(x - mid) < half * 1.35 + M * 0.02) continue;
+      const s = M * (0.006 + t * 0.02) * between(r, 0.6, 1.2);
+      land +=
+        `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s * 1.5)}" ry="${fx(s)}" style="fill:#2f1233;fill-opacity:.6"/>` +
+        `<path d="M${fx(x - s * 1.2)} ${fx(y - s * 0.4)}Q${fx(x)} ${fx(y - s * 1.3)} ${fx(x + s * 1.2)} ${fx(y - s * 0.4)}" style="fill:none;stroke:#ffb98a;stroke-opacity:.35;stroke-width:${fx(Math.max(0.8, s * 0.14))};stroke-linecap:round"/>`;
+    }
+  }
+  // The walls, far to near: [left or right, rim, foot (each: distance from
+  // that edge as a part of the width, y as a part of the height), steps, depth]
+  const walls = [
+    [1, [0.33, 0.405], [0.44, 0.6], 2, 1],
+    [-1, [0.35, 0.375], [0.45, 0.585], 2, 1],
+    [1, [0.2, 0.33], [0.38, 0.8], 3, 0.5],
+    [-1, [0.22, 0.385], [0.36, 0.765], 3, 0.5],
+    [1, [0.09, 0.2], [0.3, 1.03], 4, 0],
+    [-1, [0.075, 0.295], [0.27, 1.03], 4, 0],
+  ];
+  let lip = null; // where the waterfall pours off: the last ledge of the middle wall on the right
+  walls.forEach(([dir, rim, foot, steps, depth], i) => {
+    const wall = canyonWall(
+      r,
+      i,
+      W,
+      H,
+      M,
+      dir,
+      [rim[0] * W, rim[1] * H],
+      [foot[0] * W, foot[1] * H],
+      steps,
+      depth
+    );
+    land += wall.svg;
+    if (i === 3) lip = [wall.prof[wall.prof.length - 2], wall.prof[wall.prof.length - 1]];
+  });
+  // on the near rims, dark against the sky: a twisted juniper and a yucca in flower
+  {
+    const jx = W - W * 0.035;
+    const jy = H * 0.295 - M * 0.012;
+    const s = M * 0.11;
+    land +=
+      `<path d="M${fx(jx)} ${fx(jy)}C${fx(jx - s * 0.1)} ${fx(jy - s * 0.3)} ${fx(jx + s * 0.12)} ${fx(jy - s * 0.45)} ${fx(jx - s * 0.05)} ${fx(jy - s * 0.75)}M${fx(jx)} ${fx(jy - s * 0.4)}C${fx(jx - s * 0.2)} ${fx(jy - s * 0.5)} ${fx(jx - s * 0.3)} ${fx(jy - s * 0.48)} ${fx(jx - s * 0.42)} ${fx(jy - s * 0.62)}" style="fill:none;stroke:#2b1230;stroke-width:${fx(s * 0.07)};stroke-linecap:round"/>` +
+      [
+        [-0.05, -0.82, 0.24],
+        [-0.42, -0.68, 0.2],
+        [0.12, -0.6, 0.16],
+        [-0.2, -0.9, 0.16],
+      ]
+        .map(
+          ([dx, dy, rr]) =>
+            `<ellipse cx="${fx(jx + s * dx)}" cy="${fx(jy + s * dy)}" rx="${fx(s * rr)}" ry="${fx(s * rr * 0.6)}" style="fill:#2b1230"/>`
+        )
+        .join('');
+    const yx = W * 0.045;
+    const yy = H * 0.2 - M * 0.012;
+    let blades = '';
+    for (let k = -4; k <= 4; k++)
+      blades += `M${fx(yx)} ${fx(yy)}l${fx(k * M * 0.01)} ${fx(-M * (0.045 - Math.abs(k) * 0.004))}`;
+    land +=
+      `<path d="${blades}M${fx(yx)} ${fx(yy)}v${fx(-M * 0.1)}" style="fill:none;stroke:#2b1230;stroke-width:${fx(Math.max(1.2, M * 0.006))};stroke-linecap:round"/>` +
+      `<ellipse cx="${fx(yx)}" cy="${fx(yy - M * 0.105)}" rx="${fx(M * 0.011)}" ry="${fx(M * 0.028)}" style="fill:#f3d9c0"/>`;
+  }
+  let h =
+    el('bg-glow', {
+      background: `linear-gradient(#24163f, #4b2466 ${fx((hz / H) * 28)}%, #a03870 ${fx((hz / H) * 62)}%, #ef6f43 ${fx((hz / H) * 88)}%, #ffc873 ${fx((hz / H) * 100)}%, #6b2a4c)`,
+    }) +
+    screen(sky) +
+    screen(`<g style="fill:#ffe9b0;fill-opacity:.09">${rays}</g>`, 'bg-full bn-shafts');
+  // the sun's glow, breathing
+  h += el('bn-sunglow', {
+    left: `${fx(sun[0])}px`,
+    top: `${fx(sun[1])}px`,
+    width: `${fx(M * 0.5)}px`,
+    height: `${fx(M * 0.5)}px`,
+  });
+  // clouds sliding across the evening
+  for (let i = 0; i < 3; i++) {
+    const cw = between(r, 30, 52);
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(between(r, -5, 75))}%`,
+        top: `${fx(between(r, 5, (hz / H) * 70))}%`,
+        width: `${fx(cw)}vmin`,
+        height: `${fx(cw * 0.14)}vmin`,
+        '--dx': `${fx(between(r, 10, 20) * (i % 2 ? -1 : 1))}vmin`,
+        '--dy': '0vmin',
+        '--d': `${fx(between(r, 40, 70))}s`,
+        '--delay': `${fx(-r() * 60)}s`,
+      },
+      `<svg viewBox="0 0 100 14" preserveAspectRatio="none">${cloudStreak(50, 6, 96, 4.2)}</svg>`
+    );
+  }
+  h += screen(land);
+  // a waterfall down the middle wall on the right: the water itself (streaks
+  // sliding down inside a narrow window) and the mist where it lands
+  {
+    const fw = M * 0.022;
+    const fxm = lip[0][0] - fw * 0.2;
+    const top = lip[0][1] - M * 0.004;
+    const fall = lip[1][1] - top + M * 0.004;
+    let streaks = '';
+    for (let i = 0; i < 16; i++) {
+      streaks += `<rect x="${fx(between(r, 0, 16))}" y="${fx(i * 12.5)}" width="${fx(between(r, 1.5, 4))}" height="${fx(between(r, 10, 26))}" rx="1"/>`;
+    }
+    h +=
+      el(
+        'bn-falls',
+        { left: `${fx(fxm - fw / 2)}px`, top: `${fx(top)}px`, width: `${fx(fw)}px`, height: `${fx(fall)}px` },
+        `<svg viewBox="0 0 20 200" preserveAspectRatio="none" style="--d:1.1s"><g style="fill:#fff;fill-opacity:.85">${streaks}${streaks.replace(/y="([\d.]+)"/g, (m, v) => `y="${fx(+v - 200)}"`)}</g></svg>`
+      ) +
+      el('bn-halo', {
+        left: `${fx(fxm - M * 0.045)}px`,
+        top: `${fx(top + fall - M * 0.03)}px`,
+        width: `${fx(M * 0.09)}px`,
+        height: `${fx(M * 0.06)}px`,
+        background:
+          'radial-gradient(closest-side, rgba(255, 255, 255, .75), rgba(255, 220, 200, .25) 55%, transparent)',
+        '--d': '2.4s',
+      });
+  }
+  // light dancing on the river
+  for (let i = 0; i < 12; i++) {
+    const river = layout.canyon.river;
+    const k = 1 + Math.floor(r() * (river.length - 1));
+    const t = r();
+    const x = river[k - 1][0] + (river[k][0] - river[k - 1][0]) * t;
+    const y = river[k - 1][1] + (river[k][1] - river[k - 1][1]) * t;
+    const half = river[k - 1][2] + (river[k][2] - river[k - 1][2]) * t;
+    if (y > H) continue;
+    const s = between(r, 0.7, 1.5);
+    h += el('bg-shape bg-twinkle', {
+      left: `${fx(x + between(r, -0.7, 0.7) * half)}px`,
+      top: `${fx(y)}px`,
+      width: `${fx(s * 2.4)}vmin`,
+      height: `${fx(s * 0.5)}vmin`,
+      'border-radius': '50%',
+      background: '#fff3d0',
+      '--d': `${fx(between(r, 1.8, 3.6))}s`,
+      '--delay': `${fx(-r() * 4)}s`,
+    });
+  }
+  // a few stars coming out, twinkling
+  for (let i = 0; i < 7; i++) {
+    const s = between(r, 0.5, 0.9);
+    h += el('bg-shape bg-twinkle', {
+      left: `${fx(between(r, 3, 97))}%`,
+      top: `${fx(between(r, 2, (hz / H) * 38))}%`,
+      width: `${fx(s)}vmin`,
+      height: `${fx(s)}vmin`,
+      'border-radius': '50%',
+      background: '#fff',
+      '--d': `${fx(between(r, 2.4, 5))}s`,
+      '--delay': `${fx(-r() * 5)}s`,
+    });
+  }
+  // hawks wheeling over the canyon: across and back while rising and
+  // falling, the two out of step, which takes them round in a ring
+  for (let i = 0; i < 2; i++) {
+    const s = M * (0.085 - i * 0.025);
+    const d = between(r, 9, 13);
+    h += el(
+      'bn-wheel',
+      {
+        left: `${fx(W * (0.3 + i * 0.32) - s / 2)}px`,
+        top: `${fx(H * (0.17 + i * 0.09))}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.4)}px`,
+        '--dx': `${fx(M * (0.16 - i * 0.05))}px`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-r() * d)}s`,
+      },
+      `<div class="bn-wheel2" style="--dy:${fx(M * (0.05 - i * 0.015))}px;--d:${fx(d)}s;--delay:${fx(-r() * d - d / 2)}s">${HAWK}</div>`
+    );
+  }
+  return h;
+}
+
+/** Win: the sun flares: rings of gold roll out over the canyon, the river glitters, and a flock rises off the rims (the hawks wheel faster, the falls run harder). */
+function canyonWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { sun, river } = layout.canyon || { sun: [W / 2, H * 0.45], river: [] };
+  let h = rings([
+    [`${fx(sun[0])}px`, `${fx(sun[1])}px`, 0.15, '#ffe9a6', 3],
+    [`${fx(sun[0])}px`, `${fx(sun[1])}px`, 0.85, '#ffb86b', 2],
+    [`${fx(sun[0])}px`, `${fx(sun[1])}px`, 1.55, '#ffe9a6', 2],
+  ]);
+  for (let i = 0; i < 34 && river.length > 1; i++) {
+    const k = 1 + Math.floor(r() * (river.length - 1));
+    const t = r();
+    const x = river[k - 1][0] + (river[k][0] - river[k - 1][0]) * t;
+    const y = Math.min(H * 0.99, river[k - 1][1] + (river[k][1] - river[k - 1][1]) * t);
+    const half = river[k - 1][2] + (river[k][2] - river[k - 1][2]) * t;
+    const s = M * between(r, 0.012, 0.03);
+    h += el('bn-glint', {
+      left: `${fx(x + between(r, -0.8, 0.8) * half - s / 2)}px`,
+      top: `${fx(y - s / 2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--t': `${fx(0.3 + r() * 2.7)}s`,
+    });
+  }
+  for (let i = 0; i < 22; i++) {
+    const s = between(r, 3, 6);
+    h += el(
+      'bx-gust',
+      {
+        top: `${fx(between(r, 12, 60))}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s * 0.4)}vmin`,
+        '--dy': `${fx(between(r, -34, -4))}vh`,
+        '--t': `${fx(r() * 1.8)}s`,
+        '--d': `${fx(between(r, 1.7, 2.7))}s`,
+      },
+      `<div class="bn-flapwing" style="--sd:${fx(between(r, 0.14, 0.22))}s">${SWIFT}</div>`
+    );
+  }
+  return h;
+}
+
+// ======================================================================
+// Constellations
+// ======================================================================
+
+// The figures. Each: `h`, its height for a width of 1; its stars as
+// [x, y, brightness 1-3] (y down); and the lines between them as pairs of
+// star numbers, in the order they're drawn. Rough shapes of the real ones:
+// Orion, the Plough, Cassiopeia, Cygnus, Leo, Scorpius, Lyra, the Southern
+// Cross, Gemini and Pegasus.
+const FIGURES = [
+  {
+    h: 1.25,
+    stars: [
+      [0.26, 0.2, 3],
+      [0.7, 0.22, 2],
+      [0.48, 0.06, 1],
+      [0.4, 0.6, 2],
+      [0.49, 0.57, 2],
+      [0.58, 0.54, 2],
+      [0.3, 1.05, 2],
+      [0.78, 1.0, 3],
+    ],
+    lines: [
+      [2, 0],
+      [2, 1],
+      [0, 1],
+      [0, 3],
+      [1, 5],
+      [3, 4],
+      [4, 5],
+      [3, 6],
+      [5, 7],
+      [6, 7],
+    ],
+  },
+  {
+    h: 0.56,
+    stars: [
+      [0.02, 0.2, 2],
+      [0.22, 0.1, 2],
+      [0.38, 0.17, 2],
+      [0.55, 0.25, 1],
+      [0.6, 0.5, 2],
+      [0.9, 0.52, 2],
+      [0.96, 0.22, 3],
+    ],
+    lines: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [5, 6],
+      [6, 3],
+    ],
+  },
+  {
+    h: 0.62,
+    stars: [
+      [0.02, 0.12, 2],
+      [0.25, 0.52, 2],
+      [0.48, 0.2, 3],
+      [0.72, 0.58, 2],
+      [0.98, 0.08, 2],
+    ],
+    lines: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+    ],
+  },
+  {
+    h: 1.1,
+    stars: [
+      [0.62, 0.04, 3],
+      [0.52, 0.36, 2],
+      [0.42, 0.7, 1],
+      [0.3, 1.06, 2],
+      [0.14, 0.3, 2],
+      [0.33, 0.33, 1],
+      [0.72, 0.44, 1],
+      [0.92, 0.56, 2],
+    ],
+    lines: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [4, 5],
+      [5, 1],
+      [1, 6],
+      [6, 7],
+    ],
+  },
+  {
+    h: 0.78,
+    stars: [
+      [0.8, 0.72, 3],
+      [0.76, 0.5, 1],
+      [0.66, 0.36, 2],
+      [0.7, 0.2, 1],
+      [0.84, 0.08, 1],
+      [0.95, 0.17, 2],
+      [0.3, 0.34, 2],
+      [0.05, 0.5, 2],
+      [0.3, 0.58, 1],
+    ],
+    lines: [
+      [5, 4],
+      [4, 3],
+      [3, 2],
+      [2, 1],
+      [1, 0],
+      [2, 6],
+      [6, 7],
+      [7, 8],
+      [8, 0],
+      [8, 6],
+    ],
+  },
+  {
+    h: 1,
+    stars: [
+      [0.84, 0.06, 2],
+      [0.87, 0.18, 2],
+      [0.85, 0.32, 1],
+      [0.7, 0.24, 1],
+      [0.62, 0.3, 3],
+      [0.55, 0.4, 1],
+      [0.46, 0.56, 2],
+      [0.42, 0.7, 1],
+      [0.4, 0.83, 1],
+      [0.3, 0.92, 2],
+      [0.16, 0.9, 1],
+      [0.07, 0.78, 2],
+      [0.1, 0.66, 1],
+      [0.19, 0.6, 2],
+    ],
+    lines: [
+      [0, 1],
+      [1, 2],
+      [1, 3],
+      [3, 4],
+      [4, 5],
+      [5, 6],
+      [6, 7],
+      [7, 8],
+      [8, 9],
+      [9, 10],
+      [10, 11],
+      [11, 12],
+      [12, 13],
+    ],
+  },
+  {
+    h: 1,
+    stars: [
+      [0.3, 0.08, 3],
+      [0.56, 0.14, 1],
+      [0.44, 0.34, 1],
+      [0.68, 0.4, 1],
+      [0.72, 0.9, 2],
+      [0.46, 0.84, 2],
+    ],
+    lines: [
+      [0, 1],
+      [0, 2],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [5, 2],
+    ],
+  },
+  {
+    h: 1.2,
+    stars: [
+      [0.52, 0.04, 2],
+      [0.46, 1.14, 3],
+      [0.08, 0.46, 3],
+      [0.88, 0.4, 2],
+      [0.64, 0.68, 1],
+    ],
+    lines: [
+      [0, 1],
+      [2, 3],
+    ],
+  },
+  {
+    h: 1,
+    stars: [
+      [0.14, 0.08, 2],
+      [0.36, 0.04, 3],
+      [0.22, 0.34, 1],
+      [0.3, 0.62, 1],
+      [0.38, 0.92, 2],
+      [0.5, 0.3, 1],
+      [0.62, 0.56, 1],
+      [0.74, 0.86, 2],
+      [0.04, 0.42, 1],
+      [0.62, 0.18, 1],
+    ],
+    lines: [
+      [0, 2],
+      [2, 3],
+      [3, 4],
+      [1, 5],
+      [5, 6],
+      [6, 7],
+      [2, 5],
+      [2, 8],
+      [5, 9],
+    ],
+  },
+  {
+    h: 0.82,
+    stars: [
+      [0.62, 0.7, 2],
+      [0.6, 0.26, 2],
+      [0.2, 0.22, 3],
+      [0.22, 0.7, 2],
+      [0.8, 0.76, 1],
+      [0.98, 0.58, 2],
+      [0.78, 0.16, 1],
+      [0.94, 0.06, 1],
+      [0.76, 0.38, 1],
+      [0.92, 0.4, 1],
+    ],
+    lines: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 0],
+      [0, 4],
+      [4, 5],
+      [1, 6],
+      [6, 7],
+      [1, 8],
+      [8, 9],
+    ],
+  },
+];
+
+/** A star with four rays, for the brightest ones. */
+const RAYED = 'M0-10Q.9-.9 10 0Q.9.9 0 10Q-.9.9-10 0Q-.9-.9 0-10Z';
+
+// how long a figure's turn lasts (it's drawn, stays a while, fades, and
+// waits for the others), and how long each of its lines takes to draw
+const STAR_TURN = 44;
+const STAR_LINE = STAR_TURN * 0.025;
+
+/**
+ * Constellations: an old star chart come alive: the Milky Way across a
+ * field of stars, rings and rulings in faded gold, a dial slowly turning,
+ * a ringed planet, a comet now and then; and one after another the
+ * figures are drawn in, star to star, hold a while, and fade.
+ */
+function constellations(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const M = Math.min(W, H);
+  const gold = '#dcc48f';
+  const mid = [W * 0.5, H * 0.46]; // the chart's pole
+  let art =
+    '<defs><radialGradient id="bn-milk"><stop offset="0" stop-color="#aab4ff" stop-opacity=".2"/><stop offset=".6" stop-color="#aab4ff" stop-opacity=".07"/><stop offset="1" stop-color="#aab4ff" stop-opacity="0"/></radialGradient></defs>';
+  // the Milky Way: a band of haze and faint stars, slanting across
+  {
+    const long = Math.hypot(W, H) * 0.62;
+    let dust = '';
+    for (let i = 0; i < Math.round(240 + (W / M) * 80); i++) {
+      const along = between(r, -1, 1) * long;
+      const off = (r() + r() + r() - 1.5) * M * 0.2;
+      dust += `<circle cx="${fx(along)}" cy="${fx(off)}" r="${fx(between(r, 0.3, 0.9))}" style="fill-opacity:${fx(between(r, 0.2, 0.75))}"/>`;
+    }
+    art += `<g transform="translate(${fx(W / 2)} ${fx(H / 2)}) rotate(${W < H ? -58 : -24})"><ellipse rx="${fx(long)}" ry="${fx(M * 0.24)}" style="fill:url(#bn-milk)"/><g style="fill:#e6ebff">${dust}</g></g>`;
+  }
+  // the chart's rulings: rings round the pole, lines out from it, a slanted
+  // ring for the sun's path, a frame, and a scale in each corner
+  {
+    const reach = Math.hypot(W, H);
+    let rule = '';
+    for (let rad = M * 0.17; rad < reach * 0.75; rad += M * 0.17)
+      rule += `<circle cx="${fx(mid[0])}" cy="${fx(mid[1])}" r="${fx(rad)}"/>`;
+    let spokes = '';
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      spokes += `M${fx(mid[0] + Math.cos(a) * M * 0.17)} ${fx(mid[1] + Math.sin(a) * M * 0.17)}L${fx(mid[0] + Math.cos(a) * reach)} ${fx(mid[1] + Math.sin(a) * reach)}`;
+    }
+    const inset = M * 0.022;
+    let corners = '';
+    for (const [cx, cy, a0] of [
+      [inset, inset, 0],
+      [W - inset, inset, 90],
+      [W - inset, H - inset, 180],
+      [inset, H - inset, 270],
+    ]) {
+      let ticks = '';
+      for (let d = 0; d <= 90; d += 5) {
+        const a = ((a0 + d) * Math.PI) / 180;
+        const r0 = M * 0.2;
+        const r1 = M * (d % 15 ? 0.212 : 0.226);
+        ticks += `M${fx(cx + Math.cos(a) * r0)} ${fx(cy + Math.sin(a) * r0)}L${fx(cx + Math.cos(a) * r1)} ${fx(cy + Math.sin(a) * r1)}`;
+      }
+      const arc = (rad) => {
+        const s = (a0 * Math.PI) / 180;
+        const e = ((a0 + 90) * Math.PI) / 180;
+        return `M${fx(cx + Math.cos(s) * rad)} ${fx(cy + Math.sin(s) * rad)}A${fx(rad)} ${fx(rad)} 0 0 1 ${fx(cx + Math.cos(e) * rad)} ${fx(cy + Math.sin(e) * rad)}`;
+      };
+      corners += `<path d="${arc(M * 0.2)}${arc(M * 0.23)}${ticks}"/>`;
+    }
+    art +=
+      `<g style="fill:none;stroke:${gold};stroke-opacity:.085;stroke-width:${fx(Math.max(0.8, M * 0.002))}">${rule}<path d="${spokes}"/></g>` +
+      `<ellipse cx="${fx(mid[0])}" cy="${fx(mid[1])}" rx="${fx(M * 0.56)}" ry="${fx(M * 0.4)}" transform="rotate(-23 ${fx(mid[0])} ${fx(mid[1])})" style="fill:none;stroke:${gold};stroke-opacity:.2;stroke-width:${fx(Math.max(0.8, M * 0.0022))};stroke-dasharray:${fx(M * 0.012)} ${fx(M * 0.012)}"/>` +
+      `<g style="fill:none;stroke:${gold};stroke-opacity:.26;stroke-width:${fx(Math.max(0.8, M * 0.0022))}">${corners}<rect x="${fx(inset)}" y="${fx(inset)}" width="${fx(W - inset * 2)}" height="${fx(H - inset * 2)}" rx="${fx(M * 0.012)}"/><rect x="${fx(inset * 1.5)}" y="${fx(inset * 1.5)}" width="${fx(W - inset * 3)}" height="${fx(H - inset * 3)}" rx="${fx(M * 0.008)}" style="stroke-opacity:.13"/></g>`;
+  }
+  // the field of stars: mostly white, some warm, some blue
+  for (let i = 0; i < Math.round(150 + (W / M) * 70); i++) {
+    art += `<circle cx="${fx(r() * W)}" cy="${fx(r() * H)}" r="${fx(Math.pow(r(), 2.4) * 1.5 + 0.35)}" style="fill:${pick(r, ['#fff', '#fff', '#dfe7ff', '#ffe9c4', '#ffd2b0', '#cfe0ff'])};fill-opacity:${fx(between(r, 0.3, 0.95))}"/>`;
+  }
+  // The figures: each gets a place on the chart (a grid as near square as
+  // the screen allows, the columns out of step), a size to fit it, a tilt.
+  const a = W / H;
+  const [cols, rows] = a < 0.66 ? [2, 4] : a < 1.6 ? [3, 3] : a < 2.5 ? [4, 2] : [5, 2];
+  // (the middle of a three-by-three grid is left to the dial)
+  const places = [];
+  for (let i = 0; i < cols * rows; i++) if (!(cols === 3 && i === 4)) places.push(i);
+  const count = Math.min(FIGURES.length, places.length);
+  const size = Math.min(W / cols, H / rows) * 0.68;
+  const order = FIGURES.map((_, i) => i).sort(() => r() - 0.5);
+  const turn = order.map((_, i) => i).sort(() => r() - 0.5); // (which is drawn when)
+  const figures = [];
+  let ghost = '';
+  let marks = '';
+  let live = '';
+  for (let n = 0; n < count; n++) {
+    const fig = FIGURES[order[n]];
+    const c = places[n] % cols;
+    const row = Math.floor(places[n] / cols);
+    const cx = ((c + 0.5) / cols) * W + between(r, -0.08, 0.08) * (W / cols);
+    const cy =
+      ((row + 0.5 + (cols > 2 ? (c % 2 ? 0.14 : -0.14) : c % 2 ? 0.2 : -0.12)) / rows) * H +
+      between(r, -0.05, 0.05) * (H / rows);
+    const k = size / Math.max(1, fig.h);
+    const tilt = (between(r, -20, 20) * Math.PI) / 180;
+    const stars = fig.stars.map(([x, y, b]) => {
+      const dx = (x - 0.5) * k;
+      const dy = (y - fig.h / 2) * k;
+      return [
+        cx + dx * Math.cos(tilt) - dy * Math.sin(tilt),
+        cy + dx * Math.sin(tilt) + dy * Math.cos(tilt),
+        b,
+      ];
+    });
+    const t0 = (turn[n] / count) * STAR_TURN; // when in the round its turn begins
+    const lines = [];
+    const lit = new Map(); // star -> when the pen first reaches it
+    fig.lines.forEach(([i, j], li) => {
+      const [x0, y0] = stars[i];
+      const [x1, y1] = stars[j];
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
+      const at = t0 + li * STAR_LINE;
+      lines.push([x0, y0, len, ang]);
+      if (!lit.has(i)) lit.set(i, at);
+      if (!lit.has(j)) lit.set(j, at + STAR_LINE * 0.9);
+      // always there, faintly, as on a printed chart
+      ghost += `M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`;
+      live += el('bn-line', {
+        left: `${fx(x0)}px`,
+        top: `${fx(y0)}px`,
+        width: `${fx(len)}px`,
+        '--a': `${fx(ang)}deg`,
+        '--d': `${STAR_TURN}s`,
+        '--delay': `${fx(at - STAR_TURN)}s`,
+      });
+    });
+    stars.forEach(([x, y, b], i) => {
+      const rad = M * (0.0035 + b * 0.0022);
+      marks +=
+        (b === 3
+          ? `<path transform="translate(${fx(x)} ${fx(y)}) scale(${fx(rad / 3.2)})" d="${RAYED}" style="fill:#fff"/>`
+          : '') +
+        `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad)}" style="fill:#fff"/>` +
+        `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad * 2.1)}" style="fill:none;stroke:${gold};stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, M * 0.0016))}"/>`;
+      const g = M * (0.016 + b * 0.006);
+      live += el('bn-lit', {
+        left: `${fx(x - g)}px`,
+        top: `${fx(y - g)}px`,
+        width: `${fx(g * 2)}px`,
+        height: `${fx(g * 2)}px`,
+        '--d': `${STAR_TURN}s`,
+        '--delay': `${fx((lit.get(i) ?? t0) - STAR_TURN)}s`,
+      });
+    });
+    figures.push({ stars, lines });
+  }
+  layout.figures = figures;
+  art +=
+    `<path d="${ghost}" style="fill:none;stroke:#aebcff;stroke-opacity:.16;stroke-width:${fx(Math.max(0.8, M * 0.0024))}"/>` +
+    marks;
+  let h =
+    el('bg-glow', { background: 'radial-gradient(circle at 50% 42%, #18214d, #0c1232 55%, #060818)' }) +
+    screen(art);
+  // the dial at the pole: two rings of marks turning opposite ways, round a compass star
+  {
+    const ring = (rad, n, every) => {
+      let ticks = '';
+      for (let i = 0; i < n; i++) {
+        const t = (i / n) * Math.PI * 2;
+        const r1 = i % every ? rad - 2.2 : rad - 5;
+        ticks += `M${fx(Math.cos(t) * rad)} ${fx(Math.sin(t) * rad)}L${fx(Math.cos(t) * r1)} ${fx(Math.sin(t) * r1)}`;
+      }
+      let gems = '';
+      for (let i = 0; i < 12; i++) {
+        const t = (i / 12) * Math.PI * 2;
+        gems += `<path transform="translate(${fx(Math.cos(t) * (rad + 3.4))} ${fx(Math.sin(t) * (rad + 3.4))}) rotate(${fx((t * 180) / Math.PI)})" d="M-1.6 0 0-1.1 1.6 0 0 1.1Z" style="fill:${gold};stroke:none"/>`;
+      }
+      return `<circle r="${rad}"/><circle r="${rad - 6}" style="stroke-opacity:.5"/><path d="${ticks}"/>${gems}`;
+    };
+    const s = M * 0.5;
+    const dial = (inner, secs, cls) =>
+      el(
+        'bn-dial',
+        {
+          left: `${fx(mid[0] - s / 2)}px`,
+          top: `${fx(mid[1] - s / 2)}px`,
+          width: `${fx(s)}px`,
+          height: `${fx(s)}px`,
+        },
+        `<div class="bn-spin${cls}" style="--sd:${secs}s"><svg viewBox="-50 -50 100 100"><g style="fill:none;stroke:${gold};stroke-opacity:.6;stroke-width:.4">${inner}</g></svg></div>`
+      );
+    h +=
+      dial(ring(44, 72, 6), 360, '') +
+      dial(
+        ring(30, 48, 4) +
+          `<path d="M0-13 2.4-2.4 13 0 2.4 2.4 0 13-2.4 2.4-13 0-2.4-2.4Z" style="fill:${gold};fill-opacity:.35"/><path d="M0-8 1.2-1.2 8 0 1.2 1.2 0 8-1.2 1.2-8 0-1.2-1.2Z" transform="rotate(45)" style="fill:${gold};fill-opacity:.25;stroke:none"/>`,
+        260,
+        ' bn-rev'
+      );
+  }
+  h += live;
+  // a ringed planet riding low on one side
+  {
+    const s = M * 0.11;
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(W * 0.86 - s)}px`,
+        top: `${fx(H * 0.61 - s / 2)}px`,
+        width: `${fx(s * 2)}px`,
+        height: `${fx(s)}px`,
+        '--dx': '-3vmin',
+        '--dy': '-2vmin',
+        '--d': '38s',
+        '--delay': '-9s',
+      },
+      '<svg viewBox="-50 -25 100 50"><ellipse rx="44" ry="11" transform="rotate(-16)" style="fill:none;stroke:#f1dcae;stroke-opacity:.75;stroke-width:3.2"/>' +
+        '<circle r="17" style="fill:#e3c48c"/><path d="M-16.4-4.6C-8-1 8-1 16.4-4.6M-17 2.6C-8 6.6 8 6.6 17 2.6M-13.4 10.4C-6 13.4 6 13.4 13.4 10.4" style="fill:none;stroke:#b98f52;stroke-width:2;stroke-opacity:.6"/>' +
+        '<circle cx="-5" cy="-6" r="17" style="fill:#fff;fill-opacity:.12"/>' +
+        '<path d="M-42.3 12.1A44 11 -16 0 0 42.3-12.1" style="fill:none;stroke:#f1dcae;stroke-opacity:.9;stroke-width:3.2"/></svg>'
+    );
+  }
+  // stars that twinkle
+  for (let i = 0; i < 16; i++) {
+    const s = between(r, 1.6, 3.2);
+    h += el(
+      'bg-shape bg-twinkle',
+      {
+        left: `${fx(between(r, 3, 95))}%`,
+        top: `${fx(between(r, 3, 95))}%`,
+        width: `${fx(s)}vmin`,
+        height: `${fx(s)}vmin`,
+        '--d': `${fx(between(r, 2.4, 5.5))}s`,
+        '--delay': `${fx(-r() * 5.5)}s`,
+      },
+      `<svg viewBox="-10 -10 20 20"><path d="${RAYED}" style="fill:#fff"/></svg>`
+    );
+  }
+  // a comet, crossing now and then
+  h += el(
+    'bn-comet',
+    {
+      left: `${fx(W * 0.95)}px`,
+      top: `${fx(H * 0.06)}px`,
+      width: `${fx(M * 0.3)}px`,
+      height: `${fx(M * 0.03)}px`,
+      '--d': '38s',
+      '--delay': '-20s',
+    },
+    '<svg viewBox="0 0 100 10" preserveAspectRatio="none"><defs><linearGradient id="bn-tail"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#cfe0ff" stop-opacity=".8"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient></defs><path d="M2 5C10 1 60 3.6 100 5C60 6.4 10 9 2 5Z" style="fill:url(#bn-tail)"/><circle cx="4" cy="5" r="3.2" style="fill:#fff"/></svg>'
+  );
+  return h;
+}
+
+/** Win: every figure blazes at once and meteors rain across the chart (and the figures are drawn faster). */
+function constellationsWin(r) {
+  const figs = layout.figures || [];
+  let h = '';
+  figs.forEach((f, fi) => {
+    const t0 = 0.15 + fi * 0.13;
+    for (const [x, y, len, ang] of f.lines) {
+      h += el('bn-line bn-blaze', {
+        left: `${fx(x)}px`,
+        top: `${fx(y)}px`,
+        width: `${fx(len)}px`,
+        '--a': `${fx(ang)}deg`,
+        '--t': `${fx(t0)}s`,
+      });
+    }
+    for (const [x, y, b] of f.stars) {
+      const s = 14 + b * 7;
+      h += el('bn-glint', {
+        left: `${fx(x - s / 2)}px`,
+        top: `${fx(y - s / 2)}px`,
+        width: `${s}px`,
+        height: `${s}px`,
+        '--t': `${fx(t0 + r() * 0.5)}s`,
+      });
+    }
+  });
+  for (let i = 0; i < 14; i++) {
+    h += el('bg-meteor', {
+      left: `${fx(between(r, -10, 75))}%`,
+      top: `${fx(between(r, -6, 60))}%`,
+      '--d': `${fx(between(r, 0.6, 1.1))}s`,
+      '--t': `${fx(0.2 + r() * 2.8)}s`,
+    });
+  }
+  return h;
+}
+
+// ======================================================================
+
+export const SCENE_DESIGNS = {
+  dunes,
+  autumn,
+  lighthouse,
+  citrus,
+  library,
+  glowshrooms,
+  origami,
+  canyon,
+  constellations,
+};
 
 export const SCENE_WINS = {
   // a gust: sand streams across and tumbleweeds bowl through
@@ -2328,6 +3811,12 @@ export const SCENE_WINS = {
   library: { speed: 2.5, draw: libraryWin },
   // every cap flashes and puffs out spores (and they all breathe faster)
   glowshrooms: { speed: 3, draw: glowshroomsWin },
+  // a flock of cranes takes off and paper squares flutter after it (the pinwheels whirl)
+  origami: { speed: 5, draw: origamiWin },
+  // rings of gold from the sun, a glittering river and a flock off the rims
+  canyon: { speed: 3, draw: canyonWin },
+  // every figure blazes at once and meteors rain across the chart
+  constellations: { speed: 3, draw: constellationsWin },
 };
 
 // One fixed seed per theme, so its layout never changes between visits.
@@ -2338,4 +3827,7 @@ export const SCENE_SEEDS = {
   citrus: 74,
   library: 75,
   glowshrooms: 76,
+  origami: 77,
+  canyon: 78,
+  constellations: 79,
 };

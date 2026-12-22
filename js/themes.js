@@ -252,6 +252,20 @@ export const THEMES = [
     cellEmpty: '#efe6a8',
     shadow: '74, 66, 14',
   }),
+  // a world folded from paper: strings of cranes, pinwheels, boats on pleated waves
+  theme('origami', 'Origami', 'light', {
+    premium: true,
+    bg: '#fbf6ee',
+    surface: '#ffffff',
+    surface2: '#efe6d8',
+    text: '#2a2833',
+    muted: '#7c7682',
+    accent: '#d7263d',
+    accentText: '#ffffff',
+    accent2: '#34509f',
+    cellEmpty: '#ece2d0',
+    shadow: '60, 48, 30',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -417,6 +431,19 @@ export const THEMES = [
     accentText: '#3a2314',
     accent2: '#e3a94b',
     shadow: '20, 6, 10',
+  }),
+  // a red-rock canyon at sunset: stepped walls, a river, a waterfall, hawks
+  theme('canyon', 'Canyon', 'semi', {
+    premium: true,
+    bg: '#62304a',
+    surface: '#733b57',
+    surface2: '#8a4d6b',
+    text: '#fff0ea',
+    muted: '#e6bfc9',
+    accent: '#4fdccb',
+    accentText: '#06302b',
+    accent2: '#ffb454',
+    shadow: '30, 8, 26',
   }),
 
   // ---------------- dark ----------------
@@ -591,6 +618,19 @@ export const THEMES = [
     accentText: '#172006',
     accent2: '#63e0ff',
     cellEmpty: '#302a5e',
+  }),
+  // an old star chart: the figures drawn in star by star, a dial turning, a comet
+  theme('constellations', 'Constellations', 'dark', {
+    premium: true,
+    bg: '#0a0e24',
+    surface: '#141a3c',
+    surface2: '#212a58',
+    text: '#eef1ff',
+    muted: '#949cc9',
+    accent: '#cdd8ff',
+    accentText: '#141a3a',
+    accent2: '#ffcf7a',
+    cellEmpty: '#1e2654',
   }),
 
   // ---------------- special ----------------
@@ -848,6 +888,9 @@ const THEME_CODES = {
   citrus: '52',
   library: '53',
   glowshrooms: '54',
+  origami: '55',
+  canyon: '56',
+  constellations: '57',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
