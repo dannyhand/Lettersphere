@@ -291,10 +291,10 @@ export const THEMES = [
     accent: '#0b8f99',
     accentText: '#ffffff',
     accent2: '#f0557f',
-    cellEmpty: '#f6e2d2',
+    cellEmpty: '#f1d2bd',
     shadow: '90, 50, 40',
   }),
-  // seen from above: a gingham blanket on the grass, a spread of food, ants on the march
+  // seen from above: a gingham blanket on the grass, a spread of food, butterflies and a bee
   theme('picnic', 'Picnic', 'light', {
     premium: true,
     bg: '#fff6ef',

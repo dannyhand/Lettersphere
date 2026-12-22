@@ -800,7 +800,9 @@
 
 /* ---------- keep the background quiet where people read ---------- */
 /* a soft veil behind the crossword, and one at the top behind the top bar +
-   stats row. The token themes' backgrounds are the show, so theirs is lighter. */
+   stats row. The token themes' backgrounds are the show, so theirs is lighter.
+   --veil is how strong the one behind the crossword is; --veil-color its
+   colour (the theme's background colour unless a theme sets another). */
 :root {
   --veil: 80%;
 }
@@ -817,6 +819,19 @@
 :root[data-theme='alleycat'] {
   --veil: 38%; /* enough for the empty squares to show against the buildings and cats */
 }
+:root[data-theme='fairground'] {
+  --veil: 85%; /* pale squares over a pale, busy picture: quieten it well (the squares get an edge too, below) */
+}
+:root[data-theme='picnic'] {
+  /* a soft shadow on the blanket instead, for white squares to sit on (below) */
+  --veil: 30%;
+  --veil-color: #6b3a3a;
+}
+:root[data-theme='clockwork'] {
+  /* darker than the plate, so the gears behind the crossword dim down */
+  --veil: 72%;
+  --veil-color: #142a27;
+}
 body.bg-on .board {
   position: relative;
 }
@@ -827,7 +842,7 @@ body.bg-on .board::before {
   position: absolute;
   inset: -56px;
   z-index: -1;
-  background: color-mix(in srgb, var(--bg) var(--veil), transparent);
+  background: color-mix(in srgb, var(--veil-color, var(--bg)) var(--veil), transparent);
   --fade-x: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
   --fade-y: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent);
   -webkit-mask-image: var(--fade-x), var(--fade-y);
@@ -835,6 +850,20 @@ body.bg-on .board::before {
   mask-image: var(--fade-x), var(--fade-y);
   mask-composite: intersect;
   pointer-events: none;
+}
+/* Fairground and Picnic: plain empty squares were lost in the picture.
+   Fairground's are a deeper colour (js/themes.js) with a thin edge and a
+   firmer shadow. Picnic's are white, on the shadow its veil makes (set here
+   and not as the theme's colour for empty squares, which also colours the
+   finished levels in Level Select, where white would not show). */
+:root[data-theme='fairground'] .cell:not(.void):not(.filled):not(.hinted) {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(120, 70, 50, 0.16),
+    0 2px 4px rgba(90, 50, 40, 0.2);
+}
+:root[data-theme='picnic'] .cell:not(.void):not(.filled):not(.hinted) {
+  background: #fffaf6;
+  box-shadow: 0 2px 5px rgba(70, 30, 30, 0.3);
 }
 /* The top veil: one layer the full width of the window, behind the top bar and
    stats, fading out gently well below them (no edge where one part ends). */

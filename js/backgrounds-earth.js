@@ -85,15 +85,7 @@ const daisy = (s) => {
   return `<g style="fill:#fff">${p}</g><circle r="${fx(s * 0.14)}" style="fill:#f6c33a"/>`;
 };
 
-// An ant from above, in a 16 x 10 box, walking right: its body, and its legs in each of the two halves of a step.
-const ANT_BODY =
-  '<ellipse cx="4" cy="5" rx="3" ry="2.1"/><circle cx="8.4" cy="5" r="1.5"/><circle cx="11.9" cy="5" r="1.9"/><path d="M13.4 4L15.6 2.4M13.4 6L15.6 7.6" style="fill:none;stroke-width:.6;stroke-linecap:round"/>';
-const ANT_LEGS = [
-  'M7.4 4.2L5.4 1M8.4 3.8L9.4 .6M9.4 4.2L12 1.6M7.4 5.8L6.6 9.4M8.4 6.2L8 9.6M9.4 5.8L11 9.2',
-  'M7.4 4.2L6.6 .6M8.4 3.8L8 .4M9.4 4.2L11 .8M7.4 5.8L5.4 9M8.4 6.2L9.4 9.4M9.4 5.8L12 8.4',
-];
-
-/** Picnic: looking straight down on a gingham blanket in the grass: a spread of food, a jug of lemonade, and a line of ants making for the watermelon. */
+/** Picnic: looking straight down on a gingham blanket in the grass: a spread of food, a jug of lemonade with its slices of lemon turning, butterflies and a bee. */
 function picnic(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -279,7 +271,6 @@ function picnic(r) {
     spread.forEach(([thing, uu, vv, rot]) => {
       cloth += lay(thing(), uu, vv, rot);
       if (thing === jug) layout.jug = [uu, vv];
-      if (thing === melons) layout.melon = [uu, vv];
     });
   }
   art += `<g transform="translate(${fx(mid[0])} ${fx(mid[1])}) rotate(${turn})">${cloth}</g>`;
@@ -331,53 +322,6 @@ function picnic(r) {
       );
     });
   }
-  // The ants: a column of them coming in off the grass towards the watermelon.
-  // The whole column is one strip sliding along its line (drawn twice end to
-  // end, so the slide joins up); their legs are two pictures taking turns.
-  {
-    const [tx, ty] = on(...(layout.melon || [0, 0.3]));
-    const from = wide ? [-M * 0.05, H * 0.62] : [W * 0.08, H + M * 0.04];
-    const len = Math.hypot(tx - from[0], ty - from[1]);
-    const a = Math.atan2(ty - from[1], tx - from[0]);
-    const as = M * 0.034; // an ant's length
-    const gapN = Math.max(4, Math.round(len / (as * 2.4)));
-    let bodies = '';
-    const legs = ['', ''];
-    for (let i = 0; i < gapN * 2; i++) {
-      const x = (i / gapN) * len + between(r, -0.2, 0.2) * as;
-      const y = between(r, -0.25, 0.25) * as;
-      const k = as / 16;
-      const tr = `translate(${fx(x)} ${fx(y + as * 0.5 - 5 * k)}) scale(${fx(k)})`;
-      bodies += `<g transform="${tr}">${ANT_BODY}${i % 4 === 1 ? '<circle cx="12.5" cy="5" r="2.4" style="fill:#fffdf6;stroke:#d9cdb8;stroke-width:.5"/>' : ''}</g>`;
-      legs[0] += `<path transform="${tr}" d="${ANT_LEGS[i % 2]}"/>`;
-      legs[1] += `<path transform="${tr}" d="${ANT_LEGS[(i + 1) % 2]}"/>`;
-    }
-    const strip = (inner, cls = '') =>
-      `<svg class="${cls}" viewBox="0 0 ${fx(len * 2)} ${fx(as)}" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">${inner}</svg>`;
-    h += el(
-      'be-trail',
-      {
-        left: `${fx(from[0])}px`,
-        top: `${fx(from[1] - as / 2)}px`,
-        width: `${fx(len)}px`,
-        height: `${fx(as)}px`,
-        transform: `rotate(${fx((a * 180) / Math.PI)}deg)`,
-      },
-      el(
-        'be-march',
-        { '--d': `${fx(len / (M * 0.028))}s` },
-        strip(`<g style="fill:#3a2a26;stroke:#3a2a26">${bodies}</g>`) +
-          strip(
-            `<g style="fill:none;stroke:#3a2a26;stroke-width:.7;stroke-linecap:round">${legs[0]}</g>`,
-            'be-step'
-          ) +
-          strip(
-            `<g style="fill:none;stroke:#3a2a26;stroke-width:.7;stroke-linecap:round">${legs[1]}</g>`,
-            'be-step be-off'
-          )
-      )
-    );
-  }
   // a ladybird wandering along the blanket's edge
   {
     const lw = M * 0.03;
@@ -427,7 +371,7 @@ function picnic(r) {
   return h;
 }
 
-/** Win: the picnic takes off: fruit, sandwiches and slices of lemon tossed up and tumbling, and petals after them (the ants run). */
+/** Win: the picnic takes off: fruit, sandwiches and slices of lemon tossed up and tumbling, and petals after them. */
 function picnicWin(r, W, H) {
   const M = Math.min(W, H);
   let h = '';
@@ -1208,7 +1152,7 @@ function crystalCaveWin(r, W, H) {
 export const EARTH_DESIGNS = { picnic, volcano, 'crystal-cave': crystalCave };
 
 export const EARTH_WINS = {
-  // fruit, sandwiches and lemon slices tossed up and tumbling, petals after them (the ants run)
+  // fruit, sandwiches and lemon slices tossed up and tumbling, petals after them
   picnic: { speed: 5, draw: picnicWin },
   // it erupts: a fountain of lava, a flash, a ring of shock, lightning in the ash
   volcano: { speed: 3, draw: volcanoWin },
