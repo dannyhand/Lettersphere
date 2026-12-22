@@ -73,7 +73,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 57 themes: 15 each of light, semi-dark and dark, and 12 special, each with its own
+- 60 themes: 16 each of light, semi-dark and dark, and 12 special, each with its own
   animated background and win effect (`js/themes.js`, `js/backgrounds*.js`).
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
@@ -96,7 +96,7 @@ goes away.
   .aab is built with them and without the donation links; the website and the
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 89 earned at level milestones up to 2000 (`TOKEN_LEVELS`).
-  37 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  40 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the first time through, Special themes
@@ -242,5 +242,4 @@ goes away.
   iOS app.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
-- More themes Danny liked the idea of: Balloons (light), Reef (semi-dark; its
-  colours would need keeping away from Lagoon's) and Campfire (dark).
+- One more theme Danny liked the idea of: Balloons (light).
