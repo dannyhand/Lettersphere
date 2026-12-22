@@ -75,13 +75,15 @@ export const Native = {
   setBarStyle(scheme, background) {
     if (!this.isApp) return;
     const style = scheme === 'light' ? 'LIGHT' : 'DARK'; // DARK = for dark backgrounds
+    if (background) windowColour = background;
+    // Setting the style makes Capacitor paint the window its default colour
+    // again (grey strips after a change of theme), so the window is painted
+    // once that's done, as well as now.
+    paintWindow();
     plugin('SystemBars')
       ?.setStyle?.({ style })
+      ?.then?.(paintWindow)
       ?.catch?.(() => {});
-    if (background) {
-      windowColour = background;
-      paintWindow();
-    }
   },
 
   /**

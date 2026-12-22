@@ -173,6 +173,7 @@ jobs:
           cat > "$MA" <<JAVA
           $PKG
 
+          import android.content.res.Configuration;
           import android.graphics.Color;
           import android.graphics.drawable.ColorDrawable;
           import android.os.Bundle;
@@ -189,6 +190,11 @@ jobs:
               // (window.LettersphereWindow.setBackground, js/native.js) and
               // the window is painted with it. On newer WebViews the game
               // draws behind the bars itself and this is never seen.
+              // Capacitor's SystemBars paints the window its default colour
+              // whenever the bar style is set or the screen turns, so the
+              // last colour is kept and painted again after those.
+              private String windowColour = null;
+
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   // saves through Google Play Games (native/android/, js/game-saves.js)
@@ -205,9 +211,12 @@ jobs:
               }
 
               private void paintWindow(String color) {
+                  if (color == null) return;
                   try {
                       int c = Color.parseColor(color);
+                      windowColour = color;
                       getWindow().setBackgroundDrawable(new ColorDrawable(c));
+                      getWindow().getDecorView().setBackgroundColor(c);
                       if (bridge != null && bridge.getWebView() != null
                               && bridge.getWebView().getParent() instanceof View) {
                           ((View) bridge.getWebView().getParent()).setBackgroundColor(c);
@@ -215,6 +224,14 @@ jobs:
                   } catch (Exception e) {
                       // (not a colour: the window stays as it is)
                   }
+              }
+
+              @Override
+              public void onConfigurationChanged(Configuration newConfig) {
+                  super.onConfigurationChanged(newConfig);
+                  // (after Capacitor has reset it; and once more when its own work is done)
+                  paintWindow(windowColour);
+                  getWindow().getDecorView().post(() -> paintWindow(windowColour));
               }
 
               @Override
