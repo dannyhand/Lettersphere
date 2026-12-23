@@ -125,7 +125,8 @@ goes away.
   `js/trails.js`), Golden
   Letters (the wheel's letters in glowing gold, in Art Deco lettering of fine
   parallel lines: `css/fonts/`), Neon Everywhere.
-- Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).
+- Menu pills: total stars (opens Scores), tokens (opens Themes & Perks) and
+  the Star Rank (opens Your Sky; just its badge where the name wouldn't fit).
 - Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In
   it, a failed Play Games sign-in also shows the service's error and the
   keys the app is signed with.
@@ -137,6 +138,24 @@ goes away.
 - Stars leaderboard: total stars on numbered levels, with each player's
   highest level, 25 at a time up to 500th, own place always shown.
 - Daily Scores: a page per year with each day's leaderboard and Play/Replay.
+- Star Ranks (`js/ranks.js`): 13 ranks for the highest star total a player has
+  had, at 50, 150, 300, 600, 1,000, 1,337, 2,000, 3,500, 5,000, 7,500, 10,000,
+  15,000 and 20,000 stars (Spark to Universe), with badges in wax, bronze,
+  silver, gold and crystal. Decoration only: no score, place, hint or rocket
+  changes, and not a theme or perk (tokens and Unlock Everything don't touch
+  it). A rank shows as: a badge beside the name on every leaderboard, seen by
+  other players (the server sends each listed player's star total); a seal
+  stamped on the win card (a tap says how far the next rank is) and a "New
+  rank" note on the win that earns one; the rank at the end of shared results;
+  and a look for the menu's star pill (a ring, then a breathing star,
+  sparkles, a glow, and a circling comet). A rank reached away from a win
+  (ranks are new, or a save was loaded) gets a card on the menu, once.
+  Kept through Reset and in backups; an older save never lowers it.
+- Your Sky (`js/sky.js`, from the menu's rank pill): each rank has a
+  constellation, drawn one line at a time as stars are earned, so the next
+  line is always close; new lines draw themselves in when the page is opened.
+  A finished picture shows the day it was finished (worked out from the
+  player's scores for stars earned before ranks existed).
 - Scores played offline are sent once back online, dated when they were played
   (`js/leaderboard.js`).
 - Share results (win card and Scores): "Lettersphere #212 · ★11 · 1:43".
@@ -176,7 +195,7 @@ goes away.
   (`api/cloud-saves.php`).
 - Backup: export, share and import a `.json` file.
 - Player ID: 10 digits, can be typed in to use the same ID across devices.
-- Reset everything (keeps settings, player ID, tokens, free hints and rockets).
+- Reset everything (keeps settings, player ID, tokens, Star Ranks, free hints and rockets).
 
 ## Options and accessibility
 
@@ -280,3 +299,4 @@ goes away.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
 - One more theme Danny liked the idea of: Balloons (light).
+- Pets earned by playing: an idea of Danny's, kept for later.

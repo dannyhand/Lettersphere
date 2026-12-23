@@ -32,6 +32,7 @@ script also explains itself in a comment at its top, and `answer-words.mjs` and
 | Check the levels | `node tools/check-levels.mjs` |
 | Check the game's text and translations | `node tools/check-translations.mjs` |
 | Format the code | see [Formatting](#formatting) |
+| Change a Star Rank's badge or constellation | `python3 tools/rank-art.py` (see [Images](#images)) |
 
 After changing levels, always run `node tools/check-levels.mjs`. The release
 runs it too and stops if it finds a problem.
@@ -342,6 +343,22 @@ Both need Playwright and Chromium (see [Setup](#setup)):
 python3 tools/make-images.py
 python3 tools/make-screenshots.py
 ```
+
+### rank-art.py: the Star Ranks' pictures
+
+Each Star Rank (`js/ranks.js`) has a constellation for the sky page and a
+picture for its badge. Both are written out in this script, which prints them
+as the three constants `GLYPHS`, `SCALLOP` and `FIGURES` of `js/ranks.js`:
+
+```
+python3 tools/rank-art.py            # the three constants, to paste into js/ranks.js
+python3 tools/rank-art.py --json     # the same as JSON
+```
+
+To add or change a rank's pictures, edit the script (its top comment says
+how), run it, and paste the output over the constants. It needs only Python.
+A new rank also needs a line in `RANKS` in `js/ranks.js` and its name in
+`js/i18n/` (`rank.<id>`).
 
 ---
 

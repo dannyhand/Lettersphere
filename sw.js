@@ -45,6 +45,7 @@ const SHELL = [
   'css/backgrounds-fair.css',
   'css/backgrounds-earth.css',
   'css/themes-special.css',
+  'css/ranks.css',
   'css/fonts/zen-tokyo-zoo-caps.woff2', // Golden Letters' lettering
   'icon.svg',
   'favicon.ico',
@@ -84,6 +85,8 @@ const SHELL = [
     'storage',
     'themes',
     'trails',
+    'ranks',
+    'sky',
     'unlocks',
     'cloud',
     'game-saves',

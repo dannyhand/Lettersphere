@@ -368,7 +368,14 @@ export const BACKUP_KEYS = [
   'pace', // when each word was found in each level's fastest run (the Best-Time Pacer)
   'eventsSeen', // events (js/events.js) already shown and given
   'storePack', // the in-app purchase that unlocks everything (js/purchases.js)
+  'starRank', // the highest star total and the Star Ranks it earned (js/ranks.js)
 ];
+
+// Saved values that are put together with a loaded save's, not replaced by
+// it: key -> (the loaded value, or undefined) => the value to keep. Filled in
+// by the file that owns the value (js/ranks.js: a Star Rank is never lost to
+// an older save).
+export const MERGE_ON_RESTORE = {};
 
 /**
  * Let the browser draw a frame and take touches before carrying on (for work
@@ -476,6 +483,10 @@ export const Backup = {
     for (const k of BACKUP_KEYS) {
       // something paid for is never taken away by loading an older save
       if (k === 'storePack' && Store.get(k, false) === true) continue;
+      if (MERGE_ON_RESTORE[k]) {
+        Store.set(k, MERGE_ON_RESTORE[k](obj.data[k]));
+        continue;
+      }
       if (k in obj.data) Store.set(k, obj.data[k]);
       else Store.remove(k);
     }

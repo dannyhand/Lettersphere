@@ -19,6 +19,8 @@
 //   Theme Shuffle chose it, false when the player did; older apps leave it out)
 //   { "action": "top", "id": "1234567890", "level": "12" }
 //     -> { "top": [25 rows], "mine": [this player's row, if any], "players": 57 }
+//        (every row, here and under "stars", has "allStars": its player's star
+//        total, which the game draws their Star Rank's badge from: js/ranks.js)
 //   (a submit also carries "totalStars", "levelsDone" and "highestLevel": the
 //   player's stars, levels finished and highest level finished on the numbered
 //   levels, counted by the game)
@@ -1368,7 +1370,7 @@ try {
             ? ['scores', '', []]
             : ['period_scores', 'period = :per AND ', [':per' => period($which, time())[0]]];
         $q = $pdo->prepare(
-            "SELECT s.player, p.name, s.stars, s.time_ms, s.hints, s.bonus, s.created
+            "SELECT s.player, p.name, p.total_stars AS all_stars, s.stars, s.time_ms, s.hints, s.bonus, s.created
              FROM $table s JOIN players p ON p.player = s.player
              WHERE " . str_replace('period', 's.period', $where) . 's.level = :level AND p.hidden = 0
              ORDER BY ' . ORDER . ' LIMIT 25'
@@ -1383,13 +1385,15 @@ try {
             'bonus' => (int) $r['bonus'],
             'date' => gmdate('c', (int) $r['created']),
             'me' => $r['player'] === $me,
+            // the player's star total on the numbered levels: the game draws their Star Rank's badge from it
+            'allStars' => (int) $r['all_stars'],
         ];
         $top = [];
         foreach ($q->fetchAll() as $i => $r) $top[] = $row($r, $i + 1);
         // this player's own score, ranked by counting the scores ahead of it
         // (shown even when it's not in the top 25)
         $mine = [];
-        $q = $pdo->prepare("SELECT s.*, p.name FROM $table s JOIN players p ON p.player = s.player
+        $q = $pdo->prepare("SELECT s.*, p.name, p.total_stars AS all_stars FROM $table s JOIN players p ON p.player = s.player
                             WHERE " . str_replace('period', 's.period', $where) . 's.level = :level AND s.player = :me');
         $q->execute($args + [':level' => $level, ':me' => $me]);
         if ($r = $q->fetch()) {
@@ -1472,9 +1476,10 @@ try {
         // (each level's best of the period counts), from period_stars
         $per = $which === 'all' ? null : period($which, time())[0];
         $q = $pdo->prepare($per === null
-            ? 'SELECT player, name, total_stars, highest_level FROM players WHERE total_stars > 0 AND hidden = 0
+            ? 'SELECT player, name, total_stars, total_stars AS all_stars, highest_level FROM players
+               WHERE total_stars > 0 AND hidden = 0
                ORDER BY total_stars DESC, stars_at, player LIMIT :n OFFSET :o'
-            : 'SELECT t.player, p.name, t.stars AS total_stars, p.highest_level FROM period_stars t
+            : 'SELECT t.player, p.name, t.stars AS total_stars, p.total_stars AS all_stars, p.highest_level FROM period_stars t
                JOIN players p ON p.player = t.player WHERE t.period = :per AND t.stars > 0 AND p.hidden = 0
                ORDER BY t.stars DESC, t.stars_at, t.player LIMIT :n OFFSET :o');
         $q->bindValue(':n', min(STARS_PAGE, STARS_MAX - $offset), PDO::PARAM_INT);
@@ -1487,16 +1492,19 @@ try {
             'stars' => (int) $r['total_stars'],
             'highest' => (int) $r['highest_level'],
             'me' => $r['player'] === $me,
+            // (their all-time total, for their Star Rank's badge: `stars` is the period's on Today / This week)
+            'allStars' => (int) $r['all_stars'],
         ];
         $top = [];
         foreach ($q->fetchAll() as $i => $r) $top[] = $row($r, $offset + $i + 1);
         $mine = [];
         if ($per === null) {
-            $q = $pdo->prepare('SELECT player, name, total_stars, highest_level, stars_at FROM players
-                                WHERE player = ? AND total_stars > 0');
+            $q = $pdo->prepare('SELECT player, name, total_stars, total_stars AS all_stars, highest_level, stars_at
+                                FROM players WHERE player = ? AND total_stars > 0');
             $q->execute([$me]);
         } else {
-            $q = $pdo->prepare('SELECT t.player, p.name, t.stars AS total_stars, p.highest_level, t.stars_at
+            $q = $pdo->prepare('SELECT t.player, p.name, t.stars AS total_stars, p.total_stars AS all_stars,
+                                       p.highest_level, t.stars_at
                                 FROM period_stars t JOIN players p ON p.player = t.player
                                 WHERE t.period = ? AND t.player = ? AND t.stars > 0');
             $q->execute([$per, $me]);

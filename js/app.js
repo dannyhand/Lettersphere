@@ -78,6 +78,8 @@ import { helpHtml } from './help.js';
 import { Events } from './events.js';
 import { Boosts } from './boosts.js';
 import { Trails } from './trails.js';
+import { Ranks, RANKS, MATERIALS } from './ranks.js';
+import { renderSky } from './sky.js';
 import { tr, applyI18n, language, num, countOf, LANGUAGES, pickLanguage, loadLanguage } from './i18n.js';
 
 // The game's language: the one picked in Options, else the device's (Spanish
@@ -100,6 +102,7 @@ const SCREENS = [
   'scores',
   'daily-scores',
   'stats',
+  'sky',
   'global',
   'achievements',
   'dictionary',
@@ -692,6 +695,19 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
   } else if (level.daily) {
     notes.unshift(tr('win.earlierDay'));
   }
+  // a Star Rank just reached (js/ranks.js): said here, and the seal lands with a flourish
+  Ranks.update();
+  const newRanks = Ranks.news();
+  if (newRanks.length) notes.unshift(tr('win.newRank', { name: Ranks.name(newRanks[newRanks.length - 1]) }));
+  Ranks.markTold();
+  const seal = $('win-seal');
+  seal.hidden = Ranks.index() < 0;
+  seal.closest('.win-card').classList.toggle('has-seal', !seal.hidden); // (the title makes room: css/ranks.css)
+  seal.innerHTML = Ranks.badge(Ranks.index(), 'seal');
+  seal.classList.remove('stamp', 'fresh');
+  void seal.offsetWidth; // (so the stamp plays again on this card)
+  seal.classList.add('stamp');
+  seal.classList.toggle('fresh', newRanks.length > 0);
   // a token earned with this level (never on a replay: it's earned once)
   // achievements just earned
   for (const a of Achievements.check().reverse())
@@ -760,7 +776,7 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
 let lastShare = '';
 const SITE = 'https://lettersphere.net/';
 
-/** "Lettersphere #212 · ★11 · 1:43" (or "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4") */
+/** "Lettersphere #212 · ★11 · 1:43 · ☄️ Comet" (or "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4 · ☄️ Comet") */
 function shareText(key, entry) {
   let title;
   if (key.startsWith('daily-')) {
@@ -776,6 +792,9 @@ function shareText(key, entry) {
   } else {
     title = tr('win.shareLevel', { n: key, stars: entry.stars, time: formatTime(entry.timeMs) });
   }
+  // the player's Star Rank, if they have one: " · ☄️ Comet"
+  const rank = Ranks.index();
+  if (rank >= 0) title += tr('win.shareRank', { emoji: RANKS[rank].emoji, name: Ranks.name(rank) });
   return `${title}\n${SITE}`;
 }
 
@@ -1198,6 +1217,8 @@ function show(name) {
     scores: renderScores,
     'daily-scores': renderDailyScores,
     stats: renderStats,
+    // (the sky page fills the box it's given: js/sky.js)
+    sky: () => renderSky($('sky-page')),
     global: renderGlobal,
     achievements: renderAchievements,
     dictionary: renderDictionary,
@@ -1210,6 +1231,7 @@ window.addEventListener('hashchange', () => {
   // the browser's Back (or a link) while an "Are you sure?" box is open: that's a no
   if (!$('confirm-overlay').hidden) $('confirm-no').click();
   closeHelp();
+  $('rank-overlay').hidden = true; // (a new rank's card belongs to the menu it came up on)
   show(location.hash.replace('#/', ''));
 });
 
@@ -1237,6 +1259,109 @@ document.addEventListener('click', (e) => {
   if (act.dataset.action === 'daily') playDaily();
 });
 
+// ---------------- Star Ranks (js/ranks.js) ----------------
+// (before the first rank, the rank pill shows three stars joined up, and "Sky")
+const SKY_ICON =
+  '<svg class="sky-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17 11 7l8 6"/><circle cx="5" cy="17" r="2"/><circle cx="11" cy="7" r="2.4"/><circle cx="19" cy="13" r="1.8"/></svg>';
+
+/**
+ * The menu's rank pill (badge and rank name; it opens the sky page) and the
+ * star pill's look, which grows with the rank's material (css/ranks.css).
+ * Also puts up the card for a rank the player hasn't been shown yet.
+ */
+function renderMenuRank() {
+  Ranks.update();
+  const i = Ranks.index();
+  $('menu-rank-art').innerHTML = i >= 0 ? Ranks.badge(i) : SKY_ICON;
+  $('menu-rank-name').textContent = i >= 0 ? Ranks.name(i) : tr('sky.pill');
+  $('menu-rank').setAttribute(
+    'aria-label',
+    i >= 0 ? tr('menu.menuRank', { name: Ranks.name(i) }) : tr('menu.menuSky')
+  );
+  const pill = $('menu-stars');
+  if (i >= 0) pill.dataset.mat = MATERIALS[RANKS[i].material];
+  else delete pill.dataset.mat;
+  // (the comet's path is as wide as the pill, which depends on the number in it)
+  pill.style.setProperty('--orbit', Math.round(pill.offsetWidth / 2 + 5) + 'px');
+  fitRankPill();
+  offerRankCard();
+}
+
+/**
+ * The rank pill shows its rank's name only where the three pills fit on one
+ * line with it: on a narrow phone, or with long numbers, it's the badge
+ * alone, so the menu is never a row taller than it was.
+ */
+function fitRankPill() {
+  const pill = $('menu-rank');
+  const row = pill.parentElement;
+  pill.classList.remove('compact');
+  row.classList.remove('tight');
+  if (pill.offsetTop > $('menu-stars').offsetTop + 4) {
+    pill.classList.add('compact');
+    row.classList.add('tight'); // (and the pills a little closer together)
+  }
+}
+// (again whenever the pills' row changes size: the window, the language, a longer number;
+// and once the game's font has arrived: until then the letters are wider)
+if (window.ResizeObserver) new ResizeObserver(fitRankPill).observe($('menu-rank').parentElement);
+document.fonts?.ready.then(fitRankPill).catch(() => {});
+
+let rankCardWaiting = false;
+/**
+ * A rank reached away from a level's win card (ranks are new and the stars
+ * were already there, or a save with more stars was loaded): a card on the
+ * menu shows it, once, when no other popup is up. With several at once, it
+ * shows the highest.
+ */
+async function offerRankCard() {
+  if (rankCardWaiting || !Ranks.news().length) return;
+  rankCardWaiting = true;
+  await new Promise((r) => setTimeout(r, 900)); // (the menu first, then the card)
+  await noPopups();
+  rankCardWaiting = false;
+  const news = Ranks.news();
+  // (only on the menu: anywhere else it waits for the next visit)
+  if (!news.length || !document.querySelector('[data-screen="menu"].active')) return;
+  const i = news[news.length - 1];
+  $('rank-card-seal').innerHTML = Ranks.badge(i, 'seal');
+  $('rank-card-title').textContent = Ranks.name(i);
+  $('rank-card-text').textContent = tr('rank.cardText', { stars: countOf('count.star', Ranks.stars()) });
+  $('rank-overlay').hidden = false;
+  Ranks.markTold();
+  Sound.play('win');
+}
+$('rank-card-close').addEventListener('click', () => ($('rank-overlay').hidden = true));
+$('rank-card-sky').addEventListener('click', () => {
+  $('rank-overlay').hidden = true;
+  go('sky');
+});
+// the win card's seal says what it is, and how far the next rank is
+$('win-seal').addEventListener('click', () => {
+  const i = Ranks.index();
+  if (i < 0) return;
+  const left = Ranks.toNext();
+  toast(
+    left
+      ? tr('win.sealNext', {
+          name: Ranks.name(i),
+          stars: countOf('count.star', left),
+          next: Ranks.name(i + 1),
+        })
+      : tr('win.sealTop', { name: Ranks.name(i) })
+  );
+});
+
+/**
+ * A leaderboard row's name cell gets its player's badge. `r`: the row
+ * (allStars: the player's star total, from the server). The player's own rows
+ * go by this device's record too, which can be ahead of the server's.
+ */
+function addRankBadge(td, r) {
+  const i = Ranks.index(Math.max(Number(r.allStars) || 0, r.me ? Ranks.stars() : 0));
+  if (i >= 0) td.insertAdjacentHTML('afterbegin', Ranks.badge(i, 'badge', 'in-row'));
+}
+
 // ---------------- menu ----------------
 /** The main menu: level to play, name, stars, tokens, the Daily Puzzle button and streak. */
 function renderMenu() {
@@ -1255,6 +1380,7 @@ function renderMenu() {
   // no name of their own yet: the button pulses like the Help "?" until one is set
   $('menu-player').classList.toggle('name-new', !own);
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
+  renderMenuRank();
   $('menu-tokens').querySelector('b').textContent =
     `${Unlocks.tokens().toLocaleString()}/${Unlocks.earned().toLocaleString()}`;
   $('menu-daily').hidden = !Daily.enabled;
@@ -1457,7 +1583,10 @@ function lbTable(rows) {
     [r.rank ?? '', r.name, r.stars ?? '–', formatTime(r.timeMs), r.hints, date].forEach((v, ci) => {
       const td = document.createElement('td');
       td.textContent = v;
-      if (ci === 1) td.className = 'name';
+      if (ci === 1) {
+        td.className = 'name';
+        addRankBadge(td, r);
+      }
       if (ci === 2) td.className = 'stars-cell';
       row.appendChild(td);
     });
@@ -1566,7 +1695,10 @@ function starRows(tbody, rows) {
     [r.rank ?? '', r.name, r.stars, r.highest || '–'].forEach((v, ci) => {
       const td = document.createElement('td');
       td.textContent = v;
-      if (ci === 1) td.className = 'name';
+      if (ci === 1) {
+        td.className = 'name';
+        addRankBadge(td, r);
+      }
       if (ci === 2) td.className = 'stars-cell';
       row.appendChild(td);
     });
@@ -3163,6 +3295,7 @@ $('btn-reset').addEventListener('click', async () => {
   const given = Store.get('purchasesGiven', null);
   const wallet = Wallet.get();
   const seen = Store.get('eventsSeen', null);
+  const rank = Store.get('starRank', null); // (Star Ranks earned: js/ranks.js)
   Store.clearAll();
   Store.set('settings', settings);
   Store.set('playerId', id); // the player ID survives a reset
@@ -3175,6 +3308,7 @@ $('btn-reset').addEventListener('click', async () => {
   // gift again: to a game that was offline when it got it, or one given a
   // new player ID in Options, after every reset.
   if (seen) Store.set('eventsSeen', seen);
+  if (rank) Store.set('starRank', rank); // a rank is for good, like a token
   // Free hints and rockets stay too: some were bought, and a child who taps
   // through the warning shouldn't lose what was saved up.
   Wallet.gift(wallet.freeHints, wallet.rockets);
@@ -3197,10 +3331,11 @@ function openLink(url) {
   a.click();
 }
 
-/** Resolves once no other popup (an "Are you sure?", Help, an event) is open. */
+/** Resolves once no other popup (an "Are you sure?", Help, an event, a new Star Rank) is open. */
 function noPopups() {
   // is one of the three open right now?
-  const open = () => ['confirm-overlay', 'help-overlay', 'event-overlay'].some((id) => !$(id).hidden);
+  const open = () =>
+    ['confirm-overlay', 'help-overlay', 'event-overlay', 'rank-overlay'].some((id) => !$(id).hidden);
   return new Promise((done) => {
     // look again every 0.4 s until they're all closed
     const wait = () => (open() ? setTimeout(wait, 400) : done());
@@ -3713,6 +3848,7 @@ Native.onBack(async () => {
   // the top-most pop-up first (a definition can be open on top of the bonus list)
   if (!$('confirm-overlay').hidden) return $('confirm-no').click();
   if (!$('event-overlay').hidden) return Events.close();
+  if (!$('rank-overlay').hidden) return ($('rank-overlay').hidden = true);
   if (!$('help-overlay').hidden) return closeHelp();
   if (!$('def-overlay').hidden) return closeDefinitions();
   if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);

@@ -85,10 +85,11 @@ change, or a new one is added.
 - **New saved progress** (a localStorage key, through `Store` in
   `js/storage.js`) usually belongs in `BACKUP_KEYS` in `js/progress.js`, so
   backups and cloud saves carry it. "Reset everything" keeps only settings,
-  the player ID, `themeTokens`, free hints and rockets, the note that a new
-  player's starting hints were given (`starter`), the events already shown
-  (`eventsSeen`: their gifts are in the wallet that's kept), and what was
-  bought in the store apps (see `js/app.js`).
+  the player ID, `themeTokens`, Star Ranks (`starRank`), free hints and
+  rockets, the note that a new player's starting hints were given
+  (`starter`), the events already shown (`eventsSeen`: their gifts are in the
+  wallet that's kept), and what was bought in the store apps (see
+  `js/app.js`).
 - **Database changes**: bump `SCHEMA_VERSION` in `api/leaderboard.php`, add
   tables in `setUp()` and new columns in its `$add` list. The upgrade runs on
   the first request and makes a copy of the database first. The cloud saves

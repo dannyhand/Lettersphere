@@ -101,6 +101,7 @@
     <link rel="stylesheet" href="css/backgrounds-scenes.css" />
     <link rel="stylesheet" href="css/backgrounds-wild.css" />
     <link rel="stylesheet" href="css/backgrounds-fair.css" />
+    <link rel="stylesheet" href="css/ranks.css" />
     <link rel="stylesheet" href="css/backgrounds-earth.css" />
     <link rel="stylesheet" href="css/themes-special.css" />
   </head>
@@ -144,6 +145,8 @@
                 <svg class="star-solid" viewBox="0 0 24 24">
                   <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg
                 ><b>0</b>
+                <!-- a high Star Rank's comet, circling the pill (css/ranks.css) -->
+                <span class="pill-orbit" aria-hidden="true"><i></i></span>
               </button>
               <!-- tokens left / tokens earned -->
               <button
@@ -160,6 +163,10 @@
                       d="M12 7.6l1.35 2.75 3.03.44-2.19 2.13.52 3.02L12 14.5l-2.71 1.44.52-3.02-2.19-2.13 3.03-.44z"
                     /></svg></span
                 ><b>0/0</b>
+              </button>
+              <!-- the player's Star Rank (js/ranks.js): its badge and name; opens their sky -->
+              <button class="star-total rank-pill" id="menu-rank" data-nav="sky">
+                <span class="rank-pill-art" id="menu-rank-art"></span><b id="menu-rank-name"></b>
               </button>
             </div>
           </div>
@@ -405,6 +412,8 @@
         <!-- level complete -->
         <div class="overlay" id="win-overlay" hidden>
           <div class="card win-card">
+            <!-- the player's Star Rank, stamped on the card as a seal (js/ranks.js) -->
+            <button class="win-seal" id="win-seal" type="button" hidden></button>
             <h2 data-i18n="win.levelComplete"></h2>
             <p class="win-level" id="win-level"></p>
             <div class="win-stars" id="win-stars"></div>
@@ -609,6 +618,18 @@
           <span class="topbar-spacer"></span>
         </header>
         <div class="page" id="stats-page"></div>
+      </section>
+
+      <!-- ============ YOUR SKY (from the menu's rank pill): Star Ranks and their constellations ============ -->
+      <section class="screen" data-screen="sky">
+        <header class="topbar">
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
+          </button>
+          <h2 data-i18n="sky.title"></h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page" id="sky-page"></div>
       </section>
 
       <!-- ============ GLOBAL STATS (from Stats) ============ -->
@@ -957,6 +978,26 @@
         </div>
       </div>
       <!-- an event's message and gift (js/events.js; set up on the moderation page) -->
+      <!-- a Star Rank reached away from a level (ranks are new, or a save was loaded): shown on the menu -->
+      <div
+        class="overlay"
+        id="rank-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rank-card-title"
+        hidden
+      >
+        <div class="card rank-card">
+          <span class="rank-card-seal" id="rank-card-seal"></span>
+          <p class="rank-card-new" data-i18n="rank.cardNew"></p>
+          <h2 id="rank-card-title"></h2>
+          <p class="muted" id="rank-card-text"></p>
+          <div class="btn-pair">
+            <button class="btn btn-primary" id="rank-card-sky" data-i18n="rank.cardSky"></button>
+            <button class="btn" id="rank-card-close" data-i18n="common.close"></button>
+          </div>
+        </div>
+      </div>
       <div
         class="overlay event-overlay"
         id="event-overlay"
