@@ -2902,6 +2902,7 @@ $('btn-reset').addEventListener('click', async () => {
   const pack = Store.get('storePack', false); // (paid for: js/purchases.js)
   const given = Store.get('purchasesGiven', null);
   const wallet = Wallet.get();
+  const seen = Store.get('eventsSeen', null);
   Store.clearAll();
   Store.set('settings', settings);
   Store.set('playerId', id); // the player ID survives a reset
@@ -2909,6 +2910,11 @@ $('btn-reset').addEventListener('click', async () => {
   if (pack) Store.set('storePack', true); // ...and anything bought
   if (given) Store.set('purchasesGiven', given);
   Store.set('starter', true); // (a new player's free hints and rockets were given once: not again)
+  // The events already shown stay noted too. The free hints and rockets they
+  // gave are kept (below), so forgetting the events would hand out the same
+  // gift again: to a game that was offline when it got it, or one given a
+  // new player ID in Options, after every reset.
+  if (seen) Store.set('eventsSeen', seen);
   // Free hints and rockets stay too: some were bought, and a child who taps
   // through the warning shouldn't lose what was saved up.
   Wallet.gift(wallet.freeHints, wallet.rockets);
