@@ -470,9 +470,18 @@ export class Game {
     return starsFor(this.level, this.elapsed(), this.state.hints);
   }
 
-  /** The timer and stars in the stats row (every 250 ms while running); the stars drop with a little animation. */
+  /**
+   * The timer and stars in the stats row; the stars drop with a little
+   * animation. Called every 250 ms while the clock runs, so the seconds tick
+   * over on time, but the page is only touched when what it shows changes:
+   * writing the same "1:05" four times a second made the browser lay out and
+   * paint the row each time (and, with it, go over every moving piece of the
+   * background).
+   */
   updateTime() {
-    $('stat-time').textContent = formatTime(this.elapsed());
+    const time = formatTime(this.elapsed());
+    const clock = $('stat-time');
+    if (clock.textContent !== time) clock.textContent = time;
     const stars = String(this.currentStars());
     const el = $('stat-stars');
     if (el.textContent !== stars) {

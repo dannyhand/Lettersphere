@@ -571,6 +571,11 @@ const SEEDS = {
 // Positions are in px of the current window where tiles must line up.
 
 const WIN_MS = 4000;
+// How many steps the background's speed takes to reach a win effect's peak, and to come back down.
+const RAMP_STEPS = 6;
+// A win effect's pieces start on multiples of BEAT_MS and finish on multiples of END_BEAT_MS (see onTheBeat).
+const BEAT_MS = 125;
+const END_BEAT_MS = 250;
 
 // The extra (token-unlocked) themes' designs live in js/backgrounds-extra.js.
 Object.assign(
@@ -747,22 +752,106 @@ const WINS = {
   ...EARTH_WINS,
 };
 
+// The win effect that's playing: { layer (its extra pieces), anims (the theme's
+// own animations, whose speed it changes), steps (the timers of those speed
+// changes), timer (its end) }, or one about to start: { frame, wait } (see
+// Background.celebrate). null when there's none.
 let winRun = null;
 
-/** Stop a running win effect: rates back to normal, extra layer removed. */
-function stopWin() {
-  if (!winRun) return;
-  cancelAnimationFrame(winRun.raf);
-  clearTimeout(winRun.timer);
-  for (const a of winRun.anims) {
+/**
+ * Set the speed of a list of animations (1 = normal). updatePlaybackRate
+ * changes speed without a jump in where the animation is, and without the
+ * browser having to stop and restart it mid-frame; a browser too old to have
+ * it gets the plain setter.
+ */
+function setRate(anims, rate) {
+  for (const a of anims) {
     try {
-      a.playbackRate = 1;
+      if (a.updatePlaybackRate) a.updatePlaybackRate(rate);
+      else a.playbackRate = rate;
     } catch {
       /* animation already gone */
     }
   }
+}
+
+/**
+ * Line a win effect's pieces up on a common beat: each one's start moves to
+ * the nearest BEAT_MS and its finish to the nearest END_BEAT_MS (at most half
+ * a beat either way: too little to see, and a finish is a piece fading out
+ * anyway). Every moment at which some animation starts or finishes costs the
+ * browser two or three full passes over the page, in which it also restyles
+ * every other moving piece, the theme's own included. A win's pieces all had
+ * moments of their own, spread over the four seconds, which added up to a
+ * pass on nearly every frame. On a beat, the pieces share their moments.
+ * Endless animations have no finish and are left as they are.
+ */
+function onTheBeat(anims) {
+  for (const a of anims) {
+    const effect = a.effect;
+    if (!effect?.updateTiming) continue;
+    const t = effect.getComputedTiming();
+    const active = t.duration * t.iterations; // how long it plays once started
+    if (typeof t.duration !== 'number' || !Number.isFinite(active) || active <= 0) continue;
+    const start = Math.round(t.delay / BEAT_MS) * BEAT_MS;
+    const end = Math.max(start + END_BEAT_MS, Math.round((t.delay + active) / END_BEAT_MS) * END_BEAT_MS);
+    const duration = (end - start) / t.iterations;
+    if (start === t.delay && Math.abs(duration - t.duration) < 0.5) continue;
+    try {
+      effect.updateTiming({ delay: start, duration });
+    } catch {
+      /* (a timing the browser won't take: it keeps its own) */
+    }
+  }
+}
+
+/** Stop a win effect, running or about to start: speeds back to normal, extra layer removed. */
+function stopWin() {
+  if (!winRun) return;
+  cancelAnimationFrame(winRun.frame);
+  clearTimeout(winRun.wait);
+  winRun.steps?.forEach(clearTimeout);
+  clearTimeout(winRun.timer);
+  if (winRun.anims) setRate(winRun.anims, 1);
   winRun.layer?.remove();
   winRun = null;
+}
+
+/**
+ * Build and start a theme's win effect (Background.celebrate has checked that
+ * it should play): its extra pieces go in a layer of their own, put on the
+ * beat, and the theme's own animations change speed, up to `spec.speed` and
+ * back, as envelope() says.
+ */
+function playWin(box, spec) {
+  const W = box.clientWidth;
+  const H = box.clientHeight;
+  let layer = null;
+  if (spec.draw) {
+    layer = document.createElement('div');
+    layer.className = 'bg-win';
+    layer.innerHTML = spec.draw(seeded((Math.random() * 1e9) | 0), W, H);
+    (box.querySelector(spec.into) || box).appendChild(layer);
+  }
+  // the theme's own animations (not the new layer's, which are put on the beat)
+  const all = box.getAnimations ? box.getAnimations({ subtree: true }) : [];
+  const anims = all.filter((a) => !layer || !layer.contains(a.effect?.target));
+  if (layer) onTheBeat(all.filter((a) => layer.contains(a.effect?.target)));
+  const peak = spec.speed ?? 1; // (0 is allowed: things ease to a stop)
+  // The theme's animations speed up (or slow down) to `peak` and back: in
+  // RAMP_STEPS steps over the first quarter, and as many over the last 30%.
+  // A step every tenth of a second or so looks the same as a new speed every
+  // frame, and leaves the browser free: asking for every frame (as this did
+  // before) made it restyle each moving piece of the background 60 times a
+  // second through the whole effect, which is what made wins stutter on
+  // slower phones.
+  const steps = [];
+  if (peak !== 1) {
+    const at = (t) => steps.push(setTimeout(() => setRate(anims, 1 + (peak - 1) * envelope(t)), t * WIN_MS));
+    for (let i = 1; i <= RAMP_STEPS; i++) at((0.25 * i) / RAMP_STEPS); // up: ends at the peak
+    for (let i = 1; i < RAMP_STEPS; i++) at(0.7 + (0.3 * i) / RAMP_STEPS); // down (stopWin sets 1 at the end)
+  }
+  winRun = { layer, anims, steps, timer: setTimeout(stopWin, WIN_MS + 100) };
 }
 
 /** 0 → 1 → 0 over the effect, easing in for the first quarter and out over the last 30%. */
@@ -859,42 +948,32 @@ export const Background = {
     if (out.after && !Motion.reduced) out.after(box);
   },
 
-  /** Play this theme's 4-second win effect (if it has one and backgrounds are showing). */
+  /**
+   * Play this theme's 4-second win effect (if it has one and backgrounds are
+   * showing). It starts a moment later, once the browser has drawn its next
+   * frame: this is called from the very tap that finishes a puzzle, and
+   * building a win's pieces takes a slow phone tens of milliseconds, in which
+   * the last word's letters would wait to pop in. (The second timer is for a
+   * page that isn't drawing frames: a hidden tab.)
+   */
   celebrate(themeId) {
     const box = document.getElementById('bg');
     const spec = WINS[themeId];
     if (!box || !spec || box.dataset.bg !== themeId) return;
     if (Motion.reduced) return;
     stopWin();
-    const W = box.clientWidth;
-    const H = box.clientHeight;
-    let layer = null;
-    if (spec.draw) {
-      layer = document.createElement('div');
-      layer.className = 'bg-win';
-      layer.innerHTML = spec.draw(seeded((Math.random() * 1e9) | 0), W, H);
-      (box.querySelector(spec.into) || box).appendChild(layer);
-    }
-    // the theme's own animations (not the new layer's)
-    const all = box.getAnimations ? box.getAnimations({ subtree: true }) : [];
-    const anims = all.filter((a) => !layer || !layer.contains(a.effect?.target));
-    const t0 = performance.now();
-    const peak = spec.speed ?? 1; // (0 is allowed: things ease to a stop)
-    let last = 1;
-    // each frame: the animations' speed for this moment of the effect
-    const step = (now) => {
-      const t = (now - t0) / WIN_MS;
-      if (t >= 1) return stopWin();
-      const rate = 1 + (peak - 1) * envelope(t);
-      // only when it has really changed (not every frame of the steady middle part)
-      if (Math.abs(rate - last) > 0.02 * last) {
-        last = rate;
-        for (const a of anims) a.playbackRate = rate;
-      }
-      winRun.raf = requestAnimationFrame(step);
+    const run = {};
+    const go = () => {
+      if (winRun !== run) return; // stopped meanwhile (another theme, or another win)
+      stopWin();
+      playWin(box, spec);
     };
-    winRun = { layer, anims, raf: 0, timer: setTimeout(stopWin, WIN_MS + 100) };
-    if (peak !== 1) winRun.raf = requestAnimationFrame(step); // (below 1 slows things down)
+    run.frame = requestAnimationFrame(() => {
+      clearTimeout(run.wait);
+      run.wait = setTimeout(go, 0);
+    });
+    run.wait = setTimeout(go, 250);
+    winRun = run;
   },
 
   /** Would celebrate(themeId) play right now? (background on and showing, motion allowed) */

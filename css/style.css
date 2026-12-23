@@ -1104,6 +1104,35 @@ svg {
 }
 
 /* ---------- scores ---------- */
+/* The long lists of cards (Scores, Daily Scores) are made of blocks of 20
+   cards, filled a few at a time (fillCards in js/app.js). A block that's off
+   the screen is skipped: not styled, laid out or painted until it's scrolled
+   near (content-visibility), which is what lets a list of 2,000 cards open at
+   once on a slow phone. A block that isn't drawn, or has no cards yet, is as
+   tall as its cards (--cards of them, each --card-h tall: measured by
+   fillCards) and the gaps between them would be; once it has been drawn it
+   keeps the height it had ("auto": a card may have been opened). A block
+   that's drawn clips at its edge, hence the padding (with a margin that takes
+   it back): room for the cards' shadows. */
+.card-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap, 14px);
+  padding: 10px 16px;
+  margin: -10px -16px;
+  content-visibility: auto;
+  --block: calc(var(--cards, 20) * (var(--card-h, 52px) + var(--card-gap, 14px)) - var(--card-gap, 14px));
+  contain-intrinsic-size: 300px var(--block); /* (browsers before "auto") */
+  contain-intrinsic-size: auto 300px auto var(--block);
+}
+.card-block:empty {
+  box-sizing: content-box;
+  height: var(--block);
+}
+/* (Daily Scores' cards are a little closer together: .chapter's gap) */
+.chapter > .card-block {
+  --card-gap: 10px;
+}
 .score-card {
   padding: 0;
   gap: 0;
@@ -1401,11 +1430,16 @@ svg {
   color: var(--muted);
 }
 
-/* (the device setting or the Options switch: see js/motion.js) */
+/* (the device setting or the Options switch: see js/motion.js)
+   Every animation and transition is over at once, and plays once: an endless
+   one (a pulsing ring, say) would otherwise keep running, 100,000 times a
+   second, and keep the browser busy for nothing. Where an endless animation
+   should leave something showing, its own reduce-motion rule says what. */
 :root.reduce-motion *,
 :root.reduce-motion *::before,
 :root.reduce-motion *::after {
   animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
 /* pages without js/motion.js (the solutions page) still follow the device */
@@ -1414,6 +1448,7 @@ svg {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -1440,11 +1475,32 @@ svg {
   color: var(--accent-2);
   vertical-align: -1px;
 }
+/* A section's tiles come in blocks of 25 (five rows), one under the other. */
+.level-grids {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* A block that's off the screen is skipped: not styled, laid out or painted
+   until it's scrolled near (content-visibility). With 2,000 levels that's
+   nearly all of them, which is what lets the list open at once on a slow
+   phone. So that the list is the right length whether or not a block is
+   drawn, or has its tiles yet (renderLevels in js/app.js puts them in a few
+   blocks at a time), a block's height is set: its rows (--rows) of square
+   tiles (--tile: a tile's size, measured by js/app.js; until then, worked
+   out from the screen's width). A block that's drawn clips at its edge,
+   hence the padding (with a margin that takes it back): room for the tiles'
+   shadows and for the ring round the current level. */
 .level-grid {
   display: grid;
   /* minmax(0, …): 4-digit level numbers can't push the grid wider than the screen */
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
+  padding: 8px;
+  margin: -8px;
+  box-sizing: content-box;
+  height: calc(var(--rows, 5) * (var(--tile, (min(100vw, 560px) - 64px) / 5) + 8px) - 8px);
+  content-visibility: auto;
 }
 .lvl-tile {
   min-width: 0;
@@ -1497,12 +1553,32 @@ svg {
 .lvl-tile.current {
   background: var(--accent);
   color: var(--accent-text);
+}
+/* ...with a ring that pulses round it. The ring is drawn once, on a layer of
+   its own (::before; ::after is the challenge diamond), and only fades in and
+   out: the graphics chip does a fade by itself, where animating the shadow
+   made the browser restyle and repaint 60 times a second for as long as the
+   list was open. */
+.lvl-tile.current::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
+  opacity: 0;
+  will-change: opacity;
   animation: pulse 1.8s ease-in-out infinite;
 }
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
+    opacity: 1;
   }
+}
+/* (without animations: a steady ring) */
+:root.reduce-motion .lvl-tile.current::before {
+  animation: none;
+  opacity: 1;
 }
 .lvl-tile.locked {
   opacity: 0.4;
@@ -2145,6 +2221,12 @@ body.big-letters .preview {
   50% {
     box-shadow: 0 0 14px 4px color-mix(in srgb, var(--accent-2) 70%, transparent);
   }
+}
+/* (without animations: the outline and a steady glow. The rule that makes
+   every animation instant would otherwise leave this endless one running.) */
+:root.reduce-motion .cell.glow {
+  animation: none;
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent-2) 55%, transparent);
 }
 .cell:not(.void) {
   cursor: default;
@@ -3852,16 +3934,28 @@ body.left-handed .right-bottom {
   box-shadow:
     0 0 0 1.5px var(--accent-2),
     0 0 12px color-mix(in srgb, var(--accent-2) 60%, transparent);
-  animation: shop-pulse 2.2s ease-in-out infinite;
+  position: relative;
 }
 .stat-shop.out svg {
   color: var(--accent-2);
 }
+/* The pulse: a wider glow on a layer of its own that fades in and out over
+   the steady one (a fade is done by the graphics chip; animating the shadow
+   itself kept the browser busy for the whole level). */
+.stat-shop.out::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 20px 3px color-mix(in srgb, var(--accent-2) 70%, transparent);
+  opacity: 0;
+  will-change: opacity;
+  animation: shop-pulse 2.2s ease-in-out infinite;
+}
 @keyframes shop-pulse {
   50% {
-    box-shadow:
-      0 0 0 1.5px var(--accent-2),
-      0 0 20px 3px color-mix(in srgb, var(--accent-2) 85%, transparent);
+    opacity: 1;
   }
 }
 /* ...and its bag turns once round as the glow starts, then every 30 seconds
@@ -3879,7 +3973,7 @@ body.left-handed .right-bottom {
   }
 }
 /* (without animations it keeps its size and a steady glow, and doesn't turn) */
-:root.reduce-motion .stat-shop.out,
+:root.reduce-motion .stat-shop.out::after,
 :root.reduce-motion .stat-shop.out svg {
   animation: none;
 }
@@ -4077,30 +4171,43 @@ body.left-handed .right-bottom {
 
 /* until Help has been opened once (settings.helpSeen), every "?" glows with a
    slow pulse; with reduced motion, a steady glow instead. The menu's Player
-   Name button does the same while the name is still "Player" (.name-new). */
+   Name button does the same while the name is still "Player" (.name-new).
+   The glow is a ring and a halo drawn once, on a layer of their own (::after),
+   which only fades in and out. A fade is done by the graphics chip; animating
+   the shadow itself made the browser restyle and repaint the page 60 times a
+   second, on the menu and all through every level, for as long as the pulse
+   ran (for ever, for a player who never opens Help), and every one of those
+   passes also went over each moving piece of the theme's background. */
 body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats) {
   color: var(--accent);
-  animation: help-pulse 2.4s ease-in-out infinite;
 }
+body.help-new :is(#btn-help-play, #btn-help-stats),
 #menu-player.name-new {
+  position: relative; /* (the menu's "?" is already placed: position: absolute) */
+}
+body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats)::after,
+#menu-player.name-new::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 18px 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  opacity: 0;
+  will-change: opacity;
   animation: help-pulse 2.4s ease-in-out infinite;
 }
 @keyframes help-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent),
-      0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
-  }
   50% {
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent),
-      0 0 18px 4px color-mix(in srgb, var(--accent) 45%, transparent);
+    opacity: 1;
   }
 }
-:root.reduce-motion body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats),
-:root.reduce-motion #menu-player.name-new {
+:root.reduce-motion body.help-new :is(#btn-help-menu, #btn-help-play, #btn-help-stats)::after,
+:root.reduce-motion #menu-player.name-new::after {
   animation: none;
+  opacity: 1;
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent),
     0 0 14px 2px color-mix(in srgb, var(--accent) 40%, transparent);
