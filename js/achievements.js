@@ -18,6 +18,17 @@ import { PREMIUM } from './themes.js';
 import { CONFIG, challengeBump } from './config.js';
 import { tr } from './i18n.js';
 
+// Which levels are challenge levels never changes (it's worked out from the
+// level number: config.js challengeBump), and it's asked for every level
+// played at every win, so each answer is kept here once it's known.
+const challengeLevels = new Map();
+/** Is level `n` one of the challenge levels? */
+function isChallenge(n) {
+  let yes = challengeLevels.get(n);
+  if (yes === undefined) challengeLevels.set(n, (yes = challengeBump(n) > 0));
+  return yes;
+}
+
 // what each one measures, worked out once per check
 function facts() {
   const all = Scores.all();
@@ -37,7 +48,7 @@ function facts() {
       if (best) dailyPerfect = 1;
     } else {
       const n = Number(key);
-      if (Number.isInteger(n) && n > 0 && challengeBump(n) > 0) challenges++; // (one of the challenge levels)
+      if (Number.isInteger(n) && n > 0 && isChallenge(n)) challenges++;
     }
   }
   const s = Stats.get();
@@ -56,8 +67,8 @@ function facts() {
     // again on another level (or on a replay) doesn't count twice.
     words: Found.set().size,
     bulbs: Bulbs.count(), // light bulbs that paid a free hint
-    rockets: s.rocketsFound || 0,
-    hours: Math.floor((s.playMs || 0) / 3600000),
+    rockets: s.rocketsFound || 0, // (found on the board: the Stats page's "Rockets found")
+    hours: Math.floor((s.playMs || 0) / 3600000), // (the Stats page's "Time played": the time of every level finished)
     themes: Unlocks.ownedThemes().length,
     sweep: ev.sweep || 0,
     lightning: ev.lightning || 0,
