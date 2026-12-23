@@ -110,6 +110,7 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       tr('help.stars.1', { n: C.STARS.MAX }),
       tr('help.stars.2', { n: C.STARS.HINT_PENALTY }),
       tr('help.stars.3'),
+      tr('help.stars.pacer', { perk: PERKS.bestTimePacer.name }),
     ]),
 
     free: list([

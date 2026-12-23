@@ -111,7 +111,12 @@ goes away.
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
   group; the first time through, Special themes wait until level 23), Double Free
-  Hints, Streak Shield, Lucky Bulbs, Mega Rockets, Bonus Word Finder, Golden
+  Hints, Streak Shield, Lucky Bulbs, Mega Rockets, Bonus Word Finder, Best-Time
+  Pacer (on a level already beaten, the timer's chip also shows the time to
+  beat, then how far ahead (−0:07) or behind (+0:04) the fastest run this
+  attempt is, word for word; a tap says it in words, and the win card says how
+  much faster or slower; every fastest run's word times are kept, perk or
+  not: `Pace` in `js/progress.js`), Golden
   Letters (the wheel's letters in gold, in Art Deco lettering of fine parallel
   lines: `css/fonts/`), Neon Everywhere.
 - Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).

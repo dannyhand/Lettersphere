@@ -17,6 +17,8 @@
 //   hinted: ['r,c']    squares shown by hints and rockets
 //   hints              hints that cost a star    freeHints  free hints used
 //   elapsedMs, clock   time so far; the clock starts with the first word or hint
+//   splits: [ms]       the time on the clock when each word in `found` went in,
+//                      or null when that isn't known for all of them (see start)
 //   freeHintsFound, rocketsFound/Bought/Used, megaRocketsUsed   (Global Stats)
 //   rocketsPending     a replay's rockets won, paid out at the win
 //   carry              rocket letters brought back from an earlier attempt
@@ -49,7 +51,7 @@ import { Scores, formatTime } from './scores.js';
 import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
-import { Wallet, BonusSeen, Found, Stats, Bulbs, RocketLetters } from './progress.js';
+import { Wallet, BonusSeen, Found, Stats, Bulbs, RocketLetters, Pace } from './progress.js';
 import { Unlocks } from './unlocks.js';
 import { Boosts } from './boosts.js';
 import { todayKey } from './daily.js';
@@ -143,6 +145,13 @@ export class Game {
       Sound.play('shuffle');
     });
     $('btn-hint').addEventListener('click', () => this.hint());
+    // the Best-Time Pacer: tapping the timer says the pace in words
+    $('stat-pace')
+      .closest('.stat')
+      .addEventListener('click', () => {
+        const pace = this.level && this.paceNow();
+        if (pace) this.ui.toast(this.paceLabel(pace));
+      });
     // the Rocket button is handled in js/app.js (it may ask to buy one first)
     $('btn-bonus').addEventListener('click', () => this.showBonus());
     // Tap a solved square to see the meaning of its word(s).
@@ -232,7 +241,22 @@ export class Game {
     }
     // Saves from before v0.3.2 have no clock flag: their timer had already run.
     if (saved && saved.clock === undefined) this.state.clock = saved.elapsedMs > 0;
+    // When each word went in (Pace, below). A save from before these were
+    // kept, or a damaged list, has words with no time: then none are kept for
+    // this attempt (null), and it can't become the run later ones are paced by.
+    const sp = this.state.splits;
+    const timed = Array.isArray(sp) && sp.length === this.state.found.length && sp.every(Number.isFinite);
+    if (!timed) this.state.splits = this.state.found.length ? null : [];
     this.done = false;
+
+    // The fastest time here so far, for the Best-Time Pacer perk (paceNow):
+    // { best: its time in ms, splits: when each of its words was found, or
+    // null if that run was before those were kept }. null on a first play.
+    const fastest = Scores.fastest(this.key);
+    this.pace =
+      fastest == null ? null : { best: fastest, splits: Pace.get(this.key, fastest, level.words.length) };
+    this.pacer = undefined; // (what the stats row shows of it: nothing yet)
+    this.pacerOn = Unlocks.perkOn('bestTimePacer'); // (looked at again each time the level comes back on screen)
 
     // Points per free hint: 10 until the player reaches level 15, then 25, on
     // any level; 25 on Daily Puzzles. A replay of a puzzle already won (which also shows no light
@@ -340,6 +364,7 @@ export class Game {
   /** Run the timer (if the level's clock has started; otherwise just show 0:00). */
   resume() {
     if (!this.level || this.done || this.running || this.held) return;
+    this.pacerOn = Unlocks.perkOn('bestTimePacer'); // (it may have been switched in Themes & Perks meanwhile)
     if (!this.state.clock) {
       this.updateTime(); // shows 0:00 until the first word
       return;
@@ -516,6 +541,85 @@ export class Game {
     if (el.textContent !== String(stars)) el.textContent = stars;
     if (this.shownStars !== null && stars < this.shownStars) this.dropStars(this.shownStars - stars);
     this.shownStars = stars;
+    this.updatePace();
+  }
+
+  /**
+   * The Best-Time Pacer perk: how this attempt stands against the fastest
+   * time on this level, or null when there's nothing to show (the perk is
+   * off or not owned, or the level has never been finished).
+   * Returns { kind, ms }:
+   *   'target'  nothing to compare yet: ms is the time to beat
+   *   'ahead' / 'behind' / 'even'  ms is by how much
+   * With the fastest run's word times (this.pace.splits) it compares word for
+   * word, the way a race clock does: the time this attempt found its latest
+   * word against the time the fastest run had found as many. That lead is
+   * kept only as long as the next word comes as quickly as it did in the
+   * fastest run, so while this attempt takes longer over a word, the lead
+   * shrinks second by second (and a deficit grows). Before the first word
+   * there's no lead to show: only "behind", once the fastest run's first word
+   * is overdue.
+   * Without those times (a fastest run from before they were kept), it can
+   * only say "behind", once the whole time to beat has passed.
+   * Times are compared as the whole seconds the timer shows, so the pace
+   * changes on the same tick as the timer and agrees with it.
+   */
+  paceNow() {
+    const p = this.pace;
+    if (!p || !this.pacerOn) return null;
+    const target = { kind: 'target', ms: p.best };
+    if (!this.state.clock) return target; // (the clock hasn't started)
+    // (a time in ms as the whole seconds the timer would show for it)
+    const sec = (ms) => Math.floor(ms / 1000);
+    const now = sec(this.elapsed());
+    const n = this.state.found.length;
+    let late = null; // seconds behind the fastest run (under 0: ahead of it); null: nothing to say yet
+    if (p.splits) {
+      const mine = n > 0 ? this.state.splits?.[n - 1] : undefined;
+      const next = p.splits[n]; // when the fastest run found one word more than this attempt has
+      const overdue = next === undefined ? -Infinity : now - sec(next);
+      if (mine !== undefined) late = Math.max(sec(mine) - sec(p.splits[n - 1]), overdue);
+      else if (overdue > 0) late = overdue;
+    } else if (now > sec(p.best)) {
+      late = now - sec(p.best);
+    }
+    if (late === null) return target;
+    return { kind: late < 0 ? 'ahead' : late > 0 ? 'behind' : 'even', ms: Math.abs(late) * 1000 };
+  }
+
+  /**
+   * Show paceNow() beside the timer (#stat-pace, inside the timer's chip): a
+   * flag and the time to beat, then "−0:07" (ahead) or "+0:04" (behind) in
+   * its own colour. Like the timer, the page is only touched when what's
+   * shown changes. this.pacer is what's showing ('' for nothing; undefined
+   * for not drawn yet on this level).
+   */
+  updatePace() {
+    const pace = this.paceNow();
+    const sign = { target: '', ahead: '−', behind: '+', even: '' };
+    // (minutes and seconds only, stopping at 99:59, so the chip can't grow
+    // wide if a level is left open for hours: a tap gives the full time)
+    const secs = pace ? Math.min(Math.floor(pace.ms / 1000), 5999) : 0;
+    const text = pace
+      ? `${sign[pace.kind]}${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
+      : '';
+    const shown = pace ? `${pace.kind} ${text}` : '';
+    if (shown === this.pacer) return;
+    this.pacer = shown;
+    const el = $('stat-pace');
+    el.hidden = !pace;
+    el.closest('.stat').classList.toggle('has-pace', !!pace); // (it can be tapped, to say the pace in words)
+    if (!pace) return;
+    el.dataset.kind = pace.kind;
+    el.querySelector('b').textContent = text;
+    const label = this.paceLabel(pace);
+    el.title = label;
+    el.setAttribute('aria-label', label);
+  }
+
+  /** A pace in words: "0:07 ahead of your best time". */
+  paceLabel(pace) {
+    return tr(`play.pace.${pace.kind}`, { time: formatTime(pace.ms) });
   }
 
   /**
@@ -725,6 +829,7 @@ export class Game {
   markFound(wi, animate = true, byHint = false) {
     if (this.state.found.includes(wi)) return;
     this.state.found.push(wi);
+    this.state.splits?.push(Math.round(this.elapsed())); // (when it went in: the pace of this run)
     this.idleMs = 0; // a word on the board: the nudge wait starts over
     // a word played onto the board clears a nudge (so does hints finishing the nudged word)
     if (!byHint || this.words[wi] === this.nudgedWord) this.clearNudge();
@@ -1220,6 +1325,12 @@ export class Game {
       ...Object.fromEntries(Object.entries(rockets).filter(([, n]) => n > 0)),
     };
     const prevBest = Scores.bestStars(this.key);
+    // the fastest time before this one: a faster run becomes the one later
+    // attempts are paced by (if every word's time is known: this.state.splits)
+    const prevFastest = Scores.fastest(this.key);
+    if (this.state.splits?.length === this.words.length && (prevFastest === null || timeMs < prevFastest)) {
+      Pace.set(this.key, timeMs, this.state.splits);
+    }
     const rank = Scores.add(this.key, entry);
     if (rocketsWon) Wallet.addRocket(rocketsWon);
     if (earned) Stats.bump('rocketsFound', earned);
@@ -1241,7 +1352,7 @@ export class Game {
       // skip the card if the player already moved on (another level, or Restart)
       if (this.session !== session) return;
       this.cardShown = session;
-      this.ui.onWin({ level, entry, rank, prevBest, rocketsWon, rocketDuds });
+      this.ui.onWin({ level, entry, rank, prevBest, prevFastest, rocketsWon, rocketDuds });
     }, 900);
   }
 }

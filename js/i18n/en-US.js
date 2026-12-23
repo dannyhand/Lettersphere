@@ -82,6 +82,11 @@ export default {
   'play.challenge': 'Challenge level — {n} letters!',
   'play.freeHintsEarned': { one: 'Free hint earned!', other: '{n} free hints earned!' },
   'play.lengthLocked': "{n}-letter words don't count in this puzzle",
+  // (the Best-Time Pacer perk: what the pace beside the timer means, said when it's tapped)
+  'play.pace.target': 'Your best time: {time}',
+  'play.pace.ahead': '{time} ahead of your best time',
+  'play.pace.behind': '{time} behind your best time',
+  'play.pace.even': 'The same pace as your best time',
   'play.rocketLabel': 'Rocket ({n} held): show the first letter of half the words',
   'play.rocketLabelMega': 'Rocket ({n} held): show the first letter of every word',
   'play.lengthLockedHere': '{n}-letter words are locked here',
@@ -111,6 +116,8 @@ export default {
   'win.newBest': 'New best for this level! (was {n})',
   'win.hintStars': { one: '−{n} star for hints', other: '−{n} stars for hints' },
   'win.finishUnder': 'Finish under {time} for {n} time stars',
+  'win.paceFaster': '{time} faster than your best time',
+  'win.paceSlower': '{time} slower than your best time',
   'win.rank': '#{rank} of {n} on this level',
   'win.streak': '{n}-day streak!',
   'win.streakStarted': 'Daily streak started — come back tomorrow',
@@ -423,6 +430,8 @@ export default {
     'Each level is worth up to <b>{n} stars</b>. Finish faster for more: the Scores page shows the times for every level.',
   'help.stars.2': 'Each hint or rocket takes <b>{n} star</b> off. Free hints don’t.',
   'help.stars.3': 'Replay a level any time: your best result is the one that counts.',
+  'help.stars.pacer':
+    'With the <b>{perk}</b> perk, the timer on a level you have beaten also shows your pace: <b>−0:07</b> is 7 seconds ahead of your best time, <b>+0:04</b> is 4 seconds behind.',
   'help.free.1':
     'Every <b>new</b> bonus word on a level is a point, or a quarter point if it has only {n} letters. On a level you’ve already beaten, it’s half a point, and words you found on an earlier play don’t count again.',
   'help.free.2':
@@ -934,6 +943,9 @@ export default {
   'perk.megaRockets.about': 'A rocket shows the first letter of every word, not just half of them.',
   'perk.bonusFinder': 'Bonus Word Finder',
   'perk.bonusFinder.about': 'The bonus words list shows how many bonus words each level still hides.',
+  'perk.bestTimePacer': 'Best-Time Pacer',
+  'perk.bestTimePacer.about':
+    'On a level you have beaten, the timer shows how far ahead of or behind your best time you are.',
   'perk.goldenLetters': 'Golden Letters',
   'perk.goldenLetters.about': 'The letters on the wheel shine gold, in a 1920s style.',
   'perk.neonEverywhere': 'Neon Everywhere',

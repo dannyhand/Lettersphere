@@ -9,6 +9,7 @@
 //   Found 'found'            every word ever found (the Dictionary's ticks)
 //   Stats 'stats'            lifetime counts (Stats screen, achievements)
 //   RocketLetters 'rocketLetters'  letters rockets showed, per level, for good
+//   Pace 'pace'              when each word was found in a level's fastest run
 //   Backup                   export/import of everything in BACKUP_KEYS
 // Reading always copes with a missing or damaged value (an old version, a
 // hand-edited backup): it falls back to empty or zero.
@@ -312,6 +313,40 @@ export const RocketLetters = {
   },
 };
 
+// ---------------- the fastest run's pace (the Best-Time Pacer perk) ----------------
+// When each word went onto the board in a level's fastest run, so that a
+// later attempt can be told how far ahead of it or behind it is (js/game.js
+// paceNow): 'pace' = { [level key]: [timeMs, t1, t2, ...] }. First the run's
+// finishing time in ms, which ties the list to that score (if the fastest
+// score is some other run, the list is ignored); then the time on the clock,
+// in tenths of a second, when its 1st, 2nd, ... word was found.
+// Kept for everyone, with the perk or without, so the perk has something to
+// show on the day it's bought. Fastest runs from before this was kept have no
+// list: the pacer then only shows the time to beat.
+export const Pace = {
+  /**
+   * The fastest run's word times on a level, in ms ([t1, t2, ...]), or null
+   * if there are none for a run that finished in `timeMs` with `words` words
+   * (missing, damaged, or left from another run or an older puzzle).
+   */
+  get(key, timeMs, words) {
+    const all = Store.get('pace', {});
+    const list = all && typeof all === 'object' ? all[key] : null;
+    if (!Array.isArray(list) || list.length !== words + 1 || list[0] !== timeMs) return null;
+    const times = list.slice(1);
+    // (whole numbers that never go down: anything else isn't a run's times)
+    if (!times.every((t, i) => Number.isInteger(t) && t >= 0 && (i === 0 || t >= times[i - 1]))) return null;
+    return times.map((t) => t * 100);
+  },
+  /** Keep a run as the level's fastest: `timeMs` its finishing time, `times` when each word was found (ms). */
+  set(key, timeMs, times) {
+    const stored = Store.get('pace', {});
+    const all = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+    all[key] = [timeMs, ...times.map((t) => Math.round(t / 100))];
+    Store.set('pace', all);
+  },
+};
+
 // ---------------- backup ----------------
 export const BACKUP_KEYS = [
   'playerName',
@@ -330,6 +365,7 @@ export const BACKUP_KEYS = [
   'themeTokens', // theme tokens earned and the themes unlocked with them
   'achievements', // when each was earned, and the win-time events some need
   'rocketLetters', // first letters rockets showed, per level (they stay)
+  'pace', // when each word was found in each level's fastest run (the Best-Time Pacer)
   'eventsSeen', // events (js/events.js) already shown and given
   'storePack', // the in-app purchase that unlocks everything (js/purchases.js)
 ];
