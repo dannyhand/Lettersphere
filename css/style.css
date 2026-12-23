@@ -3549,6 +3549,18 @@ body.golden-letters .letter:not(.sel) {
   color: var(--gold-plain);
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0 6px rgba(246, 196, 69, 0.35));
 }
+/* A nudge's lit letters: their soft circle is a background colour
+   (.letter.ghost), and a background cut to the letter's shape would hide it.
+   So while a letter is lit it's the one plain gold, with the whole circle
+   showing. (Two layers cut differently would keep the shading, but Firefox
+   then paints the gold over the whole circle.) */
+body.golden-letters .letter.ghost:not(.sel) {
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke-color: currentColor;
+}
 
 /* ---------- Global Stats (from Stats) ---------- */
 .global-link {
