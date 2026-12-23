@@ -6,8 +6,9 @@ import { Leaderboard } from './leaderboard.js';
 const KEY = 'scores';
 const MAX_PER_LEVEL = 25;
 
-// Most stars first, then fewest hints (free ones too), then fastest, then more
-// bonus words: the online leaderboard's order (api/leaderboard.php ORDER).
+// Most stars first, then fewest hints (free ones too), then fastest: the
+// online leaderboard's order (api/leaderboard.php ORDER). A dead heat goes to
+// the one with more bonus words here (the server takes the one sent first).
 const allHints = (s) => (s.hints || 0) + (s.freeHints || 0);
 /**
  * Sort order for two scores of a level, best first (see the lines above). A
