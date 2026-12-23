@@ -3,7 +3,8 @@
 // Fails (exit 1) on: duplicate letter sets or word lists, answers that can't be
 // made from the letters, grid clashes/out-of-bounds, gaps in numbering, missing
 // full-length word, challenge flags that don't match js/config.js, or answers
-// that aren't in the dictionary.
+// that aren't in the dictionary or are on a keep-out list (bonus-only words,
+// proper words, tools/answer-blocklist.txt).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,14 @@ const BONUS_ONLY = new Set(
 // Proper nouns and adjectives (countries, peoples) are bonus words only, too.
 for (const w of fs.readFileSync(path.join(ROOT, 'tools', 'proper-words.txt'), 'utf8').split('\n'))
   if (w.trim() && !w.startsWith('#')) BONUS_ONLY.add(w.trim());
+// Words kept out of every crossword by hand (tools/answer-blocklist.txt).
+const BLOCKED = new Set(
+  fs
+    .readFileSync(path.join(ROOT, 'tools', 'answer-blocklist.txt'), 'utf8')
+    .split('\n')
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith('#'))
+);
 const problems = [];
 /** Does a puzzle get its first light bulb? (The rule in js/game.js.) */
 const hasBulb = (letters, level) =>
@@ -65,6 +74,8 @@ levels.forEach((lvl, i) => {
     if (!dict.has(w.word)) bad(lvl, `"${w.word}" not in dictionary`);
     if (BONUS_ONLY.has(w.word))
       bad(lvl, `"${w.word}" is bonus-only (slang, jargon or a proper noun), not an answer`);
+    if (BLOCKED.has(w.word))
+      bad(lvl, `"${w.word}" is on tools/answer-blocklist.txt: rebuild with generate-levels.mjs --remix`);
     const left = { ...pool };
     for (const ch of w.word) if (!left[ch]--) bad(lvl, `"${w.word}" can't be made from ${lvl.letters}`);
     for (let k = 0; k < w.word.length; k++) {
@@ -102,6 +113,8 @@ if (fs.existsSync(dailyPath)) {
       if (!dict.has(w.word)) bad2(p, `"${w.word}" not in dictionary`);
       if (BONUS_ONLY.has(w.word))
         bad2(p, `"${w.word}" is bonus-only (slang, jargon or a proper noun), not an answer`);
+      if (BLOCKED.has(w.word))
+        bad2(p, `"${w.word}" is on tools/answer-blocklist.txt: rebuild with generate-levels.mjs --daily-fix`);
       const left = { ...pool };
       for (const ch of w.word) if (!left[ch]--) bad2(p, `"${w.word}" can't be made from ${p.letters}`);
       for (let k = 0; k < w.word.length; k++) {
