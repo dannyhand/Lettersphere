@@ -205,7 +205,9 @@ goes away.
   for free hints, a rocket for rockets.
 - While on, an event can double free hints and rockets won, halve rocket and
   repair prices, give a theme for good, or a free theme of the player's choice
-  (`js/boosts.js`).
+  (`js/boosts.js`). The card lists what lasts only for the event first, with
+  "Until the end of..." under it; the themes kept for good come after that,
+  below a line.
 
 ## Server
 

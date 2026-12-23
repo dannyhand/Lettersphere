@@ -148,21 +148,27 @@ const dayName = (ymd) =>
     day: 'numeric',
   });
 
-/** What else an event does, as lines for its popup (HTML, from fixed words). */
+/**
+ * What else an event does, as the list items of its popup (HTML, from fixed
+ * words). First what lasts only as long as the event, with its last day under
+ * it ("Until the end of..."); then, set apart below, what's kept for good (a
+ * theme): so the day can't be read as the theme's too.
+ */
 function extras(e) {
   const out = [];
   if (e.doubleHints) out.push(tr('event.doubleHints'));
   if (e.doubleRockets) out.push(tr('event.doubleRockets'));
   if (e.halfRockets) out.push(tr('event.halfRockets', { n: Math.floor(CONFIG.ROCKET_PRICE / 2) }));
   if (e.halfRepairs) out.push(tr('event.halfRepairs', { n: Math.floor(CONFIG.ROCKET_REPAIR_PRICE / 2) }));
-  const timed = out.length;
+  const items = out.map((line) => `<li>${line}</li>`);
+  if (items.length && e.ends)
+    items.push(`<li class="until"><small>${tr('event.until', { day: dayName(e.ends) })}</small></li>`);
   if (e.theme) {
     const name = THEMES.find((t) => t.id === e.theme)?.name || e.theme;
-    out.push(tr('event.themeGiven', { name }));
+    items.push(`<li>${tr('event.themeGiven', { name })}</li>`);
   }
-  if (e.themeChoice) out.push(tr('event.themeChoice'));
-  if (timed && e.ends) out.push(`<small>${tr('event.until', { day: dayName(e.ends) })}</small>`);
-  return out;
+  if (e.themeChoice) items.push(`<li>${tr('event.themeChoice')}</li>`);
+  return items;
 }
 
 /** The ids of events already given on this device ('eventsSeen'). */
@@ -284,7 +290,7 @@ export const Events = {
     $('event-reward').classList.remove('got');
     $('event-reward').hidden = !reward;
     const more = extras(e);
-    $('event-extras').innerHTML = more.map((x) => `<li>${x}</li>`).join('');
+    $('event-extras').innerHTML = more.join('');
     $('event-extras').hidden = !more.length;
     $('event-themes').hidden = !e.themeChoice || Unlocks.vouchers() < 1;
     $('event-overlay').hidden = false;
