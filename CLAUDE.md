@@ -79,6 +79,9 @@ change, or a new one is added.
 
 - **A new JS file** must be added to the list in `sw.js`, or it won't work
   offline.
+- **A new theme** gets its Swipe Trails look from a line in `THEMES` in
+  `js/trails.js` (the looks are in `FAMILIES` above it). Without one it gets
+  the plain sparkles.
 - **New saved progress** (a localStorage key, through `Store` in
   `js/storage.js`) usually belongs in `BACKUP_KEYS` in `js/progress.js`, so
   backups and cloud saves carry it. "Reset everything" keeps only settings,

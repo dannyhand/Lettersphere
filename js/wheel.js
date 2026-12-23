@@ -9,6 +9,10 @@
 // never changes); Shuffle only changes `order`, which slot round the ring
 // each letter sits in. js/game.js makes one wheel and gets the word through
 // the callbacks: onChange(word so far), onSubmit(word), onLetter(how many).
+// Two more say where the swipe is, for the Swipe Trails perk (js/trails.js):
+// onPick(spot, the letter's radius) as a letter is picked, onMove(spot) as
+// the finger moves (both in the wheel's percent); its
+// pieces are drawn on this.trail, a layer between the line and the letters.
 // Pointer events cover touch, mouse and pen alike.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -22,11 +26,13 @@ function geometry(n) {
 
 export class LetterWheel {
   /** `el`: the #wheel element (emptied and filled here). The callbacks are described at the top. */
-  constructor(el, { onChange, onSubmit, onLetter } = {}) {
+  constructor(el, { onChange, onSubmit, onLetter, onPick, onMove } = {}) {
     this.el = el;
     this.onChange = onChange || (() => {});
     this.onSubmit = onSubmit || (() => {});
     this.onLetter = onLetter || (() => {});
+    this.onPick = onPick || (() => {});
+    this.onMove = onMove || (() => {});
     this.letters = [];
     this.order = []; // display slot -> letter index
     this.positions = []; // letter index -> {x, y} in %
@@ -52,6 +58,10 @@ export class LetterWheel {
     this.ghostReturn = 0; // timer: the 3 s fade back in after a touch
     this.ghostSeq = 0; // every nudge drawn gets a new number...
     this.ghostRun = 0; // ...and this is the one being drawn now (0: none)
+    // Swipe Trails' layer: a canvas over the wheel that js/trails.js draws its
+    // pieces on (css: .trail-layer).
+    this.trail = document.createElement('canvas');
+    this.trail.className = 'trail-layer';
 
     el.addEventListener('pointerdown', (e) => this.down(e));
     el.addEventListener('pointermove', (e) => this.move(e));
@@ -90,6 +100,7 @@ export class LetterWheel {
     this.el.innerHTML = '';
     this.el.dataset.n = this.letters.length; // (Big letters grow less on crowded wheels)
     this.el.appendChild(this.svg);
+    this.el.appendChild(this.trail);
     const { size } = geometry(this.letters.length);
     this.nodes = this.letters.map((ch) => {
       const d = document.createElement('div');
@@ -190,6 +201,7 @@ export class LetterWheel {
       this.visit(this.hit(q));
     }
     this.pointer = p;
+    this.onMove(p);
   }
 
   /** Pointer is over letter i: add it, or step back if it's the one before the last. */
@@ -221,6 +233,7 @@ export class LetterWheel {
   add(i) {
     this.path.push(i);
     this.nodes[i].classList.add('sel');
+    this.onPick(this.positions[i], geometry(this.letters.length).size / 2);
     this.onLetter(this.path.length);
     this.onChange(this.word());
     this.queueDraw();

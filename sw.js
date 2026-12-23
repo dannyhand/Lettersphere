@@ -83,6 +83,7 @@ const SHELL = [
     'scores',
     'storage',
     'themes',
+    'trails',
     'unlocks',
     'cloud',
     'game-saves',

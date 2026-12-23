@@ -970,6 +970,9 @@ export default {
   'perk.bestTimePacer': 'Ritmo del mejor tiempo',
   'perk.bestTimePacer.about':
     'En un nivel que ya superaste, el reloj muestra cuánto vas por delante o por detrás de tu mejor tiempo.',
+  'perk.swipeTrails': 'Estelas',
+  'perk.swipeTrails.about':
+    'Al deslizar, dejas una estela en la rueda a juego con el tema: burbujas, chispas, hojas y más.',
   'perk.goldenLetters': 'Letras doradas',
   'perk.goldenLetters.about': 'Las letras de la rueda brillan en dorado, con un estilo de los años 20.',
   'perk.neonEverywhere': 'Neón en todo',
