@@ -865,6 +865,13 @@ body.bg-on .board::before {
   background: #fffaf6;
   box-shadow: 0 2px 5px rgba(70, 30, 30, 0.3);
 }
+/* Rainy Window's empty squares are nearly the night's own colour: a thin edge
+   in the theme's blue marks each one out. */
+:root[data-theme='rainy-window'] .cell:not(.void):not(.filled):not(.hinted) {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--accent-2) 55%, transparent),
+    var(--shadow-sm);
+}
 /* The top veil: one layer the full width of the window, behind the top bar and
    stats, fading out gently well below them (no edge where one part ends). */
 body.bg-on .screen[data-screen='play'] {
