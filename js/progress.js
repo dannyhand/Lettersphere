@@ -330,8 +330,13 @@ export const BACKUP_KEYS = [
   'storePack', // the in-app purchase that unlocks everything (js/purchases.js)
 ];
 
-/** Let the browser draw a frame and take touches before carrying on (for work too long to do in one go). */
-const breather = () => new Promise((done) => setTimeout(done, 0));
+/**
+ * Let the browser draw a frame and take touches before carrying on (for work
+ * too long to do in one go). Not when the game is out of sight: nothing is
+ * being drawn then, timers are held back, and a save made as the app is put
+ * away has to get out quickly.
+ */
+const breather = () => (document.hidden ? Promise.resolve() : new Promise((done) => setTimeout(done, 0)));
 
 export const Backup = {
   /** The backup as an object: { app, version, exported, playerId, data: { key: value } }. */

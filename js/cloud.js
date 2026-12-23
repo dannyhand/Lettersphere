@@ -65,8 +65,13 @@ async function call(body) {
 // ---- packing: gzip + base64 where the browser can, plain JSON where it can't ----
 // (js/game-saves.js packs its saves the same way)
 const GZIP_PIECE = 48 * 1024; // bytes compressed at a time
-/** Let the browser draw a frame and take touches before carrying on. */
-const breather = () => new Promise((done) => setTimeout(done, 0));
+/**
+ * Let the browser draw a frame and take touches before carrying on. Not when
+ * the game is out of sight (the app put away, another tab): nothing is being
+ * drawn then, timers are held back, and that's just when a save has to get
+ * out quickly.
+ */
+const breather = () => (document.hidden ? Promise.resolve() : new Promise((done) => setTimeout(done, 0)));
 /**
  * `backup` (an object, or its JSON text already: Backup.text) ready to send:
  * { enc: 'gzip', data: base64 }, or { enc: 'json', data: the text } where the

@@ -1218,8 +1218,13 @@ function renderLevels() {
   );
   const order = blocks.map((_, i) => i).sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
   let next = 0;
-  // now: the current level's block and two each side (more than a screenful)
-  while (next < Math.min(order.length, 5)) fill(blocks[order[next++]]);
+  // Now: the current level's block and two each side (more than a screenful).
+  // These are always drawn, not skipped while off screen like the others:
+  // Firefox can't scroll to a tile in a block it is skipping.
+  while (next < Math.min(order.length, 5)) {
+    blocks[order[next]].style.contentVisibility = 'visible';
+    fill(blocks[order[next++]]);
+  }
   // later: the rest, for a few milliseconds at a time
   const more = () => {
     if (run !== levelsRun) return; // the list was built again, or left
