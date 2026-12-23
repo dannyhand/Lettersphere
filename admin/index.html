@@ -197,6 +197,16 @@
         margin: 10px auto 0;
         display: block;
       }
+      /* a cloud save's row: its two buttons under its details */
+      .save-row .row-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .save-row .row-actions button {
+        padding: 6px 12px;
+        font-size: 14px;
+      }
       .reason {
         color: var(--danger);
       }
@@ -480,10 +490,17 @@
         padding: 6px 11px;
         font-size: 14px;
       }
-      @media (max-width: 420px) {
+      @media (max-width: 460px) {
         .tabs button {
-          padding: 9px 4px;
+          padding: 9px 2px;
           font-size: 14px;
+        }
+      }
+      /* a narrow phone: the six tabs in two rows of three, instead of running off the side */
+      @media (max-width: 350px) {
+        .tabs {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
         }
       }
       [hidden] {
@@ -522,6 +539,7 @@
             <button role="tab" data-tab="log" aria-selected="false">Log</button>
             <button role="tab" data-tab="events" aria-selected="false">Events</button>
             <button role="tab" data-tab="words" aria-selected="false">Words</button>
+            <button role="tab" data-tab="saves" aria-selected="false">Saves</button>
           </div>
 
           <div data-panel="players">
@@ -545,6 +563,23 @@
           <div data-panel="log" hidden>
             <div class="list" id="log"></div>
             <button class="more" id="log-more" hidden>Show more</button>
+          </div>
+
+          <div data-panel="saves" hidden>
+            <p class="muted" style="margin-top: 0">
+              Players' cloud saves. <b>Download</b> gives a backup file to send to a player who has lost their
+              progress: they load it in Options, under Backup, with “Import from file”. A save carries its
+              player's ID, so send it only to the player it belongs to. A save whose player switched cloud
+              save off is kept <span id="saves-days">30</span> days, then deleted. <b>Delete</b> is for a
+              deletion request.
+            </p>
+            <form class="search" id="saves-form">
+              <input id="saves-search" type="search" placeholder="Player name" autocomplete="off" />
+              <button class="primary" type="submit">Find</button>
+            </form>
+            <p class="muted" id="saves-note"></p>
+            <div class="list" id="saves"></div>
+            <button class="more" id="saves-more" hidden>Show more</button>
           </div>
 
           <div data-panel="events" hidden>
@@ -905,6 +940,7 @@
           if (tab === 'log') loadLog(true);
           if (tab === 'events') loadEvents();
           if (tab === 'words') loadWords();
+          if (tab === 'saves') loadSaves(true);
         })
       );
 
@@ -986,6 +1022,98 @@
         }
       }
       $('rejected-more').addEventListener('click', () => loadRejected(false));
+
+      // ---------- cloud saves ----------
+      let savesOff = 0;
+      let savesQuery = '';
+      /**
+       * A cloud save's row: whose it is, a badge if its player switched cloud
+       * save off (and until when the copy is kept), where they'd got to, the
+       * device it was saved from and when, and its two buttons. The name and
+       * the device come from the player: escaped.
+       */
+      function saveLine(s) {
+        const kept = s.kind === 'kept';
+        return (
+          `<div class="row save-row"><b>${esc(s.name || 'Player')}</b>` +
+          (kept
+            ? `<span class="badge">Switched off ${ago(s.removed)} · kept until ${shortDay(s.until)}</span>`
+            : '') +
+          `<small>Level ${n(s.level)} · ★ ${n(s.stars)} · ${count(s.levels, 'level')} beaten · ` +
+          `${count(s.dailies, 'Daily Puzzle')}</small>` +
+          `<small>${s.device ? esc(s.device) + ' · ' : ''}last saved ${ago(s.saved)} (${when(s.saved)})</small>` +
+          `<span class="row-actions"><button data-save="${esc(s.ref)}" data-do="export">Download</button>` +
+          `<button class="danger" data-save="${esc(s.ref)}" data-do="delete" data-name="${esc(s.name || 'Player')}" ` +
+          `data-kind="${kept ? 'kept' : 'online'}">Delete</button></span></div>`
+        );
+      }
+      /** "Jan 22" (the moderator's own time zone). */
+      const shortDay = (iso) =>
+        new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      /** The Saves list for the search box's name (fresh: from the top; else the next page). */
+      async function loadSaves(fresh) {
+        if (fresh) savesOff = 0;
+        try {
+          const d = await call('saves', { q: savesQuery, offset: savesOff });
+          const html = d.saves.map(saveLine).join('');
+          if (fresh) $('saves').innerHTML = html;
+          else $('saves').insertAdjacentHTML('beforeend', html);
+          savesOff += d.saves.length;
+          $('saves-more').hidden = !d.more;
+          $('saves-days').textContent = d.days;
+          $('saves-note').textContent = savesQuery
+            ? d.saves.length || !fresh
+              ? `Saves of players named like “${savesQuery}”, newest first.`
+              : `No save of a player named like “${savesQuery}”.`
+            : `${count(d.online, 'save')} online, ${n(d.kept)} kept after being switched off. Newest first.`;
+        } catch (err) {
+          if (err.message !== 'signed out') $('saves-note').textContent = err.message;
+        }
+      }
+      $('saves-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        savesQuery = $('saves-search').value.trim();
+        loadSaves(true);
+      });
+      $('saves-more').addEventListener('click', () => loadSaves(false));
+      /** Hand the moderator `text` as a file called `name` (a save, as a backup file). */
+      function download(name, text) {
+        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+      // a save's Download and Delete buttons
+      $('saves').addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-save]');
+        if (!b) return;
+        const ref = b.dataset.save;
+        try {
+          if (b.dataset.do === 'export') {
+            b.disabled = true;
+            const d = await call('saveExport', { ref });
+            download(d.file, d.text);
+            toast(`Downloaded ${d.file}`);
+          } else {
+            const what =
+              b.dataset.kind === 'kept'
+                ? `the kept copy of “${b.dataset.name}”’s switched-off save`
+                : `“${b.dataset.name}”’s online save (no copy is kept; if cloud save is still on in their game, it saves again the next time they play)`;
+            if (!confirm(`Delete ${what}? This can't be undone.`)) return;
+            await call('saveDelete', { ref });
+            toast('Save deleted');
+            loadSaves(true);
+          }
+        } catch (err) {
+          if (err.message !== 'signed out') toast(err.message);
+        } finally {
+          b.disabled = false;
+        }
+      });
 
       // ---------- log ----------
       let logOff = 0;
@@ -1640,6 +1768,7 @@
           `<button data-act="${p.hidden ? 'unhide' : 'hide'}">${p.hidden ? 'Show on boards' : 'Hide from boards'}</button>` +
           `<button class="danger" data-act="deleteScores" ${p.scores || p.stars ? '' : 'disabled'}>Delete scores</button>` +
           '<button class="danger" data-act="deletePlayer">Delete player</button>' +
+          '<button data-act="saves">Cloud saves with this name</button>' +
           '<p class="muted">Rename: if they send that name again it stays “Player”. Hide: off every board; they still see their own scores. ' +
           'Delete scores: their board scores and star totals (they come back if they play on). Delete player: everything kept about them, for a deletion request.</p>' +
           '</div>' +
@@ -1677,7 +1806,11 @@
           );
         $('detail-body')
           .querySelectorAll('[data-act]')
-          .forEach((b) => b.addEventListener('click', () => act(b.dataset.act, p)));
+          .forEach((b) =>
+            b.addEventListener('click', () =>
+              b.dataset.act === 'saves' ? savesOf(p.name) : act(b.dataset.act, p)
+            )
+          );
       }
 
       // The question each action asks before it's done, made from the player
@@ -1699,6 +1832,15 @@
         deleteScores: 'Scores deleted',
         deletePlayer: 'Player deleted',
       };
+
+      /** From a player's page to the Saves tab, looking for cloud saves under their name. */
+      function savesOf(name) {
+        $('detail').hidden = true;
+        $('lists').hidden = false;
+        current = null;
+        $('saves-search').value = savesQuery = name;
+        document.querySelector('[data-tab="saves"]').click();
+      }
 
       /** Do one of the actions on player p (rename, hide, delete...) after asking (ASK), then say so (DONE). */
       async function act(action, p) {

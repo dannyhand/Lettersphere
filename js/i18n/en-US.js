@@ -727,7 +727,8 @@ export default {
   'cloud.behindText':
     'The online save has more progress than this device: {save}. Which one do you want to keep?',
   'cloud.stopTitle': 'Stop saving online?',
-  'cloud.stopText': 'Your online save will be deleted. Your progress on this device stays.',
+  'cloud.stopText':
+    'Your online save is taken down. We keep a copy for 30 days in case you want it back, then delete it. Your progress on this device stays.',
   'cloud.stopYes': 'Stop saving',
   'cloud.unreachableRetry': 'Can’t reach the cloud save right now. Try again when you’re online.',
   'cloud.tapToShow': 'Tap to show',

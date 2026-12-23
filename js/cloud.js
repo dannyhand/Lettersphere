@@ -12,7 +12,7 @@
 //   which one to keep.
 // - The websites call their own copy of the script; the Android app calls
 //   CONFIG.CLOUD_APP_URL. Off in Options = nothing is sent, and the online copy
-//   is deleted.
+//   is taken down (the server keeps a copy for 30 days, then deletes it).
 import { CONFIG } from './config.js';
 import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
@@ -282,7 +282,7 @@ export const Cloud = {
     Store.remove('cloudDirty');
   },
 
-  /** Stop saving online and delete the online copy. */
+  /** Stop saving online and take the online copy down (the server keeps a copy of it for 30 days: api/cloud.php). */
   async turnOff() {
     clearTimeout(timer);
     timer = null;

@@ -170,6 +170,9 @@ goes away.
   offers to load it, with no code. Options says so, with Sign in if needed.
 - Cloud save (on by default): automatic, a private cloud code to move devices,
   and an older device can't overwrite newer progress (`js/cloud.js`, `api/cloud.php`).
+  Switched off, the online copy is taken down and the server keeps it 30 days
+  as a backup file (player's name, date and time), then deletes it
+  (`api/cloud-saves.php`).
 - Backup: export, share and import a `.json` file.
 - Player ID: 10 digits, can be typed in to use the same ID across devices.
 - Reset everything (keeps settings, player ID, tokens, free hints and rockets).
@@ -247,6 +250,10 @@ goes away.
   import/export comma-separated lists, multi-select removal, definitions looked
   up automatically or typed in.
 - Events: add, edit, delete, preview.
+- Saves: find a player's cloud save by their name and download it as a backup
+  file (for a player who lost their progress); saves switched off in the last
+  30 days are listed too; delete either kind (a deletion request). Exports and
+  deletions go in the log.
 
 ## Platforms
 

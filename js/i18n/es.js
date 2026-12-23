@@ -749,7 +749,8 @@ export default {
   'cloud.behindText':
     'Lo guardado en línea tiene más avance que este dispositivo: {save}. ¿Con cuál te quieres quedar?',
   'cloud.stopTitle': '¿Dejar de guardar en línea?',
-  'cloud.stopText': 'Se borrará lo guardado en línea. Tu avance en este dispositivo se queda.',
+  'cloud.stopText':
+    'Lo guardado en línea se retira. Conservamos una copia 30 días por si la quieres de vuelta y luego la borramos. Tu avance en este dispositivo se queda.',
   'cloud.stopYes': 'Dejar de guardar',
   'cloud.unreachableRetry':
     'Ahora no se puede llegar al guardado en la nube. Inténtalo otra vez cuando tengas conexión.',
