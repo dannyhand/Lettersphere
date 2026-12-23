@@ -441,6 +441,7 @@ for (const [id, step] of [
 $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 
 let winSeeThroughTimer = 0;
+let nextThemeTimer = 0; // (makes the next level's background ahead of time: unlockAfter)
 let tokenNote = 0; // theme tokens just earned, for the win card
 /**
  * The game's onComplete: called the moment a level is solved (before the win
@@ -465,6 +466,17 @@ function unlockAfter(level) {
   const n = level.level;
   if (typeof n === 'number' && n >= currentLevel()) Store.set('currentLevel', n + 1);
   updateNav(level);
+  // Theme Shuffle may change the theme with the next level. Its background
+  // is made now, while the Level Complete card is up and nothing else is
+  // going on (after the card's stars have counted up), so "Next level"
+  // doesn't have to stop and make it.
+  clearTimeout(nextThemeTimer);
+  if (typeof n === 'number' && Shuffle.on && !previewing) {
+    nextThemeTimer = setTimeout(() => {
+      const next = getTheme(Shuffle.forLevel(n + 1) || shownTheme()).id;
+      if (!previewing && next !== getTheme(shownTheme()).id) Background.prepare(next);
+    }, 2400);
+  }
 }
 
 /**
@@ -992,6 +1004,10 @@ function show(name) {
     game.pause();
     closeCalendar();
   }
+  // lists that fill in a few cards at a time stop once they're left
+  if (name !== 'levels') levelsRun++;
+  if (name !== 'scores') stopScores();
+  if (name !== 'daily-scores') stopDailyScores();
   ({
     menu: renderMenu,
     name: renderName,
@@ -1100,59 +1116,127 @@ $('name-form').addEventListener('submit', (e) => {
 });
 
 // ---------------- level select ----------------
+// How many tiles a block of the list holds: 5 rows of 5. A block that's off
+// the screen isn't styled, laid out or painted until it's scrolled near
+// (content-visibility in css/style.css), so opening a list of 2,000 levels
+// costs about as much as opening the part that shows.
+const TILE_BLOCK = 25;
+const TILE_LOCK =
+  '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>';
+
+/**
+ * Tell the stylesheet how big a tile is (--tile, in px): a fifth of the
+ * list's width, less the gaps between the five. The blocks that aren't drawn
+ * yet take their height from it, so the list is the right length from the
+ * start and scrolling to a level lands on it.
+ */
+function measureTiles() {
+  const wrap = $('levels-map');
+  if (!wrap.clientWidth) return; // (not on screen)
+  const cs = getComputedStyle(wrap);
+  const width = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  wrap.style.setProperty('--tile', `${Math.max(0, (width - 32) / 5)}px`);
+}
+if (window.ResizeObserver) new ResizeObserver(measureTiles).observe($('levels-map'));
+
+// Counts renderLevels calls: a newer one (or leaving the screen) stops an older one's unfinished filling.
+let levelsRun = 0;
+
 /**
  * Level select: a section per letter count (CONFIG.LETTER_SCHEDULE), a tile
  * per level with its best stars (or a lock past the levels open), scrolled
  * to the level Play continues from.
+ *
+ * Making 2,000 tiles in one go took a slow phone a good part of a second, so
+ * the list is built in two steps. First the sections with their headings and
+ * empty blocks (already the right height), and the tiles of the few blocks
+ * around the level Play continues from: that's all the screen shows, and it's
+ * ready at once. Then the other blocks get their tiles a few at a time, the
+ * nearest first, in the gaps between frames.
  */
 function renderLevels() {
   const wrap = $('levels-map');
+  const run = ++levelsRun;
   const total = Levels.total();
   const cur = currentLevel(); // highlighted: where Play continues
   const open = unlockedLevel(); // playable up to here
-  wrap.innerHTML = '';
+  const star = starSvg();
+  wrap.textContent = '';
+  measureTiles();
 
-  // One section per letter count
+  // One section per letter count, its tiles in blocks of TILE_BLOCK
   const sched = CONFIG.LETTER_SCHEDULE;
+  const best = []; // each level's best stars (null if never beaten)
+  let html = '';
   sched.forEach((seg, i) => {
     const first = seg.fromLevel;
     const last = Math.min(total, (sched[i + 1]?.fromLevel ?? Infinity) - 1);
     if (first > total) return;
     let earned = 0;
-    const sec = document.createElement('section');
-    sec.className = 'chapter';
-    const head = document.createElement('div');
-    head.className = 'chapter-head';
-    const grid = document.createElement('div');
-    grid.className = 'level-grid';
-    for (let n = first; n <= last; n++) {
-      const stars = Scores.bestStars(n);
-      earned += stars || 0;
-      const b = document.createElement('button');
-      b.className = 'lvl-tile';
-      b.dataset.level = n;
-      if (n > open) {
-        b.classList.add('locked');
-        b.disabled = true;
-      }
-      if (stars != null) b.classList.add('done');
-      if (n === cur) b.classList.add('current');
-      if (stars === CONFIG.STARS.MAX) b.classList.add('perfect');
-      // Challenge levels are only marked once unlocked, so they stay a surprise.
-      if (n <= open && challengeBump(n)) b.classList.add('challenge');
-      b.innerHTML = `<span class="num">${n}</span><span class="tile-stars">${stars != null ? starSvg() + stars : n > open ? '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>' : ''}</span>`;
-      grid.appendChild(b);
+    for (let n = first; n <= last; n++) earned += (best[n] = Scores.bestStars(n)) || 0;
+    let blocks = '';
+    for (let from = first; from <= last; from += TILE_BLOCK) {
+      const to = Math.min(last, from + TILE_BLOCK - 1);
+      // (--rows: how many rows of five it has, for its height while it's empty)
+      blocks += `<div class="level-grid" data-from="${from}" data-to="${to}" style="--rows:${Math.ceil((to - from + 1) / 5)}"></div>`;
     }
     const possible = (last - first + 1) * CONFIG.STARS.MAX;
     const title = seg.mix
       ? tr('levels.mixed', { from: Math.min(...seg.mix), to: Math.max(...seg.mix) })
       : tr('levels.letters', { n: seg.letters });
-    head.innerHTML = `<h3>${title}</h3><span class="muted small">${tr('levels.range', { from: first, to: last })} · ${starSvg()} ${earned}/${possible}</span>`;
-    sec.append(head, grid);
-    wrap.appendChild(sec);
+    html +=
+      `<section class="chapter"><div class="chapter-head"><h3>${title}</h3>` +
+      `<span class="muted small">${tr('levels.range', { from: first, to: last })} · ${star} ${earned}/${possible}</span></div>` +
+      `<div class="level-grids">${blocks}</div></section>`;
   });
+  wrap.innerHTML = html;
 
-  requestAnimationFrame(() => wrap.querySelector('.lvl-tile.current')?.scrollIntoView({ block: 'center' }));
+  /** One level's tile, as HTML. */
+  const tile = (n) => {
+    const stars = best[n];
+    let cls = 'lvl-tile';
+    if (n > open) cls += ' locked';
+    if (stars != null) cls += ' done';
+    if (n === cur) cls += ' current';
+    if (stars === CONFIG.STARS.MAX) cls += ' perfect';
+    // Challenge levels are only marked once unlocked, so they stay a surprise.
+    if (n <= open && challengeBump(n)) cls += ' challenge';
+    const under = stars != null ? star + stars : n > open ? TILE_LOCK : '';
+    return `<button class="${cls}" data-level="${n}"${n > open ? ' disabled' : ''}><span class="num">${n}</span><span class="tile-stars">${under}</span></button>`;
+  };
+  const blocks = [...wrap.querySelectorAll('.level-grid')];
+  /** Give a block its tiles. */
+  const fill = (block) => {
+    let tiles = '';
+    for (let n = Number(block.dataset.from); n <= Number(block.dataset.to); n++) tiles += tile(n);
+    block.innerHTML = tiles;
+  };
+  // the blocks in the order they're filled: the current level's first, then outwards from it
+  const at = Math.max(
+    0,
+    blocks.findIndex((b) => Number(b.dataset.from) <= cur && cur <= Number(b.dataset.to))
+  );
+  const order = blocks.map((_, i) => i).sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
+  let next = 0;
+  // Now: the current level's block and two each side (more than a screenful).
+  // These are always drawn, not skipped while off screen like the others:
+  // Firefox can't scroll to a tile in a block it is skipping.
+  while (next < Math.min(order.length, 5)) {
+    blocks[order[next]].style.contentVisibility = 'visible';
+    fill(blocks[order[next++]]);
+  }
+  // later: the rest, for a few milliseconds at a time
+  const more = () => {
+    if (run !== levelsRun) return; // the list was built again, or left
+    const until = performance.now() + 6;
+    while (next < order.length && performance.now() < until) fill(blocks[order[next++]]);
+    if (next < order.length) setTimeout(more, 0);
+  };
+  requestAnimationFrame(() => {
+    if (run !== levelsRun) return;
+    wrap.querySelector('.lvl-tile.current')?.scrollIntoView({ block: 'center' });
+    setTimeout(more, 0);
+  });
 }
 $('levels-map').addEventListener('click', (e) => {
   const t = e.target.closest('.lvl-tile');
@@ -1425,6 +1509,11 @@ function starsCard(chevron) {
 
 const CHEVRON = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
+// A Scores card's top row (name, best stars, fastest time, arrow), made once
+// and copied for each card: having the browser read its HTML afresh for every
+// one of 2,000 cards was a third of the time the Scores page took to build.
+let scoreHead = null;
+
 /** A level's or Daily Puzzle's card on the Scores pages (collapsed until tapped). */
 function scoreCard(key, title, period = () => scoresPeriod) {
   const list = Scores.forLevel(key);
@@ -1433,11 +1522,16 @@ function scoreCard(key, title, period = () => scoresPeriod) {
   card.className = list.length ? 'card score-card' : 'card score-card unbeaten';
 
   const best = Scores.bestStars(key);
-  const head = document.createElement('button');
-  head.className = 'score-head';
-  head.innerHTML = `<span class="lvl"></span><span class="head-stars">${starSvg()}<b>${best ?? '–'}</b></span><span class="best"></span>${CHEVRON}`;
-  head.querySelector('.lvl').textContent = title;
-  head.querySelector('.best').textContent = list.length ? formatTime(Scores.fastest(key)) : '–';
+  if (!scoreHead) {
+    scoreHead = document.createElement('button');
+    scoreHead.className = 'score-head';
+    scoreHead.innerHTML = `<span class="lvl"></span><span class="head-stars">${starSvg()}<b></b></span><span class="best"></span>${CHEVRON}`;
+  }
+  const head = scoreHead.cloneNode(true);
+  // (its parts, in the order written above: name, stars, time)
+  head.children[0].textContent = title;
+  head.children[1].lastElementChild.textContent = best ?? '–';
+  head.children[2].textContent = list.length ? formatTime(Scores.fastest(key)) : '–';
 
   // The table, share and replay buttons are built the first time a card is
   // opened: with hundreds of levels done, building them all up front was slow.
@@ -1492,16 +1586,76 @@ function scoreCard(key, title, period = () => scoresPeriod) {
   return card;
 }
 
+// How many cards a block of a long list holds (Scores, Daily Scores).
+const CARD_BLOCK = 20;
+
+/**
+ * Put `count` cards in `parent` (card(i) makes the i-th, from 0) without
+ * making a slow phone wait for all of them: 2,000 Scores cards took most of a
+ * second to make and lay out. The list is made of blocks of CARD_BLOCK cards.
+ * Every block is there from the start, empty but already as tall as its cards
+ * will be, so the list is its full length at once. The block holding card
+ * `first` (the one the list opens at) and its neighbours get their cards
+ * straight away; the others a few at a time, the nearest first, in the gaps
+ * between frames. A block that's off the screen isn't laid out or painted
+ * either (.card-block in css/style.css).
+ * Returns a function that stops the filling: call it before building the
+ * list again, or when the list is left.
+ */
+function fillCards(parent, count, card, first = 0) {
+  const blocks = [];
+  for (let from = 0; from < count; from += CARD_BLOCK) {
+    const b = document.createElement('div');
+    b.className = 'card-block';
+    b.style.setProperty('--cards', Math.min(CARD_BLOCK, count - from)); // (for its height while it's empty)
+    blocks.push(b);
+  }
+  parent.append(...blocks);
+  /** Give block number `bi` its cards. */
+  const fill = (bi) => {
+    const frag = document.createDocumentFragment();
+    for (let i = bi * CARD_BLOCK; i < Math.min(count, (bi + 1) * CARD_BLOCK); i++) frag.appendChild(card(i));
+    blocks[bi].appendChild(frag);
+  };
+  // the order the blocks are filled in: the first card's block, then outwards from it
+  const at = Math.min(Math.max(0, blocks.length - 1), Math.floor(first / CARD_BLOCK));
+  const order = blocks.map((_, i) => i).sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
+  let next = 0;
+  let stopped = false;
+  while (next < Math.min(order.length, 3)) {
+    // These are on the screen, or next to it, from the start, so they're
+    // always drawn (not skipped while off screen like the others): their real
+    // height counts at once, and a list that opens at its end (Daily Scores,
+    // at today) is scrolled to the right place.
+    blocks[order[next]].style.contentVisibility = 'visible';
+    fill(order[next++]);
+  }
+  // a card's height (they're all alike until one is opened), for the blocks still empty
+  const height = blocks[at]?.firstElementChild?.getBoundingClientRect().height;
+  if (height) parent.style.setProperty('--card-h', `${height}px`);
+  const more = () => {
+    if (stopped) return;
+    const until = performance.now() + 6;
+    while (next < order.length && performance.now() < until) fill(order[next++]);
+    if (next < order.length) setTimeout(more, 0);
+  };
+  if (next < order.length) setTimeout(more, 30);
+  return () => (stopped = true);
+}
+// Stops the filling of the Scores list, and of Daily Scores (see fillCards).
+let stopScores = () => {};
+let stopDailyScores = () => {};
+
 /** Scores: the Stars leaderboard, then every level, beaten or not (so its leaderboard can be looked at). */
 async function renderScores() {
   const wrap = $('scores-list');
+  stopScores();
   wrap.innerHTML = '';
   const stars = Leaderboard.enabled ? starsCard(CHEVRON) : null;
   if (stars) wrap.appendChild(stars);
-  const frag = document.createDocumentFragment();
-  for (let n = 1; n <= Levels.total(); n++)
-    frag.appendChild(scoreCard(String(n), tr('common.levelN', { n })));
-  wrap.appendChild(frag);
+  stopScores = fillCards(wrap, Levels.total(), (i) =>
+    scoreCard(String(i + 1), tr('common.levelN', { n: i + 1 }))
+  );
   if (openStarsNext) {
     // from the menu's stars pill: at the top, with the Stars leaderboard open
     openStarsNext = false;
@@ -1532,6 +1686,7 @@ function renderDailyScores() {
   $('daily-year-next').disabled = dailyYear >= last;
 
   const wrap = $('daily-list');
+  stopDailyScores();
   wrap.innerHTML = '';
   wrap.scrollTop = 0;
   const y = String(dailyYear);
@@ -1546,21 +1701,28 @@ function renderDailyScores() {
   const sec = document.createElement('section');
   sec.className = 'chapter';
   sec.innerHTML = `<div class="chapter-head"><h3>${tr('dailyScores.title')}</h3><span class="muted small">${tr('dailyScores.played', { n: played })}</span></div>`;
-  for (const d of days) {
-    const [yy, m, dd] = d.split('-').map(Number);
-    const date = new Date(yy, m - 1, dd).toLocaleDateString(language(), {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    });
-    const card = scoreCard(`daily-${d}`, d === today ? tr('dailyScores.today', { date }) : date, () => 'all');
-    if (d === today) card.classList.add('today');
-    sec.appendChild(card);
-  }
   wrap.appendChild(sec);
-  // this year starts at today (the newest), not January 1st
+  // "Tue, Dec 22" (one formatter for the whole list: making one per card was the slow part of this page)
+  const dates = new Intl.DateTimeFormat(language(), { weekday: 'short', month: 'short', day: 'numeric' });
+  stopDailyScores = fillCards(
+    sec,
+    days.length,
+    (i) => {
+      const d = days[i];
+      const [yy, m, dd] = d.split('-').map(Number);
+      const date = dates.format(new Date(yy, m - 1, dd));
+      const card = scoreCard(
+        `daily-${d}`,
+        d === today ? tr('dailyScores.today', { date }) : date,
+        () => 'all'
+      );
+      if (d === today) card.classList.add('today');
+      return card;
+    },
+    Math.max(0, days.indexOf(today)) // this year opens at today (the newest), not January 1st
+  );
   const card = wrap.querySelector('.score-card.today');
-  if (card) wrap.scrollTop = card.offsetTop - wrap.offsetTop - 12;
+  if (card) wrap.scrollTop += card.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 12;
 }
 
 $('daily-year-prev').addEventListener('click', () => {
@@ -1901,9 +2063,10 @@ async function renderGlobal() {
 // Every accepted word (or just the ones found), filtered by length and by
 // what's typed (words starting with it), 100 at a time ("Show more").
 const PAGE = 100; // rows added at a time
-// The Dictionary screen's state: every word (sorted; null until loaded), the
-// length picked (0 = all), "Found" only, rows shown so far, and a load in progress.
-const dict = { words: null, length: 0, foundOnly: false, shown: 0, loading: false };
+// The Dictionary screen's state: whether the word lists have been loaded, the
+// length picked (0 = all), "Found" only, rows shown so far, a load in
+// progress, and the list on screen (`run`: where "Show more" carries on from).
+const dict = { loaded: false, length: 0, foundOnly: false, shown: 0, loading: false, run: null };
 
 /** The Found chip and the length chips (All, 3...12), made once. */
 function buildLengthChips() {
@@ -1939,7 +2102,9 @@ async function syncWords() {
   wordsChecked = Date.now();
   try {
     if (!Dictionary.setChanges(await Leaderboard.wordChanges())) return;
-    dict.words = null; // the Dictionary page reloads its list
+    // the Dictionary page lists its words again (now, if it's the screen showing)
+    dict.run = null;
+    if (document.querySelector('.screen.active')?.dataset.screen === 'dictionary') dictSearch();
     game.bonusTotal = null; // Bonus Word Finder counts again
   } catch {
     // offline, or no server: the kept changes still apply
@@ -1949,37 +2114,51 @@ async function syncWords() {
 /** The Dictionary screen: loads every word list the first time (with a progress %), then searches. */
 async function renderDictionary() {
   buildLengthChips();
-  // reuse the loaded list, unless some files failed last time (then try again)
-  if ((dict.words && Dictionary.ready(CONFIG.MAX_LETTERS)) || dict.loading) {
+  // reuse the loaded lists, unless some files failed last time (then try again)
+  if ((dict.loaded && Dictionary.ready(CONFIG.MAX_LETTERS)) || dict.loading) {
     dictSearch();
     return;
   }
   dict.loading = true;
   $('dict-status').textContent = tr('dictionary.loading');
-  dict.words = await Dictionary.all((p) => {
+  const all = await Dictionary.loadAll((p) => {
     $('dict-status').textContent = tr('dictionary.loadingPct', { pct: Math.round(p * 100) });
   });
   dict.loading = false;
+  dict.loaded = true; // (even if a file is missing: the rest can be looked through)
   dictSearch();
-  if (!Dictionary.ready(CONFIG.MAX_LETTERS)) toast(tr('dictionary.loadFailed'));
-}
-
-/** The sorted list to search: every word or the found ones, of the length picked. */
-async function dictSource() {
-  if (dict.foundOnly) {
-    const f = Found.sorted();
-    return dict.length ? f.filter((w) => w.length === dict.length) : f;
-  }
-  return dict.length ? Dictionary.listLength(dict.length) : dict.words;
+  if (!all) toast(tr('dictionary.loadFailed'));
 }
 
 /**
- * Show the words starting with what's typed (letters only). The lists are
- * sorted, so the matches are one run found by binary search (lowerBound).
+ * The words to show, in alphabetical order: every word or only the found
+ * ones, of the length picked, starting with `q` ('' for all). Returns
+ * { total, next(count) }: how many there are, and a way to take the next few.
+ * Every word comes straight from the word files (Dictionary.range). The found
+ * ones are a sorted list, so their matches are one run found by binary search.
+ */
+function dictRun(q) {
+  if (!dict.foundOnly) return Dictionary.range(q, dict.length);
+  let src = Found.sorted();
+  if (dict.length) src = src.filter((w) => w.length === dict.length);
+  let at = q ? lowerBound(src, q) : 0;
+  const end = q ? lowerBound(src, q + '{') : src.length; // '{' sorts right after 'z'
+  return {
+    total: end - at,
+    next(count) {
+      const out = src.slice(at, Math.min(end, at + count));
+      at += out.length;
+      return out;
+    },
+  };
+}
+
+/**
+ * Show the words starting with what's typed (letters only), 100 at a time.
  * `more`: add the next 100 instead of starting over.
  */
-async function dictSearch(more = false) {
-  if (!dict.words) return;
+function dictSearch(more = false) {
+  if (!dict.loaded) return;
   document
     .querySelectorAll('#dict-lengths button[data-len]')
     .forEach((b) => b.classList.toggle('on', Number(b.dataset.len) === dict.length));
@@ -1988,20 +2167,17 @@ async function dictSearch(more = false) {
     .value.trim()
     .toLowerCase()
     .replace(/[^a-z]/g, '');
-  const src = await dictSource();
-  const lo = q ? lowerBound(src, q) : 0;
-  const hi = q ? lowerBound(src, q + '{') : src.length; // '{' sorts right after 'z'
-  const total = hi - lo;
-  if (!more) {
+  if (!more || !dict.run) {
+    dict.run = dictRun(q);
     dict.shown = 0;
     $('dict-results').innerHTML = '';
   }
-  const start = lo + dict.shown;
-  const end = Math.min(hi, start + PAGE);
+  const total = dict.run.total;
+  const words = dict.run.next(PAGE);
   const frag = document.createDocumentFragment();
-  for (let i = start; i < end; i++) frag.appendChild(dictRow(src[i]));
+  for (const w of words) frag.appendChild(dictRow(w));
   $('dict-results').appendChild(frag);
-  dict.shown += end - start;
+  dict.shown += words.length;
   const what = dict.foundOnly
     ? q
       ? 'dictionary.foundWordsFrom'
@@ -2012,7 +2188,7 @@ async function dictSearch(more = false) {
   $('dict-status').textContent =
     countOf(what, total, { start: q }) +
     (dict.foundOnly ? '' : tr('dictionary.foundCount', { n: num(Found.set().size) }));
-  $('dict-more').hidden = dict.shown >= total;
+  $('dict-more').hidden = dict.shown >= total || !words.length;
 }
 
 /** One word's row: a tick if found, a Wiktionary link, and its first definition (loaded after). */

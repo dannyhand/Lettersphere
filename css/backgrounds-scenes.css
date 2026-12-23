@@ -293,13 +293,7 @@
 }
 
 /* ---------- shared by the newer scenes ---------- */
-/* something that fills its parent and wobbles from side to side (a bubble,
-   a spore: the parent carries it up) */
-#bg .bn-wob {
-  inset: 0;
-  border-radius: 50%;
-  animation: bn-wob var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
-}
+/* wobbling from side to side (a group of bubbles, a puff of spores, as they rise) */
 @keyframes bn-wob {
   from {
     transform: translateX(calc(var(--sx) * -1));
@@ -371,6 +365,29 @@
   height: 100%;
   animation: bn-rock var(--sd) ease-in-out infinite alternate;
 }
+/* A piece that drifts to and fro while it turns (a slice) or rocks (a leaf),
+   as one element: the drift moves it with "translate" and the turning uses
+   "transform", so the two animations run side by side, each at its own pace.
+   (An outer element used to drift with an inner one turning: twice the moving
+   pieces for the browser to look at on every frame.) */
+@keyframes bn-drift {
+  to {
+    translate: var(--dx) var(--dy);
+  }
+}
+.bn-drift.bn-spin {
+  animation:
+    bn-drift var(--d) ease-in-out var(--delay, 0s) infinite alternate,
+    bg-spin var(--sd) linear var(--sdelay, 0s) infinite;
+}
+.bn-drift.bn-spin.bn-rev {
+  animation-direction: alternate, reverse;
+}
+.bn-drift.bn-rock {
+  animation:
+    bn-drift var(--d) ease-in-out var(--delay, 0s) infinite alternate,
+    bn-rock var(--sd) ease-in-out infinite alternate;
+}
 @keyframes bn-rock {
   from {
     transform: rotate(var(--r0));
@@ -379,15 +396,21 @@
     transform: rotate(var(--r1));
   }
 }
-/* a bubble: carried from below the screen to the surface, fading in and out */
+/* A little group of bubbles, carried from below the screen to the surface,
+   fading in and out: one moving piece with the bubbles (its <i>s) a little
+   apart inside it (bubbleGroups in js/backgrounds-scenes.js). It rises with
+   "translate" and wobbles from side to side with "transform", so both
+   animations run on the one element, each at its own pace. */
 .bn-bubble {
   bottom: -6vh;
   will-change: transform, opacity;
-  animation: bn-rise var(--d) linear var(--delay, 0s) infinite;
+  animation:
+    bn-rise var(--d) linear var(--delay, 0s) infinite,
+    bn-wob var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
 }
 @keyframes bn-rise {
   0% {
-    transform: translateY(0);
+    translate: 0 0;
     opacity: 0;
   }
   8% {
@@ -397,11 +420,13 @@
     opacity: 1;
   }
   100% {
-    transform: translateY(-104vh);
+    translate: 0 -104vh;
     opacity: 0;
   }
 }
-.bn-bubble > .bn-wob {
+#bg .bn-bubble > i {
+  position: absolute;
+  border-radius: 50%;
   background: radial-gradient(
     circle at 32% 28%,
     #fff 0 16%,
@@ -416,9 +441,11 @@
 /* the win's rush of bubbles: once, fast, and easier to see than the rest */
 .bn-fizz {
   opacity: 0;
-  animation: bn-rise var(--d) ease-in var(--t) both;
+  animation:
+    bn-rise var(--d) ease-in var(--t) both,
+    bn-wob var(--sd) ease-in-out 0s infinite alternate;
 }
-.bn-fizz > .bn-wob {
+#bg .bn-fizz > i {
   background: radial-gradient(
     circle at 32% 28%,
     #fff 0 22%,
@@ -468,12 +495,15 @@
     transform: scale(1.04);
   }
 }
-/* a speck of dust, catching the light and losing it */
+/* A speck of dust, drifting, and catching the light and losing it: one
+   element with two animations (it drifts with "transform" and brightens with
+   "opacity", each at its own pace). */
 #bg .bn-mote {
-  inset: 0;
   border-radius: 50%;
   background: radial-gradient(circle, #fff6dc, rgba(255, 214, 140, 0.55) 45%, transparent 72%);
-  animation: bn-mote var(--sd) ease-in-out var(--sdelay, 0s) infinite;
+  animation:
+    bg-float var(--d) ease-in-out var(--delay, 0s) infinite alternate,
+    bn-mote var(--sd) ease-in-out var(--sdelay, 0s) infinite;
 }
 @keyframes bn-mote {
   0%,
@@ -596,14 +626,19 @@
     transform: scale(1.08);
   }
 }
-/* a spore: up from a cap and out, fading */
+/* A puff of spores: up from a cap and out, fading. One moving piece with
+   its spores (its <i>s) a little apart inside it. It rises with "translate"
+   and wobbles from side to side with "transform", so both animations run on
+   the one element, each at its own pace. */
 .bn-spore {
   will-change: transform, opacity;
-  animation: bn-spore var(--d) linear var(--delay, 0s) infinite;
+  animation:
+    bn-spore var(--d) linear var(--delay, 0s) infinite,
+    bn-wob var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
 }
 @keyframes bn-spore {
   0% {
-    transform: translateY(0);
+    translate: 0 0;
     opacity: 0;
   }
   12% {
@@ -613,9 +648,13 @@
     opacity: 0.85;
   }
   100% {
-    transform: translateY(var(--dy));
+    translate: 0 var(--dy);
     opacity: 0;
   }
+}
+#bg .bn-spore > i {
+  position: absolute;
+  border-radius: 50%;
 }
 /* the snail: along the ridge, then back where it began while out of sight */
 .bn-snail {
@@ -791,9 +830,18 @@
 }
 
 /* ---------- Constellations ---------- */
-/* A line of a figure, from one star towards the next: it's drawn (stretched
-   out from nothing along its own direction), stays, fades, and waits for
-   its turn to come round again. Each has its own start (--delay). */
+/* A figure's lines and its stars' glows, in a box round its stars. They are
+   hidden until the figure's turn, when a script switches them on one after
+   another (the class "on"; runFigures in js/backgrounds-scenes.js): a piece
+   has an animation only for the second in which it is drawn, and the box
+   fades as one when the figure's time is up. (They were endless CSS
+   animations before, 140 of them all running at once, which made this the
+   slowest theme to swipe over.) */
+.bn-figure > * {
+  position: absolute; /* (placed in the box, as the background's own pieces are in it) */
+}
+/* a line of a figure, from one star towards the next: drawn by being
+   stretched out from nothing along its own direction (--a) */
 .bn-line {
   height: max(1.5px, 0.42vmin);
   margin-top: calc(max(1.5px, 0.42vmin) / -2);
@@ -803,27 +851,10 @@
   transform-origin: 0 50%;
   transform: rotate(var(--a)) scaleX(0);
   opacity: 0;
-  will-change: transform, opacity;
-  animation: bn-draw var(--d) linear var(--delay, 0s) infinite;
 }
-@keyframes bn-draw {
-  0% {
-    transform: rotate(var(--a)) scaleX(0);
-    opacity: 1;
-  }
-  2.5% {
-    transform: rotate(var(--a)) scaleX(1);
-    opacity: 1;
-  }
-  42% {
-    transform: rotate(var(--a)) scaleX(1);
-    opacity: 1;
-  }
-  52%,
-  100% {
-    transform: rotate(var(--a)) scaleX(1);
-    opacity: 0;
-  }
+.bn-line.on {
+  transform: rotate(var(--a));
+  opacity: 1;
 }
 /* a star of a figure, alight while its lines are */
 .bn-lit {
@@ -836,30 +867,9 @@
     transparent 72%
   );
   opacity: 0;
-  will-change: transform, opacity;
-  animation: bn-lit var(--d) linear var(--delay, 0s) infinite;
 }
-@keyframes bn-lit {
-  0% {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-  1.2% {
-    transform: scale(1.35);
-    opacity: 1;
-  }
-  3.5% {
-    transform: scale(1);
-  }
-  42% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  52%,
-  100% {
-    transform: scale(1);
-    opacity: 0;
-  }
+.bn-lit.on {
+  opacity: 1;
 }
 /* the win: a line blazing, whole, once */
 .bn-blaze {

@@ -392,8 +392,9 @@ function autumn(r) {
   for (let i = 0; i < 18; i++) {
     const t0 = r() * 360;
     const size = between(r, 3.2, 6);
+    // (one element that falls and tumbles at once: .bx-fall in css/backgrounds-extra.css)
     h += el(
-      'bx-fall',
+      'bx-fall bx-tumble',
       {
         left: `${fx(between(r, -2, 98))}%`,
         width: `${fx(size)}vmin`,
@@ -403,18 +404,13 @@ function autumn(r) {
         '--rs': fx(r()),
         '--d': `${fx(between(r, 11, 20))}s`,
         '--delay': `${fx(-r() * 20)}s`,
+        '--sx': `${fx(between(r, 3, 8))}vmin`,
+        '--r0': deg(t0),
+        '--r1': deg(t0 + between(r, 90, 220)),
+        '--sd': `${fx(between(r, 1.8, 3.4))}s`,
+        '--sdelay': `${fx(-r() * 3)}s`,
       },
-      el(
-        'bx-tumble',
-        {
-          '--sx': `${fx(between(r, 3, 8))}vmin`,
-          '--r0': deg(t0),
-          '--r1': deg(t0 + between(r, 90, 220)),
-          '--sd': `${fx(between(r, 1.8, 3.4))}s`,
-          '--sdelay': `${fx(-r() * 3)}s`,
-        },
-        leaf(pick(r, FALL))
-      )
+      leaf(pick(r, FALL))
     );
   }
   return h;
@@ -862,8 +858,9 @@ function citrus(r) {
     const s = M * size;
     layout.citrus.push({ x: x * W, y: y * H, s, kind });
     const svg = citrusSlice(r, kind);
+    // (one piece that drifts and turns at once: .bn-drift in css/backgrounds-scenes.css)
     h += el(
-      'bg-shape bg-float',
+      `bg-shape bn-drift bn-spin${i % 2 ? ' bn-rev' : ''}`,
       {
         left: `${fx(x * W - s / 2)}px`,
         top: `${fx(y * H - s / 2)}px`,
@@ -873,9 +870,11 @@ function citrus(r) {
         '--dy': `${fx(between(r, -4.5, 4.5))}vmin`,
         '--d': `${fx(between(r, 13, 22))}s`,
         '--delay': `${fx(-r() * 20)}s`,
+        '--sd': `${fx(between(r, 70, 150))}s`,
+        '--sdelay': `${fx(-r() * 150)}s`,
       },
-      // (the inner piece turns; a half slice is the top half of a whole one)
-      `<div class="bn-spin${i % 2 ? ' bn-rev' : ''}" style="--sd:${fx(between(r, 70, 150))}s;animation-delay:${fx(-r() * 150)}s">${form === 'half' ? `<div class="bn-half">${svg}</div>` : svg}</div>`
+      // (a half slice is the top half of a whole one)
+      form === 'half' ? `<div class="bn-half">${svg}</div>` : svg
     );
   });
   // mint leaves drifting among them
@@ -884,7 +883,7 @@ function citrus(r) {
     const s = between(r, 7, 11);
     const t0 = r() * 360;
     h += el(
-      'bg-shape bg-float',
+      'bg-shape bn-drift bn-rock',
       {
         left: `${fx(between(r, 4, 90))}%`,
         top: `${fx(between(r, 8, 90))}%`,
@@ -894,28 +893,31 @@ function citrus(r) {
         '--dy': `${fx(between(r, -8, 4))}vmin`,
         '--d': `${fx(between(r, 11, 19))}s`,
         '--delay': `${fx(-r() * 19)}s`,
+        '--r0': deg(t0),
+        '--r1': deg(t0 + between(r, 30, 80)),
+        '--sd': `${fx(between(r, 7, 12))}s`,
       },
-      `<div class="bn-rock" style="--r0:${deg(t0)};--r1:${deg(t0 + between(r, 30, 80))};--sd:${fx(between(r, 7, 12))}s">${MINT}</div>`
+      MINT
     );
   }
-  // bubbles streaming up, wobbling as they go
-  const bubbles = Math.round(26 + (W / M) * 8);
-  for (let i = 0; i < bubbles; i++) {
+  // Bubbles streaming up, wobbling as they go: in twos and threes that rise
+  // together, each little group one moving piece (see bubbleGroups).
+  const bubbles = [];
+  for (let i = Math.round(26 + (W / M) * 8); i > 0; i--) {
     const s = between(r, 0.9, 3.4);
     const d = between(r, 7, 15) * (1 - s * 0.08); // (big bubbles rise faster)
-    h += el(
-      'bn-bubble',
-      {
-        left: `${fx(between(r, 1, 98))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--d': `${fx(d)}s`,
-        '--delay': `${fx(-r() * d)}s`,
-        '--rs': fx(r()),
-      },
-      `<i class="bn-wob" style="--sx:${fx(between(r, 0.6, 2.2))}vmin;--sd:${fx(between(r, 1.1, 2.3))}s;--sdelay:${fx(-r() * 2)}s"></i>`
-    );
+    bubbles.push({
+      s,
+      x: between(r, 1, 98),
+      d,
+      delay: -r() * d,
+      rs: r(),
+      sx: between(r, 0.6, 2.2),
+      sd: between(r, 1.1, 2.3),
+      sdelay: -r() * 2,
+    });
   }
+  h += bubbleGroups(bubbles, 3, 'bn-bubble', (b) => ({ '--d': `${fx(b.d)}s`, '--delay': `${fx(b.delay)}s` }));
   // glints where the light catches
   for (let i = 0; i < 9; i++) {
     const s = between(r, 2.4, 4.6);
@@ -962,24 +964,66 @@ function citrus(r) {
   return h;
 }
 
+/**
+ * Bubbles in little groups: each group is ONE moving piece (it rises,
+ * wobbling) with its bubbles a little apart inside it. Every moving piece
+ * costs the browser a little on each frame it draws, and a piece of its own
+ * for every bubble (two, in fact: one to rise and one inside it to wobble)
+ * made Citrus one of the slowest themes to swipe over; bubbles do rise in
+ * clusters, so it looks the same.
+ * `list`: the bubbles ({ s: size in vmin, x: % across, rs: 0-1, sx, sd,
+ * sdelay: the wobble }), taken `size` at a time: the first of each group
+ * places and times the group (`vars(b)` gives its timing as CSS variables),
+ * the others ride with it, beside and below it.
+ */
+function bubbleGroups(list, size, cls, vars) {
+  let h = '';
+  for (let i = 0; i < list.length; i += size) {
+    const lead = list[i];
+    const dots = list
+      .slice(i, i + size)
+      .map((b, k) => {
+        // (the others: up to 5 vmin to either side of the first, and 3 to 13 vmin below it)
+        const dx = k ? (b.x / 100 - 0.5) * 10 : 0;
+        const dy = k ? 3 + b.rs * 10 : 0;
+        return `<i style="left:${fx(dx - b.s / 2)}vmin;top:${fx(dy - b.s / 2)}vmin;width:${fx(b.s)}vmin;height:${fx(b.s)}vmin"></i>`;
+      })
+      .join('');
+    h += el(
+      cls,
+      {
+        left: `${fx(lead.x)}%`,
+        '--rs': fx(lead.rs),
+        '--sx': `${fx(lead.sx)}vmin`,
+        '--sd': `${fx(lead.sd)}s`,
+        '--sdelay': `${fx(lead.sdelay)}s`,
+        ...vars(lead),
+      },
+      dots
+    );
+  }
+  return h;
+}
+
 /** Win: the drink fizzes over: bubbles rush up, the biggest slices squirt juice, light sparkles everywhere (and everything turns and rises faster). */
 function citrusWin(r, W, H) {
   const M = Math.min(W, H);
   let h = '';
+  // 90 bubbles in 18 rushes of five
+  const fizz = [];
   for (let i = 0; i < 90; i++) {
-    const s = between(r, 1.4, 5.6);
-    h += el(
-      'bn-bubble bn-fizz',
-      {
-        left: `${fx(between(r, 0, 97))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--d': `${fx(between(r, 1, 1.9))}s`,
-        '--t': `${fx(r() * 2.5)}s`,
-      },
-      `<i class="bn-wob" style="--sx:${fx(between(r, 0.5, 1.8))}vmin;--sd:${fx(between(r, 0.3, 0.6))}s;--sdelay:0s"></i>`
-    );
+    fizz.push({
+      s: between(r, 1.4, 5.6),
+      x: between(r, 0, 97),
+      d: between(r, 1, 1.9),
+      t: r() * 2.5,
+      rs: r(),
+      sx: between(r, 0.5, 1.8),
+      sd: between(r, 0.3, 0.6),
+      sdelay: 0,
+    });
   }
+  h += bubbleGroups(fizz, 5, 'bn-bubble bn-fizz', (b) => ({ '--d': `${fx(b.d)}s`, '--t': `${fx(b.t)}s` }));
   // the three biggest slices squirt, one after another: a ring of spray, then drops flying
   const big = [...(layout.citrus || [])].sort((a, b) => b.s - a.s).slice(0, 3);
   big.forEach((sl, bi) => {
@@ -1691,20 +1735,19 @@ function library(r) {
     const a = r() * Math.PI * 2;
     const far = M * between(r, 0.04, 0.46);
     const s = between(r, 0.5, 1.2);
-    h += el(
-      'bg-shape bg-float',
-      {
-        left: `${fx(Math.min(W - 4, Math.max(4, lx + Math.cos(a) * far)))}px`,
-        top: `${fx(sy + Math.sin(a) * far)}px`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--dx': `${fx(between(r, -7, 7))}vmin`,
-        '--dy': `${fx(between(r, -9, 5))}vmin`,
-        '--d': `${fx(between(r, 9, 20))}s`,
-        '--delay': `${fx(-r() * 20)}s`,
-      },
-      `<i class="bn-mote" style="--sd:${fx(between(r, 3, 7))}s;--sdelay:${fx(-r() * 7)}s"></i>`
-    );
+    // (one element that drifts and brightens at once: .bn-mote in css/backgrounds-scenes.css)
+    h += el('bg-shape bn-mote', {
+      left: `${fx(Math.min(W - 4, Math.max(4, lx + Math.cos(a) * far)))}px`,
+      top: `${fx(sy + Math.sin(a) * far)}px`,
+      width: `${fx(s)}vmin`,
+      height: `${fx(s)}vmin`,
+      '--dx': `${fx(between(r, -7, 7))}vmin`,
+      '--dy': `${fx(between(r, -9, 5))}vmin`,
+      '--d': `${fx(between(r, 9, 20))}s`,
+      '--delay': `${fx(-r() * 20)}s`,
+      '--sd': `${fx(between(r, 3, 7))}s`,
+      '--sdelay': `${fx(-r() * 7)}s`,
+    });
   }
   return h;
 }
@@ -2267,26 +2310,58 @@ function glowshrooms(r) {
       '--delay': `${fx(-r() * 6)}s`,
     });
   }
-  // spores lifting off the caps and wandering up into the dark
-  const spores = Math.round(34 + (W / M) * 10);
-  for (let i = 0; i < spores; i++) {
+  // Spores lifting off the caps and wandering up into the dark. A cap's
+  // spores leave it a few at a time, and each little puff is ONE moving
+  // piece with its spores a little apart inside it: every moving piece costs
+  // the browser a little on each frame it draws, and a piece for every spore
+  // (two, in fact: one to rise and one inside it to wobble) made this one of
+  // the slowest themes to swipe over.
+  const byCap = new Map(); // cap -> its spores
+  for (let i = Math.round(34 + (W / M) * 10); i > 0; i--) {
     const c = caps[Math.floor(r() * caps.length)];
     const s = between(r, 0.5, 1.2);
     const d = between(r, 9, 19);
-    h += el(
-      'bn-spore',
-      {
-        left: `${fx(c.x + between(r, -1, 1) * c.R * 0.7)}px`,
-        top: `${fx(c.y - c.R * 0.2)}px`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--dy': `${fx(-between(r, 24, 62))}vmin`,
-        '--d': `${fx(d)}s`,
-        '--delay': `${fx(-r() * d)}s`,
-        '--rs': fx(r()),
-      },
-      `<i class="bn-wob" style="background:radial-gradient(circle, ${GLOW[c.hue].hi}, rgba(${GLOW[c.hue].rgb}, .7) 40%, transparent 72%);--sx:${fx(between(r, 1, 3.4))}vmin;--sd:${fx(between(r, 2.4, 4.6))}s;--sdelay:${fx(-r() * 4)}s"></i>`
-    );
+    const spore = {
+      s,
+      off: between(r, -1, 1) * c.R * 0.7, // (px to the side of the cap's middle)
+      dy: -between(r, 24, 62),
+      d,
+      delay: -r() * d,
+      rs: r(),
+      sx: between(r, 1, 3.4),
+      sd: between(r, 2.4, 4.6),
+      sdelay: -r() * 4,
+    };
+    if (!byCap.has(c)) byCap.set(c, []);
+    byCap.get(c).push(spore);
+  }
+  for (const [c, list] of byCap) {
+    const glow = `radial-gradient(circle, ${GLOW[c.hue].hi}, rgba(${GLOW[c.hue].rgb}, .7) 40%, transparent 72%)`;
+    for (let i = 0; i < list.length; i += 4) {
+      const lead = list[i]; // (places and times the puff; the others ride with it, a little lower)
+      const dots = list
+        .slice(i, i + 4)
+        .map(
+          (sp, k) =>
+            `<i style="left:calc(${fx(sp.off - lead.off)}px - ${fx(sp.s / 2)}vmin);top:calc(${fx(k ? 1.5 + sp.rs * 5 : 0)}vmin - ${fx(sp.s / 2)}vmin);width:${fx(sp.s)}vmin;height:${fx(sp.s)}vmin;background:${glow}"></i>`
+        )
+        .join('');
+      h += el(
+        'bn-spore',
+        {
+          left: `${fx(c.x + lead.off)}px`,
+          top: `${fx(c.y - c.R * 0.2)}px`,
+          '--dy': `${fx(lead.dy)}vmin`,
+          '--d': `${fx(lead.d)}s`,
+          '--delay': `${fx(lead.delay)}s`,
+          '--rs': fx(lead.rs),
+          '--sx': `${fx(lead.sx)}vmin`,
+          '--sd': `${fx(lead.sd)}s`,
+          '--sdelay': `${fx(lead.sdelay)}s`,
+        },
+        dots
+      );
+    }
   }
   return h;
 }
@@ -3572,8 +3647,116 @@ const RAYED = 'M0-10Q.9-.9 10 0Q.9.9 0 10Q-.9.9-10 0Q-.9-.9 0-10Z';
 
 // how long a figure's turn lasts (it's drawn, stays a while, fades, and
 // waits for the others), and how long each of its lines takes to draw
-const STAR_TURN = 44;
-const STAR_LINE = STAR_TURN * 0.025;
+// The figures are drawn on a beat: STAR_LINE seconds a line, STAR_BEATS beats
+// a round (after which each figure's turn comes again). A figure is drawn
+// line by line, stays for STAR_HOLD beats from its start, and fades over
+// STAR_FADE beats.
+const STAR_BEATS = 40;
+const STAR_LINE = 1.1;
+const STAR_TURN = STAR_BEATS * STAR_LINE;
+const STAR_HOLD = 17;
+const STAR_FADE = 4;
+
+/**
+ * Constellations: run the figures (once the background is on the page). Each
+ * figure in its turn is drawn line by line, its stars lighting as the pen
+ * reaches them, holds, and fades.
+ *
+ * This used to be an endless CSS animation on every line and every star (some
+ * 140 of them), each one "running" for the whole round even while it showed
+ * nothing or stood still. Every moving piece costs the browser a little on
+ * each frame it draws, so swiping letters over this theme was the slowest of
+ * all. Now one timer keeps the beat. On each beat, the pieces whose moment it
+ * is are switched on (the class "on": drawn, and staying so) with a short
+ * animation of being drawn, and a figure whose time is up fades as one box
+ * and is switched off again. A handful of pieces move at any time, and all
+ * that starts on a beat starts in the same frame.
+ *
+ * `plans`: for each figure (in the order of the .bn-figure boxes), the beat
+ * of the round at which its turn starts (`t0`), each line's angle, and the
+ * beat of its turn at which each star lights.
+ */
+function runFigures(box, plans) {
+  const figures = [...box.querySelectorAll('.bn-figure')];
+  if (!figures.length || !figures[0].animate) return;
+  const BEAT = STAR_LINE * 1000;
+  const begun = performance.now();
+  // each figure's pieces: [element, the beat of its turn at which it's drawn, its drawing as keyframes]
+  const pieces = figures.map((fig, n) => [
+    ...[...fig.querySelectorAll('.bn-line')].map((line, i) => {
+      const turned = `rotate(${plans[n].angles[i]}deg)`;
+      return [line, i, [{ transform: `${turned} scaleX(0)` }, { transform: `${turned} scaleX(1)` }]];
+    }),
+    ...[...fig.querySelectorAll('.bn-lit')].map((star, i) => [
+      star,
+      plans[n].lit[i],
+      [
+        { transform: 'scale(0.3)', opacity: 0 },
+        { transform: 'scale(1.35)', opacity: 1, offset: 0.34 },
+        { transform: 'scale(1)', opacity: 1 },
+      ],
+    ]),
+  ]);
+  const fades = figures.map(() => null); // a figure's fade, while it's fading
+  /** Put a figure away: its pieces hidden again, its box back to full strength, until its next turn. */
+  const putAway = (n) => {
+    for (const [el] of pieces[n]) el.classList.remove('on');
+    fades[n]?.cancel();
+    fades[n] = null;
+  };
+  /** Start a figure's fade, `into` ms into it (0: from the start). */
+  const fade = (n, into = 0) => {
+    fades[n]?.cancel();
+    fades[n] = figures[n].animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: STAR_FADE * BEAT,
+      delay: -into,
+      fill: 'forwards',
+    });
+  };
+  /** Which beat of its turn figure n is on at beat `beat` of the round (0 to STAR_BEATS - 1). */
+  const turnBeat = (n, beat) => (((beat - plans[n].t0) % STAR_BEATS) + STAR_BEATS) % STAR_BEATS;
+  let last = -1; // the last beat done
+  /** Everything as it should be at this moment, without the drawing-in (at the start, and after time away). */
+  const sync = () => {
+    const at = (performance.now() - begun) / BEAT;
+    last = Math.floor(at);
+    figures.forEach((_, n) => {
+      const b = turnBeat(n, last);
+      putAway(n);
+      if (b >= STAR_HOLD + STAR_FADE) return; // waiting for its turn
+      for (const [el, when] of pieces[n]) if (when <= b) el.classList.add('on');
+      if (b >= STAR_HOLD) fade(n, (b - STAR_HOLD + (at - last)) * BEAT);
+    });
+  };
+  /** One beat on: what's due is drawn in, a figure whose time is up starts to fade, a faded one is put away. */
+  const tick = () => {
+    if (!box.contains(figures[0])) return clearInterval(timer); // the background was drawn again: these are gone
+    if (document.hidden) return; // (nothing is drawn while the game is out of sight: sync() on the way back)
+    const beat = Math.round((performance.now() - begun) / BEAT);
+    if (beat === last) return;
+    if (beat !== last + 1) return sync(); // beats were missed (the timer was held up): catch up
+    last = beat;
+    figures.forEach((_, n) => {
+      const b = turnBeat(n, beat);
+      if (b === STAR_HOLD) fade(n);
+      else if (b === STAR_HOLD + STAR_FADE) putAway(n);
+      else if (b < STAR_HOLD)
+        for (const [el, when, drawing] of pieces[n]) {
+          if (when !== b) continue;
+          el.classList.add('on');
+          el.animate(drawing, { duration: BEAT, easing: 'linear' });
+        }
+    });
+  };
+  sync();
+  const timer = setInterval(tick, BEAT);
+  // back from another app or tab: pick the round up where it has got to
+  const back = () => {
+    if (!box.contains(figures[0])) return document.removeEventListener('visibilitychange', back);
+    if (!document.hidden) sync();
+  };
+  document.addEventListener('visibilitychange', back);
+}
 
 /**
  * Constellations: an old star chart come alive: the Milky Way across a
@@ -3655,6 +3838,7 @@ function constellations(r) {
   const order = FIGURES.map((_, i) => i).sort(() => r() - 0.5);
   const turn = order.map((_, i) => i).sort(() => r() - 0.5); // (which is drawn when)
   const figures = [];
+  const plans = []; // (for runFigures: when each figure's turn starts, and its pieces' order)
   let ghost = '';
   let marks = '';
   let live = '';
@@ -3677,27 +3861,34 @@ function constellations(r) {
         b,
       ];
     });
-    const t0 = (turn[n] / count) * STAR_TURN; // when in the round its turn begins
+    // The figure's own pieces (its lines and its stars' glows) go in a box
+    // round its stars, with room for the glows: the box is what fades when
+    // the figure's time is up.
+    const room = M * 0.04;
+    const bx = Math.min(...stars.map((s) => s[0])) - room;
+    const by = Math.min(...stars.map((s) => s[1])) - room;
+    const bw = Math.max(...stars.map((s) => s[0])) + room - bx;
+    const bh = Math.max(...stars.map((s) => s[1])) + room - by;
     const lines = [];
-    const lit = new Map(); // star -> when the pen first reaches it
+    const angles = [];
+    const lit = new Map(); // star -> the beat at which the pen first reaches it
+    let pieces = '';
     fig.lines.forEach(([i, j], li) => {
       const [x0, y0] = stars[i];
       const [x1, y1] = stars[j];
       const len = Math.hypot(x1 - x0, y1 - y0);
       const ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
-      const at = t0 + li * STAR_LINE;
       lines.push([x0, y0, len, ang]);
-      if (!lit.has(i)) lit.set(i, at);
-      if (!lit.has(j)) lit.set(j, at + STAR_LINE * 0.9);
+      angles.push(fx(ang));
+      if (!lit.has(i)) lit.set(i, li); // where the line starts: as it starts
+      if (!lit.has(j)) lit.set(j, li + 1); // where it ends: as it gets there
       // always there, faintly, as on a printed chart
       ghost += `M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`;
-      live += el('bn-line', {
-        left: `${fx(x0)}px`,
-        top: `${fx(y0)}px`,
+      pieces += el('bn-line', {
+        left: `${fx(x0 - bx)}px`,
+        top: `${fx(y0 - by)}px`,
         width: `${fx(len)}px`,
         '--a': `${fx(ang)}deg`,
-        '--d': `${STAR_TURN}s`,
-        '--delay': `${fx(at - STAR_TURN)}s`,
       });
     });
     stars.forEach(([x, y, b], i) => {
@@ -3709,14 +3900,22 @@ function constellations(r) {
         `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad)}" style="fill:#fff"/>` +
         `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad * 2.1)}" style="fill:none;stroke:${gold};stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, M * 0.0016))}"/>`;
       const g = M * (0.016 + b * 0.006);
-      live += el('bn-lit', {
-        left: `${fx(x - g)}px`,
-        top: `${fx(y - g)}px`,
+      pieces += el('bn-lit', {
+        left: `${fx(x - g - bx)}px`,
+        top: `${fx(y - g - by)}px`,
         width: `${fx(g * 2)}px`,
         height: `${fx(g * 2)}px`,
-        '--d': `${STAR_TURN}s`,
-        '--delay': `${fx((lit.get(i) ?? t0) - STAR_TURN)}s`,
       });
+    });
+    live += el(
+      'bn-figure',
+      { left: `${fx(bx)}px`, top: `${fx(by)}px`, width: `${fx(bw)}px`, height: `${fx(bh)}px` },
+      pieces
+    );
+    plans.push({
+      t0: Math.round((turn[n] / count) * STAR_BEATS), // when in the round its turn begins
+      angles,
+      lit: stars.map((_, i) => lit.get(i) ?? 0),
     });
     figures.push({ stars, lines });
   }
@@ -3815,7 +4014,8 @@ function constellations(r) {
     },
     '<svg viewBox="0 0 100 10" preserveAspectRatio="none"><defs><linearGradient id="bn-tail"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#cfe0ff" stop-opacity=".8"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient></defs><path d="M2 5C10 1 60 3.6 100 5C60 6.4 10 9 2 5Z" style="fill:url(#bn-tail)"/><circle cx="4" cy="5" r="3.2" style="fill:#fff"/></svg>'
   );
-  return h;
+  // (the figures are drawn by script once the page has them: runFigures)
+  return { html: h, after: (box) => runFigures(box, plans) };
 }
 
 /** Win: every figure blazes at once and meteors rain across the chart (and the figures are drawn faster). */

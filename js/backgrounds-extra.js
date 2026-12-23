@@ -27,9 +27,11 @@ const between = (r, a, b) => a + r() * (b - a); // a random number from a to b
 const deg = (d) => `${fx(d)}deg`; // degrees for a CSS transform
 
 /**
- * Something drifting across the screen: the outer element travels from --y0 to
- * --y1 (falling or rising) while the inner one sways and turns. --rs is where
- * it rests when motion is reduced.
+ * Something drifting across the screen: it travels from --y0 to --y1 (falling
+ * or rising) while it sways and turns (`inner`: bx-sway, or bx-tumble for
+ * something that flips over as it goes). One element, two animations (see
+ * .bx-fall in css/backgrounds-extra.css). --rs is where it rests when motion
+ * is reduced.
  */
 function drifter(
   r,
@@ -39,28 +41,23 @@ function drifter(
   const r0 = turn[0];
   const r1 = turn[1];
   return el(
-    'bx-fall',
+    `bx-fall ${inner}`,
     {
       left: `${fx(x)}%`,
       width: `${fx(size)}vmin`,
       height: `${fx(size)}vmin`,
-      ...(op < 1 && { opacity: fx(op) }), // depth: the outer element only moves, so this sticks
+      ...(op < 1 && { opacity: fx(op) }), // depth: nothing here animates opacity, so this sticks
       '--y0': y0,
       '--y1': y1,
       '--rs': fx(r()),
       ...timing(r, fall[0], fall[1]),
+      '--sx': `${fx(swayX)}vmin`,
+      '--r0': deg(r0),
+      '--r1': deg(r1),
+      '--sd': `${fx(between(r, sway[0], sway[1]))}s`,
+      '--sdelay': `${fx(-r() * sway[1])}s`,
     },
-    el(
-      inner,
-      {
-        '--sx': `${fx(swayX)}vmin`,
-        '--r0': deg(r0),
-        '--r1': deg(r1),
-        '--sd': `${fx(between(r, sway[0], sway[1]))}s`,
-        '--sdelay': `${fx(-r() * sway[1])}s`,
-      },
-      svg
-    )
+    svg
   );
 }
 
@@ -1187,18 +1184,25 @@ export const EXTRA_DESIGNS = {
       { height: '16%' },
       `<svg viewBox="0 0 1000 160" preserveAspectRatio="none"><path d="M0 40C120 20 220 48 340 32S560 14 700 34 900 22 1000 30V160H0Z" style="fill:#000;fill-opacity:.25"/></svg>`
     );
+    // Glints on the water below, coming and going three at a time: each
+    // three is one piece that fades in and out with its glints drawn inside
+    // it (fewer moving pieces for the browser to look at on every frame).
+    const glints = [];
     for (let i = 0; i < 14; i++) {
-      h += el('bg-shape bg-pulse', {
-        left: `${fx(r() * 92)}%`,
-        top: `${fx(between(r, 88, 98))}%`,
-        width: `${fx(between(r, 5, 14))}vmin`,
-        height: '0.4vmin',
-        'border-radius': '1vmin',
-        background: 'var(--accent-2)',
-        '--o': fx(between(r, 0.25, 0.5)),
-        '--rs': fx(r()),
-        ...timing(r, 3, 6),
+      glints.push({
+        line: `<i style="left:${fx(r() * 92)}%;top:${fx(between(r, 88, 98))}%;width:${fx(between(r, 5, 14))}vmin"></i>`,
+        vars: { '--o': fx(between(r, 0.25, 0.5)), '--rs': fx(r()), ...timing(r, 3, 6) },
       });
+    }
+    for (let i = 0; i < glints.length; i += 3) {
+      h += el(
+        'bg-pulse bx-lglints',
+        glints[i].vars,
+        glints
+          .slice(i, i + 3)
+          .map((g) => g.line)
+          .join('')
+      );
     }
     for (let i = 0; i < 18; i++) {
       const near = r();
@@ -1217,7 +1221,8 @@ export const EXTRA_DESIGNS = {
           op: 0.5 + near * 0.5, // far lanterns are dimmer
         },
         el(
-          'bx-lamp',
+          // (the far lanterns don't flicker: they're small and dim, and it didn't show)
+          near < 0.45 ? 'bx-lamp bx-steady' : 'bx-lamp',
           {
             '--d': `${fx(between(r, 1.6, 3))}s`,
             '--delay': `${fx(-r() * 3)}s`,
@@ -2198,21 +2203,28 @@ export const EXTRA_DESIGNS = {
         trees +
         `<path d="M0 ${fx(horizon)}H${fx(W)}" style="stroke:#9fb894;stroke-opacity:.25;stroke-width:1.5"/>`
     );
-    // light glinting on the water
+    // Light glinting on the water: fourteen glints, coming and going three
+    // at a time (each three is one piece that fades in and out, with its
+    // glints drawn inside it: fewer moving pieces for the browser to look at
+    // on every frame, and on the water it looks the same).
+    const glints = [];
     for (let i = 0; i < 14; i++) {
       const y = horizon + Math.pow(r(), 1.5) * (H - horizon) * 0.9 + 6;
       const w = between(r, 3, 12) * (1 + (y - horizon) / (H - horizon));
-      h += el('bg-pulse', {
-        left: `${fx(r() * 95)}%`,
-        top: `${fx(y)}px`,
-        width: `${fx(w)}vmin`,
-        height: '2px',
-        'border-radius': '1px',
-        background: '#cfe2b8',
-        '--o': 0.35,
-        '--rs': fx(r()),
-        ...timing(r, 4, 8),
+      glints.push({
+        line: `<i style="left:${fx(r() * 95)}%;top:${fx(y)}px;width:${fx(w)}vmin"></i>`,
+        vars: { '--o': 0.35, '--rs': fx(r()), ...timing(r, 4, 8) },
       });
+    }
+    for (let i = 0; i < glints.length; i += 3) {
+      h += el(
+        'bg-pulse bx-glints',
+        glints[i].vars,
+        glints
+          .slice(i, i + 3)
+          .map((g) => g.line)
+          .join('')
+      );
     }
     // mist drifting low over the water
     for (let i = 0; i < 4; i++) {
@@ -2259,7 +2271,8 @@ export const EXTRA_DESIGNS = {
         bloom = `<g transform="translate(${fx(between(r, -10, 10))} -2)">${bloom}<circle r="3.5" cy="-4" style="fill:#ffd84a"/></g>`;
       }
       h += el(
-        'bg-shape bg-float',
+        // (the far pads lie still: they're small, and bobbed by a pixel or two, too little to see)
+        p.t < 0.5 ? 'bg-shape' : 'bg-shape bg-float',
         {
           left: `${fx(p.x - w / 2)}px`,
           top: `${fx(p.y - w * 0.4)}px`,

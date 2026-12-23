@@ -75,6 +75,7 @@ goes away.
 
 - 66 themes: 18 each of light, semi-dark and dark, and 12 special, each with its own
   animated background and win effect (`js/themes.js`, `js/backgrounds*.js`).
+  A new background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
   (`css/themes-special.css`). Free: High contrast, Monochrome, Color-safe

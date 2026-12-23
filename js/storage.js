@@ -28,6 +28,18 @@ export const Store = {
       return fallback;
     }
   },
+  /**
+   * A saved value just as it's stored: its JSON text (null if there's none,
+   * or storage is blocked). For passing big values on without reading them
+   * into objects first (Backup.text in js/progress.js).
+   */
+  raw(key) {
+    try {
+      return localStorage.getItem(PREFIX + key);
+    } catch {
+      return null;
+    }
+  },
   /** Save `value` (anything JSON can hold) under `key`. Quietly does nothing if storage is full or blocked. */
   set(key, value) {
     try {

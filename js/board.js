@@ -4,6 +4,26 @@
 // both word indexes in `words`. Empty grid positions are drawn as invisible
 // "void" divs so the CSS grid keeps its shape.
 
+/**
+ * Play a CSS animation class (`cls`) on some squares, from its start; the
+ * classes in `others` come off first (another animation may still be on the
+ * square). A class that's already on a square, because its animation ran
+ * before, only plays again if it's taken off, the browser takes note of that,
+ * and it's put back. Making the browser take note (a "reflow", asked for by
+ * reading offsetWidth) is slow, so it happens once for the whole group and
+ * only when a square needs it. It used to happen for every square: a nine
+ * letter word cost nine of them, a pause that a slow phone showed.
+ */
+function replay(els, cls, others = []) {
+  let again = false;
+  for (const el of els) {
+    if (el.classList.contains(cls)) again = true;
+    el.classList.remove(cls, ...others);
+  }
+  if (again) void els[0].offsetWidth;
+  for (const el of els) el.classList.add(cls);
+}
+
 export class Board {
   /** `el`: the #board grid; `area`: the space it has (it's sized to fit, again whenever that changes). */
   constructor(el, area) {
@@ -71,10 +91,15 @@ export class Board {
     this.el.style.setProperty('--gap', Math.max(2, Math.round(size * 0.12)) + 'px');
   }
 
-  /** Show one cell. `how` is 'word' (found) or 'hint'. */
-  show(key, how = 'word', delay = 0, animate = true) {
+  /**
+   * Put a cell's letter in it, as a found word's ('word') or a hint's
+   * ('hint': outlined, unless a word already filled it). Returns the cell's
+   * element if its "pop" animation should play (a square shown for the first
+   * time, or a found word's), else null. The callers start the animation.
+   */
+  fill(key, how) {
     const cell = this.cells.get(key);
-    if (!cell) return;
+    if (!cell) return null;
     const wasShown = cell.shown;
     cell.shown = true;
     cell.el.textContent = cell.ch;
@@ -84,13 +109,18 @@ export class Board {
     } else if (!cell.el.classList.contains('filled')) {
       cell.el.classList.add('hinted');
     }
-    if (animate && (!wasShown || how === 'word')) {
-      cell.el.style.animationDelay = delay + 'ms';
-      // remove + reflow + add restarts the CSS animation if it already ran
-      cell.el.classList.remove('pop');
-      void cell.el.offsetWidth;
-      cell.el.classList.add('pop');
-    }
+    return !wasShown || how === 'word' ? cell.el : null;
+  }
+
+  /**
+   * Show one cell. `how` is 'word' (found) or 'hint'; its letter pops in
+   * after `delay` ms, or just appears if `animate` is false.
+   */
+  show(key, how = 'word', delay = 0, animate = true) {
+    const el = this.fill(key, how);
+    if (!el || !animate) return;
+    el.style.animationDelay = delay + 'ms';
+    replay([el], 'pop', ['flash']);
   }
 
   /** Put a light bulb on the first square of each of these words (and nowhere else). */
@@ -110,13 +140,18 @@ export class Board {
 
   /** Show word `wi`'s letters, one after another (45 ms apart) when animated. */
   showWord(wi, animate = true) {
+    const pops = []; // the squares to animate, started together (see replay)
     Board.cellsOf(this.level.words[wi]).forEach((key, i) => {
       // Which word found the square first (0-7, going round): the Prism theme
       // gives each word its own colour with it (css/themes-special.css).
       const el = this.cells.get(key)?.el;
       if (el && !el.dataset.w) el.dataset.w = wi % 8;
-      this.show(key, 'word', i * 45, animate);
+      if (!this.fill(key, 'word') || !animate) return;
+      el.style.animationDelay = i * 45 + 'ms';
+      pops.push(el);
     });
+    // (a square that wiggled earlier still has "flash" on it, which would keep "pop" from playing)
+    if (pops.length) replay(pops, 'pop', ['flash']);
   }
 
   /** Show every word at once (solutions page). */
@@ -136,15 +171,11 @@ export class Board {
     }
   }
 
-  /** Wiggle a word that was already found (player swiped it again). */
+  /** Wiggle a word that was already found (player swiped it again), 40 ms a letter. */
   flashWord(wi) {
-    Board.cellsOf(this.level.words[wi]).forEach((key, i) => {
-      const el = this.cells.get(key).el;
-      el.classList.remove('flash', 'pop');
-      void el.offsetWidth;
-      el.style.animationDelay = i * 40 + 'ms';
-      el.classList.add('flash');
-    });
+    const els = Board.cellsOf(this.level.words[wi]).map((key) => this.cells.get(key).el);
+    els.forEach((el, i) => (el.style.animationDelay = i * 40 + 'ms'));
+    replay(els, 'flash', ['pop']);
   }
 
   /** Indexes of the words that run through a cell. */
