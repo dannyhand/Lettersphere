@@ -1317,8 +1317,13 @@ svg {
   padding: 7px 4px;
   border-top: 1px solid var(--surface-2);
 }
+/* The name gets whatever width the other columns leave, and is cut short
+   with "…" where that isn't enough: asking for the whole width while allowing
+   none is how a table cell is made to do that. So a long name (or a longer
+   language's headings) can't push the table wider than its card. */
 .score-table td.name {
-  max-width: 110px;
+  width: 100%;
+  max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5576,8 +5581,16 @@ body.help-new .stat-help svg {
   .score-table th {
     padding-inline: 2px;
   }
-  .score-table td.name {
-    max-width: 64px;
+}
+/* (a language with longer headings than English: the tighter leaderboard on
+   every phone, or the headings leave too little room for the names) */
+@media (max-width: 440px) {
+  :root:not(:lang(en)) .score-table th {
+    font-size: 9.5px;
+    letter-spacing: 0;
+  }
+  :root:not(:lang(en)) .score-table :is(td, th) {
+    padding-inline: 2px;
   }
 }
 @media (max-width: 330px) {

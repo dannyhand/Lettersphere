@@ -295,9 +295,16 @@ with them locks again.
 - **Player ID:** a random 10-digit number made once per device, at the bottom
   of Options. Typing another device's ID there uses the same player on both.
 - **Win card:** Next level, Retry, View (look at the solved crossword), Share
-  and Main menu. **Share** makes a line like "Lettersphere #212 · ★11 · 1:43".
+  and Main menu. **Share** makes a line like "Lettersphere #212 · ★11 · 1:43"
+  (with the player's Star Rank at the end, once they have one).
 - **Stats:** totals across all play, **42 achievements** (`js/achievements.js`,
   just for show), and **Global Stats** for everyone playing.
+- **Star Ranks** (`js/ranks.js`): 13 ranks for total stars, from Spark at 50 to
+  Universe at 20,000. A rank is a badge beside the player's name on the
+  leaderboards, a seal on the win card, and a look for the menu's star pill.
+  The menu's rank pill opens **Your Sky** (`js/sky.js`), where the stars draw a
+  constellation line by line on the way to the next rank. Earned by playing
+  only, kept through Reset, and it changes no score.
 - **Dictionary** page: look up any word, or list the words found so far.
 - **`/solutions/`:** every level shown solved, and a ranking of answer words by
   how many puzzles use them. Not linked from the game.
@@ -470,6 +477,7 @@ sw.js                   service worker: the offline copy of the website
 css/
   style.css             the game's own styling; colours come from CSS variables
   themes-special.css    how the Special themes draw the squares and the wheel
+  ranks.css             Star Ranks: badges, seals, the menu's pills, the sky page
   backgrounds*.css      the theme backgrounds' animations (one file per js/backgrounds*.js)
   fonts/                Golden Letters' lettering (26 capitals of Zen Tokyo Zoo) and its licence
 js/
@@ -478,6 +486,8 @@ js/
   board.js              the crossword grid
   wheel.js              the circle of letters and swiping
   trails.js             Swipe Trails: what a swipe leaves on the wheel, a look for each family of themes
+  ranks.js              Star Ranks: the 13 ranks, their badges and constellations, what's saved
+  sky.js                the Your Sky page
   config.js             every number of the game: levels, stars, prices, feature switches
   levels.js             loads data/levels/
   daily.js              the Daily Puzzle and its streaks

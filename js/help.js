@@ -8,6 +8,7 @@
 
 import { CONFIG } from './config.js';
 import { PERKS } from './unlocks.js';
+import { Ranks, RANKS } from './ranks.js';
 import { tr, num } from './i18n.js';
 import { Purchases } from './purchases.js';
 import { GameSaves } from './game-saves.js';
@@ -111,6 +112,13 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       tr('help.stars.2', { n: C.STARS.HINT_PENALTY }),
       tr('help.stars.3'),
       tr('help.stars.pacer', { perk: PERKS.bestTimePacer.name }),
+      tr('help.stars.ranks', {
+        n: RANKS.length,
+        first: Ranks.name(0),
+        from: num(RANKS[0].stars),
+        last: Ranks.name(RANKS.length - 1),
+        to: num(RANKS[RANKS.length - 1].stars),
+      }),
     ]),
 
     free: list([

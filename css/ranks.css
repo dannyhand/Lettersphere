@@ -1,0 +1,525 @@
+/* Star Ranks (js/ranks.js) and the sky page (js/sky.js): badges and seals,
+   the menu's rank pill and the star pill's looks, the win card's seal, the
+   card for a rank reached away from a level, and the constellations. */
+
+/* ---------- badges and seals ---------- */
+/* One drawing for both (Ranks.badge): a disc with the rank's picture on it; a
+   seal has a wavy edge round it. Its colours come from what it's made of:
+   edge, face (the disc), ring (the line near the disc's rim), ink (the picture). */
+.rank-art {
+  --m-edge: #9c2b25;
+  --m-face: #c8423b;
+  --m-ring: #8f241f;
+  --m-ink: #ffe3da;
+  display: block;
+  flex: none;
+  stroke: none; /* (the game's icons are line drawings by default: these are filled shapes) */
+}
+.rank-art .e {
+  fill: var(--m-edge);
+}
+.rank-art .d {
+  fill: var(--m-face);
+}
+.rank-art .r {
+  fill: none;
+  stroke: var(--m-ring);
+  stroke-width: 0.7;
+}
+.rank-art .g .f {
+  fill: var(--m-ink);
+}
+.rank-art .g .c {
+  fill: var(--m-face); /* (cut out of the picture: the disc shows through) */
+}
+.rank-art .g .s {
+  fill: none;
+  stroke: var(--m-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mat-bronze {
+  --m-edge: #a86a38;
+  --m-face: #d39a62;
+  --m-ring: #95592a;
+  --m-ink: #4a2608;
+}
+.mat-silver {
+  --m-edge: #98a3b5;
+  --m-face: #d5dbe6;
+  --m-ring: #8792a6;
+  --m-ink: #2f3a4d;
+}
+.mat-gold {
+  --m-edge: #d29a17;
+  --m-face: #f6cb4c;
+  --m-ring: #b9820b;
+  --m-ink: #5c3b00;
+}
+.mat-crystal {
+  --m-edge: #57b9d8;
+  --m-face: #b8f1ff;
+  --m-ring: #3f9fc4;
+  --m-ink: #173f6b;
+}
+/* Monochrome and Newspaper are black, white and grey: so are their badges
+   (they still differ by picture and by how light they are). Night Red is red
+   on black for dim light: every badge is the same dark red, told apart by
+   its picture. */
+:root:is([data-theme='mono'], [data-theme='newspaper']) .rank-art {
+  filter: grayscale(1);
+}
+:root[data-theme='night-red'] .rank-art {
+  --m-edge: color-mix(in srgb, var(--accent) 45%, #000);
+  --m-face: color-mix(in srgb, var(--accent) 22%, #000);
+  --m-ring: var(--accent);
+  --m-ink: var(--text);
+}
+/* beside a name on a leaderboard */
+.rank-badge.in-row {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+
+/* ---------- the menu ---------- */
+/* the rank pill, beside Stars and Tokens: badge and rank name (before the
+   first rank, a small constellation and "Sky") */
+.rank-pill {
+  padding-left: 8px;
+}
+/* (where the name would push it onto a second line: the badge alone, js/app.js fitRankPill) */
+.rank-pill.compact {
+  padding: 6px 7px;
+}
+.menu-pills.tight {
+  gap: 6px;
+}
+.rank-pill.compact b {
+  display: none;
+}
+.rank-pill-art {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+.rank-pill-art svg {
+  width: 24px;
+  height: 24px;
+}
+/* (no rank yet: three stars joined by lines, in the star pill's colour) */
+.rank-pill-art .sky-icon {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.rank-pill-art .sky-icon circle {
+  fill: var(--accent-2);
+  stroke: none;
+}
+
+/* The star pill's look grows with the rank's material (data-mat, set by
+   js/app.js renderMenu): a ring; then the star breathes; then sparkles; a
+   glow; and at the top a comet circling the pill. All in the theme's own star
+   colour, moved by transform and opacity only. With Reduce motion they hold
+   still (the comet isn't shown). */
+#menu-stars {
+  position: relative;
+}
+#menu-stars[data-mat] {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--accent-2) 45%, transparent),
+    var(--shadow-sm);
+}
+#menu-stars:is([data-mat='bronze'], [data-mat='silver'], [data-mat='gold'], [data-mat='crystal']) > svg {
+  animation: pill-breathe 3.2s ease-in-out infinite;
+}
+@keyframes pill-breathe {
+  50% {
+    transform: scale(1.16);
+  }
+}
+/* two sparkles, at the pill's top right and bottom left, twinkling in turn */
+#menu-stars:is([data-mat='silver'], [data-mat='gold'], [data-mat='crystal'])::before,
+#menu-stars:is([data-mat='silver'], [data-mat='gold'], [data-mat='crystal'])::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background: var(--accent-2);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0.85;
+  pointer-events: none;
+  animation: pill-twinkle 3.4s ease-in-out infinite;
+}
+#menu-stars::before {
+  top: -4px;
+  right: 6px;
+}
+#menu-stars::after {
+  bottom: -4px;
+  left: 10px;
+}
+#menu-stars:is([data-mat='silver'], [data-mat='gold'], [data-mat='crystal'])::after {
+  animation-delay: -1.7s; /* (half a turn after the other one) */
+}
+@keyframes pill-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1) rotate(45deg);
+  }
+}
+#menu-stars:is([data-mat='gold'], [data-mat='crystal']) {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--accent-2) 75%, transparent),
+    0 0 12px color-mix(in srgb, var(--accent-2) 45%, transparent),
+    var(--shadow-sm);
+}
+/* The comet: the span swings left and right and the dot inside it up and
+   down, a quarter of a turn apart, which together make a circle squashed to
+   the pill's shape. --orbit: half the pill's width and a little more (set
+   with data-mat, as the pill's width depends on the number in it). */
+.pill-orbit {
+  display: none;
+}
+#menu-stars[data-mat='crystal'] .pill-orbit {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: pill-orbit-x 5s ease-in-out infinite alternate;
+}
+#menu-stars[data-mat='crystal'] .pill-orbit i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--accent-2) 80%, transparent);
+  animation: pill-orbit-y 5s ease-in-out -2.5s infinite alternate;
+}
+@keyframes pill-orbit-x {
+  from {
+    transform: translateX(calc(var(--orbit, 50px) * -1));
+  }
+  to {
+    transform: translateX(var(--orbit, 50px));
+  }
+}
+@keyframes pill-orbit-y {
+  from {
+    transform: translateY(-23px);
+  }
+  to {
+    transform: translateY(23px);
+  }
+}
+:root.reduce-motion #menu-stars .pill-orbit {
+  display: none;
+}
+
+/* ---------- the win card's seal ---------- */
+/* in the card's top corner, at a tilt; it lands like a stamp once the card
+   is up (js/app.js showWin adds .stamp, and .fresh for a rank just earned).
+   The title makes room for it: a little space each side (both, so it stays
+   in the middle), and smaller letters on a narrow phone, where the title is
+   nearly as wide as the card. */
+.win-card {
+  position: relative;
+}
+.win-card.has-seal h2 {
+  padding-inline: 30px;
+  font-size: clamp(17px, 6.4vw, 26px);
+}
+@media (max-width: 330px) {
+  .win-card.has-seal h2 {
+    padding-inline: 25px;
+  }
+  .win-card .win-seal {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 270px) {
+  /* (the narrowest windows: a long title goes onto two lines here, clear of the seal) */
+  .win-card.has-seal h2 {
+    padding-inline: 32px;
+  }
+}
+.win-seal {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 2px 3px rgba(var(--shadow-color), 0.35));
+}
+.win-seal svg {
+  width: 100%;
+  height: 100%;
+}
+.win-seal.stamp {
+  animation: seal-stamp 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 0.9s both;
+}
+.win-seal.stamp.fresh {
+  animation-duration: 0.8s;
+}
+@keyframes seal-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(2.4);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(14deg) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(12deg) scale(1);
+  }
+}
+
+/* ---------- a rank reached away from a level ---------- */
+.rank-card {
+  align-items: center;
+}
+.rank-card-seal {
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 3px 5px rgba(var(--shadow-color), 0.35));
+  animation: seal-arrive 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s both;
+}
+.rank-card-seal svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes seal-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-30deg);
+  }
+}
+.rank-card-new {
+  margin: 0;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--accent-2) 70%, var(--text));
+}
+.rank-card h2 {
+  margin: -8px 0 0;
+  font-size: 28px;
+}
+.rank-card p {
+  margin: 0;
+}
+.rank-card .btn-pair {
+  width: 100%;
+}
+/* a short window (a phone on its side): a smaller seal, so the whole card shows */
+@media (max-height: 480px) {
+  .rank-card {
+    gap: 8px;
+  }
+  .rank-card-seal {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+/* ---------- the sky page ---------- */
+/* the rank so far: seal, name, stars, and the way to the next rank */
+.sky-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 10px;
+  align-items: center;
+}
+.sky-head .rank-seal,
+.sky-head .sky-none {
+  width: 64px;
+  height: 64px;
+}
+.sky-head .sky-none {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 2.5 3;
+}
+.sky-head b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.sky-head small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.sky-bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.sky-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-2);
+}
+.sky-intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+/* A piece of night sky, the same in every theme (it's the night): the big
+   picture being drawn, and each tile of the grid. */
+.sky-panel {
+  --sky-1: #0a1030;
+  --sky-2: #1c1650;
+  --sky-line: #a9c4ff;
+  --sky-star: #fff6d8;
+  --sky-dim: rgba(255, 255, 255, 0.36);
+  --sky-text: #eef1ff;
+  --sky-soft: #a9b3d9;
+  background: linear-gradient(var(--sky-1), var(--sky-2));
+  color: var(--sky-text);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+/* (themes that are all one ink, or dim red for the dark: the sky in their own colours) */
+:root:is([data-theme='mono'], [data-theme='newspaper'], [data-theme='contrast'], [data-theme='night-red'])
+  .sky-panel {
+  --sky-1: var(--surface);
+  --sky-2: var(--surface);
+  --sky-line: var(--text);
+  --sky-star: var(--text);
+  --sky-dim: color-mix(in srgb, var(--text) 35%, transparent);
+  --sky-text: var(--text);
+  --sky-soft: var(--muted);
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+.sky-panel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke: none;
+}
+.sky-panel line {
+  stroke: var(--sky-line);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.sky-panel circle {
+  fill: var(--sky-dim);
+}
+.sky-panel circle.lit {
+  fill: var(--sky-star);
+}
+/* a line earned since the page was last open draws itself, one after another
+   (--i: its turn); its dash is its whole length, slid into place */
+.sky-panel line.new {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sky-draw 0.7s ease-out calc(0.5s + var(--i, 0) * 0.45s) forwards;
+}
+@keyframes sky-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+:root.reduce-motion .sky-panel line.new {
+  stroke-dashoffset: 0;
+}
+/* a few of the big picture's stars twinkle */
+.sky-hero circle.twinkle {
+  animation: sky-twinkle 3.6s ease-in-out calc(var(--i, 0) * -0.9s) infinite;
+}
+@keyframes sky-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* the picture being drawn: as big as fits, with its name and what's next under it */
+.sky-hero {
+  align-self: center;
+  width: min(100%, 420px, 58vh);
+  min-width: min(100%, 200px);
+  padding: 6px 12px 14px;
+  text-align: center;
+}
+.sky-hero b {
+  display: block;
+  font-size: 20px;
+}
+.sky-hero small {
+  display: block;
+  margin-top: 2px;
+  color: var(--sky-soft);
+  font-size: 14px;
+}
+/* every picture, in rank order: finished ones with their date, the rest with the stars they need */
+.sky-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 10px;
+}
+.sky-tile {
+  padding: 2px 6px 8px;
+  text-align: center;
+  min-width: 0;
+}
+.sky-tile.current {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 1px;
+}
+.sky-tile b {
+  display: block;
+  font-size: 13px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.sky-tile small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 2px;
+  color: var(--sky-soft);
+  font-size: 12px;
+}
+.sky-tile small svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke: none;
+}
+.sky-tile .rank-badge {
+  width: 18px;
+  height: 18px;
+  margin: -12px auto 2px;
+  position: relative;
+}
