@@ -824,6 +824,14 @@ function stopWin() {
  * back, as envelope() says.
  */
 function playWin(box, spec) {
+  // A design made ahead for another theme (Background.prepare) may have left
+  // its own measurements where this theme's win looks for them (the designs
+  // share a few). It's put aside, and this theme's design is run again for
+  // its measurements. (Rare: a level replayed after its Level Complete card.)
+  if (prepared && prepared.themeId !== box.dataset.bg) {
+    prepared = null;
+    DESIGNS[box.dataset.bg]?.(seeded(SEEDS[box.dataset.bg] || 1));
+  }
   const W = box.clientWidth;
   const H = box.clientHeight;
   let layer = null;
@@ -921,8 +929,54 @@ window.addEventListener('resize', () => {
   }, 250);
 });
 
+// A design made ahead of time (Background.prepare), waiting to be shown:
+// { themeId, w, h (the window it was made for), out (what the design returned) }.
+let prepared = null;
+// A background that's about to go on the page (Background.render puts it
+// there after the next frame): { themeId, frame, wait }, or null.
+let pendingDraw = null;
+
+/** Forget a background that was about to be drawn (another one is wanted, or none). */
+function cancelDraw() {
+  if (!pendingDraw) return;
+  cancelAnimationFrame(pendingDraw.frame);
+  clearTimeout(pendingDraw.wait);
+  pendingDraw = null;
+}
+
+/**
+ * Put a theme's design on the page: the one made ahead of time if there is
+ * one for this size of window, else made now. A design returns its HTML, or
+ * { html, after, paint } when it also needs to start script animations once
+ * its elements exist (after), or to draw into canvases (paint, which runs
+ * even with motion reduced). The new art fades in (it arrives a frame or two
+ * after the rest of the screen: see render).
+ */
+function put(box, themeId) {
+  box.dataset.bg = themeId;
+  drawnAt = [window.innerWidth, window.innerHeight];
+  const ready =
+    prepared?.themeId === themeId && prepared.w === window.innerWidth && prepared.h === window.innerHeight;
+  const out = ready ? prepared.out : DESIGNS[themeId](seeded(SEEDS[themeId] || 1));
+  prepared = null;
+  box.innerHTML = typeof out === 'string' ? out : out.html;
+  if (out.paint) out.paint(box);
+  if (out.after && !Motion.reduced) out.after(box);
+  if (!Motion.reduced && box.animate) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+}
+
 export const Background = {
-  /** Draw the background for a theme (or clear it). */
+  /**
+   * Draw the background for a theme (or clear it).
+   *
+   * The old art goes at once; the new art goes on the page after the next
+   * frame, not inside the tap that asked for it. Making a background and
+   * having the browser lay it out is the slowest thing the game does (a
+   * quarter of a second on a slow phone for the busiest themes), and with
+   * Theme Shuffle it happens every other level: the new level now shows
+   * straight away, and its art fades in a moment later. (The second timer
+   * is for a page that isn't drawing frames: a hidden tab.)
+   */
   render(themeId, enabled) {
     const box = document.getElementById('bg');
     if (!box) return;
@@ -930,22 +984,50 @@ export const Background = {
     const on = enabled && design && !NONE.has(themeId);
     document.body.classList.toggle('bg-on', !!on);
     if (!on) {
+      cancelDraw();
       stopWin();
       box.innerHTML = '';
       box.removeAttribute('data-bg');
       return;
     }
-    if (box.dataset.bg === themeId) return; // already showing
+    if (box.dataset.bg === themeId || pendingDraw?.themeId === themeId) return; // already showing, or about to
+    cancelDraw();
     stopWin();
-    box.dataset.bg = themeId;
-    drawnAt = [window.innerWidth, window.innerHeight];
-    // a design returns its HTML, or { html, after, paint } when it also needs
-    // to start script animations once its elements exist (after), or to draw
-    // into canvases (paint, which runs even with motion reduced)
-    const out = design(seeded(SEEDS[themeId] || 1));
-    box.innerHTML = typeof out === 'string' ? out : out.html;
-    if (out.paint) out.paint(box);
-    if (out.after && !Motion.reduced) out.after(box);
+    box.innerHTML = '';
+    box.removeAttribute('data-bg');
+    const draw = { themeId };
+    const go = () => {
+      if (pendingDraw !== draw) return; // another theme was asked for meanwhile
+      cancelDraw();
+      put(box, themeId);
+    };
+    draw.frame = requestAnimationFrame(() => {
+      clearTimeout(draw.wait);
+      draw.wait = setTimeout(go, 0);
+    });
+    draw.wait = setTimeout(go, 250);
+    pendingDraw = draw;
+  },
+
+  /**
+   * Make a theme's design now, to show later: render() then only has to put
+   * it on the page. For when the next theme is known ahead (Theme Shuffle's
+   * theme for the next level, worked out while the Level Complete card is
+   * up). Kept until it's shown, or another is prepared; a window that has
+   * changed size since doesn't use it.
+   */
+  prepare(themeId) {
+    const design = DESIGNS[themeId];
+    if (!design || NONE.has(themeId)) return;
+    const box = document.getElementById('bg');
+    if (box?.dataset.bg === themeId || pendingDraw?.themeId === themeId || prepared?.themeId === themeId)
+      return;
+    prepared = {
+      themeId,
+      w: window.innerWidth,
+      h: window.innerHeight,
+      out: design(seeded(SEEDS[themeId] || 1)),
+    };
   },
 
   /**
@@ -959,7 +1041,13 @@ export const Background = {
   celebrate(themeId) {
     const box = document.getElementById('bg');
     const spec = WINS[themeId];
-    if (!box || !spec || box.dataset.bg !== themeId) return;
+    if (!box || !spec) return;
+    // (its background is only about to be drawn: drawn now, the effect needs it)
+    if (pendingDraw?.themeId === themeId) {
+      cancelDraw();
+      put(box, themeId);
+    }
+    if (box.dataset.bg !== themeId) return;
     if (Motion.reduced) return;
     stopWin();
     const run = {};
@@ -976,10 +1064,11 @@ export const Background = {
     winRun = run;
   },
 
-  /** Would celebrate(themeId) play right now? (background on and showing, motion allowed) */
+  /** Would celebrate(themeId) play right now? (background on and showing, or about to be; motion allowed) */
   canCelebrate(themeId) {
     const box = document.getElementById('bg');
-    return !!WINS[themeId] && box?.dataset.bg === themeId && !Motion.reduced;
+    const showing = box?.dataset.bg === themeId || pendingDraw?.themeId === themeId;
+    return !!WINS[themeId] && showing && !Motion.reduced;
   },
 
   /** Themes that have a background. */

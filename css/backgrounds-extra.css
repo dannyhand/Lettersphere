@@ -1,7 +1,7 @@
 /* Backgrounds for the extra themes (js/backgrounds-extra.js).
    Same rules as css/backgrounds.css: only transform and opacity animate. */
 
-/* inner pieces fill their parent */
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
 .bx-sway,
 .bx-tumble,
 .bx-fillbox,
@@ -24,7 +24,13 @@
   height: 100%;
 }
 
-/* ---------- drifting things: the outer element falls (or rises), the inner sways ---------- */
+/* ---------- drifting things: falling (or rising) and swaying at once ---------- */
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. (There used to be an outer element that fell and an inner one
+   that swayed. Every moving element costs the browser a little on each frame
+   it draws, and a theme full of snow or petals had twice as many as it
+   needed.) */
 .bx-fall {
   top: 0;
   will-change: transform;
@@ -32,14 +38,24 @@
 }
 @keyframes bx-fall {
   from {
-    transform: translateY(var(--y0));
+    translate: 0 var(--y0);
   }
   to {
-    transform: translateY(var(--y1));
+    translate: 0 var(--y1);
   }
 }
 .bx-sway {
   animation: bx-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+.bx-fall.bx-sway {
+  animation:
+    bx-fall var(--d) linear var(--delay, 0s) infinite,
+    bx-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+.bx-fall.bx-tumble {
+  animation:
+    bx-fall var(--d) linear var(--delay, 0s) infinite,
+    bx-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
 }
 @keyframes bx-sway {
   from {
@@ -172,6 +188,20 @@
     transform: scale(1.04);
     opacity: 1;
   }
+}
+#bg .bx-lamp.bx-steady {
+  animation: none;
+}
+/* three glints on the water that come and go together: one piece (it fades
+   in and out) with the glints drawn inside it */
+.bx-lglints {
+  inset: 0;
+}
+.bx-lglints > i {
+  position: absolute;
+  height: 0.4vmin;
+  border-radius: 1vmin;
+  background: var(--accent-2);
 }
 
 /* ---------- Cosmos: a tilted galaxy (flattened outside, turning inside) ---------- */
@@ -424,7 +454,7 @@
    (each at its own resting point) instead of bunched at the start line. */
 /* (the device setting or the Options switch: see js/motion.js) */
 :root.reduce-motion #bg .bx-fall {
-  transform: translateY(calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5)));
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
 }
 :root.reduce-motion #bg .bx-flash {
   opacity: 0;
@@ -1319,6 +1349,17 @@
 }
 
 /* ---------- Swamp ---------- */
+/* three glints on the water that come and go together: one piece (it fades
+   in and out) with the glints drawn inside it */
+.bx-glints {
+  inset: 0;
+}
+.bx-glints > i {
+  position: absolute;
+  height: 2px;
+  border-radius: 1px;
+  background: #cfe2b8;
+}
 /* a bubble rises a little, swells and pops; a ring spreads where it surfaced */
 .bx-bubble {
   margin: 0 0 0 -0.5vmin;

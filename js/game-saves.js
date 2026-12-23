@@ -33,6 +33,9 @@ let timer = null;
 let firstChange = 0;
 let writing = null;
 let watching = false; // (the listeners in watch() are added once)
+// Counts changes to saved progress: a write that finds it has moved on since
+// it took its copy leaves the newer changes for the next write (as js/cloud.js does).
+let changes = 0;
 
 /**
  * The native plugin, or null on the website. In an app built without it,
@@ -136,7 +139,9 @@ export const GameSaves = {
     watching = true;
     Store.onChange((key) => {
       if (BACKUP_KEYS.includes(key)) {
-        Store.set('gameSavesDirty', true);
+        changes++;
+        // (noted once: finding a word changes several saved values in a row)
+        if (Store.get('gameSavesDirty', false) !== true) Store.set('gameSavesDirty', true);
         this.schedule();
       }
     });
@@ -169,13 +174,17 @@ export const GameSaves = {
     if (!p || !this.ready) return false;
     if (writing) await writing.catch(() => {});
     writing = (async () => {
-      const { enc, data } = await pack(Backup.build());
+      // (all taken at this moment, so the copy, its progress and its summary belong together)
+      const upTo = changes;
       const sum = summary();
+      const done = progress();
+      const copy = Backup.text();
+      const { enc, data } = await pack(await copy);
       const save = {
         format: FORMAT,
         enc,
         data,
-        progress: progress(),
+        progress: done,
         summary: sum,
         saved: new Date().toISOString(),
         cloudCode: Cloud.on ? Cloud.code() : '',
@@ -189,7 +198,9 @@ export const GameSaves = {
           description: `${tr('stats.levelN', { n: sum.level })} · ${countOf('count.star', sum.stars)}`,
           progressValue: save.progress,
         });
-        Store.remove('gameSavesDirty');
+        // nothing changed while it was being written: all saved. Otherwise the rest goes next time.
+        if (changes === upTo) Store.remove('gameSavesDirty');
+        else this.schedule();
         return true;
       } catch {
         return false; // offline or signed out: tried again at the next change

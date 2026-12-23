@@ -330,6 +330,9 @@ export const BACKUP_KEYS = [
   'storePack', // the in-app purchase that unlocks everything (js/purchases.js)
 ];
 
+/** Let the browser draw a frame and take touches before carrying on (for work too long to do in one go). */
+const breather = () => new Promise((done) => setTimeout(done, 0));
+
 export const Backup = {
   /** The backup as an object: { app, version, exported, playerId, data: { key: value } }. */
   build() {
@@ -346,6 +349,38 @@ export const Backup = {
       playerId: playerId(),
       data,
     };
+  },
+
+  /**
+   * The same backup as build()'s, as JSON text, for the saves made in the
+   * background while the game is being played (the cloud save, a Play Games
+   * save). build() reads every saved value into objects, and writing those
+   * out as text again is as much work: with a thousand levels done, the two
+   * stopped the game for a moment every time a save was made. Here the values
+   * are taken as the text they're already stored as, all at one moment (so
+   * they belong together), then each is checked, with a breather after the
+   * big ones. A damaged value is left out, as build() leaves it out.
+   */
+  async text() {
+    const head = {
+      app: 'lettersphere',
+      version: 1,
+      exported: new Date().toISOString(),
+      playerId: playerId(),
+    };
+    const raw = BACKUP_KEYS.map((k) => [k, Store.raw(k)]);
+    const parts = [];
+    for (const [k, text] of raw) {
+      if (text == null) continue;
+      try {
+        if (JSON.parse(text) === null) continue;
+      } catch {
+        continue;
+      }
+      parts.push(`${JSON.stringify(k)}:${text}`);
+      if (text.length > 20000) await breather();
+    }
+    return `${JSON.stringify(head).slice(0, -1)},"data":{${parts.join(',')}}}`;
   },
 
   /**

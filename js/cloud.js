@@ -64,14 +64,40 @@ async function call(body) {
 
 // ---- packing: gzip + base64 where the browser can, plain JSON where it can't ----
 // (js/game-saves.js packs its saves the same way)
-export async function pack(obj) {
-  const json = JSON.stringify(obj);
+const GZIP_PIECE = 48 * 1024; // bytes compressed at a time
+/** Let the browser draw a frame and take touches before carrying on. */
+const breather = () => new Promise((done) => setTimeout(done, 0));
+/**
+ * `backup` (an object, or its JSON text already: Backup.text) ready to send:
+ * { enc: 'gzip', data: base64 }, or { enc: 'json', data: the text } where the
+ * browser can't compress. The compressing is done on the game's own thread,
+ * so the text goes in a piece at a time with a breather after each: all at
+ * once, a big save stopped the game for a moment (a stutter, if it came
+ * during a swipe).
+ */
+export async function pack(backup) {
+  const json = typeof backup === 'string' ? backup : JSON.stringify(backup);
   if (typeof CompressionStream !== 'function') return { enc: 'json', data: json };
-  const gz = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
-  const bytes = new Uint8Array(await new Response(gz).arrayBuffer());
+  const gz = new CompressionStream('gzip');
+  const out = new Response(gz.readable).arrayBuffer(); // (collects what comes out, as it comes)
+  const writer = gz.writable.getWriter();
+  const text = new TextEncoder().encode(json);
+  await breather();
+  for (let i = 0; i < text.length; i += GZIP_PIECE) {
+    await writer.write(text.subarray(i, i + GZIP_PIECE));
+    await breather();
+  }
+  await writer.close();
+  return { enc: 'gzip', data: base64(new Uint8Array(await out)) };
+}
+
+/** Bytes as base64 text. */
+function base64(bytes) {
+  if (typeof bytes.toBase64 === 'function') return bytes.toBase64(); // (newer browsers have it built in: much the fastest)
   let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return { enc: 'gzip', data: btoa(bin) };
+  for (let i = 0; i < bytes.length; i += 0x2000)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x2000));
+  return btoa(bin);
 }
 
 /** A save's backup object from the server's form: plain JSON ('json'), or gzip in base64 ('gzip'). */
@@ -106,6 +132,10 @@ export function summary() {
 let timer = null;
 let firstChange = 0;
 let saving = null;
+// Counts changes to saved progress. A save notes it when it takes its copy:
+// if it has moved on by the time the save is done, there's something newer
+// still to send (the save takes a moment, and play goes on meanwhile).
+let changes = 0;
 
 export const Cloud = {
   /** Does this build have a cloud save (CONFIG.FEATURES.cloudSave)? */
@@ -153,7 +183,9 @@ export const Cloud = {
     if (!this.available) return;
     Store.onChange((key) => {
       if (BACKUP_KEYS.includes(key) && this.on) {
-        Store.set('cloudDirty', true);
+        changes++;
+        // (noted once: finding a word changes several saved values in a row)
+        if (Store.get('cloudDirty', false) !== true) Store.set('cloudDirty', true);
         this.schedule();
       }
     });
@@ -191,21 +223,19 @@ export const Cloud = {
     if (saving) await saving.catch(() => {});
     saving = (async () => {
       const code = this.code();
-      const { enc, data } = await pack(Backup.build());
+      // (all taken at this moment, so the copy, its progress and its summary belong together)
+      const upTo = changes;
+      const about = { progress: progress(), summary: summary() };
+      const copy = Backup.text();
+      const { enc, data } = await pack(await copy);
       try {
-        const r = await call({
-          action: 'put',
-          code,
-          data,
-          enc,
-          progress: progress(),
-          summary: summary(),
-          force,
-        });
+        const r = await call({ action: 'put', code, data, enc, ...about, force });
         // (a server without PHP sends the script back as text: not a save)
         if (r.ok !== true) throw Object.assign(new Error(tr('cloud.notSetUp')), { status: 1 });
         Store.set('cloudStatus', { saved: r.saved });
-        Store.remove('cloudDirty');
+        // nothing changed while it was being sent: all saved. Otherwise the rest goes next time.
+        if (changes === upTo) Store.remove('cloudDirty');
+        else this.schedule();
         return true;
       } catch (e) {
         if (e.status === 409 && e.data?.cloud) {

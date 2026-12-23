@@ -441,6 +441,7 @@ for (const [id, step] of [
 $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 
 let winSeeThroughTimer = 0;
+let nextThemeTimer = 0; // (makes the next level's background ahead of time: unlockAfter)
 let tokenNote = 0; // theme tokens just earned, for the win card
 /**
  * The game's onComplete: called the moment a level is solved (before the win
@@ -465,6 +466,17 @@ function unlockAfter(level) {
   const n = level.level;
   if (typeof n === 'number' && n >= currentLevel()) Store.set('currentLevel', n + 1);
   updateNav(level);
+  // Theme Shuffle may change the theme with the next level. Its background
+  // is made now, while the Level Complete card is up and nothing else is
+  // going on (after the card's stars have counted up), so "Next level"
+  // doesn't have to stop and make it.
+  clearTimeout(nextThemeTimer);
+  if (typeof n === 'number' && Shuffle.on && !previewing) {
+    nextThemeTimer = setTimeout(() => {
+      const next = getTheme(Shuffle.forLevel(n + 1) || shownTheme()).id;
+      if (!previewing && next !== getTheme(shownTheme()).id) Background.prepare(next);
+    }, 2400);
+  }
 }
 
 /**
