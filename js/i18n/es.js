@@ -319,7 +319,9 @@ export default {
     'Todos los temas bloqueados y todas las ventajas, sin gastar fichas. Los nuevos también. Pagas una vez y es tuyo para siempre.',
   'shop.about.hints_small':
     '¿No te sale una palabra? Una pista gratis muestra una letra y no cuesta estrellas. Los cohetes muestran primeras letras.',
-  'shop.about.hints_large': '{times} veces más pistas y cohetes que el Paquete de pistas.',
+  'shop.about.hints_large': 'El grande: muchas pistas y cohetes de una vez.',
+  'shop.aboutBonus': 'Te da un {percent} % más de pistas y cohetes que comprar {times} Paquetes de pistas.',
+  'shop.bonus': '¡+{percent} % EXTRA!',
   'shop.bestValue': 'Mejor oferta',
   'shop.note': 'En las clasificaciones, menos pistas cuentan más, también las gratis.',
   'shop.buyFor': 'Comprar por {price}',

@@ -2513,6 +2513,26 @@ function bestValuePack() {
   if (packs.length < 2 || packs.some((x) => !(x.each > 0))) return null;
   return packs[0].each < packs[1].each ? packs[0].id : null;
 }
+/**
+ * How much more a bigger hint pack gives than buying the smallest pack over
+ * and over for the same money, going by the store's own prices:
+ * { times, percent }, "`percent`% more than `times` of the small pack". Null
+ * for the smallest pack, when the prices aren't known, or when there's no
+ * bonus to speak of (under 5%). Rounded down, and never kind to itself: a
+ * price between two and three small packs is compared with three.
+ */
+function packBonus(id) {
+  const packs = Object.entries(CONFIG.STORE_PRODUCTS).filter(([, p]) => !p.pack);
+  const [smallId, small] = packs.sort((a, b) => a[1].freeHints - b[1].freeHints)[0];
+  const p = CONFIG.STORE_PRODUCTS[id];
+  const ratio = Purchases.micros(id) / Purchases.micros(smallId);
+  if (p.pack || id === smallId || !(ratio > 0) || !Number.isFinite(ratio)) return null;
+  // (2% to spare, because of prices like $0.99 and $1.99: a cent over two packs)
+  const times = Math.ceil(ratio / 1.02);
+  const more = Math.min(p.freeHints / small.freeHints, p.rockets / small.rockets) / times - 1;
+  const percent = Math.floor(more * 100 + 0.001); // (0.001: so an exact 25 isn't lost to rounding)
+  return times > 1 && percent >= 5 ? { times, percent } : null;
+}
 /** The Shop card on Themes & Perks: each product with what it gives and its price, and Restore purchases. */
 function renderShop() {
   $('shop-card').hidden = !Purchases.available;
@@ -2522,12 +2542,17 @@ function renderShop() {
   const best = bestValuePack();
   // prices that never came (the app started offline): ask the store again
   if (Object.keys(CONFIG.STORE_PRODUCTS).some((id) => !Purchases.price(id))) Purchases.refresh();
-  // (the bigger pack's text says how many times the smallest one it is)
-  const smallest = Math.min(...Object.values(CONFIG.STORE_PRODUCTS).map((p) => p.freeHints || Infinity));
   for (const [id, p] of Object.entries(CONFIG.STORE_PRODUCTS)) {
     const owned = Purchases.owns(id);
+    // the label on the card's corner: the bigger pack's bonus, or "Best value" when it can't be put as one
+    const bonus = packBonus(id);
+    const flag = bonus
+      ? tr('shop.bonus', { percent: num(bonus.percent) })
+      : id === best
+        ? tr('shop.bestValue')
+        : '';
     const row = document.createElement('div');
-    row.className = 'perk shop-item' + (owned ? ' owned' : '') + (id === best ? ' best' : '');
+    row.className = 'perk shop-item' + (owned ? ' owned' : '') + (flag ? ' best' : '');
     // what you get, as chips: the numbers read at a glance in any language
     const chips = p.pack
       ? [
@@ -2539,16 +2564,16 @@ function renderShop() {
           ['rockets', countOf('count.rocket', p.rockets)],
         ];
     row.innerHTML =
-      (id === best ? '<span class="shop-flag"></span>' : '') +
+      (flag ? '<span class="shop-flag"></span>' : '') +
       `<div class="shop-top"><span class="shop-art">${SHOP_ART[id] || SHOP_ART.hints_small}</span><b></b>` +
       `<div class="shop-chips">${chips.map(([icon]) => `<span class="shop-chip">${CHIP_ICONS[icon]}<i></i></span>`).join('')}</div></div>` +
       '<small class="perk-about"></small>';
-    if (id === best) row.querySelector('.shop-flag').textContent = tr('shop.bestValue');
+    if (flag) row.querySelector('.shop-flag').textContent = flag;
     row.querySelector('b').textContent = tr(`shop.name.${id}`);
     row.querySelectorAll('.shop-chip i').forEach((el, i) => (el.textContent = chips[i][1]));
-    row.querySelector('small').textContent = tr(`shop.about.${id}`, {
-      times: num(Math.round((p.freeHints || 0) / smallest)),
-    });
+    row.querySelector('small').textContent = bonus
+      ? tr('shop.aboutBonus', { percent: num(bonus.percent), times: num(bonus.times) })
+      : tr(`shop.about.${id}`);
     const btn = document.createElement('button');
     btn.className = 'btn btn-primary';
     const price = Purchases.price(id);

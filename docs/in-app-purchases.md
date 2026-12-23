@@ -10,18 +10,22 @@ GitHub sell nothing and keep their donation links.
 | Product id | Type | Price | Gives |
 |---|---|---|---|
 | `unlock_everything` | one-time (non-consumable) | $1.99 | every token theme and perk, including ones added later |
-| `hints_small` | consumable | $0.99 | 500 free hints and 50 rockets |
-| `hints_large` | consumable | $1.99 | 1,500 free hints and 150 rockets |
+| `hints_small` | consumable | $0.99 | 200 free hints and 20 rockets |
+| `hints_large` | consumable | $1.99 | 500 free hints and 50 rockets |
 
 In the game they're called **Unlock Everything**, **Hint Pack** and **Mega
 Hint Pack** (`shop.name.<id>` in `js/i18n/`); the same names suit the
-products in the stores. The Shop marks a hint pack "Best value" when the
-store's prices make it the cheapest per hint, so the label stays true if a
-price changes.
+products in the stores. The Shop marks the bigger hint pack "+25% BONUS!": 500
+hints for the price of two small packs, which would give 400. It works that out
+from the amounts and the store's prices (`packBonus()` in `js/app.js`), so the
+label stays true if either changes; when there's no such bonus, "Best value"
+marks the pack that's cheapest per hint.
 
 The ids and amounts are in `CONFIG.STORE_PRODUCTS` (`js/config.js`). Prices
 are set in the stores, not in the game: the game shows whatever price the
-store gives, in the player's currency.
+store gives, in the player's currency. The amounts are part of the app, so an
+older version still gives its own: when they change, put the new version out
+first, then change the descriptions in the stores.
 
 ## How it works
 
@@ -56,7 +60,7 @@ store gives, in the player's currency.
 1. Upload a release with the purchase code first (an internal testing track
    is enough): Play only lets you make products once the app asks for the
    billing permission, which the plugin adds.
-2. **Monetize → Products → In-app products** → **Create product**, three
+2. **Monetize with Play → Products → One-time products** → **Create one-time product**, three
    times, with the ids above exactly. For each: a name and description players
    will see, the price, then **Activate**. The two hint packs are consumable
    simply because the game finishes them after giving them; Play has no
