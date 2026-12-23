@@ -73,8 +73,9 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 66 themes: 18 each of light, semi-dark and dark, and 12 special, each with its own
-  animated background and win effect (`js/themes.js`, `js/backgrounds*.js`).
+- 66 themes: 18 each of light, semi-dark and dark, and 12 special, with their own
+  animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
+  High contrast, Monochrome and Color-safe have none, to keep the game clear.
   A new background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
