@@ -192,6 +192,9 @@ goes away.
 - Set on the moderation page: dates, message, corner icon, and a gift of free
   hints and rockets, with a preview. Shown once per player ID, given before
   it shows (`js/events.js`).
+- The gift on the card is a wrapped box that hops until it's tapped. Opened,
+  the lid flies off with confetti and what was inside rises out: a light bulb
+  for free hints, a rocket for rockets.
 - While on, an event can double free hints and rockets won, halve rocket and
   repair prices, give a theme for good, or a free theme of the player's choice
   (`js/boosts.js`).
