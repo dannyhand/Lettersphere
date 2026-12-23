@@ -959,7 +959,7 @@ export default {
   'perk.bonusFinder': 'Buscador de extras',
   'perk.bonusFinder.about': 'La lista de palabras extra muestra cuántas quedan escondidas en cada nivel.',
   'perk.goldenLetters': 'Letras doradas',
-  'perk.goldenLetters.about': 'Las letras de la rueda brillan en dorado.',
+  'perk.goldenLetters.about': 'Las letras de la rueda brillan en dorado, con un estilo de los años 20.',
   'perk.neonEverywhere': 'Neón en todo',
   'perk.neonEverywhere.about': 'Todos los temas brillan como los temas Neón, con sus propios colores.',
   // ---- Recordatorios del crucigrama del día (avisos) ----

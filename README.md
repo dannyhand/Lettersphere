@@ -249,7 +249,7 @@ kept through Reset and are in backups.
 | Lucky Bulbs       | 3      | Half of all levels, always the same half, get one more light-bulb word. |
 | Mega Rockets      | 2      | A rocket shows the first letter of every word, not half of them. After one, that level takes no more rockets. |
 | Bonus Word Finder | 1      | The bonus words list says how many bonus words the level still hides. |
-| Golden Letters    | 1      | Gold letters on the wheel. |
+| Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
 46 themes + 14 for the perks = **60 tokens**, so earning all 89 leaves 29 spare
@@ -463,6 +463,7 @@ css/
   style.css             the game's own styling; colours come from CSS variables
   themes-special.css    how the Special themes draw the squares and the wheel
   backgrounds*.css      the theme backgrounds' animations (one file per js/backgrounds*.js)
+  fonts/                Golden Letters' lettering (26 capitals of Zen Tokyo Zoo) and its licence
 js/
   app.js                screens and routing, menu, Level Select, scores, stats, dictionary, options
   game.js               one level in play: timer, hints, rockets, bonus words, stars, saving progress
@@ -898,6 +899,9 @@ when something has gone wrong.
 - Player-name word list:
   [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words)
   through `naughty-words` (CC BY 4.0).
+- Golden Letters' lettering: [Zen Tokyo Zoo](https://github.com/googlefonts/zen-tokyo-zoo),
+  © 2021 The Zen Tokyo Zoo Project Authors (SIL Open Font License 1.1,
+  `css/fonts/OFL.txt`); only its 26 capitals are in the game.
 - Code: MIT License.
 
 ## Support

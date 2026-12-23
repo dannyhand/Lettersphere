@@ -45,6 +45,7 @@ const SHELL = [
   'css/backgrounds-fair.css',
   'css/backgrounds-earth.css',
   'css/themes-special.css',
+  'css/fonts/zen-tokyo-zoo-caps.woff2', // Golden Letters' lettering
   'icon.svg',
   'favicon.ico',
   ...[
