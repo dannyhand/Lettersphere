@@ -322,8 +322,7 @@ export default {
   'rank.galaxy': 'Galaxy',
   'rank.universe': 'Universe',
   'rank.cardNew': 'New star rank!',
-  'rank.cardText':
-    'Your {stars} earned it. Your badge shows beside your name on the leaderboards, and your seal is stamped on every win.',
+  'rank.cardText': 'Your {stars} earned it. Your badge shows beside your name on the leaderboards.',
   'rank.cardSky': 'See my sky',
   'menu.menuRank': 'Your star rank: {name}. Open your sky',
   'menu.menuSky': 'Your sky',
