@@ -417,7 +417,7 @@ if (args['daily-fix']) {
   const familiar = [];
   for (const t of ['10', '20', '35', '40', '50', '55']) {
     for (const w of clean(wordlist['english/' + t]))
-      if (w.length === 15 && !familiar.includes(w)) familiar.push(w);
+      if (w.length === DAILY_LETTERS && !familiar.includes(w)) familiar.push(w);
   }
   let fixed = 0;
   daily.puzzles = daily.puzzles.map((p) => {
