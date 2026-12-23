@@ -368,8 +368,10 @@ database, `cloud.sqlite` (`js/cloud.js` in the game).
 - **An older device can't overwrite newer progress:** if the online copy has
   more levels and Daily Puzzles done, it isn't replaced. Options offers **Load
   online save** or **Keep this device's**.
-- **Off** asks first, deletes the online copy and stops saving. Turning it back
-  on makes a new code.
+- **Off** asks first, takes the online copy down and stops saving. The server
+  keeps a copy for 30 days as a backup file (`removed-saves/` in the data
+  folder, named with the player's name and the date and time), then deletes
+  it. Turning it back on makes a new code.
 - **In the Google Play build** progress is also saved through Google Play
   Games, so a new phone on the same Google account offers to load it without a
   code (`docs/game-saves.md`).
@@ -408,6 +410,9 @@ with the code:** update it, and its date, when what's sent online changes. It
 says that:
 
 - cloud saves not updated for 2 years are deleted (`KEEP_DAYS` in `api/cloud.php`);
+- a cloud save that's switched off is kept 30 days, then deleted (`KEPT_DAYS` in
+  `api/cloud-saves.php`), and a save can be looked up by player name to send
+  it back to its player;
 - rejected scores are kept 30 days (5,000 at most);
 - hashed IP addresses are kept 10 minutes (a day, for counting new cloud saves);
 - Apache's logs are kept "a short time" (Debian's default is 14 days).
@@ -415,8 +420,9 @@ says that:
 Answers for Google Play's **Data safety** form:
 
 - Collects data: **yes**. Shares data with third parties: **no**. Encrypted in
-  transit: **yes** (HTTPS). Users can ask for deletion: **yes** (email, and
-  turning off cloud save deletes it).
+  transit: **yes** (HTTPS). Users can ask for deletion: **yes** (email; turning
+  off cloud save takes the save down, and it's deleted 30 days later, or at
+  once on request from the moderation page's Saves tab).
 - **Personal info → Name:** collected, not shared, optional (the player name;
   "Player" otherwise). Purpose: app functionality (the leaderboard).
 - **Personal info → User IDs:** collected, not shared, required (the random
@@ -505,7 +511,7 @@ data/
   daily/daily.json      the 366 Daily Puzzles
   words/words-NN.txt    every accepted word, one file per length (3 to 12 letters)
   definitions/          Wiktionary definitions, one file per first two letters (CC BY-SA)
-api/                    the server: leaderboard.php, cloud.php, admin.php
+api/                    the server: leaderboard.php, cloud.php (and cloud-saves.php, shared with admin.php), admin.php
 admin/                  the moderation page
 solutions/              every level shown solved, and the answer-word ranking
 how-to-play/, privacy/  plain pages: about the game, and the privacy policy
@@ -791,6 +797,7 @@ address, or 20 from anywhere, in 15 minutes lock sign-in for the rest of those
 | **Log** | Every sign-in and action. |
 | **Events** | Messages and gifts between two dates (see [Events](#events)). |
 | **Words** | Take words out of the game's word list or add new ones, typed in or imported from a file. They're kept in the database, so a release doesn't undo them. Puzzle answers can't be removed. |
+| **Saves** | Players' cloud saves, searched by player name. **Download** gives a backup file to send to a player who has lost their progress (they load it in Options, under Backup, with **Import from file**). Saves whose player switched cloud save off are listed for the 30 days they're kept. **Delete** is for a deletion request. A save carries its player's ID: send it only to the player it belongs to. |
 
 What can be done to a player:
 
@@ -846,10 +853,11 @@ sudo install -o www-data -g www-data -m 640 lettersphere-definitions.sqlite \
 
 ### Nightly backups
 
-`tools/lettersphere-backup.sh` backs up everything in `/var/lib/lettersphere`:
-`leaderboard.sqlite`, `cloud.sqlite` and `secret`. The databases are copied
-with SQLite's own backup, through PHP, so a copy is whole even while scores
-come in, and each copy is checked before it's kept. One file a night,
+`tools/lettersphere-backup.sh` backs up `/var/lib/lettersphere`:
+`leaderboard.sqlite`, `cloud.sqlite` and `secret` (not `removed-saves/`, the
+switched-off cloud saves, which are only there for 30 days). The databases are
+copied with SQLite's own backup, through PHP, so a copy is whole even while
+scores come in, and each copy is checked before it's kept. One file a night,
 `/var/backups/lettersphere/lettersphere-YYYY-MM-DD.tar.gz`: the last 14 days are
 kept, then Sundays for 12 weeks. Backups hold the secret key, so they're
 root-only.

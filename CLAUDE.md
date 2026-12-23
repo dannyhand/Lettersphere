@@ -88,7 +88,9 @@ change, or a new one is added.
   bought in the store apps (see `js/app.js`).
 - **Database changes**: bump `SCHEMA_VERSION` in `api/leaderboard.php`, add
   tables in `setUp()` and new columns in its `$add` list. The upgrade runs on
-  the first request and makes a copy of the database first.
+  the first request and makes a copy of the database first. The cloud saves
+  database (`cloud.sqlite`) has its own tables and version number, in
+  `cloudDb()` in `api/cloud-saves.php`.
 - **Anything that must survive an update** (settings made on the moderation
   page, for example) goes in the database: installing a release replaces
   every file from the `-web.zip`.

@@ -10,6 +10,11 @@
 //   delete scores - their leaderboard scores and star totals are removed
 //             (Global Stats history stays)
 //   delete player - everything the leaderboard has on them (a deletion request)
+// Cloud saves (the Saves tab): find a player's save by their name and download
+// it as a backup file, to send to a player who has lost their progress (they
+// load it in Options, under Backup, with Import from file). Saves whose
+// player switched cloud save off are listed too, for the 30 days they're kept
+// (api/cloud-saves.php). Either kind can be deleted, for a deletion request.
 // Every action is written to the admin_log table and shown on the Log tab.
 //
 // Sign-in: one password, stored as a hash in $DATA_DIR/admin-password. Set it
@@ -39,12 +44,20 @@
 //        (one word, or an imported file's: added to that list, never replacing it)
 //        -> what happened to each. A word can be on both lists: Removed wins.
 //   { "action": "wordUndo", "change": "remove" | "add", "words": ["..."] }  take words off that list
+//   { "action": "saves", "q": "part of a name", "offset": 0 }  -> cloud saves, newest first:
+//        { "saves": [{ "ref", "kind": "online" | "kept", "name", "level", "stars", "levels",
+//          "dailies", "device", "saved", "removed"?, "until"? }], "more", "online", "kept" }
+//   { "action": "saveExport", "ref": "<save>" }  -> { "file": "Danny 2026-12-23 16-41-07.json", "text": "<the backup file>" }
+//   { "action": "saveDelete", "ref": "<save>" }
+//        A save's "ref" is its kind, a colon, and the keyed hash of its cloud
+//        code as the database keeps it (never the code itself).
 // "ref" is the player's hashed ID as the database keeps it (never the ID itself).
 
 declare(strict_types=1);
 
 define('LETTERSPHERE_LIB', true);
 require __DIR__ . '/leaderboard.php'; // $DATA_DIR, db(), secret(), hashOf(), cleanName(), sameName()
+require __DIR__ . '/cloud-saves.php'; // cloudDb(), saveText(), saveFileName(), pruneKept(), KEPT_DAYS, KEPT_FOLDER
 
 const ADMIN_HOURS = 12; // longest a sign-in lasts
 const LOGIN_WINDOW = 900; // 15 minutes
@@ -194,6 +207,34 @@ function findPlayer(PDO $pdo, $ref): array
     $r = $q->fetch();
     if (!$r) fail(404, 'No such player (deleted?).');
     return $r;
+}
+
+/**
+ * A cloud save as the Saves tab lists it. $kind: "online" (in use) or "kept"
+ * (its player switched cloud save off; the copy goes KEPT_DAYS after
+ * $removed). $summary: the small JSON the game sent with the save (the
+ * player's name, level, stars...), which the page must treat as text from a
+ * player.
+ */
+function saveRow(string $kind, string $code, string $summary, int $saved, ?int $removed): array
+{
+    $s = json_decode($summary, true);
+    if (!is_array($s)) $s = [];
+    $row = ['ref' => "$kind:$code", 'kind' => $kind, 'name' => (string) ($s['name'] ?? ''), 'device' => (string) ($s['device'] ?? ''),
+            'saved' => gmdate('c', $saved)];
+    foreach (['level', 'stars', 'levels', 'dailies'] as $k) $row[$k] = (int) ($s[$k] ?? 0);
+    if ($removed !== null) {
+        $row['removed'] = gmdate('c', $removed);
+        $row['until'] = gmdate('c', $removed + KEPT_DAYS * 86400);
+    }
+    return $row;
+}
+
+/** A save's "ref" from the page, as [kind, keyed hash of its code]; stops with 400 if it isn't one. */
+function saveRef($ref): array
+{
+    if (!is_string($ref) || !preg_match('/^(online|kept):([0-9a-f]{64})$/', $ref, $m)) fail(400, 'Bad save.');
+    return [$m[1], $m[2]];
 }
 
 /** A list's paging offset from the request (0 if missing or silly). */
@@ -617,6 +658,87 @@ try {
             . (count($gone) > 20 ? ', …' : ''));
         $pdo->exec('COMMIT');
         reply(200, ['undone' => count($gone)]);
+    }
+
+    // The Saves tab: cloud saves, in use and kept after being switched off,
+    // newest first; or only those whose player name has `q` in it.
+    if ($action === 'saves') {
+        $cloud = cloudDb($DATA_DIR);
+        $cloud->exec('BEGIN IMMEDIATE');
+        pruneKept($cloud, $DATA_DIR, $now); // (so nothing past its 30 days is listed)
+        $cloud->exec('COMMIT');
+        $rows = [];
+        foreach ($cloud->query('SELECT code, summary, updated FROM saves') as $r) {
+            $rows[] = saveRow('online', $r['code'], $r['summary'], (int) $r['updated'], null);
+        }
+        $online = count($rows);
+        foreach ($cloud->query('SELECT code, summary, saved, removed FROM kept') as $r) {
+            $rows[] = saveRow('kept', $r['code'], $r['summary'], (int) $r['saved'], (int) $r['removed']);
+        }
+        $kept = count($rows) - $online;
+        // (names are looked through here, not by the database: they're inside each save's summary)
+        $q = trim((string) ($in['q'] ?? ''));
+        if ($q !== '') {
+            $has = fn(string $name) => function_exists('mb_stripos') ? mb_stripos($name, $q) !== false : stripos($name, $q) !== false;
+            $rows = array_values(array_filter($rows, fn($r) => $has($r['name'])));
+        }
+        // newest first: by when it was switched off, or last saved
+        usort($rows, fn($a, $b) => strcmp($b['removed'] ?? $b['saved'], $a['removed'] ?? $a['saved']));
+        $off = offset($in['offset'] ?? 0);
+        reply(200, ['saves' => array_slice($rows, $off, PAGE), 'more' => count($rows) > $off + PAGE,
+                    'online' => $online, 'kept' => $kept, 'days' => KEPT_DAYS]);
+    }
+
+    // One save as a backup file (its name and its text), for the page to
+    // download: an online save unpacked, or a kept copy's own file.
+    if ($action === 'saveExport') {
+        [$kind, $code] = saveRef($in['ref'] ?? null);
+        $cloud = cloudDb($DATA_DIR);
+        if ($kind === 'online') {
+            $q = $cloud->prepare('SELECT data, enc, summary, updated FROM saves WHERE code = ?');
+            $q->execute([$code]);
+            $row = $q->fetch();
+            if (!$row) fail(404, 'No such save (switched off, or deleted?).');
+            $text = saveText((string) $row['data'], (string) $row['enc']);
+            if ($text === null) fail(500, "That save can't be unpacked on the server.");
+            $s = json_decode((string) $row['summary'], true);
+            $name = is_array($s) ? (string) ($s['name'] ?? '') : '';
+            $file = saveFileName($name, (int) $row['updated']);
+        } else {
+            $q = $cloud->prepare('SELECT file, summary FROM kept WHERE code = ?');
+            $q->execute([$code]);
+            $row = $q->fetch();
+            if (!$row) fail(404, 'No such save (its 30 days are up, or deleted?).');
+            $file = basename((string) $row['file']);
+            $text = @file_get_contents("$DATA_DIR/" . KEPT_FOLDER . "/$file");
+            if (!is_string($text) || $text === '') fail(404, "That save's file is gone from the server.");
+            $s = json_decode((string) $row['summary'], true);
+            $name = is_array($s) ? (string) ($s['name'] ?? '') : '';
+        }
+        logAction($pdo, 'export save', null, $name, $kind === 'kept' ? "kept copy, $file" : "online save, $file");
+        reply(200, ['file' => $file, 'text' => $text]);
+    }
+
+    // Delete a save for good (a deletion request): an online one from the
+    // database (no copy is kept), or a kept copy's file.
+    if ($action === 'saveDelete') {
+        [$kind, $code] = saveRef($in['ref'] ?? null);
+        $cloud = cloudDb($DATA_DIR);
+        $cloud->exec('BEGIN IMMEDIATE');
+        $q = $cloud->prepare($kind === 'online' ? 'SELECT summary FROM saves WHERE code = ?' : 'SELECT summary, file FROM kept WHERE code = ?');
+        $q->execute([$code]);
+        $row = $q->fetch();
+        $q->closeCursor();
+        if (!$row) {
+            $cloud->exec('ROLLBACK');
+            fail(404, 'No such save (already gone?).');
+        }
+        if ($kind === 'kept') @unlink("$DATA_DIR/" . KEPT_FOLDER . '/' . basename((string) $row['file']));
+        $cloud->prepare($kind === 'online' ? 'DELETE FROM saves WHERE code = ?' : 'DELETE FROM kept WHERE code = ?')->execute([$code]);
+        $cloud->exec('COMMIT');
+        $s = json_decode((string) $row['summary'], true);
+        logAction($pdo, 'delete save', null, is_array($s) ? (string) ($s['name'] ?? '') : '', $kind === 'kept' ? 'kept copy' : 'online save');
+        reply(200, ['ok' => true]);
     }
 
     // The Log tab: every sign-in and action, newest first.

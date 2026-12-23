@@ -19,7 +19,11 @@
 //   { "action": "get", "code": "7K2QX9MBRT4H" }
 //     -> { "data": "...", "enc": "gzip", "summary": {...}, "saved": "..." }
 //     -> 404 when there's no save for that code
-//   { "action": "delete", "code": "7K2QX9MBRT4H" } -> { "ok": true }
+//   { "action": "delete", "code": "7K2QX9MBRT4H" } -> { "ok": true, "kept": true }
+//     Cloud save switched off: the save is taken out of the database, and a
+//     copy is put away as a backup file for 30 days in case the player wants
+//     it back (api/cloud-saves.php: keepSave). "kept" is false if there was
+//     no save, or the copy couldn't be written.
 //
 // Saves nobody has updated for KEEP_DAYS are deleted (on the next save by anyone).
 // The code is made at random by the game (60 bits), and the database keeps
@@ -29,6 +33,7 @@
 
 declare(strict_types=1);
 ini_set('display_errors', '0');
+require __DIR__ . '/cloud-saves.php'; // cloudDb(), keepSave(), pruneKept()
 
 // ---------- settings ----------
 // Same folder (and secret key) as api/leaderboard.php.
@@ -101,39 +106,6 @@ function secret(string $dir): string
     return $key;
 }
 
-/** The cloud saves database ($dir/cloud.sqlite), its table made or brought up to date on first use. */
-function db(string $dir): PDO
-{
-    $pdo = new PDO("sqlite:$dir/cloud.sqlite");
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-    $pdo->exec('PRAGMA busy_timeout = 5000');
-    $pdo->exec('PRAGMA journal_mode = WAL');
-    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 2) {
-        $pdo->exec('BEGIN IMMEDIATE');
-        $pdo->exec(
-            'CREATE TABLE IF NOT EXISTS saves (
-                code TEXT PRIMARY KEY,      -- keyed hash of the code
-                data BLOB NOT NULL,         -- the save, as the game sent it
-                enc TEXT NOT NULL,          -- "gzip" or "json"
-                summary TEXT NOT NULL,      -- small JSON shown before loading it
-                progress INTEGER NOT NULL,  -- levels + daily puzzles done
-                updated INTEGER NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS hits (
-                ip TEXT NOT NULL,           -- keyed hash of the IP address
-                kind TEXT NOT NULL,         -- "put", "get" or "new"
-                t INTEGER NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip, kind, t);
-            CREATE INDEX IF NOT EXISTS saves_updated ON saves (updated);
-            PRAGMA user_version = 2;'
-        );
-        $pdo->exec('COMMIT');
-    }
-    return $pdo;
-}
-
 /** So many requests of a kind per address per 10 minutes ("new": per day). Call inside a transaction. */
 function limit(PDO $pdo, string $ip, string $kind, int $max): void
 {
@@ -184,7 +156,7 @@ if (!preg_match(CODE, $code)) fail(400, 'Bad code.');
 $action = $in['action'] ?? '';
 try {
     $secret = secret($DATA_DIR);
-    $pdo = db($DATA_DIR);
+    $pdo = cloudDb($DATA_DIR);
     $key = hash_hmac('sha256', "cloud:$code", $secret);
     $ip = hash_hmac('sha256', 'ip:' . clientAddress(), $secret);
     $saved = fn(int $t) => gmdate('c', $t);
@@ -212,6 +184,7 @@ try {
         $pdo->exec('COMMIT');
         $pdo->exec('BEGIN IMMEDIATE');
         $pdo->prepare('DELETE FROM saves WHERE updated < ?')->execute([$now - KEEP_DAYS * 86400]);
+        pruneKept($pdo, $DATA_DIR, $now); // (switched-off saves whose 30 days are up)
         $q = $pdo->prepare('SELECT summary, progress, updated FROM saves WHERE code = ?');
         $q->execute([$key]);
         $old = $q->fetch();
@@ -230,14 +203,35 @@ try {
         reply(200, ['ok' => true, 'saved' => $saved($now)]);
     }
 
-    // Load the save for this code, or delete it (cloud save turned off).
+    // Load the save for this code, or take it away (cloud save turned off).
     if ($action === 'get' || $action === 'delete') {
         $pdo->exec('BEGIN IMMEDIATE');
         limit($pdo, $ip, 'get', GET_LIMIT);
         $pdo->exec('COMMIT');
         if ($action === 'delete') {
-            $pdo->prepare('DELETE FROM saves WHERE code = ?')->execute([$key]);
-            reply(200, ['ok' => true]);
+            // Out of the database, so the code loads nothing any more, but a
+            // copy is put away as a file for 30 days first (keepSave). If the
+            // copy can't be made (a full disk, say) the save still goes: the
+            // player asked for it to.
+            $now = time();
+            $pdo->exec('BEGIN IMMEDIATE');
+            pruneKept($pdo, $DATA_DIR, $now);
+            $q = $pdo->prepare('SELECT data, enc, summary, updated FROM saves WHERE code = ?');
+            $q->execute([$key]);
+            $row = $q->fetch();
+            $q->closeCursor();
+            $kept = false;
+            if ($row) {
+                $free = @disk_free_space($DATA_DIR);
+                if ($free !== false && $free < MIN_FREE_DISK) {
+                    error_log("Lettersphere cloud: disk nearly full ($free bytes free), a switched-off save was not kept");
+                } else {
+                    $kept = keepSave($pdo, $DATA_DIR, $key, $row, $now) !== null;
+                }
+                $pdo->prepare('DELETE FROM saves WHERE code = ?')->execute([$key]);
+            }
+            $pdo->exec('COMMIT');
+            reply(200, ['ok' => true, 'kept' => $kept]);
         }
         $q = $pdo->prepare('SELECT data, enc, summary, updated FROM saves WHERE code = ?');
         $q->execute([$key]);

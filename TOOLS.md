@@ -367,7 +367,8 @@ has now.
 
 These back up the leaderboard and cloud-save databases and the secret key their
 player IDs are hashed with. Without the key, a restored database matches no
-one.
+one. (The switched-off cloud saves kept for 30 days in `removed-saves/` aren't
+backed up.)
 - Each run writes `/var/backups/lettersphere/lettersphere-YYYY-MM-DD.tar.gz`.
 - It keeps every day for 14 days, then Sundays for 12 weeks.
 - The cron file runs it at 09:00 UTC.
