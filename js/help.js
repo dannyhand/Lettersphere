@@ -28,18 +28,26 @@ export const HELP_SECTIONS = [
   'more',
 ];
 
-// small helpers for the page's markup (all text here is our own, never a player's):
-// a button's icon copied from the play screen (so Help always matches it),
-// shown as a round button or a plain icon; a board square; a row (icon,
-// title, text); a bullet list; a lock bubble; a stats-row icon
+// Small helpers for the page's markup. All the text that goes through them is
+// our own (the language file's), never something a player wrote, so it's put
+// in as HTML.
+
+/** The icon (SVG markup) of the button with this id, copied from the real page so Help always matches it; '' if it isn't there. (Not the progress ring some buttons also carry.) */
 const svgOf = (id) => document.querySelector(`#${id} svg:not(.ring)`)?.outerHTML ?? '';
+/** That icon drawn as one of the round buttons under the board; `cls` colours it like the real one ('hint', 'rocket'). */
 const roundIcon = (id, cls = '') => `<span class="help-btn ${cls}" aria-hidden="true">${svgOf(id)}</span>`;
+/** That icon on its own, as the top bar's buttons look (the arrows, Restart, the calendar). */
 const iconIcon = (id) => `<span class="help-icon" aria-hidden="true">${svgOf(id)}</span>`;
+/** A square of the board: `cls` is its kind ('bulb', 'rocket', 'hinted', 'filled'), `letter` what it shows. */
 const square = (cls, letter = '') => `<span class="help-sq ${cls}" aria-hidden="true">${letter}</span>`;
+/** One line of the "Game Board" section: a picture (`icon`, markup from the helpers here), then a bold title and a sentence about it. */
 const row = (icon, title, text) =>
   `<div class="help-row">${icon}<div><b>${title}</b><p>${text}</p></div></div>`;
+/** A bullet list of sentences. */
 const list = (items) => `<ul class="help-list">${items.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+// the lock bubble a puzzle shows when short words don't count there (with a 3 in it, as for 3-letter words)
 const lockBubble = '<span class="help-lock" aria-hidden="true">3</span>';
+/** The icon of one of the stats above the board (the timer, hints used, bonus words, stars), by the id of the number beside it. */
 const stat = (id) => {
   const el = document.getElementById(id)?.closest('.stat');
   return `<span class="help-stat" aria-hidden="true">${el?.querySelector('svg')?.outerHTML ?? ''}</span>`;

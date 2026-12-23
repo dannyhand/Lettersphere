@@ -84,15 +84,27 @@ const refused = (err) => err?.status >= 400 && err.status < 500 && err.status !=
 // sent again and again).
 let memory = null; // the list, once storage has failed
 
+/**
+ * Does this look like a score waiting to be sent: an object with a level key
+ * and the time it was played? (the outbox comes from storage, so it's checked)
+ */
 const isScore = (s) =>
   s && typeof s === 'object' && typeof s.level === 'string' && Number.isFinite(s.playedAt);
 
+/**
+ * The scores waiting to be sent, oldest first: from storage, or from memory
+ * once storage has failed. Anything that isn't a score is left out.
+ */
 function outbox() {
   if (memory) return [...memory];
   const list = Store.get(OUTBOX, []);
   return Array.isArray(list) ? list.filter(isScore) : [];
 }
 
+/**
+ * Keep the waiting list. It's read back after saving: if storage didn't take
+ * it (full, or blocked), the list lives in memory from then on.
+ */
 function saveOutbox(list) {
   if (!memory) {
     Store.set(OUTBOX, list);
@@ -101,6 +113,7 @@ function saveOutbox(list) {
   memory = [...list]; // storage didn't take it
 }
 
+/** A name for one waiting score: its level and the moment it was played ("12@1766443200000"). */
 const keyOf = (s) => `${s.level}@${s.playedAt}`;
 // Scores submit() is waiting on (by keyOf), and which of them the server took.
 const waitingOn = new Set();
@@ -212,6 +225,8 @@ export const Leaderboard = {
   flush() {
     if (!this.enabled || navigator.onLine === false || !outbox().length) return flushing || Promise.resolve();
     if (flushing) return flushing;
+    // one run of sending; an error just ends it (what's left waits for the
+    // next run)
     const run = () => sendWaiting().catch(() => {});
     flushing = (
       navigator.locks && !memory
@@ -257,11 +272,6 @@ export const Leaderboard = {
   },
 
   /**
-   * Global Stats: { periods: { day, week, month, all: { players, nameless, beaten,
-   * scores, perfect, hints, free_hints, tokens, theme } }, themes: { code:
-   * scores }, at }. Rejects when offline or unreachable.
-   */
-  /**
    * { events, boosts }: the events on today (the server's date) this player
    * hasn't had yet ([{ id, message, icon, freeHints, rockets, theme, ... }]),
    * and what every event on today does to play (js/boosts.js). Rejects when
@@ -296,6 +306,13 @@ export const Leaderboard = {
     );
   },
 
+  /**
+   * Global Stats: { periods: { day, week, month, all: { players, nameless, beaten,
+   * scores, perfect, hints, free_hints, tokens, theme } }, themes: { code:
+   * scores }, at }. Waits first for a score that's being sent (for one
+   * request's timeout at most), so a win a moment ago is counted. Rejects when
+   * offline or unreachable.
+   */
   async global() {
     if (!this.enabled) throw new Error('off');
     if (navigator.onLine === false) throw new Error('offline');

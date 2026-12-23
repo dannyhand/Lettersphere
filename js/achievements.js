@@ -82,6 +82,10 @@ export const ACHIEVEMENTS = LIST.map(([id, icon, fact, need]) => ({
   get name() {
     return tr(`achv.${id}`);
   },
+  /**
+   * The line under the name saying how it's earned (looked up when shown, like
+   * the name).
+   */
   get about() {
     return tr(`achv.${id}.about`);
   },
@@ -97,6 +101,8 @@ export const ACHIEVEMENTS = LIST.map(([id, icon, fact, need]) => ({
  */
 function state() {
   const s = Store.get('achievements', {});
+  // v if it's a plain object, else an empty one (a damaged save can hold
+  // anything)
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   // (anything damaged is dropped: an achievement is simply earned again)
   const earned = Object.fromEntries(

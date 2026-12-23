@@ -56,6 +56,7 @@ import { todayKey } from './daily.js';
 import { Achievements } from './achievements.js';
 import { tr, language } from './i18n.js';
 
+/** The element with this id (the play screen's parts, in index.html). */
 const $ = (id) => document.getElementById(id);
 const RING = 2 * Math.PI * 24; // bonus ring circumference (r=24)
 
@@ -96,8 +97,12 @@ export class Game {
     setInterval(() => this.idleTick(), 500);
     this.board = new Board($('board'), document.querySelector('.board-area'));
     this.wheel = new LetterWheel($('wheel'), {
+      // the letters picked so far changed: show them above the wheel
       onChange: (w) => this.preview(w),
+      // the finger lifted (or Enter was pressed): try the word
       onSubmit: (w) => this.submit(w),
+      // the n-th letter was just picked: a click that rises in pitch with each
+      // letter, and a short buzz
       onLetter: (n) => {
         Sound.play('letter', { pitch: n });
         buzz('letter');
@@ -784,11 +789,6 @@ export class Game {
   }
 
   /**
-   * Launch a rocket: the first letter of half the level's words (words still
-   * missing it, chosen at random), or of every word with the Mega Rockets perk. Counts as a hint: one star, and a hint on
-   * the leaderboard. Returns false if there's nothing to show or no rocket.
-   */
-  /**
    * Words a rocket could help: not found yet, and their first letter not
    * showing (a hint, another rocket or a crossing word may have shown it).
    * Returns [{ wi, first }].
@@ -820,7 +820,10 @@ export class Game {
    * Launch a rocket. The first one on a level shows the first letter of half
    * the level's words; once one has been used there, the next shows all the
    * ones left; a Mega Rocket shows them all at once (and is the last rocket
-   * that level takes). Only words whose first letter isn't showing are picked.
+   * that level takes). Only words whose first letter isn't showing are picked,
+   * at random. A rocket counts as a hint: one star, and a hint on the
+   * leaderboard. Returns false if no rocket could be used (nothing left to
+   * show, a Mega Rocket already used here, or none held).
    */
   launchRocket() {
     const blocked = this.rocketBlocked();
@@ -873,8 +876,9 @@ export class Game {
 
   /**
    * Which words carry a light bulb (the same for everyone, picked from the level key):
-   *  - one in every puzzle with 6+ letters
-   *  - one more (a different word) in every puzzle with 9+ words
+   *  - one in every puzzle with 6+ letters (CONFIG.BULB_MIN_LETTERS), and in
+   *    5-letter levels from level 15 on (BULB_5_FROM_LEVEL)
+   *  - one more (a different word) in every puzzle with 9+ words (BULB2_MIN_WORDS)
    * Each pays out once, ever; collected ones aren't shown again, and a level
    * that's already been won shows none (all its words were found before).
    * Returns [{ wi: word index, id: what's stored once it's collected }].
@@ -888,6 +892,9 @@ export class Game {
     const choices = level.words
       .map((_, wi) => wi)
       .filter((wi) => starts.filter((k) => k === starts[wi]).length === 1);
+    // A number worked out from the level's key and a `salt` (so the first
+    // bulb, the second and the Lucky Bulbs one each get their own). The same
+    // on every device: everyone finds a bulb on the same word.
     const hash = (salt) => {
       let h = 2166136261; // FNV-1a hash
       for (const ch of `${salt}:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -1036,6 +1043,8 @@ export class Game {
     if (!this.state.bonus.length) {
       list.innerHTML = `<p class="muted small">${tr('bonus.noneYet')}</p>`;
     }
+    // add one word to the list as a chip; `before`: dimmed (found on an
+    // earlier play, so it paid no point this time)
     const chip = (w, before) => {
       const c = document.createElement('span');
       c.className = before ? 'chip chip-before' : 'chip';

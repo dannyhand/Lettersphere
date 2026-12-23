@@ -398,6 +398,7 @@ export const Backup = {
     // local date and time, e.g. lettersphere-backup-2026-12-13-085412, so backups
     // made the same day (say from the website and the Android app) don't clash
     const d = new Date();
+    // two digits: 7 -> "07"
     const p2 = (n) => String(n).padStart(2, '0');
     const date = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
     const time = `${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;

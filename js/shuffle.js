@@ -33,6 +33,8 @@ import { tr } from './i18n.js';
 // (labels: shuffle.group.<id> in js/i18n/en-US.js)
 export const SHUFFLE_GROUPS = ['light', 'semi', 'dark', 'neon', 'special'].map((id) => ({
   id,
+  // the group's name as shown on Theme Shuffle's chips (looked up when shown,
+  // so it follows the language)
   get label() {
     return tr(`shuffle.group.${id}`);
   },
@@ -70,6 +72,11 @@ const hash = (s) => {
 };
 
 const byId = new Map(THEMES.map((t) => [t.id, t]));
+/**
+ * Is this theme (by id) one of the Special group: Newspaper and the like,
+ * which restyle the whole board? round() keeps those out of the first places
+ * of the first round of levels, so a new player meets them a little later.
+ */
 const isSpecial = (id) => groupOf(byId.get(id)) === 'special';
 
 const decks = new Map(); // worked-out rounds of a deck: "pool|kind|round" -> theme ids

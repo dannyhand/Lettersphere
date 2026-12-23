@@ -25,6 +25,7 @@ import { CONFIG } from './config.js';
 import { THEMES, PREMIUM } from './themes.js';
 import { tr, countOf, language } from './i18n.js';
 
+/** The element with this id (the popup's parts, in index.html). */
 const $ = (id) => document.getElementById(id);
 const RECHECK_MS = 30 * 60 * 1000; // coming back to the game: ask again after this long
 
@@ -163,7 +164,6 @@ export const Events = {
     });
   },
 
-  /** Is an event's popup on screen? */
   /**
    * Resolves once the events are done with: checked, and every popup closed
    * (straight away if there are none). Whatever pops up next (the Android
@@ -176,6 +176,7 @@ export const Events = {
     });
   },
 
+  /** Is an event's popup on screen? */
   get isOpen() {
     return !$('event-overlay').hidden;
   },

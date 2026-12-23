@@ -25,6 +25,8 @@ function theme(id, name, mode, c) {
   return {
     id,
     englishName: name,
+    // the name players see, in the game's language (looked up when shown, so
+    // changing the language changes it)
     get name() {
       return tr(`theme.${id}`);
     },
@@ -55,6 +57,7 @@ function theme(id, name, mode, c) {
 // The theme groups on Themes & Perks (labels: themes.mode.<id>)
 export const MODES = ['light', 'semi', 'dark', 'special'].map((id) => ({
   id,
+  // the group's heading on Themes & Perks, in the game's language
   get label() {
     return tr(`themes.mode.${id}`);
   },

@@ -60,6 +60,7 @@ const ring = (cx, cy, rx, ry, n = 24, a0 = 0, turns = 1) =>
 
 /** Doodles, each a list of strokes (point lists; `true` at the end closes one). */
 const DOODLES = {
+  // a five-pointed star, drawn in one line without lifting the pen
   star: () => {
     const p = [];
     for (let i = 0; i < 5; i++) {
@@ -68,12 +69,14 @@ const DOODLES = {
     }
     return [[...p, true]];
   },
+  // a spiral winding out from the middle
   spiral: () => [
     Array.from({ length: 60 }, (_, i) => [
       50 + Math.cos(i * 0.32) * i * 0.72,
       50 + Math.sin(i * 0.32) * i * 0.72,
     ]),
   ],
+  // a cube in outline: its front square, then the edges of its top and side
   cube: () => [
     [[18, 36], [62, 36], [62, 80], [18, 80], true],
     [
@@ -91,6 +94,7 @@ const DOODLES = {
       [82, 18],
     ],
   ],
+  // a heart
   heart: () => [
     Array.from({ length: 33 }, (_, i) => {
       const t = (i / 32) * Math.PI * 2;
@@ -100,6 +104,7 @@ const DOODLES = {
       ];
     }),
   ],
+  // an arrow curving up to the right, and its head
   arrow: () => [
     [
       [10, 80],
@@ -113,6 +118,7 @@ const DOODLES = {
       [78, 40],
     ],
   ],
+  // a flower: a round middle with six round petals
   flower: () => {
     const s = [ring(50, 50, 10, 10, 14)];
     for (let k = 0; k < 6; k++) {
@@ -121,7 +127,9 @@ const DOODLES = {
     }
     return s;
   },
+  // a lightning bolt
   bolt: () => [[[56, 6], [30, 52], [50, 52], [40, 94], [72, 40], [52, 40], [66, 6], true]],
+  // a smiling face: a circle, two eyes and a curved mouth
   smiley: () => [
     ring(50, 50, 40, 40, 28),
     [
@@ -134,6 +142,7 @@ const DOODLES = {
     ],
     ring(50, 54, 22, 18, 10, 0.35, 0.36),
   ],
+  // a cloud: four bumps over a flat bottom
   cloud: () => [
     [
       ...ring(30, 62, 16, 14, 8, Math.PI * 0.5, 0.5),
@@ -143,6 +152,7 @@ const DOODLES = {
       [30, 76],
     ],
   ],
+  // a game of noughts and crosses: the grid, two crosses and a nought
   grid: () => [
     [
       [36, 10],
@@ -178,7 +188,9 @@ const DOODLES = {
       [72, 86],
     ],
   ],
+  // a planet with a ring round it
   planet: () => [ring(50, 50, 24, 24, 24), ring(50, 52, 46, 12, 28, -0.2)],
+  // a sun: a circle with nine rays
   sun: () => {
     const s = [ring(50, 50, 18, 18, 18)];
     for (let k = 0; k < 9; k++) {
@@ -190,6 +202,7 @@ const DOODLES = {
     }
     return s;
   },
+  // a row of four loops, as in handwriting practice
   loops: () => [
     Array.from({ length: 80 }, (_, i) => {
       const t = (i / 79) * Math.PI * 2 * 4;
@@ -490,6 +503,8 @@ function deform(r, pts, times, amp) {
 /** A closed shape through `pts`, as smooth curves (through the midpoints), so the paint's edge wanders softly. */
 const fillPoly = (ctx, pts) => {
   const n = pts.length;
+  // the point halfway between corner i and the next one (the curve passes
+  // through these)
   const mid = (i) => [(pts[i % n][0] + pts[(i + 1) % n][0]) / 2, (pts[i % n][1] + pts[(i + 1) % n][1]) / 2];
   ctx.beginPath();
   const m0 = mid(0);
@@ -862,6 +877,9 @@ function watercolor(r) {
     paint(box) {
       const pr = seeded(4545);
       const key = `${W}x${H}@${window.devicePixelRatio || 1}`;
+      // Paint one of the page's pictures on a paper-textured canvas `w` by
+      // `hh`: a wash of colour (`what` is 'wash0', 'wash1'...: the number says
+      // which), or else a spray of drops for a corner.
       const paintOne = (what, i, w, hh) => {
         const pc = paperCanvas(w, hh);
         if (what.startsWith('wash')) {

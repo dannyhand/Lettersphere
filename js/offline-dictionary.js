@@ -80,6 +80,10 @@ export const OfflineDictionary = {
     const cache = await caches.open(PREFIX + m.version);
     const queue = [...m.files];
     let done = 0;
+    // One of six downloads running side by side: take the next file name off
+    // the queue, fetch it unless the cache already has it (a download that was
+    // stopped part-way), store it, report progress; until the queue is empty.
+    // A file that fails stops the whole download with an error.
     const worker = async () => {
       while (queue.length) {
         const name = queue.shift();

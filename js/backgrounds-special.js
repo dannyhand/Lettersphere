@@ -206,7 +206,10 @@ const DIM = `${LINE};stroke-width:.6;stroke-opacity:.85`;
 function dimension(x0, y0, x1, y1) {
   const v = x0 === x1;
   const t = 3; // half a tick; an arrowhead's size
+  // the short stroke across the line's end at (x, y)
   const tick = (x, y) => (v ? `M${x - t} ${y}h${t * 2}` : `M${x} ${y - t}v${t * 2}`);
+  // an arrowhead whose point is at (x, y), opening towards the middle of the
+  // line (`s` is 1 at the start, -1 at the end)
   const head = (x, y, s) =>
     v
       ? `M${x - 1.6} ${y + s * t}L${x} ${y}L${x + 1.6} ${y + s * t}`
@@ -272,6 +275,8 @@ function gear(teeth = 12) {
   const step = (Math.PI * 2) / teeth;
   for (let i = 0; i < teeth; i++) {
     const a = i * step;
+    // a point of this tooth: `rr` out from the wheel's middle (50, 50), `da`
+    // radians round from the tooth's centre line
     const p = (rr, da) => `${fx(50 + Math.cos(a + da) * rr)} ${fx(50 + Math.sin(a + da) * rr)}`;
     d += `${i ? 'L' : 'M'}${p(36, -step * 0.28)}L${p(44, -step * 0.16)}L${p(44, step * 0.16)}L${p(36, step * 0.28)}`;
   }
@@ -423,13 +428,13 @@ const CRYSTAL =
   '<path d="M30 60L34 52M44 40L47 36" style="stroke:#ffffff;stroke-width:2.4;stroke-linecap:round"/>' +
   '</svg>';
 
+let spectrumPic = ''; // (the picture, once it has been painted)
 /**
  * A band of the spectrum as a small picture (a data URL), soft at its ends
  * and along its edges. Painted once: a CSS gradient with a mask over it
  * looked the same, but a phone then had to apply the mask to every drifting
  * rainbow on every frame.
  */
-let spectrumPic = '';
 function spectrum() {
   if (spectrumPic) return spectrumPic;
   const c = document.createElement('canvas');
@@ -560,6 +565,7 @@ const CRYSTAL_FLAKE = (() => {
   let d = '';
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3;
+    // a point `rr` out along this arm, or `da` radians to one side of it
     const p = (rr, da = 0) => `${fx(Math.cos(a + da) * rr)} ${fx(Math.sin(a + da) * rr)}`;
     d += `M0 0L${p(46)}M${p(22)}L${p(33, 0.3)}M${p(22)}L${p(33, -0.3)}M${p(34)}L${p(42, 0.2)}M${p(34)}L${p(42, -0.2)}`;
   }

@@ -88,8 +88,6 @@ await loadLanguage(pickLanguage(Settings.get('language')));
 applyI18n();
 document.documentElement.classList.remove('text-wait');
 
-/** "1 token", "3 tokens", "1,200 stars". */
-
 /** The element with this id (short, as it's used everywhere). */
 const $ = (id) => document.getElementById(id);
 /** Every screen's name: its data-screen in index.html, and its address (#/name). */
@@ -358,6 +356,10 @@ function openCalendar() {
   renderCalendar();
   $('cal-overlay').hidden = false;
 }
+/**
+ * Close the calendar. The puzzle underneath is left as it was (toggleCalendar
+ * goes back to today's).
+ */
 function closeCalendar() {
   $('cal-overlay').hidden = true;
 }
@@ -765,11 +767,16 @@ function holdForPopups() {
 // A message and a gift between two dates, set on the moderation page (js/events.js)
 Events.init({
   toast,
+  // an event's popup opened or closed: a level's timer stops, or runs again
+  // (unless Help is still open)
   hold: () => holdForPopups(),
+  // a gift just landed: the play screen shows the new free hints and rockets,
+  // and Themes & Perks a theme that was given
   changed: () => {
     if (game.level) game.updateWallet();
     if (document.querySelector('[data-screen="themes"].active')) renderThemes(); // (a theme given)
   },
+  // the popup's "Pick your free theme" button
   openThemes: () => go('themes'),
 });
 
@@ -1331,6 +1338,10 @@ async function showLeaderboard(box, key, allLocal, period = 'all') {
     p.textContent = text;
     return p;
   };
+  /**
+   * A grey note under the list: nobody has played yet, the player isn't in the
+   * top 25, the list is this device's own...
+   */
   const note = (text) => {
     const p = document.createElement('p');
     p.className = 'muted small lb-note';
@@ -1423,6 +1434,7 @@ function starsCard(chevron) {
     p.textContent = text;
     return p;
   };
+  /** A grey note under the list (see showLeaderboard: the same two builders). */
   const note = (text) => {
     const p = document.createElement('p');
     p.className = 'muted small lb-note';
@@ -1633,6 +1645,11 @@ function fillCards(parent, count, card, first = 0) {
   // a card's height (they're all alike until one is opened), for the blocks still empty
   const height = blocks[at]?.firstElementChild?.getBoundingClientRect().height;
   if (height) parent.style.setProperty('--card-h', `${height}px`);
+  /**
+   * The rest of the blocks, nearest first: up to 6 ms of filling, then the
+   * browser gets a turn (to draw a frame, to take a touch), then 6 ms more,
+   * until every block has its cards or the filling is stopped.
+   */
   const more = () => {
     if (stopped) return;
     const until = performance.now() + 6;
@@ -1642,8 +1659,11 @@ function fillCards(parent, count, card, first = 0) {
   if (next < order.length) setTimeout(more, 30);
   return () => (stopped = true);
 }
-// Stops the filling of the Scores list, and of Daily Scores (see fillCards).
+// The functions that stop a long list being filled (fillCards returns one):
+// called before the list is built again, and when its page is left.
+/** Stops the filling of the Scores list (nothing to stop until it's first built). */
 let stopScores = () => {};
+/** Stops the filling of Daily Scores. */
 let stopDailyScores = () => {};
 
 /** Scores: the Stars leaderboard, then every level, beaten or not (so its leaderboard can be looked at). */
@@ -2098,6 +2118,14 @@ function buildLengthChips() {
 // The moderation page's changes to the word list (words taken out or added),
 // from the server; the last ones are kept for offline play (js/dictionary.js).
 let wordsChecked = 0;
+/**
+ * Ask the server for the moderation page's changes to the word list and apply
+ * them (Dictionary.setChanges says whether the words themselves changed, not
+ * only definitions). If so, whatever was worked out from the old list is dropped:
+ * the Dictionary page's listing and Bonus Word Finder's count. Quiet when
+ * offline: the changes kept from last time still apply. `wordsChecked` is when
+ * this last ran, so coming back to the game only asks again after a while.
+ */
 async function syncWords() {
   wordsChecked = Date.now();
   try {
@@ -2145,6 +2173,10 @@ function dictRun(q) {
   const end = q ? lowerBound(src, q + '{') : src.length; // '{' sorts right after 'z'
   return {
     total: end - at,
+    /**
+     * The next `count` found words of the run (fewer at its end, none after
+     * it).
+     */
     next(count) {
       const out = src.slice(at, Math.min(end, at + count));
       at += out.length;
@@ -2734,6 +2766,12 @@ function previewBar(t) {
 // the page the effect still plays out; only its cards change.
 const PREVIEW = { delay: 2000, effect: 4000, margin: 1000 };
 let previewTimers = [];
+/**
+ * Show off `themeId`'s win effect on the Themes & Perks page, with the timing
+ * above. Called on every tap of a theme, so it first cancels the timers of a
+ * preview still on its way. A theme with no win effect (or null, to stop a
+ * preview) only makes the cards solid again.
+ */
 function previewWinEffect(themeId) {
   previewTimers.forEach(clearTimeout);
   previewTimers = [];
@@ -2742,6 +2780,8 @@ function previewWinEffect(themeId) {
     screen.classList.remove('see-through');
     return;
   }
+  // run fn in ms milliseconds, and remember the timer so the next tap can
+  // cancel it
   const at = (ms, fn) => previewTimers.push(setTimeout(fn, ms));
   at(PREVIEW.delay - PREVIEW.margin, () => screen.classList.add('see-through'));
   at(PREVIEW.delay, () => {
@@ -2939,8 +2979,10 @@ function openLink(url) {
 
 /** Resolves once no other popup (an "Are you sure?", Help, an event) is open. */
 function noPopups() {
+  // is one of the three open right now?
   const open = () => ['confirm-overlay', 'help-overlay', 'event-overlay'].some((id) => !$(id).hidden);
   return new Promise((done) => {
+    // look again every 0.4 s until they're all closed
     const wait = () => (open() ? setTimeout(wait, 400) : done());
     wait();
   });
