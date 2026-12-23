@@ -5214,6 +5214,13 @@ body.help-new .stat-help svg {
   color: var(--muted);
   font-weight: 500;
 }
+/* what's kept for good (a theme) comes after the event's last day, set apart
+   from it by a line, so the day reads as belonging to the lines above it */
+.event-extras .until + li {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+}
 /* the corner icons' own colours */
 .ev-holly .leaf {
   fill: #2f8f4e;
