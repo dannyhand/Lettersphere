@@ -36,10 +36,18 @@ const TEXT = 'var(--text)';
 const PALE = 'color-mix(in srgb, var(--accent) 55%, #fff)'; // the theme's colour, paler
 const DEEP = 'color-mix(in srgb, var(--accent) 70%, #000)'; // ...and deeper
 
+// How long a piece lasts: its family's number of ms times this. A piece left
+// along the swipe starts out under the finger, so it has to still be there
+// when the finger has moved on or lifted: twice its family's number. A
+// letter's burst flies out from under the finger, and needs less.
+// (On a phone that's struggling, lingering is cut back along with the number
+// of pieces: see lasting(), under "keeping up".)
+const LINGER = { pick: 1.4, move: 2 };
 // The most pieces on the wheel at once: a swipe that would make more just
-// leaves fewer (a pick's pieces still come, up to a second limit).
-const MAX_PIECES = 24;
-const MAX_WITH_PICKS = 38;
+// leaves fewer (a pick's pieces still come, up to a second limit). Enough for
+// a long word's whole trail to be there at once, now that pieces linger.
+const MAX_PIECES = 44;
+const MAX_WITH_PICKS = 64;
 // Every piece's size is its family's number times this (one place to make
 // them all bolder or finer).
 const SCALE = 1.3;
@@ -54,6 +62,7 @@ const SCALE = 1.3;
  *   n       how many a letter pick throws out (a swipe leaves one at a time)
  * then numbers, each a range [from, to] a piece takes a random value from:
  *   size    em across       life    ms it lasts       reach   em it travels
+ *   (a piece's life on the wheel is this number times LINGER, above)
  * and in `more`, where a piece needs them:
  *   spread  em it may wander sideways    sway   em it swings out halfway
  *   spin    degrees it turns, either way
@@ -235,7 +244,7 @@ const FAMILIES = {
       piece('dot', 'burst', 10, [1.8, 3], [600, 950], [10, 18], { ring: true, s: [1, 0.35] }),
       piece('spark', 'twinkle', 1, [5, 7], [300, 450], 0, { spin: [45, 90] }),
     ],
-    move: [piece('spark', 'twinkle', 1, [1.8, 3.2], [380, 600], 0, { spin: [45, 120] })],
+    move: [piece('spark', 'twinkle', 1, [1.8, 3.2], [450, 680], 0, { spin: [45, 120] })],
     oneColour: true,
   },
   // the neon themes: a pulse at each letter, and streaks of light
@@ -245,7 +254,7 @@ const FAMILIES = {
       piece('ripple', 'spread', 1, [10, 14], [450, 680], 0, { wide: [1.35, 1.7], s: [0.6, 1], o: 0.9 }),
       piece('dash', 'burst', 5, [4.5, 7.5], [340, 600], [8, 15], { face: true, s: [1, 0.5] }),
     ],
-    move: [piece('dash', 'burst', 1, [3, 5], [300, 480], [4, 8], { face: true, s: [1, 0.4] })],
+    move: [piece('dash', 'burst', 1, [3, 5], [440, 650], [4, 8], { face: true, s: [1, 0.4] })],
   },
   // pixel art: square bits, moving in jumps
   pixels: {
@@ -707,17 +716,20 @@ function draw(q, t) {
   const y = q.y + q.dy * far;
   let size = q.s0 + (q.s1 - q.s0) * far;
   let solid; // 0-1: how much of the piece's own solidness (q.o) shows
+  // A piece is at its full strength for the first part of its life, then
+  // fades for the rest: over half of it, so a trail thins out along its
+  // length and its oldest pieces go gently.
   if (q.how === 'twinkle') {
-    // on its spot: it grows, then goes
-    const up = t < 0.35 ? t / 0.35 : (1 - t) / 0.65;
+    // on its spot: it grows quickly, stays a while, then shrinks away
+    const up = t < 0.15 ? t / 0.15 : t < 0.45 ? 1 : (1 - t) / 0.55;
     size = q.s1 * (0.1 + 0.9 * up);
     solid = up;
   } else if (q.how === 'spread') {
     solid = (1 - t) ** 0.7; // (it fades as it grows, most of it near the end)
   } else {
     if (q.sway) x += Math.sin(far * Math.PI) * q.sway; // out to one side and back
-    const fadeFrom = q.sway === undefined ? 0.6 : 0.7;
-    solid = t < 0.12 ? t / 0.12 : t > fadeFrom ? (1 - t) / (1 - fadeFrom) : 1;
+    const fadeFrom = q.sway === undefined ? 0.45 : 0.55;
+    solid = t < 0.08 ? t / 0.08 : t > fadeFrom ? (1 - t) / (1 - fadeFrom) : 1;
   }
   c.globalAlpha = solid * q.o;
   if (q.shape === 'ripple') {
@@ -787,6 +799,14 @@ function richness() {
   return RICHNESS[pace.level];
 }
 
+/**
+ * How many times its family's life a piece lasts now: `linger` (one of
+ * LINGER) when all the pieces are being made (`share` 1), and nearer to 1 the
+ * more the trail has been thinned. Pieces that last longer mean more of them
+ * to draw in every frame, which a phone that's behind can do without.
+ */
+const lasting = (linger, share) => 1 + (linger - 1) * share;
+
 /** One frame: the layer wiped, every piece still alive drawn where it has got to, the rest dropped. */
 function frame(now) {
   const { c, canvas, pieces } = stage;
@@ -812,13 +832,15 @@ function frame(now) {
  * Add one piece of kind `p` at (x, y), in `colour`. `i` of `n`: its place
  * among the pieces thrown out together (for a firework's even ring; 0 of 1
  * otherwise). `radius`: of the picked letter it comes from (0 for a piece
- * left along the swipe): it starts on that circle's edge.
+ * left along the swipe): it starts on that circle's edge. `stay`: how many
+ * times its family's life it lasts (see LINGER and lasting()).
  * Its whole journey is settled here: where it flies to (dx, dy), how it turns
  * (r0 to r1), how it grows (s0 to s1), how long it lives.
  */
-function spawn(p, x, y, colour, i = 0, n = 1, radius = 0) {
+function spawn(p, x, y, colour, i = 0, n = 1, radius = 0, stay = 1) {
   const reach = within(p.reach);
   const wander = (p.spread || 0) * (Math.random() * 2 - 1);
+  // any direction at all
   const anyWay = () => Math.random() * TAU;
   // an angle within `half` radians either side of `mid` (0: right, PI/2: down, -PI/2: up)
   const toward = (mid, half) => mid + (Math.random() * 2 - 1) * half;
@@ -891,7 +913,7 @@ function spawn(p, x, y, colour, i = 0, n = 1, radius = 0) {
     // (only what floats has a sway: draw() tells by it being there at all)
     sway: how === 'float' ? (p.sway ? within(p.sway) * eitherWay() : 0) : undefined,
     born: performance.now(),
-    life: within(p.life),
+    life: within(p.life) * stay,
   });
   if (!stage.drawing) {
     stage.drawing = true;
@@ -920,9 +942,10 @@ export const Trails = {
     const { pick, colours, oneColour } = currentLook();
     const one = oneColour ? any(colours) : null;
     const share = richness();
+    const stay = lasting(LINGER.pick, share);
     for (const p of pick) {
       const n = Math.max(1, Math.round(p.n * share));
-      for (let i = 0; i < n; i++) spawn(p, spot.x, spot.y, one || any(colours), i, n, radius);
+      for (let i = 0; i < n; i++) spawn(p, spot.x, spot.y, one || any(colours), i, n, radius, stay);
     }
   },
 
@@ -938,7 +961,7 @@ export const Trails = {
     // (off the wheel's square, where nothing shows; or too many already)
     const full = stage.pieces.length >= MAX_PIECES * share;
     if (spot.x < -4 || spot.x > 104 || spot.y < -4 || spot.y > 104 || full) return;
-    spawn(any(move), spot.x, spot.y, any(colours));
+    spawn(any(move), spot.x, spot.y, any(colours), 0, 1, 0, lasting(LINGER.move, share));
   },
 
   /** Drop every piece in flight (a new level is put up). */
