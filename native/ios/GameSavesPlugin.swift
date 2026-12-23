@@ -36,8 +36,8 @@ public class GameSavesPlugin: CAPPlugin, CAPBridgedPlugin {
     private var signInDone = false
     private var waiting: [() -> Void] = []
 
-    /// Capacitor calls this once, when the plugin is made: Game Center's sign-
-    /// in is started here (see below).
+    /// Capacitor calls this once, when the plugin is made: Game Center's
+    /// sign-in is started here (see below).
     override public func load() {
         DispatchQueue.main.async {
             // Game Center signs the player in by itself. If it needs them (not

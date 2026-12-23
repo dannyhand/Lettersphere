@@ -113,8 +113,8 @@ fn main() {
 mod tests {
     use super::{check_url, clean_name};
 
-    /// check_url lets web and email links through, and nothing else (no files,
-    /// no scripts, no nonsense).
+    /// check_url lets web and email links through, and nothing else: no files,
+    /// no scripts, nothing that isn't a link.
     #[test]
     fn links() {
         assert!(check_url("https://lettersphere.net/privacy/").is_ok());
