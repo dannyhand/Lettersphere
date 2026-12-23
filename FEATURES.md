@@ -122,8 +122,8 @@ goes away.
   skies, leaves, petals, snow, confetti, cogs; drawn on a canvas over the
   wheel, thinner when frames come late, off with Reduce motion:
   `js/trails.js`), Golden
-  Letters (the wheel's letters in gold, in Art Deco lettering of fine parallel
-  lines: `css/fonts/`), Neon Everywhere.
+  Letters (the wheel's letters in glowing gold, in Art Deco lettering of fine
+  parallel lines: `css/fonts/`), Neon Everywhere.
 - Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).
 - Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In
   it, a failed Play Games sign-in also shows the service's error and the
