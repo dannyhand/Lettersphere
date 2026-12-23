@@ -326,8 +326,7 @@ export default {
   'rank.galaxy': 'Galaxia',
   'rank.universe': 'Universo',
   'rank.cardNew': '¡Nuevo rango de estrellas!',
-  'rank.cardText':
-    'Lo ganaste con tus {stars}. Tu insignia sale junto a tu nombre en las clasificaciones, y tu sello marca cada victoria.',
+  'rank.cardText': 'Lo ganaste con tus {stars}. Tu insignia sale junto a tu nombre en las clasificaciones.',
   'rank.cardSky': 'Ver mi cielo',
   'menu.menuRank': 'Tu rango de estrellas: {name}. Abrir tu cielo',
   'menu.menuSky': 'Tu cielo',
