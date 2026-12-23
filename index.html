@@ -287,12 +287,15 @@
           </span>
         </header>
         <div class="stats">
+          <!-- #stat-pace: the Best-Time Pacer perk (js/game.js updatePace): a flag and the time to beat, then how far ahead or behind -->
           <span class="stat" data-i18n-attr="title:common.time"
             ><svg viewBox="0 0 24 24">
               <circle cx="12" cy="13" r="8" />
               <path d="M12 9v4l2.5 2.5M9.5 2.5h5" /></svg
-            ><b id="stat-time">0:00</b></span
-          >
+            ><b id="stat-time">0:00</b
+            ><i class="pace" id="stat-pace" hidden
+              ><svg viewBox="0 0 24 24"><path d="M6 21V4h11.5l-3 4.5 3 4.5H6" /></svg><b></b></i
+          ></span>
           <span class="stat" data-i18n-attr="title:common.hintsUsed"
             ><svg viewBox="0 0 24 24">
               <path

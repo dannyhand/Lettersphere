@@ -4,7 +4,7 @@
 // 5, 10, 15, 20, ... 2000: 89 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each (Theme Shuffle is free for everyone)
-// 46 themes + 14 for the perks = 60 tokens, so earning all leaves spares.
+// 46 themes + 15 for the perks = 61 tokens, so earning all leaves spares.
 //
 // Saved under 'themeTokens' (its name from before perks) as
 //   { earned, unlocked: [theme ids], perks: [perk ids], free: [theme ids], vouchers: n }
@@ -71,6 +71,11 @@ export const PERKS = {
   bonusFinder: {
     cost: 1,
     setting: 'bonusFinder',
+  },
+  // js/game.js (paceNow, updatePace); js/app.js (the win card's note)
+  bestTimePacer: {
+    cost: 1,
+    setting: 'bestTimePacer',
   },
   // css/style.css (body.golden-letters)
   // `packOff`: when it comes with Unlock Everything it starts switched off

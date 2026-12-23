@@ -648,11 +648,12 @@ function unlockAfter(level) {
  * The game's onWin: fill in and show the Level Complete card (#win-overlay).
  * `entry` is the score just saved (stars, timeMs, hints, freeHints, bonus);
  * `rank` its place among this device's scores for the level (0 = best);
- * `prevBest` the best stars before (null the first time); rocketsWon and
+ * `prevBest` the best stars before, and `prevFastest` the fastest time (ms)
+ * before (both null the first time); rocketsWon and
  * rocketDuds are a replay's rockets (duds can be repaired: showDud). Runs
  * after unlockAfter, so tokenNote is already set.
  */
-function showWin({ level, entry, rank, prevBest, rocketsWon = 0, rocketDuds = 0 }) {
+function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon = 0, rocketDuds = 0 }) {
   const n = level.level;
   lastPlayed = n;
   $('win-level').textContent = level.daily
@@ -668,6 +669,15 @@ function showWin({ level, entry, rank, prevBest, rocketsWon = 0, rocketDuds = 0 
   const notes = [];
   if (prevBest != null && entry.stars > prevBest) notes.push(tr('win.newBest', { n: prevBest }));
   if (entry.hints) notes.push(tr('win.hintStars', { n: entry.hints }));
+  // the Best-Time Pacer: how this time compares with the fastest before it (in
+  // the whole seconds shown, as on the timer: under a second apart says nothing)
+  if (prevFastest !== null && Unlocks.perkOn('bestTimePacer')) {
+    const apart = Math.floor(entry.timeMs / 1000) - Math.floor(prevFastest / 1000);
+    if (apart)
+      notes.push(
+        tr(apart < 0 ? 'win.paceFaster' : 'win.paceSlower', { time: formatTime(Math.abs(apart) * 1000) })
+      );
+  }
   const ts = timeStars(level, entry.timeMs);
   if (ts < CONFIG.STARS.MAX) {
     const tiers = starTiers(level);
@@ -2451,6 +2461,9 @@ const PERK_ICONS = {
   streakShield:
     '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   bonusFinder: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>',
+  // a stopwatch on the move
+  bestTimePacer:
+    '<svg viewBox="0 0 24 24"><circle cx="14" cy="13.5" r="6.5"/><path d="M14 10v3.5l2 2M12 4h4M2 10.5h3.5M1 14h3.5M2.5 17.5H6"/></svg>',
   luckyBulbs:
     '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 5a5.5 5.5 0 0 0-3.2 10c.5.4.9 1.1.9 1.8V17h4.6v-.2c0-.7.4-1.4.9-1.8A5.5 5.5 0 0 0 12 5z"/><path d="M19 2.5v3M17.5 4h3M4.5 4v2.4M3.3 5.2h2.4"/></svg>',
   // the Rocket button's rocket, with sparks

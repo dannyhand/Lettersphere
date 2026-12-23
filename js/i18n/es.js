@@ -81,6 +81,11 @@ export default {
   'play.challenge': '¡Nivel desafío: {n} letras!',
   'play.freeHintsEarned': { one: '¡Ganaste una pista gratis!', other: '¡Ganaste {n} pistas gratis!' },
   'play.lengthLocked': 'Las palabras de {n} letras no cuentan en este crucigrama',
+  // (the Best-Time Pacer perk: what the pace beside the timer means, said when it's tapped)
+  'play.pace.target': 'Tu mejor tiempo: {time}',
+  'play.pace.ahead': '{time} por delante de tu mejor tiempo',
+  'play.pace.behind': '{time} por detrás de tu mejor tiempo',
+  'play.pace.even': 'Al mismo ritmo que tu mejor tiempo',
   'play.rocketLabel': 'Cohete (tienes {n}): muestra la primera letra de la mitad de las palabras',
   'play.rocketLabelMega': 'Cohete (tienes {n}): muestra la primera letra de todas las palabras',
   'play.lengthLockedHere': 'Las palabras de {n} letras están bloqueadas aquí',
@@ -113,6 +118,8 @@ export default {
   'win.newBest': '¡Tu mejor resultado en este nivel! (antes {n})',
   'win.hintStars': { one: '−{n} estrella por pistas', other: '−{n} estrellas por pistas' },
   'win.finishUnder': 'Termina en menos de {time} para tener {n} estrellas de tiempo',
+  'win.paceFaster': '{time} más rápido que tu mejor tiempo',
+  'win.paceSlower': '{time} más lento que tu mejor tiempo',
   'win.rank': 'Puesto {rank} de {n} en este nivel',
   'win.streak': '¡Racha de {n} días!',
   'win.streakStarted': 'Empezaste una racha. ¡Vuelve mañana!',
@@ -430,6 +437,8 @@ export default {
     'Cada nivel vale hasta <b>{n} estrellas</b>. Termina más rápido para tener más: la página de Puntuaciones muestra los tiempos de cada nivel.',
   'help.stars.2': 'Cada pista o cohete quita <b>{n} estrella</b>. Las pistas gratis no.',
   'help.stars.3': 'Repite un nivel cuando quieras: cuenta tu mejor resultado.',
+  'help.stars.pacer':
+    'Con la ventaja <b>{perk}</b>, el reloj de un nivel que ya superaste también muestra tu ritmo: <b>−0:07</b> es 7 segundos por delante de tu mejor tiempo, <b>+0:04</b> es 4 segundos por detrás.',
   'help.free.1':
     'Cada palabra extra <b>nueva</b> en un nivel vale un punto, o un cuarto de punto si solo tiene {n} letras. En un nivel que ya superaste, vale medio punto, y las que encontraste en otra partida no cuentan otra vez.',
   'help.free.2':
@@ -958,6 +967,9 @@ export default {
   'perk.megaRockets.about': 'Un cohete muestra la primera letra de todas las palabras, no solo de la mitad.',
   'perk.bonusFinder': 'Buscador de extras',
   'perk.bonusFinder.about': 'La lista de palabras extra muestra cuántas quedan escondidas en cada nivel.',
+  'perk.bestTimePacer': 'Ritmo del mejor tiempo',
+  'perk.bestTimePacer.about':
+    'En un nivel que ya superaste, el reloj muestra cuánto vas por delante o por detrás de tu mejor tiempo.',
   'perk.goldenLetters': 'Letras doradas',
   'perk.goldenLetters.about': 'Las letras de la rueda brillan en dorado, con un estilo de los años 20.',
   'perk.neonEverywhere': 'Neón en todo',
