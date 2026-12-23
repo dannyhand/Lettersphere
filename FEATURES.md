@@ -20,6 +20,8 @@ goes away.
 - Locked word lengths: if a puzzle has no 3-letter answers, 3-letter words
   don't count (lock bubble in the stats row), and so on for longer lengths.
 - Stats row: timer, hints used, bonus words, stars if finished now, locked lengths.
+  A star lost (to the clock, a hint or a rocket) falls away from the pill as a
+  fading ghost; several lost together fall one after another.
 - Timer starts at the first word or hint, and pauses when leaving the level,
   switching apps or opening Help.
 - Nudges (on by default): after a while with no word, the wheel draws how an
