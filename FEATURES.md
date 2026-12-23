@@ -125,8 +125,11 @@ goes away.
 - Global Stats: everyone's play, for Today / This week / This month / All time,
   plus Theme Stats: each picked theme's share, and a Theme Shuffle row for
   games played with it on (themes it showed aren't counted as picked).
-- 26 achievements with dates and progress bars, announced on the win card
-  (`js/achievements.js`).
+- 42 achievements with dates and progress bars, announced on the win card
+  (`js/achievements.js`): levels and challenge levels beaten, stars, 12-star
+  puzzles, puzzles without a hint, Daily Puzzles and streaks, bonus words,
+  different words found (Wordsmith counts these, the Dictionary's number),
+  light bulbs, rockets, time played and themes unlocked.
 
 ## Dictionary and definitions
 

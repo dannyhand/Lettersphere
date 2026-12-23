@@ -1891,6 +1891,13 @@ const ACHIEVE_ICONS = {
     '<svg viewBox="0 0 24 24"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.5 6 8zM7.2 11.7L9 13l1.6-1.4"/></svg>',
   palette:
     '<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.8-1 1.3-2-.6-1.2.2-2.5 1.6-2.5H17a3.5 3.5 0 0 0 3.5-3.7C20.3 7.4 16.5 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg>',
+  // a challenge level's diamond; a light bulb and a rocket, as on their buttons; a clock; a sun
+  diamond: '<svg viewBox="0 0 24 24"><path d="M12 3l7.5 9-7.5 9-7.5-9zM8 12h8"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  rocket:
+    '<svg viewBox="0 0 24 24"><path d="M19 5c-4.6 0-8.2 2.8-10.2 7.2l3 3C16.2 13.2 19 9.6 19 5zM16 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM8.8 12.4 5.4 12 3.8 14.6l4.1 1M11.6 15.2l.4 3.4-2.6 1.6-1-4.1M7.3 17.1c-1.1.6-2.1 1.9-2.6 3.3 1.4-.5 2.7-1.5 3.3-2.6"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
 };
 
 /** The Achievements screen: every achievement, earned ones first with when, the rest with how far along. */
