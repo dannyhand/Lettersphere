@@ -114,8 +114,8 @@ node tools/check-levels.mjs
 Fails if it finds:
 - repeated letter sets or word lists, including a level and a Daily Puzzle
   with the same letters;
-- an answer that can't be made from the letters, isn't in the dictionary, or is
-  bonus-only;
+- an answer that can't be made from the letters, isn't in the dictionary, is
+  bonus-only, or is on `answer-blocklist.txt`;
 - clashing or out-of-bounds words, or a level without a full-length word;
 - gaps in the level numbers, or challenge flags that don't match `js/config.js`;
 - Daily Puzzles with the wrong number of letters or answers that are too short.
