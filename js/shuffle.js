@@ -16,7 +16,9 @@
 //   unlocked or not (bought or given by an event), from the groups picked
 //   under the perk (Light, Semi-dark, Dark, Neon, Special; all five at
 //   first). Free themes are left out: the perk is there to show off the
-//   others. Every group has token themes. Special is the Special section's
+//   others. The one exception is the free Neon, which takes its turn with
+//   the three token Neons: a Neon group without the Neon itself looked like a
+//   mistake. Every group has token themes. Special is the Special section's
 //   token themes that aren't neon (Newspaper, Blueprint...); its free themes
 //   (High contrast, Monochrome, Color-safe, Night Red) are never in it.
 //
@@ -49,6 +51,9 @@ const BLOCK = 2;
  * first HOLD places (levels 3 to 2 + HOLD * BLOCK).
  */
 const HOLD = 10;
+
+/** The one free theme that Theme Shuffle shows: Neon, with the Neon group. */
+const FREE_NEON = 'neon';
 
 /** A theme's group for the shuffle (null: never shuffled in). */
 const groupOf = (t) => (t.mode !== 'special' ? t.mode : t.id.startsWith('neon') ? 'neon' : 'special');
@@ -153,9 +158,15 @@ export const Shuffle = {
     Settings.set('shuffleHasSpecial', true);
   },
 
-  /** The themes in the pool (token themes only), in THEMES order (so everyone's deck is the same). */
+  /**
+   * The themes in the pool: the token themes of the groups picked, and with
+   * the Neon group the free Neon too. In THEMES order, so everyone's deck is
+   * the same.
+   */
   pool(groups = this.groups()) {
-    return THEMES.filter((t) => t.premium && groups.includes(groupOf(t))).map((t) => t.id);
+    return THEMES.filter((t) => (t.premium || t.id === FREE_NEON) && groups.includes(groupOf(t))).map(
+      (t) => t.id
+    );
   },
 
   /** The theme for levels 1-2. */

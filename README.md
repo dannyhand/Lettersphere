@@ -256,8 +256,9 @@ kept through Reset and are in backups.
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
-themes it draws from (all five at first). The first time through, the Special
-themes wait until level 23. `js/shuffle.js`.
+themes it draws from (all five at first). The free Neon takes its turn with the
+three token Neons. The first time through, the Special themes wait until level
+23. `js/shuffle.js`.
 
 **Store apps only** (the Google Play build, and an iOS app later): a Shop card
 sells Unlock Everything (every token theme and perk, bought once), a Hint Pack

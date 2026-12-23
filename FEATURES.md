@@ -101,8 +101,8 @@ goes away.
   46 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
-  Semi-dark, Dark, Neon, Special; the first time through, Special themes
-  wait until level 23), Double Free
+  Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
+  group; the first time through, Special themes wait until level 23), Double Free
   Hints, Streak Shield, Lucky Bulbs, Mega Rockets, Bonus Word Finder, Golden
   Letters, Neon Everywhere.
 - Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).
