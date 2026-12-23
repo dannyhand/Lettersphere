@@ -112,7 +112,8 @@ goes away.
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
   group; the first time through, Special themes wait until level 23), Double Free
   Hints, Streak Shield, Lucky Bulbs, Mega Rockets, Bonus Word Finder, Golden
-  Letters, Neon Everywhere.
+  Letters (the wheel's letters in gold, in Art Deco lettering of fine parallel
+  lines: `css/fonts/`), Neon Everywhere.
 - Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).
 - Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In
   it, a failed Play Games sign-in also shows the service's error and the

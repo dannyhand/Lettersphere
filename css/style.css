@@ -3493,13 +3493,60 @@ a.btn {
   color: color-mix(in srgb, var(--accent-2) 70%, var(--text));
 }
 
-/* Golden Letters perk: gold letters on the wheel (selected ones keep the theme's colours) */
+/* Golden Letters perk: the wheel's letters in gold, in an Art Deco lettering
+   built from fine parallel lines.
+   The lettering is the font Zen Tokyo Zoo (SIL Open Font License: OFL.txt is
+   beside it in css/fonts/). Only its 26 capitals are kept, which makes the
+   file under 3 KB:
+     pyftsubset zen-tokyo-zoo-latin-400-normal.woff --unicodes=U+0041-005A \
+       --flavor=woff2 --layout-features='' --no-hinting --desubroutinize \
+       --notdef-outline
+   (the .woff is in the npm package @fontsource/zen-tokyo-zoo, version 5.3.1)
+   The browser fetches it only when the perk is on, and until it has arrived
+   the letters show in the usual font. */
+@font-face {
+  font-family: 'Lettersphere Deco';
+  src: url('fonts/zen-tokyo-zoo-caps.woff2') format('woff2');
+  /* its one weight stands for every weight, so the wheel's bold isn't faked by
+     smearing the lines together */
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* (every letter on the wheel, picked ones too: they'd jump between two
+   letterings as a word is swiped otherwise) */
+body.golden-letters .letter {
+  font-family: 'Lettersphere Deco', var(--font);
+  font-synthesis: none;
+  /* its capitals sit a little higher in the line than the usual font's: this
+     brings them down to the middle of a picked letter's circle (it moves them
+     by half of it) */
+  padding-top: 0.075em;
+  /* a hair's width more on every line (in the letter's own colour): on a small
+     wheel the lines are under a pixel wide and would look faint, and on a big
+     one it's too little to see */
+  -webkit-text-stroke: 0.35px;
+}
+/* --gold shades the letters; --gold-plain is a single gold for where the
+   shading can't be used */
+body.golden-letters {
+  --gold: linear-gradient(175deg, #fff3b0 0%, #f6c445 38%, #d99a1c 62%, #9c6a0a 100%);
+  --gold-plain: #eab530;
+}
+/* on a light theme, a deeper gold: the lettering's lines are fine, and the pale
+   top of the usual gold would fade into a white wheel */
+:root[data-scheme='light'] body.golden-letters {
+  --gold: linear-gradient(175deg, #f2c53c 0%, #d99a1c 35%, #b47a0c 65%, #7a5004 100%);
+  --gold-plain: #a87208;
+}
+/* gold, with a soft glow behind (picked letters keep the theme's colours).
+   The shading is a background cut to the shape of the letter. */
 body.golden-letters .letter:not(.sel) {
-  background-image: linear-gradient(175deg, #fff3b0 0%, #f6c445 38%, #d99a1c 62%, #9c6a0a 100%);
+  background-image: var(--gold);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: #d99a1c;
+  -webkit-text-stroke-color: transparent; /* (the shading fills the added width too) */
+  color: var(--gold-plain);
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0 6px rgba(246, 196, 69, 0.35));
 }
 

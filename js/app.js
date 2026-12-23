@@ -2608,7 +2608,12 @@ $('btn-refund').addEventListener('click', async () => {
 
 /** Turn on/off whatever the perks change straight away (Golden Letters, Neon Everywhere). */
 function applyPerks() {
-  document.body.classList.toggle('golden-letters', Unlocks.perkOn('goldenLetters'));
+  const golden = Unlocks.perkOn('goldenLetters');
+  document.body.classList.toggle('golden-letters', golden);
+  // Golden Letters has a lettering of its own (css/style.css): asked for now,
+  // so it's there by the time a wheel is shown and the letters don't change
+  // shape in front of the player. (Without it they'd just stay in the usual font.)
+  if (golden) document.fonts?.load('1em "Lettersphere Deco"', 'A').catch(() => {});
   document.body.classList.toggle('neon-everywhere', Unlocks.perkOn('neonEverywhere'));
 }
 
