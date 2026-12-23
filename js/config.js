@@ -194,12 +194,14 @@ export const CONFIG = {
   // prices are set there. `pack`: bought once, unlocks every token theme and
   // perk; the others give free hints and rockets each time. Each has a name
   // and a line of text (shop.name.<id>, shop.about.<id> in js/i18n/) and a
-  // picture (SHOP_ART in js/app.js). hints_large's text says how many times
-  // hints_small it is: keep it a whole multiple, hints and rockets alike.
+  // picture (SHOP_ART in js/app.js). The Shop works out the bigger pack's
+  // "+25% BONUS!" from these amounts and the store's prices (packBonus() in
+  // js/app.js), so it stays true when either changes. The amounts are also in
+  // each product's description in the stores: change those too.
   STORE_PRODUCTS: {
     unlock_everything: { pack: true },
-    hints_small: { freeHints: 500, rockets: 50 },
-    hints_large: { freeHints: 1500, rockets: 150 },
+    hints_small: { freeHints: 200, rockets: 20 },
+    hints_large: { freeHints: 500, rockets: 50 },
   },
 
   // Where a new version is got (js/updates.js updateStore): the GitHub

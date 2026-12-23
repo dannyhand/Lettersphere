@@ -88,10 +88,11 @@ goes away.
   colour), Winter Lights (snow on the squares, lights round the wheel).
 - In-app purchases in the store apps only (`js/purchases.js`,
   `docs/in-app-purchases.md`): a Shop card at the top of Themes & Perks with Unlock
-  Everything (one-time, every token theme and perk), a Hint Pack (500 free
-  hints + 50 rockets) and a Mega Hint Pack (1,500 + 150), and Restore
-  purchases. Each has its own picture and chips saying what it gives; "Best
-  value" marks the pack that's cheapest per hint at the store's prices. A
+  Everything (one-time, every token theme and perk), a Hint Pack (200 free
+  hints + 20 rockets) and a Mega Hint Pack (500 + 50), and Restore
+  purchases. Each has its own picture and chips saying what it gives; the
+  bigger pack's "+25% BONUS!" is worked out from the store's prices ("Best
+  value" marks the cheapest per hint if there's no such bonus). A
   Shop button among a level's stats opens it; with no free hints left it
   grows a little and glows, and its bag turns once every 30 seconds. A "More
   free hints" bubble hangs under it while it glows, filled in the glow's

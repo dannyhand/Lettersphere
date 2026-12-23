@@ -7,8 +7,8 @@
 //                      (Unlocks.packOwned). Kept for good, in backups and
 //                      cloud saves, and through Reset; Restore purchases
 //                      brings it back on a new phone.
-//   hints_small        500 free hints and 50 rockets, buy as often as wanted
-//   hints_large        1,500 free hints and 150 rockets
+//   hints_small        200 free hints and 20 rockets, buy as often as wanted
+//   hints_large        500 free hints and 50 rockets
 //
 // The stores are reached through cordova-plugin-purchase (installed by
 // .github/workflows/release.yml), which puts a global CdvPurchase in the app.

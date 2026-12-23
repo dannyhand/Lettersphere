@@ -315,7 +315,10 @@ export default {
     'Every locked theme and every perk, with no tokens needed. New ones are included too. Pay once, keep it forever.',
   'shop.about.hints_small':
     'Stuck on a word? A free hint shows a letter and costs no stars. Rockets show first letters.',
-  'shop.about.hints_large': 'The big one: {times} times as many hints and rockets as the Hint Pack.',
+  // (the big pack's text: until its price is known, then with its bonus)
+  'shop.about.hints_large': 'The big one: plenty of hints and rockets in one go.',
+  'shop.aboutBonus': 'You get {percent}% more hints and rockets than buying {times} Hint Packs.',
+  'shop.bonus': '+{percent}% BONUS!',
   'shop.bestValue': 'Best value',
   'shop.note': 'On the leaderboards, fewer hints rank higher, free ones too.',
   'shop.buyFor': 'Buy for {price}',
