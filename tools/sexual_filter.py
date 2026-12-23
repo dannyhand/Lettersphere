@@ -39,6 +39,9 @@ _SEXUAL = re.compile(
 
 
 def is_sexual_text(gloss: str) -> bool:
+    """Is this meaning (a definition's text) about sex or sexuality? Phrases on the neutral list
+    are set aside first, so they can't count.
+    """
     return bool(_SEXUAL.search(_NEUTRAL.sub(' ', gloss or '')))
 
 

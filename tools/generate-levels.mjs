@@ -73,6 +73,10 @@ if (!(MAX_USES >= 1) || (MAX_USES !== Infinity && !Number.isInteger(MAX_USES))) 
   console.error('--max-uses needs a whole number, 1 or more');
   process.exit(1);
 }
+/**
+ * A comma-separated option as a list: "Gin, into" -> ['gin', 'into'] ([] when
+ * the option wasn't given).
+ */
 const listArg = (a) =>
   typeof a === 'string'
     ? a
@@ -82,6 +86,11 @@ const listArg = (a) =>
     : [];
 
 // ---------- rng ----------
+/**
+ * A small seeded random generator (mulberry32): a function that returns the
+ * next number from 0 up to 1. The same seed always gives the same run of
+ * numbers, which is what makes the same level come out every time.
+ */
 function mulberry32(a) {
   return function () {
     a |= 0;
@@ -92,7 +101,12 @@ function mulberry32(a) {
   };
 }
 let rand = mulberry32(SEED + FROM);
+/** One item of a list, chosen by the seeded generator. */
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+/**
+ * A copy of a list in a random order (Fisher-Yates, with the seeded
+ * generator).
+ */
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -131,15 +145,25 @@ for (const w of BONUS_ONLY) BLOCK.add(w);
 // Proper nouns and adjectives (countries, peoples) are bonus words only, too.
 for (const w of fs.readFileSync(path.join(__dirname, 'proper-words.txt'), 'utf8').split('\n'))
   if (w.trim() && !w.startsWith('#')) BLOCK.add(w.trim());
+/**
+ * The words of a list that can be crossword answers: plain lower-case letters,
+ * in the game's dictionary, and not on a keep-out list (answer-blocklist.txt,
+ * bonus-only.txt, proper-words.txt).
+ */
 const clean = (list) => list.filter((w) => /^[a-z]+$/.test(w) && dict.has(w) && !BLOCK.has(w));
 const tierEasy = new Set(clean([...wordlist['english/10'], ...wordlist['english/20']]));
 const tierAll = new Set([...tierEasy, ...clean(wordlist['english/35'])]);
 
+/** How many of each letter a word has: "meet" -> { m: 1, e: 2, t: 1 }. */
 const counts = (w) => {
   const c = {};
   for (const ch of w) c[ch] = (c[ch] || 0) + 1;
   return c;
 };
+/**
+ * Can `word` be spelled from the letters in `pool` (letter counts, from
+ * counts()), using each no more often than it's there?
+ */
 function canMake(word, pool) {
   const c = { ...pool };
   for (const ch of word) {
@@ -148,6 +172,11 @@ function canMake(word, pool) {
   }
   return true;
 }
+/**
+ * A word's letters in A-Z order ("meet" -> "eemt"): the same for any two sets
+ * of letters that are anagrams of each other, so no two levels get the same
+ * wheel.
+ */
 const sortKey = (w) => [...w].sort().join('');
 
 // ---------- difficulty ----------
@@ -167,13 +196,25 @@ function targetWords(level, n) {
 const maxDim = (n) => (n <= 6 ? 8 : n <= 8 ? n + 2 : Math.max(n, 11));
 
 // ---------- crossword layout ----------
+/**
+ * Lay words out as a crossword: the first word is put in first, then each of
+ * the others wherever it crosses a word already there (in the tightest,
+ * squarest place found), until `want` words are in or nothing more fits. No
+ * side of the grid may pass `limit` squares. Returns { rows, cols, words: [{
+ * word, row, col, dir }] } with the top-left corner at 0, 0; fewer words than
+ * wanted if they wouldn't fit.
+ */
 function tryLayout(words, want, limit) {
   // grid: Map "r,c" -> { ch, a: bool (across word here), d: bool }
   const grid = new Map();
   const placed = [];
+  // a square's name in the grid: "row,col"
   const key = (r, c) => r + ',' + c;
+  // the square at (r, c), or undefined if it's empty
   const get = (r, c) => grid.get(key(r, c));
 
+  // write a word into the grid from (r, c), across or down, and note it in
+  // `placed`
   function place(word, r, c, dir) {
     const dr = dir === 'down' ? 1 : 0,
       dc = dir === 'across' ? 1 : 0;
@@ -187,6 +228,10 @@ function tryLayout(words, want, limit) {
     placed.push({ word, row: r, col: c, dir });
   }
 
+  // Can the word go here? Both ends must be free, every square it shares must
+  // already hold the same letter (and not belong to another word running the
+  // same way), a new square mustn't touch a word alongside, and it must cross
+  // at least one word without lying wholly on top of one.
   function valid(word, r, c, dir) {
     const dr = dir === 'down' ? 1 : 0,
       dc = dir === 'across' ? 1 : 0;
@@ -210,11 +255,14 @@ function tryLayout(words, want, limit) {
     return crossings > 0 && crossings < word.length;
   }
 
+  // the grid's extent ({ r0, r1, c0, c1, rows, cols }), as it is or as it
+  // would be with one more word (`extra`) placed
   function bounds(extra) {
     let r0 = Infinity,
       r1 = -Infinity,
       c0 = Infinity,
       c1 = -Infinity;
+    // stretch the extent to take in the square (r, c)
     const add = (r, c) => {
       r0 = Math.min(r0, r);
       r1 = Math.max(r1, r);
@@ -340,6 +388,7 @@ const index = fs.existsSync(indexPath)
   ? JSON.parse(fs.readFileSync(indexPath, 'utf8'))
   : { version: 1, packs: [] };
 
+/** One pack file of levels (data/levels/pack-001.json...), read and parsed. */
 const readPack = (file) => JSON.parse(fs.readFileSync(path.join(LEVEL_DIR, file), 'utf8'));
 
 // One level per line keeps the pack readable and easy to hand-edit.
@@ -352,6 +401,10 @@ function writePack(file, first, last, levels) {
   );
 }
 
+/**
+ * Print one level on a line: its number, letters, size and answers (and by how
+ * many letters it's a challenge level).
+ */
 function logLevel(lvl) {
   const tag = lvl.challenge ? ` (challenge +${lvl.letters.length - letterCountForLevel(lvl.level)})` : '';
   console.log(
@@ -385,6 +438,7 @@ function makeLevel(level, usedKeys, extra = {}) {
 
 // ---------- how many levels use each answer (--max-uses) ----------
 const uses = new Map(); // word -> number of levels it's an answer in
+/** Add `d` (1 or -1) to the count of levels each of this level's answers is in. */
 const countUses = (lvl, d) => {
   for (const { word } of lvl.words) uses.set(word, (uses.get(word) || 0) + d);
 };
@@ -398,6 +452,10 @@ function overLimit(old) {
   }
   return out;
 }
+/**
+ * The letters of every Daily Puzzle, as sortKey()s: a level mustn't use the
+ * same letters as one of them ([] if there are no Daily Puzzles yet).
+ */
 const dailyLetterKeys = () => {
   const f = path.join(ROOT, 'data', 'daily', 'daily.json');
   return fs.existsSync(f)
@@ -494,6 +552,7 @@ if (args['daily-fix']) {
   const dailyKeys = new Set(dailyLetterKeys());
   const lo = args.from === undefined ? 1 : FROM;
   const hi = args.to === undefined ? Infinity : TO;
+  // is level n between --from and --to? (every level is, without them)
   const inRange = (n) => n >= lo && n <= hi;
   const words = listArg(args.word); // only these words (with --max-uses), or words to leave out (with --levels)
   const named = listArg(args.levels).map(Number);
@@ -511,6 +570,11 @@ if (args['daily-fix']) {
 
   const changed = new Set(); // level numbers rebuilt
   const failed = new Set(); // level numbers that couldn't be rebuilt without the words to avoid
+  // Build level `old` again without the words to avoid (those over --max-uses,
+  // and --word's), and put the new one in its place in `byNumber`. Its letters
+  // are always different from before, or at least in a different order. A
+  // level that can't be built that way is noted in `failed` and left as it is.
+  // `reason` is only for the line printed.
   function rebuild(old, reason) {
     const usedKeys = new Set(dailyKeys);
     for (const l of byNumber.values())
@@ -563,6 +627,8 @@ if (args['daily-fix']) {
         .filter((l) => l.words.some((x) => x.word === w))
         .map((l) => l.level)
         .sort((a, b) => a - b);
+      // how close the i-th level with this word is to the nearest other level
+      // with it (in levels)
       const gap = (i) =>
         Math.min(i > 0 ? all[i] - all[i - 1] : Infinity, i < all.length - 1 ? all[i + 1] - all[i] : Infinity);
       const choices = all

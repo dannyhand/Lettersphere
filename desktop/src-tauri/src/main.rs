@@ -97,6 +97,9 @@ fn set_fullscreen(window: tauri::WebviewWindow, on: Option<bool>) -> Result<bool
     Ok(want)
 }
 
+/// Start the app: the two plugins (opening links, the save dialog), the three
+/// commands the page can call, then the window set out in tauri.conf.json.
+/// Returns when the window is closed.
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -110,6 +113,8 @@ fn main() {
 mod tests {
     use super::{check_url, clean_name};
 
+    /// check_url lets web and email links through, and nothing else (no files,
+    /// no scripts, no nonsense).
     #[test]
     fn links() {
         assert!(check_url("https://lettersphere.net/privacy/").is_ok());
@@ -119,6 +124,9 @@ mod tests {
         assert!(check_url("not a link").is_err());
     }
 
+    /// clean_name: an ordinary name is kept; folders and the characters Windows
+    /// refuses become dashes; an empty name gets the default; a name Windows
+    /// reserves (CON, COM1...) is changed.
     #[test]
     fn names() {
         assert_eq!(clean_name("lettersphere-backup-2026-12-20.json"), "lettersphere-backup-2026-12-20.json");

@@ -53,6 +53,11 @@ public class GameSavesPlugin extends Plugin {
         return LettersphereApp.playGamesOn(getContext());
     }
 
+    /**
+     * Can saves through Play Games be used in this app ({ available }: it was
+     * built with a project ID), and is the player signed in to Play Games
+     * right now ({ signedIn })? Always resolves, never rejects.
+     */
     @PluginMethod
     public void status(PluginCall call) {
         JSObject out = new JSObject();
@@ -116,6 +121,10 @@ public class GameSavesPlugin extends Plugin {
         });
     }
 
+    /**
+     * Something to call with the reason once it's known (whyNot asks Play
+     * Games, which answers later).
+     */
     private interface Why {
         void say(String why);
     }
@@ -135,6 +144,11 @@ public class GameSavesPlugin extends Plugin {
         }
     }
 
+    /**
+     * An error in words, for the game's debug line: Play Games' own status
+     * code and its name ("code 10: DEVELOPER_ERROR ..."), or any other error's
+     * kind and message.
+     */
     private static String describe(Exception e) {
         if (e == null) return "unknown";
         if (e instanceof ApiException) {
@@ -179,6 +193,12 @@ public class GameSavesPlugin extends Plugin {
         return out;
     }
 
+    /**
+     * Open the save called `name` and give back what it holds: { saves: [{
+     * data, modified }] }, or an empty list when nothing has been saved yet.
+     * The save is closed again unchanged. Rejects if it can't be opened or
+     * read.
+     */
     @PluginMethod
     public void read(PluginCall call) {
         String name = call.getString("name");
@@ -212,6 +232,13 @@ public class GameSavesPlugin extends Plugin {
             .addOnFailureListener(e -> call.reject("Couldn't open the save", e));
     }
 
+    /**
+     * Write `data` (text) to the save called `name`, with a line of
+     * `description` and a `progressValue`: how far this copy of the game has
+     * got, which is what settles a clash between two copies (see settle).
+     * Rejects anything over MAX_BYTES, and when the save can't be opened or
+     * written.
+     */
     @PluginMethod
     public void write(PluginCall call) {
         String name = call.getString("name");
@@ -249,6 +276,13 @@ public class GameSavesPlugin extends Plugin {
             .continueWithTask(task -> settle(client, task, 0));
     }
 
+    /**
+     * What open() does with Play Games' answer. No clash: that's the save. A
+     * clash (two copies): the one with the higher progress value is kept (the
+     * server's, if they're level), Play Games is told, and its next answer is
+     * looked at the same way, since there can be more than one clash. After
+     * MAX_CONFLICT_ROUNDS it gives up with an error.
+     */
     private Task<Snapshot> settle(SnapshotsClient client, Task<SnapshotsClient.DataOrConflict<Snapshot>> task, int round) {
         if (!task.isSuccessful()) {
             Exception e = task.getException();

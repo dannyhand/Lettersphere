@@ -31,6 +31,7 @@ const problems = [];
 /** Does a puzzle get its first light bulb? (The rule in js/game.js.) */
 const hasBulb = (letters, level) =>
   letters >= CONFIG.BULB_MIN_LETTERS || (letters === 5 && level >= CONFIG.BULB_5_FROM_LEVEL);
+/** Note a problem with a level (they're all printed at the end). */
 const bad = (lvl, msg) => problems.push(`level ${lvl.level}: ${msg}`);
 const levels = index.packs.flatMap((p) => JSON.parse(fs.readFileSync(path.join(DIR, p.file), 'utf8')).levels);
 const letterKeys = new Map();
@@ -82,6 +83,7 @@ const dailyPath = path.join(ROOT, 'data', 'daily', 'daily.json');
 let dailyCount = 0;
 if (fs.existsSync(dailyPath)) {
   const daily = JSON.parse(fs.readFileSync(dailyPath, 'utf8'));
+  // note a problem with a Daily Puzzle
   const bad2 = (p, msg) => problems.push(`daily ${p.day}: ${msg}`);
   // Help: Daily Puzzles have light bulbs too
   if (!hasBulb(daily.letters, 0)) problems.push('daily: no light bulbs, but Help says they have them');

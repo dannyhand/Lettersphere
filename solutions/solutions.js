@@ -6,6 +6,7 @@ import { Levels } from '../js/levels.js';
 import { Board } from '../js/board.js';
 import { Daily } from '../js/daily.js';
 
+/** The element with this id. */
 const $ = (id) => document.getElementById(id);
 Levels.base = '../';
 Daily.base = '../';
@@ -117,6 +118,8 @@ async function init() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
+  // the Previous and Next buttons: the puzzle `by` after the one showing (a
+  // level's number, or a Daily Puzzle's "d12")
   const step = (by) => open(typeof current === 'string' ? `d${Number(current.slice(1)) + by}` : current + by);
   $('prev').addEventListener('click', () => step(-1));
   $('next').addEventListener('click', () => step(1));

@@ -22,9 +22,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** Read a JSON file of the repo: read('data', 'daily', 'daily.json'). */
 const read = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), 'utf8'));
 
 const args = process.argv.slice(2);
+/**
+ * The number typed after --name on the command line, or `fallback` when the
+ * option wasn't given.
+ */
 const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i < 0 ? fallback : Number(args[i + 1]);
@@ -83,6 +88,10 @@ for (const list of byWord.values())
       const k = list[a] + ',' + list[b];
       shared.set(k, (shared.get(k) || 0) + 1);
     }
+/**
+ * How many levels apart two puzzles are (null if either is a Daily Puzzle,
+ * which has no place in the order).
+ */
 const gapOf = (p, q) => (p.order === null || q.order === null ? null : Math.abs(p.order - q.order));
 const sharing = [];
 for (const [k, n] of shared) {
@@ -126,8 +135,11 @@ for (const list of minusOne.values())
 apart.sort((a, b) => (a.gap ?? 1e9) - (b.gap ?? 1e9) || b.n - a.n);
 
 // ---- print ----
+/** A puzzle's name for the report: "Level 12", or "Daily 7" as it is. */
 const name = (p) => (p.order === null ? p.label : `Level ${p.label}`);
+/** The first --top entries of a list (all of them with --top 0). */
 const cut = (list) => (TOP > 0 ? list.slice(0, TOP) : list);
+/** The line that says how many entries were left out ("" when none were). */
 const more = (list) =>
   TOP > 0 && list.length > TOP ? `  …and ${list.length - TOP} more (--top 0 for all)\n` : '';
 // the one letter each has that the other doesn't

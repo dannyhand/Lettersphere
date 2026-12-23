@@ -155,6 +155,9 @@ sexual_pos = {k for k, flags in by_pos.items() if flags and all(flags)}
 
 
 def form_is_sexual(c):
+    """Is this meaning (a candidate tuple) a form of a word that was removed, or of a word whose
+    meanings for that part of speech are all sexual?
+    """
     return c[2] and (c[4] in removed or (c[4], c[1].split('|')[0]) in sexual_pos)
 
 
@@ -199,6 +202,10 @@ for _ in range(3):
             continue
 
         def drop(c):
+            """Would this meaning be left out: an archaic verb form or rare/dialect usage, a form
+            of a word that's removed (or isn't a word here), or else a technical or regional
+            meaning?
+            """
             if c[6] == 'remove':  # archaic verb forms are form-of senses, so check this first
                 return True
             if c[2]:

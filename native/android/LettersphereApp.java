@@ -22,6 +22,11 @@ public class LettersphereApp extends Application {
         }
     }
 
+    /**
+     * Android calls this once, when the app's process starts and before any
+     * screen exists: the Play Games SDK is started here, but only in an app
+     * built with a project ID.
+     */
     @Override
     public void onCreate() {
         super.onCreate();

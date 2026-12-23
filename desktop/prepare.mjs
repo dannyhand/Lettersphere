@@ -48,6 +48,10 @@ if (!tag.test(html)) throw new Error('the js/app.js script tag was not found in 
 html = html.replace(tag, (m) => `<script src="desktop.js"></script>\n    ${m}`);
 writeFileSync(page, html);
 
+/**
+ * The size in bytes of a folder and everything inside it (for the line printed
+ * below).
+ */
 const size = (dir) =>
   readdirSync(dir, { withFileTypes: true }).reduce(
     (n, e) => n + (e.isDirectory() ? size(join(dir, e.name)) : statSync(join(dir, e.name)).size),
