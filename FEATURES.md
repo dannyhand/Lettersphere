@@ -116,7 +116,12 @@ goes away.
   beat, then how far ahead (−0:07) or behind (+0:04) the fastest run this
   attempt is, word for word; a tap says it in words, and the win card says how
   much faster or slower; every fastest run's word times are kept, perk or
-  not: `Pace` in `js/progress.js`), Golden
+  not: `Pace` in `js/progress.js`), Swipe Trails (a swipe leaves little pieces
+  on the wheel that suit the theme: 21 looks shared by the 66 themes, such as
+  bubbles on the sea themes, embers on the fire ones, stars on the night
+  skies, leaves, petals, snow, confetti, cogs; drawn on a canvas over the
+  wheel, thinner when frames come late, off with Reduce motion:
+  `js/trails.js`), Golden
   Letters (the wheel's letters in gold, in Art Deco lettering of fine parallel
   lines: `css/fonts/`), Neon Everywhere.
 - Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).

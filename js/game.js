@@ -51,6 +51,7 @@ import { Scores, formatTime } from './scores.js';
 import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
+import { Trails } from './trails.js';
 import { Wallet, BonusSeen, Found, Stats, Bulbs, RocketLetters, Pace } from './progress.js';
 import { Unlocks } from './unlocks.js';
 import { Boosts } from './boosts.js';
@@ -124,6 +125,11 @@ export class Game {
         Sound.play('letter', { pitch: n });
         buzz('letter');
       },
+      // where the swipe is, for the Swipe Trails perk: a letter picked (its
+      // burst of pieces)...
+      onPick: (spot, radius) => Trails.pick(this.wheel.trail, spot, radius),
+      // ...and the finger moving on (a piece left behind every so often)
+      onMove: (spot) => Trails.move(this.wheel.trail, spot),
     });
     this.level = null;
     this.running = false;
@@ -291,6 +297,7 @@ export class Game {
     }
 
     this.board.load(level);
+    Trails.clear(); // (no piece of a swipe trail carries over to a new level)
     this.wheel.setLetters(level.letters);
     this.state.hinted.forEach((k) => this.board.show(k, 'hint', 0, false));
     this.state.found.forEach((wi) => this.board.showWord(wi, false));

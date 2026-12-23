@@ -77,6 +77,7 @@ import { Achievements, ACHIEVEMENTS } from './achievements.js';
 import { helpHtml } from './help.js';
 import { Events } from './events.js';
 import { Boosts } from './boosts.js';
+import { Trails } from './trails.js';
 import { tr, applyI18n, language, num, countOf, LANGUAGES, pickLanguage, loadLanguage } from './i18n.js';
 
 // The game's language: the one picked in Options, else the device's (Spanish
@@ -2469,6 +2470,9 @@ const PERK_ICONS = {
   // the Rocket button's rocket, with sparks
   megaRockets:
     '<svg viewBox="0 0 24 24"><path d="M19 5c-4.6 0-8.2 2.8-10.2 7.2l3 3C16.2 13.2 19 9.6 19 5zM16 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM8.8 12.4 5.4 12 3.8 14.6l4.1 1M11.6 15.2l.4 3.4-2.6 1.6-1-4.1M7.3 17.1c-1.1.6-2.1 1.9-2.6 3.3 1.4-.5 2.7-1.5 3.3-2.6"/><path d="M21.5 13.5v3M20 15h3M3 3.5v2.4M1.8 4.7h2.4"/></svg>',
+  // a swipe's line with sparks coming off it
+  swipeTrails:
+    '<svg viewBox="0 0 24 24"><path d="M3 19c4-1 6-4 8-7s4-5 8-6M17.5 12.5v3M16 14h3M6 5.5v3M4.5 7h3M20.5 18.5v2M19.5 19.5h2"/></svg>',
   goldenLetters: '<svg viewBox="0 0 24 24"><path d="M5 20L12 4l7 16M8 14h8"/></svg>',
   themeShuffle:
     '<svg viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8C14.3 16.1 15.5 17 17.5 17H21M3 17h3.5c1.5 0 2.5-.5 3.4-1.5M14 8.5c.9-1 1.9-1.5 3.5-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
@@ -2621,6 +2625,7 @@ $('btn-refund').addEventListener('click', async () => {
 
 /** Turn on/off whatever the perks change straight away (Golden Letters, Neon Everywhere). */
 function applyPerks() {
+  Trails.on = Unlocks.perkOn('swipeTrails'); // (js/trails.js)
   const golden = Unlocks.perkOn('goldenLetters');
   document.body.classList.toggle('golden-letters', golden);
   // Golden Letters has a lettering of its own (css/style.css): asked for now,

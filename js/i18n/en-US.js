@@ -946,6 +946,9 @@ export default {
   'perk.bestTimePacer': 'Best-Time Pacer',
   'perk.bestTimePacer.about':
     'On a level you have beaten, the timer shows how far ahead of or behind your best time you are.',
+  'perk.swipeTrails': 'Swipe Trails',
+  'perk.swipeTrails.about':
+    'Your swipe leaves a trail on the wheel that matches the theme: bubbles, sparks, leaves and more.',
   'perk.goldenLetters': 'Golden Letters',
   'perk.goldenLetters.about': 'The letters on the wheel shine gold, in a 1920s style.',
   'perk.neonEverywhere': 'Neon Everywhere',

@@ -250,10 +250,11 @@ kept through Reset and are in backups.
 | Mega Rockets      | 2      | A rocket shows the first letter of every word, not half of them. After one, that level takes no more rockets. |
 | Bonus Word Finder | 1      | The bonus words list says how many bonus words the level still hides. |
 | Best-Time Pacer   | 1      | On a level already beaten, the timer shows how far ahead of or behind the best time this attempt is. |
+| Swipe Trails      | 1      | A swipe leaves a trail on the wheel that suits the theme: bubbles, embers, stars, leaves, snow and more. |
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-46 themes + 15 for the perks = **61 tokens**, so earning all 89 leaves 28 spare
+46 themes + 16 for the perks = **62 tokens**, so earning all 89 leaves 27 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -470,6 +471,7 @@ js/
   game.js               one level in play: timer, hints, rockets, bonus words, stars, saving progress
   board.js              the crossword grid
   wheel.js              the circle of letters and swiping
+  trails.js             Swipe Trails: what a swipe leaves on the wheel, a look for each family of themes
   config.js             every number of the game: levels, stars, prices, feature switches
   levels.js             loads data/levels/
   daily.js              the Daily Puzzle and its streaks
