@@ -95,6 +95,11 @@ export default {
   'play.allFirstLetters': 'Ya se ve la primera letra de todas las palabras',
   'play.bulb': { one: '💡 ¡Pista gratis!', other: '💡 ¡{n} pistas gratis!' },
   'play.freeHintUsed': 'Pista gratis: no pierdes estrellas',
+  // las apps de tienda: el globo bajo el botón de la Tienda cuando brilla, y la pregunta antes de la primera pista que cuesta una estrella
+  'play.moreHints': 'Más pistas gratis',
+  'play.paidHintTitle': 'Sin pistas gratis',
+  'play.paidHintText': 'Esta pista te costará 1 estrella en este nivel.',
+  'play.paidHintYes': 'Continuar',
   // ---- Nivel completado (la tarjeta de victoria) ----
   'win.levelComplete': '¡Nivel completado!',
   'win.winToken': 'Ganaste una ficha especial',
@@ -434,7 +439,7 @@ export default {
     'Las pistas gratis se usan antes que las que cuestan una estrella, y nunca cuestan estrellas. En las clasificaciones, menos pistas (también las gratis) cuentan más que un tiempo más rápido.',
   'help.free.start': 'Los jugadores nuevos empiezan con {hints} pistas gratis y {rockets} cohetes.',
   'help.free.shop':
-    'La <b>Tienda</b>, arriba en Temas y ventajas, vende pistas gratis y cohetes, y Desbloquear todo. El botón de la bolsa en un nivel la abre. <b>Restaurar compras</b> te devuelve Desbloquear todo en un teléfono nuevo.',
+    'La <b>Tienda</b>, arriba en Temas y ventajas, vende pistas gratis y cohetes, y Desbloquear todo. El botón de la bolsa en un nivel la abre, y brilla cuando no te quedan pistas gratis. El juego pregunta antes de la primera pista que cuesta una estrella. <b>Restaurar compras</b>, en la Tienda, te devuelve Desbloquear todo en un teléfono nuevo.',
   'help.bulbs.1':
     'Desde el nivel {from}, cada crucigrama tiene una bombilla en la primera casilla de una palabra, y los de {words} palabras o más tienen una segunda. Los crucigramas del día también las tienen.',
   'help.bulbs.2':

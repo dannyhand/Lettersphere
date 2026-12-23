@@ -103,7 +103,7 @@ function dailyLabel(key) {
 export class Game {
   /** `ui`: the callbacks to js/app.js (see the `game` it makes). The play screen's buttons are wired up here, once. */
   constructor(ui) {
-    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff), onAchievement }
+    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff), onAchievement, onWallet, onPaidHint }
     // nudges: time on the level without a board word (see idleTick)
     this.idleMs = 0;
     this.idleLast = 0;
@@ -1024,8 +1024,14 @@ export class Game {
     if (this.state.found.length === this.level.words.length) this.win();
   }
 
-  /** The Hint button: show one random hidden square of a word not found yet (a free hint if there's one, else a star). */
-  hint() {
+  /**
+   * The Hint button: show one random hidden square of a word not found yet (a
+   * free hint if there's one, else a star).
+   * A hint that's about to cost a star can be asked about first: ui.onPaidHint
+   * (the store apps: js/app.js askPaidHint) returns true if it has taken over,
+   * and calls hint(true) if the player goes ahead (`asked`: don't ask again).
+   */
+  hint(asked = false) {
     if (this.done) return;
     // any hidden square of a word not found yet, at random (not first to last;
     // a square two words share is counted once, so every square has the same chance)
@@ -1035,6 +1041,9 @@ export class Game {
       for (const k of Board.cellsOf(w)) if (!this.board.isShown(k)) options.add(k);
     });
     if (!options.size) return;
+    // (no free hint left, and a star still to lose)
+    const costsStar = Wallet.get().freeHints <= 0 && this.currentStars() > CONFIG.STARS.MIN;
+    if (!asked && costsStar && this.ui.onPaidHint?.()) return;
     const key = [...options][Math.floor(Math.random() * options.size)];
     this.startClock(); // using a hint counts as starting to play
 

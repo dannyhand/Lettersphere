@@ -263,7 +263,9 @@ three token Neons. The first time through, the Special themes wait until level
 **Store apps only** (the Google Play build, and an iOS app later): a Shop card
 sells Unlock Everything (every token theme and perk, bought once), a Hint Pack
 (500 free hints and 50 rockets) and a Mega Hint Pack (1,500 and 150). Prices
-are set in the store, not in the code. `js/purchases.js`; setup in
+are set in the store, not in the code. On a level, a bag button opens the Shop;
+with no free hints left it glows, with a "More free hints" bubble under it, and
+the first hint that would cost a star asks first. `js/purchases.js`; setup in
 `docs/in-app-purchases.md`. The website and the APK on GitHub sell nothing and
 have the donation links instead.
 

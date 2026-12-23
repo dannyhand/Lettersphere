@@ -93,7 +93,13 @@ goes away.
   purchases. Each has its own picture and chips saying what it gives; "Best
   value" marks the pack that's cheapest per hint at the store's prices. A
   Shop button among a level's stats opens it; with no free hints left it
-  grows a little and glows, and its bag turns once every 30 seconds. With
+  grows a little and glows, and its bag turns once every 30 seconds. A "More
+  free hints" bubble hangs under it while it glows, filled in the glow's
+  colour; where it would cover squares of the crossword it's see-through
+  with a glowing outline and fades away after 5 seconds, and it's back each
+  time the free hints run out. It steps aside while a word is spelled. The
+  first hint of a play session that would cost a star asks first (Continue,
+  Shop, Cancel; a tap outside cancels). With
   Unlock Everything, the Special Tokens card says tokens aren't needed, and
   Golden Letters and Neon Everywhere start switched off (the others start on). The
   Google Play

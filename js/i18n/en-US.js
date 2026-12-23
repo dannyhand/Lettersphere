@@ -93,6 +93,11 @@ export default {
   'play.allFirstLetters': "Every word's first letter is already showing",
   'play.bulb': { one: '💡 Free hint!', other: '💡 {n} free hints!' },
   'play.freeHintUsed': 'Free hint — no star lost',
+  // the store apps: the bubble under the glowing Shop button, and the question before the first hint that costs a star
+  'play.moreHints': 'More free hints',
+  'play.paidHintTitle': 'Out of free hints',
+  'play.paidHintText': 'This hint will cost 1 star on this level.',
+  'play.paidHintYes': 'Continue',
   // ---- Level complete (the win card) ----
   'win.levelComplete': 'Level complete',
   'win.winToken': 'Special token earned',
@@ -427,7 +432,7 @@ export default {
     'Free hints are used before ones that cost a star, and they never cost stars. On the leaderboards, fewer hints (free ones too) rank higher than a faster time.',
   'help.free.start': 'New players start with {hints} free hints and {rockets} rockets.',
   'help.free.shop':
-    'The <b>Shop</b>, at the top of Themes & Perks, sells free hints and rockets, and Unlock Everything. The bag button on a level opens it. <b>Restore purchases</b> there brings Unlock Everything back on a new phone.',
+    'The <b>Shop</b>, at the top of Themes & Perks, sells free hints and rockets, and Unlock Everything. The bag button on a level opens it, and glows when you have no free hints left. The game asks before the first hint that costs a star. <b>Restore purchases</b> in the Shop brings Unlock Everything back on a new phone.',
   'help.bulbs.1':
     'From level {from}, every puzzle has a light bulb on the first square of one word, and puzzles with {words} or more words have a second. Daily Puzzles have them too.',
   'help.bulbs.2':
