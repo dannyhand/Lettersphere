@@ -224,18 +224,33 @@
   }
 }
 /* the ship, right to left along the horizon */
+/* The ship: out from behind the headland (--hide) to just off the right edge
+   (--away), a short wait out of sight, back in and behind the headland again,
+   and another wait there. It turns round (scaleX: -1 is facing right) only
+   where it can't be seen. It starts out at sea, on its way in. */
 .bn-ship {
   left: 0;
   will-change: transform;
   animation: bn-ship var(--d) linear infinite;
-  animation-delay: calc(var(--d) * -0.35);
+  animation-delay: calc(var(--d) * -0.65);
 }
 @keyframes bn-ship {
-  from {
-    transform: translateX(calc(100vw + 4vmin));
+  0% {
+    transform: translateX(var(--hide)) scaleX(-1);
   }
-  to {
-    transform: translateX(-16vmin);
+  45% {
+    transform: translateX(var(--away)) scaleX(-1);
+  }
+  45.01%,
+  50% {
+    transform: translateX(var(--away)) scaleX(1);
+  }
+  95% {
+    transform: translateX(var(--hide)) scaleX(1);
+  }
+  95.01%,
+  100% {
+    transform: translateX(var(--hide)) scaleX(-1);
   }
 }
 .bn-bob {

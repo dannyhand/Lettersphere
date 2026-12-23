@@ -464,7 +464,7 @@ function crests(r, w, step, amp) {
   return d;
 }
 
-/** Lighthouse: a headland at night: the lamp turning, its beam sweeping the dark, a moon on the water, a ship far out. */
+/** Lighthouse: a headland at night: the lamp turning, its beam sweeping the dark, a moon on the water, a ship far out that comes and goes behind the headland. */
 function lighthouse(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -510,10 +510,12 @@ function lighthouse(r) {
   // the keeper's house stands beside the tower (drawn below)
   const kw = M * 0.085;
   const kx = tx + M * 0.05;
-  // the headland: dark rock rising out of the sea at the left. Its level top
+  // The land is drawn apart from the sky and the sea, in a layer of its own
+  // that goes over the ship (below): so the ship can pass behind it.
+  // The headland: dark rock rising out of the sea at the left. Its level top
   // runs to 55% of its width, so it's made wide enough to carry the house.
   const hw = Math.max(W * 0.38, (kx + kw + M * 0.04) / 0.55);
-  art +=
+  let land =
     `<path d="M0 ${fx(foot - M * 0.03)}C${fx(hw * 0.2)} ${fx(foot - M * 0.035)} ${fx(hw * 0.4)} ${fx(foot + M * 0.005)} ${fx(hw * 0.55)} ${fx(foot + M * 0.004)}C${fx(hw * 0.7)} ${fx(foot + M * 0.01)} ${fx(hw * 0.76)} ${fx(hz + M * 0.01)} ${fx(hw * 0.86)} ${fx(hz + M * 0.03)}L${fx(hw)} ${fx(hz + M * 0.075)}L${fx(hw * 0.8)} ${fx(hz + M * 0.11)}L${fx(hw * 0.55)} ${fx(hz + M * 0.17)}L${fx(hw * 0.22)} ${fx(hz + M * 0.2)}L0 ${fx(hz + M * 0.25)}Z" style="fill:#0a1220"/>` +
     `<path d="M${fx(hw * 0.55)} ${fx(foot + M * 0.004)}C${fx(hw * 0.7)} ${fx(foot + M * 0.01)} ${fx(hw * 0.76)} ${fx(hz + M * 0.01)} ${fx(hw * 0.86)} ${fx(hz + M * 0.03)}L${fx(hw)} ${fx(hz + M * 0.075)}L${fx(hw * 0.8)} ${fx(hz + M * 0.11)}L${fx(hw * 0.7)} ${fx(hz + M * 0.03)}Z" style="fill:#16233a"/>` +
     // surf at the foot of the rocks
@@ -521,7 +523,7 @@ function lighthouse(r) {
   // the keeper's house, one window lit
   {
     const kh = kw * 0.5;
-    art +=
+    land +=
       `<rect x="${fx(kx)}" y="${fx(foot - kh + M * 0.004)}" width="${fx(kw)}" height="${fx(kh)}" style="fill:#c9d2de"/>` +
       `<path d="M${fx(kx - kw * 0.06)} ${fx(foot - kh + M * 0.004)}L${fx(kx + kw * 0.5)} ${fx(foot - kh * 1.6)}L${fx(kx + kw * 1.06)} ${fx(foot - kh + M * 0.004)}Z" style="fill:#7d2f2a"/>` +
       `<rect x="${fx(kx + kw * 0.58)}" y="${fx(foot - kh * 0.72)}" width="${fx(kw * 0.2)}" height="${fx(kh * 0.34)}" style="fill:#ffd978"/>` +
@@ -544,7 +546,7 @@ function lighthouse(r) {
     const [l1, , y1] = at(1);
     const lr = wt * 0.36; // the lamp room's half width
     const lh = M * 0.04; // and its height
-    art +=
+    land +=
       band(0, 1, '#e7ecf3') +
       band(0.18, 0.4, '#c5463c') +
       band(0.62, 0.84, '#c5463c') +
@@ -593,6 +595,41 @@ function lighthouse(r) {
       `</defs>${shaft(1)}${shaft(-1)}</svg>`
   );
   h += screen(art);
+  // A ship far out, its lights on. It comes in from the right along the
+  // horizon, slips behind the headland, turns round there out of sight, and
+  // sails back out the way it came (css: bn-ship). It never crosses the rock:
+  // the land is drawn over it.
+  {
+    const sw = M * 0.09;
+    // Where it stops, its whole length behind the headland's level top (which
+    // stands higher than the ship's mast), and where it's just off the right
+    // edge.
+    const hide = hw * 0.55 - sw;
+    const away = W + M * 0.04;
+    const speed = (W + M * 0.2) / 170; // px a second: slow, it's a long way off
+    h += el(
+      'bn-ship',
+      {
+        top: `${fx(hz - sw * 0.33)}px`,
+        width: `${fx(sw)}px`,
+        height: `${fx(sw * 0.36)}px`,
+        '--hide': `${fx(hide)}px`,
+        '--away': `${fx(away)}px`,
+        '--d': `${fx((away - hide) / speed / 0.45)}s`, // (each way is 45% of the loop)
+        '--rs': 0.6,
+      },
+      '<svg viewBox="0 0 50 18" style="width:100%;height:100%"><path d="M2 12H48L44 17.5H6Z" style="fill:#060c17"/><path d="M14 12V8H30V5H36V12Z" style="fill:#0b1424"/><path d="M33 5V1" style="stroke:#0b1424;stroke-width:1.4"/><circle cx="17" cy="10" r=".9" style="fill:#ffd978"/><circle cx="21" cy="10" r=".9" style="fill:#ffd978"/><circle cx="26" cy="10" r=".9" style="fill:#ffd978"/><circle cx="33" cy="1" r="1.1" style="fill:#ff6b5c"/></svg>'
+    );
+  }
+  // The land, over the ship. Its picture is only as big as the headland and
+  // the tower (drawn in the same screen pixels as the rest: the viewBox starts
+  // where the picture does), so the extra layer the phone keeps for it is small.
+  {
+    const top = Math.floor(foot - th - M * 0.1); // above the tower's spike
+    const wide = Math.ceil(Math.min(W, hw * 1.05 + M * 0.04)); // past the last of the surf
+    const tall = Math.ceil(Math.min(H, hz + M * 0.26) - top); // below the foot of the rock
+    h += `<svg style="left:0;top:${top}px" width="${wide}" height="${tall}" viewBox="0 ${top} ${wide} ${tall}">${land}</svg>`;
+  }
   // the lamp flaring as the beam swings past the viewer
   h += el('bn-flare', {
     left: `${fx(lx)}px`,
@@ -636,21 +673,6 @@ function lighthouse(r) {
       background: '#f1f6ff',
       ...{ '--d': `${fx(between(r, 2.4, 5))}s`, '--delay': `${fx(-r() * 5)}s` },
     });
-  }
-  // a ship far out, crossing the horizon with its lights on
-  {
-    const sw = M * 0.09;
-    h += el(
-      'bn-ship',
-      {
-        top: `${fx(hz - sw * 0.33)}px`,
-        width: `${fx(sw)}px`,
-        height: `${fx(sw * 0.36)}px`,
-        '--d': '170s',
-        '--rs': 0.6,
-      },
-      '<svg viewBox="0 0 50 18" style="width:100%;height:100%"><path d="M2 12H48L44 17.5H6Z" style="fill:#060c17"/><path d="M14 12V8H30V5H36V12Z" style="fill:#0b1424"/><path d="M33 5V1" style="stroke:#0b1424;stroke-width:1.4"/><circle cx="17" cy="10" r=".9" style="fill:#ffd978"/><circle cx="21" cy="10" r=".9" style="fill:#ffd978"/><circle cx="26" cy="10" r=".9" style="fill:#ffd978"/><circle cx="33" cy="1" r="1.1" style="fill:#ff6b5c"/></svg>'
-    );
   }
   // a buoy riding the swell, its green light winking
   {

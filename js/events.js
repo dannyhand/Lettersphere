@@ -57,16 +57,63 @@ const ICONS = {
   none: '',
 };
 
-// the gift: a box with a lid that lifts off when it's opened
+// The gift: a wrapped box that hops now and then, as if something inside wants
+// out, until it's tapped. Then the lid flies off, light and confetti burst out,
+// and what was inside (free hints, rockets) rises out of the box.
+// It's made of separate pieces (the light behind, the prizes, the box, the
+// lid, the confetti), and each piece only ever moves or fades as a whole: the
+// phone's graphics chip can do that without redrawing anything (css/style.css,
+// .event-gift, has every motion).
+//
+// The confetti: [across px, up px (how far each piece is thrown), turns in
+// degrees, its look (a class), how long it waits (s)]. Set by hand, so the
+// burst looks the same every time.
+const BITS = [
+  [-52, -34, -200, 'a', 0],
+  [-34, -58, 160, 'b', 0.03],
+  [-14, -70, -120, 'c', 0],
+  [8, -74, 220, 'a', 0.05],
+  [30, -62, -180, 'b', 0.02],
+  [50, -40, 140, 'c', 0.04],
+  [-44, -12, 240, 'c', 0.06],
+  [44, -16, -230, 'a', 0.07],
+  [-24, -40, 110, 'b', 0.08],
+  [20, -44, -150, 'c', 0.09],
+  [-4, -52, 190, 'b', 0.1],
+  [58, -64, 260, 'a', 0.03],
+];
 const GIFT =
-  '<svg viewBox="0 0 64 64" aria-hidden="true">' +
-  '<g class="gift-box"><rect x="10" y="30" width="44" height="28" rx="4"/>' +
-  '<rect class="ribbon" x="28" y="30" width="8" height="28"/></g>' +
-  '<g class="gift-lid"><rect x="6" y="21" width="52" height="11" rx="3.5"/>' +
-  '<rect class="ribbon" x="28" y="21" width="8" height="11"/>' +
-  '<path class="bow" d="M32 21c-3-7-13-10-14-4-1 4 6 5 14 4zM32 21c3-7 13-10 14-4 1 4-6 5-14 4z"/></g>' +
-  // sparkles that come out when it opens
-  '<g class="gift-spark"><path d="M32 4v7M21 9l3 5M43 9l-3 5M14 19l5 2M50 19l-5 2"/></g></svg>';
+  // the light behind the box: a soft glow, and rays that turn once it's open
+  '<span class="gift-glow"></span><span class="gift-rays"></span>' +
+  // what's inside, drawn before the box so each one comes up from behind its front
+  '<span class="gift-prize hints"><i></i></span><span class="gift-prize rockets"><i></i></span>' +
+  '<span class="gift-wrap">' +
+  // the box: its paper (with a few dots), the lit opening under the lid, the ribbon
+  '<svg class="gift-body" viewBox="0 0 64 64" aria-hidden="true">' +
+  '<rect class="paper" x="11" y="30" width="42" height="28" rx="4"/>' +
+  '<g class="dots"><circle cx="17.5" cy="43" r="1.6"/><circle cx="22" cy="52.5" r="1.6"/><circle cx="46.5" cy="42" r="1.6"/><circle cx="41.5" cy="51" r="1.6"/><circle cx="48.5" cy="54" r="1.2"/></g>' +
+  '<rect class="shade" x="11" y="33.5" width="42" height="3.2"/>' +
+  '<rect class="ribbon" x="27.5" y="30" width="9" height="28"/>' +
+  '<rect class="shine" x="29" y="36" width="2" height="20" rx="1"/>' +
+  '<rect class="inside" x="13" y="30" width="38" height="3.5" rx="1.75"/></svg>' +
+  // the lid, with the bow on top (the darker shapes are the insides of its loops)
+  '<svg class="gift-lid" viewBox="0 0 64 64" aria-hidden="true">' +
+  '<rect class="paper" x="7" y="20.5" width="50" height="13" rx="3.5"/>' +
+  '<rect class="ribbon" x="27.5" y="20.5" width="9" height="13"/>' +
+  '<rect class="shine" x="10.5" y="23" width="12" height="2.6" rx="1.3"/>' +
+  '<path class="bow" d="M31 20C27 9.5 13 8.5 12.5 15.5 12.2 21 22 22.5 31 20zM33 20C37 9.5 51 8.5 51.5 15.5 51.8 21 42 22.5 33 20z"/>' +
+  '<path class="hole" d="M28.2 18.6C25 13.2 17.6 12.4 17.1 15.8 16.9 18.6 22.6 19.6 28.2 18.6zM35.8 18.6C39 13.2 46.4 12.4 46.9 15.8 47.1 18.6 41.4 19.6 35.8 18.6z"/>' +
+  '<rect class="knot" x="28" y="15.5" width="8" height="7.5" rx="2.6"/></svg>' +
+  '</span>' +
+  // three sparkles that wink around the closed box
+  '<i class="gift-twinkle"></i><i class="gift-twinkle"></i><i class="gift-twinkle"></i>' +
+  // opening: a ring of light, and the confetti
+  '<span class="gift-burst"></span><span class="gift-bits">' +
+  BITS.map(
+    ([x, y, turn, look, wait]) =>
+      `<i class="${look}" style="--x:${x}px;--y:${y}px;--turn:${turn}deg;--wait:${wait}s"></i>`
+  ).join('') +
+  '</span>';
 
 /** "100 free hints and 10 rockets" (or just one of them). */
 function rewardText(e) {
@@ -230,6 +277,9 @@ export const Events = {
     $('event-gift').innerHTML = GIFT;
     $('event-gift').hidden = !reward;
     $('event-gift').classList.remove('open');
+    // which prizes come out of the box when it's opened
+    $('event-gift').classList.toggle('has-hints', e.freeHints > 0);
+    $('event-gift').classList.toggle('has-rockets', e.rockets > 0);
     $('event-reward').textContent = reward ? tr('event.tapGift') : '';
     $('event-reward').classList.remove('got');
     $('event-reward').hidden = !reward;

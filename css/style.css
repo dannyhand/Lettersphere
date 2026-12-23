@@ -220,6 +220,12 @@ svg.star-solid {
   background: var(--danger);
   color: #fff;
 }
+/* a second choice under an accent-coloured first one: outlined, not filled */
+.btn-second {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
 
 .icon-btn {
   width: 44px;
@@ -366,6 +372,9 @@ svg {
   width: 22px;
   height: 22px;
   color: var(--accent-2);
+  /* the same soft glow as the token beside it (a shadow in the star's own
+     shape; drawn once, it doesn't move) */
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-2) 60%, transparent));
 }
 /* the golden token (same as on locked themes) */
 .menu-token {
@@ -571,6 +580,52 @@ svg {
   30% {
     transform: translateY(3px) scale(0.92);
     background: var(--surface-2);
+  }
+}
+/* A star lost: its ghost falls away from the pill's star (js/game.js
+   dropStars puts each one on the star icon, with its own drift --dx, turns
+   --turn and strength --o: the star itself, then two fainter copies a moment
+   behind it, which make the trail). It hops off, falls faster and faster as
+   it drifts and turns, and fades out on the way down. Moved and faded only. */
+.stats {
+  position: relative; /* (the falling stars are placed in it) */
+}
+.star-fall {
+  position: absolute;
+  z-index: 6; /* over the crossword it falls across */
+  pointer-events: none;
+  background: var(--accent-2);
+  clip-path: polygon(50% 2%, 62% 36%, 98% 38%, 69% 59%, 79% 94%, 50% 74%, 21% 94%, 31% 59%, 2% 38%, 38% 36%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: star-fall 1.7s linear both;
+}
+@keyframes star-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  5% {
+    opacity: var(--o);
+  }
+  12% {
+    transform: translate(calc(var(--dx) * 0.12), -3px) scale(1.3) rotate(calc(var(--turn) * 0.12));
+  }
+  30% {
+    transform: translate(calc(var(--dx) * 0.3), 1px) scale(1.2) rotate(calc(var(--turn) * 0.3));
+  }
+  45% {
+    opacity: var(--o);
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), 15px) scale(1.05) rotate(calc(var(--turn) * 0.5));
+  }
+  75% {
+    transform: translate(calc(var(--dx) * 0.75), 49px) scale(0.85) rotate(calc(var(--turn) * 0.75));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 100px) scale(0.6) rotate(var(--turn));
   }
 }
 
@@ -4051,6 +4106,98 @@ body.left-handed .right-bottom {
 :root.reduce-motion .stat-shop.out svg {
   animation: none;
 }
+/* "More free hints": a bubble hanging under the glowing Shop button and
+   pointing up at it, bobbing like the "Next level" one (js/app.js shows it
+   and places it: showShopButton, placeShopTip). It's inside the button, so a
+   tap on it opens the Shop too, and it's drawn 15% bigger along with the
+   button (hence the small sizes here). Filled with the glow's colour, and
+   glowing. --shift moves it sideways to keep it on the screen; the tail stays
+   under the button. */
+.stat-shop.out {
+  z-index: 5; /* (the bubble hangs over the crossword's squares) */
+}
+.shop-tip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent-2);
+  /* dark as on the Hint button (the same colour), or white where a theme's
+     glow colour is dark: --ink is set by placeShopTip */
+  color: var(--ink, #1c1c1c);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--accent-2) 70%, transparent),
+    var(--shadow-sm);
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  animation: shop-tip 1.6s ease-in-out infinite;
+  transition: opacity 0.3s ease 0.3s; /* (back a moment after it stepped aside or left) */
+}
+.shop-tip[hidden] {
+  display: none;
+}
+/* stepped aside while a word is being spelled (it can hang over the preview):
+   gone at once, and taps pass through it */
+.shop-tip.quiet {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+/* left: it had to hang over squares of the crossword, and its few seconds are
+   up (js/app.js placeShopTip). It fades out, and taps pass through to the
+   squares. It's back when the free hints next run out. */
+.shop-tip.gone {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.shop-tip::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--shift, 0px));
+  top: -3.5px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 2px 0 0 0;
+  background: inherit;
+  transform: rotate(45deg);
+}
+@keyframes shop-tip {
+  50% {
+    transform: translate(calc(-50% + var(--shift, 0px)), 3px);
+  }
+}
+/* Over a square of the crossword: see-through, with a glowing outline, so the
+   letters under it can still be read (and it leaves after a few seconds:
+   .gone above). Its own words are in the theme's text
+   colour (the glow colour is too pale to read on many light themes), with an
+   edge in the page's colour to stand out from the letters behind. */
+.shop-tip.over {
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  color: var(--text);
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 5px var(--bg),
+    0 1px 1px var(--bg);
+  box-shadow:
+    0 0 0 1.5px var(--accent-2),
+    0 0 12px color-mix(in srgb, var(--accent-2) 75%, transparent),
+    inset 0 0 8px color-mix(in srgb, var(--accent-2) 35%, transparent);
+}
+.shop-tip.over::before {
+  top: -4.5px;
+  background: transparent;
+  border-left: 1.5px solid var(--accent-2);
+  border-top: 1.5px solid var(--accent-2);
+}
+:root.reduce-motion .shop-tip {
+  animation: none;
+}
 @media (max-width: 440px) {
   .is-daily #btn-help-play {
     display: none;
@@ -4592,7 +4739,14 @@ body.help-new .stat-help svg {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+/* The gift (its pieces: GIFT in js/events.js). Closed, it hops and wiggles now
+   and then with its lid rattling, the light behind it breathes and three
+   sparkles wink. Opened (.open), the lid flies off, a ring of light and
+   confetti burst out, rays turn behind the box and the prizes rise out of it.
+   Every piece is moved or faded as a whole (transform and opacity only), so
+   none of this redraws anything. */
 .event-gift {
+  position: relative;
   width: 120px;
   height: 120px;
   margin: 6px auto 0;
@@ -4602,64 +4756,430 @@ body.help-new .stat-help svg {
   display: grid;
   place-items: center;
   cursor: pointer;
+  --gift-beat: 2.8s; /* one hop, and everything that keeps time with it */
 }
-.event-gift svg {
+.event-gift > * {
+  pointer-events: none; /* (taps go to the button itself) */
+}
+.event-gift > span,
+.event-gift > i {
+  position: absolute;
+}
+/* the box and its lid: two pictures, one on the other */
+.event-gift .gift-wrap {
+  position: relative;
+  display: block;
   width: 96px;
   height: 96px;
+  transform-origin: 50% 90%; /* (its foot: it squashes onto the ground) */
+  animation: gift-hop var(--gift-beat) ease-in-out infinite;
+}
+.event-gift svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   stroke: none;
-  animation: gift-glow 2.2s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent-2) 55%, transparent));
 }
-@keyframes gift-glow {
-  50% {
-    transform: scale(1.06) rotate(-3deg);
-    filter: drop-shadow(0 0 20px var(--accent-2))
-      drop-shadow(0 0 6px color-mix(in srgb, var(--accent-2) 70%, transparent));
-  }
-}
-.event-gift .gift-box rect:first-child,
-.event-gift .gift-lid rect:first-child {
+.event-gift .paper {
   fill: var(--accent);
 }
 .event-gift .ribbon,
 .event-gift .bow {
   fill: var(--accent-2);
 }
+.event-gift .knot {
+  fill: color-mix(in srgb, var(--accent-2) 82%, #000);
+}
+.event-gift .hole {
+  fill: color-mix(in srgb, var(--accent-2) 58%, #000);
+}
+.event-gift .dots {
+  fill: #ffffff;
+  opacity: 0.2;
+}
+.event-gift .shine {
+  fill: #ffffff;
+  opacity: 0.32;
+}
+.event-gift .shade {
+  fill: #000000;
+  opacity: 0.16;
+}
+/* the opening, lit from inside: it shows under the lid when the lid lifts */
+.event-gift .inside {
+  fill: color-mix(in srgb, var(--accent-2) 45%, #ffffff);
+}
+@keyframes gift-hop {
+  0%,
+  54%,
+  100% {
+    transform: none;
+  }
+  /* crouch, jump leaning one way then the other, land with a squash, settle */
+  60% {
+    transform: scale(1.07, 0.92);
+  }
+  68% {
+    transform: translateY(-10px) scale(0.96, 1.05) rotate(-7deg);
+  }
+  77% {
+    transform: translateY(-9px) scale(0.97, 1.04) rotate(6deg);
+  }
+  86% {
+    transform: scale(1.06, 0.93);
+  }
+  93% {
+    transform: scale(0.985, 1.02);
+  }
+}
+/* the lid lifts a little on the way up and claps shut on landing */
 .event-gift .gift-lid {
-  transform-box: view-box;
-  transform-origin: 58px 26px;
-  transition: transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transform-origin: 50% 42%;
+  animation: gift-rattle var(--gift-beat) ease-in-out infinite;
 }
-.event-gift .gift-spark {
-  stroke: var(--accent-2);
-  stroke-width: 3;
-  fill: none;
+@keyframes gift-rattle {
+  0%,
+  62%,
+  88%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+  79% {
+    transform: translateY(-5px) rotate(4deg);
+  }
+}
+/* its shadow on the ground, smaller while the box is in the air */
+.event-gift::after {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 95px;
+  width: 64px;
+  height: 9px;
+  border-radius: 50%;
+  background: #000000;
+  opacity: 0.22;
+  pointer-events: none;
+  animation: gift-shadow var(--gift-beat) ease-in-out infinite;
+}
+@keyframes gift-shadow {
+  0%,
+  54%,
+  100% {
+    transform: none;
+    opacity: 0.22;
+  }
+  60%,
+  86% {
+    transform: scale(1.06);
+    opacity: 0.24;
+  }
+  68%,
+  77% {
+    transform: scale(0.72);
+    opacity: 0.12;
+  }
+}
+/* the light behind it, breathing */
+.event-gift .gift-glow {
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 56%,
+    color-mix(in srgb, var(--accent-2) 60%, transparent),
+    color-mix(in srgb, var(--accent-2) 22%, transparent) 42%,
+    transparent 68%
+  );
+  animation: gift-glow var(--gift-beat) ease-in-out infinite;
+}
+/* (brightest as the box jumps) */
+@keyframes gift-glow {
+  0%,
+  36%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+/* three sparkles around the box, one after another */
+.event-gift .gift-twinkle {
+  width: 14px;
+  height: 14px;
+  background: var(--accent-2);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
   opacity: 0;
-  transform-box: view-box;
-  transform-origin: 32px 30px;
-  transform: scale(0.4);
-  transition:
-    opacity 0.3s ease 0.15s,
-    transform 0.45s ease 0.15s;
+  animation: gift-twinkle var(--gift-beat) ease-in-out infinite;
 }
-/* opened: the lid flies up and off, sparkles come out */
+.event-gift .gift-twinkle:nth-of-type(1) {
+  left: 13px;
+  top: 30px;
+}
+.event-gift .gift-twinkle:nth-of-type(2) {
+  left: 99px;
+  top: 44px;
+  width: 11px;
+  height: 11px;
+  animation-delay: 0.9s;
+}
+.event-gift .gift-twinkle:nth-of-type(3) {
+  left: 96px;
+  top: 12px;
+  animation-delay: 1.7s;
+}
+@keyframes gift-twinkle {
+  0%,
+  40%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+/* ---- opened ---- */
 .event-gift.open {
   cursor: default;
 }
-.event-gift.open svg {
-  animation: none;
-  filter: drop-shadow(0 0 18px var(--accent-2));
+/* the box jolts as the lid goes */
+.event-gift.open .gift-wrap {
+  animation: gift-pop 0.55s ease-out;
 }
+@keyframes gift-pop {
+  22% {
+    transform: scale(1.14, 0.84);
+  }
+  50% {
+    transform: translateY(-4px) scale(0.93, 1.1);
+  }
+  76% {
+    transform: scale(1.03, 0.97);
+  }
+}
+/* the lid: straight up, then off to one side, turning, and gone */
 .event-gift.open .gift-lid {
-  transform: translate(12px, -20px) rotate(22deg);
+  opacity: 0;
+  transform: translate(48px, -46px) rotate(70deg);
+  animation: gift-lid-off 0.7s cubic-bezier(0.25, 0.6, 0.4, 1) backwards;
 }
-.event-gift.open .gift-spark {
-  opacity: 1;
-  transform: scale(1);
+@keyframes gift-lid-off {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  35% {
+    opacity: 1;
+    transform: translate(3px, -30px) rotate(10deg);
+  }
+  70% {
+    opacity: 1;
+  }
 }
-:root.reduce-motion .event-gift svg {
+.event-gift.open::after {
   animation: none;
+}
+.event-gift.open .gift-twinkle {
+  animation: none;
+}
+/* the light: brighter, and rays turning slowly behind the box */
+.event-gift.open .gift-glow {
+  animation: none;
+  transform: scale(1.18);
+  transition: transform 0.4s ease-out;
+}
+.event-gift .gift-rays {
+  left: -16px;
+  top: -14px;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--accent-2) 75%, #ffffff) 0deg 10deg,
+    transparent 10deg 30deg
+  );
+  /* (fading out towards the rim, and no rays in the very middle) */
+  -webkit-mask-image: radial-gradient(circle, transparent 8%, #000 22%, transparent 68%);
+  mask-image: radial-gradient(circle, transparent 8%, #000 22%, transparent 68%);
+  opacity: 0;
+  transition: opacity 0.45s ease 0.1s;
+}
+.event-gift.open .gift-rays {
+  opacity: 0.5;
+  animation: gift-spin 20s linear infinite;
+}
+@keyframes gift-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* a ring of light, once */
+.event-gift .gift-burst {
+  left: 30px;
+  top: 30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--accent-2) 70%, #ffffff);
+  opacity: 0;
+}
+.event-gift.open .gift-burst {
+  animation: gift-burst 0.6s ease-out;
+}
+@keyframes gift-burst {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+/* confetti thrown out of the box (each piece's throw is set in js/events.js):
+   up and out, then falling as it fades */
+.event-gift .gift-bits {
+  left: 60px;
+  top: 60px;
+}
+.event-gift .gift-bits > i {
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--accent);
+  opacity: 0;
+}
+.event-gift .gift-bits > .b {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+.event-gift .gift-bits > .c {
+  background: #e8506a;
+}
+.event-gift.open .gift-bits > i {
+  animation: gift-bit 1.15s linear var(--wait);
+}
+@keyframes gift-bit {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--turn) * 0.6)) scale(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.25), calc(var(--y) + 46px)) rotate(var(--turn)) scale(0.9);
+  }
+}
+/* the prizes: a light bulb for free hints, a rocket for rockets (only the
+   ones this gift holds: .has-hints, .has-rockets). They wait inside the box,
+   rise out of it with a bounce and then hover. The rise moves the prize's
+   place and the hover moves the badge inside it: two motions on one piece
+   couldn't both be left to the graphics chip. */
+.event-gift .gift-prize {
+  display: none;
+  left: 44px;
+  top: 12px;
+  width: 32px;
+  height: 32px;
+  opacity: 0;
+  transform: translateY(34px) scale(0.3);
+}
+.event-gift .gift-prize > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, #ffffff 70%, transparent),
+    0 3px 8px rgba(0, 0, 0, 0.3);
+}
+.event-gift .gift-prize > i::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background: color-mix(in srgb, #000 72%, var(--accent-2));
+  -webkit-mask: var(--bulb-icon) center / contain no-repeat;
+  mask: var(--bulb-icon) center / contain no-repeat;
+}
+.event-gift .gift-prize.rockets > i {
+  background: var(--accent);
+}
+.event-gift .gift-prize.rockets > i::after {
+  background: var(--accent-text);
+  -webkit-mask-image: var(--rocket-icon);
+  mask-image: var(--rocket-icon);
+}
+.event-gift.has-hints .gift-prize.hints,
+.event-gift.has-rockets .gift-prize.rockets {
+  display: block;
+}
+/* both: side by side */
+.event-gift.has-hints.has-rockets .gift-prize.hints {
+  left: 24px;
+}
+.event-gift.has-hints.has-rockets .gift-prize.rockets {
+  left: 64px;
+}
+.event-gift.open .gift-prize {
+  opacity: 1;
+  transform: none;
+  /* (after the lid is out of the way; the second prize a moment after the first) */
+  animation: gift-rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) 0.3s backwards;
+}
+.event-gift.open .gift-prize.rockets {
+  animation-delay: 0.42s;
+}
+.event-gift.open .gift-prize > i {
+  animation: gift-hover 2.4s ease-in-out 1.05s infinite alternate;
+}
+.event-gift.open .gift-prize.rockets > i {
+  animation-delay: 1.5s;
+}
+@keyframes gift-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-6px) scale(1.1);
+  }
+}
+@keyframes gift-hover {
+  to {
+    transform: translateY(-4px);
+  }
+}
+/* Reduce motion: nothing moves. Closed, the gift sits still in its light;
+   opened, the lid is simply gone and the prizes are there. */
+:root.reduce-motion .event-gift *,
+:root.reduce-motion .event-gift::after {
+  animation: none !important;
+  transition: none !important;
 }
 .event-reward {
   margin: 0;
@@ -4758,10 +5278,30 @@ body.help-new .stat-help svg {
   stroke: var(--accent);
   stroke-width: 2;
 }
-/* High contrast: the box and its ribbon are both yellow there, so a black ribbon */
+/* High contrast: the box and its ribbon are both yellow there, so a black
+   ribbon, and a black bow with a white outline like everything else in this
+   theme (the card behind it is black too); white confetti */
 [data-theme='contrast'] .event-gift .ribbon,
-[data-theme='contrast'] .event-gift .bow {
+[data-theme='contrast'] .event-gift .bow,
+[data-theme='contrast'] .event-gift .knot,
+[data-theme='contrast'] .event-gift .hole {
   fill: #000000;
+}
+[data-theme='contrast'] .event-gift .bow,
+[data-theme='contrast'] .event-gift .knot {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+[data-theme='contrast'] .event-gift .hole {
+  stroke: #ffffff;
+  stroke-width: 0.9;
+}
+[data-theme='contrast'] .event-gift .shine {
+  opacity: 0;
+}
+[data-theme='contrast'] .event-gift .gift-bits > .c {
+  background: #ffffff;
 }
 
 /* ---------- nudges (js/wheel.js ghost) ---------- */

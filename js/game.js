@@ -70,6 +70,21 @@ function buzz(kind) {
   if (Settings.get('vibration') !== false) Native.haptic(kind);
 }
 
+// A star lost: its ghost falls away from the star in the stats row (dropStars).
+// How each one leaves, in turn, so that stars lost close together take
+// different paths and can be told apart: [sideways drift px, turns in degrees].
+const STAR_FALLS = [
+  [-20, -200],
+  [24, 170],
+  [-34, -260],
+  [12, 230],
+  [-10, 140],
+  [36, -180],
+];
+const MAX_STAR_FALLS = 6; // the most that fall for one drop (carried rockets can cost several stars at once)
+// each falling star is the star itself and two fainter copies just behind it (its trail): how strong each is
+const STAR_TRAIL = [1, 0.5, 0.25];
+
 /** Play a CSS animation class on `el` again from the start (re-adding it after a reflow). */
 function restart(el, cls) {
   el.classList.remove(cls);
@@ -88,7 +103,7 @@ function dailyLabel(key) {
 export class Game {
   /** `ui`: the callbacks to js/app.js (see the `game` it makes). The play screen's buttons are wired up here, once. */
   constructor(ui) {
-    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff), onAchievement }
+    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff), onAchievement, onWallet, onPaidHint }
     // nudges: time on the level without a board word (see idleTick)
     this.idleMs = 0;
     this.idleLast = 0;
@@ -111,6 +126,11 @@ export class Game {
     this.level = null;
     this.running = false;
     this.tick = null;
+    // The stars the stats row last showed on this level (null until a level is
+    // put up: no star is "lost" then), and how many have fallen (picks each
+    // one's path).
+    this.shownStars = null;
+    this.starFalls = 0;
     // Bumped every time a level (re)starts. Delayed work (the win card, a bonus
     // word waiting for the word list) checks it so it can't land on a new round,
     // e.g. Restart pressed in the second between solving and the win card.
@@ -256,6 +276,9 @@ export class Game {
     // rockets on the board (until won)
     this.rockets = this.pickRockets();
     this.board.setRockets(this.rockets.map((rk) => rk.cell));
+    // a level just put up: its stars are simply shown (and any star still falling from the last one goes)
+    this.shownStars = null;
+    document.querySelectorAll('.star-fall').forEach((g) => g.remove());
     this.updateStats();
     this.updateWallet();
     if (settled) this.ui.toast(tr('play.freeHintsEarned', { n: settled }));
@@ -476,22 +499,58 @@ export class Game {
   }
 
   /**
-   * The timer and stars in the stats row; the stars drop with a little
-   * animation. Called every 250 ms while the clock runs, so the seconds tick
-   * over on time, but the page is only touched when what it shows changes:
-   * writing the same "1:05" four times a second made the browser lay out and
-   * paint the row each time (and, with it, go over every moving piece of the
-   * background).
+   * The timer and stars in the stats row. Called every 250 ms while the clock
+   * runs, so the seconds tick over on time, but the page is only touched when
+   * what it shows changes: writing the same "1:05" four times a second made
+   * the browser lay out and paint the row each time (and, with it, go over
+   * every moving piece of the background).
+   * When the stars go down (the time ran on, or a hint was paid for with
+   * one), the lost ones fall away: dropStars.
    */
   updateTime() {
     const time = formatTime(this.elapsed());
     const clock = $('stat-time');
     if (clock.textContent !== time) clock.textContent = time;
-    const stars = String(this.currentStars());
+    const stars = this.currentStars();
     const el = $('stat-stars');
-    if (el.textContent !== stars) {
-      if (el.textContent !== '') restart(el.closest('.stat'), 'drop');
-      el.textContent = stars;
+    if (el.textContent !== String(stars)) el.textContent = stars;
+    if (this.shownStars !== null && stars < this.shownStars) this.dropStars(this.shownStars - stars);
+    this.shownStars = stars;
+  }
+
+  /**
+   * `n` stars were just lost: the pill dips, and a ghost of the star falls
+   * away from its star icon for each one, turning and fading as it goes, with
+   * a short trail behind it. Stars lost together leave one after another, and
+   * one lost while another is still falling just joins it: each is its own
+   * piece, on its own path. Only moved and faded (css: .star-fall), so the
+   * graphics chip does it, and each piece takes itself away when it's done.
+   */
+  dropStars(n) {
+    const pill = $('stat-stars').closest('.stat');
+    restart(pill, 'drop');
+    if (Motion.reduced || !this.visible) return; // (Reduce motion: the number changes, and that's all)
+    const row = pill.parentElement;
+    const icon = pill.querySelector('svg').getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    // room to the right of the star before the window's edge (in landscape the pill sits right beside it)
+    const room = window.innerWidth - icon.right - icon.width;
+    for (let i = 0; i < Math.min(n, MAX_STAR_FALLS); i++) {
+      let [dx, turn] = STAR_FALLS[this.starFalls++ % STAR_FALLS.length];
+      if (dx > room) [dx, turn] = [-dx, -turn]; // it would drift off the screen: the other way instead
+      const pieces = STAR_TRAIL.map((strength, k) => {
+        const g = document.createElement('i');
+        g.className = 'star-fall';
+        g.style.cssText =
+          `left:${icon.left - box.left}px;top:${icon.top - box.top}px;width:${icon.width}px;height:${icon.height}px;` +
+          `--dx:${dx}px;--turn:${turn}deg;--o:${strength};animation-delay:${(i * 0.12 + k * 0.07).toFixed(2)}s`;
+        row.appendChild(g);
+        return g;
+      });
+      // the whole star goes at once, when its last piece is done (or cancelled: the play screen was left while it fell)
+      const done = () => pieces.forEach((g) => g.remove());
+      pieces.at(-1).addEventListener('animationend', done);
+      pieces.at(-1).addEventListener('animationcancel', done);
     }
   }
 
@@ -500,7 +559,6 @@ export class Game {
     $('stat-hints').textContent = this.state.hints;
     $('stat-bonus').textContent = this.state.bonus.length;
     $('bonus-badge').textContent = this.state.bonus.length;
-    $('stat-stars').textContent = '';
     this.updateTime();
   }
 
@@ -966,8 +1024,14 @@ export class Game {
     if (this.state.found.length === this.level.words.length) this.win();
   }
 
-  /** The Hint button: show one random hidden square of a word not found yet (a free hint if there's one, else a star). */
-  hint() {
+  /**
+   * The Hint button: show one random hidden square of a word not found yet (a
+   * free hint if there's one, else a star).
+   * A hint that's about to cost a star can be asked about first: ui.onPaidHint
+   * (the store apps: js/app.js askPaidHint) returns true if it has taken over,
+   * and calls hint(true) if the player goes ahead (`asked`: don't ask again).
+   */
+  hint(asked = false) {
     if (this.done) return;
     // any hidden square of a word not found yet, at random (not first to last;
     // a square two words share is counted once, so every square has the same chance)
@@ -977,6 +1041,9 @@ export class Game {
       for (const k of Board.cellsOf(w)) if (!this.board.isShown(k)) options.add(k);
     });
     if (!options.size) return;
+    // (no free hint left, and a star still to lose)
+    const costsStar = Wallet.get().freeHints <= 0 && this.currentStars() > CONFIG.STARS.MIN;
+    if (!asked && costsStar && this.ui.onPaidHint?.()) return;
     const key = [...options][Math.floor(Math.random() * options.size)];
     this.startClock(); // using a hint counts as starting to play
 

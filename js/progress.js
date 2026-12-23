@@ -38,6 +38,10 @@ export const Bulbs = {
     if (!list.includes(String(levelKey))) list.push(String(levelKey));
     Store.set('bulbs', list);
   },
+  /** How many light bulbs have paid out (the rockets kept in the same list aren't light bulbs). */
+  count() {
+    return Store.get('bulbs', []).filter((id) => !String(id).includes('#rocket')).length;
+  },
 };
 
 /**

@@ -20,6 +20,8 @@ goes away.
 - Locked word lengths: if a puzzle has no 3-letter answers, 3-letter words
   don't count (lock bubble in the stats row), and so on for longer lengths.
 - Stats row: timer, hints used, bonus words, stars if finished now, locked lengths.
+  A star lost (to the clock, a hint or a rocket) falls away from the pill as a
+  fading ghost; several lost together fall one after another.
 - Timer starts at the first word or hint, and pauses when leaving the level,
   switching apps or opening Help.
 - Nudges (on by default): after a while with no word, the wheel draws how an
@@ -91,7 +93,13 @@ goes away.
   purchases. Each has its own picture and chips saying what it gives; "Best
   value" marks the pack that's cheapest per hint at the store's prices. A
   Shop button among a level's stats opens it; with no free hints left it
-  grows a little and glows, and its bag turns once every 30 seconds. With
+  grows a little and glows, and its bag turns once every 30 seconds. A "More
+  free hints" bubble hangs under it while it glows, filled in the glow's
+  colour; where it would cover squares of the crossword it's see-through
+  with a glowing outline and fades away after 5 seconds, and it's back each
+  time the free hints run out. It steps aside while a word is spelled. The
+  first hint of a play session that would cost a star asks first (Continue,
+  Shop, Cancel; a tap outside cancels). With
   Unlock Everything, the Special Tokens card says tokens aren't needed, and
   Golden Letters and Neon Everywhere start switched off (the others start on). The
   Google Play
@@ -101,8 +109,8 @@ goes away.
   46 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
-  Semi-dark, Dark, Neon, Special; the first time through, Special themes
-  wait until level 23), Double Free
+  Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
+  group; the first time through, Special themes wait until level 23), Double Free
   Hints, Streak Shield, Lucky Bulbs, Mega Rockets, Bonus Word Finder, Golden
   Letters, Neon Everywhere.
 - Menu pills: total stars (opens Scores) and tokens (opens Themes & Perks).
@@ -125,8 +133,11 @@ goes away.
 - Global Stats: everyone's play, for Today / This week / This month / All time,
   plus Theme Stats: each picked theme's share, and a Theme Shuffle row for
   games played with it on (themes it showed aren't counted as picked).
-- 26 achievements with dates and progress bars, announced on the win card
-  (`js/achievements.js`).
+- 42 achievements with dates and progress bars, announced on the win card
+  (`js/achievements.js`): levels and challenge levels beaten, stars, 12-star
+  puzzles, puzzles without a hint, Daily Puzzles and streaks, bonus words,
+  different words found (Wordsmith counts these, the Dictionary's number),
+  light bulbs, rockets, time played and themes unlocked.
 
 ## Dictionary and definitions
 
@@ -189,6 +200,9 @@ goes away.
 - Set on the moderation page: dates, message, corner icon, and a gift of free
   hints and rockets, with a preview. Shown once per player ID, given before
   it shows (`js/events.js`).
+- The gift on the card is a wrapped box that hops until it's tapped. Opened,
+  the lid flies off with confetti and what was inside rises out: a light bulb
+  for free hints, a rocket for rockets.
 - While on, an event can double free hints and rockets won, halve rocket and
   repair prices, give a theme for good, or a free theme of the player's choice
   (`js/boosts.js`).

@@ -256,13 +256,16 @@ kept through Reset and are in backups.
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
-themes it draws from (all five at first). The first time through, the Special
-themes wait until level 23. `js/shuffle.js`.
+themes it draws from (all five at first). The free Neon takes its turn with the
+three token Neons. The first time through, the Special themes wait until level
+23. `js/shuffle.js`.
 
 **Store apps only** (the Google Play build, and an iOS app later): a Shop card
 sells Unlock Everything (every token theme and perk, bought once), a Hint Pack
 (500 free hints and 50 rockets) and a Mega Hint Pack (1,500 and 150). Prices
-are set in the store, not in the code. `js/purchases.js`; setup in
+are set in the store, not in the code. On a level, a bag button opens the Shop;
+with no free hints left it glows, with a "More free hints" bubble under it, and
+the first hint that would cost a star asks first. `js/purchases.js`; setup in
 `docs/in-app-purchases.md`. The website and the APK on GitHub sell nothing and
 have the donation links instead.
 
@@ -291,7 +294,7 @@ with them locks again.
   of Options. Typing another device's ID there uses the same player on both.
 - **Win card:** Next level, Retry, View (look at the solved crossword), Share
   and Main menu. **Share** makes a line like "Lettersphere #212 · ★11 · 1:43".
-- **Stats:** totals across all play, **26 achievements** (`js/achievements.js`,
+- **Stats:** totals across all play, **42 achievements** (`js/achievements.js`,
   just for show), and **Global Stats** for everyone playing.
 - **Dictionary** page: look up any word, or list the words found so far.
 - **`/solutions/`:** every level shown solved, and a ranking of answer words by
@@ -477,7 +480,7 @@ js/
   themes.js             the 66 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
-  achievements.js       the 26 achievements
+  achievements.js       the 42 achievements
   help.js               the Help page
   backgrounds.js        the theme backgrounds and win effects of the first themes...
   backgrounds-*.js      ...and of the rest, a few themes per file (each says which)

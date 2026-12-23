@@ -143,7 +143,9 @@ function toast(msg) {
  * Ask yes or no: resolves true (yes) or false (Cancel, or `no`'s wording).
  * With `alt`, a second choice between them, which resolves 'alt'. The yes
  * button is red (a warning) unless `calm`: then it's the theme's accent colour,
- * for a question that isn't about losing or spending anything.
+ * for a question that isn't about losing or spending anything, and the second
+ * choice is then drawn as a quieter outlined button, so the two can be told
+ * apart. With `dismiss`, a tap outside the card is a no as well.
  */
 function confirmBox(
   title,
@@ -151,11 +153,13 @@ function confirmBox(
   yes = tr('confirm.confirmYes'),
   alt = null,
   no = tr('confirm.confirmNo'),
-  { calm = false } = {}
+  { calm = false, dismiss = false } = {}
 ) {
   return new Promise((resolve) => {
     $('confirm-yes').classList.toggle('btn-danger', !calm);
     $('confirm-yes').classList.toggle('btn-primary', calm);
+    $('confirm-alt').classList.toggle('btn-primary', !calm);
+    $('confirm-alt').classList.toggle('btn-second', calm);
     $('confirm-title').textContent = title;
     $('confirm-text').textContent = text;
     $('confirm-yes').textContent = yes;
@@ -171,6 +175,8 @@ function confirmBox(
     $('confirm-yes').onclick = () => done(true);
     $('confirm-alt').onclick = () => done('alt');
     $('confirm-no').onclick = () => done(false);
+    // (the dark area around the card, not the card or anything on it)
+    $('confirm-overlay').onclick = dismiss ? (e) => e.target === $('confirm-overlay') && done(false) : null;
   });
 }
 
@@ -190,26 +196,183 @@ const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : cu
 // letters carried into a new attempt.
 /**
  * The Shop button among a level's stats (the store apps only). It's always
- * there; with no free hints left it grows a little and glows, which is all the
- * game says about buying more.
+ * there; with no free hints left it grows a little and glows, and "More free
+ * hints" hangs under it, pointing at it (not once the level is solved: no
+ * hint is wanted then, and "Next level" is pointing elsewhere).
  */
 function showShopButton(wallet = Wallet.get()) {
   const btn = $('btn-shop-play');
   btn.hidden = !Purchases.available;
-  btn.classList.toggle('out', wallet.freeHints <= 0);
+  const out = wallet.freeHints <= 0;
+  btn.classList.toggle('out', out);
+  const tip = Purchases.available && out && !!game.level && !game.done;
+  if ($('shop-tip').hidden === !tip) return; // (it's already that way)
+  $('shop-tip').hidden = !tip;
+  if (tip) {
+    raiseShopTip(); // (the free hints just ran out, or a level went up with none)
+    setTimeout(placeShopTip, 320); // (again once the button has finished growing)
+  }
 }
 // (the level is kept, as on any way out; the Shop is the first card there)
 $('btn-shop-play').addEventListener('click', () => go('themes'));
+
+// "More free hints" stays up for as long as the Shop button glows, unless it
+// has to hang over squares of the crossword: then it's see-through, and it
+// fades away after TIP_COVER_MS. It's put up afresh (raiseShopTip) every time
+// the free hints run out, and when a level is put up with none left.
+const TIP_COVER_MS = 5000;
+let tipTimer = 0; // counting down to its leaving (0: not counting)
+/** Put the bubble up afresh, if it's showing: back if it had left, with the full time before it leaves again. */
+function raiseShopTip() {
+  if ($('shop-tip').hidden) return; // (not out of free hints, or not a store app: showShopButton calls this when it shows)
+  clearTimeout(tipTimer);
+  tipTimer = 0;
+  $('shop-tip').classList.remove('gone');
+  placeShopTipSoon();
+}
+
+/**
+ * Put "More free hints" where it can be read: it hangs centred under the Shop
+ * button, so it's moved sideways if that would run it off the screen (--shift;
+ * its tail stays under the button). If it would cover a square of the
+ * crossword it's made see-through with a glowing outline (.over), so the
+ * letters under it still show, and it leaves after a few seconds (.gone);
+ * clear of the squares, it stays. The squares are measured, not guessed:
+ * themes like Newspaper draw the board at other sizes.
+ */
+function placeShopTip() {
+  const tip = $('shop-tip');
+  if (tip.hidden || !document.querySelector('[data-screen="play"].active')) return;
+  tip.style.setProperty('--shift', '0px'); // (measured from where it hangs by itself)
+  const at = tip.getBoundingClientRect();
+  if (!at.width) return;
+  const EDGE = 6; // px kept clear of the window's sides
+  let shift = Math.min(0, window.innerWidth - EDGE - at.right);
+  if (at.left + shift < EDGE) shift = EDGE - at.left;
+  // (the glowing button is drawn bigger, and the bubble with it: --shift is in the button's own pixels)
+  const scale = at.width / tip.offsetWidth || 1;
+  tip.style.setProperty('--shift', `${(shift / scale).toFixed(1)}px`);
+  // Its words are dark, as on the Hint button, unless the theme's glow colour
+  // is a dark one (Newspaper's red, Origami's blue): then white reads better.
+  // (0.2: the brightness below which white has more contrast than #1c1c1c)
+  const glow = getComputedStyle($('btn-shop-play').querySelector('svg')).color; // (the bag is drawn in it)
+  tip.style.setProperty('--ink', glow.startsWith('rgb') && brightness(glow) < 0.2 ? '#ffffff' : '#1c1c1c');
+  // Where it'll be. It bobs 3px down and back, and was measured somewhere
+  // along the way: that's taken off, and it's tested as low as it goes, so
+  // the answer doesn't depend on the moment it was measured.
+  const bob = new DOMMatrix(getComputedStyle(tip).transform).f * scale;
+  const [left, right, top, bottom] = [
+    at.left + shift,
+    at.right + shift,
+    at.top - bob,
+    at.bottom - bob + 3 * scale + 1,
+  ];
+  const board = $('board').getBoundingClientRect();
+  // does rectangle `b` (the board, one of its squares) reach into the bubble's?
+  const touches = (b) => b.left < right && b.right > left && b.top < bottom && b.bottom > top;
+  const over =
+    touches(board) &&
+    [...$('board').querySelectorAll('.cell:not(.void)')].some((c) => touches(c.getBoundingClientRect()));
+  tip.classList.toggle('over', over);
+  if (!over) {
+    // clear of the crossword: it stays (and is back, if it left while it was over it: the window was turned, say)
+    clearTimeout(tipTimer);
+    tipTimer = 0;
+    tip.classList.remove('gone');
+  } else if (!tipTimer && !tip.classList.contains('gone')) {
+    tipTimer = setTimeout(() => {
+      tipTimer = 0;
+      tip.classList.add('gone');
+    }, TIP_COVER_MS);
+  }
+}
+/** How bright a CSS "rgb(r, g, b)" colour is, from 0 (black) to 1 (white): the measure contrast is worked out from. */
+function brightness(rgb) {
+  const [r, g, b] = rgb
+    .match(/[\d.]+/g)
+    .slice(0, 3)
+    .map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+let shopTipFrame = 0;
+/** placeShopTip, once the page has been laid out (any number of calls before then make one). */
+function placeShopTipSoon() {
+  cancelAnimationFrame(shopTipFrame);
+  shopTipFrame = requestAnimationFrame(() => {
+    shopTipFrame = requestAnimationFrame(placeShopTip);
+  });
+}
+// The bubble is placed again whenever the board, the stats row or one of its
+// chips changes size: another level, the window turned or resized, the board
+// fitted again, a theme that draws its squares differently, a number in a chip
+// growing a digit (which moves the chips beside it), the game's font arriving.
+// And it steps aside while a word is being spelled or shown in the preview
+// above the wheel: in landscape it hangs over that spot.
+// (Only the store apps have the bubble.)
+if (Purchases.sells && window.ResizeObserver) {
+  const watch = new ResizeObserver(placeShopTipSoon);
+  const row = $('btn-shop-play').parentElement;
+  for (const el of [$('board'), row, ...row.children]) watch.observe(el);
+  document.fonts?.ready.then(placeShopTipSoon);
+  new MutationObserver(() =>
+    $('shop-tip').classList.toggle('quiet', $('preview').classList.contains('show'))
+  ).observe($('preview'), { attributes: true, attributeFilter: ['class'] });
+}
+
+// The store apps ask before the first hint of a play session that costs a star
+// (there are no free hints left): go on, open the Shop, or leave it. Once
+// asked, later hints just cost their star, until the game has been away for a
+// while and a new play session begins.
+let paidHintAsked = false;
+let awaySince = 0;
+const NEW_SESSION_MS = 30 * 60 * 1000;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') awaySince = Date.now();
+  else if (awaySince && Date.now() - awaySince > NEW_SESSION_MS) paidHintAsked = false;
+});
+/**
+ * The Hint button was pressed and the hint would cost a star (js/game.js
+ * hint). Returns true if the question is being asked instead (the hint is
+ * then taken only if the player says Continue); false to let the hint go on.
+ * The level's timer waits while the question is up.
+ */
+function askPaidHint() {
+  if (paidHintAsked || !Purchases.available) return false;
+  paidHintAsked = true;
+  game.hold(true);
+  confirmBox(
+    tr('play.paidHintTitle'),
+    tr('play.paidHintText'),
+    tr('play.paidHintYes'),
+    tr('shop.title'),
+    tr('confirm.confirmNo'),
+    { calm: true, dismiss: true }
+  ).then((answer) => {
+    holdForPopups(); // (the timer runs again, unless Help or an event is over the level)
+    if (answer === true) game.hint(true);
+    else if (answer === 'alt') go('themes');
+  });
+  return true;
+}
 
 const game = new Game({
   toast,
   onWin: showWin,
   onAchievement: announceAchievements,
-  onComplete: unlockAfter,
-  onLevelChange: updateNav,
+  // (solved: "More free hints" goes)
+  onComplete: (level) => {
+    unlockAfter(level);
+    showShopButton();
+  },
+  // (a level put up: if "More free hints" is showing, it's put up afresh)
+  onLevelChange: (level) => {
+    updateNav(level);
+    raiseShopTip();
+  },
   onDefine: showDefinitions,
   onCarry: askCarry,
   onWallet: showShopButton,
+  onPaidHint: askPaidHint,
 });
 let lastPlayed = null; // the level number on the win screen
 
@@ -1006,8 +1169,10 @@ function show(name) {
   document
     .querySelectorAll('.screen')
     .forEach((s) => s.classList.toggle('active', s.dataset.screen === name));
-  if (name === 'play') game.resume();
-  else {
+  if (name === 'play') {
+    game.resume();
+    placeShopTipSoon(); // (back from Themes or Options: another theme's colours, or longer words)
+  } else {
     game.pause();
     closeCalendar();
   }
@@ -1891,6 +2056,13 @@ const ACHIEVE_ICONS = {
     '<svg viewBox="0 0 24 24"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.5 6 8zM7.2 11.7L9 13l1.6-1.4"/></svg>',
   palette:
     '<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.8-1 1.3-2-.6-1.2.2-2.5 1.6-2.5H17a3.5 3.5 0 0 0 3.5-3.7C20.3 7.4 16.5 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg>',
+  // a challenge level's diamond; a light bulb and a rocket, as on their buttons; a clock; a sun
+  diamond: '<svg viewBox="0 0 24 24"><path d="M12 3l7.5 9-7.5 9-7.5-9zM8 12h8"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  rocket:
+    '<svg viewBox="0 0 24 24"><path d="M19 5c-4.6 0-8.2 2.8-10.2 7.2l3 3C16.2 13.2 19 9.6 19 5zM16 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM8.8 12.4 5.4 12 3.8 14.6l4.1 1M11.6 15.2l.4 3.4-2.6 1.6-1-4.1M7.3 17.1c-1.1.6-2.1 1.9-2.6 3.3 1.4-.5 2.7-1.5 3.3-2.6"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
 };
 
 /** The Achievements screen: every achievement, earned ones first with when, the rest with how far along. */
