@@ -7,6 +7,7 @@ import { Settings } from '../js/storage.js';
 import { applyTheme } from '../js/themes.js';
 import { Levels } from '../js/levels.js';
 
+/** The element with this id. */
 const $ = (id) => document.getElementById(id);
 Levels.base = '../';
 applyTheme(Settings.get('theme'));
@@ -38,6 +39,11 @@ function add(puzzle, kind, n) {
   }
 }
 
+/**
+ * Read every level and every Daily Puzzle and note each one's answers (add),
+ * then build the two filters that depend on what was found: a checkbox for
+ * each range of levels (all ticked), and a choice of answer length.
+ */
 async function load() {
   await Levels.init();
   const total = Levels.total();
@@ -80,6 +86,13 @@ function where(u, scope) {
   };
 }
 
+/**
+ * Draw the table for the filters as they stand: which puzzles count (levels,
+ * Daily Puzzles or both, and the ranges of levels ticked), the length picked
+ * and the letters typed. Words are ranked by how many of those puzzles use
+ * them, most used first; the letters typed only narrow what's shown, so a word
+ * keeps its real rank.
+ */
 function render() {
   const scope = $('scope').value;
   const len = Number($('len').value);

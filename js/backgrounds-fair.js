@@ -315,6 +315,9 @@ function fairground(r) {
   }
   // bunting, looped across the top corners
   {
+    // A string of bunting from (x0, y0) to (x1, y1) that hangs `sag` lower in
+    // the middle, with `n` small flags along it in the fair's colours, each
+    // hanging point down from its place on the string.
     const string = (x0, y0, x1, y1, sag, n) => {
       let s = `<path d="M${fx(x0)} ${fx(y0)}Q${fx((x0 + x1) / 2)} ${fx((y0 + y1) / 2 + sag * 2)} ${fx(x1)} ${fx(y1)}" style="fill:none;stroke:#c9b79f;stroke-width:1.2"/>`;
       for (let i = 0; i < n; i++) {
@@ -330,6 +333,8 @@ function fairground(r) {
     const top = Math.max(M * 0.16, H * 0.12);
     // ...and from the top of the helter-skelter down to either side
     const peak = [tower[0], gy + M * 0.012 - tower[1] * 1.16];
+    // one string from the top of the helter-skelter out to (x1, y1), with as
+    // many flags as its length has room for
     const run = (x1, y1) =>
       string(
         peak[0],
@@ -448,6 +453,8 @@ function gear(n, pitch, tone) {
   let d = '';
   for (let i = 0; i < n; i++) {
     const a = i * step;
+    // a point of this tooth's outline: `rad` out from the middle, `off` of a
+    // tooth's width round from the tooth's centre line
     const pt = (rad, off) => `${fx(Math.cos(a + off * step) * rad)} ${fx(Math.sin(a + off * step) * rad)}`;
     d += `${i ? 'L' : 'M'}${pt(rr, -0.27)}L${pt(ro, -0.13)}L${pt(ro, 0.13)}L${pt(rr, 0.27)}`;
   }
@@ -496,6 +503,8 @@ function clockwork(r) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
   const pitch = M * 0.03; // from one tooth to the next, on every wheel
+  // the radius at which a wheel of `n` teeth meets another wheel's teeth (as
+  // in gear above)
   const rp = (n) => (n * pitch) / (Math.PI * 2);
   const SECS = 2.2; // how long a wheel takes to turn by one tooth
 
@@ -527,6 +536,8 @@ function clockwork(r) {
   // turns the other way, faster or slower by the count of teeth, and stands a
   // half tooth round so its teeth fall in the other's gaps.
   const wheels = []; // {x, y, n, tone, rot (deg), rev}
+  // Add a train of wheels to `wheels`: the first at (x, y), each of the others
+  // placed so that it meshes with the one before it.
   const train = (x, y, list) => {
     let prev = null;
     list.forEach(([n, tone, toNext]) => {
@@ -754,6 +765,9 @@ function clockwork(r) {
         `<circle r="${fx(dr * 0.985)}" style="fill:none;stroke:${BRASS[2]};stroke-width:${fx(Math.max(0.6, dr * 0.014))}"/>` +
         marks
     );
+    // one hand of the small dial: `len` of the dial's radius long and `w` of
+    // it thick, turning once every `secs` seconds (`cls` is the kind of
+    // turning: smooth, or in ticks)
     const hand = (cls, len, w, colour, secs) =>
       sprite(
         cls,

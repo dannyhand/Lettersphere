@@ -23,11 +23,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const I18N = path.join(ROOT, 'js', 'i18n');
+/** A language file's words: its default export, { key: text }. */
 const load = async (file) => (await import(pathToFileURL(file).href)).default;
 const EN = await load(path.join(I18N, 'en-US.js'));
 let errors = 0;
 let warnings = 0;
+/** Count and print something that's wrong (the check fails). */
 const error = (msg) => (errors++, console.log('  ✗ ' + msg));
+/** Count and print something worth a look (the check still passes). */
 const warn = (msg) => (warnings++, console.log('  ! ' + msg));
 // Text that stays in English in every language, so translations leave it out:
 // the menu's "Switch to English", for someone who can't read the language in use.
@@ -42,6 +45,7 @@ const code = fs
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
 const asked = new Map(); // key -> where it's asked for
+/** Note that the code asks for `key`, and the first file it was seen in. */
 const ask = (key, where) => asked.has(key) || asked.set(key, where);
 const patterns = []; // keys built from pieces, as regexes
 const prefixes = new Set(); // 'lb.notPlayed' passed to a helper that adds '.<period>'
@@ -71,12 +75,21 @@ for (const k of unused) warn(`"${k}" doesn't seem to be used`);
 console.log(`  ${Object.keys(EN).length} keys, ${asked.size} asked for by name\n`);
 
 // ---------- 2. Each translation against English ----------
+/** The names of a text's placeholders: "{n} of {total}" -> { n, total }. */
 const placeholders = (s) => new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
+/**
+ * The HTML tags in a text, as one sorted string ("</b> <b"), so a
+ * translation's can be compared with the English text's.
+ */
 const tags = (s) =>
   [...s.matchAll(/<\/?([a-z]+)/gi)]
     .map((m) => m[0].toLowerCase())
     .sort()
     .join(' ');
+/**
+ * Every text of an entry: a plain one is one text, a counted one ({ one: …,
+ * other: … }) has a text for each form.
+ */
 const forms = (v) => (typeof v === 'object' ? Object.values(v) : [v]);
 
 const named = process.argv.slice(2);

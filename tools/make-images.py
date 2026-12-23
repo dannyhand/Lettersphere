@@ -17,6 +17,9 @@ BASE = 'https://lettersphere.local/'
 
 
 async def serve(route):
+    """Answer the browser's requests from the repo's own files, so no web server is needed (404
+    for anything that isn't a file).
+    """
     path = route.request.url[len(BASE):].split('?')[0].split('#')[0] or 'index.html'
     f = ROOT / path
     if f.is_file():
@@ -26,12 +29,19 @@ async def serve(route):
 
 
 async def svg_png(page, svg, size, transparent):
+    """One of the brand SVGs (tools/brand/) as a square PNG, `size` pixels a side; `transparent`
+    leaves the background clear (for the rounded icon).
+    """
     await page.set_viewport_size({'width': size, 'height': size})
     await page.goto(BASE + f'tools/brand/{svg}')
     return await page.screenshot(omit_background=transparent)
 
 
 async def main():
+    """Make every image: the app icons and favicons from the brand SVGs, the 1200 x 630 link
+    preview from og.html, and two screenshots of a level in progress for the install sheet.
+    Prints each file's size at the end.
+    """
     OUT.mkdir(exist_ok=True)
     async with async_playwright() as p:
         browser = await p.chromium.launch()

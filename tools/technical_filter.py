@@ -102,6 +102,9 @@ FOREIGN_NUMBER_GLOSS = re.compile(r"\b(sheep[- ]counting|counting rhyme|duodecim
 
 
 def is_foreign_symbol(gloss, categories):
+    """Is this meaning just the name of a letter, sound or number of another language or script
+    (by Wiktionary's categories, or what the definition says)?
+    """
     g = gloss or ''
     return (
         any(FOREIGN_SYMBOL_CATEGORY.search(c) for c in categories)
@@ -113,6 +116,9 @@ def is_foreign_symbol(gloss, categories):
 
 
 def is_technical(gloss, topics, categories):
+    """Is this meaning technical: a specialist term, by Wiktionary's topics or categories, or by
+    the wording of the definition?
+    """
     return (
         bool(set(topics) & TECH_TOPICS)
         or any(TECH_CATEGORY.search(c) for c in categories)
@@ -121,6 +127,9 @@ def is_technical(gloss, topics, categories):
 
 
 def is_regional(gloss, tags, categories):
+    """Is this meaning tied to one region or culture: a regional tag, a definition that opens by
+    naming the culture, or one about a people's or religion's customs?
+    """
     g = gloss or ''
     return (
         bool(set(tags) & REGIONS)

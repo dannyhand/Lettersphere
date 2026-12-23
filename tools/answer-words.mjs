@@ -18,10 +18,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** Read a JSON file of the repo: read('data', 'daily', 'daily.json'). */
 const read = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), 'utf8'));
 
 // ---- options ----
 const args = process.argv.slice(2);
+/**
+ * The value typed after --name on the command line, or `fallback` when the
+ * option wasn't given.
+ */
 const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i < 0 ? fallback : args[i + 1];
@@ -55,10 +60,18 @@ const ranges = opt('ranges', '')
     }
     return [Number(m[1]), m[2] ? Number(m[2]) : Infinity];
   });
+/**
+ * Is level n in one of the --ranges? (every level is, when no ranges were
+ * given)
+ */
 const inRanges = (n) => !ranges.length || ranges.some(([a, b]) => n >= a && n <= b);
 
 // ---- count ----
 const uses = new Map(); // word -> { levels: [n], daily: [day] }
+/**
+ * Note each answer of one puzzle in `uses`: `kind` is 'levels' or 'daily', `n`
+ * the level's number or the day.
+ */
 const note = (puzzle, kind, n) => {
   for (const { word } of puzzle.words) {
     if (!uses.has(word)) uses.set(word, { levels: [], daily: [] });
@@ -87,7 +100,9 @@ const list = [...uses]
   // most used first; ties A–Z (the same order as the page)
   .sort((a, b) => b.n - a.n || a.word.localeCompare(b.word));
 list.forEach((r, i) => (r.rank = i + 1));
+/** n as a share of the puzzles counted: "12.5%". */
 const pct = (n) => (puzzles ? ((n / puzzles) * 100).toFixed(1) : '0.0') + '%';
+/** The puzzles a word is in, as names: "12", "340", "daily 7". */
 const puzzlesOf = (u) => [...u.levels.map(String), ...u.daily.map((d) => `daily ${d}`)];
 
 // ---- print ----

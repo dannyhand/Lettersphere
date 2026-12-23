@@ -42,14 +42,23 @@ ARCHAIC_KEEP = {
 
 
 def is_removable_usage(tags):
+    """Should a meaning with these Wiktionary tags be left out: rare, dialect or nonstandard, or
+    casual speech of one country only?
+    """
     t = set(tags)
     return bool(t & RARE_TAGS or t & DIALECT_TAGS or t & NONSTANDARD_TAGS or (t & NATIONAL_TAGS and t & CASUAL_TAGS))
 
 
 def is_archaic_verb_form(pos, tags):
+    """Is this an old verb form ("goest"): a verb, a form of another word, archaic, and marked
+    with a grammatical person?
+    """
     t = set(tags)
     return pos == 'verb' and 'form-of' in t and 'archaic' in t and bool(t & PERSON_TAGS)
 
 
 def is_bonus_only(tags, topics):
+    """Is this meaning slang or trade jargon? Words with only such meanings count as bonus words
+    and are never crossword answers.
+    """
     return bool(set(tags) & SLANG_TAGS or set(topics) & JARGON_TOPICS)

@@ -57,6 +57,8 @@ const CAMEL_LEG = 12 / 30;
 
 /** A saguaro cactus standing in a 40 x 80 box. */
 function cactus(light, dark) {
+  // one arm: a thick rounded line along the path `d` (out from the trunk, then
+  // up)
   const arm = (d) => `<path d="${d}" style="fill:none;stroke:${light};stroke-width:7;stroke-linecap:round"/>`;
   return (
     arm('M20 52H8V34') +
@@ -531,6 +533,8 @@ function lighthouse(r) {
     const wb = th * 0.2; // width at the foot
     const wt = th * 0.12; // and at the gallery
     const at = (t) => [tx - (wb + (wt - wb) * t) / 2, tx + (wb + (wt - wb) * t) / 2, foot - th * t]; // left, right, y at height t
+    // one painted band of the tower, from height t0 up to t1 (0 its foot, 1
+    // the gallery), as wide as the tower is there
     const band = (t0, t1, fill) => {
       const [l0, r0, y0] = at(t0);
       const [l1, r1, y1] = at(t1);
@@ -570,6 +574,8 @@ function lighthouse(r) {
   // towards the viewer and lengthens again: that's one scaleX, on one layer.
   const reach = Math.max(W, H) * 0.95;
   const bh = reach * 0.15;
+  // one shaft of light: a thin triangle from the lamp out to the right (dir 1)
+  // or the left (-1), fading with its own gradient
   const shaft = (dir) =>
     `<path d="M${fx(reach)} ${fx(bh / 2)}L${fx(reach + dir * reach)} ${fx(bh * 0.02)}V${fx(bh * 0.98)}Z" style="fill:url(#bn-beam${dir > 0 ? 'R' : 'L'})"/>`;
   h += el(
@@ -751,6 +757,7 @@ function citrusSlice(r, kind) {
   const n = Math.round(between(r, 9, 11));
   const step = (Math.PI * 2) / n;
   const a0 = r() * step;
+  // the point `rad` out from the middle at the angle `a`, as path data
   const at = (rad, a) => `${fx(Math.cos(a) * rad)} ${fx(Math.sin(a) * rad)}`;
   const R = 41; // how far out the flesh reaches
   let segs = '';
@@ -1109,6 +1116,7 @@ const BRASS = '#b8923e';
 function spine(x, base, w, h, color, style) {
   const deco = PALE.has(color) ? '#5b3f25' : GILT;
   const y = base - h;
+  // a line across the spine, `t` of the way down it (0 its top, 1 its foot)
   const band = (t) => `M${fx(x + w * 0.12)} ${fx(y + h * t)}h${fx(w * 0.76)}`;
   const lines = [
     band(0.09) + band(0.13) + band(0.87) + band(0.91),
@@ -1144,6 +1152,7 @@ function pile(r, x, base, len, n, M) {
     const x0 = x + (len - l) * r();
     const color = pick(r, SPINES);
     y -= t;
+    // a line across the lying book's spine, `f` of the way along it
     const band = (f) => `M${fx(x0 + l * f)} ${fx(y)}v${fx(t)}`;
     g +=
       `<rect x="${fx(x0)}" y="${fx(y)}" width="${fx(l)}" height="${fx(t)}" rx="1.2" style="fill:${color}"/>` +
@@ -1281,6 +1290,7 @@ const ORNAMENTS = {
   ivy: {
     w: 0.5,
     draw(r, cx, base, s, live) {
+      // one ivy leaf at (x, y), turned `a` degrees and `k` times its size
       const leaf = (x, y, a, k) =>
         `<path transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${fx(k)})" d="M0 0C-5-3-6-9 0-13C6-9 5-3 0 0Z"/>`;
       let vines = '';
@@ -1394,6 +1404,7 @@ const ORNAMENTS = {
       const y1 = base - s * 0.52;
       const y2 = base - s * 0.05;
       const ym = (y1 + y2) / 2;
+      // one of the hourglass's two wooden ends: a bar across at height y
       const bar = (y) =>
         `<rect x="${fx(cx - s * 0.14)}" y="${fx(y)}" width="${fx(s * 0.28)}" height="${fx(s * 0.045)}" rx="1.5" style="fill:#6a4530"/>`;
       return (
@@ -1571,6 +1582,9 @@ function library(r) {
   // Where the bigger things go: [bay, how far down (0-1), what]. They stand
   // at the outer ends of the outer bays, where the game covers them least.
   const special = new Map();
+  // Give one of the bigger things (`what`) a shelf in `bay`, about `down` of
+  // the way down the wall (0 top, 1 bottom); if that shelf is taken, or is the
+  // lamp's, the next free one below it.
   const place = (bay, down, what) => {
     let row = Math.min(rows - 1, Math.max(0, Math.round(down * (rows - 1))));
     // (the lamp's own shelf, and one already taken, are passed over)
@@ -1672,6 +1686,10 @@ function library(r) {
     const y0 = railY - M * 0.012;
     const y1 = H - foot * 0.12;
     const rail = M * 0.014;
+    // The ladder's shape (two side rails that spread towards the foot, and its
+    // rungs), moved by (dx, dy) and filled with `fill` at the opacity `op`:
+    // drawn twice below, once as its shadow on the books and once as the
+    // ladder.
     const ladder = (dx, dy, fill, op) => {
       let g = '';
       for (const side of [-1, 1]) {
@@ -1863,6 +1881,8 @@ function button(x, y, s, hue, lean = 0) {
 /** A bracket fungus growing out of a trunk at (x, y), w long, to the right (dir 1) or the left (-1). */
 function bracket(x, y, w, hue, dir) {
   const c = GLOW[hue];
+  // a distance out along the bracket, as a fraction `f` of its length: to the
+  // right or the left, by `dir`
   const X = (f) => fx(dir * w * f);
   return (
     `<g transform="translate(${fx(x)} ${fx(y)})">` +
@@ -1898,6 +1918,7 @@ function limb(p0, p1, p2, w0, w1, n = 14) {
     up.push([x + nx * w, y + ny * w]);
     down.push([x - nx * w, y - ny * w]);
   }
+  // points as path data, joined by straight lines: "x y L x y L …"
   const line = (pts) => pts.map((p) => `${fx(p[0])} ${fx(p[1])}`).join('L');
   return [`M${line(up)}L${line([...down].reverse())}Z`, up];
 }
@@ -2014,6 +2035,7 @@ function glowshrooms(r) {
   // the ridge across the middle (level enough for a snail to walk), and
   // behind it, trees going back into the mist
   const ridge = H * (W < H ? 0.6 : 0.66);
+  // the ridge's height at x: nearly level, rising and falling a little
   const ry = (x) => ridge + M * 0.006 * Math.sin((x / W) * 11 + 2);
   for (let x = between(r, 0, M * 0.06); x < W; x += M * between(r, 0.06, 0.14)) {
     const w = M * between(r, 0.016, 0.05);
@@ -2098,6 +2120,8 @@ function glowshrooms(r) {
     [-1, M * 0.11],
   ];
   for (const [dir, a] of trunks) {
+    // an x measured from this trunk's own edge of the screen: as it is for the
+    // left one, mirrored for the right
     const X = (x) => fx(dir > 0 ? x : W - x);
     const g0 = gy(dir > 0 ? a : W - a);
     const edge = `C${X(a - M * 0.035)} ${fx(H * 0.3)} ${X(a - M * 0.055)} ${fx(H * 0.5)} ${X(a - M * 0.025)} ${fx(g0 - M * 0.17)}C${X(a)} ${fx(g0 - M * 0.06)} ${X(a + M * 0.07)} ${fx(g0 - M * 0.015)} ${X(a + M * 0.16)} ${fx(g0 + M * 0.02)}`;
@@ -2669,7 +2693,9 @@ function origami(r) {
         const L = [p.x - p.w / 2, sea + 2];
         const Rt = [p.x + p.w / 2, sea + 2];
         const foot = [p.x + p.w * 0.12, sea + 2]; // where the ridge between the two sides comes down
+        // the point `t` of the way from a to b
         const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        // a point as "x,y" (for a polygon's points)
         const pt = (q) => `${fx(q[0])},${fx(q[1])}`;
         const s1 = at(top, L, 0.3);
         const s2 = at(top, foot, 0.36);
@@ -2796,6 +2822,9 @@ function origami(r) {
       `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh + (H - sea))}" preserveAspectRatio="none"><path d="${lit}" style="fill:${fill[0]}"/><path d="${dark}" style="fill:${fill[1]}"/><rect y="${fx(sh - 0.5)}" width="${fx(W * 2)}" height="${fx(H - sea + 1)}" style="fill:${fill[1]}"/></svg>`
     );
   };
+  // A paper boat bobbing on the water: `xf` of the way across the screen,
+  // `size` of the screen's shorter side wide, in the colour `name`; `i` sets
+  // how fast it bobs, `row` how far down the water it sits (0 the far strip).
   const bobbing = (xf, size, name, i, row) => {
     const s = M * size;
     return el(
@@ -2936,6 +2965,7 @@ const STRATA = [
 
 /** A colour part-way from one "#rrggbb" to another (t: 0 the first, 1 the second). */
 function blend(a, b, t) {
+  // part i of a "#rrggbb" colour as a number: 0 red, 1 green, 2 blue
   const n = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   return `#${[0, 1, 2]
     .map((i) =>
@@ -2963,6 +2993,7 @@ const SWIFT =
  * profile (screen points from the rim down to the foot).
  */
 function canyonWall(r, id, W, H, M, dir, rim, foot, steps, depth) {
+  // a distance from this wall's own edge of the screen, as a screen x
   const X = (d) => (dir > 0 ? d : W - d);
   // the profile, from the rim down: [distance from the edge, y]
   const prof = [[rim[0], rim[1]]];
@@ -2978,6 +3009,7 @@ function canyonWall(r, id, W, H, M, dir, rim, foot, steps, depth) {
     y = y1 + M * between(r, 0.006, 0.02);
     prof.push([d, y]);
   }
+  // a point of the profile ([distance from the edge, y]) as path data
   const pt = (p) => `${fx(X(p[0]))} ${fx(p[1])}`;
   const outline =
     `M${fx(X(-8))} ${fx(rim[1] - M * 0.012)}L${prof.map(pt).join('L')}` +
@@ -3043,6 +3075,8 @@ function canyonWall(r, id, W, H, M, dir, rim, foot, steps, depth) {
 
 /** A butte far off on the plain: x its middle, standing w wide and h high on `base`. `sun` 1 if the sun is to its right. */
 function butte(x, base, w, h, fill, lit, sun) {
+  // a point of the butte: `f` of its width to the right of its middle
+  // (negative: left), `g` of its height up
   const p = (f, g) => `${fx(x + w * f)} ${fx(base - h * g)}`;
   return (
     `<path d="M${p(-0.62, 0)}L${p(-0.38, 0.42)}L${p(-0.33, 0.5)}L${p(-0.31, 0.93)}L${p(-0.26, 1)}H${fx(x + w * 0.25)}L${p(0.31, 0.9)}L${p(0.33, 0.5)}L${p(0.4, 0.4)}L${p(0.62, 0)}Z" style="fill:${fill}"/>` +
@@ -3139,6 +3173,8 @@ function canyon(r) {
       }
       return d;
     };
+    // the right bank's line, run the other way (from the near end back up to
+    // the horizon): the left bank down and this one back make the river's shape
     const back = () => {
       let d = '';
       for (let i = course.length - 1; i > 0; i--) {
@@ -3810,6 +3846,7 @@ function constellations(r) {
         const r1 = M * (d % 15 ? 0.212 : 0.226);
         ticks += `M${fx(cx + Math.cos(a) * r0)} ${fx(cy + Math.sin(a) * r0)}L${fx(cx + Math.cos(a) * r1)} ${fx(cy + Math.sin(a) * r1)}`;
       }
+      // a quarter circle of the radius `rad` round this corner
       const arc = (rad) => {
         const s = (a0 * Math.PI) / 180;
         const e = ((a0 + 90) * Math.PI) / 180;
@@ -3928,6 +3965,8 @@ function constellations(r) {
     screen(art);
   // the dial at the pole: two rings of marks turning opposite ways, round a compass star
   {
+    // one ring of the dial: two circles, `n` tick marks round it (every
+    // `every`-th one longer) and twelve small gems outside
     const ring = (rad, n, every) => {
       let ticks = '';
       for (let i = 0; i < n; i++) {
@@ -3943,6 +3982,8 @@ function constellations(r) {
       return `<circle r="${rad}"/><circle r="${rad - 6}" style="stroke-opacity:.5"/><path d="${ticks}"/>${gems}`;
     };
     const s = M * 0.5;
+    // a turning layer of the dial holding the drawing `inner`: once round
+    // every `secs` seconds, backwards with the class ' bn-rev'
     const dial = (inner, secs, cls) =>
       el(
         'bn-dial',

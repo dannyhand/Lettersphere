@@ -36,6 +36,8 @@ public class GameSavesPlugin: CAPPlugin, CAPBridgedPlugin {
     private var signInDone = false
     private var waiting: [() -> Void] = []
 
+    /// Capacitor calls this once, when the plugin is made: Game Center's
+    /// sign-in is started here (see below).
     override public func load() {
         DispatchQueue.main.async {
             // Game Center signs the player in by itself. If it needs them (not
@@ -62,6 +64,10 @@ public class GameSavesPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Can saved games be used on this device ({ available }: an iCloud account
+    /// with iCloud Drive on), and is the player signed in to Game Center ({
+    /// signedIn })? Waits for the sign-in that began at start to finish, but no
+    /// longer than signInWait. Always resolves.
     @objc func status(_ call: CAPPluginCall) {
         // Answered once: when sign-in finishes, or after signInWait if it hasn't.
         var answered = false
@@ -81,6 +87,10 @@ public class GameSavesPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.asyncAfter(deadline: .now() + signInWait, execute: answer)
     }
 
+    /// Every copy of the save called `name`, as { saves: [{ data, modified }]
+    /// }: none yet is an empty list, and two or more is a clash, which the game
+    /// settles itself. Rejects when not signed in, or when Game Center can't
+    /// list the saves.
     @objc func read(_ call: CAPPluginCall) {
         guard let name = call.getString("name") else {
             call.reject("No save name")
@@ -121,6 +131,9 @@ public class GameSavesPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Save `data` (text) under `name`. If there were several copies (a clash),
+    /// this one replaces them all: it's the one the game chose. Rejects when
+    /// not signed in, or when Game Center can't save.
     @objc func write(_ call: CAPPluginCall) {
         guard let name = call.getString("name"),
               let text = call.getString("data"),

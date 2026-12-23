@@ -661,6 +661,8 @@ const WINS = {
     into: '.bg-pan',
     draw(r, W, H) {
       const tiles = [];
+      // one cube top at (x, y); its turn to light comes sooner the lower it is
+      // (1 - y/H: the wave rises from the bottom)
       const add = (x, y) => tiles.push(['bg-top', x - 26, y, 1 - y / H]);
       for (let y = 0; y < H + 180; y += 90) {
         for (let x = 26; x < W + 52; x += 52) add(x, y);
@@ -855,6 +857,8 @@ function playWin(box, spec) {
   // slower phones.
   const steps = [];
   if (peak !== 1) {
+    // at `t` of the way through the effect (0 to 1), set the speed the
+    // envelope gives for that moment
     const at = (t) => steps.push(setTimeout(() => setRate(anims, 1 + (peak - 1) * envelope(t)), t * WIN_MS));
     for (let i = 1; i <= RAMP_STEPS; i++) at((0.25 * i) / RAMP_STEPS); // up: ends at the peak
     for (let i = 1; i < RAMP_STEPS; i++) at(0.7 + (0.3 * i) / RAMP_STEPS); // down (stopWin sets 1 at the end)
@@ -996,6 +1000,8 @@ export const Background = {
     box.innerHTML = '';
     box.removeAttribute('data-bg');
     const draw = { themeId };
+    // put the new art on the page, unless another theme has been asked for
+    // since
     const go = () => {
       if (pendingDraw !== draw) return; // another theme was asked for meanwhile
       cancelDraw();
@@ -1051,6 +1057,7 @@ export const Background = {
     if (Motion.reduced) return;
     stopWin();
     const run = {};
+    // start the effect, unless it was stopped while waiting for the frame
     const go = () => {
       if (winRun !== run) return; // stopped meanwhile (another theme, or another win)
       stopWin();

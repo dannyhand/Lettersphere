@@ -236,6 +236,7 @@ function seededPanes(r) {
 function lancetSvg({ tint, sprinkle }) {
   const id = `bx-light${++glassIds}`;
   const groups = {}; // colour -> path data, so each colour is one path
+  // add a pane's outline (path data `d`) to the path of its colour `c`
   const add = (c, d) => (groups[c] = (groups[c] || '') + d);
   let lattice = '';
   let rings = '';
@@ -422,10 +423,14 @@ function featherKit(ctx) {
     const x = c.length === 4 ? [...c.slice(1)].map((d) => d + d).join('') : c.slice(1, 7);
     return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
   };
+  // a theme colour by its variable's name ('accent'), or a "#hex" colour, as
+  // [r, g, b]
   const rgb = (name) => {
     const c = name[0] === '#' ? name : root.getPropertyValue(`--${name}`).trim();
     return c[0] === '#' ? hex(c) : (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
   };
+  // two colours mixed (`k` of a, the rest b) at the opacity `alpha`, as a
+  // colour a canvas takes: "rgba(…)"
   const mix = ([a, b, k], alpha = 1) => {
     const A = rgb(a);
     const B = rgb(b);
@@ -583,12 +588,12 @@ function hillPath(r, W, base, amp, bottom) {
   return `${d}L${fx(W + 20)} ${fx(bottom)}L-20 ${fx(bottom)}Z`;
 }
 
+let cloudIds = 0; // ids for clip paths, unique on the page
 /**
  * A cumulus cloud (viewBox 0 0 100 60): a dome of puffs with a flat bottom,
  * shaded in three tones — blue-grey underneath, then pale, then white on top —
  * each tone following the puffs' outline.
  */
-let cloudIds = 0; // ids for clip paths, unique on the page
 function flatCloud(r) {
   const id = `bx-cloudclip${++cloudIds}`;
   // puffs along a dome: big ones in the middle, small at the ends, all
@@ -1569,7 +1574,10 @@ export const EXTRA_DESIGNS = {
     // the ribbon in N segments: segment i's angle round the ring; the point a
     // fraction f across the ribbon's width there (0 inner edge, 1 outer); a point as path data
     const angle = (i) => A0 + (i / N) * (A1 - A0);
+    // the point a fraction `f` across the ribbon's width at segment i (0 its
+    // inner edge, 1 its outer)
     const across = (i, f) => at(angle(i), width(angle(i)) * f);
+    // a point as path data: "x y"
     const P = ([x, y]) => `${fx(x)} ${fx(y)}`;
     // a strip of the ribbon from segment i0 to i1, between fractions f0 and f1 across
     const strip = (i0, i1, f0, f1) => {
@@ -1603,6 +1611,8 @@ export const EXTRA_DESIGNS = {
     // segment, span(i) is the part of the width it covers ([from, to], or null);
     // a run of covered segments becomes one shape (flush)
     const shapes = (level, grow) => {
+      // the part of the ribbon's width that is land at segment i: [from, to]
+      // as fractions, or null where the noise is below the level
       const span = (i) => {
         const v = big(i) + (coast(i) - 0.5) * 0.12;
         if (v <= level) return null;
@@ -1612,6 +1622,8 @@ export const EXTRA_DESIGNS = {
       };
       let d = '';
       let run = [];
+      // close the run of covered segments gathered so far into one shape (out
+      // along one side, back along the other) and start a new run
       const flush = () => {
         if (run.length > 1) {
           d += `M${P(across(run[0][0], run[0][1]))}`;
@@ -2013,6 +2025,7 @@ export const EXTRA_DESIGNS = {
         const opts = { shadowY: L * 0.04, shadowBlur: L * 0.03, W, H, left: -pad };
         // the feathers drawn once, sharp enough for the biggest at this screen's pixel density
         let made = null; // (only when a band has to be painted)
+        // the feather pictures, made the first time they're asked for and kept
         const sprites = () =>
           (made ??= featherSprites(s * 1.1 * Math.min(window.devicePixelRatio || 1, 1.5) * 1.05));
         const canvases = [...box.querySelectorAll('.bx-frow > canvas')];
@@ -3063,6 +3076,9 @@ export const EXTRA_WINS = {
         ['50%', '45%', 0.1, tint('accent', 70), '2px'],
         ['50%', '45%', 0.8, tint('accent-2', 60), '2px'],
       ]);
+      // add a school of `n` fish in the theme colour `c`, crossing at about
+      // `y0` % down the screen; `cls` is which way they swim, `size` their
+      // smallest and biggest width (vmin)
       const school = (n, cls, y0, c, size) => {
         for (let i = 0; i < n; i++) {
           const dx = between(r, 0, 34);

@@ -40,6 +40,12 @@ public class PlayUpdatePlugin extends Plugin {
         return a == UpdateAvailability.UPDATE_AVAILABLE || a == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS;
     }
 
+    /**
+     * Ask Google Play whether a newer version is there for this device: {
+     * available }, and { canInstall } when Play can install it over the game
+     * with its own update screen. Rejects, with Play's message, when Play
+     * can't be asked (an app that Play didn't install, or no connection).
+     */
     @PluginMethod
     public void check(PluginCall call) {
         try {
@@ -58,6 +64,12 @@ public class PlayUpdatePlugin extends Plugin {
         }
     }
 
+    /**
+     * Open Play's own full-screen update (it downloads, installs and restarts
+     * the game). Resolves { started: true } if that screen opened; { started:
+     * false } in every other case (nothing to install, not allowed, any
+     * error), and then the game opens the store page instead. Never rejects.
+     */
     @PluginMethod
     public void start(PluginCall call) {
         JSObject out = new JSObject();

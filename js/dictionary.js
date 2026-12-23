@@ -206,6 +206,8 @@ export const Dictionary = {
     const next = readChanges(c);
     // (nothing changed: nothing to do)
     const same = (a, b) => a.size === b.size && [...a].every((w) => b.has(w));
+    // two Maps with the same entries in the same order? (same: two Sets with
+    // the same words?)
     const sameMap = (a, b) => JSON.stringify([...a]) === JSON.stringify([...b]);
     const listsSame = same(next.remove, changes.remove) && same(next.add, changes.add);
     if (listsSame && sameMap(next.defs, changes.defs) && sameMap(next.titles, changes.titles)) return false;
@@ -327,6 +329,8 @@ export const Dictionary = {
    * list in one order never has to be built.
    */
   range(prefix = '', length = 0) {
+    // is this word of the length asked for? (every word is, when no length was
+    // picked)
     const fitsLength = (w) => (length ? w.length === length : true);
     // one run per file: the words from index i up to (not including) hi
     const runs = [];
@@ -354,6 +358,11 @@ export const Dictionary = {
     };
     return {
       total,
+      /**
+       * The next `count` words of the range in alphabetical order (fewer at
+       * its end, none after it): each time, the smallest word at the front of
+       * any file's run or of the added words.
+       */
       next(count) {
         const out = [];
         while (out.length < count) {

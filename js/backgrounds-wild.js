@@ -293,6 +293,8 @@ function campfire(r) {
       const sy = y - fs * 0.03 + Math.sin(a) * fs * 0.12;
       stones += `<ellipse cx="${fx(sx)}" cy="${fx(sy)}" rx="${fx(fs * between(r, 0.06, 0.085))}" ry="${fx(fs * between(r, 0.045, 0.06))}" style="fill:${pick(r, ['#59493d', '#4b4038', '#655445'])}"/>`;
     }
+    // one log of the fire: a thick rounded stick `len` long in the colour `c`,
+    // lying across the fire's middle and turned `a` degrees
     const stick = (a, len, c) =>
       `<path transform="rotate(${a} ${fx(x)} ${fx(y - fs * 0.03)})" d="M${fx(x - len / 2)} ${fx(y - fs * 0.03)}h${fx(len)}" style="stroke:${c};stroke-width:${fx(fs * 0.085)};stroke-linecap:round"/>`;
     art +=
@@ -413,6 +415,10 @@ function campfire(r) {
   {
     const [x, y] = fire;
     const base = y - fs * 0.05;
+    // one tongue of flame: `w` wide and `ht` high, standing `dx` to one side
+    // of the fire's middle and leaning `tilt` degrees, filled with the
+    // gradient `fill`; it flickers once every `d` seconds, starting `delay`
+    // into its flicker
     const flame = (w, ht, dx, tilt, fill, d, delay) =>
       el(
         'bw-tongue',
@@ -643,6 +649,9 @@ function branchCoral(r, h, colour, spread = 1) {
   const WIDTHS = [0.085, 0.062, 0.045, 0.032];
   const d = ['', '', '', ''];
   let tips = '';
+  // grow one branch from (x, y), `len` long at the angle `a` (0 is straight
+  // up), then the branches that fork from its end, and so on to the tips
+  // (`depth` counts the forks, and picks the line's width)
   const grow = (x, y, a, len, depth) => {
     const x1 = x + Math.sin(a) * len;
     const y1 = y - Math.cos(a) * len;
@@ -682,6 +691,9 @@ function branchCoral(r, h, colour, spread = 1) {
 function seaFan(r, R, colour) {
   const WIDTHS = [0.05, 0.036, 0.026, 0.018, 0.013];
   const d = ['', '', '', '', ''];
+  // grow one twig from (x, y), `len` long at the angle `a` (0 is straight up),
+  // then two or three finer ones from its end, five deep (`depth` picks the
+  // line's width)
   const grow = (x, y, a, len, depth) => {
     const x1 = x + Math.sin(a) * len;
     const y1 = y - Math.cos(a) * len;
@@ -896,6 +908,9 @@ function reef(r) {
     '<linearGradient id="bw-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f93cb"/><stop offset="1" stop-color="#6a6ea9"/></linearGradient>' +
     '</defs>';
   {
+    // a far ridge of the reef: a lumpy line of `n` points at about the height
+    // y, rising up to `amp` above it (more at the sides), filled down to the
+    // bottom of the screen
     const ridge = (y, amp, fill, n) => {
       const pts = [[-M * 0.1, H]];
       for (let i = 0; i <= n; i++) {
@@ -968,10 +983,16 @@ function reef(r) {
     // out of sight on a narrow one.
     const x0 = crop.x - rw / 2;
     const seen = [Math.max(0.06, (M * 0.05 - x0) / rw), Math.min(0.94, (W - M * 0.05 - x0) / rw)];
+    // where a thing planted at `u` stands on this outcrop: [x, y] on its domed
+    // top (u 0 the screen's edge, 1 the inward end; the right-hand outcrop is
+    // mirrored)
     const at = (u) => {
       const t = ci === 1 ? seen[1] - u * (seen[1] - seen[0]) : seen[0] + u * (seen[1] - seen[0]);
       return [x0 + rw * t, base - M * 0.25 * s * domed(t) * 0.8];
     };
+    // plant a sea fan `R` high at `u`: it goes in `sway` (pieces that move
+    // with the water, put on the page later), swaying once every `secs`
+    // seconds
     const fan = (u, R, colour, secs) => {
       const [x, y] = at(u);
       sway.push([x, y + R * 0.04, R * 1.9, R, seaFan(r, R, colour), secs, 2.4]);
@@ -1013,6 +1034,8 @@ function reef(r) {
   });
   // on the sand between them: starfish, a clam, shells and an urchin or two
   const open = wide ? [W * 0.26, W * 0.48] : [W * 0.3, W * 0.72];
+  // a height on the sand: `t` of the way from where the sea floor begins (0)
+  // to the bottom of the screen (1)
   const sandY = (t) => floor + (H - floor) * t;
   art += put(starfish(M * 0.03, '#ff8f7f'), open[0] + (open[1] - open[0]) * 0.2, sandY(0.5), 1);
   art += put(starfish(M * 0.022, '#ffd166'), open[0] + (open[1] - open[0]) * 0.86, sandY(0.72), 1);
@@ -1021,6 +1044,8 @@ function reef(r) {
     const cx = open[0] + (open[1] - open[0]) * 0.58;
     const cy = sandY(0.5);
     const cw = M * 0.09;
+    // one of the clam's two shells: a wavy edge of six scallops (`dy` is how
+    // far each bulges, up or down), closed off below
     const lip = (dy, fill) => {
       let d = `M${fx(cx - cw / 2)} ${fx(cy)}`;
       for (let i = 0; i < 6; i++) d += `q${fx(cw / 12)} ${fx(dy)} ${fx(cw / 6)} 0`;
@@ -1331,6 +1356,9 @@ function reef(r) {
   {
     const tw = M * 0.3;
     const th = (tw * 80) / 120;
+    // one part of the turtle (its body, or a flipper that paddles): the
+    // drawing `inner` in the turtle's own 120 × 80 box, with the class that
+    // moves it and its CSS variables
     const layer = (cls, inner, vars = {}) =>
       `<div class="${cls}" style="${Object.entries(vars)
         .map(([k, v]) => `${k}:${v}`)
@@ -1480,8 +1508,12 @@ function frond(r, len, bow, leaflet, n) {
 
 /** A monstera leaf, L long: stem end at (0, 0), tip at (0, -L), split to the rib between its lobes, holes near it. */
 function monstera(r, L, fill, vein) {
+  // half the leaf's width at `t` of the way from the stem (0) to the tip (1):
+  // widest below the middle, coming to a point
   const hw = (t) => 0.5 * L * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.62)), 0.75);
   const cuts = [0.07, 0.26, 0.44, 0.61, 0.77, 0.9];
+  // the outline of one half of the leaf, with its slits (sx 1: the right half,
+  // -1: the left)
   const side = (sx) => {
     // one side's edge, from the stem round to the tip
     let d = '';
@@ -1529,6 +1561,8 @@ function monstera(r, L, fill, vein) {
 
 /** One orchid flower, s across, centred on (0, 0). */
 function orchidBloom(s, petal, lip) {
+  // an ellipse (a petal), its numbers all in parts of the flower's size `s`,
+  // turned `rot` degrees about its own middle
   const e = (cx, cy, rx, ry, rot, fill) =>
     `<ellipse cx="${fx(cx * s)}" cy="${fx(cy * s)}" rx="${fx(rx * s)}" ry="${fx(ry * s)}" transform="rotate(${rot} ${fx(cx * s)} ${fx(cy * s)})" style="fill:${fill}"/>`;
   const back = mix(petal, '#7a2a66', 0.14);
@@ -1556,6 +1590,8 @@ function orchid(r, h, petal, lip, lean = 1) {
   const p1 = [-lean * h * 0.06, -h * 1.02];
   const p2 = [lean * h * 0.42, -h * 0.86];
   s += `<path d="M0 ${fx(-ph)}Q${fx(p1[0])} ${fx(p1[1])} ${fx(p2[0])} ${fx(p2[1])}" style="fill:none;stroke:${LEAF[1]};stroke-width:${fx(Math.max(1, h * 0.012))};stroke-linecap:round"/>`;
+  // the point `t` of the way along the stem's curve (0 where it leaves the
+  // leaves, 1 its tip)
   const at = (t) => {
     const u = 1 - t;
     return [2 * u * t * p1[0] + t * t * p2[0], u * u * -ph + 2 * u * t * p1[1] + t * t * p2[1]];
@@ -1647,6 +1683,8 @@ export const BUTTERFLIES = [
 
 /** A butterfly on the wing: its place, size, and the loop it flies (in px, from where it starts). */
 export function flit(r, x, y, size, M, kind, secs, delay) {
+  // a random distance for one leg of the loop: up to 0.16 of the screen's
+  // shorter side, either way
   const hop = () => `${fx(between(r, -1, 1) * M * 0.16)}px`;
   return el(
     'bw-flit',
@@ -1688,6 +1726,7 @@ function greenhouse(r) {
   layout.bench = bench;
   layout.fan = [cx, eaves, rx, ry];
   const BAR = '#b9ccb5'; // the ironwork, in the shade of its own white paint
+  // the style of a bar of the ironwork, `w` px thick (never under 1)
   const line = (w) => `fill:none;stroke:${BAR};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round`;
 
   // ---- outside, through the glass: trees, soft with distance ----
@@ -1731,6 +1770,7 @@ function greenhouse(r) {
       const a = Math.PI * (i / spokes);
       thin += `M${fx(cx - Math.cos(a) * rx * 0.2)} ${fx(eaves - Math.sin(a) * ry * 0.2)}L${fx(cx - Math.cos(a) * rx)} ${fx(eaves - Math.sin(a) * ry)}`;
     }
+    // a half ring of the fan window, `f` of the way out from its middle
     const arc = (f) =>
       `M${fx(cx - rx * f)} ${fx(eaves)}A${fx(rx * f)} ${fx(ry * f)} 0 0 1 ${fx(cx + rx * f)} ${fx(eaves)}`;
     thin += arc(0.46) + arc(0.74);
@@ -1831,11 +1871,13 @@ function greenhouse(r) {
     const things = [];
     const magenta = ['#c2378f', '#7d1f5d'];
     const white = ['#fdf6fb', '#c2378f'];
+    // a round cactus in a pot, with ribs and a pink flower on top
     const cactus = (s) =>
       pot(s * 0.9, s * 0.55) +
       `<ellipse cx="0" cy="${fx(-s * 0.9)}" rx="${fx(s * 0.36)}" ry="${fx(s * 0.4)}" style="fill:${LEAF[1]}"/>` +
       `<path d="M0 ${fx(-s * 1.3)}V${fx(-s * 0.52)}M${fx(-s * 0.18)} ${fx(-s * 1.24)}Q${fx(-s * 0.3)} ${fx(-s * 0.9)} ${fx(-s * 0.16)} ${fx(-s * 0.54)}M${fx(s * 0.18)} ${fx(-s * 1.24)}Q${fx(s * 0.3)} ${fx(-s * 0.9)} ${fx(s * 0.16)} ${fx(-s * 0.54)}" style="fill:none;stroke:${LEAF[3]};stroke-width:${fx(Math.max(1, s * 0.03))}"/>` +
       put(orchidBloom(s * 0.34, '#ff8fb8', '#ffd84d'), 0, -s * 1.32, 1);
+    // a snake plant: six stiff upright leaves in a pot
     const snake = (s) => {
       let d = '';
       [-0.5, -0.2, 0.1, 0.4, -0.35, 0.25].forEach((o, i) => {
@@ -1843,6 +1885,8 @@ function greenhouse(r) {
       });
       return d + pot(s * 0.8, s * 0.5);
     };
+    // a succulent in a blue-grey pot: three rings of pale leaves, the smallest
+    // innermost
     const rosette = (s) => {
       let d = pot(s * 0.95, s * 0.5, ['#9fb6c9', '#b9cbd9', '#7f97ab']);
       for (let ring = 0; ring < 3; ring++) {
@@ -1855,6 +1899,7 @@ function greenhouse(r) {
       }
       return d;
     };
+    // a watering can, seen from the side
     const can = (s) =>
       put(
         '<path d="M40 22L59 7L56.5 4.5L39 15Z" style="fill:#93abc0"/>' +
@@ -1868,6 +1913,7 @@ function greenhouse(r) {
         -s * 0.68,
         s / 60
       );
+    // a tray of six seedlings, each a stalk with two small leaves
     const tray = (s) => {
       let d = `<path d="M${fx(-s * 0.6)} ${fx(-s * 0.2)}H${fx(s * 0.6)}L${fx(s * 0.54)} 0H${fx(-s * 0.54)}Z" style="fill:#6f5b47"/><rect x="${fx(-s * 0.56)}" y="${fx(-s * 0.24)}" width="${fx(s * 1.12)}" height="${fx(s * 0.07)}" style="fill:#4d3d2f"/>`;
       for (let i = 0; i < 6; i++) {
@@ -1876,10 +1922,12 @@ function greenhouse(r) {
       }
       return d;
     };
+    // a stack of three empty pots
     const stack = (s) =>
       put(pot(s * 0.8, s * 0.5), s * 0.05, -s * 0.5, 1) +
       put(pot(s * 0.8, s * 0.5), -s * 0.02, -s * 0.25, 1) +
       pot(s * 0.8, s * 0.5);
+    // a fern in a pot: seven fronds arching out to both sides
     const fern = (s) => {
       let d = '';
       for (let i = 0; i < 7; i++) {
@@ -2028,6 +2076,8 @@ function greenhouse(r) {
   // big leaves in the corners, nearest of all
   {
     const L = M * (wide ? 0.34 : 0.3);
+    // the leaves of one corner, growing from (x, y): `list` gives each leaf's
+    // [turn in degrees, size, shade]; `dir` -1 mirrors them for the other side
     const corner = (x, y, dir, list) => {
       list.forEach(([rot, scale, tone], i) => {
         const l = L * scale;

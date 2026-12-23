@@ -48,6 +48,10 @@ function platform(P) {
   return Native.platform === 'ios' ? P.Platform.APPLE_APPSTORE : P.Platform.GOOGLE_PLAY;
 }
 
+/**
+ * Tell everyone who asked (Purchases.onChange) that prices, what's owned or a
+ * purchase changed, so the Shop card draws itself again.
+ */
 const changed = () => listeners.forEach((fn) => fn());
 
 /** Give what a product gives (once per transaction). */

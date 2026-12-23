@@ -760,6 +760,7 @@
     <script>
       'use strict';
       const API = '../api/admin.php';
+      /** The element with this id. */
       const $ = (id) => document.getElementById(id);
 
       // Names come from players: always put in as text, never as HTML.
@@ -835,7 +836,12 @@
       }
       // "Level 12" / "Daily 2026-12-18"; 1,234; "3 players"
       const levelName = (l) => (l.startsWith('daily-') ? `Daily ${l.slice(6)}` : `Level ${l}`);
+      /** A number with its thousands separated: 1,234. */
       const n = (x) => Number(x).toLocaleString();
+      /**
+       * A number and its word, plural unless it's one: "3 players", "1
+       * player".
+       */
       const count = (x, word) => `${n(x)} ${word}${x === 1 ? '' : 's'}`;
 
       // ---------- sign in ----------
@@ -943,6 +949,12 @@
       $('players-more').addEventListener('click', () => loadPlayers(false));
 
       // ---------- rejected ----------
+      /**
+       * A turned-away score's two lines for the list: its level, stars, time,
+       * hints and how long ago, then the server's reason. (The level and
+       * numbers are checked by the server before they're stored; the reason is
+       * its own words, and is escaped all the same.)
+       */
       const rejectedText = (r) =>
         `<small>${levelName(r.level)} · ${r.stars}★ in ${clock(r.timeMs)} · ${count(r.hints, 'hint')} · ${ago(r.t)}</small>` +
         `<small class="reason">${esc(r.reason)}</small>`;
@@ -1023,6 +1035,11 @@
         halfRockets: 'Half-price rockets',
         halfRepairs: 'Half-price dud repairs',
       };
+      /**
+       * What else an event does, as short lines for its row in the list: its
+       * boosts (EXTRAS), the theme it unlocks, a free theme of the player's
+       * choice.
+       */
       const extras = (e) => [
         ...Object.keys(EXTRAS)
           .filter((k) => e[k])
@@ -1042,16 +1059,25 @@
         theme: $('ev-theme').value,
         themeChoice: $('ev-theme-choice').checked,
       });
+      /**
+       * An event's gift in words: "100 free hints and 10 rockets", one of the
+       * two, or "no gift".
+       */
       const reward = (e) =>
         [e.freeHints ? count(e.freeHints, 'free hint') : '', e.rockets ? count(e.rockets, 'rocket') : '']
           .filter(Boolean)
           .join(' and ') || 'no gift';
+      /**
+       * A date ("2026-12-25") as it reads here: "Dec 25, 2026" (noon is used
+       * so no time zone moves it to the day before).
+       */
       const day = (d) =>
         new Date(`${d}T12:00:00`).toLocaleDateString(undefined, {
           month: 'short',
           day: 'numeric',
           year: 'numeric',
         });
+      /** The days an event is on: one date, or its first and last. */
       const dates = (e) => (e.starts === e.ends ? day(e.starts) : `${day(e.starts)} – ${day(e.ends)}`);
 
       /** The Events tab: the list, the icon and theme choices, and the server's date and time. */
@@ -1277,6 +1303,7 @@
         const none = all.filter((w) => addInfo.get(w)?.source === 'none');
         const notYet = all.filter((w) => addInfo.get(w)?.source === '');
         const have = all.length - none.length - notYet.length;
+        // the first 20 words of a list, then how many more there are
         const some = (list) =>
           list.slice(0, 20).join(', ') + (list.length > 20 ? `, and ${n(list.length - 20)} more` : '');
         $('def-status').textContent =
@@ -1423,6 +1450,7 @@
           }
           const lines = [];
           const verb = change === 'remove' ? 'Removed' : 'Added';
+          // the first `max` words of a list, then how many more there are
           const some = (list, max = 12) =>
             list.slice(0, max).join(', ') + (list.length > max ? `, and ${n(list.length - max)} more` : '');
           if (d.done.length) lines.push(`${verb} ${count(d.done.length, 'word')}: ${some(d.done)}.`);
@@ -1652,6 +1680,8 @@
           .forEach((b) => b.addEventListener('click', () => act(b.dataset.act, p)));
       }
 
+      // The question each action asks before it's done, made from the player
+      // (`p`). It's shown in a plain confirm box, so a name is only ever text.
       const ASK = {
         rename: (p) => `Rename “${p.name}” to Player?`,
         hide: (p) => `Hide “${p.name}” from every board?`,
@@ -1661,6 +1691,7 @@
         deletePlayer: (p) =>
           `Delete “${p.name}” completely: scores, star totals, play history and rejected scores? This can't be undone.`,
       };
+      // ...and what the toast says once it is done.
       const DONE = {
         rename: 'Renamed to Player',
         hide: 'Hidden',

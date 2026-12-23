@@ -24,6 +24,12 @@ function plugin(name) {
 // Sent again when the page has loaded and when the app comes back: the first
 // time can be before Android has given the page the object to call.
 let windowColour = '';
+/**
+ * Tell Android the window colour to paint behind the system bars. The app's
+ * MainActivity puts the object LettersphereWindow in the page (the release
+ * workflow writes that part: .github/workflows/release.yml). Nothing happens
+ * before a colour has been chosen, or in an app built before this existed.
+ */
 function paintWindow() {
   try {
     if (windowColour) window.LettersphereWindow?.setBackground?.(windowColour);

@@ -115,7 +115,9 @@ function load() {
 
 // tokens a list of perks cost; what debug mode unlocked (kept apart from the real ones)
 const cost = (perks) => perks.reduce((sum, id) => sum + PERKS[id].cost, 0);
+/** The themes unlocked with debug mode's test tokens (forgotten when debug mode is switched on or off). */
 const debugThemes = () => Store.get('themeDebugUnlocked', []);
+/** The perks bought with debug mode's test tokens (only ones that still exist). */
 const debugPerks = () => Store.get('themeDebugPerks', []).filter((id) => id in PERKS);
 
 export const Unlocks = {

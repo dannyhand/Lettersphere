@@ -32,6 +32,8 @@ function plain(s) {
     .replace(/[4@31!05$789]/g, (c) => LEET[c]);
 }
 const squeeze = (s) => s.replace(/(.)\1+/g, '$1'); // "niiice" -> "nice"
+// both: how every word of the blocked list is stored, and how a name is
+// compared with it
 const normalise = (s) => squeeze(plain(s));
 
 let terms = null; // { words: Set, long: string[] } — built on first use

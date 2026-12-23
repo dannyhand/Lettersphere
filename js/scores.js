@@ -6,9 +6,14 @@ import { Leaderboard } from './leaderboard.js';
 const KEY = 'scores';
 const MAX_PER_LEVEL = 25;
 
-// Most stars first, then fewest hints (free ones too), then fastest, then more
-// bonus words: the online leaderboard's order (api/leaderboard.php ORDER).
+// Most stars first, then fewest hints (free ones too), then fastest: the
+// online leaderboard's order (api/leaderboard.php ORDER). A dead heat goes to
+// the one with more bonus words here (the server takes the one sent first).
 const allHints = (s) => (s.hints || 0) + (s.freeHints || 0);
+/**
+ * Sort order for two scores of a level, best first (see the lines above). A
+ * score saved before stars existed has none and sorts last.
+ */
 const compare = (a, b) =>
   (b.stars ?? -1) - (a.stars ?? -1) || allHints(a) - allHints(b) || a.timeMs - b.timeMs || b.bonus - a.bonus;
 
@@ -114,6 +119,7 @@ export function formatTime(ms) {
   const h = Math.floor(s / 3600),
     m = Math.floor((s % 3600) / 60),
     sec = s % 60;
+  // two digits: 7 -> "07"
   const p = (n) => String(n).padStart(2, '0');
   return h ? `${h}:${p(m)}:${p(sec)}` : `${m}:${p(sec)}`;
 }

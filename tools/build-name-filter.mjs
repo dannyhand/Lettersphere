@@ -17,6 +17,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const naughty = require('naughty-words');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+/**
+ * The lines of a list file in this folder: lower case, without blank lines and
+ * # comments.
+ */
 const read = (f) =>
   fs
     .readFileSync(path.join(HERE, f), 'utf8')

@@ -12,6 +12,7 @@ let pack = null;
 
 /** A day as "YYYY-MM-DD" on the player's own clock (today by default): the Daily Puzzle's key. */
 export function todayKey(d = new Date()) {
+  // two digits: 7 -> "07"
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
@@ -22,8 +23,7 @@ export function dayOfYear(key) {
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000) + 1;
 }
 
-/** The date key n days before `key`. */
-/** The day `n` days before `key` (negative n: after). */
+/** The day `n` days before `key`, as a date key (negative n: after). */
 export function daysBefore(key, n) {
   const [y, m, d] = key.split('-').map(Number);
   return todayKey(new Date(y, m - 1, d - n));

@@ -76,7 +76,9 @@ export function rings(list) {
 // random helpers (r: a seeded generator): a number between a and b; degrees
 // for CSS; one of a list
 export const between = (r, a, b) => a + r() * (b - a);
+/** A number as a CSS angle: 12.3456 -> "12.35deg" (fx keeps it short). */
 export const deg = (d) => `${fx(d)}deg`;
+/** One item of `list`, chosen by the seeded generator `r` (so the same seed picks the same one). */
 export const pick = (r, list) => list[Math.floor(r() * list.length)];
 
 /** A full-screen SVG drawn in screen pixels. */
@@ -185,6 +187,8 @@ let turn = 0;
 export function inTurn(jobs, alive = () => true) {
   const mine = ++turn;
   let i = 0;
+  // run the next job, unless a newer run has started, the jobs are done or
+  // their canvases have gone; then book the one after it
   const next = () => {
     if (mine !== turn || i >= jobs.length || !alive()) return;
     jobs[i++]();

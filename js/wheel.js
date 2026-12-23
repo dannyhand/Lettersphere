@@ -313,12 +313,16 @@ export class LetterWheel {
     const PAUSE = 5000; // ms with nothing shown before it's drawn again
     // (helpers) still this nudge? (cancelGhost or a newer one stops it); a pause
     const live = () => run === this.ghostRun;
+    // a pause of ms milliseconds, to await
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     // light the first n picked letters; set the ghost line's points; the whole line
     const mark = (n) =>
       this.nodes.forEach((node, i) => node.classList.toggle('ghost', picks.slice(0, n).includes(i)));
+    // set the ghost line's corners to these wheel positions ([{ x, y }, ...])
     const points = (pts) =>
       this.ghostLine.setAttribute('points', pts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
+    // the whole line, through every picked letter (also how a finished line is
+    // redrawn where the letters now are, after Shuffle: ghostRefresh)
     const whole = () => points(picks.map((i) => this.positions[i]));
     this.ghostRefresh = () => live() && whole();
     // the line grows from letter to letter (all at once with reduced motion)

@@ -141,6 +141,9 @@ function picnic(r) {
       `<rect x="${fx(-bw / 2)}" y="${fx(-bh / 2)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.01)}" style="fill:url(#be-gingham)"/>` +
       `<rect x="${fx(-bw / 2 + M * 0.014)}" y="${fx(-bh / 2 + M * 0.014)}" width="${fx(bw - M * 0.028)}" height="${fx(bh - M * 0.028)}" rx="${fx(M * 0.006)}" style="fill:none;stroke:#e8505b;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:${fx(M * 0.012)} ${fx(M * 0.01)}"/>`;
     const u = M * 0.2; // the size the food is measured in
+    // Put a piece on the blanket: `thing` (markup drawn round its own middle)
+    // moved to (uu, vv), which are fractions of the blanket's width and height
+    // measured from its centre, and turned `rot` degrees.
     const lay = (thing, uu, vv, rot = 0) =>
       `<g transform="translate(${fx(uu * bw)} ${fx(vv * bh)}) rotate(${rot})">${thing}</g>`;
     // the basket: woven, its handle across it, a cloth and a loaf showing under the open lid
@@ -169,9 +172,12 @@ function picnic(r) {
     const sandwiches = () =>
       plate(u * 0.95) +
       `<g transform="translate(${fx(-u * 0.12)} ${fx(-u * 0.08)}) rotate(20)">${sandwich(u * 0.5)}</g><g transform="translate(${fx(u * 0.14)} ${fx(u * 0.1)}) rotate(195)">${sandwich(u * 0.5)}</g>`;
+    // a plate with two wedges of watermelon
     const melons = () =>
       plate(u * 1.0) +
       `<g transform="translate(${fx(-u * 0.14)} ${fx(-u * 0.06)}) rotate(-30)">${melon(u * 0.56)}</g><g transform="translate(${fx(u * 0.16)} ${fx(u * 0.12)}) rotate(150)">${melon(u * 0.5)}</g>`;
+    // a pie seen from above, on a plate: red filling under a lattice crust,
+    // one slice gone (the plate shows there, with a few crumbs)
     const pie = () => {
       const R = u * 0.44;
       let lattice = '';
@@ -192,6 +198,8 @@ function picnic(r) {
       `<circle r="${fx(u * 0.42)}" style="fill:#d6eef2"/><circle r="${fx(u * 0.36)}" style="fill:#fbe88a"/>` +
       `<rect x="${fx(-u * 0.2)}" y="${fx(u * 0.08)}" width="${fx(u * 0.14)}" height="${fx(u * 0.14)}" rx="${fx(u * 0.03)}" transform="rotate(20)" style="fill:#fff;fill-opacity:.7"/>` +
       `<rect x="${fx(u * 0.04)}" y="${fx(-u * 0.26)}" width="${fx(u * 0.13)}" height="${fx(u * 0.13)}" rx="${fx(u * 0.03)}" transform="rotate(-15)" style="fill:#fff;fill-opacity:.7"/>`;
+    // a glass of lemonade from above, with a striped straw of the colour
+    // `straw`
     const glass = (straw) =>
       `<circle r="${fx(u * 0.2)}" style="fill:#d6eef2"/><circle r="${fx(u * 0.16)}" style="fill:#fbe88a"/>` +
       `<path d="M${fx(-u * 0.05)} ${fx(u * 0.04)}L${fx(u * 0.3)} ${fx(-u * 0.24)}" style="stroke:${straw};stroke-width:${fx(u * 0.045)};stroke-linecap:round"/>` +
@@ -206,6 +214,8 @@ function picnic(r) {
       }
       return `<circle r="${fx(u * 0.44)}" style="fill:#5f9fd6"/><circle r="${fx(u * 0.37)}" style="fill:#f3f8fc"/>${fruit}`;
     };
+    // a wooden board with a wedge of cheese, three crackers and a bunch of
+    // grapes
     const board = () => {
       let grapes = '';
       [
@@ -232,12 +242,14 @@ function picnic(r) {
         grapes
       );
     };
+    // an open book lying face up, with a pair of sunglasses left on it
     const book = () =>
       `<rect x="${fx(-u * 0.5)}" y="${fx(-u * 0.34)}" width="${fx(u)}" height="${fx(u * 0.68)}" rx="${fx(u * 0.03)}" style="fill:#2f8f8a"/>` +
       `<rect x="${fx(-u * 0.46)}" y="${fx(-u * 0.3)}" width="${fx(u * 0.45)}" height="${fx(u * 0.6)}" style="fill:#fffdf6"/><rect x="${fx(u * 0.01)}" y="${fx(-u * 0.3)}" width="${fx(u * 0.45)}" height="${fx(u * 0.6)}" style="fill:#fbf6ea"/>` +
       `<path d="${[-0.2, -0.12, -0.04, 0.04, 0.12, 0.2].map((y) => `M${fx(-u * 0.4)} ${fx(u * y)}h${fx(u * 0.33)}M${fx(u * 0.07)} ${fx(u * y)}h${fx(u * 0.33)}`).join('')}" style="stroke:#c9c0b0;stroke-width:${fx(Math.max(0.7, u * 0.012))}"/>` +
       // sunglasses left on it
       `<g transform="translate(${fx(u * 0.2)} ${fx(u * 0.14)}) rotate(-18)"><ellipse cx="${fx(-u * 0.13)}" rx="${fx(u * 0.11)}" ry="${fx(u * 0.085)}" style="fill:#3a3540"/><ellipse cx="${fx(u * 0.13)}" rx="${fx(u * 0.11)}" ry="${fx(u * 0.085)}" style="fill:#3a3540"/><path d="M${fx(-u * 0.03)} 0h${fx(u * 0.06)}" style="stroke:#3a3540;stroke-width:${fx(u * 0.03)}"/></g>`;
+    // a napkin with a fork and a knife on it
     const napkin = () =>
       `<rect x="${fx(-u * 0.2)}" y="${fx(-u * 0.26)}" width="${fx(u * 0.4)}" height="${fx(u * 0.52)}" rx="${fx(u * 0.02)}" style="fill:#fff;stroke:#eadfd2;stroke-width:1"/>` +
       `<path d="M${fx(-u * 0.06)} ${fx(-u * 0.2)}V${fx(u * 0.2)}M${fx(-u * 0.1)} ${fx(-u * 0.2)}v${fx(u * 0.1)}M${fx(-u * 0.02)} ${fx(-u * 0.2)}v${fx(u * 0.1)}M${fx(u * 0.08)} ${fx(-u * 0.2)}V${fx(u * 0.2)}" style="stroke:#aab2b8;stroke-width:${fx(Math.max(1, u * 0.022))};stroke-linecap:round"/>`;
@@ -480,6 +492,8 @@ function volcano(r) {
     }
     return pts;
   });
+  // a lava stream's path through its points: a smooth, slightly lumpy line
+  // (bg-kit's lumps)
   const line = (pts) => lumps(pts);
 
   // ---- the island ----
@@ -508,6 +522,8 @@ function volcano(r) {
       const lean = between(r, -0.95, 0.95);
       const t0 = between(r, 0.15, 0.6);
       const t1 = t0 + between(r, 0.15, 0.35);
+      // the point `t` of the way down the cone's side (0 the rim, 1 the foot),
+      // on the side the gully leans to: the slope flattens out as it goes down
       const at = (t) => [peak[0] + lean * (cw + half * 0.8 * Math.pow(t, 1.6)), peak[1] + cone * t];
       const [x0, y0] = at(t0);
       const [x1, y1] = at(Math.min(1, t1));
@@ -549,6 +565,8 @@ function volcano(r) {
   const palms = [];
   let front = '';
   {
+    // a hump of black rock along the bottom edge from x0 to x1, about `top`
+    // high in its middle, its outline a little uneven
     const rockAt = (x0, x1, top) => {
       const pts = [[x0, H + 4]];
       const n = 6;
@@ -563,6 +581,9 @@ function volcano(r) {
     front +=
       rockAt(-M * 0.05, W * (wide ? 0.26 : 0.42), M * 0.13) +
       rockAt(W * (wide ? 0.74 : 0.62), W + M * 0.05, M * 0.11);
+    // a palm's trunk from (x, y), `ph` tall and bending the way of `lean` (1
+    // right, -1 left); its top is noted in `palms`, where the fronds (pieces
+    // of their own, which sway) are put later
     const palm = (x, y, lean, ph) => {
       const top = [x + lean * ph * 0.34, y - ph];
       front += `<path d="M${fx(x)} ${fx(y)}Q${fx(x + lean * ph * 0.04)} ${fx(y - ph * 0.6)} ${fx(top[0])} ${fx(top[1])}" style="fill:none;stroke:#120f24;stroke-width:${fx(Math.max(2, ph * 0.045))};stroke-linecap:round"/>`;
@@ -825,7 +846,10 @@ function crystal(w, h, tone, bright = 0) {
   const s = h * 0.76; // where the point begins
   const [xl, x1, x2, xr] = [-w / 2, -w * 0.14, w * 0.22, w / 2];
   const ax = w * 0.04;
+  // a colour, lightened towards white by `bright` (0: as it is)
   const lift = (c) => (bright ? mix(c, '#ffffff', bright) : c);
+  // one face of the column from xa to xb in the colour `c`, and above it the
+  // slanting face that runs up to the point, in `tip`
   const face = (xa, xb, c, tip) =>
     `<path d="M${fx(xa)} 0V${fx(-s)}H${fx(xb)}V0Z" style="fill:${lift(c)}"/><path d="M${fx(xa)} ${fx(-s)}L${fx(ax)} ${fx(-h)}L${fx(xb)} ${fx(-s)}Z" style="fill:${lift(tip)}"/>`;
   return (
@@ -1008,9 +1032,12 @@ function crystalCave(r) {
   // light passing through the crystal.
   clusters.forEach((c, i) => {
     const box = c.h * 1.2;
+    // the cluster's markup, plain (0) or lightened by `bright`
     const draw = (bright) => {
       // (the same seed for both, so the two pictures line up)
       let a = 1000 + i * 77;
+      // a small random generator of its own, started from the cluster's
+      // number: the same numbers come out for both pictures
       const rr = () => {
         a = (a * 16807) % 2147483647;
         return (a - 1) / 2147483646;

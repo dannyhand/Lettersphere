@@ -14,6 +14,12 @@
   'use strict';
   const T = window.__TAURI__;
   if (!T || !T.core) return;
+  /**
+   * Run one of the app's commands (desktop/src-tauri/src/main.rs) with its
+   * arguments. Resolves with what the command returns. When it fails, Tauri
+   * rejects with a plain string: that's turned into an ordinary Error with the
+   * same message, so the game can show it like any other.
+   */
   const call = (cmd, args) =>
     T.core.invoke(cmd, args).catch((e) => {
       throw new Error(typeof e === 'string' ? e : (e && e.message) || String(e));
@@ -24,7 +30,11 @@
 
   window.LettersphereDesktop = {
     platform,
+    // open a web or email link in the system's browser (the app refuses any
+    // other kind)
     openUrl: (url) => call('open_url', { url }),
+    // ask where to save, then write `text` there under the suggested `name`;
+    // resolves false if the dialog was closed
     saveFile: (name, text) => call('save_text_file', { name, contents: text }),
   };
 

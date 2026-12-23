@@ -9,6 +9,8 @@ import Capacitor
 import UIKit
 
 class LettersphereViewController: CAPBridgeViewController {
+    /// Capacitor calls this once its bridge to the page is ready: the app's own
+    /// plugins are registered here, so the page can call them.
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(GameSavesPlugin()) // js/game-saves.js
     }
