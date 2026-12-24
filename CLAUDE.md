@@ -16,7 +16,7 @@ change, or a new one is added.
   dannyhand.us/lettersphere/ was the first address: it now redirects to
   lettersphere.net (`.htaccess`), apart from its `api/`. **lettersphere.net is
   the main address**: canonical links, link previews, `robots.txt` and
-  `sitemap.xml` all name it.
+  `sitemap.xml` all name it, and www.lettersphere.net redirects to it.
 - The Android app is the same files wrapped with Capacitor, built by
   `.github/workflows/release.yml`. It copies the whole game folder into the
   APK (all of `js/`, every language in `js/i18n/`, and `data/` with the

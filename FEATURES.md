@@ -312,7 +312,7 @@ goes away.
 - Search: every copy names lettersphere.net as the original (canonical link);
   structured data, `robots.txt` and `sitemap.xml`; the beta, solutions and
   moderation pages are kept out of search. dannyhand.us/lettersphere/
-  redirects to lettersphere.net.
+  and www.lettersphere.net redirect to lettersphere.net.
 - Android app (Capacitor 8) with everything bundled, Back button handling and
   status bar colours (`js/native.js`).
 - Desktop apps for Windows, macOS and Linux (Tauri / Rust, `desktop/`): the
