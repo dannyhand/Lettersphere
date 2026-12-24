@@ -46,13 +46,22 @@ export class LetterWheel {
     this.svg.setAttribute('viewBox', '0 0 100 100');
     this.svg.classList.add('lines');
     this.line = document.createElementNS(SVG_NS, 'polyline');
+    // its glow, on the Neon themes and with Neon Everywhere (hidden otherwise):
+    // faint lines under it, each narrower than the last, which together fade
+    // out at the edges (css: polyline.glow; --k: how wide, from 0 to 1)
+    this.glow = [1, 0.74, 0.5, 0.28].map((k) => {
+      const line = document.createElementNS(SVG_NS, 'polyline');
+      line.classList.add('glow');
+      line.style.setProperty('--k', k);
+      return line;
+    });
     // a nudge's see-through line (ghost), under the player's own
     this.ghostLine = document.createElementNS(SVG_NS, 'polyline');
     this.ghostLine.classList.add('ghost');
     this.ghostLayer = document.createElementNS(SVG_NS, 'g');
     this.ghostLayer.classList.add('ghost-layer');
     this.ghostLayer.appendChild(this.ghostLine);
-    this.svg.append(this.ghostLayer, this.line);
+    this.svg.append(this.ghostLayer, ...this.glow, this.line);
     this.ghostPhase = 'off'; // draw, hold (all drawn) or off (fading, or the pause between)
     this.ghostRefresh = null; // redraws a finished line where the letters now are (after Shuffle)
     this.ghostReturn = 0; // timer: the 3 s fade back in after a touch
@@ -299,7 +308,12 @@ export class LetterWheel {
   draw() {
     const pts = this.path.map((i) => this.positions[i]);
     if (this.pointer && this.activeId !== null) pts.push(this.pointer);
-    this.line.setAttribute('points', pts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
+    this.drawLine(pts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
+  }
+
+  /** Put the player's line, and its glow, through `points` ("x,y x,y ..."; '' for no line). */
+  drawLine(points) {
+    for (const line of [...this.glow, this.line]) line.setAttribute('points', points);
   }
 
   // ---------- nudges ----------
@@ -444,7 +458,7 @@ export class LetterWheel {
     this.nodes?.forEach((n) => n.classList.remove('sel'));
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this.line.setAttribute('points', '');
+    this.drawLine('');
     this.onChange('');
   }
 }

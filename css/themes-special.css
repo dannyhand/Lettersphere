@@ -233,8 +233,10 @@
     0 0 22px color-mix(in srgb, var(--accent-2) 55%, transparent);
   z-index: 1;
 }
-:root[data-theme='newspaper'] body.neon-everywhere .wheel svg.lines polyline {
-  filter: drop-shadow(0 0 4px var(--accent-2)) drop-shadow(0 0 2px var(--accent-2));
+:root[data-theme='newspaper'] body.neon-everywhere .wheel svg.lines polyline.glow {
+  stroke: var(--accent-2);
+  --glow: 8px; /* (red on white paper: wider, and its steps would show) */
+  --lit: 0.14;
 }
 :root[data-theme='newspaper'] body.neon-everywhere .logo h1,
 :root[data-theme='newspaper'] body.neon-everywhere .play-topbar h2 {
@@ -266,8 +268,8 @@
     0 0 0 1.5px var(--accent),
     0 0 12px color-mix(in srgb, var(--accent) 25%, transparent);
 }
-:root[data-theme='night-red'] body.neon-everywhere .wheel svg.lines polyline {
-  filter: drop-shadow(0 0 1.5px var(--accent));
+:root[data-theme='night-red'] body.neon-everywhere .wheel svg.lines polyline.glow {
+  --glow: 5px;
 }
 :root[data-theme='night-red'] body.neon-everywhere .logo h1,
 :root[data-theme='night-red'] body.neon-everywhere .play-topbar h2 {
