@@ -487,13 +487,13 @@ let watercolorWinPics = [];
 
 const WASH_COLORS = ['rose', 'blue', 'peach', 'lavender', 'teal', 'ochre', 'rose', 'blue'];
 
-/** Watercolor: washes of colour drifting slowly over textured paper, with sprays of leaves and flowers in two corners. */
+/** Watercolor: washes of colour drifting and swelling over textured paper, sprays of leaves and flowers stirring in two corners, and drops of paint landing and spreading. */
 function watercolor(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const M = Math.min(W, H);
   let h = el('bg-glow', { background: `#fbf7f1 url(${paperGrain()})` });
-  // washes of colour drifting very slowly over one another, mostly towards the edges
+  // washes of colour drifting over one another, mostly towards the edges
   const washes = [];
   const per = 2 * (W + H); // spaced evenly round the edge of the screen, a little way in
   const t0 = r();
@@ -515,17 +515,51 @@ function watercolor(r) {
         top: `${fx(y - s / 2)}px`,
         width: `${fx(s)}px`,
         height: `${fx(s)}px`,
-        '--dx': `${fx(between(r, -8, 8))}vmin`,
-        '--dy': `${fx(between(r, -8, 8))}vmin`,
-        '--s1': fx(between(r, 1.04, 1.12)),
-        '--r1': deg(between(r, -12, 12)),
-        '--d': `${fx(between(r, 34, 56))}s`,
-        '--delay': `${fx(-r() * 50)}s`,
+        // (slower or shorter than this and it can't be seen moving on a phone)
+        '--dx': `${fx((i % 2 ? 1 : -1) * between(r, 8, 15))}vmin`,
+        '--dy': `${fx((i % 4 < 2 ? 1 : -1) * between(r, 8, 15))}vmin`,
+        '--s1': fx(between(r, 1.1, 1.24)),
+        '--r1': deg((i % 3 ? 1 : -1) * between(r, 10, 24)),
+        '--d': `${fx(between(r, 11, 18))}s`,
+        '--delay': `${fx(-r() * 18)}s`,
       },
       `<canvas data-paint="wash${i}"></canvas>`
     );
   }
-  // sprays of leaves and flowers in two corners (still)
+  // drops of paint that land and spread, one after another (over the washes,
+  // under the sprays): they show once the win's splashes are painted
+  const wide = W > H * 1.15;
+  const drops = wide
+    ? [
+        [0.1, 0.62],
+        [0.9, 0.3],
+        [0.24, 0.9],
+        [0.7, 0.93],
+      ]
+    : [
+        [0.2, 0.56],
+        [0.84, 0.6],
+        [0.1, 0.92],
+        [0.6, 0.53],
+      ];
+  drops.forEach(([x, y], i) => {
+    const s = M * between(r, 0.3, 0.42);
+    h += el(
+      'bm-bloom',
+      {
+        left: `${fx(W * x - s / 2)}px`,
+        top: `${fx(H * y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--r': deg(r() * 360),
+        '--d': `${drops.length * 3}s`,
+        '--delay': `${i * 3 + 1}s`,
+      },
+      `<img alt="" hidden data-splash="${(i * 2 + 1) % SPLASHES.length}">`
+    );
+  });
+  // sprays of leaves and flowers in two corners, stirring about the corner
+  // each grows from
   const ss = M * 0.78;
   h += el(
     'bm-spray',
@@ -534,7 +568,7 @@ function watercolor(r) {
   );
   h += el(
     'bm-spray',
-    { right: '0', bottom: '0', width: `${fx(ss)}px`, height: `${fx(ss)}px`, transform: 'rotate(180deg)' },
+    { right: '0', bottom: '0', width: `${fx(ss)}px`, height: `${fx(ss)}px`, '--at': '180deg', '--d': '8.5s' },
     '<canvas data-paint="spray1"></canvas>'
   );
   return {
@@ -546,6 +580,14 @@ function watercolor(r) {
       const dpr = window.devicePixelRatio || 1;
       const places = [...box.querySelectorAll('canvas[data-paint]')];
       const splashes = SPLASHES.every((_, i) => watercolorWinPics[i]) ? [] : SPLASHES;
+      // the drops of paint use the win's splashes, as soon as they're painted
+      const showDrops = () => {
+        for (const img of box.querySelectorAll('img[data-splash]')) {
+          const url = watercolorWinPics[img.dataset.splash];
+          if (url && img.hidden) Object.assign(img, { src: url, hidden: false });
+        }
+      };
+      showDrops();
       return watercolorFill(
         places,
         `${W}x${H}@${dpr}`,
@@ -558,7 +600,10 @@ function watercolor(r) {
             splashes,
             dpr,
           },
-        (i, blob) => (watercolorWinPics[i] ??= URL.createObjectURL(blob))
+        (i, blob) => {
+          watercolorWinPics[i] ??= URL.createObjectURL(blob);
+          showDrops();
+        }
       );
     },
   };
