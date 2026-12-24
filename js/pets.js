@@ -58,6 +58,7 @@ export const PETS = {
     'sunflower',
     'meadow',
     'lavender',
+    'lilac',
     'greenhouse',
     'picnic',
     'citrus',
@@ -71,7 +72,7 @@ export const PETS = {
   // fire
   dragon: ['ember', 'lantern', 'volcano'],
   // caves
-  bat: ['plum', 'lilac', 'stone', 'glowshrooms', 'crystal-cave'],
+  bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave'],
   // the night sky
   owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations'],
   // the town, and things people made

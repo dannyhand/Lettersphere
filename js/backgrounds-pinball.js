@@ -1,0 +1,600 @@
+// Background and win effect for Neon Yellow: a neon pinball table, seen from
+// above, with a ball that plays by itself. Same rules as the other background
+// files (js/backgrounds.js explains them): only transform and opacity animate,
+// and the layout comes from a seeded random generator, so it always looks the
+// same. Styles: css/backgrounds-pinball.css (classes start with bp-).
+//
+// The ball's game is worked out once, when the background is made (goodGame,
+// a few milliseconds): it's shot up the lane on the right, bounces off the
+// bumpers, is saved by the flippers for a while, and in the end is let
+// through. That one game is then played over and over: the ball follows the
+// points it went through, and each bumper lights at the moments it was hit,
+// all as ordinary browser animations of the same length, so nothing is
+// worked out while the player plays.
+
+import { fx, el, between, deg, screen, cluster, dot, rings, tint } from './bg-kit.js';
+
+// The table as last drawn, for the win effect (a win only plays over its own
+// theme's background, so the design ran first).
+let table = null;
+
+const YELLOW = 'var(--accent)';
+const AQUA = 'var(--accent-2)';
+const AMBER = '#ff9d1a';
+
+// ---------------- the table ----------------
+
+/**
+ * Where everything on the table is, in px, for a window W x H:
+ *   left, right, top: the inside of the rails; round: the size of the round top corners;
+ *   lane: x of the rail between the table and the ball's lane, laneTop: where that rail starts;
+ *   bumpers: [{ x, y, R, colour }]; slings: [[[x, y] x 3] x 2], triangles above the flippers;
+ *   flippers: [{ x, y, dir (1 = points right), L }]; guides: slopes leading down to them;
+ *   hub: the round light show in the middle { x, y, R }; ball: the ball's radius.
+ */
+function layOut(W, H) {
+  const M = Math.min(W, H);
+  const wide = W > H * 1.15;
+  const pad = M * 0.03;
+  const lane = W - pad - M * 0.075;
+  const left = pad;
+  const cx = (left + lane) / 2;
+  const across = lane - left;
+  const spots = wide
+    ? [
+        // (none in the middle, where the menu's name is)
+        [0.13, 0.35, 0.09],
+        [0.3, 0.19, 0.08],
+        [0.71, 0.19, 0.08],
+        [0.88, 0.35, 0.09],
+      ]
+    : [
+        [0.27, 0.2, 0.1],
+        [0.76, 0.165, 0.085],
+        [0.52, 0.385, 0.1],
+        [0.17, 0.44, 0.07],
+        [0.86, 0.46, 0.07],
+      ];
+  const fy = H * 0.89;
+  const L = M * 0.15;
+  const pivot = M * 0.18;
+  const sling = (s) => [
+    [cx + s * M * 0.35, fy - M * 0.5],
+    [cx + s * M * 0.35, fy - M * 0.29],
+    [cx + s * M * 0.2, fy - M * 0.15],
+  ];
+  return {
+    W,
+    H,
+    M,
+    wide,
+    left,
+    right: W - pad,
+    top: pad,
+    round: M * 0.34,
+    lane,
+    laneTop: H * 0.36,
+    cx,
+    fy,
+    ball: M * 0.021,
+    bumpers: spots.map(([x, y, s], i) => ({
+      x: left + across * x,
+      y: H * y,
+      R: M * s,
+      colour: i % 2 ? AQUA : YELLOW,
+    })),
+    slings: [sling(-1), sling(1)],
+    flippers: [
+      { x: cx - pivot, y: fy, dir: 1, L },
+      { x: cx + pivot, y: fy, dir: -1, L },
+    ],
+    guides: [
+      [left, H * (wide ? 0.66 : 0.76), cx - pivot, fy],
+      [lane, H * (wide ? 0.66 : 0.76), cx + pivot, fy],
+    ],
+    hub: { x: cx, y: H * (wide ? 0.6 : 0.585), R: M * (wide ? 0.15 : 0.19) },
+  };
+}
+
+const REST = 27; // how far below level a flipper rests (degrees)
+
+/** Where a flipper's tip is while it rests: [x, y]. */
+const tip = (f) => {
+  const a = (REST * Math.PI) / 180;
+  return [f.x + f.dir * Math.cos(a) * f.L, f.y + Math.sin(a) * f.L];
+};
+
+/** The point of the line (x1, y1)-(x2, y2) nearest to (x, y). */
+function nearest(x, y, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const t = Math.min(1, Math.max(0, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
+  return [x1 + dx * t, y1 + dy * t];
+}
+
+/**
+ * Play one ball on table t: returns { secs, path, hits, kicks, flips }.
+ * path: [time, x, y] often enough to draw it from; hits, kicks and flips: for
+ * each bumper, sling and flipper, the times it was struck. The speeds are
+ * measured in screen heights, and slow: this goes on behind a word game.
+ */
+function playBall(r, t) {
+  const { H, M, bumpers, slings, flippers, guides, ball } = t;
+  const G = H * 0.36; // gravity, down the sloping table
+  const STEP = 1 / 120;
+  const SAVES = 15; // for this many seconds the flippers save the ball; after that the table goes easy and lets it out
+  const LONGEST = 40; // (never reached: a ball that got stuck would end here)
+  const path = [];
+  const hits = bumpers.map(() => []);
+  const kicks = slings.map(() => []);
+  const flips = flippers.map(() => []);
+  let x = (t.lane + t.right) / 2;
+  let y = H + ball * 3;
+  let vx = 0;
+  let vy = -Math.sqrt(2 * G * H * 1.12);
+  let inLane = true;
+  let time = 0;
+  let noted = -1;
+  let bounced = false;
+  const low = Math.min(guides[0][1], ...slings.map((s) => s[0][1])) - ball * 2;
+  // the ball touches something at (px, py): put it just outside (`reach` away)
+  // and bounce it off, keeping `keep` of its speed; `kick`: at least this fast
+  const bounce = (px, py, reach, keep, kick = 0) => {
+    const d = Math.hypot(x - px, y - py) || 1;
+    const nx = (x - px) / d;
+    const ny = (y - py) / d;
+    x = px + nx * reach;
+    y = py + ny * reach;
+    const into = vx * nx + vy * ny;
+    if (into > 0) return false;
+    const out = Math.max(-into * keep, kick);
+    // (a turn sharp enough to see is noted at once; rolling along a rail isn't)
+    if (out - into > H * 0.03) bounced = true;
+    vx += (out - into) * nx;
+    vy += (out - into) * ny;
+    return true;
+  };
+  // bounce off the line x1, y1, x2, y2 if the ball is touching it
+  const line = (x1, y1, x2, y2, keep, kick) => {
+    const [px, py] = nearest(x, y, x1, y1, x2, y2);
+    return Math.hypot(x - px, y - py) < ball && bounce(px, py, ball, keep, kick);
+  };
+  while (time < LONGEST && (time < 1 || y < H + ball * 3)) {
+    // (where the last step left it)
+    if (bounced || time - noted > 0.05) {
+      path.push([time, x, y]);
+      noted = time;
+    }
+    vy += G * STEP;
+    x += vx * STEP;
+    y += vy * STEP;
+    time += STEP;
+    bounced = false;
+    // the rails and the round corners at the top
+    const right = inLane || y < t.laneTop ? t.right : t.lane;
+    const cy = t.top + t.round;
+    const corner =
+      y < cy && (x < t.left + t.round ? t.left + t.round : x > t.right - t.round ? t.right - t.round : 0);
+    if (corner) {
+      const d = Math.hypot(x - corner, y - cy);
+      if (d > t.round - ball) {
+        // (inside a curve: the point touched is on the far side of the ball)
+        const nx = (x - corner) / d;
+        const ny = (y - cy) / d;
+        bounce(corner + nx * t.round, cy + ny * t.round, ball, 0.1);
+      }
+    } else {
+      if (x < t.left + ball) bounce(t.left, y, ball, 0.55);
+      if (x > right - ball) bounce(right, y, ball, inLane ? 0 : 0.55);
+      if (y < t.top + ball) bounce(x, t.top, ball, 0.5);
+    }
+    if (inLane && x < t.lane - ball * 1.5) inLane = false;
+    if (!inLane) {
+      // (the gate over the lane, shut behind the ball)
+      line(t.lane, t.laneTop, t.right, t.laneTop - M * 0.13, 0.4);
+      line(t.lane, t.laneTop, t.lane, H, 0.5);
+    }
+    const lively = time < SAVES;
+    bumpers.forEach((b, i) => {
+      if (
+        Math.hypot(x - b.x, y - b.y) < b.R + ball &&
+        bounce(b.x, b.y, b.R + ball, 0.7, H * (lively ? 0.48 : 0.2))
+      ) {
+        // (a little to one side, so it never bounces straight up and down for ever)
+        vx += between(r, -0.08, 0.08) * M;
+        hits[i].push(time);
+      }
+    });
+    // (the rest is low on the table)
+    if (y < low) continue;
+    slings.forEach((s, i) => {
+      const struck = [0, 1, 2].some((k) =>
+        line(...s[k], ...s[(k + 1) % 3], 0.6, k === 2 && lively ? H * 0.34 : H * 0.1)
+      );
+      if (struck) kicks[i].push(time);
+    });
+    guides.forEach((g) => line(...g, 0.25));
+    if (lively)
+      flippers.forEach((f, i) => {
+        const [tx, ty] = tip(f);
+        // (one that would slip between the two is caught by the nearer)
+        const slips = y > ty - ball && y < ty + ball * 3 && Math.abs(x - tx) < M * 0.05;
+        if (vy > 0 && (slips || line(f.x, f.y, tx, ty, 0.2))) {
+          // flipped up at the bumper struck least so far: the throw that gets it there in `secs`
+          const b = bumpers.reduce((a, _, k) => (hits[k].length < hits[a].length ? k : a), 0);
+          const aim = bumpers[b];
+          const secs = between(r, 1.15, 1.5);
+          vx = (aim.x + between(r, -0.6, 0.6) * aim.R - x) / secs;
+          vy = (aim.y - y - 0.5 * G * secs * secs) / secs;
+          flips[i].push(time);
+        }
+      });
+  }
+  return { secs: time + 1.6, path, hits, kicks, flips };
+}
+
+/** A game worth watching: of up to three balls, the first that strikes every bumper, or else the best of them. */
+function goodGame(r, t) {
+  let best = null;
+  let most = -1;
+  for (let i = 0; i < 3; i++) {
+    const game = playBall(r, t);
+    const struck = game.hits.filter((times) => times.length).length;
+    if (struck === t.bumpers.length) return game;
+    if (struck > most) [best, most] = [game, struck];
+  }
+  return best;
+}
+
+// ---------------- drawing ----------------
+
+/** A neon tube along the path d: a wide soft glow, a tighter one, the tube, and its white-hot middle. */
+function tube(d, colour, w, { fill = 'none', glow = 1, hot = 0.75 } = {}) {
+  const line = (k, o, c = colour, f = 'none') =>
+    `<path d="${d}" style="fill:${f};stroke:${c};stroke-opacity:${fx(o)};stroke-width:${fx(w * k)}"/>`;
+  return (
+    line(6, 0.09 * glow) +
+    line(3, 0.2 * glow, colour, fill) +
+    line(1, 1) +
+    (hot ? line(0.38, hot, '#fffde6') : '')
+  );
+}
+
+/** A circle as part of a path. */
+const round = (x, y, R) =>
+  `M${fx(x - R)} ${fx(y)}a${fx(R)} ${fx(R)} 0 1 0 ${fx(R * 2)} 0a${fx(R)} ${fx(R)} 0 1 0 ${fx(-R * 2)} 0Z`;
+
+/** A bolt of lightning in the middle of (x, y), s tall, as a path. */
+const bolt = (x, y, s) =>
+  `M${[
+    [0.1, -0.5],
+    [-0.26, 0.08],
+    [-0.02, 0.08],
+    [-0.12, 0.5],
+    [0.27, -0.12],
+    [0.03, -0.12],
+  ]
+    .map(([a, b]) => `${fx(x + a * s)} ${fx(y + b * s)}`)
+    .join('L')}Z`;
+
+/** A bumper seen from above. lit: as it looks when the ball strikes it. */
+function bumper({ x, y, R, colour }, w, lit) {
+  const other = colour === YELLOW ? AQUA : YELLOW;
+  let lamps = '';
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    lamps += round(x + Math.cos(a) * R * 0.76, y + Math.sin(a) * R * 0.76, R * 0.045);
+  }
+  return (
+    `<path d="${round(x, y, R)}" style="fill:${colour};fill-opacity:${lit ? 0.34 : 0.07}"/>` +
+    tube(round(x, y, R * 0.95), colour, w * (lit ? 1.5 : 1), { glow: lit ? 2.6 : 1.2 }) +
+    `<path d="${lamps}" style="fill:${lit ? '#fff' : other};fill-opacity:${lit ? 1 : 0.7}"/>` +
+    tube(round(x, y, R * 0.54), other, w * 0.7, { glow: lit ? 2 : 0.8, hot: lit ? 0.9 : 0.4 }) +
+    `<path d="${bolt(x, y, R * 0.8)}" style="fill:${lit ? '#fffde6' : colour};fill-opacity:${lit ? 1 : 0.85}"/>`
+  );
+}
+
+/** A piece of the table on its own layer, over the same place: `inner` drawn in screen px, cut to the box x, y, w, h. */
+const over = (cls, x, y, w, h, inner, vars = {}) =>
+  el(
+    cls,
+    { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
+    `<svg viewBox="${fx(x)} ${fx(y)} ${fx(w)} ${fx(h)}">${inner}</svg>`
+  );
+
+/** Neon Yellow: the table, its lights, and the ball (which starts to move in `after`). */
+function pinball(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const t = layOut(W, H);
+  table = t;
+  const { M, cx, hub } = t;
+  const w = Math.max(1.4, M * 0.0062); // how thick the tubes are
+  let h = el('bg-glow', {
+    background:
+      `radial-gradient(ellipse 70% 40% at 50% 26%, ${tint('accent', 13)}, transparent 75%),` +
+      `radial-gradient(ellipse 60% 30% at 50% 100%, ${tint('accent-2', 13)}, transparent 75%)`,
+  });
+
+  // ---- what never moves, as one picture
+  let art = '';
+  // painted on the table: rays from the middle, and a great bolt
+  let rays = '';
+  for (let i = 0; i < 24; i += 2) {
+    const a = ((i - 0.5) * Math.PI) / 12;
+    const b = ((i + 0.5) * Math.PI) / 12;
+    const far = Math.hypot(W, H);
+    rays += `M${fx(hub.x)} ${fx(hub.y)}L${fx(hub.x + Math.cos(a) * far)} ${fx(hub.y + Math.sin(a) * far)}L${fx(hub.x + Math.cos(b) * far)} ${fx(hub.y + Math.sin(b) * far)}Z`;
+  }
+  art += `<path d="${rays}" style="fill:${YELLOW};fill-opacity:.035"/>`;
+  // the rails: an outer and an inner tube, up one side, round the top and down the other
+  const rail = (o, R) =>
+    `M${fx(t.left - o)} ${H + 9}V${fx(t.top + t.round)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(t.left + t.round)} ${fx(t.top - o)}H${fx(t.right - t.round)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(t.right + o)} ${fx(t.top + t.round)}V${H + 9}`;
+  art += tube(rail(M * 0.012, t.round + M * 0.012), YELLOW, w * 1.25);
+  art += tube(rail(-M * 0.004, t.round - M * 0.004), AQUA, w * 0.6, { glow: 0.7, hot: 0 });
+  // the lane the ball is shot up, and its gate
+  art += tube(`M${fx(t.lane)} ${H + 9}V${fx(t.laneTop)}`, AQUA, w * 0.9);
+  art += tube(`M${fx(t.lane)} ${fx(t.laneTop)}L${fx(t.right)} ${fx(t.laneTop - M * 0.13)}`, AMBER, w * 0.7, {
+    glow: 0.8,
+  });
+  // slopes down to the flippers
+  t.guides.forEach(([x1, y1, x2, y2], i) => {
+    const s = i ? 1 : -1;
+    art += tube(`M${fx(x1)} ${fx(y1)}L${fx(x2 + s * M * 0.012)} ${fx(y2)}`, YELLOW, w);
+    art += tube(
+      `M${fx(x1)} ${fx(y1 + M * 0.05)}L${fx(x2 + s * M * 0.05)} ${fx(y2 + M * 0.035)}V${H + 9}`,
+      AQUA,
+      w * 0.6,
+      {
+        glow: 0.6,
+        hot: 0,
+      }
+    );
+  });
+  // curves of small lamps let into the table, sweeping over the bumpers
+  let dots = '';
+  for (const [R, n] of [
+    [0.3, 9],
+    [0.36, 11],
+  ])
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * (1.18 + (0.64 * i) / (n - 1));
+      dots += round(hub.x + Math.cos(a) * M * R, hub.y + Math.sin(a) * M * R, M * 0.0055);
+    }
+  art += `<path d="${dots}" style="fill:${AMBER};fill-opacity:.75"/>`;
+  // the hub: rings, a bolt in the middle, and its lamps while they're off
+  const lamp = (i, k) => {
+    // one of the 16 wedge-shaped lamps round the hub, k: how far out it starts and ends
+    const a = (i * Math.PI) / 8;
+    const p = (R, off) =>
+      `${fx(hub.x + Math.cos(a + off) * hub.R * R)} ${fx(hub.y + Math.sin(a + off) * hub.R * R)}`;
+    return `M${p(k[0], -0.11)}L${p(k[1], -0.13)}L${p(k[1] + 0.1, 0)}L${p(k[1], 0.13)}L${p(k[0], 0.11)}Z`;
+  };
+  const LAMP = [0.66, 0.86];
+  let off = '';
+  for (let i = 0; i < 16; i++) off += lamp(i, LAMP);
+  art += `<path d="${off}" style="fill:${YELLOW};fill-opacity:.12;stroke:${YELLOW};stroke-opacity:.35;stroke-width:${fx(w * 0.4)}"/>`;
+  art += tube(round(hub.x, hub.y, hub.R * 1.1), AQUA, w * 0.7, { glow: 0.9, hot: 0.4 });
+  art += tube(round(hub.x, hub.y, hub.R * 0.54), YELLOW, w * 0.7, { glow: 0.9, hot: 0.4 });
+  art += tube(bolt(hub.x, hub.y, hub.R * 0.86), YELLOW, w * 0.8, { fill: tint('accent', 70), glow: 1.3 });
+  // arrows up both sides, while they're off
+  const arrowY = (i) => H * (t.wide ? 0.58 : 0.63) - i * M * 0.055;
+  const arrow = (s, i) => {
+    const x = s < 0 ? t.left + M * 0.075 : t.lane - M * 0.075;
+    const y = arrowY(i);
+    return `M${fx(x - M * 0.03)} ${fx(y + M * 0.02)}L${fx(x)} ${fx(y - M * 0.008)}L${fx(x + M * 0.03)} ${fx(y + M * 0.02)}`;
+  };
+  const ARROWS = 4;
+  let arrows = '';
+  for (let i = 0; i < ARROWS; i++) arrows += arrow(-1, i) + arrow(1, i);
+  art += `<path d="${arrows}" style="fill:none;stroke:${AQUA};stroke-opacity:.28;stroke-width:${fx(w * 1.1)}"/>`;
+  // slings and bumpers
+  const slingPath = (s) => `M${s.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+  t.slings.forEach((s) => (art += tube(slingPath(s), AMBER, w, { fill: 'rgba(255, 157, 26, .1)' })));
+  t.bumpers.forEach((b) => (art += bumper(b, w, false)));
+  h += screen(art, 'bg-full bp-art');
+
+  // ---- lights that go on and off by themselves
+  // the hub's lamps light in turn, four at a time, so it seems to turn
+  for (let g = 0; g < 4; g++) {
+    let on = '';
+    for (let i = g; i < 16; i += 4) on += lamp(i, LAMP);
+    const R = hub.R * 1.02;
+    h += over(
+      'bp-lamp',
+      hub.x - R,
+      hub.y - R,
+      R * 2,
+      R * 2,
+      `<path d="${on}" style="fill:${g % 2 ? AQUA : YELLOW};stroke:#fffde6;stroke-width:${fx(w * 0.5)}"/>`,
+      { '--d': '2.4s', '--delay': `${fx(-2.4 + g * 0.6)}s` }
+    );
+  }
+  // the arrows run upward
+  for (let i = 0; i < ARROWS; i++)
+    for (const s of [-1, 1]) {
+      const x = s < 0 ? t.left + M * 0.075 : t.lane - M * 0.075;
+      const y = arrowY(i);
+      h += over(
+        'bp-lamp',
+        x - M * 0.045,
+        y - M * 0.03,
+        M * 0.09,
+        M * 0.065,
+        tube(arrow(s, i), AQUA, w * 1.1, { glow: 1.4 }),
+        {
+          '--d': '2s',
+          '--delay': `${fx(-2 + i * 0.22 + (s > 0 ? 1 : 0))}s`,
+        }
+      );
+    }
+
+  // ---- what the ball strikes, lit (shown for a moment each time: `after`)
+  t.bumpers.forEach((b, i) => {
+    const R = b.R * 1.25;
+    h += over('bp-lit', b.x - R, b.y - R, R * 2, R * 2, bumper(b, w, true), { '--rs': i % 2 ? 0 : 0.75 });
+  });
+  t.slings.forEach((s) => {
+    const xs = s.map((p) => p[0]);
+    const ys = s.map((p) => p[1]);
+    const o = M * 0.03;
+    const [x, y] = [Math.min(...xs) - o, Math.min(...ys) - o];
+    h += over(
+      'bp-lit',
+      x,
+      y,
+      Math.max(...xs) + o - x,
+      Math.max(...ys) + o - y,
+      tube(slingPath(s), AMBER, w * 1.5, { fill: 'rgba(255, 190, 80, .5)', glow: 2 })
+    );
+  });
+  // the flippers, drawn pointing right, turned about their round end
+  const f = t.flippers[0].L;
+  for (const { x, y, dir } of t.flippers) {
+    const k = M * 0.022;
+    const body = `M0 ${fx(-k)}L${fx(f)} ${fx(-k * 0.5)}A${fx(k * 0.5)} ${fx(k * 0.5)} 0 0 1 ${fx(f)} ${fx(k * 0.5)}L0 ${fx(k)}A${fx(k)} ${fx(k)} 0 0 1 0 ${fx(-k)}Z`;
+    const o = k * 2;
+    h += el(
+      'bp-flipper',
+      {
+        left: `${fx(x - o)}px`,
+        top: `${fx(y - o)}px`,
+        width: `${fx(f + o * 2)}px`,
+        height: `${fx(o * 2)}px`,
+        'transform-origin': `${fx(o)}px ${fx(o)}px`,
+        transform: `scaleX(${dir}) rotate(${REST}deg)`,
+      },
+      `<svg viewBox="${fx(-o)} ${fx(-o)} ${fx(f + o * 2)} ${fx(o * 2)}">${tube(body, YELLOW, w, { fill: tint('accent', 30), glow: 1.4 })}<circle r="${fx(k * 0.4)}" style="fill:#fffde6"/></svg>`
+    );
+  }
+  // the ball and its tail (the same ball a moment ago, smaller and fainter)
+  const TAIL = 5;
+  const game = goodGame(r, t);
+  const [, x0, y0] = game.path[Math.round(game.path.length * 0.3)];
+  for (let i = TAIL; i >= 0; i--) {
+    const s = t.ball * 2 * (i ? 1 - i * 0.11 : 1);
+    h += el(i ? 'bp-tail' : 'bp-ball', {
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      margin: `${fx(-s / 2)}px 0 0 ${fx(-s / 2)}px`,
+      '--o': fx(0.5 - i * 0.08),
+      transform: `translate(${fx(x0)}px, ${fx(y0)}px)`,
+    });
+  }
+
+  return { html: h, after: (box) => play(box, game) };
+}
+
+/** Set a game (from goodGame) going: the ball, its tail, and everything it strikes. Returns how to stop it. */
+function play(box, game) {
+  const ms = game.secs * 1000;
+  const forever = { duration: ms, iterations: Infinity };
+  // the ball, and each piece of its tail 28 ms after the last
+  const points = game.path.map(([time, x, y]) => ({
+    transform: `translate(${fx(x)}px, ${fx(y)}px)`,
+    offset: Math.min(1, time / game.secs),
+  }));
+  points.unshift({ ...points[0], offset: 0 });
+  points.push({ ...points[points.length - 1], offset: 1 });
+  const balls = [...box.querySelectorAll('.bp-tail, .bp-ball')];
+  const started = balls.map((b, i) => b.animate(points, { ...forever, delay: (balls.length - 1 - i) * 28 }));
+  // a piece that changes for a moment at each of `times`: from `rest`, through
+  // `steps` ([ms after, style]...), back to rest
+  const moments = (piece, times, rest, steps) => {
+    if (!times.length) return;
+    const frames = [{ ...rest, offset: 0 }];
+    let last = 0;
+    for (const time of times) {
+      const at = time * 1000;
+      if (at < last) continue; // struck again before it had finished: one flash does for both
+      frames.push({ ...rest, offset: at / ms });
+      for (const [after, style] of steps) frames.push({ ...style, offset: Math.min(1, (at + after) / ms) });
+      last = at + steps[steps.length - 1][0] + 1;
+    }
+    frames.push({ ...rest, offset: 1 });
+    started.push(piece.animate(frames, forever));
+  };
+  const flash = [
+    [30, { opacity: 1 }],
+    [160, { opacity: 1 }],
+    [620, { opacity: 0 }],
+  ];
+  const lit = box.querySelectorAll('.bp-lit');
+  [...game.hits, ...game.kicks].forEach((times, i) => moments(lit[i], times, { opacity: 0 }, flash));
+  box.querySelectorAll('.bp-flipper').forEach((piece, i) => {
+    const at = (a) => ({ transform: `scaleX(${i ? -1 : 1}) rotate(${a}deg)` });
+    moments(piece, game.flips[i], at(REST), [
+      [55, at(-REST)],
+      [150, at(-REST)],
+      [330, at(REST)],
+    ]);
+  });
+  return () => started.forEach((a) => a.cancel());
+}
+
+// ---------------- the win ----------------
+
+/**
+ * Win: the jackpot. Every light on the table comes on in waves, rings burst
+ * out of the bumpers, and the flippers throw a spray of balls up the table.
+ */
+function pinballWin(r, W, H) {
+  const { M, bumpers, hub, flippers, cx, fy } = table;
+  const w = Math.max(1.4, M * 0.0062);
+  let h = el('bp-warm', {});
+  // everything lit at once, three times over
+  let lit = '';
+  bumpers.forEach((b) => (lit += bumper(b, w, true)));
+  h += el('bp-all', {}, screen(lit));
+  // a ring from each bumper in turn, and from the hub
+  const list = [...bumpers, { ...hub, colour: YELLOW }].map((b, i) => [
+    `${fx(b.x)}px`,
+    `${fx(b.y)}px`,
+    0.15 + i * 0.3,
+    b.colour,
+    `${fx(w * 1.6)}px`,
+  ]);
+  h += rings(list);
+  // balls thrown up from the flippers, each on its own arc
+  for (let i = 0; i < 10; i++) {
+    const from = flippers[i % 2];
+    const s = M * 0.05;
+    h += el('bp-throw', {
+      left: `${fx(from.x + from.dir * from.L * 0.6 - s / 2)}px`,
+      top: `${fx(fy - s / 2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx((i % 2 ? -1 : 1) * W * between(r, -0.12, 0.4))}px`,
+      '--up': `${fx(-H * between(r, 0.5, 0.84))}px`,
+      '--d': `${fx(between(r, 1.5, 2.1))}s`,
+      '--t': `${fx(0.1 + i * 0.17)}s`,
+    });
+  }
+  // sparks from the bumpers and the hub
+  [...bumpers, hub, { x: cx, y: fy }].forEach((b, i) => {
+    const bits = [];
+    for (let k = 0; k < 14; k++) {
+      const a = ((k + r()) / 14) * Math.PI * 2;
+      const d = M * between(r, 0.1, 0.24);
+      bits.push([
+        Math.cos(a) * d,
+        Math.sin(a) * d,
+        M * between(r, 0.01, 0.024),
+        k % 2 ? dot('#fffde6', '255, 232, 26', 0.9) : dot('#fff', '77, 255, 243', 0.9),
+      ]);
+    }
+    h += cluster('bp-sparks', b.x, b.y, bits, {
+      '--t': `${fx(0.15 + i * 0.3)}s`,
+      '--turn': deg(between(r, -25, 25)),
+    });
+  });
+  return h;
+}
+
+export const PINBALL_DESIGNS = { 'neon-yellow': pinball };
+
+// (speed: the theme's own motion runs this much faster while the win plays)
+export const PINBALL_WINS = { 'neon-yellow': { speed: 3, draw: pinballWin } };
+
+// (any number, fixed for good: it decides how the ball's game goes)
+export const PINBALL_SEEDS = { 'neon-yellow': 105 };

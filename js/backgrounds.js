@@ -17,7 +17,8 @@
 //      SPECIAL_DESIGNS in js/backgrounds-special.js, SCENE_DESIGNS in
 //      js/backgrounds-scenes.js, WILD_DESIGNS in js/backgrounds-wild.js,
 //      FAIR_DESIGNS in js/backgrounds-fair.js, EARTH_DESIGNS in
-//      js/backgrounds-earth.js) that
+//      js/backgrounds-earth.js, NATURE_DESIGNS in js/backgrounds-nature.js,
+//      PINBALL_DESIGNS in js/backgrounds-pinball.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in SEEDS (or EXTRA_SEEDS): any number, fixed for good
@@ -38,6 +39,8 @@ import { SCENE_DESIGNS, SCENE_WINS, SCENE_SEEDS } from './backgrounds-scenes.js'
 import { WILD_DESIGNS, WILD_WINS, WILD_SEEDS } from './backgrounds-wild.js';
 import { FAIR_DESIGNS, FAIR_WINS, FAIR_SEEDS } from './backgrounds-fair.js';
 import { EARTH_DESIGNS, EARTH_WINS, EARTH_SEEDS } from './backgrounds-earth.js';
+import { NATURE_DESIGNS, NATURE_WINS, NATURE_SEEDS } from './backgrounds-nature.js';
+import { PINBALL_DESIGNS, PINBALL_WINS, PINBALL_SEEDS } from './backgrounds-pinball.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -61,63 +64,6 @@ const DESIGNS = {
         '--dy': `${fx(-4 - r() * 8)}vmin`,
         ...timing(r, 22, 44),
       });
-    }
-    return h;
-  },
-
-  // A diamond lattice gliding diagonally, with two soft circles.
-  mint(r) {
-    const lattice = `<svg class="bg-tile" width="200%" height="200%"><defs><pattern id="bgMint" width="56" height="56" patternUnits="userSpaceOnUse"><rect x="22" y="22" width="12" height="12" rx="2" transform="rotate(45 28 28)" style="fill:var(--accent);fill-opacity:.16"/><circle cx="0" cy="0" r="2" style="fill:var(--text);fill-opacity:.12"/></pattern></defs><rect width="100%" height="100%" fill="url(#bgMint)"/></svg>`;
-    let h = el('bg-pan', { '--px': '-56px', '--py': '-56px', '--d': '26s' }, lattice);
-    for (let i = 0; i < 3; i++) {
-      const s = 40 + r() * 30;
-      h += el('bg-shape bg-float', {
-        left: `${fx(r() * 90)}%`,
-        top: `${fx(r() * 90)}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        'border-radius': '50%',
-        background: tint('accent-2', 8),
-        '--dx': `${fx(r() * 10 - 5)}vmin`,
-        '--dy': `${fx(r() * 10 - 5)}vmin`,
-        ...timing(r, 30, 50),
-      });
-    }
-    return h;
-  },
-
-  // Layered waves rolling slowly along the bottom, with a low sun.
-  coral(r) {
-    // one wave's path: height amp, along y
-    const wave = (amp, y) => {
-      // two identical periods so a -50% slide loops seamlessly
-      let d = `M0 ${y}`;
-      for (let x = 0; x < 2000; x += 500) {
-        d += ` C${x + 125} ${y - amp} ${x + 375} ${y + amp} ${x + 500} ${y}`;
-      }
-      return `${d} V400 H0 Z`;
-    };
-    let h = el('bg-shape', {
-      left: '62%',
-      top: '30%',
-      width: '46vmin',
-      height: '46vmin',
-      'border-radius': '50%',
-      background: tint('accent-2', 12),
-    });
-    // [colour, opacity %, wave height, top of the wave, seconds per loop]
-    const layers = [
-      ['accent', 7, 26, 80, 48],
-      ['accent-2', 7, 34, 120, 62],
-      ['accent', 6, 40, 160, 78],
-      ['accent', 9, 22, 200, 96],
-    ];
-    for (const [c, op, amp, y, dur] of layers) {
-      h += el(
-        'bg-wave',
-        { '--d': `${dur}s`, '--delay': `${fx(-r() * dur)}s` },
-        `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><path d="${wave(amp, y)}" style="fill:var(--${c});fill-opacity:${op / 100}"/></svg>`
-      );
     }
     return h;
   },
@@ -271,57 +217,6 @@ const DESIGNS = {
     return h;
   },
 
-  // Large prisms turning very slowly, some solid, some outlined.
-  lilac(r) {
-    let h = '';
-    for (let i = 0; i < 7; i++) {
-      const s = 30 + r() * 45;
-      const solid = i % 2 === 0;
-      const style = solid
-        ? `fill:var(--accent);fill-opacity:${fx(0.06 + r() * 0.05)}`
-        : `fill:none;stroke:var(--accent-2);stroke-opacity:.18;stroke-width:1.2`;
-      h += el(
-        `bg-shape ${i % 2 ? 'bg-spin' : 'bg-spin-rev'}`,
-        {
-          left: `${fx(r() * 100 - 15)}%`,
-          top: `${fx(r() * 100 - 15)}%`,
-          width: `${fx(s)}vmin`,
-          height: `${fx(s)}vmin`,
-          '--d': `${fx(110 + r() * 120)}s`,
-          '--delay': `${fx(-r() * 200)}s`,
-        },
-        `<svg viewBox="0 0 100 100"><polygon points="50,6 94,82 6,82" style="${style}"/></svg>`
-      );
-    }
-    return h;
-  },
-
-  // Ripples spreading from a few points, like drops on still water.
-  lagoon(r) {
-    let h = '';
-    // sources near the edges, so rings show around the crossword and wheel
-    const sources = [
-      [12, 20],
-      [90, 46],
-      [20, 86],
-    ];
-    sources.forEach(([x, y], si) => {
-      for (let k = 0; k < 3; k++) {
-        h += el('bg-ripple', {
-          left: `${x}%`,
-          top: `${y}%`,
-          width: '95vmin',
-          height: '95vmin',
-          'border-color': tint(si === 1 ? 'accent-2' : 'accent', 60),
-          '--d': '12s',
-          '--delay': `${fx(-(k * 4) - si * 1.7)}s`,
-          '--rs': fx(0.25 + k * 0.3),
-        });
-      }
-    });
-    return h;
-  },
-
   // Stacked isometric cubes (outlines with soft shading) rising slowly.
   stone() {
     const top = `style="fill:var(--text);fill-opacity:.05"`;
@@ -412,72 +307,6 @@ const DESIGNS = {
     );
   },
 
-  // Layered pine ridges drifting at different speeds, with fireflies.
-  forest(r) {
-    // one 1000-wide ridge of triangles; it's drawn twice (0 and +1000) so the
-    // strip can slide by half its width and loop without a seam
-    const ridge = (base, hMin, hMax, step) => {
-      let pts = `0,400 0,${base} `;
-      for (let x = 0; x < 1000; x += step) {
-        const h = hMin + r() * (hMax - hMin);
-        pts += `${x + step / 2},${fx(base - h)} ${Math.min(x + step, 1000)},${base} `;
-      }
-      return `${pts}1000,400`;
-    };
-    let h = '';
-    // [colour, opacity %, ridge base, min height, max height, tree width, seconds per loop]
-    const layers = [
-      ['accent', 6, 300, 60, 130, 50, 160],
-      ['accent', 9, 340, 40, 90, 40, 110],
-      ['surface-2', 45, 372, 25, 60, 25, 80],
-    ];
-    for (const [c, op, base, a, b, step, dur] of layers) {
-      const pts = ridge(base, a, b, step);
-      h += el(
-        'bg-wave',
-        { '--d': `${dur}s`, '--delay': `${fx(-r() * dur)}s` },
-        `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><polygon points="${pts}" style="fill:var(--${c});fill-opacity:${op / 100}"/><polygon points="${pts}" transform="translate(1000 0)" style="fill:var(--${c});fill-opacity:${op / 100}"/></svg>`
-      );
-    }
-    for (let i = 0; i < 16; i++) {
-      h += el('bg-shape bg-firefly', {
-        left: `${fx(r() * 100)}%`,
-        top: `${fx(30 + r() * 65)}%`,
-        width: '0.9vmin',
-        height: '0.9vmin',
-        'border-radius': '50%',
-        background: 'var(--accent-2)',
-        'box-shadow': `0 0 1.6vmin ${tint('accent-2', 70)}`,
-        '--dx': `${fx(r() * 8 - 4)}vmin`,
-        '--dy': `${fx(-3 - r() * 8)}vmin`,
-        ...timing(r, 6, 12),
-      });
-    }
-    return h;
-  },
-
-  // Warm glow from below with sparks drifting up.
-  ember(r) {
-    let h = el('bg-glow', {
-      background: `radial-gradient(ellipse at 50% 110%, ${tint('accent', 22)}, transparent 65%)`,
-    });
-    for (let i = 0; i < 26; i++) {
-      const s = 0.5 + r() * 1.1;
-      h += el('bg-shape bg-rise', {
-        left: `${fx(r() * 100)}%`,
-        top: '102%',
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        'border-radius': i % 3 ? '50%' : '15%',
-        background: `var(--${i % 4 ? 'accent' : 'accent-2'})`,
-        '--sway': `${fx(r() * 10 - 5)}vmin`,
-        '--rs': fx(r()),
-        ...timing(r, 11, 22),
-      });
-    }
-    return h;
-  },
-
   // Almost nothing, to keep OLED screens dark: faint lines and one slow light.
   noir(r) {
     let lines = '';
@@ -543,19 +372,13 @@ const DESIGNS = {
 // One fixed seed per theme, so its layout never changes between visits.
 const SEEDS = {
   daylight: 11,
-  mint: 12,
-  coral: 13,
   dusk: 14,
   sage: 15,
   clay: 16,
-  lilac: 17,
-  lagoon: 18,
   stone: 19,
   midnight: 20,
   graphite: 21,
   plum: 22,
-  forest: 23,
-  ember: 24,
   noir: 25,
   neon: 26,
 };
@@ -586,32 +409,25 @@ Object.assign(
   SCENE_DESIGNS,
   WILD_DESIGNS,
   FAIR_DESIGNS,
-  EARTH_DESIGNS
+  EARTH_DESIGNS,
+  NATURE_DESIGNS,
+  PINBALL_DESIGNS
 );
-Object.assign(SEEDS, EXTRA_SEEDS, SPECIAL_SEEDS, SCENE_SEEDS, WILD_SEEDS, FAIR_SEEDS, EARTH_SEEDS);
+Object.assign(
+  SEEDS,
+  EXTRA_SEEDS,
+  SPECIAL_SEEDS,
+  SCENE_SEEDS,
+  WILD_SEEDS,
+  FAIR_SEEDS,
+  EARTH_SEEDS,
+  NATURE_SEEDS,
+  PINBALL_SEEDS
+);
 
 const WINS = {
   // light rays fanning down from the top, slowly turning
   daylight: { speed: 3, draw: () => '<div class="bg-beams"></div>' },
-
-  // the lattice's diamonds light up in a ring spreading out from the middle
-  mint: {
-    speed: 2,
-    into: '.bg-pan',
-    draw(r, W, H) {
-      const tiles = [];
-      const max = Math.hypot(W / 2, H / 2);
-      for (let x = 28; x < W + 112; x += 56) {
-        for (let y = 28; y < H + 112; y += 56) {
-          tiles.push(['bg-dia', x - 9, y - 9, Math.hypot(x - W / 2, y - H / 2) / max]);
-        }
-      }
-      return litWave(tiles, { o: 0.7 });
-    },
-  },
-
-  // the sun flares up while the waves roll in faster
-  coral: { speed: 4, draw: () => '<div class="bg-flare"></div>' },
 
   // the planets race round their orbits
   dusk: { speed: 10 },
@@ -638,20 +454,6 @@ const WINS = {
       return rings(
         colors.map((c, i) => ['50%', '100%', 0.15 + i * 0.38, tint(c, c === 'text' ? 22 : 45), '3.2vmin'])
       );
-    },
-  },
-
-  // the prisms spin
-  lilac: { speed: 10 },
-
-  // rings spread out from the middle, one after another
-  lagoon: {
-    speed: 2,
-    draw() {
-      const list = [];
-      for (let i = 0; i < 5; i++)
-        list.push(['50%', '42%', 0.1 + i * 0.45, tint(i % 2 ? 'accent-2' : 'accent', 90), '3px']);
-      return rings(list);
     },
   },
 
@@ -695,47 +497,6 @@ const WINS = {
   // the tunnel turns and pulses: warp speed
   plum: { speed: 10 },
 
-  // a swarm of fireflies
-  forest: {
-    speed: 3,
-    draw(r) {
-      let h = '';
-      for (let i = 0; i < 30; i++) {
-        h += el('bg-win-fly', {
-          left: `${fx(r() * 100)}%`,
-          top: `${fx(25 + r() * 70)}%`,
-          '--dx': `${fx(r() * 16 - 8)}vmin`,
-          '--dy': `${fx(-6 - r() * 14)}vmin`,
-          '--t': `${fx(r() * 1.6)}s`,
-          '--d': `${fx(1.8 + r() * 1.4)}s`,
-        });
-      }
-      return h;
-    },
-  },
-
-  // the fire flares and throws up a burst of sparks
-  ember: {
-    speed: 3,
-    draw(r) {
-      let h = '<div class="bg-win-heat"></div>';
-      for (let i = 0; i < 40; i++) {
-        const s = 0.6 + r() * 1.2;
-        h += el('bg-win-spark', {
-          left: `${fx(r() * 100)}%`,
-          width: `${fx(s)}vmin`,
-          height: `${fx(s)}vmin`,
-          background: `var(--${i % 4 ? 'accent' : 'accent-2'})`,
-          'border-radius': i % 3 ? '50%' : '15%',
-          '--dx': `${fx(r() * 20 - 10)}vmin`,
-          '--t': `${fx(r() * 1.8)}s`,
-          '--d': `${fx(1.4 + r() * 1.1)}s`,
-        });
-      }
-      return h;
-    },
-  },
-
   // two quiet rings of light
   noir: {
     speed: 4,
@@ -752,6 +513,8 @@ const WINS = {
   ...WILD_WINS,
   ...FAIR_WINS,
   ...EARTH_WINS,
+  ...NATURE_WINS,
+  ...PINBALL_WINS,
 };
 
 // The win effect that's playing: { layer (its extra pieces), anims (the theme's
@@ -917,6 +680,14 @@ const PIXEL_DESIGNS = new Set([
   'volcano',
   'fireworks',
   'crystal-cave',
+  'mint',
+  'coral',
+  'lilac',
+  'lagoon',
+  'forest',
+  'ember',
+  'deep-sea',
+  'neon-yellow',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
@@ -948,11 +719,29 @@ function cancelDraw() {
   pendingDraw = null;
 }
 
+// How to stop what the background showing started from script (what its
+// design's `after` returned), or null when it started nothing.
+let stopScripts = null;
+
+/**
+ * Take the background off the page. Animations started from script are stopped
+ * first: unlike the ones in CSS, they carry on after their elements have gone, and the browser goes on working it out, frame after frame, until
+ * the game is closed (Circuit's signals used to: every theme shown after it
+ * took ten times the work it should).
+ */
+function takeDown(box) {
+  stopScripts?.();
+  stopScripts = null;
+  box.innerHTML = '';
+  box.removeAttribute('data-bg');
+}
+
 /**
  * Put a theme's design on the page: the one made ahead of time if there is
  * one for this size of window, else made now. A design returns its HTML, or
  * { html, after, paint } when it also needs to start script animations once
- * its elements exist (after), or to draw into canvases (paint, which runs
+ * its elements exist (after, which returns a function that stops them, for
+ * takeDown), or to draw into canvases (paint, which runs
  * even with motion reduced). The new art fades in (it arrives a frame or two
  * after the rest of the screen: see render).
  */
@@ -965,7 +754,7 @@ function put(box, themeId) {
   prepared = null;
   box.innerHTML = typeof out === 'string' ? out : out.html;
   if (out.paint) out.paint(box);
-  if (out.after && !Motion.reduced) out.after(box);
+  if (out.after && !Motion.reduced) stopScripts = out.after(box);
   if (!Motion.reduced && box.animate) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
 }
 
@@ -990,15 +779,13 @@ export const Background = {
     if (!on) {
       cancelDraw();
       stopWin();
-      box.innerHTML = '';
-      box.removeAttribute('data-bg');
+      takeDown(box);
       return;
     }
     if (box.dataset.bg === themeId || pendingDraw?.themeId === themeId) return; // already showing, or about to
     cancelDraw();
     stopWin();
-    box.innerHTML = '';
-    box.removeAttribute('data-bg');
+    takeDown(box);
     const draw = { themeId };
     // put the new art on the page, unless another theme has been asked for
     // since

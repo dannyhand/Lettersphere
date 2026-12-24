@@ -611,7 +611,7 @@ export const THEMES = [
     accent2: '#ffcf6b',
     cellEmpty: '#1c1a38',
   }),
-  // light shafts, drifting specks and glowing jellyfish
+  // far below the light: glowing jellyfish, an anglerfish, vents and a small submarine
   theme('deep-sea', 'Deep Sea', 'dark', {
     premium: true,
     bg: '#04141f',
@@ -867,7 +867,7 @@ export const THEMES = [
     cellEmpty: '#361404',
     wheelBg: '#200a01',
   }),
-  // A laser show in the haze.
+  // A neon pinball table, with a ball in play.
   theme('neon-yellow', 'Neon Yellow', 'special', {
     premium: true,
     bg: '#0e0d02',

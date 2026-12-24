@@ -5,8 +5,7 @@
 .bx-sway,
 .bx-tumble,
 .bx-fillbox,
-.bx-lamp,
-.bx-jelly {
+.bx-lamp {
   width: 100%;
   height: 100%;
 }
@@ -14,11 +13,9 @@
 .bx-tumble > svg,
 .bx-fillbox > svg,
 .bx-lamp > svg,
-.bx-jelly > svg,
 .bx-head > svg,
 .bx-ice > svg,
-.bx-bough > svg,
-.bx-kelp > svg {
+.bx-bough > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -223,58 +220,6 @@
   opacity: 0.75;
 }
 
-/* ---------- Deep Sea ---------- */
-.bx-ray {
-  top: -8%;
-  height: 95vh;
-  transform-origin: 50% 0;
-  background: linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent), transparent 85%);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35% 65%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 35% 65%, transparent);
-  will-change: transform;
-  animation: bx-ray var(--d) ease-in-out var(--delay, 0s) infinite alternate;
-}
-@keyframes bx-ray {
-  from {
-    transform: rotate(var(--r0));
-    opacity: 0.45;
-  }
-  to {
-    transform: rotate(var(--r1));
-    opacity: 1;
-  }
-}
-.bx-kelp {
-  bottom: 2%;
-  transform-origin: 50% 100%;
-  animation: bx-kelp var(--d) ease-in-out var(--delay, 0s) infinite alternate;
-}
-@keyframes bx-kelp {
-  from {
-    transform: rotate(var(--r0));
-  }
-  to {
-    transform: rotate(var(--r1));
-  }
-}
-.bx-jelly {
-  filter: drop-shadow(0 0 1.2vmin currentColor);
-  transform-origin: 50% 30%;
-  animation: bx-jelly var(--d) ease-in-out var(--delay, 0s) infinite;
-}
-@keyframes bx-jelly {
-  0%,
-  100% {
-    transform: scale(1, 1);
-  }
-  35% {
-    transform: scale(1.1, 0.86);
-  }
-  60% {
-    transform: scale(0.94, 1.06);
-  }
-}
-
 /* ---------- Circuit: a signal travelling along a trace (moved by script) ---------- */
 .bx-signal {
   width: 8px;
@@ -425,31 +370,6 @@
   }
 }
 
-/* ---------- Neon Yellow: laser beams turning on their emitters ---------- */
-.bx-beam {
-  width: 150vmax;
-  height: 2px;
-  margin-top: -1px;
-  transform-origin: 0 50%;
-  will-change: transform;
-  animation: bx-beam var(--d) ease-in-out var(--delay, 0s) infinite alternate;
-}
-@keyframes bx-beam {
-  from {
-    transform: rotate(var(--a0));
-  }
-  to {
-    transform: rotate(var(--a1));
-  }
-}
-.bx-emitter {
-  width: 3vmin;
-  height: 3vmin;
-  margin: -1.5vmin 0 0 -1.5vmin;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff, var(--accent) 40%, transparent 70%);
-}
-
 /* Reduced motion: everything stays still; drifting things are spread out
    (each at its own resting point) instead of bunched at the start line. */
 /* (the device setting or the Options switch: see js/motion.js) */
@@ -461,9 +381,6 @@
 }
 :root.reduce-motion #bg .bx-bar {
   transform: scaleY(calc(0.15 + var(--rs, 0.5) * 0.6));
-}
-:root.reduce-motion #bg .bx-beam {
-  transform: rotate(var(--a0));
 }
 :root.reduce-motion #bg .bx-trail {
   transform: translateX(var(--x0));
@@ -639,12 +556,6 @@
 }
 
 /* ======================= win effects (EXTRA_WINS) ======================= */
-.bx-wiggle {
-  width: 100%;
-  height: 100%;
-  animation: bx-wiggle var(--sd) ease-in-out infinite alternate;
-}
-.bx-wiggle > svg,
 .bx-crystal > svg,
 .bx-bloom > svg,
 .bx-sparkle > svg {
@@ -652,15 +563,6 @@
   width: 100%;
   height: 100%;
 }
-@keyframes bx-wiggle {
-  from {
-    transform: rotate(-9deg);
-  }
-  to {
-    transform: rotate(9deg);
-  }
-}
-
 /* Blossom: petals blown across, flowers bursting open */
 .bx-gust {
   left: -8vw;
@@ -919,65 +821,6 @@
   }
 }
 
-/* Deep Sea: schools of fish swimming by in a wave */
-.bx-swim {
-  left: -40vw;
-  opacity: 0;
-  animation: bx-swim var(--d) ease-in-out var(--t) both;
-}
-.bx-swim-back {
-  left: auto;
-  right: -40vw;
-  animation-name: bx-swim-back;
-}
-.bx-swim-back svg {
-  transform: scaleX(-1);
-}
-@keyframes bx-swim {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  35% {
-    transform: translate(60vw, -4vh);
-  }
-  65% {
-    transform: translate(105vw, 3vh);
-  }
-  88% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(170vw, -2vh);
-    opacity: 0;
-  }
-}
-@keyframes bx-swim-back {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  40% {
-    transform: translate(-60vw, 3vh);
-  }
-  70% {
-    transform: translate(-110vw, -3vh);
-  }
-  88% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-170vw, 0);
-    opacity: 0;
-  }
-}
-
 /* Circuit: the chip powers up */
 .bx-chipglow {
   width: 60vmin;
@@ -1043,41 +886,6 @@
     opacity: 1;
   }
   to {
-    opacity: 0;
-  }
-}
-
-/* Neon Yellow: a fan of beams from the stage sweeping in time */
-.bx-fan {
-  left: 50%;
-  top: 100%;
-  width: 150vmax;
-  height: 3px;
-  margin-top: -1.5px;
-  transform-origin: 0 50%;
-  opacity: 0;
-  animation: bx-fan 4s ease-in-out both;
-}
-@keyframes bx-fan {
-  0% {
-    transform: rotate(calc(var(--a) - 22deg));
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.9;
-  }
-  32% {
-    transform: rotate(calc(var(--a) + 22deg));
-  }
-  56% {
-    transform: rotate(calc(var(--a) - 22deg));
-  }
-  80% {
-    transform: rotate(calc(var(--a) + 22deg));
-    opacity: 0.9;
-  }
-  100% {
-    transform: rotate(var(--a));
     opacity: 0;
   }
 }

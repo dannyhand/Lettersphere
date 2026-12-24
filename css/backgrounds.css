@@ -26,14 +26,12 @@
 }
 .bg-shape,
 .bg-center,
-.bg-wave,
 .bg-pan,
 .bg-drift {
   will-change: transform;
 }
 .bg-shape > svg,
 .bg-center svg,
-.bg-wave > svg,
 .bg-drift > svg {
   width: 100%;
   height: 100%;
@@ -100,14 +98,8 @@
   }
 }
 
-/* strips drawn twice side by side, slid by half their width */
-.bg-wave {
-  left: 0;
-  bottom: 0;
-  width: 200%;
-  height: 46%;
-  animation: bg-slide var(--d) linear var(--delay, 0s) infinite;
-}
+/* strips drawn twice side by side, slid by half their width (used by the
+   other backgrounds' files) */
 @keyframes bg-slide {
   to {
     transform: translateX(-50%);
@@ -189,24 +181,6 @@
 @keyframes bg-band {
   50% {
     opacity: 1;
-  }
-}
-
-.bg-ripple {
-  border: 2px solid;
-  border-radius: 50%;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.05);
-  animation: bg-ripple var(--d) ease-out var(--delay, 0s) infinite;
-}
-@keyframes bg-ripple {
-  0% {
-    transform: translate(-50%, -50%) scale(0.05);
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0;
   }
 }
 
@@ -551,16 +525,6 @@
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
   transform: scale(0.86);
 }
-/* Mint: a glowing diamond on the lattice */
-.bg-dia {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border-radius: 3px;
-  background: var(--accent);
-  box-shadow: 0 0 12px var(--accent);
-  transform: rotate(45deg);
-}
 /* Stone: the top face of a cube */
 .bg-top {
   position: absolute;
@@ -594,31 +558,7 @@
   }
 }
 
-/* Coral: the sun flares (centred on the sun drawn by the coral design) */
-.bg-flare {
-  left: calc(62% + 23vmin);
-  top: calc(30% + 23vmin);
-  width: 110vmin;
-  height: 110vmin;
-  margin: -55vmin 0 0 -55vmin;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--accent-2) 38%, transparent) 0,
-    transparent 62%
-  );
-  animation: bg-flare 4s ease-in-out both;
-}
-@keyframes bg-flare {
-  from {
-    transform: scale(0.45);
-  }
-  to {
-    transform: scale(1.15);
-  }
-}
-
-/* Clay, Lagoon and Noir: rings of light spreading out (one SVG, radius grows).
+/* Clay, Noir and others: rings of light spreading out (one SVG, radius grows).
    They fade with stroke-opacity, not opacity: a fading opacity makes the phone
    give each ring a layer of its own, which grew to several screens wide and
    was drawn again every frame (lag that built up win after win). */
@@ -698,64 +638,6 @@
   }
 }
 
-/* Forest: fireflies drifting up and blinking */
-.bg-win-fly {
-  width: 1.1vmin;
-  height: 1.1vmin;
-  border-radius: 50%;
-  background: var(--accent-2);
-  box-shadow: 0 0 2.2vmin color-mix(in srgb, var(--accent-2) 75%, transparent);
-  opacity: 0;
-  animation: bg-fly var(--d) ease-in-out var(--t) both;
-}
-@keyframes bg-fly {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  30% {
-    opacity: 1;
-  }
-  55% {
-    opacity: 0.35;
-  }
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy));
-  }
-}
-
-/* Ember: the glow flares and a burst of sparks flies up */
-.bg-win-heat {
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 50% 110%,
-    color-mix(in srgb, var(--accent) 32%, transparent),
-    transparent 62%
-  );
-}
-.bg-win-spark {
-  bottom: -2vmin;
-  opacity: 0;
-  animation: bg-spark var(--d) ease-out var(--t) both;
-}
-@keyframes bg-spark {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0);
-  }
-  10% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), -85vh) rotate(160deg);
-  }
-}
-
 /* Neon: the sun and horizon glow (placed like the sun in .bg-neon-sun) */
 .bg-win-sunglow {
   left: 50%;
@@ -808,6 +690,14 @@
 }
 :root[data-premium] {
   --veil: 45%;
+}
+:root[data-theme='mint'],
+:root[data-theme='coral'],
+:root[data-theme='lilac'],
+:root[data-theme='lagoon'],
+:root[data-theme='forest'],
+:root[data-theme='ember'] {
+  --veil: 66%; /* scenes, not patterns: let a bit more of them through */
 }
 :root[data-theme='aurora'],
 :root[data-theme='cosmos'] {
@@ -963,10 +853,6 @@ body.bg-on .toast {
 /* (the device setting or the Options switch: see js/motion.js) */
 :root.reduce-motion #bg * {
   animation: none !important;
-}
-:root.reduce-motion #bg .bg-ripple {
-  opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
-  transform: translate(-50%, -50%) scale(var(--rs, 0.5));
 }
 :root.reduce-motion #bg .bg-pulse {
   opacity: calc(var(--o) * var(--rs, 0.5));
