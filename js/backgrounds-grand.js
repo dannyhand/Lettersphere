@@ -1376,13 +1376,14 @@ const CAME = '#0c0a1a'; // the lead between the pieces
  * Pieces of coloured glass held in lead. piece(d, colour) adds one, in the
  * shape `d`: no two pieces of one colour come out quite alike, as in real old
  * glass. done(w) gives the lot, gathered by colour so that hundreds of pieces
- * are a few dozen shapes, with leads w wide between them.
+ * are a few dozen shapes, with leads w wide between them. A piece that lies
+ * over others (a flower on its ground) is on a higher `level`, 0 to 4.
  */
 function glazing(r) {
-  const panes = new Map();
+  const levels = Array.from({ length: 5 }, () => new Map()); // each: colour -> its pieces, in one path
   return {
     // add a piece
-    piece(d, colour) {
+    piece(d, colour, level = 0) {
       const [to, k] = pick(r, [
         ['#ffffff', 0.34],
         ['#ffffff', 0.16],
@@ -1391,12 +1392,13 @@ function glazing(r) {
         [CAME, 0.36],
       ]);
       const c = mix(colour, to, k);
+      const panes = levels[level];
       panes.set(c, (panes.get(c) || '') + d);
     },
     // the window so far
     done(w) {
       let s = '';
-      for (const [c, d] of panes) s += `<path d="${d}" style="fill:${c}"/>`;
+      for (const panes of levels) for (const [c, d] of panes) s += `<path d="${d}" style="fill:${c}"/>`;
       return `<g style="stroke:${CAME};stroke-width:${w};stroke-linejoin:round">${s}</g>`;
     },
   };
@@ -1436,7 +1438,7 @@ function roseWindow(r) {
     for (let k = 0; k < 2; k++)
       piece(wedge(i * 45 + k * 22.5, i * 45 + k * 22.5 + 22.5, 9.4, 13.2), (i + k) % 2 ? G.gold : G.green);
   }
-  piece(round(0, 0, 4.4), G.straw);
+  piece(round(0, 0, 4.4), G.straw, 1);
   // a light's glass: borders down its two sides in small pieces, a blue ground
   // between them. mid: the angle of its middle; half: half its width (degrees)
   const ground = (mid, half, edge, d0, d1, borders) => {
@@ -1471,11 +1473,12 @@ function roseWindow(r) {
           at(((i + 1) * 360) / n, 1),
           at(((i + 1) * 360) / n, 0.7),
         ]),
-        rim[i % rim.length]
+        rim[i % rim.length],
+        1
       );
-    piece(round(x, y, q * 0.72), field);
-    for (let i = 0; i < 4; i++) piece(round(...at(i * 90 + 45, 0.36), q * 0.25), flower);
-    piece(round(x, y, q * 0.2), G.white);
+    piece(round(x, y, q * 0.72), field, 2);
+    for (let i = 0; i < 4; i++) piece(round(...at(i * 90 + 45, 0.36), q * 0.25), flower, 3);
+    piece(round(x, y, q * 0.2), G.white, 4);
   };
   for (let i = 0; i < 12; i++) {
     const a = i * 30;
@@ -1484,7 +1487,8 @@ function roseWindow(r) {
     const [x, y] = go(0, 0, a, 25.5);
     piece(
       shape([go(x, y, a, 4.2), go(x, y, a + 90, 2.4), go(x, y, a + 180, 4.2), go(x, y, a - 90, 2.4)]),
-      G.gold
+      G.gold,
+      2
     );
     const b = a + 15;
     ground(b, 15, 9.6, 47, 82, [G.ruby, G.white, G.green, G.gold]);
@@ -1506,7 +1510,8 @@ function roseWindow(r) {
           go(px, py, b + 180, q * 1.2),
           go(px, py, b - 90, q),
         ]),
-        d > 60 ? G.straw : G.rose
+        d > 60 ? G.straw : G.rose,
+        2
       );
     }
   }
@@ -1518,8 +1523,8 @@ function roseWindow(r) {
     ])
       piece(wedge(a + a0, a + a1, 82, 98), pick(r, blues));
     const [x, y] = go(0, 0, a, 91);
-    for (let k = 0; k < 4; k++) piece(round(...go(x, y, a + k * 90, 3.5), 3), i % 2 ? G.ruby : G.gold);
-    piece(round(x, y, 1.9), i % 2 ? G.straw : G.white);
+    for (let k = 0; k < 4; k++) piece(round(...go(x, y, a + k * 90, 3.5), 3), i % 2 ? G.ruby : G.gold, 1);
+    piece(round(x, y, 1.9), i % 2 ? G.straw : G.white, 2);
   }
   const glass = `<circle r="99" style="fill:${G.cobalt}"/>${done(0.75)}<circle r="99" style="fill:url(#bd-shine)"/>`;
   // the stone: a disc with a hole for each light
@@ -1584,11 +1589,13 @@ function lancet(r, alt) {
           go(0, y, k * 30 + 30, 12.8),
           go(0, y, k * 30 + 30, 9.4),
         ]),
-        k % 2 ? G.gold : G.cobalt
+        k % 2 ? G.gold : G.cobalt,
+        1
       );
-    piece(round(0, y, 9.4), field);
-    for (let k = 0; k < 4; k++) piece(round(...go(0, y, k * 90, 4.6), 3.7), [G.straw, G.sky][(i + alt) % 2]);
-    piece(round(0, y, 2.6), G.white);
+    piece(round(0, y, 9.4), field, 2);
+    for (let k = 0; k < 4; k++)
+      piece(round(...go(0, y, k * 90, 4.6), 3.7), [G.straw, G.sky][(i + alt) % 2], 3);
+    piece(round(0, y, 2.6), G.white, 4);
   });
   for (let k = 0; k < 8; k++)
     piece(
@@ -1598,9 +1605,10 @@ function lancet(r, alt) {
         go(0, -167, k * 45 + 45, 9.6),
         go(0, -167, k * 45 + 45, 3.4),
       ]),
-      k % 2 ? G.rose : G.gold
+      k % 2 ? G.rose : G.gold,
+      1
     );
-  piece(round(0, -167, 3.4), G.white);
+  piece(round(0, -167, 3.4), G.white, 2);
   const opening = 'M-18 0V-160Q-18 -184 0 -200Q18 -184 18 -160V0Z';
   return `<clipPath id="bd-lancet"><path d="${opening}"/></clipPath><g clip-path="url(#bd-lancet)">${done(0.9)}<path d="M-18 -51H18M-18 -97H18M-18 -143H18" style="stroke:${CAME};stroke-width:2"/></g><path d="M-19 0V-160Q-19 -185 0 -202Q19 -185 19 -160V0Z" style="fill:none;stroke:#4d4580;stroke-width:4"/><path d="M-21.4 0V-160Q-21.4 -187 0 -205Q21.4 -187 21.4 -160V0" style="fill:none;stroke:#8077bd;stroke-opacity:.6;stroke-width:1"/>`;
 }
