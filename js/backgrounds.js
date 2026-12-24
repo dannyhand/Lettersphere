@@ -720,7 +720,7 @@ function cancelDraw() {
 }
 
 // How to stop what the background showing started from script (what its
-// design's `after` returned), or null when it started nothing.
+// design's `paint` and `after` returned); null when there's no background.
 let stopScripts = null;
 
 /**
@@ -740,9 +740,9 @@ function takeDown(box) {
  * Put a theme's design on the page: the one made ahead of time if there is
  * one for this size of window, else made now. A design returns its HTML, or
  * { html, after, paint } when it also needs to start script animations once
- * its elements exist (after, which returns a function that stops them, for
- * takeDown), or to draw into canvases (paint, which runs
- * even with motion reduced). The new art fades in (it arrives a frame or two
+ * its elements exist (after), or to have pictures painted (paint, which runs
+ * even with motion reduced: js/painter.js). Both return a function that stops
+ * what they started, for takeDown. The new art fades in (it arrives a frame or two
  * after the rest of the screen: see render).
  */
 function put(box, themeId) {
@@ -753,8 +753,12 @@ function put(box, themeId) {
   const out = ready ? prepared.out : DESIGNS[themeId](seeded(SEEDS[themeId] || 1));
   prepared = null;
   box.innerHTML = typeof out === 'string' ? out : out.html;
-  if (out.paint) out.paint(box);
-  if (out.after && !Motion.reduced) stopScripts = out.after(box);
+  const stopPaint = out.paint?.(box);
+  const stopAfter = out.after && !Motion.reduced ? out.after(box) : null;
+  stopScripts = () => {
+    stopPaint?.();
+    stopAfter?.();
+  };
   if (!Motion.reduced && box.animate) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
 }
 

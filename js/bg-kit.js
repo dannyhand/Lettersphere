@@ -176,30 +176,6 @@ export function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 
-let turn = 0;
-/**
- * Run `jobs` (functions) one after another with a frame between them, so
- * painting a background's pictures never holds the game up for long: the
- * pictures appear one by one instead of the screen freezing until all are
- * done. Starting another run stops this one (only one background shows at a
- * time), and so does `alive()` returning false (its canvases have gone).
- */
-export function inTurn(jobs, alive = () => true) {
-  const mine = ++turn;
-  let i = 0;
-  // run the next job, unless a newer run has started, the jobs are done or
-  // their canvases have gone; then book the one after it
-  const next = () => {
-    if (mine !== turn || i >= jobs.length || !alive()) return;
-    jobs[i++]();
-    if (i < jobs.length) later();
-  };
-  // (after the next frame is on screen: the first job waits too, so the
-  // background's own HTML shows before any painting starts)
-  const later = () => requestAnimationFrame(() => setTimeout(next, 0));
-  later();
-}
-
 /** An <img> of a picture already made (a blob or data URL), to put in place of the canvas it was painted on. */
 export function pictureOf(url) {
   const img = new Image();

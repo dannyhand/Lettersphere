@@ -274,6 +274,7 @@ function mintWin(r, W, H) {
 function branchCoral(r, x, y, size, colour, spread = 34) {
   const DEPTH = 5;
   const paths = Array(DEPTH).fill('');
+  // a branch from (px, py), `len` long at angle a, and the two or three that fork from its end (depth: forks so far)
   const grow = (px, py, a, len, depth) => {
     const [mx, my] = go(px, py, a + between(r, -14, 14), len * 0.5);
     const [ex, ey] = go(px, py, a, len);
@@ -425,6 +426,7 @@ function coral(r) {
     ['#2fb5a8', '#7fd6cc'],
     ['#f59a4c', '#fbc48b'],
   ];
+  // n small fish of length L in a box w by hh, crossing the screen at height y in `secs` (cls 'bv-flip': the other way)
   const shoal = (n, w, hh, L, cls, y, secs, delay) => {
     let f = '';
     for (let i = 0; i < n; i++)
@@ -455,7 +457,7 @@ function coral(r) {
   // the near garden, in the two corners and along the bottom
   const near = bed(M * 0.1, '#ef9a88', 0.3);
   let front = near.art;
-  const nx = (x) => W * x;
+  const nx = (x) => W * x; // (across the screen, 0 to 1 -> px)
   const side = wide ? 1 : 0.92;
   const plant = (thing) => (front = thing + front); // (behind the bed's edge)
   plant(brainCoral(nx(wide ? 0.3 : 0.44), near.y(nx(wide ? 0.3 : 0.44)) + 5, M * 0.2, '#f7b39f', '#ea8674'));
@@ -580,7 +582,7 @@ function floret(x, y, s, a) {
  * the evening's shade it is (0 to 1).
  */
 function lilacCluster(r, L, dusk = 0) {
-  const dim = (c) => mix(c, '#443a63', dusk);
+  const dim = (c) => mix(c, '#443a63', dusk); // (a colour, that far into the shade)
   // half the cone's width at `t` of the way down: full near the top, a point at the end
   const half = (t) => L * 0.25 * Math.sin(Math.PI * Math.min(1, t * 0.72 + 0.27)) ** 0.75;
   const shades = LILAC.map(() => '');
@@ -663,7 +665,9 @@ function lilac(r) {
   // and looked the same)
   const [lit, shaded] = [0, 0.42].map((dusk) => [1, 2, 3].map(() => lilacCluster(r, 100, dusk)));
   let next = 0;
+  // the next of those clusters, `s` of M long
   const flower = (from, s) => `<g transform="scale(${fx((M * s) / 100)})">${from[next++ % 3]}</g>`;
+  // a branch: its twig (an SVG path in shares of M), and its leaves and flowers (`list`: the items above)
   const branch = (list, twig) => {
     let leaves = '';
     let flowers = '';
@@ -858,7 +862,7 @@ function lagoon(r) {
   const { W, H, M, wide } = view();
   const sea = H * (wide ? 0.58 : 0.515); // where sky and water meet
   const sun = [W * (wide ? 0.47 : 0.5), sea];
-  const pct = (y) => fx((y / H) * 100);
+  const pct = (y) => fx((y / H) * 100); // (a height in px as a share of the screen, for the gradient)
   let h = el('bg-glow', {
     background:
       `linear-gradient(#23454f, #2f5a61 ${pct(sea * 0.42)}%, #5f7c78 ${pct(sea * 0.74)}%, #b98f7b ${pct(sea * 0.93)}%, #e0a17d ${pct(sea)}%, ` +
@@ -949,6 +953,7 @@ function lagoon(r) {
   // palms leaning in from the sides, and grasses at their feet
   const DARK = '#12333a';
   let trunks = '';
+  // a palm: its trunk from (x, y) up to (x1, y1), and there its crown, `Rp` across, rocking
   const palm = (x, y, x1, y1, Rp, lean, secs) => {
     const w = M * 0.021;
     trunks += `<path d="M${fx(x)} ${fx(y)}Q${fx(x + (x1 - x) * 0.12)} ${fx(y + (y1 - y) * 0.62)} ${fx(x1)} ${fx(y1)}" style="fill:none;stroke:${DARK};stroke-width:${fx(w)};stroke-linecap:round"/>`;
@@ -1077,7 +1082,7 @@ function pine(r, x, y, h, fat = 0.2) {
       );
     }
   }
-  const p = ([a, b]) => `${fx(a)} ${fx(b)}`;
+  const p = ([a, b]) => `${fx(a)} ${fx(b)}`; // (a point, as path text)
   return `M${fx(x)} ${fx(y - h)}L${right.map(p).join('L')}L${fx(x + h * 0.012)} ${fx(y)}H${fx(x - h * 0.012)}L${left.reverse().map(p).join('L')}Z`;
 }
 
@@ -1101,6 +1106,7 @@ function forest(r) {
   };
   // mist lying between two rows: soft long patches in one piece, sliding slowly
   const mist = (y, tall, a, secs) => {
+    // one patch, w % wide, its middle x % across
     const blob = (x, w) =>
       `radial-gradient(closest-side, rgba(172, 232, 204, ${a}), rgba(172, 232, 204, ${fx(a * 0.45)}) 55%, transparent) ${x}% 50% / ${w}% 100% no-repeat`;
     return el('bv-mist', {
@@ -1621,8 +1627,9 @@ function deepSea(r) {
   for (const v of vents) {
     // a knobbly chimney, narrower at the top, its mouth glowing
     const w = v.s * 0.2;
+    // one side of its outline (s: -1 left, 1 right), as points in the order they're drawn
     const side = (s) => {
-      let d = [];
+      const d = [];
       for (let k = 0; k <= 5; k++) {
         const t = k / 5;
         d.push([s * w * (1.5 - t * 1.05 + between(r, -0.13, 0.13)), -v.s * t]);
