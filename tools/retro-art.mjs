@@ -36,7 +36,10 @@ function seeded(seed) {
 const rgb = (hex, k = 1) =>
   [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))));
 
-/** A picture's colours: colour(x, y) gives each dot's [r, g, b, opacity (255 if left out)], or null for nothing there. */
+/**
+ * A picture's colours: colour(x, y) gives each dot's [r, g, b, opacity (255 if
+ * left out)], or null for nothing there.
+ */
 function png(w, h, colour) {
   const palette = [[0, 0, 0, 0]]; // (colour 0: nothing there)
   const rows = [];

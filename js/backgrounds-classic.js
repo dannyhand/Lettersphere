@@ -53,7 +53,11 @@ const layout = {};
 // ======================================================================
 // Daylight
 // ======================================================================
-/** A fair-weather cloud, w long and about h high, sitting on (0, 0): puffs, biggest near the middle, each lit from the upper left. fill: the gradient they're painted with. */
+/**
+ * A fair-weather cloud, w long and about h high, sitting on (0, 0): puffs,
+ * biggest near the middle, each lit from the upper left. fill: the gradient
+ * they're painted with.
+ */
 function puffy(r, w, h, fill) {
   const n = Math.max(6, Math.round((w / h) * 4.2));
   const puffs = [];
@@ -191,7 +195,10 @@ const SAILS = {
       `<path d="M0 -80V80M-56 -40H56M-56 40H56" style="${SPAR}"/>`,
   ],
 };
-/** A kite's ribbon tail, tied on at (0, 0) and blowing down to one side (lean: 1 right, -1 left), with bows along it. */
+/**
+ * A kite's ribbon tail, tied on at (0, 0) and blowing down to one side (lean: 1
+ * right, -1 left), with bows along it.
+ */
 function kiteTail([a, b, c], lean) {
   const L = lean;
   let bows = '';
@@ -248,7 +255,10 @@ const KITES = {
   navy: '#27459f',
 };
 
-/** Daylight: a bright windy morning above the clouds: kites pulling at their strings, the sun turning its rays, clouds going by. */
+/**
+ * Daylight: a bright windy morning above the clouds: kites pulling at their
+ * strings, the sun turning its rays, clouds going by.
+ */
 function daylight(r) {
   const { W, H, M, wide } = view();
   const sun = wide ? [W * 0.84, H * 0.2] : [W * 0.83, H * 0.13];
@@ -473,7 +483,11 @@ const PLANETS = {
 };
 const LAMPS = ['#ffd27a', '#ffc35c', '#ffe3a6']; // lamplight, in windows
 
-/** Dusk: the sun just gone down behind the hills: planets and the moon going round where it was, an observatory with its dome open, and a village with its lamps lit. */
+/**
+ * Dusk: the sun just gone down behind the hills: planets and the moon going
+ * round where it was, an observatory with its dome open, and a village with its
+ * lamps lit.
+ */
 function dusk(r) {
   const { W, H, M, wide } = view();
   const hy = H * (wide ? 0.74 : 0.7); // where the sun went down
@@ -671,7 +685,10 @@ function dusk(r) {
   return h;
 }
 
-/** Win: a meteor shower, streaking out of one point high in the sky, while the planets race and every lamp in the village comes on. */
+/**
+ * Win: a meteor shower, streaking out of one point high in the sky, while the
+ * planets race and every lamp in the village comes on.
+ */
 function duskWin(r, W, H) {
   const M = Math.min(W, H);
   const { hy, lamps } = layout.dusk;
@@ -757,7 +774,10 @@ const SAGE_LEAVES = [
   ['#98bca1', '#769c82', '#c4dcc7'],
   ['#b8d4b8', '#93b699', '#dcecd9'],
 ];
-/** A sprig of sage in flower growing up from (0, 0), S tall and bending to one side: leaves in pairs, then rings of violet flowers to the tip. */
+/**
+ * A sprig of sage in flower growing up from (0, 0), S tall and bending to one
+ * side: leaves in pairs, then rings of violet flowers to the tip.
+ */
 function sageSprig(r, S, bend) {
   const at = (t) => [S * bend * t * t, -S * t]; // the stem, `t` of the way up
   const [mx, my] = at(0.55);
@@ -796,7 +816,10 @@ const bee = (cls, x, y, S, vars) =>
     `<div class="bc-buzz"><svg viewBox="-20 -18 40 30"><g transform="rotate(-8)">${BEE}</g></svg></div>`
   );
 
-/** Sage: a honeycomb full of honey along the bottom and in a corner, sage in flower beside it, and bees going back and forth between the two. */
+/**
+ * Sage: a honeycomb full of honey along the bottom and in a corner, sage in
+ * flower beside it, and bees going back and forth between the two.
+ */
 function sage(r) {
   const { W, H, M, wide } = view();
   const cs = M * (wide ? 0.05 : 0.062);
@@ -989,14 +1012,20 @@ const CLAY = {
   teal: '#4f9c92',
   leaf: '#6fb39f',
 };
-/** A piece of modelling clay in the shape `d`: a soft shadow under it, light along its upper left and shade along its lower right. t: how thick it looks. */
+/**
+ * A piece of modelling clay in the shape `d`: a soft shadow under it, light
+ * along its upper left and shade along its lower right. t: how thick it looks.
+ */
 const lump = (d, colour, t = 3) =>
   `<path d="${d}" transform="translate(${fx(t * 0.7)} ${fx(t * 1.1)})" style="fill:${UNDER};fill-opacity:.32"/>` +
   `<path d="${d}" style="fill:${colour};stroke:${mix(colour, UNDER, 0.28)};stroke-width:${fx(t * 0.8)};stroke-linejoin:round"/>` +
   `<path d="${d}" transform="translate(${fx(-t * 0.16)} ${fx(-t * 0.2)})" style="fill:${colour}"/><path d="${d}" style="fill:url(#bc-clay)"/>`;
 /** A ball of clay pressed a little flat. */
 const ball = (x, y, R, colour) => lump(`${ring(x, y, R)}Z`, colour, R * 0.16);
-/** A rolled coil of clay along the path `d`, w thick: its shadow, side, body, the light along its top, and the dents left by the fingers that rolled it. */
+/**
+ * A rolled coil of clay along the path `d`, w thick: its shadow, side, body,
+ * the light along its top, and the dents left by the fingers that rolled it.
+ */
 function coil(d, w, colour) {
   // the same line again: its colour, width, strength and how far it's shifted
   const line = (c, k, o = 1, dx = 0, dy = 0, dash = '') =>
@@ -1033,7 +1062,11 @@ function clayFlower(s, c) {
   return h + ball(0, -s * 0.86, s * 0.12, '#ffd08a');
 }
 
-/** Clay: a little world made of modelling clay: a rainbow rolled in coils, a sun, clouds, trees and flowers, all moving a step at a time like a stop-motion film. */
+/**
+ * Clay: a little world made of modelling clay: a rainbow rolled in coils, a
+ * sun, clouds, trees and flowers, all moving a step at a time like a
+ * stop-motion film.
+ */
 function clay(r) {
   const { W, H, M, wide } = view();
   const C = CLAY;
@@ -1233,7 +1266,10 @@ function clay(r) {
   return h;
 }
 
-/** Win: great clay flowers pop up out of the ground, and balls of clay burst out all along the rainbow, a step at a time. */
+/**
+ * Win: great clay flowers pop up out of the ground, and balls of clay burst out
+ * all along the rainbow, a step at a time.
+ */
 function clayWin(r, W, H) {
   const M = Math.min(W, H);
   const C = CLAY;
@@ -1299,10 +1335,9 @@ const carved = (d, bright = 1) =>
 /**
  * A block of stone seen from above one corner, the middle of its top at (x, y)
  * and `tall` blocks high. size: [u, v, z], half its width, half the depth of
- * its top, and the height of one block. moss: green on top. carving: the
- * number of one cut into its left side; its light is added to `glows`
- * ([left, top, art]), and
- * only a dim one is drawn here.
+ * its top, and the height of one block. moss: green on top. carving: the number
+ * of one cut into its left side; its light is added to `glows` ([left, top,
+ * art]), and only a dim one is drawn here.
  */
 function block(r, [u, v, z], x, y, tall, tone, { moss = false, carving = -1, glows = null } = {}) {
   const d = z * tall;
@@ -1353,7 +1388,10 @@ function block(r, [u, v, z], x, y, tall, tone, { moss = false, carving = -1, glo
   return s;
 }
 
-/** Stone: a ruin of blocks round a sunken court, a gate with golden light in it, carvings that glow in turn, and small islands of stone hanging in the air. */
+/**
+ * Stone: a ruin of blocks round a sunken court, a gate with golden light in it,
+ * carvings that glow in turn, and small islands of stone hanging in the air.
+ */
 function stone(r) {
   const { W, H, M, wide } = view();
   const u = M / (wide ? 13 : 11);
@@ -1614,7 +1652,10 @@ const LEAD = '#e9e9e4'; // a pencil line on black paper
 /** A line drawn by hand: gone over twice, not quite in the same place. w: how thick; o: how hard it was pressed. */
 const sketch = (d, w = 1, o = 0.55) =>
   `<path d="${d}" style="fill:none;stroke:${LEAD};stroke-opacity:${o};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round"/><path d="${d}" transform="translate(${fx(w * 0.7)} ${fx(-w * 0.5)}) rotate(.25)" style="fill:none;stroke:${LEAD};stroke-opacity:${fx(o * 0.45)};stroke-width:${fx(w * 0.7)};stroke-linecap:round;stroke-linejoin:round"/>`;
-/** Pencil shading: strokes at angle `a`, about `gap` apart, from x0 across a box R round (0, 0), kept inside the clip path `id`. */
+/**
+ * Pencil shading: strokes at angle `a`, about `gap` apart, from x0 across a box
+ * R round (0, 0), kept inside the clip path `id`.
+ */
 function hatch(r, id, R, a, gap, o, x0 = -R) {
   let d = '';
   for (let x = x0; x < R; x += gap * between(r, 0.75, 1.25))
@@ -1675,7 +1716,11 @@ const SOLIDS = {
     );
   },
 };
-/** A pencil with its point at (0, 0), lying straight up the page, L long: sharpened wood, six sides, a brass band and a rubber. Colours: its light side, its middle, its dark side; `tip`: its lead. */
+/**
+ * A pencil with its point at (0, 0), lying straight up the page, L long:
+ * sharpened wood, six sides, a brass band and a rubber. Colours: its light
+ * side, its middle, its dark side; `tip`: its lead.
+ */
 function pencil(L, [light, body, dark], tip = '#d9d9d4') {
   const w = L * 0.036;
   // one long side, from x0 to x1 (in half-widths), its sharpened end scalloped
@@ -1696,7 +1741,11 @@ const GREEN = ['#83dcc2', '#4fc3a1', '#267a63'];
 const shaving = (x, y, s, a, paint) =>
   `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a}) scale(${fx(s / 40)})"><path d="M-18 8Q-20 -16 2 -17T20 6L13 9Q12 -7 1 -8T-9 9Z" style="fill:#c9a273"/><path d="M-18 8Q-20 -16 2 -17T20 6" style="fill:none;stroke:${paint};stroke-width:2.2"/><path d="M-14 1L-7 4M-10 -9L-4 -3M0 -16L1 -8M10 -14L7 -5M17 -5L11 0" style="stroke:#8f6c45;stroke-width:1"/></g>`;
 
-/** Graphite: a drawing on black paper: a great circle walked round with compasses, solids shaded in pencil, and a yellow pencil going round the circle. */
+/**
+ * Graphite: a drawing on black paper: a great circle walked round with
+ * compasses, solids shaded in pencil, and a yellow pencil going round the
+ * circle.
+ */
 function graphite(r) {
   const { W, H, M, wide } = view();
   let h =
@@ -1925,7 +1974,10 @@ function plumBough(r, L) {
   return leaves + wood + fruit + over;
 }
 
-/** Plum: an orchard under a full moon: boughs of ripe plums rocking overhead, more heaped along the bottom, and a few leaves coming down. */
+/**
+ * Plum: an orchard under a full moon: boughs of ripe plums rocking overhead,
+ * more heaped along the bottom, and a few leaves coming down.
+ */
 function plum(r) {
   const { W, H, M, wide } = view();
   const [mx, my] = wide ? [W * 0.575, H * 0.36] : [W * 0.68, H * 0.53];
@@ -2117,7 +2169,11 @@ const WAITING =
   `<path d="M-13 -122Q-13 -140 0 -140T13 -122L22 -100Q28 -60 30 -22L20 -18L17 0H4L1 -18L-3 0H-16L-19 -18L-29 -22Q-26 -62 -22 -100Z" style="fill:#0b0d0e;stroke:#8fb5bc;stroke-opacity:.35;stroke-width:1.2"/><path d="M-22 -128H22L19 -133H12Q13 -148 0 -148T-12 -133H-19Z" style="fill:#0b0d0e;stroke:#8fb5bc;stroke-opacity:.6;stroke-width:1.2"/>` +
   `<path d="M13 -122L22 -100Q28 -60 30 -22L20 -18L17 0M22 -128L19 -133H12Q13 -148 2 -148" style="fill:none;stroke:#bff3fb;stroke-width:2.6;stroke-linejoin:round"/><path d="M-26 -66H27" style="stroke:#3e4d51;stroke-width:2.4"/><path d="M20 -98L6 -76L4 -84" style="fill:none;stroke:#7fd6e2;stroke-width:2"/>`;
 
-/** Noir: a black-and-white film: a street lamp in the rain, someone waiting under an umbrella, a few windows lit and a café's neon sign. Nearly all of it is pure black, which saves battery on OLED screens. */
+/**
+ * Noir: a black-and-white film: a street lamp in the rain, someone waiting
+ * under an umbrella, a few windows lit and a café's neon sign. Nearly all of it
+ * is pure black, which saves battery on OLED screens.
+ */
 function noir(r) {
   const { W, H, M, wide } = view();
   const gy = H * (wide ? 0.86 : 0.905); // where the pavement begins

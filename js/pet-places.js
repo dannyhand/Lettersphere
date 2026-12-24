@@ -13,8 +13,11 @@ import { Pets } from './pets.js';
 import { Motion } from './motion.js';
 import { tr } from './i18n.js';
 
-/** js/pet-show.js, once it's been asked for (a promise). Asked for again if it couldn't be loaded. */
-let kit = null;
+let kit = null; // js/pet-show.js, once it's been asked for (a promise)
+/**
+ * Loads js/pet-show.js the first time it's needed; the same promise every time
+ * after. If it couldn't be loaded, the next call tries again.
+ */
 export function petKit() {
   kit ??= import('./pet-show.js').catch((err) => {
     kit = null;
@@ -49,6 +52,7 @@ let run = 0; // counts refreshes: an older one still loading gives way
  * roomy, left and right (is there room beside it there?) }.
  */
 function spots() {
+  /** Is there a letter square here? */
   const taken = (r, c) => board.cells.has(`${r},${c}`);
   const out = [];
   for (const [key, cell] of board.cells) {

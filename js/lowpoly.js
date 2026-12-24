@@ -92,7 +92,10 @@ export class Shapes {
     this.kept = []; // the ones to go back to
   }
 
-  /** Until pop(): shapes are moved by x, y, z, sized `s`, and turned about the upright (turn), then tipped (tip: about x, roll: about z). */
+  /**
+   * Until pop(): shapes are moved by x, y, z, sized `s`, and turned about the
+   * upright (turn), then tipped (tip: about x, roll: about z).
+   */
   push(x = 0, y = 0, z = 0, { turn = 0, s = 1, tip = 0, roll = 0 } = {}) {
     this.kept.push(this.here);
     const c = Math.cos(turn) * s;
@@ -154,7 +157,10 @@ export class Shapes {
     this.quad(high[0], high[3], high[2], high[1], more.top || col, more);
   }
 
-  /** A round tower, barrel or cone with n sides: r0 its radius at the bottom (height y), r1 at the top (0: a point). open: no lid. */
+  /**
+   * A round tower, barrel or cone with n sides: r0 its radius at the bottom
+   * (height y), r1 at the top (0: a point). open: no lid.
+   */
   drum(x, y, z, r0, r1, h, n, col, more = {}) {
     // corner k of the ring of this radius and height (half a side round, so a flat side faces the player)
     const at = (r, yy, k) => {
@@ -235,7 +241,10 @@ export class Shapes {
     }
   }
 
-  /** A bending tube (a neck, a tail) through `path`: [[point, radius], ...]. Its sides take turns between two colours. */
+  /**
+   * A bending tube (a neck, a tail) through `path`: [[point, radius], ...]. Its
+   * sides take turns between two colours.
+   */
   tube(path, colours, sides = 7) {
     for (let i = 0; i < path.length - 1; i++) {
       const [a, ra] = path[i];
@@ -332,7 +341,10 @@ export function paint(shapes, cam, light, pic, onto = null, left = 0, top = 0) {
     return c;
   };
 
-  /** One triangle, its corners [x, y, 1 / distance, r, g, b] (the colours divided by the distance too, so they spread evenly). */
+  /**
+   * One triangle, its corners [x, y, 1 / distance, r, g, b] (the colours
+   * divided by the distance too, so they spread evenly).
+   */
   const fill = (a, b, c) => {
     const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     if (Math.abs(area) < 1e-6) return;

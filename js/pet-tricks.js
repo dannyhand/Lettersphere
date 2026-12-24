@@ -13,19 +13,7 @@
 //
 // Everything is on the pet's 128-unit square, and the pets face left.
 import { shape, line, oval, dot, box, put, part, prop, starPath, heartPath, n2 } from './pet-draw.js';
-import {
-  rock,
-  along,
-  smooth,
-  bob,
-  hold,
-  step,
-  shut,
-  float,
-  jump,
-  oneThenOther,
-  shuffleX,
-} from './pet-moves.js';
+import { rock, along, smooth, bob, hold, step, shut, float, oneThenOther, shuffleX } from './pet-moves.js';
 
 // ---------- timing ----------
 /** Hidden before its first step and after its last, and in sight between. */
@@ -308,6 +296,7 @@ export const TRICKS = {
         eyes: rock(4, 1.6, 0.05, 0.95, (v) => `translate(${v}px,-2px)`),
         all: rock(4, 2.5),
       },
+      /** The three shells. */
       props: () => [
         [
           'over',
@@ -353,6 +342,7 @@ export const TRICKS = {
         armA: rock(3, 6),
         armC: rock(3, 7),
       },
+      /** Six bubbles, each with a line of light on it. */
       props: () => [
         [
           'over',
@@ -411,6 +401,7 @@ export const TRICKS = {
         m2: float(0.4, 0.7, 6, -52),
         m3: float(0.6, 0.9, 30, -46),
       },
+      /** The maracas in two of its arms, the trumpet at its mouth, the drums and sticks in front, and the notes. */
       props: () => [
         [
           'armA',
@@ -526,6 +517,7 @@ export const TRICKS = {
           [1, 'none'],
         ],
       },
+      /** The fish. */
       props: () => [
         [
           'over',
@@ -591,6 +583,7 @@ export const TRICKS = {
           [1, 'none'],
         ],
       },
+      /** The snowball in its wing, the same one flying, and the splat where it lands. */
       props: () => [
         ['wingB', prop('held', 30, 98, dot(29, 98, 10, '#ffffff', 'stroke="#b9d3e8" stroke-width="1.6"'))],
         [
@@ -653,6 +646,7 @@ export const TRICKS = {
           [1, 'none'],
         ],
       },
+      /** The four rows of ice, the door, and its face looking out of it. */
       props: () => [
         [
           'over',
@@ -744,6 +738,7 @@ export const TRICKS = {
         nose: rock(4, 1.8, 0.8, 0.97, (v) => `translate(${v}px,${-Math.abs(v)}px)`),
         eyes: shut(0.82, 0.97),
       },
+      /** The apple. */
       props: () => [
         [
           'front',
@@ -784,6 +779,7 @@ export const TRICKS = {
         p3: burst(0.67, 0.24),
         quills: rock(3, 3, 0.64, 0.86),
       },
+      /** Three sparkles for the landing. */
       props: () => [
         [
           'over',
@@ -847,6 +843,7 @@ export const TRICKS = {
         quills: rock(3, 2, 0.3, 0.6),
         all: rock(2, 2, 0.5, 0.95),
       },
+      /** The flowers on its back, the cloud and its rain, and a butterfly. */
       props: () => [
         ['quills', FLOWERS.map((f, i) => flower(`f${i}`, ...f)).join('')],
         [
@@ -907,6 +904,7 @@ export const TRICKS = {
           eyes: shut(0.76, 0.92),
         };
       })(),
+      /** The rope twice, behind the rabbit and in front (one shows at a time), and its two handles. */
       props: () => {
         /** The whole rope, hanging down. */
         const rope = (name) =>
@@ -977,6 +975,7 @@ export const TRICKS = {
           ])
         ),
       },
+      /** The hole, the heap of earth in front of it, and the clods that fly. */
       props: () => [
         ['under', prop('hole', 64, 121, oval(64, 121, 40, 6, '#3a2618'))],
         [
@@ -1080,6 +1079,7 @@ export const TRICKS = {
         q2: burst(0.88, 0.12, 1.1),
         q3: burst(0.87, 0.13, 1.1),
       },
+      /** The flowers, the hat, the wand and the stars. */
       props: () => {
         const posy =
           line('M64 78L54 50M64 78L64 44M64 78L75 51', '#5fb04a', 3) +
@@ -1160,6 +1160,7 @@ export const TRICKS = {
           w > 0.21 && w < 0.81 ? 1 : 0,
         ]),
       },
+      /** The lines that show how fast it turns. */
       props: () => [
         [
           'over',
@@ -1231,6 +1232,7 @@ export const TRICKS = {
         ],
         tail: rock(3, 14, 0.46, 0.74),
       },
+      /** The butterfly. */
       props: () => [['over', prop('fly', 0, 0, butterfly('flap', '#5aa9ff', '#ffe27a'))]],
     },
     {
@@ -1278,6 +1280,7 @@ export const TRICKS = {
         m1: float(0.14, 0.46, -14, -30),
         m2: float(0.5, 0.84, 12, -34),
       },
+      /** Beams of light behind it, the mirrors on its shell, their glints, and two notes. */
       props: () => [
         [
           'under',
@@ -1288,6 +1291,7 @@ export const TRICKS = {
             ['#ff5a9a', '#ffd34d', '#4bd0ff', '#8cff8a', '#b48cff', '#ff9a3c']
               .map((c, i) => {
                 const a = (i / 6) * Math.PI * 2;
+                /** A point on the edge, `w` round from the middle of this beam. */
                 const p = (w) => `${n2(82 + Math.cos(a + w) * 98)} ${n2(56 + Math.sin(a + w) * 98)}`;
                 return shape(`M82 56L${p(-0.2)}L${p(0.2)}Z`, c, 'opacity=".5"');
               })
@@ -1363,6 +1367,7 @@ export const TRICKS = {
           [1, 'none'],
         ],
       },
+      /** The bubble, the pop, and the gum left on its face. */
       props: () => [
         [
           'body',
@@ -1441,6 +1446,7 @@ export const TRICKS = {
         c1: burst(0.52, 0.2),
         c2: burst(0.58, 0.2),
       },
+      /** The rainbow, the brush, and a cloud at each end. */
       props: () => [
         [
           'under',
@@ -1541,6 +1547,7 @@ export const TRICKS = {
           [1, 'none'],
         ],
       },
+      /** The chimney and its smoke, the windows, the door with somebody behind it, and the roof. */
       props: () => {
         /** A window with its middle at (x, y), and the light that comes on in it. */
         const pane = (x, y) =>
@@ -1663,6 +1670,7 @@ export const TRICKS = {
           )
         ),
       },
+      /** The knot, with its head looking out of it, and two sparkles. */
       props: () => [
         [
           'over',
@@ -1713,6 +1721,7 @@ export const TRICKS = {
           eyes: shut(0.4, 0.62),
         };
       })(),
+      /** The hoop in two halves, one behind it and one in front. */
       props: () => {
         /** Half of the hoop: `far` is the half behind the snake. */
         const half = (name, far) => {
@@ -1758,6 +1767,7 @@ export const TRICKS = {
           tw2: burst(0.72, 0.16),
         };
       })(),
+      /** The snake as a W, an O and a W, and two sparkles. */
       props: () => {
         const w =
           snakeAlong(
@@ -1846,6 +1856,7 @@ export const TRICKS = {
         eyes: shut(0.76, 0.96),
         tail: rock(3, 8, 0.6, 1),
       },
+      /** The marshmallow on its stick, white, and toasted over that. */
       props: () => [
         [
           'over',
@@ -1908,6 +1919,7 @@ export const TRICKS = {
         whisker: rock(4, 9),
         tail: rock(3, 7),
       },
+      /** The smoke rings, the last of them a heart. */
       props: () => [
         [
           'over',
@@ -1993,6 +2005,7 @@ export const TRICKS = {
           claw: rock(5, 9),
         };
       })(),
+      /** The four sparks going up, and the bursts they turn into. */
       props: () => {
         /** One burst, in two colours. */
         const bang = (name, x, y, one, two) =>
@@ -2050,6 +2063,7 @@ export const TRICKS = {
         h2: float(0.44, 0.84, 14, -40),
         h3: float(0.56, 0.94, 0, -46),
       },
+      /** Its two wings wrapped round its front, and the hearts. */
       props: () => {
         /** A heart to float up. */
         const heart = (name, x, y, r) =>
@@ -2119,6 +2133,7 @@ export const TRICKS = {
         ],
         eyes: rock(2, 1.4, 0.08, 0.8, (v) => `translate(${v}px,-1.4px)`),
       },
+      /** The star it throws, and the flash as it catches it. */
       props: () => [
         [
           'over',
@@ -2172,6 +2187,7 @@ export const TRICKS = {
         ),
         wee: rock(24, 0.42, 0, 1, (v) => `scaleY(${n2(0.62 + v)})`),
       },
+      /** The puff of smoke, and the little bats. */
       props: () => [
         [
           'over',
@@ -2237,6 +2253,7 @@ export const TRICKS = {
           [1, 'none'],
         ],
       },
+      /** The book, and the page that turns. */
       props: () => [
         [
           'front',
@@ -2365,6 +2382,7 @@ export const TRICKS = {
         ],
         head: hold('translateY(-2px) rotate(6deg)', 0.76, 1, 0.08),
       },
+      /** The paper, the envelope, its seal and the pen. */
       props: () => [
         [
           'front',
@@ -2469,6 +2487,10 @@ export const TRICKS = {
         ],
         head: rock(1, 5, 0.7, 0.92),
       },
+      /**
+       * A piece of night sky, joined to its head by two dots like a thought:
+       * the stars, the lines between them and the owl's glow.
+       */
       props: () => {
         /** A star's place, for a path. */
         const at = ([x, y]) => `${x} ${y}`;
@@ -2560,6 +2582,7 @@ export const TRICKS = {
         all: rock(3, 3, 0.24, 0.68),
         tail: rock(5, 12, 0.2, 0.7),
       },
+      /** The cheese. */
       props: () => [
         [
           'head',
@@ -2604,6 +2627,7 @@ export const TRICKS = {
         m2: float(0.36, 0.64, 8, -44),
         m3: float(0.58, 0.88, -20, -40),
       },
+      /** The guitar, with its paws on it, and the notes. */
       props: () => [
         [
           'front',
@@ -2686,6 +2710,7 @@ export const TRICKS = {
         head: hold('rotate(8deg)', 0.18, 0.86),
         whiskers: rock(8, 5, 0.2, 0.84),
       },
+      /** The umbrella. */
       props: () => [
         [
           'front',
@@ -2739,6 +2764,7 @@ export const TRICKS = {
         footB: step(6, 4, true),
         tail: rock(6, 5),
       },
+      /** The three fruits. */
       props: () => [
         [
           'over',
@@ -2812,6 +2838,7 @@ export const TRICKS = {
         wing: rock(3, -7, 0.1, 0.6),
         eyes: shut(0.64, 0.78),
       },
+      /** The word in a speech bubble. */
       props: (word) => {
         // the bubble grows with the word; a long word gets smaller letters
         const size = Math.min(34, 250 / Math.max(1, word.length));
@@ -2916,6 +2943,7 @@ export const TRICKS = {
         all: bob(4, -9, 0.42, 0.82),
         eyes: shut(0.56, 0.7),
       },
+      /** The chest and its lid, the light that comes out of it, and the coins and gems. */
       props: () => {
         /** A gold coin, or a gem of colour `gem`. */
         const coin = (name, gem) =>
@@ -2937,6 +2965,7 @@ export const TRICKS = {
               94,
               Array.from({ length: 9 }, (_, i) => {
                 const a = (i / 9) * Math.PI * 2;
+                /** A point `r` out, `w` round from the middle of this ray. */
                 const p = (w, r) => `${n2(-10 + Math.cos(a + w) * r)} ${n2(94 + Math.sin(a + w) * r)}`;
                 return shape(
                   `M${p(-0.05, 14)}L${p(-0.14, 52)}L${p(0.14, 52)}L${p(0.05, 14)}Z`,

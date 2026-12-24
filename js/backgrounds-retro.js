@@ -254,7 +254,7 @@ const PLAYS = {
 
   treasure(w, h, { scene, cam }) {
     const r = seeded(21);
-    const low = cam.wide > cam.k / h ? 0.4 : 0.44; // how far down the sky shows
+    const low = 0.44; // how far down the sky shows
     const moon = [w * 0.5, h * (w > h ? 0.16 : 0.225), Math.max(6, Math.round(Math.min(w, h) * 0.072))];
     const air = sketch(w, h, (ctx) => {
       sky(ctx, w, h, [16, 24, 60], [66, 86, 156], low);
@@ -283,7 +283,10 @@ const PLAYS = {
     const glints = scene.spots.glints.map((p) => cam.spot(p)).filter(([x, y]) => x > 0 && x < w && y < h);
     const braziers = scene.spots.braziers.map((p) => cam.spot(p));
     const BREATH = 4.6; // seconds a breath takes
-    /** The dragon's breath at time t: how far its chest is out (0-1), and how long since it began to breathe out (seconds). */
+    /**
+     * The dragon's breath at time t: how far its chest is out (0-1), and how
+     * long since it began to breathe out (seconds).
+     */
     const breath = (t) => {
       const s = t % BREATH;
       return [0.5 - 0.5 * Math.cos((s / BREATH) * TAU), s - BREATH / 2];

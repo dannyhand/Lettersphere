@@ -1,8 +1,10 @@
 // What the pets can wear: 12 hats, 12 glasses and 12 scarves. Each is earned
 // from one pet and then fits every pet (js/pets.js has the rules).
 //
-//   dress(svg, id, look)   puts the things in `look` on a pet's picture
-//   itemSvg(kind, from)    one thing by itself, for the pet's page
+//   clothes(id, look)   the drawings of what's in `look`, placed to fit pet `id`
+//   item(kind, from)    one thing by itself, for the pet's page
+//
+// (js/pet-show.js puts them on the page.)
 //
 // Things are called by the pet that earns them: the captain's hat is
 // 'octopus'. A `look` is { hat, eyes, scarf }, each such a name or nothing

@@ -104,7 +104,10 @@ function dailyLabel(key) {
 }
 
 export class Game {
-  /** `ui`: the callbacks to js/app.js (see the `game` it makes). The play screen's buttons are wired up here, once. */
+  /**
+   * `ui`: the callbacks to js/app.js (see the `game` it makes). The play
+   * screen's buttons are wired up here, once.
+   */
   constructor(ui) {
     this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onFound(word), onDefine(words, glowOn, glowOff), onAchievement, onWallet, onPaidHint }
     // nudges: time on the level without a board word (see idleTick)
@@ -1128,7 +1131,10 @@ export class Game {
     });
   }
 
-  /** After the board changes: words completed by hints count as found, counts update, save, and win if every word is in. */
+  /**
+   * After the board changes: words completed by hints count as found, counts
+   * update, save, and win if every word is in.
+   */
   afterChange() {
     this.autoComplete();
     this.updateStats();

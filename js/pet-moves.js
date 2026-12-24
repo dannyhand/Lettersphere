@@ -105,6 +105,7 @@ const snore = (a, b) => {
 };
 /** One jump, `h` units high, between `a` and `b`, with a squash at each end. */
 export const jump = (h, a = 0, b = 1) => {
+  /** A moment of the jump (0 to 1) as one of the whole move. */
   const at = (t) => a + (b - a) * t;
   return [
     ...(a > 0 ? [[0, 'none']] : []),

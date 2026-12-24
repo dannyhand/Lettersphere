@@ -499,9 +499,9 @@ function featherKit(ctx, colours) {
 }
 
 /**
- * The three feathers drawn once each, as small canvases at `k` pixels per
- * unit, in the theme's `colours` (see featherKit); everything else stamps copies of these, which is far quicker than
- * drawing every barb of every feather.
+ * The three feathers drawn once each, as small canvases at `k` pixels per unit,
+ * in the theme's `colours` (see featherKit); everything else stamps copies of
+ * these, which is far quicker than drawing every barb of every feather.
  */
 export function featherSprites(k, colours) {
   let kit;
@@ -518,11 +518,12 @@ export function featherSprites(k, colours) {
 const stamp = (ctx, f) => ctx.drawImage(f, -22, -4, 44, 108);
 
 /**
- * One of Plumage's bands: rows of feathers on a canvas `w` by `h` CSS pixels. A canvas is a plain picture
- * once drawn, so moving it costs the phone almost nothing; SVG feathers with
- * a blur and a shadow made it redo the filters as the rows rippled.
- * `rows` are drawn bottom row first, each casting a soft shadow on the ones
- * under it. Each feather is [x, y, turn (deg), scale, variant].
+ * One of Plumage's bands: rows of feathers on a canvas `w` by `h` CSS pixels. A
+ * canvas is a plain picture once drawn, so moving it costs the phone almost
+ * nothing; SVG feathers with a blur and a shadow made it redo the filters as
+ * the rows rippled. `rows` are drawn bottom row first, each casting a soft
+ * shadow on the ones under it. Each feather is [x, y, turn (deg), scale,
+ * variant].
  */
 function paintFeathers(w, h, rows, sprites, { shadowY, shadowBlur, W, H, left, top, bg, dpr: screen }) {
   const dpr = Math.min(screen, 1.5); // a touch below the screen's sharpness: softer edges, and much less to draw
@@ -601,7 +602,6 @@ function* plumagePictures({ bands, scale, colours, ...same }) {
     yield paintFeathers(w, h, rows, sprites, { ...same, top, bg: colours.bg.join(',') });
 }
 
-/** Each kind of painting: a generator that takes its job and gives its pictures (canvases) in order. */
 // ======================================================================
 // Castle and Treasure
 // ======================================================================
@@ -636,6 +636,7 @@ function* retroPictures({ scene: kind, w, h }) {
   if (kind === 'castle') yield onCanvas(clouds(h));
 }
 
+/** Each kind of painting: a generator that takes its job and gives its pictures (canvases) in order. */
 export const PICTURES = {
   watercolor: watercolorPictures,
   plumage: plumagePictures,

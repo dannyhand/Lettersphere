@@ -118,7 +118,10 @@ const MINT_NEAR = [
 ];
 const MINT_FAR = [['#d3efe4', '#c6e8da', '#e4f6ef']];
 
-/** Mint: sprigs of mint growing in from the corners with dew on their leaves, pale ones behind, and a few leaves drifting down. */
+/**
+ * Mint: sprigs of mint growing in from the corners with dew on their leaves,
+ * pale ones behind, and a few leaves drifting down.
+ */
 function mint(r) {
   const { W, H, M, wide } = view();
   let h = el('bg-glow', {
@@ -335,7 +338,10 @@ function brainCoral(x, y, size, fill, line) {
 const smallFish = (x, y, L, body, fin) =>
   `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(L / 20)})"><path d="M-5 0L-11-4.500Q-9 0-11 4.500Z" style="fill:${fin}"/><path d="M-2-3.500Q1-7 4-3.600Z" style="fill:${fin}"/><path d="M-7 0Q-1-5.5 5-3.600Q9-2 9.5 0Q9 2 5 3.600Q-1 5.5-7 0Z" style="fill:${body}"/><path d="M2.5-3.900Q4.3 0 2.5 3.9" style="fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:1.3"/><circle cx="6.3" cy="-0.9" r=".9" style="fill:#3a1f17"/></g>`;
 
-/** Coral: a garden of coral in cut paper along the bottom, pale in the distance and bright close by, with small fish, bubbles and light from above. */
+/**
+ * Coral: a garden of coral in cut paper along the bottom, pale in the distance
+ * and bright close by, with small fish, bubbles and light from above.
+ */
 function coral(r) {
   const { W, H, M, wide } = view();
   let h = el('bg-glow', { background: 'linear-gradient(#fffaf6, #fef1ea 40%, #fbdfd2 78%, #f7cfbf)' });
@@ -594,7 +600,10 @@ const LILAC_LEAVES = [
   ['#6d8c80', '#58766f'],
 ];
 
-/** Lilac: branches of lilac in flower hanging into the top of a dusky sky and standing at the bottom, with petals drifting down. */
+/**
+ * Lilac: branches of lilac in flower hanging into the top of a dusky sky and
+ * standing at the bottom, with petals drifting down.
+ */
 function lilac(r) {
   const { W, H, M, wide } = view();
   let h = el('bg-glow', {
@@ -826,7 +835,11 @@ function palmCrown(r, R, lean, colour, back) {
   return `${far}${near}<circle cx="${fx(R * 0.03)}" cy="${fx(R * 0.07)}" r="${fx(R * 0.05)}" style="fill:${colour}"/><circle cx="${fx(-R * 0.05)}" cy="${fx(R * 0.06)}" r="${fx(R * 0.045)}" style="fill:${colour}"/>`;
 }
 
-/** Lagoon: still water at sunset, seen from under the palms: a low sun with its light on the water, islands, and rings spreading where something touched the surface. */
+/**
+ * Lagoon: still water at sunset, seen from under the palms: a low sun with its
+ * light on the water, islands, and rings spreading where something touched the
+ * surface.
+ */
 function lagoon(r) {
   const { W, H, M, wide } = view();
   const sea = H * (wide ? 0.58 : 0.515); // where sky and water meet
@@ -1029,7 +1042,10 @@ function lagoonWin(r, W, H) {
 // ======================================================================
 // Forest
 // ======================================================================
-/** The outline of a pine standing on (x, y), `h` tall: tiers of drooping branches, a little uneven. Part of a path. */
+/**
+ * The outline of a pine standing on (x, y), `h` tall: tiers of drooping
+ * branches, a little uneven. Part of a path.
+ */
 function pine(r, x, y, h, fat = 0.2) {
   const tiers = Math.round(9 + h / 42);
   const right = [];
@@ -1055,7 +1071,10 @@ function pine(r, x, y, h, fat = 0.2) {
   return `M${fx(x)} ${fx(y - h)}L${right.map(p).join('L')}L${fx(x + h * 0.012)} ${fx(y)}H${fx(x - h * 0.012)}L${left.reverse().map(p).join('L')}Z`;
 }
 
-/** Forest: tall pines at night in layers with mist between them, fireflies, and now and then a pair of eyes in the dark. */
+/**
+ * Forest: tall pines at night in layers with mist between them, fireflies, and
+ * now and then a pair of eyes in the dark.
+ */
 function forest(r) {
   const { W, H, M, wide } = view();
   let h = el('bg-glow', {
@@ -1474,7 +1493,10 @@ function whale(colour, lights = null) {
   return h;
 }
 
-/** An anglerfish facing right, about 40 long, its middle at (0, 0), without the light of its lure (which is at (21, -14)). */
+/**
+ * An anglerfish facing right, about 40 long, its middle at (0, 0), without the
+ * light of its lure (which is at (21, -14)).
+ */
 const ANGLER =
   // the tail, the back fin, the stalk of its lure
   '<path d="M-13 1C-17-4-21-8-25-8.6C-23.4-5-23-2-23.4 1C-23 4-23.6 7-25 10.4C-21 9.4-17 6-13 2Z" style="fill:#174554;stroke:#2b6b78;stroke-width:.4"/>' +
@@ -1832,7 +1854,10 @@ function deepSea(r) {
   return h;
 }
 
-/** Win: a great whale swims across, lit along its side, and the water lights up behind it, with a school of lanternfish in its wake. */
+/**
+ * Win: a great whale swims across, lit along its side, and the water lights up
+ * behind it, with a school of lanternfish in its wake.
+ */
 function deepSeaWin(r, W, H) {
   const M = Math.min(W, H);
   const L = M * 1.35;

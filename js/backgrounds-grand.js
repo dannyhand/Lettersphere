@@ -100,7 +100,10 @@ const floe = (w) =>
     'fill:#b5e0f3;fill-opacity:.9'
   );
 
-/** Glacier: an iceberg seen above and below the water, a glacier's wall and mountains behind it, penguins on a floe, a narwhal passing, snow. */
+/**
+ * Glacier: an iceberg seen above and below the water, a glacier's wall and
+ * mountains behind it, penguins on a floe, a narwhal passing, snow.
+ */
 function glacier(r) {
   const { W, H, M, wide } = view();
   const wy = H * (wide ? 0.5 : 0.575); // the waterline
@@ -370,7 +373,11 @@ function glacier(r) {
   return `${h}<div class="bd-above" style="height:${fx(wy)}px">${snow}</div>`;
 }
 
-/** Win: the iceberg calves: great pieces break off and plunge into the sea, throwing up spray and a rush of bubbles, and the narwhal leaps clean out of the water. */
+/**
+ * Win: the iceberg calves: great pieces break off and plunge into the sea,
+ * throwing up spray and a rush of bubbles, and the narwhal leaps clean out of
+ * the water.
+ */
 function glacierWin(r, W, H) {
   const M = Math.min(W, H);
   const { wy, up, bx, bw } = layout.glacier;
@@ -441,7 +448,10 @@ function glacierWin(r, W, H) {
 // ======================================================================
 // Sunflower
 // ======================================================================
-/** A sunflower's face about (0, 0), R from its middle to its petals' tips: two rings of petals, and its seeds, set in spirals as real ones are. */
+/**
+ * A sunflower's face about (0, 0), R from its middle to its petals' tips: two
+ * rings of petals, and its seeds, set in spirals as real ones are.
+ */
 function sunHead(r, R) {
   const Rs = R * 0.5; // the seeds' disc
   let s = '';
@@ -481,7 +491,10 @@ const sunLeaf = (L) =>
   `<path d="M0 0C${fx(-L * 0.5)} ${fx(-L * 0.06)} ${fx(-L * 0.44)} ${fx(-L * 0.6)} 0 ${fx(-L)}Z" style="fill:#6fae3c"/><path d="M0 0C${fx(L * 0.5)} ${fx(-L * 0.06)} ${fx(L * 0.44)} ${fx(-L * 0.6)} 0 ${fx(-L)}Z" style="fill:#4f8f2b"/><path d="M0 0V${fx(-L * 0.94)}M${fx(-L * 0.28)} ${fx(-L * 0.42)}L0 ${fx(-L * 0.12)}L${fx(L * 0.28)} ${fx(-L * 0.42)}M${fx(-L * 0.2)} ${fx(-L * 0.64)}L0 ${fx(-L * 0.4)}L${fx(L * 0.2)} ${fx(-L * 0.64)}" style="fill:none;stroke:#a9d672;stroke-width:${fx(L * 0.018)};stroke-linecap:round"/>`;
 const PETAL = 'M0 10C-7 3 -5 -6 0 -10C5 -6 7 3 0 10Z'; // a loose petal, 20 long
 
-/** Sunflower: a field of sunflowers running back to a farm on the horizon at sunrise, the rows moving in the wind, great ones nodding close by. */
+/**
+ * Sunflower: a field of sunflowers running back to a farm on the horizon at
+ * sunrise, the rows moving in the wind, great ones nodding close by.
+ */
 function sunflower(r) {
   const { W, H, M, wide } = view();
   const hy = H * (wide ? 0.6 : 0.565); // the horizon
@@ -766,7 +779,10 @@ function sunflowerWin(r, W, H) {
 // ======================================================================
 // Storm
 // ======================================================================
-/** Lightning from (x, y) down to y1: a jagged trunk and the arms that leave it, as paths, and where it lands: [trunk, arms, x at the ground]. */
+/**
+ * Lightning from (x, y) down to y1: a jagged trunk and the arms that leave it,
+ * as paths, and where it lands: [trunk, arms, x at the ground].
+ */
 function lightning(r, x, y, y1, M) {
   const seg = M * 0.045;
   const lean = between(r, -0.3, 0.3);
@@ -790,7 +806,10 @@ function lightning(r, x, y, y1, M) {
   }
   return [trunk, arms, px];
 }
-/** A strike as one piece that flashes (cls, vars: when): the bolt, its light in the cloud it comes from, and where it hits. */
+/**
+ * A strike as one piece that flashes (cls, vars: when): the bolt, its light in
+ * the cloud it comes from, and where it hits.
+ */
 function strike(r, x, y, y1, M, cls, vars) {
   const [trunk, arms, foot] = lightning(r, x, y, y1, M);
   const [x0, w] = [x - M * 0.5, M];
@@ -808,7 +827,11 @@ function strike(r, x, y, y1, M, cls, vars) {
   );
 }
 
-/** Storm: a thunderstorm crossing the plains: banks of cloud rolling over, lightning, rain, a wind pump spinning, wheat bending and a farmhouse with its lights on. */
+/**
+ * Storm: a thunderstorm crossing the plains: banks of cloud rolling over,
+ * lightning, rain, a wind pump spinning, wheat bending and a farmhouse with its
+ * lights on.
+ */
 function storm(r) {
   const { W, H, M, wide } = view();
   const hy = H * 0.8; // the plain's edge
@@ -1111,7 +1134,11 @@ function pagoda(n, w) {
 const BOAT =
   '<path d="M-60 -6Q-40 10 0 10T60 -8Q50 16 30 18H-32Q-52 16 -60 -6Z" style="fill:#241531"/><path d="M-60 -6Q-40 10 0 10T60 -8" style="fill:none;stroke:#ff9f43;stroke-opacity:.6;stroke-width:1.6"/><path d="M-26 8V-20M26 8V-20" style="stroke:#241531;stroke-width:3"/><path d="M-36 -18Q0 -44 36 -18Q0 -26 -36 -18Z" style="fill:#3a2146"/><path d="M40 -8V-30" style="stroke:#241531;stroke-width:2"/><path d="M-6 9V-6Q-6 -16 0 -16T6 -6V9Z" style="fill:#4d2f5a"/><circle cx="0" cy="-20" r="5" style="fill:#e8b48c"/><path d="M-9 -21Q0 -31 9 -21Z" style="fill:#c9925a"/>';
 
-/** Lantern: a festival by a lake at nightfall: lanterns rising into the sky and floating on the water, every light doubled in it, pagodas on the far shore and a boat going by. */
+/**
+ * Lantern: a festival by a lake at nightfall: lanterns rising into the sky and
+ * floating on the water, every light doubled in it, pagodas on the far shore
+ * and a boat going by.
+ */
 function lantern(r) {
   const { W, H, M, wide } = view();
   const wy = H * (wide ? 0.72 : 0.7); // the lake's far shore
@@ -1307,7 +1334,10 @@ function lantern(r) {
   return h;
 }
 
-/** Win: everyone lets go at once: lanterns by the dozen climb from the shore and the water, and the sky warms with their light. */
+/**
+ * Win: everyone lets go at once: lanterns by the dozen climb from the shore and
+ * the water, and the sky warms with their light.
+ */
 function lanternWin(r, W, H) {
   const M = Math.min(W, H);
   const { wy } = layout.lantern;
@@ -1547,7 +1577,11 @@ function roseWindow(r) {
     `<circle r="100.6" style="fill:none;stroke:#7a70b8;stroke-opacity:.55;stroke-width:1"/><circle r="105.6" style="fill:none;stroke:#8f86cc;stroke-opacity:.8;stroke-width:1.4"/>`;
   return [glass, stone];
 }
-/** A tall pointed window, 40 wide and 200 high, its foot at (0, 0): borders in small pieces, a blue diamond ground, three medallions and a roundel. alt: which of two sets of colours. */
+/**
+ * A tall pointed window, 40 wide and 200 high, its foot at (0, 0): borders in
+ * small pieces, a blue diamond ground, three medallions and a roundel. alt:
+ * which of two sets of colours.
+ */
 function lancet(r, alt) {
   const { piece, done } = glazing(r);
   for (let y = 0, k = 0; y > -196; y -= 7, k++)
@@ -1614,7 +1648,11 @@ function lancet(r, alt) {
 }
 const BEAMS = [G.ruby, G.gold, '#3f8df2', G.violet, '#e05fb2', '#4fc7e8']; // the colours of the light coming through
 
-/** Temple: inside a great stone hall at twilight: a rose window high up and a row of tall ones under it, their colours falling in shafts and lying on the floor, pillars, and candles burning. */
+/**
+ * Temple: inside a great stone hall at twilight: a rose window high up and a
+ * row of tall ones under it, their colours falling in shafts and lying on the
+ * floor, pillars, and candles burning.
+ */
 function temple(r) {
   const { W, H, M, wide } = view();
   const fy = H * (wide ? 0.8 : 0.76); // where the floor meets the far wall
@@ -1833,7 +1871,10 @@ function temple(r) {
   return h;
 }
 
-/** Win: the sun comes through: the rose window blazes, its colours run down the hall's floor square by square, and light fills the air. */
+/**
+ * Win: the sun comes through: the rose window blazes, its colours run down the
+ * hall's floor square by square, and light fills the air.
+ */
 function templeWin(r, W, H) {
   const M = Math.min(W, H);
   const { rose, squares, fy } = layout.temple;

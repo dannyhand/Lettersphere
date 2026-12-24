@@ -298,7 +298,10 @@ function placeShopTip() {
     }, TIP_COVER_MS);
   }
 }
-/** How bright a CSS "rgb(r, g, b)" colour is, from 0 (black) to 1 (white): the measure contrast is worked out from. */
+/**
+ * How bright a CSS "rgb(r, g, b)" colour is, from 0 (black) to 1 (white): the
+ * measure contrast is worked out from.
+ */
 function brightness(rgb) {
   const [r, g, b] = rgb
     .match(/[\d.]+/g)
@@ -507,7 +510,10 @@ $('btn-restart').addEventListener('click', async () => {
   restartAnim($('btn-restart'), 'spin-once');
 });
 
-/** Play a CSS animation class on `el` again from the start (removing and re-adding it; reading offsetWidth makes the browser notice). */
+/**
+ * Play a CSS animation class on `el` again from the start (removing and
+ * re-adding it; reading offsetWidth makes the browser notice).
+ */
 function restartAnim(el, cls) {
   el.classList.remove(cls);
   void el.offsetWidth;
@@ -936,6 +942,8 @@ document.addEventListener('keydown', (e) => {
   const open = [
     'confirm-overlay',
     'event-overlay',
+    'rank-overlay',
+    'pet-overlay',
     'help-overlay',
     'def-overlay',
     'bonus-overlay',
@@ -946,6 +954,8 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (open === 'confirm-overlay') $('confirm-no').click();
     else if (open === 'event-overlay') Events.close();
+    else if (open === 'rank-overlay') $('rank-overlay').hidden = true;
+    else if (open === 'pet-overlay') closePetCard();
     else if (open === 'help-overlay') closeHelp();
     else if (open === 'def-overlay') closeDefinitions();
     else if (open === 'bonus-overlay') $('bonus-overlay').hidden = true;
@@ -1249,11 +1259,13 @@ function show(name) {
     stats: renderStats,
     // (the sky page fills the box it's given: js/sky.js)
     sky: () => renderSky($('sky-page')),
+    // (openPet: a tap on a pet opens its page)
     pets: () => renderPets($('pets-page'), openPet).catch(() => toast(tr('pets.loadFailed'))),
-    // (with no pet chosen, as after a reload: the page of all of them)
+    // (with no pet chosen, as after a reload: the page of all of them, in place
+    // of this one, or the browser's Back would come here and be sent on again)
     pet: () =>
       renderPet($('pet-page'), $('pet-title'))
-        .then((shown) => shown || go('pets'))
+        .then((shown) => shown || location.replace('#/pets'))
         .catch(() => toast(tr('pets.loadFailed'))),
     global: renderGlobal,
     achievements: renderAchievements,
@@ -1433,7 +1445,7 @@ function addRankBadge(td, r) {
 
 // ---------------- pets (js/pets.js) ----------------
 let petCard = null; // the pet jumping about on the card, while it's up
-/** Close the card for a new pet. */
+/** Close the card for a new pet, and have the pet on it hold still. */
 function closePetCard() {
   $('pet-overlay').hidden = true;
   petCard?.stop();
@@ -1445,7 +1457,7 @@ function openPet(id) {
   choosePet(id);
   go('pet');
 }
-let petCardWaiting = false;
+let petCardWaiting = false; // is the card on its way (offerPetCard)?
 /**
  * The card for a pet found for the first time: over the win card once its
  * stars have counted up (`wait` ms), or on the menu if the player was quicker
@@ -1985,8 +1997,9 @@ function scoreCard(key, title, period = () => scoresPeriod) {
   // opened: with hundreds of levels done, building them all up front was slow.
   const body = document.createElement('div');
   body.className = 'score-body';
-  // Online: the top 25 (for the period picked at the top) and this player's score, fetched each time the card
-  // opens. Offline (or no server): this device's best instead.
+  // Online: the top 25 (for the period picked at the top) and this player's
+  // score, fetched each time the card opens. Offline (or no server): this
+  // device's best instead.
   const lb = document.createElement('div');
   lb.className = 'lb';
   // a button at the end of the card's body
@@ -2287,7 +2300,10 @@ function renderStats() {
 }
 
 // ---------------- achievements ----------------
-/** Achievements reached away from the win card (a theme unlocked, a late check): on the card if it's up, else a toast. */
+/**
+ * Achievements reached away from the win card (a theme unlocked, a late check):
+ * on the card if it's up, else a toast.
+ */
 function announceAchievements() {
   const fresh = Achievements.check();
   if (!fresh.length) return;
@@ -3028,7 +3044,10 @@ function renderOptions() {
   }
 }
 
-/** The player picks a theme (an unlocked one): it's saved, shown, and its win effect previewed. Turns Theme Shuffle off. */
+/**
+ * The player picks a theme (an unlocked one): it's saved, shown, and its win
+ * effect previewed. Turns Theme Shuffle off.
+ */
 function chooseTheme(id) {
   previewing = null;
   // choosing a theme ends Theme Shuffle (it's then the player's theme)
@@ -3459,7 +3478,11 @@ $('btn-reset').addEventListener('click', async () => {
 
 $('opt-update-start').addEventListener('change', (e) => Settings.set('updateCheck', e.target.checked));
 
-/** Open a link outside the game (the phone's browser or store app, in the Android app; the computer's browser, in the desktop app; a new tab on the web). */
+/**
+ * Open a link outside the game (the phone's browser or store app, in the
+ * Android app; the computer's browser, in the desktop app; a new tab on the
+ * web).
+ */
 function openLink(url) {
   if (Native.isDesktop) {
     Native.openUrl(url).catch(() => {});
@@ -3760,7 +3783,10 @@ async function offerGameSave(start = true) {
 function gameService() {
   return tr(GameSaves.service === 'game-center' ? 'gameSaves.gameCenter' : 'gameSaves.playGames');
 }
-/** Options, in the Cloud save card: whether progress is also saved to the Google / Apple account, with Sign in when it isn't. */
+/**
+ * Options, in the Cloud save card: whether progress is also saved to the Google
+ * / Apple account, with Sign in when it isn't.
+ */
 function renderGameSaves() {
   $('games-row').hidden = !GameSaves.available;
   if (!GameSaves.available) return;
@@ -3986,7 +4012,8 @@ Levels.init()
     toast(tr('play.levelsLoadFailed'));
   });
 // ---------------- Android Back button (app only) ----------------
-// Close an open pop-up first, then go back to the menu, then (after asking) leave the app.
+// Close an open pop-up first, then go where the screen's own back button goes
+// (the menu, for most), then, from the menu, leave the app after asking.
 Native.onBack(async () => {
   // the top-most pop-up first (a definition can be open on top of the bonus list)
   if (!$('confirm-overlay').hidden) return $('confirm-no').click();
@@ -3999,7 +4026,11 @@ Native.onBack(async () => {
   if (!$('cal-overlay').hidden) return closeCalendar();
   if (document.querySelector('[data-screen="menu"].active')) {
     if (await confirmBox(tr('exit.title'), tr('exit.text'), tr('exit.yes'))) Native.exit();
-  } else go(document.querySelector('[data-screen="daily-scores"].active') ? 'scores' : 'menu');
+    return;
+  }
+  // (Daily Scores is opened from Scores, though its button goes to the menu)
+  if (document.querySelector('[data-screen="daily-scores"].active')) return go('scores');
+  go(document.querySelector('.screen.active .back-btn')?.dataset.nav || 'menu');
 });
 
 // ---------------- offline / install (PWA) ----------------

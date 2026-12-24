@@ -152,7 +152,7 @@ function withHeart(move) {
   return { ...move, parts: { ...move.parts, heart } };
 }
 
-/** A random whole number of milliseconds from `a` to `b`. */
+/** A random number of milliseconds, `a` to `b`. */
 const between = (a, b) => a + Math.random() * (b - a);
 
 export class Pet {
@@ -196,7 +196,11 @@ export class Pet {
     return [...Object.keys(MOVES[this.id].acts), ...learned, ...(this.look.ride ? ['ride'] : [])];
   }
 
-  /** One trick (or a shared move) by name: a move, with `key` for its props' colours. */
+  /**
+   * One trick (or a shared move) by name, as a move ready to run; null for a
+   * ride when it has none. `key` is what its props are called when they're
+   * recoloured (js/pet-colours.js keeps them by that name).
+   */
   find(name) {
     const { id, look } = this;
     if (name === 'ride') {
@@ -290,7 +294,7 @@ export class Pet {
    */
   play(name, heart = false) {
     let act = this.find(name);
-    if (heart) act = withHeart(act);
+    if (heart && act) act = withHeart(act);
     if (!Object.hasOwn(SHARED, name)) this.last = name;
     const ms = this.run(act);
     this.nextAct = performance.now() + ms + between(7000, 12000);

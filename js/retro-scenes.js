@@ -617,12 +617,12 @@ function treasure(wide) {
     draw(s, cam) {
       ground(s, cam, -5, 26, 0.7, height, colour);
       // the cave: a lumpy tunnel, open at the far end
-      // a point of its wall, at angle a round it
+      /** A point of its wall: angle `a` round it, z along it. */
       const rock = (a, z) => {
         const R = 8.6 + bumps(a * 2 + 1, z * 0.4) * 2.6;
         return [Math.cos(a) * R * broad, Math.sin(a) * R * 1.45 - 1, z];
       };
-      // ...and its colour there
+      /** The wall's colour there. */
       const tint = (a, z) =>
         shade(blend('#5d5870', '#38344a', patches(a * 3, z * 0.6)), 0.85 + bumps(a * 7, z) * 0.3);
       const N = 16;

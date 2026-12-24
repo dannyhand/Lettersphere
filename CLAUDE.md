@@ -79,6 +79,9 @@ change, or a new one is added.
 
 - **A new JS file** must be added to the list in `sw.js`, or it won't work
   offline.
+- **A new pop-up** (an `.overlay` in `index.html`) must be added in three places
+  in `js/app.js`: the keyboard's Esc and Enter, Android's Back button, and
+  `noPopups()` (cards wait for it).
 - **A new theme** gets its Swipe Trails look from a line in `THEMES` in
   `js/trails.js` (the looks are in `FAMILIES` above it). Without one it gets
   the plain sparkles.

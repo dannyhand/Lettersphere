@@ -103,10 +103,11 @@ export const CONFIG = {
   BULB2_MIN_WORDS: 9,
 
   // Rockets (js/game.js): an item that shows the first letter of half the
-  // level's words (every word, with the Mega Rockets perk), at the cost of a hint (one star, and a hint on the
-  // leaderboard). Some levels carry one on a square of a long word, the same
-  // square for everyone; finding that word wins it (on a replay, beating the
-  // level again does). [word length, % of levels, letters on the wheel: from, to]
+  // level's words (every word, with the Mega Rockets perk), at the cost of a
+  // hint (one star, and a hint on the leaderboard). Some levels carry one on a
+  // square of a long word, the same square for everyone; finding that word wins
+  // it (on a replay, beating the level again does). [word length, % of levels,
+  // letters on the wheel: from, to]
   ROCKETS: [
     [6, 25, 6, 6],
     [7, 33, 7, 7],
@@ -177,9 +178,10 @@ export const CONFIG = {
   // (89 in all; they come quickly at first, at 3, 5, 10 and 15, and the short
   // 10-level steps reward reaching each hundred from 300 on). They unlock the
   // extra themes (1 each) and perks: 46 + 16 = 62 (Theme Shuffle is free), so a
-  // player who earns them all has 27 spare for now. Players who are already past a newly added number
-  // get its token the next time the game starts (Unlocks.sync), and the
-  // leaderboard notices the change by itself (syncTokenLevels).
+  // player who earns them all has 27 spare for now. Players who are already
+  // past a newly added number get its token the next time the game starts
+  // (Unlocks.sync), and the leaderboard notices the change by itself
+  // (syncTokenLevels).
   TOKEN_LEVELS: [
     3, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 170, 200, 230, 260, 290, 300, 330, 360, 390,
     400, 430, 460, 490, 500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800, 830, 860, 890, 900,
@@ -282,7 +284,10 @@ export function tierForLevel(level) {
   return tier;
 }
 
-/** How many letters level n has: its tier's count, or for a mixed tier, one from the mix (shuffled per block, the same for everyone). */
+/**
+ * How many letters level n has: its tier's count, or for a mixed tier, one from
+ * the mix (shuffled per block, the same for everyone).
+ */
 export function letterCountForLevel(level) {
   const tier = tierForLevel(level);
   if (!tier.mix) return tier.letters;

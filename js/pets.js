@@ -128,11 +128,12 @@ const any = (list) => list[Math.floor(Math.random() * list.length)];
 /** A whole number of zero or more (anything else reads as 0). */
 const whole = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 /** The pets in a list that exist, each once. */
-const known = (list) => (Array.isArray(list) ? [...new Set(list)].filter((id) => id in PETS) : []);
+const known = (list) =>
+  Array.isArray(list) ? [...new Set(list)].filter((id) => Object.hasOwn(PETS, id)) : [];
 
 /** What a pet can have on: things that are shared once a pet has earned them. */
 export const KINDS = ['hat', 'eyes', 'scarf', 'ride'];
-/** How many hearts a pet needs before the thing of that kind it earns is earned. */
+/** How many hearts a pet needs to earn its thing of this kind (its hat, say). */
 const needed = (kind) => CONFIG.PET_REWARDS.find(([, what]) => what === kind)[0];
 
 /** A saved record, checked: unknown pets and damaged values are left out. */
@@ -213,7 +214,7 @@ export const Pets = {
 
   /** Has the player found this one? */
   has(id) {
-    return id in saved().have;
+    return Object.hasOwn(saved().have, id);
   },
 
   /** A pet's hearts (0 if it hasn't been found). */
@@ -250,7 +251,10 @@ export const Pets = {
   gifts() {
     return [...new Set(saved().gifts.map((g) => g.split(':')[0]))];
   },
-  /** What this one has (the hearts it was earned at), and it's been seen now. */
+  /**
+   * What this pet has earned that the player hasn't seen yet: a list of the
+   * hearts each thing was earned at. It counts as seen from now on.
+   */
   takeGifts(id) {
     const s = saved();
     const mine = s.gifts.filter((g) => g.startsWith(`${id}:`));
@@ -258,10 +262,11 @@ export const Pets = {
     return mine.map((g) => Number(g.split(':')[1]));
   },
 
-  /** A pet's name, and its home's, in the game's language. */
+  /** A pet's name, in the game's language. */
   name(id) {
     return tr(`pet.${id}`);
   },
+  /** The kind of place it lives in ("the sea"), in the game's language. */
   home(id) {
     return tr(`pet.${id}.home`);
   },
@@ -324,7 +329,8 @@ export const Pets = {
 
   /**
    * Does a win find a pet? Puts it in record `s`, and returns { id, fresh,
-   * hearts } or null. After PET_SURE_AFTER wins in a row with nothing, the next
+   * hearts } or null. `counts`: it's a first win, or one that beats the
+   * player's best. After PET_SURE_AFTER wins in a row with nothing, the next
    * one always finds a pet. (Replays that don't beat the player's best aren't
    * counted, either way.)
    */
