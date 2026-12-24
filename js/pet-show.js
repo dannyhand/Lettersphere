@@ -77,6 +77,9 @@ function putOn(svg, id, look) {
   svg.classList.toggle('tied', id === 'snail' && Boolean(look.hat || look.eyes));
 }
 
+/** The names of every trick pet `id` can know: the four it's found with, then the three it learns. */
+export const tricksOf = (id) => [...Object.keys(MOVES[id].acts), ...TRICKS[id].map((t) => t.name)];
+
 /** How far down its square a pet's feet are, from 0 to 1. */
 export const petFoot = (id) => ART[id].foot / 128;
 
@@ -131,6 +134,15 @@ function addProps(svg, { key, props, ground }) {
       else (where === 'front' ? all : svg.querySelector(`.p-${where}`)).append(g);
       return g;
     });
+}
+
+/** A move with a heart floating up as it starts. */
+function withHeart(move) {
+  const heart = SHARED.heart.parts.heart.map(([t, ...rest]) => [
+    Math.min(1, (t * SHARED.heart.ms) / move.ms),
+    ...rest,
+  ]);
+  return { ...move, parts: { ...move.parts, heart } };
 }
 
 /** A random whole number of milliseconds from `a` to `b`. */
@@ -265,9 +277,13 @@ export class Pet {
     return this.bag.pop();
   }
 
-  /** Plays one act or shared move by name; returns how long it takes (0 when it stays still). */
-  play(name) {
-    const act = this.find(name);
+  /**
+   * Plays one act or shared move by name; returns how long it takes (0 when it
+   * stays still). `heart`: with a heart floating up from it.
+   */
+  play(name, heart = false) {
+    let act = this.find(name);
+    if (heart) act = withHeart(act);
     if (!Object.hasOwn(SHARED, name)) this.last = name;
     const ms = this.run(act);
     this.nextAct = performance.now() + ms + between(7000, 12000);
@@ -279,11 +295,7 @@ export class Pet {
     this.last = this.pick();
     const act = this.find(this.last);
     this.nextAct = performance.now() + act.ms + between(7000, 12000);
-    const heart = SHARED.heart.parts.heart.map(([t, ...rest]) => [
-      Math.min(1, (t * SHARED.heart.ms) / act.ms),
-      ...rest,
-    ]);
-    return this.run({ ...act, parts: { ...act.parts, heart } });
+    return this.run(withHeart(act));
   }
 
   /**

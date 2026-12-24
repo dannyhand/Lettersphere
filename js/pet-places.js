@@ -11,6 +11,7 @@
 
 import { Pets } from './pets.js';
 import { Motion } from './motion.js';
+import { tr } from './i18n.js';
 
 /** js/pet-show.js, once it's been asked for (a promise). Asked for again if it couldn't be loaded. */
 let kit = null;
@@ -21,6 +22,10 @@ export function petKit() {
   });
   return kit;
 }
+
+let lastWord = ''; // the last word that went on the crossword, for the parrot to say
+/** What a pet has on and knows, for js/pet-show.js: what's saved, and the word to say. */
+export const petLook = (id) => ({ ...Pets.look(id), word: () => lastWord || tr('pets.hello') });
 
 // ---------- on the crossword ----------
 // A pet is this many squares wide: a little over one, or more where there's
@@ -103,7 +108,7 @@ function fillBoard({ Pet, petFoot }, ids) {
     const free = list.filter((s) => !onBoard.some((o) => o.spot === s));
     if (!free.length) break;
     const far = free.filter((s) => onBoard.every((o) => apart(o.spot, s) >= APART));
-    const it = { pet: new Pet(id), spot: any(far.length ? far : free), foot: petFoot(id) };
+    const it = { pet: new Pet(id, petLook(id)), spot: any(far.length ? far : free), foot: petFoot(id) };
     onBoard.push(it);
     stand(it);
     faceIn(it);
@@ -178,13 +183,21 @@ function fillMenu({ Pet, petPalette }, ids) {
   clearMenu();
   const box = document.getElementById('menu-pets');
   ids.forEach((id, i) => {
-    const pet = new Pet(id);
+    const pet = new Pet(id, petLook(id));
     pet.el.classList.add(`at-${MENU_SPOTS[i]}`);
     pet.face(MENU_SPOTS[i] === 'left');
     pet.el.addEventListener('click', () => pet.pat());
     box.append(pet.el);
     onMenu.push(pet);
   });
+}
+
+/** Puts what each pet has on now on its picture, where that has changed. */
+function dressAll() {
+  for (const pet of [...onMenu, ...onBoard.map((it) => it.pet)]) {
+    const look = petLook(pet.id);
+    if (JSON.stringify(look) !== JSON.stringify(pet.look)) pet.dress(look);
+  }
 }
 
 /** The pets on the screen that's up move; the others hold still, with no timers running. */
@@ -232,6 +245,7 @@ export const PetPlaces = {
       return; // (offline, and never downloaded: no pets this time)
     }
     if (mine !== run) return;
+    // (the pets already there keep their place; they may have other clothes on now)
     if (screen === 'menu') fillMenu(show, ids);
     if (screen === 'play' && board.level) {
       const same =
@@ -239,11 +253,24 @@ export const PetPlaces = {
         onBoard.every((o) => o.spot.el.isConnected && o.pet.palette === show.petPalette());
       if (!same) fillBoard(show, ids);
     }
+    dressAll();
     wake();
   },
 
-  /** A level was won: the pets on the crossword jump for joy. */
-  cheer() {
-    onBoard.forEach(({ pet }, i) => setTimeout(() => pet.play('cheer'), 250 + i * 160));
+  /** A word went on the crossword. */
+  heard(word) {
+    lastWord = word.toUpperCase();
+  },
+
+  /**
+   * A level was won: the pets on the crossword jump for joy, or go for a ride if
+   * they have something to ride. `hearts`: the win gave each of them one (and
+   * perhaps something new to wear).
+   */
+  cheer(hearts) {
+    dressAll();
+    onBoard.forEach(({ pet }, i) =>
+      setTimeout(() => pet.play(pet.look.ride ? 'ride' : 'cheer', hearts), 250 + i * 160)
+    );
   },
 };

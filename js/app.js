@@ -84,7 +84,7 @@ import { Ranks, RANKS, MATERIALS } from './ranks.js';
 import { renderSky } from './sky.js';
 import { Pets, PETS } from './pets.js';
 import { PetPlaces } from './pet-places.js';
-import { renderPets, stopPets, fillPetCard } from './pet-page.js';
+import { renderPets, renderPet, choosePet, stopPets, fillPetCard, fillPetGifts } from './pet-page.js';
 import { tr, applyI18n, language, num, countOf, LANGUAGES, pickLanguage, loadLanguage } from './i18n.js';
 
 // The game's language: the one picked in Options, else the device's (Spanish
@@ -109,6 +109,7 @@ const SCREENS = [
   'stats',
   'sky',
   'pets',
+  'pet',
   'global',
   'achievements',
   'dictionary',
@@ -374,11 +375,13 @@ const game = new Game({
     // Did the win find a pet? Settled now, not with the win card, which is
     // skipped when the player is quick to the next level: the win still counts
     // (and a new pet's own card then waits for the menu).
-    petFound = Pets.roll({ stars: entry.stars, prevBest, theme: shownTheme() });
+    // The same goes for the hearts it gives the pets that are out, and what they earn.
+    petWin = Pets.win({ stars: entry.stars, prevBest, theme: shownTheme() });
     unlockAfter(level);
     showShopButton();
-    PetPlaces.cheer();
+    PetPlaces.cheer(prevBest === null || entry.stars > prevBest);
   },
+  onFound: (word) => PetPlaces.heard(word),
   // (a level put up: if "More free hints" is showing, it's put up afresh)
   onLevelChange: (level) => {
     updateNav(level);
@@ -625,7 +628,7 @@ $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 let winSeeThroughTimer = 0;
 let nextThemeTimer = 0; // (makes the next level's background ahead of time: unlockAfter)
 let tokenNote = 0; // theme tokens just earned, for the win card
-let petFound = null; // the pet this win found (Pets.roll), for the win card
+let petWin = { found: null, earned: [] }; // the pet this win found, and what the pets earned (Pets.win)
 /**
  * The game's onComplete: called the moment a level is solved (before the win
  * card animates in). Credits tokens, starts the theme's win effect, marks the
@@ -669,7 +672,7 @@ function unlockAfter(level) {
  * `prevBest` the best stars before, and `prevFastest` the fastest time (ms)
  * before (both null the first time); rocketsWon and
  * rocketDuds are a replay's rockets (duds can be repaired: showDud). Runs
- * after onComplete, so tokenNote and petFound are already set.
+ * after onComplete, so tokenNote and petWin are already set.
  */
 function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon = 0, rocketDuds = 0 }) {
   const n = level.level;
@@ -723,10 +726,13 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
   seal.classList.add('stamp');
   seal.classList.toggle('fresh', newRanks.length > 0);
   // a pet (js/pets.js): a new one gets a card of its own once the stars are in
-  if (petFound) {
-    const words = { pet: Pets.name(petFound.id), n: num(petFound.friend) };
-    notes.unshift(tr(petFound.fresh ? 'win.petNew' : 'win.petAgain', words));
+  if (petWin.found) {
+    const { id, fresh } = petWin.found;
+    const words = { pet: Pets.name(id), n: num(CONFIG.PET_AGAIN_HEARTS) };
+    notes.unshift(fresh ? tr('win.petNew', words) : tr('win.petAgain', words));
   }
+  // what the pets earned with it: a line each, with the pet showing it off
+  fillPetGifts($('win-pets'), petWin.earned, openPet).catch(() => {}); // (offline: just the words)
   if (Pets.news().length) offerPetCard(2000);
   // achievements just earned
   for (const a of Achievements.check().reverse())
@@ -1230,7 +1236,7 @@ function show(name) {
   if (name !== 'levels') levelsRun++;
   if (name !== 'scores') stopScores();
   if (name !== 'daily-scores') stopDailyScores();
-  if (name !== 'pets') stopPets();
+  if (name !== 'pets' && name !== 'pet') stopPets();
   emptyLeftLists();
   ({
     menu: renderMenu,
@@ -1241,7 +1247,12 @@ function show(name) {
     stats: renderStats,
     // (the sky page fills the box it's given: js/sky.js)
     sky: () => renderSky($('sky-page')),
-    pets: () => renderPets($('pets-page')).catch(() => toast(tr('pets.loadFailed'))),
+    pets: () => renderPets($('pets-page'), openPet).catch(() => toast(tr('pets.loadFailed'))),
+    // (with no pet chosen, as after a reload: the page of all of them)
+    pet: () =>
+      renderPet($('pet-page'), $('pet-title'))
+        .then((shown) => shown || go('pets'))
+        .catch(() => toast(tr('pets.loadFailed'))),
     global: renderGlobal,
     achievements: renderAchievements,
     dictionary: renderDictionary,
@@ -1426,6 +1437,12 @@ function closePetCard() {
   petCard?.stop();
   petCard = null;
 }
+/** Opens a pet's own page. */
+function openPet(id) {
+  Sound.play('tap');
+  choosePet(id);
+  go('pet');
+}
 let petCardWaiting = false;
 /**
  * The card for a pet found for the first time: over the win card once its
@@ -1488,6 +1505,7 @@ function renderMenu() {
   $('menu-pets-label').textContent = pets
     ? tr('pets.menuCount', { n: num(pets), of: num(Object.keys(PETS).length) })
     : tr('pets.menuNone');
+  $('menu-pets-btn').classList.toggle('has-gift', Pets.gifts().length > 0); // (a dot: something was earned)
   offerPetCard();
   $('menu-tokens').querySelector('b').textContent =
     `${Unlocks.tokens().toLocaleString()}/${Unlocks.earned().toLocaleString()}`;

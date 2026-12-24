@@ -13,7 +13,19 @@
 //
 // Everything is on the pet's 128-unit square, and the pets face left.
 import { shape, line, oval, dot, box, put, part, prop, starPath, heartPath, n2 } from './pet-draw.js';
-import { rock, along, smooth, bob, hold, step, shut, float, jump, then, shuffleX } from './pet-moves.js';
+import {
+  rock,
+  along,
+  smooth,
+  bob,
+  hold,
+  step,
+  shut,
+  float,
+  jump,
+  oneThenOther,
+  shuffleX,
+} from './pet-moves.js';
 
 // ---------- timing ----------
 /** Hidden before its first step and after its last, and in sight between. */
@@ -498,8 +510,8 @@ export const TRICKS = {
           [1, 'none'],
         ],
         beak: hold('scale(1.12,1.5)', 0.3, 0.52, 0.05),
-        wingA: then(hold('rotate(-20deg)', 0.2, 0.5), rock(3, -20, 0.62, 0.95)),
-        wingB: then(hold('rotate(20deg)', 0.2, 0.5), rock(3, 20, 0.62, 0.95)),
+        wingA: oneThenOther(hold('rotate(-20deg)', 0.2, 0.5), rock(3, -20, 0.62, 0.95)),
+        wingB: oneThenOther(hold('rotate(20deg)', 0.2, 0.5), rock(3, 20, 0.62, 0.95)),
         eyes: shut(0.56, 0.86),
         all: [
           [0, 'none'],
@@ -626,8 +638,8 @@ export const TRICKS = {
           [1, 'none', 0],
         ],
         blink: rock(1, 0.45, 0.6, 0.64, (v) => `scaleY(${n2(1 - Math.abs(v) * 2)})`),
-        wingA: then(rock(3, -22, 0.03, 0.36), hold('rotate(-60deg)', 0.8, 1, 0.06)),
-        wingB: then(rock(3, 22, 0.03, 0.36), hold('rotate(60deg)', 0.8, 1, 0.06)),
+        wingA: oneThenOther(rock(3, -22, 0.03, 0.36), hold('rotate(-60deg)', 0.8, 1, 0.06)),
+        wingB: oneThenOther(rock(3, 22, 0.03, 0.36), hold('rotate(60deg)', 0.8, 1, 0.06)),
         head: rock(3, 6, 0.03, 0.32),
         all: [
           [0, 'none'],
@@ -714,8 +726,11 @@ export const TRICKS = {
           [0.94, 'translate(-70px,52px) rotate(-300deg) scale(.1)', 0],
           [1, 'none', 0],
         ],
-        quills: then(hold('scale(1.03,.95)', 0.14, 0.24, 0.03), hold('scale(1.02,1.05)', 0.58, 0.72, 0.04)),
-        all: then(rock(2, 4, 0.24, 0.55), hold('scale(1.03,.95)', 0.56, 0.64, 0.03)),
+        quills: oneThenOther(
+          hold('scale(1.03,.95)', 0.14, 0.24, 0.03),
+          hold('scale(1.02,1.05)', 0.58, 0.72, 0.04)
+        ),
+        all: oneThenOther(rock(2, 4, 0.24, 0.55), hold('scale(1.03,.95)', 0.56, 0.64, 0.03)),
         head: [
           [0, 'none'],
           [0.24, 'rotate(6deg)'],
@@ -825,8 +840,8 @@ export const TRICKS = {
           )
         ),
         flap: flap(26),
-        eyes: then(shut(0.12, 0.3), shut(0.62, 0.86)),
-        head: then(hold('rotate(-6deg)', 0.08, 0.32), rock(2, 7, 0.5, 0.92)),
+        eyes: oneThenOther(shut(0.12, 0.3), shut(0.62, 0.86)),
+        head: oneThenOther(hold('rotate(-6deg)', 0.08, 0.32), rock(2, 7, 0.5, 0.92)),
         quills: rock(3, 2, 0.3, 0.6),
         all: rock(2, 2, 0.5, 0.95),
       },
@@ -1460,7 +1475,7 @@ export const TRICKS = {
       name: 'house',
       ms: 7200,
       parts: {
-        shell: then(rock(3, 3, 0.02, 0.14), rock(2, 1.6, 0.46, 0.74)),
+        shell: oneThenOther(rock(3, 3, 0.02, 0.14), rock(2, 1.6, 0.46, 0.74)),
         roof: [
           [0, 'translateY(-60px)', 0],
           [0.12, 'translateY(-60px)', 0],
@@ -2531,7 +2546,7 @@ export const TRICKS = {
           [1, 'none', 0],
         ],
         mouth: bob(4, 1.6, 0.84, 0.99),
-        eyes: then(
+        eyes: oneThenOther(
           rock(2, 1.6, 0.24, 0.66, (v) => `translate(${v}px,-1.6px)`),
           shut(0.86, 0.98)
         ),

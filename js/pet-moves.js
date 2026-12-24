@@ -117,7 +117,7 @@ export const jump = (h, a = 0, b = 1) => {
   ];
 };
 /** Two sets of steps one after the other (the first ends where the second starts). */
-export const then = (one, two) => [
+export const oneThenOther = (one, two) => [
   ...one.filter(([t]) => t < 0.999 || one.length < 2),
   ...two.filter(([t]) => t > 0.001),
 ];
@@ -128,7 +128,7 @@ const turnHead = (deg) => `translateY(-22px) rotate(${deg}deg) translateY(22px)`
 /** Moves every pet can do. */
 export const SHARED = {
   // a win: two happy jumps
-  cheer: move(1300, { all: then(jump(24, 0, 0.5), jump(30, 0.5, 1)) }),
+  cheer: move(1300, { all: oneThenOther(jump(24, 0, 0.5), jump(30, 0.5, 1)) }),
   // jumping to another square, `ms` in the air: stretched on the way, and a
   // bounce as it lands
   leap: (ms) => {
@@ -374,7 +374,7 @@ export const MOVES = {
         head: rock(1, 4),
       }),
       hops: move(1700, {
-        all: then(jump(26, 0, 0.5), jump(34, 0.5, 1)),
+        all: oneThenOther(jump(26, 0, 0.5), jump(34, 0.5, 1)),
         earA: [
           [0, 'none'],
           [0.12, 'rotate(-10deg)'],
@@ -731,7 +731,7 @@ export const MOVES = {
           [0.8, 'scale(1.15)', 0],
           [1, 'scale(.3)', 0],
         ],
-        all: then(jump(8, 0.08, 0.45), jump(8, 0.45, 0.85)),
+        all: oneThenOther(jump(8, 0.08, 0.45), jump(8, 0.45, 0.85)),
         wingA: rock(4, 12),
         wingB: rock(4, -12),
       }),

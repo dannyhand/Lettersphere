@@ -182,7 +182,8 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       tr('help.pets.1', { min: pct(C.PET_CHANCE.at(-1)[1]), max: pct(C.PET_CHANCE[0][1]) }),
       tr('help.pets.2', { shuffle: PERKS.themeShuffle.name }),
       tr('help.pets.3', { n: C.PET_SURE_AFTER }),
-      tr('help.pets.4'),
+      tr('help.pets.4', { n: C.PET_AGAIN_HEARTS }),
+      tr('help.pets.6', { n: C.PET_REWARDS.at(-1)[0] }),
       tr('help.pets.5', { second: PERKS.secondPet.name, third: PERKS.thirdPet.name }),
     ]),
 

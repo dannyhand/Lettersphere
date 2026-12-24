@@ -372,12 +372,20 @@ const PETS = {
         part('tail', 110, 74, c.cut([106, 50, 128, 50, 128, 80, 106, 80], body)) +
         part('legB', 104, 88, c.cut([94, 90, 112, 86, 122, 90, 122, 104, 94, 104], body)) +
         part('legM', 72, 92, c.cut([58, 86, 92, 86, 92, 124, 58, 124], body)) +
-        part('legF', 28, 92, c.cut([8, 86, 44, 86, 44, 120, 8, 120], body)) +
+        // (the front leg starts below the chin, and the belly has the whole edge between the
+        // legs, so neither leaves a corner of the neck behind when the head turns)
+        part(
+          'legF',
+          28,
+          92,
+          c.cut([20.3, 86, 44, 86, 44, 120, 8, 120, 8, 97, 20.3, 97], body),
+          `<ellipse cx="29.6" cy="94" rx="10.2" ry="9" fill="${s.shapes[0].at.fill}"/>` // (its shoulder, under the chin)
+        ) +
         part(
           'belly',
           80,
           90,
-          c.cut([58, 50, 128, 50, 128, 89, 94, 96, 62, 105, 50, 105, 46, 99, 50, 91, 58, 86], body)
+          c.cut([58, 50, 128, 50, 128, 89, 94, 96, 62, 105, 36.5, 105, 34, 84, 50, 80, 58, 80], body)
         ) +
         part(
           'peek',
@@ -389,7 +397,7 @@ const PETS = {
           'head',
           54,
           84,
-          c.cut([0, 38, 64, 38, 64, 90, 58, 97, 52, 105, 40, 105, 40, 99, 0, 97], body),
+          c.cut([0, 38, 64, 38, 64, 90, 58, 95, 48, 98, 40, 98, 0, 97], body),
           part('eyes', 27, 66, eyes),
           s.shape(3, [2]),
           place('scarf', 'eyes')
@@ -596,7 +604,10 @@ const PETS = {
         ) +
         s.shape(3, [0]) +
         c.cut(
-          [46, 62, 78, 50, 128, 46, 128, 128, 64, 128, 62, 97, 54, 93, 48, 87, 44, 78, 0, 82, 0, 70],
+          [
+            43, 62, 60, 58, 68.4, 55.6, 73, 55, 80, 52, 128, 46, 128, 128, 64, 128, 62, 97, 54, 93, 48, 87,
+            44.6, 84.8, 41, 76, 41.6, 73,
+          ], // (none of the chin or the ear: they go with the head)
           body
         ) +
         c.cut([62, 60, 128, 60, 128, 128, 62, 128], line) +
@@ -607,8 +618,14 @@ const PETS = {
           part('earB', 50, 50, s.shape(1, [3])),
           part('whiskers', 26, 66, s.shape(1, [0, 1, 2])),
           s.shape(0),
-          part('earA', 66, 54, c.cut([50, 20, 84, 20, 84, 58, 55, 58, 50, 45], body), s.shape(6)),
-          c.cut([0, 38, 47, 38, 53, 52, 60, 57, 76, 57, 70, 72, 46, 80, 0, 80], body),
+          part(
+            'earA',
+            66,
+            54,
+            c.cut([50, 20, 84, 20, 84, 46, 75.4, 52.4, 71.8, 54.8, 68.4, 56, 60, 60, 55, 58, 50, 45], body),
+            s.shape(6)
+          ),
+          c.cut([0, 38, 47, 38, 53, 52, 60, 57, 76, 57, 70, 68, 58, 70, 46, 75.5, 36, 74, 0, 74], body),
           part('eyes', 43, 58, s.shape(8)),
           part('nose', 26, 62, s.shape(9)),
           s.shape(10),

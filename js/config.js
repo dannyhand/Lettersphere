@@ -144,6 +144,20 @@ export const CONFIG = {
   PET_REPLAY_STARS: 7,
   // After this many wins in a row with no pet, the next one always finds one.
   PET_SURE_AFTER: 24,
+  // Hearts: every pet that's out gets one for a win (replays as above: only the
+  // ones that beat the player's best), and a pet found again gets this many.
+  PET_AGAIN_HEARTS: 5,
+  // What a pet earns with them: [hearts, what]. The hat, eyes (glasses), scarf
+  // and ride can then be used by every pet; a trick is the pet's own.
+  PET_REWARDS: [
+    [5, 'hat'],
+    [15, 'trick'],
+    [30, 'eyes'],
+    [45, 'trick'],
+    [60, 'scarf'],
+    [85, 'trick'],
+    [100, 'ride'],
+  ],
 
   // Google Play Games: the project ID from Play Console (Play Games Services →
   // Configuration), a number of about 12 digits. The Android build puts it in

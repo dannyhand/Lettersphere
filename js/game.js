@@ -106,7 +106,7 @@ function dailyLabel(key) {
 export class Game {
   /** `ui`: the callbacks to js/app.js (see the `game` it makes). The play screen's buttons are wired up here, once. */
   constructor(ui) {
-    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onDefine(words, glowOn, glowOff), onAchievement, onWallet, onPaidHint }
+    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onFound(word), onDefine(words, glowOn, glowOff), onAchievement, onWallet, onPaidHint }
     // nudges: time on the level without a board word (see idleTick)
     this.idleMs = 0;
     this.idleLast = 0;
@@ -843,6 +843,7 @@ export class Game {
     this.board.showWord(wi, animate);
     const w = this.words[wi];
     Found.add(w);
+    this.ui.onFound?.(w); // (the parrot may say it)
     Stats.bump('wordsFound');
     const bulb = this.bulbs.find((b) => b.wi === wi);
     if (bulb) this.collectBulb(bulb, byHint);

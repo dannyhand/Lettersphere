@@ -1,5 +1,6 @@
 /* Pets (js/pets.js): the animal itself, where it stands on the crossword and
-   the menu, the Pets page, and the card for a new one. */
+   the menu, the Pets page, each pet's own page, the card for a new one, and the
+   win card's lines for what they earn. */
 
 /* ---------- a pet ---------- */
 /* Three layers (js/pet-show.js): .pet is its place, .pet-turn faces it left or
@@ -30,6 +31,14 @@
   /* the drawings are filled shapes; the game's own icons are outlines (css/style.css) */
   stroke: none;
   fill: #000;
+}
+/* The parrot's word: read the right way round when the pet faces right. */
+.pet-svg .same-way text {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+.pet-turn.right .same-way {
+  transform: scaleX(-1);
 }
 /* A soft light behind it, in the text's colour, so a dark animal shows on a
    dark theme and a white one on a light theme. */
@@ -186,7 +195,56 @@
 :root:not([data-theme='contrast']) .pet-tile .btn:not(.btn-primary) {
   background: var(--surface-2);
 }
-/* friendship: a heart and a number, in the corner */
+/* its picture and name: a button that opens its page */
+.pet-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* (a tap on the animal is a tap on the button) */
+.pet-open .pet {
+  pointer-events: none;
+}
+/* the way to the next thing it earns: a thin line here, a thick one on its page */
+.pet-bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--surface-2);
+}
+.pet-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--heart, #ff5a7a);
+}
+.pet-tile .pet-bar {
+  margin: 4px 0 6px;
+}
+/* something new: earned, and not looked at yet */
+.pet-new {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.5;
+}
+/* hearts: a heart and a number, in the corner */
 .pet-friend {
   position: absolute;
   top: 8px;
@@ -204,10 +262,10 @@
   stroke: none;
 }
 /* (pink isn't one of these themes' colours) */
-:root:is([data-theme='contrast'], [data-theme='night-red'], [data-theme='color-safe']) .pet-friend {
+:root:is([data-theme='contrast'], [data-theme='night-red'], [data-theme='color-safe']) {
   --heart: var(--accent-2);
 }
-:root:is([data-theme='mono'], [data-theme='newspaper']) .pet-friend {
+:root:is([data-theme='mono'], [data-theme='newspaper']) {
   --heart: var(--accent);
 }
 /* not found yet: its shadow */
@@ -219,6 +277,305 @@
 }
 .pet-tile.lost .pet-themes {
   font-size: 12px;
+}
+
+/* ---------- one pet's page ---------- */
+#pet-page .card {
+  align-items: center;
+  text-align: center;
+}
+/* the pet: in sight while the rest scrolls under it, so the player sees what
+   each thing looks like on it. The room over it is for tall hats and tricks. */
+.pet-hero {
+  position: sticky;
+  top: -6px;
+  z-index: 3;
+  padding: 0;
+  overflow: visible;
+}
+.pet-hero .pet-stage {
+  width: 124px;
+  margin: 78px 0 12px;
+}
+.pet-progress .pet-bar {
+  height: 14px;
+}
+/* what it earns: seven places, evenly spaced under the bar */
+.pet-steps {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pet-steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pet-steps i {
+  display: grid;
+  place-items: center;
+  width: min(42px, 88%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+.pet-steps svg {
+  width: 72%;
+  height: 72%;
+  opacity: 0.45;
+}
+.pet-steps .got i {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.pet-steps .next i {
+  box-shadow: inset 0 0 0 2px var(--heart, #ff5a7a);
+}
+.pet-steps :is(.got, .next) {
+  color: var(--text);
+}
+.pet-steps :is(.got, .next) svg {
+  opacity: 1;
+}
+.pet-star {
+  fill: var(--star, #ffc83d);
+  stroke: none;
+}
+.pet-star circle {
+  fill: var(--surface-2);
+}
+.pet-line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.pet-line.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pet-progress .btn {
+  min-height: 46px;
+}
+:root:not([data-theme='contrast']) .pet-progress .btn:not(.btn-primary) {
+  background: var(--surface-2);
+}
+/* hats, glasses, scarves, special items */
+.pet-kinds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.pet-kind,
+.pet-thing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 2px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pet-kind {
+  background: none;
+  color: var(--muted);
+}
+.pet-kind .pet-svg {
+  width: 34px;
+  height: 28px;
+}
+.pet-kind span {
+  max-width: 100%;
+}
+:is(.pet-kind, .pet-thing)[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+  color: var(--text);
+}
+.pet-things {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(58px, 22%), 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.pet-thing {
+  aspect-ratio: 1;
+  padding: 4px;
+}
+.pet-thing .pet-svg {
+  width: 86%;
+  height: 86%;
+}
+.pet-thing.none svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--muted);
+}
+/* not earned yet: its shadow */
+.pet-thing.lost .pet-svg {
+  color: var(--text);
+  fill: currentColor;
+  filter: none;
+  opacity: 0.2;
+}
+/* tricks to see again */
+.pet-trick-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.pet-trick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 14px 6px 10px;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: none;
+  cursor: pointer;
+}
+.pet-trick svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: currentColor;
+  stroke: none;
+}
+.pet-trick.lost {
+  color: var(--muted);
+  cursor: default;
+}
+.pet-trick.lost svg {
+  fill: var(--heart, #ff5a7a);
+}
+:is(.pet-kind, .pet-thing, .pet-trick) .pet-new {
+  top: -5px;
+  left: auto;
+  right: -3px;
+  padding: 0 6px;
+  font-size: 10px;
+}
+/* on its side (and on short, wide windows): the pet on the left, the rest beside it */
+@media (min-aspect-ratio: 6/5) and (max-height: 600px) {
+  .screen > #pet-page {
+    display: grid;
+    grid-template-columns: minmax(150px, 32%) 1fr;
+    align-items: start;
+    max-width: 760px;
+  }
+  #pet-page > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  #pet-page > .pet-hero {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    top: 0;
+  }
+}
+@media (max-width: 300px) {
+  .pet-hero .pet-stage {
+    width: 104px;
+    margin-top: 62px;
+  }
+  #pet-page .card {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .pet-kind {
+    font-size: 11px;
+  }
+}
+
+/* ---------- on the menu's Pets button: a dot when a pet has earned something ---------- */
+#menu-pets-btn {
+  position: relative;
+}
+#menu-pets-btn.has-gift::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--heart, #ff5a7a);
+}
+
+/* ---------- on the win card: what a pet earned ---------- */
+.win-pets {
+  display: grid;
+  gap: 8px;
+}
+.win-pets[hidden] {
+  display: none;
+}
+.win-pet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: win-pet-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 0.9s both;
+}
+@keyframes win-pet-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+.win-pet-art {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-top: 8px; /* (room for a hat) */
+}
+.win-pet-art .pet {
+  pointer-events: none;
+}
+.win-pet-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.win-pet-text b {
+  font-size: 15px;
+}
+.win-pet-text small {
+  color: var(--muted);
+  font-size: 13px;
+}
+:root.reduce-motion .win-pet {
+  animation: none;
 }
 
 /* ---------- the card for a new pet ---------- */
