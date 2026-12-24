@@ -93,6 +93,12 @@ change, or a new one is added.
 - **The pets' drawings** (`js/pet-art.js`) are made by `tools/pet-art.mjs`:
   change that, not the file. How they move is `js/pet-moves.js`. A pet's part
   must never be seen twice (a paw raised while the same leg still stands).
+- **Castle and Treasure** work differently from the other themes: a 3D scene
+  (`js/retro-scenes.js`) painted in the worker and played on one small canvas
+  (`js/backgrounds-retro.js`), and a stylesheet that restyles every page
+  (`css/themes-retro.css`; its pictures are made by `tools/retro-art.mjs`). Their
+  font must stay as its author made it (`css/fonts/retro-chat-LICENSE.txt`).
+  A new kind of card or button needs a look there too.
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **New saved progress** (a localStorage key, through `Store` in

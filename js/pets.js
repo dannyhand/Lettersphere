@@ -69,8 +69,8 @@ export const PETS = {
   snail: ['storm', 'rainy-window', 'watercolor'],
   // the desert
   snake: ['clay', 'dunes', 'canyon'],
-  // fire
-  dragon: ['ember', 'lantern', 'volcano'],
+  // fire, castles and caves of gold
+  dragon: ['ember', 'lantern', 'volcano', 'castle', 'treasure'],
   // caves
   bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave'],
   // the night sky

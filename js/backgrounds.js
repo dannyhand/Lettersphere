@@ -1,4 +1,5 @@
 // Animated theme backgrounds — pure CSS + inline SVG, no image files.
+// (Castle's and Treasure's are drawn on a small canvas: js/backgrounds-retro.js.)
 //
 // Each theme gets its own design, a scene or a pattern, drawn into
 // <div id="bg"> (fixed, behind everything) in colours that go with the theme's.
@@ -19,7 +20,8 @@
 //      FAIR_DESIGNS in js/backgrounds-fair.js, EARTH_DESIGNS in
 //      js/backgrounds-earth.js, NATURE_DESIGNS in js/backgrounds-nature.js,
 //      PINBALL_DESIGNS in js/backgrounds-pinball.js, CLASSIC_DESIGNS in
-//      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js) that
+//      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js,
+//      RETRO_DESIGNS in js/backgrounds-retro.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in SEEDS (or EXTRA_SEEDS): any number, fixed for good
@@ -43,6 +45,7 @@ import { EARTH_DESIGNS, EARTH_WINS, EARTH_SEEDS } from './backgrounds-earth.js';
 import { NATURE_DESIGNS, NATURE_WINS, NATURE_SEEDS } from './backgrounds-nature.js';
 import { CLASSIC_DESIGNS, CLASSIC_WINS, CLASSIC_SEEDS } from './backgrounds-classic.js';
 import { GRAND_DESIGNS, GRAND_WINS, GRAND_SEEDS } from './backgrounds-grand.js';
+import { RETRO_DESIGNS, RETRO_WINS } from './backgrounds-retro.js';
 import { PINBALL_DESIGNS, PINBALL_WINS, PINBALL_SEEDS } from './backgrounds-pinball.js';
 
 const NONE = new Set(['contrast', 'mono']);
@@ -147,7 +150,8 @@ Object.assign(
   NATURE_DESIGNS,
   PINBALL_DESIGNS,
   CLASSIC_DESIGNS,
-  GRAND_DESIGNS
+  GRAND_DESIGNS,
+  RETRO_DESIGNS
 );
 Object.assign(
   SEEDS,
@@ -195,6 +199,7 @@ const WINS = {
   ...PINBALL_WINS,
   ...CLASSIC_WINS,
   ...GRAND_WINS,
+  ...RETRO_WINS,
 };
 
 // The win effect that's playing: { layer (its extra pieces), anims (the theme's
@@ -379,6 +384,8 @@ const PIXEL_DESIGNS = new Set([
   'storm',
   'lantern',
   'temple',
+  'castle',
+  'treasure',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

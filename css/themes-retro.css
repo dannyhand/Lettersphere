@@ -1,0 +1,375 @@
+/* Castle and Treasure: the crossword, the wheel, buttons and pages as cut
+   stone, lettered with an old computer game's pixels. (Switched on by
+   <html data-theme="castle"> or "treasure".)
+
+   Their backgrounds are small canvases: js/backgrounds-retro.js. Their
+   colours are in js/themes.js.
+
+   The lettering is WolfieMario's "RuneScape Chat '07", just as he made it
+   (Creative Commons Attribution-ShareAlike: retro-chat-LICENSE.txt, beside it
+   in css/fonts/). The browser fetches it only when one of the two themes is
+   shown. Its letters are small for their size, so size-adjust makes them
+   bigger: words then take about as much room as in the game's usual font, and
+   every button and heading keeps the size it has. Used for letters, digits
+   and plain punctuation: dashes, dots and arrows are clearer in the usual
+   font. */
+@font-face {
+  font-family: 'Lettersphere Retro';
+  src: url('fonts/retro-chat.ttf') format('truetype');
+  font-weight: 100 900; /* (its one weight stands for all of them: a smeared bold would blur its dots) */
+  font-display: swap;
+  size-adjust: 140%;
+  unicode-range: U+0020-007E, U+00A1, U+00AB, U+00BB, U+00BF-00FF;
+}
+
+/* The stones' pictures. Don't change them here: tools/retro-art.mjs makes them. */
+/* retro-art: start */
+:root:is([data-theme='castle'], [data-theme='treasure']) {
+  --rt-grain: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAFVBMVEUAAAD/9uIAAAD/9uL/9uIAAAAAAACYYYY4AAAAB3RSTlMABwsOFRYhlXJY0AAAAV5JREFUeNoV0DFuHDEMBdBPytN/Srs9ycH00igHiGGnn5Wxrp0Avv8VAr8jPDAr2azVl9/9nXA8Hh7stzEmlQCRvVJoPoYorBi0RDE5+d76M30AVoRdyW57Li8Gm2cRaa8apsvLwN8y34jeF4x6WMWH2bR4sUrJDy8nvGaf/aZhLUqmIu9rl2pMil8DCm41pdYjk56//hBNfQ4ObJIRszt2t24qzJ2eue1oWizbFqdohX4RbUle/ol8MOEZ2IXr8ty2izQJoC08QwHRlNeRO8R4rNT2c4Dj+QW7+5b9bq+iOsCFcsTZTBy8zAREz6cMPdLq5TcbE/m5uumGQ7kbdOL+HYqa/PkoPID7N09Rrzj7VF8X7MKd5+UZZqjPD8wNiH3S8wKP+kBXS+8lRBP55IRw+yeTGl3F1Qy2pauqeoQzZgfrtcJwHAOtexesBYtIaivx9jYcSKXYPnLa7PrAf75jOGBLCvNgAAAAAElFTkSuQmCC');
+  --rt-gold: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYBAMAAAASWSDLAAAAIVBMVEUAAAA6JAj/7j//2zv/yTb7tzHipSzJkyewgSKXbx1/XBkUSgWjAAAAC3RSTlMA/////////////312fdUAAACdSURBVHjaXdA9DoMwDIbhzzeIqRA7kbgAVU8A3RnoDer+bCyFI8DYETbWnLJKghGqJz96s8QAAGI22IbYlipK8vJcNVFJbkXqtgkhL0RE7mJCkDidRxH3R+dfbUF6c8BgwFYxMpKL4vnFacfrH9cdK7hSLAyqFc6A2gOQ3uL+XgGkGjxIPiG48LusH0SWEADKxml2qx6B5+V4nrj/ACpCS/Ezgl3KAAAAAElFTkSuQmCC');
+  --rt-ring: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAADFBMVEUAAAD/sCj/xDz/9qre0wBvAAAABHRSTlMARpb/zZ1V+QAAAV9JREFUeNrtWFtuxCAMXN8g5gaYG+D7362CDWmgxjArtWqr5SsoM5mxxcPO4/Ee5+A6AHgQEYmblAJPqqp5i0IN3ijHCl/gWeqoTwsGi6qKPIOWOuEVvsBbNIXiMSqeP00Qs8vgkHTwTCya44RBX/GNYQfOBv5ksC1gf6oImxKcJtIUkiVBYZoOFktiKjCRcARsCUfAlHAFLAnyBJ4Sx+jIX5Xj+6DRXfcUNHZzydHfWSHJ0Yew2oo9YuVo9DQ6ND3dv0mLHJ15OuzJPAgGQhhsb4TQgSjkjVOU02WDNkLoUN9PuLlz03RFupWkOwwn5D1Cipe5Y4dALdS9JN1wb8JfJaBLA158P7Af4C36C48Z+KiED2P8uIcvFPjKgi9F+NrFL3a4dICLE7z8gQssuISDi0S8DIULXbyUhot1vB2AGw68pYGbJrwtwxs/vLXEm1e4PcYb8Bda/Bd+Ivz78QHLNF5vE3twPwAAAABJRU5ErkJggg==');
+}
+:root[data-theme='castle'] {
+  --rt-wheel: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAALVBMVEUAAAASFh20wdKqtsafqrmUn60XHSZBSVVLVWOKk6B0fYhqcXtfZm9UWmJKT1Y5wN+XAAAAD3RSTlMA///////////////////ljZ6mAAAC20lEQVR42u2YPY7bMBCFqRuIa2yx2U4B9gIKcgIl/RYKkD6hkT+Xlm9gtWkC0N02KZjKTRqmTqUUewAF8AV4hoQzlEBJFDV2FyDT+n1+bwjDnCFjoeJQjFq8L6o8y6EKCpJwnmUdUBScp0tfn2U+YJHo919lY6C4T2N5UJ89tfpnoH9Rzqfq9dmdEEK8ccAs0etB3iFlOUvwXr6uoLYWKYEI6rFhIUTVlxACgHs+e0Ag39VQe0CA+JzOBLJ6J3cIEK8lDxvciaqqB1VV4m1ZSjmx4GG9I6QcW4BBSA/EOzmxAAOxDujrutoKObZAg7Xfr9/5dmKBBmG9JSYWzqCeKWcxSjRr0Fk8pINEEQO0OCg+SBQxAIuDUg9+oqiBtXivVJ8pgUS7GLC3gEq9FkTUoK4roVTfhG1hvQRsVd8EtrCLA3uvCUqiQaYrOoCZVoRELtMRWljlVEAfbRNJnufLiWwmrfVFAM/zfDmRzaS15gg8pwEfEFidAxw7oCaUAxILVBSgskAKgKABAoH8HEAjQOnZnWvKeFHQgabhFnhJBT7+B/5toKQCrQWSsqQDbZsCQP15I3B9DvCIwCsa8AkAZgHan4AFmANIfzMO4OcAHIGSBrQIUM/VneolwHUpv1AulI2BU2XsWlIB8wh33I2UknIpGmNOeO3SAbx2kxtCJkh0csOGzbQ8OvSJaJm8RH8zycVMkMj08xI0sTBgeS1AE4elEc5rwTZxUF/jQ+LGa8FmUkrFx1DjJ2LsiVIxCzQ4+aO0ilmggfFH6cRZzA3rm1GizmJ2HRgbdBZzC8fUAC309/BKs5kaoIUOEJ3+NNnLuPqmtQ6tZSZkYC20dsRw8TNhA8b4rSOGqyXqw8soAM1Pf3mF/KFAuB4D0FgEy8nN/EKt9Y+m6ZBObmIruwN+tW3b/l7UM5bcgr5poczsAfnPFGNg6S0kAaQHFh9C8KmlA854neEXvf8EP/oD023psYffXU0AAAAASUVORK5CYII=');
+  --rt-disc: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYBAMAAAASWSDLAAAAIVBMVEUAAAASFh18jaZygplpeIxfbYBWYnNNV2ZDTFo6Qk0wN0CVVE+RAAAAC3RSTlMA/////////////312fdUAAACdSURBVHjaXdA9DoMwDIbhzzeIqRA7kbgAVU8A3RnoDer+bCyFI8DYETbWnLJKghGqJz96s8QAAGI22IbYlipK8vJcNVFJbkXqtgkhL0RE7mJCkDidRxH3R+dfbUF6c8BgwFYxMpKL4vnFacfrH9cdK7hSLAyqFc6A2gOQ3uL+XgGkGjxIPiG48LusH0SWEADKxml2qx6B5+V4nrj/ACpCS/Ezgl3KAAAAAElFTkSuQmCC');
+  --rt-pick: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYBAMAAAASWSDLAAAAIVBMVEUAAAASFh1Ejf8/gu85eNw0bcgvYrQqV6AlTIwfQnkaN2V0p7vdAAAAC3RSTlMA/////////////312fdUAAACdSURBVHjaXdA9DoMwDIbhzzeIqRA7kbgAVU8A3RnoDer+bCyFI8DYETbWnLJKghGqJz96s8QAAGI22IbYlipK8vJcNVFJbkXqtgkhL0RE7mJCkDidRxH3R+dfbUF6c8BgwFYxMpKL4vnFacfrH9cdK7hSLAyqFc6A2gOQ3uL+XgGkGjxIPiG48LusH0SWEADKxml2qx6B5+V4nrj/ACpCS/Ezgl3KAAAAAElFTkSuQmCC');
+}
+:root[data-theme='treasure'] {
+  --rt-wheel: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAALVBMVEUAAAAXEQvEqH24nnatlG6himceFg5JPjJVSDqWgF9+bFFzYklnWEJcTjpQRDNFKVv1AAAAD3RSTlMA///////////////////ljZ6mAAAC20lEQVR42u2YPY7bMBCFqRuIa2yx2U4B9gIKcgIl/RYKkD6hkT+Xlm9gtWkC0N02KZjKTRqmTqUUewAF8AV4hoQzlEBJFDV2FyDT+n1+bwjDnCFjoeJQjFq8L6o8y6EKCpJwnmUdUBScp0tfn2U+YJHo919lY6C4T2N5UJ89tfpnoH9Rzqfq9dmdEEK8ccAs0etB3iFlOUvwXr6uoLYWKYEI6rFhIUTVlxACgHs+e0Ag39VQe0CA+JzOBLJ6J3cIEK8lDxvciaqqB1VV4m1ZSjmx4GG9I6QcW4BBSA/EOzmxAAOxDujrutoKObZAg7Xfr9/5dmKBBmG9JSYWzqCeKWcxSjRr0Fk8pINEEQO0OCg+SBQxAIuDUg9+oqiBtXivVJ8pgUS7GLC3gEq9FkTUoK4roVTfhG1hvQRsVd8EtrCLA3uvCUqiQaYrOoCZVoRELtMRWljlVEAfbRNJnufLiWwmrfVFAM/zfDmRzaS15gg8pwEfEFidAxw7oCaUAxILVBSgskAKgKABAoH8HEAjQOnZnWvKeFHQgabhFnhJBT7+B/5toKQCrQWSsqQDbZsCQP15I3B9DvCIwCsa8AkAZgHan4AFmANIfzMO4OcAHIGSBrQIUM/VneolwHUpv1AulI2BU2XsWlIB8wh33I2UknIpGmNOeO3SAbx2kxtCJkh0csOGzbQ8OvSJaJm8RH8zycVMkMj08xI0sTBgeS1AE4elEc5rwTZxUF/jQ+LGa8FmUkrFx1DjJ2LsiVIxCzQ4+aO0ilmggfFH6cRZzA3rm1GizmJ2HRgbdBZzC8fUAC309/BKs5kaoIUOEJ3+NNnLuPqmtQ6tZSZkYC20dsRw8TNhA8b4rSOGqyXqw8soAM1Pf3mF/KFAuB4D0FgEy8nN/EKt9Y+m6ZBObmIruwN+tW3b/l7UM5bcgr5poczsAfnPFGNg6S0kAaQHFh9C8KmlA854neEXvf8EP/oD023psYffXU0AAAAASUVORK5CYII=');
+  --rt-disc: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYBAMAAAASWSDLAAAAIVBMVEUAAAAXEQuJc1h+alF0YkppWURfUD1VRzZKPjBANik1LSIN33H7AAAAC3RSTlMA/////////////312fdUAAACdSURBVHjaXdA9DoMwDIbhzzeIqRA7kbgAVU8A3RnoDer+bCyFI8DYETbWnLJKghGqJz96s8QAAGI22IbYlipK8vJcNVFJbkXqtgkhL0RE7mJCkDidRxH3R+dfbUF6c8BgwFYxMpKL4vnFacfrH9cdK7hSLAyqFc6A2gOQ3uL+XgGkGjxIPiG48LusH0SWEADKxml2qx6B5+V4nrj/ACpCS/Ezgl3KAAAAAElFTkSuQmCC');
+  --rt-pick: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYBAMAAAASWSDLAAAAIVBMVEUAAAAXEQvyYDzfWTjNUjO6Si+oQyqWPCWDNCFxLRxeJhjMFVZrAAAAC3RSTlMA/////////////312fdUAAACdSURBVHjaXdA9DoMwDIbhzzeIqRA7kbgAVU8A3RnoDer+bCyFI8DYETbWnLJKghGqJz96s8QAAGI22IbYlipK8vJcNVFJbkXqtgkhL0RE7mJCkDidRxH3R+dfbUF6c8BgwFYxMpKL4vnFacfrH9cdK7hSLAyqFc6A2gOQ3uL+XgGkGjxIPiG48LusH0SWEADKxml2qx6B5+V4nrj/ACpCS/Ezgl3KAAAAAElFTkSuQmCC');
+}
+/* retro-art: end */
+
+:root:is([data-theme='castle'], [data-theme='treasure']) {
+  --rt-font: 'Lettersphere Retro', var(--font);
+  /* a letter's dots are a sixteenth of its size (before size-adjust): its
+     shadow is one dot down and across */
+  --rt-dot: calc(1em * 1.4 / 16);
+  --rt-shadow: var(--rt-dot) var(--rt-dot) 0 #000;
+  --rt-lo: rgba(0, 0, 0, 0.42); /* a stone's shaded edges (right and bottom) */
+  --rt-gold-text: var(--accent-2);
+
+  /* The game's own corners and shadows, in place of its soft ones: every card,
+     button and pill has a dark line round it, and edges cut at a slant. */
+  --radius: 3px;
+  --shadow-sm: inset 0 0 0 2px var(--rt-line), inset 4px 4px 0 var(--rt-hi), inset -4px -4px 0 var(--rt-lo);
+  --shadow: var(--shadow-sm);
+}
+:root[data-theme='castle'] {
+  --rt-line: #12161d; /* the dark line round every stone */
+  --rt-hi: rgba(226, 238, 255, 0.36); /* its lit edges (top and left) */
+  --rt-red: #9c3227; /* the big buttons: the red of the castle's banners */
+}
+:root[data-theme='treasure'] {
+  --rt-line: #17110b;
+  --rt-hi: rgba(255, 232, 184, 0.34);
+  --rt-red: #8b3a24;
+}
+
+/* ---------- the letters ---------- */
+:is([data-theme='castle'], [data-theme='treasure'])
+  :is(
+    .logo h1,
+    .topbar h2,
+    .back-btn,
+    .card h2,
+    .card h3,
+    .label,
+    .btn,
+    .star-total,
+    .stat,
+    .badge,
+    .seg button,
+    .chip,
+    .lvl-tile,
+    .theme-swatch span,
+    .menu-english,
+    .toast,
+    .cell,
+    .preview
+  ),
+:is([data-theme='castle'], [data-theme='treasure']) body:not(.golden-letters) .letter {
+  font-family: var(--rt-font);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+:is([data-theme='castle'], [data-theme='treasure'])
+  :is(
+    .logo h1,
+    .topbar h2,
+    .back-btn,
+    .card h2,
+    .card h3,
+    .btn,
+    .star-total,
+    .stat,
+    .menu-english,
+    .toast,
+    .cell,
+    .preview
+  ),
+:is([data-theme='castle'], [data-theme='treasure']) .seg button:not(.on),
+:is([data-theme='castle'], [data-theme='treasure']) .lvl-tile:not(.perfect):not(.current),
+:is([data-theme='castle'], [data-theme='treasure']) body:not(.golden-letters) .letter {
+  text-shadow: var(--rt-shadow);
+}
+:is([data-theme='castle'], [data-theme='treasure'])
+  :is(.logo h1, .topbar h2, .card h2, .card h3, .star-total, .stat, .toast) {
+  color: var(--rt-gold-text);
+}
+:is([data-theme='castle'], [data-theme='treasure']) .logo h1 {
+  font-size: min(42px, calc((100vw - 48px) / 6.65)); /* (always on one line) */
+}
+/* the menu's buttons: bigger, as far as the longest words fit */
+:is([data-theme='castle'], [data-theme='treasure']) .menu .btn {
+  font-size: clamp(13px, 4.8vw, 20px);
+}
+:is([data-theme='castle'], [data-theme='treasure']) .menu .btn-big {
+  font-size: clamp(20px, 7.2vw, 30px);
+}
+/* the icons straight on the picture get the letters' shadow too */
+:is([data-theme='castle'], [data-theme='treasure']) :is(.icon-btn, .back-btn) svg {
+  filter: drop-shadow(1.5px 1.5px 0 #000);
+}
+
+/* ---------- stone: cards, buttons, pills ---------- */
+:is([data-theme='castle'], [data-theme='treasure'])
+  :is(.card, .btn, .menu-english, .star-total, .stat, .toast),
+:is([data-theme='castle'], [data-theme='treasure']) .seg button:not(.on) {
+  background-image: var(--rt-grain);
+  background-size: 64px;
+  image-rendering: pixelated;
+}
+:is([data-theme='castle'], [data-theme='treasure'])
+  :is(
+    .star-total,
+    .stat,
+    .seg button,
+    .chip,
+    .lvl-tile,
+    .theme-swatch,
+    .toast,
+    .menu-english,
+    .chapter-head,
+    .sky-intro,
+    .footer,
+    .next-hint,
+    .win-stats div,
+    .win-dud,
+    .dict-list li,
+    .cal-day,
+    .perk,
+    .preview-bar,
+    .voucher-note,
+    .global-row,
+    .achieve,
+    .help-jump button,
+    input:not(.switch),
+    select
+  ) {
+  border-radius: 3px;
+}
+:is([data-theme='castle'], [data-theme='treasure']) .theme-swatch {
+  box-shadow: 0 0 0 2px var(--rt-line);
+}
+:is([data-theme='castle'], [data-theme='treasure']) .btn {
+  color: var(--rt-gold-text);
+  background-color: var(--surface-2);
+}
+:is([data-theme='castle'], [data-theme='treasure']) .btn small {
+  color: #fff;
+  opacity: 1;
+}
+:is([data-theme='castle'], [data-theme='treasure']) .btn-primary {
+  background-color: var(--rt-red);
+}
+/* (the Special Tokens card, golden everywhere else: a warmer stone) */
+:is([data-theme='castle'], [data-theme='treasure']) .tokens-card {
+  background-color: color-mix(in srgb, var(--accent-2) 9%, var(--surface));
+}
+/* four buttons in a row (the win card, on a phone on its side): room for the longest words */
+@media (min-aspect-ratio: 6/5) and (max-height: 640px) {
+  :is([data-theme='castle'], [data-theme='treasure']) .win-actions .btn:not(.btn-primary) {
+    font-size: 15px;
+  }
+}
+/* Themes & Perks on the menu: a lighter stone, edged with gold */
+:is([data-theme='castle'], [data-theme='treasure']) .btn.btn-soft {
+  background-color: color-mix(in srgb, var(--surface-2) 82%, #fff);
+  box-shadow:
+    inset 0 0 0 2px var(--rt-line),
+    inset 4px 4px 0 #ffd35c,
+    inset -4px -4px 0 #a5741c;
+}
+/* (a second choice is only an outline everywhere else: here it would show the picture through) */
+:is([data-theme='castle'], [data-theme='treasure']) .btn-second {
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- the round buttons ---------- */
+:is([data-theme='castle'], [data-theme='treasure']) :is(.round-btn, #btn-rocket.out, #btn-rocket.blocked) {
+  background: var(--rt-disc) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow: none;
+  color: var(--rt-gold-text);
+}
+:is([data-theme='castle'], [data-theme='treasure']) :is(#btn-hint, #btn-rocket:not(.out):not(.blocked)) {
+  background: var(--rt-gold) center / 100% 100% no-repeat;
+  color: #241606;
+}
+:is([data-theme='castle'], [data-theme='treasure']) #btn-hint.has-free {
+  box-shadow: 0 0 0 3px var(--accent-2);
+}
+:is([data-theme='castle'], [data-theme='treasure']) .badge {
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--rt-line);
+}
+
+/* ---------- the crossword ---------- */
+/* --cut: how wide a square's slanted edges are, by its size */
+:is([data-theme='castle'], [data-theme='treasure']) .cell:not(.void) {
+  --cut: max(1.5px, calc(var(--cell, 40px) * 0.065));
+  --line: calc(var(--gap, 5px) / 2 + 0.3px); /* (half the gap: the lines of two squares side by side meet) */
+  border-radius: 0;
+  font-size: calc(var(--cell, 40px) * 0.7);
+  line-height: 1;
+  /* empty: a hollow, lit at the bottom right */
+  box-shadow:
+    0 0 0 var(--line) var(--rt-line),
+    inset var(--cut) var(--cut) 0 rgba(0, 0, 0, 0.34),
+    inset calc(var(--cut) * -1) calc(var(--cut) * -1) 0 color-mix(in srgb, var(--rt-hi) 45%, transparent);
+}
+:is([data-theme='castle'], [data-theme='treasure']) .cell:is(.filled, .hinted) {
+  box-shadow:
+    0 0 0 var(--line) var(--rt-line),
+    inset var(--cut) var(--cut) 0 var(--rt-hi),
+    inset calc(var(--cut) * -1) calc(var(--cut) * -1) 0 var(--rt-lo);
+}
+/* Options → Big letters */
+:is([data-theme='castle'], [data-theme='treasure']) .big-letters .cell:not(.void) {
+  font-size: calc(var(--cell, 40px) * 0.82);
+}
+/* a hint: a gold edge */
+:is([data-theme='castle'], [data-theme='treasure']) .cell.hinted {
+  background: var(--cell-empty);
+  color: #fff;
+  box-shadow:
+    0 0 0 var(--line) var(--rt-line),
+    inset 0 0 0 var(--cut) var(--accent);
+}
+
+/* ---------- the wheel ---------- */
+:root:is([data-theme='castle'], [data-theme='treasure']) body .wheel {
+  background: var(--rt-wheel) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow: none;
+}
+/* (its grain, inside the rim) */
+:is([data-theme='castle'], [data-theme='treasure']) .wheel::before {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: var(--rt-grain) 0 0 / 96px;
+  image-rendering: pixelated;
+}
+:is([data-theme='castle'], [data-theme='treasure']) .letter.sel {
+  background: var(--rt-pick) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  color: #fff;
+}
+:is([data-theme='castle'], [data-theme='treasure']) .wheel svg.lines polyline {
+  opacity: 0.9;
+  stroke-linecap: butt;
+  stroke-linejoin: bevel;
+}
+:is([data-theme='castle'], [data-theme='treasure']) .preview {
+  border-radius: 3px;
+  background-color: var(--rt-red);
+  color: var(--rt-gold-text);
+  box-shadow: var(--shadow-sm);
+}
+:is([data-theme='castle'], [data-theme='treasure']) .preview:is(.bad, .dupe) {
+  background-color: var(--surface-2);
+}
+
+/* ---------- with the Neon Everywhere perk ---------- */
+/* The perk's own glow (css/style.css) takes the place of an element's shadows,
+   which here are the stone's cut edges and the letters' dark ones. So these
+   have both: the stone as it is, with gold light round it. */
+:root:is([data-theme='castle'], [data-theme='treasure']) body.neon-everywhere .cell.filled {
+  z-index: 1; /* (over the dark lines of the squares beside it) */
+  box-shadow:
+    inset var(--cut) var(--cut) 0 var(--rt-hi),
+    inset calc(var(--cut) * -1) calc(var(--cut) * -1) 0 var(--rt-lo),
+    0 0 0 1.5px var(--accent-2),
+    0 0 8px 1px var(--accent),
+    0 0 20px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+:root:is([data-theme='castle'], [data-theme='treasure']) body.neon-everywhere .logo h1,
+:root:is([data-theme='castle'], [data-theme='treasure']) body.neon-everywhere .play-topbar h2 {
+  text-shadow:
+    var(--rt-shadow),
+    0 0 9px var(--accent),
+    0 0 20px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+:root:is([data-theme='castle'], [data-theme='treasure']) body.neon-everywhere .btn-primary {
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 2px var(--accent-2),
+    0 0 14px 2px var(--accent),
+    0 0 32px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+/* the wheel: a lit tube in its groove, and a soft light round it */
+:root:is([data-theme='castle'], [data-theme='treasure']) body.neon-everywhere .wheel {
+  background:
+    var(--rt-ring) center / 100% 100% no-repeat,
+    var(--rt-wheel) center / 100% 100% no-repeat;
+  box-shadow: 0 0 26px 2px color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+/* ---------- on the picture ---------- */
+/* text straight on it: a firm dark edge */
+:is([data-theme='castle'], [data-theme='treasure']) .page > :is(.muted, .achieve-count) {
+  color: var(--text);
+  text-shadow:
+    1px 1px 0 #000,
+    0 0 3px #000,
+    0 0 6px rgba(0, 0, 0, 0.7);
+}
+:root:is([data-theme='castle'], [data-theme='treasure']) body.bg-on .lvl-tile.locked {
+  opacity: 0.74;
+}
+/* No veils behind the crossword and the title bar: the squares are solid, and
+   the letters have their shadow. */
+:root:is([data-theme='castle'], [data-theme='treasure']) body.bg-on .board::before,
+:root:is([data-theme='castle'], [data-theme='treasure']) body.bg-on .screen[data-screen]::before {
+  display: none;
+}
+
+/* a card gone see-through for a win effect: its grain goes too, and its text gets the same edge */
+:is([data-theme='castle'], [data-theme='treasure']) .see-through .card {
+  background-image: none;
+  text-shadow:
+    1px 1px 0 #000,
+    0 0 4px rgba(0, 0, 0, 0.85);
+}
+
+/* The background: a small canvas, shown big, with every dot sharp. */
+.rt-scene {
+  position: absolute;
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+.rt-scene.rt-on {
+  opacity: 1;
+}
+.rt-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}

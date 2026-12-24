@@ -49,9 +49,11 @@ const SHELL = [
   'css/backgrounds-grand.css',
   'css/backgrounds-pinball.css',
   'css/themes-special.css',
+  'css/themes-retro.css',
   'css/ranks.css',
   'css/pets.css',
   'css/fonts/zen-tokyo-zoo-caps.woff2', // Golden Letters' lettering
+  'css/fonts/retro-chat.ttf', // Castle's and Treasure's
   'icon.svg',
   'favicon.ico',
   ...[
@@ -69,6 +71,9 @@ const SHELL = [
     'backgrounds-classic',
     'backgrounds-grand',
     'backgrounds-pinball',
+    'backgrounds-retro',
+    'retro-scenes',
+    'lowpoly',
     'painter',
     'painting',
     'paint-worker',

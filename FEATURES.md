@@ -75,7 +75,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 66 themes: 18 each of light, semi-dark and dark, and 12 special, with their own
+- 68 themes: 18 each of light, semi-dark and dark, and 14 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Sage: a honeycomb with bees; Lantern: a lake
@@ -85,9 +85,16 @@ goes away.
 - Special themes also change how the squares and wheel look
   (`css/themes-special.css`). Free: High contrast, Monochrome, Color-safe
   (blue/orange plus patterns, for colour-blind players), Night Red (dim red on
-  black, still background), Neon. Token: 3 more Neons, Newspaper (a printed
+  black, still background), Castle and Treasure (below), Neon. Token: 3 more Neons, Newspaper (a printed
   crossword grid), Blueprint (dashed outlines), Prism (each word its own
   colour), Winter Lights (snow on the squares, lights round the wheel).
+- Castle and Treasure (free) look like an old computer game: 3D scenes in big
+  pixels (a castle by day with a windmill, sheep and waving flags; a dragon
+  asleep on its gold), with every page in cut stone and pixel lettering
+  (`css/themes-retro.css`). Their wins: the gate opens and fireworks go up
+  behind the castle; the dragon wakes and breathes fire while coins rain down.
+  The scenes are painted once, off the game's thread, and played on one small
+  canvas (`js/backgrounds-retro.js`, `js/retro-scenes.js`, `js/lowpoly.js`).
 - In-app purchases in the store apps only (`js/purchases.js`,
   `docs/in-app-purchases.md`): a Shop card at the top of Themes & Perks with Unlock
   Everything (one-time, every token theme and perk), a Hint Pack (200 free
@@ -121,7 +128,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 21 looks shared by the 66 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 21 looks shared by the 68 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs; drawn on a canvas over the
   wheel, thinner when frames come late, off with Reduce motion:

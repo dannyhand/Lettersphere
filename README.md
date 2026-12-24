@@ -211,11 +211,12 @@ With a keyboard: type letters to pick them off the wheel, **Enter** submits,
 
 ## Themes, tokens and perks
 
-**66 themes** (`js/themes.js`), all original designs. All but three have their
-own animated background, drawn with CSS and inline SVG (no image files), and a
-win effect that plays for 4 seconds when a level is finished. The three
-without are High contrast, Monochrome and Color-safe, which are for seeing the
-game clearly; Night Red's background keeps still. Reduce motion (in Options,
+**68 themes** (`js/themes.js`), all original designs. All but three have their
+own animated background and a win effect that plays for 4 seconds when a level
+is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
+small 3D scenes in big pixels), with no image files. The three without are High
+contrast, Monochrome and Color-safe, which are for seeing the game clearly;
+Night Red's background keeps still. Reduce motion (in Options,
 or the device's own setting) holds every background still.
 
 | Group     | Themes | Free | Unlocked with a token |
@@ -223,12 +224,13 @@ or the device's own setting) holds every background still.
 | Light     | 18     | 3    | 15                    |
 | Semi-dark | 18     | 6    | 12                    |
 | Dark      | 18     | 6    | 12                    |
-| Special   | 12     | 5    | 7                     |
-| **All**   | **66** | **20** | **46**              |
+| Special   | 14     | 7    | 7                     |
+| **All**   | **68** | **22** | **46**              |
 
 The Special themes also change how the squares and the wheel are drawn
-(`css/themes-special.css`). Free: High contrast, Monochrome, Color-safe (blue
-and orange with patterns, for colour-blind players), Night Red and Neon. Token:
+(`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
+Monochrome, Color-safe (blue and orange with patterns, for colour-blind
+players), Night Red, Castle, Treasure (both like an old computer game) and Neon. Token:
 three more Neons, Newspaper, Blueprint, Prism and Winter Lights. New players
 start on Midnight. A locked theme can be tried before it's unlocked.
 
@@ -484,10 +486,11 @@ sw.js                   service worker: the offline copy of the website
 css/
   style.css             the game's own styling; colours come from CSS variables
   themes-special.css    how the Special themes draw the squares and the wheel
+  themes-retro.css      ...and Castle and Treasure, which restyle every page
   ranks.css             Star Ranks: badges, seals, the menu's pills, the sky page
   pets.css              Pets: on the crossword, the menu and the Pets page
   backgrounds*.css      the theme backgrounds' animations (one file per js/backgrounds*.js)
-  fonts/                Golden Letters' lettering (26 capitals of Zen Tokyo Zoo) and its licence
+  fonts/                Golden Letters' lettering, Castle's and Treasure's, and their licences
 js/
   app.js                screens and routing, menu, Level Select, scores, stats, dictionary, options
   game.js               one level in play: timer, hints, rockets, bonus words, stars, saving progress
@@ -507,7 +510,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 66 themes
+  themes.js             the 68 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements
@@ -515,7 +518,8 @@ js/
   backgrounds.js        the theme backgrounds and win effects of the first themes...
   backgrounds-*.js      ...and of the rest, a few themes per file (each says which)
   bg-kit.js             helpers the background files share
-  painting.js           Watercolor's and Plumage's pictures, painted by...
+  retro-scenes.js, lowpoly.js  Castle's and Treasure's 3D scenes, and what draws them
+  painting.js           Watercolor's, Plumage's, Castle's and Treasure's pictures, painted by...
   painter.js, paint-worker.js  ...a background thread, so the game doesn't wait
   motion.js             reduced motion
   leaderboard.js        online leaderboard (api/leaderboard.php)
@@ -935,6 +939,9 @@ when something has gone wrong.
 - Golden Letters' lettering: [Zen Tokyo Zoo](https://github.com/googlefonts/zen-tokyo-zoo),
   © 2021 The Zen Tokyo Zoo Project Authors (SIL Open Font License 1.1,
   `css/fonts/OFL.txt`); only its 26 capitals are in the game.
+- Castle's and Treasure's lettering: font is from
+  [InteractiveRune](https://sites.google.com/site/interactiverune/kits/fonts?pli=1&authuser=0),
+  by WolfieMario (CC BY-SA, `css/fonts/retro-chat-LICENSE.txt`), unchanged.
 - The pets' drawings: [Noto Emoji](https://github.com/googlefonts/noto-emoji),
   © Google (Apache License 2.0, `js/pet-art-LICENSE.txt`), changed to move.
 - Code: MIT License.

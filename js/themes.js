@@ -3,7 +3,8 @@
 // `mode`, in this order. A new theme also needs: its name (theme.<id>) in
 // js/i18n/, a code in THEME_CODES below, and usually a background
 // (js/backgrounds.js explains how). The Special themes also change how the
-// squares and wheel are drawn: css/themes-special.css.
+// squares and wheel are drawn: css/themes-special.css (Castle and Treasure:
+// css/themes-retro.css).
 //
 // Each var becomes a CSS custom property (--bg, --surface, ...):
 //   bg          page background            surface     cards, wheel, buttons
@@ -823,6 +824,42 @@ export const THEMES = [
     wheelBg: '#0d0100',
     scheme: 'dark',
   }),
+  // Castle and Treasure look like an old computer game: a 3D scene in big dots
+  // (js/backgrounds-retro.js) behind squares, buttons and a wheel of cut stone
+  // (css/themes-retro.css). Castle: a castle by day, in slate and banner red.
+  theme('castle', 'Castle', 'special', {
+    bg: '#2b3442',
+    surface: '#434d5c',
+    surface2: '#697484',
+    text: '#f6f8ff',
+    muted: '#cdd6e6',
+    accent: '#ffc93c',
+    accentText: '#1f1604',
+    accent2: '#ffe23f',
+    cellEmpty: '#323a47',
+    cellFilled: '#697484',
+    cellText: '#ffe23f',
+    wheelBg: '#4b5563',
+    wheelLetter: '#ffe23f',
+    scheme: 'dark',
+  }),
+  // Treasure: a dragon asleep on its gold by night, in brown stone.
+  theme('treasure', 'Treasure', 'special', {
+    bg: '#2b241c',
+    surface: '#4a3e2f',
+    surface2: '#6b5b45',
+    text: '#fff6d8',
+    muted: '#dccda3',
+    accent: '#ffb52e',
+    accentText: '#241606',
+    accent2: '#ffe23f',
+    cellEmpty: '#3b3126',
+    cellFilled: '#6b5b45',
+    cellText: '#ffe23f',
+    wheelBg: '#55483a',
+    wheelLetter: '#ffe23f',
+    scheme: 'dark',
+  }),
   // 80s synthwave / Outrun: deep purple, hot pink and electric cyan, with glow
   // (see [data-theme='neon'] in css/style.css).
   theme('neon', 'Neon', 'special', {
@@ -1023,6 +1060,8 @@ const THEME_CODES = {
   volcano: '64',
   fireworks: '65',
   'crystal-cave': '66',
+  castle: '67',
+  treasure: '68',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
