@@ -312,8 +312,9 @@ with them locks again.
 - **Pets** (`js/pets.js`): winning a level can turn up one of 12 animals, each
   living in its own group of themes. More stars give a better chance, and the
   25th win in a row without one always finds one. A pet keeps you company on
-  the crossword and the menu; finding it again makes you better friends. Just
-  for company: no hints, points or stars.
+  the crossword and the menu, and gets a heart for every win. Hearts earn it a
+  hat, glasses, a scarf, new tricks and something to ride. Just for fun: no
+  hints, points or stars.
 - **Dictionary** page: look up any word, or list the words found so far.
 - **`/solutions/`:** every level shown solved, and a ranking of answer words by
   how many puzzles use them. Not linked from the game.
@@ -488,7 +489,7 @@ css/
   themes-special.css    how the Special themes draw the squares and the wheel
   themes-retro.css      ...and Castle and Treasure, which restyle every page
   ranks.css             Star Ranks: badges, seals, the menu's pills, the sky page
-  pets.css              Pets: on the crossword, the menu and the Pets page
+  pets.css              Pets: on the crossword, the menu and their pages
   backgrounds*.css      the theme backgrounds' animations (one file per js/backgrounds*.js)
   fonts/                Golden Letters' lettering, Castle's and Treasure's, and their licences
 js/
@@ -500,7 +501,7 @@ js/
   ranks.js              Star Ranks: the 13 ranks, their badges and constellations, what's saved
   sky.js                the Your Sky page
   pets.js               Pets: which animal lives in which themes, the chances, what's saved
-  pet-*.js              their drawings (pet-art, made by tools/pet-art.mjs), moves, places and page
+  pet-*.js              their drawings (pet-art, made by tools/pet-art.mjs), clothes, tricks, rides, places and pages
   config.js             every number of the game: levels, stars, prices, feature switches
   levels.js             loads data/levels/
   daily.js              the Daily Puzzle and its streaks

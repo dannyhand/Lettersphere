@@ -438,6 +438,8 @@
               <div><span data-i18n="common.bonusWords"></span><b id="win-bonus">0</b></div>
             </div>
             <p class="win-note" id="win-note"></p>
+            <!-- what the pets earned with this win (js/pet-page.js fillPetGifts) -->
+            <div class="win-pets" id="win-pets" hidden></div>
             <!-- a replay's rocket that turned out a dud: repair it for free hints -->
             <div class="win-dud" id="win-dud" hidden>
               <p><i class="dud-icon" aria-hidden="true"></i><span id="win-dud-text"></span></p>
@@ -656,6 +658,18 @@
           <span class="topbar-spacer"></span>
         </header>
         <div class="page" id="pets-page"></div>
+      </section>
+
+      <!-- ============ ONE PET (from Pets): js/pet-page.js ============ -->
+      <section class="screen" data-screen="pet">
+        <header class="topbar">
+          <button class="back-btn" data-nav="pets" data-i18n-attr="aria-label:pets.back">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="pets.title"></span>
+          </button>
+          <h2 id="pet-title"></h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page" id="pet-page"></div>
       </section>
 
       <!-- ============ GLOBAL STATS (from Stats) ============ -->

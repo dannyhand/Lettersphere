@@ -7,9 +7,15 @@
 // (js/unlocks.js). Pets are company only: they give no hints, rockets, points
 // or stars, and change nothing on the leaderboards.
 //
-// Finding one (roll): the chance goes by the win's stars and grows with the
-// player's Star Rank (CONFIG.PET_* in js/config.js). Finding a pet the player
-// already has makes it a better friend: its friendship goes up by one.
+// Finding one (find): the chance goes by the win's stars and grows with the
+// player's Star Rank (CONFIG.PET_* in js/config.js).
+//
+// Hearts: a win gives one to each pet that's out, and finding a pet the player
+// already has gives that one more (PET_AGAIN_HEARTS). At 5, 15, 30, 45, 60, 85
+// and 100 hearts (PET_REWARDS) a pet earns something: a hat, a trick, glasses, a
+// trick, a scarf, its best trick and a special item to ride. The things to wear
+// and ride are then shared: any pet can use what any other has earned. All of
+// it is for looks, and none of it can be bought.
 //
 // This file is the rules and the saved record. Who does what else:
 //   js/pet-art.js     the drawings (made by tools/pet-art.mjs)
@@ -17,21 +23,28 @@
 //   js/pet-colours.js their colours on the themes that have only a few
 //   js/pet-show.js    one pet on the page: its picture and its timers
 //   js/pet-places.js  where they stand, on the crossword and the menu
-//   js/pet-page.js    the Pets page and the card for a new one
+//   js/pet-page.js    the Pets page, each pet's own page and the card for a new one
+//   js/pet-wear.js    hats, glasses and scarves; js/pet-rides.js the special items
+//   js/pet-tricks.js  the tricks they learn
 //   css/pets.css      their looks
 //
 // Saved as 'pets' (in backups and cloud saves, and kept through Reset):
-//   have  { owl: { at: '2026-12-23T...', friend: 3 } }: the pets found, when,
-//         and the friendship so far (1 when found)
+//   have  { owl: { at: '2026-12-23T...', hearts: 12, wear: { hat: 'rabbit' } } }:
+//         the pets found, when, their hearts, and what each has on: hat, eyes
+//         (glasses), scarf and ride, by the pet that earned it.
+//         (Before there were hearts it was friend: 3, the times it was found.)
 //   out   ['owl']: the ones the player has chosen to have out, the longest
 //         out first. As many as there's room for are shown (slots), the last
 //         ones chosen.
 //   dry   wins in a row that found nothing (replays that didn't count left out)
 //   news  ['owl']: found, but the player hasn't been shown the card yet
+//   gifts ['owl:15']: earned at that many hearts, and the player hasn't opened
+//         that pet's page since (a dot shows the way there)
 //
 // Adding a pet: a line in PETS (with its home's themes), its drawing and moves
-// (js/pet-art.js, js/pet-moves.js), and its words in js/i18n/ (pet.<id>,
-// pet.<id>.home). A new theme goes in the list of the home it suits.
+// (js/pet-art.js, js/pet-moves.js), its hat, glasses, scarf, ride and three
+// tricks, how the others' fit it (js/pet-wear.js, js/pet-rides.js), and its words
+// in js/i18n/ (pet.<id>...). A new theme goes in the list of the home it suits.
 
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
@@ -117,22 +130,77 @@ const whole = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 /** The pets in a list that exist, each once. */
 const known = (list) => (Array.isArray(list) ? [...new Set(list)].filter((id) => id in PETS) : []);
 
+/** What a pet can have on: things that are shared once a pet has earned them. */
+export const KINDS = ['hat', 'eyes', 'scarf', 'ride'];
+/** How many hearts a pet needs before the thing of that kind it earns is earned. */
+const needed = (kind) => CONFIG.PET_REWARDS.find(([, what]) => what === kind)[0];
+
 /** A saved record, checked: unknown pets and damaged values are left out. */
 function tidy(raw) {
   const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const have = {};
+  const gifts = Array.isArray(s.gifts) ? s.gifts.filter((g) => typeof g === 'string') : [];
   for (const id of Object.keys(PETS)) {
     const p = s.have?.[id];
     if (!p || typeof p !== 'object') continue;
     const at = typeof p.at === 'string' && !Number.isNaN(Date.parse(p.at)) ? p.at : new Date().toISOString();
-    have[id] = { at, friend: Math.max(1, whole(p.friend)) };
+    if (p.hearts !== undefined) {
+      have[id] = { at, hearts: whole(p.hearts), wear: p.wear };
+      continue;
+    }
+    // Saved before there were hearts: each time it was found again counts as it
+    // would now, and it has on what it earned with that.
+    const hearts = Math.max(0, whole(p.friend) - 1) * CONFIG.PET_AGAIN_HEARTS;
+    const got = CONFIG.PET_REWARDS.filter(([n]) => hearts >= n);
+    have[id] = { at, hearts, wear: Object.fromEntries(got.map(([, kind]) => [kind, id])) };
+    gifts.push(...got.map(([n]) => `${id}:${n}`));
+  }
+  // what each has on: only things that some pet has earned
+  for (const pet of Object.values(have)) {
+    const wear = {};
+    for (const kind of KINDS) {
+      const from = pet.wear?.[kind];
+      if (typeof from === 'string' && Object.hasOwn(have, from) && have[from].hearts >= needed(kind))
+        wear[kind] = from;
+    }
+    pet.wear = wear;
   }
   return {
     have,
     out: known(s.out).filter((id) => have[id]),
     dry: whole(s.dry),
     news: known(s.news).filter((id) => have[id]),
+    gifts: [...new Set(gifts)].filter((g) => {
+      const [id, at] = g.split(':');
+      return Object.hasOwn(have, id) && CONFIG.PET_REWARDS.some(([n]) => String(n) === at);
+    }),
   };
+}
+/**
+ * Gives a pet of record `s` some hearts. Returns what it earns with them, a
+ * list of { id, kind, trick (which of its three, from 1, when it's a trick) }.
+ * A pet with nothing of that kind on puts its new thing straight on.
+ */
+function addHearts(s, id, n) {
+  const pet = s.have[id];
+  const before = pet.hearts;
+  pet.hearts += n;
+  const earned = [];
+  CONFIG.PET_REWARDS.forEach(([at, kind], i) => {
+    if (before >= at || pet.hearts < at) return;
+    if (kind === 'trick') {
+      earned.push({
+        id,
+        kind,
+        trick: CONFIG.PET_REWARDS.slice(0, i + 1).filter(([, k]) => k === kind).length,
+      });
+    } else {
+      pet.wear[kind] ??= id;
+      earned.push({ id, kind });
+    }
+    s.gifts.push(`${id}:${at}`);
+  });
+  return earned;
 }
 /** The saved record. */
 const saved = () => tidy(Store.get(KEY, {}));
@@ -148,9 +216,46 @@ export const Pets = {
     return id in saved().have;
   },
 
-  /** A found pet's friendship (how many times it's been found; 0 if it hasn't). */
-  friendship(id) {
-    return saved().have[id]?.friend || 0;
+  /** A pet's hearts (0 if it hasn't been found). */
+  hearts(id) {
+    return saved().have[id]?.hearts || 0;
+  },
+
+  /** Has pet `from` earned its thing of this kind ('hat', 'eyes', 'scarf' or 'ride')? */
+  earned(kind, from) {
+    return this.has(from) && this.hearts(from) >= needed(kind);
+  },
+
+  /**
+   * What a pet has on and how many tricks it has learned: the `look` for
+   * js/pet-show.js.
+   */
+  look(id) {
+    const pet = saved().have[id];
+    if (!pet) return {};
+    const tricks = CONFIG.PET_REWARDS.filter(([at, kind]) => kind === 'trick' && pet.hearts >= at).length;
+    return { ...pet.wear, tricks };
+  },
+
+  /** Puts something on a pet: the thing of `kind` that pet `from` earned, or nothing (null). */
+  wear(id, kind, from) {
+    const s = saved();
+    if (!s.have[id] || (from && !this.earned(kind, from))) return;
+    if (from) s.have[id].wear[kind] = from;
+    else delete s.have[id].wear[kind];
+    Store.set(KEY, s);
+  },
+
+  /** The pets that have earned something since the player last opened their page. */
+  gifts() {
+    return [...new Set(saved().gifts.map((g) => g.split(':')[0]))];
+  },
+  /** What this one has (the hearts it was earned at), and it's been seen now. */
+  takeGifts(id) {
+    const s = saved();
+    const mine = s.gifts.filter((g) => g.startsWith(`${id}:`));
+    if (mine.length) Store.set(KEY, { ...s, gifts: s.gifts.filter((g) => !mine.includes(g)) });
+    return mine.map((g) => Number(g.split(':')[1]));
   },
 
   /** A pet's name, and its home's, in the game's language. */
@@ -198,30 +303,47 @@ export const Pets = {
   },
 
   /**
-   * A win: does a pet turn up? Returns { id, fresh (never found before),
-   * friend (its friendship now) }, or null. After PET_SURE_AFTER wins in a row
-   * with nothing, the next one always finds a pet. (Replays that don't beat
-   * the player's best aren't counted, either way.)
+   * A win. The pets that are out get a heart each, and another may turn up.
+   * Returns { found, earned }: `found` is { id, fresh (never found before),
+   * hearts (what it has now) } or null; `earned` a list of what any of them
+   * earned (addHearts). A replay that doesn't beat the player's best gives no
+   * hearts.
    */
-  roll({ stars, prevBest = null, theme }) {
+  win({ stars, prevBest = null, theme }) {
     const s = saved();
     const counts = prevBest === null || stars > prevBest;
+    const earned = counts ? this.out().flatMap((id) => addHearts(s, id, 1)) : [];
+    const found = this.find(s, { stars, prevBest, counts, theme });
+    if (found && !found.fresh) {
+      earned.push(...addHearts(s, found.id, CONFIG.PET_AGAIN_HEARTS));
+      found.hearts = s.have[found.id].hearts;
+    }
+    Store.set(KEY, s);
+    return { found, earned };
+  },
+
+  /**
+   * Does a win find a pet? Puts it in record `s`, and returns { id, fresh,
+   * hearts } or null. After PET_SURE_AFTER wins in a row with nothing, the next
+   * one always finds a pet. (Replays that don't beat the player's best aren't
+   * counted, either way.)
+   */
+  find(s, { stars, prevBest, counts, theme }) {
     const sure = counts && s.dry >= CONFIG.PET_SURE_AFTER;
     if (!sure && Math.random() >= this.chance(stars, prevBest)) {
-      if (counts) Store.set(KEY, { ...s, dry: s.dry + 1 });
+      if (counts) s.dry++;
       return null;
     }
+    if (counts) s.dry = 0;
     const id = petOf(theme) || any(Object.keys(PETS));
     const fresh = !s.have[id];
-    const friend = fresh ? 1 : s.have[id].friend + 1;
-    s.have[id] = { at: fresh ? new Date().toISOString() : s.have[id].at, friend };
     if (fresh) {
+      s.have[id] = { at: new Date().toISOString(), hearts: 0, wear: {} };
       s.news.push(id);
       // it comes along straight away if there's room
       if (s.out.length < this.slots()) s.out.push(id);
     }
-    Store.set(KEY, { ...s, dry: counts ? 0 : s.dry });
-    return { id, fresh, friend };
+    return { id, fresh, hearts: s.have[id].hearts };
   },
 
   /** The pets found that the player hasn't been shown yet, the first found first. */
@@ -236,8 +358,9 @@ export const Pets = {
 
   /**
    * Fold a record from a backup or cloud save into the one here, so loading an
-   * older save never loses a pet: every pet of both, with its earliest date
-   * and its greater friendship. Who's out comes from the one being loaded.
+   * older save never loses a pet or what it earned: every pet of both, with its
+   * earliest date and the most hearts. Who's out, and what each has on, come
+   * from the one being loaded.
    */
   merge(other) {
     const s = saved();
@@ -248,7 +371,9 @@ export const Pets = {
       if (!both.length) continue;
       have[id] = {
         at: both.map((p) => p.at).sort()[0],
-        friend: Math.max(...both.map((p) => p.friend)),
+        hearts: Math.max(...both.map((p) => p.hearts)),
+        // (a save from before there were hearts has no say in the clothes)
+        wear: (s.have[id] && other?.have?.[id]?.hearts === undefined ? s : o).have[id].wear,
       };
     }
     return {
@@ -256,6 +381,11 @@ export const Pets = {
       out: o.out.length ? o.out : s.out,
       dry: Math.max(s.dry, o.dry),
       news: [...new Set([...s.news, ...o.news])].filter((id) => s.news.includes(id) || !s.have[id]),
+      // (a dot for what's new here: the other save's, unless this one had earned it already)
+      gifts: [...new Set([...s.gifts, ...o.gifts])].filter((g) => {
+        const [id, at] = g.split(':');
+        return s.gifts.includes(g) || (s.have[id]?.hearts || 0) < Number(at);
+      }),
     };
   },
 };

@@ -84,6 +84,13 @@ const part = (name, x, y, ...inside) =>
 const prop = (name, x, y, ...inside) =>
   `<g class="p-${name}" style="transform-origin:${n2(x)}px ${n2(y)}px;opacity:0">${inside.join('')}</g>`;
 
+/**
+ * An empty place for something the pet can wear (js/pet-wear.js): 'hat',
+ * 'eyes' (glasses) or 'scarf'. Where it is in the drawing says what it moves
+ * with and what's in front of it; js/pet-show.js fills it.
+ */
+const place = (...kinds) => kinds.map((kind) => `<g class="w-${kind}"></g>`).join('');
+
 /** Cuts for one animal: cut(region, ...shapes) shows the shapes only inside the region (a list of x, y). */
 function cutter() {
   const defs = [];
@@ -224,6 +231,7 @@ const PETS = {
         s.shape(3) +
         s.shape(4) +
         part('eyes', 77.5, 58, s.shape(5)) +
+        place('scarf', 'eyes', 'hat') +
         prop(
           'ink',
           96,
@@ -269,6 +277,8 @@ const PETS = {
           '<path d="M67.4 44.1C66.6 44.8 66.1 45.6 65.7 46.7 64.8 49.4 63.8 55.3 64.5 64.6 65.3 75 68.2 87.6 70.3 92.3 72.4 96.9 75.2 98.9 77.2 98.6 79.8 98.3 79.6 94.3 79.6 94.3L87 86C93 72 90 52 80 43z" fill="#4e4e4e"/>'
         ) +
         part('head', 42, 40, c.cut([65, 22, 86, 22, 86, 50, 68, 50, 65, 42], bib)) +
+        place('scarf') +
+        part('head', 42, 40, place('eyes', 'hat')) +
         note('note', 18, 6, '#ffd166') +
         zeds(92, 18)
       );
@@ -289,6 +299,7 @@ const PETS = {
             s.shape(4) +
             s.shape(5) +
             s.shape(9) +
+            place('scarf') + // (under its chin)
             part(
               'head',
               48,
@@ -296,7 +307,8 @@ const PETS = {
               s.shape(3),
               part('eyes', 33.5, 76, s.shape(6)),
               s.shape(7),
-              part('nose', 14, 80, s.shape(8))
+              part('nose', 14, 80, s.shape(8)),
+              place('eyes', 'hat')
             )
         ) +
         // rolled up: a ball of quills
@@ -336,8 +348,10 @@ const PETS = {
           s.shape(6),
           part('eyes', 56.5, 59, s.shape(7)),
           part('nose', 35, 66, s.shape(8)),
-          s.shape(9)
+          s.shape(9),
+          place('eyes', 'hat')
         ) +
+        place('scarf') +
         prop(
           'carrot',
           30,
@@ -358,12 +372,20 @@ const PETS = {
         part('tail', 110, 74, c.cut([106, 50, 128, 50, 128, 80, 106, 80], body)) +
         part('legB', 104, 88, c.cut([94, 90, 112, 86, 122, 90, 122, 104, 94, 104], body)) +
         part('legM', 72, 92, c.cut([58, 86, 92, 86, 92, 124, 58, 124], body)) +
-        part('legF', 28, 92, c.cut([8, 86, 44, 86, 44, 120, 8, 120], body)) +
+        // (the front leg starts below the chin, and the belly has the whole edge between the
+        // legs, so neither leaves a corner of the neck behind when the head turns)
+        part(
+          'legF',
+          28,
+          92,
+          c.cut([20.3, 86, 44, 86, 44, 120, 8, 120, 8, 97, 20.3, 97], body),
+          `<ellipse cx="29.6" cy="94" rx="10.2" ry="9" fill="${s.shapes[0].at.fill}"/>` // (its shoulder, under the chin)
+        ) +
         part(
           'belly',
           80,
           90,
-          c.cut([58, 50, 128, 50, 128, 89, 94, 96, 62, 105, 50, 105, 46, 99, 50, 91, 58, 86], body)
+          c.cut([58, 50, 128, 50, 128, 89, 94, 96, 62, 105, 36.5, 105, 34, 84, 50, 80, 58, 80], body)
         ) +
         part(
           'peek',
@@ -375,11 +397,15 @@ const PETS = {
           'head',
           54,
           84,
-          c.cut([0, 38, 64, 38, 64, 90, 58, 97, 52, 105, 40, 105, 40, 99, 0, 97], body),
+          c.cut([0, 38, 64, 38, 64, 90, 58, 95, 48, 98, 40, 98, 0, 97], body),
           part('eyes', 27, 66, eyes),
-          s.shape(3, [2])
+          s.shape(3, [2]),
+          part('wrap', 43, 87, place('scarf')),
+          place('eyes')
         ) +
         part('shell', 84, 92, s.shape(1), s.shape(2)) +
+        // its hat, in front of the shell. (top: moves with the head, unless a move says otherwise)
+        part('top', 54, 84, place('hat')) +
         zeds(20, 34)
       );
     },
@@ -394,22 +420,30 @@ const PETS = {
           'body',
           56,
           116,
+          // (stalks: both together, for when a hat or glasses join them)
           part(
-            'stalkA',
-            25,
+            'stalks',
+            33.5,
             54,
-            c.cut([10, 0, 32.5, 0, 32.5, 60, 10, 60], stalks),
-            part('eyeA', 25, 17, s.shape(5, [1]))
-          ),
-          part(
-            'stalkB',
-            42,
-            54,
-            c.cut([32, 0, 60, 0, 60, 60, 32, 60], stalks),
-            part('eyeB', 43, 17, s.shape(5, [0]))
+            part(
+              'stalkA',
+              25,
+              54,
+              c.cut([10, 0, 32.5, 0, 32.5, 60, 10, 60], stalks),
+              part('eyeA', 25, 17, s.shape(5, [1]))
+            ),
+            part(
+              'stalkB',
+              42,
+              54,
+              c.cut([32, 0, 60, 0, 60, 60, 32, 60], stalks),
+              part('eyeB', 43, 17, s.shape(5, [0]))
+            ),
+            place('eyes', 'hat')
           ),
           s.shape(2),
-          s.shape(4, [0])
+          s.shape(4, [0]),
+          place('scarf')
         ) +
         prop(
           'trail',
@@ -436,7 +470,8 @@ const PETS = {
           64,
           c.cut([0, 0, 128, 0, 128, 62, 0, 62], front),
           part('tongue', 29, 32, s.shape(4)),
-          part('eyes', 46, 18, s.shape(5))
+          part('eyes', 46, 18, s.shape(5)),
+          place('scarf', 'eyes', 'hat')
         ) +
         note('note', 100, 22, '#7fd6ff') +
         zeds(88, 24)
@@ -470,6 +505,7 @@ const PETS = {
           s.shape(11),
           part('eyes', 41, 26, s.shape(12)),
           s.shape(13),
+          place('eyes', 'hat'),
           prop(
             'fire',
             22,
@@ -477,6 +513,7 @@ const PETS = {
             '<path d="M24 38C8 26-10 26-34 38c8 0 11 2 12 4-8 0-13 3-16 7 20 8 46 6 62-7z" fill="#ff7a2a"/><path d="M24 39C10 32-4 32-20 39c6 1 8 2 8 4-3 0-6 1-8 3 14 4 32 3 44-5z" fill="#ffd34d"/><path d="M23 40C14 37 4 37-4 41c8 3 18 3 27 0z" fill="#fff6d0"/>'
           )
         ) +
+        place('scarf') +
         zeds(4, 6)
       );
     },
@@ -495,6 +532,7 @@ const PETS = {
         s.shape(5) +
         s.shape(6) +
         part('eyes', 64, 54, s.shape(7), s.shape(8)) +
+        place('scarf', 'eyes', 'hat') +
         prop(
           'echo',
           64,
@@ -533,8 +571,10 @@ const PETS = {
           part('pupils', 64, 41, s.shape(8)),
           part('lids', 64, 41, lid(48.5) + lid(79.5)).replace('px">', 'px;opacity:0">'),
           part('beak', 64, 44, s.shape(9)),
-          s.shape(10)
+          s.shape(10),
+          place('eyes', 'hat')
         ) +
+        place('scarf') +
         note('note', 112, 6, '#ffd166') +
         zeds(104, 14)
       );
@@ -565,7 +605,10 @@ const PETS = {
         ) +
         s.shape(3, [0]) +
         c.cut(
-          [46, 62, 78, 50, 128, 46, 128, 128, 64, 128, 62, 97, 54, 93, 48, 87, 44, 78, 0, 82, 0, 70],
+          [
+            43, 62, 60, 58, 68.4, 55.6, 73, 55, 80, 52, 128, 46, 128, 128, 64, 128, 62, 97, 54, 93, 48, 87,
+            44.6, 84.8, 41, 76, 41.6, 73,
+          ], // (none of the chin or the ear: they go with the head)
           body
         ) +
         c.cut([62, 60, 128, 60, 128, 128, 62, 128], line) +
@@ -576,13 +619,21 @@ const PETS = {
           part('earB', 50, 50, s.shape(1, [3])),
           part('whiskers', 26, 66, s.shape(1, [0, 1, 2])),
           s.shape(0),
-          part('earA', 66, 54, c.cut([50, 20, 84, 20, 84, 58, 55, 58, 50, 45], body), s.shape(6)),
-          c.cut([0, 38, 47, 38, 53, 52, 60, 57, 76, 57, 70, 72, 46, 80, 0, 80], body),
+          part(
+            'earA',
+            66,
+            54,
+            c.cut([50, 20, 84, 20, 84, 46, 75.4, 52.4, 71.8, 54.8, 68.4, 56, 60, 60, 55, 58, 50, 45], body),
+            s.shape(6)
+          ),
+          c.cut([0, 38, 47, 38, 53, 52, 60, 57, 76, 57, 70, 68, 58, 70, 46, 75.5, 36, 74, 0, 74], body),
           part('eyes', 43, 58, s.shape(8)),
           part('nose', 26, 62, s.shape(9)),
           s.shape(10),
-          part('mouth', 30, 68, s.shape(11))
+          part('mouth', 30, 68, s.shape(11)),
+          place('eyes', 'hat')
         ) +
+        place('scarf') +
         part(
           'cheese',
           20,
@@ -619,8 +670,10 @@ const PETS = {
           s.shape(6),
           s.shape(7),
           s.shape(8),
-          part('eyes', 40, 25, s.shape(9))
+          part('eyes', 40, 25, s.shape(9)),
+          place('eyes', 'hat')
         ) +
+        place('scarf') +
         part('wing', 66, 44, s.shape(11)) +
         note('note', 8, 8, '#ff8fb8') +
         note('note2', -4, 34, '#7fd6ff')

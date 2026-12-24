@@ -11,6 +11,7 @@
 
 import { Pets } from './pets.js';
 import { Motion } from './motion.js';
+import { tr } from './i18n.js';
 
 /** js/pet-show.js, once it's been asked for (a promise). Asked for again if it couldn't be loaded. */
 let kit = null;
@@ -21,6 +22,10 @@ export function petKit() {
   });
   return kit;
 }
+
+let lastWord = ''; // the last word that went on the crossword, for the parrot to say
+/** What a pet has on and knows, for js/pet-show.js: what's saved, and the word to say. */
+export const petLook = (id) => ({ ...Pets.look(id), word: () => lastWord || tr('pets.hello') });
 
 // ---------- on the crossword ----------
 // A pet is this many squares wide: a little over one, or more where there's
@@ -39,7 +44,10 @@ let hopTimer = 0;
 let screen = ''; // the screen that's up
 let run = 0; // counts refreshes: an older one still loading gives way
 
-/** The squares a pet can stand on: { key, r, c, el, top (on the first row), roomy }. */
+/**
+ * The squares a pet can stand on: { key, r, c, el, top (on the first row),
+ * roomy, left and right (is there room beside it there?) }.
+ */
 function spots() {
   const taken = (r, c) => board.cells.has(`${r},${c}`);
   const out = [];
@@ -47,7 +55,9 @@ function spots() {
     const [r, c] = key.split(',').map(Number);
     if (taken(r - 1, c)) continue;
     const roomy = !taken(r - 1, c - 1) && !taken(r - 1, c + 1) && !taken(r - 2, c);
-    out.push({ key, r, c, el: cell.el, top: r === 0, roomy });
+    const left = c > 0 && !taken(r - 1, c - 1);
+    const right = c < board.level.cols - 1 && !taken(r - 1, c + 1);
+    out.push({ key, r, c, el: cell.el, top: r === 0, roomy, left, right });
   }
   return out;
 }
@@ -81,8 +91,15 @@ function stand(it) {
   s.top = `${(el.offsetTop + w * SINK - it.foot * box).toFixed(1)}px`;
 }
 
-/** Turn a pet toward the middle of the crossword. */
-const faceIn = (it) => it.pet.face(it.spot.c < (board.level.cols - 1) / 2);
+/**
+ * Turn a pet to the side where there's room, so what it throws, breathes or
+ * opens in front of it is in nobody's way; with room on both (or neither),
+ * toward the middle of the crossword.
+ */
+const faceIn = (it) => {
+  const { left, right, c } = it.spot;
+  it.pet.face(left === right ? c < (board.level.cols - 1) / 2 : right);
+};
 
 /** Take the pets off the crossword. */
 function clearBoard() {
@@ -103,7 +120,7 @@ function fillBoard({ Pet, petFoot }, ids) {
     const free = list.filter((s) => !onBoard.some((o) => o.spot === s));
     if (!free.length) break;
     const far = free.filter((s) => onBoard.every((o) => apart(o.spot, s) >= APART));
-    const it = { pet: new Pet(id), spot: any(far.length ? far : free), foot: petFoot(id) };
+    const it = { pet: new Pet(id, petLook(id)), spot: any(far.length ? far : free), foot: petFoot(id) };
     onBoard.push(it);
     stand(it);
     faceIn(it);
@@ -153,6 +170,8 @@ function hop(it) {
     }),
     ms
   );
+  // landed: round to the side with room again
+  setTimeout(() => onBoard.includes(it) && it.spot === to && faceIn(it), ms + 300);
 }
 
 // ---------- on the menu ----------
@@ -178,13 +197,21 @@ function fillMenu({ Pet, petPalette }, ids) {
   clearMenu();
   const box = document.getElementById('menu-pets');
   ids.forEach((id, i) => {
-    const pet = new Pet(id);
+    const pet = new Pet(id, petLook(id));
     pet.el.classList.add(`at-${MENU_SPOTS[i]}`);
     pet.face(MENU_SPOTS[i] === 'left');
     pet.el.addEventListener('click', () => pet.pat());
     box.append(pet.el);
     onMenu.push(pet);
   });
+}
+
+/** Puts what each pet has on now on its picture, where that has changed. */
+function dressAll() {
+  for (const pet of [...onMenu, ...onBoard.map((it) => it.pet)]) {
+    const look = petLook(pet.id);
+    if (JSON.stringify(look) !== JSON.stringify(pet.look)) pet.dress(look);
+  }
 }
 
 /** The pets on the screen that's up move; the others hold still, with no timers running. */
@@ -232,6 +259,7 @@ export const PetPlaces = {
       return; // (offline, and never downloaded: no pets this time)
     }
     if (mine !== run) return;
+    // (the pets already there keep their place; they may have other clothes on now)
     if (screen === 'menu') fillMenu(show, ids);
     if (screen === 'play' && board.level) {
       const same =
@@ -239,11 +267,24 @@ export const PetPlaces = {
         onBoard.every((o) => o.spot.el.isConnected && o.pet.palette === show.petPalette());
       if (!same) fillBoard(show, ids);
     }
+    dressAll();
     wake();
   },
 
-  /** A level was won: the pets on the crossword jump for joy. */
-  cheer() {
-    onBoard.forEach(({ pet }, i) => setTimeout(() => pet.play('cheer'), 250 + i * 160));
+  /** A word went on the crossword. */
+  heard(word) {
+    lastWord = word.toUpperCase();
+  },
+
+  /**
+   * A level was won: the pets on the crossword jump for joy, or go for a ride if
+   * they have something to ride. `hearts`: the win gave each of them one (and
+   * perhaps something new to wear).
+   */
+  cheer(hearts) {
+    dressAll();
+    onBoard.forEach(({ pet }, i) =>
+      setTimeout(() => pet.play(pet.look.ride ? 'ride' : 'cheer', hearts), 250 + i * 160)
+    );
   },
 };
