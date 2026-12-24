@@ -141,11 +141,19 @@ export function petPalette() {
 
 const done = {}; // drawings already recoloured: { 'owl/mono': svg }
 
-/** Drawing `id` (its SVG text) in the colours of palette `name`; as it is when there's none. */
+/**
+ * A drawing (its SVG text) in the colours of palette `name`; as it is when
+ * there's none. `id`: what it's called, a pet's name for a pet; with none, the
+ * result isn't kept for the next time.
+ */
 export function recolour(id, svg, name) {
   if (!name) return svg;
-  return (done[`${id}/${name}`] ??= svg.replace(
-    /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,
-    (c) => BY_HAND[name]?.[id]?.[c.toLowerCase()] ?? THEMES[name](toLch(parse(c)))
-  ));
+  const made =
+    done[`${id}/${name}`] ||
+    svg.replace(
+      /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,
+      (c) => BY_HAND[name]?.[id]?.[c.toLowerCase()] ?? THEMES[name](toLch(parse(c)))
+    );
+  if (id) done[`${id}/${name}`] = made;
+  return made;
 }

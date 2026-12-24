@@ -3,9 +3,11 @@
 // The parts (head, wing, tail...) are named groups in js/pet-art.js.
 //
 // A move is { ms, parts }: how long it takes, and for each part a list of
-// steps [when, transform, opacity]. `when` runs from 0 to 1. A step with no
-// opacity leaves it alone. Every move starts and ends at rest, so any move can
-// follow any other.
+// steps [when, transform, opacity, easing]. `when` runs from 0 to 1. A step with
+// no opacity leaves it alone, and one with no easing starts and ends gently
+// (smooth() makes them even). Every move starts and ends at rest, so any move
+// can follow any other. The tricks a pet learns (js/pet-tricks.js) and its rides
+// (js/pet-rides.js) are moves too, made with the helpers here.
 //
 // Each pet has:
 //   fidgets  small, quick things it does every few seconds: a blink, a sniff
@@ -18,14 +20,14 @@
 // nothing, while moving a part means drawing the pet again each frame.
 
 /** A move: its length in milliseconds and what each part does. */
-const move = (ms, parts) => ({ ms, parts });
+export const move = (ms, parts) => ({ ms, parts });
 
 /**
  * Steps for a part that rocks from side to side `times` times between `from`
  * and `to` (0 to 1), by `amount`, starting and ending at rest.
  * `how`: turns an amount into a transform (turning in degrees unless told).
  */
-function rock(times, amount, from = 0, to = 1, how = (v) => `rotate(${v}deg)`) {
+export function rock(times, amount, from = 0, to = 1, how = (v) => `rotate(${v}deg)`) {
   const out = [[0, how(0)]];
   if (from > 0) out.push([from, how(0)]);
   const n = times * 2;
@@ -36,11 +38,12 @@ function rock(times, amount, from = 0, to = 1, how = (v) => `rotate(${v}deg)`) {
 }
 
 /** rock(), sideways, in the picture's units. */
-const shuffleX = (times, amount, from, to) => rock(times, amount, from, to, (v) => `translateX(${v}px)`);
+export const shuffleX = (times, amount, from, to) =>
+  rock(times, amount, from, to, (v) => `translateX(${v}px)`);
 /** rock(), up and down. */
-const bob = (times, amount, from, to) => rock(times, amount, from, to, (v) => `translateY(${v}px)`);
+export const bob = (times, amount, from, to) => rock(times, amount, from, to, (v) => `translateY(${v}px)`);
 /** Holds one pose from `a` to `b`, easing in and out of it over `ease`. */
-const hold = (pose, a, b, ease = 0.08) => [
+export const hold = (pose, a, b, ease = 0.08) => [
   [0, 'none'],
   [a, 'none'],
   [a + ease, pose],
@@ -48,8 +51,22 @@ const hold = (pose, a, b, ease = 0.08) => [
   [b, 'none'],
   [1, 'none'],
 ];
+/** The same steps at an even speed, with no slowing down at each one: for a path made of many. */
+export const smooth = (steps) =>
+  steps.map(([when, transform, opacity]) => [when, transform, opacity, 'linear']);
+/**
+ * Follows a path from `a` to `b` in `n` even steps: fn(u) gives [transform,
+ * opacity] (or only the transform) for u from 0 to 1.
+ */
+export const along = (fn, a = 0, b = 1, n = 12) =>
+  smooth(
+    Array.from({ length: n + 1 }, (_, i) => {
+      const at = fn(i / n);
+      return [a + ((b - a) * i) / n, ...(Array.isArray(at) ? at : [at])];
+    })
+  );
 /** Lifts a foot `h` units, `times` times; `second`: on the other beat, for the other foot. */
-const step = (times, h, second = false) => {
+export const step = (times, h, second = false) => {
   const out = [];
   for (let i = 0; i <= times * 2; i++)
     out.push([
@@ -59,7 +76,7 @@ const step = (times, h, second = false) => {
   return out;
 };
 /** Shuts the eyes from `a` to `b`. */
-const shut = (a, b) => hold('scaleY(.12)', a, b, 0.03);
+export const shut = (a, b) => hold('scaleY(.12)', a, b, 0.03);
 /** A quick blink. */
 const blink = move(260, {
   eyes: [
@@ -69,7 +86,7 @@ const blink = move(260, {
   ],
 });
 /** A prop that floats up from its place and fades: notes, Zs, the heart. */
-const float = (a, b, dx = 6, dy = -26) => [
+export const float = (a, b, dx = 6, dy = -26) => [
   [0, 'scale(.3)', 0],
   [a, 'scale(.3)', 0],
   [a + (b - a) * 0.25, `translate(${dx * 0.3}px,${dy * 0.25}px) scale(1)`, 1],
@@ -87,7 +104,7 @@ const snore = (a, b) => {
   };
 };
 /** One jump, `h` units high, between `a` and `b`, with a squash at each end. */
-const jump = (h, a = 0, b = 1) => {
+export const jump = (h, a = 0, b = 1) => {
   const at = (t) => a + (b - a) * t;
   return [
     ...(a > 0 ? [[0, 'none']] : []),
@@ -100,7 +117,7 @@ const jump = (h, a = 0, b = 1) => {
   ];
 };
 /** Two sets of steps one after the other (the first ends where the second starts). */
-const then = (one, two) => [
+export const then = (one, two) => [
   ...one.filter(([t]) => t < 0.999 || one.length < 2),
   ...two.filter(([t]) => t > 0.001),
 ];
