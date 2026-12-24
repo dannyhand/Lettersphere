@@ -2208,6 +2208,8 @@ function noir(r) {
       roofs,
       gy + 2
     );
+  // (a win's lit windows and headlights go in here, behind the street and the man waiting)
+  h += '<div class="bg-full bc-city"></div>';
   // the lamp's light, and the rain, which only shows where the light is
   const lb = gy + (H - gy) * 0.45;
   const spread = M * (wide ? 0.27 : 0.3);
@@ -2326,7 +2328,7 @@ export const CLASSIC_WINS = {
   stone: { speed: 3, draw: stoneWin },
   graphite: { speed: 7, draw: graphiteWin },
   plum: { speed: 2.5, draw: plumWin },
-  noir: { speed: 1.6, draw: noirWin },
+  noir: { speed: 1.6, draw: noirWin, into: '.bc-city' },
 };
 
 export const CLASSIC_SEEDS = {
