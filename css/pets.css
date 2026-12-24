@@ -72,13 +72,17 @@
 :root.reduce-motion .pet.live .pet-air {
   animation: none;
 }
-/* the themes that are all one ink: so are their pets */
-:root:is([data-theme='mono'], [data-theme='newspaper']) .pet-svg {
-  filter: grayscale(1);
+/* (High contrast, Monochrome, Color-safe, Night Red and Newspaper have a few
+   colours of their own, and their pets are drawn in them: js/pet-colours.js) */
+/* High contrast: a white line round the pet, like the one round the squares, so
+   its black parts show on the black page. The soft light isn't needed then. */
+:root[data-theme='contrast'] .pet-svg {
+  --line: #fff;
+  filter: drop-shadow(1px 0 0 var(--line)) drop-shadow(-1px 0 0 var(--line)) drop-shadow(0 1px 0 var(--line))
+    drop-shadow(0 -1px 0 var(--line));
 }
-/* (dim red light only, for the dark) */
-:root[data-theme='night-red'] .pet-svg {
-  filter: grayscale(1) brightness(0.8) sepia(1) saturate(9) hue-rotate(-45deg) brightness(0.62);
+:root[data-theme='contrast'] .pet-turn::before {
+  display: none;
 }
 
 /* ---------- on the crossword ---------- */
@@ -177,8 +181,9 @@
   padding: 8px 6px;
   font-size: 15px;
 }
-/* (on a card the usual button has the card's own colour: it wouldn't look like one) */
-.pet-tile .btn:not(.btn-primary) {
+/* (on a card the usual button has the card's own colour: it wouldn't look like one.
+   In High contrast it has a white line round it, and this colour is white, like the words.) */
+:root:not([data-theme='contrast']) .pet-tile .btn:not(.btn-primary) {
   background: var(--surface-2);
 }
 /* friendship: a heart and a number, in the corner */
@@ -195,17 +200,22 @@
 .pet-friend svg {
   width: 15px;
   height: 15px;
-  fill: #ff5a7a;
+  fill: var(--heart, #ff5a7a);
   stroke: none;
 }
-/* not found yet: its shadow, pale on a dark theme and dark on a light one */
-:root .pet-tile.lost .pet-svg {
-  filter: brightness(0) invert(1);
-  opacity: 0.2;
+/* (pink isn't one of these themes' colours) */
+:root:is([data-theme='contrast'], [data-theme='night-red'], [data-theme='color-safe']) .pet-friend {
+  --heart: var(--accent-2);
 }
-:root[data-scheme='light'] .pet-tile.lost .pet-svg {
-  filter: brightness(0);
-  opacity: 0.26;
+:root:is([data-theme='mono'], [data-theme='newspaper']) .pet-friend {
+  --heart: var(--accent);
+}
+/* not found yet: its shadow */
+.pet-tile.lost .pet-svg {
+  color: var(--muted);
+  fill: currentColor;
+  filter: none;
+  opacity: 0.36;
 }
 .pet-tile.lost .pet-themes {
   font-size: 12px;

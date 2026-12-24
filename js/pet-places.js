@@ -171,9 +171,10 @@ function clearMenu() {
 }
 
 /** Put the pets that are out on the menu. */
-function fillMenu({ Pet }, ids) {
-  // (the same pets are already there: they carry on)
-  if (onMenu.map((p) => p.id).join() === ids.join()) return;
+function fillMenu({ Pet, petPalette }, ids) {
+  // (the same pets are already there, in the right colours: they carry on)
+  if (onMenu.map((p) => p.id).join() === ids.join() && onMenu.every((p) => p.palette === petPalette()))
+    return;
   clearMenu();
   const box = document.getElementById('menu-pets');
   ids.forEach((id, i) => {
@@ -213,7 +214,7 @@ export const PetPlaces = {
 
   /**
    * Put the right pets in the right places: after a screen or a level came
-   * up, or the player changed who's out. On the crossword, pets already
+   * up, or the player changed who's out or the theme. On the crossword, pets already
    * standing on this level's squares stay where they are.
    */
   async refresh() {
@@ -234,7 +235,8 @@ export const PetPlaces = {
     if (screen === 'menu') fillMenu(show, ids);
     if (screen === 'play' && board.level) {
       const same =
-        onBoard.map((o) => o.pet.id).join() === ids.join() && onBoard.every((o) => o.spot.el.isConnected);
+        onBoard.map((o) => o.pet.id).join() === ids.join() &&
+        onBoard.every((o) => o.spot.el.isConnected && o.pet.palette === show.petPalette());
       if (!same) fillBoard(show, ids);
     }
     wake();

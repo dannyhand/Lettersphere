@@ -8,24 +8,33 @@
 //   pet.stop();       still, with no timers running
 //
 // Where a pet stands is js/pet-places.js's job, and which ones are out js/pets.js's;
-// this file knows nothing about the game. The drawings are js/pet-art.js and the
-// moves js/pet-moves.js.
+// this file knows nothing about the game. The drawings are js/pet-art.js, the
+// moves js/pet-moves.js, and the colours a few themes give them js/pet-colours.js.
 import { ART } from './pet-art.js';
 import { MOVES, SHARED } from './pet-moves.js';
 import { Motion } from './motion.js';
+import { recolour, petPalette } from './pet-colours.js';
+
+export { petPalette }; // (js/pet-places.js: were these made for the theme showing now?)
 
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** Counts the pictures made, so every one has its own ids (see js/pet-art.js). */
 let copies = 0;
 
-/** One pet's picture, a new <svg>. */
-export function petSvg(id) {
+/**
+ * One pet's picture, a new <svg>, in the colours the theme showing gives it.
+ * `shadow`: its shape only, in the text colour of wherever it's put.
+ */
+export function petSvg(id, shadow = false) {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 128 128');
   svg.setAttribute('class', 'pet-svg');
   svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = ART[id].svg.replaceAll('~', `pet${++copies}-`);
+  const art = shadow
+    ? ART[id].svg.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi, 'currentColor')
+    : recolour(id, ART[id].svg, petPalette());
+  svg.innerHTML = art.replaceAll('~', `pet${++copies}-`);
   return svg;
 }
 
@@ -68,6 +77,7 @@ export class Pet {
     this.air = document.createElement('span');
     this.air.className = 'pet-air';
     this.svg = petSvg(id);
+    this.palette = petPalette(); // whose colours it's in
     this.air.append(this.svg);
     this.turn.append(this.air);
     this.el.append(this.turn);

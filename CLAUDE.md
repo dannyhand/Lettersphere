@@ -87,6 +87,8 @@ change, or a new one is added.
 - **The pets' drawings** (`js/pet-art.js`) are made by `tools/pet-art.mjs`:
   change that, not the file. How they move is `js/pet-moves.js`. A pet's part
   must never be seen twice (a paw raised while the same leg still stands).
+- **A new theme with only a few colours** (like High contrast or Night Red)
+  needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **New saved progress** (a localStorage key, through `Store` in
   `js/storage.js`) usually belongs in `BACKUP_KEYS` in `js/progress.js`, so
   backups and cloud saves carry it. "Reset everything" keeps only settings,

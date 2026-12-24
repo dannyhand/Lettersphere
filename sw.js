@@ -89,6 +89,7 @@ const SHELL = [
     'ranks',
     'pets',
     'pet-art',
+    'pet-colours',
     'pet-moves',
     'pet-show',
     'pet-places',

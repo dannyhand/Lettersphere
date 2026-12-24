@@ -377,8 +377,10 @@ node pet-art.mjs
 It prints each pet's size and its parts. To add a pet: an entry in `PETS` in the
 script (its top comment says how), then its moves in `js/pet-moves.js`, its
 themes in `js/pets.js` and its words in `js/i18n/` (`pet.<id>`,
-`pet.<id>.home`). Then run Prettier on `js/pet-art.js`. The emoji are under the
-Apache License 2.0: keep `js/pet-art-LICENSE.txt` with them.
+`pet.<id>.home`). Then run Prettier on `js/pet-art.js`, and look at the pet in
+High contrast, Monochrome, Color-safe, Night Red and Newspaper, which have
+colours of their own for it (`js/pet-colours.js`). The emoji are under the Apache
+License 2.0: keep `js/pet-art-LICENSE.txt` with them.
 
 ---
 

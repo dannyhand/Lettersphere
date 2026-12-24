@@ -176,6 +176,10 @@ goes away.
     game's name. Each breathes, blinks and fidgets, and has 4 tricks played in a
     shuffled order; a tap gets a trick and a heart, and a win gets two jumps.
     With Reduce motion they hold still.
+  - In the themes with only a few colours, pets wear those (`js/pet-colours.js`):
+    black, yellow and white with a white outline in High contrast, greys in
+    Monochrome and Newspaper, blue, orange and grey in Color-safe, dim reds in
+    Night Red.
   - Pets page (from the menu): every pet, the ones not found yet as shadows with
     the themes they live in; "Take along" chooses who's out.
   - Kept through Reset, in backups and cloud saves; an older save never loses

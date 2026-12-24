@@ -14,6 +14,7 @@
 // This file is the rules and the saved record. Who does what else:
 //   js/pet-art.js     the drawings (made by tools/pet-art.mjs)
 //   js/pet-moves.js   how each one moves
+//   js/pet-colours.js their colours on the themes that have only a few
 //   js/pet-show.js    one pet on the page: its picture and its timers
 //   js/pet-places.js  where they stand, on the crossword and the menu
 //   js/pet-page.js    the Pets page and the card for a new one

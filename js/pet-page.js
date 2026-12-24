@@ -61,7 +61,7 @@ export async function renderPets(page) {
       showing.push(pet);
       if (out.includes(id)) pet.start();
     } else {
-      stage.append(petSvg(id));
+      stage.append(petSvg(id, true));
     }
     tile.querySelector('b').textContent = has ? Pets.name(id) : '?';
     tile.querySelector('.pet-home').textContent = tr('pets.home', { home: Pets.home(id) });
