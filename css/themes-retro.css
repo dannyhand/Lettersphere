@@ -329,11 +329,6 @@
     var(--rt-wheel) center / 100% 100% no-repeat;
   box-shadow: 0 0 26px 2px color-mix(in srgb, var(--accent) 65%, transparent);
 }
-/* (the line without the perk's glow: a blur redrawn at every move of the finger
-   slows a phone down, and on the stone it hardly shows) */
-:root:is([data-theme='castle'], [data-theme='treasure']) body.neon-everywhere .wheel svg.lines polyline {
-  filter: none;
-}
 
 /* ---------- on the picture ---------- */
 /* text straight on it: a firm dark edge */
