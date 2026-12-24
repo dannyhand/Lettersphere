@@ -456,10 +456,16 @@ export const clothes = (id, look = {}) =>
     ['hat', 'eyes', 'scarf'].map((kind) => [kind, look[kind] ? worn(kind, look[kind], id) : ''])
   );
 
-// How much of the drawing each kind needs, by itself.
-const VIEWS = { hat: '-33 -43 66 54', eyes: '-23 -15 46 34', scarf: '-26 -10 52 48' };
+// How much of the drawing each kind needs, by itself (and two that aren't like the rest).
+const VIEWS = {
+  hat: '-32 -40 64 52',
+  eyes: '-21 -15 42 30',
+  scarf: '-25 -9 50 46',
+  'eyes mouse': '-9 -12 46 49',
+  'eyes parrot': '-15 -15 46 30',
+};
 /** One thing by itself: { view (its viewBox), svg (what goes in it) }. */
 export const item = (kind, from) => ({
-  view: VIEWS[kind],
+  view: VIEWS[`${kind} ${from}`] || VIEWS[kind],
   svg: kind === 'eyes' ? GLASSES[from]([9.6, 0, -9.6, 0, 6.8, 1]) : (kind === 'hat' ? HATS : SCARVES)[from],
 });

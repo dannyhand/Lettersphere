@@ -44,7 +44,10 @@ let hopTimer = 0;
 let screen = ''; // the screen that's up
 let run = 0; // counts refreshes: an older one still loading gives way
 
-/** The squares a pet can stand on: { key, r, c, el, top (on the first row), roomy }. */
+/**
+ * The squares a pet can stand on: { key, r, c, el, top (on the first row),
+ * roomy, left and right (is there room beside it there?) }.
+ */
 function spots() {
   const taken = (r, c) => board.cells.has(`${r},${c}`);
   const out = [];
@@ -52,7 +55,9 @@ function spots() {
     const [r, c] = key.split(',').map(Number);
     if (taken(r - 1, c)) continue;
     const roomy = !taken(r - 1, c - 1) && !taken(r - 1, c + 1) && !taken(r - 2, c);
-    out.push({ key, r, c, el: cell.el, top: r === 0, roomy });
+    const left = c > 0 && !taken(r - 1, c - 1);
+    const right = c < board.level.cols - 1 && !taken(r - 1, c + 1);
+    out.push({ key, r, c, el: cell.el, top: r === 0, roomy, left, right });
   }
   return out;
 }
@@ -86,8 +91,15 @@ function stand(it) {
   s.top = `${(el.offsetTop + w * SINK - it.foot * box).toFixed(1)}px`;
 }
 
-/** Turn a pet toward the middle of the crossword. */
-const faceIn = (it) => it.pet.face(it.spot.c < (board.level.cols - 1) / 2);
+/**
+ * Turn a pet to the side where there's room, so what it throws, breathes or
+ * opens in front of it is in nobody's way; with room on both (or neither),
+ * toward the middle of the crossword.
+ */
+const faceIn = (it) => {
+  const { left, right, c } = it.spot;
+  it.pet.face(left === right ? c < (board.level.cols - 1) / 2 : right);
+};
 
 /** Take the pets off the crossword. */
 function clearBoard() {
@@ -158,6 +170,8 @@ function hop(it) {
     }),
     ms
   );
+  // landed: round to the side with room again
+  setTimeout(() => onBoard.includes(it) && it.spot === to && faceIn(it), ms + 300);
 }
 
 // ---------- on the menu ----------

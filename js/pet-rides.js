@@ -124,6 +124,15 @@ const rolling = [
 const WAVE_SHAPE =
   'M-6 127C0 116 16 114 26 119 38 125 50 117 62 120 76 124 90 116 104 120 118 124 130 117 135 124 139 131 128 135 116 135H12C-2 135-10 133-6 127Z';
 
+/** The cloud's round tops: x, y and radius. */
+const PUFFS = [
+  [18, 120, 13],
+  [42, 119, 16],
+  [70, 121, 17],
+  [98, 118, 16],
+  [118, 123, 9.6],
+];
+
 const RIDES = {
   // a surfboard, and the wave it rides
   octopus: {
@@ -334,17 +343,21 @@ const RIDES = {
       'puffA',
       64,
       116,
-      dot(28, 112, 15, '#dfe9f7') + dot(96, 110, 17, '#dfe9f7') + dot(62, 108, 18, '#dfe9f7')
+      dot(28, 112, 16, '#b4c6e2') +
+        dot(96, 110, 18, '#b4c6e2') +
+        dot(62, 108, 19, '#b4c6e2') +
+        dot(28, 112, 15, '#dfe9f7') +
+        dot(96, 110, 17, '#dfe9f7') +
+        dot(62, 108, 18, '#dfe9f7')
     ),
     front: part(
       'puffB',
       64,
       124,
-      dot(18, 120, 13, '#ffffff') +
-        dot(42, 119, 16, '#ffffff') +
-        dot(70, 121, 17, '#ffffff') +
-        dot(98, 118, 16, '#ffffff') +
-        dot(118, 123, 9.6, '#ffffff') +
+      // (a faint edge first, all the way round: white on a light theme)
+      PUFFS.map(([x, y, r]) => dot(x, y, r + 1.4, '#b4c6e2')).join('') +
+        box(13, 118, 108, 16.4, 8, '#b4c6e2') +
+        PUFFS.map(([x, y, r]) => dot(x, y, r, '#ffffff')).join('') +
         box(14, 118, 106, 15, 7.5, '#ffffff') +
         shape('M10 126C40 132 90 132 124 126 122 133 118 133 112 133.4H22C14 133.4 10 131 10 126Z', '#c9d8ee')
     ),
@@ -513,6 +526,7 @@ export function rideMove(id, foot, ride) {
   const r = RIDES[ride];
   const low = foot - r.base; // (so the ride, not the pet, stands on the square)
   const pose = seated(FEET[id], foot, r.seat + low);
+  /** A moment of the ride itself (0 to 1) as one of the whole move. */
   const on = (when) => ON + (OFF - ON) * when;
   const pet = [
     [0, 'none'],
@@ -561,8 +575,17 @@ export function rideMove(id, foot, ride) {
   };
 }
 
+// How much of the drawing each ride needs by itself, where it isn't the usual.
+const VIEWS = {
+  octopus: '-8 74 146 66',
+  hedgehog: '-2 62 124 72',
+  snail: '-8 84 150 58',
+  mouse: '-8 76 160 60',
+  parrot: '-10 36 148 104',
+  dragon: '2 86 128 52',
+};
 /** A ride by itself: { view (its viewBox), svg (what goes in it) }. */
 export const rideItem = (ride) => ({
-  view: ['octopus', 'parrot', 'rabbit', 'hedgehog'].includes(ride) ? '-10 36 148 104' : '-16 66 160 74',
+  view: VIEWS[ride] || '-14 84 156 54',
   svg: RIDES[ride].back + RIDES[ride].front,
 });

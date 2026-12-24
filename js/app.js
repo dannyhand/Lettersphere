@@ -30,7 +30,8 @@
 //   achievements.js  events.js (holiday popups)  boosts.js (event boosts)
 //   leaderboard.js, cloud.js  talk to api/leaderboard.php and api/cloud.php
 //   ranks.js, sky.js  Star Ranks and the Your Sky page
-//   pets.js        the pets' rules; pet-places.js, pet-page.js  where they show
+//   pets.js        the pets' rules; pet-places.js, pet-page.js  where they show;
+//                  pet-*.js  their drawings, clothes, tricks and rides
 //   native.js      the Android app (Capacitor); no-ops in a browser
 //   storage.js     localStorage, every key prefixed "lettersphere:"
 //   config.js      the numbers that tune the game (stars, prices, tokens...)
@@ -381,6 +382,7 @@ const game = new Game({
     showShopButton();
     PetPlaces.cheer(prevBest === null || entry.stars > prevBest);
   },
+  // (a word went on the crossword: the parrot may say it)
   onFound: (word) => PetPlaces.heard(word),
   // (a level put up: if "More free hints" is showing, it's put up afresh)
   onLevelChange: (level) => {

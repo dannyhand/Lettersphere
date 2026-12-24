@@ -91,7 +91,10 @@ change, or a new one is added.
 - **A new theme** also needs a home for the pets: add it to the list it suits in
   `PETS` in `js/pets.js`. Without one, any pet can turn up there.
 - **The pets' drawings** (`js/pet-art.js`) are made by `tools/pet-art.mjs`:
-  change that, not the file. How they move is `js/pet-moves.js`. A pet's part
+  change that, not the file. How they move is `js/pet-moves.js`; the tricks they
+  learn are `js/pet-tricks.js`, what they wear `js/pet-wear.js` and what they ride
+  `js/pet-rides.js` (all drawn by hand, in code). Clothes go in the empty places
+  the drawings have for them, so they move along by themselves. A pet's part
   must never be seen twice (a paw raised while the same leg still stands).
 - **Castle and Treasure** work differently from the other themes: a 3D scene
   (`js/retro-scenes.js`) painted in the worker and played on one small canvas

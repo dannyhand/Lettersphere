@@ -179,8 +179,10 @@ const scallop = (colour, dark) =>
 
 /** A row of an igloo's blocks between heights `low` and `high` above the ground, on a round roof `r` high. */
 const iceRow = (r, low, high, blocks, shift) => {
+  /** Half the igloo's width, `h` above the ground. */
   const half = (h) => Math.sqrt(Math.max(0, r * r - h * h));
   const [a, b] = [half(low), half(high)];
+  /** That height, counted down the picture. */
   const y = (h) => 122 - h;
   const joints = Array.from({ length: blocks - 1 }, (_, i) => {
     const f = ((i + 1 + shift) / blocks) * 2 - 1;
@@ -906,6 +908,7 @@ export const TRICKS = {
         };
       })(),
       props: () => {
+        /** The whole rope, hanging down. */
         const rope = (name) =>
           prop(
             name,
@@ -1441,7 +1444,7 @@ export const TRICKS = {
       props: () => [
         [
           'under',
-          '<defs><clipPath id="~rb"><path d="M-60-60H190V119.4H-60Z"/></clipPath></defs><g clip-path="url(#~rb)">' +
+          '<defs><clipPath id="~rb"><path d="M-60-60H190V118.6H-60Z"/></clipPath></defs><g clip-path="url(#~rb)">' +
             prop(
               'bow',
               64,
@@ -1539,7 +1542,8 @@ export const TRICKS = {
         ],
       },
       props: () => {
-        const window = (x, y) =>
+        /** A window with its middle at (x, y), and the light that comes on in it. */
+        const pane = (x, y) =>
           prop(
             'win',
             x,
@@ -1561,8 +1565,8 @@ export const TRICKS = {
           ],
           [
             'shell',
-            window(56, 50) +
-              window(101, 50) +
+            pane(56, 50) +
+              pane(101, 50) +
               `<defs><clipPath id="~hs"><path d="M66 100V80A13 13 0 0 1 92 80V100Z"/></clipPath></defs>` +
               prop(
                 'porch',
@@ -1990,6 +1994,7 @@ export const TRICKS = {
         };
       })(),
       props: () => {
+        /** One burst, in two colours. */
         const bang = (name, x, y, one, two) =>
           prop(
             name,
@@ -2046,6 +2051,7 @@ export const TRICKS = {
         h3: float(0.56, 0.94, 0, -46),
       },
       props: () => {
+        /** A heart to float up. */
         const heart = (name, x, y, r) =>
           prop(
             name,
@@ -2464,6 +2470,7 @@ export const TRICKS = {
         head: rock(1, 5, 0.7, 0.92),
       },
       props: () => {
+        /** A star's place, for a path. */
         const at = ([x, y]) => `${x} ${y}`;
         return [
           [
@@ -2806,10 +2813,11 @@ export const TRICKS = {
         eyes: shut(0.64, 0.78),
       },
       props: (word) => {
-        // the bubble grows with the word, away from the parrot; a long word gets smaller letters
-        const size = Math.min(25, 200 / Math.max(1, word.length));
-        const w = Math.max(44, word.length * size * 0.74 + 22);
-        const right = 50;
+        // the bubble grows with the word; a long word gets smaller letters
+        const size = Math.min(34, 250 / Math.max(1, word.length));
+        const w = Math.max(56, word.length * size * 0.74 + 24);
+        const right = 14 + w * 0.46;
+        const left = right - w;
         const mid = right - w / 2;
         return [
           [
@@ -2819,11 +2827,11 @@ export const TRICKS = {
               14,
               22,
               shape(
-                `M${n2(right - 14)}-40H${n2(right - w + 14)}a14 14 0 0 0-14 14v8a14 14 0 0 0 14 14H${n2(Math.max(right - w + 15, 0))}L14 14 20-4H${n2(right - 14)}a14 14 0 0 0 14-14v-8a14 14 0 0 0-14-14Z`,
+                `M${n2(right - 15)}-50H${n2(left + 15)}a15 15 0 0 0-15 15v14a15 15 0 0 0 15 15H4L14 14 22-6H${n2(right - 15)}a15 15 0 0 0 15-15v-14a15 15 0 0 0-15-15Z`,
                 '#ffffff',
-                'stroke="#24304a" stroke-width="2.4" stroke-linejoin="round"'
+                'stroke="#24304a" stroke-width="2.6" stroke-linejoin="round"'
               ) +
-                `<g class="same-way" style="transform-origin:${n2(mid)}px -22px"><text x="${n2(mid)}" y="${n2(-22 + size * 0.36)}" font-size="${n2(size)}" font-weight="800" text-anchor="middle" fill="#24304a">${word}</text></g>`
+                `<g class="same-way" style="transform-origin:${n2(mid)}px -28px"><text x="${n2(mid)}" y="${n2(-28 + size * 0.36)}" font-size="${n2(size)}" font-weight="800" text-anchor="middle" fill="#24304a">${word}</text></g>`
             ),
           ],
         ];
@@ -2909,6 +2917,7 @@ export const TRICKS = {
         eyes: shut(0.56, 0.7),
       },
       props: () => {
+        /** A gold coin, or a gem of colour `gem`. */
         const coin = (name, gem) =>
           prop(
             name,

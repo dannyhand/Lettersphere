@@ -171,28 +171,44 @@ goes away.
   (garden), turtle (pond), snail (rain), snake (desert), dragon (fire), bat
   (caves), owl (night), mouse (town), parrot (bright lights). A win can find the
   pet of the theme showing; in High contrast, Monochrome, Color-safe and Night
-  Red, any of them. Company only: no hints, rockets, points or stars.
+  Red, any of them. Company only: no hints, rockets, points or stars, and
+  nothing about them can be bought.
   - Chance by the win's stars: 3% (under 7), 5% (7–9), 7% (10–11), 10% (12),
     and 5% more of that for each Star Rank (16.5% at the top). After 24 wins in
     a row with none, the next always finds one. A replay counts if it beats the
     player's best stars; if not it has a 0.5% chance with 7 stars or more, else
     none, and isn't counted.
   - A new pet gets a card (over the win card, or on the menu) and comes along if
-    there's room; one found again gains friendship (a number with a heart).
+    there's room.
+  - Hearts: every counted win gives 1 to each pet that's out, and a pet found
+    again gets 5. Friendship from before hearts counts as 5 for each time found
+    again. What a pet earns: its hat at 5, a trick at 15, its glasses at 30, a
+    trick at 45, its scarf at 60, its best trick at 85 and a special item to ride
+    at 100 (`CONFIG.PET_REWARDS`). It puts a new thing straight on if it has
+    nothing of that kind, the win card shows it, and a dot on the menu's Pets
+    button and "New" on the pages lead to it.
+  - Hats, glasses, scarves and special items (12 of each: `js/pet-wear.js`,
+    `js/pet-rides.js`) can be used by every pet once one has earned them. The 36
+    tricks (`js/pet-tricks.js`) are each pet's own: the parrot says the last word
+    found, the snake spells WOW, the penguin builds an igloo...
+  - Each pet's page (tap it on the Pets page): the pet, its hearts and the way to
+    the next thing, everything to wear and ride (shadows for what isn't earned
+    yet, saying who earns it), and its tricks to see again.
   - One is out at a time, three with the Second Pet and Third Pet perks. In a
     puzzle they stand on letter squares with nothing above them, never over a
     letter, and hop to others now and then; on the menu they stand on the
-    game's name. Each breathes, blinks and fidgets, and has 4 tricks played in a
-    shuffled order; a tap gets a trick and a heart, and a win gets two jumps.
+    game's name. Each breathes, blinks and fidgets, and has 4 tricks from the
+    start, played in a shuffled order with the ones it learns and its ride; a tap
+    gets a trick and a heart, and a win gets a ride, or two jumps.
     With Reduce motion they hold still.
   - In the themes with only a few colours, pets wear those (`js/pet-colours.js`):
     black, yellow and white with a white outline in High contrast, greys in
     Monochrome and Newspaper, blue, orange and grey in Color-safe, dim reds in
     Night Red.
-  - Pets page (from the menu): every pet, the ones not found yet as shadows with
-    the themes they live in; "Take along" chooses who's out.
+  - Pets page (from the menu): every pet with its hearts, the ones not found yet
+    as shadows with the themes they live in; "Take along" chooses who's out.
   - Kept through Reset, in backups and cloud saves; an older save never loses
-    one. The drawings are Google's Noto Emoji, taken apart to move
+    one, or its hearts. The drawings are Google's Noto Emoji, taken apart to move
     (`tools/pet-art.mjs`), loaded only once a pet is shown.
 - Scores played offline are sent once back online, dated when they were played
   (`js/leaderboard.js`).
@@ -339,5 +355,3 @@ goes away.
 - One more theme Danny liked the idea of: Balloons (light).
 - 12 rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
   crocodile, duck, camel, phoenix, spider, alien, black cat, peacock).
-- Things friendship with a pet could earn, all cosmetic: hats, sunglasses,
-  colours, more tricks.

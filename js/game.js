@@ -843,7 +843,7 @@ export class Game {
     this.board.showWord(wi, animate);
     const w = this.words[wi];
     Found.add(w);
-    this.ui.onFound?.(w); // (the parrot may say it)
+    this.ui.onFound?.(w);
     Stats.bump('wordsFound');
     const bulb = this.bulbs.find((b) => b.wi === wi);
     if (bulb) this.collectBulb(bulb, byHint);

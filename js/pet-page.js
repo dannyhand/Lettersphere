@@ -162,7 +162,7 @@ function heartsLine(id) {
   const hearts = countOf('pets.hearts', n);
   const i = REWARDS.findIndex(([at]) => n < at);
   if (i < 0) return tr('pets.heartsAll', { hearts });
-  const what = tr(isBest(i) ? 'pets.next.trickBest' : `pets.next.${REWARDS[i][1]}`);
+  const what = isBest(i) ? tr('pets.next.trickBest') : tr(`pets.next.${REWARDS[i][1]}`);
   return tr('pets.heartsNext', { hearts, n: num(REWARDS[i][0] - n), what });
 }
 
@@ -240,6 +240,7 @@ function closet(id, pet, itemSvg, fresh) {
   line.setAttribute('aria-live', 'polite');
   const about = make('p', 'pet-line muted');
   card.append(kinds, things, line, about);
+  /** The hearts a thing of this kind takes. */
   const hearts = (kind) => REWARDS.find(([, what]) => what === kind)[0];
   /** Is this pet's own thing of this kind new to the player? */
   const isNew = (kind) => fresh.includes(hearts(kind));
@@ -257,6 +258,7 @@ function closet(id, pet, itemSvg, fresh) {
   const show = (kind) => {
     for (const b of kinds.children) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
     about.textContent = tr(kind === 'ride' ? 'pets.rideWhen' : 'pets.shared');
+    /** Can this pet's one be used yet? */
     const earned = (from) => Pets.earned(kind, from);
     // nothing, then its own, then the others' that can be used, then the rest
     const others = Object.keys(PETS).filter((p) => p !== id);

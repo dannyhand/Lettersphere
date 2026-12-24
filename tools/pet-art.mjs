@@ -400,7 +400,8 @@ const PETS = {
           c.cut([0, 38, 64, 38, 64, 90, 58, 95, 48, 98, 40, 98, 0, 97], body),
           part('eyes', 27, 66, eyes),
           s.shape(3, [2]),
-          place('scarf', 'eyes')
+          part('wrap', 43, 87, place('scarf')),
+          place('eyes')
         ) +
         part('shell', 84, 92, s.shape(1), s.shape(2)) +
         // its hat, in front of the shell. (top: moves with the head, unless a move says otherwise)

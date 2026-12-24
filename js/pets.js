@@ -139,14 +139,21 @@ const needed = (kind) => CONFIG.PET_REWARDS.find(([, what]) => what === kind)[0]
 function tidy(raw) {
   const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const have = {};
+  const gifts = Array.isArray(s.gifts) ? s.gifts.filter((g) => typeof g === 'string') : [];
   for (const id of Object.keys(PETS)) {
     const p = s.have?.[id];
     if (!p || typeof p !== 'object') continue;
     const at = typeof p.at === 'string' && !Number.isNaN(Date.parse(p.at)) ? p.at : new Date().toISOString();
-    // (saved before there were hearts: each time it was found again counts as it would now)
-    const hearts =
-      p.hearts === undefined ? Math.max(0, whole(p.friend) - 1) * CONFIG.PET_AGAIN_HEARTS : whole(p.hearts);
-    have[id] = { at, hearts, wear: p.wear };
+    if (p.hearts !== undefined) {
+      have[id] = { at, hearts: whole(p.hearts), wear: p.wear };
+      continue;
+    }
+    // Saved before there were hearts: each time it was found again counts as it
+    // would now, and it has on what it earned with that.
+    const hearts = Math.max(0, whole(p.friend) - 1) * CONFIG.PET_AGAIN_HEARTS;
+    const got = CONFIG.PET_REWARDS.filter(([n]) => hearts >= n);
+    have[id] = { at, hearts, wear: Object.fromEntries(got.map(([, kind]) => [kind, id])) };
+    gifts.push(...got.map(([n]) => `${id}:${n}`));
   }
   // what each has on: only things that some pet has earned
   for (const pet of Object.values(have)) {
@@ -158,7 +165,6 @@ function tidy(raw) {
     }
     pet.wear = wear;
   }
-  const gifts = Array.isArray(s.gifts) ? s.gifts.filter((g) => typeof g === 'string') : [];
   return {
     have,
     out: known(s.out).filter((id) => have[id]),
@@ -366,7 +372,8 @@ export const Pets = {
       have[id] = {
         at: both.map((p) => p.at).sort()[0],
         hearts: Math.max(...both.map((p) => p.hearts)),
-        wear: (o.have[id] || s.have[id]).wear,
+        // (a save from before there were hearts has no say in the clothes)
+        wear: (s.have[id] && other?.have?.[id]?.hearts === undefined ? s : o).have[id].wear,
       };
     }
     return {

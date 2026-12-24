@@ -264,9 +264,11 @@
 /* (pink isn't one of these themes' colours) */
 :root:is([data-theme='contrast'], [data-theme='night-red'], [data-theme='color-safe']) {
   --heart: var(--accent-2);
+  --star: var(--accent-2);
 }
 :root:is([data-theme='mono'], [data-theme='newspaper']) {
   --heart: var(--accent);
+  --star: var(--muted);
 }
 /* not found yet: its shadow */
 .pet-tile.lost .pet-svg {
@@ -418,8 +420,24 @@
   padding: 4px;
 }
 .pet-thing .pet-svg {
+  position: relative;
   width: 86%;
   height: 86%;
+}
+/* the same soft light the pets have, so black glasses show on a dark theme */
+.pet-thing:not(.none, .lost)::before,
+.pet-steps :is(.got, .next) i:has(.pet-svg) {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--text) 34%, transparent),
+    color-mix(in srgb, var(--text) 12%, transparent) 75%,
+    transparent
+  );
+}
+.pet-thing:not(.none, .lost)::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
 }
 .pet-thing.none svg {
   width: 26px;
@@ -432,6 +450,22 @@
   fill: currentColor;
   filter: none;
   opacity: 0.2;
+}
+/* High contrast: its second card colour is white, which would hide the pictures.
+   Black with a white line round, like its cards. */
+:root[data-theme='contrast'] :is(.pet-thing, .pet-steps i, .pet-trick, .win-pet, .pet-star circle, .pet-bar) {
+  background: var(--surface);
+  fill: var(--surface);
+}
+:root[data-theme='contrast'] :is(.pet-thing, .pet-steps i, .pet-trick, .win-pet, .pet-bar) {
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+:root[data-theme='contrast'] .pet-thing[aria-pressed='true'],
+:root[data-theme='contrast'] .pet-steps .got i {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+:root[data-theme='contrast'] .pet-thing.lost .pet-svg {
+  opacity: 0.4;
 }
 /* tricks to see again */
 .pet-trick-row {
@@ -479,11 +513,13 @@
 }
 /* on its side (and on short, wide windows): the pet on the left, the rest beside it */
 @media (min-aspect-ratio: 6/5) and (max-height: 600px) {
-  .screen > #pet-page {
+  .screen[data-screen='pet'] > :is(.topbar, .page) {
+    max-width: 760px;
+  }
+  #pet-page {
     display: grid;
     grid-template-columns: minmax(150px, 32%) 1fr;
     align-items: start;
-    max-width: 760px;
   }
   #pet-page > * {
     grid-column: 2;
@@ -504,8 +540,12 @@
     padding-left: 12px;
     padding-right: 12px;
   }
+  /* (two rows, the word beside the picture: four in a row leave no room for "Bufandas") */
+  .pet-kinds {
+    grid-template-columns: 1fr 1fr;
+  }
   .pet-kind {
-    font-size: 11px;
+    flex-direction: row;
   }
 }
 
@@ -576,6 +616,29 @@
 }
 :root.reduce-motion .win-pet {
   animation: none;
+}
+/* on its side: small, and side by side, so "Next level" stays in sight */
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) {
+  .win-pets {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .win-pet {
+    gap: 8px;
+    padding: 3px 8px;
+  }
+  .win-pet-art {
+    width: 34px;
+    height: 34px;
+    margin-top: 5px;
+  }
+  .win-pet-text b {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  .win-pet-text small {
+    font-size: 12px;
+  }
 }
 
 /* ---------- the card for a new pet ---------- */

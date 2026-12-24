@@ -50,8 +50,9 @@ function emptySvg(view) {
 export function petSvg(id, shadow = false) {
   const svg = emptySvg('0 0 128 128');
   const art = shadow ? inShadow(ART[id].svg).replaceAll('~', `pet${++copies}-`) : ready(id, ART[id].svg);
-  // (trip: the pet and what it's riding, which go together. land: what a trick can sink into the ground)
-  svg.innerHTML = `<g class="p-trip" style="transform-origin:64px ${ART[id].foot}px"><g class="land">${art}</g></g>`;
+  // (land: what a trick can sink into the ground, with everything else over it)
+  svg.innerHTML = `<g class="land">${art}</g>`;
+  svg.style.transformOrigin = `50% ${petFoot(id) * 100}%`;
   return svg;
 }
 /** Every colour of a drawing turned into the text's: only its shape is left. */
@@ -83,6 +84,10 @@ export const tricksOf = (id) => [...Object.keys(MOVES[id].acts), ...TRICKS[id].m
 /** How far down its square a pet's feet are, from 0 to 1. */
 export const petFoot = (id) => ART[id].foot / 128;
 
+/** A transform in the drawing's units (128 across), for the picture itself, whatever its size. */
+const inPercent = (transform) =>
+  transform.replace(/(-?[\d.]+)px/g, (_, v) => `${Math.round((v / 1.28) * 100) / 100}%`);
+
 /**
  * Starts a move on a picture; returns its animations (one for each part).
  * A part the pet doesn't have is left out, so shared moves suit every pet.
@@ -101,10 +106,13 @@ export function animateMove(svg, move) {
   for (const [part, steps] of Object.entries(parts)) {
     const frames = steps.map(([offset, transform, opacity, easing = 'ease-in-out']) => ({
       offset,
-      transform,
+      transform: part === 'trip' ? inPercent(transform) : transform,
       easing,
       ...(opacity === undefined ? null : { opacity }),
     }));
+    // trip: the whole picture goes along, the pet and what it's riding. As an
+    // ordinary element the browser can move it without drawing it again.
+    if (part === 'trip') out.push(svg.animate(frames, { duration: move.ms }));
     // (a part can be in two pieces with another between them, like the penguin's head)
     for (const el of svg.querySelectorAll(`.p-${part}`)) out.push(el.animate(frames, { duration: move.ms }));
   }
@@ -118,8 +126,7 @@ export function animateMove(svg, move) {
  * it; or a part's name ('head'), going with that.
  */
 function addProps(svg, { key, props, ground }) {
-  const trip = svg.querySelector('.p-trip');
-  const land = trip.querySelector('.land');
+  const land = svg.querySelector('.land');
   const all = svg.querySelector('.p-all');
   // `ground`: below this height the pet is out of sight, down a hole or in a hat
   land.style.clipPath = ground ? `path('M-200-300H330V${ground}H-200Z')` : '';
@@ -128,7 +135,7 @@ function addProps(svg, { key, props, ground }) {
     .map(([where, art], i) => {
       const g = document.createElementNS(SVG, 'g');
       g.innerHTML = ready(key && `${key}/${i}`, art);
-      if (where === 'over') trip.append(g);
+      if (where === 'over') svg.append(g);
       else if (where === 'under') land.prepend(g);
       else if (where === 'back') all.prepend(g);
       else (where === 'front' ? all : svg.querySelector(`.p-${where}`)).append(g);

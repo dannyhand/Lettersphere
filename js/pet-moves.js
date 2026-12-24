@@ -429,6 +429,15 @@ export const MOVES = {
           [0.92, 'translate(-2px,-1px) scale(1.04)'],
           [1, 'none'],
         ],
+        // (its hat waits on top of the shell, and its scarf goes in with it)
+        top: hold('translate(38px,-27px)', 0.02, 0.96, 0.11),
+        wrap: [
+          [0, 'none', 1],
+          [0.1, 'scale(.3)', 0],
+          [0.82, 'scale(.3)', 0],
+          [0.93, 'none', 1],
+          [1, 'none', 1],
+        ],
         tail: hold('translate(-24px,4px) scale(.3)', 0.02, 0.9, 0.1),
         legF: hold('translate(42px,-22px) scale(.5,.3)', 0.02, 0.88, 0.1),
         legM: hold('translate(6px,-22px) scale(.6,.3)', 0.02, 0.88, 0.1),
