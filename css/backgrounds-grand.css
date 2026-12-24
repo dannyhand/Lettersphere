@@ -175,7 +175,7 @@
 }
 
 /* ---------- Storm ---------- */
-/* a bolt: two quick flashes, then it fades (far slower than anything that could hurt someone) */
+/* a bolt: one flash that wavers a little, then fades */
 .bd-bolt,
 .bd-cloudlight {
   opacity: 0;
@@ -190,10 +190,10 @@
     opacity: 1;
   }
   3% {
-    opacity: 0.45;
+    opacity: 0.78;
   }
   4.6% {
-    opacity: 1;
+    opacity: 0.95;
   }
   9% {
     opacity: 0.8;

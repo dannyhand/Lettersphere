@@ -1052,9 +1052,10 @@ function stormWin(r, W, H) {
   const M = Math.min(W, H);
   const { base, hy } = layout.storm;
   let h = '';
-  // (never more than three flashes in a second: fast flashing can harm people with epilepsy)
-  [0.2, 0.62, 0.38, 0.84, 0.5, 0.12, 0.72].forEach((x, i) => {
-    const t = { '--t': `${fx(0.1 + i * 0.44)}s` };
+  // (two a second, and the theme's own bolt makes three at the very most: more
+  // flashes than that in a second can harm people with epilepsy)
+  [0.2, 0.62, 0.38, 0.84, 0.12, 0.54].forEach((x, i) => {
+    const t = { '--t': `${fx(0.1 + i * 0.5)}s` };
     if (i % 2 === 0)
       h += el('bd-skylight', {
         left: `${fx(W * x - W * 0.75)}px`,
