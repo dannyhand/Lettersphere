@@ -795,6 +795,8 @@ export default {
   'perks.switchLabel': '{name}: activar o desactivar',
   'perks.unlockFor': 'Desbloquear por {tokens}',
   'perks.needs': 'Necesitas {tokens}',
+  // on a perk that another one has to be unlocked before
+  'perks.needsPerk': 'Primero desbloquea {name}',
   'perks.unlockTitle': '¿Desbloquear {name}?',
   'perks.unlockText': 'Usa {n} de tus {tokens}.',
   'perks.unlock': 'Desbloquear',
@@ -1070,7 +1072,7 @@ export default {
   'perk.secondPet': 'Segunda mascota',
   'perk.secondPet.about': 'Una mascota más puede ir contigo a la vez.',
   'perk.thirdPet': 'Tercera mascota',
-  'perk.thirdPet.about': 'Y otra más: con Segunda mascota, tres mascotas pueden ir contigo.',
+  'perk.thirdPet.about': 'Y otra más: hasta tres mascotas pueden ir contigo.',
   'perk.goldenLetters': 'Letras doradas',
   'perk.goldenLetters.about': 'Las letras de la rueda brillan en dorado, con un estilo de los años 20.',
   'perk.neonEverywhere': 'Neón en todo',

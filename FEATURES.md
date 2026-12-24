@@ -118,8 +118,8 @@ goes away.
   attempt is, word for word; a tap says it in words, and the win card says how
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
-  more pet out at once), Swipe Trails (a swipe leaves little pieces
-  on the wheel that suit the theme: 21 looks shared by the 66 themes, such as
+  more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 21 looks shared by the 66 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs; drawn on a canvas over the
   wheel, thinner when frames come late, off with Reduce motion:

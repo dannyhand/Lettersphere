@@ -3037,9 +3037,14 @@ function renderTokens() {
       const btn = document.createElement('button');
       btn.className = 'btn btn-primary';
       const enough = held >= perk.cost;
-      btn.disabled = !enough;
+      const first = Unlocks.perkNeeds(id); // (Third Pet waits for Second Pet)
+      btn.disabled = !enough || !!first;
       const tokens = countOf('count.token', perk.cost);
-      btn.textContent = enough ? tr('perks.unlockFor', { tokens }) : tr('perks.needs', { tokens });
+      btn.textContent = first
+        ? tr('perks.needsPerk', { name: PERKS[first].name })
+        : enough
+          ? tr('perks.unlockFor', { tokens })
+          : tr('perks.needs', { tokens });
       btn.addEventListener('click', async () => {
         const ok = await confirmBox(
           tr('perks.unlockTitle', { name: perk.name }),

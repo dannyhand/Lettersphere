@@ -87,9 +87,12 @@ export const PERKS = {
     cost: 1,
     setting: 'secondPet',
   },
+  // `needs`: can't be unlocked until this perk is. (Either would make room for
+  // one more; unlocked alone, "Third Pet" would only give two.)
   thirdPet: {
     cost: 1,
     setting: 'thirdPet',
+    needs: 'secondPet',
   },
   // css/style.css (body.golden-letters)
   // `packOff`: when it comes with Unlock Everything it starts switched off
@@ -333,9 +336,16 @@ export const Unlocks = {
     return this.packOwned() || load().perks.includes(id) || (this.debug && debugPerks().includes(id));
   },
 
-  /** Spend PERKS[id].cost tokens on a perk. Returns false if not enough (or already owned). */
+  /** The perk that has to be unlocked before this one (its id), or null if nothing's in the way. */
+  perkNeeds(id) {
+    const first = PERKS[id]?.needs;
+    return first && !this.ownsPerk(first) ? first : null;
+  },
+
+  /** Spend PERKS[id].cost tokens on a perk. Returns false if not enough (or already owned, or another comes first). */
   buyPerk(id) {
     if (!(id in PERKS) || PERKS[id].free || this.ownsPerk(id) || this.tokens() < PERKS[id].cost) return false;
+    if (this.perkNeeds(id)) return false;
     if (this.debug) {
       Store.set('themeDebugPerks', [...debugPerks(), id]);
     } else {

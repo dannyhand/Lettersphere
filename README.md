@@ -252,7 +252,7 @@ kept through Reset and are in backups.
 | Best-Time Pacer   | 1      | On a level already beaten, the timer shows how far ahead of or behind the best time this attempt is. |
 | Swipe Trails      | 1      | A swipe leaves a trail on the wheel that suits the theme: bubbles, embers, stars, leaves, snow and more. |
 | Second Pet        | 1      | One more pet can be out at the same time (see Pets below). |
-| Third Pet         | 1      | And one more: three with both. |
+| Third Pet         | 1      | And one more, for three. Needs Second Pet first. |
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 

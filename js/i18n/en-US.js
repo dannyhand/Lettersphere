@@ -774,6 +774,8 @@ export default {
   'perks.switchLabel': '{name}: on or off',
   'perks.unlockFor': 'Unlock for {tokens}',
   'perks.needs': 'Needs {tokens}',
+  // on a perk that another one has to be unlocked before
+  'perks.needsPerk': 'Unlock {name} first',
   'perks.unlockTitle': 'Unlock {name}?',
   'perks.unlockText': 'This uses {n} of your {tokens}.',
   'perks.unlock': 'Unlock',
@@ -1047,7 +1049,7 @@ export default {
   'perk.secondPet': 'Second Pet',
   'perk.secondPet.about': 'One more pet can be with you at the same time.',
   'perk.thirdPet': 'Third Pet',
-  'perk.thirdPet.about': 'And one more: with Second Pet, three pets can be with you.',
+  'perk.thirdPet.about': 'And one more: up to three pets can be with you.',
   'perk.goldenLetters': 'Golden Letters',
   'perk.goldenLetters.about': 'The letters on the wheel shine gold, in a 1920s style.',
   'perk.neonEverywhere': 'Neon Everywhere',
