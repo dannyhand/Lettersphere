@@ -251,10 +251,12 @@ kept through Reset and are in backups.
 | Bonus Word Finder | 1      | The bonus words list says how many bonus words the level still hides. |
 | Best-Time Pacer   | 1      | On a level already beaten, the timer shows how far ahead of or behind the best time this attempt is. |
 | Swipe Trails      | 1      | A swipe leaves a trail on the wheel that suits the theme: bubbles, embers, stars, leaves, snow and more. |
+| Second Pet        | 1      | One more pet can be out at the same time (see Pets below). |
+| Third Pet         | 1      | And one more: three with both. |
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-46 themes + 16 for the perks = **62 tokens**, so earning all 89 leaves 27 spare
+46 themes + 18 for the perks = **64 tokens**, so earning all 89 leaves 25 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -305,6 +307,11 @@ with them locks again.
   The menu's rank pill opens **Your Sky** (`js/sky.js`), where the stars draw a
   constellation line by line on the way to the next rank. Earned by playing
   only, kept through Reset, and it changes no score.
+- **Pets** (`js/pets.js`): winning a level can turn up one of 12 animals, each
+  living in its own group of themes. More stars give a better chance, and the
+  25th win in a row without one always finds one. A pet keeps you company on
+  the crossword and the menu; finding it again makes you better friends. Just
+  for company: no hints, points or stars.
 - **Dictionary** page: look up any word, or list the words found so far.
 - **`/solutions/`:** every level shown solved, and a ranking of answer words by
   how many puzzles use them. Not linked from the game.
@@ -478,6 +485,7 @@ css/
   style.css             the game's own styling; colours come from CSS variables
   themes-special.css    how the Special themes draw the squares and the wheel
   ranks.css             Star Ranks: badges, seals, the menu's pills, the sky page
+  pets.css              Pets: on the crossword, the menu and the Pets page
   backgrounds*.css      the theme backgrounds' animations (one file per js/backgrounds*.js)
   fonts/                Golden Letters' lettering (26 capitals of Zen Tokyo Zoo) and its licence
 js/
@@ -488,6 +496,8 @@ js/
   trails.js             Swipe Trails: what a swipe leaves on the wheel, a look for each family of themes
   ranks.js              Star Ranks: the 13 ranks, their badges and constellations, what's saved
   sky.js                the Your Sky page
+  pets.js               Pets: which animal lives in which themes, the chances, what's saved
+  pet-*.js              their drawings (pet-art, made by tools/pet-art.mjs), moves, places and page
   config.js             every number of the game: levels, stars, prices, feature switches
   levels.js             loads data/levels/
   daily.js              the Daily Puzzle and its streaks
@@ -923,6 +933,8 @@ when something has gone wrong.
 - Golden Letters' lettering: [Zen Tokyo Zoo](https://github.com/googlefonts/zen-tokyo-zoo),
   © 2021 The Zen Tokyo Zoo Project Authors (SIL Open Font License 1.1,
   `css/fonts/OFL.txt`); only its 26 capitals are in the game.
+- The pets' drawings: [Noto Emoji](https://github.com/googlefonts/noto-emoji),
+  © Google (Apache License 2.0, `js/pet-art-LICENSE.txt`), changed to move.
 - Code: MIT License.
 
 ## Support

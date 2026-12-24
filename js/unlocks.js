@@ -4,7 +4,7 @@
 // 5, 10, 15, 20, ... 2000: 89 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each (Theme Shuffle is free for everyone)
-// 46 themes + 16 for the perks = 62 tokens, so earning all leaves spares.
+// 46 themes + 18 for the perks = 64 tokens, so earning all leaves spares.
 //
 // Saved under 'themeTokens' (its name from before perks) as
 //   { earned, unlocked: [theme ids], perks: [perk ids], free: [theme ids], vouchers: n }
@@ -81,6 +81,15 @@ export const PERKS = {
   swipeTrails: {
     cost: 1,
     setting: 'swipeTrails',
+  },
+  // js/pets.js (Pets.slots): each makes room for one more pet
+  secondPet: {
+    cost: 1,
+    setting: 'secondPet',
+  },
+  thirdPet: {
+    cost: 1,
+    setting: 'thirdPet',
   },
   // css/style.css (body.golden-letters)
   // `packOff`: when it comes with Unlock Everything it starts switched off

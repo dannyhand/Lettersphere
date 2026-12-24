@@ -29,6 +29,8 @@
 //                  backgrounds and win effects per theme
 //   achievements.js  events.js (holiday popups)  boosts.js (event boosts)
 //   leaderboard.js, cloud.js  talk to api/leaderboard.php and api/cloud.php
+//   ranks.js, sky.js  Star Ranks and the Your Sky page
+//   pets.js        the pets' rules; pet-places.js, pet-page.js  where they show
 //   native.js      the Android app (Capacitor); no-ops in a browser
 //   storage.js     localStorage, every key prefixed "lettersphere:"
 //   config.js      the numbers that tune the game (stars, prices, tokens...)
@@ -80,6 +82,9 @@ import { Boosts } from './boosts.js';
 import { Trails } from './trails.js';
 import { Ranks, RANKS, MATERIALS } from './ranks.js';
 import { renderSky } from './sky.js';
+import { Pets, PETS } from './pets.js';
+import { PetPlaces } from './pet-places.js';
+import { renderPets, stopPets, fillPetCard } from './pet-page.js';
 import { tr, applyI18n, language, num, countOf, LANGUAGES, pickLanguage, loadLanguage } from './i18n.js';
 
 // The game's language: the one picked in Options, else the device's (Spanish
@@ -103,6 +108,7 @@ const SCREENS = [
   'daily-scores',
   'stats',
   'sky',
+  'pets',
   'global',
   'achievements',
   'dictionary',
@@ -367,17 +373,20 @@ const game = new Game({
   onComplete: (level) => {
     unlockAfter(level);
     showShopButton();
+    PetPlaces.cheer();
   },
   // (a level put up: if "More free hints" is showing, it's put up afresh)
   onLevelChange: (level) => {
     updateNav(level);
     raiseShopTip();
+    PetPlaces.refresh(); // (the pets find squares to stand on)
   },
   onDefine: showDefinitions,
   onCarry: askCarry,
   onWallet: showShopButton,
   onPaidHint: askPaidHint,
 });
+PetPlaces.init(game.board);
 let lastPlayed = null; // the level number on the win screen
 
 // Each call gets a ticket; if the player taps again before the level has
@@ -708,7 +717,13 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
   void seal.offsetWidth; // (so the stamp plays again on this card)
   seal.classList.add('stamp');
   seal.classList.toggle('fresh', newRanks.length > 0);
-  // a token earned with this level (never on a replay: it's earned once)
+  // a pet (js/pets.js): a new one gets a card of its own once the stars are in
+  const pet = Pets.roll({ stars: entry.stars, prevBest, theme: shownTheme() });
+  if (pet) {
+    const words = { pet: Pets.name(pet.id), n: num(pet.friend) };
+    notes.unshift(tr(pet.fresh ? 'win.petNew' : 'win.petAgain', words));
+  }
+  if (Pets.news().length) offerPetCard(2000);
   // achievements just earned
   for (const a of Achievements.check().reverse())
     notes.unshift(
@@ -716,6 +731,7 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
         ? tr('win.achievementBang', { name: a.name })
         : tr('win.achievement', { name: a.name })
     );
+  // a token earned with this level (never on a replay: it's earned once)
   $('win-token').hidden = !tokenNote;
   $('win-token').classList.remove('spin');
   if (tokenNote) {
@@ -758,12 +774,12 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
     }
     box.appendChild(s);
   }
-  const num = $('win-star-num');
-  num.textContent = '0';
+  const starNum = $('win-star-num');
+  starNum.textContent = '0';
   for (let i = 1; i <= entry.stars; i++)
     setTimeout(
       () => {
-        num.textContent = i;
+        starNum.textContent = i;
       },
       280 + (i - 1) * 70 + 120
     );
@@ -1210,6 +1226,7 @@ function show(name) {
   if (name !== 'levels') levelsRun++;
   if (name !== 'scores') stopScores();
   if (name !== 'daily-scores') stopDailyScores();
+  if (name !== 'pets') stopPets();
   ({
     menu: renderMenu,
     name: renderName,
@@ -1219,12 +1236,14 @@ function show(name) {
     stats: renderStats,
     // (the sky page fills the box it's given: js/sky.js)
     sky: () => renderSky($('sky-page')),
+    pets: () => renderPets($('pets-page')).catch(() => toast(tr('pets.loadFailed'))),
     global: renderGlobal,
     achievements: renderAchievements,
     dictionary: renderDictionary,
     themes: renderThemes,
     options: renderOptions,
   })[name]?.();
+  PetPlaces.show(name); // (the pets on this screen wake up, the others hold still)
 }
 
 window.addEventListener('hashchange', () => {
@@ -1232,6 +1251,7 @@ window.addEventListener('hashchange', () => {
   if (!$('confirm-overlay').hidden) $('confirm-no').click();
   closeHelp();
   $('rank-overlay').hidden = true; // (a new rank's card belongs to the menu it came up on)
+  closePetCard();
   show(location.hash.replace('#/', ''));
 });
 
@@ -1362,6 +1382,46 @@ function addRankBadge(td, r) {
   if (i >= 0) td.insertAdjacentHTML('afterbegin', Ranks.badge(i, 'badge', 'in-row'));
 }
 
+// ---------------- pets (js/pets.js) ----------------
+let petCard = null; // the pet jumping about on the card, while it's up
+/** Close the card for a new pet. */
+function closePetCard() {
+  $('pet-overlay').hidden = true;
+  petCard?.stop();
+  petCard = null;
+}
+let petCardWaiting = false;
+/**
+ * The card for a pet found for the first time: over the win card once its
+ * stars have counted up (`wait` ms), or on the menu if the player was quicker
+ * than that. One at a time, and only when no other popup is up.
+ */
+async function offerPetCard(wait = 900) {
+  if (petCardWaiting || !Pets.news().length) return;
+  petCardWaiting = true;
+  await new Promise((r) => setTimeout(r, wait));
+  await noPopups();
+  petCardWaiting = false;
+  const [id] = Pets.news();
+  const won = !$('win-overlay').hidden && document.querySelector('[data-screen="play"].active');
+  // (anywhere else it waits for the menu or the next win)
+  if (!id || !(won || document.querySelector('[data-screen="menu"].active'))) return;
+  try {
+    const parts = { picture: $('pet-card-art'), title: $('pet-card-title'), text: $('pet-card-text') };
+    petCard = await fillPetCard(id, parts);
+  } catch {
+    return; // (offline, and the drawings were never downloaded: next time)
+  }
+  Pets.shown(id);
+  $('pet-overlay').hidden = false;
+  Sound.play('win');
+}
+$('pet-card-close').addEventListener('click', closePetCard);
+$('pet-card-page').addEventListener('click', () => {
+  closePetCard();
+  go('pets');
+});
+
 // ---------------- menu ----------------
 /** The main menu: level to play, name, stars, tokens, the Daily Puzzle button and streak. */
 function renderMenu() {
@@ -1381,6 +1441,11 @@ function renderMenu() {
   $('menu-player').classList.toggle('name-new', !own);
   $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
   renderMenuRank();
+  const pets = Pets.found().length;
+  $('menu-pets-label').textContent = pets
+    ? tr('pets.menuCount', { n: num(pets), of: num(Object.keys(PETS).length) })
+    : tr('pets.menuNone');
+  offerPetCard();
   $('menu-tokens').querySelector('b').textContent =
     `${Unlocks.tokens().toLocaleString()}/${Unlocks.earned().toLocaleString()}`;
   $('menu-daily').hidden = !Daily.enabled;
@@ -2605,6 +2670,11 @@ const PERK_ICONS = {
   // a swipe's line with sparks coming off it
   swipeTrails:
     '<svg viewBox="0 0 24 24"><path d="M3 19c4-1 6-4 8-7s4-5 8-6M17.5 12.5v3M16 14h3M6 5.5v3M4.5 7h3M20.5 18.5v2M19.5 19.5h2"/></svg>',
+  // one paw print, and one with a plus
+  secondPet:
+    '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="4.6" ry="3.8"/><circle cx="5.6" cy="11.4" r="1.7"/><circle cx="9.6" cy="7.4" r="1.8"/><circle cx="14.4" cy="7.4" r="1.8"/><circle cx="18.4" cy="11.4" r="1.7"/></svg>',
+  thirdPet:
+    '<svg viewBox="0 0 24 24"><ellipse cx="10" cy="17" rx="4.4" ry="3.6"/><circle cx="3.9" cy="12.6" r="1.6"/><circle cx="7.7" cy="8.9" r="1.7"/><circle cx="12.3" cy="8.9" r="1.7"/><circle cx="16.1" cy="12.6" r="1.6"/><path d="M19 3v5M16.5 5.5h5"/></svg>',
   goldenLetters: '<svg viewBox="0 0 24 24"><path d="M5 20L12 4l7 16M8 14h8"/></svg>',
   themeShuffle:
     '<svg viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8C14.3 16.1 15.5 17 17.5 17H21M3 17h3.5c1.5 0 2.5-.5 3.4-1.5M14 8.5c.9-1 1.9-1.5 3.5-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
@@ -2790,6 +2860,7 @@ function applyPerks() {
   // shape in front of the player. (Without it they'd just stay in the usual font.)
   if (golden) document.fonts?.load('1em "Lettersphere Deco"', 'A').catch(() => {});
   document.body.classList.toggle('neon-everywhere', Unlocks.perkOn('neonEverywhere'));
+  PetPlaces.refresh(); // (Second Pet, Third Pet: how many are out)
 }
 
 /** Themes & Perks: the theme picker, the Special Tokens card and the Shop. */
@@ -3296,6 +3367,7 @@ $('btn-reset').addEventListener('click', async () => {
   const wallet = Wallet.get();
   const seen = Store.get('eventsSeen', null);
   const rank = Store.get('starRank', null); // (Star Ranks earned: js/ranks.js)
+  const pets = Store.get('pets', null);
   Store.clearAll();
   Store.set('settings', settings);
   Store.set('playerId', id); // the player ID survives a reset
@@ -3309,6 +3381,7 @@ $('btn-reset').addEventListener('click', async () => {
   // new player ID in Options, after every reset.
   if (seen) Store.set('eventsSeen', seen);
   if (rank) Store.set('starRank', rank); // a rank is for good, like a token
+  if (pets) Store.set('pets', pets); // and nobody loses a pet
   // Free hints and rockets stay too: some were bought, and a child who taps
   // through the warning shouldn't lose what was saved up.
   Wallet.gift(wallet.freeHints, wallet.rockets);
@@ -3331,11 +3404,13 @@ function openLink(url) {
   a.click();
 }
 
-/** Resolves once no other popup (an "Are you sure?", Help, an event, a new Star Rank) is open. */
+/** Resolves once no other popup (an "Are you sure?", Help, an event, a new Star Rank or pet) is open. */
 function noPopups() {
-  // is one of the three open right now?
+  // is one of them open right now?
   const open = () =>
-    ['confirm-overlay', 'help-overlay', 'event-overlay', 'rank-overlay'].some((id) => !$(id).hidden);
+    ['confirm-overlay', 'help-overlay', 'event-overlay', 'rank-overlay', 'pet-overlay'].some(
+      (id) => !$(id).hidden
+    );
   return new Promise((done) => {
     // look again every 0.4 s until they're all closed
     const wait = () => (open() ? setTimeout(wait, 400) : done());
@@ -3849,6 +3924,7 @@ Native.onBack(async () => {
   if (!$('confirm-overlay').hidden) return $('confirm-no').click();
   if (!$('event-overlay').hidden) return Events.close();
   if (!$('rank-overlay').hidden) return ($('rank-overlay').hidden = true);
+  if (!$('pet-overlay').hidden) return closePetCard();
   if (!$('help-overlay').hidden) return closeHelp();
   if (!$('def-overlay').hidden) return closeDefinitions();
   if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);

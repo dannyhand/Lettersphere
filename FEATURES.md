@@ -117,7 +117,8 @@ goes away.
   beat, then how far ahead (−0:07) or behind (+0:04) the fastest run this
   attempt is, word for word; a tap says it in words, and the win card says how
   much faster or slower; every fastest run's word times are kept, perk or
-  not: `Pace` in `js/progress.js`), Swipe Trails (a swipe leaves little pieces
+  not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
+  more pet out at once), Swipe Trails (a swipe leaves little pieces
   on the wheel that suit the theme: 21 looks shared by the 66 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs; drawn on a canvas over the
@@ -156,6 +157,30 @@ goes away.
   line is always close; new lines draw themselves in when the page is opened.
   A finished picture shows the day it was finished (worked out from the
   player's scores for stars earned before ranks existed).
+- Pets (`js/pets.js`): 12 animals found by winning, one for each kind of place
+  the themes show: octopus (sea), penguin (ice), hedgehog (woods), rabbit
+  (garden), turtle (pond), snail (rain), snake (desert), dragon (fire), bat
+  (caves), owl (night), mouse (town), parrot (bright lights). A win can find the
+  pet of the theme showing; in High contrast, Monochrome, Color-safe and Night
+  Red, any of them. Company only: no hints, rockets, points or stars.
+  - Chance by the win's stars: 3% (under 7), 5% (7–9), 7% (10–11), 10% (12),
+    and 5% more of that for each Star Rank (16.5% at the top). After 24 wins in
+    a row with none, the next always finds one. A replay counts if it beats the
+    player's best stars; if not it has a 0.5% chance with 7 stars or more, else
+    none, and isn't counted.
+  - A new pet gets a card (over the win card, or on the menu) and comes along if
+    there's room; one found again gains friendship (a number with a heart).
+  - One is out at a time, three with the Second Pet and Third Pet perks. In a
+    puzzle they stand on letter squares with nothing above them, never over a
+    letter, and hop to others now and then; on the menu they stand on the
+    game's name. Each breathes, blinks and fidgets, and has 4 tricks played in a
+    shuffled order; a tap gets a trick and a heart, and a win gets two jumps.
+    With Reduce motion they hold still.
+  - Pets page (from the menu): every pet, the ones not found yet as shadows with
+    the themes they live in; "Take along" chooses who's out.
+  - Kept through Reset, in backups and cloud saves; an older save never loses
+    one. The drawings are Google's Noto Emoji, taken apart to move
+    (`tools/pet-art.mjs`), loaded only once a pet is shown.
 - Scores played offline are sent once back online, dated when they were played
   (`js/leaderboard.js`).
 - Share results (win card and Scores): "Lettersphere #212 · ★11 · 1:43".
@@ -195,7 +220,7 @@ goes away.
   (`api/cloud-saves.php`).
 - Backup: export, share and import a `.json` file.
 - Player ID: 10 digits, can be typed in to use the same ID across devices.
-- Reset everything (keeps settings, player ID, tokens, Star Ranks, free hints and rockets).
+- Reset everything (keeps settings, player ID, tokens, Star Ranks, pets, free hints and rockets).
 
 ## Options and accessibility
 
@@ -224,7 +249,7 @@ goes away.
 ## Help and text
 
 - Help page with topic chips (Basics, Game Board, Stars, Free hints, Light
-  bulbs, Rockets, Daily Puzzle, Tokens & perks, More), opened with **?**. It
+  bulbs, Rockets, Daily Puzzle, Tokens & perks, Pets, More), opened with **?**. It
   pulses until first opened. Numbers come from `CONFIG`.
 - All game text in `js/i18n/en-US.js`, with a Spanish translation (`es.js`)
   and `tools/check-translations.mjs`.
@@ -299,4 +324,7 @@ goes away.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
 - One more theme Danny liked the idea of: Balloons (light).
-- Pets earned by playing: an idea of Danny's, kept for later.
+- 12 rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
+  crocodile, duck, camel, phoenix, spider, alien, black cat, peacock).
+- Things friendship with a pet could earn, all cosmetic: hats, sunglasses,
+  colours, more tricks.

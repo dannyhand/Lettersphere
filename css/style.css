@@ -309,7 +309,7 @@ svg {
 @media (max-width: 360px) {
   .menu-pair .btn {
     font-size: clamp(13px, 4.7vw, 17px);
-    padding-inline: 8px;
+    padding-inline: clamp(4px, 2.2vw, 8px);
   }
   .menu-pair .btn.btn-icon {
     gap: 6px;
@@ -2150,7 +2150,16 @@ body.big-letters .preview {
   .menu-wrap {
     max-width: 860px;
     flex-direction: row;
-    align-items: center;
+    /* (safe: buttons taller than the screen start at its top and scroll, instead
+       of the first one being cut off where scrolling can't reach it) */
+    align-items: safe center;
+  }
+  /* (a small window: the half-width buttons are only about 110 px here) */
+  @media (max-width: 620px) {
+    .menu-pair .btn {
+      font-size: clamp(12px, 2.45vw, 17px);
+      padding-inline: 6px;
+    }
   }
   .menu-wrap > * {
     flex: 1;

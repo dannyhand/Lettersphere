@@ -369,6 +369,7 @@ export const BACKUP_KEYS = [
   'eventsSeen', // events (js/events.js) already shown and given
   'storePack', // the in-app purchase that unlocks everything (js/purchases.js)
   'starRank', // the highest star total and the Star Ranks it earned (js/ranks.js)
+  'pets', // the pets found, their friendship and who's out (js/pets.js)
 ];
 
 // Saved values that are put together with a loaded save's, not replaced by

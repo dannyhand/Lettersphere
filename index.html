@@ -102,6 +102,7 @@
     <link rel="stylesheet" href="css/backgrounds-wild.css" />
     <link rel="stylesheet" href="css/backgrounds-fair.css" />
     <link rel="stylesheet" href="css/ranks.css" />
+    <link rel="stylesheet" href="css/pets.css" />
     <link rel="stylesheet" href="css/backgrounds-earth.css" />
     <link rel="stylesheet" href="css/themes-special.css" />
   </head>
@@ -139,6 +140,8 @@
               <circle cx="26" cy="64" r="11" class="logo-dot logo-dot-2" />
               <polyline points="50,22 74,64 26,64" class="logo-line" />
             </svg>
+            <!-- the player's pets, standing on the name (js/pet-places.js) -->
+            <div class="menu-pets" id="menu-pets" aria-hidden="true"></div>
             <h1>Lettersphere</h1>
             <div class="menu-pills">
               <button class="star-total" id="menu-stars" data-i18n-attr="aria-label:menu.menuStars">
@@ -183,10 +186,16 @@
                 <small id="menu-daily-label"></small>
               </button>
             </div>
-            <button class="btn" data-nav="name" id="menu-player">
-              <span data-i18n="common.playerName"></span>
-              <small id="menu-player-label" data-i18n="common.player"></small>
-            </button>
+            <div class="menu-pair">
+              <button class="btn" data-nav="name" id="menu-player">
+                <span data-i18n="common.playerName"></span>
+                <small id="menu-player-label" data-i18n="common.player"></small>
+              </button>
+              <button class="btn" data-nav="pets" id="menu-pets-btn">
+                <span data-i18n="pets.title"></span>
+                <small id="menu-pets-label"></small>
+              </button>
+            </div>
             <div class="menu-pair">
               <button class="btn" data-nav="scores" data-i18n="common.scores"></button>
               <button class="btn" data-nav="stats" data-i18n="common.stats"></button>
@@ -632,6 +641,18 @@
         <div class="page" id="sky-page"></div>
       </section>
 
+      <!-- ============ PETS (from the menu): js/pet-page.js ============ -->
+      <section class="screen" data-screen="pets">
+        <header class="topbar">
+          <button class="back-btn" data-nav="menu" data-i18n-attr="aria-label:common.backToMenu">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-i18n="common.menu"></span>
+          </button>
+          <h2 data-i18n="pets.title"></h2>
+          <span class="topbar-spacer"></span>
+        </header>
+        <div class="page" id="pets-page"></div>
+      </section>
+
       <!-- ============ GLOBAL STATS (from Stats) ============ -->
       <section class="screen" data-screen="global">
         <header class="topbar">
@@ -995,6 +1016,26 @@
           <div class="btn-pair">
             <button class="btn btn-primary" id="rank-card-sky" data-i18n="rank.cardSky"></button>
             <button class="btn" id="rank-card-close" data-i18n="common.close"></button>
+          </div>
+        </div>
+      </div>
+      <!-- a pet found for the first time (js/app.js offerPetCard) -->
+      <div
+        class="overlay"
+        id="pet-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pet-card-title"
+        hidden
+      >
+        <div class="card rank-card pet-card">
+          <span class="pet-card-art" id="pet-card-art"></span>
+          <p class="rank-card-new" data-i18n="pets.cardNew"></p>
+          <h2 id="pet-card-title"></h2>
+          <p class="muted" id="pet-card-text"></p>
+          <div class="btn-pair">
+            <button class="btn btn-primary" id="pet-card-page" data-i18n="pets.cardPage"></button>
+            <button class="btn" id="pet-card-close" data-i18n="common.close"></button>
           </div>
         </div>
       </div>
