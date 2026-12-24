@@ -4,7 +4,7 @@
 // and the layout comes from a seeded random generator, so it always looks the
 // same. Styles: css/backgrounds-pinball.css (classes start with bp-).
 //
-// The ball's game is worked out once, when the background is made (goodGame,
+// The ball's game is worked out once, just after the table is shown (goodGame,
 // a few milliseconds): it's shot up the lane on the right, bounces off the
 // bumpers, is saved by the flippers for a while, and in the end is let
 // through. That one game is then played over and over: the ball follows the
@@ -58,6 +58,7 @@ function layOut(W, H) {
   const fy = H * 0.89;
   const L = M * 0.15;
   const pivot = M * 0.18;
+  // the sling on one side (s: -1 left, 1 right): its three corners
   const sling = (s) => [
     [cx + s * M * 0.35, fy - M * 0.5],
     [cx + s * M * 0.35, fy - M * 0.29],
@@ -160,8 +161,10 @@ function playBall(r, t) {
     return Math.hypot(x - px, y - py) < ball && bounce(px, py, ball, keep, kick);
   };
   while (time < LONGEST && (time < 1 || y < H + ball * 3)) {
-    // (where the last step left it)
-    if (bounced || time - noted > 0.05) {
+    // (where the last step left it: noted at every bounce, and ten times a
+    // second between them, where straight lines from one to the next are
+    // less than a pixel off its curve)
+    if (bounced || time - noted > 0.1) {
       path.push([time, x, y]);
       noted = time;
     }
@@ -250,6 +253,7 @@ function goodGame(r, t) {
 
 /** A neon tube along the path d: a wide soft glow, a tighter one, the tube, and its white-hot middle. */
 function tube(d, colour, w, { fill = 'none', glow = 1, hot = 0.75 } = {}) {
+  // one pass along the path: k times the tube's width, at opacity o
   const line = (k, o, c = colour, f = 'none') =>
     `<path d="${d}" style="fill:${f};stroke:${c};stroke-opacity:${fx(o)};stroke-width:${fx(w * k)}"/>`;
   return (
@@ -366,6 +370,7 @@ function pinball(r) {
   const lamp = (i, k) => {
     // one of the 16 wedge-shaped lamps round the hub, k: how far out it starts and ends
     const a = (i * Math.PI) / 8;
+    // a corner of it: R of the hub's radius out, `off` radians to one side
     const p = (R, off) =>
       `${fx(hub.x + Math.cos(a + off) * hub.R * R)} ${fx(hub.y + Math.sin(a + off) * hub.R * R)}`;
     return `M${p(k[0], -0.11)}L${p(k[1], -0.13)}L${p(k[1] + 0.1, 0)}L${p(k[1], 0.13)}L${p(k[0], 0.11)}Z`;
@@ -378,7 +383,8 @@ function pinball(r) {
   art += tube(round(hub.x, hub.y, hub.R * 0.54), YELLOW, w * 0.7, { glow: 0.9, hot: 0.4 });
   art += tube(bolt(hub.x, hub.y, hub.R * 0.86), YELLOW, w * 0.8, { fill: tint('accent', 70), glow: 1.3 });
   // arrows up both sides, while they're off
-  const arrowY = (i) => H * (t.wide ? 0.58 : 0.63) - i * M * 0.055;
+  const arrowY = (i) => H * (t.wide ? 0.58 : 0.63) - i * M * 0.055; // (the i-th from the bottom)
+  // the i-th arrow on one side (s: -1 left, 1 right)
   const arrow = (s, i) => {
     const x = s < 0 ? t.left + M * 0.075 : t.lane - M * 0.075;
     const y = arrowY(i);
@@ -469,8 +475,8 @@ function pinball(r) {
   }
   // the ball and its tail (the same ball a moment ago, smaller and fainter)
   const TAIL = 5;
-  const game = goodGame(r, t);
-  const [, x0, y0] = game.path[Math.round(game.path.length * 0.3)];
+  // (where it waits: beside the hub, until its game begins; with motion reduced it stays there)
+  const [x0, y0] = [hub.x + hub.R * 1.45, hub.y - hub.R * 0.75];
   for (let i = TAIL; i >= 0; i--) {
     const s = t.ball * 2 * (i ? 1 - i * 0.11 : 1);
     h += el(i ? 'bp-tail' : 'bp-ball', {
@@ -482,7 +488,19 @@ function pinball(r) {
     });
   }
 
-  return { html: h, after: (box) => play(box, game) };
+  return {
+    html: h,
+    // The ball's game is worked out a moment after the table is on the page,
+    // not together with it: two short stops, neither long enough to feel.
+    after(box) {
+      let stop = null;
+      const timer = setTimeout(() => (stop = play(box, goodGame(r, t))), 80);
+      return () => {
+        clearTimeout(timer);
+        stop?.();
+      };
+    },
+  };
 }
 
 /** Set a game (from goodGame) going: the ball, its tail, and everything it strikes. Returns how to stop it. */
@@ -522,6 +540,7 @@ function play(box, game) {
   const lit = box.querySelectorAll('.bp-lit');
   [...game.hits, ...game.kicks].forEach((times, i) => moments(lit[i], times, { opacity: 0 }, flash));
   box.querySelectorAll('.bp-flipper').forEach((piece, i) => {
+    // the flipper turned to angle a (i 1: the right one, drawn mirrored)
     const at = (a) => ({ transform: `scaleX(${i ? -1 : 1}) rotate(${a}deg)` });
     moments(piece, game.flips[i], at(REST), [
       [55, at(-REST)],

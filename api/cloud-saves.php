@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 const KEPT_DAYS = 30; // how long a switched-off save is kept (privacy/ says so too)
 const KEPT_FOLDER = 'removed-saves';
+// The most a save may unpack to. (A full one is under 2 MB. Without a limit, a
+// small file made to unpack to gigabytes would stop the script.)
+const MAX_UNPACKED = 24 * 1024 * 1024;
 
 /** The cloud saves database ($dir/cloud.sqlite), its tables made or brought up to date on first use. */
 function cloudDb(string $dir): PDO
@@ -68,7 +71,7 @@ function cloudDb(string $dir): PDO
 /**
  * A save as the text of a backup file (JSON), from how the database holds it:
  * the text itself ("json"), or gzip in base64 ("gzip"). null if it can't be
- * unpacked (damaged, or this PHP has no zlib).
+ * unpacked (damaged, far too big, or this PHP has no zlib).
  */
 function saveText(string $data, string $enc): ?string
 {
@@ -76,7 +79,7 @@ function saveText(string $data, string $enc): ?string
     if ($enc !== 'gzip' || !function_exists('gzdecode')) return null;
     $bytes = base64_decode($data, true);
     if ($bytes === false) return null;
-    $text = @gzdecode($bytes);
+    $text = @gzdecode($bytes, MAX_UNPACKED);
     return is_string($text) && $text !== '' ? $text : null;
 }
 

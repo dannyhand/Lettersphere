@@ -515,6 +515,8 @@ js/
   backgrounds.js        the theme backgrounds and win effects of the first themes...
   backgrounds-*.js      ...and of the rest, a few themes per file (each says which)
   bg-kit.js             helpers the background files share
+  painting.js           Watercolor's and Plumage's pictures, painted by...
+  painter.js, paint-worker.js  ...a background thread, so the game doesn't wait
   motion.js             reduced motion
   leaderboard.js        online leaderboard (api/leaderboard.php)
   cloud.js              cloud save (api/cloud.php)

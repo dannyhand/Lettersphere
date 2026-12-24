@@ -370,7 +370,11 @@ const game = new Game({
   onWin: showWin,
   onAchievement: announceAchievements,
   // (solved: "More free hints" goes)
-  onComplete: (level) => {
+  onComplete: (level, { entry, prevBest }) => {
+    // Did the win find a pet? Settled now, not with the win card, which is
+    // skipped when the player is quick to the next level: the win still counts
+    // (and a new pet's own card then waits for the menu).
+    petFound = Pets.roll({ stars: entry.stars, prevBest, theme: shownTheme() });
     unlockAfter(level);
     showShopButton();
     PetPlaces.cheer();
@@ -621,6 +625,7 @@ $('next-hint').addEventListener('click', () => $('btn-nextlvl').click());
 let winSeeThroughTimer = 0;
 let nextThemeTimer = 0; // (makes the next level's background ahead of time: unlockAfter)
 let tokenNote = 0; // theme tokens just earned, for the win card
+let petFound = null; // the pet this win found (Pets.roll), for the win card
 /**
  * The game's onComplete: called the moment a level is solved (before the win
  * card animates in). Credits tokens, starts the theme's win effect, marks the
@@ -664,7 +669,7 @@ function unlockAfter(level) {
  * `prevBest` the best stars before, and `prevFastest` the fastest time (ms)
  * before (both null the first time); rocketsWon and
  * rocketDuds are a replay's rockets (duds can be repaired: showDud). Runs
- * after unlockAfter, so tokenNote is already set.
+ * after onComplete, so tokenNote and petFound are already set.
  */
 function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon = 0, rocketDuds = 0 }) {
   const n = level.level;
@@ -718,10 +723,9 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
   seal.classList.add('stamp');
   seal.classList.toggle('fresh', newRanks.length > 0);
   // a pet (js/pets.js): a new one gets a card of its own once the stars are in
-  const pet = Pets.roll({ stars: entry.stars, prevBest, theme: shownTheme() });
-  if (pet) {
-    const words = { pet: Pets.name(pet.id), n: num(pet.friend) };
-    notes.unshift(tr(pet.fresh ? 'win.petNew' : 'win.petAgain', words));
+  if (petFound) {
+    const words = { pet: Pets.name(petFound.id), n: num(petFound.friend) };
+    notes.unshift(tr(petFound.fresh ? 'win.petNew' : 'win.petAgain', words));
   }
   if (Pets.news().length) offerPetCard(2000);
   // achievements just earned
@@ -1227,6 +1231,7 @@ function show(name) {
   if (name !== 'scores') stopScores();
   if (name !== 'daily-scores') stopDailyScores();
   if (name !== 'pets') stopPets();
+  emptyLeftLists();
   ({
     menu: renderMenu,
     name: renderName,
@@ -1244,6 +1249,37 @@ function show(name) {
     options: renderOptions,
   })[name]?.();
   PetPlaces.show(name); // (the pets on this screen wake up, the others hold still)
+}
+
+// The long lists: Level Select's, Scores' and Daily Scores'.
+const LONG_LISTS = ['levels-map', 'scores-list', 'daily-list'];
+let emptying = 0; // the timer of the slice of emptying to come
+/**
+ * Throw away the long lists of the screens that aren't showing: at level
+ * 2,000 they come to some 50,000 pieces, a lot for a phone to hold on
+ * to while a level is played. (Each is built again on every visit, so nothing
+ * is lost.) A block of a list at a time, a few milliseconds of them, then a
+ * pause, so it's never felt; starting again on the next change of screen.
+ */
+function emptyLeftLists() {
+  clearTimeout(emptying);
+  /** One slice: as many blocks as fit in 4 ms. */
+  const slice = () => {
+    const until = performance.now() + 4;
+    for (const id of LONG_LISTS) {
+      const list = $(id);
+      if (list.closest('.screen').classList.contains('active')) continue;
+      for (const block of list.querySelectorAll('.card-block:not(:empty), .level-grid:not(:empty)')) {
+        block.textContent = '';
+        if (performance.now() > until) {
+          emptying = setTimeout(slice, 30);
+          return;
+        }
+      }
+      list.textContent = '';
+    }
+  };
+  emptying = setTimeout(slice, 600); // (after the new screen has settled)
 }
 
 window.addEventListener('hashchange', () => {
@@ -1399,20 +1435,27 @@ let petCardWaiting = false;
 async function offerPetCard(wait = 900) {
   if (petCardWaiting || !Pets.news().length) return;
   petCardWaiting = true;
-  await new Promise((r) => setTimeout(r, wait));
-  await noPopups();
-  petCardWaiting = false;
-  const [id] = Pets.news();
-  const won = !$('win-overlay').hidden && document.querySelector('[data-screen="play"].active');
-  // (anywhere else it waits for the menu or the next win)
-  if (!id || !(won || document.querySelector('[data-screen="menu"].active'))) return;
+  // is this a place for the card? (anywhere else it waits for the menu or the next win)
+  const welcome = () =>
+    document.querySelector('[data-screen="menu"].active') ||
+    (!$('win-overlay').hidden && document.querySelector('[data-screen="play"].active'));
   try {
+    await new Promise((r) => setTimeout(r, wait));
+    await noPopups();
+    const [id] = Pets.news();
+    if (!id || !welcome()) return;
     const parts = { picture: $('pet-card-art'), title: $('pet-card-title'), text: $('pet-card-text') };
-    petCard = await fillPetCard(id, parts);
+    const pet = await fillPetCard(id, parts);
+    // (its drawing took a moment to load: the player may have gone on, or another card come up, meanwhile)
+    await noPopups();
+    if (!welcome()) return pet.stop();
+    petCard = pet;
+    Pets.shown(id);
   } catch {
     return; // (offline, and the drawings were never downloaded: next time)
+  } finally {
+    petCardWaiting = false;
   }
-  Pets.shown(id);
   $('pet-overlay').hidden = false;
   Sound.play('win');
 }

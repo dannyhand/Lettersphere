@@ -1349,7 +1349,7 @@ export class Game {
     if (size >= 12 && !this.level.daily) Achievements.event('marathon');
     this.checkSweep([...this.state.bonus]);
     this.clearProgress();
-    this.ui.onComplete?.(this.level); // unlock the next level right away
+    this.ui.onComplete?.(this.level, { entry, prevBest }); // unlock the next level right away
     Sound.play('win');
     buzz('win');
     // let the last word's pop finish, then ripple the grid, then show the card

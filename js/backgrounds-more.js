@@ -15,7 +15,9 @@
 // bottom (MORE_DESIGNS, MORE_WINS) and joined to the rest in js/backgrounds.js,
 // which explains both and how a win plays.
 
-import { fx, el, seeded, between, deg, pick, screen, edgeSpots, inTurn, pictureOf } from './bg-kit.js';
+import { fx, el, seeded, between, deg, pick, screen, edgeSpots } from './bg-kit.js';
+import { PAINT, rgba, paperCanvas } from './painting.js';
+import { pictureKeeper } from './painter.js';
 
 // ======================================================================
 // Notebook
@@ -460,315 +462,11 @@ function notebookWin(r, W, H) {
 // Watercolor
 // ======================================================================
 
-const PAINT = {
-  rose: [228, 112, 138],
-  peach: [240, 156, 98],
-  lavender: [150, 132, 214],
-  teal: [70, 168, 164],
-  blue: [84, 126, 205],
-  sap: [104, 160, 84],
-  leaf: [72, 140, 110],
-  ochre: [228, 184, 92],
-};
-/** A CSS colour from [r, g, b], at opacity a, darkened by `dark` (0-1). */
-const rgba = ([r, g, b], a, dark = 0) =>
-  `rgba(${Math.round(r * (1 - dark))},${Math.round(g * (1 - dark))},${Math.round(b * (1 - dark))},${a})`;
-
-/** Roughly normal random numbers (mean 0, about -1..1). */
-const gauss = (r) => (r() + r() + r() + r() - 2) / 2;
-
-/** Midpoint displacement: every edge gets a new point pushed out or in, `times` over. */
-function deform(r, pts, times, amp) {
-  let p = pts;
-  for (let t = 0; t < times; t++) {
-    const out = [];
-    for (let i = 0; i < p.length; i++) {
-      const a = p[i];
-      const b = p[(i + 1) % p.length];
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const k = gauss(r) * amp * (a[2] ?? 1);
-      const nx = -(b[1] - a[1]) / (len || 1);
-      const ny = (b[0] - a[0]) / (len || 1);
-      out.push(a, [
-        (a[0] + b[0]) / 2 + nx * len * k,
-        (a[1] + b[1]) / 2 + ny * len * k,
-        ((a[2] ?? 1) + (b[2] ?? 1)) / 2,
-      ]);
-    }
-    p = out;
-  }
-  return p;
-}
-
-/** A closed shape through `pts`, as smooth curves (through the midpoints), so the paint's edge wanders softly. */
-const fillPoly = (ctx, pts) => {
-  const n = pts.length;
-  // the point halfway between corner i and the next one (the curve passes
-  // through these)
-  const mid = (i) => [(pts[i % n][0] + pts[(i + 1) % n][0]) / 2, (pts[i % n][1] + pts[(i + 1) % n][1]) / 2];
-  ctx.beginPath();
-  const m0 = mid(0);
-  ctx.moveTo(m0[0], m0[1]);
-  for (let i = 1; i <= n; i++) {
-    const m = mid(i);
-    ctx.quadraticCurveTo(pts[i % n][0], pts[i % n][1], m[0], m[1]);
-  }
-  ctx.closePath();
-};
-
-/**
- * A watercolour wash of `pts` (a shape): many see-through layers of it, each
- * pushed about a little differently, so the paint is soft at the edges,
- * deeper inside, and a little darker along its rim where it dried; then
- * speckles of pigment settled in the paper.
- */
-function wash(
-  ctx,
-  r,
-  pts,
-  color,
-  { layers = 16, alpha = 0.045, spread = 0.22, grain = 1, bleed = null, pools = 0, bloom = 0 } = {}
-) {
-  const base = deform(r, pts, 3, spread);
-  // n see-through coats of colour c over `shape`, each a little differently deformed (amp)
-  const layer = (shape, c, a, n, amp, rim = true) => {
-    for (let l = 0; l < n; l++) {
-      const p = deform(r, shape, 3, amp);
-      fillPoly(ctx, p);
-      ctx.fillStyle = rgba(c, a);
-      ctx.fill();
-      // the rim, where paint gathers as it dries
-      if (rim && l % 3 === 0) {
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = rgba(c, a * 1.6, 0.3);
-        ctx.stroke();
-      }
-    }
-  };
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const [x, y] of base) {
-    minX = Math.min(minX, x);
-    maxX = Math.max(maxX, x);
-    minY = Math.min(minY, y);
-    maxY = Math.max(maxY, y);
-  }
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
-  const R = Math.max(maxX - minX, maxY - minY) / 2;
-  layer(base, color, alpha, layers, spread * 1.15);
-  // wet in wet: deeper pools of the same colour, and a second colour bleeding in from one side
-  for (let i = 0; i < pools; i++) {
-    const a = r() * Math.PI * 2;
-    const d = R * between(r, 0.1, 0.4);
-    const pr = R * between(r, 0.25, 0.45);
-    layer(
-      blobPts(r, cx + Math.cos(a) * d, cy + Math.sin(a) * d, pr, pr * 0.8, r() * 3, 8, 0.3),
-      color,
-      alpha * 0.9,
-      Math.round(layers * 0.5),
-      spread * 1.3,
-      false
-    );
-  }
-  if (bleed) {
-    const a = r() * Math.PI * 2;
-    const pr = R * between(r, 0.35, 0.55);
-    ctx.save();
-    fillPoly(ctx, deform(r, base, 1, spread));
-    ctx.clip();
-    layer(
-      blobPts(r, cx + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55, pr, pr, r() * 3, 8, 0.3),
-      bleed,
-      alpha * 1.1,
-      Math.round(layers * 0.6),
-      spread * 1.4,
-      false
-    );
-    ctx.restore();
-  }
-  // a bloom: water dropped in pushes the paint back, leaving a pale patch with a frilly edge
-  for (let i = 0; i < bloom; i++) {
-    const a = r() * Math.PI * 2;
-    const d = R * between(r, 0.1, 0.45);
-    const pr = R * between(r, 0.15, 0.3);
-    const shape = blobPts(r, cx + Math.cos(a) * d, cy + Math.sin(a) * d, pr, pr, 0, 10, 0.35);
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    for (let l = 0; l < 8; l++) {
-      fillPoly(ctx, deform(r, shape, 3, 0.3));
-      ctx.fillStyle = 'rgba(0,0,0,0.06)';
-      ctx.fill();
-    }
-    ctx.restore();
-    for (let l = 0; l < 3; l++) {
-      fillPoly(ctx, deform(r, shape, 3, 0.3));
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = rgba(color, alpha * 2, 0.35);
-      ctx.stroke();
-    }
-  }
-  if (grain) {
-    ctx.save();
-    fillPoly(ctx, base);
-    ctx.clip();
-    const n = ((maxX - minX) * (maxY - minY) * grain) / 40;
-    for (let i = 0; i < n; i++) {
-      ctx.fillStyle = rgba(color, between(r, 0.04, 0.12), 0.3);
-      ctx.fillRect(
-        between(r, minX, maxX),
-        between(r, minY, maxY),
-        between(r, 0.6, 1.6),
-        between(r, 0.6, 1.6)
-      );
-    }
-    ctx.restore();
-  }
-}
-
-/** A blob: a lumpy round shape (centre, radii, turn), lumpier with `wobble`. */
-function blobPts(r, cx, cy, rx, ry, rot = 0, n = 10, wobble = 0.18) {
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const k = 1 + between(r, -wobble, wobble);
-    const x = Math.cos(a) * rx * k;
-    const y = Math.sin(a) * ry * k;
-    pts.push([
-      cx + x * Math.cos(rot) - y * Math.sin(rot),
-      cy + x * Math.sin(rot) + y * Math.cos(rot),
-      between(r, 0.5, 1.5),
-    ]);
-  }
-  return pts;
-}
-
-/** A leaf from (x, y) pointing at angle `a`, `len` long. */
-function leafPts(x, y, a, len, w) {
-  // one edge of the leaf (s = 1 or -1): 7 points out to its width and back to the tip
-  const side = (s) =>
-    Array.from({ length: 7 }, (_, i) => {
-      const t = (i + 1) / 8;
-      return [t * len, s * Math.sin(t * Math.PI) * w * (1 - t * 0.25)];
-    });
-  const pts = [[0, 0], ...side(1), [len, 0], ...side(-1).reverse()];
-  return pts.map(([px, py]) => [
-    x + px * Math.cos(a) - py * Math.sin(a),
-    y + px * Math.sin(a) + py * Math.cos(a),
-    0.6,
-  ]);
-}
-
-/** A canvas of `w` x `h` CSS pixels at a sharpness that suits soft paint. */
-function paperCanvas(w, h) {
-  const k = Math.min(window.devicePixelRatio || 1, 1.25);
-  const c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(w * k));
-  c.height = Math.max(1, Math.round(h * k));
-  const ctx = c.getContext('2d');
-  ctx.scale(k, k);
-  return { c, ctx };
-}
-
-/** A loose spray of leaves and flowers growing from a corner (0,0) of an s x s canvas. */
-function paintSpray(r, ctx, s) {
-  // the stem: a gentle curve out from the corner
-  const stem = [];
-  const ang = between(r, 0.55, 0.85);
-  for (let i = 0; i <= 12; i++) {
-    const t = i / 12;
-    const bend = Math.sin(t * Math.PI) * s * 0.16;
-    stem.push([
-      Math.cos(ang) * t * s * 0.85 - Math.sin(ang) * bend,
-      Math.sin(ang) * t * s * 0.85 + Math.cos(ang) * bend,
-    ]);
-  }
-  ctx.lineCap = 'round';
-  for (let pass = 0; pass < 3; pass++) {
-    ctx.strokeStyle = rgba(PAINT.leaf, 0.12, 0.25);
-    ctx.lineWidth = s * (0.006 + pass * 0.003);
-    ctx.beginPath();
-    stem.forEach(([x, y], i) =>
-      i ? ctx.lineTo(x + between(r, -1, 1), y + between(r, -1, 1)) : ctx.moveTo(x, y)
-    );
-    ctx.stroke();
-  }
-  // leaves along it, alternating sides, smaller towards the tip
-  for (let i = 1; i < stem.length - 1; i++) {
-    const [x, y] = stem[i];
-    const t = i / stem.length;
-    const side = i % 2 ? 1 : -1;
-    const a = ang + side * between(r, 0.6, 1.1);
-    const len = s * (0.24 - t * 0.12) * between(r, 0.85, 1.15);
-    wash(ctx, r, leafPts(x, y, a, len, len * 0.32), r() < 0.6 ? PAINT.leaf : PAINT.sap, {
-      layers: 14,
-      alpha: 0.05,
-      spread: 0.09,
-      grain: 0.6,
-      pools: 1,
-    });
-    // its middle vein
-    ctx.strokeStyle = rgba(PAINT.leaf, 0.25, 0.4);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(a) * len * 0.8, y + Math.sin(a) * len * 0.8);
-    ctx.stroke();
-  }
-  // flowers: petals washed around a deeper middle
-  const flowers = [
-    [0.45, PAINT.rose],
-    [0.72, PAINT.peach],
-    [0.25, PAINT.lavender],
-  ];
-  for (const [t, color] of flowers) {
-    const [sx, sy] = stem[Math.round(t * 12)];
-    const off = s * between(r, 0.05, 0.1);
-    const fx0 = sx + Math.cos(ang + 1.6) * off;
-    const fy0 = sy + Math.sin(ang + 1.6) * off;
-    const pr = s * between(r, 0.06, 0.085);
-    for (let k = 0; k < 5; k++) {
-      const a = (k / 5) * Math.PI * 2 + r();
-      wash(
-        ctx,
-        r,
-        blobPts(r, fx0 + Math.cos(a) * pr, fy0 + Math.sin(a) * pr, pr * 0.95, pr * 0.7, a, 9, 0.15),
-        color,
-        {
-          layers: 12,
-          alpha: 0.05,
-          spread: 0.16,
-          grain: 0.5,
-        }
-      );
-    }
-    wash(ctx, r, blobPts(r, fx0, fy0, pr * 0.35, pr * 0.35, 0, 7), PAINT.ochre, {
-      layers: 6,
-      alpha: 0.16,
-      spread: 0.1,
-      grain: 0,
-    });
-  }
-  // a few berries and loose drops of paint
-  for (let i = 0; i < 9; i++) {
-    const t = between(r, 0.2, 1);
-    const x = Math.cos(ang + between(r, -0.5, 0.5)) * t * s * 0.9;
-    const y = Math.sin(ang + between(r, -0.5, 0.5)) * t * s * 0.9;
-    const rr = s * between(r, 0.008, 0.02);
-    wash(ctx, r, blobPts(r, x, y, rr, rr, 0, 7, 0.1), pick(r, [PAINT.blue, PAINT.lavender, PAINT.rose]), {
-      layers: 5,
-      alpha: 0.16,
-      spread: 0.08,
-      grain: 0,
-    });
-  }
-}
-
-/** A little paper grain, as a tile repeated under everything. */
+let grainPic = ''; // (the grain, once it has been painted)
+/** A little paper grain, as a tile repeated under everything (a data URL). */
 function paperGrain() {
-  const { c, ctx } = paperCanvas(160, 160);
+  if (grainPic) return grainPic;
+  const { c, ctx } = paperCanvas(160, 160, window.devicePixelRatio || 1);
   const r = seeded(91);
   for (let i = 0; i < 1400; i++) {
     ctx.fillStyle =
@@ -777,47 +475,15 @@ function paperGrain() {
         : `rgba(255,255,255,${fx(between(r, 0.2, 0.5))})`;
     ctx.fillRect(r() * 160, r() * 160, between(r, 0.8, 2.2), between(r, 0.8, 2.2));
   }
-  return c.toDataURL();
+  grainPic = c.toDataURL();
+  return grainPic;
 }
 
-// The painted pictures (object URLs, one per canvas) and the window they were
-// painted for: showing the theme again at the same size reuses them instead
-// of painting again (about half a second of work on a phone). They're freed
-// when the window changes size.
-let watercolorUrls = [];
-let watercolorKey = '';
-let watercolorWinPics = []; // splashes for the win (data URLs)
-
-/**
- * Paint each canvas in `box` (data-paint says what), then swap it for a plain
- * picture. One canvas a frame (inTurn), so the game never stops while they're
- * painted, then the jobs in `after` the same way. Pictures painted before for
- * this window size (`key`) are used again straight away.
- */
-function swapForPictures(box, key, paintOne, after) {
-  const canvases = [...box.querySelectorAll('canvas[data-paint]')];
-  if (key === watercolorKey && watercolorUrls.filter(Boolean).length === canvases.length) {
-    canvases.forEach((c, i) => c.replaceWith(pictureOf(watercolorUrls[i])));
-    inTurn(after);
-    return;
-  }
-  watercolorUrls.forEach((u) => u && URL.revokeObjectURL(u));
-  const urls = (watercolorUrls = new Array(canvases.length));
-  watercolorKey = key;
-  const jobs = canvases.map((c, i) => () => {
-    const { c: canvas } = paintOne(c.dataset.paint, i, c.clientWidth || 1, c.clientHeight || 1);
-    canvas.toBlob((b) => {
-      if (!b || urls !== watercolorUrls) return; // (painted again since, for another size)
-      urls[i] = URL.createObjectURL(b);
-      const img = pictureOf(urls[i]);
-      img.decode().then(
-        () => c.isConnected && c.replaceWith(img),
-        () => {}
-      );
-    });
-  });
-  inTurn([...jobs, ...after], () => canvases[0]?.isConnected || !canvases.length);
-}
+// The washes and sprays are painted off the game's thread and kept (js/painter.js).
+const watercolorFill = pictureKeeper('watercolor');
+// The win's splashes, by colour, painted once after them: their pictures' addresses.
+const SPLASHES = ['rose', 'blue', 'peach', 'teal', 'lavender'];
+let watercolorWinPics = [];
 
 const WASH_COLORS = ['rose', 'blue', 'peach', 'lavender', 'teal', 'ochre', 'rose', 'blue'];
 
@@ -873,53 +539,27 @@ function watercolor(r) {
   );
   return {
     html: h,
-    // the canvases are painted once, after the HTML is in (they don't animate)
+    // The pictures are painted once the HTML is in (they don't animate): each
+    // takes its canvas's place as it's ready, then come the win's splashes, so
+    // the win starts straight away.
     paint(box) {
-      const pr = seeded(4545);
-      const key = `${W}x${H}@${window.devicePixelRatio || 1}`;
-      // Paint one of the page's pictures on a paper-textured canvas `w` by
-      // `hh`: a wash of colour (`what` is 'wash0', 'wash1'...: the number says
-      // which), or else a spray of drops for a corner.
-      const paintOne = (what, i, w, hh) => {
-        const pc = paperCanvas(w, hh);
-        if (what.startsWith('wash')) {
-          const k = +what.slice(4);
-          const rr = w * 0.36;
-          wash(
-            pc.ctx,
-            pr,
-            blobPts(pr, w / 2, hh / 2, rr, rr * between(pr, 0.7, 0.95), pr() * 3, 9, 0.25),
-            PAINT[washes[k].color],
-            {
-              layers: 30,
-              alpha: 0.019,
-              spread: 0.22,
-              grain: 0.35,
-              pools: 2,
-              bloom: 1,
-              bleed: PAINT[WASH_COLORS[(k + 3) % WASH_COLORS.length]],
-            }
-          );
-        } else {
-          paintSpray(pr, pc.ctx, w);
-        }
-        return pc;
-      };
-      // the win's splashes, painted ahead (once) so the win starts straight away
-      const wr = seeded(4546);
-      const winPics = ['rose', 'blue', 'peach', 'teal', 'lavender'].map((name, i) => () => {
-        if (watercolorWinPics[i]) return;
-        const pc = paperCanvas(220, 220);
-        wash(pc.ctx, wr, blobPts(wr, 110, 110, 76, 68, wr() * 3, 11, 0.32), PAINT[name], {
-          layers: 24,
-          alpha: 0.04,
-          spread: 0.28,
-          grain: 0.4,
-          pools: 2,
-        });
-        watercolorWinPics[i] = pc.c.toDataURL();
-      });
-      swapForPictures(box, key, paintOne, winPics);
+      const dpr = window.devicePixelRatio || 1;
+      const places = [...box.querySelectorAll('canvas[data-paint]')];
+      const splashes = SPLASHES.every((_, i) => watercolorWinPics[i]) ? [] : SPLASHES;
+      return watercolorFill(
+        places,
+        `${W}x${H}@${dpr}`,
+        (paint) =>
+          (paint || splashes.length > 0) && {
+            sizes: paint ? places.map((c) => ({ w: c.clientWidth || 1, h: c.clientHeight || 1 })) : [],
+            washes: paint
+              ? washes.map(({ color }, k) => ({ color, bleed: WASH_COLORS[(k + 3) % WASH_COLORS.length] }))
+              : [],
+            splashes,
+            dpr,
+          },
+        (i, blob) => (watercolorWinPics[i] ??= URL.createObjectURL(blob))
+      );
     },
   };
 }

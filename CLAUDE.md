@@ -85,6 +85,9 @@ change, or a new one is added.
 - **A background that starts endless animations from script** (its design's
   `after`) must return a function that stops them. They carry on after their
   elements have gone, and slow down every theme shown after it.
+- **Painting on canvases** for a background goes in `js/painting.js`, which runs
+  in a worker (`js/painter.js`) so the game never waits for it: nothing there
+  may use the page (`document`, `window`, CSS variables).
 - **A new theme** also needs a home for the pets: add it to the list it suits in
   `PETS` in `js/pets.js`. Without one, any pet can turn up there.
 - **The pets' drawings** (`js/pet-art.js`) are made by `tools/pet-art.mjs`:
