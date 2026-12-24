@@ -487,7 +487,11 @@ let watercolorWinPics = [];
 
 const WASH_COLORS = ['rose', 'blue', 'peach', 'lavender', 'teal', 'ochre', 'rose', 'blue'];
 
-/** Watercolor: washes of colour drifting and swelling over textured paper, sprays of leaves and flowers stirring in two corners, and drops of paint landing and spreading. */
+/**
+ * Watercolor: washes of colour drifting and swelling over textured paper,
+ * sprays of leaves and flowers stirring in two corners, and drops of paint
+ * landing and spreading.
+ */
 function watercolor(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -779,7 +783,10 @@ const SWALLOW_WINGS =
   `<path d="M6-2C2-10-4-18-14-22-8-14-6-8-2 0Z" style="fill:${COBALT.deep}"/>` +
   '</svg>';
 
-/** Porcelain: a blue-and-white plate: a scalloped rim, a faint centre medallion, vines, a band of tiles, a glint and swallows. */
+/**
+ * Porcelain: a blue-and-white plate: a scalloped rim, a faint centre medallion,
+ * vines, a band of tiles, a glint and swallows.
+ */
 function porcelain(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -1028,7 +1035,10 @@ function seaEdge(r, w, hh, id) {
   );
 }
 
-/** Seaside: rippled dry sand, wet sand and the sea with two waves taking turns to wash in, shells and a gull's footprints. */
+/**
+ * Seaside: rippled dry sand, wet sand and the sea with two waves taking turns
+ * to wash in, shells and a gull's footprints.
+ */
 function seaside(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -1175,7 +1185,10 @@ function seasideWin(r, W, H) {
 
 const CITY_LIGHTS = ['#ffb347', '#ffe2b0', '#ff5a4f', '#3fd0c9', '#ff6aa8', '#7aa8ff', '#ffd36b', '#ffb347'];
 
-/** A drop of water on the glass (x, y, radius): dark at the rim, the lights behind showing through, a glint on top. */
+/**
+ * A drop of water on the glass (x, y, radius): dark at the rim, the lights
+ * behind showing through, a glint on top.
+ */
 function bead(x, y, rr, warm) {
   return (
     `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rr)}" style="fill:url(#bm-bead)"/>` +
@@ -1206,7 +1219,10 @@ function bokeh(x, y, rr, c, o) {
   return `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rr)}" style="fill:${c};fill-opacity:${fx(o)};stroke:${c};stroke-opacity:${fx(o * 0.9)};stroke-width:${fx(Math.max(1, rr * 0.06))}"/>`;
 }
 
-/** Rainy Window: a city at night seen blurred through wet glass: distant lit windows, lights, a traffic light and cars, drops and mist. */
+/**
+ * Rainy Window: a city at night seen blurred through wet glass: distant lit
+ * windows, lights, a traffic light and cars, drops and mist.
+ */
 function rainyWindow(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -1343,7 +1359,10 @@ function flashSkyline(r, W, H, M) {
   return d + `V${fx(H)}Z`;
 }
 
-/** Win: lightning lights up the sky behind the glass: the skyline shows, a bolt strikes, the drops catch the light. */
+/**
+ * Win: lightning lights up the sky behind the glass: the skyline shows, a bolt
+ * strikes, the drops catch the light.
+ */
 function rainyWindowWin(r, W, H) {
   const M = Math.min(W, H);
   const bx = W * between(r, 0.3, 0.7);

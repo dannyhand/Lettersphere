@@ -46,6 +46,7 @@ class Source {
     // short names for the gradients; "~" becomes a different number for every
     // copy on the page (js/pet-show.js), as ids must be unique
     [...this.defs.matchAll(/id="([^"]+)"/g)].forEach(([, id], i) => {
+      /** The new name wherever the old one is used. */
       const fix = (t) => t.split(id).join(`~g${i}`);
       this.defs = fix(this.defs);
       for (const s of this.shapes) for (const k of Object.keys(s.at)) s.at[k] = fix(s.at[k]);
@@ -121,6 +122,7 @@ function cutter() {
  * how deep the round part goes.
  */
 function neck(x, y, rx, ry = rx) {
+  /** Points of a half circle across the neck, from right to left: bulging down, or up. */
   const arc = (down) => {
     const out = [];
     for (let i = 0; i <= 10; i++) {
@@ -174,9 +176,12 @@ const spikes = (cx, cy, n, R, r, turn = 0) => {
 };
 
 // ---------- the animals ----------
+// Each: foot (see the top), and draw(s, c), which gives its picture as SVG
+// text. s: the emoji's shapes (Source); c: what cuts them (cutter).
 const PETS = {
   octopus: {
     foot: 123,
+    /** Its arms (A to E), its eyes, and the cloud of ink it hides in. */
     draw(s, c) {
       const arms = c.keep(
         s.shape(1),
@@ -244,6 +249,7 @@ const PETS = {
   },
   penguin: {
     foot: 122,
+    /** Its feet, flippers, head and beak, and a note to sing. */
     draw(s, c) {
       const body = c.keep(s.shape(1));
       const bib = c.keep(s.shape(2)); // the white front and the orange cheek, one shape
@@ -286,6 +292,7 @@ const PETS = {
   },
   hedgehog: {
     foot: 116,
+    /** Its quills, head and nose, and the ball it rolls up into (whole or ball: one shows at a time). */
     draw(s) {
       const strokes = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((i) => s.shape(i)).join('');
       return (
@@ -330,6 +337,7 @@ const PETS = {
   },
   rabbit: {
     foot: 123,
+    /** Its tail, ears, head and nose, and a carrot. */
     draw(s, c) {
       const body = c.keep(s.shape(4));
       return (
@@ -363,6 +371,7 @@ const PETS = {
   },
   turtle: {
     foot: 119,
+    /** Its legs, tail, head and shell, and the eyes that peek out when the head is in. */
     draw(s, c) {
       const body = c.keep(s.shape(0));
       const eyes = s.shape(3, [0, 1]);
@@ -412,6 +421,7 @@ const PETS = {
   },
   snail: {
     foot: 120,
+    /** Its shell, body and eye stalks, and the trail it leaves. */
     draw(s, c) {
       const stalks = c.keep(s.shape(3));
       return (
@@ -456,6 +466,7 @@ const PETS = {
   },
   snake: {
     foot: 121,
+    /** Its tail, head and tongue, and a note. */
     draw(s, c) {
       const front = c.keep(s.shape(2), s.shape(3, [1]), s.shape(6));
       const back = c.keep(s.shape(0), s.shape(3, [0]), s.shape(1, [1]));
@@ -480,6 +491,7 @@ const PETS = {
   },
   dragon: {
     foot: 122,
+    /** Its tail, claw, head, whisker and tongue, and its fire. */
     draw(s, c) {
       const body = c.keep(s.shape(0), s.shape(1), s.shape(2));
       return (
@@ -520,6 +532,7 @@ const PETS = {
   },
   bat: {
     foot: 128, // (it hovers over its block)
+    /** Its wings, body and eyes, and the rings of its squeak. */
     draw(s, c) {
       const wings = c.keep(s.shape(0));
       return (
@@ -544,8 +557,10 @@ const PETS = {
   },
   owl: {
     foot: 122,
+    /** Its wings, head, ears, pupils, eyelids and beak, and a note. */
     draw(s, c) {
       const body = c.keep(s.shape(0));
+      /** An eyelid, shut, for the eye with its middle at x. */
       const lid = (x) =>
         `<circle cx="${x}" cy="41.5" r="9.8" fill="#c9775b"/><path d="M${x - 8} 43q8 6 16 0" fill="none" stroke="#6b4433" stroke-width="2.4" stroke-linecap="round"/>`;
       const shoulders = [
@@ -582,6 +597,7 @@ const PETS = {
   },
   mouse: {
     foot: 105,
+    /** Its tail, legs, head, ears and whiskers, some cheese, and paws to eat it with. */
     draw(s, c) {
       const body = c.keep(s.shape(5));
       const line = c.keep(s.shape(7)); // the hind leg's outline, which runs on to the front foot
@@ -652,6 +668,7 @@ const PETS = {
   },
   parrot: {
     foot: 122,
+    /** Its feet, tail, head, beak and wing, and two notes. */
     draw(s, c) {
       const body = c.keep(s.shape(2));
       const cut = neck(45, 44, 21);

@@ -789,7 +789,10 @@ function timeFrame(gap) {
   }
 }
 
-/** The share of pieces to make now (one of RICHNESS); made richer again here, once swipes have been smooth for long enough. */
+/**
+ * The share of pieces to make now (one of RICHNESS); made richer again here,
+ * once swipes have been smooth for long enough.
+ */
 function richness() {
   const now = performance.now();
   pace.touched = now;

@@ -324,8 +324,9 @@ function envelope(t) {
 
 // Designs laid out in screen pixels (so win effects line up with them) are
 // drawn again when the window changes shape: turning a phone or tablet, or
-// resizing a browser window. Small height changes (a phone's address bar
-// sliding away, the keyboard) don't count.
+// resizing a browser window. A window that only gets a little shorter (a
+// phone's address bar sliding in) doesn't count: the picture is cut off at the
+// bottom, no more. A taller one does, or a bare strip would show there.
 const PIXEL_DESIGNS = new Set([
   'sage',
   'sunflower',
@@ -396,7 +397,8 @@ window.addEventListener('resize', () => {
     const theme = box?.dataset.bg;
     if (!theme || !PIXEL_DESIGNS.has(theme)) return;
     const [w, h] = drawnAt;
-    if (Math.abs(window.innerWidth - w) < 2 && Math.abs(window.innerHeight - h) < h * 0.2) return;
+    const taller = window.innerHeight - h;
+    if (Math.abs(window.innerWidth - w) < 2 && taller < 2 && taller > h * -0.2) return;
     box.removeAttribute('data-bg');
     Background.render(theme, true);
   }, 250);
@@ -423,9 +425,10 @@ let stopScripts = null;
 
 /**
  * Take the background off the page. Animations started from script are stopped
- * first: unlike the ones in CSS, they carry on after their elements have gone, and the browser goes on working it out, frame after frame, until
- * the game is closed (Circuit's signals used to: every theme shown after it
- * took ten times the work it should).
+ * first: unlike the ones in CSS they'd carry on after their elements have gone,
+ * and the browser would go on working them out, frame after frame, until the
+ * game is closed. (Circuit's signals used to do that: every theme shown after
+ * it took ten times the work it should.)
  */
 function takeDown(box) {
   stopScripts?.();

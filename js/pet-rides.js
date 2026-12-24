@@ -13,7 +13,7 @@
 // stands where the pet's feet do), ms, and trip, where it goes. The rest are
 // moves of the parts named in the drawing.
 import { shape, line, oval, dot, box, part, n2 } from './pet-draw.js';
-import { rock, along, smooth, bob, shuffleX } from './pet-moves.js';
+import { rock, along, smooth, shuffleX } from './pet-moves.js';
 
 // The pet is on its ride from ON to OFF (0 to 1); before and after, it hops on and off.
 const ON = 0.17;

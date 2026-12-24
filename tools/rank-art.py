@@ -15,26 +15,33 @@ there and its name in js/i18n/ (rank.<id>).
 """
 import math, json, sys
 class Fig:
-    def __init__(s): s.p = []; s.l = []
+    """One constellation: p, its stars ([x, y]), and l, its lines (pairs of stars, by number)."""
+    def __init__(s): s.p = []; s.l = []  # (empty to begin with)
     def pt(s, x, y):
+        """The number of the star at (x, y), added if there's none there yet."""
         q = (round(x), round(y))
         if q in s.p: return s.p.index(q)
         s.p.append(q); return len(s.p) - 1
     def line(s, a, b):
+        """A line from a to b (once, whichever way round it's asked for)."""
         i, j = s.pt(*a), s.pt(*b)
         if i != j and [i, j] not in s.l and [j, i] not in s.l: s.l.append([i, j])
     def path(s, pts, closed=False):
+        """Lines from each point to the next, and back to the first if it's closed."""
         for a, b in zip(pts, pts[1:]): s.line(a, b)
         if closed: s.line(pts[-1], pts[0])
     def stars(s, *pts):
+        """Stars with no lines."""
         for p in pts: s.pt(*p)
 def arc(cx, cy, r, n, start=0, sweep=360, ry=None, rot=0):
+    """n steps along a circle about (cx, cy), `sweep` degrees round from `start`. ry makes it an oval, turned by `rot`."""
     out = []; c, sn = math.cos(math.radians(rot)), math.sin(math.radians(rot))
     for k in range(n + (0 if sweep >= 360 else 1)):
         a = math.radians(start + sweep * k / n); x, y = r * math.cos(a), (ry or r) * math.sin(a)
         out.append((cx + x * c - y * sn, cy + x * sn + y * c))
     return out
 def burst(cx, cy, radii, inner, start=-90):
+    """The outline of a star shape: a tip for each of `radii`, that far out, with a corner `inner` out between them."""
     n = len(radii); out = []
     for k, R in enumerate(radii):
         a = math.radians(start + 360 * k / n); out.append((cx + R * math.cos(a), cy + R * math.sin(a)))
@@ -80,6 +87,7 @@ for k in range(16):
 f.path(blob, True); f.path(arc(40, 46, 13, 4, 150, 200)); f.path(arc(62, 54, 12, 4, -30, 200)); f.stars((50, 50), (30, 60), (72, 40), (56, 34), (44, 66))
 f = F['galaxy'] = Fig()
 def arm(th0):
+    """One arm of the galaxy, winding out from the middle; th0: the way it sets off (degrees)."""
     out = []
     for k in range(16):
         r = 3 + 2.7 * k; t = math.radians(th0 + 31 * k); x, y = r * math.cos(t), r * math.sin(t) * .62
@@ -94,9 +102,11 @@ f.path(lem, True)
 for (x, y, r) in ((50, 16, 7), (50, 84, 7), (14, 18, 5), (86, 82, 5)): f.line((x - r, y), (x + r, y)); f.line((x, y - r), (x, y + r))
 f.stars((86, 20), (14, 80))
 ORDER = ['spark', 'stargazer', 'shooting', 'comet', 'moon', 'elite', 'planet', 'sun', 'nova', 'supernova', 'nebula', 'galaxy', 'universe']
+# a number with one decimal at most
 def r1(v): return f'{v:.1f}'.rstrip('0').rstrip('.')
-def pts(lst): return ' '.join(f'{r1(x)} {r1(y)}' for x, y in lst)
+# a star with five points, R out and r in
 def star5(cx, cy, R, r, start=-90): return 'M' + 'L'.join(f'{r1(x)} {r1(y)}' for x, y in burst(cx, cy, [R] * 5, r, start)) + 'z'
+# burst(), as path text
 def burstp(cx, cy, radii, inner): return 'M' + 'L'.join(f'{r1(x)} {r1(y)}' for x, y in burst(cx, cy, radii, inner)) + 'z'
 # glyphs: class f = filled, s = a line
 G = {
@@ -114,7 +124,8 @@ G = {
  'galaxy': '<circle class="f" cx="12" cy="12" r="2.1"/><path class="s" d="M12 8.2c3.4-1.4 6.8.6 7 4.2.1 2.6-1.5 4.6-3.6 5.4M12 15.8c-3.4 1.4-6.8-.6-7-4.2-.1-2.6 1.5-4.6 3.6-5.4"/>',
  'universe': '<path class="s" d="M12 12c-1.6-2.2-3.2-3.6-5-3.6a3.6 3.6 0 0 0 0 7.2c1.8 0 3.4-1.4 5-3.6s3.2-3.6 5-3.6a3.6 3.6 0 0 1 0 7.2c-1.8 0-3.4-1.4-5-3.6z" style="stroke-width:2"/><circle class="f" cx="12" cy="5" r="1"/><circle class="f" cx="12" cy="19" r="1"/>',
 }
-def scallop(n=14, R=11.4, r=10.3):
+def scallop(n=14, r=10.3):
+    """The badge's edge: n round bumps on a circle of radius r, as path text."""
     ps = [(12 + r * math.cos(2 * math.pi * k / n), 12 + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
     ch = math.hypot(ps[1][0] - ps[0][0], ps[1][1] - ps[0][1]); rr = ch / 2 * 1.08
     return 'M' + f'{r1(ps[0][0])} {r1(ps[0][1])}' + ''.join(f'A{rr:.2f} {rr:.2f} 0 0 1 {r1(x)} {r1(y)}' for x, y in ps[1:] + ps[:1]) + 'z'

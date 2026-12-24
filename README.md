@@ -704,7 +704,7 @@ definitions are inside the app, so it works offline from the first launch.
   `tools/`, `docs/`, `solutions/`, `how-to-play/`) and `sw.js`, which isn't
   needed when the files are in the app.
 - `js/native.js` holds what only the app does. Export opens Android's share
-  sheet, Back closes pop-ups, then returns to the menu, then exits, and the
+  sheet, Back closes pop-ups, then goes back a screen, then exits, and the
   status bar icons follow the theme.
 
 ### Desktop apps

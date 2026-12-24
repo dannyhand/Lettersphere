@@ -27,6 +27,7 @@ const BURST =
 
 let showing = []; // the page's pets (Pet), so their timers can be stopped
 let current = null; // whose page is open (or was last)
+let asked = 0; // counts the times a page was asked for: an older one still loading gives way
 
 /** Leave the page: every pet on it holds still. */
 export function stopPets() {
@@ -60,12 +61,11 @@ function heartCount(id) {
   return el;
 }
 
-/**
- * Fill the Pets page. `open(id)`: a pet's picture was tapped.
- */
+/** Fill the Pets page. `open(id)`: a pet's picture was tapped. */
 export async function renderPets(page, open) {
+  const mine = ++asked;
   const { Pet, petSvg } = await petKit();
-  if (!page.offsetParent) return; // (gone to another screen while the drawings loaded)
+  if (mine !== asked || !page.offsetParent) return; // (gone to another screen while the drawings loaded)
   stopPets();
   const found = Pets.found();
   const out = Pets.out();
@@ -174,8 +174,9 @@ export async function renderPet(page, title) {
   const id = current;
   if (!id || !Pets.has(id)) return false;
   title.textContent = Pets.name(id);
+  const mine = ++asked;
   const { Pet, itemSvg, tricksOf } = await petKit();
-  if (!page.offsetParent) return true;
+  if (mine !== asked || !page.offsetParent) return true; // (gone, or another pet chosen, meanwhile)
   stopPets();
   const hearts = Pets.hearts(id);
   const fresh = Pets.takeGifts(id); // (earned since the last visit: marked "New" this once)
@@ -319,7 +320,7 @@ function trickCard(id, pet, names, fresh) {
   const row = make('div', 'pet-trick-row');
   const learned = REWARDS.filter(([, kind]) => kind === 'trick');
   names.forEach((name, i) => {
-    const at = learned[i - (names.length - learned.length)]?.[0] || 0; // (0: every pet of its kind knows it)
+    const at = learned[i - (names.length - learned.length)]?.[0] || 0; // (0: one it could do from the start)
     const known = Pets.hearts(id) >= at;
     const b = make('button', `chip pet-trick${known ? '' : ' lost'}`);
     b.innerHTML = known
@@ -345,27 +346,24 @@ function trickCard(id, pet, names, fresh) {
  * each, with the pet wearing or doing it. `open(id)`: a line was tapped.
  */
 export async function fillPetGifts(box, earned, open) {
-  box.replaceChildren(
-    ...earned.map(({ id, kind }) => {
-      const b = make('button', 'win-pet');
-      b.append(make('span', 'win-pet-art'), make('span', 'win-pet-text'));
-      b.lastChild.append(
-        make('b', '', tr(`win.petEarned.${kind}`, { pet: Pets.name(id) })),
-        make('small', '')
-      );
-      b.addEventListener('click', () => open(id));
-      return b;
-    })
-  );
-  box.hidden = !earned.length;
-  if (!earned.length) return;
-  earned.forEach(({ id, kind }, i) => {
-    if (kind !== 'trick') box.children[i].querySelector('small').textContent = tr(`item.${kind}.${id}`);
+  const lines = earned.map(({ id, kind }) => {
+    const b = make('button', 'win-pet');
+    b.append(make('span', 'win-pet-art'), make('span', 'win-pet-text'));
+    b.lastChild.append(
+      make('b', '', tr(`win.petEarned.${kind}`, { pet: Pets.name(id) })),
+      // (a trick's name comes with the drawings, below)
+      make('small', '', kind === 'trick' ? '' : tr(`item.${kind}.${id}`))
+    );
+    b.addEventListener('click', () => open(id));
+    return b;
   });
+  box.replaceChildren(...lines);
+  box.hidden = !lines.length;
+  if (!lines.length) return;
   const { Pet, tricksOf } = await petKit();
+  if (!lines[0].isConnected) return; // (another win since)
   earned.forEach(({ id, kind, trick }, i) => {
-    const b = box.children[i];
-    if (!b) return; // (another win since)
+    const b = lines[i];
     const pet = new Pet(id, petLook(id));
     const name =
       kind === 'trick' ? tricksOf(id).at(trick - 1 - REWARDS.filter(([, k]) => k === 'trick').length) : '';

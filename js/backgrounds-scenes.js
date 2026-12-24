@@ -1,11 +1,10 @@
 // Backgrounds and win effects for Dunes, Autumn, Lighthouse, Citrus, Library,
 // Glowshrooms, Origami, Canyon and Constellations. Same rules as the other
-// background files
-// (js/backgrounds.js explains them): only transform and opacity animate,
-// layouts come from a seeded random generator so a theme always looks the
-// same, and each scene is a still picture (SVG drawn in screen pixels) with
-// small things moving over it.
-// Styles: css/backgrounds-scenes.css (classes start with bn-).
+// background files (js/backgrounds.js explains them): only transform and
+// opacity animate, layouts come from a seeded random generator so a theme
+// always looks the same, and each scene is a still picture (SVG drawn in screen
+// pixels) with small things moving over it. Styles: css/backgrounds-scenes.css
+// (classes start with bn-).
 //
 // Each theme here is a design function (`name(r)`, r: the theme's seeded
 // random numbers) returning the background's HTML, and a win effect
@@ -464,7 +463,11 @@ function crests(r, w, step, amp) {
   return d;
 }
 
-/** Lighthouse: a headland at night: the lamp turning, its beam sweeping the dark, a moon on the water, a ship far out that comes and goes behind the headland. */
+/**
+ * Lighthouse: a headland at night: the lamp turning, its beam sweeping the
+ * dark, a moon on the water, a ship far out that comes and goes behind the
+ * headland.
+ */
 function lighthouse(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -1034,7 +1037,10 @@ function bubbleGroups(list, size, cls, vars) {
   return h;
 }
 
-/** Win: the drink fizzes over: bubbles rush up, the biggest slices squirt juice, light sparkles everywhere (and everything turns and rises faster). */
+/**
+ * Win: the drink fizzes over: bubbles rush up, the biggest slices squirt juice,
+ * light sparkles everywhere (and everything turns and rises faster).
+ */
 function citrusWin(r, W, H) {
   const M = Math.min(W, H);
   let h = '';
@@ -1945,7 +1951,10 @@ function limb(p0, p1, p2, w0, w1, n = 14) {
   return [`M${line(up)}L${line([...down].reverse())}Z`, up];
 }
 
-/** A fern: `n` fronds fanning out from a point, each `len` long, in a box len*1.6 wide and len high (its foot at the middle of the bottom). */
+/**
+ * A fern: `n` fronds fanning out from a point, each `len` long, in a box
+ * len*1.6 wide and len high (its foot at the middle of the bottom).
+ */
 function fern(r, len, n) {
   let g = '';
   for (let f = 0; f < n; f++) {
@@ -2463,7 +2472,10 @@ function sporeCloud(r, c, side, n, far, M, t0) {
   );
 }
 
-/** Win: every cap puffs: a flash of light and a cloud of spores from each, the biggest ones twice (and they all breathe faster). */
+/**
+ * Win: every cap puffs: a flash of light and a cloud of spores from each, the
+ * biggest ones twice (and they all breathe faster).
+ */
 function glowshroomsWin(r, W, H) {
   const M = Math.min(W, H);
   const k = PUFF_SCALE;
@@ -2522,7 +2534,10 @@ const WASHI = {
 };
 const WASHI_NAMES = Object.keys(WASHI);
 
-/** Flat faces: [[points, fill]...] as SVG polygons, with a hairline of the same colour so no gaps show between them. */
+/**
+ * Flat faces: [[points, fill]...] as SVG polygons, with a hairline of the same
+ * colour so no gaps show between them.
+ */
 const faces = (list) =>
   list
     .map(
@@ -2919,7 +2934,10 @@ function origami(r) {
   return h;
 }
 
-/** Win: a thousand cranes: a flock takes off across the sheet and squares of paper flutter after it (the pinwheels whirl). */
+/**
+ * Win: a thousand cranes: a flock takes off across the sheet and squares of
+ * paper flutter after it (the pinwheels whirl).
+ */
 function origamiWin(r) {
   let h = '';
   for (let i = 0; i < 28; i++) {
@@ -3095,7 +3113,10 @@ function canyonWall(r, id, W, H, M, dir, rim, foot, steps, depth) {
   return { svg, prof: prof.map((p) => [X(p[0]), p[1]]) };
 }
 
-/** A butte far off on the plain: x its middle, standing w wide and h high on `base`. `sun` 1 if the sun is to its right. */
+/**
+ * A butte far off on the plain: x its middle, standing w wide and h high on
+ * `base`. `sun` 1 if the sun is to its right.
+ */
 function butte(x, base, w, h, fill, lit, sun) {
   // a point of the butte: `f` of its width to the right of its middle
   // (negative: left), `g` of its height up
@@ -3415,7 +3436,11 @@ function canyon(r) {
   return h;
 }
 
-/** Win: the sun flares: rings of gold roll out over the canyon, the river glitters, and a flock rises off the rims (the hawks wheel faster, the falls run harder). */
+/**
+ * Win: the sun flares: rings of gold roll out over the canyon, the river
+ * glitters, and a flock rises off the rims (the hawks wheel faster, the falls
+ * run harder).
+ */
 function canyonWin(r, W, H) {
   const M = Math.min(W, H);
   const { sun, river } = layout.canyon || { sun: [W / 2, H * 0.45], river: [] };
@@ -3703,15 +3728,12 @@ const FIGURES = [
 /** A star with four rays, for the brightest ones. */
 const RAYED = 'M0-10Q.9-.9 10 0Q.9.9 0 10Q-.9.9-10 0Q-.9-.9 0-10Z';
 
-// how long a figure's turn lasts (it's drawn, stays a while, fades, and
-// waits for the others), and how long each of its lines takes to draw
 // The figures are drawn on a beat: STAR_LINE seconds a line, STAR_BEATS beats
 // a round (after which each figure's turn comes again). A figure is drawn
 // line by line, stays for STAR_HOLD beats from its start, and fades over
 // STAR_FADE beats.
 const STAR_BEATS = 40;
 const STAR_LINE = 1.1;
-const STAR_TURN = STAR_BEATS * STAR_LINE;
 const STAR_HOLD = 17;
 const STAR_FADE = 4;
 
