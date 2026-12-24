@@ -13,6 +13,18 @@
   RewriteCond %{HTTP_HOST} ^(www\.)?dannyhand\.us$ [NC]
   RewriteCond %{REQUEST_URI} !/api/
   RewriteRule ^(.*)$ https://lettersphere.net/$1 [R=301,L]
+
+  # www.lettersphere.net is sent to lettersphere.net, the same page there. A
+  # browser keeps a player's progress separately for each address, so a game
+  # that opened at both would seem to lose it. The whole path is kept
+  # (REQUEST_URI, not $1, which is only the part inside this file's folder):
+  # the beta copy has this file too, and /beta/ must stay /beta/.
+  # Left out: api/, as above, and .well-known/, where the certificate for www
+  # is checked when it's renewed.
+  RewriteCond %{HTTP_HOST} ^www\.lettersphere\.net$ [NC]
+  RewriteCond %{REQUEST_URI} !/api/
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://lettersphere.net%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 # Correct type for the app manifest (needed for "Install app")

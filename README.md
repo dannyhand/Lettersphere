@@ -736,8 +736,8 @@ leaderboard and cloud save use lettersphere.net, like the Android app.
 - **Search:** `https://lettersphere.net/` is the main address: canonical links,
   previews, `robots.txt` and `sitemap.xml` all name it. The beta, `/solutions/`
   and `/admin/` are kept out of search. The old address,
-  `dannyhand.us/lettersphere/`, redirects to lettersphere.net (`.htaccess`,
-  needs `mod_rewrite`), except its `api/`. `how-to-play/` is a plain page about
+  `dannyhand.us/lettersphere/`, and `www.lettersphere.net` redirect to
+  lettersphere.net (`.htaccess`, needs `mod_rewrite`), except their `api/`. `how-to-play/` is a plain page about
   the game that search engines can read without running JavaScript. To point a
   copy at another address: `bash tools/set-site-url.sh <address>` in its folder.
 
