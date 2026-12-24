@@ -862,6 +862,10 @@ svg {
   stroke-width: 2.6;
   opacity: 0.55;
 }
+/* (the line's glow: only on the Neon themes and with Neon Everywhere, below) */
+.wheel svg.lines polyline.glow {
+  display: none;
+}
 /* Swipe Trails perk: the layer its pieces are drawn on (a canvas: js/trails.js),
    over the wheel's line and under its letters. */
 .trail-layer {
@@ -2565,10 +2569,6 @@ body.big-letters .preview {
     0 0 0 2px #21e6ff,
     0 0 24px rgba(33, 230, 255, 0.35);
 }
-[data-theme='neon'] .wheel svg.lines polyline {
-  opacity: 0.9;
-  filter: drop-shadow(0 0 2px #ff2bd6);
-}
 [data-theme='neon'] .logo h1,
 [data-theme='neon'] .play-topbar h2 {
   text-shadow:
@@ -2597,10 +2597,31 @@ body.big-letters .preview {
     0 0 0 2px var(--accent-2),
     0 0 24px color-mix(in srgb, var(--accent-2) 35%, transparent);
 }
-[data-theme^='neon-'] .wheel svg.lines polyline,
-:root:not([data-theme='neon']) body.neon-everywhere .wheel svg.lines polyline {
+/* The line of a swipe: brighter, over faint, wider lines that are its glow
+   (js/wheel.js). Not a blurred shadow, which the browser had to make again at
+   every move of the finger: on a busy background that made swipes stutter.
+   --glow: how much wider than the line the widest is (in the wheel's
+   hundredths); --lit: how solid each one is. */
+[data-theme^='neon'] .wheel svg.lines,
+body.neon-everywhere .wheel svg.lines {
+  /* a layer of its own, so the glow round the wheel isn't painted again with
+     every move of the line */
+  will-change: transform;
+}
+[data-theme^='neon'] .wheel svg.lines polyline:not(.ghost),
+body.neon-everywhere .wheel svg.lines polyline:not(.ghost) {
   opacity: 0.9;
-  filter: drop-shadow(0 0 2px var(--accent));
+}
+[data-theme^='neon'] .wheel svg.lines polyline.glow,
+body.neon-everywhere .wheel svg.lines polyline.glow {
+  --glow: 7.5px;
+  --lit: 0.13;
+  display: inline;
+  stroke-width: calc(2.6px + var(--glow) * var(--k));
+  stroke-opacity: var(--lit);
+  stroke-dasharray: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 [data-theme^='neon-'] .logo h1,
 [data-theme^='neon-'] .play-topbar h2,
@@ -2634,9 +2655,9 @@ body.big-letters .preview {
     0 0 18px var(--accent-2),
     0 0 40px color-mix(in srgb, var(--accent-2) 60%, transparent);
 }
-:root[data-scheme='light'] body.neon-everywhere .wheel svg.lines polyline {
-  opacity: 1;
-  filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 2px var(--accent));
+:root[data-scheme='light'] body.neon-everywhere .wheel svg.lines polyline.glow {
+  --glow: 12px;
+  --lit: 0.17;
 }
 :root[data-scheme='light'] body.neon-everywhere .logo h1,
 :root[data-scheme='light'] body.neon-everywhere .play-topbar h2 {
