@@ -33,6 +33,7 @@ script also explains itself in a comment at its top, and `answer-words.mjs` and
 | Check the game's text and translations | `node tools/check-translations.mjs` |
 | Format the code | see [Formatting](#formatting) |
 | Change a Star Rank's badge or constellation | `python3 tools/rank-art.py` (see [Images](#images)) |
+| Change how a pet is drawn, or add one | `node tools/pet-art.mjs` (see [Images](#images)) |
 
 After changing levels, always run `node tools/check-levels.mjs`. The release
 runs it too and stops if it finds a problem.
@@ -359,6 +360,27 @@ To add or change a rank's pictures, edit the script (its top comment says
 how), run it, and paste the output over the constants. It needs only Python.
 A new rank also needs a line in `RANKS` in `js/ranks.js` and its name in
 `js/i18n/` (`rank.<id>`).
+
+### pet-art.mjs: the pets' drawings
+
+Makes `js/pet-art.js`: the 12 pets (`js/pets.js`), each a Noto Emoji animal
+taken apart into named parts that `js/pet-moves.js` can move. It needs two npm
+packages that aren't in `tools/package.json` (one is large and only this uses
+it), so install them first; `--no-save` keeps `package.json` as it is:
+
+```
+cd tools
+npm install --no-save svgpath@2.6.0 @iconify-json/noto@1.2.10
+node pet-art.mjs
+```
+
+It prints each pet's size and its parts. To add a pet: an entry in `PETS` in the
+script (its top comment says how), then its moves in `js/pet-moves.js`, its
+themes in `js/pets.js` and its words in `js/i18n/` (`pet.<id>`,
+`pet.<id>.home`). Then run Prettier on `js/pet-art.js`, and look at the pet in
+High contrast, Monochrome, Color-safe, Night Red and Newspaper, which have
+colours of their own for it (`js/pet-colours.js`). The emoji are under the Apache
+License 2.0: keep `js/pet-art-LICENSE.txt` with them.
 
 ---
 

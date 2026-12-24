@@ -127,6 +127,24 @@ export const CONFIG = {
   // unless the player trades this many free hints per rocket when it starts.
   ROCKET_CARRY_PRICE: 5,
 
+  // Pets (js/pets.js). The chance that a win finds one, by the win's stars:
+  // [at least this many stars, chance].
+  PET_CHANCE: [
+    [12, 0.1],
+    [10, 0.07],
+    [7, 0.05],
+    [0, 0.03],
+  ],
+  // Each Star Rank earned makes that chance this much greater (12 stars: 10%
+  // with no rank, 16.5% with all 13).
+  PET_RANK_BONUS: 0.05,
+  // A replay that beats the player's best stars counts like a new win. One
+  // that doesn't has this chance, if it has at least this many stars; else none.
+  PET_REPLAY_CHANCE: 0.005,
+  PET_REPLAY_STARS: 7,
+  // After this many wins in a row with no pet, the next one always finds one.
+  PET_SURE_AFTER: 24,
+
   // Google Play Games: the project ID from Play Console (Play Games Services →
   // Configuration), a number of about 12 digits. The Android build puts it in
   // the app; while it's empty, saves through Play Games stay off

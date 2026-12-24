@@ -82,10 +82,17 @@ change, or a new one is added.
 - **A new theme** gets its Swipe Trails look from a line in `THEMES` in
   `js/trails.js` (the looks are in `FAMILIES` above it). Without one it gets
   the plain sparkles.
+- **A new theme** also needs a home for the pets: add it to the list it suits in
+  `PETS` in `js/pets.js`. Without one, any pet can turn up there.
+- **The pets' drawings** (`js/pet-art.js`) are made by `tools/pet-art.mjs`:
+  change that, not the file. How they move is `js/pet-moves.js`. A pet's part
+  must never be seen twice (a paw raised while the same leg still stands).
+- **A new theme with only a few colours** (like High contrast or Night Red)
+  needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **New saved progress** (a localStorage key, through `Store` in
   `js/storage.js`) usually belongs in `BACKUP_KEYS` in `js/progress.js`, so
   backups and cloud saves carry it. "Reset everything" keeps only settings,
-  the player ID, `themeTokens`, Star Ranks (`starRank`), free hints and
+  the player ID, `themeTokens`, Star Ranks (`starRank`), `pets`, free hints and
   rockets, the note that a new player's starting hints were given
   (`starter`), the events already shown (`eventsSeen`: their gifts are in the
   wallet that's kept), and what was bought in the store apps (see

@@ -4,7 +4,7 @@
 // 5, 10, 15, 20, ... 2000: 89 in all). Tokens buy:
 //   - the extra themes (PREMIUM in js/themes.js), 1 token each
 //   - perks (PERKS below), 1-3 tokens each (Theme Shuffle is free for everyone)
-// 46 themes + 16 for the perks = 62 tokens, so earning all leaves spares.
+// 46 themes + 18 for the perks = 64 tokens, so earning all leaves spares.
 //
 // Saved under 'themeTokens' (its name from before perks) as
 //   { earned, unlocked: [theme ids], perks: [perk ids], free: [theme ids], vouchers: n }
@@ -81,6 +81,18 @@ export const PERKS = {
   swipeTrails: {
     cost: 1,
     setting: 'swipeTrails',
+  },
+  // js/pets.js (Pets.slots): each makes room for one more pet
+  secondPet: {
+    cost: 1,
+    setting: 'secondPet',
+  },
+  // `needs`: can't be unlocked until this perk is. (Either would make room for
+  // one more; unlocked alone, "Third Pet" would only give two.)
+  thirdPet: {
+    cost: 1,
+    setting: 'thirdPet',
+    needs: 'secondPet',
   },
   // css/style.css (body.golden-letters)
   // `packOff`: when it comes with Unlock Everything it starts switched off
@@ -324,9 +336,16 @@ export const Unlocks = {
     return this.packOwned() || load().perks.includes(id) || (this.debug && debugPerks().includes(id));
   },
 
-  /** Spend PERKS[id].cost tokens on a perk. Returns false if not enough (or already owned). */
+  /** The perk that has to be unlocked before this one (its id), or null if nothing's in the way. */
+  perkNeeds(id) {
+    const first = PERKS[id]?.needs;
+    return first && !this.ownsPerk(first) ? first : null;
+  },
+
+  /** Spend PERKS[id].cost tokens on a perk. Returns false if not enough (or already owned, or another comes first). */
   buyPerk(id) {
     if (!(id in PERKS) || PERKS[id].free || this.ownsPerk(id) || this.tokens() < PERKS[id].cost) return false;
+    if (this.perkNeeds(id)) return false;
     if (this.debug) {
       Store.set('themeDebugPerks', [...debugPerks(), id]);
     } else {
