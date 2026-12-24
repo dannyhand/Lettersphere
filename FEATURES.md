@@ -78,7 +78,8 @@ goes away.
 - 66 themes: 18 each of light, semi-dark and dark, and 12 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
-  A new background fades in a moment after the theme changes.
+  A new background fades in a moment after the theme changes. Neon Yellow's is a
+  pinball table that plays by itself.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
   (`css/themes-special.css`). Free: High contrast, Monochrome, Color-safe

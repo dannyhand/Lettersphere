@@ -1,0 +1,638 @@
+/* Backgrounds of Mint, Coral, Lilac, Lagoon, Forest, Ember and Deep Sea (built
+   by js/backgrounds-nature.js). Same rule as css/backgrounds.css: only transform
+   and opacity animate. */
+
+/* pictures that are the inside of a piece that moves */
+.bv-sway > svg,
+.bv-swim > svg,
+.bv-dash > svg,
+.bv-toss > svg,
+.bv-gust > svg,
+.bv-leap > svg,
+.bv-eyes > svg,
+.bv-eyes-once > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- shared ---------- */
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.bv-sway {
+  will-change: transform;
+  animation: bv-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bv-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* wins: something tossed up, tumbling, and coming down again */
+.bv-toss {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bv-toss var(--d) linear var(--t) both;
+}
+@keyframes bv-toss {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate(calc(var(--dx) * 0.7), var(--up)) rotate(calc(var(--spin) * 0.55)) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--up) * 0.3)) rotate(var(--spin)) scale(1);
+    opacity: 0;
+  }
+}
+/* wins: a cluster (js/bg-kit.js) opening out where it is */
+.bv-puff {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bv-puff var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes bv-puff {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  20%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+/* wins: a cluster rushing upward (bubbles, fireflies, sparks) */
+.bv-gush {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bv-gush var(--d) cubic-bezier(0.25, 0.6, 0.5, 1) var(--t) both;
+}
+@keyframes bv-gush {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.5));
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* ---------- Coral ---------- */
+/* a shoal swimming across (it's drawn facing right; bv-flip turns it round) */
+.bv-swim {
+  left: 0;
+  will-change: transform;
+  animation: bv-swim var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bv-swim {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+#bg .bv-flip {
+  transform: scaleX(-1);
+}
+.bv-dash {
+  left: 0;
+  transform: translateX(var(--from));
+  will-change: transform;
+  animation: bv-swim var(--d) cubic-bezier(0.4, 0.1, 0.7, 0.9) var(--t) both;
+}
+.bv-bubble {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 1.2px rgba(226, 110, 92, 0.55);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bv-bubble var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bv-bubble {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Lilac ---------- */
+/* the win: the dusk brightens, and flowers stream across on the wind */
+.bv-dusk {
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 40% 50%,
+    rgba(226, 200, 255, 0.34),
+    rgba(236, 170, 220, 0.16) 60%,
+    transparent
+  );
+  animation: bv-swell-once 3.8s ease-in-out both;
+}
+@keyframes bv-swell-once {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+.bv-gust {
+  --s: 1;
+  will-change: transform;
+  opacity: 0;
+  animation: bv-gust var(--d) cubic-bezier(0.35, 0.3, 0.6, 0.8) var(--t) both;
+}
+@keyframes bv-gust {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(var(--s));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(var(--s));
+    opacity: 1;
+  }
+}
+
+/* ---------- Lagoon ---------- */
+.bv-sunglow {
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: radial-gradient(
+    ellipse 50% 100% at 50% 100%,
+    rgba(255, 208, 156, 0.62),
+    rgba(255, 176, 130, 0.26) 45%,
+    transparent 100%
+  );
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: bv-sunglow 7s ease-in-out infinite alternate;
+}
+@keyframes bv-sunglow {
+  from {
+    transform: scale(0.94);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+/* its light on the water: one set of dashes comes up as the other goes down */
+.bv-shimmer {
+  opacity: 0.5;
+  will-change: opacity;
+  animation: bv-shimmer 1.7s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bv-shimmer {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+/* rings on the water, squashed as they're seen from the side */
+.bv-ring,
+.bv-ring-once {
+  border: 2px solid rgba(190, 246, 240, 0.8);
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.bv-ring {
+  animation: bv-ring var(--d) linear var(--delay, 0s) infinite;
+}
+.bv-ring-once {
+  border-width: 3px;
+  animation: bv-ring-once var(--d) ease-out var(--t) both;
+}
+@keyframes bv-ring {
+  0% {
+    transform: scale(0.05, 0.015);
+    opacity: 0.95;
+  }
+  58%,
+  100% {
+    transform: scale(1, 0.3);
+    opacity: 0;
+  }
+}
+@keyframes bv-ring-once {
+  0% {
+    transform: scale(0.05, 0.015);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1, 0.3);
+    opacity: 0;
+  }
+}
+/* the win: the sun flares, and fish leap in an arc */
+.bv-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 236, 196, 0.85),
+    rgba(255, 190, 140, 0.4) 40%,
+    transparent
+  );
+  animation: bv-flare 3.8s ease-in-out both;
+}
+@keyframes bv-flare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+.bv-leap {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bv-leap var(--d) linear var(--t) both;
+}
+@keyframes bv-leap {
+  0% {
+    transform: translate(0, 0) rotate(var(--r0));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 0) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+
+/* ---------- Forest ---------- */
+.bv-mist {
+  left: -20%;
+  right: -20%;
+  will-change: transform;
+  animation: bv-mist var(--d) ease-in-out infinite alternate;
+}
+@keyframes bv-mist {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+/* a firefly: a bright point in a soft glow (it moves as css/backgrounds.css .bg-firefly) */
+.bv-fly {
+  background: radial-gradient(
+    closest-side,
+    #fffde0 14%,
+    rgba(230, 255, 122, 0.62) 26%,
+    rgba(230, 255, 122, 0.16) 55%,
+    transparent
+  );
+  will-change: transform, opacity;
+}
+/* eyes: shut for a long time, then open for a few seconds, with two blinks */
+.bv-eyes {
+  opacity: 0.8;
+  will-change: transform, opacity;
+  animation: bv-eyes var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bv-eyes {
+  0%,
+  66% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+  67.5% {
+    transform: scaleY(1);
+    opacity: 0.9;
+  }
+  75% {
+    transform: scaleY(1);
+  }
+  75.8% {
+    transform: scaleY(0.05);
+  }
+  76.6%,
+  84% {
+    transform: scaleY(1);
+  }
+  84.8% {
+    transform: scaleY(0.05);
+  }
+  85.6% {
+    transform: scaleY(1);
+  }
+  92% {
+    transform: scaleY(1);
+    opacity: 0.9;
+  }
+  93.5%,
+  100% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+}
+.bv-eyes-once {
+  opacity: 0;
+  animation: bv-eyes-once var(--d) linear var(--t) both;
+}
+@keyframes bv-eyes-once {
+  0% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+  6%,
+  40% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  44% {
+    transform: scaleY(0.05);
+  }
+  48%,
+  88% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+}
+
+/* ---------- Ember ---------- */
+/* the heat above the coals */
+.bv-heat {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 122, 60, 0.36),
+    rgba(255, 110, 50, 0.12) 60%,
+    transparent
+  );
+  will-change: opacity;
+  animation: bv-breathe 6s ease-in-out infinite alternate;
+}
+.bv-hot {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe9a6, #ffb04a 42%, rgba(255, 110, 45, 0.5) 70%, transparent);
+  will-change: opacity;
+  animation: bv-breathe var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.bv-breathe {
+  opacity: 0.7;
+  will-change: opacity;
+  animation: bv-breathe var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bv-breathe {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* the win: a breath on the coals, three times */
+.bv-blow {
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 70%,
+    rgba(255, 186, 92, 0.6),
+    rgba(255, 112, 40, 0.42) 50%,
+    transparent
+  );
+  opacity: 0;
+  animation: bv-blow 3.8s ease-in-out both;
+}
+@keyframes bv-blow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.45;
+  }
+  46% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.45;
+  }
+  74% {
+    opacity: 0.85;
+  }
+}
+
+/* ---------- Deep Sea ---------- */
+.bv-shaft {
+  top: -10%;
+  height: 62vh;
+  transform-origin: 50% 0;
+  background: linear-gradient(90deg, transparent, rgba(120, 220, 230, 0.2) 40% 60%, transparent);
+  -webkit-mask-image: linear-gradient(#000, transparent 92%);
+  mask-image: linear-gradient(#000, transparent 92%);
+  will-change: transform;
+  animation: bv-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+/* smoke from a vent: a soft puff that spreads as it climbs */
+.bv-smoke {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(120, 150, 165, 0.5),
+    rgba(90, 125, 142, 0.24) 55%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bv-smoke var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bv-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.7);
+    opacity: 0;
+  }
+}
+/* the submarine goes down and comes up again, its beam turning about its lamp */
+.bv-dive {
+  will-change: transform;
+  animation: bv-dive 38s ease-in-out infinite alternate;
+}
+@keyframes bv-dive {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+.bv-beam {
+  position: absolute;
+  transform-origin: 100% 50%;
+  transform: rotate(-24deg);
+  will-change: transform;
+  animation: bv-beam 9s ease-in-out infinite alternate;
+}
+@keyframes bv-beam {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(-38deg);
+  }
+}
+.bv-blink {
+  position: absolute;
+  will-change: opacity;
+  animation: bv-blink 3s linear infinite;
+}
+@keyframes bv-blink {
+  0%,
+  52%,
+  100% {
+    opacity: 0.12;
+  }
+  8%,
+  30% {
+    opacity: 1;
+  }
+}
+/* a jellyfish's bell closing and opening */
+.bv-pulse {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 20%;
+  will-change: transform;
+  animation: bv-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+.bv-pulse > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bv-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.08, 0.9);
+  }
+  60% {
+    transform: scale(0.95, 1.05);
+  }
+}
+.bv-hover {
+  will-change: transform;
+  animation: bv-dive 8s ease-in-out infinite alternate;
+}
+.bv-lure {
+  position: absolute;
+  will-change: opacity;
+  animation: bv-lure 4.6s ease-in-out infinite alternate;
+}
+@keyframes bv-lure {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* the win: the water lights up, and a great whale goes by */
+.bv-deepglow {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 75% 45% at 50% 42%,
+    rgba(31, 209, 193, 0.26),
+    rgba(74, 120, 255, 0.1) 60%,
+    transparent
+  );
+  animation: bv-swell-once 3.8s ease-in-out both;
+}
+.bv-pass {
+  left: 0;
+  transform: translateX(var(--from));
+  will-change: transform;
+  animation: bv-swim 3.6s cubic-bezier(0.35, 0.3, 0.65, 0.7) both;
+}
+.bv-swell {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: bv-swell 0.9s ease-in-out 4 alternate both;
+}
+@keyframes bv-swell {
+  from {
+    transform: translateY(-5%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(5%) rotate(3deg);
+  }
+}
+
+/* ---------- motion reduced: where the pieces that move rest ---------- */
+:root.reduce-motion #bg .bv-swim {
+  transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rs, 0.5)));
+}
+:root.reduce-motion #bg .bv-bubble {
+  opacity: 0.9;
+  transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs)));
+}
+:root.reduce-motion #bg .bv-ring {
+  opacity: calc(0.8 - var(--rs, 0.5) * 0.7);
+  transform: scale(var(--rs, 0.5), calc(var(--rs, 0.5) * 0.3));
+}
+:root.reduce-motion #bg .bv-smoke {
+  opacity: calc(0.8 - var(--rs) * 0.7);
+  transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs))) scale(calc(0.4 + var(--rs)));
+}

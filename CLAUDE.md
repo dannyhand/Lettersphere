@@ -82,6 +82,9 @@ change, or a new one is added.
 - **A new theme** gets its Swipe Trails look from a line in `THEMES` in
   `js/trails.js` (the looks are in `FAMILIES` above it). Without one it gets
   the plain sparkles.
+- **A background that starts endless animations from script** (its design's
+  `after`) must return a function that stops them. They carry on after their
+  elements have gone, and slow down every theme shown after it.
 - **A new theme** also needs a home for the pets: add it to the list it suits in
   `PETS` in `js/pets.js`. Without one, any pet can turn up there.
 - **The pets' drawings** (`js/pet-art.js`) are made by `tools/pet-art.mjs`:

@@ -3788,7 +3788,6 @@ function runFigures(box, plans) {
   };
   /** One beat on: what's due is drawn in, a figure whose time is up starts to fade, a faded one is put away. */
   const tick = () => {
-    if (!box.contains(figures[0])) return clearInterval(timer); // the background was drawn again: these are gone
     if (document.hidden) return; // (nothing is drawn while the game is out of sight: sync() on the way back)
     const beat = Math.round((performance.now() - begun) / BEAT);
     if (beat === last) return;
@@ -3810,10 +3809,15 @@ function runFigures(box, plans) {
   const timer = setInterval(tick, BEAT);
   // back from another app or tab: pick the round up where it has got to
   const back = () => {
-    if (!box.contains(figures[0])) return document.removeEventListener('visibilitychange', back);
     if (!document.hidden) sync();
   };
   document.addEventListener('visibilitychange', back);
+  // (how to stop it all, for when another background takes its place)
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', back);
+    figures.forEach((_, n) => putAway(n));
+  };
 }
 
 /**

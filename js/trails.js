@@ -348,7 +348,7 @@ const THEMES = {
   dusk: 'stars',
   sage: ['leaves', [ACCENT, '#b9e8c9', ACCENT2]],
   clay: ['sand', [ACCENT, ACCENT2, '#ffe1d4']],
-  lilac: 'crystals',
+  lilac: 'petals',
   lagoon: 'ripples',
   stone: 'blocks',
   aurora: ['stars', ['#7dffb2', '#c9a8ff', '#ffffff']],

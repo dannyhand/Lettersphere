@@ -33,7 +33,7 @@ const deg = (d) => `${fx(d)}deg`; // degrees for a CSS transform
  * .bx-fall in css/backgrounds-extra.css). --rs is where it rests when motion
  * is reduced.
  */
-function drifter(
+export function drifter(
   r,
   { x, size, y0 = '-12vh', y1 = '112vh', fall, sway, swayX, turn = [0, 0], inner = 'bx-sway', op = 1 },
   svg
@@ -1291,79 +1291,6 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // Light shafts from the surface, drifting specks, swaying kelp, jellyfish.
-  'deep-sea'(r) {
-    let h = el('bg-glow', { background: `linear-gradient(${tint('accent', 10)}, transparent 55%)` });
-    for (let i = 0; i < 6; i++) {
-      h += el('bx-ray', {
-        left: `${fx(between(r, -5, 90))}%`,
-        width: `${fx(between(r, 8, 20))}vmin`,
-        '--r0': deg(between(r, -14, -4)),
-        '--r1': deg(between(r, 4, 14)),
-        ...timing(r, 9, 16),
-      });
-    }
-    // kelp swaying along the bottom
-    for (let i = 0; i < 9; i++) {
-      const hgt = between(r, 22, 46);
-      let d = 'M10 100';
-      for (let y = 100; y > 0; y -= 12) d += `Q${y % 24 ? 4 : 16} ${y - 6} 10 ${y - 12}`;
-      h += el(
-        'bx-kelp',
-        {
-          left: `${fx(r() * 96)}%`,
-          height: `${fx(hgt)}vh`,
-          width: `${fx(hgt * 0.18)}vh`,
-          '--r0': deg(between(r, -7, -2)),
-          '--r1': deg(between(r, 2, 7)),
-          ...timing(r, 5, 9),
-        },
-        `<svg viewBox="0 0 20 100" preserveAspectRatio="none"><path d="${d}" style="fill:none;stroke:var(--accent);stroke-opacity:.16;stroke-width:3.5;stroke-linecap:round"/></svg>`
-      );
-    }
-    h += el(
-      'bx-ice',
-      { height: '12%' },
-      `<svg viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M0 50C150 30 260 70 420 48S700 30 820 52 960 40 1000 46V120H0Z" style="fill:#000;fill-opacity:.35"/></svg>`
-    );
-    // marine snow: specks in a tile that drifts slowly down (one moving layer)
-    let specks = '';
-    for (let i = 0; i < 14; i++) {
-      const x = between(r, 0, 240);
-      const y = between(r, 0, 300);
-      const c = `r="${fx(between(r, 0.8, 1.8))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.15, 0.45))}"`;
-      specks += `<circle cx="${fx(x)}" cy="${fx(y)}" ${c}/><circle cx="${fx(x)}" cy="${fx(y - 300)}" ${c}/>`;
-    }
-    h += el(
-      'bg-pan',
-      { '--px': '-240px', '--py': '300px', '--d': '80s' },
-      `<svg class="bg-tile" width="200%" height="200%" style="top:-300px;left:0"><defs><pattern id="bxSnow" width="240" height="300" patternUnits="userSpaceOnUse">${specks}</pattern></defs><rect width="100%" height="100%" fill="url(#bxSnow)"/></svg>`
-    );
-    for (let i = 0; i < 5; i++) {
-      const s = between(r, 10, 19);
-      const c = i % 2 ? 'accent' : 'accent-2';
-      h += drifter(
-        r,
-        {
-          x: between(r, 4, 86),
-          size: s,
-          y0: '110vh',
-          y1: '-30vh',
-          fall: [55, 95],
-          sway: [6, 10],
-          swayX: between(r, 2, 5),
-          turn: [-6, 6],
-        },
-        el(
-          'bx-jelly',
-          { '--d': `${fx(between(r, 2.2, 3.4))}s`, '--delay': `${fx(-r() * 3)}s`, color: `var(--${c})` },
-          JELLY_SVG
-        )
-      );
-    }
-    return h;
-  },
-
   // A circuit board: copper traces from a chip, with signals running along them.
   circuit(r) {
     const { svg, traces, chip } = board(r);
@@ -1383,7 +1310,7 @@ export const EXTRA_DESIGNS = {
       html: h,
       // (once on screen) each signal dot gets its own animation along its trace, made here as keyframes
       after(box) {
-        box.querySelectorAll('.bx-signal').forEach((dot) => {
+        const running = [...box.querySelectorAll('.bx-signal')].map((dot) => {
           const t = moving[Number(dot.dataset.i)];
           const frames = [];
           let run = 0;
@@ -1399,8 +1326,14 @@ export const EXTRA_DESIGNS = {
           frames[frames.length - 1].opacity = 0;
           frames.push({ ...frames[frames.length - 1], offset: 1 });
           const duration = ((t.len / between(r, 90, 160)) * 1000) / travel;
-          dot.animate(frames, { duration, iterations: Infinity, delay: -r() * duration, easing: 'linear' });
+          return dot.animate(frames, {
+            duration,
+            iterations: Infinity,
+            delay: -r() * duration,
+            easing: 'linear',
+          });
         });
+        return () => running.forEach((a) => a.cancel());
       },
     };
   },
@@ -1481,52 +1414,6 @@ export const EXTRA_DESIGNS = {
           { '--d': `${fx(between(r, 20, 40))}s` },
           `<svg viewBox="0 0 100 100" class="bx-glow-2"><polygon points="50,8 92,82 8,82" style="fill:none;stroke:var(--accent-2);stroke-opacity:.45;stroke-width:3"/></svg>`
         )
-      );
-    }
-    return h;
-  },
-
-  // A laser show: beams sweeping from three emitters through haze.
-  'neon-yellow'(r) {
-    let h = el('bg-glow', {
-      background: `radial-gradient(ellipse at 50% 100%, ${tint('accent', 12)}, transparent 60%), radial-gradient(ellipse at 50% 0%, ${tint('accent-2', 8)}, transparent 50%)`,
-    });
-    h += `<svg class="bg-full"><defs><pattern id="bxDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.1" style="fill:var(--text);fill-opacity:.08"/></pattern></defs><rect width="100%" height="100%" fill="url(#bxDots)"/></svg>`;
-    const emitters = [
-      [4, 100, -82, -18],
-      [96, 100, -162, -98],
-      [50, 0, 38, 142],
-    ];
-    emitters.forEach(([x, y, lo, hi], e) => {
-      for (let b = 0; b < 4; b++) {
-        const c = (b + e) % 2 ? 'accent-2' : 'accent';
-        const a0 = between(r, lo, hi);
-        const a1 = between(r, lo, hi);
-        h += el('bx-beam', {
-          left: `${x}%`,
-          top: `${y}%`,
-          background: `linear-gradient(90deg, var(--${c}), ${tint(c, 40)} 40%, transparent)`,
-          'box-shadow': `0 0 8px ${tint(c, 60)}`,
-          opacity: fx(between(r, 0.3, 0.5)),
-          '--a0': deg(a0),
-          '--a1': deg(a1),
-          ...timing(r, 6, 12),
-        });
-      }
-      h += el('bx-emitter', { left: `${x}%`, top: `${y}%` });
-    });
-    for (let i = 0; i < 16; i++) {
-      const s = between(r, 1, 2.2);
-      h += el(
-        'bg-shape bg-twinkle',
-        {
-          left: `${fx(r() * 100)}%`,
-          top: `${fx(r() * 100)}%`,
-          width: `${fx(s)}vmin`,
-          height: `${fx(s)}vmin`,
-          ...timing(r, 2, 5),
-        },
-        `<svg viewBox="-10 -10 20 20"><path d="${SPARKLE}" style="fill:var(--${i % 2 ? 'accent' : 'accent-2'})"/></svg>`
       );
     }
     return h;
@@ -2616,14 +2503,6 @@ const LANTERN_SVG =
   '<rect x="-4" y="9.6" width="8" height="2.2" rx="1" style="fill:var(--accent-text);fill-opacity:.55"/>' +
   '<circle cy="13" r="1" style="fill:var(--accent-2)"/></svg>';
 
-/** A jellyfish (its colour comes from CSS `color`). */
-const JELLY_SVG =
-  '<svg viewBox="-12 -12 24 32" style="overflow:visible">' +
-  '<path d="M-10 0C-10-13 10-13 10 0 7 2 4-.5 0 1.5-4-.5-7 2-10 0Z" style="fill:currentColor;fill-opacity:.32;stroke:currentColor;stroke-opacity:.6;stroke-width:.6"/>' +
-  '<path d="M-5-3C-4-7 4-7 5-3" style="fill:none;stroke:currentColor;stroke-opacity:.45;stroke-width:.6"/>' +
-  '<path d="M-6 1C-8 6-4 9-6 15M-2 2C-3 8 0 11-2 18M2 2C3 7 0 11 2 17M6 1C8 6 4 10 6 14" style="fill:none;stroke:currentColor;stroke-opacity:.4;stroke-width:.7;stroke-linecap:round"/>' +
-  '</svg>';
-
 /**
  * Aurora curtains (glow: 1 normal, 2 brighter for the win effect), spread
  * between `tops` (% of their container's height).
@@ -2828,11 +2707,9 @@ export const EXTRA_SEEDS = {
   storm: 31,
   lantern: 32,
   cosmos: 33,
-  'deep-sea': 34,
   circuit: 35,
   'neon-blue': 36,
   'neon-orange': 37,
-  'neon-yellow': 38,
   ringworld: 39,
   temple: 40,
   plumage: 41,
@@ -3065,43 +2942,6 @@ export const EXTRA_WINS = {
     },
   },
 
-  // a glowing school of fish sweeps by, with a smaller one the other way
-  'deep-sea': {
-    speed: 3,
-    draw(r) {
-      // a little glowing fish in theme colour c; a school of n of them crossing at height y0
-      const fish = (c) =>
-        `<svg viewBox="-13 -6 26 12" class="${c === 'accent' ? 'bx-glow-1' : 'bx-glow-2'}"><ellipse rx="7" ry="3.3" style="fill:var(--${c});fill-opacity:.85"/><polygon points="-6,0 -12,-4.5 -12,4.5" style="fill:var(--${c});fill-opacity:.7"/><circle cx="4" cy="-0.8" r=".8" style="fill:var(--bg)"/></svg>`;
-      let h = rings([
-        ['50%', '45%', 0.1, tint('accent', 70), '2px'],
-        ['50%', '45%', 0.8, tint('accent-2', 60), '2px'],
-      ]);
-      // add a school of `n` fish in the theme colour `c`, crossing at about
-      // `y0` % down the screen; `cls` is which way they swim, `size` their
-      // smallest and biggest width (vmin)
-      const school = (n, cls, y0, c, size) => {
-        for (let i = 0; i < n; i++) {
-          const dx = between(r, 0, 34);
-          const s = between(r, size[0], size[1]);
-          h += el(
-            cls,
-            {
-              top: `${fx(y0 + between(r, -9, 9))}%`,
-              width: `${fx(s)}vmin`,
-              height: `${fx(s / 2)}vmin`,
-              '--t': `${fx(0.1 + dx / 30)}s`,
-              '--d': `${fx(between(r, 2.6, 3.1))}s`,
-            },
-            el('bx-wiggle', { '--sd': `${fx(between(r, 0.25, 0.4))}s` }, fish(c))
-          );
-        }
-      };
-      school(40, 'bx-swim', between(r, 30, 45), 'accent', [5, 9]);
-      school(18, 'bx-swim bx-swim-back', between(r, 62, 74), 'accent-2', [3.8, 6.4]);
-      return h;
-    },
-  },
-
   // power surge: the traces light up outward from the chip
   circuit: {
     speed: 4,
@@ -3168,24 +3008,6 @@ export const EXTRA_WINS = {
       for (let i = 0; i < 7; i++)
         list.push(['50%', '30%', 0.15 + i * 0.4, tint(i % 2 ? 'accent-2' : 'accent', 85), '4px']);
       return '<div class="bx-boom"></div>' + rings(list);
-    },
-  },
-
-  // the finale: a fan of lasers sweeps from the stage, glitter everywhere
-  'neon-yellow': {
-    speed: 4,
-    draw(r) {
-      let h = '';
-      const N = 18;
-      for (let i = 0; i < N; i++) {
-        const c = i % 2 ? 'accent-2' : 'accent';
-        h += el('bx-fan', {
-          '--a': deg(-170 + (i / (N - 1)) * 160),
-          background: `linear-gradient(90deg, #fff, var(--${c}) 8%, ${tint(c, 30)} 50%, transparent)`,
-          'box-shadow': `0 0 10px ${tint(c, 70)}`,
-        });
-      }
-      return h + sparkles(r, 34, ['var(--accent)', 'var(--accent-2)', '#fff']);
     },
   },
 

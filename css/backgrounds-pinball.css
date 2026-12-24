@@ -1,0 +1,163 @@
+/* Background of Neon Yellow (built by js/backgrounds-pinball.js): a neon
+   pinball table. Same rule as css/backgrounds.css: only transform and opacity
+   animate. The ball, the flippers and what the ball strikes are animated from
+   the script, which knows when each is struck. */
+
+.bp-lamp > svg,
+.bp-lit > svg,
+.bp-flipper > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bp-art path,
+.bp-lamp path,
+.bp-lit path,
+.bp-flipper path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a lamp that comes on in its turn */
+.bp-lamp {
+  opacity: 0;
+  will-change: opacity;
+  animation: bp-lamp var(--d) linear var(--delay) infinite;
+}
+@keyframes bp-lamp {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  18% {
+    opacity: 0.9;
+  }
+  42%,
+  100% {
+    opacity: 0;
+  }
+}
+/* a bumper or sling lit up */
+.bp-lit {
+  opacity: 0;
+  will-change: opacity;
+}
+.bp-flipper {
+  will-change: transform;
+}
+.bp-ball,
+.bp-tail {
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+.bp-ball {
+  background: radial-gradient(circle at 36% 32%, #fff 20%, #fff7b0 45%, var(--accent) 80%);
+  box-shadow:
+    0 0 6px 1px rgba(255, 255, 255, 0.7),
+    0 0 18px 5px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.bp-tail {
+  background: var(--accent);
+  opacity: var(--o);
+}
+
+/* ---------- the win ---------- */
+.bp-warm {
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    color-mix(in srgb, var(--accent) 26%, transparent),
+    color-mix(in srgb, var(--accent-2) 9%, transparent) 60%,
+    transparent
+  );
+  animation: bp-warm 3.8s ease-in-out both;
+}
+@keyframes bp-warm {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  65% {
+    opacity: 1;
+  }
+}
+/* (three slow waves, not a flicker) */
+.bp-all {
+  inset: 0;
+  opacity: 0;
+  animation: bp-all 3.8s ease-in-out both;
+}
+@keyframes bp-all {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  40%,
+  68% {
+    opacity: 1;
+  }
+  26%,
+  54% {
+    opacity: 0.35;
+  }
+}
+.bp-throw {
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fff 20%, #fff7b0 45%, var(--accent) 80%);
+  box-shadow: 0 0 16px 4px color-mix(in srgb, var(--accent) 60%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bp-throw var(--d) linear var(--t) both;
+}
+@keyframes bp-throw {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.5, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.35);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 5vh);
+    opacity: 0;
+  }
+}
+.bp-sparks {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bp-sparks 1.1s cubic-bezier(0.15, 0.7, 0.4, 1) var(--t) both;
+}
+@keyframes bp-sparks {
+  0% {
+    transform: scale(calc(var(--s) * 0.15));
+    opacity: 0;
+  }
+  15%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* With motion reduced: some of the lamps and bumpers stay lit. */
+:root.reduce-motion #bg .bp-lamp {
+  opacity: 0.45;
+}
+:root.reduce-motion #bg .bp-lit {
+  opacity: var(--rs, 0);
+}
