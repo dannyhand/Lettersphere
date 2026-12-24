@@ -189,8 +189,8 @@ export const CONFIG = {
     1390, 1400, 1430, 1460, 1490, 1500, 1530, 1560, 1590, 1600, 1630, 1660, 1690, 1700, 1730, 1760, 1790,
     1800, 1830, 1860, 1890, 1900, 1930, 1960, 1990, 2000,
   ],
-  // Typed into the Player ID box in Options: debug mode on/off (1000 theme
-  // tokens for testing). Not 10 digits, so it can never be a real player ID.
+  // Typed into the Player ID box in Options: debug mode on/off (1000 tokens and
+  // every pet, for testing). Not 10 digits, so it can never be a real player ID.
   DEBUG_CODE: '8675309',
 
   // Points for a free hint: 10 until the player reaches level 15, then 25, on

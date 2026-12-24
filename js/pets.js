@@ -41,6 +41,11 @@
 //   gifts ['owl:15']: earned at that many hearts, and the player hasn't opened
 //         that pet's page since (a dot shows the way there)
 //
+// Debug mode (js/unlocks.js) has every pet, with everything they earn: a record
+// of its own, 'petsDebug', which goes when debug mode ends and isn't in backups.
+// The player's own isn't touched by what's done to those pets. It only gets
+// what the levels won meanwhile would have given it anyway.
+//
 // Adding a pet: a line in PETS (with its home's themes), its drawing and moves
 // (js/pet-art.js, js/pet-moves.js), its hat, glasses, scarf, ride and three
 // tricks, how the others' fit it (js/pet-wear.js, js/pet-rides.js), and its words
@@ -54,6 +59,7 @@ import { MERGE_ON_RESTORE } from './progress.js';
 import { tr } from './i18n.js';
 
 const KEY = 'pets';
+const DEBUG_KEY = 'petsDebug'; // (js/unlocks.js toggleDebug removes it)
 
 /** Each pet and the themes that are its home, in the order the Pets page shows them. */
 export const PETS = {
@@ -203,8 +209,24 @@ function addHearts(s, id, n) {
   });
   return earned;
 }
-/** The saved record. */
-const saved = () => tidy(Store.get(KEY, {}));
+/** The player's own record. */
+const own = () => tidy(Store.get(KEY, {}));
+/**
+ * Record `s` with every pet in it, and enough hearts on each for everything
+ * they earn, with nothing left to tell the player about.
+ */
+function complete(s) {
+  const all = CONFIG.PET_REWARDS.at(-1)[0];
+  for (const id of Object.keys(PETS)) {
+    s.have[id] ??= { at: new Date().toISOString(), hearts: 0, wear: {} };
+    s.have[id].hearts = Math.max(s.have[id].hearts, all);
+  }
+  return { ...s, news: [], gifts: [] };
+}
+/** The record in use: the player's own or, in debug mode, that one's (made from the player's own at first). */
+const saved = () => (Unlocks.debug ? complete(tidy(Store.get(DEBUG_KEY) ?? Store.get(KEY, {}))) : own());
+/** Saves the record in use. */
+const save = (s) => Store.set(Unlocks.debug ? DEBUG_KEY : KEY, s);
 
 export const Pets = {
   /** The pets found, in PETS order. */
@@ -244,7 +266,7 @@ export const Pets = {
     if (!s.have[id] || (from && !this.earned(kind, from))) return;
     if (from) s.have[id].wear[kind] = from;
     else delete s.have[id].wear[kind];
-    Store.set(KEY, s);
+    save(s);
   },
 
   /** The pets that have earned something since the player last opened their page. */
@@ -258,7 +280,7 @@ export const Pets = {
   takeGifts(id) {
     const s = saved();
     const mine = s.gifts.filter((g) => g.startsWith(`${id}:`));
-    if (mine.length) Store.set(KEY, { ...s, gifts: s.gifts.filter((g) => !mine.includes(g)) });
+    if (mine.length) save({ ...s, gifts: s.gifts.filter((g) => !mine.includes(g)) });
     return mine.map((g) => Number(g.split(':')[1]));
   },
 
@@ -290,7 +312,7 @@ export const Pets = {
     if (!s.have[id]) return false;
     const was = this.out();
     const out = was.includes(id) ? was.filter((p) => p !== id) : [...was, id].slice(-this.slots());
-    Store.set(KEY, { ...s, out });
+    save({ ...s, out });
     return out.includes(id);
   },
 
@@ -314,16 +336,29 @@ export const Pets = {
    * earned (addHearts). A replay that doesn't beat the player's best gives no
    * hearts.
    */
-  win({ stars, prevBest = null, theme }) {
+  win(win) {
+    // Debug mode: the player's own pets have the win too, or a level won for
+    // the first time would be lost to them. (They tell the player afterwards.)
+    if (Unlocks.debug) {
+      const mine = own();
+      this.count(mine, win, Math.min(this.slots(), mine.out.length || 1));
+      Store.set(KEY, mine);
+    }
     const s = saved();
+    const result = this.count(s, win);
+    save(s);
+    return result;
+  },
+
+  /** Counts a win in record `s`, where `room` pets can be out: see win, which saves it. */
+  count(s, { stars, prevBest = null, theme }, room = this.slots()) {
     const counts = prevBest === null || stars > prevBest;
-    const earned = counts ? this.out().flatMap((id) => addHearts(s, id, 1)) : [];
-    const found = this.find(s, { stars, prevBest, counts, theme });
+    const earned = counts ? s.out.slice(-room).flatMap((id) => addHearts(s, id, 1)) : [];
+    const found = this.find(s, { stars, prevBest, counts, theme, room });
     if (found && !found.fresh) {
       earned.push(...addHearts(s, found.id, CONFIG.PET_AGAIN_HEARTS));
       found.hearts = s.have[found.id].hearts;
     }
-    Store.set(KEY, s);
     return { found, earned };
   },
 
@@ -334,7 +369,7 @@ export const Pets = {
    * one always finds a pet. (Replays that don't beat the player's best aren't
    * counted, either way.)
    */
-  find(s, { stars, prevBest, counts, theme }) {
+  find(s, { stars, prevBest, counts, theme, room }) {
     const sure = counts && s.dry >= CONFIG.PET_SURE_AFTER;
     if (!sure && Math.random() >= this.chance(stars, prevBest)) {
       if (counts) s.dry++;
@@ -347,7 +382,7 @@ export const Pets = {
       s.have[id] = { at: new Date().toISOString(), hearts: 0, wear: {} };
       s.news.push(id);
       // it comes along straight away if there's room
-      if (s.out.length < this.slots()) s.out.push(id);
+      if (s.out.length < room) s.out.push(id);
     }
     return { id, fresh, hearts: s.have[id].hearts };
   },
@@ -359,17 +394,17 @@ export const Pets = {
   /** This one's card has been shown. */
   shown(id) {
     const s = saved();
-    if (s.news.includes(id)) Store.set(KEY, { ...s, news: s.news.filter((p) => p !== id) });
+    if (s.news.includes(id)) save({ ...s, news: s.news.filter((p) => p !== id) });
   },
 
   /**
    * Fold a record from a backup or cloud save into the one here, so loading an
    * older save never loses a pet or what it earned: every pet of both, with its
    * earliest date and the most hearts. Who's out, and what each has on, come
-   * from the one being loaded.
+   * from the one being loaded. (Always the player's own, in debug mode too.)
    */
   merge(other) {
-    const s = saved();
+    const s = own();
     const o = tidy(other);
     const have = {};
     for (const id of Object.keys(PETS)) {

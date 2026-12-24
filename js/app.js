@@ -3315,7 +3315,7 @@ $('player-id').addEventListener('blur', (e) => {
   e.target.value = ''; // hide it again
   if (v === playerId()) return;
   if (v === CONFIG.DEBUG_CODE) {
-    // debug mode (js/unlocks.js): 1000 theme tokens for testing, or back to normal
+    // debug mode (js/unlocks.js): 1000 tokens and every pet for testing, or back to normal
     const on = Unlocks.toggleDebug();
     previewing = null;
     previewWinEffect(null); // stop a preview's pending effect

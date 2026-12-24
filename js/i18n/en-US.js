@@ -284,7 +284,7 @@ export default {
   'options.motionNote': 'The background stays still; no win effects',
   'options.version': 'Lettersphere v{v}',
   'options.exportShare': 'Export / share backup',
-  'options.debugOn': 'Debug mode on: 1000 tokens',
+  'options.debugOn': 'Debug mode on: 1000 tokens and every pet',
   'options.debugOff': 'Debug mode off',
   'options.badPlayerId': 'A player ID is 10 digits — not changed',
   'options.playerIdSaved': 'Player ID saved',

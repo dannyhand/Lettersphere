@@ -276,8 +276,8 @@ the first hint that would cost a star asks first. `js/purchases.js`; setup in
 have the donation links instead.
 
 **Debug mode:** type `8675309` (`CONFIG.DEBUG_CODE`) into the Player ID box in
-Options for 1000 test tokens. Type it again to turn it off; what was unlocked
-with them locks again.
+Options for 1000 test tokens and every pet, with all their accessories and
+tricks. Type it again to go back to your own tokens and pets.
 
 ## More in the game
 
