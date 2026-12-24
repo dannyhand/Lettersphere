@@ -1,0 +1,505 @@
+/* Backgrounds of Daylight, Dusk, Sage, Clay, Stone, Graphite, Plum and Noir
+   (built by js/backgrounds-classic.js). Same rule as css/backgrounds.css: only
+   transform and opacity animate. */
+
+/* pictures that fill the piece they're in */
+.bc-kite > svg,
+.bc-launch > svg,
+.bc-planet > svg,
+.bc-buzz > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- shared by some wins ---------- */
+/* a light that swells and dies away */
+.bc-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 214, 0.9),
+    rgba(255, 210, 122, 0.45) 40%,
+    transparent
+  );
+  animation: bv-flare 3.8s ease-in-out both;
+}
+.bc-pinkflare {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 232, 244, 0.8),
+    rgba(240, 160, 220, 0.4) 40%,
+    transparent
+  );
+}
+.bc-coolflare {
+  background: radial-gradient(
+    closest-side,
+    rgba(226, 251, 255, 0.7),
+    rgba(77, 208, 225, 0.26) 40%,
+    transparent
+  );
+}
+
+/* ---------- Daylight ---------- */
+.bc-kite > svg,
+.bc-launch > svg {
+  position: absolute;
+  inset: 0;
+}
+/* a kite pulling at its string (--tilt: how it flies), and its tail swinging */
+.bc-kite {
+  transform: rotate(var(--tilt));
+  will-change: transform;
+  animation: bc-kite var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bc-kite {
+  from {
+    transform: rotate(calc(var(--tilt) - 5deg));
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--tilt) + 5deg));
+  }
+}
+.bc-tail {
+  position: absolute;
+  will-change: transform;
+  animation: bc-tail calc(var(--d) * 0.6) ease-in-out infinite alternate;
+}
+@keyframes bc-tail {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(11deg);
+  }
+}
+/* the win: a kite going up, swinging as it climbs */
+.bc-launch {
+  opacity: 0;
+  will-change: transform;
+  animation: bc-launch var(--d) cubic-bezier(0.35, 0.1, 0.55, 0.9) var(--t) both;
+}
+@keyframes bc-launch {
+  0% {
+    transform: rotate(var(--tilt));
+    opacity: 1;
+  }
+  30% {
+    transform: translate(calc(var(--dx) * 0.9), calc(var(--up) * 0.3)) rotate(calc(var(--tilt) + 14deg));
+  }
+  62% {
+    transform: translate(calc(var(--dx) * -0.2), calc(var(--up) * 0.62)) rotate(calc(var(--tilt) - 14deg));
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) rotate(calc(var(--tilt) + 8deg));
+    opacity: 1;
+  }
+}
+
+/* ---------- Dusk ---------- */
+/* lamps in windows: on for most of the time */
+.bc-lamps {
+  animation-name: bc-lamps;
+}
+@keyframes bc-lamps {
+  0%,
+  62%,
+  100% {
+    opacity: 1;
+  }
+  66%,
+  92% {
+    opacity: 0;
+  }
+}
+.bc-domelight {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 224, 150, 0.7),
+    rgba(255, 190, 100, 0.25) 45%,
+    transparent
+  );
+}
+/* the win: the sunset's colours come back, the lamps come on, meteors */
+.bc-afterglow {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 206, 140, 0.6),
+    rgba(255, 150, 140, 0.22) 55%,
+    transparent
+  );
+}
+.bc-lampson {
+  opacity: 0;
+  animation: bv-swell-once 3.8s ease-in-out both;
+}
+.bc-meteor {
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 200, 0.55) 60%, #fff);
+  transform-origin: 0 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bc-meteor var(--d) cubic-bezier(0.3, 0.2, 0.7, 0.8) var(--t) both;
+}
+@keyframes bc-meteor {
+  0% {
+    transform: rotate(var(--a)) translateX(var(--from)) scaleX(0.2);
+    opacity: 0;
+  }
+  18%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--to)) scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Sage ---------- */
+/* a bee: over to the other end of its trip, turn round, and back */
+.bc-bee {
+  will-change: transform;
+  animation: bc-bee var(--d) linear var(--delay) infinite;
+}
+@keyframes bc-bee {
+  0% {
+    transform: translate(0, 0);
+    animation-timing-function: ease-in-out;
+  }
+  24% {
+    transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.25));
+    animation-timing-function: ease-in-out;
+  }
+  42%,
+  49.9% {
+    transform: translate(var(--dx), var(--dy));
+  }
+  50% {
+    transform: translate(var(--dx), var(--dy)) scaleX(-1);
+    animation-timing-function: ease-in-out;
+  }
+  74% {
+    transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.8)) scaleX(-1);
+    animation-timing-function: ease-in-out;
+  }
+  92%,
+  99.9% {
+    transform: translate(0, 0) scaleX(-1);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.bc-buzz {
+  height: 100%;
+  will-change: transform;
+  animation: bc-buzz 0.45s ease-in-out infinite alternate;
+}
+@keyframes bc-buzz {
+  from {
+    transform: translateY(-5%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(6%) rotate(3deg);
+  }
+}
+/* a drop of honey: it swells on the comb, then falls */
+.bc-drip {
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+  animation: bc-drip 9s linear infinite;
+}
+@keyframes bc-drip {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: scale(1, 1.15);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+  60% {
+    transform: translateY(var(--fall)) scale(0.8, 1.2);
+    opacity: 1;
+  }
+  60.1%,
+  100% {
+    transform: translateY(var(--fall)) scale(0);
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bc-drip {
+  transform: scale(0.8);
+}
+/* the win: the swarm going over */
+.bc-swarm {
+  will-change: transform;
+  animation: bc-swarm var(--d) cubic-bezier(0.4, 0.2, 0.6, 0.85) var(--t) both;
+}
+@keyframes bc-swarm {
+  40% {
+    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 1.1));
+  }
+  70% {
+    transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.4));
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* ---------- Clay ---------- */
+/* everything here moves in steps, like a stop-motion film */
+.bc-steps {
+  animation-timing-function: steps(var(--n, 12));
+}
+.bc-stepspin {
+  will-change: transform;
+  animation: bg-spin 18s steps(60) infinite;
+}
+.bc-rock {
+  will-change: transform;
+  animation: bc-rock var(--d) steps(1) var(--delay) infinite;
+}
+@keyframes bc-rock {
+  0% {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  25%,
+  75% {
+    transform: rotate(0deg) scaleY(1.015);
+  }
+  50% {
+    transform: rotate(var(--turn));
+  }
+}
+.bc-crawl {
+  left: 0;
+  transform: translateX(36vw);
+  will-change: transform;
+  animation: bc-crawl 70s steps(260) -24s infinite;
+}
+@keyframes bc-crawl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+/* the win: a flower popping up, and balls bursting off the rainbow */
+.bc-pop {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: bc-pop 2.9s steps(1) var(--t) both;
+}
+@keyframes bc-pop {
+  0% {
+    transform: scale(0);
+  }
+  4% {
+    transform: scale(0.5, 0.3);
+  }
+  8% {
+    transform: scale(0.85, 1.2);
+  }
+  12% {
+    transform: scale(1.12, 0.88);
+  }
+  16% {
+    transform: scale(0.97, 1.05) rotate(-3deg);
+  }
+  20%,
+  44% {
+    transform: rotate(4deg);
+  }
+  32%,
+  56% {
+    transform: rotate(-4deg);
+  }
+  68% {
+    transform: rotate(3deg);
+  }
+  80% {
+    transform: scale(1.1, 0.8);
+  }
+  85% {
+    transform: scale(0.8, 0.4);
+  }
+  90%,
+  100% {
+    transform: scale(0);
+  }
+}
+.bc-burst {
+  will-change: transform;
+  animation: bc-burst 1.75s steps(14) var(--t) both;
+}
+@keyframes bc-burst {
+  0% {
+    transform: scale(0);
+  }
+  18% {
+    transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.6)) scale(1.15);
+  }
+  70% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0);
+  }
+}
+
+/* ---------- Stone ---------- */
+.bc-gatelight {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 222, 150, 0.6),
+    rgba(255, 200, 110, 0.2) 50%,
+    transparent
+  );
+}
+.bc-mote {
+  width: 0.8vmin;
+  height: 0.8vmin;
+  border-radius: 50%;
+  background: #ffe2a0;
+}
+
+/* ---------- Graphite ---------- */
+/* a sketch redrawn over and over: it jumps a hair to and fro */
+.bc-boil {
+  will-change: transform;
+  animation: bc-boil 1.35s steps(1) var(--delay) infinite;
+}
+@keyframes bc-boil {
+  0% {
+    transform: none;
+  }
+  33% {
+    transform: translate(0.8px, -0.5px) rotate(0.7deg);
+  }
+  66% {
+    transform: translate(-0.7px, 0.6px) rotate(-0.6deg);
+  }
+}
+/* the pencil's point goes round the circle (R from its middle), the pencil keeping its slope */
+.bc-draw {
+  transform: rotate(40deg) translateY(calc(var(--R) * -1)) rotate(-40deg);
+  will-change: transform;
+  animation: bc-draw var(--d) linear var(--delay) infinite;
+}
+@keyframes bc-draw {
+  from {
+    transform: rotate(0deg) translateY(calc(var(--R) * -1)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateY(calc(var(--R) * -1)) rotate(-360deg);
+  }
+}
+/* the win: a petal coloured in */
+.bc-colour {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bc-colour 2.3s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--t) both;
+}
+@keyframes bc-colour {
+  0% {
+    transform: rotate(calc(var(--a) - 24deg)) scale(0.3);
+    opacity: 0;
+  }
+  28%,
+  66% {
+    transform: rotate(var(--a)) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Plum ---------- */
+.bc-spark {
+  width: 1.7vmin;
+  height: 1.7vmin;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe3ee, rgba(255, 143, 171, 0.7) 45%, transparent);
+}
+/* the win: fruit coming down */
+.bc-tumble {
+  will-change: transform;
+  animation: bc-tumble var(--d) cubic-bezier(0.45, 0.15, 0.8, 0.75) var(--t) both;
+}
+@keyframes bc-tumble {
+  to {
+    transform: translate(var(--dx), var(--fall)) rotate(var(--spin));
+  }
+}
+
+/* ---------- Noir ---------- */
+.bc-cone,
+.bc-clip {
+  overflow: hidden;
+}
+/* light through a blind, sliding by */
+.bc-blinds {
+  opacity: 0.75;
+  will-change: transform, opacity;
+  animation: bc-blinds 15s ease-in-out infinite;
+}
+@keyframes bc-blinds {
+  0%,
+  100% {
+    transform: translateX(calc(var(--dx) * -0.4));
+    opacity: 0.25;
+  }
+  45% {
+    transform: translateX(calc(var(--dx) * 0.2));
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(var(--dx));
+    opacity: 0.3;
+  }
+}
+.bc-neon {
+  animation: bc-neon 11s linear infinite;
+}
+@keyframes bc-neon {
+  0%,
+  71%,
+  76%,
+  100% {
+    opacity: 1;
+  }
+  72%,
+  74% {
+    opacity: 0.35;
+  }
+}
+/* the win: a car's headlights going by */
+.bc-headlight {
+  background:
+    radial-gradient(
+      ellipse 34% 50% at 66% 58%,
+      rgba(255, 250, 226, 0.95),
+      rgba(255, 240, 190, 0.3) 26%,
+      transparent
+    ),
+    linear-gradient(90deg, transparent 8%, rgba(220, 246, 255, 0.24) 64%, transparent 96%);
+  -webkit-mask-image: linear-gradient(transparent, #000 40%, #000 75%, transparent);
+  mask-image: linear-gradient(transparent, #000 40%, #000 75%, transparent);
+  will-change: transform;
+  animation: bc-headlight var(--d) cubic-bezier(0.4, 0.2, 0.6, 0.8) var(--t) both;
+}
+@keyframes bc-headlight {
+  to {
+    transform: translateX(var(--dx));
+  }
+}

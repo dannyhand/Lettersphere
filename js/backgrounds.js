@@ -1,9 +1,9 @@
 // Animated theme backgrounds — pure CSS + inline SVG, no image files.
 //
-// Each theme gets its own geometric design, drawn into <div id="bg"> (fixed,
-// behind everything). Colours come from the theme's CSS variables, so a design
-// always matches its theme. High contrast, Monochrome and Color-safe have
-// none (they're for seeing the game clearly).
+// Each theme gets its own design, a scene or a pattern, drawn into
+// <div id="bg"> (fixed, behind everything) in colours that go with the theme's.
+// High contrast, Monochrome and Color-safe have none (they're for seeing the
+// game clearly).
 //
 // Performance: everything that moves is its own element animated with
 // `transform` / `opacity` only (see css/backgrounds.css), which phones can do
@@ -18,7 +18,8 @@
 //      js/backgrounds-scenes.js, WILD_DESIGNS in js/backgrounds-wild.js,
 //      FAIR_DESIGNS in js/backgrounds-fair.js, EARTH_DESIGNS in
 //      js/backgrounds-earth.js, NATURE_DESIGNS in js/backgrounds-nature.js,
-//      PINBALL_DESIGNS in js/backgrounds-pinball.js) that
+//      PINBALL_DESIGNS in js/backgrounds-pinball.js, CLASSIC_DESIGNS in
+//      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in SEEDS (or EXTRA_SEEDS): any number, fixed for good
@@ -30,7 +31,7 @@
 // The app calls Background.render(theme) when the theme changes and
 // Background.celebrate(theme) when a level is won.
 
-import { seeded, fx, tint, el, timing, litWave, rings } from './bg-kit.js';
+import { seeded, fx, tint, el, timing } from './bg-kit.js';
 import { Motion } from './motion.js';
 import { EXTRA_DESIGNS, EXTRA_WINS, EXTRA_SEEDS } from './backgrounds-extra.js';
 import { MORE_DESIGNS, MORE_WINS } from './backgrounds-more.js';
@@ -40,6 +41,8 @@ import { WILD_DESIGNS, WILD_WINS, WILD_SEEDS } from './backgrounds-wild.js';
 import { FAIR_DESIGNS, FAIR_WINS, FAIR_SEEDS } from './backgrounds-fair.js';
 import { EARTH_DESIGNS, EARTH_WINS, EARTH_SEEDS } from './backgrounds-earth.js';
 import { NATURE_DESIGNS, NATURE_WINS, NATURE_SEEDS } from './backgrounds-nature.js';
+import { CLASSIC_DESIGNS, CLASSIC_WINS, CLASSIC_SEEDS } from './backgrounds-classic.js';
+import { GRAND_DESIGNS, GRAND_WINS, GRAND_SEEDS } from './backgrounds-grand.js';
 import { PINBALL_DESIGNS, PINBALL_WINS, PINBALL_SEEDS } from './backgrounds-pinball.js';
 
 const NONE = new Set(['contrast', 'mono']);
@@ -48,198 +51,6 @@ const NONE = new Set(['contrast', 'mono']);
 // Each returns HTML for the inside of #bg. Units: % of the screen, vmin for sizes.
 
 const DESIGNS = {
-  // Soft round shapes drifting slowly, like light through a window.
-  daylight(r) {
-    let h = '';
-    for (let i = 0; i < 12; i++) {
-      const s = 14 + r() * 38;
-      h += el('bg-shape bg-float', {
-        left: `${fx(r() * 100)}%`,
-        top: `${fx(r() * 100)}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        'border-radius': '50%',
-        background: tint(i % 3 ? 'accent' : 'accent-2', 7 + r() * 6),
-        '--dx': `${fx(r() * 8 - 4)}vmin`,
-        '--dy': `${fx(-4 - r() * 8)}vmin`,
-        ...timing(r, 22, 44),
-      });
-    }
-    return h;
-  },
-
-  // Concentric orbits with small planets turning at different speeds.
-  // The orbits are circles, so they don't need to turn: they're drawn once,
-  // and only each small planet moves (a layer the size of a planet; turning
-  // the whole orbit meant five moving layers each bigger than the screen).
-  dusk(r) {
-    const U = 0.75; // the orbits' 200-unit drawing is 150vmax wide: vmax per unit
-    const radii = [16, 26, 37, 49, 62];
-    let orbits = '';
-    let planets = '';
-    radii.forEach((rad, i) => {
-      const a = r() * 360;
-      const planet = 0.9 + r() * 1.4;
-      orbits += `<circle r="${rad}" style="fill:none;stroke:var(--text);stroke-opacity:.09;stroke-width:.35"/>`;
-      planets += el(`bg-moon${i % 2 ? ' bg-moon-rev' : ''}`, {
-        left: '50%',
-        top: '62%',
-        width: `${fx(planet * 2 * U)}vmax`,
-        height: `${fx(planet * 2 * U)}vmax`,
-        margin: `${fx(-planet * U)}vmax 0 0 ${fx(-planet * U)}vmax`,
-        background: tint(i % 2 ? 'accent-2' : 'accent', 55),
-        '--a': `${fx(a % (Math.PI * 2))}rad`,
-        '--R': `${fx(rad * U)}vmax`,
-        '--d': `${80 + i * 35}s`,
-      });
-    });
-    return `<svg class="bg-orbits" viewBox="-100 -100 200 200">${orbits}</svg>${planets}`;
-  },
-
-  // A honeycomb outline with a few cells gently glowing in turn. The grid is
-  // in screen pixels (no viewBox), so the glowing cells line up with it.
-  sage(r) {
-    const S = 30; // hex radius (px); flat-topped hexes tile every 90 x 52px
-    // a hexagon's corner points round cx,cy
-    const hex = (cx, cy) =>
-      Array.from({ length: 6 }, (_, k) => {
-        const a = (Math.PI / 3) * k;
-        return `${fx(cx + S * Math.cos(a))},${fx(cy + S * Math.sin(a))}`;
-      }).join(' ');
-    const line = 'fill:none;stroke:var(--text);stroke-opacity:.08;stroke-width:1';
-    // the two hexes of one tile, plus the pieces that cross its edges
-    const centers = [
-      [30, 26],
-      [75, 0],
-      [75, 52],
-      [-15, 0],
-      [-15, 52],
-    ];
-    const tile = centers.map(([x, y]) => `<polygon points="${hex(x, y)}" style="${line}"/>`).join('');
-    let h = `<svg class="bg-full"><defs><pattern id="bgSage" width="90" height="52" patternUnits="userSpaceOnUse">${tile}</pattern></defs><rect width="100%" height="100%" fill="url(#bgSage)"/></svg>`;
-    // spread the glowing cells over the whole window (a laptop is much bigger than a phone)
-    const cols = Math.ceil(window.innerWidth / 90);
-    const rows = Math.ceil(window.innerHeight / 52);
-    const count = Math.min(24, Math.max(10, Math.round((cols * rows) / 18)));
-    for (let i = 0; i < count; i++) {
-      // pick a real cell of the grid: (30 + 90i, 26 + 52j) or (75 + 90i, 52j)
-      const col = Math.floor(r() * cols);
-      const row = Math.floor(r() * rows);
-      const odd = r() < 0.5;
-      const cx = odd ? 75 + 90 * col : 30 + 90 * col;
-      const cy = odd ? 52 * row : 26 + 52 * row;
-      h += el(
-        'bg-shape bg-pulse',
-        {
-          left: `${cx - S}px`,
-          top: `${cy - 26}px`,
-          width: `${S * 2}px`,
-          height: '52px',
-          '--o': '0.2',
-          '--rs': fx(r()),
-          ...timing(r, 7, 13),
-        },
-        `<svg viewBox="${-S} -26 ${S * 2} 52"><polygon points="${hex(0, 0)}" style="fill:var(--accent)"/></svg>`
-      );
-    }
-    return h;
-  },
-
-  // A boho wall mural: rainbow arches rising from the bottom edge and a corner,
-  // plus a low sun. Each arch slowly swells while a soft shimmer runs through
-  // its bands from the outside in.
-  clay(r) {
-    const bands = [
-      ['accent', 0.14],
-      ['surface-2', 0.45],
-      ['accent-2', 0.12],
-      ['text', 0.07],
-      ['accent', 0.1],
-    ];
-    // Concentric rings centred on a point at the edge of the screen (x, y in %),
-    // so only the part that's on screen shows. size in vmin.
-    const rainbow = (x, y, size, count) => {
-      const shimmer = 10 + r() * 4;
-      let inner = '';
-      for (let k = 0; k < count; k++) {
-        const [col, op] = bands[k % bands.length];
-        const outer = 50 - k * (50 / count);
-        const width = (50 / count) * 0.78; // a gap between bands
-        const shape =
-          k === count - 1
-            ? `<circle r="${fx(outer)}" style="fill:var(--${col});fill-opacity:${op}"/>`
-            : `<circle r="${fx(outer - width / 2)}" style="fill:none;stroke:var(--${col});stroke-opacity:${op};stroke-width:${fx(width)}"/>`;
-        inner += el(
-          'bg-band',
-          { '--bd': `${fx(shimmer)}s`, '--bdelay': `${fx(k * 0.9 - shimmer)}s` },
-          `<svg viewBox="-50 -50 100 100">${shape}</svg>`
-        );
-      }
-      return el(
-        'bg-shape',
-        {
-          left: `calc(${x}% - ${size / 2}vmin)`,
-          top: `calc(${y}% - ${size / 2}vmin)`,
-          width: `${size}vmin`,
-          height: `${size}vmin`,
-        },
-        el('bg-arch bg-swell', timing(r, 18, 26), inner)
-      );
-    };
-    let h = rainbow(50, 100, 150, 5) + rainbow(0, 0, 96, 4) + rainbow(100, 44, 52, 3);
-    // a low sun, drifting a little
-    h += el('bg-shape bg-float', {
-      left: '70%',
-      top: '14%',
-      width: '17vmin',
-      height: '17vmin',
-      'border-radius': '50%',
-      background: tint('accent-2', 15),
-      '--dx': '-2vmin',
-      '--dy': '3vmin',
-      ...timing(r, 22, 30),
-    });
-    // a few small dots for balance
-    for (let i = 0; i < 6; i++) {
-      const s = 1.6 + r() * 2.4;
-      h += el('bg-shape bg-float', {
-        left: `${fx(r() * 96)}%`,
-        top: `${fx(r() * 96)}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        'border-radius': '50%',
-        background: tint(i % 2 ? 'accent' : 'accent-2', 22),
-        '--dx': `${fx(r() * 6 - 3)}vmin`,
-        '--dy': `${fx(r() * 6 - 3)}vmin`,
-        ...timing(r, 20, 34),
-      });
-    }
-    return h;
-  },
-
-  // Stacked isometric cubes (outlines with soft shading) rising slowly.
-  stone() {
-    const top = `style="fill:var(--text);fill-opacity:.05"`;
-    const side = `style="fill:#000;fill-opacity:.06"`;
-    const edge = `style="fill:none;stroke:var(--text);stroke-opacity:.08;stroke-width:1;stroke-linejoin:round"`;
-    // one cube (its top, shaded side and outline) with its top corner at x,y
-    const cube = (x, y) =>
-      `<polygon points="${x},${y} ${x + 26},${y + 15} ${x},${y + 30} ${x - 26},${y + 15}" ${top}/>` +
-      `<polygon points="${x + 26},${y + 15} ${x},${y + 30} ${x},${y + 60} ${x + 26},${y + 45}" ${side}/>` +
-      `<path d="M${x - 26} ${y + 15}L${x} ${y}L${x + 26} ${y + 15}V${y + 45}L${x} ${y + 60}L${x - 26} ${y + 45}ZM${x - 26} ${y + 15}L${x} ${y + 30}L${x + 26} ${y + 15}M${x} ${y + 30}V${y + 60}" ${edge}/>`;
-    // one tile of the pattern, with the neighbours that overlap its edges
-    const cubes = [
-      [26, 0],
-      [26, 90],
-      [0, 45],
-      [52, 45],
-      [0, -45],
-      [52, -45],
-    ];
-    const tile = `<svg class="bg-tile" width="200%" height="200%"><defs><pattern id="bgStone" width="52" height="90" patternUnits="userSpaceOnUse">${cubes.map(([x, y]) => cube(x, y)).join('')}</pattern></defs><rect width="100%" height="100%" fill="url(#bgStone)"/></svg>`;
-    return el('bg-pan', { '--px': '0px', '--py': '-90px', '--d': '40s' }, tile);
-  },
-
   // A quiet starfield: fixed stars, a few twinkling, a rare shooting star.
   midnight(r) {
     let dots = '';
@@ -263,75 +74,6 @@ const DESIGNS = {
       '--d': '14s',
       '--delay': '-4s',
       background: `linear-gradient(90deg, transparent, ${tint('text', 55)})`,
-    });
-    return h;
-  },
-
-  // A blueprint grid with a slow light sweep and turning compass arcs.
-  graphite(r) {
-    const grid = `<svg class="bg-full" width="100%" height="100%"><defs><pattern id="bgGs" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" style="fill:none;stroke:var(--accent);stroke-opacity:.05;stroke-width:1"/></pattern><pattern id="bgGl" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="url(#bgGs)"/><path d="M120 0H0V120" style="fill:none;stroke:var(--accent);stroke-opacity:.1;stroke-width:1"/></pattern></defs><rect width="100%" height="100%" fill="url(#bgGl)"/></svg>`;
-    let h = grid;
-    h += el('bg-sweep', {
-      '--d': '16s',
-      background: `linear-gradient(90deg, transparent, ${tint('accent', 7)}, transparent)`,
-    });
-    for (let i = 0; i < 3; i++) {
-      const s = 36 + r() * 40;
-      h += el(
-        `bg-shape ${i % 2 ? 'bg-spin' : 'bg-spin-rev'}`,
-        {
-          left: `${fx(r() * 80 - 10)}%`,
-          top: `${fx(r() * 80 - 10)}%`,
-          width: `${fx(s)}vmin`,
-          height: `${fx(s)}vmin`,
-          '--d': `${fx(70 + r() * 60)}s`,
-        },
-        `<svg viewBox="-50 -50 100 100"><circle r="46" style="fill:none;stroke:var(--accent-2);stroke-opacity:.16;stroke-width:.5;stroke-dasharray:60 20 4 20"/><circle r="30" style="fill:none;stroke:var(--accent);stroke-opacity:.12;stroke-width:.5;stroke-dasharray:2 6"/><path d="M-50 0H50M0 -50V50" style="stroke:var(--accent);stroke-opacity:.08;stroke-width:.4"/></svg>`
-      );
-    }
-    return h;
-  },
-
-  // Nested squares slowly turning and breathing, like looking down a tunnel.
-  plum() {
-    let squares = '';
-    for (let i = 0; i < 11; i++) {
-      const s = 8 + i * 9;
-      const c = i % 2 ? 'accent-2' : 'accent';
-      squares += `<rect x="${-s}" y="${-s}" width="${s * 2}" height="${s * 2}" rx="${fx(s * 0.08)}" transform="rotate(${i * 7})" style="fill:none;stroke:var(--${c});stroke-opacity:${fx(0.16 - i * 0.009)};stroke-width:.6"/>`;
-    }
-    return el(
-      'bg-center bg-spin',
-      { '--d': '140s' },
-      el('bg-breathe', { '--d': '22s' }, `<svg viewBox="-100 -100 200 200">${squares}</svg>`)
-    );
-  },
-
-  // Almost nothing, to keep OLED screens dark: faint lines and one slow light.
-  noir(r) {
-    let lines = '';
-    for (let i = 0; i < 7; i++) {
-      const x = r() * 1400 - 200;
-      lines += `<line x1="${fx(x)}" y1="-50" x2="${fx(x + 500)}" y2="1050" style="stroke:var(--text);stroke-opacity:.05;stroke-width:1"/>`;
-    }
-    let h = el(
-      'bg-drift',
-      { '--d': '60s' },
-      `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${lines}</svg>`
-    );
-    // one faint orbit (drawn once) with a small light going round it; only
-    // the light moves, as on Dusk. (Its 200-unit drawing is 130vmax wide.)
-    h += `<svg class="bg-orbits" style="top:46%;width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax" viewBox="-100 -100 200 200"><circle r="70" style="fill:none;stroke:var(--text);stroke-opacity:.04;stroke-width:.4"/></svg>`;
-    h += el('bg-moon', {
-      left: '50%',
-      top: '46%',
-      width: '1.82vmax',
-      height: '1.82vmax',
-      margin: '-0.91vmax 0 0 -0.91vmax',
-      background: tint('accent', 60),
-      '--a': '0rad',
-      '--R': '45.5vmax',
-      '--d': '90s',
     });
     return h;
   },
@@ -371,15 +113,7 @@ const DESIGNS = {
 
 // One fixed seed per theme, so its layout never changes between visits.
 const SEEDS = {
-  daylight: 11,
-  dusk: 14,
-  sage: 15,
-  clay: 16,
-  stone: 19,
   midnight: 20,
-  graphite: 21,
-  plum: 22,
-  noir: 25,
   neon: 26,
 };
 
@@ -411,7 +145,9 @@ Object.assign(
   FAIR_DESIGNS,
   EARTH_DESIGNS,
   NATURE_DESIGNS,
-  PINBALL_DESIGNS
+  PINBALL_DESIGNS,
+  CLASSIC_DESIGNS,
+  GRAND_DESIGNS
 );
 Object.assign(
   SEEDS,
@@ -422,58 +158,12 @@ Object.assign(
   FAIR_SEEDS,
   EARTH_SEEDS,
   NATURE_SEEDS,
-  PINBALL_SEEDS
+  PINBALL_SEEDS,
+  CLASSIC_SEEDS,
+  GRAND_SEEDS
 );
 
 const WINS = {
-  // light rays fanning down from the top, slowly turning
-  daylight: { speed: 3, draw: () => '<div class="bg-beams"></div>' },
-
-  // the planets race round their orbits
-  dusk: { speed: 10 },
-
-  // the honeycomb lights up in a wave from the top left to the bottom right
-  sage: {
-    speed: 2,
-    draw(r, W, H) {
-      const tiles = [];
-      // a 45-degree front moving from the top-left corner to the bottom-right
-      const add = (cx, cy) => tiles.push(['bg-hex', cx - 30, cy - 26, (cx + cy) / (W + H)]);
-      for (let x = 30; x < W + 90; x += 90) for (let y = 26; y < H + 52; y += 52) add(x, y);
-      for (let x = 75; x < W + 90; x += 90) for (let y = 0; y < H + 52; y += 52) add(x, y);
-      return litWave(tiles, { secs: 2.4, o: 0.45, dur: 1 });
-    },
-  },
-
-  // the shimmer races through the arches, and rainbow bands ripple up out of the
-  // big arch at the bottom
-  clay: {
-    speed: 5,
-    draw() {
-      const colors = ['accent', 'accent-2', 'text', 'accent', 'accent-2', 'text'];
-      return rings(
-        colors.map((c, i) => ['50%', '100%', 0.15 + i * 0.38, tint(c, c === 'text' ? 22 : 45), '3.2vmin'])
-      );
-    },
-  },
-
-  // the cube tops light up in a wave rising from the bottom
-  stone: {
-    speed: 2,
-    into: '.bg-pan',
-    draw(r, W, H) {
-      const tiles = [];
-      // one cube top at (x, y); its turn to light comes sooner the lower it is
-      // (1 - y/H: the wave rises from the bottom)
-      const add = (x, y) => tiles.push(['bg-top', x - 26, y, 1 - y / H]);
-      for (let y = 0; y < H + 180; y += 90) {
-        for (let x = 26; x < W + 52; x += 52) add(x, y);
-        for (let x = 0; x < W + 52; x += 52) add(x, y + 45);
-      }
-      return litWave(tiles, { o: 0.2 });
-    },
-  },
-
   // a meteor shower
   midnight: {
     speed: 3,
@@ -491,18 +181,6 @@ const WINS = {
     },
   },
 
-  // scan lines cross the blueprint while the compasses spin
-  graphite: { speed: 8, draw: () => '<div class="bg-scan-x"></div><div class="bg-scan-y"></div>' },
-
-  // the tunnel turns and pulses: warp speed
-  plum: { speed: 10 },
-
-  // two quiet rings of light
-  noir: {
-    speed: 4,
-    draw: () => rings([0.2, 1.1].map((t) => ['50%', '46%', t, tint('text', 42), '2px'])),
-  },
-
   // the grid rushes toward you and the sun and horizon glow
   neon: { speed: 6, draw: () => '<div class="bg-win-sunglow"></div><div class="bg-win-horizon"></div>' },
 
@@ -515,6 +193,8 @@ const WINS = {
   ...EARTH_WINS,
   ...NATURE_WINS,
   ...PINBALL_WINS,
+  ...CLASSIC_WINS,
+  ...GRAND_WINS,
 };
 
 // The win effect that's playing: { layer (its extra pieces), anims (the theme's
@@ -688,6 +368,17 @@ const PIXEL_DESIGNS = new Set([
   'ember',
   'deep-sea',
   'neon-yellow',
+  'daylight',
+  'dusk',
+  'clay',
+  'stone',
+  'graphite',
+  'plum',
+  'noir',
+  'glacier',
+  'storm',
+  'lantern',
+  'temple',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

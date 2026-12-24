@@ -115,7 +115,7 @@ export const THEMES = [
     cellEmpty: '#f3d6df',
     shadow: '61, 31, 43',
   }),
-  // snowflakes over faceted blue ice
+  // an iceberg above and below the water, penguins, a narwhal
   theme('glacier', 'Glacier', 'light', {
     premium: true,
     bg: '#edf5fa',
@@ -129,7 +129,7 @@ export const THEMES = [
     cellEmpty: '#d3e4f0',
     shadow: '18, 48, 74',
   }),
-  // a giant sunflower head: seeds in a golden-angle spiral, slowly turning
+  // a field of sunflowers at sunrise, great ones nodding close by
   theme('sunflower', 'Sunflower', 'light', {
     premium: true,
     bg: '#fff8e4',
@@ -386,7 +386,7 @@ export const THEMES = [
     accent2: '#c59cff',
     cellEmpty: '#394e66',
   }),
-  // rain, rolling clouds and far-off lightning
+  // a thunderstorm over the plains: lightning, wheat bending, a wind pump
   theme('storm', 'Storm', 'semi', {
     premium: true,
     bg: '#353d4b',
@@ -399,7 +399,7 @@ export const THEMES = [
     accent2: '#ffd84d',
     cellEmpty: '#4a5466',
   }),
-  // paper lanterns drifting up into a violet evening sky
+  // a lakeside festival: paper lanterns in the sky and on the water
   theme('lantern', 'Lantern', 'semi', {
     premium: true,
     bg: '#3e3350',
@@ -412,7 +412,7 @@ export const THEMES = [
     accent2: '#ffe08a',
     cellEmpty: '#54476a',
   }),
-  // twilight through stained glass: a rose window, lancet windows, falling light
+  // a great hall at twilight: stained glass, its colours on the floor, candles
   theme('temple', 'Temple', 'semi', {
     premium: true,
     bg: '#1a1735',
@@ -586,7 +586,7 @@ export const THEMES = [
     accent2: '#ffd166',
     cellEmpty: '#35261f',
   }),
-  // pure black background saves battery on OLED phone screens
+  // a rainy street in an old film; mostly pure black, which saves battery on OLED phone screens
   theme('noir', 'Noir', 'dark', {
     bg: '#000000',
     surface: '#121212',

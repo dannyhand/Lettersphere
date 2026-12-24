@@ -1,0 +1,2341 @@
+// Backgrounds and win effects for eight of the themes everyone has from the
+// start: Daylight, Dusk, Sage, Clay, Stone, Graphite, Plum and Noir. Same
+// rules as the other background files (js/backgrounds.js explains them): only
+// transform and opacity animate, and layouts come from a seeded random
+// generator, so a theme always looks the same.
+//
+// Each is a scene that keeps the idea the theme began with (Sage's honeycomb,
+// Stone's cubes, Dusk's planets...) and its colours. The scenes keep most of
+// their detail at the edges, along the bottom, and in the gap between the
+// crossword and the wheel.
+// Styles: css/backgrounds-classic.css (classes start with bc-).
+//
+// Each theme here is a design function (`name(r)`, r: the theme's seeded
+// random numbers) returning the background's HTML, and a win effect
+// (`nameWin(r, W, H)`: W and H the window in px) returning the extra layer's
+// HTML. They're exported at the bottom and joined to the rest in
+// js/backgrounds.js.
+
+import {
+  fx,
+  el,
+  between,
+  deg,
+  pick,
+  screen,
+  put,
+  sprite,
+  cluster,
+  dot,
+  mix,
+  lumps,
+  timing,
+  litShapes,
+  view,
+  strip,
+  band,
+  land,
+  go,
+  rocker,
+  lin,
+  rad,
+  defs,
+  poly,
+  ring,
+  rainSheet,
+} from './bg-kit.js';
+import { drifter } from './backgrounds-extra.js';
+
+// Where things the win effects start from were drawn (set by the designs:
+// a win only plays over its own theme's background, so the design ran first).
+const layout = {};
+
+// ======================================================================
+// Daylight
+// ======================================================================
+/** A fair-weather cloud, w long and about h high, sitting on (0, 0): puffs, biggest near the middle, each lit from the upper left. fill: the gradient they're painted with. */
+function puffy(r, w, h, fill) {
+  const n = Math.max(6, Math.round((w / h) * 4.2));
+  const puffs = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    const hump = Math.sin(Math.PI * t) ** 0.7;
+    const R = h * (0.2 + 0.3 * hump) * between(r, 0.8, 1.2);
+    puffs.push([(t - 0.5) * w * 0.9, -h * hump * between(r, 0.12, 0.62), R]);
+  }
+  puffs.sort((a, b) => a[1] - b[1]);
+  return puffs
+    .map(([x, y, R]) => `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:url(#${fill})"/>`)
+    .join('');
+}
+
+const SPAR = 'fill:none;stroke:#fff;stroke-width:2.6;stroke-opacity:.75';
+const SHADE = 'fill:#0b1c4a;fill-opacity:.12'; // the half of a kite turned from the sun
+// The kites' sails, about (0, 0) in a 200-unit drawing. Each: [how far below
+// the middle its tail is tied on, what draws it in three colours].
+const SAILS = {
+  diamond: [
+    92,
+    (a, b) =>
+      poly(
+        [
+          [0, -84],
+          [0, -14],
+          [-60, -14],
+        ],
+        `fill:${a}`
+      ) +
+      poly(
+        [
+          [0, -84],
+          [60, -14],
+          [0, -14],
+        ],
+        `fill:${b}`
+      ) +
+      poly(
+        [
+          [-60, -14],
+          [0, -14],
+          [0, 92],
+        ],
+        `fill:${b}`
+      ) +
+      poly(
+        [
+          [0, -14],
+          [60, -14],
+          [0, 92],
+        ],
+        `fill:${a}`
+      ) +
+      poly(
+        [
+          [0, -84],
+          [60, -14],
+          [0, 92],
+          [0, -14],
+        ],
+        SHADE
+      ) +
+      `<path d="M0 -84V92M-60 -14H60" style="${SPAR}"/>`,
+  ],
+  delta: [
+    68,
+    (a, b, c) =>
+      poly(
+        [
+          [0, -58],
+          [-104, 44],
+          [0, 26],
+          [104, 44],
+        ],
+        `fill:${a}`
+      ) +
+      poly(
+        [
+          [-35, -24],
+          [-62, 3],
+          [-22, 30],
+          [0, 26],
+          [22, 30],
+          [62, 3],
+          [35, -24],
+          [0, 4],
+        ],
+        `fill:${b}`
+      ) +
+      poly(
+        [
+          [-26, 30],
+          [0, 70],
+          [26, 30],
+          [0, 26],
+        ],
+        `fill:${c}`
+      ) +
+      poly(
+        [
+          [0, -58],
+          [104, 44],
+          [0, 26],
+        ],
+        SHADE
+      ) +
+      `<path d="M0 -58V68M0 -58L-104 44M0 -58L104 44" style="${SPAR}"/>`,
+  ],
+  six: [
+    80,
+    (a, b, c) =>
+      poly(
+        [
+          [0, -80],
+          [56, -40],
+          [56, 40],
+          [0, 80],
+          [-56, 40],
+          [-56, -40],
+        ],
+        `fill:${a}`
+      ) +
+      `<circle r="36" style="fill:${b}"/><circle r="17" style="fill:${c}"/>` +
+      poly(
+        [
+          [0, -80],
+          [56, -40],
+          [56, 40],
+          [0, 80],
+        ],
+        SHADE
+      ) +
+      `<path d="M0 -80V80M-56 -40H56M-56 40H56" style="${SPAR}"/>`,
+  ],
+};
+/** A kite's ribbon tail, tied on at (0, 0) and blowing down to one side (lean: 1 right, -1 left), with bows along it. */
+function kiteTail([a, b, c], lean) {
+  const L = lean;
+  let bows = '';
+  for (const [x, y, t] of [
+    [4, 40, 20],
+    [14, 92, -30],
+    [50, 130, 14],
+    [48, 178, -24],
+    [80, 218, 30],
+  ])
+    bows += `<path d="M0 0L-13 -8V8ZM0 0L13 -8V8Z" transform="translate(${x * L} ${y}) rotate(${t})" style="fill:${t > 0 ? b : c}"/>`;
+  return `<path d="M0 0C${18 * L} 26 ${-20 * L} 48 ${10 * L} 78S${66 * L} 118 ${42 * L} 160S${70 * L} 214 ${104 * L} 236" style="fill:none;stroke:${a};stroke-width:3;stroke-linecap:round"/>${bows}`;
+}
+/**
+ * A kite flying at (x, y), S across: it pulls about on its string while its
+ * tail swings. `cls` and `vars`: how the whole of it moves.
+ */
+function flying(x, y, S, tilt, kind, cols, lean, cls, vars) {
+  const k = S / 200;
+  const [foot, sail] = SAILS[kind];
+  // the tail's own box: from where it's tied, 140 to the side it blows and 30 to the other
+  const left = lean > 0 ? -30 : -140;
+  return el(
+    cls,
+    {
+      left: `${fx(x - S * 0.6)}px`,
+      top: `${fx(y - S * 0.6)}px`,
+      width: `${fx(S * 1.2)}px`,
+      height: `${fx(S * 1.2)}px`,
+      '--tilt': deg(tilt),
+      ...vars,
+    },
+    sprite(
+      'bc-tail',
+      S * 0.6 + left * k,
+      S * 0.6 + foot * k,
+      170 * k,
+      245 * k,
+      `${left} 0 170 245`,
+      kiteTail(cols, lean),
+      {
+        'transform-origin': `${fx(-left * k)}px 0`,
+        '--d': vars['--d'],
+      }
+    ) + `<svg viewBox="-120 -120 240 240">${sail(...cols)}</svg>`
+  );
+}
+const KITES = {
+  blue: '#3d6df2',
+  sun: '#ffb020',
+  red: '#f2605a',
+  teal: '#22b8a6',
+  white: '#ffffff',
+  navy: '#27459f',
+};
+
+/** Daylight: a bright windy morning above the clouds: kites pulling at their strings, the sun turning its rays, clouds going by. */
+function daylight(r) {
+  const { W, H, M, wide } = view();
+  const sun = wide ? [W * 0.84, H * 0.2] : [W * 0.83, H * 0.13];
+  layout.daylight = { sun };
+  let h =
+    defs(
+      rad(
+        'bc-puff',
+        [
+          [0, '#ffffff'],
+          [0.4, '#fbfcff'],
+          [1, '#c6d6f8'],
+        ],
+        0.38,
+        0.26,
+        0.82
+      ) +
+        rad(
+          'bc-puff2',
+          [
+            [0, '#f3f7ff'],
+            [0.45, '#e6eefe'],
+            [1, '#c3d4f8'],
+          ],
+          0.4,
+          0.3,
+          0.78
+        ) +
+        rad('bc-sun', [
+          [0, '#fff6d8'],
+          [0.55, '#ffe08a'],
+          [1, '#ffc244'],
+        ])
+    ) +
+    el('bg-glow', {
+      background: `radial-gradient(circle at ${fx(sun[0])}px ${fx(sun[1])}px, rgba(255, 226, 150, 0.85), rgba(255, 236, 190, 0.35) ${fx(M * 0.3)}px, transparent ${fx(M * 0.72)}px), linear-gradient(#a9c8ff, #cfe0ff 34%, #eaf1ff 66%, #fbfcff)`,
+    });
+  // the sun, its rays turning
+  let rays = '';
+  for (let i = 0; i < 16; i++) {
+    const w = i % 2 ? 2.6 : 3.6;
+    rays += `<path d="M${-w} -56L0 ${i % 2 ? -78 : -96}L${w} -56Z" transform="rotate(${i * 22.5})" style="fill:#ffc548;fill-opacity:.8"/>`;
+  }
+  const S = M * 0.15;
+  h += sprite('bg-spin', sun[0] - S, sun[1] - S, S * 2, S * 2, '-100 -100 200 200', rays, { '--d': '90s' });
+  h += sprite(
+    'bc-still',
+    sun[0] - S / 2,
+    sun[1] - S / 2,
+    S,
+    S,
+    '-50 -50 100 100',
+    '<circle r="46" style="fill:url(#bc-sun)"/>'
+  );
+  // small clouds going by, far off: [x, y, length, how solid]
+  const passing = wide
+    ? [
+        [0.14, 0.2, 0.3, 0.8],
+        [0.5, 0.13, 0.22, 0.7],
+        [0.68, 0.42, 0.26, 0.8],
+        [0.3, 0.5, 0.2, 0.7],
+      ]
+    : [
+        [0.2, 0.2, 0.42, 0.9],
+        [0.7, 0.33, 0.36, 0.8],
+        [0.12, 0.45, 0.4, 0.8],
+        [0.72, 0.565, 0.5, 0.9],
+      ];
+  for (const [x, y, w, o] of passing) {
+    const cw = M * w;
+    h += sprite(
+      'bg-float',
+      W * x - cw * 0.6,
+      H * y - cw * 0.4,
+      cw * 1.2,
+      cw * 0.5,
+      `${fx(-cw * 0.6)} ${fx(-cw * 0.4)} ${fx(cw * 1.2)} ${fx(cw * 0.5)}`,
+      `<g style="opacity:${o}">${puffy(r, cw, cw * 0.3, 'bc-puff')}</g>`,
+      { '--dx': `${fx(M * between(r, 0.12, 0.2))}px`, '--dy': '0px', ...timing(r, 24, 36) }
+    );
+  }
+  // the clouds below: one bank standing still, two in front of it sliding by
+  const n = Math.max(3, Math.round(W / (M * 0.55)));
+  // a bank along `y` (0-1 down the window), its clouds `s` high
+  const bank = (y, s, fill) => {
+    let b = '';
+    for (let i = 0; i <= n; i++)
+      b += `<g transform="translate(${fx((W * (i + between(r, -0.2, 0.2))) / n)} ${fx(H * y + M * between(r, -0.03, 0.03))})">${puffy(r, M * between(r, 0.7, 0.95), M * s, fill)}</g>`;
+    return b;
+  };
+  h += strip(bank(0.83, 0.32, 'bc-puff2'), H * 0.83 - M * 0.34);
+  // the kites' strings, down to somewhere below the clouds
+  const { blue, sun: gold, red, teal, white, navy } = KITES;
+  // the kites: [x, y, size, tilt, sail, colours, the way the tail blows, where the string goes to (x)]
+  const kites = wide
+    ? [
+        [0.1, 0.34, 0.24, -16, 'diamond', [blue, gold, red], -1, 0.2],
+        [0.93, 0.62, 0.22, 18, 'six', [red, white, gold], 1, 0.8],
+        [0.24, 0.72, 0.17, 12, 'delta', [teal, gold, blue], 1, 0.3],
+        [0.56, 0.3, 0.13, -10, 'delta', [blue, white, red], -1, 0.6],
+        [0.05, 0.8, 0.12, 14, 'six', [gold, red, white], 1, 0.12],
+      ]
+    : [
+        [0.17, 0.115, 0.25, -14, 'diamond', [blue, gold, red], 1, 0.4],
+        [0.86, 0.485, 0.2, 16, 'six', [red, white, gold], -1, 0.62],
+        [0.13, 0.535, 0.17, -12, 'delta', [teal, gold, blue], 1, 0.34],
+        [0.94, 0.83, 0.15, 14, 'diamond', [gold, red, blue], -1, 0.8],
+        [0.05, 0.82, 0.13, 12, 'six', [blue, white, gold], 1, 0.2],
+        [0.55, 0.53, 0.09, -8, 'delta', [navy, blue, gold], -1, 0.5],
+      ];
+  let lines = '';
+  for (const [x, y, , , , , , to] of kites)
+    lines += `M${fx(W * x)} ${fx(H * y)}Q${fx(W * (x * 0.4 + to * 0.6))} ${fx(H * (y + (1 - y) * 0.45))} ${fx(W * to)} ${fx(H * 1.02)}`;
+  h += screen(`<path d="${lines}" style="fill:none;stroke:#5f78b8;stroke-opacity:.36;stroke-width:1"/>`);
+  const [front, near] = [bank(0.915, 0.36, 'bc-puff'), bank(1, 0.38, 'bc-puff')];
+  for (const [i, b] of [front, near].entries()) {
+    h += band(
+      'bg-shape bg-float',
+      {
+        '--dx': `${fx((i ? 1 : -1) * M * 0.05)}px`,
+        '--dy': '0px',
+        '--d': `${i ? 21 : 27}s`,
+        '--delay': `${-i * 8}s`,
+      },
+      b,
+      H * (i ? 1 : 0.915) - M * 0.38
+    );
+  }
+  for (const [x, y, s, tilt, kind, cols, lean] of kites) {
+    h += flying(W * x, H * y, M * s, tilt, kind, cols, lean, 'bc-kite', {
+      '--dx': `${fx(M * between(r, -0.014, 0.014))}px`,
+      '--dy': `${fx(M * between(r, -0.02, -0.012))}px`,
+      '--d': `${fx(between(r, 2.6, 4))}s`,
+      '--delay': `${fx(-r() * 6)}s`,
+    });
+  }
+  return h;
+}
+
+/** Win: a whole flock of kites goes up from below the clouds, tails streaming, and the sun flares. */
+function daylightWin(r, W, H) {
+  const M = Math.min(W, H);
+  const [sx, sy] = layout.daylight.sun;
+  const S = M * 0.95;
+  let h = el('bc-flare', {
+    left: `${fx(sx - S / 2)}px`,
+    top: `${fx(sy - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  });
+  const { blue, sun, red, teal, white } = KITES;
+  const looks = [
+    [blue, sun, red],
+    [red, white, sun],
+    [teal, sun, blue],
+    [sun, red, blue],
+    [blue, white, sun],
+  ];
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const size = M * between(r, 0.13, 0.24);
+    const lean = r() < 0.5 ? -1 : 1;
+    const x = W * ((i * 0.618 + r() * 0.1) % 1); // (spread about: no two in a row side by side)
+    h += flying(
+      x,
+      H + size * 0.8,
+      size,
+      between(r, -16, 16),
+      pick(r, ['diamond', 'delta', 'six']),
+      pick(r, looks),
+      lean,
+      'bc-launch',
+      {
+        '--dx': `${fx(M * between(r, 0.1, 0.35) * -lean)}px`,
+        '--up': `${fx(-H * between(r, 1.15, 1.4) - size)}px`,
+        '--d': `${fx(between(r, 2.5, 3.1))}s`,
+        '--t': `${fx(0.02 + i * 0.09)}s`,
+      }
+    );
+  }
+  return h;
+}
+
+// ======================================================================
+// Dusk
+// ======================================================================
+/** Little pines standing at `spots` ([x, y] each), about s tall, in one shape. */
+const pines = (r, spots, s, colour) =>
+  `<path d="${spots
+    .map(([x, y]) => {
+      const t = s * between(r, 0.65, 1.2);
+      const w = t * 0.2;
+      return `M${fx(x)} ${fx(y - t)}l${fx(w * 0.7)} ${fx(t * 0.4)}h${fx(-w * 0.3)}l${fx(w * 0.8)} ${fx(t * 0.6)}H${fx(x - w * 1.2)}l${fx(w * 0.8)} ${fx(-t * 0.6)}h${fx(-w * 0.3)}Z`;
+    })
+    .join('')}" style="fill:${colour}"/>`;
+// An observatory standing on (0, 0), its dome 100 across: the dome open, the
+// telescope looking out, light in the windows, and the keeper's house against
+// its right-hand side.
+const OBSERVATORY =
+  `<path d="M44 1V-20H86V1Z" style="fill:#6f7b9e"/><path d="M41 -19L65 -34L90 -19Z" style="fill:#4a5474"/><path d="M60 -15h10v9h-10Z" style="fill:#ffdf9a"/>` +
+  `<path d="M-47 1V-34H47V1Z" style="fill:url(#bc-wall)"/><path d="M-54 -34H54V-41H-54Z" style="fill:#8f9bbd"/><path d="M-54 -34H54V-37H-54Z" style="fill:#5c6787"/>` +
+  `<path d="M-50 -41A50 50 0 0 1 50 -41Z" style="fill:url(#bc-dome)"/>` +
+  `<path d="M-32 -41A54 54 0 0 1 -6 -90A54 54 0 0 1 9 -90.4A62 62 0 0 0 -9 -41Z" style="fill:#ffcf75"/><path d="M-32 -41A54 54 0 0 1 -6 -90L1 -90.8A60 60 0 0 0 -21 -41Z" style="fill:#fff0c4"/>` +
+  `<g transform="translate(-17 -62) rotate(-32)"><rect x="-6" y="-44" width="12" height="52" rx="2" style="fill:#39425f"/><rect x="-8" y="-50" width="16" height="9" rx="2" style="fill:#2a3149"/><rect x="-6" y="-44" width="4" height="52" style="fill:#5b678c"/></g>` +
+  `<path d="M16 -88A50 50 0 0 1 34 -41M30 -81A50 50 0 0 1 44 -41" style="fill:none;stroke:#7683a8;stroke-width:1.4"/>` +
+  `<path d="M-8 1V-20A8 8 0 0 1 8 -20V1Z" style="fill:#ffd98a"/><path d="M0 1V-28" style="stroke:#6b5a4a;stroke-width:1.6"/>` +
+  `<path d="M-35 -24h11v12h-11ZM24 -24h11v12h-11Z" style="fill:#ffdf9a"/>`;
+/** A cottage standing on (0, 0), about 40 wide, with a chimney. */
+const cottage = (wall, roof) =>
+  `<path d="M-16 0V-15H16V0Z" style="fill:${wall}"/><path d="M8 -20V-31H13V-17ZM-20 -14L0 -30L20 -14Z" style="fill:${roof}"/>`;
+/** That cottage's windows (one or two), lit. */
+const windows = (lit, two) =>
+  `<path d="M-10 -11h7v7h-7Z${two ? 'M4 -11h7v7h-7Z' : ''}" style="fill:${lit}"/>`;
+// What goes round in Dusk's sky, each in a 100-unit drawing about (0, 0).
+const PLANETS = {
+  gold: `<circle r="46" style="fill:url(#bc-gold)"/>`,
+  banded: `<circle r="46" style="fill:#e9cfae"/><path d="M-43 -16H43A46 46 0 0 1 45.6 -5H-45.6A46 46 0 0 1 -43 -16ZM-44.7 11H44.7A46 46 0 0 1 40 23H-40A46 46 0 0 1 -44.7 11Z" style="fill:#c98f6b"/><path d="M-34 -31H34A46 46 0 0 1 38 -26H-38A46 46 0 0 1 -34 -31Z" style="fill:#d9ac86"/><ellipse cx="18" cy="17" rx="9" ry="4.6" style="fill:#b5583e"/><circle r="46" style="fill:url(#bc-dark)"/>`,
+  ringed: `<path d="M-72 22A76 20 -17 0 1 72 -22" style="fill:none;stroke:#cdb98f;stroke-width:9;stroke-opacity:.75"/><circle r="32" style="fill:#ecd49a"/><path d="M-31 -8L30 -12V-4L-32 1Z" style="fill:#d8b878"/><circle r="32" style="fill:url(#bc-dark)"/><path d="M-72 22A76 20 -17 0 0 72 -22" style="fill:none;stroke:#e8d7ac;stroke-width:9"/>`,
+  red: `<circle r="40" style="fill:#e58a68"/><path d="M-22 -33.4A40 40 0 0 1 22 -33.4Q0 -24 -22 -33.4Z" style="fill:#fbe9dd"/><path d="M-30 6Q-10 -6 8 6T36 4Q30 20 10 18T-30 6Z" style="fill:#c56a4c"/><circle r="40" style="fill:url(#bc-dark)"/>`,
+  blue: `<circle r="44" style="fill:#8fb0ff"/><path d="M-40 -14Q0 -4 41 -16M-43 8Q0 18 43 6" style="fill:none;stroke:#b9ceff;stroke-width:5;stroke-linecap:round"/><circle r="44" style="fill:url(#bc-dark)"/>`,
+  moon: `<path d="M14 -46A48 48 0 1 0 46 14A38 38 0 1 1 14 -46Z" style="fill:#fff3d6"/>`,
+};
+const LAMPS = ['#ffd27a', '#ffc35c', '#ffe3a6']; // lamplight, in windows
+
+/** Dusk: the sun just gone down behind the hills: planets and the moon going round where it was, an observatory with its dome open, and a village with its lamps lit. */
+function dusk(r) {
+  const { W, H, M, wide } = view();
+  const hy = H * (wide ? 0.74 : 0.7); // where the sun went down
+  const at = (y) => fx((hy / H) * 100 * y); // a height in the sky as a % of the window: 0 the top, 1 the horizon
+  let h =
+    defs(
+      lin(
+        'bc-wall',
+        [
+          [0, '#d5dbec'],
+          [0.5, '#a7b0cc'],
+          [1, '#737e9f'],
+        ],
+        [0, 0, 1, 0]
+      ) +
+        lin(
+          'bc-dome',
+          [
+            [0, '#f4f6fc'],
+            [0.45, '#c3cbe0'],
+            [1, '#76819f'],
+          ],
+          [0, 0, 1, 0]
+        ) +
+        rad(
+          'bc-gold',
+          [
+            [0, '#fffbe6'],
+            [0.6, '#ffe9a8'],
+            [1, '#ffcf5c'],
+          ],
+          0.4,
+          0.38,
+          0.6
+        ) +
+        lin(
+          'bc-dark',
+          [
+            [0.35, '#1d2338', 0],
+            [1, '#1d2338', 0.6],
+          ],
+          [0, 0, 1, 0.4]
+        )
+    ) +
+    el('bg-glow', {
+      background: `radial-gradient(ellipse ${wide ? 60 : 95}% 30% at 50% ${at(1)}%, rgba(255, 190, 110, 0.75), rgba(240, 150, 120, 0.35) 50%, transparent), linear-gradient(#27304d, #39456a 32%, #5a6090 ${at(0.72)}%, #8f7a96 ${at(0.9)}%, #d99a86 ${at(1)}%)`,
+    });
+  let sky = '';
+  for (let i = 0; i < 90; i++) {
+    const y = r() ** 1.5 * hy * 0.8;
+    sky += `<circle cx="${fx(r() * W)}" cy="${fx(y)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:#fff;fill-opacity:${fx(between(r, 0.25, 0.8) * (1 - y / hy))}"/>`;
+  }
+  // the orbits, all about where the sun went down: [radius (of the window's
+  // height), what goes round it, its size, where it starts (degrees)]
+  const orbits = wide
+    ? [
+        [0.3, 'gold', 0.034, 212],
+        [0.47, 'red', 0.036, 318],
+        [0.63, 'ringed', 0.085, 226],
+        [0.8, 'moon', 0.09, 305],
+        [0.98, 'banded', 0.075, 212],
+      ]
+    : [
+        [0.21, 'gold', 0.055, 238],
+        [0.32, 'red', 0.05, 312],
+        [0.43, 'blue', 0.05, 222],
+        [0.555, 'ringed', 0.14, 292],
+        [0.66, 'moon', 0.13, 256],
+      ];
+  let tracks = '';
+  for (const [k] of orbits) tracks += ring(W / 2, hy, H * k);
+  h += strip(
+    `${sky}<path d="${tracks}" style="fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:1;stroke-dasharray:1.5 5;stroke-linecap:round"/>`,
+    0,
+    hy + M * 0.1
+  );
+  h += el('bg-shoot', {
+    '--d': '17s',
+    '--delay': '-6s',
+    background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6))',
+  });
+  orbits.forEach(([k, what, s, a], i) => {
+    const S = M * s;
+    h += el(
+      'bg-moon bc-planet',
+      {
+        left: `${fx(W / 2 - S / 2)}px`,
+        top: `${fx(hy - S / 2)}px`,
+        width: `${fx(S)}px`,
+        height: `${fx(S)}px`,
+        '--a': deg(a),
+        '--R': `${fx(H * k)}px`,
+        '--d': `${170 + i * 80}s`,
+      },
+      `<svg viewBox="-50 -50 100 100" style="transform:rotate(${-a}deg)">${PLANETS[what]}</svg>`
+    );
+  });
+  // hills behind hills: a line of them about `base`
+  const line = (base, amp, n, ph) =>
+    Array.from({ length: n + 1 }, (_, i) => [
+      (W * i) / n,
+      base + M * amp * Math.sin(i * 1.7 + ph) + M * between(r, -0.012, 0.012),
+    ]);
+  let hills =
+    land(line(hy - M * 0.02, 0.05, 8, 0.4), W, H, '#8a7393') +
+    land(line(hy + M * 0.06, 0.045, 7, 2.1), W, H, '#6a6488') +
+    land(line(hy + M * 0.17, 0.04, 9, 1.1), W, H, '#4f5577');
+  const wood = [];
+  for (let x = 0; x < W; x += M * 0.035)
+    if (r() < 0.6) wood.push([x + between(r, -4, 4), hy + M * (0.2 + 0.03 * Math.sin(x / (M * 0.14)))]);
+  hills += pines(r, wood, M * 0.07, '#454b6b');
+  // the observatory on its hill, level at the top
+  const ox = W * (wide ? 0.545 : 0.27);
+  const oy = H * (wide ? 0.6 : 0.605);
+  const k = (M * 0.23) / 100;
+  const hill = wide
+    ? [
+        [0, H * 0.86],
+        [ox - M * 0.62, H * 0.82],
+        [ox - M * 0.34, oy + M * 0.1],
+        [ox - M * 0.2, oy + M * 0.012],
+      ]
+    : [
+        [0, oy + M * 0.05],
+        [ox - M * 0.18, oy + M * 0.02],
+      ];
+  hill.push(
+    [ox - M * 0.1, oy - M * 0.004],
+    [ox + M * 0.1, oy - M * 0.004],
+    [ox + M * 0.24, oy],
+    [ox + M * 0.36, oy + M * 0.11],
+    [ox + M * 0.52, oy + M * 0.24],
+    [ox + M * 0.8, oy + M * 0.38],
+    [Math.max(W, ox + M), oy + M * (wide ? 0.44 : 0.42)]
+  );
+  let near = land(hill, W, H, '#363d58');
+  // (the path up to the door, from the village)
+  const foot = wide ? H * 0.9 : H * 0.87;
+  const bend = (foot - oy) * 0.5;
+  near += `<path d="M${fx(ox - k * 6)} ${fx(oy + 1)}Q${fx(ox - M * 0.05)} ${fx(oy + bend * 0.45)} ${fx(ox + M * 0.05)} ${fx(oy + bend * 0.85)}T${fx(ox + M * 0.03)} ${fx(foot)}H${fx(ox + M * 0.13)}Q${fx(ox + M * 0.17)} ${fx(oy + bend * 1.35)} ${fx(ox + M * 0.085)} ${fx(oy + bend * 0.8)}T${fx(ox + k * 6)} ${fx(oy + 1)}Z" style="fill:#465071"/>`;
+  near += pines(
+    r,
+    [-0.24, -0.2, -0.155, 0.27, 0.31, 0.35].map((d) => [
+      ox + M * d,
+      oy + M * (d < 0 ? 0.03 + (wide ? (-d - 0.15) * 0.5 : 0) : 0.075 + (d - 0.27) * 1.05),
+    ]),
+    M * 0.11,
+    '#2a3048'
+  );
+  near += put(OBSERVATORY, ox, oy, k);
+  // the village below: a row of houses beyond, and one close by
+  near += land(line(H * 0.86, 0.03, 6, 3), W, H, '#2f3650');
+  for (let i = 0; i < Math.round(W / (M * 0.115)); i++)
+    near += put(
+      cottage('#262c42', '#1d2236') + windows(pick(r, LAMPS), r() < 0.5),
+      M * 0.115 * (i + between(r, 0.2, 0.8)),
+      H * (0.885 + 0.012 * Math.sin(i * 2)) + M * between(r, 0, 0.02),
+      (M * between(r, 0.07, 0.1)) / 40
+    );
+  near += land(line(H * 0.93, 0.025, 7, 0.2), W, H, '#232941');
+  // the close houses' lamps go on and off, a third of them at a time; one third stay lit
+  const lamps = ['', '', ''];
+  layout.dusk = { hy, lamps: '' };
+  for (let i = 0; i < Math.round(W / (M * 0.19)); i++) {
+    const spot = [
+      M * 0.19 * (i + between(r, 0.15, 0.85)),
+      H * 0.965 + M * between(r, -0.02, 0.02),
+      (M * between(r, 0.11, 0.14)) / 40,
+    ];
+    near += put(cottage('#1c2135', '#141828'), ...spot);
+    const lit = put(windows(pick(r, LAMPS), r() < 0.6), ...spot);
+    lamps[i % 3] += lit;
+    layout.dusk.lamps += lit;
+  }
+  near += lamps[0] + land(line(H * 0.99, 0.012, 8, 1.4), W, H, '#191d30');
+  h += strip(hills + near, Math.min(oy - M * 0.24, hy - M * 0.12));
+  for (const [i, l] of lamps.slice(1).entries())
+    h += band(
+      'bg-pulse bc-lamps',
+      { '--o': 1, '--rs': 1, '--d': `${i ? 19 : 14}s`, '--delay': `${-i * 6 - 4}s` },
+      l,
+      H * 0.92
+    );
+  // the light inside the dome, brightening and dimming as the keeper moves about
+  const g = M * 0.2;
+  h += el('bg-pulse bc-domelight', {
+    left: `${fx(ox - k * 14 - g / 2)}px`,
+    top: `${fx(oy - k * 66 - g / 2)}px`,
+    width: `${fx(g)}px`,
+    height: `${fx(g)}px`,
+    '--o': 0.9,
+    '--rs': 0.6,
+    '--d': '6s',
+  });
+  return h;
+}
+
+/** Win: a meteor shower, streaking out of one point high in the sky, while the planets race and every lamp in the village comes on. */
+function duskWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { hy, lamps } = layout.dusk;
+  const G = Math.max(W * 0.9, M * 1.3);
+  let h = el('bc-flare bc-afterglow', {
+    left: `${fx(W * 0.62 - G / 2)}px`,
+    top: `${fx(hy - G * 0.32)}px`,
+    width: `${fx(G)}px`,
+    height: `${fx(G * 0.5)}px`,
+  });
+  h += band('bc-lampson', {}, lamps, H * 0.92);
+  const n = 26;
+  for (let i = 0; i < n; i++) {
+    const L = M * between(r, 0.3, 0.6);
+    h += el('bc-meteor', {
+      left: `${fx(W * 0.55)}px`,
+      top: `${fx(H * 0.1)}px`,
+      width: `${fx(L)}px`,
+      '--a': deg(((i * 137.5) % 200) - 10 + between(r, -8, 8)), // (out to the sides and down)
+      '--from': `${fx(M * between(r, 0.05, 0.25))}px`,
+      '--to': `${fx(Math.max(W, H) * between(r, 0.5, 0.8))}px`,
+      '--d': `${fx(between(r, 0.7, 1.1))}s`,
+      '--t': `${fx(0.05 + (i / n) * 2.7)}s`,
+    });
+  }
+  return h;
+}
+
+// ======================================================================
+// Sage
+// ======================================================================
+/** The corners of a six-sided cell round (cx, cy), s from its middle to a corner (one corner at the top). */
+const hexagon = (cx, cy, s) => Array.from({ length: 6 }, (_, k) => go(cx, cy, k * 60, s));
+/** Calls each(x, y) for every cell of a honeycomb over 0..W, y0..y1: cells s from middle to corner. */
+function eachCell(W, y0, y1, s, each) {
+  const dx = s * Math.sqrt(3);
+  for (let j = 0, y = y0; y < y1 + s; j++, y += s * 1.5)
+    for (let x = j % 2 ? dx / 2 : 0; x < W + dx; x += dx) each(x, y);
+}
+/**
+ * A piece of honeycomb: every cell (cs from its middle to a corner) where
+ * depth(x, y) is above 0. Near the edge many are empty; deeper in they're full
+ * of honey, or closed with wax. Cells of light honey are added to `full`.
+ */
+function comb(r, W, y0, y1, cs, depth, full = []) {
+  let wax = '';
+  let cells = '';
+  let shine = '';
+  let lids = '';
+  eachCell(W, y0, y1, cs, (x, y) => {
+    const d = depth(x, y);
+    if (d <= 0) return;
+    wax += poly(hexagon(x, y, cs * 1.09), 'fill:url(#bc-wax)');
+    const roll = r();
+    let kind = 'deep';
+    if (d < 0.35) kind = roll < 0.55 ? 'empty' : 'honey';
+    else if (roll < 0.16) kind = 'cap';
+    else if (roll < 0.24) kind = 'empty';
+    else if (roll < 0.62) kind = 'honey';
+    cells += poly(hexagon(x, y, cs * 0.86), `fill:url(#bc-${kind})`);
+    if (kind === 'honey') full.push([x, y]);
+    if (kind === 'honey' || kind === 'deep')
+      shine += `M${fx(x - cs * 0.52)} ${fx(y + cs * 0.12)}V${fx(y - cs * 0.3)}L${fx(x - cs * 0.12)} ${fx(y - cs * 0.55)}`;
+    if (kind === 'cap')
+      lids += `M${fx(x - cs * 0.4)} ${fx(y - cs * 0.1)}q${fx(cs * 0.4)} ${fx(-cs * 0.34)} ${fx(cs * 0.8)} 0`;
+  });
+  const stroke = `fill:none;stroke:#fff6d2;stroke-width:${fx(cs * 0.11)};stroke-linecap:round;stroke-linejoin:round`;
+  return `${wax}${cells}<path d="${shine}" style="${stroke};stroke-opacity:.8"/><path d="${lids}" style="${stroke};stroke-opacity:.55"/>`;
+}
+/** A long soft sage leaf growing up from (0, 0), L long. c: [its light half, its dark half, its veins]. */
+function sageLeaf(L, [light, dark, vein]) {
+  let veins = `M0 0V${fx(-L * 0.93)}`;
+  for (const t of [0.2, 0.36, 0.52, 0.68])
+    veins += `M${fx(-L * 0.09)} ${fx(-L * (t + 0.08))}L0 ${fx(-L * t)}L${fx(L * 0.09)} ${fx(-L * (t + 0.08))}`;
+  return (
+    `<path d="M0 0C${fx(-L * 0.2)} ${fx(-L * 0.2)} ${fx(-L * 0.17)} ${fx(-L * 0.72)} 0 ${fx(-L)}Z" style="fill:${light}"/>` +
+    `<path d="M0 0C${fx(L * 0.2)} ${fx(-L * 0.2)} ${fx(L * 0.17)} ${fx(-L * 0.72)} 0 ${fx(-L)}Z" style="fill:${dark}"/>` +
+    `<path d="${veins}" style="fill:none;stroke:${vein};stroke-width:${fx(Math.max(0.6, L * 0.016))};stroke-linecap:round"/>`
+  );
+}
+const SAGE_LEAVES = [
+  ['#a9c9ae', '#86ab8f', '#d3e6d3'],
+  ['#98bca1', '#769c82', '#c4dcc7'],
+  ['#b8d4b8', '#93b699', '#dcecd9'],
+];
+/** A sprig of sage in flower growing up from (0, 0), S tall and bending to one side: leaves in pairs, then rings of violet flowers to the tip. */
+function sageSprig(r, S, bend) {
+  const at = (t) => [S * bend * t * t, -S * t]; // the stem, `t` of the way up
+  const [mx, my] = at(0.55);
+  const [tx, ty] = at(1);
+  let h = `<path d="M0 0Q${fx(mx * 0.7)} ${fx(my)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:#6d8f74;stroke-width:${fx(S * 0.016)};stroke-linecap:round"/>`;
+  for (let i = 0; i < 5; i++) {
+    const [x, y] = at(0.04 + i * 0.115);
+    for (const side of [-1, 1])
+      h += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(side * (62 - i * 6 + between(r, -8, 8)))})">${sageLeaf(S * (0.34 - i * 0.04), pick(r, SAGE_LEAVES))}</g>`;
+  }
+  for (let i = 0; i < 9; i++) {
+    const [x, y] = at(0.56 + i * 0.05);
+    const s = S * 0.052 * (1 - i * 0.07);
+    h += `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s * 0.8)}" ry="${fx(s * 0.5)}" style="fill:#5d5a8c"/>`;
+    for (const a of [-64, 64, -30, 30])
+      h += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a + between(r, -8, 8))}) scale(${fx(s / 10)})"><path d="M-2 0C-5 -8 -6 -15 0 -19C6 -15 5 -8 2 0Z" style="fill:${pick(r, ['#a79cf5', '#8f86e6', '#bdb2ff'])}"/><path d="M-3 -14Q0 -9 3 -14L6 -17Q0 -24 -6 -17Z" style="fill:#d9d2ff"/></g>`;
+  }
+  return h;
+}
+// A honeybee flying to the right, in a 40 x 30 box about (0, 0).
+const BEE =
+  `<ellipse cx="-3" cy="-9" rx="5.4" ry="10" transform="rotate(-24 -3 -9)" style="fill:#f4fbff;fill-opacity:.75"/><ellipse cx="4" cy="-9" rx="5" ry="9.4" transform="rotate(16 4 -9)" style="fill:#fff;fill-opacity:.85"/>` +
+  `<ellipse cx="-3" cy="2" rx="13" ry="8" style="fill:#f7b733"/><path d="M-9 -5.2Q-6.4 2 -9 9.2L-12.6 7.4Q-15 2 -12.6 -3.4ZM-1.4 -5.9Q1.4 2 -1.4 9.9L-5.2 9.8Q-2.8 2 -5.2 -5.8Z" style="fill:#3a2413"/>` +
+  `<circle cx="10" cy="1" r="6.4" style="fill:#5a3a1c"/><circle cx="12.4" cy="-.4" r="1.7" style="fill:#120a04"/><circle cx="13" cy="-1" r=".6" style="fill:#fff"/><path d="M12 -4.6Q14 -9 17.4 -9.4M9.6 -5Q10.4 -9.4 13.4 -11" style="fill:none;stroke:#3a2413;stroke-width:1.1;stroke-linecap:round"/><path d="M-16 2L-19.4 2.4" style="stroke:#3a2413;stroke-width:1.6;stroke-linecap:round"/>`;
+/** A bee S across at (x, y): `cls` and `vars` say where it flies, and it bobs as it goes. */
+const bee = (cls, x, y, S, vars) =>
+  el(
+    cls,
+    {
+      left: `${fx(x - S / 2)}px`,
+      top: `${fx(y - S * 0.4)}px`,
+      width: `${fx(S)}px`,
+      height: `${fx(S * 0.75)}px`,
+      ...vars,
+    },
+    `<div class="bc-buzz"><svg viewBox="-20 -18 40 30"><g transform="rotate(-8)">${BEE}</g></svg></div>`
+  );
+
+/** Sage: a honeycomb full of honey along the bottom and in a corner, sage in flower beside it, and bees going back and forth between the two. */
+function sage(r) {
+  const { W, H, M, wide } = view();
+  const cs = M * (wide ? 0.05 : 0.062);
+  let h =
+    defs(
+      lin('bc-wax', [
+        [0, '#e9bd6a'],
+        [1, '#a87327'],
+      ]) +
+        lin('bc-honey', [
+          [0, '#b9701a'],
+          [0.55, '#eba236'],
+          [1, '#ffd06a'],
+        ]) +
+        lin('bc-deep', [
+          [0, '#8a4c10'],
+          [0.6, '#c57a1f'],
+          [1, '#e9a23b'],
+        ]) +
+        lin('bc-cap', [
+          [0, '#e6c07d'],
+          [1, '#c89850'],
+        ]) +
+        lin('bc-empty', [
+          [0, '#4b2f12'],
+          [1, '#7d5321'],
+        ])
+    ) +
+    el('bg-glow', {
+      background:
+        'radial-gradient(circle at 50% 108%, rgba(246, 194, 107, 0.42), transparent 58%), linear-gradient(#36483f, #44594e 55%, #4d6353)',
+    });
+  // the faint comb behind everything, a few of its cells glowing in turn
+  const s = M * 0.075;
+  let faint = '';
+  const spots = [];
+  eachCell(W, 0, H, s, (x, y) => {
+    faint += `M${hexagon(x, y, s)
+      .slice(0, 4)
+      .map(([px, py]) => `${fx(px)} ${fx(py)}`)
+      .join('L')}`;
+    if (r() < 0.12) spots.push([x, y]);
+  });
+  layout.sage = { s };
+  h += screen(`<path d="${faint}" style="fill:none;stroke:#dff0e4;stroke-opacity:.1;stroke-width:1.2"/>`);
+  // a cell lit up: honey-coloured light in the shape of it
+  const lit = ([x, y], size, o, colour, min, max) =>
+    sprite(
+      'bg-pulse bc-cell-lit',
+      x - size,
+      y - size,
+      size * 2,
+      size * 2,
+      '-1 -1 2 2',
+      poly(hexagon(0, 0, 0.93), `fill:${colour}`),
+      {
+        '--o': o,
+        '--rs': fx(r()),
+        ...timing(r, min, max),
+      }
+    );
+  for (let i = 0; i < 9 && spots.length; i++)
+    h += lit(spots.splice(Math.floor(r() * spots.length), 1)[0], s, 0.2, '#f6c26b', 6, 11);
+  // the comb: along the bottom, climbing the left side, and a piece in the top right corner
+  const top = (x) =>
+    H * (wide ? 0.86 : 0.845) +
+    M * (0.05 * Math.sin((x / M) * 5.2 + 0.6) + 0.03 * Math.sin((x / M) * 11 + 2)) -
+    M * (wide ? 0.42 : 0.3) * Math.exp(-x / (M * (wide ? 0.3 : 0.16)));
+  const full = [];
+  const y0 = Math.max(0, H * 0.84 - M * 0.5);
+  h += strip(
+    comb(r, W, y0, H, cs, (x, y) => (y - top(x)) / (M * 0.2), full),
+    y0
+  );
+  for (let i = 0; i < 6 && full.length; i++)
+    h += lit(full.splice(Math.floor(r() * full.length), 1)[0], cs * 0.92, 0.75, '#fff0b0', 5, 9);
+  const [cw, ch] = [M * 0.62, M * 0.5];
+  // how deep a place is inside the corner piece: 0 its edge, more further in
+  const hang = (x, y) =>
+    (M * 0.34 - Math.hypot((x - W * (wide ? 1 : 1.02)) * 0.8, y * 1.05) + M * 0.03 * Math.sin(x * 0.07)) /
+    (M * 0.16);
+  h += `<svg style="position:absolute;right:0;top:0;width:${fx(cw)}px;height:${fx(ch)}px" viewBox="${fx(W - cw)} 0 ${fx(cw)} ${fx(ch)}">${comb(r, W, 0, M * 0.45, cs, hang)}</svg>`;
+  // honey gathering at the foot of that piece, and falling
+  const drop = M * 0.03;
+  h += sprite(
+    'bc-drip',
+    W - M * 0.16 - drop / 2,
+    M * 0.31,
+    drop,
+    drop * 1.6,
+    '-10 -20 20 32',
+    '<path d="M0 -19C2 -10 9 -4 9 3A9 9 0 0 1 -9 3C-9 -4 -2 -10 0 -19Z" style="fill:#f0ac3c"/><path d="M-5 3A5 5 0 0 0 -1 8" style="fill:none;stroke:#fff3cf;stroke-width:2;stroke-linecap:round"/>',
+    { '--fall': `${fx(H * 0.62)}px` }
+  );
+  // sage in flower: [x, y, size, lean, bend]
+  const sprigs = wide
+    ? [
+        [0.95, 1.02, 0.7, -9, -0.1],
+        [0.88, 1.03, 0.52, -24, -0.06],
+        [1, 1, 0.5, 6, 0.04],
+        [0.2, 1.03, 0.46, 12, 0.08],
+      ]
+    : [
+        [0.93, 1.01, 0.98, -5, -0.08],
+        [0.72, 1.03, 0.56, -20, -0.05],
+        [1.03, 0.99, 0.72, 3, 0.03],
+        [0.16, 1.03, 0.5, 12, 0.08],
+      ];
+  for (const [x, y, k, a, b] of sprigs) {
+    const S = M * k;
+    const lean = ((a + b * 60) * Math.PI) / 180;
+    h += rocker(
+      W * x,
+      H * y,
+      // (how far it reaches each way: its leaves, and its flowers when it leans)
+      [
+        S * (a < 0 ? 0.24 + Math.sin(-lean) : 0.4),
+        S * 1.03,
+        S * (a > 0 ? 0.24 + Math.sin(lean) : 0.4),
+        S * 0.08,
+      ],
+      `<g transform="rotate(${a})">${sageSprig(r, S, b)}</g>`,
+      {
+        turn: 1.6,
+        secs: between(r, 5, 8),
+        delay: r() * 8,
+      }
+    );
+  }
+  // the bees: [from x, y, to x, y, size]
+  const trips = wide
+    ? [
+        [0.76, 0.86, 0.93, 0.42, 0.075],
+        [0.1, 0.62, 0.21, 0.62, 0.065],
+        [0.78, 0.2, 0.97, 0.36, 0.055],
+        [0.58, 0.36, 0.7, 0.8, 0.05],
+      ]
+    : [
+        [0.3, 0.8, 0.8, 0.56, 0.105],
+        [0.18, 0.62, 0.4, 0.545, 0.08],
+        [0.2, 0.09, 0.72, 0.13, 0.095],
+        [0.62, 0.9, 0.9, 0.67, 0.075],
+      ];
+  for (const [x, y, x1, y1, k] of trips)
+    h += bee('bc-bee', W * x, H * y, M * k, {
+      '--dx': `${fx(W * (x1 - x))}px`,
+      '--dy': `${fx(H * (y1 - y))}px`,
+      ...timing(r, 13, 19),
+    });
+  return h;
+}
+
+/** Win: the whole comb fills with light from the bottom up, and a swarm goes over. */
+function sageWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { s } = layout.sage;
+  const cells = [];
+  eachCell(W, 0, H, s, (x, y) =>
+    cells.push([
+      hexagon(x, y, s * 0.92),
+      1 - y / H + 0.08 * Math.sin(x / s),
+      pick(r, ['#ffd67c', '#f9bf5a', '#f4b047']),
+    ])
+  );
+  let h = litShapes(cells, { secs: 2.1, o: 0.6, dur: 1.2 });
+  for (let i = 0; i < 12; i++) {
+    const S = M * between(r, 0.07, 0.13);
+    h += bee('bc-swarm', -S, H * between(r, 0.25, 0.95), S, {
+      '--dx': `${fx(W + S * 3)}px`,
+      '--dy': `${fx(-H * between(r, 0.1, 0.35))}px`,
+      '--d': `${fx(between(r, 1.4, 2.1))}s`,
+      '--t': `${fx(0.2 + i * 0.15)}s`,
+    });
+  }
+  return h;
+}
+
+// ======================================================================
+// Clay
+// ======================================================================
+const UNDER = '#2b1512'; // the shadow side of the clay
+const CLAY = {
+  terra: '#c8694c',
+  coral: '#ff9d82',
+  cream: '#f6dcc3',
+  mint: '#8fd3c7',
+  rose: '#d98a94',
+  brown: '#7c5148',
+  sand: '#e3a873',
+  teal: '#4f9c92',
+  leaf: '#6fb39f',
+};
+/** A piece of modelling clay in the shape `d`: a soft shadow under it, light along its upper left and shade along its lower right. t: how thick it looks. */
+const lump = (d, colour, t = 3) =>
+  `<path d="${d}" transform="translate(${fx(t * 0.7)} ${fx(t * 1.1)})" style="fill:${UNDER};fill-opacity:.32"/>` +
+  `<path d="${d}" style="fill:${colour};stroke:${mix(colour, UNDER, 0.28)};stroke-width:${fx(t * 0.8)};stroke-linejoin:round"/>` +
+  `<path d="${d}" transform="translate(${fx(-t * 0.16)} ${fx(-t * 0.2)})" style="fill:${colour}"/><path d="${d}" style="fill:url(#bc-clay)"/>`;
+/** A ball of clay pressed a little flat. */
+const ball = (x, y, R, colour) => lump(`${ring(x, y, R)}Z`, colour, R * 0.16);
+/** A rolled coil of clay along the path `d`, w thick: its shadow, side, body, the light along its top, and the dents left by the fingers that rolled it. */
+function coil(d, w, colour) {
+  // the same line again: its colour, width, strength and how far it's shifted
+  const line = (c, k, o = 1, dx = 0, dy = 0, dash = '') =>
+    `<path d="${d}" transform="translate(${fx(dx)} ${fx(dy)})" style="fill:none;stroke:${c};stroke-opacity:${o};stroke-width:${fx(k)};stroke-linecap:round;stroke-linejoin:round${dash && `;stroke-dasharray:${dash}`}"/>`;
+  return (
+    line(UNDER, w, 0.34, w * 0.1, w * 0.16) +
+    line(mix(colour, UNDER, 0.26), w) +
+    line(colour, w * 0.82, 1, -w * 0.05, -w * 0.06) +
+    line(
+      mix(colour, '#ffffff', 0.35),
+      w * 0.2,
+      0.75,
+      -w * 0.17,
+      -w * 0.2,
+      [1.7, 0.8, 0.5, 0.7].map((k) => fx(w * k)).join(' ')
+    ) +
+    line(UNDER, w * 0.5, 0.1, w * 0.1, w * 0.1, `${fx(w * 0.2)} ${fx(w * 1.3)}`)
+  );
+}
+/** A fingerprint pressed into the clay at (x, y), s across, turned `a` degrees. */
+const thumb = (x, y, s, a) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${fx(s / 20)})" style="fill:none;stroke:#fff;stroke-opacity:.11;stroke-width:1.3">${[
+    3, 6, 9, 12, 15,
+  ]
+    .map(
+      (k) =>
+        `<path d="M${fx(-k * 0.72)} ${fx(k * 0.9)}V${fx(-k * 0.2)}A${fx(k * 0.72)} ${fx(k * 0.9)} 0 0 1 ${fx(k * 0.72)} ${fx(-k * 0.2)}V${k}"/>`
+    )
+    .join('')}</g>`;
+/** A clay flower standing on (0, 0), s tall: a coil for its stem, five balls for petals. */
+function clayFlower(s, c) {
+  let h = coil(`M0 0q${fx(s * 0.08)} ${fx(-s * 0.4)} 0 ${fx(-s * 0.8)}`, s * 0.09, '#5fa58f');
+  for (const a of [0, 72, 144, 216, 288]) h += ball(...go(0, -s * 0.86, a, s * 0.2), s * 0.15, c);
+  return h + ball(0, -s * 0.86, s * 0.12, '#ffd08a');
+}
+
+/** Clay: a little world made of modelling clay: a rainbow rolled in coils, a sun, clouds, trees and flowers, all moving a step at a time like a stop-motion film. */
+function clay(r) {
+  const { W, H, M, wide } = view();
+  const C = CLAY;
+  let h =
+    defs(
+      lin(
+        'bc-clay',
+        [
+          [0, '#ffffff', 0.26],
+          [0.42, '#ffffff', 0],
+          [0.62, UNDER, 0],
+          [1, UNDER, 0.24],
+        ],
+        [0.1, 0, 0.75, 1]
+      )
+    ) + el('bg-glow', { background: 'linear-gradient(#4b3734, #5f4843 45%, #7a5a50)' });
+  // the rainbow, rolled in coils, standing behind the hills, with thumbprints on the wall behind
+  const [cx, cy] = wide ? [W * 0.5, H * 1.02] : [W * 0.5, H * 0.79];
+  const w = wide ? H * 0.075 : W * 0.066;
+  const R0 = wide ? H * 0.52 : W * 0.42;
+  let back = '';
+  for (let i = 0; i < 11; i++)
+    back += thumb(r() * W, r() * H * 0.5, M * between(r, 0.045, 0.065), between(r, -50, 50));
+  [C.mint, C.cream, C.rose, C.coral, C.terra].forEach((c, i) => {
+    const R = R0 + w * 1.02 * (i + 0.5);
+    back += coil(
+      `M${fx(cx - R)} ${fx(H * 1.05)}V${fx(cy)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(cx + R)} ${fx(cy)}V${fx(H * 1.05)}`,
+      w,
+      c
+    );
+  });
+  layout.clay = { cx, cy, R: R0 + w * 5.1 };
+  h += screen(back);
+  // the sun: a flat ball with a coil wound on it and pegs all round, turning
+  const [sx, sy, sr] = wide ? [W * 0.86, H * 0.24, M * 0.1] : [W * 0.17, H * 0.105, M * 0.105];
+  let sun = '';
+  for (let i = 0; i < 12; i++) {
+    const [x0, y0] = go(0, 0, i * 30, sr * 1.28);
+    const [x1, y1] = go(0, 0, i * 30, sr * (i % 2 ? 1.62 : 1.8));
+    sun += coil(`M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`, sr * 0.2, C.sand);
+  }
+  let spiral = '';
+  for (let k = 0; k <= 60; k++) {
+    const [x, y] = go(0, 0, k * 17, sr * 0.013 * k);
+    spiral += `${k ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
+  }
+  sun += `${ball(0, 0, sr, '#ffb98f')}<path d="${spiral}" transform="translate(0 ${fx(sr * 0.03)})" style="fill:none;stroke:${UNDER};stroke-opacity:.2;stroke-width:${fx(sr * 0.1)};stroke-linecap:round;stroke-linejoin:round"/><path d="${spiral}" style="fill:none;stroke:#ffd9bd;stroke-opacity:.75;stroke-width:${fx(sr * 0.06)};stroke-linecap:round;stroke-linejoin:round"/>`;
+  const S = sr * 2.05;
+  h += sprite(
+    'bc-stepspin',
+    sx - S,
+    sy - S,
+    S * 2,
+    S * 2,
+    `${fx(-S)} ${fx(-S)} ${fx(S * 2)} ${fx(S * 2)}`,
+    sun
+  );
+  // clouds: balls pressed together: [x, y, size, colour]
+  const puffs = [
+    [-0.62, 0.06, 0.34],
+    [0.6, 0.08, 0.32],
+    [-0.2, -0.14, 0.44],
+    [0.26, -0.06, 0.4],
+    [0, 0.16, 0.36],
+  ];
+  const clouds = wide
+    ? [
+        [0.12, 0.26, 0.13, C.cream],
+        [0.3, 0.14, 0.09, C.cream],
+        [0.67, 0.13, 0.1, '#f3cdb8'],
+      ]
+    : [
+        [0.86, 0.17, 0.13, C.cream],
+        [0.62, 0.05, 0.085, '#f3cdb8'],
+        [0.1, 0.505, 0.1, C.cream],
+      ];
+  for (const [x, y, s, c] of clouds) {
+    const q = M * s;
+    h += sprite(
+      'bg-float bc-steps',
+      W * x - q * 1.1,
+      H * y - q * 0.7,
+      q * 2.2,
+      q * 1.4,
+      `${fx(-q * 1.1)} ${fx(-q * 0.7)} ${fx(q * 2.2)} ${fx(q * 1.4)}`,
+      puffs.map(([a, b, k]) => ball(a * q, b * q, k * q, c)).join(''),
+      {
+        '--dx': `${fx(M * between(r, 0.08, 0.13))}px`,
+        '--dy': `${fx(-M * 0.012)}px`,
+        '--n': 18,
+        ...timing(r, 7, 10),
+      }
+    );
+  }
+  // hills: slabs of clay, n lumps along the top of each
+  const slab = (base, amp, n, ph, c) => {
+    const pts = Array.from({ length: n + 1 }, (_, i) => [
+      (W * i) / n,
+      base + M * amp * Math.sin(i * 1.9 + ph),
+    ]);
+    return lump(
+      `${lumps([[-W * 0.1, pts[0][1]], ...pts, [W * 1.1, pts[n][1]]])}V${fx(H * 1.1)}H${fx(-W * 0.1)}Z`,
+      c,
+      M * 0.012
+    );
+  };
+  h += strip(slab(H * 0.845, 0.055, 4, 0.6, C.teal), H * 0.845 - M * 0.08);
+  // trees: balls on a peg, rocking on the spot; [x (of M), y, size, colour]
+  const spots = Math.max(1, Math.round(W / M));
+  // a tree or a flower standing at (x, y), rocking `turn` degrees; box: how
+  // far its drawing reaches: [left, up, right, down], in parts of s
+  const rock = (x, y, s, box, inner, turn) => {
+    const [l, u, rt, d] = box.map((k) => k * s);
+    return sprite(
+      'bc-rock',
+      x - l,
+      y - u,
+      l + rt,
+      u + d,
+      `${fx(-l)} ${fx(-u)} ${fx(l + rt)} ${fx(u + d)}`,
+      inner,
+      {
+        'transform-origin': `${fx(l)}px ${fx(u)}px`,
+        '--turn': deg(turn),
+        '--d': `${fx(pick(r, [0.9, 1.2, 1.5]))}s`,
+        '--delay': `${fx(-r() * 2)}s`,
+      }
+    );
+  };
+  for (let k = 0; k < spots; k++) {
+    for (const [x, y, s, c] of [
+      [0.07, 0.83, 0.2, C.coral],
+      [0.92, 0.835, 0.23, C.rose],
+      [0.79, 0.86, 0.14, C.sand],
+    ]) {
+      const q = M * s;
+      const tree =
+        coil(`M0 0V${fx(-q * 0.6)}`, q * 0.13, C.brown) +
+        ball(0, -q * 0.82, q * 0.32, c) +
+        ball(-q * 0.2, -q * 0.62, q * 0.2, c) +
+        ball(q * 0.22, -q * 0.64, q * 0.19, c);
+      h += rock((W * k) / spots + M * x, H * y, q, [0.5, 1.2, 0.5, 0.1], tree, 1.6);
+    }
+  }
+  let front = slab(H * 0.915, 0.04, 5, 2.4, C.terra);
+  // cacti: coils with arms and a flower on top
+  const cactus = (x, y, s) =>
+    coil(`M${fx(x)} ${fx(y)}V${fx(y - s)}`, s * 0.24, C.leaf) +
+    coil(`M${fx(x - s * 0.06)} ${fx(y - s * 0.42)}h${fx(-s * 0.22)}v${fx(-s * 0.24)}`, s * 0.15, C.leaf) +
+    coil(`M${fx(x + s * 0.06)} ${fx(y - s * 0.32)}h${fx(s * 0.22)}v${fx(-s * 0.3)}`, s * 0.15, C.leaf) +
+    ball(x, y - s * 1.14, s * 0.09, C.rose);
+  for (let k = 0; k < spots; k++)
+    front +=
+      cactus((W * k) / spots + M * 0.2, H * 0.925, M * 0.13) +
+      cactus((W * k) / spots + M * 0.66, H * 0.92, M * 0.09);
+  front += slab(H * 0.965, 0.022, 6, 0.9, C.sand);
+  for (let i = 0; i < 6; i++)
+    front += thumb(r() * W, H * between(r, 0.86, 0.96), M * 0.055, between(r, -60, 60));
+  h += strip(front, H * 0.915 - M * 0.18);
+  // a snail crawling along the sand
+  const q = M * 0.085;
+  let shell = '';
+  for (let k = 0; k <= 40; k++) {
+    const [x, y] = go(q * 0.05, -q * 0.42, k * 22, q * 0.0075 * k);
+    shell += `${k ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
+  }
+  const snail =
+    coil(
+      `M${fx(-q * 0.5)} ${fx(-q * 0.08)}H${fx(q * 0.5)}Q${fx(q * 0.62)} ${fx(-q * 0.12)} ${fx(q * 0.6)} ${fx(-q * 0.42)}`,
+      q * 0.17,
+      C.cream
+    ) +
+    coil(`M${fx(q * 0.6)} ${fx(-q * 0.48)}l${fx(q * 0.1)} ${fx(-q * 0.2)}`, q * 0.05, C.cream) +
+    ball(q * 0.05, -q * 0.42, q * 0.36, C.rose) +
+    `<path d="${shell}" style="fill:none;stroke:#fbe3d8;stroke-opacity:.8;stroke-width:${fx(q * 0.06)};stroke-linecap:round"/><circle cx="${fx(q * 0.66)}" cy="${fx(-q * 0.4)}" r="${fx(q * 0.035)}" style="fill:${UNDER}"/>`;
+  h += sprite(
+    'bc-crawl',
+    -q * 1.4,
+    H * 0.972 - q,
+    q * 1.6,
+    q * 1.2,
+    `${fx(-q * 0.8)} ${fx(-q)} ${fx(q * 1.6)} ${fx(q * 1.2)}`,
+    snail,
+    { '--to': `${fx(W + q * 3)}px` }
+  );
+  for (let i = 0; i < Math.round((W / M) * 8); i++) {
+    const s = M * between(r, 0.09, 0.13);
+    h += rock(
+      M * 0.125 * (i + between(r, 0.25, 0.75)),
+      H * 0.99 + M * between(r, -0.015, 0.015),
+      s,
+      [0.45, 1.3, 0.45, 0.06],
+      clayFlower(s, pick(r, [C.coral, C.cream, C.mint, C.rose])),
+      5
+    );
+  }
+  return h;
+}
+
+/** Win: great clay flowers pop up out of the ground, and balls of clay burst out all along the rainbow, a step at a time. */
+function clayWin(r, W, H) {
+  const M = Math.min(W, H);
+  const C = CLAY;
+  const { cx, cy, R } = layout.clay;
+  const cols = [C.coral, C.cream, C.mint, C.rose, C.sand];
+  let h = '';
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const [x, y] = go(cx, cy, -84 + (168 * i) / (n - 1), R + M * between(r, 0, 0.09));
+    const s = M * between(r, 0.05, 0.085);
+    const [dx, dy] = go(0, 0, -84 + (168 * i) / (n - 1), M * between(r, 0.08, 0.2));
+    h += sprite(
+      'bc-burst',
+      x - s,
+      y - s,
+      s * 2,
+      s * 2,
+      `${fx(-s)} ${fx(-s)} ${fx(s * 2)} ${fx(s * 2)}`,
+      ball(0, 0, s * 0.8, cols[i % 5]),
+      {
+        '--dx': `${fx(dx)}px`,
+        '--dy': `${fx(dy)}px`,
+        '--t': `${fx(0.1 + i * 0.12)}s`,
+      }
+    );
+  }
+  const m = Math.max(5, Math.min(9, Math.round((W / M) * 5)));
+  for (let i = 0; i < m; i++) {
+    const s = M * between(r, 0.3, 0.46);
+    const x = (W * (i + between(r, 0.3, 0.7))) / m;
+    h += sprite(
+      'bc-pop',
+      x - s * 0.45,
+      H * 1.01 - s * 1.3,
+      s * 0.9,
+      s * 1.36,
+      `${fx(-s * 0.45)} ${fx(-s * 1.3)} ${fx(s * 0.9)} ${fx(s * 1.36)}`,
+      clayFlower(s, cols[(i * 2) % 5]),
+      {
+        '--t': `${fx(0.15 + ((i * 3) % m) * 0.16)}s`,
+      }
+    );
+  }
+  return h;
+}
+
+// ======================================================================
+// Stone
+// ======================================================================
+const ROCK = ['#a39c8e', '#998f80', '#aea698', '#938b7e'];
+const GROUT = '#2e2a26'; // what the shaded sides of the blocks are mixed with
+// Carvings, each in a 20 x 20 square.
+const CARVINGS = [
+  'M10 4V16M5 9L10 4L15 9M6 16H14',
+  'M10 4A6 6 0 1 1 4 10M10 8A2 2 0 1 1 8 10',
+  'M5 5H15V15H5ZM10 5V15M5 10H15',
+  'M4 14L10 4L16 14ZM10 9V14',
+  'M4 8Q7 4 10 8T16 8M4 14Q7 10 10 14T16 14',
+];
+/** A carving holding a golden light: a soft glow with a bright line down the middle. */
+const carved = (d, bright = 1) =>
+  `<path d="${d}" style="fill:none;stroke:#f2c46d;stroke-opacity:${fx(0.32 * bright)};stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round"/><path d="${d}" style="fill:none;stroke:#ffe2a0;stroke-opacity:${bright};stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"/>`;
+/**
+ * A block of stone seen from above one corner, the middle of its top at (x, y)
+ * and `tall` blocks high. size: [u, v, z], half its width, half the depth of
+ * its top, and the height of one block. moss: green on top. carving: the
+ * number of one cut into its left side; its light is added to `glows`
+ * ([left, top, art]), and
+ * only a dim one is drawn here.
+ */
+function block(r, [u, v, z], x, y, tall, tone, { moss = false, carving = -1, glows = null } = {}) {
+  const d = z * tall;
+  const rim = `M${fx(x - u)} ${fx(y)}L${fx(x)} ${fx(y + v)}L${fx(x + u)} ${fx(y)}`;
+  let joints = '';
+  for (let k = 1; k < tall; k++)
+    joints += `M${fx(x - u)} ${fx(y + z * k)}L${fx(x)} ${fx(y + v + z * k)}L${fx(x + u)} ${fx(y + z * k)}`;
+  let s =
+    poly(
+      [
+        [x - u, y],
+        [x, y + v],
+        [x, y + v + d],
+        [x - u, y + d],
+      ],
+      `fill:${mix(tone, GROUT, 0.34)}`
+    ) +
+    poly(
+      [
+        [x + u, y],
+        [x, y + v],
+        [x, y + v + d],
+        [x + u, y + d],
+      ],
+      `fill:${mix(tone, GROUT, 0.6)}`
+    ) +
+    poly(
+      [
+        [x, y - v],
+        [x + u, y],
+        [x, y + v],
+        [x - u, y],
+      ],
+      `fill:${moss ? pick(r, ['#8fa065', '#7f9159', '#9bab70']) : tone}`
+    ) +
+    `<path d="${rim}" style="fill:none;stroke:#fff;stroke-opacity:.28;stroke-width:1"/>`;
+  if (joints)
+    s += `<path d="${joints}" style="fill:none;stroke:#26221e;stroke-opacity:.4;stroke-width:1.1"/>`;
+  if (moss)
+    s += `<path d="${rim}V${fx(y + z * 0.16)}L${fx(x + u * 0.7)} ${fx(y + v * 0.3 + z * 0.3)}L${fx(x + u * 0.4)} ${fx(y + v * 0.6 + z * 0.12)}L${fx(x)} ${fx(y + v + z * 0.26)}L${fx(x - u * 0.35)} ${fx(y + v * 0.65 + z * 0.12)}L${fx(x - u * 0.65)} ${fx(y + v * 0.35 + z * 0.3)}L${fx(x - u)} ${fx(y + z * 0.12)}Z" style="fill:#5f7043"/>`;
+  if (carving >= 0) {
+    // (drawn in a 20 x 20 square, laid on the block's left side)
+    const on = (inner) =>
+      `<g transform="matrix(${fx(u / 20)} ${fx(v / 20)} 0 ${fx(z / 20)} ${fx(x - u)} ${fx(y)})">${inner}</g>`;
+    s += on(carved(CARVINGS[carving], glows ? 0.4 : 1));
+    glows?.push([x - u, y, on(carved(CARVINGS[carving]))]);
+  }
+  return s;
+}
+
+/** Stone: a ruin of blocks round a sunken court, a gate with golden light in it, carvings that glow in turn, and small islands of stone hanging in the air. */
+function stone(r) {
+  const { W, H, M, wide } = view();
+  const u = M / (wide ? 13 : 11);
+  const v = u * 0.577;
+  const z = u * 1.1;
+  const size = [u, v, z];
+  let h =
+    defs(
+      rad('bc-gate', [
+        [0, '#ffd98a', 0.62],
+        [1, '#ffd98a', 0],
+      ]) +
+        lin('bc-gold2', [
+          [0, '#fff3cf'],
+          [0.6, '#ffd27a'],
+          [1, '#f2c46d'],
+        ])
+    ) +
+    el('bg-glow', {
+      background: `radial-gradient(ellipse 80% 40% at 50% ${wide ? 60 : 56}%, rgba(242, 196, 109, 0.32), transparent 70%), linear-gradient(#34322f, #4a4743 40%, #6a6053 75%, #57514a)`,
+    });
+  // pale towers of blocks far behind
+  let far = '';
+  for (let i = 0; i < Math.round((W / M) * 7); i++) {
+    const [x, y, k] = [W * r(), H * between(r, 0.5, 0.72), u * between(r, 0.5, 0.75)];
+    far +=
+      poly(
+        [
+          [x - k, y],
+          [x, y - k * 0.577],
+          [x + k, y],
+          [x + k, H],
+          [x - k, H],
+        ],
+        'fill:#6b645a;fill-opacity:.4'
+      ) +
+      poly(
+        [
+          [x, y + k * 0.577],
+          [x + k, y],
+          [x + k, H],
+          [x, H],
+        ],
+        'fill:#3c3833;fill-opacity:.35'
+      );
+  }
+  // the gate at the back of the court, golden light inside it
+  const y0 = H * (wide ? 0.72 : 0.7); // where the court's floor begins
+  const gx = W / 2;
+  const gy = y0 - v * 0.5;
+  const [gw, gh, gd] = [u * 1.55, z * 3.4, u * 0.5]; // half its width, its height, how deep it looks
+  const arch = `V${fx(gy - gh * 0.42)}A${fx(gw * 0.55)} ${fx(gw * 0.6)} 0 0 0 ${fx(gx - gw * 0.55)} ${fx(gy - gh * 0.42)}V${fx(gy)}`;
+  const gate =
+    poly(
+      [
+        [gx + gw, gy],
+        [gx + gw, gy - gh],
+        [gx + gw + gd, gy - gh - gd * 0.5],
+        [gx + gw + gd, gy - gd * 0.5],
+      ],
+      'fill:#565047'
+    ) +
+    poly(
+      [
+        [gx - gw, gy - gh],
+        [gx + gw, gy - gh],
+        [gx + gw + gd, gy - gh - gd * 0.5],
+        [gx - gw + gd, gy - gh - gd * 0.5],
+      ],
+      'fill:#b8b0a1'
+    ) +
+    `<path d="M${fx(gx - gw)} ${fx(gy)}V${fx(gy - gh)}H${fx(gx + gw)}V${fx(gy)}H${fx(gx + gw * 0.55)}${arch}Z" style="fill:#8b8477"/><path d="M${fx(gx + gw * 0.55)} ${fx(gy)}${arch}Z" style="fill:url(#bc-gold2)"/>` +
+    `<path d="M${fx(gx - gw)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx - gw)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx + gw * 0.55)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx + gw * 0.5)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx - gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}M${fx(gx + gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}" style="stroke:#3a352f;stroke-opacity:.5;stroke-width:1.1"/>` +
+    put(carved(CARVINGS[1]), gx - gw * 0.24, gy - gh * 0.96, (gw * 0.48) / 20);
+  // the ruin: columns of blocks, high at the two sides, low in the middle
+  let near = '';
+  const glows = [];
+  const tops = [];
+  const pools = [];
+  const rows = Math.ceil((H - y0 + z * 9) / v);
+  const half = Math.ceil(W / (2 * u)) + 1;
+  for (let j = 0; j < rows; j++) {
+    for (let i = -half; i <= half; i++) {
+      if ((i + j) % 2) continue;
+      const x = gx + i * u;
+      const ground = y0 + j * v;
+      const side = Math.abs(x - gx) / (W / 2); // 0 the middle, 1 the edge of the window
+      const climb = Math.max(0, side - (wide ? 0.5 : 0.55)) / (wide ? 0.5 : 0.45);
+      const high =
+        Math.round(climb * (wide ? 5 : 4.6) * (j < 9 ? 1 : 0.7)) + (climb > 0.1 && r() < 0.22 ? 1 : 0);
+      const y = ground - high * z;
+      if (y - v > H + 4) continue;
+      // a pool in the middle of the court
+      if (
+        !high &&
+        side < (wide ? 0.3 : 0.42) &&
+        Math.abs(ground - (wide ? H * 0.9 : H * 0.93)) / v + Math.abs(i) * 0.6 < 3.6
+      ) {
+        pools.push([x, y]);
+        near += poly(
+          [
+            [x, y - v],
+            [x + u, y],
+            [x, y + v],
+            [x - u, y],
+          ],
+          `fill:${pick(r, ['#6f9fd0', '#7dacdb', '#6897c9'])}`
+        );
+        continue;
+      }
+      const roll = r();
+      near += block(r, size, x, y, Math.max(1, Math.min(high + 2, 9)), pick(r, ROCK), {
+        moss: roll < 0.24,
+        carving: high && roll > 0.82 ? Math.floor(r() * CARVINGS.length) : -1,
+        glows,
+      });
+      if (y > H * 0.3) tops.push([x, y]);
+    }
+  }
+  const from = Math.min(gy - gh * 1.4, y0 - z * 6.5);
+  h += strip(far + gate + near, from);
+  layout.stone = { u, v, tops, gate: [gx, gy - gh * 0.4, gw] };
+  // the gate's light swelling
+  h += el('bg-pulse bc-gatelight', {
+    left: `${fx(gx - gw * 2.6)}px`,
+    top: `${fx(gy - gh * 1.5)}px`,
+    width: `${fx(gw * 5.2)}px`,
+    height: `${fx(gh * 2.1)}px`,
+    '--o': 0.95,
+    '--rs': 0.7,
+    '--d': '7s',
+  });
+  // the carvings glowing, each in its own time (a dozen of them: the rest stay dim)
+  for (let k = 0; k < 12 && glows.length; k++) {
+    const [x, y, art] = glows.splice(Math.floor(r() * glows.length), 1)[0];
+    h += sprite('bg-pulse', x, y, u, v + z, `${fx(x)} ${fx(y)} ${fx(u)} ${fx(v + z)}`, art, {
+      '--o': 1,
+      '--rs': 0.7,
+      ...timing(r, 5, 9),
+    });
+  }
+  // light on the pool, two sets of glints taking turns
+  if (pools.length) {
+    const edge = [Math.min(...pools.map((p) => p[0])) - u, Math.min(...pools.map((p) => p[1])) - v];
+    const span = [
+      Math.max(...pools.map((p) => p[0])) + u - edge[0],
+      Math.max(...pools.map((p) => p[1])) + v - edge[1],
+    ];
+    for (let k = 0; k < 2; k++) {
+      let glints = '';
+      for (const [x, y] of pools)
+        glints += `M${fx(x + u * between(r, -0.45, 0))} ${fx(y + v * between(r, -0.35, 0.35))}h${fx(u * between(r, 0.25, 0.5))}`;
+      h += sprite(
+        'bv-shimmer',
+        ...edge,
+        ...span,
+        `${fx(edge[0])} ${fx(edge[1])} ${fx(span[0])} ${fx(span[1])}`,
+        `<path d="${glints}" style="stroke:#e6f2ff;stroke-width:1.5;stroke-linecap:round"/>`,
+        { '--delay': `${-k * 1.7}s` }
+      );
+    }
+  }
+  // blocks that hang in the air, rising and sinking: a stair, or one with a tree on it
+  const island = (kind) => {
+    if (kind === 'stair')
+      return [0, 1, 2]
+        .map((k) =>
+          block(r, size, k * u, k * v - (2 - k) * z, 3 - k, ROCK[k], { carving: k ? -1 : 3, moss: k === 2 })
+        )
+        .join('');
+    return `${block(r, size, 0, 0, 2, ROCK[0], { moss: true, carving: 0 })}<path d="M0 0V${fx(-z * 1.1)}" style="stroke:#5a4632;stroke-width:${fx(u * 0.14)}"/><circle cx="0" cy="${fx(-z * 1.5)}" r="${fx(u * 0.55)}" style="fill:#7f9159"/><circle cx="${fx(-u * 0.18)}" cy="${fx(-z * 1.64)}" r="${fx(u * 0.34)}" style="fill:#9bab70"/>`;
+  };
+  const islands = wide
+    ? [
+        [0.1, 0.26, 0.9, 'stair'],
+        [0.9, 0.22, 0.9, 'tree'],
+        [0.57, 0.3, 0.6, 'tree'],
+      ]
+    : [
+        [0.13, 0.12, 0.85, 'stair'],
+        [0.87, 0.2, 0.75, 'tree'],
+        [0.14, 0.5, 0.55, 'tree'],
+      ];
+  for (const [x, y, k, kind] of islands) {
+    const S = u * 4 * k;
+    h += sprite(
+      'bg-float',
+      W * x - S,
+      H * y - S,
+      S * 2,
+      S * 2,
+      `${fx(-u * 4)} ${fx(-u * 4)} ${fx(u * 8)} ${fx(u * 8)}`,
+      island(kind),
+      {
+        '--dx': '0px',
+        '--dy': `${fx(-M * 0.04)}px`,
+        ...timing(r, 3.6, 5.5),
+      }
+    );
+  }
+  // dust in the light
+  for (let i = 0; i < 9; i++)
+    h += el('bg-shape bg-twinkle bc-mote', {
+      left: `${fx(r() * 100)}%`,
+      top: `${fx(between(r, 45, 92))}%`,
+      ...timing(r, 3, 6),
+    });
+  return h;
+}
+
+/** Win: light runs through the ruin from the bottom up, block by block, and pours out of the gate. */
+function stoneWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { u, v, tops, gate } = layout.stone;
+  const S = gate[2] * 9;
+  let h = el('bc-flare', {
+    left: `${fx(gate[0] - S / 2)}px`,
+    top: `${fx(gate[1] - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  });
+  const low = Math.min(...tops.map((t) => t[1]));
+  h += litShapes(
+    tops.map(([x, y]) => [
+      [
+        [x, y - v],
+        [x + u, y],
+        [x, y + v],
+        [x - u, y],
+      ],
+      1 - (y - low) / (H - low),
+      '#ffdb8f',
+    ]),
+    { secs: 2, o: 0.72, dur: 1.2 }
+  );
+  for (let i = 0; i < 5; i++) {
+    const bits = [];
+    for (let k = 0; k < 16; k++)
+      bits.push([
+        between(r, -0.16, 0.16) * M,
+        between(r, -0.2, 0.2) * M,
+        M * between(r, 0.008, 0.02),
+        dot('#fff6d8', '255, 210, 122'),
+      ]);
+    h += cluster('bv-gush', W * ((i + 0.5) / 5), H * between(r, 0.72, 0.9), bits, {
+      '--up': `${fx(-H * between(r, 0.3, 0.55))}px`,
+      '--d': `${fx(between(r, 2, 2.6))}s`,
+      '--t': `${fx(0.3 + i * 0.22)}s`,
+    });
+  }
+  return h;
+}
+
+// ======================================================================
+// Graphite
+// ======================================================================
+const LEAD = '#e9e9e4'; // a pencil line on black paper
+/** A line drawn by hand: gone over twice, not quite in the same place. w: how thick; o: how hard it was pressed. */
+const sketch = (d, w = 1, o = 0.55) =>
+  `<path d="${d}" style="fill:none;stroke:${LEAD};stroke-opacity:${o};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round"/><path d="${d}" transform="translate(${fx(w * 0.7)} ${fx(-w * 0.5)}) rotate(.25)" style="fill:none;stroke:${LEAD};stroke-opacity:${fx(o * 0.45)};stroke-width:${fx(w * 0.7)};stroke-linecap:round;stroke-linejoin:round"/>`;
+/** Pencil shading: strokes at angle `a`, about `gap` apart, from x0 across a box R round (0, 0), kept inside the clip path `id`. */
+function hatch(r, id, R, a, gap, o, x0 = -R) {
+  let d = '';
+  for (let x = x0; x < R; x += gap * between(r, 0.75, 1.25))
+    d += `M${fx(x + between(r, -gap, gap) * 0.3)} ${fx(-R * between(r, 0.88, 1))}L${fx(x + between(r, -gap, gap) * 0.3)} ${fx(R * between(r, 0.88, 1))}`;
+  return `<g clip-path="url(#${id})"><path d="${d}" transform="rotate(${a})" style="fill:none;stroke:${LEAD};stroke-opacity:${o};stroke-width:${fx(Math.max(0.6, gap * 0.36))};stroke-linecap:round"/></g>`;
+}
+/** A clip path in the shape `d`. */
+const clip = (id, d) => `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
+/** A closed shape through points, as path commands. */
+const closed = (pts) => `M${pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L')}Z`;
+// Studies of solids in pencil, about (0, 0) and roughly q from the middle to
+// an edge. `id` names their clip paths, so no two on screen share one.
+const SOLIDS = {
+  ball(r, q, id) {
+    const shade = `M${fx(q * 0.25)} ${fx(-q * 0.98)}A${fx(q * 1.3)} ${fx(q * 1.3)} 0 0 1 ${fx(-q * 0.9)} ${fx(q * 0.5)}L${fx(-q * 1.1)} ${fx(q * 1.2)}H${fx(q * 1.2)}V${fx(-q * 1.1)}Z`;
+    return (
+      clip(id, ring(0, 0, q)) +
+      clip(`${id}s`, shade) +
+      `<ellipse cx="${fx(q * 0.35)}" cy="${fx(q * 1.02)}" rx="${fx(q * 1.05)}" ry="${fx(q * 0.15)}" style="fill:#000;fill-opacity:.5"/>` +
+      `<g clip-path="url(#${id}s)">${hatch(r, id, q, 38, q * 0.085, 0.42)}${hatch(r, id, q, -16, q * 0.1, 0.3, -q * 0.1)}</g>` +
+      hatch(r, id, q, 62, q * 0.12, 0.26, q * 0.3) +
+      sketch(ring(0, 0, q), 1.4, 0.75) +
+      sketch(`M${fx(-q)} 0A${fx(q)} ${fx(q * 0.3)} 0 0 0 ${fx(q)} 0`, 0.8, 0.35)
+    );
+  },
+  box(r, q, id) {
+    const [A, B, C, D] = [
+      [-0.95, -0.42],
+      [0.1, -0.12],
+      [1.02, -0.55],
+      [-0.05, -0.85],
+    ].map(([x, y]) => [q * x, q * y]);
+    // the corner under one of the top's corners
+    const down = ([x, y], t = 1) => [x, y + q * 1.12 * t];
+    const right = closed([B, C, down(C, 0.94), down(B)]);
+    const left = closed([A, B, down(B), down(A, 0.94)]);
+    return (
+      clip(id, right) +
+      clip(`${id}s`, left) +
+      hatch(r, id, q * 1.5, 22, q * 0.085, 0.5) +
+      hatch(r, id, q * 1.5, -30, q * 0.12, 0.28) +
+      hatch(r, `${id}s`, q * 1.5, 14, q * 0.12, 0.26) +
+      sketch(closed([A, B, C, D]) + left + right, 1.4, 0.75)
+    );
+  },
+  cone(r, q, id) {
+    const d = `M0 ${fx(-q * 1.5)}L${fx(q * 0.8)} ${fx(q * 0.5)}A${fx(q * 0.8)} ${fx(q * 0.24)} 0 0 1 ${fx(-q * 0.8)} ${fx(q * 0.5)}Z`;
+    return (
+      clip(id, d) +
+      hatch(r, id, q * 1.6, 9, q * 0.09, 0.45, q * 0.05) +
+      hatch(r, id, q * 1.6, -14, q * 0.13, 0.25, -q * 0.2) +
+      sketch(d, 1.4, 0.75) +
+      sketch(
+        `M${fx(-q * 0.8)} ${fx(q * 0.5)}A${fx(q * 0.8)} ${fx(q * 0.24)} 0 0 1 ${fx(q * 0.8)} ${fx(q * 0.5)}`,
+        0.8,
+        0.3
+      )
+    );
+  },
+};
+/** A pencil with its point at (0, 0), lying straight up the page, L long: sharpened wood, six sides, a brass band and a rubber. Colours: its light side, its middle, its dark side; `tip`: its lead. */
+function pencil(L, [light, body, dark], tip = '#d9d9d4') {
+  const w = L * 0.036;
+  // one long side, from x0 to x1 (in half-widths), its sharpened end scalloped
+  const face = (x0, x1, c) =>
+    `<path d="M${fx(w * x0)} ${fx(-w * 4)}Q${fx((w * (x0 + x1)) / 2)} ${fx(-w * 3.25)} ${fx(w * x1)} ${fx(-w * 4)}V${fx(-L * 0.88)}H${fx(w * x0)}Z" style="fill:${c}"/>`;
+  return (
+    `<path d="M0 0L${fx(-w)} ${fx(-w * 4.2)}H${fx(w)}Z" style="fill:#e9c79a"/><path d="M0 0L${fx(w * 0.2)} ${fx(-w * 4.2)}H${fx(w)}Z" style="fill:#b98f61"/><path d="M0 0L${fx(-w * 0.32)} ${fx(-w * 1.3)}H${fx(w * 0.32)}Z" style="fill:${tip}"/>` +
+    face(-1, -0.34, light) +
+    face(-0.34, 0.34, body) +
+    face(0.34, 1, dark) +
+    `<path d="M${fx(-w * 1.06)} ${fx(-L * 0.88)}V${fx(-L * 0.94)}H${fx(w * 1.06)}V${fx(-L * 0.88)}Z" style="fill:url(#bc-brass)"/><path d="M${fx(-w * 1.06)} ${fx(-L * 0.9)}h${fx(w * 2.12)}M${fx(-w * 1.06)} ${fx(-L * 0.92)}h${fx(w * 2.12)}" style="stroke:#6d5a2c;stroke-opacity:.6;stroke-width:${fx(w * 0.14)}"/>` +
+    `<path d="M${fx(-w * 0.95)} ${fx(-L * 0.94)}V${fx(-L * 0.985)}Q${fx(-w * 0.9)} ${fx(-L)} 0 ${fx(-L)}T${fx(w * 0.95)} ${fx(-L * 0.985)}V${fx(-L * 0.94)}Z" style="fill:#e58f8a"/>`
+  );
+}
+const YELLOW = ['#ffd27a', '#f5b13d', '#b97a16'];
+const GREEN = ['#83dcc2', '#4fc3a1', '#267a63'];
+/** A curl of wood off a pencil sharpener, s across, at (x, y): painted along its outer edge. */
+const shaving = (x, y, s, a, paint) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a}) scale(${fx(s / 40)})"><path d="M-18 8Q-20 -16 2 -17T20 6L13 9Q12 -7 1 -8T-9 9Z" style="fill:#c9a273"/><path d="M-18 8Q-20 -16 2 -17T20 6" style="fill:none;stroke:${paint};stroke-width:2.2"/><path d="M-14 1L-7 4M-10 -9L-4 -3M0 -16L1 -8M10 -14L7 -5M17 -5L11 0" style="stroke:#8f6c45;stroke-width:1"/></g>`;
+
+/** Graphite: a drawing on black paper: a great circle walked round with compasses, solids shaded in pencil, and a yellow pencil going round the circle. */
+function graphite(r) {
+  const { W, H, M, wide } = view();
+  let h =
+    defs(
+      lin(
+        'bc-brass',
+        [
+          [0, '#f3dd9a'],
+          [0.4, '#c9a24a'],
+          [1, '#7d6126'],
+        ],
+        [0, 0, 1, 0]
+      )
+    ) + el('bg-glow', { background: 'radial-gradient(ellipse 90% 60% at 40% 40%, #232327, #161618 75%)' });
+  // the paper's tooth
+  let grain = '';
+  for (let i = 0; i < 240; i++)
+    grain += `M${fx(r() * W)} ${fx(r() * H)}l${fx(between(r, 2, 7))} ${fx(between(r, -1.5, 1.5))}`;
+  let art = `<path d="${grain}" style="stroke:#fff;stroke-opacity:.05;stroke-width:1"/>`;
+  // the great circle, round the letters: smaller ones walked round it, and spokes
+  const [cx, cy] = wide ? [W * 0.77, H * 0.59] : [W * 0.5, H * 0.785];
+  const R = wide ? Math.min(H * 0.36, W * 0.21) : W * 0.47;
+  layout.graphite = { cx, cy, R };
+  let small = '';
+  let spokes = '';
+  for (let i = 0; i < 12; i++) {
+    small += ring(...go(cx, cy, i * 30, R), R * (i % 2 ? 0.26 : 0.52));
+    const [x, y] = go(cx, cy, i * 30, R * 1.2);
+    spokes += `M${fx(cx)} ${fx(cy)}L${fx(x)} ${fx(y)}`;
+  }
+  // corners of a figure with n sides drawn inside the circle, from angle a0
+  const figure = (n, a0) => closed(Array.from({ length: n }, (_, k) => go(cx, cy, a0 + (k * 360) / n, R)));
+  art +=
+    sketch(ring(cx, cy, R), 1.6, 0.6) +
+    sketch(ring(cx, cy, R * 1.12), 0.9, 0.35) +
+    sketch(small, 0.8, 0.3) +
+    sketch(spokes, 0.7, 0.18) +
+    `<path d="${figure(3, 0)}" style="fill:none;stroke:#f5b13d;stroke-opacity:.55;stroke-width:1.4"/><path d="${figure(4, 45)}" style="fill:none;stroke:#4fc3a1;stroke-opacity:.5;stroke-width:1.4"/>`;
+  // the second pencil, and shavings
+  const lying = wide ? [W * 0.3, H * 0.95, M * 0.5, 74] : [W * 0.36, H * 0.965, M * 0.6, -83];
+  // its shadow is the same pencil in black
+  const dark = pencil(lying[2], ['#000', '#000', '#000'], '#000').replace(/fill:[^;"]+/g, 'fill:#000');
+  art += `<g transform="translate(${fx(lying[0])} ${fx(lying[1])}) rotate(${lying[3]})"><g transform="translate(${fx(M * 0.012)} ${fx(M * 0.006)})" style="opacity:.45">${dark}</g>${pencil(lying[2], GREEN, '#4fc3a1')}</g>`;
+  art += wide
+    ? shaving(W * 0.34, H * 0.84, M * 0.06, 20, GREEN[1]) +
+      shaving(W * 0.53, H * 0.93, M * 0.05, -30, YELLOW[1])
+    : shaving(W * 0.93, H * 0.8, M * 0.075, 30, YELLOW[1]) +
+      shaving(W * 0.07, H * 0.88, M * 0.06, -20, GREEN[1]) +
+      shaving(W * 0.72, H * 0.978, M * 0.055, 150, YELLOW[1]);
+  h += screen(art);
+  // the ruler's marks round the outside, turning
+  const Q = R * 1.2;
+  let ticks = '';
+  for (let i = 0; i < 120; i++) {
+    const [x0, y0] = go(0, 0, i * 3, R * 1.12);
+    const [x1, y1] = go(0, 0, i * 3, R * (i % 10 ? 1.145 : 1.185));
+    ticks += `M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`;
+  }
+  const about = `${fx(-Q)} ${fx(-Q)} ${fx(Q * 2)} ${fx(Q * 2)}`;
+  h += sprite('bg-spin-rev', cx - Q, cy - Q, Q * 2, Q * 2, about, sketch(ticks, 0.8, 0.4), { '--d': '200s' });
+  // the solids, redrawn all the time, never quite the same: they jump a hair to and fro
+  const solids = wide
+    ? [
+        ['ball', 0.08, 0.24, 0.11],
+        ['box', 0.545, 0.26, 0.1],
+        ['cone', 0.09, 0.78, 0.11],
+        ['ball', 0.55, 0.72, 0.05],
+      ]
+    : [
+        ['ball', 0.145, 0.1, 0.125],
+        ['box', 0.86, 0.19, 0.12],
+        ['cone', 0.13, 0.535, 0.1],
+        ['ball', 0.84, 0.525, 0.07],
+      ];
+  solids.forEach(([kind, x, y, s], i) => {
+    const q = M * s;
+    h += sprite(
+      'bc-boil',
+      W * x - q * 1.6,
+      H * y - q * 1.6,
+      q * 3.2,
+      q * 3.2,
+      `${fx(-q * 1.6)} ${fx(-q * 1.6)} ${fx(q * 3.2)} ${fx(q * 3.2)}`,
+      SOLIDS[kind](r, q, `bc-solid${i}`),
+      { '--delay': `${-i * 0.35}s` }
+    );
+  });
+  // the yellow pencil going round the circle, the line fresh behind its point
+  const [x0, y0] = go(0, 0, -70, R);
+  let arc = '';
+  // (the fresh line fades along its length: seven pieces, each fainter)
+  for (let k = 0; k < 7; k++) {
+    const [ax, ay] = go(0, 0, -k * 10, R);
+    const [bx, by] = go(0, 0, -(k + 1) * 10 - 0.6, R);
+    arc += `<path d="M${fx(ax)} ${fx(ay)}A${fx(R)} ${fx(R)} 0 0 0 ${fx(bx)} ${fx(by)}" style="fill:none;stroke:#ffc95e;stroke-opacity:${fx(0.95 - k * 0.13)};stroke-width:2.6"/>`;
+  }
+  const round = { '--d': '36s', '--delay': '-4s' };
+  // (only the part the line is in, not the whole circle, is one moving piece)
+  const box = [x0 - 6, -R - 6, -x0 + 12, y0 + R + 12];
+  h += sprite('bg-spin', cx + box[0], cy + box[1], box[2], box[3], box.map(fx).join(' '), arc, {
+    'transform-origin': `${fx(-box[0])}px ${fx(-box[1])}px`,
+    transform: 'rotate(40deg)', // (where it and the pencil stay with motion reduced)
+    ...round,
+  });
+  const L = M * (wide ? 0.62 : 0.66);
+  const lean = 32; // the pencil's slope, the same all the way round
+  const reach = [L * 0.06, L * 0.9, L * 0.62, L * 0.06]; // how far its drawing goes from its point: left, up, right, down
+  h += sprite(
+    'bc-draw',
+    cx - reach[0],
+    cy - reach[1],
+    reach[0] + reach[2],
+    reach[1] + reach[3],
+    `${fx(-reach[0])} ${fx(-reach[1])} ${fx(reach[0] + reach[2])} ${fx(reach[1] + reach[3])}`,
+    `<g transform="rotate(${lean})">${pencil(L, YELLOW)}</g>`,
+    { 'transform-origin': `${fx(reach[0])}px ${fx(reach[1])}px`, '--R': `${fx(R)}px`, ...round }
+  );
+  return h;
+}
+
+/** Win: the drawing is coloured in, petal by petal, while the pencil races round it. */
+function graphiteWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { cx, cy, R } = layout.graphite;
+  const cols = ['#f5b13d', '#4fc3a1', '#ff8a5c', '#6cb6ff', '#ffd27a', '#8fe3c8'];
+  let h = '';
+  // two rings of petals: [how many, from, to (parts of R), half as wide as this, when the ring starts]
+  for (const [n, a, b, w, t0] of [
+    [12, 0.12, 0.98, 0.15, 0.1],
+    [12, 0.9, 1.62, 0.17, 0.75],
+  ]) {
+    for (let i = 0; i < n; i++) {
+      const turn = i * (360 / n) + (t0 > 0.5 ? 15 : 0);
+      const [A, B, w1] = [R * a, R * b, R * w];
+      const petal = `M0 ${fx(-A)}C${fx(-w1 * 1.3)} ${fx(-A - (B - A) * 0.35)} ${fx(-w1 * 1.3)} ${fx(-A - (B - A) * 0.7)} 0 ${fx(-B)}C${fx(w1 * 1.3)} ${fx(-A - (B - A) * 0.7)} ${fx(w1 * 1.3)} ${fx(-A - (B - A) * 0.35)} 0 ${fx(-A)}Z`;
+      const c = cols[(i + (t0 > 0.5 ? 1 : 0)) % cols.length];
+      h += sprite(
+        'bc-colour',
+        cx - w1,
+        cy - B,
+        w1 * 2,
+        B - A,
+        `${fx(-w1)} ${fx(-B)} ${fx(w1 * 2)} ${fx(B - A)}`,
+        `<path d="${petal}" style="fill:${c};fill-opacity:.5;stroke:${c};stroke-width:1.6"/>`,
+        {
+          'transform-origin': `${fx(w1)}px ${fx(B)}px`,
+          '--a': deg(turn),
+          '--t': `${fx(t0 + i * 0.09)}s`,
+        }
+      );
+    }
+  }
+  // crumbs of colour flying off
+  for (let i = 0; i < 4; i++) {
+    const bits = [];
+    for (let k = 0; k < 14; k++) {
+      const [x, y] = go(0, 0, r() * 360, M * between(r, 0.1, 0.34));
+      const c = pick(r, cols);
+      bits.push([x, y, M * between(r, 0.008, 0.018), `linear-gradient(${c}, ${c})`]);
+    }
+    h += cluster('bv-puff', ...go(cx, cy, i * 90 + 45, R), bits, {
+      '--turn': deg(between(r, -50, 50)),
+      '--d': '1.75s',
+      '--t': `${fx(0.5 + i * 0.4)}s`,
+    });
+  }
+  return h;
+}
+
+// ======================================================================
+// Plum
+// ======================================================================
+// Three plums' flat colours: [the lobe in the light, the one in the shade, the shine]
+const PLUMS = [
+  ['#8a4fc7', '#6b35a3', '#cda6f2'],
+  ['#b0467f', '#8c3068', '#f0a3c8'],
+  ['#5f52bd', '#473a99', '#aaa1f0'],
+];
+const PLUM_EDGE = '#22132f'; // the dark line round each fruit, so a heap of them reads as fruit
+/** A plum in a 100-wide drawing about (0, 0), in flat colours: two lobes, a shine, a stalk. */
+const plumFruit = (i = 0) => {
+  const [lit, shade, shine] = PLUMS[i % PLUMS.length];
+  return (
+    `<path d="M1 -40Q1 -50 7 -57" style="fill:none;stroke:#8a7a4a;stroke-width:5;stroke-linecap:round"/>` +
+    `<path d="M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C-23 48 -47 32 -46 -3C-45 -46 -10 -50 0 -41Z" style="fill:${lit};stroke:${PLUM_EDGE};stroke-width:3.4"/>` +
+    `<path d="M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C27 30 27 -20 0 -41Z" style="fill:${shade}"/>` +
+    `<path d="M-30 -4Q-31 -21 -19 -29" style="fill:none;stroke:${shine};stroke-width:7;stroke-linecap:round"/><circle cx="-29" cy="10" r="3.5" style="fill:${shine}"/>`
+  );
+};
+// Half a plum with its cut side showing: skin, flesh, and the stone.
+const PLUM_HALF =
+  `<path d="M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C-23 48 -47 32 -46 -3C-45 -46 -10 -50 0 -41Z" style="fill:${PLUMS[1][0]};stroke:${PLUM_EDGE};stroke-width:3.4"/>` +
+  `<path d="M0 -34C9 -42 38 -38 39 -3C40 27 20 41 0 41C-20 41 -40 27 -39 -3C-38 -38 -9 -42 0 -34Z" style="fill:#f2a03d"/><path d="M0 -26C7 -32 30 -30 31 -2C32 22 16 33 0 33C-16 33 -32 22 -31 -2C-30 -30 -7 -32 0 -26Z" style="fill:#ffc566"/>` +
+  `<path d="M0 -20C13 -20 18 -4 16 8C14 20 7 26 0 26C-7 26 -14 20 -16 8C-18 -4 -13 -20 0 -20Z" style="fill:#8a4d2b"/><path d="M0 -20C13 -20 18 -4 16 8C14 20 7 26 0 26C8 12 8 -8 0 -20Z" style="fill:#6b3819"/>`;
+const PLUM_LEAVES = [
+  ['#5a9a80', '#41775f'],
+  ['#4c8a72', '#356653'],
+  ['#7570a8', '#5a5588'],
+];
+/** A plum leaf growing up from (0, 0), L long: two flat halves and a rib. */
+const plumLeaf = (L, [light, dark]) =>
+  `<path d="M0 0C${fx(-L * 0.36)} ${fx(-L * 0.2)} ${fx(-L * 0.3)} ${fx(-L * 0.7)} 0 ${fx(-L)}Z" style="fill:${light}"/><path d="M0 0C${fx(L * 0.36)} ${fx(-L * 0.2)} ${fx(L * 0.3)} ${fx(-L * 0.7)} 0 ${fx(-L)}Z" style="fill:${dark}"/>`;
+/** A laden branch from (0, 0), L long, reaching to the right and drooping. */
+function plumBough(r, L) {
+  const at = (t) => [L * t, L * (0.02 + 0.3 * t * t)]; // along the branch, `t` of the way
+  const [ex, ey] = at(1);
+  let leaves = '';
+  for (let i = 0; i < 15; i++) {
+    const [x, y] = at(0.1 + (i / 14) * 0.92);
+    const a = (i % 2 ? 1 : -1) * between(r, 25, 80) + (i % 2 ? 80 : 20);
+    leaves += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)})">${plumLeaf(L * between(r, 0.17, 0.25), pick(r, PLUM_LEAVES))}</g>`;
+  }
+  const wood = `<path d="M${fx(-L * 0.1)} ${fx(-L * 0.045)}Q${fx(L * 0.5)} ${fx(L * 0.02)} ${fx(ex)} ${fx(ey)}Q${fx(L * 0.5)} ${fx(L * 0.075)} ${fx(-L * 0.1)} ${fx(L * 0.045)}Z" style="fill:#6a4260"/>`;
+  let fruit = '';
+  [0.16, 0.38, 0.6, 0.86, 0.27, 0.72].forEach((t, i) => {
+    const [x, y] = at(t);
+    const S = L * between(r, 0.22, 0.26);
+    const drop = L * (i > 3 ? 0.27 : between(r, 0.09, 0.13));
+    fruit += `<path d="M${fx(x)} ${fx(y)}V${fx(y + drop)}" style="fill:none;stroke:#8a7a4a;stroke-width:${fx(L * 0.012)}"/>${put(plumFruit(i), x, y + drop + S * 0.4, S / 100)}`;
+  });
+  let over = '';
+  for (const t of [0.2, 0.5, 0.95]) {
+    const [x, y] = at(t);
+    over += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, 130, 200))})">${plumLeaf(L * 0.19, PLUM_LEAVES[0])}</g>`;
+  }
+  return leaves + wood + fruit + over;
+}
+
+/** Plum: an orchard under a full moon: boughs of ripe plums rocking overhead, more heaped along the bottom, and a few leaves coming down. */
+function plum(r) {
+  const { W, H, M, wide } = view();
+  const [mx, my] = wide ? [W * 0.575, H * 0.36] : [W * 0.68, H * 0.53];
+  const mr = M * (wide ? 0.15 : 0.2);
+  layout.plum = { mx, my, mr };
+  let h = el('bg-glow', {
+    background: `radial-gradient(circle at ${fx(mx)}px ${fx(my)}px, rgba(255, 190, 225, 0.42), rgba(170, 100, 220, 0.22) ${fx(mr * 2.1)}px, transparent ${fx(mr * 4.4)}px), linear-gradient(#1a1130, #2a1b45 50%, #3a2350 78%, #22132f)`,
+  });
+  let sky = '';
+  for (let i = 0; i < 80; i++)
+    sky += `<circle cx="${fx(r() * W)}" cy="${fx(r() * H * 0.75)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:#f8e6ff;fill-opacity:${fx(between(r, 0.2, 0.7))}"/>`;
+  sky += `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(mr)}" style="fill:#fbe0ec"/>`;
+  for (const [a, b, k] of [
+    [-0.3, -0.2, 0.2],
+    [0.25, 0.1, 0.26],
+    [-0.1, 0.42, 0.15],
+    [0.35, -0.4, 0.12],
+    [-0.5, 0.2, 0.1],
+  ])
+    sky += `<circle cx="${fx(mx + a * mr)}" cy="${fx(my + b * mr)}" r="${fx(k * mr)}" style="fill:#e6b8d8"/>`;
+  // the orchard, two rows of it: round-headed trees, s tall, all in one shape
+  const row = (n, y, s0, s1, c) => {
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const s = M * between(r, s0, s1);
+      const x = (W * (i + between(r, 0.2, 0.8))) / n;
+      const base = y + M * between(r, 0, 0.03);
+      d += `M${fx(x - s * 0.05)} ${fx(base)}L${fx(x - s * 0.03)} ${fx(base - s * 0.5)}H${fx(x + s * 0.03)}L${fx(x + s * 0.05)} ${fx(base)}Z`;
+      for (const [a, b, k] of [
+        [0, -0.75, 0.32],
+        [-0.25, -0.58, 0.24],
+        [0.26, -0.6, 0.25],
+        [0.05, -0.5, 0.26],
+      ])
+        d += ring(x + a * s, base + b * s, k * s);
+    }
+    return `<path d="${d}" style="fill:${c}"/>`;
+  };
+  sky += row(Math.round((W / M) * 8), H * 0.715, 0.14, 0.2, '#33204f');
+  sky += land(
+    [
+      [0, H * 0.71],
+      [W * 0.3, H * 0.7],
+      [W * 0.7, H * 0.715],
+      [W, H * 0.7],
+    ],
+    W,
+    H,
+    '#2b1a42'
+  );
+  sky += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, '#231336');
+  sky += land(
+    [
+      [0, H * 0.8],
+      [W * 0.35, H * 0.815],
+      [W * 0.7, H * 0.8],
+      [W, H * 0.81],
+    ],
+    W,
+    H,
+    '#1f1130'
+  );
+  h += screen(sky);
+  // the boughs: [x, y, length, turn, which way it reaches]
+  const boughs = wide
+    ? [
+        [-0.02, 0.06, 0.62, 6, 1],
+        [1.02, 0.03, 0.55, 4, -1],
+      ]
+    : [
+        [-0.05, 0.045, 0.62, 2, 1],
+        [1.05, 0.085, 0.42, 0, -1],
+      ];
+  for (const [x, y, k, a, way] of boughs) {
+    const L = M * k;
+    const [near, reach] = [L * 0.3, L * 1.3];
+    h += rocker(
+      W * x,
+      H * y,
+      way > 0 ? [near, L * 0.45, reach, L * 0.95] : [reach, L * 0.45, near, L * 0.95],
+      `<g transform="scale(${way} 1) rotate(${a})">${plumBough(r, L)}</g>`,
+      { turn: 1.5, secs: between(r, 4.5, 6), delay: r() * 8 }
+    );
+  }
+  // plums heaped at the bottom, one cut in half: [x (of W), y (of M, from the bottom), size]
+  const heap = wide
+    ? [
+        [0.1, -0.12, 0.16],
+        [0.06, 0.02, 0.17],
+        [0.15, 0, 0.17],
+        [0.22, 0.035, 0.14],
+        [0.89, -0.12, 0.16],
+        [0.93, 0.02, 0.18],
+        [0.85, 0.02, 0.16],
+        [0.77, 0.04, 0.13],
+      ]
+    : [
+        [0.03, -0.13, 0.25],
+        [0.2, -0.05, 0.25],
+        [0.37, 0.02, 0.23],
+        [0.52, 0.045, 0.21],
+        [0.98, -0.16, 0.26],
+        [0.83, -0.04, 0.27],
+        [0.68, 0.035, 0.23],
+        [0.05, 0.05, 0.27],
+        [0.99, 0.045, 0.27],
+      ];
+  let pile = '';
+  for (let i = 0; i < 9; i++)
+    pile += `<g transform="translate(${fx(W * pick(r, [0.02, 0.1, 0.25, 0.75, 0.9, 0.98]))} ${fx(H - M * between(r, 0.02, 0.14))}) rotate(${fx(between(r, -75, 75))})">${plumLeaf(M * between(r, 0.16, 0.22), pick(r, PLUM_LEAVES))}</g>`;
+  heap.forEach(([x, y, s], i) => {
+    const cut = i === (wide ? 7 : 6);
+    pile += `<g transform="translate(${fx(W * x)} ${fx(H - M * 0.07 + M * y)}) rotate(${fx(cut ? 14 : between(r, -34, 34))}) scale(${fx((M * s) / 100)})">${cut ? PLUM_HALF : plumFruit(i)}</g>`;
+  });
+  h += strip(pile, H - M * 0.42);
+  // leaves on their way down, and sparks of light drifting among the trees
+  for (let i = 0; i < 4; i++)
+    h += drifter(
+      r,
+      {
+        x: between(r, 4, 92),
+        size: between(r, 4, 5.6),
+        fall: [20, 32],
+        sway: [3, 5],
+        swayX: between(r, 3, 7),
+        turn: [between(r, -70, -20), between(r, 30, 90)],
+        inner: 'bx-tumble',
+        op: 0.9,
+      },
+      `<svg viewBox="-10 -21 20 22">${plumLeaf(20, pick(r, PLUM_LEAVES))}</svg>`
+    );
+  for (let i = 0; i < 9; i++)
+    h += el('bg-shape bg-firefly bc-spark', {
+      left: `${fx(r() * 100)}%`,
+      top: `${fx(between(r, 48, 90))}%`,
+      '--dx': `${fx(between(r, -7, 7))}vmin`,
+      '--dy': `${fx(between(r, -8, 4))}vmin`,
+      ...timing(r, 5, 9),
+    });
+  return h;
+}
+
+/** Win: a shower of plums comes tumbling down, leaves with them, and the moon flares. */
+function plumWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { mx, my, mr } = layout.plum;
+  const S = mr * 6;
+  let h = el('bc-flare bc-pinkflare', {
+    left: `${fx(mx - S / 2)}px`,
+    top: `${fx(my - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  });
+  const n = 18;
+  for (let i = 0; i < n; i++) {
+    const s = M * between(r, 0.11, 0.2);
+    const leaf = i % 4 === 3;
+    const x = W * ((i * 0.618 + r() * 0.06) % 1);
+    h += sprite(
+      'bc-tumble',
+      x - s * 0.6,
+      -s * 1.4,
+      s * 1.2,
+      s * 1.2,
+      '-60 -62 120 120',
+      leaf ? put(plumLeaf(100, PLUM_LEAVES[i % 3]), 0, 50, 1) : i % 7 === 2 ? PLUM_HALF : plumFruit(i),
+      {
+        '--fall': `${fx(H + s * 2.8)}px`,
+        '--dx': `${fx(M * between(r, -0.12, 0.12))}px`,
+        '--spin': deg(between(r, 160, 420) * (r() < 0.5 ? -1 : 1)),
+        '--d': `${fx(between(r, 1.4, 1.9))}s`,
+        '--t': `${fx(i * 0.11)}s`,
+      }
+    );
+  }
+  return h;
+}
+
+// ======================================================================
+// Noir
+// ======================================================================
+// A coffee cup with steam, as the line of a neon sign, about (0, 0) and 50 across.
+const CUP =
+  'M-18 -6H14V8Q14 20 2 20H-6Q-18 20 -18 8ZM14 -2Q26 -3 24 6T13 12M-24 27H20M-10 -14Q-14 -20 -9 -25T-8 -35M3 -14Q-1 -20 4 -25T5 -35';
+// Someone in a long coat and a hat, under an umbrella, 200 tall on (0, 0), the
+// light coming from their right.
+const WAITING =
+  `<path d="M-54 -146Q-50 -196 0 -200Q50 -196 54 -146Q44 -156 36 -146Q27 -156 18 -146Q9 -156 0 -146Q-9 -156 -18 -146Q-27 -156 -36 -146Q-44 -156 -54 -146Z" style="fill:#0b0d0e;stroke:#8fb5bc;stroke-opacity:.5;stroke-width:1.4"/><path d="M0 -200Q50 -196 54 -146" style="fill:none;stroke:url(#bc-edge);stroke-width:3.4"/><path d="M4 -205V-64" style="stroke:#7c9499;stroke-width:2.2"/>` +
+  `<path d="M-13 -122Q-13 -140 0 -140T13 -122L22 -100Q28 -60 30 -22L20 -18L17 0H4L1 -18L-3 0H-16L-19 -18L-29 -22Q-26 -62 -22 -100Z" style="fill:#0b0d0e;stroke:#8fb5bc;stroke-opacity:.35;stroke-width:1.2"/><path d="M-22 -128H22L19 -133H12Q13 -148 0 -148T-12 -133H-19Z" style="fill:#0b0d0e;stroke:#8fb5bc;stroke-opacity:.6;stroke-width:1.2"/>` +
+  `<path d="M13 -122L22 -100Q28 -60 30 -22L20 -18L17 0M22 -128L19 -133H12Q13 -148 2 -148" style="fill:none;stroke:#bff3fb;stroke-width:2.6;stroke-linejoin:round"/><path d="M-26 -66H27" style="stroke:#3e4d51;stroke-width:2.4"/><path d="M20 -98L6 -76L4 -84" style="fill:none;stroke:#7fd6e2;stroke-width:2"/>`;
+
+/** Noir: a black-and-white film: a street lamp in the rain, someone waiting under an umbrella, a few windows lit and a café's neon sign. Nearly all of it is pure black, which saves battery on OLED screens. */
+function noir(r) {
+  const { W, H, M, wide } = view();
+  const gy = H * (wide ? 0.86 : 0.905); // where the pavement begins
+  const [lx, ly] = wide ? [W * 0.93, H * 0.3] : [W * 0.77, H * 0.505]; // the lamp
+  let h = defs(
+    lin('bc-cone', [
+      [0, '#d9f6ff', 0.42],
+      [0.5, '#9fe6f2', 0.13],
+      [1, '#7fdbe8', 0.05],
+    ]) +
+      lin(
+        'bc-blind',
+        [
+          [0, '#ffffff', 0],
+          [0.3, '#ffffff', 0.13],
+          [0.75, '#ffffff', 0.08],
+          [1, '#ffffff', 0],
+        ],
+        [0, 0, 1, 0]
+      ) +
+      rad('bc-pool', [
+        [0, '#c9f3fb', 0.4],
+        [1, '#7fdbe8', 0],
+      ]) +
+      lin(
+        'bc-edge',
+        [
+          [0, '#8fe3ef', 0],
+          [1, '#8fe3ef', 0.9],
+        ],
+        [0, 0, 1, 0]
+      )
+  );
+  // light through a blind, thrown across the wall: it slides over and fades as cars go by
+  let slats = '';
+  for (let i = 0; i < 11; i++)
+    slats += `<path d="M0 ${i * 26 + 125}L420 ${fx(i * 26 + 4.6)}v12L0 ${i * 26 + 137}Z"/>`;
+  const bw = M * (wide ? 0.9 : 1.15);
+  h += sprite(
+    'bc-blinds',
+    W * (wide ? 0.02 : -0.12),
+    H * 0.03 - bw * 0.28,
+    bw,
+    bw,
+    '0 0 420 420',
+    `<g style="fill:url(#bc-blind)">${slats}</g>`,
+    { '--dx': `${fx(M * 0.3)}px` }
+  );
+  // the city: the edges of buildings, and the few windows still lit
+  let edges = '';
+  let unlit = '';
+  let masts = '';
+  const lit = ['', '', ''];
+  const all = []; // every window, for the win: [x, y]
+  const g = M * 0.028; // a window's size, about
+  for (let x = -M * 0.02; x < W + 10;) {
+    const w = M * between(r, 0.12, 0.22);
+    const top = gy - M * between(r, 0.42, wide ? 0.62 : 0.78);
+    const step = r() < 0.4 ? w * 0.22 : 0; // some are stepped at the top
+    edges += `M${fx(x)} ${fx(gy)}V${fx(top + step)}${step ? `H${fx(x + step)}V${fx(top)}H${fx(x + w - step)}V${fx(top + step)}` : ''}H${fx(x + w)}V${fx(gy)}`;
+    if (r() < 0.45) masts += `M${fx(x + w * 0.5)} ${fx(top)}v${fx(-M * 0.06)}`;
+    for (let wx = x + g * 0.9; wx < x + w - g; wx += g * 1.3) {
+      for (let wy = top + step + g; wy < gy - g * 2; wy += g * 1.7) {
+        const k = r();
+        const pane = `M${fx(wx)} ${fx(wy)}h${fx(g * 0.62)}v${fx(g * 0.9)}h${fx(-g * 0.62)}Z`;
+        if (k < 0.075)
+          lit[Math.floor(k * 40)] +=
+            `<path d="${pane}" style="fill:${k < 0.055 ? '#ffd54f' : '#9fe9f3'};fill-opacity:${fx(between(r, 0.6, 0.95))}"/>`;
+        else if (k < 0.3) unlit += pane;
+        if (k < 0.4) all.push([wx, wy]);
+      }
+    }
+    x += w + M * between(r, -0.005, 0.02);
+  }
+  const roofs = gy - M * 0.95;
+  h += strip(
+    `<path d="${masts}" style="stroke:#5f7378;stroke-opacity:.55"/><path d="${edges}" style="fill:#050607;stroke:#5f7378;stroke-opacity:.55;stroke-width:1"/><path d="${unlit}" style="fill:#12181a"/>${lit[0]}`,
+    roofs,
+    gy + 2
+  );
+  layout.noir = { all, g, gy, lamp: [lx, ly] };
+  // two thirds of the lit windows go off and come on again
+  for (const [i, l] of lit.slice(1).entries())
+    h += band(
+      'bg-pulse bc-lamps',
+      { '--o': 1, '--rs': 1, '--d': `${i ? 23 : 16}s`, '--delay': `${-i * 7 - 4}s` },
+      l,
+      roofs,
+      gy + 2
+    );
+  // the lamp's light, and the rain, which only shows where the light is
+  const lb = gy + (H - gy) * 0.45;
+  const spread = M * (wide ? 0.27 : 0.3);
+  const cone = [lb - ly, M * 0.022]; // how high the cone of light is, and half its width at the top
+  h += screen(
+    `<path d="M${fx(lx - cone[1])} ${fx(ly)}H${fx(lx + cone[1])}L${fx(lx + spread)} ${fx(lb)}H${fx(lx - spread)}Z" style="fill:url(#bc-cone)"/><ellipse cx="${fx(lx)}" cy="${fx(lb)}" rx="${fx(spread * 1.05)}" ry="${fx(M * 0.05)}" style="fill:url(#bc-pool)"/>`
+  );
+  const edge = fx((1 - cone[1] / spread) * 50);
+  h += el(
+    'bc-cone',
+    {
+      left: `${fx(lx - spread)}px`,
+      top: `${fx(ly)}px`,
+      width: `${fx(spread * 2)}px`,
+      height: `${fx(cone[0])}px`,
+      'clip-path': `polygon(${edge}% 0, ${fx(100 - edge)}% 0, 100% 100%, 0 100%)`,
+    },
+    rainSheet(
+      r,
+      spread * 2,
+      cone[0],
+      M * 0.045,
+      420,
+      'stroke:#e6fbff;stroke-opacity:.6;stroke-width:1.1',
+      0.55
+    )
+  );
+  h += `<div class="bg-full bc-clip">${rainSheet(r, W, H, M * 0.055, 2600, 'stroke:#9fb6bb;stroke-opacity:.2;stroke-width:1', 0.8)}</div>`;
+  // the wet street, with the lamp and the windows in it: two sets of glints taking turns
+  let street = `<path d="M0 ${fx(gy)}H${fx(W)}" style="stroke:#6f8a90;stroke-opacity:.6;stroke-width:1.2"/><path d="M0 ${fx(gy + M * 0.022)}H${fx(W)}" style="stroke:#6f8a90;stroke-opacity:.25;stroke-width:1"/>`;
+  const glints = ['', ''];
+  for (let i = 0; i < 40; i++) {
+    const y = gy + (H - gy) * between(r, 0.3, 1);
+    const close = i < 22; // (under the lamp)
+    const x = close ? lx + between(r, -1, 1) * spread * 0.7 : r() * W;
+    const wd = M * between(r, 0.03, close ? 0.16 : 0.07);
+    glints[i % 2] +=
+      `<path d="M${fx(x - wd / 2)} ${fx(y)}h${fx(wd)}" style="stroke:${close ? '#c9f3fb' : pick(r, ['#ffd54f', '#4dd0e1', '#ffd54f'])};stroke-opacity:${fx(close ? between(r, 0.3, 0.7) : between(r, 0.2, 0.45))};stroke-width:${fx(between(r, 1, 2.2))};stroke-linecap:round"/>`;
+  }
+  // the lamp's post, beside its light, with the arm reaching over
+  const pw = M * 0.012;
+  const post = lx + M * (wide ? -0.13 : 0.13) * (lx + M * 0.16 > W ? -1 : 1);
+  const arm = post > lx ? -1 : 1;
+  street += `<path d="M${fx(post)} ${fx(gy + M * 0.02)}L${fx(post)} ${fx(ly - M * 0.02)}Q${fx(post)} ${fx(ly - M * 0.09)} ${fx(post + arm * M * 0.06)} ${fx(ly - M * 0.085)}Q${fx(lx)} ${fx(ly - M * 0.08)} ${fx(lx)} ${fx(ly - M * 0.03)}" style="fill:none;stroke:#3b4a4e;stroke-width:${fx(pw * 1.3)};stroke-linecap:round"/><path d="M${fx(post + arm * pw * 0.65)} ${fx(gy + M * 0.02)}V${fx(ly)}" style="stroke:#a9ecf6;stroke-opacity:.55;stroke-width:1.1"/><path d="M${fx(post - pw * 2.5)} ${fx(gy + M * 0.03)}h${fx(pw * 5)}l${fx(-pw)} ${fx(-M * 0.05)}h${fx(-pw * 3)}Z" style="fill:#20292b;stroke:#5f7378;stroke-opacity:.5"/>`;
+  street += `<path d="M${fx(lx - M * 0.035)} ${fx(ly)}Q${fx(lx - M * 0.03)} ${fx(ly - M * 0.036)} ${fx(lx)} ${fx(ly - M * 0.036)}T${fx(lx + M * 0.035)} ${fx(ly)}Z" style="fill:#46575b"/><ellipse cx="${fx(lx)}" cy="${fx(ly + 1)}" rx="${fx(M * 0.028)}" ry="${fx(M * 0.011)}" style="fill:#f4feff"/>`;
+  // someone waiting, and their shadow, long and away from the lamp
+  const fs = (M * (wide ? 0.3 : 0.34)) / 200;
+  const fxp = W * (wide ? 0.565 : 0.4);
+  const fy = gy + (H - gy) * 0.3;
+  street += `<path d="M${fx(fxp - 14 * fs)} ${fx(fy)}L${fx(fxp - M * 0.36)} ${fx(H)}H${fx(fxp - M * 0.2)}L${fx(fxp + 16 * fs)} ${fx(fy)}Z" style="fill:#000;fill-opacity:.8"/>${put(WAITING, fxp, fy, fs)}`;
+  h += strip(street, Math.min(ly - M * 0.12, fy - 215 * fs));
+  for (let k = 0; k < 2; k++) h += band('bv-shimmer', { '--delay': `${-k * 1.7}s` }, glints[k], gy);
+  // the café's neon sign, which flickers now and then
+  const [nx, ny, ns] = [W * (wide ? 0.06 : 0.13), H * (wide ? 0.5 : 0.56), M * 0.19];
+  // the glow round the glass tube: k wide, o strong
+  const tube = (o, k) =>
+    `<path d="${CUP}" style="fill:none;stroke:#4dd0e1;stroke-opacity:${o};stroke-width:${k};stroke-linecap:round;stroke-linejoin:round"/>`;
+  h += sprite(
+    'bc-neon',
+    nx - ns / 2,
+    ny - ns * 0.58,
+    ns,
+    ns,
+    '-32 -41 64 74',
+    `${tube(0.16, 9)}${tube(0.4, 5)}<path d="${CUP}" style="fill:none;stroke:#d8fbff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"/>`
+  );
+  return h;
+}
+
+/** Win: a car goes by, its headlights sweeping over the street, and every window in the city lights up behind it. */
+function noirWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { all, g, gy, lamp } = layout.noir;
+  let h = litShapes(
+    all.map(([x, y]) => [
+      [
+        [x, y],
+        [x + g * 0.62, y],
+        [x + g * 0.62, y + g * 0.9],
+        [x, y + g * 0.9],
+      ],
+      x / W,
+      r() < 0.75 ? '#ffd54f' : '#9fe9f3',
+    ]),
+    { secs: 2, o: 0.95, dur: 1.5 }
+  );
+  const L = M * 1.3;
+  for (let i = 0; i < 2; i++)
+    h += el('bc-headlight', {
+      left: `${fx(-L)}px`,
+      top: `${fx(gy - L * 0.3)}px`,
+      width: `${fx(L)}px`,
+      height: `${fx(L * 0.42)}px`,
+      '--dx': `${fx(W + L * 1.6)}px`,
+      '--d': `${i ? 1.75 : 2}s`,
+      '--t': `${fx(0.1 + i * 1.6)}s`,
+    });
+  const S = M * 0.9;
+  h += el('bc-flare bc-coolflare', {
+    left: `${fx(lamp[0] - S / 2)}px`,
+    top: `${fx(lamp[1] - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  });
+  return h;
+}
+
+export const CLASSIC_DESIGNS = { daylight, dusk, sage, clay, stone, graphite, plum, noir };
+
+export const CLASSIC_WINS = {
+  // (speed: the theme's own motion runs this much faster while the win plays)
+  daylight: { speed: 3, draw: daylightWin },
+  dusk: { speed: 9, draw: duskWin },
+  sage: { speed: 2.5, draw: sageWin },
+  clay: { speed: 3, draw: clayWin },
+  stone: { speed: 3, draw: stoneWin },
+  graphite: { speed: 7, draw: graphiteWin },
+  plum: { speed: 2.5, draw: plumWin },
+  noir: { speed: 1.6, draw: noirWin },
+};
+
+export const CLASSIC_SEEDS = {
+  daylight: 11,
+  dusk: 14,
+  sage: 15,
+  clay: 16,
+  stone: 19,
+  graphite: 21,
+  plum: 22,
+  noir: 25,
+};
