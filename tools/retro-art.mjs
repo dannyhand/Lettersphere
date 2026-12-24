@@ -6,8 +6,9 @@
 //   --rt-disc    the round buttons
 //   --rt-pick    a picked letter
 //
-// and for both, --rt-gold (the hint and rocket buttons) and --rt-grain (a tile
-// of light and dark specks, laid over a colour to look like stone).
+// and for both, --rt-gold (the hint and rocket buttons), --rt-grain (a tile of
+// light and dark specks, laid over a colour to look like stone) and --rt-ring (a
+// lit tube in the wheel's groove, for the Neon Everywhere perk).
 //
 //   node tools/retro-art.mjs           write them
 //   node tools/retro-art.mjs --check   only say whether they're up to date
@@ -89,20 +90,36 @@ function grain(n = 32) {
   });
 }
 
+/** For a dot of the wheel: the way its side of the rim faces, and how far out it is, measured square to that side. */
+function fromMiddle(x, y, mid, sides) {
+  const [dx, dy] = [x - mid, y - mid];
+  const a = (Math.round(Math.atan2(dy, dx) / ((2 * Math.PI) / sides)) * 2 * Math.PI) / sides;
+  return [a, dx * Math.cos(a) + dy * Math.sin(a)];
+}
+
 /** The wheel: a slab with a cut rim, lit from the top left. (Its grain is laid over it by the stylesheet.) */
 function wheel({ line, rim, face }, n = 96, sides = 24) {
   const mid = (n - 1) / 2;
   return png(n, n, (x, y) => {
-    const [dx, dy] = [x - mid, y - mid];
-    // the side this dot is on, and how far out it is, measured square to it
-    const a = (Math.round(Math.atan2(dy, dx) / ((2 * Math.PI) / sides)) * 2 * Math.PI) / sides;
-    const d = dx * Math.cos(a) + dy * Math.sin(a);
+    const [a, d] = fromMiddle(x, y, mid, sides);
     const light = -(Math.cos(a) * 0.6 + Math.sin(a) * 0.8);
     if (d > mid) return null;
     if (d > mid - 1.4) return rgb(line);
     if (d > mid - 7) return rgb(rim, 1 + 0.42 * (Math.round(light * 5) / 5));
     if (d > mid - 8.6) return rgb(line, 1.3);
     return rgb(face, d > mid - 10.4 ? 0.86 : 1);
+  });
+}
+
+/** A lit tube lying in the wheel's groove, and its light on the stone either side. */
+function ring(n = 96, sides = 24) {
+  const mid = (n - 1) / 2;
+  return png(n, n, (x, y) => {
+    const [, d] = fromMiddle(x, y, mid, sides);
+    const off = Math.abs(d - (mid - 7.8)); // from the middle of the groove
+    if (off < 0.8) return [255, 246, 170];
+    if (off < 1.8) return [255, 196, 60, 150];
+    return off < 3 ? [255, 176, 40, 70] : null;
   });
 }
 
@@ -130,6 +147,7 @@ ${line('--rt-pick', disc(stone.pick, stone.line))}
 const art = `:root:is([data-theme='castle'], [data-theme='treasure']) {
 ${line('--rt-grain', grain())}
 ${line('--rt-gold', disc('#e2a52c', '#3a2408'))}
+${line('--rt-ring', ring())}
 }
 ${theme('castle', { line: '#12161d', rim: '#7f8894', face: '#4b5563', disc: '#566273', pick: '#2f62b4' })}
 ${theme('treasure', { line: '#17110b', rim: '#8a7658', face: '#55483a', disc: '#5f503d', pick: '#a8432a' })}`;
