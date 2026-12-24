@@ -25,13 +25,11 @@
   stroke-width: 1;
 }
 .bg-shape,
-.bg-center,
 .bg-pan,
 .bg-drift {
   will-change: transform;
 }
 .bg-shape > svg,
-.bg-center svg,
 .bg-drift > svg {
   width: 100%;
   height: 100%;
@@ -106,16 +104,26 @@
   }
 }
 
-/* ---------- per-design pieces ---------- */
-/* orbits that are plain circles: drawn once and left still... */
-.bg-orbits {
-  left: 50%;
-  top: 62%;
-  width: 150vmax;
-  height: 150vmax;
-  margin: -75vmax 0 0 -75vmax;
+/* a sheet of rain falling by exactly one tile (js/bg-kit.js: rainSheet) */
+.bg-rain {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+  animation: bg-rain var(--d) linear infinite;
 }
-/* ...while a small round planet goes round the centre, --R out, starting at
+.bg-rain > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bg-rain {
+  to {
+    transform: translateY(var(--fall));
+  }
+}
+
+/* ---------- per-design pieces ---------- */
+/* a small round planet going round the centre, --R out, starting at
    angle --a (where it also rests with motion reduced) */
 .bg-moon {
   border-radius: 50%;
@@ -123,64 +131,9 @@
   will-change: transform;
   animation: bg-moon var(--d) linear infinite;
 }
-.bg-moon-rev {
-  animation-direction: reverse;
-}
 @keyframes bg-moon {
   to {
     transform: rotate(calc(var(--a) + 360deg)) translateX(var(--R));
-  }
-}
-
-.bg-center {
-  left: 50%;
-  top: 46%;
-  width: 130vmax;
-  height: 130vmax;
-  margin: -65vmax 0 0 -65vmax;
-}
-.bg-breathe {
-  width: 100%;
-  height: 100%;
-  animation: bg-breathe var(--d) ease-in-out infinite alternate;
-}
-@keyframes bg-breathe {
-  from {
-    transform: scale(0.92);
-  }
-  to {
-    transform: scale(1.06);
-  }
-}
-
-.bg-arch {
-  position: absolute;
-  inset: 0;
-}
-.bg-swell {
-  animation: bg-swell var(--d) ease-in-out var(--delay, 0s) infinite alternate;
-}
-@keyframes bg-swell {
-  from {
-    transform: scale(0.97);
-  }
-  to {
-    transform: scale(1.03);
-  }
-}
-.bg-band {
-  position: absolute;
-  inset: 0;
-  opacity: 0.6;
-  animation: bg-band var(--bd) ease-in-out var(--bdelay, 0s) infinite;
-}
-.bg-band > svg {
-  width: 100%;
-  height: 100%;
-}
-@keyframes bg-band {
-  50% {
-    opacity: 1;
   }
 }
 
@@ -219,22 +172,6 @@
   100% {
     transform: translate(150vw, 55vw) rotate(20deg);
     opacity: 0;
-  }
-}
-
-.bg-sweep {
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  animation: bg-sweep var(--d) ease-in-out infinite;
-}
-@keyframes bg-sweep {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(240%);
   }
 }
 
@@ -516,49 +453,8 @@
     opacity: 0;
   }
 }
-/* Sage: a hexagon the size of the honeycomb's cells, a little inset */
-.bg-hex {
-  position: absolute;
-  width: 60px;
-  height: 52px;
-  background: var(--accent);
-  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-  transform: scale(0.86);
-}
-/* Stone: the top face of a cube */
-.bg-top {
-  position: absolute;
-  width: 52px;
-  height: 30px;
-  background: var(--text);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
 
-/* Daylight: rays fanning down from above, turning a little */
-.bg-beams {
-  left: 50%;
-  top: -12%;
-  width: 220vmax;
-  height: 220vmax;
-  margin: -110vmax 0 0 -110vmax;
-  background: repeating-conic-gradient(
-    color-mix(in srgb, var(--accent-2) 22%, transparent) 0deg 5deg,
-    transparent 5deg 15deg
-  );
-  -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 62%);
-  mask-image: radial-gradient(closest-side, #000 10%, transparent 62%);
-  animation: bg-beams 4s linear both;
-}
-@keyframes bg-beams {
-  from {
-    transform: rotate(-8deg);
-  }
-  to {
-    transform: rotate(14deg);
-  }
-}
-
-/* Clay, Noir and others: rings of light spreading out (one SVG, radius grows).
+/* Rings of light spreading out (one SVG, radius grows).
    They fade with stroke-opacity, not opacity: a fading opacity makes the phone
    give each ring a layer of its own, which grew to several screens wide and
    was drawn again every frame (lag that built up win after win). */
@@ -598,43 +494,6 @@
   100% {
     opacity: 0;
     transform: rotate(25deg) translateX(70vmax);
-  }
-}
-
-/* Graphite: scan lines crossing the blueprint */
-.bg-scan-x,
-.bg-scan-y {
-  background: color-mix(in srgb, var(--accent) 60%, transparent);
-  box-shadow: 0 0 14px var(--accent);
-}
-.bg-scan-x {
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 2px;
-  animation: bg-scan-x 3.2s ease-in-out 0.3s both;
-}
-.bg-scan-y {
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  animation: bg-scan-y 3.2s ease-in-out 0.3s both;
-}
-@keyframes bg-scan-x {
-  from {
-    transform: translateX(-20px);
-  }
-  to {
-    transform: translateX(calc(100vw + 20px));
-  }
-}
-@keyframes bg-scan-y {
-  from {
-    transform: translateY(-20px);
-  }
-  to {
-    transform: translateY(calc(100vh + 20px));
   }
 }
 
@@ -810,6 +669,23 @@ body.bg-on .screen:not([data-screen='play'])::before {
     color-mix(in srgb, var(--bg) 45%, transparent) calc(env(safe-area-inset-top) + 78px),
     transparent
   );
+}
+/* Text that sits straight on the background: Level Select's headings, the
+   version and links at the foot of Options, the note on Your Sky. Each gets a
+   veil its own size, and locked levels show a little more, or a busy scene (a
+   field of sunflowers, dark water) hides them. */
+body.bg-on .chapter-head,
+body.bg-on .sky-intro,
+body.bg-on .footer {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  border-radius: 12px;
+}
+body.bg-on .chapter-head,
+body.bg-on .sky-intro {
+  padding: 6px 10px;
+}
+body.bg-on .lvl-tile.locked {
+  opacity: 0.58;
 }
 /* (the menu has no top bar: its title sits lower and has room) */
 body.bg-on .screen[data-screen='menu']::before {

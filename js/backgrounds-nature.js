@@ -17,61 +17,30 @@
 // HTML. They're exported at the bottom and joined to the rest in
 // js/backgrounds.js.
 
-import { fx, el, between, deg, pick, screen, put, sprite, cluster, dot, mix, lumps } from './bg-kit.js';
+import {
+  fx,
+  el,
+  between,
+  deg,
+  pick,
+  screen,
+  put,
+  sprite,
+  cluster,
+  dot,
+  mix,
+  lumps,
+  view,
+  strip,
+  land,
+  go,
+  rocker,
+} from './bg-kit.js';
 import { drifter } from './backgrounds-extra.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
 const layout = {};
-
-/** The window, and what most sizes here are measured by: { W, H, M: its shorter side, wide: on its side }. */
-function view() {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  return { W, H, M: Math.min(W, H), wide: W > H * 1.15 };
-}
-
-/**
- * An SVG drawn in screen pixels, like `screen`, but only the part between
- * `top` and `bottom` (px): a picture of the sea bed needn't be as big as the
- * whole screen, which the phone would have to keep in memory.
- */
-const strip = (inner, top, bottom = window.innerHeight) => {
-  const y = Math.max(0, Math.floor(top));
-  const h = Math.ceil(bottom) - y;
-  return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${window.innerWidth} ${h}" preserveAspectRatio="none">${inner}</svg>`;
-};
-
-/**
- * Ground right across the screen, W x H: a lumpy top edge through `pts`
- * ([x, y] from x = 0 to W), run on past both sides of the screen (or it would
- * curl down at the corners), and filled down to the bottom.
- */
-function land(pts, W, H, colour) {
-  const past = W * 0.15;
-  const all = [[-past, pts[0][1]], ...pts, [W + past, pts[pts.length - 1][1]]];
-  return `<path d="${lumps(all)}V${fx(H + 6)}H${fx(-past)}Z" style="fill:${colour}"/>`;
-}
-
-/** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
-const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
-
-/**
- * A picture that rocks about its foot (bv-sway): `inner` is drawn about (0, 0),
- * the foot, which goes at (x, y); `box` is how far the drawing reaches from
- * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
- */
-function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
-  const [l, u, rt, d] = box;
-  const w = l + rt;
-  const h = u + d;
-  return sprite('bv-sway', x - l, y - u, w, h, `${fx(-l)} ${fx(-u)} ${fx(w)} ${fx(h)}`, inner, {
-    'transform-origin': `${fx(l)}px ${fx(u)}px`,
-    '--turn': deg(turn),
-    '--d': `${fx(secs)}s`,
-    '--delay': `${fx(-delay)}s`,
-  });
-}
 
 // ======================================================================
 // Mint

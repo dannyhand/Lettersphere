@@ -262,7 +262,7 @@ const FAMILIES = {
     pick: [piece('square', 'burst', 6, [1.6, 2.7], [450, 720], [7, 13], { s: [1, 1], jumpy: true })],
     move: [piece('square', 'fall', 1, [1.3, 2.1], [420, 650], [4, 8], { spread: 2, s: [1, 1], jumpy: true })],
   },
-  // blocks tumbling (the cube and tunnel themes)
+  // blocks tumbling (Stone)
   blocks: {
     colours: [ACCENT, ACCENT2, PALE],
     pick: [piece('square', 'burst', 5, [2, 3.6], [520, 820], [7, 13], { spin: [90, 270], s: [0.5, 1] })],
@@ -326,7 +326,7 @@ const FAMILIES = {
 // A theme's look, or [look, its own colours] where the family's don't suit it.
 const THEMES = {
   // light
-  daylight: 'sparkles',
+  daylight: ['paper', ['#3d6df2', '#ffb020', '#f2605a', '#22b8a6']], // (scraps of kite)
   mint: 'leaves',
   coral: 'bubbles', // (its waves)
   blossom: 'petals',
@@ -346,8 +346,8 @@ const THEMES = {
   picnic: ['confetti', ['#d9434e', '#f4a23a', '#3f9a4a', '#e9c46a']],
   // semi-dark
   dusk: 'stars',
-  sage: ['leaves', [ACCENT, '#b9e8c9', ACCENT2]],
-  clay: ['sand', [ACCENT, ACCENT2, '#ffe1d4']],
+  sage: ['petals', ['#b9adff', '#f6c26b', '#8fdcb4']], // (sage flowers and honey)
+  clay: ['sand', ['#ff9d82', '#8fd3c7', '#f6dcc3', '#d98a94']], // (crumbs of clay)
   lilac: 'petals',
   lagoon: 'ripples',
   stone: 'blocks',
@@ -366,10 +366,10 @@ const THEMES = {
   // dark
   midnight: 'stars',
   graphite: 'drafting',
-  plum: 'blocks',
+  plum: ['leaves', ['#9a7bff', '#d08bff', '#6fbf9f', '#ff8fab']],
   forest: ['glow', ['#e6ff7a', '#b8f24a', '#fff59d']], // (fireflies)
   ember: 'embers',
-  noir: 'sparkles',
+  noir: ['ripples', ['#dffaff', '#4dd0e1', '#ffd54f']], // (rain on the street)
   cosmos: 'stars',
   'deep-sea': 'bubbles',
   circuit: 'pixels',

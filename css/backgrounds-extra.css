@@ -4,16 +4,13 @@
 /* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
 .bx-sway,
 .bx-tumble,
-.bx-fillbox,
-.bx-lamp {
+.bx-fillbox {
   width: 100%;
   height: 100%;
 }
 .bx-sway > svg,
 .bx-tumble > svg,
 .bx-fillbox > svg,
-.bx-lamp > svg,
-.bx-head > svg,
 .bx-ice > svg,
 .bx-bough > svg {
   display: block;
@@ -111,11 +108,6 @@
   }
 }
 
-/* ---------- Sunflower ---------- */
-.bx-head {
-  will-change: transform;
-}
-
 /* ---------- Aurora: wavy curtains that sway, stretch and slide ---------- */
 .bx-curtain {
   position: absolute;
@@ -143,62 +135,6 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-
-/* ---------- Storm: far-off lightning, a soft double flicker now and then ---------- */
-.bx-flash {
-  inset: 0;
-  opacity: 0;
-  animation: bx-flash var(--d) linear infinite;
-}
-@keyframes bx-flash {
-  0%,
-  88% {
-    opacity: 0;
-  }
-  89% {
-    opacity: 0.8;
-  }
-  90.5% {
-    opacity: 0.1;
-  }
-  92% {
-    opacity: 1;
-  }
-  96% {
-    opacity: 0;
-  }
-}
-
-/* ---------- Lantern ---------- */
-.bx-lamp {
-  border-radius: 40%;
-  box-shadow: 0 0 3.2vmin color-mix(in srgb, var(--accent) 55%, transparent);
-  animation: bx-flicker var(--d) ease-in-out var(--delay, 0s) infinite alternate;
-}
-@keyframes bx-flicker {
-  from {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  to {
-    transform: scale(1.04);
-    opacity: 1;
-  }
-}
-#bg .bx-lamp.bx-steady {
-  animation: none;
-}
-/* three glints on the water that come and go together: one piece (it fades
-   in and out) with the glints drawn inside it */
-.bx-lglints {
-  inset: 0;
-}
-.bx-lglints > i {
-  position: absolute;
-  height: 0.4vmin;
-  border-radius: 1vmin;
-  background: var(--accent-2);
 }
 
 /* ---------- Cosmos: a tilted galaxy (flattened outside, turning inside) ---------- */
@@ -376,9 +312,6 @@
 :root.reduce-motion #bg .bx-fall {
   translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
 }
-:root.reduce-motion #bg .bx-flash {
-  opacity: 0;
-}
 :root.reduce-motion #bg .bx-bar {
   transform: scaleY(calc(0.15 + var(--rs, 0.5) * 0.6));
 }
@@ -503,60 +436,7 @@
   box-shadow: 0 0 1.2vmin var(--accent);
 }
 
-/* ---------- Temple ---------- */
-.bx-rose {
-  left: 50%;
-  top: 22%;
-  width: 78vmin;
-  height: 78vmin;
-  margin: -39vmin 0 0 -39vmin;
-  opacity: 0.42;
-}
-.bx-rose > svg,
-.bx-roundel > svg,
-.bx-lancet > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.bx-roundel {
-  top: 12%;
-  opacity: 0.4;
-}
-/* tall pointed windows standing along the bottom */
-.bx-lancet {
-  opacity: 0.6;
-}
-.bx-lancet.bg-pulse {
-  opacity: 0;
-}
-@media (orientation: portrait) {
-  #bg .bx-lancet-inner {
-    display: none;
-  }
-  /* below the rose window, above the lancets */
-  #bg .bx-roundel {
-    top: 52%;
-  }
-}
-/* shafts of coloured light falling from the rose window */
-.bx-shaft {
-  left: 50%;
-  top: 22%;
-  height: 95vh;
-  transform-origin: 50% 0;
-  transform: rotate(var(--a));
-}
-.bx-mote {
-  width: 0.7vmin;
-  height: 0.7vmin;
-  border-radius: 50%;
-  background: var(--text);
-  box-shadow: 0 0 1vmin var(--accent);
-}
-
 /* ======================= win effects (EXTRA_WINS) ======================= */
-.bx-crystal > svg,
 .bx-bloom > svg,
 .bx-sparkle > svg {
   display: block;
@@ -607,28 +487,6 @@
   }
 }
 
-/* Glacier: frost crystals growing; sparkles (also Neon Yellow) */
-.bx-crystal {
-  opacity: 0;
-  animation: bx-crystal 2.8s ease-out var(--t) both;
-}
-@keyframes bx-crystal {
-  0% {
-    transform: scale(0.1) rotate(-60deg);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.95;
-  }
-  70% {
-    transform: scale(1) rotate(0);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1.06) rotate(4deg);
-    opacity: 0;
-  }
-}
 .bx-sparkle {
   opacity: 0;
   animation: bx-sparkle 0.9s ease-out var(--t) both;
@@ -646,30 +504,6 @@
     transform: scale(0) rotate(90deg);
     opacity: 0;
   }
-}
-
-/* Sunflower: lit seeds (centred on their spot) and a burst of light. The seeds
-   sit in a zero-size layer at the flower's centre that turns with the flower. */
-.bx-seedspin {
-  position: absolute;
-  width: 0;
-  height: 0;
-  will-change: transform;
-}
-.bx-seed {
-  position: absolute;
-  width: 2.4vmin;
-  height: 2.4vmin;
-  margin: -1.2vmin 0 0 -1.2vmin;
-  border-radius: 50%;
-  background: var(--accent); /* flat: golden seeds, some a deeper amber */
-}
-.bx-seed.bx-seed-b {
-  background: color-mix(in srgb, var(--accent) 72%, var(--text));
-}
-.bx-sunburst {
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
 }
 
 /* Aurora: bright curtains rising, a corona overhead */
@@ -709,64 +543,6 @@
   }
   to {
     transform: rotate(8deg);
-  }
-}
-
-/* Storm: a strike (bolt + its flash) */
-.bx-strike {
-  inset: 0;
-  opacity: 0;
-  animation: bx-strike 1.3s ease-out var(--t) both;
-}
-.bx-bolt {
-  filter: drop-shadow(0 0 6px var(--accent-2)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.6));
-}
-@keyframes bx-strike {
-  0% {
-    opacity: 0;
-  }
-  4% {
-    opacity: 1;
-  }
-  11% {
-    opacity: 0.2;
-  }
-  18% {
-    opacity: 1;
-  }
-  55% {
-    opacity: 0.6;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* Lantern: a release from the lake */
-.bx-warm {
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 50% 100%,
-    color-mix(in srgb, var(--accent) 30%, transparent),
-    transparent 70%
-  );
-}
-.bx-launch {
-  top: 0;
-  opacity: 0;
-  animation: bx-launch var(--d) cubic-bezier(0.3, 0.2, 0.5, 1) var(--t) both;
-}
-@keyframes bx-launch {
-  0% {
-    transform: translateY(105vh);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-20vh);
-    opacity: 0.8;
   }
 }
 
@@ -939,60 +715,6 @@
     opacity: 1;
   }
   100% {
-    opacity: 0;
-  }
-}
-
-/* Temple: the windows light up, the rose blazes, shards of glass burst out */
-.bx-lancet-lit {
-  opacity: 0;
-  filter: brightness(1.9) saturate(1.3);
-  animation: bx-lancet-lit 3s ease-out var(--t) both;
-}
-@keyframes bx-lancet-lit {
-  20%,
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-.bx-rose-flash {
-  opacity: 0;
-  filter: saturate(1.4) brightness(1.4);
-  animation: bx-rose-flash 4s ease-in-out both;
-}
-@keyframes bx-rose-flash {
-  20%,
-  60% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-.bx-shard {
-  left: 50%;
-  top: 22%;
-  opacity: 0;
-  animation: bx-shard var(--d) cubic-bezier(0.2, 0.7, 0.4, 1) var(--t) both;
-}
-.bx-shard > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-@keyframes bx-shard {
-  0% {
-    transform: rotate(var(--a)) translateX(2vmin) rotate(0deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(var(--a)) translateX(var(--far)) rotate(var(--spin));
     opacity: 0;
   }
 }

@@ -109,12 +109,13 @@
 .bm-wash > img,
 .bm-spray > canvas,
 .bm-spray > img,
+.bm-bloom > img:not([hidden]),
 .bm-splash > img {
   display: block;
   width: 100%;
   height: 100%;
 }
-/* washes drifting slowly over one another */
+/* washes drifting over one another */
 .bm-wash {
   will-change: transform;
   animation: bm-wash var(--d) ease-in-out var(--delay, 0s) infinite alternate;
@@ -123,6 +124,54 @@
   to {
     transform: translate(var(--dx), var(--dy)) scale(var(--s1)) rotate(var(--r1));
   }
+}
+/* the sprays in the corners stir about the corner they grow from (--at: which way round) */
+.bm-spray {
+  transform-origin: 0 0;
+  will-change: transform;
+  animation: bm-spray var(--d, 7s) ease-in-out infinite alternate;
+}
+.bm-spray[style*='--at'] {
+  /* the bottom right one: turned about its middle, so its own top left corner is the screen's bottom right */
+  translate: 100% 100%;
+}
+@keyframes bm-spray {
+  from {
+    transform: rotate(calc(var(--at, 0deg) - 2.2deg));
+  }
+  to {
+    transform: rotate(calc(var(--at, 0deg) + 1.4deg));
+  }
+}
+/* a drop of paint lands, spreads and dries away */
+.bm-bloom {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bm-bloom var(--d) linear var(--delay) infinite;
+}
+@keyframes bm-bloom {
+  0% {
+    transform: rotate(var(--r)) scale(0.06);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  2% {
+    transform: rotate(var(--r)) scale(0.12);
+    opacity: 0.95;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  30% {
+    transform: rotate(var(--r)) scale(0.96);
+    opacity: 0.8;
+  }
+  58%,
+  100% {
+    transform: rotate(var(--r)) scale(1.04);
+    opacity: 0;
+  }
+}
+:root.reduce-motion #bg .bm-spray {
+  transform: rotate(var(--at, 0deg));
 }
 /* the win: splashes bloom out, and drops fly from them */
 .bm-splash {

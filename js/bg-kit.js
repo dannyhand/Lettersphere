@@ -183,3 +183,144 @@ export function pictureOf(url) {
   img.src = url;
   return img;
 }
+
+/**
+ * A colour gradient for <defs>, down the shape unless `way` says otherwise
+ * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
+ * opacity (1 if left out)].
+ */
+export const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
+  `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
+/** A round colour gradient for <defs>: its middle at (cx, cy) and its reach r, in parts of the shape. */
+export const rad = (id, stops, cx = 0.5, cy = 0.5, r = 0.5) =>
+  `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${gradientStops(stops)}</radialGradient>`;
+/** The stops of a gradient: [offset, colour, opacity] each. */
+const gradientStops = (stops) =>
+  stops
+    .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
+    .join('');
+/** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
+export const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
+/** A closed shape through `pts` ([x, y] each), as an SVG polygon. */
+export const poly = (pts, style) =>
+  `<polygon points="${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join(' ')}" style="${style}"/>`;
+/** A circle as path commands, so many can share one <path>. */
+export const ring = (x, y, q) =>
+  `M${fx(x - q)} ${fx(y)}a${fx(q)} ${fx(q)} 0 1 1 ${fx(q * 2)} 0a${fx(q)} ${fx(q)} 0 1 1 ${fx(-q * 2)} 0`;
+
+/** The window, and what most sizes here are measured by: { W, H, M: its shorter side, wide: on its side }. */
+export function view() {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  return { W, H, M: Math.min(W, H), wide: W > H * 1.15 };
+}
+
+/**
+ * An SVG drawn in screen pixels, like `screen`, but only the part between
+ * `top` and `bottom` (px): a picture of the sea bed needn't be as big as the
+ * whole screen, which the phone would have to keep in memory.
+ */
+export const strip = (inner, top, bottom = window.innerHeight) => {
+  const y = Math.max(0, Math.floor(top));
+  const h = Math.ceil(bottom) - y;
+  return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${window.innerWidth} ${h}" preserveAspectRatio="none">${inner}</svg>`;
+};
+
+/**
+ * A strip (as `strip`) that moves or fades: the element is no bigger than the
+ * strip itself, so the phone keeps no more of the screen for it than it needs.
+ */
+export function band(cls, vars, inner, top, bottom = window.innerHeight) {
+  const y = Math.max(0, Math.floor(top));
+  const [W, h] = [window.innerWidth, Math.ceil(bottom) - y];
+  return sprite(cls, 0, y, W, h, `0 ${y} ${W} ${h}`, inner, vars);
+}
+
+/**
+ * Ground right across the screen, W x H: a lumpy top edge through `pts`
+ * ([x, y] from x = 0 to W), run on past both sides of the screen (or it would
+ * curl down at the corners), and filled down to the bottom.
+ */
+export function land(pts, W, H, colour) {
+  const past = W * 0.15;
+  const all = [[-past, pts[0][1]], ...pts, [W + past, pts[pts.length - 1][1]]];
+  return `<path d="${lumps(all)}V${fx(H + 6)}H${fx(-past)}Z" style="fill:${colour}"/>`;
+}
+
+/** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
+export const go = (x, y, a, d) => [
+  x + Math.sin((a * Math.PI) / 180) * d,
+  y - Math.cos((a * Math.PI) / 180) * d,
+];
+
+/**
+ * A picture that rocks about its foot (bv-sway): `inner` is drawn about (0, 0),
+ * the foot, which goes at (x, y); `box` is how far the drawing reaches from
+ * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ */
+export function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
+  const [l, u, rt, d] = box;
+  const w = l + rt;
+  const h = u + d;
+  return sprite('bv-sway', x - l, y - u, w, h, `${fx(-l)} ${fx(-u)} ${fx(w)} ${fx(h)}`, inner, {
+    'transform-origin': `${fx(l)}px ${fx(u)}px`,
+    '--turn': deg(turn),
+    '--d': `${fx(secs)}s`,
+    '--delay': `${fx(-delay)}s`,
+  });
+}
+
+/**
+ * As litWave, for shapes that aren't boxes. Each is [its corners ([x, y] in
+ * px), f (0..1, how far along the wave it lights), its colour]. (Boxes cut to
+ * shape with clip-path came up at full strength in Safari's engine, however
+ * faint their layer was.)
+ */
+export function litShapes(shapes, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
+  const STEPS = 30;
+  const steps = new Map(); // step -> { d: colour -> path, box: [left, top, right, bottom] }
+  for (const [pts, f, colour] of shapes) {
+    const step = Math.round(Math.min(Math.max(f, 0), 1) * STEPS);
+    if (!steps.has(step)) steps.set(step, { d: {}, box: [Infinity, Infinity, -Infinity, -Infinity] });
+    const { d, box } = steps.get(step);
+    d[colour] = `${d[colour] || ''}M${pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L')}Z`;
+    for (const [x, y] of pts) {
+      box[0] = Math.min(box[0], x);
+      box[1] = Math.min(box[1], y);
+      box[2] = Math.max(box[2], x);
+      box[3] = Math.max(box[3], y);
+    }
+  }
+  let h = '';
+  for (const [step, { d, box }] of steps) {
+    const [x, y, w, tall] = [box[0], box[1], box[2] - box[0], box[3] - box[1]];
+    h += sprite(
+      'bg-lit',
+      x,
+      y,
+      w,
+      tall,
+      [x, y, w, tall].map(fx).join(' '),
+      Object.entries(d)
+        .map(([colour, path]) => `<path d="${path}" style="fill:${colour}"/>`)
+        .join(''),
+      { '--t': `${fx(0.25 + (step / STEPS) * secs)}s`, '--o': o, '--dur': `${dur}s` }
+    );
+  }
+  return h;
+}
+
+/**
+ * A sheet of falling rain, w x h, that repeats as it falls: streaks `long`
+ * high, one for every `every` square px, in one path. It's one tile taller than the
+ * place it fills, and falls by exactly that tile.
+ */
+export function rainSheet(r, w, h, long, every, style, secs) {
+  const tile = 220;
+  const n = Math.round((w * tile) / every);
+  const drops = Array.from({ length: n }, () => [r() * w, r() * tile, long * between(r, 0.7, 1.2)]);
+  let d = '';
+  for (let y = 0; y < h + tile * 2; y += tile)
+    for (const [x, dy, l] of drops) if (y + dy < h + tile) d += `M${fx(x)} ${fx(y + dy)}v${fx(l)}`;
+  return `<div class="bg-rain" style="top:${-tile}px;width:${fx(w)}px;height:${fx(h + tile)}px;--fall:${tile}px;--d:${secs}s"><svg viewBox="0 0 ${fx(w)} ${fx(h + tile)}"><path d="${d}" style="fill:none;stroke-linecap:round;${style}"/></svg></div>`;
+}
