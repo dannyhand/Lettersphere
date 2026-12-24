@@ -34,6 +34,7 @@ script also explains itself in a comment at its top, and `answer-words.mjs` and
 | Format the code | see [Formatting](#formatting) |
 | Change a Star Rank's badge or constellation | `python3 tools/rank-art.py` (see [Images](#images)) |
 | Change how a pet is drawn, or add one | `node tools/pet-art.mjs` (see [Images](#images)) |
+| Change the stone of Castle's and Treasure's wheel and buttons | `node tools/retro-art.mjs` (see [Images](#images)) |
 
 After changing levels, always run `node tools/check-levels.mjs`. The release
 runs it too and stops if it finds a problem.
@@ -381,6 +382,21 @@ themes in `js/pets.js` and its words in `js/i18n/` (`pet.<id>`,
 High contrast, Monochrome, Color-safe, Night Red and Newspaper, which have
 colours of their own for it (`js/pet-colours.js`). The emoji are under the Apache
 License 2.0: keep `js/pet-art-LICENSE.txt` with them.
+
+### retro-art.mjs: Castle's and Treasure's stone
+
+Makes the small pictures in `css/themes-retro.css` (the wheel, the round
+buttons, a picked letter, and the specks on the stone) and writes them into that
+file, between its two `retro-art` marks. Each theme's colours are near the end of
+the script.
+
+```
+node tools/retro-art.mjs           # write them
+node tools/retro-art.mjs --check   # only say whether they're up to date
+```
+
+The two themes' scenes aren't made by a tool: the game draws them itself
+(`js/retro-scenes.js`).
 
 ---
 

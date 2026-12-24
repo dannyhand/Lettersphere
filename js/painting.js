@@ -1,13 +1,16 @@
-// The painting of Watercolor's washes and sprays and Plumage's feathers: real
-// brushwork on canvases, too much of it for a browser to do between two
-// frames. js/painter.js has it done in a worker (js/paint-worker.js), off the
-// game's own thread; where a browser can't, on the page.
+// The painting of Watercolor's washes and sprays and Plumage's feathers (real
+// brushwork on canvases) and of Castle's and Treasure's little 3D scenes: too
+// much of it for a browser to do between two frames. js/painter.js has it done
+// in a worker (js/paint-worker.js), off the game's own thread; where a browser
+// can't, on the page.
 //
 // So nothing in this file may use the page (document, window, CSS variables):
 // whatever a painting needs to know comes in its `job`. The random numbers
 // are seeded, so a picture is the same every time, wherever it's painted.
 
 import { fx, seeded, between, pick } from './bg-kit.js';
+import { Shapes, blank, paint } from './lowpoly.js';
+import { layout, frameAt, clouds } from './retro-scenes.js';
 
 /** A blank canvas: an ordinary one on the page, one without a page in a worker. */
 function newCanvas(w, h) {
@@ -599,4 +602,42 @@ function* plumagePictures({ bands, scale, colours, ...same }) {
 }
 
 /** Each kind of painting: a generator that takes its job and gives its pictures (canvases) in order. */
-export const PICTURES = { watercolor: watercolorPictures, plumage: plumagePictures };
+// ======================================================================
+// Castle and Treasure
+// ======================================================================
+/** A picture from js/lowpoly.js as a canvas. */
+function onCanvas({ w, h, dots }) {
+  const c = newCanvas(w, h);
+  c.getContext('2d').putImageData(new ImageData(dots, w, h), 0, 0);
+  return c;
+}
+
+/**
+ * Castle's or Treasure's scene (js/retro-scenes.js), w by h dots: first what's
+ * still, see-through where the sky is; then the sheet of every frame of what
+ * moves; then, for the castle, its clouds.
+ */
+function* retroPictures({ scene: kind, w, h }) {
+  const { scene, cam, parts, sheet } = layout(kind, w, h);
+  const still = new Shapes();
+  scene.draw(still, cam);
+  const base = paint(still, cam, scene.light, blank(w, h));
+  yield onCanvas(base);
+  const frames = newCanvas(sheet.w, sheet.h);
+  const ctx = frames.getContext('2d');
+  for (const p of parts)
+    for (let k = 0; k < p.n; k++) {
+      const s = new Shapes();
+      p.part.draw(s, k);
+      const { dots } = paint(s, cam, scene.light, blank(p.w, p.h), base, p.x, p.y);
+      ctx.putImageData(new ImageData(dots, p.w, p.h), ...frameAt(p, k));
+    }
+  yield frames;
+  if (kind === 'castle') yield onCanvas(clouds(h));
+}
+
+export const PICTURES = {
+  watercolor: watercolorPictures,
+  plumage: plumagePictures,
+  retro: retroPictures,
+};
