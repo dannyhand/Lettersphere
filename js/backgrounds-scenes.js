@@ -12,7 +12,7 @@
 // HTML. They're exported at the bottom and joined to the rest in
 // js/backgrounds.js.
 
-import { fx, el, rings, between, deg, pick, screen } from './bg-kit.js';
+import { fx, el, rings, between, deg, pick, screen, shuffled } from './bg-kit.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
@@ -2744,7 +2744,7 @@ function luckyStar(name) {
 function craneString(r, w, len, cw) {
   const n = Math.max(1, Math.floor((len - cw * 0.5) / (cw * 1.08))); // (as many as fit clear of each other)
   let g = `<path d="M${fx(w / 2)} 0V${fx(len - cw * 0.3)}" style="stroke:#b9a88c;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>`;
-  const names = [...WASHI_NAMES].sort(() => r() - 0.5);
+  const names = shuffled(r, WASHI_NAMES);
   for (let i = 0; i < n; i++) {
     const y = ((i + 0.55) / n) * (len - cw * 0.5);
     const flip = (i + (r() < 0.5 ? 1 : 0)) % 2 ? -1 : 1;
@@ -2944,7 +2944,8 @@ function origami(r) {
     },
     `<div class="bn-spin" style="--sd:240s">${PAPER_SUN}</div>`
   );
-  // lucky stars scattered across the sheet, rocking
+  // lucky stars scattered across the sheet, rocking (clear of each other, and
+  // of the strings: under the short ones, between the long ones)
   const stars = wide ? 9 : 7;
   for (let i = 0; i < stars; i++) {
     const s = between(r, 4.5, 8);
@@ -2952,8 +2953,8 @@ function origami(r) {
     h += el(
       'bg-shape bg-float',
       {
-        left: `${fx(between(r, 6, 88))}%`,
-        top: `${fx(between(r, 10, 70))}%`,
+        left: `${fx(14 + 70 * ((0.2 + i * 0.618) % 1) + between(r, -2, 2))}%`,
+        top: `${fx((wide ? 33 : 27) + (wide ? 36 : 44) * ((i + r() * 0.6) / stars))}%`,
         width: `${fx(s)}vmin`,
         height: `${fx(s)}vmin`,
         '--dx': `${fx(between(r, -3, 3))}vmin`,
@@ -2964,21 +2965,26 @@ function origami(r) {
       `<div class="bn-rock" style="--r0:${deg(t0 - 14)};--r1:${deg(t0 + 14)};--sd:${fx(between(r, 3, 6))}s">${luckyStar(WASHI_NAMES[i % WASHI_NAMES.length])}</div>`
     );
   }
-  // cranes gliding across, one behind another
-  for (let i = 0; i < 3; i++) {
+  // cranes gliding across, one behind another: [color, how far across it is at
+  // first, how far down]
+  for (const [color, from, down] of [
+    ['indigo', 0.33, 0.3],
+    ['red', 0.54, 0.46],
+    ['teal', 0.65, 0.56],
+  ]) {
     const s = M * between(r, 0.1, 0.15);
     const d = between(r, 46, 70);
     h += el(
       'bn-glide',
       {
-        top: `${fx(H * (0.3 + i * 0.13) + between(r, -0.03, 0.03) * H)}px`,
+        top: `${fx(H * (down + between(r, -0.02, 0.02)))}px`,
         width: `${fx(s)}px`,
         height: `${fx(s * 0.8)}px`,
         '--d': `${fx(d)}s`,
-        '--delay': `${fx(-r() * d)}s`,
-        '--rs': fx(0.2 + i * 0.3),
+        '--delay': `${fx(-from * d)}s`,
+        '--rs': fx(1.04 - from * 1.28),
       },
-      `<div class="bn-rock" style="--r0:-5deg;--r1:6deg;--sd:${fx(between(r, 1.6, 2.6))}s">${crane(['indigo', 'red', 'teal'][i])}</div>`
+      `<div class="bn-rock" style="--r0:-5deg;--r1:6deg;--sd:${fx(between(r, 1.6, 2.6))}s">${crane(color)}</div>`
     );
   }
   // pinwheels on their sticks, one each side, standing in the sea
@@ -3015,7 +3021,8 @@ function origami(r) {
     )
   );
   h += strips[0];
-  // (one boat sails right across, behind the middle strip)
+  // (one boat sails right across, behind the middle strip; it starts in the
+  // gap between two of the others)
   const s = M * 0.13;
   h += el(
     'bn-caravan',
@@ -3024,6 +3031,7 @@ function origami(r) {
       width: `${fx(s)}px`,
       height: `${fx(s * 0.7)}px`,
       '--d': '95s',
+      'animation-delay': wide ? '-45s' : '-52s',
       '--rs': 0.62,
     },
     `<div class="bn-bob" style="inset:0;--d:3.1s">${boat('gold')}</div>`
@@ -4055,8 +4063,8 @@ function constellations(r) {
   for (let i = 0; i < cols * rows; i++) if (!(cols === 3 && i === 4)) places.push(i);
   const count = Math.min(FIGURES.length, places.length);
   const size = Math.min(W / cols, H / rows) * 0.68;
-  const order = FIGURES.map((_, i) => i).sort(() => r() - 0.5);
-  const turn = order.map((_, i) => i).sort(() => r() - 0.5); // (which is drawn when)
+  const order = shuffled(r, FIGURES.keys());
+  const turn = shuffled(r, order.keys()); // (which is drawn when)
   const figures = [];
   const plans = []; // (for runFigures: when each figure's turn starts, and its pieces' order)
   let ghost = '';
