@@ -314,6 +314,7 @@ export function tuft(size) {
     [56, 72, 46],
     [50, 53, 56],
   ].entries()) {
+    /** A point in hundredths of the size, in px. */
     const at = (a, b) => `${fx((a * size) / 100)} ${fx((b * size) / 100)}`;
     blades += `<path d="M${at(x - 4, 90)}Q${at(x + (tip - x) * 0.2 - 2, 90 - tall * 0.6)} ${at(tip, 90 - tall)}Q${at(x + (tip - x) * 0.2 + 3, 90 - tall * 0.5)} ${at(x + 4, 90)}Z" style="fill:${['#4f9a35', '#7cc24a', '#63ad3f'][i % 3]}"/>`;
   }

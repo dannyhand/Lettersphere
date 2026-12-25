@@ -751,13 +751,13 @@ function vine(r, x0, H, M, dir) {
   for (let i = 1; i < pts.length - 1; i++) {
     const [x, y] = pts[i];
     const out = (i % 2 ? 1 : -1) * dir;
-    // a curling tendril
+    // a tendril, growing up out of the vine on the side away from the leaf and curling in on itself
     let sp = '';
     const tr = M * between(r, 0.025, 0.04);
-    for (let k = 0; k <= 24; k++) {
-      const a = (k / 24) * Math.PI * 2.4;
-      const rr = tr * (1 - k / 30);
-      sp += `${k ? 'L' : 'M'}${fx(x + out * (tr + Math.cos(a) * rr))} ${fx(y - tr * 0.6 + Math.sin(a) * rr)}`;
+    for (let k = 0; k <= 30; k++) {
+      const a = 0.9 + (k / 30) * Math.PI * 3;
+      const rr = tr * Math.pow(1 - k / 34, 1.3);
+      sp += `${k ? 'L' : 'M'}${fx(x - out * tr * (0.62 - Math.cos(a) * (rr / tr)))} ${fx(y - tr * 0.78 + Math.sin(a) * rr)}`;
     }
     g += `<path d="${sp}" style="fill:none;${BRUSH};stroke-width:1.2"/>`;
     g += porcelainLeaf(
@@ -844,10 +844,13 @@ function porcelain(r) {
   // how many tiles go across the bottom, and how far down they start (a row and a bit)
   const n = Math.max(3, Math.round(W / (M * 0.24)));
   const top = H - (W / n) * 1.25;
+  // the plate fits between the rim and the tiles
+  const under = M * 0.111;
+  const R = Math.min(W * 0.46, H * 0.36, (top - under) * 0.48);
   const art =
     scallopedRim(W, M) +
     // the plate, faint: it sits behind the crossword
-    `<g style="opacity:.6">${plateMiddle(W / 2, H * 0.42, Math.min(W * 0.46, H * 0.36), 0.55)}</g>` +
+    `<g style="opacity:.6">${plateMiddle(W / 2, Math.min(H * 0.42, (under + top) / 2), R, 0.55)}</g>` +
     // vines climbing both sides
     vine(r, M * 0.1, H, M, 1) +
     vine(r, W - M * 0.1, H, M, -1) +
@@ -934,8 +937,18 @@ function porcelainWin(r, W, H) {
     },
     `<svg viewBox="-50 -50 100 100">${peony(0, 0, 44)}</svg>`
   );
-  // blossoms opening round the edges
-  edgeSpots(r, W, H, 8, M * 0.16).forEach((s, i) => {
+  // blossoms opening all round the edges
+  const inset = M * 0.12;
+  const [across, down] = [W - inset * 2, H - inset * 2];
+  const begin = r();
+  for (let i = 0; i < 8; i++) {
+    // so far along the four sides, one after another from the top left
+    let far = ((i + begin + between(r, -0.2, 0.2) + 8) % 8) * ((across + down) / 4);
+    const s = { x: inset, y: inset };
+    if (far < across) s.x += far;
+    else if ((far -= across) < down) Object.assign(s, { x: W - inset, y: inset + far });
+    else if ((far -= down) < across) Object.assign(s, { x: W - inset - far, y: H - inset });
+    else s.y = H - inset - (far - across);
     const size = M * between(r, 0.12, 0.17);
     h += el(
       'bm-bud',
@@ -948,7 +961,7 @@ function porcelainWin(r, W, H) {
       },
       `<svg viewBox="-50 -50 100 100">${peony(0, 0, 44)}</svg>`
     );
-  });
+  }
   // swallows bursting out from the middle
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + r() * 0.4;
