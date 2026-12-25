@@ -33,6 +33,7 @@ const READY = [
   'porcelain',
   'seaside',
   'notebook',
+  'lavender',
 ];
 
 const main = document.getElementById('gallery');

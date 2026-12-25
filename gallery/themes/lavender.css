@@ -1,0 +1,319 @@
+/*! Lavender, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for lavender.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.lavender {
+  position: relative;
+}
+.lavender-scene,
+.lavender-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.lavender-scene {
+  background: #f6f2fb;
+}
+.lavender > * {
+  position: absolute;
+}
+.lavender svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lavender-shape {
+  will-change: transform;
+}
+
+.lavender-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lavender-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lavender-float {
+  animation: lavender-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes lavender-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.lavender-glow {
+  inset: 0;
+}
+
+.lavender-blades > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* grass and reeds swing from the ground */
+.lavender-blades {
+  bottom: -1px;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: lavender-blades var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes lavender-blades {
+  from {
+    transform: skewX(-5deg);
+  }
+  to {
+    transform: skewX(5deg);
+  }
+}
+
+/* a ripple of light running across the rows as the breeze passes */
+.lavender-ripple {
+  left: 0;
+  background: radial-gradient(closest-side, rgba(255, 246, 255, 0.4), transparent);
+  will-change: transform;
+  animation: lavender-ripple var(--d) ease-in-out infinite;
+}
+@keyframes lavender-ripple {
+  0% {
+    transform: translateX(-80cqmin) scaleY(0.6);
+  }
+  55%,
+  100% {
+    transform: translateX(calc(100cqw + 10cqmin)) scaleY(0.6);
+  }
+}
+
+/* a bee: its wings a blur of beating */
+.lavender-bee {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.lavender-bee svg,
+.lavender-beewings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lavender-beewings {
+  transform-origin: 50% 30%;
+  animation: lavender-buzz 0.07s linear infinite alternate;
+}
+@keyframes lavender-buzz {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
+.lavender-orbit > .lavender-bee {
+  position: absolute;
+  left: var(--rad);
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.lavender-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: lavender-win 4s ease-in-out both;
+}
+@keyframes lavender-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.lavender-win > * {
+  position: absolute;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.lavender-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.lavender-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.lavender-tumble {
+  animation: lavender-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes lavender-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* Blossom: petals blown across, flowers bursting open */
+.lavender-gust {
+  left: -8cqw;
+  opacity: 0;
+  animation: lavender-gust var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes lavender-gust {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(118cqw, var(--dy));
+    opacity: 0;
+  }
+}
+
+/* the win: bees spiral up out of the field */
+.lavender-swirl {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: lavender-swirl var(--d) ease-in var(--t) both;
+}
+@keyframes lavender-swirl {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), -75cqh);
+    opacity: 0;
+  }
+}
+
+.lavender-orbit {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: lavender-orbit var(--od) linear infinite;
+}
+@keyframes lavender-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the sprig, leaning to and fro from its foot */
+.lavender-lean {
+  transform-origin: 50% 99%;
+  will-change: transform;
+  animation: lavender-lean 4s ease-in-out infinite alternate;
+}
+@keyframes lavender-lean {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
+/* the bee, hovering */
+.lavender-hover {
+  will-change: transform;
+  animation: lavender-hover 2.4s ease-in-out infinite alternate;
+}
+@keyframes lavender-hover {
+  from {
+    transform: translate(-2%, 5%) rotate(3deg);
+  }
+  to {
+    transform: translate(2%, -5%) rotate(-4deg);
+  }
+}
+/* the cloud, drifting */
+.lavender-drift {
+  will-change: transform;
+  animation: lavender-drift 9s ease-in-out infinite alternate;
+}
+@keyframes lavender-drift {
+  from {
+    transform: translateX(-3%);
+  }
+  to {
+    transform: translateX(3%);
+  }
+}
+/* buds, turning over as they blow past */
+.lavender-one > svg,
+.lavender-blow > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lavender-one > svg {
+  transform: rotate(24deg);
+}
+.lavender-blow {
+  left: 0;
+  will-change: transform;
+  animation: lavender-blow var(--d) linear var(--delay) infinite;
+}
+@keyframes lavender-blow {
+  from {
+    transform: translate(-20cqmin, 0) rotate(var(--r0));
+  }
+  to {
+    transform: translate(calc(100cqw + 4cqmin), var(--dy)) rotate(var(--r1));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .lavender * {
+    animation: none !important;
+  }
+  .lavender .lavender-ripple {
+    opacity: 0;
+  }
+}
+.reduce-motion .lavender * {
+  animation: none !important;
+}
+.reduce-motion .lavender .lavender-ripple {
+  opacity: 0;
+}
