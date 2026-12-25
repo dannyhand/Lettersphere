@@ -271,7 +271,7 @@ export const spray = (size, seed = 45) =>
     el(
       'watercolor-stir',
       whole(size),
-      `<svg viewBox="0 0 400 400">${flowerSpray(seeded(seed), 'watercolor-d0', 565)}</svg>`
+      `<svg viewBox="0 0 400 400">${flowerSpray(seeded(seed), 'watercolor-d0', 500)}</svg>`
     )
   );
 
