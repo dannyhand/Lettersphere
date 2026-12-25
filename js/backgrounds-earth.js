@@ -25,6 +25,9 @@ const layout = {};
 // Everything here is seen from straight above, and drawn in its own units
 // about (0, 0); `s` is its size.
 
+/** A number to three places, for things drawn a unit across. */
+const fx2 = (n) => +n.toFixed(3);
+
 /** A plate, s across. */
 const plate = (s) =>
   `<circle r="${fx(s / 2)}" style="fill:#e7ddd0"/><circle r="${fx(s * 0.47)}" style="fill:#fffdf9"/><circle r="${fx(s * 0.33)}" style="fill:none;stroke:#efe6da;stroke-width:${fx(Math.max(0.8, s * 0.02))}"/>`;
@@ -61,21 +64,35 @@ const cherries = (s) =>
   `<circle cx="${fx(-s * 0.2)}" cy="${fx(s * 0.2)}" r="${fx(s * 0.22)}" style="fill:#c8243c"/><circle cx="${fx(s * 0.24)}" cy="${fx(s * 0.24)}" r="${fx(s * 0.22)}" style="fill:#de3a4f"/>` +
   `<circle cx="${fx(-s * 0.27)}" cy="${fx(s * 0.13)}" r="${fx(s * 0.06)}" style="fill:#fff;fill-opacity:.6"/><circle cx="${fx(s * 0.17)}" cy="${fx(s * 0.17)}" r="${fx(s * 0.06)}" style="fill:#fff;fill-opacity:.6"/>`;
 
-/** A strawberry, s long. */
+/** A strawberry, s long: its seeds, a shine, and a frill of leaves round its stalk. */
 const strawberry = (s) =>
-  `<path d="M0 ${fx(s * 0.5)}C${fx(-s * 0.5)} ${fx(s * 0.1)} ${fx(-s * 0.42)} ${fx(-s * 0.34)} 0 ${fx(-s * 0.3)}C${fx(s * 0.42)} ${fx(-s * 0.34)} ${fx(s * 0.5)} ${fx(s * 0.1)} 0 ${fx(s * 0.5)}Z" style="fill:#e8414f"/>` +
-  `<path d="M0 ${fx(-s * 0.26)}L${fx(-s * 0.3)} ${fx(-s * 0.42)}L${fx(-s * 0.08)} ${fx(-s * 0.36)}L0 ${fx(-s * 0.52)}L${fx(s * 0.08)} ${fx(-s * 0.36)}L${fx(s * 0.3)} ${fx(-s * 0.42)}Z" style="fill:#4c9a3e"/>` +
-  [
-    [-0.14, -0.06],
-    [0.12, -0.02],
-    [-0.02, 0.16],
-    [0.16, 0.2],
-    [-0.18, 0.18],
-  ]
-    .map(
-      ([x, y]) => `<circle cx="${fx(x * s)}" cy="${fx(y * s)}" r="${fx(s * 0.025)}" style="fill:#ffe9a8"/>`
-    )
-    .join('');
+  put(
+    '<path d="M0 .5C-.5.1-.42-.34 0-.3 .42-.34.5.1 0 .5Z" style="fill:#e8414f"/>' +
+      '<path d="M0 .5C.18.2.3-.06.248-.248 .424-.122.375.2 0 .5Z" style="fill:#c92c3f;fill-opacity:.55"/>' +
+      '<ellipse cx="-.2" cy="-.1" rx=".055" ry=".1" transform="rotate(24 -.2 -.1)" style="fill:#fff;fill-opacity:.28"/>' +
+      [
+        [-0.1, -0.12],
+        [0.1, -0.12],
+        [-0.27, 0.02],
+        [0, 0],
+        [0.25, 0],
+        [-0.14, 0.11],
+        [0.13, 0.11],
+        [0, 0.21],
+        [-0.14, 0.25],
+        [0.12, 0.27],
+        [0, 0.36],
+      ]
+        .map(
+          ([x, y]) =>
+            `<path d="M${x} ${fx2(y - 0.03)}c.02.018.02.045 0 .055-.02-.01-.02-.037 0-.055Z" style="fill:#ffe08a"/>`
+        )
+        .join('') +
+      '<path d="M0-.24C-.1-.17-.25-.18-.36-.27-.26-.35-.15-.38-.06-.35-.11-.42-.11-.49-.07-.53-.02-.49.02-.43.03-.37.12-.41.25-.38.35-.29.24-.18.1-.17 0-.24Z" style="fill:#4c9a3e"/>',
+    0,
+    0,
+    s
+  );
 
 /** A daisy, s across. */
 const daisy = (s) => {
@@ -84,6 +101,264 @@ const daisy = (s) => {
     p += `<ellipse transform="rotate(${i * 36})" cy="${fx(-s * 0.3)}" rx="${fx(s * 0.09)}" ry="${fx(s * 0.2)}"/>`;
   return `<g style="fill:#fff">${p}</g><circle r="${fx(s * 0.14)}" style="fill:#f6c33a"/>`;
 };
+
+/** The picnic basket (u is the size all the food is measured in): woven, its handle across it, a cloth and a loaf showing under the open lid. */
+function picnicBasket(u) {
+  const w = u * 1.25;
+  const hh = u * 0.9;
+  let weave = '';
+  for (let y = -hh / 2 + hh * 0.08; y < hh / 2; y += hh * 0.12)
+    weave += `M${fx(-w / 2 + w * 0.04)} ${fx(y)}H${fx(w / 2 - w * 0.04)}`;
+  let ribs = '';
+  for (let x = -w / 2 + w * 0.1; x < w / 2; x += w * 0.1) ribs += `M${fx(x)} ${fx(-hh / 2)}V${fx(hh / 2)}`;
+  return (
+    `<rect x="${fx(-w / 2)}" y="${fx(-hh / 2)}" width="${fx(w)}" height="${fx(hh)}" rx="${fx(hh * 0.12)}" style="fill:#c99a5b"/>` +
+    `<path d="${weave}" style="stroke:#a87a40;stroke-width:${fx(hh * 0.05)};stroke-dasharray:${fx(w * 0.1)} ${fx(w * 0.1)}"/>` +
+    `<path d="${ribs}" style="stroke:#b58848;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>` +
+    `<rect x="${fx(-w * 0.02)}" y="${fx(-hh / 2 + hh * 0.07)}" width="${fx(w * 0.46)}" height="${fx(hh * 0.86)}" rx="${fx(hh * 0.06)}" style="fill:#7fb6e0"/>` +
+    `<path d="M${fx(w * 0.1)} ${fx(-hh * 0.43)}V${fx(hh * 0.43)}M${fx(w * 0.22)} ${fx(-hh * 0.43)}V${fx(hh * 0.43)}M${fx(w * 0.34)} ${fx(-hh * 0.43)}V${fx(hh * 0.43)}" style="stroke:#fff;stroke-opacity:.6;stroke-width:${fx(w * 0.03)}"/>` +
+    `<rect x="${fx(w * 0.06)}" y="${fx(-hh * 0.3)}" width="${fx(w * 0.5)}" height="${fx(hh * 0.2)}" rx="${fx(hh * 0.1)}" style="fill:#e3b06a;stroke:#b98444;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>` +
+    `<path d="M${fx(w * 0.16)} ${fx(-hh * 0.29)}l${fx(w * 0.04)} ${fx(hh * 0.18)}M${fx(w * 0.28)} ${fx(-hh * 0.29)}l${fx(w * 0.04)} ${fx(hh * 0.18)}M${fx(w * 0.4)} ${fx(-hh * 0.29)}l${fx(w * 0.04)} ${fx(hh * 0.18)}" style="stroke:#b98444;stroke-width:${fx(Math.max(0.8, w * 0.014))}"/>` +
+    `<rect x="${fx(-w / 2)}" y="${fx(-hh * 0.09)}" width="${fx(w)}" height="${fx(hh * 0.18)}" rx="${fx(hh * 0.09)}" style="fill:#b58848;stroke:#96702f;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>` +
+    `<rect x="${fx(-w / 2)}" y="${fx(-hh / 2)}" width="${fx(w)}" height="${fx(hh)}" rx="${fx(hh * 0.12)}" style="fill:none;stroke:#96702f;stroke-width:${fx(Math.max(1, w * 0.02))}"/>`
+  );
+}
+
+/** A plate of sandwiches. */
+const sandwichPlate = (u) =>
+  plate(u * 0.95) +
+  `<g transform="translate(${fx(-u * 0.12)} ${fx(-u * 0.08)}) rotate(20)">${sandwich(u * 0.5)}</g><g transform="translate(${fx(u * 0.14)} ${fx(u * 0.1)}) rotate(195)">${sandwich(u * 0.5)}</g>`;
+
+/** A plate with two wedges of watermelon. */
+const melonPlate = (u) =>
+  plate(u * 1.0) +
+  `<g transform="translate(${fx(-u * 0.14)} ${fx(-u * 0.06)}) rotate(-30)">${melon(u * 0.56)}</g><g transform="translate(${fx(u * 0.16)} ${fx(u * 0.12)}) rotate(150)">${melon(u * 0.5)}</g>`;
+
+/** A pie on a plate: red filling under a lattice crust, one slice gone (the plate shows there, with a few crumbs). */
+function pie(u) {
+  const R = u * 0.44;
+  let lattice = '';
+  for (let i = -3; i <= 3; i++)
+    lattice += `M${fx(i * R * 0.28)} ${fx(-R)}V${fx(R)}M${fx(-R)} ${fx(i * R * 0.28)}H${fx(R)}`;
+  return (
+    plate(u * 1.05) +
+    `<clipPath id="be-pie"><circle r="${fx(R * 1.1)}"/></clipPath>` +
+    `<g clip-path="url(#be-pie)"><circle r="${fx(R)}" style="fill:#c9403f"/><path transform="rotate(45)" d="${lattice}" style="stroke:#edc47c;stroke-width:${fx(R * 0.13)}"/><circle r="${fx(R)}" style="fill:none;stroke:#d9a65a;stroke-width:${fx(R * 0.2)}"/>` +
+    // the slice that has gone: the plate shows, and a few crumbs
+    `<path d="M0 0L${fx(R * 1.2)} ${fx(-R * 0.2)}L${fx(R * 0.75)} ${fx(-R * 0.98)}Z" style="fill:#fffdf9"/></g>` +
+    `<circle cx="${fx(R * 0.5)}" cy="${fx(-R * 0.34)}" r="${fx(R * 0.04)}" style="fill:#d9a65a"/><circle cx="${fx(R * 0.66)}" cy="${fx(-R * 0.5)}" r="${fx(R * 0.03)}" style="fill:#c9403f"/>`
+  );
+}
+
+/** A jug of lemonade from above (its slices of lemon are pieces of their own, turning: see jugLemons). */
+const jug = (u) =>
+  `<path d="M${fx(u * 0.36)} ${fx(-u * 0.12)}C${fx(u * 0.66)} ${fx(-u * 0.14)} ${fx(u * 0.66)} ${fx(u * 0.14)} ${fx(u * 0.36)} ${fx(u * 0.12)}" style="fill:none;stroke:#bfe3ea;stroke-width:${fx(u * 0.07)}"/>` +
+  `<circle r="${fx(u * 0.42)}" style="fill:#d6eef2"/><circle r="${fx(u * 0.36)}" style="fill:#fbe88a"/>` +
+  `<rect x="${fx(-u * 0.2)}" y="${fx(u * 0.08)}" width="${fx(u * 0.14)}" height="${fx(u * 0.14)}" rx="${fx(u * 0.03)}" transform="rotate(20)" style="fill:#fff;fill-opacity:.7"/>` +
+  `<rect x="${fx(u * 0.04)}" y="${fx(-u * 0.26)}" width="${fx(u * 0.13)}" height="${fx(u * 0.13)}" rx="${fx(u * 0.03)}" transform="rotate(-15)" style="fill:#fff;fill-opacity:.7"/>`;
+
+/** A glass of lemonade from above, with a striped straw of the colour `straw`. */
+const glass = (u, straw) =>
+  `<circle r="${fx(u * 0.2)}" style="fill:#d6eef2"/><circle r="${fx(u * 0.16)}" style="fill:#fbe88a"/>` +
+  `<path d="M${fx(-u * 0.05)} ${fx(u * 0.04)}L${fx(u * 0.3)} ${fx(-u * 0.24)}" style="stroke:${straw};stroke-width:${fx(u * 0.045)};stroke-linecap:round"/>` +
+  `<path d="M${fx(-u * 0.05)} ${fx(u * 0.04)}L${fx(u * 0.3)} ${fx(-u * 0.24)}" style="stroke:#fff;stroke-width:${fx(u * 0.045)};stroke-dasharray:${fx(u * 0.04)} ${fx(u * 0.06)}"/>`;
+
+/** A bowl of cherries and strawberries. */
+function fruitBowl(u) {
+  let fruit = '';
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    const d = i === 6 ? 0 : u * 0.2;
+    fruit += `<g transform="translate(${fx(Math.cos(a) * d)} ${fx(Math.sin(a) * d)}) rotate(${fx(i * 57)})">${i % 2 ? strawberry(u * 0.2) : cherries(u * 0.24)}</g>`;
+  }
+  return `<circle r="${fx(u * 0.44)}" style="fill:#5f9fd6"/><circle r="${fx(u * 0.37)}" style="fill:#f3f8fc"/>${fruit}`;
+}
+
+/** A wooden board with a wedge of cheese, three crackers and a bunch of grapes. */
+function cheeseBoard(u) {
+  let g =
+    '<rect x="-.6" y="-.34" width="1.2" height=".68" rx=".1" style="fill:#d9b07a;stroke:#b98a50;stroke-width:.016"/>' +
+    '<path d="M-.5-.22C-.2-.26.2-.18.52-.24M-.52-.02C-.24.02.1-.06.54 0M-.5.24C-.1.2.2.28.5.22" style="fill:none;stroke:#c99d63;stroke-width:.012;stroke-linecap:round"/>' +
+    '<circle cx="-.53" cy="0" r=".026" style="fill:#a87a44"/>' +
+    // the cheese: its rind at the wide end, and holes
+    '<path d="M-.46.13-.12-.24-.06.22Z" style="fill:#f7d35c;stroke:#dcaa34;stroke-width:.014;stroke-linejoin:round"/><path d="M-.12-.24-.06.22-.02.2-.08-.25Z" style="fill:#e08c3a"/>' +
+    '<circle cx="-.2" cy=".07" r=".034" style="fill:#dcaa34"/><circle cx="-.135" cy="-.06" r=".024" style="fill:#dcaa34"/><circle cx="-.3" cy=".09" r=".018" style="fill:#dcaa34"/>';
+  // the crackers, fanned out
+  for (let i = 0; i < 3; i++) {
+    let holes = '';
+    for (const [x, y] of [
+      [-0.04, -0.04],
+      [0.04, -0.04],
+      [0, 0],
+      [-0.04, 0.04],
+      [0.04, 0.04],
+    ])
+      holes += `M${x} ${y}h.001`;
+    g += `<g transform="translate(${fx2(0.12 + i * 0.12)} ${fx2(0.19 - i * 0.012)}) rotate(${-12 + i * 13})"><rect x="-.08" y="-.08" width=".16" height=".16" rx=".018" style="fill:#f0d9a8;stroke:#cfae70;stroke-width:.01"/><path d="${holes}" style="stroke:#c29a5a;stroke-width:.016;stroke-linecap:round"/></g>`;
+  }
+  // the grapes, on their stalk
+  g +=
+    '<path d="M.3-.14C.32-.2.36-.24.42-.27M.37-.235.35-.28" style="fill:none;stroke:#8a6a3a;stroke-width:.018;stroke-linecap:round"/>';
+  for (const [x, y] of [
+    [0.18, -0.13],
+    [0.27, -0.17],
+    [0.36, -0.13],
+    [0.45, -0.08],
+    [0.225, -0.06],
+    [0.315, -0.08],
+    [0.4, -0.04],
+    [0.29, 0.01],
+  ])
+    g += `<circle cx="${x}" cy="${y}" r=".054" style="fill:#7d4fa8;stroke:#5a3580;stroke-width:.008"/><circle cx="${fx2(x - 0.018)}" cy="${fx2(y - 0.02)}" r=".014" style="fill:#fff;fill-opacity:.5"/>`;
+  return put(g, 0, 0, u);
+}
+
+/** An open book lying face up, with a pair of sunglasses left on it. */
+const openBook = (u) =>
+  `<rect x="${fx(-u * 0.5)}" y="${fx(-u * 0.34)}" width="${fx(u)}" height="${fx(u * 0.68)}" rx="${fx(u * 0.03)}" style="fill:#2f8f8a"/>` +
+  `<rect x="${fx(-u * 0.46)}" y="${fx(-u * 0.3)}" width="${fx(u * 0.45)}" height="${fx(u * 0.6)}" style="fill:#fffdf6"/><rect x="${fx(u * 0.01)}" y="${fx(-u * 0.3)}" width="${fx(u * 0.45)}" height="${fx(u * 0.6)}" style="fill:#fbf6ea"/>` +
+  `<path d="${[-0.2, -0.12, -0.04, 0.04, 0.12, 0.2].map((y) => `M${fx(-u * 0.4)} ${fx(u * y)}h${fx(u * 0.33)}M${fx(u * 0.07)} ${fx(u * y)}h${fx(u * 0.33)}`).join('')}" style="stroke:#c9c0b0;stroke-width:${fx(Math.max(0.7, u * 0.012))}"/>` +
+  // sunglasses left on it
+  `<g transform="translate(${fx(u * 0.2)} ${fx(u * 0.14)}) rotate(-18)"><ellipse cx="${fx(-u * 0.13)}" rx="${fx(u * 0.11)}" ry="${fx(u * 0.085)}" style="fill:#3a3540"/><ellipse cx="${fx(u * 0.13)}" rx="${fx(u * 0.11)}" ry="${fx(u * 0.085)}" style="fill:#3a3540"/><path d="M${fx(-u * 0.03)} 0h${fx(u * 0.06)}" style="stroke:#3a3540;stroke-width:${fx(u * 0.03)}"/></g>`;
+
+/** A napkin with a fork and a knife on it. */
+const napkin = (u) =>
+  `<rect x="${fx(-u * 0.2)}" y="${fx(-u * 0.26)}" width="${fx(u * 0.4)}" height="${fx(u * 0.52)}" rx="${fx(u * 0.02)}" style="fill:#fff;stroke:#eadfd2;stroke-width:1"/>` +
+  put(
+    '<path d="M-.11-.2V-.1C-.11-.072-.094-.056-.083-.05L-.09.19C-.09.212-.056.212-.056.19L-.063-.05C-.052-.056-.036-.072-.036-.1V-.2H-.049V-.105H-.067V-.2H-.079V-.105H-.097V-.2Z" style="fill:#a4adb4"/>' +
+      '<path d="M.05-.21C.1-.18.115-.1.108-.01H.084L.09.19C.09.212.056.212.056.19Z" style="fill:#a4adb4"/><path d="M.05-.21C.072-.19.082-.1.078-.01H.054Z" style="fill:#cbd2d7"/>',
+    0,
+    0,
+    u
+  );
+
+/** A straw hat, s across: woven in rings, with a red ribbon round its crown and the ends of its bow over the brim. */
+const strawHat = (s) => {
+  /** A ring of straw, `r` out from the middle. */
+  const ring = (r, c) =>
+    `<circle r="${r}" style="fill:none;stroke:${c};stroke-width:.018;stroke-dasharray:.05 .026"/>`;
+  return put(
+    '<circle r=".5" style="fill:#e9d49a;stroke:#cdb46e;stroke-width:.012"/>' +
+      [0.455, 0.41, 0.365, 0.32].map((r) => ring(r, '#d3bc78')).join('') +
+      '<path d="M.15.2.24.44.31.36.41.38.27.12Z" style="fill:#b9362f"/><path d="M.15.2.24.44.31.36Z" style="fill:#d6453f"/>' +
+      '<circle r=".275" style="fill:#d6453f"/><circle r=".225" style="fill:#efdca6;stroke:#cdb46e;stroke-width:.012"/>' +
+      [0.17, 0.11, 0.05].map((r) => ring(r, '#dcc78a')).join(''),
+    0,
+    0,
+    s
+  );
+};
+
+/** A beach ball, s across. */
+function beachBall(s) {
+  let seg = '';
+  ['#e8505b', '#fffdf6', '#3f9ad6', '#fffdf6', '#f6c33a', '#fffdf6'].forEach((c, i) => {
+    seg += `<path transform="rotate(${i * 60})" d="M0 0L${fx(s / 2)} 0A${fx(s / 2)} ${fx(s / 2)} 0 0 1 ${fx(s / 4)} ${fx(s * 0.433)}Z" style="fill:${c}"/>`;
+  });
+  return `${seg}<circle r="${fx(s * 0.09)}" style="fill:#fffdf6"/><circle r="${fx(s / 2)}" style="fill:none;stroke:#d9d2c4;stroke-width:1"/>`;
+}
+
+// A ladybird from above, walking to the right, in a 20 x 16 box; and a bee, in a 20 x 14 one.
+const LADYBIRD_ABOVE =
+  '<path d="M5 2.4 4 .8M9.4 1.6 9.6.2M13 2.8 14 1.2M5 13.6 4 15.2M9.4 14.4 9.6 15.8M13 13.2 14 14.8M17.2 5.8 19.2 4.2M17.2 10.2 19.2 11.8" style="fill:none;stroke:#1c1c1c;stroke-width:.7;stroke-linecap:round"/>' +
+  '<ellipse cx="9" cy="8" rx="8" ry="6.5" style="fill:#e23b2e"/><path d="M1 8H15" style="stroke:#1c1c1c;stroke-width:.8;stroke-linecap:butt"/><circle cx="5.5" cy="5" r="1.4" style="fill:#1c1c1c"/><circle cx="5.5" cy="11" r="1.4" style="fill:#1c1c1c"/><circle cx="11" cy="4.6" r="1.3" style="fill:#1c1c1c"/><circle cx="11" cy="11.4" r="1.3" style="fill:#1c1c1c"/>' +
+  '<path d="M14.6 3.4C19.4 5.2 19.4 10.8 14.6 12.6 15.6 9.6 15.6 6.4 14.6 3.4Z" style="fill:#1c1c1c"/><circle cx="16.4" cy="6" r=".7" style="fill:#fff"/><circle cx="16.4" cy="10" r=".7" style="fill:#fff"/>';
+const BEE_ABOVE =
+  '<ellipse cx="7" cy="3" rx="4.4" ry="2.4" transform="rotate(18 7 3)" style="fill:#fff;fill-opacity:.8;stroke:#c9d3dc;stroke-width:.25"/><ellipse cx="7" cy="11" rx="4.4" ry="2.4" transform="rotate(-18 7 11)" style="fill:#fff;fill-opacity:.8;stroke:#c9d3dc;stroke-width:.25"/>' +
+  '<path d="M16.6 5.8 18.8 4.4M16.6 8.2 18.8 9.6" style="fill:none;stroke:#2a2320;stroke-width:.5;stroke-linecap:round"/><path d="M4.2 6.4 2.4 7 4.2 7.6Z" style="fill:#2a2320"/>' +
+  '<ellipse cx="10" cy="7" rx="6" ry="3.6" style="fill:#f6c33a"/><path d="M6.8 3.96V10.04M9.6 3.4V10.6M12.4 3.7V10.3" style="stroke:#2a2320;stroke-width:1.3;stroke-linecap:butt"/><circle cx="15.2" cy="7" r="2.2" style="fill:#2a2320"/>';
+
+/** The slices of lemon in a jug at (x, y), turning slowly as the ice melts. */
+function jugLemons(x, y, u) {
+  const s = u * 0.3;
+  let h = '';
+  [
+    [-0.1, -0.12, 26],
+    [0.12, 0.08, 34],
+    [-0.06, 0.16, 30],
+  ].forEach(([dx, dy, secs], i) => {
+    h += sprite(
+      i % 2 ? 'bg-spin-rev be-still' : 'bg-spin be-still',
+      x + dx * u - s / 2,
+      y + dy * u - s / 2,
+      s,
+      s,
+      `${fx(-s / 2)} ${fx(-s / 2)} ${fx(s)} ${fx(s)}`,
+      lemon(s),
+      { '--d': `${secs}s` }
+    );
+  });
+  return h;
+}
+
+/** A gingham blanket, bw x bh px, its middle at (0, 0): its shadow on the grass, the cloth, the check and a stitched hem. M sets how big the checks are. */
+function gingham(bw, bh, M) {
+  const cell = M * 0.075;
+  return (
+    `<defs><pattern id="be-gingham" width="${fx(cell * 2)}" height="${fx(cell * 2)}" patternUnits="userSpaceOnUse">` +
+    `<rect width="${fx(cell)}" height="${fx(cell * 2)}" style="fill:#e8505b;fill-opacity:.17"/><rect width="${fx(cell * 2)}" height="${fx(cell)}" style="fill:#e8505b;fill-opacity:.17"/></pattern></defs>` +
+    `<rect x="${fx(-bw / 2 + M * 0.012)}" y="${fx(-bh / 2 + M * 0.016)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.012)}" style="fill:#5d8f4a;fill-opacity:.3"/>` +
+    `<rect x="${fx(-bw / 2)}" y="${fx(-bh / 2)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.01)}" style="fill:#fffaf3"/>` +
+    `<rect x="${fx(-bw / 2)}" y="${fx(-bh / 2)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.01)}" style="fill:url(#be-gingham)"/>` +
+    `<rect x="${fx(-bw / 2 + M * 0.014)}" y="${fx(-bh / 2 + M * 0.014)}" width="${fx(bw - M * 0.028)}" height="${fx(bh - M * 0.028)}" rx="${fx(M * 0.006)}" style="fill:none;stroke:#e8505b;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:${fx(M * 0.012)} ${fx(M * 0.01)}"/>`
+  );
+}
+
+/** Blades of grass, n of them, over a W x H px box. M sets how long they are. */
+function grassBlades(r, W, H, M, n) {
+  let blades = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * W;
+    const y = r() * H;
+    const s = M * between(r, 0.012, 0.026);
+    const a = between(r, -0.6, 0.6);
+    blades += `M${fx(x)} ${fx(y)}l${fx(Math.sin(a) * s)} ${fx(-Math.cos(a) * s)}`;
+  }
+  return `<path d="${blades}" style="stroke:#a9d68a;stroke-width:1.6;stroke-linecap:round"/>`;
+}
+
+/** The shade of a leafy branch on whatever is under it, in a 100 x 70 box. */
+const BRANCH_SHADE = (() => {
+  // [where a leaf starts, how it points (degrees), how long it is]
+  const leaves = [
+    [8, 40, -62, 17],
+    [10, 41, 48, 16],
+    [20, 37, -70, 19],
+    [22, 37, 38, 18],
+    [32, 34, -58, 20],
+    [34, 34, 52, 19],
+    [45, 31, -72, 19],
+    [47, 31, 36, 20],
+    [58, 28, -50, 19],
+    [60, 28, 58, 18],
+    [71, 26, -64, 17],
+    [73, 26, 30, 18],
+    [83, 24, -32, 15],
+    [84, 24, 44, 14],
+    [86, 24, 4, 14],
+    [38, 46, 74, 16],
+    [43, 52, 26, 15],
+    [40, 50, 118, 14],
+  ];
+  /** One leaf. */
+  const one = ([x, y, a, l]) =>
+    `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C${fx(l * 0.25)} ${fx(-l * 0.34)} ${fx(l * 0.7)} ${fx(-l * 0.3)} ${l} 0 ${fx(l * 0.7)} ${fx(l * 0.3)} ${fx(l * 0.25)} ${fx(l * 0.34)} 0 0Z"/>`;
+  return `<svg viewBox="0 0 100 70" style="width:100%;height:100%"><g style="fill:#3d7a35">${leaves.map(one).join('')}<path d="M0 42C24 38 56 30 88 24M34 34Q40 42 43 53" style="fill:none;stroke:#3d7a35;stroke-width:1.6;stroke-linecap:round"/></g></svg>`;
+})();
+
+/**
+ * A thing (drawn round its own middle) lying on the blanket at (x, y), turned
+ * `rot` degrees. Under it, down and to the right, its shadow: `w` x `h` times
+ * u, or round and `w` times u across if there is no h.
+ */
+function laid(thing, x, y, rot, u, w, h) {
+  /** Its place, or `off` px down and to the right of it. */
+  const at = (off) => `transform="translate(${fx(x + off)} ${fx(y + off * 1.3)}) rotate(${rot})"`;
+  const shape = h
+    ? `<rect x="${fx((-w * u) / 2)}" y="${fx((-h * u) / 2)}" width="${fx(w * u)}" height="${fx(h * u)}" rx="${fx(u * 0.06)}"/>`
+    : `<circle r="${fx((w * u) / 2)}"/>`;
+  return `<g ${at(u * 0.035)} style="fill:#a8574f;fill-opacity:.2">${shape}</g><g ${at(0)}>${thing}</g>`;
+}
 
 /** Picnic: looking straight down on a gingham blanket in the grass: a spread of food, a jug of lemonade with its slices of lemon turning, butterflies and a bee. */
 function picnic(r) {
@@ -107,15 +382,7 @@ function picnic(r) {
   // ---- the grass ----
   let art = '';
   {
-    let blades = '';
-    for (let i = 0; i < Math.round((W * H) / 2600); i++) {
-      const x = r() * W;
-      const y = r() * H;
-      const s = M * between(r, 0.012, 0.026);
-      const a = between(r, -0.6, 0.6);
-      blades += `M${fx(x)} ${fx(y)}l${fx(Math.sin(a) * s)} ${fx(-Math.cos(a) * s)}`;
-    }
-    art += `<path d="${blades}" style="stroke:#a9d68a;stroke-width:1.6;stroke-linecap:round"/>`;
+    art += grassBlades(r, W, H, M, Math.round((W * H) / 2600));
     // daisies and clover in it, away from the middle (which the blanket covers)
     for (let i = 0; i < Math.round(10 + W / (M * 0.12)); i++) {
       const edge = r() < 0.5;
@@ -127,259 +394,109 @@ function picnic(r) {
   // ---- the blanket and what is laid out on it (drawn square, then turned) ----
   let cloth = '';
   {
-    const cell = M * 0.075;
-    cloth +=
-      '<defs><pattern id="be-gingham" width="' +
-      fx(cell * 2) +
-      '" height="' +
-      fx(cell * 2) +
-      '" patternUnits="userSpaceOnUse">' +
-      `<rect width="${fx(cell)}" height="${fx(cell * 2)}" style="fill:#e8505b;fill-opacity:.17"/><rect width="${fx(cell * 2)}" height="${fx(cell)}" style="fill:#e8505b;fill-opacity:.17"/></pattern></defs>` +
-      // its shadow on the grass, the cloth, the check, and a stitched hem
-      `<rect x="${fx(-bw / 2 + M * 0.012)}" y="${fx(-bh / 2 + M * 0.016)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.012)}" style="fill:#5d8f4a;fill-opacity:.3"/>` +
-      `<rect x="${fx(-bw / 2)}" y="${fx(-bh / 2)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.01)}" style="fill:#fffaf3"/>` +
-      `<rect x="${fx(-bw / 2)}" y="${fx(-bh / 2)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.01)}" style="fill:url(#be-gingham)"/>` +
-      `<rect x="${fx(-bw / 2 + M * 0.014)}" y="${fx(-bh / 2 + M * 0.014)}" width="${fx(bw - M * 0.028)}" height="${fx(bh - M * 0.028)}" rx="${fx(M * 0.006)}" style="fill:none;stroke:#e8505b;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:${fx(M * 0.012)} ${fx(M * 0.01)}"/>`;
+    cloth += gingham(bw, bh, M);
     const u = M * 0.2; // the size the food is measured in
-    // Put a piece on the blanket: `thing` (markup drawn round its own middle)
-    // moved to (uu, vv), which are fractions of the blanket's width and height
-    // measured from its centre, and turned `rot` degrees.
-    const lay = (thing, uu, vv, rot = 0) =>
-      `<g transform="translate(${fx(uu * bw)} ${fx(vv * bh)}) rotate(${rot})">${thing}</g>`;
-    // the basket: woven, its handle across it, a cloth and a loaf showing under the open lid
-    const basket = () => {
-      const w = u * 1.25;
-      const hh = u * 0.9;
-      let weave = '';
-      for (let y = -hh / 2 + hh * 0.08; y < hh / 2; y += hh * 0.12)
-        weave += `M${fx(-w / 2 + w * 0.04)} ${fx(y)}H${fx(w / 2 - w * 0.04)}`;
-      let ribs = '';
-      for (let x = -w / 2 + w * 0.1; x < w / 2; x += w * 0.1)
-        ribs += `M${fx(x)} ${fx(-hh / 2)}V${fx(hh / 2)}`;
-      return (
-        `<rect x="${fx(-w / 2)}" y="${fx(-hh / 2)}" width="${fx(w)}" height="${fx(hh)}" rx="${fx(hh * 0.12)}" style="fill:#c99a5b"/>` +
-        `<path d="${weave}" style="stroke:#a87a40;stroke-width:${fx(hh * 0.05)};stroke-dasharray:${fx(w * 0.1)} ${fx(w * 0.1)}"/>` +
-        `<path d="${ribs}" style="stroke:#b58848;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>` +
-        `<rect x="${fx(-w * 0.02)}" y="${fx(-hh / 2 + hh * 0.07)}" width="${fx(w * 0.46)}" height="${fx(hh * 0.86)}" rx="${fx(hh * 0.06)}" style="fill:#7fb6e0"/>` +
-        `<path d="M${fx(w * 0.1)} ${fx(-hh * 0.43)}V${fx(hh * 0.43)}M${fx(w * 0.22)} ${fx(-hh * 0.43)}V${fx(hh * 0.43)}M${fx(w * 0.34)} ${fx(-hh * 0.43)}V${fx(hh * 0.43)}" style="stroke:#fff;stroke-opacity:.6;stroke-width:${fx(w * 0.03)}"/>` +
-        `<rect x="${fx(w * 0.06)}" y="${fx(-hh * 0.3)}" width="${fx(w * 0.5)}" height="${fx(hh * 0.2)}" rx="${fx(hh * 0.1)}" style="fill:#e3b06a;stroke:#b98444;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>` +
-        `<path d="M${fx(w * 0.16)} ${fx(-hh * 0.29)}l${fx(w * 0.04)} ${fx(hh * 0.18)}M${fx(w * 0.28)} ${fx(-hh * 0.29)}l${fx(w * 0.04)} ${fx(hh * 0.18)}M${fx(w * 0.4)} ${fx(-hh * 0.29)}l${fx(w * 0.04)} ${fx(hh * 0.18)}" style="stroke:#b98444;stroke-width:${fx(Math.max(0.8, w * 0.014))}"/>` +
-        `<rect x="${fx(-w / 2)}" y="${fx(-hh * 0.09)}" width="${fx(w)}" height="${fx(hh * 0.18)}" rx="${fx(hh * 0.09)}" style="fill:#b58848;stroke:#96702f;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>` +
-        `<rect x="${fx(-w / 2)}" y="${fx(-hh / 2)}" width="${fx(w)}" height="${fx(hh)}" rx="${fx(hh * 0.12)}" style="fill:none;stroke:#96702f;stroke-width:${fx(Math.max(1, w * 0.02))}"/>`
-      );
-    };
-    // a plate of sandwiches; a plate of watermelon; a pie with a slice gone
-    const sandwiches = () =>
-      plate(u * 0.95) +
-      `<g transform="translate(${fx(-u * 0.12)} ${fx(-u * 0.08)}) rotate(20)">${sandwich(u * 0.5)}</g><g transform="translate(${fx(u * 0.14)} ${fx(u * 0.1)}) rotate(195)">${sandwich(u * 0.5)}</g>`;
-    // a plate with two wedges of watermelon
-    const melons = () =>
-      plate(u * 1.0) +
-      `<g transform="translate(${fx(-u * 0.14)} ${fx(-u * 0.06)}) rotate(-30)">${melon(u * 0.56)}</g><g transform="translate(${fx(u * 0.16)} ${fx(u * 0.12)}) rotate(150)">${melon(u * 0.5)}</g>`;
-    // a pie seen from above, on a plate: red filling under a lattice crust,
-    // one slice gone (the plate shows there, with a few crumbs)
-    const pie = () => {
-      const R = u * 0.44;
-      let lattice = '';
-      for (let i = -3; i <= 3; i++)
-        lattice += `M${fx(i * R * 0.28)} ${fx(-R)}V${fx(R)}M${fx(-R)} ${fx(i * R * 0.28)}H${fx(R)}`;
-      return (
-        plate(u * 1.05) +
-        `<clipPath id="be-pie"><circle r="${fx(R * 1.1)}"/></clipPath>` +
-        `<g clip-path="url(#be-pie)"><circle r="${fx(R)}" style="fill:#c9403f"/><path transform="rotate(45)" d="${lattice}" style="stroke:#edc47c;stroke-width:${fx(R * 0.13)}"/><circle r="${fx(R)}" style="fill:none;stroke:#d9a65a;stroke-width:${fx(R * 0.2)}"/>` +
-        // the slice that has gone: the plate shows, and a few crumbs
-        `<path d="M0 0L${fx(R * 1.2)} ${fx(-R * 0.2)}L${fx(R * 0.75)} ${fx(-R * 0.98)}Z" style="fill:#fffdf9"/></g>` +
-        `<circle cx="${fx(R * 0.5)}" cy="${fx(-R * 0.34)}" r="${fx(R * 0.04)}" style="fill:#d9a65a"/><circle cx="${fx(R * 0.66)}" cy="${fx(-R * 0.5)}" r="${fx(R * 0.03)}" style="fill:#c9403f"/>`
-      );
-    };
-    // the lemonade: a jug from above (its slices of lemon are pieces of their own, turning) and two glasses
-    const jug = () =>
-      `<path d="M${fx(u * 0.36)} ${fx(-u * 0.12)}C${fx(u * 0.66)} ${fx(-u * 0.14)} ${fx(u * 0.66)} ${fx(u * 0.14)} ${fx(u * 0.36)} ${fx(u * 0.12)}" style="fill:none;stroke:#bfe3ea;stroke-width:${fx(u * 0.07)}"/>` +
-      `<circle r="${fx(u * 0.42)}" style="fill:#d6eef2"/><circle r="${fx(u * 0.36)}" style="fill:#fbe88a"/>` +
-      `<rect x="${fx(-u * 0.2)}" y="${fx(u * 0.08)}" width="${fx(u * 0.14)}" height="${fx(u * 0.14)}" rx="${fx(u * 0.03)}" transform="rotate(20)" style="fill:#fff;fill-opacity:.7"/>` +
-      `<rect x="${fx(u * 0.04)}" y="${fx(-u * 0.26)}" width="${fx(u * 0.13)}" height="${fx(u * 0.13)}" rx="${fx(u * 0.03)}" transform="rotate(-15)" style="fill:#fff;fill-opacity:.7"/>`;
-    // a glass of lemonade from above, with a striped straw of the colour
-    // `straw`
-    const glass = (straw) =>
-      `<circle r="${fx(u * 0.2)}" style="fill:#d6eef2"/><circle r="${fx(u * 0.16)}" style="fill:#fbe88a"/>` +
-      `<path d="M${fx(-u * 0.05)} ${fx(u * 0.04)}L${fx(u * 0.3)} ${fx(-u * 0.24)}" style="stroke:${straw};stroke-width:${fx(u * 0.045)};stroke-linecap:round"/>` +
-      `<path d="M${fx(-u * 0.05)} ${fx(u * 0.04)}L${fx(u * 0.3)} ${fx(-u * 0.24)}" style="stroke:#fff;stroke-width:${fx(u * 0.045)};stroke-dasharray:${fx(u * 0.04)} ${fx(u * 0.06)}"/>`;
-    // a bowl of cherries and strawberries; cheese, crackers and grapes on a board; a book and sunglasses
-    const bowl = () => {
-      let fruit = '';
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2;
-        const d = i === 6 ? 0 : u * 0.2;
-        fruit += `<g transform="translate(${fx(Math.cos(a) * d)} ${fx(Math.sin(a) * d)}) rotate(${fx(i * 57)})">${i % 2 ? strawberry(u * 0.2) : cherries(u * 0.24)}</g>`;
-      }
-      return `<circle r="${fx(u * 0.44)}" style="fill:#5f9fd6"/><circle r="${fx(u * 0.37)}" style="fill:#f3f8fc"/>${fruit}`;
-    };
-    // a wooden board with a wedge of cheese, three crackers and a bunch of
-    // grapes
-    const board = () => {
-      let grapes = '';
-      [
-        [0, 0],
-        [0.09, 0.02],
-        [0.045, 0.085],
-        [-0.045, 0.085],
-        [0, 0.16],
-        [0.09, 0.14],
-        [0.14, 0.08],
-      ].forEach(([x, y]) => {
-        grapes += `<circle cx="${fx(u * (0.24 + x))}" cy="${fx(u * (-0.14 + y))}" r="${fx(u * 0.055)}" style="fill:#7d4fa8;stroke:#5a3580;stroke-width:.6"/>`;
-      });
-      return (
-        `<rect x="${fx(-u * 0.6)}" y="${fx(-u * 0.34)}" width="${fx(u * 1.2)}" height="${fx(u * 0.68)}" rx="${fx(u * 0.1)}" style="fill:#d9b07a;stroke:#b98a50;stroke-width:${fx(Math.max(0.8, u * 0.016))}"/>` +
-        `<path d="M${fx(-u * 0.44)} ${fx(u * 0.16)}L${fx(-u * 0.1)} ${fx(-u * 0.2)}L${fx(-u * 0.06)} ${fx(u * 0.2)}Z" style="fill:#f6cf52;stroke:#d9a730;stroke-width:${fx(Math.max(0.8, u * 0.014))};stroke-linejoin:round"/>` +
-        `<circle cx="${fx(-u * 0.2)}" cy="${fx(u * 0.06)}" r="${fx(u * 0.03)}" style="fill:#d9a730"/><circle cx="${fx(-u * 0.12)}" cy="${fx(-u * 0.04)}" r="${fx(u * 0.022)}" style="fill:#d9a730"/>` +
-        [0, 1, 2]
-          .map(
-            (i) =>
-              `<rect x="${fx(u * (0.02 + i * 0.07))}" y="${fx(u * (0.06 + i * 0.03))}" width="${fx(u * 0.16)}" height="${fx(u * 0.16)}" rx="${fx(u * 0.02)}" transform="rotate(${i * 14} ${fx(u * 0.1)} ${fx(u * 0.14)})" style="fill:#f0d9a8;stroke:#cfae70;stroke-width:.7"/>`
-          )
-          .join('') +
-        grapes
-      );
-    };
-    // an open book lying face up, with a pair of sunglasses left on it
-    const book = () =>
-      `<rect x="${fx(-u * 0.5)}" y="${fx(-u * 0.34)}" width="${fx(u)}" height="${fx(u * 0.68)}" rx="${fx(u * 0.03)}" style="fill:#2f8f8a"/>` +
-      `<rect x="${fx(-u * 0.46)}" y="${fx(-u * 0.3)}" width="${fx(u * 0.45)}" height="${fx(u * 0.6)}" style="fill:#fffdf6"/><rect x="${fx(u * 0.01)}" y="${fx(-u * 0.3)}" width="${fx(u * 0.45)}" height="${fx(u * 0.6)}" style="fill:#fbf6ea"/>` +
-      `<path d="${[-0.2, -0.12, -0.04, 0.04, 0.12, 0.2].map((y) => `M${fx(-u * 0.4)} ${fx(u * y)}h${fx(u * 0.33)}M${fx(u * 0.07)} ${fx(u * y)}h${fx(u * 0.33)}`).join('')}" style="stroke:#c9c0b0;stroke-width:${fx(Math.max(0.7, u * 0.012))}"/>` +
-      // sunglasses left on it
-      `<g transform="translate(${fx(u * 0.2)} ${fx(u * 0.14)}) rotate(-18)"><ellipse cx="${fx(-u * 0.13)}" rx="${fx(u * 0.11)}" ry="${fx(u * 0.085)}" style="fill:#3a3540"/><ellipse cx="${fx(u * 0.13)}" rx="${fx(u * 0.11)}" ry="${fx(u * 0.085)}" style="fill:#3a3540"/><path d="M${fx(-u * 0.03)} 0h${fx(u * 0.06)}" style="stroke:#3a3540;stroke-width:${fx(u * 0.03)}"/></g>`;
-    // a napkin with a fork and a knife on it
-    const napkin = () =>
-      `<rect x="${fx(-u * 0.2)}" y="${fx(-u * 0.26)}" width="${fx(u * 0.4)}" height="${fx(u * 0.52)}" rx="${fx(u * 0.02)}" style="fill:#fff;stroke:#eadfd2;stroke-width:1"/>` +
-      `<path d="M${fx(-u * 0.06)} ${fx(-u * 0.2)}V${fx(u * 0.2)}M${fx(-u * 0.1)} ${fx(-u * 0.2)}v${fx(u * 0.1)}M${fx(-u * 0.02)} ${fx(-u * 0.2)}v${fx(u * 0.1)}M${fx(u * 0.08)} ${fx(-u * 0.2)}V${fx(u * 0.2)}" style="stroke:#aab2b8;stroke-width:${fx(Math.max(1, u * 0.022))};stroke-linecap:round"/>`;
     // where it all goes: round the edges, the middle left clear
+    // [thing, where (as parts of the blanket's width and height from its middle), how far it's turned, its shadow's size]
     const spread = wide
       ? [
-          [basket, -0.36, -0.28, 12],
-          [sandwiches, -0.38, 0.22, 0],
-          [napkin, -0.25, 0.3, -8],
-          [melons, -0.08, 0.34, 0],
-          [book, 0.0, -0.36, 8],
-          [pie, 0.16, 0.33, 0],
-          [bowl, 0.36, 0.26, 0],
-          [board, 0.34, -0.06, 80],
-          [jug, 0.3, -0.34, 0],
-          [() => glass('#e8505b'), 0.17, -0.38, 0],
-          [() => glass('#3f9a4a'), 0.41, -0.2, 40],
+          [picnicBasket(u), -0.36, -0.28, 12, 1.25, 0.9],
+          [sandwichPlate(u), -0.38, 0.22, 0, 0.95],
+          [napkin(u), -0.25, 0.3, -8, 0.4, 0.52],
+          [melonPlate(u), -0.08, 0.34, 0, 1],
+          [openBook(u), 0.0, -0.36, 8, 1, 0.68],
+          [pie(u), 0.16, 0.33, 0, 1.05],
+          [fruitBowl(u), 0.36, 0.26, 0, 0.88],
+          [cheeseBoard(u), 0.34, -0.06, 80, 1.2, 0.68],
+          [jug(u), 0.3, -0.34, 0, 0.84],
+          [glass(u, '#e8505b'), 0.17, -0.38, 0, 0.4],
+          [glass(u, '#3f9a4a'), 0.41, -0.2, 40, 0.4],
         ]
       : [
-          [basket, -0.2, -0.4, 8],
-          [jug, 0.28, -0.42, 0],
-          [() => glass('#e8505b'), 0.36, -0.31, 20],
-          [sandwiches, 0.3, -0.12, 0],
-          [melons, -0.3, -0.12, 0],
-          [napkin, -0.36, 0.08, -8],
-          [pie, -0.28, 0.3, 0],
-          [bowl, 0.3, 0.24, 0],
-          [board, 0.04, 0.43, 0],
-          [() => glass('#3f9a4a'), 0.38, 0.4, 200],
+          [picnicBasket(u), -0.2, -0.4, 8, 1.25, 0.9],
+          [jug(u), 0.28, -0.42, 0, 0.84],
+          [glass(u, '#e8505b'), 0.36, -0.31, 20, 0.4],
+          [sandwichPlate(u), 0.3, -0.12, 0, 0.95],
+          [melonPlate(u), -0.3, -0.12, 0, 1],
+          [napkin(u), -0.36, 0.08, -8, 0.4, 0.52],
+          [pie(u), -0.28, 0.3, 0, 1.05],
+          [fruitBowl(u), 0.3, 0.24, 0, 0.88],
+          [cheeseBoard(u), 0.04, 0.43, 0, 1.2, 0.68],
+          [glass(u, '#3f9a4a'), 0.38, 0.4, 200, 0.4],
         ];
-    spread.forEach(([thing, uu, vv, rot]) => {
-      cloth += lay(thing(), uu, vv, rot);
-      if (thing === jug) layout.jug = [uu, vv];
-    });
+    layout.jug = wide ? [0.3, -0.34] : [0.28, -0.42];
+    for (const [thing, x, y, rot, w, h] of spread) cloth += laid(thing, x * bw, y * bh, rot, u, w, h);
   }
   art += `<g transform="translate(${fx(mid[0])} ${fx(mid[1])}) rotate(${turn})">${cloth}</g>`;
   // things left on the grass: a straw hat, a ball
   {
     const hs = M * 0.2;
     const [hx, hy] = wide ? [W * 0.06, H * 0.2] : [W * 0.14, H * 0.045];
-    art += put(
-      `<circle r="${fx(hs / 2)}" style="fill:#e9d49a;stroke:#cdb46e;stroke-width:1.2"/><circle r="${fx(hs * 0.38)}" style="fill:none;stroke:#d9c283;stroke-width:1"/><circle r="${fx(hs * 0.27)}" style="fill:#d6453f"/><circle r="${fx(hs * 0.22)}" style="fill:#efdca6;stroke:#cdb46e;stroke-width:1"/>`,
-      hx,
-      hy,
-      1
-    );
+    /** A round shadow on the grass, `s` across, under something at (x, y). */
+    const shade = (x, y, s) =>
+      `<circle cx="${fx(x + s * 0.05)}" cy="${fx(y + s * 0.07)}" r="${fx(s / 2)}" style="fill:#5d8f4a;fill-opacity:.32"/>`;
+    art += shade(hx, hy, hs) + put(strawHat(hs), hx, hy, 1);
     const bs = M * 0.13;
     const [bx, by] = wide ? [W * 0.94, H * 0.82] : [W * 0.9, H * 0.965];
-    let seg = '';
-    ['#e8505b', '#fffdf6', '#3f9ad6', '#fffdf6', '#f6c33a', '#fffdf6'].forEach((c, i) => {
-      seg += `<path transform="rotate(${i * 60})" d="M0 0L${fx(bs / 2)} 0A${fx(bs / 2)} ${fx(bs / 2)} 0 0 1 ${fx(bs / 4)} ${fx(bs * 0.433)}Z" style="fill:${c}"/>`;
-    });
-    art += put(
-      `${seg}<circle r="${fx(bs * 0.09)}" style="fill:#fffdf6"/><circle r="${fx(bs / 2)}" style="fill:none;stroke:#d9d2c4;stroke-width:1"/>`,
-      bx,
-      by,
-      1
-    );
+    art += shade(bx, by, bs) + put(beachBall(bs), bx, by, 1);
   }
 
   // ---- now the layers, back to front ----
   let h = el('bg-glow', { background: 'linear-gradient(160deg, #cfe9b5, #c2e2a8 50%, #cde8b4)' });
   h += screen(art);
-  // the slices of lemon in the jug, turning slowly as the ice melts
-  if (layout.jug) {
-    const [jx, jy] = on(...layout.jug);
-    const ls = M * 0.2 * 0.3;
-    [
-      [-0.1, -0.12, 26],
-      [0.12, 0.08, 34],
-      [-0.06, 0.16, 30],
-    ].forEach(([dx, dy, secs], i) => {
-      h += sprite(
-        i % 2 ? 'bg-spin-rev be-still' : 'bg-spin be-still',
-        jx + dx * M * 0.2 - ls / 2,
-        jy + dy * M * 0.2 - ls / 2,
-        ls,
-        ls,
-        `${fx(-ls / 2)} ${fx(-ls / 2)} ${fx(ls)} ${fx(ls)}`,
-        lemon(ls),
-        { '--d': `${secs}s` }
-      );
-    });
-  }
+  const [jx, jy] = on(...layout.jug);
+  h += jugLemons(jx, jy, M * 0.2);
   // a ladybird wandering along the blanket's edge
   {
     const lw = M * 0.03;
     const [x0, y0] = on(-0.46, wide ? -0.44 : 0.2);
-    h += sprite(
-      'bw-dart',
-      x0,
-      y0,
-      lw,
-      lw * 0.8,
-      '0 0 20 16',
-      '<ellipse cx="9" cy="8" rx="8" ry="6.5" style="fill:#e23b2e"/><path d="M9 1.5V14.5" style="stroke:#1c1c1c;stroke-width:1"/><circle cx="5.5" cy="5.5" r="1.5" style="fill:#1c1c1c"/><circle cx="5.5" cy="10.5" r="1.5" style="fill:#1c1c1c"/><circle cx="12" cy="5" r="1.4" style="fill:#1c1c1c"/><circle cx="12" cy="11" r="1.4" style="fill:#1c1c1c"/><path d="M15.5 4C19 5.5 19 10.5 15.5 12Z" style="fill:#1c1c1c"/>',
-      { '--dx': `${fx(M * 0.2)}px`, '--dy': `${fx(M * 0.05)}px`, '--d': '30s', '--delay': '-7s' }
-    );
-  }
-  // the shade of a tree, shifting: soft patches of darker green over one corner
-  for (let i = 0; i < 4; i++) {
-    const s = M * between(r, 0.3, 0.5);
-    h += el('bg-shape bg-float be-shade', {
-      left: `${fx(W * (wide ? between(r, 0.62, 0.95) : between(r, 0.4, 0.9)) - s / 2)}px`,
-      top: `${fx(H * (wide ? between(r, -0.05, 0.4) : between(r, -0.04, 0.2)) - s / 2)}px`,
-      width: `${fx(s)}px`,
-      height: `${fx(s * between(r, 0.6, 0.9))}px`,
-      '--dx': `${fx(M * between(r, 0.02, 0.04))}px`,
-      '--dy': `${fx(M * between(r, -0.02, 0.02))}px`,
-      '--d': `${fx(between(r, 5, 8))}s`,
-      '--delay': `${fx(-r() * 8)}s`,
+    h += sprite('bw-dart', x0, y0, lw, lw * 0.8, '0 0 20 16', LADYBIRD_ABOVE, {
+      '--dx': `${fx(M * 0.2)}px`,
+      '--dy': `${fx(M * 0.05)}px`,
+      '--d': '30s',
+      '--delay': '-7s',
     });
+  }
+  // the shade of a tree, stirring: two leafy branches over one corner
+  for (const [x, y, size, a] of wide
+    ? [
+        [0.78, -0.09, 0.5, 158],
+        [0.9, 0.1, 0.44, 196],
+      ]
+    : [
+        [0.5, -0.03, 0.62, 164],
+        [0.72, 0.045, 0.5, 200],
+      ]) {
+    const s = M * size;
+    h += el(
+      'bg-shape bg-float be-shade',
+      {
+        left: `${fx(W * x)}px`,
+        top: `${fx(H * y)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.7)}px`,
+        '--dx': `${fx(M * between(r, 0.012, 0.025))}px`,
+        '--dy': `${fx(M * between(r, -0.015, 0.015))}px`,
+        '--d': `${fx(between(r, 3.5, 5))}s`,
+        '--delay': `${fx(-r() * 5)}s`,
+      },
+      `<div style="width:100%;height:100%;transform:rotate(${a}deg)">${BRANCH_SHADE}</div>`
+    );
   }
   // two butterflies passing over, and a bee that has found the lemonade
   h += flit(r, ...on(-0.2, 0.05), M * 0.075, M, BUTTERFLIES[0], 21, -4);
   h += flit(r, ...on(0.24, 0.1), M * 0.065, M, BUTTERFLIES[3], 25, -13);
-  if (layout.jug) {
-    const [jx, jy] = on(...layout.jug);
-    h += el(
-      'be-bee',
-      {
-        left: `${fx(jx - M * 0.07)}px`,
-        top: `${fx(jy - M * 0.07)}px`,
-        width: `${fx(M * 0.14)}px`,
-        height: `${fx(M * 0.14)}px`,
-        '--d': '7s',
-      },
-      '<svg viewBox="0 0 20 14" class="be-buzz"><ellipse cx="6" cy="3" rx="4" ry="2.4" style="fill:#fff;fill-opacity:.7"/><ellipse cx="6" cy="11" rx="4" ry="2.4" style="fill:#fff;fill-opacity:.7"/><ellipse cx="10" cy="7" rx="6" ry="3.6" style="fill:#f6c33a"/><path d="M8 3.7V10.3M11.5 3.6V10.4" style="stroke:#2a2320;stroke-width:1.5"/><circle cx="15.2" cy="7" r="2.2" style="fill:#2a2320"/></svg>'
-    );
-  }
+  h += el(
+    'be-bee',
+    {
+      left: `${fx(jx - M * 0.07)}px`,
+      top: `${fx(jy - M * 0.07)}px`,
+      width: `${fx(M * 0.14)}px`,
+      height: `${fx(M * 0.14)}px`,
+      '--d': '7s',
+    },
+    `<svg viewBox="0 0 20 14" class="be-buzz">${BEE_ABOVE}</svg>`
+  );
   return h;
 }
 

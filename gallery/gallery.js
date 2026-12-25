@@ -39,6 +39,7 @@ const READY = [
   'origami',
   'greenhouse',
   'fairground',
+  'picnic',
 ];
 
 const main = document.getElementById('gallery');

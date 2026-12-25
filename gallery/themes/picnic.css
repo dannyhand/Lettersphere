@@ -1,0 +1,346 @@
+/*! Picnic, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for picnic.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.picnic {
+  position: relative;
+}
+.picnic-scene,
+.picnic-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.picnic-scene {
+  background: #fff6ef;
+}
+.picnic > * {
+  position: absolute;
+}
+.picnic svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.picnic-shape {
+  will-change: transform;
+}
+
+.picnic-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.picnic-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in picnic.js) */
+.picnic-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.picnic-float {
+  animation: picnic-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes picnic-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.picnic-spin {
+  animation: picnic-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes picnic-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.picnic-spin-rev {
+  animation: picnic-spin var(--d) linear var(--delay, 0s) infinite reverse;
+}
+
+.picnic-glow {
+  inset: 0;
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.picnic-dart > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a clownfish: out from the anemone and back, turning round at each end
+   (--flip: 1 for something that doesn't turn: the crab, going sideways) */
+.picnic-dart {
+  will-change: transform;
+  animation: picnic-dart var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes picnic-dart {
+  0%,
+  8% {
+    transform: translate(0, 0) scaleX(1);
+  }
+  40%,
+  46% {
+    transform: translate(var(--dx), var(--dy)) scaleX(1);
+  }
+  52%,
+  58% {
+    transform: translate(var(--dx), var(--dy)) scaleX(var(--flip, -1));
+  }
+  92%,
+  96% {
+    transform: translate(0, 0) scaleX(var(--flip, -1));
+  }
+  100% {
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+
+/* a butterfly wandering: round a loop of three places and home again, turning as it goes */
+.picnic-flit {
+  will-change: transform;
+  animation: picnic-flit var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes picnic-flit {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(var(--a0));
+  }
+  25% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--a1));
+  }
+  50% {
+    transform: translate(var(--x2), var(--y2)) rotate(var(--a2));
+  }
+  75% {
+    transform: translate(var(--x3), var(--y3)) rotate(var(--a1));
+  }
+}
+
+/* ...its wings beating: from above, that is the pair closing up towards the body */
+.picnic-wings {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: picnic-wings var(--d) ease-in-out infinite alternate;
+}
+@keyframes picnic-wings {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.22);
+  }
+}
+
+.picnic-wings > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.picnic-still > svg,
+.picnic-toss > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the shade of a tree shifting on the grass and the cloth */
+.picnic-shade {
+  opacity: 0.2;
+}
+
+/* a bee circling the jug: round and round, a little off true, its wings a blur */
+.picnic-bee {
+  will-change: transform;
+  animation: picnic-spin var(--d) linear infinite;
+}
+
+.picnic-buzz {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2.6cqmin;
+  height: 1.8cqmin;
+  margin-left: -1.3cqmin;
+  animation: picnic-buzz 0.12s linear infinite alternate;
+}
+@keyframes picnic-buzz {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.78);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.picnic-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: picnic-win 4s ease-in-out both;
+}
+@keyframes picnic-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.picnic-win > * {
+  position: absolute;
+}
+
+/* the win: a piece of the picnic tossed up, tumbling, and coming down */
+.picnic-toss {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: picnic-toss var(--d) linear var(--t) both;
+}
+@keyframes picnic-toss {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--dx), var(--up)) rotate(calc(var(--spin) * 0.5)) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  100% {
+    transform: translate(calc(var(--dx) * 2), calc(var(--up) * 0.2)) rotate(var(--spin)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ...and a puff of petals, one piece (js: cluster) */
+.picnic-petals {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: picnic-petals var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes picnic-petals {
+  0% {
+    transform: scale(calc(var(--s) * 0.1)) rotate(0deg);
+    opacity: 0;
+  }
+  18%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a thing turning, and one rocking */
+.picnic-turn {
+  will-change: transform;
+  animation: picnic-turn var(--d) linear infinite;
+}
+@keyframes picnic-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.picnic-rock {
+  will-change: transform;
+  animation: picnic-rock 2.6s ease-in-out infinite alternate;
+}
+@keyframes picnic-rock {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+/* the bee and the butterflies, holding their place */
+.picnic-hover {
+  will-change: transform;
+  animation: picnic-hover 3s ease-in-out infinite alternate;
+}
+@keyframes picnic-hover {
+  from {
+    transform: translate(-2%, 4%) rotate(-7deg);
+  }
+  to {
+    transform: translate(2%, -4%) rotate(8deg);
+  }
+}
+.picnic-hum {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: picnic-buzz 0.12s linear infinite alternate;
+}
+/* the ladybird, stepping from side to side */
+.picnic-waddle {
+  will-change: transform;
+  animation: picnic-waddle 0.4s ease-in-out infinite alternate;
+}
+@keyframes picnic-waddle {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+/* grass, and a branch's shade on it */
+.picnic-lawn {
+  background: linear-gradient(160deg, #cfe9b5, #c2e2a8 50%, #cde8b4);
+}
+.picnic-branch {
+  opacity: 0.32;
+  transform-origin: 0 60%;
+  will-change: transform;
+  animation: picnic-branch 4s ease-in-out infinite alternate;
+}
+@keyframes picnic-branch {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .picnic * {
+    animation: none !important;
+  }
+}
+.reduce-motion .picnic * {
+  animation: none !important;
+}
