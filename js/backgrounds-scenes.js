@@ -2671,14 +2671,14 @@ function crane(name) {
       ['53,52 59,50 97,24', lt],
       ['36,58 47,52 8,28', mid],
       ['36,58 40,58 8,28', dk],
-      ['8,28 0,38 12,35', dk],
+      ['8,28 -1,38 14,34.4', dk],
       ['35,57 50,57 50,74', mid],
       ['50,57 65,57 50,74', dk],
-      ['37,55 51,55 64,3', lt],
-      ['51,55 63,55 64,3', mid],
+      ['36,57.5 51,57.5 64,3', lt],
+      ['51,57.5 64.5,57.5 64,3', mid],
     ]) +
     // creases
-    '<path d="M51 55 64 3M35 57H65M50 57V74" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.7"/>' +
+    '<path d="M51 57 64 3M35 57H65M50 57V74" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.7"/>' +
     '</svg>'
   );
 }
@@ -2742,7 +2742,7 @@ function luckyStar(name) {
  * by turns), a bead and a tassel at the end.
  */
 function craneString(r, w, len, cw) {
-  const n = Math.max(2, Math.round(len / (cw * 1.25)));
+  const n = Math.max(1, Math.floor((len - cw * 0.5) / (cw * 1.08))); // (as many as fit clear of each other)
   let g = `<path d="M${fx(w / 2)} 0V${fx(len - cw * 0.3)}" style="stroke:#b9a88c;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>`;
   const names = [...WASHI_NAMES].sort(() => r() - 0.5);
   for (let i = 0; i < n; i++) {
@@ -2759,6 +2759,146 @@ function craneString(r, w, len, cw) {
 }
 
 /**
+ * A sheet of paper, `W` x `H` px, that has been folded into squares `g` px
+ * across and smoothed flat again: its creases divide it into triangles, each
+ * catching the light a little differently, and fibres run through it.
+ */
+function creasedSheet(r, W, H, g) {
+  const cols = Math.ceil(W / g) + 1;
+  const rows = Math.ceil(H / g) + 1;
+  const x0 = (W - cols * g) / 2;
+  const y0 = (H - rows * g) / 2;
+  let tris = '';
+  let creases = '';
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const x = x0 + i * g;
+      const y = y0 + j * g;
+      const c = [x + g / 2, y + g / 2];
+      const corners = [
+        [x, y],
+        [x + g, y],
+        [x + g, y + g],
+        [x, y + g],
+      ];
+      for (let k = 0; k < 4; k++) {
+        const a = corners[k];
+        const b = corners[(k + 1) % 4];
+        const shade = r();
+        tris += `<polygon points="${fx(a[0])},${fx(a[1])} ${fx(b[0])},${fx(b[1])} ${fx(c[0])},${fx(c[1])}" style="fill:${shade < 0.5 ? '#8a7350' : '#fff'};fill-opacity:${fx(shade < 0.5 ? shade * 0.09 : (shade - 0.5) * 0.9)}"/>`;
+      }
+      creases += `M${fx(x)} ${fx(y)}l${fx(g)} ${fx(g)}M${fx(x + g)} ${fx(y)}l${fx(-g)} ${fx(g)}M${fx(x)} ${fx(y)}h${fx(g)}M${fx(x)} ${fx(y)}v${fx(g)}`;
+    }
+  }
+  let fibres = '';
+  for (let i = 0; i < Math.round((W * H * 14) / (g * g)); i++) {
+    const len = g * between(r, 0.022, 0.083);
+    const a = r() * Math.PI;
+    fibres += `M${fx(r() * W)} ${fx(r() * H)}l${fx(Math.cos(a) * len)} ${fx(Math.sin(a) * len)}`;
+  }
+  return (
+    tris +
+    // each crease: a soft dark line with a line of light beside it
+    `<path d="${creases}" style="fill:none;stroke:#7d6848;stroke-opacity:.1;stroke-width:${fx(Math.max(1, g * 0.0083))}"/>` +
+    `<path transform="translate(1 1)" d="${creases}" style="fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:${fx(Math.max(0.8, g * 0.0056))}"/>` +
+    `<path d="${fibres}" style="fill:none;stroke:#b49f7c;stroke-opacity:.28;stroke-width:${fx(Math.max(0.6, g * 0.0042))};stroke-linecap:round"/>`
+  );
+}
+
+/**
+ * A mountain folded from pale paper, `w` px wide, its middle at x, its top at
+ * `y - h` and its foot at y: a lit side, a side in shade and a cap of snow.
+ * `tone` (0 to 2) picks its paper.
+ */
+function paperMountain(x, y, w, h, tone) {
+  const [lit, shade] = [
+    ['#e7ecf8', '#c3cee9'],
+    ['#dfe6f6', '#b3c1e3'],
+    ['#eef1fa', '#ccd5ee'],
+  ][tone];
+  const top = [x + w * 0.04, y - h];
+  const L = [x - w / 2, y];
+  const Rt = [x + w / 2, y];
+  const foot = [x + w * 0.12, y]; // where the ridge between the two sides comes down
+  // the point `t` of the way from a to b, and `down` px lower
+  const at = (a, b, t, down = 0) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + down];
+  // points as "x,y x,y" (for a polygon)
+  const pts = (...list) => list.map((q) => `${fx(q[0])},${fx(q[1])}`).join(' ');
+  const s1 = at(top, L, 0.3);
+  const s2 = at(top, foot, 0.36);
+  const s3 = at(top, Rt, 0.3);
+  const cast = w * 0.022;
+  return (
+    // (the shadow it casts on the sheet)
+    `<polygon points="${pts([L[0] + cast, L[1]], [top[0] + cast, top[1] + cast * 0.7], [Rt[0] + cast * 1.2, Rt[1]])}" style="fill:#6b5a3c;fill-opacity:.12"/>` +
+    faces([
+      [pts(L, top, foot), lit],
+      [pts(foot, top, Rt), shade],
+      [pts(s1, top, s2, at(s1, s2, 0.5, w * 0.022)), '#ffffff'],
+      [pts(s2, top, s3, at(s2, s3, 0.5, w * 0.022)), '#e9eefb'],
+    ])
+  );
+}
+
+/** The sun: a round of pleated paper with a button in the middle, in a 100 x 100 box (centre 0 0). */
+const PAPER_SUN = (() => {
+  let pleats = '';
+  const n = 32;
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2;
+    const a1 = ((i + 1) / n) * Math.PI * 2;
+    const r0 = i % 2 ? 48 : 44;
+    const r1 = i % 2 ? 44 : 48;
+    pleats += `<polygon points="0,0 ${fx(Math.cos(a0) * r0)},${fx(Math.sin(a0) * r0)} ${fx(Math.cos(a1) * r1)},${fx(Math.sin(a1) * r1)}" style="fill:${i % 2 ? '#f9dc8e' : '#f3c765'}"/>`;
+  }
+  return `<svg viewBox="-50 -50 100 100"><circle cx="1.5" cy="2" r="48" style="fill:#6b5a3c;fill-opacity:.13"/>${pleats}<circle r="9" style="fill:#fbe9b7"/><circle r="3" style="fill:#e9b44c"/></svg>`;
+})();
+
+/**
+ * A strip of paper pleated into waves, its crests at `top`, `sh` px high, with
+ * `below` px of plain paper under them, sliding sideways. It is two screens (W)
+ * wide, a whole number of pleats of about `pleat` px, so one screen's slide
+ * brings it back to where it began. `back`: it slides the other way.
+ */
+function paperWaves(W, top, sh, below, pleat, [lit, dark], secs, back) {
+  const n = Math.max(4, Math.round((W * 2) / pleat)) & ~1; // (an even number: half of them cross one screen)
+  const p = (W * 2) / n;
+  let near = '';
+  let far = '';
+  for (let k = 0; k < n; k++) {
+    const x = k * p;
+    near += `M${fx(x)} ${fx(sh)}V${fx(sh * 0.42)}L${fx(x + p * 0.5)} 0V${fx(sh)}Z`;
+    far += `M${fx(x + p * 0.5)} ${fx(sh)}V0L${fx(x + p)} ${fx(sh * 0.42)}V${fx(sh)}Z`;
+  }
+  return el(
+    `bn-surface${back ? ' bn-rev' : ''}`,
+    { top: `${fx(top)}px`, height: `${fx(sh + below)}px`, '--d': `${secs}s` },
+    `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh + below)}" preserveAspectRatio="none"><path d="${near}" style="fill:${lit}"/><path d="${far}" style="fill:${dark}"/><rect y="${fx(sh - 0.5)}" width="${fx(W * 2)}" height="${fx(below + 1)}" style="fill:${dark}"/></svg>`
+  );
+}
+
+// The sea's three papers, from the far strip to the near one: [lit side, side in shade].
+const SEA_PAPERS = [
+  ['#b9e6f5', '#8fd0ea'],
+  ['#83c3e6', '#5ea6d4'],
+  ['#5b8fd0', '#3f6fb8'],
+];
+
+/** A paper boat `s` px long in the colour `name`, bobbing, its middle at x and the water at y. */
+const bobbing = (name, x, y, s, secs) =>
+  el(
+    'bn-bob',
+    {
+      left: `${fx(x - s / 2)}px`,
+      top: `${fx(y - s * 0.52)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s * 0.7)}px`,
+      '--d': `${fx(secs)}s`,
+    },
+    boat(name)
+  );
+
+/**
  * Origami: a world folded from paper: strings of cranes hanging overhead, a
  * pleated sun, mountains, pinwheels turning, boats on folded waves, lucky
  * stars, all on a sheet that has been creased and smoothed flat again.
@@ -2768,129 +2908,42 @@ function origami(r) {
   const H = window.innerHeight;
   const M = Math.min(W, H);
   const wide = W / M > 1.3;
-  // The sheet: its creases divide it into triangles, each catching the light
-  // a little differently; fibres run through the paper.
-  let art = '';
-  {
-    const g = M * 0.36;
-    const cols = Math.ceil(W / g) + 1;
-    const rows = Math.ceil(H / g) + 1;
-    const x0 = (W - cols * g) / 2;
-    const y0 = (H - rows * g) / 2;
-    let tris = '';
-    let creases = '';
-    for (let i = 0; i < cols; i++) {
-      for (let j = 0; j < rows; j++) {
-        const x = x0 + i * g;
-        const y = y0 + j * g;
-        const c = [x + g / 2, y + g / 2];
-        const corners = [
-          [x, y],
-          [x + g, y],
-          [x + g, y + g],
-          [x, y + g],
-        ];
-        for (let k = 0; k < 4; k++) {
-          const a = corners[k];
-          const b = corners[(k + 1) % 4];
-          const shade = r();
-          tris += `<polygon points="${fx(a[0])},${fx(a[1])} ${fx(b[0])},${fx(b[1])} ${fx(c[0])},${fx(c[1])}" style="fill:${shade < 0.5 ? '#8a7350' : '#fff'};fill-opacity:${fx(shade < 0.5 ? shade * 0.09 : (shade - 0.5) * 0.9)}"/>`;
-        }
-        creases += `M${fx(x)} ${fx(y)}l${fx(g)} ${fx(g)}M${fx(x + g)} ${fx(y)}l${fx(-g)} ${fx(g)}M${fx(x)} ${fx(y)}h${fx(g)}M${fx(x)} ${fx(y)}v${fx(g)}`;
-      }
-    }
-    let fibres = '';
-    for (let i = 0; i < Math.round(110 + (W / M) * 60); i++) {
-      const len = M * between(r, 0.008, 0.03);
-      const a = r() * Math.PI;
-      fibres += `M${fx(r() * W)} ${fx(r() * H)}l${fx(Math.cos(a) * len)} ${fx(Math.sin(a) * len)}`;
-    }
-    art +=
-      tris +
-      // each crease: a soft dark line with a line of light beside it
-      `<path d="${creases}" style="fill:none;stroke:#7d6848;stroke-opacity:.1;stroke-width:${fx(Math.max(1, M * 0.003))}"/>` +
-      `<path transform="translate(1 1)" d="${creases}" style="fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:${fx(Math.max(0.8, M * 0.002))}"/>` +
-      `<path d="${fibres}" style="fill:none;stroke:#b49f7c;stroke-opacity:.28;stroke-width:${fx(Math.max(0.6, M * 0.0015))};stroke-linecap:round"/>`;
-  }
-  // The sea line, and mountains folded from pale paper standing behind it,
-  // each with a lit side, a side in shade and a cap of snow.
+  let art = creasedSheet(r, W, H, M * 0.36);
+  // the sea line, and mountains standing behind it (the highest at the back)
   const sea = H - M * 0.13;
-  {
-    const peaks = wide
-      ? [
-          [0.08, 0.3, 0.2],
-          [0.27, 0.44, 0.3],
-          [0.47, 0.34, 0.22],
-          [0.66, 0.5, 0.33],
-          [0.87, 0.36, 0.25],
-        ]
-      : [
-          [0.1, 0.5, 0.26],
-          [0.42, 0.6, 0.34],
-          [0.8, 0.56, 0.3],
-        ];
-    const tones = [
-      ['#e7ecf8', '#c3cee9'],
-      ['#dfe6f6', '#b3c1e3'],
-      ['#eef1fa', '#ccd5ee'],
-    ];
-    peaks
-      .map(([xf, wf, hf], i) => ({ x: xf * W, w: wf * M * (wide ? 1 : 1.1), h: hf * M, i }))
-      .sort((p, q) => q.h - p.h)
-      .forEach((p) => {
-        const [lit, shade] = tones[p.i % 3];
-        const top = [p.x + p.w * 0.04, sea - p.h];
-        const L = [p.x - p.w / 2, sea + 2];
-        const Rt = [p.x + p.w / 2, sea + 2];
-        const foot = [p.x + p.w * 0.12, sea + 2]; // where the ridge between the two sides comes down
-        // the point `t` of the way from a to b
-        const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-        // a point as "x,y" (for a polygon's points)
-        const pt = (q) => `${fx(q[0])},${fx(q[1])}`;
-        const s1 = at(top, L, 0.3);
-        const s2 = at(top, foot, 0.36);
-        const s3 = at(top, Rt, 0.3);
-        art +=
-          // (the shadow it casts on the sheet)
-          `<polygon points="${pt([L[0] + M * 0.012, L[1]])} ${pt([top[0] + M * 0.012, top[1] + M * 0.008])} ${pt([Rt[0] + M * 0.014, Rt[1]])}" style="fill:#6b5a3c;fill-opacity:.12"/>` +
-          faces([
-            [`${pt(L)} ${pt(top)} ${pt(foot)}`, lit],
-            [`${pt(foot)} ${pt(top)} ${pt(Rt)}`, shade],
-            [
-              `${pt(s1)} ${pt(top)} ${pt(s2)} ${pt(at(s1, s2, 0.5).map((v, k) => v + (k ? M * 0.012 : 0)))}`,
-              '#ffffff',
-            ],
-            [
-              `${pt(s2)} ${pt(top)} ${pt(s3)} ${pt(at(s2, s3, 0.5).map((v, k) => v + (k ? M * 0.012 : 0)))}`,
-              '#e9eefb',
-            ],
-          ]);
-      });
-  }
+  const peaks = wide
+    ? [
+        [0.08, 0.3, 0.2],
+        [0.27, 0.44, 0.3],
+        [0.47, 0.34, 0.22],
+        [0.66, 0.5, 0.33],
+        [0.87, 0.36, 0.25],
+      ]
+    : [
+        [0.1, 0.55, 0.26],
+        [0.42, 0.66, 0.34],
+        [0.8, 0.62, 0.3],
+      ];
+  // (their feet are a little under the first waves)
+  const foot = M * 0.03;
+  art += peaks
+    .map(([x, w, high], i) => [high, paperMountain(x * W, sea + foot, w * M, high * M + foot, i % 3)])
+    .sort((p, q) => q[0] - p[0])
+    .map((p) => p[1])
+    .join('');
   let h = el('bg-glow', { background: 'linear-gradient(#fdfaf3, #fbf5ea 60%, #f6eedf)' }) + screen(art);
-  // the sun: a pleated paper rosette, turning very slowly
-  {
-    const s = M * 0.4;
-    let pleats = '';
-    const n = 32;
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * Math.PI * 2;
-      const a1 = ((i + 1) / n) * Math.PI * 2;
-      const r0 = i % 2 ? 48 : 44;
-      const r1 = i % 2 ? 44 : 48;
-      pleats += `<polygon points="0,0 ${fx(Math.cos(a0) * r0)},${fx(Math.sin(a0) * r0)} ${fx(Math.cos(a1) * r1)},${fx(Math.sin(a1) * r1)}" style="fill:${i % 2 ? '#f9dc8e' : '#f3c765'}"/>`;
-    }
-    h += el(
-      'bn-sunpaper',
-      {
-        left: `${fx(W * 0.83 - s / 2)}px`,
-        top: `${fx(H * 0.19 - s / 2)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s)}px`,
-      },
-      `<div class="bn-spin" style="--sd:240s"><svg viewBox="-50 -50 100 100"><circle cx="1.5" cy="2" r="48" style="fill:#6b5a3c;fill-opacity:.13"/>${pleats}<circle r="9" style="fill:#fbe9b7"/><circle r="3" style="fill:#e9b44c"/></svg></div>`
-    );
-  }
+  // the sun, turning very slowly
+  const sun = M * 0.4;
+  h += el(
+    '',
+    {
+      left: `${fx(W * 0.83 - sun / 2)}px`,
+      top: `${fx(H * 0.19 - sun / 2)}px`,
+      width: `${fx(sun)}px`,
+      height: `${fx(sun)}px`,
+    },
+    `<div class="bn-spin" style="--sd:240s">${PAPER_SUN}</div>`
+  );
   // lucky stars scattered across the sheet, rocking
   const stars = wide ? 9 : 7;
   for (let i = 0; i < stars; i++) {
@@ -2943,74 +2996,43 @@ function origami(r) {
         height: `${fx(H - top)}px`,
       }) +
       el(
-        'bn-pin',
+        '',
         { left: `${fx(xf * W - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
         `<div class="bn-spin" style="--sd:${secs}s">${pinwheel(a, b)}</div>`
       );
   }
-  // The sea: three strips of paper pleated into waves, sliding past each
-  // other; boats ride between them. Each strip is two screens wide, a whole
-  // number of pleats, so one screen's slide brings it back to where it began.
-  const strip = (i, fill) => {
-    const sh = M * 0.085;
-    const n = Math.max(4, Math.round((W * 2) / (M * (0.11 + i * 0.02)))) & ~1; // (an even number: half of them cross one screen)
-    const p = (W * 2) / n;
-    let lit = '';
-    let dark = '';
-    for (let k = 0; k < n; k++) {
-      const x = k * p;
-      lit += `M${fx(x)} ${fx(sh)}V${fx(sh * 0.42)}L${fx(x + p * 0.5)} 0V${fx(sh)}Z`;
-      dark += `M${fx(x + p * 0.5)} ${fx(sh)}V0L${fx(x + p)} ${fx(sh * 0.42)}V${fx(sh)}Z`;
-    }
-    return el(
-      `bn-surface${i % 2 ? ' bn-rev' : ''}`,
-      {
-        top: `${fx(sea - sh * 0.2 + i * sh * 0.55)}px`,
-        height: `${fx(sh + (H - sea))}px`,
-        '--d': `${30 + i * 13}s`,
-      },
-      `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh + (H - sea))}" preserveAspectRatio="none"><path d="${lit}" style="fill:${fill[0]}"/><path d="${dark}" style="fill:${fill[1]}"/><rect y="${fx(sh - 0.5)}" width="${fx(W * 2)}" height="${fx(H - sea + 1)}" style="fill:${fill[1]}"/></svg>`
-    );
-  };
-  // A paper boat bobbing on the water: `xf` of the way across the screen,
-  // `size` of the screen's shorter side wide, in the colour `name`; `i` sets
-  // how fast it bobs, `row` how far down the water it sits (0 the far strip).
-  const bobbing = (xf, size, name, i, row) => {
-    const s = M * size;
-    return el(
-      'bn-bob',
-      {
-        left: `${fx(xf * W - s / 2)}px`,
-        top: `${fx(sea - s * 0.52 + row * M * 0.047)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s * 0.7)}px`,
-        '--d': `${fx(2.6 + i * 0.5)}s`,
-      },
-      boat(name)
-    );
-  };
-  h += strip(0, ['#b9e6f5', '#8fd0ea']);
+  // the sea: three strips of waves sliding past each other, with boats riding between them
+  const strips = SEA_PAPERS.map((papers, i) =>
+    paperWaves(
+      W,
+      sea - M * 0.017 + i * M * 0.047,
+      M * 0.085,
+      H - sea,
+      M * (0.11 + i * 0.02),
+      papers,
+      30 + i * 13,
+      i % 2
+    )
+  );
+  h += strips[0];
   // (one boat sails right across, behind the middle strip)
-  {
-    const s = M * 0.13;
-    h += el(
-      'bn-caravan',
-      {
-        top: `${fx(sea - s * 0.5)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s * 0.7)}px`,
-        '--d': '95s',
-        '--rs': 0.62,
-      },
-      `<div class="bn-bob" style="inset:0;--d:3.1s">${boat('gold')}</div>`
-    );
-  }
-  h += strip(1, ['#83c3e6', '#5ea6d4']);
-  h +=
-    bobbing(0.3, 0.15, 'red', 0, 1) +
-    bobbing(0.7, 0.12, 'plum', 1, 1) +
-    (wide ? bobbing(0.5, 0.1, 'leaf', 2, 1) : '');
-  h += strip(2, ['#5b8fd0', '#3f6fb8']);
+  const s = M * 0.13;
+  h += el(
+    'bn-caravan',
+    {
+      top: `${fx(sea - s * 0.5)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s * 0.7)}px`,
+      '--d': '95s',
+      '--rs': 0.62,
+    },
+    `<div class="bn-bob" style="inset:0;--d:3.1s">${boat('gold')}</div>`
+  );
+  h += strips[1];
+  const water = sea + M * 0.047;
+  h += bobbing('red', W * 0.3, water, M * 0.15, 2.6) + bobbing('plum', W * 0.7, water, M * 0.12, 3.1);
+  if (wide) h += bobbing('leaf', W * 0.5, water, M * 0.1, 3.6);
+  h += strips[2];
   // the strings of cranes, swaying: long ones at the sides, short ones between
   const hang = wide
     ? [
