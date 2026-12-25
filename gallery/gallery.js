@@ -37,6 +37,7 @@ const READY = [
   'dunes',
   'citrus',
   'origami',
+  'greenhouse',
 ];
 
 const main = document.getElementById('gallery');
