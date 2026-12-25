@@ -120,7 +120,8 @@ Fails if it finds:
 - an answer that can't be made from the letters, isn't in the dictionary, is
   bonus-only, or is on `answer-blocklist.txt`;
 - clashing or out-of-bounds words, or a level without a full-length word;
-- gaps in the level numbers, or challenge flags that don't match `js/config.js`;
+- gaps in the level numbers, challenge flags that don't match `js/config.js`, or a
+  challenge level with no more letters than the rest of its range;
 - Daily Puzzles with the wrong number of letters or answers that are too short.
 
 The release runs it.

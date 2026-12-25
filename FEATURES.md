@@ -39,7 +39,8 @@ goes away.
 - 2,000 levels in 40 packs; letters per level grow from 4 to 12
   (`LETTER_SCHEDULE` in `js/config.js`). Same letters and answers for everyone;
   no two levels share letters or word lists.
-- Challenge levels: about 1 in 20 from level 15 has 1–2 extra letters, marked ◆.
+- Challenge levels: about 1 in 20 from level 15 has 1–2 letters more than the most
+  in its range (12 from level 401 on, the most there can be), marked ◆.
 - Daily Puzzle: 366 puzzles of 10 letters, the same for everyone each day,
   with streaks.
 - Daily Puzzle calendar: play any day from January 1 of this year to today.

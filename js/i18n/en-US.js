@@ -646,7 +646,7 @@ export default {
   'help.basics.4':
     'Words need at least {n} letters. A {lock} lock in the stats row means words that short don’t count in this puzzle.',
   'help.basics.5':
-    'A small <b>◆</b> by the level number marks a <b>challenge level</b>, with a letter or two more than usual.',
+    'A small <b>◆</b> by the level number marks a <b>challenge level</b>, with more letters than usual.',
   'help.basics.6': '<b>Tap a solved square</b> to see what its word means.',
   'help.basics.7':
     '<b>Stuck?</b> After a while without finding a word, the wheel draws how one starts, in a see-through line. It repeats until you find a word on the board (Options → Nudges).',

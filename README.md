@@ -72,7 +72,8 @@ gets more letters as the levels go up (`LETTER_SCHEDULE`):
 - From level 15, each block of 20 levels has exactly the mix shown, in a
   shuffled order fixed by the level number.
 - **Challenge levels:** about 1 level in 20 from level 15 on (96 of the 2,000)
-  has 1 or 2 letters more than it would have had, never more than 12. They're
+  has 1 or 2 letters more than the most in its range, so 10 or 11 in levels
+  161–230. 12 is the limit, so from level 401 on they all have 12. They're
   never in the first 6 levels of a range and never two in a row. A small
   diamond marks them once they're unlocked. `challengeBump()` picks them from
   the level number alone.

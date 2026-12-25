@@ -32,8 +32,8 @@
  * Scores and stars already earned are kept. See tools/answer-words.mjs for
  * which words are used most, and tools/similar-levels.mjs for near-duplicates.
  *
- * Challenge levels (1-2 letters more than their tier) are picked by
- * challengeBump() in js/config.js and built automatically in every pack.
+ * Challenge levels (1-2 letters more than the most in their tier, up to 12) are
+ * picked by challengeBump() in js/config.js and built automatically in every pack.
  *
  * Crossword answers come from a "common words" list (SCOWL sizes 10-35 via the
  * wordlist-english package) so puzzles use familiar words. Any other word in
@@ -402,8 +402,8 @@ function writePack(file, first, last, levels) {
 }
 
 /**
- * Print one level on a line: its number, letters, size and answers (and by how
- * many letters it's a challenge level).
+ * Print one level on a line: its number, letters, size and answers (and, for a
+ * challenge level, how many letters it has on top of what the mix would give it).
  */
 function logLevel(lvl) {
   const tag = lvl.challenge ? ` (challenge +${lvl.letters.length - letterCountForLevel(lvl.level)})` : '';
