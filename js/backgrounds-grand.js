@@ -100,6 +100,170 @@ const floe = (w) =>
     'fill:#b5e0f3;fill-opacity:.9'
   );
 
+/** A snowy mountain standing on (x, foot): `w` px wide on each side of its top, and `t` tall. */
+const snowyPeak = (x, foot, w, t) =>
+  poly(
+    [
+      [x - w, foot],
+      [x, foot - t],
+      [x + w, foot],
+    ],
+    'fill:#c3d8ec'
+  ) +
+  poly(
+    [
+      [x, foot - t],
+      [x + w, foot],
+      [x + w * 0.1, foot],
+    ],
+    'fill:#7fa1c4;fill-opacity:.3'
+  ) +
+  poly(
+    [
+      [x - w * 0.34, foot - t * 0.66],
+      [x, foot - t],
+      [x + w * 0.34, foot - t * 0.66],
+      [x + w * 0.16, foot - t * 0.6],
+      [x + w * 0.05, foot - t * 0.7],
+      [x - w * 0.12, foot - t * 0.58],
+    ],
+    'fill:#fff'
+  );
+
+/** The wall of ice where a glacier comes down to the sea: right across `W` px, its foot at `wy`. M: what its height is a part of. */
+function iceWall(r, W, wy, M) {
+  const wall = [[], [], []];
+  const step = M * 0.075;
+  for (let x = -step; x <= W + step; x += step) {
+    wall[0].push([x + between(r, -8, 8), wy - M * between(r, 0.075, 0.115)]);
+    wall[1].push([x + step / 2 + between(r, -6, 6), wy - M * between(r, 0.035, 0.055)]);
+    wall[2].push([x, wy + 2]);
+  }
+  return facets(wall, (x, y) =>
+    pick(
+      r,
+      y < wy - M * 0.06 ? ['#ffffff', '#f3faff', '#e4f2fc'] : ['#bfe0f5', '#a5d2ef', '#d3eafa', '#8fc4e8']
+    )
+  );
+}
+
+/**
+ * An iceberg with its middle at x = bx: a white peak `up` px high above the
+ * waterline (wy), and nine tenths of it below, `deep` px down. bw: half as
+ * wide as it is; rough: how uneven its ice is (px).
+ */
+function berg(r, bx, wy, bw, up, deep, rough) {
+  // n points across it at height y, from x0 to x1 (in parts of bw from its middle)
+  const line = (y, x0, x1, n) =>
+    Array.from({ length: n }, (_, i) => {
+      const gap = (x1 - x0) / (n - 1);
+      if (i === 0 || i === n - 1) return [bx + bw * (x0 + gap * i), y];
+      return [bx + bw * (x0 + gap * i + between(r, -gap, gap) * 0.35), y + between(r, -1, 1) * rough];
+    });
+  const peak = [
+    [-0.34, 0.62],
+    [-0.16, 1.12],
+    [0.02, 0.84],
+    [0.2, 0.96],
+    [0.42, 0.5],
+  ].map(([x, y]) => [bx + bw * x, wy - up * y]);
+  const above = facets([peak, line(wy - up * 0.42, -0.52, 0.6, 7), line(wy, -0.72, 0.76, 8)], (x) =>
+    pick(r, x < bx - bw * 0.02 ? ['#ffffff', '#f8fcff', '#e6f3fd'] : ['#a9d3f2', '#8cc1ea', '#c6e2f7'])
+  );
+  const under = facets(
+    [
+      line(wy, -0.74, 0.78, 9),
+      line(wy + deep * 0.2, -1.02, 1, 9),
+      line(wy + deep * 0.46, -1.08, 1.1, 9),
+      line(wy + deep * 0.72, -0.8, 0.86, 7),
+      line(wy + deep * 0.9, -0.36, 0.5, 5),
+      [
+        [bx - bw * 0.02, wy + deep],
+        [bx + bw * 0.16, wy + deep * 0.98],
+      ],
+    ],
+    (x, y) =>
+      mix(
+        mix('#d9f3fc', '#4a92cf', Math.min(1, ((y - wy) / deep) * 1.05)),
+        x < bx ? '#ffffff' : '#2c6db3',
+        between(r, 0.02, 0.3)
+      )
+  );
+  return `${above}<g style="opacity:.9">${under}</g>`;
+}
+
+/** Nine little fish swimming together, in a box M * 0.27 wide and M * 0.14 high, clear of each other. */
+function smallShoal(r, M) {
+  let fish = '';
+  for (const [x, y] of [
+    [0.1, 0.5],
+    [0.28, 0.26],
+    [0.31, 0.74],
+    [0.47, 0.5],
+    [0.54, 0.14],
+    [0.6, 0.86],
+    [0.7, 0.34],
+    [0.76, 0.65],
+    [0.92, 0.48],
+  ])
+    fish += put(
+      '<path d="M-9 0C-4 -5 5 -4 9 0C5 4 -4 5 -9 0ZM-8 0L-14 -4V4Z"/>',
+      M * (0.27 * x + between(r, -0.006, 0.006)),
+      M * (0.14 * y + between(r, -0.005, 0.005)),
+      (M * 0.034) / 20
+    );
+  return `<g style="fill:#e9f7ff;fill-opacity:.8">${fish}</g>`;
+}
+
+/** The water's edge: ripples `wave` px long across `W` px and one more, so that it can slide along by one. M: what their height is a part of; under: what's just under it. */
+function waterline(W, wy, wave, M, under = 'fill:#fff;fill-opacity:.32') {
+  let edge = 'M0 5';
+  const waves = Math.ceil(W / wave) + 2;
+  for (let i = 0; i < waves; i++)
+    edge += `q${fx(wave / 4)} ${fx(-M * 0.009)} ${fx(wave / 2)} 0t${fx(wave / 2)} 0`;
+  return sprite(
+    'bd-ripple',
+    -wave,
+    wy - 5,
+    waves * wave,
+    14,
+    `0 0 ${fx(waves * wave)} 14`,
+    `<path d="${edge}V11H0Z" style="${under}"/><path d="${edge}" style="fill:none;stroke:#fff;stroke-opacity:.95;stroke-width:2"/>`,
+    { '--by': `${fx(wave)}px` }
+  );
+}
+
+/**
+ * A floe `fw` px across riding the swell, its middle at (x, wy) on the
+ * waterline. birds: the penguins on it, hopping: [where (in parts of its width
+ * from the middle), how tall (px), which way it faces (1 or -1), seconds].
+ */
+function floeAt(r, x, wy, fw, birds) {
+  let inner = `<svg viewBox="${fx(-fw * 0.55)} ${fx(-fw * 0.6)} ${fx(fw * 1.1)} ${fx(fw * 0.85)}">${floe(fw)}</svg>`;
+  for (const [at, S, way, secs] of birds)
+    inner += sprite(
+      'bd-hop',
+      fw * (0.55 + at) - S * 0.5,
+      fw * 0.49 - S,
+      S,
+      S * 1.08,
+      '-20 -40 40 43.2',
+      put(PENGUIN, 0, 0, way, 1),
+      { '--d': `${secs}s`, '--delay': `${-secs * r()}s` }
+    );
+  return el(
+    'bd-bob',
+    {
+      left: `${fx(x - fw * 0.55)}px`,
+      top: `${fx(wy - fw * 0.6)}px`,
+      width: `${fx(fw * 1.1)}px`,
+      height: `${fx(fw * 0.85)}px`,
+      '--delay': `${fx(-r() * 5)}s`,
+    },
+    inner
+  );
+}
+
 /**
  * Glacier: an iceberg seen above and below the water, a glacier's wall and
  * mountains behind it, penguins on a floe, a narwhal passing, snow.
@@ -139,51 +303,9 @@ function glacier(r) {
         [0.72, 0.34, 0.31],
         [1, 0.42, 0.46],
       ];
-  for (const [mx, mw, mt] of range) {
-    const [x, w, t] = [W * mx, M * mw, M * mt];
-    far +=
-      poly(
-        [
-          [x - w, wy],
-          [x, wy - t],
-          [x + w, wy],
-        ],
-        'fill:#c3d8ec'
-      ) +
-      poly(
-        [
-          [x, wy - t],
-          [x + w, wy],
-          [x + w * 0.1, wy],
-        ],
-        'fill:#7fa1c4;fill-opacity:.3'
-      ) +
-      poly(
-        [
-          [x - w * 0.34, wy - t * 0.66],
-          [x, wy - t],
-          [x + w * 0.34, wy - t * 0.66],
-          [x + w * 0.16, wy - t * 0.6],
-          [x + w * 0.05, wy - t * 0.7],
-          [x - w * 0.12, wy - t * 0.58],
-        ],
-        'fill:#fff'
-      );
-  }
+  for (const [x, w, t] of range) far += snowyPeak(W * x, wy, M * w, M * t);
   // the glacier's wall, coming down to the sea between them
-  const wall = [[], [], []];
-  const step = M * 0.075;
-  for (let x = -step; x <= W + step; x += step) {
-    wall[0].push([x + between(r, -8, 8), wy - M * between(r, 0.075, 0.115)]);
-    wall[1].push([x + step / 2 + between(r, -6, 6), wy - M * between(r, 0.035, 0.055)]);
-    wall[2].push([x, wy + 2]);
-  }
-  far += facets(wall, (x, y) =>
-    pick(
-      r,
-      y < wy - M * 0.06 ? ['#ffffff', '#f3faff', '#e4f2fc'] : ['#bfe0f5', '#a5d2ef', '#d3eafa', '#8fc4e8']
-    )
-  );
+  far += iceWall(r, W, wy, M);
   // the sea, seen from the side
   far += `<rect x="0" y="${fx(wy)}" width="${fx(W)}" height="${fx(H - wy)}" style="fill:url(#bd-sea)"/>`;
   h += strip(far, wy - M * 0.48);
@@ -211,45 +333,9 @@ function glacier(r) {
   // the iceberg: a white peak above, and nine tenths of it below
   const bx = W * 0.5;
   const bw = wide ? H * 0.52 : W * 0.44;
-  // n points across it at height y, from x0 to x1 (in parts of bw from its middle)
-  const line = (y, x0, x1, n) =>
-    Array.from({ length: n }, (_, i) => {
-      const gap = (x1 - x0) / (n - 1);
-      if (i === 0 || i === n - 1) return [bx + bw * (x0 + gap * i), y];
-      return [bx + bw * (x0 + gap * i + between(r, -gap, gap) * 0.35), y + between(r, -1, 1) * M * 0.012];
-    });
   const up = M * (wide ? 0.27 : 0.25);
-  const peak = [
-    [-0.34, 0.62],
-    [-0.16, 1.12],
-    [0.02, 0.84],
-    [0.2, 0.96],
-    [0.42, 0.5],
-  ].map(([x, y]) => [bx + bw * x, wy - up * y]);
-  const above = facets([peak, line(wy - up * 0.42, -0.52, 0.6, 7), line(wy, -0.72, 0.76, 8)], (x) =>
-    pick(r, x < bx - bw * 0.02 ? ['#ffffff', '#f8fcff', '#e6f3fd'] : ['#a9d3f2', '#8cc1ea', '#c6e2f7'])
-  );
   const deep = (H - wy) * (wide ? 0.86 : 0.9);
-  const under = facets(
-    [
-      line(wy, -0.74, 0.78, 9),
-      line(wy + deep * 0.2, -1.02, 1, 9),
-      line(wy + deep * 0.46, -1.08, 1.1, 9),
-      line(wy + deep * 0.72, -0.8, 0.86, 7),
-      line(wy + deep * 0.9, -0.36, 0.5, 5),
-      [
-        [bx - bw * 0.02, wy + deep],
-        [bx + bw * 0.16, wy + deep * 0.98],
-      ],
-    ],
-    (x, y) =>
-      mix(
-        mix('#d9f3fc', '#4a92cf', Math.min(1, ((y - wy) / deep) * 1.05)),
-        x < bx ? '#ffffff' : '#2c6db3',
-        between(r, 0.02, 0.3)
-      )
-  );
-  h += strip(`${above}<g style="opacity:.9">${under}</g>`, wy - up * 1.2);
+  h += strip(berg(r, bx, wy, bw, up, deep, M * 0.012), wy - up * 1.2);
   layout.glacier = { wy, up, bx, bw };
   // the narwhal, crossing under the ice now and then, and a shoal
   const ns = M * (wide ? 0.32 : 0.34);
@@ -259,14 +345,6 @@ function glacier(r) {
     '--d': `${fx(16 + (W / M) * 7)}s`,
     '--delay': '-14s',
   });
-  let fish = '';
-  for (let i = 0; i < 9; i++)
-    fish += put(
-      '<path d="M-9 0C-4 -5 5 -4 9 0C5 4 -4 5 -9 0ZM-8 0L-14 -4V4Z"/>',
-      M * between(r, 0.03, 0.24),
-      M * between(r, 0.02, 0.12),
-      (M * 0.034) / 20
-    );
   h += sprite(
     'bg-float',
     W * 0.01,
@@ -274,7 +352,7 @@ function glacier(r) {
     M * 0.27,
     M * 0.14,
     `0 0 ${fx(M * 0.27)} ${fx(M * 0.14)}`,
-    `<g style="fill:#e9f7ff;fill-opacity:.8">${fish}</g>`,
+    smallShoal(r, M),
     {
       '--dx': `${fx(M * 0.13)}px`,
       '--dy': `${fx(M * 0.03)}px`,
@@ -295,22 +373,7 @@ function glacier(r) {
       ...timing(r, 6, 11),
     });
   }
-  // the water's edge, rippling along
-  let edge = `M0 5`;
-  const wave = M * 0.08;
-  const waves = Math.ceil(W / wave) + 2;
-  for (let i = 0; i < waves; i++)
-    edge += `q${fx(wave / 4)} ${fx(-M * 0.009)} ${fx(wave / 2)} 0t${fx(wave / 2)} 0`;
-  h += sprite(
-    'bd-ripple',
-    -wave,
-    wy - 5,
-    waves * wave,
-    14,
-    `0 0 ${fx(waves * wave)} 14`,
-    `<path d="${edge}V11H0Z" style="fill:#fff;fill-opacity:.32"/><path d="${edge}" style="fill:none;stroke:#fff;stroke-opacity:.95;stroke-width:2"/>`,
-    { '--by': `${fx(wave)}px` }
-  );
+  h += waterline(W, wy, M * 0.08, M);
   // floes riding the swell, penguins on one: they hop
   for (const [x, w, birds] of wide
     ? [
@@ -321,36 +384,11 @@ function glacier(r) {
         [0.13, 0.24, true],
         [0.95, 0.16, false],
       ]) {
-    const fw = M * w;
-    let inner = `<svg viewBox="${fx(-fw * 0.55)} ${fx(-fw * 0.6)} ${fx(fw * 1.1)} ${fx(fw * 0.85)}">${floe(fw)}</svg>`;
-    if (birds)
-      for (const [at, s, way, secs] of [
-        [-0.1, 0.095, 1, 5.5],
-        [0.16, 0.075, -1, 4.2],
-      ]) {
-        const S = M * s;
-        inner += sprite(
-          'bd-hop',
-          fw * (0.55 + at) - S * 0.5,
-          fw * 0.49 - S,
-          S,
-          S * 1.08,
-          '-20 -40 40 43.2',
-          put(PENGUIN, 0, 0, way, 1),
-          { '--d': `${secs}s`, '--delay': `${-secs * r()}s` }
-        );
-      }
-    h += el(
-      'bd-bob',
-      {
-        left: `${fx(W * x - fw * 0.55)}px`,
-        top: `${fx(wy - fw * 0.6)}px`,
-        width: `${fx(fw * 1.1)}px`,
-        height: `${fx(fw * 0.85)}px`,
-        '--delay': `${fx(-r() * 5)}s`,
-      },
-      inner
-    );
+    const penguins = [
+      [-0.1, M * 0.095, 1, 5.5],
+      [0.16, M * 0.075, -1, 4.2],
+    ];
+    h += floeAt(r, W * x, wy, M * w, birds ? penguins : []);
   }
   // snow, which stops at the water
   let snow = '';

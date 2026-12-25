@@ -1,0 +1,459 @@
+/*! Glacier, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for glacier.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.glacier {
+  position: relative;
+}
+.glacier-scene,
+.glacier-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.glacier-scene {
+  background: #edf5fa;
+}
+.glacier > * {
+  position: absolute;
+}
+.glacier svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glacier-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in glacier.js) */
+.glacier-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.glacier-float {
+  animation: glacier-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes glacier-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.glacier-pulse {
+  opacity: 0;
+  animation: glacier-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes glacier-pulse {
+  50% {
+    opacity: var(--o);
+  }
+}
+
+.glacier-glow {
+  inset: 0;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.glacier-sway,
+.glacier-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.glacier-sway > svg,
+.glacier-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.glacier-fall {
+  top: 0;
+  will-change: transform;
+  animation: glacier-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes glacier-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.glacier-sway {
+  animation: glacier-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes glacier-sway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+.glacier-fall.glacier-sway {
+  animation:
+    glacier-fall var(--d) linear var(--delay, 0s) infinite,
+    glacier-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.glacier-fall.glacier-tumble {
+  animation:
+    glacier-fall var(--d) linear var(--delay, 0s) infinite,
+    glacier-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes glacier-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.glacier-tumble {
+  animation: glacier-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.glacier-sway > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* pictures that are the inside of a piece that moves */
+.glacier-swim > svg,
+.glacier-leap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a shoal swimming across (it's drawn facing right; glacier-flip turns it round) */
+.glacier-swim {
+  left: 0;
+  will-change: transform;
+  animation: glacier-swim var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes glacier-swim {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+.glacier-bubble {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 1.2px rgba(226, 110, 92, 0.55);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glacier-bubble var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes glacier-bubble {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* pictures that fill the piece they're in */
+.glacier-bob > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.glacier-dbubble {
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+/* the water's edge slides along by exactly one ripple */
+.glacier-ripple {
+  will-change: transform;
+  animation: glacier-ripple 3.4s linear infinite;
+}
+@keyframes glacier-ripple {
+  to {
+    transform: translateX(var(--by));
+  }
+}
+
+/* a floe riding the swell */
+.glacier-bob {
+  transform-origin: 50% 70%;
+  will-change: transform;
+  animation: glacier-bob 3.2s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes glacier-bob {
+  from {
+    transform: translateY(-1.5%) rotate(-1.8deg);
+  }
+  to {
+    transform: translateY(2.5%) rotate(1.8deg);
+  }
+}
+
+.glacier-bob > svg {
+  position: absolute;
+  inset: 0;
+}
+
+/* a penguin: it shuffles from foot to foot, and hops now and then */
+.glacier-hop {
+  position: absolute;
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: glacier-hop var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes glacier-hop {
+  0%,
+  16%,
+  32%,
+  48%,
+  66%,
+  100% {
+    transform: none;
+  }
+  8%,
+  24%,
+  40% {
+    transform: rotate(-5deg);
+  }
+  12%,
+  28%,
+  44% {
+    transform: rotate(5deg);
+  }
+  52% {
+    transform: scale(1.08, 0.88);
+  }
+  57% {
+    transform: translateY(-22%) scale(0.95, 1.06);
+  }
+  62% {
+    transform: scale(1.08, 0.9);
+  }
+}
+
+/* the sky's snow, cut off at the water */
+.glacier-above {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+}
+
+.glacier-above > div {
+  position: absolute;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.glacier-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: glacier-win 4s ease-in-out both;
+}
+@keyframes glacier-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.glacier-win > * {
+  position: absolute;
+}
+
+/* wins: a cluster (glacier.js) opening out where it is */
+.glacier-puff {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glacier-puff var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes glacier-puff {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  20%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* wins: a cluster rushing upward (bubbles, fireflies, sparks) */
+.glacier-gush {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glacier-gush var(--d) cubic-bezier(0.25, 0.6, 0.5, 1) var(--t) both;
+}
+@keyframes glacier-gush {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.5));
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+.glacier-leap {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glacier-leap var(--d) linear var(--t) both;
+}
+@keyframes glacier-leap {
+  0% {
+    transform: translate(0, 0) rotate(var(--r0));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 0) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+
+/* the win: ice falling, slowed by the water, and sinking */
+.glacier-plunge {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glacier-plunge 1.9s linear var(--t) both;
+}
+@keyframes glacier-plunge {
+  0% {
+    transform: none;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  6% {
+    opacity: 1;
+  }
+  26% {
+    transform: translate(calc(var(--dx) * 0.4), var(--dy)) rotate(calc(var(--spin) * 0.4));
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(var(--dx), var(--deep)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the sea from the side */
+.glacier-deep {
+  inset: 0;
+  background: linear-gradient(#9fd9ee, #6fbfe3 18%, #3f8fcb 55%, #2a62a8);
+}
+/* the narwhal, keeping its place in the water */
+.glacier-hover {
+  will-change: transform;
+  animation: glacier-hover 3.5s ease-in-out infinite alternate;
+}
+.glacier-hover > svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes glacier-hover {
+  from {
+    transform: translateY(-5%) rotate(-2deg);
+  }
+  to {
+    transform: translateY(5%) rotate(2deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .glacier * {
+    animation: none !important;
+  }
+  .glacier .glacier-pulse {
+    opacity: calc(var(--o) * var(--rs, 0.5));
+  }
+  .glacier .glacier-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+  .glacier .glacier-swim {
+    transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rs, 0.5)));
+  }
+  .glacier .glacier-bubble {
+    opacity: 0.9;
+    transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs)));
+  }
+}
+.reduce-motion .glacier * {
+  animation: none !important;
+}
+.reduce-motion .glacier .glacier-pulse {
+  opacity: calc(var(--o) * var(--rs, 0.5));
+}
+.reduce-motion .glacier .glacier-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}
+.reduce-motion .glacier .glacier-swim {
+  transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rs, 0.5)));
+}
+.reduce-motion .glacier .glacier-bubble {
+  opacity: 0.9;
+  transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs)));
+}
