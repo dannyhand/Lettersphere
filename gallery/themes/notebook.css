@@ -1,0 +1,233 @@
+/*! Notebook, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for notebook.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.notebook {
+  position: relative;
+}
+.notebook-scene,
+.notebook-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.notebook-scene {
+  background: #fbf9f2;
+}
+.notebook > * {
+  position: absolute;
+}
+.notebook svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notebook-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.notebook-glow {
+  inset: 0;
+}
+
+.notebook-boil > svg,
+.notebook-plane > svg,
+.notebook-launch > svg,
+.notebook-stamp > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a doodle drawn three times, shown one after another a few times a second
+   (each stays a hair over its third of the time, or some frames would show none) */
+.notebook-boil > svg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: notebook-boil 0.6s steps(1, end) var(--delay, 0s) infinite;
+}
+@keyframes notebook-boil {
+  0% {
+    opacity: 1;
+  }
+  33.4% {
+    opacity: 0;
+  }
+}
+
+.notebook-boil > svg:nth-child(2) {
+  animation-delay: calc(var(--delay, 0s) - 0.2s);
+}
+
+.notebook-boil > svg:nth-child(3) {
+  animation-delay: calc(var(--delay, 0s) - 0.4s);
+}
+
+/* a paper airplane glides across, then the sky stays empty for a while */
+.notebook-plane {
+  opacity: 0;
+  will-change: transform;
+  animation: notebook-plane var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes notebook-plane {
+  0% {
+    transform: translate(var(--x0), var(--y0)) scaleX(var(--flip)) rotate(var(--a0));
+    opacity: 1;
+  }
+  22% {
+    transform: translate(var(--xm), var(--ym)) scaleX(var(--flip)) rotate(0deg);
+  }
+  44% {
+    transform: translate(var(--x1), var(--y1)) scaleX(var(--flip)) rotate(var(--a1));
+    opacity: 1;
+  }
+  44.1%,
+  100% {
+    transform: translate(var(--x1), var(--y1)) scaleX(var(--flip)) rotate(var(--a1));
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.notebook-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: notebook-win 4s ease-in-out both;
+}
+@keyframes notebook-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.notebook-win > * {
+  position: absolute;
+}
+
+/* the win: airplanes take off together... */
+.notebook-launch {
+  opacity: 0;
+  animation: notebook-launch var(--d) cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--t) both;
+}
+@keyframes notebook-launch {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--a0)) scale(0.7);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--xm), var(--ym)) rotate(var(--am)) scale(1);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--a1)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* ...and gold stars are stamped on, one after another */
+.notebook-stamp {
+  opacity: 0;
+  animation: notebook-stamp 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2) var(--t) both;
+}
+@keyframes notebook-stamp {
+  0% {
+    transform: rotate(var(--r)) scale(2.2);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--r)) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the paper itself */
+.notebook-page {
+  background: #fbf9f2;
+}
+/* the airplane riding the air */
+.notebook-hover {
+  will-change: transform;
+  animation: notebook-hover 4s ease-in-out infinite alternate;
+}
+.notebook-hover > svg,
+.notebook-sticker > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes notebook-hover {
+  from {
+    transform: translate(-1%, 9%) rotate(-19deg);
+  }
+  to {
+    transform: translate(1%, -9%) rotate(-11deg);
+  }
+}
+/* the sticker, stamped on every few seconds */
+.notebook-sticker {
+  animation: notebook-sticker 5s cubic-bezier(0.2, 0.8, 0.3, 1.2) infinite;
+}
+@keyframes notebook-sticker {
+  0%,
+  84% {
+    transform: rotate(-10deg) scale(1);
+    opacity: 1;
+  }
+  88% {
+    transform: rotate(-10deg) scale(0.92);
+    opacity: 0;
+  }
+  88.1% {
+    transform: rotate(8deg) scale(1.5);
+    opacity: 0;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-10deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .notebook * {
+    animation: none !important;
+  }
+  .notebook .notebook-boil > svg:first-child {
+    opacity: 1;
+  }
+}
+.reduce-motion .notebook * {
+  animation: none !important;
+}
+.reduce-motion .notebook .notebook-boil > svg:first-child {
+  opacity: 1;
+}

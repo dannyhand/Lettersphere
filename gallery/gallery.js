@@ -32,6 +32,7 @@ const READY = [
   'meadow',
   'porcelain',
   'seaside',
+  'notebook',
 ];
 
 const main = document.getElementById('gallery');
