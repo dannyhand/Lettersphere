@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONFIG, letterCountForLevel, challengeBump } from '../js/config.js';
+import { CONFIG, letterCountForLevel, challengeBump, tierForLevel } from '../js/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'data', 'levels');
@@ -61,6 +61,10 @@ levels.forEach((lvl, i) => {
   const expected = letterCountForLevel(lvl.level) + challengeBump(lvl.level);
   if (lvl.letters.length !== expected) bad(lvl, `has ${lvl.letters.length} letters, expected ${expected}`);
   if (!!lvl.challenge !== challengeBump(lvl.level) > 0) bad(lvl, 'challenge flag mismatch');
+  // a challenge level has more letters than any other level in its range (or as many as there can be)
+  const most = Math.min(tierForLevel(lvl.level).letters + 1, CONFIG.MAX_LEVEL_LETTERS);
+  if (lvl.challenge && lvl.letters.length < most)
+    bad(lvl, `a challenge level with only ${lvl.letters.length} letters`);
   if (!lvl.words.some((w) => w.word.length === lvl.letters.length)) bad(lvl, 'no word uses every letter');
   // Help tells players "from level 15, every puzzle has a light bulb" (help.bulbs.1):
   // the letter rule in js/game.js must still work out that way

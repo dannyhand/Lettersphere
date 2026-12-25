@@ -40,16 +40,18 @@ export const CONFIG = {
   MAX_LEVEL_LETTERS: 12, // most letters a numbered level (or challenge level) can have
 
   // ---- Challenge levels ----
-  // Some levels are built with 1 or 2 more letters than they'd have, as a
-  // surprise. Which levels is fixed by the level number (see challengeBump
-  // below), so every player gets the same ones and the generator can add
-  // them to future packs too. None before FROM_LEVEL, and the first
-  // MIN_INTO_TIER levels of each range are always regular.
+  // Some levels are built with 1 or 2 letters more than the most their range
+  // has, as a surprise: 10 or 11 in the range that goes to 9. (Never more than
+  // MAX_LEVEL_LETTERS: from level 401 on, that's what they have.) Which levels
+  // is fixed by the level number (see challengeBump below), so every player
+  // gets the same ones and the generator can add them to future packs too.
+  // None before FROM_LEVEL, and the first MIN_INTO_TIER levels of each range
+  // are always regular.
   CHALLENGE: {
     CHANCE: 0.05, // about 1 level in 20 after the start of a range
     FROM_LEVEL: 15, // levels 1-14 never are
     MIN_INTO_TIER: 6, // levels at the start of each range that are never challenges
-    TWO_UP_CHANCE: 0.35, // chance a challenge is +2 letters instead of +1
+    TWO_UP_CHANCE: 0.35, // chance a challenge is 2 letters over its range's most instead of 1
     SEED: 15, // (changing it moves which levels are challenges: their puzzles would need building again)
   },
 
@@ -64,7 +66,7 @@ export const CONFIG = {
     // under TIME_TIERS[1] = 11 stars ... under the last = 2 stars, slower = 1.
     TIME_TIERS: [20, 27, 34, 40, 50, 60, 70, 80, 105, 130, 160],
     // The times grow with the size of the level itself (not its position), so
-    // a 7-letter challenge level inside the 5-letter tier gets 7-letter times:
+    // an 11-letter challenge level in the range that goes to 9 gets 11-letter times:
     //   x (words / TIER_BASE_WORDS) — more words, more time
     //   x (1 + PER_EXTRA_LETTER * (letters - 4)) — longer words are harder to spot
     TIER_BASE_WORDS: 4,
@@ -374,22 +376,26 @@ export function starTiers(level) {
 }
 
 /**
- * How many extra letters a level gets as a challenge level (0, 1 or 2).
- * Pure function of the level number, so it never changes between players or runs.
+ * How many letters a challenge level has on top of what its range's mix would
+ * have given it (0: it isn't a challenge level). It has 1 or 2 more than the
+ * most in its range, whatever its own share of the mix: when they were added
+ * to that instead, a 5-letter level among 9-letter ones became a "challenge"
+ * of 6. Pure function of the level number, so it never changes between players
+ * or runs.
  */
 export function challengeBump(level) {
   const C = CONFIG.CHALLENGE;
   if (level < C.FROM_LEVEL) return 0;
   const tier = tierForLevel(level);
   if (level - tier.fromLevel < C.MIN_INTO_TIER) return 0;
-  // on top of the letters the level would have (its range's mix), up to the most a level can have
+  // (one that already has the most letters there can be has nowhere to go)
   const n = letterCountForLevel(level);
   if (n >= CONFIG.MAX_LEVEL_LETTERS) return 0;
   // never two challenges in a row
   if (level > 1 && rollChallenge(level - 1)) return 0;
   if (!rollChallenge(level)) return 0;
-  const bump = hash01(level, C.SEED + 1) < C.TWO_UP_CHANCE ? 2 : 1;
-  return Math.min(bump, CONFIG.MAX_LEVEL_LETTERS - n);
+  const over = hash01(level, C.SEED + 1) < C.TWO_UP_CHANCE ? 2 : 1;
+  return Math.min(tier.letters + over, CONFIG.MAX_LEVEL_LETTERS) - n;
 }
 
 // Deterministic 0..1 number from a level number (no Math.random).

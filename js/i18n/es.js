@@ -651,7 +651,7 @@ export default {
   'help.basics.4':
     'Las palabras necesitan al menos {n} letras. Un candado {lock} en la fila de datos indica que las palabras así de cortas no cuentan en este crucigrama.',
   'help.basics.5':
-    'Un pequeño <b>◆</b> junto al número de nivel marca un <b>nivel desafío</b>, con una o dos letras más de lo normal.',
+    'Un pequeño <b>◆</b> junto al número de nivel marca un <b>nivel desafío</b>, con más letras de lo normal.',
   'help.basics.6': '<b>Toca una casilla resuelta</b> para ver qué significa su palabra.',
   'help.basics.7':
     '<b>¿Te atascaste?</b> Si pasas un rato sin encontrar palabras, la rueda dibuja cómo empieza una, con una línea transparente. Se repite hasta que encuentres una palabra del tablero (Opciones → Sugerencias).',
