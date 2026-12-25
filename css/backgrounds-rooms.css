@@ -720,7 +720,8 @@
 
 /* ---------- all three ---------- */
 /* rooms full of things, right behind the letters: the veil behind the
-   crossword is firmer, its empty squares are lighter and have an edge, and the
+   crossword is firmer, its empty squares have an edge, and so do the menu's
+   buttons and the shuffle button (they're nearly the room's own colour), and the
    game's name gets a veil of its own (as Temple's does) */
 :root[data-theme='tavern'],
 :root[data-theme='theater'],
@@ -734,16 +735,22 @@
     inset 0 0 0 1px var(--room-edge),
     0 2px 4px rgba(0, 0, 0, 0.35);
 }
+:root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
+  :is(#btn-shuffle, .menu-wrap .btn:not(.btn-primary, .btn-soft)) {
+  box-shadow:
+    inset 0 0 0 1px var(--room-edge),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
 :root[data-theme='tavern'] {
-  --room-cell: #4a3423;
+  --room-cell: #614531;
   --room-edge: rgba(255, 208, 150, 0.24);
 }
 :root[data-theme='theater'] {
-  --room-cell: #571d28;
+  --room-cell: #6f2936;
   --room-edge: rgba(255, 190, 180, 0.26);
 }
 :root[data-theme='potion-shop'] {
-  --room-cell: #2b443f;
+  --room-cell: #2e514b;
   --room-edge: rgba(160, 236, 210, 0.26);
 }
 :root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop']) body.bg-on .logo h1 {
@@ -771,10 +778,11 @@
 :root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
   #win-overlay.see-through
   .win-card {
+  --dark: color-mix(in srgb, var(--bg) 45%, #000);
   text-shadow:
-    0 1px 2px var(--bg),
-    0 0 7px var(--bg),
-    0 0 12px var(--bg);
+    0 1px 2px var(--dark),
+    0 0 7px var(--dark),
+    0 0 12px var(--dark);
 }
 :root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
   #win-overlay.see-through

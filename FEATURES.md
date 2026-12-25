@@ -76,7 +76,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 71 themes: 18 light, 18 semi-dark, 21 dark and 14 special, with their own
+- 71 themes: 18 light, 21 semi-dark, 18 dark and 14 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Sage: a honeycomb with bees; Lantern: a lake

@@ -530,6 +530,48 @@ export const THEMES = [
     accent2: '#ffc65c',
     shadow: '10, 8, 30',
   }),
+  // an inn on a snowy night: a stone hearth, candles, mugs, a cat asleep by the fire
+  theme('tavern', 'Tavern', 'semi', {
+    premium: true,
+    bg: '#38261b',
+    surface: '#4a3325',
+    surface2: '#624635',
+    text: '#fdf0de',
+    muted: '#d9bda1',
+    accent: '#f0a040',
+    accentText: '#2b1703',
+    accent2: '#8ecbe8',
+    cellEmpty: '#563c2b',
+    shadow: '20, 11, 5',
+  }),
+  // the stalls before the show: velvet curtains, gold balconies, footlights
+  theme('theater', 'Theater', 'semi', {
+    premium: true,
+    bg: '#43161f',
+    surface: '#571f2a',
+    surface2: '#702c3a',
+    text: '#fff0e6',
+    muted: '#e1b7af',
+    accent: '#f7d98b',
+    accentText: '#331a02',
+    accent2: '#ff8fa0',
+    cellEmpty: '#662632',
+    shadow: '26, 4, 10',
+  }),
+  // shelves of glowing bottles round a bubbling cauldron
+  theme('potion-shop', 'Potion Shop', 'semi', {
+    premium: true,
+    bg: '#172f2c',
+    surface: '#203d39',
+    surface2: '#2d524c',
+    text: '#f2f8f0',
+    muted: '#abc4ba',
+    accent: '#f58be0',
+    accentText: '#33082b',
+    accent2: '#8df0a0',
+    cellEmpty: '#2a4b45',
+    shadow: '5, 20, 18',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -755,45 +797,6 @@ export const THEMES = [
     accentText: '#06263a',
     accent2: '#c79bff',
     cellEmpty: '#1c2344',
-  }),
-  // an inn on a snowy night: a stone hearth, candles, mugs, a cat asleep by the fire
-  theme('tavern', 'Tavern', 'dark', {
-    premium: true,
-    bg: '#1d130d',
-    surface: '#2e2017',
-    surface2: '#412e21',
-    text: '#fcefdc',
-    muted: '#bfa288',
-    accent: '#f0a040',
-    accentText: '#2b1703',
-    accent2: '#8ecbe8',
-    cellEmpty: '#38271b',
-  }),
-  // the stalls before the show: velvet curtains, gold balconies, footlights
-  theme('theater', 'Theater', 'dark', {
-    premium: true,
-    bg: '#22090e',
-    surface: '#361118',
-    surface2: '#4c1a23',
-    text: '#fff0e4',
-    muted: '#cfa39b',
-    accent: '#f7d98b',
-    accentText: '#331a02',
-    accent2: '#ff8fa0',
-    cellEmpty: '#43161e',
-  }),
-  // shelves of glowing bottles round a bubbling cauldron
-  theme('potion-shop', 'Potion Shop', 'dark', {
-    premium: true,
-    bg: '#101b1a',
-    surface: '#1a2a28',
-    surface2: '#273c39',
-    text: '#f1f7ef',
-    muted: '#9bb3a9',
-    accent: '#f58be0',
-    accentText: '#33082b',
-    accent2: '#8df0a0',
-    cellEmpty: '#22352f',
   }),
 
   // ---------------- special ----------------
