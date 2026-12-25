@@ -3315,7 +3315,7 @@ $('player-id').addEventListener('blur', (e) => {
   e.target.value = ''; // hide it again
   if (v === playerId()) return;
   if (v === CONFIG.DEBUG_CODE) {
-    // debug mode (js/unlocks.js): 1000 tokens and every pet for testing, or back to normal
+    // debug mode (js/unlocks.js): 1000 theme tokens for testing, or back to normal
     const on = Unlocks.toggleDebug();
     previewing = null;
     previewWinEffect(null); // stop a preview's pending effect
@@ -3325,6 +3325,12 @@ $('player-id').addEventListener('blur', (e) => {
     renderOptions();
     applyPerks();
     toast(on ? tr('options.debugOn') : tr('options.debugOff'));
+    return;
+  }
+  if (v === CONFIG.PET_DEBUG_CODE) {
+    // pet debug mode (js/pets.js): every pet for testing, or back to the player's
+    // own. (Nothing to draw again here: every screen with pets asks as it opens.)
+    toast(Pets.toggleDebug() ? tr('options.petDebugOn') : tr('options.petDebugOff'));
     return;
   }
   if (!PLAYER_ID.test(v)) return toast(tr('options.badPlayerId'));

@@ -189,9 +189,12 @@ export const CONFIG = {
     1300, 1330, 1360, 1390, 1400, 1430, 1460, 1490, 1500, 1530, 1560, 1590, 1600, 1630, 1660, 1690, 1700,
     1730, 1760, 1790, 1800, 1830, 1860, 1890, 1900, 1930, 1960, 1990, 2000,
   ],
-  // Typed into the Player ID box in Options: debug mode on/off (1000 tokens and
-  // every pet, for testing). Not 10 digits, so it can never be a real player ID.
+  // Typed into the Player ID box in Options, for testing: debug mode on/off
+  // (1000 tokens), and pet debug mode on/off (every pet, with everything they
+  // earn). Either can be on without the other. Not 10 digits, so they can never
+  // be a real player ID.
   DEBUG_CODE: '8675309',
+  PET_DEBUG_CODE: '937',
 
   // Points for a free hint: 10 until the player reaches level 15, then 25, on
   // levels (new or replayed); Daily Puzzles always take 25. On levels it
