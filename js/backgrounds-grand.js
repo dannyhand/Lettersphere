@@ -529,112 +529,45 @@ const sunLeaf = (L) =>
   `<path d="M0 0C${fx(-L * 0.5)} ${fx(-L * 0.06)} ${fx(-L * 0.44)} ${fx(-L * 0.6)} 0 ${fx(-L)}Z" style="fill:#6fae3c"/><path d="M0 0C${fx(L * 0.5)} ${fx(-L * 0.06)} ${fx(L * 0.44)} ${fx(-L * 0.6)} 0 ${fx(-L)}Z" style="fill:#4f8f2b"/><path d="M0 0V${fx(-L * 0.94)}M${fx(-L * 0.28)} ${fx(-L * 0.42)}L0 ${fx(-L * 0.12)}L${fx(L * 0.28)} ${fx(-L * 0.42)}M${fx(-L * 0.2)} ${fx(-L * 0.64)}L0 ${fx(-L * 0.4)}L${fx(L * 0.2)} ${fx(-L * 0.64)}" style="fill:none;stroke:#a9d672;stroke-width:${fx(L * 0.018)};stroke-linecap:round"/>`;
 const PETAL = 'M0 10C-7 3 -5 -6 0 -10C5 -6 7 3 0 10Z'; // a loose petal, 20 long
 
+/** What the seeds and the sun are painted with. */
+const SUNNY = defs(
+  rad('bd-seeds', [
+    [0, '#7d7a22'],
+    [0.35, '#6b4413'],
+    [0.7, '#4a2708'],
+    [1, '#5a3410'],
+  ]) +
+    rad('bd-sunny', [
+      [0, '#fffdf0'],
+      [0.5, '#fff0b8'],
+      [1, '#ffd766'],
+    ])
+);
+// The sun, 20 across, and the light round it, 46 across, both about (0, 0).
+const SUN = '<circle r="10" style="fill:url(#bd-sunny)"/>';
+const SUNLIGHT =
+  '<circle r="23" style="fill:#fff4c9;fill-opacity:.32"/><circle r="17.5" style="fill:#fff4c9;fill-opacity:.4"/>';
+
+/** A barn with a silo beside it, standing on (0, 0), about 27 tall. */
+const BARN =
+  '<path d="M-16 0V-16L-10 -24H10L16 -16V0Z" style="fill:#c8503a"/><path d="M-18.5 -15L-11 -26.5H11L18.5 -15L15.6 -14.6L10 -23.2H-10L-15.6 -14.6Z" style="fill:#8b6a60"/><path d="M-6 -.65V-11H6V-.65ZM-6 -11L6 -.65M6 -11L-6 -.65" style="fill:#a83c2a;stroke:#fff7e6;stroke-width:1.3"/><path d="M20 0V-27A5 5 0 0 1 30 -27V0Z" style="fill:#e4ddcf"/><path d="M26.5 0V-27H30V0Z" style="fill:#cfc6b4"/><path d="M20 -20.5H30M20 -13.5H30M20 -6.5H30" style="stroke:#b9ae9a;stroke-width:.6"/><path d="M20 -27A5 5 0 0 1 30 -27Z" style="fill:#9aa3ab"/>';
+
+/** A cloud `w` long with a flat foot, from (0, 0) to the right, as a path. */
+const flatFooted = (w) =>
+  `<path d="M0 0q${fx(w * 0.06)} ${fx(-w * 0.09)} ${fx(w * 0.2)} ${fx(-w * 0.07)}q${fx(w * 0.08)} ${fx(-w * 0.13)} ${fx(w * 0.26)} ${fx(-w * 0.07)}q${fx(w * 0.12)} ${fx(-w * 0.08)} ${fx(w * 0.22)} ${fx(w * 0.03)}q${fx(w * 0.2)} ${fx(-w * 0.03)} ${fx(w * 0.3)} ${fx(w * 0.11)}Z" style="fill:#fff;fill-opacity:.85"/>`;
+
+/** A great sunflower turned our way, its head about (0, 0) and R from its middle to its petals' tips, on a stalk with two leaves. */
+const sunPlant = (r, R) =>
+  `<path d="M0 0Q${fx(R * 0.1)} ${fx(R)} ${fx(-R * 0.05)} ${fx(R * 2.4)}" style="fill:none;stroke:#4f8f2b;stroke-width:${fx(R * 0.12)}"/><g transform="translate(0 ${fx(R * 1.25)}) rotate(-62)">${sunLeaf(R * 1.05)}</g><g transform="translate(0 ${fx(R * 1.45)}) rotate(66)">${sunLeaf(R * 0.95)}</g>${sunHead(r, R)}`;
+
 /**
- * Sunflower: a field of sunflowers running back to a farm on the horizon at
- * sunrise, the rows moving in the wind, great ones nodding close by.
+ * A field of sunflowers from the horizon (hy) down, W px across: rows of them,
+ * small and pale far off, bigger as they come, and the leaves of the nearest.
+ * Returns { still: a drawing of the far rows, moving: the three nearest rows,
+ * each [y, flower size, drawing], leaves: what's in front of those, from: how
+ * far down that starts }. M: what the sizes are parts of.
  */
-function sunflower(r) {
-  const { W, H, M, wide } = view();
-  const hy = H * (wide ? 0.6 : 0.565); // the horizon
-  const up = (y) => fx((hy / H) * 100 * y); // a height in the sky as a % of the window: 1 is the horizon
-  let h =
-    defs(
-      rad('bd-seeds', [
-        [0, '#7d7a22'],
-        [0.35, '#6b4413'],
-        [0.7, '#4a2708'],
-        [1, '#5a3410'],
-      ]) +
-        rad('bd-sunny', [
-          [0, '#fffdf0'],
-          [0.5, '#fff0b8'],
-          [1, '#ffd766'],
-        ])
-    ) +
-    el('bg-glow', {
-      background: `radial-gradient(circle at 62% ${up(0.72)}%, rgba(255, 236, 170, 0.95), rgba(255, 214, 120, 0.4) 26%, transparent 52%), linear-gradient(#bfe3f5, #e6f2ea ${up(0.45)}%, #fff1c4 ${up(0.85)}%, #ffe0a0 ${up(1)}%)`,
-    });
-  // the sun, its light swelling round it
-  const [sx, sy, sr] = [W * 0.62, hy * 0.86, M * 0.075];
-  h += sprite(
-    'bd-sunlight',
-    sx - sr * 2.4,
-    sy - sr * 2.4,
-    sr * 4.8,
-    sr * 4.8,
-    '-24 -24 48 48',
-    '<circle r="23" style="fill:#fff4c9;fill-opacity:.32"/><circle r="17.5" style="fill:#fff4c9;fill-opacity:.4"/>'
-  );
-  h += sprite(
-    'bd-still',
-    sx - sr,
-    sy - sr,
-    sr * 2,
-    sr * 2,
-    '-10 -10 20 20',
-    '<circle r="10" style="fill:url(#bd-sunny)"/>'
-  );
-  // clouds going by: [x, y (of the sky), length]
-  for (const [x, y, w] of [
-    [0.22, 0.2, 0.4],
-    [0.86, 0.32, 0.34],
-    [0.3, 0.62, 0.3],
-    [0.7, 0.1, 0.26],
-  ]) {
-    const cw = M * w;
-    h += sprite(
-      'bg-float',
-      W * x - cw / 2,
-      hy * y - cw * 0.24,
-      cw * 1.06,
-      cw * 0.26,
-      `0 ${fx(-cw * 0.24)} ${fx(cw * 1.06)} ${fx(cw * 0.26)}`,
-      `<path d="M0 0q${fx(cw * 0.06)} ${fx(-cw * 0.09)} ${fx(cw * 0.2)} ${fx(-cw * 0.07)}q${fx(cw * 0.08)} ${fx(-cw * 0.13)} ${fx(cw * 0.26)} ${fx(-cw * 0.07)}q${fx(cw * 0.12)} ${fx(-cw * 0.08)} ${fx(cw * 0.22)} ${fx(cw * 0.03)}q${fx(cw * 0.2)} ${fx(-cw * 0.03)} ${fx(cw * 0.3)} ${fx(cw * 0.11)}Z" style="fill:#fff;fill-opacity:.85"/>`,
-      { '--dx': `${fx(M * between(r, 0.1, 0.18))}px`, '--dy': '0px', ...timing(r, 22, 32) }
-    );
-  }
-  // hills, and the farm's barn and silo
-  let back =
-    land(
-      [
-        [0, hy - M * 0.03],
-        [W * 0.25, hy - M * 0.07],
-        [W * 0.55, hy - M * 0.025],
-        [W * 0.8, hy - M * 0.06],
-        [W, hy - M * 0.03],
-      ],
-      W,
-      H,
-      '#c9cf8a'
-    ) +
-    land(
-      [
-        [0, hy - M * 0.01],
-        [W * 0.4, hy - M * 0.03],
-        [W, hy - M * 0.005],
-      ],
-      W,
-      H,
-      '#b3bd66'
-    ) +
-    put(
-      '<path d="M-16 0V-16L-10 -24H10L16 -16V0Z" style="fill:#c8503a"/><path d="M-18 -15L-11 -26H11L18 -15L10 -23H-10Z" style="fill:#fff7e6"/><path d="M-6 0V-11H6V0ZM-6 -11L6 0M6 -11L-6 0" style="fill:#a83c2a;stroke:#fff7e6;stroke-width:1.3"/><path d="M20 0V-27A5 5 0 0 1 30 -27V0Z" style="fill:#e4ddcf"/><path d="M20 -27A5 5 0 0 1 30 -27Z" style="fill:#9aa3ab"/>',
-      W * (wide ? 0.555 : 0.2),
-      hy - M * 0.018,
-      (M * 0.12) / 40
-    ) +
-    land(
-      [
-        [0, hy],
-        [W * 0.5, hy - M * 0.008],
-        [W, hy],
-      ],
-      W,
-      H,
-      '#7f9f3c'
-    );
-  // the field: rows of flowers, small and pale far off, bigger as they come.
-  // Each row is three shapes (stalks, petals, faces). The nearest ones move.
+function sunField(r, W, H, hy, M) {
   const ROWS = 9;
   const rows = [];
   for (let j = 0; j < ROWS; j++) {
@@ -682,12 +615,97 @@ function sunflower(r) {
       `${j > ROWS - 4 ? '' : ground}<path d="${stalks}" style="fill:${mix('#7d9c3e', '#41701f', t)}"/><path d="${petals}" style="fill:${mix('#ffd24d', '#ffc21f', t)}"/><path d="${faces}" style="fill:${mix('#9a6a2a', '#5a3410', t)}"/>`,
     ]);
   }
-  const still = rows.splice(0, ROWS - 3);
-  for (const row of still) back += row[2];
-  back += `<path d="M0 ${fx(rows[0][0])}H${fx(W)}V${fx(H)}H0Z" style="fill:${mix('#8aa844', '#4d7a28', 0.8)}"/>`;
-  h += strip(back, hy - M * 0.11);
+  const near = rows.splice(ROWS - 3);
+  const still = `${rows.map((row) => row[2]).join('')}<path d="M0 ${fx(near[0][0])}H${fx(W)}V${fx(H)}H0Z" style="fill:${mix('#8aa844', '#4d7a28', 0.8)}"/>`;
+  // the leaves of the nearest row, over the foot of its stalks and down to the bottom
+  const [y, s] = near[2];
+  const from = y + s * 0.5;
+  let leaves = '';
+  for (let j = 0, at = from + s * 0.5; at < H + s; j++, at += s * 0.42) {
+    let d = '';
+    for (let x = ((j % 3) * s) / 3 - s; x < W + s; x += s)
+      d += `M${tenth(x)} ${tenth(at)}q${[-0.62, -0.02, -0.72, -0.52, 0.62, 0, 0.72, 0.52, 0, -0.5, 0.66, -0.56, 0.02, 0.56, -0.66, 0.56].map((n) => tenth(n * s)).join(' ')}Z`;
+    leaves += `<path d="${d}" style="fill:${['#3f6d1e', '#4b7d27', '#456f22'][j % 3]}"/>`;
+  }
+  return { still, moving: near, leaves, from };
+}
+
+/**
+ * Sunflower: a field of sunflowers running back to a farm on the horizon at
+ * sunrise, the rows moving in the wind, great ones nodding close by.
+ */
+function sunflower(r) {
+  const { W, H, M, wide } = view();
+  const hy = H * (wide ? 0.6 : 0.565); // the horizon
+  const up = (y) => fx((hy / H) * 100 * y); // a height in the sky as a % of the window: 1 is the horizon
+  let h =
+    SUNNY +
+    el('bg-glow', {
+      background: `radial-gradient(circle at 62% ${up(0.72)}%, rgba(255, 236, 170, 0.95), rgba(255, 214, 120, 0.4) 26%, transparent 52%), linear-gradient(#bfe3f5, #e6f2ea ${up(0.45)}%, #fff1c4 ${up(0.85)}%, #ffe0a0 ${up(1)}%)`,
+    });
+  // the sun, its light swelling round it
+  const [sx, sy, sr] = [W * 0.62, hy * 0.86, M * 0.075];
+  h += sprite('bd-sunlight', sx - sr * 2.4, sy - sr * 2.4, sr * 4.8, sr * 4.8, '-24 -24 48 48', SUNLIGHT);
+  h += sprite('bd-still', sx - sr, sy - sr, sr * 2, sr * 2, '-10 -10 20 20', SUN);
+  // clouds going by: [x, y (of the sky), length]
+  for (const [x, y, w] of [
+    [0.22, 0.2, 0.4],
+    [0.86, 0.32, 0.34],
+    [0.3, 0.62, 0.3],
+    [0.7, 0.1, 0.26],
+  ]) {
+    const cw = M * w;
+    h += sprite(
+      'bg-float',
+      W * x - cw / 2,
+      hy * y - cw * 0.24,
+      cw * 1.06,
+      cw * 0.26,
+      `0 ${fx(-cw * 0.24)} ${fx(cw * 1.06)} ${fx(cw * 0.26)}`,
+      flatFooted(cw),
+      { '--dx': `${fx(M * between(r, 0.1, 0.18))}px`, '--dy': '0px', ...timing(r, 22, 32) }
+    );
+  }
+  // hills, and the farm's barn and silo
+  let back =
+    land(
+      [
+        [0, hy - M * 0.03],
+        [W * 0.25, hy - M * 0.07],
+        [W * 0.55, hy - M * 0.025],
+        [W * 0.8, hy - M * 0.06],
+        [W, hy - M * 0.03],
+      ],
+      W,
+      H,
+      '#c9cf8a'
+    ) +
+    land(
+      [
+        [0, hy - M * 0.01],
+        [W * 0.4, hy - M * 0.03],
+        [W, hy - M * 0.005],
+      ],
+      W,
+      H,
+      '#b3bd66'
+    ) +
+    put(BARN, W * (wide ? 0.555 : 0.2), hy - M * 0.018, (M * 0.12) / 40) +
+    land(
+      [
+        [0, hy],
+        [W * 0.5, hy - M * 0.008],
+        [W, hy],
+      ],
+      W,
+      H,
+      '#7f9f3c'
+    );
+  // the field, its nearest rows moving in the wind
+  const field = sunField(r, W, H, hy, M);
+  h += strip(back + field.still, hy - M * 0.11);
   // (the moving rows are a little wider than the window, so no edge shows)
-  rows.forEach(([y, s, art], i) => {
+  field.moving.forEach(([y, s, art], i) => {
     const top = y - s * 1.1;
     const tall = s * 2.4;
     h += sprite(
@@ -701,6 +719,7 @@ function sunflower(r) {
       { '--by': `${fx(s * 0.12)}px`, '--delay': `${fx(-i * 0.7)}s` }
     );
   });
+  h += strip(field.leaves, field.from);
   // the near ones, turned our way: [x, y, size, lean]
   const near = wide
     ? [
@@ -720,7 +739,6 @@ function sunflower(r) {
     const R = M * k;
     // (the stalk and leaves only as far as the window goes)
     const below = Math.min(R * 2.4, Math.max(R * 1.1, H - H * y + 6));
-    const plant = `<path d="M0 0Q${fx(R * 0.1)} ${fx(R)} ${fx(-R * 0.05)} ${fx(R * 2.4)}" style="fill:none;stroke:#4f8f2b;stroke-width:${fx(R * 0.12)}"/><g transform="translate(0 ${fx(R * 1.25)}) rotate(-62)">${sunLeaf(R * 1.05)}</g><g transform="translate(0 ${fx(R * 1.45)}) rotate(66)">${sunLeaf(R * 0.95)}</g>${sunHead(r, R)}`;
     // it nods about a point down its stalk
     h += sprite(
       'bv-sway',
@@ -729,7 +747,7 @@ function sunflower(r) {
       R * 2.2,
       R * 1.1 + below,
       `${fx(-R * 1.1)} ${fx(-R * 1.1)} ${fx(R * 2.2)} ${fx(R * 1.1 + below)}`,
-      `<g transform="rotate(${a})">${plant}</g>`,
+      `<g transform="rotate(${a})">${sunPlant(r, R)}</g>`,
       {
         'transform-origin': `${fx(R * 1.1)}px ${fx(R * 3)}px`,
         '--turn': '2.6deg',

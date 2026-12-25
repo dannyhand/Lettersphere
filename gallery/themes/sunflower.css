@@ -1,0 +1,277 @@
+/*! Sunflower, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for sunflower.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.sunflower {
+  position: relative;
+}
+.sunflower-scene,
+.sunflower-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.sunflower-scene {
+  background: #fff8e4;
+}
+.sunflower > * {
+  position: absolute;
+}
+.sunflower svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sunflower-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sunflower-float {
+  animation: sunflower-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes sunflower-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.sunflower-glow {
+  inset: 0;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.sunflower-xsway,
+.sunflower-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.sunflower-xsway > svg,
+.sunflower-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.sunflower-fall {
+  top: 0;
+  will-change: transform;
+  animation: sunflower-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes sunflower-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.sunflower-xsway {
+  animation: sunflower-xsway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes sunflower-xsway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+.sunflower-fall.sunflower-xsway {
+  animation:
+    sunflower-fall var(--d) linear var(--delay, 0s) infinite,
+    sunflower-xsway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.sunflower-fall.sunflower-tumble {
+  animation:
+    sunflower-fall var(--d) linear var(--delay, 0s) infinite,
+    sunflower-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes sunflower-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.sunflower-tumble {
+  animation: sunflower-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.sunflower-xsway > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* pictures that are the inside of a piece that moves */
+.sunflower-sway > svg,
+.sunflower-gust > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.sunflower-sway {
+  will-change: transform;
+  animation: sunflower-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes sunflower-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+.sunflower-sunlight {
+  will-change: transform;
+  animation: sunflower-sunlight 5s ease-in-out infinite alternate;
+}
+@keyframes sunflower-sunlight {
+  from {
+    transform: scale(0.88);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+/* a row of the field moving in the wind */
+.sunflower-row {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: sunflower-row 2.8s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes sunflower-row {
+  from {
+    transform: translateX(calc(var(--by) * -1)) skewX(2deg);
+  }
+  to {
+    transform: translateX(var(--by)) skewX(-2deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.sunflower-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: sunflower-win 4s ease-in-out both;
+}
+@keyframes sunflower-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.sunflower-win > * {
+  position: absolute;
+}
+
+.sunflower-gust {
+  --s: 1;
+  will-change: transform;
+  opacity: 0;
+  animation: sunflower-gust var(--d) cubic-bezier(0.35, 0.3, 0.6, 0.8) var(--t) both;
+}
+@keyframes sunflower-gust {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(var(--s));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(var(--s));
+    opacity: 1;
+  }
+}
+
+/* the wins' light that swells and dies away */
+.sunflower-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 232, 0.95),
+    rgba(255, 224, 140, 0.5) 40%,
+    transparent
+  );
+  animation: sunflower-vflare 3.8s ease-in-out both;
+}
+@keyframes sunflower-vflare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* the win: a ring of petals thrown out */
+.sunflower-bloom {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: sunflower-bloom 2s cubic-bezier(0.15, 0.7, 0.4, 1) var(--t) both;
+}
+@keyframes sunflower-bloom {
+  0% {
+    transform: scale(0.42) rotate(0deg);
+    opacity: 0;
+  }
+  12%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .sunflower * {
+    animation: none !important;
+  }
+  .sunflower .sunflower-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+}
+.reduce-motion .sunflower * {
+  animation: none !important;
+}
+.reduce-motion .sunflower .sunflower-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}
