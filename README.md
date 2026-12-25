@@ -223,8 +223,8 @@ or the device's own setting) holds every background still.
 | Group     | Themes | Free | Unlocked with a token |
 | --------- | ------ | ---- | --------------------- |
 | Light     | 18     | 3    | 15                    |
-| Semi-dark | 18     | 6    | 12                    |
-| Dark      | 21     | 6    | 15                    |
+| Semi-dark | 21     | 6    | 15                    |
+| Dark      | 18     | 6    | 12                    |
 | Special   | 14     | 7    | 7                     |
 | **All**   | **71** | **22** | **49**              |
 
