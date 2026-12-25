@@ -323,8 +323,8 @@ accessories and tricks; your own pets come back afterwards.
   how many puzzles use them. Not linked from the game.
 - **`/gallery/`** (website only): the themes' art up close. Each theme there is
   one JS and one CSS file in `gallery/themes/` that work by themselves, free to
-  use in your own project (how is at the top of each). Daylight, Mint and Coral
-  so far; not linked from the game yet.
+  use in your own project (how is at the top of each). The light themes so far;
+  not linked from the game yet.
 - **Sound** isn't in yet: `FEATURES.audio` in `js/config.js` is off (see
   `audio/README.md`).
 
