@@ -47,6 +47,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { CONFIG, letterCountForLevel, challengeBump, tierForLevel } from '../js/config.js';
+import { wordList, BONUS_ONLY_LISTS } from './word-lists.mjs';
 
 const require = createRequire(import.meta.url);
 const wordlist = require('wordlist-english');
@@ -124,31 +125,12 @@ for (const f of fs.readdirSync(path.join(ROOT, 'data', 'words'))) {
     if (w) dict.add(w);
 }
 
-// Words kept out of crossword answers (still allowed as bonus words if in the dictionary).
-const BLOCK = new Set(
-  fs
-    .readFileSync(path.join(__dirname, 'answer-blocklist.txt'), 'utf8')
-    .split('\n')
-    .map((s) => s.trim())
-    .filter((s) => s && !s.startsWith('#'))
-);
-
-// Slang/jargon words count as bonus words but are never crossword answers.
-const BONUS_ONLY = new Set(
-  fs
-    .readFileSync(path.join(__dirname, 'bonus-only.txt'), 'utf8')
-    .split('\n')
-    .map((s) => s.trim())
-    .filter((s) => s && !s.startsWith('#'))
-);
-for (const w of BONUS_ONLY) BLOCK.add(w);
-// Proper nouns and adjectives (countries, peoples) are bonus words only, too.
-for (const w of fs.readFileSync(path.join(__dirname, 'proper-words.txt'), 'utf8').split('\n'))
-  if (w.trim() && !w.startsWith('#')) BLOCK.add(w.trim());
+// Words kept out of crossword answers (still allowed as bonus words if in the dictionary):
+// the ones picked by hand, and the lists of bonus words that are never answers.
+const BLOCK = new Set(['answer-blocklist.txt', ...BONUS_ONLY_LISTS].flatMap((name) => wordList(name)));
 /**
  * The words of a list that can be crossword answers: plain lower-case letters,
- * in the game's dictionary, and not on a keep-out list (answer-blocklist.txt,
- * bonus-only.txt, proper-words.txt).
+ * in the game's dictionary, and not on a keep-out list (BLOCK).
  */
 const clean = (list) => list.filter((w) => /^[a-z]+$/.test(w) && dict.has(w) && !BLOCK.has(w));
 const tierEasy = new Set(clean([...wordlist['english/10'], ...wordlist['english/20']]));

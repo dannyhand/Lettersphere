@@ -7,7 +7,8 @@ abbreviation or misspelling (same rules as the word list). Files are split by
 the first two letters (data/definitions/ca.json holds "cat", "cave"...), so
 the game only downloads a small file when a word is tapped.
 
-Definitions are from Wiktionary, licensed CC BY-SA 4.0 (see data/definitions/LICENSE.md).
+Definitions are from Wiktionary, licensed CC BY-SA 4.0 (see data/definitions/LICENSE.md),
+except those of the words added by hand, which are in tools/dictionary-add.txt.
 
 Run:  pip install orjson && python3 tools/build-definitions.py   (about a minute)
 then: python3 tools/filter.py <wiktionary-words.tsv> data/words   (drops tools/sexual-words.txt)
@@ -19,7 +20,8 @@ from sexual_filter import is_sexual_text, word_is_sexual
 from technical_filter import is_technical, is_regional, is_foreign_symbol, is_familiar
 from usage_filter import is_removable_usage, is_archaic_verb_form, is_bonus_only, ARCHAIC_KEEP
 # which senses count, and how a meaning is shortened (shared with build-server-definitions.py)
-from definition_rules import URL, MAX_LEN, SKIP_TAGS, POS, short, sense_gloss, etymology
+from definition_rules import URL, MAX_LEN, SKIP_TAGS, POS, short, sense_gloss, etymology, points_to
+from dictionary_lists import read_added, read_words
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -70,8 +72,14 @@ PROPER = set()
 if os.path.exists(os.path.join(HERE, 'proper-words.txt')):
     PROPER = {l.strip() for l in open(os.path.join(HERE, 'proper-words.txt')) if l.strip() and not l.startswith('#')}
 TITLES = {}  # proper word -> the Wiktionary page its meanings are from (data/definitions/titles.json)
+# Words added by hand (tools/dictionary-add.txt), with our own meanings for them: never removed.
+ADDED = read_added()
+keep_out = read_words('dictionary-remove.txt')
 
 cands = collections.defaultdict(list)  # word -> [(rank tuple, item)]
+# The same for words too short or too long for the game: "went" is the past of "go",
+# and the pop-up shows what "go" means too.
+outside = collections.defaultdict(list)
 order = 0
 # (KAIKKI_FILE: a downloaded copy of the extract instead, e.g. for testing)
 if os.environ.get('KAIKKI_FILE'):
@@ -89,7 +97,7 @@ for line in gunzip.stdout:
     if w not in words:
         if w == w.capitalize() and w.lower() in PROPER:
             page, w = w, w.lower()  # a proper word's own page
-        else:
+        elif not re.fullmatch('[a-z]{2}|[a-z]{13,}', w):
             continue
     elif w in PROPER:
         continue  # (the lowercase page of a proper word is another word)
@@ -127,14 +135,14 @@ for line in gunzip.stdout:
             usage = 'bonus'
         else:
             usage = None
-        cands[w].append((rank, f'{pos}|{short(g)}', is_form, is_sexual_text(g), target, technical, usage, synonym))
+        (cands if w in words else outside)[w].append((rank, f'{pos}|{short(g)}', is_form, is_sexual_text(g), target, technical, usage, synonym))
 
 # ---- sex/sexuality filter (rules in sexual_filter.py) ----
 # 1. words whose own meanings are mostly sexual
 keep = set()
 if os.path.exists(os.path.join(HERE, 'sexual-keep.txt')):
     keep = {l.strip() for l in open(os.path.join(HERE, 'sexual-keep.txt')) if l.strip() and not l.startswith('#')}
-for lst in cands.values():
+for lst in [*cands.values(), *outside.values()]:
     lst.sort()  # main meaning first
 # Every meaning counts, including "plural of …" ones (not sexual by themselves):
 # "stones" = plural of stone + slang for testicles -> stays.
@@ -220,7 +228,7 @@ open(os.path.join(HERE, 'usage-words.txt'), 'w').write(
     + '\n'.join(sorted(usage_removed)) + '\n')
 print(len(usage_removed), 'rare/dialect/nonstandard/archaic-form words removed (tools/usage-words.txt)', file=sys.stderr)
 removed |= usage_removed
-removed -= PROPER  # (proper words stay, whatever the lists say)
+removed -= PROPER | set(ADDED)  # (proper words and the ones added by hand stay, whatever the lists say)
 
 # ---- bonus-only: slang/joke words and trade jargon (never crossword answers) ----
 bonus_only = sorted(
@@ -251,6 +259,9 @@ for w, lst in cands.items():
         if len(out) >= limit:
             break
     defs[w] = out
+for w, meaning in ADDED.items():
+    if meaning:
+        defs[w] = [meaning]  # (our own meaning, whatever Wiktionary has)
 forms = {}
 
 shards = collections.defaultdict(dict)
@@ -264,6 +275,56 @@ for w in words:
         continue
     shards[w[:2]][w] = senses
 
+# ---- what the pop-up shows under "plural of X", "past tense of X"… ----
+# The files keep one or two meanings a word, so X's may be another part of
+# speech: "deserting" is from the verb, and "desert" there is a dry land. Where
+# that's so (or X isn't a word of the game, like "go"), X's meaning for the
+# right part of speech is kept beside it, under "desert verb".
+# Kept out here as they are from the dictionary: drug slang, suicide, crude words.
+CRUDE = re.compile(
+    r"suicid|marijuana|cannabis|cocaine|heroin|opiate|opium|narcotic|(?:illegal|illicit|recreational)\W+(?:drug|substance)"
+    r"|take drugs|drug (?:addict|abuse)|inject \(a drug|stoned|buttock|\banus|female\) breast|shitpost|bullshit|\bfuck",
+    re.I)
+# Everyday words whose first meaning on Wiktionary isn't the one people know, in plain words of our own.
+PLAIN = {
+    'add noun': 'The act of adding something, or a thing that is added.',
+    'be verb': 'To exist, or to have a certain quality, state or place.',
+    'concert noun': 'A show where music is played for an audience.',
+    'do verb': 'To perform an action, or to carry out a task.',
+    'form verb': 'To make something, or to take shape.',
+    'go verb': 'To move from one place to another.',
+    'issue verb': 'To give out or publish something.',
+    'mess verb': 'To make something dirty or untidy, or to spoil it.',
+    'plan verb': 'To decide in advance what to do.',
+    'present verb': 'To show or give something to someone.',
+    'prime noun': 'A prime number.',
+    'score verb': 'To win points in a game.',
+    'speed verb': 'To go fast.',
+    'test verb': 'To check how well something works, or what someone knows.',
+}
+bases = {}
+queue = [item for table in shards.values() for senses in table.values() for item in senses]
+while queue:
+    pos, meaning = queue.pop().split('|', 1)
+    base = points_to(meaning)
+    key = f'{base} {pos}'
+    if not base or key in bases or base in keep_out or not re.fullmatch('[a-z]{2,}', base):
+        continue
+    if any(item.startswith(pos + '|') for item in shards.get(base[:2], {}).get(base, [])):
+        continue  # (its own meaning will do)
+    if base in PROPER or (base in removed and base not in ADDED):
+        continue
+    lst = [c for c in cands.get(base) or outside.get(base) or []
+           if c[1].startswith(pos + '|') and not c[3] and not form_is_sexual(c) and not CRUDE.search(c[1])]
+    if key in PLAIN:
+        bases[key] = [f'{pos}|{PLAIN[key]}']
+    elif lst:
+        bases[key] = [lst[0][1]]
+        queue.append(lst[0][1])  # (it may point to another word itself)
+for key, senses in bases.items():
+    shards[key[:2]][key] = senses
+print(len(bases), 'more meanings kept for words that others point to', file=sys.stderr)
+
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
     if f.endswith('.json'):
@@ -273,10 +334,12 @@ for key, table in shards.items():
     data = json.dumps(dict(sorted(table.items())), ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(OUT, f'{key}.json'), 'w', encoding='utf-8').write(data)
     total += len(data.encode())
-# the Wiktionary page of each defined proper word, for the game's link ("Afghanistan")
-titles = {w: TITLES[w] for w in sorted(TITLES) if w in shards.get(w[:2], {})}
+# the Wiktionary page of each defined proper word, for the game's link ("Afghanistan"),
+# and null for the words with our own meaning: the game shows no link for those
+titles = {w: TITLES[w] for w in TITLES if w in shards.get(w[:2], {})}
+titles.update({w: None for w, meaning in ADDED.items() if meaning})
 open(os.path.join(OUT, 'titles.json'), 'w', encoding='utf-8').write(
-    json.dumps(titles, ensure_ascii=False, separators=(',', ':')))
+    json.dumps(dict(sorted(titles.items())), ensure_ascii=False, separators=(',', ':')))
 missing += len(removed)
 # the list of files, their size and a version, for the website's Offline dictionary
 subprocess.run(['node', os.path.join(HERE, 'definitions-manifest.mjs')], check=True)

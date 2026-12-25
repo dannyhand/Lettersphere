@@ -411,10 +411,12 @@ ess
 eta
 etc
 eve
+evo
 evs
 ewe
 eww
 exe
+exo
 ext
 eye
 eze
@@ -436,6 +438,7 @@ fay
 fed
 fee
 feh
+fel
 fem
 fen
 feu
@@ -514,6 +517,7 @@ gib
 gid
 gif
 gig
+gil
 gim
 gin
 gip
@@ -823,6 +827,7 @@ lxd
 lye
 maa
 mad
+mag
 mah
 maj
 mal
@@ -893,6 +898,7 @@ mut
 mux
 muy
 mwa
+myr
 nab
 nad
 naf
@@ -1010,6 +1016,7 @@ oms
 one
 ong
 oni
+ood
 oof
 ooh
 ook
@@ -1026,6 +1033,7 @@ orb
 orc
 ore
 orf
+org
 ork
 orl
 ort
@@ -1202,6 +1210,7 @@ roc
 rod
 roe
 rok
+rom
 rot
 rov
 row
@@ -1441,6 +1450,7 @@ urn
 uro
 urp
 urs
+uru
 use
 uta
 ute
