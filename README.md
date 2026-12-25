@@ -234,9 +234,9 @@ players), Night Red, Castle, Treasure (both like an old computer game) and Neon.
 three more Neons, Newspaper, Blueprint, Prism and Winter Lights. New players
 start on Midnight. A locked theme can be tried before it's unlocked.
 
-**Special tokens** (`js/unlocks.js`): **89** in all, one for completing each of
-these numbers of levels (`TOKEN_LEVELS`): 3, 5, 10, 15, 20, then every 10 up to
-100, then 120, 140, 170 and 200, and from there 30, 60 and 90 past each hundred
+**Special tokens** (`js/unlocks.js`): **93** in all, one for completing each of
+these numbers of levels (`TOKEN_LEVELS`): 3, then every 5 up to 50, every 10 up
+to 100 and every 20 up to 200, and from there 30, 60 and 90 past each hundred
 and each hundred itself, up to 2000. A token theme costs 1. **Refund all
 tokens** gives everything back to spend again. Tokens and what they bought are
 kept through Reset and are in backups.
@@ -258,7 +258,7 @@ kept through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-46 themes + 18 for the perks = **64 tokens**, so earning all 89 leaves 25 spare
+46 themes + 18 for the perks = **64 tokens**, so earning all 93 leaves 29 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
