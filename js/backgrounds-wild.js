@@ -215,9 +215,11 @@ function campfire(r) {
     art += `<path d="${d}" style="fill:#0a1a22"/>`;
   }
   // the lake: the mountains upside down in it, and the moon broken into glints
+  // (cut to the lake by a group outside the one that's turned over: on the same
+  // one the cut would turn over too, and darken the sky above the water)
   art +=
     `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(bank - hz + 2)}" style="fill:url(#bw-lake)"/>` +
-    `<g clip-path="url(#bw-lakeclip)" transform="translate(0 ${fx(hz * 2)}) scale(1 -1)" style="opacity:.3"><path d="${far}" style="fill:#0a1e2a"/><path d="${near}" style="fill:#081822"/></g>`;
+    `<g clip-path="url(#bw-lakeclip)"><g transform="translate(0 ${fx(hz * 2)}) scale(1 -1)" style="opacity:.3"><path d="${far}" style="fill:#0a1e2a"/><path d="${near}" style="fill:#081822"/></g></g>`;
   for (let i = 0; i < 22; i++) {
     const t = r();
     const y = hz + (bank - hz) * (0.08 + t * 0.86);
