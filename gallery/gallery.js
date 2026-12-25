@@ -22,7 +22,7 @@ import { tr, language, loadLanguage, pickLanguage } from '../js/i18n.js';
 import { Motion } from '../js/motion.js';
 
 /** The themes that are in the Gallery so far. */
-const READY = ['daylight', 'mint', 'coral', 'blossom', 'glacier', 'sunflower'];
+const READY = ['daylight', 'mint', 'coral', 'blossom', 'glacier', 'sunflower', 'meadow'];
 
 const main = document.getElementById('gallery');
 const CHEVRON = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>';

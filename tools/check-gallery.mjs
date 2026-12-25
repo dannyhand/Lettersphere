@@ -120,7 +120,7 @@ async function checkTheme(id) {
   const ids = new Set(
     [...js.matchAll(/ id="([\w-]+)"|#([\w-]+)|\b(?:lin|rad)\(\s*'([\w-]+)'/g)].flatMap((m) => m.slice(1))
   );
-  for (const [, name] of js.matchAll(new RegExp(`['"\` .](${id}-[a-z-]*[a-z])\\b`, 'g')))
+  for (const [, name] of js.matchAll(new RegExp(`['"\` .](${id}-[a-z-]*[a-z])\\b(?!\\$\\{)`, 'g')))
     if (!styled.has(name) && !ids.has(name))
       bad(id, `${id}.js names the class "${name}", which isn't in ${id}.css`);
 

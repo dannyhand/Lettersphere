@@ -1,0 +1,245 @@
+/*! Meadow, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for meadow.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.meadow {
+  position: relative;
+}
+.meadow-scene,
+.meadow-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.meadow-scene {
+  background: #eaf6ff;
+}
+.meadow > * {
+  position: absolute;
+}
+.meadow svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.meadow-shape {
+  will-change: transform;
+}
+
+.meadow-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.meadow-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.meadow-float {
+  animation: meadow-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes meadow-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.meadow-glow {
+  inset: 0;
+}
+
+.meadow-cloud {
+  left: 0;
+  will-change: transform;
+  animation: meadow-cloud var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes meadow-cloud {
+  from {
+    transform: translateX(-70cqmin);
+  }
+  to {
+    transform: translateX(calc(100cqw + 5cqmin));
+  }
+}
+
+.meadow-cloud > svg,
+.meadow-blades > svg,
+.meadow-flap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* grass and reeds swing from the ground */
+.meadow-blades {
+  bottom: -1px;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: meadow-blades var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes meadow-blades {
+  from {
+    transform: skewX(-5deg);
+  }
+  to {
+    transform: skewX(5deg);
+  }
+}
+
+.meadow-flap {
+  width: 100%;
+  height: 100%;
+  animation: meadow-flap var(--sd) ease-in-out infinite alternate;
+}
+@keyframes meadow-flap {
+  to {
+    transform: scaleX(0.25);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.meadow-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: meadow-win 4s ease-in-out both;
+}
+@keyframes meadow-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.meadow-win > * {
+  position: absolute;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.meadow-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.meadow-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.meadow-tumble {
+  animation: meadow-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes meadow-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* ======================= win effects (EXTRA_WINS) ======================= */
+.meadow-bloom > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Blossom: petals blown across, flowers bursting open */
+.meadow-gust {
+  left: -8cqw;
+  opacity: 0;
+  animation: meadow-gust var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes meadow-gust {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(118cqw, var(--dy));
+    opacity: 0;
+  }
+}
+
+.meadow-bloom {
+  opacity: 0;
+  animation: meadow-bloom 2s ease-out var(--t) both;
+}
+@keyframes meadow-bloom {
+  0% {
+    transform: scale(0) rotate(-50deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1) rotate(0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.15) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a flower swaying where it is */
+.meadow-rock {
+  will-change: transform;
+  animation: meadow-rock 4s ease-in-out infinite alternate;
+}
+.meadow-rock > svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes meadow-rock {
+  from {
+    transform: rotate(calc(var(--turn, 9deg) * -1));
+  }
+  to {
+    transform: rotate(var(--turn, 9deg));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .meadow * {
+    animation: none !important;
+  }
+  .meadow .meadow-cloud {
+    transform: translateX(calc(var(--rs) * 100cqw - 30cqmin));
+  }
+}
+.reduce-motion .meadow * {
+  animation: none !important;
+}
+.reduce-motion .meadow .meadow-cloud {
+  transform: translateX(calc(var(--rs) * 100cqw - 30cqmin));
+}

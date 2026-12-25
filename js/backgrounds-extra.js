@@ -317,7 +317,8 @@ function flatCloud(r) {
   const shape = (dx, dy, k) =>
     puffs.map(([x, y, rad]) => `<circle cx="${fx(x + dx)}" cy="${fx(y + dy)}" r="${fx(rad * k)}"/>`).join('');
   return (
-    `<svg viewBox="0 0 100 60"><defs><clipPath id="${id}"><rect width="100" height="51"/></clipPath></defs>` +
+    // (only the foot is cut off: the puffs may reach past the box's other sides)
+    `<svg viewBox="0 0 100 60"><defs><clipPath id="${id}"><rect x="-20" y="-20" width="140" height="71"/></clipPath></defs>` +
     `<g clip-path="url(#${id})"><g style="fill:#b7d2ee">${shape(0, 0, 1)}</g>` +
     `<g style="fill:#e3effb">${shape(-0.5, -3.5, 0.97)}</g>` +
     `<g style="fill:#ffffff">${shape(-1.5, -6, 0.86)}</g></g></svg>`
@@ -427,15 +428,56 @@ function meadowFlower(petal, middle = '#ffd84a') {
 }
 const MEADOW_PETALS = ['#ffffff', '#f7a8c8', '#ffe066', '#cdb0f5'];
 
-/** A butterfly (viewBox -10..10); the wings flap by squashing sideways. */
-function butterfly(c) {
+/** A butterfly (viewBox -10..10) with wings of colour c, darker at their edges (edge); they flap by squashing sideways. */
+function butterfly(c, edge) {
+  const upper = 'M0 -1C-3.4 -8.4 -9.6 -8.6 -9.3 -3.6C-9.1 0.4 -3.6 1.2 0 0Z';
+  const lower = 'M0 0C-3 0.6 -7.4 2.6 -6.2 6.2C-5 9 -1.4 5.4 0 1Z';
+  // (one side drawn, then again the other way round)
+  const side =
+    `<path d="${lower}" style="fill:${edge}"/><path d="M-0.6 0.9C-2.8 1.4 -6 3 -5.2 5.7C-4.3 7.6 -1.7 4.8 -0.6 1.8Z" style="fill:${c}"/>` +
+    `<path d="${upper}" style="fill:${edge}"/><path d="M-0.7 -1.3C-3.4 -7 -8.4 -7.3 -8.2 -3.6C-8 -0.6 -3.6 0.2 -0.7 -0.5Z" style="fill:${c}"/>` +
+    '<circle cx="-6.3" cy="-4.3" r="1" style="fill:#fff;fill-opacity:.75"/><circle cx="-4" cy="4.6" r=".8" style="fill:#fff;fill-opacity:.75"/>';
   return (
-    `<svg viewBox="-10 -10 20 20"><g style="fill:${c}">` +
-    '<path d="M0-1C-4-9-10-8-9-3-8 1-3 1 0 0ZM0-1C4-9 10-8 9-3 8 1 3 1 0 0Z"/>' +
-    '<path d="M0 0C-3 1-7 4-5 7-3 8-1 4 0 1ZM0 0C3 1 7 4 5 7 3 8 1 4 0 1Z" style="fill-opacity:.8"/></g>' +
-    '<path d="M0-3V5" style="stroke:#3a2a1a;stroke-width:1.2;stroke-linecap:round"/></svg>'
+    `<svg viewBox="-10 -10 20 20"><g>${side}</g><g transform="scale(-1 1)">${side}</g>` +
+    '<path d="M0 -2.8V4.4" style="stroke:#3a2a1a;stroke-width:1.3;stroke-linecap:round"/><path d="M0 -3.2Q-0.6 -5.6 -2.2 -6.6M0 -3.2Q0.6 -5.6 2.200 -6.6" style="stroke:#3a2a1a;stroke-width:.35;stroke-linecap:round"/></svg>'
   );
 }
+const BUTTERFLIES = [
+  ['#ffb02e', '#d9741a'],
+  ['#ffffff', '#b9c6e8'],
+  ['#f79ac8', '#cf5594'],
+];
+
+/** A tuft of grass standing on (x, y), about 5 * s tall. */
+const grassTuft = (x, y, s, colour) =>
+  `<path d="M${fx(x - 2 * s)} ${fx(y)}l${fx(1.5 * s)} ${fx(-4 * s)} ${fx(0.6 * s)} ${fx(3.4 * s)} ${fx(1.4 * s)} ${fx(-5 * s)} ${fx(0.6 * s)} ${fx(4.4 * s)} ${fx(1.6 * s)} ${fx(-3.6 * s)} ${fx(0.4 * s)} ${fx(4.4 * s)}Z" style="fill:${colour};fill-opacity:.7"/>`;
+
+/** A little flower in the grass with its middle at (x, y), about 3.5 * s across: five petals, or only a dot when it's far off. */
+function smallFlower(x, y, s, colour) {
+  if (s < 1.8) return `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s)}" style="fill:${colour}"/>`;
+  let g = '';
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2;
+    g += `<circle cx="${fx(x + Math.cos(a) * s)}" cy="${fx(y + Math.sin(a) * s * 0.8)}" r="${fx(s * 0.75)}" style="fill:${colour}"/>`;
+  }
+  return `${g}<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * 0.6)}" style="fill:#ffcf3a"/>`;
+}
+
+/** `n` blades of tall grass growing up from the foot of a box `gw` by `gh` px. */
+function tallGrass(r, gw, gh, n) {
+  let blades = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * gw;
+    const bh = gh * between(r, 0.35, 1);
+    const lean = between(r, -gh * 0.12, gh * 0.12);
+    blades += `<path d="M${fx(x - 3)} ${fx(gh)}Q${fx(x + lean * 0.4 - 1.2)} ${fx(gh - bh * 0.5)} ${fx(x + lean)} ${fx(gh - bh)}Q${fx(x + lean * 0.4 + 2)} ${fx(gh - bh * 0.5)} ${fx(x + 3)} ${fx(gh)}Z" style="fill:${r() < 0.5 ? '#4f9a35' : '#7cc24a'}"/>`;
+  }
+  return blades;
+}
+
+/** What the near meadow is painted with, lighter further off. */
+const MEADOW_GREEN =
+  '<linearGradient id="bx-meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e061"/><stop offset="1" stop-color="#6fb543"/></linearGradient>';
 
 /** Rain as a tile that glides down (a bg-pan layer); `id` must be unique. */
 function rainTile(r, id, w, hgt, n, op, len) {
@@ -1316,7 +1358,7 @@ export const EXTRA_DESIGNS = {
       const y = horizon + M * 0.02 + t * (H - horizon);
       const x = r() * W;
       const s = (0.5 + t * 2.4) * (M / 400);
-      tufts += `<path d="M${fx(x - 2 * s)} ${fx(y)}l${fx(1.5 * s)} ${fx(-4 * s)} ${fx(0.6 * s)} ${fx(3.4 * s)} ${fx(1.4 * s)} ${fx(-5 * s)} ${fx(0.6 * s)} ${fx(4.4 * s)} ${fx(1.6 * s)} ${fx(-3.6 * s)} ${fx(0.4 * s)} ${fx(4.4 * s)}Z" style="fill:${r() < 0.5 ? '#5d9e36' : '#c9ec78'};fill-opacity:.7"/>`;
+      tufts += grassTuft(x, y, s, r() < 0.5 ? '#5d9e36' : '#c9ec78');
     }
     for (let i = 0; i < (W * H) / 1500; i++) {
       const t = Math.pow(r(), 0.6);
@@ -1324,17 +1366,10 @@ export const EXTRA_DESIGNS = {
       const x = r() * W;
       const s = (0.6 + t * 2.6) * (M / 400);
       const c = MEADOW_PETALS[Math.floor(r() * MEADOW_PETALS.length)];
-      if (s < 1.8) flowers += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s)}" style="fill:${c}"/>`;
-      else {
-        for (let k = 0; k < 5; k++) {
-          const a = (k / 5) * Math.PI * 2;
-          flowers += `<circle cx="${fx(x + Math.cos(a) * s)}" cy="${fx(y + Math.sin(a) * s * 0.8)}" r="${fx(s * 0.75)}" style="fill:${c}"/>`;
-        }
-        flowers += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * 0.6)}" style="fill:#ffcf3a"/>`;
-      }
+      flowers += smallFlower(x, y, s, c);
     }
     h += screen(
-      `<defs><linearGradient id="bx-meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e061"/><stop offset="1" stop-color="#6fb543"/></linearGradient></defs>` +
+      `<defs>${MEADOW_GREEN}</defs>` +
         `<path d="${far}" style="fill:#94c9a6"/>` +
         `<path d="${mid}" style="fill:#8acb58"/>` +
         `<path d="${near}" style="fill:url(#bx-meadow)"/>` +
@@ -1345,13 +1380,6 @@ export const EXTRA_DESIGNS = {
     for (let g = 0; g < 5; g++) {
       const gw = W * 0.32;
       const gh = M * 0.2;
-      let blades = '';
-      for (let i = 0; i < 26; i++) {
-        const x = r() * gw;
-        const bh = gh * between(r, 0.35, 1);
-        const lean = between(r, -gh * 0.12, gh * 0.12);
-        blades += `<path d="M${fx(x - 3)} ${fx(gh)}Q${fx(x + lean * 0.4)} ${fx(gh - bh * 0.5)} ${fx(x + lean)} ${fx(gh - bh)}Q${fx(x + 1)} ${fx(gh - bh * 0.5)} ${fx(x + 3)} ${fx(gh)}Z" style="fill:${r() < 0.5 ? '#4f9a35' : '#7cc24a'}"/>`;
-      }
       h += el(
         'bx-blades',
         {
@@ -1361,11 +1389,11 @@ export const EXTRA_DESIGNS = {
           '--d': `${fx(between(r, 3.5, 5))}s`,
           '--delay': `${fx(-g * 0.6)}s`,
         },
-        `<svg width="100%" height="100%">${blades}</svg>`
+        `<svg width="100%" height="100%">${tallGrass(r, gw, gh, 26)}</svg>`
       );
     }
     // butterflies wandering about
-    ['#ffb02e', '#ffffff', '#f48fc0'].forEach((c, i) => {
+    BUTTERFLIES.forEach((colours) => {
       h += el(
         'bg-shape bg-float',
         {
@@ -1377,7 +1405,7 @@ export const EXTRA_DESIGNS = {
           '--dy': `${fx(between(r, -14, 4))}vmin`,
           ...timing(r, 7, 11),
         },
-        el('bx-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterfly(c))
+        el('bx-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterfly(...colours))
       );
     });
     return h;
