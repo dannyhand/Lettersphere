@@ -35,6 +35,7 @@ const READY = [
   'notebook',
   'lavender',
   'dunes',
+  'citrus',
 ];
 
 const main = document.getElementById('gallery');

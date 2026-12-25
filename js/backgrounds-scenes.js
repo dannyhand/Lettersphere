@@ -924,15 +924,62 @@ function citrusSlice(r, kind) {
   );
 }
 
-/** A mint leaf in a 24 x 48 box (centre 0 0). */
-const MINT =
-  '<svg viewBox="-12 -24 24 48"><path d="M0-23C10-13 11 7 0 23C-11 7-10-13 0-23Z" style="fill:#63b04b"/>' +
-  '<path d="M0-23C10-13 11 7 0 23Z" style="fill:#4f9c3b"/>' +
-  '<path d="M0-21V22M0-11 5.5-15.5M0-3 7-8.5M0 5.5 6.5 0M0 13 4.5 9M0-11-5.5-15.5M0-3-7-8.5M0 5.5-6.5 0M0 13-4.5 9" style="fill:none;stroke:#e9f7cf;stroke-opacity:.7;stroke-width:.8;stroke-linecap:round"/></svg>';
+/** A mint leaf in a 24 x 48 box (centre 0 0), with teeth along its edges and one half in the shade. */
+const MINT = (() => {
+  const teeth = 8;
+  /** Half the leaf's width at t of the way down it (0 to 1). */
+  const wide = (t) => 10.4 * Math.sin(Math.PI * Math.pow(t, 0.8));
+  // one edge, from the tip to the stalk: each tooth steps out, pointing at the tip, then the edge curves back in
+  let edge = '';
+  let veins = '';
+  for (let i = 0; i < teeth; i++) {
+    const [a, b] = [i / teeth, (i + 1) / teeth];
+    const [ya, yb] = [a, b].map((t) => -22 + t * 41);
+    if (i) edge += `L${fx(wide(a) + 1.1)} ${fx(ya - 0.9)}`;
+    edge += `Q${fx(wide((a + b) / 2) + 1.5)} ${fx((ya + yb) / 2 + 0.4)} ${fx(Math.max(0.5, wide(b) - 0.4))} ${fx(yb)}`;
+    if (i > 0 && i < teeth - 1)
+      veins += `M0 ${fx(yb + 2.4)}Q${fx(wide(b) * 0.4)} ${fx(yb + 0.6)} ${fx(wide(b) * 0.76)} ${fx(yb - 2.4)}`;
+  }
+  const half = `<path d="M0-23L.4-22${edge}L0 19.5Z"/>`;
+  return (
+    '<svg viewBox="-12 -24 24 48"><path d="M0 18Q.4 21.5-.8 23.6" style="fill:none;stroke:#5f9a46;stroke-width:1.5;stroke-linecap:round"/>' +
+    `<g transform="scale(-1 1)" style="fill:#6bb853">${half}</g><g style="fill:#4f9c3b">${half}</g>` +
+    `<g style="fill:none;stroke:#e9f7cf;stroke-opacity:.7;stroke-width:.7;stroke-linecap:round"><path d="M0-21V19"/><path d="${veins}"/><path d="${veins}" transform="scale(-1 1)"/></g></svg>`
+  );
+})();
 
 /** A four-pointed glint of light. */
 const GLINT =
   '<svg viewBox="-10 -10 20 20"><path d="M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z" style="fill:#fff;stroke:#f3cf5b;stroke-opacity:.55;stroke-width:.6"/></svg>';
+
+/**
+ * The surface of the drink along the top, `sh` px deep: a rocking line with
+ * the bubbles that have gathered under it. Two screens (W) wide and the same in
+ * each, so sliding it one screen to the side brings it back to where it began.
+ */
+function drinkSurface(r, W, sh) {
+  const y0 = sh * 0.55;
+  let line = '';
+  for (let i = 0; i < 8; i++) line += `q${fx(W / 8)} ${fx(i % 2 ? -sh * 0.3 : sh * 0.3)} ${fx(W / 4)} 0`;
+  let foam = '';
+  for (let i = 0; i < Math.round((W * 2.5) / sh); i++) {
+    const rad = sh * between(r, 0.053, 0.16);
+    const x = r() * W;
+    const y = sh * between(r, 0.66, 0.94);
+    // (the same bubbles in both halves)
+    for (const off of [0, W]) {
+      foam += `<circle cx="${fx(x + off)}" cy="${fx(y)}" r="${fx(rad)}" style="fill:#fff;fill-opacity:.55;stroke:#e6c452;stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, sh * 0.02))}"/>`;
+    }
+  }
+  return el(
+    'bn-surface',
+    { height: `${fx(sh)}px`, '--d': '26s' },
+    `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh)}" preserveAspectRatio="none">` +
+      `<path d="M0 0V${fx(y0)}${line}V0Z" style="fill:#fffef6"/>` +
+      `<path d="M0 ${fx(y0)}${line}" style="fill:none;stroke:#f0d66c;stroke-opacity:.75;stroke-width:${fx(Math.max(1, sh * 0.053))}"/>` +
+      `${foam}</svg>`
+  );
+}
 
 /**
  * Citrus: inside a glass of something cold and fizzy: slices of orange,
@@ -959,9 +1006,9 @@ function citrus(r) {
   // crossword and the wheel; a wide screen has room for more.
   const slices = [
     [0.04, 0.07, 0.54, 'orange'],
-    [0.97, 0.22, 0.36, 'lime'],
-    [0.03, 0.47, 0.3, 'lemon'],
-    [0.99, 0.56, 0.44, 'grapefruit'],
+    [0.97, wide ? 0.16 : 0.22, 0.36, 'lime'],
+    [0.03, wide ? 0.5 : 0.47, 0.3, 'lemon'],
+    [0.99, wide ? 0.62 : 0.56, 0.44, 'grapefruit'],
     [0.1, 0.93, 0.46, 'blood'],
     [0.82, 0.97, 0.36, 'lemon'],
     [wide ? 0.5 : 0.58, 0.035, 0.26, 'lemon', 'half'],
@@ -1058,33 +1105,7 @@ function citrus(r) {
       GLINT
     );
   }
-  // The surface of the drink along the top: a rocking line with the bubbles
-  // that have gathered under it. Two screens wide and the same in each, so
-  // sliding it one screen to the side brings it back to where it began.
-  {
-    const sh = M * 0.075;
-    const y0 = sh * 0.55;
-    let line = '';
-    for (let i = 0; i < 8; i++) line += `q${fx(W / 8)} ${fx(i % 2 ? -sh * 0.3 : sh * 0.3)} ${fx(W / 4)} 0`;
-    // (the same bubbles in both halves)
-    let foam = '';
-    for (let i = 0; i < Math.round(W / (M * 0.03)); i++) {
-      const rad = M * between(r, 0.004, 0.012);
-      const x = r() * W;
-      const y = sh * between(r, 0.66, 0.94);
-      for (const off of [0, W]) {
-        foam += `<circle cx="${fx(x + off)}" cy="${fx(y)}" r="${fx(rad)}" style="fill:#fff;fill-opacity:.55;stroke:#e6c452;stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, M * 0.0015))}"/>`;
-      }
-    }
-    h += el(
-      'bn-surface',
-      { height: `${fx(sh)}px`, '--d': '26s' },
-      `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh)}" preserveAspectRatio="none">` +
-        `<path d="M0 0V${fx(y0)}${line}V0Z" style="fill:#fffef6"/>` +
-        `<path d="M0 ${fx(y0)}${line}" style="fill:none;stroke:#f0d66c;stroke-opacity:.75;stroke-width:${fx(Math.max(1, M * 0.004))}"/>` +
-        `${foam}</svg>`
-    );
-  }
+  h += drinkSurface(r, W, M * 0.075);
   return h;
 }
 
