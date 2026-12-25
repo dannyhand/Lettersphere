@@ -64,9 +64,13 @@
         place-items: center;
         font-weight: 800;
       }
+      /* (every range is one block here, as tall as its tiles: in the game, blocks
+         have a set height, and what doesn't fit in it isn't drawn) */
       .sol .level-grid {
         grid-template-columns: repeat(8, 1fr);
         gap: 6px;
+        height: auto;
+        content-visibility: visible;
       }
       .sol .lvl-tile .num {
         font-size: 14px;
