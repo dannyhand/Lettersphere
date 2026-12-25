@@ -211,7 +211,8 @@ runs these steps in order:
    `data/definitions/` and the generated lists, and updates the manifest. For
    words that others only point to ("deserting" is a form of "desert"), it also
    keeps the meaning of the right kind, under "desert verb": the game shows it
-   under theirs.
+   under theirs. An everyday form comes before a word's other meanings:
+   "tables" is first "plural of table", then backgammon.
 4. `filter.py` runs again, now leaving out the words those lists name.
 
 After rebuilding, run `check-levels.mjs`: a level whose answer has left the

@@ -76,6 +76,7 @@ TITLES = {}  # proper word -> the Wiktionary page its meanings are from (data/de
 ADDED = read_added()
 keep_out = read_words('dictionary-remove.txt')
 
+always_plural = set()  # the meanings (as in cands) of words like "jeans"
 cands = collections.defaultdict(list)  # word -> [(rank tuple, item)]
 # The same for words too short or too long for the game: "went" is the past of "go",
 # and the pop-up shows what "go" means too.
@@ -135,7 +136,12 @@ for line in gunzip.stdout:
             usage = 'bonus'
         else:
             usage = None
-        (cands if w in words else outside)[w].append((rank, f'{pos}|{short(g)}', is_form, is_sexual_text(g), target, technical, usage, synonym))
+        # (last: is it an ordinary meaning, not slang, dated or the like?)
+        c = (rank, f'{pos}|{short(g)}', is_form, is_sexual_text(g), target, technical, usage, synonym,
+             not tags & SOFT_TAGS)
+        (cands if w in words else outside)[w].append(c)
+        if tags & {'plural-only', 'plural-normally', 'in-plural'}:
+            always_plural.add(c)
 
 # ---- sex/sexuality filter (rules in sexual_filter.py) ----
 # 1. words whose own meanings are mostly sexual
@@ -244,6 +250,32 @@ open(os.path.join(HERE, 'bonus-only.txt'), 'w').write(
     + '\n'.join(bonus_only) + '\n')
 print(len(bonus_only), 'bonus-only words (tools/bonus-only.txt)', file=sys.stderr)
 
+# An everyday form goes before another meaning of the word: "tables" is first of
+# all more than one table, then backgammon.
+INFLECTED = re.compile(r'(plural|past|participle|gerund|present|indicative|(comparative|superlative) (form|degree)) of ', re.I)
+
+
+def form_first(w, lst):
+    """The form to show first for a word that has meanings of its own too (lst: main meaning first), or None:
+    - when Wiktionary's page opens with it ("plural of table"), or
+    - when the word's own meaning is slang, dated and the like, or
+    - for the plural of a familiar noun ("tears"), unless the word is always plural in its own meaning ("jeans").
+    """
+    own, page = lst[0], page_order(lst)
+    forms = [c for c in page if c[2] and c[8] and INFLECTED.search(c[1])]
+    forms = [c for c in forms if c[4] not in keep_out and c[4] != w]
+    if own[2] or not forms:
+        return None
+    if forms[0] is page[0] or not own[8]:
+        return forms[0]
+    for c in forms:
+        base = c[4]
+        if (c[1].startswith('noun|plural of ') and base in FAMILIAR and w in (base + 's', base + 'es', base[:-1] + 'ies')
+                and cands.get(base) and cands[base][0][1].startswith(('noun|', 'verb|')) and own not in always_plural):
+            return c
+    return None
+
+
 defs = {}
 for w, lst in cands.items():
     if w in removed:
@@ -253,7 +285,13 @@ for w, lst in cands.items():
         continue
     limit = 2 if (w in COMMON and not lst[0][2]) else 1
     out = []
-    for _, item, is_form, _sx, _t, _tech, _use, _syn in lst:
+    form = form_first(w, lst)
+    if form:
+        # (without notes for Wiktionary's readers: "stick (archaic sticked)")
+        item = re.sub(r' \((?:[^()]*etymology|archaic|replacing)[^()]*\)\.?$', '', form[1])
+        out = [item] + ([lst[0][1]] if lst[0][8] else [])
+        limit = 0  # (that's all)
+    for _, item, is_form, *_ in lst if limit else []:
         if item not in out and (not out or not is_form):
             out.append(item)
         if len(out) >= limit:
@@ -288,18 +326,26 @@ CRUDE = re.compile(
 # Everyday words whose first meaning on Wiktionary isn't the one people know, in plain words of our own.
 PLAIN = {
     'add noun': 'The act of adding something, or a thing that is added.',
+    'back verb': 'To move backward, or to support someone or something.',
     'be verb': 'To exist, or to have a certain quality, state or place.',
+    'bear verb': 'To carry or hold something, to put up with it, or to give birth.',
     'concert noun': 'A show where music is played for an audience.',
     'do verb': 'To perform an action, or to carry out a task.',
+    'fine noun': 'Money that must be paid as a punishment.',
     'form verb': 'To make something, or to take shape.',
     'go verb': 'To move from one place to another.',
     'issue verb': 'To give out or publish something.',
+    'lead verb': 'To guide others, to be in charge of them, or to be in front.',
     'mess verb': 'To make something dirty or untidy, or to spoil it.',
     'plan verb': 'To decide in advance what to do.',
     'present verb': 'To show or give something to someone.',
     'prime noun': 'A prime number.',
+    'ring verb': 'To make the sound of a bell, or to phone someone.',
     'score verb': 'To win points in a game.',
+    'seal verb': 'To close something tightly.',
     'speed verb': 'To go fast.',
+    'stick verb': 'To be fixed to something, or to push something pointed into it.',
+    'tear noun': 'A drop of water from the eye; also, a rip in something.',
     'test verb': 'To check how well something works, or what someone knows.',
 }
 bases = {}
@@ -310,7 +356,8 @@ while queue:
     key = f'{base} {pos}'
     if not base or key in bases or base in keep_out or not re.fullmatch('[a-z]{2,}', base):
         continue
-    if any(item.startswith(pos + '|') for item in shards.get(base[:2], {}).get(base, [])):
+    same = [item for item in shards.get(base[:2], {}).get(base, []) if item.startswith(pos + '|')]
+    if any(not points_to(item.split('|', 1)[1]) for item in same):
         continue  # (its own meaning will do)
     if base in PROPER or (base in removed and base not in ADDED):
         continue
@@ -318,7 +365,7 @@ while queue:
            if c[1].startswith(pos + '|') and not c[3] and not form_is_sexual(c) and not CRUDE.search(c[1])]
     if key in PLAIN:
         bases[key] = [f'{pos}|{PLAIN[key]}']
-    elif lst:
+    elif lst and not (same and lst[0][2]):  # ("founding" is from the verb "found", not the past of "find")
         bases[key] = [lst[0][1]]
         queue.append(lst[0][1])  # (it may point to another word itself)
 for key, senses in bases.items():

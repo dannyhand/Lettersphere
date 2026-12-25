@@ -80,9 +80,11 @@ async function meaningBehind(to, pos) {
   if (page !== null && page !== to) return null;
   const all = (await Definitions.get(w)) || [];
   const same = all.filter((d) => d.pos === pos);
-  if (same.length) return same;
+  // ("found" itself is first the past of "find": "founding" needs its other meaning)
+  if (same.some((d) => !POINTS.test(d.text))) return same;
   const kept = await lookUp(w.slice(0, 2), `${w} ${pos}`);
-  return kept ? kept.map(split) : all.length ? all : null;
+  if (kept) return kept.map(split);
+  return same.length ? same : all.length ? all : null;
 }
 
 export const Definitions = {
@@ -112,10 +114,10 @@ export const Definitions = {
    * The words behind a word's definitions (from get()), when those only point
    * to them: for "dogs" ("plural of dog"), [{ word: 'dog', defs: [...] }]. If
    * that one points to another word too, it comes next, three steps at most.
+   * `seen`: the words shown already (it adds to them), so none comes twice.
    */
-  async behind(word, defs) {
+  async behind(defs, seen) {
     const out = [];
-    const seen = new Set([word.toLowerCase()]);
     let from = defs || [];
     for (let step = 0; step < 3 && from.length; step++) {
       const next = [];

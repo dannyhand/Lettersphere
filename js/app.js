@@ -929,16 +929,22 @@ async function showDefinitions(words, onOpen, onClose) {
         body.textContent = tr('def.none');
         return;
       }
-      body.append(...lines(defs));
-      for (const base of await Definitions.behind(word, defs)) {
-        const box = document.createElement('div');
-        box.className = 'def-base';
-        const name = document.createElement('h4');
-        name.textContent = base.word;
-        box.append(name, ...lines(base.defs));
-        body.appendChild(box);
-        // a word of the game's own can lead to one from Wiktionary ("psykers"): link to that page
-        if (more.hidden) linkTo(await Definitions.title(base.word));
+      const shown = lines(defs);
+      body.append(...shown);
+      const seen = new Set([word.toLowerCase()]);
+      for (const [i, line] of shown.entries()) {
+        let last = line; // each goes right under the definition that points to it
+        for (const base of await Definitions.behind([defs[i]], seen)) {
+          const box = document.createElement('div');
+          box.className = 'def-base';
+          const name = document.createElement('h4');
+          name.textContent = base.word;
+          box.append(name, ...lines(base.defs));
+          last.after(box);
+          last = box;
+          // a word of the game's own can lead to one from Wiktionary ("psykers"): link to that page
+          if (more.hidden) linkTo(await Definitions.title(base.word));
+        }
       }
     });
   }
