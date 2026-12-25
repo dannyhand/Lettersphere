@@ -1,0 +1,286 @@
+/*! Blossom, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for blossom.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.blossom {
+  position: relative;
+  /* the theme's colours */
+  --accent: #dc4b77;
+  --accent-2: #efa23a;
+}
+.blossom-scene,
+.blossom-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.blossom-scene {
+  background: #fdf0f3;
+}
+.blossom > * {
+  position: absolute;
+}
+.blossom svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.blossom-shape {
+  will-change: transform;
+}
+
+.blossom-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.blossom-float {
+  animation: blossom-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes blossom-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.blossom-sway,
+.blossom-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.blossom-sway > svg,
+.blossom-tumble > svg,
+.blossom-bough > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.blossom-fall {
+  top: 0;
+  will-change: transform;
+  animation: blossom-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes blossom-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.blossom-sway {
+  animation: blossom-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes blossom-sway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+.blossom-fall.blossom-sway {
+  animation:
+    blossom-fall var(--d) linear var(--delay, 0s) infinite,
+    blossom-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.blossom-fall.blossom-tumble {
+  animation:
+    blossom-fall var(--d) linear var(--delay, 0s) infinite,
+    blossom-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes blossom-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.blossom-tumble {
+  animation: blossom-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.blossom-bough {
+  left: -3cqmin;
+  top: -3cqmin;
+  width: min(92cqmin, 82cqw);
+  height: min(51cqmin, 45cqw);
+  transform-origin: 0 0;
+  will-change: transform;
+  animation: blossom-bough var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes blossom-bough {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+
+.blossom-bough-r {
+  left: auto;
+  right: -3cqmin;
+  top: 15cqh;
+  transform-origin: 100% 0;
+}
+
+.blossom-bough-r > svg {
+  transform: scaleX(-1); /* (it grows in from the other side) */
+}
+
+.blossom-sway > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.blossom-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: blossom-win 4s ease-in-out both;
+}
+@keyframes blossom-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.blossom-win > * {
+  position: absolute;
+}
+
+/* ======================= win effects (EXTRA_WINS) ======================= */
+.blossom-bloom > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Blossom: petals blown across, flowers bursting open */
+.blossom-gust {
+  left: -8cqw;
+  opacity: 0;
+  animation: blossom-gust var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes blossom-gust {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(118cqw, var(--dy));
+    opacity: 0;
+  }
+}
+
+.blossom-bloom {
+  opacity: 0;
+  animation: blossom-bloom 2s ease-out var(--t) both;
+}
+@keyframes blossom-bloom {
+  0% {
+    transform: scale(0) rotate(-50deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1) rotate(0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.15) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a bough, a flower or a bunch, swaying where it is */
+.blossom-rock,
+.blossom-turning {
+  will-change: transform;
+}
+.blossom-rock > svg,
+.blossom-turning > svg {
+  width: 100%;
+  height: 100%;
+}
+.blossom-rock {
+  animation: blossom-rock 6s ease-in-out infinite alternate;
+}
+@keyframes blossom-rock {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* one petal turning over */
+.blossom-turning {
+  animation: blossom-turning 5s ease-in-out infinite alternate;
+}
+@keyframes blossom-turning {
+  0% {
+    transform: rotate(-30deg) scaleX(1);
+  }
+  50% {
+    transform: rotate(20deg) scaleX(0.35);
+  }
+  100% {
+    transform: rotate(70deg) scaleX(1);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .blossom * {
+    animation: none !important;
+  }
+  .blossom .blossom-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+}
+.reduce-motion .blossom * {
+  animation: none !important;
+}
+.reduce-motion .blossom .blossom-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}

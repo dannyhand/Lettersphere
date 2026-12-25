@@ -115,9 +115,14 @@ async function checkTheme(id) {
   for (const name of styled) if (!own(name)) bad(id, `the class "${name}" doesn't start with "${id}-"`);
   for (const [, name] of css.matchAll(/@keyframes\s+([\w-]+)/g))
     if (!own(name)) bad(id, `the animation "${name}" doesn't start with "${id}-"`);
-  // (the win isn't drawn here, as that takes a browser: its class names are looked for in the code)
+  // (the win isn't drawn here, as that takes a browser: its class names are
+  // looked for in the code, where the ids of gradients and such look the same)
+  const ids = new Set(
+    [...js.matchAll(/ id="([\w-]+)"|#([\w-]+)|\b(?:lin|rad)\(\s*'([\w-]+)'/g)].flatMap((m) => m.slice(1))
+  );
   for (const [, name] of js.matchAll(new RegExp(`['"\` .](${id}-[a-z-]*[a-z])\\b`, 'g')))
-    if (!styled.has(name)) bad(id, `${id}.js names the class "${name}", which isn't in ${id}.css`);
+    if (!styled.has(name) && !ids.has(name))
+      bad(id, `${id}.js names the class "${name}", which isn't in ${id}.css`);
 
   // what it gives, and what that draws
   const art = await import(pathToFileURL(path.join(THEMES, `${id}.js`)).href);
