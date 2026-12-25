@@ -33,6 +33,10 @@
 // Shared helpers (el, tint, timing, rings, litWave...) are in js/bg-kit.js.
 // The app calls Background.render(theme) when the theme changes and
 // Background.celebrate(theme) when a level is won.
+//
+// The Gallery (gallery/, the website only) has a copy of its own of each theme
+// that's in it (gallery/themes/<id>.js and .css): a change to a design or a win
+// here belongs there too.
 
 import { seeded, fx, tint, el, timing } from './bg-kit.js';
 import { Motion } from './motion.js';

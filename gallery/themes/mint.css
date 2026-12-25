@@ -1,0 +1,189 @@
+/*! Mint, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for mint.js, which says how to use them. Only transform,
+   translate and opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.mint {
+  position: relative;
+}
+.mint-scene,
+.mint-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.mint div {
+  position: absolute;
+}
+.mint svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mint-air {
+  inset: 0;
+}
+
+/* a sprig rocking about its foot */
+.mint-rock {
+  will-change: transform;
+  animation: mint-rock var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes mint-rock {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* one leaf by itself, swaying where it is */
+.mint-sway {
+  will-change: transform;
+  animation: mint-sway var(--d) ease-in-out infinite alternate;
+}
+@keyframes mint-sway {
+  from {
+    transform: translateX(calc(var(--dx) * -1)) rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: translateX(var(--dx)) rotate(var(--turn));
+  }
+}
+
+/* a leaf drifting down: it falls with "translate" and sways with "transform",
+   two properties, so each can go at its own pace on one element */
+.mint-fall {
+  will-change: transform;
+  translate: 0 var(--from);
+}
+.mint-swing {
+  animation:
+    mint-fall var(--d) linear var(--delay) infinite,
+    mint-swing var(--sd) ease-in-out var(--sdelay) infinite alternate;
+}
+.mint-flip {
+  animation:
+    mint-fall var(--d) linear var(--delay) infinite,
+    mint-flip var(--sd) ease-in-out var(--sdelay) infinite alternate;
+}
+@keyframes mint-fall {
+  from {
+    translate: 0 var(--from);
+  }
+  to {
+    translate: 0 var(--to);
+  }
+}
+@keyframes mint-swing {
+  from {
+    transform: translateX(calc(var(--sway) * -1)) rotate(var(--a));
+  }
+  to {
+    transform: translateX(var(--sway)) rotate(var(--b));
+  }
+}
+/* (some turn over as they swing: squashed sideways on the way) */
+@keyframes mint-flip {
+  0% {
+    transform: translateX(calc(var(--sway) * -1)) rotate(var(--a)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--a) + var(--b)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sway)) rotate(var(--b)) scaleX(1);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.mint-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: mint-win 4s ease-in-out both;
+}
+@keyframes mint-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+/* a leaf tossed up, tumbling, and coming down again */
+.mint-toss {
+  will-change: transform, opacity;
+  animation: mint-toss var(--d) linear var(--t) both;
+}
+@keyframes mint-toss {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate(calc(var(--dx) * 0.7), var(--up)) rotate(calc(var(--spin) * 0.55)) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--up) * 0.3)) rotate(var(--spin)) scale(1);
+    opacity: 0;
+  }
+}
+/* a puff of dew opening out (its drops are on a sheet inside it) */
+.mint-puff {
+  will-change: transform, opacity;
+  animation: mint-puff var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+.mint-puff > i {
+  position: absolute;
+  inset: 0;
+}
+@keyframes mint-puff {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  20%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still, the leaves
+   somewhere on their way down (.reduce-motion on <html> does the same:
+   Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .mint * {
+    animation: none !important;
+  }
+  .mint-fall {
+    translate: 0 calc(var(--from) + (var(--to) - var(--from)) * var(--rest));
+  }
+}
+.reduce-motion .mint * {
+  animation: none !important;
+}
+.reduce-motion .mint-fall {
+  translate: 0 calc(var(--from) + (var(--to) - var(--from)) * var(--rest));
+}

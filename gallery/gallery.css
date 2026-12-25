@@ -1,0 +1,335 @@
+/* The Gallery page (gallery/index.html, drawn by gallery.js). It builds on
+   css/style.css: the colours are the theme's own variables (--bg, --surface,
+   --text...), and the title bar and the back button are the game's.
+   Class names start with g-. (The themes' own art has its own styles, in
+   themes/, which use nothing from here.) */
+
+body {
+  height: auto;
+  min-height: 100%;
+}
+#gallery a {
+  color: inherit;
+  text-decoration: none;
+}
+#gallery a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- the first page: pick a theme ---------- */
+/* (light from above, as on a gallery's wall) */
+body:has(.g-home) {
+  background: radial-gradient(
+      150% 420px at 50% -60px,
+      color-mix(in srgb, var(--accent) 24%, var(--bg)),
+      transparent
+    )
+    var(--bg) no-repeat;
+}
+.g-top,
+.g-home {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.g-top {
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+.g-top h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+}
+.g-home {
+  padding: 6px max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+.g-intro {
+  margin: 0 0 18px;
+  text-align: center;
+  color: var(--muted);
+}
+.g-problem {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: center;
+  font-weight: 700;
+}
+.g-problem:empty {
+  display: none;
+}
+.g-home .label {
+  margin: 0 0 10px;
+}
+.g-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(50% - 8px, 230px), 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+/* a theme: a picture of it, and its name, in its own colours */
+.g-theme {
+  container-type: inline-size; /* (for the name's size below) */
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(var(--shadow-color), 0.22);
+  transition: transform 0.18s ease;
+}
+.g-theme img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.g-theme span {
+  padding: 11px 6px 13px;
+  font-size: min(16px, 11.5cqi); /* (so "Constellations" fits a small card) */
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+}
+.g-theme.g-loading {
+  animation: g-loading 0.7s ease-in-out infinite alternate;
+}
+@keyframes g-loading {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- a theme: its whole background, then the things in it ---------- */
+/* the way back is the only thing on the background; the bar gets a colour, and
+   the theme's name, once the things have slid up under it */
+.g-bar {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px
+    max(10px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+.g-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--surface-2);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.g-bar h1 {
+  margin: 0;
+  font-size: clamp(16px, 6vw, 20px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: break-word;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.g-bar.g-solid::before,
+.g-bar.g-solid h1 {
+  opacity: 1;
+}
+.g-back {
+  justify-self: start;
+  padding: 0 15px 0 7px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: 0 1px 5px rgba(var(--shadow-color), 0.2);
+  pointer-events: auto;
+}
+.g-back span {
+  display: inline;
+}
+/* (it stays where it is while the things slide up over it; the tops of the
+   first ones show at the bottom of the window) */
+.g-scene {
+  --peek: 60px;
+  position: sticky;
+  top: 0;
+  height: calc(100vh - var(--peek)); /* (browsers without svh) */
+  height: calc(100svh - var(--peek));
+  overflow: hidden;
+  cursor: pointer; /* (a tap plays its win) */
+}
+.g-scene:focus-visible {
+  outline: 4px solid var(--accent);
+  outline-offset: -4px;
+}
+.g-sheet {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 16px max(14px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  border-radius: 26px 26px 0 0;
+  background: var(--bg);
+  box-shadow: 0 -4px 22px rgba(var(--shadow-color), 0.16);
+}
+.g-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr)); /* (setColumns in gallery.js) */
+  grid-auto-flow: dense; /* (a small one fills the hole a wide one leaves) */
+  gap: 12px;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.g-wide {
+  grid-column: span 2;
+}
+.g-grid a {
+  scroll-margin: 76px 0 14px; /* (come back to, it's clear of the bar) */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(var(--shadow-color), 0.16);
+  transition: transform 0.18s ease;
+}
+.g-art {
+  position: relative;
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.g-wide .g-art {
+  aspect-ratio: 2.07;
+}
+.g-name {
+  padding: 8px 8px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.g-use {
+  max-width: 1160px;
+  margin: 26px auto 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: center;
+}
+#gallery .g-use a {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .g-theme:hover,
+  .g-grid a:hover {
+    transform: translateY(-3px);
+  }
+}
+.g-theme:active,
+.g-grid a:active {
+  transform: scale(0.98);
+}
+
+/* ---------- one thing, filling the window ---------- */
+html:has(.g-look) {
+  overflow: hidden;
+}
+.g-look {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none; /* (a swipe goes to the next thing) */
+}
+.g-one {
+  position: absolute;
+  inset: 62px 12px 84px;
+  display: grid;
+  place-items: center;
+}
+.g-one.g-edges {
+  inset: 0;
+}
+.g-caption {
+  position: absolute;
+  inset: auto 10px max(18px, env(safe-area-inset-bottom));
+  width: fit-content;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  box-shadow: 0 1px 6px rgba(var(--shadow-color), 0.22);
+}
+.g-caption h1 {
+  min-width: min(9.5em, 40vw); /* (so the arrows hardly move from one thing to the next) */
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+.g-caption .icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+}
+/* (a phone on its side: the name goes up beside the way back, to leave the height for the thing) */
+@media (max-height: 480px) and (min-width: 640px) {
+  .g-one {
+    inset: 68px 12px 10px;
+  }
+  .g-caption {
+    inset: max(6px, env(safe-area-inset-top)) 10px auto;
+  }
+}
+
+/* ---------- what's out of sight stops moving ---------- */
+.g-asleep *,
+.g-behind > :not(.g-look) * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- from page to page: the picture that was tapped grows into the page ---------- */
+.g-twin {
+  view-transition-name: g-twin;
+}
+/* (the bar and the thing's name stay above that picture on its way) */
+.g-bar {
+  view-transition-name: g-bar;
+}
+.g-behind > .g-bar {
+  view-transition-name: none;
+}
+.g-caption {
+  view-transition-name: g-caption;
+}
+::view-transition-group(*) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+::view-transition-old(g-twin),
+::view-transition-new(g-twin) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip; /* (or what doesn't fit is drawn outside it) */
+}

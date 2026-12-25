@@ -63,14 +63,15 @@ function mintLeaf(L, [light, dark, vein]) {
     }
     return d;
   };
-  let veins = `M0 0Q${fx(L * 0.02)} ${fx(-L * 0.5)} 0 ${fx(-L * 0.95)}`;
+  let veins = `M0 0Q${fx(L * 0.008)} ${fx(-L * 0.5)} 0 ${fx(-L * 0.9)}`;
   for (let i = 1; i < 6; i++) {
     const t = i / 6.6;
     for (const side of [-1, 1])
-      veins += `M0 ${fx(-L * t)}Q${fx(side * wide(t) * 0.5)} ${fx(-L * (t + 0.02))} ${fx(side * wide(t + 0.1) * 0.8)} ${fx(-L * (t + 0.13))}`;
+      veins += `M0 ${fx(-L * t)}Q${fx(side * wide(t) * 0.5)} ${fx(-L * (t + 0.02))} ${fx(side * wide(t + 0.13) * 0.8)} ${fx(-L * (t + 0.13))}`;
   }
   return (
-    `<path d="M0 0${edge(-1)}L0 0Z" style="fill:${light}"/><path d="M0 0${edge(1)}L0 0Z" style="fill:${dark}"/>` +
+    // (the light half goes a little way under the dark one, so nothing shows through between them)
+    `<path d="M0 0${edge(-1)}L${fx(L * 0.02)} ${fx(-L * 0.93)}V${fx(-L * 0.05)}Z" style="fill:${light}"/><path d="M0 0${edge(1)}Z" style="fill:${dark}"/>` +
     `<path d="${veins}" style="fill:none;stroke:${vein};stroke-width:${fx(Math.max(0.7, L * 0.014))};stroke-linecap:round"/>`
   );
 }
@@ -267,13 +268,16 @@ function branchCoral(r, x, y, size, colour, spread = 34) {
     .join('');
 }
 
-/** A sea fan growing up from (0, 0), `size` tall: a round net of fine ribs on a short stalk. */
+/** A sea fan growing up from (0, 0), `size` tall: a net of fine ribs on a short stalk, with a lobe round the end of each. */
 function seaFan(r, size, face, rib) {
-  let ribs = '';
   const n = 11;
+  const angle = (i) => -78 + (156 * i) / (n - 1); // which way rib `i` goes
+  const reaches = []; // how long each is
+  let ribs = '';
   for (let i = 0; i < n; i++) {
-    const a = -78 + (156 * i) / (n - 1);
+    const a = angle(i);
     const reach = size * (0.86 + 0.14 * Math.cos((a * Math.PI) / 180)) * between(r, 0.92, 1);
+    reaches.push(reach);
     const [mx, my] = go(0, -size * 0.1, a * 0.72, reach * 0.55);
     const [ex, ey] = go(0, -size * 0.1, a, reach);
     ribs += `M0 ${fx(-size * 0.08)}Q${fx(mx)} ${fx(my)} ${fx(ex)} ${fx(ey)}`;
@@ -288,10 +292,18 @@ function seaFan(r, size, face, rib) {
     const [x1, y1] = go(0, -size * 0.1, 72, size * k);
     rings += `M${fx(x0)} ${fx(y0)}A${fx(size * k)} ${fx(size * k)} 0 0 1 ${fx(x1)} ${fx(y1)}`;
   }
-  const [ax, ay] = go(0, -size * 0.1, -80, size * 0.95);
-  const [bx, by] = go(0, -size * 0.1, 80, size * 0.95);
+  // the edge of the fan: a lobe round the end of each rib
+  let edge = 'M0 0';
+  for (let i = 0; i <= n; i++) {
+    const dip = Math.max(reaches[i - 1] ?? 0, reaches[i] ?? 0) * 0.97; // (how far out it is between two ribs)
+    const [x, y] = go(0, -size * 0.1, angle(i - 0.5), dip);
+    if (i) {
+      const [cx, cy] = go(0, -size * 0.1, angle(i - 1), reaches[i - 1] * 1.1);
+      edge += `Q${fx(cx)} ${fx(cy)} ${fx(x)} ${fx(y)}`;
+    } else edge += `L${fx(x)} ${fx(y)}`;
+  }
   return (
-    `<path d="M0 0L${fx(ax)} ${fx(ay)}A${fx(size * 0.97)} ${fx(size * 0.99)} 0 0 1 ${fx(bx)} ${fx(by)}Z" style="fill:${face}"/>` +
+    `<path d="${edge}Z" style="fill:${face}"/>` +
     `<path d="${rings}" style="fill:none;stroke:${rib};stroke-opacity:.45;stroke-width:${fx(Math.max(0.6, size * 0.008))}"/>` +
     `<path d="${ribs}" style="fill:none;stroke:${rib};stroke-width:${fx(Math.max(0.8, size * 0.016))};stroke-linecap:round"/>` +
     `<path d="M0 ${fx(size * 0.03)}V${fx(-size * 0.12)}" style="stroke:${rib};stroke-width:${fx(size * 0.05)};stroke-linecap:round"/>`
@@ -323,8 +335,8 @@ function brainCoral(x, y, size, fill, line) {
   let d = '';
   for (let i = 0; i < 4; i++) {
     const k = 0.2 + i * 0.2;
-    d += `M${fx(x - size * 0.48 * Math.sqrt(1 - (1 - k) ** 2 * 0.9))} ${fx(y - size * 0.5 * (1 - k))}`;
-    for (let j = 0; j < 5; j++)
+    d += `M${fx(x - size * (0.16 + 0.48 * Math.sqrt(1 - (1 - k) ** 2 * 0.9)))} ${fx(y - size * 0.5 * (1 - k))}`;
+    for (let j = 0; j < 7; j++)
       d += `q${fx(size * 0.04)} ${fx(-size * 0.09)} ${fx(size * 0.08)} 0t${fx(size * 0.08)} 0`;
   }
   const id = `bv-brain${Math.round(x)}`;
@@ -336,7 +348,16 @@ function brainCoral(x, y, size, fill, line) {
 
 /** A little fish swimming right, `L` long, its middle at (x, y): body, tail and fin colours. */
 const smallFish = (x, y, L, body, fin) =>
-  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(L / 20)})"><path d="M-5 0L-11-4.500Q-9 0-11 4.500Z" style="fill:${fin}"/><path d="M-2-3.500Q1-7 4-3.600Z" style="fill:${fin}"/><path d="M-7 0Q-1-5.5 5-3.600Q9-2 9.5 0Q9 2 5 3.600Q-1 5.5-7 0Z" style="fill:${body}"/><path d="M2.5-3.900Q4.3 0 2.5 3.9" style="fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:1.3"/><circle cx="6.3" cy="-0.9" r=".9" style="fill:#3a1f17"/></g>`;
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(L / 20)})"><path d="M-5 0L-11 -4.5Q-9 0 -11 4.5Z" style="fill:${fin}"/><path d="M-2.2 -3Q1 -7 4 -3.6Z" style="fill:${fin}"/><path d="M-7 0Q-1 -5.5 5 -3.6Q9 -2 9.5 0Q9 2 5 3.6Q-1 5.5 -7 0Z" style="fill:${body}"/><path d="M1.9 -4.05Q2.5 -4.05 3.1 -3.97Q4.9 0 3.1 3.97Q2.5 4.05 1.9 4.05Q3.7 0 1.9 -4.05Z" style="fill:#fff;fill-opacity:.8"/><circle cx="6.3" cy="-.9" r=".9" style="fill:#3a1f17"/></g>`;
+// Where each fish is in a shoal, in parts of its box: in two rows, clear of each other.
+const SHOAL = [
+  [0.13, 0.3],
+  [0.62, 0.52],
+  [0.4, 0.22],
+  [0.88, 0.7],
+  [0.33, 0.68],
+  [0.8, 0.26],
+];
 
 /**
  * Coral: a garden of coral in cut paper along the bottom, pale in the distance
@@ -406,8 +427,8 @@ function coral(r) {
     let f = '';
     for (let i = 0; i < n; i++)
       f += smallFish(
-        w * (0.12 + ((i * 0.618) % 1) * 0.76),
-        hh * (0.2 + ((i * 0.382 + 0.1) % 1) * 0.62),
+        w * SHOAL[i][0],
+        hh * SHOAL[i][1],
         L * between(r, 0.85, 1.15),
         ...(cls ? FISH[2] : FISH[i % 3 === 2 ? 1 : 0])
       );
@@ -503,10 +524,10 @@ function coralWin(r, W, H) {
     const w = M * 0.5;
     const hh = M * 0.16;
     let f = '';
-    for (let k = 0; k < 6; k++)
+    for (const [x, y] of SHOAL)
       f += smallFish(
-        w * (0.08 + ((k * 0.618) % 1) * 0.8),
-        hh * (0.2 + ((k * 0.382) % 1) * 0.62),
+        w * x,
+        hh * y,
         M * 0.07,
         ...pick(r, [
           ['#f0705f', '#f7a08f'],

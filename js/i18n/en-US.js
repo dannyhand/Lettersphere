@@ -234,6 +234,15 @@ export default {
   'themes.mode.semi': 'Semi-dark',
   'themes.mode.dark': 'Dark',
   'themes.mode.special': 'Special',
+  // ---- Gallery (gallery/, website only; the names of the things in it are in gallery/themes/) ----
+  'gallery.title': 'Gallery',
+  'gallery.intro': 'Pick a theme to see its art up close.',
+  'gallery.backToGallery': 'Back to the Gallery',
+  'gallery.whole': '{theme}: the whole background. Tap to play its win animation.',
+  'gallery.previous': 'Previous',
+  'gallery.next': 'Next',
+  'gallery.use': 'Free to use in your own projects (MIT license):',
+  'gallery.failed': "{theme} didn't load. Check your connection and try again.",
   // ---- Options ----
   'options.optMotionNote': 'The background stays still; no win effects',
   'options.hintButtonOnThe': 'Hint button on the left, shuffle and bonus words on the right',

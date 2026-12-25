@@ -1,0 +1,171 @@
+/*! Coral, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for coral.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.coral {
+  position: relative;
+}
+.coral-scene,
+.coral-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.coral div {
+  position: absolute;
+}
+.coral svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.coral-water {
+  inset: 0;
+}
+
+/* a sea fan rocking about its foot */
+.coral-rock {
+  will-change: transform;
+  animation: coral-rock var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes coral-rock {
+  from {
+    transform: rotate(-1.8deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+
+/* fish swimming across, from one side to the other */
+.coral-swim {
+  will-change: transform;
+  animation: coral-swim var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes coral-swim {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+/* one fish by itself, bobbing where it is */
+.coral-bob {
+  will-change: transform;
+  animation: coral-bob 2.6s ease-in-out infinite alternate;
+}
+@keyframes coral-bob {
+  from {
+    transform: translateY(calc(var(--dy) * -1)) rotate(-2.5deg);
+  }
+  to {
+    transform: translateY(var(--dy)) rotate(2.5deg);
+  }
+}
+
+/* a bubble on its way up */
+.coral-bubble {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 1.2px rgba(226, 110, 92, 0.55);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: coral-bubble var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes coral-bubble {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.coral-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: coral-win 4s ease-in-out both;
+}
+@keyframes coral-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+/* bubbles rushing up (they're on a sheet inside the piece that moves) */
+.coral-gush {
+  will-change: transform, opacity;
+  animation: coral-gush var(--d) cubic-bezier(0.25, 0.6, 0.5, 1) var(--t) both;
+}
+.coral-gush > i {
+  position: absolute;
+  inset: 0;
+}
+@keyframes coral-gush {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.5));
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s));
+    opacity: 0;
+  }
+}
+/* a shoal darting across */
+.coral-dash {
+  will-change: transform;
+  animation: coral-swim var(--d) cubic-bezier(0.4, 0.1, 0.7, 0.9) var(--t) both;
+}
+
+/* for anyone whose device asks for less motion, it stays still, the fish and
+   the bubbles somewhere on their way (.reduce-motion on <html> does the same:
+   Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .coral * {
+    animation: none !important;
+  }
+  .coral-swim {
+    transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rest)));
+  }
+  .coral-bubble {
+    opacity: 0.9;
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--up) * var(--rest)));
+  }
+}
+.reduce-motion .coral * {
+  animation: none !important;
+}
+.reduce-motion .coral-swim {
+  transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rest)));
+}
+.reduce-motion .coral-bubble {
+  opacity: 0.9;
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--up) * var(--rest)));
+}

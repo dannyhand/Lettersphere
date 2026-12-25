@@ -20,8 +20,9 @@ change, or a new one is added.
 - The Android app is the same files wrapped with Capacitor, built by
   `.github/workflows/release.yml`. It copies the whole game folder into the
   APK (all of `js/`, every language in `js/i18n/`, and `data/` with the
-  dictionary's definitions), leaving out only server and developer files, so
-  the app works offline from its first launch, definitions and languages
+  dictionary's definitions), leaving out only server and developer files and
+  the pages that are for the website only (`how-to-play/`, `gallery/`), so the
+  app works offline from its first launch, definitions and languages
   included. A future iOS build should bundle the same way.
 - The desktop apps (Windows, macOS, Linux) are the same files in a Tauri
   window (`desktop/`, Rust), built by the same workflow.
@@ -60,7 +61,7 @@ change, or a new one is added.
 ## Style
 
 - Format JS, CSS and HTML with Prettier: `cd tools && npm install` once, then
-  `tools/node_modules/.bin/prettier --write js css index.html admin/index.html sw.js`.
+  `tools/node_modules/.bin/prettier --write js css gallery index.html admin/index.html sw.js`.
   **Don't run Prettier on README.md**: Danny edits it by hand.
 - **README updates stay short**: a brief entry saying what a feature does, not
   every detail. Danny trimmed it once because it said far too much.
@@ -130,6 +131,12 @@ change, or a new one is added.
   `node tools/definitions-manifest.mjs` (`build-definitions.py` does it
   itself). The release fails while the manifest is out of date, which the
   website's Offline dictionary uses to offer an update.
+- **The Gallery** (`gallery/`, the website only: Danny wants it left out of the
+  apps) has a copy of its own of each theme's art, in `gallery/themes/<id>.js`
+  and `.css`. A change to a background or a win in `js/backgrounds-*.js` belongs
+  there too, if the theme is in the Gallery. Those two files must work by
+  themselves in anyone's project: they import nothing, and their class names
+  start with the theme's id. `TOOLS.md` says how to add a theme.
 - **`how-to-play/`** repeats a few facts from the game (level count, letters
   per level, stars, the Daily Puzzle's rules): update it when they change.
 - **The moderation page** (`admin/index.html`) puts some content in as HTML:
@@ -144,6 +151,8 @@ change, or a new one is added.
 - Check the levels with `node tools/check-levels.mjs` (the release runs it too).
 - Check the game's text with `node tools/check-translations.mjs` (the release
   runs it too): every key the code asks for must be in `en-US.js`.
+- Check the Gallery's themes with `node tools/check-gallery.mjs` (the release
+  runs it too).
 - Test in a browser (Playwright works well), on a phone-sized window as well
   as a big one, and check for errors in the console.
 - **Every change to what players see must fit at every size, from 256 px wide**

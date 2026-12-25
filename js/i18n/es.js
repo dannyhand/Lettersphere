@@ -238,6 +238,15 @@ export default {
   'themes.mode.semi': 'Semioscuros',
   'themes.mode.dark': 'Oscuros',
   'themes.mode.special': 'Especiales',
+  // ---- Galería (gallery/, solo en la web; los nombres de lo que hay en ella están en gallery/themes/) ----
+  'gallery.title': 'Galería',
+  'gallery.intro': 'Elige un tema para ver su arte de cerca.',
+  'gallery.backToGallery': 'Volver a la galería',
+  'gallery.whole': '{theme}: el fondo completo. Toca para ver su animación de victoria.',
+  'gallery.previous': 'Anterior',
+  'gallery.next': 'Siguiente',
+  'gallery.use': 'Puedes usarlo gratis en tus propios proyectos (licencia MIT):',
+  'gallery.failed': '{theme}: no se pudo cargar. Revisa tu conexión e inténtalo de nuevo.',
   // ---- Opciones ----
   'options.optMotionNote': 'El fondo se queda quieto; sin efectos al ganar',
   'options.hintButtonOnThe': 'Botón de pista a la izquierda; mezclar y palabras extra a la derecha',
