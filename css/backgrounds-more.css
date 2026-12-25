@@ -106,12 +106,10 @@
 }
 
 /* ---------- Watercolor ---------- */
-.bm-wash > canvas,
-.bm-wash > img,
-.bm-spray > canvas,
-.bm-spray > img,
-.bm-bloom > img:not([hidden]),
-.bm-splash > img {
+.bm-wash > svg,
+.bm-spray > svg,
+.bm-bloom > svg,
+.bm-splash > svg {
   display: block;
   width: 100%;
   height: 100%;

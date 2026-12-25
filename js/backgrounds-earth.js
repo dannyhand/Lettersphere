@@ -25,9 +25,6 @@ const layout = {};
 // Everything here is seen from straight above, and drawn in its own units
 // about (0, 0); `s` is its size.
 
-/** A number to three places, for things drawn a unit across. */
-const fx2 = (n) => +n.toFixed(3);
-
 /** A plate, s across. */
 const plate = (s) =>
   `<circle r="${fx(s / 2)}" style="fill:#e7ddd0"/><circle r="${fx(s * 0.47)}" style="fill:#fffdf9"/><circle r="${fx(s * 0.33)}" style="fill:none;stroke:#efe6da;stroke-width:${fx(Math.max(0.8, s * 0.02))}"/>`;
@@ -85,7 +82,7 @@ const strawberry = (s) =>
       ]
         .map(
           ([x, y]) =>
-            `<path d="M${x} ${fx2(y - 0.03)}c.02.018.02.045 0 .055-.02-.01-.02-.037 0-.055Z" style="fill:#ffe08a"/>`
+            `<path d="M${x} ${fx(y - 0.03)}c.02.018.02.045 0 .055-.02-.01-.02-.037 0-.055Z" style="fill:#ffe08a"/>`
         )
         .join('') +
       '<path d="M0-.24C-.1-.17-.25-.18-.36-.27-.26-.35-.15-.38-.06-.35-.11-.42-.11-.49-.07-.53-.02-.49.02-.43.03-.37.12-.41.25-.38.35-.29.24-.18.1-.17 0-.24Z" style="fill:#4c9a3e"/>',
@@ -194,7 +191,7 @@ function cheeseBoard(u) {
       [0.04, 0.04],
     ])
       holes += `M${x} ${y}h.001`;
-    g += `<g transform="translate(${fx2(0.12 + i * 0.12)} ${fx2(0.19 - i * 0.012)}) rotate(${-12 + i * 13})"><rect x="-.08" y="-.08" width=".16" height=".16" rx=".018" style="fill:#f0d9a8;stroke:#cfae70;stroke-width:.01"/><path d="${holes}" style="stroke:#c29a5a;stroke-width:.016;stroke-linecap:round"/></g>`;
+    g += `<g transform="translate(${fx(0.12 + i * 0.12)} ${fx(0.19 - i * 0.012)}) rotate(${-12 + i * 13})"><rect x="-.08" y="-.08" width=".16" height=".16" rx=".018" style="fill:#f0d9a8;stroke:#cfae70;stroke-width:.01"/><path d="${holes}" style="stroke:#c29a5a;stroke-width:.016;stroke-linecap:round"/></g>`;
   }
   // the grapes, on their stalk
   g +=
@@ -209,7 +206,7 @@ function cheeseBoard(u) {
     [0.4, -0.04],
     [0.29, 0.01],
   ])
-    g += `<circle cx="${x}" cy="${y}" r=".054" style="fill:#7d4fa8;stroke:#5a3580;stroke-width:.008"/><circle cx="${fx2(x - 0.018)}" cy="${fx2(y - 0.02)}" r=".014" style="fill:#fff;fill-opacity:.5"/>`;
+    g += `<circle cx="${x}" cy="${y}" r=".054" style="fill:#7d4fa8;stroke:#5a3580;stroke-width:.008"/><circle cx="${fx(x - 0.018)}" cy="${fx(y - 0.02)}" r=".014" style="fill:#fff;fill-opacity:.5"/>`;
   return put(g, 0, 0, u);
 }
 

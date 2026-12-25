@@ -1,0 +1,693 @@
+/*! Watercolor, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+//
+// A watercolor painting: washes of colour drifting and swelling over textured
+// paper, their paints bleeding into each other and drying darker at the rim,
+// sprays of leaves and flowers in two corners, and drops of paint landing and
+// spreading. It's all SVG, moved by CSS.
+//
+// To use it in a project of your own, copy this file and watercolor.css; they need
+// nothing else. Each function gives a piece of HTML, for a size in pixels:
+//
+//   <link rel="stylesheet" href="watercolor.css" />
+//   <div id="scene"></div>
+//   <div id="thing"></div>
+//   <script type="module">
+//     import { background, win, flower } from './watercolor.js';
+//     const scene = document.getElementById('scene');
+//     scene.innerHTML = background(800, 500); // the whole scene
+//     scene.onclick = () => win(scene); // its win animation, when it's tapped
+//     document.getElementById('thing').innerHTML = flower(160, 'rose'); // one thing from it
+//   </script>
+//
+// (Open the page from a web server: browsers don't load modules from a file.)
+//
+// What's in it: background, win, paintWash, flower, leaf, spray, paintSplash,
+// drops.
+
+// ---------------- the whole background ----------------
+
+/** The whole scene, `W` x `H` px. */
+export function background(W, H) {
+  const drawing = drawScene(seeded(45), W, H); // (the same numbers every time, so it always looks the same)
+  const n = ++drawings; // (kept for the win, which is painted with the same colours: see `own`)
+  return own(
+    `<div class="watercolor watercolor-scene" data-n="${n}" style="width:${fx(W)}px;height:${fx(H)}px">${drawing}</div>`,
+    n
+  );
+}
+
+/**
+ * Watercolor: washes of colour drifting and swelling over textured paper,
+ * sprays of leaves and flowers stirring in two corners, and drops of paint
+ * landing and spreading.
+ */
+function drawScene(r, W, H) {
+  const M = Math.min(W, H);
+  let h = el('watercolor-glow', { background: '#fbf7f1' }) + screen(paperGrain(W, H));
+  // washes of colour drifting over one another, mostly towards the edges
+  const per = 2 * (W + H); // spaced evenly round the edge of the screen, a little way in
+  const t0 = r();
+  WASH_COLORS.forEach((paints, i) => {
+    const s = M * between(r, 0.6, 0.95);
+    let d = ((t0 + (i + between(r, -0.2, 0.2)) / 8) % 1) * per;
+    let x;
+    let y;
+    const inset = M * 0.06;
+    if (d < W) [x, y] = [d, inset];
+    else if ((d -= W) < H) [x, y] = [W - inset, d];
+    else if ((d -= H) < W) [x, y] = [W - d, H - inset];
+    else [x, y] = [inset, H - (d - W)];
+    h += el(
+      'watercolor-wash',
+      {
+        left: `${fx(x - s / 2)}px`,
+        top: `${fx(y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        // (slower or shorter than this and it can't be seen moving on a phone)
+        '--dx': `${fx((i % 2 ? 1 : -1) * between(r, 8, 15))}cqmin`,
+        '--dy': `${fx((i % 4 < 2 ? 1 : -1) * between(r, 8, 15))}cqmin`,
+        '--s1': fx(between(r, 1.1, 1.24)),
+        '--r1': deg((i % 3 ? 1 : -1) * between(r, 10, 24)),
+        '--d': `${fx(between(r, 11, 18))}s`,
+        '--delay': `${fx(-r() * 18)}s`,
+      },
+      `<svg viewBox="0 0 100 100">${wash(r, `watercolor-p${i}`, ...paints)}</svg>`
+    );
+  });
+  // drops of paint that land and spread, one after another (over the washes, under the sprays)
+  const wide = W > H * 1.15;
+  const drops = wide
+    ? [
+        [0.1, 0.62],
+        [0.9, 0.3],
+        [0.24, 0.9],
+        [0.7, 0.93],
+      ]
+    : [
+        [0.2, 0.56],
+        [0.84, 0.6],
+        [0.1, 0.92],
+        [0.6, 0.53],
+      ];
+  drops.forEach(([x, y], i) => {
+    const s = M * between(r, 0.3, 0.42);
+    h += el(
+      'watercolor-bloom',
+      {
+        left: `${fx(W * x - s / 2)}px`,
+        top: `${fx(H * y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--r': deg(r() * 360),
+        '--d': `${drops.length * 3}s`,
+        '--delay': `${i * 3 + 1}s`,
+      },
+      `<svg viewBox="0 0 100 100">${splash(r, `watercolor-q${i}`, ...WASH_COLORS[(i * 2 + 1) % 8])}</svg>`
+    );
+  });
+  // sprays of leaves and flowers in two corners, stirring about the corner
+  // each grows from
+  const ss = M * 0.78;
+  const size = { width: `${fx(ss)}px`, height: `${fx(ss)}px` };
+  /** One of them. */
+  const spray = (i) =>
+    `<svg viewBox="0 0 ${fx(ss)} ${fx(ss)}">${flowerSpray(r, `watercolor-y${i}`, ss)}</svg>`;
+  return (
+    h +
+    el('watercolor-spray', { left: '0', top: '0', ...size }, spray(0)) +
+    el('watercolor-spray', { right: '0', bottom: '0', ...size, '--at': '180deg', '--d': '8.5s' }, spray(1))
+  );
+}
+
+// ---------------- the win ----------------
+
+/**
+ * Play the win: what the game does when a level is finished. Splashes of paint
+ * bloom out across the paper, flicking drops as they go.
+ * place: the element background() was put in. It takes 4 seconds; asked for
+ * again while it's playing, or where less motion is asked for, it does nothing.
+ * Returns whether it started.
+ */
+export function win(place) {
+  const scene = place.querySelector('.watercolor-scene');
+  if (!scene || 'win' in scene.dataset || still()) return false;
+  scene.dataset.win = ''; // (playing)
+  hurry(scene.getAnimations({ subtree: true }), 4);
+  const layer = document.createElement('div');
+  layer.className = 'watercolor-win';
+  layer.innerHTML = own(
+    drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight),
+    scene.dataset.n
+  );
+  scene.append(layer);
+  onTheBeat(layer.getAnimations({ subtree: true }));
+  setTimeout(() => {
+    layer.remove();
+    delete scene.dataset.win;
+  }, WIN_MS + 100);
+  return true;
+}
+
+const WIN_MS = 4000;
+
+/** Does the device, or the page, ask for less motion? */
+const still = () =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.reduce-motion');
+
+/** Speed the scene's own animations up to `peak` times as fast, and back to normal, in small steps over the win. */
+function hurry(animations, peak) {
+  const ease = (x) => x * x * (3 - 2 * x); // (gentle at both ends)
+  /** At `t` of the way through, go at this much of the peak (0 to 1). */
+  const at = (t, much) =>
+    setTimeout(() => {
+      for (const a of animations) a.updatePlaybackRate(1 + (peak - 1) * ease(much));
+    }, t * WIN_MS);
+  for (let i = 1; i <= 6; i++) {
+    at(i / 24, i / 6); // up, over the first quarter
+    at(0.7 + i / 20, 1 - i / 6); // down again, over the last 30%
+  }
+}
+
+/**
+ * Move when each piece of the win starts and ends to the nearest beat (an
+ * eighth and a quarter of a second): pieces that start and stop at the same
+ * moments are much less work for a phone.
+ */
+function onTheBeat(animations) {
+  for (const { effect } of animations) {
+    const { delay, duration, iterations } = effect.getComputedTiming();
+    if (!Number.isFinite(duration * iterations)) continue; // (one that never ends)
+    const start = Math.round(delay / 125) * 125;
+    const end = Math.max(start + 250, Math.round((delay + duration * iterations) / 250) * 250);
+    effect.updateTiming({ delay: start, duration: (end - start) / iterations });
+  }
+}
+
+/** Win: splashes of paint bloom out across the paper, flicking drops as they go. */
+function drawWin(r, W, H) {
+  const M = Math.min(W, H);
+  let h = '';
+  for (let i = 0; i < 9; i++) {
+    const s = M * between(r, 0.48, 0.85);
+    const x = W * between(r, 0.05, 0.95);
+    const y = H * between(r, 0.05, 0.95);
+    const paints = WASH_COLORS[(i * 3) % 8];
+    h += el(
+      'watercolor-splash',
+      {
+        left: `${fx(x - s / 2)}px`,
+        top: `${fx(y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--r': deg(r() * 360),
+        '--t': `${fx(i * 0.18 + r() * 0.2)}s`,
+      },
+      `<svg viewBox="0 0 100 100">${splash(r, `watercolor-z${i}`, ...paints)}</svg>`
+    );
+    for (let k = 0; k < 4; k++) {
+      const a = r() * Math.PI * 2;
+      const far = s * between(r, 0.4, 0.7);
+      const d = M * between(r, 0.012, 0.03);
+      h += el('watercolor-drop', {
+        left: `${fx(x - d / 2)}px`,
+        top: `${fx(y - d / 2)}px`,
+        width: `${fx(d)}px`,
+        height: `${fx(d)}px`,
+        background: rgba(PAINT[paints[0]], 0.55),
+        '--x': `${fx(Math.cos(a) * far)}px`,
+        '--y': `${fx(Math.sin(a) * far)}px`,
+        '--t': `${fx(i * 0.18 + 0.1 + r() * 0.2)}s`,
+      });
+    }
+  }
+  return h;
+}
+
+// ---------------- one thing at a time ----------------
+
+/** A wash of paint, `size` px across, swelling and turning a little. color, and second (what bleeds into it): 'rose', 'peach', 'lavender', 'teal', 'blue', 'sap', 'leaf' or 'ochre'. Another `seed` spreads it another way. */
+export const paintWash = (size, color = 'rose', second = 'lavender', seed = 45) =>
+  box(
+    size,
+    size,
+    el(
+      'watercolor-swell',
+      whole(size),
+      `<svg viewBox="8 8 84 84">${wash(seeded(seed), 'watercolor-a0', color, second)}</svg>`
+    )
+  );
+
+/** A flower, `size` px across, nodding. The same colours as paintWash(). */
+export const flower = (size, color = 'rose', seed = 12) =>
+  box(
+    size,
+    size,
+    el(
+      'watercolor-nod',
+      whole(size),
+      `<svg viewBox="-112 -112 224 224">${paintedFlower(seeded(seed), 'watercolor-b0', color)}</svg>`
+    )
+  );
+
+/** A leaf, `size` px long, on its slant. */
+export const leaf = (size, color = 'leaf', seed = 6) =>
+  box(
+    size,
+    size,
+    el(
+      'watercolor-nod',
+      whole(size),
+      `<svg viewBox="-54 -104 108 108"><g transform="rotate(34 0 -50)">${paintedLeaf(seeded(seed), 'watercolor-c0', color)}</g></svg>`
+    )
+  );
+
+/** A spray of leaves and flowers growing from the top left corner of a box `size` px across, stirring. Another `seed` arranges it another way. */
+export const spray = (size, seed = 45) =>
+  box(
+    size,
+    size,
+    el(
+      'watercolor-stir',
+      whole(size),
+      `<svg viewBox="0 0 400 400">${flowerSpray(seeded(seed), 'watercolor-d0', 565)}</svg>`
+    )
+  );
+
+/** A drop of paint landing, spreading and drying away, over and over, in a box `size` px across. The same colours as paintWash(). */
+export const paintSplash = (size, color = 'blue', second = 'lavender', seed = 9) =>
+  box(
+    size,
+    size,
+    el(
+      'watercolor-land',
+      whole(size),
+      `<svg viewBox="0 0 100 100">${splash(seeded(seed), 'watercolor-e0', color, second)}</svg>`
+    )
+  );
+
+/** Drops of paint flicked over a box of `w` x `h` px. Another `seed` flicks them another way. */
+export function drops(w, h, seed = 7) {
+  const r = seeded(seed);
+  const M = Math.min(w, h);
+  const n = Math.round(18 + (12 * Math.max(w, h)) / M);
+  const colors = ['rose', 'blue', 'peach', 'teal', 'lavender', 'ochre', 'sap'];
+  let art = '';
+  for (let i = 0; i < n; i++)
+    art += paintDrop(
+      r,
+      w * (0.05 + ((i * 0.618034) % 1) * 0.9),
+      h * (0.04 + ((i + r()) / n) * 0.92),
+      M * (i % 4 ? between(r, 0.012, 0.03) : between(r, 0.04, 0.075)),
+      colors[i % colors.length]
+    );
+  return box(w, h, screen(art), 'watercolor-cut');
+}
+
+// ---------------- how they're drawn ----------------
+
+// The paints, as [red, green, blue].
+const PAINT = {
+  rose: [226, 98, 128],
+  peach: [242, 148, 92],
+  lavender: [142, 122, 212],
+  teal: [52, 160, 160],
+  blue: [72, 118, 204],
+  sap: [112, 164, 72],
+  leaf: [58, 132, 100],
+  ochre: [232, 180, 70],
+};
+
+/** A CSS colour from [r, g, b], at opacity a, darkened by `dark` (0-1). */
+const rgba = ([r, g, b], a, dark = 0) =>
+  `rgba(${Math.round(r * (1 - dark))},${Math.round(g * (1 - dark))},${Math.round(b * (1 - dark))},${a})`;
+
+/** A stop of a gradient: how far along it (0-1), the paint, how dark and how strong. */
+const stop = (at, paint, dark, a) =>
+  `<stop offset="${at}" stop-color="${rgba(paint, 1, dark)}" stop-opacity="${a}"/>`;
+
+/** Textured paper: specks light and dark, in a tile repeated over a W x H px box. */
+function paperGrain(W, H) {
+  const r = seeded(91);
+  const T = 160;
+  let specks = '';
+  for (const [c, a, w, n] of [
+    ['#78604a', 0.1, 1, 130],
+    ['#78604a', 0.07, 1.8, 90],
+    ['#fff', 0.7, 1.2, 130],
+    ['#fff', 0.5, 2.2, 90],
+  ]) {
+    let d = '';
+    for (let i = 0; i < n; i++) d += `M${fx(r() * T)} ${fx(r() * T)}h.1`;
+    specks += `<path d="${d}" style="stroke:${c};stroke-opacity:${a};stroke-width:${w};stroke-linecap:round"/>`;
+  }
+  return (
+    `<defs><pattern id="watercolor-paper" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${specks}</pattern></defs>` +
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#watercolor-paper)"/>`
+  );
+}
+
+/**
+ * The outline of a pool of paint round (cx, cy), rx by ry: a few slow waves
+ * make it uneven (`lumps`), and many small quick ones fray its edge (`frill`).
+ */
+function puddle(r, cx, cy, rx, ry, lumps, frill, n) {
+  const waves = [];
+  for (let k = 2; k <= 6; k++) waves.push([k, (lumps * between(r, 0.35, 1)) / Math.sqrt(k - 1), r() * 7]);
+  for (const k of [9, 13, 18, 24, 31]) waves.push([k, frill * between(r, 0.4, 1), r() * 7]);
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    let k = 1;
+    for (const [f, high, at] of waves) k += high * Math.sin(f * a + at);
+    return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+  });
+  /** The point halfway between point i and the next (the curve passes through these). */
+  const mid = (i) =>
+    `${fx((pts[i % n][0] + pts[(i + 1) % n][0]) / 2)} ${fx((pts[i % n][1] + pts[(i + 1) % n][1]) / 2)}`;
+  let d = `M${mid(0)}`;
+  for (let i = 1; i <= n; i++) d += `Q${fx(pts[i % n][0])} ${fx(pts[i % n][1])} ${mid(i)}`;
+  return d + 'Z';
+}
+
+/**
+ * A wash of paint in a 100 x 100 box, R or so from its middle to its edge, as
+ * it dries: thin in the middle, deeper towards its rim, with a dark line where
+ * the paint gathered; a second paint bleeding into it from one side, a deeper
+ * pool, a glaze over part of it, and a bloom, where a drop of water pushed the
+ * paint back. `id`: a name for its gradients, different for each wash.
+ */
+function wash(r, id, color, second, R = 38, lumps = 0.13) {
+  const [c, b] = [PAINT[color], PAINT[second]];
+  const turn = r() * 7;
+  /** The point `out` of the way from the middle to the edge, `a` radians round from where the second paint comes in. */
+  const at = (a, out) => [50 + Math.cos(turn + a) * R * out, 50 + Math.sin(turn + a) * R * out];
+  /** A soft round spot, a gradient of these stops, `rad` across round a point. */
+  const spot = (name, [x, y], rad, stops) =>
+    `<radialGradient id="${id}${name}" gradientUnits="userSpaceOnUse" cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad)}">${stops}</radialGradient>`;
+  const shape = puddle(r, 50, 50, R * between(r, 0.96, 1.08), R * between(r, 0.8, 0.98), lumps, 0.012, 84);
+  const glaze = puddle(r, ...at(between(r, 2, 4), 0.16), R * 0.6, R * 0.52, 0.14, 0.014, 56);
+  const water = at(between(r, 2, 4.2), 0.4);
+  const bloom = puddle(r, ...water, R * between(r, 0.2, 0.3), R * between(r, 0.18, 0.26), 0.14, 0.04, 64);
+  /** One of those outlines filled... */
+  const fill = (what, paint) => `<use href="#${id}${what}" style="fill:${paint}"/>`;
+  /** ...or drawn round, `w` wide, `a` strong and so dark. */
+  const rim = (what, w, a, dark) =>
+    `<use href="#${id}${what}" style="fill:none;stroke:${rgba(c, a, dark)};stroke-width:${w};stroke-linejoin:round"/>`;
+  return (
+    `<defs><path id="${id}s" d="${shape}"/><path id="${id}g" d="${glaze}"/><path id="${id}w" d="${bloom}"/>` +
+    spot(
+      'a',
+      [50, 50],
+      R * 1.12,
+      stop(0, c, 0, 0.2) + stop(0.55, c, 0, 0.27) + stop(0.86, c, 0, 0.38) + stop(1, c, 0.08, 0.5)
+    ) +
+    spot('b', at(0, 0.86), R * 1.2, stop(0, b, 0, 0.55) + stop(0.45, b, 0, 0.3) + stop(1, b, 0, 0)) +
+    spot('c', at(3.8, 0.55), R * 0.84, stop(0, c, 0.12, 0.34) + stop(0.5, c, 0.06, 0.16) + stop(1, c, 0, 0)) +
+    spot(
+      'd',
+      water,
+      R * 0.3,
+      stop(0, [255, 255, 255], 0, 0.5) +
+        stop(0.7, [255, 255, 255], 0, 0.28) +
+        stop(1, [255, 255, 255], 0, 0.04)
+    ) +
+    '</defs>' +
+    // (first the damp paper round it, tinted a little)
+    rim('s', 3.2, 0.07, 0) +
+    fill('s', `url(#${id}a)`) +
+    fill('s', `url(#${id}b)`) +
+    fill('s', `url(#${id}c)`) +
+    fill('g', rgba(c, 0.1, 0.05)) +
+    rim('g', 0.5, 0.14, 0.15) +
+    fill('w', `url(#${id}d)`) +
+    rim('w', 1.4, 0.09, 0.1) +
+    rim('w', 0.45, 0.24, 0.2) +
+    rim('s', 1.5, 0.13, 0.1) +
+    rim('s', 0.55, 0.42, 0.22)
+  );
+}
+
+/** A leaf from (0, 0) to its tip at (0, -100), painted in two halves with bare paper between them, darker at its foot. */
+function paintedLeaf(r, id, color) {
+  const c = PAINT[color];
+  /** How wide it is, t of the way to its tip (0 to 1, as a part of its widest). */
+  const wide = (t) => Math.pow(Math.sin(Math.PI * Math.pow(Math.min(t, 1), 0.78)), 0.9);
+  /** One half: s is 1 for the right, -1 for the left. */
+  const half = (s) => {
+    const w = between(r, 26, 33);
+    const pts = Array.from({ length: 13 }, (_, i) => [
+      s * (1.2 + wide(i / 12) * w + between(r, -1.1, 1.1)),
+      (-100 * i) / 12,
+    ]);
+    let d = `M${s * 0.6} 0`;
+    for (let i = 1; i < 12; i++)
+      d += `Q${fx(pts[i][0])} ${fx(pts[i][1])} ${fx((pts[i][0] + pts[i + 1][0]) / 2)} ${fx((pts[i][1] + pts[i + 1][1]) / 2)}`;
+    return d + `L0 -100Q${s * 1.6} -50 ${s * 0.6} 0Z`;
+  };
+  let veins = '';
+  for (const s of [-1, 1])
+    for (const t of [0.2, 0.36, 0.52, 0.67]) {
+      const x = wide(t + 0.12) * 21; // (three quarters of the way to the edge)
+      veins += `M${s} ${fx(-100 * t)}Q${fx(s * x * 0.5)} ${fx(-100 * t - 4)} ${fx(s * x)} ${fx(-100 * t - 12)}`;
+    }
+  const [left, right] = [half(-1), half(1)];
+  return (
+    `<defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">${stop(0, c, 0.25, 0.72)}${stop(0.5, c, 0, 0.5)}${stop(1, PAINT.sap, 0, 0.42)}</linearGradient></defs>` +
+    // (paper left clean under it, so what's behind doesn't show through)
+    `<path d="${left}${right}" style="fill:#fbf7f1;fill-opacity:.6"/>` +
+    `<path d="${left}" style="fill:url(#${id})"/><path d="${right}" style="fill:url(#${id});fill-opacity:.8"/>` +
+    `<path d="${left}${right}" style="fill:none;stroke:${rgba(c, 0.5, 0.3)};stroke-width:1.1;stroke-linejoin:round"/>` +
+    `<path d="${veins}" style="fill:none;stroke:${rgba(c, 0.4, 0.35)};stroke-width:.9;stroke-linecap:round"/>`
+  );
+}
+
+/** A flower round (0, 0), 100 or so from its middle to its edge: five loose petals, deep where they meet, and a ring of stamens. */
+function paintedFlower(r, id, color) {
+  const c = PAINT[color];
+  let clean = '';
+  let petals = '';
+  const start = r() * 72;
+  for (const i of [0, 2, 4, 1, 3]) {
+    /** A little to one side or the other, so no two petals match. */
+    const j = () => between(r, -4, 4);
+    const w = between(r, 40, 48);
+    const l = between(r, 92, 104);
+    const d =
+      `M0 0C${fx(-16 + j())} -14 ${fx(-w - 6 + j())} ${fx(-l * 0.5)} ${fx(-w + j())} ${fx(-l * 0.78)}` +
+      `C${fx(-w * 0.86)} ${fx(-l * 1.02 + j())} ${fx(-w * 0.34)} ${fx(-l * 1.06 + j())} ${fx(j())} ${fx(-l * between(r, 0.88, 0.97))}` +
+      `C${fx(w * 0.34)} ${fx(-l * 1.06 + j())} ${fx(w * 0.86)} ${fx(-l * 1.02 + j())} ${fx(w + j())} ${fx(-l * 0.78)}` +
+      `C${fx(w + 6 + j())} ${fx(-l * 0.5)} ${fx(16 + j())} -14 0 0Z`;
+    let veins = '';
+    for (const x of [-0.5, -0.2, 0.12, 0.42])
+      veins += `M${fx(x * 14)} -20Q${fx(x * w * 0.9)} ${fx(-l * 0.45)} ${fx(x * w * 1.3)} ${fx(-l * between(r, 0.62, 0.8))}`;
+    const turn = `transform="rotate(${fx(start + i * 72 + between(r, -5, 5))})"`;
+    clean += `<path ${turn} d="${d}"/>`;
+    petals += `<g ${turn}><path d="${d}" style="fill:url(#${id});stroke:${rgba(c, 0.5, 0.2)};stroke-width:1.6"/><path d="${veins}" style="fill:none;stroke:${rgba(c, 0.2, 0.25)};stroke-width:1.4;stroke-linecap:round"/></g>`;
+  }
+  let stalks = '';
+  let tips = '';
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + r() * 0.4;
+    const l = between(r, 20, 32);
+    stalks += `M0 0L${fx(Math.cos(a) * l)} ${fx(Math.sin(a) * l)}`;
+    tips += `M${fx(Math.cos(a) * l)} ${fx(Math.sin(a) * l)}h.1`;
+  }
+  return (
+    `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="108">${stop(0, c, 0.22, 0.85)}${stop(0.3, c, 0.05, 0.5)}${stop(0.72, c, 0, 0.3)}${stop(1, c, 0, 0.5)}</radialGradient></defs>` +
+    // (paper left clean under it, so what's behind doesn't show through)
+    `<g style="fill:#fbf7f1;opacity:.92">${clean}</g>${petals}` +
+    `<path d="${stalks}" style="stroke:${rgba(PAINT.ochre, 0.7, 0.35)};stroke-width:1.5;stroke-linecap:round"/><path d="${tips}" style="stroke:${rgba(PAINT.ochre, 0.95, 0.2)};stroke-width:6;stroke-linecap:round"/>` +
+    `<path d="${puddle(r, 0, 0, 13, 13, 0.12, 0.03, 28)}" style="fill:${rgba(PAINT.ochre, 0.9)};stroke:${rgba(PAINT.ochre, 0.8, 0.35)};stroke-width:1.4"/>`
+  );
+}
+
+/** A drop of paint round (x, y), s from its middle to its edge, dried dark at its rim, with a glint left in it. */
+function paintDrop(r, x, y, s, color) {
+  const [gx, gy] = [fx(x - s * 0.3), fx(y - s * 0.32)];
+  return (
+    `<path d="${puddle(r, x, y, s, s * between(r, 0.88, 1.08), 0.07, 0.02, 20)}" style="fill:${rgba(PAINT[color], 0.42)};stroke:${rgba(PAINT[color], 0.6, 0.2)};stroke-width:${fx(s * 0.13)}"/>` +
+    `<ellipse cx="${gx}" cy="${gy}" rx="${fx(s * 0.2)}" ry="${fx(s * 0.13)}" transform="rotate(-35 ${gx} ${gy})" style="fill:#fff;fill-opacity:.6"/>`
+  );
+}
+
+/** A spray of leaves and flowers growing out of the top left corner of an s x s px box. */
+function flowerSpray(r, id, s) {
+  const lean = between(r, 0.62, 0.8);
+  /** The point t of the way along the stem, which bows to one side. */
+  const at = (t) => {
+    const bow = Math.sin(t * Math.PI) * s * 0.13;
+    const far = t * s * 0.86;
+    return [Math.cos(lean) * far - Math.sin(lean) * bow, Math.sin(lean) * far + Math.cos(lean) * bow];
+  };
+  /** Something drawn about (0, 0) in hundredths, put at (x, y), turned, `size` px to a hundred. */
+  const place = (inner, [x, y], turn, size) =>
+    `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(turn)}) scale(${(size / 100).toFixed(4)})">${inner}</g>`;
+  /** The turn, in degrees, that points something drawn upwards along the angle a (radians). */
+  const pointing = (a) => (a * 180) / Math.PI + 90;
+  const line =
+    'M' +
+    Array.from({ length: 13 }, (_, i) =>
+      at(i / 12 - 0.04)
+        .map(fx)
+        .join(' ')
+    ).join('L');
+  let g =
+    `<path d="${line}" style="fill:none;stroke:${rgba(PAINT.leaf, 0.35, 0.1)};stroke-width:${fx(s * 0.014)};stroke-linecap:round;stroke-linejoin:round"/>` +
+    `<path d="${line}" style="fill:none;stroke:${rgba(PAINT.leaf, 0.5, 0.35)};stroke-width:${fx(s * 0.005)};stroke-linecap:round;stroke-linejoin:round"/>`;
+  // leaves along it, to each side by turns, smaller towards the tip, and one at the end
+  for (let i = 1; i < 11; i++) {
+    const t = i / 11;
+    const turn = pointing(lean + (i % 2 ? 1 : -1) * between(r, 0.75, 1.15));
+    const leaf = paintedLeaf(r, `${id}l${i}`, r() < 0.62 ? 'leaf' : 'sap');
+    g += place(leaf, at(t), turn, s * (0.25 - t * 0.11) * between(r, 0.88, 1.12));
+  }
+  g += place(paintedLeaf(r, `${id}l11`, 'sap'), at(1), pointing(lean) - 12, s * 0.07);
+  // three flowers on it: how far along, the paint, how big, how far to the side
+  for (const [i, [t, color, size, off]] of [
+    [0.74, 'peach', 0.1, 0.02],
+    [0.18, 'lavender', 0.115, -0.02],
+    [0.45, 'rose', 0.15, 0.03],
+  ].entries()) {
+    const [x, y] = at(t);
+    const spot = [x - Math.sin(lean) * off * s, y + Math.cos(lean) * off * s];
+    g += place(paintedFlower(r, `${id}f${i}`, color), spot, 0, s * size);
+  }
+  // loose drops of paint flicked round it
+  for (let i = 0; i < 8; i++) {
+    const far = between(r, 0.35, 1) * s * 0.86;
+    const a = lean + (i % 2 ? 1 : -1) * between(r, 0.2, 0.52);
+    const color = pick(r, ['blue', 'lavender', 'rose', 'teal']);
+    g += paintDrop(r, Math.cos(a) * far, Math.sin(a) * far, s * between(r, 0.007, 0.017), color);
+  }
+  return g;
+}
+
+/** A splash of paint in a 100 x 100 box: a wash with longer lobes, and drops thrown out round it. */
+function splash(r, id, color, second) {
+  let g = wash(r, id, color, second, 27, 0.2);
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + r() * 0.5;
+    const far = between(r, 36, 47);
+    g += paintDrop(r, 50 + Math.cos(a) * far, 50 + Math.sin(a) * far, between(r, 0.8, 2.6), color);
+  }
+  return g;
+}
+
+// Paints that run into each other well: [the wash, what bleeds into it].
+const WASH_COLORS = [
+  ['rose', 'lavender'],
+  ['blue', 'teal'],
+  ['peach', 'rose'],
+  ['lavender', 'blue'],
+  ['teal', 'sap'],
+  ['ochre', 'peach'],
+  ['rose', 'peach'],
+  ['blue', 'lavender'],
+];
+
+// ---------------- small helpers ----------------
+
+let drawings = 0;
+/** Give what's in a drawing (its gradients and clip paths) ids that no other drawing on the page has: they end in its number. */
+function own(html, n = ++drawings) {
+  return html.replace(/( id="|url\(#|href="#)([\w-]+)/g, `$1$2-${n}`);
+}
+
+/** Random numbers (0 to 1) from a seed: the same seed always gives the same ones. */
+function seeded(seed) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** A number cut to 2 decimals, to keep the HTML short. */
+const fx = (n) => +n.toFixed(2);
+/** An absolutely positioned element with CSS variables for its animation. */
+function el(cls, vars, inner = '') {
+  const style = Object.entries(vars)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';');
+  return `<div class="${cls}" style="${style}">${inner}</div>`;
+}
+/** A random number from a to b. */
+const between = (r, a, b) => a + r() * (b - a);
+/** An angle for CSS: 12.345 -> "12.35deg". */
+const deg = (d) => `${fx(d)}deg`;
+/** One of a list, at random. */
+const pick = (r, list) => list[Math.floor(r() * list.length)];
+/** An SVG as big as the scene, drawn in its pixels. */
+const screen = (inner, cls = 'watercolor-full') =>
+  `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
+
+/** The whole of a box `size` px across, for el(). */
+const whole = (size) => ({ left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px` });
+
+/** The box one thing comes in. */
+const box = (w, h, inside, cls = '') =>
+  own(`<div class="watercolor ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
+
+// ---------------- for Lettersphere's Gallery page ----------------
+// (not needed in a project of your own)
+
+/** The colours behind its things in the Gallery. */
+export const paper = '#fbf7f1';
+
+/** Its things, in the Gallery's order: names in English and Spanish, and what draws each, `size` px across. fills: it's drawn edge to edge instead, `w` x `h` px; wide: its tile is two wide. */
+export const items = [
+  { id: 'rose-flower', name: { en: 'Rose flower', es: 'Flor rosa' }, draw: (s) => flower(s) },
+  {
+    id: 'blue-wash',
+    name: { en: 'Blue wash', es: 'Mancha azul' },
+    draw: (s) => paintWash(s, 'blue', 'teal', 46),
+  },
+  { id: 'spray', name: { en: 'Spray of flowers', es: 'Ramillete de flores' }, draw: (s) => spray(s) },
+  {
+    id: 'peach-wash',
+    name: { en: 'Peach wash', es: 'Mancha melocotón' },
+    draw: (s) => paintWash(s, 'peach', 'rose', 47),
+  },
+  {
+    id: 'splash',
+    name: { en: 'Splash of paint', es: 'Salpicadura de pintura' },
+    draw: (s) => paintSplash(s),
+  },
+  {
+    id: 'peach-flower',
+    name: { en: 'Peach flower', es: 'Flor melocotón' },
+    draw: (s) => flower(s, 'peach', 21),
+  },
+  { id: 'rose-wash', name: { en: 'Rose wash', es: 'Mancha rosa' }, draw: (s) => paintWash(s) },
+  { id: 'leaf', name: { en: 'Leaf', es: 'Hoja' }, draw: (s) => leaf(s) },
+  {
+    id: 'teal-wash',
+    name: { en: 'Teal wash', es: 'Mancha turquesa' },
+    draw: (s) => paintWash(s, 'teal', 'sap', 49),
+  },
+  {
+    id: 'lavender-flower',
+    name: { en: 'Lavender flower', es: 'Flor lavanda' },
+    draw: (s) => flower(s, 'lavender', 33),
+  },
+  {
+    id: 'lavender-wash',
+    name: { en: 'Lavender wash', es: 'Mancha lavanda' },
+    draw: (s) => paintWash(s, 'lavender', 'blue', 48),
+  },
+  {
+    id: 'drops',
+    name: { en: 'Drops of paint', es: 'Gotas de pintura' },
+    fills: true,
+    draw: (w, h) => drops(w, h),
+  },
+  {
+    id: 'ochre-wash',
+    name: { en: 'Yellow wash', es: 'Mancha amarilla' },
+    draw: (s) => paintWash(s, 'ochre', 'peach', 52),
+  },
+  { id: 'blue-flower', name: { en: 'Blue flower', es: 'Flor azul' }, draw: (s) => flower(s, 'blue', 40) },
+];

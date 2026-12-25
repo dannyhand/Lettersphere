@@ -1280,29 +1280,24 @@ export const EXTRA_DESIGNS = {
       paint(box) {
         const dpr = window.devicePixelRatio || 1;
         const places = [...box.querySelectorAll('.bx-frow > canvas')];
-        return plumageFill(
-          places,
-          `${W}x${H}@${dpr}`,
-          (paint) =>
-            paint && {
-              bands: places.map((c, i) => ({
-                w: c.clientWidth,
-                h: c.clientHeight,
-                top: bands[i].top,
-                rows: bands[i].rows,
-              })),
-              // sharp enough for the biggest feather at this screen's pixel density
-              scale: s * 1.1 * Math.min(dpr, 1.5) * 1.05,
-              colours: featherColours(),
-              // (the warm light and darker edges are painted in too: one layer fewer)
-              shadowY: L * 0.04,
-              shadowBlur: L * 0.03,
-              W,
-              H,
-              left: -pad,
-              dpr,
-            }
-        );
+        return plumageFill(places, `${W}x${H}@${dpr}`, () => ({
+          bands: places.map((c, i) => ({
+            w: c.clientWidth,
+            h: c.clientHeight,
+            top: bands[i].top,
+            rows: bands[i].rows,
+          })),
+          // sharp enough for the biggest feather at this screen's pixel density
+          scale: s * 1.1 * Math.min(dpr, 1.5) * 1.05,
+          colours: featherColours(),
+          // (the warm light and darker edges are painted in too: one layer fewer)
+          shadowY: L * 0.04,
+          shadowBlur: L * 0.03,
+          W,
+          H,
+          left: -pad,
+          dpr,
+        }));
       },
     };
   },

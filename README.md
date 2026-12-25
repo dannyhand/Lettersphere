@@ -527,7 +527,7 @@ js/
   backgrounds-*.js      ...and of the rest, a few themes per file (each says which)
   bg-kit.js             helpers the background files share
   retro-scenes.js, lowpoly.js  Castle's and Treasure's 3D scenes, and what draws them
-  painting.js           Watercolor's, Plumage's, Castle's and Treasure's pictures, painted by...
+  painting.js           Plumage's, Castle's and Treasure's pictures, painted by...
   painter.js, paint-worker.js  ...a background thread, so the game doesn't wait
   motion.js             reduced motion
   leaderboard.js        online leaderboard (api/leaderboard.php)
