@@ -698,26 +698,26 @@ const TILE_CORNER = (x, y, k) =>
     .join('') +
   `<circle r="2" style="fill:${COBALT.deep}"/></g>`;
 
-/** A peony seen from the front: rings of scalloped petals. */
+/** A peony seen from the front, `s` from its middle to its edge: rings of round petals, each ring's in the gaps of the last. */
 function peony(x, y, s) {
   let g = '';
-  for (const [k, fill] of [
-    [1, COBALT.pale],
-    [0.72, COBALT.light],
-    [0.45, COBALT.mid],
-  ]) {
+  for (const [i, [k, n, fill]] of [
+    [1, 9, COBALT.pale],
+    [0.74, 8, COBALT.light],
+    [0.47, 6, COBALT.mid],
+  ].entries()) {
     let d = '';
-    const n = 9;
-    for (let i = 0; i <= n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const a2 = ((i + 0.5) / n) * Math.PI * 2;
-      const px = x + Math.cos(a) * s * k;
-      const py = y + Math.sin(a) * s * k;
-      if (!i) d += `M${fx(px)} ${fx(py)}`;
-      else
-        d += `Q${fx(x + Math.cos(a2 - Math.PI / n) * s * k * 1.25)} ${fx(y + Math.sin(a2 - Math.PI / n) * s * k * 1.25)} ${fx(px)} ${fx(py)}`;
+    let creases = '';
+    /** A point `out` of the way to this ring's edge, `turn` petals round. */
+    const at = (turn, out) => {
+      const a = ((turn + i / 2) / n) * Math.PI * 2;
+      return `${fx(x + Math.cos(a) * s * k * out)} ${fx(y + Math.sin(a) * s * k * out)}`;
+    };
+    for (let p = 0; p < n; p++) {
+      d += `${p ? '' : `M${at(0, 0.84)}`}C${at(p - 0.06, 1.08)} ${at(p + 0.3, 1.1)} ${at(p + 0.5, 1)}C${at(p + 0.7, 1.1)} ${at(p + 1.06, 1.08)} ${at(p + 1, 0.84)}`;
+      creases += `M${at(p + 1, 0.84)}Q${at(p + 0.96, 0.72)} ${at(p + 1, 0.6)}`;
     }
-    g += `<path d="${d}Z" style="fill:${fill};${BRUSH};stroke-width:1.4"/>`;
+    g += `<path d="${d}Z" style="fill:${fill};${BRUSH};stroke-width:1.4"/><path d="${creases}" style="fill:none;${BRUSH};stroke-width:1"/>`;
   }
   return g + `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * 0.15)}" style="fill:${COBALT.deep}"/>`;
 }
@@ -773,15 +773,65 @@ function vine(r, x0, H, M, dir) {
 
 /** A swallow in flight (wings in their own layer so they can beat). */
 const SWALLOW_BODY =
-  '<svg viewBox="-50 -30 100 60" class="bm-swbody">' +
+  '<svg viewBox="-50 -30 100 60">' +
   `<path d="M-30 2C-18-4 6-7 22-4 28-6 33-4 35-1 31 1 27 2 22 3 8 8-10 8-22 5L-46 14-36 5-48 0Z" style="fill:${COBALT.deep}"/>` +
   `<path d="M-12 5C0 8 12 6 20 3" style="fill:none;stroke:#f3f6fb;stroke-width:2;stroke-linecap:round"/>` +
   '</svg>';
 const SWALLOW_WINGS =
-  '<svg viewBox="-50 -30 100 60" class="bm-swwings">' +
+  '<svg viewBox="-50 -30 100 60">' +
   `<path d="M2-3C-4-14-14-24-30-28-18-18-12-8-8 0Z" style="fill:${COBALT.mid};stroke:${COBALT.deep};stroke-width:1.2"/>` +
   `<path d="M6-2C2-10-4-18-14-22-8-14-6-8-2 0Z" style="fill:${COBALT.deep}"/>` +
   '</svg>';
+
+/** The rim along the top, `W` px across: a band of blue, a row of scallops with curls, and a line. */
+function scallopedRim(W, M) {
+  const rimY = M * 0.035;
+  const sc = M * 0.08; // how wide a scallop is
+  let scallops = '';
+  for (let x = -sc / 2; x < W + sc; x += sc) {
+    scallops += `<path d="M${fx(x)} ${fx(rimY)}Q${fx(x + sc / 2)} ${fx(rimY + sc * 0.9)} ${fx(x + sc)} ${fx(rimY)}" style="fill:${COBALT.pale};${BRUSH};stroke-width:1.3"/>`;
+    scallops += `<path d="M${fx(x + sc * 0.5)} ${fx(rimY + sc * 0.5)}c${fx(-sc * 0.12)} 0 ${fx(-sc * 0.14)} ${fx(-sc * 0.18)} 0 ${fx(-sc * 0.2)}" style="fill:none;${BRUSH};stroke-width:1.2"/>`;
+  }
+  return (
+    `<rect width="${fx(W)}" height="${fx(rimY)}" style="fill:${COBALT.mid}"/>` +
+    scallops +
+    `<path d="M0 ${fx(rimY + sc * 0.95)}H${fx(W)}" style="${BRUSH};stroke-width:1"/>`
+  );
+}
+
+/** The middle of a plate, its rim R from (cx, cy): rings, a band of petals, and a flower in the centre (this solid: 0 to 1). */
+function plateMiddle(cx, cy, R, solid) {
+  let plate = `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R)}" style="fill:none;stroke:${COBALT.light};stroke-width:2"/>`;
+  plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.93)}" style="fill:none;stroke:${COBALT.light};stroke-width:1"/>`;
+  const n = 24;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2;
+    const x = cx + Math.cos(a) * R * 0.82;
+    const y = cy + Math.sin(a) * R * 0.82;
+    plate += `<path d="M0 -${fx(R * 0.09)}C${fx(R * 0.05)} -${fx(R * 0.04)} ${fx(R * 0.05)} ${fx(R * 0.04)} 0 ${fx(R * 0.09)} -${fx(R * 0.05)} ${fx(R * 0.04)} -${fx(R * 0.05)} -${fx(R * 0.04)} 0 -${fx(R * 0.09)}Z" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx((a * 180) / Math.PI + 90)})" style="fill:${COBALT.pale};stroke:${COBALT.light};stroke-width:1"/>`;
+  }
+  plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.7)}" style="fill:none;stroke:${COBALT.light};stroke-width:1.2"/>`;
+  return `${plate}<g style="opacity:${solid}">${peony(cx, cy, R * 0.32)}</g>`;
+}
+
+/** A wall of tiles from `top` down to `H`: `n` across `W` px, each with a motif, and a flourish where four meet. */
+function tileWall(W, H, top, n) {
+  const T = W / n;
+  const rows = Math.ceil((H - top) / T - 0.01);
+  let tiles = `<rect x="0" y="${fx(top)}" width="${fx(W)}" height="${fx(H - top)}" style="fill:#f8fafd"/>`;
+  let grout = '';
+  let corners = '';
+  for (let row = 0; row < rows; row++) {
+    const y = top + row * T;
+    grout += `M0 ${fx(y)}H${fx(W)}`;
+    for (let c = 0; c < n; c++)
+      tiles += `<g transform="translate(${fx((c + 0.2) * T)} ${fx(y + T * 0.2)}) scale(${fx((T * 0.6) / 100)})">${TILE_MOTIFS[(c + row * 2) % TILE_MOTIFS.length]}</g>`;
+  }
+  for (let c = 0; c <= n; c++) grout += `M${fx(c * T)} ${fx(top)}V${fx(H)}`;
+  for (let c = 0; c <= n; c++)
+    for (let row = 0; row < rows; row++) corners += TILE_CORNER(c * T, top + row * T, T / 90);
+  return `${tiles}<path d="${grout}" style="stroke:#aebbd3;stroke-width:1.5"/>${corners}`;
+}
 
 /**
  * Porcelain: a blue-and-white plate: a scalloped rim, a faint centre medallion,
@@ -791,57 +841,18 @@ function porcelain(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const M = Math.min(W, H);
-  let art = '';
-  // the rim at the top: lines and a row of scallops with curls
-  const rimY = M * 0.035;
-  const sc = M * 0.08;
-  let scallops = '';
-  for (let x = -sc / 2; x < W + sc; x += sc) {
-    scallops += `<path d="M${fx(x)} ${fx(rimY)}Q${fx(x + sc / 2)} ${fx(rimY + sc * 0.9)} ${fx(x + sc)} ${fx(rimY)}" style="fill:${COBALT.pale};${BRUSH};stroke-width:1.3"/>`;
-    scallops += `<path d="M${fx(x + sc * 0.5)} ${fx(rimY + sc * 0.5)}c${fx(-sc * 0.12)} 0 ${fx(-sc * 0.14)} ${fx(-sc * 0.18)} 0 ${fx(-sc * 0.2)}" style="fill:none;${BRUSH};stroke-width:1.2"/>`;
-  }
-  art +=
-    `<rect width="${fx(W)}" height="${fx(rimY)}" style="fill:${COBALT.mid}"/>` +
-    scallops +
-    `<path d="M0 ${fx(rimY + sc * 0.95)}H${fx(W)}" style="${BRUSH};stroke-width:1"/>`;
-  // the middle of a plate, faint (it sits behind the crossword): rings, a band of
-  // petals and a flower in the centre
-  {
-    const cx = W / 2;
-    const cy = H * 0.42;
-    const R = Math.min(W * 0.46, H * 0.36);
-    let plate = `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R)}" style="fill:none;stroke:${COBALT.light};stroke-width:2"/>`;
-    plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.93)}" style="fill:none;stroke:${COBALT.light};stroke-width:1"/>`;
-    const n = 24;
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * Math.PI * 2;
-      const x = cx + Math.cos(a) * R * 0.82;
-      const y = cy + Math.sin(a) * R * 0.82;
-      plate += `<path d="M0 -${fx(R * 0.09)}C${fx(R * 0.05)} -${fx(R * 0.04)} ${fx(R * 0.05)} ${fx(R * 0.04)} 0 ${fx(R * 0.09)} -${fx(R * 0.05)} ${fx(R * 0.04)} -${fx(R * 0.05)} -${fx(R * 0.04)} 0 -${fx(R * 0.09)}Z" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx((a * 180) / Math.PI + 90)})" style="fill:${COBALT.pale};stroke:${COBALT.light};stroke-width:1"/>`;
-    }
-    plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.7)}" style="fill:none;stroke:${COBALT.light};stroke-width:1.2"/>`;
-    plate += `<g style="opacity:.55">${peony(cx, cy, R * 0.32)}</g>`;
-    art += `<g style="opacity:.6">${plate}</g>`;
-  }
-  // vines climbing both sides
-  art += vine(r, M * 0.1, H, M, 1) + vine(r, W - M * 0.1, H, M, -1);
-  // a band of tiles along the bottom
+  // how many tiles go across the bottom, and how far down they start (a row and a bit)
   const n = Math.max(3, Math.round(W / (M * 0.24)));
-  const T = W / n;
-  const top = H - T * 1.25;
-  let tiles = `<rect x="0" y="${fx(top)}" width="${fx(W)}" height="${fx(H - top)}" style="fill:#f8fafd"/>`;
-  for (let row = 0; row < 2; row++)
-    for (let c = 0; c < n; c++) {
-      const x = c * T;
-      const y = top + row * T;
-      tiles += `<g transform="translate(${fx(x + T * 0.2)} ${fx(y + T * 0.2)}) scale(${fx((T * 0.6) / 100)})">${TILE_MOTIFS[(c + row * 2) % TILE_MOTIFS.length]}</g>`;
-    }
-  let grout = `M0 ${fx(top)}H${fx(W)}M0 ${fx(top + T)}H${fx(W)}`;
-  for (let c = 0; c <= n; c++) grout += `M${fx(c * T)} ${fx(top)}V${fx(H)}`;
-  tiles += `<path d="${grout}" style="stroke:#aebbd3;stroke-width:1.5"/>`;
-  for (let c = 0; c <= n; c++)
-    for (let row = 0; row < 2; row++) tiles += TILE_CORNER(c * T, top + row * T, T / 90);
-  art += tiles + `<path d="M0 ${fx(top - 4)}H${fx(W)}" style="${BRUSH};stroke-width:2"/>`;
+  const top = H - (W / n) * 1.25;
+  const art =
+    scallopedRim(W, M) +
+    // the plate, faint: it sits behind the crossword
+    `<g style="opacity:.6">${plateMiddle(W / 2, H * 0.42, Math.min(W * 0.46, H * 0.36), 0.55)}</g>` +
+    // vines climbing both sides
+    vine(r, M * 0.1, H, M, 1) +
+    vine(r, W - M * 0.1, H, M, -1) +
+    tileWall(W, H, top, n) +
+    `<path d="M0 ${fx(top - 4)}H${fx(W)}" style="${BRUSH};stroke-width:2"/>`;
   let h =
     el('bg-glow', { background: 'radial-gradient(ellipse at 50% 40%, #fdfeff, #eef2f8 60%, #e2e8f2)' }) +
     screen(art);
@@ -877,6 +888,16 @@ function porcelain(r) {
   return h;
 }
 
+// The great flower's petals, in rings from the back to the front: [how many, how long, colour].
+const GREAT_RINGS = [
+  [12, 1, COBALT.pale],
+  [12, 0.72, COBALT.light],
+  [8, 0.45, COBALT.mid],
+];
+/** One of its petals, in a 44 x 100 box, its foot at the bottom. */
+const greatPetal = (fill) =>
+  `<path d="M22 100C6 80 0 50 4 26 8 10 16 2 22 0 28 2 36 10 40 26 44 50 38 80 22 100Z" style="fill:${fill};${BRUSH};stroke-width:1.6;vector-effect:non-scaling-stroke"/><path d="M22 96V12M22 70 12 40M22 70 32 40" style="fill:none;${BRUSH};stroke-width:1;vector-effect:non-scaling-stroke"/>`;
+
 /** Win: a great blue flower unfurls petal by petal, blossoms open round the edges and swallows burst out. */
 function porcelainWin(r, W, H) {
   const M = Math.min(W, H);
@@ -884,11 +905,7 @@ function porcelainWin(r, W, H) {
   const cy = H * 0.46;
   const big = Math.max(W, H) * 0.42;
   let h = '';
-  for (const [ring, n, len, fill, t0] of [
-    [0, 12, 1, COBALT.pale, 0.05],
-    [1, 12, 0.72, COBALT.light, 0.35],
-    [2, 8, 0.45, COBALT.mid, 0.65],
-  ]) {
+  for (const [ring, [n, len, fill]] of GREAT_RINGS.entries()) {
     for (let k = 0; k < n; k++) {
       const a = (k / n) * 360 + (ring % 2 ? 180 / n : 0);
       const L = big * len;
@@ -900,9 +917,9 @@ function porcelainWin(r, W, H) {
           width: `${fx(L * 0.44)}px`,
           height: `${fx(L)}px`,
           '--a': `${fx(a)}deg`,
-          '--t': `${fx(t0 + k * 0.03)}s`,
+          '--t': `${fx(0.05 + ring * 0.3 + k * 0.03)}s`,
         },
-        `<svg viewBox="0 0 44 100" preserveAspectRatio="none"><path d="M22 100C6 80 0 50 4 26 8 10 16 2 22 0 28 2 36 10 40 26 44 50 38 80 22 100Z" style="fill:${fill};${BRUSH};stroke-width:1.6;vector-effect:non-scaling-stroke"/><path d="M22 96V12M22 70 12 40M22 70 32 40" style="fill:none;${BRUSH};stroke-width:1;vector-effect:non-scaling-stroke"/></svg>`
+        `<svg viewBox="0 0 44 100" preserveAspectRatio="none">${greatPetal(fill)}</svg>`
       );
     }
   }

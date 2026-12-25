@@ -1,0 +1,261 @@
+/*! Porcelain, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for porcelain.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.porcelain {
+  position: relative;
+}
+.porcelain-scene,
+.porcelain-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.porcelain-scene {
+  background: #f3f6fb;
+}
+.porcelain > * {
+  position: absolute;
+}
+.porcelain svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.porcelain-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.porcelain-glow {
+  inset: 0;
+}
+
+/* a glint of light gliding across the glaze now and then */
+.porcelain-glint {
+  top: -15cqh;
+  left: 0;
+  width: 14cqmax;
+  height: 130cqh;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55) 50%, transparent);
+  will-change: transform;
+  animation: porcelain-glint var(--d) ease-in-out infinite;
+}
+@keyframes porcelain-glint {
+  0% {
+    transform: translateX(-30cqmax) rotate(20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(calc(100cqw + 20cqmax)) rotate(20deg);
+  }
+}
+
+/* swallows: they glide across along a gentle arc, wings beating */
+.porcelain-swallow,
+.porcelain-burst {
+  will-change: transform;
+}
+
+.porcelain-swallow > svg,
+.porcelain-burst > svg,
+.porcelain-wings,
+.porcelain-wings > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.porcelain-wings {
+  transform-origin: 50% 50%;
+  animation: porcelain-flap var(--fd) ease-in-out infinite alternate;
+}
+@keyframes porcelain-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.55);
+  }
+}
+
+.porcelain-swallow {
+  opacity: 0;
+  animation: porcelain-swallow var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes porcelain-swallow {
+  0% {
+    transform: translate(var(--x0), var(--y0)) scaleX(var(--flip));
+    opacity: 1;
+  }
+  20% {
+    transform: translate(var(--xm), var(--ym)) scaleX(var(--flip)) rotate(-4deg);
+  }
+  40% {
+    transform: translate(var(--x1), var(--y1)) scaleX(var(--flip));
+    opacity: 1;
+  }
+  40.1%,
+  100% {
+    transform: translate(var(--x1), var(--y1)) scaleX(var(--flip));
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.porcelain-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: porcelain-win 4s ease-in-out both;
+}
+@keyframes porcelain-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.porcelain-win > * {
+  position: absolute;
+}
+
+/* the win: petals unfurl from the middle, blossoms open, swallows burst out */
+.porcelain-petal {
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: porcelain-petal 1.2s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--t) both;
+}
+@keyframes porcelain-petal {
+  0% {
+    transform: rotate(var(--a)) scale(0.2, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) scale(1, 1);
+    opacity: 1;
+  }
+}
+
+.porcelain-petal > svg,
+.porcelain-bud > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.porcelain-bud {
+  opacity: 0;
+  animation: porcelain-bud 1s cubic-bezier(0.2, 0.8, 0.3, 1.2) var(--t) both;
+}
+@keyframes porcelain-bud {
+  0% {
+    transform: scale(0) rotate(-60deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+.porcelain-burst {
+  opacity: 0;
+  animation: porcelain-burst 2s cubic-bezier(0.3, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes porcelain-burst {
+  0% {
+    transform: translate(0, 0) scaleX(var(--flip)) scale(0.3);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scaleX(var(--flip)) scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a tile, with what's painted over its edges cut off */
+.porcelain-tile {
+  overflow: hidden;
+  border-radius: 3%;
+  box-shadow: 0 1px 4px rgba(27, 58, 138, 0.28);
+}
+/* the swallow, keeping its place in the air */
+.porcelain-hover {
+  will-change: transform;
+  animation: porcelain-hover 2.2s ease-in-out infinite alternate;
+}
+.porcelain-hover > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes porcelain-hover {
+  from {
+    transform: translateY(-5%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(5%) rotate(2deg);
+  }
+}
+/* the great flower turning */
+.porcelain-turn {
+  will-change: transform;
+  animation: porcelain-turn 80s linear infinite;
+}
+.porcelain-turn > svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes porcelain-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .porcelain * {
+    animation: none !important;
+  }
+  .porcelain .porcelain-glint {
+    opacity: 0;
+  }
+  .porcelain .porcelain-swallow {
+    opacity: 0;
+  }
+}
+.reduce-motion .porcelain * {
+  animation: none !important;
+}
+.reduce-motion .porcelain .porcelain-glint {
+  opacity: 0;
+}
+.reduce-motion .porcelain .porcelain-swallow {
+  opacity: 0;
+}
