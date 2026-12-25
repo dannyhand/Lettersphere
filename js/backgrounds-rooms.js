@@ -2716,111 +2716,527 @@ function theaterWin(r, W, H) {
 
 // The potions' colours: [the liquid, its deep end, its pale shine, the same as r, g, b for its glow].
 const BREWS = [
-  ['#5fe08a', '#1c8a55', '#d3ffdf', '95, 224, 138'], // green
-  ['#f07be0', '#a02f94', '#ffdcf9', '240, 123, 224'], // orchid
-  ['#ffb84a', '#c4661a', '#fff0c9', '255, 184, 74'], // amber
-  ['#59b8ff', '#1f63b8', '#d9f0ff', '89, 184, 255'], // blue
-  ['#ff6f66', '#b3262f', '#ffdcd6', '255, 111, 102'], // red
-  ['#a98bff', '#5a3cc4', '#e9e1ff', '169, 139, 255'], // violet
-  ['#4fe0d0', '#16877f', '#d3fffa', '79, 224, 208'], // sea green
+  ['#5fe08a', '#1c8a55', '#d3ffdf', '95, 224, 138'], // 0 green
+  ['#f07be0', '#a02f94', '#ffdcf9', '240, 123, 224'], // 1 orchid
+  ['#ffb84a', '#c4661a', '#fff0c9', '255, 184, 74'], // 2 amber
+  ['#59b8ff', '#1f63b8', '#d9f0ff', '89, 184, 255'], // 3 blue
+  ['#ff6f66', '#b3262f', '#ffdcd6', '255, 111, 102'], // 4 red
+  ['#a98bff', '#5a3cc4', '#e9e1ff', '169, 139, 255'], // 5 violet
+  ['#4fe0d0', '#16877f', '#d3fffa', '79, 224, 208'], // 6 sea green
+  ['#f9e65c', '#c4921a', '#fffbd2', '249, 230, 92'], // 7 lemon
+  ['#b9ec4e', '#5c8f1c', '#f0ffd0', '185, 236, 78'], // 8 lime
+  ['#e6ecff', '#93a5dc', '#ffffff', '214, 225, 255'], // 9 moonlight
+  ['#4d62e6', '#161a5c', '#c3ceff', '104, 124, 245'], // 10 the night sky
 ];
 
-// The potions' gradients: for each colour the bottle half full (br-brew0...)
-// and three quarters full (br-full0...), with a hard edge at the liquid's
-// surface, and its glow (br-glow0...). They're in the bottles' own units.
-const POTION_PAINT = BREWS.map(([mid, deep, pale], i) => {
-  /** A bottle's gradient, the liquid's surface `y` units up. */
-  const filled = (id, y) => {
-    const at = 1 - y / 60;
-    return `<linearGradient id="${id}${i}" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="0"><stop offset="0" stop-color="#eafff8" stop-opacity=".34"/><stop offset="${fx(at)}" stop-color="#eafff8" stop-opacity=".16"/><stop offset="${fx(at)}" stop-color="${pale}"/><stop offset="${fx(at + 0.05)}" stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/></linearGradient>`;
+// Potions in two layers: [the colour on top, the one it lies on] (places in BREWS).
+const LAYERS = [
+  [7, 4],
+  [3, 1],
+  [6, 5],
+  [1, 2],
+  [8, 3],
+  [9, 5],
+];
+
+// The potions' gradients, for a bottle of any size: each colour half full
+// (br-brew0...) and nearly full (br-full0...), the ones in two layers
+// (br-layer0...), with a hard edge at the liquid's surface; and each colour's
+// glow (br-glow0...).
+const POTION_PAINT = (() => {
+  /** Clear glass, then the potion's `colours` from its surface, `up` of the way up the bottle: [how far down it, colour] each. */
+  const filled = (id, up, colours) => {
+    const at = 1 - up;
+    return lin(id, [
+      [0, '#eafff8', 0.34],
+      [at, '#eafff8', 0.16],
+      ...colours.map(([t, colour]) => [+(at + up * t).toFixed(3), colour]),
+    ]);
   };
   return (
-    filled('br-brew', 23) +
-    filled('br-full', 32) +
-    rad(`br-glow${i}`, [
-      [0, mid, 0.75],
-      [0.4, mid, 0.28],
-      [1, mid, 0],
-    ])
+    BREWS.map(([mid, deep, pale], i) => {
+      const plain = [
+        [0, pale],
+        [0.09, mid],
+        [1, deep],
+      ];
+      const glow = [
+        [0, mid, 0.75],
+        [0.4, mid, 0.28],
+        [1, mid, 0],
+      ];
+      return (
+        filled(`br-brew${i}`, 0.45, plain) + filled(`br-full${i}`, 0.65, plain) + rad(`br-glow${i}`, glow)
+      );
+    }).join('') +
+    LAYERS.map(([a, b], i) => {
+      const [[top, , pale], [low, deep]] = [BREWS[a], BREWS[b]];
+      return filled(`br-layer${i}`, 0.65, [
+        [0, pale],
+        [0.08, top],
+        [0.4, top],
+        [0.6, low],
+        [1, deep],
+      ]);
+    }).join('')
   );
-}).join('');
+})();
 
-// The bottles, each standing on (0, 0): [its outline, how wide it is, where its
-// cork goes (y, and half its width), anything more on it].
-const BOTTLES = [
-  // a round flask
-  ['M-5-49H5V-36C16-32 20-24 20-17C20-6 12 0 0 0C-12 0-20-6-20-17C-20-24-16-32-5-36Z', 40, [-49, 4.5], ''],
-  // a cone
-  [
-    'M-5-51H5V-35L19-6Q20 0 14 0H-14Q-20 0-19-6L-5-35Z',
-    40,
-    [-51, 4.5],
-    line('M12-8H16M9.5-14H13M7.5-20H10.5', '#ffffff', 1, 0.7),
-  ],
-  // a tall one, with a label
-  [
-    'M-5-58H5V-48Q9-45 9-38V-4Q9 0 5 0H-5Q-9 0-9-4V-38Q-9-45-5-48Z',
-    20,
-    [-58, 4.5],
-    box(-9, -29, 18, 13, '#f3e6c4') + line('M-5-25H5M-5-21H3', '#8a6a48', 1.1),
-  ],
+// What's in some of the potions, about (0, 0) and some 16 across.
+const INSIDE = {
+  // (little stars, for the night sky)
+  stars: area(
+    [
+      [-6, -5, 3.2],
+      [5, -8, 2.4],
+      [8, 2, 3],
+      [-1, 1, 2],
+      [-9, 5, 2.2],
+      [3, 7, 2.4],
+    ]
+      .map(([x, y, q]) => {
+        const s = q * 0.24;
+        return `M${x} ${fx(y - q)}L${fx(x + s)} ${fx(y - s)}L${fx(x + q)} ${y}L${fx(x + s)} ${fx(y + s)}L${x} ${fx(y + q)}L${fx(x - s)} ${fx(y + s)}L${fx(x - q)} ${y}L${fx(x - s)} ${fx(y - s)}Z`;
+      })
+      .join(''),
+    '#fff6c9'
+  ),
+  swirl: line('M-9 4C-10-7 8-9 8 0C8 7-4 6-3 0C-2.5-3 2-3 2 0', '#ffffff', 1.8, 0.75),
+  eyes:
+    area(ring(-4.5, 2, 5) + ring(5.5, -2.5, 4.4), '#fffaf0') +
+    area(ring(-3.6, 1.4, 2.7), '#3f8f5a') +
+    area(ring(4.6, -2, 2.4), '#b0532c') +
+    area(ring(-3.3, 1.2, 1.3) + ring(4.4, -1.8, 1.1), '#14181c'),
+  leaf:
+    line('M0 8C-1 2 1-4 0-10', '#1f5f36', 1.4) +
+    area(
+      'M0-1C-6-1-9-4-9-8C-4-8 0-6 0-1ZM0 4C6 4 9 1 9-3C4-3 0-1 0 4ZM0-8C-3-9-4-12-2-15C1-13 2-11 0-8Z',
+      '#2c7a45'
+    ),
+  bolt: area('M2.5-11L-7 1H-1L-4 10L7-3H1L6-11Z', '#fff6b0'),
+  flame:
+    area('M0-14C1-8 9-5 8 3C7 9-7 9-8 3C-8.5-1-5-3-5-7C-2-6-1-10 0-14Z', '#ff8a3a') +
+    area('M0-6C1-3 5-1 4.5 3.5C4 7-4 7-4.5 3.5C-5 0-1-2 0-6Z', '#ffe38a'),
+  toadstools:
+    area('M-6 9L-5 0H-1L0 9ZM3 9L4 3H7L8 9Z', '#fbeed2') +
+    area('M-11 1C-10-9 4-9 5 1Q-3 4-11 1ZM0 4C1-3 11-3 12 4Q6 6 0 4Z', '#e2486f') +
+    area(ring(-6, -3, 1.4) + ring(-1, -4, 1.5) + ring(5, 1.5, 1.1) + ring(8.5, 2, 1), '#fff3e6'),
+  pearls:
+    area(
+      ring(-7, 5, 3) + ring(0, 6, 3.2) + ring(7, 5, 2.8) + ring(-3.5, 1, 2.8) + ring(4, 1, 2.6),
+      '#fff4f8'
+    ) +
+    area(ring(-8, 4, 1) + ring(-1, 5, 1) + ring(6, 4, 0.9) + ring(-4.5, 0, 0.9) + ring(3, 0, 0.8), '#e8b8d8'),
+  fireflies:
+    area(
+      ring(-7, -8, 4.5) + ring(6, -3, 5) + ring(-4, 4, 4.5) + ring(3, -14, 4) + ring(9, 7, 4),
+      '#fff27a',
+      0.3
+    ) +
+    area(
+      ring(-7, -8, 1.8) + ring(6, -3, 2) + ring(-4, 4, 1.8) + ring(3, -14, 1.6) + ring(9, 7, 1.6),
+      '#fffbd2'
+    ),
+};
+
+// The pictures on the labels, about (0, 0) and some 9 across.
+const LABELS = {
+  words: line('M-5-2H5M-5 2H3', '#8a6a48', 1.2),
+  moon: area('M1.5-4.5A4.6 4.6 0 1 0 4.4 2.4A3.8 3.8 0 0 1 1.5-4.5Z', '#5d4a9c'),
+  star: area('M0-5L1.4-1.6L5-1.4L2.3 1L3.1 4.5L0 2.6L-3.1 4.5L-2.3 1L-5-1.4L-1.4-1.6Z', '#b0532c'),
+  drop: area('M0-5C2-2 4 0 4 2A4 3.4 0 0 1-4 2C-4 0-2-2 0-5Z', '#a02f4a'),
+  leaf: area('M-4.5 3.5C-5-3 0-5 5-4C5 2 1 5-4.5 3.5Z', '#3c7a48') + line('M-5 4.5L2-2', '#f3e6c4', 0.9),
+  skull:
+    area('M-4-1C-4-6 4-6 4-1C4 1 3 1.6 2.4 2V4.5H-2.4V2C-3 1.6-4 1-4-1Z', '#4a3a4c') +
+    area(ring(-1.7, -1.2, 1.1) + ring(1.7, -1.2, 1.1), '#f3e6c4'),
+};
+
+// What closes the bottles, each standing on the middle of a mouth 9 wide.
+const STOPPERS = {
+  cork: area('M-4.5 0L-5.3-6.5H5.3L4.5 0Z', '#b98a55') + line('M-3.5-4.5H3', '#e3bd8a', 1),
+  // (a cork dipped in red wax)
+  wax:
+    area(
+      'M-5.8-6Q-5-9 0-9Q5-9 5.8-6V1Q5.6 5 4 4.6Q3 4 3 1.5Q2 1 1.5 2Q1.4 7-.4 7Q-2 7-2-.5Q-3 0-3.4 3Q-5.6 4-5.8 0Z',
+      '#c4323f'
+    ) + line('M-3-7Q0-8 2.5-7', '#ff9a94', 1.3),
+  ball:
+    area('M-3 0L-2-4H2L3 0Z', '#d9efff', 0.85) +
+    oval(0, -8, 5.4, '#8fc6ff', 5.4, 0.85) +
+    oval(-1.8, -9.8, 1.6, '#ffffff'),
+  // (cut glass, coming to a point)
+  spire:
+    area('M-3 0L-2-3H2L3 0Z', '#e9ddff', 0.85) +
+    area('M0-19C-3-13-5.4-10-5.4-7Q-5-3 0-2.6Q5-3 5.4-7C5.4-10 3-13 0-19Z', '#c9b3ff', 0.9) +
+    line('M-2.4-6Q-2.4-10 0-14', '#ffffff', 1.3),
+  gold:
+    box(-5.8, -5.5, 11.6, 5.5, '#d9a441', 1) +
+    area('M-4.4-5.5Q0-11 4.4-5.5Z', '#efcb6e') +
+    oval(0, -10, 2.1, '#efcb6e') +
+    line('M-3-4.5V-1M0-4.5V-1M3-4.5V-1', '#8a6420', 1),
+};
+
+// The bottles, each standing on (0, 0): its outline (`d`), how wide it is (`w`),
+// its mouth (how high it is, half its width, and how far off the middle, if it
+// is) and the light on its shoulder (`shine`). Some also have: the middle of
+// what's in them (`mid`; else [0, -13]), bubbles of their own (`fizz`; '' for
+// none), a label (its middle, width and height), and more on the glass (`more`)
+// or behind it (`back`).
+const BOTTLES = {
+  // round
+  flask: {
+    d: 'M-5-49H5V-36C16-32 20-24 20-17C20-6 12 0 0 0C-12 0-20-6-20-17C-20-24-16-32-5-36Z',
+    w: 40,
+    mouth: [49, 4.5],
+    shine: 'M-12-25Q-16-18-13-10',
+    mid: [1, -15],
+  },
+  cone: {
+    d: 'M-5-51H5V-35L19-6Q20 0 14 0H-14Q-20 0-19-6L-5-35Z',
+    w: 40,
+    mouth: [51, 4.5],
+    shine: 'M-8-26L-14-12',
+    mid: [0, -11],
+    more: line('M12-8H16M9.5-14H13M7.5-20H10.5', '#ffffff', 1, 0.7),
+  },
+  // tall, with a label
+  tall: {
+    d: 'M-5-58H5V-48Q9-45 9-38V-4Q9 0 5 0H-5Q-9 0-9-4V-38Q-9-45-5-48Z',
+    w: 20,
+    mouth: [58, 4.5],
+    shine: 'M-5.5-42V-32',
+    label: [0, -22, 18, 14],
+  },
   // a decanter, cut like a jewel
-  [
-    'M-5-45H5V-38L16-31V-3Q16 0 13 0H-13Q-16 0-16-3V-31L-5-38Z',
-    32,
-    [-45, 4.5],
-    line('M-16-31H16M-6-31V0M6-31V0', '#ffffff', 0.9, 0.45),
-  ],
-  // a heart, on a little foot
-  [
-    'M-4-50H4V-41C9-46 21-43 21-31C21-18 8-10 1-3H9V0H-9V-3H-1C-8-10-21-18-21-31C-21-43-9-46-4-41Z',
-    42,
-    [-50, 3.8],
-    '',
-  ],
-  // a gourd: one ball on another
-  [
-    'M-4-58H4V-50C11-47 12-38 7-33C17-30 20-22 19-15C18-5 11 0 0 0C-11 0-18-5-19-15C-20-22-17-30-7-33C-12-38-11-47-4-50Z',
-    38,
-    [-58, 3.8],
-    line('M-7-33Q0-31 7-33', '#f3e6c4', 2.2),
-  ],
-  // a teardrop with a long neck
-  ['M-4-59H4C4-44 17-30 17-16C17-5 9 0 0 0C-9 0-17-5-17-16C-17-30-4-44-4-59Z', 34, [-59, 3.8], ''],
+  decanter: {
+    d: 'M-5-45H5V-38L16-31V-3Q16 0 13 0H-13Q-16 0-16-3V-31L-5-38Z',
+    w: 32,
+    mouth: [45, 4.5],
+    shine: 'M-12-27V-8',
+    more: line('M-16-31H16M-6-31V0M6-31V0', '#ffffff', 0.9, 0.45),
+  },
+  // on a little foot
+  heart: {
+    d: 'M-4-50H4V-41C9-46 21-43 21-31C21-18 8-10 1-3H9V0H-9V-3H-1C-8-10-21-18-21-31C-21-43-9-46-4-41Z',
+    w: 42,
+    mouth: [50, 3.8],
+    shine: 'M-15-36Q-18-29-12-21',
+    mid: [0, -23],
+    fizz: ring(-3, -14, 1.5) + ring(4, -18, 1.3) + ring(0, -20, 1),
+  },
+  // one ball on another
+  gourd: {
+    d: 'M-4-58H4V-50C11-47 12-38 7-33C17-30 20-22 19-15C18-5 11 0 0 0C-11 0-18-5-19-15C-20-22-17-30-7-33C-12-38-11-47-4-50Z',
+    w: 38,
+    mouth: [58, 3.8],
+    shine: 'M-12-25Q-16-18-13-10',
+    more: line('M-7-33Q0-31 7-33', '#f3e6c4', 2.2),
+  },
+  // a drop with a long neck
+  drop: {
+    d: 'M-4-59H4C4-44 17-30 17-16C17-5 9 0 0 0C-9 0-17-5-17-16C-17-30-4-44-4-59Z',
+    w: 34,
+    mouth: [59, 3.8],
+    shine: 'M-11-25Q-15-18-12-10',
+  },
+  star: {
+    d: `M-4.5-54H4.5V-38Q6-34 9.5-32.5L22-30.5Q26-29.5 23.5-26.5L15-17.5Q13.5-15.5 14-13L16.5-3Q17 1.5 12.5-.5L2.5-5.5Q0-6.8-2.5-5.5L-12.5-.5Q-17 1.5-16.5-3L-14-13Q-13.5-15.5-15-17.5L-23.5-26.5Q-26-29.5-22-30.5L-9.5-32.5Q-6-34-4.5-38Z`,
+    w: 48,
+    mouth: [54, 4.5],
+    shine: 'M-17-27L-10-19',
+    mid: [0, -18],
+    fizz: ring(-3, -12, 1.6) + ring(4, -17, 1.3) + ring(-1, -20, 1) + ring(9, -8, 1.2),
+  },
+  // a crescent moon on a foot
+  moon: {
+    d: 'M-7.5-55H1V-45.6Q6-45.6 11-42Q14-40 10.5-39.2C1-37-4-30-3.4-23C-2.6-14 6-9 15-10.5Q19-11 16-8C12.5-4.5 8-3 4-2.4V0H-14V-2.6C-21-7-25-15-24.4-24C-23.8-33-17-41-7.5-44Z',
+    w: 42,
+    mouth: [55, 4.2, -3.2],
+    shine: 'M-19-30Q-21-23-18-15',
+    mid: [-10, -17],
+    fizz: ring(-13, -10, 1.6) + ring(-8, -15, 1.2) + ring(-15, -18, 1) + ring(0, -7, 1.2),
+  },
+  // a ring, with a hole to see the wall through
+  hoop: {
+    d: `M-4.5-54H4.5V-42.6C15-40.6 21.5-32 21.5-22.5C21.5-12.5 15-4.6 6-2V0H-6V-2C-15-4.6-21.5-12.5-21.5-22.5C-21.5-32-15-40.6-4.5-42.6Z${ring(0, -22.5, 8.4)}`,
+    w: 43,
+    mouth: [54, 4.5],
+    shine: 'M-14.5-32Q-18.5-24-15-15',
+    mid: [0, -22],
+    fizz: ring(-12, -13, 1.6) + ring(12, -15, 1.4) + ring(2, -8, 1.4) + ring(-6, -8, 1) + ring(15, -21, 1),
+  },
+  skull: {
+    d: 'M-4.5-52H4.5V-45C15-44 20-37 20-28C20-21 17.5-18 14-16V-5Q14 0 9 0H-9Q-14 0-14-5V-16C-17.5-18-20-21-20-28C-20-37-15-44-4.5-45Z',
+    w: 40,
+    mouth: [52, 4.5],
+    shine: 'M-12.5-38Q-16.5-34-16-28',
+    fizz: '',
+    more:
+      area(
+        'M-13-25C-13-32-3-32-3-25C-3-19-13-19-13-25ZM13-25C13-32 3-32 3-25C3-19 13-19 13-25ZM0-18L-3-13H3Z',
+        '#0d1a1f',
+        0.72
+      ) + line('M-6.5-8V-1M0-8V-1M6.5-8V-1', '#0d1a1f', 1.6, 0.6),
+  },
+  // cut like a gem
+  gem: {
+    d: 'M-4.5-54H4.5V-45L15-38L21-24L9 0H-9L-21-24L-15-38L-4.5-45Z',
+    w: 42,
+    mouth: [54, 4.5],
+    shine: 'M-14-33L-17-25',
+    fizz: ring(-2, -9, 1.5) + ring(3, -14, 1.2) + ring(-3, -18, 1),
+    more: line('M-21-24H21M-15-38L-8-24L-3 0M15-38L8-24L3 0M-8-24L0-41L8-24', '#ffffff', 1, 0.5),
+  },
+  // a perfume bottle, all curves, with gold round its neck
+  genie: {
+    d: 'M-3.5-62H3.5V-49C4-42 7-40 11-35C19-26 18-13 7-7C4-5 5-3 10-1.5V0H-10V-1.5C-5-3-4-5-7-7C-18-13-19-26-11-35C-7-40-4-42-3.5-49Z',
+    w: 36,
+    mouth: [62, 3.5],
+    shine: 'M-9-30Q-14-23-10-15',
+    mid: [0, -21],
+    fizz: ring(-4, -14, 1.5) + ring(4, -18, 1.2) + ring(0, -22, 1),
+    more: line('M-4.6-54H4.6M-5-48.5H5', '#e0b552', 2.2) + line('M-10-1H10', '#e0b552', 2.4),
+  },
+  // a pillar of glass, twisted
+  twist: {
+    d: 'M-4.5-60H4.5V-52C12-51 14-45 10-41C16-39 17-31 12.5-28C18-25 18.5-17 14-13.5C19-9 16 0 8 0H-8C-16 0-19-9-14-13.5C-18.5-17-18-25-12.5-28C-17-31-16-39-10-41C-14-45-12-51-4.5-52Z',
+    w: 34,
+    mouth: [60, 4.5],
+    shine: 'M-9-37Q-12-34-10-31M-11-24Q-14-20-11.5-16.5',
+    more: line('M-10-41Q2-42 12.5-28M-12.5-28Q3-29 14-13.5M-14-13.5Q-2-14 7-1', '#ffffff', 1.6, 0.6),
+  },
+  // a jug, with a loop to carry it by
+  jug: {
+    d: 'M-5-49H5V-43C10-41 21-37 22-25V-5Q22 0 17 0H-17Q-22 0-22-5V-25C-21-37-10-41-5-43Z',
+    w: 44,
+    mouth: [49, 4.5],
+    shine: 'M-14-33Q-17-30-17-24',
+    label: [0, -16, 24, 17],
+    fizz: ring(-17, -8, 1.6) + ring(16, -12, 1.4) + ring(17, -20, 1) + ring(-16, -18, 1),
+    back: line('M6.5-46.5C14-51 21-44.5 14.8-40.6', '#eafff8', 3, 0.6),
+  },
+  // two little ones: a ball with its name on a string, and a square one
+  ball: {
+    d: 'M-4-33H4V-25C10-23 14-18 14-13C14-4 8 0 0 0C-8 0-14-4-14-13C-14-18-10-23-4-25Z',
+    w: 29,
+    mouth: [33, 4],
+    shine: 'M-8-18Q-10.5-13-8-8',
+    fizz: ring(-3, -6, 1.5) + ring(3, -10, 1.2) + ring(6, -5, 1),
+    more:
+      line('M-4.4-28H4.4', '#e3c48c', 1.6) +
+      line('M4-28Q9-29 10-24', '#e3c48c', 1) +
+      area('M6.5-24L10-26L13.5-24V-14H6.5Z', '#f3e6c4') +
+      line('M8.5-20.5H11.5M8.5-17.5H11.5', '#8a6a48', 1),
+  },
+  square: {
+    d: 'M-4.5-31H4.5V-26H9Q13-26 13-22V-3Q13 0 10 0H-10Q-13 0-13-3V-22Q-13-26-9-26H-4.5Z',
+    w: 26,
+    mouth: [31, 4.5],
+    shine: 'M-9.5-22V-19',
+    label: [0, -10.5, 19, 13],
+    fizz: '',
+  },
+  // for pickled things: a cloth tied over its mouth
+  jar: {
+    d: 'M-15-32H15V-28Q20-26 20-21V-5Q20 0 15 0H-15Q-20 0-20-5V-21Q-20-26-15-28Z',
+    w: 42,
+    shine: 'M-16-19V-8',
+    mid: [0, -11],
+    fizz: ring(-12, -5, 1.4) + ring(13, -8, 1.3) + ring(9, -15, 1),
+  },
+  // a flask in a basket
+  basket: {
+    d: 'M-5-52H5V-39C15-36 20-28 20-19C20-7 12 0 0 0C-12 0-20-7-20-19C-20-28-15-36-5-39Z',
+    w: 40,
+    mouth: [52, 4.5],
+    shine: 'M-11-31Q-14-28-15-24',
+    fizz: '',
+    more:
+      area('M-20-17Q0-12 20-17C20-6 12 0 0 0C-12 0-20-6-20-17Z', '#c08d4d') +
+      line('M-19-12Q0-7 19-12M-15-6Q0-2 15-6', '#8f6330', 1.4) +
+      line('M-14-15L-10-2M-7-14L-5-1M0-13.5V0M7-14L5-1M14-15L10-2', '#e2b878', 1.5) +
+      line('M-20-17Q0-12 20-17', '#e2b878', 2.6),
+  },
+  // (these two have drawings of their own: tubes() and sand())
+  tubes: { w: 54 },
+  sand: { w: 35 },
+  // brown glass, with a rubber bulb to squeeze
+  dropper: {
+    d: 'M-6-33H6V-30Q12-28 12-22V-3Q12 0 9 0H-9Q-12 0-12-3V-22Q-12-28-6-30Z',
+    w: 26,
+    shine: 'M-8.5-25V-22',
+    label: [0, -11, 21, 13],
+    fizz: '',
+    more:
+      box(-7, -39, 14, 7, '#2b2f3a', 1.5) +
+      area('M-4.5-39C-7-51 7-51 4.5-39Z', '#d1465c') +
+      line('M-2.4-42Q-2.6-46-.6-47', '#ffb3b8', 1.4),
+  },
+};
+
+/** The cloth over a jar's mouth, tied with string, in the colour given. */
+const cloth = (colour) =>
+  area(
+    'M-16.5-29Q-19-24-22-22Q-18-19-14-22Q-10-18.5-5-22Q0-18.5 5-22Q10-18.5 14-22Q18-19 22-22Q19-24 16.5-29Q17-37 0-37Q-17-37-16.5-29Z',
+    colour
+  ) +
+  area(
+    ring(-9, -33, 1.4) +
+      ring(0, -34, 1.4) +
+      ring(9, -33, 1.4) +
+      ring(-14, -24.5, 1.3) +
+      ring(-5, -25, 1.3) +
+      ring(5, -25, 1.3) +
+      ring(14, -24.5, 1.3),
+    '#ffffff',
+    0.7
+  ) +
+  line('M-16.5-29Q0-26 16.5-29', '#f3e6c4', 1.8);
+
+/** A rack of test tubes: a potion in each, of these four colours. */
+const tubes = (colours) =>
+  box(-25, -36, 3.4, 34, '#7a5236') +
+  box(21.6, -36, 3.4, 34, '#7a5236') +
+  colours
+    .map((c, i) => {
+      const x = -16.5 + i * 11;
+      const y = -[24, 16, 27, 20][i];
+      const tube = 'V-7Q4.2-3 0-3Q-4.2-3-4.2-7Z';
+      return put(
+        area(`M-4.2-42H4.2${tube}`, '#eafff8', 0.22) +
+          area(`M-4.2 ${y}H4.2${tube}`, BREWS[c][0]) +
+          line(`M-3.6 ${y}H3.6`, BREWS[c][2], 1.5) +
+          `<path d="M-4.2-42H4.2${tube}" style="stroke:#eafff8;stroke-opacity:.6;stroke-width:1.1"/>` +
+          line('M-2-39V-9', '#ffffff', 1.3, 0.6) +
+          area('M-3.6-42L-4.4-47.5H4.4L3.6-42Z', '#b98a55'),
+        x,
+        0,
+        1
+      );
+    })
+    .join('') +
+  box(-26, -35.5, 52, 4.6, '#a8764c', 1) +
+  box(-26, -35.5, 52, 1.5, '#d3a273', 0.7) +
+  box(-27, -5.5, 54, 5.5, '#a8764c', 1) +
+  box(-27, -5.5, 54, 1.7, '#d3a273', 0.8);
+
+/** A jar of coloured sand in waves, of these colours from the top down. */
+const sand = (colours) => {
+  const step = 32 / colours.length;
+  return (
+    area('M-15-40H15V-4Q15 0 11 0H-11Q-15 0-15-4Z', '#eafff8', 0.22) +
+    colours
+      .map((c, i) => {
+        const y = fx(-32 + i * step);
+        const lift = i % 2 ? 2.6 : -2.6;
+        return area(`M-15 ${y}Q-7.5 ${fx(y + lift)} 0 ${y}T15 ${y}V-4Q15 0 11 0H-11Q-15 0-15-4Z`, c);
+      })
+      .join('') +
+    `<path d="M-15-40H15V-4Q15 0 11 0H-11Q-15 0-15-4Z" style="stroke:#eafff8;stroke-opacity:.6;stroke-width:1.2"/>` +
+    line('M-11-35V-8', '#ffffff', 2.2, 0.6) +
+    box(-17.5, -44, 35, 5, '#d9a441', 1.5) +
+    box(-17.5, -44, 35, 1.8, '#f6dc92', 1) +
+    oval(0, -46.5, 3.4, '#efcb6e')
+  );
+};
+
+// Every potion the shop sells. No two on its shelves are the same until all of
+// them have been put up. Each is [its bottle, its colour (a place in BREWS), how
+// full it is, and what's special about it]:
+//  - how full: 'brew' is half, 'full' nearly to the neck, 'layer' the same in two
+//    layers (its colour is a place in LAYERS), and '' has no potion in it
+//  - special: what's in it (`inside`, from INSIDE), its stopper (from STOPPERS;
+//    else a cork), its label's picture (from LABELS), the cloth over a jar
+//    (`tied`), and the colours of test tubes and sand
+const POTIONS = [
+  // one of every bottle...
+  ['flask', 3, 'full', { inside: 'bolt' }],
+  ['star', 7, 'full'],
+  ['tall', 1, 'full', { stopper: 'wax' }],
+  ['cone', 0, 'brew'],
+  ['skull', 5, 'full', { stopper: 'gold' }],
+  ['dropper', 2, 'full', { label: 'leaf' }],
+  ['jar', 8, 'full', { inside: 'eyes', tied: '#c4465a' }],
+  ['moon', 10, 'full', { inside: 'stars', stopper: 'ball' }],
+  ['ball', 4, 'full'],
+  ['tubes', 6, '', { colours: [4, 7, 3, 1] }],
+  ['genie', 1, 'full', { stopper: 'spire' }],
+  ['heart', 4, 'full'],
+  ['twist', 4, 'layer'],
+  ['sand', 2, '', { colours: ['#f58be0', '#f7e45e', '#5fc8d8', '#8f6bff', '#ff8a6a'] }],
+  ['hoop', 6, 'full'],
+  ['square', 5, 'full', { label: 'star' }],
+  ['gourd', 0, 'full'],
+  ['jug', 2, 'brew', { label: 'moon' }],
+  ['decanter', 9, 'full', { inside: 'pearls', stopper: 'gold' }],
+  ['gem', 3, 'full'],
+  ['basket', 4, 'full'],
+  ['drop', 5, 'full', { inside: 'swirl' }],
+  // ...and more to fill them with
+  ['tall', 6, 'brew', { label: 'moon' }],
+  ['flask', 2, '', { inside: 'flame' }],
+  ['cone', 1, 'layer'],
+  ['ball', 8, 'brew'],
+  ['star', 1, 'full', { stopper: 'ball' }],
+  ['jar', 7, '', { inside: 'fireflies', tied: '#4a78c4' }],
+  ['square', 4, 'full', { label: 'skull' }],
+  ['flask', 10, 'full', { inside: 'stars', stopper: 'ball' }],
+  ['drop', 0, 'full', { inside: 'leaf' }],
+  ['dropper', 8, 'full', { label: 'skull' }],
+  ['heart', 3, 'layer'],
+  ['tubes', 0, '', { colours: [0, 5, 9, 2] }],
+  ['skull', 6, 'full'],
+  ['tall', 4, 'brew', { label: 'drop' }],
+  ['gem', 8, 'full', { stopper: 'gold' }],
+  ['genie', 2, 'layer', { stopper: 'gold' }],
+  ['hoop', 7, 'full', { stopper: 'gold' }],
+  ['square', 1, 'brew', { label: 'drop' }],
+  ['jug', 3, 'full', { label: 'star' }],
+  ['twist', 5, 'layer', { stopper: 'spire' }],
+  ['jar', 4, 'full', { inside: 'toadstools', tied: '#5a9a62' }],
+  ['basket', 0, 'full'],
+  ['moon', 2, 'full'],
+  ['ball', 5, 'full'],
+  ['decanter', 1, 'full'],
+  ['gourd', 0, 'layer', { stopper: 'wax' }],
+  ['tall', 9, 'full', { stopper: 'ball', label: 'star' }],
+  ['flask', 0, 'brew'],
 ];
 
-/** A bottle: `kind` (from BOTTLES) of the potion `c` (from BREWS), `full` or half full, its cork in. */
-function bottle(kind, c, full = false) {
-  const [d, , [cy, cq], more] = BOTTLES[kind];
-  const [, , pale] = BREWS[c];
+/** The colour a potion (a row of POTIONS) glows, as a place in BREWS: a layered one's is the one on top. */
+const glowOf = ([, brew, fill]) => (fill === 'layer' ? LAYERS[brew][0] : brew);
+
+/** A potion (a row of POTIONS), standing on (0, 0). */
+function potion(it) {
+  const [kind, brew, fill, { inside, stopper = 'cork', label = 'words', tied, colours } = {}] = it;
+  if (kind === 'tubes') return tubes(colours);
+  if (kind === 'sand') return sand(colours);
+  const b = BOTTLES[kind];
+  // (the glass; the hoop's is cut out in the middle)
+  const glass = (paint) => `<path fill-rule="evenodd" d="${b.d}" style="${paint}"/>`;
+  let out = b.back || '';
+  out += glass(fill ? `fill:url(#br-${fill}${brew})` : 'fill:#eafff8;fill-opacity:.2');
+  if (inside) out += put(INSIDE[inside], ...(b.mid || [0, -13]), 1);
+  out += b.more || '';
+  // its bubbles (they'd be in the way of most things that are in one), the
+  // glass's edge, a label, and the light on its shoulder
+  const fizz =
+    b.fizz ?? (inside ? '' : ring(-4, -9, 1.7) + ring(3, -14, 1.2) + ring(-1, -18, 1) + ring(5, -6, 1.3));
+  if (fill) out += area(fizz, BREWS[glowOf(it)][2], 0.75);
+  out += glass('stroke:#eafff8;stroke-opacity:.55;stroke-width:1.2');
+  if (b.label) {
+    const [x, y, w, h] = b.label;
+    out += box(x - w / 2, y - h / 2, w, h, '#f3e6c4', 1) + put(LABELS[label], x, y, 1);
+  }
+  out += line(b.shine, '#ffffff', 2.2, 0.8);
+  if (tied) out += cloth(tied);
+  if (!b.mouth) return out;
+  // the lip, and what closes it
+  const [top, half, x = 0] = b.mouth;
   return (
-    area(d, `url(#br-${full ? 'full' : 'brew'}${c})`) +
-    more +
-    // bubbles in it, the glass's edge, and the light on its shoulder
-    area(
-      kind === 4 // (the heart comes to a point)
-        ? ring(-3, -14, 1.5) + ring(4, -18, 1.3) + ring(0, -20, 1)
-        : ring(-4, -9, 1.7) + ring(3, -14, 1.2) + ring(-1, -18, 1) + ring(5, -6, 1.3),
-      pale,
-      0.75
-    ) +
-    `<path d="${d}" style="stroke:#eafff8;stroke-opacity:.55;stroke-width:1.2"/>` +
-    line(
-      kind === 2
-        ? 'M-5.5-42V-8'
-        : kind === 3
-          ? 'M-12-27V-8'
-          : kind === 4
-            ? 'M-15-36Q-18-29-12-21'
-            : 'M-12-25Q-16-18-13-10',
-      '#ffffff',
-      2.2,
-      0.8
-    ) +
-    // the lip and the cork
-    box(-cq - 2, cy - 1, cq * 2 + 4, 3.5, '#eafff8', 1.5, 0.7) +
-    area(`M${-cq} ${cy}L${-cq - 0.8} ${cy - 6.5}H${cq + 0.8}L${cq} ${cy}Z`, '#b98a55') +
-    line(`M${-cq + 1} ${cy - 4.5}H${cq - 1.5}`, '#e3bd8a', 1)
+    out +
+    box(x - half - 2, -top - 1, half * 2 + 4, 3.5, '#eafff8', 1.5, 0.7) +
+    put(STOPPERS[stopper], x, -top, half / 4.5)
   );
 }
 
@@ -2858,12 +3274,12 @@ const CURIOS = {
     36,
   ],
   inkpot: [
-    area('M-10-14H10L12-3Q12 0 9 0H-9Q-12 0-12-3Z', '#2c3a5c') +
-      area('M-6-18H6V-14H-6Z', '#46587f') +
-      area('M2-16C8-34 18-46 24-50C26-38 18-24 5-15Z', '#e9f3ee') +
-      line('M2-15C8-30 16-42 23-49M9-29L17-31M13-36L21-39M7-24L13-25', '#9fb8ae', 1) +
-      line('M-8-10V-4', '#ffffff', 1.5, 0.3),
-    30,
+    area('M-16-14H4L6-3Q6 0 3 0H-15Q-18 0-18-3Z', '#2c3a5c') +
+      area('M-12-18H0V-14H-12Z', '#46587f') +
+      area('M-4-16C2-34 12-46 18-50C20-38 12-24-1-15Z', '#e9f3ee') +
+      line('M-4-15C2-30 10-42 17-49M3-29L11-31M7-36L15-39M1-24L7-25', '#9fb8ae', 1) +
+      line('M-14-10V-4', '#ffffff', 1.5, 0.3),
+    38,
   ],
   crystals: [
     area('M-14 0L-17-14L-11-22L-5-15V0Z', '#a98bff') +
@@ -2884,7 +3300,6 @@ const CURIOS = {
       line('M15-36L16-37.5', '#eef6f2', 6),
     34,
   ],
-  candle: [area('M-9-3H9L7 0H-7Z', '#b0803a') + put(wax(11, 24), 0, -2, 1), 20],
   bell: [
     // a glass bell with a fern under it
     area('M-15-4C-17-30-12-42 0-42C12-42 17-30 15-4Z', '#eafff8', 0.18) +
@@ -3061,8 +3476,8 @@ const STILL =
   line('M-41-84H-13', '#8c98a1', 2.6) +
   // the flask, its long spout, the little bottle under it
   put(
-    area(BOTTLES[0][0], 'url(#br-full1)') +
-      `<path d="${BOTTLES[0][0]}" style="stroke:#eafff8;stroke-opacity:.6;stroke-width:1.2"/>` +
+    area(BOTTLES.flask.d, 'url(#br-full1)') +
+      `<path d="${BOTTLES.flask.d}" style="stroke:#eafff8;stroke-opacity:.6;stroke-width:1.2"/>` +
       line('M-12-25Q-16-18-13-10', '#ffffff', 2.2, 0.8),
     -27,
     -84,
@@ -3071,8 +3486,8 @@ const STILL =
   line('M-27-128Q-27-138-16-137Q16-134 32-98L33-90', '#eafff8', 5.5, 0.35) +
   line('M-27-128Q-27-138-16-137Q16-134 32-98L33-90', '#f7a8ec', 2, 0.7) +
   put(
-    area(BOTTLES[3][0], 'url(#br-brew1)') +
-      `<path d="${BOTTLES[3][0]}" style="stroke:#eafff8;stroke-opacity:.6;stroke-width:1.2"/>`,
+    area(BOTTLES.decanter.d, 'url(#br-brew1)') +
+      `<path d="${BOTTLES.decanter.d}" style="stroke:#eafff8;stroke-opacity:.6;stroke-width:1.2"/>`,
     33,
     -52,
     0.72
@@ -3276,20 +3691,24 @@ function shopRoom(r, { W, H, M, cx, fy, beam }) {
   );
 }
 
+/** How wide a thing on the shelves is, in its units: a row of POTIONS, or a name from CURIOS. */
+const breadth = (it) => (typeof it === 'string' ? CURIOS[it][1] : BOTTLES[it[0]].w);
+
 /**
  * A crooked shelf of the shop, its board from (x, y), `w` wide and tilted
- * `tilt` degrees, `k` px a unit. `next()` gives the next thing for it: [kind,
- * colour] of a bottle, or a name from CURIOS. Returns { wood, glass, stand:
- * the bottles' corks and middles }: the wood lies in the dark of the room, the
+ * `tilt` degrees, `k` px a unit. `next(i, room)` gives the i-th thing for it,
+ * no wider than `room` units (a row of POTIONS, or a name from CURIOS), or
+ * null when nothing fits. Returns { wood, glass, stand: the potions, with
+ * their middles and corks }: the wood lies in the dark of the room, the
  * bottles shine in front of it.
  */
 function brewShelf(x, y, w, k, tilt, next) {
   const row = [];
   let used = 0;
   for (;;) {
-    const it = next(row.length);
-    const iw = (typeof it === 'string' ? CURIOS[it][1] : BOTTLES[it[0]][1]) * k;
-    if (used + iw + k * 5 * (row.length + 1) > w) break;
+    const it = next(row.length, (w - used) / k - 5 * (row.length + 1));
+    if (!it) break;
+    const iw = breadth(it) * k;
     row.push([it, iw]);
     used += iw;
   }
@@ -3306,10 +3725,13 @@ function brewShelf(x, y, w, k, tilt, next) {
     const m = u + iw / 2;
     if (typeof it === 'string') dull += put(CURIOS[it][0], m, 0, k);
     else {
-      const [kind, c, full] = it;
+      const c = glowOf(it);
+      const [top, , mx = 0] = BOTTLES[it[0]].mouth || [];
       glows += oval(m, -k * 18, k * 38, `url(#br-glow${c})`);
-      glass += put(bottle(kind, c, full), m, 0, k);
-      stand.push({ mouth: at(m, -BOTTLES[kind][2][0] * k), middle: at(m, k * 18), c, k });
+      glass += put(potion(it), m, 0, k);
+      // (the ones with a cork can pop it when a level is won)
+      const cork = top && !it[3]?.stopper ? at(m + mx * k, top * k) : null;
+      stand.push({ cork, middle: at(m, k * 18), c, k });
     }
     u += iw + gap;
   }
@@ -3338,26 +3760,39 @@ function potionShop(r) {
   const p = shopPlan();
   const { W, H, M, wide, cx, k, foot, rim, fy, beam, pane } = p;
   // ---------- shelves, in columns to both sides of the window ----------
-  const shapes = [0, 5, 2, 1, 6, 3, 4];
   const oddments = ['mushrooms', 'books', 'hourglass', 'crystals', 'inkpot', 'bell', 'mortar'];
-  let [n, o] = [Math.floor(r() * 7), Math.floor(r() * 7)];
-  /** What goes on a shelf next: a bottle, or (the second thing on some of them) one of the curios. */
-  const next = (odd) => (i) => {
-    if (i === odd) return oddments[o++ % oddments.length];
-    n++;
-    return [shapes[n % 7], (n * 3) % 7, n % 2 === 0];
+  let o = Math.floor(r() * 7);
+  // the potions wait in line: one that's been put up goes to the back of it
+  const queue = [...POTIONS];
+  const last = []; // the last few put up, the newest first
+  /** Is this potion unlike the last few: another bottle, and another colour? */
+  const fresh = (it) => !last.some((q) => q[0] === it[0] || glowOf(q) === glowOf(it));
+  /** What goes on a shelf next: a potion, or (the second thing on some of them) one of the curios. */
+  const next = (odd) => (i, room) => {
+    if (i === odd && CURIOS[oddments[o % 7]][1] <= room) return oddments[o++ % 7];
+    const fits = queue.filter((it) => breadth(it) <= room);
+    const it = fits.find(fresh) || fits[0];
+    if (!it) return null;
+    queue.push(...queue.splice(queue.indexOf(it), 1));
+    last.unshift(it);
+    last.length = Math.min(last.length, 4);
+    return it;
   };
   let [wood, glass] = ['', ''];
-  const stand = []; // the bottles on them: { mouth, middle, c: colour, k }
+  const stand = []; // the potions on them: { middle, cork (where, if it has one), c: colour, k }
   const racks = []; // each shelf's middle and reach, for some light on it
   const cw = wide ? M * 0.4 : W * 0.3; // a column's width
   const inner = wide ? M * 0.215 : W * 0.19; // how far the first starts from the middle
   const bk = (M * (wide ? 0.142 : 0.128)) / 66;
-  const boards = [];
-  // (below what hangs from the beam, above what stands by the wall)
   const base = fy + (H - fy) * 0.16; // where things along the wall stand
-  const first = beam + M * (wide ? 0.19 : H > M * 1.2 ? 0.36 : 0.285);
-  for (let y = first; y < (wide ? H * 0.62 : base - M * 0.4); y += M * (wide ? 0.19 : 0.185)) boards.push(y);
+  // the shelves hang one above another: below what hangs from the beam, and above
+  // what stands by the wall (on a phone, that's the raven's head), as many as
+  // there's room for with the tallest bottles on them
+  const first = beam + M * (wide ? 0.19 : H > M * 1.2 ? 0.36 : 0.3);
+  const lowest = wide ? first + M * 0.19 : base - M * 0.435;
+  const rows = Math.max(1, Math.floor((lowest - first) / (M * 0.172)) + 1);
+  const apart = Math.min(M * 0.19, (lowest - first) / Math.max(1, rows - 1));
+  const boards = Array.from({ length: rows }, (_, i) => first + i * apart);
   for (const s of [-1, 1]) {
     for (let c = 0; inner + c * cw * 1.08 < W / 2 - M * 0.05; c++) {
       boards.forEach((y, j) => {
@@ -3366,7 +3801,7 @@ function potionShop(r) {
         const w = cw * between(r, 0.86, 1);
         const shelf = brewShelf(
           x + (cw - w) * (s < 0 ? 0.7 : 0.3),
-          y + M * (between(r, -0.012, 0.012) + (c % 2 ? 0.045 : 0)),
+          y + M * (between(r, -0.012, 0.012) + (c % 2 ? 0.058 : 0)),
           w,
           bk,
           between(r, -1.8, 1.8),
@@ -3403,22 +3838,22 @@ function potionShop(r) {
         [cx + M * 0.84, base - (M * 0.285 * 78) / 98, M * 0.15, 5]
       );
     }
-    if (W / 2 > M * 1.12) things += place(BROOM, cx - M * 1.08, base, M * 0.36, 118, 0.1);
+    if (W / 2 > M * 1.12) things += place(BROOM, cx - M * 1.1, base, M * 0.345, 118, 0.1);
   } else {
     things +=
       place(DRAWERS, perch[0], base, chest, 92, 0.62) + place(ORB_TABLE, W * 0.105, base, M * 0.33, 98, 0.34);
     glowing.push([W * 0.105, base - (M * 0.33 * 78) / 98, M * 0.17, 5]);
     if (H > M * 1.55) things += put(MOON_CHART, cx, pane[1] + pane[2] * 60 + M * 0.13, (M * 0.27) / 84);
   }
-  const hk = (M * (wide ? 0.135 : 0.155)) / 56;
+  const hk = (M * (wide ? 0.118 : 0.155)) / 56;
   const hooks = wide
     ? [
-        [-0.2, 'moon'],
-        [0.2, 'toadstools'],
-        [-0.645, 'lavender'],
+        [-0.178, 'moon'],
+        [0.19, 'toadstools'],
+        [-0.639, 'lavender'],
         [0.645, 'herbs'],
-        [-1.09, 'toadstools'],
-        [1.09, 'lavender'],
+        [-1.063, 'toadstools'],
+        [1.058, 'lavender'],
       ].map(([t, g]) => [cx + M * t, g])
     : [
         [0.075, 'lavender'],
@@ -3680,9 +4115,10 @@ function potionShopWin(r, W, H) {
     height: `${fx(k * 270)}px`,
   });
   // ---------- smoke, billowing up and out in every colour ----------
-  const n = 8;
+  // (no greens: the stars on the Level Complete card are green, and it drifts behind them)
+  const smoke = [2, 4, 5, 7, 1, 3, 10, 2];
   const reach = wide ? Math.min(W * 0.46, M * 1.05) : W * 0.42;
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < smoke.length; i++) {
     const side = [-0.95, 0.6, -0.5, 1][i % 4]; // (to the left and the right, not up behind the win card's words)
     const s = k * between(r, 88, 114);
     h += sprite(
@@ -3692,7 +4128,7 @@ function potionShopWin(r, W, H) {
       s,
       s,
       '-50 -50 100 100',
-      puff(r, BREWS[(i * 3 + 1) % BREWS.length]),
+      puff(r, BREWS[smoke[i]]),
       {
         '--dx': `${fx(side * reach + between(r, -0.08, 0.08) * M)}px`,
         '--dy': `${fx(-H * between(r, wide ? 0.16 : 0.12, wide ? 0.5 : 0.7))}px`,
@@ -3732,11 +4168,11 @@ function potionShopWin(r, W, H) {
   // ---------- corks pop, one bottle after another ----------
   const pops = 8;
   // (from all over the shelves; the ones off the edge of the window left out)
-  const seen = stand.filter(({ mouth: [x] }) => x > M * 0.03 && x < W - M * 0.03);
+  const seen = stand.filter(({ cork }) => cork && cork[0] > M * 0.03 && cork[0] < W - M * 0.03);
   for (let i = 0; i < Math.min(pops, seen.length); i++) {
-    const { mouth, c, k: u } = seen[Math.floor((((i * 5) % pops) / pops) * seen.length)];
+    const { cork, c, k: u } = seen[Math.floor((((i * 5) % pops) / pops) * seen.length)];
     const [, , pale, rgb] = BREWS[c];
-    const [x, y] = mouth;
+    const [x, y] = cork;
     const t = 0.35 + i * 0.29;
     const away = pick(r, [-1, 1]);
     // the fizz: a jet of drops, over a glow
@@ -3787,7 +4223,7 @@ function potionShopWin(r, W, H) {
     const bits = [];
     for (let j = 0; j < 18; j++) {
       const [bx, by] = go(0, 0, between(r, -34, 34), M * between(r, 0.12, 0.5));
-      const [, , pale, rgb] = BREWS[Math.floor(r() * 7)];
+      const [, , pale, rgb] = pick(r, BREWS);
       bits.push([bx, by, M * between(r, 0.009, 0.02), dot(pale, rgb, 0.95)]);
     }
     h += cluster('br-burst', cx, rim - k * 14, bits, {
