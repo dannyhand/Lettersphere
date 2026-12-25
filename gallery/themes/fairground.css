@@ -1,0 +1,284 @@
+/*! Fairground, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for fairground.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.fairground {
+  position: relative;
+}
+.fairground-scene,
+.fairground-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.fairground-scene {
+  background: #fff5ec;
+}
+.fairground > * {
+  position: absolute;
+}
+.fairground svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fairground-shape {
+  will-change: transform;
+}
+
+.fairground-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fairground-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in fairground.js) */
+.fairground-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.fairground-float {
+  animation: fairground-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes fairground-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.fairground-spin {
+  animation: fairground-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes fairground-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fairground-spin-rev {
+  animation: fairground-spin var(--d) linear var(--delay, 0s) infinite reverse;
+}
+
+.fairground-glow {
+  inset: 0;
+}
+
+/* pictures that are the inside of a piece that moves */
+.fairground-flag > svg,
+.fairground-gallop > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the big wheel turns with fairground-spin; a car hangs from the rim by the middle of
+   its top edge and turns the other way (fairground-spin-rev) about that point */
+.fairground-wheel {
+  will-change: transform;
+}
+
+.fairground-car {
+  position: absolute;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* a pennant flying from its pole (its left edge) */
+.fairground-flag {
+  transform-origin: 0 50%;
+  will-change: transform;
+  animation: fairground-flag var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes fairground-flag {
+  from {
+    transform: skewY(-9deg) scaleX(1);
+  }
+  to {
+    transform: skewY(9deg) scaleX(0.9);
+  }
+}
+
+/* a roundabout horse rising and falling on its pole */
+.fairground-pole {
+  background: #e3b95a;
+}
+
+.fairground-gallop {
+  will-change: transform;
+  animation: fairground-gallop var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes fairground-gallop {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(var(--dy)) rotate(3deg);
+  }
+}
+
+/* the bulbs: two sets, each dimming as the other brightens */
+.fairground-bulbs {
+  will-change: opacity;
+  animation: fairground-bulbs 1.4s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes fairground-bulbs {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.fairground-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fairground-win 4s ease-in-out both;
+}
+@keyframes fairground-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.fairground-win > * {
+  position: absolute;
+}
+
+/* the win: a burst of confetti, one piece (js: cluster): out and up, turning,
+   then sinking as it fades */
+.fairground-pop {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: fairground-pop var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
+}
+@keyframes fairground-pop {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(calc(var(--s) * 0.08));
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(0) rotate(var(--lean)) scale(var(--s));
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--fall)) rotate(calc(var(--lean) * 1.4)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* ...and a streamer unrolling across the sky */
+.fairground-streamer {
+  opacity: 0;
+  transform-origin: 0 50%;
+  will-change: transform, opacity;
+  animation: fairground-streamer 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) var(--t) both;
+}
+@keyframes fairground-streamer {
+  0% {
+    transform: rotate(var(--a)) scaleX(0.05);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    transform: rotate(var(--a)) scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(6cqmin) scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a horse going up and down its pole */
+.fairground-canter {
+  will-change: transform;
+  animation: fairground-canter 1.5s ease-in-out infinite alternate;
+}
+@keyframes fairground-canter {
+  from {
+    transform: translateY(9%) rotate(3deg);
+  }
+  to {
+    transform: translateY(-9%) rotate(-4deg);
+  }
+}
+/* a car rocking under the rim */
+.fairground-rock {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: fairground-rock 2.4s ease-in-out infinite alternate;
+}
+@keyframes fairground-rock {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* a scrap of paper turning over as it falls */
+.fairground-flutter {
+  top: 0;
+  will-change: transform;
+  animation: fairground-flutter var(--d) linear var(--delay) infinite;
+}
+@keyframes fairground-flutter {
+  from {
+    transform: translate(0, -10cqmin) rotate(var(--r0));
+  }
+  to {
+    transform: translate(var(--dx), calc(100cqh + 4cqmin)) rotate(var(--r1));
+  }
+}
+/* a streamer rippling */
+.fairground-ripple {
+  will-change: transform;
+  animation: fairground-ripple 1.3s ease-in-out infinite alternate;
+}
+@keyframes fairground-ripple {
+  from {
+    transform: rotate(-9deg) scaleY(0.65);
+  }
+  to {
+    transform: rotate(-3deg) scaleY(1.2);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .fairground * {
+    animation: none !important;
+  }
+}
+.reduce-motion .fairground * {
+  animation: none !important;
+}
