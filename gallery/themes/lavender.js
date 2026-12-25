@@ -415,11 +415,14 @@ function lavenderStalk(r, x, y, tall, lean, bud) {
   const n = 9;
   for (let k = 0; k < n; k++) {
     const t = k / (n - 1);
+    // this far down the stem, on its curve, and which way it leans there
+    const u = (t * spike) / tall;
+    const bx = (1 - u) * (1 - u) * tx + 2 * u * (1 - u) * (x + lean * 0.3) + u * u * x;
     const by = ty + t * spike;
-    const bx = tx - lean * 0.12 * t;
+    const tilt = (Math.atan((lean * (1.4 - 0.8 * u)) / tall) * 180) / Math.PI;
     const s = (0.88 + t) * bud;
     for (const side of [-1, 1])
-      g += `<ellipse cx="${fx(bx + side * s * 0.7)}" cy="${fx(by)}" rx="${fx(s * 0.75)}" ry="${fx(s * 1.15)}" transform="rotate(${fx(side * 25)} ${fx(bx + side * s * 0.7)} ${fx(by)})" style="fill:${pick(r, [LAV.mid, LAV.light, LAV.deep, LAV.mid])}"/>`;
+      g += `<ellipse cx="${fx(side * s * 0.7)}" rx="${fx(s * 0.75)}" ry="${fx(s * 1.15)}" transform="translate(${fx(bx)} ${fx(by)}) rotate(${fx(tilt)}) rotate(${fx(side * 25)} ${fx(side * s * 0.7)} 0)" style="fill:${pick(r, [LAV.mid, LAV.light, LAV.deep, LAV.mid])}"/>`;
   }
   return (
     g +
