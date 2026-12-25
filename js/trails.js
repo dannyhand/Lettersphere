@@ -382,6 +382,9 @@ const THEMES = {
   campfire: 'embers',
   fireworks: 'fireworks',
   'crystal-cave': 'crystals',
+  tavern: ['bubbles', ['#fff0d2', '#f7c878', '#f0a040']], // (foam off the mugs)
+  theater: ['petals', ['#ff8395', '#d3263d', '#f7d98b']], // (roses thrown onto the stage)
+  'potion-shop': ['bubbles', ['#8df0a0', '#f58be0', '#a98bff']], // (the cauldron's)
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)
   treasure: ['pixels', ['#ffd84a', '#ffb52e', '#fff0a8']], // (coins)
