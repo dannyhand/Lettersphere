@@ -41,10 +41,12 @@
 //   gifts ['owl:15']: earned at that many hearts, and the player hasn't opened
 //         that pet's page since (a dot shows the way there)
 //
-// Debug mode (js/unlocks.js) has every pet, with everything they earn: a record
-// of its own, 'petsDebug', which goes when debug mode ends and isn't in backups.
-// The player's own isn't touched by what's done to those pets. It only gets
-// what the levels won meanwhile would have given it anyway.
+// Pet debug mode (CONFIG.PET_DEBUG_CODE typed into the Player ID box in Options)
+// has every pet, with everything they earn: a record of its own, 'petsDebug',
+// which goes when it's switched off and isn't in backups. The player's own isn't
+// touched by what's done to those pets. It only gets what the levels won
+// meanwhile would have given it anyway. (The other debug mode, for tokens, is in
+// js/unlocks.js. Neither knows about the other.)
 //
 // Adding a pet: a line in PETS (with its home's themes), its drawing and moves
 // (js/pet-art.js, js/pet-moves.js), its hat, glasses, scarf, ride and three
@@ -59,7 +61,8 @@ import { MERGE_ON_RESTORE } from './progress.js';
 import { tr } from './i18n.js';
 
 const KEY = 'pets';
-const DEBUG_KEY = 'petsDebug'; // (js/unlocks.js toggleDebug removes it)
+const DEBUG_KEY = 'petsDebug'; // the pets of pet debug mode
+const DEBUG_ON = 'petDebug'; // is pet debug mode on? (true, or not there)
 
 /** Each pet and the themes that are its home, in the order the Pets page shows them. */
 export const PETS = {
@@ -223,12 +226,22 @@ function complete(s) {
   }
   return { ...s, news: [], gifts: [] };
 }
-/** The record in use: the player's own or, in debug mode, that one's (made from the player's own at first). */
-const saved = () => (Unlocks.debug ? complete(tidy(Store.get(DEBUG_KEY) ?? Store.get(KEY, {}))) : own());
+/** Is pet debug mode on? */
+const debug = () => Store.get(DEBUG_ON, false) === true;
+/** The record in use: the player's own or, in pet debug mode, that one's (made from the player's own at first). */
+const saved = () => (debug() ? complete(tidy(Store.get(DEBUG_KEY) ?? Store.get(KEY, {}))) : own());
 /** Saves the record in use. */
-const save = (s) => Store.set(Unlocks.debug ? DEBUG_KEY : KEY, s);
+const save = (s) => Store.set(debug() ? DEBUG_KEY : KEY, s);
 
 export const Pets = {
+  /** Pet debug mode on or off (see the top of this file). Returns the new state. */
+  toggleDebug() {
+    if (debug()) Store.remove(DEBUG_ON);
+    else Store.set(DEBUG_ON, true);
+    Store.remove(DEBUG_KEY); // (a fresh start each time)
+    return debug();
+  },
+
   /** The pets found, in PETS order. */
   found() {
     return Object.keys(saved().have);
@@ -337,9 +350,9 @@ export const Pets = {
    * hearts.
    */
   win(win) {
-    // Debug mode: the player's own pets have the win too, or a level won for
+    // Pet debug mode: the player's own pets have the win too, or a level won for
     // the first time would be lost to them. (They tell the player afterwards.)
-    if (Unlocks.debug) {
+    if (debug()) {
       const mine = own();
       this.count(mine, win, Math.min(this.slots(), mine.out.length || 1));
       Store.set(KEY, mine);
@@ -401,7 +414,7 @@ export const Pets = {
    * Fold a record from a backup or cloud save into the one here, so loading an
    * older save never loses a pet or what it earned: every pet of both, with its
    * earliest date and the most hearts. Who's out, and what each has on, come
-   * from the one being loaded. (Always the player's own, in debug mode too.)
+   * from the one being loaded. (Always the player's own, in pet debug mode too.)
    */
   merge(other) {
     const s = own();

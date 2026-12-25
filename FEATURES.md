@@ -138,11 +138,13 @@ goes away.
   parallel lines: `css/fonts/`), Neon Everywhere.
 - Menu pills: total stars (opens Scores), tokens (opens Themes & Perks) and
   the Star Rank (opens Your Sky; just its badge where the name wouldn't fit).
-- Debug mode: code 8675309 in the Player ID box gives 1000 test tokens and all
-  12 pets with every accessory and trick (`petsDebug`, apart from the player's
-  own, which come back when it's turned off; wins meanwhile still count). In
-  it, a failed Play Games sign-in also shows the service's error and the keys
-  the app is signed with.
+- Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In
+  it, a failed Play Games sign-in also shows the service's error and the
+  keys the app is signed with.
+- Pet debug mode: code 937 there gives all 12 pets with every accessory and
+  trick (`petsDebug`, apart from the player's own, which come back when it's
+  turned off; wins meanwhile still count). Either mode can be on without the
+  other, and a code typed again undoes only its own.
 
 ## Scores, stats and achievements
 

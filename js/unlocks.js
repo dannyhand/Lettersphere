@@ -21,9 +21,9 @@
 // (js/purchases.js): packOwned() is true once it's bought.
 //
 // Debug mode (CONFIG.DEBUG_CODE typed into the Player ID box in Options) adds
-// 1000 tokens for testing, and every pet with all they can earn (js/pets.js).
-// What's bought and what's done with those pets is kept apart, and goes away
-// when it's turned off. It isn't part of backups.
+// 1000 tokens for testing. What's bought in debug mode is kept apart and goes
+// away when it's turned off. It isn't part of backups. (The pets have a debug
+// mode of their own: js/pets.js.)
 
 import { CONFIG } from './config.js';
 import { Store, Settings } from './storage.js';
@@ -197,7 +197,6 @@ export const Unlocks = {
     else Store.set('themeDebug', true);
     Store.remove('themeDebugUnlocked');
     Store.remove('themeDebugPerks');
-    Store.remove('petsDebug'); // (its pets: js/pets.js)
     return this.debug;
   },
 

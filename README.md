@@ -275,9 +275,11 @@ the first hint that would cost a star asks first. `js/purchases.js`; setup in
 `docs/in-app-purchases.md`. The website and the APK on GitHub sell nothing and
 have the donation links instead.
 
-**Debug mode:** type `8675309` (`CONFIG.DEBUG_CODE`) into the Player ID box in
-Options for 1000 test tokens and every pet, with all their accessories and
-tricks. Type it again to go back to your own tokens and pets.
+**Debug modes:** type a code into the Player ID box in Options, and type it
+again to undo it. They work separately or together. `8675309`
+(`CONFIG.DEBUG_CODE`): 1000 test tokens; what was unlocked with them locks again
+afterwards. `937` (`CONFIG.PET_DEBUG_CODE`): every pet, with all their
+accessories and tricks; your own pets come back afterwards.
 
 ## More in the game
 
