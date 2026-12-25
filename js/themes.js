@@ -756,6 +756,45 @@ export const THEMES = [
     accent2: '#c79bff',
     cellEmpty: '#1c2344',
   }),
+  // an inn on a snowy night: a stone hearth, candles, mugs, a cat asleep by the fire
+  theme('tavern', 'Tavern', 'dark', {
+    premium: true,
+    bg: '#1d130d',
+    surface: '#2e2017',
+    surface2: '#412e21',
+    text: '#fcefdc',
+    muted: '#bfa288',
+    accent: '#f0a040',
+    accentText: '#2b1703',
+    accent2: '#8ecbe8',
+    cellEmpty: '#38271b',
+  }),
+  // the stalls before the show: velvet curtains, gold balconies, footlights
+  theme('theater', 'Theater', 'dark', {
+    premium: true,
+    bg: '#22090e',
+    surface: '#361118',
+    surface2: '#4c1a23',
+    text: '#fff0e4',
+    muted: '#cfa39b',
+    accent: '#f7d98b',
+    accentText: '#331a02',
+    accent2: '#ff8fa0',
+    cellEmpty: '#43161e',
+  }),
+  // shelves of glowing bottles round a bubbling cauldron
+  theme('potion-shop', 'Potion Shop', 'dark', {
+    premium: true,
+    bg: '#101b1a',
+    surface: '#1a2a28',
+    surface2: '#273c39',
+    text: '#f1f7ef',
+    muted: '#9bb3a9',
+    accent: '#f58be0',
+    accentText: '#33082b',
+    accent2: '#8df0a0',
+    cellEmpty: '#22352f',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -1062,6 +1101,9 @@ const THEME_CODES = {
   'crystal-cave': '66',
   castle: '67',
   treasure: '68',
+  tavern: '69',
+  theater: '70',
+  'potion-shop': '71',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

@@ -177,8 +177,8 @@ export const CONFIG = {
   // Tokens (js/unlocks.js): one for completing each of these numbers of levels
   // (93 in all; they come quickly at first, every 5 levels up to 50, and the
   // short 10-level steps reward reaching each hundred from 300 on). They unlock
-  // the extra themes (1 each) and perks: 46 + 18 = 64 (Theme Shuffle is free),
-  // so a player who earns them all has 29 spare for now. Players who are already
+  // the extra themes (1 each) and perks: 49 + 18 = 67 (Theme Shuffle is free),
+  // so a player who earns them all has 26 spare for now. Players who are already
   // past a newly added number get its token the next time the game starts
   // (Unlocks.sync), and the leaderboard notices the change by itself
   // (syncTokenLevels). A number taken out takes no token back.

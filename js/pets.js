@@ -91,10 +91,10 @@ export const PETS = {
   snail: ['storm', 'rainy-window', 'watercolor'],
   // the desert
   snake: ['clay', 'dunes', 'canyon'],
-  // fire, castles and caves of gold
-  dragon: ['ember', 'lantern', 'volcano', 'castle', 'treasure'],
-  // caves
-  bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave'],
+  // fire (a hearth will do), castles and caves of gold
+  dragon: ['ember', 'lantern', 'volcano', 'castle', 'treasure', 'tavern'],
+  // caves, and a shop with a cauldron
+  bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop'],
   // the night sky
   owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations'],
   // the town, and things people made
@@ -121,6 +121,7 @@ export const PETS = {
     'fairground',
     'prism',
     'plumage',
+    'theater',
   ],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and

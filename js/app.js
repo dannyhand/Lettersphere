@@ -2973,7 +2973,7 @@ function renderThemes() {
       const label = b.querySelector('span');
       label.textContent = t.name;
       // (a very long single word gets smaller type on a narrow swatch: css/style.css)
-      if (t.name.split(/\s+/).some((w) => w.length > 11)) label.classList.add('long');
+      if (t.name.split(/\s+/).some((w) => w.length > 10)) label.classList.add('long');
       b.setAttribute('aria-label', locked ? tr('themes.lockedLabel', { name: t.name }) : t.name);
       b.addEventListener('click', () => (locked ? startPreview(t) : chooseTheme(t.id)));
       grid.appendChild(b);

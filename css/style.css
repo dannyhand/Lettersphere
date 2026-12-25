@@ -1484,7 +1484,7 @@ svg {
   font-weight: 800;
   overflow-wrap: normal;
 }
-/* (a name that is one very long word: "Constellations") */
+/* (a name with one very long word in it: "Constellations", "Glowshrooms") */
 .theme-swatch span.long {
   font-size: 12px;
   font-size: min(13px, 12.4cqi);

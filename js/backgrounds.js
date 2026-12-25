@@ -21,7 +21,8 @@
 //      js/backgrounds-earth.js, NATURE_DESIGNS in js/backgrounds-nature.js,
 //      PINBALL_DESIGNS in js/backgrounds-pinball.js, CLASSIC_DESIGNS in
 //      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js,
-//      RETRO_DESIGNS in js/backgrounds-retro.js) that
+//      RETRO_DESIGNS in js/backgrounds-retro.js, ROOM_DESIGNS in
+//      js/backgrounds-rooms.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in SEEDS (or EXTRA_SEEDS): any number, fixed for good
@@ -47,6 +48,7 @@ import { CLASSIC_DESIGNS, CLASSIC_WINS, CLASSIC_SEEDS } from './backgrounds-clas
 import { GRAND_DESIGNS, GRAND_WINS, GRAND_SEEDS } from './backgrounds-grand.js';
 import { RETRO_DESIGNS, RETRO_WINS } from './backgrounds-retro.js';
 import { PINBALL_DESIGNS, PINBALL_WINS, PINBALL_SEEDS } from './backgrounds-pinball.js';
+import { ROOM_DESIGNS, ROOM_WINS, ROOM_SEEDS } from './backgrounds-rooms.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -151,7 +153,8 @@ Object.assign(
   PINBALL_DESIGNS,
   CLASSIC_DESIGNS,
   GRAND_DESIGNS,
-  RETRO_DESIGNS
+  RETRO_DESIGNS,
+  ROOM_DESIGNS
 );
 Object.assign(
   SEEDS,
@@ -164,7 +167,8 @@ Object.assign(
   NATURE_SEEDS,
   PINBALL_SEEDS,
   CLASSIC_SEEDS,
-  GRAND_SEEDS
+  GRAND_SEEDS,
+  ROOM_SEEDS
 );
 
 const WINS = {
@@ -200,6 +204,7 @@ const WINS = {
   ...CLASSIC_WINS,
   ...GRAND_WINS,
   ...RETRO_WINS,
+  ...ROOM_WINS,
 };
 
 // The win effect that's playing: { layer (its extra pieces), anims (the theme's
@@ -387,6 +392,9 @@ const PIXEL_DESIGNS = new Set([
   'temple',
   'castle',
   'treasure',
+  'tavern',
+  'theater',
+  'potion-shop',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

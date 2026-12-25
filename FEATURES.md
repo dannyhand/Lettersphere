@@ -75,11 +75,15 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 68 themes: 18 each of light, semi-dark and dark, and 14 special, with their own
+- 71 themes: 18 light, 18 semi-dark, 21 dark and 14 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Sage: a honeycomb with bees; Lantern: a lake
-  festival); Neon Yellow's is a pinball table that plays by itself. A new
+  festival); Neon Yellow's is a pinball table that plays by itself. Three are
+  rooms (`js/backgrounds-rooms.js`): Tavern (a hearth, a sleeping cat; win: mugs
+  clink), Theater (velvet, gold boxes; win: the curtain opens on a painted sea
+  and roses fall) and Potion Shop (glowing bottles, a cauldron; win: it boils
+  over and corks pop). A new
   background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
@@ -117,7 +121,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 93 earned at level milestones up to 2000, quickest up to
   level 50 (`TOKEN_LEVELS`).
-  46 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  49 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -129,7 +133,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 21 looks shared by the 68 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 21 looks shared by the 71 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs; drawn on a canvas over the
   wheel, thinner when frames come late, off with Reduce motion:
