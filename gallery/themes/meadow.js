@@ -587,7 +587,7 @@ function seeded(seed) {
   };
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
-const fx = (n) => +n.toFixed(2);
+const fx = (n) => Math.round(n * 100) / 100;
 /**
  * An ellipse as path data (its middle, its radii, and how far it's turned, in
  * degrees). Many of one colour can then be a single <path>, which a phone

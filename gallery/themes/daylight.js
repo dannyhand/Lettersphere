@@ -439,7 +439,7 @@ const between = (r, a, b) => a + r() * (b - a);
 /** One of a list, at random. */
 const pick = (r, list) => list[Math.floor(r() * list.length)];
 /** A number cut to 2 decimals, to keep the HTML short. */
-const fx = (n) => +n.toFixed(2);
+const fx = (n) => Math.round(n * 100) / 100;
 
 /**
  * A picture as its own element, so it can move: its top left at (x, y), `w` x

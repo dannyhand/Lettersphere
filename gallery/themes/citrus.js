@@ -654,7 +654,7 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 function fx(n) {
-  return +n.toFixed(2);
+  return Math.round(n * 100) / 100;
 }
 /** An absolutely positioned element with CSS variables for its animation. */
 function el(cls, vars, inner = '') {

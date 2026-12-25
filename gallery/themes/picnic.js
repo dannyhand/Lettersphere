@@ -865,7 +865,7 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 function fx(n) {
-  return +n.toFixed(2);
+  return Math.round(n * 100) / 100;
 }
 /**
  * An ellipse as path data (its middle, its radii, and how far it's turned, in

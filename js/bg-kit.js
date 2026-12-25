@@ -26,8 +26,8 @@ export function shuffled(r, list) {
   return out;
 }
 
-/** A number cut to 2 decimals, to keep the generated HTML and SVG short. */
-export const fx = (n) => +n.toFixed(2);
+/** A number cut to 2 decimals, to keep the generated HTML and SVG short. (Not toFixed: a scene has thousands of these, and it's several times slower.) */
+export const fx = (n) => Math.round(n * 100) / 100;
 
 /**
  * An ellipse as path data (its middle, its radii, and how far it's turned, in
