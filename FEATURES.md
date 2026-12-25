@@ -252,7 +252,7 @@ goes away.
   chocobo, tabaxi, wookiee) and a few short forms (org, evo) are bonus words,
   with meanings of our own (`tools/dictionary-add.txt`). No characters or places.
 - Definitions for every word (up to two short senses, CC BY-SA), Wiktionary link.
-- Under "plural of X", "past tense of X" and the like, the card shows what X
+- Under "plural of X", "past tense of X", "alternative spelling of X" and the like, the card shows what X
   means too. That normal meaning comes before odd ones ("dogs": plural of dog,
   not slang for feet).
 - Dictionary page: search, filter by length, all words or found words only.

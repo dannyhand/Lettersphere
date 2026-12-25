@@ -57,7 +57,7 @@ const POINTS = new RegExp(
     '(?:(?:plural|singular|past|present|participle|gerund|subjunctive|imperative|spelling|synonym|eggcorn' +
     '|misconstruction|diminutive|clipping|agent noun|(?:present|past) indicative' +
     `|${NOT}[a-z-]+ form|(?:comparative|superlative) degree|(?:fe)?male equivalent) of|short for)` +
-    " (\\p{L}+(?:['’-]\\p{L}+)*)\\.?(?:: (?:more|most) [^.;,()]+\\.?)?$",
+    " (\\p{L}+(?:['’ -]\\p{L}+){0,5})\\.?(?:: (?:more|most) [^.;,()]+\\.?| \\(see [^()]+\\))?$",
   'iu'
 );
 
@@ -67,22 +67,30 @@ function split(s) {
   return { pos: s.slice(0, bar), text: s.slice(bar + 1) };
 }
 
+/** The file a word's definitions are in: its first two letters, without accents ("ca" for "Café"). */
+const fileOf = (word) =>
+  word
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[^a-z]/g, '')
+    .slice(0, 2);
+
 /**
  * What `to` means, for a word whose definition points to it: its definitions
- * of the same part of speech (`pos`) if it has any, else all it has. Null if
- * the game has none, or was told to leave the word out.
+ * of the same part of speech (`pos`) if it has any, else the one kept for this
+ * ("desert verb", "fig leaf noun", "café noun"), else all it has. Null if the
+ * game has none, or was told to leave the word out.
  */
 async function meaningBehind(to, pos) {
   const w = to.toLowerCase();
   if (Dictionary.takenOut(w)) return null;
   // the same word? ("Turkey" isn't "turkey": the files keep one of the two)
   const page = await Definitions.title(w);
-  if (page !== null && page !== to) return null;
-  const all = (await Definitions.get(w)) || [];
+  const all = page === null || page === to ? (await Definitions.get(w)) || [] : [];
   const same = all.filter((d) => d.pos === pos);
   // ("found" itself is first the past of "find": "founding" needs its other meaning)
   if (same.some((d) => !POINTS.test(d.text))) return same;
-  const kept = await lookUp(w.slice(0, 2), `${w} ${pos}`);
+  const kept = await lookUp(fileOf(to), `${to} ${pos}`);
   if (kept) return kept.map(split);
   return same.length ? same : all.length ? all : null;
 }
@@ -123,8 +131,8 @@ export const Definitions = {
       const next = [];
       for (const { pos, text } of from) {
         const to = POINTS.exec(text)?.[1];
-        if (!to || seen.has(to.toLowerCase())) continue;
-        seen.add(to.toLowerCase());
+        if (!to || seen.has(to)) continue; // ("lent" can point to "Lent")
+        seen.add(to);
         const found = await meaningBehind(to, pos);
         if (!found) continue;
         out.push({ word: to, defs: found });

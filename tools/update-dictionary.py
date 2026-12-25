@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 
+from definition_rules import POS
 from dictionary_lists import read_added, read_words
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -89,8 +90,8 @@ for name, words in files.items():
                 new_meaning.add(w)
         else:
             # (with the meanings kept for its forms, like "desert verb": see build-definitions.py)
-            for key in [k for k in after if k == w or k.startswith(w + ' ')]:
-                del after[key]
+            for key in [w, *(f'{w} {pos}' for pos in {*POS.values(), 'proper noun'})]:
+                after.pop(key, None)
     if after != before:
         write_table(name, after)
         changed_files += 1

@@ -3,7 +3,7 @@
 //
 // The apps don't need it: their definitions are built in. On the website the
 // game normally keeps only the definitions already looked up. This downloads
-// every file data/definitions/manifest.json lists (about 30 MB) into a cache
+// every file data/definitions/manifest.json lists (about 31 MB) into a cache
 // of its own, "lettersphere-dictionary-<version>", which sw.js keeps across
 // releases (its own cache is replaced by each one). The version changes only
 // when the definitions do (tools/definitions-manifest.mjs), and then Options

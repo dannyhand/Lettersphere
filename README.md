@@ -659,7 +659,7 @@ A level only downloads the word lengths it needs (about 150 KB compressed for a
 opened.
 
 On the website, **Options → Offline dictionary** saves every definition on the
-device (about 30 MB) so they work offline. The apps have them built in.
+device (about 31 MB) so they work offline. The apps have them built in.
 
 ### Player names
 

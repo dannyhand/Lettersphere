@@ -210,7 +210,8 @@ runs these steps in order:
 3. `build-definitions.py` picks up to two short meanings per word, writes
    `data/definitions/` and the generated lists, and updates the manifest. For
    words that others only point to ("deserting" is a form of "desert"), it also
-   keeps the meaning of the right kind, under "desert verb": the game shows it
+   keeps the meaning of the right kind, under "desert verb", or for something
+   that isn't a word of the game, under "fig leaf noun": the game shows it
    under theirs. An everyday form comes before a word's other meanings:
    "tables" is first "plural of table", then backgammon.
 4. `filter.py` runs again, now leaving out the words those lists name.
