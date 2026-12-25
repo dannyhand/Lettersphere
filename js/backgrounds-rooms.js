@@ -3140,9 +3140,9 @@ const sand = (colours) => {
   );
 };
 
-// Every potion the shop sells. No two on its shelves are the same until all of
-// them have been put up. Each is [its bottle, its colour (a place in BREWS), how
-// full it is, and what's special about it]:
+// Every potion the shop sells. No two on its shelves are the same, until nearly
+// all of them have been put up. Each is [its bottle, its colour (a place in
+// BREWS), how full it is, and what's special about it]:
 //  - how full: 'brew' is half, 'full' nearly to the neck, 'layer' the same in two
 //    layers (its colour is a place in LAYERS), and '' has no potion in it
 //  - special: what's in it (`inside`, from INSIDE), its stopper (from STOPPERS;
@@ -3762,18 +3762,19 @@ function potionShop(r) {
   // ---------- shelves, in columns to both sides of the window ----------
   const oddments = ['mushrooms', 'books', 'hourglass', 'crystals', 'inkpot', 'bell', 'mortar'];
   let o = Math.floor(r() * 7);
-  // the potions wait in line: one that's been put up goes to the back of it
-  const queue = [...POTIONS];
+  let queue = [...POTIONS]; // the potions still to be put up
   const last = []; // the last few put up, the newest first
   /** Is this potion unlike the last few: another bottle, and another colour? */
   const fresh = (it) => !last.some((q) => q[0] === it[0] || glowOf(q) === glowOf(it));
   /** What goes on a shelf next: a potion, or (the second thing on some of them) one of the curios. */
   const next = (odd) => (i, room) => {
     if (i === odd && CURIOS[oddments[o % 7]][1] <= room) return oddments[o++ % 7];
+    // (when only a few are left, on a very big wall, the rest come round again)
+    if (queue.length < 6) queue = [...queue, ...POTIONS.filter((it) => !queue.includes(it))];
     const fits = queue.filter((it) => breadth(it) <= room);
     const it = fits.find(fresh) || fits[0];
     if (!it) return null;
-    queue.push(...queue.splice(queue.indexOf(it), 1));
+    queue.splice(queue.indexOf(it), 1);
     last.unshift(it);
     last.length = Math.min(last.length, 4);
     return it;
