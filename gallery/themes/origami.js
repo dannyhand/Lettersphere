@@ -335,29 +335,27 @@ export const paperCrane = (size, color = 'red') =>
     )
   );
 
-/** A string of cranes hanging from the top of a box of `w` x `h` px, swaying. Another `seed` mixes the colours another way. */
+/** A string of cranes hanging from the top of a box of `w` x `h` px, swaying (two of them in a wide box). Another `seed` mixes the colours another way. */
 export function stringOfCranes(w, h, seed = 12) {
   const cw = Math.min(h * 0.32, w * 0.42);
   const wide = cw * 1.2;
   const long = Math.min(h * 0.94, cw * 8);
-  return box(
-    w,
-    h,
+  /** The n'th string (0 or 1), its middle at x. */
+  const one = (x, n) =>
     el(
       'origami-vine',
       {
-        left: `${fx((w - wide) / 2)}px`,
+        left: `${fx(x - wide / 2)}px`,
         top: '-2px',
         width: `${fx(wide)}px`,
         height: `${fx(long)}px`,
-        '--d': '5s',
-        '--delay': '0s',
+        '--d': `${5 + n * 0.7}s`,
+        '--delay': `${n * -2}s`,
         '--a': '2.5deg',
       },
-      craneString(seeded(seed), wide, long, cw)
-    ),
-    'origami-cut'
-  );
+      craneString(seeded(seed + n * 9), wide, long, cw)
+    );
+  return box(w, h, w > h * 1.5 ? one(w * 0.24, 0) + one(w * 0.76, 1) : one(w / 2, 0), 'origami-cut');
 }
 
 /** A paper boat, `size` px long, bobbing. The same colours as paperCrane(). */

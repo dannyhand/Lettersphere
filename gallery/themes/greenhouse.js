@@ -554,8 +554,8 @@ export const ladybird = (size) =>
 /** The fan window, filling a box of `w` x `h` px. */
 export function archWindow(w, h) {
   const rx = Math.min(w * 0.47, h * 1.05);
-  const ry = Math.min(h * 0.82, rx);
-  const y = h / 2 + ry * 0.5;
+  const ry = Math.min(h * 0.74, rx);
+  const y = Math.min(h * 0.93, h / 2 + ry * 0.56);
   const M = rx * 1.7;
   const beam = `<path d="M0 ${fx(y)}H${fx(w)}M0 ${fx(y + M * 0.03)}H${fx(w)}" style="${bar(M * 0.012)}"/>`;
   return box(w, h, screen(fanWindow(w / 2, y, rx, ry, M) + beam), 'greenhouse-cut');
@@ -563,7 +563,7 @@ export function archWindow(w, h) {
 
 /** The rainbow of the win, filling a box of `w` x `h` px, brightening and fading. */
 export function rainbow(w, h) {
-  const rw = Math.min(w * 0.9, h * 1.7);
+  const rw = Math.min(w * 0.9, h * 1.5);
   return box(
     w,
     h,
@@ -571,7 +571,7 @@ export function rainbow(w, h) {
       'greenhouse-mist',
       {
         left: `${fx((w - rw) / 2)}px`,
-        top: `${fx((h - rw / 2) / 2)}px`,
+        top: `${fx((h - rw / 2) * (w > h * 1.5 ? 0.8 : 0.5))}px`,
         width: `${fx(rw)}px`,
         height: `${fx(rw / 2)}px`,
       },
@@ -581,10 +581,11 @@ export function rainbow(w, h) {
   );
 }
 
-/** The potting bench in front of its brick wall, with a few pots on it, filling a box of `w` x `h` px. */
+/** The potting bench in front of its brick wall, with a few pots on it, filling a box of `w` x `h` px (a tall one gets some floor too). */
 export function bench(w, h) {
-  const M = Math.min(w * 1.15, h * 2.1); // (what their sizes are parts of)
-  const y = Math.max(h * 0.62, h - M * 0.24);
+  const foot = h > w * 1.2 ? h * 0.66 : h; // where the bench stands
+  const M = Math.min(w * 1.15, foot * 2.1); // (what their sizes are parts of)
+  const y = Math.max(foot * 0.62, foot - M * 0.24);
   const u = M * 0.13;
   const things = [
     [0.2, snakePlant(u)],
@@ -596,8 +597,31 @@ export function bench(w, h) {
   return box(
     w,
     h,
-    screen(brickWall(w, h, y - u * 1.05, M) + pottingBench(seeded(2), w, h, M, y) + things),
+    screen(
+      brickWall(w, foot, y - u * 1.05, M) +
+        pottingBench(seeded(2), w, foot, M, y) +
+        things +
+        (foot < h ? paving(w, h, foot) : '')
+    ),
     'greenhouse-cut'
+  );
+}
+
+/** A paved floor, its far edge at y, down to the bottom of a picture `w` x `h` px. */
+function paving(w, h, y) {
+  const away = y - (h - y) * 0.6; // the height that its lines run away to
+  /** Where the k'th joint (0: the middle one) is by the time it's `down` px down the picture. */
+  const joint = (k, down) => `${fx(w * (0.5 + (k * 0.2 * (down - away)) / (y - away)))} ${fx(down)}`;
+  let lines = '';
+  for (let row = 0, top = y; top < h; row++) {
+    const end = top + (top - away) * 0.16;
+    for (let k = -5 + (row % 2) / 2; k < 5.5; k++) lines += `M${joint(k, top)}L${joint(k, end)}`;
+    lines += `M0 ${fx(end)}H${fx(w)}`;
+    top = end;
+  }
+  return (
+    `<rect y="${fx(y)}" width="${fx(w)}" height="${fx(h - y)}" style="fill:#d9cfbd"/>` +
+    `<path d="${lines}" style="fill:none;stroke:#bfb29c;stroke-width:1.6"/>`
   );
 }
 
@@ -970,9 +994,17 @@ function crate(x, y, s) {
   return g + `<path d="${nails}" style="stroke:#5f4327;stroke-width:${fx(s * 0.032)};stroke-linecap:round"/>`;
 }
 
-// A ladybird walking to the right, in a 20 x 14 box.
+// A ladybird walking to the right, in a 20 x 14 box: its legs, feelers and
+// head, then its shell, with a shaded foot, spots and a shine.
 const LADYBIRD =
-  '<path d="M4 12.5v1.5M9 13v1.5M14 12.5v1.5" style="stroke:#2a2a2a;stroke-width:1"/><path d="M1.5 12.5C1.5 5 6 1 10.5 1C15 1 16.5 6 16.5 12.5Z" style="fill:#e23b2e"/><circle cx="6" cy="7.5" r="1.5" style="fill:#1c1c1c"/><circle cx="11" cy="5" r="1.4" style="fill:#1c1c1c"/><circle cx="11.5" cy="10" r="1.3" style="fill:#1c1c1c"/><path d="M16.5 12.5C16.5 8.5 15.8 6 14.5 4.5C18 5.5 19.5 8.5 19.5 12.5Z" style="fill:#1c1c1c"/>';
+  '<path d="M5.2 11.3L3.9 12.4 3.6 13.6M9.2 11.5L8.8 12.6 9.3 13.6M13 11.2L14.2 12.4 14.2 13.6" style="fill:none;stroke:#2a2224;stroke-width:.75;stroke-linecap:round;stroke-linejoin:round"/>' +
+  '<path d="M17.3 6.9C17.5 5.5 18.2 4.6 19.2 4.4M16.2 6.4C16.1 5 16.6 3.9 17.5 3.4" style="fill:none;stroke:#2a2224;stroke-width:.42;stroke-linecap:round"/>' +
+  '<path d="M12.6 6.4C16 5.2 18.8 7 18.8 9.3C18.8 11.3 17 12.1 14 11.8Z" style="fill:#2a2224"/>' +
+  '<path d="M14.9 6.6C16.2 6.7 16.6 7.7 16 8.6L14.9 8.4Z" style="fill:#fff"/><circle cx="17.4" cy="8.7" r=".42" style="fill:#fff"/>' +
+  '<path d="M1.1 11.3C.9 5.2 4.9 1 9.5 1C13.4 1 15.7 5.4 15.7 11.2C11.4 12.1 5.5 12.1 1.1 11.3Z" style="fill:#e23b2e"/>' +
+  '<path d="M1.1 11.3C1.1 10.5 1.15 9.8 1.3 9.1C5.5 10.6 11.6 10.6 15.6 9.3Q15.7 10.2 15.7 11.2C11.4 12.1 5.5 12.1 1.1 11.3Z" style="fill:#b92b24"/>' +
+  '<g style="fill:#2a2224"><ellipse cx="4.9" cy="6.9" rx="1.35" ry="1.5"/><ellipse cx="9.7" cy="4.4" rx="1.45" ry="1.35"/><ellipse cx="9.2" cy="8.7" rx="1.3" ry="1.2"/><ellipse cx="13.2" cy="7.2" rx="1" ry="1.35"/></g>' +
+  '<path d="M3.6 4.7C4.4 3.5 5.5 2.7 6.8 2.2" style="fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:.75;stroke-linecap:round"/>';
 
 const IRON = '#b9ccb5';
 

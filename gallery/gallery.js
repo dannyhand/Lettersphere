@@ -30,6 +30,7 @@ const READY = [
   'glacier',
   'sunflower',
   'meadow',
+  'watercolor',
   'porcelain',
   'seaside',
   'notebook',
@@ -40,7 +41,6 @@ const READY = [
   'greenhouse',
   'fairground',
   'picnic',
-  'watercolor',
 ];
 
 const main = document.getElementById('gallery');

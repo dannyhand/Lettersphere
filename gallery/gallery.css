@@ -295,6 +295,9 @@ html:has(.g-look) {
 }
 /* (a phone on its side: the name goes up beside the way back, to leave the height for the thing) */
 @media (max-height: 480px) and (min-width: 640px) {
+  .g-themes {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
   .g-one {
     inset: 68px 12px 10px;
   }

@@ -351,9 +351,10 @@ function drawWin(r, W, H) {
 
 /** An iceberg in the sea, filling a box of `w` x `h` px: a peak above the water and nine tenths of it below. Another `seed` cuts another one. */
 export function iceberg(w, h, seed = 28) {
-  const s = Math.min(w, h * 0.92);
+  const over = w > h * 1.5 ? h * 0.12 : 0; // (more sky above it in a wide box)
+  const s = Math.min(w, (h - over) * 0.94);
   const [up, deep] = [s * 0.24, s * 0.66];
-  const wy = (h - up - deep) / 2 + up; // the waterline
+  const wy = (h + over - up - deep) / 2 + up; // the waterline
   const drawing = berg(seeded(seed), w / 2, wy, s * 0.42, up, deep, s * 0.012);
   return box(w, h, sea(wy) + screen(drawing) + waterline(w, wy, s * 0.09, s), 'glacier-cut');
 }
@@ -373,8 +374,8 @@ export const penguin = (size) => {
 
 /** Two penguins on a floe, in the sea, filling a box of `w` x `h` px. */
 export function penguinsOnIce(w, h) {
-  const fw = Math.min(w * 0.7, h * 1.25);
-  const wy = Math.min(h * 0.68, h / 2 + fw * 0.2);
+  const fw = Math.min(w * 0.7, h * 1.12);
+  const wy = Math.min(h * 0.72, h / 2 + fw * 0.2);
   const birds = [
     [-0.14, fw * 0.4, 1, 5.5],
     [0.2, fw * 0.31, -1, 4.2],
