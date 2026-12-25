@@ -3,7 +3,7 @@
 // puzzles, stats, words found, light bulbs, unlocked themes), so a player gets
 // the ones they already deserve the first time this runs (and a new one added
 // in an update, the first time the game starts with it: quietly, js/app.js). A few depend on the puzzle itself at the
-// moment it's won (every bonus word found, 12 stars on a big puzzle, a 12-letter
+// moment it's won (a good share of the bonus words found, 12 stars on a big puzzle, a 12-letter
 // level): those are recorded as they happen (Achievements.event).
 //
 // Saved under 'achievements' (in backups and cloud saves):

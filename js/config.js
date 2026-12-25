@@ -211,6 +211,9 @@ export const CONFIG = {
   // word is worth half a point (no farming old levels). See bonusPoints() below.
   BONUS_POINTS_SHORT: 0.25,
   BONUS_POINTS_REPLAY: 0.5,
+  // The share of a puzzle's bonus words the Clean Sweep achievements ask for
+  // (their texts in js/i18n/ say it too: achv.sweep.about, achv.sweep10.about).
+  SWEEP_SHARE: 0.2,
 
   // Feature switches for things that have structure in place but aren't live yet.
   // Donations: buttons on the Support card in Options. Empty = no Support card.
