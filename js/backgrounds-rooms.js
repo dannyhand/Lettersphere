@@ -689,6 +689,7 @@ const DARTS = (() => {
     let d = '';
     for (let i = odd; i < 20; i += 2) {
       const [a, b] = [i * 18 - 9, i * 18 + 9].map((t) => (t * Math.PI) / 180);
+      /** The point `q` out from the middle, `t` radians round from the top. */
       const at = (t, q) => `${fx(Math.sin(t) * q)} ${fx(-Math.cos(t) * q)}`;
       d += `M${at(a, q1)}L${at(a, q2)}L${at(b, q2)}L${at(b, q1)}Z`;
     }
@@ -777,6 +778,7 @@ function masonry(r, [x, y, w, h], row, tones, mortar, lean = 0) {
     while (s < wide - 1) {
       let sw = rh * between(r, 1.05, 2.3);
       if (wide - s - sw < rh * 0.8) sw = wide - s;
+      /** A little up or down, so no edge is quite level. */
       const j = () => between(r, -0.05, 0.05) * rh;
       const [a, b] = [edge(top), edge(top + rh)];
       const pts = [
@@ -1267,6 +1269,7 @@ function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
   const stand = (g, x, y, tall, units, wideness = 0.4) =>
     oval(x + tall * 0.05, y, tall * wideness, '#2a1407', tall * 0.07, 0.5) + put(g, x, y, tall / units);
   const [far, near] = [t0 + (t1 - t0) * 0.36, t0 + (t1 - t0) * 0.86];
+  /** A mug with foam on it, standing on (0, 0). */
   const full = (kind) => put(MUGS[kind] + put(FOAM, 1, 2, 1), -26, -60, 1);
   const m = M * (wide ? 0.13 : 0.135);
   const s = wide ? M * 0.12 : 0; // (in from the sides on a wide screen)
@@ -1387,6 +1390,7 @@ const LOGS_FRONT =
 /** The hearth's fire, its foot at (x, y), `w` wide: flames from the back to the front, the logs, and sparks going up. */
 function hearthFire(r, x, y, w, M) {
   const u = w / 120;
+  /** One flame, sized and placed in parts of the fire's width (see `tongue`). */
   const f = (shape, dx, fw, fh, tilt, fill, d, delay) =>
     tongue(shape, x + dx * w, y - w * 0.03, fw * w, fh * w, tilt, fill, d, delay);
   let h =
@@ -1978,6 +1982,7 @@ const SHELL =
 /** A swag of velvet hung between x0 and x1 at height y, `deep` px low in the middle, fringed with gold. */
 function swag(x0, x1, y, deep) {
   const [mid, w] = [(x0 + x1) / 2, x1 - x0];
+  /** The sweep of one fold: `e` px in from each side, `d` px low in the middle. */
   const curve = (e, d) => `M${fx(x0 + e)} ${fx(y)}Q${fx(mid)} ${fx(y + d * 2)} ${fx(x1 - e)} ${fx(y)}`;
   const tones = ['#7a121d', '#b52a37', '#8f1a26', '#c63945', '#9c1f2b', '#d14c57'];
   const fringe = deep * 0.13;
@@ -1990,6 +1995,7 @@ function swag(x0, x1, y, deep) {
 
 /** The tail of velvet that hangs between two swags, its middle at x, `w` wide and `h` long, with a tassel in front. */
 function jabot(x, y, w, h) {
+  /** A point of it: `u` widths from the middle, `v` of the way down. */
   const p = (u, v) => `${fx(x + w * u)} ${fx(y + h * v)}`;
   const hem = `M${p(-0.5, 0.56)}L${p(-0.26, 0.7)}L${p(-0.2, 0.66)}L${p(0, 0.82)}L${p(0.2, 0.66)}L${p(0.26, 0.7)}L${p(0.5, 0.56)}`;
   const tw = w * 0.2;
@@ -2951,6 +2957,7 @@ const ROSE_GLASS = [
     let d = '';
     for (let j = i; j < 24; j += 3) {
       const [a0, a1] = [j * 15 + 1.2, j * 15 + 13.8];
+      /** The point `q` out from the middle, at `t` degrees. */
       const p = (t, q) => go(0, 0, t, q).map(fx).join(' ');
       d += `M${p(a0, 42)}L${p(a0, 50)}A50 50 0 0 1 ${p(a1, 50)}L${p(a1, 42)}A42 42 0 0 0 ${p(a0, 42)}Z`;
     }
@@ -3007,6 +3014,7 @@ const ROUND_FRAME =
       [55, 22, -10],
     ]
       .map(([x, y, a]) => {
+        /** A point of the leaf, turned with it. */
         const p = (u, v) => {
           const [c, d] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
           return `${fx(x + u * c - v * d)} ${fx(y + u * d + v * c)}`;
