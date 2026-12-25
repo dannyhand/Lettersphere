@@ -1,6 +1,6 @@
 # Lettersphere: search engines may crawl the game. Only read at a domain's
 # root, so this one is the main address's: https://lettersphere.net/robots.txt
-# (/solutions/ and /admin/ ask not to be listed with a noindex tag instead,
+# (/solutions/, /gallery/ and /admin/ ask not to be listed with a noindex tag instead,
 # which crawlers can only see if they're allowed to fetch the page.)
 User-agent: *
 Disallow: /api/

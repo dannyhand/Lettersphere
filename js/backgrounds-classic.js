@@ -202,14 +202,15 @@ const SAILS = {
 function kiteTail([a, b, c], lean) {
   const L = lean;
   let bows = '';
-  for (const [x, y, t] of [
-    [4, 40, 20],
-    [14, 92, -30],
-    [50, 130, 14],
-    [48, 178, -24],
-    [80, 218, 30],
-  ])
-    bows += `<path d="M0 0L-13 -8V8ZM0 0L13 -8V8Z" transform="translate(${x * L} ${y}) rotate(${t})" style="fill:${t > 0 ? b : c}"/>`;
+  // (each is on the ribbon, and across it: [x, y, how it's turned])
+  for (const [i, [x, y, turn]] of [
+    [0, 40, 15],
+    [24, 92, -44],
+    [51, 130, 4],
+    [36, 178, 8],
+    [71, 218, -58],
+  ].entries())
+    bows += `<path d="M0 0L-13 -8V8ZM0 0L13 -8V8Z" transform="translate(${x * L} ${y}) rotate(${turn * L})" style="fill:${i % 2 ? c : b}"/>`;
   return `<path d="M0 0C${18 * L} 26 ${-20 * L} 48 ${10 * L} 78S${66 * L} 118 ${42 * L} 160S${70 * L} 214 ${104 * L} 236" style="fill:none;stroke:${a};stroke-width:3;stroke-linecap:round"/>${bows}`;
 }
 /**

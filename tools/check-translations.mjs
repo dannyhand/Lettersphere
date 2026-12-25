@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Checks the game's text (js/i18n/). Run:  node tools/check-translations.mjs [js/i18n/es.js ...]
 //
-// 1. English (js/i18n/en-US.js) against the code: every key that js/*.js or
-//    index.html asks for must be there. Keys nothing seems to use are listed as
-//    a warning (a key built from pieces, like `stats.${name}`, counts as used).
+// 1. English (js/i18n/en-US.js) against the code: every key that js/*.js,
+//    gallery/gallery.js or index.html asks for must be there. Keys nothing
+//    seems to use are listed as a warning (a key built from pieces, like
+//    `stats.${name}`, counts as used).
 // 2. Each translation (every other file in js/i18n/, or the ones named) against
 //    English:
 //    - keys missing from it (they'd show in English) and keys English doesn't
@@ -38,10 +39,14 @@ const ENGLISH_ONLY = new Set(['menu.switchToEnglish']);
 
 // ---------- 1. English against the code ----------
 console.log('en-US.js against the code');
-const code = fs
+const scripts = fs
   .readdirSync(path.join(ROOT, 'js'))
   .filter((f) => f.endsWith('.js'))
-  .map((f) => ({ file: 'js/' + f, src: fs.readFileSync(path.join(ROOT, 'js', f), 'utf8') }));
+  .map((f) => 'js/' + f);
+const code = [...scripts, 'gallery/gallery.js'].map((file) => ({
+  file,
+  src: fs.readFileSync(path.join(ROOT, file), 'utf8'),
+}));
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
 const asked = new Map(); // key -> where it's asked for

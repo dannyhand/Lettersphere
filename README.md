@@ -321,6 +321,10 @@ accessories and tricks; your own pets come back afterwards.
 - **Dictionary** page: look up any word, or list the words found so far.
 - **`/solutions/`:** every level shown solved, and a ranking of answer words by
   how many puzzles use them. Not linked from the game.
+- **`/gallery/`** (website only): the themes' art up close. Each theme there is
+  one JS and one CSS file in `gallery/themes/` that work by themselves, free to
+  use in your own project (how is at the top of each). Daylight, Mint and Coral
+  so far; not linked from the game yet.
 - **Sound** isn't in yet: `FEATURES.audio` in `js/config.js` is off (see
   `audio/README.md`).
 
@@ -546,6 +550,7 @@ data/
 api/                    the server: leaderboard.php, cloud.php (and cloud-saves.php, shared with admin.php), admin.php
 admin/                  the moderation page
 solutions/              every level shown solved, and the answer-word ranking
+gallery/                the themes' art to look at, and to copy: themes/ has two files for each
 how-to-play/, privacy/  plain pages: about the game, and the privacy policy
 native/                 Java and Swift that go into the Android and iOS apps
 desktop/                the desktop apps (Tauri)
@@ -704,7 +709,7 @@ definitions are inside the app, so it works offline from the first launch.
   Google Play Games and Google Play's own update check, both for the Google
   Play build.
 - Left out of the app: the server and developer files (`api/`, `admin/`,
-  `tools/`, `docs/`, `solutions/`, `how-to-play/`) and `sw.js`, which isn't
+  `tools/`, `docs/`, `solutions/`, `how-to-play/`, `gallery/`) and `sw.js`, which isn't
   needed when the files are in the app.
 - `js/native.js` holds what only the app does. Export opens Android's share
   sheet, Back closes pop-ups, then goes back a screen, then exits, and the
@@ -742,8 +747,8 @@ leaderboard and cloud save use lettersphere.net, like the Android app.
   `img/og-image.png` (1200 × 630). Icons, the preview image and the install
   screenshots are made by `python3 tools/make-images.py`.
 - **Search:** `https://lettersphere.net/` is the main address: canonical links,
-  previews, `robots.txt` and `sitemap.xml` all name it. The beta, `/solutions/`
-  and `/admin/` are kept out of search. The old address,
+  previews, `robots.txt` and `sitemap.xml` all name it. The beta, `/solutions/`,
+  `/gallery/` and `/admin/` are kept out of search. The old address,
   `dannyhand.us/lettersphere/`, and `www.lettersphere.net` redirect to
   lettersphere.net (`.htaccess`, needs `mod_rewrite`), except their `api/`. `how-to-play/` is a plain page about
   the game that search engines can read without running JavaScript. To point a

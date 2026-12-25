@@ -1,0 +1,420 @@
+// The Gallery: each theme's art by itself, to look at up close.
+//
+// Three kinds of page, all drawn here in <main>, each with an address of its own:
+//   #/               every theme, to pick one from
+//   #/daylight       a theme: its whole background (tapping it plays its win), then a grid
+//                    of the things in it
+//   #/daylight/sun   one of those things, filling the window
+//
+// A theme's art is in two files of its own, themes/<id>.js and .css. They're
+// loaded when the theme is opened, not before, and they use nothing from the
+// game or from this page, so anyone can copy the two into a project of theirs.
+// (So the art is there twice: the game has its own copy in js/backgrounds-*.js.
+// A change to one belongs in the other as well.)
+//
+// Adding a theme: its two files (themes/daylight.js shows what they have to
+// give), its picture for the first page (tools/gallery-previews.py), and its id
+// in READY below. node tools/check-gallery.mjs checks them.
+
+import { Settings } from '../js/storage.js';
+import { applyTheme, getTheme, THEMES, MODES } from '../js/themes.js';
+import { tr, language, loadLanguage, pickLanguage } from '../js/i18n.js';
+import { Motion } from '../js/motion.js';
+
+/** The themes that are in the Gallery so far. */
+const READY = ['daylight', 'mint', 'coral'];
+
+const main = document.getElementById('gallery');
+const CHEVRON = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>';
+const FORWARD = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>';
+
+// ---------------- the pages ----------------
+
+/** The first page: a picture of every theme, in the same groups as Themes & Perks. */
+function showThemes() {
+  applyTheme(Settings.get('theme')); // the player's own theme, as on the game's pages
+  document.title = `${tr('gallery.title')} · Lettersphere`;
+  const groups = MODES.map((mode) => {
+    const cards = THEMES.filter((t) => t.mode === mode.id && READY.includes(t.id)).map(
+      ({ id, name, vars }) =>
+        `<a class="g-theme" data-id="${id}" href="#/${id}" style="background:${vars.bg};color:${vars.text}">` +
+        `<img src="themes/${id}.webp" width="640" height="480" alt="" loading="lazy" /><span>${name}</span></a>`
+    );
+    return cards.length
+      ? `<h2 class="label">${mode.label}</h2><div class="g-themes">${cards.join('')}</div>`
+      : '';
+  });
+  main.innerHTML =
+    `<header class="topbar g-top"><a class="back-btn" href="../" aria-label="${tr('common.backToMenu')}">${CHEVRON}<span>${tr('common.menu')}</span></a>` +
+    `<h1>${tr('gallery.title')}</h1><span class="topbar-spacer"></span></header>` +
+    `<div class="g-home"><p class="g-intro">${tr('gallery.intro')}</p><p class="g-problem" role="alert"></p>${groups.join('')}</div>`;
+}
+
+/** A theme's page: its whole background with nothing on it but the way back, and below it a grid of the things in it. */
+function showTheme(id, art) {
+  applyTheme(id); // (the page takes the theme's colours)
+  const { name } = getTheme(id);
+  document.title = `${name} · ${tr('gallery.title')}`;
+  const tiles = art.items.map(
+    (it) =>
+      `<li${it.wide ? ' class="g-wide"' : ''}><a href="#/${id}/${it.id}" data-item="${it.id}">` +
+      `<span class="g-art" style="background:${art.paper}"></span><span class="g-name">${nameOf(it)}</span></a></li>`
+  );
+  main.innerHTML =
+    `<header class="g-bar"><a class="back-btn g-back" href="#/" aria-label="${tr('gallery.backToGallery')}">${CHEVRON}<span>${tr('gallery.title')}</span></a><h1>${name}</h1></header>` +
+    `<div class="g-scene" role="button" tabindex="0" aria-label="${tr('gallery.whole', { theme: name })}"></div>` +
+    `<section class="g-sheet"><ul class="g-grid">${tiles.join('')}</ul>` +
+    `<p class="g-use">${tr('gallery.use')} <a href="themes/${id}.js" download>${id}.js</a> <a href="themes/${id}.css" download>${id}.css</a></p></section>`;
+  watch(art);
+}
+
+/** One thing from a theme, filling the window, over the theme's page; the arrows go to the next one. */
+function showItem(id, art, item) {
+  const { items } = art;
+  const at = items.indexOf(item);
+  const { name } = getTheme(id);
+  document.title = `${nameOf(item)} · ${name}`;
+  // the way to the thing `step` places on, round and round
+  const arrow = (step, label, icon) =>
+    `<a class="icon-btn" data-step="${step}" href="#/${id}/${items[(at + step + items.length) % items.length].id}" aria-label="${label}">${icon}</a>`;
+  closeItem();
+  main.classList.add('g-behind'); // (what's behind it stops moving, and can't be reached with the keyboard)
+  for (const el of main.children) el.inert = true;
+  main.insertAdjacentHTML(
+    'beforeend',
+    `<section class="g-look" style="background:${art.paper}"><div class="g-one"></div>` +
+      `<header class="g-bar"><a class="back-btn g-back" href="#/${id}">${CHEVRON}<span>${name}</span></a></header>` +
+      `<div class="g-caption">${arrow(-1, tr('gallery.previous'), CHEVRON)}<h1>${nameOf(item)}</h1>${arrow(1, tr('gallery.next'), FORWARD)}</div></section>`
+  );
+  drawItem();
+}
+
+/** Take the big view of a thing away, back to the theme's page behind it. */
+function closeItem() {
+  main.querySelector('.g-look')?.remove();
+  main.classList.remove('g-behind');
+  for (const el of main.children) el.inert = false;
+}
+
+/** A thing's name, in the language in use. */
+const nameOf = (item) => item.name[language().split('-')[0]] ?? item.name.en;
+
+// ---------------- drawing ----------------
+
+// The theme page that's open: { art: the theme's module, eyes: its observers }, or null.
+let open = null;
+
+/**
+ * Draw the open theme's background, and each thing when it's nearly in view.
+ * What's out of sight stops moving (g-asleep), so a phone has less to do.
+ */
+function watch(art) {
+  const bar = main.querySelector('.g-bar');
+  const scene = main.querySelector('.g-scene');
+  const sheet = main.querySelector('.g-sheet');
+  drawScene(scene, art);
+  setColumns(art);
+  // a tap on the background plays its win (art.win ignores one while it's playing)
+  scene.addEventListener('click', () => art.win(scene));
+  scene.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); // (the space bar would scroll the page)
+    art.win(scene);
+  });
+  const tiles = new IntersectionObserver(
+    (seen) => {
+      for (const { target, isIntersecting } of seen) {
+        if (isIntersecting && !target.firstChild) drawTile(target, art);
+        target.classList.toggle('g-asleep', !isIntersecting);
+      }
+    },
+    { rootMargin: '160px' }
+  );
+  for (const tile of main.querySelectorAll('.g-art')) tiles.observe(tile);
+  // the things' sheet slides up over the background: near the top, the bar gets
+  // its own colour and the theme's name, and the background behind it can rest
+  const slide = () => {
+    const top = sheet.getBoundingClientRect().top;
+    bar.classList.toggle('g-solid', top < bar.offsetHeight);
+    scene.classList.toggle('g-asleep', top <= 0);
+  };
+  addEventListener('scroll', slide, { passive: true });
+  open = {
+    art,
+    /** Stop watching (another page takes this one's place). */
+    stop() {
+      tiles.disconnect();
+      removeEventListener('scroll', slide);
+    },
+  };
+  slide();
+}
+
+/** The whole background, as big as its place. */
+function drawScene(scene, art) {
+  scene.innerHTML = art.background(scene.clientWidth, scene.clientHeight);
+}
+
+/**
+ * How many columns the grid has: as many as fit, or one or two fewer where that
+ * leaves less of its last row empty (but no tile over half the window's height).
+ */
+function setColumns({ items }) {
+  const grid = main.querySelector('.g-grid');
+  const width = grid.clientWidth + 12; // (12: the gap; a tile is at least 172 px)
+  const most = Math.max(2, Math.floor(width / 184));
+  /** Would the tiles be a good size in this many columns? */
+  const fits = (columns) => columns > 1 && width / columns < innerHeight / 2;
+  const cells = items.reduce((n, it) => n + (it.wide ? 2 : 1), 0);
+  /** How many tiles short its last row would be. */
+  const empty = (columns) => (columns - (cells % columns)) % columns;
+  let best = most;
+  for (const fewer of [most - 1, most - 2]) if (fits(fewer) && empty(fewer) < empty(best)) best = fewer;
+  grid.style.setProperty('--columns', best);
+}
+
+/** A thing in its tile. */
+function drawTile(tile, art) {
+  const item = art.items.find((it) => it.id === tile.parentElement.dataset.item);
+  const [w, h] = [tile.clientWidth, tile.clientHeight];
+  tile.innerHTML = item.fills ? item.draw(w, h) : item.draw(Math.min(w, h) * 0.9);
+}
+
+/** The thing in the big view, as big as fits between the bar and its name (or edge to edge). */
+function drawItem() {
+  const place = main.querySelector('.g-one');
+  const { item, art } = parse();
+  if (!place || !art || !item) return;
+  const [w, h] = [place.clientWidth, place.clientHeight];
+  place.innerHTML = item.fills
+    ? item.draw(innerWidth, innerHeight)
+    : item.draw(Math.min(w * 0.94, h * 0.94, 760));
+  place.classList.toggle('g-edges', !!item.fills);
+}
+
+// Turning a phone, or changing the window's size: everything is drawn again to fit.
+let sized = [innerWidth, innerHeight];
+let waiting = 0;
+addEventListener('resize', () => {
+  clearTimeout(waiting);
+  waiting = setTimeout(() => {
+    if (!open || (innerWidth === sized[0] && innerHeight === sized[1])) return;
+    sized = [innerWidth, innerHeight];
+    drawScene(main.querySelector('.g-scene'), open.art);
+    setColumns(open.art);
+    for (const tile of main.querySelectorAll('.g-art')) if (tile.firstChild) drawTile(tile, open.art);
+    drawItem();
+  }, 200);
+});
+
+// ---------------- a theme's files ----------------
+
+const files = new Map(); // theme id -> { art: its module once it's here, wait: the promise of it }
+let tries = 0;
+
+/** Load a theme's two files (once). Resolves to its module: { background, win, items, paper... }. */
+function load(id) {
+  if (!files.has(id)) {
+    // (a file that failed is asked for by another address next time: some
+    // browsers remember that a script failed, and don't try again)
+    const again = tries ? `?try=${tries}` : '';
+    const css = `themes/${id}.css${again}`;
+    const entry = {};
+    entry.wait = Promise.all([import(`./themes/${id}.js${again}`), addStyles(css)]).then(
+      ([art]) => (entry.art = art)
+    );
+    entry.wait.catch(() => {
+      files.delete(id);
+      tries++;
+      document.querySelector(`link[href="${css}"]`)?.remove(); // (the next try brings it again)
+    });
+    files.set(id, entry);
+  }
+  return files.get(id).wait;
+}
+
+/** Add a stylesheet to the page. Resolves when it's ready. */
+function addStyles(href) {
+  return new Promise((done, failed) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.onload = done;
+    link.onerror = () => {
+      link.remove();
+      failed(new Error(`${href} didn't load`));
+    };
+    document.head.append(link);
+  });
+}
+
+// ---------------- going from page to page ----------------
+
+/** What the address asks for: { id, art, item }, as far as they exist and are loaded. */
+function parse() {
+  const [id, thing] = location.hash.replace(/^#\/?/, '').split('/');
+  if (!READY.includes(id)) return {};
+  const art = files.get(id)?.art;
+  return { id, thing, art, item: art?.items.find((it) => it.id === thing) };
+}
+
+let shown = {}; // what's on the page now: { id, item }
+let homeScroll = 0; // how far down the first page was, for coming back to it
+
+/** Show the page the address asks for. */
+async function show() {
+  const { id } = parse();
+  if (id && !files.get(id)?.art) {
+    const card = main.querySelector(`.g-theme[data-id="${id}"]`);
+    card?.classList.add('g-loading');
+    try {
+      await load(id);
+    } catch {
+      card?.classList.remove('g-loading');
+      failed(id);
+      return;
+    }
+    card?.classList.remove('g-loading');
+    if (parse().id !== id) return; // (somewhere else was asked for meanwhile)
+  }
+  await turn(change);
+}
+
+/** Put the page the address asks for in place of the one that's there. */
+function change() {
+  const { id, art, item } = parse();
+  const was = shown;
+  shown = { id, item };
+  if (!id) {
+    leave();
+    showThemes();
+    scrollTo(0, homeScroll);
+    main.querySelector(`.g-theme[data-id="${was.id}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  if (was.id !== id || !open) {
+    if (!was.id) homeScroll = scrollY;
+    leave();
+    showTheme(id, art);
+    scrollTo(0, 0);
+  }
+  if (item) showItem(id, art, item);
+  else if (was.item) {
+    closeItem();
+    const tile = main.querySelector(`[data-item="${was.item.id}"]`);
+    tile?.focus({ preventScroll: true });
+    tile?.scrollIntoView({ block: 'nearest' });
+    document.title = `${getTheme(id).name} · ${tr('gallery.title')}`;
+  }
+}
+
+/** Stop what the open theme page was doing, before another takes its place. */
+function leave() {
+  open?.stop();
+  open = null;
+  main.classList.remove('g-behind');
+}
+
+/**
+ * Change the page. Where the browser can, the picture that was tapped grows
+ * into the page it opens, and shrinks back on the way out; with less motion
+ * asked for, the page just changes.
+ */
+async function turn(change) {
+  if (!document.startViewTransition || Motion.reduced) return change();
+  const ways = [shown, parse()];
+  let twin = picture(...ways);
+  twin?.classList.add('g-twin');
+  const move = document.startViewTransition(() => {
+    twin?.classList.remove('g-twin');
+    change();
+    twin = picture(...ways);
+    twin?.classList.add('g-twin');
+  });
+  move.ready.catch(() => {}); // (skipped: another page was asked for, or the tab is hidden)
+  move.finished.finally(() => twin?.classList.remove('g-twin'));
+  await move.updateCallbackDone;
+}
+
+/**
+ * The picture that two pages have in common, on the one that's showing: a
+ * theme's card and its whole background, or a thing's tile and the big view of
+ * it. Null for any other two pages, and once the things have slid up over the
+ * background (it would jump out from under them).
+ */
+function picture(a, b) {
+  const [outer, inner] = a.item || (a.id && !b.id) ? [b, a] : [a, b];
+  if (!outer.id && inner.id && !inner.item) {
+    const scene = main.querySelector('.g-scene');
+    if (scene) return scrollY < 40 ? scene : null;
+    return main.querySelector(`.g-theme[data-id="${inner.id}"] img`);
+  }
+  if (outer.id === inner.id && !outer.item && inner.item)
+    return main.querySelector('.g-one') || main.querySelector(`[data-item="${inner.item.id}"] .g-art`);
+  return null;
+}
+
+/** A theme's files wouldn't load: say so on the first page. */
+function failed(id) {
+  history.replaceState(null, '', '#/');
+  if (shown.id || !main.firstChild) {
+    shown = {};
+    leave();
+    showThemes();
+  }
+  main.querySelector('.g-problem').textContent = tr('gallery.failed', { theme: getTheme(id).name });
+}
+
+/** Go to another page of the Gallery. swap: in place of this one, so that Back skips it. */
+function go(href, swap = false) {
+  if (swap) history.replaceState(history.state, '', href);
+  else history.pushState({ inside: true }, '', href);
+  show();
+}
+
+// Links between the Gallery's pages. Going back up goes back in the browser's
+// history when that's where the page was opened from, so its Back button never
+// goes through the same pages twice.
+main.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="#/"]');
+  if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  if (link.matches('.g-back')) back(link.getAttribute('href'));
+  else go(link.getAttribute('href'), 'step' in link.dataset);
+});
+
+/** Up one page, to `href`. */
+function back(href) {
+  if (history.state?.inside) history.back();
+  else go(href, true);
+}
+
+addEventListener('popstate', show);
+
+// In the big view: Escape closes it, and the arrow keys, or a swipe, go to the next thing.
+addEventListener('keydown', (e) => {
+  const look = main.querySelector('.g-look');
+  if (!look || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape') back(look.querySelector('.g-back').getAttribute('href'));
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (step) look.querySelector(`[data-step="${step}"]`).click();
+});
+let touch = null; // where a finger went down in the big view
+main.addEventListener('pointerdown', (e) => {
+  touch = e.isPrimary && e.target.closest('.g-look') ? [e.clientX, e.clientY] : null;
+});
+main.addEventListener('pointerup', (e) => {
+  if (!touch) return;
+  const [dx, dy] = [e.clientX - touch[0], e.clientY - touch[1]];
+  touch = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6)
+    main.querySelector(`.g-look [data-step="${dx < 0 ? 1 : -1}"]`)?.click();
+});
+
+// ---------------- start ----------------
+
+history.scrollRestoration = 'manual'; // (the pages are put back where they were here)
+await loadLanguage(pickLanguage(Settings.get('language')));
+document.documentElement.lang = language();
+if (!parse().id) showThemes();
+else await show();

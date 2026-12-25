@@ -100,6 +100,14 @@ goes away.
   behind the castle; the dragon wakes and breathes fire while coins rain down.
   The scenes are painted once, off the game's thread, and played on one small
   canvas (`js/backgrounds-retro.js`, `js/retro-scenes.js`, `js/lowpoly.js`).
+- The Gallery (`/gallery/`, website only, not linked from the game yet and kept
+  out of search): a page to pick a theme, then the theme's whole moving
+  background (a tap plays its win; taps while it plays do nothing) over a grid
+  of everything in it. Each thing opens to fill the window, with arrows, swipes
+  and arrow keys to the next one. Daylight, Mint and Coral so far. Each theme is
+  a JS and a CSS file of its own (`gallery/themes/`), loaded when it's opened,
+  that anyone can copy into a project of theirs; links at the bottom of its page
+  download them.
 - In-app purchases in the store apps only (`js/purchases.js`,
   `docs/in-app-purchases.md`): a Shop card at the top of Themes & Perks with Unlock
   Everything (one-time, every token theme and perk), a Hint Pack (200 free
@@ -344,8 +352,8 @@ goes away.
 - Website as an installable PWA that works offline, with link previews
   (`sw.js`, `manifest.webmanifest`).
 - Search: every copy names lettersphere.net as the original (canonical link);
-  structured data, `robots.txt` and `sitemap.xml`; the beta, solutions and
-  moderation pages are kept out of search. dannyhand.us/lettersphere/
+  structured data, `robots.txt` and `sitemap.xml`; the beta, solutions, Gallery
+  and moderation pages are kept out of search. dannyhand.us/lettersphere/
   and www.lettersphere.net redirect to lettersphere.net.
 - Android app (Capacitor 8) with everything bundled, Back button handling and
   status bar colours (`js/native.js`).
@@ -354,7 +362,7 @@ goes away.
   portable zips. Links open in the browser, Export backup asks where to save,
   F11 is full screen; donation links, no shop.
 - Release workflow: tagged releases build the web zip, APK, AAB and the
-  desktop apps, after level and translation checks.
+  desktop apps, after level, translation and Gallery checks.
 
 ## Waiting or planned (not built yet)
 
@@ -363,5 +371,6 @@ goes away.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
 - One more theme Danny liked the idea of: Balloons (light).
+- The Gallery's other 68 themes, and a link to it from the game.
 - 12 rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
   crocodile, duck, camel, phoenix, spider, alien, black cat, peacock).

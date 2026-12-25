@@ -1,0 +1,158 @@
+/*! Daylight, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for daylight.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.daylight {
+  position: relative;
+}
+.daylight-scene,
+.daylight-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.daylight div {
+  position: absolute;
+}
+.daylight svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* (it only holds the colours the clouds are painted with) */
+.daylight .daylight-paint {
+  width: 0;
+  height: 0;
+}
+.daylight-sky {
+  inset: 0;
+}
+
+/* a cloud going slowly back and forth */
+.daylight-float {
+  will-change: transform;
+  animation: daylight-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes daylight-float {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* the sun's rays */
+.daylight-spin {
+  will-change: transform;
+  animation: daylight-spin var(--d) linear infinite;
+}
+@keyframes daylight-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* a kite pulling at its string (--tilt: how it flies), and its tail swinging */
+.daylight-kite {
+  transform: rotate(var(--tilt));
+  will-change: transform;
+  animation: daylight-kite var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes daylight-kite {
+  from {
+    transform: rotate(calc(var(--tilt) - 5deg));
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--tilt) + 5deg));
+  }
+}
+.daylight-tail {
+  will-change: transform;
+  animation: daylight-tail calc(var(--d) * 0.6) ease-in-out infinite alternate;
+}
+@keyframes daylight-tail {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(11deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.daylight-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: daylight-win 4s ease-in-out both;
+}
+@keyframes daylight-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+/* the sun flaring up */
+.daylight-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 214, 0.9),
+    rgba(255, 210, 122, 0.45) 40%,
+    transparent
+  );
+  animation: daylight-flare 3.75s ease-in-out both;
+}
+@keyframes daylight-flare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+/* a kite going up, swinging as it climbs */
+.daylight-launch {
+  will-change: transform;
+  animation: daylight-launch var(--d) cubic-bezier(0.35, 0.1, 0.55, 0.9) var(--t) both;
+}
+@keyframes daylight-launch {
+  0% {
+    transform: rotate(var(--tilt));
+  }
+  30% {
+    transform: translate(calc(var(--dx) * 0.9), calc(var(--up) * 0.3)) rotate(calc(var(--tilt) + 14deg));
+  }
+  62% {
+    transform: translate(calc(var(--dx) * -0.2), calc(var(--up) * 0.62)) rotate(calc(var(--tilt) - 14deg));
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) rotate(calc(var(--tilt) + 8deg));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .daylight * {
+    animation: none !important;
+  }
+}
+.reduce-motion .daylight * {
+  animation: none !important;
+}

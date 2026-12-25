@@ -76,6 +76,9 @@ jobs:
       - name: Check the game's text and translations
         run: node tools/check-translations.mjs
 
+      - name: Check the Gallery's themes (the website only)
+        run: node tools/check-gallery.mjs
+
       - name: Check the definitions' manifest (the website's Offline dictionary)
         run: node tools/definitions-manifest.mjs --check
 
@@ -85,7 +88,7 @@ jobs:
           mkdir -p "$STAGE" out
           # Only what the server needs: no tools/, docs/, .github/ or dev files.
           cp -r index.html manifest.webmanifest sw.js favicon.ico icon.svg .htaccess LICENSE robots.txt sitemap.xml \
-                css js data img audio solutions privacy how-to-play api admin "$STAGE/"
+                css js data img audio solutions privacy how-to-play gallery api admin "$STAGE/"
           (cd "$STAGE" && zip -r -9 -q -X "$GITHUB_WORKSPACE/out/$ZIPNAME" .)
           unzip -l "out/$ZIPNAME" | tail -1
           ls -lh "out/$ZIPNAME"
@@ -130,17 +133,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # The game files go inside the APK, so the app works offline from the first launch.
-      # Left out: dotfiles, dev folders, sw.js (files are already local, and a
-      # cache-first service worker could serve old files after an app update),
-      # and solutions/ (so answers can't be pulled out of the APK).
+      # Left out: dotfiles, dev folders and the .md files; sw.js (the files are
+      # already local, and a cache-first service worker could serve old ones
+      # after an app update); solutions/ (so answers can't be pulled out of the
+      # APK); and the pages that are for the website only (how-to-play/, gallery/).
       - name: Prepare web files
         run: |
           mkdir -p cap-build/www
           rsync -a \
             --exclude '.*' --exclude 'cap-build' --exclude 'node_modules' \
             --exclude 'tools' --exclude 'docs' --exclude 'solutions' \
-            --exclude 'sw.js' --exclude 'README.md' --exclude 'LICENSE' --exclude 'api' --exclude 'admin' \
-            --exclude 'robots.txt' --exclude 'sitemap.xml' --exclude 'how-to-play' --exclude 'native' --exclude 'desktop' \
+            --exclude 'sw.js' --exclude '*.md' --exclude 'LICENSE' --exclude 'api' --exclude 'admin' \
+            --exclude 'robots.txt' --exclude 'sitemap.xml' --exclude 'how-to-play' --exclude 'gallery' --exclude 'native' --exclude 'desktop' \
             ./ cap-build/www/
           du -sh cap-build/www
 

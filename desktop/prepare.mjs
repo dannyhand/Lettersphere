@@ -6,7 +6,8 @@
 // "Prepare web files"): all of js/, css/, img/ and data/ (levels, word lists,
 // definitions), so the app plays offline from its first launch. Left out:
 // server and developer files, the service worker (the files are already
-// local), and solutions/ (so answers can't be pulled out of the app).
+// local), solutions/ (so answers can't be pulled out of the app), and the
+// pages that are for the website only (how-to-play/, gallery/).
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +29,7 @@ const LEFT_OUT = new Set([
   'robots.txt',
   'sitemap.xml',
   'how-to-play',
+  'gallery',
   'native',
   'desktop',
 ]);

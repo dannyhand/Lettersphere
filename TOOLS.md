@@ -35,6 +35,7 @@ script also explains itself in a comment at its top, and `answer-words.mjs` and
 | Change a Star Rank's badge or constellation | `python3 tools/rank-art.py` (see [Images](#images)) |
 | Change how a pet is drawn, or add one | `node tools/pet-art.mjs` (see [Images](#images)) |
 | Change the stone of Castle's and Treasure's wheel and buttons | `node tools/retro-art.mjs` (see [Images](#images)) |
+| Add a theme to the Gallery, or change one there | see [The Gallery](#the-gallery) |
 
 After changing levels, always run `node tools/check-levels.mjs`. The release
 runs it too and stops if it finds a problem.
@@ -178,6 +179,7 @@ These aren't in `tools/`, but they belong with the tools:
   ranges, length and Daily Puzzles.
 
 Both pages read the live level files, so they never need rebuilding.
+[The Gallery](#the-gallery) has a section of its own.
 
 ---
 
@@ -326,7 +328,7 @@ English text instead. Anything else is an error. The release runs it.
 JS, CSS and HTML are formatted with Prettier (after `cd tools && npm install`):
 
 ```
-tools/node_modules/.bin/prettier --write js css index.html admin/index.html sw.js solutions
+tools/node_modules/.bin/prettier --write js css gallery index.html admin/index.html sw.js solutions
 ```
 
 Don't run it on `README.md`: it's edited by hand.
@@ -405,6 +407,43 @@ The two themes' scenes aren't made by a tool: the game draws them itself
 
 ---
 
+## The Gallery
+
+`/gallery/` shows each theme's art by itself (website only). A theme there is
+three files in `gallery/themes/`: `<id>.js` and `<id>.css`, which draw it and
+need nothing else, and `<id>.webp`, its picture on the first page.
+
+The game has its own copy of the art, in `js/backgrounds-*.js`, so **a change to
+one belongs in the other too**.
+
+To add a theme:
+1. Write its two files. `gallery/themes/mint.js` is a good one to start from:
+   the whole background, its win, a function for each thing in it, and `items`,
+   the list the page shows. Use the same seed and draw things in the same order
+   as the game does, and the background comes out the same.
+2. Add its id to `READY` in `gallery/gallery.js`.
+3. Make its picture, and check it:
+
+```
+python3 tools/gallery-previews.py coral     its picture (all of them with no name)
+node tools/check-gallery.mjs coral          the check (all of them with no name)
+```
+
+`gallery-previews.py` needs Playwright, Chromium and Pillow (see
+[Setup](#setup)). Run it again after changing how a background looks.
+
+`check-gallery.mjs` checks that:
+- the three files are there, and the theme is in `READY`;
+- the `.js` imports nothing and the `.css` loads nothing, so the two work in
+  anyone's project;
+- every class and animation starts with the theme's id, and every class used is
+  in its `.css`;
+- everything draws with no broken numbers at several sizes, and two drawings on
+  one page don't share an `id`;
+- each thing has an address of its own, and a name in every language.
+
+---
+
 ## Server
 
 ### set-site-url.sh: point a copy at another address
@@ -447,8 +486,9 @@ The install steps are in the README, under backups.
 ```
 node tools/check-levels.mjs
 node tools/check-translations.mjs
+node tools/check-gallery.mjs
 node tools/definitions-manifest.mjs --check
 ```
 
-Run them before opening a pull request that touches levels, text or
-definitions.
+Run them before opening a pull request that touches levels, text, the Gallery
+or definitions.
