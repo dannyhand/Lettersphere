@@ -29,6 +29,18 @@ export function shuffled(r, list) {
 /** A number cut to 2 decimals, to keep the generated HTML and SVG short. */
 export const fx = (n) => +n.toFixed(2);
 
+/**
+ * An ellipse as path data (its middle, its radii, and how far it's turned, in
+ * degrees). Many of one colour can then be a single <path>, which a phone
+ * shows much sooner than hundreds of little elements.
+ */
+export function oval(cx, cy, rx, ry, turn = 0) {
+  const x = rx * Math.cos((turn * Math.PI) / 180);
+  const y = rx * Math.sin((turn * Math.PI) / 180);
+  const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
+  return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
+}
+
 /** A theme colour at some strength, for CSS backgrounds: tint('accent', 12) */
 export const tint = (name, pct) => `color-mix(in srgb, var(--${name}) ${pct}%, transparent)`;
 

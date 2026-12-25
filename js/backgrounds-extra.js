@@ -13,7 +13,7 @@
 // File order: shapes and pieces used by the designs, then the designs, then
 // pieces shared with the win effects, the seeds, and the win effects.
 
-import { fx, tint, el, timing, litWave, rings, go, lin, defs } from './bg-kit.js';
+import { fx, tint, el, timing, litWave, rings, go, lin, defs, oval } from './bg-kit.js';
 import { featherSprites } from './painting.js';
 import { pictureKeeper } from './painter.js';
 
@@ -448,19 +448,48 @@ const BUTTERFLIES = [
   ['#f79ac8', '#cf5594'],
 ];
 
-/** A tuft of grass standing on (x, y), about 5 * s tall. */
-const grassTuft = (x, y, s, colour) =>
-  `<path d="M${fx(x - 2 * s)} ${fx(y)}l${fx(1.5 * s)} ${fx(-4 * s)} ${fx(0.6 * s)} ${fx(3.4 * s)} ${fx(1.4 * s)} ${fx(-5 * s)} ${fx(0.6 * s)} ${fx(4.4 * s)} ${fx(1.6 * s)} ${fx(-3.6 * s)} ${fx(0.4 * s)} ${fx(4.4 * s)}Z" style="fill:${colour};fill-opacity:.7"/>`;
+/** A tuft of grass standing on (x, y), about 5 * s tall, as path data. */
+const grassTuft = (x, y, s) =>
+  `M${fx(x - 2 * s)} ${fx(y)}l${fx(1.5 * s)} ${fx(-4 * s)} ${fx(0.6 * s)} ${fx(3.4 * s)} ${fx(1.4 * s)} ${fx(-5 * s)} ${fx(0.6 * s)} ${fx(4.4 * s)} ${fx(1.6 * s)} ${fx(-3.6 * s)} ${fx(0.4 * s)} ${fx(4.4 * s)}Z`;
 
-/** A little flower in the grass with its middle at (x, y), about 3.5 * s across: five petals, or only a dot when it's far off. */
-function smallFlower(x, y, s, colour) {
-  if (s < 1.8) return `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s)}" style="fill:${colour}"/>`;
-  let g = '';
+/** The petals of a little flower in the grass with its middle at (x, y), about 3.5 * s across, as path data: five, or only a dot when it's far off. */
+function smallPetals(x, y, s) {
+  if (s < 1.8) return oval(x, y, s, s);
+  let d = '';
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * Math.PI * 2;
-    g += `<circle cx="${fx(x + Math.cos(a) * s)}" cy="${fx(y + Math.sin(a) * s * 0.8)}" r="${fx(s * 0.75)}" style="fill:${colour}"/>`;
+    d += oval(x + Math.cos(a) * s, y + Math.sin(a) * s * 0.8, s * 0.75, s * 0.75);
   }
-  return `${g}<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * 0.6)}" style="fill:#ffcf3a"/>`;
+  return d;
+}
+
+/**
+ * A meadow's grass and flowers: tufts and flowers are lists of [x, y, s,
+ * color], measured as for grassTuft and smallPetals. There can be thousands,
+ * so all those of one color in the same stretch of the meadow are one path:
+ * only a few dozen elements. (In stretches, because a path that crosses the
+ * whole screen is slow to paint.)
+ */
+function meadowPaths(tufts, flowers, H) {
+  const DEEP = 160; // how tall a stretch is, in px
+  /** Add d, something at the height y, to the path in `paths` for its color there. */
+  const add = (paths, y, color, d) => {
+    const key = `${Math.floor(Math.min(y, H) / DEEP)} ${color}`;
+    paths.set(key, (paths.get(key) ?? '') + d);
+  };
+  /** Those paths as elements, the far ones first. */
+  const drawn = (paths, look = '') =>
+    [...paths]
+      .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
+      .map(([key, d]) => `<path d="${d}" style="fill:${key.split(' ')[1]}${look}"/>`)
+      .join('');
+  const [grass, petals, middles] = [new Map(), new Map(), new Map()];
+  for (const [x, y, s, color] of tufts) add(grass, y, color, grassTuft(x, y, s));
+  for (const [x, y, s, color] of flowers) {
+    add(petals, y, color, smallPetals(x, y, s));
+    if (s >= 1.8) add(middles, y, '#ffcf3a', oval(x, y, s * 0.6, s * 0.6));
+  }
+  return drawn(grass, ';fill-opacity:.7') + drawn(petals) + drawn(middles);
 }
 
 /** `n` blades of tall grass growing up from the foot of a box `gw` by `gh` px. */
@@ -1346,30 +1375,28 @@ export const EXTRA_DESIGNS = {
     const far = hillPath(r, W, horizon - M * 0.03, M * 0.05, H);
     const mid = hillPath(r, W, horizon + M * 0.03, M * 0.06, H);
     const near = hillPath(r, W, horizon + H * 0.14, M * 0.05, H);
-    let tufts = '';
-    let flowers = '';
+    const tufts = [];
+    const flowers = [];
     for (let i = 0; i < (W * H) / 900; i++) {
       const t = Math.sqrt(r());
       const y = horizon + M * 0.02 + t * (H - horizon);
       const x = r() * W;
       const s = (0.5 + t * 2.4) * (M / 400);
-      tufts += grassTuft(x, y, s, r() < 0.5 ? '#5d9e36' : '#c9ec78');
+      tufts.push([x, y, s, r() < 0.5 ? '#5d9e36' : '#c9ec78']);
     }
     for (let i = 0; i < (W * H) / 1500; i++) {
       const t = Math.pow(r(), 0.6);
       const y = horizon + M * 0.03 + t * (H - horizon);
       const x = r() * W;
       const s = (0.6 + t * 2.6) * (M / 400);
-      const c = MEADOW_PETALS[Math.floor(r() * MEADOW_PETALS.length)];
-      flowers += smallFlower(x, y, s, c);
+      flowers.push([x, y, s, pick(r, MEADOW_PETALS)]);
     }
     h += screen(
       `<defs>${MEADOW_GREEN}</defs>` +
         `<path d="${far}" style="fill:#94c9a6"/>` +
         `<path d="${mid}" style="fill:#8acb58"/>` +
         `<path d="${near}" style="fill:url(#bx-meadow)"/>` +
-        tufts +
-        flowers
+        meadowPaths(tufts, flowers, H)
     );
     // tall grass along the bottom, swaying in the breeze
     for (let g = 0; g < 5; g++) {

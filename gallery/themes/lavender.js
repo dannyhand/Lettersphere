@@ -412,6 +412,7 @@ function lavenderStalk(r, x, y, tall, lean, bud) {
   }
   // the spike: little buds in pairs, smaller towards the tip
   const spike = tall * between(r, 0.28, 0.38);
+  const buds = { [LAV.deep]: '', [LAV.mid]: '', [LAV.light]: '' }; // (the light ones in front)
   const n = 9;
   for (let k = 0; k < n; k++) {
     const t = k / (n - 1);
@@ -419,15 +420,20 @@ function lavenderStalk(r, x, y, tall, lean, bud) {
     const u = (t * spike) / tall;
     const bx = (1 - u) * (1 - u) * tx + 2 * u * (1 - u) * (x + lean * 0.3) + u * u * x;
     const by = ty + t * spike;
-    const tilt = (Math.atan((lean * (1.4 - 0.8 * u)) / tall) * 180) / Math.PI;
+    const tilt = Math.atan((lean * (1.4 - 0.8 * u)) / tall);
     const s = (0.88 + t) * bud;
     for (const side of [-1, 1])
-      g += `<ellipse cx="${fx(side * s * 0.7)}" rx="${fx(s * 0.75)}" ry="${fx(s * 1.15)}" transform="translate(${fx(bx)} ${fx(by)}) rotate(${fx(tilt)}) rotate(${fx(side * 25)} ${fx(side * s * 0.7)} 0)" style="fill:${pick(r, [LAV.mid, LAV.light, LAV.deep, LAV.mid])}"/>`;
+      buds[pick(r, [LAV.mid, LAV.light, LAV.deep, LAV.mid])] += oval(
+        bx + Math.cos(tilt) * side * s * 0.7,
+        by + Math.sin(tilt) * side * s * 0.7,
+        s * 0.75,
+        s * 1.15,
+        (tilt * 180) / Math.PI + side * 25
+      );
   }
-  return (
-    g +
-    `<ellipse cx="${fx(tx)}" cy="${fx(ty - bud)}" rx="${fx(bud * 0.5)}" ry="${fx(bud * 0.9)}" style="fill:${LAV.light}"/>`
-  );
+  buds[LAV.light] += oval(tx, ty - bud, bud * 0.5, bud * 0.9); // (and one at the tip)
+  for (const [color, d] of Object.entries(buds)) g += `<path d="${d}" style="fill:${color}"/>`;
+  return g;
 }
 
 /** n lavender stalks standing in a w x h box, their feet along the bottom, with buds `bud` px or so. */
@@ -652,6 +658,17 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => +n.toFixed(2);
+/**
+ * An ellipse as path data (its middle, its radii, and how far it's turned, in
+ * degrees). Many of one colour can then be a single <path>, which a phone
+ * shows much sooner than hundreds of little elements.
+ */
+function oval(cx, cy, rx, ry, turn = 0) {
+  const x = rx * Math.cos((turn * Math.PI) / 180);
+  const y = rx * Math.sin((turn * Math.PI) / 180);
+  const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
+  return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
+}
 /** An absolutely positioned element with CSS variables for its animation. */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)

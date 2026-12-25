@@ -12,7 +12,7 @@
 // HTML. They're exported at the bottom and joined to the rest in
 // js/backgrounds.js.
 
-import { fx, el, between, deg, pick, screen, put, sprite, cluster, dot, mix, lumps } from './bg-kit.js';
+import { fx, el, between, deg, pick, screen, put, sprite, cluster, dot, mix, lumps, oval } from './bg-kit.js';
 import { BUTTERFLIES, flit } from './backgrounds-wild.js';
 
 // Where things the win effects start from were drawn (set by the designs:
@@ -93,10 +93,12 @@ const strawberry = (s) =>
 
 /** A daisy, s across. */
 const daisy = (s) => {
-  let p = '';
-  for (let i = 0; i < 10; i++)
-    p += `<ellipse transform="rotate(${i * 36})" cy="${fx(-s * 0.3)}" rx="${fx(s * 0.09)}" ry="${fx(s * 0.2)}"/>`;
-  return `<g style="fill:#fff">${p}</g><circle r="${fx(s * 0.14)}" style="fill:#f6c33a"/>`;
+  let petals = '';
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5;
+    petals += oval(Math.sin(a) * s * 0.3, -Math.cos(a) * s * 0.3, s * 0.09, s * 0.2, i * 36);
+  }
+  return `<path d="${petals}" style="fill:#fff"/><circle r="${fx(s * 0.14)}" style="fill:#f6c33a"/>`;
 };
 
 /** The picnic basket (u is the size all the food is measured in): woven, its handle across it, a cloth and a loaf showing under the open lid. */

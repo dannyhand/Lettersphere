@@ -529,10 +529,12 @@ const strawberry = (s) =>
 
 /** A daisy, s across. */
 const daisy = (s) => {
-  let p = '';
-  for (let i = 0; i < 10; i++)
-    p += `<ellipse transform="rotate(${i * 36})" cy="${fx(-s * 0.3)}" rx="${fx(s * 0.09)}" ry="${fx(s * 0.2)}"/>`;
-  return `<g style="fill:#fff">${p}</g><circle r="${fx(s * 0.14)}" style="fill:#f6c33a"/>`;
+  let petals = '';
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5;
+    petals += oval(Math.sin(a) * s * 0.3, -Math.cos(a) * s * 0.3, s * 0.09, s * 0.2, i * 36);
+  }
+  return `<path d="${petals}" style="fill:#fff"/><circle r="${fx(s * 0.14)}" style="fill:#f6c33a"/>`;
 };
 
 /** The picnic basket (u is the size all the food is measured in): woven, its handle across it, a cloth and a loaf showing under the open lid. */
@@ -864,6 +866,17 @@ function seeded(seed) {
 /** A number cut to 2 decimals, to keep the HTML short. */
 function fx(n) {
   return +n.toFixed(2);
+}
+/**
+ * An ellipse as path data (its middle, its radii, and how far it's turned, in
+ * degrees). Many of one colour can then be a single <path>, which a phone
+ * shows much sooner than hundreds of little elements.
+ */
+function oval(cx, cy, rx, ry, turn = 0) {
+  const x = rx * Math.cos((turn * Math.PI) / 180);
+  const y = rx * Math.sin((turn * Math.PI) / 180);
+  const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
+  return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
 /** An absolutely positioned element with CSS variables for its animation. */
 function el(cls, vars, inner = '') {
