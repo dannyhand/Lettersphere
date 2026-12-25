@@ -1,0 +1,259 @@
+/*! Seaside, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for seaside.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.seaside {
+  position: relative;
+}
+.seaside-scene,
+.seaside-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.seaside-scene {
+  background: #fbf2e2;
+}
+.seaside > * {
+  position: absolute;
+}
+.seaside svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seaside-shape {
+  will-change: transform;
+}
+
+.seaside-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.seaside-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.seaside-twinkle {
+  animation: seaside-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes seaside-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.seaside-glow {
+  inset: 0;
+}
+
+.seaside-deep,
+.seaside-wave,
+.seaside-bigwave {
+  left: 0;
+  right: 0;
+}
+
+.seaside-deep {
+  bottom: 0;
+}
+
+.seaside-deep > svg,
+.seaside-wave > svg,
+.seaside-bigwave > svg,
+.seaside-gull > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a wave washes up the sand, then slides back, fading as it thins out */
+.seaside-wave {
+  will-change: transform;
+  animation: seaside-wave var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes seaside-wave {
+  0% {
+    transform: translateY(var(--out));
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(var(--in));
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(var(--out));
+    opacity: 0;
+  }
+}
+
+/* gulls glide over, banking a little */
+.seaside-gull {
+  opacity: 0;
+  will-change: transform;
+  animation: seaside-gull var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes seaside-gull {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--rot));
+    opacity: 1;
+  }
+  20% {
+    transform: translate(var(--xm), var(--ym)) rotate(calc(var(--rot) + var(--bank)));
+  }
+  40% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--rot));
+    opacity: 1;
+  }
+  40.1%,
+  100% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.seaside-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: seaside-win 4s ease-in-out both;
+}
+@keyframes seaside-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.seaside-win > * {
+  position: absolute;
+}
+
+/* ======================= win effects (EXTRA_WINS) ======================= */
+.seaside-sparkle > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.seaside-sparkle {
+  opacity: 0;
+  animation: seaside-sparkle 0.9s ease-out var(--t) both;
+}
+@keyframes seaside-sparkle {
+  0% {
+    transform: scale(0) rotate(0);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1) rotate(30deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+/* the win: a big wave sweeps up the screen and back down */
+.seaside-bigwave {
+  top: 0;
+  height: 130cqh;
+  transform: translateY(100cqh);
+  animation: seaside-bigwave 3.4s ease-in-out 0.1s both;
+}
+@keyframes seaside-bigwave {
+  0% {
+    transform: translateY(100cqh);
+  }
+  45% {
+    transform: translateY(-8cqh);
+  }
+  100% {
+    transform: translateY(100cqh);
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* dry sand, and deep water, behind the things that need some */
+.seaside-sand {
+  background: linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa);
+}
+.seaside-water {
+  background: linear-gradient(#7ad3d6, #4bb6c4 55%, #2a9bb5);
+}
+/* the gull, riding the wind */
+.seaside-glide {
+  will-change: transform;
+  animation: seaside-glide 5s ease-in-out infinite alternate;
+}
+.seaside-glide > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes seaside-glide {
+  from {
+    transform: translate(-3%, 4%) rotate(28deg) scale(0.98);
+  }
+  to {
+    transform: translate(3%, -4%) rotate(38deg) scale(1.02);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .seaside * {
+    animation: none !important;
+  }
+  .seaside .seaside-twinkle {
+    opacity: 0.45;
+  }
+  .seaside .seaside-wave {
+    opacity: 0.8;
+  }
+  .seaside .seaside-gull {
+    opacity: 0;
+  }
+}
+.reduce-motion .seaside * {
+  animation: none !important;
+}
+.reduce-motion .seaside .seaside-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .seaside .seaside-wave {
+  opacity: 0.8;
+}
+.reduce-motion .seaside .seaside-gull {
+  opacity: 0;
+}

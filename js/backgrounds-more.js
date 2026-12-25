@@ -990,60 +990,145 @@ function porcelainWin(r, W, H) {
 // Seaside
 // ======================================================================
 
-/** A scallop shell (fan with ribs), 100-unit box, hinge at the bottom. */
-const SCALLOP =
-  '<path d="M50 92 14 52C10 30 28 10 50 8 72 10 90 30 86 52Z" style="fill:#f6cdb6;stroke:#d99a7d;stroke-width:2;stroke-linejoin:round"/>' +
-  '<path d="M50 92 26 20M50 92 38 12M50 92V9M50 92 62 12M50 92 74 20M50 92 16 38M50 92 84 38" style="stroke:#e0a68a;stroke-width:2"/>' +
-  '<path d="M40 92H60L56 84H44Z" style="fill:#e8b39a;stroke:#d99a7d;stroke-width:2"/>';
-/** A spiral (whelk) shell. */
-const WHELK =
-  '<path d="M12 70C10 46 30 22 58 16 80 12 92 26 86 40 80 52 62 54 52 64 44 72 40 86 26 88 16 88 12 80 12 70Z" style="fill:#f3e3c8;stroke:#c9a57a;stroke-width:2"/>' +
-  '<path d="M58 16C52 28 60 38 70 34 78 30 76 22 70 22M30 44C40 46 46 56 42 66M20 60C30 62 34 72 30 80" style="fill:none;stroke:#c9a57a;stroke-width:2;stroke-linecap:round"/>' +
-  '<path d="M30 30C44 32 56 38 66 46" style="fill:none;stroke:#e2c49b;stroke-width:5;stroke-linecap:round"/>';
-/** A sand dollar. */
-const SAND_DOLLAR =
-  '<circle cx="50" cy="50" r="40" style="fill:#ece3d2;stroke:#cdbf9f;stroke-width:2"/>' +
-  [0, 72, 144, 216, 288]
-    .map(
-      (a) =>
-        `<path d="M50 50C46 40 46 28 50 20 54 28 54 40 50 50Z" transform="rotate(${a} 50 50)" style="fill:#d9ccb0"/>`
-    )
-    .join('') +
-  '<circle cx="50" cy="50" r="3" style="fill:#c4b48f"/>';
-/** A starfish. */
+// What lies on the sand, each in a 100 x 100 box: its outline (d), used for its shadow too, and its picture (art).
+
+/** A scallop shell: a fan of ribs with a wavy edge, its hinge at the bottom. */
+const SCALLOP = (() => {
+  const n = 9; // ribs
+  /** A point on the fan: t (0 to 1) of the way across it, k of the way out to its edge. */
+  const at = (t, k) => {
+    const a = (t - 0.5) * 2.3;
+    const out = (70 - 14 * Math.pow(Math.abs(t - 0.5) * 2, 2)) * k;
+    return `${fx(50 + Math.sin(a) * out)} ${fx(80 - Math.cos(a) * out)}`;
+  };
+  let d = `M50 88L${at(0, 0.95)}`;
+  let ribs = '';
+  for (let i = 0; i < n; i++) {
+    d += `Q${at((i + 0.5) / n, 1.16)} ${at((i + 1) / n, i === n - 1 ? 0.95 : 1)}`;
+    if (i) ribs += `M50 86L${at(i / n, 0.98)}`;
+  }
+  d += 'Z';
+  /** A band where it stopped growing for a while, k of the way out. */
+  const growth = (k) => 'M' + Array.from({ length: 17 }, (_, i) => at(0.04 + (i / 16) * 0.92, k)).join('L');
+  return {
+    d,
+    art:
+      `<path d="M36 90 40 78H60L64 90Q50 95 36 90Z" style="fill:#e8b39a;stroke:#d08f70;stroke-width:2;stroke-linejoin:round"/>` +
+      `<path d="${d}" style="fill:#f8d3bd;stroke:#d08f70;stroke-width:2;stroke-linejoin:round"/>` +
+      `<path d="${growth(0.52)}${growth(0.78)}" style="fill:none;stroke:#f0b394;stroke-width:6;stroke-opacity:.55;stroke-linejoin:round"/>` +
+      `<path d="${ribs}" style="stroke:#dfa084;stroke-width:1.8;stroke-linecap:round"/>`,
+  };
+})();
+/** A whelk: turns getting smaller up to a point, and the opening its owner lived in. */
+const WHELK = (() => {
+  const body =
+    'M23 55C22 41 36 34 51 35 67 36 79 45 78 59 77 74 62 82 57 95 53 98 47 97 45 93 44 82 25 74 23 55Z';
+  const line = 'stroke:#c29a6c;stroke-width:2;stroke-linejoin:round';
+  /** One turn of the spire: its middle, and half its width and height. */
+  const turn = (y, w, h) =>
+    `M${50 - w} ${y + 1}C${50 - w} ${y - h} ${50 - w * 0.4} ${y - h * 1.2} ${50 + w * 0.1} ${y - h}C${50 + w * 0.8} ${y - h * 0.8} ${50 + w} ${y - 2} ${50 + w} ${y + 2}C${50 + w * 0.8} ${y + h * 1.3} ${50 - w * 0.8} ${y + h * 1.2} ${50 - w} ${y + 1}Z`;
+  // each part and the stripes on it, from the tip down
+  const parts = [
+    [turn(9, 5, 5), ''],
+    [turn(17, 11, 7), 'M42.6 17Q50 21.6 57.6 18.6'],
+    [turn(28, 18, 9), 'M36 28Q49 35.4 64.4 30.4'],
+    [body, 'M28.6 48Q37 55.6 48 57M27.6 62Q37 70 46 71'],
+  ];
+  return {
+    d: parts.map(([d]) => d).join(''),
+    art:
+      parts
+        .map(
+          ([d, stripes]) =>
+            `<path d="${d}" style="fill:#f6e8cf"/><path d="${stripes}" style="fill:none;stroke:#dfb685;stroke-width:4.5;stroke-linecap:round"/><path d="${d}" style="fill:none;${line}"/>`
+        )
+        .join('') +
+      `<path d="M53 54C61 46 73 49 72 59 71 71 59 78 54 90 48 80 45 64 53 54Z" style="fill:#e9b493;${line}"/>` +
+      '<path d="M57 57C62 52 68 54 67 61 66 68 60 72 56 79 53 71 52 63 57 57Z" style="fill:#c98766"/>',
+  };
+})();
+/** A sand dollar, with the flower of five petals on its back. */
+const SAND_DOLLAR = {
+  d: 'M50 10A40 40 0 1 1 50 90 40 40 0 1 1 50 10Z',
+  art:
+    '<circle cx="50" cy="50" r="40" style="fill:#f0e8d9;stroke:#cdbf9f;stroke-width:2"/><circle cx="50" cy="50" r="34" style="fill:none;stroke:#fbf6ec;stroke-width:3"/>' +
+    [0, 72, 144, 216, 288]
+      .map(
+        (a) =>
+          `<g transform="rotate(${a} 50 50)"><path d="M50 47C44 40 44 28 50 20 56 28 56 40 50 47Z" style="fill:#ddd0b5;stroke:#c4b48f;stroke-width:1.2"/><path d="M50 72V79" style="stroke:#c4b48f;stroke-width:3.4;stroke-linecap:round"/></g>`
+      )
+      .join('') +
+    '<circle cx="50" cy="50" r="2.6" style="fill:#b9a77f"/>',
+};
+/** A starfish: five round-ended arms, none quite straight, with rows of bumps. */
 const STARFISH = (() => {
   let d = '';
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? 17 : 44;
-    d += `${i ? 'L' : 'M'}${fx(50 + Math.cos(a) * rr)} ${fx(52 + Math.sin(a) * rr)}`;
-  }
-  let dots = '';
+  let bumps = '';
+  const bend = [3, -6, 5, -3, 6];
+  /** A point at `turn` arms round, `out` from the middle. */
+  const at = (turn, out, by = 0) => {
+    const a = -Math.PI / 2 + turn * Math.PI * 0.4 + (by * Math.PI) / 180;
+    return [fx(50 + Math.cos(a) * out), fx(52 + Math.sin(a) * out)];
+  };
   for (let k = 0; k < 5; k++) {
-    const a = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
-    for (const t of [14, 22, 30])
-      dots += `<circle cx="${fx(50 + Math.cos(a) * t)}" cy="${fx(52 + Math.sin(a) * t)}" r="2" style="fill:#f9c48d"/>`;
+    d += `${k ? 'L' : 'M'}${at(k - 0.5, 15).join(' ')}Q${at(k - 0.22, 19, bend[k] * 0.4).join(' ')} ${at(k - 0.014, 40, bend[k]).join(' ')}L${at(k + 0.014, 40, bend[k]).join(' ')}Q${at(k + 0.22, 19, bend[k] * 0.4).join(' ')} ${at(k + 0.5, 15).join(' ')}`;
+    for (const [i, out] of [9, 17, 25, 33, 40].entries()) {
+      const [x, y] = at(k, out, (bend[k] * out) / 40);
+      bumps += `<circle cx="${x}" cy="${y}" r="${fx(2.6 - i * 0.28)}"/>`;
+    }
   }
-  return `<path d="${d}Z" style="fill:#ef8d5a;stroke:#d26c3c;stroke-width:3;stroke-linejoin:round"/>${dots}`;
+  d += 'Z';
+  return {
+    d,
+    art:
+      `<path d="${d}" style="fill:#cf6a3a;stroke:#cf6a3a;stroke-width:11;stroke-linejoin:round"/>` +
+      `<path d="${d}" style="fill:#f0915d;stroke:#f0915d;stroke-width:7;stroke-linejoin:round"/>` +
+      `<g style="fill:#fbcb98">${bumps}<circle cx="50" cy="52" r="3"/></g>`,
+  };
 })();
-/** A pebble in colour c (in a 100x100 box), with a shine. */
-const PEBBLE = (c) =>
-  `<ellipse cx="50" cy="52" rx="34" ry="24" style="fill:${c}"/><ellipse cx="44" cy="44" rx="16" ry="8" style="fill:#fff;fill-opacity:.25"/>`;
+/** A pebble in colour c, with a shine. */
+const PEBBLE = (c) => ({
+  d: 'M16 54C15 40 32 28 52 28 72 28 85 40 84 52 83 68 66 77 48 76 30 75 17 67 16 54Z',
+  art: `<path d="M16 54C15 40 32 28 52 28 72 28 85 40 84 52 83 68 66 77 48 76 30 75 17 67 16 54Z" style="fill:${c}"/><path d="M27 46C32 38 44 34 56 35 60 36 60 41 55 42 46 43 39 45 34 50 29 54 24 51 27 46Z" style="fill:#fff;fill-opacity:.32"/>`,
+});
+
+/** One of these lying on the sand: its middle at (x, y), `size` px across, turned, with its shadow down and to the right. */
+function lying({ d, art }, x, y, size, turn) {
+  /** The same turn and size at a place a little way off. */
+  const at = (by) =>
+    `translate(${fx(x + by)} ${fx(y + by)}) rotate(${fx(turn)}) scale(${+(size / 100).toFixed(4)}) translate(-50 -50)`;
+  return (
+    `<path d="${d}" transform="${at(size * 0.045)}" style="opacity:.22;fill:#8a6a3c;stroke:#8a6a3c;stroke-width:4;stroke-linejoin:round"/>` +
+    `<g transform="${at(0)}">${art}</g>`
+  );
+}
 
 /** A gull from above, gliding, with its shadow on the sand below. */
-const GULL =
-  '<svg viewBox="-60 -40 120 80">' +
-  // its shadow, always down and to the right on the sand whichever way it flies (--shx, --shy)
-  '<g style="fill:#8a6a3c;fill-opacity:.16;transform:translate(var(--shx), var(--shy))"><path d="M-56-6C-34-14-14-12-4-4 4-12 24-16 56-8 30-2 12 4 0 10-12 4-30-2-56-6Z"/></g>' +
-  '<path d="M-56-6C-34-14-14-12-4-4 4-12 24-16 56-8 30-2 12 4 0 10-12 4-30-2-56-6Z" style="fill:#d9dee6"/>' +
-  '<path d="M-56-6C-50-9-44-10-38-10-42-6-46-4-50-3ZM56-8C50-11 44-12 38-12 42-8 46-6 50-5Z" style="fill:#3b3f48"/>' +
-  '<ellipse cx="0" cy="0" rx="6" ry="18" style="fill:#fbfbfd"/><circle cx="0" cy="-16" r="4.5" style="fill:#fbfbfd"/>' +
-  '<path d="M0-20 0-25" style="stroke:#f2b33d;stroke-width:2;stroke-linecap:round"/>' +
-  '<path d="M-3 16 0 24 3 16Z" style="fill:#e3e6ec"/>' +
-  '</svg>';
+const GULL = (() => {
+  const wing = 'M0-9C8-12 16-17 25-16 37-15 49-9 58 1 48-2 38-3 28-1 18 1 10 5 4 9L0 9Z';
+  const body =
+    'M0-24C4-24 5.4-21 5.2-18 6.6-13 7.4-6 6.6 1 6 8 4.4 12 3.4 15L6.6 25Q0 28-6.6 25L-3.4 15C-4.4 12-6 8-6.6 1-7.4-6-6.6-13-5.2-18-5.4-21-4-24 0-24Z';
+  /** Both wings. */
+  const both = (inner) => `${inner}<g transform="scale(-1 1)">${inner}</g>`;
+  return (
+    '<svg viewBox="-60 -40 120 80">' +
+    // its shadow, always down and to the right on the sand whichever way it flies (--shx, --shy)
+    `<g style="opacity:.16;fill:#8a6a3c;transform:translate(var(--shx), var(--shy))">${both(`<path d="${wing}"/>`)}<path d="${body}"/></g>` +
+    both(
+      `<path d="${wing}" style="fill:#c9d1dc"/>` +
+        '<path d="M58 1C49-7 45-11 39-13.4 41-9 41.6-5 41-2.6 47-2.6 53-1.2 58 1Z" style="fill:#3b3f48"/><circle cx="51" cy="-3.6" r="1.3" style="fill:#fff"/>' +
+        // the white edge at the back of the wing
+        '<path d="M41-1.8C36-2.2 32-1.6 28-.4 19 2 11 6 4 9.4" style="fill:none;stroke:#fff;stroke-width:2.6"/>'
+    ) +
+    `<path d="${body}" style="fill:#fdfdff"/>` +
+    '<path d="M-5.6-9C-3-13 3-13 5.6-9 7-3 6 6 3 11 1 13-1 13-3 11-6 6-7-3-5.6-9Z" style="fill:#c9d1dc"/>' +
+    '<path d="M-1.6-23.4 0-30 1.6-23.4Z" style="fill:#f2b33d"/><path d="M-3.4-20.4h.1M3.4-20.4h.1" style="stroke:#3b3f48;stroke-width:1.7;stroke-linecap:round"/>' +
+    '</svg>'
+  );
+})();
 
-/** The edge of the sea: water with a lacy band of foam along its top (w x hh). */
-function seaEdge(r, w, hh, id) {
+/** The edge of the sea: water with a lacy band of foam along its top (w x hh). It can't be seen through from `deep` of the way down. */
+function seaEdge(r, w, hh, id, deep = 1) {
   let foam = `M0 ${fx(hh * 0.12)}`;
   const n = Math.ceil(w / 22);
   for (let i = 0; i <= n; i++) {
@@ -1056,7 +1141,7 @@ function seaEdge(r, w, hh, id) {
   }
   return (
     `<svg width="100%" height="100%" viewBox="0 0 ${fx(w)} ${fx(hh)}" preserveAspectRatio="none">` +
-    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeef0" stop-opacity=".55"/><stop offset=".25" stop-color="#6fcfd2" stop-opacity=".8"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeef0" stop-opacity=".55"/><stop offset="${fx(deep * 25)}%" stop-color="#6fcfd2" stop-opacity=".8"/><stop offset="${fx(deep * 100)}%" stop-color="${deep < 1 ? '#4bb6c4' : '#2a9bb5'}"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
     `<path d="${foam}V${fx(hh)}H0Z" style="fill:url(#${id})"/>` +
     `<path d="${foam}" style="fill:none;stroke:#fff;stroke-opacity:.95;stroke-width:5;stroke-linecap:round"/>` +
     `<path d="${foam}" transform="translate(0 9)" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2;stroke-dasharray:14 9"/>` +
@@ -1065,70 +1150,32 @@ function seaEdge(r, w, hh, id) {
   );
 }
 
-/**
- * Seaside: rippled dry sand, wet sand and the sea with two waves taking turns
- * to wash in, shells and a gull's footprints.
- */
-function seaside(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
-  const shore = H * 0.8; // where the waves reach, about
-  let art = `<defs><pattern id="bm-grain" width="64" height="64" patternUnits="userSpaceOnUse">`;
-  for (let i = 0; i < 38; i++) {
-    art += `<circle cx="${fx(r() * 64)}" cy="${fx(r() * 64)}" r="${fx(between(r, 0.5, 1.2))}" style="fill:${pick(r, ['#d8b98a', '#c9a676', '#fff6e2', '#b99868'])};fill-opacity:.7"/>`;
-  }
-  art += '</pattern></defs>';
-  art += `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-grain)"/>`;
-  // ripples the wind left in the dry sand
-  for (let i = 0; i < 9; i++) {
-    const y = H * between(r, 0.03, 0.7);
+/** Dry sand with grains in it and ripples left by the wind (`ripples`: how far down each is, in px). */
+function drySand(r, W, H, ripples) {
+  const T = 180; // the grains repeat every so many px
+  let grains = '';
+  for (const c of ['#d8b98a', '#c9a676', '#fff6e2', '#b99868'])
+    for (const size of [1.2, 2]) {
+      let d = '';
+      for (let i = 0; i < 38; i++) d += `M${fx(r() * T)} ${fx(r() * T)}h.1`;
+      grains += `<path d="${d}" style="stroke:${c};stroke-width:${size};stroke-opacity:.7;stroke-linecap:round"/>`;
+    }
+  let art =
+    `<defs><pattern id="bm-grain" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${grains}</pattern></defs>` +
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-grain)"/>`;
+  for (const y of ripples) {
     let d = `M${fx(-20)} ${fx(y)}`;
     for (let x = 0; x <= W + 40; x += 40)
       d += `Q${fx(x + 10)} ${fx(y + between(r, -8, 8))} ${fx(x + 20)} ${fx(y + between(r, -3, 3))}`;
     art += `<path d="${d}" style="fill:none;stroke:#fff7e6;stroke-opacity:.6;stroke-width:${fx(between(r, 1.5, 3))};stroke-linecap:round"/>`;
     art += `<path d="${d}" transform="translate(0 4)" style="fill:none;stroke:#cfae7c;stroke-opacity:.25;stroke-width:1.5"/>`;
   }
-  // the wet sand the waves wash over, darker and glossy, then the sea
-  art +=
-    `<defs><linearGradient id="bm-wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf9f" stop-opacity="0"/><stop offset=".25" stop-color="#dcbc86"/><stop offset="1" stop-color="#c9a56c"/></linearGradient></defs>` +
-    `<rect y="${fx(shore - H * 0.1)}" width="${fx(W)}" height="${fx(H * 0.3)}" style="fill:url(#bm-wet)"/>`;
-  // shells, starfish and pebbles, around the edges
-  const things = [
-    SCALLOP,
-    WHELK,
-    SAND_DOLLAR,
-    STARFISH,
-    SCALLOP,
-    PEBBLE('#b9b2a6'),
-    PEBBLE('#9c968c'),
-    WHELK,
-    STARFISH,
-    PEBBLE('#c8bfae'),
-  ];
-  edgeSpots(r, W, shore - H * 0.04, things.length, M * 0.16).forEach((sp, i) => {
-    const k = (M * between(r, 0.11, 0.15)) / 100;
-    art += `<g transform="translate(${fx(sp.x)} ${fx(sp.y)}) rotate(${fx(between(r, -40, 40))}) scale(${fx(k)}) translate(-50 -50)">${things[i]}</g>`;
-  });
-  // a gull walked along the shore
-  {
-    let tracks = '';
-    let x = -10;
-    let y = shore - H * between(r, 0.08, 0.14);
-    const a = between(r, -0.25, -0.05);
-    for (let k = 0; x < W + 10; k++) {
-      x += M * 0.035;
-      y += Math.sin(a) * M * 0.035;
-      const side = k % 2 ? 1 : -1;
-      const px = x;
-      const py = y + side * M * 0.012;
-      tracks += `<path d="M${fx(px)} ${fx(py)}l${fx(M * 0.016)} 0M${fx(px)} ${fx(py)}l${fx(M * 0.012)} ${fx(-M * 0.009)}M${fx(px)} ${fx(py)}l${fx(M * 0.012)} ${fx(M * 0.009)}" />`;
-    }
-    art += `<g style="stroke:#a88a5c;stroke-opacity:.45;stroke-width:1.6;stroke-linecap:round;fill:none">${tracks}</g>`;
-  }
-  let h = el('bg-glow', { background: 'linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa)' }) + screen(art);
-  // the sea, and two waves taking turns to wash in
-  h += el('bm-deep', { top: `${fx(shore + H * 0.07)}px` }, seaEdge(r, W, H * 0.25, 'bm-sea0'));
+  return art;
+}
+
+/** The sea across the bottom, `W` px wide, and two waves taking turns to wash up to `shore` px down. H sets how far they go. */
+function washingWaves(r, W, H, shore) {
+  let h = el('bm-deep', { top: `${fx(shore + H * 0.07)}px` }, seaEdge(r, W, H * 0.25, 'bm-sea0'));
   for (let i = 0; i < 2; i++) {
     h += el(
       'bm-wave',
@@ -1143,6 +1190,71 @@ function seaside(r) {
       seaEdge(r, W, H * 0.3, `bm-sea${i + 1}`)
     );
   }
+  return h;
+}
+
+/** The sun catching the water: a white star of four points. */
+const SUN_GLINT =
+  '<svg viewBox="-10 -10 20 20"><path d="M0-10C1-2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z" style="fill:#fff"/></svg>';
+
+/** Sand the waves have wet, darker, from `y` px down. */
+const wetSand = (W, y, h) =>
+  `<defs><linearGradient id="bm-wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf9f" stop-opacity="0"/><stop offset=".25" stop-color="#dcbc86"/><stop offset="1" stop-color="#c9a56c"/></linearGradient></defs>` +
+  `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(h)}" style="fill:url(#bm-wet)"/>`;
+
+/** A gull's footprints, from (x, y) to the right edge W, climbing at angle a; none where `skip(x, y)` says so. M sets their size. */
+function gullTracks(x, y, W, a, M, skip = () => false) {
+  let tracks = '';
+  for (let k = 0; x < W + 10; k++) {
+    x += Math.cos(a) * M * 0.035;
+    y += Math.sin(a) * M * 0.035;
+    const side = k % 2 ? 1 : -1;
+    if (skip(x, y)) continue;
+    // three toes ahead and a short one behind
+    tracks += `<path d="M-.3 0H1.1M0 0 .85-.62M0 0 .85.62" transform="translate(${fx(x)} ${fx(y + side * M * 0.012)}) rotate(${fx((a * 180) / Math.PI + side * 6)}) scale(${fx(M * 0.016)})"/>`;
+  }
+  return `<g style="stroke:#a88a5c;stroke-opacity:.5;stroke-width:.11;stroke-linecap:round;fill:none">${tracks}</g>`;
+}
+
+/**
+ * Seaside: rippled dry sand, wet sand and the sea with two waves taking turns
+ * to wash in, shells and a gull's footprints.
+ */
+function seaside(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const M = Math.min(W, H);
+  const shore = H * 0.8; // where the waves reach, about
+  let art = drySand(
+    r,
+    W,
+    H,
+    Array.from({ length: 9 }, (_, i) => H * (0.03 + ((i + between(r, 0, 0.75)) / 9) * 0.68))
+  );
+  art += wetSand(W, shore - H * 0.1, H * 0.3);
+  // shells, starfish and pebbles, around the edges
+  const things = [
+    SCALLOP,
+    WHELK,
+    SAND_DOLLAR,
+    STARFISH,
+    SCALLOP,
+    PEBBLE('#b9b2a6'),
+    PEBBLE('#9c968c'),
+    WHELK,
+    STARFISH,
+    PEBBLE('#c8bfae'),
+  ];
+  const spots = edgeSpots(r, W, shore - H * 0.04, things.length, M * 0.16);
+  // a gull walked along the shore, round what lay there
+  art += gullTracks(-10, shore - H * between(r, 0.08, 0.14), W, between(r, -0.25, -0.05), M, (x, y) =>
+    spots.some((s) => Math.hypot(s.x - x, s.y - y) < M * 0.085)
+  );
+  spots.forEach((s, i) => {
+    art += lying(things[i], s.x, s.y, M * between(r, 0.12, 0.155), between(r, -40, 40));
+  });
+  let h = el('bg-glow', { background: 'linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa)' }) + screen(art);
+  h += washingWaves(r, W, H, shore);
   // the sun glinting on the water
   for (let i = 0; i < 7; i++) {
     const s = between(r, 1.6, 3.2);
@@ -1155,7 +1267,7 @@ function seaside(r) {
         height: `${fx(s)}vmin`,
         ...{ '--d': `${fx(between(r, 2, 4))}s`, '--delay': `${fx(-r() * 4)}s` },
       },
-      '<svg viewBox="-10 -10 20 20"><path d="M0-10C1-2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z" style="fill:#fff"/></svg>'
+      SUN_GLINT
     );
   }
   // gulls gliding over
@@ -1191,7 +1303,7 @@ function seaside(r) {
 
 /** Win: a big wave sweeps up over the whole screen, then draws back, leaving the sand sparkling. */
 function seasideWin(r, W, H) {
-  let h = el('bm-bigwave', {}, seaEdge(r, W, H * 1.3, 'bm-bigsea'));
+  let h = el('bm-bigwave', {}, seaEdge(r, W, H * 1.3, 'bm-sea3', 0.3));
   for (let i = 0; i < 26; i++) {
     const s = between(r, 1.6, 3.6);
     h += el(
@@ -1203,7 +1315,7 @@ function seasideWin(r, W, H) {
         height: `${fx(s)}vmin`,
         '--t': `${fx(1.9 + r() * 1.4)}s`,
       },
-      '<svg viewBox="-10 -10 20 20"><path d="M0-10C1-2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z" style="fill:#fff"/></svg>'
+      SUN_GLINT
     );
   }
   return h;
