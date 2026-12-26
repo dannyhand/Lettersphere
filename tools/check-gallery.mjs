@@ -111,7 +111,7 @@ async function checkTheme(id) {
   const styled = new Set([...css.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
   styled.delete('reduce-motion'); // (Lettersphere's own switch, on <html>)
   // (a place that the win only looks for, to put its pieces there, needs no style)
-  for (const [, name] of js.matchAll(/querySelector\('\.([\w-]+)'\)/g))
+  for (const [, name] of js.matchAll(/'\.([\w-]+)'/g))
     if (name.startsWith(`${id}-`) && name !== `${id}-scene`) styled.add(name);
   /** Is this name the theme's own: its id, or something that starts with it? */
   const own = (name) => name === id || name.startsWith(`${id}-`);

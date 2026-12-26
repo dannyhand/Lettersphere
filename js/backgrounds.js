@@ -177,9 +177,10 @@ Object.assign(
 
 // theme id -> { speed, draw(r, W, H), into }: how fast the scene's own
 // animations go at the peak, the HTML of the win's extra pieces, and the place
-// in the scene (a CSS selector) to put them in (without one they go on top of
-// everything). When some of them belong behind things in the scene and the rest
-// in front, draw returns two lots: [the ones that go in `into`, the ones on top].
+// in the scene (a CSS selector) to put them in. Without one they go on top of
+// everything. When some belong further back than others, draw returns a list of
+// lots, and `into` is the place for the first (or a list of places, one for each
+// lot): any lot without a place goes on top.
 const WINS = {
   // a meteor shower
   midnight: {
@@ -298,17 +299,19 @@ function playWin(box, spec) {
   }
   const W = box.clientWidth;
   const H = box.clientHeight;
-  // the extra pieces: one lot, or two (see WINS), each in a layer of its own
+  // the extra pieces: one lot, or more (see WINS), each in a layer of its own
   const drawn = spec.draw ? [spec.draw(seeded((Math.random() * 1e9) | 0), W, H)].flat() : [];
+  const places = [spec.into].flat();
   const layers = drawn.map((html, i) => {
     const layer = document.createElement('div');
     layer.className = 'bg-win';
     layer.innerHTML = html;
-    ((i === 0 && spec.into && box.querySelector(spec.into)) || box).appendChild(layer);
+    ((places[i] && box.querySelector(places[i])) || box).appendChild(layer);
     return layer;
   });
   // the theme's own animations (not the new layers', which are put on the beat)
   const all = box.getAnimations ? box.getAnimations({ subtree: true }) : [];
+  /** Is this animation one of the extra pieces'? */
   const added = (a) => layers.some((layer) => layer.contains(a.effect?.target));
   const anims = all.filter((a) => !added(a));
   onTheBeat(all.filter(added));

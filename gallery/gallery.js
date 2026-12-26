@@ -42,6 +42,7 @@ const READY = [
   'fairground',
   'picnic',
   'dusk',
+  'sage',
 ];
 
 const main = document.getElementById('gallery');

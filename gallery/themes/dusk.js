@@ -244,13 +244,14 @@ export function win(place) {
   scene.dataset.win = ''; // (playing)
   hurry(scene.getAnimations({ subtree: true }), 9);
   Object.assign(layout, JSON.parse(scene.dataset.places)); // (where things are in this one)
-  const lots = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight);
-  // (the first lot goes behind things in the scene, the second on top of it all)
-  const layers = [scene.querySelector('.dusk-heavens'), scene].map((where, i) => {
+  // The win's pieces come in lots, as some go behind things in the scene. These
+  // are the places of the first ones; what's left goes on top of it all.
+  const places = ['.dusk-heavens'];
+  const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
     const layer = document.createElement('div');
     layer.className = 'dusk-win';
-    layer.innerHTML = own(lots[i], scene.dataset.n);
-    where.append(layer);
+    layer.innerHTML = own(lot, scene.dataset.n);
+    (places[i] ? scene.querySelector(places[i]) : scene).append(layer);
     onTheBeat(layer.getAnimations({ subtree: true }));
     return layer;
   });

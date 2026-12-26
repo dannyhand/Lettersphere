@@ -761,6 +761,32 @@ function duskWin(r, W, H) {
 // ======================================================================
 /** The corners of a six-sided cell round (cx, cy), s from its middle to a corner (one corner at the top). */
 const hexagon = (cx, cy, s) => Array.from({ length: 6 }, (_, k) => go(cx, cy, k * 60, s));
+// The paints of a comb: its wax walls, light and dark honey, a cell closed with
+// wax, and an empty one.
+const COMB_PAINTS = defs(
+  lin('bc-wax', [
+    [0, '#e9bd6a'],
+    [1, '#a87327'],
+  ]) +
+    lin('bc-honey', [
+      [0, '#b9701a'],
+      [0.55, '#eba236'],
+      [1, '#ffd06a'],
+    ]) +
+    lin('bc-deep', [
+      [0, '#8a4c10'],
+      [0.6, '#c57a1f'],
+      [1, '#e9a23b'],
+    ]) +
+    lin('bc-cap', [
+      [0, '#e6c07d'],
+      [1, '#c89850'],
+    ]) +
+    lin('bc-empty', [
+      [0, '#4b2f12'],
+      [1, '#7d5321'],
+    ])
+);
 /** Calls each(x, y) for every cell of a honeycomb over 0..W, y0..y1: cells s from middle to corner. */
 function eachCell(W, y0, y1, s, each) {
   const dx = s * Math.sqrt(3);
@@ -797,6 +823,9 @@ function comb(r, W, y0, y1, cs, depth, full = []) {
   const stroke = `fill:none;stroke:#fff6d2;stroke-width:${fx(cs * 0.11)};stroke-linecap:round;stroke-linejoin:round`;
   return `${wax}${cells}<path d="${shine}" style="${stroke};stroke-opacity:.8"/><path d="${lids}" style="${stroke};stroke-opacity:.55"/>`;
 }
+// A drop of honey, in a 20 x 32 box about (0, 0): its darker side, and a shine.
+const HONEY_DROP =
+  '<path d="M0 -19C2 -10 9 -4 9 3A9 9 0 0 1 -9 3C-9 -4 -2 -10 0 -19Z" style="fill:#f3b144"/><path d="M0 -19C2 -10 9 -4 9 3A9 9 0 0 1 -1 11.9C6 8 6.5 0 3.5 -6C1.6 -10 .4 -14 0 -19Z" style="fill:#d98a1f"/><path d="M-5.4 2.4A5.4 5.4 0 0 0 -1.4 8" style="fill:none;stroke:#fff3cf;stroke-width:2;stroke-linecap:round"/>';
 /** A long soft sage leaf growing up from (0, 0), L long. c: [its light half, its dark half, its veins]. */
 function sageLeaf(L, [light, dark, vein]) {
   let veins = `M0 0V${fx(-L * 0.93)}`;
@@ -839,8 +868,8 @@ function sageSprig(r, S, bend) {
 // A honeybee flying to the right, in a 40 x 30 box about (0, 0).
 const BEE =
   `<ellipse cx="-3" cy="-9" rx="5.4" ry="10" transform="rotate(-24 -3 -9)" style="fill:#f4fbff;fill-opacity:.75"/><ellipse cx="4" cy="-9" rx="5" ry="9.4" transform="rotate(16 4 -9)" style="fill:#fff;fill-opacity:.85"/>` +
-  `<ellipse cx="-3" cy="2" rx="13" ry="8" style="fill:#f7b733"/><path d="M-9 -5.2Q-6.4 2 -9 9.2L-12.6 7.4Q-15 2 -12.6 -3.4ZM-1.4 -5.9Q1.4 2 -1.4 9.9L-5.2 9.8Q-2.8 2 -5.2 -5.8Z" style="fill:#3a2413"/>` +
-  `<circle cx="10" cy="1" r="6.4" style="fill:#5a3a1c"/><circle cx="12.4" cy="-.4" r="1.7" style="fill:#120a04"/><circle cx="13" cy="-1" r=".6" style="fill:#fff"/><path d="M12 -4.6Q14 -9 17.4 -9.4M9.6 -5Q10.4 -9.4 13.4 -11" style="fill:none;stroke:#3a2413;stroke-width:1.1;stroke-linecap:round"/><path d="M-16 2L-19.4 2.4" style="stroke:#3a2413;stroke-width:1.6;stroke-linecap:round"/>`;
+  `<ellipse cx="-3" cy="2" rx="13" ry="8" style="fill:#f7b733"/><path d="M-9 -5.1Q-6.4 2 -9 9.1A13 8 0 0 1 -12.6 7.4Q-15 2 -12.6 -3.4A13 8 0 0 1 -9 -5.1ZM-1.4 -5.94Q1.4 2 -1.4 9.94A13 8 0 0 1 -5.2 9.88Q-2.8 2 -5.2 -5.88A13 8 0 0 1 -1.4 -5.94Z" style="fill:#3a2413"/>` +
+  `<circle cx="10" cy="1" r="6.4" style="fill:#5a3a1c"/><circle cx="12.4" cy="-.4" r="1.7" style="fill:#120a04"/><circle cx="13" cy="-1" r=".6" style="fill:#fff"/><path d="M12 -4.6Q14 -9 17.4 -9.4M9.6 -5Q10.4 -9.4 13.4 -11" style="fill:none;stroke:#3a2413;stroke-width:1.1;stroke-linecap:round"/><path d="M-15.8 .8L-19.8 2.6L-15.8 3.6Z" style="fill:#3a2413"/>`;
 /** A bee S across at (x, y): `cls` and `vars` say where it flies, and it bobs as it goes. */
 const bee = (cls, x, y, S, vars) =>
   el(
@@ -863,30 +892,7 @@ function sage(r) {
   const { W, H, M, wide } = view();
   const cs = M * (wide ? 0.05 : 0.062);
   let h =
-    defs(
-      lin('bc-wax', [
-        [0, '#e9bd6a'],
-        [1, '#a87327'],
-      ]) +
-        lin('bc-honey', [
-          [0, '#b9701a'],
-          [0.55, '#eba236'],
-          [1, '#ffd06a'],
-        ]) +
-        lin('bc-deep', [
-          [0, '#8a4c10'],
-          [0.6, '#c57a1f'],
-          [1, '#e9a23b'],
-        ]) +
-        lin('bc-cap', [
-          [0, '#e6c07d'],
-          [1, '#c89850'],
-        ]) +
-        lin('bc-empty', [
-          [0, '#4b2f12'],
-          [1, '#7d5321'],
-        ])
-    ) +
+    COMB_PAINTS +
     el('bg-glow', {
       background:
         'radial-gradient(circle at 50% 108%, rgba(246, 194, 107, 0.42), transparent 58%), linear-gradient(#36483f, #44594e 55%, #4d6353)',
@@ -902,12 +908,11 @@ function sage(r) {
       .join('L')}`;
     if (r() < 0.12) spots.push([x, y]);
   });
-  layout.sage = { s };
   h += screen(`<path d="${faint}" style="fill:none;stroke:#dff0e4;stroke-opacity:.1;stroke-width:1.2"/>`);
   // a cell lit up: honey-coloured light in the shape of it
   const lit = ([x, y], size, o, colour, min, max) =>
     sprite(
-      'bg-pulse bc-cell-lit',
+      'bg-pulse',
       x - size,
       y - size,
       size * 2,
@@ -922,6 +927,7 @@ function sage(r) {
     );
   for (let i = 0; i < 9 && spots.length; i++)
     h += lit(spots.splice(Math.floor(r() * spots.length), 1)[0], s, 0.2, '#f6c26b', 6, 11);
+  h += '<div class="bg-full bc-behindcomb"></div>'; // (the win lights that faint comb here)
   // the comb: along the bottom, climbing the left side, and a piece in the top right corner
   const top = (x) =>
     H * (wide ? 0.86 : 0.845) +
@@ -933,6 +939,7 @@ function sage(r) {
     comb(r, W, y0, H, cs, (x, y) => (y - top(x)) / (M * 0.2), full),
     y0
   );
+  const honey = [...full]; // (for the win)
   for (let i = 0; i < 6 && full.length; i++)
     h += lit(full.splice(Math.floor(r() * full.length), 1)[0], cs * 0.92, 0.75, '#fff0b0', 5, 9);
   const [cw, ch] = [M * 0.62, M * 0.5];
@@ -940,19 +947,18 @@ function sage(r) {
   const hang = (x, y) =>
     (M * 0.34 - Math.hypot((x - W * (wide ? 1 : 1.02)) * 0.8, y * 1.05) + M * 0.03 * Math.sin(x * 0.07)) /
     (M * 0.16);
-  h += `<svg style="position:absolute;right:0;top:0;width:${fx(cw)}px;height:${fx(ch)}px" viewBox="${fx(W - cw)} 0 ${fx(cw)} ${fx(ch)}">${comb(r, W, 0, M * 0.45, cs, hang)}</svg>`;
-  // honey gathering at the foot of that piece, and falling
+  const corner = [];
+  h += `<svg style="position:absolute;right:0;top:0;width:${fx(cw)}px;height:${fx(ch)}px" viewBox="${fx(W - cw)} 0 ${fx(cw)} ${fx(ch)}">${comb(r, W, 0, M * 0.45, cs, hang, corner)}</svg>`;
+  h += '<div class="bg-full bc-oncomb"></div>'; // (and the honey in the comb here, behind the flowers)
+  layout.sage = { s, cs, honey: [...honey, ...corner].map((at) => at.map(fx)) };
+  // honey gathering at the foot of that piece's lowest cell of light honey, and falling
+  const [dx, dy] = corner
+    .filter(([x]) => x < W - cs)
+    .reduce((low, at) => (at[1] > low[1] ? at : low), [W - cs, 0]);
   const drop = M * 0.03;
-  h += sprite(
-    'bc-drip',
-    W - M * 0.16 - drop / 2,
-    M * 0.31,
-    drop,
-    drop * 1.6,
-    '-10 -20 20 32',
-    '<path d="M0 -19C2 -10 9 -4 9 3A9 9 0 0 1 -9 3C-9 -4 -2 -10 0 -19Z" style="fill:#f0ac3c"/><path d="M-5 3A5 5 0 0 0 -1 8" style="fill:none;stroke:#fff3cf;stroke-width:2;stroke-linecap:round"/>',
-    { '--fall': `${fx(H * 0.62)}px` }
-  );
+  h += sprite('bc-drip', dx - drop / 2, dy + cs * 0.98, drop, drop * 1.6, '-10 -20 20 32', HONEY_DROP, {
+    '--fall': `${fx(H * 0.62)}px`,
+  });
   // sage in flower: [x, y, size, lean, bend]
   const sprigs = wide
     ? [
@@ -1011,10 +1017,10 @@ function sage(r) {
   return h;
 }
 
-/** Win: the whole comb fills with light from the bottom up, and a swarm goes over. */
+/** Win: the whole comb fills with light from the bottom up, its honey shines, and a swarm goes over. */
 function sageWin(r, W, H) {
   const M = Math.min(W, H);
-  const { s } = layout.sage;
+  const { s, cs, honey } = layout.sage;
   const cells = [];
   eachCell(W, 0, H, s, (x, y) =>
     cells.push([
@@ -1023,17 +1029,22 @@ function sageWin(r, W, H) {
       pick(r, ['#ffd67c', '#f9bf5a', '#f4b047']),
     ])
   );
-  let h = litShapes(cells, { secs: 2.1, o: 0.6, dur: 1.2 });
+  const shining = honey.map(([x, y]) => [hexagon(x, y, cs * 0.86), 1 - y / H, '#fff0b0']);
+  let swarm = '';
   for (let i = 0; i < 12; i++) {
     const S = M * between(r, 0.07, 0.13);
-    h += bee('bc-swarm', -S, H * between(r, 0.25, 0.95), S, {
+    swarm += bee('bc-swarm', -S, H * between(r, 0.25, 0.95), S, {
       '--dx': `${fx(W + S * 3)}px`,
       '--dy': `${fx(-H * between(r, 0.1, 0.35))}px`,
       '--d': `${fx(between(r, 1.4, 2.1))}s`,
       '--t': `${fx(0.2 + i * 0.15)}s`,
     });
   }
-  return h;
+  return [
+    litShapes(cells, { secs: 2.1, o: 0.6, dur: 1.2 }),
+    litShapes(shining, { secs: 2.1, o: 0.75, dur: 1.2 }),
+    swarm,
+  ];
 }
 
 // ======================================================================
@@ -2418,7 +2429,7 @@ export const CLASSIC_WINS = {
   // (speed: the theme's own motion runs this much faster while the win plays)
   daylight: { speed: 3, draw: daylightWin },
   dusk: { speed: 9, draw: duskWin, into: '.bc-heavens' },
-  sage: { speed: 2.5, draw: sageWin },
+  sage: { speed: 2.5, draw: sageWin, into: ['.bc-behindcomb', '.bc-oncomb'] },
   clay: { speed: 3, draw: clayWin },
   stone: { speed: 3, draw: stoneWin },
   graphite: { speed: 7, draw: graphiteWin },
