@@ -175,6 +175,11 @@ Object.assign(
   ROOM_SEEDS
 );
 
+// theme id -> { speed, draw(r, W, H), into }: how fast the scene's own
+// animations go at the peak, the HTML of the win's extra pieces, and the place
+// in the scene (a CSS selector) to put them in (without one they go on top of
+// everything). When some of them belong behind things in the scene and the rest
+// in front, draw returns two lots: [the ones that go in `into`, the ones on top].
 const WINS = {
   // a meteor shower
   midnight: {
@@ -211,7 +216,7 @@ const WINS = {
   ...ROOM_WINS,
 };
 
-// The win effect that's playing: { layer (its extra pieces), anims (the theme's
+// The win effect that's playing: { layers (its extra pieces), anims (the theme's
 // own animations, whose speed it changes), steps (the timers of those speed
 // changes), timer (its end) }, or one about to start: { frame, wait } (see
 // Background.celebrate). null when there's none.
@@ -264,7 +269,7 @@ function onTheBeat(anims) {
   }
 }
 
-/** Stop a win effect, running or about to start: speeds back to normal, extra layer removed. */
+/** Stop a win effect, running or about to start: speeds back to normal, its extra pieces removed. */
 function stopWin() {
   if (!winRun) return;
   cancelAnimationFrame(winRun.frame);
@@ -272,13 +277,13 @@ function stopWin() {
   winRun.steps?.forEach(clearTimeout);
   clearTimeout(winRun.timer);
   if (winRun.anims) setRate(winRun.anims, 1);
-  winRun.layer?.remove();
+  winRun.layers?.forEach((layer) => layer.remove());
   winRun = null;
 }
 
 /**
  * Build and start a theme's win effect (Background.celebrate has checked that
- * it should play): its extra pieces go in a layer of their own, put on the
+ * it should play): its extra pieces go in layers of their own, put on the
  * beat, and the theme's own animations change speed, up to `spec.speed` and
  * back, as envelope() says.
  */
@@ -293,17 +298,20 @@ function playWin(box, spec) {
   }
   const W = box.clientWidth;
   const H = box.clientHeight;
-  let layer = null;
-  if (spec.draw) {
-    layer = document.createElement('div');
+  // the extra pieces: one lot, or two (see WINS), each in a layer of its own
+  const drawn = spec.draw ? [spec.draw(seeded((Math.random() * 1e9) | 0), W, H)].flat() : [];
+  const layers = drawn.map((html, i) => {
+    const layer = document.createElement('div');
     layer.className = 'bg-win';
-    layer.innerHTML = spec.draw(seeded((Math.random() * 1e9) | 0), W, H);
-    (box.querySelector(spec.into) || box).appendChild(layer);
-  }
-  // the theme's own animations (not the new layer's, which are put on the beat)
+    layer.innerHTML = html;
+    ((i === 0 && spec.into && box.querySelector(spec.into)) || box).appendChild(layer);
+    return layer;
+  });
+  // the theme's own animations (not the new layers', which are put on the beat)
   const all = box.getAnimations ? box.getAnimations({ subtree: true }) : [];
-  const anims = all.filter((a) => !layer || !layer.contains(a.effect?.target));
-  if (layer) onTheBeat(all.filter((a) => layer.contains(a.effect?.target)));
+  const added = (a) => layers.some((layer) => layer.contains(a.effect?.target));
+  const anims = all.filter((a) => !added(a));
+  onTheBeat(all.filter(added));
   const peak = spec.speed ?? 1; // (0 is allowed: things ease to a stop)
   // The theme's animations speed up (or slow down) to `peak` and back: in
   // RAMP_STEPS steps over the first quarter, and as many over the last 30%.
@@ -320,7 +328,7 @@ function playWin(box, spec) {
     for (let i = 1; i <= RAMP_STEPS; i++) at((0.25 * i) / RAMP_STEPS); // up: ends at the peak
     for (let i = 1; i < RAMP_STEPS; i++) at(0.7 + (0.3 * i) / RAMP_STEPS); // down (stopWin sets 1 at the end)
   }
-  winRun = { layer, anims, steps, timer: setTimeout(stopWin, WIN_MS + 100) };
+  winRun = { layers, anims, steps, timer: setTimeout(stopWin, WIN_MS + 100) };
 }
 
 /** 0 → 1 → 0 over the effect, easing in for the first quarter and out over the last 30%. */

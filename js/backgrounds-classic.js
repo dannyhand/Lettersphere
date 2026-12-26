@@ -455,6 +455,8 @@ const pines = (r, spots, s, colour) =>
       return `M${fx(x)} ${fx(y - t)}l${fx(w * 0.7)} ${fx(t * 0.4)}h${fx(-w * 0.3)}l${fx(w * 0.8)} ${fx(t * 0.6)}H${fx(x - w * 1.2)}l${fx(w * 0.8)} ${fx(-t * 0.6)}h${fx(-w * 0.3)}Z`;
     })
     .join('')}" style="fill:${colour}"/>`;
+// A telescope pointing straight up, held at (0, 0).
+const TELESCOPE = `<rect x="-6" y="-44" width="12" height="52" rx="2" style="fill:#39425f"/><rect x="-8" y="-50" width="16" height="9" rx="2" style="fill:#2a3149"/><rect x="-6" y="-44" width="4" height="52" style="fill:#5b678c"/>`;
 // An observatory standing on (0, 0), its dome 100 across: the dome open, the
 // telescope looking out, light in the windows, and the keeper's house against
 // its right-hand side.
@@ -463,7 +465,7 @@ const OBSERVATORY =
   `<path d="M-47 1V-34H47V1Z" style="fill:url(#bc-wall)"/><path d="M-54 -34H54V-41H-54Z" style="fill:#8f9bbd"/><path d="M-54 -34H54V-37H-54Z" style="fill:#5c6787"/>` +
   `<path d="M-50 -41A50 50 0 0 1 50 -41Z" style="fill:url(#bc-dome)"/>` +
   `<path d="M-32 -41A54 54 0 0 1 -6 -90A54 54 0 0 1 9 -90.4A62 62 0 0 0 -9 -41Z" style="fill:#ffcf75"/><path d="M-32 -41A54 54 0 0 1 -6 -90L1 -90.8A60 60 0 0 0 -21 -41Z" style="fill:#fff0c4"/>` +
-  `<g transform="translate(-17 -62) rotate(-32)"><rect x="-6" y="-44" width="12" height="52" rx="2" style="fill:#39425f"/><rect x="-8" y="-50" width="16" height="9" rx="2" style="fill:#2a3149"/><rect x="-6" y="-44" width="4" height="52" style="fill:#5b678c"/></g>` +
+  `<g transform="translate(-17 -62) rotate(-32)">${TELESCOPE}</g>` +
   `<path d="M16 -88A50 50 0 0 1 34 -41M30 -81A50 50 0 0 1 44 -41" style="fill:none;stroke:#7683a8;stroke-width:1.4"/>` +
   `<path d="M-8 1V-20A8 8 0 0 1 8 -20V1Z" style="fill:#ffd98a"/><path d="M0 1V-28" style="stroke:#6b5a4a;stroke-width:1.6"/>` +
   `<path d="M-35 -24h11v12h-11ZM24 -24h11v12h-11Z" style="fill:#ffdf9a"/>`;
@@ -479,10 +481,62 @@ const PLANETS = {
   banded: `<circle r="46" style="fill:#e9cfae"/><path d="M-43 -16H43A46 46 0 0 1 45.6 -5H-45.6A46 46 0 0 1 -43 -16ZM-44.7 11H44.7A46 46 0 0 1 40 23H-40A46 46 0 0 1 -44.7 11Z" style="fill:#c98f6b"/><path d="M-34 -31H34A46 46 0 0 1 38 -26H-38A46 46 0 0 1 -34 -31Z" style="fill:#d9ac86"/><ellipse cx="18" cy="17" rx="9" ry="4.6" style="fill:#b5583e"/><circle r="46" style="fill:url(#bc-dark)"/>`,
   ringed: `<path d="M-72 22A76 20 -17 0 1 72 -22" style="fill:none;stroke:#cdb98f;stroke-width:9;stroke-opacity:.75"/><circle r="32" style="fill:#ecd49a"/><path d="M-31 -8L30 -12V-4L-32 1Z" style="fill:#d8b878"/><circle r="32" style="fill:url(#bc-dark)"/><path d="M-72 22A76 20 -17 0 0 72 -22" style="fill:none;stroke:#e8d7ac;stroke-width:9"/>`,
   red: `<circle r="40" style="fill:#e58a68"/><path d="M-22 -33.4A40 40 0 0 1 22 -33.4Q0 -24 -22 -33.4Z" style="fill:#fbe9dd"/><path d="M-30 6Q-10 -6 8 6T36 4Q30 20 10 18T-30 6Z" style="fill:#c56a4c"/><circle r="40" style="fill:url(#bc-dark)"/>`,
-  blue: `<circle r="44" style="fill:#8fb0ff"/><path d="M-40 -14Q0 -4 41 -16M-43 8Q0 18 43 6" style="fill:none;stroke:#b9ceff;stroke-width:5;stroke-linecap:round"/><circle r="44" style="fill:url(#bc-dark)"/>`,
-  moon: `<path d="M14 -46A48 48 0 1 0 46 14A38 38 0 1 1 14 -46Z" style="fill:#fff3d6"/>`,
+  blue: `<circle r="44" style="fill:#8fb0ff"/><path d="M-41 -16Q0 -6 41 -16A44 44 0 0 1 42.7 -10.6Q0 -.6 -42.7 -10.6A44 44 0 0 1 -41 -16ZM-43.6 6Q0 16 43.6 6A44 44 0 0 1 42.5 11.4Q0 21.4 -42.5 11.4A44 44 0 0 1 -43.6 6Z" style="fill:#b9ceff"/><circle r="44" style="fill:url(#bc-dark)"/>`,
+  // (its dark side is there too, faintly lit: no stars show through it)
+  moon: `<circle r="47.5" style="fill:#333e63"/><path d="M14 -46A48 48 0 1 0 46 14A38 38 0 1 1 14 -46Z" style="fill:#fff3d6"/>`,
 };
 const LAMPS = ['#ffd27a', '#ffc35c', '#ffe3a6']; // lamplight, in windows
+/** A lamp post standing on (0, 0), 30 tall, lit. */
+const LAMP_POST =
+  `<circle cy="-26" r="17" style="fill:url(#bc-lamplight)"/><path d="M0 0V-22" style="stroke:#1c2135;stroke-width:1.8;stroke-linecap:round"/>` +
+  `<path d="M-3.4 -22H3.4L4.4 -29H-4.4Z" style="fill:#ffe0a0"/><path d="M-5.4 -28.6L0 -33L5.4 -28.6Z" style="fill:#1c2135"/>`;
+
+// The paints of Dusk's drawings: the observatory's walls and dome, the bright
+// planet, the dark side of the others, and lamplight.
+const DUSK_PAINTS = defs(
+  lin(
+    'bc-wall',
+    [
+      [0, '#d5dbec'],
+      [0.5, '#a7b0cc'],
+      [1, '#737e9f'],
+    ],
+    [0, 0, 1, 0]
+  ) +
+    lin(
+      'bc-dome',
+      [
+        [0, '#f4f6fc'],
+        [0.45, '#c3cbe0'],
+        [1, '#76819f'],
+      ],
+      [0, 0, 1, 0]
+    ) +
+    rad(
+      'bc-gold',
+      [
+        [0, '#fffbe6'],
+        [0.6, '#ffe9a8'],
+        [1, '#ffcf5c'],
+      ],
+      0.4,
+      0.38,
+      0.6
+    ) +
+    lin(
+      'bc-dark',
+      [
+        [0.35, '#1d2338', 0],
+        [1, '#1d2338', 0.6],
+      ],
+      [0, 0, 1, 0.4]
+    ) +
+    rad('bc-lamplight', [
+      [0, '#ffd98a', 0.6],
+      [0.35, '#ffb95e', 0.24],
+      [1, '#ffb95e', 0],
+    ])
+);
 
 /**
  * Dusk: the sun just gone down behind the hills: planets and the moon going
@@ -494,45 +548,7 @@ function dusk(r) {
   const hy = H * (wide ? 0.74 : 0.7); // where the sun went down
   const at = (y) => fx((hy / H) * 100 * y); // a height in the sky as a % of the window: 0 the top, 1 the horizon
   let h =
-    defs(
-      lin(
-        'bc-wall',
-        [
-          [0, '#d5dbec'],
-          [0.5, '#a7b0cc'],
-          [1, '#737e9f'],
-        ],
-        [0, 0, 1, 0]
-      ) +
-        lin(
-          'bc-dome',
-          [
-            [0, '#f4f6fc'],
-            [0.45, '#c3cbe0'],
-            [1, '#76819f'],
-          ],
-          [0, 0, 1, 0]
-        ) +
-        rad(
-          'bc-gold',
-          [
-            [0, '#fffbe6'],
-            [0.6, '#ffe9a8'],
-            [1, '#ffcf5c'],
-          ],
-          0.4,
-          0.38,
-          0.6
-        ) +
-        lin(
-          'bc-dark',
-          [
-            [0.35, '#1d2338', 0],
-            [1, '#1d2338', 0.6],
-          ],
-          [0, 0, 1, 0.4]
-        )
-    ) +
+    DUSK_PAINTS +
     el('bg-glow', {
       background: `radial-gradient(ellipse ${wide ? 60 : 95}% 30% at 50% ${at(1)}%, rgba(255, 190, 110, 0.75), rgba(240, 150, 120, 0.35) 50%, transparent), linear-gradient(#27304d, #39456a 32%, #5a6090 ${at(0.72)}%, #8f7a96 ${at(0.9)}%, #d99a86 ${at(1)}%)`,
     });
@@ -586,6 +602,7 @@ function dusk(r) {
       `<svg viewBox="-50 -50 100 100" style="transform:rotate(${-a}deg)">${PLANETS[what]}</svg>`
     );
   });
+  h += '<div class="bg-full bc-heavens"></div>'; // (the win's meteors go here: behind the hills)
   // hills behind hills: a line of them about `base`
   const line = (base, amp, n, ph) =>
     Array.from({ length: n + 1 }, (_, i) => [
@@ -629,6 +646,28 @@ function dusk(r) {
   const foot = wide ? H * 0.9 : H * 0.87;
   const bend = (foot - oy) * 0.5;
   near += `<path d="M${fx(ox - k * 6)} ${fx(oy + 1)}Q${fx(ox - M * 0.05)} ${fx(oy + bend * 0.45)} ${fx(ox + M * 0.05)} ${fx(oy + bend * 0.85)}T${fx(ox + M * 0.03)} ${fx(foot)}H${fx(ox + M * 0.13)}Q${fx(ox + M * 0.17)} ${fx(oy + bend * 1.35)} ${fx(ox + M * 0.085)} ${fx(oy + bend * 0.8)}T${fx(ox + k * 6)} ${fx(oy + 1)}Z" style="fill:#465071"/>`;
+  // lamps along the path, on one side and then the other: [how far down it, across from its left-hand edge]
+  for (const [t, dx] of [
+    [0.3, -0.016],
+    [0.5, 0.1],
+    [0.74, -0.012],
+    [0.97, 0.1],
+    [1.25, -0.012],
+    ...(wide
+      ? []
+      : [
+          [1.55, 0.115],
+          [1.84, -0.014],
+        ]),
+  ]) {
+    // (its left-hand edge there: two curves, one after the other)
+    const u = t > 1 ? t - 1 : t;
+    /** How far a curve has got by `u` of its way from a to c, bending towards b. */
+    const curve = (a, b, c) => a * (1 - u) ** 2 + 2 * b * u * (1 - u) + c * u * u;
+    const x = t > 1 ? curve(0.05, 0.15, 0.03) : curve(-0.0138, -0.05, 0.05);
+    const y = t > 1 ? curve(0.85, 1.25, 2) : curve(0, 0.45, 0.85);
+    near += put(LAMP_POST, ox + M * (x + dx), oy + bend * y, (M * (0.026 + 0.018 * t)) / 30);
+  }
   near += pines(
     r,
     [-0.24, -0.2, -0.155, 0.27, 0.31, 0.35].map((d) => [
@@ -687,24 +726,23 @@ function dusk(r) {
 }
 
 /**
- * Win: a meteor shower, streaking out of one point high in the sky, while the
- * planets race and every lamp in the village comes on.
+ * Win: a meteor shower, streaking out of one point high in the sky and down
+ * behind the hills, while the planets race and every lamp in the village comes on.
  */
 function duskWin(r, W, H) {
   const M = Math.min(W, H);
   const { hy, lamps } = layout.dusk;
   const G = Math.max(W * 0.9, M * 1.3);
-  let h = el('bc-flare bc-afterglow', {
-    left: `${fx(W * 0.62 - G / 2)}px`,
+  let sky = el('bc-flare bc-afterglow', {
+    left: `${fx(W * 0.5 - G / 2)}px`,
     top: `${fx(hy - G * 0.32)}px`,
     width: `${fx(G)}px`,
     height: `${fx(G * 0.5)}px`,
   });
-  h += band('bc-lampson', {}, lamps, H * 0.92);
   const n = 26;
   for (let i = 0; i < n; i++) {
     const L = M * between(r, 0.3, 0.6);
-    h += el('bc-meteor', {
+    sky += el('bc-meteor', {
       left: `${fx(W * 0.55)}px`,
       top: `${fx(H * 0.1)}px`,
       width: `${fx(L)}px`,
@@ -715,7 +753,7 @@ function duskWin(r, W, H) {
       '--t': `${fx(0.05 + (i / n) * 2.7)}s`,
     });
   }
-  return h;
+  return [sky, band('bc-lampson', {}, lamps, H * 0.92)];
 }
 
 // ======================================================================
@@ -2379,7 +2417,7 @@ export const CLASSIC_DESIGNS = { daylight, dusk, sage, clay, stone, graphite, pl
 export const CLASSIC_WINS = {
   // (speed: the theme's own motion runs this much faster while the win plays)
   daylight: { speed: 3, draw: daylightWin },
-  dusk: { speed: 9, draw: duskWin },
+  dusk: { speed: 9, draw: duskWin, into: '.bc-heavens' },
   sage: { speed: 2.5, draw: sageWin },
   clay: { speed: 3, draw: clayWin },
   stone: { speed: 3, draw: stoneWin },
