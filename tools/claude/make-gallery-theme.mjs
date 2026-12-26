@@ -365,6 +365,10 @@ function rename(old) {
 }
 // The game's names for its backgrounds' classes, animations and ids: b, a letter for the file, -name.
 const NAMES = /(?<![\w/-])b[a-z]-(?!kit)([A-Za-z][\w]*(?:-[\w]+)*)/g;
+// (the classes that the recipe has a style of its own for, by themselves: checked below against the game's)
+const ownClasses = new Set(
+  [...(recipe.css ?? '').matchAll(new RegExp(`^\\.(${id}-[\\w-]+)(?=\\s*[,{])`, 'gm'))].map((m) => m[1])
+);
 for (const part of ['things', 'drawn', 'helpers', 'items', 'css'])
   if (recipe[part]) recipe[part] = recipe[part].replace(NAMES, rename);
 
@@ -1025,4 +1029,9 @@ for (const kind of ['js', 'css']) fs.writeFileSync(path.join(folder, `${id}.${ki
 console.log(`${id}: ${files.js.split('\n').length} lines of js, ${files.css.split('\n').length} of css`);
 if (!read('gallery', 'gallery.js').includes(`'${id}'`))
   notes.push(`"${id}" isn't in READY in gallery/gallery.js yet`);
+for (const name of ownClasses)
+  if (gameName.has(name))
+    notes.push(
+      `.${name} in @@css is also the new name of the game's .${gameName.get(name)}: call it something else`
+    );
 for (const note of notes) console.log(`  - ${note}`);

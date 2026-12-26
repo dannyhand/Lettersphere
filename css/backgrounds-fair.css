@@ -338,7 +338,6 @@
    up in the first tenth of it, the burst opens, sags and fades over the next
    half, and the sky is dark for the rest. */
 .bf-trail {
-  width: 2px;
   border-radius: 2px;
   opacity: 0;
   will-change: transform, opacity;
@@ -412,12 +411,16 @@
     opacity: 0;
   }
 }
-/* its colour lying on the water */
+/* its light on the water, in glints */
 .bf-mirror {
-  border-radius: 50%;
   opacity: 0;
   will-change: opacity;
   animation: bf-mirror var(--d) ease-out var(--delay, 0s) infinite;
+}
+.bf-mirror > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 @keyframes bf-mirror {
   0%,
@@ -436,6 +439,23 @@
 .bf-haze {
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(170, 160, 210, 0.13), transparent);
+}
+/* the red lamps on top of the city's masts */
+.bf-beacons {
+  animation: bf-beacons 2.6s ease-in-out infinite;
+}
+@keyframes bf-beacons {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  60%,
+  85% {
+    opacity: 0.1;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 /* a boat going slowly by (as bw-swim does: across the screen, --w its own width) */
 .bf-boat {

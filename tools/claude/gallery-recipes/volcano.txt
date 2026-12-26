@@ -165,7 +165,7 @@ export function fireOnTheSea(w, h) {
     });
     shine += `<svg class="volcano-whole volcano-shimmer" style="--delay:${set ? -1.3 : 0}s" viewBox="0 0 ${fx(w)} ${fx(h)}"><path d="${d}" style="fill:#ff7a3d;fill-opacity:.8"/><path d="${heart}" style="fill:#ffcf6b;fill-opacity:.85"/></svg>`;
   }
-  return box(w, h, screen(`<path d="${waves}" style="fill:#a58fd0;fill-opacity:.24"/>`) + shine, 'volcano-cut volcano-sea');
+  return box(w, h, screen(`<path d="${waves}" style="fill:#a58fd0;fill-opacity:.24"/>`) + shine, 'volcano-cut volcano-dusk');
 }
 
 /** A lump of lava hitting the water, `size` px across, again and again. */
@@ -204,7 +204,7 @@ const lapping = (x, y, w) =>
 .volcano-dusk {
   background: linear-gradient(#1b1c40, #2f2a56 45%, #5a3a6a 78%, #a65464);
 }
-.volcano-sea {
+.volcano-dusk {
   background: linear-gradient(#5a3d68, #372c5a 30%, #1a1737);
 }
 /* firelight on water, one set of ripples and then the other */

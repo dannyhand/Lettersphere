@@ -78,6 +78,7 @@ const READY = [
   'glowshrooms',
   'constellations',
   'campfire',
+  'fireworks',
 ];
 
 const main = document.getElementById('gallery');
