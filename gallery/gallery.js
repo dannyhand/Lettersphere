@@ -22,7 +22,26 @@ import { tr, language, loadLanguage, pickLanguage } from '../js/i18n.js';
 import { Motion } from '../js/motion.js';
 
 /** The themes that are in the Gallery so far. */
-const READY = ['daylight', 'mint', 'coral'];
+const READY = [
+  'daylight',
+  'mint',
+  'coral',
+  'blossom',
+  'glacier',
+  'sunflower',
+  'meadow',
+  'watercolor',
+  'porcelain',
+  'seaside',
+  'notebook',
+  'lavender',
+  'dunes',
+  'citrus',
+  'origami',
+  'greenhouse',
+  'fairground',
+  'picnic',
+];
 
 const main = document.getElementById('gallery');
 const CHEVRON = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>';
@@ -49,6 +68,10 @@ function showThemes() {
     `<h1>${tr('gallery.title')}</h1><span class="topbar-spacer"></span></header>` +
     `<div class="g-home"><p class="g-intro">${tr('gallery.intro')}</p><p class="g-problem" role="alert"></p>${groups.join('')}</div>`;
 }
+
+/** On the first page the bar gets its own colour, so that the cards can slide up under it. */
+const colorTop = () => main.querySelector('.g-top')?.classList.toggle('g-solid', scrollY > 6);
+addEventListener('scroll', colorTop, { passive: true });
 
 /** A theme's page: its whole background with nothing on it but the way back, and below it a grid of the things in it. */
 function showTheme(id, art) {
@@ -289,7 +312,10 @@ function change() {
     leave();
     showThemes();
     scrollTo(0, homeScroll);
-    main.querySelector(`.g-theme[data-id="${was.id}"]`)?.focus({ preventScroll: true });
+    colorTop();
+    const card = main.querySelector(`.g-theme[data-id="${was.id}"]`);
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: 'nearest' }); // (it's there already, unless the phone was turned or the theme's page came first)
     return;
   }
   if (was.id !== id || !open) {
@@ -362,7 +388,9 @@ function failed(id) {
     leave();
     showThemes();
   }
-  main.querySelector('.g-problem').textContent = tr('gallery.failed', { theme: getTheme(id).name });
+  const problem = main.querySelector('.g-problem');
+  problem.textContent = tr('gallery.failed', { theme: getTheme(id).name });
+  problem.scrollIntoView({ block: 'center' }); // (the card that was tapped may be far down the page)
 }
 
 /** Go to another page of the Gallery. swap: in place of this one, so that Back skips it. */

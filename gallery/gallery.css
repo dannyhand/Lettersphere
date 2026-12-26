@@ -27,13 +27,17 @@ body:has(.g-home) {
     )
     var(--bg) no-repeat;
 }
-.g-top,
 .g-home {
   max-width: 1040px;
   margin: 0 auto;
 }
+/* (it stays at the top of the window while the cards slide up under it) */
 .g-top {
-  padding-top: max(8px, env(safe-area-inset-top));
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, 50% - 510px, env(safe-area-inset-right)) 8px
+    max(10px, 50% - 510px, env(safe-area-inset-left));
 }
 .g-top h1 {
   margin: 0;
@@ -73,6 +77,7 @@ body:has(.g-home) {
 /* a theme: a picture of it, and its name, in its own colours */
 .g-theme {
   container-type: inline-size; /* (for the name's size below) */
+  scroll-margin: 76px 0 14px; /* (come back to, it's clear of the bar) */
   display: flex;
   flex-direction: column;
   border-radius: 20px;
@@ -118,7 +123,8 @@ body:has(.g-home) {
     max(10px, env(safe-area-inset-left));
   pointer-events: none;
 }
-.g-bar::before {
+.g-bar::before,
+.g-top::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -138,7 +144,7 @@ body:has(.g-home) {
   opacity: 0;
   transition: opacity 0.2s ease;
 }
-.g-bar.g-solid::before,
+.g-solid::before,
 .g-bar.g-solid h1 {
   opacity: 1;
 }
@@ -295,6 +301,9 @@ html:has(.g-look) {
 }
 /* (a phone on its side: the name goes up beside the way back, to leave the height for the thing) */
 @media (max-height: 480px) and (min-width: 640px) {
+  .g-themes {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
   .g-one {
     inset: 68px 12px 10px;
   }
@@ -314,6 +323,7 @@ html:has(.g-look) {
   view-transition-name: g-twin;
 }
 /* (the bar and the thing's name stay above that picture on its way) */
+.g-top,
 .g-bar {
   view-transition-name: g-bar;
 }

@@ -1,0 +1,344 @@
+/*! Origami, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for origami.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.origami {
+  position: relative;
+}
+.origami-scene,
+.origami-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.origami-scene {
+  background: #fbf6ee;
+}
+.origami > * {
+  position: absolute;
+}
+.origami svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.origami [class*='origami-'] {
+  position: absolute;
+}
+
+.origami [class*='origami-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.origami-shape {
+  will-change: transform;
+}
+
+.origami-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.origami-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.origami-float {
+  animation: origami-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes origami-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.origami-glow {
+  inset: 0;
+}
+
+/* the camels, walking the far ridge from one side of the screen to the other */
+.origami-caravan {
+  left: 0;
+  will-change: transform;
+  animation: origami-cross var(--d) linear infinite;
+  animation-delay: calc(var(--d) * -0.4);
+}
+@keyframes origami-cross {
+  from {
+    transform: translateX(-40cqmin);
+  }
+  to {
+    transform: translateX(calc(100cqw + 4cqmin));
+  }
+}
+
+.origami-spin {
+  width: 100%;
+  height: 100%;
+  animation: origami-gspin var(--sd) linear infinite;
+}
+@keyframes origami-gspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.origami-bob {
+  transform-origin: 50% 85%;
+  animation: origami-bob var(--d) ease-in-out infinite alternate;
+}
+@keyframes origami-bob {
+  from {
+    transform: translateY(-0.7cqmin) rotate(-7deg);
+  }
+  to {
+    transform: translateY(0.7cqmin) rotate(7deg);
+  }
+}
+
+/* something hanging (a vine, ivy) or standing (a fern) that sways about the
+   end it's fixed by */
+.origami-vine {
+  transform-origin: 50% 0;
+}
+
+.origami-vine {
+  will-change: transform;
+  animation: origami-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes origami-sway {
+  from {
+    transform: rotate(calc(var(--a, 2deg) * -1));
+  }
+  to {
+    transform: rotate(var(--a, 2deg));
+  }
+}
+
+/* (a slice turning the other way) */
+.origami-rev {
+  animation-direction: reverse;
+}
+
+/* a mint leaf rocking as it drifts */
+.origami-rock {
+  width: 100%;
+  height: 100%;
+  animation: origami-rock var(--sd) ease-in-out infinite alternate;
+}
+@keyframes origami-rock {
+  from {
+    transform: rotate(var(--r0));
+  }
+  to {
+    transform: rotate(var(--r1));
+  }
+}
+
+/* the drink's surface: a strip two screens wide, sliding one screen along */
+.origami-surface {
+  left: 0;
+  top: 0;
+  width: 200%;
+  will-change: transform;
+  animation: origami-slide var(--d) linear infinite;
+}
+@keyframes origami-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* a crane gliding from the right edge to the left */
+.origami-glide {
+  left: 0;
+  will-change: transform;
+  animation: origami-glide var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes origami-glide {
+  from {
+    transform: translateX(calc(100cqw + 4cqmin));
+  }
+  to {
+    transform: translateX(-24cqmin);
+  }
+}
+
+/* a pinwheel's stick */
+.origami-stick {
+  border-radius: 1cqmin;
+  background: linear-gradient(90deg, #d9c3a0, #b89c72);
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.origami-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: origami-win 4s ease-in-out both;
+}
+@keyframes origami-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.origami-win > * {
+  position: absolute;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.origami-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.origami-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.origami-tumble {
+  animation: origami-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes origami-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* Blossom: petals blown across, flowers bursting open */
+.origami-gust {
+  left: -8cqw;
+  opacity: 0;
+  animation: origami-gust var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes origami-gust {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(118cqw, var(--dy));
+    opacity: 0;
+  }
+}
+
+/* a win's crane: turned to face the way it flies, its wings beating */
+.origami-beat {
+  width: 100%;
+  height: 100%;
+  animation: origami-beat var(--sd) ease-in-out infinite alternate;
+}
+@keyframes origami-beat {
+  from {
+    transform: scale(-1, 1);
+  }
+  to {
+    transform: scale(-1, 0.62);
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a crane riding the air */
+.origami-hover {
+  will-change: transform;
+  animation: origami-hover 3.6s ease-in-out infinite alternate;
+}
+@keyframes origami-hover {
+  from {
+    transform: translateY(4%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(6deg);
+  }
+}
+/* the pinwheel and the sun, turning */
+.origami-whirl {
+  will-change: transform;
+  animation: origami-whirl var(--sd, 7s) linear infinite;
+}
+@keyframes origami-whirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.origami-hover > svg,
+.origami-whirl > svg,
+.origami-flutter > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* the sheet, under its creases */
+.origami-paper {
+  background: linear-gradient(#fdfaf3, #fbf5ea 60%, #f6eedf);
+}
+/* a square of paper turning over as it falls */
+.origami-flutter {
+  top: 0;
+  will-change: transform;
+  animation: origami-flutter var(--d) linear var(--delay) infinite;
+}
+@keyframes origami-flutter {
+  from {
+    transform: translate(0, -16cqmin) rotate(var(--r0));
+  }
+  to {
+    transform: translate(var(--dx), calc(100cqh + 4cqmin)) rotate(var(--r1));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .origami * {
+    animation: none !important;
+  }
+  .origami .origami-caravan {
+    transform: translateX(calc(var(--rs) * 100cqw - 20cqmin));
+  }
+  .origami .origami-glide {
+    transform: translateX(calc(var(--rs, 0.5) * 100cqw));
+  }
+}
+.reduce-motion .origami * {
+  animation: none !important;
+}
+.reduce-motion .origami .origami-caravan {
+  transform: translateX(calc(var(--rs) * 100cqw - 20cqmin));
+}
+.reduce-motion .origami .origami-glide {
+  transform: translateX(calc(var(--rs, 0.5) * 100cqw));
+}

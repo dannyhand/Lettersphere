@@ -1,0 +1,269 @@
+/*! Watercolor, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for watercolor.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.watercolor {
+  position: relative;
+}
+.watercolor-scene,
+.watercolor-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.watercolor-scene {
+  background: #fbf7f1;
+}
+.watercolor > * {
+  position: absolute;
+}
+.watercolor svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.watercolor-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.watercolor-glow {
+  inset: 0;
+}
+
+.watercolor-wash > svg,
+.watercolor-spray > svg,
+.watercolor-bloom > svg,
+.watercolor-splash > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* washes drifting over one another */
+.watercolor-wash {
+  will-change: transform;
+  animation: watercolor-wash var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes watercolor-wash {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(var(--s1)) rotate(var(--r1));
+  }
+}
+
+/* the sprays in the corners stir about the corner they grow from (--at: which way round) */
+.watercolor-spray {
+  transform-origin: 0 0;
+  will-change: transform;
+  animation: watercolor-spray var(--d, 7s) ease-in-out infinite alternate;
+}
+@keyframes watercolor-spray {
+  from {
+    transform: rotate(calc(var(--at, 0deg) - 2.2deg));
+  }
+  to {
+    transform: rotate(calc(var(--at, 0deg) + 1.4deg));
+  }
+}
+
+.watercolor-spray[style*='--at'] {
+  /* the bottom right one: turned about its middle, so its own top left corner is the screen's bottom right */
+  translate: 100% 100%;
+}
+
+/* a drop of paint lands, spreads and dries away */
+.watercolor-bloom {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: watercolor-bloom var(--d) linear var(--delay) infinite;
+}
+@keyframes watercolor-bloom {
+  0% {
+    transform: rotate(var(--r)) scale(0.06);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  2% {
+    transform: rotate(var(--r)) scale(0.12);
+    opacity: 0.95;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  30% {
+    transform: rotate(var(--r)) scale(0.96);
+    opacity: 0.8;
+  }
+  58%,
+  100% {
+    transform: rotate(var(--r)) scale(1.04);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.watercolor-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: watercolor-win 4s ease-in-out both;
+}
+@keyframes watercolor-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.watercolor-win > * {
+  position: absolute;
+}
+
+/* the win: splashes bloom out, and drops fly from them */
+.watercolor-splash {
+  opacity: 0;
+  animation: watercolor-splash 2.2s cubic-bezier(0.15, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes watercolor-splash {
+  0% {
+    transform: rotate(var(--r)) scale(0.15);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: rotate(var(--r)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.watercolor-drop {
+  border-radius: 50%;
+  opacity: 0;
+  animation: watercolor-drop 1.1s cubic-bezier(0.2, 0.7, 0.4, 1) var(--t) both;
+}
+@keyframes watercolor-drop {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a wash, swelling and turning as it spreads */
+.watercolor-swell > svg,
+.watercolor-nod > svg,
+.watercolor-stir > svg,
+.watercolor-land > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.watercolor-swell {
+  will-change: transform;
+  animation: watercolor-swell 9s ease-in-out infinite alternate;
+}
+@keyframes watercolor-swell {
+  from {
+    transform: scale(0.93) rotate(-5deg);
+  }
+  to {
+    transform: scale(1.02) rotate(7deg);
+  }
+}
+/* a flower or a leaf, nodding */
+.watercolor-nod {
+  will-change: transform;
+  animation: watercolor-nod 5s ease-in-out infinite alternate;
+}
+@keyframes watercolor-nod {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* the spray, stirring about the corner it grows from */
+.watercolor-stir {
+  transform-origin: 0 0;
+  will-change: transform;
+  animation: watercolor-stir 6s ease-in-out infinite alternate;
+}
+@keyframes watercolor-stir {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+/* a drop of paint landing and spreading, then drying away */
+.watercolor-land {
+  will-change: transform, opacity;
+  animation: watercolor-land 7s linear -2s infinite;
+}
+@keyframes watercolor-land {
+  0% {
+    transform: scale(0.06);
+    opacity: 0;
+  }
+  2% {
+    transform: scale(0.14);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  28% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: scale(1.04);
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .watercolor * {
+    animation: none !important;
+  }
+  .watercolor .watercolor-spray {
+    transform: rotate(var(--at, 0deg));
+  }
+}
+.reduce-motion .watercolor * {
+  animation: none !important;
+}
+.reduce-motion .watercolor .watercolor-spray {
+  transform: rotate(var(--at, 0deg));
+}

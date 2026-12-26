@@ -413,7 +413,7 @@ const between = (r, a, b) => a + r() * (b - a);
 /** One of a list, at random. */
 const pick = (r, list) => list[Math.floor(r() * list.length)];
 /** A number cut to 2 decimals, to keep the HTML short. */
-const fx = (n) => +n.toFixed(2);
+const fx = (n) => Math.round(n * 100) / 100;
 /** The point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
 const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
 /** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */

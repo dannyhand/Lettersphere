@@ -6,18 +6,14 @@
 // small: no screen-sized layer moves, and big static detail is drawn once.
 // Styles: css/backgrounds-more.css (classes start with bm-). Their seeds are
 // in EXTRA_SEEDS (js/backgrounds-extra.js).
-
 //
 // Each theme here is a design function (`name(r)`, r: the theme's seeded
-// random numbers) returning the background's HTML, or { html, paint } where
-// it also draws into a canvas, and a win effect (`nameWin(r, W, H)`: W and H
-// the window in px) returning the extra layer's HTML. They're exported at the
-// bottom (MORE_DESIGNS, MORE_WINS) and joined to the rest in js/backgrounds.js,
-// which explains both and how a win plays.
+// random numbers) returning the background's HTML, and a win effect
+// (`nameWin(r, W, H)`: W and H the window in px) returning the extra layer's
+// HTML. They're exported at the bottom (MORE_DESIGNS, MORE_WINS) and joined to
+// the rest in js/backgrounds.js, which explains both and how a win plays.
 
-import { fx, el, seeded, between, deg, pick, screen, edgeSpots } from './bg-kit.js';
-import { PAINT, rgba, paperCanvas } from './painting.js';
-import { pictureKeeper } from './painter.js';
+import { fx, el, seeded, between, deg, pick, screen, edgeSpots, oval } from './bg-kit.js';
 
 // ======================================================================
 // Notebook
@@ -26,18 +22,29 @@ import { pictureKeeper } from './painter.js';
 /**
  * A pencil line through `pts` (in a 100-unit box), a little shaky: each
  * segment is split and nudged by up to `j`, so every copy (with its own random
- * numbers) comes out slightly different, like a line drawn again by hand.
+ * numbers) comes out slightly different, like a line drawn again by hand. Its
+ * bends are rounded, and its sharp corners stay sharp.
  */
 function sketch(r, pts, j = 1.4, closed = false) {
-  const all = closed ? [...pts, pts[0]] : pts;
+  const all = [];
+  for (const p of closed ? [...pts, pts[0]] : pts) {
+    const last = all[all.length - 1];
+    // (points closer together than the shake would only make a tangle)
+    if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > j * 1.6) all.push(p);
+  }
   const out = [];
   for (let i = 0; i < all.length - 1; i++) {
     const [x0, y0] = all[i];
     const [x1, y1] = all[i + 1];
     const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 9));
+    // the point the line came here from, to see how sharply it turns
+    const [xb, yb] = all[i - 1] || [x0, y0];
+    const ahead = (x0 - xb) * (x1 - x0) + (y0 - yb) * (y1 - y0);
+    const sharp = ahead < 0.6 * Math.hypot(x0 - xb, y0 - yb) * Math.hypot(x1 - x0, y1 - y0);
     for (let k = 0; k < n; k++) {
       const t = k / n;
       out.push([x0 + (x1 - x0) * t + between(r, -j, j), y0 + (y1 - y0) * t + between(r, -j, j)]);
+      if (!k && i && sharp) out.push(out[out.length - 1]); // (twice, so the curve goes right to it)
     }
   }
   const [lx, ly] = all[all.length - 1];
@@ -58,6 +65,19 @@ const ring = (cx, cy, rx, ry, n = 24, a0 = 0, turns = 1) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const a = a0 + (i / n) * Math.PI * 2 * turns;
     return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+  });
+
+/** Points round the outside of some circles [x, y, radius] laid over each other, seen from (cx, cy); nothing lower than `base`. */
+const roundThem = (cx, cy, circles, base = 100, n = 28) =>
+  Array.from({ length: n }, (_, i) => {
+    const [ux, uy] = [Math.cos((i / n) * Math.PI * 2), Math.sin((i / n) * Math.PI * 2)];
+    let out = 0;
+    for (const [x, y, rr] of circles) {
+      const along = (x - cx) * ux + (y - cy) * uy;
+      const inside = along * along - ((x - cx) ** 2 + (y - cy) ** 2 - rr * rr);
+      if (inside > 0) out = Math.max(out, along + Math.sqrt(inside));
+    }
+    return [cx + ux * out, Math.min(base, cy + uy * out)];
   });
 
 /** Doodles, each a list of strokes (point lists; `true` at the end closes one). */
@@ -147,11 +167,19 @@ const DOODLES = {
   // a cloud: four bumps over a flat bottom
   cloud: () => [
     [
-      ...ring(30, 62, 16, 14, 8, Math.PI * 0.5, 0.5),
-      ...ring(44, 42, 18, 18, 8, Math.PI, 0.55),
-      ...ring(68, 46, 16, 16, 8, Math.PI * 1.25, 0.55),
-      ...ring(76, 64, 12, 12, 6, Math.PI * 1.55, 0.5),
-      [30, 76],
+      ...roundThem(
+        50,
+        58,
+        [
+          [25, 60, 15],
+          [42, 44, 18],
+          [65, 48, 16],
+          [79, 62, 13],
+          [50, 62, 20],
+        ],
+        74
+      ),
+      true,
     ],
   ],
   // a game of noughts and crosses: the grid, two crosses and a nought
@@ -204,6 +232,179 @@ const DOODLES = {
     }
     return s;
   },
+  // a house with a door, a window and a chimney
+  house: () => [
+    [
+      [14, 48],
+      [50, 16],
+      [86, 48],
+    ],
+    [
+      [25, 42],
+      [25, 86],
+      [75, 86],
+      [75, 42],
+    ],
+    [
+      [36, 86],
+      [36, 62],
+      [50, 62],
+      [50, 86],
+    ],
+    [[57, 54], [68, 54], [68, 65], [57, 65], true],
+    [
+      [64, 26],
+      [64, 12],
+      [74, 12],
+      [74, 35],
+    ],
+  ],
+  // a fish blowing bubbles
+  fish: () => [
+    ring(44, 54, 29, 18, 24),
+    [
+      [72, 50],
+      [92, 36],
+      [87, 54],
+      [92, 72],
+      [72, 58],
+    ],
+    ring(28, 49, 2, 2, 5),
+    [
+      [39, 42],
+      [44, 54],
+      [39, 66],
+    ],
+    ring(9, 36, 3.6, 3.6, 8),
+    ring(16, 21, 2.6, 2.6, 7),
+  ],
+  // a cat's face with whiskers
+  cat: () => [
+    [
+      [20, 44],
+      [18, 14],
+      [38, 28],
+      [62, 28],
+      [82, 14],
+      [80, 44],
+      [80, 60],
+      [68, 77],
+      [50, 83],
+      [32, 77],
+      [20, 60],
+      true,
+    ],
+    [
+      [36, 46],
+      [36, 52],
+    ],
+    [
+      [64, 46],
+      [64, 52],
+    ],
+    [[46, 58], [54, 58], [50, 63], true],
+    [
+      [50, 63],
+      [49, 69],
+      [43, 72],
+      [38, 69],
+    ],
+    [
+      [49, 69],
+      [56, 72],
+      [61, 69],
+    ],
+    [
+      [29, 62],
+      [6, 57],
+    ],
+    [
+      [29, 67],
+      [7, 70],
+    ],
+    [
+      [71, 62],
+      [94, 57],
+    ],
+    [
+      [71, 67],
+      [93, 70],
+    ],
+  ],
+  // a rocket taking off
+  rocket: () => [
+    [[50, 5], [64, 24], [67, 54], [61, 70], [39, 70], [33, 54], [36, 24], true],
+    ring(50, 36, 8, 8, 12),
+    [
+      [34, 48],
+      [18, 65],
+      [20, 80],
+      [38, 67],
+    ],
+    [
+      [66, 48],
+      [82, 65],
+      [80, 80],
+      [62, 67],
+    ],
+    [
+      [42, 72],
+      [39, 86],
+      [46, 80],
+      [50, 95],
+      [54, 80],
+      [61, 86],
+      [58, 72],
+    ],
+  ],
+  // two notes joined by a beam
+  notes: () => [
+    ring(28, 77, 12, 9, 12),
+    ring(74, 68, 12, 9, 12),
+    [
+      [40, 76],
+      [40, 22],
+    ],
+    [
+      [86, 67],
+      [86, 13],
+    ],
+    [
+      [40, 22],
+      [86, 13],
+    ],
+    [
+      [40, 34],
+      [86, 25],
+    ],
+  ],
+  // a tree with a round, bumpy top
+  tree: () => [
+    [
+      ...roundThem(50, 38, [
+        [50, 20, 14],
+        [68, 27, 14],
+        [74, 44, 14],
+        [60, 56, 13],
+        [40, 56, 13],
+        [26, 44, 14],
+        [32, 27, 14],
+      ]),
+      true,
+    ],
+    [
+      [43, 68],
+      [44, 80],
+      [38, 93],
+      [62, 93],
+      [56, 80],
+      [57, 68],
+    ],
+    [
+      [14, 93],
+      [86, 93],
+    ],
+  ],
   // a row of four loops, as in handwriting practice
   loops: () => [
     Array.from({ length: 80 }, (_, i) => {
@@ -221,7 +422,10 @@ function boilingDoodle(r, name, x, y, size, tilt) {
     let d = '';
     for (const s of strokes) {
       const closed = s[s.length - 1] === true;
-      d += sketch(r, closed ? s.slice(0, -1) : s, 1.5, closed);
+      const pts = closed ? s.slice(0, -1) : s;
+      // (little things are drawn with less of a shake)
+      const across = Math.max(...pts.map((p) => Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1])));
+      d += sketch(r, pts, Math.min(1.5, across / 7), closed);
     }
     copies += `<svg viewBox="0 0 100 100"><path d="${d}" style="fill:none;stroke:#474c5e;stroke-opacity:.62;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"/></svg>`;
   }
@@ -256,6 +460,102 @@ const STAR_STICKER =
   '<path d="M-1.8-6.2-.6-3.4" style="stroke:#fff6c8;stroke-width:1.4;stroke-linecap:round"/>' +
   '</svg>';
 
+/** Ruled lines `gap` px apart, from `y` px down, and the red margin `margin` px in (none at 0). */
+function ruledPaper(W, H, gap, y, margin) {
+  let rules = '';
+  for (; y < H; y += gap) rules += `M0 ${fx(y)}H${fx(W)}`;
+  return (
+    `<path d="${rules}" style="stroke:#8fb8e3;stroke-opacity:.6;stroke-width:1"/>` +
+    (margin
+      ? `<path d="M${margin} 0V${fx(H)}M${margin + 3} 0V${fx(H)}" style="stroke:#e98585;stroke-opacity:.75;stroke-width:1"/>`
+      : '')
+  );
+}
+
+/** A hole punched in the paper, `hr` px from its middle to its edge: the top edge throws a shadow into it. */
+const punchedHole = (cx, cy, hr) =>
+  `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(hr)}" style="fill:#e4decd"/>` +
+  `<path d="M${fx(cx - hr)} ${fx(cy)}A${fx(hr)} ${fx(hr)} 0 0 1 ${fx(cx + hr)} ${fx(cy)}A${fx(hr * 1.12)} ${fx(hr * 1.12)} 0 0 0 ${fx(cx - hr)} ${fx(cy)}Z" style="fill:#c6bfaa"/>`;
+
+/** The ring a coffee cup leaves: a stain darker at its rim, not quite closed. */
+function coffeeRing(r, cx, cy, rr) {
+  let g = `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(rr)}" style="fill:#b5844e;fill-opacity:.05"/>`;
+  for (let k = 0; k < 3; k++) {
+    const a0 = r() * Math.PI * 2;
+    const span = between(r, 1.2, 2.2) * Math.PI;
+    const rk = rr * between(r, 0.96, 1.03);
+    // (more than a full turn is the whole ring)
+    const [from, to] = [a0, a0 + Math.min(span, Math.PI * 1.98)].map(
+      (a) => `${fx(cx + Math.cos(a) * rk)} ${fx(cy + Math.sin(a) * rk)}`
+    );
+    g += `<path d="M${from}A${fx(rk)} ${fx(rk)} 0 ${span > Math.PI ? 1 : 0} 1 ${to}" style="fill:none;stroke:#9b6a35;stroke-opacity:${fx(between(r, 0.12, 0.22))};stroke-width:${fx(between(r, 2, 4.5) * Math.max(1, rr / 90))};stroke-linecap:round"/>`;
+  }
+  return g;
+}
+
+/** A pencil `len` px long and `w` px thick, lying along the x axis from its eraser at 0 to its point, with its shadow. */
+function pencil(len, w) {
+  const h = w / 2;
+  const cut = len - w * 2.3; // where it has been sharpened to
+  const outline = `M${fx(h * 0.6)} ${fx(-h)}H${fx(cut)}L${fx(len)} 0 ${fx(cut)} ${fx(h)}H${fx(h * 0.6)}Q0 ${fx(h)} 0 0 0 ${fx(-h)} ${fx(h * 0.6)} ${fx(-h)}Z`;
+  /** One of the three painted sides we see, from y0 to y1 of its thickness: the paint ends in a curve. */
+  const side = (y0, y1, c) =>
+    `<path d="M${fx(w * 2.2)} ${fx(y0 * w)}H${fx(cut)}Q${fx(cut + w * 0.42)} ${fx(((y0 + y1) / 2) * w)} ${fx(cut)} ${fx(y1 * w)}H${fx(w * 2.2)}Z" style="fill:${c}"/>`;
+  return (
+    `<path d="${outline}" transform="translate(${fx(w * 0.12)} ${fx(w * 0.16)})" style="fill:#5a5040;fill-opacity:.18"/>` +
+    `<path d="M${fx(cut)} ${fx(-h)}L${fx(len)} 0 ${fx(cut)} ${fx(h)}Z" style="fill:#efd4ad"/>` +
+    `<path d="M${fx(cut)} ${fx(h)}L${fx(len)} 0 ${fx(cut)} ${fx(w / 6)}Z" style="fill:#dcb988"/>` +
+    `<path d="M${fx(len - w * 0.75)} ${fx(-w * 0.163)}L${fx(len)} 0 ${fx(len - w * 0.75)} ${fx(w * 0.163)}Z" style="fill:#3d3f48"/>` +
+    side(-0.5, -1 / 6, '#f8d36a') +
+    side(-1 / 6, 1 / 6, '#f3bd2e') +
+    side(1 / 6, 0.5, '#d99d1a') +
+    `<path d="M${fx(w * 1.2)} ${fx(-h)}H${fx(h * 0.6)}Q0 ${fx(-h)} 0 0 0 ${fx(h)} ${fx(h * 0.6)} ${fx(h)}H${fx(w * 1.2)}Z" style="fill:#f29aa0"/>` +
+    `<path d="M${fx(w * 1.2)} ${fx(h)}H${fx(h * 0.6)}Q0 ${fx(h)} 0 ${fx(w * 0.16)}H${fx(w * 1.2)}Z" style="fill:#dd7d86"/>` +
+    `<rect x="${fx(w * 1.1)}" y="${fx(-h)}" width="${fx(w * 1.15)}" height="${fx(w)}" style="fill:#c3c6ce"/>` +
+    `<rect x="${fx(w * 1.1)}" y="${fx(w / 6)}" width="${fx(w * 1.15)}" height="${fx(w / 3)}" style="fill:#a5a9b3"/>` +
+    `<path d="M${fx(w * 1.38)} ${fx(-h)}V${fx(h)}M${fx(w * 1.68)} ${fx(-h)}V${fx(h)}M${fx(w * 1.98)} ${fx(-h)}V${fx(h)}" style="stroke:#8e929c;stroke-width:${fx(w * 0.06)}"/>`
+  );
+}
+
+/** A sticky note `s` px across, one corner lifting: a to-do list of scribbles (no real words), half of it done. */
+function stickyNote(r, s) {
+  let note =
+    `<path d="M3 5H${fx(s + 3)}V${fx(s * 0.92 + 5)}L${fx(s * 0.85 + 3)} ${fx(s + 6)}H3Z" style="fill:#7a6a2a;fill-opacity:.16"/>` +
+    `<path d="M0 0H${fx(s)}V${fx(s * 0.92)}L${fx(s * 0.86)} ${fx(s)}H0Z" style="fill:#ffe98a"/>` +
+    `<path d="M${fx(s)} ${fx(s * 0.92)}L${fx(s * 0.86)} ${fx(s)}L${fx(s * 0.88)} ${fx(s * 0.9)}Z" style="fill:#e9cf63"/>` +
+    `<rect width="${fx(s)}" height="${fx(s * 0.16)}" style="fill:#f7dc6c"/>`;
+  for (let k = 0; k < 4; k++) {
+    const y = s * (0.32 + k * 0.17);
+    /** A pen stroke on this line, starting `x` of the way across. */
+    const pen = (d, x, up, c, w) =>
+      `<path d="${d}" transform="translate(${fx(s * x)} ${fx(y - (s * up) / 110)}) scale(${+(s / 110).toFixed(4)})" style="fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"/>`;
+    // a box: four straight strokes that don't quite meet
+    const [a, b, c, d, e] = Array.from({ length: 5 }, () => [between(r, -0.5, 0.5), between(r, -0.5, 0.5)]);
+    note += pen(
+      `M${fx(a[0])} ${fx(a[1])}L${fx(9 + b[0])} ${fx(b[1])} ${fx(9 + c[0])} ${fx(9 + c[1])} ${fx(d[0])} ${fx(9 + d[1])} ${fx(e[0])} ${fx(e[1] - 0.6)}`,
+      0.1,
+      6,
+      '#5d5240',
+      1.4
+    );
+    if (k < 2)
+      note += pen(
+        `M2 ${fx(4 + a[1])}Q3.6 5.6 4.6 ${fx(7.6 + b[1])}Q7 1.4 12.6 ${fx(-3 + c[1])}`,
+        0.1,
+        6,
+        '#d8473f',
+        2
+      );
+    // writing: a wavy line, each wave as tall as it likes
+    const len = between(r, 0.4, 0.62);
+    let writing = 'M0 0';
+    for (let i = 1; i <= 15; i++)
+      writing += `Q${fx((i - 0.5) * len * 6.5)} ${fx((i % 2 ? -1 : 1) * between(r, 3, 7.5))} ${fx(i * len * 6.5)} ${fx(between(r, -0.6, 0.6))}`;
+    note += pen(writing, 0.26, 2, '#7d7256', 1.3);
+  }
+  return note;
+}
+
 /** Notebook: a ruled page with a red margin and punched holes, a coffee ring, a pencil and a sticky to-do note. */
 function notebook(r) {
   const W = window.innerWidth;
@@ -263,101 +563,19 @@ function notebook(r) {
   const M = Math.min(W, H);
   const gap = Math.max(24, Math.round(M * 0.07)); // between the rules
   const margin = Math.max(44, Math.round(W * 0.13));
-  let page = '';
-  // the rules, from a little way down the page
-  let rules = '';
-  for (let y = gap * 2.6; y < H; y += gap) rules += `M0 ${fx(y)}H${fx(W)}`;
-  page += `<path d="${rules}" style="stroke:#8fb8e3;stroke-opacity:.6;stroke-width:1"/>`;
-  // the red margin (two lines)
-  page += `<path d="M${margin} 0V${fx(H)}M${margin + 3} 0V${fx(H)}" style="stroke:#e98585;stroke-opacity:.75;stroke-width:1"/>`;
-  // punched holes down the left
   const hr = Math.max(7, M * 0.026);
-  for (const f of [0.17, 0.5, 0.83]) {
-    const cx = margin * 0.42;
-    const cy = H * f;
-    page +=
-      `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(hr)}" style="fill:#e7e2d3"/>` +
-      `<path d="M${fx(cx - hr)} ${fx(cy)}A${fx(hr)} ${fx(hr)} 0 0 1 ${fx(cx + hr)} ${fx(cy)}" style="stroke:#cbc5b2;stroke-width:${fx(hr * 0.35)}"/>`;
-  }
-  // a coffee ring in one corner: a stain darker at its rim, not quite closed
-  {
-    const cx = W * between(r, 0.78, 0.9);
-    const cy = H * between(r, 0.88, 0.94);
-    const rr = M * 0.16;
-    page += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(rr)}" style="fill:#b5844e;fill-opacity:.05"/>`;
-    for (let k = 0; k < 3; k++) {
-      const a0 = r() * Math.PI * 2;
-      const span = between(r, 1.2, 2.2) * Math.PI;
-      const rk = rr * between(r, 0.96, 1.03);
-      const x0 = cx + Math.cos(a0) * rk;
-      const y0 = cy + Math.sin(a0) * rk;
-      const x1 = cx + Math.cos(a0 + span) * rk;
-      const y1 = cy + Math.sin(a0 + span) * rk;
-      page += `<path d="M${fx(x0)} ${fx(y0)}A${fx(rk)} ${fx(rk)} 0 ${span > Math.PI ? 1 : 0} 1 ${fx(x1)} ${fx(y1)}" style="stroke:#9b6a35;stroke-opacity:${fx(between(r, 0.12, 0.22))};stroke-width:${fx(between(r, 2, 4.5))};stroke-linecap:round"/>`;
-    }
-  }
-  // a pencil lying across the bottom left corner (body, ferrule, eraser, sharpened tip)
-  {
-    const len = M * 0.62;
-    const w = M * 0.045;
-    const x = W * 0.04;
-    const y = H * 0.955;
-    page +=
-      `<g transform="translate(${fx(x)} ${fx(y)}) rotate(-14)">` +
-      `<rect x="${fx(len * 0.14)}" y="${fx(-w / 2 + 3)}" width="${fx(len * 0.86)}" height="${fx(w)}" style="fill:#5a5040;fill-opacity:.14"/>` +
-      `<rect x="0" y="${fx(-w / 2)}" width="${fx(len * 0.1)}" height="${fx(w)}" rx="${fx(w * 0.3)}" style="fill:#f29aa0"/>` +
-      `<rect x="${fx(len * 0.08)}" y="${fx(-w / 2)}" width="${fx(len * 0.08)}" height="${fx(w)}" style="fill:#b9bcc4"/>` +
-      `<path d="M${fx(len * 0.1)} ${fx(-w / 2)}V${fx(w / 2)}M${fx(len * 0.13)} ${fx(-w / 2)}V${fx(w / 2)}" style="stroke:#8e929c;stroke-width:1"/>` +
-      `<rect x="${fx(len * 0.16)}" y="${fx(-w / 2)}" width="${fx(len * 0.68)}" height="${fx(w)}" style="fill:#f3bd2e"/>` +
-      `<rect x="${fx(len * 0.16)}" y="${fx(-w / 2)}" width="${fx(len * 0.68)}" height="${fx(w * 0.33)}" style="fill:#f8d36a"/>` +
-      `<rect x="${fx(len * 0.16)}" y="${fx(w / 6)}" width="${fx(len * 0.68)}" height="${fx(w / 3)}" style="fill:#d99d1a"/>` +
-      `<path d="M${fx(len * 0.84)} ${fx(-w / 2)}L${fx(len)} 0 ${fx(len * 0.84)} ${fx(w / 2)}Z" style="fill:#efd4ad"/>` +
-      `<path d="M${fx(len * 0.95)} ${fx(-w * 0.15)}L${fx(len)} 0 ${fx(len * 0.95)} ${fx(w * 0.15)}Z" style="fill:#3d3f48"/>` +
-      '</g>';
-  }
-  // a sticky note near the top right: a to-do list of scribbles (no real words)
-  {
-    const s = M * 0.3;
-    const x = W - s * 0.95;
-    const y = H * 0.075;
-    let note =
-      `<path d="M3 5H${fx(s + 3)}V${fx(s * 0.95 + 5)}L${fx(s * 0.85 + 3)} ${fx(s + 5)}H3Z" style="fill:#7a6a2a;fill-opacity:.14"/>` +
-      `<path d="M0 0H${fx(s)}V${fx(s * 0.92)}L${fx(s * 0.86)} ${fx(s)}H0Z" style="fill:#ffe98a"/>` +
-      `<path d="M${fx(s)} ${fx(s * 0.92)}L${fx(s * 0.86)} ${fx(s)}L${fx(s * 0.88)} ${fx(s * 0.9)}Z" style="fill:#e9cf63"/>` +
-      `<rect width="${fx(s)}" height="${fx(s * 0.16)}" style="fill:#f7dc6c"/>`;
-    for (let k = 0; k < 4; k++) {
-      const ly = s * (0.32 + k * 0.17);
-      const box = sketch(
-        r,
-        [
-          [0, 0],
-          [8, 0],
-          [8, 8],
-          [0, 8],
-        ],
-        0.5,
-        true
-      );
-      note += `<path d="${box}" transform="translate(${fx(s * 0.1)} ${fx(ly - 6)}) scale(${fx(s / 110)})" style="fill:none;stroke:#5d5240;stroke-width:1.4"/>`;
-      if (k < 2) {
-        const tick = sketch(
-          r,
-          [
-            [1, 4],
-            [4, 8],
-            [11, -2],
-          ],
-          0.4
-        );
-        note += `<path d="${tick}" transform="translate(${fx(s * 0.1)} ${fx(ly - 6)}) scale(${fx(s / 110)})" style="fill:none;stroke:#d8473f;stroke-width:1.8;stroke-linecap:round"/>`;
-      }
-      const pts = [];
-      const len = between(r, 0.4, 0.62);
-      for (let i = 0; i <= 14; i++) pts.push([i * len * 7, (i % 2 ? -2.5 : 2) + between(r, -1, 1)]);
-      note += `<path d="${sketch(r, pts, 0.5)}" transform="translate(${fx(s * 0.26)} ${fx(ly - 2)}) scale(${fx(s / 110)})" style="fill:none;stroke:#5d5240;stroke-opacity:.8;stroke-width:1.3;stroke-linecap:round"/>`;
-    }
-    page += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, -6, -2))} ${fx(s / 2)} ${fx(s / 2)})">${note}</g>`;
-  }
+  const holes = [0.17, 0.5, 0.83].map((f) => ({ x: margin * 0.42, y: H * f }));
+  // the pencil lies across the bottom left corner
+  const lying = { x: W * 0.04, y: H * 0.955, len: M * 0.62, a: (-14 * Math.PI) / 180 };
+  const note = M * 0.3;
+  const page =
+    // (the lines begin a little way down the page)
+    ruledPaper(W, H, gap, gap * 2.6, margin) +
+    holes.map(({ x, y }) => punchedHole(x, y, hr)).join('') +
+    coffeeRing(r, W * between(r, 0.78, 0.9), H * between(r, 0.88, 0.94), M * 0.16) +
+    `<g transform="translate(${fx(lying.x)} ${fx(lying.y)}) rotate(-14)">${pencil(lying.len, M * 0.045)}</g>` +
+    // a sticky note near the top right
+    `<g transform="translate(${fx(W - note * 1.08)} ${fx(H * 0.075)}) rotate(${fx(between(r, -6, -2))} ${fx(note / 2)} ${fx(note / 2)})">${stickyNote(r, note)}</g>`;
   let h = el('bg-glow', { background: '#fbf9f2' }) + screen(page);
   // doodles around the edges
   const size = Math.max(46, M * 0.15);
@@ -366,10 +584,18 @@ function notebook(r) {
     .map((n) => [r(), n])
     .sort((a, b) => a[0] - b[0])
     .map((p) => p[1]);
+  const drawn = [];
   edgeSpots(r, W, H, Math.round(Math.max(9, (W * H) / (size * size * 6))), size).forEach((s, i) => {
-    // (keep clear of the sticky note and the pencil)
-    if (s.x > W - M * 0.36 && s.y < H * 0.075 + M * 0.36) return;
-    if (s.x < W * 0.04 + M * 0.62 && s.y > H * 0.86) return;
+    // (over a hole: move it along)
+    for (const { x, y } of holes)
+      if (Math.abs(s.y - y) < size * 0.6 + hr) s.x = Math.max(s.x, x + hr + size * 0.6);
+    // (none under the sticky note or the pencil, or on top of another)
+    if (s.x > W - note * 1.08 - size * 0.6 && s.y < H * 0.075 + note + size * 0.6) return;
+    const [ux, uy] = [Math.cos(lying.a), Math.sin(lying.a)];
+    const near = Math.max(0, Math.min(lying.len, (s.x - lying.x) * ux + (s.y - lying.y) * uy));
+    if (Math.hypot(s.x - lying.x - ux * near, s.y - lying.y - uy * near) < size * 0.72) return;
+    if (drawn.some((d) => Math.hypot(d.x - s.x, d.y - s.y) < size * 1.2)) return;
+    drawn.push(s);
     h += boilingDoodle(
       r,
       order[i % order.length],
@@ -462,30 +688,303 @@ function notebookWin(r, W, H) {
 // Watercolor
 // ======================================================================
 
-let grainPic = ''; // (the grain, once it has been painted)
-/** A little paper grain, as a tile repeated under everything (a data URL). */
-function paperGrain() {
-  if (grainPic) return grainPic;
-  const { c, ctx } = paperCanvas(160, 160, window.devicePixelRatio || 1);
+// The paints, as [red, green, blue].
+const PAINT = {
+  rose: [226, 98, 128],
+  peach: [242, 148, 92],
+  lavender: [142, 122, 212],
+  teal: [52, 160, 160],
+  blue: [72, 118, 204],
+  sap: [112, 164, 72],
+  leaf: [58, 132, 100],
+  ochre: [232, 180, 70],
+};
+/** A CSS colour from [r, g, b], at opacity a, darkened by `dark` (0-1). */
+const rgba = ([r, g, b], a, dark = 0) =>
+  `rgba(${Math.round(r * (1 - dark))},${Math.round(g * (1 - dark))},${Math.round(b * (1 - dark))},${a})`;
+/** A stop of a gradient: how far along it (0-1), the paint, how dark and how strong. */
+const stop = (at, paint, dark, a) =>
+  `<stop offset="${at}" stop-color="${rgba(paint, 1, dark)}" stop-opacity="${a}"/>`;
+
+/** Textured paper: specks light and dark, in a tile repeated over a W x H px box. */
+function paperGrain(W, H) {
   const r = seeded(91);
-  for (let i = 0; i < 1400; i++) {
-    ctx.fillStyle =
-      r() < 0.5
-        ? `rgba(120,96,70,${fx(between(r, 0.03, 0.07))})`
-        : `rgba(255,255,255,${fx(between(r, 0.2, 0.5))})`;
-    ctx.fillRect(r() * 160, r() * 160, between(r, 0.8, 2.2), between(r, 0.8, 2.2));
+  const T = 160;
+  let specks = '';
+  for (const [c, a, w, n] of [
+    ['#78604a', 0.1, 1, 130],
+    ['#78604a', 0.07, 1.8, 90],
+    ['#fff', 0.7, 1.2, 130],
+    ['#fff', 0.5, 2.2, 90],
+  ]) {
+    let d = '';
+    for (let i = 0; i < n; i++) d += `M${fx(r() * T)} ${fx(r() * T)}h.1`;
+    specks += `<path d="${d}" style="stroke:${c};stroke-opacity:${a};stroke-width:${w};stroke-linecap:round"/>`;
   }
-  grainPic = c.toDataURL();
-  return grainPic;
+  return (
+    `<defs><pattern id="bm-paper" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${specks}</pattern></defs>` +
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-paper)"/>`
+  );
 }
 
-// The washes and sprays are painted off the game's thread and kept (js/painter.js).
-const watercolorFill = pictureKeeper('watercolor');
-// The win's splashes, by colour, painted once after them: their pictures' addresses.
-const SPLASHES = ['rose', 'blue', 'peach', 'teal', 'lavender'];
-let watercolorWinPics = [];
+/**
+ * The outline of a pool of paint round (cx, cy), rx by ry: a few slow waves
+ * make it uneven (`lumps`), and many small quick ones fray its edge (`frill`).
+ */
+function puddle(r, cx, cy, rx, ry, lumps, frill, n) {
+  const waves = [];
+  for (let k = 2; k <= 6; k++) waves.push([k, (lumps * between(r, 0.35, 1)) / Math.sqrt(k - 1), r() * 7]);
+  for (const k of [9, 13, 18, 24, 31]) waves.push([k, frill * between(r, 0.4, 1), r() * 7]);
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    let k = 1;
+    for (const [f, high, at] of waves) k += high * Math.sin(f * a + at);
+    return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+  });
+  /** The point halfway between point i and the next (the curve passes through these). */
+  const mid = (i) =>
+    `${fx((pts[i % n][0] + pts[(i + 1) % n][0]) / 2)} ${fx((pts[i % n][1] + pts[(i + 1) % n][1]) / 2)}`;
+  let d = `M${mid(0)}`;
+  for (let i = 1; i <= n; i++) d += `Q${fx(pts[i % n][0])} ${fx(pts[i % n][1])} ${mid(i)}`;
+  return d + 'Z';
+}
 
-const WASH_COLORS = ['rose', 'blue', 'peach', 'lavender', 'teal', 'ochre', 'rose', 'blue'];
+/**
+ * A wash of paint in a 100 x 100 box, R or so from its middle to its edge, as
+ * it dries: thin in the middle, deeper towards its rim, with a dark line where
+ * the paint gathered; a second paint bleeding into it from one side, a deeper
+ * pool, a glaze over part of it, and a bloom, where a drop of water pushed the
+ * paint back. `id`: a name for its gradients, different for each wash.
+ */
+function wash(r, id, color, second, R = 38, lumps = 0.13) {
+  const [c, b] = [PAINT[color], PAINT[second]];
+  const turn = r() * 7;
+  /** The point `out` of the way from the middle to the edge, `a` radians round from where the second paint comes in. */
+  const at = (a, out) => [50 + Math.cos(turn + a) * R * out, 50 + Math.sin(turn + a) * R * out];
+  /** A soft round spot, a gradient of these stops, `rad` across round a point. */
+  const spot = (name, [x, y], rad, stops) =>
+    `<radialGradient id="${id}${name}" gradientUnits="userSpaceOnUse" cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad)}">${stops}</radialGradient>`;
+  const shape = puddle(r, 50, 50, R * between(r, 0.96, 1.08), R * between(r, 0.8, 0.98), lumps, 0.012, 72);
+  const glaze = puddle(r, ...at(between(r, 2, 4), 0.16), R * 0.6, R * 0.52, 0.14, 0.014, 36);
+  const water = at(between(r, 2, 4.2), 0.4);
+  const bloom = puddle(r, ...water, R * between(r, 0.2, 0.3), R * between(r, 0.18, 0.26), 0.14, 0.04, 48);
+  /** One of those outlines filled with `paint`, with a line round it: `w` wide, `a` strong and so dark. */
+  const layer = (what, paint, w, a, dark) =>
+    `<use href="#${id}${what}" style="fill:${paint};stroke:${rgba(c, a, dark)};stroke-width:${w};stroke-linejoin:round"/>`;
+  return (
+    `<defs><path id="${id}s" d="${shape}"/><path id="${id}g" d="${glaze}"/><path id="${id}w" d="${bloom}"/>` +
+    spot(
+      'a',
+      [50, 50],
+      R * 1.12,
+      stop(0, c, 0, 0.2) + stop(0.55, c, 0, 0.27) + stop(0.86, c, 0, 0.38) + stop(1, c, 0.08, 0.5)
+    ) +
+    spot('b', at(0, 0.86), R * 1.2, stop(0, b, 0, 0.55) + stop(0.45, b, 0, 0.3) + stop(1, b, 0, 0)) +
+    spot('c', at(3.8, 0.55), R * 0.84, stop(0, c, 0.12, 0.34) + stop(0.5, c, 0.06, 0.16) + stop(1, c, 0, 0)) +
+    spot(
+      'd',
+      water,
+      R * 0.3,
+      stop(0, [255, 255, 255], 0, 0.5) +
+        stop(0.7, [255, 255, 255], 0, 0.28) +
+        stop(1, [255, 255, 255], 0, 0.04)
+    ) +
+    '</defs>' +
+    // (the widest line is the damp paper round it, tinted a little)
+    layer('s', `url(#${id}a)`, 3.2, 0.07, 0) +
+    layer('s', `url(#${id}b)`, 1.5, 0.13, 0.1) +
+    layer('s', `url(#${id}c)`, 0.55, 0.42, 0.22) +
+    layer('g', rgba(c, 0.1, 0.05), 0.5, 0.14, 0.15) +
+    layer('w', `url(#${id}d)`, 1.4, 0.09, 0.1) +
+    layer('w', 'none', 0.45, 0.24, 0.2)
+  );
+}
+
+/** What paintedLeaf() paints a leaf of this colour with, darker at its foot. `id`: a name for it. */
+const leafPaint = (id, color) =>
+  `<defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">${stop(0, PAINT[color], 0.25, 0.72)}${stop(0.5, PAINT[color], 0, 0.5)}${stop(1, PAINT.sap, 0, 0.42)}</linearGradient></defs>`;
+
+/** A leaf from (0, 0) to its tip at (0, -100), in two halves with bare paper between them. `id`: the name its leafPaint() was given. */
+function paintedLeaf(r, id, color) {
+  const c = PAINT[color];
+  /** How wide it is, t of the way to its tip (0 to 1, as a part of its widest). */
+  const wide = (t) => Math.pow(Math.sin(Math.PI * Math.pow(Math.min(t, 1), 0.78)), 0.9);
+  /** One half: s is 1 for the right, -1 for the left. */
+  const half = (s) => {
+    const w = between(r, 26, 33);
+    const pts = Array.from({ length: 13 }, (_, i) => [
+      s * (1.2 + wide(i / 12) * w + between(r, -1.1, 1.1)),
+      (-100 * i) / 12,
+    ]);
+    let d = `M${s * 0.6} 0`;
+    for (let i = 1; i < 12; i++)
+      d += `Q${fx(pts[i][0])} ${fx(pts[i][1])} ${fx((pts[i][0] + pts[i + 1][0]) / 2)} ${fx((pts[i][1] + pts[i + 1][1]) / 2)}`;
+    return d + `L0 -100Q${s * 1.6} -50 ${s * 0.6} 0Z`;
+  };
+  let veins = '';
+  for (const s of [-1, 1])
+    for (const t of [0.2, 0.36, 0.52, 0.67]) {
+      const x = wide(t + 0.12) * 21; // (three quarters of the way to the edge)
+      veins += `M${s} ${fx(-100 * t)}Q${fx(s * x * 0.5)} ${fx(-100 * t - 4)} ${fx(s * x)} ${fx(-100 * t - 12)}`;
+    }
+  const [left, right] = [half(-1), half(1)];
+  return (
+    // (paper left clean under it, so what's behind doesn't show through)
+    `<path d="${left}${right}" style="fill:#fbf7f1;fill-opacity:.6"/>` +
+    `<path d="${left}" style="fill:url(#${id})"/><path d="${right}" style="fill:url(#${id});fill-opacity:.8"/>` +
+    `<path d="${left}${right}" style="fill:none;stroke:${rgba(c, 0.5, 0.3)};stroke-width:1.1;stroke-linejoin:round"/>` +
+    `<path d="${veins}" style="fill:none;stroke:${rgba(c, 0.4, 0.35)};stroke-width:.9;stroke-linecap:round"/>`
+  );
+}
+
+/** A flower round (0, 0), 100 or so from its middle to its edge: five loose petals, deep where they meet, and a ring of stamens. */
+function paintedFlower(r, id, color) {
+  const c = PAINT[color];
+  let clean = '';
+  let petals = '';
+  let veins = '';
+  const start = r() * 72;
+  for (const i of [0, 2, 4, 1, 3]) {
+    /** A little to one side or the other, so no two petals match. */
+    const j = () => between(r, -4, 4);
+    const w = between(r, 40, 48);
+    const l = between(r, 92, 104);
+    const turn = ((start + i * 72 + between(r, -5, 5)) * Math.PI) / 180;
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    /** A point of the petal, drawn pointing up, once it's turned to its place. */
+    const at = (x, y) => `${fx(x * cos - y * sin)} ${fx(x * sin + y * cos)}`;
+    const d =
+      `M0 0C${at(-16 + j(), -14)} ${at(-w - 6 + j(), -l * 0.5)} ${at(-w + j(), -l * 0.78)}` +
+      `C${at(-w * 0.86, -l * 1.02 + j())} ${at(-w * 0.34, -l * 1.06 + j())} ${at(j(), -l * between(r, 0.88, 0.97))}` +
+      `C${at(w * 0.34, -l * 1.06 + j())} ${at(w * 0.86, -l * 1.02 + j())} ${at(w + j(), -l * 0.78)}` +
+      `C${at(w + 6 + j(), -l * 0.5)} ${at(16 + j(), -14)} 0 0Z`;
+    for (const x of [-0.5, -0.2, 0.12, 0.42])
+      veins += `M${at(x * 14, -20)}Q${at(x * w * 0.9, -l * 0.45)} ${at(x * w * 1.3, -l * between(r, 0.62, 0.8))}`;
+    clean += d;
+    petals += `<path d="${d}"/>`;
+  }
+  let stalks = '';
+  let tips = '';
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + r() * 0.4;
+    const l = between(r, 20, 32);
+    stalks += `M0 0L${fx(Math.cos(a) * l)} ${fx(Math.sin(a) * l)}`;
+    tips += `M${fx(Math.cos(a) * l)} ${fx(Math.sin(a) * l)}h.1`;
+  }
+  return (
+    `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="108">${stop(0, c, 0.22, 0.85)}${stop(0.3, c, 0.05, 0.5)}${stop(0.72, c, 0, 0.3)}${stop(1, c, 0, 0.5)}</radialGradient></defs>` +
+    // (paper left clean under it, so what's behind doesn't show through)
+    `<path d="${clean}" style="fill:#fbf7f1;fill-opacity:.92"/>` +
+    `<g style="fill:url(#${id});stroke:${rgba(c, 0.5, 0.2)};stroke-width:1.6">${petals}</g>` +
+    `<path d="${veins}" style="fill:none;stroke:${rgba(c, 0.2, 0.25)};stroke-width:1.4;stroke-linecap:round"/>` +
+    `<path d="${stalks}" style="stroke:${rgba(PAINT.ochre, 0.7, 0.35)};stroke-width:1.5;stroke-linecap:round"/><path d="${tips}" style="stroke:${rgba(PAINT.ochre, 0.95, 0.2)};stroke-width:6;stroke-linecap:round"/>` +
+    `<path d="${puddle(r, 0, 0, 13, 13, 0.12, 0.03, 28)}" style="fill:${rgba(PAINT.ochre, 0.9)};stroke:${rgba(PAINT.ochre, 0.8, 0.35)};stroke-width:1.4"/>`
+  );
+}
+
+/** Drops of paint of one colour, dried dark at the rim, with a glint left in each: `list` gives each one's [x, y, how far it reaches]. */
+function paintDrops(r, list, color) {
+  let shapes = '';
+  let glints = '';
+  let sum = 0;
+  for (const [x, y, s] of list) {
+    shapes += puddle(r, x, y, s, s * between(r, 0.88, 1.08), 0.07, 0.02, 12);
+    glints += oval(x - s * 0.3, y - s * 0.32, s * 0.2, s * 0.13, -35);
+    sum += s;
+  }
+  return (
+    `<path d="${shapes}" style="fill:${rgba(PAINT[color], 0.42)};stroke:${rgba(PAINT[color], 0.6, 0.2)};stroke-width:${fx((sum / list.length) * 0.13)}"/>` +
+    `<path d="${glints}" style="fill:#fff;fill-opacity:.6"/>`
+  );
+}
+
+/** A spray of leaves and flowers growing out of the top left corner of an s x s px box. */
+function flowerSpray(r, id, s) {
+  const lean = between(r, 0.62, 0.8);
+  /** The point t of the way along the stem, which bows to one side. */
+  const at = (t) => {
+    const bow = Math.sin(t * Math.PI) * s * 0.13;
+    const far = t * s * 0.86;
+    return [Math.cos(lean) * far - Math.sin(lean) * bow, Math.sin(lean) * far + Math.cos(lean) * bow];
+  };
+  /** Something drawn about (0, 0) in hundredths, put at (x, y), turned, `size` px to a hundred. */
+  const place = (inner, [x, y], turn, size) =>
+    `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(turn)}) scale(${(size / 100).toFixed(4)})">${inner}</g>`;
+  /** The turn, in degrees, that points something drawn upwards along the angle a (radians). */
+  const pointing = (a) => (a * 180) / Math.PI + 90;
+  const line =
+    'M' +
+    Array.from({ length: 13 }, (_, i) =>
+      at(i / 12 - 0.04)
+        .map(fx)
+        .join(' ')
+    ).join('L');
+  let g =
+    leafPaint(`${id}leaf`, 'leaf') +
+    leafPaint(`${id}sap`, 'sap') +
+    `<path d="${line}" style="fill:none;stroke:${rgba(PAINT.leaf, 0.35, 0.1)};stroke-width:${fx(s * 0.014)};stroke-linecap:round;stroke-linejoin:round"/>` +
+    `<path d="${line}" style="fill:none;stroke:${rgba(PAINT.leaf, 0.5, 0.35)};stroke-width:${fx(s * 0.005)};stroke-linecap:round;stroke-linejoin:round"/>`;
+  // leaves along it, to each side by turns, smaller towards the tip, and one at the end
+  for (let i = 1; i < 11; i++) {
+    const t = i / 11;
+    const turn = pointing(lean + (i % 2 ? 1 : -1) * between(r, 0.75, 1.15));
+    const green = r() < 0.62 ? 'leaf' : 'sap';
+    g += place(
+      paintedLeaf(r, id + green, green),
+      at(t),
+      turn,
+      s * (0.25 - t * 0.11) * between(r, 0.88, 1.12)
+    );
+  }
+  g += place(paintedLeaf(r, `${id}sap`, 'sap'), at(1), pointing(lean) - 12, s * 0.07);
+  // three flowers on it: how far along, the paint, how big, how far to the side
+  for (const [i, [t, color, size, off]] of [
+    [0.74, 'peach', 0.1, 0.02],
+    [0.18, 'lavender', 0.115, -0.02],
+    [0.45, 'rose', 0.15, 0.03],
+  ].entries()) {
+    const [x, y] = at(t);
+    const spot = [x - Math.sin(lean) * off * s, y + Math.cos(lean) * off * s];
+    g += place(paintedFlower(r, `${id}f${i}`, color), spot, 0, s * size);
+  }
+  // loose drops of paint flicked round it
+  for (const [k, color] of ['blue', 'lavender', 'rose', 'teal'].entries()) {
+    const drops = [k, k + 1].map((i) => {
+      const far = between(r, 0.66, 1.1) * s * 0.86;
+      const a = lean + (i % 2 ? 1 : -1) * between(r, 0.44, 0.62); // (clear of the flowers)
+      return [Math.cos(a) * far, Math.sin(a) * far, s * between(r, 0.007, 0.017)];
+    });
+    g += paintDrops(r, drops, color);
+  }
+  return g;
+}
+
+/** A splash of paint in a 100 x 100 box: a wash with longer lobes, and drops thrown out round it. */
+function splash(r, id, color, second) {
+  const drops = Array.from({ length: 9 }, (_, i) => {
+    const a = (i / 9) * Math.PI * 2 + r() * 0.5;
+    const far = between(r, 34, 43);
+    return [50 + Math.cos(a) * far, 50 + Math.sin(a) * far, between(r, 0.8, 2.6)];
+  });
+  return wash(r, id, color, second, 27, 0.2) + paintDrops(r, drops, color);
+}
+
+// Paints that run into each other well: [the wash, what bleeds into it].
+const WASH_COLORS = [
+  ['rose', 'lavender'],
+  ['blue', 'teal'],
+  ['peach', 'rose'],
+  ['lavender', 'blue'],
+  ['teal', 'sap'],
+  ['ochre', 'peach'],
+  ['rose', 'peach'],
+  ['blue', 'lavender'],
+];
+
+// The washes and splashes are shown without the empty margin of their box: that
+// leaves a phone less to move about.
+const TRIM = 0.84;
+const TRIMMED = '8 8 84 84';
 
 /**
  * Watercolor: washes of colour drifting and swelling over textured paper,
@@ -496,13 +995,12 @@ function watercolor(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const M = Math.min(W, H);
-  let h = el('bg-glow', { background: `#fbf7f1 url(${paperGrain()})` });
+  let h = el('bg-glow', { background: '#fbf7f1' }) + screen(paperGrain(W, H));
   // washes of colour drifting over one another, mostly towards the edges
-  const washes = [];
   const per = 2 * (W + H); // spaced evenly round the edge of the screen, a little way in
   const t0 = r();
-  for (let i = 0; i < 8; i++) {
-    const s = M * between(r, 0.55, 0.9);
+  WASH_COLORS.forEach((paints, i) => {
+    const s = M * between(r, 0.6, 0.95) * TRIM;
     let d = ((t0 + (i + between(r, -0.2, 0.2)) / 8) % 1) * per;
     let x;
     let y;
@@ -511,7 +1009,6 @@ function watercolor(r) {
     else if ((d -= W) < H) [x, y] = [W - inset, d];
     else if ((d -= H) < W) [x, y] = [W - d, H - inset];
     else [x, y] = [inset, H - (d - W)];
-    washes.push({ s, color: WASH_COLORS[i] });
     h += el(
       'bm-wash',
       {
@@ -527,11 +1024,10 @@ function watercolor(r) {
         '--d': `${fx(between(r, 11, 18))}s`,
         '--delay': `${fx(-r() * 18)}s`,
       },
-      `<canvas data-paint="wash${i}"></canvas>`
+      `<svg viewBox="${TRIMMED}">${wash(r, `bm-p${i}`, ...paints)}</svg>`
     );
-  }
-  // drops of paint that land and spread, one after another (over the washes,
-  // under the sprays): they show once the win's splashes are painted
+  });
+  // drops of paint that land and spread, one after another (over the washes, under the sprays)
   const wide = W > H * 1.15;
   const drops = wide
     ? [
@@ -547,7 +1043,7 @@ function watercolor(r) {
         [0.6, 0.53],
       ];
   drops.forEach(([x, y], i) => {
-    const s = M * between(r, 0.3, 0.42);
+    const s = M * between(r, 0.3, 0.42) * TRIM;
     h += el(
       'bm-bloom',
       {
@@ -559,70 +1055,31 @@ function watercolor(r) {
         '--d': `${drops.length * 3}s`,
         '--delay': `${i * 3 + 1}s`,
       },
-      `<img alt="" hidden data-splash="${(i * 2 + 1) % SPLASHES.length}">`
+      `<svg viewBox="${TRIMMED}">${splash(r, `bm-q${i}`, ...WASH_COLORS[(i * 2 + 1) % 8])}</svg>`
     );
   });
   // sprays of leaves and flowers in two corners, stirring about the corner
   // each grows from
   const ss = M * 0.78;
-  h += el(
-    'bm-spray',
-    { left: '0', top: '0', width: `${fx(ss)}px`, height: `${fx(ss)}px` },
-    '<canvas data-paint="spray0"></canvas>'
+  const size = { width: `${fx(ss)}px`, height: `${fx(ss)}px` };
+  /** One of them. */
+  const spray = (i) => `<svg viewBox="0 0 ${fx(ss)} ${fx(ss)}">${flowerSpray(r, `bm-y${i}`, ss)}</svg>`;
+  return (
+    h +
+    el('bm-spray', { left: '0', top: '0', ...size }, spray(0)) +
+    el('bm-spray', { right: '0', bottom: '0', ...size, '--at': '180deg', '--d': '8.5s' }, spray(1))
   );
-  h += el(
-    'bm-spray',
-    { right: '0', bottom: '0', width: `${fx(ss)}px`, height: `${fx(ss)}px`, '--at': '180deg', '--d': '8.5s' },
-    '<canvas data-paint="spray1"></canvas>'
-  );
-  return {
-    html: h,
-    // The pictures are painted once the HTML is in (they don't animate): each
-    // takes its canvas's place as it's ready, then come the win's splashes, so
-    // the win starts straight away.
-    paint(box) {
-      const dpr = window.devicePixelRatio || 1;
-      const places = [...box.querySelectorAll('canvas[data-paint]')];
-      const splashes = SPLASHES.every((_, i) => watercolorWinPics[i]) ? [] : SPLASHES;
-      // the drops of paint use the win's splashes, as soon as they're painted
-      const showDrops = () => {
-        for (const img of box.querySelectorAll('img[data-splash]')) {
-          const url = watercolorWinPics[img.dataset.splash];
-          if (url && img.hidden) Object.assign(img, { src: url, hidden: false });
-        }
-      };
-      showDrops();
-      return watercolorFill(
-        places,
-        `${W}x${H}@${dpr}`,
-        (paint) =>
-          (paint || splashes.length > 0) && {
-            sizes: paint ? places.map((c) => ({ w: c.clientWidth || 1, h: c.clientHeight || 1 })) : [],
-            washes: paint
-              ? washes.map(({ color }, k) => ({ color, bleed: WASH_COLORS[(k + 3) % WASH_COLORS.length] }))
-              : [],
-            splashes,
-            dpr,
-          },
-        (i, blob) => {
-          watercolorWinPics[i] ??= URL.createObjectURL(blob);
-          showDrops();
-        }
-      );
-    },
-  };
 }
 
 /** Win: splashes of paint bloom out across the paper, flicking drops as they go. */
 function watercolorWin(r, W, H) {
   const M = Math.min(W, H);
   let h = '';
-  const pics = watercolorWinPics;
-  if (!pics.length) return h;
   for (let i = 0; i < 9; i++) {
-    const s = M * between(r, 0.4, 0.75);
+    const s = M * between(r, 0.48, 0.85) * TRIM;
     const x = W * between(r, 0.05, 0.95);
     const y = H * between(r, 0.05, 0.95);
+    const paints = WASH_COLORS[(i * 3) % 8];
     h += el(
       'bm-splash',
       {
@@ -633,19 +1090,19 @@ function watercolorWin(r, W, H) {
         '--r': deg(r() * 360),
         '--t': `${fx(i * 0.18 + r() * 0.2)}s`,
       },
-      `<img src="${pics[i % pics.length]}" alt="">`
+      // (five are painted, and the rest are the same ones again, turned: they'd be slow to make)
+      `<svg viewBox="${TRIMMED}">${i < 5 ? `<g id="bm-z${i}">${splash(r, `bm-z${i}`, ...paints)}</g>` : `<use href="#bm-z${i - 5}"/>`}</svg>`
     );
     for (let k = 0; k < 4; k++) {
       const a = r() * Math.PI * 2;
-      const far = s * between(r, 0.45, 0.8);
+      const far = s * between(r, 0.48, 0.83);
       const d = M * between(r, 0.012, 0.03);
-      const c = PAINT[['rose', 'blue', 'peach', 'teal', 'lavender'][i % 5]];
       h += el('bm-drop', {
         left: `${fx(x - d / 2)}px`,
         top: `${fx(y - d / 2)}px`,
         width: `${fx(d)}px`,
         height: `${fx(d)}px`,
-        background: rgba(c, 0.55),
+        background: rgba(PAINT[paints[0]], 0.55),
         '--x': `${fx(Math.cos(a) * far)}px`,
         '--y': `${fx(Math.sin(a) * far)}px`,
         '--t': `${fx(i * 0.18 + 0.1 + r() * 0.2)}s`,
@@ -698,26 +1155,26 @@ const TILE_CORNER = (x, y, k) =>
     .join('') +
   `<circle r="2" style="fill:${COBALT.deep}"/></g>`;
 
-/** A peony seen from the front: rings of scalloped petals. */
+/** A peony seen from the front, `s` from its middle to its edge: rings of round petals, each ring's in the gaps of the last. */
 function peony(x, y, s) {
   let g = '';
-  for (const [k, fill] of [
-    [1, COBALT.pale],
-    [0.72, COBALT.light],
-    [0.45, COBALT.mid],
-  ]) {
+  for (const [i, [k, n, fill]] of [
+    [1, 9, COBALT.pale],
+    [0.74, 8, COBALT.light],
+    [0.47, 6, COBALT.mid],
+  ].entries()) {
     let d = '';
-    const n = 9;
-    for (let i = 0; i <= n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const a2 = ((i + 0.5) / n) * Math.PI * 2;
-      const px = x + Math.cos(a) * s * k;
-      const py = y + Math.sin(a) * s * k;
-      if (!i) d += `M${fx(px)} ${fx(py)}`;
-      else
-        d += `Q${fx(x + Math.cos(a2 - Math.PI / n) * s * k * 1.25)} ${fx(y + Math.sin(a2 - Math.PI / n) * s * k * 1.25)} ${fx(px)} ${fx(py)}`;
+    let creases = '';
+    /** A point `out` of the way to this ring's edge, `turn` petals round. */
+    const at = (turn, out) => {
+      const a = ((turn + i / 2) / n) * Math.PI * 2;
+      return `${fx(x + Math.cos(a) * s * k * out)} ${fx(y + Math.sin(a) * s * k * out)}`;
+    };
+    for (let p = 0; p < n; p++) {
+      d += `${p ? '' : `M${at(0, 0.84)}`}C${at(p - 0.06, 1.08)} ${at(p + 0.3, 1.1)} ${at(p + 0.5, 1)}C${at(p + 0.7, 1.1)} ${at(p + 1.06, 1.08)} ${at(p + 1, 0.84)}`;
+      creases += `M${at(p + 1, 0.84)}Q${at(p + 0.96, 0.72)} ${at(p + 1, 0.6)}`;
     }
-    g += `<path d="${d}Z" style="fill:${fill};${BRUSH};stroke-width:1.4"/>`;
+    g += `<path d="${d}Z" style="fill:${fill};${BRUSH};stroke-width:1.4"/><path d="${creases}" style="fill:none;${BRUSH};stroke-width:1"/>`;
   }
   return g + `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * 0.15)}" style="fill:${COBALT.deep}"/>`;
 }
@@ -751,13 +1208,13 @@ function vine(r, x0, H, M, dir) {
   for (let i = 1; i < pts.length - 1; i++) {
     const [x, y] = pts[i];
     const out = (i % 2 ? 1 : -1) * dir;
-    // a curling tendril
+    // a tendril, growing up out of the vine on the side away from the leaf and curling in on itself
     let sp = '';
     const tr = M * between(r, 0.025, 0.04);
-    for (let k = 0; k <= 24; k++) {
-      const a = (k / 24) * Math.PI * 2.4;
-      const rr = tr * (1 - k / 30);
-      sp += `${k ? 'L' : 'M'}${fx(x + out * (tr + Math.cos(a) * rr))} ${fx(y - tr * 0.6 + Math.sin(a) * rr)}`;
+    for (let k = 0; k <= 30; k++) {
+      const a = 0.9 + (k / 30) * Math.PI * 3;
+      const rr = tr * Math.pow(1 - k / 34, 1.3);
+      sp += `${k ? 'L' : 'M'}${fx(x - out * tr * (0.62 - Math.cos(a) * (rr / tr)))} ${fx(y - tr * 0.78 + Math.sin(a) * rr)}`;
     }
     g += `<path d="${sp}" style="fill:none;${BRUSH};stroke-width:1.2"/>`;
     g += porcelainLeaf(
@@ -773,15 +1230,65 @@ function vine(r, x0, H, M, dir) {
 
 /** A swallow in flight (wings in their own layer so they can beat). */
 const SWALLOW_BODY =
-  '<svg viewBox="-50 -30 100 60" class="bm-swbody">' +
+  '<svg viewBox="-50 -30 100 60">' +
   `<path d="M-30 2C-18-4 6-7 22-4 28-6 33-4 35-1 31 1 27 2 22 3 8 8-10 8-22 5L-46 14-36 5-48 0Z" style="fill:${COBALT.deep}"/>` +
   `<path d="M-12 5C0 8 12 6 20 3" style="fill:none;stroke:#f3f6fb;stroke-width:2;stroke-linecap:round"/>` +
   '</svg>';
 const SWALLOW_WINGS =
-  '<svg viewBox="-50 -30 100 60" class="bm-swwings">' +
+  '<svg viewBox="-50 -30 100 60">' +
   `<path d="M2-3C-4-14-14-24-30-28-18-18-12-8-8 0Z" style="fill:${COBALT.mid};stroke:${COBALT.deep};stroke-width:1.2"/>` +
   `<path d="M6-2C2-10-4-18-14-22-8-14-6-8-2 0Z" style="fill:${COBALT.deep}"/>` +
   '</svg>';
+
+/** The rim along the top, `W` px across: a band of blue, a row of scallops with curls, and a line. */
+function scallopedRim(W, M) {
+  const rimY = M * 0.035;
+  const sc = M * 0.08; // how wide a scallop is
+  let scallops = '';
+  for (let x = -sc / 2; x < W + sc; x += sc) {
+    scallops += `<path d="M${fx(x)} ${fx(rimY)}Q${fx(x + sc / 2)} ${fx(rimY + sc * 0.9)} ${fx(x + sc)} ${fx(rimY)}" style="fill:${COBALT.pale};${BRUSH};stroke-width:1.3"/>`;
+    scallops += `<path d="M${fx(x + sc * 0.5)} ${fx(rimY + sc * 0.5)}c${fx(-sc * 0.12)} 0 ${fx(-sc * 0.14)} ${fx(-sc * 0.18)} 0 ${fx(-sc * 0.2)}" style="fill:none;${BRUSH};stroke-width:1.2"/>`;
+  }
+  return (
+    `<rect width="${fx(W)}" height="${fx(rimY)}" style="fill:${COBALT.mid}"/>` +
+    scallops +
+    `<path d="M0 ${fx(rimY + sc * 0.95)}H${fx(W)}" style="${BRUSH};stroke-width:1"/>`
+  );
+}
+
+/** The middle of a plate, its rim R from (cx, cy): rings, a band of petals, and a flower in the centre (this solid: 0 to 1). */
+function plateMiddle(cx, cy, R, solid) {
+  let plate = `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R)}" style="fill:none;stroke:${COBALT.light};stroke-width:2"/>`;
+  plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.93)}" style="fill:none;stroke:${COBALT.light};stroke-width:1"/>`;
+  const n = 24;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2;
+    const x = cx + Math.cos(a) * R * 0.82;
+    const y = cy + Math.sin(a) * R * 0.82;
+    plate += `<path d="M0 -${fx(R * 0.09)}C${fx(R * 0.05)} -${fx(R * 0.04)} ${fx(R * 0.05)} ${fx(R * 0.04)} 0 ${fx(R * 0.09)} -${fx(R * 0.05)} ${fx(R * 0.04)} -${fx(R * 0.05)} -${fx(R * 0.04)} 0 -${fx(R * 0.09)}Z" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx((a * 180) / Math.PI + 90)})" style="fill:${COBALT.pale};stroke:${COBALT.light};stroke-width:1"/>`;
+  }
+  plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.7)}" style="fill:none;stroke:${COBALT.light};stroke-width:1.2"/>`;
+  return `${plate}<g style="opacity:${solid}">${peony(cx, cy, R * 0.32)}</g>`;
+}
+
+/** A wall of tiles from `top` down to `H`: `n` across `W` px, each with a motif, and a flourish where four meet. */
+function tileWall(W, H, top, n) {
+  const T = W / n;
+  const rows = Math.ceil((H - top) / T - 0.01);
+  let tiles = `<rect x="0" y="${fx(top)}" width="${fx(W)}" height="${fx(H - top)}" style="fill:#f8fafd"/>`;
+  let grout = '';
+  let corners = '';
+  for (let row = 0; row < rows; row++) {
+    const y = top + row * T;
+    grout += `M0 ${fx(y)}H${fx(W)}`;
+    for (let c = 0; c < n; c++)
+      tiles += `<g transform="translate(${fx((c + 0.2) * T)} ${fx(y + T * 0.2)}) scale(${fx((T * 0.6) / 100)})">${TILE_MOTIFS[(c + row * 2) % TILE_MOTIFS.length]}</g>`;
+  }
+  for (let c = 0; c <= n; c++) grout += `M${fx(c * T)} ${fx(top)}V${fx(H)}`;
+  for (let c = 0; c <= n; c++)
+    for (let row = 0; row < rows; row++) corners += TILE_CORNER(c * T, top + row * T, T / 90);
+  return `${tiles}<path d="${grout}" style="stroke:#aebbd3;stroke-width:1.5"/>${corners}`;
+}
 
 /**
  * Porcelain: a blue-and-white plate: a scalloped rim, a faint centre medallion,
@@ -791,57 +1298,21 @@ function porcelain(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const M = Math.min(W, H);
-  let art = '';
-  // the rim at the top: lines and a row of scallops with curls
-  const rimY = M * 0.035;
-  const sc = M * 0.08;
-  let scallops = '';
-  for (let x = -sc / 2; x < W + sc; x += sc) {
-    scallops += `<path d="M${fx(x)} ${fx(rimY)}Q${fx(x + sc / 2)} ${fx(rimY + sc * 0.9)} ${fx(x + sc)} ${fx(rimY)}" style="fill:${COBALT.pale};${BRUSH};stroke-width:1.3"/>`;
-    scallops += `<path d="M${fx(x + sc * 0.5)} ${fx(rimY + sc * 0.5)}c${fx(-sc * 0.12)} 0 ${fx(-sc * 0.14)} ${fx(-sc * 0.18)} 0 ${fx(-sc * 0.2)}" style="fill:none;${BRUSH};stroke-width:1.2"/>`;
-  }
-  art +=
-    `<rect width="${fx(W)}" height="${fx(rimY)}" style="fill:${COBALT.mid}"/>` +
-    scallops +
-    `<path d="M0 ${fx(rimY + sc * 0.95)}H${fx(W)}" style="${BRUSH};stroke-width:1"/>`;
-  // the middle of a plate, faint (it sits behind the crossword): rings, a band of
-  // petals and a flower in the centre
-  {
-    const cx = W / 2;
-    const cy = H * 0.42;
-    const R = Math.min(W * 0.46, H * 0.36);
-    let plate = `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R)}" style="fill:none;stroke:${COBALT.light};stroke-width:2"/>`;
-    plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.93)}" style="fill:none;stroke:${COBALT.light};stroke-width:1"/>`;
-    const n = 24;
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * Math.PI * 2;
-      const x = cx + Math.cos(a) * R * 0.82;
-      const y = cy + Math.sin(a) * R * 0.82;
-      plate += `<path d="M0 -${fx(R * 0.09)}C${fx(R * 0.05)} -${fx(R * 0.04)} ${fx(R * 0.05)} ${fx(R * 0.04)} 0 ${fx(R * 0.09)} -${fx(R * 0.05)} ${fx(R * 0.04)} -${fx(R * 0.05)} -${fx(R * 0.04)} 0 -${fx(R * 0.09)}Z" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx((a * 180) / Math.PI + 90)})" style="fill:${COBALT.pale};stroke:${COBALT.light};stroke-width:1"/>`;
-    }
-    plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.7)}" style="fill:none;stroke:${COBALT.light};stroke-width:1.2"/>`;
-    plate += `<g style="opacity:.55">${peony(cx, cy, R * 0.32)}</g>`;
-    art += `<g style="opacity:.6">${plate}</g>`;
-  }
-  // vines climbing both sides
-  art += vine(r, M * 0.1, H, M, 1) + vine(r, W - M * 0.1, H, M, -1);
-  // a band of tiles along the bottom
+  // how many tiles go across the bottom, and how far down they start (a row and a bit)
   const n = Math.max(3, Math.round(W / (M * 0.24)));
-  const T = W / n;
-  const top = H - T * 1.25;
-  let tiles = `<rect x="0" y="${fx(top)}" width="${fx(W)}" height="${fx(H - top)}" style="fill:#f8fafd"/>`;
-  for (let row = 0; row < 2; row++)
-    for (let c = 0; c < n; c++) {
-      const x = c * T;
-      const y = top + row * T;
-      tiles += `<g transform="translate(${fx(x + T * 0.2)} ${fx(y + T * 0.2)}) scale(${fx((T * 0.6) / 100)})">${TILE_MOTIFS[(c + row * 2) % TILE_MOTIFS.length]}</g>`;
-    }
-  let grout = `M0 ${fx(top)}H${fx(W)}M0 ${fx(top + T)}H${fx(W)}`;
-  for (let c = 0; c <= n; c++) grout += `M${fx(c * T)} ${fx(top)}V${fx(H)}`;
-  tiles += `<path d="${grout}" style="stroke:#aebbd3;stroke-width:1.5"/>`;
-  for (let c = 0; c <= n; c++)
-    for (let row = 0; row < 2; row++) tiles += TILE_CORNER(c * T, top + row * T, T / 90);
-  art += tiles + `<path d="M0 ${fx(top - 4)}H${fx(W)}" style="${BRUSH};stroke-width:2"/>`;
+  const top = H - (W / n) * 1.25;
+  // the plate fits between the rim and the tiles
+  const under = M * 0.111;
+  const R = Math.min(W * 0.46, H * 0.36, (top - under) * 0.48);
+  const art =
+    scallopedRim(W, M) +
+    // the plate, faint: it sits behind the crossword
+    `<g style="opacity:.6">${plateMiddle(W / 2, Math.min(H * 0.42, (under + top) / 2), R, 0.55)}</g>` +
+    // vines climbing both sides
+    vine(r, M * 0.1, H, M, 1) +
+    vine(r, W - M * 0.1, H, M, -1) +
+    tileWall(W, H, top, n) +
+    `<path d="M0 ${fx(top - 4)}H${fx(W)}" style="${BRUSH};stroke-width:2"/>`;
   let h =
     el('bg-glow', { background: 'radial-gradient(ellipse at 50% 40%, #fdfeff, #eef2f8 60%, #e2e8f2)' }) +
     screen(art);
@@ -877,6 +1348,16 @@ function porcelain(r) {
   return h;
 }
 
+// The great flower's petals, in rings from the back to the front: [how many, how long, colour].
+const GREAT_RINGS = [
+  [12, 1, COBALT.pale],
+  [12, 0.72, COBALT.light],
+  [8, 0.45, COBALT.mid],
+];
+/** One of its petals, in a 44 x 100 box, its foot at the bottom. */
+const greatPetal = (fill) =>
+  `<path d="M22 100C6 80 0 50 4 26 8 10 16 2 22 0 28 2 36 10 40 26 44 50 38 80 22 100Z" style="fill:${fill};${BRUSH};stroke-width:1.6;vector-effect:non-scaling-stroke"/><path d="M22 96V12M22 70 12 40M22 70 32 40" style="fill:none;${BRUSH};stroke-width:1;vector-effect:non-scaling-stroke"/>`;
+
 /** Win: a great blue flower unfurls petal by petal, blossoms open round the edges and swallows burst out. */
 function porcelainWin(r, W, H) {
   const M = Math.min(W, H);
@@ -884,11 +1365,7 @@ function porcelainWin(r, W, H) {
   const cy = H * 0.46;
   const big = Math.max(W, H) * 0.42;
   let h = '';
-  for (const [ring, n, len, fill, t0] of [
-    [0, 12, 1, COBALT.pale, 0.05],
-    [1, 12, 0.72, COBALT.light, 0.35],
-    [2, 8, 0.45, COBALT.mid, 0.65],
-  ]) {
+  for (const [ring, [n, len, fill]] of GREAT_RINGS.entries()) {
     for (let k = 0; k < n; k++) {
       const a = (k / n) * 360 + (ring % 2 ? 180 / n : 0);
       const L = big * len;
@@ -900,9 +1377,9 @@ function porcelainWin(r, W, H) {
           width: `${fx(L * 0.44)}px`,
           height: `${fx(L)}px`,
           '--a': `${fx(a)}deg`,
-          '--t': `${fx(t0 + k * 0.03)}s`,
+          '--t': `${fx(0.05 + ring * 0.3 + k * 0.03)}s`,
         },
-        `<svg viewBox="0 0 44 100" preserveAspectRatio="none"><path d="M22 100C6 80 0 50 4 26 8 10 16 2 22 0 28 2 36 10 40 26 44 50 38 80 22 100Z" style="fill:${fill};${BRUSH};stroke-width:1.6;vector-effect:non-scaling-stroke"/><path d="M22 96V12M22 70 12 40M22 70 32 40" style="fill:none;${BRUSH};stroke-width:1;vector-effect:non-scaling-stroke"/></svg>`
+        `<svg viewBox="0 0 44 100" preserveAspectRatio="none">${greatPetal(fill)}</svg>`
       );
     }
   }
@@ -917,8 +1394,18 @@ function porcelainWin(r, W, H) {
     },
     `<svg viewBox="-50 -50 100 100">${peony(0, 0, 44)}</svg>`
   );
-  // blossoms opening round the edges
-  edgeSpots(r, W, H, 8, M * 0.16).forEach((s, i) => {
+  // blossoms opening all round the edges
+  const inset = M * 0.12;
+  const [across, down] = [W - inset * 2, H - inset * 2];
+  const begin = r();
+  for (let i = 0; i < 8; i++) {
+    // so far along the four sides, one after another from the top left
+    let far = ((i + begin + between(r, -0.2, 0.2) + 8) % 8) * ((across + down) / 4);
+    const s = { x: inset, y: inset };
+    if (far < across) s.x += far;
+    else if ((far -= across) < down) Object.assign(s, { x: W - inset, y: inset + far });
+    else if ((far -= down) < across) Object.assign(s, { x: W - inset - far, y: H - inset });
+    else s.y = H - inset - (far - across);
     const size = M * between(r, 0.12, 0.17);
     h += el(
       'bm-bud',
@@ -931,7 +1418,7 @@ function porcelainWin(r, W, H) {
       },
       `<svg viewBox="-50 -50 100 100">${peony(0, 0, 44)}</svg>`
     );
-  });
+  }
   // swallows bursting out from the middle
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + r() * 0.4;
@@ -960,60 +1447,145 @@ function porcelainWin(r, W, H) {
 // Seaside
 // ======================================================================
 
-/** A scallop shell (fan with ribs), 100-unit box, hinge at the bottom. */
-const SCALLOP =
-  '<path d="M50 92 14 52C10 30 28 10 50 8 72 10 90 30 86 52Z" style="fill:#f6cdb6;stroke:#d99a7d;stroke-width:2;stroke-linejoin:round"/>' +
-  '<path d="M50 92 26 20M50 92 38 12M50 92V9M50 92 62 12M50 92 74 20M50 92 16 38M50 92 84 38" style="stroke:#e0a68a;stroke-width:2"/>' +
-  '<path d="M40 92H60L56 84H44Z" style="fill:#e8b39a;stroke:#d99a7d;stroke-width:2"/>';
-/** A spiral (whelk) shell. */
-const WHELK =
-  '<path d="M12 70C10 46 30 22 58 16 80 12 92 26 86 40 80 52 62 54 52 64 44 72 40 86 26 88 16 88 12 80 12 70Z" style="fill:#f3e3c8;stroke:#c9a57a;stroke-width:2"/>' +
-  '<path d="M58 16C52 28 60 38 70 34 78 30 76 22 70 22M30 44C40 46 46 56 42 66M20 60C30 62 34 72 30 80" style="fill:none;stroke:#c9a57a;stroke-width:2;stroke-linecap:round"/>' +
-  '<path d="M30 30C44 32 56 38 66 46" style="fill:none;stroke:#e2c49b;stroke-width:5;stroke-linecap:round"/>';
-/** A sand dollar. */
-const SAND_DOLLAR =
-  '<circle cx="50" cy="50" r="40" style="fill:#ece3d2;stroke:#cdbf9f;stroke-width:2"/>' +
-  [0, 72, 144, 216, 288]
-    .map(
-      (a) =>
-        `<path d="M50 50C46 40 46 28 50 20 54 28 54 40 50 50Z" transform="rotate(${a} 50 50)" style="fill:#d9ccb0"/>`
-    )
-    .join('') +
-  '<circle cx="50" cy="50" r="3" style="fill:#c4b48f"/>';
-/** A starfish. */
+// What lies on the sand, each in a 100 x 100 box: its outline (d), used for its shadow too, and its picture (art).
+
+/** A scallop shell: a fan of ribs with a wavy edge, its hinge at the bottom. */
+const SCALLOP = (() => {
+  const n = 9; // ribs
+  /** A point on the fan: t (0 to 1) of the way across it, k of the way out to its edge. */
+  const at = (t, k) => {
+    const a = (t - 0.5) * 2.3;
+    const out = (70 - 14 * Math.pow(Math.abs(t - 0.5) * 2, 2)) * k;
+    return `${fx(50 + Math.sin(a) * out)} ${fx(80 - Math.cos(a) * out)}`;
+  };
+  let d = `M50 88L${at(0, 0.95)}`;
+  let ribs = '';
+  for (let i = 0; i < n; i++) {
+    d += `Q${at((i + 0.5) / n, 1.16)} ${at((i + 1) / n, i === n - 1 ? 0.95 : 1)}`;
+    if (i) ribs += `M50 86L${at(i / n, 0.98)}`;
+  }
+  d += 'Z';
+  /** A band where it stopped growing for a while, k of the way out. */
+  const growth = (k) => 'M' + Array.from({ length: 17 }, (_, i) => at(0.04 + (i / 16) * 0.92, k)).join('L');
+  return {
+    d,
+    art:
+      `<path d="M36 90 40 78H60L64 90Q50 95 36 90Z" style="fill:#e8b39a;stroke:#d08f70;stroke-width:2;stroke-linejoin:round"/>` +
+      `<path d="${d}" style="fill:#f8d3bd;stroke:#d08f70;stroke-width:2;stroke-linejoin:round"/>` +
+      `<path d="${growth(0.52)}${growth(0.78)}" style="fill:none;stroke:#f0b394;stroke-width:6;stroke-opacity:.55;stroke-linejoin:round"/>` +
+      `<path d="${ribs}" style="stroke:#dfa084;stroke-width:1.8;stroke-linecap:round"/>`,
+  };
+})();
+/** A whelk: turns getting smaller up to a point, and the opening its owner lived in. */
+const WHELK = (() => {
+  const body =
+    'M23 55C22 41 36 34 51 35 67 36 79 45 78 59 77 74 62 82 57 95 53 98 47 97 45 93 44 82 25 74 23 55Z';
+  const line = 'stroke:#c29a6c;stroke-width:2;stroke-linejoin:round';
+  /** One turn of the spire: its middle, and half its width and height. */
+  const turn = (y, w, h) =>
+    `M${50 - w} ${y + 1}C${50 - w} ${y - h} ${50 - w * 0.4} ${y - h * 1.2} ${50 + w * 0.1} ${y - h}C${50 + w * 0.8} ${y - h * 0.8} ${50 + w} ${y - 2} ${50 + w} ${y + 2}C${50 + w * 0.8} ${y + h * 1.3} ${50 - w * 0.8} ${y + h * 1.2} ${50 - w} ${y + 1}Z`;
+  // each part and the stripes on it, from the tip down
+  const parts = [
+    [turn(9, 5, 5), ''],
+    [turn(17, 11, 7), 'M42.6 17Q50 21.6 57.6 18.6'],
+    [turn(28, 18, 9), 'M36 28Q49 35.4 64.4 30.4'],
+    [body, 'M28.6 48Q37 55.6 48 57M27.6 62Q37 70 46 71'],
+  ];
+  return {
+    d: parts.map(([d]) => d).join(''),
+    art:
+      parts
+        .map(
+          ([d, stripes]) =>
+            `<path d="${d}" style="fill:#f6e8cf"/><path d="${stripes}" style="fill:none;stroke:#dfb685;stroke-width:4.5;stroke-linecap:round"/><path d="${d}" style="fill:none;${line}"/>`
+        )
+        .join('') +
+      `<path d="M53 54C61 46 73 49 72 59 71 71 59 78 54 90 48 80 45 64 53 54Z" style="fill:#e9b493;${line}"/>` +
+      '<path d="M57 57C62 52 68 54 67 61 66 68 60 72 56 79 53 71 52 63 57 57Z" style="fill:#c98766"/>',
+  };
+})();
+/** A sand dollar, with the flower of five petals on its back. */
+const SAND_DOLLAR = {
+  d: 'M50 10A40 40 0 1 1 50 90 40 40 0 1 1 50 10Z',
+  art:
+    '<circle cx="50" cy="50" r="40" style="fill:#f0e8d9;stroke:#cdbf9f;stroke-width:2"/><circle cx="50" cy="50" r="34" style="fill:none;stroke:#fbf6ec;stroke-width:3"/>' +
+    [0, 72, 144, 216, 288]
+      .map(
+        (a) =>
+          `<g transform="rotate(${a} 50 50)"><path d="M50 47C44 40 44 28 50 20 56 28 56 40 50 47Z" style="fill:#ddd0b5;stroke:#c4b48f;stroke-width:1.2"/><path d="M50 72V79" style="stroke:#c4b48f;stroke-width:3.4;stroke-linecap:round"/></g>`
+      )
+      .join('') +
+    '<circle cx="50" cy="50" r="2.6" style="fill:#b9a77f"/>',
+};
+/** A starfish: five round-ended arms, none quite straight, with rows of bumps. */
 const STARFISH = (() => {
   let d = '';
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? 17 : 44;
-    d += `${i ? 'L' : 'M'}${fx(50 + Math.cos(a) * rr)} ${fx(52 + Math.sin(a) * rr)}`;
-  }
-  let dots = '';
+  let bumps = '';
+  const bend = [3, -6, 5, -3, 6];
+  /** A point at `turn` arms round, `out` from the middle. */
+  const at = (turn, out, by = 0) => {
+    const a = -Math.PI / 2 + turn * Math.PI * 0.4 + (by * Math.PI) / 180;
+    return [fx(50 + Math.cos(a) * out), fx(52 + Math.sin(a) * out)];
+  };
   for (let k = 0; k < 5; k++) {
-    const a = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
-    for (const t of [14, 22, 30])
-      dots += `<circle cx="${fx(50 + Math.cos(a) * t)}" cy="${fx(52 + Math.sin(a) * t)}" r="2" style="fill:#f9c48d"/>`;
+    d += `${k ? 'L' : 'M'}${at(k - 0.5, 15).join(' ')}Q${at(k - 0.22, 19, bend[k] * 0.4).join(' ')} ${at(k - 0.014, 40, bend[k]).join(' ')}L${at(k + 0.014, 40, bend[k]).join(' ')}Q${at(k + 0.22, 19, bend[k] * 0.4).join(' ')} ${at(k + 0.5, 15).join(' ')}`;
+    for (const [i, out] of [9, 17, 25, 33, 40].entries()) {
+      const [x, y] = at(k, out, (bend[k] * out) / 40);
+      bumps += `<circle cx="${x}" cy="${y}" r="${fx(2.6 - i * 0.28)}"/>`;
+    }
   }
-  return `<path d="${d}Z" style="fill:#ef8d5a;stroke:#d26c3c;stroke-width:3;stroke-linejoin:round"/>${dots}`;
+  d += 'Z';
+  return {
+    d,
+    art:
+      `<path d="${d}" style="fill:#cf6a3a;stroke:#cf6a3a;stroke-width:11;stroke-linejoin:round"/>` +
+      `<path d="${d}" style="fill:#f0915d;stroke:#f0915d;stroke-width:7;stroke-linejoin:round"/>` +
+      `<g style="fill:#fbcb98">${bumps}<circle cx="50" cy="52" r="3"/></g>`,
+  };
 })();
-/** A pebble in colour c (in a 100x100 box), with a shine. */
-const PEBBLE = (c) =>
-  `<ellipse cx="50" cy="52" rx="34" ry="24" style="fill:${c}"/><ellipse cx="44" cy="44" rx="16" ry="8" style="fill:#fff;fill-opacity:.25"/>`;
+/** A pebble in colour c, with a shine. */
+const PEBBLE = (c) => ({
+  d: 'M16 54C15 40 32 28 52 28 72 28 85 40 84 52 83 68 66 77 48 76 30 75 17 67 16 54Z',
+  art: `<path d="M16 54C15 40 32 28 52 28 72 28 85 40 84 52 83 68 66 77 48 76 30 75 17 67 16 54Z" style="fill:${c}"/><path d="M27 46C32 38 44 34 56 35 60 36 60 41 55 42 46 43 39 45 34 50 29 54 24 51 27 46Z" style="fill:#fff;fill-opacity:.32"/>`,
+});
+
+/** One of these lying on the sand: its middle at (x, y), `size` px across, turned, with its shadow down and to the right. */
+function lying({ d, art }, x, y, size, turn) {
+  /** The same turn and size at a place a little way off. */
+  const at = (by) =>
+    `translate(${fx(x + by)} ${fx(y + by)}) rotate(${fx(turn)}) scale(${+(size / 100).toFixed(4)}) translate(-50 -50)`;
+  return (
+    `<path d="${d}" transform="${at(size * 0.045)}" style="opacity:.22;fill:#8a6a3c;stroke:#8a6a3c;stroke-width:4;stroke-linejoin:round"/>` +
+    `<g transform="${at(0)}">${art}</g>`
+  );
+}
 
 /** A gull from above, gliding, with its shadow on the sand below. */
-const GULL =
-  '<svg viewBox="-60 -40 120 80">' +
-  // its shadow, always down and to the right on the sand whichever way it flies (--shx, --shy)
-  '<g style="fill:#8a6a3c;fill-opacity:.16;transform:translate(var(--shx), var(--shy))"><path d="M-56-6C-34-14-14-12-4-4 4-12 24-16 56-8 30-2 12 4 0 10-12 4-30-2-56-6Z"/></g>' +
-  '<path d="M-56-6C-34-14-14-12-4-4 4-12 24-16 56-8 30-2 12 4 0 10-12 4-30-2-56-6Z" style="fill:#d9dee6"/>' +
-  '<path d="M-56-6C-50-9-44-10-38-10-42-6-46-4-50-3ZM56-8C50-11 44-12 38-12 42-8 46-6 50-5Z" style="fill:#3b3f48"/>' +
-  '<ellipse cx="0" cy="0" rx="6" ry="18" style="fill:#fbfbfd"/><circle cx="0" cy="-16" r="4.5" style="fill:#fbfbfd"/>' +
-  '<path d="M0-20 0-25" style="stroke:#f2b33d;stroke-width:2;stroke-linecap:round"/>' +
-  '<path d="M-3 16 0 24 3 16Z" style="fill:#e3e6ec"/>' +
-  '</svg>';
+const GULL = (() => {
+  const wing = 'M0-9C8-12 16-17 25-16 37-15 49-9 58 1 48-2 38-3 28-1 18 1 10 5 4 9L0 9Z';
+  const body =
+    'M0-24C4-24 5.4-21 5.2-18 6.6-13 7.4-6 6.6 1 6 8 4.4 12 3.4 15L6.6 25Q0 28-6.6 25L-3.4 15C-4.4 12-6 8-6.6 1-7.4-6-6.6-13-5.2-18-5.4-21-4-24 0-24Z';
+  /** Both wings. */
+  const both = (inner) => `${inner}<g transform="scale(-1 1)">${inner}</g>`;
+  return (
+    '<svg viewBox="-60 -40 120 80">' +
+    // its shadow, always down and to the right on the sand whichever way it flies (--shx, --shy)
+    `<g style="opacity:.16;fill:#8a6a3c;transform:translate(var(--shx), var(--shy))">${both(`<path d="${wing}"/>`)}<path d="${body}"/></g>` +
+    both(
+      `<path d="${wing}" style="fill:#c9d1dc"/>` +
+        '<path d="M58 1C49-7 45-11 39-13.4 41-9 41.6-5 41-2.6 47-2.6 53-1.2 58 1Z" style="fill:#3b3f48"/><circle cx="51" cy="-3.6" r="1.3" style="fill:#fff"/>' +
+        // the white edge at the back of the wing
+        '<path d="M41-1.8C36-2.2 32-1.6 28-.4 19 2 11 6 4 9.4" style="fill:none;stroke:#fff;stroke-width:2.6"/>'
+    ) +
+    `<path d="${body}" style="fill:#fdfdff"/>` +
+    '<path d="M-5.6-9C-3-13 3-13 5.6-9 7-3 6 6 3 11 1 13-1 13-3 11-6 6-7-3-5.6-9Z" style="fill:#c9d1dc"/>' +
+    '<path d="M-1.6-23.4 0-30 1.6-23.4Z" style="fill:#f2b33d"/><path d="M-3.4-20.4h.1M3.4-20.4h.1" style="stroke:#3b3f48;stroke-width:1.7;stroke-linecap:round"/>' +
+    '</svg>'
+  );
+})();
 
-/** The edge of the sea: water with a lacy band of foam along its top (w x hh). */
-function seaEdge(r, w, hh, id) {
+/** The edge of the sea: water with a lacy band of foam along its top (w x hh). It can't be seen through from `deep` of the way down. */
+function seaEdge(r, w, hh, id, deep = 1) {
   let foam = `M0 ${fx(hh * 0.12)}`;
   const n = Math.ceil(w / 22);
   for (let i = 0; i <= n; i++) {
@@ -1026,7 +1598,7 @@ function seaEdge(r, w, hh, id) {
   }
   return (
     `<svg width="100%" height="100%" viewBox="0 0 ${fx(w)} ${fx(hh)}" preserveAspectRatio="none">` +
-    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeef0" stop-opacity=".55"/><stop offset=".25" stop-color="#6fcfd2" stop-opacity=".8"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeef0" stop-opacity=".55"/><stop offset="${fx(deep * 25)}%" stop-color="#6fcfd2" stop-opacity=".8"/><stop offset="${fx(deep * 100)}%" stop-color="${deep < 1 ? '#4bb6c4' : '#2a9bb5'}"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
     `<path d="${foam}V${fx(hh)}H0Z" style="fill:url(#${id})"/>` +
     `<path d="${foam}" style="fill:none;stroke:#fff;stroke-opacity:.95;stroke-width:5;stroke-linecap:round"/>` +
     `<path d="${foam}" transform="translate(0 9)" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2;stroke-dasharray:14 9"/>` +
@@ -1035,70 +1607,32 @@ function seaEdge(r, w, hh, id) {
   );
 }
 
-/**
- * Seaside: rippled dry sand, wet sand and the sea with two waves taking turns
- * to wash in, shells and a gull's footprints.
- */
-function seaside(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
-  const shore = H * 0.8; // where the waves reach, about
-  let art = `<defs><pattern id="bm-grain" width="64" height="64" patternUnits="userSpaceOnUse">`;
-  for (let i = 0; i < 38; i++) {
-    art += `<circle cx="${fx(r() * 64)}" cy="${fx(r() * 64)}" r="${fx(between(r, 0.5, 1.2))}" style="fill:${pick(r, ['#d8b98a', '#c9a676', '#fff6e2', '#b99868'])};fill-opacity:.7"/>`;
-  }
-  art += '</pattern></defs>';
-  art += `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-grain)"/>`;
-  // ripples the wind left in the dry sand
-  for (let i = 0; i < 9; i++) {
-    const y = H * between(r, 0.03, 0.7);
+/** Dry sand with grains in it and ripples left by the wind (`ripples`: how far down each is, in px). */
+function drySand(r, W, H, ripples) {
+  const T = 180; // the grains repeat every so many px
+  let grains = '';
+  for (const c of ['#d8b98a', '#c9a676', '#fff6e2', '#b99868'])
+    for (const size of [1.2, 2]) {
+      let d = '';
+      for (let i = 0; i < 38; i++) d += `M${fx(r() * T)} ${fx(r() * T)}h.1`;
+      grains += `<path d="${d}" style="stroke:${c};stroke-width:${size};stroke-opacity:.7;stroke-linecap:round"/>`;
+    }
+  let art =
+    `<defs><pattern id="bm-grain" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${grains}</pattern></defs>` +
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-grain)"/>`;
+  for (const y of ripples) {
     let d = `M${fx(-20)} ${fx(y)}`;
     for (let x = 0; x <= W + 40; x += 40)
       d += `Q${fx(x + 10)} ${fx(y + between(r, -8, 8))} ${fx(x + 20)} ${fx(y + between(r, -3, 3))}`;
     art += `<path d="${d}" style="fill:none;stroke:#fff7e6;stroke-opacity:.6;stroke-width:${fx(between(r, 1.5, 3))};stroke-linecap:round"/>`;
     art += `<path d="${d}" transform="translate(0 4)" style="fill:none;stroke:#cfae7c;stroke-opacity:.25;stroke-width:1.5"/>`;
   }
-  // the wet sand the waves wash over, darker and glossy, then the sea
-  art +=
-    `<defs><linearGradient id="bm-wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf9f" stop-opacity="0"/><stop offset=".25" stop-color="#dcbc86"/><stop offset="1" stop-color="#c9a56c"/></linearGradient></defs>` +
-    `<rect y="${fx(shore - H * 0.1)}" width="${fx(W)}" height="${fx(H * 0.3)}" style="fill:url(#bm-wet)"/>`;
-  // shells, starfish and pebbles, around the edges
-  const things = [
-    SCALLOP,
-    WHELK,
-    SAND_DOLLAR,
-    STARFISH,
-    SCALLOP,
-    PEBBLE('#b9b2a6'),
-    PEBBLE('#9c968c'),
-    WHELK,
-    STARFISH,
-    PEBBLE('#c8bfae'),
-  ];
-  edgeSpots(r, W, shore - H * 0.04, things.length, M * 0.16).forEach((sp, i) => {
-    const k = (M * between(r, 0.11, 0.15)) / 100;
-    art += `<g transform="translate(${fx(sp.x)} ${fx(sp.y)}) rotate(${fx(between(r, -40, 40))}) scale(${fx(k)}) translate(-50 -50)">${things[i]}</g>`;
-  });
-  // a gull walked along the shore
-  {
-    let tracks = '';
-    let x = -10;
-    let y = shore - H * between(r, 0.08, 0.14);
-    const a = between(r, -0.25, -0.05);
-    for (let k = 0; x < W + 10; k++) {
-      x += M * 0.035;
-      y += Math.sin(a) * M * 0.035;
-      const side = k % 2 ? 1 : -1;
-      const px = x;
-      const py = y + side * M * 0.012;
-      tracks += `<path d="M${fx(px)} ${fx(py)}l${fx(M * 0.016)} 0M${fx(px)} ${fx(py)}l${fx(M * 0.012)} ${fx(-M * 0.009)}M${fx(px)} ${fx(py)}l${fx(M * 0.012)} ${fx(M * 0.009)}" />`;
-    }
-    art += `<g style="stroke:#a88a5c;stroke-opacity:.45;stroke-width:1.6;stroke-linecap:round;fill:none">${tracks}</g>`;
-  }
-  let h = el('bg-glow', { background: 'linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa)' }) + screen(art);
-  // the sea, and two waves taking turns to wash in
-  h += el('bm-deep', { top: `${fx(shore + H * 0.07)}px` }, seaEdge(r, W, H * 0.25, 'bm-sea0'));
+  return art;
+}
+
+/** The sea across the bottom, `W` px wide, and two waves taking turns to wash up to `shore` px down. H sets how far they go. */
+function washingWaves(r, W, H, shore) {
+  let h = el('bm-deep', { top: `${fx(shore + H * 0.07)}px` }, seaEdge(r, W, H * 0.25, 'bm-sea0'));
   for (let i = 0; i < 2; i++) {
     h += el(
       'bm-wave',
@@ -1113,6 +1647,71 @@ function seaside(r) {
       seaEdge(r, W, H * 0.3, `bm-sea${i + 1}`)
     );
   }
+  return h;
+}
+
+/** The sun catching the water: a white star of four points. */
+const SUN_GLINT =
+  '<svg viewBox="-10 -10 20 20"><path d="M0-10C1-2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z" style="fill:#fff"/></svg>';
+
+/** Sand the waves have wet, darker, from `y` px down. */
+const wetSand = (W, y, h) =>
+  `<defs><linearGradient id="bm-wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf9f" stop-opacity="0"/><stop offset=".25" stop-color="#dcbc86"/><stop offset="1" stop-color="#c9a56c"/></linearGradient></defs>` +
+  `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(h)}" style="fill:url(#bm-wet)"/>`;
+
+/** A gull's footprints, from (x, y) to the right edge W, climbing at angle a; none where `skip(x, y)` says so. M sets their size. */
+function gullTracks(x, y, W, a, M, skip = () => false) {
+  let tracks = '';
+  for (let k = 0; x < W + 10; k++) {
+    x += Math.cos(a) * M * 0.035;
+    y += Math.sin(a) * M * 0.035;
+    const side = k % 2 ? 1 : -1;
+    if (skip(x, y)) continue;
+    // three toes ahead and a short one behind
+    tracks += `<path d="M-.3 0H1.1M0 0 .85-.62M0 0 .85.62" transform="translate(${fx(x)} ${fx(y + side * M * 0.012)}) rotate(${fx((a * 180) / Math.PI + side * 6)}) scale(${fx(M * 0.016)})"/>`;
+  }
+  return `<g style="stroke:#a88a5c;stroke-opacity:.5;stroke-width:.11;stroke-linecap:round;fill:none">${tracks}</g>`;
+}
+
+/**
+ * Seaside: rippled dry sand, wet sand and the sea with two waves taking turns
+ * to wash in, shells and a gull's footprints.
+ */
+function seaside(r) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const M = Math.min(W, H);
+  const shore = H * 0.8; // where the waves reach, about
+  let art = drySand(
+    r,
+    W,
+    H,
+    Array.from({ length: 9 }, (_, i) => H * (0.03 + ((i + between(r, 0, 0.75)) / 9) * 0.68))
+  );
+  art += wetSand(W, shore - H * 0.1, H * 0.3);
+  // shells, starfish and pebbles, around the edges
+  const things = [
+    SCALLOP,
+    WHELK,
+    SAND_DOLLAR,
+    STARFISH,
+    SCALLOP,
+    PEBBLE('#b9b2a6'),
+    PEBBLE('#9c968c'),
+    WHELK,
+    STARFISH,
+    PEBBLE('#c8bfae'),
+  ];
+  const spots = edgeSpots(r, W, shore - H * 0.04, things.length, M * 0.16);
+  // a gull walked along the shore, round what lay there
+  art += gullTracks(-10, shore - H * between(r, 0.08, 0.14), W, between(r, -0.25, -0.05), M, (x, y) =>
+    spots.some((s) => Math.hypot(s.x - x, s.y - y) < M * 0.085)
+  );
+  spots.forEach((s, i) => {
+    art += lying(things[i], s.x, s.y, M * between(r, 0.12, 0.155), between(r, -40, 40));
+  });
+  let h = el('bg-glow', { background: 'linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa)' }) + screen(art);
+  h += washingWaves(r, W, H, shore);
   // the sun glinting on the water
   for (let i = 0; i < 7; i++) {
     const s = between(r, 1.6, 3.2);
@@ -1125,7 +1724,7 @@ function seaside(r) {
         height: `${fx(s)}vmin`,
         ...{ '--d': `${fx(between(r, 2, 4))}s`, '--delay': `${fx(-r() * 4)}s` },
       },
-      '<svg viewBox="-10 -10 20 20"><path d="M0-10C1-2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z" style="fill:#fff"/></svg>'
+      SUN_GLINT
     );
   }
   // gulls gliding over
@@ -1161,7 +1760,7 @@ function seaside(r) {
 
 /** Win: a big wave sweeps up over the whole screen, then draws back, leaving the sand sparkling. */
 function seasideWin(r, W, H) {
-  let h = el('bm-bigwave', {}, seaEdge(r, W, H * 1.3, 'bm-bigsea'));
+  let h = el('bm-bigwave', {}, seaEdge(r, W, H * 1.3, 'bm-sea3', 0.3));
   for (let i = 0; i < 26; i++) {
     const s = between(r, 1.6, 3.6);
     h += el(
@@ -1173,7 +1772,7 @@ function seasideWin(r, W, H) {
         height: `${fx(s)}vmin`,
         '--t': `${fx(1.9 + r() * 1.4)}s`,
       },
-      '<svg viewBox="-10 -10 20 20"><path d="M0-10C1-2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z" style="fill:#fff"/></svg>'
+      SUN_GLINT
     );
   }
   return h;
@@ -1420,41 +2019,67 @@ function boltPath(r, x, len) {
 // Lavender
 // ======================================================================
 
-const LAV = { deep: '#5b3d9a', mid: '#7d5fc2', light: '#a487de', pale: '#c8b5ee', stem: '#8f9585' };
+const LAV = { deep: '#5b3d9a', mid: '#7d5fc2', light: '#a487de', pale: '#c8b5ee', stem: '#7f9270' };
 
-/** Lavender stalks standing in a w x h box (their feet along the bottom): a thin stem, a spike of buds. */
-function lavenderStalks(r, w, h, n) {
-  let g = '';
-  for (let i = 0; i < n; i++) {
-    const x = r() * w;
-    const bh = h * between(r, 0.55, 1);
-    const lean = between(r, -h * 0.1, h * 0.1);
-    const tx = x + lean;
-    const ty = h - bh;
-    g += `<path d="M${fx(x)} ${fx(h)}Q${fx(x + lean * 0.3)} ${fx(h - bh * 0.5)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${LAV.stem};stroke-width:${fx(Math.max(1, w * 0.006))};stroke-linecap:round"/>`;
-    // the spike: little buds in pairs, smaller towards the tip
-    const spike = bh * between(r, 0.28, 0.38);
-    const buds = 9;
-    for (let k = 0; k < buds; k++) {
-      const t = k / (buds - 1);
-      const by = ty + t * spike;
-      const bx = tx - lean * 0.12 * t;
-      const s = (1.4 + t * 1.6) * (w / 180);
-      for (const side of [-1, 1]) {
-        g += `<ellipse cx="${fx(bx + side * s * 0.7)}" cy="${fx(by)}" rx="${fx(s * 0.75)}" ry="${fx(s * 1.15)}" transform="rotate(${fx(side * 25)} ${fx(bx + side * s * 0.7)} ${fx(by)})" style="fill:${pick(r, [LAV.mid, LAV.light, LAV.deep, LAV.mid])}"/>`;
-      }
-    }
+/** A stalk of lavender from its foot at (x, y), `tall` px high and leaning `lean` px over: a thin stem and a spike of buds, each `bud` px or so. */
+function lavenderStalk(r, x, y, tall, lean, bud) {
+  const [tx, ty] = [x + lean, y - tall];
+  let g = `<path d="M${fx(x)} ${fx(y)}Q${fx(x + lean * 0.3)} ${fx(y - tall * 0.5)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${LAV.stem};stroke-width:${fx(Math.max(1, bud * 0.6))};stroke-linecap:round"/>`;
+  // two narrow leaves low down
+  for (const side of [-1, 1]) {
+    const [lx, ly] = [x + lean * 0.12, y - tall * between(r, 0.1, 0.26)];
+    const long = tall * between(r, 0.16, 0.24);
+    g += `<path d="M${fx(lx)} ${fx(ly)}Q${fx(lx + side * long * 0.16)} ${fx(ly - long * 0.7)} ${fx(lx + side * long * 0.42)} ${fx(ly - long)}Q${fx(lx + side * long * 0.42)} ${fx(ly - long * 0.4)} ${fx(lx)} ${fx(ly)}Z" style="fill:#8fa37c"/>`;
   }
+  // the spike: little buds in pairs, smaller towards the tip
+  const spike = tall * between(r, 0.28, 0.38);
+  const buds = { [LAV.deep]: '', [LAV.mid]: '', [LAV.light]: '' }; // (the light ones in front)
+  const n = 9;
+  for (let k = 0; k < n; k++) {
+    const t = k / (n - 1);
+    // this far down the stem, on its curve, and which way it leans there
+    const u = (t * spike) / tall;
+    const bx = (1 - u) * (1 - u) * tx + 2 * u * (1 - u) * (x + lean * 0.3) + u * u * x;
+    const by = ty + t * spike;
+    const tilt = Math.atan((lean * (1.4 - 0.8 * u)) / tall);
+    const s = (0.88 + t) * bud;
+    for (const side of [-1, 1])
+      buds[pick(r, [LAV.mid, LAV.light, LAV.deep, LAV.mid])] += oval(
+        bx + Math.cos(tilt) * side * s * 0.7,
+        by + Math.sin(tilt) * side * s * 0.7,
+        s * 0.75,
+        s * 1.15,
+        (tilt * 180) / Math.PI + side * 25
+      );
+  }
+  buds[LAV.light] += oval(tx, ty - bud, bud * 0.5, bud * 0.9); // (and one at the tip)
+  for (const [color, d] of Object.entries(buds)) g += `<path d="${d}" style="fill:${color}"/>`;
+  return g;
+}
+
+/** n lavender stalks standing in a w x h box, their feet along the bottom, with buds `bud` px or so. */
+function lavenderStalks(r, w, h, n, bud = w * 0.009) {
+  let g = '';
+  // (one in each of n strips, so there are no gaps)
+  for (let i = 0; i < n; i++)
+    g += lavenderStalk(
+      r,
+      ((i + r()) / n) * w,
+      h,
+      h * between(r, 0.55, 1),
+      between(r, -h * 0.1, h * 0.1),
+      bud
+    );
   return g;
 }
 
 /** A bee (wings in their own layer, buzzing). */
 const BEE =
-  '<svg viewBox="-12 -9 24 18" class="bm-beebody">' +
+  '<svg viewBox="-12 -9 24 18">' +
   '<ellipse cx="1" cy="1" rx="7.5" ry="5" style="fill:#f2c23a"/>' +
-  '<path d="M-1-3.6C-2-1-2 2-1 5.6M3-3.2C2-1 2 2 3 5.2" style="fill:none;stroke:#3b2b18;stroke-width:1.8"/>' +
-  '<path d="M7.6 1 10.5 1.4" style="stroke:#3b2b18;stroke-width:1.2;stroke-linecap:round"/>' +
-  '<circle cx="-7" cy="0" r="3.4" style="fill:#3b2b18"/>' +
+  '<path d="M7.6.2 11.2 1.7 7.6 2.8Z" style="fill:#3b2b18"/>' +
+  '<path d="M-1.6-3.7C-2.8-1-2.8 3-1.6 5.7L.2 5.95C-1 3-1-1 .2-3.95ZM2.4-3.9C1.2-1 1.2 3 2.4 5.9L4.2 5.5C3 3 3-1 4.2-3.5ZM6-2.7C5-.5 5 2.5 6 4.7L7.2 3.8C6.6 2.3 6.6-.3 7.2-1.8Z" style="fill:#3b2b18"/>' +
+  '<circle cx="-7" cy="0" r="3.4" style="fill:#3b2b18"/><circle cx="-8.2" cy="-.6" r=".9" style="fill:#fff"/>' +
   '<path d="M-8.6-2.6-10.6-6M-6.6-3-7.4-6.6" style="stroke:#3b2b18;stroke-width:.8;stroke-linecap:round"/>' +
   '</svg>' +
   '<i class="bm-beewings"><svg viewBox="-12 -9 24 18"><ellipse cx="-1" cy="-5.5" rx="4.2" ry="3" style="fill:#e9f1ff;fill-opacity:.8;stroke:#9fb0c9;stroke-width:.5"/><ellipse cx="3" cy="-5" rx="3.4" ry="2.4" style="fill:#e9f1ff;fill-opacity:.7;stroke:#9fb0c9;stroke-width:.5"/></svg></i>';
@@ -1476,6 +2101,163 @@ function hills(r, W, base, amp, H) {
   return d + `V${fx(H)}Z`;
 }
 
+/** A soft cloud `w` px wide, its middle at (x, y): white puffs over their own shade. */
+function softCloud(x, y, w) {
+  const puffs = [
+    [-0.33, 0.02, 0.16, 0.08],
+    [-0.15, -0.04, 0.18, 0.13],
+    [0.08, -0.08, 0.2, 0.17],
+    [0.3, -0.01, 0.17, 0.1],
+    [0, 0.05, 0.4, 0.07],
+  ];
+  /** Every puff at once, `k` of its size and `up` px higher. */
+  const all = (k, up, c) =>
+    `<g style="fill:${c}">${puffs.map(([px, py, rx, ry]) => `<ellipse cx="${fx(x + px * w)}" cy="${fx(y + py * w - up)}" rx="${fx(rx * w * k)}" ry="${fx(ry * w * k)}"/>`).join('')}</g>`;
+  return `<g style="opacity:.8">${all(1, 0, '#dcd7ee')}${all(0.95, w * 0.018, '#fff')}</g>`;
+}
+
+/** A cypress: narrow, dark and pointed, its foot at (x, y), `h` px tall. */
+const cypress = (x, y, h) => {
+  const w = h * 0.105;
+  /** Its outline, or only the part right of `from` (the side in the shade). */
+  const side = (from) =>
+    `M${fx(x)} ${fx(y - h)}C${fx(x + w * 0.9)} ${fx(y - h * 0.62)} ${fx(x + w * 1.1)} ${fx(y - h * 0.26)} ${fx(x + w * 0.7)} ${fx(y - h * 0.08)}Q${fx(x + w * 0.5)} ${fx(y - h * 0.035)} ${fx(x)} ${fx(y - h * 0.035)}Q${fx(x + from * w * 0.5)} ${fx(y - h * 0.035)} ${fx(x + from * w * 0.7)} ${fx(y - h * 0.08)}C${fx(x + from * w * 1.1)} ${fx(y - h * 0.26)} ${fx(x + from * w * 0.9)} ${fx(y - h * 0.62)} ${fx(x)} ${fx(y - h)}Z`;
+  return (
+    `<path d="M${fx(x)} ${fx(y - h * 0.06)}V${fx(y)}" style="stroke:#6d5642;stroke-width:${fx(w * 0.36)}"/>` +
+    `<path d="${side(-1)}" style="fill:#5b7350"/><path d="${side(0.1)}" style="fill:#465a3f"/>`
+  );
+};
+
+/** A farmhouse `w` px wide standing at (x, y): cream walls, terracotta roofs, a door and windows with shutters. */
+function farmhouse(x, y, w) {
+  const h = w * 0.42;
+  /** A box from (a, b) to (c, d), in parts of the house's width and height, from its bottom left. */
+  const part = (a, b, c, d, fill) =>
+    `<rect x="${fx(x + a * w)}" y="${fx(y - d * h)}" width="${fx((c - a) * w)}" height="${fx((d - b) * h)}" style="fill:${fill}"/>`;
+  /** A roof: four corners, the same way. */
+  const roof = (points, fill) =>
+    `<path d="M${points.map(([a, b]) => `${fx(x + a * w)} ${fx(y - b * h)}`).join('L')}Z" style="fill:${fill}"/>`;
+  let windows = '';
+  for (const a of [0.13, 0.38])
+    windows += part(a - 0.045, 0.37, a + 0.145, 0.65, '#8aa3b8') + part(a, 0.37, a + 0.1, 0.65, '#5f7488');
+  return (
+    part(0.5, 1.3, 0.56, 1.62, '#d9c5a2') +
+    part(0.49, 1.6, 0.57, 1.66, '#b9643f') +
+    part(0, 0, 1, 0.72, '#efe1c6') +
+    part(0, 0, 0.66, 1.02, '#f3e7cf') +
+    part(0.62, 0, 1, 0.74, '#e4d2b2') +
+    windows +
+    part(0.74, 0, 0.87, 0.48, '#8a6a4a') +
+    roof(
+      [
+        [-0.05, 1],
+        [0.05, 1.45],
+        [0.61, 1.45],
+        [0.71, 1],
+      ],
+      '#c8714a'
+    ) +
+    roof(
+      [
+        [-0.05, 1],
+        [-0.035, 1.07],
+        [0.695, 1.07],
+        [0.71, 1],
+      ],
+      '#a95935'
+    ) +
+    roof(
+      [
+        [0.58, 0.72],
+        [0.66, 1.06],
+        [0.95, 1.06],
+        [1.05, 0.72],
+      ],
+      '#b9643f'
+    )
+  );
+}
+
+/** Round trees along a line at `y`, W px across; none within `clear` px of x. M sets their size. */
+function treeLine(r, W, y, M, x = -1e4, clear = 0) {
+  let g = '';
+  for (let at = -10; at < W + 10; at += M * between(r, 0.03, 0.08)) {
+    const tr = M * between(r, 0.01, 0.018);
+    if (Math.abs(at - x) < clear) continue;
+    g += `<ellipse cx="${fx(at)}" cy="${fx(y - tr * 0.6)}" rx="${fx(tr * 1.2)}" ry="${fx(tr)}" style="fill:#7d8f6c"/>`;
+  }
+  return g;
+}
+
+/**
+ * A field of lavender from the horizon (hz) down to H: rows running to a point
+ * on it (vx), each with a light side and a side in the shade, bushy edges, and
+ * spikes of flowers standing up out of it. M sets how big those are near us.
+ */
+function lavenderField(r, W, H, hz, M, vx) {
+  const deep = H - hz;
+  const row = W / 3; // how wide a row is along the bottom
+  /** Across a row's edge: t = 0 at the horizon, 1 at the bottom, where the edge is at xb. */
+  const at = (xb, t) => vx + (xb - vx) * t;
+  // what's painted in each colour: strips, the bushes along their edges, and the flowers by thickness
+  const strips = { [LAV.mid]: '', [LAV.light]: '', [LAV.deep]: '' };
+  const bushes = { [LAV.light]: '', [LAV.deep]: '' };
+  const flowers = {};
+  // (the outer rows are only seen far off, where they reach the sides of the window)
+  for (let i = -24; i < 24; i++) {
+    const L = vx + (i + 0.12) * row;
+    const R = vx + (i + 0.88) * row;
+    /** A strip from the point on the horizon to x0..x1 along the bottom. */
+    const wedge = (x0, x1, c) =>
+      (strips[c] += `M${fx(vx - 0.4)} ${fx(hz)}H${fx(vx + 0.4)}L${fx(x1)} ${fx(H)}H${fx(x0)}Z`);
+    wedge(L, R, LAV.mid);
+    wedge(L, L + (R - L) * 0.3, LAV.light);
+    wedge(R - (R - L) * 0.22, R, LAV.deep);
+    // bushes bulging over the soil, bigger as they come closer
+    for (let k = 1; k <= 26; k++) {
+      const t = Math.pow(k / 26, 1.6);
+      const rr = 0.3 + t * M * 0.022;
+      const y = hz + deep * t - rr * 0.3;
+      for (const [edge, c] of [
+        [at(L, t), LAV.light],
+        [at(R, t), LAV.deep],
+      ]) {
+        if (edge < -rr || edge > W + rr) continue;
+        const b = fx(rr * between(r, 0.8, 1.1));
+        bushes[c] +=
+          `M${fx(edge - b)} ${fx(y)}a${b} ${b} 0 1 0 ${fx(b * 2)} 0a${b} ${b} 0 1 0 ${fx(-b * 2)} 0Z`;
+      }
+    }
+    // more flowers (and smaller) towards the horizon
+    for (let k = 0; k < 90; k++) {
+      const t = Math.pow(r(), 0.55);
+      const x = at(L + (R - L) * r(), t);
+      if (x < -10 || x > W + 10) continue;
+      const len = 0.8 + t * M * 0.02;
+      const look = `stroke:${pick(r, [LAV.deep, LAV.light, '#9276d6'])};stroke-width:${fx(0.5 + Math.round(t * 5) * 0.44)}`;
+      flowers[look] =
+        (flowers[look] || '') +
+        `M${fx(x)} ${fx(hz + deep * t)}l${fx(between(r, -0.15, 0.15) * len)} ${fx(-len)}`;
+    }
+  }
+  /** One path for everything in a colour. */
+  const paint = (of, how) =>
+    Object.entries(of)
+      .map(([look, d]) => `<path d="${d}" style="${how(look)}"/>`)
+      .join('');
+  return (
+    // the soil (in the distance the rows blur together, so the ground there is lavender too)
+    `<defs><linearGradient id="bm-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a82cc"/><stop offset=".3" stop-color="#9886b8"/><stop offset="1" stop-color="#8f80a6"/></linearGradient>` +
+    `<linearGradient id="bm-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3aee6" stop-opacity=".8"/><stop offset="1" stop-color="#c3aee6" stop-opacity="0"/></linearGradient></defs>` +
+    `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(deep)}" style="fill:url(#bm-soil)"/>` +
+    paint(strips, (c) => `fill:${c}`) +
+    paint(bushes, (c) => `fill:${c}`) +
+    `<g style="fill:none;stroke-linecap:round">${paint(flowers, (look) => look)}</g>` +
+    // haze over the far end
+    `<rect y="${fx(hz - 1)}" width="${fx(W)}" height="${fx(deep * 0.26)}" style="fill:url(#bm-haze)"/>`
+  );
+}
+
 /** Lavender: Provence: clouds, hills with a farmhouse and cypresses, and rows of lavender running to the horizon. */
 function lavender(r) {
   const W = window.innerWidth;
@@ -1483,105 +2265,27 @@ function lavender(r) {
   const M = Math.min(W, H);
   const hz = H * 0.44; // the horizon
   let art =
-    '<defs>' +
-    `<radialGradient id="bm-sun" cx="${fx(W * 0.82)}" cy="${fx(H * 0.08)}" r="${fx(Math.max(W, H) * 0.55)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff4d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>` +
-    `<linearGradient id="bm-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3aee6" stop-opacity=".8"/><stop offset="1" stop-color="#c3aee6" stop-opacity="0"/></linearGradient>` +
-    '</defs>' +
+    `<defs><radialGradient id="bm-sun" cx="${fx(W * 0.82)}" cy="${fx(H * 0.08)}" r="${fx(Math.max(W, H) * 0.55)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff4d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient></defs>` +
     `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-sun)"/>`;
-  // a few soft clouds, far off
-  for (let i = 0; i < 4; i++) {
-    const cx = r() * W;
-    const cy = H * between(r, 0.06, 0.3);
-    const cw = M * between(r, 0.18, 0.34);
-    for (let k = 0; k < 4; k++) {
-      art += `<ellipse cx="${fx(cx + (k - 1.5) * cw * 0.28)}" cy="${fx(cy - (k % 2) * cw * 0.06)}" rx="${fx(cw * 0.26)}" ry="${fx(cw * 0.12)}" style="fill:#fff;fill-opacity:.5"/>`;
-    }
-  }
-  // hills in the distance, then nearer, olive ones with a farmhouse and cypresses
-  art += `<path d="${hills(r, W, hz - M * 0.06, M * 0.035, H)}" style="fill:#b7b2d9"/>`;
-  const near = hills(r, W, hz - M * 0.015, M * 0.02, H);
-  art += `<path d="${near}" style="fill:#aab49a"/>`;
-  {
-    const fw = M * 0.13;
-    const fx0 = W * between(r, 0.68, 0.8);
-    const fy = hz - M * 0.012;
-    const fh = fw * 0.42;
-    art +=
-      // two cypresses beside it
-      [fx0 - fw * 0.35, fx0 + fw * 1.18]
-        .map(
-          (cx, i) =>
-            `<path d="M${fx(cx)} ${fx(fy - fh * (2.3 - i * 0.4))}C${fx(cx + fw * 0.08)} ${fx(fy - fh * 1.4)} ${fx(cx + fw * 0.09)} ${fx(fy - fh * 0.3)} ${fx(cx + fw * 0.05)} ${fx(fy)}H${fx(cx - fw * 0.05)}C${fx(cx - fw * 0.09)} ${fx(fy - fh * 0.3)} ${fx(cx - fw * 0.08)} ${fx(fy - fh * 1.4)} ${fx(cx)} ${fx(fy - fh * (2.3 - i * 0.4))}Z" style="fill:#4f6447"/>`
-        )
-        .join('') +
-      // the house: cream walls, a terracotta roof, a door and shuttered windows
-      `<rect x="${fx(fx0)}" y="${fx(fy - fh)}" width="${fx(fw)}" height="${fx(fh)}" style="fill:#efe1c6"/>` +
-      `<rect x="${fx(fx0 + fw * 0.62)}" y="${fx(fy - fh * 0.72)}" width="${fx(fw * 0.38)}" height="${fx(fh * 0.72)}" style="fill:#e4d2b2"/>` +
-      `<path d="M${fx(fx0 - fw * 0.05)} ${fx(fy - fh)}L${fx(fx0 + fw * 0.3)} ${fx(fy - fh * 1.45)}H${fx(fx0 + fw * 0.66)}L${fx(fx0 + fw * 0.68)} ${fx(fy - fh)}Z" style="fill:#c8714a"/>` +
-      `<path d="M${fx(fx0 + fw * 0.6)} ${fx(fy - fh * 0.72)}L${fx(fx0 + fw * 0.8)} ${fx(fy - fh * 1.05)}L${fx(fx0 + fw * 1.04)} ${fx(fy - fh * 0.72)}Z" style="fill:#b9643f"/>` +
-      `<rect x="${fx(fx0 + fw * 0.14)}" y="${fx(fy - fh * 0.62)}" width="${fx(fw * 0.1)}" height="${fx(fh * 0.24)}" style="fill:#7c93a8"/>` +
-      `<rect x="${fx(fx0 + fw * 0.38)}" y="${fx(fy - fh * 0.62)}" width="${fx(fw * 0.1)}" height="${fx(fh * 0.24)}" style="fill:#7c93a8"/>` +
-      `<rect x="${fx(fx0 + fw * 0.74)}" y="${fx(fy - fh * 0.48)}" width="${fx(fw * 0.12)}" height="${fx(fh * 0.48)}" style="fill:#8a6a4a"/>`;
-    // a line of round trees along the horizon
-    for (let x = -10; x < W + 10; x += M * between(r, 0.03, 0.08)) {
-      if (Math.abs(x - fx0 - fw / 2) < fw) continue;
-      const tr = M * between(r, 0.01, 0.018);
-      art += `<ellipse cx="${fx(x)}" cy="${fx(hz - tr * 0.6)}" rx="${fx(tr * 1.2)}" ry="${fx(tr)}" style="fill:#7d8f6c"/>`;
-    }
-  }
-  // the field: soil (in a purple haze), then rows of lavender running to a point on the horizon,
-  // each rounded (a light side and a shadowed side) and dotted with buds
-  // (in the distance the rows blur together, so the ground there is lavender too)
+  // a few clouds, one in each quarter of the sky
+  for (let i = 0; i < 4; i++)
+    art += softCloud(
+      (W * (i + between(r, 0.2, 0.8))) / 4,
+      H * (i % 2 ? between(r, 0.2, 0.29) : between(r, 0.07, 0.15)),
+      M * between(r, 0.24, 0.42)
+    );
+  // hills in the distance, then nearer, olive ones with a farmhouse between two cypresses
+  const w = M * 0.13;
+  const x = W * between(r, 0.68, 0.8);
+  const y = hz - M * 0.006;
   art +=
-    `<defs><linearGradient id="bm-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a82cc"/><stop offset=".3" stop-color="#9886b8"/><stop offset="1" stop-color="#8f80a6"/></linearGradient></defs>` +
-    `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#bm-soil)"/>`;
-  const vx = W * between(r, 0.4, 0.6);
-  const rows = 18;
-  const span = W * 6;
-  const at = (xb, t) => vx + (xb - vx) * t; // across a row's edge, t = 0 at the horizon, 1 at the bottom
-  let field = '';
-  for (let i = 0; i < rows; i++) {
-    const a = vx - span / 2 + (i / rows) * span;
-    const b = a + span / rows;
-    const g = (b - a) * 0.12; // soil between the rows
-    const L = a + g;
-    const R = b - g;
-    // a strip from the vanishing point to x0..x1 along the bottom
-    const wedge = (x0, x1, fill) =>
-      `<path d="M${fx(vx - 0.4)} ${fx(hz)}H${fx(vx + 0.4)}L${fx(x1)} ${fx(H)}H${fx(x0)}Z" style="fill:${fill}"/>`;
-    field += wedge(L, R, LAV.mid);
-    field += wedge(L, L + (R - L) * 0.3, LAV.light);
-    field += wedge(R - (R - L) * 0.22, R, LAV.deep);
-    // lumpy edges: bushes bulging over the soil, bigger as they come closer
-    for (let k = 1; k <= 26; k++) {
-      const t = Math.pow(k / 26, 1.6);
-      const y = hz + (H - hz) * t;
-      const rr = 0.3 + t * M * 0.022;
-      for (const [edge, c] of [
-        [at(L, t), LAV.light],
-        [at(R, t), LAV.deep],
-      ]) {
-        if (edge < -rr || edge > W + rr) continue;
-        field += `<circle cx="${fx(edge)}" cy="${fx(y - rr * 0.3)}" r="${fx(rr * between(r, 0.8, 1.1))}" style="fill:${c}"/>`;
-      }
-    }
-    // flower spikes standing up out of the bushes: more of them (and smaller) towards the horizon
-    let spikes = '';
-    for (let k = 0; k < 90; k++) {
-      const t = Math.pow(r(), 0.55);
-      const y = hz + (H - hz) * t;
-      const x0 = at(L, t);
-      const x1 = at(R, t);
-      if (x1 < -10 || x0 > W + 10) continue;
-      const x = x0 + (x1 - x0) * r();
-      const len = 0.8 + t * M * 0.02;
-      spikes += `<path d="M${fx(x)} ${fx(y)}l${fx(between(r, -0.15, 0.15) * len)} ${fx(-len)}" style="stroke:${pick(r, [LAV.deep, LAV.light, '#9276d6'])};stroke-width:${fx(0.5 + t * 2.2)}"/>`;
-    }
-    field += `<g style="stroke-linecap:round">${spikes}</g>`;
-  }
-  art += field;
-  // haze over the far end of the field
-  art += `<rect y="${fx(hz - 1)}" width="${fx(W)}" height="${fx((H - hz) * 0.26)}" style="fill:url(#bm-haze)"/>`;
+    `<path d="${hills(r, W, hz - M * 0.06, M * 0.035, H)}" style="fill:#b7b2d9"/>` +
+    `<path d="${hills(r, W, hz - M * 0.015, M * 0.02, H)}" style="fill:#aab49a"/>` +
+    cypress(x - w * 0.35, y, w * 0.97) +
+    cypress(x + w * 1.2, y, w * 0.8) +
+    farmhouse(x, y, w) +
+    treeLine(r, W, hz, M, x + w / 2, w * 1.05) +
+    lavenderField(r, W, H, hz, M, W * between(r, 0.4, 0.6));
   let h = el('bg-glow', { background: 'linear-gradient(#c0d0ef, #e6e2f4 40%, #fbe9dc)' }) + screen(art);
   // a ripple of light running through the rows now and then, as the breeze passes
   h += el('bm-ripple', {

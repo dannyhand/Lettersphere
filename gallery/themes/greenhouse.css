@@ -1,0 +1,355 @@
+/*! Greenhouse, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for greenhouse.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.greenhouse {
+  position: relative;
+}
+.greenhouse-scene,
+.greenhouse-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.greenhouse-scene {
+  background: #f3f8ee;
+}
+.greenhouse > * {
+  position: absolute;
+}
+.greenhouse svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.greenhouse-shape {
+  will-change: transform;
+}
+
+.greenhouse-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.greenhouse-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in greenhouse.js) */
+.greenhouse-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.greenhouse-float {
+  animation: greenhouse-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes greenhouse-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.greenhouse-glow {
+  inset: 0;
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.greenhouse-sway > svg,
+.greenhouse-dart > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* fans and grass rocking on their foot in the swell */
+.greenhouse-sway {
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.greenhouse-sway {
+  animation: greenhouse-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes greenhouse-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* a clownfish: out from the anemone and back, turning round at each end
+   (--flip: 1 for something that doesn't turn: the crab, going sideways) */
+.greenhouse-dart {
+  will-change: transform;
+  animation: greenhouse-dart var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes greenhouse-dart {
+  0%,
+  8% {
+    transform: translate(0, 0) scaleX(1);
+  }
+  40%,
+  46% {
+    transform: translate(var(--dx), var(--dy)) scaleX(1);
+  }
+  52%,
+  58% {
+    transform: translate(var(--dx), var(--dy)) scaleX(var(--flip, -1));
+  }
+  92%,
+  96% {
+    transform: translate(0, 0) scaleX(var(--flip, -1));
+  }
+  100% {
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+
+/* (palms, baskets and the corner leaves rock with greenhouse-sway: see Reef) */
+/* sunlight crossing the glass: a soft slanting band, to and fro */
+.greenhouse-sunband {
+  top: -20%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent);
+  transform: translateX(0) rotate(16deg);
+  will-change: transform, opacity;
+  animation: greenhouse-sunband 36s ease-in-out infinite alternate;
+}
+@keyframes greenhouse-sunband {
+  from {
+    transform: translateX(calc(var(--run) * -1)) rotate(16deg);
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(var(--run)) rotate(16deg);
+    opacity: 0.5;
+  }
+}
+
+/* a butterfly wandering: round a loop of three places and home again, turning as it goes */
+.greenhouse-flit {
+  will-change: transform;
+  animation: greenhouse-flit var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes greenhouse-flit {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(var(--a0));
+  }
+  25% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--a1));
+  }
+  50% {
+    transform: translate(var(--x2), var(--y2)) rotate(var(--a2));
+  }
+  75% {
+    transform: translate(var(--x3), var(--y3)) rotate(var(--a1));
+  }
+}
+
+/* ...its wings beating: from above, that is the pair closing up towards the body */
+.greenhouse-wings {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: greenhouse-wings var(--d) ease-in-out infinite alternate;
+}
+@keyframes greenhouse-wings {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.22);
+  }
+}
+
+.greenhouse-wings > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a drop of water: nothing for a long wait, then it falls */
+.greenhouse-drip {
+  width: 0.9cqmin;
+  height: 1.3cqmin;
+  margin-left: -0.45cqmin;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: #8fc5e6;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: greenhouse-drip var(--d) ease-in var(--delay, 0s) infinite;
+}
+@keyframes greenhouse-drip {
+  0%,
+  78% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  82% {
+    transform: translateY(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(var(--fall)) scale(1);
+    opacity: 0.7;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.greenhouse-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: greenhouse-win 4s ease-in-out both;
+}
+@keyframes greenhouse-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.greenhouse-win > * {
+  position: absolute;
+}
+
+/* the win: a rainbow in the mist, coming and going */
+.greenhouse-rainbow {
+  opacity: 0;
+  will-change: opacity;
+  animation: greenhouse-rainbow 3.6s ease-in-out 0.2s both;
+}
+@keyframes greenhouse-rainbow {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  62% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ...blossom bursting open: each burst one piece (js: cluster), opening out and turning */
+.greenhouse-bloom {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: greenhouse-bloom var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes greenhouse-bloom {
+  0% {
+    transform: scale(calc(var(--s) * 0.1)) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ...and butterflies going up and away, each on its own curve */
+.greenhouse-rise {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: greenhouse-rise var(--d) ease-in-out var(--t) both;
+}
+@keyframes greenhouse-rise {
+  0% {
+    transform: translate(0, 0) rotate(var(--a0)) scale(0.5);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--mx), calc(var(--dy) * 0.5)) rotate(var(--a1)) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a0)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a butterfly holding its place */
+.greenhouse-hover {
+  will-change: transform;
+  animation: greenhouse-hover 3s ease-in-out infinite alternate;
+}
+@keyframes greenhouse-hover {
+  from {
+    transform: translate(-2%, 5%) rotate(-7deg);
+  }
+  to {
+    transform: translate(2%, -5%) rotate(8deg);
+  }
+}
+/* the ladybird, stepping from side to side */
+.greenhouse-waddle {
+  transform-origin: 45% 100%;
+  animation: greenhouse-waddle 0.45s ease-in-out infinite alternate;
+}
+@keyframes greenhouse-waddle {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: translateY(-1.5%) rotate(2.5deg);
+  }
+}
+/* the rainbow in the mist */
+.greenhouse-mist {
+  will-change: opacity;
+  animation: greenhouse-mist 4s ease-in-out infinite alternate;
+}
+@keyframes greenhouse-mist {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .greenhouse * {
+    animation: none !important;
+  }
+}
+.reduce-motion .greenhouse * {
+  animation: none !important;
+}

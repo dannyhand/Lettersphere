@@ -99,6 +99,9 @@
   top: 15vh;
   transform-origin: 100% 0;
 }
+.bx-bough-r > svg {
+  transform: scaleX(-1); /* (it grows in from the other side) */
+}
 @keyframes bx-bough {
   from {
     transform: rotate(-1.6deg);

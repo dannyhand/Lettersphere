@@ -16,8 +16,7 @@
 /* ---------- Picnic ---------- */
 /* the shade of a tree shifting on the grass and the cloth */
 .be-shade {
-  border-radius: 46% 54% 60% 40% / 50% 44% 56% 50%;
-  background: radial-gradient(closest-side, rgba(52, 110, 70, 0.2), rgba(52, 110, 70, 0.1) 62%, transparent);
+  opacity: 0.2;
 }
 /* a bee circling the jug: round and round, a little off true, its wings a blur */
 .be-bee {

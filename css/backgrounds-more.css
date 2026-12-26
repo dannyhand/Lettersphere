@@ -11,7 +11,8 @@
 }
 
 /* ---------- Notebook ---------- */
-/* a doodle drawn three times, shown one after another a few times a second */
+/* a doodle drawn three times, shown one after another a few times a second
+   (each stays a hair over its third of the time, or some frames would show none) */
 .bm-boil > svg {
   position: absolute;
   inset: 0;
@@ -28,7 +29,7 @@
   0% {
     opacity: 1;
   }
-  33.3% {
+  33.4% {
     opacity: 0;
   }
 }
@@ -105,15 +106,14 @@
 }
 
 /* ---------- Watercolor ---------- */
-.bm-wash > canvas,
-.bm-wash > img,
-.bm-spray > canvas,
-.bm-spray > img,
-.bm-bloom > img:not([hidden]),
-.bm-splash > img {
+.bm-wash > svg,
+.bm-spray > svg,
+.bm-bloom > svg,
+.bm-splash > svg {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 /* washes drifting over one another */
 .bm-wash {

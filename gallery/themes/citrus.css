@@ -1,0 +1,414 @@
+/*! Citrus, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for citrus.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.citrus {
+  position: relative;
+}
+.citrus-scene,
+.citrus-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.citrus-scene {
+  background: #fffbe4;
+}
+.citrus > * {
+  position: absolute;
+}
+.citrus svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.citrus [class*='citrus-'] {
+  position: absolute;
+}
+
+.citrus [class*='citrus-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.citrus-shape {
+  will-change: transform;
+}
+
+.citrus-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.citrus-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.citrus-twinkle {
+  animation: citrus-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes citrus-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.citrus-glow {
+  inset: 0;
+}
+
+.citrus-spin {
+  width: 100%;
+  height: 100%;
+  animation: citrus-gspin var(--sd) linear infinite;
+}
+@keyframes citrus-gspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* (a slice turning the other way) */
+.citrus-rev {
+  animation-direction: reverse;
+}
+
+/* half a slice: the top half of a whole one */
+.citrus .citrus-half {
+  position: relative;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+}
+
+.citrus .citrus-half > svg {
+  height: 200%;
+}
+
+/* a mint leaf rocking as it drifts */
+.citrus-rock {
+  width: 100%;
+  height: 100%;
+  animation: citrus-rock var(--sd) ease-in-out infinite alternate;
+}
+@keyframes citrus-rock {
+  from {
+    transform: rotate(var(--r0));
+  }
+  to {
+    transform: rotate(var(--r1));
+  }
+}
+
+.citrus-drift.citrus-spin {
+  animation:
+    citrus-drift var(--d) ease-in-out var(--delay, 0s) infinite alternate,
+    citrus-gspin var(--sd) linear var(--sdelay, 0s) infinite;
+}
+/* A piece that drifts to and fro while it turns (a slice) or rocks (a leaf),
+   as one element: the drift moves it with "translate" and the turning uses
+   "transform", so the two animations run side by side, each at its own pace.
+   (An outer element used to drift with an inner one turning: twice the moving
+   pieces for the browser to look at on every frame.) */
+@keyframes citrus-drift {
+  to {
+    translate: var(--dx) var(--dy);
+  }
+}
+
+.citrus-drift.citrus-spin.citrus-rev {
+  animation-direction: alternate, reverse;
+}
+
+.citrus-drift.citrus-rock {
+  animation:
+    citrus-drift var(--d) ease-in-out var(--delay, 0s) infinite alternate,
+    citrus-rock var(--sd) ease-in-out infinite alternate;
+}
+
+/* A little group of bubbles, carried from below the screen to the surface,
+   fading in and out: one moving piece with the bubbles (its <i>s) a little
+   apart inside it (bubbleGroups in js/backgrounds-scenes.js). It rises with
+   "translate" and wobbles from side to side with "transform", so both
+   animations run on the one element, each at its own pace. */
+.citrus-bubble {
+  bottom: -6cqh;
+  will-change: transform, opacity;
+  animation:
+    citrus-rise var(--d) linear var(--delay, 0s) infinite,
+    citrus-wob var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+/* wobbling from side to side (a group of bubbles, a puff of spores, as they rise) */
+@keyframes citrus-wob {
+  from {
+    transform: translateX(calc(var(--sx) * -1));
+  }
+  to {
+    transform: translateX(var(--sx));
+  }
+}
+@keyframes citrus-rise {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 -104cqh;
+    opacity: 0;
+  }
+}
+
+.citrus .citrus-bubble > i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff 0 16%,
+    rgba(255, 255, 255, 0.28) 34%,
+    rgba(255, 236, 150, 0.2) 70%,
+    rgba(232, 180, 50, 0.35)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(214, 160, 40, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+/* the drink's surface: a strip two screens wide, sliding one screen along */
+.citrus-surface {
+  left: 0;
+  top: 0;
+  width: 200%;
+  will-change: transform;
+  animation: citrus-slide var(--d) linear infinite;
+}
+@keyframes citrus-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* a star of a figure, alight while its lines are */
+.citrus-lit {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0 12%,
+    rgba(205, 216, 255, 0.6) 26%,
+    rgba(150, 175, 255, 0.2) 52%,
+    transparent 72%
+  );
+  opacity: 0;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.citrus-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: citrus-win 4s ease-in-out both;
+}
+@keyframes citrus-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.citrus-win > * {
+  position: absolute;
+}
+
+/* a win's flying bits (Citrus's drops of juice): out along --dx, --dy and gone */
+.citrus-burst {
+  opacity: 0;
+  animation: citrus-burst var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
+}
+@keyframes citrus-burst {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* the win's rush of bubbles: once, fast, and easier to see than the rest */
+.citrus-fizz {
+  opacity: 0;
+  animation:
+    citrus-rise var(--d) ease-in var(--t) both,
+    citrus-wob var(--sd) ease-in-out 0s infinite alternate;
+}
+
+.citrus .citrus-fizz > i {
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff 0 22%,
+    rgba(255, 255, 255, 0.6) 40%,
+    rgba(255, 240, 170, 0.5) 72%,
+    rgba(240, 190, 60, 0.6)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px rgba(222, 164, 36, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+/* a win's flash, swelling and fading (Citrus's rings of spray and its glints) */
+.citrus-flash {
+  border-radius: 50%;
+  opacity: 0;
+  animation: citrus-flash 1.4s ease-out var(--t) both;
+}
+@keyframes citrus-flash {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a slice turning */
+.citrus-turn {
+  will-change: transform;
+  animation: citrus-turn 70s linear infinite;
+}
+.citrus-turn > svg,
+.citrus-sway > svg,
+.citrus-shine > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes citrus-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* half a slice, or a leaf, rocking in the drink */
+.citrus-sway {
+  --lean: -14deg;
+  will-change: transform;
+  animation: citrus-sway 5s ease-in-out infinite alternate;
+}
+@keyframes citrus-sway {
+  from {
+    transform: rotate(calc(var(--lean) - 7deg)) translateY(2%);
+  }
+  to {
+    transform: rotate(calc(var(--lean) + 7deg)) translateY(-2%);
+  }
+}
+/* one big bubble */
+.citrus-blob {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff 0 9%,
+    rgba(255, 255, 255, 0.4) 26%,
+    rgba(255, 236, 150, 0.25) 68%,
+    rgba(232, 180, 50, 0.45)
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(214, 160, 40, 0.4),
+    0 0 0 2px rgba(255, 255, 255, 0.7);
+  will-change: transform;
+  animation: citrus-blob 2.6s ease-in-out infinite alternate;
+}
+@keyframes citrus-blob {
+  from {
+    transform: translateY(3%) scale(1.03, 0.97);
+  }
+  to {
+    transform: translateY(-3%) scale(0.97, 1.03);
+  }
+}
+/* the air over the drink, and the drink */
+.citrus-air {
+  background: #fffef6;
+}
+.citrus-drink {
+  position: absolute;
+  background: linear-gradient(#fff6cc, #f9f1a6 60%, #eef2ac);
+}
+/* a glint, coming and going */
+.citrus-shine {
+  will-change: transform, opacity;
+  animation: citrus-shine 1.8s ease-in-out infinite alternate;
+}
+@keyframes citrus-shine {
+  from {
+    transform: rotate(-10deg) scale(0.55);
+    opacity: 0.45;
+  }
+  to {
+    transform: rotate(10deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .citrus * {
+    animation: none !important;
+  }
+  .citrus .citrus-twinkle {
+    opacity: 0.45;
+  }
+  .citrus .citrus-bubble {
+    transform: translateY(calc(var(--rs, 0.5) * -100cqh));
+  }
+  .citrus .citrus-lit {
+    opacity: 0.6;
+  }
+}
+.reduce-motion .citrus * {
+  animation: none !important;
+}
+.reduce-motion .citrus .citrus-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .citrus .citrus-bubble {
+  transform: translateY(calc(var(--rs, 0.5) * -100cqh));
+}
+.reduce-motion .citrus .citrus-lit {
+  opacity: 0.6;
+}

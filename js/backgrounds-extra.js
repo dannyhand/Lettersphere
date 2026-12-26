@@ -13,7 +13,7 @@
 // File order: shapes and pieces used by the designs, then the designs, then
 // pieces shared with the win effects, the seeds, and the win effects.
 
-import { fx, tint, el, timing, litWave, rings } from './bg-kit.js';
+import { fx, tint, el, timing, litWave, rings, go, lin, defs, oval } from './bg-kit.js';
 import { featherSprites } from './painting.js';
 import { pictureKeeper } from './painter.js';
 
@@ -71,15 +71,165 @@ const screen = (inner, cls = 'bg-full') => `<svg class="${cls}" width="100%" hei
 /** A cherry petal (with its little notch), centred on 0,0, about 18 units tall. */
 const PETAL = 'M0 9C-7 4-7-5-2.2-8.4L0-5.6 2.2-8.4C7-5 7 4 0 9Z';
 
-/** A five-petal cherry blossom at x,y. */
-function blossomFlower(x, y, s, rot, op) {
-  let g = '';
-  for (let k = 0; k < 5; k++) {
-    g += `<path d="${PETAL}" transform="rotate(${k * 72}) translate(0 -8)" style="fill:var(--accent);fill-opacity:${op}"/>`;
+/**
+ * What Blossom's flowers are made of, once on the page for every drawing that
+ * uses it: the petals' pink, a flower (bx-cherry, about 32 units across) and a
+ * bud (bx-bud, pointing up from its stalk at 0,0).
+ */
+const CHERRY = (() => {
+  let petals = '';
+  for (let k = 0; k < 5; k++) petals += `<path d="${PETAL}" transform="rotate(${k * 72}) translate(0 -8)"/>`;
+  let threads = '';
+  let tips = '';
+  for (let k = 0; k < 10; k++) {
+    const [x, y] = go(0, 0, k * 36 + 12, k % 2 ? 6.6 : 5).map(fx);
+    threads += `M0 0L${x} ${y}`;
+    tips += `M${x} ${y}h0`; // (a line with no length and round ends: a dot)
   }
-  g += `<circle r="3" style="fill:var(--accent-2);fill-opacity:${fx(op + 0.15)}"/>`;
-  return `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(rot)}) scale(${fx(s)})">${g}</g>`;
+  return defs(
+    lin('bx-pink', [
+      [0, '#fcd9e3'],
+      [0.5, '#f5aec3'],
+      [1, '#d95c86'],
+    ]) +
+      `<g id="bx-cherry"><g style="fill:url(#bx-pink);stroke:#df7f9e;stroke-width:.5">${petals}</g>` +
+      `<path d="${threads}" style="stroke:#fff0f3;stroke-width:.6"/><path d="${tips}" style="stroke:#efa23a;stroke-width:1.9;stroke-linecap:round"/><circle r="1.7" style="fill:#c23f6d"/></g>` +
+      `<g id="bx-bud"><path d="M0 1C-5 -1.5 -4.8 -8 0 -11C4.8 -8 5 -1.5 0 1Z" style="fill:#e5769a"/><path d="M0 -11C-2.5 -7 -1.5 -3 0 1C5 -1.5 4.8 -8 0 -11Z" style="fill:#d4557f"/>` +
+      `<path d="M-3 -2.6L-1 -3.4 0 -2.2 1 -3.4 3 -2.6Q2.6 1.6 0 2.2Q-2.6 1.6 -3 -2.6Z" style="fill:#8f5a63"/></g>`
+  );
+})();
+
+/** The point `t` of the way (0 to 1) along a curve ([start, two points that bend it, end]), and which way it goes there: [x, y, angle]. */
+function along([a, b, c, d], t) {
+  const u = 1 - t;
+  const [x, y] = [0, 1].map(
+    (i) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t * t * t * d[i]
+  );
+  const [dx, dy] = [0, 1].map(
+    (i) => u * u * (b[i] - a[i]) + 2 * u * t * (c[i] - b[i]) + t * t * (d[i] - c[i])
+  );
+  return [x, y, Math.atan2(dy, dx)];
 }
+
+/** A bough or a twig along these curves (see `along`), `w0` wide at its foot and `w1` at its tip, darker underneath. */
+function limb(curves, w0, w1) {
+  const n = 9; // points along each curve
+  const last = curves.length * n;
+  let top = '';
+  let bottom = '';
+  let shade = '';
+  for (let i = 0; i <= last; i++) {
+    const c = Math.min(curves.length - 1, Math.floor(i / n));
+    const [x, y, a] = along(curves[c], (i - c * n) / n);
+    const w = (w0 + (w1 - w0) * (i / last)) / 2;
+    const [dx, dy] = [Math.sin(a) * w, -Math.cos(a) * w];
+    const to = i ? 'L' : 'M';
+    top += `${to}${fx(x + dx)} ${fx(y + dy)}`;
+    bottom = `L${fx(x - dx)} ${fx(y - dy)}${bottom}`;
+    shade += `${to}${fx(x - dx * 0.55)} ${fx(y - dy * 0.55)}`;
+  }
+  return `<path d="${top}${bottom}Z" style="fill:#a5838c"/><path d="${shade}" style="stroke:#8a6771;stroke-width:${fx(w0 * 0.22)}"/>`;
+}
+
+// A cherry bough, in a 400 x 220 box: the curves of the bough itself, and of its twigs.
+const BOUGH = [
+  [
+    [-20, 10],
+    [60, 30],
+    [120, 50],
+    [180, 80],
+  ],
+  [
+    [180, 80],
+    [240, 110],
+    [290, 120],
+    [352, 156],
+  ],
+];
+const TWIGS = [
+  [
+    [104, 49],
+    [122, 30],
+    [146, 26],
+    [176, 14],
+  ],
+  [
+    [196, 88],
+    [212, 108],
+    [236, 122],
+    [268, 134],
+  ],
+  [
+    [66, 34],
+    [78, 56],
+    [96, 68],
+    [122, 82],
+  ],
+  [
+    [262, 116],
+    [280, 98],
+    [302, 92],
+    [330, 84],
+  ],
+];
+// Where its flowers grow, in bunches: [curve, how far along it, how many flowers, how many buds, size].
+const BUNCHES = [
+  [TWIGS[0], 1, 3, 2, 0.95],
+  [TWIGS[1], 1, 3, 2, 1],
+  [TWIGS[2], 1, 3, 1, 0.9],
+  [TWIGS[3], 1, 2, 2, 0.85],
+  [BOUGH[1], 1, 3, 2, 1],
+  [BOUGH[0], 0.42, 2, 1, 1.1],
+  [BOUGH[0], 0.97, 3, 0, 1.2],
+  [BOUGH[1], 0.46, 2, 1, 1.05],
+  [TWIGS[0], 0.45, 1, 1, 0.8],
+  [TWIGS[3], 0.5, 1, 1, 0.8],
+];
+
+/** One of CHERRY's drawings (bx-cherry or bx-bud), at (x, y), turned and sized. */
+const cherry = (id, x, y, turn, size) =>
+  `<use href="#${id}" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(turn)}) scale(${fx(size)})"/>`;
+
+/**
+ * A bunch of `n` flowers and `nb` buds on their stalks, all from (x, y).
+ * heading: which way they face (degrees, 0 is up); tip: at the end of a twig,
+ * where they open out ahead of it instead of all round. Returns the bunch in
+ * the parts it's drawn in, so that no stalk crosses another bunch's flower:
+ * [stalks (a path), buds, flowers].
+ */
+function bunch(r, x, y, heading, tip, n, nb, size) {
+  let stalks = '';
+  let buds = '';
+  let flowers = '';
+  const from = heading - 20 + r() * 40;
+  for (let i = 0; i < n + nb; i++) {
+    const bud = i % 3 === 1 && i / 3 < nb;
+    const a = from + (tip ? (i / (n + nb - 1) - 0.5) * 230 : (i * 360) / (n + nb) + 90);
+    const d = (bud ? between(r, 17, 23) : between(r, 11, 16)) * size;
+    const [px, py] = go(x, y, a, d);
+    const [mx, my] = go(x, y, a + 20, d * 0.55);
+    stalks += `M${fx(x)} ${fx(y)}Q${fx(mx)} ${fx(my)} ${fx(px)} ${fx(py)}`;
+    if (bud) buds += cherry('bx-bud', px, py, a, size * 0.95);
+    else flowers += cherry('bx-cherry', px, py, r() * 72, size * between(r, 0.86, 1.1));
+  }
+  return [stalks, buds, flowers];
+}
+const STALK = 'stroke:#a08a63;stroke-width:1.5';
+
+/** A cherry bough in flower (needs CHERRY on the page), in a 400 x 220 box, growing in from its left edge. */
+function cherryBough(r) {
+  const wood = TWIGS.map((t) => limb([t], 4.4, 1.6)).join('') + limb(BOUGH, 9, 2.6);
+  const parts = ['', '', ''];
+  for (const [curve, t, n, nb, size] of BUNCHES) {
+    const [x, y, way] = along(curve, t);
+    bunch(r, x, y, (way * 180) / Math.PI + 90, t === 1, n, nb, size).forEach((p, i) => (parts[i] += p));
+  }
+  const [stalks, buds, flowers] = parts;
+  return `<svg viewBox="0 0 400 220">${wood}<path d="${stalks}" style="${STALK}"/>${buds}${flowers}</svg>`;
+}
+
+/** A loose cherry petal (needs CHERRY on the page). */
+const CHERRY_PETAL = `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fill:url(#bx-pink)"/></svg>`;
 
 /** A four-point sparkle (viewBox -10..10). */
 const SPARKLE = 'M0-10C1 -2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z';
@@ -167,7 +317,8 @@ function flatCloud(r) {
   const shape = (dx, dy, k) =>
     puffs.map(([x, y, rad]) => `<circle cx="${fx(x + dx)}" cy="${fx(y + dy)}" r="${fx(rad * k)}"/>`).join('');
   return (
-    `<svg viewBox="0 0 100 60"><defs><clipPath id="${id}"><rect width="100" height="51"/></clipPath></defs>` +
+    // (only the foot is cut off: the puffs may reach past the box's other sides)
+    `<svg viewBox="0 0 100 60"><defs><clipPath id="${id}"><rect x="-20" y="-20" width="140" height="71"/></clipPath></defs>` +
     `<g clip-path="url(#${id})"><g style="fill:#b7d2ee">${shape(0, 0, 1)}</g>` +
     `<g style="fill:#e3effb">${shape(-0.5, -3.5, 0.97)}</g>` +
     `<g style="fill:#ffffff">${shape(-1.5, -6, 0.86)}</g></g></svg>`
@@ -277,15 +428,85 @@ function meadowFlower(petal, middle = '#ffd84a') {
 }
 const MEADOW_PETALS = ['#ffffff', '#f7a8c8', '#ffe066', '#cdb0f5'];
 
-/** A butterfly (viewBox -10..10); the wings flap by squashing sideways. */
-function butterfly(c) {
+/** A butterfly (viewBox -10..10) with wings of colour c, darker at their edges (edge); they flap by squashing sideways. */
+function butterfly(c, edge) {
+  const upper = 'M0 -1C-3.4 -8.4 -9.6 -8.6 -9.3 -3.6C-9.1 0.4 -3.6 1.2 0 0Z';
+  const lower = 'M0 0C-3 0.6 -7.4 2.6 -6.2 6.2C-5 9 -1.4 5.4 0 1Z';
+  // (one side drawn, then again the other way round)
+  const side =
+    `<path d="${lower}" style="fill:${edge}"/><path d="M-0.6 0.9C-2.8 1.4 -6 3 -5.2 5.7C-4.3 7.6 -1.7 4.8 -0.6 1.8Z" style="fill:${c}"/>` +
+    `<path d="${upper}" style="fill:${edge}"/><path d="M-0.7 -1.3C-3.4 -7 -8.4 -7.3 -8.2 -3.6C-8 -0.6 -3.6 0.2 -0.7 -0.5Z" style="fill:${c}"/>` +
+    '<circle cx="-6.3" cy="-4.3" r="1" style="fill:#fff;fill-opacity:.75"/><circle cx="-4" cy="4.6" r=".8" style="fill:#fff;fill-opacity:.75"/>';
   return (
-    `<svg viewBox="-10 -10 20 20"><g style="fill:${c}">` +
-    '<path d="M0-1C-4-9-10-8-9-3-8 1-3 1 0 0ZM0-1C4-9 10-8 9-3 8 1 3 1 0 0Z"/>' +
-    '<path d="M0 0C-3 1-7 4-5 7-3 8-1 4 0 1ZM0 0C3 1 7 4 5 7 3 8 1 4 0 1Z" style="fill-opacity:.8"/></g>' +
-    '<path d="M0-3V5" style="stroke:#3a2a1a;stroke-width:1.2;stroke-linecap:round"/></svg>'
+    `<svg viewBox="-10 -10 20 20"><g>${side}</g><g transform="scale(-1 1)">${side}</g>` +
+    '<path d="M0 -2.8V4.4" style="stroke:#3a2a1a;stroke-width:1.3;stroke-linecap:round"/><path d="M0 -3.2Q-0.6 -5.6 -2.2 -6.6M0 -3.2Q0.6 -5.6 2.200 -6.6" style="stroke:#3a2a1a;stroke-width:.35;stroke-linecap:round"/></svg>'
   );
 }
+const BUTTERFLIES = [
+  ['#ffb02e', '#d9741a'],
+  ['#ffffff', '#b9c6e8'],
+  ['#f79ac8', '#cf5594'],
+];
+
+/** A tuft of grass standing on (x, y), about 5 * s tall, as path data. */
+const grassTuft = (x, y, s) =>
+  `M${fx(x - 2 * s)} ${fx(y)}l${fx(1.5 * s)} ${fx(-4 * s)} ${fx(0.6 * s)} ${fx(3.4 * s)} ${fx(1.4 * s)} ${fx(-5 * s)} ${fx(0.6 * s)} ${fx(4.4 * s)} ${fx(1.6 * s)} ${fx(-3.6 * s)} ${fx(0.4 * s)} ${fx(4.4 * s)}Z`;
+
+/** The petals of a little flower in the grass with its middle at (x, y), about 3.5 * s across, as path data: five, or only a dot when it's far off. */
+function smallPetals(x, y, s) {
+  if (s < 1.8) return oval(x, y, s, s);
+  let d = '';
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2;
+    d += oval(x + Math.cos(a) * s, y + Math.sin(a) * s * 0.8, s * 0.75, s * 0.75);
+  }
+  return d;
+}
+
+/**
+ * A meadow's grass and flowers: tufts and flowers are lists of [x, y, s,
+ * color], measured as for grassTuft and smallPetals. There can be thousands,
+ * so all those of one color in the same stretch of the meadow are one path:
+ * only a few dozen elements. (In stretches, because a path that crosses the
+ * whole screen is slow to paint.)
+ */
+function meadowPaths(tufts, flowers, H) {
+  const DEEP = 160; // how tall a stretch is, in px
+  /** Add d, something at the height y, to the path in `paths` for its color there. */
+  const add = (paths, y, color, d) => {
+    const key = `${Math.floor(Math.min(y, H) / DEEP)} ${color}`;
+    paths.set(key, (paths.get(key) ?? '') + d);
+  };
+  /** Those paths as elements, the far ones first. */
+  const drawn = (paths, look = '') =>
+    [...paths]
+      .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
+      .map(([key, d]) => `<path d="${d}" style="fill:${key.split(' ')[1]}${look}"/>`)
+      .join('');
+  const [grass, petals, middles] = [new Map(), new Map(), new Map()];
+  for (const [x, y, s, color] of tufts) add(grass, y, color, grassTuft(x, y, s));
+  for (const [x, y, s, color] of flowers) {
+    add(petals, y, color, smallPetals(x, y, s));
+    if (s >= 1.8) add(middles, y, '#ffcf3a', oval(x, y, s * 0.6, s * 0.6));
+  }
+  return drawn(grass, ';fill-opacity:.7') + drawn(petals) + drawn(middles);
+}
+
+/** `n` blades of tall grass growing up from the foot of a box `gw` by `gh` px. */
+function tallGrass(r, gw, gh, n) {
+  let blades = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * gw;
+    const bh = gh * between(r, 0.35, 1);
+    const lean = between(r, -gh * 0.12, gh * 0.12);
+    blades += `<path d="M${fx(x - 3)} ${fx(gh)}Q${fx(x + lean * 0.4 - 1.2)} ${fx(gh - bh * 0.5)} ${fx(x + lean)} ${fx(gh - bh)}Q${fx(x + lean * 0.4 + 2)} ${fx(gh - bh * 0.5)} ${fx(x + 3)} ${fx(gh)}Z" style="fill:${r() < 0.5 ? '#4f9a35' : '#7cc24a'}"/>`;
+  }
+  return blades;
+}
+
+/** What the near meadow is painted with, lighter further off. */
+const MEADOW_GREEN =
+  '<linearGradient id="bx-meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e061"/><stop offset="1" stop-color="#6fb543"/></linearGradient>';
 
 /** Rain as a tile that glides down (a bg-pan layer); `id` must be unique. */
 function rainTile(r, id, w, hgt, n, op, len) {
@@ -427,49 +648,14 @@ const ZED = ['XXX', '..X', '.X.', 'X..', 'XXX'];
 export const EXTRA_DESIGNS = {
   // Two flowering cherry boughs swaying in the top corners, petals tumbling down.
   blossom(r) {
-    // one bough (flip: the mirror one, for the other corner): a branch with flowers along it
-    const bough = (flip) => {
-      let flowers = '';
-      const pts = [
-        [70, 52],
-        [120, 70],
-        [150, 44],
-        [205, 98],
-        [240, 76],
-        [270, 130],
-        [300, 112],
-        [180, 140],
-        [95, 30],
-        [330, 150],
-      ];
-      for (const [x, y] of pts) {
-        flowers += blossomFlower(
-          x + between(r, -6, 6),
-          y + between(r, -6, 6),
-          between(r, 0.8, 1.35),
-          r() * 72,
-          fx(between(r, 0.4, 0.62))
-        );
-      }
-      for (let i = 0; i < 9; i++) {
-        flowers += blossomFlower(
-          between(r, 40, 340),
-          between(r, 30, 160),
-          between(r, 0.4, 0.6),
-          r() * 72,
-          0.3
-        );
-      }
-      const branch =
-        `<path d="M-20 10C60 30 120 50 180 80S290 120 360 160" style="fill:none;stroke:var(--text);stroke-opacity:.2;stroke-width:7;stroke-linecap:round"/>` +
-        `<path d="M110 52C130 30 150 26 175 20M200 88C215 110 235 120 262 126M70 36C80 60 95 70 110 80M265 118C280 100 300 98 320 92" style="fill:none;stroke:var(--text);stroke-opacity:.17;stroke-width:3.5;stroke-linecap:round"/>`;
-      return el(
-        `bx-bough ${flip ? 'bx-bough-r' : ''}`,
+    // one bough (side: 'bx-bough-r' for the one on the right, the other way round)
+    const bough = (side = '') =>
+      el(
+        `bx-bough ${side}`,
         { '--d': `${fx(between(r, 9, 13))}s`, '--delay': `${fx(-r() * 10)}s` },
-        `<svg viewBox="0 0 400 220"${flip ? ' style="transform:scaleX(-1)"' : ''}>${branch}${flowers}</svg>`
+        cherryBough(r)
       );
-    };
-    let h = '';
+    let h = CHERRY;
     // soft dreamy light
     for (let i = 0; i < 5; i++) {
       const s = between(r, 26, 48);
@@ -485,7 +671,7 @@ export const EXTRA_DESIGNS = {
         ...timing(r, 24, 40),
       });
     }
-    h += bough(false) + bough(true);
+    h += bough() + bough('bx-bough-r');
     for (let i = 0; i < 28; i++) {
       const s = between(r, 2.6, 5.4);
       const t0 = r() * 360;
@@ -499,8 +685,9 @@ export const EXTRA_DESIGNS = {
           swayX: between(r, 3, 8),
           turn: [t0, t0 + between(r, 140, 300)],
           inner: 'bx-tumble',
+          op: between(r, 0.65, 0.95),
         },
-        `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fill:var(--accent);fill-opacity:${fx(between(r, 0.38, 0.7))}"/></svg>`
+        CHERRY_PETAL
       );
     }
     return h;
@@ -1122,29 +1309,24 @@ export const EXTRA_DESIGNS = {
       paint(box) {
         const dpr = window.devicePixelRatio || 1;
         const places = [...box.querySelectorAll('.bx-frow > canvas')];
-        return plumageFill(
-          places,
-          `${W}x${H}@${dpr}`,
-          (paint) =>
-            paint && {
-              bands: places.map((c, i) => ({
-                w: c.clientWidth,
-                h: c.clientHeight,
-                top: bands[i].top,
-                rows: bands[i].rows,
-              })),
-              // sharp enough for the biggest feather at this screen's pixel density
-              scale: s * 1.1 * Math.min(dpr, 1.5) * 1.05,
-              colours: featherColours(),
-              // (the warm light and darker edges are painted in too: one layer fewer)
-              shadowY: L * 0.04,
-              shadowBlur: L * 0.03,
-              W,
-              H,
-              left: -pad,
-              dpr,
-            }
-        );
+        return plumageFill(places, `${W}x${H}@${dpr}`, () => ({
+          bands: places.map((c, i) => ({
+            w: c.clientWidth,
+            h: c.clientHeight,
+            top: bands[i].top,
+            rows: bands[i].rows,
+          })),
+          // sharp enough for the biggest feather at this screen's pixel density
+          scale: s * 1.1 * Math.min(dpr, 1.5) * 1.05,
+          colours: featherColours(),
+          // (the warm light and darker edges are painted in too: one layer fewer)
+          shadowY: L * 0.04,
+          shadowBlur: L * 0.03,
+          W,
+          H,
+          left: -pad,
+          dpr,
+        }));
       },
     };
   },
@@ -1193,49 +1375,33 @@ export const EXTRA_DESIGNS = {
     const far = hillPath(r, W, horizon - M * 0.03, M * 0.05, H);
     const mid = hillPath(r, W, horizon + M * 0.03, M * 0.06, H);
     const near = hillPath(r, W, horizon + H * 0.14, M * 0.05, H);
-    let tufts = '';
-    let flowers = '';
+    const tufts = [];
+    const flowers = [];
     for (let i = 0; i < (W * H) / 900; i++) {
       const t = Math.sqrt(r());
       const y = horizon + M * 0.02 + t * (H - horizon);
       const x = r() * W;
       const s = (0.5 + t * 2.4) * (M / 400);
-      tufts += `<path d="M${fx(x - 2 * s)} ${fx(y)}l${fx(1.5 * s)} ${fx(-4 * s)} ${fx(0.6 * s)} ${fx(3.4 * s)} ${fx(1.4 * s)} ${fx(-5 * s)} ${fx(0.6 * s)} ${fx(4.4 * s)} ${fx(1.6 * s)} ${fx(-3.6 * s)} ${fx(0.4 * s)} ${fx(4.4 * s)}Z" style="fill:${r() < 0.5 ? '#5d9e36' : '#c9ec78'};fill-opacity:.7"/>`;
+      tufts.push([x, y, s, r() < 0.5 ? '#5d9e36' : '#c9ec78']);
     }
     for (let i = 0; i < (W * H) / 1500; i++) {
       const t = Math.pow(r(), 0.6);
       const y = horizon + M * 0.03 + t * (H - horizon);
       const x = r() * W;
       const s = (0.6 + t * 2.6) * (M / 400);
-      const c = MEADOW_PETALS[Math.floor(r() * MEADOW_PETALS.length)];
-      if (s < 1.8) flowers += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s)}" style="fill:${c}"/>`;
-      else {
-        for (let k = 0; k < 5; k++) {
-          const a = (k / 5) * Math.PI * 2;
-          flowers += `<circle cx="${fx(x + Math.cos(a) * s)}" cy="${fx(y + Math.sin(a) * s * 0.8)}" r="${fx(s * 0.75)}" style="fill:${c}"/>`;
-        }
-        flowers += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * 0.6)}" style="fill:#ffcf3a"/>`;
-      }
+      flowers.push([x, y, s, pick(r, MEADOW_PETALS)]);
     }
     h += screen(
-      `<defs><linearGradient id="bx-meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e061"/><stop offset="1" stop-color="#6fb543"/></linearGradient></defs>` +
+      `<defs>${MEADOW_GREEN}</defs>` +
         `<path d="${far}" style="fill:#94c9a6"/>` +
         `<path d="${mid}" style="fill:#8acb58"/>` +
         `<path d="${near}" style="fill:url(#bx-meadow)"/>` +
-        tufts +
-        flowers
+        meadowPaths(tufts, flowers, H)
     );
     // tall grass along the bottom, swaying in the breeze
     for (let g = 0; g < 5; g++) {
       const gw = W * 0.32;
       const gh = M * 0.2;
-      let blades = '';
-      for (let i = 0; i < 26; i++) {
-        const x = r() * gw;
-        const bh = gh * between(r, 0.35, 1);
-        const lean = between(r, -gh * 0.12, gh * 0.12);
-        blades += `<path d="M${fx(x - 3)} ${fx(gh)}Q${fx(x + lean * 0.4)} ${fx(gh - bh * 0.5)} ${fx(x + lean)} ${fx(gh - bh)}Q${fx(x + 1)} ${fx(gh - bh * 0.5)} ${fx(x + 3)} ${fx(gh)}Z" style="fill:${r() < 0.5 ? '#4f9a35' : '#7cc24a'}"/>`;
-      }
       h += el(
         'bx-blades',
         {
@@ -1245,11 +1411,11 @@ export const EXTRA_DESIGNS = {
           '--d': `${fx(between(r, 3.5, 5))}s`,
           '--delay': `${fx(-g * 0.6)}s`,
         },
-        `<svg width="100%" height="100%">${blades}</svg>`
+        `<svg width="100%" height="100%">${tallGrass(r, gw, gh, 26)}</svg>`
       );
     }
     // butterflies wandering about
-    ['#ffb02e', '#ffffff', '#f48fc0'].forEach((c, i) => {
+    BUTTERFLIES.forEach((colours) => {
       h += el(
         'bg-shape bg-float',
         {
@@ -1261,7 +1427,7 @@ export const EXTRA_DESIGNS = {
           '--dy': `${fx(between(r, -14, 4))}vmin`,
           ...timing(r, 7, 11),
         },
-        el('bx-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterfly(c))
+        el('bx-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterfly(...colours))
       );
     });
     return h;
@@ -1942,22 +2108,24 @@ export const EXTRA_WINS = {
               '--sd': `${fx(between(r, 0.35, 0.7))}s`,
               '--sdelay': '0s',
             },
-            `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fill:var(--accent);fill-opacity:${fx(between(r, 0.5, 0.9))}"/></svg>`
+            CHERRY_PETAL
           )
         );
       }
+      const across = r();
       for (let i = 0; i < 8; i++) {
         const s = between(r, 12, 24);
         h += el(
           'bx-bloom',
           {
-            left: `calc(${fx(between(r, 5, 90))}% - ${fx(s / 2)}vmin)`,
-            top: `calc(${fx(between(r, 8, 88))}% - ${fx(s / 2)}vmin)`,
+            // (spread about: no two on top of each other)
+            left: `calc(${fx(8 + ((i * 0.618 + across) % 1) * 84)}% - ${fx(s / 2)}vmin)`,
+            top: `calc(${fx(10 + (i / 7) * 78)}% - ${fx(s / 2)}vmin)`,
             width: `${fx(s)}vmin`,
             height: `${fx(s)}vmin`,
             '--t': `${fx(0.2 + r() * 1.8)}s`,
           },
-          `<svg viewBox="-26 -26 52 52">${blossomFlower(0, 0, 1.5, r() * 72, 0.8)}</svg>`
+          `<svg viewBox="-26 -26 52 52"><use href="#bx-cherry" transform="rotate(${fx(r() * 72)}) scale(1.5)"/></svg>`
         );
       }
       return h;

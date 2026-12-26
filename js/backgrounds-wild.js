@@ -1615,6 +1615,27 @@ function orchid(r, h, petal, lip, lean = 1) {
   return s + pot(h * 0.24, ph);
 }
 
+/** A fuchsia hanging from (x, y), 3 f across: a pink tube, four sepals swept back from it, a purple skirt and long stamens. */
+function fuchsia(x, y, f) {
+  const sepals = [
+    'M-.3 .72C-.8 .5-1.35 .62-1.6 .2-1.62.95-1 1.45-.3 1.3Z',
+    'M-.34 .9C-.72 1.1-1 1.7-.98 2.05-.55 1.85-.12 1.6-.04 1.1Z',
+  ];
+  /** One of those and its twin on the other side. */
+  const both = (d, fill) =>
+    `<path d="${d}" style="fill:${fill}"/><path d="${d}" transform="scale(-1 1)" style="fill:${fill}"/>`;
+  return put(
+    '<path d="M-.14 2.1-.24 3M0 2.1V3.2M.14 2.1.24 3" style="fill:none;stroke:#d9408f;stroke-width:.09;stroke-linecap:round"/><path d="M-.24 3h.01M0 3.2h.01M.24 3h.01" style="stroke:#f7d774;stroke-width:.2;stroke-linecap:round"/>' +
+      both(sepals[0], '#c23380') +
+      '<path d="M-.42 1C-.78 1.5-.8 2.1-.6 2.32-.44 2.5-.22 2.32 0 2.46.22 2.32.44 2.5.6 2.32.8 2.1.78 1.5.42 1Z" style="fill:#7a3fb0"/><path d="M0 1.1C.3 1.6.26 2.1.1 2.42.3 2.36.46 2.48.6 2.32.8 2.1.78 1.5.42 1Z" style="fill:#62309a"/>' +
+      both(sepals[1], '#e0509b') +
+      '<path d="M-.16 0C-.24.4-.4.7-.42 1.1-.2 1.3.2 1.3.42 1.1.4.7.24.4.16 0Z" style="fill:#d9408f"/><ellipse cy="-.02" rx=".17" ry=".16" style="fill:#5aa96a"/>',
+    x,
+    y,
+    f
+  );
+}
+
 /** A hanging basket: its hook at (0, 0), chains c long down to a bowl rb across, ferns and trailing stems spilling out of it, fuchsias on some. */
 function basket(r, c, rb) {
   let s = `<path d="M0 0L${fx(-rb)} ${fx(c)}M0 0L${fx(rb)} ${fx(c)}M0 0V${fx(c)}" style="stroke:#a9b6ad;stroke-width:1"/>`;
@@ -1639,12 +1660,7 @@ function basket(r, c, rb) {
       leaves += blade(x, y, x + side * rb * 0.2, y + rb * 0.1, rb * 0.12, 0);
     }
     if (i % 2 === 0) {
-      // a fuchsia: four swept-back sepals and a bell under them
-      const f = rb * 0.13;
-      flowers +=
-        `<path d="M${fx(x1)} ${fx(y1)}L${fx(x1 - f * 1.5)} ${fx(y1 + f * 1.3)}L${fx(x1 - f * 0.3)} ${fx(y1 + f * 0.9)}L${fx(x1)} ${fx(y1 + f * 1.5)}L${fx(x1 + f * 0.3)} ${fx(y1 + f * 0.9)}L${fx(x1 + f * 1.5)} ${fx(y1 + f * 1.3)}Z" style="fill:#d9408f"/>` +
-        `<path d="M${fx(x1 - f * 0.55)} ${fx(y1 + f * 0.9)}h${fx(f * 1.1)}l${fx(-f * 0.15)} ${fx(f * 1.3)}h${fx(-f * 0.8)}Z" style="fill:#7a3fb0"/>` +
-        `<path d="M${fx(x1)} ${fx(y1 + f * 2.2)}v${fx(f)}" style="stroke:#d9408f;stroke-width:${fx(Math.max(0.8, f * 0.14))}"/>`;
+      flowers += fuchsia(x1, y1, rb * 0.13);
     }
   }
   s += `<path d="${stems}" style="fill:none;stroke:${LEAF[1]};stroke-width:1.2"/><path d="${leaves}" style="fill:${LEAF[2]}"/>${flowers}`;
@@ -1711,6 +1727,193 @@ export function flit(r, x, y, size, M, kind, secs, delay) {
   );
 }
 
+/** A round cactus in a pot, s across, with ribs and a pink flower on top, standing on (0, 0) (as all of these do). */
+const flowerCactus = (s) =>
+  pot(s * 0.9, s * 0.55) +
+  `<ellipse cx="0" cy="${fx(-s * 0.9)}" rx="${fx(s * 0.36)}" ry="${fx(s * 0.4)}" style="fill:${LEAF[1]}"/>` +
+  `<path d="M0 ${fx(-s * 1.3)}V${fx(-s * 0.52)}M${fx(-s * 0.18)} ${fx(-s * 1.24)}Q${fx(-s * 0.3)} ${fx(-s * 0.9)} ${fx(-s * 0.16)} ${fx(-s * 0.54)}M${fx(s * 0.18)} ${fx(-s * 1.24)}Q${fx(s * 0.3)} ${fx(-s * 0.9)} ${fx(s * 0.16)} ${fx(-s * 0.54)}" style="fill:none;stroke:${LEAF[3]};stroke-width:${fx(Math.max(1, s * 0.03))}"/>` +
+  put(orchidBloom(s * 0.34, '#ff8fb8', '#ffd84d'), 0, -s * 1.32, 1);
+
+/** A snake plant: six stiff upright leaves in a pot. */
+const snakePlant = (s) => {
+  let d = '';
+  [-0.5, -0.2, 0.1, 0.4, -0.35, 0.25].forEach((o, i) => {
+    d += `<path d="${blade(o * s * 0.3, -s * 0.4, o * s * 0.9 + (i % 2 ? 1 : -1) * s * 0.05, -s * (1.5 - Math.abs(o) * 0.7 - (i > 3 ? 0.3 : 0)), s * 0.16, o * 0.12)}" style="fill:${LEAF[i % 2]};stroke:#d9cf6a;stroke-width:${fx(Math.max(0.8, s * 0.016))}"/>`;
+  });
+  return d + pot(s * 0.8, s * 0.5);
+};
+
+/** A succulent in a blue-grey pot: three rings of pale leaves, the smallest innermost. */
+const succulent = (s) => {
+  let d = pot(s * 0.95, s * 0.5, ['#9fb6c9', '#b9cbd9', '#7f97ab']);
+  for (let ring = 0; ring < 3; ring++) {
+    const n = 7 - ring * 2;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * (1 + (i + 0.5) / n);
+      const l = s * (0.52 - ring * 0.13);
+      d += `<path d="${blade(0, -s * 0.5, Math.cos(a) * l, -s * 0.5 + Math.sin(a) * l * 0.8, l * 0.42, 0)}" style="fill:${['#8fc4ad', '#a9d6c0', '#c6e6d4'][ring]}"/>`;
+    }
+  }
+  return d;
+};
+
+/** A watering can, seen from the side. */
+const wateringCan = (s) =>
+  put(
+    '<path d="M40 22L59 7L56.5 4.5L39 15Z" style="fill:#93abc0"/>' +
+      '<ellipse cx="58.5" cy="5.5" rx="2.2" ry="4.6" transform="rotate(38 58.5 5.5)" style="fill:#7f97ab"/>' +
+      '<path d="M14 16C2 14 0 30 12 33" style="fill:none;stroke:#93abc0;stroke-width:2.6;stroke-linecap:round"/>' +
+      '<path d="M13 13H41L43 40H11Z" style="fill:#a9bfd0"/>' +
+      '<path d="M33 13H41L43 40H34Z" style="fill:#8aa3b8;fill-opacity:.6"/>' +
+      '<path d="M12.2 22H41.8M11.6 31H42.4" style="stroke:#8aa3b8;stroke-width:1.2"/>' +
+      '<ellipse cx="27" cy="13" rx="14" ry="2.6" style="fill:#c4d5e2"/>',
+    -s * 0.5,
+    -s * 0.68,
+    s / 60
+  );
+
+/** A tray of six seedlings, each a stalk with two small leaves. */
+const seedlings = (s) => {
+  let d = `<path d="M${fx(-s * 0.6)} ${fx(-s * 0.2)}H${fx(s * 0.6)}L${fx(s * 0.54)} 0H${fx(-s * 0.54)}Z" style="fill:#6f5b47"/><rect x="${fx(-s * 0.56)}" y="${fx(-s * 0.24)}" width="${fx(s * 1.12)}" height="${fx(s * 0.07)}" style="fill:#4d3d2f"/>`;
+  for (let i = 0; i < 6; i++) {
+    const x = (i - 2.5) * s * 0.19;
+    d += `<path d="M${fx(x)} ${fx(-s * 0.22)}v${fx(-s * 0.14)}" style="stroke:${LEAF[2]};stroke-width:1.2"/><path d="${blade(x, -s * 0.36, x - s * 0.08, -s * 0.44, s * 0.06)}${blade(x, -s * 0.36, x + s * 0.08, -s * 0.44, s * 0.06)}" style="fill:${LEAF[3]}"/>`;
+  }
+  return d;
+};
+
+/** A stack of three empty pots. */
+const potStack = (s) =>
+  put(pot(s * 0.8, s * 0.5), s * 0.05, -s * 0.5, 1) +
+  put(pot(s * 0.8, s * 0.5), -s * 0.02, -s * 0.25, 1) +
+  pot(s * 0.8, s * 0.5);
+
+/** A fern in a pot: seven fronds arching out to both sides. */
+const pottedFern = (r, s) => {
+  let d = '';
+  for (let i = 0; i < 7; i++) {
+    const side = i % 2 ? 1 : -1;
+    const [lv, rib] = frond(r, s * between(r, 0.8, 1.15), side * between(r, 0.5, 1.3), s * 0.22, 10);
+    d += `<g transform="translate(0 ${fx(-s * 0.42)}) rotate(${fx(side * between(r, 4, 34))})"><path d="${lv}" style="fill:${LEAF[i % 3]}"/><path d="${rib}" style="fill:none;stroke:${LEAF[0]};stroke-width:1"/></g>`;
+  }
+  return d + pot(s * 0.8, s * 0.48);
+};
+
+/** A sack of compost, s across, tied at the neck, standing at (x, y). */
+const sack = (x, y, s) =>
+  `<path d="M${fx(x - s * 0.5)} ${fx(y)}C${fx(x - s * 0.62)} ${fx(y - s * 0.5)} ${fx(x - s * 0.4)} ${fx(y - s * 0.82)} ${fx(x - s * 0.14)} ${fx(y - s * 0.86)}L${fx(x - s * 0.2)} ${fx(y - s)}H${fx(x + s * 0.2)}L${fx(x + s * 0.14)} ${fx(y - s * 0.86)}C${fx(x + s * 0.4)} ${fx(y - s * 0.82)} ${fx(x + s * 0.62)} ${fx(y - s * 0.5)} ${fx(x + s * 0.5)} ${fx(y)}Z" style="fill:#d9c49a"/>` +
+  `<path d="M${fx(x - s * 0.16)} ${fx(y - s * 0.86)}h${fx(s * 0.32)}" style="stroke:#9a7f52;stroke-width:${fx(Math.max(1, s * 0.05))};stroke-linecap:round"/>` +
+  `<rect x="${fx(x - s * 0.22)}" y="${fx(y - s * 0.56)}" width="${fx(s * 0.44)}" height="${fx(s * 0.26)}" rx="${fx(s * 0.04)}" style="fill:${LEAF[2]};fill-opacity:.8"/>`;
+
+/** A crate of slats, 1.2 s across, standing at (x, y): three to a side, nailed to a post at each end. */
+function crate(x, y, s) {
+  let g = `<rect x="${fx(x - s * 0.58)}" y="${fx(y - s * 0.6)}" width="${fx(s * 1.16)}" height="${fx(s * 0.58)}" style="fill:#7d5b38"/>`;
+  for (let i = 0; i < 3; i++)
+    g += `<rect x="${fx(x - s * 0.6)}" y="${fx(y - s * (0.62 - i * 0.215))}" width="${fx(s * 1.2)}" height="${fx(s * 0.19)}" style="fill:${i % 2 ? '#ae8455' : '#ba9062'}"/>`;
+  let nails = '';
+  for (const side of [-1, 1]) {
+    g += `<rect x="${fx(x + side * s * 0.52 - s * 0.055)}" y="${fx(y - s * 0.64)}" width="${fx(s * 0.11)}" height="${fx(s * 0.64)}" style="fill:#94693f"/>`;
+    for (let i = 0; i < 3; i++) nails += `M${fx(x + side * s * 0.52)} ${fx(y - s * (0.525 - i * 0.215))}h.01`;
+  }
+  return g + `<path d="${nails}" style="stroke:#5f4327;stroke-width:${fx(s * 0.032)};stroke-linecap:round"/>`;
+}
+
+// A ladybird walking to the right, in a 20 x 14 box: its legs, feelers and
+// head, then its shell, with a shaded foot, spots and a shine.
+const LADYBIRD =
+  '<path d="M5.2 11.3L3.9 12.4 3.6 13.6M9.2 11.5L8.8 12.6 9.3 13.6M13 11.2L14.2 12.4 14.2 13.6" style="fill:none;stroke:#2a2224;stroke-width:.75;stroke-linecap:round;stroke-linejoin:round"/>' +
+  '<path d="M17.3 6.9C17.5 5.5 18.2 4.6 19.2 4.4M16.2 6.4C16.1 5 16.6 3.9 17.5 3.4" style="fill:none;stroke:#2a2224;stroke-width:.42;stroke-linecap:round"/>' +
+  '<path d="M12.6 6.4C16 5.2 18.8 7 18.8 9.3C18.8 11.3 17 12.1 14 11.8Z" style="fill:#2a2224"/>' +
+  '<path d="M14.9 6.6C16.2 6.7 16.6 7.7 16 8.6L14.9 8.4Z" style="fill:#fff"/><circle cx="17.4" cy="8.7" r=".42" style="fill:#fff"/>' +
+  '<path d="M1.1 11.3C.9 5.2 4.9 1 9.5 1C13.4 1 15.7 5.4 15.7 11.2C11.4 12.1 5.5 12.1 1.1 11.3Z" style="fill:#e23b2e"/>' +
+  '<path d="M1.1 11.3C1.1 10.5 1.15 9.8 1.3 9.1C5.5 10.6 11.6 10.6 15.6 9.3Q15.7 10.2 15.7 11.2C11.4 12.1 5.5 12.1 1.1 11.3Z" style="fill:#b92b24"/>' +
+  '<g style="fill:#2a2224"><ellipse cx="4.9" cy="6.9" rx="1.35" ry="1.5"/><ellipse cx="9.7" cy="4.4" rx="1.45" ry="1.35"/><ellipse cx="9.2" cy="8.7" rx="1.3" ry="1.2"/><ellipse cx="13.2" cy="7.2" rx="1" ry="1.35"/></g>' +
+  '<path d="M3.6 4.7C4.4 3.5 5.5 2.7 6.8 2.2" style="fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:.75;stroke-linecap:round"/>';
+
+const IRON = '#b9ccb5'; // the ironwork, in the shade of its own white paint
+/** The style of a bar of the ironwork, `w` px thick (never under 1). */
+const bar = (w) => `fill:none;stroke:${IRON};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round`;
+
+const FAN_SPOKES = 12; // the fan window's, wall to wall (the roof's bars run on from them)
+/** The fan window: spokes from a hub at (cx, y) and rings round it, rx px out to each side and ry px up. M sets how thick its bars are. */
+function fanWindow(cx, y, rx, ry, M) {
+  /** A half ring, `f` of the way out from its middle. */
+  const arc = (f) =>
+    `M${fx(cx - rx * f)} ${fx(y)}A${fx(rx * f)} ${fx(ry * f)} 0 0 1 ${fx(cx + rx * f)} ${fx(y)}`;
+  let thin = arc(0.46) + arc(0.74);
+  for (let i = 1; i < FAN_SPOKES; i++) {
+    const a = Math.PI * (i / FAN_SPOKES);
+    thin += `M${fx(cx - Math.cos(a) * rx * 0.2)} ${fx(y - Math.sin(a) * ry * 0.2)}L${fx(cx - Math.cos(a) * rx)} ${fx(y - Math.sin(a) * ry)}`;
+  }
+  return (
+    `<path d="${thin}" style="${bar(M * 0.006)}"/>` +
+    // the arch itself, and the hub
+    `<path d="${arc(1)}" style="${bar(M * 0.016)}"/>` +
+    `<path d="${arc(0.2)}Z" style="fill:#eaf3e4;stroke:${IRON};stroke-width:${fx(Math.max(1, M * 0.009))}"/>`
+  );
+}
+/** The low brick wall from `y` down, and the stone sill along its top. M sets how big its bricks are. */
+function brickWall(W, H, y, M) {
+  const [bw, bh] = [M * 0.08, M * 0.03];
+  let mortar = '';
+  for (let row = 0, at = y + bh; at < H; row++, at += bh) {
+    mortar += `M0 ${fx(at)}H${fx(W)}`;
+    for (let x = (row % 2 ? 0 : bw / 2) + ((W / 2) % bw); x < W; x += bw)
+      mortar += `M${fx(x)} ${fx(at - bh)}v${fx(bh)}`;
+  }
+  return (
+    `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(H - y)}" style="fill:#ecd9c8"/>` +
+    `<path d="${mortar}" style="fill:none;stroke:#f8efe5;stroke-width:1.4"/>` +
+    `<rect y="${fx(y - M * 0.012)}" width="${fx(W)}" height="${fx(M * 0.024)}" rx="${fx(M * 0.006)}" style="fill:#dfe7da"/>`
+  );
+}
+
+/** The potting bench, its top at y, with spare pots, sacks and crates on the shelf under it. M sets how thick it is. */
+function pottingBench(r, W, H, M, y) {
+  let front = '';
+  const bt = Math.max(4, M * 0.022); // the top's thickness
+  const under = H - y - bt; // the space beneath it
+  const apron = under * 0.2;
+  const shelf = H - Math.max(3, under * 0.14);
+  // under the bench: the wall in its shade, and a shelf of spare pots, a sack of compost, a crate
+  front += `<rect y="${fx(y + bt)}" width="${fx(W)}" height="${fx(under)}" style="fill:#c9b29b"/>`;
+  const lw = Math.max(4, M * 0.03); // how wide its legs are
+  const spans = Math.max(2, Math.round(W / (M * 0.55)));
+  const legs = Array.from({ length: spans + 1 }, (_, i) => (W - lw) * (i / spans));
+  {
+    const s = Math.min(M * 0.085, (shelf - y - bt - apron) * 0.95);
+    const n = Math.max(3, Math.round(W / (M * 0.3)));
+    for (let i = 0; i < n; i++) {
+      let x = (W * (i + between(r, 0.25, 0.75))) / n;
+      // (not behind a leg)
+      for (const leg of legs) {
+        const off = x - leg - lw / 2;
+        const clear = s * 0.72 + lw / 2;
+        if (Math.abs(off) < clear) x += (off < 0 ? -clear : clear) - off;
+      }
+      const kind = i % 3;
+      if (kind === 0) {
+        front +=
+          put(pot(s * 0.8, s * 0.5), x, shelf, 1) +
+          put(pot(s * 0.8, s * 0.5), x + s * 0.04, shelf - s * 0.26, 1);
+      } else if (kind === 1) {
+        front += sack(x, shelf, s);
+      } else {
+        front += crate(x, shelf, s);
+      }
+    }
+  }
+  // its legs, the shelf, the board under the top, and the top itself
+  front +=
+    `<rect y="${fx(shelf)}" width="${fx(W)}" height="${fx(H - shelf)}" style="fill:#b78a5e"/>` +
+    `<g style="fill:#a67c52">${legs.map((x) => `<rect x="${fx(x)}" y="${fx(y + bt)}" width="${fx(lw)}" height="${fx(under)}"/>`).join('')}</g>` +
+    `<rect y="${fx(y + bt)}" width="${fx(W)}" height="${fx(apron)}" style="fill:#c0935f"/>` +
+    `<path d="M0 ${fx(y + bt + apron)}H${fx(W)}" style="stroke:#946a42;stroke-opacity:.55;stroke-width:1.2"/>` +
+    `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(bt)}" style="fill:#d9b182"/>` +
+    `<path d="M0 ${fx(y + bt)}H${fx(W)}" style="stroke:#946a42;stroke-opacity:.6;stroke-width:1.2"/>`;
+  return front;
+}
+
 /** Greenhouse: inside an old glasshouse: a great fan window in white ironwork, hanging baskets, orchids on the potting bench, big leaves and butterflies. */
 function greenhouse(r) {
   const W = window.innerWidth;
@@ -1727,9 +1930,6 @@ function greenhouse(r) {
   const ry = Math.min(eaves - Math.max(M * 0.05, H * 0.07), rx);
   layout.bench = bench;
   layout.fan = [cx, eaves, rx, ry];
-  const BAR = '#b9ccb5'; // the ironwork, in the shade of its own white paint
-  // the style of a bar of the ironwork, `w` px thick (never under 1)
-  const line = (w) => `fill:none;stroke:${BAR};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round`;
 
   // ---- outside, through the glass: trees, soft with distance ----
   let art = '';
@@ -1766,199 +1966,64 @@ function greenhouse(r) {
       thin += `M${fx(x)} ${fx(eaves)}V${fx(sill)}`;
     });
     mid += `M0 ${fx((eaves + sill) / 2)}H${fx(W)}`;
-    // the fan window: spokes from its middle, and two rings
-    const spokes = 12;
-    for (let i = 1; i < spokes; i++) {
-      const a = Math.PI * (i / spokes);
-      thin += `M${fx(cx - Math.cos(a) * rx * 0.2)} ${fx(eaves - Math.sin(a) * ry * 0.2)}L${fx(cx - Math.cos(a) * rx)} ${fx(eaves - Math.sin(a) * ry)}`;
-    }
-    // a half ring of the fan window, `f` of the way out from its middle
-    const arc = (f) =>
-      `M${fx(cx - rx * f)} ${fx(eaves)}A${fx(rx * f)} ${fx(ry * f)} 0 0 1 ${fx(cx + rx * f)} ${fx(eaves)}`;
-    thin += arc(0.46) + arc(0.74);
     // the roof beyond it, sloping away: its bars run on from the spokes
-    for (let i = 0; i <= spokes; i++) {
-      const a = Math.PI * (i / spokes);
+    for (let i = 0; i <= FAN_SPOKES; i++) {
+      const a = Math.PI * (i / FAN_SPOKES);
       const x0 = cx - Math.cos(a) * rx;
       const y0 = eaves - Math.sin(a) * ry;
       const far = Math.max(W, H);
       thin += `M${fx(x0)} ${fx(y0)}L${fx(x0 - Math.cos(a) * far)} ${fx(y0 - Math.sin(a) * far * (ry / rx))}`;
     }
     art +=
-      `<path d="${thin}" style="${line(M * 0.006)}"/>` +
-      `<path d="${mid}" style="${line(M * 0.009)}"/>` +
-      // the arch itself, the hub, and the beam the baskets hang from
-      `<path d="${arc(1)}" style="${line(M * 0.016)}"/>` +
-      `<path d="${arc(0.2)}Z" style="fill:#eaf3e4;stroke:${BAR};stroke-width:${fx(Math.max(1, M * 0.009))}"/>` +
-      `<path d="M0 ${fx(eaves)}H${fx(W)}M0 ${fx(eaves + M * 0.03)}H${fx(W)}" style="${line(M * 0.012)}"/>`;
+      `<path d="${thin}" style="${bar(M * 0.006)}"/>` +
+      `<path d="${mid}" style="${bar(M * 0.009)}"/>` +
+      fanWindow(cx, eaves, rx, ry, M) +
+      // the beam the baskets hang from
+      `<path d="M0 ${fx(eaves)}H${fx(W)}M0 ${fx(eaves + M * 0.03)}H${fx(W)}" style="${bar(M * 0.012)}"/>`;
     // rings along the beam, between its two rails
     let ringsD = '';
     for (let x = (cx % (gap / 2)) + gap / 4; x < W; x += gap / 2) {
       ringsD += `<circle cx="${fx(x)}" cy="${fx(eaves + M * 0.015)}" r="${fx(M * 0.008)}"/>`;
     }
-    art += `<g style="fill:none;stroke:${BAR};stroke-width:${fx(Math.max(1, M * 0.004))}">${ringsD}</g>`;
+    art += `<g style="fill:none;stroke:${IRON};stroke-width:${fx(Math.max(1, M * 0.004))}">${ringsD}</g>`;
     // the two columns the arch stands on
     [cx - rx, cx + rx].forEach((x) => {
       if (x < -M * 0.02 || x > W + M * 0.02) return;
       art +=
-        `<path d="M${fx(x)} ${fx(eaves + M * 0.03)}V${fx(sill)}" style="${line(M * 0.024)}"/>` +
-        `<path d="M${fx(x - M * 0.022)} ${fx(eaves + M * 0.045)}h${fx(M * 0.044)}M${fx(x - M * 0.022)} ${fx(sill - M * 0.012)}h${fx(M * 0.044)}" style="${line(M * 0.014)}"/>`;
+        `<path d="M${fx(x)} ${fx(eaves + M * 0.03)}V${fx(sill)}" style="${bar(M * 0.024)}"/>` +
+        `<path d="M${fx(x - M * 0.022)} ${fx(eaves + M * 0.045)}h${fx(M * 0.044)}M${fx(x - M * 0.022)} ${fx(sill - M * 0.012)}h${fx(M * 0.044)}" style="${bar(M * 0.014)}"/>`;
     });
   }
-  // the low brick wall, and its stone sill
-  {
-    const bh = M * 0.03;
-    let mortar = '';
-    for (let row = 0, y = sill + bh; y < H; row++, y += bh) {
-      mortar += `M0 ${fx(y)}H${fx(W)}`;
-      for (let x = (row % 2 ? 0 : M * 0.04) + (cx % (M * 0.08)); x < W; x += M * 0.08)
-        mortar += `M${fx(x)} ${fx(y - bh)}v${fx(bh)}`;
-    }
-    art +=
-      `<rect y="${fx(sill)}" width="${fx(W)}" height="${fx(H - sill)}" style="fill:#ecd9c8"/>` +
-      `<path d="${mortar}" style="fill:none;stroke:#f8efe5;stroke-width:1.4"/>` +
-      `<rect y="${fx(sill - M * 0.012)}" width="${fx(W)}" height="${fx(M * 0.024)}" rx="${fx(M * 0.006)}" style="fill:#dfe7da"/>`;
-  }
+  art += brickWall(W, H, sill, M);
 
   // ---- the potting bench and everything on it ----
   let front = '';
   {
-    const bt = Math.max(4, M * 0.022); // the top's thickness
-    const under = H - bench - bt; // the space beneath it
-    const apron = under * 0.2;
-    const shelf = H - Math.max(3, under * 0.14);
-    // under the bench: the wall in its shade, and a shelf of spare pots, a sack of compost, a crate
-    front += `<rect y="${fx(bench + bt)}" width="${fx(W)}" height="${fx(under)}" style="fill:#c9b29b"/>`;
-    {
-      const s = Math.min(M * 0.085, (shelf - bench - bt - apron) * 0.95);
-      const n = Math.max(3, Math.round(W / (M * 0.3)));
-      for (let i = 0; i < n; i++) {
-        const x = (W * (i + between(r, 0.25, 0.75))) / n;
-        const kind = i % 3;
-        if (kind === 0) {
-          front +=
-            put(pot(s * 0.8, s * 0.5), x, shelf, 1) +
-            put(pot(s * 0.8, s * 0.5), x + s * 0.04, shelf - s * 0.26, 1);
-        } else if (kind === 1) {
-          // a sack, tied at the neck
-          front +=
-            `<path d="M${fx(x - s * 0.5)} ${fx(shelf)}C${fx(x - s * 0.62)} ${fx(shelf - s * 0.5)} ${fx(x - s * 0.4)} ${fx(shelf - s * 0.82)} ${fx(x - s * 0.14)} ${fx(shelf - s * 0.86)}L${fx(x - s * 0.2)} ${fx(shelf - s)}H${fx(x + s * 0.2)}L${fx(x + s * 0.14)} ${fx(shelf - s * 0.86)}C${fx(x + s * 0.4)} ${fx(shelf - s * 0.82)} ${fx(x + s * 0.62)} ${fx(shelf - s * 0.5)} ${fx(x + s * 0.5)} ${fx(shelf)}Z" style="fill:#d9c49a"/>` +
-            `<path d="M${fx(x - s * 0.16)} ${fx(shelf - s * 0.86)}h${fx(s * 0.32)}" style="stroke:#9a7f52;stroke-width:${fx(Math.max(1, s * 0.05))};stroke-linecap:round"/>` +
-            `<rect x="${fx(x - s * 0.22)}" y="${fx(shelf - s * 0.56)}" width="${fx(s * 0.44)}" height="${fx(s * 0.26)}" rx="${fx(s * 0.04)}" style="fill:${LEAF[2]};fill-opacity:.8"/>`;
-        } else {
-          // a crate of slats
-          front +=
-            `<rect x="${fx(x - s * 0.6)}" y="${fx(shelf - s * 0.62)}" width="${fx(s * 1.2)}" height="${fx(s * 0.62)}" style="fill:#b48a5c"/>` +
-            `<path d="M${fx(x - s * 0.6)} ${fx(shelf - s * 0.42)}h${fx(s * 1.2)}M${fx(x - s * 0.6)} ${fx(shelf - s * 0.2)}h${fx(s * 1.2)}" style="stroke:#8f6a42;stroke-width:${fx(Math.max(1, s * 0.035))}"/>` +
-            `<path d="M${fx(x - s * 0.5)} ${fx(shelf - s * 0.62)}v${fx(s * 0.62)}M${fx(x + s * 0.5)} ${fx(shelf - s * 0.62)}v${fx(s * 0.62)}" style="stroke:#8f6a42;stroke-width:${fx(Math.max(1.5, s * 0.07))}"/>`;
-        }
-      }
-    }
-    // its legs, the shelf, the board under the top, and the top itself
-    {
-      const lw = Math.max(4, M * 0.03);
-      let legs = '';
-      const n = Math.max(2, Math.round(W / (M * 0.55)));
-      for (let i = 0; i <= n; i++)
-        legs += `<rect x="${fx((W - lw) * (i / n))}" y="${fx(bench + bt)}" width="${fx(lw)}" height="${fx(under)}"/>`;
-      front +=
-        `<rect y="${fx(shelf)}" width="${fx(W)}" height="${fx(H - shelf)}" style="fill:#b78a5e"/>` +
-        `<g style="fill:#a67c52">${legs}</g>` +
-        `<rect y="${fx(bench + bt)}" width="${fx(W)}" height="${fx(apron)}" style="fill:#c0935f"/>` +
-        `<path d="M0 ${fx(bench + bt + apron)}H${fx(W)}" style="stroke:#946a42;stroke-opacity:.55;stroke-width:1.2"/>` +
-        `<rect y="${fx(bench)}" width="${fx(W)}" height="${fx(bt)}" style="fill:#d9b182"/>` +
-        `<path d="M0 ${fx(bench + bt)}H${fx(W)}" style="stroke:#946a42;stroke-opacity:.6;stroke-width:1.2"/>`;
-    }
+    front += pottingBench(r, W, H, M, bench);
     // what stands where: [x as a part of the width, thing]
     const things = [];
     const magenta = ['#c2378f', '#7d1f5d'];
-    const white = ['#fdf6fb', '#c2378f'];
-    // a round cactus in a pot, with ribs and a pink flower on top
-    const cactus = (s) =>
-      pot(s * 0.9, s * 0.55) +
-      `<ellipse cx="0" cy="${fx(-s * 0.9)}" rx="${fx(s * 0.36)}" ry="${fx(s * 0.4)}" style="fill:${LEAF[1]}"/>` +
-      `<path d="M0 ${fx(-s * 1.3)}V${fx(-s * 0.52)}M${fx(-s * 0.18)} ${fx(-s * 1.24)}Q${fx(-s * 0.3)} ${fx(-s * 0.9)} ${fx(-s * 0.16)} ${fx(-s * 0.54)}M${fx(s * 0.18)} ${fx(-s * 1.24)}Q${fx(s * 0.3)} ${fx(-s * 0.9)} ${fx(s * 0.16)} ${fx(-s * 0.54)}" style="fill:none;stroke:${LEAF[3]};stroke-width:${fx(Math.max(1, s * 0.03))}"/>` +
-      put(orchidBloom(s * 0.34, '#ff8fb8', '#ffd84d'), 0, -s * 1.32, 1);
-    // a snake plant: six stiff upright leaves in a pot
-    const snake = (s) => {
-      let d = '';
-      [-0.5, -0.2, 0.1, 0.4, -0.35, 0.25].forEach((o, i) => {
-        d += `<path d="${blade(o * s * 0.3, -s * 0.4, o * s * 0.9 + (i % 2 ? 1 : -1) * s * 0.05, -s * (1.5 - Math.abs(o) * 0.7 - (i > 3 ? 0.3 : 0)), s * 0.16, o * 0.12)}" style="fill:${LEAF[i % 2]};stroke:#d9cf6a;stroke-width:${fx(Math.max(0.8, s * 0.016))}"/>`;
-      });
-      return d + pot(s * 0.8, s * 0.5);
-    };
-    // a succulent in a blue-grey pot: three rings of pale leaves, the smallest
-    // innermost
-    const rosette = (s) => {
-      let d = pot(s * 0.95, s * 0.5, ['#9fb6c9', '#b9cbd9', '#7f97ab']);
-      for (let ring = 0; ring < 3; ring++) {
-        const n = 7 - ring * 2;
-        for (let i = 0; i < n; i++) {
-          const a = Math.PI * (1 + (i + 0.5) / n);
-          const l = s * (0.52 - ring * 0.13);
-          d += `<path d="${blade(0, -s * 0.5, Math.cos(a) * l, -s * 0.5 + Math.sin(a) * l * 0.8, l * 0.42, 0)}" style="fill:${['#8fc4ad', '#a9d6c0', '#c6e6d4'][ring]}"/>`;
-        }
-      }
-      return d;
-    };
-    // a watering can, seen from the side
-    const can = (s) =>
-      put(
-        '<path d="M40 22L59 7L56.5 4.5L39 15Z" style="fill:#93abc0"/>' +
-          '<ellipse cx="58.5" cy="5.5" rx="2.2" ry="4.6" transform="rotate(38 58.5 5.5)" style="fill:#7f97ab"/>' +
-          '<path d="M14 16C2 14 0 30 12 33" style="fill:none;stroke:#93abc0;stroke-width:2.6;stroke-linecap:round"/>' +
-          '<path d="M13 13H41L43 40H11Z" style="fill:#a9bfd0"/>' +
-          '<path d="M33 13H41L43 40H34Z" style="fill:#8aa3b8;fill-opacity:.6"/>' +
-          '<path d="M12.2 22H41.8M11.6 31H42.4" style="stroke:#8aa3b8;stroke-width:1.2"/>' +
-          '<ellipse cx="27" cy="13" rx="14" ry="2.6" style="fill:#c4d5e2"/>',
-        -s * 0.5,
-        -s * 0.68,
-        s / 60
-      );
-    // a tray of six seedlings, each a stalk with two small leaves
-    const tray = (s) => {
-      let d = `<path d="M${fx(-s * 0.6)} ${fx(-s * 0.2)}H${fx(s * 0.6)}L${fx(s * 0.54)} 0H${fx(-s * 0.54)}Z" style="fill:#6f5b47"/><rect x="${fx(-s * 0.56)}" y="${fx(-s * 0.24)}" width="${fx(s * 1.12)}" height="${fx(s * 0.07)}" style="fill:#4d3d2f"/>`;
-      for (let i = 0; i < 6; i++) {
-        const x = (i - 2.5) * s * 0.19;
-        d += `<path d="M${fx(x)} ${fx(-s * 0.22)}v${fx(-s * 0.14)}" style="stroke:${LEAF[2]};stroke-width:1.2"/><path d="${blade(x, -s * 0.36, x - s * 0.08, -s * 0.44, s * 0.06)}${blade(x, -s * 0.36, x + s * 0.08, -s * 0.44, s * 0.06)}" style="fill:${LEAF[3]}"/>`;
-      }
-      return d;
-    };
-    // a stack of three empty pots
-    const stack = (s) =>
-      put(pot(s * 0.8, s * 0.5), s * 0.05, -s * 0.5, 1) +
-      put(pot(s * 0.8, s * 0.5), -s * 0.02, -s * 0.25, 1) +
-      pot(s * 0.8, s * 0.5);
-    // a fern in a pot: seven fronds arching out to both sides
-    const fern = (s) => {
-      let d = '';
-      for (let i = 0; i < 7; i++) {
-        const side = i % 2 ? 1 : -1;
-        const [lv, rib] = frond(r, s * between(r, 0.8, 1.15), side * between(r, 0.5, 1.3), s * 0.22, 10);
-        d += `<g transform="translate(0 ${fx(-s * 0.42)}) rotate(${fx(side * between(r, 4, 34))})"><path d="${lv}" style="fill:${LEAF[i % 3]}"/><path d="${rib}" style="fill:none;stroke:${LEAF[0]};stroke-width:1"/></g>`;
-      }
-      return d + pot(s * 0.8, s * 0.48);
-    };
+    const white = ['#f8e9f4', '#c2378f'];
     const u = M * 0.11; // the size things on the bench are measured in
     if (wide) {
       things.push(
-        [0.17, snake(u)],
+        [0.17, snakePlant(u)],
         [0.26, orchid(r, u * 2.7, ...magenta, 1)],
-        [0.36, rosette(u * 0.8)],
-        [0.44, can(u * 1.5)]
+        [0.36, succulent(u * 0.8)],
+        [0.44, wateringCan(u * 1.5)]
       );
       things.push(
-        [0.54, tray(u * 1.2)],
-        [0.63, cactus(u * 0.9)],
+        [0.54, seedlings(u * 1.2)],
+        [0.63, flowerCactus(u * 0.9)],
         [0.72, orchid(r, u * 2.4, ...white, -1)],
-        [0.81, stack(u * 0.8)],
-        [0.88, fern(u * 1.1)]
+        [0.81, potStack(u * 0.8)],
+        [0.88, pottedFern(r, u * 1.1)]
       );
     } else {
       things.push(
         [0.26, orchid(r, u * 2.7, ...magenta, 1)],
-        [0.43, rosette(u * 0.8)],
-        [0.57, can(u * 1.4)],
+        [0.43, succulent(u * 0.8)],
+        [0.57, wateringCan(u * 1.4)],
         [0.75, orchid(r, u * 2.3, ...white, -1)]
       );
     }
@@ -1988,7 +2053,7 @@ function greenhouse(r) {
         '--d': `${fx(between(r, 50, 80))}s`,
         '--delay': `${fx(-r() * 60)}s`,
       },
-      `<svg viewBox="0 0 100 22" preserveAspectRatio="none"><g style="fill:#fff;fill-opacity:.85">${puffs}</g></svg>`
+      `<svg viewBox="0 0 100 22" preserveAspectRatio="none"><g style="fill:#fff;opacity:.85">${puffs}</g></svg>`
     );
   }
   h += screen(art);
@@ -2064,16 +2129,12 @@ function greenhouse(r) {
   // a ladybird walking the edge of the bench
   {
     const lw = M * 0.028;
-    h += sprite(
-      'bw-dart',
-      W * 0.34,
-      bench - lw * 0.62,
-      lw,
-      lw * 0.7,
-      '0 0 20 14',
-      '<path d="M4 12.5v1.5M9 13v1.5M14 12.5v1.5" style="stroke:#2a2a2a;stroke-width:1"/><path d="M1.5 12.5C1.5 5 6 1 10.5 1C15 1 16.5 6 16.5 12.5Z" style="fill:#e23b2e"/><circle cx="6" cy="7.5" r="1.5" style="fill:#1c1c1c"/><circle cx="11" cy="5" r="1.4" style="fill:#1c1c1c"/><circle cx="11.5" cy="10" r="1.3" style="fill:#1c1c1c"/><path d="M16.5 12.5C16.5 8.5 15.8 6 14.5 4.5C18 5.5 19.5 8.5 19.5 12.5Z" style="fill:#1c1c1c"/>',
-      { '--dx': `${fx(W * 0.3)}px`, '--dy': '0px', '--d': '38s', '--delay': '-9s' }
-    );
+    h += sprite('bw-dart', W * 0.34, bench - lw * 0.62, lw, lw * 0.7, '0 0 20 14', LADYBIRD, {
+      '--dx': `${fx(W * 0.3)}px`,
+      '--dy': '0px',
+      '--d': '38s',
+      '--delay': '-9s',
+    });
   }
   // big leaves in the corners, nearest of all
   {
@@ -2119,6 +2180,14 @@ function greenhouse(r) {
   return h;
 }
 
+// A rainbow: six bands arching across a 100 x 50 box.
+const RAINBOW = ['#ff8a8a', '#ffc27a', '#fff09a', '#a9e6a3', '#9ccdf7', '#c7a9f2']
+  .map((c, i) => {
+    const R = 48.5 - i * 2.4;
+    return `<path d="M${fx(50 - R)} 50A${fx(R)} ${fx(R)} 0 0 1 ${fx(50 + R)} 50" style="fill:none;stroke:${c};stroke-width:2.5;stroke-linecap:butt"/>`;
+  })
+  .join('');
+
 /** Win: butterflies pour up off the flowers, blossom bursts out along the bench and under the baskets, and the mist in the roof makes a rainbow (everything stirs faster). */
 function greenhouseWin(r, W, H) {
   const M = Math.min(W, H);
@@ -2127,12 +2196,6 @@ function greenhouseWin(r, W, H) {
   // a rainbow in the mist, filling the fan window: one piece, fading in and out
   {
     const [cx, eaves, rx, ry] = layout.fan || [W / 2, H * 0.3, W * 0.45, W * 0.45];
-    const bands = ['#ff8a8a', '#ffc27a', '#fff09a', '#a9e6a3', '#9ccdf7', '#c7a9f2'];
-    let arcs = '';
-    bands.forEach((c, i) => {
-      const R = 48.5 - i * 2.4;
-      arcs += `<path d="M${fx(50 - R)} 50A${fx(R)} ${fx(R)} 0 0 1 ${fx(50 + R)} 50" style="fill:none;stroke:${c};stroke-width:2.5"/>`;
-    });
     h += el(
       'bw-rainbow',
       {
@@ -2141,7 +2204,7 @@ function greenhouseWin(r, W, H) {
         width: `${fx(rx * 2)}px`,
         height: `${fx(ry)}px`,
       },
-      `<svg viewBox="0 0 100 50" preserveAspectRatio="none" style="width:100%;height:100%">${arcs}</svg>`
+      `<svg viewBox="0 0 100 50" preserveAspectRatio="none" style="width:100%;height:100%">${RAINBOW}</svg>`
     );
   }
   // blossom: each burst is one piece of petals, opening out from its middle

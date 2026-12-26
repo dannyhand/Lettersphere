@@ -12,7 +12,7 @@
 // HTML. They're exported at the bottom and joined to the rest in
 // js/backgrounds.js.
 
-import { fx, el, rings, between, deg, pick, screen } from './bg-kit.js';
+import { fx, el, rings, between, deg, pick, screen, shuffled } from './bg-kit.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
@@ -34,19 +34,20 @@ function curve(pts) {
 // Dunes
 // ======================================================================
 
-/** A camel seen from the side, in a 40 x 30 box, facing right: everything but its legs. */
+/** A camel seen from the side, in a 40 x 30 box, facing right, with a blanket on its hump: everything but its legs. */
 const CAMEL =
-  '<ellipse cx="18" cy="14" rx="11" ry="5.2"/>' +
-  '<path d="M10.5 11.5Q16 0 22.5 10.5Z"/>' +
-  '<path d="M26 12C30.5 12 30.5 6.5 32.5 3L36 3.6C34.6 7 35 13.5 29 17.5Z"/>' +
-  '<ellipse cx="36.2" cy="3.6" rx="3.1" ry="1.8"/>' +
-  '<path d="M7.2 12.5C5.4 14 5.4 17 5.8 19.5" style="fill:none;stroke-width:1;stroke-linecap:round"/>';
+  '<path d="M7.8 12.6C6 14 5.7 16.4 6.1 18.4" style="fill:none;stroke:#8d5f43;stroke-width:.9;stroke-linecap:round"/><path d="M6.1 17.6C6.9 18.6 7 20 6.4 21.2 5.6 20.2 5.4 18.8 6.1 17.6Z" style="fill:#6d4631"/>' +
+  '<path d="M7.4 13.6C7.6 10.8 9.6 9.6 12 9 13.6 5.2 16.2 2.6 18.4 2.8 20.8 3 22.4 6.4 24 9.2 25.4 10.6 26.8 10.9 27.8 10.4 29.7 9.5 30.2 7.2 30.9 4.6 31.3 3.1 32 2 33.4 1.7 33.4 1.1 33.8.6 34.3.7 34.7.9 34.7 1.4 34.5 1.8 36 2 38 2.8 38.9 3.8 39.4 4.5 39 5.4 38.2 5.5 36.8 5.7 35.4 5.6 34.3 5.6 33.7 7.9 33.4 10.8 32 13.4 30.6 15.9 28.4 17.5 26.2 18.2 21 19.8 14.6 19.4 10.4 17.8 8.4 17 7.2 15.6 7.4 13.6Z" style="fill:#9b6b4c"/>' +
+  // the blanket: a band across it, and a fringe
+  '<path d="M12.4 8.8C14 5 16.4 2.7 18.4 2.8 20.8 3 22.4 6.2 23.9 9L24.5 14.6H11.7Z" style="fill:#b9493a"/><path d="M12 11.4H24.2L24.5 13.4H11.8Z" style="fill:#f0c765"/><path d="M12.6 14.6v1.3M14.6 14.6v1.3M16.6 14.6v1.3M18.6 14.6v1.3M20.6 14.6v1.3M22.6 14.6v1.3" style="stroke:#f0c765;stroke-width:.7"/>' +
+  // the shut, long-lashed eye, and the mouth
+  '<path d="M34.9 3.3 35.8 3.5M36.9 4.9 38.7 4.8" style="stroke:#4c2f20;stroke-width:.45;stroke-linecap:round"/>';
 
-// Its legs, in the same box, as two pairs: a back leg and a front leg each.
+// Its legs, in the same box, as two pairs: a back leg and a front leg each, the far side's first.
 // A camel paces: both legs of one side step together, then both of the other.
 const CAMEL_LEGS = [
-  'M9.4 16.5 8.4 29h1.8l1.9-11.5zM21.6 18l.7 11h1.8l-.3-11z',
-  'M15.5 18l.3 11h1.8l.5-11zM26 16.5 28.1 29h1.8l-1.5-13.5z',
+  'M12.8 16C12.6 18.6 13 20.4 12.9 22.2L12.4 28.2C11.9 28.5 11.8 29.2 12 29.6H15C15.1 28.9 14.8 28.4 14.3 28.2L14.8 22.4C15.6 20.6 16.6 18.6 16.4 16ZM22.4 16C22.6 18.6 22.5 20.6 22.6 22.2L22.4 28.2C22 28.5 21.9 29.2 22 29.6H25C25.1 28.9 24.8 28.4 24.3 28.2L24.5 22.4C25.2 20.4 26 18.6 25.8 16Z',
+  'M8.2 14.5C8 18 8.6 20.4 8.5 22.2L7.9 28.2C7.4 28.5 7.3 29.2 7.5 29.6H10.6C10.7 28.9 10.3 28.4 9.9 28.2L10.5 22.4C11.4 20.6 13 18.4 13.2 15.5ZM25.4 16C25.7 18.6 25.6 20.6 25.7 22.2L25.6 28.2C25.2 28.5 25.1 29.2 25.2 29.6H28.3C28.4 28.9 28 28.4 27.5 28.2L27.7 22.4C28.4 20.2 30 17.8 30.2 14.8Z',
 ];
 // Where the legs join the body (down the box), how far they swing each way
 // (degrees), and how long they are (as a part of the camel's height).
@@ -68,22 +69,160 @@ function cactus(light, dark) {
   );
 }
 
-/** A tumbleweed: a tangle of dry twigs in a 40 x 40 box. */
+/** A prickly pear: flat round pads growing out of each other, some with a pink fruit, in a 60 x 52 box. */
+const PRICKLY_PEAR = (() => {
+  // [middle x, y, half its width, half its height, how far it leans, dark?], from the back to the front
+  const pads = [
+    [42.6, 22.6, 7.4, 10, 32, true],
+    [17, 22.2, 6.8, 9.4, -34, true],
+    [30.2, 16.4, 6.6, 8.6, 4, false],
+    [30, 37, 10, 14, 0, false],
+  ];
+  // [the pad's number, how far round its top (degrees)]
+  const fruit = [
+    [0, 14],
+    [0, -26],
+    [1, 22],
+    [1, -14],
+    [2, 24],
+    [2, -16],
+  ];
+  return (
+    fruit
+      .map(([n, a]) => {
+        const [x, y, rx, ry, turn] = pads[n];
+        return `<ellipse cx="0" cy="${fx(-ry - 1)}" rx="1.7" ry="2.5" transform="translate(${x} ${y}) rotate(${turn + a})" style="fill:#d9577a"/>`;
+      })
+      .join('') +
+    pads
+      .map(([x, y, rx, ry, turn, far]) => {
+        let spines = '';
+        for (const [a, b] of [
+          [-0.5, -0.45],
+          [0.1, -0.62],
+          [0.52, -0.2],
+          [-0.1, -0.1],
+          [-0.55, 0.15],
+          [0.3, 0.32],
+          [-0.2, 0.5],
+        ])
+          spines += `M${fx(a * rx - 0.6)} ${fx(b * ry - 0.6)}l1.2 1.2M${fx(a * rx + 0.6)} ${fx(b * ry - 0.6)}l-1.2 1.2`;
+        return `<g transform="translate(${x} ${y}) rotate(${turn})"><ellipse rx="${rx}" ry="${ry}" style="fill:${far ? '#5f8b5c' : '#6f9a67'}"/><path d="M${fx(rx * 0.3)} ${fx(-ry * 0.95)}A${rx} ${ry} 0 0 1 ${fx(rx * 0.3)} ${fx(ry * 0.95)}Q${fx(rx * 0.95)} 0 ${fx(rx * 0.3)} ${fx(-ry * 0.95)}Z" style="fill:#4f7a51;fill-opacity:.55"/><path d="${spines}" style="stroke:#dfe9bd;stroke-width:.55;stroke-linecap:round"/></g>`;
+      })
+      .join('')
+  );
+})();
+
+/** A tumbleweed: a ball of dry twigs, each curling round it, in a 40 x 40 box. */
 function tumbleweed(r) {
-  let g = '';
-  for (let i = 0; i < 16; i++) {
-    const a = r() * Math.PI * 2;
-    const b = a + between(r, 1.6, 3.6);
-    const ra = between(r, 12, 18);
-    const rb = between(r, 10, 18);
-    g += `<path d="M${fx(20 + Math.cos(a) * ra)} ${fx(20 + Math.sin(a) * ra)}Q${fx(20 + between(r, -7, 7))} ${fx(20 + between(r, -7, 7))} ${fx(20 + Math.cos(b) * rb)} ${fx(20 + Math.sin(b) * rb)}"/>`;
+  const twigs = ['', ''];
+  for (let i = 0; i < 30; i++) {
+    // part of the way round a ring that leans its own way, all within the ball
+    const lean = r() * Math.PI;
+    const wide = between(r, 13, 18.4);
+    const narrow = wide * between(r, 0.12, 0.95);
+    const from = r() * Math.PI * 2;
+    const far = between(r, 2, 4.4);
+    /** The point a turns round that ring. */
+    const at = (a) => {
+      const [x, y] = [Math.cos(a) * wide, Math.sin(a) * narrow];
+      return `${fx(20 + x * Math.cos(lean) - y * Math.sin(lean))} ${fx(20 + x * Math.sin(lean) + y * Math.cos(lean))}`;
+    };
+    twigs[i % 2] +=
+      `M${at(from)}A${fx(wide)} ${fx(narrow)} ${fx((lean * 180) / Math.PI)} ${far > Math.PI ? 1 : 0} 1 ${at(from + far)}`;
   }
-  return `<svg viewBox="0 0 40 40"><g style="fill:none;stroke:#9a7446;stroke-width:1.3;stroke-linecap:round">${g}</g><circle cx="20" cy="20" r="17" style="fill:none;stroke:#b08a58;stroke-width:1.2;stroke-dasharray:5 3"/></svg>`;
+  return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5" style="fill:#a47e4e;fill-opacity:.22"/><g style="fill:none;stroke-width:1.1;stroke-linecap:round"><path d="${twigs[0]}" style="stroke:#8a653b"/><path d="${twigs[1]}" style="stroke:#b28c5a"/></g></svg>`;
 }
 
 /** A soaring bird seen from far below, in a 40 x 14 box. */
 const SOARER =
   '<svg viewBox="0 0 40 14"><path d="M1 3C8 3 14 6 20 11C26 6 32 3 39 3C32 6 26 9 20 13.5C14 9 8 6 1 3Z" style="fill:#7a563e"/></svg>';
+
+/** A flat-topped mesa, `w` px wide and `hgt` px high, its middle at x and its foot at y: a sunlit side, a side in shadow, and layers of rock. */
+function mesa(x, y, w, hgt) {
+  /** Across it (-0.5 to 0.5) and up it (0 to 1), in px. */
+  const at = (a, b) => `${fx(x + a * w)} ${fx(y - b * hgt)}`;
+  return (
+    `<path d="M${at(-0.5, 0)}L${at(-0.36, 0.55)} ${at(-0.3, 1)} ${at(0.26, 1)} ${at(0.34, 0.5)} ${at(0.5, 0)}Z" style="fill:#e8c9ad"/>` +
+    `<path d="M${at(-0.345, 0.66)}L${at(0.07, 0.66)} ${at(0.075, 0.55)} ${at(-0.36, 0.55)}ZM${at(-0.313, 0.9)}L${at(0.054, 0.9)} ${at(0.056, 0.84)} ${at(-0.321, 0.84)}Z" style="fill:#f2d9c0"/>` +
+    `<path d="M${at(0.05, 1)}L${at(0.26, 1)} ${at(0.34, 0.5)} ${at(0.5, 0)} ${at(0.12, 0)}Z" style="fill:#dcb698"/>` +
+    `<path d="M${at(0.074, 0.66)}L${at(0.314, 0.66)} ${at(0.332, 0.55)} ${at(0.082, 0.55)}ZM${at(0.057, 0.9)}L${at(0.276, 0.9)} ${at(0.286, 0.84)} ${at(0.061, 0.84)}Z" style="fill:#e3c0a4"/>`
+  );
+}
+
+/**
+ * Dune after dune from the horizon (hz) down, far to near. Each layer is a line
+ * of crests; every crest has a sunlit side and, to its right, a face in shadow.
+ */
+function duneLayers(r, W, H, layers) {
+  let art = '';
+  layers.forEach((L, li) => {
+    // valleys and peaks in turn, from past the left edge to past the right
+    const pts = [];
+    const steps = L.n * 2;
+    const off = between(r, 0, 0.6);
+    for (let i = -1; i <= steps + 1; i++) {
+      const peak = (i + li) % 2 === 0;
+      pts.push([((i + off) / steps) * W, L.base + (peak ? -L.amp : L.amp) * between(r, 0.6, 1), peak]);
+    }
+    art += `<path d="M${fx(pts[0][0])} ${fx(pts[0][1])}${curve(pts)}V${fx(H)}H${fx(pts[0][0])}Z" style="fill:${L.light}"/>`;
+    if (!L.dark) return; // (the far ridge is too distant for shadows)
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (!pts[i][2]) continue;
+      const [px, py] = pts[i];
+      const [vx, vy] = pts[i + 1];
+      // the face runs down and away at the same slant on every screen: its
+      // foot is half as far left of the crest as it is below it
+      const drop = (H - L.base) * 0.75 + L.amp;
+      art += `<path d="M${fx(px)} ${fx(py)}${curve([pts[i], pts[i + 1]])}L${fx(vx + drop * 0.25)} ${fx(vy + drop)}H${fx(px - drop * 0.5)}Q${fx(px + drop * 0.12)} ${fx(py + drop * 0.45)} ${fx(px)} ${fx(py)}Z" style="fill:${L.dark};fill-opacity:.8"/>`;
+    }
+  });
+  return art;
+}
+
+/** How the four layers of dunes sit under the horizon (hz). M sets how high their crests are. */
+const duneRows = (hz, H, M) => [
+  { base: hz, amp: M * 0.006, n: 3, light: '#f3d9b4' },
+  { base: hz + (H - hz) * 0.16, amp: M * 0.04, n: 3, light: '#f0cc9b', dark: '#dcae7d' },
+  { base: hz + (H - hz) * 0.38, amp: M * 0.055, n: 2, light: '#ebbf85', dark: '#d19c66' },
+  { base: hz + (H - hz) * 0.66, amp: M * 0.07, n: 2, light: '#e6b272', dark: '#c58a52' },
+];
+
+/** One camel, `ch` px tall, its left and top at (x, y), taking a step every `pace` seconds, `late` seconds into it. */
+function camelAt(x, y, ch, pace, late) {
+  const legs = CAMEL_LEGS.map(
+    (d, pair) =>
+      `<svg class="bn-leg" viewBox="0 0 40 30" style="--a:${CAMEL_SWING}deg;--hip:${fx(CAMEL_HIP * 100)}%;--d:${fx(pace)}s;--delay:${fx(-late - pair * pace * 0.5)}s"><path d="${d}" style="fill:${pair ? '#9b6b4c' : '#7c513a'}"/></svg>`
+  );
+  return `<i class="bn-camel" style="left:${fx(x)}px;top:${fx(y)}px;width:${fx((ch * 40) / 30)}px;height:${fx(ch)}px">${legs[0]}<svg viewBox="0 0 40 30">${CAMEL}</svg>${legs[1]}</i>`;
+}
+
+/** n camels in a line, `ch` px tall, crossing `W` px in `cross` seconds with their feet at y. M: 100vmin in px. */
+function caravan(n, ch, y, W, M, cross) {
+  const cw = (ch * 40) / 30;
+  // They walk rather than slide: while a foot is down it is carried back
+  // exactly as fast as the camel moves forward, so it stays where it was
+  // put. That fixes how long a step takes: a foot goes from full forward to
+  // full back in half of it. (The caravan travels the screen's width and
+  // 44vmin more: see bn-cross.)
+  const reach = 2 * CAMEL_LEG * ch * Math.tan((CAMEL_SWING * Math.PI) / 180);
+  const pace = (2 * reach * cross) / (W + M * 0.44);
+  let camels = '';
+  // (each camel a little out of step with the one in front)
+  for (let i = 0; i < n; i++)
+    camels += camelAt(i * cw * 1.25, i % 2 ? ch * 0.03 : 0, ch, pace, pace * i * 0.29);
+  return el(
+    'bn-caravan',
+    {
+      top: `${fx(y - ch * 0.94)}px`,
+      width: `${fx(cw * n * 1.25)}px`,
+      height: `${fx(ch)}px`,
+      '--d': `${cross}s`,
+      '--rs': 0.55,
+    },
+    camels
+  );
+}
 
 /** Dunes: a desert in the morning: a big pale sun, mesas far off, dune after dune, cacti, and a line of camels. */
 function dunes(r) {
@@ -103,43 +242,14 @@ function dunes(r) {
     [W * 0.62, M * 0.3, M * 0.085],
     [W * 0.86, M * 0.2, M * 0.06],
     [W * 0.42, M * 0.12, M * 0.04],
-  ]) {
-    art += `<path d="M${fx(cx - w / 2)} ${fx(hz + 2)}L${fx(cx - w * 0.36)} ${fx(hz - hgt * 0.55)}L${fx(cx - w * 0.3)} ${fx(hz - hgt)}H${fx(cx + w * 0.26)}L${fx(cx + w * 0.34)} ${fx(hz - hgt * 0.5)}L${fx(cx + w / 2)} ${fx(hz + 2)}Z" style="fill:#e8c9ad"/>`;
-    art += `<path d="M${fx(cx + w * 0.05)} ${fx(hz - hgt)}H${fx(cx + w * 0.26)}L${fx(cx + w * 0.34)} ${fx(hz - hgt * 0.5)}L${fx(cx + w / 2)} ${fx(hz + 2)}H${fx(cx + w * 0.12)}Z" style="fill:#dcb698"/>`;
-  }
-  // The dunes, far to near. Each layer is a line of crests; every crest has a
-  // sunlit side and, to its right, a face in shadow.
-  const layers = [
-    { base: hz, amp: M * 0.006, n: 3, light: '#f3d9b4', dark: '#e6c39a' },
-    { base: hz + (H - hz) * 0.16, amp: M * 0.04, n: 3, light: '#f0cc9b', dark: '#dcae7d' },
-    { base: hz + (H - hz) * 0.38, amp: M * 0.055, n: 2, light: '#ebbf85', dark: '#d19c66' },
-    { base: hz + (H - hz) * 0.66, amp: M * 0.07, n: 2, light: '#e6b272', dark: '#c58a52' },
-  ];
-  layers.forEach((L, li) => {
-    // valleys and peaks in turn, from past the left edge to past the right
-    const pts = [];
-    const steps = L.n * 2;
-    const off = between(r, 0, 0.6);
-    for (let i = -1; i <= steps + 1; i++) {
-      const peak = (i + li) % 2 === 0;
-      pts.push([((i + off) / steps) * W, L.base + (peak ? -L.amp : L.amp) * between(r, 0.6, 1), peak]);
-    }
-    art += `<path d="M${fx(pts[0][0])} ${fx(pts[0][1])}${curve(pts)}V${fx(H)}H${fx(pts[0][0])}Z" style="fill:${L.light}"/>`;
-    if (li === 0) return; // (the far ridge is too distant for shadows)
-    for (let i = 0; i < pts.length - 1; i++) {
-      if (!pts[i][2]) continue;
-      const [px, py] = pts[i];
-      const [vx, vy] = pts[i + 1];
-      // the face runs down and away at the same slant on every screen: its
-      // foot is half as far left of the crest as it is below it
-      const drop = (H - L.base) * 0.75 + L.amp;
-      art += `<path d="M${fx(px)} ${fx(py)}${curve([pts[i], pts[i + 1]])}L${fx(vx + drop * 0.25)} ${fx(vy + drop)}H${fx(px - drop * 0.5)}Q${fx(px + drop * 0.12)} ${fx(py + drop * 0.45)} ${fx(px)} ${fx(py)}Z" style="fill:${L.dark};fill-opacity:.8"/>`;
-    }
-  });
+  ])
+    art += mesa(cx, hz + 2, w, hgt);
+  const layers = duneRows(hz, H, M);
+  art += duneLayers(r, W, H, layers);
   // wind ripples in the nearest sand
-  for (let i = 0; i < 9; i++) {
-    const y = H * between(r, 0.86, 0.99);
-    const x = W * between(r, -0.1, 0.8);
+  for (let i = 0; i < 12; i++) {
+    const y = H * (0.87 + (i + r() * 0.8) * 0.01);
+    const x = W * (-0.1 + ((i * 0.618034) % 1) * 1.05);
     const w = M * between(r, 0.2, 0.45);
     art += `<path d="M${fx(x)} ${fx(y)}q${fx(w / 4)} ${fx(-M * 0.012)} ${fx(w / 2)} 0t${fx(w / 2)} 0" style="fill:none;stroke:#b98049;stroke-opacity:.35;stroke-width:${fx(Math.max(1, M * 0.004))};stroke-linecap:round"/>`;
   }
@@ -171,38 +281,7 @@ function dunes(r) {
     );
   }
   // a line of camels crossing the far ridge, very slowly
-  {
-    const ch = M * 0.05;
-    const cw = (ch * 40) / 30;
-    const cross = 150; // seconds from one side to the other
-    // They walk rather than slide: while a foot is down it is carried back
-    // exactly as fast as the camel moves forward, so it stays where it was
-    // put. That fixes how long a step takes: a foot goes from full forward to
-    // full back in half of it. (The caravan travels the screen's width and
-    // 44vmin more: see bn-cross.)
-    const reach = 2 * CAMEL_LEG * ch * Math.tan((CAMEL_SWING * Math.PI) / 180);
-    const pace = (2 * reach * cross) / (W + M * 0.44);
-    let camels = '';
-    for (let i = 0; i < 4; i++) {
-      // (each camel a little out of step with the one in front)
-      const legs = CAMEL_LEGS.map(
-        (d, pair) =>
-          `<svg class="bn-leg" viewBox="0 0 40 30" style="--a:${CAMEL_SWING}deg;--hip:${fx(CAMEL_HIP * 100)}%;--d:${fx(pace)}s;--delay:${fx(-pace * (i * 0.29 + pair * 0.5))}s"><path d="${d}"/></svg>`
-      ).join('');
-      camels += `<i class="bn-camel" style="left:${fx(i * cw * 1.25)}px;top:${fx(i % 2 ? ch * 0.03 : 0)}px;width:${fx(cw)}px;height:${fx(ch)}px"><svg viewBox="0 0 40 30">${CAMEL}</svg>${legs}</i>`;
-    }
-    h += el(
-      'bn-caravan',
-      {
-        top: `${fx(hz - ch * 0.94)}px`,
-        width: `${fx(cw * 5)}px`,
-        height: `${fx(ch)}px`,
-        '--d': `${cross}s`,
-        '--rs': 0.55,
-      },
-      camels
-    );
-  }
+  h += caravan(4, M * 0.05, hz, W, M, 150);
   // wisps of sand blowing off the crests
   for (let i = 0; i < 7; i++) {
     const L = layers[1 + (i % 3)];
@@ -218,8 +297,10 @@ function dunes(r) {
   const spots = [
     [W * 0.07, H * 0.8, M * 0.2],
     [W * 0.93, H * 0.64, M * 0.15],
-    [W * 0.8, H * 0.93, M * 0.11],
   ];
+  /** A shadow on the sand, `rx` wide each way, its middle at (x, y). */
+  const shade = (x, y, rx) =>
+    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.13}" style="fill:#a8713f;fill-opacity:.35"/>`;
   for (const [x, y, s] of spots) {
     h += el(
       'bn-cactus',
@@ -229,9 +310,20 @@ function dunes(r) {
         width: `${fx(s * 0.5)}px`,
         height: `${fx(s)}px`,
       },
-      `<svg viewBox="0 0 40 84" style="overflow:visible"><ellipse cx="26" cy="83" rx="20" ry="2.6" style="fill:#a8713f;fill-opacity:.35"/>${cactus('#6f9a67', '#4f7a51')}</svg>`
+      `<svg viewBox="0 0 40 84" style="overflow:visible">${shade(26, 83, 20)}${cactus('#6f9a67', '#4f7a51')}</svg>`
     );
   }
+  const pear = M * 0.13;
+  h += el(
+    'bn-cactus',
+    {
+      left: `${fx(W * 0.8 - pear / 2)}px`,
+      top: `${fx(H * 0.93 - pear * 0.87)}px`,
+      width: `${fx(pear)}px`,
+      height: `${fx(pear * 0.87)}px`,
+    },
+    `<svg viewBox="0 0 60 52" style="overflow:visible">${shade(35, 50.5, 20)}${PRICKLY_PEAR}</svg>`
+  );
   // a tumbleweed bowling across the foreground now and then
   h += el(
     'bn-roll',
@@ -832,15 +924,62 @@ function citrusSlice(r, kind) {
   );
 }
 
-/** A mint leaf in a 24 x 48 box (centre 0 0). */
-const MINT =
-  '<svg viewBox="-12 -24 24 48"><path d="M0-23C10-13 11 7 0 23C-11 7-10-13 0-23Z" style="fill:#63b04b"/>' +
-  '<path d="M0-23C10-13 11 7 0 23Z" style="fill:#4f9c3b"/>' +
-  '<path d="M0-21V22M0-11 5.5-15.5M0-3 7-8.5M0 5.5 6.5 0M0 13 4.5 9M0-11-5.5-15.5M0-3-7-8.5M0 5.5-6.5 0M0 13-4.5 9" style="fill:none;stroke:#e9f7cf;stroke-opacity:.7;stroke-width:.8;stroke-linecap:round"/></svg>';
+/** A mint leaf in a 24 x 48 box (centre 0 0), with teeth along its edges and one half in the shade. */
+const MINT = (() => {
+  const teeth = 8;
+  /** Half the leaf's width at t of the way down it (0 to 1). */
+  const wide = (t) => 10.4 * Math.sin(Math.PI * Math.pow(t, 0.8));
+  // one edge, from the tip to the stalk: each tooth steps out, pointing at the tip, then the edge curves back in
+  let edge = '';
+  let veins = '';
+  for (let i = 0; i < teeth; i++) {
+    const [a, b] = [i / teeth, (i + 1) / teeth];
+    const [ya, yb] = [a, b].map((t) => -22 + t * 41);
+    if (i) edge += `L${fx(wide(a) + 1.1)} ${fx(ya - 0.9)}`;
+    edge += `Q${fx(wide((a + b) / 2) + 1.5)} ${fx((ya + yb) / 2 + 0.4)} ${fx(Math.max(0.5, wide(b) - 0.4))} ${fx(yb)}`;
+    if (i > 0 && i < teeth - 1)
+      veins += `M0 ${fx(yb + 2.4)}Q${fx(wide(b) * 0.4)} ${fx(yb + 0.6)} ${fx(wide(b) * 0.76)} ${fx(yb - 2.4)}`;
+  }
+  const half = `<path d="M0-23L.4-22${edge}L0 19.5Z"/>`;
+  return (
+    '<svg viewBox="-12 -24 24 48"><path d="M0 18Q.4 21.5-.8 23.6" style="fill:none;stroke:#5f9a46;stroke-width:1.5;stroke-linecap:round"/>' +
+    `<g transform="scale(-1 1)" style="fill:#6bb853">${half}</g><g style="fill:#4f9c3b">${half}</g>` +
+    `<g style="fill:none;stroke:#e9f7cf;stroke-opacity:.7;stroke-width:.7;stroke-linecap:round"><path d="M0-21V19"/><path d="${veins}"/><path d="${veins}" transform="scale(-1 1)"/></g></svg>`
+  );
+})();
 
 /** A four-pointed glint of light. */
 const GLINT =
   '<svg viewBox="-10 -10 20 20"><path d="M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z" style="fill:#fff;stroke:#f3cf5b;stroke-opacity:.55;stroke-width:.6"/></svg>';
+
+/**
+ * The surface of the drink along the top, `sh` px deep: a rocking line with
+ * the bubbles that have gathered under it. Two screens (W) wide and the same in
+ * each, so sliding it one screen to the side brings it back to where it began.
+ */
+function drinkSurface(r, W, sh) {
+  const y0 = sh * 0.55;
+  let line = '';
+  for (let i = 0; i < 8; i++) line += `q${fx(W / 8)} ${fx(i % 2 ? -sh * 0.3 : sh * 0.3)} ${fx(W / 4)} 0`;
+  let foam = '';
+  for (let i = 0; i < Math.round((W * 2.5) / sh); i++) {
+    const rad = sh * between(r, 0.053, 0.16);
+    const x = r() * W;
+    const y = sh * between(r, 0.66, 0.94);
+    // (the same bubbles in both halves)
+    for (const off of [0, W]) {
+      foam += `<circle cx="${fx(x + off)}" cy="${fx(y)}" r="${fx(rad)}" style="fill:#fff;fill-opacity:.55;stroke:#e6c452;stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, sh * 0.02))}"/>`;
+    }
+  }
+  return el(
+    'bn-surface',
+    { height: `${fx(sh)}px`, '--d': '26s' },
+    `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh)}" preserveAspectRatio="none">` +
+      `<path d="M0 0V${fx(y0)}${line}V0Z" style="fill:#fffef6"/>` +
+      `<path d="M0 ${fx(y0)}${line}" style="fill:none;stroke:#f0d66c;stroke-opacity:.75;stroke-width:${fx(Math.max(1, sh * 0.053))}"/>` +
+      `${foam}</svg>`
+  );
+}
 
 /**
  * Citrus: inside a glass of something cold and fizzy: slices of orange,
@@ -867,9 +1006,9 @@ function citrus(r) {
   // crossword and the wheel; a wide screen has room for more.
   const slices = [
     [0.04, 0.07, 0.54, 'orange'],
-    [0.97, 0.22, 0.36, 'lime'],
-    [0.03, 0.47, 0.3, 'lemon'],
-    [0.99, 0.56, 0.44, 'grapefruit'],
+    [0.97, wide ? 0.16 : 0.22, 0.36, 'lime'],
+    [0.03, wide ? 0.5 : 0.47, 0.3, 'lemon'],
+    [0.99, wide ? 0.62 : 0.56, 0.44, 'grapefruit'],
     [0.1, 0.93, 0.46, 'blood'],
     [0.82, 0.97, 0.36, 'lemon'],
     [wide ? 0.5 : 0.58, 0.035, 0.26, 'lemon', 'half'],
@@ -966,33 +1105,7 @@ function citrus(r) {
       GLINT
     );
   }
-  // The surface of the drink along the top: a rocking line with the bubbles
-  // that have gathered under it. Two screens wide and the same in each, so
-  // sliding it one screen to the side brings it back to where it began.
-  {
-    const sh = M * 0.075;
-    const y0 = sh * 0.55;
-    let line = '';
-    for (let i = 0; i < 8; i++) line += `q${fx(W / 8)} ${fx(i % 2 ? -sh * 0.3 : sh * 0.3)} ${fx(W / 4)} 0`;
-    // (the same bubbles in both halves)
-    let foam = '';
-    for (let i = 0; i < Math.round(W / (M * 0.03)); i++) {
-      const rad = M * between(r, 0.004, 0.012);
-      const x = r() * W;
-      const y = sh * between(r, 0.66, 0.94);
-      for (const off of [0, W]) {
-        foam += `<circle cx="${fx(x + off)}" cy="${fx(y)}" r="${fx(rad)}" style="fill:#fff;fill-opacity:.55;stroke:#e6c452;stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, M * 0.0015))}"/>`;
-      }
-    }
-    h += el(
-      'bn-surface',
-      { height: `${fx(sh)}px`, '--d': '26s' },
-      `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh)}" preserveAspectRatio="none">` +
-        `<path d="M0 0V${fx(y0)}${line}V0Z" style="fill:#fffef6"/>` +
-        `<path d="M0 ${fx(y0)}${line}" style="fill:none;stroke:#f0d66c;stroke-opacity:.75;stroke-width:${fx(Math.max(1, M * 0.004))}"/>` +
-        `${foam}</svg>`
-    );
-  }
+  h += drinkSurface(r, W, M * 0.075);
   return h;
 }
 
@@ -2558,14 +2671,14 @@ function crane(name) {
       ['53,52 59,50 97,24', lt],
       ['36,58 47,52 8,28', mid],
       ['36,58 40,58 8,28', dk],
-      ['8,28 0,38 12,35', dk],
+      ['8,28 -1,38 14,34.4', dk],
       ['35,57 50,57 50,74', mid],
       ['50,57 65,57 50,74', dk],
-      ['37,55 51,55 64,3', lt],
-      ['51,55 63,55 64,3', mid],
+      ['36,57.5 51,57.5 64,3', lt],
+      ['51,57.5 64.5,57.5 64,3', mid],
     ]) +
     // creases
-    '<path d="M51 55 64 3M35 57H65M50 57V74" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.7"/>' +
+    '<path d="M51 57 64 3M35 57H65M50 57V74" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:.7"/>' +
     '</svg>'
   );
 }
@@ -2629,9 +2742,9 @@ function luckyStar(name) {
  * by turns), a bead and a tassel at the end.
  */
 function craneString(r, w, len, cw) {
-  const n = Math.max(2, Math.round(len / (cw * 1.25)));
+  const n = Math.max(1, Math.floor((len - cw * 0.5) / (cw * 1.08))); // (as many as fit clear of each other)
   let g = `<path d="M${fx(w / 2)} 0V${fx(len - cw * 0.3)}" style="stroke:#b9a88c;stroke-width:${fx(Math.max(0.8, w * 0.012))}"/>`;
-  const names = [...WASHI_NAMES].sort(() => r() - 0.5);
+  const names = shuffled(r, WASHI_NAMES);
   for (let i = 0; i < n; i++) {
     const y = ((i + 0.55) / n) * (len - cw * 0.5);
     const flip = (i + (r() < 0.5 ? 1 : 0)) % 2 ? -1 : 1;
@@ -2646,6 +2759,146 @@ function craneString(r, w, len, cw) {
 }
 
 /**
+ * A sheet of paper, `W` x `H` px, that has been folded into squares `g` px
+ * across and smoothed flat again: its creases divide it into triangles, each
+ * catching the light a little differently, and fibres run through it.
+ */
+function creasedSheet(r, W, H, g) {
+  const cols = Math.ceil(W / g) + 1;
+  const rows = Math.ceil(H / g) + 1;
+  const x0 = (W - cols * g) / 2;
+  const y0 = (H - rows * g) / 2;
+  let tris = '';
+  let creases = '';
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const x = x0 + i * g;
+      const y = y0 + j * g;
+      const c = [x + g / 2, y + g / 2];
+      const corners = [
+        [x, y],
+        [x + g, y],
+        [x + g, y + g],
+        [x, y + g],
+      ];
+      for (let k = 0; k < 4; k++) {
+        const a = corners[k];
+        const b = corners[(k + 1) % 4];
+        const shade = r();
+        tris += `<polygon points="${fx(a[0])},${fx(a[1])} ${fx(b[0])},${fx(b[1])} ${fx(c[0])},${fx(c[1])}" style="fill:${shade < 0.5 ? '#8a7350' : '#fff'};fill-opacity:${fx(shade < 0.5 ? shade * 0.09 : (shade - 0.5) * 0.9)}"/>`;
+      }
+      creases += `M${fx(x)} ${fx(y)}l${fx(g)} ${fx(g)}M${fx(x + g)} ${fx(y)}l${fx(-g)} ${fx(g)}M${fx(x)} ${fx(y)}h${fx(g)}M${fx(x)} ${fx(y)}v${fx(g)}`;
+    }
+  }
+  let fibres = '';
+  for (let i = 0; i < Math.round((W * H * 14) / (g * g)); i++) {
+    const len = g * between(r, 0.022, 0.083);
+    const a = r() * Math.PI;
+    fibres += `M${fx(r() * W)} ${fx(r() * H)}l${fx(Math.cos(a) * len)} ${fx(Math.sin(a) * len)}`;
+  }
+  return (
+    tris +
+    // each crease: a soft dark line with a line of light beside it
+    `<path d="${creases}" style="fill:none;stroke:#7d6848;stroke-opacity:.1;stroke-width:${fx(Math.max(1, g * 0.0083))}"/>` +
+    `<path transform="translate(1 1)" d="${creases}" style="fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:${fx(Math.max(0.8, g * 0.0056))}"/>` +
+    `<path d="${fibres}" style="fill:none;stroke:#b49f7c;stroke-opacity:.28;stroke-width:${fx(Math.max(0.6, g * 0.0042))};stroke-linecap:round"/>`
+  );
+}
+
+/**
+ * A mountain folded from pale paper, `w` px wide, its middle at x, its top at
+ * `y - h` and its foot at y: a lit side, a side in shade and a cap of snow.
+ * `tone` (0 to 2) picks its paper.
+ */
+function paperMountain(x, y, w, h, tone) {
+  const [lit, shade] = [
+    ['#e7ecf8', '#c3cee9'],
+    ['#dfe6f6', '#b3c1e3'],
+    ['#eef1fa', '#ccd5ee'],
+  ][tone];
+  const top = [x + w * 0.04, y - h];
+  const L = [x - w / 2, y];
+  const Rt = [x + w / 2, y];
+  const foot = [x + w * 0.12, y]; // where the ridge between the two sides comes down
+  // the point `t` of the way from a to b, and `down` px lower
+  const at = (a, b, t, down = 0) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + down];
+  // points as "x,y x,y" (for a polygon)
+  const pts = (...list) => list.map((q) => `${fx(q[0])},${fx(q[1])}`).join(' ');
+  const s1 = at(top, L, 0.3);
+  const s2 = at(top, foot, 0.36);
+  const s3 = at(top, Rt, 0.3);
+  const cast = w * 0.022;
+  return (
+    // (the shadow it casts on the sheet)
+    `<polygon points="${pts([L[0] + cast, L[1]], [top[0] + cast, top[1] + cast * 0.7], [Rt[0] + cast * 1.2, Rt[1]])}" style="fill:#6b5a3c;fill-opacity:.12"/>` +
+    faces([
+      [pts(L, top, foot), lit],
+      [pts(foot, top, Rt), shade],
+      [pts(s1, top, s2, at(s1, s2, 0.5, w * 0.022)), '#ffffff'],
+      [pts(s2, top, s3, at(s2, s3, 0.5, w * 0.022)), '#e9eefb'],
+    ])
+  );
+}
+
+/** The sun: a round of pleated paper with a button in the middle, in a 100 x 100 box (centre 0 0). */
+const PAPER_SUN = (() => {
+  let pleats = '';
+  const n = 32;
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2;
+    const a1 = ((i + 1) / n) * Math.PI * 2;
+    const r0 = i % 2 ? 48 : 44;
+    const r1 = i % 2 ? 44 : 48;
+    pleats += `<polygon points="0,0 ${fx(Math.cos(a0) * r0)},${fx(Math.sin(a0) * r0)} ${fx(Math.cos(a1) * r1)},${fx(Math.sin(a1) * r1)}" style="fill:${i % 2 ? '#f9dc8e' : '#f3c765'}"/>`;
+  }
+  return `<svg viewBox="-50 -50 100 100"><circle cx="1.5" cy="2" r="48" style="fill:#6b5a3c;fill-opacity:.13"/>${pleats}<circle r="9" style="fill:#fbe9b7"/><circle r="3" style="fill:#e9b44c"/></svg>`;
+})();
+
+/**
+ * A strip of paper pleated into waves, its crests at `top`, `sh` px high, with
+ * `below` px of plain paper under them, sliding sideways. It is two screens (W)
+ * wide, a whole number of pleats of about `pleat` px, so one screen's slide
+ * brings it back to where it began. `back`: it slides the other way.
+ */
+function paperWaves(W, top, sh, below, pleat, [lit, dark], secs, back) {
+  const n = Math.max(4, Math.round((W * 2) / pleat)) & ~1; // (an even number: half of them cross one screen)
+  const p = (W * 2) / n;
+  let near = '';
+  let far = '';
+  for (let k = 0; k < n; k++) {
+    const x = k * p;
+    near += `M${fx(x)} ${fx(sh)}V${fx(sh * 0.42)}L${fx(x + p * 0.5)} 0V${fx(sh)}Z`;
+    far += `M${fx(x + p * 0.5)} ${fx(sh)}V0L${fx(x + p)} ${fx(sh * 0.42)}V${fx(sh)}Z`;
+  }
+  return el(
+    `bn-surface${back ? ' bn-rev' : ''}`,
+    { top: `${fx(top)}px`, height: `${fx(sh + below)}px`, '--d': `${secs}s` },
+    `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh + below)}" preserveAspectRatio="none"><path d="${near}" style="fill:${lit}"/><path d="${far}" style="fill:${dark}"/><rect y="${fx(sh - 0.5)}" width="${fx(W * 2)}" height="${fx(below + 1)}" style="fill:${dark}"/></svg>`
+  );
+}
+
+// The sea's three papers, from the far strip to the near one: [lit side, side in shade].
+const SEA_PAPERS = [
+  ['#b9e6f5', '#8fd0ea'],
+  ['#83c3e6', '#5ea6d4'],
+  ['#5b8fd0', '#3f6fb8'],
+];
+
+/** A paper boat `s` px long in the colour `name`, bobbing, its middle at x and the water at y. */
+const bobbing = (name, x, y, s, secs) =>
+  el(
+    'bn-bob',
+    {
+      left: `${fx(x - s / 2)}px`,
+      top: `${fx(y - s * 0.52)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s * 0.7)}px`,
+      '--d': `${fx(secs)}s`,
+    },
+    boat(name)
+  );
+
+/**
  * Origami: a world folded from paper: strings of cranes hanging overhead, a
  * pleated sun, mountains, pinwheels turning, boats on folded waves, lucky
  * stars, all on a sheet that has been creased and smoothed flat again.
@@ -2655,130 +2908,44 @@ function origami(r) {
   const H = window.innerHeight;
   const M = Math.min(W, H);
   const wide = W / M > 1.3;
-  // The sheet: its creases divide it into triangles, each catching the light
-  // a little differently; fibres run through the paper.
-  let art = '';
-  {
-    const g = M * 0.36;
-    const cols = Math.ceil(W / g) + 1;
-    const rows = Math.ceil(H / g) + 1;
-    const x0 = (W - cols * g) / 2;
-    const y0 = (H - rows * g) / 2;
-    let tris = '';
-    let creases = '';
-    for (let i = 0; i < cols; i++) {
-      for (let j = 0; j < rows; j++) {
-        const x = x0 + i * g;
-        const y = y0 + j * g;
-        const c = [x + g / 2, y + g / 2];
-        const corners = [
-          [x, y],
-          [x + g, y],
-          [x + g, y + g],
-          [x, y + g],
-        ];
-        for (let k = 0; k < 4; k++) {
-          const a = corners[k];
-          const b = corners[(k + 1) % 4];
-          const shade = r();
-          tris += `<polygon points="${fx(a[0])},${fx(a[1])} ${fx(b[0])},${fx(b[1])} ${fx(c[0])},${fx(c[1])}" style="fill:${shade < 0.5 ? '#8a7350' : '#fff'};fill-opacity:${fx(shade < 0.5 ? shade * 0.09 : (shade - 0.5) * 0.9)}"/>`;
-        }
-        creases += `M${fx(x)} ${fx(y)}l${fx(g)} ${fx(g)}M${fx(x + g)} ${fx(y)}l${fx(-g)} ${fx(g)}M${fx(x)} ${fx(y)}h${fx(g)}M${fx(x)} ${fx(y)}v${fx(g)}`;
-      }
-    }
-    let fibres = '';
-    for (let i = 0; i < Math.round(110 + (W / M) * 60); i++) {
-      const len = M * between(r, 0.008, 0.03);
-      const a = r() * Math.PI;
-      fibres += `M${fx(r() * W)} ${fx(r() * H)}l${fx(Math.cos(a) * len)} ${fx(Math.sin(a) * len)}`;
-    }
-    art +=
-      tris +
-      // each crease: a soft dark line with a line of light beside it
-      `<path d="${creases}" style="fill:none;stroke:#7d6848;stroke-opacity:.1;stroke-width:${fx(Math.max(1, M * 0.003))}"/>` +
-      `<path transform="translate(1 1)" d="${creases}" style="fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:${fx(Math.max(0.8, M * 0.002))}"/>` +
-      `<path d="${fibres}" style="fill:none;stroke:#b49f7c;stroke-opacity:.28;stroke-width:${fx(Math.max(0.6, M * 0.0015))};stroke-linecap:round"/>`;
-  }
-  // The sea line, and mountains folded from pale paper standing behind it,
-  // each with a lit side, a side in shade and a cap of snow.
+  let art = creasedSheet(r, W, H, M * 0.36);
+  // the sea line, and mountains standing behind it (the highest at the back)
   const sea = H - M * 0.13;
-  {
-    const peaks = wide
-      ? [
-          [0.08, 0.3, 0.2],
-          [0.27, 0.44, 0.3],
-          [0.47, 0.34, 0.22],
-          [0.66, 0.5, 0.33],
-          [0.87, 0.36, 0.25],
-        ]
-      : [
-          [0.1, 0.5, 0.26],
-          [0.42, 0.6, 0.34],
-          [0.8, 0.56, 0.3],
-        ];
-    const tones = [
-      ['#e7ecf8', '#c3cee9'],
-      ['#dfe6f6', '#b3c1e3'],
-      ['#eef1fa', '#ccd5ee'],
-    ];
-    peaks
-      .map(([xf, wf, hf], i) => ({ x: xf * W, w: wf * M * (wide ? 1 : 1.1), h: hf * M, i }))
-      .sort((p, q) => q.h - p.h)
-      .forEach((p) => {
-        const [lit, shade] = tones[p.i % 3];
-        const top = [p.x + p.w * 0.04, sea - p.h];
-        const L = [p.x - p.w / 2, sea + 2];
-        const Rt = [p.x + p.w / 2, sea + 2];
-        const foot = [p.x + p.w * 0.12, sea + 2]; // where the ridge between the two sides comes down
-        // the point `t` of the way from a to b
-        const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-        // a point as "x,y" (for a polygon's points)
-        const pt = (q) => `${fx(q[0])},${fx(q[1])}`;
-        const s1 = at(top, L, 0.3);
-        const s2 = at(top, foot, 0.36);
-        const s3 = at(top, Rt, 0.3);
-        art +=
-          // (the shadow it casts on the sheet)
-          `<polygon points="${pt([L[0] + M * 0.012, L[1]])} ${pt([top[0] + M * 0.012, top[1] + M * 0.008])} ${pt([Rt[0] + M * 0.014, Rt[1]])}" style="fill:#6b5a3c;fill-opacity:.12"/>` +
-          faces([
-            [`${pt(L)} ${pt(top)} ${pt(foot)}`, lit],
-            [`${pt(foot)} ${pt(top)} ${pt(Rt)}`, shade],
-            [
-              `${pt(s1)} ${pt(top)} ${pt(s2)} ${pt(at(s1, s2, 0.5).map((v, k) => v + (k ? M * 0.012 : 0)))}`,
-              '#ffffff',
-            ],
-            [
-              `${pt(s2)} ${pt(top)} ${pt(s3)} ${pt(at(s2, s3, 0.5).map((v, k) => v + (k ? M * 0.012 : 0)))}`,
-              '#e9eefb',
-            ],
-          ]);
-      });
-  }
+  const peaks = wide
+    ? [
+        [0.08, 0.3, 0.2],
+        [0.27, 0.44, 0.3],
+        [0.47, 0.34, 0.22],
+        [0.66, 0.5, 0.33],
+        [0.87, 0.36, 0.25],
+      ]
+    : [
+        [0.1, 0.55, 0.26],
+        [0.42, 0.66, 0.34],
+        [0.8, 0.62, 0.3],
+      ];
+  // (their feet are a little under the first waves)
+  const foot = M * 0.03;
+  art += peaks
+    .map(([x, w, high], i) => [high, paperMountain(x * W, sea + foot, w * M, high * M + foot, i % 3)])
+    .sort((p, q) => q[0] - p[0])
+    .map((p) => p[1])
+    .join('');
   let h = el('bg-glow', { background: 'linear-gradient(#fdfaf3, #fbf5ea 60%, #f6eedf)' }) + screen(art);
-  // the sun: a pleated paper rosette, turning very slowly
-  {
-    const s = M * 0.4;
-    let pleats = '';
-    const n = 32;
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * Math.PI * 2;
-      const a1 = ((i + 1) / n) * Math.PI * 2;
-      const r0 = i % 2 ? 48 : 44;
-      const r1 = i % 2 ? 44 : 48;
-      pleats += `<polygon points="0,0 ${fx(Math.cos(a0) * r0)},${fx(Math.sin(a0) * r0)} ${fx(Math.cos(a1) * r1)},${fx(Math.sin(a1) * r1)}" style="fill:${i % 2 ? '#f9dc8e' : '#f3c765'}"/>`;
-    }
-    h += el(
-      'bn-sunpaper',
-      {
-        left: `${fx(W * 0.83 - s / 2)}px`,
-        top: `${fx(H * 0.19 - s / 2)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s)}px`,
-      },
-      `<div class="bn-spin" style="--sd:240s"><svg viewBox="-50 -50 100 100"><circle cx="1.5" cy="2" r="48" style="fill:#6b5a3c;fill-opacity:.13"/>${pleats}<circle r="9" style="fill:#fbe9b7"/><circle r="3" style="fill:#e9b44c"/></svg></div>`
-    );
-  }
-  // lucky stars scattered across the sheet, rocking
+  // the sun, turning very slowly
+  const sun = M * 0.4;
+  h += el(
+    '',
+    {
+      left: `${fx(W * 0.83 - sun / 2)}px`,
+      top: `${fx(H * 0.19 - sun / 2)}px`,
+      width: `${fx(sun)}px`,
+      height: `${fx(sun)}px`,
+    },
+    `<div class="bn-spin" style="--sd:240s">${PAPER_SUN}</div>`
+  );
+  // lucky stars scattered across the sheet, rocking (clear of each other, and
+  // of the strings: under the short ones, between the long ones)
   const stars = wide ? 9 : 7;
   for (let i = 0; i < stars; i++) {
     const s = between(r, 4.5, 8);
@@ -2786,8 +2953,8 @@ function origami(r) {
     h += el(
       'bg-shape bg-float',
       {
-        left: `${fx(between(r, 6, 88))}%`,
-        top: `${fx(between(r, 10, 70))}%`,
+        left: `${fx(14 + 70 * ((0.2 + i * 0.618) % 1) + between(r, -2, 2))}%`,
+        top: `${fx((wide ? 33 : 27) + (wide ? 36 : 44) * ((i + r() * 0.6) / stars))}%`,
         width: `${fx(s)}vmin`,
         height: `${fx(s)}vmin`,
         '--dx': `${fx(between(r, -3, 3))}vmin`,
@@ -2798,21 +2965,26 @@ function origami(r) {
       `<div class="bn-rock" style="--r0:${deg(t0 - 14)};--r1:${deg(t0 + 14)};--sd:${fx(between(r, 3, 6))}s">${luckyStar(WASHI_NAMES[i % WASHI_NAMES.length])}</div>`
     );
   }
-  // cranes gliding across, one behind another
-  for (let i = 0; i < 3; i++) {
+  // cranes gliding across, one behind another: [color, how far across it is at
+  // first, how far down]
+  for (const [color, from, down] of [
+    ['indigo', 0.33, 0.3],
+    ['red', 0.54, 0.46],
+    ['teal', 0.65, 0.56],
+  ]) {
     const s = M * between(r, 0.1, 0.15);
     const d = between(r, 46, 70);
     h += el(
       'bn-glide',
       {
-        top: `${fx(H * (0.3 + i * 0.13) + between(r, -0.03, 0.03) * H)}px`,
+        top: `${fx(H * (down + between(r, -0.02, 0.02)))}px`,
         width: `${fx(s)}px`,
         height: `${fx(s * 0.8)}px`,
         '--d': `${fx(d)}s`,
-        '--delay': `${fx(-r() * d)}s`,
-        '--rs': fx(0.2 + i * 0.3),
+        '--delay': `${fx(-from * d)}s`,
+        '--rs': fx(1.04 - from * 1.28),
       },
-      `<div class="bn-rock" style="--r0:-5deg;--r1:6deg;--sd:${fx(between(r, 1.6, 2.6))}s">${crane(['indigo', 'red', 'teal'][i])}</div>`
+      `<div class="bn-rock" style="--r0:-5deg;--r1:6deg;--sd:${fx(between(r, 1.6, 2.6))}s">${crane(color)}</div>`
     );
   }
   // pinwheels on their sticks, one each side, standing in the sea
@@ -2830,74 +3002,45 @@ function origami(r) {
         height: `${fx(H - top)}px`,
       }) +
       el(
-        'bn-pin',
+        '',
         { left: `${fx(xf * W - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
         `<div class="bn-spin" style="--sd:${secs}s">${pinwheel(a, b)}</div>`
       );
   }
-  // The sea: three strips of paper pleated into waves, sliding past each
-  // other; boats ride between them. Each strip is two screens wide, a whole
-  // number of pleats, so one screen's slide brings it back to where it began.
-  const strip = (i, fill) => {
-    const sh = M * 0.085;
-    const n = Math.max(4, Math.round((W * 2) / (M * (0.11 + i * 0.02)))) & ~1; // (an even number: half of them cross one screen)
-    const p = (W * 2) / n;
-    let lit = '';
-    let dark = '';
-    for (let k = 0; k < n; k++) {
-      const x = k * p;
-      lit += `M${fx(x)} ${fx(sh)}V${fx(sh * 0.42)}L${fx(x + p * 0.5)} 0V${fx(sh)}Z`;
-      dark += `M${fx(x + p * 0.5)} ${fx(sh)}V0L${fx(x + p)} ${fx(sh * 0.42)}V${fx(sh)}Z`;
-    }
-    return el(
-      `bn-surface${i % 2 ? ' bn-rev' : ''}`,
-      {
-        top: `${fx(sea - sh * 0.2 + i * sh * 0.55)}px`,
-        height: `${fx(sh + (H - sea))}px`,
-        '--d': `${30 + i * 13}s`,
-      },
-      `<svg viewBox="0 0 ${fx(W * 2)} ${fx(sh + (H - sea))}" preserveAspectRatio="none"><path d="${lit}" style="fill:${fill[0]}"/><path d="${dark}" style="fill:${fill[1]}"/><rect y="${fx(sh - 0.5)}" width="${fx(W * 2)}" height="${fx(H - sea + 1)}" style="fill:${fill[1]}"/></svg>`
-    );
-  };
-  // A paper boat bobbing on the water: `xf` of the way across the screen,
-  // `size` of the screen's shorter side wide, in the colour `name`; `i` sets
-  // how fast it bobs, `row` how far down the water it sits (0 the far strip).
-  const bobbing = (xf, size, name, i, row) => {
-    const s = M * size;
-    return el(
-      'bn-bob',
-      {
-        left: `${fx(xf * W - s / 2)}px`,
-        top: `${fx(sea - s * 0.52 + row * M * 0.047)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s * 0.7)}px`,
-        '--d': `${fx(2.6 + i * 0.5)}s`,
-      },
-      boat(name)
-    );
-  };
-  h += strip(0, ['#b9e6f5', '#8fd0ea']);
-  // (one boat sails right across, behind the middle strip)
-  {
-    const s = M * 0.13;
-    h += el(
-      'bn-caravan',
-      {
-        top: `${fx(sea - s * 0.5)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s * 0.7)}px`,
-        '--d': '95s',
-        '--rs': 0.62,
-      },
-      `<div class="bn-bob" style="inset:0;--d:3.1s">${boat('gold')}</div>`
-    );
-  }
-  h += strip(1, ['#83c3e6', '#5ea6d4']);
-  h +=
-    bobbing(0.3, 0.15, 'red', 0, 1) +
-    bobbing(0.7, 0.12, 'plum', 1, 1) +
-    (wide ? bobbing(0.5, 0.1, 'leaf', 2, 1) : '');
-  h += strip(2, ['#5b8fd0', '#3f6fb8']);
+  // the sea: three strips of waves sliding past each other, with boats riding between them
+  const strips = SEA_PAPERS.map((papers, i) =>
+    paperWaves(
+      W,
+      sea - M * 0.017 + i * M * 0.047,
+      M * 0.085,
+      H - sea,
+      M * (0.11 + i * 0.02),
+      papers,
+      30 + i * 13,
+      i % 2
+    )
+  );
+  h += strips[0];
+  // (one boat sails right across, behind the middle strip; it starts in the
+  // gap between two of the others)
+  const s = M * 0.13;
+  h += el(
+    'bn-caravan',
+    {
+      top: `${fx(sea - s * 0.5)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s * 0.7)}px`,
+      '--d': '95s',
+      'animation-delay': wide ? '-45s' : '-52s',
+      '--rs': 0.62,
+    },
+    `<div class="bn-bob" style="inset:0;--d:3.1s">${boat('gold')}</div>`
+  );
+  h += strips[1];
+  const water = sea + M * 0.047;
+  h += bobbing('red', W * 0.3, water, M * 0.15, 2.6) + bobbing('plum', W * 0.7, water, M * 0.12, 3.1);
+  if (wide) h += bobbing('leaf', W * 0.5, water, M * 0.1, 3.6);
+  h += strips[2];
   // the strings of cranes, swaying: long ones at the sides, short ones between
   const hang = wide
     ? [
@@ -3920,8 +4063,8 @@ function constellations(r) {
   for (let i = 0; i < cols * rows; i++) if (!(cols === 3 && i === 4)) places.push(i);
   const count = Math.min(FIGURES.length, places.length);
   const size = Math.min(W / cols, H / rows) * 0.68;
-  const order = FIGURES.map((_, i) => i).sort(() => r() - 0.5);
-  const turn = order.map((_, i) => i).sort(() => r() - 0.5); // (which is drawn when)
+  const order = shuffled(r, FIGURES.keys());
+  const turn = shuffled(r, order.keys()); // (which is drawn when)
   const figures = [];
   const plans = []; // (for runFigures: when each figure's turn starts, and its pieces' order)
   let ghost = '';

@@ -16,8 +16,30 @@ export function seeded(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-/** A number cut to 2 decimals, to keep the generated HTML and SVG short. */
-export const fx = (n) => +n.toFixed(2);
+/** A list's things in another order, chosen by `r` (the list itself stays as it was). Sorting by random numbers would come out differently in each browser. */
+export function shuffled(r, list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** A number cut to 2 decimals, to keep the generated HTML and SVG short. (Not toFixed: a scene has thousands of these, and it's several times slower.) */
+export const fx = (n) => Math.round(n * 100) / 100;
+
+/**
+ * An ellipse as path data (its middle, its radii, and how far it's turned, in
+ * degrees). Many of one colour can then be a single <path>, which a phone
+ * shows much sooner than hundreds of little elements.
+ */
+export function oval(cx, cy, rx, ry, turn = 0) {
+  const x = rx * Math.cos((turn * Math.PI) / 180);
+  const y = rx * Math.sin((turn * Math.PI) / 180);
+  const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
+  return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
+}
 
 /** A theme colour at some strength, for CSS backgrounds: tint('accent', 12) */
 export const tint = (name, pct) => `color-mix(in srgb, var(--${name}) ${pct}%, transparent)`;
