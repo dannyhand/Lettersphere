@@ -314,4 +314,4 @@ export const shiningStar = (size) => box(size, size, sprite('cosmos-gleam', 0, 0
 { id: 'moon', name: { en: 'Small moon', es: 'Luna pequeña' }, draw: (s) => moon(s) },
 { id: 'edge', name: { en: 'Galaxy from its side', es: 'Galaxia de perfil' }, draw: (s) => galaxyEdgeOn(s) },
 { id: 'star', name: { en: 'Shining star', es: 'Estrella brillante' }, draw: (s) => shiningStar(s) },
-{ id: 'classic', name: { en: 'Cosmos Classic', es: 'Cosmos clásico' }, fills: true, wide: true, draw: (w, h) => cosmosClassic(w, h), win: (place) => classicWin(place) },
+{ id: 'classic', name: { en: 'Cosmos Classic', es: 'Cosmos clásico' }, fills: true, wide: true, draw: (w, h) => cosmosClassic(w, h), win: classicWin },

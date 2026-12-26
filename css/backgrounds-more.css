@@ -479,46 +479,47 @@
 :root.reduce-motion #bg .bm-green {
   opacity: 0;
 }
-/* a car's lights passing in the street (headlights one way, tail lights the other) */
-.bm-car {
+/* a car's two lights: coming up the street towards us, or going away down it */
+.bm-traffic {
   opacity: 0;
-  will-change: transform;
-  animation: bm-car var(--d) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+  animation: bm-traffic var(--d) linear var(--delay, 0s) infinite;
 }
-.bm-car > i {
-  position: absolute;
-  top: 0;
-  width: 34%;
+.bm-going {
+  animation-direction: reverse;
+}
+.bm-traffic > svg {
+  display: block;
+  width: 100%;
   height: 100%;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    var(--c),
-    color-mix(in srgb, var(--c) 60%, transparent) 70%,
-    transparent
-  );
-  opacity: 0.55;
 }
-.bm-car > i:last-child {
-  right: 0;
-}
-@keyframes bm-car {
+/* (the steps in between are where something is that comes nearer at an even speed) */
+@keyframes bm-traffic {
   0% {
-    transform: translateX(var(--x0));
-    opacity: 1;
-  }
-  50% {
-    transform: translateX(var(--x1));
-    opacity: 1;
-  }
-  50.1%,
-  100% {
-    transform: translateX(var(--x1));
+    transform: translate(calc(var(--dx) * 0.03), calc(var(--dy) * 0.03)) scale(0.05);
     opacity: 0;
   }
+  8% {
+    opacity: 0.8;
+  }
+  30% {
+    transform: translate(calc(var(--dx) * 0.09), calc(var(--dy) * 0.09)) scale(0.12);
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.22), calc(var(--dy) * 0.22)) scale(0.26);
+  }
+  62% {
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5)) scale(0.56);
+  }
+  70%,
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+    opacity: 0.8;
+  }
 }
-:root.reduce-motion #bg .bm-car {
-  opacity: 0;
+:root.reduce-motion #bg .bm-traffic {
+  transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 0.4)) scale(0.45);
+  opacity: 0.8;
 }
 /* a raindrop lands on the glass, grows a little, and after a while runs off */
 .bm-plink {
@@ -586,30 +587,148 @@
 :root.reduce-motion #bg .bm-run {
   transform: translateY(calc(var(--fall) * 0.4));
 }
-/* the win: a flash lights the sky (a double flicker), then fades */
-.bm-flash {
-  inset: 0;
+/* steam curling up from the mug */
+.bm-steam {
   opacity: 0;
-  animation: bm-flash 1.6s ease-out var(--t) both;
+  animation: bm-steam var(--d) ease-in-out var(--delay, 0s) infinite;
 }
-@keyframes bm-flash {
+@keyframes bm-steam {
+  0% {
+    transform: translate(0, 18%) scale(0.8, 0.7);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(8%, -22%) scale(1.25, 1.15);
+    opacity: 0;
+  }
+}
+/* the candle: its flame leans and stretches, its light comes and goes a little */
+.bm-candleflame {
+  transform-origin: 50% 90%;
+  animation: bm-candleflame var(--d) ease-in-out infinite alternate;
+}
+@keyframes bm-candleflame {
+  0% {
+    transform: rotate(-3deg) scale(1, 0.94);
+  }
+  45% {
+    transform: rotate(2deg) scale(0.94, 1.08);
+  }
+  100% {
+    transform: rotate(4deg) scale(1.02, 0.98);
+  }
+}
+.bm-flameglow {
+  animation: bm-flameglow var(--d) ease-in-out infinite alternate;
+}
+@keyframes bm-flameglow {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* the win: the glass mists over, a finger draws in it, and the sun it drew shines */
+.bm-fog {
+  background: radial-gradient(
+    120% 90% at 50% 40%,
+    rgba(200, 212, 235, 0.3),
+    rgba(190, 203, 230, 0.16) 70%,
+    rgba(180, 195, 225, 0.1)
+  );
+  animation: bm-fog 4s ease-in-out both;
+}
+@keyframes bm-fog {
   0% {
     opacity: 0;
   }
-  4% {
-    opacity: var(--o);
-  }
-  12% {
-    opacity: calc(var(--o) * 0.15);
-  }
-  22% {
-    opacity: var(--o);
-  }
-  60% {
-    opacity: calc(var(--o) * 0.35);
+  14%,
+  72% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
+  }
+}
+.bm-drawing > svg {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bm-line {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.1;
+  animation: bm-line var(--d) ease-in-out var(--t) both;
+}
+@keyframes bm-line {
+  from {
+    stroke-dashoffset: 1.1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.bm-shining {
+  animation: bm-shining 2.1s ease-in-out 1.9s both;
+}
+@keyframes bm-shining {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  100% {
+    opacity: 1;
+  }
+}
+.bm-sunlight {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 150, 0.62),
+    rgba(255, 190, 105, 0.3) 40%,
+    transparent
+  );
+  animation: bm-sunlight 2.2s ease-out 1.8s both;
+}
+@keyframes bm-sunlight {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0.75;
+  }
+}
+/* a drop running down from what was drawn */
+.bm-trickle {
+  opacity: 0;
+  animation: bm-trickle 1.4s ease-in var(--t) both;
+}
+.bm-trickle > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bm-trickle {
+  0% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--fall));
+    opacity: 1;
   }
 }
 

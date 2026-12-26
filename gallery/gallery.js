@@ -73,6 +73,7 @@ const READY = [
   'circuit',
   'ringworld',
   'alleycat',
+  'rainy-window',
 ];
 
 const main = document.getElementById('gallery');

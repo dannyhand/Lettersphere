@@ -913,6 +913,6 @@ export const items = [
     fills: true,
     wide: true,
     draw: (w, h) => cosmosClassic(w, h),
-    win: (place) => classicWin(place),
+    win: classicWin,
   },
 ];
