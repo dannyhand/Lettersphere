@@ -646,7 +646,7 @@ function sunflower(r) {
   // the sun, its light swelling round it
   const [sx, sy, sr] = [W * 0.62, hy * 0.86, M * 0.075];
   h += sprite('bd-sunlight', sx - sr * 2.4, sy - sr * 2.4, sr * 4.8, sr * 4.8, '-24 -24 48 48', SUNLIGHT);
-  h += sprite('bd-still', sx - sr, sy - sr, sr * 2, sr * 2, '-10 -10 20 20', SUN);
+  h += sprite('', sx - sr, sy - sr, sr * 2, sr * 2, '-10 -10 20 20', SUN);
   // clouds going by: [x, y (of the sky), length]
   for (const [x, y, w] of [
     [0.22, 0.2, 0.4],
@@ -1538,6 +1538,27 @@ const wedge = (a0, a1, d0, d1) => {
 const quatrefoil = (x, y, q, turn = 0) =>
   [0, 90, 180, 270].map((a) => ring(...go(x, y, a + turn, q * 0.62), q * 0.62)).join('');
 
+/** A medallion of glass about (x, y), q from its middle to its edge, turned `a` degrees: a ring of small pieces, a ground, and a flower. */
+function medallion(piece, x, y, a, q, rim, field, flower) {
+  /** A place on it: t degrees round, k (of q) from its middle. */
+  const at = (t, k) => go(x, y, a + t, q * k);
+  const n = 8;
+  for (let i = 0; i < n; i++)
+    piece(
+      shape([
+        at((i * 360) / n, 0.7),
+        at((i * 360) / n, 1),
+        at(((i + 0.5) * 360) / n, 1.04),
+        at(((i + 1) * 360) / n, 1),
+        at(((i + 1) * 360) / n, 0.7),
+      ]),
+      rim[i % rim.length],
+      1
+    );
+  piece(round(x, y, q * 0.72), field, 2);
+  for (let i = 0; i < 4; i++) piece(round(...at(i * 90 + 45, 0.36), q * 0.25), flower, 3);
+  piece(round(x, y, q * 0.2), G.white, 4);
+}
 /**
  * A rose window, 100 from its middle to its rim, as two pictures: its glass,
  * and the stone tracery that goes over it. Twelve lights round an eye, twelve
@@ -1574,31 +1595,18 @@ function roseWindow(r) {
         d = next;
       }
   };
-  /** A medallion at (x, y), q from its middle to its edge: a ring of small pieces, a ground, and a flower. */
-  const medallion = (a, d, q, rim, field, flower) => {
-    const [x, y] = go(0, 0, a, d);
-    const at = (t, k) => go(x, y, a + t, q * k); // t degrees round it, k (of q) from its middle
-    const n = 8;
-    for (let i = 0; i < n; i++)
-      piece(
-        shape([
-          at((i * 360) / n, 0.7),
-          at((i * 360) / n, 1),
-          at(((i + 0.5) * 360) / n, 1.04),
-          at(((i + 1) * 360) / n, 1),
-          at(((i + 1) * 360) / n, 0.7),
-        ]),
-        rim[i % rim.length],
-        1
-      );
-    piece(round(x, y, q * 0.72), field, 2);
-    for (let i = 0; i < 4; i++) piece(round(...at(i * 90 + 45, 0.36), q * 0.25), flower, 3);
-    piece(round(x, y, q * 0.2), G.white, 4);
-  };
   for (let i = 0; i < 12; i++) {
     const a = i * 30;
     ground(a, 15, 7.4, 13.5, 47, [G.ruby, G.straw, G.ruby, G.green]);
-    medallion(a, 37.4, 6.2, [G.gold, G.ruby], i % 2 ? G.violet : G.ruby, i % 2 ? G.straw : G.sky);
+    medallion(
+      piece,
+      ...go(0, 0, a, 37.4),
+      a,
+      6.2,
+      [G.gold, G.ruby],
+      i % 2 ? G.violet : G.ruby,
+      i % 2 ? G.straw : G.sky
+    );
     const [x, y] = go(0, 0, a, 25.5);
     piece(
       shape([go(x, y, a, 4.2), go(x, y, a + 90, 2.4), go(x, y, a + 180, 4.2), go(x, y, a - 90, 2.4)]),
@@ -1608,8 +1616,9 @@ function roseWindow(r) {
     const b = a + 15;
     ground(b, 15, 9.6, 47, 82, [G.ruby, G.white, G.green, G.gold]);
     medallion(
+      piece,
+      ...go(0, 0, b, 67.5),
       b,
-      67.5,
       9,
       [G.gold, G.cobalt, G.ruby, G.cobalt],
       i % 2 ? G.green : G.ruby,
@@ -1733,6 +1742,78 @@ function lancet(r, alt) {
 }
 const BEAMS = [G.ruby, G.gold, '#3f8df2', G.violet, '#e05fb2', '#4fc7e8']; // the colours of the light coming through
 
+// The paints of Temple's drawings: a pillar, the shine on the rose window and its
+// light on the wall, the floor, and the coloured light: a shaft and a spot of each.
+const TEMPLE_PAINT = defs(
+  lin(
+    'bd-pillar',
+    [
+      [0, '#17132f'],
+      [0.28, '#4a4279'],
+      [0.5, '#6a61a3'],
+      [0.72, '#3a3364'],
+      [1, '#141029'],
+    ],
+    [0, 0, 1, 0]
+  ) +
+    rad('bd-shine', [
+      [0, '#ffffff', 0.3],
+      [0.55, '#ffffff', 0.06],
+      [1, '#0a0820', 0.32],
+    ]) +
+    rad('bd-roseglow', [
+      [0, '#9fb8ff', 0.5],
+      [0.5, '#c77df0', 0.22],
+      [1, '#c77df0', 0],
+    ]) +
+    lin('bd-floor', [
+      [0, '#332b5e'],
+      [1, '#181433'],
+    ]) +
+    BEAMS.map(
+      (c, i) =>
+        lin(`bd-ray${i}`, [
+          [0, c, 0],
+          [0.07, c, 0.48],
+          [0.6, c, 0.2],
+          [1, c, 0.05],
+        ]) +
+        rad(`bd-spot${i}`, [
+          [0, c, 0.8],
+          [0.6, c, 0.36],
+          [1, c, 0],
+        ])
+    ).join('')
+);
+/** A bundle of three pillars about `px`, from `top` down to its base at `by`, which goes on to `foot`. pw: the middle one's width. */
+function pillar(px, top, by, foot, pw) {
+  let h = '';
+  for (const [d, k] of [
+    [-0.62, 0.55],
+    [0.62, 0.55],
+    [0, 1],
+  ])
+    h += `<rect x="${fx(px + d * pw - (pw * k) / 2)}" y="${fx(top)}" width="${fx(pw * k)}" height="${fx(foot - top)}" style="fill:url(#bd-pillar)"/>`;
+  return `${h}<path d="M${fx(px - pw * 1.05)} ${fx(by)}H${fx(px + pw * 1.05)}L${fx(px + pw * 1.25)} ${fx(by + pw * 0.4)}V${fx(foot)}H${fx(px - pw * 1.25)}V${fx(by + pw * 0.4)}Z" style="fill:#3a3364"/><path d="M${fx(px - pw * 1.05)} ${fx(by)}H${fx(px + pw * 1.05)}" style="stroke:#8077bd;stroke-opacity:.7;stroke-width:1.6"/>`;
+}
+/** A candle standing on (x, y), its top at `tip`, w wide. */
+const waxCandle = (x, y, tip, w) =>
+  `<path d="M${fx(x - w / 2)} ${fx(y)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#efe4cf"/><path d="M${fx(x + w * 0.1)} ${fx(y)}V${fx(tip - w * 0.1)}L${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#b9a7b8;fill-opacity:.7"/>`;
+/** The flame of a candle w wide with its top at (x, y), and its light, flickering: once in so many seconds, that far into it. */
+const candleFlame = (x, y, w, secs, into) =>
+  el(
+    'bd-candle',
+    {
+      left: `${fx(x - w * 3.3)}px`,
+      top: `${fx(y - w * 4.2)}px`,
+      width: `${fx(w * 6.6)}px`,
+      height: `${fx(w * 6.6)}px`,
+      '--d': `${fx(secs)}s`,
+      '--delay': `${fx(-into)}s`,
+    },
+    `<svg viewBox="-33 -33 66 66"><path d="M0 -11C6 -2 4.5 7 0 7.5C-4.5 7 -6 -2 0 -11Z" style="fill:#ffd27a"/><path d="M0 -4q3 6 0 11q-3 -5 0 -11Z" style="fill:#fffbe6"/></svg>`
+  );
+
 /**
  * Temple: inside a great stone hall at twilight: a rose window high up and a
  * row of tall ones under it, their colours falling in shafts and lying on the
@@ -1742,48 +1823,7 @@ function temple(r) {
   const { W, H, M, wide } = view();
   const fy = H * (wide ? 0.8 : 0.76); // where the floor meets the far wall
   const vx = W / 2;
-  let h =
-    defs(
-      lin(
-        'bd-pillar',
-        [
-          [0, '#17132f'],
-          [0.28, '#4a4279'],
-          [0.5, '#6a61a3'],
-          [0.72, '#3a3364'],
-          [1, '#141029'],
-        ],
-        [0, 0, 1, 0]
-      ) +
-        rad('bd-shine', [
-          [0, '#ffffff', 0.3],
-          [0.55, '#ffffff', 0.06],
-          [1, '#0a0820', 0.32],
-        ]) +
-        rad('bd-roseglow', [
-          [0, '#9fb8ff', 0.5],
-          [0.5, '#c77df0', 0.22],
-          [1, '#c77df0', 0],
-        ]) +
-        lin('bd-floor', [
-          [0, '#332b5e'],
-          [1, '#181433'],
-        ]) +
-        BEAMS.map(
-          (c, i) =>
-            lin(`bd-ray${i}`, [
-              [0, c, 0],
-              [0.07, c, 0.48],
-              [0.6, c, 0.2],
-              [1, c, 0.05],
-            ]) +
-            rad(`bd-spot${i}`, [
-              [0, c, 0.8],
-              [0.6, c, 0.36],
-              [1, c, 0],
-            ])
-        ).join('')
-    ) + el('bg-glow', { background: 'linear-gradient(#141030, #241e4a 60%, #2f2859)' });
+  let h = TEMPLE_PAINT + el('bg-glow', { background: 'linear-gradient(#141030, #241e4a 60%, #2f2859)' });
   // the far wall's stones
   let joints = '';
   const bh = M * 0.075;
@@ -1821,12 +1861,12 @@ function temple(r) {
         : `<use href="#bd-tall${i % 2}"/>`;
     wall += put(drawing, X, Y, S, S);
   });
-  h += strip(wall, 0, fy);
+  h += strip(wall, 0, fy) + '<div class="bg-full bd-onwall"></div>'; // (the win lights the wall here)
   // the rose window: its glass, light moving behind it, and the stone in front
   const [glass, stone] = roseWindow(r);
   const Q = rr * 1.06;
   const spot = [rx - Q, ry - Q, Q * 2, Q * 2, '-106 -106 212 212'];
-  h += sprite('bd-still', ...spot, glass);
+  h += sprite('', ...spot, glass);
   h += el(
     'bd-behind',
     {
@@ -1837,7 +1877,7 @@ function temple(r) {
     },
     '<div class="bd-sheen"></div><div class="bd-sheen bd-sheen-b"></div>'
   );
-  h += sprite('bd-still', ...spot, stone);
+  h += sprite('', ...spot, stone);
   // the floor, running toward us in squares
   const deep = H - fy;
   let floor = `<rect x="0" y="${fx(fy)}" width="${fx(W)}" height="${fx(deep)}" style="fill:url(#bd-floor)"/>`;
@@ -1856,14 +1896,14 @@ function temple(r) {
         [vx + (i + 1) * w0, y0],
         [vx + (i + 1) * w1, y1],
         [vx + i * w1, y1],
-      ];
+      ].map((p) => p.map(fx));
       squares.push([j, corners]);
       if ((i + j) % 2 === 0) dark += shape(corners);
     }
     floor += `<path d="${dark}" style="fill:#4a417d;fill-opacity:.55"/>`;
   }
   floor += `<path d="M0 ${fx(fy)}H${fx(W)}" style="stroke:#0d0a22;stroke-width:3"/><path d="M0 ${fx(fy + 2)}H${fx(W)}" style="stroke:#8077bd;stroke-opacity:.4"/>`;
-  h += strip(floor, fy - 4);
+  h += strip(floor, fy - 4) + '<div class="bg-full bd-onfloor"></div>'; // (and the floor here)
   layout.temple = { rose: [rx, ry, rr], squares, fy };
   // the shafts of light from the rose and the colours they leave on the floor,
   // in two sets that brighten in turn: [x (of its half), colour]
@@ -1905,13 +1945,7 @@ function temple(r) {
     const reach = wide ? 0.42 : 0.4;
     frame += `<path d="M${x(0)} 0V${fx(H * 0.3)}Q${x(0.02)} ${fx(H * 0.1)} ${x(reach)} 0Z" style="fill:#18142f"/><path d="M${x(0.05)} ${fx(H * 0.32)}Q${x(0.06)} ${fx(H * 0.1)} ${x(reach + 0.02)} -4" style="fill:none;stroke:#5a5190;stroke-width:${fx(M * 0.018)}"/><path d="M${x(0.056)} ${fx(H * 0.32)}Q${x(0.066)} ${fx(H * 0.1)} ${x(reach + 0.026)} -4" style="fill:none;stroke:#8f86cc;stroke-opacity:.7;stroke-width:1.4"/>`;
     const px = from - s * W * (wide ? 0.045 : 0.03);
-    for (const [d, k] of [
-      [-0.62, 0.55],
-      [0.62, 0.55],
-      [0, 1],
-    ])
-      frame += `<rect x="${fx(px + d * pw - (pw * k) / 2)}" y="0" width="${fx(pw * k)}" height="${fx(H)}" style="fill:url(#bd-pillar)"/>`;
-    frame += `<path d="M${fx(px - pw * 1.05)} ${fx(by)}H${fx(px + pw * 1.05)}L${fx(px + pw * 1.25)} ${fx(by + pw * 0.4)}V${fx(H)}H${fx(px - pw * 1.25)}V${fx(by + pw * 0.4)}Z" style="fill:#3a3364"/><path d="M${fx(px - pw * 1.05)} ${fx(by)}H${fx(px + pw * 1.05)}" style="stroke:#8077bd;stroke-opacity:.7;stroke-width:1.6"/>`;
+    frame += pillar(px, 0, by, H, pw);
   }
   // the candles: [in from the side (of M), height, width]
   const flames = [];
@@ -1923,26 +1957,12 @@ function temple(r) {
     ].forEach(([d, t, k], i) => {
       const [x, y, w] = [(s < 0 ? 0 : W) - s * M * d, H * 0.995 - M * 0.01 * i, M * k];
       const tip = y - M * (t + (s > 0 ? 0.02 * ((i + 1) % 2) : 0));
-      frame += `<path d="M${fx(x - w / 2)} ${fx(y)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#efe4cf"/><path d="M${fx(x + w * 0.1)} ${fx(y)}V${fx(tip - w * 0.1)}L${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#b9a7b8;fill-opacity:.7"/>`;
+      frame += waxCandle(x, y, tip, w);
       flames.push([x, tip, w]);
     });
   }
   h += screen(frame);
-  for (const [x, y, w] of flames) {
-    const S = w * 6.6;
-    h += el(
-      'bd-candle',
-      {
-        left: `${fx(x - S / 2)}px`,
-        top: `${fx(y - w * 0.9 - S / 2)}px`,
-        width: `${fx(S)}px`,
-        height: `${fx(S)}px`,
-        '--d': `${fx(between(r, 1.3, 2.2))}s`,
-        '--delay': `${fx(-r() * 2)}s`,
-      },
-      `<svg viewBox="-33 -33 66 66"><path d="M0 -11C6 -2 4.5 7 0 7.5C-4.5 7 -6 -2 0 -11Z" style="fill:#ffd27a"/><path d="M0 -4q3 6 0 11q-3 -5 0 -11Z" style="fill:#fffbe6"/></svg>`
-    );
-  }
+  for (const [x, y, w] of flames) h += candleFlame(x, y, w, between(r, 1.3, 2.2), r() * 2);
   // dust in the light
   for (let i = 0; i < 12; i++)
     h += el('bg-shape bg-float bd-mote', {
@@ -1957,21 +1977,23 @@ function temple(r) {
 }
 
 /**
- * Win: the sun comes through: the rose window blazes, its colours run down the
- * hall's floor square by square, and light fills the air.
+ * Win: the sun comes through: the rose window blazes behind its stone, its
+ * colours run over the hall's floor square by square, and light fills the air.
  */
 function templeWin(r, W, H) {
   const M = Math.min(W, H);
   const { rose, squares, fy } = layout.temple;
   const [rx, ry, rr] = rose;
   const S = rr * 4.4;
-  let h = el('bd-flare bd-blaze', {
+  const wall = el('bd-flare bd-blaze', {
     left: `${fx(rx - S / 2)}px`,
     top: `${fx(ry - S / 2)}px`,
     width: `${fx(S)}px`,
     height: `${fx(S)}px`,
   });
+  const glass = '<div class="bd-sunlit"></div>';
   // the floor, a row at a time from the wall to us, over and over in new colours
+  let floor = '';
   const rows = Math.max(...squares.map((q) => q[0])) + 1;
   for (let pass = 0; pass < 2; pass++)
     for (let j = 0; j < rows; j++) {
@@ -1979,7 +2001,7 @@ function templeWin(r, W, H) {
       let lit = '';
       for (const [, corners] of row) if (r() < 0.62) lit += poly(corners, `fill:${pick(r, BEAMS)}`);
       const ys = row[0][1].map((p) => p[1]);
-      h += band(
+      floor += band(
         'bd-square',
         { '--t': `${fx(0.15 + pass * 1.05 + j * 0.16)}s` },
         lit,
@@ -1988,6 +2010,7 @@ function templeWin(r, W, H) {
       );
     }
   // specks of coloured light coming down from the window
+  let specks = '';
   for (let i = 0; i < 6; i++) {
     const bits = [];
     for (let k = 0; k < 16; k++) {
@@ -1999,14 +2022,14 @@ function templeWin(r, W, H) {
         `radial-gradient(closest-side, #fff, ${c} 45%, transparent)`,
       ]);
     }
-    h += cluster('bd-shed', rx + rr * between(r, -0.6, 0.6), ry + rr * 0.4, bits, {
+    specks += cluster('bd-shed', rx + rr * between(r, -0.6, 0.6), ry + rr * 0.4, bits, {
       '--dx': `${fx(M * (i / 5 - 0.5) * 0.9)}px`,
       '--dy': `${fx((fy - ry) * between(r, 0.8, 1.15))}px`,
       '--d': `${fx(between(r, 2, 2.6))}s`,
       '--t': `${fx(0.1 + i * 0.2)}s`,
     });
   }
-  return h;
+  return [wall, glass, floor, specks];
 }
 
 export const GRAND_DESIGNS = { glacier, sunflower, storm, lantern, temple };
@@ -2017,7 +2040,7 @@ export const GRAND_WINS = {
   sunflower: { speed: 2.5, draw: sunflowerWin },
   storm: { speed: 1.6, draw: stormWin, into: ['.bd-behindcloud', '.bd-lightsky'] },
   lantern: { speed: 2.5, draw: lanternWin, into: ['.bd-nightfall', '.bd-onlake'] },
-  temple: { speed: 2.5, draw: templeWin },
+  temple: { speed: 2.5, draw: templeWin, into: ['.bd-onwall', '.bd-behind', '.bd-onfloor'] },
 };
 
 export const GRAND_SEEDS = { glacier: 28, sunflower: 29, storm: 31, lantern: 32, temple: 40 };

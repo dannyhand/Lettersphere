@@ -431,15 +431,23 @@
 }
 /* the win: squares of the floor lighting up, and light coming down */
 .bd-blaze {
-  /* (strongest just outside the window, so its glass still shows) */
+  /* (on the wall: the window itself is in front of its middle) */
   background: radial-gradient(
     closest-side,
-    rgba(255, 238, 190, 0.45),
-    rgba(255, 226, 160, 0.2) 24%,
-    rgba(255, 214, 150, 0.6) 46%,
-    rgba(206, 140, 255, 0.24) 66%,
+    rgba(255, 224, 170, 0.75) 40%,
+    rgba(222, 160, 255, 0.34) 64%,
     transparent
   );
+}
+.bd-sunlit {
+  inset: 0;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 236, 0.5),
+    rgba(255, 240, 200, 0.26) 45%,
+    rgba(255, 226, 160, 0.2)
+  );
+  animation: bv-swell-once 3.8s ease-in-out both;
 }
 .bd-square {
   opacity: 0;

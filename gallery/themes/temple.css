@@ -1,0 +1,310 @@
+/*! Temple, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for temple.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.temple {
+  position: relative;
+}
+.temple-scene,
+.temple-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.temple-scene {
+  background: #1a1735;
+}
+.temple > * {
+  position: absolute;
+}
+.temple svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.temple-shape {
+  will-change: transform;
+}
+
+.temple-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.temple-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in temple.js) */
+.temple-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.temple-float {
+  animation: temple-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes temple-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.temple-glow {
+  inset: 0;
+}
+
+/* pictures that fill the piece they're in */
+.temple-candle > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* light moving about behind the rose window (between its glass and its stone) */
+.temple-behind {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.temple-sheen {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 238, 190, 0.4),
+    rgba(255, 226, 160, 0.14) 50%,
+    transparent
+  );
+  will-change: transform;
+  animation: temple-sheen 9s ease-in-out infinite alternate;
+}
+@keyframes temple-sheen {
+  from {
+    transform: translate(-52%, 34%) scale(0.9);
+  }
+  to {
+    transform: translate(48%, -30%) scale(1.1);
+  }
+}
+
+.temple-sheen-b {
+  animation-name: temple-sheen-b;
+  animation-duration: 13s;
+}
+@keyframes temple-sheen-b {
+  from {
+    transform: translate(46%, 44%) scale(1.05);
+  }
+  to {
+    transform: translate(-44%, -46%) scale(0.85);
+  }
+}
+
+.temple-light {
+  opacity: 0.8;
+  will-change: opacity;
+  animation: temple-light 9s ease-in-out var(--delay) infinite;
+}
+@keyframes temple-light {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* a candle's flame and the light round it */
+.temple-candle {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 210, 122, 0.6),
+    rgba(255, 171, 76, 0.2) 45%,
+    transparent
+  );
+  transform-origin: 50% 62%;
+  will-change: transform;
+  animation: temple-candle var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes temple-candle {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: scale(0.95, 1.07) rotate(1.5deg);
+  }
+  47% {
+    transform: scale(1.04, 0.94) rotate(-2deg);
+  }
+  70% {
+    transform: scale(0.97, 1.1) rotate(0.5deg);
+  }
+}
+
+.temple-mote {
+  width: 0.7cqmin;
+  height: 0.7cqmin;
+  border-radius: 50%;
+  background: #fff1d0;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.temple-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: temple-win 4s ease-in-out both;
+}
+@keyframes temple-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.temple-win > * {
+  position: absolute;
+}
+
+/* the wins' light that swells and dies away */
+.temple-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 232, 0.95),
+    rgba(255, 224, 140, 0.5) 40%,
+    transparent
+  );
+  animation: temple-vflare 3.8s ease-in-out both;
+}
+@keyframes temple-vflare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* the win: squares of the floor lighting up, and light coming down */
+.temple-blaze {
+  /* (on the wall: the window itself is in front of its middle) */
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 224, 170, 0.75) 40%,
+    rgba(222, 160, 255, 0.34) 64%,
+    transparent
+  );
+}
+
+.temple-sunlit {
+  inset: 0;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 236, 0.5),
+    rgba(255, 240, 200, 0.26) 45%,
+    rgba(255, 226, 160, 0.2)
+  );
+  animation: temple-swell-once 3.8s ease-in-out both;
+}
+@keyframes temple-swell-once {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+
+.temple-square {
+  opacity: 0;
+  will-change: opacity;
+  animation: temple-square 1.25s ease-in-out var(--t) both;
+}
+@keyframes temple-square {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  55% {
+    opacity: 0.72;
+  }
+}
+
+.temple-shed {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: temple-shed var(--d) cubic-bezier(0.3, 0.3, 0.7, 0.9) var(--t) both;
+}
+@keyframes temple-shed {
+  0% {
+    transform: scale(calc(var(--s) * 0.2));
+    opacity: 0;
+  }
+  18%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* light moving about behind a whole pane */
+.temple-pane {
+  inset: 0;
+}
+/* a floor's rows lighting up one after another */
+.temple-run {
+  opacity: 0;
+  will-change: opacity;
+  animation: temple-run 3s ease-in-out var(--delay) infinite;
+}
+@keyframes temple-run {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  36% {
+    opacity: 0.75;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .temple * {
+    animation: none !important;
+  }
+}
+.reduce-motion .temple * {
+  animation: none !important;
+}

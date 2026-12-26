@@ -50,6 +50,7 @@ const READY = [
   'aurora',
   'storm',
   'lantern',
+  'temple',
 ];
 
 const main = document.getElementById('gallery');
