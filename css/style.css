@@ -1105,6 +1105,24 @@ svg {
   background-color: transparent;
   box-shadow: none;
 }
+/* its words would be lost over a bright win: they get a glow in the page's own
+   darkness (or lightness), and the quiet ones are nearly as strong as the rest */
+#win-overlay.see-through .win-card {
+  --glow: color-mix(in srgb, var(--bg) 45%, #000);
+  text-shadow:
+    0 1px 2px var(--glow),
+    0 0 7px var(--glow),
+    0 0 12px var(--glow);
+}
+:root[data-scheme='light'] #win-overlay.see-through .win-card {
+  --glow: color-mix(in srgb, var(--bg) 40%, #fff);
+}
+#win-overlay.see-through .win-card :is(button, .win-stats) {
+  text-shadow: none;
+}
+#win-overlay.see-through :is(.win-level, .win-star-count, .win-note) {
+  color: color-mix(in srgb, var(--muted) 25%, var(--text));
+}
 /* ...and the game behind it steps aside too, so the card floats over just the
    background (as in Options). It comes back when the card turns solid again,
    or straight away if the card is closed (View, Retry, Next). */
@@ -2447,6 +2465,10 @@ body.big-letters .preview {
     min-height: 40px;
     padding: 6px 8px;
     white-space: nowrap;
+  }
+  /* (Main menu is the longest, more so in Spanish: Share gives it some room) */
+  .win-actions .btn-pair:last-child {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   }
 }
 /* Very short windows (small landscape phones, pop-outs): tighter still */

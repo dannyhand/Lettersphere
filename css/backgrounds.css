@@ -726,6 +726,25 @@ body.bg-on .screen[data-screen='menu']::before {
   --v: color-mix(in srgb, var(--veil-color) 82%, transparent);
   background: radial-gradient(closest-side, var(--v), var(--v) 50%, transparent);
 }
+/* these have something pale behind the name on some screens (a glowing cap, a
+   crystal, a white cat): it gets a dark edge there too */
+:root:is(
+    [data-theme='glowshrooms'],
+    [data-theme='crystal-cave'],
+    [data-theme='alleycat'],
+    [data-theme='constellations'],
+    [data-theme='fireworks'],
+    [data-theme='plum']
+  )
+  body.bg-on:not(.neon-everywhere)
+  .logo
+  h1 {
+  --dark: color-mix(in srgb, var(--bg) 70%, #000);
+  text-shadow:
+    0 1px 2px var(--dark),
+    0 0 5px var(--dark),
+    0 0 12px var(--dark);
+}
 /* a letter wheel you can see the background through (and toasts, which
    look like it: style.css .toast) */
 body.bg-on .wheel,

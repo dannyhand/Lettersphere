@@ -6,6 +6,7 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes semi-dark --sizes 256x560,740x360 --lang es
     python3 tools/claude/pictures.py --themes mint --screens all      every screen (see SCREENS)
     python3 tools/claude/pictures.py --themes mint --screens won      the Level Complete card
+    python3 tools/claude/pictures.py --themes mint --screens winning  the same, while the win plays behind it
     python3 tools/claude/pictures.py --themes volcano --scene         its background with nothing on top
     python3 tools/claude/pictures.py --themes volcano --win 1500,2300 moments of its win (ms after it starts)
     python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'     something tapped first
@@ -42,12 +43,14 @@ LOOK = """() => {
 }"""
 
 
-async def finish(page, level):
-    """Play the level that's open to its end, and wait for the Level Complete card."""
+async def finish(page, level, winning=False):
+    """Play the level that's open to its end, and wait for the Level Complete card. With `winning`,
+    the win effect is still playing behind it, and the card is see-through.
+    """
     for word in lib.level_words(level):
         await lib.swipe(page, word)
     await page.wait_for_selector('#win-overlay:not([hidden])')
-    await page.wait_for_timeout(5000)  # (the win effect is over, and the card solid)
+    await page.wait_for_timeout(1000 if winning else 5000)  # (5000: the win is over, the card solid)
 
 
 async def take(a, out, root=lib.REPO, more=''):
@@ -64,11 +67,12 @@ async def take(a, out, root=lib.REPO, more=''):
                 await page.set_viewport_size(dict(width=w, height=h))
                 for screen in ['play'] if bare else screens:
                     data = lib.save(theme, a.lang, a.level, pets=lib.PETS[:5], settings={'reduceMotion': a.still})
-                    if screen == 'won':
+                    ends = screen in ('won', 'winning')
+                    if ends:
                         data['scores'].pop(str(a.level), None)  # (as a first win)
-                    await lib.open_game(page, data, 'play' if screen == 'won' else screen, a.wait)
-                    if screen == 'won':
-                        await finish(page, a.level)
+                    await lib.open_game(page, data, 'play' if ends else screen, a.wait)
+                    if ends:
+                        await finish(page, a.level, screen == 'winning')
                     if bare:
                         await lib.only_scene(page)
                     for selector in a.click:
@@ -107,7 +111,7 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help='windows, in CSS pixels')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} won, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} won winning, or all')
 options.add_argument('--lang', default='en-US', help='en-US or es')
 options.add_argument('--level', type=int, default=188, help='the level being played')
 options.add_argument('--scene', action='store_true', help='only the background')

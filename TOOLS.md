@@ -564,6 +564,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 python3 tools/claude/pictures.py --themes reef,swamp                        being played
 python3 tools/claude/pictures.py --themes mint --screens all --lang es --sizes 256x560
 python3 tools/claude/pictures.py --themes mint --screens won                the Level Complete card
+python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes volcano --scene                   its background alone
 python3 tools/claude/pictures.py --themes volcano --win 1500,2300           moments of its win
 python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'         something tapped first
