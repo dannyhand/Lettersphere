@@ -11,15 +11,14 @@
 .coral-cut {
   overflow: hidden; /* (cut off at its edges) */
 }
-.coral div {
+.coral-scene {
+  background: #fdf3ee;
+}
+.coral > * {
   position: absolute;
 }
 .coral svg {
-  position: absolute;
-  inset: 0;
   display: block;
-  width: 100%;
-  height: 100%;
   overflow: visible;
   fill: none;
   stroke: none;
@@ -27,26 +26,51 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.coral-water {
+
+.coral-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in coral.js) */
+.coral-cluster > i {
+  position: absolute;
   inset: 0;
 }
 
-/* a sea fan rocking about its foot */
-.coral-rock {
-  will-change: transform;
-  animation: coral-rock var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+.coral-glow {
+  inset: 0;
 }
-@keyframes coral-rock {
+
+/* pictures that are the inside of a piece that moves */
+.coral-sway > svg,
+.coral-swim > svg,
+.coral-dash > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.coral-sway {
+  will-change: transform;
+  animation: coral-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes coral-sway {
   from {
-    transform: rotate(-1.8deg);
+    transform: rotate(calc(var(--turn) * -1));
   }
   to {
-    transform: rotate(1.8deg);
+    transform: rotate(var(--turn));
   }
 }
 
-/* fish swimming across, from one side to the other */
+/* a shoal swimming across (it's drawn facing right; coral-flip turns it round) */
 .coral-swim {
+  left: 0;
   will-change: transform;
   animation: coral-swim var(--d) linear var(--delay, 0s) infinite;
 }
@@ -59,21 +83,10 @@
   }
 }
 
-/* one fish by itself, bobbing where it is */
-.coral-bob {
-  will-change: transform;
-  animation: coral-bob 2.6s ease-in-out infinite alternate;
-}
-@keyframes coral-bob {
-  from {
-    transform: translateY(calc(var(--dy) * -1)) rotate(-2.5deg);
-  }
-  to {
-    transform: translateY(var(--dy)) rotate(2.5deg);
-  }
+.coral .coral-flip {
+  transform: scaleX(-1);
 }
 
-/* a bubble on its way up */
 .coral-bubble {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.5);
@@ -97,6 +110,79 @@
   }
 }
 
+/* the pufferfish, bobbing as it goes */
+.coral-bob {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: coral-bob var(--d) ease-in-out infinite alternate;
+}
+@keyframes coral-bob {
+  from {
+    transform: translateY(-9%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(9%) rotate(3deg);
+  }
+}
+
+.coral-bob > svg,
+.coral-calm > svg,
+.coral-puffed > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the hermit crab: a few steps, a rest, a few more, and back the other way */
+.coral-crawl {
+  will-change: transform;
+  animation: coral-crawl var(--d) linear infinite;
+}
+@keyframes coral-crawl {
+  0%,
+  4% {
+    transform: translateX(0) scaleX(1);
+  }
+  16%,
+  24% {
+    transform: translateX(calc(var(--far) * 0.4)) scaleX(1);
+  }
+  46%,
+  52% {
+    transform: translateX(var(--far)) scaleX(1);
+  }
+  53% {
+    transform: translateX(var(--far)) scaleX(-1);
+  }
+  70%,
+  78% {
+    transform: translateX(calc(var(--far) * 0.5)) scaleX(-1);
+  }
+  98% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+
+.coral-beam {
+  position: absolute;
+  transform-origin: 100% 50%;
+  transform: rotate(-24deg);
+  will-change: transform;
+  animation: coral-beam 9s ease-in-out infinite alternate;
+}
+@keyframes coral-beam {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(-38deg);
+  }
+}
+
 /* ---------- the win ---------- */
 /* its own layer, which fades in and out as a whole over the 4 seconds */
 .coral-win {
@@ -115,14 +201,15 @@
     opacity: 1;
   }
 }
-/* bubbles rushing up (they're on a sheet inside the piece that moves) */
+.coral-win > * {
+  position: absolute;
+}
+
+/* wins: a cluster rushing upward (bubbles, fireflies, sparks) */
 .coral-gush {
+  opacity: 0;
   will-change: transform, opacity;
   animation: coral-gush var(--d) cubic-bezier(0.25, 0.6, 0.5, 1) var(--t) both;
-}
-.coral-gush > i {
-  position: absolute;
-  inset: 0;
 }
 @keyframes coral-gush {
   0% {
@@ -138,34 +225,180 @@
     opacity: 0;
   }
 }
-/* a shoal darting across */
+
 .coral-dash {
+  left: 0;
+  transform: translateX(var(--from));
   will-change: transform;
   animation: coral-swim var(--d) cubic-bezier(0.4, 0.1, 0.7, 0.9) var(--t) both;
 }
 
-/* for anyone whose device asks for less motion, it stays still, the fish and
-   the bubbles somewhere on their way (.reduce-motion on <html> does the same:
-   Lettersphere's own switch) */
+/* the win: the pufferfish swims in, blows itself up, sinks back and swims off */
+.coral-visit {
+  will-change: transform;
+  animation: coral-visit 3.9s both;
+}
+@keyframes coral-visit {
+  0% {
+    transform: translateX(var(--from));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  27%,
+  72% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  100% {
+    transform: translateX(var(--to));
+  }
+}
+
+.coral-calm,
+.coral-puffed {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+  animation: coral-calm 3.9s linear both;
+}
+@keyframes coral-calm {
+  0%,
+  29% {
+    transform: scale(0.72);
+    opacity: 1;
+  }
+  31%,
+  66% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  68%,
+  100% {
+    transform: scale(0.72);
+    opacity: 1;
+  }
+}
+
+.coral-puffed {
+  animation-name: coral-puffed;
+}
+@keyframes coral-puffed {
+  0%,
+  29% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(0.72);
+    opacity: 1;
+  }
+  34% {
+    transform: scale(1.14);
+  }
+  38%,
+  46%,
+  54% {
+    transform: scale(0.98) rotate(-3deg);
+  }
+  42%,
+  50%,
+  60% {
+    transform: scale(1.02) rotate(3deg);
+  }
+  66% {
+    transform: scale(0.74);
+    opacity: 1;
+  }
+  68%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the pufferfish by itself: at ease most of the time, and then blown up */
+.coral-slim,
+.coral-blown {
+  inset: 0;
+  will-change: transform, opacity;
+  animation: coral-slim 9s linear infinite;
+}
+.coral-blown {
+  opacity: 0;
+  animation-name: coral-blown;
+}
+@keyframes coral-slim {
+  0%,
+  46% {
+    transform: none;
+    opacity: 1;
+  }
+  47.5%,
+  79% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+  80%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes coral-blown {
+  0%,
+  46% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  46.5% {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  49% {
+    transform: scale(1.04);
+  }
+  52%,
+  60%,
+  68% {
+    transform: scale(0.97) rotate(-3deg);
+  }
+  56%,
+  64%,
+  72% {
+    transform: scale(1) rotate(3deg);
+  }
+  79% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
 @media (prefers-reduced-motion: reduce) {
   .coral * {
     animation: none !important;
   }
-  .coral-swim {
-    transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rest)));
+  .coral .coral-swim {
+    transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rs, 0.5)));
   }
-  .coral-bubble {
+  .coral .coral-bubble {
     opacity: 0.9;
-    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--up) * var(--rest)));
+    transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs)));
   }
 }
 .reduce-motion .coral * {
   animation: none !important;
 }
-.reduce-motion .coral-swim {
-  transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rest)));
+.reduce-motion .coral .coral-swim {
+  transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rs, 0.5)));
 }
-.reduce-motion .coral-bubble {
+.reduce-motion .coral .coral-bubble {
   opacity: 0.9;
-  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--up) * var(--rest)));
+  transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs)));
 }

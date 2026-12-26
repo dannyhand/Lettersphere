@@ -1,0 +1,273 @@
+@@about
+A garden of coral in cut paper, sheet behind sheet, pale in the distance and bright close by, with sea fans rocking, small fish, a pufferfish, a hermit crab on the sand, and light from above. It's all SVG, moved by CSS.
+@@one fish
+@@call fish(120, 'teal')
+@@win A rush of bubbles from the garden, shoals of fish darting across, and a pufferfish that swims in and blows itself up like a ball.
+@@rename
+branchCoral branches
+seaFan fan
+brainCoral brain
+tableCoral table
+seaGrass ribbons
+sunbeams beams
+angelfish angel
+@@drawn
+// The sea fans: [the fan, its ribs].
+const FANS = { pink: ['#fdc7b5', '#e4806d'], teal: ['#bfe6df', '#45b5a8'] };
+// The tube sponges: [the tubes, inside them].
+const SPONGES = { gold: ['#f2ae5e', '#c9762f'], teal: ['#59c3b8', '#1f8d83'] };
+// The brain corals: [the dome, its furrows].
+const BRAINS = { pink: ['#f9b8a5', '#e07a68'], gold: ['#f9c08f', '#dd8a4e'] };
+@@things
+/** A branching coral, `size` px tall. light: the colour where light falls on it. Another `seed` grows it another way. */
+export function branchCoral(size, colour = '#e8604f', light = '#ff9a86', seed = 6) {
+  /** A place so many hundredths of the way across and down. */
+  const at = (x, y) => `${fx((size * x) / 100)} ${fx((size * y) / 100)}`;
+  // (its foot spreads out to stand on; in the scene, the ground hides it)
+  const foot = `<path d="M${at(34, 98)}Q${at(45, 96)} ${at(46.4, 76)}H${fx(size * 0.536)}Q${at(55, 96)} ${at(66, 98)}Z" style="fill:${colour}"/>`;
+  return box(size, size, screen(foot + branches(seeded(seed), size / 2, size * 0.92, size * 0.99, colour, 34, light)));
+}
+
+/** A sea fan, `size` px across, rocking in the swell. colour: 'pink' or 'teal'. */
+export const seaFan = (size, colour = 'pink', seed = 2) =>
+  box(
+    size,
+    size,
+    rocker(size / 2, size * 0.77, [size * 0.56, size * 0.62, size * 0.56, size * 0.05], fan(seeded(seed), size * 0.5, ...FANS[colour]), {
+      turn: 1.8,
+      secs: 6.5,
+    })
+  );
+
+/** A clump of tube sponges, `size` px tall. colour: 'gold' or 'teal'. */
+export const tubeSponges = (size, colour = 'gold', seed = 3) =>
+  box(size, size, screen(tubes(seeded(seed), size / 2, size * 0.94, size * 0.8, ...SPONGES[colour])));
+
+/** A brain coral, `size` px across. colour: 'pink' or 'gold'. */
+export const brainCoral = (size, colour = 'pink') =>
+  box(size, size, screen(brain(size / 2, size * 0.74, size * 0.92, ...BRAINS[colour])));
+
+/** A table coral, `size` px across. */
+export const tableCoral = (size, colour = '#f7a894') =>
+  box(size, size, screen(table(size / 2, size * 0.7, size * 0.94, colour)));
+
+/** Sea grass, `size` px tall, waving in the swell. */
+export const seaGrass = (size, seed = 4) =>
+  box(
+    size,
+    size,
+    rocker(size / 2, size * 0.97, [size * 0.45, size * 0.96, size * 0.45, size * 0.03], ribbons(seeded(seed), size * 0.92, 9, ['#7fd0c4', '#4dbdb0']), {
+      turn: 3,
+      secs: 6,
+    })
+  );
+
+/** A small fish, `size` px long, bobbing in the water. colour: 'red', 'teal' or 'orange'; way: 1 to swim right, -1 left. */
+export const fish = (size, colour = 'red', way = 1) =>
+  box(
+    size,
+    size,
+    `<div class="bv-bob" style="--d:2.6s"><svg viewBox="-11 -11 22 22"><g transform="scale(${way} 1)">${smallFish(0.7, 0, 19, ...FISH[['red', 'teal', 'orange'].indexOf(colour)])}</g></svg></div>`
+  );
+
+/** A pufferfish, `size` px across: every few seconds it blows itself up like a ball. */
+export const pufferfish = (size) =>
+  box(
+    size,
+    size,
+    `<div class="bv-bob" style="--d:3.6s"><div class="coral-slim"><svg viewBox="-37 -39 78 78">${PUFFER}</svg></div><div class="coral-blown"><svg viewBox="-47 -47 94 94">${PUFFED}</svg></div></div>`
+  );
+
+/** Two angelfish side by side, in a square of `size` px. */
+export const angelfish = (size) =>
+  box(
+    size,
+    size,
+    `<div class="bv-bob" style="--d:4.2s"><svg viewBox="-56 -56 112 112">${put(angel(['#ffd28a', '#f0705f', '#f7a95a']), 15, -8, 1.15)}${put(angel(['#ffe0a8', '#f28a72', '#f9bd72']), -24, 17, 0.85)}</svg></div>`
+  );
+
+/** A hermit crab, `size` px across, walking to and fro on a patch of sand. */
+export const hermitCrab = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      `<path d="${oval(size * 0.5, size * 0.72, size * 0.48, size * 0.1)}" style="fill:#f2a08d"/><path d="M${fx(size * 0.16)} ${fx(size * 0.74)}q${fx(size * 0.08)} ${fx(-size * 0.02)} ${fx(size * 0.16)} 0M${fx(size * 0.6)} ${fx(size * 0.77)}q${fx(size * 0.08)} ${fx(-size * 0.02)} ${fx(size * 0.16)} 0" style="fill:none;stroke:#e08672;stroke-width:${fx(size * 0.01)}"/>`
+    ) +
+      sprite('bv-crawl', size * 0.36, size * 0.29, size * 0.56, size * 0.448, '-28 -41 60 48', HERMIT, { '--far': `${fx(-size * 0.3)}px`, '--d': '16s' })
+  );
+
+/** A starfish, `size` px across. */
+export const starfish = (size) => box(size, size, `<svg viewBox="-20 -20 40 40">${STARFISH}</svg>`);
+
+/** A scallop shell, `size` px across. */
+export const shell = (size) => box(size, size, `<svg viewBox="-21 -18 42 42">${SCALLOP}</svg>`);
+
+/** Fish swimming both ways through a box of `w` x `h` px. */
+export function shoal(w, h, seed = 7) {
+  const r = seeded(seed);
+  const M = Math.min(h, w * 0.6); // (what the sizes are parts of)
+  const L = M * 0.24; // (a fish's length)
+  const rows = Math.max(1, Math.round(h / (M * 1.1))); // (a tall box has more than one shoal)
+  /** n fish across at height y, in a box wide x tall px; way -1: to the left. */
+  const across = (n, wide, y, tall, long, way, secs, delay) => {
+    let f = '';
+    for (let i = 0; i < n; i++) {
+      const [fx0, fy0] = n > 2 ? SHOAL[i] : [0.27 + i * 0.5, 0.35 + i * 0.3];
+      f += smallFish(wide * fx0, tall * fy0, long * between(r, 0.85, 1.15), ...FISH[i % 3 === 2 ? 1 : way > 0 ? 0 : 2]);
+    }
+    return el(
+      'bv-swim',
+      {
+        top: `${fx(y - tall / 2)}px`,
+        width: `${fx(wide)}px`,
+        height: `${fx(tall)}px`,
+        '--from': `${fx(way > 0 ? -wide : w)}px`,
+        '--to': `${fx(way > 0 ? w : -wide)}px`,
+        '--d': `${secs}s`,
+        '--delay': `${-delay}s`,
+        '--rs': fx(delay / secs),
+      },
+      `<svg viewBox="0 0 ${fx(wide)} ${fx(tall)}" ${way > 0 ? '' : 'class="bv-flip"'}>${f}</svg>`
+    );
+  };
+  let out = '';
+  for (let i = 0; i < rows; i++) {
+    const [y, tall] = [(h * i) / rows, h / rows];
+    out +=
+      across(6, M * 1.5, y + tall * 0.36, M * 0.6, L, 1, 13 + i * 2, 5 + i * 3) +
+      across(2, M * 0.75, y + tall * 0.8, M * 0.36, L * 1.1, -1, 16 + i, 6 + i * 5);
+  }
+  return box(w, h, out, 'coral-cut');
+}
+
+/** Bubbles rising through a box of `w` x `h` px. */
+export function bubbles(w, h, seed = 4) {
+  const r = seeded(seed);
+  const M = Math.min(w, h);
+  let out = '';
+  const n = Math.round(6 + (4 * Math.max(w, h)) / M);
+  for (let i = 0; i < n; i++) {
+    const s = M * between(r, 0.05, 0.15);
+    out += el('bv-bubble', {
+      left: `${fx(w * (0.04 + ((i * 0.618) % 1) * 0.88))}px`,
+      top: `${fx(h)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(M * between(r, -0.12, 0.12))}px`,
+      '--up': `${fx(-h * between(r, 1.05, 1.2))}px`,
+      '--d': `${fx(between(r, 5, 9))}s`,
+      '--delay': `${fx(-r() * 9)}s`,
+      '--rs': fx(r()),
+    });
+  }
+  return box(w, h, out, 'coral-cut');
+}
+
+/** Light coming down through the water, filling a box of `w` x `h` px. */
+export const sunbeams = (w, h) => box(w, h, screen(`<defs>${BEAM}</defs>${beams(w, h)}`), 'coral-cut');
+
+/** Coral a long way off: two pale sheets of it, filling a box of `w` x `h` px. */
+export function distantCoral(w, h, seed = 21) {
+  const r = seeded(seed);
+  const M = Math.min(h * 1.3, w);
+  let art = '';
+  for (const [colour, floor, sizes, spread] of [
+    ['#fbdccf', 0.36, [0.2, 0.32], 30],
+    ['#f7c4b2', 0.2, [0.17, 0.27], 38],
+  ]) {
+    const sheet = valley(r, w, h, 0, M * floor);
+    sheet.floor.forEach(([x, y], i) => {
+      if (i % 4 === 2) art += table(x, y + M * 0.03, M * 0.24, mix(colour, '#f0a08c', 0.2));
+      else art += branches(r, x, y + M * 0.03, M * between(r, ...sizes), mix(colour, '#f0a08c', 0.1), spread);
+    });
+    art += paperSheet(sheet, colour, M);
+  }
+  return box(w, h, screen(art), 'coral-cut');
+}
+@@css
+/* the pufferfish by itself: at ease most of the time, and then blown up */
+.coral-slim,
+.coral-blown {
+  inset: 0;
+  will-change: transform, opacity;
+  animation: coral-slim 9s linear infinite;
+}
+.coral-blown {
+  opacity: 0;
+  animation-name: coral-blown;
+}
+@keyframes coral-slim {
+  0%,
+  46% {
+    transform: none;
+    opacity: 1;
+  }
+  47.5%,
+  79% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+  80%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes coral-blown {
+  0%,
+  46% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  46.5% {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  49% {
+    transform: scale(1.04);
+  }
+  52%,
+  60%,
+  68% {
+    transform: scale(0.97) rotate(-3deg);
+  }
+  56%,
+  64%,
+  72% {
+    transform: scale(1) rotate(3deg);
+  }
+  79% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+@@paper linear-gradient(#fffaf6, #fef1ea 45%, #fbdfd2)
+@@items
+{ id: 'red-coral', name: { en: 'Red coral', es: 'Coral rojo' }, draw: (s) => branchCoral(s) },
+{ id: 'pufferfish', name: { en: 'Pufferfish', es: 'Pez globo' }, draw: (s) => pufferfish(s) },
+{ id: 'teal-sea-fan', name: { en: 'Teal sea fan', es: 'Abanico de mar turquesa' }, draw: (s) => seaFan(s, 'teal') },
+{ id: 'shoal', name: { en: 'Shoal of fish', es: 'Banco de peces' }, fills: true, wide: true, draw: (w, h) => shoal(w, h) },
+{ id: 'hermit-crab', name: { en: 'Hermit crab', es: 'Cangrejo ermitaño' }, draw: (s) => hermitCrab(s) },
+{ id: 'gold-sponges', name: { en: 'Gold tube sponges', es: 'Esponjas tubo doradas' }, draw: (s) => tubeSponges(s) },
+{ id: 'pink-brain-coral', name: { en: 'Pink brain coral', es: 'Coral cerebro rosa' }, draw: (s) => brainCoral(s) },
+{ id: 'angelfish', name: { en: 'Angelfish', es: 'Peces ángel' }, draw: (s) => angelfish(s) },
+{ id: 'distant-coral', name: { en: 'Distant coral', es: 'Coral lejano' }, fills: true, wide: true, draw: (w, h) => distantCoral(w, h) },
+{ id: 'red-fish', name: { en: 'Red fish', es: 'Pez rojo' }, draw: (s) => fish(s, 'red') },
+{ id: 'table-coral', name: { en: 'Table coral', es: 'Coral mesa' }, draw: (s) => tableCoral(s) },
+{ id: 'orange-coral', name: { en: 'Orange coral', es: 'Coral naranja' }, draw: (s) => branchCoral(s, '#ee7a63', '#ffb8a4', 11) },
+{ id: 'starfish', name: { en: 'Starfish', es: 'Estrella de mar' }, draw: (s) => starfish(s) },
+{ id: 'pink-sea-fan', name: { en: 'Pink sea fan', es: 'Abanico de mar rosa' }, draw: (s) => seaFan(s, 'pink') },
+{ id: 'orange-fish', name: { en: 'Orange fish', es: 'Pez naranja' }, draw: (s) => fish(s, 'orange', -1) },
+{ id: 'bubbles', name: { en: 'Bubbles', es: 'Burbujas' }, fills: true, wide: true, draw: (w, h) => bubbles(w, h) },
+{ id: 'sea-grass', name: { en: 'Sea grass', es: 'Hierba marina' }, draw: (s) => seaGrass(s) },
+{ id: 'teal-fish', name: { en: 'Teal fish', es: 'Pez turquesa' }, draw: (s) => fish(s, 'teal') },
+{ id: 'teal-sponges', name: { en: 'Teal tube sponges', es: 'Esponjas tubo turquesa' }, draw: (s) => tubeSponges(s, 'teal', 9) },
+{ id: 'shell', name: { en: 'Shell', es: 'Concha' }, draw: (s) => shell(s) },
+{ id: 'sunbeams', name: { en: 'Sunbeams', es: 'Rayos de sol' }, fills: true, draw: (w, h) => sunbeams(w, h) },
+{ id: 'gold-brain-coral', name: { en: 'Gold brain coral', es: 'Coral cerebro dorado' }, draw: (s) => brainCoral(s, 'gold') },
