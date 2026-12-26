@@ -527,7 +527,7 @@
   }
   #pet-page > .pet-hero {
     grid-column: 1;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 4;
     top: 0;
   }
 }
