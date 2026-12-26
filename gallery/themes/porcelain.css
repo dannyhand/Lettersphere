@@ -111,6 +111,17 @@
   }
 }
 
+/* the sails of the windmill on the plate */
+.porcelain-sails {
+  will-change: transform;
+  animation: porcelain-turning var(--d) linear infinite;
+}
+@keyframes porcelain-turning {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
 /* ---------- the win ---------- */
 /* its own layer, which fades in and out as a whole over the 4 seconds */
 .porcelain-win {
@@ -133,27 +144,39 @@
   position: absolute;
 }
 
-/* the win: petals unfurl from the middle, blossoms open, swallows burst out */
-.porcelain-petal {
-  transform-origin: 50% 100%;
+/* the win: the paint grows strong, and pales again; the sails whirl, and light runs round the gold */
+.porcelain-ink {
   opacity: 0;
-  animation: porcelain-petal 1.2s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--t) both;
+  animation: porcelain-ink var(--d) ease-in-out var(--t, 0s) both;
 }
-@keyframes porcelain-petal {
-  0% {
-    transform: rotate(var(--a)) scale(0.2, 0);
+@keyframes porcelain-ink {
+  0%,
+  100% {
     opacity: 0;
   }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(var(--a)) scale(1, 1);
+  20%,
+  78% {
     opacity: 1;
   }
 }
 
-.porcelain-petal > svg,
+.porcelain-whirl {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    porcelain-turning var(--d) linear infinite,
+    porcelain-ink 3.9s ease-in-out both;
+}
+
+.porcelain-gild {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    porcelain-turning 2.6s linear infinite reverse,
+    porcelain-ink 3.3s ease-in-out 0.5s both;
+}
+
+/* peonies open, and swallows burst out */
 .porcelain-bud > svg {
   display: block;
   width: 100%;

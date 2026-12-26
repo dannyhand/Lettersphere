@@ -1140,44 +1140,204 @@ function watercolorWin(r, W, H) {
 // Porcelain
 // ======================================================================
 
-const COBALT = { deep: '#1b3a8a', mid: '#2f5bb5', light: '#7f9dd6', pale: '#c3d2ee' };
+const COBALT = { deep: '#1b3a8a', mid: '#2f5bb5', light: '#7f9dd6', pale: '#c3d2ee', wash: '#e3ebf8' };
 const BRUSH = `stroke:${COBALT.deep};stroke-linecap:round;stroke-linejoin:round`;
+/** A shape painted in one of the blues (none: only its outline), with an outline this wide in deep blue. */
+const paint = (d, c, w = 1.4) =>
+  `<path d="${d}" style="fill:${c ? COBALT[c] : 'none'};${BRUSH};stroke-width:${w}"/>`;
+/** Painted without an outline: a wash. */
+const washed = (d, c) => `<path d="${d}" style="fill:${COBALT[c]}"/>`;
 
-/** Motifs for the tiles, painted in a 100-unit box. */
-const TILE_MOTIFS = [
-  // a tulip
-  `<path d="M50 88C50 70 49 60 50 46" style="fill:none;${BRUSH};stroke-width:2.4"/>` +
-    `<path d="M50 74C40 70 33 60 34 50 44 56 49 64 50 74ZM50 80C60 75 67 66 66 56 56 61 51 70 50 80Z" style="fill:${COBALT.light};${BRUSH};stroke-width:1.6"/>` +
-    `<path d="M38 26C38 40 44 47 50 47 56 47 62 40 62 26 57 32 54 33 50 24 46 33 43 32 38 26Z" style="fill:${COBALT.mid};${BRUSH};stroke-width:1.8"/>`,
-  // a little bird on a twig
-  `<path d="M18 70C35 66 60 68 84 60" style="fill:none;${BRUSH};stroke-width:2.2"/>` +
-    `<path d="M30 58C30 46 40 38 52 40 58 34 66 36 66 42L72 44 66 46C64 56 52 64 40 62L26 70 30 60Z" style="fill:${COBALT.light};${BRUSH};stroke-width:1.8"/>` +
-    `<path d="M40 50C46 46 54 48 56 54" style="fill:none;${BRUSH};stroke-width:1.4"/><circle cx="62" cy="41" r="1.6" style="fill:${COBALT.deep}"/>` +
-    `<path d="M70 62C74 56 72 52 76 50M24 72C22 66 26 64 24 60" style="fill:none;${BRUSH};stroke-width:1.4"/>`,
-  // a sailing boat on little waves
-  `<path d="M24 66H78L70 76H32Z" style="fill:${COBALT.mid};${BRUSH};stroke-width:1.8"/>` +
-    `<path d="M50 64V20M50 22L74 60H50ZM48 28L30 60H48Z" style="fill:${COBALT.pale};${BRUSH};stroke-width:1.8"/>` +
-    `<path d="M14 84C20 80 26 80 32 84S44 88 50 84 62 80 68 84 80 88 86 84" style="fill:none;${BRUSH};stroke-width:1.8"/>`,
-  // a rosette
-  (() => {
-    let d = '';
-    for (let k = 0; k < 8; k++) {
-      d += `<path d="M50 50C44 40 44 28 50 22 56 28 56 40 50 50Z" transform="rotate(${k * 45} 50 50)" style="fill:${k % 2 ? COBALT.pale : COBALT.light};${BRUSH};stroke-width:1.5"/>`;
-    }
-    return d + `<circle cx="50" cy="50" r="7" style="fill:${COBALT.mid};${BRUSH};stroke-width:1.5"/>`;
-  })(),
-];
-
-/** A corner ornament where four tiles meet (a small four-leafed flourish). */
-const TILE_CORNER = (x, y, k) =>
-  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(k)})">` +
+/** A windmill's four sails about (0, 0), 40 long: each a frame of lattice beside its pole. */
+const MILL_SAILS =
   [0, 90, 180, 270]
     .map(
       (a) =>
-        `<path d="M0 0C3-4 8-6 12-3 8-2 5 0 0 0Z" transform="rotate(${a + 45})" style="fill:${COBALT.mid};stroke:${COBALT.deep};stroke-width:.8"/>`
+        `<g transform="rotate(${a})">${washed('M1-9H10V-39H1Z', 'pale')}${paint('M0 0V-40M1-9H10V-39H1M1-16.500H10M1-24H10M1-31.500H10M5.500-9V-39', '', 1.1)}</g>`
     )
-    .join('') +
-  `<circle r="2" style="fill:${COBALT.deep}"/></g>`;
+    .join('') + `<circle r="2.600" style="fill:${COBALT.deep}"/>`;
+/** A windmill without its sails, its foot at (0, 0) and the sails' middle at (0, -48). */
+const MILL =
+  washed('M-15 0L-9-44H9L15 0Z', 'light') +
+  washed('M2 0L3-44H9L15 0Z', 'mid') +
+  paint('M-15 0L-9-44H9L15 0Z') +
+  paint('M-10-44C-10-55-4-59 0-59C6-59 10-54 11-44Z', 'mid') +
+  paint('M-21-17H21L18-13H-18ZM-18-17V-22M-11-17V-22M11-17V-22M18-17V-22M-20-22H20', 'pale', 1.1) +
+  paint('M-4 0V-9C-4-12 4-12 4-9V0ZM-2.500-28H2.500V-34H-2.500Z', 'deep', 0.8);
+
+/** A cottage, its foot at (0, 0), 34 across, with smoke from its chimney. */
+const COTTAGE =
+  paint('M-14 0V-13H15V0Z', 'wash') +
+  paint('M-18-12L-11-26H12L19-12Z', 'mid') +
+  paint('M5-26V-32H9V-26', 'pale', 1.1) +
+  paint('M-9 0V-8H-4V0M1-9H5V-5H1ZM8-9H12V-5H8Z', 'light', 0.9) +
+  paint('M7-35C4-39 11-41 8-46', '', 0.9);
+
+/** A round tree, its foot at (0, 0), 26 tall. */
+const TREE =
+  paint('M0 0V-12', '', 1.8) +
+  washed(
+    'M0-27C6-28 9-24 8.500-20C12-17 10-10 5-10.500C2-8-3-8-5-10.500C-10-10-12-17-8.500-20C-9-24-5-28 0-27Z',
+    'light'
+  ) +
+  paint(
+    'M0-27C6-28 9-24 8.500-20C12-17 10-10 5-10.500C2-8-3-8-5-10.500C-10-10-12-17-8.500-20C-9-24-5-28 0-27ZM-3-21C-1-23 2-23 3-21M-2-15C1-17 4-17 5-15',
+    '',
+    1
+  );
+
+/** A sailing barge on its waterline at (0, 0), 44 across. */
+const BARGE =
+  paint('M-3-2V-42M-3-41L18-8H-3M-6-38L-19-10H-6Z', '', 1.2) +
+  washed('M-2-39L17-9H-2Z', 'pale') +
+  washed('M-6-37L-18-11H-6Z', 'wash') +
+  paint('M-2-39L17-9H-2ZM-6-37L-18-11H-6Z', '', 1.1) +
+  paint('M-3-42C2-46 6-42 10-45L9-41C5-39 1-42-3-40Z', 'mid', 0.8) +
+  paint('M-22-6C-10-3 10-3 22-8L18 0H-18Z', 'mid', 1.2);
+
+/** A tulip on its stem, its foot at (0, 0), 40 tall. */
+const TULIP =
+  paint('M0 0C1-9-1-16 0-24', '', 1.8) +
+  paint('M0-2C-9-6-13-14-11-23C-4-18 0-11 0-2ZM0-4C8-8 11-14 10-21C4-17 0-11 0-4Z', 'light', 1.1) +
+  paint('M-8-38C-9-28-5-23 0-23C5-23 9-28 8-38C5-34 3-33 0-40C-3-33-5-34-8-38Z', 'mid', 1.2) +
+  paint('M0-40C-3-34-3-28 0-23C3-28 3-34 0-40Z', 'light', 0.9);
+
+/** What's painted on the tiles, each in a 100-unit box. */
+const TILE_MOTIFS = [
+  // a windmill on its mound, with birds
+  washed('M18 78C34 68 66 68 84 78C66 84 34 84 18 78Z', 'pale') +
+    paint('M14 79C34 68 66 68 86 79M24 84C34 81 40 86 50 83S66 81 76 84', '', 1.2) +
+    put(MILL, 50, 75, 0.86) +
+    `<g transform="translate(50 33.700) rotate(24) scale(.7)">${MILL_SAILS}</g>` +
+    paint('M15 34Q18 30 20 34Q22 30 25 34M78 24Q80 21 82 24Q84 21 86 24', '', 1.1),
+  // three tulips in a jug
+  put(TULIP, 50, 60, 0.95) +
+    `<g transform="translate(46 60) rotate(-34) scale(.8)">${TULIP}</g><g transform="translate(54 60) rotate(34) scale(.8)">${TULIP}</g>` +
+    paint(
+      'M40 56H60C58 61 66 66 66 74C66 82 60 86 56 87H44C40 86 34 82 34 74C34 66 42 61 40 56Z',
+      'wash',
+      1.5
+    ) +
+    washed('M37 70H63C64 74 63 77 61 79H39C37 77 36 74 37 70Z', 'mid') +
+    paint('M36 70H64M38 79H62M41 60H59', '', 1.1) +
+    `<path d="M41 74.500Q44 71 47 74.500T53 74.500T59 74.500" style="fill:none;stroke:${COBALT.wash};stroke-width:1.300"/>`,
+  // a tall ship under full sail
+  paint('M31 62V22M50 64V14M68 61V25M82 58L68 44', '', 1.5) +
+    [
+      'M22 26Q31 22 40 26Q43 34 40 41Q31 37 22 41Q26 34 22 26Z',
+      'M23 44Q31 40 40 44Q43 51 40 57Q31 53 23 57Q26 50 23 44Z',
+      'M39 19Q50 15 61 19Q64 28 61 36Q50 32 39 36Q43 28 39 19Z',
+      'M39 39Q50 35 61 39Q64 48 61 56Q50 52 39 56Q43 48 39 39Z',
+      'M60 29Q68 25 76 29Q79 36 76 42Q68 38 60 42Q63 36 60 29Z',
+      'M61 45Q68 41 75 45Q77 51 75 56Q68 53 61 56Q63 50 61 45Z',
+    ]
+      .map((d, i) => paint(d, i % 2 ? 'pale' : 'wash', 1.2))
+      .join('') +
+    paint(
+      'M31 22C35 19 38 22 42 19V23C38 26 35 23 31 25ZM50 14C54 11 57 14 61 11V15C57 18 54 15 50 17ZM68 25C71 22 74 25 77 22V26C74 28 71 26 68 28Z',
+      'mid',
+      0.8
+    ) +
+    paint('M17 60C24 65 34 64 42 65H70C78 64 82 60 87 55L82 74C78 79 30 80 24 75Z', 'mid', 1.4) +
+    `<path d="M25 69H82" style="stroke:${COBALT.pale};stroke-width:1.400;stroke-dasharray:2.500 3.500"/>` +
+    paint(
+      'M10 82C15 78 21 78 26 82S37 86 42 82 53 78 58 82 69 86 74 82 85 78 90 82M20 88C25 85 30 85 35 88S45 91 50 88 60 85 65 88 74 90 78 88',
+      '',
+      1.3
+    ),
+  // a bird on a branch in blossom
+  paint('M12 72C30 62 56 70 88 54M60 65C66 58 66 52 74 48M30 67C26 60 27 54 22 50', '', 1.8) +
+    paint(
+      'M34 60C33 46 42 38 53 39C57 31 68 32 70 40L77 42.500L69 45C68 56 55 64 43 62L24 76L31 64Z',
+      'light',
+      1.4
+    ) +
+    washed('M52 41C58 40 63 43 68 45C67 54 56 62 45 61C53 57 55 49 52 41Z', 'wash') +
+    paint('M37 53C43 46 51 47 55 53C49 58 42 58 37 53ZM40 53C45 51 50 52 54 54', 'mid', 1) +
+    `<circle cx="63.500" cy="39.500" r="1.700" style="fill:${COBALT.deep}"/>` +
+    [
+      [76, 46, 1],
+      [21, 47, 0.9],
+      [84, 56, 0.75],
+      [15, 72, 0.7],
+    ]
+      .map(
+        ([x, y, k]) =>
+          `<g transform="translate(${x} ${y}) scale(${k})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-4" rx="3" ry="4" transform="rotate(${a})" style="fill:${COBALT.pale};${BRUSH};stroke-width:.9"/>`).join('')}<circle r="1.700" style="fill:${COBALT.deep}"/></g>`
+      )
+      .join(''),
+  // a heron among reeds
+  paint('M10 82C16 79 22 79 27 82S38 85 43 82 54 79 59 82 70 85 75 82 86 79 90 82', '', 1.3) +
+    paint('M47 62V80M54 62L56 80', '', 1.5) +
+    paint('M76 82C74 62 79 46 78 28M82 82C81 68 86 56 87 44M20 82C22 66 17 54 19 42', '', 1.3) +
+    paint(
+      'M78 28C75 24 75 17 78 14C81 17 81 24 78 28ZM87 44C84.500 40 84.500 34 87 31C89.500 34 89.500 40 87 44ZM19 42C16.500 38 16.500 32 19 29C21.500 32 21.500 38 19 42Z',
+      'mid',
+      1
+    ) +
+    paint(
+      'M36 44C40 34 34 28 40 21C44 17 50 20 49 24C47 29 42 31 45 38C54 40 66 48 72 62C62 60 54 66 46 63C38 60 34 53 36 44Z',
+      'wash',
+      1.4
+    ) +
+    paint('M46 42C56 44 66 50 71 61C62 59 52 58 46 42Z', 'light', 1.1) +
+    paint('M41 21L25 26L42 25Z', 'mid', 1) +
+    paint('M48 20C53 17 56 18 60 16', '', 1.2) +
+    `<circle cx="43.500" cy="22.500" r="1.200" style="fill:${COBALT.deep}"/>`,
+  // a fish leaping
+  paint(
+    'M10 80C16 75 22 75 28 80S40 85 46 80 58 75 64 80 76 85 82 80 90 77 92 78M18 88C24 84 30 84 35 88S46 91 51 88 62 84 67 88 76 90 80 88',
+    '',
+    1.4
+  ) +
+    paint(
+      'M27 66C22 44 36 26 58 26C68 26 76 31 80 38C74 44 68 45 62 44C50 43 42 50 40 62L46 74L34 70L22 76Z',
+      'light',
+      1.5
+    ) +
+    washed('M80 38C74 44 68 45 62 44C50 43 42 50 40 62C35 56 42 38 62 38C69 38 75 38 80 38Z', 'wash') +
+    paint(
+      'M66 29C64 34 64 39 66 43M44 30C46 22 54 18 60 20C58 22 58 24 58 26M56 45C56 50 60 53 64 52C62 49 62 47 62 44',
+      '',
+      1.2
+    ) +
+    paint(
+      'M38 40Q42 40 42 44M46 34Q50 34 50 38M54 31Q57 32 57 36M34 49Q38 49 38 53M43 45Q46 44 47 42',
+      '',
+      1
+    ) +
+    `<circle cx="72" cy="35.500" r="1.900" style="fill:${COBALT.deep}"/>` +
+    paint('M52 62C51 66 53 67 54 64ZM62 58C61 62 63 63 64 60ZM18 60C17 64 19 65 20 62Z', 'mid', 0.8),
+  // a cottage under a tree
+  washed('M12 78C32 70 68 70 88 78C68 84 32 84 12 78Z', 'pale') +
+    paint('M10 79C32 70 68 70 90 79M20 85C32 82 40 87 52 84S70 82 80 85', '', 1.2) +
+    put(TREE, 72, 77, 1.75) +
+    put(COTTAGE, 41, 77, 1.35) +
+    paint('M18 34Q21 30 23 34Q25 30 28 34', '', 1.1),
+];
+/** What's painted in a tile's corner, at (0, 0) and 24 along each side: a curling leaf, for the four of them to make a flower where tiles meet. */
+const TILE_CORNER =
+  paint('M0 0C10 1 17 5 21 13C15 12 12 13 13 21C5 17 1 10 0 0Z', 'mid', 1.1) +
+  `<path d="M3 3L10 10" style="stroke:${COBALT.pale};stroke-width:1.300;stroke-linecap:round"/><circle cx="18" cy="18" r="1.700" style="fill:${COBALT.mid}"/>`;
+
+/** One tile, T px across, its corner at (0, 0): its motif in a ring, and its four corners. */
+const paintedTile = (T, motif) => {
+  const k = T / 100;
+  return (
+    `<g transform="scale(${fx(k)})"><circle cx="50" cy="50" r="42" style="fill:none;stroke:${COBALT.light};stroke-opacity:.7;stroke-width:1.200"/>` +
+    [
+      [0, 0, 0],
+      [100, 0, 90],
+      [100, 100, 180],
+      [0, 100, 270],
+    ]
+      .map(
+        ([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) translate(3 3)">${TILE_CORNER}</g>`
+      )
+      .join('') +
+    `<g transform="translate(14.500 13.500) scale(.71)">${TILE_MOTIFS[motif % TILE_MOTIFS.length]}</g></g>`
+  );
+};
 
 /** A peony seen from the front, `s` from its middle to its edge: rings of round petals, each ring's in the gaps of the last. */
 function peony(x, y, s) {
@@ -1280,43 +1440,152 @@ function scallopedRim(W, M) {
   );
 }
 
-/** The middle of a plate, its rim R from (cx, cy): rings, a band of petals, and a flower in the centre (this solid: 0 to 1). */
-function plateMiddle(cx, cy, R, solid) {
-  let plate = `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R)}" style="fill:none;stroke:${COBALT.light};stroke-width:2"/>`;
-  plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.93)}" style="fill:none;stroke:${COBALT.light};stroke-width:1"/>`;
-  const n = 24;
-  for (let k = 0; k < n; k++) {
-    const a = (k / n) * Math.PI * 2;
-    const x = cx + Math.cos(a) * R * 0.82;
-    const y = cy + Math.sin(a) * R * 0.82;
-    plate += `<path d="M0 -${fx(R * 0.09)}C${fx(R * 0.05)} -${fx(R * 0.04)} ${fx(R * 0.05)} ${fx(R * 0.04)} 0 ${fx(R * 0.09)} -${fx(R * 0.05)} ${fx(R * 0.04)} -${fx(R * 0.05)} -${fx(R * 0.04)} 0 -${fx(R * 0.09)}Z" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx((a * 180) / Math.PI + 90)})" style="fill:${COBALT.pale};stroke:${COBALT.light};stroke-width:1"/>`;
-  }
-  plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.7)}" style="fill:none;stroke:${COBALT.light};stroke-width:1.2"/>`;
-  return `${plate}<g style="opacity:${solid}">${peony(cx, cy, R * 0.32)}</g>`;
-}
+/** The picture painted on the plate, in a circle of 100 about (0, 0): a canal with a windmill, a cottage and barges, clouds over it and tulips in front. (The mill's sails turn, so they're apart: see millSails.) */
+const CANAL =
+  `<circle r="100" style="fill:#fbfdff"/>` +
+  washed(
+    'M-74-46A9 9 0 0 1-62-56A14 14 0 0 1-36-61A11 11 0 0 1-19-52A7 7 0 0 1-18-43H-70A5 5 0 0 1-74-46ZM40-70A8 8 0 0 1 51-77A12 12 0 0 1 71-80L78-62H42Z',
+    'wash'
+  ) +
+  paint(
+    'M-74-46A9 9 0 0 1-62-56A14 14 0 0 1-36-61A11 11 0 0 1-19-52A7 7 0 0 1-18-43M-58-48A8 8 0 0 1-46-52M40-68A8 8 0 0 1 50-77A12 12 0 0 1 72-80',
+    '',
+    1
+  ) +
+  // the far bank: trees and a church
+  washed('M-100 12C-92 4-84 6-78 8C-72 0-62 2-58 8C-50 2-42 4-38 9C-28 4-16 6-8 10L20 12V18H-100Z', 'pale') +
+  washed('M-30 13V-6L-25.500-24L-21-6V2H-6V13Z', 'light') +
+  paint('M-30 13V-6L-25.500-24L-21-6V13M-31-6H-20M-21 2H-8L-6 8', '', 0.9) +
+  washed('M-100 17H100V100H-100Z', 'wash') +
+  paint('M-100 17H100', '', 1) +
+  // the near bank, on the right
+  washed('M-16 31C2 21 40 19 100 18V58C74 50 60 40 34 39C10 39-6 37-16 31Z', 'pale') +
+  paint(
+    'M-16 31C2 21 40 19 100 18M-16 31C-6 37 10 39 34 39C60 40 74 50 100 58M8 30C12 28 16 31 20 29M52 34C58 32 62 36 68 34M80 44C84 42 88 45 92 43',
+    '',
+    1
+  ) +
+  put(TREE, 86, 26, 1.4) +
+  put(TREE, 70, 24, 1) +
+  put(COTTAGE, 9, 28, 0.95) +
+  put(MILL, 45, 30, 1.15) +
+  put(BARGE, -55, 36, 1.05) +
+  put(BARGE, -84, 21, 0.45) +
+  // ripples, and a swan
+  paint(
+    'M-96 27H-86M-40 24H-30M-92 48H-74M-66 42H-42M-34 47H-24M-14 45H2M-84 60H-66M16 48H30M-52 57H-38M-24 60H-4M44 56H60M8 62H22M-70 72H-56M30 68H48M70 66H84',
+    '',
+    0.9
+  ) +
+  washed('M-12 62C-14 56-10 54-9 58C-8 61-4 58 1 57C5 56 8 60 4 64C0 68-10 68-12 62Z', 'wash') +
+  paint(
+    'M-14 60C-16 54-14 50-11 50C-7 51-10 56-9 59C-8 62-3 58 2 57C8 56 9 62 4 65C-1 68-11 68-13 62M-14.500 52L-17 53',
+    '',
+    1
+  ) +
+  // tulips along the bottom
+  [
+    [-62, 92, 0.72, -10],
+    [-46, 99, 0.86, 6],
+    [-29, 104, 0.92, -5],
+    [-10, 107, 1, 5],
+    [9, 107, 0.95, -6],
+    [27, 104, 0.9, 6],
+    [44, 99, 0.84, -6],
+    [60, 92, 0.72, 10],
+  ]
+    .map(([x, y, k, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${TULIP}</g>`)
+    .join('');
 
-/** A wall of tiles from `top` down to `H`: `n` across `W` px, each with a motif, and a flourish where four meet. */
+/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. This solid (0 to 1) is how strong its paint is. */
+function chinaPlate(cx, cy, R, solid) {
+  const q = R / 100;
+  /** A point so far out (100 is the rim) and `a` degrees round. */
+  const at = (out, a) => go(0, 0, a, out).map(fx).join(' ');
+  let [lattice, dots, panels] = ['', '', ''];
+  const N = 72;
+  for (let k = 0; k < N; k++) {
+    const a = (k * 360) / N;
+    for (const s of [-1, 1]) lattice += `M${at(72, a)}L${at(83.5, a + s * 5)}L${at(95, a)}`;
+    if (k % 2) dots += oval(...go(0, 0, a, 83.5), 0.9, 0.9);
+  }
+  const wide = 19; // how far each way a panel goes round (degrees)
+  for (let k = 0; k < 6; k++) {
+    const a = k * 60;
+    panels +=
+      `<path d="M${at(72, a - wide)}A72 72 0 0 1 ${at(72, a + wide)}Q${at(77, a + wide - 2)} ${at(83.5, a + wide + 4)}Q${at(90, a + wide - 2)} ${at(95, a + wide)}A95 95 0 0 0 ${at(95, a - wide)}Q${at(90, a - wide + 2)} ${at(83.5, a - wide - 4)}Q${at(77, a - wide + 2)} ${at(72, a - wide)}Z" style="fill:#fbfdff;stroke:${COBALT.deep};stroke-width:1"/>` +
+      `<g transform="rotate(${a}) translate(0 -83.500)">` +
+      [-1, 1]
+        .map(
+          (s) =>
+            `<g transform="scale(${s} 1)">${paint('M5 1C11-7 19-6 24-2M14-5C16-10 21-9 21-6', '', 0.9)}${paint('M7 2C11-3 17-2 21 3C16 6 10 6 7 2ZM21-2C22-6 26-7 29-5C28-1 24 1 21-2Z', 'light', 0.8)}</g>`
+        )
+        .join('') +
+      `${put(peony(0, 0, 44), 0, 0, 0.19)}</g>`;
+  }
+  return (
+    // its shadow on the wall, its glaze, and the light in its well
+    `<ellipse cx="${fx(cx + R * 0.02)}" cy="${fx(cy + R * 0.05)}" rx="${fx(R * 1.03)}" ry="${fx(R * 1.03)}" style="fill:url(#bm-plateshade)"/><g transform="translate(${fx(cx)} ${fx(cy)}) scale(${fx(q)})"><circle r="100" style="fill:#fcfdff"/>` +
+    `<g style="opacity:${solid}"><circle r="98.500" style="fill:none;stroke:${COBALT.mid};stroke-width:2.200"/><circle r="95" style="fill:none;stroke:${COBALT.deep};stroke-width:.8"/>` +
+    `<path d="${lattice}" style="fill:none;stroke:${COBALT.light};stroke-width:.8"/><path d="${dots}" style="fill:${COBALT.mid}"/>${panels}` +
+    `<circle r="72" style="fill:none;stroke:${COBALT.deep};stroke-width:1"/><circle r="69.500" style="fill:none;stroke:${COBALT.mid};stroke-width:2"/><g clip-path="url(#bm-well)">${put(CANAL, 0, 0, 0.68)}</g></g>` +
+    `<circle r="70.500" style="fill:none;stroke:url(#bm-wellshade);stroke-width:7"/></g>`
+  );
+}
+/** What a page with a plate on it needs: the plate's shadows, and the edge of its picture. */
+const platePaint = () =>
+  rad('bm-plateshade', [
+    [0.86, '#27437f', 0.3],
+    [1, '#27437f', 0],
+  ]) +
+  lin(
+    'bm-wellshade',
+    [
+      [0.1, '#27437f', 0.2],
+      [0.5, '#27437f', 0],
+      [0.9, '#ffffff', 0.9],
+    ],
+    [0.2, 0, 0.8, 1]
+  ) +
+  '<clipPath id="bm-well"><circle r="68"/></clipPath>';
+/** The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. */
+const millSails = (cx, cy, R, solid, secs, cls = 'bm-sails') => {
+  const k = (R / 100) * 0.68 * 1.15;
+  const s = k * 84;
+  return sprite(
+    cls,
+    cx + R * 0.0068 * 45 - s / 2,
+    cy + R * 0.0068 * (30 - 48 * 1.15) - s / 2,
+    s,
+    s,
+    '-42 -42 84 84',
+    `<g style="opacity:${solid}">${MILL_SAILS}</g>`,
+    { '--d': `${secs}s` }
+  );
+};
+
+/** A wall of tiles from `top` down to `H`: `n` across `W` px, each painted. */
 function tileWall(W, H, top, n) {
   const T = W / n;
   const rows = Math.ceil((H - top) / T - 0.01);
   let tiles = `<rect x="0" y="${fx(top)}" width="${fx(W)}" height="${fx(H - top)}" style="fill:#f8fafd"/>`;
-  let grout = '';
-  let corners = '';
+  let [grout, light] = ['', ''];
   for (let row = 0; row < rows; row++) {
     const y = top + row * T;
     grout += `M0 ${fx(y)}H${fx(W)}`;
-    for (let c = 0; c < n; c++)
-      tiles += `<g transform="translate(${fx((c + 0.2) * T)} ${fx(y + T * 0.2)}) scale(${fx((T * 0.6) / 100)})">${TILE_MOTIFS[(c + row * 2) % TILE_MOTIFS.length]}</g>`;
+    for (let c = 0; c < n; c++) {
+      tiles += `<g transform="translate(${fx(c * T)} ${fx(y)})">${paintedTile(T, c + row * 3)}</g>`;
+      light += `M${fx((c + 0.03) * T)} ${fx(y + T * 0.93)}V${fx(y + T * 0.03)}H${fx((c + 0.93) * T)}`;
+    }
   }
   for (let c = 0; c <= n; c++) grout += `M${fx(c * T)} ${fx(top)}V${fx(H)}`;
-  for (let c = 0; c <= n; c++)
-    for (let row = 0; row < rows; row++) corners += TILE_CORNER(c * T, top + row * T, T / 90);
-  return `${tiles}<path d="${grout}" style="stroke:#aebbd3;stroke-width:1.5"/>${corners}`;
+  return `${tiles}<path d="${grout}" style="stroke:#a9b8d3;stroke-width:${fx(T * 0.018)}"/><path d="${light}" style="fill:none;stroke:#fff;stroke-width:${fx(T * 0.012)}"/>`;
 }
 
 /**
- * Porcelain: a blue-and-white plate: a scalloped rim, a faint centre medallion,
- * vines, a band of tiles, a glint and swallows.
+ * Porcelain: a blue-and-white plate hung on a glazed wall, with a canal and a
+ * windmill painted on it, whose sails turn; a scalloped rim, vines, a band of
+ * painted tiles, a glint and swallows.
  */
 function porcelain(r) {
   const W = window.innerWidth;
@@ -1328,18 +1597,22 @@ function porcelain(r) {
   // the plate fits between the rim and the tiles
   const under = M * 0.111;
   const R = Math.min(W * 0.46, H * 0.36, (top - under) * 0.48);
+  const [cx, cy] = [W / 2, Math.min(H * 0.42, (under + top) / 2)];
+  const FAINT = 0.42; // (its paint is pale: it hangs behind the crossword)
+  layout.porcelain = { cx, cy, R, top, n };
   const art =
+    `<defs>${platePaint()}</defs>` +
     scallopedRim(W, M) +
-    // the plate, faint: it sits behind the crossword
-    `<g style="opacity:.6">${plateMiddle(W / 2, Math.min(H * 0.42, (under + top) / 2), R, 0.55)}</g>` +
+    chinaPlate(cx, cy, R, FAINT) +
     // vines climbing both sides
     vine(r, M * 0.1, H, M, 1) +
     vine(r, W - M * 0.1, H, M, -1) +
     tileWall(W, H, top, n) +
     `<path d="M0 ${fx(top - 4)}H${fx(W)}" style="${BRUSH};stroke-width:2"/>`;
   let h =
-    el('bg-glow', { background: 'radial-gradient(ellipse at 50% 40%, #fdfeff, #eef2f8 60%, #e2e8f2)' }) +
-    screen(art);
+    el('bg-glow', { background: 'radial-gradient(ellipse at 50% 40%, #f7f9fe, #eaf0f9 60%, #dbe4f2)' }) +
+    screen(art) +
+    millSails(cx, cy, R, FAINT, 24);
   // a glint of light gliding across the glaze now and then
   h += el('bm-glint', { '--d': '22s' });
   // swallows
@@ -1372,78 +1645,70 @@ function porcelain(r) {
   return h;
 }
 
-// The great flower's petals, in rings from the back to the front: [how many, how long, colour].
-const GREAT_RINGS = [
-  [12, 1, COBALT.pale],
-  [12, 0.72, COBALT.light],
-  [8, 0.45, COBALT.mid],
-];
-/** One of its petals, in a 44 x 100 box, its foot at the bottom. */
-const greatPetal = (fill) =>
-  `<path d="M22 100C6 80 0 50 4 26 8 10 16 2 22 0 28 2 36 10 40 26 44 50 38 80 22 100Z" style="fill:${fill};${BRUSH};stroke-width:1.6;vector-effect:non-scaling-stroke"/><path d="M22 96V12M22 70 12 40M22 70 32 40" style="fill:none;${BRUSH};stroke-width:1;vector-effect:non-scaling-stroke"/>`;
-
-/** Win: a great blue flower unfurls petal by petal, blossoms open round the edges and swallows burst out. */
+/**
+ * Win: the painting comes to life: the plate's colours grow strong (but not so
+ * strong that the words over them can't be read) and its windmill whirls, gold
+ * runs round its rim and through the tiles, peonies open round the edges, and
+ * swallows burst out.
+ */
 function porcelainWin(r, W, H) {
   const M = Math.min(W, H);
-  const cx = W / 2;
-  const cy = H * 0.46;
-  const big = Math.max(W, H) * 0.42;
-  let h = '';
-  for (const [ring, [n, len, fill]] of GREAT_RINGS.entries()) {
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * 360 + (ring % 2 ? 180 / n : 0);
-      const L = big * len;
-      h += el(
-        'bm-petal',
-        {
-          left: `${fx(cx - L * 0.22)}px`,
-          top: `${fx(cy - L)}px`,
-          width: `${fx(L * 0.44)}px`,
-          height: `${fx(L)}px`,
-          '--a': `${fx(a)}deg`,
-          '--t': `${fx(0.05 + ring * 0.3 + k * 0.03)}s`,
-        },
-        `<svg viewBox="0 0 44 100" preserveAspectRatio="none">${greatPetal(fill)}</svg>`
-      );
-    }
-  }
-  h += el(
-    'bm-bud',
-    {
-      left: `${fx(cx - M * 0.07)}px`,
-      top: `${fx(cy - M * 0.07)}px`,
-      width: `${fx(M * 0.14)}px`,
-      height: `${fx(M * 0.14)}px`,
-      '--t': '0.9s',
-    },
-    `<svg viewBox="-50 -50 100 100">${peony(0, 0, 44)}</svg>`
+  const { cx, cy, R, top, n } = layout.porcelain;
+  /** A picture 2 * q px across with its middle on the plate's, drawn about (0, 0). */
+  const onPlate = (cls, q, inner, vars) =>
+    sprite(cls, cx - q, cy - q, q * 2, q * 2, `${fx(-q)} ${fx(-q)} ${fx(q * 2)} ${fx(q * 2)}`, inner, vars);
+  let h = onPlate('bm-ink', R * 1.09, chinaPlate(0, 0, R, 0.74), { '--d': '3.9s' });
+  h += millSails(cx, cy, R, 0.74, 0.9, 'bm-whirl');
+  // gold round the rim and round the picture, with light running along it
+  const gold = lin('bm-gold', [
+    [0, '#9c7224'],
+    [0.42, '#e2b957'],
+    [0.5, '#fff3c9'],
+    [0.58, '#e2b957'],
+    [1, '#9c7224'],
+  ]);
+  h += onPlate(
+    'bm-gild',
+    R * 1.02,
+    `<defs>${gold}</defs><circle r="${fx(R * 0.985)}" style="fill:none;stroke:url(#bm-gold);stroke-width:${fx(R * 0.032)}"/><circle r="${fx(R * 0.708)}" style="fill:none;stroke:url(#bm-gold);stroke-width:${fx(R * 0.026)}"/>`
   );
-  // blossoms opening all round the edges
-  const inset = M * 0.12;
-  const [across, down] = [W - inset * 2, H - inset * 2];
-  const begin = r();
+  // and through the tiles
+  const T = W / n;
+  let gilt = '';
+  for (let c = 0; c < n; c++)
+    gilt += `<circle cx="${fx((c + 0.5) * T)}" cy="${fx(T / 2)}" r="${fx(T * 0.42)}"/>`;
+  for (let c = 0; c <= n; c++)
+    for (const y of [0, T])
+      gilt += `<path d="M0 ${fx(-T * 0.16)}Q0 0 ${fx(T * 0.16)} 0Q0 0 0 ${fx(T * 0.16)}Q0 0 ${fx(-T * 0.16)} 0Q0 0 0 ${fx(-T * 0.16)}Z" transform="translate(${fx(c * T)} ${fx(y)})" style="fill:#d9ab45"/>`;
+  h += sprite(
+    'bm-ink',
+    0,
+    top,
+    W,
+    H - top,
+    `0 0 ${fx(W)} ${fx(H - top)}`,
+    `<g style="fill:none;stroke:#d9ab45;stroke-width:${fx(T * 0.022)}">${gilt}</g>`,
+    { '--d': '3s', '--t': '.7s' }
+  );
+  // peonies opening all round the edges
+  const inset = M * 0.1;
+  const down = top - inset * 2;
   for (let i = 0; i < 8; i++) {
-    // so far along the four sides, one after another from the top left
-    let far = ((i + begin + between(r, -0.2, 0.2) + 8) % 8) * ((across + down) / 4);
-    const s = { x: inset, y: inset };
-    if (far < across) s.x += far;
-    else if ((far -= across) < down) Object.assign(s, { x: W - inset, y: inset + far });
-    else if ((far -= down) < across) Object.assign(s, { x: W - inset - far, y: H - inset });
-    else s.y = H - inset - (far - across);
-    const size = M * between(r, 0.12, 0.17);
-    h += el(
+    const s = M * between(r, 0.13, 0.19);
+    const x = i % 2 ? W - inset : inset;
+    const y = inset * 1.3 + down * (((i >> 1) + between(r, 0.2, 0.8)) / 4);
+    h += sprite(
       'bm-bud',
-      {
-        left: `${fx(s.x - size / 2)}px`,
-        top: `${fx(s.y - size / 2)}px`,
-        width: `${fx(size)}px`,
-        height: `${fx(size)}px`,
-        '--t': `${fx(0.4 + i * 0.15)}s`,
-      },
-      `<svg viewBox="-50 -50 100 100">${peony(0, 0, 44)}</svg>`
+      x + M * between(r, -0.03, 0.03) - s / 2,
+      y - s / 2,
+      s,
+      s,
+      '-50 -50 100 100',
+      `${peony(0, 0, 44)}<circle r="7" style="fill:#e2b957"/>`,
+      { '--t': `${fx(0.3 + ((i * 5) % 8) * 0.15)}s` }
     );
   }
-  // swallows bursting out from the middle
+  // swallows bursting out from the plate
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + r() * 0.4;
     const s = M * between(r, 0.1, 0.14);

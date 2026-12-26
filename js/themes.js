@@ -172,7 +172,7 @@ export const THEMES = [
     cellEmpty: '#eee3d8',
     shadow: '46, 40, 51',
   }),
-  // white glaze painted in cobalt blue: vines, a tile band and swallows
+  // white glaze painted in cobalt blue: a plate with a windmill on it, vines, painted tiles and swallows
   theme('porcelain', 'Porcelain', 'light', {
     premium: true,
     bg: '#f3f6fb',

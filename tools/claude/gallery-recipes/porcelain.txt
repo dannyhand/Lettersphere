@@ -1,22 +1,30 @@
 @@about
-Blue and white china: a scalloped rim, a plate, vines with peonies climbing the sides, a wall of painted tiles, and swallows crossing. It's all SVG, moved by CSS.
+Blue and white china: a plate with a canal and a windmill painted on it, whose sails turn, a scalloped rim, vines with peonies climbing the sides, a wall of painted tiles, and swallows crossing. It's all SVG, moved by CSS.
 @@one swallow
 @@call swallow(160)
-@@win A great blue flower unfurls petal by petal, blossoms open round the edges, and swallows burst out.
+@@win The painting comes to life: the plate takes on its full color and its windmill whirls, gold runs round its rim and through the tiles, peonies open round the edges, and swallows burst out.
+@@rename
+peony peonyAt
+vine vineAt
 @@things
-/** The plate, `size` px across. */
+/** The plate, `size` px across: the sails of the windmill on it turn. */
 export const plate = (size) =>
-  box(
+  box(size, size, screen(`<defs>${platePaint()}</defs>${chinaPlate(size / 2, size * 0.485, size * 0.46, 1)}`) + millSails(size / 2, size * 0.485, size * 0.46, 1, 16));
+
+/** A windmill, `size` px tall, its sails turning. */
+export function windmill(size) {
+  const k = size / 104;
+  const s = 84 * k;
+  return box(
     size,
     size,
-    screen(
-      `<circle cx="${fx(size / 2)}" cy="${fx(size / 2)}" r="${fx(size * 0.485)}" style="fill:#fcfdff;stroke:${COBALT.mid};stroke-width:${fx(size * 0.014)}"/>` +
-        plateMiddle(size / 2, size / 2, size * 0.445, 1)
-    )
+    screen(put(washed('M-34 1C-16-6 16-6 34 1C16 6-16 6-34 1Z', 'pale') + paint('M-38 1C-16-6 16-6 38 1', '', 1.2) + MILL, size / 2, size * 0.94, k)) +
+      sprite('bm-sails', size / 2 - s / 2, size * 0.94 - 48 * k - s / 2, s, s, '-42 -42 84 84', MILL_SAILS, { '--d': '14s' })
   );
+}
 
 /** A peony, `size` px across. */
-export const peonyFlower = (size) => box(size, size, screen(peony(size / 2, size / 2, size * 0.46)));
+export const peonyFlower = (size) => box(size, size, screen(peonyAt(size / 2, size / 2, size * 0.46)));
 
 /** A leaf, `size` px long, on its slant. */
 export const leaf = (size) =>
@@ -25,22 +33,17 @@ export const leaf = (size) =>
 /** A vine with leaves, tendrils and peonies, climbing through a box of `w` x `h` px. Another `seed` turns its leaves another way. */
 export function climbingVine(w, h, seed = 46) {
   const M = Math.min(w, h) * 2.2;
-  return box(w, h, screen(vine(seeded(seed), w / 2, Math.max(M * 2.14, h), M, 1)), 'porcelain-cut');
+  return box(w, h, screen(vineAt(seeded(seed), w / 2, Math.max(M * 2.14, h), M, 1)), 'porcelain-cut');
 }
 
-/** One painted tile, `size` px across. motif: 0 is a tulip, 1 a bird, 2 a boat, 3 a flower. */
+/** One painted tile, `size` px across. motif: 0 is a windmill, 1 tulips in a jug, 2 a ship, 3 a bird, 4 a heron, 5 a fish, 6 a cottage. */
 export function tile(size, motif = 0) {
   const s = size * 0.94;
   const m = size * 0.03;
-  const corners = [0, 1, 2, 3].map((i) => TILE_CORNER((i % 2) * s, (i >> 1) * s, s / 90)).join('');
-  const inside =
-    `<rect width="${fx(s)}" height="${fx(s)}" style="fill:#fafbfe;stroke:#aebbd3;stroke-width:2"/>` +
-    put(TILE_MOTIFS[motif % TILE_MOTIFS.length], s * 0.18, s * 0.18, (s * 0.64) / 100) +
-    corners;
   return box(
     size,
     size,
-    `<div class="porcelain-tile" style="left:${fx(m)}px;top:${fx(m)}px;width:${fx(s)}px;height:${fx(s)}px">${screen(inside)}</div>`
+    `<div class="porcelain-tile" style="left:${fx(m)}px;top:${fx(m)}px;width:${fx(s)}px;height:${fx(s)}px">${screen(`<rect width="${fx(s)}" height="${fx(s)}" style="fill:#fafbfe;stroke:#aebbd3;stroke-width:2"/>${paintedTile(s, motif)}`)}</div>`
   );
 }
 
@@ -70,7 +73,7 @@ export const swallow = (size) =>
     )
   );
 
-/** The great flower of the win, `size` px across, turning slowly. */
+/** The great flower, `size` px across, turning slowly: it opened in the theme's first win. */
 export function greatFlower(size) {
   let petals = '';
   for (const [ring, [n, len, fill]] of GREAT_RINGS.entries())
@@ -84,10 +87,20 @@ export function greatFlower(size) {
     el(
       'porcelain-turn',
       { width: `${fx(size)}px`, height: `${fx(size)}px` },
-      `<svg viewBox="-50 -50 100 100">${petals}${put(peony(0, 0, 44), 0, 0, 0.2)}</svg>`
+      `<svg viewBox="-50 -50 100 100">${petals}${put(peonyAt(0, 0, 44), 0, 0, 0.2)}</svg>`
     )
   );
 }
+@@drawn
+// The great flower's petals, in rings from the back to the front: [how many, how long, colour].
+const GREAT_RINGS = [
+  [12, 1, COBALT.pale],
+  [12, 0.72, COBALT.light],
+  [8, 0.45, COBALT.mid],
+];
+/** One of its petals, in a 44 x 100 box, its foot at the bottom. */
+const greatPetal = (fill) =>
+  `<path d="M22 100C6 80 0 50 4 26 8 10 16 2 22 0 28 2 36 10 40 26 44 50 38 80 22 100Z" style="fill:${fill};${BRUSH};stroke-width:1.6;vector-effect:non-scaling-stroke"/><path d="M22 96V12M22 70 12 40M22 70 32 40" style="fill:none;${BRUSH};stroke-width:1;vector-effect:non-scaling-stroke"/>`;
 @@css
 /* a tile, with what's painted over its edges cut off */
 .porcelain-tile {
@@ -131,14 +144,17 @@ export function greatFlower(size) {
 @@paper linear-gradient(#fbfcff, #eef2f8 60%, #e0e7f2)
 @@items
 { id: 'plate', name: { en: 'Plate', es: 'Plato' }, draw: (s) => plate(s) },
-{ id: 'swallow', name: { en: 'Swallow', es: 'Golondrina' }, draw: (s) => swallow(s) },
+{ id: 'windmill', name: { en: 'Windmill', es: 'Molino de viento' }, draw: (s) => windmill(s) },
 { id: 'tiles', name: { en: 'Painted tiles', es: 'Azulejos pintados' }, fills: true, wide: true, draw: (w, h) => wallOfTiles(w, h) },
+{ id: 'swallow', name: { en: 'Swallow', es: 'Golondrina' }, draw: (s) => swallow(s) },
 { id: 'peony', name: { en: 'Peony', es: 'Peonía' }, draw: (s) => peonyFlower(s) },
 { id: 'vine', name: { en: 'Vine', es: 'Enredadera' }, fills: true, draw: (w, h) => climbingVine(w, h) },
-{ id: 'tulip-tile', name: { en: 'Tulip tile', es: 'Azulejo del tulipán' }, draw: (s) => tile(s, 0) },
-{ id: 'bird-tile', name: { en: 'Bird tile', es: 'Azulejo del pájaro' }, draw: (s) => tile(s, 1) },
+{ id: 'boat-tile', name: { en: 'Ship tile', es: 'Azulejo del barco' }, draw: (s) => tile(s, 2) },
+{ id: 'tulip-tile', name: { en: 'Tulip tile', es: 'Azulejo de los tulipanes' }, draw: (s) => tile(s, 1) },
+{ id: 'bird-tile', name: { en: 'Bird tile', es: 'Azulejo del pájaro' }, draw: (s) => tile(s, 3) },
 { id: 'rim', name: { en: 'Scalloped rim', es: 'Borde festoneado' }, fills: true, wide: true, draw: (w, h) => rim(w, h) },
-{ id: 'boat-tile', name: { en: 'Boat tile', es: 'Azulejo del barco' }, draw: (s) => tile(s, 2) },
-{ id: 'flower-tile', name: { en: 'Flower tile', es: 'Azulejo de la flor' }, draw: (s) => tile(s, 3) },
+{ id: 'heron-tile', name: { en: 'Heron tile', es: 'Azulejo de la garza' }, draw: (s) => tile(s, 4) },
+{ id: 'fish-tile', name: { en: 'Fish tile', es: 'Azulejo del pez' }, draw: (s) => tile(s, 5) },
+{ id: 'cottage-tile', name: { en: 'Cottage tile', es: 'Azulejo de la casita' }, draw: (s) => tile(s, 6) },
 { id: 'leaf', name: { en: 'Leaf', es: 'Hoja' }, draw: (s) => leaf(s) },
 { id: 'great-flower', name: { en: 'Great blue flower', es: 'Gran flor azul' }, draw: (s) => greatFlower(s) },
