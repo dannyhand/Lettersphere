@@ -747,6 +747,10 @@
   width: 100%;
   height: 100%;
 }
+.bx-lit {
+  position: absolute;
+  inset: 0;
+}
 @keyframes bx-ruffle {
   from {
     transform: skewX(-2.5deg);
@@ -784,30 +788,43 @@
 :root.reduce-motion #bg .bx-sheen {
   opacity: 0;
 }
-/* the win: a golden shimmer sweeps across, feathers puff out, then float down turning */
-/* (kept narrow and not much taller than the screen: it was 4½ screens of
-   picture, which a phone has to hold while it moves) */
-.bx-goldsweep {
-  top: -20vh;
+/* the win: a golden bird sweeps by, and feathers puff out, then float down turning */
+.bx-soar {
   left: 0;
-  width: 34vmax;
-  height: 140vh;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 245, 200, 0.25) 22%,
-    rgba(255, 252, 235, 0.75) 50%,
-    rgba(255, 245, 200, 0.25) 78%,
-    transparent
-  );
-  animation: bx-goldsweep 1.8s ease-in-out both;
+  top: 0;
+  will-change: transform;
+  animation: bx-soar 2.9s linear 0.1s both;
 }
-@keyframes bx-goldsweep {
+@keyframes bx-soar {
   0% {
-    transform: translateX(-50vmax) rotate(18deg);
+    transform: translate(var(--x0), var(--y0)) rotate(50deg) scale(0.75);
+    animation-timing-function: cubic-bezier(0.25, 0.4, 0.5, 1);
+  }
+  48% {
+    transform: translate(var(--x1), var(--y1)) rotate(24deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
   }
   100% {
-    transform: translateX(calc(100vw + 20vmax)) rotate(18deg);
+    transform: translate(var(--x2), var(--y2)) rotate(34deg) scale(0.85);
+  }
+}
+/* its wings beat: from above, they grow shorter and swing back as they go down
+   (--s: 1, or -1 for the left one, which is the right one turned over) */
+.bx-wing,
+.bx-body {
+  position: absolute;
+}
+.bx-wing {
+  transform-origin: 3.95% 42%; /* (the middle of the body, where it joins it) */
+  will-change: transform;
+  animation: bx-wing 0.36s ease-in-out infinite alternate;
+}
+@keyframes bx-wing {
+  from {
+    transform: scaleX(var(--s)) rotate(-5deg);
+  }
+  to {
+    transform: scaleX(calc(var(--s) * 0.66)) rotate(13deg);
   }
 }
 .bx-puff {
@@ -821,6 +838,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 @keyframes bx-puff {
   0% {

@@ -33,7 +33,7 @@ import {
   land,
   mix,
 } from './bg-kit.js';
-import { featherSprites } from './painting.js';
+import { BIRD, FEATHERS, throughPoints } from './painting.js';
 import { pictureKeeper } from './painter.js';
 
 /** One of `list`, at random. */
@@ -255,10 +255,10 @@ const SPARKLE = 'M0-10C1 -2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z';
 
 /**
  * The theme's colours that feathers are mixed from, by name, each as [red,
- * green, blue] (js/painting.js can't read CSS variables).
+ * green, blue], as this element has them (js/painting.js can't read CSS variables).
  */
-function featherColours() {
-  const root = getComputedStyle(document.documentElement);
+function featherColours(from = document.documentElement) {
+  const root = getComputedStyle(from);
   // "#abc", "#aabbcc" or "rgb(1, 2, 3)" -> [r, g, b]
   const rgb = (c) => {
     if (c[0] !== '#') return (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
@@ -274,19 +274,198 @@ function featherColours() {
 const plumageFill = pictureKeeper('plumage');
 
 /**
- * The three feathers as pictures, for feathers that fly about: their
- * addresses, made once (they never change). At first each address is the
- * picture itself as text, ready at once; a moment later it's a short one that
- * points to it, as the win uses each picture some thirty times over.
+ * The golden bird, 270 across and 170 tall about its middle: two wings, which
+ * beat (one is the other turned over), and the rest of it. picture(name, cls,
+ * style): a picture of a part of it (BIRD in js/painting.js), 'wing' or 'body',
+ * as an element with this class and style.
  */
-function featherPictures() {
-  if (featherPics) return featherPics;
-  const canvases = featherSprites(3, featherColours());
-  featherPics = canvases.map((c) => c.toDataURL());
-  canvases.forEach((c, i) => c.toBlob((b) => b && (featherPics[i] = URL.createObjectURL(b))));
-  return featherPics;
+function goldenBird(picture) {
+  /** Where a part of it goes, in parts of the whole. */
+  const where = (name) => {
+    const [x, y, w, h] = BIRD[name].box;
+    const [left, width] = [x + 135, w].map((n) => `${fx(n / 2.7)}%`);
+    const [top, height] = [y + 85, h].map((n) => `${fx(n / 1.7)}%`);
+    return `left:${left};top:${top};width:${width};height:${height}`;
+  };
+  return (
+    [1, -1].map((side) => picture('wing', 'bx-wing', `${where('wing')};--s:${side}`)).join('') +
+    picture('body', 'bx-body', where('body'))
+  );
 }
-let featherPics = null;
+
+/**
+ * Plumage's wing, W x H px and `pad` more at each side: its rows of feathers
+ * from the top down, fanned out about a point far above the screen. Each is
+ * { kind, len: how long its feathers are (px), list: [[x, y, turn (deg),
+ * scale, variant]] }.
+ */
+function wingRows(r, W, H, pad) {
+  const M = Math.min(W, H);
+  const up = Math.max(H * 0.8, W * 1.1); // how far above the screen its rows fan out from
+  const side = W / 2 + pad;
+  const sag = (y) => up + y - Math.sqrt((up + y) ** 2 - side ** 2); // how much higher a row is at its ends
+  const rows = [];
+  let y = M * 0.07; // where the row's tips are, in the middle of the screen
+  for (;;) {
+    const t = y / H;
+    const kind = t < 0.42 ? 'small' : t < 0.69 ? 'middle' : 'long';
+    const len =
+      M * (kind === 'small' ? 0.19 + t * 0.12 : kind === 'middle' ? 0.3 + t * 0.12 : 0.5 + t * 0.14);
+    const s = len / 100;
+    const { half, slim } = FEATHERS[kind];
+    const across = up + y - len * 0.3; // (how far from that point its feathers are side by side)
+    const step = (half * (1 + slim) * s * (kind === 'long' ? 0.74 : 0.8)) / across; // the turn from one to the next
+    const n = Math.ceil(Math.asin(side / (up + y - len)) / step) + 1;
+    const list = [];
+    for (let i = -n; i <= n; i++) {
+      const a = (i + (rows.length % 2) / 2 + between(r, -0.12, 0.12)) * step;
+      const base = up + y - len + between(r, -0.03, 0.03) * len;
+      list.push([
+        W / 2 + Math.sin(a) * base,
+        Math.cos(a) * base - up,
+        (-a * 180) / Math.PI + between(r, -4, 4),
+        s * between(r, 0.95, 1.06),
+        Math.floor(r() * 3),
+      ]);
+    }
+    rows.push({ kind, len, list });
+    if (y - len * 0.5 - sag(y) > H) return rows;
+    y += len * (kind === 'small' ? 0.38 : kind === 'middle' ? 0.33 : 0.34);
+  }
+}
+
+/**
+ * The wing in three bands, one for each kind of feather, over a place W x H
+ * px. Each is painted as one picture, so a phone has only three big layers to
+ * move and keep in memory (too many made it drop parts of the game from the
+ * screen), and sways from its top, a little behind the one above, like a
+ * breeze. Bottom rows come first, so each row's tips lie over the bases of the
+ * row below; the bottom band comes first for the same reason.
+ * Gives { pad, bands: [{ kind, k, top, height, rows }] }: the rows as in
+ * wingRows, measured from the band's own corner; the bands begin `pad` px to
+ * the left of the place and end as far to its right, so that their swaying
+ * never shows an edge.
+ */
+function wingBands(r, W, H) {
+  const M = Math.min(W, H);
+  const pad = Math.max(24, M * 0.07);
+  const all = wingRows(r, W, H, pad);
+  const bands = ['long', 'middle', 'small'].map((kind, k) => {
+    const rows = all.filter((row) => row.kind === kind).reverse();
+    const ys = rows.flatMap((row) => row.list.map((f) => f[1]));
+    const top = Math.max(-M * 0.1, Math.min(...ys) - M * 0.02);
+    const bottom = Math.min(H + M * 0.03, Math.max(...ys) + Math.max(...rows.map((row) => row.len)) * 1.2);
+    return {
+      kind,
+      k,
+      top,
+      height: bottom - top,
+      rows: rows.map((row) => ({
+        kind,
+        len: row.len,
+        list: row.list.map(([x, y, ...rest]) => [x + pad, y - top, ...rest]),
+      })),
+    };
+  });
+  return { pad, bands };
+}
+
+/**
+ * Golden light running down a wing row by row, on the tips of its feathers
+ * (the part of each that shows: the next one lies over its right side). Gives
+ * the light for each of its bands, one layer a row, as big as the row.
+ * times: [when it starts (s), how strong it is] for each time it runs down.
+ */
+function wingLight(bands, times, cls = 'bg-lit') {
+  const count = bands.reduce((n, band) => n + band.rows.length, 0);
+  let row = count; // (the rows go from the bottom of the wing up)
+  return bands.map((band) =>
+    band.rows
+      .map(({ kind, len, list }) => {
+        row--;
+        const { half, slim, tip } = FEATHERS[kind];
+        const [xs, ys] = [list.map((f) => f[0]), list.map((f) => f[1])];
+        const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+        let glow = '';
+        let edge = '';
+        for (const [x, y, turn, s] of list) {
+          const angle = (turn * Math.PI) / 180;
+          const [cos, sin] = [Math.cos(angle) * s, Math.sin(angle) * s];
+          /** Points round the feather's tip: at these angles, `k` of the way out to its edge. */
+          const round = (angles, k) =>
+            angles.map((a) => {
+              const c = Math.cos((a * Math.PI) / 180);
+              const u = half * c * k * (c > 0 ? 1 : slim);
+              const v = tip + (100 - tip) * Math.sin((a * Math.PI) / 180) * k;
+              return [x + u * cos - v * sin, y + u * sin + v * cos];
+            });
+          const outer = round([42, 64, 86, 108, 130, 152, 174], 1);
+          const back = [152, 130, 108, 86, 64];
+          glow += `M${throughPoints([...outer, ...round(back, 0.6), outer[0]])}Z`;
+          edge += `M${throughPoints([...outer, ...round(back, 0.84), outer[0]])}Z`;
+        }
+        const box = [
+          x0 - len * 0.35,
+          y0 + len * 0.4,
+          Math.max(...xs) - x0 + len * 0.7,
+          Math.max(...ys) - y0 + len * 0.72,
+        ].map(fx);
+        const inner = `<path d="${glow}" style="fill:#ffe08a;fill-opacity:.5"/><path d="${edge}" style="fill:#fff6d2"/>`;
+        return times
+          .map(([t, o]) =>
+            sprite(cls, ...box, box.join(' '), inner, {
+              '--t': `${fx(t + (row / count) * 1.4)}s`,
+              '--o': o,
+              '--dur': '0.8s',
+            })
+          )
+          .join('');
+      })
+      .join('')
+  );
+}
+
+/** How wide the golden bird is in a win on a screen W x H px. */
+const birdSize = (W, H) => Math.min(W * 1.15, Math.min(W, H) * 1.25);
+/** The bird (goldenBird's HTML), `size` px wide, sweeping up over a place W x H px from its bottom left. */
+const soaringBird = (W, H, size, bird) =>
+  el(
+    'bx-soar',
+    {
+      width: `${fx(size)}px`,
+      height: `${fx((size * 170) / 270)}px`,
+      '--x0': `${fx(-size * 0.45)}px`,
+      '--y0': `${fx(H + size * 0.2)}px`,
+      '--x1': `${fx(W * 0.5 - size * 0.42)}px`,
+      '--y1': `${fx(H * 0.42 - size * 0.31)}px`,
+      '--x2': `${fx(W - size * 0.3)}px`,
+      '--y2': `${fx(-size)}px`,
+    },
+    bird
+  );
+/** A loose feather (its picture) bursting out of the middle, then floating down. */
+function puffOut(r, picture) {
+  const a = r() * Math.PI * 2;
+  const far = between(r, 14, 55);
+  const size = between(r, 14, 24);
+  const r0 = between(r, -180, 180);
+  return el(
+    'bx-puff',
+    {
+      width: `${fx(size * 0.597)}vmin`, // (the picture's shape: STAMP in js/painting.js)
+      height: `${fx(size)}vmin`,
+      margin: `${fx(-size / 2)}vmin 0 0 ${fx(-size * 0.3)}vmin`,
+      '--x': `${fx(Math.cos(a) * far)}vmin`,
+      '--y': `${fx(Math.sin(a) * far)}vmin`,
+      '--r0': deg(r0),
+      '--r1': deg(r0 + between(r, -160, 160)),
+      '--fall': `${fx(between(r, 25, 45))}vh`,
+      '--t': `${fx(0.75 + r() * 0.35)}s`,
+      '--d': `${fx(between(r, 2.3, 3))}s`,
+    },
+    picture
+  );
+}
 
 // ---------------- Meadow, Swamp and Alleycat pieces ----------------
 
@@ -1283,55 +1462,15 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // Golden plumage covering the screen, row over row, a breeze ruffling down
-  // through it, a sheen of light gliding across and a few loose feathers
-  // drifting by.
+  // A great golden wing spread over the screen: small feathers like scales at
+  // the top, longer ones below them, then the long barred ones it flies with. A
+  // breeze ruffles down through it, a sheen of light glides across, and a few
+  // loose feathers drift by.
   plumage(r) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const M = Math.min(W, H);
-    const L = M * 0.46; // a feather's length (they hang down from their base)
-    const gap = L * 0.3; // between rows
-    const cw = L * 0.18; // between feathers in a row
-    const rows = Math.ceil((H + L) / gap) + 1;
-    const cols = Math.ceil((W + 2 * Math.max(24, L * 0.15)) / cw) + 2;
-    const s = L / 100;
-    // the plumage is painted into canvases (see paint below); loose feathers are pictures
-    const pics = featherPictures();
-    layout.featherPics = pics; // the win uses them too
+    const { W, H, M } = view();
+    const { pad, bands } = wingBands(r, W, H);
     let h = '';
-    // The rows are painted into three bands (top, middle, bottom), each one
-    // picture, so a phone has only three big layers to move and keep in
-    // memory (too many made it drop parts of the game from the screen). Each
-    // band sways from its top, a little behind the one above, like a breeze.
-    // Bottom rows come first, so each row's tips lie over the bases of the
-    // row below; the bottom band comes first for the same reason.
-    const BANDS = 3;
-    const per = Math.ceil(rows / BANDS);
-    const bands = [];
-    const pad = Math.max(24, L * 0.15); // bands are wider than the screen, so their swaying never shows an edge
-    for (let row = rows - 1; row >= 0; row--) {
-      const k = Math.floor(row / per);
-      if (!bands.length || bands[bands.length - 1].k !== k) {
-        const first = k * per; // the band's top row
-        const last = Math.min(rows, first + per) - 1;
-        bands.push({ k, top: -L * 0.6 + first * gap, height: (last - first) * gap + L * 1.25, rows: [] });
-      }
-      const band = bands[bands.length - 1];
-      const dy = -L * 0.6 + row * gap - band.top;
-      const feathers = [];
-      for (let c = 0; c < cols; c++) {
-        const x = pad + (c - 1) * cw + (row % 2 ? cw / 2 : 0) + between(r, -cw * 0.15, cw * 0.15);
-        feathers.push([
-          x,
-          dy + between(r, 0, gap * 0.2),
-          between(r, -10, 10),
-          s * between(r, 0.9, 1.1),
-          Math.floor(r() * 3),
-        ]);
-      }
-      band.rows.push(feathers);
-    }
+    layout.wing = bands; // (the win's light runs down them)
     for (const band of bands) {
       h += el(
         'bx-frow',
@@ -1340,51 +1479,52 @@ export const EXTRA_DESIGNS = {
           left: `${fx(-pad)}px`,
           width: `${fx(W + 2 * pad)}px`,
           height: `${fx(band.height)}px`,
-          '--delay': `${fx(-band.k * 1.3)}s`,
+          '--delay': `${fx(band.k * 1.3 - 4)}s`,
         },
-        '<canvas></canvas>'
+        // (the win's light on the band's feathers goes in the second one, and sways with them)
+        `<canvas></canvas><div class="bx-lit bx-lit${band.k}"></div>`
       );
     }
     h += el('bx-sheen', { '--d': '16s' });
     for (let i = 0; i < 6; i++) {
-      const size = between(r, 7, 11);
-      const t0 = between(r, -40, 40);
+      const size = between(r, 13, 19);
+      const t0 = between(r, -60, 60);
       h += drifter(
         r,
         {
-          x: r() * 100,
+          x: ((i + r()) / 6) * 96 - 4,
           size,
           fall: [16, 26],
           sway: [3, 5],
           swayX: between(r, 4, 9),
           turn: [t0, t0 + between(r, 30, 70)],
         },
-        `<img src="${pics[i % 3]}" alt="">`
+        `<img alt="" data-loose="${i % 3}">`
       );
     }
     return {
       html: h,
-      // the feathers are painted once the HTML is in: each band's picture takes its canvas's place
+      // it's all painted once the HTML is in: each band's picture takes its canvas's place
       // (phones move pictures around more cheaply than canvases)
       paint(box) {
-        const dpr = window.devicePixelRatio || 1;
-        const places = [...box.querySelectorAll('.bx-frow > canvas')];
+        const pics = (layout.plumes = { loose: [] }); // the loose feathers' and the bird's addresses, for the win
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // a touch below a phone's own sharpness: softer edges, and much less to draw
+        const places = [
+          ...box.querySelectorAll('.bx-frow > canvas'),
+          ...[0, 1, 2].map((v) => (url) => {
+            pics.loose[v] = url;
+            for (const img of box.querySelectorAll(`[data-loose="${v}"]`)) img.src = url;
+          }),
+          (url) => (pics.wing = url),
+          (url) => (pics.body = url),
+        ];
         return plumageFill(places, `${W}x${H}@${dpr}`, () => ({
-          bands: places.map((c, i) => ({
-            w: c.clientWidth,
-            h: c.clientHeight,
-            top: bands[i].top,
-            rows: bands[i].rows,
-          })),
-          // sharp enough for the biggest feather at this screen's pixel density
-          scale: s * 1.1 * Math.min(dpr, 1.5) * 1.05,
+          bands: bands.map(({ top, height, rows }) => ({ w: W + 2 * pad, h: height, left: -pad, top, rows })),
+          loose: 3,
+          bird: (birdSize(W, H) / 270) * dpr,
           colours: featherColours(),
-          // (the warm light and darker edges are painted in too: one layer fewer)
-          shadowY: L * 0.04,
-          shadowBlur: L * 0.03,
           W,
           H,
-          left: -pad,
           dpr,
         }));
       },
@@ -2651,39 +2791,35 @@ export const EXTRA_WINS = {
     },
   },
 
-  // a puff of feathers bursts out and floats down, with a flash of gold
+  // golden light runs down the wing row by row, a golden bird sweeps by, and
+  // feathers burst out and float down
   plumage: {
     speed: 2,
-    draw(rand) {
-      const pics = layout.featherPics || featherPictures();
-      let h = rings([
-        ['50%', '45%', 0.1, tint('accent', 80), '3px'],
-        ['50%', '45%', 0.4, tint('accent-2', 70), '2px'],
+    into: ['.bx-lit0', '.bx-lit1', '.bx-lit2'],
+    draw(r, W, H) {
+      const { loose, wing, body } = layout.plumes ?? {}; // (what's painted by now)
+      const light = wingLight(layout.wing, [
+        [0, 0.95],
+        [1.7, 0.6],
       ]);
-      h += el('bx-goldsweep', {});
-      for (let i = 0; i < 40; i++) {
-        const a = rand() * Math.PI * 2;
-        const far = between(rand, 20, 55);
-        const size = between(rand, 13, 22);
-        const r0 = between(rand, -180, 180);
-        h += el(
-          'bx-puff',
-          {
-            width: `${fx(size * 0.4)}vmin`,
-            height: `${fx(size)}vmin`,
-            margin: `${fx(-size / 2)}vmin 0 0 ${fx(-size * 0.2)}vmin`,
-            '--x': `${fx(Math.cos(a) * far)}vmin`,
-            '--y': `${fx(Math.sin(a) * far)}vmin`,
-            '--r0': deg(r0),
-            '--r1': deg(r0 + between(rand, -160, 160)),
-            '--fall': `${fx(between(rand, 25, 45))}vh`,
-            '--t': `${fx(rand() * 0.35)}s`,
-            '--d': `${fx(between(rand, 2.6, 3.6))}s`,
-          },
-          `<img src="${pics[i % 3]}" alt="">`
+      const size = birdSize(W, H);
+      let h = '';
+      /** `n` loose feathers bursting out, once they're painted. */
+      const puffs = (n) => {
+        for (let i = 0; i < n && loose?.[2]; i++) h += puffOut(r, `<img src="${loose[i % 3]}" alt="">`);
+      };
+      puffs(22);
+      if (wing && body)
+        h += soaringBird(
+          W,
+          H,
+          size,
+          goldenBird(
+            (name, cls, style) => `<img class="${cls}" src="${layout.plumes[name]}" style="${style}" alt="">`
+          )
         );
-      }
-      return h;
+      puffs(12); // (these ones over the bird)
+      return [...light, h];
     },
   },
   // a breeze sweeps the meadow: petals blow across and flowers pop open

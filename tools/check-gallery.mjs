@@ -119,12 +119,19 @@ async function checkTheme(id) {
   const moves = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
   for (const [i, name] of moves.entries()) {
     if (!own(name)) bad(id, `the animation "${name}" doesn't start with "${id}-"`);
-    if (moves.indexOf(name) < i) bad(id, `the animation "${name}" is there twice: the second replaces the first`);
+    if (moves.indexOf(name) < i)
+      bad(id, `the animation "${name}" is there twice: the second replaces the first`);
   }
   // (the win isn't drawn here, as that takes a browser: its class names are
   // looked for in the code, where the ids of gradients and such look the same)
   const ids = new Set(
-    [...js.matchAll(/ id="([\w-]+)"|#([\w-]+)|\b(?:lin|rad)\(\s*'([\w-]+)'/g)].flatMap((m) => m.slice(1))
+    // (the start of one whose end is worked out too: id="dusk-lamp-${n}"; and an
+    // element of the theme's own, which is named the same way)
+    [
+      ...js.matchAll(
+        / id="([\w-]+)"| id="([\w-]+?)-?\$\{|#([\w-]+)|\b(?:lin|rad|customElements\.define)\(\s*'([\w-]+)'/g
+      ),
+    ].flatMap((m) => m.slice(1))
   );
   for (const [, name] of js.matchAll(new RegExp(`['"\` .](${id}-[a-z-]*[a-z])\\b(?!\\$\\{)`, 'g')))
     if (!styled.has(name) && !ids.has(name))

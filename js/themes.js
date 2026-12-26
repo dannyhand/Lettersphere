@@ -439,7 +439,7 @@ export const THEMES = [
     accent2: '#f49ac1',
     cellEmpty: '#2c3e31',
   }),
-  // golden plumage, row over row, ruffled by a breeze
+  // a great golden wing over the whole screen, ruffled by a breeze
   theme('plumage', 'Plumage', 'semi', {
     premium: true,
     bg: '#2a1b06',

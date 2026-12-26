@@ -1,0 +1,461 @@
+/*! Plumage, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for plumage.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.plumage {
+  position: relative;
+  /* the theme's colours */
+  --bg: #2a1b06;
+  --accent: #ffc928;
+  --accent-2: #ff8a1c;
+}
+.plumage-scene,
+.plumage-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.plumage-scene {
+  background: #2a1b06;
+}
+.plumage > * {
+  position: absolute;
+}
+.plumage svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.plumage-glit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: plumage-glit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes plumage-glit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.plumage-sway,
+.plumage-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.plumage-sway > svg,
+.plumage-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.plumage-fall {
+  top: 0;
+  will-change: transform;
+  animation: plumage-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes plumage-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.plumage-sway {
+  animation: plumage-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes plumage-sway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+.plumage-fall.plumage-sway {
+  animation:
+    plumage-fall var(--d) linear var(--delay, 0s) infinite,
+    plumage-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.plumage-fall.plumage-tumble {
+  animation:
+    plumage-fall var(--d) linear var(--delay, 0s) infinite,
+    plumage-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes plumage-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.plumage-tumble {
+  animation: plumage-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+/* each row of feathers swings from its bases; the breeze runs down the rows */
+.plumage-frow {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: plumage-ruffle 5s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes plumage-ruffle {
+  from {
+    transform: skewX(-2.5deg);
+  }
+  to {
+    transform: skewX(2.5deg) translateY(0.3cqmin);
+  }
+}
+
+.plumage-frow > canvas,
+.plumage-frow > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plumage-lit {
+  position: absolute;
+  inset: 0;
+}
+
+/* a sheen of light gliding across the feathers now and then */
+.plumage-sheen {
+  top: -15cqh;
+  left: 0;
+  width: 26cqmax;
+  height: 130cqh;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, #fff 12%, transparent) 45%,
+    color-mix(in srgb, #fff 18%, transparent) 50%,
+    color-mix(in srgb, #fff 12%, transparent) 55%,
+    transparent
+  );
+  will-change: transform;
+  animation: plumage-sheen var(--d) ease-in-out infinite;
+}
+@keyframes plumage-sheen {
+  0% {
+    transform: translateX(-40cqmax) rotate(18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(calc(100cqw + 20cqmax)) rotate(18deg);
+  }
+}
+
+/* the win: a golden bird sweeps by, and feathers puff out, then float down turning */
+.plumage-soar {
+  left: 0;
+  top: 0;
+  will-change: transform;
+  animation: plumage-soar 2.9s linear 0.1s both;
+}
+@keyframes plumage-soar {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(50deg) scale(0.75);
+    animation-timing-function: cubic-bezier(0.25, 0.4, 0.5, 1);
+  }
+  48% {
+    transform: translate(var(--x1), var(--y1)) rotate(24deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+  100% {
+    transform: translate(var(--x2), var(--y2)) rotate(34deg) scale(0.85);
+  }
+}
+
+/* its wings beat: from above, they grow shorter and swing back as they go down
+   (--s: 1, or -1 for the left one, which is the right one turned over) */
+.plumage-wing,
+.plumage-body {
+  position: absolute;
+}
+
+.plumage-wing {
+  transform-origin: 3.95% 42%; /* (the middle of the body, where it joins it) */
+  will-change: transform;
+  animation: plumage-wing 0.36s ease-in-out infinite alternate;
+}
+@keyframes plumage-wing {
+  from {
+    transform: scaleX(var(--s)) rotate(-5deg);
+  }
+  to {
+    transform: scaleX(calc(var(--s) * 0.66)) rotate(13deg);
+  }
+}
+
+.plumage-puff {
+  left: 50%;
+  top: 45%;
+  opacity: 0;
+  animation: plumage-puff var(--d) ease-out var(--t) both;
+}
+@keyframes plumage-puff {
+  0% {
+    transform: translate(0, 0) rotate(var(--r0)) scale(0.3);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r0)) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + var(--fall))) rotate(var(--r1)) scale(1);
+    opacity: 0;
+  }
+}
+
+.plumage-puff > img,
+.plumage-sway > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.plumage-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: plumage-win 4s ease-in-out both;
+}
+@keyframes plumage-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.plumage-win > * {
+  position: absolute;
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.plumage-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* an element that paints its own canvas (see PAINTINGS in plumage.js) */
+.plumage plumage-paint,
+.plumage plumage-paint > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* the bird by itself, hovering */
+.plumage-hover {
+  will-change: transform;
+  animation: plumage-hover 1.44s ease-in-out infinite alternate;
+}
+@keyframes plumage-hover {
+  from {
+    transform: translateY(3%);
+  }
+  to {
+    transform: translateY(-3%);
+  }
+}
+.plumage-hover > .plumage-wing {
+  animation-duration: 0.72s;
+}
+/* a feather, floating */
+.plumage-waft {
+  will-change: transform;
+  animation: plumage-waft var(--d, 4s) ease-in-out infinite alternate;
+}
+@keyframes plumage-waft {
+  from {
+    transform: translate(-1.5%, 1.5%) rotate(-7deg);
+  }
+  to {
+    transform: translate(1.5%, -1.5%) rotate(7deg);
+  }
+}
+/* light running down the rows of a wing, again and again */
+.plumage-run {
+  opacity: 0;
+  animation: plumage-run 6s linear var(--t) infinite;
+}
+@keyframes plumage-run {
+  0%,
+  14%,
+  100% {
+    opacity: 0;
+  }
+  6% {
+    opacity: var(--o);
+  }
+}
+/* the fan's feathers, opening and closing */
+.plumage-open {
+  transform-origin: 50% 64.1%;
+  will-change: transform;
+  animation: plumage-open 3.4s ease-in-out infinite alternate;
+}
+@keyframes plumage-open {
+  0%,
+  12% {
+    transform: rotate(var(--b));
+  }
+  88%,
+  100% {
+    transform: rotate(var(--a));
+  }
+}
+/* feathers bursting out, then floating down */
+.plumage-burst {
+  left: 50%;
+  top: 46%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: plumage-burst 4.4s ease-out var(--delay) infinite;
+}
+.plumage-burst > svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes plumage-burst {
+  0% {
+    transform: rotate(var(--r0)) scale(0.3);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  22% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r0));
+  }
+  72% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: translate(var(--x), calc(var(--y) + var(--fall))) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+/* the pen, writing */
+.plumage-write {
+  transform-origin: 47% 81%;
+  will-change: transform;
+  animation: plumage-write 2.6s ease-in-out infinite;
+}
+@keyframes plumage-write {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: translate(-2.6%, -5%) rotate(-3deg);
+  }
+  36% {
+    transform: translate(-5.4%, 0.6%) rotate(1deg);
+  }
+  54% {
+    transform: translate(-8%, -5.6%) rotate(-3deg);
+  }
+  72% {
+    transform: translate(-10.4%, -1%) rotate(2deg);
+  }
+  86% {
+    transform: translate(-4%, -7%) rotate(-2deg);
+  }
+}
+/* a glint on the egg */
+.plumage-twinkle {
+  will-change: transform, opacity;
+  animation: plumage-twinkle 3s ease-in-out var(--delay) infinite;
+}
+@keyframes plumage-twinkle {
+  0%,
+  40%,
+  100% {
+    transform: scale(0.2) rotate(-20deg);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1) rotate(10deg);
+    opacity: 1;
+  }
+}
+/* the sun's rings of feathers, turning */
+.plumage-turn {
+  will-change: transform;
+  animation: plumage-turn var(--d) linear infinite;
+}
+@keyframes plumage-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .plumage * {
+    animation: none !important;
+  }
+  .plumage .plumage-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+  .plumage .plumage-sheen {
+    opacity: 0;
+  }
+}
+.reduce-motion .plumage * {
+  animation: none !important;
+}
+.reduce-motion .plumage .plumage-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}
+.reduce-motion .plumage .plumage-sheen {
+  opacity: 0;
+}
