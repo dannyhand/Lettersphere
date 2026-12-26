@@ -1,8 +1,10 @@
 @@about
-A field of sunflowers running back to a farm on the horizon at sunrise, its rows moving in the wind, and great ones nodding close by. It's all SVG, moved by CSS.
+A field of sunflowers running back to a farm on the horizon at sunrise, its rows moving in the wind, a scarecrow among them, and great ones nodding close by, with bees about them and a goldfinch at the seeds. It's all SVG, moved by CSS.
 @@one sunflower
 @@call sunflower(240)
-@@win The sun flares, and every big flower throws its petals out in a ring, while more stream by on the wind.
+@@win The sun flares, every big flower throws its petals out in a ring, goldfinches fly up out of the field, and more petals stream by on the wind.
+@@rename
+bee beeAt
 @@things
 /** A sunflower's face, `size` px across, nodding. Another `seed` sets its petals another way. */
 export const sunflower = (size, seed = 29) =>
@@ -31,7 +33,36 @@ export function field(w, h, seed = 29) {
 
 /** The barn and its silo, in a square of `size` px. */
 export const barn = (size) =>
-  box(size, size, screen(put(BARN, size * 0.4, size * 0.78, size / 53)));
+  box(
+    size,
+    size,
+    `<svg viewBox="-29 -52 68 68"><ellipse cx="5" cy=".500" rx="33" ry="2.500" style="fill:#a9bb5a"/><clipPath id="bd-justbarn"><path d="M-25-50H35V2H-25Z"/></clipPath><g clip-path="url(#bd-justbarn)">${FARM}</g></svg>`
+  );
+
+/** A wind pump, `size` px tall, its wheel turning. */
+export const windPump = (size) =>
+  box(
+    size,
+    size,
+    screen(`<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.955)}" rx="${fx(size * 0.24)}" ry="${fx(size * 0.025)}" style="fill:#a9bb5a"/>${put(PUMP_TOWER, size / 2, size * 0.955, size / 60)}`) +
+      sprite('bd-fan', size * 0.323, size * 0.07, size * 0.354, size * 0.354, '-10.6 -10.6 21.2 21.2', PUMP_WHEEL)
+  );
+
+/** A scarecrow with a crow on its arm, `size` px tall. */
+export const scarecrow = (size) => box(size, size, `<svg viewBox="-54 -106 108 108">${SCARECROW}</svg>`);
+
+/** A goldfinch, `size` px long, on its perch, pecking and looking round. */
+export const goldfinch = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      `<path d="M0 ${fx(size * 0.8)}Q${fx(size * 0.5)} ${fx(size * 0.76)} ${fx(size)} ${fx(size * 0.83)}" style="fill:none;stroke:#6f9a3c;stroke-width:${fx(size * 0.05)};stroke-linecap:round"/><g transform="translate(${fx(size * 0.86)} ${fx(size * 0.79)}) rotate(48)">${sunLeaf(size * 0.24)}</g>`
+    ) + sprite('bd-peck', size * 0.06, size * 0.145, size * 0.9, size * 0.652, FINCH_BOX, FINCH, { 'transform-origin': '48% 90%' })
+  );
+
+/** A bee, `size` px long, hovering. */
+export const bee = (size) => box(size, size, beeAt(seeded(5), size * 0.08, size * 0.16, size * 0.84, [size * 0.05, -size * 0.09]));
 
 /** The sun coming up, in a square of `size` px, its light swelling round it. */
 export const sun = (size) =>
@@ -48,11 +79,11 @@ export const cloud = (size) =>
   box(
     size,
     size,
-    sprite('sunflower-float', 0, 0, size, size, `0 0 ${fx(size)} ${fx(size)}`, put(flatFooted(100), size * 0.05, size * 0.58, size * 0.0086), {
-      '--dx': `${fx(size * 0.05)}px`,
-      '--dy': '0px',
-      '--d': '7s',
-    })
+    el(
+      'bg-shape bg-float',
+      { left: `${fx(size * 0.02)}px`, top: `${fx(size * 0.3)}px`, width: `${fx(size * 0.96)}px`, height: `${fx(size * 0.384)}px`, '--dx': `${fx(size * 0.04)}px`, '--dy': '0px', '--d': '7s' },
+      sunriseCloud(seeded(4))
+    )
   );
 
 /** One big leaf, `size` px long, swaying about its stalk. */
@@ -74,7 +105,7 @@ export function farm(w, h) {
       colour
     )
   );
-  return box(w, h, screen(hills.join('') + put(BARN, w * 0.46, hy - M * 0.05, (M * 0.24) / 40)), 'sunflower-cut');
+  return box(w, h, screen(hills.join('') + put(FARM, w * 0.48, hy - M * 0.055, (M * 0.62) / 132)), 'sunflower-cut');
 }
 
 /** Petals on the wind, coming down through a box of `w` x `h` px. */
@@ -112,11 +143,15 @@ const nodding = (size, x, y, drawing) =>
 @@paper linear-gradient(#bfe3f5, #e6f2ea 45%, #fff1c4)
 @@items
 { id: 'sunflower', name: { en: 'Sunflower', es: 'Girasol' }, draw: (s) => sunflower(s) },
-{ id: 'plant', name: { en: 'Sunflower on its stalk', es: 'Girasol con su tallo' }, draw: (s) => sunflowerPlant(s) },
+{ id: 'goldfinch', name: { en: 'Goldfinch', es: 'Jilguero' }, draw: (s) => goldfinch(s) },
 { id: 'field', name: { en: 'Field of sunflowers', es: 'Campo de girasoles' }, fills: true, wide: true, draw: (w, h) => field(w, h) },
 { id: 'barn', name: { en: 'Barn and silo', es: 'Granero y silo' }, draw: (s) => barn(s) },
+{ id: 'plant', name: { en: 'Sunflower on its stalk', es: 'Girasol con su tallo' }, draw: (s) => sunflowerPlant(s) },
+{ id: 'scarecrow', name: { en: 'Scarecrow', es: 'Espantapájaros' }, draw: (s) => scarecrow(s) },
+{ id: 'bee', name: { en: 'Bee', es: 'Abeja' }, draw: (s) => bee(s) },
+{ id: 'farm', name: { en: 'Farm on the hills', es: 'Granja en las colinas' }, fills: true, wide: true, draw: (w, h) => farm(w, h) },
+{ id: 'wind-pump', name: { en: 'Wind pump', es: 'Molino de viento' }, draw: (s) => windPump(s) },
 { id: 'sun', name: { en: 'Morning sun', es: 'Sol de la mañana' }, draw: (s) => sun(s) },
+{ id: 'leaf', name: { en: 'Sunflower leaf', es: 'Hoja de girasol' }, draw: (s) => leaf(s) },
 { id: 'petals', name: { en: 'Petals on the wind', es: 'Pétalos al viento' }, fills: true, wide: true, draw: (w, h) => petals(w, h) },
 { id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
-{ id: 'leaf', name: { en: 'Sunflower leaf', es: 'Hoja de girasol' }, draw: (s) => leaf(s) },
-{ id: 'farm', name: { en: 'Farm on the hills', es: 'Granja en las colinas' }, fills: true, wide: true, draw: (w, h) => farm(w, h) },

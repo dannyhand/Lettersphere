@@ -141,7 +141,7 @@ export const THEMES = [
     accent: '#e39a0c',
     accentText: '#2a1c00',
     accent2: '#d4553a',
-    cellEmpty: '#f1e1b3',
+    cellEmpty: '#ecd79c',
     shadow: '58, 43, 12',
   }),
   // rolling green hills dotted with flowers under a sunny sky

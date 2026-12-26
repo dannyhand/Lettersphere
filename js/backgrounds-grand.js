@@ -548,162 +548,369 @@ const SUN = '<circle r="10" style="fill:url(#bd-sunny)"/>';
 const SUNLIGHT =
   '<circle r="23" style="fill:#fff4c9;fill-opacity:.32"/><circle r="17.5" style="fill:#fff4c9;fill-opacity:.4"/>';
 
-/** A barn with a silo beside it, standing on (0, 0), about 27 tall. */
-const BARN =
-  '<path d="M-16 0V-16L-10 -24H10L16 -16V0Z" style="fill:#c8503a"/><path d="M-18.5 -15L-11 -26.5H11L18.5 -15L15.6 -14.6L10 -23.2H-10L-15.6 -14.6Z" style="fill:#8b6a60"/><path d="M-6 -.65V-11H6V-.65ZM-6 -11L6 -.65M6 -11L-6 -.65" style="fill:#a83c2a;stroke:#fff7e6;stroke-width:1.3"/><path d="M20 0V-27A5 5 0 0 1 30 -27V0Z" style="fill:#e4ddcf"/><path d="M26.5 0V-27H30V0Z" style="fill:#cfc6b4"/><path d="M20 -20.5H30M20 -13.5H30M20 -6.5H30" style="stroke:#b9ae9a;stroke-width:.6"/><path d="M20 -27A5 5 0 0 1 30 -27Z" style="fill:#9aa3ab"/>';
+/** The farm on the horizon, standing on (0, 0), about 132 across and 56 high: a white house, a red barn, a silo, bales of hay and trees. (Its wind pump is apart: its wheel turns.) */
+const FARM = (() => {
+  /** A round tree with its foot at (x, 0). */
+  const tree = (x, s) =>
+    `<path d="M${x - s * 0.05} 0V${fx(-s * 0.4)}H${x + s * 0.05}V0Z" style="fill:#8a6a4a"/><path d="${ring(x, -s * 0.66, s * 0.36)}${ring(x - s * 0.24, -s * 0.5, s * 0.25)}${ring(x + s * 0.25, -s * 0.5, s * 0.25)}" style="fill:#7f9b46"/><path d="${ring(x - s * 0.07, -s * 0.72, s * 0.27)}${ring(x - s * 0.27, -s * 0.55, s * 0.17)}" style="fill:#9db95c"/>`;
+  let planks = '';
+  for (let x = -14; x <= 14; x += 3.5) planks += `M${x}-1.500V-20`;
+  let slates = '';
+  for (let k = 0; k < 4; k++) slates += `M${-20.5 + k * 1.7} ${-21 - k * 3}H${-20.5 + k * 1.7 + 2.4}`;
+  /** A round bale with its foot at (x, y). */
+  const bale = (x, y) =>
+    `<circle cx="${x}" cy="${y - 3.4}" r="3.400" style="fill:#e3b04e"/><path d="M${x} ${y - 3.4}m-2.300 0a2.300 2.300 0 1 1 2.300 2.300a1.500 1.500 0 1 1-1.200-2.400" style="fill:none;stroke:#b9832b;stroke-width:.6"/>`;
+  return (
+    `${tree(-66, 22)}${tree(-52, 27)}${tree(33, 24)}${tree(64, 20)}` +
+    // the house
+    '<path d="M-49-24H-46V-31H-42V-22Z" style="fill:#b5533c"/><path d="M-60 0V-17H-32V0Z" style="fill:#fffaf0"/><path d="M-40 0V-17H-32V0Z" style="fill:#ece0cc"/><path d="M-63-16L-46-28L-29-16Z" style="fill:#8b7a86"/><path d="M-46-28L-29-16H-37Z" style="fill:#73636f"/><path d="M-57-13h4.500v5h-4.500ZM-39-13h4.500v5h-4.500ZM-48.500-23h4v3.800h-4Z" style="fill:#ffd98a;stroke:#c9b79a;stroke-width:.6"/><path d="M-50 0V-10H-44V0Z" style="fill:#7a9aa8"/><path d="M-63-6H-52M-42-6H-29M-62 0V-6M-58.500 0V-6M-55 0V-6M-38.500 0V-6M-35 0V-6M-31 0V-6" style="stroke:#fff;stroke-width:.9"/>' +
+    // the barn: its sides, its roof in two slopes, the loft door with its beam, the big doors with hay behind
+    '<path d="M-21 0V-21L-13.500-31.500H13.500L21-21V0Z" style="fill:#c8452f"/><path d="M10 0V-31.500H13.500L21-21V0Z" style="fill:#a93622"/>' +
+    `<path d="${planks}" style="stroke:#8f2c1b;stroke-opacity:.35;stroke-width:.5"/><path d="M-21 0V-2H21V0Z" style="fill:#b9a893"/>` +
+    '<path d="M-24.500-19.500L-15-33.500H15L24.500-19.500L20.500-18.500L12.500-30H-12.500L-20.500-18.500Z" style="fill:#7a6a70"/><path d="M-15-33.500H15L16.500-31.300H-16.500Z" style="fill:#988890"/><path d="M15-33.500L24.500-19.500L20.500-18.500L12.500-30Z" style="fill:#645459"/>' +
+    '<path d="M0-30.500V-33M-3.500-30.500H4" style="stroke:#5a3a2a;stroke-width:1.100"/><path d="M-3.600-20.500V-27.500H3.600V-20.500Z" style="fill:#5a2416;stroke:#fff3e0;stroke-width:1"/><path d="M-3.100-21V-23.500Q0-25.500 3.100-23.500V-21Z" style="fill:#e3b04e"/>' +
+    '<path d="M-8.500-.500V-14.500H8.500V-.500Z" style="fill:#4f2012"/><path d="M-6-.500Q-6-7 0-7.500Q6-7 6-.500Z" style="fill:#e3b04e"/><path d="M-8.500-.500V-14.500H-3V-.500ZM8.500-.500V-14.500H3V-.500Z" style="fill:#b93c28;stroke:#fff3e0;stroke-width:.9"/><path d="M-8.300-1L-3.200-14M-3.200-1L-8.300-14M8.300-1L3.200-14M3.200-1L8.300-14" style="stroke:#fff3e0;stroke-width:.8"/><path d="M-18-6V-13H-12.500V-6ZM12.500-6V-13H18V-6Z" style="fill:#ffd98a;stroke:#fff3e0;stroke-width:.9"/>' +
+    // the silo
+    '<path d="M24 0V-36H33.500V0Z" style="fill:#e9e2d4"/><path d="M30 0V-36H33.500V0Z" style="fill:#cdc3b1"/><path d="M24-36C24-43 33.500-43 33.500-36Z" style="fill:#a5b0b8"/><path d="M29-41.200C32-41 33.500-39 33.500-36H30Z" style="fill:#8794a0"/><path d="M24-29H33.500M24-22H33.500M24-15H33.500M24-8H33.500" style="stroke:#b9ae9a;stroke-width:.6"/><path d="M26 0V-35M27.800 0V-35" style="stroke:#a59a86;stroke-width:.4"/>' +
+    `${bale(-27, 1)}${bale(39, 1)}${bale(45.5, 1.5)}` +
+    // a rail fence
+    '<path d="M47-4.500H74M47-2H74M48 0V-6M54.500 0V-6M61 0V-6M67.500 0V-6M74 0V-6M-86-4.500H-64M-86-2H-64M-85 0V-6M-78.500 0V-6M-72 0V-6M-65.500 0V-6" style="stroke:#fff6e6;stroke-width:1"/>'
+  );
+})();
+/** The tower of the farm's wind pump, standing on (0, 0), 44 high, and its tail. */
+const PUMP_TOWER =
+  '<path d="M-6 0L-1-42M6 0L1-42M-5-8H5M-3.900-17H3.900M-2.900-26H2.900M-2-34H2M-5-8L3.900-17M5-8L-3.900-17M-3.900-17L2.900-26M3.900-17L-2.900-26M-2.900-26L2-34M2.900-26L-2-34" style="fill:none;stroke:#8d8a86;stroke-width:.9;stroke-linecap:round"/><path d="M1-43L11-46V-39L2-42Z" style="fill:#c8452f"/><path d="M-1-42.500H11" style="stroke:#8d8a86;stroke-width:1"/>';
+/** Its wheel, about (0, 0), 20 across. */
+const PUMP_WHEEL = (() => {
+  let vanes = '';
+  for (let i = 0; i < 12; i++)
+    vanes += `<path d="M-.7-3.200L-2-9.600Q0-10.600 2-9.600L.7-3.200Z" transform="rotate(${i * 30})"/>`;
+  return `<g style="fill:#f3efe6;stroke:#a59f94;stroke-width:.35">${vanes}</g><circle r="6.500" style="fill:none;stroke:#a59f94;stroke-width:.5"/><circle r="1.500" style="fill:#8d8a86"/>`;
+})();
 
-/** A cloud `w` long with a flat foot, from (0, 0) to the right, as a path. */
-const flatFooted = (w) =>
-  `<path d="M0 0q${fx(w * 0.06)} ${fx(-w * 0.09)} ${fx(w * 0.2)} ${fx(-w * 0.07)}q${fx(w * 0.08)} ${fx(-w * 0.13)} ${fx(w * 0.26)} ${fx(-w * 0.07)}q${fx(w * 0.12)} ${fx(-w * 0.08)} ${fx(w * 0.22)} ${fx(w * 0.03)}q${fx(w * 0.2)} ${fx(-w * 0.03)} ${fx(w * 0.3)} ${fx(w * 0.11)}Z" style="fill:#fff;fill-opacity:.85"/>`;
+/** A morning cloud in a 100 x 40 box: heaped on top, flat underneath, its foot warmed by the sun. */
+function sunriseCloud(r) {
+  const heaps = [];
+  for (let i = 0; i < 7; i++) {
+    const t = (i + 0.5) / 7;
+    const q = 6 + Math.sin(t * Math.PI) * (9 + r() * 4);
+    heaps.push([8 + t * 84, 30 - q * 0.55, q]);
+  }
+  /** All of its heaps, moved and at k of their size. */
+  const all = (dx, dy, k) => heaps.map(([x, y, q]) => ring(x + dx, y + dy, q * k)).join('');
+  return `<svg viewBox="0 0 100 40"><path d="${all(0, 0, 1)}M10 34Q50 40 90 34Q50 24 10 34Z" style="fill:#ffd9a3;fill-opacity:.9"/><path d="${all(0.4, -1.6, 0.93)}" style="fill:#fff0d2"/><path d="${all(-0.6, -3.4, 0.78)}" style="fill:#fffdf6"/></svg>`;
+}
 
-/** A great sunflower turned our way, its head about (0, 0) and R from its middle to its petals' tips, on a stalk with two leaves. */
-const sunPlant = (r, R) =>
-  `<path d="M0 0Q${fx(R * 0.1)} ${fx(R)} ${fx(-R * 0.05)} ${fx(R * 2.4)}" style="fill:none;stroke:#4f8f2b;stroke-width:${fx(R * 0.12)}"/><g transform="translate(0 ${fx(R * 1.25)}) rotate(-62)">${sunLeaf(R * 1.05)}</g><g transform="translate(0 ${fx(R * 1.45)}) rotate(66)">${sunLeaf(R * 0.95)}</g>${sunHead(r, R)}`;
+/** A scarecrow on its pole, standing on (0, 0), about 80 across and 104 high, with a crow on its arm. */
+const SCARECROW = (() => {
+  /** Straw sticking out at (x, y), pointing the way a. */
+  const straw = (x, y, a, s) => {
+    let d = '';
+    for (const b of [-34, -20, -8, 5, 18, 32])
+      d += `M${x} ${y}L${go(x, y, a + b, s)
+        .map(fx)
+        .join(' ')}`;
+    return d;
+  };
+  let checks = '';
+  for (let x = -34; x <= 34; x += 4.5) checks += `M${x}-68V-54`;
+  for (let x = -11; x <= 11; x += 4.5) checks += `M${x}-54V-36`;
+  for (let y = -64; y <= -38; y += 4.5) checks += `M-${y > -56 ? 14 : 35} ${y}H${y > -56 ? 14 : 35}`;
+  return (
+    '<path d="M-2 0V-50H2V0Z" style="fill:#8a6243"/>' +
+    `<path d="${straw(-35, -61, 270, 11)}${straw(35, -61, 90, 11)}${straw(-8, -9, 180, 9)}${straw(8, -9, 180, 9)}${straw(0, -68, 0, 9)}" style="stroke:#e0b04a;stroke-width:1.600;stroke-linecap:round"/>` +
+    '<path d="M-13-46H13L15-9H3.500L0-28L-3.500-9H-15Z" style="fill:#4f78b0"/><path d="M4-46H13L15-9H8Z" style="fill:#3f6496"/><path d="M-12-22H-5V-15H-12Z" style="fill:#e39a3c"/><path d="M6-32H12V-26H6Z" style="fill:#d9503d"/>' +
+    '<clipPath id="bd-shirt"><path d="M-14-68H-36V-55L-13-53L-14-37H14L13-53L36-55V-68H14Q0-72-14-68Z"/></clipPath><g clip-path="url(#bd-shirt)"><path d="M-37-73H37V-35H-37Z" style="fill:#d4553a"/>' +
+    `<path d="${checks}" style="stroke:#fff3e0;stroke-opacity:.4;stroke-width:1.300"/><path d="M5-73H37V-35H9Z" style="fill:#5a1f1a;fill-opacity:.16"/></g>` +
+    '<path d="M-9-46V-66M9-46V-66" style="stroke:#4f78b0;stroke-width:3.400"/><circle cx="-9" cy="-47" r="1.300" style="fill:#ffd23e"/><circle cx="9" cy="-47" r="1.300" style="fill:#ffd23e"/>' +
+    // head, hat and scarf
+    '<path d="M-11-80C-11-92 11-92 11-80C11-72 6-68 0-68C-6-68-11-72-11-80Z" style="fill:#efd6a4"/><path d="M4-90C9-88 11-84 11-80C11-72 6-68 0-68C6-73 8-82 4-90Z" style="fill:#d9b981"/><path d="M-9-69Q0-63 9-69L7-65Q0-60-7-65Z" style="fill:#ffc21f"/><path d="M5-66L12-58L7-57Z" style="fill:#f0a012"/>' +
+    '<circle cx="-4.300" cy="-80.500" r="2.200" style="fill:#4a3018"/><circle cx="4.300" cy="-80.500" r="2.200" style="fill:#4a3018"/><circle cx="-5" cy="-81.200" r=".7" style="fill:#fff"/><circle cx="3.600" cy="-81.200" r=".7" style="fill:#fff"/><ellipse cx="-7" cy="-76.500" rx="2" ry="1.300" style="fill:#e8806a;fill-opacity:.65"/><ellipse cx="7" cy="-76.500" rx="2" ry="1.300" style="fill:#e8806a;fill-opacity:.65"/><path d="M0-79.500L-1.700-76.500H1.700Z" style="fill:#d9803a"/><path d="M-5-75.200Q0-69.800 5-75.200M-2.700-74.300l-.5 1.800M0-73.400v1.900M2.700-74.300l.5 1.800" style="fill:none;stroke:#4a3018;stroke-width:1;stroke-linecap:round"/>' +
+    '<path d="M-19-87Q0-94 19-86Q0-80-19-87Z" style="fill:#9a6a3e"/><path d="M-11-88C-10-103-3-106 3-103C9-101 11-94 11-88Q0-84-11-88Z" style="fill:#b07f4e"/><path d="M-11-91Q0-87 11-91V-88Q0-84-11-88Z" style="fill:#d4553a"/>' +
+    `<g transform="translate(9 -91)">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<ellipse cy="-3.400" rx="1.500" ry="2.400" transform="rotate(${a})" style="fill:#ffc21f"/>`).join('')}<circle r="2" style="fill:#5a3410"/></g>` +
+    // the crow
+    '<path d="M22-69C22-76 27-80 33-79C38-78 40-74 38-70C36-66 27-65 22-69Z" style="fill:#3a3a4a"/><path d="M24-69L14-64L16-62L28-66Z" style="fill:#2b2b38"/><path d="M26-75C31-76 34-73 33-70C30-68 25-68 22-66C23-70 24-73 26-75Z" style="fill:#4d4d62"/><circle cx="36.500" cy="-79.500" r="4.200" style="fill:#3a3a4a"/><path d="M40-80.500L46-78.500L40-77.500Z" style="fill:#e0a03c"/><circle cx="37.700" cy="-80.300" r=".9" style="fill:#fff"/><path d="M29-67V-64M32-67V-64" style="stroke:#e0a03c;stroke-width:1"/>'
+  );
+})();
+
+/** A sunflower of the field, its head about (0, 0) and 12.8 q from its middle to its petals' tips: two rings of petals, its seeds and their green heart. */
+function fieldFlower(r, q) {
+  let [back, front] = ['', ''];
+  for (let i = 0; i < 13; i++) {
+    /** One petal pointing the way a, `long` q out. */
+    const petal = (a, long) => {
+      const [x, y] = go(0, 0, a, q * long);
+      const [lx, ly] = go(0, 0, a - 17, q * long * 0.7);
+      const [rx, ry] = go(0, 0, a + 17, q * long * 0.7);
+      return `M0 0L${tenth(lx)} ${tenth(ly)}Q${tenth((lx + x) / 2 + (lx - rx) * 0.12)} ${tenth((ly + y) / 2 + (ly - ry) * 0.12)} ${tenth(x)} ${tenth(y)}Q${tenth((rx + x) / 2 + (rx - lx) * 0.12)} ${tenth((ry + y) / 2 + (ry - ly) * 0.12)} ${tenth(rx)} ${tenth(ry)}Z`;
+    };
+    const a = (i * 360) / 13;
+    back += petal(a + 14 + between(r, -4, 4), between(r, 11.8, 12.8));
+    front += petal(a + between(r, -4, 4), between(r, 10.6, 11.8));
+  }
+  return `<path d="${back}" style="fill:#e8930c"/><path d="${front}" style="fill:#ffc524"/><circle r="${tenth(q * 5.7)}" style="fill:#4a2708"/><circle r="${tenth(q * 4.7)}" style="fill:#7d4a16"/><circle r="${tenth(q * 2.5)}" style="fill:#8c8430"/>`;
+}
 
 /**
  * A field of sunflowers from the horizon (hy) down, W px across: rows of them,
  * small and pale far off, bigger as they come, and the leaves of the nearest.
  * Returns { still: a drawing of the far rows, moving: the three nearest rows,
  * each [y, flower size, drawing], leaves: what's in front of those, from: how
- * far down that starts }. M: what the sizes are parts of.
+ * far down that starts }. M: what the sizes are parts of. standing: something
+ * in the field, as [how far down it is, its drawing].
  */
-function sunField(r, W, H, hy, M) {
-  const ROWS = 9;
+function sunField(r, W, H, hy, M, standing = null) {
+  // each row is a bit further down than the last, and its flowers a bit bigger
+  const places = [];
+  for (let d = M * 0.01; hy + d < H * 0.93 && places.length < 16;) {
+    const s = M * 0.017 + d * 0.24;
+    places.push([hy + d, s]);
+    d += s * 1.14;
+  }
+  const last = places.length - 1;
   const rows = [];
-  for (let j = 0; j < ROWS; j++) {
-    const t = j / (ROWS - 1);
-    const y = hy + M * 0.012 + (H - hy) * 0.62 * t ** 1.7;
-    const s = M * (0.022 + 0.105 * t ** 1.3);
-    let [stalks, petals, faces] = ['', '', ''];
+  places.forEach(([y, s], j) => {
+    const t = Math.min(1, j / last);
+    let [stalks, petals, faces, near] = ['', '', '', ''];
+    const real = s > 15; // (near enough for their petals to be seen)
+    let looks = '';
     // three flowers for the row, each turned its own way, used over and over
     // (their outlines are measured from point to point, so they can go anywhere)
-    const looks = [0.92, 1, 1.1].map((k, v) => {
+    const kinds = [0.94, 1, 1.07].map((k, v) => {
       const q = (s * k) / 20;
-      const tips = t < 0.5 ? 8 : 12; // (fewer petals far off, where they can't be counted)
-      const star = Array.from({ length: tips * 2 }, (_, i) =>
-        go(0, 0, v * 9 + (i * 180) / tips, q * (i % 2 ? 9 : 12.8))
-      );
+      const star = Array.from({ length: 16 }, (_, i) => go(0, 0, v * 9 + i * 22.5, q * (i % 2 ? 9 : 12.8)));
       const [first, ...rest] = star;
       let [ax, ay] = first;
       let outline = '';
-      for (const [x, y] of rest) {
-        outline += `l${tenth(x - ax)} ${tenth(y - ay)}`;
-        [ax, ay] = [ax + tenth(x - ax), ay + tenth(y - ay)];
+      for (const [x, y1] of rest) {
+        outline += `l${tenth(x - ax)} ${tenth(y1 - ay)}`;
+        [ax, ay] = [ax + tenth(x - ax), ay + tenth(y1 - ay)];
       }
+      const id = `sun-row${j}-${v}`;
+      if (real) looks += `<g id="${id}" transform="rotate(${v * 9 - 9})">${fieldFlower(r, q)}</g>`;
       const leaf = [-9, -8, -14, 1, 8, 6, 14, 3, 6, 3, 14, -3, -5, -9, -14, -1].map((n) => tenth(n * q));
       return {
         // its petals, with the flower's middle at that place...
-        star: ([x, y]) => `M${tenth(x + first[0])} ${tenth(y + first[1])}${outline}Z`,
+        star: ([x, y1]) => `M${tenth(x + first[0])} ${tenth(y1 + first[1])}${outline}Z`,
         // ...its stalk and leaves...
-        stalk: ([x, y]) =>
-          `M${tenth(x - q * 1.5)} ${tenth(y)}h${tenth(q * 3)}v${tenth(q * 26)}h${tenth(-q * 3)}ZM${tenth(x)} ${tenth(y + q * 16)}q${leaf.join(' ')}Z`,
-        // ...and its dark middle
-        face: ([x, y]) => ring(tenth(x), tenth(y), tenth(q * 5.4)),
+        stalk: ([x, y1]) =>
+          `M${tenth(x - q * 1.5)} ${tenth(y1)}h${tenth(q * 3)}v${tenth(q * 26)}h${tenth(-q * 3)}ZM${tenth(x)} ${tenth(y1 + q * 16)}q${leaf.join(' ')}Z`,
+        // ...and its dark middle; or, near by, all of its head at once
+        face: ([x, y1]) => ring(tenth(x), tenth(y1), tenth(q * 5.4)),
+        /** The whole head, with its middle at that place. */
+        head: ([x, y1]) => `<use href="#${id}" x="${tenth(x)}" y="${tenth(y1)}"/>`,
       };
     });
-    for (let x = -s + (j % 2) * s * 0.55; x < W + s * 2; x += s * 1.12) {
-      const at = [x + between(r, -s, s) * 0.12, y - s * 0.35 + between(r, -s, s) * 0.1];
-      const { star, stalk, face } = pick(r, looks);
+    for (let x = -s + (j % 2) * s * 0.62; x < W + s * 2; x += s * 1.24) {
+      const at = [x + between(r, -s, s) * 0.09, y - s * 0.3 + between(r, -s, s) * 0.08];
+      const { star, stalk, face, head } = pick(r, kinds);
       stalks += stalk(at);
-      petals += star(at);
-      faces += face(at);
+      if (real) near += head(at);
+      else {
+        petals += star(at);
+        faces += face(at);
+      }
     }
     const ground = `<rect x="${fx(-s)}" y="${fx(y)}" width="${fx(W + s * 2)}" height="${fx(H - y)}" style="fill:${mix('#8aa844', '#4d7a28', t)}"/>`;
+    const flowers = real
+      ? `<defs>${looks}</defs>${near}`
+      : `<path d="${petals}" style="fill:${mix('#ffd96a', '#ffca30', t)}"/><path d="${faces}" style="fill:${mix('#a87a3c', '#6a4014', t)}"/>`;
     rows.push([
       y,
       s,
-      `${j > ROWS - 4 ? '' : ground}<path d="${stalks}" style="fill:${mix('#7d9c3e', '#41701f', t)}"/><path d="${petals}" style="fill:${mix('#ffd24d', '#ffc21f', t)}"/><path d="${faces}" style="fill:${mix('#9a6a2a', '#5a3410', t)}"/>`,
+      `${j > last - 3 ? '' : ground}<path d="${stalks}" style="fill:${mix('#7d9c3e', '#41701f', t)}"/>${flowers}`,
     ]);
+  });
+  const near = rows.splice(rows.length - 3);
+  if (standing) {
+    let i = 0;
+    while (i < rows.length - 1 && rows[i][0] < standing[0]) i++;
+    rows[i][2] = standing[1] + rows[i][2];
   }
-  const near = rows.splice(ROWS - 3);
   const still = `${rows.map((row) => row[2]).join('')}<path d="M0 ${fx(near[0][0])}H${fx(W)}V${fx(H)}H0Z" style="fill:${mix('#8aa844', '#4d7a28', 0.8)}"/>`;
   // the leaves of the nearest row, over the foot of its stalks and down to the bottom
   const [y, s] = near[2];
   const from = y + s * 0.5;
   let leaves = '';
   for (let j = 0, at = from + s * 0.5; at < H + s; j++, at += s * 0.42) {
-    let d = '';
-    for (let x = ((j % 3) * s) / 3 - s; x < W + s; x += s)
+    let [d, veins] = ['', ''];
+    for (let x = ((j % 3) * s) / 3 - s; x < W + s; x += s) {
       d += `M${tenth(x)} ${tenth(at)}q${[-0.62, -0.02, -0.72, -0.52, 0.62, 0, 0.72, 0.52, 0, -0.5, 0.66, -0.56, 0.02, 0.56, -0.66, 0.56].map((n) => tenth(n * s)).join(' ')}Z`;
-    leaves += `<path d="${d}" style="fill:${['#3f6d1e', '#4b7d27', '#456f22'][j % 3]}"/>`;
+      veins += `M${tenth(x)} ${tenth(at)}q${[-0.3, -0.14, -0.58, -0.44, 0.58, 0.44, 0.58, 0.44, 0.28, -0.16, 0.54, -0.47].map((n) => tenth(n * s)).join(' ')}`;
+    }
+    leaves += `<path d="${d}" style="fill:${['#3f6d1e', '#4b7d27', '#456f22'][j % 3]}"/><path d="${veins}" style="fill:none;stroke:#7ba845;stroke-opacity:.45;stroke-width:${tenth(Math.max(0.8, s * 0.014))}"/>`;
   }
   return { still, moving: near, leaves, from };
 }
 
+/** A goldfinch perched, facing right, its feet on (0, 0), in a box from (-28, -38) 58 x 42. */
+const FINCH_BOX = '-28 -38 58 42';
+const FINCH =
+  '<path d="M-6 0V-6M0 0V-6" style="stroke:#b9783c;stroke-width:1.300;stroke-linecap:round"/><path d="M-10-9L-26 2L-22 4L-3-6Z" style="fill:#2b2b36"/><path d="M-23 1.500L-9-6.500" style="stroke:#fff;stroke-width:1"/>' +
+  '<path d="M-15-14C-15-24-5-31 5-29C13-27 17-19 14-12C11-4 1-1-7-4C-12-6-15-9-15-14Z" style="fill:#ffd23e"/><path d="M14-12C11-4 1-1-7-4C2-5 9-10 12-19C15-17 15-14 14-12Z" style="fill:#fff0c0"/>' +
+  '<path d="M-9-19C-2-23 7-20 8-14C4-7-8-4-19-2C-15-7-13-14-9-19Z" style="fill:#2b2b36"/><path d="M-6-13.500L4-16M-10-8.500L1-10.500" style="stroke:#fff;stroke-width:1.700;stroke-linecap:round"/>' +
+  '<circle cx="12" cy="-26" r="8.500" style="fill:#ffd23e"/><path d="M5-31C8-37 17-37 20-28C16-31 10-31 5-31Z" style="fill:#2b2b36"/><path d="M19.500-28L28-24.500L19.500-22Z" style="fill:#f08a3c"/><circle cx="15.200" cy="-26.500" r="1.500" style="fill:#2b2b36"/><circle cx="14.800" cy="-27" r=".5" style="fill:#fff"/>';
+/** One flying to the right, in a box 64 x 40 about (0, 0): its body, and its wing (which beats about its shoulder). */
+const FINCH_FLYING =
+  '<path d="M-14 1L-30 4L-28 8L-9 6Z" style="fill:#2b2b36"/><path d="M-16 3C-12-6 2-9 12-6C18-4 19 3 13 7C4 12-10 10-16 3Z" style="fill:#ffd23e"/><path d="M13 7C4 12-10 10-16 3C-6 7 6 6 16 0C17 3 16 5 13 7Z" style="fill:#fff0c0"/><circle cx="16" cy="-4" r="7" style="fill:#ffd23e"/><path d="M10-8C13-13 21-12 23-5C19-8 14-8 10-8Z" style="fill:#2b2b36"/><path d="M22-5.500L30-2.500L22-.5Z" style="fill:#f08a3c"/><circle cx="18.500" cy="-4.500" r="1.200" style="fill:#2b2b36"/>';
+const FINCH_WING =
+  '<path d="M7 0C5-10-3-22-17-28C-17-22-16-17-13-12C-15-12-17-12-19-11C-15-4-5 2 2 3C5 3 7 2 7 0Z" style="fill:#2b2b36"/><path d="M-9-12C-5-8-1-4 3-2" style="stroke:#fff;stroke-width:2;stroke-linecap:round;fill:none"/><path d="M7 0C6-5 3-10-1-14C1-8 0-2 2 3C5 3 7 2 7 0Z" style="fill:#ffd23e"/>';
+
+/** A bee in a box from (-20, -18) 40 x 30, flying to the right: its body, and its wings (which beat). */
+const BEE =
+  '<path d="M-13 1C-13-7-4-10 4-8C11-6 14-1 12 4C9 10-3 11-9 8C-12 6-13 4-13 1Z" style="fill:#ffc21f"/><path d="M-7-6.500C-9-1-9 4-6 9C-4 9.500-2 9.800-.5 9.800C-3 4-3-3-1-8.600C-3-8.300-5-7.600-7-6.500ZM4-8C2-2 2 5 4.500 9.300C6.500 8.800 8.200 8 9.500 7C7.500 2 7.500-3 9-6.200C7.500-7.100 6-7.700 4-8Z" style="fill:#4a2f18"/><path d="M-13 1L-17 2L-12.500 3.500Z" style="fill:#4a2f18"/><circle cx="12.500" cy="0" r="4.800" style="fill:#4a2f18"/><circle cx="14" cy="-1" r="1.200" style="fill:#fff"/><path d="M13.500-4.500Q15-8 18-8.500M11.500-4.800Q12-8.500 14.500-10" style="fill:none;stroke:#4a2f18;stroke-width:.9;stroke-linecap:round"/>';
+const BEE_WINGS =
+  '<path d="M0-8C-9-20-17-17-14-10C-12-6-5-6 0-8ZM3-8C1-21 9-23 10-15C10-11 7-8 3-8Z" style="fill:#fff;fill-opacity:.8;stroke:#d9cfb4;stroke-width:.6"/>';
+/** A bee `size` px long wandering about (x, y), as far as (dx, dy) px. */
+const bee = (r, x, y, size, [dx, dy]) =>
+  el(
+    'bg-shape bg-float',
+    {
+      left: `${fx(x)}px`,
+      top: `${fx(y)}px`,
+      width: `${fx(size)}px`,
+      height: `${fx(size * 0.75)}px`,
+      '--dx': `${fx(dx)}px`,
+      '--dy': `${fx(dy)}px`,
+      ...timing(r, 5, 8),
+    },
+    `<div class="bd-buzz"><svg viewBox="-20 -18 40 30">${BEE_WINGS}</svg></div><svg viewBox="-20 -18 40 30" style="position:absolute;inset:0">${BEE}</svg>`
+  );
+
+/** A great sunflower turned our way, its head about (0, 0) and R from its middle to its petals' tips, on a stalk with two leaves. */
+const sunPlant = (r, R) =>
+  `<path d="M0 0Q${fx(R * 0.1)} ${fx(R)} ${fx(-R * 0.05)} ${fx(R * 2.4)}" style="fill:none;stroke:#4f8f2b;stroke-width:${fx(R * 0.12)}"/><g transform="translate(0 ${fx(R * 1.25)}) rotate(-62)">${sunLeaf(R * 1.05)}</g><g transform="translate(0 ${fx(R * 1.45)}) rotate(66)">${sunLeaf(R * 0.95)}</g>${sunHead(r, R)}`;
+
 /**
  * Sunflower: a field of sunflowers running back to a farm on the horizon at
- * sunrise, the rows moving in the wind, great ones nodding close by.
+ * sunrise, the rows moving in the wind, a scarecrow among them, and great ones
+ * nodding close by, with bees about them and a goldfinch at the seeds.
  */
 function sunflower(r) {
   const { W, H, M, wide } = view();
-  const hy = H * (wide ? 0.6 : 0.565); // the horizon
+  const hy = H * (wide ? 0.58 : 0.565); // the horizon
   const up = (y) => fx((hy / H) * 100 * y); // a height in the sky as a % of the window: 1 is the horizon
   let h =
     SUNNY +
     el('bg-glow', {
-      background: `radial-gradient(circle at 62% ${up(0.72)}%, rgba(255, 236, 170, 0.95), rgba(255, 214, 120, 0.4) 26%, transparent 52%), linear-gradient(#bfe3f5, #e6f2ea ${up(0.45)}%, #fff1c4 ${up(0.85)}%, #ffe0a0 ${up(1)}%)`,
+      background: `radial-gradient(circle at 66% ${up(0.8)}%, rgba(255, 236, 170, 0.95), rgba(255, 210, 120, 0.45) 26%, transparent 54%), linear-gradient(#b4dcf3, #dff0ec ${up(0.42)}%, #fff0c6 ${up(0.8)}%, #ffd592 ${up(1)}%)`,
     });
   // the sun, its light swelling round it
-  const [sx, sy, sr] = [W * 0.62, hy * 0.86, M * 0.075];
+  const [sx, sy, sr] = [W * 0.66, hy * 0.87, M * 0.08];
   h += sprite('bd-sunlight', sx - sr * 2.4, sy - sr * 2.4, sr * 4.8, sr * 4.8, '-24 -24 48 48', SUNLIGHT);
   h += sprite('', sx - sr, sy - sr, sr * 2, sr * 2, '-10 -10 20 20', SUN);
   // clouds going by: [x, y (of the sky), length]
   for (const [x, y, w] of [
-    [0.22, 0.2, 0.4],
-    [0.86, 0.32, 0.34],
-    [0.3, 0.62, 0.3],
-    [0.7, 0.1, 0.26],
+    [0.2, 0.22, 0.42],
+    [0.88, 0.36, 0.36],
+    [0.32, 0.6, 0.28],
+    [0.66, 0.12, 0.3],
   ]) {
     const cw = M * w;
-    h += sprite(
-      'bg-float',
-      W * x - cw / 2,
-      hy * y - cw * 0.24,
-      cw * 1.06,
-      cw * 0.26,
-      `0 ${fx(-cw * 0.24)} ${fx(cw * 1.06)} ${fx(cw * 0.26)}`,
-      flatFooted(cw),
-      { '--dx': `${fx(M * between(r, 0.1, 0.18))}px`, '--dy': '0px', ...timing(r, 22, 32) }
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(W * x - cw / 2)}px`,
+        top: `${fx(hy * y - cw * 0.3)}px`,
+        width: `${fx(cw)}px`,
+        height: `${fx(cw * 0.4)}px`,
+        '--dx': `${fx(M * between(r, 0.1, 0.18))}px`,
+        '--dy': '0px',
+        ...timing(r, 22, 32),
+      },
+      sunriseCloud(r)
     );
   }
-  // hills, and the farm's barn and silo
+  // geese in a V, a long way off
+  const flock = M * 0.16;
+  let geese = '';
+  for (let i = -3; i <= 3; i++)
+    geese += put(
+      '<path d="M-9-3Q-4-6 0 0Q4-6 9-3Q4-2.500 0 2.500Q-4-2.500-9-3Z"/>',
+      50 - Math.abs(i) * 14,
+      24 + i * 6.5,
+      0.62
+    );
+  h += sprite(
+    'bd-vee',
+    -flock * 1.2,
+    hy * (wide ? 0.42 : 0.44),
+    flock,
+    flock * 0.5,
+    '0 0 100 50',
+    `<g style="fill:#8a6a5a">${geese}</g>`,
+    { '--far': `${fx(W + flock * 2.4)}px`, '--dy': `${fx(-hy * 0.16)}px`, '--d': '56s', '--delay': '-21s' }
+  );
+
+  // hills with fields and trees, and the farm
+  /** Round trees along a ridge from x0 to x1 at height y, about `size` px each. */
+  const trees = (x0, x1, y, size, dark, light) => {
+    let [a, b] = ['', ''];
+    for (let x = x0; x < x1; x += size * between(r, 0.8, 1.9)) {
+      const q = size * between(r, 0.4, 0.75);
+      a += ring(x, y - q * 0.5, q);
+      b += ring(x - q * 0.2, y - q * 0.75, q * 0.62);
+    }
+    return `<path d="${a}" style="fill:${dark}"/><path d="${b}" style="fill:${light}"/>`;
+  };
+  const farm = [W * (wide ? 0.35 : 0.27), hy - M * 0.012, (M * (wide ? 0.4 : 0.44)) / 132];
   let back =
     land(
       [
+        [0, hy - M * 0.055],
+        [W * 0.2, hy - M * 0.1],
+        [W * 0.5, hy - M * 0.05],
+        [W * 0.8, hy - M * 0.09],
+        [W, hy - M * 0.05],
+      ],
+      W,
+      H,
+      '#d5d59c'
+    ) +
+    trees(W * 0.06, W * 0.3, hy - M * 0.078, M * 0.016, '#bcc17c', '#ccd08e') +
+    trees(W * 0.7, W * 0.92, hy - M * 0.072, M * 0.016, '#bcc17c', '#ccd08e') +
+    land(
+      [
         [0, hy - M * 0.03],
-        [W * 0.25, hy - M * 0.07],
-        [W * 0.55, hy - M * 0.025],
-        [W * 0.8, hy - M * 0.06],
-        [W, hy - M * 0.03],
+        [W * 0.35, hy - M * 0.055],
+        [W * 0.7, hy - M * 0.03],
+        [W, hy - M * 0.05],
       ],
       W,
       H,
-      '#c9cf8a'
+      '#c3cb7c'
     ) +
+    trees(W * 0.55, W * 1.02, hy - M * 0.026, M * 0.022, '#93a952', '#a9bb66') +
+    trees(-M * 0.02, W * 0.09, hy - M * 0.026, M * 0.022, '#93a952', '#a9bb66') +
     land(
       [
-        [0, hy - M * 0.01],
-        [W * 0.4, hy - M * 0.03],
-        [W, hy - M * 0.005],
+        [0, hy - M * 0.012],
+        [W * 0.4, hy - M * 0.024],
+        [W, hy - M * 0.008],
       ],
       W,
       H,
-      '#b3bd66'
+      '#a9bb5a'
     ) +
-    put(BARN, W * (wide ? 0.555 : 0.2), hy - M * 0.018, (M * 0.12) / 40) +
-    land(
-      [
-        [0, hy],
-        [W * 0.5, hy - M * 0.008],
-        [W, hy],
-      ],
-      W,
-      H,
-      '#7f9f3c'
-    );
+    put(FARM, ...farm);
+  const pump = [farm[0] + farm[2] * 57, farm[1], farm[2]];
+  back += put(PUMP_TOWER, ...pump);
   // the field, its nearest rows moving in the wind
-  const field = sunField(r, W, H, hy, M);
-  h += strip(back + field.still, hy - M * 0.11);
+  const crow = [W * (wide ? 0.6 : 0.6), hy + (H - hy) * (wide ? 0.3 : 0.26), M * (wide ? 0.25 : 0.24)];
+  const field = sunField(r, W, H, hy, M, [
+    crow[1],
+    put(SCARECROW, crow[0], crow[1] + crow[2] * 0.1, crow[2] / 104),
+  ]);
+  h += strip(back + field.still, hy - M * 0.19);
+  h += sprite(
+    'bd-fan',
+    pump[0] - 10.6 * farm[2],
+    pump[1] - 53.1 * farm[2],
+    21.2 * farm[2],
+    21.2 * farm[2],
+    '-10.6 -10.6 21.2 21.2',
+    PUMP_WHEEL
+  );
   // (the moving rows are a little wider than the window, so no edge shows)
   field.moving.forEach(([y, s, art], i) => {
     const top = y - s * 1.1;
@@ -725,8 +932,8 @@ function sunflower(r) {
     ? [
         [0.06, 0.62, 0.24, 8],
         [0.95, 0.66, 0.26, -8],
-        [0.2, 0.88, 0.2, 4],
-        [0.82, 0.92, 0.19, -4],
+        [0.2, 0.9, 0.2, 4],
+        [0.82, 0.93, 0.19, -4],
       ]
     : [
         [0.05, 0.74, 0.27, 10],
@@ -734,30 +941,48 @@ function sunflower(r) {
         [0.88, 0.935, 0.25, -6],
         [0.2, 0.965, 0.22, 4],
       ];
-  layout.sunflower = { sun: [sx, sy, sr], heads: near.map(([x, y, k]) => [W * x, H * y, M * k]) };
-  for (const [x, y, k, a] of near) {
+  layout.sunflower = { hy, sun: [sx, sy, sr], heads: near.map(([x, y, k]) => [W * x, H * y, M * k]) };
+  near.forEach(([x, y, k, a], i) => {
     const R = M * k;
     // (the stalk and leaves only as far as the window goes)
     const below = Math.min(R * 2.4, Math.max(R * 1.1, H - H * y + 6));
     // it nods about a point down its stalk
-    h += sprite(
+    const [wide2, tall] = [R * 2.2, R * 1.1 + below];
+    let more = '';
+    if (i === 0) {
+      // the goldfinch, holding on by its seeds
+      const f = M * (wide ? 0.13 : 0.145);
+      more = sprite(
+        'bd-peck',
+        R * 1.47 - (f * 28) / 58,
+        R * 0.62 - (f * 38) / 58,
+        f,
+        (f * 42) / 58,
+        FINCH_BOX,
+        FINCH,
+        { 'transform-origin': '48% 90%' }
+      );
+    }
+    h += el(
       'bv-sway',
-      W * x - R * 1.1,
-      H * y - R * 1.1,
-      R * 2.2,
-      R * 1.1 + below,
-      `${fx(-R * 1.1)} ${fx(-R * 1.1)} ${fx(R * 2.2)} ${fx(R * 1.1 + below)}`,
-      `<g transform="rotate(${a})">${sunPlant(r, R)}</g>`,
       {
+        left: `${fx(W * x - R * 1.1)}px`,
+        top: `${fx(H * y - R * 1.1)}px`,
+        width: `${fx(wide2)}px`,
+        height: `${fx(tall)}px`,
         'transform-origin': `${fx(R * 1.1)}px ${fx(R * 3)}px`,
         '--turn': '2.6deg',
         '--d': `${fx(between(r, 3.4, 5))}s`,
         '--delay': `${fx(-r() * 6)}s`,
-      }
+      },
+      `<svg viewBox="${fx(-R * 1.1)} ${fx(-R * 1.1)} ${fx(wide2)} ${fx(tall)}" style="width:100%;height:100%"><g transform="rotate(${a})">${sunPlant(r, R)}</g></svg>${more}`
     );
-  }
+  });
+  // bees going from flower to flower
+  h += bee(r, W * (wide ? 0.17 : 0.3), H * (wide ? 0.5 : 0.66), M * 0.062, [M * 0.16, -M * 0.1]);
+  h += bee(r, W * (wide ? 0.83 : 0.72), H * (wide ? 0.62 : 0.83), M * 0.07, [-M * 0.18, M * 0.08]);
   // petals on the wind
-  for (let i = 0; i < 6; i++)
+  for (let i = 0; i < 5; i++)
     h += drifter(
       r,
       {
@@ -774,10 +999,10 @@ function sunflower(r) {
   return h;
 }
 
-/** Win: the sun flares, and every big flower throws its petals out in a ring while more stream by on the wind. */
+/** Win: the sun flares, every big flower throws its petals out in a ring, a charm of goldfinches flies up out of the field, and more petals stream by on the wind. */
 function sunflowerWin(r, W, H) {
   const M = Math.min(W, H);
-  const { sun, heads } = layout.sunflower;
+  const { hy, sun, heads } = layout.sunflower;
   const S = sun[2] * 13;
   let h = el('bd-flare', {
     left: `${fx(sun[0] - S / 2)}px`,
@@ -810,24 +1035,42 @@ function sunflowerWin(r, W, H) {
       );
     }
   });
-  for (let i = 0; i < 22; i++) {
-    const s = M * between(r, 0.05, 0.085);
-    h += sprite(
-      'bv-gust',
-      -s * 2,
-      H * between(r, 0.1, 0.95),
-      s,
-      s,
-      '-10 -10 20 20',
-      `<path d="${PETAL}" style="fill:${pick(r, ['#ffc21f', '#ff9a1f', '#f2711c'])}"/>`,
+  // the finches, up and away to both sides
+  for (let i = 0; i < 8; i++) {
+    const s = M * between(r, 0.11, 0.17);
+    const way = i % 3 === 2 ? -1 : 1;
+    h += el(
+      'bd-flee',
       {
-        '--dx': `${fx(W + s * 5)}px`,
-        '--dy': `${fx(-H * between(r, 0.05, 0.3))}px`,
-        '--spin': deg(between(r, 300, 700)),
-        '--d': `${fx(between(r, 1.3, 2))}s`,
-        '--t': `${fx(0.1 + r() * 1.7)}s`,
-      }
+        left: `${fx(W * (0.14 + ((i * 0.618) % 1) * 0.66) - s / 2)}px`,
+        top: `${fx(hy + (H - hy) * between(r, 0.18, 0.62))}px`,
+        width: `${fx(s)}px`,
+        height: `${fx((s * 40) / 64)}px`,
+        '--dx': `${fx(way * W * between(r, 0.3, 0.7))}px`,
+        '--up': `${fx(-H * between(r, 0.5, 0.8))}px`,
+        '--way': way,
+        '--tilt': deg(-between(r, 18, 34)),
+        '--d': `${fx(between(r, 2.2, 2.9))}s`,
+        '--t': `${fx(0.35 + ((i * 3) % 8) * 0.12)}s`,
+      },
+      `<svg viewBox="-32 -22 64 40">${FINCH_FLYING}</svg><div class="bd-wings" style="--d:${fx(between(r, 0.16, 0.22))}s"><svg viewBox="-32 -22 64 40">${FINCH_WING}</svg></div>`
     );
+  }
+  // petals on the wind, a few to a piece
+  for (let i = 0; i < 9; i++) {
+    const w = M * 0.36;
+    let lot = '';
+    for (let k = 0; k < 4; k++) {
+      const s = M * between(r, 0.05, 0.08);
+      lot += `<path d="${PETAL}" transform="translate(${fx(w * (0.14 + ((k * 0.618 + r() * 0.1) % 1) * 0.72))} ${fx(w * between(r, 0.14, 0.86))}) rotate(${fx(r() * 360)}) scale(${fx(s / 20)})" style="fill:${pick(r, ['#ffc21f', '#ff9a1f', '#f2711c'])}"/>`;
+    }
+    h += sprite('bv-gust', -w, H * (0.04 + ((i * 0.618) % 1) * 0.8), w, w, `0 0 ${fx(w)} ${fx(w)}`, lot, {
+      '--dx': `${fx(W + w)}px`,
+      '--dy': `${fx(-H * between(r, 0.05, 0.25))}px`,
+      '--spin': deg(between(r, 120, 260)),
+      '--d': `${fx(between(r, 1.4, 2))}s`,
+      '--t': `${fx(0.1 + i * 0.19)}s`,
+    });
   }
   return h;
 }

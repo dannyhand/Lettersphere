@@ -139,6 +139,66 @@
     transform: scale(1.12);
   }
 }
+/* the wheel of the farm's wind pump */
+.bd-fan {
+  will-change: transform;
+  animation: bg-spin 6s linear infinite;
+}
+/* geese going over, far off */
+.bd-vee {
+  will-change: transform;
+  animation: bd-vee var(--d) linear var(--delay) infinite;
+}
+@keyframes bd-vee {
+  to {
+    transform: translate(var(--far), var(--dy));
+  }
+}
+/* the goldfinch: a few pecks at the seeds, and a look round */
+.bd-peck {
+  position: absolute;
+  will-change: transform;
+  animation: bd-peck 6.5s ease-in-out infinite;
+}
+@keyframes bd-peck {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20% {
+    transform: rotate(24deg);
+  }
+  8%,
+  16% {
+    transform: rotate(9deg);
+  }
+  45%,
+  60% {
+    transform: rotate(-7deg);
+  }
+  66%,
+  82% {
+    transform: rotate(3deg);
+  }
+}
+/* a bee's wings */
+.bd-buzz {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 34%;
+  animation: bd-buzz 0.09s linear infinite alternate;
+}
+@keyframes bd-buzz {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.55) rotate(5deg);
+  }
+}
 /* a row of the field moving in the wind */
 .bd-row {
   transform-origin: 50% 100%;
@@ -171,6 +231,54 @@
   100% {
     transform: scale(1.1) rotate(var(--spin));
     opacity: 0;
+  }
+}
+
+/* finches flying up out of the field, their wings beating */
+.bd-flee {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bd-flee var(--d) cubic-bezier(0.35, 0.2, 0.7, 0.8) var(--t) both;
+}
+.bd-flee > svg,
+.bd-wings > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bd-flee {
+  0% {
+    transform: scaleX(var(--way)) rotate(var(--tilt)) scale(0.4);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.3), calc(var(--up) * 0.5)) scaleX(var(--way)) rotate(var(--tilt));
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scaleX(var(--way)) rotate(calc(var(--tilt) * 0.4));
+    opacity: 0;
+  }
+}
+.bd-wings {
+  position: absolute;
+  inset: 0;
+  transform-origin: 56% 58%;
+  will-change: transform;
+  animation: bd-wings var(--d) ease-in-out infinite alternate;
+}
+@keyframes bd-wings {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.75);
   }
 }
 
