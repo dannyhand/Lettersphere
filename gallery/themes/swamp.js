@@ -43,8 +43,11 @@ function drawScene(r, W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
   const horizon = H * 0.42;
-  // (the moon is where no tree stands in front of it)
-  const [mx, my, mr] = [W * (wide ? 0.552 : 0.7), H * 0.13, M * 0.034];
+  // (the moon is where no tree stands in front of it: above the one on the
+  // right on a tall phone, and between two of them on anything wider)
+  const [my, mr] = [H * 0.13, M * 0.034];
+  const treetops = horizon - M * 0.54; // (the nearest ones reach no higher)
+  const mx = W * (wide ? 0.552 : my + mr * 2 < treetops ? 0.7 : 0.5);
   let h = el('swamp-glow', {
     background: `radial-gradient(circle at ${fx(mx)}px ${fx(my)}px, ${tint('accent', 26)}, ${tint('accent', 9)} ${fx(M * 0.13)}px, transparent ${fx(M * 0.3)}px), linear-gradient(var(--bg), #3c5242 ${fx((horizon / H) * 100)}%, #1f3027 ${fx((horizon / H) * 100)}%, #0f1a14)`,
   });
