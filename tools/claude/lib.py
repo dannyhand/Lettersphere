@@ -255,11 +255,16 @@ async def frames(page, ms=0, during=None):
 
 def old_copy(ref):
     """The repo as it was at a branch, tag or commit, in a temporary folder: something to compare
-    with. The folder goes when the script ends.
+    with. The folder goes when the script ends. A branch that's behind the one of its name on
+    GitHub (main often is: it's merged there) is taken as it is there.
     """
+    git = ['git', '-C', str(REPO)]
+    behind = subprocess.run([*git, 'merge-base', '--is-ancestor', ref, f'origin/{ref}'], capture_output=True)
+    if behind.returncode == 0:
+        ref = f'origin/{ref}'
     folder = pathlib.Path(tempfile.mkdtemp(prefix='lettersphere-old-'))
     atexit.register(shutil.rmtree, folder, ignore_errors=True)
-    tar = subprocess.run(['git', '-C', str(REPO), 'archive', ref], check=True, capture_output=True).stdout
+    tar = subprocess.run([*git, 'archive', ref], check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         t.extractall(folder, filter='data')
     return folder

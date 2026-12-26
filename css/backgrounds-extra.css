@@ -435,7 +435,11 @@
   );
   opacity: 0.8;
 }
-/* ships crossing high up, then a long wait before they pass again */
+/* the planet, on a sheet of its own, so that the win can put light behind it */
+.bx-planet-by-night {
+  will-change: transform;
+}
+/* ships crossing under the ring, then a long wait before they pass again */
 .bx-ship {
   left: 0;
   width: 27vmin;
@@ -1176,24 +1180,163 @@
     opacity: 1;
   }
 }
-/* the tail: two frames taking turns */
-.bx-tail {
-  animation: bx-tail var(--d) step-end infinite;
+/* two pictures taking turns, for a tail or legs: a strip of both, seen through a window as wide as one */
+.bx-book {
+  overflow: hidden;
 }
-.bx-tail-b {
-  opacity: 0;
-  animation-delay: calc(var(--d) / -2);
+.bx-pages {
+  position: absolute;
+  animation: bx-pages var(--d) step-end infinite;
 }
-@keyframes bx-tail {
+@keyframes bx-pages {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-50%);
+  }
+}
+/* a kitten in its box: it looks out, ducks for a while, and looks out again */
+.bx-peep {
+  overflow: hidden;
+}
+.bx-duck {
+  animation: bx-duck var(--d) steps(8) var(--delay, 0s) infinite;
+}
+@keyframes bx-duck {
+  0%,
+  62% {
+    transform: translateY(0);
+  }
+  66%,
+  84% {
+    transform: translateY(100%);
+  }
+  88%,
+  100% {
+    transform: translateY(0);
+  }
+}
+/* the cat on the line: along it (and down to its middle and up again, inside), then a long wait */
+.bx-stroll {
+  will-change: transform;
+  transform: translate(0, 0);
+  animation: bx-stroll var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bx-stroll {
+  to {
+    transform: translateX(calc(var(--far) * 2.4));
+  }
+}
+.bx-dip {
+  animation: bx-dip var(--d) var(--delay, 0s) infinite;
+}
+@keyframes bx-dip {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  20.8% {
+    transform: translateY(var(--sag));
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  41.7%,
+  100% {
+    transform: translateY(0);
+  }
+}
+:root.reduce-motion #bg .bx-stroll {
+  transform: translateX(calc(var(--far) * 0.5));
+}
+:root.reduce-motion #bg .bx-dip {
+  transform: translateY(var(--sag));
+}
+/* what's between the walls */
+.bx-gap {
+  overflow: hidden;
+}
+/* washing in the wind */
+.bx-cloth {
+  transform-origin: 50% 0;
+  animation: bx-cloth var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.bx-cloth > svg {
+  display: block;
+}
+@keyframes bx-cloth {
+  from {
+    transform: skewX(-7deg);
+  }
+  to {
+    transform: skewX(6deg);
+  }
+}
+/* a red light on a mast, on and off */
+.bx-beacon {
+  background: #ff4a4a;
+  animation: bx-beacon var(--d) step-end infinite;
+}
+@keyframes bx-beacon {
   0% {
     opacity: 1;
   }
-  50% {
-    opacity: 0;
+  40% {
+    opacity: 0.15;
   }
 }
-:root.reduce-motion #bg .bx-tail-b {
+/* somebody's watching television */
+.bx-tv {
+  background: #7fb4e8;
+  animation: bx-tv 3.7s step-end infinite;
+}
+@keyframes bx-tv {
+  0% {
+    opacity: 0.85;
+  }
+  13% {
+    opacity: 0.55;
+  }
+  31% {
+    opacity: 0.95;
+  }
+  38% {
+    opacity: 0.6;
+  }
+  57% {
+    opacity: 0.8;
+  }
+  71% {
+    opacity: 0.45;
+  }
+  88% {
+    opacity: 0.9;
+  }
+}
+/* drips from the air conditioners */
+.bx-drip {
+  background: #9fc4ea;
   opacity: 0;
+  animation: bx-drip var(--d) ease-in var(--delay, 0s) infinite;
+}
+@keyframes bx-drip {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20%,
+  50% {
+    transform: translateY(0);
+    opacity: 0.8;
+  }
+  72% {
+    transform: translateY(var(--fall));
+    opacity: 0.8;
+  }
+  73%,
+  100% {
+    transform: translateY(var(--fall));
+    opacity: 0;
+  }
 }
 /* a sleeping cat's Zs drifting up */
 .bx-zed {
@@ -1212,11 +1355,27 @@
     opacity: 0.9;
   }
   100% {
-    transform: translate(2vmin, -7vmin) scale(1);
+    transform: translate(calc(var(--up) * -0.3), var(--up)) scale(1);
     opacity: 0;
   }
 }
-/* the win: a neon cat's head buzzes on, sparks fly, paw prints trot across */
+/* the win: lights come on in the windows and on the string across the alley (--p: a pixel) */
+.bx-home {
+  position: absolute;
+  width: calc(var(--p) * 3);
+  height: calc(var(--p) * 4);
+  background: #ffcf74;
+}
+.bx-home-pink {
+  background: #ff8fbe;
+}
+.bx-bulb {
+  width: var(--p);
+  height: calc(var(--p) * 2);
+  background: #fff;
+  box-shadow: 0 0 calc(var(--p) * 4) calc(var(--p) * 1.5) rgba(255, 190, 90, 0.8);
+}
+/* and a neon cat's head buzzes on, sparks fly, paw prints trot across */
 .bx-neonflash {
   inset: 0;
   background:
@@ -1267,7 +1426,7 @@
 }
 .bx-spark {
   opacity: 0;
-  animation: bx-spark 0.9s ease-out var(--t) both;
+  animation: bx-spark var(--d, 0.9s) ease-out var(--t) both;
 }
 @keyframes bx-spark {
   0% {

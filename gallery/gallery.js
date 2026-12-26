@@ -72,6 +72,7 @@ const READY = [
   'deep-sea',
   'circuit',
   'ringworld',
+  'alleycat',
 ];
 
 const main = document.getElementById('gallery');

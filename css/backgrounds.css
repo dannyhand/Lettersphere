@@ -575,7 +575,7 @@
   --veil: 15%; /* dark brown over gold: a little goes a long way */
 }
 :root[data-theme='alleycat'] {
-  --veil: 38%; /* enough for the empty squares to show against the buildings and cats */
+  --veil: 48%; /* enough for the empty squares to show against the buildings and cats */
 }
 :root[data-theme='fairground'] {
   --veil: 85%; /* pale squares over a pale, busy picture: quieten it well (the squares get an edge too, below) */

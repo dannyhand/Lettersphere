@@ -30,6 +30,7 @@ import {
   sprite,
   view,
   strip,
+  band,
   land,
   mix,
   starDust,
@@ -819,28 +820,28 @@ function pixels(rows, colors, p, x0 = 0, y0 = 0) {
   return out;
 }
 
-// Pixel cats. O outline (a darker shade of the fur), B fur, L light fur, P
-// pink (ears, nose), E eye, W the eye's shine. Eyes are also drawn in their
+// Pixel cats. O outline (a darker shade of the fur), B fur, S stripes, L light
+// fur, P pink (ears, nose), E eye, W the eye's shine. Eyes are also drawn in their
 // own layer so they can blink; the tail has two frames, so it swishes.
 const CAT_SIT = [
   '..O.......O.......',
   '.OPO.....OPO......',
   '.OPBO...OBPO......',
-  '.OBBBOOOBBBO......',
-  'OBBBBBBBBBBBO.....',
-  'OBBBBBBBBBBBO.....',
+  '.OBSBOOOBSBO......',
+  'OBBBSBSBSBBBO.....',
+  'OBBBBBSBBBBBO.....',
   'OBWEBBBBBWEBO.....',
-  'OBEEBBBBBEEBO.....',
+  'OSEEBBBBBEESO.....',
   'OBBBLLPLLBBBO.....',
   '.OBBLLLLLBBO......',
   '..OBBLLLBBBOO.....',
-  '..OBLLLBBBBBBO....',
-  '.OBBLLLBBBBBBBO...',
-  '.OBBLLLBBBBBBBO...',
-  '.OBBLLLBBBBBBBBO..',
+  '..OBLLLBBBBSBO....',
+  '.OBBLLLBBBBBSBO...',
+  '.OBBLLLBBBSBBBO...',
+  '.OBBLLLBBBBSSBBO..',
   '.OBBLLBBBBBBBBBO..',
-  '.OBLOLBBBBBBBBBO..',
-  '.OLLOLLOBBBBBBBO..',
+  '.OBLOLBBBSBBBBBO..',
+  '.OLLOLLOBBSBBBBO..',
   '..OOOOOOOOOOOOO...',
 ];
 const CAT_TAILS = [
@@ -867,10 +868,10 @@ const CAT_LOAF = [
   '..O.......O.........',
   '.OPO.....OPO........',
   '.OPBO...OBPO........',
-  '.OBBBOOOBBBOOOOOO...',
-  'OBBBBBBBBBBBBBBBBOO.',
-  'OBWEBBBBBWEBBBBBBBBO',
-  'OBEEBBBBBEEBBBBBBBBO',
+  '.OBSBOOOBSBOOOOOO...',
+  'OBBBSBSBSBBBSBBSBOO.',
+  'OBWEBBSBBWEBSBBSBBSO',
+  'OBEEBBBBBEEBBSBBSBSO',
   'OBBBLLPLLBBBBBBBBBBO',
   '.OBBLLLLLBBBBBBBBBBO',
   '..OLLOLLOBBBBBBBBBBO',
@@ -891,13 +892,53 @@ const CAT_SLEEP = [
   '....OOOOOOOOOOOBBO..',
   '..............OOO...',
 ];
+// one walking: its body, and two frames of legs
+const CAT_WALK = [
+  '.OO...............O..O..',
+  'OBBO..............OPOPO.',
+  'OBO...............OBSBO.',
+  'OSO..............OBBBWEO',
+  'OBO..............OBBBEEP',
+  'OSBOOOOOOOOOOOOOOBBBLLLO',
+  '.OBBBBSBBSBBSBBSBBBLLLO.',
+  '..OBBBSBBSBBSBBSBBBLOO..',
+  '...OBBBBBBBBBBBBBBBBO...',
+  '...OBBBBLLLLLLLBBBBBO...',
+];
+const CAT_LEGS = [
+  [
+    '..OBBOOBBOOOOOBBOOBBO...',
+    '.OBBO..OBO...OBO..OBBO..',
+    '.OLO...OLO...OLO...OLLO.',
+    '.OOO...OOO...OOO...OOOO.',
+  ],
+  [
+    '...OBBBBOOOOOOOOBBBO....',
+    '....OBBO.......OBBO.....',
+    '....OLLO.......OLLO.....',
+    '....OOOO.......OOOO.....',
+  ],
+];
+// a kitten's head, looking out of a box
+const KITTEN = [
+  '..O.....O..',
+  '.OPO...OPO.',
+  '.OBBOOOBBO.',
+  'OBBSBSBSBBO',
+  'OBWEBBBWEBO',
+  'OBEEBBBEEBO',
+  'OBBLLPLLBBO',
+  '.OBLLLLLBO.',
+];
 const CAT_COATS = [
-  { O: '#8a4416', B: '#e5893a', L: '#f8e8d2', W: '#d8ff9a' }, // ginger
-  { O: '#4b505c', B: '#959baa', L: '#e0e4ea', W: '#ffe07a' }, // grey
-  { O: '#5e5e78', B: '#26262f', L: '#3a3a48', W: '#c6ff5a' }, // black
-  { O: '#7d7a72', B: '#ece8df', L: '#ffffff', W: '#9fe8ff' }, // white
-  { O: '#5e5e78', B: '#23232c', L: '#f0eee8', W: '#9fe8ff' }, // tuxedo
-  { O: '#5a3a22', B: '#a87b52', L: '#e8d5bd', W: '#ffd84a' }, // brown tabby
+  { O: '#8a4416', B: '#e5893a', S: '#c56a26', L: '#f8e8d2', W: '#d8ff9a' }, // ginger
+  { O: '#4b505c', B: '#959baa', S: '#767c8c', L: '#e0e4ea', W: '#ffe07a' }, // grey
+  { O: '#5e5e78', B: '#26262f', S: '#26262f', L: '#3a3a48', W: '#c6ff5a' }, // black
+  { O: '#7d7a72', B: '#ece8df', S: '#ece8df', L: '#ffffff', W: '#9fe8ff' }, // white
+  { O: '#5e5e78', B: '#23232c', S: '#23232c', L: '#f0eee8', W: '#9fe8ff' }, // tuxedo
+  { O: '#5a3a22', B: '#a87b52', S: '#80583a', L: '#e8d5bd', W: '#ffd84a' }, // brown tabby
+  { O: '#6b5140', B: '#e6d3b3', S: '#c9ae8a', L: '#fff6e4', W: '#9fe8ff' }, // cream
+  { O: '#36465f', B: '#6c83a6', S: '#54698a', L: '#c9d7ea', W: '#ffd84a' }, // smoky blue
 ];
 // the win: a neon cat's head that flickers on, and paw prints
 const NEON_CAT = [
@@ -1403,248 +1444,7 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // A derelict city at night in pixel art: rain, towers with a few lit
-  // windows, buzzing neon signs, cables strung across, and stray cats sitting
-  // about on ledges and air conditioners, blinking and swishing their tails.
-  alleycat(r) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const M = Math.min(W, H);
-    const p = Math.max(3, Math.round(M / 100)); // one art pixel
-    const GW = Math.ceil(W / p);
-    const GH = Math.ceil(H / p);
-    // a rectangle in art pixels (each p screen pixels), colour c, opacity o
-    const rect = (x, y, w, hh, c, o = 1) =>
-      `<rect x="${x * p}" y="${y * p}" width="${w * p}" height="${hh * p}" style="fill:${c}${o < 1 ? `;fill-opacity:${o}` : ''}"/>`;
-    const perches = [];
-    let h = el('bg-glow', { background: 'linear-gradient(#07080d, #141027 55%, #2a1534 80%, #0b0c12)' });
-    let far = '';
-    let mid = '';
-    // far towers: tall, dim, a few warm or teal windows
-    for (let x = -2; x < GW;) {
-      const w = 6 + Math.floor(r() * 9);
-      const top = Math.floor(GH * between(r, 0.18, 0.5));
-      far += rect(x, top, w, GH - top, '#121624');
-      if (r() < 0.4) far += rect(x + Math.floor(w / 2), top - 4, 1, 4, '#121624'); // an antenna
-      for (let wy = top + 2; wy < GH - 2; wy += 3)
-        for (let wx = x + 1; wx < x + w - 1; wx += 2) {
-          if (r() < 0.05) far += rect(wx, wy, 1, 1, r() < 0.7 ? '#e8b85a' : '#4fd6c8', 0.5);
-        }
-      x += w + (r() < 0.3 ? 1 : 0);
-    }
-    // nearer blocks: lower, darker, ledges along the top, bigger windows; cats sit on the roofs
-    for (let x = -3; x < GW;) {
-      const w = 10 + Math.floor(r() * 12);
-      const top = Math.floor(GH * between(r, 0.48, 0.72));
-      // the block, a lit parapet along its roof, and a water tank or vent on some
-      mid +=
-        rect(x, top, w, GH - top, '#181d2b') +
-        rect(x - 1, top, w + 2, 1, '#3a4258') +
-        rect(x - 1, top + 1, w + 2, 1, '#0c0f17');
-      if (r() < 0.5) {
-        const tx = x + 2 + Math.floor(r() * (w - 7));
-        mid +=
-          rect(tx, top - 5, 4, 4, '#222838') +
-          rect(tx, top - 5, 4, 1, '#30384c') +
-          rect(tx, top - 1, 1, 1, '#222838') +
-          rect(tx + 3, top - 1, 1, 1, '#222838');
-      }
-      for (let wy = top + 4; wy < GH - 4; wy += 5)
-        for (let wx = x + 2; wx < x + w - 3; wx += 4) {
-          const lit = r() < 0.08;
-          mid += rect(wx, wy, 2, 3, lit ? (r() < 0.6 ? '#f0c060' : '#ff6fac') : '#0f121b', lit ? 0.6 : 1);
-        }
-      if (x > 2 && x + w < GW - 2 && w > 20)
-        perches.push({ x: (x + 1 + r() * (w - 20)) * p, y: top * p, w: 18 * p });
-      x += w;
-    }
-    // the near walls at both sides: ledges, air conditioners, pipes, a neon sign each
-    const wallW = Math.max(14, Math.floor(GW * 0.17));
-    let near = '';
-    const signs = [];
-    for (const side of [0, 1]) {
-      const x0 = side ? GW - wallW : 0;
-      near += rect(x0, 0, wallW, GH, '#090b11');
-      const edge = side ? x0 : x0 + wallW - 1;
-      near += rect(edge, 0, 1, GH, '#1c2130');
-      // a drainpipe
-      const px = x0 + (side ? wallW - 4 : 3);
-      near += rect(px, 0, 1, GH, '#1a1f2c');
-      for (let y = Math.floor(GH * 0.12); y < GH - 8; y += Math.floor(GH * between(r, 0.14, 0.2))) {
-        // a ledge sticking out towards the street
-        const lx = side ? x0 - 6 : x0;
-        near +=
-          rect(lx, y, wallW + 6, 1, '#465069') +
-          rect(lx, y + 1, wallW + 6, 1, '#2a3144') +
-          rect(lx, y + 2, wallW + 6, 1, '#05060a');
-        // a cat here sits at the ledge's outer end, facing the street
-        perches.push(
-          side
-            ? { x: (x0 - 6) * p, y: y * p, w: 18 * p, flip: false }
-            : { x: (x0 + wallW + 6 - 18) * p, y: y * p, w: 18 * p, flip: true }
-        );
-        // an air conditioner hanging under it
-        if (r() < 0.6) {
-          const ax = side ? x0 - 12 : x0 + wallW;
-          const ay = y + 6;
-          near +=
-            rect(ax, ay, 12, 7, '#3a4152') +
-            rect(ax, ay, 12, 1, '#5a6378') +
-            rect(side ? ax + 11 : ax, ay, 1, 7, '#2a3040');
-          for (let g = 2; g < 11; g += 2) near += rect(ax + g, ay + 2, 1, 4, '#23283a');
-          near += rect(ax + (side ? 10 : 1), ay + 7, 1, 2, '#1c202c'); // its drip pipe
-          perches.push({ x: (ax - (side ? 3 : 0)) * p, y: ay * p, w: 15 * p, flip: !side });
-        }
-      }
-      // the sign: a tall box of glyph-like bars (no real letters)
-      const sy = Math.floor(GH * between(r, 0.22, 0.36));
-      const sx = side ? x0 - 6 : x0 + wallW + 1;
-      signs.push({ x: sx, y: sy, c: side ? '#3fe0d0' : '#ff4f9a' });
-    }
-    // cables strung across the street, sagging
-    let cables = '';
-    for (let i = 0; i < 4; i++) {
-      const y1 = H * between(r, 0.08, 0.45);
-      const y2 = y1 + between(r, -H * 0.08, H * 0.08);
-      const sag = between(r, H * 0.04, H * 0.1);
-      cables += `M0 ${fx(y1)}Q${fx(W / 2)} ${fx((y1 + y2) / 2 + sag * 2)} ${fx(W)} ${fx(y2)}`;
-    }
-    // puddles on the street catch the neon
-    let street = rect(0, GH - 6, GW, 6, '#0b0d13');
-    for (let i = 0; i < 9; i++) {
-      street += rect(
-        Math.floor(r() * GW),
-        GH - 5 + Math.floor(r() * 4),
-        3 + Math.floor(r() * 10),
-        1,
-        i % 2 ? '#ff4f9a' : '#3fe0d0',
-        0.35
-      );
-    }
-    h += screen(`<g style="shape-rendering:crispEdges">${far}${mid}</g>`);
-    h += el(
-      'bg-pan',
-      { '--px': '0px', '--py': '160px', '--d': '1.1s' },
-      rainTile(r, 'bxAlleyRainA', 80, 160, 6, 0.12, 22)
-    );
-    h += screen(
-      `<g style="shape-rendering:crispEdges">${near}${street}</g><path d="${cables}" style="fill:none;stroke:#04050a;stroke-width:${fx(p * 0.6)}"/>`
-    );
-    // the signs: glow behind, then the sign, buzzing now and then
-    for (const s of signs) {
-      let glyphs =
-        rect(0, 0, 5, 16, '#0b0d13') +
-        rect(0, 0, 5, 1, s.c) +
-        rect(0, 15, 5, 1, s.c) +
-        rect(0, 0, 1, 16, s.c) +
-        rect(4, 0, 1, 16, s.c);
-      for (let y = 2; y < 14; y += 3) {
-        const shape = Math.floor(r() * 4);
-        glyphs +=
-          shape === 0
-            ? rect(2, y, 1, 2, s.c)
-            : shape === 1
-              ? rect(1.5, y, 2, 1, s.c) + rect(2, y + 1, 1, 1, s.c)
-              : shape === 2
-                ? rect(1.5, y, 2, 2, s.c)
-                : rect(1.5, y + 1, 2, 1, s.c);
-      }
-      h += el('bx-neonglow', {
-        left: `${(s.x - 4) * p}px`,
-        top: `${(s.y - 4) * p}px`,
-        width: `${13 * p}px`,
-        height: `${24 * p}px`,
-        background: `radial-gradient(closest-side, color-mix(in srgb, ${s.c} 35%, transparent), transparent)`,
-      });
-      h += el(
-        'bx-neon',
-        {
-          left: `${s.x * p}px`,
-          top: `${s.y * p}px`,
-          width: `${5 * p}px`,
-          height: `${16 * p}px`,
-          '--d': `${fx(between(r, 5, 9))}s`,
-          '--delay': `${fx(-r() * 5)}s`,
-        },
-        `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${glyphs}</svg>`
-      );
-    }
-    h += el(
-      'bg-pan',
-      { '--px': '0px', '--py': '220px', '--d': '0.55s' },
-      rainTile(r, 'bxAlleyRainB', 110, 220, 5, 0.2, 40)
-    );
-    // the cats: sitting (blinking, tail swishing), loafing (blinking) or asleep
-    const chosen = [];
-    // (not on top of the signs)
-    const pool = perches.filter(
-      (q) =>
-        q.y > 20 * p + H * 0.03 && // room for a sitting cat's ears
-        q.y < H * 0.97 &&
-        !signs.some((s) => Math.abs(q.y / p - (s.y + 8)) < 16 && Math.abs(q.x / p - s.x) < 20)
-    );
-    while (chosen.length < 6 && pool.length) {
-      const q = pool.splice(Math.floor(r() * pool.length), 1)[0];
-      if (chosen.some((c) => Math.abs(c.x - q.x) < 22 * p && Math.abs(c.y - q.y) < 22 * p)) continue;
-      chosen.push(q);
-    }
-    const sleepers = [];
-    // pixel art (rows of colour letters) as a crisp SVG
-    const px = (rows, colors, y0 = 0) =>
-      `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colors, p, 0, y0)}</svg>`;
-    chosen.forEach((q, k) => {
-      const coat = CAT_COATS[k % CAT_COATS.length];
-      const pose = ['sit', 'loaf', 'sit', 'sleep', 'sit', 'loaf'][k % 6];
-      const art = pose === 'sit' ? CAT_SIT : pose === 'loaf' ? CAT_LOAF : CAT_SLEEP;
-      const cw = 20 * p;
-      const ch = art.length * p;
-      const flip = q.flip ?? r() < 0.5;
-      const left = q.x - (flip ? cw - q.w : 0); // keep the body over the perch either way
-      const colors = { ...coat, P: '#f29bb0', E: '#1a2412' };
-      // with the eyes shut: the top row of each eye is fur, the bottom row a lid
-      const shut = art.map((row) => (row.includes('W') ? row.replace(/[WE]/g, 'B') : row.replace(/E/g, 'O')));
-      let inner = px(shut, colors);
-      if (pose !== 'sleep') {
-        inner += el(
-          'bx-blink',
-          { '--d': `${fx(between(r, 4, 8))}s`, '--delay': `${fx(-r() * 6)}s` },
-          px(
-            art.map((row) => row.replace(/[^WE]/g, '.')),
-            colors
-          )
-        );
-      } else sleepers.push([left + (flip ? cw - 4 * p : 4 * p), q.y - ch]);
-      if (pose === 'sit') {
-        const d = fx(between(r, 1.6, 2.6));
-        CAT_TAILS.forEach((t, f) => {
-          inner += el(`bx-tail${f ? ' bx-tail-b' : ''}`, { '--d': `${d}s` }, px(t, coat, 12 * p));
-        });
-      }
-      h += el(
-        `bx-cat${flip ? ' bx-flip' : ''}`,
-        { left: `${fx(left)}px`, top: `${fx(q.y - ch)}px`, width: `${cw}px`, height: `${ch}px` },
-        inner
-      );
-    });
-    // Zs drifting up from the sleepers
-    for (const [x, y] of sleepers) {
-      for (let k = 0; k < 2; k++) {
-        h += el(
-          'bx-zed',
-          {
-            left: `${fx(x)}px`,
-            top: `${fx(y)}px`,
-            width: `${3 * p}px`,
-            height: `${5 * p}px`,
-            '--d': '4s',
-            '--delay': `${-k * 2}s`,
-          },
-          px(ZED, { X: '#cfd6ff' })
-        );
-      }
-    }
-    return h;
-  },
+  alleycat,
 };
 
 // ---------------- Aurora ----------------
@@ -2823,11 +2623,17 @@ function ringworld(r) {
   sky +=
     `<g style="fill:none;stroke:#2fd6e0;stroke-width:1.2"><path d="${read}" style="stroke-opacity:.6"/><path d="${faint}" style="stroke-opacity:.34"/><path d="${bars}" style="stroke-width:${fx(M * 0.0085)};stroke-opacity:.5"/></g><path d="M${fx(W / 2)} ${fx(M * 0.072)}l${fx(M * 0.011)} ${fx(M * 0.018)}h${fx(-M * 0.022)}Z" style="fill:#ff9a3c;fill-opacity:.8"/>` +
     brackets(false);
-  // (the ring lights up in `bx-behind` in the win, behind the planet. Everything
-  // so far stands still, and so does the planet: they're drawn once, together)
+  // (the ring lights up in `bx-behind` in the win, behind the planet. The planet
+  // is kept apart from what's behind it all the time, or both would have to be
+  // painted again as the win starts and ends)
   h += screen(sky) + el('bg-full bx-behind', {});
   // the planet, and the sun coming up over it with its glare
-  h += strip(dawnPlanet(r, planet, W, H, M, sun) + brackets(true), horizon - H * 0.26);
+  h += band(
+    'bx-planet-by-night',
+    {},
+    dawnPlanet(r, planet, W, H, M, sun) + brackets(true),
+    horizon - H * 0.26
+  );
   const place = { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` };
   h +=
     el('bg-pulse bx-sun', { ...place, '--o': 0.95, '--d': '9s', '--rs': 0.9 }) +
@@ -2949,6 +2755,878 @@ function ringworldWin(r, W, H) {
   }
   return [behind, h];
 }
+
+// ---------------- Alleycat ----------------
+// It's pixel art: painted on a grid of big square pixels, or written as rows of
+// characters, a colour for each (`pixels` draws those by themselves).
+
+/**
+ * A picture made of big square pixels, `w` x `h` of them:
+ *   fill(x, y, across, down, colour, strength)  paints a block; strength: how much it covers what's there (0 to 1)
+ *   art(rows, colours, x, y, flip)              paints pixel art; flip: the other way round
+ *   at(x, y)                                    the colour that's there
+ *   paths(p)                                    all of it, p px to a pixel: one SVG path for each colour
+ */
+function pixelGrid(w, h) {
+  const cells = new Array(w * h).fill('');
+  /** Paint a block. */
+  const fill = (x, y, across, down, colour, strength = 1) => {
+    for (let j = Math.max(y, 0); j < Math.min(y + down, h); j++)
+      for (let i = Math.max(x, 0); i < Math.min(x + across, w); i++) {
+        const k = j * w + i;
+        cells[k] = strength < 1 ? mix(cells[k] || colour, colour, strength) : colour;
+      }
+  };
+  /** Paint a small picture, its top left corner at (x, y). */
+  const art = (rows, colours, x, y, flip = false) =>
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        const c = colours[row[i]];
+        if (c) fill(flip ? x + row.length - 1 - i : x + i, y + j, 1, 1, c);
+      }
+    });
+  /** The whole of it as SVG. */
+  const paths = (p) => {
+    const drawn = new Map(); // colour -> its blocks, as path commands
+    const done = new Uint8Array(w * h);
+    for (let k = 0; k < w * h; k++) {
+      const c = cells[k];
+      if (!c || done[k]) continue;
+      const [x, y] = [k % w, Math.floor(k / w)];
+      // as far across as it goes in one colour, then as far down as all of that does
+      let across = 1;
+      while (x + across < w && cells[k + across] === c && !done[k + across]) across++;
+      let down = 1;
+      while (y + down < h) {
+        const row = k + down * w;
+        let same = 0;
+        while (same < across && cells[row + same] === c && !done[row + same]) same++;
+        if (same < across) break;
+        down++;
+      }
+      for (let j = 0; j < down; j++) done.fill(1, k + j * w, k + j * w + across);
+      drawn.set(c, `${drawn.get(c) ?? ''}M${x * p} ${y * p}h${across * p}v${down * p}h${-across * p}z`);
+    }
+    return [...drawn].map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`).join('');
+  };
+  return { w, h, fill, art, at: (x, y) => cells[y * w + x], paths };
+}
+
+/** Pixel art by itself, filling the element it's in: p px to a pixel, starting y0 px down. */
+const pixelArt = (rows, colours, p, y0 = 0) =>
+  `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colours, p, 0, y0)}</svg>`;
+
+/** The night sky down to row `bottom`, lighter towards the city, its colours running into each other in dots; a moon, q pixels from its middle to its edge, at `moon` [x, y]. */
+function paintNight(r, { w, fill }, bottom, [mx, my], q) {
+  const colours = ['#070812', '#0b0c1b', '#110f26', '#1a1433', '#271a41', '#39224c', '#4d2b55'];
+  /** Of every 4 x 4 dots, which take the next colour first. */
+  const order = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+  for (let y = 0; y < bottom; y++) {
+    const t = (y / bottom) * (colours.length - 1);
+    const k = Math.min(Math.floor(t), colours.length - 2);
+    fill(0, y, w, 1, colours[k]);
+    const dots = ((t - k - 0.6) / 0.4) * 16;
+    if (dots > 0)
+      for (let x = 0; x < w; x++) if (order[y % 4][x % 4] < dots) fill(x, y, 1, 1, colours[k + 1]);
+  }
+  /** A round patch, `s` from its middle to its edge. */
+  const disc = (x, y, s, c, strength) => {
+    for (let j = -s; j <= s; j++) {
+      const half = Math.round(Math.sqrt((s + 0.4) ** 2 - j * j));
+      fill(x - half, y + j, half * 2 + 1, 1, c, strength);
+    }
+  };
+  disc(mx, my, Math.round(q * 2.4), '#8f86c8', 0.07);
+  disc(mx, my, Math.round(q * 1.6), '#8f86c8', 0.1);
+  disc(mx, my, q, '#d9dcf0');
+  disc(mx - Math.round(q * 0.25), my - Math.round(q * 0.25), Math.round(q * 0.72), '#eceefb');
+  for (const [x, y, s] of [
+    [-0.35, -0.25, 0.2],
+    [0.3, 0.3, 0.26],
+    [0.35, -0.4, 0.13],
+    [-0.3, 0.45, 0.13],
+  ])
+    disc(mx + Math.round(x * q), my + Math.round(y * q), Math.max(1, Math.round(s * q)), '#b3b7d6');
+  // clouds: rows of different lengths, their tops lit by the moon
+  for (let i = 0; i < Math.round(w / 22); i++) {
+    const long = Math.round(between(r, 14, 34));
+    const x = i ? Math.round(between(r, -10, w - 10)) : mx - Math.round(long * 0.35);
+    const y = i ? Math.round(between(r, 0.04, 0.5) * bottom) : my + Math.round(q * 0.5);
+    [0.42, 0.86, 1, 0.7].forEach((part, j) => {
+      const n = Math.round(long * part);
+      fill(x + Math.round((long - n) * between(r, 0.2, 0.8)), y + j, n, 1, j ? '#3b2f63' : '#6d619c', 0.72);
+    });
+  }
+}
+
+/** Towers far off, from row `high` to `low` at their tops, down to `bottom`, in one colour with a few small lights. Gives where their masts end, [[x, y]...]. */
+function paintTowers(r, { w, fill }, high, low, bottom, colour, light, lit) {
+  const masts = [];
+  for (let x = -3; x < w;) {
+    const n = 5 + Math.floor(r() * 9);
+    const top = Math.round(between(r, high, low));
+    fill(x, top, n, bottom - top, colour);
+    fill(x, top, n, 1, mix(colour, '#8f86c8', 0.14));
+    const kind = r();
+    if (kind < 0.3) fill(x + 2, top - 3, n - 4, 3, colour); // (a smaller storey on top)
+    if (kind > 0.72) {
+      fill(x + (n >> 1), top - 6, 1, 6, colour);
+      masts.push([x + (n >> 1), top - 7]);
+    }
+    for (let y = top + 2; y < bottom; y += 3)
+      for (let i = x + 1; i < x + n - 1; i += 2)
+        if (r() < lit) fill(i, y, 1, 1, r() < 0.8 ? light : '#4fd6c8', 0.6);
+    x += n + (r() < 0.3 ? 1 : 0);
+  }
+  return masts;
+}
+
+/** Things that stand on roofs: [rows, colours]. */
+const ROOF_THINGS = [
+  // a tank of water
+  [
+    [
+      '.....X.....',
+      '...XXXXX...',
+      '.XXXXXXXXX.',
+      'XXXXXXXXXXX',
+      '.LBDBBDBBD.',
+      '.LBDBBDBBD.',
+      '.GGGGGGGGG.',
+      '.LBDBBDBBD.',
+      '.LBDBBDBBD.',
+      '.GGGGGGGGG.',
+      '.LBDBBDBBD.',
+      '..X..X..X..',
+      '..X.XXX.X..',
+      '..XX.X.XX..',
+      '..X..X..X..',
+    ],
+    { X: '#262338', L: '#5e4540', B: '#483430', D: '#33252a', G: '#5f5c6b' },
+  ],
+  // the hut over the stairs, with a lamp by its door
+  [
+    [
+      '.XXXXXXXXXXXX',
+      'XXXXXXXXXXXXX',
+      '.BBBBBBBBBBB.',
+      '.BBBDDDDDBYB.',
+      '.BBBDGGGDBBB.',
+      '.BBBDGGGDBBB.',
+      '.BBBDDDDDBBB.',
+      '.BBBDDDWDBBB.',
+      '.BBBDDDDDBBB.',
+      '.BBBDDDDDBBB.',
+    ],
+    { X: '#39415a', B: '#262c40', D: '#171b29', G: '#5a4a3a', Y: '#ffd27a', W: '#8a93a8' },
+  ],
+  // a chimney with two pots
+  [
+    ['.T...T.', '.T...T.', '.TT.TT.', 'XXXXXXX', '.BBCBB.', '.CBBBC.', '.BBCBB.', '.CBBBC.'],
+    { T: '#6d4438', X: '#39415a', B: '#3d2b33', C: '#2c2029' },
+  ],
+  // an aerial
+  [
+    ['X.X.X.X', 'XXXXXXX', 'X.X.X.X', '...X...', '...X...', '...X...', '...X...', '..XXX..'],
+    { X: '#39415a' },
+  ],
+  // a vent turning in the wind
+  [['.XXX.', 'XGXGX', 'XGXGX', '.XXX.', '..D..', '.DDD.'], { X: '#7a849a', G: '#4a5368', D: '#39415a' }],
+];
+
+/** Blocks of flats from x0 to x1, their roofs between rows `high` and `low`, down to `bottom`. Gives { roofs: [[x, y, width]...], windows: the dark ones, [[x, y]...] }. */
+function paintFlats(r, { fill, art }, x0, x1, high, low, bottom) {
+  const [roofs, windows] = [[], []];
+  let last = -1;
+  for (let x = x0; x < x1;) {
+    const n = Math.min(16 + 4 * Math.floor(r() * 4), Math.max(16, x1 - x));
+    let top = Math.round(between(r, high, low));
+    if (Math.abs(top - last) < 5) top += top > (high + low) / 2 ? -7 : 7;
+    last = top;
+    const wall = pick(r, ['#171b2b', '#1a1d30', '#15192a']);
+    const thing = r() < 0.8 ? pick(r, ROOF_THINGS) : null;
+    if (thing)
+      art(...thing, x + 2 + Math.floor(r() * Math.max(1, n - thing[0][0].length - 3)), top - thing[0].length);
+    fill(x, top, n, bottom - top, wall);
+    fill(x, top, 1, bottom - top, mix(wall, '#6a74a0', 0.16));
+    fill(x + n - 1, top, 1, bottom - top, '#0c0e18');
+    fill(x - 1, top, n + 2, 1, '#4a5370');
+    fill(x - 1, top + 1, n + 2, 1, '#2b3146');
+    fill(x, top + 2, n, 1, '#0c0e18');
+    for (let y = top + 5; y < bottom - 6; y += 7)
+      for (let i = x + 2; i < x + n - 3; i += 4 + (n % 8 ? 0 : 1)) {
+        const kind = r();
+        fill(i, y + 4, 3, 1, mix(wall, '#6a74a0', 0.3)); // (its sill)
+        if (kind < 0.12) {
+          // someone's in: light, and a curtain or a blind
+          const c = r() < 0.75 ? '#e9b45a' : '#ff7fb2';
+          fill(i, y, 3, 4, c, 0.85);
+          if (r() < 0.5) fill(i, y, 1, 4, mix(c, '#5a2f2a', 0.45));
+          else fill(i, y, 3, 1 + Math.floor(r() * 2), mix(c, '#5a2f2a', 0.4));
+        } else {
+          fill(i, y, 3, 4, '#0c0f1a');
+          fill(i, y, 1, 2, '#1f2740');
+          windows.push([i, y]);
+        }
+      }
+    if (n > 18 && x > x0 && !(thing && thing[0][0].length > 9)) roofs.push([x, top, n]);
+    x += n;
+  }
+  return { roofs, windows };
+}
+
+/** A brick wall in a block of the grid; `right`: its corner is on its left-hand side. */
+function paintBricks(r, { fill }, x, y, across, down, right) {
+  fill(x, y, across, down, '#0c0d16');
+  for (let j = 0; j < down; j += 3)
+    for (let i = (j / 3) % 2 ? -3 : 0; i < across; i += 6) {
+      const c = pick(r, ['#171a28', '#171a28', '#1a1d2d', '#141623', '#20233a']);
+      const [a, b] = [Math.max(i, 0), Math.min(i + 5, across)];
+      if (b > a) fill(x + a, y + j, b - a, Math.min(2, down - j), c);
+    }
+  // the corner: longer and shorter stones
+  for (let j = 0; j < down; j += 6) {
+    const long = (j / 6) % 2 ? 3 : 5;
+    fill(right ? x : x + across - long, y + j, long, Math.min(5, down - j), '#272b3f');
+    fill(right ? x : x + across - 1, y + j, 1, Math.min(5, down - j), '#3a4058');
+  }
+}
+
+/** A window in the brick wall, 9 x 13 with its sill, its top left corner at (x, y). kind: 'dark', 'lit', 'cat' (one looking out) or 'plant'. */
+function paintWindow({ fill, art }, x, y, kind) {
+  fill(x, y, 9, 12, '#2f354b');
+  fill(x - 1, y + 12, 11, 1, '#4a5370');
+  const light = kind === 'dark' ? '#10131f' : '#e9b45a';
+  fill(x + 1, y + 1, 7, 10, light);
+  if (kind === 'dark') {
+    for (let k = 0; k < 4; k++) fill(x + 5 - k, y + 2 + k, 2, 1, '#1f2a44');
+  } else {
+    fill(x + 1, y + 1, 7, 2, '#f6d07e');
+    // curtains, drawn back
+    fill(x + 1, y + 1, 1, 10, '#a34a4a');
+    fill(x + 7, y + 1, 1, 10, '#a34a4a');
+    fill(x + 2, y + 1, 1, 3, '#a34a4a');
+    fill(x + 6, y + 1, 1, 3, '#a34a4a');
+    if (kind === 'cat') art(['X.X', 'XXX', 'XXX', '.XX', 'XXX', 'XXX'], { X: '#2a1a22' }, x + 3, y + 5);
+    if (kind === 'plant')
+      art(['X.X', '.X.', 'XXX', '.X.', 'TTT'], { X: '#3f7a45', T: '#a0522d' }, x + 3, y + 6);
+  }
+  fill(x + 4, y + 1, 1, 10, '#2f354b', kind === 'dark' ? 1 : 0.4);
+  fill(x + 1, y + 6, 7, 1, '#2f354b', kind === 'dark' ? 1 : 0.4);
+}
+
+/** A landing of a fire escape from x to x + across at row y: its floor, a railing, and a ladder at `ladder` down to row `next`. */
+function paintLanding({ fill }, x, y, across, ladder, next) {
+  if (next) {
+    for (let j = y + 3; j < next; j += 3) fill(ladder, j, 5, 1, '#39425c');
+    fill(ladder, y + 2, 1, next - y - 2, '#4a5574');
+    fill(ladder + 4, y + 2, 1, next - y - 2, '#2b3248');
+  }
+  for (let i = x; i < x + across; i += 3) fill(i, y - 9, 1, 9, '#2b3248');
+  fill(x, y - 10, across, 1, '#4a5574');
+  fill(x + across - 1, y - 10, 1, 10, '#4a5574');
+  fill(x, y - 10, 1, 10, '#4a5574');
+  fill(x, y, across, 1, '#6a7698');
+  for (let i = x; i < x + across; i += 2) fill(i, y + 1, 1, 1, '#39425c');
+  for (let i = x + 1; i < x + across; i += 2) fill(i, y + 1, 1, 1, '#0a0b13');
+  fill(x, y + 2, across, 1, '#06070c');
+}
+
+/** An air conditioner on the wall, 12 x 9, its top left corner at (x, y). */
+function paintCooler({ fill }, x, y) {
+  fill(x, y, 12, 8, '#4a5268');
+  fill(x, y, 12, 1, '#76809a');
+  fill(x, y + 7, 12, 1, '#2b3146');
+  fill(x + 1, y + 2, 6, 5, '#1f2434');
+  fill(x + 3, y + 3, 2, 3, '#39415a');
+  fill(x + 2, y + 4, 4, 1, '#39415a');
+  for (let k = 2; k < 7; k += 2) fill(x + 8, y + k, 3, 1, '#2b3146');
+  fill(x + 2, y + 8, 1, 2, '#2b3146');
+  fill(x + 9, y + 8, 1, 2, '#2b3146');
+}
+
+// What's left in the alley: a big bin, two small ones, a box, and washing.
+const BIG_BIN = [
+  '.LLLLLLLLLLLLLLLLLLLLLLL.',
+  'GGGGGGGGGGGGGGGGGGGGGGGGG',
+  'DDDDDDDDDDDDDDDDDDDDDDDDD',
+  '.LBBBBBBBBBBBBBBBBBBBBBD.',
+  '.LBDBBBDBBBDBBBDBBBDBBBD.',
+  'GLBDBBBDBBBDBBBDBBBDBBBDG',
+  'GLBDBBBDBBBDBBBDBBBDBBBDG',
+  '.LBDBBBDBBBDBBBDBBBDBBBD.',
+  '.LBDBBBDBBBDBBBDBBBDBBBD.',
+  '.LBBBBBBBBBBBBBBBBBBBBBD.',
+  '.DDDDDDDDDDDDDDDDDDDDDDD.',
+  '...KK...............KK...',
+];
+const BIG_BIN_COLOURS = { G: '#527a72', L: '#3a625b', B: '#2a4a46', D: '#1a302e', K: '#06070c' };
+const BIN = [
+  '...GGG...',
+  '.GGGGGGG.',
+  'LGGGGGGGD',
+  '.DDDDDDD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.DDDDDDD.',
+];
+const BIN_COLOURS = { G: '#7a849a', L: '#5f6980', B: '#485066', D: '#2b3146' };
+const BOX = [
+  'KKKKKKKKKKKKKKKKK',
+  'KTTTTTTTTTTTTTTTK',
+  '.KBBBBBBTTBBBBBK.',
+  '.KBBBBBBTTBBBBBK.',
+  '.KBBBBBBBBBBBBBK.',
+  '.KBBBBBBBBBBDDBK.',
+  '.KBBBBBBBBBBBBBK.',
+  '.KKKKKKKKKKKKKKK.',
+];
+const BOX_COLOURS = { K: '#4a3020', T: '#c08a52', B: '#96663a', D: '#6a4426' };
+/** Washing on a line: [rows, colours]. */
+const WASHING = [
+  [
+    ['.XX...XX.', 'XXXXXXXXX', 'XXXXXXXXX', 'X.XXXXX.X', '..XXXXX..', '..YYYYY..', '..XXXXX..', '..XXXXX..'],
+    { X: '#a84a68', Y: '#e8c8d2' },
+  ],
+  [
+    ['XXXXXXX', 'XXXXXXX', 'XXX.XXX', 'XX...XX', 'XX...XX', 'XX...XX', 'XX...XX', 'YY...YY'],
+    { X: '#34588a', Y: '#5a80b4' },
+  ],
+  [['XX..', 'XX..', 'YY..', 'XX..', 'XXXX', '.XXX'], { X: '#b88438', Y: '#e8d2a0' }],
+  [
+    ['XXXXXXXX', 'YYYYYYYY', 'XXXXXXXX', 'XXXXXXXX', 'YYYYYYYY', 'XXXXXXXX', 'X.X.X.X.'],
+    { X: '#3d7a74', Y: '#9ccfc6' },
+  ],
+  [['XX..', 'XX..', 'YY..', 'XX..', 'XXXX', '.XXX'], { X: '#7a5ab0', Y: '#cbb8ea' }],
+];
+
+/** The street by night, wet, from row `top` down; neon: [[x, colour]...], the signs that it mirrors. */
+function paintStreet(r, { w, h, fill }, top, neon) {
+  fill(0, top, w, 1, '#3a425c');
+  fill(0, top + 1, w, 3, '#1d2234');
+  for (let x = 4; x < w; x += 11) fill(x, top + 1, 1, 3, '#12151f');
+  fill(0, top + 4, w, 1, '#07080e');
+  fill(0, top + 5, w, h - top - 5, '#0d0f1a');
+  const spots = [
+    ...neon,
+    ...Array.from({ length: Math.round(w / 14) }, () => [
+      Math.floor(r() * w),
+      pick(r, ['#e9b45a', '#6a74a0', '#6a74a0']),
+    ]),
+  ];
+  for (const [x, c] of spots)
+    for (let y = top + 6; y < h; y += 2) {
+      const n = Math.round(between(r, 2, 11));
+      fill(x - (n >> 1) + Math.round(between(r, -2, 2)), y, n, 1, c, between(r, 0.18, 0.5));
+    }
+}
+
+/** The pictures on the neon signs, 5 x 5 each. */
+const NEON_FISH = ['.....', 'X.XX.', 'XXXXX', 'X.XX.', '.....'];
+const NEON_HEART = ['XX.XX', 'XXXXX', 'XXXXX', '.XXX.', '..X..'];
+const NEON_BOWL = ['.X.X.', 'X.X..', '.....', 'XXXXX', '.XXX.'];
+/** A neon sign of three pictures in a frame, 9 x 23, for `pixels`: X where it shines. */
+const neonSign = (icons) => [
+  'XXXXXXXXX',
+  'X.......X',
+  ...icons.flatMap((icon, i) => [
+    ...(i ? ['X.......X', 'X.......X'] : []),
+    ...icon.map((row) => `X.${row}.X`),
+  ]),
+  'X.......X',
+  'XXXXXXXXX',
+];
+
+/** One frame of a cat's drawing, `p` px to a pixel. */
+const catColours = (coat) => ({ ...coat, P: '#f29bb0', E: '#1a2412' });
+
+/** The cats' poses. */
+const CAT_POSES = { sit: CAT_SIT, loaf: CAT_LOAF, sleep: CAT_SLEEP };
+/** What stands still of a cat in some pose, 20 pixels wide: all but its tail, its eyes shut (the top row of each eye fur, the bottom row a lid). */
+const stillCat = (pose) =>
+  CAT_POSES[pose].map((row) =>
+    (row.includes('W') ? row.replace(/[WE]/g, 'B') : row.replace(/E/g, 'O')).padEnd(20, '.')
+  );
+
+/**
+ * What moves of a cat with its feet at `bottom` and its left side at `left`
+ * (px), p px to a pixel: its open eyes, its tail, and Zs from one that's
+ * asleep. pose: 'sit', 'loaf' or 'sleep'; flip: it looks the other way;
+ * still: what stands still of it, if that isn't drawn already.
+ */
+function alleyCat(r, pose, coat, p, left, bottom, flip = false, still = '') {
+  const art = CAT_POSES[pose];
+  const [wide, high] = [20 * p, art.length * p];
+  const colours = catColours(coat);
+  let h = still;
+  if (pose !== 'sleep')
+    h += el(
+      'bx-blink',
+      { '--d': `${fx(between(r, 4, 8))}s`, '--delay': `${fx(-r() * 6)}s` },
+      pixelArt(
+        art.map((row) => row.replace(/[^WE]/g, '.')),
+        colours,
+        p
+      )
+    );
+  if (pose === 'sit') h += flipBook(CAT_TAILS, colours, p, 12 * p, `${fx(between(r, 1.6, 2.6))}s`);
+  let out = el(
+    `bx-cat${flip ? ' bx-flip' : ''}`,
+    { left: `${fx(left)}px`, top: `${fx(bottom - high)}px`, width: `${wide}px`, height: `${high}px` },
+    h
+  );
+  // Zs drifting up from one that's asleep
+  if (pose === 'sleep')
+    for (let k = 0; k < 2; k++)
+      out += el(
+        'bx-zed',
+        {
+          left: `${fx(left + (flip ? wide - 5 * p : 5 * p))}px`,
+          top: `${fx(bottom - high - 3 * p)}px`,
+          width: `${3 * p}px`,
+          height: `${5 * p}px`,
+          '--d': '4s',
+          '--delay': `${-k * 2}s`,
+          '--up': `${-7 * p}px`,
+        },
+        pixelArt(ZED, { X: '#cfd6ff' }, p)
+      );
+  return out;
+}
+
+/** Two pictures of the same size taking turns, `secs` for both, y px down in a cat's box: they're side by side on one strip, which jumps from one to the other. */
+const flipBook = ([one, two], colours, p, y, secs) => {
+  const [w, h] = [one[0].length, one.length];
+  return el(
+    'bx-book',
+    { inset: `${y}px auto auto 0`, width: `${w * p}px`, height: `${h * p}px` },
+    el(
+      'bx-pages',
+      { width: `${2 * w * p}px`, height: `${h * p}px`, '--d': secs },
+      `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(one, colours, p)}${pixels(two, colours, p, w * p)}</svg>`
+    )
+  );
+};
+
+/** A cat walking to the right, 24 x 14 pixels, its top left corner at (left, top) px, p px to a pixel. */
+const walkingCat = (coat, p, left, top) =>
+  el(
+    'bx-cat',
+    { left: `${fx(left)}px`, top: `${fx(top)}px`, width: `${24 * p}px`, height: `${14 * p}px` },
+    pixelArt(CAT_WALK, catColours(coat), p) + flipBook(CAT_LEGS, catColours(coat), p, 10 * p, '0.5s')
+  );
+
+/** A kitten in a cardboard box, 17 x 15 pixels, its top left corner at (left, top) px, p px to a pixel: it looks out, ducks, and looks out again. (The box isn't drawn: it goes 7 pixels down.) */
+function boxedKitten(r, coat, p, left, top) {
+  const colours = catColours(coat);
+  const shut = KITTEN.map((row) => (row.includes('W') ? row.replace(/[WE]/g, 'B') : row.replace(/E/g, 'O')));
+  const eyes = KITTEN.map((row) => row.replace(/[^WE]/g, '.'));
+  const size = { width: `${11 * p}px`, height: `${8 * p}px` };
+  return el(
+    'bx-peep',
+    { left: `${fx(left + 3 * p)}px`, top: `${fx(top)}px`, ...size },
+    el(
+      'bx-duck bx-cat',
+      { ...size, '--d': '11s', '--delay': `${fx(-r() * 9)}s` },
+      pixelArt(shut, colours, p) +
+        el('bx-blink', { '--d': '5.2s', '--delay': `${fx(-r() * 5)}s` }, pixelArt(eyes, colours, p))
+    )
+  );
+}
+
+/** Rain in pixels, as a tile that glides down (in a bg-pan layer): `w` x `h` pixels with n streaks of it; `id` must be unique. */
+function pixelRain(r, id, p, w, h, n, strength) {
+  let drops = '';
+  for (let i = 0; i < n; i++) {
+    const [x, y, long] = [Math.floor(r() * w), Math.floor(r() * h), 3 + Math.floor(r() * 4)];
+    for (const from of [y, y - h])
+      drops += `M${x * p} ${from * p}h${fx(p * 0.5)}v${long * p}h${fx(-p * 0.5)}z`;
+  }
+  return `<svg width="100%" style="top:${-h * p}px;left:0;height:calc(100% + ${h * p}px);shape-rendering:crispEdges"><defs><pattern id="${id}" width="${w * p}" height="${h * p}" patternUnits="userSpaceOnUse"><path d="${drops}" style="fill:#b9c6ea;fill-opacity:${strength}"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+}
+
+/**
+ * Alleycat: an alley in the rain at night, in pixel art: fire escapes up two
+ * brick walls with neon signs on them, roofs and a city beyond, washing on a
+ * line and a wet street, and cats wherever a cat would sit.
+ */
+function alleycat(r) {
+  const { W, H, M, wide } = view();
+  const p = Math.max(3, Math.round(M / (wide ? 128 : 103))); // one of its pixels
+  const [GW, GH] = [Math.ceil(W / p), Math.ceil(H / p)];
+  const grid = pixelGrid(GW, GH);
+  const { fill, art } = grid;
+  const side = Math.max(16, Math.floor(GW * 0.17)); // how wide the wall on each side is
+  const ground = GH - (wide ? 15 : 14); // where the street starts
+  // the night, the city far off, and the blocks behind the alley
+  paintNight(
+    r,
+    grid,
+    Math.round(GH * 0.62),
+    wide ? [Math.round(GW * 0.66), Math.round(GH * 0.2)] : [Math.round(GW * 0.63), Math.round(GH * 0.115)],
+    wide ? 11 : 8
+  );
+  paintTowers(r, grid, GH * 0.2, GH * 0.42, ground, '#221a3c', '#c08a7a', 0.05);
+  const masts = paintTowers(r, grid, GH * 0.3, GH * 0.5, ground, '#191830', '#e8b85a', 0.09);
+  const flats = paintFlats(
+    r,
+    grid,
+    side - 4,
+    GW - side + 4,
+    GH * (wide ? 0.5 : 0.46),
+    GH * (wide ? 0.7 : 0.66),
+    ground
+  );
+  // the two walls, with a landing of the fire escape on every storey
+  const storey = 33;
+  const perches = [];
+  const signs = [];
+  const coolers = [];
+  for (const right of [false, true]) {
+    const x0 = right ? GW - side : 0;
+    paintBricks(r, grid, x0, 0, side, ground, right);
+    const pipe = right ? GW - 3 : 2;
+    fill(pipe, 0, 1, ground, '#39415a');
+    for (let y = 6; y < ground; y += 24) fill(pipe - 1, y, 3, 1, '#4a5370');
+    const floors = [];
+    for (let y = Math.round((right ? 0.62 : 0.2) * storey) + (wide ? 8 : 10); y < ground - 12; y += storey)
+      floors.push(y);
+    const kinds = ['lit', 'dark', 'cat', 'dark', 'plant', 'dark', 'lit'];
+    floors.forEach((y, k) => {
+      const kind = kinds[(k + (right ? 3 : 0)) % kinds.length];
+      const windows = side > 30 ? 2 : 1;
+      for (let i = 0; i < windows; i++) {
+        const x =
+          windows > 1
+            ? x0 + Math.round((side * (i + 0.5)) / 2) - 4 + (right ? 2 : -2)
+            : x0 + Math.round(side / 2) - 4;
+        paintWindow(grid, x, y - 16, i ? (kind === 'dark' ? 'lit' : 'dark') : kind);
+      }
+      const x = right ? x0 - 7 : 0;
+      paintLanding(
+        grid,
+        x,
+        y,
+        side + 7,
+        right ? GW - 10 - (k % 2) * 5 : 5 + (k % 2) * 5,
+        floors[k + 1] ?? (k === floors.length - 1 ? ground : 0)
+      );
+      perches.push({ x: right ? x0 - 7 : side + 7 - 18, y, flip: !right });
+      // under it: a sign on one storey, an air conditioner on some
+      if (k === 0)
+        signs.push({ x: right ? x0 - 10 : side + 1, y: y + 5, c: right ? '#3fe0d0' : '#ff4f9a', right });
+      else if (r() < 0.55 && y + 20 < ground) {
+        const ax = right ? x0 - 12 : side;
+        paintCooler(grid, ax, y + 9);
+        coolers.push([right ? ax + 9 : ax + 2, y + 19]);
+        if (r() < 0.5) perches.push({ x: right ? ax - 3 : ax - 3, y: y + 9, flip: !right });
+      }
+    });
+  }
+  paintStreet(
+    r,
+    grid,
+    ground,
+    signs.map((s) => [s.x + 4, s.c])
+  );
+  // the lamp in the street, and what's been left there
+  const lamp = Math.round(GW * (wide ? 0.6 : 0.33));
+  fill(lamp, ground - 46, 1, 47, '#39415a');
+  fill(lamp - 1, ground - 4, 3, 5, '#39415a');
+  fill(lamp, ground - 47, 7, 1, '#4a5370');
+  fill(lamp + 4, ground - 46, 5, 2, '#39415a');
+  fill(lamp + 5, ground - 44, 3, 1, '#ffe2a0');
+  art(BIG_BIN, BIG_BIN_COLOURS, 3, ground - 10);
+  art(BIN, BIN_COLOURS, GW - 11, ground - 9);
+  perches.push({ x: 7, y: ground - 10, flip: false });
+  // lines across the alley: one with little lamps, one with washing, two bare
+  /** Paint a line from row y1 at the left to y2 at the right, hanging `sag` lower between them. Gives the row it's at in column x. */
+  const cable = (y1, y2, sag) => {
+    /** The row it hangs in, in column x. */
+    const row = (x) => Math.round(y1 + ((y2 - y1) * x) / GW + sag * 4 * (x / GW) * (1 - x / GW));
+    for (let x = 0; x < GW; x++) {
+      const [a, b] = [row(x), row(x + 1)];
+      fill(x, Math.min(a, b), 1, Math.abs(a - b) + 1, '#05060b');
+    }
+    return row;
+  };
+  const [top, sag] = [Math.round(GH * (wide ? 0.13 : 0.085)), Math.round(GH * (wide ? 0.06 : 0.032))];
+  cable(top, top, sag);
+  cable(GH * 0.3, GH * 0.24, GH * 0.05);
+  const bulbs = [];
+  const string = cable(GH * (wide ? 0.24 : 0.16), GH * (wide ? 0.2 : 0.19), GH * 0.07);
+  for (let x = side + 4; x < GW - side - 3; x += 7) {
+    const y = string(x);
+    fill(x - 1, y + 1, 3, 4, '#ffb45a', 0.16);
+    fill(x, y + 1, 1, 1, '#2b3146');
+    fill(x, y + 2, 1, 2, '#ffd890');
+    bulbs.push([x, y + 2]);
+  }
+  const line = cable(GH * (wide ? 0.4 : 0.36), GH * (wide ? 0.42 : 0.345), GH * 0.045);
+  // cats: on the landings, the roofs, an air conditioner and the big bin
+  for (const [x1, y, n] of flats.roofs)
+    if (y < ground - 20) perches.push({ x: x1 + Math.floor(r() * (n - 18)), y, flip: r() < 0.5 });
+  const free = perches.filter(
+    (q) =>
+      q.y > 21 + GH * 0.03 &&
+      !signs.some((s) => q.y > s.y && q.y - 19 < s.y + 23 && Math.abs(q.x + 9 - s.x - 4) < 15)
+  );
+  const cats = [];
+  while (cats.length < (wide ? 7 : 6) && free.length) {
+    const q = free.splice(Math.floor(r() * free.length), 1)[0];
+    if (cats.some((c) => Math.abs(c.x - q.x) < 24 && Math.abs(c.y - q.y) < 26)) continue;
+    const pose = ['sit', 'loaf', 'sit', 'sleep', 'sit', 'loaf'][cats.length % 6];
+    cats.push({
+      x: q.flip ? q.x - 2 : q.x,
+      y: q.y,
+      flip: q.flip,
+      pose,
+      coat: CAT_COATS[cats.length % CAT_COATS.length],
+    });
+  }
+  for (const c of cats)
+    art(stillCat(c.pose), catColours(c.coat), c.x, c.y - CAT_POSES[c.pose].length, c.flip);
+  const box = [GW - 30, ground - 12]; // (where the box with the kitten is)
+  art(BOX, BOX_COLOURS, box[0], box[1] + 7);
+  for (const s of signs) fill(s.x, s.y, 9, 23, '#0b0d15');
+  // (the windows that light up in the win: those that nothing has been painted over)
+  const windows = flats.windows.filter(
+    ([wx, wy]) => grid.at(wx, wy) === '#1f2740' && grid.at(wx + 2, wy + 3) === '#0c0f1a'
+  );
+  layout.alley = { p, bulbs, windows, middle: GW / 2 };
+  let h = screen(`<g style="shape-rendering:crispEdges">${grid.paths(p)}</g>`);
+  /** A block of light by itself, in pixels of the grid. */
+  const block = (cls, x, y, across, down, more, inner = '') =>
+    el(
+      cls,
+      {
+        left: `${x * p}px`,
+        top: `${y * p}px`,
+        width: `${across * p}px`,
+        height: `${down * p}px`,
+        ...more,
+      },
+      inner
+    );
+  // the lamp's light, and the signs' on the walls
+  h += block('', lamp - 12, ground - 44, 37, 48, {
+    background: 'linear-gradient(rgba(255, 214, 140, 0.26), rgba(255, 214, 140, 0.03))',
+    'clip-path': 'polygon(46% 0, 54% 0, 100% 100%, 0 100%)',
+  });
+  for (const s of signs)
+    h += block('', s.x - 17, s.y - 14, 43, 51, {
+      background: `radial-gradient(closest-side, ${s.c}52, ${s.c}1c 55%, transparent)`,
+    });
+  // (where the lights come on in the win)
+  h += el('bg-full bx-lights', {});
+  // rain far off, seen between the walls
+  h += block(
+    'bg-pan',
+    side,
+    0,
+    GW - side * 2,
+    ground,
+    { '--px': '0px', '--py': `${44 * p}px`, '--d': '1.3s' },
+    pixelRain(r, 'bxAlleyRainA', p, 26, 44, 13, 0.17)
+  );
+  // washing, moving in the wind (every other piece together), but none in front of a cat
+  const washing = [[], []];
+  for (let k = 0, x = side + 8 + Math.floor(r() * 6); x < GW - side - 10;) {
+    const [rows, colours] = WASHING[k % WASHING.length];
+    const n = rows[0].length;
+    const y = line(x + (n >> 1)) + 1;
+    const cat = cats.find((c) => x < c.x + 21 && x + n > c.x - 1 && y < c.y && y + 9 > c.y - 19);
+    if (cat) {
+      x = cat.x + 21;
+      continue;
+    }
+    washing[k++ % 2].push([rows, colours, x, y]);
+    x += n + 3 + Math.floor(r() * 8);
+  }
+  for (const some of washing) {
+    if (!some.length) continue;
+    const [x, y] = [some[0][2], Math.min(...some.map(([, , , y1]) => y1))];
+    const last = some[some.length - 1];
+    h += block(
+      'bx-cloth',
+      x,
+      y,
+      last[2] + last[0][0].length - x,
+      10,
+      timing(r, 2.6, 4.4),
+      `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${some.map(([rows, colours, x1, y1]) => pixels(rows, colours, p, (x1 - x) * p, (y1 - y) * p)).join('')}</svg>`
+    );
+  }
+  // red lights on masts, a television in somebody's window, a dripping air conditioner
+  const red = masts
+    .filter(([mx, my]) => mx > side + 2 && mx < GW - side - 2 && my > 2 && grid.at(mx, my + 1) === '#191830')
+    .slice(0, 3);
+  if (red.length)
+    h += block('bx-beacon', ...red[0], 1, 1, {
+      '--d': '2.4s',
+      'box-shadow':
+        red
+          .slice(1)
+          .map(([mx, my]) => `${(mx - red[0][0]) * p}px ${(my - red[0][1]) * p}px #ff4a4a`)
+          .join() || 'none',
+    });
+  const tv = pick(
+    r,
+    windows.filter(([, y]) => y < ground - 30)
+  );
+  if (tv) h += block('bx-tv', ...tv, 3, 4, {});
+  const drip = coolers[0];
+  if (drip)
+    h += block('bx-drip', ...drip, 1, 1, {
+      '--d': '2.6s',
+      '--fall': `${Math.min(24, ground - drip[1]) * p}px`,
+    });
+  // the signs: buzzing now and then
+  signs.forEach((s) => {
+    const sign = neonSign(s.right ? [NEON_FISH, NEON_BOWL, NEON_FISH] : [PAW, NEON_HEART, PAW]);
+    h += el(
+      'bx-neon',
+      {
+        left: `${s.x * p}px`,
+        top: `${s.y * p}px`,
+        width: `${9 * p}px`,
+        height: `${23 * p}px`,
+        '--d': `${fx(between(r, 5, 9))}s`,
+        '--delay': `${fx(-r() * 5)}s`,
+      },
+      pixelArt(sign, { X: s.c }, p)
+    );
+  });
+  // what moves of the cats
+  for (const c of cats) h += alleyCat(r, c.pose, c.coat, p, c.x * p, c.y * p, c.flip);
+  h += boxedKitten(r, CAT_COATS[3], p, box[0] * p, box[1] * p);
+  // one walks along the top line, and a while later does it again
+  h += el(
+    'bx-stroll',
+    {
+      left: `${-24 * p}px`,
+      top: `${(top - 13) * p}px`,
+      '--far': `${(GW + 28) * p}px`,
+      '--sag': `${sag * p}px`,
+      '--d': '38s',
+      '--delay': '-4s',
+    },
+    el('bx-dip', { '--d': '38s', '--delay': '-4s' }, walkingCat(CAT_COATS[2], p, 0, 0))
+  );
+  // and the rain in front of it all
+  return (
+    h +
+    el(
+      'bg-pan',
+      { '--px': '0px', '--py': `${56 * p}px`, '--d': '0.7s' },
+      pixelRain(r, 'bxAlleyRainB', p, 34, 56, 10, 0.3)
+    )
+  );
+}
+
+/** What flies out of the neon cat: a little fish and a heart, 5 x 5 each. */
+const TREATS = [NEON_FISH, NEON_HEART];
+
+/**
+ * Win: lights come on in the windows all over the city, from the middle
+ * outwards; a great neon cat stutters and lights up, with fish and hearts
+ * flying from it; and a cat's paw prints trot across.
+ */
+function alleycatWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { p, windows, bulbs, middle } = layout.alley;
+  /** The windows on one side of the middle (-1: the left), in six steps: few things move at once, and none of them is big. */
+  const homes = (way) =>
+    litWave(
+      windows
+        .filter(([x]) => (x < middle ? -1 : 1) === way && r() < 0.7)
+        .map(([x, y]) => [
+          r() < 0.8 ? 'bx-home' : 'bx-home bx-home-pink',
+          x * p,
+          y * p,
+          Math.round((Math.abs(x - middle) * p * 12) / W) / 6,
+        ]),
+      { secs: 1.1, o: 1, dur: 2.6 }
+    );
+  const string = litWave(
+    bulbs.map(([x, y]) => ['bx-home bx-bulb', x * p, y * p, 0.3]),
+    { secs: 1, o: 1, dur: 3 }
+  );
+  const lights = el('bg-full', { '--p': `${p}px` }, homes(-1) + homes(1) + string);
+  let h = el('bx-neonflash', {});
+  const q = Math.max(3, Math.round(M / 70)); // the neon cat's pixel
+  const [sw, sh] = [25 * q, 16 * q];
+  const [x, y] = [(W - sw) / 2, H * 0.24 - sh / 2];
+  h += el('bx-catsign-glow', {
+    left: `${fx(x - sw * 0.3)}px`,
+    top: `${fx(y - sh * 0.4)}px`,
+    width: `${fx(sw * 1.6)}px`,
+    height: `${fx(sh * 1.8)}px`,
+  });
+  h += el(
+    'bx-catsign',
+    { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${sw}px`, height: `${sh}px` },
+    neonCat(q)
+  );
+  // out of it, once it's lit
+  for (let i = 0; i < 14; i++) {
+    const a = r() * Math.PI * 2;
+    const way = between(r, M * 0.16, M * 0.46);
+    const treat = i % 2 === 0;
+    const size = treat ? 5 * Math.max(2, Math.round(q * 0.7)) : q;
+    h += el(
+      'bx-spark',
+      {
+        left: `${fx(W / 2 + Math.cos(a) * sw * 0.3 - size / 2)}px`,
+        top: `${fx(y + sh / 2 + Math.sin(a) * sh * 0.3 - size / 2)}px`,
+        width: `${size}px`,
+        height: `${size}px`,
+        ...(treat ? {} : { background: ['#ff4f9a', '#3fe0d0', '#ffd84a', '#fff'][(i >> 1) % 4] }),
+        '--x': `${fx(Math.cos(a) * way)}px`,
+        '--y': `${fx(Math.sin(a) * way * 0.7)}px`,
+        '--t': `${fx(0.55 + r() * 0.6)}s`,
+        '--d': treat ? '1.5s' : '0.9s',
+      },
+      treat ? pixelArt(TREATS[(i >> 1) % 2], { X: (i >> 1) % 2 ? '#ff6fae' : '#5ae8da' }, size / 5) : ''
+    );
+  }
+  // paw prints: a cat trotting across, left paw, right paw
+  const pp = Math.max(3, Math.round(M / 110));
+  const y0 = H * between(r, 0.62, 0.8);
+  const steps = 12;
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    h += el(
+      'bx-paw',
+      {
+        left: `${fx(W * (-0.04 + t * 1.08))}px`,
+        top: `${fx(y0 - Math.sin(t * Math.PI) * H * 0.12 + (i % 2 ? pp * 3 : -pp * 3))}px`,
+        width: `${5 * pp}px`,
+        height: `${5 * pp}px`,
+        '--t': `${fx(0.3 + t * 1.6)}s`,
+      },
+      `<svg width="100%" height="100%" style="shape-rendering:crispEdges;transform:rotate(90deg)">${pixels(PAW, { X: '#ff8fc0' }, pp)}</svg>`
+    );
+  }
+  return [lights, h];
+}
+
+/** The neon cat's head, 25 x 16 pixels of q px, on a dark board of its own shape. */
+const neonCat = (q) =>
+  pixelArt(
+    NEON_CAT.map((row) => row.replace(/X.*X/, (inside) => inside.replaceAll('.', 'D'))),
+    { X: '#ff4f9a', P: '#ff4f9a', Y: '#3fe0d0', W: '#ffd84a', D: '#0b0d15' },
+    q
+  );
 
 // ---------------- Circuit ----------------
 // The parts of a circuit board, each drawn about (0, 0) with 10 units to a step
@@ -3835,68 +4513,7 @@ export const EXTRA_WINS = {
     },
   },
 
-  // a neon cat's head buzzes on over the street, sparks fly from it, and a
-  // trail of paw prints runs across the screen
-  alleycat: {
-    speed: 3,
-    draw(r, W, H) {
-      const M = Math.min(W, H);
-      const q = Math.max(3, Math.round(M / 70)); // the sign's pixel
-      const sw = 25 * q;
-      const sh = 16 * q;
-      const sx = (W - sw) / 2;
-      const sy = H * 0.24 - sh / 2;
-      const neon = pixels(NEON_CAT, { X: '#ff4f9a', P: '#ff4f9a', Y: '#3fe0d0', W: '#ffd84a' }, q);
-      let h = el('bx-neonflash', {});
-      h += el('bx-catsign-glow', {
-        left: `${fx(sx - sw * 0.3)}px`,
-        top: `${fx(sy - sh * 0.4)}px`,
-        width: `${fx(sw * 1.6)}px`,
-        height: `${fx(sh * 1.8)}px`,
-      });
-      h += el(
-        'bx-catsign',
-        { left: `${fx(sx)}px`, top: `${fx(sy)}px`, width: `${sw}px`, height: `${sh}px` },
-        `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${neon}</svg>`
-      );
-      // sparks: little square pixels flying out once it catches
-      for (let i = 0; i < 26; i++) {
-        const a = r() * Math.PI * 2;
-        const far = between(r, M * 0.12, M * 0.4);
-        h += el('bx-spark', {
-          left: `${fx(W / 2 + Math.cos(a) * sw * 0.3)}px`,
-          top: `${fx(sy + sh / 2 + Math.sin(a) * sh * 0.3)}px`,
-          width: `${q}px`,
-          height: `${q}px`,
-          background: ['#ff4f9a', '#3fe0d0', '#ffd84a', '#fff'][i % 4],
-          '--x': `${fx(Math.cos(a) * far)}px`,
-          '--y': `${fx(Math.sin(a) * far * 0.7)}px`,
-          '--t': `${fx(0.55 + r() * 0.5)}s`,
-        });
-      }
-      // paw prints: a cat trotting across, left paw, right paw
-      const pp = Math.max(3, Math.round(M / 110));
-      const y0 = H * between(r, 0.62, 0.8);
-      const steps = 14;
-      for (let i = 0; i < steps; i++) {
-        const t = i / (steps - 1);
-        const x = W * (-0.04 + t * 1.08);
-        const y = y0 - Math.sin(t * Math.PI) * H * 0.12 + (i % 2 ? pp * 3 : -pp * 3);
-        h += el(
-          'bx-paw',
-          {
-            left: `${fx(x)}px`,
-            top: `${fx(y)}px`,
-            width: `${5 * pp}px`,
-            height: `${5 * pp}px`,
-            '--t': `${fx(0.3 + t * 1.6)}s`,
-          },
-          `<svg width="100%" height="100%" style="shape-rendering:crispEdges;transform:rotate(90deg)">${pixels(PAW, { X: '#ff8fc0' }, pp)}</svg>`
-        );
-      }
-      return h;
-    },
-  },
+  alleycat: { speed: 3, into: ['.bx-lights', null], draw: alleycatWin },
 };
 
 /** Sparkles popping all over (for win effects). */

@@ -706,7 +706,7 @@ export const THEMES = [
     accent: '#ff4f9a',
     accentText: '#1a0410',
     accent2: '#3fe0d0',
-    cellEmpty: '#1a1f2b',
+    cellEmpty: '#222939',
   }),
   // rain on a window at night, the city's lights blurred behind it
   theme('rainy-window', 'Rainy Window', 'dark', {
