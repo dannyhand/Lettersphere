@@ -2709,10 +2709,10 @@ function ringworldWin(r, W, H) {
     },
     [
       // (their lines are thin while they're small, so they end up thicker than they look at first)
-      [0.25, '#aef6fb', 5],
-      [0.6, '#2fd6e0', 5],
-      [0.95, '#aef6fb', 4],
-      [1.35, '#ff9a3c', 5],
+      [0.25, '#aef6fb', 3.8],
+      [0.6, '#2fd6e0', 3.6],
+      [0.95, '#aef6fb', 3],
+      [1.35, '#ff9a3c', 3.6],
     ]
       .map(
         ([t, c, w]) =>
