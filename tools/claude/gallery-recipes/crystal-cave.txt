@@ -1,5 +1,5 @@
 @@about
-A cavern where great crystals grow from the floor, the walls and the roof, light passing through them: daylight coming down a hole in the roof, glow-worms, bats asleep, a geode, and a still pool with an axolotl in it. It's all SVG, moved by CSS.
+A cavern where great crystals grow from the floor, the walls and the roof, light passing through them: daylight coming down a hole in the roof, glow-worms, bats asleep, and a still pool with an axolotl in it. It's all SVG, moved by CSS.
 @@one crystalCluster
 @@call crystalCluster(300, 'amethyst')
 @@win Light leaps from crystal to crystal, all the way round the cave; then they all blaze together, throwing off sparks.
@@ -54,19 +54,6 @@ export function floatingCrystal(size, gem = 'rose', seed = 5) {
       el('crystal-cave-hover crystal-cave-full', {}, draw(false) + el('be-shine crystal-cave-full', { '--d': '2.200s' }, draw(true))) +
       sprite('be-glint', size * 0.5, size * 0.16, size * 0.15, size * 0.15, '-10 -10 20 20', GLINT, { '--d': '3.400s' })
   );
-}
-
-/** A geode cut open, sparkling, `size` px across. */
-export function cutGeode(size, gem = 'amethyst', seed = 3) {
-  const r = seeded(seed);
-  let sparks = '';
-  for (let i = 0; i < 6; i++) {
-    const a = r() * Math.PI * 2;
-    const q = size * between(r, 0.08, 0.28);
-    const s = size * between(r, 0.08, 0.14);
-    sparks += sprite('be-glint', size * 0.5 + Math.cos(a) * q - s / 2, size * 0.48 + Math.sin(a) * q * 0.8 - s / 2, s, s, '-10 -10 20 20', GLINT, timing(r, 2.2, 4));
-  }
-  return box(size, size, screen(`<defs>${cavePaint()}</defs><ellipse cx="${fx(size * 0.5)}" cy="${fx(size * 0.88)}" rx="${fx(size * 0.4)}" ry="${fx(size * 0.05)}" style="fill:#050815;fill-opacity:.6"/>${put(geode(r, gem), size * 0.5, size * 0.48, size * 0.0094)}`) + sparks);
 }
 
 /** An axolotl swimming in its pool, filling a box of `w` x `h` px. */
@@ -284,7 +271,6 @@ export function deepCave(w, h, seed = 9) {
 @@items
 { id: 'amethyst', name: { en: 'Amethyst', es: 'Amatista' }, draw: (s) => crystalCluster(s, 'amethyst') },
 { id: 'cave', name: { en: 'Deep cave', es: 'Cueva profunda' }, fills: true, wide: true, draw: (w, h) => deepCave(w, h) },
-{ id: 'geode', name: { en: 'Geode', es: 'Geoda' }, draw: (s) => cutGeode(s) },
 { id: 'axolotl', name: { en: 'Axolotl', es: 'Ajolote' }, fills: true, draw: (w, h) => axolotl(w, h) },
 { id: 'aqua', name: { en: 'Aquamarine', es: 'Aguamarina' }, draw: (s) => crystalCluster(s, 'aqua', 11) },
 { id: 'bats', name: { en: 'Sleeping bats', es: 'Murciélagos dormidos' }, fills: true, draw: (w, h) => sleepingBats(w, h) },

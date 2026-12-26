@@ -3,8 +3,8 @@
 //
 // A cavern where great crystals grow from the floor, the walls and the roof,
 // light passing through them: daylight coming down a hole in the roof,
-// glow-worms, bats asleep, a geode, and a still pool with an axolotl in it.
-// It's all SVG, moved by CSS.
+// glow-worms, bats asleep, and a still pool with an axolotl in it. It's all
+// SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and crystal-cave.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -22,8 +22,8 @@
 //
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
-// What's in it: background, win, crystalCluster, floatingCrystal, cutGeode,
-// axolotl, sleepingBats, glowWormRoof, drippingStone, deepCave.
+// What's in it: background, win, crystalCluster, floatingCrystal, axolotl,
+// sleepingBats, glowWormRoof, drippingStone, deepCave.
 
 // ---------------- the whole background ----------------
 
@@ -40,8 +40,8 @@ export function background(W, H) {
 /**
  * Crystal Cave: a cavern where great crystals grow from the floor, the walls
  * and the roof, light passing through them: daylight coming down a hole in
- * the roof, glow-worms, bats asleep, a geode, and a still pool with an axolotl
- * in it and water dripping into it.
+ * the roof, glow-worms, bats asleep, and a still pool with an axolotl in it and
+ * water dripping into it.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
@@ -272,9 +272,6 @@ function drawScene(r, W, H) {
         )
       );
     front += dripstones(stand, [ROCK[0], ROCK[2], ROCK[1]]);
-    // a geode lying open by the pool
-    const g = M * 0.0014;
-    front += `<g transform="translate(${fx(W * (wide ? 0.415 : 0.37))} ${fx(floor + M * 0.045)}) scale(${fx(g)}) rotate(-8)"><ellipse cy="40" rx="50" ry="8" style="fill:#050815;fill-opacity:.7"/>${geode(r, 'amethyst')}</g>`;
     // bats asleep under the roof
     for (const [x, k] of wide
       ? [
@@ -666,34 +663,6 @@ export function floatingCrystal(size, gem = 'rose', seed = 5) {
         GLINT,
         { '--d': '3.400s' }
       )
-  );
-}
-
-/** A geode cut open, sparkling, `size` px across. */
-export function cutGeode(size, gem = 'amethyst', seed = 3) {
-  const r = seeded(seed);
-  let sparks = '';
-  for (let i = 0; i < 6; i++) {
-    const a = r() * Math.PI * 2;
-    const q = size * between(r, 0.08, 0.28);
-    const s = size * between(r, 0.08, 0.14);
-    sparks += sprite(
-      'crystal-cave-glint',
-      size * 0.5 + Math.cos(a) * q - s / 2,
-      size * 0.48 + Math.sin(a) * q * 0.8 - s / 2,
-      s,
-      s,
-      '-10 -10 20 20',
-      GLINT,
-      timing(r, 2.2, 4)
-    );
-  }
-  return box(
-    size,
-    size,
-    screen(
-      `<defs>${cavePaint()}</defs><ellipse cx="${fx(size * 0.5)}" cy="${fx(size * 0.88)}" rx="${fx(size * 0.4)}" ry="${fx(size * 0.05)}" style="fill:#050815;fill-opacity:.6"/>${put(geode(r, gem), size * 0.5, size * 0.48, size * 0.0094)}`
-    ) + sparks
   );
 }
 
@@ -1151,36 +1120,6 @@ const dripstones = (list, [stone, side, rings]) => {
   return `<path d="${all(0)}" style="fill:${stone}"/><path d="${all(1)}" style="fill:${side}"/><path d="${all(2)}" style="fill:none;stroke:${rings};stroke-width:1"/>`;
 };
 
-/** A round stone cut open, crystals lining it, 100 x 84 about (0, 0). Needs cavePaint. */
-function geode(r, gem) {
-  const [dark, mid, light, tip] = GEMS[gem].tone;
-  let inside = '';
-  // rows of crystal points, from the edge in, all pointing at the middle
-  for (const [q, n, len, w] of [
-    [35, 22, 12, 5],
-    [27, 17, 11, 5],
-    [18, 11, 10, 5],
-  ])
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + between(r, -0.08, 0.08);
-      const [c, s] = [Math.cos(a), Math.sin(a)];
-      const [x, y] = [c * q, s * q * 0.8];
-      const [tx, ty] = [c * (q - len * between(r, 0.8, 1.2)), s * (q - len) * 0.8];
-      const [nx, ny] = [-s * w, c * w * 0.8];
-      const lit = s > 0.1 ? [mid, light] : [dark, mid];
-      inside += `<path d="M${fx(x - nx)} ${fx(y - ny)}L${fx(tx)} ${fx(ty)}L${fx(x)} ${fx(y)}Z" style="fill:${lit[0]}"/><path d="M${fx(x)} ${fx(y)}L${fx(tx)} ${fx(ty)}L${fx(x + nx)} ${fx(y + ny)}Z" style="fill:${lit[1]}"/>`;
-    }
-  return (
-    '<path d="M-50 2C-51-20-34-39-8-42C20-44 47-27 50-3C52 21 34 40 6 42C-24 44-48 27-50 2Z" style="fill:#2a315c"/><path d="M-50 2C-51-20-34-39-8-42C6-43 20-40 31-33C6-38-22-30-33-10C-42 7-39 24-28 36C-41 29-49 17-50 2Z" style="fill:#3b447a"/><path d="M50-3C52 21 34 40 6 42C-7 43-19 40-29 35C-4 40 24 34 37 15C45 3 45-10 39-24C46-18 49-11 50-3Z" style="fill:#171c3c"/>' +
-    '<path d="M-41 1C-42-17-27-32-6-34C17-36 39-22 41-2C42 18 27 33 5 34C-20 36-40 21-41 1Z" style="fill:#e9e4ff"/><path d="M-38 1C-39-15-25-30-5-31C15-33 36-20 38-2C39 16 25 30 5 31C-18 33-37 19-38 1Z" style="fill:' +
-    mix(light, '#ffffff', 0.35) +
-    '"/><ellipse rx="36" ry="29.500" style="fill:' +
-    mix(dark, '#100a2c', 0.35) +
-    '"/>' +
-    `${inside}<circle r="16" style="fill:url(#crystal-cave-light-${gem})"/><path d="M-20-12L-17-7L-12-6L-17-4L-20 1L-22-4L-27-6L-22-7ZM17 8L19 12L23 13L19 14L17 18L15 14L11 13L15 12Z" style="fill:${tip}"/>`
-  );
-}
-
 /** An axolotl swimming left, 96 x 40. */
 const AXOLOTL =
   // the fin along its back and tail, and its far legs
@@ -1404,7 +1343,6 @@ export const items = [
     wide: true,
     draw: (w, h) => deepCave(w, h),
   },
-  { id: 'geode', name: { en: 'Geode', es: 'Geoda' }, draw: (s) => cutGeode(s) },
   { id: 'axolotl', name: { en: 'Axolotl', es: 'Ajolote' }, fills: true, draw: (w, h) => axolotl(w, h) },
   { id: 'aqua', name: { en: 'Aquamarine', es: 'Aguamarina' }, draw: (s) => crystalCluster(s, 'aqua', 11) },
   {
