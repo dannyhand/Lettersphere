@@ -60,33 +60,6 @@ const NONE = new Set(['contrast', 'mono']);
 // Each returns HTML for the inside of #bg. Units: % of the screen, vmin for sizes.
 
 const DESIGNS = {
-  // A quiet starfield: fixed stars, a few twinkling, a rare shooting star.
-  midnight(r) {
-    let dots = '';
-    for (let i = 0; i < 110; i++) {
-      dots += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 1000)}" r="${fx(0.6 + r() * 1.6)}" style="fill:var(--text);fill-opacity:${fx(0.15 + r() * 0.35)}"/>`;
-    }
-    let h = `<svg class="bg-full" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${dots}</svg>`;
-    for (let i = 0; i < 14; i++) {
-      const s = 0.6 + r() * 0.8;
-      h += el('bg-shape bg-twinkle', {
-        left: `${fx(r() * 100)}%`,
-        top: `${fx(r() * 100)}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        'border-radius': '50%',
-        background: `var(--${i % 3 ? 'text' : 'accent-2'})`,
-        ...timing(r, 3, 7),
-      });
-    }
-    h += el('bg-shoot', {
-      '--d': '14s',
-      '--delay': '-4s',
-      background: `linear-gradient(90deg, transparent, ${tint('text', 55)})`,
-    });
-    return h;
-  },
-
   // Synthwave: a striped sun on the horizon and a glowing grid rolling forward.
   // The grid is flat SVG + moving lines (no 3D layers), so it stays light on phones.
   neon(r) {
@@ -122,7 +95,6 @@ const DESIGNS = {
 
 // One fixed seed per theme, so its layout never changes between visits.
 const SEEDS = {
-  midnight: 20,
   neon: 26,
 };
 
@@ -182,23 +154,6 @@ Object.assign(
 // lots, and `into` is the place for the first (or a list of places, one for each
 // lot): any lot without a place goes on top.
 const WINS = {
-  // a meteor shower
-  midnight: {
-    speed: 3,
-    draw(r) {
-      let h = '';
-      for (let i = 0; i < 14; i++) {
-        h += el('bg-meteor', {
-          left: `${fx(r() * 110 - 30)}%`,
-          top: `${fx(r() * 45 - 10)}%`,
-          '--t': `${fx(0.2 + r() * 2.6)}s`,
-          '--d': `${fx(0.8 + r() * 0.5)}s`,
-        });
-      }
-      return h;
-    },
-  },
-
   // the grid rushes toward you and the sun and horizon glow
   neon: { speed: 6, draw: () => '<div class="bg-win-sunglow"></div><div class="bg-win-horizon"></div>' },
 
@@ -348,6 +303,7 @@ function envelope(t) {
 // phone's address bar sliding in) doesn't count: the picture is cut off at the
 // bottom, no more. A taller one does, or a bare strip would show there.
 const PIXEL_DESIGNS = new Set([
+  'midnight',
   'aurora',
   'sage',
   'sunflower',

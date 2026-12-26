@@ -1,5 +1,5 @@
-/* Backgrounds of Daylight, Dusk, Sage, Clay, Stone, Graphite, Plum and Noir
-   (built by js/backgrounds-classic.js). Same rule as css/backgrounds.css: only
+/* Backgrounds of Midnight, Daylight, Dusk, Sage, Clay, Stone, Graphite, Plum
+   and Noir (built by js/backgrounds-classic.js). Same rule as css/backgrounds.css: only
    transform and opacity animate. */
 
 /* pictures that fill the piece they're in */
@@ -38,6 +38,97 @@
     rgba(77, 208, 225, 0.26) 40%,
     transparent
   );
+}
+
+/* ---------- Midnight ---------- */
+/* the planet turning, so slowly you hardly see it: what's on it goes a little
+   one way (--turn) and a little back, about the planet's middle */
+.bc-turn {
+  will-change: transform;
+  animation: bc-turn 170s ease-in-out -85s infinite alternate;
+}
+@keyframes bc-turn {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* the space station: over from one side to the other, and then it's away on
+   the far side of the planet for a while */
+.bc-station {
+  transform: rotate(calc(var(--out) * -0.5));
+  will-change: transform;
+  animation: bc-station 96s linear -14s infinite;
+}
+@keyframes bc-station {
+  0% {
+    transform: rotate(calc(var(--out) * -1.1));
+  }
+  60%,
+  100% {
+    transform: rotate(calc(var(--out) * 1.1));
+  }
+}
+
+/* the win: light going round behind its edge, from one side (--out) to the other */
+.bc-dawn {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.95),
+    rgba(176, 212, 255, 0.7) 16%,
+    rgba(93, 139, 255, 0.34) 42%,
+    rgba(93, 139, 255, 0.1) 70%,
+    transparent
+  );
+  will-change: transform;
+  animation: bc-dawn 3.5s cubic-bezier(0.4, 0.1, 0.5, 0.9) 0.1s both;
+}
+@keyframes bc-dawn {
+  from {
+    transform: rotate(calc(var(--out) * -1));
+  }
+  to {
+    transform: rotate(var(--out));
+  }
+}
+/* (and its meteors, whiter than Dusk's) */
+.bc-meteor.bc-coolmeteor {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(188, 213, 255, 0.5) 60%, #fff);
+}
+/* a light that comes up and goes again */
+.bc-glowup {
+  opacity: 0;
+  animation: bc-glowup 3.6s ease-in-out 0.1s both;
+}
+@keyframes bc-glowup {
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+/* a star that flashes */
+.bc-wink {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bc-wink 1.1s ease-in-out var(--t) both;
+}
+@keyframes bc-wink {
+  0% {
+    transform: scale(0.2) rotate(-20deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.2) rotate(20deg);
+    opacity: 0;
+  }
 }
 
 /* ---------- Daylight ---------- */

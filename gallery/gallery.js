@@ -62,6 +62,7 @@ const READY = [
   'tavern',
   'theater',
   'potion-shop',
+  'midnight',
 ];
 
 const main = document.getElementById('gallery');

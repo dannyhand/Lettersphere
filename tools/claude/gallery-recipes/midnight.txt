@@ -1,0 +1,382 @@
+@@about
+The night from high above a sleeping planet: the Milky Way, the moon, the thin bright line of the planet's air, the lights of its towns, and a space station going over. It's all SVG, moved by CSS.
+@@one globe
+@@call globe(200)
+@@win A shower of meteors goes down behind the planet, light runs along its edge like a dawn in a hurry, and its towns shine brighter.
+@@things
+/** The edge of the sleeping planet, turning slowly, filling a box of `w` x `h` px. Another `seed` puts other land on it. */
+export function planetBelow(w, h, seed = 3) {
+  const r = seeded(seed);
+  const top = h * 0.5;
+  const world = sleepingWorld(r, w, h, Math.max(w, h) * 1.05, top);
+  return box(
+    w,
+    h,
+    el('midnight-full', { background: 'linear-gradient(#0f1626, #17294b)' }) +
+      screen(starDust(r, 40 + (w * h) / 900, () => [r() * w, r() * top], [0.8, 2.6], [0.3, 0.95])) +
+      world.h,
+    'midnight-cut'
+  );
+}
+
+/** The whole planet by night, `size` px across, its air glowing round it and its towns brightening and dimming. Another `seed` puts other land on it. */
+export function globe(size, seed = 8) {
+  const r = seeded(seed);
+  const R = size * 0.4;
+  const c = size / 2;
+  /** A place `q` (radians) away from `u`, a point on a ball 1 across its middle, in direction t: where we see it, [x, y, how much it faces us]. */
+  const spot = (u, t, q) => {
+    const flat = Math.hypot(u[0], u[2]) || 1;
+    const east = [u[2] / flat, 0, -u[0] / flat];
+    const north = [u[1] * east[2], u[2] * east[0] - u[0] * east[2], -u[1] * east[0]];
+    const [x, y, z] = u.map(
+      (v, i) => v * Math.cos(q) + (east[i] * Math.cos(t) + north[i] * Math.sin(t)) * Math.sin(q)
+    );
+    const k = z < 0 ? 1 / Math.hypot(x, y) : 1; // (round the edge, it stays on it)
+    return [c + x * k * R, c + y * k * R, z];
+  };
+  let land = '';
+  const lots = ['', '', ''];
+  let glow = '';
+  for (const [x, y, reach] of [
+    [-0.42, -0.35, 0.62],
+    [0.36, 0.1, 0.5],
+    [-0.2, 0.62, 0.34],
+    [0.62, -0.58, 0.3],
+    [0.86, 0.42, 0.26],
+  ]) {
+    const u = [x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y))];
+    const bumps = Array.from({ length: 11 }, () => between(r, 0.6, 1.15));
+    /** How far the land reaches in direction `t` (0 to 1, once round). */
+    const edge = (t) => {
+      const i = Math.floor(t * 11) % 11;
+      const k = (1 - Math.cos((t * 11 - Math.floor(t * 11)) * Math.PI)) / 2;
+      return reach * (bumps[i] * (1 - k) + bumps[(i + 1) % 11] * k);
+    };
+    land += closed(
+      Array.from({ length: 80 }, (_, i) => spot(u, (i / 80) * 2 * Math.PI, edge(i / 80) * between(r, 0.96, 1.04)))
+    );
+    for (let i = 0; i < 26 * reach; i++) {
+      const t = r();
+      const town = spot(u, t * 2 * Math.PI, edge(t) * (0.3 + 0.62 * r() ** 0.6));
+      if (town[2] < 0.34) continue; // (too near the edge)
+      const big = r() ** 2;
+      const s = size * (0.012 + 0.03 * big);
+      glow += `<circle cx="${fx(town[0])}" cy="${fx(town[1])}" r="${fx(s * 1.5)}" style="fill:url(#midnight-town)"/>`;
+      for (let k = 0; k < 4 + 16 * big; k++) {
+        const [lx, ly] = go(town[0], town[1], r() * 360, r() ** 1.4 * s);
+        lots[i % 3] += `M${fx(lx)} ${fx(ly)}h.01`;
+      }
+    }
+  }
+  const lamps = lots.map((d, i) => `<path d="${d}" style="stroke-linecap:round;stroke:${['#ffd083', '#fff1d2', '#ffb869'][i]};stroke-width:${fx(size * 0.0085)}"/>`);
+  /** A circle about its middle. */
+  const disc = (q, paint) => `<circle cx="${fx(c)}" cy="${fx(c)}" r="${fx(q)}" style="fill:url(#${paint})"/>`;
+  return box(
+    size,
+    size,
+    worldPaint(0.25, 0.24) +
+      screen(
+        disc(R * 1.25, 'midnight-air') + disc(R, 'midnight-globe') + `<path d="${land}" style="fill:#16294a"/>${glow}${lamps[0]}`
+      ) +
+      lamps
+        .slice(1)
+        .map((l, i) => el('midnight-lamps', { inset: '0', '--d': `${5 + i * 2}s`, '--delay': `${-i * 3}s` }, screen(l)))
+        .join('') +
+      screen(
+        disc(R, 'midnight-veil') +
+          `<circle cx="${fx(c)}" cy="${fx(c)}" r="${fx(R)}" style="stroke:url(#midnight-rim);stroke-width:${fx(size * 0.008)}"/>`
+      )
+  );
+}
+
+/** The moon a few days before it's full, `size` px across with its glow. */
+export const moonAt = (size) =>
+  box(size, size, sprite('midnight-hover', 0, 0, size, size, '-27 -27 54 54', `<g transform="rotate(-24)">${MIDNIGHT_MOON}</g>`));
+
+/** The Milky Way across a sky full of stars, filling a box of `w` x `h` px. */
+export function milkyWayAt(w, h, seed = 4) {
+  const r = seeded(seed);
+  return box(
+    w,
+    h,
+    el('midnight-full', { background: 'linear-gradient(#0c1220, #121d38)' }) +
+      screen(
+        milkyWay(r, w, h, w > h * 1.5 ? -18 : -42, w / 2, h / 2) +
+          starDust(r, 30 + (w * h) / 1100, () => [r() * w, r() * h], [0.8, 2.6], [0.3, 0.95])
+      ),
+    'midnight-cut'
+  );
+}
+
+/** The space station, `size` px across, floating. */
+export const spaceStation = (size) =>
+  box(size, size, sprite('midnight-hover', 0, size / 6, size, size / 1.5, '-32 -21.300 64 42.600', STATION));
+
+/** Shooting stars, one after another, filling a box of `w` x `h` px. */
+export function shootingStars(w, h, seed = 6) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let out = '';
+  const n = 6;
+  for (let i = 0; i < n; i++)
+    out += el('midnight-streak', {
+      left: `${fx(w * (((i * 0.618) % 1) * 0.9 - 0.15))}px`,
+      top: `${fx(h * between(r, 0, 0.4))}px`,
+      width: `${fx(m * between(r, 0.35, 0.65))}px`,
+      '--a': deg(between(r, 30, 38)),
+      '--far': `${fx(m * between(r, 0.9, 1.4))}px`,
+      '--delay': `${fx((-7 * i) / n)}s`,
+    });
+  return box(
+    w,
+    h,
+    el('midnight-full', { background: 'linear-gradient(#0c1220, #15254a)' }) +
+      screen(starDust(r, 30 + (w * h) / 800, () => [r() * w, r() * h], [0.8, 2.6], [0.3, 0.95])) +
+      out,
+    'midnight-cut'
+  );
+}
+
+/** A star that shines, `size` px across. */
+export const shiningStar = (size) =>
+  box(size, size, sprite('midnight-shine', 0, 0, size, size, '-24 -24 48 48', GLINT));
+
+/** Light going round behind the edge of the planet, filling a box of `w` x `h` px. */
+export function dawn(w, h, seed = 12) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const top = h * 0.62;
+  const world = sleepingWorld(r, w, h, Math.max(w, h) * 1.05, top);
+  const [gw, gh] = [m * 1.5, m * 0.95];
+  return box(
+    w,
+    h,
+    el('midnight-full', { background: 'linear-gradient(#0f1626, #17294b)' }) +
+      screen(starDust(r, 30 + (w * h) / 1100, () => [r() * w, r() * top], [0.8, 2.6], [0.3, 0.95])) +
+      el('midnight-dawn midnight-daily', {
+        left: `${fx(w / 2 - gw / 2)}px`,
+        top: `${fx(top - gh / 2)}px`,
+        width: `${fx(gw)}px`,
+        height: `${fx(gh)}px`,
+        'transform-origin': `50% ${fx(world.cy - top + gh / 2)}px`,
+        '--out': deg(world.span * 1.5),
+      }) +
+      world.h,
+    'midnight-cut'
+  );
+}
+
+/** A city by night from high above, with its river, filling a box of `w` x `h` px. Another `seed` lays its streets another way. */
+export function cityBelow(w, h, seed = 2) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const [cx, cy] = [w * 0.5, h * 0.42];
+  const far = Math.hypot(w, h) * 0.62;
+  const lots = ['', '', ''];
+  /** How far down the river is, at x. */
+  const river = (x) => h * 0.68 + m * 0.11 * Math.sin((x / m) * 2.3 + 0.4) + (x - cx) * 0.1;
+  /** A street lamp (but not in the river, unless it's on a bridge). */
+  const lamp = (x, y, lot, bridge) => {
+    if (x < 0 || x > w || y < 0 || y > h || (!bridge && Math.abs(y - river(x)) < m * 0.05)) return;
+    lots[lot] += `M${fx(x)} ${fx(y)}h.01`;
+  };
+  // blocks: short streets on a grid that leans, most of them near the middle
+  const step = m * 0.047;
+  const n = Math.ceil(far / step);
+  for (const turn of [16, 106])
+    for (let i = -n; i <= n; i++)
+      for (let k = -n; k <= n; k++) {
+        const [x, y] = go(...go(cx, cy, turn, i * step), turn + 90, k * step);
+        const d = Math.hypot(x - cx, y - cy) / far;
+        if (r() > 1.05 - d * 1.7 + 0.35 * Math.sin(x / (m * 0.17)) * Math.cos(y / (m * 0.13))) continue;
+        for (let q = 0; q < 4; q++) lamp(...go(x, y, turn, (q * step) / 4), d < 0.16 ? 1 : 2);
+      }
+  // the big roads: one round it, and some that lead away over bridges
+  for (let a = 0; a < 360; a += 1.6) lamp(...go(cx, cy, a, m * (0.43 + 0.03 * Math.sin(a / 24))), 1, true);
+  for (const [a, bend] of [[38, 12], [111, -9], [172, 14], [236, -12], [301, 10], [352, -7]])
+    for (let d = m * 0.03; d < far * 1.2; d += m * 0.0165) lamp(...go(cx, cy, a + bend * (d / m), d), d < m * 0.44 ? 0 : 1, true);
+  return box(
+    w,
+    h,
+    el('midnight-full', {
+      background: `radial-gradient(circle at 50% 42%, rgba(255, 170, 88, 0.42), rgba(255, 150, 70, 0.13) ${fx(m * 0.42)}px, transparent ${fx(m * 0.85)}px), linear-gradient(#111b30, #0c1424)`,
+    }) +
+      lots
+        .map((d, i) =>
+          el(
+            i ? 'midnight-lamps' : 'midnight-full',
+            { inset: '0', '--d': `${4 + i * 3}s`, '--delay': `${-i * 2}s` },
+            screen(
+              `<path d="${d}" style="stroke-linecap:round;stroke:${['#fff3d8', '#ffd692', '#ffb866'][i]};stroke-opacity:${[1, 0.9, 0.62][i]};stroke-width:${fx(m * [0.0105, 0.008, 0.0062][i])}"/>`
+            )
+          )
+        )
+        .join(''),
+    'midnight-cut'
+  );
+}
+
+/** A great storm from high above, turning slowly, with lightning inside it, filling a box of `w` x `h` px. */
+export function stormBelow(w, h, seed = 5) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let cloud = '';
+  // bands of cloud winding out from its eye, thinner and further apart as they go
+  for (let arm = 0; arm < 3; arm++)
+    for (let i = 0; i < 64; i++) {
+      const t = i / 63;
+      const a = arm * 120 + t * 470;
+      const d = m * (0.075 + 0.6 * t ** 1.25);
+      for (let k = 0; k < 2; k++) {
+        const [x, y] = go(0, 0, a + between(r, -4, 4), d + m * between(r, -0.02, 0.02) * (0.4 + t));
+        const long = m * (0.05 + 0.1 * t) * between(r, 0.8, 1.3);
+        cloud += `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(long)}" ry="${fx(m * (0.018 + 0.024 * t) * between(r, 0.7, 1.3))}" transform="rotate(${fx(a - 9)} ${fx(x)} ${fx(y)})" style="fill:url(#midnight-storm);fill-opacity:${fx(1 - 0.75 * t)}"/>`;
+      }
+    }
+  const S = m * 1.75;
+  let flashes = '';
+  [[0.16, -0.18], [-0.24, 0.06], [0.08, 0.27], [-0.1, -0.3]].forEach(([x, y], i) => {
+    const s = m * between(r, 0.26, 0.38);
+    flashes += el('midnight-flicker', {
+      left: `${fx(w / 2 + m * x - s / 2)}px`,
+      top: `${fx(h / 2 + m * y - s / 2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--d': `${fx(4.4 + i * 1.3)}s`,
+      '--delay': `${fx(-i * 1.7)}s`,
+    });
+  });
+  return box(
+    w,
+    h,
+    el('midnight-full', { background: 'radial-gradient(circle, #15254a, #0c1528 80%)' }) +
+      sprite(
+        'midnight-swirl',
+        w / 2 - S / 2,
+        h / 2 - S / 2,
+        S,
+        S,
+        `${fx(-S / 2)} ${fx(-S / 2)} ${fx(S)} ${fx(S)}`,
+        `<defs>${rad('midnight-storm', [[0, '#d6e4ff', 0.6], [0.5, '#b3caf8', 0.28], [1, '#8fb0f0', 0]])}</defs>${cloud}`
+      ) +
+      flashes,
+    'midnight-cut'
+  );
+}
+@@css
+/* floating */
+.midnight-hover {
+  will-change: transform;
+  animation: midnight-hover 7s ease-in-out infinite alternate;
+}
+@keyframes midnight-hover {
+  from {
+    transform: translateY(-2.5%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(2.5%) rotate(3deg);
+  }
+}
+/* town lights, some brighter and some dimmer by turns */
+.midnight-lamps {
+  animation: midnight-lamps var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes midnight-lamps {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* a star shining */
+.midnight-shine {
+  will-change: transform;
+  animation: midnight-shine 2.6s ease-in-out infinite alternate;
+}
+@keyframes midnight-shine {
+  from {
+    transform: scale(0.62) rotate(-8deg);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(0.98) rotate(8deg);
+    opacity: 1;
+  }
+}
+/* shooting stars, one after another */
+.midnight-streak {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(188, 213, 255, 0.5) 60%, #fff);
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: midnight-streak 7s linear var(--delay) infinite;
+}
+@keyframes midnight-streak {
+  0% {
+    transform: rotate(var(--a)) scaleX(0.2);
+    opacity: 0;
+  }
+  3%,
+  8% {
+    opacity: 1;
+  }
+  13%,
+  100% {
+    transform: rotate(var(--a)) translateX(var(--far)) scaleX(1);
+    opacity: 0;
+  }
+}
+/* the light behind the edge, over and over */
+.midnight-daily {
+  animation-duration: 9s;
+  animation-iteration-count: infinite;
+}
+/* the storm turning, and lightning in it */
+.midnight-swirl {
+  will-change: transform;
+  animation: midnight-swirl 90s linear infinite;
+}
+@keyframes midnight-swirl {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+.midnight-flicker {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(226, 236, 255, 0.85), rgba(140, 176, 255, 0.35) 45%, transparent);
+  opacity: 0;
+  animation: midnight-flicker var(--d) linear var(--delay) infinite;
+}
+@keyframes midnight-flicker {
+  0%,
+  4%,
+  7%,
+  14%,
+  100% {
+    opacity: 0;
+  }
+  2% {
+    opacity: 0.9;
+  }
+  5% {
+    opacity: 0.5;
+  }
+  9% {
+    opacity: 1;
+  }
+}
+@@paper linear-gradient(#0f1626, #1b2c4f)
+@@items
+{ id: 'globe', name: { en: 'Planet at night', es: 'Planeta de noche' }, draw: (s) => globe(s) },
+{ id: 'station', name: { en: 'Space station', es: 'Estación espacial' }, draw: (s) => spaceStation(s) },
+{ id: 'edge', name: { en: 'Edge of the planet', es: 'Borde del planeta' }, fills: true, wide: true, draw: (w, h) => planetBelow(w, h) },
+{ id: 'moon', name: { en: 'Moon', es: 'Luna' }, draw: (s) => moonAt(s) },
+{ id: 'milky-way', name: { en: 'Milky Way', es: 'Vía Láctea' }, fills: true, draw: (w, h) => milkyWayAt(w, h) },
+{ id: 'city', name: { en: 'City from above', es: 'Ciudad desde arriba' }, fills: true, draw: (w, h) => cityBelow(w, h) },
+{ id: 'star', name: { en: 'Shining star', es: 'Estrella brillante' }, draw: (s) => shiningStar(s) },
+{ id: 'dawn', name: { en: 'Dawn from space', es: 'Amanecer desde el espacio' }, fills: true, wide: true, draw: (w, h) => dawn(w, h) },
+{ id: 'shooting-stars', name: { en: 'Shooting stars', es: 'Estrellas fugaces' }, fills: true, draw: (w, h) => shootingStars(w, h) },
+{ id: 'storm', name: { en: 'Storm from above', es: 'Tormenta desde arriba' }, fills: true, draw: (w, h) => stormBelow(w, h) },
