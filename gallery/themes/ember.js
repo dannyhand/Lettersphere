@@ -408,11 +408,13 @@ export function bedOfCoals(w, h, seed = 3) {
   const r = seeded(seed);
   const m = Math.min(w, h);
   const lots = ['', '', ''];
-  for (let j = 0; j < 5; j++) {
-    const size = m * (0.13 + j * 0.022);
+  const rows = Math.max(5, Math.round((h / m) * 4) + 1); // (more of them in a tall space, or they'd lie far apart)
+  for (let j = 0; j < rows; j++) {
+    const t = j / (rows - 1); // (they get bigger toward the front)
+    const size = m * (0.13 + t * 0.088);
     for (let x = -size * r(); x < w + size; x += size * between(r, 1.5, 1.86)) {
-      const y = h * (0.02 + j * 0.25) + size * between(r, -0.28, 0.28);
-      const one = coal(r, x, y, size, mix('#38241d', '#17100d', j / 4));
+      const y = h * (0.02 + t) + size * between(r, -0.28, 0.28);
+      const one = coal(r, x, y, size, mix('#38241d', '#17100d', t));
       lots[0] += `<path d="${one.outline}" transform="translate(0 ${fx(size * 0.09)})" style="fill:#ff9340"/>${one.cold}`;
       const kind = r();
       if (kind < 0.3) lots[1 + (j % 2)] += one.hot;

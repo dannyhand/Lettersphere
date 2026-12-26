@@ -44,15 +44,16 @@ async def main(ids):
             await page.route(SITE + '**', serve)
             await page.goto(SITE)
             await page.add_style_tag(url=f'{SITE}{theme}.css')
-            await page.evaluate(
+            scripted = await page.evaluate(
                 """async ([theme, w, h]) => {
                     const { background, begin } = await import(`/${theme}.js`);
                     document.body.innerHTML = background(w, h);
                     begin?.(document.body); // (what a script moves in it, in the few that have some)
+                    return !!begin;
                 }""",
                 [theme, *SIZE],
             )
-            await page.wait_for_timeout(700)
+            await page.wait_for_timeout(5000 if scripted else 700)  # (time for that to show)
             shot = Image.open(io.BytesIO(await page.screenshot())).convert('RGB').resize(SIZE, Image.LANCZOS)
             out = THEMES / f'{theme}.webp'
             shot.save(out, quality=82, method=6)
