@@ -598,8 +598,9 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgba(120, 150, 165, 0.5),
-    rgba(90, 125, 142, 0.24) 55%,
+    rgba(120, 152, 168, 0.34),
+    rgba(104, 138, 155, 0.2) 38%,
+    rgba(92, 126, 143, 0.07) 70%,
     transparent
   );
   opacity: 0;
@@ -688,6 +689,43 @@
 .bv-hover {
   will-change: transform;
   animation: bv-dive 8s ease-in-out infinite alternate;
+}
+/* a dumbo octopus: drifting more slowly than the anglerfish, a glow round it, flapping its ears */
+.bv-idle {
+  animation-duration: 15s;
+}
+.bv-aura,
+.bv-flap {
+  position: absolute;
+  inset: 0;
+}
+.bv-aura {
+  inset: -25%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 143, 199, 0.3),
+    rgba(255, 143, 199, 0.09) 55%,
+    transparent
+  );
+}
+.bv-flap {
+  transform-origin: 50% 36%;
+  will-change: transform;
+  animation: bv-flap 1.3s ease-in-out infinite alternate;
+}
+.bv-flap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bv-flap {
+  from {
+    transform: scaleY(1.08);
+  }
+  to {
+    transform: scaleY(0.45);
+  }
 }
 .bv-lure {
   position: absolute;

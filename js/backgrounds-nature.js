@@ -2012,8 +2012,8 @@ function jelly(r, [light, full], id) {
 
 /**
  * A whale swimming to the right, about 116 long, its middle at (0, 0).
- * lights: null for one far off (a plain shape in `colour`), or the names (in
- * GLOW) of the colours of the spots of light along its side.
+ * lights: null for one far off (hardly lighter than the water), or the names
+ * (in GLOW) of the colours of the spots of light along its side.
  */
 function whale(colour, lights = null) {
   const body =
@@ -2024,7 +2024,15 @@ function whale(colour, lights = null) {
     `<path d="M-17-12.6C-20-16-24-17.4-28-17C-26.4-14-26-11.5-26.6-9.6Z" style="fill:${colour}"/>` +
     `<path d="${body}" style="fill:${colour}"/>`;
   if (!lights) {
-    return `${h}<path d="M20 12C17 20 10 27 1 30C1 23 6 15 11 11Z" style="fill:${colour}"/>`;
+    // (its belly, grooves, mouth, eye and near flipper can just be made out)
+    const pale = mix(colour, '#2f7d92', 0.3);
+    return (
+      h +
+      `<path d="M51.8 3C49 9.4 41 14.6 26 15.5C2 17-22 11-34 5.5C-12 9.5 14 9.6 28 6.6C38 4.6 46 3 51.8 3Z" style="fill:${pale}"/>` +
+      `<path d="M44 5.6C36 10 24 12 10 12.4M48 5.6C41 11 32 13.8 20 14.4M37 5.6C28 8.8 16 10.2 2 10.2M51.8 2.6C44 3.2 38 5 30 5.4" style="fill:none;stroke:${colour};stroke-width:.7;stroke-linecap:round"/>` +
+      `<circle cx="27" cy="2.4" r="1" style="fill:#06202c"/><path d="M-38-1C-16-13 24-15 46-6" style="fill:none;stroke:${pale};stroke-opacity:.7;stroke-width:.8;stroke-linecap:round"/>` +
+      `<path d="M20 11C17 20 10 27 1 30C1 23 6 14 11 10Z" style="fill:${mix(colour, '#2f7d92', 0.14)}"/>`
+    );
   }
   // its paler belly with grooves, its mouth and eye, and the near flipper
   h +=
@@ -2092,6 +2100,86 @@ const SUBMARINE =
   // its lamp
   '<path d="M-9 8.4L-13.6 7.4L-14.6 11L-9.6 12Z" style="fill:#7a5a2a"/><circle cx="-14" cy="9.4" r="1.9" style="fill:#fffbe0"/>';
 
+// A dumbo octopus, about 50 wide, its middle at (0, 0): the fins it flaps like
+// ears, and the rest of it.
+const DUMBO_EARS =
+  '<path d="M-9-7C-13-16-21-19-24.500-14.500C-26-9-18-3-9.500-3ZM9-7C13-16 21-19 24.500-14.500C26-9 18-3 9.500-3Z" style="fill:#d9658a"/><path d="M-10-6.500C-14-12-19-14.500-22-12.500M10-6.500C14-12 19-14.500 22-12.500" style="fill:none;stroke:#ffb3c2;stroke-width:.8;stroke-linecap:round"/>';
+const DUMBO =
+  '<defs><radialGradient id="bv-dumbo" cx=".42" cy=".22" r=".85"><stop offset="0" stop-color="#ffc4cd"/><stop offset=".5" stop-color="#f58ba2"/><stop offset="1" stop-color="#b8476f"/></radialGradient></defs>' +
+  '<path d="M-11 2C-17 9-20.500 17-20 23Q-16.500 19-14 24Q-10.500 19-7 25.500Q-3.500 20 0 25.500Q3.500 20 7 25.500Q10.500 19 14 24Q16.500 19 20 23C20.500 17 17 9 11 2Z" style="fill:#b8476f"/>' +
+  '<path d="M-8 6C-12 12-13.500 18-14 24M-3.500 8C-5.500 14-7 20-7 25.500M0 8V25.500M3.500 8C5.500 14 7 20 7 25.500M8 6C12 12 13.500 18 14 24" style="fill:none;stroke:#f58ba2;stroke-width:1.300;stroke-linecap:round"/>' +
+  '<path d="M-12 2C-14-12-8-20 0-20S14-12 12 2C12 8.500 7.500 12 0 12S-12 8.500-12 2Z" style="fill:url(#bv-dumbo)"/><path d="M-6.500-13.500C-4.500-16.500-1.500-17.800 1-17.800" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.600;stroke-linecap:round"/>' +
+  '<circle cx="-5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="-6.500" cy="-.5" r="1" style="fill:#fff"/><circle cx="4.700" cy="-.5" r="1" style="fill:#fff"/>' +
+  '<path d="M-1.600 4.600Q0 6 1.600 4.600" style="fill:none;stroke:#3a1026;stroke-width:.9;stroke-linecap:round"/><circle cx="-9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/><circle cx="9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/>';
+/** A dumbo octopus at (x, y), `s` across, hovering, flapping its ears. */
+const dumbo = (x, y, s, dx, dy) =>
+  el(
+    'bv-hover bv-idle',
+    {
+      left: `${fx(x - s / 2)}px`,
+      top: `${fx(y - s / 2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(dx)}px`,
+      '--dy': `${fx(dy)}px`,
+    },
+    `<div class="bv-aura"></div><div class="bv-flap"><svg viewBox="-27 -24 54 54">${DUMBO_EARS}</svg></div>` +
+      `<div class="bv-pulse" style="--d:2.6s"><svg viewBox="-27 -24 54 54">${DUMBO}</svg></div>`
+  );
+// A ship that went down long ago, its middle at (0, 0), about 150 long.
+const WRECK =
+  '<path d="M-70-12C-66 6-58 14-40 16H40C52 14 60 4 64-16L44-14L40-22L30-14L18-15L12-9L2-15L-14-14L-20-20L-28-13L-46-14L-52-24L-58-13Z" style="fill:#0b2e3e"/><path d="M-66-4C-40 2 30 3 60-6M-62 4C-40 9 28 10 54 2" style="fill:none;stroke:#134456;stroke-width:1.500"/>' +
+  '<path d="M-30-14L-34-62M-30-14L-29-62M-52-48L-10-55M14-14L22-50M14-14L16-48M-2-36L38-40" style="fill:none;stroke:#0b2e3e;stroke-width:3;stroke-linecap:round"/><path d="M-50-47C-42-38-24-38-12-53" style="fill:none;stroke:#134456;stroke-width:1.200"/>' +
+  '<path d="M-31-60L-66-13M-31-60L12-14M20-49L60-15" style="stroke:#0b2e3e;stroke-width:.9"/><circle cx="-40" cy="4" r="3.400" style="fill:#051926"/><circle cx="-22" cy="5.500" r="3.400" style="fill:#051926"/><circle cx="-4" cy="6" r="3.400" style="fill:#051926"/>' +
+  '<circle cx="14" cy="6" r="3.400" style="fill:#051926"/><circle cx="32" cy="5" r="3.400" style="fill:#051926"/><path d="M36 16C34 8 42 4 48 8C52 10 50 14 46 15Z" style="fill:#051926"/><path d="M64-16L84-28L66-10Z" style="fill:#0b2e3e"/>';
+
+/** A knobbly chimney of rock over a vent, s0 tall, standing on (0, 0): narrower at the top, its mouth glowing. */
+function chimney(r, s0) {
+  const w = s0 * 0.2;
+  /** One side of its outline (s: -1 left, 1 right), as points in the order they're drawn. */
+  const side = (s) => {
+    const d = [];
+    for (let k = 0; k <= 5; k++) {
+      const t = k / 5;
+      d.push([s * w * (1.5 - t * 1.05 + between(r, -0.13, 0.13)), -s0 * t]);
+    }
+    return s < 0 ? d : d.reverse();
+  };
+  const outline = [...side(-1), ...side(1)].map((p) => p.map(fx).join(' ')).join('L');
+  return (
+    `<ellipse cy="${fx(-s0)}" rx="${fx(w * 2.6)}" ry="${fx(w * 2)}" style="fill:url(#bv-vent)"/>` +
+    `<path d="M${outline}Z" style="fill:#12384a;stroke:#12384a;stroke-width:${fx(w * 0.3)};stroke-linejoin:round"/>` +
+    `<path d="M${fx(w * 0.5)} ${fx(-s0 * 0.92)}L${fx(w * 0.62)} ${fx(-s0 * 0.5)}L${fx(w * 1.05)} ${fx(-s0 * 0.1)}" style="fill:none;stroke:#24586b;stroke-width:${fx(w * 0.22)};stroke-linecap:round;stroke-linejoin:round"/>` +
+    `<path d="M${fx(-w * 0.2)} ${fx(-s0 * 0.8)}L${fx(-w * 0.42)} ${fx(-s0 * 0.55)}L${fx(-w * 0.1)} ${fx(-s0 * 0.36)}" style="fill:none;stroke:#ff9a64;stroke-opacity:.9;stroke-width:${fx(w * 0.13)};stroke-linecap:round;stroke-linejoin:round"/>` +
+    // rings of crust round it, and a small spire at its foot
+    `<path d="M${fx(-w * 0.82)} ${fx(-s0 * 0.62)}Q0 ${fx(-s0 * 0.55)} ${fx(w * 0.86)} ${fx(-s0 * 0.64)}M${fx(-w * 1.12)} ${fx(-s0 * 0.32)}Q0 ${fx(-s0 * 0.23)} ${fx(w * 1.16)} ${fx(-s0 * 0.33)}" style="fill:none;stroke:#0b2836;stroke-width:${fx(w * 0.16)};stroke-linecap:round"/>` +
+    `<path d="M${fx(w * 0.9)} 0L${fx(w * 1.35)} ${fx(-s0 * 0.5)}L${fx(w * 1.72)} ${fx(-s0 * 0.51)}L${fx(w * 2.5)} 0Z" style="fill:#103546;stroke:#103546;stroke-width:${fx(w * 0.2)};stroke-linejoin:round"/><ellipse cx="${fx(w * 1.53)}" cy="${fx(-s0 * 0.51)}" rx="${fx(w * 0.24)}" ry="${fx(w * 0.09)}" style="fill:#e07a4a"/>` +
+    `<ellipse cy="${fx(-s0)}" rx="${fx(w * 0.5)}" ry="${fx(w * 0.17)}" style="fill:#ffc48a"/>`
+  );
+}
+/** A sea pen standing on (0, 0), s tall: a stalk with a feather of lights, in `full`. */
+function seaPen(s, full) {
+  let d = `<path d="M0 0V${fx(-s)}" style="fill:none;stroke:${full};stroke-opacity:.5;stroke-width:${fx(s * 0.06)};stroke-linecap:round"/>`;
+  for (let j = 1; j <= 5; j++) {
+    const yy = -s * (0.25 + j * 0.15);
+    const w = s * (0.34 - j * 0.045);
+    d += `<path d="M0 ${fx(yy + s * 0.08)}L${fx(-w)} ${fx(yy)}M0 ${fx(yy + s * 0.08)}L${fx(w)} ${fx(yy)}" style="stroke:${full};stroke-opacity:.45;stroke-width:${fx(s * 0.04)};stroke-linecap:round"/><circle cx="${fx(-w)}" cy="${fx(yy)}" r="${fx(s * 0.055)}" style="fill:${full}"/><circle cx="${fx(w)}" cy="${fx(yy)}" r="${fx(s * 0.055)}" style="fill:${full}"/>`;
+  }
+  return d;
+}
+/** Tube worms: n white tubes with soft red plumes, fanned out from (0, 0), s tall. */
+function tubeWorms(r, n, s) {
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = -26 + (52 * i) / (n - 1) + between(r, -4, 4);
+    const [tx, ty] = go(0, 0, a, s * between(r, 0.62, 1));
+    const w = s * 0.075;
+    d +=
+      `<path d="M${fx(tx * 0.16)} 0Q${fx(tx * 0.3)} ${fx(ty * 0.6)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${mix('#cfe3e2', '#5d8790', r() * 0.7)};stroke-width:${fx(w)};stroke-linecap:round"/>` +
+      `<path d="M0 0C${fx(-w * 1.4)} ${fx(-w * 1.3)} ${fx(-w * 0.9)} ${fx(-w * 3.6)} 0 ${fx(-w * 4)}C${fx(w * 0.9)} ${fx(-w * 3.6)} ${fx(w * 1.4)} ${fx(-w * 1.3)} 0 0Z" transform="translate(${fx(tx)} ${fx(ty)}) rotate(${fx(a)})" style="fill:${pick(r, ['#ff6f91', '#ff8fc7', '#e8557d'])}"/>`;
+  }
+  return d;
+}
 /** A lanternfish facing right, 14 long, with its row of lights. */
 const lanternfish = (x, y, s, c) =>
   put(
@@ -2104,8 +2192,9 @@ const lanternfish = (x, y, s, c) =>
 /**
  * Deep Sea: far below the light, where the animals make their own. Jellyfish
  * rise through the dark, an anglerfish waits over the sea bed with its lure
- * lit, smoke climbs from vents among tube worms, a small submarine searches
- * with its lamp, and a whale goes by far off.
+ * lit, a dumbo octopus flaps its ears, smoke climbs from vents among tube
+ * worms, a small submarine searches with its lamp, a wreck lies on a ridge,
+ * and a whale goes by far off.
  */
 function deepSea(r) {
   const { W, H, M, wide } = view();
@@ -2172,29 +2261,31 @@ function deepSea(r) {
     const s = M * between(r, 0.007, 0.015);
     bed += `<circle cx="${fx(x)}" cy="${fx(heightAt(far, x) + M * between(r, 0.015, 0.14))}" r="${fx(s)}" style="fill:url(#bv-g-${pick(r, Object.keys(GLOW))});fill-opacity:.8"/>`;
   }
+  // the wreck, lying on the far ridge, a glimmer in two of its ports
+  const [shipX, shipW] = wide ? [W * 0.6, M * 0.4] : [W * 0.53, M * 0.46];
+  const shipY = heightAt(far, shipX);
+  bed = `<g transform="translate(${fx(shipX)} ${fx(shipY - shipW * 0.03)}) rotate(-7) scale(${fx(shipW / 150)})">${WRECK}<circle cx="-22" cy="5.5" r="7" style="fill:url(#bv-g-teal);fill-opacity:.8"/><circle cx="14" cy="6" r="6" style="fill:url(#bv-g-teal);fill-opacity:.6"/></g>${bed}`;
+  /** Stones along a ridge: n of them, up to s across, the light on their tops. */
+  const stones = (pts, n, s, dark, light) => {
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const x = W * ((i + r()) / n);
+      const w = M * s * between(r, 0.35, 1);
+      const y = heightAt(pts, x) + M * 0.012;
+      const top = `M${fx(x - w)} ${fx(y)}Q${fx(x - w * 0.9)} ${fx(y - w * 0.85)} ${fx(x - w * 0.1)} ${fx(y - w * 0.8)}T${fx(x + w)} ${fx(y)}`;
+      d += `<path d="${top}Z" style="fill:${dark}"/><path d="M${fx(x - w * 0.8)} ${fx(y - w * 0.42)}Q${fx(x - w * 0.5)} ${fx(y - w * 0.74)} ${fx(x)} ${fx(y - w * 0.76)}" style="fill:none;stroke:${light};stroke-width:${fx(M * 0.004)};stroke-linecap:round"/>`;
+    }
+    return d;
+  };
+  bed += stones(far, Math.round((W / M) * 5), 0.034, '#0f3b4d', '#22607a');
   let chimneys = '';
-  for (const v of vents) {
-    // a knobbly chimney, narrower at the top, its mouth glowing
-    const w = v.s * 0.2;
-    // one side of its outline (s: -1 left, 1 right), as points in the order they're drawn
-    const side = (s) => {
-      const d = [];
-      for (let k = 0; k <= 5; k++) {
-        const t = k / 5;
-        d.push([s * w * (1.5 - t * 1.05 + between(r, -0.13, 0.13)), -v.s * t]);
-      }
-      return s < 0 ? d : d.reverse();
-    };
-    const outline = [...side(-1), ...side(1)].map((p) => p.map(fx).join(' ')).join('L');
-    chimneys +=
-      `<g transform="translate(${fx(v.x)} ${fx(v.y)}) rotate(${v.lean})">` +
-      `<ellipse cy="${fx(-v.s)}" rx="${fx(w * 2.6)}" ry="${fx(w * 2)}" style="fill:url(#bv-vent)"/>` +
-      `<path d="M${outline}Z" style="fill:#12384a;stroke:#12384a;stroke-width:${fx(w * 0.3)};stroke-linejoin:round"/>` +
-      `<path d="M${fx(w * 0.5)} ${fx(-v.s * 0.92)}L${fx(w * 0.62)} ${fx(-v.s * 0.5)}L${fx(w * 1.05)} ${fx(-v.s * 0.1)}" style="fill:none;stroke:#24586b;stroke-width:${fx(w * 0.22)};stroke-linecap:round;stroke-linejoin:round"/>` +
-      `<path d="M${fx(-w * 0.2)} ${fx(-v.s * 0.8)}L${fx(-w * 0.42)} ${fx(-v.s * 0.55)}L${fx(-w * 0.1)} ${fx(-v.s * 0.36)}" style="fill:none;stroke:#ff9a64;stroke-opacity:.9;stroke-width:${fx(w * 0.13)};stroke-linecap:round;stroke-linejoin:round"/>` +
-      `<ellipse cy="${fx(-v.s)}" rx="${fx(w * 0.5)}" ry="${fx(w * 0.17)}" style="fill:#ffc48a"/></g>`;
-  }
-  const bedTop = Math.min(...far.map((p) => p[1]), ...vents.map((v) => v.y - v.s * 1.5));
+  for (const v of vents)
+    chimneys += `<g transform="translate(${fx(v.x)} ${fx(v.y)}) rotate(${v.lean})">${chimney(r, v.s)}</g>`;
+  const bedTop = Math.min(
+    ...far.map((p) => p[1]),
+    shipY - shipW * 0.52,
+    ...vents.map((v) => v.y - v.s * 1.5)
+  );
   h += strip(
     `<defs>${GLOW_FILLS}<radialGradient id="bv-vent"><stop offset="0" stop-color="#ff9a64" stop-opacity=".5"/><stop offset="1" stop-color="#ff8a5c" stop-opacity="0"/></radialGradient></defs>${bed}${chimneys}`,
     bedTop
@@ -2202,7 +2293,7 @@ function deepSea(r) {
   // smoke climbing from each vent: soft puffs, three to a vent
   for (const v of vents)
     for (let i = 0; i < 3; i++) {
-      const s = v.s * 0.55;
+      const s = v.s * 0.62;
       const top = [v.x + Math.sin((v.lean * Math.PI) / 180) * v.s, v.y - v.s];
       h += el('bv-smoke', {
         left: `${fx(top[0] - s / 2)}px`,
@@ -2309,36 +2400,24 @@ function deepSea(r) {
 
   // ---- the near ridge, rocks at the very front, with a few glowing things growing on them
   const front = ridge(wide ? 1.0 : 0.985, 0.02, 0.2);
-  let rocks = land(near, W, H, '#051a26') + land(front, W, H, '#020c13');
+  let rocks =
+    stones(near, Math.round((W / M) * 4), 0.055, '#0e3444', '#235a6d') +
+    land(near, W, H, '#051a26') +
+    stones(front, Math.round((W / M) * 4), 0.06, '#0a2734', '#184556') +
+    land(front, W, H, '#020c13');
   for (let i = 0; i < 9; i++) {
     const x = W * ((i + between(r, 0.2, 0.8)) / 9);
     const y = heightAt(front, x) + M * 0.006;
     const s = M * between(r, 0.035, 0.06);
     const [, full] = pick(r, kinds);
-    // a sea pen: a stalk with a feather of lights
-    let d = `<path d="M0 0V${fx(-s)}" style="fill:none;stroke:${full};stroke-opacity:.5;stroke-width:${fx(s * 0.06)};stroke-linecap:round"/>`;
-    for (let j = 1; j <= 5; j++) {
-      const yy = -s * (0.25 + j * 0.15);
-      const w = s * (0.34 - j * 0.045);
-      d += `<path d="M0 ${fx(yy + s * 0.08)}L${fx(-w)} ${fx(yy)}M0 ${fx(yy + s * 0.08)}L${fx(w)} ${fx(yy)}" style="stroke:${full};stroke-opacity:.45;stroke-width:${fx(s * 0.04)};stroke-linecap:round"/><circle cx="${fx(-w)}" cy="${fx(yy)}" r="${fx(s * 0.055)}" style="fill:${full}"/><circle cx="${fx(w)}" cy="${fx(yy)}" r="${fx(s * 0.055)}" style="fill:${full}"/>`;
-    }
-    rocks += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, -14, 14))})">${d}</g>`;
+    rocks += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, -14, 14))})">${seaPen(s, full)}</g>`;
   }
-  h += strip(rocks, Math.min(...near.map((p) => p[1])));
+  h += strip(rocks, Math.min(...near.map((p) => p[1])) - M * 0.05);
   // tube worms on the ridge
+  /** A clump of them at x. */
   const worms = (x, n, s) => {
-    // white tubes with soft red plumes, fanned out from one spot
-    let d = '';
-    for (let i = 0; i < n; i++) {
-      const a = -26 + (52 * i) / (n - 1) + between(r, -4, 4);
-      const [tx, ty] = go(0, 0, a, s * between(r, 0.62, 1));
-      const w = s * 0.075;
-      d +=
-        `<path d="M${fx(tx * 0.16)} 0Q${fx(tx * 0.3)} ${fx(ty * 0.6)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${mix('#cfe3e2', '#5d8790', r() * 0.7)};stroke-width:${fx(w)};stroke-linecap:round"/>` +
-        `<path d="M0 0C${fx(-w * 1.4)} ${fx(-w * 1.3)} ${fx(-w * 0.9)} ${fx(-w * 3.6)} 0 ${fx(-w * 4)}C${fx(w * 0.9)} ${fx(-w * 3.6)} ${fx(w * 1.4)} ${fx(-w * 1.3)} 0 0Z" transform="translate(${fx(tx)} ${fx(ty)}) rotate(${fx(a)})" style="fill:${pick(r, ['#ff6f91', '#ff8fc7', '#e8557d'])}"/>`;
-    }
     const y = heightAt(near, x) + M * 0.02;
-    return rocker(x, y, [s * 0.75, s * 1.4, s * 0.75, s * 0.1], d, {
+    return rocker(x, y, [s * 0.75, s * 1.4, s * 0.75, s * 0.1], tubeWorms(r, n, s), {
       turn: 2.5,
       secs: between(r, 4, 6),
       delay: r() * 5,
@@ -2357,6 +2436,11 @@ function deepSea(r) {
         [0.8, 9, 0.13],
       ])
     h += worms(W * x, n, M * s);
+
+  // ---- a dumbo octopus, hovering by
+  h += wide
+    ? dumbo(W * 0.555, H * 0.49, M * 0.17, M * 0.05, -M * 0.1)
+    : dumbo(W * 0.68, H * 0.53, M * 0.2, -M * 0.12, -M * 0.05);
 
   // ---- the anglerfish, over the rocks at the bottom
   const A = M * (wide ? 0.24 : 0.3);
@@ -2395,7 +2479,7 @@ function deepSea(r) {
   h += el(
     'bg-pan',
     { '--px': '-240px', '--py': '300px', '--d': '80s' },
-    `<svg class="bg-tile" style="top:-300px;left:0;width:calc(100% + 240px);height:calc(100% + 300px)"><defs><pattern id="bv-snow" width="240" height="300" patternUnits="userSpaceOnUse">${specks}</pattern></defs><rect width="100%" height="100%" fill="url(#bv-snow)"/></svg>`
+    `<svg style="top:-300px;left:0;width:calc(100% + 240px);height:calc(100% + 300px)"><defs><pattern id="bv-snow" width="240" height="300" patternUnits="userSpaceOnUse">${specks}</pattern></defs><rect width="100%" height="100%" fill="url(#bv-snow)"/></svg>`
   );
   for (let g = 0; g < 2; g++) {
     // (each a scatter of sparks, painted as one piece)

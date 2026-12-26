@@ -69,6 +69,7 @@ const READY = [
   'ember',
   'noir',
   'cosmos',
+  'deep-sea',
 ];
 
 const main = document.getElementById('gallery');
