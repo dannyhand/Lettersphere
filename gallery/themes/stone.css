@@ -1,0 +1,261 @@
+/*! Stone, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for stone.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.stone {
+  position: relative;
+}
+.stone-scene,
+.stone-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.stone-scene {
+  background: #4a4743;
+}
+.stone > * {
+  position: absolute;
+}
+.stone svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stone-shape {
+  will-change: transform;
+}
+
+.stone-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.stone-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in stone.js) */
+.stone-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.stone-float {
+  animation: stone-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes stone-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.stone-pulse {
+  opacity: 0;
+  animation: stone-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes stone-pulse {
+  50% {
+    opacity: var(--o);
+  }
+}
+
+.stone-twinkle {
+  animation: stone-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes stone-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.stone-glow {
+  inset: 0;
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.stone-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: stone-lit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes stone-lit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* its light on the water: one set of dashes comes up as the other goes down */
+.stone-shimmer {
+  opacity: 0.5;
+  will-change: opacity;
+  animation: stone-shimmer 1.7s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes stone-shimmer {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+.stone-gatelight {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 222, 150, 0.6),
+    rgba(255, 200, 110, 0.2) 50%,
+    transparent
+  );
+}
+
+.stone-mote {
+  width: 0.8cqmin;
+  height: 0.8cqmin;
+  border-radius: 50%;
+  background: #ffe2a0;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.stone-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: stone-win 4s ease-in-out both;
+}
+@keyframes stone-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.stone-win > * {
+  position: absolute;
+}
+
+/* wins: a cluster rushing upward (bubbles, fireflies, sparks) */
+.stone-gush {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: stone-gush var(--d) cubic-bezier(0.25, 0.6, 0.5, 1) var(--t) both;
+}
+@keyframes stone-gush {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.5));
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* a light that swells and dies away */
+.stone-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 214, 0.9),
+    rgba(255, 210, 122, 0.45) 40%,
+    transparent
+  );
+  animation: stone-vflare 3.8s ease-in-out both;
+}
+@keyframes stone-vflare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* an island in the air */
+.stone-hang {
+  will-change: transform;
+  animation: stone-hang 4s ease-in-out infinite alternate;
+}
+@keyframes stone-hang {
+  from {
+    transform: translateY(2%);
+  }
+  to {
+    transform: translateY(-2.5%);
+  }
+}
+/* light running over a floor: every tile of one step together */
+.stone-wave {
+  opacity: 0;
+  will-change: opacity;
+  animation: stone-wave 4s ease-in-out var(--delay) infinite;
+}
+@keyframes stone-wave {
+  0%,
+  40%,
+  100% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.75;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .stone * {
+    animation: none !important;
+  }
+  .stone .stone-pulse {
+    opacity: calc(var(--o) * var(--rs, 0.5));
+  }
+  .stone .stone-twinkle {
+    opacity: 0.45;
+  }
+}
+.reduce-motion .stone * {
+  animation: none !important;
+}
+.reduce-motion .stone .stone-pulse {
+  opacity: calc(var(--o) * var(--rs, 0.5));
+}
+.reduce-motion .stone .stone-twinkle {
+  opacity: 0.45;
+}

@@ -1389,6 +1389,7 @@ function clayWin(r, W, H) {
 // Stone
 // ======================================================================
 const ROCK = ['#a39c8e', '#998f80', '#aea698', '#938b7e'];
+const POOL = ['#6f9fd0', '#7dacdb', '#6897c9'];
 const GROUT = '#2e2a26'; // what the shaded sides of the blocks are mixed with
 // Carvings, each in a 20 x 20 square.
 const CARVINGS = [
@@ -1398,6 +1399,13 @@ const CARVINGS = [
   'M4 14L10 4L16 14ZM10 9V14',
   'M4 8Q7 4 10 8T16 8M4 14Q7 10 10 14T16 14',
 ];
+/** The four corners of a block's top, or a floor tile, about (x, y): u half its width, v half its depth. */
+const rhombus = (x, y, u, v) => [
+  [x, y - v],
+  [x + u, y],
+  [x, y + v],
+  [x - u, y],
+];
 /** A carving holding a golden light: a soft glow with a bright line down the middle. */
 const carved = (d, bright = 1) =>
   `<path d="${d}" style="fill:none;stroke:#f2c46d;stroke-opacity:${fx(0.32 * bright)};stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round"/><path d="${d}" style="fill:none;stroke:#ffe2a0;stroke-opacity:${bright};stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"/>`;
@@ -1405,10 +1413,10 @@ const carved = (d, bright = 1) =>
  * A block of stone seen from above one corner, the middle of its top at (x, y)
  * and `tall` blocks high. size: [u, v, z], half its width, half the depth of
  * its top, and the height of one block. moss: green on top. carving: the number
- * of one cut into its left side; its light is added to `glows` ([left, top,
- * art]), and only a dim one is drawn here.
+ * of one cut into its left side (or its right side, with `side` 1); its light is
+ * added to `glows` ([left, top, art]), and only a dim one is drawn here.
  */
-function block(r, [u, v, z], x, y, tall, tone, { moss = false, carving = -1, glows = null } = {}) {
+function block(r, [u, v, z], x, y, tall, tone, { moss = false, carving = -1, side = -1, glows = null } = {}) {
   const d = z * tall;
   const rim = `M${fx(x - u)} ${fx(y)}L${fx(x)} ${fx(y + v)}L${fx(x + u)} ${fx(y)}`;
   let joints = '';
@@ -1433,28 +1441,67 @@ function block(r, [u, v, z], x, y, tall, tone, { moss = false, carving = -1, glo
       ],
       `fill:${mix(tone, GROUT, 0.6)}`
     ) +
-    poly(
-      [
-        [x, y - v],
-        [x + u, y],
-        [x, y + v],
-        [x - u, y],
-      ],
-      `fill:${moss ? pick(r, ['#8fa065', '#7f9159', '#9bab70']) : tone}`
-    ) +
+    poly(rhombus(x, y, u, v), `fill:${moss ? pick(r, ['#8fa065', '#7f9159', '#9bab70']) : tone}`) +
     `<path d="${rim}" style="fill:none;stroke:#fff;stroke-opacity:.28;stroke-width:1"/>`;
   if (joints)
     s += `<path d="${joints}" style="fill:none;stroke:#26221e;stroke-opacity:.4;stroke-width:1.1"/>`;
   if (moss)
     s += `<path d="${rim}V${fx(y + z * 0.16)}L${fx(x + u * 0.7)} ${fx(y + v * 0.3 + z * 0.3)}L${fx(x + u * 0.4)} ${fx(y + v * 0.6 + z * 0.12)}L${fx(x)} ${fx(y + v + z * 0.26)}L${fx(x - u * 0.35)} ${fx(y + v * 0.65 + z * 0.12)}L${fx(x - u * 0.65)} ${fx(y + v * 0.35 + z * 0.3)}L${fx(x - u)} ${fx(y + z * 0.12)}Z" style="fill:#5f7043"/>`;
   if (carving >= 0) {
-    // (drawn in a 20 x 20 square, laid on the block's left side)
+    const from = side < 0 ? x - u : x;
+    /** Something drawn in a 20 x 20 square, laid on that side of the block. */
     const on = (inner) =>
-      `<g transform="matrix(${fx(u / 20)} ${fx(v / 20)} 0 ${fx(z / 20)} ${fx(x - u)} ${fx(y)})">${inner}</g>`;
+      `<g transform="matrix(${fx(u / 20)} ${fx((-side * v) / 20)} 0 ${fx(z / 20)} ${fx(from)} ${fx(side < 0 ? y : y + v)})">${inner}</g>`;
     s += on(carved(CARVINGS[carving], glows ? 0.4 : 1));
-    glows?.push([x - u, y, on(carved(CARVINGS[carving]))]);
+    glows?.push([from, y, on(carved(CARVINGS[carving]))]);
   }
   return s;
+}
+// The golden light inside the gate.
+const STONE_PAINT = defs(
+  lin('bc-gold2', [
+    [0, '#fff3cf'],
+    [0.6, '#ffd27a'],
+    [1, '#f2c46d'],
+  ])
+);
+/** The gate, standing on (gx, gy) with golden light in it: gw half its width, gh its height, gd how deep it looks. */
+function stoneGate(gx, gy, gw, gh, gd) {
+  const arch = `V${fx(gy - gh * 0.42)}A${fx(gw * 0.55)} ${fx(gw * 0.6)} 0 0 0 ${fx(gx - gw * 0.55)} ${fx(gy - gh * 0.42)}V${fx(gy)}`;
+  return (
+    poly(
+      [
+        [gx + gw, gy],
+        [gx + gw, gy - gh],
+        [gx + gw + gd, gy - gh - gd * 0.5],
+        [gx + gw + gd, gy - gd * 0.5],
+      ],
+      'fill:#565047'
+    ) +
+    poly(
+      [
+        [gx - gw, gy - gh],
+        [gx + gw, gy - gh],
+        [gx + gw + gd, gy - gh - gd * 0.5],
+        [gx - gw + gd, gy - gh - gd * 0.5],
+      ],
+      'fill:#b8b0a1'
+    ) +
+    `<path d="M${fx(gx - gw)} ${fx(gy)}V${fx(gy - gh)}H${fx(gx + gw)}V${fx(gy)}H${fx(gx + gw * 0.55)}${arch}Z" style="fill:#8b8477"/><path d="M${fx(gx + gw * 0.55)} ${fx(gy)}${arch}Z" style="fill:url(#bc-gold2)"/>` +
+    `<path d="M${fx(gx - gw)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx - gw)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx + gw * 0.55)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx + gw * 0.5)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx - gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}M${fx(gx + gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}" style="stroke:#3a352f;stroke-opacity:.5;stroke-width:1.1"/>` +
+    put(carved(CARVINGS[1]), gx - gw * 0.24, gy - gh * 0.96, (gw * 0.48) / 20)
+  );
+}
+/** Blocks that hang in the air, their middle about (0, 0): a stair ('stair'), or one with a tree on it ('tree'). */
+function stoneIsland(r, size, kind) {
+  const [u, v, z] = size;
+  if (kind === 'stair')
+    return [0, 1, 2]
+      .map((k) =>
+        block(r, size, k * u, k * v - (2 - k) * z, 3 - k, ROCK[k], { carving: k ? -1 : 3, moss: k === 2 })
+      )
+      .join('');
+  return `${block(r, size, 0, 0, 2, ROCK[0], { moss: true, carving: 0 })}<path d="M0 0V${fx(-z * 1.1)}" style="stroke:#5a4632;stroke-width:${fx(u * 0.14)}"/><circle cx="0" cy="${fx(-z * 1.5)}" r="${fx(u * 0.55)}" style="fill:#7f9159"/><circle cx="${fx(-u * 0.18)}" cy="${fx(-z * 1.64)}" r="${fx(u * 0.34)}" style="fill:#9bab70"/>`;
 }
 
 /**
@@ -1465,20 +1512,10 @@ function stone(r) {
   const { W, H, M, wide } = view();
   const u = M / (wide ? 13 : 11);
   const v = u * 0.577;
-  const z = u * 1.1;
+  const z = u * 0.86;
   const size = [u, v, z];
   let h =
-    defs(
-      rad('bc-gate', [
-        [0, '#ffd98a', 0.62],
-        [1, '#ffd98a', 0],
-      ]) +
-        lin('bc-gold2', [
-          [0, '#fff3cf'],
-          [0.6, '#ffd27a'],
-          [1, '#f2c46d'],
-        ])
-    ) +
+    STONE_PAINT +
     el('bg-glow', {
       background: `radial-gradient(ellipse 80% 40% at 50% ${wide ? 60 : 56}%, rgba(242, 196, 109, 0.32), transparent 70%), linear-gradient(#34322f, #4a4743 40%, #6a6053 75%, #57514a)`,
     });
@@ -1511,30 +1548,7 @@ function stone(r) {
   const y0 = H * (wide ? 0.72 : 0.7); // where the court's floor begins
   const gx = W / 2;
   const gy = y0 - v * 0.5;
-  const [gw, gh, gd] = [u * 1.55, z * 3.4, u * 0.5]; // half its width, its height, how deep it looks
-  const arch = `V${fx(gy - gh * 0.42)}A${fx(gw * 0.55)} ${fx(gw * 0.6)} 0 0 0 ${fx(gx - gw * 0.55)} ${fx(gy - gh * 0.42)}V${fx(gy)}`;
-  const gate =
-    poly(
-      [
-        [gx + gw, gy],
-        [gx + gw, gy - gh],
-        [gx + gw + gd, gy - gh - gd * 0.5],
-        [gx + gw + gd, gy - gd * 0.5],
-      ],
-      'fill:#565047'
-    ) +
-    poly(
-      [
-        [gx - gw, gy - gh],
-        [gx + gw, gy - gh],
-        [gx + gw + gd, gy - gh - gd * 0.5],
-        [gx - gw + gd, gy - gh - gd * 0.5],
-      ],
-      'fill:#b8b0a1'
-    ) +
-    `<path d="M${fx(gx - gw)} ${fx(gy)}V${fx(gy - gh)}H${fx(gx + gw)}V${fx(gy)}H${fx(gx + gw * 0.55)}${arch}Z" style="fill:#8b8477"/><path d="M${fx(gx + gw * 0.55)} ${fx(gy)}${arch}Z" style="fill:url(#bc-gold2)"/>` +
-    `<path d="M${fx(gx - gw)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx - gw)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx + gw * 0.55)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx + gw * 0.5)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx - gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}M${fx(gx + gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}" style="stroke:#3a352f;stroke-opacity:.5;stroke-width:1.1"/>` +
-    put(carved(CARVINGS[1]), gx - gw * 0.24, gy - gh * 0.96, (gw * 0.48) / 20);
+  const [gw, gh, gd] = [u * 1.55, u * 3.74, u * 0.5]; // half its width, its height, how deep it looks
   // the ruin: columns of blocks, high at the two sides, low in the middle
   let near = '';
   const glows = [];
@@ -1542,15 +1556,26 @@ function stone(r) {
   const pools = [];
   const rows = Math.ceil((H - y0 + z * 9) / v);
   const half = Math.ceil(W / (2 * u)) + 1;
+  const heights = new Map(); // (worked out first: what a block shows depends on the ones in front of it)
+  for (let j = 0; j < rows; j++)
+    for (let i = -half; i <= half; i++) {
+      if ((i + j) % 2) continue;
+      const side = Math.abs(i * u) / (W / 2); // 0 the middle, 1 the edge of the window
+      const climb = Math.max(0, side - (wide ? 0.5 : 0.55)) / (wide ? 0.5 : 0.45);
+      heights.set(
+        `${i} ${j}`,
+        Math.round(climb * (wide ? 6.4 : 6) * (j < 9 ? 1 : 0.7)) + (climb > 0.1 && r() < 0.22 ? 1 : 0)
+      );
+    }
+  /** How many blocks high the column at (i, j) is. */
+  const height = (i, j) => heights.get(`${i} ${j}`) ?? 0;
   for (let j = 0; j < rows; j++) {
     for (let i = -half; i <= half; i++) {
       if ((i + j) % 2) continue;
       const x = gx + i * u;
       const ground = y0 + j * v;
-      const side = Math.abs(x - gx) / (W / 2); // 0 the middle, 1 the edge of the window
-      const climb = Math.max(0, side - (wide ? 0.5 : 0.55)) / (wide ? 0.5 : 0.45);
-      const high =
-        Math.round(climb * (wide ? 5 : 4.6) * (j < 9 ? 1 : 0.7)) + (climb > 0.1 && r() < 0.22 ? 1 : 0);
+      const side = Math.abs(x - gx) / (W / 2);
+      const high = height(i, j);
       const y = ground - high * z;
       if (y - v > H + 4) continue;
       // a pool in the middle of the court
@@ -1560,28 +1585,28 @@ function stone(r) {
         Math.abs(ground - (wide ? H * 0.9 : H * 0.93)) / v + Math.abs(i) * 0.6 < 3.6
       ) {
         pools.push([x, y]);
-        near += poly(
-          [
-            [x, y - v],
-            [x + u, y],
-            [x, y + v],
-            [x - u, y],
-          ],
-          `fill:${pick(r, ['#6f9fd0', '#7dacdb', '#6897c9'])}`
-        );
+        near += poly(rhombus(x, y, u, v), `fill:${pick(r, POOL)}`);
         continue;
       }
       const roll = r();
-      near += block(r, size, x, y, Math.max(1, Math.min(high + 2, 9)), pick(r, ROCK), {
+      // the columns in front of this one: to its left, to its right, and straight ahead
+      const [left, right, ahead] = [height(i - 1, j + 1), height(i + 1, j + 1), height(i, j + 2)];
+      // (a carving faces the court, and only where the whole of that side can be seen)
+      const facing = x < gx ? 1 : -1;
+      const carve = high && roll > 0.6 && Math.max(facing < 0 ? left : right, ahead) < high;
+      near += block(r, size, x, y, Math.max(1, Math.min(high + 2, 12)), pick(r, ROCK), {
         moss: roll < 0.24,
-        carving: high && roll > 0.82 ? Math.floor(r() * CARVINGS.length) : -1,
+        carving: carve ? Math.floor(r() * CARVINGS.length) : -1,
+        side: facing,
         glows,
       });
-      if (y > H * 0.3) tops.push([x, y]);
+      // for the win: the halves of its top that can be seen (1 the left, 2 the right, 3 both)
+      const shows = ahead > high ? 0 : (left > high ? 0 : 1) + (right > high ? 0 : 2);
+      if (shows && y > H * 0.3) tops.push([fx(x), fx(y), shows]);
     }
   }
-  const from = Math.min(gy - gh * 1.4, y0 - z * 6.5);
-  h += strip(far + gate + near, from);
+  const from = Math.min(gy - gh * 1.4, y0 - z * 8.5);
+  h += strip(far + stoneGate(gx, gy, gw, gh, gd) + near, from);
   layout.stone = { u, v, tops, gate: [gx, gy - gh * 0.4, gw] };
   // the gate's light swelling
   h += el('bg-pulse bc-gatelight', {
@@ -1623,26 +1648,18 @@ function stone(r) {
       );
     }
   }
-  // blocks that hang in the air, rising and sinking: a stair, or one with a tree on it
-  const island = (kind) => {
-    if (kind === 'stair')
-      return [0, 1, 2]
-        .map((k) =>
-          block(r, size, k * u, k * v - (2 - k) * z, 3 - k, ROCK[k], { carving: k ? -1 : 3, moss: k === 2 })
-        )
-        .join('');
-    return `${block(r, size, 0, 0, 2, ROCK[0], { moss: true, carving: 0 })}<path d="M0 0V${fx(-z * 1.1)}" style="stroke:#5a4632;stroke-width:${fx(u * 0.14)}"/><circle cx="0" cy="${fx(-z * 1.5)}" r="${fx(u * 0.55)}" style="fill:#7f9159"/><circle cx="${fx(-u * 0.18)}" cy="${fx(-z * 1.64)}" r="${fx(u * 0.34)}" style="fill:#9bab70"/>`;
-  };
+  h += '<div class="bg-full bc-ruin"></div>'; // (the win's light goes here: behind what hangs in the air)
+  // blocks that hang in the air, rising and sinking: [x, y, size, kind]
   const islands = wide
     ? [
-        [0.1, 0.26, 0.9, 'stair'],
-        [0.9, 0.22, 0.9, 'tree'],
-        [0.57, 0.3, 0.6, 'tree'],
+        [0.25, 0.24, 0.9, 'stair'],
+        [0.78, 0.27, 0.85, 'tree'],
+        [0.62, 0.16, 0.55, 'tree'],
       ]
     : [
-        [0.13, 0.12, 0.85, 'stair'],
-        [0.87, 0.2, 0.75, 'tree'],
-        [0.14, 0.5, 0.55, 'tree'],
+        [0.16, 0.12, 0.85, 'stair'],
+        [0.85, 0.2, 0.75, 'tree'],
+        [0.3, 0.37, 0.55, 'tree'],
       ];
   for (const [x, y, k, kind] of islands) {
     const S = u * 4 * k;
@@ -1653,7 +1670,7 @@ function stone(r) {
       S * 2,
       S * 2,
       `${fx(-u * 4)} ${fx(-u * 4)} ${fx(u * 8)} ${fx(u * 8)}`,
-      island(kind),
+      stoneIsland(r, size, kind),
       {
         '--dx': '0px',
         '--dy': `${fx(-M * 0.04)}px`,
@@ -1676,26 +1693,22 @@ function stoneWin(r, W, H) {
   const M = Math.min(W, H);
   const { u, v, tops, gate } = layout.stone;
   const S = gate[2] * 9;
-  let h = el('bc-flare', {
+  let light = el('bc-flare', {
     left: `${fx(gate[0] - S / 2)}px`,
     top: `${fx(gate[1] - S / 2)}px`,
     width: `${fx(S)}px`,
     height: `${fx(S)}px`,
   });
   const low = Math.min(...tops.map((t) => t[1]));
-  h += litShapes(
-    tops.map(([x, y]) => [
-      [
-        [x, y - v],
-        [x + u, y],
-        [x, y + v],
-        [x - u, y],
-      ],
+  light += litShapes(
+    tops.map(([x, y, shows]) => [
+      [[x, y - v], ...(shows & 2 ? [[x + u, y]] : []), [x, y + v], ...(shows & 1 ? [[x - u, y]] : [])],
       1 - (y - low) / (H - low),
       '#ffdb8f',
     ]),
     { secs: 2, o: 0.72, dur: 1.2 }
   );
+  let sparks = '';
   for (let i = 0; i < 5; i++) {
     const bits = [];
     for (let k = 0; k < 16; k++)
@@ -1705,13 +1718,13 @@ function stoneWin(r, W, H) {
         M * between(r, 0.008, 0.02),
         dot('#fff6d8', '255, 210, 122'),
       ]);
-    h += cluster('bv-gush', W * ((i + 0.5) / 5), H * between(r, 0.72, 0.9), bits, {
+    sparks += cluster('bv-gush', W * ((i + 0.5) / 5), H * between(r, 0.72, 0.9), bits, {
       '--up': `${fx(-H * between(r, 0.3, 0.55))}px`,
       '--d': `${fx(between(r, 2, 2.6))}s`,
       '--t': `${fx(0.3 + i * 0.22)}s`,
     });
   }
-  return h;
+  return [light, sparks];
 }
 
 // ======================================================================
@@ -2450,7 +2463,7 @@ export const CLASSIC_WINS = {
   dusk: { speed: 9, draw: duskWin, into: '.bc-heavens' },
   sage: { speed: 2.5, draw: sageWin, into: ['.bc-behindcomb', '.bc-oncomb'] },
   clay: { speed: 3, draw: clayWin },
-  stone: { speed: 3, draw: stoneWin },
+  stone: { speed: 3, draw: stoneWin, into: '.bc-ruin' },
   graphite: { speed: 7, draw: graphiteWin },
   plum: { speed: 2.5, draw: plumWin },
   noir: { speed: 1.6, draw: noirWin, into: '.bc-city' },
