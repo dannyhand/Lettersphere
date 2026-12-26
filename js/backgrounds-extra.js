@@ -32,6 +32,8 @@ import {
   strip,
   land,
   mix,
+  starDust,
+  GLINT,
 } from './bg-kit.js';
 import { BIRD, FEATHERS, throughPoints } from './painting.js';
 import { pictureKeeper } from './painter.js';
@@ -970,57 +972,7 @@ export const EXTRA_DESIGNS = {
 
   aurora,
 
-  // A spiral galaxy turning slowly among soft nebulas and stars.
-  cosmos(r) {
-    let stars = '';
-    for (let i = 0; i < 170; i++) {
-      stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 1000)}" r="${fx(between(r, 0.5, 1.6))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.25, 0.75))}"/>`;
-    }
-    let h = el(
-      'bg-drift',
-      { '--d': '90s' },
-      `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${stars}</svg>`
-    );
-    // a soft glowing cloud of colour c, drifting
-    const nebula = (x, y, s, c, o) =>
-      el('bg-shape bg-float', {
-        left: `${x}%`,
-        top: `${y}%`,
-        width: `${s}vmin`,
-        height: `${s * 0.7}vmin`,
-        'border-radius': '50%',
-        background: `radial-gradient(closest-side, ${tint(c, o)}, transparent)`,
-        '--dx': `${fx(between(r, -6, 6))}vmin`,
-        '--dy': `${fx(between(r, -4, 4))}vmin`,
-        ...timing(r, 30, 50),
-      });
-    h +=
-      nebula(-20, 50, 110, 'accent', 30) +
-      nebula(40, -10, 90, 'accent-2', 17) +
-      nebula(20, 20, 70, 'accent', 18);
-    for (let i = 0; i < 14; i++) {
-      h += el('bg-shape bg-twinkle', {
-        left: `${fx(r() * 100)}%`,
-        top: `${fx(r() * 100)}%`,
-        width: '0.8vmin',
-        height: '0.8vmin',
-        'border-radius': '50%',
-        background: `var(--${i % 3 ? 'text' : 'accent-2'})`,
-        ...timing(r, 3, 7),
-      });
-    }
-    h += el(
-      'bx-galaxy',
-      {},
-      el('bg-spin bx-fillbox', { '--d': '220s' }, `<svg viewBox="-100 -100 200 200">${galaxy(r, 300)}</svg>`)
-    );
-    h += el(
-      'bx-galaxy bx-galaxy-far',
-      {},
-      el('bg-spin bx-fillbox', { '--d': '160s' }, `<svg viewBox="-100 -100 200 200">${galaxy(r, 120)}</svg>`)
-    );
-    return h;
-  },
+  cosmos,
 
   // A circuit board: copper traces from a chip, with signals running along them.
   circuit(r) {
@@ -2434,31 +2386,325 @@ function auroraWin(r, W, H) {
 
 // ---------------- pieces used by several designs and their win effects ----------------
 
-/** A spiral galaxy in -100..100: a bright core and two arms of scattered stars. */
-function galaxy(r, perArm) {
-  let g = '';
-  for (const [rad, op] of [
-    [26, 0.04],
-    [16, 0.07],
-    [9, 0.12],
-    [5, 0.22],
-    [2.4, 0.5],
-  ]) {
-    g += `<circle r="${rad}" style="fill:var(--accent-2);fill-opacity:${op}"/>`;
-  }
-  for (let arm = 0; arm < 2; arm++) {
-    for (let i = 0; i < perArm; i++) {
-      const t = i / perArm;
-      const th = arm * Math.PI + t * 3.4 * Math.PI;
-      const rad = 6 + t * 88;
-      const spread = 2 + t * 9;
-      const x = Math.cos(th) * rad + between(r, -spread, spread);
-      const y = Math.sin(th) * rad + between(r, -spread, spread);
-      const c = t < 0.25 ? 'text' : r() < 0.2 ? 'accent-2' : r() < 0.6 ? 'accent' : 'text';
-      g += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(between(r, 0.3, 0.9) * (1.2 - t * 0.5))}" style="fill:var(--${c});fill-opacity:${fx(between(r, 0.3, 0.85) * (1 - t * 0.4))}"/>`;
+// ---------------- Cosmos ----------------
+// Its soft lights: [name, colour, how strong in the middle].
+const COSMOS_LIGHTS = [
+  ['cream', '#ffe9c4', 0.5],
+  ['lilac', '#c0a4ff', 0.34],
+  ['violet', '#8a62f0', 0.34],
+  ['blue', '#5f86ff', 0.32],
+  ['rose', '#ff6fae', 0.4],
+  ['wine', '#a13a9c', 0.34],
+  ['dust', '#0b0718', 0.8],
+];
+/** The paint of those lights, for <defs>: each a soft round patch. */
+const cosmosPaint = () =>
+  COSMOS_LIGHTS.map(([name, c, o]) =>
+    rad(`bx-${name}`, [
+      [0, c, o],
+      [0.45, c, o * 0.42],
+      [1, c, 0],
+    ])
+  ).join('');
+/** A soft patch of one of those lights. */
+const patch = (light, x, y, rx, ry = rx, turn = 0, o = 1) =>
+  `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}"${turn ? ` transform="rotate(${fx(turn)} ${fx(x)} ${fx(y)})"` : ''} style="fill:url(#bx-${light})${o < 1 ? `;fill-opacity:${fx(o)}` : ''}"/>`;
+
+/**
+ * A spiral galaxy seen from straight above, in -100..100: arms of soft light
+ * winding out from the middle, dark dust along their inner sides, clouds
+ * where stars are being born, and thousands of stars. detail: 0 to 1.
+ */
+function spiral(r, arms = 2, detail = 1) {
+  const WIND = 2.4; // how many half turns an arm makes
+  /** A place on arm k, `t` of the way out (0 to 1), `off` to one side: [x, y, the way to it from the middle]. */
+  const on = (k, t, off = 0) => {
+    const a = (k * 360) / arms + t ** 0.62 * WIND * 180;
+    const d = 7 + 86 * t + off;
+    return [...go(0, 0, a, d), a];
+  };
+  let h =
+    patch('violet', 0, 0, 100, 100, 0, 0.9) +
+    patch('blue', 0, 0, 76, 76, 0, 0.9) +
+    patch('lilac', 0, 0, 48, 48, 0, 0.8);
+  let dust = '';
+  let births = '';
+  const n = Math.round(52 * detail);
+  for (let k = 0; k < arms; k++)
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      const s = 7 + 17 * t;
+      const [x, y, a] = on(k, t, between(r, -0.35, 0.35) * s);
+      const light =
+        t < 0.1
+          ? 'cream'
+          : pick(r, t < 0.45 ? ['lilac', 'lilac', 'blue'] : ['violet', 'blue', 'blue', 'lilac']);
+      // (each is long the way the arm goes: across the line to the middle, and a little outward)
+      h += patch(light, x, y, s * between(r, 1.2, 1.7), s * between(r, 0.62, 0.95), a + 12, 1 - t * 0.4);
+      // a fainter branch off its outer side
+      if (t > 0.3 && t < 0.8) {
+        const [u, v, b] = on(k, t, s * (0.9 + (t - 0.3) * 1.4));
+        h += patch('blue', u, v, s * 0.9, s * 0.4, b + 20, 0.55);
+      }
+      if (t > 0.1 && t < 0.9) {
+        const [u, v, b] = on(k, t, -s * between(r, 0.5, 0.72));
+        dust += patch(
+          'dust',
+          u,
+          v,
+          s * between(r, 0.9, 1.3),
+          s * between(r, 0.16, 0.26),
+          b + 12,
+          0.7 - t * 0.35
+        );
+      }
+      if (t > 0.12 && r() < 0.5) {
+        const [p, q] = on(k, t, between(r, -0.3, 0.5) * s);
+        const w = between(r, 1.4, 3.8);
+        births += patch('rose', p, q, w, w);
+      }
     }
+  /** A place for a star in an arm: most near its middle line. */
+  const inArm = () => {
+    const t = r() ** 0.8;
+    return on(Math.floor(r() * arms), t, (r() + r() + r() - 1.5) * (7 + 17 * t));
+  };
+  /** And one anywhere in the disc. */
+  const anywhere = () => go(0, 0, r() * 360, 96 * Math.sqrt(r()));
+  return (
+    h +
+    starDust(r, 900 * detail, anywhere, [0.3, 0.7], [0.2, 0.7]) +
+    dust +
+    births +
+    starDust(
+      r,
+      1500 * detail,
+      inArm,
+      [0.32, 1.25],
+      [0.35, 1],
+      ['#ffffff', '#cfdcff', '#a9b8ff', '#ffe2b8', '#ffc3dd']
+    ) +
+    patch('cream', 0, 0, 38, 25, 30) +
+    patch('cream', 0, 0, 18, 13, 30)
+  );
+}
+
+/** A far-off galaxy at (x, y), `s` from its middle to its edge, turned by `a`: seen edge on (kind 0), as a soft ball (1), or at a slant (2). */
+function farGalaxy(kind, x, y, s, a) {
+  const inner = [
+    patch('lilac', 0, 0, 100, 13) +
+      patch('cream', 0, 0, 34, 15) +
+      '<path d="M-78 1.500Q0-3 78 1.500Q0 4 -78 1.500Z" style="fill:#0b0718;fill-opacity:.75"/>',
+    patch('cream', 0, 0, 62, 50, 0, 0.8) + patch('cream', 0, 0, 24, 20),
+    patch('blue', 0, 0, 100, 44) +
+      patch('lilac', -34, -12, 46, 12, 12) +
+      patch('lilac', 34, 12, 46, 12, 12) +
+      patch('cream', 0, 0, 26, 17),
+  ][kind];
+  return `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a}) scale(${fx(s / 100)})">${inner}</g>`;
+}
+
+/** A giant ringed planet, 100 from its middle to its edge, about (0, 0): [the far half of its rings, the planet, the near half]. */
+function ringedPlanet() {
+  const bands = [
+    [-100, '#7a4d94'],
+    [-72, '#9a63a8'],
+    [-52, '#d08cae'],
+    [-34, '#f0b79c'],
+    [-10, '#e79a8c'],
+    [8, '#ffd9ac'],
+    [26, '#e4a08f'],
+    [44, '#b8729f'],
+    [66, '#84509a'],
+  ];
+  const belts = bands
+    .map(([y, c]) => `<path d="M-104 ${y}Q0 ${y + 22} 104 ${y}V110H-104Z" style="fill:${c}"/>`)
+    .join('');
+  /** One half of the rings: side -1 is behind the planet, 1 in front of it. */
+  const half = (side) =>
+    [
+      [208, '#f4cfae', 0.55, 13],
+      [189, '#d9a6c4', 0.7, 16],
+      [166, '#ffe6c8', 0.85, 19],
+      [141, '#b98bd0', 0.6, 14],
+    ]
+      .map(
+        ([q, c, o, w]) =>
+          `<path d="M${-q} 0A${q} ${fx(q * 0.25)} 0 0 ${side < 0 ? 1 : 0} ${q} 0" style="fill:none;stroke:${c};stroke-opacity:${o};stroke-width:${w * 0.6}"/>`
+      )
+      .join('');
+  return [
+    half(-1),
+    `<g clip-path="url(#bx-globe)"><circle r="101" style="fill:#5f3a7d"/>${belts}<path d="M-100 -4Q0 34 100 -4V8Q0 48 -100 8Z" style="fill:#2a1238;fill-opacity:.4"/><ellipse cx="34" cy="40" rx="17" ry="7" style="fill:#fff1d6;fill-opacity:.55"/><circle r="102" style="fill:url(#bx-night)"/></g><circle r="99.5" style="fill:none;stroke:#24103a;stroke-width:2.500"/>`,
+    half(1),
+  ];
+}
+
+/**
+ * Cosmos: a great spiral galaxy, tilted and turning slowly, among coloured
+ * clouds of gas and stars, with smaller galaxies far off and a ringed planet
+ * nearby.
+ */
+function cosmos(r) {
+  const { W, H, M, wide } = view();
+  const at = wide ? [W * 0.6, H * 0.34] : [W * 0.55, H * 0.485]; // the middle of the galaxy
+  layout.cosmos = { at };
+  let h =
+    defs(
+      `${cosmosPaint()}<clipPath id="bx-globe"><circle r="100"/></clipPath>${rad(
+        'bx-night',
+        [
+          [0, '#120726', 0],
+          [0.45, '#120726', 0.1],
+          [0.8, '#120726', 0.68],
+          [1, '#120726', 0.94],
+        ],
+        0.36,
+        0.34,
+        0.72
+      )}`
+    ) + el('bg-glow', { background: 'linear-gradient(160deg, #0a0820, #0b0719 45%, #120a26)' });
+  // clouds of gas: each a trail of soft patches wandering off from where it starts
+  /** One cloud from (x, y) (parts of the screen), drifting off in direction `a`: its lights, and how many patches. */
+  const cloud = (x, y, a, lights, n) => {
+    let c = '';
+    let [px, py, dir] = [W * x, H * y, a];
+    for (let i = 0; i < n; i++) {
+      const s = M * between(r, 0.1, 0.3);
+      c += patch(
+        pick(r, lights),
+        px + M * between(r, -0.1, 0.1),
+        py + M * between(r, -0.1, 0.1),
+        s,
+        s * between(r, 0.4, 0.8),
+        dir - 90 + between(r, -25, 25),
+        between(r, 0.45, 0.95)
+      );
+      if (i % 4 === 3)
+        c += patch(
+          'dust',
+          px + M * between(r, -0.12, 0.12),
+          py + M * between(r, -0.08, 0.08),
+          s * 0.8,
+          s * 0.2,
+          dir - 90 + between(r, -20, 20),
+          0.6
+        );
+      dir += between(r, -22, 22);
+      [px, py] = go(px, py, dir, M * 0.075);
+    }
+    return c;
+  };
+  const gas = wide
+    ? cloud(-0.02, 0.98, 62, ['violet', 'blue', 'wine', 'rose'], 22) +
+      cloud(1.02, 0.02, 245, ['wine', 'rose', 'violet'], 18) +
+      cloud(0.98, 1, 320, ['blue', 'violet'], 12)
+    : cloud(-0.05, 0.99, 40, ['violet', 'blue', 'wine', 'rose'], 20) +
+      cloud(1.05, 0.03, 225, ['wine', 'rose', 'violet'], 16) +
+      cloud(1.02, 0.92, 330, ['blue', 'violet'], 9);
+  h += screen(gas);
+  // the stars, with far-off galaxies among them
+  const far = wide
+    ? [
+        [0, 0.86, 0.6, 0.055, -34],
+        [1, 0.45, 0.1, 0.03, 0],
+        [2, 0.31, 0.87, 0.05, 28],
+        [0, 0.16, 0.13, 0.04, 22],
+      ]
+    : [
+        [0, 0.86, 0.72, 0.07, -34],
+        [1, 0.62, 0.17, 0.045, 0],
+        [2, 0.12, 0.7, 0.06, 28],
+        [0, 0.4, 0.95, 0.05, 16],
+      ];
+  h += screen(
+    starDust(r, Math.round((W * H) / 900), () => [r() * W, r() * H], [0.8, 2.7], [0.3, 1]) +
+      far.map(([kind, x, y, s, a]) => farGalaxy(kind, W * x, H * y, M * s, a)).join('')
+  );
+  // a few that shine (well apart: each is the same step on from the last, across and down)
+  for (let i = 0; i < 9; i++) {
+    const s = M * between(r, 0.035, 0.075);
+    const [x, y] = [W * ((0.13 + i * 0.618) % 1), H * ((0.06 + i * 0.382 + i * 0.03) % 1)];
+    h += sprite('bg-twinkle', x - s / 2, y - s / 2, s, s, '-20 -20 40 40', GLINT, timing(r, 4, 8));
   }
-  return g;
+  // the galaxy: it lies tilted (the outside), turns (the inside), and glows in the middle
+  const S = M * (wide ? 1.12 : 1.3);
+  h += el(
+    'bx-tilted',
+    {
+      left: `${fx(at[0] - S / 2)}px`,
+      top: `${fx(at[1] - S / 2)}px`,
+      width: `${fx(S)}px`,
+      height: `${fx(S)}px`,
+    },
+    el('bg-spin bx-fillbox', { '--d': '260s' }, `<svg viewBox="-100 -100 200 200">${spiral(r)}</svg>`)
+  );
+  const heart = M * 0.34;
+  h += el('bx-heart', {
+    left: `${fx(at[0] - heart / 2)}px`,
+    top: `${fx(at[1] - heart / 2)}px`,
+    width: `${fx(heart)}px`,
+    height: `${fx(heart)}px`,
+  });
+  // the planet, and its moon
+  const [px, py, q, a] = wide ? [W * 0.085, H * 0.77, M * 0.095, -18] : [W * 0.15, H * 0.115, M * 0.085, -20];
+  const [back, globe, front] = ringedPlanet();
+  h += sprite(
+    'bx-hang',
+    px - q * 2.3,
+    py - q * 1.5,
+    q * 4.6,
+    q * 3,
+    '-230 -150 460 300',
+    `<g transform="rotate(${a})">${back}${globe}${front}</g>`
+  );
+  h += sprite(
+    'bx-hang bx-moonlet',
+    px + q * 2,
+    py - q * 1.5,
+    q * 0.44,
+    q * 0.44,
+    '-110 -110 220 220',
+    '<circle r="100" style="fill:#cbb9dc"/><circle cx="-30" cy="-24" r="22" style="fill:#a893bf"/><circle cx="30" cy="34" r="30" style="fill:#a893bf"/><circle r="102" style="fill:url(#bx-night)"/>'
+  );
+  h += el('bg-shoot', {
+    '--d': '21s',
+    '--delay': '-7s',
+    background: 'linear-gradient(90deg, transparent, #fff)',
+  });
+  return h;
+}
+
+/** Win: hyperspace: stars rush out from the heart of the galaxy as it whirls. */
+function cosmosWin(r, W, H) {
+  const M = Math.min(W, H);
+  const [x, y] = layout.cosmos.at;
+  const S = M * 1.5;
+  let h = el('bx-core', {
+    left: `${fx(x - S / 2)}px`,
+    top: `${fx(y - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  });
+  const far = Math.max(x, W - x, y, H - y); // (to the furthest side)
+  /** One of the colours of the streaks. */
+  const tone = () => pick(r, ['#ffffff', '#ffffff', '#d5deff', '#b49bff', '#ffd58a', '#ff9ec8']);
+  for (let i = 0; i < 100; i++) {
+    // (every other one is two, one after the other: more stars for no more moving pieces)
+    const two = i % 2;
+    h += el(two ? 'bx-warp bx-warp-two' : 'bx-warp', {
+      left: `${fx(x)}px`,
+      top: `${fx(y)}px`,
+      '--a': deg(i * 137.5 + between(r, -20, 20)),
+      '--t': `${fx(0.1 + r() * 2.8)}s`,
+      '--d': `${fx(between(r, 0.6, 1.15))}s`,
+      '--far': `${fx(far * 1.25)}px`,
+      background: two
+        ? `linear-gradient(90deg, transparent, ${tone()} 38%, transparent 38%, transparent 55%, ${tone()})`
+        : `linear-gradient(90deg, transparent, ${tone()})`,
+    });
+  }
+  return h;
 }
 
 /**
@@ -2662,22 +2908,7 @@ export const EXTRA_WINS = {
 
   aurora: { speed: 5, draw: auroraWin, into: ['.bx-heavens', '.bx-lake'] },
 
-  // hyperspace: stars streak out from the middle as the galaxy whirls
-  cosmos: {
-    speed: 10,
-    draw(r) {
-      let h = '<div class="bx-core"></div>';
-      for (let i = 0; i < 140; i++) {
-        h += el('bx-warp', {
-          '--a': deg(r() * 360),
-          '--t': `${fx(0.15 + r() * 2.8)}s`,
-          '--d': `${fx(between(r, 0.55, 1.05))}s`,
-          background: `linear-gradient(90deg, transparent, var(--${i % 5 ? 'text' : i % 2 ? 'accent' : 'accent-2'}))`,
-        });
-      }
-      return h;
-    },
-  },
+  cosmos: { speed: 10, draw: cosmosWin },
 
   // power surge: the traces light up outward from the chip
   circuit: {

@@ -68,6 +68,7 @@ const READY = [
   'forest',
   'ember',
   'noir',
+  'cosmos',
 ];
 
 const main = document.getElementById('gallery');

@@ -145,23 +145,38 @@
   }
 }
 
-/* ---------- Cosmos: a tilted galaxy (flattened outside, turning inside) ---------- */
-.bx-galaxy {
-  left: 62%;
-  top: 26%;
-  width: 124vmin;
-  height: 124vmin;
-  margin: -62vmin 0 0 -62vmin;
-  transform: rotate(-24deg) scaleY(0.48);
+/* ---------- Cosmos ---------- */
+/* the galaxy: flattened outside, turning inside */
+.bx-tilted {
+  transform: rotate(-24deg) scaleY(0.5);
 }
-.bx-galaxy-far {
-  left: 14%;
-  top: 76%;
-  width: 34vmin;
-  height: 34vmin;
-  margin: -17vmin 0 0 -17vmin;
-  transform: rotate(32deg) scaleY(0.4);
-  opacity: 0.75;
+/* the light of its middle, which stands out of the disc */
+.bx-heart {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 250, 236, 0.95) 4%,
+    rgba(255, 226, 178, 0.55) 16%,
+    rgba(255, 190, 160, 0.2) 44%,
+    transparent
+  );
+  transform: rotate(-24deg) scaleY(0.72);
+}
+/* the planet and its moon, hanging there */
+.bx-hang {
+  will-change: transform;
+  animation: bx-hang 17s ease-in-out infinite alternate;
+}
+.bx-moonlet {
+  animation-duration: 11s;
+}
+@keyframes bx-hang {
+  from {
+    transform: translateY(-3%);
+  }
+  to {
+    transform: translateY(4%) rotate(1.5deg);
+  }
 }
 
 /* ---------- Circuit: a signal travelling along a trace (moved by script) ---------- */
@@ -545,54 +560,57 @@
   background: linear-gradient(rgba(141, 245, 208, 0.75), rgba(141, 245, 208, 0.22) 60%, transparent);
 }
 
-/* Cosmos: hyperspace streaks from the middle */
+/* Cosmos: hyperspace, out from the middle of the galaxy */
 .bx-core {
-  left: 50%;
-  top: 46%;
-  width: 80vmin;
-  height: 80vmin;
-  margin: -40vmin 0 0 -40vmin;
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, #fff 55%, transparent),
-    color-mix(in srgb, var(--accent) 25%, transparent) 40%,
+    rgba(255, 255, 255, 0.95),
+    rgba(205, 190, 255, 0.5) 12%,
+    rgba(138, 98, 240, 0.28) 38%,
     transparent
   );
   animation: bx-core 4s ease-in-out both;
 }
 @keyframes bx-core {
   0% {
-    opacity: 0.2;
+    transform: scale(0.4);
+    opacity: 0;
   }
-  50% {
+  45%,
+  70% {
+    transform: scale(1);
     opacity: 1;
   }
   100% {
-    opacity: 0.5;
+    transform: scale(0.6);
+    opacity: 0;
   }
 }
+/* a star gone by so fast that it's a streak */
 .bx-warp {
-  left: 50%;
-  top: 46%;
-  width: 22vmin;
+  width: 24vmin;
   height: 2px;
   margin-top: -1px;
+  border-radius: 1px;
   transform-origin: 0 50%;
   opacity: 0;
-  animation: bx-warp var(--d) cubic-bezier(0.55, 0, 1, 1) var(--t) both;
+  animation: bx-warp var(--d) cubic-bezier(0.6, 0, 1, 0.9) var(--t) both;
+}
+.bx-warp-two {
+  width: 46vmin;
 }
 @keyframes bx-warp {
   0% {
-    transform: rotate(var(--a)) translateX(3vmin) scaleX(0.2);
+    transform: rotate(var(--a)) translateX(2vmin) scale(0.04, 0.5);
     opacity: 0;
   }
-  20% {
-    opacity: 1;
+  25% {
+    opacity: 0.9;
   }
   100% {
-    transform: rotate(var(--a)) translateX(85vmax) scaleX(2.4);
-    opacity: 0.2;
+    transform: rotate(var(--a)) translateX(var(--far)) scale(1.9, 1.6);
+    opacity: 0.5;
   }
 }
 

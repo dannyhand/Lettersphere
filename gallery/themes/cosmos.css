@@ -1,0 +1,254 @@
+/*! Cosmos, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for cosmos.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.cosmos {
+  position: relative;
+}
+.cosmos-scene,
+.cosmos-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.cosmos-scene {
+  background: #080716;
+}
+.cosmos > * {
+  position: absolute;
+}
+.cosmos svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cosmos-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cosmos-spin {
+  animation: cosmos-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes cosmos-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cosmos-twinkle {
+  animation: cosmos-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes cosmos-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.cosmos-shoot {
+  top: 14%;
+  left: -30%;
+  width: 26cqmin;
+  height: 1.5px;
+  opacity: 0;
+  animation: cosmos-shoot var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes cosmos-shoot {
+  0%,
+  90% {
+    transform: translate(0, 0) rotate(20deg);
+    opacity: 0;
+  }
+  92% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(150cqw, 55cqw) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+.cosmos-glow {
+  inset: 0;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.cosmos-fillbox {
+  width: 100%;
+  height: 100%;
+}
+
+.cosmos-fillbox > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the galaxy: flattened outside, turning inside */
+.cosmos-tilted {
+  transform: rotate(-24deg) scaleY(0.5);
+}
+
+/* the light of its middle, which stands out of the disc */
+.cosmos-heart {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 250, 236, 0.95) 4%,
+    rgba(255, 226, 178, 0.55) 16%,
+    rgba(255, 190, 160, 0.2) 44%,
+    transparent
+  );
+  transform: rotate(-24deg) scaleY(0.72);
+}
+
+/* the planet and its moon, hanging there */
+.cosmos-hang {
+  will-change: transform;
+  animation: cosmos-hang 17s ease-in-out infinite alternate;
+}
+@keyframes cosmos-hang {
+  from {
+    transform: translateY(-3%);
+  }
+  to {
+    transform: translateY(4%) rotate(1.5deg);
+  }
+}
+
+.cosmos-moonlet {
+  animation-duration: 11s;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.cosmos-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: cosmos-win 4s ease-in-out both;
+}
+@keyframes cosmos-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.cosmos-win > * {
+  position: absolute;
+}
+
+/* Cosmos: hyperspace, out from the middle of the galaxy */
+.cosmos-core {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.95),
+    rgba(205, 190, 255, 0.5) 12%,
+    rgba(138, 98, 240, 0.28) 38%,
+    transparent
+  );
+  animation: cosmos-core 4s ease-in-out both;
+}
+@keyframes cosmos-core {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  45%,
+  70% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* a star gone by so fast that it's a streak */
+.cosmos-warp {
+  width: 24cqmin;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: cosmos-warp var(--d) cubic-bezier(0.6, 0, 1, 0.9) var(--t) both;
+}
+@keyframes cosmos-warp {
+  0% {
+    transform: rotate(var(--a)) translateX(2cqmin) scale(0.04, 0.5);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--far)) scale(1.9, 1.6);
+    opacity: 0.5;
+  }
+}
+
+.cosmos-warp-two {
+  width: 46cqmin;
+}
+
+/* ---------- one thing by itself ---------- */
+/* a tilted disc, one half of it at a time */
+.cosmos-half {
+  transform: rotate(-14deg) scaleY(0.3);
+}
+/* stars rushing by without end */
+.cosmos-rush {
+  animation-iteration-count: infinite;
+}
+/* a star shining */
+.cosmos-gleam {
+  will-change: transform;
+  animation: cosmos-gleam 2.4s ease-in-out infinite alternate;
+}
+@keyframes cosmos-gleam {
+  from {
+    transform: scale(0.6) rotate(-8deg);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(0.98) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .cosmos * {
+    animation: none !important;
+  }
+  .cosmos .cosmos-twinkle {
+    opacity: 0.45;
+  }
+}
+.reduce-motion .cosmos * {
+  animation: none !important;
+}
+.reduce-motion .cosmos .cosmos-twinkle {
+  opacity: 0.45;
+}

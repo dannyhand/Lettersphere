@@ -305,6 +305,7 @@ function envelope(t) {
 const PIXEL_DESIGNS = new Set([
   'midnight',
   'aurora',
+  'cosmos',
   'sage',
   'sunflower',
   'circuit',
