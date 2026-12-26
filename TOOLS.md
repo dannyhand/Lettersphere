@@ -554,7 +554,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | After changing | Run |
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages` |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
@@ -622,13 +622,17 @@ give the theme a `cellEmpty` of its own in `js/themes.js`.
 python3 tools/claude/gallery.py things reef             everything in it, on one sheet
 python3 tools/claude/gallery.py big reef crab clam      some of its things, big
 python3 tools/claude/gallery.py pages reef              the page, its win, and each thing opened
+python3 tools/claude/gallery.py wins all                does every win play?
+python3 tools/claude/gallery.py repaints reef           is anything in it painted again every frame?
 python3 tools/claude/gallery.py compare reef            is its scene the same as the game's?
 python3 tools/claude/gallery.py example reef            does the example in its file work?
 python3 tools/claude/gallery.py behaves reef            does the page do what it should?
 ```
 
-`compare` should find a few hundredths of a percent at most (half a percent for
-Plumage, whose feathers are painted a second time). `behaves` tries the taps, keys, swipes, the browser's
+`repaints` should find nothing: what moves should move by `transform` and
+`opacity` alone, or a phone has to paint it 60 times a second. `compare` should
+find a few hundredths of a percent at most (half a percent for Plumage, whose
+feathers are painted a second time). `behaves` tries the taps, keys, swipes, the browser's
 Back button, a file that won't load, and less motion, and prints a ✓ or ✗ each.
 
 ### make-gallery-theme.mjs: a theme's Gallery files, from the game's code

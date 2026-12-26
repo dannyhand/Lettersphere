@@ -16,7 +16,7 @@ server (api/) isn't there either, which is what the game sees when it's offline.
 Needs: pip install playwright pillow numpy && playwright install chromium
 (and `playwright install firefox webkit` for the options that ask for those)
 """
-import atexit, contextlib, io, json, mimetypes, pathlib, shutil, subprocess, tarfile, tempfile
+import asyncio, atexit, contextlib, io, json, mimetypes, pathlib, shutil, subprocess, tarfile, tempfile
 from PIL import Image
 from playwright.async_api import async_playwright
 
@@ -253,6 +253,27 @@ async def frames(page, ms=0, during=None):
     times = times or [999]
     when = [(sum(times[: i + 1]) / 1000, t) for i, t in enumerate(times) if t > 25]
     return dict(fps=1000 * len(times) / sum(times), late=100 * len(when) / len(times), worst=max(times), tasks=tasks, when=when)
+
+
+async def traced(cdp, kinds, during):
+    """What the browser says it did while during() ran, as a list of events (Chromium only). kinds:
+    the categories to ask for, with commas between: 'devtools.timeline' has style, layout and paint.
+    """
+    events = []
+    done = asyncio.get_running_loop().create_future()
+
+    def take(e):
+        """Keep the events that have come."""
+        events.extend(e['value'])
+
+    cdp.on('Tracing.dataCollected', take)
+    cdp.once('Tracing.tracingComplete', lambda e: done.set_result(True))
+    await cdp.send('Tracing.start', {'transferMode': 'ReportEvents', 'categories': kinds})
+    await during()
+    await cdp.send('Tracing.end')
+    await done
+    cdp.remove_listener('Tracing.dataCollected', take)
+    return events
 
 
 def old_copy(ref):

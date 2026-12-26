@@ -191,10 +191,10 @@ export function waves(w, h, seed = 2) {
       screen(starDust(r, Math.round((w * h) / 600), () => [r() * w, r() * h * 0.8], [0.8, 2.4], [0.35, 1])) +
       el(
         '',
-        { left: `${fx(w / 2 - rx)}px`, top: `${fx(h * 0.84 - rx)}px`, width: `${fx(rx * 2)}px`, height: `${fx(rx)}px`, 'transform-origin': '50% 100%', transform: `scaleY(${fx(ry / rx)})` },
-        `<svg class="ringworld-full bx-waves ringworld-again" style="--r:${fx(rx)}px">${colours
-          .map((c, i) => `<circle cx="${fx(rx)}" cy="${fx(rx)}" style="stroke:${c};stroke-width:${fx(Math.max(m * 0.008, 1.5))};--t:${fx(-i * 0.8)}s"/>`)
-          .join('')}</svg>`
+        { left: `${fx(w / 2 - rx)}px`, top: `${fx(h * 0.84 - rx)}px`, width: `${fx(rx * 2)}px`, height: `${fx(rx * 2)}px`, transform: `scaleY(${fx(ry / rx)})` },
+        colours
+          .map((c, i) => `<i class="bx-wave ringworld-again" style="inset:0;border:${fx(Math.max(m * 0.013, 2.5))}px solid ${c};--t:${fx(-i * 0.8)}s"></i>`)
+          .join('')
       ) +
       screen(dawnPlanet(r, planet, w, h, m, { x: w / 2, y: planet.y - q })),
     'ringworld-cut'
@@ -305,7 +305,7 @@ export function waves(w, h, seed = 2) {
   }
 }
 /* waves without end */
-.ringworld-again circle {
+.ringworld-again {
   animation-duration: 3.2s;
   animation-iteration-count: infinite;
 }

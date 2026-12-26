@@ -2704,21 +2704,21 @@ function ringworldWin(r, W, H) {
       left: `${fx(cx - rx)}px`,
       top: `${fx(cy - rx)}px`,
       width: `${fx(rx * 2)}px`,
-      height: `${fx(rx * 1.15)}px`, // (the rest of them would be behind the planet)
-      'transform-origin': `50% ${fx(rx)}px`,
+      height: `${fx(rx * 2)}px`,
       transform: `rotate(${rot}deg) scaleY(${fx(ry / rx)})`,
     },
-    `<svg class="bg-full bx-waves" style="--r:${fx(rx * 0.97)}px">${[
-      [0.25, '#aef6fb', 3],
-      [0.6, '#2fd6e0', 2.5],
-      [0.95, '#aef6fb', 2],
-      [1.35, '#ff9a3c', 2],
+    [
+      // (their lines are thin while they're small, so they end up thicker than they look at first)
+      [0.25, '#aef6fb', 5],
+      [0.6, '#2fd6e0', 5],
+      [0.95, '#aef6fb', 4],
+      [1.35, '#ff9a3c', 5],
     ]
       .map(
         ([t, c, w]) =>
-          `<circle cx="${fx(rx)}" cy="${fx(rx)}" style="stroke:${c};stroke-width:${w};--t:${t}s"/>`
+          `<i class="bx-wave" style="inset:3% 3% auto;aspect-ratio:1;border:${w}px solid ${c};--t:${t}s"></i>`
       )
-      .join('')}</svg>`
+      .join('')
   );
   // (in front of it) the sun flares, and the ring's lights light up along it, a few at a time
   let h = el('bx-flare', { top: `${fx(horizon)}px` });

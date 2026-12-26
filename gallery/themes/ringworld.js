@@ -319,21 +319,21 @@ function drawWin(r, W, H) {
       left: `${fx(cx - rx)}px`,
       top: `${fx(cy - rx)}px`,
       width: `${fx(rx * 2)}px`,
-      height: `${fx(rx * 1.15)}px`, // (the rest of them would be behind the planet)
-      'transform-origin': `50% ${fx(rx)}px`,
+      height: `${fx(rx * 2)}px`,
       transform: `rotate(${rot}deg) scaleY(${fx(ry / rx)})`,
     },
-    `<svg class="ringworld-full ringworld-waves" style="--r:${fx(rx * 0.97)}px">${[
-      [0.25, '#aef6fb', 3],
-      [0.6, '#2fd6e0', 2.5],
-      [0.95, '#aef6fb', 2],
-      [1.35, '#ff9a3c', 2],
+    [
+      // (their lines are thin while they're small, so they end up thicker than they look at first)
+      [0.25, '#aef6fb', 5],
+      [0.6, '#2fd6e0', 5],
+      [0.95, '#aef6fb', 4],
+      [1.35, '#ff9a3c', 5],
     ]
       .map(
         ([t, c, w]) =>
-          `<circle cx="${fx(rx)}" cy="${fx(rx)}" style="stroke:${c};stroke-width:${w};--t:${t}s"/>`
+          `<i class="ringworld-wave" style="inset:3% 3% auto;aspect-ratio:1;border:${w}px solid ${c};--t:${t}s"></i>`
       )
-      .join('')}</svg>`
+      .join('')
   );
   // (in front of it) the sun flares, and the ring's lights light up along it, a few at a time
   let h = el('ringworld-flare', { top: `${fx(horizon)}px` });
@@ -621,16 +621,15 @@ export function waves(w, h, seed = 2) {
           left: `${fx(w / 2 - rx)}px`,
           top: `${fx(h * 0.84 - rx)}px`,
           width: `${fx(rx * 2)}px`,
-          height: `${fx(rx)}px`,
-          'transform-origin': '50% 100%',
+          height: `${fx(rx * 2)}px`,
           transform: `scaleY(${fx(ry / rx)})`,
         },
-        `<svg class="ringworld-full ringworld-waves ringworld-again" style="--r:${fx(rx)}px">${colours
+        colours
           .map(
             (c, i) =>
-              `<circle cx="${fx(rx)}" cy="${fx(rx)}" style="stroke:${c};stroke-width:${fx(Math.max(m * 0.008, 1.5))};--t:${fx(-i * 0.8)}s"/>`
+              `<i class="ringworld-wave ringworld-again" style="inset:0;border:${fx(Math.max(m * 0.013, 2.5))}px solid ${c};--t:${fx(-i * 0.8)}s"></i>`
           )
-          .join('')}</svg>`
+          .join('')
       ) +
       screen(dawnPlanet(r, planet, w, h, m, { x: w / 2, y: planet.y - q })),
     'ringworld-cut'

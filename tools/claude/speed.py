@@ -144,15 +144,9 @@ async def trace(a, copies):
         await lib.open_game(page, lib.save(theme, level=300), 'play', 2500)
         cdp = await lib.slow_down(page, a.rate)
         moving = await page.evaluate("document.getElementById('bg').getAnimations({ subtree: true }).length")
-        events = []
-        done = asyncio.get_running_loop().create_future()
-        cdp.on('Tracing.dataCollected', lambda e: events.extend(e['value']))
-        cdp.once('Tracing.tracingComplete', lambda e: done.set_result(True))
         kinds = 'devtools.timeline,disabled-by-default-devtools.timeline,cc,viz'
-        await cdp.send('Tracing.start', {'transferMode': 'ReportEvents', 'categories': kinds})
-        await lib.frames(page, 3600, None if a.what == 'idle' else lambda: lib.play_win(page, theme))
-        await cdp.send('Tracing.end')
-        await done
+        win = None if a.what == 'idle' else lambda: lib.play_win(page, theme)
+        events = await lib.traced(cdp, kinds, lambda: lib.frames(page, 3600, win))
         thread = {(e['pid'], e['tid']): e['args']['name'] for e in events if e.get('name') == 'thread_name'}
         ms, count = collections.Counter(), collections.Counter()
         for e in events:

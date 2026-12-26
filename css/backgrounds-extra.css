@@ -730,23 +730,24 @@
 
 /* Ringworld: the ring powers up, lights run along it, the horizon flares */
 /* waves of light in the win: they grow until they meet the ring */
-.bx-waves circle {
-  fill: none;
-  r: 0;
-  stroke-opacity: 0;
-  animation: bx-waves 2.1s ease-out var(--t) both;
+.bx-wave {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-wave 2.1s ease-out var(--t) both;
 }
-@keyframes bx-waves {
+@keyframes bx-wave {
   0% {
-    r: 0;
-    stroke-opacity: 0.9;
+    transform: scale(0);
+    opacity: 0.9;
   }
   60% {
-    stroke-opacity: 0.8;
+    opacity: 0.8;
   }
   100% {
-    r: var(--r);
-    stroke-opacity: 0;
+    transform: scale(1);
+    opacity: 0;
   }
 }
 /* the ships of Ringworld's win, rushing up and away */
