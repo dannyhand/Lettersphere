@@ -221,6 +221,12 @@ const gradientStops = (stops) =>
   stops
     .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
     .join('');
+/**
+ * Part of an SVG out of focus: blurred by `n` px. `id` names the filter that
+ * does it, as in `lin`. (Safari leaves out a CSS blur() on part of an SVG.)
+ */
+export const outOfFocus = (id, n, inner) =>
+  `<filter id="${id}" filterUnits="userSpaceOnUse" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${fx(n)}"/></filter><g filter="url(#${id})">${inner}</g>`;
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 export const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */

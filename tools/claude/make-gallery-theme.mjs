@@ -995,7 +995,9 @@ js.split('\n').forEach((line, i) => {
 {
   // (a gradient that the win's pieces are painted with and don't bring: the scene has to have it)
   const code = winner ? change(winner.body) : '';
-  const brought = new Set([...code.matchAll(/(?:id="|(?:lin|rad)\(\s*')([\w-]+)/g)].map((m) => m[1]));
+  const brought = new Set(
+    [...code.matchAll(/(?:id="|(?:lin|rad|outOfFocus)\(\s*')([\w-]+)/g)].map((m) => m[1])
+  );
   const asked = new Set(
     [...code.matchAll(/url\(#([\w-]+)/g)].map((m) => m[1]).filter((name) => !brought.has(name))
   );

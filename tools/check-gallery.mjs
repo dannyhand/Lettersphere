@@ -129,7 +129,7 @@ async function checkTheme(id) {
     // element of the theme's own, which is named the same way)
     [
       ...js.matchAll(
-        / id="([\w-]+)"| id="([\w-]+?)-?\$\{|#([\w-]+)|\b(?:lin|rad|customElements\.define)\(\s*'([\w-]+)'/g
+        / id="([\w-]+)"| id="([\w-]+?)-?\$\{|#([\w-]+)|\b(?:lin|rad|outOfFocus|customElements\.define)\(\s*'([\w-]+)'/g
       ),
     ].flatMap((m) => m.slice(1))
   );

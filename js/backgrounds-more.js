@@ -26,6 +26,7 @@ import {
   view,
   lin,
   rad,
+  outOfFocus,
   mix,
   put,
   sprite,
@@ -2205,7 +2206,7 @@ function rainyWindow(r) {
     el('bg-glow', { background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)' }) +
     // (clipped to the screen: what's blurred near its edges made this layer much bigger)
     screen(
-      `<g style="filter:blur(${fx(M * 0.0085)}px)">${blurred}</g><g style="filter:blur(${fx(M * 0.0022)}px)">${lights}</g>`,
+      outOfFocus('bm-far', M * 0.0085, blurred) + outOfFocus('bm-lamps', M * 0.0022, lights),
       'bg-full bm-clip'
     );
   // a traffic light changing, and cars: some coming, some going

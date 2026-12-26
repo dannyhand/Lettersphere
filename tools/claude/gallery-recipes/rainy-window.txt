@@ -62,7 +62,7 @@ export function street(w, h, seed = 11) {
     w,
     h,
     el('rainy-window-full', { background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)' }) +
-      screen(`<g style="filter:blur(${fx(m * 0.0085)}px)">${blurred}</g><g style="filter:blur(${fx(m * 0.0022)}px)">${lights}</g>`) +
+      screen(outOfFocus('bm-far', m * 0.0085, blurred) + outOfFocus('bm-lamps', m * 0.0022, lights)) +
       cars,
     'rainy-window-cut'
   );
@@ -74,7 +74,7 @@ export function rainOnGlass(w, h, seed = 5) {
   const m = Math.min(w, h);
   let lights = '';
   for (let i = 0; i < 9; i++) lights += bokeh(w * between(r, 0, 1), h * between(r, 0.3, 1), m * between(r, 0.08, 0.2), pick(r, CITY_LIGHTS), between(r, 0.14, 0.3));
-  let out = screen(`<defs>${dropPaint()}</defs><g style="filter:blur(${fx(m * 0.01)}px)">${lights}</g>${wetGlass(r, w, h, m * 1.9)}`);
+  let out = screen(`<defs>${dropPaint()}</defs>${outOfFocus('bm-far', m * 0.01, lights)}${wetGlass(r, w, h, m * 1.9)}`);
   for (let i = 0; i < 8; i++) {
     const q = m * between(r, 0.014, 0.03);
     out += sprite('bm-plink', between(r, 0.05, 0.9) * w, between(r, 0.05, 0.85) * h, q * 2.4, q * 3, `${fx(-q * 1.2)} ${fx(-q * 1.5)} ${fx(q * 2.4)} ${fx(q * 3)}`, waterDrop(r, 0, 0, q, '#ffcf8a'), {
@@ -200,7 +200,7 @@ export function rainyWindowClassic(w, h) {
     ) +
     // (the win's lightning goes here: behind the lights and the glass)
     el('rainy-window-full rainy-window-old-sky', {}) +
-    screen(`<g style="filter:blur(${fx(m * 0.006)}px)">${city}</g>`);
+    screen(outOfFocus('bm-far', m * 0.006, city));
   // a traffic light changing, and cars passing below
   const [tx, ty, tq] = [w * between(r, 0.15, 0.85), h * between(r, 0.55, 0.7), m * 0.05];
   out += el('bm-signal', { left: `${fx(tx - tq)}px`, top: `${fx(ty - tq)}px`, width: `${fx(tq * 2)}px`, height: `${fx(tq * 2)}px`, '--d': '14s' }, '<i class="bm-red"></i><i class="bm-green"></i>');

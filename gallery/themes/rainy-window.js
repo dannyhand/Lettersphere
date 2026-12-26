@@ -55,7 +55,8 @@ function drawScene(r, W, H) {
     }) +
     // (clipped to the screen: what's blurred near its edges made this layer much bigger)
     screen(
-      `<g style="filter:blur(${fx(M * 0.0085)}px)">${blurred}</g><g style="filter:blur(${fx(M * 0.0022)}px)">${lights}</g>`,
+      outOfFocus('rainy-window-far', M * 0.0085, blurred) +
+        outOfFocus('rainy-window-lamps', M * 0.0022, lights),
       'rainy-window-full rainy-window-clip'
     );
   // a traffic light changing, and cars: some coming, some going
@@ -415,7 +416,8 @@ export function street(w, h, seed = 11) {
       background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)',
     }) +
       screen(
-        `<g style="filter:blur(${fx(m * 0.0085)}px)">${blurred}</g><g style="filter:blur(${fx(m * 0.0022)}px)">${lights}</g>`
+        outOfFocus('rainy-window-far', m * 0.0085, blurred) +
+          outOfFocus('rainy-window-lamps', m * 0.0022, lights)
       ) +
       cars,
     'rainy-window-cut'
@@ -436,7 +438,7 @@ export function rainOnGlass(w, h, seed = 5) {
       between(r, 0.14, 0.3)
     );
   let out = screen(
-    `<defs>${dropPaint()}</defs><g style="filter:blur(${fx(m * 0.01)}px)">${lights}</g>${wetGlass(r, w, h, m * 1.9)}`
+    `<defs>${dropPaint()}</defs>${outOfFocus('rainy-window-far', m * 0.01, lights)}${wetGlass(r, w, h, m * 1.9)}`
   );
   for (let i = 0; i < 8; i++) {
     const q = m * between(r, 0.014, 0.03);
@@ -638,7 +640,7 @@ export function rainyWindowClassic(w, h) {
     ) +
     // (the win's lightning goes here: behind the lights and the glass)
     el('rainy-window-full rainy-window-old-sky', {}) +
-    screen(`<g style="filter:blur(${fx(m * 0.006)}px)">${city}</g>`);
+    screen(outOfFocus('rainy-window-far', m * 0.006, city));
   // a traffic light changing, and cars passing below
   const [tx, ty, tq] = [w * between(r, 0.15, 0.85), h * between(r, 0.55, 0.7), m * 0.05];
   out += el(
@@ -1282,6 +1284,12 @@ const gradientStops = (stops) =>
   stops
     .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
     .join('');
+/**
+ * Part of an SVG out of focus: blurred by `n` px. `id` names the filter that
+ * does it, as in `lin`. (Safari leaves out a CSS blur() on part of an SVG.)
+ */
+const outOfFocus = (id, n, inner) =>
+  `<filter id="${id}" filterUnits="userSpaceOnUse" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${fx(n)}"/></filter><g filter="url(#${id})">${inner}</g>`;
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
