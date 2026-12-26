@@ -45,6 +45,7 @@ const READY = [
   'sage',
   'clay',
   'stone',
+  'lilac',
 ];
 
 const main = document.getElementById('gallery');

@@ -702,7 +702,7 @@ function litShapes(shapes, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
 /** Something growing from (0, 0) and swaying from there: `down` of the way down the middle of a box `size` px across. */
 const swaying = (size, down, inner, secs) =>
   sprite(
-    'sage-sway',
+    'sage-rock',
     0,
     0,
     size,

@@ -1,0 +1,314 @@
+/*! Lilac, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for lilac.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.lilac {
+  position: relative;
+}
+.lilac-scene,
+.lilac-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.lilac-scene {
+  background: #4a4462;
+}
+.lilac > * {
+  position: absolute;
+}
+.lilac svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lilac-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in lilac.js) */
+.lilac-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.lilac-glow {
+  inset: 0;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.lilac-sway,
+.lilac-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.lilac-sway > svg,
+.lilac-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.lilac-fall {
+  top: 0;
+  will-change: transform;
+  animation: lilac-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes lilac-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.lilac-sway {
+  animation: lilac-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes lilac-sway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+.lilac-fall.lilac-sway {
+  animation:
+    lilac-fall var(--d) linear var(--delay, 0s) infinite,
+    lilac-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.lilac-fall.lilac-tumble {
+  animation:
+    lilac-fall var(--d) linear var(--delay, 0s) infinite,
+    lilac-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes lilac-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.lilac-tumble {
+  animation: lilac-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.lilac-sway > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* pictures that are the inside of a piece that moves */
+.lilac-vsway > svg,
+.lilac-gust > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.lilac-vsway {
+  will-change: transform;
+  animation: lilac-vsway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes lilac-vsway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.lilac-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: lilac-win 4s ease-in-out both;
+}
+@keyframes lilac-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.lilac-win > * {
+  position: absolute;
+}
+
+/* the win: the dusk brightens, and flowers stream across on the wind */
+.lilac-dusk {
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 40% 50%,
+    rgba(226, 200, 255, 0.34),
+    rgba(236, 170, 220, 0.16) 60%,
+    transparent
+  );
+  animation: lilac-swell-once 3.8s ease-in-out both;
+}
+@keyframes lilac-swell-once {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+
+.lilac-gust {
+  --s: 1;
+  will-change: transform;
+  opacity: 0;
+  animation: lilac-gust var(--d) cubic-bezier(0.35, 0.3, 0.6, 0.8) var(--t) both;
+}
+@keyframes lilac-gust {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(var(--s));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(var(--s));
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a cluster or a branch, swaying from where it hangs */
+.lilac-swing {
+  will-change: transform;
+  animation: lilac-swing 5s ease-in-out infinite alternate;
+}
+@keyframes lilac-swing {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* the bush, in a light wind */
+.lilac-breathe {
+  transform-origin: 50% 92%;
+  will-change: transform;
+  animation: lilac-breathe 4s ease-in-out infinite alternate;
+}
+@keyframes lilac-breathe {
+  from {
+    transform: skewX(-1.6deg);
+  }
+  to {
+    transform: skewX(2deg);
+  }
+}
+/* a flower, turning a little */
+.lilac-turn {
+  will-change: transform;
+  animation: lilac-turn 4s ease-in-out infinite alternate;
+}
+@keyframes lilac-turn {
+  from {
+    transform: rotate(-8deg) scale(0.97);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+/* the light round the moon */
+.lilac-moonglow {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 217, 200, 0.6),
+    rgba(243, 195, 200, 0.28) 60%,
+    transparent
+  );
+  animation: lilac-moonglow 4s ease-in-out infinite alternate;
+}
+@keyframes lilac-moonglow {
+  from {
+    opacity: 0.6;
+  }
+}
+/* petals falling, and flowers on the wind */
+.lilac-flutter > svg,
+.lilac-one > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lilac-one > svg {
+  transform: rotate(24deg) scale(0.9);
+}
+.lilac-flutter {
+  top: -8cqmin;
+  will-change: transform;
+  animation: lilac-flutter var(--d) linear var(--delay) infinite;
+}
+@keyframes lilac-flutter {
+  from {
+    transform: translate(0, -5cqmin) rotate(var(--r0));
+  }
+  to {
+    transform: translate(var(--dx), var(--fall)) rotate(var(--r1));
+  }
+}
+.lilac-blow {
+  will-change: transform;
+  animation: lilac-blow var(--d) linear var(--delay) infinite;
+}
+@keyframes lilac-blow {
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .lilac * {
+    animation: none !important;
+  }
+  .lilac .lilac-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+}
+.reduce-motion .lilac * {
+  animation: none !important;
+}
+.reduce-motion .lilac .lilac-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}

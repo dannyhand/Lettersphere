@@ -225,11 +225,11 @@
   }
 }
 /* a sprig, swaying from its foot */
-.sage-sway {
+.sage-rock {
   will-change: transform;
-  animation: sage-sway var(--d) ease-in-out infinite alternate;
+  animation: sage-rock var(--d) ease-in-out infinite alternate;
 }
-@keyframes sage-sway {
+@keyframes sage-rock {
   from {
     transform: rotate(-2.5deg);
   }

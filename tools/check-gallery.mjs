@@ -116,8 +116,11 @@ async function checkTheme(id) {
   /** Is this name the theme's own: its id, or something that starts with it? */
   const own = (name) => name === id || name.startsWith(`${id}-`);
   for (const name of styled) if (!own(name)) bad(id, `the class "${name}" doesn't start with "${id}-"`);
-  for (const [, name] of css.matchAll(/@keyframes\s+([\w-]+)/g))
+  const moves = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
+  for (const [i, name] of moves.entries()) {
     if (!own(name)) bad(id, `the animation "${name}" doesn't start with "${id}-"`);
+    if (moves.indexOf(name) < i) bad(id, `the animation "${name}" is there twice: the second replaces the first`);
+  }
   // (the win isn't drawn here, as that takes a browser: its class names are
   // looked for in the code, where the ids of gradients and such look the same)
   const ids = new Set(

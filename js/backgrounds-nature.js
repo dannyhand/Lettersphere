@@ -34,6 +34,8 @@ import {
   strip,
   land,
   go,
+  rad,
+  ring,
   rocker,
 } from './bg-kit.js';
 import { drifter } from './backgrounds-extra.js';
@@ -621,9 +623,50 @@ const LILAC_LEAVES = [
   ['#6d8c80', '#58766f'],
 ];
 
+// The light round Lilac's moon.
+const MOONLIGHT = `<defs>${rad('bv-moonlight', [
+  [0, '#ffd9c8', 0.5],
+  [0.42, '#f3c3c8', 0.24],
+  [1, '#f3c3c8', 0],
+])}</defs>`;
+
+/** The moon itself: a disc about (x, y), R its radius, with a few faint marks. */
+const moonDisc = (x, y, R) =>
+  `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#f6ddd2"/><path d="${ring(x - R * 0.3, y - R * 0.28, R * 0.2)}Z${ring(x + R * 0.36, y - R * 0.05, R * 0.13)}Z${ring(x + R * 0.05, y - R * 0.62, R * 0.1)}Z${ring(x + R * 0.1, y + R * 0.42, R * 0.24)}Z" style="fill:#e9c6c0;fill-opacity:.7"/>`;
+/**
+ * A lilac bush far off, standing on (x, y), about s tall: round and green, and
+ * covered in flower heads. colours: [its leaves, the heads in the shade, the ones
+ * in the light].
+ */
+function lilacBush(r, x, y, s, [green, shade, light]) {
+  const heads = ['', ''];
+  // rows of heads from the top down: [how far up, how far across each one is], as shares of its size
+  for (const [up, across] of [
+    [0.74, [-0.13, 0.15]],
+    [0.58, [-0.36, -0.1, 0.13, 0.35]],
+    [0.4, [-0.52, -0.25, 0, 0.26, 0.5]],
+    [0.22, [-0.6, -0.36, -0.12, 0.13, 0.38, 0.6]],
+    [0.05, [-0.46, -0.2, 0.05, 0.3, 0.52]],
+  ])
+    for (const a of across) {
+      const L = s * between(r, 0.21, 0.28);
+      const [hx, hy] = [x + s * (a + between(r, -0.03, 0.03)), y - s * (up + between(r, -0.03, 0.03))];
+      const [tx, ty] = go(hx, hy, a * 40 + between(r, -8, 8), L);
+      // (a cone: round at its foot, running to a point)
+      const w = L * 0.34;
+      heads[a + between(r, -0.35, 0.35) > 0 ? 1 : 0] +=
+        `M${fx(tx)} ${fx(ty)}Q${fx(hx + w * 1.3)} ${fx(hy - L * 0.4)} ${fx(hx + w)} ${fx(hy)}Q${fx(hx)} ${fx(hy + w * 1.1)} ${fx(hx - w)} ${fx(hy)}Q${fx(hx - w * 1.3)} ${fx(hy - L * 0.4)} ${fx(tx)} ${fx(ty)}Z`;
+    }
+  return (
+    `<path d="${ring(x - s * 0.36, y - s * 0.2, s * 0.32)}Z${ring(x + s * 0.36, y - s * 0.2, s * 0.32)}Z${ring(x, y - s * 0.48, s * 0.4)}Z${ring(x, y - s * 0.1, s * 0.3)}Z" style="fill:${green}"/>` +
+    `<path d="${heads[0]}" style="fill:${shade}"/><path d="${heads[1]}" style="fill:${light}"/>`
+  );
+}
+
 /**
  * Lilac: branches of lilac in flower hanging into the top of a dusky sky and
- * standing at the bottom, with petals drifting down.
+ * standing at the bottom, the moon coming up between far-off hills, and petals
+ * drifting down.
  */
 function lilac(r) {
   const { W, H, M, wide } = view();
@@ -631,32 +674,29 @@ function lilac(r) {
     background:
       'radial-gradient(ellipse 90% 26% at 50% 74%, rgba(255, 196, 150, 0.2), transparent), linear-gradient(#3b3555, #4a4467 34%, #675b84 66%, #5a5077 80%, #3e3858)',
   });
-  // bushes far off, along the bottom, with pale flower heads
-  let far = '';
-  for (const [y, colour, tone, size] of [
-    [0.79, '#574e74', '#7d6fa6', 0.05],
-    [0.87, '#474064', '#7365a0', 0.065],
+  // the moon coming up behind two rows of hills, with lilac bushes far off on them
+  const [mx, my, mr] = [W * (wide ? 0.4 : 0.37), H * 0.745, M * 0.08];
+  let far =
+    `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(mr * 2.4)}" style="fill:url(#bv-moonlight)"/>` +
+    moonDisc(mx, my, mr);
+  // [how far down, the hill, its bushes' colours, their size]
+  for (const [y, colour, greens, size] of [
+    [0.79, '#574e74', ['#4b5470', '#6d619b', '#8071b0'], 0.075],
+    [0.87, '#474064', ['#3d4660', '#6f62a2', '#8a7ac2'], 0.115],
   ]) {
     const pts = [];
     const n = Math.round(W / (M * 0.13)) + 2;
     for (let i = 0; i <= n; i++) pts.push([(W * i) / n, H * y + M * between(r, -0.05, 0.05)]);
     far += land(pts, W, H, colour);
-    // their flowers: small cones of round dots, standing up
-    let heads = '';
-    for (let i = 0; i < n * 1.7; i++) {
-      const x = ((i + r()) / (n * 1.7)) * W;
-      const s = M * size * between(r, 0.75, 1.2);
-      const y0 = H * y + M * between(r, 0.02, 0.17);
-      for (let k = 0; k < 10; k++) {
-        const up = k / 10;
-        const w = s * 0.3 * (1 - up) * (k % 2 ? 1 : -1) * between(r, 0.4, 1);
-        const d = s * (0.17 - up * 0.08);
-        heads += `M${fx(x + w - d)} ${fx(y0 - s * up)}a${fx(d)} ${fx(d)} 0 1 0 ${fx(d * 2)} 0a${fx(d)} ${fx(d)} 0 1 0 ${fx(-d * 2)} 0`;
-      }
-    }
-    far += `<path d="${heads}" style="fill:${tone};fill-opacity:.6"/>`;
+    const m = Math.round((W / M) * (size < 0.08 ? 8 : 6));
+    const bushes = Array.from({ length: m }, (_, i) => [
+      ((i + between(r, 0.1, 0.9)) / m) * W,
+      H * y + M * between(r, 0.05, 0.12),
+      M * size * between(r, 0.8, 1.2),
+    ]).sort((a, b) => a[1] - b[1]);
+    for (const [x, by, s] of bushes) far += lilacBush(r, x, by, s, greens);
   }
-  h += screen(far);
+  h += screen(MOONLIGHT + far);
   // a branch: twigs, leaves and clusters, drawn about its foot (0, 0).
   // items: [distance along (x), how far down (y), kind, size, angle]
   // (three clusters are made, 100 long, and three more in the shade; each place
@@ -728,7 +768,7 @@ function lilac(r) {
     [0.02, 0, 'l', 0.2, -20],
     [0.1, 0.02, 'l', 0.2, 30],
     [0.24, 0.05, 'l', 0.17, 45],
-    [0.36, 0.07, 'l', 0.14, 60],
+    [0.35, 0.01, 'l', 0.14, 60],
     [0.3, 0.05, 'f', 0.23, 214],
     [0.17, 0.02, 'f', 0.3, 203],
     [0.05, 0.0, 'f', 0.38, 187],
@@ -816,6 +856,40 @@ function lilacWin(r, W, H) {
 // ======================================================================
 // Lagoon
 // ======================================================================
+/** A palm's frond growing from (0, 0) at angle `a` (0 is up), `L` long, its spine w thick: leaflets along both sides of it. */
+function palmFrond(a, L, w, colour) {
+  // the frond's spine: out along its angle, then bending down under its weight
+  // (one that goes straight up falls over to one side)
+  const [mx, my] = go(0, 0, a, L * 0.55);
+  const s = Math.sin((a * Math.PI) / 180);
+  const tx = mx + (s < 0 ? -1 : 1) * L * (0.34 + 0.08 * Math.abs(s));
+  const ty =
+    my + L * (0.16 + Math.abs(Math.sin((a * Math.PI) / 180)) * 0.3) - Math.cos((a * Math.PI) / 180) * L * 0.2;
+  // points on it, and the leaflets hanging from it on both sides
+  let d = '';
+  const n = 15;
+  for (let k = 1; k <= n; k++) {
+    const t = k / n;
+    const x = 2 * t * (1 - t) * mx + t * t * tx;
+    const y = 2 * t * (1 - t) * my + t * t * ty;
+    // (which way it's going there)
+    const dir = (Math.atan2((1 - t) * mx + t * (tx - mx), -((1 - t) * my + t * (ty - my))) * 180) / Math.PI;
+    if (k === n) {
+      // (one leaflet straight ahead at the tip)
+      const [ex, ey] = go(x, y, dir, L * 0.11);
+      const [sx, sy] = go(0, 0, dir + 90, L * 0.013);
+      d += `M${fx(x - sx)} ${fx(y - sy)}L${fx(ex)} ${fx(ey)}L${fx(x + sx)} ${fx(y + sy)}Z`;
+      break;
+    }
+    const len = L * 0.3 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.12)) + L * 0.03;
+    for (const side of [-1, 1]) {
+      const [px, py] = go(x, y, dir + side * 52, len);
+      const [w1, w2] = go(x, y, dir, L * 0.045);
+      d += `M${fx(x)} ${fx(y)}L${fx(px)} ${fx(py + len * 0.12)}L${fx(w1)} ${fx(w2)}Z`;
+    }
+  }
+  return `<path d="M0 0Q${fx(mx)} ${fx(my)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${colour};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round"/><path d="${d}" style="fill:${colour}"/>`;
+}
 /** The fronds of a palm whose heart is at (0, 0), each about `R` long. lean: which way the tree leans (-1 or 1). */
 function palmCrown(r, R, lean, colour, back) {
   let far = '';
@@ -824,37 +898,38 @@ function palmCrown(r, R, lean, colour, back) {
   list.forEach((a0, i) => {
     const a = a0 + between(r, -6, 6) + lean * 8;
     const L = R * between(r, 0.84, 1.08) * (1 - Math.abs(a0) / 700);
-    // the frond's spine: out along its angle, then bending down under its weight
-    const [mx, my] = go(0, 0, a, L * 0.55);
-    const tx = mx + Math.sin((a * Math.PI) / 180) * L * 0.42;
-    const ty =
-      my +
-      L * (0.16 + Math.abs(Math.sin((a * Math.PI) / 180)) * 0.3) -
-      Math.cos((a * Math.PI) / 180) * L * 0.2;
-    // points on it, and the leaflets hanging from it on both sides
-    let d = '';
-    const n = 15;
-    for (let k = 1; k <= n; k++) {
-      const t = k / n;
-      const x = 2 * t * (1 - t) * mx + t * t * tx;
-      const y = 2 * t * (1 - t) * my + t * t * ty;
-      const t2 = Math.min(1, t + 0.06);
-      const x2 = 2 * t2 * (1 - t2) * mx + t2 * t2 * tx;
-      const y2 = 2 * t2 * (1 - t2) * my + t2 * t2 * ty;
-      const dir = (Math.atan2(x2 - x, -(y2 - y)) * 180) / Math.PI;
-      const len = L * 0.3 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.12)) + L * 0.03;
-      for (const side of [-1, 1]) {
-        const [px, py] = go(x, y, dir + side * 52, len);
-        const [w1, w2] = go(x, y, dir, L * 0.045);
-        d += `M${fx(x)} ${fx(y)}L${fx(px)} ${fx(py + len * 0.12)}L${fx(w1)} ${fx(w2)}Z`;
-      }
-    }
-    d = `<path d="M0 0Q${fx(mx)} ${fx(my)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${i % 2 ? back : colour};stroke-width:${fx(Math.max(1, R * 0.022))};stroke-linecap:round"/><path d="${d}" style="fill:${i % 2 ? back : colour}"/>`;
+    const d = palmFrond(a, L, R * 0.022, i % 2 ? back : colour);
     if (i % 2) far += d;
     else near += d;
   });
   return `${far}${near}<circle cx="${fx(R * 0.03)}" cy="${fx(R * 0.07)}" r="${fx(R * 0.05)}" style="fill:${colour}"/><circle cx="${fx(-R * 0.05)}" cy="${fx(R * 0.06)}" r="${fx(R * 0.045)}" style="fill:${colour}"/>`;
 }
+
+/** A long thin cloud about (x, y), cw long; o: how strong. */
+const thinCloud = (x, y, cw, o) =>
+  `<path d="M${fx(x - cw / 2)} ${fx(y)}Q${fx(x - cw * 0.1)} ${fx(y - cw * 0.055)} ${fx(x + cw / 2)} ${fx(y)}Q${fx(x + cw * 0.06)} ${fx(y + cw * 0.03)} ${fx(x - cw / 2)} ${fx(y)}Z" style="fill:#ffc9a4;fill-opacity:${fx(o)}"/>`;
+/** An island on the horizon (at height `sea`), from x0 to x1 and `top` high. */
+function isle(r, x0, x1, sea, top, colour) {
+  const pts = [[x0, sea + 1]];
+  for (let i = 1; i < 6; i++)
+    pts.push([x0 + ((x1 - x0) * i) / 6, sea - top * Math.sin((Math.PI * i) / 6) * between(r, 0.7, 1.15)]);
+  pts.push([x1, sea + 1]);
+  return `<path d="${lumps(pts)}Z" style="fill:${colour}"/>`;
+}
+/** The low sun's light on the water below it: dashes from `sea` down for `deep`, about x, wider nearer to us. R: the sun's radius; n: 0 or 1, for the two sets that take turns. */
+function sunDashes(r, x, sea, deep, R, n) {
+  let d = '';
+  for (let i = 0; i < 17; i++) {
+    const t = ((i + (n ? 0.5 : 0)) / 17) ** 1.25;
+    const half = R * (1.05 + t * 1.5) * between(r, 0.4, 1);
+    const mid = x + between(r, -0.35, 0.35) * R * (1 + t);
+    d += `M${fx(mid - half)} ${fx(sea + 4 + deep * t)}h${fx(half * 2)}`;
+  }
+  return d;
+}
+// A little fish swimming to the right, in a 40 x 20 box.
+const LAGOON_FISH =
+  '<path d="M8 10L0 3Q3 10 0 17Z" style="fill:#ffb38a"/><path d="M6 10Q18-1 32 5Q38 8 39 10Q38 13 32 15Q18 21 6 10Z" style="fill:#bdf3ec"/><path d="M8 10Q20 5 38 10Q20 21 8 10Z" style="fill:#7fe0d8"/><circle cx="33" cy="8.5" r="1.4" style="fill:#12333a"/>';
 
 /**
  * Lagoon: still water at sunset, seen from under the palms: a low sun with its
@@ -888,21 +963,14 @@ function lagoon(r) {
     [0.92, 0.46, 0.3],
     [0.04, 0.4, 0.26],
   ]) {
-    const cw = M * w;
-    const cy = sea * y;
-    art += `<path d="M${fx(W * x - cw / 2)} ${fx(cy)}Q${fx(W * x - cw * 0.1)} ${fx(cy - cw * 0.055)} ${fx(W * x + cw / 2)} ${fx(cy)}Q${fx(W * x + cw * 0.06)} ${fx(cy + cw * 0.03)} ${fx(W * x - cw / 2)} ${fx(cy)}Z" style="fill:#ffc9a4;fill-opacity:${fx(0.1 + y * 0.28)}"/>`;
+    art += thinCloud(W * x, sea * y, M * w, 0.1 + y * 0.28);
   }
   art += `<path d="M${fx(sun[0] - R)} ${fx(sea)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(sun[0] + R)} ${fx(sea)}Z" style="fill:#ffdcb0"/>`;
   // islands on the horizon, the far ones paler
-  const island = (x0, x1, top, colour) => {
-    const pts = [[x0, sea + 1]];
-    for (let i = 1; i < 6; i++)
-      pts.push([x0 + ((x1 - x0) * i) / 6, sea - top * Math.sin((Math.PI * i) / 6) * between(r, 0.7, 1.15)]);
-    pts.push([x1, sea + 1]);
-    return `<path d="${lumps(pts)}Z" style="fill:${colour}"/>`;
-  };
-  art += island(W * 0.62, W * 1.06, M * 0.1, '#7d8a80') + island(-W * 0.06, W * 0.3, M * 0.075, '#6d8480');
-  art += island(W * 0.8, W * 1.1, M * 0.07, '#3f6a6c');
+  art +=
+    isle(r, W * 0.62, W * 1.06, sea, M * 0.1, '#7d8a80') +
+    isle(r, -W * 0.06, W * 0.3, sea, M * 0.075, '#6d8480');
+  art += isle(r, W * 0.8, W * 1.1, sea, M * 0.07, '#3f6a6c');
   // calm water: fine lines, closer together toward the horizon
   let lines = '';
   for (let i = 0; i < Math.round(34 * (W / M)); i++) {
@@ -916,14 +984,7 @@ function lagoon(r) {
   h += screen(art);
   // the sun's light on the water: two sets of dashes, one bright while the other is dim
   for (const n of [0, 1]) {
-    let d = '';
-    for (let i = 0; i < 17; i++) {
-      const t = ((i + (n ? 0.5 : 0)) / 17) ** 1.25;
-      const y = sea + 4 + (H - sea) * 0.86 * t;
-      const half = R * (1.05 + t * 1.5) * between(r, 0.4, 1);
-      const x = sun[0] + between(r, -0.35, 0.35) * R * (1 + t);
-      d += `M${fx(x - half)} ${fx(y)}h${fx(half * 2)}`;
-    }
+    const d = sunDashes(r, sun[0], sea, (H - sea) * 0.86, R, n);
     h += el(
       'bv-shimmer',
       { inset: '0', '--delay': `${n * -1.7}s` },
@@ -953,6 +1014,7 @@ function lagoon(r) {
         '--rs': fx(0.4 + k * 0.35),
       });
   });
+  h += '<div class="bg-full bv-water"></div>'; // (the win goes here: behind the palms)
   // palms leaning in from the sides, and grasses at their feet
   const DARK = '#12333a';
   let trunks = '';
@@ -1031,7 +1093,7 @@ function lagoonWin(r, W, H) {
       s,
       s / 2,
       '0 0 40 20',
-      `<g ${way < 0 ? 'transform="translate(40 0) scale(-1 1)"' : ''}><path d="M8 10L0 3Q3 10 0 17Z" style="fill:#ffb38a"/><path d="M6 10Q18-1 32 5Q38 8 39 10Q38 13 32 15Q18 21 6 10Z" style="fill:#bdf3ec"/><path d="M8 10Q20 5 38 10Q20 21 8 10Z" style="fill:#7fe0d8"/><circle cx="33" cy="8.5" r="1.4" style="fill:#12333a"/></g>`,
+      `<g ${way < 0 ? 'transform="translate(40 0) scale(-1 1)"' : ''}>${LAGOON_FISH}</g>`,
       {
         '--dx': `${fx(way * far)}px`,
         '--up': `${fx(-far * 1.05)}px`,
@@ -1957,7 +2019,7 @@ export const NATURE_WINS = {
   mint: { speed: 4, draw: mintWin },
   coral: { speed: 3, draw: coralWin },
   lilac: { speed: 4, draw: lilacWin },
-  lagoon: { speed: 2, draw: lagoonWin },
+  lagoon: { speed: 2, draw: lagoonWin, into: '.bv-water' },
   forest: { speed: 2, draw: forestWin },
   ember: { speed: 3, draw: emberWin },
   'deep-sea': { speed: 3, draw: deepSeaWin },
