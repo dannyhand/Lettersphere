@@ -163,7 +163,8 @@ function drawScene(r, W, H) {
   h += strip(W, H, fire, from - M * 0.06) + strip(W, H, char + before[0], from - M * 0.06);
   h += `<div class="ember-full ember-embers"></div>`; // (where the win makes them all glow)
   h += breathing(0, before[1]) + breathing(1, before[2]);
-  layout.ember = { top, all, edge };
+  // (for the win: where the coals begin at 41 places across. Numbers only: the Gallery keeps them on the page)
+  layout.ember = { top, all, line: Array.from({ length: 41 }, (_, i) => Math.round(edge((W * i) / 40))) };
   // small flames that come and go along the logs and among the coals
   for (let i = 0; i < 9; i++) {
     const x = W * ((i * 0.618 + 0.09) % 1);
@@ -280,7 +281,7 @@ function onTheBeat(animations) {
 /** Win: someone blows on the coals: they flare white-hot, flames leap up, and showers of sparks go with them. */
 function drawWin(r, W, H) {
   const M = Math.min(W, H);
-  const { top, all, edge } = layout.ember;
+  const { top, all, line } = layout.ember;
   const glow = el(
     'ember-blow',
     { inset: '0' },
@@ -303,7 +304,7 @@ function drawWin(r, W, H) {
     h += lick(
       i,
       x,
-      edge(x) + M * between(r, 0.06, 0.16),
+      line[Math.round((x / W) * 40)] + M * between(r, 0.06, 0.16),
       tall * between(r, 0.55, 0.75),
       tall,
       'ember-surge',

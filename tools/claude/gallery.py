@@ -6,6 +6,8 @@ the quick check, which the release runs; this one opens them in a browser.
     python3 tools/claude/gallery.py big reef crab clam    some of its things, 620 px each
     python3 tools/claude/gallery.py pages reef,swamp      the page itself: the scene, the win, all of
                                                           it, and each thing opened big
+    python3 tools/claude/gallery.py wins all              does every win play? (each theme's, and those
+                                                          that a thing has of its own)
     python3 tools/claude/gallery.py compare reef          is the scene the same as the game's?
     python3 tools/claude/gallery.py example reef          does the example at the top of its file work?
     python3 tools/claude/gallery.py behaves reef          does the page do what it should? (a list of
@@ -150,6 +152,48 @@ async def compare(a):
                     Image.fromarray(np.clip(far * 4, 0, 255).astype('uint8')).save(a.out / f'{theme}-{w}x{h}-differences.png')
                     print(f'  pictures in {a.out}')
                 problems.clear()  # (the game's own, about the page that went from under it)
+
+
+# Plays the wins of a theme on an empty page, and gives what's wrong with them.
+WINS = """async (theme) => {
+  document.body.innerHTML = '';
+  const link = document.createElement('link');
+  link.rel = 'stylesheet'; link.href = `/gallery/themes/${theme}.css`;
+  await new Promise((done) => { link.onload = done; document.head.append(link); });
+  const { background, win, items } = await import(`/gallery/themes/${theme}.js`);
+  const wrong = [];
+  /** Play one in the place it's drawn in: does it start, and add anything? */
+  const play = (what, place, start) => {
+    const before = place.querySelectorAll('*').length;
+    try {
+      if (start() === false) wrong.push(`${what} doesn't start`);
+      else if (place.querySelectorAll('*').length === before) wrong.push(`${what} adds nothing`);
+    } catch (e) { wrong.push(`${what} stops with an error: ${e.message}`); }
+  };
+  const stage = document.createElement('div');
+  document.body.append(stage);
+  for (const [w, h] of [[innerWidth, innerHeight], [innerHeight, innerWidth]]) {
+    stage.innerHTML = background(w, h);
+    play(`its win at ${w} x ${h}`, stage, () => win(stage));
+  }
+  for (const item of items.filter((i) => i.win)) {
+    stage.innerHTML = item.fills ? item.draw(360, 360) : item.draw(300);
+    play(`the win of "${item.id}"`, document.body, () => item.win(stage));
+  }
+  await new Promise((done) => setTimeout(done, 400));
+  link.remove();
+  return wrong;
+}"""
+
+
+async def wins(a):
+    """wins: every theme's win, and the ones its things have, started in a page of their own."""
+    async with lib.browser(a.engine) as (page, problems):
+        for theme in a.themes:
+            await page.goto(lib.SITE + 'empty.html')
+            problems += await page.evaluate(WINS, theme)
+            print(f'{"✗" if problems else "✓"} {theme}')
+            report(f'  {theme}', problems)
 
 
 async def example(a):
@@ -304,11 +348,11 @@ async def main(a):
     elif a.what == 'big':
         await tiles(a, a.ids, 620)
     else:
-        await dict(pages=pages, compare=compare, example=example, behaves=behaves)[a.what](a)
+        await dict(pages=pages, wins=wins, compare=compare, example=example, behaves=behaves)[a.what](a)
 
 
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-options.add_argument('what', choices=['things', 'big', 'pages', 'compare', 'example', 'behaves'])
+options.add_argument('what', choices=['things', 'big', 'pages', 'wins', 'compare', 'example', 'behaves'])
 options.add_argument('themes', help='one or more ids, with commas between, or all')
 options.add_argument('ids', nargs='*', help='big: which things')
 options.add_argument('--sizes', help='windows, in CSS pixels (pages: 412x883; compare: 412x883,1280x800,256x560)')
