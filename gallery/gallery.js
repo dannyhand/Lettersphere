@@ -64,6 +64,7 @@ const READY = [
   'potion-shop',
   'midnight',
   'graphite',
+  'plum',
 ];
 
 const main = document.getElementById('gallery');

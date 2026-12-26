@@ -161,6 +161,7 @@ export function petalFlower(size, seed = 3) {
       const y = -A - (B - A) * (1.05 * t * (1 - t) ** 2 + 2.1 * t * t * (1 - t) + t ** 3);
       strokes += `${k ? 'L' : 'M'}${fx(3.9 * w1 * t * (1 - t) * (right ? 1 : -1) * between(r, 0.82, 1.02))} ${fx(y)}`;
     }
+    /** How far up the petal is, `t` of the way from its foot to its tip. */
     const y = (t) => fx(-A - (B - A) * t);
     out += sprite(
       'graphite-petal',

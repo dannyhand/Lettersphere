@@ -2610,19 +2610,23 @@ const PLUMS = [
   ['#5f52bd', '#473a99', '#aaa1f0'],
 ];
 const PLUM_EDGE = '#22132f'; // the dark line round each fruit, so a heap of them reads as fruit
-/** A plum in a 100-wide drawing about (0, 0), in flat colours: two lobes, a shine, a stalk. */
-const plumFruit = (i = 0) => {
+const PLUM_SHAPE = 'M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C-23 48 -47 32 -46 -3C-45 -46 -10 -50 0 -41Z';
+/** A plum in a 100-wide drawing about (0, 0), in flat colours: two lobes, a shine, a stalk (unless it hangs from one). */
+const plumFruit = (i = 0, stalk = true) => {
   const [lit, shade, shine] = PLUMS[i % PLUMS.length];
   return (
-    `<path d="M1 -40Q1 -50 7 -57" style="fill:none;stroke:#8a7a4a;stroke-width:5;stroke-linecap:round"/>` +
-    `<path d="M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C-23 48 -47 32 -46 -3C-45 -46 -10 -50 0 -41Z" style="fill:${lit};stroke:${PLUM_EDGE};stroke-width:3.4"/>` +
+    (stalk
+      ? `<path d="M1 -40Q1 -50 7 -57" style="fill:none;stroke:#8a7a4a;stroke-width:5;stroke-linecap:round"/>`
+      : '') +
+    `<path d="${PLUM_SHAPE}" style="fill:${lit}"/>` +
     `<path d="M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C27 30 27 -20 0 -41Z" style="fill:${shade}"/>` +
+    `<path d="${PLUM_SHAPE}" style="fill:none;stroke:${PLUM_EDGE};stroke-width:3.4"/>` +
     `<path d="M-30 -4Q-31 -21 -19 -29" style="fill:none;stroke:${shine};stroke-width:7;stroke-linecap:round"/><circle cx="-29" cy="10" r="3.5" style="fill:${shine}"/>`
   );
 };
 // Half a plum with its cut side showing: skin, flesh, and the stone.
 const PLUM_HALF =
-  `<path d="M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C-23 48 -47 32 -46 -3C-45 -46 -10 -50 0 -41Z" style="fill:${PLUMS[1][0]};stroke:${PLUM_EDGE};stroke-width:3.4"/>` +
+  `<path d="${PLUM_SHAPE}" style="fill:${PLUMS[1][0]};stroke:${PLUM_EDGE};stroke-width:3.4"/>` +
   `<path d="M0 -34C9 -42 38 -38 39 -3C40 27 20 41 0 41C-20 41 -40 27 -39 -3C-38 -38 -9 -42 0 -34Z" style="fill:#f2a03d"/><path d="M0 -26C7 -32 30 -30 31 -2C32 22 16 33 0 33C-16 33 -32 22 -31 -2C-30 -30 -7 -32 0 -26Z" style="fill:#ffc566"/>` +
   `<path d="M0 -20C13 -20 18 -4 16 8C14 20 7 26 0 26C-7 26 -14 20 -16 8C-18 -4 -13 -20 0 -20Z" style="fill:#8a4d2b"/><path d="M0 -20C13 -20 18 -4 16 8C14 20 7 26 0 26C8 12 8 -8 0 -20Z" style="fill:#6b3819"/>`;
 const PLUM_LEAVES = [
@@ -2643,13 +2647,28 @@ function plumBough(r, L) {
     const a = (i % 2 ? 1 : -1) * between(r, 25, 80) + (i % 2 ? 80 : 20);
     leaves += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)})">${plumLeaf(L * between(r, 0.17, 0.25), pick(r, PLUM_LEAVES))}</g>`;
   }
-  const wood = `<path d="M${fx(-L * 0.1)} ${fx(-L * 0.045)}Q${fx(L * 0.5)} ${fx(L * 0.02)} ${fx(ex)} ${fx(ey)}Q${fx(L * 0.5)} ${fx(L * 0.075)} ${fx(-L * 0.1)} ${fx(L * 0.045)}Z" style="fill:#6a4260"/>`;
+  // the wood, moonlit along its top, with a twig here and there
+  const under = `Q${fx(L * 0.5)} ${fx(L * 0.075)} ${fx(-L * 0.1)} ${fx(L * 0.045)}Z`;
+  let twigs = '';
+  for (const [t, a, k] of [
+    [0.22, 38, 0.17],
+    [0.47, 58, 0.14],
+    [0.68, 60, 0.12],
+  ]) {
+    const [x, y] = at(t);
+    const [x1, y1] = go(x, y, a, L * k);
+    twigs += `M${fx(x)} ${fx(y)}Q${fx(x + L * k * 0.5)} ${fx(y - L * k * 0.1)} ${fx(x1)} ${fx(y1)}`;
+  }
+  const wood =
+    `<path d="${twigs}" style="fill:none;stroke:#5a3653;stroke-width:${fx(L * 0.016)};stroke-linecap:round"/>` +
+    `<path d="M${fx(-L * 0.1)} ${fx(-L * 0.045)}Q${fx(L * 0.5)} ${fx(L * 0.02)} ${fx(ex)} ${fx(ey)}${under}" style="fill:#7d5070"/>` +
+    `<path d="M${fx(-L * 0.1)} ${fx(-L * 0.008)}Q${fx(L * 0.5)} ${fx(L * 0.048)} ${fx(ex)} ${fx(ey)}${under}" style="fill:#5a3653"/>`;
   let fruit = '';
   [0.16, 0.38, 0.6, 0.86, 0.27, 0.72].forEach((t, i) => {
     const [x, y] = at(t);
     const S = L * between(r, 0.22, 0.26);
     const drop = L * (i > 3 ? 0.27 : between(r, 0.09, 0.13));
-    fruit += `<path d="M${fx(x)} ${fx(y)}V${fx(y + drop)}" style="fill:none;stroke:#8a7a4a;stroke-width:${fx(L * 0.012)}"/>${put(plumFruit(i), x, y + drop + S * 0.4, S / 100)}`;
+    fruit += `<path d="M${fx(x)} ${fx(y)}V${fx(y + drop)}" style="fill:none;stroke:#8a7a4a;stroke-width:${fx(L * 0.012)}"/>${put(plumFruit(i, false), x, y + drop + S * 0.4, S / 100)}`;
   });
   let over = '';
   for (const t of [0.2, 0.5, 0.95]) {
@@ -2659,9 +2678,70 @@ function plumBough(r, L) {
   return leaves + wood + fruit + over;
 }
 
+/** The orchard's moon, q from its middle (x, y) to its edge: its far side a little darker, as the plums' are. */
+function plumMoon(x, y, q) {
+  let h = `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q)}" style="fill:#fbe0ec"/>`;
+  for (const [a, b, k] of [
+    [-0.3, -0.2, 0.2],
+    [0.25, 0.1, 0.26],
+    [-0.1, 0.42, 0.15],
+    [0.35, -0.4, 0.12],
+    [-0.5, 0.2, 0.1],
+  ])
+    h += `<circle cx="${fx(x + a * q)}" cy="${fx(y + b * q)}" r="${fx(k * q)}" style="fill:#e6b8d8"/>`;
+  return `${h}<path d="M${fx(x + q * 0.45)} ${fx(y - q * 0.893)}A${fx(q)} ${fx(q)} 0 0 1 ${fx(x - q * 0.2)} ${fx(y + q * 0.98)}A${fx(q * 1.06)} ${fx(q * 1.06)} 0 0 0 ${fx(x + q * 0.45)} ${fx(y - q * 0.893)}Z" style="fill:#c98fc4;fill-opacity:.42"/>`;
+}
+/** A flat cloud in a 100 x 40 box. o: how strong. */
+const plumCloud = (o) =>
+  `<path d="M8 34a7 7 0 0 1 0-14H18A13 13 0 0 1 42 13A10 10 0 0 1 60 16A8 8 0 0 1 72 20H92a7 7 0 0 1 0 14Z" style="fill:#7a4f95;fill-opacity:${o}"/><path d="M8 34a7 7 0 0 1-6-4H98a7 7 0 0 1-6 4Z" style="fill:#4d2f6b;fill-opacity:${o}"/>`;
+/** A round-headed tree, s tall, its foot at (x, y). side: 1 if the moon is to its right, -1 to its left; fruit: whether it has any. */
+function plumTree(r, x, y, s, side, [dark, lit], fruit) {
+  let h = `<path d="M${fx(x - s * 0.05)} ${fx(y)}L${fx(x - s * 0.03)} ${fx(y - s * 0.5)}H${fx(x + s * 0.03)}L${fx(x + s * 0.05)} ${fx(y)}Z" style="fill:${dark}"/>`;
+  for (const [a, b, k] of [
+    [-0.25, -0.58, 0.24],
+    [0.26, -0.6, 0.25],
+    [0, -0.75, 0.32],
+    [0.05, -0.5, 0.26],
+  ])
+    h += `<path d="${ring(x + a * s, y + b * s, k * s)}" style="fill:${lit}"/><path d="${ring(x + a * s - side * s * 0.02, y + b * s + s * 0.018, k * s)}" style="fill:${dark}"/>`;
+  if (fruit)
+    for (let i = 0; i < 9; i++) {
+      const [px, py] = go(x, y - s * 0.62, i * 137, s * 0.34 * Math.sqrt((i + 0.6) / 9));
+      const q = s * 0.036;
+      h += `<circle cx="${fx(px)}" cy="${fx(py)}" r="${fx(q)}" style="fill:${pick(r, ['#6b3a86', '#7c3a66', '#4c4290'])}"/><circle cx="${fx(px + side * q * 0.36)}" cy="${fx(py - q * 0.36)}" r="${fx(q * 0.3)}" style="fill:#c79adf"/>`;
+    }
+  return h;
+}
+/** A picker's ladder from its foot [x0, y0] up to [x1, y1], w wide at the foot. */
+function plumLadder([x0, y0], [x1, y1], w) {
+  let rungs = '';
+  for (let i = 1; i < 8; i++) {
+    const t = i / 8;
+    const [x, y, half] = [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, (w / 2) * (1 - t * 0.35)];
+    rungs += `M${fx(x - half)} ${fx(y - half * 0.3)}L${fx(x + half)} ${fx(y + half * 0.3)}`;
+  }
+  /** One of its two long sides. */
+  const rail = (k) =>
+    `M${fx(x0 + (w / 2) * k)} ${fx(y0 + w * 0.15 * k)}L${fx(x1 + w * 0.33 * k)} ${fx(y1 + w * 0.1 * k)}`;
+  return `<path d="${rungs}" style="stroke:#9a6f8e;stroke-width:${fx(w * 0.13)}"/><path d="${rail(-1)}${rail(1)}" style="stroke:#b98aa6;stroke-width:${fx(w * 0.18)};stroke-linecap:round"/>`;
+}
+/** A crate of plums, w wide, its bottom left corner at (x, y). */
+function plumCrate(x, y, w) {
+  let h = '';
+  for (let i = 0; i < 5; i++)
+    h += put(plumFruit(i), x + w * (0.14 + 0.178 * i), y - w * (0.385 + 0.045 * (i % 2)), (w * 0.27) / 100);
+  /** Three boards across it, one above another. */
+  const boards = [0.31, 0.186, 0.063].map((k) => `M${fx(x)} ${fx(y - w * k)}h${fx(w)}`).join('');
+  return `${h}<path d="M${fx(x)} ${fx(y - w * 0.37)}h${fx(w)}v${fx(w * 0.37)}h${fx(-w)}Z" style="fill:#5d3b56"/><path d="${boards}" style="stroke:#8a5f7e;stroke-width:${fx(w * 0.086)};stroke-linecap:butt"/><path d="M${fx(x + w * 0.05)} ${fx(y)}v${fx(-w * 0.37)}M${fx(x + w * 0.95)} ${fx(y)}v${fx(-w * 0.37)}" style="stroke:#a37896;stroke-width:${fx(w * 0.07)};stroke-linecap:butt"/>`;
+}
+/** A lantern on a string, in a 20 x 54 box from (-10, -40). */
+const PLUM_LANTERN =
+  '<path d="M0-40V-16" style="stroke:#8a7a4a;stroke-width:1.2"/><path d="M-5-10Q-5-17 0-17T5-10" style="stroke:#e0b46a;stroke-width:1.4"/><path d="M-6-10H6L7-7H-7ZM-7 9H7L8 13H-8Z" style="fill:#b98044"/><path d="M-6-7H6V9H-6Z" style="fill:#ffd98a"/><path d="M0-4Q4 1 0 6Q-4 1 0-4Z" style="fill:#fff6dc"/><path d="M-6-7V9M6-7V9" style="stroke:#8f5f30;stroke-width:1.4"/>';
+
 /**
  * Plum: an orchard under a full moon: boughs of ripe plums rocking overhead,
- * more heaped along the bottom, and a few leaves coming down.
+ * more heaped along the bottom, clouds sailing past the moon, a lantern left
+ * hanging where someone was picking, and a few leaves coming down.
  */
 function plum(r) {
   const { W, H, M, wide } = view();
@@ -2674,35 +2754,45 @@ function plum(r) {
   let sky = '';
   for (let i = 0; i < 80; i++)
     sky += `<circle cx="${fx(r() * W)}" cy="${fx(r() * H * 0.75)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:#f8e6ff;fill-opacity:${fx(between(r, 0.2, 0.7))}"/>`;
-  sky += `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(mr)}" style="fill:#fbe0ec"/>`;
-  for (const [a, b, k] of [
-    [-0.3, -0.2, 0.2],
-    [0.25, 0.1, 0.26],
-    [-0.1, 0.42, 0.15],
-    [0.35, -0.4, 0.12],
-    [-0.5, 0.2, 0.1],
-  ])
-    sky += `<circle cx="${fx(mx + a * mr)}" cy="${fx(my + b * mr)}" r="${fx(k * mr)}" style="fill:#e6b8d8"/>`;
-  // the orchard, two rows of it: round-headed trees, s tall, all in one shape
-  const row = (n, y, s0, s1, c) => {
-    let d = '';
-    for (let i = 0; i < n; i++) {
+  sky += plumMoon(mx, my, mr);
+  h += screen(sky);
+  // flat clouds, sailing slowly: [x, y (of the moon's size, from its middle), how wide, how strong]
+  for (const [x, y, w, o] of [
+    [-1.5, 0.42, 1.9, 0.9],
+    [0.7, -0.62, 1.5, 0.6],
+    [-3.4, -1.1, 1.7, 0.5],
+  ]) {
+    const S = mr * w;
+    h += sprite(
+      'bc-sail',
+      mx + x * mr - S / 2,
+      my + y * mr - S * 0.2,
+      S,
+      S * 0.4,
+      '0 0 100 40',
+      plumCloud(o),
+      { '--far': `${fx(mr * 0.9)}px`, '--d': `${fx(46 / w)}s`, '--delay': `${fx(-r() * 40)}s` }
+    );
+  }
+  // the orchard, two rows of it
+  /** n trees along y, between s0 and s1 tall (of the screen's shorter side). */
+  const row = (n, y, s0, s1, colours, fruit) =>
+    Array.from({ length: n }, (_, i) => {
       const s = M * between(r, s0, s1);
       const x = (W * (i + between(r, 0.2, 0.8))) / n;
-      const base = y + M * between(r, 0, 0.03);
-      d += `M${fx(x - s * 0.05)} ${fx(base)}L${fx(x - s * 0.03)} ${fx(base - s * 0.5)}H${fx(x + s * 0.03)}L${fx(x + s * 0.05)} ${fx(base)}Z`;
-      for (const [a, b, k] of [
-        [0, -0.75, 0.32],
-        [-0.25, -0.58, 0.24],
-        [0.26, -0.6, 0.25],
-        [0.05, -0.5, 0.26],
-      ])
-        d += ring(x + a * s, base + b * s, k * s);
-    }
+      return plumTree(r, x, y + M * between(r, 0, 0.03), s, x < mx ? 1 : -1, colours, fruit);
+    }).join('');
+  /** Grass along a rise of the ground: tufts of blades standing up from y. */
+  const grass = (y, tall, c) => {
+    let d = '';
+    for (let x = r() * 9; x < W; x += M * between(r, 0.02, 0.09))
+      for (let i = -1; i < 2; i++)
+        d += `M${fx(x + i * tall * 0.22 - tall * 0.09)} ${fx(y)}l${fx(tall * (0.09 + i * 0.3))} ${fx(-tall * between(r, 0.6, 1))}l${fx(tall * (0.09 - i * 0.3))} ${fx(tall)}Z`;
     return `<path d="${d}" style="fill:${c}"/>`;
   };
-  sky += row(Math.round((W / M) * 8), H * 0.715, 0.14, 0.2, '#33204f');
-  sky += land(
+  const near = ['#25143a', '#543472'];
+  let trees = row(Math.round((W / M) * 8), H * 0.715, 0.14, 0.2, ['#33204f', '#5a3a7c']);
+  trees += land(
     [
       [0, H * 0.71],
       [W * 0.3, H * 0.7],
@@ -2713,8 +2803,14 @@ function plum(r) {
     H,
     '#2b1a42'
   );
-  sky += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, '#231336');
-  sky += land(
+  trees += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, near, true);
+  // where someone was picking: a ladder up into a tree of its own, a crate of plums, and a lantern
+  const [px, py, ps] = wide ? [W * 0.665, H * 0.812, M * 0.36] : [W * 0.2, H * 0.808, M * 0.42];
+  trees +=
+    plumTree(r, px, py, ps, px < mx ? 1 : -1, near, true) +
+    plumLadder([px + ps * 0.34, py + ps * 0.03], [px + ps * 0.12, py - ps * 0.62], ps * 0.11) +
+    plumCrate(px - ps * 0.4, py + ps * 0.02, ps * 0.35);
+  trees += land(
     [
       [0, H * 0.8],
       [W * 0.35, H * 0.815],
@@ -2725,7 +2821,18 @@ function plum(r) {
     H,
     '#1f1130'
   );
-  h += screen(sky);
+  trees += grass(H * 0.815, M * 0.035, '#1f1130');
+  h += strip(trees, H * 0.7 - M * 0.22);
+  // the lantern, hung in the tree: its light breathes
+  const [lx, ly] = [px - ps * 0.22, py - ps * 0.32];
+  const glow = ps * 0.95;
+  h += el('bc-lantern', {
+    left: `${fx(lx - glow / 2)}px`,
+    top: `${fx(ly - glow / 2)}px`,
+    width: `${fx(glow)}px`,
+    height: `${fx(glow)}px`,
+  });
+  h += sprite('', lx - ps * 0.05, ly - ps * 0.2, ps * 0.1, ps * 0.27, '-10 -40 20 54', PLUM_LANTERN);
   // the boughs: [x, y, length, turn, which way it reaches]
   const boughs = wide
     ? [

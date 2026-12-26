@@ -542,6 +542,38 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, #ffe3ee, rgba(255, 143, 171, 0.7) 45%, transparent);
 }
+/* clouds sailing past the moon and back */
+.bc-sail {
+  will-change: transform;
+  animation: bc-sail var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bc-sail {
+  from {
+    transform: translateX(calc(var(--far) * -1));
+  }
+  to {
+    transform: translateX(var(--far));
+  }
+}
+/* the light round a lantern left in a tree */
+.bc-lantern {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 205, 120, 0.6),
+    rgba(255, 170, 90, 0.2) 45%,
+    transparent
+  );
+  animation: bc-lantern 3.4s ease-in-out infinite alternate;
+}
+@keyframes bc-lantern {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
 /* the win: fruit coming down */
 .bc-tumble {
   will-change: transform;
