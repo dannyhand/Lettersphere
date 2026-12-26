@@ -51,6 +51,7 @@ const READY = [
   'storm',
   'lantern',
   'temple',
+  'swamp',
 ];
 
 const main = document.getElementById('gallery');

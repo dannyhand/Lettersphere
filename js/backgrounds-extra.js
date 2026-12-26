@@ -352,6 +352,83 @@ function wisp(r) {
   return `<svg viewBox="0 0 100 10" preserveAspectRatio="none">${g}</svg>`;
 }
 
+/** A lily pad about (0, 0), 96 across, `flat` as deep as it's wide, its notch beginning at angle `a` (radians). */
+function lilyPad(a, flat) {
+  /** The pad's edge at an angle, squashed as it's seen at a slant. */
+  const pt = (t) => `${fx(Math.cos(t) * 48)} ${fx(Math.sin(t) * 48 * flat)}`;
+  const end = a + 0.45;
+  let veins = '';
+  for (let k = 1; k < 8; k++) veins += `M0 0L${pt(end + k * 0.72)}`;
+  return (
+    `<ellipse cy="${fx(6 * flat)}" rx="50" ry="${fx(50 * flat)}" style="fill:#000;fill-opacity:.25"/>` +
+    `<path d="M0 0L${pt(a)}A48 ${fx(48 * flat)} 0 1 0 ${pt(end)}Z" style="fill:color-mix(in srgb, var(--accent) 55%, #1f3027);stroke:color-mix(in srgb, var(--accent) 85%, #fff);stroke-width:1.2;stroke-opacity:.6"/>` +
+    `<path d="${veins}" style="stroke:#1f3027;stroke-opacity:.35;stroke-width:1"/>`
+  );
+}
+// A water lily in flower, sitting on (0, 0), 30 tall: petals behind, then in front, and its golden heart.
+const WATER_LILY = (() => {
+  /** Petals at these angles, each `l` long, in one colour. */
+  const petals = (list, l, c) =>
+    list
+      .map(
+        (a) =>
+          `<path d="M0 0C${fx(-l * 0.24)} ${fx(-l * 0.36)} ${fx(-l * 0.18)} ${fx(-l * 0.76)} 0 ${-l}C${fx(l * 0.18)} ${fx(-l * 0.76)} ${fx(l * 0.24)} ${fx(-l * 0.36)} 0 0Z" transform="rotate(${a})" style="fill:${c}"/>`
+      )
+      .join('');
+  return (
+    petals([-72, 72], 19, '#d9729c') +
+    petals([-46, 46], 24, 'var(--accent-2)') +
+    petals([-22, 22], 28, '#f7b3cd') +
+    petals([0], 30, '#fdeef4') +
+    petals([-58, 58], 14, '#f9c6da') +
+    petals([-24, 24], 15, '#fde0ea') +
+    `<ellipse cy="-4" rx="4.6" ry="3.4" style="fill:#ffd84a"/><path d="M-3 -5V-8M0 -6V-10M3 -5V-8" style="stroke:#ffe88a;stroke-width:1.3;stroke-linecap:round"/>`
+  );
+})();
+// A frog sitting on (0, 0) facing us, 60 across and 40 tall. Its throat, which swells as it breathes, is drawn by itself.
+const FROG = (() => {
+  /** A piece and its mirror image. */
+  const both = (inner) => `${inner}<g transform="scale(-1 1)">${inner}</g>`;
+  return (
+    '<ellipse cy="1" rx="27" ry="4" style="fill:#10180f;fill-opacity:.35"/>' +
+    both(
+      '<path d="M12 0C10 -7 12 -16 19 -18C27 -18 30 -9 27 -3C31 -2 33 0 32 1.6C27 1 26 2 23 1.4C19 2.4 14 2 12 0Z" style="fill:#5c9a43"/><path d="M15 -3C17 -10 21 -13 25 -12" style="fill:none;stroke:#3f7331;stroke-width:1.6;stroke-linecap:round"/>'
+    ) +
+    '<path d="M-15 0C-19 -14 -14 -27 0 -27C14 -27 19 -14 15 0Q0 2.6 -15 0Z" style="fill:#6fb04f"/><path d="M-9.6 .8C-13 -9 -8.6 -18 0 -18C8.6 -18 13 -9 9.6 .8Q0 2 -9.6 .8Z" style="fill:#d9e8a8"/>' +
+    both(
+      '<path d="M5 1.4C3.6 -4 5 -9 8.4 -11C11.6 -9 11 -4 10 -.6L13 1.6L10.4 1.8L10.6 3.8L8 2.4L6.4 4.2L5.6 2.2L3 2.8Z" style="fill:#7dbd59"/>'
+    ) +
+    '<path d="M-17.4 -20C-18 -29 -9 -33.4 0 -33.4C9 -33.4 18 -29 17.4 -20C16.8 -12.6 8 -10.4 0 -10.4C-8 -10.4 -16.8 -12.6 -17.4 -20Z" style="fill:#7dbd59"/>' +
+    both(
+      '<circle cx="9.4" cy="-32.6" r="6.2" style="fill:#7dbd59"/><circle cx="9.6" cy="-33" r="4.5" style="fill:#f4d65c"/><ellipse cx="9.4" cy="-32.8" rx="3" ry="1.9" style="fill:#20230f"/><circle cx="10.8" cy="-34.4" r="1" style="fill:#fff"/><circle cx="2.2" cy="-24.4" r=".7" style="fill:#3f7331"/><circle cx="13.6" cy="-17.6" r="2" style="fill:#e8a28c;fill-opacity:.55"/>'
+    ) +
+    '<path d="M-13 -21Q0 -13.4 13 -21" style="fill:none;stroke:#3f7331;stroke-width:1.5;stroke-linecap:round"/><path d="M-3 -30.6q3 -1.6 6 0M-6.6 -5.6h.01M7.4 -23.4h.01" style="fill:none;stroke:#5c9a43;stroke-width:1.8;stroke-linecap:round"/>'
+  );
+})();
+const FROG_THROAT =
+  '<path d="M-7.6 -15.4Q0 -11.6 7.6 -15.4C7 -10.4 3.6 -8.6 0 -8.6C-3.6 -8.6 -7 -10.4 -7.6 -15.4Z" style="fill:#eef5c8"/>';
+// The frog in mid-leap, going right, in a 60 x 34 box about (0, 0).
+const FROG_LEAP =
+  '<path d="M-10 3C-17 0 -21 5 -27 10C-29 11.4 -30 13 -29 14.4L-25.6 13C-20 10 -14 10.6 -8 8Z" style="fill:#5c9a43"/><path d="M-8 -1C-15 -5 -20 -1 -25.6 3.6C-28 5 -29 6.6 -28 8L-24 6.6C-18.6 3.6 -13 5.4 -6 4Z" style="fill:#6fb04f"/>' +
+  '<path d="M-12 1C-10 -9 2 -14 14 -12C22 -10.6 26 -6 25 -2C22 6 8 11 -2 9.6C-9 8.6 -13 6 -12 1Z" style="fill:#7dbd59"/><path d="M-6 7C2 3 14 3.6 24 -1C21 6 8 11 -2 9.6C-4 9.2 -5.4 8.4 -6 7Z" style="fill:#d9e8a8"/>' +
+  '<path d="M8 5C12 9 17 10 22 8.6L27 9.6L25.4 11.2L27.6 13.4L24 13C17 14.6 9 13 4 8Z" style="fill:#6fb04f"/><circle cx="15.6" cy="-11.6" r="5" style="fill:#7dbd59"/><circle cx="16.2" cy="-12" r="3.6" style="fill:#f4d65c"/><ellipse cx="16.8" cy="-12" rx="2.2" ry="1.6" style="fill:#20230f"/><path d="M25 -3.4Q19 .4 13.4 -1" style="fill:none;stroke:#3f7331;stroke-width:1.2;stroke-linecap:round"/>';
+/** Reeds and cattails growing along the bottom of a box rw x rh, thickest at its left edge (side 0) or its right one (side 1). */
+function cattails(r, rw, rh, side) {
+  let reeds = '';
+  for (let i = 0; i < 16; i++) {
+    const x = side ? rw - Math.pow(r(), 1.6) * rw : Math.pow(r(), 1.6) * rw;
+    const bh = rh * between(r, 0.4, 1);
+    const lean = between(r, -16, 16);
+    reeds += `<path d="M${fx(x - 2.5)} ${fx(rh)}Q${fx(x + lean * 0.3)} ${fx(rh - bh * 0.6)} ${fx(x + lean)} ${fx(rh - bh)}Q${fx(x + 1)} ${fx(rh - bh * 0.5)} ${fx(x + 2.5)} ${fx(rh)}Z" style="fill:${i % 3 ? '#2b4630' : '#3c5c3c'}"/>`;
+    if (i % 4 === 0) {
+      const cx = x + lean * 0.55;
+      const cy = rh - bh * 0.72;
+      reeds += `<path d="M${fx(x)} ${fx(rh)}Q${fx(x + lean * 0.2)} ${fx(cy + 20)} ${fx(cx)} ${fx(cy - 16)}" style="fill:none;stroke:#3c5c3c;stroke-width:2"/><rect x="${fx(cx - 3.5)}" y="${fx(cy)}" width="7" height="${fx(rh * 0.09)}" rx="3.5" style="fill:#5b3b24"/>`;
+    }
+  }
+  return reeds;
+}
+
 /** A soft irregular blob (for leaves and foliage), as a closed path. */
 function blob(r, cx, cy, rx, ry, n = 12, jitter = 0.25) {
   const pts = [];
@@ -1416,16 +1493,16 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // A swamp at dusk: cypress trees and their reflections, mist drifting, lily
-  // pads bobbing (some in flower), bubbles rising and popping with little
-  // rings, reeds and cattails swaying at the sides, fireflies.
+  // A swamp by moonlight: cypress trees and their reflections, mist drifting,
+  // lily pads bobbing (some in flower, one with a frog on it), bubbles rising
+  // and popping with little rings, reeds and cattails swaying, fireflies.
   swamp(r) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const M = Math.min(W, H);
+    const { W, H, M, wide } = view();
     const horizon = H * 0.42;
+    // (the moon is where no tree stands in front of it)
+    const [mx, my, mr] = [W * (wide ? 0.552 : 0.7), H * 0.13, M * 0.034];
     let h = el('bg-glow', {
-      background: `radial-gradient(circle at 72% 14%, #e9f0cf 0 2.2vmin, ${tint('accent', 14)} 2.6vmin, transparent 22vmin), linear-gradient(var(--bg), #3c5242 ${fx((horizon / H) * 100)}%, #1f3027 ${fx((horizon / H) * 100)}%, #0f1a14)`,
+      background: `radial-gradient(circle at ${fx(mx)}px ${fx(my)}px, ${tint('accent', 26)}, ${tint('accent', 9)} ${fx(M * 0.13)}px, transparent ${fx(M * 0.3)}px), linear-gradient(var(--bg), #3c5242 ${fx((horizon / H) * 100)}%, #1f3027 ${fx((horizon / H) * 100)}%, #0f1a14)`,
     });
     // bald cypresses: a misty row far off, then bigger, darker ones nearer
     let trees = '';
@@ -1449,9 +1526,18 @@ export const EXTRA_DESIGNS = {
         'rgba(130,158,120,.5)'
       );
     }
+    // the moon's light on the water: dashes below it, wider and fainter nearer to us
+    let glade = '';
+    for (let i = 0; i < 13; i++) {
+      const t = (i / 13) ** 1.2;
+      const half = mr * (0.5 + t * 1.5) * between(r, 0.5, 1);
+      glade += `<path d="M${fx(mx + between(r, -0.4, 0.4) * mr * (1 + t) - half)} ${fx(horizon + 5 + (H - horizon) * 0.55 * t)}h${fx(half * 2)}" style="stroke-opacity:${fx(0.5 - t * 0.36)}"/>`;
+    }
     h += screen(
-      // reflections first (upside down, faint), then the trees and the waterline
-      `<g transform="translate(0 ${fx(horizon * 2)}) scale(1 -1)" style="opacity:.22">${trees}</g>` +
+      `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(mr)}" style="fill:#e9f0cf"/><path d="${oval(mx - mr * 0.3, my - mr * 0.26, mr * 0.2, mr * 0.18)}${oval(mx + mr * 0.34, my + mr * 0.02, mr * 0.14, mr * 0.13)}${oval(mx - mr * 0.02, my + mr * 0.48, mr * 0.24, mr * 0.2)}" style="fill:#cbd6ab;fill-opacity:.8"/>` +
+        `<g style="stroke:#dfeac0;stroke-width:${fx(Math.max(1.4, M * 0.004))};stroke-linecap:round">${glade}</g>` +
+        // reflections first (upside down, faint), then the trees and the waterline
+        `<g transform="translate(0 ${fx(horizon * 2)}) scale(1 -1)" style="opacity:.22">${trees}</g>` +
         trees +
         `<path d="M0 ${fx(horizon)}H${fx(W)}" style="stroke:#9fb894;stroke-opacity:.25;stroke-width:1.5"/>`
     );
@@ -1495,33 +1581,26 @@ export const EXTRA_DESIGNS = {
     const pads = [];
     for (let i = 0; i < 16; i++) {
       const t = (i + r()) / 16;
-      pads.push({
-        t,
-        x: between(r, 0.04, 0.96) * W,
-        y: horizon + M * 0.04 + Math.pow(t, 1.3) * (H - horizon - M * 0.06),
-      });
+      const y = horizon + M * 0.04 + Math.pow(t, 1.3) * (H - horizon - M * 0.06);
+      // (somewhere that isn't on top of another pad, if a few tries find it)
+      let x = 0;
+      for (let k = 0; k < 6; k++) {
+        x = between(r, 0.04, 0.96) * W;
+        if (!pads.some((p) => Math.abs(p.x - x) < M * 0.2 && Math.abs(p.y - y) < M * (0.05 + t * 0.09)))
+          break;
+      }
+      pads.push({ t, x, y });
     }
-    for (const p of pads) {
+    // the frog's pad: one near us and near the middle, where no reeds stand in front of it
+    const sitting = pads
+      .map((p, i) => [i, p.t > 0.5 && p.t < 0.92 ? Math.abs(p.x - W * 0.5) : W])
+      .reduce((best, p) => (p[1] < best[1] ? p : best))[0];
+    layout.swamp = { pads: [] };
+    pads.forEach((p, i) => {
       const w = M * (0.07 + p.t * 0.2);
       const flat = 0.3 + p.t * 0.18;
-      const a1 = between(r, -1.2, 1);
-      const a2 = a1 + 0.45;
-      const pt = (a) => `${fx(Math.cos(a) * 48)} ${fx(Math.sin(a) * 48 * flat)}`; // the pad's edge at angle a (squashed: seen at a slant)
-      let veins = '';
-      for (let k = 1; k < 8; k++) veins += `M0 0L${pt(a2 + k * 0.72)}`;
       const flower = r() < 0.35;
-      let bloom = '';
-      if (flower) {
-        for (const [a, l, c] of [
-          [-55, 20, 'accent-2'],
-          [55, 20, 'accent-2'],
-          [-25, 26, 'accent-2'],
-          [25, 26, 'accent-2'],
-          [0, 30, 'text'],
-        ])
-          bloom += `<path d="M0 0C-6 -${l * 0.4} -4 -${l * 0.8} 0 -${l}C4 -${l * 0.8} 6 -${l * 0.4} 0 0Z" transform="rotate(${a})" style="fill:var(--${c});fill-opacity:${c === 'text' ? 0.85 : 0.9}"/>`;
-        bloom = `<g transform="translate(${fx(between(r, -10, 10))} -2)">${bloom}<circle r="3.5" cy="-4" style="fill:#ffd84a"/></g>`;
-      }
+      if (i !== sitting) layout.swamp.pads.push([fx(p.x), fx(p.y), fx(w)]);
       h += el(
         // (the far pads lie still: they're small, and bobbed by a pixel or two, too little to see)
         p.t < 0.5 ? 'bg-shape' : 'bg-shape bg-float',
@@ -1534,14 +1613,10 @@ export const EXTRA_DESIGNS = {
           '--dy': `${fx(between(r, 0.2, 0.5))}vmin`,
           ...timing(r, 3, 5),
         },
-        `<svg viewBox="-50 -50 100 80">` +
-          `<ellipse cy="${fx(6 * flat)}" rx="50" ry="${fx(50 * flat)}" style="fill:#000;fill-opacity:.25"/>` +
-          `<path d="M0 0L${pt(a1)}A48 ${fx(48 * flat)} 0 1 0 ${pt(a2)}Z" style="fill:color-mix(in srgb, var(--accent) 55%, #1f3027);stroke:color-mix(in srgb, var(--accent) 85%, #fff);stroke-width:1.2;stroke-opacity:.6"/>` +
-          `<path d="${veins}" style="stroke:#1f3027;stroke-opacity:.35;stroke-width:1"/>` +
-          bloom +
-          '</svg>'
+        `<svg viewBox="-50 -50 100 80">${lilyPad(between(r, -1.2, 1), flat)}${flower && i !== sitting ? `<g transform="translate(${fx(between(r, -10, 10))} -2)">${WATER_LILY}</g>` : ''}${i === sitting ? `<g transform="translate(-6 3) scale(.82)">${FROG}<g class="bx-croak">${FROG_THROAT}</g></g>` : ''}</svg>`
       );
-    }
+    });
+    h += '<div class="bg-full bx-pond"></div>'; // (in the win, frogs leap over the pads here)
     // bubbles rising from the water and popping, each with a ring spreading
     for (let i = 0; i < 12; i++) {
       const t = r();
@@ -1556,18 +1631,6 @@ export const EXTRA_DESIGNS = {
     for (const side of [0, 1]) {
       const rw = W * 0.3;
       const rh = H * 0.34;
-      let reeds = '';
-      for (let i = 0; i < 16; i++) {
-        const x = side ? rw - Math.pow(r(), 1.6) * rw : Math.pow(r(), 1.6) * rw;
-        const bh = rh * between(r, 0.4, 1);
-        const lean = between(r, -16, 16);
-        reeds += `<path d="M${fx(x - 2.5)} ${fx(rh)}Q${fx(x + lean * 0.3)} ${fx(rh - bh * 0.6)} ${fx(x + lean)} ${fx(rh - bh)}Q${fx(x + 1)} ${fx(rh - bh * 0.5)} ${fx(x + 2.5)} ${fx(rh)}Z" style="fill:${i % 3 ? '#2b4630' : '#3c5c3c'}"/>`;
-        if (i % 4 === 0) {
-          const cx = x + lean * 0.55;
-          const cy = rh - bh * 0.72;
-          reeds += `<path d="M${fx(x)} ${fx(rh)}Q${fx(x + lean * 0.2)} ${fx(cy + 20)} ${fx(cx)} ${fx(cy - 16)}" style="fill:none;stroke:#3c5c3c;stroke-width:2"/><rect x="${fx(cx - 3.5)}" y="${fx(cy)}" width="7" height="${fx(rh * 0.09)}" rx="3.5" style="fill:#5b3b24"/>`;
-        }
-      }
       h += el(
         'bx-blades',
         {
@@ -1578,7 +1641,7 @@ export const EXTRA_DESIGNS = {
           '--d': `${fx(between(r, 4.5, 6))}s`,
           '--delay': `${fx(-side * 2)}s`,
         },
-        `<svg width="100%" height="100%">${reeds}</svg>`
+        `<svg width="100%" height="100%">${cattails(r, rw, rh, side)}</svg>`
       );
     }
     // fireflies
@@ -2672,10 +2735,44 @@ export const EXTRA_WINS = {
     },
   },
 
-  // the swamp bubbles over: bubbles stream up everywhere and fireflies swarm
+  // the swamp bubbles over: bubbles stream up everywhere, fireflies swarm, and
+  // frogs leap from pad to pad
   swamp: {
     speed: 2,
-    draw(r) {
+    into: '.bx-pond',
+    draw(r, W, H) {
+      const { pads } = layout.swamp;
+      let frogs = '';
+      // from one pad to another: [from, to, when]
+      for (const [a, b, t] of [
+        [7, 9, 0.2],
+        [12, 8, 0.75],
+        [5, 10, 1.25],
+        [11, 13, 1.8],
+        [9, 6, 2.3],
+      ]) {
+        const [[x0, y0, w], [x1, y1]] = [pads[a], pads[b]];
+        const s = Math.min(W, H) * 0.1 + w * 0.32;
+        const way = x1 > x0 ? 1 : -1;
+        const up = Math.min(y0, y1) - s * 0.95 - y0;
+        frogs += sprite(
+          'bx-frogleap',
+          x0 - s / 2,
+          y0 - s * 0.4,
+          s,
+          s * 0.6,
+          '-31 -19 62 37.2',
+          way < 0 ? `<g transform="scale(-1 1)">${FROG_LEAP}</g>` : FROG_LEAP,
+          {
+            '--dx': `${fx(x1 - x0)}px`,
+            '--up': `${fx(up)}px`,
+            '--dy': `${fx(y1 - y0)}px`,
+            '--r0': deg(way * -34),
+            '--r1': deg(way * 30),
+            '--t': `${t}s`,
+          }
+        );
+      }
       let h = '';
       for (let i = 0; i < 50; i++) {
         const s = between(r, 1.5, 5);
@@ -2689,7 +2786,7 @@ export const EXTRA_WINS = {
           '--d': `${fx(between(r, 1.8, 2.8))}s`,
         });
       }
-      return h + sparkles(r, 30, ['#e6ff8a', '#d4ff5a', '#fff8b0']);
+      return [frogs, h + sparkles(r, 30, ['#e6ff8a', '#d4ff5a', '#fff8b0'])];
     },
   },
 

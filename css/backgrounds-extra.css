@@ -956,7 +956,52 @@
     opacity: 0;
   }
 }
-/* the win: streams of bubbles */
+/* the frog's throat, swelling and falling as it croaks */
+.bx-croak {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: bx-croak 5.2s ease-in-out infinite;
+}
+@keyframes bx-croak {
+  0%,
+  58%,
+  70%,
+  82%,
+  100% {
+    transform: none;
+  }
+  64%,
+  76% {
+    transform: scale(1.35, 1.5);
+  }
+}
+/* the win: frogs leaping from pad to pad, and streams of bubbles */
+.bx-frogleap {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-frogleap 0.95s linear var(--t) both;
+}
+@keyframes bx-frogleap {
+  0% {
+    transform: rotate(var(--r0));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  48% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r1));
+    opacity: 0;
+  }
+}
 .bx-bubup {
   border-radius: 50%;
   border: 1px solid rgba(220, 240, 200, 0.8);
