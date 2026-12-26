@@ -1,0 +1,297 @@
+@@about
+The works of a great clock: brass, copper and steel wheels that really mesh and turn each other, an escapement ticking, a balance wheel on its hairspring, a pendulum, a dial that goes, and a cuckoo's house. It's all SVG, moved by CSS.
+@@one cuckooClock
+@@call cuckooClock(200)
+@@win Every wheel whirs and flashes, sparks fly where their teeth meet, and the cuckoo comes out of its house and sings.
+@@things
+/** A gear wheel, `size` px across, turning. `metal` is 'brass', 'copper', 'steel' or 'bronze', and `teeth` is how many it has. */
+export function cogwheel(size, metal = 'brass', teeth = 26) {
+  const pitch = size / 2 / (teeth / (Math.PI * 2) + 0.6); // (from one tooth to the next)
+  return box(size, size, turning({ x: size / 2, y: size / 2, n: teeth, tone: METALS[metal], rot: 0 }, pitch));
+}
+
+/** Wheels turning each other, filling a box of `w` x `h` px. */
+export function gearTrain(w, h) {
+  const m = Math.min(w, h);
+  const tall = h > w;
+  const pitch = m * 0.062;
+  const kinds = [[30, BRASS], [13, STEEL], [24, COPPER], [15, STEEL], [28, BRONZE], [12, STEEL]];
+  const first = m * 0.62;
+  const list = [];
+  // the train runs the long way of the box, each wheel lying a little to one side of the last
+  let along = 0;
+  let across = first;
+  for (let i = 0; along < Math.max(w, h) + m * 0.6; i++) {
+    const [n, tone] = kinds[i % kinds.length];
+    const d = ((n + kinds[(i + 1) % kinds.length][0]) * pitch) / (Math.PI * 2);
+    const a = Math.asin(Math.max(-0.9, Math.min(0.9, (m * (i % 2 ? 0.66 : 0.34) - across) / d)));
+    list.push([n, tone, ((tall ? Math.PI / 2 - a : a) * 180) / Math.PI]);
+    along += Math.cos(a) * d;
+    across += Math.sin(a) * d;
+  }
+  const wheels = train(tall ? first : 0, tall ? 0 : first, pitch, list);
+  const bar = `M${wheels.map((g) => `${fx(g.x)} ${fx(g.y)}`).join('L')}`;
+  return box(
+    w,
+    h,
+    enginePlate(w, h) +
+      screen(
+        `<path d="${bar}" style="fill:none;stroke:#3f5a45;stroke-width:${fx(m * 0.13)};stroke-linejoin:round"/><path d="${bar}" style="fill:none;stroke:#4c6a52;stroke-width:${fx(m * 0.095)};stroke-linejoin:round"/>`
+      ) +
+      wheels.map((g) => turning(g, pitch)).join(''),
+    'clockwork-cut'
+  );
+}
+
+/** A dial, `size` px across, its seconds hand ticking. */
+export const clockFace = (size) => box(size, size, dial(size / 2, size / 2, size * 0.48));
+
+/** A cuckoo clock, `size` px tall: its pendulum swings, and the cuckoo comes out and goes in again. */
+export function cuckooClock(size) {
+  const k = size / 176;
+  const [x, y] = [size / 2, 68 * k];
+  /** One of the weights that drive it: a pine cone on its chain. */
+  const cone = (cx, cy) =>
+    `<path d="M${cx} 40V${cy - 14}" style="stroke:#d6a84b;stroke-width:1.8;stroke-dasharray:2.6 1.4"/><path transform="translate(${cx} ${cy})" d="M-3 -14H3C8 -10 9 0 6 8Q3 14 0 15Q-3 14 -6 8C-9 0 -8 -10 -3 -14Z" style="fill:#8a5a34"/><path transform="translate(${cx} ${cy})" d="M-6.6 -7Q-3 -3 0 -7Q3 -3 6.6 -7M-7.6 -.6Q-3.6 3.6 0 -.6Q3.6 3.6 7.6 -.6M-6 6Q-3 9.6 0 6Q3 9.6 6 6" style="fill:none;stroke:#5b3820;stroke-width:1.5;stroke-linecap:round"/>`;
+  return box(
+    size,
+    size,
+    `<svg class="clockwork-whole" viewBox="-88 -68 176 176">${cone(-30, 74)}${cone(30, 90)}</svg>` +
+      pendulum(x, y + 40 * k, 50 * k, 11 * k, 2 * k) +
+      cuckooHouse(x, y, k) +
+      cuckooOut(x, y, k),
+    'clockwork-again'
+  );
+}
+
+/** The cuckoo by itself, `size` px across, bowing and beating its wings. */
+export const cuckooBird = (size) =>
+  box(
+    size,
+    size,
+    `<div class="clockwork-bow"><svg class="clockwork-whole" viewBox="-32 -42 62 62">${CUCKOO}</svg><svg class="clockwork-whole clockwork-beat" viewBox="-32 -42 62 62">${CUCKOO_WING}</svg></div>`
+  );
+
+/** An escape wheel and its anchor, `size` px tall, ticking. */
+export const escapeWheel = (size) => box(size, size, escapement(size / 2, size * 0.63, size * 0.36));
+
+/** A balance wheel, `size` px across, swinging on its hairspring. */
+export const balanceWheel = (size) => box(size, size, balance(size / 2, size / 2, size * 0.5));
+
+/** A pendulum, `size` px tall, swinging from its bracket. */
+export const swingingPendulum = (size) =>
+  box(
+    size,
+    size,
+    pendulum(size / 2, size * 0.07, size * 0.69, size * 0.22, size * 0.032) +
+      `<svg class="clockwork-whole" viewBox="0 0 100 100"><path d="M34 3H66L62 11H38Z" style="fill:${BRASS[0]}"/><path d="M34 3H66L65 5.4H35Z" style="fill:${BRASS[1]}"/><circle cx="50" cy="7.6" r="2.6" style="fill:#d2315a;stroke:#9c7526;stroke-width:1"/></svg>`
+  );
+
+/** A gold pocket watch on its chain, `size` px tall, going. */
+export function pocketWatch(size) {
+  let marks = '';
+  for (let i = 0; i < 12; i++)
+    marks += `<path transform="rotate(${i * 30} 50 60)" d="M50 ${i % 3 ? 33.4 : 32.4}V${i % 3 ? 36.4 : 38.4}" style="stroke:#33424a;stroke-width:${i % 3 ? 1.3 : 2.4};stroke-linecap:round"/>`;
+  /** One of its hands, once round every `secs` seconds from `from` degrees. */
+  const hand = (cls, art, secs, from) =>
+    `<svg class="clockwork-whole ${cls}" style="--d:${secs}s;animation-delay:${fx((-secs * from) / 360)}s" viewBox="0 0 100 100">${art}</svg>`;
+  return box(
+    size,
+    size,
+    `<svg class="clockwork-whole" viewBox="0 0 100 100">` +
+      // the chain, the bow and the crown
+      '<path d="M50 7C62 2 72 12 82 8S94 14 97 22" style="fill:none;stroke:#9c7526;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:.1 5"/><path d="M50 7C62 2 72 12 82 8S94 14 97 22" style="fill:none;stroke:#f1d489;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:.1 5"/>' +
+      '<circle cx="50" cy="12" r="7" style="fill:none;stroke:#9c7526;stroke-width:3.4"/><circle cx="50" cy="12" r="7" style="fill:none;stroke:#e0b85a;stroke-width:1.8"/><path d="M45 17H55V24H45Z" style="fill:#c4943c"/><path d="M47.4 17V24M50 17V24M52.6 17V24" style="stroke:#8b6d2c;stroke-width:.8"/>' +
+      // the case, the dial and its marks, and the small dial for the seconds
+      '<circle cx="50" cy="60" r="38" style="fill:#b8903c"/><path d="M50 22A38 38 0 0 0 12 60A38 38 0 0 0 23 87L77 33A38 38 0 0 0 50 22Z" style="fill:#d6a84b"/><circle cx="50" cy="60" r="33.4" style="fill:#8b6d2c"/><circle cx="50" cy="60" r="32" style="fill:#fbf3dd"/>' +
+      `${marks}<circle cx="50" cy="75" r="8" style="fill:#f1e4c2;stroke:#c9b27c;stroke-width:.8"/><path d="M50 68.4V70M50 80V81.6M43.4 75H45M55 75H56.6" style="stroke:#33424a;stroke-width:.9"/></svg>` +
+      hand('clockwork-small bf-second', '<path d="M50 77V69" style="stroke:#c9432b;stroke-width:1;stroke-linecap:round"/>', 60, 220) +
+      hand('clockwork-mid bg-spin', '<path d="M50 63V46L48.6 44Q50 42.6 51.4 44L50 46" style="fill:#243a4c;stroke:#243a4c;stroke-width:2.2;stroke-linejoin:round"/>', 7200, 306) +
+      hand('clockwork-mid bg-spin', '<path d="M50 65V35" style="stroke:#243a4c;stroke-width:1.7;stroke-linecap:round"/><circle cx="50" cy="60" r="2.6" style="fill:#243a4c"/>', 600, 54) +
+      '<svg class="clockwork-whole" viewBox="0 0 100 100"><path d="M24.6 48C28 40 34 35 41 32.6" style="fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:2.2;stroke-linecap:round"/></svg>'
+  );
+}
+
+/** A brass key, `size` px tall, winding a spring: a half turn, and again. */
+export const windingKey = (size) =>
+  box(
+    size,
+    size,
+    '<svg class="clockwork-whole" viewBox="0 0 100 100"><ellipse cx="50" cy="93.4" rx="15" ry="3" style="fill:#0e211f;fill-opacity:.55"/><path d="M39 88H61V92Q50 95 39 92Z" style="fill:#5f7379"/><path d="M39 88Q50 84.6 61 88Q50 91.4 39 88Z" style="fill:#93a8ad"/></svg>' +
+      '<svg class="clockwork-whole clockwork-wind" viewBox="0 0 100 100"><path d="M46.6 48H53.4V88Q50 89.6 46.6 88Z" style="fill:#d6a84b"/><path d="M51.4 48H53.4V88L51.4 88.8Z" style="fill:#9c7526"/><path d="M44 57H56V61H44ZM45 47H55V51H45Z" style="fill:#e8c46c"/>' +
+      '<path fill-rule="evenodd" d="M50 48C44 48 40 45 35 46C22 48 12 39 12 27C12 15 22 7 33 9C42 10.6 47 18 50 24C53 18 58 10.6 67 9C78 7 88 15 88 27C88 39 78 48 65 46C60 45 56 48 50 48ZM31 18C25 17.4 20.6 21.6 20.6 27C20.6 32.4 25 37 31 36.6C37 36 42 32 43.6 28C41.4 23.4 37 18.6 31 18ZM69 18C63 18.6 58.6 23.4 56.4 28C58 32 63 36 69 36.6C75 37 79.4 32.4 79.4 27C79.4 21.6 75 17.4 69 18Z" style="fill:#d6a84b;stroke:#9c7526;stroke-width:1.6;stroke-linejoin:round"/><path d="M16 24C17.6 16 25 11.6 33 12.6M59 18C62 14 66 12.4 71 12.6" style="fill:none;stroke:#f7e3ad;stroke-width:2;stroke-linecap:round"/><circle cx="50" cy="38" r="3.6" style="fill:#d2315a;stroke:#9c7526;stroke-width:1.2"/></svg>'
+  );
+
+/** A ruby bearing in its gold setting, `size` px across, catching the light. */
+export const ruby = (size) =>
+  box(
+    size,
+    size,
+    `<svg class="clockwork-whole" viewBox="-54 -54 108 108">${jewel(0, 0, 47)}<path d="M0 -29L20.5 -20.5L29 0L20.5 20.5L0 29L-20.5 20.5L-29 0L-20.5 -20.5Z" style="fill:none;stroke:#ff8fae;stroke-opacity:.35;stroke-width:1.6"/><path d="M-24 14A28 28 0 0 0 14 24" style="fill:none;stroke:#ff9db7;stroke-opacity:.7;stroke-width:3;stroke-linecap:round"/><circle r="6" style="fill:#5b1226"/></svg>` +
+      el('bg-twinkle clockwork-glint', { '--d': '3.4s', '--delay': '0s' })
+  );
+
+/** A blued steel screw, `size` px across, being turned a little at a time. */
+export const bluedScrew = (size) =>
+  box(
+    size,
+    size,
+    `<svg class="clockwork-whole" viewBox="-54 -54 108 108"><circle r="50" style="fill:#142b28"/><g class="clockwork-drive"><circle r="44" style="fill:#5f7fa8;stroke:#2c3f5c;stroke-width:5"/><circle r="36" style="fill:none;stroke:#86a5cb;stroke-opacity:.6;stroke-width:2.4"/><path d="M-43 -6H43V6H-43Z" style="fill:#1d2b41"/><path d="M-42 6.6H42" style="stroke:#9dbbe0;stroke-width:1.8"/></g><path d="M-33 -18A38 38 0 0 1 -6 -37.4" style="fill:none;stroke:#b9d0ee;stroke-opacity:.75;stroke-width:4;stroke-linecap:round"/></svg>`
+  );
+
+/** An engine-turned plate, as the works of a watch are mounted on: a box of `w` x `h` px of rings within rings. */
+export function enginePlate(w, h) {
+  const m = Math.min(w, h);
+  let rings = '';
+  [
+    [w * 0.5, h * 0.46, m * 0.9],
+    [w * 0.06, h * 0.12, m * 0.7],
+    [w * 0.95, h * 0.9, m * 0.75],
+  ].forEach(([x, y, R]) => {
+    for (let k = 1; k <= 14; k++) rings += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx((R * k) / 14)}"/>`;
+  });
+  return box(
+    w,
+    h,
+    screen(`<g style="fill:none;stroke:#3a625b;stroke-width:1.1">${rings}</g>`),
+    'clockwork-cut clockwork-plate'
+  );
+}
+@@drawn
+// a gear wheel's metals, by name
+const METALS = { brass: BRASS, copper: COPPER, steel: STEEL, bronze: BRONZE };
+@@css
+/* a picture filling its place */
+.clockwork-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the plate the works are mounted on */
+.clockwork-plate {
+  background: radial-gradient(ellipse at 50% 40%, #2a4d48, #1d3835 75%);
+}
+/* a cuckoo clock's cuckoo comes out again and again */
+.clockwork-again .clockwork-doors,
+.clockwork-again .clockwork-cuckoo {
+  animation-duration: 7s;
+  animation-iteration-count: infinite;
+}
+/* the cuckoo by itself, bowing as it calls */
+.clockwork-bow {
+  position: absolute;
+  inset: 0;
+  transform-origin: 48% 68%;
+  animation: clockwork-bow 0.9s ease-in-out infinite alternate;
+}
+@keyframes clockwork-bow {
+  0%,
+  25% {
+    transform: rotate(-6deg);
+  }
+  80%,
+  100% {
+    transform: rotate(15deg);
+  }
+}
+/* its wing, beating about the shoulder */
+.clockwork-beat {
+  transform-origin: 58% 49%;
+  animation: clockwork-wing 0.24s ease-in-out infinite alternate;
+}
+/* a pocket watch's hands, about the middles of its two dials */
+.clockwork-mid {
+  transform-origin: 50% 60%;
+}
+.clockwork-small {
+  transform-origin: 50% 75%;
+}
+/* a key turning on its shank, seen from the side: a half turn, a rest, and the other half */
+.clockwork-wind {
+  will-change: transform;
+  animation: clockwork-wind 2.8s linear infinite;
+}
+@keyframes clockwork-wind {
+  0%,
+  8% {
+    transform: scaleX(1);
+  }
+  16% {
+    transform: scaleX(0.71);
+  }
+  24% {
+    transform: scaleX(0.02);
+  }
+  32% {
+    transform: scaleX(-0.71);
+  }
+  40%,
+  58% {
+    transform: scaleX(-1);
+  }
+  66% {
+    transform: scaleX(-0.71);
+  }
+  74% {
+    transform: scaleX(0.02);
+  }
+  82% {
+    transform: scaleX(0.71);
+  }
+  90%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+/* light on a ruby */
+.clockwork-glint {
+  position: absolute;
+  left: 18%;
+  top: 14%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 214, 226, 0.5) 40%, transparent);
+}
+/* a screw being driven: a quarter turn at a time */
+.clockwork-drive {
+  animation: clockwork-drive 5s ease-in-out infinite;
+}
+@keyframes clockwork-drive {
+  0%,
+  10% {
+    transform: rotate(-25deg);
+  }
+  20%,
+  35% {
+    transform: rotate(65deg);
+  }
+  45%,
+  60% {
+    transform: rotate(155deg);
+  }
+  70%,
+  85% {
+    transform: rotate(245deg);
+  }
+  95%,
+  100% {
+    transform: rotate(335deg);
+  }
+}
+@@paper linear-gradient(#2a4d48, #1a3431)
+@@items
+{ id: 'cuckoo-clock', name: { en: 'Cuckoo clock', es: 'Reloj de cuco' }, draw: (s) => cuckooClock(s) },
+{ id: 'gear', name: { en: 'Gear', es: 'Engranaje' }, draw: (s) => cogwheel(s) },
+{ id: 'train', name: { en: 'Turning wheels', es: 'Ruedas girando' }, fills: true, wide: true, draw: (w, h) => gearTrain(w, h) },
+{ id: 'pocket-watch', name: { en: 'Pocket watch', es: 'Reloj de bolsillo' }, draw: (s) => pocketWatch(s) },
+{ id: 'clock', name: { en: 'Clock', es: 'Reloj' }, draw: (s) => clockFace(s) },
+{ id: 'cuckoo', name: { en: 'Cuckoo', es: 'Cuco' }, draw: (s) => cuckooBird(s) },
+{ id: 'plate', name: { en: 'Metal plate', es: 'Placa de metal' }, fills: true, wide: true, draw: (w, h) => enginePlate(w, h) },
+{ id: 'pendulum', name: { en: 'Pendulum', es: 'Péndulo' }, draw: (s) => swingingPendulum(s) },
+{ id: 'escapement', name: { en: 'Escape wheel', es: 'Rueda de escape' }, draw: (s) => escapeWheel(s) },
+{ id: 'balance', name: { en: 'Balance wheel', es: 'Volante' }, draw: (s) => balanceWheel(s) },
+{ id: 'key', name: { en: 'Winding key', es: 'Llave de cuerda' }, draw: (s) => windingKey(s) },
+{ id: 'ruby', name: { en: 'Ruby', es: 'Rubí' }, draw: (s) => ruby(s) },
+{ id: 'screw', name: { en: 'Screw', es: 'Tornillo' }, draw: (s) => bluedScrew(s) },

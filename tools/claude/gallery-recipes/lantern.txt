@@ -1,0 +1,295 @@
+@@about
+A festival by a lake at nightfall: lanterns rising into the sky and floating on the water, pagodas on the far shore and a boat going by. It's all SVG, moved by CSS.
+@@one skyLantern
+@@call skyLantern(200)
+@@win Everyone lets go at once: lanterns by the dozen climb into the sky, and the sky and the lake warm with their light.
+@@things
+/** A sky lantern, `size` px tall, hanging in the air with its flame wavering. */
+export const skyLantern = (size) =>
+  box(
+    size,
+    size,
+    LANTERN_PAINT +
+      el(
+        'lantern-hang',
+        { inset: '0' },
+        `<div class="lantern-waver">${picture(HALO, '-52 -50 104 104')}</div>${picture(PAPER, '-46 -48 92 92')}`
+      )
+  );
+
+/** A lantern let go on the water, sitting on a lotus, `size` px across, with its reflection. */
+export const lotusLantern = (size) =>
+  box(
+    size,
+    size,
+    LANTERN_PAINT +
+      sprite(
+        'lantern-ride',
+        0,
+        0,
+        size,
+        size,
+        '-35 -36 70 70',
+        `<ellipse cx="0" cy="6" rx="34" ry="13" style="fill:url(#lantern-halo)"/><g transform="translate(0 14) scale(1 -.5)" style="opacity:.35">${LOTUS}</g>${LOTUS}`
+      )
+  );
+
+/** A pagoda with so many roofs, `size` px tall, lit from inside. */
+export function pagodaAt(size, roofs = 5) {
+  const tall = roofs * 23.4 + 20;
+  const k = Math.min((size * 0.9) / tall, (size * 0.94) / 82);
+  const foot = (size + tall * k) / 2;
+  return box(
+    size,
+    size,
+    screen(
+      put(pagoda(roofs, 64), size / 2, foot, k) +
+        `<path d="M${fx(size * 0.08)} ${fx(foot + size * 0.024)}Q${fx(size * 0.5)} ${fx(foot - size * 0.03)} ${fx(size * 0.92)} ${fx(foot + size * 0.024)}Z" style="fill:#2c1a35"/>`
+    )
+  );
+}
+
+/** The boat, `size` px across, rocking on the water. */
+export const boat = (size) =>
+  box(
+    size,
+    size,
+    LANTERN_PAINT + sprite('lantern-ride', 0, 0, size, size, '-76 -88 143 143', `${BOAT}${put(PAPER, 40, -40, 0.32)}`)
+  );
+
+/** Lanterns rising into the night, filling a box of `w` x `h` px. */
+export function lanternSky(w, h) {
+  const r = seeded(7);
+  const m = Math.min(w, h);
+  const long = Math.max(w, h) / m;
+  let far = '';
+  for (let i = 0; i < 14 + long * 8; i++)
+    far += farLantern(r() * w, r() * h, m * between(r, 0.025, 0.06));
+  let near = '';
+  const n = Math.round(4 + long * 3);
+  for (let i = 0; i < n; i++) {
+    const S = m * between(r, 0.32, 0.6);
+    const d = between(r, 13, 21) * Math.max(1, h / w / 1.4);
+    near += sprite(
+      'lantern-climb',
+      w * ((i * 0.618) % 1) - S / 2,
+      h,
+      S,
+      S,
+      '-52 -48 104 104',
+      `<g transform="rotate(${fx(between(r, -8, 8))})">${HALO}${PAPER}</g>`,
+      {
+        '--up': `${fx(-h - S)}px`,
+        '--dx': `${fx(m * between(r, -0.12, 0.12))}px`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx((-d * (i + 0.5)) / n)}s`,
+      }
+    );
+  }
+  return box(w, h, LANTERN_PAINT + nightSky(r, w, h, h) + screen(far) + near, 'lantern-cut');
+}
+
+/** Lanterns floating on the lake among their reflections, filling a box of `w` x `h` px. */
+export function lanternLake(w, h) {
+  const r = seeded(5);
+  const m = Math.min(w, h);
+  // where they float, from the far ones to the near ones: [x, y, size]
+  const spots = [];
+  const n = Math.round((w * h) / (m * m * 0.24)) + 1;
+  for (let i = 0; i < n; i++) {
+    const y = (i + 0.7) / n;
+    spots.push([w * ((i * 0.618 + 0.12) % 1), h * y, m * (0.16 + 0.24 * y) * between(r, 0.9, 1.1)]);
+  }
+  const lines = ['', '', ''];
+  for (const [x, y, s] of spots)
+    for (let k = 0; k < 9; k++) {
+      const long = s * between(r, 0.15, 0.5);
+      lines[k % 3] +=
+        `<path d="M${fx(x - long / 2 + s * between(r, -0.3, 0.3))} ${fx(y + s * between(r, 0.1, 0.9))}h${fx(long)}" style="stroke:${pick(r, ['#ffb45c', '#ffd27a', '#ff9f43'])};stroke-opacity:${fx(between(r, 0.3, 0.75))};stroke-width:${fx(m * between(r, 0.007, 0.014))};stroke-linecap:round"/>`;
+    }
+  return box(
+    w,
+    h,
+    LANTERN_PAINT +
+      el('lantern-glow', { background: 'linear-gradient(#8d5f7c, #4a3a66 45%, #2a2142)' }) +
+      screen(lines[2]) +
+      [0, 1].map((k) => el('lantern-shimmer', { inset: '0', '--delay': `${-k * 1.7}s` }, screen(lines[k]))).join('') +
+      spots
+        .map(([x, y, s]) =>
+          sprite(
+            'lantern-float',
+            x - s / 2,
+            y - s * 0.42,
+            s,
+            s * 0.75,
+            '-45 -32 90 68',
+            `<ellipse cx="0" cy="6" rx="44" ry="13" style="fill:url(#lantern-halo)"/><g transform="translate(0 14) scale(1 -.5)" style="opacity:.35">${LOTUS}</g>${LOTUS}`,
+            {
+              '--dx': `${fx(m * between(r, 0.03, 0.07) * (r() < 0.5 ? -1 : 1))}px`,
+              '--dy': `${fx(m * 0.02)}px`,
+              ...timing(r, 3.6, 6),
+            }
+          )
+        )
+        .join(''),
+    'lantern-cut'
+  );
+}
+
+/** Pagodas on the shore at nightfall, filling a box of `w` x `h` px. Another `seed` makes other hills. */
+export function farShore(w, h, seed = 12) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const y = h * 0.86;
+  const n = Math.max(2, Math.round(w / (m * 0.62)));
+  let shore = '';
+  for (let i = 0; i < n; i++) {
+    const roofs = [5, 1, 3, 1, 2, 4, 1][i % 7];
+    shore += put(pagoda(roofs, roofs > 3 ? 64 : 58), (w * (i + 0.5 + between(r, -0.1, 0.1))) / n, y, (m * (roofs > 3 ? 0.62 : 0.5)) / 140);
+  }
+  let far = '';
+  for (let i = 0; i < 8 + w / 60; i++) far += farLantern(r() * w, y * between(r, 0.06, 0.7), m * between(r, 0.022, 0.05));
+  return box(
+    w,
+    h,
+    LANTERN_PAINT +
+      nightSky(r, w, h, y) +
+      screen(
+        land(rollingHills(r, w, y - m * 0.12, m * 0.3, m * 0.4), w, h, '#8a5672') +
+          land(rollingHills(r, w, y - m * 0.03, m * 0.18, m * 0.3), w, h, '#5f3f63') +
+          far +
+          shore +
+          `<rect y="${fx(y - 1)}" width="${fx(w)}" height="${fx(h - y + 1)}" style="fill:#2c1a35"/>`
+      ),
+    'lantern-cut'
+  );
+}
+
+/** A paper lamp on the end of a pole, `size` px tall, swinging. */
+export const poleLantern = (size) =>
+  box(
+    size,
+    size,
+    LANTERN_PAINT +
+      `<svg width="100%" height="100%" viewBox="-50 -10 110 110"><path d="M-30 100Q-34 40 -24 4Q-20 -4 4 1" style="fill:none;stroke:#241531;stroke-width:4;stroke-linecap:round"/></svg>` +
+      sprite(
+        'lantern-swing',
+        0,
+        0,
+        size,
+        size,
+        '-50 -10 110 110',
+        `<path d="M4 1V14" style="stroke:#241531;stroke-width:1.6"/><g transform="translate(4 40) scale(.66)">${HALO}${PAPER}</g>`,
+        { 'transform-origin': '49.1% 10%' }
+      )
+  );
+@@helpers
+/** A drawing filling the element it's in, seen through `view`. */
+const picture = (inner, view) => `<svg class="lantern-whole" viewBox="${view}">${inner}</svg>`;
+
+/** The sky at nightfall, `w` x `h` px, down to a shore at `y`, with its stars. */
+function nightSky(r, w, h, y) {
+  /** A height in the sky (0 the top, 1 the shore) in % of the box. */
+  const at = (k) => fx(((y * k) / h) * 100);
+  let stars = '';
+  for (let i = 0; i < 20 + (w * h) / 3000; i++) {
+    const sy = r() * y * 0.75;
+    stars += `<circle cx="${fx(r() * w)}" cy="${fx(sy)}" r="${fx(between(r, 0.5, 1.4))}" style="fill:#fff3e0;fill-opacity:${fx(between(r, 0.2, 0.75) * (1 - sy / y))}"/>`;
+  }
+  return (
+    el('lantern-glow', {
+      background: `linear-gradient(#231b3d, #3e3058 ${at(0.34)}%, #6d4a78 ${at(0.66)}%, #b96a72 ${at(0.87)}%, #f0a067 ${at(1)}%)`,
+    }) + screen(stars)
+  );
+}
+@@css
+/* a drawing filling its place */
+.lantern-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a lantern hanging in the air, and its light wavering */
+.lantern-hang {
+  will-change: transform;
+  animation: lantern-hang 4.5s ease-in-out infinite alternate;
+}
+@keyframes lantern-hang {
+  from {
+    transform: translateY(2.4%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-2.4%) rotate(4deg);
+  }
+}
+.lantern-waver {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+  animation: lantern-waver 1.3s ease-in-out infinite alternate;
+}
+@keyframes lantern-waver {
+  0% {
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* riding on the water */
+.lantern-ride {
+  will-change: transform;
+  animation: lantern-ride 3.4s ease-in-out infinite alternate;
+}
+@keyframes lantern-ride {
+  from {
+    transform: translate(-1.5%, 1.2%) rotate(-1.6deg);
+  }
+  to {
+    transform: translate(1.5%, -1.2%) rotate(1.6deg);
+  }
+}
+/* climbing, from below the picture to above it */
+.lantern-climb {
+  will-change: transform;
+  animation: lantern-climb var(--d) linear var(--delay) infinite;
+}
+@keyframes lantern-climb {
+  50% {
+    transform: translate(var(--dx), calc(var(--up) * 0.5)) rotate(3deg);
+  }
+  to {
+    transform: translate(0, var(--up)) rotate(-3deg);
+  }
+}
+/* swinging from its pole */
+.lantern-swing {
+  will-change: transform;
+  animation: lantern-swing 2.4s ease-in-out infinite alternate;
+}
+@keyframes lantern-swing {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@@paper linear-gradient(#3e3058, #6d4a78 55%, #a86077)
+@@items
+{ id: 'sky-lantern', name: { en: 'Sky lantern', es: 'Farolillo volador' }, draw: (s) => skyLantern(s) },
+{ id: 'lotus-lantern', name: { en: 'Lotus lantern', es: 'Farolillo de loto' }, draw: (s) => lotusLantern(s) },
+{ id: 'sky', name: { en: 'Lanterns in the sky', es: 'Farolillos en el cielo' }, fills: true, wide: true, draw: (w, h) => lanternSky(w, h) },
+{ id: 'pagoda', name: { en: 'Pagoda', es: 'Pagoda' }, draw: (s) => pagodaAt(s) },
+{ id: 'boat', name: { en: 'Boat', es: 'Barca' }, draw: (s) => boat(s) },
+{ id: 'lake', name: { en: 'Lanterns on the lake', es: 'Farolillos en el lago' }, fills: true, wide: true, draw: (w, h) => lanternLake(w, h) },
+{ id: 'pole-lantern', name: { en: 'Lantern on a pole', es: 'Farolillo colgado' }, draw: (s) => poleLantern(s) },
+{ id: 'tea-house', name: { en: 'Tea house', es: 'Casa de té' }, draw: (s) => pagodaAt(s, 1) },
+{ id: 'shore', name: { en: 'Pagodas at nightfall', es: 'Pagodas al anochecer' }, fills: true, wide: true, draw: (w, h) => farShore(w, h) },

@@ -1,0 +1,151 @@
+@@about
+A beach from above: sand with ripples and grains, shells, starfish and pebbles with their shadows, a gull's footprints, gulls gliding over, and two waves taking turns to wash in. It's all SVG, moved by CSS.
+@@one starfish
+@@call starfish(160)
+@@win A big wave sweeps up over the whole beach, then draws back and leaves the sand sparkling.
+@@things
+/** A scallop shell on the sand, `size` px across. */
+export const scallop = (size) => onSand(SCALLOP, size, -18);
+
+/** A whelk on the sand, `size` px across. */
+export const whelk = (size) => onSand(WHELK, size, 28);
+
+/** A sand dollar, `size` px across. */
+export const sandDollar = (size) => onSand(SAND_DOLLAR, size, 12);
+
+/** A starfish, `size` px across. */
+export const starfish = (size) => onSand(STARFISH, size, 14);
+
+/** Three pebbles lying together, in a box `size` px across. */
+export const pebbles = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      lying(PEBBLE('#c8bfae'), size * 0.62, size * 0.33, size * 0.56, -14) +
+        lying(PEBBLE('#9c968c'), size * 0.32, size * 0.56, size * 0.62, 24) +
+        lying(PEBBLE('#b9b2a6'), size * 0.69, size * 0.7, size * 0.5, -8)
+    )
+  );
+
+/** A gull seen from above, `size` px across, gliding where it is, with its shadow on the sand. */
+export const gull = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'seaside-glide',
+      {
+        top: `${fx(size * 0.167)}px`,
+        width: `${fx(size)}px`,
+        height: `${fx(size * 0.667)}px`,
+        '--shx': '25px',
+        '--shy': '14px',
+      },
+      GULL
+    )
+  );
+
+/** Waves washing in over the sand, filling a box of `w` x `h` px. */
+export function waves(w, h) {
+  const r = seeded(47);
+  const H = h * 2.6; // (what the waves' sizes are parts of: this way they always reach the bottom)
+  const shore = h * 0.46;
+  return box(
+    w,
+    h,
+    el('seaside-sand', { inset: '0' }) +
+      screen(drySand(r, w, h, [h * 0.09, h * 0.2]) + wetSand(w, shore - H * 0.09, H)) +
+      washingWaves(r, w, H, shore),
+    'seaside-cut'
+  );
+}
+
+/** Dry sand the wind has rippled, filling a box of `w` x `h` px. Another `seed` ripples it another way. */
+export function sand(w, h, seed = 3) {
+  const r = seeded(seed);
+  const n = Math.max(3, Math.round(h / 52));
+  const ripples = Array.from({ length: n }, (_, i) => (h * (i + between(r, 0.2, 0.8))) / n);
+  return box(w, h, el('seaside-sand', { inset: '0' }) + screen(drySand(r, w, h, ripples)), 'seaside-cut');
+}
+
+/** A gull's footprints across the sand, filling a box of `w` x `h` px. */
+export function footprints(w, h) {
+  const M = Math.min(w * 1.9, h * 3.6); // (what their size is a part of)
+  const a = -Math.min(0.5, Math.atan2(h * 0.4, w));
+  return box(
+    w,
+    h,
+    el('seaside-sand', { inset: '0' }) +
+      screen(drySand(seeded(8), w, h, []) + gullTracks(-20, h / 2 - Math.tan(a) * (w / 2 + 20), w, a, M)),
+    'seaside-cut'
+  );
+}
+
+/** The sun glinting on the sea, filling a box of `w` x `h` px. */
+export function sunlitSea(w, h) {
+  const r = seeded(12);
+  const s = Math.min(w, h) * 0.1;
+  const n = Math.max(6, Math.min(40, Math.round((w * h) / (s * s * 14))));
+  let glints = '';
+  for (let i = 0; i < n; i++) {
+    const size = s * between(r, 0.5, 1.1);
+    glints += el(
+      'seaside-shape seaside-twinkle',
+      {
+        // one in each of so many equal strips, so they never bunch together
+        left: `${fx(w * (0.06 + ((i * 0.618034 + 0.4) % 1) * 0.88) - size / 2)}px`,
+        top: `${fx(h * (0.05 + ((i + r()) / n) * 0.9) - size / 2)}px`,
+        width: `${fx(size)}px`,
+        height: `${fx(size)}px`,
+        '--d': `${fx(between(r, 2, 4))}s`,
+        '--delay': `${fx(-r() * 4)}s`,
+      },
+      SUN_GLINT
+    );
+  }
+  return box(w, h, el('seaside-water', { inset: '0' }) + glints, 'seaside-cut');
+}
+@@helpers
+/** One of the things that lie on the sand, in a box of its own `size` px across, turned a little. */
+const onSand = (thing, size, turn) =>
+  box(size, size, screen(lying(thing, size * 0.49, size * 0.49, size * 0.94, turn)));
+@@css
+/* dry sand, and deep water, behind the things that need some */
+.seaside-sand {
+  background: linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa);
+}
+.seaside-water {
+  background: linear-gradient(#7ad3d6, #4bb6c4 55%, #2a9bb5);
+}
+/* the gull, riding the wind */
+.seaside-glide {
+  will-change: transform;
+  animation: seaside-glide 5s ease-in-out infinite alternate;
+}
+.seaside-glide > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes seaside-glide {
+  from {
+    transform: translate(-3%, 4%) rotate(28deg) scale(0.98);
+  }
+  to {
+    transform: translate(3%, -4%) rotate(38deg) scale(1.02);
+  }
+}
+@@paper linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa)
+@@items
+{ id: 'scallop', name: { en: 'Scallop shell', es: 'Vieira' }, draw: (s) => scallop(s) },
+{ id: 'starfish', name: { en: 'Starfish', es: 'Estrella de mar' }, draw: (s) => starfish(s) },
+{ id: 'waves', name: { en: 'Waves', es: 'Olas' }, fills: true, wide: true, draw: (w, h) => waves(w, h) },
+{ id: 'gull', name: { en: 'Gull', es: 'Gaviota' }, draw: (s) => gull(s) },
+{ id: 'whelk', name: { en: 'Whelk', es: 'Caracola' }, draw: (s) => whelk(s) },
+{ id: 'sand-dollar', name: { en: 'Sand dollar', es: 'Dólar de arena' }, draw: (s) => sandDollar(s) },
+{ id: 'pebbles', name: { en: 'Pebbles', es: 'Guijarros' }, draw: (s) => pebbles(s) },
+{ id: 'footprints', name: { en: 'Gull footprints', es: 'Huellas de gaviota' }, fills: true, wide: true, draw: (w, h) => footprints(w, h) },
+{ id: 'sunlit-sea', name: { en: 'Sunlit sea', es: 'Mar al sol' }, fills: true, draw: (w, h) => sunlitSea(w, h) },
+{ id: 'sand', name: { en: 'Rippled sand', es: 'Arena ondulada' }, fills: true, draw: (w, h) => sand(w, h) },

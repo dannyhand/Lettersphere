@@ -1,0 +1,213 @@
+@@about
+A wall of old books by lamplight: shelf upon shelf, a ladder on its brass rail, a clock ticking, a globe turning, candles, ivy, an owl that blinks, and dust drifting in the light. It's all SVG, moved by CSS.
+@@one owl
+@@call owl(200)
+@@win The lamps flare up and the books give up their words: gilt letters drift up off the shelves, and a few loose pages with them.
+@@things
+/** A bronze owl that blinks now and then, `size` px tall. */
+export const owl = (size) => ornament('owl', size, 1.32, 0.94);
+
+/** A globe on a brass stand, `size` px tall, turning. */
+export const globe = (size) => ornament('globe', size, 1.22, 0.97);
+
+/** A wall of books filling a box of `w` x `h` px. Another `seed` fills the shelves another way. */
+export function bookshelves(w, h, seed = 6) {
+  const r = seeded(seed);
+  const m = Math.min(w, h) * (h > w ? 1.25 : 1);
+  const rows = Math.max(1, Math.round(h / (m * 0.46)));
+  const ch = h / rows; // a shelf's height, its board and all
+  const bt = ch * 0.075; // the board's
+  const live = [];
+  const M = ch * 4.2; // (what the books' thickness is measured by)
+  const extra = ['owl', 'globe', 'clock', 'candle', 'hourglass'];
+  let art = '';
+  let shades = '';
+  for (let row = 0; row < rows; row++) {
+    const base = (row + 1) * ch - bt;
+    art += shelfRun(r, -M * 0.02, w + M * 0.02, base, ch - bt, M, live, w > ch * 1.6 ? extra[(row + seed) % 5] : '', row % 2 ? 'start' : 'end');
+    shades += `<rect y="${fx(base - ch + bt)}" width="${fx(w)}" height="${fx(ch * 0.4)}"/>`;
+  }
+  let boards = '';
+  for (let row = 0; row < rows; row++) {
+    const y = (row + 1) * ch - bt;
+    boards +=
+      `<rect y="${fx(y)}" width="${fx(w)}" height="${fx(bt + 1)}" style="fill:#6a4530"/>` +
+      `<rect y="${fx(y)}" width="${fx(w)}" height="${fx(bt * 0.24)}" style="fill:#9a6d4a"/><rect y="${fx(y + bt * 0.8)}" width="${fx(w)}" height="${fx(bt * 0.2 + 1)}" style="fill:#2f1c14"/>`;
+  }
+  return box(
+    w,
+    h,
+    screen(
+      `<defs>${lin('library-top', [[0, '#0c0506', 0.6], [1, '#0c0506', 0]])}</defs><rect width="${fx(w)}" height="${fx(h)}" style="fill:#2a1613"/>${art}<g style="fill:url(#library-top)">${shades}</g>${boards}`
+    ) + live.join(''),
+    'library-cut'
+  );
+}
+
+/** A clock in a wooden case, `size` px tall, its pendulum swinging. */
+export const clock = (size) => ornament('clock', size, 1.08, 0.94);
+
+/** An open book, `size` px across, letters floating up out of it. */
+export function openBook(size) {
+  const r = seeded(9);
+  let letters = '';
+  'LETTERSPHERE'.split('').forEach((letter, i) => {
+    letters += el(
+      'library-rise',
+      {
+        left: `${fx(between(r, 24, 68))}%`,
+        top: '52%',
+        '--fs': `${fx(size * between(r, 0.075, 0.13))}px`,
+        '--dx': `${fx(size * between(r, -0.2, 0.2))}px`,
+        '--dy': `${fx(-size * between(r, 0.36, 0.48))}px`,
+        '--r0': deg(between(r, -20, 20)),
+        '--r1': deg(between(r, -40, 40)),
+        '--delay': `${fx((-i / 12) * 6)}s`,
+      },
+      letter
+    );
+  });
+  return box(size, size, `<svg class="library-whole" viewBox="0 0 120 120">${BOOK}</svg>${letters}`);
+}
+
+/** A candle in a brass holder, `size` px tall, burning. */
+export const candle = (size) => ornament('candle', size, 1.3, 0.95);
+
+/** Gilt letters drifting up over a box of `w` x `h` px. */
+export function floatingLetters(w, h) {
+  const r = seeded(31);
+  const m = Math.min(w, h);
+  const n = Math.round(14 + (12 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const d = between(r, 5, 8);
+    out += el(
+      'library-rise',
+      {
+        left: `${fx(((i * 0.618) % 1) * 94)}%`,
+        top: `${fx(between(r, 30, 100))}%`,
+        '--fs': `${fx(m * between(r, 0.09, 0.2))}px`,
+        '--dx': `${fx(m * between(r, -0.12, 0.12))}px`,
+        '--dy': `${fx(-m * between(r, 0.35, 0.7))}px`,
+        '--r0': deg(between(r, -30, 30)),
+        '--r1': deg(between(r, -45, 45)),
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-r() * d)}s`,
+      },
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[(i * 11 + 2) % 26]
+    );
+  }
+  return box(w, h, el('bg-glow', { background: 'radial-gradient(circle at 50% 70%, #7a4c2c, #41261a 75%)' }) + out, 'library-cut');
+}
+
+/** Ivy trailing from its clay pot, `size` px tall, stirring. */
+export const ivy = (size) => ornament('ivy', size, 0.86, 0.37);
+
+/** A pile of old books, `size` px across, one of them open on top. */
+export function pileOfBooks(size) {
+  const r = seeded(23);
+  const [g, up] = pile(r, size * 0.12, size * 0.94, size * 0.76, 5, size * 4.6);
+  return box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.945)}" rx="${fx(size * 0.44)}" ry="${fx(size * 0.035)}" style="fill:#120806;fill-opacity:.45"/>${g}<g transform="translate(${fx(size * 0.16)} ${fx(size * 0.94 - up - size * 0.5)}) scale(${fx(size / 176)})">${BOOK}</g>`
+    )
+  );
+}
+
+/** An hourglass, `size` px tall, its sand running. */
+export const hourglass = (size) => ornament('hourglass', size, 1.56, 0.93);
+
+/** A brass wall lamp, `size` px across, its light wavering. */
+export const wallLamp = (size) =>
+  box(
+    size,
+    size,
+    `<svg class="library-whole" viewBox="0 0 100 100">${LAMP}</svg>` +
+      el('bn-warm', { left: '6%', top: '-6%', width: '100%', height: '100%', '--d': '3s' })
+  );
+
+/** A quill in its inkwell, `size` px tall. */
+export const inkwell = (size) => ornament('inkwell', size, 1.22, 0.92);
+
+/** A small painting in a gilt frame, `size` px across. */
+export const painting = (size) => ornament('frame', size, 1.52, 0.91);
+@@drawn
+/** One of the things kept on the shelves, in a box `size` px across: `k` times as big as it would be on a shelf that high, its foot `foot` of the way down. */
+function ornament(name, size, k, foot) {
+  const live = []; // (its moving parts)
+  const art = ORNAMENTS[name].draw(seeded(4), size / 2, size * foot, size * k, live);
+  return box(size, size, screen(art) + live.join(''));
+}
+// an open book, in a 120 x 120 box
+const BOOK = (() => {
+  let lines = '';
+  for (let i = 0; i < 7; i++) {
+    const y = 60.5 + i * 4.4;
+    // (each follows the curve of the page; the last on the right is short)
+    lines += `M17 ${fx(y - 2.6)}C28 ${fx(y - 5)} 42 ${fx(y - 4)} 53 ${fx(y + 3)}M67 ${fx(y + 3)}C78 ${fx(y - 4)} ${i === 6 ? `82 ${fx(y - 4.6)} 88 ${fx(y - 4.4)}` : `92 ${fx(y - 5)} 103 ${fx(y - 2.6)}`}`;
+  }
+  return (
+    '<ellipse cx="60" cy="102" rx="52" ry="6" style="fill:#120806;fill-opacity:.4"/>' +
+    '<path d="M6 55L60 63L114 55V95L64 104Q60 106 56 104L6 95Z" style="fill:#7c2f3a"/><path d="M6 91L56 100Q60 102 64 100L114 91V95L64 104Q60 106 56 104L6 95Z" style="fill:#551f28"/>' +
+    '<path d="M10 53C26 47 46 49 60 60C74 49 94 47 110 53V93C94 87 74 89 60 100C46 89 26 87 10 93Z" style="fill:#d8c194"/>' +
+    '<path d="M12 51C28 45 47 47 60 58V97C47 86 28 84 12 90ZM108 51C92 45 73 47 60 58V97C73 86 92 84 108 90Z" style="fill:#f8edd2"/>' +
+    '<path d="M60 58V97C56 93.6 52 91 48 89.4V50.6C52.4 52.2 56.4 54.8 60 58ZM60 58V97C61.6 95.6 63.4 94.4 65 93.2V54.2C63.2 55.4 61.6 56.6 60 58Z" style="fill:#b99a68;fill-opacity:.35"/>' +
+    `<path d="${lines}" style="fill:none;stroke:#8a6a4a;stroke-width:1.3;stroke-linecap:round"/>` +
+    '<path d="M61 57L64.6 55V108L62.6 105.6L60.6 108.6Z" style="fill:#c9432b"/>'
+  );
+})();
+// a wall lamp, in a 100 x 100 box: a brass plate and arm, and a glass globe alight
+const LAMP =
+  '<ellipse cx="20" cy="66" rx="9" ry="25" style="fill:#96712a"/><ellipse cx="18.6" cy="65" rx="7" ry="22" style="fill:#d2aa52"/><circle cx="19" cy="50" r="1.8" style="fill:#96712a"/><circle cx="19" cy="82" r="1.8" style="fill:#96712a"/>' +
+  '<path d="M20 68C36 92 57 88 57 66" style="fill:none;stroke:#96712a;stroke-width:7;stroke-linecap:round"/><path d="M20 67C36 90 56 86.6 56 66" style="fill:none;stroke:#d2aa52;stroke-width:4;stroke-linecap:round"/>' +
+  '<path d="M42 58H72L66 71H48Z" style="fill:#d2aa52"/><path d="M59 58H72L66 71H58Z" style="fill:#96712a"/><circle cx="57" cy="37" r="24" style="fill:#ffe5a8"/><circle cx="57" cy="39.6" r="14" style="fill:#fffbea"/><path d="M41 28C43.4 22 48 18.4 53 17.6" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round"/>';
+@@css
+/* a picture filling its place */
+.library-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* letters floating up, over and over */
+.library-rise {
+  font:
+    700 var(--fs) / 1 Georgia,
+    'Times New Roman',
+    serif;
+  color: #ffe6ab;
+  text-shadow: 0 0 0.35em rgba(255, 190, 90, 0.95);
+  will-change: transform, opacity;
+  animation: library-rise var(--d, 6s) ease-out var(--delay) infinite;
+}
+@keyframes library-rise {
+  0% {
+    transform: rotate(var(--r0)) scale(0.4);
+    opacity: 0;
+  }
+  18%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+@@paper linear-gradient(#7f563d, #553424)
+@@items
+{ id: 'owl', name: { en: 'Bronze owl', es: 'Búho de bronce' }, draw: (s) => owl(s) },
+{ id: 'globe', name: { en: 'Globe', es: 'Globo terráqueo' }, draw: (s) => globe(s) },
+{ id: 'shelves', name: { en: 'Bookshelves', es: 'Estanterías' }, fills: true, wide: true, draw: (w, h) => bookshelves(w, h) },
+{ id: 'clock', name: { en: 'Clock', es: 'Reloj' }, draw: (s) => clock(s) },
+{ id: 'open-book', name: { en: 'Open book', es: 'Libro abierto' }, draw: (s) => openBook(s) },
+{ id: 'letters', name: { en: 'Floating letters', es: 'Letras flotantes' }, fills: true, wide: true, draw: (w, h) => floatingLetters(w, h) },
+{ id: 'candle', name: { en: 'Candle', es: 'Vela' }, draw: (s) => candle(s) },
+{ id: 'ivy', name: { en: 'Ivy', es: 'Hiedra' }, draw: (s) => ivy(s) },
+{ id: 'pile', name: { en: 'Pile of books', es: 'Pila de libros' }, draw: (s) => pileOfBooks(s) },
+{ id: 'hourglass', name: { en: 'Hourglass', es: 'Reloj de arena' }, draw: (s) => hourglass(s) },
+{ id: 'lamp', name: { en: 'Wall lamp', es: 'Lámpara de pared' }, draw: (s) => wallLamp(s) },
+{ id: 'inkwell', name: { en: 'Quill and ink', es: 'Pluma y tintero' }, draw: (s) => inkwell(s) },
+{ id: 'painting', name: { en: 'Painting', es: 'Cuadro' }, draw: (s) => painting(s) },

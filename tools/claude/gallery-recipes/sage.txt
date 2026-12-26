@@ -1,0 +1,259 @@
+@@about
+A honeycomb full of honey, sage in flower beside it, and bees going back and forth between the two. It's all SVG, moved by CSS.
+@@one beeAt
+@@call beeAt(160)
+@@win The whole comb fills with light from the bottom up, its honey shines, and a swarm goes over.
+@@things
+/** A bee, `size` px across, bobbing in the air. */
+export const beeAt = (size) =>
+  box(
+    size,
+    size,
+    bee('sage-hover', size * 0.5, size * 0.52, size * 0.96, {})
+  );
+
+/** A sprig of sage in flower, `size` px tall, swaying. Another `seed` grows it another way. */
+export const flowerSprig = (size, seed = 4) =>
+  box(
+    size,
+    size,
+    swaying(size, 0.98, sageSprig(seeded(seed), size * 0.9, 0.06), 5)
+  );
+
+/** Sage growing, `size` px across: a few sprigs of it. */
+export const sagePlant = (size) => {
+  const r = seeded(12);
+  // [how far it leans (degrees), how tall it is], from the back to the front
+  const sprigs = [
+    [-24, 0.72],
+    [26, 0.7],
+    [2, 0.9],
+    [-44, 0.5],
+    [44, 0.5],
+  ];
+  return box(
+    size,
+    size,
+    sprigs
+      .map(([a, tall], i) =>
+        swaying(size, 0.98, `<g transform="rotate(${a})">${sageSprig(r, size * tall, a / 500)}</g>`, 5 + (i % 3))
+      )
+      .join('')
+  );
+};
+
+/** A leaf of sage, `size` px tall. kind: 0, 1 or 2, for its shade of green. */
+export const leaf = (size, kind = 0) =>
+  box(
+    size,
+    size,
+    screen(
+      `<g transform="translate(${fx(size * 0.3)} ${fx(size * 0.92)}) rotate(24)">` +
+        `<path d="M0 0V${fx(size * 0.06)}" style="stroke:#6d8f74;stroke-width:${fx(size * 0.022)};stroke-linecap:round"/>` +
+        `${sageLeaf(size * 0.94, SAGE_LEAVES[kind % 3])}</g>`
+    )
+  );
+
+/** One cell of the comb, `size` px across. kind: 'honey', 'deep' (dark honey), 'cap' (closed with wax) or 'empty'. */
+export function cell(size, kind = 'honey') {
+  const [c, s] = [size / 2, size * 0.45];
+  const stroke = `fill:none;stroke:#fff6d2;stroke-width:${fx(s * 0.11)};stroke-linecap:round;stroke-linejoin:round`;
+  const light =
+    kind === 'honey' || kind === 'deep'
+      ? `<path d="M${fx(c - s * 0.52)} ${fx(c + s * 0.12)}V${fx(c - s * 0.3)}L${fx(c - s * 0.12)} ${fx(c - s * 0.55)}" style="${stroke};stroke-opacity:.8"/>`
+      : kind === 'cap'
+        ? `<path d="M${fx(c - s * 0.4)} ${fx(c - s * 0.1)}q${fx(s * 0.4)} ${fx(-s * 0.34)} ${fx(s * 0.8)} 0" style="${stroke};stroke-opacity:.55"/>`
+        : '';
+  return box(
+    size,
+    size,
+    COMB_PAINTS +
+      screen(
+        poly(hexagon(c, c, s * 1.09), 'fill:url(#sage-wax)') +
+          poly(hexagon(c, c, s * 0.86), `fill:url(#sage-${kind})`) +
+          light
+      )
+  );
+}
+
+/** Honeycomb, filling a box of `w` x `h` px, some of its cells shining in turn. */
+export function honeycomb(w, h) {
+  const r = seeded(7);
+  const m = Math.min(w, h);
+  const cs = m * (h > w ? 0.09 : 0.13);
+  const honey = [];
+  const wax = comb(r, w + cs * 2, 0, h + cs, cs, () => 0.5, honey);
+  const shining = Array.from({ length: Math.min(9, honey.length) }, () =>
+    shiningCell(honey.splice(Math.floor(r() * honey.length), 1)[0], cs * 0.92, 0.8, '#fff0b0', r)
+  );
+  return box(w, h, COMB_PAINTS + screen(wax) + shining.join(''), 'sage-cut');
+}
+
+/** A piece of comb with a drop of honey falling from it, `size` px across. */
+export function pieceOfComb(size) {
+  const cs = size * 0.105;
+  const honey = [];
+  /** How deep in the piece a place is: 0 at its edge. */
+  const depth = (x, y) => (size * 0.38 - Math.hypot(x - size * 0.46, (y - size * 0.38) * 1.15)) / (size * 0.2);
+  const wax = comb(seeded(11), size, cs * 0.55, size * 0.8, cs, depth, honey);
+  const [x, y] = honey.reduce((low, at) => (at[1] > low[1] ? at : low));
+  return box(size, size, COMB_PAINTS + screen(wax) + falling(x, y + cs * 0.98, size * 0.075, size * 0.98 - y - cs));
+}
+
+/** A drop of honey, `size` px tall. */
+export const honeyDrop = (size) =>
+  box(size, size, sprite('sage-swell', size * 0.22, size * 0.05, size * 0.56, size * 0.9, '-10 -20 20 32', HONEY_DROP));
+
+/** A swarm of bees going over, across a box of `w` x `h` px. */
+export function swarm(w, h) {
+  const r = seeded(8);
+  const m = Math.min(w, h);
+  const n = Math.round(6 + (3 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const S = m * between(r, 0.12, 0.24);
+    const d = between(r, 4, 6.5);
+    out += bee('sage-over', -S, h * between(r, 0.2, 1), S, {
+      '--dx': `${fx(w + S * 2)}px`,
+      '--dy': `${fx(-h * between(r, 0.05, 0.3))}px`,
+      '--d': `${fx(d)}s`,
+      '--delay': `${fx(-((i * 0.618) % 1) * d)}s`,
+    });
+  }
+  return box(w, h, out, 'sage-cut');
+}
+
+/** A faint comb with its cells lighting up in turn, filling a box of `w` x `h` px. */
+export function glowingComb(w, h) {
+  const r = seeded(3);
+  const s = Math.min(w, h) * (h > w ? 0.11 : 0.15);
+  const cells = [];
+  let lines = '';
+  eachCell(w, 0, h, s, (x, y) => {
+    lines += `M${hexagon(x, y, s)
+      .slice(0, 4)
+      .map(([px, py]) => `${fx(px)} ${fx(py)}`)
+      .join('L')}`;
+    cells.push([x, y]);
+  });
+  const lit = Array.from({ length: Math.min(18, cells.length) }, () =>
+    shiningCell(
+      cells.splice(Math.floor(r() * cells.length), 1)[0],
+      s,
+      0.62,
+      pick(r, ['#ffd67c', '#f9bf5a', '#f4b047']),
+      r
+    )
+  );
+  return box(
+    w,
+    h,
+    screen(`<path d="${lines}" style="fill:none;stroke:#dff0e4;stroke-opacity:.22;stroke-width:1.4"/>`) + lit.join(''),
+    'sage-cut'
+  );
+}
+@@helpers
+/** Something growing from (0, 0) and swaying from there: `down` of the way down the middle of a box `size` px across. */
+const swaying = (size, down, inner, secs) =>
+  sprite(
+    'sage-rock',
+    0,
+    0,
+    size,
+    size,
+    `${fx(-size / 2)} ${fx(-size * down)} ${fx(size)} ${fx(size)}`,
+    inner,
+    { 'transform-origin': `50% ${fx(down * 100)}%`, '--d': `${secs}s` }
+  );
+
+/** A cell of comb about [x, y], `s` px from its middle to a corner, lighting up now and then. */
+const shiningCell = ([x, y], s, o, colour, r) =>
+  sprite(
+    'sage-pulse',
+    x - s,
+    y - s,
+    s * 2,
+    s * 2,
+    '-1 -1 2 2',
+    poly(hexagon(0, 0, 0.93), `fill:${colour}`),
+    { '--o': o, '--rs': fx(r()), ...timing(r, 4, 8) }
+  );
+
+/** Honey dripping from (x, y): it swells, and falls `far` px. */
+const falling = (x, y, size, far) =>
+  sprite('sage-drip', x - size / 2, y, size, size * 1.6, '-10 -20 20 32', HONEY_DROP, { '--fall': `${fx(far)}px`, 'animation-duration': '5s' });
+@@css
+/* a bee holding its place */
+.sage-hover {
+  will-change: transform;
+  animation: sage-hover 3s ease-in-out infinite alternate;
+}
+@keyframes sage-hover {
+  from {
+    transform: translate(-3%, 5%) rotate(4deg);
+  }
+  to {
+    transform: translate(3%, -5%) rotate(-5deg);
+  }
+}
+/* a sprig, swaying from its foot */
+.sage-rock {
+  will-change: transform;
+  animation: sage-rock var(--d) ease-in-out infinite alternate;
+}
+@keyframes sage-rock {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+/* a drop of honey, getting heavier */
+.sage-swell {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: sage-swell 2.6s ease-in-out infinite alternate;
+}
+@keyframes sage-swell {
+  from {
+    transform: scale(0.94, 0.9);
+  }
+}
+/* bees going over, one after another */
+.sage-over {
+  will-change: transform;
+  animation: sage-over var(--d) linear var(--delay) infinite;
+}
+@keyframes sage-over {
+  30% {
+    transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 1.2));
+  }
+  65% {
+    transform: translate(calc(var(--dx) * 0.65), calc(var(--dy) * 0.3));
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@@paper radial-gradient(circle at 50% 112%, rgba(246, 194, 107, 0.45), transparent 65%), linear-gradient(#3b5046, #4d6353)
+@@items
+{ id: 'bee', name: { en: 'Bee', es: 'Abeja' }, draw: (s) => beeAt(s) },
+{ id: 'sprig', name: { en: 'Sage flower', es: 'Flor de salvia' }, draw: (s) => flowerSprig(s) },
+{ id: 'honeycomb', name: { en: 'Honeycomb', es: 'Panal' }, fills: true, wide: true, draw: (w, h) => honeycomb(w, h) },
+{ id: 'cell', name: { en: 'Cell of honey', es: 'Celda con miel' }, draw: (s) => cell(s, 'honey') },
+{ id: 'dripping', name: { en: 'Dripping honey', es: 'Miel goteando' }, draw: (s) => pieceOfComb(s) },
+{ id: 'plant', name: { en: 'Sage plant', es: 'Planta de salvia' }, draw: (s) => sagePlant(s) },
+{ id: 'swarm', name: { en: 'Swarm of bees', es: 'Enjambre de abejas' }, fills: true, wide: true, draw: (w, h) => swarm(w, h) },
+{ id: 'drop', name: { en: 'Drop of honey', es: 'Gota de miel' }, draw: (s) => honeyDrop(s) },
+{ id: 'wax', name: { en: 'Cell closed with wax', es: 'Celda sellada con cera' }, draw: (s) => cell(s, 'cap') },
+{ id: 'leaf', name: { en: 'Sage leaf', es: 'Hoja de salvia' }, draw: (s) => leaf(s) },
+{ id: 'dark-honey', name: { en: 'Dark honey', es: 'Miel oscura' }, draw: (s) => cell(s, 'deep') },
+{ id: 'empty', name: { en: 'Empty cell', es: 'Celda vacía' }, draw: (s) => cell(s, 'empty') },
+{ id: 'glowing-comb', name: { en: 'Glowing comb', es: 'Panal brillante' }, fills: true, draw: (w, h) => glowingComb(w, h) },
+@@edit js
+<<<
+`fill:url(#bc-${kind})`
+===
+`fill:url(#sage-${kind})`
+>>>

@@ -121,6 +121,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 /* pictures that are the inside of a piece that moves */

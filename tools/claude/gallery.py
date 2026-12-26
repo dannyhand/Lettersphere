@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Pictures and checks of the Gallery's themes (gallery/themes/). `node tools/check-gallery.mjs` is
+the quick check, which the release runs; this one opens them in a browser.
+
+    python3 tools/claude/gallery.py things reef           every thing in it on one sheet, in tiles
+    python3 tools/claude/gallery.py big reef crab clam    some of its things, 620 px each
+    python3 tools/claude/gallery.py pages reef,swamp      the page itself: the scene, the win, all of
+                                                          it, and each thing opened big
+    python3 tools/claude/gallery.py compare reef          is the scene the same as the game's?
+    python3 tools/claude/gallery.py example reef          does the example at the top of its file work?
+    python3 tools/claude/gallery.py behaves reef          does the page do what it should? (a list of
+                                                          ✓ and ✗, tried on that theme)
+
+pages: --sizes, --lang es, --engine firefox. It says when a name is cut off, a page scrolls
+sideways or the bars run into each other. compare: the two should match to a few hundredths of
+a percent; where they don't, it saves both pictures and a third with the differences lit up.
+"all" is every theme in the Gallery. Pictures go in --out. Needs what lib.py needs.
+"""
+import argparse, asyncio, io, re
+import numpy as np
+from PIL import Image
+import lib
+
+THEMES = lib.REPO / 'gallery/themes'
+
+# An empty page with a theme's own stylesheet, and its things in a grid of tiles as on its page.
+TILES = """async ([theme, ids, size]) => {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet'; link.href = `/gallery/themes/${theme}.css`;
+  await new Promise((done) => { link.onload = done; document.head.append(link); });
+  const { items, paper } = await import(`/gallery/themes/${theme}.js`);
+  document.body.style.cssText = `margin:12px;display:grid;grid-template-columns:repeat(${size ? ids.length : 6},${size ? size + 'px' : '1fr'});gap:12px;grid-auto-flow:dense;font:13px sans-serif;text-align:center`;
+  for (const item of items.filter((i) => !ids.length || ids.includes(i.id))) {
+    const place = document.createElement('div');
+    if (item.fills && !size) place.style.gridColumn = 'span 2';
+    place.innerHTML = `<div style="height:${size || 178}px;border-radius:14px;position:relative;overflow:hidden;display:grid;place-items:center;background:${paper}"></div>${item.id}: ${item.name.en} / ${item.name.es}`;
+    document.body.append(place);
+    const tile = place.firstChild;
+    const [w, h] = [tile.clientWidth, tile.clientHeight];
+    tile.innerHTML = item.fills ? item.draw(w, h) : item.draw(Math.min(w, h) * 0.92);
+  }
+}"""
+
+
+def report(theme, problems):
+    """Print what went wrong since the last time, and forget it."""
+    for problem in problems:
+        print(f'{theme}: {problem}')
+    problems.clear()
+
+
+async def tiles(a, ids=(), size=0):
+    """things and big: a theme's things on an empty page, with only its own two files."""
+    async with lib.browser(size=(size * len(ids) + 12 * len(ids) + 12 if size else 1180, 800)) as (page, problems):
+        for theme in a.themes:
+            await page.goto(lib.SITE + 'empty.html')
+            await page.evaluate(TILES, [theme, list(ids), size])
+            await page.wait_for_timeout(1000)
+            file = a.out / f'{theme}-{"big" if size else "things"}.png'
+            await page.screenshot(path=file, full_page=True)
+            report(theme, problems)
+            print(file)
+
+
+# What's wrong with the page that's open.
+LOOK = """() => {
+  const found = [];
+  if (document.documentElement.scrollWidth > innerWidth) found.push('scrolls sideways');
+  for (const n of document.querySelectorAll('.g-name')) if (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1) found.push(`cut off: "${n.textContent}"`);
+  const name = document.querySelector('.g-caption')?.getBoundingClientRect(), back = document.querySelector('.g-look .g-back')?.getBoundingClientRect();
+  if (name && (name.left < 0 || name.right > innerWidth || name.bottom > innerHeight)) found.push('the name runs off the screen');
+  if (name && name.left < back.right && name.top < back.bottom) found.push('the name is on top of the back button');
+  return found;
+}"""
+
+
+async def pages(a):
+    """pages: each theme's page as people see it."""
+    async with lib.browser(a.engine) as (page, problems):
+        for theme in a.themes:
+            for w, h in lib.sizes(a.sizes):
+                await page.set_viewport_size(dict(width=w, height=h))
+                await page.goto(lib.SITE + 'empty.html')
+                await page.evaluate("(language) => localStorage.setItem('lettersphere:settings', JSON.stringify({ language }))", a.lang)
+                await page.goto(f'{lib.SITE}gallery/#/{theme}')
+                await page.wait_for_timeout(1300)
+                shots = []
+
+                async def shot(name, whole=False):
+                    """One picture, and what's wrong with what it shows."""
+                    file = a.out / f'{theme}-{w}x{h}-{name}.png'
+                    await page.screenshot(path=file, full_page=whole)
+                    shots.append(file)
+                    report(f'{theme} {w}x{h} {name}', problems + await page.evaluate(LOOK))
+                    problems.clear()
+
+                await shot('scene')
+                await page.mouse.click(w / 2, h * 0.4)
+                await page.wait_for_timeout(1500)
+                await shot('win')
+                ids = await page.evaluate("[...document.querySelectorAll('[data-item]')].map((e) => e.dataset.item)")
+                await page.evaluate("document.querySelector('[data-item]').click()")
+                await page.wait_for_timeout(900)
+                for thing in ids:
+                    await shot(thing)
+                    await page.click('.g-look [data-step="1"]')
+                    await page.wait_for_timeout(600)
+                print(lib.sheet(shots, a.out / f'{theme}-{w}x{h}.png', 8 if w < h else 5, 0.5), f'({len(ids)} things)')
+
+
+async def compare(a):
+    """compare: the scene held still in the game, and then drawn by the Gallery's copy."""
+    async with lib.browser() as (page, problems):
+        for theme in a.themes:
+            for w, h in lib.sizes(a.sizes):
+                await page.set_viewport_size(dict(width=w, height=h))
+                await lib.open_game(page, lib.save(theme, settings={'reduceMotion': True}), 'play')
+                await page.evaluate("document.getElementById('app').style.visibility = 'hidden'")
+                await page.wait_for_timeout(200)
+                game = await page.screenshot()
+                await page.evaluate(
+                    """async (theme) => {
+                        const behind = getComputedStyle(document.body).backgroundColor;
+                        document.head.querySelectorAll('link[rel=stylesheet], style').forEach((e) => e.remove());
+                        document.documentElement.className = 'reduce-motion';
+                        document.documentElement.style.cssText = '';
+                        document.body.className = '';
+                        document.body.style.cssText = `margin:0;background:${behind}`;
+                        const link = document.createElement('link');
+                        link.rel = 'stylesheet'; link.href = `/gallery/themes/${theme}.css`;
+                        await new Promise((done) => { link.onload = done; document.head.append(link); });
+                        const { background } = await import(`/gallery/themes/${theme}.js`);
+                        document.body.innerHTML = background(innerWidth, innerHeight);
+                    }""",
+                    theme,
+                )
+                await page.wait_for_timeout(600)
+                copy = await page.screenshot()
+                one, two = (np.asarray(Image.open(io.BytesIO(p)).convert('RGB')).astype(int) for p in (game, copy))
+                far = np.abs(one - two).max(axis=2)
+                share = 100 * (far > 8).mean()
+                print(f'{theme} {w}x{h}: {share:.3f}% of it differs')
+                if share > 0.1:
+                    (a.out / f'{theme}-{w}x{h}-game.png').write_bytes(game)
+                    (a.out / f'{theme}-{w}x{h}-gallery.png').write_bytes(copy)
+                    Image.fromarray(np.clip(far * 4, 0, 255).astype('uint8')).save(a.out / f'{theme}-{w}x{h}-differences.png')
+                    print(f'  pictures in {a.out}')
+                problems.clear()  # (the game's own, about the page that went from under it)
+
+
+async def example(a):
+    """example: the page in the comment at the top of the theme's file, run just as it's written,
+    with only the theme's two files beside it.
+    """
+    async with lib.browser(size=(900, 860), root=THEMES) as (page, problems):
+        for theme in a.themes:
+            text = (THEMES / f'{theme}.js').read_text()
+            html = '\n'.join(line[2:] for line in re.search(r'^//   <link[\s\S]*?^//   </script>', text, re.M)[0].split('\n'))
+            await page.route(lib.SITE + 'empty.html', lambda route: route.fulfill(body=f'<!doctype html><body>{html}</body>', content_type='text/html'))
+            await page.goto(lib.SITE + 'empty.html')
+            await page.wait_for_timeout(700)
+            await page.click('#scene')
+            await page.wait_for_timeout(1200)
+            drawn = await page.evaluate(
+                "(theme) => [`.${theme}-scene`, `.${theme}-win`, '#thing *'].map((s) => document.querySelectorAll(s).length)", theme
+            )
+            await page.screenshot(path=a.out / f'{theme}-example.png')
+            print(f'{theme}: {"works" if all(drawn) and not problems else "DOES NOT WORK"} (scene {drawn[0]}, win {drawn[1]}, pieces in the thing {drawn[2]})')
+            report(theme, problems)
+
+
+async def behaves(a):
+    """behaves: what's loaded and when, moving between the pages, taps, keys and swipes, a file that
+    won't come, a window that changes size, and less motion.
+    """
+    theme = a.themes[0]
+    home = lib.SITE + 'gallery/'
+    failed = 0
+    async with lib.browser(a.engine) as (page, problems):
+        asked = []
+        page.on('request', lambda r: asked.append(r.url[len(lib.SITE):].split('?')[0]))
+
+        def check(what, right, seen=''):
+            """Print whether something is as it should be (and what was there, if not)."""
+            nonlocal failed
+            failed += not right
+            print(f'✓ {what}' if right else f'✗ {what}: {seen}')
+
+        async def at():
+            """The address, and the thing that's open big."""
+            await page.wait_for_timeout(800)
+            return await page.evaluate("location.hash + (document.querySelector('.g-look') ? ' big' : '')")
+
+        async def art():
+            """The theme's own files that were asked for since the last time."""
+            files = [f for f in asked if f.startswith('gallery/themes/') and not f.endswith('.webp')]
+            asked.clear()
+            return files
+
+        async def wins():
+            """How many layers the win that's playing has."""
+            return await page.evaluate("(theme) => document.querySelectorAll(`.${theme}-win`).length", theme)
+
+        await page.goto(home)
+        await page.wait_for_timeout(1000)
+        check('the first page loads no theme\'s art', not (files := await art()), files)
+        await page.click(f'.g-theme[data-id="{theme}"]')
+        check('a theme opens', (where := await at()) == f'#/{theme}', where)
+        check('it loads only its own two files', sorted(files := await art()) == [f'gallery/themes/{theme}.css', f'gallery/themes/{theme}.js'], files)
+        await page.click('.g-back')
+        check('back to the first page', (where := await at()) in ('', '#/'), where)
+        check('the card it was opened from has the focus', await page.evaluate('document.activeElement.dataset.id') == theme)
+        await page.click(f'.g-theme[data-id="{theme}"]')
+        await at()
+        check('opened again, it loads nothing', not (files := await art()), files)
+
+        await page.mouse.click(200, 350)
+        await page.wait_for_timeout(300)
+        first = await wins()
+        await page.mouse.click(200, 350)
+        await page.wait_for_timeout(100)
+        check('a tap plays the win, and a second tap does nothing', first > 0 and await wins() == first, f'{first} layers, then {await wins()}')
+        await page.wait_for_timeout(4200)
+        check('the win clears up after itself', await wins() == 0, await wins())
+        await page.mouse.click(200, 350)
+        await page.wait_for_timeout(300)
+        check('and can be played again', await wins() == first, await wins())
+        await page.wait_for_timeout(4200)
+
+        ids = await page.evaluate("[...document.querySelectorAll('[data-item]')].map((e) => e.dataset.item)")
+        one, two, last = f'#/{theme}/{ids[0]} big', f'#/{theme}/{ids[1]} big', f'#/{theme}/{ids[-1]} big'
+        await page.click(f'[data-item="{ids[0]}"]')
+        check('a thing opens big', (where := await at()) == one, where)
+        await page.keyboard.press('ArrowRight')
+        check('the right arrow key goes to the next one', (where := await at()) == two, where)
+        await page.click('.g-look [data-step="-1"]')
+        await at()
+        await page.click('.g-look [data-step="-1"]')
+        check('the back arrow goes round from the first to the last', (where := await at()) == last, where)
+        await page.mouse.move(300, 400)
+        await page.mouse.down()
+        await page.mouse.move(120, 405, steps=4)
+        await page.mouse.up()
+        check('a swipe to the left goes to the next one', (where := await at()) == one, where)
+        await page.keyboard.press('Escape')
+        check('Escape closes it', (where := await at()) == f'#/{theme}', where)
+        check('its tile has the focus', await page.evaluate('document.activeElement.dataset.item') == ids[0])
+        await page.go_back()
+        check('the browser\'s Back goes straight to the first page', (where := await at()) in ('', '#/'), where)
+        await page.go_forward()
+        check('and Forward to the theme', (where := await at()) == f'#/{theme}', where)
+
+        await page.goto(lib.SITE + 'empty.html')
+        await page.goto(f'{home}#/{theme}/{ids[1]}')
+        check('a thing opens by its address', (where := await at()) == two, where)
+        await page.click('.g-look .g-back')
+        check('and goes up to its theme', (where := await at()) == f'#/{theme}', where)
+        for size in ((883, 412), (1280, 800), (412, 883)):
+            await page.set_viewport_size(dict(width=size[0], height=size[1]))
+            await page.wait_for_timeout(700)
+            seen = await page.evaluate(
+                "(theme) => ['.g-scene', `.${theme}-scene`].map((s) => document.querySelector(s).getBoundingClientRect()).map((r) => [Math.ceil(r.width), Math.ceil(r.height)])", theme
+            )
+            check(f'the scene is drawn again to fill a window of {size[0]}x{size[1]}', seen[1][0] >= seen[0][0] and seen[1][1] >= seen[0][1], seen)
+        await page.evaluate("location.hash = '#/no-such-theme'")
+        check('an address that isn\'t there shows the first page', (where := await at()) in ('', '#/') or await page.locator('.g-theme').count() > 0, where)
+
+        await page.goto(lib.SITE + 'empty.html')
+        await page.route(f'**/gallery/themes/{theme}.js*', lambda route: route.abort())
+        await page.goto(home)
+        await page.wait_for_timeout(700)
+        await page.click(f'.g-theme[data-id="{theme}"]')
+        await at()
+        check('a theme whose files don\'t come says so', bool(await page.evaluate("document.querySelector('.g-problem')?.textContent")))
+        await page.unroute(f'**/gallery/themes/{theme}.js*')
+        await page.click(f'.g-theme[data-id="{theme}"]')
+        check('and opens when they do', (where := await at()) == f'#/{theme}', where)
+
+        for how in ('the game\'s switch', 'the device'):
+            await page.goto(lib.SITE + 'empty.html')
+            await page.evaluate("(on) => localStorage.setItem('lettersphere:settings', JSON.stringify({ reduceMotion: on }))", how != 'the device')
+            await page.emulate_media(reduced_motion='reduce' if how == 'the device' else 'no-preference')
+            await page.goto(f'{home}#/{theme}')
+            await page.wait_for_timeout(1000)
+            await page.mouse.click(200, 350)
+            await page.wait_for_timeout(300)
+            moving = await page.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length")
+            check(f'nothing moves when {how} asks for less motion', not moving and not await wins(), f'{moving} animations, {await wins()} win layers')
+        problems = [p for p in problems if f'{theme}.js' not in p]  # (the one that was stopped on purpose)
+        check('no errors', not problems, problems)
+    print(f'{failed} wrong' if failed else 'All as it should be')
+
+
+async def main(a):
+    """Do what was asked for, with the themes it was asked for."""
+    a.out = lib.folder(a.out)
+    a.themes = sorted(f.stem for f in THEMES.glob('*.js')) if a.themes == 'all' else a.themes.split(',')
+    if a.what == 'things':
+        await tiles(a)
+    elif a.what == 'big':
+        await tiles(a, a.ids, 620)
+    else:
+        await dict(pages=pages, compare=compare, example=example, behaves=behaves)[a.what](a)
+
+
+options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+options.add_argument('what', choices=['things', 'big', 'pages', 'compare', 'example', 'behaves'])
+options.add_argument('themes', help='one or more ids, with commas between, or all')
+options.add_argument('ids', nargs='*', help='big: which things')
+options.add_argument('--sizes', help='windows, in CSS pixels (pages: 412x883; compare: 412x883,1280x800,256x560)')
+options.add_argument('--lang', default='en-US', help='en-US or es')
+options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')
+options.add_argument('--out', default=lib.OUT, help='the folder for the pictures')
+asked = options.parse_args()
+asked.sizes = asked.sizes or ('412x883,1280x800,256x560' if asked.what == 'compare' else '412x883')
+asyncio.run(main(asked))

@@ -123,6 +123,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 /* its light on the water: one set of dashes comes up as the other goes down */

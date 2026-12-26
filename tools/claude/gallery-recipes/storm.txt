@@ -1,0 +1,340 @@
+@@about
+A thunderstorm crossing the plains: banks of cloud rolling over, lightning, rain, a wind pump spinning, wheat bending in the wind and a farmhouse with its lights on. It's all SVG, moved by CSS.
+@@one windPump
+@@call windPump(240)
+@@win The storm breaks: bolt after bolt comes down out of the cloud, right across the plain, and the sky lights up with each.
+@@things
+/** The wind pump, `size` px tall, its fan spinning. */
+export function windPump(size) {
+  const M = size * 1.95;
+  const [x, foot, top] = [size * 0.6, size * 0.97, size * 0.22];
+  const fan = M * 0.19;
+  return box(
+    size,
+    size,
+    screen(pumpTower(x, foot, top, M)) +
+      sprite('storm-spin', x - fan / 2, top - fan / 2, fan, fan, '-52 -52 104 104', PUMP_FAN, { '--d': '2.6s' })
+  );
+}
+
+/** A bolt of lightning, `size` px tall, flashing. Another `seed` makes another one. */
+export const lightningBolt = (size, seed = 4) =>
+  box(
+    size,
+    size,
+    STORM_PAINT + strike(seeded(seed), size * 0.5, size * 0.1, size * 0.93, size, 'storm-flicker', { '--delay': '-.2s' })
+  );
+
+/** The storm over the plain, filling a box of `w` x `h` px: cloud, lightning, rain and the farmhouse. */
+export function stormyPlain(w, h) {
+  const r = seeded(3);
+  const M = Math.min(w, h * 1.15);
+  const [hy, base] = [h * 0.82, h * 0.44];
+  const plain =
+    land([[0, hy], [w * 0.4, hy - M * 0.025], [w, hy + M * 0.006]], w, h, '#4e5648') +
+    land([[0, hy + M * 0.045], [w * 0.5, hy + M * 0.025], [w, hy + M * 0.05]], w, h, '#6d673f') +
+    put(FARMHOUSE, w * 0.36, hy + M * 0.04, (M * 0.2) / 48);
+  return box(
+    w,
+    h,
+    STORM_PAINT +
+      el('storm-glow', {
+        background: 'linear-gradient(#262c38, #333b49 36%, #4d5a68 46%, #8d9a96 72%, #d8cb9a 80%, #e9d69a 82%)',
+      }) +
+      strike(r, w * 0.7, base - M * 0.04, hy, M, 'storm-flicker', { '--delay': '-.4s' }) +
+      strike(r, w * 0.16, base - M * 0.04, hy, M, 'storm-flicker', { '--delay': '-3s' }) +
+      cloudLayers(r, w, M, [
+        [h * 0.04, 0.24, 'storm-c3'],
+        [base * 0.5, 0.2, 'storm-c2'],
+        [base * 0.86, 0.17, 'storm-c1'],
+      ]) +
+      screen(plain) +
+      slantedRain(r, w, h, M * 0.1),
+    'storm-cut'
+  );
+}
+
+/** The farmhouse, `size` px across, its lights on. */
+export const farmhouse = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      `<path d="M${fx(size * 0.01)} ${fx(size * 0.79)}Q${fx(size * 0.5)} ${fx(size * 0.72)} ${fx(size * 0.99)} ${fx(size * 0.79)}Q${fx(size * 0.5)} ${fx(size * 0.87)} ${fx(size * 0.01)} ${fx(size * 0.79)}Z" style="fill:#6d673f"/>` +
+        put(FARMHOUSE, size * 0.5, size * 0.775, (size * 0.86) / 48)
+    )
+  );
+
+/** A field of wheat bending in the wind, filling a box of `w` x `h` px. */
+export function wheatField(w, h) {
+  const r = seeded(8);
+  const M = Math.min(w, h) * 2.2;
+  let rows = '';
+  const first = h * 0.36 + M * 0.12; // where the farthest row stands
+  const n = Math.round((h * 1.08 - first) / (M * 0.065)) + 1;
+  for (let j = 0; j < n; j++) {
+    const y = first + ((h * 1.08 - first) * j) / (n - 1);
+    const [y0, tall] = [y - M * 0.24, M * 0.245];
+    rows += sprite(
+      'storm-wheat',
+      -M * 0.06,
+      y0,
+      w + M * 0.12,
+      tall,
+      `${fx(-M * 0.06)} ${fx(y0)} ${fx(w + M * 0.12)} ${fx(tall)}`,
+      wheatRow(r, w, y, M, mix('#7d7040', '#c4a54e', j / (n - 1))),
+      { '--d': `${fx(1.7 + (j % 3) * 0.25)}s`, '--delay': `${fx(-j * 0.45)}s` }
+    );
+  }
+  return box(
+    w,
+    h,
+    el('storm-glow', { background: 'linear-gradient(#5a6674, #8d9a96 22%, #dccf9b 36%, #6d673f 36%, #8a7a3e)' }) + rows,
+    'storm-cut'
+  );
+}
+
+/** An ear of wheat, `size` px tall, nodding. */
+export function wheatEar(size) {
+  let grains = '';
+  let beards = '';
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const [x, y] = [-9 * t * t, -44 - 40 * t];
+    for (const side of [-1, 1]) {
+      const a = side * (26 - 8 * t) - 16 * t;
+      const [tx, ty] = go(x, y, a, 15);
+      const [bx, by] = go(tx, ty, a * 0.7, 20 - 3 * t);
+      beards += `M${fx(tx)} ${fx(ty)}L${fx(bx)} ${fx(by)}`;
+      grains += `<path d="M0 0C5.4 -3 5.4 -11 0 -15.6C-5.4 -11 -5.4 -3 0 0Z" transform="translate(${fx(x + side * 1.6)} ${fx(y)}) rotate(${fx(a)})" style="fill:${side < 0 ? '#e9cd80' : '#cfa64e'};stroke:#a47e33;stroke-width:.5"/>`;
+    }
+  }
+  return box(
+    size,
+    size,
+    sprite(
+      'storm-nod',
+      0,
+      0,
+      size,
+      size,
+      '-58 -114 116 116',
+      `<path d="M0 0Q3 -26 0 -46" style="fill:none;stroke:#b8994a;stroke-width:2.4;stroke-linecap:round"/>` +
+        `<path d="M1.6 -16C10 -22 22 -20 33 -10C22 -14 12 -14 1.6 -12Z" style="fill:#b8994a"/>` +
+        `<path d="${beards}" style="fill:none;stroke:#e9d59a;stroke-width:.8;stroke-linecap:round"/>${grains}`
+    )
+  );
+}
+
+/** Poles with a wire along them, running off over the plain, filling a box of `w` x `h` px. */
+export function poles(w, h) {
+  const m = Math.min(w, h);
+  const hy = h * 0.8;
+  const line = [
+    [0.93, 0, 0.17],
+    [0.74, 0.012, 0.26],
+    [0.47, 0.035, 0.42],
+    [0.1, 0.08, 0.68],
+  ].map(([x, y, s]) => [w * x, hy + m * y, Math.min(m * s * 1.1, h * 0.7)]);
+  return box(
+    w,
+    h,
+    el('storm-glow', { background: 'linear-gradient(#39424f, #5f6d78 34%, #97a297 62%, #e2d199 80%)' }) +
+      screen(
+        land([[0, hy + m * 0.01], [w * 0.5, hy - m * 0.02], [w, hy]], w, h, '#4e5648') +
+          land([[0, hy + m * 0.07], [w * 0.5, hy + m * 0.03], [w, hy + m * 0.02]], w, h, '#6d673f') +
+          powerLine(line)
+      ),
+    'storm-cut'
+  );
+}
+
+/** Rain driven by the wind, falling across a box of `w` x `h` px. */
+export const rain = (w, h) =>
+  box(
+    w,
+    h,
+    el('storm-glow', { background: 'linear-gradient(#39424f, #566276 60%, #717e8b)' }) +
+      slantedRain(seeded(5), w, h, Math.min(w, h) * 0.13, 0.7),
+    'storm-cut'
+  );
+
+/** Banks of cloud rolling over with lightning inside them, filling a box of `w` x `h` px. */
+export function thunderhead(w, h) {
+  const r = seeded(6);
+  const M = Math.min(w, h) * 1.25;
+  return box(
+    w,
+    h,
+    STORM_PAINT +
+      el('storm-glow', { background: '#2b323f' }) +
+      cloudLayers(r, w, M, [
+        [h * 0.08, 0.24, 'storm-c3'],
+        [h * 0.34, 0.22, 'storm-c1'],
+      ]) +
+      el('storm-within', {
+        left: `${fx(w * 0.58 - M * 0.5)}px`,
+        top: `${fx(h * 0.5 - M * 0.36)}px`,
+        width: `${fx(M)}px`,
+        height: `${fx(M * 0.72)}px`,
+      }) +
+      cloudLayers(r, w, M, [
+        [h * 0.6, 0.21, 'storm-c2'],
+        [h * 0.8, 0.2, 'storm-c1'],
+        [h * 1.02, 0.2, 'storm-c3'],
+      ]),
+    'storm-cut'
+  );
+}
+
+/** A little storm cloud, `size` px across, raining. */
+export function stormCloud(size) {
+  const r = seeded(9);
+  let drops = '';
+  for (let i = 0; i < 9; i++)
+    drops += el('storm-drop', {
+      left: `${fx(size * (0.17 + i * 0.082))}px`,
+      top: `${fx(size * 0.5)}px`,
+      width: `${fx(size * 0.018)}px`,
+      height: `${fx(size * 0.1)}px`,
+      '--fall': `${fx(size * 0.42)}px`,
+      '--delay': `${fx(-((i * 0.618) % 1) * 0.9)}s`,
+    });
+  // the cloud: lumps in two shades, the paler ones on top
+  let puffs = '';
+  for (const [x, y, w, id] of [
+    [0.27, 0.43, 0.2, 'c3'],
+    [0.73, 0.43, 0.2, 'c3'],
+    [0.5, 0.45, 0.27, 'c3'],
+    [0.36, 0.3, 0.19, 'c1'],
+    [0.64, 0.31, 0.2, 'c1'],
+    [0.5, 0.25, 0.21, 'c2'],
+    [0.24, 0.39, 0.17, 'c2'],
+    [0.77, 0.39, 0.17, 'c1'],
+    [0.5, 0.4, 0.25, 'c2'],
+  ])
+    puffs += `<ellipse cx="${fx(size * x)}" cy="${fx(size * y)}" rx="${fx(size * w)}" ry="${fx(size * w * 0.68)}" style="fill:url(#storm-${id})"/>`;
+  return box(
+    size,
+    size,
+    STORM_PAINT +
+      strike(r, size * 0.56, size * 0.5, size * 0.95, size * 0.62, 'storm-flicker', { '--delay': '-.3s' }) +
+      drops +
+      screen(puffs)
+  );
+}
+@@helpers
+/** Banks of cloud drifting, from the back to the front: [how far down (px), the size of its lumps (of M), its paint] each. */
+const cloudLayers = (r, w, M, list) =>
+  list
+    .map(([y, s, id], i) => {
+      const [y0, tall] = [y - M * s * 1.2, M * s * 2.3];
+      return sprite(
+        'storm-float',
+        -M * 0.14,
+        y0,
+        w + M * 0.28,
+        tall,
+        `${fx(-M * 0.14)} ${fx(y0)} ${fx(w + M * 0.28)} ${fx(tall)}`,
+        cloudBank(r, w, M, y, s, id),
+        {
+          '--dx': `${fx(M * 0.11 * (i % 2 ? 1 : -1))}px`,
+          '--dy': '0px',
+          '--d': `${9 + i * 2}s`,
+          '--delay': `${-i * 4}s`,
+        }
+      );
+    })
+    .join('');
+
+/** Rain coming in on the wind over a box of `w` x `h` px: a sheet of it, turned, big enough to cover the corners. */
+function slantedRain(r, w, h, long, strong = 0.4) {
+  const [rw, rh] = [w + h * 0.24, h + w * 0.24];
+  return `<div class="storm-squall" style="left:${fx((w - rw) / 2)}px;top:${fx((h - rh) / 2)}px;width:${fx(rw)}px;height:${fx(rh)}px">${rainSheet(r, rw, rh, long, 1500, `stroke:#dfe9f7;stroke-opacity:${strong};stroke-width:1.4`, 0.42)}</div>`;
+}
+@@css
+/* lightning by itself: one flash that wavers and fades, every few seconds */
+.storm-flicker {
+  opacity: 0.95;
+  will-change: opacity;
+  animation: storm-flicker 5s linear var(--delay) infinite;
+}
+@keyframes storm-flicker {
+  0% {
+    opacity: 0;
+  }
+  1.6% {
+    opacity: 1;
+  }
+  7% {
+    opacity: 0.8;
+  }
+  10% {
+    opacity: 0.96;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  38%,
+  100% {
+    opacity: 0;
+  }
+}
+/* and inside a cloud */
+.storm-within {
+  opacity: 0.6;
+  background: radial-gradient(
+    closest-side,
+    rgba(238, 243, 255, 0.85),
+    rgba(190, 214, 255, 0.4) 40%,
+    transparent
+  );
+  will-change: opacity;
+  animation: storm-flicker 5s linear -0.4s infinite;
+}
+/* the ear of wheat, nodding from its foot */
+.storm-nod {
+  transform-origin: 50% 98%;
+  will-change: transform;
+  animation: storm-nod 2.6s ease-in-out infinite alternate;
+}
+@keyframes storm-nod {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(-9deg);
+  }
+}
+/* drops falling out of the little cloud */
+.storm-drop {
+  border-radius: 1em;
+  background: #a9c8ea;
+  will-change: transform, opacity;
+  animation: storm-drop 0.9s linear var(--delay) infinite;
+}
+@keyframes storm-drop {
+  from {
+    transform: rotate(11deg) translateY(0);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(11deg) translateY(var(--fall));
+    opacity: 0;
+  }
+}
+@@paper linear-gradient(#5b6675, #8d9a96 60%, #cfc597)
+@@items
+{ id: 'wind-pump', name: { en: 'Wind pump', es: 'Molino de viento' }, draw: (s) => windPump(s) },
+{ id: 'cloud', name: { en: 'Storm cloud', es: 'Nube de tormenta' }, draw: (s) => stormCloud(s) },
+{ id: 'plain', name: { en: 'Storm over the plain', es: 'Tormenta en la llanura' }, fills: true, wide: true, draw: (w, h) => stormyPlain(w, h) },
+{ id: 'lightning', name: { en: 'Lightning', es: 'Relámpago' }, draw: (s) => lightningBolt(s) },
+{ id: 'ear', name: { en: 'Ear of wheat', es: 'Espiga de trigo' }, draw: (s) => wheatEar(s) },
+{ id: 'wheat', name: { en: 'Wheat field', es: 'Campo de trigo' }, fills: true, wide: true, draw: (w, h) => wheatField(w, h) },
+{ id: 'farmhouse', name: { en: 'Farmhouse', es: 'Casa de campo' }, draw: (s) => farmhouse(s) },
+{ id: 'rain', name: { en: 'Rain', es: 'Lluvia' }, fills: true, draw: (w, h) => rain(w, h) },
+{ id: 'poles', name: { en: 'Power lines', es: 'Postes de luz' }, fills: true, wide: true, draw: (w, h) => poles(w, h) },
+{ id: 'thunderhead', name: { en: 'Rolling clouds', es: 'Nubes en movimiento' }, fills: true, draw: (w, h) => thunderhead(w, h) },

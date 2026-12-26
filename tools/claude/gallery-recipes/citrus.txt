@@ -1,0 +1,186 @@
+@@about
+Inside a glass of something cold and fizzy: slices of orange, lemon, lime, grapefruit and blood orange turning slowly, mint leaves, and bubbles streaming up to the surface. It's all SVG and CSS.
+@@one slice
+@@call slice(160, 'lime')
+@@win The slices burst with juice and the drink fizzes over.
+@@things
+/** A slice of fruit, `size` px across, turning slowly. kind: 'orange', 'lemon', 'lime', 'grapefruit' or 'blood' (a blood orange). Another `seed` cuts another one. */
+export const slice = (size, kind = 'orange', seed = 74) =>
+  box(
+    size,
+    size,
+    el(
+      'citrus-turn',
+      { left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px` },
+      citrusSlice(seeded(seed), kind)
+    )
+  );
+
+/** Half a slice, `size` px across, rocking. The same kinds as slice(). */
+export const halfSlice = (size, kind = 'lemon', seed = 5) =>
+  box(
+    size,
+    size,
+    el(
+      'citrus-sway',
+      { left: '0', top: `${fx(size * 0.22)}px`, width: `${fx(size)}px`, height: `${fx(size)}px` },
+      `<div class="citrus-half">${citrusSlice(seeded(seed), kind)}</div>`
+    )
+  );
+
+/** A mint leaf, `size` px long, on its slant. */
+export const mintLeaf = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'citrus-sway',
+      { left: `${fx(size * 0.25)}px`, top: '0', width: `${fx(size * 0.5)}px`, height: `${fx(size)}px`, '--lean': '34deg' },
+      MINT
+    )
+  );
+
+/** Bubbles streaming up, wobbling as they go, in a box of `w` x `h` px. */
+export function bubbles(w, h) {
+  const r = seeded(9);
+  const list = [];
+  for (let i = Math.round(20 + (10 * Math.max(w, h)) / Math.min(w, h)); i > 0; i--) {
+    const s = between(r, 3, 9);
+    const d = between(r, 5, 10) * (1 - s * 0.04); // (big bubbles rise faster)
+    list.push({
+      s,
+      x: ((i * 0.618034) % 1) * 92 + 3,
+      d,
+      delay: -r() * d,
+      rs: r(),
+      sx: between(r, 1.5, 4),
+      sd: between(r, 1.1, 2.3),
+      sdelay: -r() * 2,
+    });
+  }
+  return box(
+    w,
+    h,
+    bubbleGroups(list, 2, 'citrus-bubble', (b) => ({ '--d': `${fx(b.d)}s`, '--delay': `${fx(b.delay)}s` })),
+    'citrus-cut'
+  );
+}
+
+/** One big bubble, `size` px across, wobbling. */
+export const bubble = (size) =>
+  box(
+    size,
+    size,
+    el('citrus-blob', { left: `${fx(size * 0.12)}px`, top: `${fx(size * 0.12)}px`, width: `${fx(size * 0.76)}px`, height: `${fx(size * 0.76)}px` })
+  );
+
+/** The rocking surface of the drink, with bubbles gathered under it, filling a box of `w` x `h` px. */
+export function surface(w, h) {
+  const sh = Math.min(h * 0.4, w * 0.3);
+  const top = h * 0.4 - sh * 0.6;
+  return box(
+    w,
+    h,
+    el('citrus-air', { inset: '0' }) +
+      `<div class="citrus-drink" style="left:0;right:0;top:${fx(top)}px;bottom:0">${drinkSurface(seeded(3), w, sh)}</div>`,
+    'citrus-cut'
+  );
+}
+
+/** A glint of light, `size` px across, twinkling. */
+export const glint = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'citrus-shine',
+      { left: `${fx(size * 0.05)}px`, top: `${fx(size * 0.05)}px`, width: `${fx(size * 0.9)}px`, height: `${fx(size * 0.9)}px` },
+      GLINT
+    )
+  );
+@@css
+/* a slice turning */
+.citrus-turn {
+  will-change: transform;
+  animation: citrus-turn 70s linear infinite;
+}
+.citrus-turn > svg,
+.citrus-sway > svg,
+.citrus-shine > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes citrus-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* half a slice, or a leaf, rocking in the drink */
+.citrus-sway {
+  --lean: -14deg;
+  will-change: transform;
+  animation: citrus-sway 5s ease-in-out infinite alternate;
+}
+@keyframes citrus-sway {
+  from {
+    transform: rotate(calc(var(--lean) - 7deg)) translateY(2%);
+  }
+  to {
+    transform: rotate(calc(var(--lean) + 7deg)) translateY(-2%);
+  }
+}
+/* one big bubble */
+.citrus-blob {
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 0 9%, rgba(255, 255, 255, 0.4) 26%, rgba(255, 236, 150, 0.25) 68%, rgba(232, 180, 50, 0.45));
+  box-shadow:
+    inset 0 0 0 2px rgba(214, 160, 40, 0.4),
+    0 0 0 2px rgba(255, 255, 255, 0.7);
+  will-change: transform;
+  animation: citrus-blob 2.6s ease-in-out infinite alternate;
+}
+@keyframes citrus-blob {
+  from {
+    transform: translateY(3%) scale(1.03, 0.97);
+  }
+  to {
+    transform: translateY(-3%) scale(0.97, 1.03);
+  }
+}
+/* the air over the drink, and the drink */
+.citrus-air {
+  background: #fffef6;
+}
+.citrus-drink {
+  position: absolute;
+  background: linear-gradient(#fff6cc, #f9f1a6 60%, #eef2ac);
+}
+/* a glint, coming and going */
+.citrus-shine {
+  will-change: transform, opacity;
+  animation: citrus-shine 1.8s ease-in-out infinite alternate;
+}
+@keyframes citrus-shine {
+  from {
+    transform: rotate(-10deg) scale(0.55);
+    opacity: 0.45;
+  }
+  to {
+    transform: rotate(10deg) scale(1);
+    opacity: 1;
+  }
+}
+@@paper linear-gradient(#fff7d2, #fbf0ae 55%, #eaeea0)
+@@items
+{ id: 'orange', name: { en: 'Orange slice', es: 'Rodaja de naranja' }, draw: (s) => slice(s, 'orange') },
+{ id: 'lime', name: { en: 'Lime slice', es: 'Rodaja de lima' }, draw: (s) => slice(s, 'lime') },
+{ id: 'surface', name: { en: 'Top of the drink', es: 'Superficie de la bebida' }, fills: true, wide: true, draw: (w, h) => surface(w, h) },
+{ id: 'lemon', name: { en: 'Lemon slice', es: 'Rodaja de limón' }, draw: (s) => slice(s, 'lemon') },
+{ id: 'mint', name: { en: 'Mint leaf', es: 'Hoja de menta' }, draw: (s) => mintLeaf(s) },
+{ id: 'grapefruit', name: { en: 'Grapefruit slice', es: 'Rodaja de pomelo' }, draw: (s) => slice(s, 'grapefruit') },
+{ id: 'bubbles', name: { en: 'Bubbles', es: 'Burbujas' }, fills: true, draw: (w, h) => bubbles(w, h) },
+{ id: 'blood-orange', name: { en: 'Blood orange slice', es: 'Rodaja de naranja sanguina' }, draw: (s) => slice(s, 'blood') },
+{ id: 'half', name: { en: 'Half slice', es: 'Media rodaja' }, draw: (s) => halfSlice(s) },
+{ id: 'bubble', name: { en: 'Bubble', es: 'Burbuja' }, draw: (s) => bubble(s) },
+{ id: 'glint', name: { en: 'Glint', es: 'Destello' }, draw: (s) => glint(s) },

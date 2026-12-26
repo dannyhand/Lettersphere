@@ -1,0 +1,211 @@
+@@about
+A fair on a summer afternoon: a big wheel turning with its cars hanging level, a roundabout whose horses rise and fall, a helter-skelter, striped tents, pennants, bunting and bulbs. It's all SVG, moved by CSS.
+@@one bigWheelOnLegs
+@@call bigWheelOnLegs(320)
+@@win Confetti bursts up from both sides and streamers fly, while the wheel and the horses race.
+@@things
+/** The big wheel, `size` px tall, turning, with its cars hanging level. */
+export function bigWheelOnLegs(size) {
+  const R = size * 0.41;
+  const [x, y] = [size / 2, size * 0.43];
+  return box(
+    size,
+    size,
+    bigWheel(x, y, R, 40) + screen(wheelLegs(x, y, R, size * 0.955)) + bulbs(hubBulbs(x, y, R))
+  );
+}
+
+/** The roundabout, `size` px across, its horses rising and falling. */
+export function carousel(size) {
+  const [x, y, cw] = [size / 2, size * 0.93, size * 0.9];
+  return box(size, size, roundabout(x, y, cw) + bulbs(roofBulbs(x, y, cw)));
+}
+
+/** A roundabout horse on its pole, `size` px across, rising and falling. color: its saddle cloth. */
+export const carouselHorse = (size, color = FAIR[1]) =>
+  box(
+    size,
+    size,
+    el('fairground-pole', {
+      left: `${fx(size * 0.485)}px`,
+      top: '0',
+      width: `${fx(size * 0.03)}px`,
+      height: `${fx(size)}px`,
+    }) +
+      sprite('fairground-canter', size * 0.03, size * 0.145, size * 0.94, size * 0.705, '0 0 40 30', horse(color))
+  );
+
+/** The helter-skelter, `size` px tall. */
+export const slideTower = (size) =>
+  box(
+    size,
+    size,
+    screen(put(helterSkelter(size * 0.27, size * 0.79), size * 0.54, size * 0.97, 1)) +
+      pennant(size * 0.54, size * 0.97 - size * 0.79 * 1.17, size * 0.12, FAIR[1], 1.2)
+  );
+
+/** A striped show tent with its pennant flying, `size` px across. */
+export const showTent = (size, color = FAIR[0]) =>
+  box(
+    size,
+    size,
+    screen(put(tent(size * 0.96, size * 0.88, color), size / 2, size * 0.96, 1)) +
+      pennant(size / 2, size * 0.96 - size * 0.88 * 1.02, size * 0.13, color, 1.2)
+  );
+
+/** One of the big wheel's cars, `size` px tall, rocking. */
+export const wheelCabin = (size, color = FAIR[2]) =>
+  box(
+    size,
+    size,
+    el(
+      'fairground-rock',
+      { left: `${fx(size * 0.116)}px`, top: '0', width: `${fx(size * 0.768)}px`, height: `${fx(size * 0.96)}px` },
+      wheelCar(color)
+    )
+  );
+
+/** A pennant on its pole, `size` px tall, flying. */
+export const flyingPennant = (size, color = FAIR[0]) =>
+  box(
+    size,
+    size,
+    screen(
+      `<path d="M${fx(size * 0.14)} ${fx(size * 0.04)}V${fx(size * 0.98)}" style="stroke:#b9a48c;stroke-width:${fx(size * 0.026)};stroke-linecap:round"/><circle cx="${fx(size * 0.14)}" cy="${fx(size * 0.05)}" r="${fx(size * 0.03)}" style="fill:${FAIR[3]}"/>`
+    ) + pennant(size * 0.15, size * 0.12, size * 0.8, color, 1.3)
+  );
+
+/** Strings of bunting looped across a box of `w` x `h` px. */
+export function strungBunting(w, h) {
+  const s = Math.min(w * 0.05, h * 0.09); // half a flag's width
+  const rows = Math.max(1, Math.round(h / (w * 0.75)));
+  let art = '';
+  for (let i = 0; i < rows; i++) {
+    const y = (h * (i + 0.5)) / rows - Math.min(w * 0.12, h * 0.2);
+    const [from, to] = i % 2 ? [0.12, -0.05] : [-0.05, 0.12];
+    art += bunting(-s, y + from * w * 0.4, w + s, y + to * w * 0.4, Math.min(w * 0.11, h * 0.2), Math.round(w / (s * 3.1)), s);
+  }
+  return box(w, h, screen(art), 'fairground-cut');
+}
+
+/** A picket fence on the grass, filling a box of `w` x `h` px. */
+export function fence(w, h) {
+  const M = Math.min(w * 2.4, h * 7); // (what its pickets' size is a part of)
+  const foot = h / 2 + M * 0.035;
+  return box(
+    w,
+    h,
+    screen(
+      `<rect y="${fx(foot - M * 0.008)}" width="${fx(w)}" height="${fx(h - foot + M * 0.008)}" style="fill:#bfe0a4"/>` +
+        picketFence(w, foot, M)
+    ),
+    'fairground-cut'
+  );
+}
+
+/** Confetti fluttering down through a box of `w` x `h` px. */
+export function confetti(w, h) {
+  const r = seeded(8);
+  const paper = [...FAIR, '#7fc8f0'];
+  const n = Math.round(16 + (9 * Math.max(w, h)) / Math.min(w, h));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const size = between(r, 3.4, 6.4);
+    const d = between(r, 4, 7);
+    const from = r() * 360;
+    out += el('fairground-flutter', {
+      left: `${fx(((i * 0.618034) % 1) * 95)}cqw`,
+      width: `${fx(size)}cqmin`,
+      height: `${fx(size * (i % 3 ? 0.62 : 1))}cqmin`,
+      background: paper[i % paper.length],
+      'border-radius': i % 3 ? '0' : '50%',
+      '--dx': `${fx(between(r, -12, 12))}cqmin`,
+      '--r0': deg(from),
+      '--r1': deg(from + 500),
+      '--d': `${fx(d)}s`,
+      '--delay': `${fx(-((i + r()) / n) * d)}s`,
+    });
+  }
+  return box(w, h, out, 'fairground-cut');
+}
+
+/** A paper streamer, `size` px long, rippling. */
+export const streamer = (size, color = FAIR[4]) =>
+  box(
+    size,
+    size,
+    el(
+      'fairground-ripple',
+      { left: `${fx(size * 0.03)}px`, top: `${fx(size * 0.36)}px`, width: `${fx(size * 0.94)}px`, height: `${fx(size * 0.28)}px` },
+      `<svg viewBox="-2 -2 104 24" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><path d="M0 10C10 0 18 0 28 10S46 20 56 10S74 0 84 10S96 16 100 10" style="fill:none;stroke:${color};stroke-width:4.4;stroke-linecap:round"/></svg>`
+    )
+  );
+@@css
+/* a horse going up and down its pole */
+.fairground-canter {
+  will-change: transform;
+  animation: fairground-canter 1.5s ease-in-out infinite alternate;
+}
+@keyframes fairground-canter {
+  from {
+    transform: translateY(9%) rotate(3deg);
+  }
+  to {
+    transform: translateY(-9%) rotate(-4deg);
+  }
+}
+/* a car rocking under the rim */
+.fairground-rock {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: fairground-rock 2.4s ease-in-out infinite alternate;
+}
+@keyframes fairground-rock {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* a scrap of paper turning over as it falls */
+.fairground-flutter {
+  top: 0;
+  will-change: transform;
+  animation: fairground-flutter var(--d) linear var(--delay) infinite;
+}
+@keyframes fairground-flutter {
+  from {
+    transform: translate(0, -10cqmin) rotate(var(--r0));
+  }
+  to {
+    transform: translate(var(--dx), calc(100cqh + 4cqmin)) rotate(var(--r1));
+  }
+}
+/* a streamer rippling */
+.fairground-ripple {
+  will-change: transform;
+  animation: fairground-ripple 1.3s ease-in-out infinite alternate;
+}
+@keyframes fairground-ripple {
+  from {
+    transform: rotate(-9deg) scaleY(0.65);
+  }
+  to {
+    transform: rotate(-3deg) scaleY(1.2);
+  }
+}
+@@paper linear-gradient(#dcf0f6, #eef6ee 55%, #fff5e4)
+@@items
+{ id: 'wheel', name: { en: 'Ferris wheel', es: 'Noria' }, draw: (s) => bigWheelOnLegs(s) },
+{ id: 'carousel', name: { en: 'Carousel', es: 'Carrusel' }, draw: (s) => carousel(s) },
+{ id: 'horse', name: { en: 'Carousel horse', es: 'Caballito' }, draw: (s) => carouselHorse(s) },
+{ id: 'red-tent', name: { en: 'Red tent', es: 'Carpa roja' }, draw: (s) => showTent(s) },
+{ id: 'bunting', name: { en: 'Bunting', es: 'Banderines' }, fills: true, wide: true, draw: (w, h) => strungBunting(w, h) },
+{ id: 'tower', name: { en: 'Slide tower', es: 'Torre con tobogán' }, draw: (s) => slideTower(s) },
+{ id: 'cabin', name: { en: 'Ferris wheel car', es: 'Cabina de la noria' }, draw: (s) => wheelCabin(s) },
+{ id: 'teal-tent', name: { en: 'Teal tent', es: 'Carpa turquesa' }, draw: (s) => showTent(s, FAIR[1]) },
+{ id: 'confetti', name: { en: 'Confetti', es: 'Confeti' }, fills: true, draw: (w, h) => confetti(w, h) },
+{ id: 'fence', name: { en: 'Picket fence', es: 'Valla de madera' }, fills: true, wide: true, draw: (w, h) => fence(w, h) },
+{ id: 'pennant', name: { en: 'Pennant', es: 'Banderín' }, draw: (s) => flyingPennant(s) },
+{ id: 'streamer', name: { en: 'Streamer', es: 'Serpentina' }, draw: (s) => streamer(s) },

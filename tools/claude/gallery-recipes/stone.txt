@@ -1,0 +1,188 @@
+@@about
+A ruin of stone blocks round a sunken court with a pool in it, a gate full of golden light, carvings that glow in turn, and small islands of stone hanging in the air. It's all SVG, moved by CSS.
+@@one floatingTree
+@@call floatingTree(200)
+@@win Light runs through the ruin from the bottom up, block by block, and pours out of the gate.
+@@things
+/** A little island in the air with a tree on it, `size` px across, rising and sinking. */
+export const floatingTree = (size) => hanging(size, 'tree', '-44 -39.5 88 88');
+
+/** A stair hanging in the air, `size` px across, rising and sinking. */
+export const floatingStair = (size) => hanging(size, 'stair', '-32 -49 104 104');
+
+/** The gate, `size` px tall, its golden light swelling. */
+export function gate(size) {
+  const [gw, gh, gd] = [size * 0.31, size * 0.8, size * 0.1];
+  const [x, y] = [size * 0.5 - gd / 2, size * 0.94];
+  return box(
+    size,
+    size,
+    STONE_PAINT +
+      screen(stoneGate(x, y, gw, gh, gd)) +
+      el('stone-pulse stone-gatelight', {
+        left: `${fx(x - size * 0.45)}px`,
+        top: `${fx(y - gh * 0.85)}px`,
+        width: `${fx(size * 0.9)}px`,
+        height: `${fx(gh)}px`,
+        '--o': 0.95,
+        '--rs': 0.6,
+        '--d': '5s',
+      })
+  );
+}
+
+/** A block of stone, `size` px across. moss: green on top. */
+export const stoneBlock = (size, moss = false) =>
+  box(size, size, screen(block(seeded(3), [size * 0.45, size * 0.26, size * 0.39], size / 2, size * 0.31, 1, ROCK[2], { moss })));
+
+/** A block with a carving in it that glows and dims, `size` px across. which: 0 an arrow, 1 a spiral, 2 a grid, 3 a triangle, 4 waves. */
+export function carvedBlock(size, which = 0) {
+  const dims = [size * 0.45, size * 0.26, size * 0.39];
+  const glows = [];
+  const art = block(seeded(3), dims, size / 2, size * 0.31, 1, ROCK[which % 4], { carving: which, glows });
+  const [x, y, light] = glows[0];
+  return box(
+    size,
+    size,
+    screen(art) +
+      sprite('stone-pulse', x, y, dims[0], dims[1] + dims[2], `${fx(x)} ${fx(y)} ${fx(dims[0])} ${fx(dims[1] + dims[2])}`, light, {
+        '--o': 1,
+        '--rs': 0.5,
+        '--d': '4s',
+      })
+  );
+}
+
+/** The pool in its floor of stone, filling a box of `w` x `h` px, light playing on the water. */
+export function pool(w, h) {
+  const r = seeded(6);
+  const u = Math.min(w, h) * 0.17;
+  const v = u * 0.577;
+  let floor = '';
+  const glints = ['', ''];
+  tiles(w, h, u, (x, y) => {
+    const wet = Math.abs(x - w / 2) / (w * 0.4) + Math.abs(y - h / 2) / Math.min(h * 0.44, w * 0.55) < 1;
+    const roll = r();
+    floor += poly(rhombus(x, y, u, v), `fill:${wet ? pick(r, POOL) : roll < 0.2 ? '#8fa065' : pick(r, ROCK)}`);
+    if (wet)
+      for (const k of [0, 1])
+        glints[k] += `M${fx(x + u * between(r, -0.45, 0))} ${fx(y + v * between(r, -0.35, 0.35))}h${fx(u * between(r, 0.25, 0.5))}`;
+  });
+  return box(
+    w,
+    h,
+    screen(floor) +
+      glints
+        .map((d, k) =>
+          el(
+            'stone-shimmer',
+            { inset: '0', '--delay': `${-k * 1.7}s` },
+            screen(`<path d="${d}" style="stroke:#e6f2ff;stroke-width:${fx(Math.max(1.5, u * 0.05))};stroke-linecap:round"/>`)
+          )
+        )
+        .join(''),
+    'stone-cut'
+  );
+}
+
+/** A stone floor with light running over it in waves, filling a box of `w` x `h` px. */
+export function litFloor(w, h) {
+  const r = seeded(9);
+  const u = Math.min(w, h) * 0.17;
+  const v = u * 0.577;
+  const steps = 12;
+  let floor = '';
+  const waves = Array(steps).fill('');
+  tiles(w, h, u, (x, y) => {
+    floor += poly(rhombus(x, y, u, v), `fill:${r() < 0.14 ? '#8fa065' : pick(r, ROCK)};stroke:#2e2a26;stroke-opacity:.25`);
+    waves[Math.floor(((x / u + y / v) / 2 + 40) * 0.9) % steps] += poly(rhombus(x, y, u, v), 'fill:#ffdb8f');
+  });
+  return box(
+    w,
+    h,
+    screen(floor) +
+      waves
+        .map((lit, i) => el('stone-wave', { inset: '0', '--delay': `${fx((i / steps) * 4 - 4)}s` }, screen(lit)))
+        .join(''),
+    'stone-cut'
+  );
+}
+
+/** Old walls of blocks, stepping up to both sides, filling a box of `w` x `h` px. */
+export function ruin(w, h) {
+  const r = seeded(21);
+  const m = Math.min(w, h);
+  const u = m * (h > w ? 0.19 : 0.15);
+  const v = u * 0.577;
+  const z = u * 0.86;
+  const y0 = h > w ? h * 0.5 : h * 0.52;
+  const half = Math.ceil(w / (2 * u)) + 1;
+  let out = '';
+  for (let j = 0; y0 + j * v - z * 5 < h; j++)
+    for (let i = -half; i <= half; i++) {
+      if ((i + j) % 2) continue;
+      const side = Math.abs(i * u) / (w / 2);
+      const high = Math.round(Math.max(0, side - 0.3) * 5) + (side > 0.4 && r() < 0.25 ? 1 : 0);
+      out += block(r, [u, v, z], w / 2 + i * u, y0 + j * v - high * z, high + 1, pick(r, ROCK), {
+        moss: r() < 0.24,
+      });
+    }
+  return box(w, h, screen(out), 'stone-cut');
+}
+@@helpers
+/** An island of blocks in the air, `size` px across, seen through `view`. kind: 'tree' or 'stair'. */
+const hanging = (size, kind, view) =>
+  box(size, size, sprite('stone-hang', 0, 0, size, size, view, stoneIsland(seeded(5), [20, 11.54, 17.2], kind)));
+
+/** Calls each(x, y) for every tile of a floor over a box of `w` x `h` px, u half the width of one. */
+function tiles(w, h, u, each) {
+  const v = u * 0.577;
+  const half = Math.ceil(w / (2 * u)) + 1;
+  for (let j = 0; j * v < h + v; j++)
+    for (let i = -half; i <= half; i++) if (!((i + j) % 2)) each(w / 2 + i * u, j * v);
+}
+@@css
+/* an island in the air */
+.stone-hang {
+  will-change: transform;
+  animation: stone-hang 4s ease-in-out infinite alternate;
+}
+@keyframes stone-hang {
+  from {
+    transform: translateY(2%);
+  }
+  to {
+    transform: translateY(-2.5%);
+  }
+}
+/* light running over a floor: every tile of one step together */
+.stone-wave {
+  opacity: 0;
+  will-change: opacity;
+  animation: stone-wave 4s ease-in-out var(--delay) infinite;
+}
+@keyframes stone-wave {
+  0%,
+  40%,
+  100% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.75;
+  }
+}
+@@paper radial-gradient(ellipse 90% 60% at 50% 70%, rgba(242, 196, 109, 0.3), transparent 75%), linear-gradient(#3f3c38, #6a6053)
+@@items
+{ id: 'tree-island', name: { en: 'Floating tree', es: 'Árbol flotante' }, draw: (s) => floatingTree(s) },
+{ id: 'gate', name: { en: 'Gate of light', es: 'Portal de luz' }, draw: (s) => gate(s) },
+{ id: 'ruin', name: { en: 'Old walls', es: 'Muros antiguos' }, fills: true, wide: true, draw: (w, h) => ruin(w, h) },
+{ id: 'spiral', name: { en: 'Spiral carving', es: 'Espiral tallada' }, draw: (s) => carvedBlock(s, 1) },
+{ id: 'stair', name: { en: 'Floating stair', es: 'Escalera flotante' }, draw: (s) => floatingStair(s) },
+{ id: 'mossy-block', name: { en: 'Mossy block', es: 'Bloque con musgo' }, draw: (s) => stoneBlock(s, true) },
+{ id: 'pool', name: { en: 'Pool', es: 'Estanque' }, fills: true, wide: true, draw: (w, h) => pool(w, h) },
+{ id: 'waves', name: { en: 'Wave carving', es: 'Olas talladas' }, draw: (s) => carvedBlock(s, 4) },
+{ id: 'arrow', name: { en: 'Arrow carving', es: 'Flecha tallada' }, draw: (s) => carvedBlock(s, 0) },
+{ id: 'lit-floor', name: { en: 'Glowing floor', es: 'Suelo luminoso' }, fills: true, draw: (w, h) => litFloor(w, h) },
+{ id: 'triangle', name: { en: 'Triangle carving', es: 'Triángulo tallado' }, draw: (s) => carvedBlock(s, 3) },
+{ id: 'block', name: { en: 'Stone block', es: 'Bloque de piedra' }, draw: (s) => stoneBlock(s) },
+{ id: 'grid', name: { en: 'Grid carving', es: 'Cuadrícula tallada' }, draw: (s) => carvedBlock(s, 2) },

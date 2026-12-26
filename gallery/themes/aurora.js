@@ -697,6 +697,11 @@ function own(html, n = ++drawings) {
   return html.replace(/( id="|url\(#|href="#)([\w-]+)/g, `$1$2-${n}`);
 }
 
+/** A random number from a to b. */
+const between = (r, a, b) => a + r() * (b - a);
+/** An SVG as big as the scene, drawn in its pixels. */
+const screen = (inner, cls = 'aurora-full') =>
+  `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
 /** Random numbers (0 to 1) from a seed: the same seed always gives the same ones. */
 function seeded(seed) {
   let a = seed;
@@ -724,11 +729,6 @@ function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
 }
-/** A random number from a to b. */
-const between = (r, a, b) => a + r() * (b - a);
-/** An SVG as big as the scene, drawn in its pixels. */
-const screen = (inner, cls = 'aurora-full') =>
-  `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
 /** SVG drawn in its own units, put at (x, y) and scaled by s (sx, sy to stretch or flip). */
 const put = (inner, x, y, sx, sy = sx) =>
   `<g transform="translate(${fx(x)} ${fx(y)}) scale(${+sx.toFixed(4)} ${+sy.toFixed(4)})">${inner}</g>`;

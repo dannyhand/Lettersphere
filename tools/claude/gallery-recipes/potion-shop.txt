@@ -1,0 +1,345 @@
+@@about
+A potion shop at night: a cauldron bubbling over a violet fire, crooked shelves of glowing bottles (no two alike), a raven, a still, a crystal ball, and the moon over the town in a round window. It's all SVG, moved by CSS. Everything on its shelves is marked where its drawing begins and where it ends: look for "begins:" to go from one to the next.
+@@one cauldron
+@@call cauldron(240)
+@@win The cauldron boils over, smoke of every color rolls up, corks pop and the bottles fizz.
+@@rename
+box block
+@@use backgrounds-rooms.js hung
+@@things
+/** A cauldron bubbling over a violet fire, `size` px across. */
+export function cauldron(size) {
+  const r = seeded(3);
+  const k = (size * 0.96) / 224;
+  const [cx, foot] = [size / 2, size * 0.94];
+  const rim = foot - 160 * k;
+  let out = '';
+  [
+    [1, -70, 40, 74, -16, '#5a35d6', 1.3, -0.4],
+    [2, 70, 42, 80, 16, '#5a35d6', 1.15, -0.8],
+    [0, -66, 24, 46, -14, '#8f6bff', 1, -0.7],
+    [1, 67, 24, 50, 14, '#8f6bff', 1.1, -0.1],
+    [0, -20, 40, 56, -3, '#7a52f0', 1.45, 0],
+    [2, 18, 40, 58, 3, '#7a52f0', 1.25, -0.3],
+    [0, 0, 32, 42, 0, '#a98bff', 0.95, -0.5],
+  ].forEach(([shape, dx, w, t, tilt, fill, d, delay]) => (out += tongue(shape, cx + dx * k, foot - 3 * k, w * k, t * k, tilt, fill, d, delay)));
+  out += sprite('br-still', cx - 112 * k, rim - 24 * k, 224 * k, 192 * k, '-112 -24 224 192', CAULDRON + put(BREW, 0, -2.5, 1) + CAULDRON_LIP + HEARTHSTONES);
+  out += el('br-brewglow', { left: `${fx(cx - k * 116)}px`, top: `${fx(rim - k * 80)}px`, width: `${fx(k * 232)}px`, height: `${fx(k * 130)}px` });
+  for (let i = 0; i < 6; i++) {
+    const s = k * between(r, 12, 23);
+    const [a, d] = [r() * Math.PI * 2, Math.sqrt(r())];
+    out += el('br-bubble', { left: `${fx(cx + Math.cos(a) * d * k * 60 - s / 2)}px`, top: `${fx(rim - k * 2.5 + Math.sin(a) * d * k * 8 - s * 0.8)}px`, width: `${fx(s)}px`, height: `${fx(s)}px`, ...timing(r, 1.5, 2.9) });
+  }
+  for (let i = 0; i < 4; i++) {
+    const s = k * between(r, 9, 16);
+    out += el('br-bubble br-adrift', {
+      left: `${fx(cx + between(r, -50, 50) * k - s / 2)}px`,
+      top: `${fx(rim - k * 6 - s)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(k * between(r, -26, 26))}px`,
+      '--mx': `${fx(k * between(r, -16, 16))}px`,
+      '--dy': `${fx(-k * between(r, 26, 44))}px`,
+      '--rest': fx(r()),
+      ...timing(r, 3, 5),
+    });
+  }
+  return painted(size, size, out);
+}
+
+/**
+ * One of the shop's potions, `size` px tall, glowing. `which` is the name of a
+ * bottle or of what's in one ('heart', 'skull', 'moon', 'gem', 'star', 'eyes',
+ * 'flame', 'fireflies'...), or a row like the ones in POTIONS, for a potion of
+ * your own: ['star', 3, 'full', { stopper: 'gold' }].
+ */
+export function bottle(size, which = 'heart') {
+  const it = Array.isArray(which) ? which : POTIONS.find(([kind, , , { inside } = {}]) => kind === which || inside === which);
+  const { w, mouth, mid = [0] } = BOTTLES[it[0]];
+  // (how high it stands, its stopper and all)
+  const tall = { jar: 38, dropper: 52, tubes: 48, sand: 50 }[it[0]] ?? mouth[0] + (it[3]?.stopper === 'spire' ? 18 : 13);
+  const k = Math.min((size * 0.92) / tall, (size * 0.88) / w);
+  const c = glowOf(it);
+  const [x, foot] = [size / 2, size * 0.94];
+  const q = k * 42;
+  return painted(
+    size,
+    size,
+    el('bg-pulse', {
+      left: `${fx(x - q)}px`,
+      top: `${fx(foot - k * 22 - q)}px`,
+      width: `${fx(q * 2)}px`,
+      height: `${fx(q * 2)}px`,
+      background: `radial-gradient(closest-side, rgba(${BREWS[c][3]}, .5), rgba(${BREWS[c][3]}, .16) 55%, transparent)`,
+      '--o': 1,
+      '--d': '4.6s',
+      '--delay': '0s',
+    }) + `<svg class="potion-shop-whole" viewBox="${fx(-x / k)} ${fx(-foot / k)} ${fx(size / k)} ${fx(size / k)}">${oval(0, 0, w * 0.5, '#050d10', 2, 0.45)}${potion(it)}</svg>` + bubbles(it[2] && it[0] !== 'hoop' ? 5 : 0, x + mid[0] * k, foot, k)
+  );
+}
+
+/** Crooked shelves of potions across a box of `w` x `h` px. Another `seed` puts others on them. */
+export function potionShelves(w, h, seed = 1) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const n = Math.max(1, Math.round(h / (m * (h > w ? 0.42 : 0.5))));
+  const step = h / n;
+  const k = (step * 0.8) / 66;
+  const queue = [...POTIONS];
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+  const curios = Object.keys(CURIOS);
+  let [wood, glass] = ['', ''];
+  for (let i = 0; i < n; i++) {
+    /** What goes on this shelf next: a potion, or now and then something else. */
+    const next = (at, room) => {
+      const odd = curios[(i * 3 + seed) % curios.length];
+      if (at === (i % 2 ? 1 : 3) && CURIOS[odd][1] <= room) return odd;
+      const it = queue.find((q) => breadth(q) <= room);
+      if (!it) return null;
+      queue.splice(queue.indexOf(it), 1);
+      queue.push(it);
+      return it;
+    };
+    const shelf = brewShelf(w * 0.02, (i + 0.88) * step, w * 0.96, k, between(r, -0.8, 0.8), next);
+    wood += shelf.wood;
+    glass += shelf.glass;
+  }
+  return painted(w, h, screen(wood + glass), 'potion-shop-cut potion-shop-wall');
+}
+
+/** A raven, `size` px tall, looking about and winking. */
+export function raven(size) {
+  const whole = '<svg class="potion-shop-whole" viewBox="-32 -67 76 76">';
+  return painted(size, size, `<div class="potion-shop-turned">${whole}${RAVEN}</svg><div class="br-nod">${whole}${RAVEN_HEAD}</svg><div class="br-wink">${whole}${RAVEN_WINK}</svg></div></div></div>`);
+}
+
+/** A crystal ball on its stand, `size` px tall, something stirring in it. */
+export const crystalBall = (size) =>
+  painted(
+    size,
+    size,
+    el('br-violet', { left: '2%', top: '-2%', width: '96%', height: '96%' }) +
+      `<svg class="potion-shop-whole" viewBox="-24 -46 48 48">${oval(0, 0, 14, '#050d10', 1.6, 0.45)}${area('M-13 0L-9-8H9L13 0Z', '#c9973f')}${area('M-12-9Q0-3 12-9L9-5H-9Z', '#efcb6e')}${oval(0, -25, 18, '#5a3cc4')}${oval(0, -25, 18, 'url(#br-glow5)', 18)}</svg>` +
+      `<svg class="potion-shop-whole potion-shop-stir" viewBox="-24 -46 48 48">${line('M-11-20Q-6-32 4-28Q12-24 5-18Q-2-14-5-20Q-6-25 0-25', '#e9e1ff', 2, 0.75)}${area(ring(8, -33, 1) + ring(-9, -14, 0.9) + ring(11, -18, 0.8), '#ffffff', 0.8)}</svg>` +
+      `<svg class="potion-shop-whole" viewBox="-24 -46 48 48">${oval(-6, -34, 5, '#ffffff', 3, 0.7)}</svg>`
+  );
+
+/** The shop's round window on the town at night, `size` px across, a cloud going by. */
+export function roundWindow(size) {
+  const k = (size * 0.96) / 134;
+  const [x, y] = [size / 2, size * 0.51];
+  const q = k * 42;
+  return painted(
+    size,
+    size,
+    `<svg class="potion-shop-whole" viewBox="${fx(-x / k)} ${fx(-y / k)} ${fx(size / k)} ${fx(size / k)}">${TOWN}${ROUND_FRAME}</svg>` +
+      el(
+        'br-porthole',
+        { left: `${fx(x - q)}px`, top: `${fx(y - q)}px`, width: `${fx(q * 2)}px`, height: `${fx(q * 2)}px` },
+        sprite('br-cloud', -q * 0.9, q * 0.42, q * 1.3, q * 0.46, '0 0 60 22', area('M4 20C-2 14 6 8 12 11C14 2 28 0 32 8C38 3 48 6 48 12C56 11 61 17 55 20Z', '#8f86c9', 0.75), { '--dx': `${fx(q * 2.9)}px` })
+      ) +
+      sprite('br-still', x - q, y - q, q * 2, q * 2, '-42 -42 84 84', line('M0-42V42M-42 0H42', '#2a1a28', 2.2) + ROOFS)
+  );
+}
+
+/** A still, `size` px across, its lamp lit and its spout dripping. */
+export function alembic(size) {
+  const u = (size * 0.96) / 140;
+  const [x, foot] = [size / 2, size * 0.96];
+  const q = 34 * u;
+  return painted(
+    size,
+    size,
+    el('bg-pulse', { left: `${fx(x - 27 * u - q)}px`, top: `${fx(foot - 100 * u - q)}px`, width: `${fx(q * 2)}px`, height: `${fx(q * 2)}px`, background: `radial-gradient(closest-side, rgba(${BREWS[1][3]}, .5), rgba(${BREWS[1][3]}, .16) 55%, transparent)`, '--o': 1, '--d': '5s', '--delay': '0s' }) +
+      `<svg class="potion-shop-whole" viewBox="${fx(-x / u)} ${fx(-foot / u)} ${fx(size / u)} ${fx(size / u)}">${oval(0, 0, 66, '#050d10', 4, 0.45)}${STILL}</svg>` +
+      candleLight(seeded(2), x - 27 * u, foot - 66 * u, u * 0.95) +
+      el('br-drip', { left: `${fx(x + 31.5 * u)}px`, top: `${fx(foot - 89 * u)}px`, width: `${fx(3.6 * u)}px`, height: `${fx(4.6 * u)}px`, '--dy': `${fx(22 * u)}px` })
+  );
+}
+
+/** Puffs of colored smoke rolling up over a box of `w` x `h` px. */
+export function coloredSmoke(w, h) {
+  const r = seeded(14);
+  const m = Math.min(w, h);
+  const n = 10;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.5, 0.72);
+    out += sprite('potion-shop-rolling', (w * (((i * 3) % n) + 0.5)) / n - s / 2, h - s * 0.3, s, s, '-50 -50 100 100', puff(r, BREWS[[1, 3, 2, 5, 6, 4, 7, 10, 0, 1][i]]), {
+      '--dx': `${fx(m * between(r, -0.3, 0.3))}px`,
+      '--dy': `${fx(-h - s * 0.6)}px`,
+      '--turn': deg(between(r, -120, 120)),
+      '--d': `${fx(6 + (4 * Math.min(h, m * 2.4)) / m)}s`,
+      '--delay': `${fx(-(6 + (4 * Math.min(h, m * 2.4)) / m) * (i / n))}s`,
+    });
+  }
+  return painted(w, h, out, 'potion-shop-cut potion-shop-night');
+}
+
+/** A tub of toadstools that shine in the dark, `size` px across. */
+export const glowingToadstools = (size) =>
+  painted(
+    size,
+    size,
+    el('bg-pulse', { left: '-6%', top: '-10%', width: '112%', height: '96%', background: `radial-gradient(closest-side, rgba(${BREWS[6][3]}, .55), rgba(${BREWS[6][3]}, .18) 55%, transparent)`, '--o': 1, '--d': '4.4s', '--delay': '0s' }) +
+      `<svg class="potion-shop-whole" viewBox="-35 -68 70 70">${oval(0, 0, 25, '#050d10', 2, 0.45)}${TUB}</svg>`
+  );
+
+/** A chart of the moon on old parchment, `size` px tall, stirring on its cord. */
+export const moonChart = (size) =>
+  painted(size, size, hung(seeded(5), size / 2, 0, [46, 46, 122], size / 122, put(MOON_CHART, 0, 13, 1), [], { turn: 1.6, secs: 5 }));
+
+/** What hangs from the shop's beam, `size` px across: lavender, a brass moon and toadstools. */
+export function hangings(size) {
+  const k = size / 84;
+  const r = seeded(8);
+  const things = ['lavender', 'moon', 'toadstools'].map((n, i) => hung(r, [15, 46, 73][i] * k, 15 * k, [19, 17, 64], k, HANGINGS[n], [], { turn: 2.2, secs: 4 + i * 0.8 }));
+  return painted(size, size, things.join('') + screen(block(0, 4 * k, size, 11 * k, '#6b4152') + block(0, 4 * k, size, 2.6 * k, '#94607a') + block(0, 14 * k, size, 1.2 * k, '#3c222f') + line(`M${fx(7 * k)} ${fx(10 * k)}h${fx(20 * k)}M${fx(38 * k)} ${fx(11.4 * k)}h${fx(24 * k)}M${fx(60 * k)} ${fx(8.6 * k)}h${fx(16 * k)}`, '#4a2b3a', 1.1 * k)));
+}
+
+/** The shop's wallpaper, moons and stars, over a box of `w` x `h` px. */
+export function wallpaper(w, h) {
+  const g = Math.min(w, h) * 0.21;
+  let d = '';
+  for (let j = 0; (j - 1) * g * 0.7 < h; j++)
+    for (let i = 0; (i - 1) * g < w; i++) {
+      const [x, y, q] = [(i + (j % 2 ? 0 : 0.5)) * g, (j + 0.4) * g * 0.7, g * 0.13];
+      d +=
+        (i + j) % 3 === 0
+          ? `M${fx(x + q * 0.4)} ${fx(y - q)}A${fx(q)} ${fx(q)} 0 1 0 ${fx(x + q * 0.4)} ${fx(y + q)}A${fx(q * 1.25)} ${fx(q * 1.25)} 0 0 1 ${fx(x + q * 0.4)} ${fx(y - q)}Z`
+          : `M${fx(x)} ${fx(y - q * 0.7)}L${fx(x + q * 0.17)} ${fx(y - q * 0.17)}L${fx(x + q * 0.7)} ${fx(y)}L${fx(x + q * 0.17)} ${fx(y + q * 0.17)}L${fx(x)} ${fx(y + q * 0.7)}L${fx(x - q * 0.17)} ${fx(y + q * 0.17)}L${fx(x - q * 0.7)} ${fx(y)}L${fx(x - q * 0.17)} ${fx(y - q * 0.17)}Z`;
+    }
+  return painted(w, h, screen(area(d, '#5f9d8f', 0.8)), 'potion-shop-cut potion-shop-wall');
+}
+@@drawn
+/** Bubbles rising in a bottle that stands at (x, foot), `k` px a unit. */
+function bubbles(n, x, foot, k) {
+  const r = seeded(7);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = k * between(r, 1.8, 3.2);
+    out += el('potion-shop-rising', { left: `${fx(x + between(r, -5, 5) * k - s / 2)}px`, top: `${fx(foot - k * 7)}px`, width: `${fx(s)}px`, height: `${fx(s)}px`, '--dy': `${fx(-k * between(r, 12, 18))}px`, ...timing(r, 2.2, 3.8) });
+  }
+  return out;
+}
+@@edit js
+<<<
+gloom('potion-shop-murk',
+===
+gloom('potionShopMurk',
+>>>
+<<<
+`fill:url(#br-${fill}${brew})`
+===
+`fill:url(#potion-shop-${fill}${brew})`
+>>>
+<<<
+filled(`potion-shop-rfull${i}`,
+===
+filled(`potion-shop-full${i}`,
+>>>
+@@helpers
+/** A box with the colors that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PAINT + POTION_PAINT) + inside, cls);
+@@css
+/* a picture filling its place */
+.potion-shop-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the shop's green wall, and the dark */
+.potion-shop-wall {
+  background: linear-gradient(#24524a, #1c403b);
+}
+.potion-shop-night {
+  background: linear-gradient(#17302f, #10201f);
+}
+/* the raven looks to the left */
+.potion-shop-turned {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+}
+/* what stirs in the crystal ball, round and round its middle */
+.potion-shop-stir {
+  transform-origin: 50% 43.75%;
+  will-change: transform;
+  animation: potion-shop-stir 9s linear infinite;
+}
+@keyframes potion-shop-stir {
+  50% {
+    transform: rotate(180deg) scale(0.86);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+/* a bubble rising in a bottle */
+.potion-shop-rising {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: potion-shop-rising var(--d) ease-in var(--delay) infinite;
+}
+@keyframes potion-shop-rising {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(var(--dy)) scale(1.1);
+    opacity: 0;
+  }
+}
+/* smoke rolling up, turning and spreading */
+.potion-shop-rolling {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: potion-shop-rolling var(--d) linear var(--delay) infinite;
+}
+@keyframes potion-shop-rolling {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1.35);
+    opacity: 0;
+  }
+}
+@@paper linear-gradient(#2c5f56, #173733)
+@@items
+{ id: 'cauldron', name: { en: 'Cauldron', es: 'Caldero' }, draw: (s) => cauldron(s) },
+{ id: 'heart', name: { en: 'Love potion', es: 'Poción de amor' }, draw: (s) => bottle(s, 'heart') },
+{ id: 'shelves', name: { en: 'Shelves of potions', es: 'Estantes de pociones' }, fills: true, wide: true, draw: (w, h) => potionShelves(w, h) },
+{ id: 'raven', name: { en: 'Raven', es: 'Cuervo' }, draw: (s) => raven(s) },
+{ id: 'ball', name: { en: 'Crystal ball', es: 'Bola de cristal' }, draw: (s) => crystalBall(s) },
+{ id: 'skull', name: { en: 'Skull potion', es: 'Poción de calavera' }, draw: (s) => bottle(s, 'skull') },
+{ id: 'window', name: { en: 'Round window', es: 'Ventana redonda' }, draw: (s) => roundWindow(s) },
+{ id: 'smoke', name: { en: 'Colored smoke', es: 'Humo de colores' }, fills: true, wide: true, draw: (w, h) => coloredSmoke(w, h) },
+{ id: 'eyes', name: { en: 'Jar of eyes', es: 'Frasco de ojos' }, draw: (s) => bottle(s, 'eyes') },
+{ id: 'still', name: { en: 'Still', es: 'Alambique' }, draw: (s) => alembic(s) },
+{ id: 'moon', name: { en: 'Moon potion', es: 'Poción de luna' }, draw: (s) => bottle(s, 'moon') },
+{ id: 'toadstools', name: { en: 'Glowing toadstools', es: 'Setas luminosas' }, draw: (s) => glowingToadstools(s) },
+{ id: 'wallpaper', name: { en: 'Wallpaper', es: 'Papel pintado' }, fills: true, wide: true, draw: (w, h) => wallpaper(w, h) },
+{ id: 'chart', name: { en: 'Moon chart', es: 'Carta lunar' }, draw: (s) => moonChart(s) },
+{ id: 'hangings', name: { en: 'Lavender and moon', es: 'Lavanda y luna' }, draw: (s) => hangings(s) },

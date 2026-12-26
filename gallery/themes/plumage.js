@@ -443,7 +443,7 @@ function featherColours(from = document.documentElement) {
 /**
  * The golden bird, 270 across and 170 tall about its middle: two wings, which
  * beat (one is the other turned over), and the rest of it. picture(name, cls,
- * style): a picture of a part of it (BIRD in js/painting.js), 'wing' or 'body',
+ * style): a picture of a part of it (BIRD, below), 'wing' or 'body',
  * as an element with this class and style.
  */
 function goldenBird(picture) {
@@ -621,7 +621,7 @@ function puffOut(r, picture) {
   return el(
     'plumage-puff',
     {
-      width: `${fx(size * 0.597)}cqmin`, // (the picture's shape: STAMP in js/painting.js)
+      width: `${fx(size * 0.597)}cqmin`, // (the picture's shape: STAMP, below)
       height: `${fx(size)}cqmin`,
       margin: `${fx(-size / 2)}cqmin 0 0 ${fx(-size * 0.3)}cqmin`,
       '--x': `${fx(Math.cos(a) * far)}cqmin`,
@@ -1339,6 +1339,10 @@ function own(html, n = ++drawings) {
   return html.replace(/( id="|url\(#|href="#)([\w-]+)/g, `$1$2-${n}`);
 }
 
+/** A random number from a to b. */
+const between = (r, a, b) => a + r() * (b - a);
+/** An angle for CSS: 12.345 -> "12.35deg". */
+const deg = (d) => `${fx(d)}deg`;
 /** Random numbers (0 to 1) from a seed: the same seed always gives the same ones. */
 function seeded(seed) {
   let a = seed;
@@ -1364,10 +1368,6 @@ function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
 }
-/** A random number from a to b. */
-const between = (r, a, b) => a + r() * (b - a);
-/** An angle for CSS: 12.345 -> "12.35deg". */
-const deg = (d) => `${fx(d)}deg`;
 /** A small picture as its own element: its top left at (x, y), w wide and h tall, the SVG in a `box` viewBox. */
 const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
   el(

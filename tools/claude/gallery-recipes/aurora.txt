@@ -1,0 +1,210 @@
+@@about
+Curtains of the northern lights over snowy mountains and the lake that mirrors them, two huskies sitting by an igloo to watch. It's all SVG, moved by CSS.
+@@one huskyAt
+@@call huskyAt(200)
+@@win Bright new curtains of light rise behind the mountains, rays flare out overhead, the lake shines, and the huskies wag as fast as they can.
+@@things
+/** A husky watching the sky with its back to us, `size` px tall, wagging its tail. */
+export const huskyAt = (size, coat = '#3c536a', scarf = '#e2685f') =>
+  box(
+    size,
+    size,
+    sprite('aurora-still', 0, 0, size, size, '-28 -56 60 60', husky(coat, scarf)) +
+      sprite(
+        'aurora-wag',
+        (size * 32) / 60,
+        (size * 37) / 60,
+        (size * 22) / 60,
+        (size * 22) / 60,
+        '-4 -17 22 22',
+        HUSKY_TAIL,
+        { '--d': '.46s', '--delay': '0s' }
+      )
+  );
+
+/** An igloo with a lamp lit inside, `size` px across. */
+export const igloo = (size) =>
+  box(
+    size,
+    size,
+    AURORA_PAINT +
+      screen(
+        put(IGLOO, size * 0.47, size * 0.7, size / 122) +
+          `<ellipse cx="${fx(size * 0.34)}" cy="${fx(size * 0.76)}" rx="${fx(size * 0.27)}" ry="${fx(size * 0.055)}" style="fill:url(#aurora-doorlight)"/>`
+      )
+  );
+
+/** The northern lights, filling a box of `w` x `h` px. low and high: the colours at their foot and further up. */
+export function northernLights(w, h, low = GREEN, high = VIOLET, seed = 5) {
+  const r = seeded(seed);
+  return box(
+    w,
+    h,
+    el('aurora-glow', { background: 'linear-gradient(#1a2940, #223a54 60%, #2c5469)' }) +
+      screen(starDots(r, w, h)) +
+      auroraCurtains(r, 'lone', [
+        [h * 0.5, h * 0.7, high, '#8f7bff', 0.55],
+        [h * 0.78, h * 0.9, low, high, 1],
+        [h * 1.02, h * 0.6, '#4fd8d0', low, 0.55],
+      ]),
+    'aurora-cut'
+  );
+}
+
+/** Mountains and the lake that mirrors them, filling a box of `w` x `h` px. Another `seed` makes other ones. */
+export function lakeView(w, h, seed = 14) {
+  const r = seeded(seed);
+  const m = Math.min(w, h * 1.3);
+  const hz = h * 0.58;
+  const n = Math.max(2, Math.round(w / (m * 0.42)));
+  const far = Array.from({ length: n + 1 }, (_, i) => [
+    (w * (i + between(r, -0.2, 0.2))) / n,
+    m * between(r, 0.24, 0.4),
+    m * between(r, 0.26, 0.34),
+  ]).sort((a, b) => a[1] - b[1]);
+  const low = Array.from({ length: n + 2 }, (_, i) => [
+    (w * (i - 0.5 + between(r, -0.2, 0.2))) / n,
+    m * between(r, 0.11, 0.17),
+    m * between(r, 0.18, 0.25),
+  ]);
+  const hills =
+    snowPeaks(r, far, hz, ['#5d7f95', '#3b5a72', '#b4dbde', '#7ba6ba']) +
+    snowPeaks(r, low, hz, ['#47677d', '#2d4b61', '#8fbcc7', '#5f8aa0']);
+  return box(
+    w,
+    h,
+    el('aurora-glow', {
+      background: `radial-gradient(ellipse 75% 40% at 50% 58%, rgba(92, 239, 187, 0.4), transparent), linear-gradient(#1e3149, #2f5a70 58%, #28495f 58%, #1d3549)`,
+    }) +
+      screen(
+        starDots(r, w, hz * 0.6) +
+          hills +
+          `<g transform="translate(0 ${fx(hz * 1.7)}) scale(1 -.7)" style="opacity:.38">${hills}</g>` +
+          `<rect y="${fx(hz)}" width="${fx(w)}" height="1.4" style="fill:#a8ded9;fill-opacity:.6"/>`
+      ) +
+      [0, 1]
+        .map((k) => {
+          let d = '';
+          for (let i = 0; i < 7 + w / 60; i++) {
+            const t = r();
+            const long = m * (0.03 + 0.12 * t) * between(r, 0.6, 1.3);
+            d += `M${fx(r() * w - long / 2)} ${fx(hz + 5 + (h - hz) * t)}h${fx(long)}`;
+          }
+          return el(
+            'aurora-shimmer',
+            { inset: '0', '--delay': `${k * -1.7}s` },
+            screen(
+              `<path d="${d}" style="stroke:${k ? '#8df5d0' : '#cdb6ff'};stroke-opacity:.7;stroke-width:1.6;stroke-linecap:round"/>`
+            )
+          );
+        })
+        .join(''),
+    'aurora-cut'
+  );
+}
+
+/** A pine under snow, `size` px tall. */
+export const pine = (size) => box(size, size, screen(put(snowyPine(size * 0.92), size / 2, size * 0.95, 1)));
+
+/** A mountain under snow, `size` px across. Another `seed` shapes it another way. */
+export const mountain = (size, seed = 9) =>
+  box(
+    size,
+    size,
+    screen(
+      snowPeaks(seeded(seed), [[size * 0.5, size * 0.66, size * 0.47]], size * 0.82, [
+        '#5d7f95',
+        '#3b5a72',
+        '#c3e4e6',
+        '#82adc0',
+      ])
+    )
+  );
+
+/** Pines standing in the snow at night, filling a box of `w` x `h` px. Another `seed` plants other ones. */
+export function pineWood(w, h, seed = 6) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let art = starDots(r, w, h * 0.7);
+  // rows of them, from the far one to the near one: [how far down, their height, the snow]
+  for (const [y, s, snow] of [
+    [0.62, 0.32, '#47708a'],
+    [0.76, 0.48, '#5a849a'],
+    [0.93, 0.72, '#719bae'],
+  ]) {
+    const n = Math.max(2, Math.round(w / (m * s * 0.62)));
+    let row = '';
+    for (let i = 0; i < n; i++) {
+      const tall = m * s * between(r, 0.8, 1.15);
+      row += put(snowyPine(tall), (w * (i + between(r, 0.2, 0.8))) / n, h * y + m * between(r, 0, 0.03), 1);
+    }
+    art +=
+      land(
+        Array.from({ length: 7 }, (_, i) => [(w * i) / 6, h * y - m * 0.03 + m * 0.02 * Math.sin(i * 1.7 + s * 9)]),
+        w,
+        h,
+        snow
+      ) + row;
+  }
+  return box(
+    w,
+    h,
+    el('aurora-glow', { background: 'linear-gradient(#1a2940, #223a54 40%, #2f6072 70%)' }) + screen(art),
+    'aurora-cut'
+  );
+}
+
+/** A starry sky, some of its stars twinkling, filling a box of `w` x `h` px. */
+export function stars(w, h) {
+  const r = seeded(4);
+  const m = Math.min(w, h);
+  let out = '';
+  const n = Math.round(8 + (4 * Math.max(w, h)) / m);
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.05, 0.1);
+    out += sprite(
+      'aurora-twinkle',
+      w * ((i * 0.618) % 1) - s / 2,
+      h * between(r, 0.04, 0.94) - s / 2,
+      s,
+      s,
+      '-10 -10 20 20',
+      '<path d="M0 -10Q.9 -.9 10 0Q.9 .9 0 10Q-.9 .9 -10 0Q-.9 -.9 0 -10Z" style="fill:#ecf7f6"/>',
+      timing(r, 2.4, 5)
+    );
+  }
+  return box(
+    w,
+    h,
+    el('aurora-glow', { background: 'linear-gradient(#1a2940, #223a54 60%, #2c5469)' }) +
+      screen(starDots(r, w, h)) +
+      out,
+    'aurora-cut'
+  );
+}
+@@helpers
+/** Faint stars all over a sky `w` x `h` px. */
+function starDots(r, w, h) {
+  let dots = '';
+  for (let i = 0; i < 20 + (w * h) / 2600; i++)
+    dots += `<circle cx="${fx(r() * w)}" cy="${fx(r() * h)}" r="${fx(between(r, 0.5, 1.4))}" style="fill:#ecf7f6;fill-opacity:${fx(between(r, 0.25, 0.75))}"/>`;
+  return dots;
+}
+@@css
+/* a drawing that keeps still */
+.aurora-still > svg {
+  width: 100%;
+  height: 100%;
+}
+@@paper linear-gradient(#2a4a66, #3b6c82 55%, #5f93a2)
+@@items
+{ id: 'husky', name: { en: 'Husky', es: 'Husky' }, draw: (s) => huskyAt(s) },
+{ id: 'igloo', name: { en: 'Igloo', es: 'Iglú' }, draw: (s) => igloo(s) },
+{ id: 'lights', name: { en: 'Northern lights', es: 'Aurora boreal' }, fills: true, wide: true, draw: (w, h) => northernLights(w, h) },
+{ id: 'pine', name: { en: 'Snowy pine', es: 'Pino nevado' }, draw: (s) => pine(s) },
+{ id: 'mountain', name: { en: 'Snowy mountain', es: 'Montaña nevada' }, draw: (s) => mountain(s) },
+{ id: 'lake', name: { en: 'Mountain lake', es: 'Lago de montaña' }, fills: true, wide: true, draw: (w, h) => lakeView(w, h) },
+{ id: 'grey-husky', name: { en: 'Gray husky', es: 'Husky gris' }, draw: (s) => huskyAt(s, '#6b7f90', '#f0b84c') },
+{ id: 'stars', name: { en: 'Twinkling stars', es: 'Estrellas centelleantes' }, fills: true, draw: (w, h) => stars(w, h) },
+{ id: 'wood', name: { en: 'Pines in the snow', es: 'Pinos en la nieve' }, fills: true, wide: true, draw: (w, h) => pineWood(w, h) },
+{ id: 'violet-lights', name: { en: 'Violet lights', es: 'Luces violetas' }, fills: true, draw: (w, h) => northernLights(w, h, '#d58cff', '#ff8fd0', 11) },

@@ -1,0 +1,300 @@
+@@about
+A wood in low autumn sun: tall trunks, a canopy of turning leaves, light slanting between the trees, toadstools, a fox sitting in the fallen leaves, and more leaves coming down. It's all SVG, moved by CSS.
+@@one fox
+@@call fox(200)
+@@win The sun bursts through the trees and a gust takes the leaves: a flurry blows across, then whirls up off the ground.
+@@things
+/** The fox, `size` px across, swishing its tail. */
+export function fox(size) {
+  /** A piece of it, in its place. */
+  const piece = (cls, inner) => sprite(cls, 0, 0, size, size, '-34 -67 74 74', inner);
+  return box(
+    size,
+    size,
+    piece('bg-shape', '<ellipse cx="4" cy="1" rx="26" ry="3.6" style="fill:#1c0d08;fill-opacity:.35"/>') +
+      piece('bn-swish', FOX_TAIL) +
+      piece('bg-shape', FOX)
+  ).replace('autumn-swish" style="', 'autumn-swish" style="transform-origin:46% 90.5%;');
+}
+
+/** A fallen leaf, `size` px across, turning a little this way and that. shape: 0, a maple leaf; 1, oak; 2, beech. */
+export const autumnLeaf = (size, shape = 0, color = '#e8722c') =>
+  box(size, size, sprite('autumn-turn', 0, 0, size, size, '-13 -13 26 26', veined(shape, color), { '--d': `${4 + shape * 0.6}s` }));
+
+/** An autumn wood with the sun behind it, filling a box of `w` x `h` px. Another `seed` grows another one. */
+export function autumnWood(w, h, seed = 11) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const [sx, sy] = [w * 0.6, h * 0.4];
+  const floor = h * 0.84;
+  /** A trunk with the sun on the side that faces it. */
+  const tree = (t) => trunk(r, { lean: between(r, -t.w, t.w), side: t.x < sx ? 1 : -1, ...t });
+  let far = '';
+  for (let x = between(r, 0, m * 0.1); x < w; x += m * between(r, 0.12, 0.24))
+    far += tree({ x, w: m * between(r, 0.03, 0.05), foot: floor + m * 0.02, fill: '#8a5236', lit: '#a8683f' });
+  let near = '';
+  const n = Math.max(2, Math.round(w / m) + 1);
+  for (let i = 0; i < n; i++) {
+    const x = ((i + (i < n / 2 ? 0.28 : 0.72)) / n) * w;
+    near += tree({ x, w: m * between(r, 0.075, 0.11), foot: floor + m * 0.06, fill: '#4a2819', lit: '#8f5430' });
+  }
+  /** How far down the leaves overhead reach at x. */
+  const depth = (x) => (0.1 + Math.abs(x / w - 0.5) * 0.2) * h * (h > w ? 0.7 : 1);
+  let canopy = `<path d="M0 0H${fx(w)}V${fx(depth(w) * 0.8)}Q${fx(w / 2)} ${fx(depth(w / 2) * 0.6)} 0 ${fx(depth(0) * 0.8)}Z" style="fill:#6e2a1a"/>`;
+  canopy += scatter(r, Math.round((w / m) * 110), m * 0.1, (x) => (depth(x * w) + m * 0.03) * r() ** 0.8 - m * 0.02, w, (y, x) => y > depth(x) * 0.5);
+  const litter = scatter(r, Math.round((w / m) * 60), m * 0.05, () => between(r, floor + m * 0.03, h), w, () => r() < 0.6, 0.45);
+  return box(
+    w,
+    h,
+    el('bg-glow', {
+      background: `radial-gradient(circle at ${fx(sx)}px ${fx(sy)}px, rgba(255, 224, 160, 0.95), rgba(246, 160, 74, 0.5) ${fx(m * 0.3)}px, transparent ${fx(m * 0.95)}px), linear-gradient(#8a4b28, #5e3122)`,
+    }) +
+      screen(
+        `${far}<path d="M0 ${fx(floor)}Q${fx(w / 2)} ${fx(floor + m * 0.06)} ${fx(w)} ${fx(floor - m * 0.01)}V${fx(h)}H0Z" style="fill:#57301f"/>${near}${litter}${canopy}`
+      ),
+    'autumn-cut'
+  );
+}
+
+/** Toadstools growing in the leaves, `size` px across. */
+export function toadstools(size) {
+  const r = seeded(5);
+  const lying = scatter(r, 16, 13, () => between(r, 76, 88), 84, () => true, 0.45);
+  return box(
+    size,
+    size,
+    `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><g transform="translate(8 0)">${lying}</g>${put(TOADSTOOL, 38, 80, 2.1)}${put(TOADSTOOL, 69, 84, 1.45)}${put(TOADSTOOL, 19, 85, 0.9)}<g transform="translate(6 8)">${scatter(r, 6, 13, () => between(r, 79, 84), 84, () => true, 0.45)}</g></svg>`
+  );
+}
+
+/** Leaves coming down over a box of `w` x `h` px, turning over as they fall. */
+export function fallingLeaves(w, h) {
+  const r = seeded(21);
+  const m = Math.min(w, h);
+  const n = Math.round(9 + (7 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.1, 0.19);
+    const t0 = r() * 360;
+    out += el(
+      'bx-fall bx-tumble',
+      {
+        left: `${fx(((i * 0.618) % 1) * w - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--y0': `${fx(-s * 1.2)}px`,
+        '--y1': `${fx(h + s * 0.2)}px`,
+        '--rs': fx(r()),
+        ...timing(r, 6, 11),
+        '--sx': `${fx(m * between(r, 0.05, 0.12))}px`,
+        '--r0': deg(t0),
+        '--r1': deg(t0 + between(r, 90, 220)),
+        '--sd': `${fx(between(r, 1.6, 2.8))}s`,
+        '--sdelay': `${fx(-r() * 3)}s`,
+      },
+      `<svg viewBox="-13 -13 26 26">${veined(i % 3, FALL[(i * 5) % 6])}</svg>`
+    );
+  }
+  return box(w, h, out, 'autumn-cut');
+}
+
+/** A maple in its autumn colours, `size` px tall. Another `seed` grows its leaves another way. */
+export function mapleTree(size, seed = 3) {
+  const r = seeded(seed);
+  const wood = '#5b3323';
+  // the crown: clumps of leaves, [x, y, how far across], the ones at the back first
+  const clumps = [
+    [50, 34, 23],
+    [30, 45, 19],
+    [71, 44, 19],
+    [40, 26, 17],
+    [62, 24, 17],
+    [50, 50, 20],
+  ];
+  let crown = '';
+  clumps.forEach(([x, y, q], k) => {
+    crown += `<circle cx="${x}" cy="${y}" r="${q}" style="fill:${['#8f2c1c', '#a8361f', '#a8361f', '#b9461f', '#b9461f', '#c4531f'][k]}"/>`;
+    const leaves = [];
+    for (let i = 0; i < 95; i++) {
+      const [a, d] = [r() * Math.PI * 2, Math.sqrt(r()) * q * 1.04];
+      leaves.push([y + Math.sin(a) * d, x + Math.cos(a) * d]);
+    }
+    leaves.sort((p, q2) => q2[0] - p[0]); // (from the bottom up: the higher ones catch the light)
+    for (const [ly, lx] of leaves)
+      crown += leafAt(0, lx, ly, between(r, 7, 10), r() * 360, pick(r, ly < y + q * 0.25 ? FALL : FALL_DEEP));
+  });
+  return box(
+    size,
+    size,
+    `<svg viewBox="0 0 100 100" style="width:100%;height:100%"><ellipse cx="50" cy="94" rx="30" ry="3.4" style="fill:#1c0d08;fill-opacity:.35"/>` +
+      `<path d="M39 95C44.4 94 46.4 88 46.4 78L45 56H55L53.6 78C53.6 88 55.6 94 61.6 95.4Q56 95 53 96.8Q50 94.8 46.6 96.8Q44 95 39 95Z" style="fill:${wood}"/><path d="M61.6 95.4C55.6 94 53.6 88 53.6 78L55 56H52L51 78C51 88 54 94 61.6 95.4Z" style="fill:#8f5430"/>` +
+      bough([[50, 74], [44, 62], [31, 48]], 5, 1.6, wood) +
+      bough([[50, 72], [57, 60], [70, 46]], 4.6, 1.5, wood) +
+      `${crown}${scatter(r, 20, 6, () => between(r, 91, 96), 56, () => true, 0.45).replace(/translate\(([\d.]+) /g, (_, x) => `translate(${fx(+x + 22)} `)}</svg>`
+  );
+}
+
+/** Leaves whirling up off the ground, over and over, in a box of `w` x `h` px. */
+export function leafWhirl(w, h) {
+  const r = seeded(14);
+  const m = Math.min(w, h);
+  let out = '';
+  for (let i = 0; i < 22; i++) {
+    const s = m * between(r, 0.1, 0.17);
+    const across = Math.min(w * 0.42, m * between(r, 0.2, 0.62));
+    const d = between(r, 2.6, 3.6);
+    out += el(
+      'bn-climb autumn-on',
+      {
+        left: `${fx(w * 0.5 - s / 2)}px`,
+        top: `${fx(h - s * 0.6)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--up': `${fx(-h * between(r, 0.8, 1.05))}px`,
+        '--t': `${fx((-i / 22) * d)}s`,
+        '--d': `${fx(d)}s`,
+      },
+      el(
+        'bn-whirl',
+        { '--x': `${fx(i % 2 ? across : -across)}px`, '--sd': `${fx(between(r, 0.5, 0.75))}s`, '--r': deg(between(r, 120, 260)) },
+        `<svg viewBox="-13 -13 26 26">${veined(i % 3, FALL[(i * 5) % 6])}</svg>`
+      )
+    );
+  }
+  return box(w, h, out, 'autumn-cut');
+}
+
+/** Two acorns on their twig, `size` px across, swinging. */
+export const acorns = (size) =>
+  box(size, size, sprite('autumn-swing', 0, 0, size, size, '-50 -50 100 100', ACORNS));
+
+/** A carpet of fallen leaves, seen from above, filling a box of `w` x `h` px. Another `seed` strews it another way. */
+export function carpet(w, h, seed = 8) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const s = m * 0.24;
+  const spots = [];
+  for (let y = -s * 0.2; y < h + s * 0.5; y += s * 0.42)
+    for (let x = -s * 0.2; x < w + s * 0.5; x += s * 0.42)
+      spots.push([x + between(r, -0.2, 0.2) * s, y + between(r, -0.2, 0.2) * s]);
+  let out = `<rect width="${fx(w)}" height="${fx(h)}" style="fill:#7a2f1a"/>`;
+  for (const [x, y] of shuffled(r, spots)) {
+    const k = between(r, 0.8, 1.1) * s;
+    const [kind, turn] = [Math.floor(r() * 3), r() * 360];
+    out +=
+      leafAt(kind, x + k * 0.03, y + k * 0.06, k, turn, '#3a1f17').replace('style="', 'style="fill-opacity:.35;') +
+      `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(turn)}) scale(${fx(k / 20)})">${veined(kind, pick(r, FALL))}</g>`;
+  }
+  return box(w, h, screen(out), 'autumn-cut');
+}
+
+/** Sunlight fanning out between trees, filling a box of `w` x `h` px. */
+export function sunlight(w, h) {
+  const r = seeded(17);
+  const m = Math.min(w, h);
+  const [x, y] = [w * 0.5, h * 0.42];
+  const reach = Math.hypot(w, h) * 0.72;
+  let rays = '';
+  for (let i = 0; i < 14; i++) {
+    const a = ((i + between(r, -0.25, 0.25)) / 14) * Math.PI * 2;
+    const half = between(r, 0.04, 0.09);
+    rays += `M${[a - half, a + half].map((b) => `${fx(Math.cos(b) * 100)} ${fx(Math.sin(b) * 100)}`).join('L')}L0 0Z`;
+  }
+  let trees = '';
+  for (const [u, k] of [[0.06, 0.13], [0.27, 0.07], [0.7, 0.08], [0.93, 0.14]])
+    trees += trunk(r, { x: u * w, w: k * m, foot: h * 1.05, lean: between(r, -0.05, 0.05) * m, fill: '#3b2016', lit: '#a8683f', side: u < 0.5 ? 1 : -1 });
+  return box(
+    w,
+    h,
+    el('bg-glow', { background: `radial-gradient(circle at ${fx(x)}px ${fx(y)}px, #fff0c4, #ffc76e ${fx(m * 0.16)}px, #c9772f ${fx(m * 0.55)}px, #7a4026 ${fx(m * 1.1)}px)` }) +
+      sprite('autumn-spokes', x - reach, y - reach, reach * 2, reach * 2, '-100 -100 200 200', `<defs>${rad('autumn-spoke', [[0, '#fff0c0', 0.75], [1, '#ffd080', 0]])}</defs><path d="${rays}" style="fill:url(#autumn-spoke)"/>`) +
+      screen(trees),
+    'autumn-cut'
+  );
+}
+@@drawn
+/** A leaf (in the shape LEAF_SHAPES[kind]) with its veins and stalk, 20 units across about (0, 0). */
+const veined = (kind, color) =>
+  `<path d="${LEAF_SHAPES[kind]}" style="fill:${color}"/><path d="${['M0 11.6V-7.4M0 4.6 6.8-3.8M0 4.6-6.8-3.8M0 4.6 6 4M0 4.6-6 4M3.4 .4 3.6-2.6M3.4 .4 6.2 -.2M-3.4 .4-3.6-2.6M-3.4 .4-6.2 -.2M0-2 1.6-5M0-2-1.6-5', 'M0 12.4V-7M0 5 4.6 2.4M0 5-4.6 2.4M0 .6 4.8-1.6M0 .6-4.8-1.6M0-3.4 3.6-5.2M0-3.4-3.6-5.2', 'M0 12.6V-7M0 6 2.4 2.6M0 6-2.4 2.6M0 2 2.8-1.4M0 2-2.8-1.4M0-2 2-5M0-2-2-5'][kind]}" style="fill:none;stroke:#3a1408;stroke-opacity:.32;stroke-width:.65;stroke-linecap:round"/>`;
+/** A plain leaf at (x, y), `s` across, turned `turn` degrees; flat: how flat it's seen, lying down (1: from above). */
+const leafAt = (kind, x, y, s, turn, color, flat = 1) =>
+  `<path d="${LEAF_SHAPES[kind]}" transform="translate(${fx(x)} ${fx(y)}) scale(${fx(s / 20)} ${fx((s / 20) * flat)}) rotate(${fx(turn)})" style="fill:${color}"/>`;
+/** `n` leaves scattered over a width `w`, about `s` across. down(x): how far down one is, x (0 to 1) across; lit(y, x): is it in the light? */
+function scatter(r, n, s, down, w, lit, flat = 1) {
+  const spots = Array.from({ length: n }, () => {
+    const x = r();
+    return [down(x), x * w];
+  }).sort((p, q) => p[0] - q[0]);
+  return spots
+    .map(([y, x]) => leafAt(Math.floor(r() * 3), x, y, s * between(r, 0.75, 1.2), r() * 360, pick(r, lit(y, x) ? FALL : FALL_DEEP), flat))
+    .join('');
+}
+/** An acorn hanging from (0, 0), 40 long. */
+const ACORN =
+  '<path d="M-10.4 13C-11 24 -6 33 0 38.4C6 33 11 24 10.4 13Z" style="fill:#d9973f"/><path d="M4 12.6C6.4 22 4.6 31 0 38.4C6 33 11 24 10.4 13Z" style="fill:#a8662a"/><path d="M-6.8 17C-6.8 23 -5 28 -2.6 31.4" style="fill:none;stroke:#ffe0a0;stroke-width:2;stroke-linecap:round"/>' +
+  '<path d="M0 0V6" style="stroke:#5b3323;stroke-width:2.4;stroke-linecap:round"/><path d="M-12.4 14.4C-13.4 8 -7 4.4 0 4.4C7 4.4 13.4 8 12.4 14.4Q0 18.4 -12.4 14.4Z" style="fill:#7d4a26"/><path d="M-9 9.4L-6 15.4M-4 6.2L-.6 16.2M2 5L5 15.8M7 6.6L9.6 14.8M9 9.4L6 15.4M4 6.2L.6 16.2M-2 5L-5 15.8M-7 6.6L-9.6 14.8" style="stroke:#4a2819;stroke-opacity:.55;stroke-width:1;stroke-linecap:round"/>';
+// two of them on a twig with a pair of oak leaves
+const ACORNS =
+  `<path d="M-30 -39C-16 -37 -6 -33 2 -26M2 -26C-4 -21 -9 -14 -11 -7M2 -26C8 -22 13 -15 14 -8" style="fill:none;stroke:#5b3323;stroke-width:3;stroke-linecap:round"/>` +
+  `<g transform="translate(20 -24) rotate(62) scale(2.05)">${veined(1, '#c9432b')}</g><g transform="translate(-18 -22) rotate(-104) scale(1.75)">${veined(1, '#f2a03d')}</g>` +
+  `<g transform="translate(14 -8) rotate(-9) scale(1.16)">${ACORN}</g><g transform="translate(-11 -7) rotate(13) scale(1.02)">${ACORN}</g>`;
+@@css
+/* a leaf, turning this way and that */
+.autumn-turn {
+  will-change: transform;
+  animation: autumn-turn var(--d) ease-in-out infinite alternate;
+}
+@keyframes autumn-turn {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+/* acorns, swinging on their twig */
+.autumn-swing {
+  transform-origin: 20% 11%;
+  will-change: transform;
+  animation: autumn-swing 3.4s ease-in-out infinite alternate;
+}
+@keyframes autumn-swing {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(4.5deg);
+  }
+}
+/* the whirl by itself goes on and on */
+.autumn-on {
+  animation-iteration-count: infinite;
+}
+/* rays of sunlight, turning slowly */
+.autumn-spokes {
+  will-change: transform, opacity;
+  animation: autumn-spokes 9s ease-in-out infinite alternate;
+}
+@keyframes autumn-spokes {
+  from {
+    transform: rotate(-9deg);
+    opacity: 0.7;
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@@paper linear-gradient(#a8623a, #7d4329)
+@@items
+{ id: 'fox', name: { en: 'Fox', es: 'Zorro' }, draw: (s) => fox(s) },
+{ id: 'maple-leaf', name: { en: 'Maple leaf', es: 'Hoja de arce' }, draw: (s) => autumnLeaf(s) },
+{ id: 'wood', name: { en: 'Autumn wood', es: 'Bosque en otoño' }, fills: true, wide: true, draw: (w, h) => autumnWood(w, h) },
+{ id: 'toadstools', name: { en: 'Toadstools', es: 'Setas rojas' }, draw: (s) => toadstools(s) },
+{ id: 'maple', name: { en: 'Maple tree', es: 'Arce' }, draw: (s) => mapleTree(s) },
+{ id: 'falling', name: { en: 'Falling leaves', es: 'Hojas cayendo' }, fills: true, wide: true, draw: (w, h) => fallingLeaves(w, h) },
+{ id: 'acorns', name: { en: 'Acorns', es: 'Bellotas' }, draw: (s) => acorns(s) },
+{ id: 'oak-leaf', name: { en: 'Oak leaf', es: 'Hoja de roble' }, draw: (s) => autumnLeaf(s, 1, '#c9432b') },
+{ id: 'whirl', name: { en: 'Whirl of leaves', es: 'Remolino de hojas' }, fills: true, draw: (w, h) => leafWhirl(w, h) },
+{ id: 'carpet', name: { en: 'Carpet of leaves', es: 'Alfombra de hojas' }, fills: true, draw: (w, h) => carpet(w, h) },
+{ id: 'beech-leaf', name: { en: 'Beech leaf', es: 'Hoja de haya' }, draw: (s) => autumnLeaf(s, 2, '#edc34a') },
+{ id: 'sunlight', name: { en: 'Sunlight', es: 'Luz del sol' }, fills: true, draw: (w, h) => sunlight(w, h) },

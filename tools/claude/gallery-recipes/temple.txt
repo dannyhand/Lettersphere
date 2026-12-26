@@ -1,0 +1,291 @@
+@@about
+Inside a great stone hall at twilight: a rose window high up and a row of tall ones under it, their colours falling in shafts and lying on the floor, pillars, and candles burning. It's all SVG, moved by CSS.
+@@one rose
+@@call rose(280)
+@@win The sun comes through: the rose window blazes behind its stone, its colours run over the floor square by square, and light fills the air.
+@@things
+/** The rose window, `size` px across, light moving about behind its glass. Another `seed` colours its glass another way. */
+export function rose(size, seed = 40) {
+  const [glass, stone] = roseWindow(seeded(seed));
+  const all = [0, 0, size, size, '-108 -108 216 216'];
+  const rim = size * 0.038;
+  return box(
+    size,
+    size,
+    TEMPLE_PAINT +
+      sprite('', ...all, glass) +
+      el('temple-behind', { inset: `${fx(rim)}px` }, '<div class="temple-sheen"></div><div class="temple-sheen temple-sheen-b"></div>') +
+      sprite('', ...all, stone)
+  );
+}
+
+/** One of the tall pointed windows, `size` px tall. alt: 0 or 1, for its two sets of colours. */
+export const tallWindow = (size, alt = 0) =>
+  box(size, size, sprite('', 0, 0, size, size, '-108 -211 216 216', lancet(seeded(6 + alt), alt)));
+
+/** Three of them side by side, `size` px across. */
+export const tallWindows = (size) =>
+  box(
+    size,
+    size,
+    sprite(
+      '',
+      0,
+      0,
+      size,
+      size,
+      '-84 -208 212 212',
+      [
+        [-54, 0.84],
+        [0, 1],
+        [54, 0.84],
+      ]
+        .map(([x, k], i) =>
+          put(lancet(seeded(8 + i), i % 2).replaceAll('temple-lancet', `temple-lancet${i}`), x + 22, 0, k)
+        )
+        .join('')
+    )
+  );
+
+/** A candle, `size` px tall, burning. */
+export function candle(size) {
+  const w = size * 0.17;
+  const tip = size * 0.4;
+  return box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.93)}" rx="${fx(w * 1.15)}" ry="${fx(w * 0.24)}" style="fill:#8077bd"/><ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.916)}" rx="${fx(w * 0.95)}" ry="${fx(w * 0.18)}" style="fill:#3a3364"/>` +
+        waxCandle(size / 2, size * 0.925, tip, w)
+    ) + candleFlame(size / 2, tip, w, 1.8, 0)
+  );
+}
+
+/** Candles burning together, filling a box of `w` x `h` px. */
+export function candlelight(w, h) {
+  const r = seeded(9);
+  const m = Math.min(w, h);
+  const wide = m * 0.095;
+  const n = Math.max(3, Math.round(w / (wide * 1.9)));
+  let wax = '';
+  let flames = '';
+  for (const row of [0, 1])
+    for (let i = 0; i < n; i++) {
+      const x = (w * (i + (row ? 0.75 : 0.25) + between(r, -0.12, 0.12))) / n;
+      const y = h * 1.02;
+      const k = wide * between(r, 0.8, 1.15) * (row ? 1.1 : 0.85);
+      const tip = y - m * (row ? between(r, 0.24, 0.46) : between(r, 0.52, 0.68));
+      wax += waxCandle(x, y, tip, k);
+      flames += candleFlame(x, tip, k, between(r, 1.3, 2.2), r() * 2);
+    }
+  return box(
+    w,
+    h,
+    el('temple-glow', { background: 'linear-gradient(#141030, #241e4a 60%, #4a3a5e)' }) + screen(wax) + flames,
+    'temple-cut'
+  );
+}
+
+/** One medallion of stained glass, `size` px across: a flower in a ring of small pieces. kind: 0 to 3, for its colours. */
+export function glassFlower(size, kind = 0) {
+  const { piece, done } = glazing(seeded(3 + kind));
+  const [rim, field, flower] = [
+    [[G.gold, G.cobalt, G.ruby, G.cobalt], G.ruby, G.gold],
+    [[G.gold, G.cobalt, G.ruby, G.cobalt], G.green, G.rose],
+    [[G.gold, G.ruby], G.violet, G.straw],
+    [[G.sky, G.blue], G.cobalt, G.white],
+  ][kind % 4];
+  medallion(piece, 0, 0, 0, 9, rim, field, flower);
+  return box(
+    size,
+    size,
+    sprite(
+      '',
+      0,
+      0,
+      size,
+      size,
+      '-11 -11 22 22',
+      `<circle r="10.4" style="fill:#2a2450"/><circle r="10.4" style="fill:none;stroke:#8f86cc;stroke-width:.35"/>${done(0.36)}<circle r="9.5" style="fill:none;stroke:#0c0a1a;stroke-width:.5"/>`
+    )
+  );
+}
+
+/** Stained glass, filling a box of `w` x `h` px: blue diamonds with a flower here and there. */
+export function stainedGlass(w, h) {
+  const r = seeded(11);
+  const { piece, done } = glazing(r);
+  const u = Math.min(w, h) / 8; // (half a diamond)
+  const [cols, rows] = [Math.ceil(w / u / 2) + 1, Math.ceil(h / u) + 1];
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const [x, y] = [(i * 2 + (j % 2)) * u, j * u];
+      piece(
+        shape([
+          [x, y - u],
+          [x + u, y],
+          [x, y + u],
+          [x - u, y],
+        ]),
+        pick(r, [G.cobalt, G.cobalt, G.blue, G.blue, G.blue, G.sky, G.violet, G.green])
+      );
+    }
+  // the flowers: every so many diamonds along and down, each row shifted
+  const looks = [
+    [[G.gold, G.cobalt, G.ruby, G.cobalt], G.ruby, G.gold],
+    [[G.gold, G.ruby], G.violet, G.straw],
+    [[G.gold, G.cobalt, G.ruby, G.cobalt], G.green, G.rose],
+  ];
+  let k = 0;
+  for (let j = 0; j * 4 * u < h + u * 3; j++)
+    for (let i = 0; i * 5 * u < w + u * 4; i++)
+      medallion(piece, (i * 5 + (j % 2) * 2.5 + 1) * u, (j * 4 + 2) * u, 0, u * 1.55, ...looks[k++ % 3]);
+  return box(
+    w,
+    h,
+    TEMPLE_PAINT +
+      screen(done(fx(Math.max(1.2, u * 0.07)))) +
+      '<div class="temple-pane"><div class="temple-sheen"></div><div class="temple-sheen temple-sheen-b"></div></div>',
+    'temple-cut'
+  );
+}
+
+/** Coloured light falling in shafts, filling a box of `w` x `h` px, two sets of it brightening in turn. */
+export function lightShafts(w, h) {
+  const m = Math.min(w, h * 1.6);
+  const [top, floor] = [h * 0.02, h * 0.84];
+  const sets = ['', ''];
+  [-0.4, -0.24, -0.08, 0.08, 0.24, 0.4].forEach((x, c) => {
+    const far = w / 2 + m * x * 1.15;
+    sets[c % 2] +=
+      poly(
+        [
+          [w / 2 + m * x * 0.42 - m * 0.05, top],
+          [w / 2 + m * x * 0.42 + m * 0.05, top],
+          [far + m * 0.1, floor],
+          [far - m * 0.1, floor],
+        ],
+        `fill:url(#temple-ray${c})`
+      ) +
+      `<ellipse cx="${fx(far)}" cy="${fx(floor)}" rx="${fx(m * 0.14)}" ry="${fx(m * 0.045)}" style="fill:url(#temple-spot${c})"/>`;
+  });
+  return box(
+    w,
+    h,
+    TEMPLE_PAINT +
+      el('temple-glow', { background: 'linear-gradient(#141030, #241e4a 60%, #2f2859)' }) +
+      screen(
+        `<rect y="${fx(h * 0.76)}" width="${fx(w)}" height="${fx(h * 0.24)}" style="fill:url(#temple-floor)"/>`
+      ) +
+      sets.map((s, i) => el('temple-light', { inset: '0', '--delay': `${-i * 4.5}s` }, screen(s))).join(''),
+    'temple-cut'
+  );
+}
+
+/** A floor of squares with coloured light running over it, filling a box of `w` x `h` px. */
+export function litFloor(w, h) {
+  const r = seeded(4);
+  const rows = [0, 0.09, 0.2, 0.34, 0.52, 0.74, 1.02]; // how far down each row begins
+  const far = h * 0.12;
+  /** How wide a square is so far down. */
+  const size = (t) => Math.min(w, h * 1.5) * 0.15 * (1 + t * 1.7);
+  const cols = Math.ceil(w / size(0) / 2) + 1;
+  let dark = '';
+  let lit = '';
+  for (let j = 0; j < rows.length - 1; j++) {
+    const [w0, w1] = [size(rows[j]), size(rows[j + 1])];
+    const [y0, y1] = [far + (h - far) * rows[j], far + (h - far) * rows[j + 1]];
+    let row = '';
+    for (let i = -cols; i < cols; i++) {
+      const corners = [
+        [w / 2 + i * w0, y0],
+        [w / 2 + (i + 1) * w0, y0],
+        [w / 2 + (i + 1) * w1, y1],
+        [w / 2 + i * w1, y1],
+      ];
+      if (corners[1][0] < 0 && corners[2][0] < 0) continue;
+      if (corners[0][0] > w && corners[3][0] > w) continue;
+      if ((i + j) % 2 === 0) dark += shape(corners);
+      if (r() < 0.6) row += poly(corners, `fill:${pick(r, BEAMS)}`);
+    }
+    lit += el('temple-run', { inset: '0', '--delay': `${fx(j * 0.24 - 3)}s` }, screen(row));
+  }
+  return box(
+    w,
+    h,
+    TEMPLE_PAINT +
+      el('temple-glow', { background: '#141030' }) +
+      screen(
+        `<rect y="${fx(far)}" width="${fx(w)}" height="${fx(h - far)}" style="fill:url(#temple-floor)"/><path d="${dark}" style="fill:#4a417d;fill-opacity:.55"/>`
+      ) +
+      lit,
+    'temple-cut'
+  );
+}
+
+/** A row of pillars with arches between them, filling a box of `w` x `h` px. */
+export function arcade(w, h) {
+  const m = Math.min(w, h);
+  const gap = Math.min(w * 0.5, m * 0.72); // from one pillar to the next
+  const n = Math.ceil(w / gap / 2) + 1;
+  const pw = m * 0.085;
+  const [spring, by] = [h - Math.min(h * 0.66, m * 1.1), h * 0.9]; // where the arches start, the tops of the bases
+  let arches = '';
+  let pillars = '';
+  for (let i = -n; i < n; i++) {
+    const [x0, x1] = [w / 2 + i * gap, w / 2 + (i + 1) * gap];
+    const mid = (x0 + x1) / 2;
+    const top = spring - gap * 0.62;
+    const arch = `M${fx(x0)} ${fx(spring)}Q${fx(x0)} ${fx(spring - gap * 0.42)} ${fx(mid)} ${fx(top)}Q${fx(x1)} ${fx(spring - gap * 0.42)} ${fx(x1)} ${fx(spring)}`;
+    arches +=
+      `<path d="${arch}V${fx(h)}H${fx(x0)}Z" style="fill:url(#temple-roseglow)"/>` +
+      `<path d="${arch}" style="fill:none;stroke:#5a5190;stroke-width:${fx(pw * 0.42)}"/><path d="${arch}" style="fill:none;stroke:#8f86cc;stroke-opacity:.8;stroke-width:1.5"/>`;
+    pillars += pillar(x0, spring - pw * 0.2, by, h, pw);
+    pillars += `<path d="M${fx(x0 - pw * 1.3)} ${fx(spring - pw * 0.55)}H${fx(x0 + pw * 1.3)}L${fx(x0 + pw)} ${fx(spring + pw * 0.2)}H${fx(x0 - pw)}Z" style="fill:#5a5190"/>`;
+  }
+  return box(
+    w,
+    h,
+    TEMPLE_PAINT +
+      el('temple-glow', { background: 'linear-gradient(#141030, #241e4a 60%, #2f2859)' }) +
+      screen(arches + pillars),
+    'temple-cut'
+  );
+}
+@@css
+/* light moving about behind a whole pane */
+.temple-pane {
+  inset: 0;
+}
+/* a floor's rows lighting up one after another */
+.temple-run {
+  opacity: 0;
+  will-change: opacity;
+  animation: temple-run 3s ease-in-out var(--delay) infinite;
+}
+@keyframes temple-run {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  36% {
+    opacity: 0.75;
+  }
+}
+@@paper radial-gradient(ellipse 80% 70% at 50% 40%, #3d3570, transparent), linear-gradient(#1f1a40, #2f2859)
+@@items
+{ id: 'rose', name: { en: 'Rose window', es: 'Rosetón' }, draw: (s) => rose(s) },
+{ id: 'candle', name: { en: 'Candle', es: 'Vela' }, draw: (s) => candle(s) },
+{ id: 'glass', name: { en: 'Stained glass', es: 'Vidriera' }, fills: true, wide: true, draw: (w, h) => stainedGlass(w, h) },
+{ id: 'tall-windows', name: { en: 'Tall windows', es: 'Ventanas altas' }, draw: (s) => tallWindows(s) },
+{ id: 'red-flower', name: { en: 'Red glass flower', es: 'Flor de vidrio roja' }, draw: (s) => glassFlower(s, 0) },
+{ id: 'shafts', name: { en: 'Shafts of light', es: 'Rayos de luz' }, fills: true, draw: (w, h) => lightShafts(w, h) },
+{ id: 'floor', name: { en: 'Colored floor', es: 'Suelo de colores' }, fills: true, wide: true, draw: (w, h) => litFloor(w, h) },
+{ id: 'green-flower', name: { en: 'Green glass flower', es: 'Flor de vidrio verde' }, draw: (s) => glassFlower(s, 1) },
+{ id: 'violet-window', name: { en: 'Violet window', es: 'Ventana violeta' }, draw: (s) => tallWindow(s, 1) },
+{ id: 'candlelight', name: { en: 'Candlelight', es: 'Luz de velas' }, fills: true, draw: (w, h) => candlelight(w, h) },
+{ id: 'arcade', name: { en: 'Pillars and arches', es: 'Pilares y arcos' }, fills: true, wide: true, draw: (w, h) => arcade(w, h) },
+{ id: 'violet-flower', name: { en: 'Violet glass flower', es: 'Flor de vidrio violeta' }, draw: (s) => glassFlower(s, 2) },
+{ id: 'blue-flower', name: { en: 'Blue glass flower', es: 'Flor de vidrio azul' }, draw: (s) => glassFlower(s, 3) },

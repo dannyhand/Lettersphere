@@ -573,8 +573,15 @@ function own(html, n = ++drawings) {
   return html.replace(/( id="|url\(#|href="#)([\w-]+)/g, `$1$2-${n}`);
 }
 
+/** One of a list, at random. */
+const pick = (r, list) => list[Math.floor(r() * list.length)];
+/** A random number from a to b. */
+const between = (r, a, b) => a + r() * (b - a);
 /** An angle for CSS: 12.345 -> "12.35deg". */
 const deg = (d) => `${fx(d)}deg`;
+/** An SVG as big as the scene, drawn in its pixels. */
+const screen = (inner, cls = 'meadow-full') =>
+  `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
 /** Random numbers (0 to 1) from a seed: the same seed always gives the same ones. */
 function seeded(seed) {
   let a = seed;
@@ -611,13 +618,6 @@ function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
 }
-/** A random number from a to b. */
-const between = (r, a, b) => a + r() * (b - a);
-/** One of a list, at random. */
-const pick = (r, list) => list[Math.floor(r() * list.length)];
-/** An SVG as big as the scene, drawn in its pixels. */
-const screen = (inner, cls = 'meadow-full') =>
-  `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>

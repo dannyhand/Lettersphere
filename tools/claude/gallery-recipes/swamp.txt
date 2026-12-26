@@ -1,0 +1,351 @@
+@@about
+A swamp by moonlight: cypress trees and their reflections, mist drifting, lily pads (one with a frog on it), bubbles rising and popping, reeds and cattails swaying, and fireflies. It's all SVG, moved by CSS.
+@@one frog
+@@call frog(200)
+@@win Bubbles stream up everywhere, fireflies swarm, and frogs leap from pad to pad.
+@@things
+/** The frog, `size` px across, its throat swelling as it croaks. */
+export const frog = (size) =>
+  box(
+    size,
+    size,
+    `<svg class="swamp-whole" viewBox="-35 -51 70 70">${FROG}<g class="swamp-croak">${FROG_THROAT}</g></svg>`
+  );
+
+/** A water lily in flower on its pad, `size` px across, bobbing. */
+export const waterLily = (size) =>
+  box(
+    size,
+    size,
+    sprite('swamp-bob', 0, 0, size, size, '-52 -66 104 104', `${lilyPad(-0.5, 0.42)}<g transform="scale(1.9)">${WATER_LILY}</g>`)
+  );
+
+/** A lily pad, `size` px across, bobbing on the water. */
+export const pad = (size) => box(size, size, sprite('swamp-bob', 0, 0, size, size, '-52 -52 104 104', lilyPad(-0.7, 0.62)));
+
+/** Frogs leaping from pad to pad, one after another, across a box of `w` x `h` px. */
+export function leapingFrogs(w, h) {
+  const m = Math.min(w, h);
+  const n = Math.max(3, Math.round(w / (m * 0.62)) + 1);
+  const rows = Math.max(1, Math.round(h / (m * 0.8)));
+  const pw = Math.min(m * 0.44, (w / n) * 0.92);
+  let pads = '';
+  let frogs = '';
+  for (let j = 0; j < rows; j++) {
+    // the pads of this row: [x, y] each
+    const spots = Array.from({ length: n }, (_, i) => [
+      (w * (i + 0.5)) / n,
+      (h * (j + 0.8)) / rows + m * (i % 2 ? 0.05 : -0.04),
+    ]);
+    spots.forEach(([x, y], i) => {
+      pads += put(
+        `${lilyPad([-0.5, 0.4, -1][i % 3], 0.4)}${i === 1 ? `<g transform="translate(16 -2) scale(1.1)">${WATER_LILY}</g>` : ''}`,
+        x,
+        y,
+        pw / 100
+      );
+    });
+    const way = j % 2 ? -1 : 1; // (every other row goes the other way)
+    for (let i = 0; i < n - 1; i++) {
+      const [[x0, y0], [x1, y1]] = way > 0 ? [spots[i], spots[i + 1]] : [spots[n - 1 - i], spots[n - 2 - i]];
+      const s = pw * 0.86;
+      frogs += sprite(
+        'swamp-jump',
+        x0 - s / 2,
+        y0 - s * 0.42,
+        s,
+        s * 0.6,
+        '-31 -19 62 37.2',
+        way < 0 ? `<g transform="scale(-1 1)">${FROG_LEAP}</g>` : FROG_LEAP,
+        {
+          '--dx': `${fx(x1 - x0)}px`,
+          '--up': `${fx(-Math.min(m * 0.42, (h / rows) * 0.5))}px`,
+          '--dy': `${fx(y1 - y0)}px`,
+          '--r0': deg(way * -30),
+          '--r1': deg(way * 26),
+          '--delay': `${fx((i * 0.9 + j * 0.45) % 4)}s`,
+        }
+      );
+    }
+  }
+  return box(w, h, water() + screen(pads) + frogs, 'swamp-cut');
+}
+
+/** A bald cypress hung with moss, standing in the water, `size` px tall. Another `seed` grows it another way. */
+export function cypressTree(size, seed = 6) {
+  const y = size * 0.9;
+  return box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(y)}" rx="${fx(size * 0.34)}" ry="${fx(size * 0.045)}" style="fill:#1f3027"/>` +
+        cypress(seeded(seed), size / 2, y, size / 186, '#17241c', 'rgba(150,178,138,.7)')
+    )
+  );
+}
+
+/** Reeds and cattails, `size` px tall, swaying. */
+export const reedBed = (size) =>
+  box(
+    size,
+    size,
+    [0, 1]
+      .map((side) =>
+        el(
+          'swamp-blades',
+          {
+            left: `${side ? 34 : 4}%`,
+            width: `${fx(size * 0.62)}px`,
+            height: `${fx(size * 0.98)}px`,
+            '--d': `${side ? 4.2 : 5}s`,
+            '--delay': `${-side * 2}s`,
+          },
+          `<svg width="100%" height="100%">${cattails(seeded(5 + side), size * 0.62, size * 0.98, side)}</svg>`
+        )
+      )
+      .join('')
+  );
+
+/** Trees by moonlight and their reflections, filling a box of `w` x `h` px. Another `seed` grows other ones. */
+export function moonlitSwamp(w, h, seed = 9) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const y = h * (h > w ? 0.62 : 0.68); // the water's edge
+  const [mx, my, mr] = [w * 0.62, y * (h > w ? 0.42 : 0.26), m * 0.075];
+  let trees = '';
+  const n = Math.round(4 + w / (m * 0.4));
+  for (let i = 0; i < n; i++)
+    trees += cypress(r, ((i + between(r, 0.2, 0.8)) / n) * w, y, (m / 330) * between(r, 0.75, 1.05), '#38503f', 'rgba(150,175,140,.3)');
+  for (const t of w > h * 1.3 ? [0.08, 0.36, 0.88] : [0.14, 0.9])
+    trees += cypress(r, t * w, y, (m / 230) * between(r, 0.9, 1.1), '#17241c', 'rgba(130,158,120,.5)');
+  let glade = '';
+  for (let i = 0; i < 9; i++) {
+    const t = i / 9;
+    const half = mr * (0.5 + t * 1.2) * between(r, 0.5, 1);
+    glade += `<path d="M${fx(mx + between(r, -0.4, 0.4) * mr - half)} ${fx(y + 5 + (h - y) * 0.85 * t)}h${fx(half * 2)}" style="stroke-opacity:${fx(0.55 - t * 0.35)}"/>`;
+  }
+  const at = fx((y / h) * 100);
+  return box(
+    w,
+    h,
+    el('swamp-glow', {
+      background: `radial-gradient(circle at ${fx(mx)}px ${fx(my)}px, ${tint('accent', 30)}, transparent ${fx(m * 0.55)}px), linear-gradient(#1f2c23, #3c5242 ${at}%, #1f3027 ${at}%, #0f1a14)`,
+    }) +
+      screen(
+        `${moonDisc(mx, my, mr)}<g style="stroke:#dfeac0;stroke-width:${fx(Math.max(1.4, m * 0.009))};stroke-linecap:round">${glade}</g>` +
+          `<g transform="translate(0 ${fx(y * 2)}) scale(1 -1)" style="opacity:.22">${trees}</g>${trees}` +
+          `<path d="M0 ${fx(y)}H${fx(w)}" style="stroke:#9fb894;stroke-opacity:.3;stroke-width:1.5"/>`
+      ),
+    'swamp-cut'
+  );
+}
+
+/** Fireflies wandering about in the dark, over a box of `w` x `h` px. */
+export function fireflies(w, h) {
+  const r = seeded(4);
+  const m = Math.min(w, h);
+  const n = Math.round(10 + (8 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.022, 0.04);
+    out += el('swamp-firefly swamp-lit', {
+      left: `${fx(w * ((i * 0.618) % 1))}px`,
+      top: `${fx(h * between(r, 0.06, 0.92))}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(m * between(r, -0.18, 0.18))}px`,
+      '--dy': `${fx(m * between(r, -0.18, 0.18))}px`,
+      ...timing(r, 3, 6),
+    });
+  }
+  return box(w, h, el('swamp-glow', { background: 'linear-gradient(#24332a, #1a261f)' }) + out, 'swamp-cut');
+}
+
+/** One firefly, `size` px across, hovering, its light coming and going. */
+export const firefly = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'swamp-hover',
+      { inset: '0' },
+      '<div class="swamp-lamp"></div>' +
+        `<svg class="swamp-whole" viewBox="-50 -50 100 100"><path d="M-22 6C-34 8 -36 22 -26 25C-14 28 -4 18 -4 10Z" style="fill:#e6ff8a"/><path d="M-27 10Q-30 17 -24 22" style="fill:none;stroke:#fbffe0;stroke-width:2.4;stroke-linecap:round"/>` +
+        '<path d="M-14 1.6C-20 6 -18 15 -10 16C0 17 14 8 15 0C15 -7 6 -9 -2 -6Z" style="fill:#3d4a35"/><circle cx="17" cy="-5" r="8.4" style="fill:#4f5e42"/><circle cx="20.4" cy="-6.4" r="2.8" style="fill:#f4f7da"/><circle cx="21.2" cy="-6.4" r="1.5" style="fill:#161c12"/>' +
+        '<path d="M20 -12Q24 -21 31 -22M15.6 -13Q16 -22 21.6 -26M-4 15Q-5 20 -9 22M4 13Q5 18 2 21M10 9Q13 13 11 17" style="fill:none;stroke:#3d4a35;stroke-width:1.7;stroke-linecap:round"/></svg>' +
+        '<svg class="swamp-whole swamp-flutter" viewBox="-50 -50 100 100"><path d="M2 -5C-8 -26 -26 -34 -34 -27C-38 -18 -20 -6 2 -5Z" style="fill:#eaf5d8;fill-opacity:.75"/><path d="M6 -6C6 -27 -4 -39 -13 -37C-20 -31 -12 -15 6 -6Z" style="fill:#f7fdea;fill-opacity:.85"/></svg>'
+    )
+  );
+
+/** Bubbles rising from the water and popping, each with a ring spreading, over a box of `w` x `h` px. */
+export function bubbles(w, h) {
+  const r = seeded(7);
+  const m = Math.min(w, h);
+  const n = Math.round(8 + (7 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.05, 0.12);
+    const [x, y] = [w * ((i * 0.618 + 0.05) % 1), h * between(r, 0.12, 0.96)];
+    const t = timing(r, 3, 6);
+    out +=
+      el('swamp-sripple', { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(s * 4)}px`, height: `${fx(s * 1.4)}px`, ...t }) +
+      el('swamp-pop', { left: `${fx(x - s / 2)}px`, top: `${fx(y - s / 2)}px`, width: `${fx(s)}px`, height: `${fx(s)}px`, '--up': `${fx(-m * 0.1)}px`, ...t });
+  }
+  return box(w, h, water() + out, 'swamp-cut');
+}
+
+/** The moon, `size` px across, with its green light. */
+export const moon = (size) =>
+  box(
+    size,
+    size,
+    el('swamp-glow', { background: `radial-gradient(closest-side, ${tint('accent', 60)}, transparent)` }) +
+      screen(moonDisc(size / 2, size / 2, size * 0.3))
+  );
+@@helpers
+/** Dark water, filling its box. */
+const water = () => el('swamp-glow', { background: 'linear-gradient(#24382d, #16241c)' });
+
+/** The moon about (x, y), R its radius, with a few faint marks. */
+const moonDisc = (x, y, R) =>
+  `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#e9f0cf"/><path d="${oval(x - R * 0.3, y - R * 0.26, R * 0.2, R * 0.18)}${oval(x + R * 0.34, y + R * 0.02, R * 0.14, R * 0.13)}${oval(x - R * 0.02, y + R * 0.48, R * 0.24, R * 0.2)}" style="fill:#cbd6ab;fill-opacity:.8"/>`;
+@@css
+/* a drawing filling its place */
+.swamp-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* bobbing on the water */
+.swamp-bob {
+  will-change: transform;
+  animation: swamp-bob 3s ease-in-out infinite alternate;
+}
+@keyframes swamp-bob {
+  from {
+    transform: translateY(-1.4%) rotate(-1deg);
+  }
+  to {
+    transform: translateY(1.6%) rotate(1deg);
+  }
+}
+/* a frog's leap, then a wait for its next turn */
+.swamp-jump {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: swamp-jump 4s linear var(--delay) infinite both;
+}
+@keyframes swamp-jump {
+  0% {
+    transform: rotate(var(--r0));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  2% {
+    opacity: 1;
+  }
+  11.5% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+  }
+  21% {
+    opacity: 1;
+  }
+  23%,
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+/* fireflies: small lights, and one close by */
+.swamp-lit {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #faffd8 20%, #e6ff8a 60%, rgba(212, 255, 90, 0.4));
+  box-shadow: 0 0 1.6em 0.3em rgba(212, 255, 90, 0.35);
+}
+.swamp-hover {
+  will-change: transform;
+  animation: swamp-hover 2.8s ease-in-out infinite alternate;
+}
+@keyframes swamp-hover {
+  from {
+    transform: translate(-2%, 4%) rotate(3deg);
+  }
+  to {
+    transform: translate(3%, -4%) rotate(-4deg);
+  }
+}
+.swamp-lamp {
+  position: absolute;
+  left: -4%;
+  top: 36%;
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(230, 255, 138, 0.75), transparent);
+  will-change: opacity;
+  animation: swamp-lamp 1.7s ease-in-out infinite alternate;
+}
+@keyframes swamp-lamp {
+  from {
+    opacity: 0.35;
+  }
+}
+.swamp-flutter {
+  transform-origin: 54% 44%;
+  animation: swamp-flutter 0.12s linear infinite alternate;
+}
+@keyframes swamp-flutter {
+  from {
+    transform: rotate(-5deg) scaleY(0.92);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+/* a bubble by itself: it rises, swells and pops */
+.swamp-pop {
+  border-radius: 50%;
+  border: 1.5px solid rgba(220, 240, 200, 0.75);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.75) 0 15%,
+    rgba(200, 230, 180, 0.14) 40%
+  );
+  will-change: transform, opacity;
+  animation: swamp-pop var(--d) ease-out var(--delay) infinite;
+}
+@keyframes swamp-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(var(--up));
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(calc(var(--up) * 1.05)) scale(1.5);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@@paper linear-gradient(#33483a, #3f5a46 60%, #4c6a4e)
+@@items
+{ id: 'frog', name: { en: 'Frog', es: 'Rana' }, draw: (s) => frog(s) },
+{ id: 'water-lily', name: { en: 'Water lily', es: 'Nenúfar' }, draw: (s) => waterLily(s) },
+{ id: 'moonlight', name: { en: 'Swamp by moonlight', es: 'Pantano a la luz de la luna' }, fills: true, wide: true, draw: (w, h) => moonlitSwamp(w, h) },
+{ id: 'firefly', name: { en: 'Firefly', es: 'Luciérnaga' }, draw: (s) => firefly(s) },
+{ id: 'cypress', name: { en: 'Cypress tree', es: 'Ciprés' }, draw: (s) => cypressTree(s) },
+{ id: 'leaping-frogs', name: { en: 'Leaping frogs', es: 'Ranas saltando' }, fills: true, wide: true, draw: (w, h) => leapingFrogs(w, h) },
+{ id: 'cattails', name: { en: 'Cattails', es: 'Espadañas' }, draw: (s) => reedBed(s) },
+{ id: 'moon', name: { en: 'Moon', es: 'Luna' }, draw: (s) => moon(s) },
+{ id: 'fireflies', name: { en: 'Fireflies', es: 'Luciérnagas' }, fills: true, draw: (w, h) => fireflies(w, h) },
+{ id: 'bubbles', name: { en: 'Bubbles', es: 'Burbujas' }, fills: true, draw: (w, h) => bubbles(w, h) },
+{ id: 'pad', name: { en: 'Lily pad', es: 'Hoja de nenúfar' }, draw: (s) => pad(s) },
