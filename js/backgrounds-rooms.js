@@ -3735,7 +3735,7 @@ function brewShelf(x, y, w, k, tilt, next) {
       glows += oval(m, -k * 18, k * 38, `url(#br-glow${c})`);
       glass += put(potion(it), m, 0, k);
       // (the ones with a cork can pop it when a level is won)
-      const cork = top && !it[3]?.stopper ? at(m + mx * k, top * k) : null;
+      const cork = top && !it[3]?.stopper ? at(m + mx * k, top * k) : undefined;
       stand.push({ cork, middle: at(m, k * 18), c, k });
     }
     u += iw + gap;
@@ -3936,7 +3936,7 @@ function potionShop(r) {
     const at = [perch[0] - 30 * rk, perch[1] - 60 * rk, 78 * rk, 64 * rk, '-30 -60 78 64'];
     const whole = `<svg viewBox="-30 -60 78 64" style="width:100%;height:100%">`;
     h += el(
-      'br-raven',
+      'br-still',
       {
         left: `${fx(at[0] + (wide ? 0 : -18 * rk))}px`,
         top: `${fx(at[1])}px`,

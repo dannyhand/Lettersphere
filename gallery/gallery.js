@@ -61,6 +61,7 @@ const READY = [
   'volcano',
   'tavern',
   'theater',
+  'potion-shop',
 ];
 
 const main = document.getElementById('gallery');

@@ -1,0 +1,707 @@
+/*! Potion Shop, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for potion-shop.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.potion-shop {
+  position: relative;
+}
+.potion-shop-scene,
+.potion-shop-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.potion-shop-scene {
+  background: #172f2c;
+}
+.potion-shop > * {
+  position: absolute;
+}
+.potion-shop svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.potion-shop-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in potion-shop.js) */
+.potion-shop-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.potion-shop-pulse {
+  opacity: 0;
+  animation: potion-shop-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes potion-shop-pulse {
+  50% {
+    opacity: var(--o);
+  }
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.potion-shop-flame > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a flame, standing on the middle of its foot. The tongue is its place (and
+   lean); the flame inside flickers: squeezed and stretched, leaning each way. */
+.potion-shop-tongue {
+  transform-origin: 50% 100%;
+}
+
+.potion-shop-flame {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: potion-shop-flame var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes potion-shop-flame {
+  0%,
+  100% {
+    transform: scale(1) skewX(0deg);
+  }
+  17% {
+    transform: scale(0.92, 1.1) skewX(5deg);
+  }
+  36% {
+    transform: scale(1.07, 0.9) skewX(-7deg);
+  }
+  55% {
+    transform: scale(0.94, 1.15) skewX(3deg);
+  }
+  78% {
+    transform: scale(1.05, 0.95) skewX(-4deg);
+  }
+}
+
+/* pictures that are the inside of a piece that moves */
+.potion-shop-sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.potion-shop-sway {
+  will-change: transform;
+  animation: potion-shop-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes potion-shop-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.potion-shop-still > svg,
+.potion-shop-candle > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a candle's flame in the glow it gives: it stretches and shrinks on its wick,
+   60% of the way down the piece */
+.potion-shop-candle {
+  position: absolute;
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 214, 132, 0.62),
+    rgba(255, 171, 76, 0.2) 24%,
+    transparent 48%
+  );
+  transform-origin: 50% 60%;
+  will-change: transform;
+  animation: potion-shop-candle var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes potion-shop-candle {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: scale(0.94, 1.08) rotate(2deg);
+  }
+  47% {
+    transform: scale(1.05, 0.93) rotate(-2.5deg);
+  }
+  70% {
+    transform: scale(0.97, 1.1) rotate(0.5deg);
+  }
+}
+
+/* the round window: a cloud goes by, cut off at its edge */
+.potion-shop-porthole {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.potion-shop-cloud {
+  position: absolute;
+  will-change: transform;
+  animation: potion-shop-cloud 38s linear -9s infinite;
+}
+@keyframes potion-shop-cloud {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+.potion-shop-cloud > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* the raven turns its head, and winks */
+.potion-shop-nod,
+.potion-shop-wink {
+  position: absolute;
+  inset: 0;
+}
+
+.potion-shop-nod {
+  transform-origin: 62% 34%;
+  animation: potion-shop-nod 9s ease-in-out infinite;
+}
+@keyframes potion-shop-nod {
+  0%,
+  34%,
+  58%,
+  100% {
+    transform: none;
+  }
+  39%,
+  53% {
+    transform: rotate(-15deg);
+  }
+  70%,
+  82% {
+    transform: rotate(9deg) translateY(2%);
+  }
+}
+
+.potion-shop-wink {
+  opacity: 0;
+  animation: potion-shop-wink 5.3s linear infinite;
+}
+@keyframes potion-shop-wink {
+  0%,
+  92%,
+  97%,
+  100% {
+    opacity: 0;
+  }
+  93%,
+  96% {
+    opacity: 1;
+  }
+}
+
+/* the violet fire's light, and the brew's */
+.potion-shop-violet,
+.potion-shop-brewglow {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(150, 110, 255, 0.5),
+    rgba(120, 80, 240, 0.18) 55%,
+    transparent
+  );
+  will-change: opacity;
+  animation: potion-shop-lustre 3.1s ease-in-out infinite;
+}
+@keyframes potion-shop-lustre {
+  50% {
+    opacity: 0.68;
+  }
+}
+
+.potion-shop-brewglow {
+  background: radial-gradient(
+    closest-side,
+    rgba(125, 255, 176, 0.46),
+    rgba(95, 224, 138, 0.16) 55%,
+    transparent
+  );
+  animation-duration: 4.7s;
+}
+
+/* a bubble: it swells on the brew and pops */
+.potion-shop-bubble {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 33% 28%, rgba(255, 255, 255, 0.95) 0 8%, transparent 12%),
+    radial-gradient(closest-side, rgba(180, 255, 205, 0.16) 58%, rgba(205, 255, 222, 0.85) 90%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: potion-shop-bubble var(--d) ease-out var(--delay) infinite;
+}
+@keyframes potion-shop-bubble {
+  0% {
+    transform: translateY(45%) scale(0.1);
+    opacity: 0.9;
+  }
+  78% {
+    transform: none;
+    opacity: 1;
+  }
+  86%,
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* ...or floats off, wobbling, and pops up there */
+.potion-shop-bubble.potion-shop-adrift {
+  animation-name: potion-shop-adrift;
+  animation-timing-function: linear;
+}
+@keyframes potion-shop-adrift {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  30% {
+    transform: translate(var(--mx), calc(var(--dy) * 0.3)) scale(0.8);
+  }
+  62% {
+    transform: translate(calc(var(--mx) * -0.4), calc(var(--dy) * 0.64)) scale(0.95);
+  }
+  95% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) * 1.01)) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* steam off the brew, in the colour --c */
+.potion-shop-steam {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--c), 0.3), rgba(var(--c), 0.12) 52%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: potion-shop-steam var(--d) linear var(--delay) infinite;
+}
+@keyframes potion-shop-steam {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* what drips from the still's spout */
+.potion-shop-drip {
+  border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%;
+  background: #ffb3f3;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: potion-shop-drip 2.3s ease-in infinite;
+}
+@keyframes potion-shop-drip {
+  0%,
+  30% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  62% {
+    transform: none;
+    opacity: 1;
+  }
+  94% {
+    transform: translateY(var(--dy));
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--dy));
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.potion-shop-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: potion-shop-win 4s ease-in-out both;
+}
+@keyframes potion-shop-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.potion-shop-win > * {
+  position: absolute;
+}
+
+/* ...sparks fly up, spreading */
+.potion-shop-burst {
+  opacity: 0;
+  animation: potion-shop-burst 1.7s cubic-bezier(0.15, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes potion-shop-burst {
+  0% {
+    transform: scale(calc(var(--s) * 0.08));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(var(--rise)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* the win: the brew blazes up */
+.potion-shop-boil {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(190, 255, 214, 0.75),
+    rgba(95, 224, 138, 0.3) 45%,
+    transparent
+  );
+  animation: potion-shop-flare 3.8s ease-in-out both;
+}
+@keyframes potion-shop-flare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* ...smoke rolls up and out, spreading and thinning */
+.potion-shop-billow {
+  opacity: 0;
+  animation: potion-shop-billow 2.5s cubic-bezier(0.2, 0.55, 0.5, 1) var(--t) both;
+}
+@keyframes potion-shop-billow {
+  0% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1.55);
+    opacity: 0;
+  }
+}
+
+/* ...the cauldron rocks on its feet, froth heaps up over its rim and runs down it */
+.potion-shop-rumble {
+  transform-origin: 50% 98%;
+  animation: potion-shop-rumble 0.42s ease-in-out infinite;
+}
+@keyframes potion-shop-rumble {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-1.1deg);
+  }
+  75% {
+    transform: rotate(1.1deg);
+  }
+}
+
+.potion-shop-rumble > * {
+  position: absolute;
+}
+
+.potion-shop-froth {
+  transform-origin: 50% 97.5%; /* (the near side of the rim) */
+  animation: potion-shop-froth 3.6s ease-out 0.15s both;
+}
+@keyframes potion-shop-froth {
+  0% {
+    transform: scale(0.86, 0);
+  }
+  16% {
+    transform: scale(0.96, 0.8);
+  }
+  30% {
+    transform: scale(1, 1.12);
+  }
+  50% {
+    transform: scale(1.03, 0.96);
+  }
+  70% {
+    transform: scale(1, 1.1);
+  }
+  100% {
+    transform: scale(1, 0.7);
+  }
+}
+
+.potion-shop-run {
+  transform-origin: 50% 0;
+  animation: potion-shop-run 1.3s cubic-bezier(0.3, 0.1, 0.4, 1) var(--t) both;
+}
+@keyframes potion-shop-run {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ...a cork flies off, tumbling, as froth wells up where it was */
+.potion-shop-cork,
+.potion-shop-cap {
+  opacity: 0;
+}
+
+.potion-shop-cork {
+  animation: potion-shop-cork 1.25s var(--t) both;
+}
+@keyframes potion-shop-cork {
+  0% {
+    transform: none;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.5, 1);
+  }
+  3% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(calc(var(--a) * 0.5));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+    opacity: 0;
+  }
+}
+
+.potion-shop-cap {
+  transform-origin: 50% 70%;
+  animation: potion-shop-cap 0.4s ease-out var(--t) both;
+}
+@keyframes potion-shop-cap {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ...and the potion fizzes out after it */
+.potion-shop-fizz {
+  opacity: 0;
+  animation: potion-shop-fizz 1.4s cubic-bezier(0.1, 0.7, 0.4, 1) var(--t) both;
+}
+@keyframes potion-shop-fizz {
+  0% {
+    transform: scale(calc(var(--s) * 0.12));
+    opacity: 0;
+  }
+  7% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(var(--s));
+    opacity: 0;
+  }
+}
+
+.potion-shop-billow > svg,
+.potion-shop-froth > svg,
+.potion-shop-run > svg,
+.potion-shop-cork > svg,
+.potion-shop-cap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.potion-shop-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the shop's green wall, and the dark */
+.potion-shop-wall {
+  background: linear-gradient(#24524a, #1c403b);
+}
+.potion-shop-night {
+  background: linear-gradient(#17302f, #10201f);
+}
+/* the raven looks to the left */
+.potion-shop-turned {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+}
+/* what stirs in the crystal ball, round and round its middle */
+.potion-shop-stir {
+  transform-origin: 50% 43.75%;
+  will-change: transform;
+  animation: potion-shop-stir 9s linear infinite;
+}
+@keyframes potion-shop-stir {
+  50% {
+    transform: rotate(180deg) scale(0.86);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+/* a bubble rising in a bottle */
+.potion-shop-rising {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: potion-shop-rising var(--d) ease-in var(--delay) infinite;
+}
+@keyframes potion-shop-rising {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(var(--dy)) scale(1.1);
+    opacity: 0;
+  }
+}
+/* smoke rolling up, turning and spreading */
+.potion-shop-rolling {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: potion-shop-rolling var(--d) linear var(--delay) infinite;
+}
+@keyframes potion-shop-rolling {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1.35);
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .potion-shop * {
+    animation: none !important;
+  }
+  .potion-shop .potion-shop-pulse {
+    opacity: calc(var(--o) * var(--rs, 0.5));
+  }
+  .potion-shop .potion-shop-bubble {
+    opacity: 0.9;
+  }
+  .potion-shop .potion-shop-bubble.potion-shop-adrift {
+    transform: translate(var(--mx), calc(var(--dy) * var(--rest)));
+  }
+  .potion-shop .potion-shop-steam {
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
+      scale(calc(0.6 + var(--rest) * 1.7));
+    opacity: calc(0.85 - var(--rest) * 0.75);
+  }
+}
+.reduce-motion .potion-shop * {
+  animation: none !important;
+}
+.reduce-motion .potion-shop .potion-shop-pulse {
+  opacity: calc(var(--o) * var(--rs, 0.5));
+}
+.reduce-motion .potion-shop .potion-shop-bubble {
+  opacity: 0.9;
+}
+.reduce-motion .potion-shop .potion-shop-bubble.potion-shop-adrift {
+  transform: translate(var(--mx), calc(var(--dy) * var(--rest)));
+}
+.reduce-motion .potion-shop .potion-shop-steam {
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
+    scale(calc(0.6 + var(--rest) * 1.7));
+  opacity: calc(0.85 - var(--rest) * 0.75);
+}
