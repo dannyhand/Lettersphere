@@ -1,0 +1,335 @@
+/*! Glowshrooms, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for glowshrooms.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.glowshrooms {
+  position: relative;
+}
+.glowshrooms-scene,
+.glowshrooms-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.glowshrooms-scene {
+  background: #120e26;
+}
+.glowshrooms > * {
+  position: absolute;
+}
+.glowshrooms svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glowshrooms [class*='glowshrooms-'] {
+  position: absolute;
+}
+
+.glowshrooms [class*='glowshrooms-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.glowshrooms-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glowshrooms-glow {
+  inset: 0;
+}
+
+/* something hanging (a vine, ivy) or standing (a fern) that sways about the
+   end it's fixed by */
+.glowshrooms-vine {
+  transform-origin: 50% 0;
+}
+
+.glowshrooms-frond {
+  transform-origin: 50% 100%;
+}
+
+.glowshrooms-vine,
+.glowshrooms-frond {
+  will-change: transform;
+  animation: glowshrooms-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes glowshrooms-sway {
+  from {
+    transform: rotate(calc(var(--a, 2deg) * -1));
+  }
+  to {
+    transform: rotate(var(--a, 2deg));
+  }
+}
+
+/* a cap's light, breathing */
+.glowshrooms-halo {
+  border-radius: 50%;
+  will-change: transform, opacity;
+  animation: glowshrooms-halo var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes glowshrooms-halo {
+  from {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* A puff of spores: up from a cap and out, fading. One moving piece with
+   its spores (its <i>s) a little apart inside it. It rises with "translate"
+   and wobbles from side to side with "transform", so both animations run on
+   the one element, each at its own pace. */
+.glowshrooms-spore {
+  will-change: transform, opacity;
+  animation:
+    glowshrooms-spore var(--d) linear var(--delay, 0s) infinite,
+    glowshrooms-wob var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+/* wobbling from side to side (a group of bubbles, a puff of spores, as they rise) */
+@keyframes glowshrooms-wob {
+  from {
+    transform: translateX(calc(var(--sx) * -1));
+  }
+  to {
+    transform: translateX(var(--sx));
+  }
+}
+@keyframes glowshrooms-spore {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    translate: 0 var(--dy);
+    opacity: 0;
+  }
+}
+
+.glowshrooms .glowshrooms-spore > i {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* the snail: along the ridge, then back where it began while out of sight */
+.glowshrooms-snail {
+  will-change: transform, opacity;
+  animation: glowshrooms-snail var(--d) linear infinite;
+}
+@keyframes glowshrooms-snail {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  2%,
+  98% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--dx));
+    opacity: 0;
+  }
+}
+
+/* a moth: round about on a slow path, its wings beating (and in the win, up and away) */
+.glowshrooms-moth {
+  will-change: transform;
+  animation: glowshrooms-moth var(--d) ease-in-out infinite;
+}
+@keyframes glowshrooms-moth {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-14deg);
+  }
+  18% {
+    transform: translate(var(--w), calc(var(--h) * -0.8)) rotate(16deg);
+  }
+  37% {
+    transform: translate(calc(var(--w) * 1.7), calc(var(--h) * 0.2)) rotate(34deg);
+  }
+  58% {
+    transform: translate(calc(var(--w) * 0.7), var(--h)) rotate(-24deg);
+  }
+  80% {
+    transform: translate(calc(var(--w) * -0.5), calc(var(--h) * 0.4)) rotate(-36deg);
+  }
+}
+
+.glowshrooms-moth > svg,
+.glowshrooms-fly > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.glowshrooms .glowshrooms-wings {
+  position: absolute;
+  animation: glowshrooms-wings 0.34s ease-in-out infinite alternate;
+}
+@keyframes glowshrooms-wings {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.38);
+  }
+}
+
+/* the win: a cloud of spores from a cap, as one piece with its dots painted
+   on it. It is laid out small and grows out of the cap (its transform-origin)
+   to --s times that, curling a little, as it thins. */
+.glowshrooms-puff {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glowshrooms-puff var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
+}
+@keyframes glowshrooms-puff {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+.glowshrooms-puff > i {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.glowshrooms-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: glowshrooms-win 4s ease-in-out both;
+}
+@keyframes glowshrooms-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.glowshrooms-win > * {
+  position: absolute;
+}
+
+.glowshrooms-fly {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glowshrooms-fly var(--d) ease-in-out var(--t) both;
+}
+@keyframes glowshrooms-fly {
+  0% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.45 + var(--bend)), calc(var(--dy) * 0.45)) scale(1) rotate(-12deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.8) rotate(16deg);
+    opacity: 0;
+  }
+}
+
+/* the win: the flash from that cap, laid out small in the same way */
+.glowshrooms-capglow {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: glowshrooms-capglow 1.4s ease-out var(--t) both;
+}
+@keyframes glowshrooms-capglow {
+  0% {
+    transform: scale(calc(var(--s) * 0.5));
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(calc(var(--s) * 1.5));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* spores that rise by px, not by a share of the scene */
+.glowshrooms-spores > i {
+  position: absolute;
+  border-radius: 50%;
+}
+/* the snail, stretching along and gathering itself up */
+.glowshrooms-crawl {
+  position: absolute;
+  transform-origin: 0 100%;
+  animation: glowshrooms-crawl 3.4s ease-in-out infinite alternate;
+}
+@keyframes glowshrooms-crawl {
+  from {
+    transform: translateX(-8%) scaleX(1);
+  }
+  to {
+    transform: translateX(14%) scaleX(1.07);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .glowshrooms * {
+    animation: none !important;
+  }
+  .glowshrooms .glowshrooms-spore {
+    transform: translateY(calc(var(--dy) * var(--rs, 0.5)));
+    opacity: 0.8;
+  }
+  .glowshrooms .glowshrooms-snail {
+    transform: translateX(calc(var(--dx) * var(--rs, 0.3)));
+  }
+}
+.reduce-motion .glowshrooms * {
+  animation: none !important;
+}
+.reduce-motion .glowshrooms .glowshrooms-spore {
+  transform: translateY(calc(var(--dy) * var(--rs, 0.5)));
+  opacity: 0.8;
+}
+.reduce-motion .glowshrooms .glowshrooms-snail {
+  transform: translateX(calc(var(--dx) * var(--rs, 0.3)));
+}

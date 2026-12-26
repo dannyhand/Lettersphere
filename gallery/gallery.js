@@ -75,6 +75,7 @@ const READY = [
   'alleycat',
   'rainy-window',
   'lighthouse',
+  'glowshrooms',
 ];
 
 const main = document.getElementById('gallery');

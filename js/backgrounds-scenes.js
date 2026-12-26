@@ -20,6 +20,7 @@ import {
   pick,
   screen,
   shuffled,
+  mix,
   view,
   defs,
   lin,
@@ -27,6 +28,7 @@ import {
   poly,
   put,
   oval,
+  lumps,
   sprite,
   strip,
   band,
@@ -2654,10 +2656,47 @@ const GLOW = {
   violet: { cap: '#d58bff', hi: '#f7e0ff', deep: '#6c36a4', rgb: '213, 139, 255' },
 };
 
+// Where a bracket grows out of the bark: it fades away into it.
+const TUCKED = [
+  [0.06, '#fff', 0],
+  [0.24, '#fff'],
+];
+
+/** The gradients the mushrooms are painted with, in each of the three lights, and the masks that fade the backs of the brackets. */
+function glowPaint() {
+  let out = '';
+  for (const [hue, c] of Object.entries(GLOW)) {
+    out +=
+      // a cap glows from underneath: bright at the rim, deep on top
+      `<radialGradient id="bn-cap-${hue}" cx=".5" cy="1" r="1"><stop offset="0" stop-color="${c.hi}"/><stop offset=".42" stop-color="${c.cap}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>` +
+      `<linearGradient id="bn-stem-${hue}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.hi}" stop-opacity=".98"/><stop offset=".4" stop-color="${c.cap}" stop-opacity=".88"/><stop offset="1" stop-color="${c.deep}" stop-opacity=".8"/></linearGradient>` +
+      `<radialGradient id="bn-halo-${hue}"><stop offset="0" stop-color="rgb(${c.rgb})" stop-opacity=".5"/><stop offset=".45" stop-color="rgb(${c.rgb})" stop-opacity=".16"/><stop offset="1" stop-color="rgb(${c.rgb})" stop-opacity="0"/></radialGradient>`;
+  }
+  return (
+    out +
+    lin('bn-tucked-right', TUCKED, [0, 0, 1, 0]) +
+    lin('bn-tucked-left', TUCKED, [1, 0, 0, 0]) +
+    '<mask id="bn-tuck-right" maskContentUnits="objectBoundingBox"><rect width="1" height="1" style="fill:url(#bn-tucked-right)"/></mask>' +
+    '<mask id="bn-tuck-left" maskContentUnits="objectBoundingBox"><rect width="1" height="1" style="fill:url(#bn-tucked-left)"/></mask>'
+  );
+}
+
 /** Where the end of a stalk `len` long is, standing at (x, y) and leaning `lean` degrees. */
 const tipOf = (x, y, len, lean) => [
   x + len * Math.sin((lean * Math.PI) / 180),
   y - len * Math.cos((lean * Math.PI) / 180),
+];
+
+// Where a parasol's spots are: [across (parts of the cap's width), up (parts of its height there), size].
+const CAP_SPOTS = [
+  [-0.02, 0.86, 0.75],
+  [-0.2, 0.68, 1],
+  [0.18, 0.72, 0.85],
+  [-0.35, 0.4, 0.7],
+  [0.01, 0.5, 1.2],
+  [0.33, 0.42, 0.85],
+  [-0.17, 0.27, 0.7],
+  [0.19, 0.24, 0.6],
 ];
 
 /** A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. */
@@ -2667,27 +2706,38 @@ function parasol(r, x, y, h, cw, hue, lean) {
   const sw = cw * 0.1; // the stem's width under the cap
   const t = -h;
   let spots = '';
-  for (let i = 0; i < 6; i++) {
-    const u = between(r, -0.36, 0.36) * cw;
-    const dome = ch * Math.sqrt(Math.max(0, 1 - (u / (cw / 2)) ** 2));
-    const rx = cw * between(r, 0.025, 0.055);
-    spots += `<ellipse cx="${fx(u)}" cy="${fx(t - dome * between(r, 0.3, 0.8))}" rx="${fx(rx)}" ry="${fx(rx * 0.7)}"/>`;
+  for (const [across, up, size] of CAP_SPOTS) {
+    const u = (across + between(r, -0.025, 0.025)) * cw;
+    const dome = ch * Math.sqrt(1 - (u / (cw / 2)) ** 2);
+    const rx = cw * 0.052 * size * between(r, 0.75, 1.05);
+    // (flatter, and turned with the cap, towards its edges)
+    spots += oval(
+      u,
+      t - dome * (up + between(r, -0.04, 0.04)),
+      rx * (1 - Math.abs(across) * 0.9),
+      rx * 0.74,
+      across * 100
+    );
   }
+  // the gills, fanning out from the stem to the edge of the cap's underside
   let gills = '';
-  for (let k = -5; k <= 5; k++) {
-    gills += `M${fx(k * sw * 0.1)} ${fx(t + ch * 0.25)}L${fx(k * cw * 0.085)} ${fx(t + ch * (0.12 - 0.08 * (Math.abs(k) / 5)))}`;
+  for (let a = -84; a <= 84; a += 8) {
+    const [sin, cos] = [Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)];
+    gills += `M${fx(sin * sw * 0.5)} ${fx(t + ch * 0.06)}L${fx(sin * cw * 0.455)} ${fx(t + ch * (0.07 + 0.2 * cos))}`;
   }
+  const f = t * 0.8; // (where the frill hangs from)
   return (
     `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(lean)})">` +
-    // the stem, flaring a little at the foot, and the skirt round it
+    // the stem, flaring a little at the foot, and the frill round it
     `<path d="M${fx(-sw / 2)} ${fx(t)}C${fx(-sw * 0.7)} ${fx(t * 0.6)} ${fx(-sw * 0.9)} ${fx(t * 0.25)} ${fx(-sw * 1.3)} 0H${fx(sw * 1.3)}C${fx(sw * 0.9)} ${fx(t * 0.25)} ${fx(sw * 0.7)} ${fx(t * 0.6)} ${fx(sw / 2)} ${fx(t)}Z" style="fill:url(#bn-stem-${hue})"/>` +
-    `<path d="M${fx(-sw * 0.8)} ${fx(t * 0.74)}Q0 ${fx(t * 0.74 + sw)} ${fx(sw * 0.8)} ${fx(t * 0.74)}Q0 ${fx(t * 0.74 - sw * 0.35)} ${fx(-sw * 0.8)} ${fx(t * 0.74)}Z" style="fill:${c.hi};fill-opacity:.5"/>` +
+    `<path d="M${fx(-sw * 0.55)} ${fx(f)}Q0 ${fx(f + sw * 0.2)} ${fx(sw * 0.55)} ${fx(f)}L${fx(sw * 1.1)} ${fx(f + sw * 0.8)}Q${fx(sw * 0.82)} ${fx(f + sw * 0.72)} ${fx(sw * 0.6)} ${fx(f + sw * 1.02)}Q${fx(sw * 0.28)} ${fx(f + sw * 0.86)} 0 ${fx(f + sw * 1.14)}Q${fx(-sw * 0.28)} ${fx(f + sw * 0.86)} ${fx(-sw * 0.6)} ${fx(f + sw * 1.02)}Q${fx(-sw * 0.82)} ${fx(f + sw * 0.72)} ${fx(-sw * 1.1)} ${fx(f + sw * 0.8)}Z" style="fill:${c.hi};fill-opacity:.72"/>` +
     // under the cap: the gills, lit from within
     `<ellipse cy="${fx(t + ch * 0.07)}" rx="${fx(cw * 0.465)}" ry="${fx(ch * 0.21)}" style="fill:${c.deep}"/>` +
-    `<path d="${gills}" style="stroke:${c.hi};stroke-opacity:.65;stroke-width:${fx(Math.max(0.6, cw * 0.012))}"/>` +
-    // the cap, its spots, and its rim (the brightest line of all)
+    `<path d="${gills}" style="stroke:${c.hi};stroke-opacity:.6;stroke-width:${fx(Math.max(0.5, cw * 0.008))}"/>` +
+    // the cap with a sheen on it, its spots, and its rim (the brightest line of all)
     `<path d="M${fx(-cw / 2)} ${fx(t)}C${fx(-cw / 2)} ${fx(t - ch * 1.35)} ${fx(cw / 2)} ${fx(t - ch * 1.35)} ${fx(cw / 2)} ${fx(t)}Q0 ${fx(t + ch * 0.26)} ${fx(-cw / 2)} ${fx(t)}Z" style="fill:url(#bn-cap-${hue})"/>` +
-    `<g style="fill:${c.hi};fill-opacity:.62">${spots}</g>` +
+    `<path d="M${fx(-cw * 0.42)} ${fx(t - ch * 0.42)}C${fx(-cw * 0.36)} ${fx(t - ch * 0.84)} ${fx(-cw * 0.14)} ${fx(t - ch * 1)} ${fx(cw * 0.08)} ${fx(t - ch * 0.97)}C${fx(-cw * 0.12)} ${fx(t - ch * 0.88)} ${fx(-cw * 0.3)} ${fx(t - ch * 0.72)} ${fx(-cw * 0.42)} ${fx(t - ch * 0.42)}Z" style="fill:${c.hi};fill-opacity:.4"/>` +
+    `<path d="${spots}" style="fill:${c.hi};fill-opacity:.66"/>` +
     `<path d="M${fx(-cw / 2)} ${fx(t)}Q0 ${fx(t + ch * 0.26)} ${fx(cw / 2)} ${fx(t)}" style="fill:none;stroke:${c.hi};stroke-opacity:.9;stroke-width:${fx(Math.max(0.8, cw * 0.018))};stroke-linecap:round"/>` +
     '</g>'
   );
@@ -2725,18 +2775,21 @@ function button(x, y, s, hue, lean = 0) {
   );
 }
 
-/** A bracket fungus growing out of a trunk at (x, y), w long, to the right (dir 1) or the left (-1). */
+/** A bracket fungus growing out of a trunk at (x, y), w long, to the right (dir 1) or the left (-1): lit underneath, with rings on top, its back fading into the bark. */
 function bracket(x, y, w, hue, dir) {
   const c = GLOW[hue];
-  // a distance out along the bracket, as a fraction `f` of its length: to the
-  // right or the left, by `dir`
+  /** A distance out along the bracket, as a part `f` of its length: to the right or the left, by `dir`. */
   const X = (f) => fx(dir * w * f);
+  /** And down it. */
+  const Y = (f) => fx(w * f);
   return (
-    `<g transform="translate(${fx(x)} ${fx(y)})">` +
-    // its lit underside, then the shelf itself with a growth ring or two
-    `<path d="M0 ${fx(w * 0.12)}C${X(0.3)} ${fx(w * 0.15)} ${X(0.72)} ${fx(w * 0.15)} ${X(1)} ${fx(w * 0.02)}C${X(0.74)} ${fx(w * 0.28)} ${X(0.3)} ${fx(w * 0.3)} 0 ${fx(w * 0.26)}Z" style="fill:${c.hi};fill-opacity:.8"/>` +
-    `<path d="M0 ${fx(-w * 0.1)}C${X(0.5)} ${fx(-w * 0.22)} ${X(1)} ${fx(-w * 0.1)} ${X(1)} ${fx(w * 0.02)}C${X(0.72)} ${fx(w * 0.16)} ${X(0.3)} ${fx(w * 0.16)} 0 ${fx(w * 0.13)}Z" style="fill:url(#bn-cap-${hue})"/>` +
-    `<path d="M${X(0.1)} ${fx(-w * 0.05)}Q${X(0.5)} ${fx(-w * 0.12)} ${X(0.86)} ${fx(-w * 0.01)}M${X(0.1)} ${fx(w * 0.03)}Q${X(0.45)} ${fx(-w * 0.03)} ${X(0.7)} ${fx(w * 0.05)}" style="fill:none;stroke:${c.deep};stroke-opacity:.5;stroke-width:${fx(Math.max(0.6, w * 0.02))}"/>` +
+    `<g transform="translate(${fx(x)} ${fx(y)})" style="mask:url(#${dir > 0 ? 'bn-tuck-right' : 'bn-tuck-left'})">` +
+    // its lit underside with its pores, then the shelf itself with its rings
+    `<path d="M${X(-0.14)} ${Y(0.08)}C${X(0.3)} ${Y(0.15)} ${X(0.74)} ${Y(0.14)} ${X(1)} ${Y(0)}C${X(0.8)} ${Y(0.27)} ${X(0.3)} ${Y(0.36)} ${X(-0.14)} ${Y(0.27)}Z" style="fill:${c.hi};fill-opacity:.85"/>` +
+    `<path d="M${X(0.1)} ${Y(0.21)}h.01M${X(0.26)} ${Y(0.22)}h.01M${X(0.42)} ${Y(0.21)}h.01M${X(0.58)} ${Y(0.19)}h.01M${X(0.74)} ${Y(0.14)}h.01M${X(0.18)} ${Y(0.27)}h.01M${X(0.34)} ${Y(0.27)}h.01M${X(0.5)} ${Y(0.25)}h.01" style="stroke:${c.deep};stroke-opacity:.5;stroke-width:${fx(w * 0.035)};stroke-linecap:round"/>` +
+    `<path d="M${X(-0.14)} ${Y(-0.1)}C${X(0.42)} ${Y(-0.26)} ${X(1)} ${Y(-0.15)} ${X(1)} ${Y(0)}C${X(0.76)} ${Y(0.17)} ${X(0.3)} ${Y(0.19)} ${X(-0.14)} ${Y(0.13)}Z" style="fill:url(#bn-cap-${hue})"/>` +
+    `<path d="M${X(0)} ${Y(-0.03)}Q${X(0.3)} ${Y(-0.1)} ${X(0.42)} ${Y(0)}Q${X(0.3)} ${Y(0.07)} ${X(0)} ${Y(0.06)}M${X(0.2)} ${Y(-0.12)}Q${X(0.62)} ${Y(-0.14)} ${X(0.7)} ${Y(-0.01)}Q${X(0.56)} ${Y(0.09)} ${X(0.24)} ${Y(0.1)}" style="fill:none;stroke:${c.deep};stroke-opacity:.45;stroke-width:${fx(Math.max(0.6, w * 0.022))};stroke-linecap:round"/>` +
+    `<path d="M${X(0.98)} ${Y(-0.03)}C${X(0.76)} ${Y(0.16)} ${X(0.3)} ${Y(0.18)} ${X(-0.1)} ${Y(0.12)}" style="fill:none;stroke:${c.hi};stroke-opacity:.9;stroke-width:${fx(Math.max(0.8, w * 0.03))};stroke-linecap:round"/>` +
     '</g>'
   );
 }
@@ -2824,11 +2877,12 @@ function vine(r, w, len, hue) {
     const x = w / 2 + (i % 2 ? 1 : -1) * w * between(r, 0.12, 0.32);
     d += `C${fx(px)} ${fx((y0 + y1) / 2)} ${fx(x)} ${fx((y0 + y1) / 2)} ${fx(x)} ${fx(y1)}`;
     const s = w * between(r, 0.2, 0.3);
-    leaves += `<ellipse cx="${fx(x + (i % 2 ? s : -s) * 0.7)}" cy="${fx(y1 - len * 0.03)}" rx="${fx(s)}" ry="${fx(s * 0.45)}" transform="rotate(${fx((i % 2 ? 1 : -1) * 28)} ${fx(x)} ${fx(y1)})"/>`;
+    const way = i % 2 ? 1 : -1;
+    leaves += `<g transform="translate(${fx(x)} ${fx(y1 - len * 0.02)}) rotate(${way * 24 + (way > 0 ? 0 : 180)}) scale(${fx(s / 10)} ${fx((way * s) / 10)})"><path d="M0 0C4-7 13-7 20-1C14 5 5 6 0 0Z"/><path d="M1 0Q10-2 17-1" style="fill:none;stroke:#2f7a62;stroke-opacity:.8;stroke-width:.8"/></g>`;
     if (i >= steps - 2) {
       const br = w * between(r, 0.09, 0.14);
       buds +=
-        `<circle cx="${fx(x)}" cy="${fx(y1 + br)}" r="${fx(br * 3.2)}" style="fill:rgba(${c.rgb}, .16)"/>` +
+        `<circle cx="${fx(x)}" cy="${fx(y1 + br)}" r="${fx(br * 5)}" style="fill:url(#bn-halo-${hue})"/>` +
         `<circle cx="${fx(x)}" cy="${fx(y1 + br)}" r="${fx(br)}" style="fill:${c.cap}"/>` +
         `<circle cx="${fx(x - br * 0.25)}" cy="${fx(y1 + br * 0.7)}" r="${fx(br * 0.4)}" style="fill:${c.hi}"/>`;
     }
@@ -2840,18 +2894,128 @@ function vine(r, w, len, hue) {
 /** A snail with a glowing shell, in a 60 x 38 box, heading right. */
 const SNAIL =
   '<svg viewBox="0 0 60 38" style="overflow:visible">' +
-  '<circle cx="25" cy="18" r="22" style="fill:rgba(95, 233, 224, .14)"/>' +
-  '<path d="M3 34C9 28 30 29 43 29C49 29 52 24 53 17L57 17.5C57 26 54 34 46 35H7Z" style="fill:#33455c"/>' +
-  '<path d="M53.5 18 51.5 8.5M56.5 18 59 9.5" style="fill:none;stroke:#33455c;stroke-width:1.6;stroke-linecap:round"/>' +
-  '<circle cx="51.3" cy="7.8" r="1.5" style="fill:#d6fffb"/><circle cx="59.2" cy="8.8" r="1.5" style="fill:#d6fffb"/>' +
-  '<circle cx="25" cy="18" r="13.5" style="fill:#2ba6a6"/>' +
-  '<path d="M25 18a2.6 2.6 0 1 1 2.6 2.6a5.6 5.6 0 1 1-5.6-5.6a8.6 8.6 0 1 1 8.6 8.6a11.4 11.4 0 1 1-11.4-11.4" style="fill:none;stroke:#d6fffb;stroke-width:1.9;stroke-linecap:round"/>' +
+  '<circle cx="25" cy="18" r="30" style="fill:url(#bn-halo-aqua)"/>' +
+  '<path d="M1 35.500C8 31 20 32 32 31C42 30 48 27 50 20C51 15.500 52 13 54.500 13C58 13 59.500 16.500 58.500 21C57 29 52 36 43 36.500H6Q2 36.500 1 35.500Z" style="fill:#4d7390"/>' +
+  '<path d="M8 35.200H42C50 34 55 28 56.500 21" style="fill:none;stroke:#8fc4d4;stroke-opacity:.6;stroke-width:1.200;stroke-linecap:round"/>' +
+  '<path d="M53.500 14 51.500 5.500M56.500 14 59.500 6.500" style="fill:none;stroke:#4d7390;stroke-width:1.700;stroke-linecap:round"/>' +
+  '<circle cx="51.300" cy="4.800" r="1.700" style="fill:#d6fffb"/><circle cx="59.800" cy="5.800" r="1.700" style="fill:#d6fffb"/>' +
+  '<path d="M40 24C41 10 33 2 24 2.500C14 3 8.500 11 10 20C11.500 28 18 32 26 31.500H37Q39.500 29 40 24Z" style="fill:#1f8f95"/><path d="M38 14C35 6 29 3 23.500 3.700C15.500 4.500 10.500 11 11.200 18.500C14 10 27 5 38 14Z" style="fill:#5fe9e0;fill-opacity:.55"/>' +
+  '<path d="M38.500 24C39.500 9 14 7 14 19.500C14 29.500 33 29 33 19.500C33 12 19 12 19 19.500C19 25.500 28.500 25 28.500 19.500C28.500 16 23.500 16 23.500 19.500" style="fill:none;stroke:#d6fffb;stroke-width:1.900;stroke-linecap:round"/>' +
   '</svg>';
+
+/** A little frog with glowing spots, in a 60 x 44 box, looking up to the right. */
+const FROG =
+  '<ellipse cx="29" cy="42" rx="26" ry="3" style="fill:#05050c;fill-opacity:.5"/>' +
+  // its back leg, body and pale throat
+  '<path d="M7 41C1 35 5 23 15 20C24 17 30 24 28 32C27 37 23 39 19 39H28Q29 41.500 27 42H10Q8 42 7 41Z" style="fill:#1c5f56"/>' +
+  '<path d="M9 33C7 24 15 15 27 10C35 6.500 47 7 53 13C57 17 56 22 51 25C46 28 44 31 43 35C40 38 30 39 24 38C16 38 10 37 9 33Z" style="fill:#2c8573"/>' +
+  '<path d="M55 17C54 23 50 25 47 27.500C43 31 43.500 34 42 36C36 37 33 34 34 29C35 23 45 22 55 17Z" style="fill:#c9f0b0"/>' +
+  // front legs and toes
+  '<path d="M36 27C41 29 42 35 41 39L46 41Q47 42.500 45 42.500H37Q35 42 35.500 39Q35 34 31 31Z" style="fill:#236d60"/>' +
+  '<path d="M17 25C24 22 29 28 27 34C26 37 22 39 19 39" style="fill:none;stroke:#174b45;stroke-width:1.200;stroke-linecap:round"/>' +
+  // spots that glow
+  '<circle cx="22" cy="19" r="8" style="fill:url(#bn-halo-lime)"/><circle cx="31" cy="15" r="7" style="fill:url(#bn-halo-lime)"/>' +
+  '<g style="fill:#b9f15a"><circle cx="22" cy="19" r="2.200"/><circle cx="31" cy="15" r="1.900"/><circle cx="14.500" cy="25" r="1.700"/><circle cx="29" cy="22" r="1.500"/><circle cx="15" cy="32" r="1.800"/></g>' +
+  // its smile and its eye
+  '<path d="M55 17.500C51 21 46 21 41 20.500" style="fill:none;stroke:#174b45;stroke-width:1.200;stroke-linecap:round"/>' +
+  '<circle cx="42" cy="10" r="6" style="fill:#2c8573"/><circle cx="42.800" cy="9.600" r="4.300" style="fill:#f1ffc9"/><ellipse cx="43.600" cy="9.600" rx="2.300" ry="3" style="fill:#0b1a1c"/><circle cx="44.500" cy="8.400" r=".9" style="fill:#fff"/>';
+
+/** A wet stone, its middle at (x, y) and s from there to its end, with the light on its top. */
+const wetStone = (x, y, s) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(s / 20)})">` +
+  '<path d="M-20 3C-20-7-11-12-1-12C10-12 20-7 20 2C20 9 11 12 0 12C-12 12-20 9-20 3Z" style="fill:#121130"/>' +
+  '<path d="M-18-1C-16-8-9-12-1-12C9-12 17-8 19-1C14 3 7 1 0 3C-7 5-13 3-18-1Z" style="fill:#2b2d63"/>' +
+  '<path d="M-14-5Q-8-10.500 0-10.500Q7-10.500 11-8" style="fill:none;stroke:#8fa4e6;stroke-opacity:.7;stroke-width:1.500;stroke-linecap:round"/></g>';
+
+/** A straight piece of wood from [x, y] to [x, y], w0 wide at the start and w1 at the end, as path data (always wound the same way, so pieces can overlap in one path). */
+function stick([x0, y0], [x1, y1], w0, w1) {
+  const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const [nx, ny] = [-(y1 - y0) / len / 2, (x1 - x0) / len / 2];
+  return `M${fx(x0 + nx * w0)} ${fx(y0 + ny * w0)}L${fx(x1 + nx * w1)} ${fx(y1 + ny * w1)}L${fx(x1 - nx * w1)} ${fx(y1 - ny * w1)}L${fx(x0 - nx * w0)} ${fx(y0 - ny * w0)}Z`;
+}
+
+/** A bare tree in the mist, as path data: its foot at (x, y), w wide there, reaching up past the top of the screen, leaning `lean` px, with a few broken branches. */
+function mistTree(r, x, y, w, lean) {
+  const top = [x + lean, -10];
+  /** The point a part `t` of the way up it. */
+  const at = (t) => [x + lean * t, y + (top[1] - y) * t];
+  let d =
+    stick([x, y], top, w, w * 0.62) +
+    stick([x - w * 0.9, y + w * 0.1], at(w / y), w * 0.7, w * 0.5) +
+    stick([x + w * 0.9, y + w * 0.1], at(w / y), w * 0.7, w * 0.5);
+  for (let i = Math.floor(between(r, 0, 3.4)); i > 0; i--) {
+    const side = r() < 0.5 ? -1 : 1;
+    const [bx, by] = at(between(r, 0.2, 0.85));
+    const len = w * between(r, 1.3, 3);
+    const tip = [bx + side * len, by - len * between(r, 0.4, 1)];
+    d +=
+      stick([bx, by], tip, w * 0.3, w * 0.1) +
+      stick(
+        [bx + side * len * 0.5, by + (tip[1] - by) * 0.5],
+        [bx + side * len * 0.7, tip[1] - len * 0.3],
+        w * 0.16,
+        w * 0.05
+      );
+  }
+  return d;
+}
+
+/** A pointed leaf as path data: from (x, y), `len` long and `w` wide, pointing `a` degrees round from the right. */
+function pointedLeaf(x, y, a, len, w) {
+  const [cos, sin] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+  /** A point `f` of the way along it and `g` to its side. */
+  const at = (f, g) => `${fx(x + cos * len * f - sin * w * g)} ${fx(y + sin * len * f + cos * w * g)}`;
+  return `M${fx(x)} ${fx(y)}C${at(0.25, -0.7)} ${at(0.7, -0.55)} ${at(1, 0)}C${at(0.7, 0.55)} ${at(0.25, 0.7)} ${fx(x)} ${fx(y)}Z`;
+}
+
+/** The trees standing back in the mist, across `w` px, their feet at `foot`: the furthest first, and palest. `M` is the shorter side of the picture. */
+function mistyTrees(r, w, foot, M) {
+  let out = '';
+  for (const [shade, every, thick] of [
+    ['#262456', 0.09, 0.022],
+    ['#1b1846', 0.17, 0.045],
+  ]) {
+    let trees = '';
+    for (let x = M * between(r, 0, every * 0.6); x < w; x += M * every * between(r, 0.6, 1.4)) {
+      const tw = M * thick * between(r, 0.65, 1.2);
+      trees += mistTree(r, x, foot, tw, between(r, -tw, tw) * 1.5);
+    }
+    out += `<path d="${trees}" style="fill:${shade}"/>`;
+  }
+  return out;
+}
+
+/** Moonlight slanting down through the leaves, across a picture w x h px. */
+function moonbeams(r, w, h, M) {
+  let out = '';
+  for (let i = 0; i < 5; i++) {
+    const x = w * between(r, 0.3, 0.95);
+    const bw = M * between(r, 0.04, 0.1);
+    const slant = h * between(r, 0.25, 0.4);
+    out += `<path d="M${fx(x)} 0H${fx(x + bw)}L${fx(x + bw * 1.6 - slant)} ${fx(h * 0.8)}H${fx(x - slant - bw * 0.6)}Z" style="fill:#9aa8ff;fill-opacity:${fx(between(r, 0.025, 0.05))}"/>`;
+  }
+  return out;
+}
+
+/** A moth with long tails on glowing wings, 100 x 100 about its middle: its wings beat by themselves (bn-wings). Its page needs the halos' colours (bn-halo-...). */
+function moth(hue) {
+  const c = GLOW[hue];
+  // one side's wings, to the right of its body
+  const wing =
+    `<path d="M2 2C13 0 25 8 25 18C25 28 22 33 26 47C16 42 14 30 11 22C7 15 3 10 2 2Z" style="fill:${c.deep}"/><path d="M4 5C12 5 21 10 21 18C21 27 20 33 23 43C17 37 16 28 13 20C10 14 6 10 4 5Z" style="fill:${c.cap};fill-opacity:.75"/>` +
+    `<path d="M1-3C9-23 31-33 46-28C45-14 28 3 2 4Z" style="fill:${c.cap}"/><path d="M1-3C9-23 31-33 46-28" style="fill:none;stroke:${c.hi};stroke-width:2.200;stroke-linecap:round"/><path d="M6-3Q22-10 40-21M6 0Q20-3 32-8" style="fill:none;stroke:${c.deep};stroke-opacity:.5;stroke-width:1"/><circle cx="25" cy="-14" r="4.200" style="fill:${c.hi}"/><circle cx="25" cy="-14" r="1.900" style="fill:${c.deep}"/><circle cx="16" cy="17" r="2.800" style="fill:${c.hi}"/>`;
+  return (
+    `<svg viewBox="-50 -50 100 100" style="overflow:visible"><circle r="62" style="fill:url(#bn-halo-${hue})"/></svg>` +
+    `<svg class="bn-wings" viewBox="-50 -50 100 100" style="overflow:visible">${wing}<g transform="scale(-1 1)">${wing}</g></svg>` +
+    `<svg viewBox="-50 -50 100 100"><path d="M-2-9Q-8-22-15-24M2-9Q8-22 15-24" style="fill:none;stroke:${c.hi};stroke-width:1.500;stroke-linecap:round"/><ellipse cy="3" rx="3.400" ry="12" style="fill:${c.hi}"/><circle cy="-8" r="3.400" style="fill:${c.hi}"/></svg>`
+  );
+}
 
 /**
  * Glowshrooms: a wood at night, lit only by what grows in it: parasols,
  * bells and brackets glowing lime, aqua and violet among the roots, on a
- * bough, along a ridge; ferns, hanging vines, mist, and spores drifting up.
+ * bough, along a ridge; ferns, hanging vines, mist, moths, and spores drifting
+ * up.
  */
 function glowshrooms(r) {
   const W = window.innerWidth;
@@ -2859,39 +3023,38 @@ function glowshrooms(r) {
   const M = Math.min(W, H);
   const wide = W / M > 1.3;
   const caps = []; // the big caps: { x, y, R, hue } (halos, spores and the win start here)
-  let defs = '';
-  for (const [hue, c] of Object.entries(GLOW)) {
-    defs +=
-      // a cap glows from underneath: bright at the rim, deep on top
-      `<radialGradient id="bn-cap-${hue}" cx=".5" cy="1" r="1"><stop offset="0" stop-color="${c.hi}"/><stop offset=".42" stop-color="${c.cap}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>` +
-      `<linearGradient id="bn-stem-${hue}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.hi}" stop-opacity=".98"/><stop offset=".4" stop-color="${c.cap}" stop-opacity=".88"/><stop offset="1" stop-color="${c.deep}" stop-opacity=".8"/></linearGradient>` +
-      `<radialGradient id="bn-halo-${hue}"><stop offset="0" stop-color="rgb(${c.rgb})" stop-opacity=".5"/><stop offset=".45" stop-color="rgb(${c.rgb})" stop-opacity=".16"/><stop offset="1" stop-color="rgb(${c.rgb})" stop-opacity="0"/></radialGradient>`;
-  }
-  defs +=
+  const paint =
+    glowPaint() +
     `<radialGradient id="bn-moonlit" cx="${fx(W * 0.62)}" cy="${fx(-H * 0.06)}" r="${fx(Math.max(W, H) * 0.75)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8f9bff" stop-opacity=".3"/><stop offset="1" stop-color="#8f9bff" stop-opacity="0"/></radialGradient>` +
     '<linearGradient id="bn-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea2ff" stop-opacity="0"/><stop offset=".6" stop-color="#8ea2ff" stop-opacity=".13"/><stop offset="1" stop-color="#8ea2ff" stop-opacity="0"/></linearGradient>' +
     `<linearGradient id="bn-slope" x1="0" y1="${fx(H * 0.58)}" x2="0" y2="${fx(H)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#14123a"/><stop offset=".35" stop-color="#0e0d28"/><stop offset="1" stop-color="#08081a"/></linearGradient>` +
     '<linearGradient id="bn-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0d20"/><stop offset="1" stop-color="#05050c"/></linearGradient>' +
+    lin('bn-haze', [
+      [0, '#8ea2ff', 0],
+      [0.45, '#8ea2ff', 0.17],
+      [1, '#8ea2ff', 0],
+    ]) +
+    lin('bn-fold', [
+      [0, '#8ea2ff', 0.13],
+      [0.16, '#8ea2ff', 0],
+    ]) +
+    lin('bn-brook', [
+      [0, '#5a68b8'],
+      [0.12, '#343f8c'],
+      [0.5, '#191f55'],
+      [1, '#0b0f2c'],
+    ]) +
     // (the light on the trunks' inner edges: strongest beside the mushrooms, gone by the roots)
     `<linearGradient id="bn-rim" x1="0" y1="${fx(H * 0.2)}" x2="0" y2="${fx(H * 0.97)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="rgb(${GLOW.aqua.rgb})" stop-opacity="0"/><stop offset=".5" stop-color="rgb(${GLOW.aqua.rgb})" stop-opacity=".2"/><stop offset=".8" stop-color="rgb(${GLOW.lime.rgb})" stop-opacity=".22"/><stop offset="1" stop-color="rgb(${GLOW.lime.rgb})" stop-opacity="0"/></linearGradient>`;
-  let far = `<defs>${defs}</defs><rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-moonlit)"/>`;
+  let far = `<defs>${paint}</defs><rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-moonlit)"/>`;
   // moonlight slanting down through the leaves
-  for (let i = 0; i < 5; i++) {
-    const x = W * between(r, 0.3, 0.95);
-    const w = M * between(r, 0.04, 0.1);
-    const slant = H * between(r, 0.25, 0.4);
-    far += `<path d="M${fx(x)} 0H${fx(x + w)}L${fx(x + w * 1.6 - slant)} ${fx(H * 0.8)}H${fx(x - slant - w * 0.6)}Z" style="fill:#9aa8ff;fill-opacity:${fx(between(r, 0.025, 0.05))}"/>`;
-  }
+  far += moonbeams(r, W, H, M);
   // the ridge across the middle (level enough for a snail to walk), and
   // behind it, trees going back into the mist
   const ridge = H * (W < H ? 0.6 : 0.66);
   // the ridge's height at x: nearly level, rising and falling a little
   const ry = (x) => ridge + M * 0.006 * Math.sin((x / W) * 11 + 2);
-  for (let x = between(r, 0, M * 0.06); x < W; x += M * between(r, 0.06, 0.14)) {
-    const w = M * between(r, 0.016, 0.05);
-    const lean = between(r, -w, w) * 1.5;
-    far += `<path d="M${fx(x - w / 2)} ${fx(ridge + M * 0.02)}L${fx(x - w * 0.36 + lean)} -4H${fx(x + w * 0.36 + lean)}L${fx(x + w / 2)} ${fx(ridge + M * 0.02)}Z" style="fill:#1b1846;fill-opacity:${fx(between(r, 0.45, 0.95))}"/>`;
-  }
+  far += mistyTrees(r, W, ridge + M * 0.02, M);
   far +=
     `<rect y="${fx(ridge - H * 0.26)}" width="${fx(W)}" height="${fx(H * 0.32)}" style="fill:url(#bn-mist)"/>` +
     // (a glow from over the ridge: more of them, out of sight)
@@ -2899,12 +3062,70 @@ function glowshrooms(r) {
   const rpts = [];
   for (let i = -1; i <= 13; i++) rpts.push([(i / 12) * W, ry((i / 12) * W)]);
   let mid = `<path d="M${fx(rpts[0][0])} ${fx(rpts[0][1])}${curve(rpts)}V${fx(H)}H${fx(rpts[0][0])}Z" style="fill:url(#bn-slope)"/>`;
-  // mossy humps break up its edge, which catches a little of the light
-  for (let x = between(r, 0, M * 0.1); x < W; x += M * between(r, 0.09, 0.22)) {
-    const rx = M * between(r, 0.05, 0.12);
-    mid += `<ellipse cx="${fx(x)}" cy="${fx(ry(x) + M * 0.012)}" rx="${fx(rx)}" ry="${fx(M * between(r, 0.018, 0.032))}" style="fill:#100f2e"/>`;
+  // (the ground behind it, paler in the mist)
+  let beyond = '';
+  for (let x = 0; x < W + M * 0.1; x += M * between(r, 0.1, 0.2)) {
+    beyond += oval(x, ridge + M * 0.01, M * between(r, 0.09, 0.17), M * between(r, 0.03, 0.06));
   }
-  mid += `<path d="M${fx(rpts[0][0])} ${fx(rpts[0][1])}${curve(rpts)}" style="fill:none;stroke:rgba(${GLOW.aqua.rgb}, .16);stroke-width:${fx(Math.max(1, M * 0.004))}"/>`;
+  mid = `<path d="${beyond}" style="fill:#1f1d4e"/>${mid}`;
+  // the slope comes down to us in folds, each with a little light on its top
+  for (const t of [0.13, 0.3, 0.5, 0.73]) {
+    const y = ridge + t * (H - M * 0.06 - ridge);
+    const fold = [];
+    for (let i = -1; i <= 9; i++) fold.push([(i / 8) * W, y + M * between(r, -0.02, 0.022) * (0.6 + t)]);
+    const d = `M${fx(fold[0][0])} ${fx(fold[0][1])}${curve(fold)}V${fx(H)}H${fx(fold[0][0])}Z`;
+    mid += `<path d="${d}" style="fill:${mix('#131138', '#0a0a1f', t)}"/><path d="${d}" style="fill:url(#bn-fold);fill-opacity:${fx(1.1 - t)}"/>`;
+  }
+  // mossy humps break up its edge
+  let humps = '';
+  for (let x = between(r, 0, M * 0.1); x < W; x += M * between(r, 0.07, 0.18)) {
+    humps += oval(x, ry(x) + M * 0.014, M * between(r, 0.04, 0.12), M * between(r, 0.018, 0.045));
+  }
+  mid += `<path d="${humps}" style="fill:#14123a"/>`;
+  // a brook, winding down from the ridge towards us and widening on its way,
+  // with the lights of the wood on it
+  const foot = H - M * 0.06; // (hidden by the ground close by)
+  /** The brook at a part `t` of the way down to us: [its middle, its width]. */
+  const brook = (t) => [
+    W * (wide ? 0.6 : 0.53) + M * (wide ? 0.13 : 0.1) * Math.sin(t * 6.2 + 0.4) * (0.35 + t),
+    M * (0.014 + 0.27 * t ** 1.2),
+  ];
+  {
+    const left = [];
+    const right = [];
+    for (let i = 0; i <= 14; i++) {
+      const [x, w] = brook(i / 14);
+      const y = ridge + (i / 14) * (foot - ridge);
+      left.push([x - (w / 2) * between(r, 0.9, 1.1), y]);
+      right.push([x + (w / 2) * between(r, 0.9, 1.1), y]);
+    }
+    const water = `${lumps(left)}L${lumps([...right].reverse()).slice(1)}Z`;
+    let shine = '';
+    let ripples = '';
+    for (let i = 0; i < 9; i++) {
+      const t = 0.1 + i * 0.1;
+      const [x, w] = brook(t);
+      const y = ridge + t * (foot - ridge);
+      const side = i % 2 ? 1 : -1;
+      shine += `<ellipse cx="${fx(x + side * w * 0.34)}" cy="${fx(y)}" rx="${fx(w * 0.42)}" ry="${fx(M * (0.03 + t * 0.06))}" style="fill:url(#bn-halo-${['lime', 'aqua', 'aqua', 'violet'][i % 4]})"/>`;
+      for (let k = 0; k < 5; k++) {
+        const rx = x + w * between(r, -0.42, 0.3);
+        ripples += `M${fx(rx)} ${fx(y + M * between(r, -0.03, 0.03))}q${fx(w * 0.07)} ${fx(-M * 0.004)} ${fx(w * between(r, 0.12, 0.2))} 0`;
+      }
+    }
+    mid +=
+      `<clipPath id="bn-brook-edge"><path d="${water}"/></clipPath>` +
+      `<path d="${water}" style="fill:#0a0a20;stroke:#0a0a20;stroke-width:${fx(M * 0.016)}"/><path d="${water}" style="fill:url(#bn-brook)"/>` +
+      `<g clip-path="url(#bn-brook-edge)">${shine}</g>` +
+      `<path d="${ripples}" style="fill:none;stroke:#cfe0ff;stroke-opacity:.32;stroke-width:${fx(Math.max(0.8, M * 0.0028))};stroke-linecap:round"/>`;
+    // stones along its banks, wet on top
+    for (let i = 0; i < 9; i++) {
+      const t = 0.08 + i * 0.1 + between(r, 0, 0.05);
+      const [x, w] = brook(t);
+      const s = M * (0.01 + 0.03 * t) * between(r, 0.7, 1.3);
+      mid += wetStone(x + (i % 2 ? 1 : -1) * w * 0.52, ridge + t * (foot - ridge), s);
+    }
+  }
   // mushrooms along the ridge, each with its own patch of light
   const along = wide ? [0.2, 0.3, 0.37, 0.47, 0.56, 0.63, 0.72, 0.8] : [0.2, 0.32, 0.44, 0.58, 0.7, 0.8];
   along.forEach((f, i) => {
@@ -2930,9 +3151,15 @@ function glowshrooms(r) {
     const room = H - M * 0.16 - ridge;
     const n = Math.max(0, Math.round((room / (M * 0.085)) * (wide ? 1.8 : 1.2)));
     for (let i = 0; i < n; i++) {
-      const x = W * between(r, 0.14, 0.86);
+      let x = W * between(r, 0.14, 0.86);
       const t = between(r, 0.12, 0.92);
-      slope.push([ridge + room * t, x, t]);
+      // (on the bank, not in the brook)
+      const [bx, bw] = brook((room * t) / (foot - ridge));
+      const keep = bw / 2 + M * (0.05 + 0.05 * t);
+      if (Math.abs(x - bx) < keep) x = bx + (x < bx ? -1 : 1) * keep;
+      // (nor behind the frog, on the biggest mushroom: see `stand` below)
+      const y = ridge + room * t;
+      if (Math.abs(x - W * 0.2) > M * 0.19 || y < H - M * 0.62) slope.push([y, x, t]);
     }
     slope.sort((p, q) => p[0] - q[0]);
     for (const [y, x, t] of slope) {
@@ -2956,56 +3183,39 @@ function glowshrooms(r) {
     const len = M * between(r, 0.012, 0.03);
     tufts += `M${fx(x)} ${fx(ry(x) + 1)}q${fx(between(r, -0.3, 0.3) * len)} ${fx(-len * 0.6)} ${fx(between(r, -0.6, 0.6) * len)} ${fx(-len)}`;
   }
-  mid += `<path d="${tufts}" style="fill:none;stroke:#1d4a3f;stroke-opacity:.8;stroke-width:${fx(Math.max(0.8, M * 0.0035))};stroke-linecap:round"/>`;
+  // and on the slope, longer as they come nearer
+  for (let i = Math.round((W / M) * 26); i > 0; i--) {
+    const t = between(r, 0.05, 0.9);
+    const [bx, bw] = brook(t);
+    const x = W * r();
+    if (Math.abs(x - bx) < bw * 0.55) continue;
+    const y = ridge + t * (foot - ridge);
+    for (const a of [-0.5, -0.15, 0.2, 0.55]) {
+      const len = M * (0.012 + 0.035 * t) * between(r, 0.7, 1.2);
+      tufts += `M${fx(x + a * len * 0.3)} ${fx(y)}q${fx(a * len * 0.2)} ${fx(-len * 0.6)} ${fx(a * len)} ${fx(-len)}`;
+    }
+  }
+  mid +=
+    `<path d="${tufts}" style="fill:none;stroke:#1d4a3f;stroke-opacity:.8;stroke-width:${fx(Math.max(0.8, M * 0.0035))};stroke-linecap:round"/>` +
+    // mist lying along the ridge
+    `<rect y="${fx(ridge - M * 0.09)}" width="${fx(W)}" height="${fx(M * 0.24)}" style="fill:url(#bn-haze)"/>`;
 
   // the near ground, rising to the roots at each side
   const gy = (x) =>
     H - M * 0.1 - M * 0.018 * Math.sin((x / W) * 7 + 1) - M * 0.05 * (Math.abs(x / W - 0.5) * 2) ** 2;
   const gpts = [];
   for (let i = -1; i <= 13; i++) gpts.push([(i / 12) * W, gy((i / 12) * W)]);
-  let near = `<path d="M${fx(gpts[0][0])} ${fx(gpts[0][1])}${curve(gpts)}V${fx(H)}H${fx(gpts[0][0])}Z" style="fill:url(#bn-earth)"/>`;
-  // two great trunks, one at each side, the light catching their inner edges
-  const trunks = [
-    [1, M * 0.13],
-    [-1, M * 0.11],
-  ];
-  for (const [dir, a] of trunks) {
-    // an x measured from this trunk's own edge of the screen: as it is for the
-    // left one, mirrored for the right
-    const X = (x) => fx(dir > 0 ? x : W - x);
-    const g0 = gy(dir > 0 ? a : W - a);
-    const edge = `C${X(a - M * 0.035)} ${fx(H * 0.3)} ${X(a - M * 0.055)} ${fx(H * 0.5)} ${X(a - M * 0.025)} ${fx(g0 - M * 0.17)}C${X(a)} ${fx(g0 - M * 0.06)} ${X(a + M * 0.07)} ${fx(g0 - M * 0.015)} ${X(a + M * 0.16)} ${fx(g0 + M * 0.02)}`;
-    near +=
-      `<path d="M${X(-4)} -4H${X(a)}${edge}V${fx(H)}H${X(-4)}Z" style="fill:#07060f"/>` +
-      `<path d="M${X(a)} -4${edge}" style="fill:none;stroke:url(#bn-rim);stroke-width:${fx(Math.max(1.2, M * 0.006))};stroke-linecap:round"/>`;
-    // bark
-    for (let i = 1; i <= 3; i++) {
-      const x = a * (i / 4);
-      near += `<path d="M${X(x)} 0C${X(x - M * 0.02)} ${fx(H * 0.3)} ${X(x + M * 0.015)} ${fx(H * 0.55)} ${X(x - M * 0.01)} ${fx(g0)}" style="fill:none;stroke:#100e24;stroke-width:${fx(Math.max(1, M * 0.004))}"/>`;
-    }
-    // bracket fungi up the trunk, lighting the bark round them
-    const n = W < H ? 5 : 3;
-    for (let i = 0; i < n; i++) {
-      const y = H * (0.2 + (i / n) * 0.42 + between(r, 0, 0.05));
-      // (the trunk's edge here, near enough)
-      const t = Math.min(1, Math.max(0, (y - H * 0.1) / (g0 - M * 0.17 - H * 0.1)));
-      const ex = a - M * 0.05 * Math.sin(t * Math.PI * 0.9);
-      const w = M * between(r, 0.055, 0.1);
-      const hue = dir > 0 ? (i % 2 ? 'lime' : 'aqua') : i % 2 ? 'aqua' : 'violet';
-      const bx = dir > 0 ? ex - M * 0.012 : W - ex + M * 0.012;
-      near +=
-        `<circle cx="${fx(bx + dir * w * 0.5)}" cy="${fx(y + w * 0.12)}" r="${fx(w * 1.25)}" style="fill:url(#bn-halo-${hue})"/>` +
-        bracket(bx, y, w, hue, dir);
-      caps.push({ x: bx + dir * w * 0.5, y: y + w * 0.1, R: w * 1.1, hue, small: true });
-    }
-  }
+  /** The ground from its edge, `low` px further down, to the bottom of the screen. */
+  const earth = (low) =>
+    `<path transform="translate(0 ${fx(low)})" d="M${fx(gpts[0][0])} ${fx(gpts[0][1])}${curve(gpts)}V${fx(H)}H${fx(gpts[0][0])}Z" style="fill:url(#bn-earth)"/>`;
+  let near = '';
   // a bough reaching out from the right-hand trunk across the top, mushrooms
   // growing along it and moss hanging from it
   {
-    const p0 = [W - M * 0.09, H * 0.36];
+    const p0 = [W - M * 0.03, H * (wide ? 0.42 : 0.4)]; // (inside the trunk, which is drawn over it)
     const p1 = [W * 0.74, H * 0.13];
     const p2 = [W * 0.4, H * 0.115];
-    const [outline, up] = limb(p0, p1, p2, M * 0.034, M * 0.008);
+    const [outline, up] = limb(p0, p1, p2, M * 0.046, M * 0.008);
     let moss = '';
     let on = '';
     for (let i = 2; i < up.length - 1; i++) {
@@ -3029,16 +3239,83 @@ function glowshrooms(r) {
     }
     near +=
       `<path d="${moss}" style="fill:none;stroke:#14332c;stroke-width:${fx(Math.max(1, M * 0.004))};stroke-linecap:round"/>` +
-      `<path d="${outline}" style="fill:#07060f"/>` +
+      `<path d="${outline}" style="fill:#120d26"/>` +
       `<path d="M${up.map((p) => `${fx(p[0])} ${fx(p[1])}`).join('L')}" style="fill:none;stroke:rgba(${GLOW.aqua.rgb}, .3);stroke-width:${fx(Math.max(1, M * 0.004))};stroke-linecap:round"/>` +
       on;
   }
-  // leaves closing in overhead, darkest in the corners
-  for (let i = 0; i < Math.round(10 + (W / M) * 6); i++) {
+  // two great trunks, one at each side, the light catching their inner edges
+  const trunks = [
+    [1, M * 0.13],
+    [-1, M * 0.11],
+  ];
+  for (const [dir, a] of trunks) {
+    // an x measured from this trunk's own edge of the screen: as it is for the
+    // left one, mirrored for the right
+    const X = (x) => fx(dir > 0 ? x : W - x);
+    const g0 = gy(dir > 0 ? a : W - a);
+    /** Its inner edge, from the top down into its roots, or a line of bark a part `f` of the way out to it. */
+    const edge = (f) =>
+      `M${X(a * f)} -4C${X((a - M * 0.035) * f)} ${fx(H * 0.3)} ${X((a - M * 0.055) * f)} ${fx(H * 0.5)} ${X((a - M * 0.025) * f)} ${fx(g0 - M * 0.17)}C${X(a * f)} ${fx(g0 - M * 0.06)} ${X((a + M * 0.07) * f)} ${fx(g0 - M * 0.015)} ${X((a + M * 0.16) * f)} ${fx(g0 + M * 0.02)}`;
+    near += `<path d="${edge(1)}V${fx(H)}H${X(-4)}V-4Z" style="fill:#080612"/>`;
+    // the light round its side: soft lines, one inside the other
+    for (const [f, w, o] of [
+      [0.66, 0.05, 0.35],
+      [0.78, 0.045, 0.45],
+      [0.88, 0.028, 0.55],
+    ])
+      near += `<path d="${edge(f)}" style="fill:none;stroke:#1f1840;stroke-opacity:${o};stroke-width:${fx(M * w)}"/>`;
+    // its bark: ridges running down into the roots, some of them broken
+    for (const f of [0.14, 0.3, 0.44, 0.58, 0.72, 0.86]) {
+      const gap = `${fx(M * between(r, 0.12, 0.3))} ${fx(M * between(r, 0.01, 0.03))}`;
+      near += `<path d="${edge(f + between(r, -0.03, 0.03))}" style="fill:none;stroke:#06040d;stroke-width:${fx(M * between(r, 0.005, 0.009))};stroke-dasharray:${gap}"/><path d="${edge(f + 0.045)}" style="fill:none;stroke:#3d3270;stroke-opacity:${fx(0.2 + f * 0.4)};stroke-width:${fx(Math.max(0.8, M * 0.0025))};stroke-dasharray:${gap}"/>`;
+    }
+    near += `<path d="${edge(1)}" style="fill:none;stroke:url(#bn-rim);stroke-width:${fx(Math.max(1.2, M * 0.006))};stroke-linecap:round"/>`;
+    // moss on the top of its root, in patches
+    let mossy = '';
+    for (let t = 0.04; t < 1; t += 0.02) {
+      const u = 1 - t;
+      const mx =
+        u ** 3 * (a - M * 0.025) +
+        3 * u * u * t * a +
+        3 * u * t * t * (a + M * 0.07) +
+        t ** 3 * (a + M * 0.16);
+      const my = g0 - M * (u ** 3 * 0.17 + 3 * u * u * t * 0.06 + 3 * u * t * t * 0.015 - t ** 3 * 0.02);
+      const s = M * 0.013 * Math.abs(Math.sin(t * 10 + dir)) * between(r, 0.6, 1.1);
+      if (s > M * 0.003) mossy += oval(X(mx - s * 0.7), my + s * 0.7, s * 1.1, s * 0.7);
+    }
+    near += `<path d="${mossy}" style="fill:#13332d"/>`;
+    // bracket fungi up the trunk, lighting the bark round them
+    const n = W < H ? 5 : 3;
+    for (let i = 0; i < n; i++) {
+      const y = H * (0.2 + (i / n) * 0.42 + between(r, 0, 0.05));
+      // (the trunk's edge here, near enough)
+      const t = Math.min(1, Math.max(0, (y - H * 0.1) / (g0 - M * 0.17 - H * 0.1)));
+      const ex = a - M * 0.05 * Math.sin(t * Math.PI * 0.9);
+      const w = M * between(r, 0.055, 0.1);
+      const hue = dir > 0 ? (i % 2 ? 'lime' : 'aqua') : i % 2 ? 'aqua' : 'violet';
+      const bx = dir > 0 ? ex - M * 0.012 : W - ex + M * 0.012;
+      near +=
+        `<circle cx="${fx(bx + dir * w * 0.5)}" cy="${fx(y + w * 0.12)}" r="${fx(w * 1.25)}" style="fill:url(#bn-halo-${hue})"/>` +
+        bracket(bx, y, w, hue, dir);
+      caps.push({ x: bx + dir * w * 0.5, y: y + w * 0.1, R: w * 1.1, hue, small: true });
+    }
+  }
+  // leaves closing in overhead, thickest in the corners: the ones behind a
+  // little lighter, and a few in front lit by what glows below
+  const leaves = ['', '', ''];
+  for (let i = Math.round(12 + (W / M) * 9); i > 0; i--) {
     const x = r() * W;
     const side = Math.abs(x / W - 0.5) * 2;
-    near += `<ellipse cx="${fx(x)}" cy="${fx(-M * 0.02 + side * M * 0.03)}" rx="${fx(M * between(r, 0.07, 0.14))}" ry="${fx(M * between(r, 0.03, 0.05 + side * 0.06))}" style="fill:#07060f"/>`;
+    const y = M * (side * 0.05 - 0.02);
+    leaves[1] += oval(x, y - M * 0.02, M * between(r, 0.07, 0.12), M * between(r, 0.03, 0.05));
+    for (let a = 12; a <= 168; a += between(r, 11, 19)) {
+      const len = M * between(r, 0.045, 0.085) * (0.8 + side * 0.5);
+      const layer = r() < 0.34 ? 0 : r() < 0.93 ? 1 : 2;
+      leaves[layer] += pointedLeaf(x + M * 0.0006 * (90 - a), y, a, len * (layer ? 1 : 1.25), len * 0.32);
+    }
   }
+  near += `<path d="${leaves[0]}" style="fill:#13102c"/><path d="${leaves[1]}" style="fill:#07060f"/><path d="${leaves[2]}" style="fill:#16382f"/>`;
+  near += earth(0);
   // The mushrooms close by: [kind, x (part of the width), height and cap
   // width (parts of the screen's short side), colour, lean]. Lime parasols by
   // the left-hand roots, violet bells by the right, aqua between.
@@ -3078,6 +3355,12 @@ function glowshrooms(r) {
         ? bell(r, s.x, y, s.h, s.cw, s.hue, s.lean)
         : parasol(r, s.x, y, s.h, s.cw, s.hue, s.lean);
     caps.push({ x: cx, y: cy, R, hue: s.hue });
+    // (a frog sits on the biggest cap)
+    if (s.h === 0.31 * M) {
+      const [px, py] = tipOf(s.x, y, s.h + s.cw * 0.43, s.lean);
+      const k = M * 0.0019;
+      stood += `<g transform="translate(${fx(px + s.cw * 0.06)} ${fx(py)}) rotate(4)">${put(FROG, -30 * k, -41 * k, k)}</g>`;
+    }
     // little ones round its foot
     for (let i = 0; i < 3; i++) {
       const bx = s.x + between(r, -1, 1) * s.cw * 0.9;
@@ -3085,37 +3368,22 @@ function glowshrooms(r) {
     }
   }
   near += pools + stood;
-  // grass in front of them, dark against the glow
-  let blades = '';
-  for (let x = 0; x < W; x += M * between(r, 0.012, 0.03)) {
-    const len = M * between(r, 0.02, 0.055);
-    blades += `M${fx(x)} ${fx(gy(x) + M * 0.02)}q${fx(between(r, -0.3, 0.3) * len)} ${fx(-len * 0.6)} ${fx(between(r, -0.7, 0.7) * len)} ${fx(-len)}`;
+  // grass in front of them, dark against the glow: two shades of it
+  const blades = ['', ''];
+  for (let x = 0; x < W; x += M * between(r, 0.007, 0.018)) {
+    const [len, w] = [M * between(r, 0.025, 0.07), M * between(r, 0.004, 0.0075)];
+    const [y, lean] = [gy(x) + M * 0.022, between(r, -0.55, 0.55) * len];
+    blades[r() < 0.6 ? 0 : 1] +=
+      `M${fx(x - w)} ${fx(y)}Q${fx(x - w * 0.4 + lean * 0.2)} ${fx(y - len * 0.6)} ${fx(x + lean)} ${fx(y - len)}Q${fx(x + w * 0.9 + lean * 0.25)} ${fx(y - len * 0.5)} ${fx(x + w)} ${fx(y)}Z`;
   }
-  near += `<path d="${blades}" style="fill:none;stroke:#0a1a1c;stroke-width:${fx(Math.max(1, M * 0.005))};stroke-linecap:round"/>`;
+  // (and the ground again, a little lower, over the feet of it all)
+  near += `<path d="${blades[1]}" style="fill:#174038"/><path d="${blades[0]}" style="fill:#0a1f1e"/>${earth(M * 0.02)}${pools}`;
   layout.caps = caps;
 
   let h =
     el('bg-glow', { background: 'linear-gradient(#090716, #110d29 40%, #131a33 68%, #0a1218)' }) +
     screen(far) +
     screen(mid);
-  // a snail making its way along the ridge, in no hurry at all
-  {
-    const sw = M * 0.085;
-    const x0 = W * 0.1;
-    h += el(
-      'bn-snail',
-      {
-        left: `${fx(x0)}px`,
-        top: `${fx(ridge - sw * 0.6)}px`,
-        width: `${fx(sw)}px`,
-        height: `${fx(sw * 0.633)}px`,
-        '--dx': `${fx(W * 0.62)}px`,
-        '--d': `${fx(Math.max(90, (W * 0.62) / (M * 0.0045)))}s`,
-        '--rs': 0.3,
-      },
-      SNAIL
-    );
-  }
   // ferns on the ridge, swaying
   for (const [xf, len] of [[0.13, 0.17], [0.9, 0.2], ...(wide ? [[0.52, 0.13]] : [])]) {
     const L = M * len;
@@ -3131,6 +3399,24 @@ function glowshrooms(r) {
         '--a': '1.6deg',
       },
       fern(r, L, 5)
+    );
+  }
+  // a snail making its way along the ridge, in no hurry at all
+  {
+    const sw = M * 0.085;
+    const x0 = W * 0.17;
+    h += el(
+      'bn-snail',
+      {
+        left: `${fx(x0)}px`,
+        top: `${fx(ridge - sw * 0.6)}px`,
+        width: `${fx(sw)}px`,
+        height: `${fx(sw * 0.633)}px`,
+        '--dx': `${fx(W * 0.6)}px`,
+        '--d': `${fx(Math.max(90, (W * 0.6) / (M * 0.0045)))}s`,
+        '--rs': 0.3,
+      },
+      SNAIL
     );
   }
   h += screen(near);
@@ -3170,6 +3456,31 @@ function glowshrooms(r) {
       vine(r, vw, len, ['aqua', 'lime', 'violet'][i % 3])
     );
   });
+  // two moths, wandering about on glowing wings
+  for (const [x, y, dir, hue] of wide
+    ? [
+        [0.4, 0.42, 1, 'aqua'],
+        [0.68, 0.34, -1, 'lime'],
+      ]
+    : [
+        [0.3, 0.44, 1, 'aqua'],
+        [0.66, 0.36, -1, 'lime'],
+      ]) {
+    const s = M * 0.085;
+    h += el(
+      'bn-moth',
+      {
+        left: `${fx(W * x)}px`,
+        top: `${fx(H * y)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--w': `${fx(M * 0.2 * dir)}px`,
+        '--h': `${fx(H * 0.09)}px`,
+        '--d': `${fx(between(r, 13, 18))}s`,
+      },
+      moth(hue)
+    );
+  }
   // every big cap breathes light
   for (const c of caps) {
     if (c.small) continue;
@@ -3184,58 +3495,38 @@ function glowshrooms(r) {
       '--delay': `${fx(-r() * 6)}s`,
     });
   }
-  // Spores lifting off the caps and wandering up into the dark. A cap's
-  // spores leave it a few at a time, and each little puff is ONE moving
-  // piece with its spores a little apart inside it: every moving piece costs
-  // the browser a little on each frame it draws, and a piece for every spore
-  // (two, in fact: one to rise and one inside it to wobble) made this one of
-  // the slowest themes to swipe over.
-  const byCap = new Map(); // cap -> its spores
-  for (let i = Math.round(34 + (W / M) * 10); i > 0; i--) {
-    const c = caps[Math.floor(r() * caps.length)];
-    const s = between(r, 0.5, 1.2);
-    const d = between(r, 9, 19);
-    const spore = {
-      s,
-      off: between(r, -1, 1) * c.R * 0.7, // (px to the side of the cap's middle)
-      dy: -between(r, 24, 62),
-      d,
-      delay: -r() * d,
-      rs: r(),
-      sx: between(r, 1, 3.4),
-      sd: between(r, 2.4, 4.6),
-      sdelay: -r() * 4,
-    };
-    if (!byCap.has(c)) byCap.set(c, []);
-    byCap.get(c).push(spore);
-  }
-  for (const [c, list] of byCap) {
+  // Spores lifting off some of the caps and wandering up into the dark, a few
+  // at a time: each little puff is ONE moving piece with its spores a little
+  // apart inside it, since every moving piece costs the browser a little on
+  // each frame it draws (a piece for every spore made this one of the slowest
+  // themes to swipe over).
+  const from = shuffled(r, caps);
+  for (const c of [
+    ...from.filter((c) => !c.small).slice(0, 5),
+    ...from.filter((c) => c.small).slice(0, wide ? 9 : 7),
+  ]) {
     const glow = `radial-gradient(circle, ${GLOW[c.hue].hi}, rgba(${GLOW[c.hue].rgb}, .7) 40%, transparent 72%)`;
-    for (let i = 0; i < list.length; i += 4) {
-      const lead = list[i]; // (places and times the puff; the others ride with it, a little lower)
-      const dots = list
-        .slice(i, i + 4)
-        .map(
-          (sp, k) =>
-            `<i style="left:calc(${fx(sp.off - lead.off)}px - ${fx(sp.s / 2)}vmin);top:calc(${fx(k ? 1.5 + sp.rs * 5 : 0)}vmin - ${fx(sp.s / 2)}vmin);width:${fx(sp.s)}vmin;height:${fx(sp.s)}vmin;background:${glow}"></i>`
-        )
-        .join('');
-      h += el(
-        'bn-spore',
-        {
-          left: `${fx(c.x + lead.off)}px`,
-          top: `${fx(c.y - c.R * 0.2)}px`,
-          '--dy': `${fx(lead.dy)}vmin`,
-          '--d': `${fx(lead.d)}s`,
-          '--delay': `${fx(lead.delay)}s`,
-          '--rs': fx(lead.rs),
-          '--sx': `${fx(lead.sx)}vmin`,
-          '--sd': `${fx(lead.sd)}s`,
-          '--sdelay': `${fx(lead.sdelay)}s`,
-        },
-        dots
-      );
+    let dots = '';
+    for (let k = 0; k < 4; k++) {
+      const s = between(r, 0.5, 1.2);
+      dots += `<i style="left:${fx(between(r, -4, 4))}vmin;top:${fx(k * between(r, 1.8, 2.8))}vmin;width:${fx(s)}vmin;height:${fx(s)}vmin;background:${glow}"></i>`;
     }
+    const d = between(r, 9, 17);
+    h += el(
+      'bn-spore',
+      {
+        left: `${fx(c.x + between(r, -0.5, 0.5) * c.R)}px`,
+        top: `${fx(c.y - c.R * 0.2)}px`,
+        '--dy': `${fx(-between(r, 26, 62))}vmin`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-r() * d)}s`,
+        '--rs': fx(between(r, 0.15, 0.9)),
+        '--sx': `${fx(between(r, 1, 3.4))}vmin`,
+        '--sd': `${fx(between(r, 2.4, 4.6))}s`,
+        '--sdelay': `${fx(-r() * 4)}s`,
+      },
+      dots
+    );
   }
   return h;
 }
@@ -3248,16 +3539,14 @@ function glowshrooms(r) {
 // which quarters the memory they take. They are soft glows: it doesn't show.
 const PUFF_SCALE = 0.5;
 
-/**
- * One cloud of spores from the cap c: n dots that end up fanned out above it, `far` away or so (to the left for side -1, the right for 1, both for 0).
- */
-function sporeCloud(r, c, side, n, far, M, t0) {
+/** One cloud of spores from the cap c: n dots that end up fanned out above it, `far` away or so. */
+function sporeCloud(r, c, n, far, M, t0) {
   const g = GLOW[c.hue];
   const k = PUFF_SCALE;
   // where each dot ends up, measured from the cap: [x, y, size]
   const dots = [];
   for (let i = 0; i < n; i++) {
-    const a = between(r, side > 0 ? 0 : -1.2, side < 0 ? 0 : 1.2); // up, fanning out
+    const a = between(r, -1.2, 1.2); // up, fanning out
     const reach = far * between(r, 0.45, 1.2);
     dots.push([Math.sin(a) * reach, -Math.cos(a) * reach, M * between(r, 0.01, 0.026)]);
   }
@@ -3283,7 +3572,7 @@ function sporeCloud(r, c, side, n, far, M, t0) {
       'transform-origin': `${fx(-x0 * k)}px ${fx(-y0 * k)}px`,
       '--s': fx(1 / k),
       // (the cloud curls outwards as it thins)
-      '--turn': `${fx((side || (r() < 0.5 ? -1 : 1)) * between(r, 4, 10))}deg`,
+      '--turn': `${fx((r() < 0.5 ? -1 : 1) * between(r, 4, 10))}deg`,
       '--d': `${fx(between(r, 1.4, 2.2))}s`,
       '--t': `${fx(t0 + r() * 0.2)}s`,
     },
@@ -3293,7 +3582,8 @@ function sporeCloud(r, c, side, n, far, M, t0) {
 
 /**
  * Win: every cap puffs: a flash of light and a cloud of spores from each, the
- * biggest ones twice (and they all breathe faster).
+ * biggest ones twice, and moths fly up out of them (and they all breathe
+ * faster).
  */
 function glowshroomsWin(r, W, H) {
   const M = Math.min(W, H);
@@ -3321,17 +3611,37 @@ function glowshroomsWin(r, W, H) {
       '--t': `${fx(t0)}s`,
     });
     if (c.small) {
-      h += sporeCloud(r, c, 0, 7, M * 0.15, M, t0);
+      h += sporeCloud(r, c, 7, M * 0.15, M, t0);
     } else {
       // a bigger cap throws its spores further
       const far = Math.max(M * 0.16, Math.min(M * 0.34, c.R * 1.4));
-      // (its cloud in two halves, which drift apart at their own speeds)
-      h += sporeCloud(r, c, -1, 8, far, M, t0);
-      h += sporeCloud(r, c, 1, 8, far, M, t0);
+      h += sporeCloud(r, c, 15, far, M, t0);
       // and from the biggest, a second, thinner puff
-      if (twice.has(c)) h += sporeCloud(r, c, 0, 10, far, M, t0 + 1.35);
+      if (twice.has(c)) h += sporeCloud(r, c, 10, far, M, t0 + 1.35);
     }
   });
+  // moths, up from the big caps and away, each on a bend of its own
+  shuffled(r, big)
+    .slice(0, 5)
+    .forEach((c, i) => {
+      const s = M * between(r, 0.09, 0.14);
+      const way = c.x < W / 2 ? 1 : -1;
+      h += el(
+        'bn-fly',
+        {
+          left: `${fx(c.x - s / 2)}px`,
+          top: `${fx(c.y - s / 2)}px`,
+          width: `${fx(s)}px`,
+          height: `${fx(s)}px`,
+          '--dx': `${fx(way * W * between(r, 0.05, 0.42))}px`,
+          '--dy': `${fx(-H * between(r, 0.45, 0.75))}px`,
+          '--bend': `${fx(-way * M * between(r, 0.08, 0.2))}px`,
+          '--t': `${fx(0.45 + i * 0.22)}s`,
+          '--d': `${fx(between(r, 2, 2.5))}s`,
+        },
+        moth(c.hue)
+      );
+    });
   return h;
 }
 

@@ -954,6 +954,70 @@
     opacity: 0;
   }
 }
+/* a moth: round about on a slow path, its wings beating (and in the win, up and away) */
+.bn-moth {
+  will-change: transform;
+  animation: bn-moth var(--d) ease-in-out infinite;
+}
+.bn-moth > svg,
+.bn-fly > svg {
+  position: absolute;
+  inset: 0;
+}
+@keyframes bn-moth {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-14deg);
+  }
+  18% {
+    transform: translate(var(--w), calc(var(--h) * -0.8)) rotate(16deg);
+  }
+  37% {
+    transform: translate(calc(var(--w) * 1.7), calc(var(--h) * 0.2)) rotate(34deg);
+  }
+  58% {
+    transform: translate(calc(var(--w) * 0.7), var(--h)) rotate(-24deg);
+  }
+  80% {
+    transform: translate(calc(var(--w) * -0.5), calc(var(--h) * 0.4)) rotate(-36deg);
+  }
+}
+#bg .bn-wings {
+  position: absolute;
+  animation: bn-wings 0.34s ease-in-out infinite alternate;
+}
+@keyframes bn-wings {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.38);
+  }
+}
+.bn-fly {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-fly var(--d) ease-in-out var(--t) both;
+}
+@keyframes bn-fly {
+  0% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.45 + var(--bend)), calc(var(--dy) * 0.45)) scale(1) rotate(-12deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.8) rotate(16deg);
+    opacity: 0;
+  }
+}
 /* a win's flash, swelling and fading (Citrus's rings of spray and its glints) */
 .bn-flash {
   border-radius: 50%;

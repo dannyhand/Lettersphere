@@ -1,0 +1,254 @@
+@@about
+A wood at night, lit only by what grows in it: glowing parasols, bells and shelf mushrooms, vines with bright berries, a brook, moths, and a frog sitting on the biggest cap. It's all SVG, moved by CSS.
+@@one glowingMushroom
+@@call glowingMushroom(240, 'aqua')
+@@win Every cap flashes and puffs out a cloud of spores, and moths fly up out of the light.
+@@things
+/** A glowing mushroom with little ones round its foot, `size` px high: 'lime', 'aqua' or 'violet'. */
+export function glowingMushroom(size, hue = 'lime', seed = 3) {
+  const r = seeded(seed);
+  const [x, y] = [size * 0.5, size * 0.94];
+  const [h, cw] = [size * 0.5, size * 0.66];
+  return box(
+    size,
+    size,
+    lights([[x, y - h - cw * 0.1, size * 0.5, hue]]) +
+      screen(
+        `<defs>${glowPaint()}</defs><ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(size * 0.44)}" ry="${fx(size * 0.06)}" style="fill:url(#bn-halo-${hue})"/>` +
+          button(size * 0.2, y, size * 0.13, hue, -9) +
+          button(size * 0.74, y - size * 0.01, size * 0.17, hue, 7) +
+          parasol(r, x, y, h, cw, hue, -3) +
+          button(size * 0.31, y + size * 0.03, size * 0.16, hue, 5) +
+          button(size * 0.84, y + size * 0.03, size * 0.11, hue, 12)
+      )
+  );
+}
+
+/** Three tall bell mushrooms, `size` px high. */
+export function bells(size, hue = 'violet', seed = 4) {
+  const r = seeded(seed);
+  const y = size * 0.95;
+  return box(
+    size,
+    size,
+    lights([
+      [size * 0.52, size * 0.28, size * 0.42, hue],
+      [size * 0.24, size * 0.52, size * 0.3, hue],
+    ]) +
+      screen(
+        `<defs>${glowPaint()}</defs><ellipse cx="${fx(size * 0.5)}" cy="${fx(y)}" rx="${fx(size * 0.42)}" ry="${fx(size * 0.05)}" style="fill:url(#bn-halo-${hue})"/>` +
+          bell(r, size * 0.5, y, size * 0.56, size * 0.29, hue, 2) +
+          bell(r, size * 0.68, y, size * 0.32, size * 0.22, hue, 11) +
+          bell(r, size * 0.33, y, size * 0.36, size * 0.24, hue, -9) +
+          button(size * 0.83, y + size * 0.01, size * 0.1, hue, 6)
+      )
+  );
+}
+
+/** Shelf mushrooms growing up the bark of a tree, filling a box of `w` x `h` px. */
+export function shelfMushrooms(w, h) {
+  const m = Math.min(w, h);
+  /** The tree's edge, a part `f` of the way out to it. */
+  const edge = (f) => `M${fx(w * 0.42 * f)} 0C${fx(w * 0.34 * f)} ${fx(h * 0.35)} ${fx(w * 0.36 * f)} ${fx(h * 0.68)} ${fx(w * 0.46 * f)} ${fx(h)}`;
+  let bark = `<path d="${edge(1)}H0V0Z" style="fill:#0d0a1c"/><path d="${edge(0.84)}" style="fill:none;stroke:#241c4a;stroke-width:${fx(w * 0.12)}"/>`;
+  [0.12, 0.3, 0.46, 0.62, 0.78, 0.92].forEach((f, i) => {
+    const gap = `${fx(m * (0.3 - i * 0.03))} ${fx(m * 0.03)}`;
+    bark += `<path d="${edge(f)}" style="fill:none;stroke:#06040d;stroke-width:${fx(m * 0.014)};stroke-dasharray:${gap}"/><path d="${edge(f + 0.04)}" style="fill:none;stroke:#4a3d86;stroke-opacity:.6;stroke-width:${fx(m * 0.006)};stroke-dasharray:${gap}"/>`;
+  });
+  // [part of the way across and down, how long, colour] each
+  const grown = [
+    [0.36, 0.2, 0.34, 'aqua'],
+    [0.32, 0.45, 0.48, 'violet'],
+    [0.35, 0.68, 0.4, 'lime'],
+    [0.42, 0.88, 0.26, 'aqua'],
+  ];
+  return box(
+    w,
+    h,
+    screen(`<defs>${glowPaint()}</defs>${bark}<path d="${edge(1)}" style="fill:none;stroke:#5fe9e0;stroke-opacity:.35;stroke-width:${fx(m * 0.008)}"/>`) +
+      lights(grown.map(([x, y, long, hue]) => [w * x + m * long * 0.5, h * y, m * long * 0.75, hue])) +
+      screen(grown.map(([x, y, long, hue]) => bracket(w * x, h * y, m * long, hue, 1)).join('')),
+    'glowshrooms-cut'
+  );
+}
+
+/** A ring of little mushrooms on a mossy mound, spores rising from them, `size` px across. */
+export function fairyRing(size, seed = 8) {
+  const r = seeded(seed);
+  const [x, y] = [size * 0.5, size * 0.68];
+  const hues = ['lime', 'aqua', 'violet'];
+  const ringOf = [];
+  for (let i = 0; i < 13; i++) {
+    const a = (i / 13) * Math.PI * 2 + 0.3;
+    ringOf.push([x + Math.cos(a) * size * 0.37, y + Math.sin(a) * size * 0.15, hues[i % 3], between(r, 0.14, 0.19) * (1 + Math.sin(a) * 0.2)]);
+  }
+  ringOf.sort((p, q) => p[1] - q[1]);
+  let tufts = '';
+  for (let i = 0; i < 46; i++) {
+    const a = r() * Math.PI * 2;
+    const [tx, ty] = [x + Math.cos(a) * size * 0.45 * Math.sqrt(r()), y + size * 0.03 + Math.sin(a) * size * 0.19 * Math.sqrt(r())];
+    tufts += `M${fx(tx)} ${fx(ty)}q${fx(between(r, -2, 2))} ${fx(-size * 0.02)} ${fx(between(r, -0.02, 0.02) * size)} ${fx(-size * between(r, 0.03, 0.06))}`;
+  }
+  let spores = '';
+  for (let i = 0; i < 5; i++) {
+    const c = GLOW[hues[i % 3]];
+    let dots = '';
+    for (let k = 0; k < 4; k++) {
+      const s = size * between(r, 0.012, 0.024);
+      dots += `<i style="left:${fx(between(r, -0.08, 0.08) * size)}px;top:${fx(k * size * 0.05)}px;width:${fx(s)}px;height:${fx(s)}px;background:radial-gradient(circle, ${c.hi}, rgba(${c.rgb}, .7) 40%, transparent 72%)"></i>`;
+    }
+    spores += el(
+      'bn-spore glowshrooms-spores',
+      { left: `${fx(size * (0.2 + i * 0.15))}px`, top: `${fx(size * 0.56)}px`, '--dy': `${fx(-size * between(r, 0.4, 0.55))}px`, '--sx': `${fx(size * 0.03)}px`, '--d': `${fx(between(r, 5, 7))}s`, '--delay': `${fx(-r() * 7)}s`, '--sd': '2.6s', '--sdelay': `${fx(-r() * 3)}s` },
+      dots
+    );
+  }
+  return box(
+    size,
+    size,
+    lights([[x, y - size * 0.06, size * 0.5, 'aqua']]) +
+      screen(
+        `<defs>${glowPaint()}</defs><ellipse cx="${fx(x)}" cy="${fx(y + size * 0.05)}" rx="${fx(size * 0.49)}" ry="${fx(size * 0.2)}" style="fill:#0b1a20"/><ellipse cx="${fx(x)}" cy="${fx(y + size * 0.02)}" rx="${fx(size * 0.47)}" ry="${fx(size * 0.18)}" style="fill:#14352f"/>` +
+          `<path d="${tufts}" style="fill:none;stroke:#2f7a62;stroke-opacity:.8;stroke-width:${fx(size * 0.007)};stroke-linecap:round"/>` +
+          ringOf.map(([mx, my, hue, s]) => `<ellipse cx="${fx(mx)}" cy="${fx(my)}" rx="${fx(size * 0.12)}" ry="${fx(size * 0.04)}" style="fill:url(#bn-halo-${hue})"/>${button(mx, my, size * s, hue, between(r, -10, 10))}`).join('')
+      ) +
+      spores
+  );
+}
+
+/** A moth on glowing wings, wandering about, `size` px across: 'lime', 'aqua' or 'violet'. */
+export function glowMoth(size, hue = 'aqua') {
+  const s = size * 0.76;
+  return box(
+    size,
+    size,
+    defs(glowPaint()) + el('bn-moth', { left: `${fx((size - s) / 2)}px`, top: `${fx((size - s) / 2)}px`, width: `${fx(s)}px`, height: `${fx(s)}px`, '--w': `${fx(size * 0.05)}px`, '--h': `${fx(size * 0.08)}px`, '--d': '9s' }, moth(hue))
+  );
+}
+
+/** A frog sitting on a glowing cap, `size` px across. */
+export function frog(size) {
+  const r = seeded(5);
+  const [x, y, cw] = [size * 0.5, size * 0.8, size * 0.92];
+  const k = size * 0.0082;
+  return box(
+    size,
+    size,
+    lights([[x, y - cw * 0.12, size * 0.5, 'lime']]) + screen(`<defs>${glowPaint()}</defs>${parasol(r, x, y, -size * 0.004, cw, 'lime', 0)}${put(FROG, x - 30 * k + size * 0.02, y - cw * 0.43 - 41 * k, k)}`),
+    'glowshrooms-cut'
+  );
+}
+
+/** A snail with a shining shell, going along a mossy branch, filling a box of `w` x `h` px. */
+export function snail(w, h) {
+  const m = Math.min(w, h);
+  const y = h * 0.72; // (the top of the branch)
+  const s = m * 0.5;
+  /** The branch's top or its underside: a bend across the box, at y. */
+  const bend = (y0) => `${fx(y0)}Q${fx(w * 0.5)} ${fx(y0 - m * 0.08)}`;
+  return box(
+    w,
+    h,
+    defs(glowPaint()) +
+      screen(
+        `<path d="M0 ${bend(y)} ${fx(w)} ${fx(y + m * 0.02)}V${fx(y + m * 0.17)}Q${fx(w * 0.5)} ${fx(y + m * 0.07)} 0 ${fx(y + m * 0.15)}Z" style="fill:#1d1838"/><path d="M0 ${bend(y)} ${fx(w)} ${fx(y + m * 0.02)}" style="fill:none;stroke:#2f7a62;stroke-width:${fx(m * 0.024)}"/>` +
+          button(w * 0.1, y - m * 0.012, m * 0.15, 'aqua', -8) +
+          button(w * 0.88, y - m * 0.004, m * 0.2, 'lime', 7) +
+          button(w * 0.97, y + m * 0.012, m * 0.12, 'lime', 14)
+      ) +
+      el('glowshrooms-crawl', { left: `${fx(w * 0.44 - s / 2)}px`, top: `${fx(y - m * 0.035 - s * 0.61)}px`, width: `${fx(s)}px`, height: `${fx(s * 0.633)}px` }, SNAIL),
+    'glowshrooms-cut'
+  );
+}
+
+/** A vine hanging down, its berries alight, `size` px high. */
+export function berryVine(size, seed = 6) {
+  const r = seeded(seed);
+  /** One vine, its middle at x, `long` px long. */
+  const one = (x, long, w, hue, secs) =>
+    el('bn-vine', { left: `${fx(x - w / 2)}px`, top: '0', width: `${fx(w)}px`, height: `${fx(long)}px`, '--d': `${secs}s`, '--a': '2.5deg' }, vine(r, w, long, hue));
+  return box(size, size, defs(glowPaint()) + one(size * 0.27, size * 0.66, size * 0.3, 'violet', 5) + one(size * 0.72, size * 0.52, size * 0.26, 'lime', 6) + one(size * 0.5, size * 0.88, size * 0.34, 'aqua', 7), 'glowshrooms-cut');
+}
+
+/** A fern with a light behind it, swaying, `size` px across. */
+export function swayingFern(size, seed = 2) {
+  const r = seeded(seed);
+  const long = size * 0.61;
+  const y = size * 0.9;
+  return box(
+    size,
+    size,
+    lights([
+      [size * 0.5, size * 0.56, size * 0.5, 'aqua'],
+      [size * 0.5, size * 0.76, size * 0.36, 'lime'],
+    ]) +
+      el('bn-frond', { left: `${fx(size * 0.012)}px`, top: `${fx(y - long)}px`, width: `${fx(long * 1.6)}px`, height: `${fx(long)}px`, '--d': '5s', '--a': '2deg' }, fern(r, long, 8)) +
+      screen(`<defs>${glowPaint()}</defs>${button(size * 0.4, y + size * 0.02, size * 0.17, 'lime', -10)}${button(size * 0.59, y + size * 0.03, size * 0.13, 'lime', 9)}${button(size * 0.5, y + size * 0.045, size * 0.1, 'aqua', 2)}`)
+  );
+}
+
+/** The wood in the mist, with moonlight slanting down, filling a box of `w` x `h` px. */
+export function mistyWood(w, h, seed = 12) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const foot = h * 0.86;
+  let out = `<defs>${glowPaint()}${lin('glowshrooms-mist', [[0, '#8ea2ff', 0], [0.7, '#8ea2ff', 0.24], [1, '#8ea2ff', 0]])}</defs>${moonbeams(r, w, h, m)}${mistyTrees(r, w, foot + m * 0.03, m * 1.5)}<rect y="${fx(h * 0.4)}" width="${fx(w)}" height="${fx(h * 0.56)}" style="fill:url(#glowshrooms-mist)"/>`;
+  let mounds = '';
+  for (let x = 0; x < w + m * 0.2; x += m * between(r, 0.12, 0.3)) mounds += oval(x, foot + m * 0.05, m * between(r, 0.14, 0.26), m * between(r, 0.05, 0.09));
+  out += `<path d="${mounds}M0 ${fx(foot + m * 0.03)}H${fx(w)}V${fx(h)}H0Z" style="fill:#0e0d28"/>`;
+  for (let x = m * 0.12, i = 0; x < w; x += m * between(r, 0.16, 0.34), i++) {
+    const hue = ['aqua', 'lime', 'violet'][i % 3];
+    const s = m * between(r, 0.12, 0.2);
+    out += `<circle cx="${fx(x)}" cy="${fx(foot - s * 0.6)}" r="${fx(s * 1.1)}" style="fill:url(#bn-halo-${hue})"/>`;
+    out += hue === 'violet' ? bell(r, x, foot + m * 0.02, s * 0.9, s * 0.55, hue, between(r, -8, 8)) : parasol(r, x, foot + m * 0.02, s * 0.8, s, hue, between(r, -8, 8));
+  }
+  return box(w, h, el('glowshrooms-full', { background: 'linear-gradient(#1a1840, #2a2a5c 70%, #12112e)' }) + screen(out), 'glowshrooms-cut');
+}
+@@drawn
+/** Soft lights that swell and fade: [x, y, how far it reaches, hue] each, in px. */
+const lights = (list) =>
+  list
+    .map(([x, y, reach, hue], i) =>
+      el('bn-halo', {
+        left: `${fx(x - reach)}px`,
+        top: `${fx(y - reach)}px`,
+        width: `${fx(reach * 2)}px`,
+        height: `${fx(reach * 2)}px`,
+        background: `radial-gradient(circle, rgba(${GLOW[hue].rgb}, .4), rgba(${GLOW[hue].rgb}, .14) 42%, transparent 70%)`,
+        '--d': `${3 + (i % 3) * 0.8}s`,
+        '--delay': `${-i * 1.3}s`,
+      })
+    )
+    .join('');
+@@css
+/* spores that rise by px, not by a share of the scene */
+.glowshrooms-spores > i {
+  position: absolute;
+  border-radius: 50%;
+}
+/* the snail, stretching along and gathering itself up */
+.glowshrooms-crawl {
+  position: absolute;
+  transform-origin: 0 100%;
+  animation: glowshrooms-crawl 3.4s ease-in-out infinite alternate;
+}
+@keyframes glowshrooms-crawl {
+  from {
+    transform: translateX(-8%) scaleX(1);
+  }
+  to {
+    transform: translateX(14%) scaleX(1.07);
+  }
+}
+@@paper radial-gradient(circle, #2b2960, #100f28)
+@@items
+{ id: 'mushroom', name: { en: 'Glowing mushroom', es: 'Seta brillante' }, draw: (s) => glowingMushroom(s) },
+{ id: 'wood', name: { en: 'Misty wood', es: 'Bosque con niebla' }, fills: true, wide: true, draw: (w, h) => mistyWood(w, h) },
+{ id: 'frog', name: { en: 'Frog', es: 'Rana' }, draw: (s) => frog(s) },
+{ id: 'moth', name: { en: 'Moth', es: 'Polilla' }, draw: (s) => glowMoth(s) },
+{ id: 'bells', name: { en: 'Bell mushrooms', es: 'Setas campana' }, draw: (s) => bells(s) },
+{ id: 'shelves', name: { en: 'Shelf mushrooms', es: 'Setas de repisa' }, fills: true, draw: (w, h) => shelfMushrooms(w, h) },
+{ id: 'ring', name: { en: 'Fairy ring', es: 'Corro de brujas' }, draw: (s) => fairyRing(s) },
+{ id: 'snail', name: { en: 'Snail', es: 'Caracol' }, fills: true, draw: (w, h) => snail(w, h) },
+{ id: 'vine', name: { en: 'Glowing berries', es: 'Bayas brillantes' }, draw: (s) => berryVine(s) },
+{ id: 'fern', name: { en: 'Fern', es: 'Helecho' }, draw: (s) => swayingFern(s) },
