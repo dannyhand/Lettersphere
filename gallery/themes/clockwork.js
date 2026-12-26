@@ -423,9 +423,9 @@ export function pocketWatch(size) {
   let marks = '';
   for (let i = 0; i < 12; i++)
     marks += `<path transform="rotate(${i * 30} 50 60)" d="M50 ${i % 3 ? 33.4 : 32.4}V${i % 3 ? 36.4 : 38.4}" style="stroke:#33424a;stroke-width:${i % 3 ? 1.3 : 2.4};stroke-linecap:round"/>`;
-  /** One of its hands, once round every `secs` seconds from `from` degrees. */
-  const hand = (cls, art, secs, from) =>
-    `<svg class="clockwork-whole ${cls}" style="--d:${secs}s;animation-delay:${fx((-secs * from) / 360)}s" viewBox="0 0 100 100">${art}</svg>`;
+  /** One of its hands, once round every `secs` seconds from `from` degrees, its middle at 50, `y`. */
+  const hand = (cls, art, secs, from, y) =>
+    `<svg class="clockwork-whole ${cls}" style="--d:${secs}s" viewBox="0 0 100 100"><g transform="rotate(${from} 50 ${y})">${art}</g></svg>`;
   return box(
     size,
     size,
@@ -440,19 +440,22 @@ export function pocketWatch(size) {
         'clockwork-small clockwork-second',
         '<path d="M50 77V69" style="stroke:#c9432b;stroke-width:1;stroke-linecap:round"/>',
         60,
-        220
+        220,
+        75
       ) +
       hand(
         'clockwork-mid clockwork-spin',
         '<path d="M50 63V46L48.6 44Q50 42.6 51.4 44L50 46" style="fill:#243a4c;stroke:#243a4c;stroke-width:2.2;stroke-linejoin:round"/>',
         7200,
-        306
+        306,
+        60
       ) +
       hand(
         'clockwork-mid clockwork-spin',
         '<path d="M50 65V35" style="stroke:#243a4c;stroke-width:1.7;stroke-linecap:round"/><circle cx="50" cy="60" r="2.6" style="fill:#243a4c"/>',
         600,
-        54
+        54,
+        60
       ) +
       '<svg class="clockwork-whole" viewBox="0 0 100 100"><path d="M24.6 48C28 40 34 35 41 32.6" style="fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:2.2;stroke-linecap:round"/></svg>'
   );
@@ -819,7 +822,8 @@ function dial(dx, dy, dr) {
   );
   // one of its hands: `len` of the dial's radius long and `w` of
   // it thick, turning once every `secs` seconds from `from` degrees (`cls` is
-  // the kind of turning: smooth, or in ticks)
+  // the kind of turning: smooth, or in ticks). It's drawn at `from` already, so
+  // the clock tells a time when nothing moves, too.
   const hand = (cls, len, w, colour, secs, from) =>
     sprite(
       cls,
@@ -828,8 +832,8 @@ function dial(dx, dy, dr) {
       dr * 2,
       dr * 2,
       `${fx(-dr)} ${fx(-dr)} ${fx(dr * 2)} ${fx(dr * 2)}`,
-      `<path d="M0 ${fx(dr * 0.16)}V${fx(-dr * len)}" style="stroke:${colour};stroke-width:${fx(Math.max(1, dr * w))};stroke-linecap:round"/><circle r="${fx(dr * 0.06)}" style="fill:${colour}"/>`,
-      { '--d': `${secs}s`, 'animation-delay': `${fx((-secs * from) / 360)}s` }
+      `<path transform="rotate(${from})" d="M0 ${fx(dr * 0.16)}V${fx(-dr * len)}" style="stroke:${colour};stroke-width:${fx(Math.max(1, dr * w))};stroke-linecap:round"/><circle r="${fx(dr * 0.06)}" style="fill:${colour}"/>`,
+      { '--d': `${secs}s` }
     );
   h +=
     hand('clockwork-spin clockwork-hand', 0.4, 0.075, BRASS[1], 9360, 305) +

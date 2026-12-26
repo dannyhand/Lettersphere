@@ -760,7 +760,8 @@ function dial(dx, dy, dr) {
   );
   // one of its hands: `len` of the dial's radius long and `w` of
   // it thick, turning once every `secs` seconds from `from` degrees (`cls` is
-  // the kind of turning: smooth, or in ticks)
+  // the kind of turning: smooth, or in ticks). It's drawn at `from` already, so
+  // the clock tells a time when nothing moves, too.
   const hand = (cls, len, w, colour, secs, from) =>
     sprite(
       cls,
@@ -769,8 +770,8 @@ function dial(dx, dy, dr) {
       dr * 2,
       dr * 2,
       `${fx(-dr)} ${fx(-dr)} ${fx(dr * 2)} ${fx(dr * 2)}`,
-      `<path d="M0 ${fx(dr * 0.16)}V${fx(-dr * len)}" style="stroke:${colour};stroke-width:${fx(Math.max(1, dr * w))};stroke-linecap:round"/><circle r="${fx(dr * 0.06)}" style="fill:${colour}"/>`,
-      { '--d': `${secs}s`, 'animation-delay': `${fx((-secs * from) / 360)}s` }
+      `<path transform="rotate(${from})" d="M0 ${fx(dr * 0.16)}V${fx(-dr * len)}" style="stroke:${colour};stroke-width:${fx(Math.max(1, dr * w))};stroke-linecap:round"/><circle r="${fx(dr * 0.06)}" style="fill:${colour}"/>`,
+      { '--d': `${secs}s` }
     );
   h +=
     hand('bg-spin bf-hand', 0.4, 0.075, BRASS[1], 9360, 305) +

@@ -136,9 +136,13 @@ change, or a new one is added.
 - **The Gallery** (`gallery/`, the website only: Danny wants it left out of the
   apps) has a copy of its own of each theme's art, in `gallery/themes/<id>.js`
   and `.css`. A change to a background or a win in `js/backgrounds-*.js` belongs
-  there too, if the theme is in the Gallery. Those two files must work by
-  themselves in anyone's project: they import nothing, and their class names
-  start with the theme's id. `TOOLS.md` says how to add a theme.
+  there too, if the theme is in the Gallery: run
+  `node tools/claude/make-gallery-theme.mjs <id>`, which makes both files from the
+  game's code and a recipe (`tools/claude/gallery-recipes/<id>.txt`). Change the
+  recipe, not the files. (Daylight, Mint and Coral have none, and are changed by
+  hand.) Those two files must work by themselves in anyone's project: they import
+  nothing, and their class names start with the theme's id. `TOOLS.md` says how
+  to add a theme.
 - **`how-to-play/`** repeats a few facts from the game (level count, letters
   per level, stars, the Daily Puzzle's rules): update it when they change.
 - **The moderation page** (`admin/index.html`) puts some content in as HTML:
@@ -156,7 +160,11 @@ change, or a new one is added.
 - Check the Gallery's themes with `node tools/check-gallery.mjs` (the release
   runs it too).
 - Test in a browser (Playwright works well), on a phone-sized window as well
-  as a big one, and check for errors in the console.
+  as a big one, and check for errors in the console. **`tools/claude/` has scripts
+  for this**, made in earlier sessions: pictures of any theme, screen, size and
+  language, speed on a slowed-down browser, memory leaks, functions without a
+  comment, and more. "Tools for Claude" in `TOOLS.md` lists them, and which to run
+  for what. A new script worth keeping goes there too.
 - **Every change to what players see must fit at every size, from 256 px wide**
   (a folded Galaxy Fold is 280px) up to desktop, including phone landscape (e.g.
   740×360): nothing overlapping, nothing cut off or running off the screen, and

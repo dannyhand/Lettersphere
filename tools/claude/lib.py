@@ -85,12 +85,19 @@ def level_words(number, root=REPO):
 
 # ---------------- the browser ----------------
 
-# Put in every page: counts frames and long tasks while __watch(true) is on.
+# Put in every page: __watch(true) starts counting frames and long tasks, __watch(false) stops.
 WATCH = """(() => {
-  let on = false, last = 0;
+  let turn = 0, on = false;
   window.__frames = []; window.__tasks = [];
-  const tick = (t) => { if (!on) return; if (last) __frames.push(t - last); last = t; requestAnimationFrame(tick); };
-  window.__watch = (yes) => { if (yes) { __frames.length = 0; __tasks.length = 0; last = 0; on = true; requestAnimationFrame(tick); } else on = false; };
+  window.__watch = (yes) => {
+    on = yes;
+    const mine = ++turn; // (the last count's frames stop here)
+    if (!yes) return;
+    __frames.length = __tasks.length = 0;
+    let last = 0;
+    const tick = (t) => { if (mine !== turn) return; if (last) __frames.push(t - last); last = t; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (on) __tasks.push(Math.round(e.duration)); }).observe({ type: 'longtask' }); } catch {}
 })();"""
 
@@ -186,6 +193,12 @@ async def show_theme(page, theme, wait=900):
         theme,
     )
     await page.wait_for_timeout(wait)
+
+
+async def only_scene(page):
+    """Hide everything but the background (and wait for what fades away to be gone)."""
+    await page.evaluate("document.getElementById('app').style.visibility = 'hidden'")
+    await page.wait_for_timeout(500)
 
 
 async def play_win(page, theme):

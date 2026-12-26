@@ -29,6 +29,8 @@ TILES = """async ([theme, ids, size]) => {
   link.rel = 'stylesheet'; link.href = `/gallery/themes/${theme}.css`;
   await new Promise((done) => { link.onload = done; document.head.append(link); });
   const { items, paper } = await import(`/gallery/themes/${theme}.js`);
+  const strange = ids.filter((id) => !items.some((i) => i.id === id));
+  if (strange.length) return `no such thing: ${strange.join(', ')} (there are ${items.map((i) => i.id).join(', ')})`;
   document.body.style.cssText = `margin:12px;display:grid;grid-template-columns:repeat(${size ? ids.length : 6},${size ? size + 'px' : '1fr'});gap:12px;grid-auto-flow:dense;font:13px sans-serif;text-align:center`;
   for (const item of items.filter((i) => !ids.length || ids.includes(i.id))) {
     const place = document.createElement('div');
@@ -51,10 +53,13 @@ def report(theme, problems):
 
 async def tiles(a, ids=(), size=0):
     """things and big: a theme's things on an empty page, with only its own two files."""
-    async with lib.browser(size=(size * len(ids) + 12 * len(ids) + 12 if size else 1180, 800)) as (page, problems):
+    window = ((size + 12) * len(ids) + 12, size + 50) if size else (1180, 800)
+    async with lib.browser(size=window) as (page, problems):
         for theme in a.themes:
             await page.goto(lib.SITE + 'empty.html')
-            await page.evaluate(TILES, [theme, list(ids), size])
+            wrong = await page.evaluate(TILES, [theme, list(ids), size])
+            if wrong:
+                raise SystemExit(f'{theme}: {wrong}')
             await page.wait_for_timeout(1000)
             file = a.out / f'{theme}-{"big" if size else "things"}.png'
             await page.screenshot(path=file, full_page=True)
@@ -115,8 +120,7 @@ async def compare(a):
             for w, h in lib.sizes(a.sizes):
                 await page.set_viewport_size(dict(width=w, height=h))
                 await lib.open_game(page, lib.save(theme, settings={'reduceMotion': True}), 'play')
-                await page.evaluate("document.getElementById('app').style.visibility = 'hidden'")
-                await page.wait_for_timeout(200)
+                await lib.only_scene(page)
                 game = await page.screenshot()
                 await page.evaluate(
                     """async (theme) => {

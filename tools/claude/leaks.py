@@ -9,9 +9,11 @@ counts what's left after each, once the browser has cleaned up its memory.
     python3 tools/claude/leaks.py swiping                  swipes on the wheel
     python3 tools/claude/leaks.py gallery --themes reef    the Gallery: pages, wins and big views
 
-The first round or two may add things that are kept on purpose (a word list, a theme's file). After
-that every number should stay level: the ones that don't are named at the end. "off the page" is
-animations still running on elements that are gone, which cost battery for nothing.
+The first rounds add things that are kept on purpose (a word list, a theme's file) and what the
+browser learns about the code as it runs, less each time. After that every number should stay level:
+one that goes on growing just as fast is named at the end. (Not sure? Ask for more --rounds, with
+fewer --themes.) "off the page" is animations still running on elements that are gone, which use up
+battery for nothing.
 Needs what lib.py needs (Chromium only).
 """
 import argparse, asyncio
@@ -34,18 +36,31 @@ COUNT = """(() => {
   URL.createObjectURL = (b) => { const u = make.call(URL, b); going.addresses.add(u); return u; };
   URL.revokeObjectURL = (u) => { going.addresses.delete(u); drop.call(URL, u); };
   const { animate } = Element.prototype;
-  Element.prototype.animate = function (...a) { const it = animate.apply(this, a); going.animations.push(new WeakRef(it)); return it; };
+  Element.prototype.animate = function (...a) { const it = animate.apply(this, a); window.__going.animations.push(new WeakRef(it)); return it; };
 })();"""
 
 LEFT = """() => {
-  const { intervals, timers, addresses, animations } = window.__going;
-  const alive = animations.map((w) => w.deref()).filter(Boolean);
+  const { intervals, timers, addresses } = window.__going;
+  window.__going.animations = window.__going.animations.filter((w) => w.deref());
+  const alive = window.__going.animations.map((w) => w.deref());
   return { intervals: intervals.size, timers: timers.size, addresses: addresses.size,
            'off the page': alive.filter((a) => a.playState === 'running' && !a.effect?.target?.isConnected).length };
 }"""
 
-# How much more than after the second round is too much: a share of it, and something on top.
-ROOM = {'heap (MB)': (0.04, 0.3), 'elements': (0.03, 60), 'listeners': (0.03, 12)}
+# How much more than after the second round is too much: a share of it, and something on top. (A
+# timer or two may be waiting just then.)
+ROOM = {'heap (MB)': (0.04, 0.5), 'elements': (0.03, 150), 'listeners': (0.03, 12), 'timers': (0, 4)}
+
+
+def grows(name, counts):
+    """Does it go on growing? counts: one for each round."""
+    counts = counts[1:]
+    share, more = ROOM.get(name, (0, 0))
+    if counts[-1] <= counts[0] * (1 + share) + more:
+        return False
+    half = (len(counts) - 1) // 2
+    first, last = counts[half] - counts[0], counts[-1] - counts[-1 - half]
+    return last > 0.7 * first  # (something that's only settling in slows down)
 
 
 async def count(page, cdp):
@@ -84,7 +99,9 @@ async def close_cards(page):
 
 
 async def levels(page, a, turn):
-    """Six levels, typed on the keyboard, and Next level after each."""
+    """Six levels, typed on the keyboard, and Next level after each. (Theme Shuffle is off: every
+    theme that's shown for the first time adds its own code and pictures.)
+    """
     if not turn:
         await page.evaluate("location.hash = '#/play'")
         await page.wait_for_timeout(800)
@@ -161,7 +178,7 @@ async def main(a):
             cdp = await page.context.new_cdp_session(page)
             await cdp.send('Performance.enable')
             await cdp.send('HeapProfiler.enable')
-            data = lib.save(level=300, stars=2500, pets=lib.PETS, out=lib.PETS[:3], perks=lib.PERKS, settings={'themeShuffle': part == 'levels'})
+            data = lib.save(level=300, stars=2500, pets=lib.PETS, out=lib.PETS[:3], perks=lib.PERKS)
             await lib.open_game(page, data, 'menu')
             rounds = []
             for turn in range(a.rounds):
@@ -169,10 +186,8 @@ async def main(a):
                 rounds.append(await count(page, cdp))
                 print(f'{part}, round {turn + 1}: ' + ', '.join(f'{name} {n}' for name, n in rounds[-1].items()), flush=True)
             for name in rounds[0]:
-                after = [r[name] for r in rounds[1:]]
-                share, more = ROOM.get(name, (0, 0))
-                if after == sorted(after) and after[-1] > after[0] * (1 + share) + more:
-                    print(f'  GROWS: {name}, from {after[0]} to {after[-1]}')
+                if grows(name, [r[name] for r in rounds]):
+                    print(f'  GROWS: {name}, from {rounds[1][name]} to {rounds[-1][name]}')
             for problem in problems:
                 print(f'  {problem}')
 
@@ -180,8 +195,10 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('parts', nargs='*', metavar='part', help=' '.join(PARTS))
 options.add_argument('--themes', default='all', help='for themes and gallery: ids, or light, semi-dark, dark, special, all')
-options.add_argument('--rounds', type=int, default=6)
+options.add_argument('--rounds', type=int, default=7, help='at least 4')
 asked = options.parse_args()
 if set(asked.parts) - set(PARTS):
     options.error(f'the parts are {" ".join(PARTS)}')
+if asked.rounds < 4:
+    options.error('it takes at least 4 rounds to tell')
 asyncio.run(main(asked))

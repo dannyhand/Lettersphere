@@ -37,7 +37,7 @@ async def main(a):
                 )
             else:
                 await lib.open_game(page, lib.save(a.theme), 'play', 1500 * a.slow)
-                await page.evaluate("document.getElementById('app').style.visibility = 'hidden'")
+                await lib.only_scene(page)
             await cdp.send('Animation.setPlaybackRate', {'playbackRate': 1 / a.slow})
             await page.wait_for_timeout(500)
             due = time.monotonic()

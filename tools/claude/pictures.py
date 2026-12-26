@@ -70,7 +70,7 @@ async def take(a, out, root=lib.REPO, more=''):
                     if screen == 'won':
                         await finish(page, a.level)
                     if bare:
-                        await page.evaluate("document.getElementById('app').style.visibility = 'hidden'")
+                        await lib.only_scene(page)
                     for selector in a.click:
                         await page.click(selector)
                         await page.wait_for_timeout(500)
