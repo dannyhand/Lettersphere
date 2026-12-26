@@ -1,0 +1,491 @@
+/*! Clockwork, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for clockwork.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.clockwork {
+  position: relative;
+}
+.clockwork-scene,
+.clockwork-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.clockwork-scene {
+  background: #22403c;
+}
+.clockwork > * {
+  position: absolute;
+}
+.clockwork svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.clockwork-shape {
+  will-change: transform;
+}
+
+.clockwork-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.clockwork-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in clockwork.js) */
+.clockwork-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.clockwork-spin {
+  animation: clockwork-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes clockwork-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.clockwork-spin-rev {
+  animation: clockwork-spin var(--d) linear var(--delay, 0s) infinite reverse;
+}
+
+.clockwork-twinkle {
+  animation: clockwork-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes clockwork-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.clockwork-glow {
+  inset: 0;
+}
+
+/* pictures that are the inside of a piece that moves */
+.clockwork-still > svg,
+.clockwork-hand > svg,
+.clockwork-second > svg,
+.clockwork-gear > svg,
+.clockwork-pendulum > svg,
+.clockwork-escape > svg,
+.clockwork-anchor > svg,
+.clockwork-balance > svg,
+.clockwork-spring > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the big wheel turns with clockwork-spin; a car hangs from the rim by the middle of
+   its top edge and turns the other way (clockwork-spin-rev) about that point */
+.clockwork-gear {
+  will-change: transform;
+}
+
+/* (the wheels turn with clockwork-spin and clockwork-spin-rev: js sets each one's time from
+   its count of teeth) */
+/* the pendulum, hung from the top of its rod */
+.clockwork-pendulum {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: clockwork-pendulum var(--d) ease-in-out infinite alternate;
+}
+@keyframes clockwork-pendulum {
+  from {
+    transform: rotate(-11deg);
+  }
+  to {
+    transform: rotate(11deg);
+  }
+}
+
+/* the escape wheel: let round one tooth at a time (15 teeth) */
+.clockwork-escape {
+  will-change: transform;
+  animation: clockwork-spin var(--d) steps(15) infinite;
+}
+
+/* the anchor rocking over it, a tick each way */
+.clockwork-anchor {
+  will-change: transform;
+  animation: clockwork-anchor var(--d) steps(1) infinite;
+}
+@keyframes clockwork-anchor {
+  0% {
+    transform: rotate(-7deg);
+  }
+  50%,
+  100% {
+    transform: rotate(7deg);
+  }
+}
+
+/* the balance wheel swinging one way and back, and its spring winding and unwinding with it */
+.clockwork-balance {
+  will-change: transform;
+  animation: clockwork-balance var(--d) ease-in-out infinite alternate;
+}
+@keyframes clockwork-balance {
+  from {
+    transform: rotate(-130deg);
+  }
+  to {
+    transform: rotate(130deg);
+  }
+}
+
+.clockwork-spring {
+  will-change: transform;
+  animation: clockwork-spring var(--d) ease-in-out infinite alternate;
+}
+@keyframes clockwork-spring {
+  from {
+    transform: rotate(-40deg) scale(0.9);
+  }
+  to {
+    transform: rotate(40deg) scale(1.08);
+  }
+}
+
+/* the dial's seconds hand: sixty ticks to a turn */
+.clockwork-second {
+  will-change: transform;
+  animation: clockwork-spin var(--d) steps(60) infinite;
+}
+
+/* the cuckoo's doors standing open while it's out */
+.clockwork-doors {
+  animation: clockwork-doors 4s linear both;
+}
+@keyframes clockwork-doors {
+  0%,
+  7% {
+    opacity: 0;
+  }
+  10%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* the cuckoo: out of the dark, big, then bowing at each call, then back in */
+.clockwork-cuckoo {
+  transform-origin: 50% 66%;
+  will-change: transform, opacity;
+  animation: clockwork-cuckoo 4s ease-in-out both;
+}
+@keyframes clockwork-cuckoo {
+  0%,
+  9% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  11% {
+    opacity: 1;
+  }
+  18% {
+    transform: translate(14%, 4%) scale(1.12);
+  }
+  26% {
+    transform: translate(17%, 7%) scale(1.12) rotate(16deg);
+  }
+  34% {
+    transform: translate(14%, 3%) scale(1.12) rotate(-7deg);
+  }
+  43% {
+    transform: translate(17%, 7%) scale(1.12) rotate(16deg);
+  }
+  51% {
+    transform: translate(14%, 3%) scale(1.12) rotate(-7deg);
+  }
+  60% {
+    transform: translate(17%, 7%) scale(1.12) rotate(16deg);
+  }
+  68%,
+  80% {
+    transform: translate(14%, 3%) scale(1.12) rotate(-3deg);
+    opacity: 1;
+  }
+  90% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+}
+
+.clockwork-cuckoo > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.clockwork-wing {
+  transform-origin: 46% 50%;
+  animation: clockwork-wing 0.17s ease-in-out infinite alternate;
+}
+@keyframes clockwork-wing {
+  from {
+    transform: rotate(14deg);
+  }
+  to {
+    transform: rotate(-34deg) scaleY(0.86);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.clockwork-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: clockwork-win 4s ease-in-out both;
+}
+@keyframes clockwork-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.clockwork-win > * {
+  position: absolute;
+}
+
+/* the win: a flash from the middle of a wheel */
+.clockwork-gleam {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: clockwork-gleam 1.3s ease-out var(--t) both;
+}
+@keyframes clockwork-gleam {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* a note of its song, floating up */
+.clockwork-note {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: clockwork-note 1.6s ease-out var(--t) both;
+}
+@keyframes clockwork-note {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  20%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+
+/* ...and sparks off a rim, one piece (js: cluster) */
+.clockwork-sparks {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: clockwork-sparks var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
+}
+@keyframes clockwork-sparks {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.clockwork-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the plate the works are mounted on */
+.clockwork-plate {
+  background: radial-gradient(ellipse at 50% 40%, #2a4d48, #1d3835 75%);
+}
+/* a cuckoo clock's cuckoo comes out again and again */
+.clockwork-again .clockwork-doors,
+.clockwork-again .clockwork-cuckoo {
+  animation-duration: 7s;
+  animation-iteration-count: infinite;
+}
+/* the cuckoo by itself, bowing as it calls */
+.clockwork-bow {
+  position: absolute;
+  inset: 0;
+  transform-origin: 48% 68%;
+  animation: clockwork-bow 0.9s ease-in-out infinite alternate;
+}
+@keyframes clockwork-bow {
+  0%,
+  25% {
+    transform: rotate(-6deg);
+  }
+  80%,
+  100% {
+    transform: rotate(15deg);
+  }
+}
+/* its wing, beating about the shoulder */
+.clockwork-beat {
+  transform-origin: 58% 49%;
+  animation: clockwork-wing 0.24s ease-in-out infinite alternate;
+}
+/* a pocket watch's hands, about the middles of its two dials */
+.clockwork-mid {
+  transform-origin: 50% 60%;
+}
+.clockwork-small {
+  transform-origin: 50% 75%;
+}
+/* a key turning on its shank, seen from the side: a half turn, a rest, and the other half */
+.clockwork-wind {
+  will-change: transform;
+  animation: clockwork-wind 2.8s linear infinite;
+}
+@keyframes clockwork-wind {
+  0%,
+  8% {
+    transform: scaleX(1);
+  }
+  16% {
+    transform: scaleX(0.71);
+  }
+  24% {
+    transform: scaleX(0.02);
+  }
+  32% {
+    transform: scaleX(-0.71);
+  }
+  40%,
+  58% {
+    transform: scaleX(-1);
+  }
+  66% {
+    transform: scaleX(-0.71);
+  }
+  74% {
+    transform: scaleX(0.02);
+  }
+  82% {
+    transform: scaleX(0.71);
+  }
+  90%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+/* light on a ruby */
+.clockwork-glint {
+  position: absolute;
+  left: 18%;
+  top: 14%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 214, 226, 0.5) 40%, transparent);
+}
+/* a screw being driven: a quarter turn at a time */
+.clockwork-drive {
+  animation: clockwork-drive 5s ease-in-out infinite;
+}
+@keyframes clockwork-drive {
+  0%,
+  10% {
+    transform: rotate(-25deg);
+  }
+  20%,
+  35% {
+    transform: rotate(65deg);
+  }
+  45%,
+  60% {
+    transform: rotate(155deg);
+  }
+  70%,
+  85% {
+    transform: rotate(245deg);
+  }
+  95%,
+  100% {
+    transform: rotate(335deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .clockwork * {
+    animation: none !important;
+  }
+  .clockwork .clockwork-twinkle {
+    opacity: 0.45;
+  }
+  .clockwork .clockwork-anchor {
+    transform: rotate(-7deg);
+  }
+}
+.reduce-motion .clockwork * {
+  animation: none !important;
+}
+.reduce-motion .clockwork .clockwork-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .clockwork .clockwork-anchor {
+  transform: rotate(-7deg);
+}

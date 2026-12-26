@@ -190,22 +190,6 @@
   right: 0;
   bottom: 0;
 }
-.bx-scan {
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 22vh;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 7%, transparent), transparent);
-  animation: bx-scan var(--d) linear infinite;
-}
-@keyframes bx-scan {
-  from {
-    transform: translateY(-25vh);
-  }
-  to {
-    transform: translateY(105vh);
-  }
-}
 .bx-trail {
   left: 0;
   height: 3px;
@@ -352,7 +336,7 @@
 .bx-brackets > svg {
   display: block;
 }
-/* a faint line of light sweeping down the display */
+/* a faint line of light sweeping down the display (and down Neon Blue's sky) */
 .bx-scan {
   left: 0;
   right: 0;

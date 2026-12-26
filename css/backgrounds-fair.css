@@ -190,24 +190,126 @@
   will-change: transform;
   animation: bg-spin var(--d) steps(60) infinite;
 }
-/* the win: the strike, as a ring widening from a wheel */
-.bf-ring {
-  border-radius: 50%;
-  border: 2px solid #f1d489;
+/* the win: a flash from the middle of a wheel */
+.bf-gleam {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bf-ring 1.6s ease-out var(--t) both;
+  animation: bf-gleam 1.3s ease-out var(--t) both;
 }
-@keyframes bf-ring {
+@keyframes bf-gleam {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+/* the cuckoo's doors standing open while it's out */
+.bf-doors {
+  animation: bf-doors 4s linear both;
+}
+@keyframes bf-doors {
+  0%,
+  7% {
+    opacity: 0;
+  }
+  10%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* the cuckoo: out of the dark, big, then bowing at each call, then back in */
+.bf-cuckoo {
+  transform-origin: 50% 66%;
+  will-change: transform, opacity;
+  animation: bf-cuckoo 4s ease-in-out both;
+}
+.bf-cuckoo > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes bf-cuckoo {
+  0%,
+  9% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  11% {
+    opacity: 1;
+  }
+  18% {
+    transform: translate(14%, 4%) scale(1.12);
+  }
+  26% {
+    transform: translate(17%, 7%) scale(1.12) rotate(16deg);
+  }
+  34% {
+    transform: translate(14%, 3%) scale(1.12) rotate(-7deg);
+  }
+  43% {
+    transform: translate(17%, 7%) scale(1.12) rotate(16deg);
+  }
+  51% {
+    transform: translate(14%, 3%) scale(1.12) rotate(-7deg);
+  }
+  60% {
+    transform: translate(17%, 7%) scale(1.12) rotate(16deg);
+  }
+  68%,
+  80% {
+    transform: translate(14%, 3%) scale(1.12) rotate(-3deg);
+    opacity: 1;
+  }
+  90% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+}
+.bf-wing {
+  transform-origin: 46% 50%;
+  animation: bf-wing 0.17s ease-in-out infinite alternate;
+}
+@keyframes bf-wing {
+  from {
+    transform: rotate(14deg);
+  }
+  to {
+    transform: rotate(-34deg) scaleY(0.86);
+  }
+}
+/* a note of its song, floating up */
+.bf-note {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bf-note 1.6s ease-out var(--t) both;
+}
+@keyframes bf-note {
   0% {
     transform: scale(0.3);
     opacity: 0;
   }
-  15% {
-    opacity: 0.9;
+  20%,
+  60% {
+    opacity: 1;
   }
   100% {
-    transform: scale(1);
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r1));
     opacity: 0;
   }
 }
