@@ -336,6 +336,7 @@ function seaFan(r, size, face, rib) {
       edge += `Q${fx(cx)} ${fx(cy)} ${fx(x)} ${fx(y)}`;
     } else edge += `L${fx(x)} ${fx(y)}`;
   }
+  /** The fan's shape, `k` times its size, for the darker part in its middle. */
   const heart = (k) => `M0 0${around(reaches.map((q, i) => go(0, -size * 0.1, angle(i), q * k)))}`;
   return (
     `<path d="${edge}Z" style="fill:${face}"/><path d="${heart(0.72)}" style="fill:${mix(face, rib, 0.22)}"/>` +
@@ -363,6 +364,7 @@ function tubes(r, x, y, size, side, mouth) {
     /** A line up the tube, f of the way across it (-0.5 to 0.5), a little narrower at its foot. */
     const up = (f, from = 'M') =>
       `${from}${fx(x0 + w * f * 0.8)} ${fx(y)}Q${fx((x0 + x1) / 2 + w * f * 1.1)} ${fx(my)} ${fx(x1 + w * f)} ${fx(top)}`;
+    /** The same line back down, closing the shape. */
     const down = (f) =>
       `L${fx(x1 + w * f)} ${fx(top)}Q${fx((x0 + x1) / 2 + w * f * 1.1)} ${fx(my)} ${fx(x0 + w * f * 0.8)} ${fx(y)}Z`;
     let pores = '';
@@ -537,9 +539,11 @@ function valley(r, W, H, side, bottom) {
   const M = Math.min(W, H);
   const across = Math.max(5, Math.round(W / (M * 0.2)));
   const down = Math.max(5, Math.round((H - bottom) / (M * 0.24)));
+  /** n points, each made by one(i, how far along it is). */
   const list = (n, one) => Array.from({ length: n }, (_, i) => one(i, (i + 0.5) / n));
   /** How far a side comes in, t of the way down. */
   const inward = (t) => side * (0.12 + 1.35 * t ** 1.5) * between(r, 0.62, 1.38);
+  /** The points down one side. */
   const wall = () => list(down, (i, t) => [inward(t), (H - bottom) * t]);
   const left = wall();
   const right = wall().map(([x, y]) => [W - x, y]);

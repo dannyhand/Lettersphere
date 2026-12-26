@@ -143,39 +143,68 @@
   }
 }
 
-/* sand blowing off a crest: a pale streak that slides and fades */
+/* a sand plume off a crest */
 .dunes-wisp {
-  height: 0.5cqmin;
   border-radius: 50%;
-  background: linear-gradient(90deg, transparent, rgba(255, 244, 222, 0.85), transparent);
+  background: radial-gradient(
+    ellipse 100% 100% at 12% 55%,
+    rgba(255, 246, 226, 0.95),
+    rgba(255, 246, 226, 0.4) 40%,
+    transparent 78%
+  );
   opacity: 0;
+  transform-origin: 0 50%;
   will-change: transform, opacity;
   animation: dunes-wisp var(--d) ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes dunes-wisp {
   0% {
-    transform: translateX(-6cqmin) scaleX(0.5);
+    transform: translateX(-6%) scaleX(0.3);
     opacity: 0;
   }
   35% {
     opacity: 0.9;
   }
   100% {
-    transform: translateX(20cqmin) scaleX(1.3);
+    transform: translateX(55%) scaleX(1.25);
     opacity: 0;
   }
 }
 
-.dunes-cactus {
-  transform-origin: 50% 100%;
-  animation: dunes-lean 6s ease-in-out infinite alternate;
+/* the fennec: its tail swishes, and now and then it turns an ear */
+.dunes-brush,
+.dunes-ear {
+  will-change: transform;
 }
-@keyframes dunes-lean {
-  from {
-    transform: rotate(-0.8deg);
+
+.dunes-brush {
+  animation: dunes-brush 3.4s ease-in-out infinite alternate;
+}
+@keyframes dunes-brush {
+  0%,
+  30% {
+    transform: rotate(-5deg);
   }
-  to {
-    transform: rotate(0.8deg);
+  100% {
+    transform: rotate(6deg);
+  }
+}
+
+.dunes-ear {
+  animation: dunes-ear 7s ease-in-out var(--delay) infinite;
+}
+@keyframes dunes-ear {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+  89%,
+  95% {
+    transform: rotate(var(--turn));
+  }
+  92% {
+    transform: rotate(calc(var(--turn) * 0.3));
   }
 }
 
@@ -215,6 +244,27 @@
   }
 }
 
+/* pictures that are the inside of a piece that moves */
+.dunes-sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.dunes-sway {
+  will-change: transform;
+  animation: dunes-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes dunes-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
 /* ---------- the win ---------- */
 /* its own layer, which fades in and out as a whole over the 4 seconds */
 .dunes-win {
@@ -237,7 +287,7 @@
   position: absolute;
 }
 
-/* Blossom: petals blown across, flowers bursting open */
+/* things blown across by a gust: petals, leaves, grains of sand */
 .dunes-gust {
   left: -8cqw;
   opacity: 0;
@@ -260,14 +310,96 @@
   }
 }
 
-/* the win's sand: grains and streaks on the wind */
-.dunes-grain {
-  border-radius: 50%;
-  background: #f6dfb6;
-  box-shadow: 0 0 0 1px rgba(185, 128, 73, 0.25);
+/* the win: flowers coming up, nodding, */
+.dunes-bloom {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: dunes-bloom 1.9s cubic-bezier(0.3, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes dunes-bloom {
+  0% {
+    transform: scale(0);
+  }
+  26% {
+    transform: scale(1.14) rotate(var(--turn));
+  }
+  42% {
+    transform: scale(0.96) rotate(calc(var(--turn) * -1));
+  }
+  60%,
+  100% {
+    transform: scale(1) rotate(var(--turn));
+  }
+}
+
+/* and the wind that wakes them */
+.dunes-gale {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: dunes-gale var(--d) linear var(--t) both;
+}
+@keyframes dunes-gale {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--far), var(--dy));
+    opacity: 0;
+  }
 }
 
 /* ---------- one thing by itself ---------- */
+/* a plant swaying a hair */
+.dunes-lean {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: dunes-lean 6s ease-in-out infinite alternate;
+}
+@keyframes dunes-lean {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+/* flowers coming up, over and over */
+.dunes-grow {
+  transform-origin: 50% 96%;
+  will-change: transform, opacity;
+  animation: dunes-grow 9s ease-in-out infinite;
+}
+@keyframes dunes-grow {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  7% {
+    transform: scale(1.1) rotate(1.5deg);
+  }
+  12% {
+    transform: scale(0.97) rotate(-1.5deg);
+  }
+  20%,
+  60% {
+    transform: scale(1) rotate(1.2deg);
+  }
+  40%,
+  80% {
+    transform: scale(1) rotate(-1.2deg);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
 /* the line of camels, walking from one side of its box to the other */
 .dunes-walk {
   left: 0;
@@ -338,6 +470,7 @@
 /* sand streaming past */
 .dunes-stream {
   left: 0;
+  border-radius: 50%;
   background: #e6bd84;
   will-change: transform;
   animation: dunes-stream var(--d) linear var(--delay) infinite;

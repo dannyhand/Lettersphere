@@ -84,38 +84,106 @@
     transform: skewX(var(--a)) scaleY(1);
   }
 }
-/* sand blowing off a crest: a pale streak that slides and fades */
+/* a sand plume off a crest */
 .bn-wisp {
-  height: 0.5vmin;
   border-radius: 50%;
-  background: linear-gradient(90deg, transparent, rgba(255, 244, 222, 0.85), transparent);
+  background: radial-gradient(
+    ellipse 100% 100% at 12% 55%,
+    rgba(255, 246, 226, 0.95),
+    rgba(255, 246, 226, 0.4) 40%,
+    transparent 78%
+  );
   opacity: 0;
+  transform-origin: 0 50%;
   will-change: transform, opacity;
   animation: bn-wisp var(--d) ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes bn-wisp {
   0% {
-    transform: translateX(-6vmin) scaleX(0.5);
+    transform: translateX(-6%) scaleX(0.3);
     opacity: 0;
   }
   35% {
     opacity: 0.9;
   }
   100% {
-    transform: translateX(20vmin) scaleX(1.3);
+    transform: translateX(55%) scaleX(1.25);
     opacity: 0;
   }
 }
-.bn-cactus {
-  transform-origin: 50% 100%;
-  animation: bn-lean 6s ease-in-out infinite alternate;
+/* the fennec: its tail swishes, and now and then it turns an ear */
+.bn-brush,
+.bn-ear {
+  will-change: transform;
 }
-@keyframes bn-lean {
-  from {
-    transform: rotate(-0.8deg);
+.bn-brush {
+  animation: bn-brush 3.4s ease-in-out infinite alternate;
+}
+@keyframes bn-brush {
+  0%,
+  30% {
+    transform: rotate(-5deg);
   }
-  to {
-    transform: rotate(0.8deg);
+  100% {
+    transform: rotate(6deg);
+  }
+}
+.bn-ear {
+  animation: bn-ear 7s ease-in-out var(--delay) infinite;
+}
+@keyframes bn-ear {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+  89%,
+  95% {
+    transform: rotate(var(--turn));
+  }
+  92% {
+    transform: rotate(calc(var(--turn) * 0.3));
+  }
+}
+/* the win: flowers coming up, nodding, */
+.bn-bloom {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: bn-bloom 1.9s cubic-bezier(0.3, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes bn-bloom {
+  0% {
+    transform: scale(0);
+  }
+  26% {
+    transform: scale(1.14) rotate(var(--turn));
+  }
+  42% {
+    transform: scale(0.96) rotate(calc(var(--turn) * -1));
+  }
+  60%,
+  100% {
+    transform: scale(1) rotate(var(--turn));
+  }
+}
+/* and the wind that wakes them */
+.bn-gale {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-gale var(--d) linear var(--t) both;
+}
+@keyframes bn-gale {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--far), var(--dy));
+    opacity: 0;
   }
 }
 /* a tumbleweed: across the screen in the first third of its time, then a wait */
@@ -147,13 +215,6 @@
   height: 100%;
   animation: bg-spin var(--sd) linear infinite;
 }
-/* the win's sand: grains and streaks on the wind */
-.bn-grain {
-  border-radius: 50%;
-  background: #f6dfb6;
-  box-shadow: 0 0 0 1px rgba(185, 128, 73, 0.25);
-}
-
 /* ---------- Autumn ---------- */
 /* light between the trees, slowly brightening and dimming */
 .bn-shafts {

@@ -337,6 +337,7 @@ function blossomTree(r, x, y, s, [shade, body, sun, wood]) {
 function snowyPeak(r, x, top, y, w) {
   const h = y - top;
   const q = w * 0.045; // half the width of its flat top
+  /** One side of it, from its foot to its top: d -1 the left, 1 the right. */
   const side = (d) =>
     `C${fx(x + d * w * 0.3)} ${fx(y - h * 0.1)} ${fx(x + d * w * 0.13)} ${fx(y - h * 0.56)} ${fx(x + d * q)} ${fx(top)}`;
   const edge = `M${fx(x - w / 2)} ${fx(y)}${side(-1)}L${fx(x - q * 0.4)} ${fx(top + h * 0.025)}L${fx(x + q * 0.3)} ${fx(top + h * 0.012)}L${fx(x + q)} ${fx(top + h * 0.004)}`;
@@ -1438,6 +1439,7 @@ function blossomWin(r, W, H) {
   // cranes, one after another, their wings beating
   for (let i = 0; i < 3; i++) {
     const w = M * between(r, 0.2, 0.27);
+    /** One of its wings; far: the one on its other side. */
     const wing = (far) =>
       el(
         `bx-flap${far ? ' bx-flap-far' : ''}`,
