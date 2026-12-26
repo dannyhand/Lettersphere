@@ -2,6 +2,7 @@ aagh
 aahs
 aals
 aams
+aard
 aash
 abac
 abas
@@ -62,6 +63,7 @@ ados
 adry
 adyt
 adze
+aelf
 aels
 aeon
 aera
@@ -108,6 +110,7 @@ aida
 aide
 aids
 aiee
+aiel
 aiga
 ails
 aims
@@ -299,11 +302,14 @@ asym
 atam
 atap
 atar
+atat
 ated
 atef
 atma
+atog
 atom
 atop
+atst
 atta
 atts
 auca
@@ -351,6 +357,7 @@ axed
 axel
 axes
 axie
+axii
 axis
 axle
 axon
@@ -370,6 +377,7 @@ ayyo
 ayys
 azan
 azat
+azer
 azur
 azyl
 azym
@@ -560,6 +568,7 @@ bise
 bish
 bisk
 bite
+bith
 bits
 bitt
 bivi
@@ -1009,6 +1018,7 @@ cong
 conk
 conn
 cons
+cont
 cony
 coof
 cook
@@ -1129,6 +1139,7 @@ cyma
 cyme
 cyst
 czar
+dabo
 dabs
 dace
 dack
@@ -1213,12 +1224,14 @@ deem
 deep
 deer
 dees
+deet
 deev
 defs
 deft
 defy
 deke
 deks
+deku
 dele
 delf
 deli
@@ -1565,6 +1578,7 @@ elks
 ells
 elms
 elne
+eloi
 elon
 elos
 else
@@ -1653,8 +1667,10 @@ eves
 evet
 evil
 evoe
+evos
 ewer
 ewes
+ewok
 ewry
 ewws
 ewwy
@@ -1666,6 +1682,7 @@ exis
 exit
 exmo
 exon
+exos
 expo
 expy
 eyah
@@ -1983,6 +2000,7 @@ gaff
 gafs
 gaga
 gage
+gagh
 gags
 gain
 gait
@@ -2072,6 +2090,7 @@ gers
 geru
 gest
 geta
+geth
 gets
 gett
 gewd
@@ -2083,6 +2102,7 @@ ghod
 gibe
 gibs
 gids
+giff
 gifs
 gift
 gigs
@@ -2544,6 +2564,7 @@ huke
 hula
 hulk
 hull
+hume
 humf
 hump
 hums
@@ -2561,6 +2582,7 @@ hush
 husk
 huso
 huts
+hutt
 hwan
 hwyl
 hyaa
@@ -2574,6 +2596,7 @@ hype
 hypo
 hyps
 hyuk
+hyur
 iamb
 ibex
 ibid
@@ -2604,6 +2627,7 @@ iggy
 ight
 igil
 iglu
+igni
 igtg
 igui
 iiwi
@@ -2733,6 +2757,7 @@ jats
 jatt
 java
 jave
+jawa
 jawl
 jawn
 jaws
@@ -2741,6 +2766,7 @@ jazy
 jazz
 jean
 jear
+jedi
 jeed
 jeej
 jeel
@@ -2908,6 +2934,7 @@ kast
 kata
 kats
 kava
+kavu
 kawa
 kawn
 kaws
@@ -2957,6 +2984,7 @@ kets
 kews
 kext
 keys
+khal
 khan
 khel
 khen
@@ -3072,6 +3100,7 @@ kral
 kran
 krar
 kray
+kree
 krin
 kris
 ksar
@@ -3108,6 +3137,7 @@ kyes
 kyiv
 kype
 kyus
+kzin
 laab
 labs
 lace
@@ -3412,6 +3442,7 @@ magi
 mags
 maha
 mahi
+maia
 maid
 mail
 maim
@@ -3563,6 +3594,7 @@ midi
 mids
 mien
 miff
+migo
 mihi
 miho
 mija
@@ -3641,6 +3673,7 @@ moff
 moga
 mogo
 mogs
+mogu
 moha
 mohn
 moho
@@ -3755,6 +3788,7 @@ must
 mute
 muts
 mutt
+muun
 muxe
 muzz
 mwah
@@ -3779,6 +3813,7 @@ naff
 nafs
 naga
 nags
+naib
 naid
 naif
 naig
@@ -3807,6 +3842,7 @@ nard
 narg
 nark
 narm
+narn
 nart
 nary
 nasi
@@ -3814,6 +3850,7 @@ nato
 nats
 naus
 nave
+navi
 navs
 navy
 nawm
@@ -3839,6 +3876,7 @@ nene
 neon
 neos
 neps
+nerd
 nerf
 nesh
 ness
@@ -3855,6 +3893,7 @@ news
 newt
 nexi
 next
+nexu
 neys
 ngay
 ngmi
@@ -3920,6 +3959,7 @@ nooo
 noos
 nope
 nops
+nord
 nori
 nork
 norm
@@ -4000,6 +4040,7 @@ ocas
 occy
 ocha
 oche
+ochu
 ocky
 octa
 octo
@@ -4093,6 +4134,7 @@ oner
 ones
 ongo
 onis
+onix
 only
 onna
 onoi
@@ -4149,6 +4191,7 @@ orfe
 orfs
 orge
 orgo
+orgs
 orks
 orle
 orlo
@@ -4451,6 +4494,7 @@ pods
 poed
 poee
 poem
+poes
 poet
 poge
 pogo
@@ -4490,6 +4534,7 @@ popo
 pops
 popt
 pore
+porg
 pork
 port
 pory
@@ -4648,6 +4693,7 @@ quaq
 quar
 quat
 quay
+quen
 ques
 quia
 quib
@@ -4872,6 +4918,7 @@ rolf
 roll
 roma
 romp
+roms
 rona
 rond
 rood
@@ -5069,6 +5116,7 @@ seel
 seem
 seen
 seep
+seeq
 seer
 sees
 sega
@@ -5115,7 +5163,6 @@ shag
 shah
 sham
 shas
-shat
 shav
 shaw
 shay
@@ -5526,6 +5573,7 @@ tale
 tali
 talk
 tall
+talz
 tama
 tame
 tamp
@@ -5543,6 +5591,7 @@ tapu
 tara
 tare
 tarf
+targ
 tari
 tarn
 taro
@@ -5969,6 +6018,7 @@ urna
 urns
 urps
 urpy
+uruk
 urus
 urva
 used
@@ -6003,6 +6053,7 @@ vags
 vail
 vain
 vair
+vala
 vale
 vali
 valk
@@ -6318,6 +6369,7 @@ woos
 woot
 word
 wore
+worg
 work
 worm
 worn
@@ -6462,6 +6514,7 @@ ygmi
 yick
 yids
 yiff
+yiga
 yike
 yilt
 ying
@@ -6530,6 +6583,7 @@ zags
 zaim
 zain
 zaks
+zaku
 zama
 zamn
 zams
@@ -6614,7 +6668,9 @@ zoop
 zoos
 zoot
 zope
+zora
 zorb
+zord
 zori
 zots
 zotz

@@ -875,8 +875,12 @@ let glowOff = null;
 let glowTimer = null;
 /**
  * The game's onDefine: a popup with each word's definitions (loaded as it
- * opens: js/definitions.js) and a Wiktionary link. onOpen/onClose start and
- * stop the tapped word's glow on the board.
+ * opens: js/definitions.js) and a Wiktionary link, with the credit to
+ * Wiktionary under them. A definition of the game's own ("chocobo") has no
+ * page to link to; when they all are, the credit isn't shown either. Under a
+ * definition that only points to another word ("plural of dog") comes what
+ * that word means.
+ * onOpen/onClose start and stop the tapped word's glow on the board.
  */
 async function showDefinitions(words, onOpen, onClose) {
   clearTimeout(glowTimer);
@@ -884,7 +888,9 @@ async function showDefinitions(words, onOpen, onClose) {
   glowOff = onClose || null;
   onOpen?.();
   const list = $('def-list');
+  const credit = document.querySelector('#def-overlay .def-credit');
   list.innerHTML = '';
+  credit.hidden = true;
   for (const word of words) {
     const item = document.createElement('div');
     item.className = 'def-item';
@@ -894,26 +900,51 @@ async function showDefinitions(words, onOpen, onClose) {
     body.className = 'def-body muted';
     body.textContent = tr('def.lookingUp');
     const more = document.createElement('a');
-    more.href = CONFIG.WIKTIONARY_URL(Dictionary.wiktionaryTitle(word));
-    Definitions.title(word).then((t) => (more.href = CONFIG.WIKTIONARY_URL(t))); // ("Afghanistan" for "afghanistan")
+    more.hidden = true; // until its page is known
+    /** Link to a Wiktionary page (none: no link), and credit Wiktionary while any link is shown. */
+    const linkTo = (page) => {
+      if (page) more.href = CONFIG.WIKTIONARY_URL(page);
+      more.hidden = !page;
+      credit.hidden = !list.querySelector('.dict-link:not([hidden])');
+    };
+    Definitions.title(word).then(linkTo); // ("Afghanistan" for "afghanistan")
     more.target = '_blank';
     more.rel = 'noopener';
     more.className = 'dict-link';
     more.textContent = tr('def.more');
     item.append(h, body, more);
     list.appendChild(item);
-    Definitions.get(word).then((defs) => {
+    /** Definitions as lines, each with its part of speech first. */
+    const lines = (defs) =>
+      defs.map((d) => {
+        const p = document.createElement('p');
+        const pos = document.createElement('em');
+        pos.textContent = d.pos + ' ';
+        p.append(pos, d.text);
+        return p;
+      });
+    Definitions.get(word).then(async (defs) => {
       body.textContent = '';
       if (!defs) {
         body.textContent = tr('def.none');
         return;
       }
-      for (const d of defs) {
-        const p = document.createElement('p');
-        const pos = document.createElement('em');
-        pos.textContent = d.pos + ' ';
-        p.append(pos, d.text);
-        body.appendChild(p);
+      const shown = lines(defs);
+      body.append(...shown);
+      const seen = new Set([word.toLowerCase()]);
+      for (const [i, line] of shown.entries()) {
+        let last = line; // each goes right under the definition that points to it
+        for (const base of await Definitions.behind([defs[i]], seen)) {
+          const box = document.createElement('div');
+          box.className = 'def-base';
+          const name = document.createElement('h4');
+          name.textContent = base.word;
+          box.append(name, ...lines(base.defs));
+          last.after(box);
+          last = box;
+          // a word of the game's own can lead to one from Wiktionary ("psykers"): link to that page
+          if (more.hidden) linkTo(await Definitions.title(base.word));
+        }
       }
     });
   }
@@ -2682,7 +2713,10 @@ function dictSearch(more = false) {
   $('dict-more').hidden = dict.shown >= total || !words.length;
 }
 
-/** One word's row: a tick if found, a Wiktionary link, and its first definition (loaded after). */
+/**
+ * One word's row: a tick if found, a Wiktionary link (unless its definition is
+ * the game's own, with no page there), and its first definition (loaded after).
+ */
 function dictRow(word) {
   const li = document.createElement('li');
   if (Found.has(word)) li.className = 'found';
@@ -2698,8 +2732,11 @@ function dictRow(word) {
     );
   const a = document.createElement('a');
   a.className = 'dict-link';
-  a.href = CONFIG.WIKTIONARY_URL(Dictionary.wiktionaryTitle(word));
-  Definitions.title(word).then((t) => (a.href = CONFIG.WIKTIONARY_URL(t))); // ("Afghanistan" for "afghanistan")
+  a.hidden = true; // until its page is known
+  Definitions.title(word).then((page) => {
+    if (page) a.href = CONFIG.WIKTIONARY_URL(page); // ("Afghanistan" for "afghanistan")
+    a.hidden = !page;
+  });
   a.target = '_blank';
   a.rel = 'noopener';
   a.textContent = tr('dictionary.wiktionary');

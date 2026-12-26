@@ -10,7 +10,7 @@
 // some letters are found by reading along it (formable), and the Dictionary
 // page takes the words it shows, a page at a time, from where they are
 // (range). Before, every file was split into a list and copied into a Set:
-// 458,000 strings twice over for a 12-letter level. That took a slow phone
+// 459,000 strings twice over for a 12-letter level. That took a slow phone
 // most of a second, in several long stops, just as a level started.
 //
 // The moderation page's Words tab can take words out or add new ones; those
@@ -221,6 +221,11 @@ export const Dictionary = {
     return !listsSame; // (only definitions changed: the word lists stay as they are)
   },
 
+  /** Was this word taken out on the moderation page? */
+  takenOut(word) {
+    return changes.remove.has(word);
+  },
+
   /** An added word's definitions (["noun|…"], from the server), or null. */
   addedDefinitions(word) {
     return changes.remove.has(word) ? null : changes.defs.get(word) || null;
@@ -325,7 +330,7 @@ export const Dictionary = {
    * are: { total: how many, next(count): the next `count` of them (fewer at
    * the end) }. Only the lengths already loaded are looked at (loadAll first).
    * Each file's matches are one run, found by binary search; next() takes the
-   * smallest word at the front of those runs each time, so a 458,000-word
+   * smallest word at the front of those runs each time, so a 459,000-word
    * list in one order never has to be built.
    */
   range(prefix = '', length = 0) {

@@ -325,6 +325,7 @@ acrocyanotic
 acrodactylum
 acrogenously
 acrolectally
+acromantulas
 acromegaliac
 acromegaloid
 acromelanism
@@ -946,6 +947,7 @@ aleatoricism
 aleatoricist
 alembicating
 alethiologic
+alethiometer
 alethophobia
 alethoscopes
 aleuriospore
@@ -3741,6 +3743,7 @@ bananaphobia
 bancassurers
 bandeirantes
 banderillero
+bandersnatch
 bandicooting
 bandlessness
 bandlimiting
@@ -3832,6 +3835,7 @@ barricadings
 barricadoing
 barristerial
 barristering
+barrowwights
 barstaurants
 bartenderess
 bartholinian
@@ -4731,6 +4735,7 @@ bladderworts
 bladderwrack
 bladebreaker
 bladerunners
+bladesingers
 blamableness
 blamefulness
 blameshifted
@@ -6699,6 +6704,7 @@ cherubically
 cherubimical
 chessmasters
 chessplayers
+chestburster
 chesterfield
 chestfeeders
 chestfeeding
@@ -10162,6 +10168,7 @@ cybertopians
 cybertourism
 cybertourist
 cybertraffic
+cybertronian
 cybertronics
 cyberutopian
 cyberutopias
@@ -13009,6 +13016,7 @@ dragonbreath
 dragonfishes
 dragonfruits
 dragonhunter
+dragonlances
 dragonlength
 dragonmaster
 dragonnesses
@@ -13220,6 +13228,8 @@ dystopianize
 dystopically
 dystrochrept
 earsplitting
+earthbenders
+earthbending
 earthberries
 earthcreeper
 earthenwares
@@ -15091,6 +15101,7 @@ expedientist
 expediteness
 expeditioned
 expeditioner
+expelliarmus
 expenditures
 expensefully
 experiencers
@@ -16023,6 +16034,7 @@ flirtational
 flirtishness
 floatability
 flobbergrast
+flobberworms
 flocculating
 flocculators
 flocculences
@@ -16789,6 +16801,7 @@ gallavanting
 gallbladders
 galleriesful
 gallerygoers
+gallifreyans
 galligaskins
 gallimaufrey
 gallinippers
@@ -17013,6 +17026,7 @@ genericities
 genericizing
 generosities
 generousness
+genestealers
 genethliacal
 genethliacon
 geneticizing
@@ -18413,6 +18427,7 @@ hektographed
 hektographic
 heldentenors
 heliboarding
+helicarriers
 helicographs
 helicoidally
 helicoptered
@@ -19485,6 +19500,7 @@ hydroseeders
 hydroseeding
 hydroskimmer
 hydrosoluble
+hydrospanner
 hydrospatial
 hydrospheres
 hydrospheric
@@ -22895,6 +22911,7 @@ landscrapers
 landsickness
 landsknechts
 landslidings
+landspeeders
 landsurveyor
 langoustines
 languagehood
@@ -24057,6 +24074,7 @@ managerships
 mancipations
 mancipleship
 mandalically
+mandalorians
 mandaratoxin
 mandarinates
 mandarinfish
@@ -24863,6 +24881,8 @@ metagraphies
 metalammonia
 metalanguage
 metalbearing
+metalbenders
+metalbending
 metalbillies
 metalearners
 metalearning
@@ -25642,6 +25662,7 @@ midforenoons
 midfrequency
 midfrontally
 midgestation
+midichlorian
 midintervals
 midinterview
 midlactation
@@ -27999,6 +28020,7 @@ necromancies
 necromancing
 necromantics
 necromantist
+necronomicon
 necrophagian
 necrophagous
 necrophiliac
@@ -30955,6 +30977,7 @@ ontotheology
 onychopathic
 onychoptosis
 onymizations
+oompaloompas
 oopsortunity
 opalescences
 opalescently
@@ -33128,6 +33151,7 @@ parricidally
 parrotfishes
 parrothouses
 parseability
+parseltongue
 parsimonious
 parsleyworms
 parsonically
@@ -38269,6 +38293,7 @@ radiotrophic
 radiotropism
 radiouranium
 radioyttrium
+radscorpions
 ragamuffinly
 ragequitters
 ragequitting
@@ -41120,6 +41145,7 @@ sandboarding
 sandburrower
 sandcastlers
 sandcastling
+sandcrawlers
 sandgrounder
 sandlessness
 sandlighters
@@ -42980,6 +43006,7 @@ snowologists
 snowploughed
 snowpowdered
 snowproofing
+snowspeeders
 snowthrowers
 snowtracking
 snubbishness
@@ -43422,6 +43449,7 @@ spellcasting
 spellchecked
 spellchecker
 spellingwise
+spelljammers
 spellmasters
 spellmongers
 spellthieves
@@ -44197,6 +44225,7 @@ storekeepers
 storekeeping
 storeworkers
 storiologist
+stormbreaker
 stormbringer
 stormchasers
 stormclouded
@@ -46834,6 +46863,7 @@ thallogenous
 thallophytic
 thallospores
 thamnophiles
+thanagarians
 thanatocracy
 thanatofauna
 thanatolatry
@@ -52696,6 +52726,8 @@ watchsprings
 watchstander
 waterbailage
 waterbaskets
+waterbenders
+waterbending
 waterberries
 waterbirding
 waterboarded
@@ -52991,6 +53023,7 @@ whitespotted
 whitestoning
 whitestreams
 whitethroats
+whitewalkers
 whitewashers
 whitewashing
 whitewishing

@@ -2372,6 +2372,19 @@ body.big-letters .preview {
   color: var(--muted);
   font-style: italic;
 }
+/* under "plural of dog": what "dog" means */
+.def-base {
+  margin: 2px 0 8px;
+  padding-left: 12px;
+  border-left: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.def-base h4 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
 .def-credit {
   margin: 0;
   font-size: 12px;

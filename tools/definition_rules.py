@@ -6,6 +6,7 @@ build-server-definitions.py (the server's copy, for words added on the
 moderation page), so both pick meanings the same way.
 """
 import re
+import unicodedata
 
 URL = 'https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl'
 MAX_LEN = 120  # characters in one meaning
@@ -52,3 +53,33 @@ def etymology(d):
         return int(d.get('etymology_number') or 1)
     except (TypeError, ValueError):
         return 1
+
+
+# A meaning that only points to another word: "plural of dog", "simple past of
+# go", "Alternative spelling of realise.", "comparative form of big: more big".
+# (What the words before "of" end with says so; a phrase with "a", "the", "to"…
+# in it is an ordinary meaning, like "A form of bail". One that goes on to
+# explain itself doesn't match either. A few words that aren't one name
+# together, "holiday used to emphasize holiness", do match, and then nothing is
+# found for them.) js/definitions.js has the same rule.
+_NOT = r"(?!(?:an?|the|any|some|to|in|of|on|by|as|from|with|having|that|who)\b)"
+_POINTS = re.compile(
+    rf"(?:{_NOT}[a-z-]+,? )*?"
+    r"(?:(?:plural|singular|past|present|participle|gerund|subjunctive|imperative|spelling|synonym|eggcorn"
+    r"|misconstruction|diminutive|clipping|agent noun|(?:present|past) indicative"
+    rf"|{_NOT}[a-z-]+ form|(?:comparative|superlative) degree|(?:fe)?male equivalent) of|short for)"
+    r" ([^\W\d_]+(?:['’ -][^\W\d_]+){0,5})\.?(?:: (?:more|most) [^.;,()]+\.?| \(see [^()]+\))?",
+    re.I,
+)
+
+
+def points_to(meaning):
+    """The word (or words: "fig leaf") a meaning only points to, "dog" for "plural of dog"; None if it's a meaning of its own."""
+    m = _POINTS.fullmatch(meaning.strip())
+    return m[1] if m else None
+
+
+def file_of(word):
+    """The definitions file a word's meaning is in: its first two letters, without accents ("ca" for "Café")."""
+    letters = re.sub('[^a-z]', '', unicodedata.normalize('NFD', word).lower())
+    return letters[:2] if len(letters) > 1 else None

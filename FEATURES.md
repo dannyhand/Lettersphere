@@ -239,8 +239,8 @@ goes away.
 - 42 achievements with dates and progress bars, announced on the win card
   (`js/achievements.js`): levels and challenge levels beaten, stars, 12-star
   puzzles, puzzles without a hint, Daily Puzzles and streaks, bonus words,
-  different words found (Wordsmith counts these, the Dictionary's number),
-  light bulbs, rockets, time played and themes unlocked.
+  20% of a puzzle's bonus words (Clean Sweep), different words found (Wordsmith
+  counts these, the Dictionary's number), light bulbs, rockets, time played and themes unlocked.
 
 ## Dictionary and definitions
 
@@ -248,7 +248,13 @@ goes away.
   illegal-drug, technical, obscure and dialect words (`tools/*_filter.py`,
   `tools/dictionary-remove.txt`). Slang and jargon are bonus-only. Countries,
   their adjectives and peoples are bonus words (`tools/proper-words.txt`).
+- About 1,300 names from fantasy and sci-fi (races, creatures, items, spells:
+  chocobo, tabaxi, wookiee) and a few short forms (org, evo) are bonus words,
+  with meanings of our own (`tools/dictionary-add.txt`). No characters or places.
 - Definitions for every word (up to two short senses, CC BY-SA), Wiktionary link.
+- Under "plural of X", "past tense of X", "alternative spelling of X" and the like, the card shows what X
+  means too. That normal meaning comes before odd ones ("dogs": plural of dog,
+  not slang for feet).
 - Dictionary page: search, filter by length, all words or found words only.
 - Offline dictionary (website): Options saves every definition on the device
   and offers updates (`js/offline-dictionary.js`). The apps have them built in.

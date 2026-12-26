@@ -1262,7 +1262,10 @@ export class Game {
     this.showBonusLeft();
   }
 
-  /** Clean Sweep achievement: were all this puzzle's bonus words found? (looked up while the win plays) */
+  /**
+   * Clean Sweep achievements: was a big enough share of this puzzle's bonus
+   * words found (CONFIG.SWEEP_SHARE)? Looked up while the win plays.
+   */
   async checkSweep(found) {
     if (!found.length) return;
     const { letters } = this.level;
@@ -1270,7 +1273,8 @@ export class Game {
     const all = await Dictionary.formable(letters, minLen);
     if (!Dictionary.ready(letters.length)) return; // word lists missing (offline): can't tell
     const bonus = all.filter((w) => !words.includes(w));
-    if (!bonus.length || !bonus.every((w) => found.includes(w))) return;
+    const need = Math.ceil(bonus.length * CONFIG.SWEEP_SHARE);
+    if (!bonus.length || bonus.filter((w) => found.includes(w)).length < need) return;
     Achievements.event('sweep');
     // Usually done before the win card, which announces it. If the card is
     // already up (a slow phone) or the player moved on, announce it now.

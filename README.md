@@ -202,7 +202,8 @@ Tap a solved square to see what its word means (both words, where two cross).
 Bonus words and Dictionary entries have definitions too. They come from
 Wiktionary, up to two short meanings a word, built by
 `python3 tools/build-definitions.py`, and are **CC BY-SA 4.0**
-(`data/definitions/LICENSE.md`).
+(`data/definitions/LICENSE.md`). A meaning like "plural of dog" shows what
+"dog" means too.
 
 ### Keyboard
 
@@ -626,7 +627,7 @@ node_modules/.bin/prettier --write ../js ../css ../index.html ../admin/index.htm
 
 ### Dictionary
 
-`data/words/` holds about 458,000 words of 3 to 12 letters from English
+`data/words/` holds about 459,000 words of 3 to 12 letters from English
 Wiktionary (through the [wiktextract](https://github.com/tatuylonen/wiktextract)
 extract on [kaikki.org](https://kaikki.org/)). Single lower-case words only: no
 spaces, hyphens, apostrophes or capitals.
@@ -640,6 +641,7 @@ spaces, hyphens, apostrophes or capitals.
 | **Dropped** | rare and one-off words, dialect spellings, nonstandard forms, and old "-est" and "-eth" verb forms | about 23,000 | `tools/usage-words.txt` |
 | **Bonus only** | slang, joke words and trade jargon: never crossword answers | about 11,000 | `tools/bonus-only.txt` |
 | **Bonus only** | countries, their adjectives and peoples, kept by hand | about 400 | `tools/proper-words.txt` |
+| **Bonus only** | names from fantasy and sci-fi, and a few short forms, with our own meanings | about 1,300 | `tools/dictionary-add.txt` |
 
 - Familiar words are never dropped (anything in SCOWL sizes 10 to 60: aspirin,
   virus, karma), nor core old words like thou, hath and doth.
@@ -647,7 +649,8 @@ spaces, hyphens, apostrophes or capitals.
   out of the definitions.
 - Rules: `tools/sexual_filter.py`, `tools/technical_filter.py`,
   `tools/usage_filter.py`. Rebuild with `tools/build-wordlist.sh`. Force words
-  in or out with `tools/dictionary-add.txt` and `tools/dictionary-remove.txt`.
+  in or out with `tools/dictionary-add.txt` and `tools/dictionary-remove.txt`,
+  then `python3 tools/update-dictionary.py`.
 - The moderation page can also take words out or add them without a release
   (see [Moderation page](#moderation-page)).
 
@@ -656,7 +659,7 @@ A level only downloads the word lengths it needs (about 150 KB compressed for a
 opened.
 
 On the website, **Options → Offline dictionary** saves every definition on the
-device (about 28 MB) so they work offline. The apps have them built in.
+device (about 31 MB) so they work offline. The apps have them built in.
 
 ### Player names
 

@@ -4,11 +4,12 @@
 // made from the letters, grid clashes/out-of-bounds, gaps in numbering, missing
 // full-length word, challenge flags that don't match js/config.js, or answers
 // that aren't in the dictionary or are on a keep-out list (bonus-only words,
-// proper words, tools/answer-blocklist.txt).
+// proper words, words added by hand, tools/answer-blocklist.txt).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG, letterCountForLevel, challengeBump, tierForLevel } from '../js/config.js';
+import { wordList, BONUS_ONLY_LISTS } from './word-lists.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'data', 'levels');
@@ -19,23 +20,10 @@ for (const f of fs.readdirSync(path.join(ROOT, 'data', 'words'))) {
     if (w) dict.add(w);
 }
 
-const BONUS_ONLY = new Set(
-  fs
-    .readFileSync(path.join(ROOT, 'tools', 'bonus-only.txt'), 'utf8')
-    .split('\n')
-    .filter((s) => s && !s.startsWith('#'))
-);
-// Proper nouns and adjectives (countries, peoples) are bonus words only, too.
-for (const w of fs.readFileSync(path.join(ROOT, 'tools', 'proper-words.txt'), 'utf8').split('\n'))
-  if (w.trim() && !w.startsWith('#')) BONUS_ONLY.add(w.trim());
-// Words kept out of every crossword by hand (tools/answer-blocklist.txt).
-const BLOCKED = new Set(
-  fs
-    .readFileSync(path.join(ROOT, 'tools', 'answer-blocklist.txt'), 'utf8')
-    .split('\n')
-    .map((s) => s.trim())
-    .filter((s) => s && !s.startsWith('#'))
-);
+// Bonus words that are never answers: slang, jargon, countries and peoples, words added by hand.
+const BONUS_ONLY = new Set(BONUS_ONLY_LISTS.flatMap((name) => wordList(name)));
+// Words kept out of every crossword by hand.
+const BLOCKED = new Set(wordList('answer-blocklist.txt'));
 const problems = [];
 /** Does a puzzle get its first light bulb? (The rule in js/game.js.) */
 const hasBulb = (letters, level) =>
@@ -77,7 +65,7 @@ levels.forEach((lvl, i) => {
   for (const w of lvl.words) {
     if (!dict.has(w.word)) bad(lvl, `"${w.word}" not in dictionary`);
     if (BONUS_ONLY.has(w.word))
-      bad(lvl, `"${w.word}" is bonus-only (slang, jargon or a proper noun), not an answer`);
+      bad(lvl, `"${w.word}" is bonus-only (slang, jargon, a proper noun or added by hand), not an answer`);
     if (BLOCKED.has(w.word))
       bad(lvl, `"${w.word}" is on tools/answer-blocklist.txt: rebuild with generate-levels.mjs --remix`);
     const left = { ...pool };
@@ -116,7 +104,7 @@ if (fs.existsSync(dailyPath)) {
       if (w.word.length < daily.minWordLength) bad2(p, `"${w.word}" is shorter than ${daily.minWordLength}`);
       if (!dict.has(w.word)) bad2(p, `"${w.word}" not in dictionary`);
       if (BONUS_ONLY.has(w.word))
-        bad2(p, `"${w.word}" is bonus-only (slang, jargon or a proper noun), not an answer`);
+        bad2(p, `"${w.word}" is bonus-only (slang, jargon, a proper noun or added by hand), not an answer`);
       if (BLOCKED.has(w.word))
         bad2(p, `"${w.word}" is on tools/answer-blocklist.txt: rebuild with generate-levels.mjs --daily-fix`);
       const left = { ...pool };

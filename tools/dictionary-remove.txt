@@ -1,4 +1,4 @@
-# Words to force OUT of the dictionary (one per line). Rebuild with build-wordlist.sh.
+# Words to force OUT of the dictionary (one per line). Then: python3 tools/update-dictionary.py
 rape
 daal
 nig
@@ -519,8 +519,6 @@ jones
 joneses
 mollies
 molly
-muggle
-muggles
 speedball
 speedballs
 archbitch
@@ -1057,6 +1055,8 @@ sandniggers
 scumbitches
 scumfucks
 scumshits
+shat
+shats
 sheepfuckers
 shiiit
 shitass

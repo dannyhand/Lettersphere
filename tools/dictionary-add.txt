@@ -1,1 +1,953 @@
-# Words to force INTO the dictionary (one per line). Rebuild with build-wordlist.sh.
+# Words added to the dictionary by hand, with the meaning the game shows for each:
+# names from fantasy and sci-fi stories and games, and a few short everyday words.
+#
+#   word, plural | part of speech | meaning
+#
+# - The first word gets the meaning, and any others on the line are its plurals.
+#   A form that isn't a plural has a line of its own.
+# - 3 to 12 letters, a to z only. Where a name is really written another way
+#   (Twi'lek), the meaning says so. A meaning has 120 characters at most.
+# - These are bonus words, never crossword answers. Their meanings are written
+#   for the game, not taken from Wiktionary, so the game shows no link for them.
+# - After a change: python3 tools/update-dictionary.py (TOOLS.md says more).
+
+# ---- Short, everyday words ----
+cont | verb | Short for continue.
+deet | noun | Short for detail.
+evo, evos | noun | Short for evolution, or evolved.
+fel | adjective | Evil.
+mag | noun | Short for magazine.
+nerd | noun | Someone deeply interested in a subject or hobby.
+noice | adjective | Nice.
+org, orgs | noun | Short for organization.
+rom, roms | noun | Read-only memory, an electronics component.
+
+# ---- Dungeons & Dragons ----
+aarakocra | noun | A bird person who can fly, in Dungeons & Dragons.
+aasimar, aasimars | noun | A person with a touch of heaven in their blood, in Dungeons & Dragons.
+aboleth, aboleths | noun | An ancient, fish-like monster that controls minds, in Dungeons & Dragons.
+ankheg, ankhegs | noun | A giant insect that digs tunnels and spits acid, in Dungeons & Dragons.
+archfey | noun | A powerful fairy lord or lady, in Dungeons & Dragons.
+autognome, autognomes | noun | Small, mechanical construct from Dungeons & Dragons
+azer, azers | noun | A dwarf-like being made of metal and fire, in Dungeons & Dragons.
+balor, balors | noun | A huge, winged demon with a whip and a sword, in Dungeons & Dragons.
+behir, behirs | noun | A long monster with many legs that breathes lightning, in Dungeons & Dragons.
+bladesinger, bladesingers | noun | A wizard who fights with a sword and magic together, in Dungeons & Dragons.
+bulette, bulettes | noun | An armored monster that swims through the ground like a shark, in Dungeons & Dragons.
+chuul, chuuls | noun | A big monster like a lobster, in Dungeons & Dragons.
+darkmantle, darkmantles | noun | A creature that drops from cave ceilings onto people, in Dungeons & Dragons.
+dracolich, dracoliches | noun | A dragon that has become undead, in Dungeons & Dragons.
+dragonlance, dragonlances | noun | A magic lance made for fighting dragons, in Dungeons & Dragons.
+eladrin | noun | An elf from the magical Feywild, in Dungeons & Dragons.
+ettercap, ettercaps | noun | A creature that is part person and part spider, in Dungeons & Dragons.
+firbolg, firbolgs | noun | A gentle, giant-like person who guards the forest, in Dungeons & Dragons.
+flameskull, flameskulls | noun | A flying, burning skull that uses magic, in Dungeons & Dragons.
+flumph, flumphs | noun | A kind, floating creature like a jellyfish, in Dungeons & Dragons.
+fomorian, fomorians | noun | A cruel giant, in Irish myths and Dungeons & Dragons.
+froghemoth, froghemoths | noun | A giant frog monster with tentacles, in Dungeons & Dragons.
+genasi | noun | A person with the power of air, earth, fire or water, in Dungeons & Dragons.
+giff | noun | A hippo person who loves gunpowder, in Dungeons & Dragons.
+githyanki | noun | A fierce warrior people who hunt mind flayers, in Dungeons & Dragons.
+githzerai | noun | A calm, wise people who are cousins of the githyanki, in Dungeons & Dragons.
+glabrezu | noun | A big demon with claws like a crab, in Dungeons & Dragons.
+grell, grells | noun | A floating brain with a beak and tentacles, in Dungeons & Dragons.
+grick, gricks | noun | A snake-like monster with a beak and tentacles, in Dungeons & Dragons.
+grimlock, grimlocks | noun | A blind person who lives in caves and hunts by sound, in Dungeons & Dragons.
+grung, grungs | noun | A small, poisonous frog person, in Dungeons & Dragons.
+hadozee | noun | A furry person who can glide through the air, in Dungeons & Dragons.
+halfelf, halfelves | noun | A person who is half human and half elf, in Dungeons & Dragons (written half-elf).
+halforc, halforcs | noun | A person who is half human and half orc, in Dungeons & Dragons (written half-orc).
+harengon, harengons | noun | A rabbit person who is good at jumping, in Dungeons & Dragons.
+hexblood, hexbloods | noun | A person changed by the magic of hags, in Dungeons & Dragons.
+illithid, illithids | noun | A mind flayer: a squid-faced monster that eats brains, in Dungeons & Dragons.
+kalashtar | noun | A person who shares their mind with a spirit of dreams, in Dungeons & Dragons.
+kender | noun | A small, curious person who is never afraid, in Dungeons & Dragons.
+kenku | noun | A crow person who talks by copying sounds, in Dungeons & Dragons.
+kuotoa | noun | A fish person who lives underground, in Dungeons & Dragons (written kuo-toa).
+leonin | noun | A lion person, in Dungeons & Dragons and Magic: The Gathering.
+locathah | noun | A fish person from the sea, in Dungeons & Dragons.
+loxodon, loxodons | noun | An elephant person, in Dungeons & Dragons and Magic: The Gathering.
+magmin | noun | A small creature of lava that loves to burn things, in Dungeons & Dragons.
+mephit, mephits | noun | A small, winged spirit of dust, ice, lava or steam, in Dungeons & Dragons.
+mindflayer, mindflayers | noun | A squid-faced monster that attacks the mind, in Dungeons & Dragons (written mind flayer).
+mithral | noun | A light, strong, silvery metal, in Dungeons & Dragons.
+modron, modrons | noun | A living machine that always follows the rules, in Dungeons & Dragons.
+myconid, myconids | noun | A mushroom person, in Dungeons & Dragons.
+neogi | noun | A creature like a spider with the neck of an eel, in Dungeons & Dragons.
+nothic, nothics | noun | A one-eyed monster that was once a wizard, in Dungeons & Dragons.
+otyugh, otyughs | noun | A monster with tentacles that lives in garbage, in Dungeons & Dragons.
+owlin | noun | An owl person who flies without a sound, in Dungeons & Dragons.
+planetar | noun | A strong, winged angel, in Dungeons & Dragons.
+plasmoid, plasmoids | noun | A person made of slime who can change shape, in Dungeons & Dragons.
+quaggoth, quaggoths | noun | A fierce, white, bear-like person from underground, in Dungeons & Dragons.
+remorhaz | noun | A giant centipede of the snow with a burning body, in Dungeons & Dragons.
+sahuagin | noun | A cruel, shark-like person from the sea, in Dungeons & Dragons.
+shadarkai | noun | An elf from the gloomy Shadowfell, in Dungeons & Dragons (written shadar-kai).
+slaad, slaadi | noun | A toad-like monster from a world of chaos, in Dungeons & Dragons.
+spelljammer, spelljammers | noun | A magic ship that sails through space, in Dungeons & Dragons.
+stirge, stirges | noun | A small flying creature that drinks blood, in Dungeons & Dragons.
+svirfneblin | noun | A deep gnome who lives underground, in Dungeons & Dragons.
+tabaxi | proper noun | Feline humanoids in Dungeons & Dragons
+thrikreen | noun | An insect person with four arms, in Dungeons & Dragons (written thri-kreen).
+tortle, tortles | noun | A turtle person with a shell, in Dungeons & Dragons.
+tressym | noun | A cat with wings, in Dungeons & Dragons.
+umberhulk, umberhulks | noun | A huge, digging monster whose eyes confuse people, in Dungeons & Dragons (written umber hulk).
+vedalken | noun | A tall, blue person who loves learning, in Dungeons & Dragons and Magic: The Gathering.
+verdan | noun | A green-skinned person whose people were once goblins, in Dungeons & Dragons.
+warforged | noun | A living machine that was built to fight in a war, in Dungeons & Dragons.
+worg, worgs | noun | A big, evil wolf that can talk, in Dungeons & Dragons.
+yuanti | noun | A snake person, in Dungeons & Dragons (written yuan-ti).
+yugoloth, yugoloths | noun | A greedy fiend that fights for whoever pays the most, in Dungeons & Dragons.
+
+# ---- Magic: The Gathering ----
+aetherborn | noun | A person made of magic energy who lives a short life, in Magic: The Gathering.
+atog, atogs | noun | A creature that eats magic objects, in Magic: The Gathering.
+eldrazi | noun | A huge, ancient creature from between worlds, in Magic: The Gathering.
+homarid, homarids | noun | A lobster person, in Magic: The Gathering.
+kavu | noun | A big, lizard-like beast, in Magic: The Gathering.
+khenra | noun | A person with the head of a jackal, in Magic: The Gathering.
+kithkin | noun | A small person who can feel what their people feel, in Magic: The Gathering.
+moxen | noun | Rare jewels that give mana, in Magic: The Gathering.
+myr | noun | A small creature made of metal, in Magic: The Gathering.
+nantuko | noun | An insect person who looks like a mantis, in Magic: The Gathering.
+phyrexian, phyrexians | noun | A creature that is part flesh and part machine, in Magic: The Gathering.
+planeswalk | verb | To travel between worlds by magic, in Magic: The Gathering.
+saproling, saprolings | noun | A small creature that grows from a fungus, in Magic: The Gathering.
+thallid, thallids | noun | A walking fungus, in Magic: The Gathering.
+thrull, thrulls | noun | A creature made by magic to serve, in Magic: The Gathering.
+viashino | noun | A lizard person, in Magic: The Gathering.
+
+# ---- The Lord of the Rings ----
+anduril | proper noun | Aragorn's sword, made from the broken pieces of Narsil, in The Lord of the Rings.
+arkenstone | proper noun | The great white jewel of the dwarves of the Lonely Mountain, in The Hobbit.
+athelas | noun | A healing plant, also called kingsfoil, in The Lord of the Rings.
+barrowwight, barrowwights | noun | An evil spirit that lives in an old grave, in The Lord of the Rings (written Barrow-wight).
+beorning, beornings | noun | One of the people of Beorn, a man who could turn into a bear, in The Lord of the Rings.
+cirth | noun | The runes that the dwarves write with, in The Lord of the Rings.
+crebain | noun | Large black crows that spy for enemies, in The Lord of the Rings.
+dunadan, dunedain | noun | One of the long-lived people Aragorn comes from, in The Lord of the Rings.
+dunlending, dunlendings | noun | One of a hill people who are old enemies of Rohan, in The Lord of the Rings.
+elanor | noun | A small, golden flower shaped like a star, in The Lord of the Rings.
+eldar | noun | The elves who set out for the land in the West, in Tolkien's stories.
+entish | adjective | Of the Ents, or like them, in The Lord of the Rings.
+entwife, entwives | noun | A female Ent; they were lost long ago, in The Lord of the Rings.
+eorlingas | noun | A name for the people of Rohan, in The Lord of the Rings.
+evenstar | noun | Arwen's other name, and the jewel she gives to Aragorn, in the Lord of the Rings films.
+fallohide, fallohides | noun | A hobbit of the tall, fair kind that was friendly with elves, in The Lord of the Rings.
+galadhrim | noun | The elves of Lothlórien, who live among the trees, in The Lord of the Rings.
+glamdring | proper noun | Gandalf's sword, which glows when orcs are near, in The Lord of the Rings.
+gondorian, gondorians | noun | A person from the kingdom of Gondor, in The Lord of the Rings.
+haradrim | noun | The people of the South, who ride giant elephants to war, in The Lord of the Rings.
+harfoot, harfoots | noun | A hobbit of the smallest and most common kind, in The Lord of the Rings.
+huorn, huorns | noun | A tree that has woken up and can move, in The Lord of the Rings.
+istari | noun | The wizards sent to help Middle-earth, such as Gandalf, in The Lord of the Rings.
+khuzdul | proper noun | The secret language of the dwarves, in The Lord of the Rings.
+kingsfoil | noun | A healing plant, also called athelas, in The Lord of the Rings.
+lembas | noun | Elven bread that keeps a traveler going all day, in The Lord of the Rings.
+maia, maiar | noun | A lesser spirit who came to help shape the world, in Tolkien's stories.
+mallorn, mallorns | noun | A tall tree with silver bark and golden leaves, in The Lord of the Rings.
+mearas | noun | The finest horses of Rohan, such as Shadowfax, in The Lord of the Rings.
+mellon | noun | Friend, in an Elvish language of The Lord of the Rings.
+miruvor | noun | A warming drink made by elves, in The Lord of the Rings.
+narsil | proper noun | The sword that cut the One Ring from Sauron's hand, in The Lord of the Rings.
+narya | proper noun | Gandalf's ring, one of three made for the elves, in The Lord of the Rings.
+nazgul | noun | A Ringwraith: a king turned into a ghostly servant, in The Lord of the Rings.
+nenya | proper noun | Galadriel's ring, one of three made for the elves, in The Lord of the Rings.
+noldor | noun | The elves who loved making things, such as jewels, in Tolkien's stories.
+numenorean, numenoreans | noun | A person from the great island of Númenor, in Tolkien's stories.
+ologhai | noun | Strong, clever trolls who can stand sunlight, in The Lord of the Rings (written Olog-hai).
+orcrist | proper noun | Thorin's sword, which glows when goblins are near, in The Hobbit.
+palantir, palantiri | noun | A crystal ball that shows faraway things, in The Lord of the Rings.
+quenya | proper noun | An old language of the High Elves, in The Lord of the Rings.
+rohirrim | noun | The horse riders of Rohan, in The Lord of the Rings.
+silmaril, silmarils | noun | One of three jewels that hold the light of two magic trees, in Tolkien's stories.
+simbelmyne | noun | A small, white flower that grows on the graves of kings, in The Lord of the Rings.
+sindar | noun | The elves who stayed in Middle-earth by the western sea, in Tolkien's stories.
+sindarin | proper noun | The language most elves speak, in The Lord of the Rings.
+smial, smials | noun | A hobbit's home dug into a hill, in The Lord of the Rings.
+teleri | noun | The elves who loved the sea and ships, in Tolkien's stories.
+uruk, uruks | noun | A big, strong kind of orc, in The Lord of the Rings.
+urukhai | noun | Big, strong orcs who serve Saruman, in The Lord of the Rings (written Uruk-hai).
+vala, valar | noun | One of the great spirits who shaped the world, in Tolkien's stories.
+vanyar | noun | The golden-haired elves who live in the far West, in Tolkien's stories.
+vilya | proper noun | Elrond's ring, one of three made for the elves, in The Lord of the Rings.
+westron | proper noun | The language most people share, in The Lord of the Rings.
+
+# ---- Harry Potter ----
+accio | interjection | A spell that makes something fly to you, in Harry Potter.
+acromantula, acromantulas | noun | A giant spider that can talk, in Harry Potter.
+aguamenti | interjection | A spell that makes water pour from a wand, in Harry Potter.
+alohomora | interjection | A spell that opens locks, in Harry Potter.
+augurey, augureys | noun | A thin, sad bird that cries when rain is coming, in Harry Potter.
+auror, aurors | noun | A wizard whose job is to catch dark wizards, in Harry Potter.
+billywig, billywigs | noun | A bright blue insect whose sting makes people float, in Harry Potter.
+bowtruckle, bowtruckles | noun | A tiny creature like a twig that guards a tree, in Harry Potter.
+butterbeer, butterbeers | noun | A warm, sweet drink that young wizards love, in Harry Potter.
+deluminator | noun | A small tool that takes the light out of lamps and gives it back, in Harry Potter.
+demiguise, demiguises | noun | A creature like an ape that can turn invisible, in Harry Potter.
+expecto | interjection | The first word of the spell that calls a Patronus, in Harry Potter.
+expelliarmus | interjection | A spell that knocks a wand out of someone's hand, in Harry Potter.
+flobberworm, flobberworms | noun | A big, brown, very boring worm, in Harry Potter.
+fwooper, fwoopers | noun | A bright bird whose song drives people mad, in Harry Potter.
+gillyweed | noun | A plant that lets you breathe underwater, in Harry Potter.
+graphorn, graphorns | noun | A big, horned beast with a tough hide, in Harry Potter.
+gryffindor, gryffindors | noun | A student of the house known for courage, in Harry Potter.
+houseelf, houseelves | noun | A small magical servant with big ears, such as Dobby, in Harry Potter (written house-elf).
+hufflepuff, hufflepuffs | noun | A student of the house known for loyalty and hard work, in Harry Potter.
+incendio | interjection | A spell that starts a fire, in Harry Potter.
+kneazle, kneazles | noun | A very clever creature like a cat, in Harry Potter.
+legilimency | noun | The magic of reading someone's mind, in Harry Potter.
+legilimens | noun | A wizard who can read minds, in Harry Potter.
+leviosa | interjection | The second word of a spell that makes things float, in Harry Potter.
+lumos | interjection | A spell that makes a wand light up, in Harry Potter.
+matagot, matagots | noun | A magic creature like a big black cat, used as a guard, in Harry Potter.
+muggle, muggles | noun | A person with no magic, in Harry Potter.
+murtlap, murtlaps | noun | A creature like a rat with tentacles on its back, in Harry Potter.
+nargle, nargles | noun | A pest that Luna Lovegood believes in, said to live in mistletoe, in Harry Potter.
+nundu, nundus | noun | A giant leopard with deadly breath, in Harry Potter.
+obscurial, obscurials | noun | A child who hides their magic until it turns dark, in Harry Potter.
+obscurus | noun | A dark force that grows in a child who hides their magic, in Harry Potter.
+occamy, occamies | noun | A snake with wings that grows or shrinks to fit its space, in Harry Potter.
+occlumency | noun | The magic of closing your mind to others, in Harry Potter.
+parselmouth | noun | A person who can talk to snakes, in Harry Potter.
+parseltongue | proper noun | The language of snakes, in Harry Potter.
+patronum | interjection | The second word of the spell that calls a Patronus, in Harry Potter.
+pensieve, pensieves | noun | A stone bowl for looking at old memories, in Harry Potter.
+petrificus | interjection | The first word of a spell that makes someone freeze, in Harry Potter.
+polyjuice | noun | A potion that makes you look like someone else, in Harry Potter.
+portkey, portkeys | noun | An object that carries you somewhere far away when you touch it, in Harry Potter.
+protego | interjection | A spell that makes a shield, in Harry Potter.
+puffskein, puffskeins | noun | A round, fluffy creature kept as a pet, in Harry Potter.
+ravenclaw, ravenclaws | noun | A student of the house known for wit and learning, in Harry Potter.
+remembrall, remembralls | noun | A glass ball that turns red when you have forgotten something, in Harry Potter.
+reparo | interjection | A spell that mends broken things, in Harry Potter.
+riddikulus | interjection | A spell that turns a Boggart into something funny, in Harry Potter.
+runespoor, runespoors | noun | A snake with three heads, in Harry Potter.
+silencio | interjection | A spell that makes someone silent, in Harry Potter.
+skrewt, skrewts | noun | A dangerous creature that shoots fire from one end, in Harry Potter.
+slytherin, slytherins | noun | A student of the house known for ambition, in Harry Potter.
+thestral, thestrals | noun | A bony horse with wings that most people can't see, in Harry Potter.
+timeturner, timeturners | noun | A tiny hourglass that takes you back in time, in Harry Potter (written Time-Turner).
+triwizard | adjective | Of the contest between three schools of magic, in Harry Potter.
+veritaserum | noun | A potion that makes you tell the truth, in Harry Potter.
+wingardium | interjection | The first word of a spell that makes things float, in Harry Potter.
+wizengamot | proper noun | The wizards' high court, in Harry Potter.
+wrackspurt | noun | An invisible creature that makes your brain fuzzy, in Harry Potter.
+zouwu | noun | A giant cat with a long, colorful tail that can run very far, in Harry Potter.
+
+# ---- Final Fantasy ----
+adamantoise | noun | A gigantic turtle monster, in Final Fantasy.
+aetheryte | noun | A big crystal that people use to teleport, in Final Fantasy.
+albhed | noun | A people who are good with machines, in Final Fantasy (written Al Bhed).
+ascian, ascians | noun | A masked being who serves a dark god, in Final Fantasy.
+bangaa | noun | A lizard person with long ears, in Final Fantasy.
+blitzball | noun | A ball game played underwater, in Final Fantasy.
+burmecian, burmecians | noun | A rat person, in Final Fantasy.
+cactuar, cactuars | noun | A running cactus that shoots needles, in Final Fantasy.
+cetra | noun | An ancient people who could talk to the planet, in Final Fantasy.
+chocobo, chocobos | noun | A big, friendly bird that people ride, in Final Fantasy.
+coeurl, coeurls | noun | A big cat monster with very long whiskers, in Final Fantasy.
+elezen | noun | A tall person with pointed ears, in Final Fantasy.
+elvaan | noun | A tall, proud person with long, pointed ears, in Final Fantasy.
+fayth | noun | A person whose soul lives in a statue and helps summoners, in Final Fantasy.
+galka | noun | A huge, strong person with a tail, in Final Fantasy.
+garlean, garleans | noun | A person with a third eye on their forehead, from a powerful empire, in Final Fantasy.
+gil | noun | Money; currency (Final Fantasy)
+guado | noun | A person with wild hair and very long fingers, in Final Fantasy.
+gunblade, gunblades | noun | A weapon that is both a sword and a gun, in Final Fantasy.
+gysahl | noun | A leafy vegetable that chocobos love, in Final Fantasy.
+hrothgar | noun | A big person who looks like a lion, in Final Fantasy.
+hume, humes | noun | A human, in Final Fantasy.
+hypello | noun | A blue, frog-like person who talks slowly, in Final Fantasy.
+hyur | noun | A human, in Final Fantasy.
+lalafell | noun | A very small, round person, in Final Fantasy.
+loporrit, loporrits | noun | A rabbit creature that lives on the moon, in Final Fantasy.
+magicite | noun | A stone that holds the power of a magical being, in Final Fantasy.
+malboro, malboros | noun | A plant monster with terrible breath, in Final Fantasy.
+megalixir | noun | A rare potion that heals the whole team, in Final Fantasy.
+miqote | noun | A person with the ears and tail of a cat, in Final Fantasy (written Miqo'te).
+mithra | noun | A person with the ears and tail of a cat, in Final Fantasy.
+moogle, moogles | noun | A small, furry creature with a pom-pom on its head, in Final Fantasy.
+moomba, moombas | noun | A friendly, red, lion-like creature, in Final Fantasy.
+namazu | noun | A small catfish person, in Final Fantasy.
+numou | noun | A wise, dog-like person with long ears, in Final Fantasy (written nu mou).
+ochu, ochus | noun | A plant monster with arms like whips, in Final Fantasy.
+roegadyn | noun | A very tall, strong person, in Final Fantasy.
+ronso | noun | A big, blue, lion-like person with a horn, in Final Fantasy.
+sahagin | noun | A fish person, in Final Fantasy.
+seeq | noun | A person who looks like a pig, in Final Fantasy.
+shoopuf, shoopufs | noun | A huge animal that carries people across a river, in Final Fantasy.
+tarutaru | noun | A tiny person with strong magic, in Final Fantasy.
+tonberry, tonberries | noun | A small, slow monster with a lantern and a knife, in Final Fantasy.
+viera | noun | A tall person with the ears of a rabbit, in Final Fantasy.
+
+# ---- Kingdom Hearts ----
+keyblade, keyblades | noun | A sword shaped like a key, in Kingdom Hearts.
+munny | noun | Money, in Kingdom Hearts.
+paopu | noun | A fruit shaped like a star, in Kingdom Hearts.
+
+# ---- Star Wars ----
+acklay, acklays | noun | A huge monster with sharp claws for legs, in Star Wars.
+airspeeder, airspeeders | noun | A small, fast flying car, in Star Wars.
+anzellan, anzellans | noun | A tiny person who is good at fixing machines, in Star Wars.
+aqualish | noun | A person with tusks like a walrus, in Star Wars.
+astromech, astromechs | noun | A small robot that helps fly and fix starships, such as R2-D2, in Star Wars.
+atat, atats | noun | A giant war machine that walks on four legs, in Star Wars (written AT-AT).
+atst, atsts | noun | A war machine that walks on two legs, in Star Wars (written AT-ST).
+aurebesh | noun | The alphabet used across the galaxy, in Star Wars.
+bacta | noun | A liquid that heals wounds, in Star Wars.
+bantha, banthas | noun | A huge, hairy animal with curved horns that people ride, in Star Wars.
+besalisk, besalisks | noun | A big person with four arms, in Star Wars.
+beskar | noun | A very strong metal used for Mandalorian armor, in Star Wars.
+bith | noun | A person with a very big head, such as the cantina band, in Star Wars.
+blurrg, blurrgs | noun | A big, two-legged animal with a huge mouth that people ride, in Star Wars.
+bothan, bothans | noun | A furry person from a people known as spies, in Star Wars.
+bowcaster, bowcasters | noun | A Wookiee's crossbow that shoots energy, in Star Wars.
+cerean, cereans | noun | A person with a very tall head, in Star Wars.
+chagrian, chagrians | noun | A person with blue skin and horns, in Star Wars.
+chiss | noun | A person with blue skin and red eyes, in Star Wars.
+coaxium | noun | A fuel that lets starships fly faster than light, in Star Wars.
+convor, convors | noun | A bird like a small owl, in Star Wars.
+cortosis | noun | A metal that can stop a lightsaber, in Star Wars.
+darksaber | proper noun | A black lightsaber carried by Mandalorian leaders, in Star Wars.
+dejarik | noun | A board game played with moving monsters made of light, in Star Wars.
+devaronian, devaronians | noun | A person with horns and sharp teeth, in Star Wars.
+dewback, dewbacks | noun | A big lizard that people ride in the desert, in Star Wars.
+dianoga, dianogas | noun | A one-eyed monster with tentacles that lives in garbage, in Star Wars.
+droideka, droidekas | noun | A robot that rolls into battle and has a shield, in Star Wars.
+durasteel | noun | A very strong metal used to build starships, in Star Wars.
+duros | noun | A tall person with blue skin and big red eyes, in Star Wars.
+eopie, eopies | noun | A desert animal with a long nose, in Star Wars.
+ewok, ewoks | noun | A small, furry person who lives in the forest, in Star Wars.
+fathier, fathiers | noun | A tall racing animal with long ears, in Star Wars.
+gamorrean, gamorreans | noun | A strong, green person who looks like a pig, in Star Wars.
+geonosian, geonosians | noun | An insect person who builds robots, in Star Wars.
+gundark, gundarks | noun | A strong, angry beast with big ears, in Star Wars.
+gungan, gungans | noun | A person with long ears who can live underwater, in Star Wars.
+holocron, holocrons | noun | A small device that holds the secrets of the Jedi or Sith, in Star Wars.
+holonet | noun | A network that carries messages across space, in Star Wars.
+hutt, hutts | noun | A huge person who looks like a slug, such as Jabba, in Star Wars.
+huttese | proper noun | The language of the Hutts, in Star Wars.
+hydrospanner | noun | A tool for fixing starships, in Star Wars.
+ithorian, ithorians | noun | A person with a long neck and a head shaped like a hammer, in Star Wars.
+jawa, jawas | noun | A small, hooded person who collects scrap in the desert, in Star Wars.
+jedi | noun | A knight who uses the Force to protect others, in Star Wars.
+kaadu | noun | A two-legged swamp animal that Gungans ride, in Star Wars.
+kaminoan, kaminoans | noun | A tall person with a long neck who makes clones, in Star Wars.
+keldor, keldors | noun | A person who wears a mask to breathe, such as Plo Koon, in Star Wars (written Kel Dor).
+krayt | noun | A dragon that lives in the desert, in Star Wars.
+kyber | noun | A crystal that powers a lightsaber, in Star Wars.
+landspeeder, landspeeders | noun | A car that floats above the ground, in Star Wars.
+lasat | noun | A tall, strong, purple person, in Star Wars.
+lothcat, lothcats | noun | A small wild cat with big ears, in Star Wars (written Loth-cat).
+mandalorian, mandalorians | noun | A warrior in armor and a helmet, from the planet Mandalore, in Star Wars.
+massiff, massiffs | noun | A dog-like lizard kept as a guard, in Star Wars.
+midichlorian | noun | A tiny life form in the blood that connects people to the Force, in Star Wars.
+mirialan, mirialans | noun | A green or yellow person with patterns on their face, in Star Wars.
+moffs | noun | Governors who work for the Empire, in Star Wars.
+moncalamari | noun | A person with a fish's head and big eyes, in Star Wars (written Mon Calamari).
+mudhorn, mudhorns | noun | A huge, hairy animal with one horn, in Star Wars.
+muun, muuns | noun | A tall, thin person from a people of bankers, in Star Wars.
+mynock, mynocks | noun | A creature like a bat that chews on starships, in Star Wars.
+nautolan, nautolans | noun | A person with many long tentacles on their head, in Star Wars.
+neimoidian, neimoidians | noun | A gray-green person with red eyes, from a people of traders, in Star Wars.
+nerfherder, nerfherders | noun | A person who looks after animals called nerfs; an insult, in Star Wars (written nerf herder).
+nexu | noun | A fierce, cat-like animal with four eyes, in Star Wars.
+nikto | noun | A person with leathery skin and small horns, in Star Wars.
+pauan, pauans | noun | A tall, pale person with sharp teeth, in Star Wars (written Pau'an).
+podracer, podracers | noun | A very fast racing machine with two big engines, in Star Wars.
+podracing | noun | The sport of racing podracers, in Star Wars.
+porg, porgs | noun | A small seabird with very big eyes, in Star Wars.
+purrgil, purrgils | noun | A creature like a whale that swims through space, in Star Wars.
+quarren | noun | A person with a face like a squid, in Star Wars.
+rathtar, rathtars | noun | A round monster with many teeth and tentacles, in Star Wars.
+rodian, rodians | noun | A green person with big, dark eyes, such as Greedo, in Star Wars.
+sabacc | noun | A card game that Han Solo and Lando play, in Star Wars.
+sandcrawler, sandcrawlers | noun | The huge, slow truck that Jawas live in, in Star Wars.
+sarlacc, sarlaccs | noun | A giant monster that waits in a hole in the sand, in Star Wars.
+shyriiwook | proper noun | The language of the Wookiees, in Star Wars.
+snowspeeder, snowspeeders | noun | A small flying machine made for snowy places, in Star Wars.
+sullustan, sullustans | noun | A person with big, round ears and dark eyes, in Star Wars.
+talz | noun | A tall person with white fur and four eyes, in Star Wars.
+tauntaun, tauntauns | noun | A furry animal that people ride on an ice planet, in Star Wars.
+togruta, togrutas | noun | A person with tall, striped horns, such as Ahsoka, in Star Wars.
+toydarian, toydarians | noun | A small person with wings and a long nose, in Star Wars.
+trandoshan, trandoshans | noun | A lizard person who is a good hunter, in Star Wars.
+turbolaser, turbolasers | noun | A powerful cannon on a big starship, in Star Wars.
+tusken, tuskens | noun | A masked person who lives in the desert, in Star Wars.
+twilek, twileks | noun | A person with two long tails growing from their head, in Star Wars (written Twi'lek).
+ugnaught, ugnaughts | noun | A small, hard-working person who looks like a pig, in Star Wars.
+umbaran, umbarans | noun | A pale person from a dark planet, in Star Wars.
+varactyl, varactyls | noun | A big, colorful lizard with feathers that people ride, in Star Wars.
+vulptex, vulptices | noun | A fox covered in crystals, in Star Wars.
+wampa, wampas | noun | A big, white, hairy beast from an ice planet, in Star Wars.
+weequay, weequays | noun | A person with thick, wrinkled skin, in Star Wars.
+womprat, womprats | noun | A big, fierce desert rat, in Star Wars (written womp rat).
+wookiee, wookiees | noun | A tall, very hairy person, such as Chewbacca, in Star Wars.
+xwing, xwings | noun | A starfighter with wings that open into an X, in Star Wars (written X-wing).
+ywing, ywings | noun | A slow, strong starfighter that drops bombs, in Star Wars (written Y-wing).
+zabrak, zabraks | noun | A person with short horns on their head, such as Darth Maul, in Star Wars.
+
+# ---- Marvel ----
+asgardian, asgardians | noun | A person from the land of Thor and Loki, in Marvel comics.
+atlantean, atlanteans | noun | A person from the undersea kingdom of Atlantis.
+badoon | noun | A lizard-like people from space, in Marvel comics.
+carbonadium | noun | A metal like adamantium that can bend, in Marvel comics.
+cerebro | proper noun | A machine that finds mutants, in Marvel comics.
+chitauri | noun | A people from space who attack New York, in Marvel movies.
+darkhold | proper noun | A book of dark magic, in Marvel comics.
+flerken, flerkens | noun | A creature that looks like a cat but hides tentacles in its mouth, in Marvel comics.
+gungnir | proper noun | The spear of Odin, in Norse myths and Marvel comics.
+helicarrier, helicarriers | noun | A huge flying ship that carries planes, in Marvel comics.
+hulkbuster | noun | A giant suit of armor made to stop the Hulk, in Marvel comics.
+krakoan, krakoans | noun | A person from Krakoa, the living island of the mutants, in Marvel comics.
+kree | noun | A warlike people from space, many with blue skin, in Marvel comics.
+kronan, kronans | noun | A person made of rock, such as Korg, in Marvel comics.
+mjolnir | proper noun | The hammer of Thor, in Norse myths and Marvel comics.
+necrosword | noun | A black sword that can kill gods, in Marvel comics.
+quinjet, quinjets | noun | A fast jet that the Avengers fly, in Marvel comics.
+sakaaran, sakaarans | noun | A person from the planet Sakaar, in Marvel comics.
+shiar | noun | A people like birds who rule a space empire, in Marvel comics (written Shi'ar).
+skrull, skrulls | noun | A green person from space who can look like anyone, in Marvel comics.
+spidersense | noun | The feeling that warns Spider-Man of danger, in Marvel comics (written spider-sense).
+stormbreaker | proper noun | A magic weapon as strong as Thor's hammer, in Marvel comics.
+terrigen | noun | A mist that gives Inhumans their powers, in Marvel comics.
+uru | noun | The magic metal that Thor's hammer is made of, in Marvel comics.
+vibranium | noun | A rare metal that soaks up shocks, used for Captain America's shield, in Marvel comics.
+wakandan, wakandans | noun | A person from Wakanda, the home of Black Panther, in Marvel comics.
+webshooter, webshooters | noun | A small machine on the wrist that shoots webs, used by Spider-Man, in Marvel comics.
+xandarian, xandarians | noun | A person from the planet Xandar, home of the Nova Corps, in Marvel comics.
+
+# ---- DC ----
+batcave | proper noun | Batman's secret base, in DC comics.
+batsignal | noun | A light in the sky that calls Batman, in DC comics.
+batsuit, batsuits | noun | The suit that Batman wears, in DC comics.
+daxamite, daxamites | noun | A person from the planet Daxam, close relatives of Superman's people, in DC comics.
+gothamite, gothamites | noun | A person from Gotham City, the home of Batman, in DC comics.
+kryptonian, kryptonians | noun | A person from Superman's home planet, in DC comics.
+parademon, parademons | noun | A flying soldier who serves the villain Darkseid, in DC comics.
+tamaranean, tamaraneans | noun | A person from the planet Tamaran, such as Starfire, in DC comics.
+thanagarian, thanagarians | noun | A person from the planet Thanagar, home of the hawk people, in DC comics.
+
+# ---- Star Trek ----
+andorian, andorians | noun | A person with blue skin and two antennae, in Star Trek.
+bajoran, bajorans | noun | A person with lines on their nose, from the planet Bajor, in Star Trek.
+benzite, benzites | noun | A person with smooth, blue skin and two thick whiskers, in Star Trek.
+betazoid, betazoids | noun | A person who can read minds and feelings, in Star Trek.
+bolian, bolians | noun | A person with blue skin and a line down their face, in Star Trek.
+breen | noun | A people who always wear cold suits and helmets, in Star Trek.
+bynar, bynars | noun | One of a people who work in pairs and think like computers, in Star Trek.
+caitian, caitians | noun | A cat person, in Star Trek.
+cardassian, cardassians | noun | A person with gray skin and ridges on their neck, in Star Trek.
+combadge, combadges | noun | A badge you tap to talk to your crew, in Star Trek.
+dabo | noun | A Ferengi game played with a spinning wheel, in Star Trek.
+deltan, deltans | noun | A bald person who can feel what others feel, in Star Trek.
+denobulan, denobulans | noun | A cheerful person who can smile very wide, such as Dr. Phlox, in Star Trek.
+duranium | noun | A strong metal used to build starships, in Star Trek.
+elaurian, elaurians | noun | One of a long-lived people who are good listeners, such as Guinan, in Star Trek (written El-Aurian).
+ferengi | noun | A person with huge ears who loves money, in Star Trek.
+gagh | noun | A Klingon meal of live worms, in Star Trek.
+hirogen | noun | A tall person from a people of hunters, in Star Trek.
+holosuite, holosuites | noun | A room that can look like any place, for guests to rent, in Star Trek.
+horta | noun | A creature made of rock that tunnels through stone, in Star Trek.
+jemhadar | noun | A soldier made to fight for the Dominion, in Star Trek (written Jem'Hadar).
+katra, katras | noun | The soul of a Vulcan, in Star Trek.
+kazon | noun | A people split into fighting tribes, in Star Trek.
+kelpien, kelpiens | noun | A tall, thin person who can sense danger, in Star Trek.
+klingon, klingons | noun | A warrior person with ridges on their forehead, in Star Trek.
+latinum | noun | A silver liquid used as money, kept inside gold, in Star Trek.
+mekleth, mekleths | noun | A short Klingon sword, in Star Trek (written mek'leth).
+nausicaan, nausicaans | noun | A tall, rough person with sharp tusks, in Star Trek.
+ocampa | noun | A gentle people with strong minds and short lives, in Star Trek.
+pakled, pakleds | noun | A large person who takes other people's technology, in Star Trek.
+plomeek | noun | A vegetable that Vulcans make into soup, in Star Trek.
+qapla | interjection | A Klingon word for "success", said as goodbye, in Star Trek (written Qapla').
+raktajino, raktajinos | noun | Klingon coffee, in Star Trek.
+romulan, romulans | noun | A person related to the Vulcans, from a secretive empire, in Star Trek.
+suliban | noun | A person who can change shape and hide, in Star Trek.
+talaxian, talaxians | noun | A friendly person with spots and whiskers, such as Neelix, in Star Trek.
+talosian, talosians | noun | A person with a huge head who can make others see things that aren't real, in Star Trek.
+tamarian, tamarians | noun | A person who speaks only in examples from old stories, in Star Trek.
+targ, targs | noun | A furry, pig-like animal that Klingons keep, in Star Trek.
+tellarite, tellarites | noun | A person with a pig's nose who loves to argue, in Star Trek.
+tholian, tholians | noun | A creature like a crystal that lives in great heat, in Star Trek.
+tritanium | noun | A very hard metal used to build starships, in Star Trek.
+vidiian, vidiians | noun | A person from a people with a terrible sickness, in Star Trek.
+vorta | noun | A clever person who gives orders for the Dominion, in Star Trek.
+vulcan, vulcans | noun | A person with pointed ears who lives by logic, such as Spock, in Star Trek.
+xindi | noun | One of several peoples who share one planet, in Star Trek.
+
+# ---- Doctor Who ----
+cybermat, cybermats | noun | A small metal creature sent out by the Cybermen, in Doctor Who.
+gallifreyan, gallifreyans | noun | A person from the Doctor's home planet, in Doctor Who.
+judoon | noun | A space police officer with a head like a rhino, in Doctor Who.
+ood | noun | A gentle person with tentacles on their face, in Doctor Who.
+silurian, silurians | noun | A lizard person who lived on Earth long before us, in Doctor Who.
+slitheen | noun | A family of big, green crooks who dress up as people, in Doctor Who.
+sontaran, sontarans | noun | A short, tough soldier with a big round head, in Doctor Who.
+whovian, whovians | noun | A fan of Doctor Who.
+
+# ---- Dune ----
+atreides | noun | The noble family of Paul, the hero of Dune.
+crysknife, crysknives | noun | A knife made from a sandworm's tooth, in Dune.
+fedaykin | noun | The brave fighters who guard Paul, in Dune.
+fremen | noun | The people of the desert planet, in Dune.
+gesserit | noun | The second word of Bene Gesserit, a secret order of women with great powers, in Dune.
+ghola, gholas | noun | A copy of a dead person, grown from their cells, in Dune.
+harkonnen, harkonnens | noun | One of the cruel family who are the enemies of Paul, in Dune.
+landsraad | proper noun | The council of all the noble families, in Dune.
+mentat, mentats | noun | A person trained to think like a computer, in Dune.
+muaddib | noun | A small desert mouse whose name Paul takes, in Dune (written Muad'Dib).
+naib, naibs | noun | A Fremen leader, in Dune.
+sardaukar | noun | The Emperor's feared soldiers, in Dune.
+shaihulud | proper noun | The Fremen name for the giant sandworm, in Dune (written Shai-Hulud).
+sietch, sietches | noun | A Fremen home inside desert caves, in Dune.
+stillsuit, stillsuits | noun | A suit that saves the body's water in the desert, in Dune.
+tleilaxu | noun | A secretive people who grow copies of the dead, in Dune.
+
+# ---- Game of Thrones ----
+arakh, arakhs | noun | A curved Dothraki sword, in Game of Thrones.
+baratheon, baratheons | noun | One of a strong family with a stag on its flag, in Game of Thrones.
+braavosi | noun | A person from the city of Braavos, in Game of Thrones.
+dornish | adjective | Of Dorne, the hot land in the far south, in Game of Thrones.
+dothraki | noun | A horse-riding people of the grasslands, in Game of Thrones.
+dragonglass | noun | Black glass that can kill White Walkers, in Game of Thrones.
+godswood, godswoods | noun | A small wood where people pray to the old gods, in Game of Thrones.
+greyjoy, greyjoys | noun | One of the family who rule the Iron Islands, in Game of Thrones.
+ironborn | noun | The sea raiders of the Iron Islands, in Game of Thrones.
+khal, khals | noun | A leader of the Dothraki, in Game of Thrones.
+khalasar, khalasars | noun | A large group of Dothraki who ride together, in Game of Thrones.
+khaleesi | noun | The wife of a Dothraki leader; a queen, in Game of Thrones.
+kingsguard | proper noun | The seven knights who protect the king, in Game of Thrones.
+lannister, lannisters | noun | One of a rich family with a lion on its flag, in Game of Thrones.
+maester, maesters | noun | A wise man who is a healer and a teacher, in Game of Thrones.
+targaryen, targaryens | noun | One of the royal family who ride dragons, in Game of Thrones.
+valyrian | adjective | Of an old, lost empire famous for its dragons and steel, in Game of Thrones.
+weirwood, weirwoods | noun | A white tree with red leaves and a carved face, in Game of Thrones.
+whitewalker, whitewalkers | noun | An icy enemy from the far north who raises the dead, in Game of Thrones (written White Walker).
+
+# ---- Narnia ----
+calormene, calormenes | noun | A person from the desert empire south of Narnia, in the Narnia stories.
+marshwiggle | noun | A tall, gloomy person with webbed feet, in the Narnia stories (written Marsh-wiggle).
+narnian, narnians | noun | A person or animal from the magic land of Narnia.
+telmarine, telmarines | noun | One of the people who took over Narnia, in the Narnia stories.
+
+# ---- Avatar (the films) and Avatar: The Last Airbender ----
+airbender, airbenders | noun | A person who can control air, in Avatar: The Last Airbender.
+airbending | noun | The art of controlling air, in Avatar: The Last Airbender.
+earthbender, earthbenders | noun | A person who can control earth and stone, in Avatar: The Last Airbender.
+earthbending | noun | The art of controlling earth and stone, in Avatar: The Last Airbender.
+firebender, firebenders | noun | A person who can make and control fire, in Avatar: The Last Airbender.
+firebending | noun | The art of making and controlling fire, in Avatar: The Last Airbender.
+ikran | noun | A flying animal that the Na'vi ride, in the Avatar films.
+metalbender, metalbenders | noun | A person who can control metal, in Avatar: The Last Airbender.
+metalbending | noun | The art of controlling metal, in Avatar: The Last Airbender.
+navi | noun | The tall, blue people of Pandora, in the Avatar films (written Na'vi).
+thanator, thanators | noun | A huge, black hunting animal with six legs, in the Avatar films.
+toruk | noun | The biggest flying hunter in the skies of Pandora, in the Avatar films.
+tulkun | noun | A huge, wise sea creature like a whale, in the Avatar films.
+waterbender, waterbenders | noun | A person who can control water, in Avatar: The Last Airbender.
+waterbending | noun | The art of controlling water, in Avatar: The Last Airbender.
+
+# ---- The Legend of Zelda ----
+armos | noun | A statue that comes to life, in The Legend of Zelda.
+bokoblin, bokoblins | noun | A small, pig-nosed monster, in The Legend of Zelda.
+bombchu, bombchus | noun | A bomb that runs along the ground like a mouse, in The Legend of Zelda.
+chuchu, chuchus | noun | A jumping blob of jelly, in The Legend of Zelda.
+cucco, cuccos | noun | A chicken you should never make angry, in The Legend of Zelda.
+darknut, darknuts | noun | A tough knight in heavy armor, in The Legend of Zelda.
+deku | noun | A plant creature of the forest, in The Legend of Zelda.
+gerudo | noun | A desert people who are almost all women, in The Legend of Zelda.
+gibdo, gibdos | noun | A mummy monster, in The Legend of Zelda.
+gohma | noun | A giant bug with one big eye, in The Legend of Zelda.
+goron, gorons | noun | A big, strong mountain person who eats rocks, in The Legend of Zelda.
+hinox | noun | A giant with one eye, in The Legend of Zelda.
+hylian, hylians | noun | A person with pointed ears, such as Link, in The Legend of Zelda.
+keese | noun | A bat monster, in The Legend of Zelda.
+korok, koroks | noun | A small forest spirit with a leaf for a face, in The Legend of Zelda.
+leever, leevers | noun | A plant monster that spins up out of the sand, in The Legend of Zelda.
+likelike, likelikes | noun | A monster like a tube that eats your shield, in The Legend of Zelda (written Like Like).
+lizalfos | noun | A fast lizard warrior, in The Legend of Zelda.
+loftwing, loftwings | noun | A huge bird that people ride in the sky, in The Legend of Zelda.
+lynel, lynels | noun | A very strong monster, half lion and half horse, in The Legend of Zelda.
+moblin, moblins | noun | A big monster with the face of a pig or a bulldog, in The Legend of Zelda.
+mogma, mogmas | noun | A mole-like person who loves treasure, in The Legend of Zelda.
+octorok, octoroks | noun | An octopus monster that spits rocks, in The Legend of Zelda.
+poes | noun | Ghosts that carry lanterns, in The Legend of Zelda.
+redead, redeads | noun | A zombie whose scream makes you freeze, in The Legend of Zelda.
+sheikah | noun | A secret people who protect the royal family, in The Legend of Zelda.
+skulltula, skulltulas | noun | A spider with a skull on its back, in The Legend of Zelda.
+stalfos | noun | A skeleton warrior, in The Legend of Zelda.
+twili | noun | A people from the Twilight Realm, in The Legend of Zelda.
+wallmaster, wallmasters | noun | A giant hand that drops from the ceiling and grabs you, in The Legend of Zelda.
+wizzrobe, wizzrobes | noun | A magic-using monster in a robe and a hat, in The Legend of Zelda.
+yiga | noun | A clan of masked enemies who love bananas, in The Legend of Zelda.
+zonai | noun | An ancient people who built things in the sky, in The Legend of Zelda.
+zora, zoras | noun | A fish person who lives in rivers and seas, in The Legend of Zelda.
+
+# ---- Super Mario ----
+bobomb, bobombs | noun | A walking bomb with a wind-up key, in the Super Mario games (written Bob-omb).
+koopa, koopas | noun | A turtle who walks on two legs, in the Super Mario games.
+lakitu, lakitus | noun | A turtle who rides a smiling cloud, in the Super Mario games.
+shyguy, shyguys | noun | A small person in a robe and a white mask, in the Super Mario games (written Shy Guy).
+thwomps | noun | Big, angry blocks of stone that fall on people, in the Super Mario games.
+yoshi, yoshis | noun | A friendly dinosaur with a very long tongue, in the Super Mario games.
+
+# ---- Pokémon ----
+arcanine | noun | A big, fast dog of fire, in Pokémon.
+articuno | noun | A rare, blue bird of ice, in Pokémon.
+blastoise | noun | A big turtle with water cannons on its shell, in Pokémon.
+bulbasaur | noun | A small creature with a plant bulb on its back, in Pokémon.
+charizard | noun | An orange dragon that breathes fire, in Pokémon.
+charmander | noun | A small, orange lizard with a flame on its tail, in Pokémon.
+charmeleon | noun | A red lizard with a flame on its tail that Charmander becomes, in Pokémon.
+cubone | noun | A small creature that wears a skull as a helmet, in Pokémon.
+dragonite | noun | A big, kind, orange dragon, in Pokémon.
+eevee, eevees | noun | A small, furry creature that can change into eight others, in Pokémon.
+espeon | noun | A purple cat that can see the future, one of Eevee's changes, in Pokémon.
+flareon | noun | A fluffy creature of fire, one of Eevee's changes, in Pokémon.
+garchomp | noun | A fast dragon that looks like a shark, in Pokémon.
+gardevoir | noun | A graceful creature that protects its trainer, in Pokémon.
+gengar | noun | A round, purple ghost with a big grin, in Pokémon.
+geodude | noun | A rock with a face and two strong arms, in Pokémon.
+glaceon | noun | A blue creature of ice, one of Eevee's changes, in Pokémon.
+greninja | noun | A blue frog that moves like a ninja, in Pokémon.
+growlithe | noun | A brave puppy of fire that can become Arcanine, in Pokémon.
+gyarados | noun | A huge, angry sea serpent, in Pokémon.
+ivysaur | noun | A creature with a flower bud on its back that Bulbasaur becomes, in Pokémon.
+jigglypuff | noun | A round, pink creature that sings you to sleep, in Pokémon.
+jolteon | noun | A spiky, yellow creature of lightning, one of Eevee's changes, in Pokémon.
+lapras | noun | A gentle sea creature that carries people on its back, in Pokémon.
+leafeon | noun | A creature with leaves for ears, one of Eevee's changes, in Pokémon.
+lucario | noun | A blue, dog-like fighter, in Pokémon.
+lugia | noun | A huge, silver guardian of the sea, in Pokémon.
+machamp | noun | A very strong fighter with four arms, in Pokémon.
+magikarp | noun | A weak, splashing fish that becomes a mighty Gyarados, in Pokémon.
+meowth | noun | A cat with a gold coin on its head, in Pokémon.
+mewtwo | noun | A very powerful creature made by scientists, in Pokémon.
+mimikyu | noun | A shy ghost that dresses up as Pikachu, in Pokémon.
+moltres | noun | A rare bird of fire, in Pokémon.
+mudkip | noun | A small, blue water creature with a fin on its head, in Pokémon.
+ninetales | noun | A golden fox with nine tails, in Pokémon.
+onix | noun | A giant snake made of rocks, in Pokémon.
+pichu | noun | A tiny, yellow electric mouse that becomes Pikachu, in Pokémon.
+pikachu, pikachus | noun | A yellow electric mouse with red cheeks, in Pokémon.
+pokeball, pokeballs | noun | A ball used to catch and carry Pokémon (written Poké Ball).
+pokedex | noun | A small computer that tells you about every Pokémon (written Pokédex).
+pokemon | noun | A creature that people catch and train, in the games and shows of the same name (written Pokémon).
+psyduck | noun | A yellow duck that always has a headache, in Pokémon.
+raichu | noun | An orange electric mouse that Pikachu can become, in Pokémon.
+rayquaza | noun | A long, green dragon that lives in the sky, in Pokémon.
+snorlax | noun | A huge creature that only eats and sleeps, in Pokémon.
+squirtle | noun | A small, blue turtle that squirts water, in Pokémon.
+sylveon | noun | A pink creature with ribbons, one of Eevee's changes, in Pokémon.
+togepi | noun | A baby creature in an eggshell, in Pokémon.
+umbreon | noun | A black creature with glowing rings, one of Eevee's changes, in Pokémon.
+vaporeon | noun | A blue creature that can melt into water, one of Eevee's changes, in Pokémon.
+venusaur | noun | A big creature with a huge flower on its back, in Pokémon.
+vulpix | noun | A small fox with six tails, in Pokémon.
+wartortle | noun | A blue turtle with a furry tail that Squirtle becomes, in Pokémon.
+zapdos | noun | A rare, yellow bird of lightning, in Pokémon.
+
+# ---- The Elder Scrolls ----
+aedra | noun | The gods who gave up their power to make the world, in The Elder Scrolls.
+altmer | noun | A High Elf, in The Elder Scrolls.
+argonian, argonians | noun | A lizard person from the swamps, in The Elder Scrolls.
+atronach, atronachs | noun | A creature made of fire, frost or storm, in The Elder Scrolls.
+bosmer | noun | A Wood Elf, in The Elder Scrolls.
+chaurus | noun | A giant insect that spits poison, in The Elder Scrolls.
+daedra | noun | Powerful spirits from another world, in The Elder Scrolls.
+daedric | adjective | Of the Daedra, powerful spirits from another world, in The Elder Scrolls.
+dovahkiin | noun | A person born with the soul of a dragon, in The Elder Scrolls.
+dremora | noun | A demon warrior in dark armor, in The Elder Scrolls.
+dunmer | noun | A Dark Elf, in The Elder Scrolls.
+dwemer | noun | The lost dwarves who built clever machines, in The Elder Scrolls.
+falmer | noun | A blind elf who lives underground, in The Elder Scrolls.
+hagraven, hagravens | noun | A witch who is part bird, in The Elder Scrolls.
+horker, horkers | noun | An animal like a walrus with three tusks, in The Elder Scrolls.
+khajiit | noun | A cat person from the desert, in The Elder Scrolls.
+kwama | noun | A creature that lives underground and lays eggs that people eat, in The Elder Scrolls.
+netch | noun | A floating animal like a jellyfish, in The Elder Scrolls.
+nirnroot, nirnroots | noun | A glowing plant that makes a ringing sound, in The Elder Scrolls.
+nord, nords | noun | A tall, tough person from the cold north, in The Elder Scrolls.
+orsimer | noun | An Orc, in The Elder Scrolls.
+redguard, redguards | noun | A skilled sword fighter from a desert land, in The Elder Scrolls.
+septim, septims | noun | A gold coin, in The Elder Scrolls.
+skeever, skeevers | noun | A giant rat, in The Elder Scrolls.
+sweetroll, sweetrolls | noun | A small frosted cake that people steal, in The Elder Scrolls (written sweet roll).
+thalmor | noun | High Elves who want to rule everyone else, in The Elder Scrolls.
+thuum | noun | Magic made by shouting in the dragons' language, in The Elder Scrolls (written thu'um).
+
+# ---- Warcraft ----
+arakkoa | noun | A bird person, in Warcraft.
+ashbringer | proper noun | A famous holy sword, in Warcraft.
+azerite | noun | A powerful mineral, the blood of the world itself, in Warcraft.
+doomhammer | proper noun | The heavy war hammer that Thrall carries, in Warcraft.
+dracthyr | noun | A dragon person who can also look human, in Warcraft.
+draenei | noun | A blue person with hooves, horns and a tail, in Warcraft.
+eredar | noun | A people who joined the demons, except for the draenei, in Warcraft.
+felfire | noun | The green fire of demons, in Warcraft.
+felguard, felguards | noun | A big demon soldier, in Warcraft.
+felhunter, felhunters | noun | A demon like a dog that eats magic, in Warcraft.
+felsteel | noun | A strong, green metal, in Warcraft.
+frostmourne | proper noun | The cursed sword of the Lich King, in Warcraft.
+furbolg, furbolgs | noun | A bear person who lives in the forest, in Warcraft.
+haranir | noun | A people who live among the roots of the World Trees, in Warcraft.
+hozen | noun | A monkey person, in Warcraft.
+jinyu | noun | A wise fish person, in Warcraft.
+kaldorei | noun | A Night Elf, in Warcraft.
+mechagnome, mechagnomes | noun | A gnome who is part machine, in Warcraft.
+mogu | noun | A people of stone who once ruled Pandaria, in Warcraft.
+murloc, murlocs | noun | A small fish person who lives by the shore and gurgles, in Warcraft.
+naaru | noun | A being made of holy light, in Warcraft.
+nathrezim | noun | A clever, vampire-like demon, in Warcraft.
+nerubian, nerubians | noun | A spider person who lives underground, in Warcraft.
+nightborne | noun | An elf changed by many years of night magic, in Warcraft.
+pandaren | noun | A panda person, in Warcraft.
+quilboar | noun | A person who looks like a wild pig, in Warcraft.
+saurok | noun | A lizard person made by the mogu, in Warcraft.
+sethrak | noun | A snake person from the desert, in Warcraft.
+silithid, silithids | noun | A giant insect that lives in a hive, in Warcraft.
+sindorei | noun | A Blood Elf, in Warcraft (written sin'dorei).
+tauren | noun | A big, peaceful person who looks like a bull, in Warcraft.
+thunderfury | proper noun | A famous sword of wind and thunder, in Warcraft.
+tortollan, tortollans | noun | A turtle person who loves stories, in Warcraft.
+trogg, troggs | noun | A simple, strong person who lives in caves, in Warcraft.
+tuskarr | noun | A walrus person who fishes in the cold north, in Warcraft.
+venthyr | noun | A vampire-like people from the land of the dead, in Warcraft.
+voidwalker, voidwalkers | noun | A big, blue shadow demon that protects its master, in Warcraft.
+vrykul | noun | A giant Viking-like person, in Warcraft.
+vulpera | noun | A small fox person, in Warcraft.
+worgen | noun | A person who can turn into a wolf, in Warcraft.
+zandalari | noun | One of the oldest troll peoples, who ride dinosaurs, in Warcraft.
+
+# ---- StarCraft, Diablo and Overwatch ----
+baneling, banelings | noun | A Zerg creature that rolls at enemies and bursts into acid, in StarCraft.
+horadric | adjective | Of an old group of mages who fight demons, in Diablo.
+horadrim | noun | An old group of mages who fight demons, in Diablo.
+hydralisk, hydralisks | noun | A snake-like Zerg creature that shoots spines, in StarCraft.
+mutalisk, mutalisks | noun | A flying Zerg creature, in StarCraft.
+nephalem | noun | A powerful child of angels and demons, in Diablo.
+omnic, omnics | noun | A robot that can think for itself, in Overwatch.
+protoss | noun | A tall people with strong minds and bright armor, in StarCraft.
+ultralisk, ultralisks | noun | A giant Zerg creature like an elephant with blades, in StarCraft.
+vespene | noun | A gas used to build advanced things, in StarCraft.
+zergling, zerglings | noun | A small, fast Zerg creature that attacks in groups, in StarCraft.
+
+# ---- Warhammer ----
+aeldari | noun | The ancient space elves, in Warhammer 40,000.
+aelf, aelves | noun | An elf, in Warhammer.
+astartes | noun | A Space Marine, in Warhammer 40,000.
+boltgun, boltguns | noun | A gun with bullets that explode, in Warhammer 40,000.
+druchii | noun | A Dark Elf, in Warhammer.
+drukhari | noun | The cruel dark elves of space, in Warhammer 40,000.
+duardin | noun | A dwarf, in Warhammer.
+genestealer, genestealers | noun | A fast Tyranid with four arms and sharp claws, in Warhammer 40,000.
+gretchin | noun | A small, weak ork, in Warhammer 40,000.
+hormagaunt, hormagaunts | noun | A leaping Tyranid with long claws, in Warhammer 40,000.
+kroot | noun | A tall, bird-like fighter, in Warhammer 40,000.
+kroxigor, kroxigors | noun | A huge crocodile person, in Warhammer.
+necron, necrons | noun | A metal skeleton soldier from an ancient people, in Warhammer 40,000.
+ogryn, ogryns | noun | A huge, strong and loyal human, in Warhammer 40,000.
+orruk, orruks | noun | An orc, in Warhammer.
+primarchs | noun | plural of primarch
+psykers | noun | plural of psyker
+seraphon | noun | A lizard people who come from the stars, in Warhammer.
+skaven | noun | A rat person who lives underground, in Warhammer.
+slann | noun | A wise, frog-like wizard who leads the lizard people, in Warhammer.
+snotling, snotlings | noun | The smallest kind of goblin, in Warhammer.
+stormcast | noun | A warrior in golden armor made by a god, in Warhammer.
+sylvaneth | noun | A tree people, in Warhammer.
+tyranid, tyranids | noun | A swarm of hungry monsters from deep space, in Warhammer 40,000.
+votann | noun | A great old computer that space dwarves ask for advice, in Warhammer 40,000.
+warpstone | noun | A glowing green stone full of dark magic, in Warhammer.
+
+# ---- Mass Effect ----
+asari | noun | A long-lived blue people with strong mind powers, in Mass Effect.
+batarian, batarians | noun | A person with four eyes, in Mass Effect.
+drell | noun | A lizard-like person who never forgets, in Mass Effect.
+elcor | noun | A huge, slow person who says what they feel before they speak, in Mass Effect.
+geth | noun | Robots who can think together, in Mass Effect.
+hanar | noun | A polite person like a jellyfish, in Mass Effect.
+krogan, krogans | noun | A big, tough, lizard-like fighter, in Mass Effect.
+omnitool, omnitools | noun | A glowing computer worn on the arm, in Mass Effect (written omni-tool).
+prothean, protheans | noun | One of an ancient people who disappeared long ago, in Mass Effect.
+quarian, quarians | noun | A person who always wears a suit and a mask, in Mass Effect.
+rachni | noun | An insect people who fought a great war, in Mass Effect.
+salarian, salarians | noun | A thin, frog-like person who thinks and talks fast, in Mass Effect.
+turian, turians | noun | A person with a face like a bird, from a people of soldiers, in Mass Effect.
+volus | noun | A short, round person in a suit who loves trade, in Mass Effect.
+vorcha | noun | A person with sharp teeth who heals very fast, in Mass Effect.
+
+# ---- Halo and Fallout ----
+bloatfly, bloatflies | noun | A giant fly, in Fallout.
+deathclaw, deathclaws | noun | A giant lizard with long, sharp claws, in Fallout.
+jiralhanae | noun | A Brute: a huge, hairy fighter, in Halo.
+kigyar | noun | A Jackal: a bird-like soldier, in Halo (written Kig-Yar).
+mirelurk, mirelurks | noun | A big crab monster, in Fallout.
+nukacola | proper noun | The most famous drink of the wasteland, in Fallout (written Nuka-Cola).
+pipboy, pipboys | noun | A small computer worn on the wrist, in Fallout (written Pip-Boy).
+radroach, radroaches | noun | A giant cockroach, in Fallout.
+radscorpion, radscorpions | noun | A giant scorpion, in Fallout.
+sangheili | noun | An Elite: a tall, proud warrior, in Halo.
+stimpak, stimpaks | noun | A quick shot of medicine that heals you, in Fallout.
+unggoy | noun | A Grunt: a small, easily scared soldier, in Halo.
+
+# ---- The Witcher ----
+aard | noun | A spell that pushes enemies away, in The Witcher.
+axii | noun | A spell that calms or controls someone, in The Witcher.
+bruxa | noun | A powerful vampire who looks like a woman, in The Witcher.
+gwent | noun | A card game, in The Witcher.
+igni | noun | A spell that shoots fire, in The Witcher.
+leshen, leshens | noun | A forest monster with a deer's skull for a head, in The Witcher.
+nekker, nekkers | noun | A small monster that attacks in groups, in The Witcher.
+quen | noun | A spell that makes a shield, in The Witcher.
+yrden | noun | A spell that makes a magic trap, in The Witcher.
+
+# ---- The Wheel of Time ----
+aiel | noun | A tough people of the desert, in The Wheel of Time.
+angreal | noun | An object that lets someone use more magic safely, in The Wheel of Time.
+ashaman | noun | A man trained to fight with magic, in The Wheel of Time (written Asha'man).
+myrddraal | noun | An eyeless leader of monsters, in The Wheel of Time.
+ogier | noun | A giant, gentle person who loves trees and books, in The Wheel of Time.
+saidar | noun | The magic that women use, in The Wheel of Time.
+saidin | noun | The magic that men use, in The Wheel of Time.
+seanchan | noun | The people of a large empire across the ocean, in The Wheel of Time.
+sedai | noun | The second word of Aes Sedai, the women who can use magic, in The Wheel of Time.
+trolloc, trollocs | noun | A big monster that is part human and part animal, in The Wheel of Time.
+
+# ---- Mistborn and The Stormlight Archive ----
+allomancer, allomancers | noun | A person who gets powers by swallowing metal, in Mistborn.
+allomancy | noun | The magic of swallowing metal to gain powers, in Mistborn.
+chull, chulls | noun | A huge animal like a crab that pulls wagons, in The Stormlight Archive.
+highstorm, highstorms | noun | A giant storm that crosses the land every few days, in The Stormlight Archive.
+kandra | noun | A creature that can take a dead person's shape, in Mistborn.
+koloss | noun | A big, blue monster with loose skin, in Mistborn.
+mistborn | noun | A person who can use all the metal powers, in Mistborn.
+parshendi | noun | A people with patterned skin who sing together, in The Stormlight Archive.
+shardblade, shardblades | noun | A magic sword that can cut through stone, in The Stormlight Archive.
+shardplate | noun | Magic armor that makes its wearer very strong, in The Stormlight Archive.
+spren | noun | A spirit that appears near feelings or natural things, in The Stormlight Archive.
+
+# ---- Stargate, Battlestar Galactica and Babylon 5 ----
+centauri | noun | A proud people from an old empire, in Babylon 5.
+cylon, cylons | noun | A robot that fights humans, in Battlestar Galactica.
+goauld | noun | A snake-like creature that takes over people's bodies, in Stargate (written Goa'uld).
+minbari | noun | A wise people with a crest of bone on their heads, in Babylon 5.
+naquadah | noun | A metal that holds huge power, in Stargate.
+narn, narns | noun | A strong person with spotted skin, in Babylon 5.
+tokra | noun | Good Goa'uld who share a body with a willing person, in Stargate (written Tok'ra).
+vorlon, vorlons | noun | An ancient, mysterious being in a big suit, in Babylon 5.
+
+# ---- Transformers ----
+allspark | proper noun | An object that gives life to robots, in Transformers.
+autobot, autobots | noun | A good robot that can turn into a car or truck, in Transformers.
+cybertronian | noun | A robot from the planet Cybertron, in Transformers.
+decepticon, decepticons | noun | An evil robot that can turn into a machine, in Transformers.
+dinobot, dinobots | noun | A robot that can turn into a dinosaur, in Transformers.
+insecticon, insecticons | noun | A robot that can turn into an insect, in Transformers.
+predacon, predacons | noun | A robot that can turn into a dangerous animal, in Transformers.
+
+# ---- Minecraft ----
+enderman, endermen | noun | A tall, dark creature that moves by teleporting, in Minecraft.
+endermite, endermites | noun | A tiny, purple bug, in Minecraft.
+hoglin, hoglins | noun | A big, angry pig with tusks, in Minecraft.
+illager, illagers | noun | A bad villager who attacks players, in Minecraft.
+netherrack | noun | A soft, red rock that never stops burning, in Minecraft.
+piglin, piglins | noun | A pig person who loves gold, in Minecraft.
+shulker, shulkers | noun | A creature that hides in a shell like a box, in Minecraft.
+
+# ---- RuneScape ----
+aviansie, aviansies | noun | A bird person who can fly, in RuneScape.
+dagannoth | noun | A monster from the sea, in RuneScape.
+godsword, godswords | noun | A very powerful sword made for the gods' war, in RuneScape.
+kalphite, kalphites | noun | A giant desert insect, in RuneScape.
+karambwan, karambwans | noun | A green octopus that people catch and eat, in RuneScape.
+mahjarrat | noun | A very old and powerful being who lives for ages, in RuneScape.
+runite | noun | A strong, blue metal, in RuneScape.
+tzhaar | noun | A person made of hot rock who lives in a volcano, in RuneScape.
+
+# ---- Other games ----
+chozo | noun | An ancient, wise bird people, in Metroid.
+darkspawn | noun | Monsters that come from deep underground, in Dragon Age.
+estus | noun | A golden drink that heals you, in Dark Souls.
+exo, exos | noun | A human mind in a robot body, in Destiny.
+felyne, felynes | noun | A cat person who helps hunters, in Monster Hunter.
+headcrab, headcrabs | noun | A small monster that jumps onto people's heads, in Half-Life.
+hextech | noun | Machines that run on magic crystals, in League of Legends and Arcane.
+junimo, junimos | noun | A small, round forest spirit, in Stardew Valley.
+lyrium | noun | A glowing mineral that gives magic, in Dragon Age.
+metroid, metroids | noun | A floating creature that sucks out energy, in the Metroid games.
+necromorph, necromorphs | noun | A monster made from the dead, in Dead Space.
+nopon | noun | A small, round, furry person, in the Xenoblade games.
+octoling, octolings | noun | An octopus who can look like a person, in Splatoon.
+palico, palicoes | noun | A cat who joins a hunter on hunts, in Monster Hunter.
+pikmin | noun | A small plant creature that follows orders, in Pikmin.
+qunari | noun | A very tall person with horns, in Dragon Age.
+rathalos | noun | A red dragon that breathes fire, in Monster Hunter.
+reploid, reploids | noun | A robot that can think and feel, in Mega Man X.
+sylvari | noun | A plant person who grows from a great tree, in Guild Wars.
+vortigaunt, vortigaunts | noun | A being with three arms and a big red eye that shoots lightning, in Half-Life.
+yordle, yordles | noun | A small, furry, magical person, in League of Legends.
+
+# ---- Cyberpunk ----
+braindances | noun | Recordings of someone's memories that others can live through, in Cyberpunk.
+edgerunner, edgerunners | noun | A person who takes dangerous jobs for money, in Cyberpunk.
+netrunner, netrunners | noun | A hacker who enters computers with their mind, in Cyberpunk.
+
+# ---- Other stories, films and shows ----
+alethiometer | noun | A golden compass that always tells the truth, in His Dark Materials.
+babelfish | noun | A small fish in the ear that translates any language, in The Hitchhiker's Guide to the Galaxy.
+bandersnatch | noun | A fast, angry creature with snapping jaws, in the stories of Lewis Carroll.
+browncoat, browncoats | noun | A soldier who fought for freedom and lost, in Firefly; also a fan of the show.
+chestburster | noun | A young alien that hatches from inside a person, in the Alien films.
+cthulhu | proper noun | A giant, sleeping monster with a face like an octopus, in the stories of H. P. Lovecraft.
+delorean, deloreans | noun | The car that travels through time, in Back to the Future.
+demodog, demodogs | noun | A young Demogorgon that runs like a dog, in Stranger Things.
+demogorgon | noun | A monster whose head opens like a flower, in Stranger Things.
+digimon | noun | A digital monster, in the series of the same name.
+eloi | noun | A small, gentle people of the far future, in The Time Machine.
+facehugger, facehuggers | noun | A creature that grabs onto a person's face, in the Alien films.
+feegle, feegles | noun | A tiny, blue, very brave fighter, in the Discworld books.
+fraggle, fraggles | noun | A furry, singing creature who lives in caves, in Fraggle Rock.
+gelfling, gelflings | noun | A small, elf-like person, in The Dark Crystal.
+graboid, graboids | noun | A giant worm that hunts from under the ground, in the Tremors films.
+gundams | noun | plural of gundam
+hashira | noun | One of the strongest demon hunters, in Demon Slayer.
+hokage, hokages | noun | The leader of a ninja village, in Naruto.
+jabberjay, jabberjays | noun | A bird that can repeat what people say, in The Hunger Games.
+jabberwock, jabberwocks | noun | A terrible monster with burning eyes, in a poem in Through the Looking-Glass.
+jinchuriki | noun | A person with a powerful beast sealed inside them, in Naruto.
+jubjub | noun | A bird to beware of, in the poems of Lewis Carroll.
+kamehameha | noun | A beam of energy fired from both hands, in Dragon Ball.
+kzin | noun | A large, fierce cat person, in the Ringworld books.
+kzinti | noun | A fierce cat people, in the Ringworld books.
+lightcycle, lightcycles | noun | A motorcycle that leaves a wall of light behind it, in Tron.
+luckdragon, luckdragons | noun | A long, white dragon who flies without wings, in The NeverEnding Story (written luck dragon).
+megazord, megazords | noun | A giant robot made from smaller robots, in Power Rangers.
+migo | noun | A flying creature that is part crab and part mushroom, in the stories of H. P. Lovecraft (written Mi-Go).
+mockingjay, mockingjays | noun | A bird that copies songs, in The Hunger Games.
+moomin, moomins | noun | A round, white creature who lives in a peaceful valley, in the Moomin books.
+morlock, morlocks | noun | A pale person who lives underground in the far future, in The Time Machine.
+namekian, namekians | noun | A green person who can grow back their arms, such as Piccolo, in Dragon Ball.
+necronomicon | proper noun | A made-up book of dark magic, in the stories of H. P. Lovecraft.
+neuralyzer, neuralyzers | noun | A tool that wipes memories with a flash of light, in Men in Black.
+nightfury, nightfuries | noun | A fast, black dragon such as Toothless, in How to Train Your Dragon (written Night Fury).
+nightgaunt, nightgaunts | noun | A thin, black flying creature with no face, in the stories of H. P. Lovecraft.
+oompaloompa, oompaloompas | noun | A small worker in Willy Wonka's chocolate factory (written Oompa-Loompa).
+panserbjorn | noun | A talking polar bear in armor, in His Dark Materials.
+rasengan | noun | A spinning ball of energy used to attack, in Naruto.
+rockbiter, rockbiters | noun | A giant made of stone who eats rocks, in The NeverEnding Story.
+saiyan, saiyans | noun | A person from a race of warriors, such as Goku, in Dragon Ball.
+senzu | noun | A bean that heals you completely, in Dragon Ball.
+sharingan | noun | Special red eyes that can copy other people's moves, in Naruto.
+skeksis | noun | A cruel creature like a vulture in fine clothes, in The Dark Crystal.
+skynet | proper noun | The computer that fights all humans, in the Terminator films.
+thundercat, thundercats | noun | A cat-like hero from another planet, in the ThunderCats cartoons.
+totoro | noun | A big, furry forest spirit, in My Neighbor Totoro.
+urgal, urgals | noun | A tall, horned warrior, in Eragon.
+vogon, vogons | noun | A rude, green person who writes terrible poetry, in The Hitchhiker's Guide to the Galaxy.
+woozle, woozles | noun | A made-up animal that Pooh and Piglet hunt for, in Winnie-the-Pooh.
+yautja | noun | A Predator: a hunter from space, in the Predator films.
+zaku | noun | A green robot soldier, in the Gundam series.
+zord, zords | noun | A robot animal or vehicle that joins others to make a Megazord, in Power Rangers.

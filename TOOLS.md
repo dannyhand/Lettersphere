@@ -27,6 +27,7 @@ script also explains itself in a comment at its top, and `answer-words.mjs` and
 | Rebuild particular levels | `node tools/generate-levels.mjs --reroll --levels 22,33` |
 | Add levels | `node tools/generate-levels.mjs --from 2001 --to 2050 --pack pack-041.json` |
 | Keep a word out of every crossword | add it to `tools/answer-blocklist.txt`, then `--remix` and `--daily-fix` |
+| Put a word in the game, with its meaning | see [Putting words in](#putting-words-in) |
 | Take a word out of the game | see [Taking a word out of the game](#taking-a-word-out-of-the-game) |
 | Block a word in player names | add it to `tools/name-blocklist-extra.txt`, then `node tools/build-name-filter.mjs` |
 | Check the levels | `node tools/check-levels.mjs` |
@@ -170,6 +171,7 @@ To fix a pair, rebuild the later level:
 | `answer-blocklist.txt` | Never a crossword answer (still a bonus word if it's in the dictionary). Then run `--remix` and `--daily-fix`. |
 | `bonus-only.txt` | Slang and trade jargon: bonus words, never answers. Made by `build-definitions.py`; don't edit by hand. |
 | `proper-words.txt` | Countries, their adjectives and peoples: bonus words, never answers. Edit by hand. |
+| `dictionary-add.txt` | Words added by hand, like fantasy and sci-fi names: bonus words, never answers. |
 
 ### Pages on the website
 
@@ -206,7 +208,12 @@ runs these steps in order:
 2. `filter.py` keeps words of 3–12 letters, a–z, with at least one ordinary
    meaning, and writes `data/words/`.
 3. `build-definitions.py` picks up to two short meanings per word, writes
-   `data/definitions/` and the generated lists, and updates the manifest.
+   `data/definitions/` and the generated lists, and updates the manifest. For
+   words that others only point to ("deserting" is a form of "desert"), it also
+   keeps the meaning of the right kind, under "desert verb", or for something
+   that isn't a word of the game, under "fig leaf noun": the game shows it
+   under theirs. An everyday form comes before a word's other meanings:
+   "tables" is first "plural of table", then backgammon.
 4. `filter.py` runs again, now leaving out the words those lists name.
 
 After rebuilding, run `check-levels.mjs`: a level whose answer has left the
@@ -216,8 +223,8 @@ dictionary needs `--remix` (or `--daily-fix`).
 
 | File | Edit by hand? | What it's for |
 |---|---|---|
-| `dictionary-remove.txt` | yes | Words kept out of the game for good. |
-| `dictionary-add.txt` | yes | Words forced into the game. |
+| `dictionary-remove.txt` | yes | Words kept out of the game for good. Then run `update-dictionary.py`. |
+| `dictionary-add.txt` | yes | Words put in the game, with our own meanings. Then run `update-dictionary.py`. |
 | `sexual-keep.txt` | yes | Words the sexual-content filter must not remove. Their sexual meanings are still left out of the definitions. |
 | `sexual-words.txt` | no (generated) | Words removed for sexual content. |
 | `technical-words.txt` | no (generated) | Research-paper and obscure regional words removed. |
@@ -228,20 +235,51 @@ The rules behind the generated lists are in `definition_rules.py`,
 `sexual_filter.py`, `technical_filter.py` and `usage_filter.py`, which
 `build-definitions.py` and `build-server-definitions.py` share.
 
+### update-dictionary.py: a few words in or out
+
+```
+python3 tools/update-dictionary.py
+```
+
+Puts `dictionary-add.txt` and `dictionary-remove.txt` into `data/words/` and
+`data/definitions/`, updates the manifest and says what changed. It takes a
+second and leaves every other word as it is, so there's no need for the big
+rebuild (which follows both lists too).
+
+### Putting words in
+
+1. Add a line to `dictionary-add.txt`, under the right heading:
+
+   ```
+   chocobo, chocobos | noun | A big, friendly bird that people ride, in Final Fantasy.
+   ```
+
+   The first word gets the meaning; any others on the line are its plurals. A
+   word on a line of its own, with no meaning, gets Wiktionary's at the next
+   full rebuild.
+2. Run `python3 tools/update-dictionary.py`.
+
+Our meaning is used even if Wiktionary has one, and the game shows no
+Wiktionary link for it. To take a word out again, delete its line and run the
+script again.
+
 ### Taking a word out of the game
 
 1. If the word is an answer anywhere (`node tools/answer-words.mjs --where WORD
    --scope all`), add it to `answer-blocklist.txt`, then run `--remix` and
    `--daily-fix`. An answer can't be removed from the dictionary.
-2. Add it to `dictionary-remove.txt` and run `build-wordlist.sh`.
+2. Add it (and its plural) to `dictionary-remove.txt` and run
+   `python3 tools/update-dictionary.py`.
 3. If it's offensive, also add it to `name-blocklist-extra.txt` and run
    `build-name-filter.mjs`, so it can't be used in player names either.
 4. Run `check-levels.mjs`.
 
 ### Changing a definition by hand
 
-Edit the file in `data/definitions/` (`ca.json` holds words starting "ca"),
-then run:
+Add the word and its new meaning to `dictionary-add.txt` (see [Putting words
+in](#putting-words-in)); a rebuild keeps it. It then counts as a bonus word
+only, so for a word that's an answer, edit the file in `data/definitions/`
+instead (`ca.json` holds words starting "ca"), then run:
 
 ```
 node tools/definitions-manifest.mjs
