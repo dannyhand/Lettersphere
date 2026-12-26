@@ -280,7 +280,7 @@
 
 .blossom-flurry > svg,
 .blossom-crane > svg,
-.blossom-flap > svg {
+.blossom-beat > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -302,14 +302,14 @@
 }
 
 /* a wing: beaten from above the bird to below it, about its shoulder */
-.blossom-flap {
+.blossom-beat {
   position: absolute;
   inset: 0;
   transform-origin: 55% 84%;
   will-change: transform;
-  animation: blossom-flap var(--d) ease-in-out infinite alternate;
+  animation: blossom-beat var(--d) ease-in-out infinite alternate;
 }
-@keyframes blossom-flap {
+@keyframes blossom-beat {
   from {
     transform: scaleY(1) skewX(-4deg);
   }
@@ -318,7 +318,7 @@
   }
 }
 
-.blossom-flap-far {
+.blossom-beat-far {
   left: -7%;
 }
 
@@ -342,18 +342,6 @@
     transform: scale(1.15) rotate(8deg);
     opacity: 0;
   }
-}
-
-.blossom-flap > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.blossom-flap {
-  width: 100%;
-  height: 100%;
-  animation: blossom-flap var(--sd) ease-in-out infinite alternate;
 }
 
 /* ---------- one thing by itself ---------- */

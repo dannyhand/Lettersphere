@@ -404,7 +404,7 @@ function drawWin(r, W, H) {
     /** One of its wings; far: the one on its other side. */
     const wing = (far) =>
       el(
-        `blossom-flap${far ? ' blossom-flap-far' : ''}`,
+        `blossom-beat${far ? ' blossom-beat-far' : ''}`,
         { '--d': `${fx(between(r, 0.42, 0.5))}s` },
         `<svg viewBox="-60 -58 108 68">${CRANE_WING}</svg>`
       );
@@ -1088,7 +1088,7 @@ const DUCKS =
 /** One of a crane's wings (far: the one on its other side), beating. */
 const flapping = (far) =>
   el(
-    `blossom-flap${far ? ' blossom-flap-far' : ''}`,
+    `blossom-beat${far ? ' blossom-beat-far' : ''}`,
     { '--d': '.900s' },
     `<svg viewBox="-60 -58 108 68">${CRANE_WING}</svg>`
   );

@@ -37,6 +37,7 @@ import {
   GLINT,
   ring,
   lumps,
+  rocker,
 } from './bg-kit.js';
 import { BIRD, FEATHERS, throughPoints } from './painting.js';
 import { pictureKeeper } from './painter.js';
@@ -658,21 +659,6 @@ function puffOut(r, picture) {
 
 // ---------------- Meadow, Swamp and Alleycat pieces ----------------
 
-/** A smooth rolling line across the screen, as the top of a filled shape down to `bottom` (px). */
-function hillPath(r, W, base, amp, bottom) {
-  const waves = [0, 1, 2].map((k) => ({
-    f: (k + 1) * between(r, 0.6, 1.3),
-    p: r() * 6.3,
-    a: amp / (k + 1.2),
-  }));
-  let d = '';
-  for (let x = -20; x <= W + 20; x += 12) {
-    const y = base + waves.reduce((s, w) => s + Math.sin((x / W) * Math.PI * w.f + w.p) * w.a, 0);
-    d += `${d ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
-  }
-  return `${d}L${fx(W + 20)} ${fx(bottom)}L-20 ${fx(bottom)}Z`;
-}
-
 let cloudIds = 0; // ids for clip paths, unique on the page
 /**
  * A cumulus cloud (viewBox 0 0 100 60): a dome of puffs with a flat bottom,
@@ -883,14 +869,7 @@ function cypress(r, x, y0, s, color, moss) {
   );
 }
 
-/** A little daisy-like flower (viewBox -10..10). */
-function meadowFlower(petal, middle = '#ffd84a') {
-  let g = '';
-  for (let k = 0; k < 6; k++)
-    g += `<ellipse cy="-5" rx="2.6" ry="4.6" transform="rotate(${k * 60})" style="fill:${petal}"/>`;
-  return `<svg viewBox="-10 -10 20 20">${g}<circle r="2.6" style="fill:${middle}"/></svg>`;
-}
-const MEADOW_PETALS = ['#ffffff', '#f7a8c8', '#ffe066', '#cdb0f5'];
+const MEADOW_PETALS = ['#ffffff', '#f0563f', '#ffe04a', '#6f97ee', '#f7a8c8', '#cdb0f5'];
 
 /** A butterfly (viewBox -10..10) with wings of colour c, darker at their edges (edge); they flap by squashing sideways. */
 function butterfly(c, edge) {
@@ -910,6 +889,7 @@ const BUTTERFLIES = [
   ['#ffb02e', '#d9741a'],
   ['#ffffff', '#b9c6e8'],
   ['#f79ac8', '#cf5594'],
+  ['#7fb4f5', '#3f6fc9'],
 ];
 
 /** A tuft of grass standing on (x, y), about 5 * s tall, as path data. */
@@ -966,6 +946,341 @@ function tallGrass(r, gw, gh, n) {
     blades += `<path d="M${fx(x - 3)} ${fx(gh)}Q${fx(x + lean * 0.4 - 1.2)} ${fx(gh - bh * 0.5)} ${fx(x + lean)} ${fx(gh - bh)}Q${fx(x + lean * 0.4 + 2)} ${fx(gh - bh * 0.5)} ${fx(x + 3)} ${fx(gh)}Z" style="fill:${r() < 0.5 ? '#4f9a35' : '#7cc24a'}"/>`;
   }
   return blades;
+}
+
+// The meadow's tall flowers. Each grows up from (0, 0), h px tall, its head
+// leaning `lean` px to one side: [its stem and leaves as path data, its head].
+
+/** A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. */
+function blade(x, y, long, a, wide = 0.16) {
+  const [ex, ey] = go(x, y, a, long);
+  const [ax, ay] = go(x, y, a - 26, long * (0.5 + wide));
+  const [bx, by] = go(x, y, a + 26, long * (0.5 + wide));
+  return `M${fx(x)} ${fx(y)}Q${fx(ax)} ${fx(ay)} ${fx(ex)} ${fx(ey)}Q${fx(bx)} ${fx(by)} ${fx(x)} ${fx(y)}Z`;
+}
+/** A bent stem from (0, 0) to its head at (lean, -h), as path data. */
+const bentStem = (h, lean) => `M0 0Q${fx(lean * 0.1)} ${fx(-h * 0.6)} ${fx(lean)} ${fx(-h)}`;
+
+/** An ox-eye daisy: long white petals round a gold heart. q: how big its head is across. */
+function daisy(r, h, lean, q) {
+  const turn = r() * 24;
+  const tilt = between(r, 0.72, 0.95); // (seen a little from the side)
+  let [petals, under] = ['', ''];
+  for (let k = 0; k < 15; k++) {
+    const a = turn + k * 24;
+    const [x, y] = go(0, 0, a, q * 0.33);
+    under += oval(...go(0, 0, a + 12, q * 0.32), q * 0.075, q * 0.19, a + 12);
+    petals += oval(x, y, q * 0.075, q * 0.2, a);
+  }
+  return [
+    blade(0, -h * 0.02, h * 0.34, -38) +
+      blade(0, -h * 0.04, h * 0.3, 42) +
+      blade(lean * 0.2, -h * 0.4, h * 0.14, 50),
+    `<g transform="translate(${fx(lean)} ${fx(-h)}) scale(1 ${fx(tilt)})"><path d="${under}" style="fill:#dfe6ee"/><path d="${petals}" style="fill:#fff"/><circle r="${fx(q * 0.17)}" style="fill:#e9a21f"/><circle cx="${fx(-q * 0.03)}" cy="${fx(-q * 0.035)}" r="${fx(q * 0.12)}" style="fill:#ffd23e"/></g>`,
+  ];
+}
+
+/** A red poppy, its four wide petals open, with a dark heart. */
+function poppy(r, h, lean, q) {
+  const s = q / 40;
+  return [
+    blade(0, 0, h * 0.3, -50, 0.05) + blade(0, 0, h * 0.34, -20, 0.05) + blade(0, 0, h * 0.3, 34, 0.05),
+    `<g transform="translate(${fx(lean)} ${fx(-h)}) rotate(${fx(between(r, -12, 12))}) scale(${fx(s * 100) / 100})">` +
+      '<path d="M-3-3C-20-22 4-26 13-16C21-8 10 1 0 2Z" style="fill:#d53a2c"/><path d="M-20-8C-24 4-14 15 0 11C14 15 24 4 20-8C12-2 6 0 0 0C-6 0-12-2-20-8Z" style="fill:#f0563f"/><path d="M-20-8C-19-17-9-21-1-15C-5-9-7-4-7-1C-12-2-16-4-20-8Z" style="fill:#ee4d38"/><path d="M-12 8C-6 4-2 6 0 11C-5 13-9 12-12 8ZM20-8C18 0 12 5 4 6C10 8 17 5 20-8Z" style="fill:#c92f24;fill-opacity:.55"/>' +
+      '<path d="M-6-1C-6-6 6-6 6-1C5 4-5 4-6-1Z" style="fill:#3b1d2a"/><path d="M-4-2q4-2.500 8 0" style="fill:none;stroke:#8fae58;stroke-width:1.600;stroke-linecap:round"/></g>',
+  ];
+}
+
+/** A cornflower: ragged blue florets round a violet heart, on a scaly cup. */
+function cornflower(r, h, lean, q) {
+  let florets = '';
+  for (let k = 0; k < 11; k++) {
+    const a = -100 + k * 20;
+    const [x, y] = [0, 0];
+    const long = q * between(r, 0.46, 0.56);
+    const [p, c, e] = [go(x, y, a - 13, long), go(x, y, a, long * 0.8), go(x, y, a + 13, long)];
+    florets += `M0 0L${p.map(fx).join(' ')}L${c.map(fx).join(' ')}L${go(x, y, a, long * 1.06)
+      .map(fx)
+      .join(' ')}L${c.map(fx).join(' ')}L${e.map(fx).join(' ')}Z`;
+  }
+  return [
+    blade(0, 0, h * 0.36, -30, 0.04) +
+      blade(0, 0, h * 0.3, 26, 0.04) +
+      blade(lean * 0.3, -h * 0.5, h * 0.2, 36, 0.03),
+    `<g transform="translate(${fx(lean)} ${fx(-h)})"><path d="${oval(0, q * 0.16, q * 0.13, q * 0.18)}" style="fill:#5c8a3f"/><path d="${florets}" style="fill:#4f7fe0;stroke:#4f7fe0;stroke-width:${fx(q * 0.05)};stroke-linejoin:round"/><path d="${oval(0, -q * 0.08, q * 0.17, q * 0.13)}" style="fill:#7b57c9"/><path d="M${fx(-q * 0.1)} ${fx(-q * 0.14)}v${fx(-q * 0.1)}M0 ${fx(-q * 0.16)}v${fx(-q * 0.12)}M${fx(q * 0.1)} ${fx(-q * 0.14)}v${fx(-q * 0.1)}" style="stroke:#5a3aa8;stroke-width:${fx(q * 0.04)};stroke-linecap:round"/></g>`,
+  ];
+}
+
+/** Buttercups: three small gold cups on a branching stem. */
+function buttercups(r, h, lean, q) {
+  let heads = '';
+  let twigs = '';
+  for (const [dx, up, k] of [
+    [0, 1, 1],
+    [-0.24, 0.8, 0.85],
+    [0.22, 0.86, 0.8],
+  ]) {
+    const [x, y, s] = [lean * up + h * dx, -h * up, q * k];
+    if (dx) twigs += `M${fx(lean * 0.5)} ${fx(-h * 0.5)}Q${fx(x * 0.9)} ${fx(-h * 0.6)} ${fx(x)} ${fx(y)}`;
+    heads += `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(s)})"><path d="M-.5-.2C-.44.2-.2.34 0 .34C.2.34 .44.2 .5-.2C.38-.4 .24-.34 .16-.24C.1-.42-.1-.42-.16-.24C-.24-.34-.38-.4-.5-.2Z" style="fill:#f7b90f"/><path d="M-.5-.2C-.38-.4-.24-.34-.16-.24C-.1-.42 .1-.42 .16-.24C.24-.34 .38-.4 .5-.2C.3-.06-.3-.06-.5-.2Z" style="fill:#ffe04a"/></g>`;
+  }
+  return [blade(0, 0, h * 0.3, -44, 0.2) + blade(0, 0, h * 0.28, 40, 0.2), heads, twigs];
+}
+
+/** A foxglove: bells hanging down one side of a tall spike, big ones at the foot of it and buds at the top. */
+function foxglove(r, h, lean, q) {
+  let bells = '';
+  for (let k = 9; k >= 0; k--) {
+    const t = 0.42 + k * 0.06;
+    const [x, y] = [lean * t * t, -h * t];
+    const s = (q / 20) * (1 - k * 0.075);
+    const side = k % 2 ? 1 : -1;
+    bells += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${side * -34}) scale(${fx(s)})">${k > 7 ? '<ellipse cy="5" rx="3" ry="5" style="fill:#c9e09a"/>' : '<path d="M-4 0C-6 6-7 12-9 17C-6 20 6 20 9 17C7 12 6 6 4 0C2-2-2-2-4 0Z" style="fill:#d86fb5"/><path d="M-4 0C-6 6-7 12-9 17C-7 18-5 18.500-3 18.800C-3 12-2 6-1-1C-2-1-3-.8-4 0Z" style="fill:#ee9ad0"/><path d="M-9 17C-6 14 6 14 9 17C6 20-6 20-9 17Z" style="fill:#fbe3f1"/><circle cx="-2" cy="16.800" r="1" style="fill:#a83f86"/><circle cx="2.500" cy="17.200" r=".9" style="fill:#a83f86"/>'}</g>`;
+  }
+  return [
+    blade(0, 0, h * 0.34, -58, 0.3) +
+      blade(0, 0, h * 0.36, -22, 0.3) +
+      blade(0, 0, h * 0.34, 28, 0.3) +
+      blade(0, 0, h * 0.3, 62, 0.3),
+    bells,
+  ];
+}
+
+/** Red clover: a round pink head over three-part leaves. */
+function clover(r, h, lean, q) {
+  let florets = '';
+  let tips = '';
+  for (let k = 0; k < 16; k++) {
+    const a = k * 137.5;
+    const d = q * 0.34 * Math.sqrt((k + 0.5) / 16);
+    const [x, y] = go(0, 0, a, d);
+    florets += oval(x, y, q * 0.09, q * 0.17, x * (90 / q));
+    if (y < q * 0.1) tips += oval(x, y - q * 0.05, q * 0.045, q * 0.1, x * (90 / q));
+  }
+  let leaves = '';
+  for (const [y, side] of [
+    [-0.3, -1],
+    [-0.42, 1],
+    [-0.9, 1],
+  ])
+    for (const a of [side * 20, side * 75, side * 130])
+      leaves += oval(...go(lean * -y + side * h * 0.09, h * y, a, h * 0.055), h * 0.035, h * 0.06, a);
+  return [
+    leaves,
+    `<g transform="translate(${fx(lean)} ${fx(-h)})"><path d="${florets}" style="fill:#d978a8"/><path d="${tips}" style="fill:#f5b3cf"/></g>`,
+  ];
+}
+
+/** A dandelion clock: a round puff of seeds round a small heart. */
+function dandelionClock(r, h, lean, q) {
+  let rays = '';
+  let ends = '';
+  for (let k = 0; k < 26; k++) {
+    const a = k * 137.5;
+    const d = q * 0.5 * (0.62 + 0.38 * ((k % 5) / 4));
+    const [x, y] = go(0, 0, a, d);
+    rays += `M0 0L${fx(x)} ${fx(y)}`;
+    for (const b of [-46, 0, 46]) {
+      const [ex, ey] = go(x, y, a + b, q * 0.075);
+      ends += `M${fx(x)} ${fx(y)}L${fx(ex)} ${fx(ey)}`;
+    }
+  }
+  return [
+    blade(0, 0, h * 0.3, -60, 0.14) + blade(0, 0, h * 0.3, 58, 0.14),
+    `<g transform="translate(${fx(lean)} ${fx(-h)})"><circle r="${fx(q * 0.5)}" style="fill:#fff;fill-opacity:.38"/><path d="${rays}" style="stroke:#fff;stroke-opacity:.75;stroke-width:${fx(Math.max(0.5, q * 0.012))}"/><path d="${ends}" style="stroke:#fff;stroke-width:${fx(Math.max(0.6, q * 0.018))};stroke-linecap:round"/><circle r="${fx(q * 0.075)}" style="fill:#c9a86a"/></g>`,
+  ];
+}
+
+/** A stalk of grass in seed: a feathery head on a thin stem. */
+function seedHead(r, h, lean, q) {
+  let grains = '';
+  for (let k = 0; k < 13; k++) {
+    const t = 1 - k * 0.026;
+    const side = k % 2 ? 1 : -1;
+    grains += oval(
+      lean * t * t + side * q * 0.05 * (1 + k * 0.05),
+      -h * t,
+      q * 0.035,
+      q * 0.1,
+      side * 24 + lean * 0.2
+    );
+  }
+  return [
+    blade(0, 0, h * 0.5, -14, 0.02) + blade(0, 0, h * 0.44, 18, 0.02),
+    `<path d="${grains}" style="fill:#d8c37a"/>`,
+  ];
+}
+
+/**
+ * Tall flowers growing together about (0, 0): `list` holds [the kind (one of
+ * the functions above), how far across its foot is, how tall, how far it
+ * leans, how big its head is], in parts of `size`, from the back to the front.
+ */
+function wildflowers(r, size, list) {
+  let h = '';
+  for (const [kind, x, tall, lean, q] of list) {
+    const [leaves, head, twigs = ''] = kind(r, size * tall, size * lean, size * q);
+    h += `<g transform="translate(${fx(size * x)} 0)"><path d="${leaves}" style="fill:#5f9d3c"/><path d="${bentStem(size * tall, size * lean)}${twigs}" style="fill:none;stroke:#6fae45;stroke-width:${fx(size * 0.011)};stroke-linecap:round"/>${head}</g>`;
+  }
+  return h;
+}
+
+/** A cottage with a thatched roof, standing on (0, 0), about 100 across and 78 high. */
+const COTTAGE = (() => {
+  /** A window with its shutters, its top left at (x, y). */
+  const pane = (x, y) =>
+    `<path d="M${x - 3.6} ${y}h3v10h-3ZM${x + 9.6} ${y}h3v10h-3Z" style="fill:#5fa08f"/><path d="M${x} ${y}h9v10h-9Z" style="fill:#8fc6e0"/><path d="M${x} ${y}h9l-9 10Z" style="fill:#c5e6f2"/><path d="M${x} ${y}h9v10h-9ZM${x + 4.5} ${y}v10M${x} ${y + 5}h9" style="fill:none;stroke:#fff;stroke-width:1.200"/>`;
+  let straw = '';
+  for (let i = 0; i < 17; i++) straw += `M${fx(-33 + i * 4.2)}-53L${fx(-41 + i * 5.2)}-29`;
+  let roses = '';
+  for (let i = 0; i < 20; i++)
+    roses += ring(
+      -13 + Math.sin(i * 2.4) * 3.4 + (i > 11 ? (i - 11) * 2.1 : 0),
+      -1.5 - Math.min(i, 12) * 1.9,
+      1.25
+    );
+  let leaves = '';
+  for (let i = 0; i < 16; i++)
+    leaves += oval(
+      -13 + Math.cos(i * 1.9) * 4 + (i > 10 ? (i - 10) * 2.4 : 0),
+      -1 - Math.min(i, 11) * 2.1,
+      2.6,
+      1.9,
+      i * 40
+    );
+  return (
+    '<path d="M18-46V-68H28V-44Z" style="fill:#b9775f"/><path d="M24.500-46V-68H28V-44Z" style="fill:#99604e"/><path d="M16.500-70.500H29.500V-67H16.500Z" style="fill:#d49a80"/>' +
+    '<path d="M-34 0V-31H34V0Z" style="fill:#fdf3df"/><path d="M12 0V-31H34V0Z" style="fill:#f0dfc2"/><path d="M-34 0V-3.500H34V0Z" style="fill:#c9b699"/>' +
+    `${pane(-27, -20)}${pane(17.5, -20)}` +
+    '<path d="M-5 0V-14Q0-19.500 5-14V0Z" style="fill:#5fa08f"/><path d="M-5 0V-14Q0-19.500 5-14V0" style="fill:none;stroke:#fff;stroke-width:1.200"/><circle cx="3" cy="-7" r=".8" style="fill:#f2c14e"/>' +
+    '<path d="M-44-27C-40-29-35-52-30-55Q0-59 32-55C37-51 41-30 45-27C38-23.500 30-24 24-26C14-24-14-24-24-26C-30-23.500-38-23.500-44-27Z" style="fill:#d9a55e"/>' +
+    `<path d="M8-57.300Q22-57 32-55C37-51 41-30 45-27C38-23.500 30-24 24-26C20-25 14-24.600 9-24.500Z" style="fill:#c48f4a"/><path d="${straw}" style="stroke:#a87738;stroke-opacity:.4;stroke-width:.8"/><path d="M-32-54.500Q0-58.500 34-54.500L35-50.500L29-48L23-50.500L17-47.500L11-50L5-47L-1-50L-7-47L-13-50L-19-47.500L-25-50.500L-31-48L-34-50.500Z" style="fill:#e9bd7c"/>` +
+    // a little window in the roof
+    '<path d="M-12-29V-38Q-5-46 2-38V-29Z" style="fill:#fdf3df"/><path d="M-9-29V-37H-1V-29Z" style="fill:#8fc6e0;stroke:#fff;stroke-width:1.200"/><path d="M-15-34Q-5-51 5-34L2.500-33Q-5-43-12.500-33Z" style="fill:#d9a55e"/>' +
+    `<path d="${leaves}" style="fill:#6aa646"/><path d="${roses}" style="fill:#ee7a97"/>` +
+    '<path d="M-46 1C-48-8-40-12-36-9C-33-14-26-11-26-5C-22-6-20-2-21 1ZM22 1C21-6 27-9 31-6C34-12 43-11 44-4C48-4 49-1 48 1Z" style="fill:#7fb858"/><path d="M-44-3a4 4 0 0 1 6-3M26-2a4 4 0 0 1 6-2M37-5a4 4 0 0 1 5 1" style="fill:none;stroke:#a8d67c;stroke-width:1.600;stroke-linecap:round"/>'
+  );
+})();
+
+/** A sheep in a 44 x 32 box, facing left, its feet on the bottom: everything but its head. */
+const SHEEP =
+  '<path d="M13 22V31M18 23V31.500M30 22V31M35 23V31.500" style="stroke:#6b5a5e;stroke-width:2.600;stroke-linecap:round"/>' +
+  '<path d="M10 20C5 19 5 12 10 11C10 6 17 4 20 7C23 3 31 3 33 7C38 6 42 11 40 15C43 19 39 24 35 23C32 27 25 26 23 24C19 27 12 25 10 20Z" style="fill:#e6dfd2"/><path d="M10 18C6.500 17 7 12 11.500 11.500C11 7 17 5.500 20.500 8.500C23 4.500 30 4.500 32.500 8.500C37 7.500 40.500 11.500 38.500 15C37 17.500 34 16.500 33 18C30 20 27 18 25 19C21 21 18 18.500 16 19.500C13 20.500 11 20 10 18Z" style="fill:#fffaf0"/><path d="M15 11q2-2 4 0M24 9.500q2-2 4 0M30 14q2-2 4 0M19 15.500q2-2 4 0" style="fill:none;stroke:#e0d8c8;stroke-width:1.100;stroke-linecap:round"/>';
+/** Its head, hanging from its neck at (11, 13) in the same box, as it grazes. */
+const SHEEP_HEAD =
+  '<path d="M12 11C8 12 5 17 4 22C3.500 25 6.500 26.500 8.500 24.500C11 22 14 18 15 15Z" style="fill:#6b5a5e"/><path d="M9.500 13.500C7 11.500 4.500 12 3.500 13.500C5 15 7.500 15.500 9 15.500Z" style="fill:#5a4a4e"/><path d="M9 10.500C10 8 14 7.500 16 10C17 12.500 15 15 12.500 14.500C10 14 8.500 12.500 9 10.500Z" style="fill:#fffaf0"/><circle cx="7.800" cy="17.500" r="1" style="fill:#fff"/><circle cx="7.600" cy="17.700" r=".6" style="fill:#2c1a1e"/>';
+/** A sheep, its feet on (x, y), w px long. way: 1 facing left, -1 right. secs: how long it takes to put its head down and up again (left out: it stands still); delay: how far it is into that. */
+function sheepAt(x, y, w, way, secs, delay) {
+  const [hgt, box] = [(w * 32) / 44, '0 0 44 32'];
+  return el(
+    'bx-flocked',
+    {
+      left: `${fx(x - w / 2)}px`,
+      top: `${fx(y - hgt)}px`,
+      width: `${fx(w)}px`,
+      height: `${fx(hgt)}px`,
+      transform: `scaleX(${way})`,
+    },
+    `<svg viewBox="${box}">${SHEEP}${secs ? '' : SHEEP_HEAD}</svg>` +
+      (secs
+        ? el(
+            'bx-graze',
+            { '--d': `${secs}s`, '--delay': `${-delay}s` },
+            `<svg viewBox="${box}">${SHEEP_HEAD}</svg>`
+          )
+        : '')
+  );
+}
+
+/** A rabbit sitting up in the grass, facing left, its feet on (0, 0), in a box from (-34, -84) 74 x 88: itself, and its ears. */
+const RABBIT_BOX = '-34 -84 74 88';
+const RABBIT =
+  '<circle cx="31" cy="-9" r="6" style="fill:#fff6ea"/><path d="M-7 0C-14-9-11-26 3-31C20-34 33-20 31-6C30 0 25 1 19 1H-3Z" style="fill:#b98a63"/><path d="M-8-3C-13-12-10-24-1-28C3-20 2-8-1 0H-6Z" style="fill:#f1ddc4"/>' +
+  '<path d="M7 1C2-6 6-19 18-19C28-18 31-8 27 1Z" style="fill:#a97a54"/><path d="M4 1.500C6-3.500 17-4 25-1.500C27 0 26 2 24 2H6C4.500 2 3.700 2 4 1.500Z" style="fill:#c79a73"/><path d="M-6 1C-8-4-8-10-6-15M0 1.500C-2-4-2-9-1-13" style="fill:none;stroke:#c79a73;stroke-width:5;stroke-linecap:round"/>' +
+  '<path d="M-24-36C-25-45-16-51-6-50C4-49 8-41 5-34C1-28-10-25-17-28C-21-30-24-33-24-36Z" style="fill:#c4966c"/><path d="M-24-36C-22-39-17-38-14-34C-12-31-12-28-14-27.500C-19-28-24-32-24-36Z" style="fill:#f1ddc4"/>' +
+  '<ellipse cx="-11.500" cy="-40" rx="2.500" ry="3" style="fill:#2c1a16"/><circle cx="-12.400" cy="-41.200" r=".9" style="fill:#fff"/><path d="M-25.500-37.500Q-23-39-21.500-37Q-22.500-35-24-35Q-25.800-35.500-25.500-37.500Z" style="fill:#e98a93"/><path d="M-23-34Q-21-32-18.500-32.500" style="fill:none;stroke:#8a5f45;stroke-width:.9;stroke-linecap:round"/><ellipse cx="-6" cy="-33.500" rx="3" ry="2" style="fill:#eda98f;fill-opacity:.6"/>';
+/** One of its ears; far: the one on its other side. */
+const rabbitEar = (far) =>
+  far
+    ? '<path d="M-1-47C-1-60 6-72 13-73C17-66 13-52 5-45Z" style="fill:#a97a54"/>'
+    : '<path d="M-9-46C-14-60-12-75-6-79C1-73 3-58-1-46Z" style="fill:#c4966c"/><path d="M-7.500-49C-10.500-60-9.500-70-6-74.500C-2-69-1-58-3-48.500Z" style="fill:#f0b7a4"/>';
+/** The rabbit with its feet at (x, y), `tall` px high: it turns its ears now and then. */
+function rabbit(x, y, tall) {
+  const [w, h] = [(tall * 74) / 88, tall];
+  const at = [x - (w * 34) / 74, y - (h * 84) / 88, w, h, RABBIT_BOX];
+  return (
+    sprite('bx-ear', ...at, rabbitEar(true), {
+      'transform-origin': '48% 43%',
+      '--turn': '14deg',
+      '--delay': '-3s',
+    }) +
+    sprite('bg-shape', ...at, RABBIT) +
+    sprite('bx-ear', ...at, rabbitEar(false), {
+      'transform-origin': '40% 43%',
+      '--turn': '-10deg',
+      '--delay': '-6.5s',
+    })
+  );
+}
+
+/** A dandelion seed under its parachute, about (0, 0), 20 across. */
+const SEED = (() => {
+  let rays = '';
+  for (let k = -4; k <= 4; k++) {
+    const [x, y] = go(0, 0, k * 17, 10);
+    rays += `M0 0Q${fx(x * 0.7)} ${fx(y * 0.55)} ${fx(x)} ${fx(y)}`;
+  }
+  return `<path d="${rays}" style="fill:none;stroke:#fff;stroke-width:.8;stroke-linecap:round"/><path d="M0 0V9" style="stroke:#fff;stroke-width:.6"/><ellipse cy="10" rx="1" ry="2.200" style="fill:#a8854a"/>`;
+})();
+
+/** A broad old oak standing on (0, 0), s tall. */
+function oak(r, s) {
+  let [shade, mid, lit, dark] = ['', '', '', ''];
+  for (const [x, y, q] of [
+    [0.02, -0.55, 0.23],
+    [-0.3, -0.5, 0.17],
+    [0.31, -0.48, 0.16],
+    [-0.4, -0.42, 0.11],
+    [0.41, -0.4, 0.1],
+    [0, -0.8, 0.19],
+    [-0.18, -0.68, 0.2],
+    [0.2, -0.68, 0.19],
+  ]) {
+    for (let k = 0; k < 7; k++) {
+      const [px, py] = go(s * x, s * y, k * 51 + r() * 30, s * q * 0.5);
+      const c = s * q * between(r, 0.42, 0.56);
+      shade += oval(px + s * 0.012, py + s * 0.03, c, c * 0.94);
+      mid += oval(px - s * 0.006, py - s * 0.005, c * 0.94, c * 0.88);
+      // (light on the leaves up and to the left, shade under each part of the crown)
+      if (k > 3)
+        lit += oval(
+          px - s * q * 0.08,
+          py - s * q * 0.16,
+          c * between(r, 0.42, 0.62),
+          c * between(r, 0.3, 0.42)
+        );
+      if (k > 0 && k < 4 && y < -0.44) dark += oval(px + s * q * 0.02, py + s * q * 0.3, c * 0.55, c * 0.24);
+    }
+  }
+  return (
+    `<path d="M${fx(-s * 0.085)} 0C${fx(-s * 0.035)} ${fx(-s * 0.1)} ${fx(-s * 0.05)} ${fx(-s * 0.3)} ${fx(-s * 0.16)} ${fx(-s * 0.48)}L${fx(-s * 0.1)} ${fx(-s * 0.5)}L0 ${fx(-s * 0.36)}L${fx(s * 0.11)} ${fx(-s * 0.52)}L${fx(s * 0.16)} ${fx(-s * 0.48)}C${fx(s * 0.05)} ${fx(-s * 0.3)} ${fx(s * 0.045)} ${fx(-s * 0.1)} ${fx(s * 0.095)} 0Z" style="fill:#8a6243"/><path d="M${fx(s * 0.03)} 0C${fx(s * 0.005)} ${fx(-s * 0.12)} ${fx(s * 0.01)} ${fx(-s * 0.26)} ${fx(s * 0.1)} ${fx(-s * 0.46)}L${fx(s * 0.16)} ${fx(-s * 0.48)}C${fx(s * 0.05)} ${fx(-s * 0.3)} ${fx(s * 0.045)} ${fx(-s * 0.1)} ${fx(s * 0.095)} 0Z" style="fill:#6f4c33"/>` +
+    `<path d="${shade}" style="fill:#4c8a37"/><path d="${mid}" style="fill:#65a642"/><path d="${dark}" style="fill:#54933b"/><path d="${lit}" style="fill:#8cc75a"/>`
+  );
+}
+
+/**
+ * The path through the meadow. path: { x, y } where it begins, and `line`: its
+ * bends, each [across, how far down to the bottom of the screen (0 to 1), half
+ * its width]. The middle of it at height y, and half its width there, in a
+ * scene H px high.
+ */
+function pathAt({ y: from, line }, y, H) {
+  const t = Math.max(0, (y - from) / (H - from));
+  let i = 0;
+  while (i < line.length - 2 && line[i + 1][1] < t) i++;
+  const [a, b] = [line[i], line[i + 1]];
+  const f = (t - a[1]) / (b[1] - a[1]);
+  return [a[0] + (b[0] - a[0]) * f, a[2] + (b[2] - a[2]) * f];
 }
 
 /** What the near meadow is painted with, lighter further off. */
@@ -1442,7 +1757,7 @@ function blossomWin(r, W, H) {
     /** One of its wings; far: the one on its other side. */
     const wing = (far) =>
       el(
-        `bx-flap${far ? ' bx-flap-far' : ''}`,
+        `bx-beat${far ? ' bx-beat-far' : ''}`,
         { '--d': `${fx(between(r, 0.42, 0.5))}s` },
         `<svg viewBox="-60 -58 108 68">${CRANE_WING}</svg>`
       );
@@ -1664,17 +1979,20 @@ export const EXTRA_DESIGNS = {
       },
     };
   },
-  // A sunny meadow: rolling green hills dotted with flowers under a blue sky,
-  // flat white clouds sailing over, grass swaying in front, butterflies.
+  // A summer meadow: rolling hills with fields, a cottage at the end of a path,
+  // sheep, an oak, drifts of flowers in the grass and tall ones close by, a
+  // rabbit, butterflies, and flat white clouds sailing over it all.
   meadow(r) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const M = Math.min(W, H);
-    const horizon = H * 0.5;
-    let h = el('bg-glow', { background: 'linear-gradient(#7ab8f0, #b9dcfa 42%, #e4f3ff 52%)' });
+    const { W, H, M, wide } = view();
+    const hz = H * (wide ? 0.46 : 0.49); // about where the hills meet the sky
+    const D = H - hz;
+    let h = el('bg-glow', {
+      background:
+        'radial-gradient(circle at 12% 6%, rgba(255, 250, 220, .9), rgba(255, 250, 220, .25) 18%, transparent 36%), linear-gradient(#72b5ef, #b4dafa 40%, #e6f5ff 54%)',
+    });
     // wisps high up and low down, then clouds sailing across: small and slow
     // near the horizon, big up high
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       const w = between(r, 40, 80);
       h += el(
         'bx-cloud',
@@ -1689,81 +2007,305 @@ export const EXTRA_DESIGNS = {
       );
     }
     const clouds = [];
-    for (let i = 0; i < 7; i++) clouds.push(between(r, 0.02, 0.4));
+    for (let i = 0; i < 6; i++) clouds.push(0.03 + ((i + r() * 0.8) / 6) * 0.36);
     clouds.sort((a, b) => b - a); // the low, far ones first, so the near ones pass in front
-    for (const y of clouds) {
-      const size = 20 + (0.42 - y) * 120 + r() * 10;
+    clouds.forEach((y, i) => {
+      const size = 20 + (0.42 - y) * 105 + r() * 8;
+      const d = between(r, 130 - size * 0.6, 180 - size * 0.6);
       h += el(
         'bx-cloud',
         {
           top: `${fx(y * 100)}%`,
           width: `${fx(size)}vmin`,
           height: `${fx(size * 0.6)}vmin`,
-          '--rs': fx(r()),
-          ...timing(r, 130 - size * 0.6, 180 - size * 0.6),
+          '--rs': fx((i * 0.618 + 0.12) % 1),
+          '--d': `${fx(d)}s`,
+          '--delay': `${fx(-((i * 0.618 + 0.12) % 1) * d)}s`,
         },
         flatCloud(r)
       );
+    });
+
+    // ---- the hills: each a line of gentle waves, as the height it has at x ----
+    /** A ridge about the height `base`, its waves `amp` px high: k sets how long they are, p where they begin. */
+    const ridge = (base, amp, k, p) => (x) =>
+      base - amp * (0.65 * Math.sin((x / M) * k + p) + 0.35 * Math.sin((x / M) * k * 2.2 + p * 1.7));
+    /** The land under a ridge, down to the bottom of the screen, as path data. */
+    const under = (line) => {
+      const pts = [];
+      for (let x = -M * 0.1; x <= W + M * 0.1; x += M * 0.05) pts.push([x, line(x)]);
+      return `${lumps(pts)}V${fx(H + 6)}H${fx(-M * 0.1)}Z`;
+    };
+    const wave = wide ? 2.6 : 4.2;
+    const hazy = ridge(hz - M * 0.05, M * 0.045, wave * 0.8, 0.6);
+    const far = ridge(hz + M * 0.0, M * 0.05, wave, wide ? 2.2 : 3.4);
+    const mid = ridge(hz + D * 0.12, M * 0.045, wave * 0.75, wide ? 4.4 : 5);
+    const near = ridge(hz + D * 0.32, M * 0.035, wave * 0.8, 1.2);
+    let art = `<defs>${MEADOW_GREEN}${lin('bx-haze', [
+      [0, '#a5cfdc'],
+      [1, '#c9e6d2'],
+    ])}${lin('bx-hillside', [
+      [0, '#a5d877'],
+      [1, '#7fbf55'],
+    ])}</defs><path d="${under(hazy)}" style="fill:url(#bx-haze)"/>`;
+    /** Round bushes and trees along a ridge from x0 to x1, about `size` px each: their shade, themselves, and the light on them. */
+    const hedge = (line, x0, x1, size, [shade, green, light], gap = 1) => {
+      let [a, b, c] = ['', '', ''];
+      for (let x = x0; x < x1; x += size * between(r, 0.6, 1.3) * gap) {
+        const q = size * between(r, 0.45, 0.85);
+        const y = line(x) - q * 0.4;
+        a += oval(x + q * 0.12, y + q * 0.16, q, q * 0.9);
+        b += oval(x, y, q * 0.94, q * 0.84);
+        c += oval(x - q * 0.24, y - q * 0.3, q * 0.5, q * 0.36);
+      }
+      return `<path d="${a}" style="fill:${shade}"/><path d="${b}" style="fill:${green}"/><path d="${c}" style="fill:${light}"/>`;
+    };
+    // woods and fields on the far hill
+    art +=
+      hedge(far, 0, W, M * 0.022, ['#86bb94', '#93c79d', '#a9d6ac'], 1.6) +
+      `<clipPath id="bx-farhill"><path d="${under(far)}"/></clipPath><path d="${under(far)}" style="fill:#a6d6a0"/><g clip-path="url(#bx-farhill)">`;
+    for (const [x, w, colour, lines] of wide
+      ? [
+          [0.02, 0.2, '#e8dc92', '#d9c974'],
+          [0.36, 0.16, '#bfe3a6', '#aed896'],
+          [0.6, 0.17, '#e3e0a0', '#d3ce86'],
+          [0.86, 0.16, '#b7dfa2', '#a5d390'],
+        ]
+      : [
+          [-0.05, 0.36, '#e8dc92', '#d9c974'],
+          [0.5, 0.26, '#bfe3a6', '#aed896'],
+          [0.86, 0.3, '#e3e0a0', '#d3ce86'],
+        ]) {
+      const [x0, x1, y] = [W * x, W * (x + w), hz + M * 0.0];
+      art += `<path d="M${fx(x0)} ${fx(y - M * 0.1)}H${fx(x1)}L${fx(x1 + M * 0.05)} ${fx(y + M * 0.2)}H${fx(x0 - M * 0.05)}Z" style="fill:${colour}"/>`;
+      let furrows = '';
+      for (let i = 1; i < 9; i++)
+        furrows += `M${fx(x0 + ((x1 - x0) * i) / 9)} ${fx(y - M * 0.1)}L${fx(x0 - M * 0.05 + ((x1 - x0 + M * 0.1) * i) / 9)} ${fx(y + M * 0.2)}`;
+      art += `<path d="${furrows}" style="stroke:${lines};stroke-width:${fx(M * 0.004)}"/>`;
     }
-    // the hills and meadow, with tufts of grass and flowers, bigger as they come closer
-    const far = hillPath(r, W, horizon - M * 0.03, M * 0.05, H);
-    const mid = hillPath(r, W, horizon + M * 0.03, M * 0.06, H);
-    const near = hillPath(r, W, horizon + H * 0.14, M * 0.05, H);
+    art += '</g>';
+    art += hedge(
+      (x) => far(x) + M * 0.045 + Math.sin((x / M) * 5) * M * 0.012,
+      0,
+      W,
+      M * 0.014,
+      ['#7db27c', '#8cc187', '#a3d398'],
+      0.95
+    );
+
+    // ---- the hill with the cottage: a hedge along its top, sheep, the oak ----
+    art +=
+      hedge(mid, 0, W, M * 0.03, ['#5f9f4c', '#74b45a', '#95ce74'], 1.15) +
+      `<path d="${under(mid)}" style="fill:url(#bx-hillside)"/>`;
+    const home = { x: W * (wide ? 0.24 : 0.27), s: M * (wide ? 0.2 : 0.23) };
+    home.y = mid(home.x) + M * 0.045;
+    const tree = { x: W * (wide ? 0.79 : 0.84), s: M * (wide ? 0.3 : 0.32) };
+    tree.y = mid(tree.x) + M * 0.05;
+    // the path from its door, down to the bottom of the screen
+    const door = home.x;
+    const trail = {
+      y: home.y,
+      line: (wide
+        ? [
+            [0, 0, 0.012],
+            [0.05, 0.1, 0.016],
+            [0.26, 0.26, 0.026],
+            [0.2, 0.46, 0.045],
+            [0.02, 0.7, 0.075],
+            [0.1, 1.08, 0.12],
+          ]
+        : [
+            [0, 0, 0.013],
+            [0.06, 0.08, 0.018],
+            [0.26, 0.2, 0.03],
+            [0.24, 0.38, 0.045],
+            [0.08, 0.62, 0.068],
+            [0.16, 1.08, 0.12],
+          ]
+      ).map(([x, t, q]) => [door + M * x, t, M * q]),
+    };
+    /** The path's outline, k times as wide as it is. */
+    const outline = (k) => {
+      const [l, rt] = [[], []];
+      for (const [x, t, q] of trail.line) {
+        const y = home.y + (H - home.y) * t;
+        l.push([x - q * k, y]);
+        rt.unshift([x + q * k, y]);
+      }
+      return `${lumps(l)}L${lumps(rt).slice(1)}Z`;
+    };
+    const track = [
+      ['#8dbd55', 1.16],
+      ['#d8c48e', 1],
+      ['#eadcae', 0.84],
+    ]
+      .map(([colour, k]) => `<path d="${outline(k)}" style="fill:${colour}"/>`)
+      .join('');
+    art += `<clipPath id="bx-midhill"><path d="${under(mid)}"/></clipPath><g clip-path="url(#bx-midhill)">${track}</g>`;
+    art += `<path d="${oval(tree.x + tree.s * 0.1, tree.y, tree.s * 0.42, tree.s * 0.045)}" style="fill:#4c8a37;fill-opacity:.4"/>${put(oak(r, 100), tree.x, tree.y, tree.s / 100)}`;
+    art += put(COTTAGE, home.x, home.y, home.s / 100);
+
+    // ---- the near meadow: grass, and flowers in drifts, bigger as they come closer ----
+    art += `<path d="${under(near)}" style="fill:url(#bx-meadow)"/><clipPath id="bx-nearhill"><path d="${under(near)}"/></clipPath><g clip-path="url(#bx-nearhill)">${track}</g>`;
+    const drifts = [];
+    for (let i = 0; i < 16; i++)
+      drifts.push([W * ((i * 0.618 + 0.1) % 1), r(), MEADOW_PETALS[i % 6], between(r, 0.1, 0.22)]);
     const tufts = [];
     const flowers = [];
-    for (let i = 0; i < (W * H) / 900; i++) {
+    let pebbles = '';
+    for (let i = 0; i < (W * H) / 820; i++) {
       const t = Math.sqrt(r());
-      const y = horizon + M * 0.02 + t * (H - horizon);
-      const x = r() * W;
-      const s = (0.5 + t * 2.4) * (M / 400);
+      const [x, s] = [r() * W, (0.5 + t * 2.4) * (M / 400)];
+      const y = mid(x) + M * 0.02 + t * (H - mid(x));
+      const [px, pw] = pathAt(trail, y, H);
+      if (Math.abs(x - px) < pw * 0.95) {
+        if (i % 3 === 0 && y > near(x)) pebbles += oval(x, y, s * 1.2, s * 0.7);
+        continue;
+      }
+      if (y < near(x) + M * 0.03 && Math.abs(x - home.x) < home.s * 0.5) continue;
       tufts.push([x, y, s, r() < 0.5 ? '#5d9e36' : '#c9ec78']);
     }
-    for (let i = 0; i < (W * H) / 1500; i++) {
-      const t = Math.pow(r(), 0.6);
-      const y = horizon + M * 0.03 + t * (H - horizon);
+    for (let i = 0; i < (W * H) / 900; i++) {
+      const t = Math.pow(r(), 0.7);
       const x = r() * W;
-      const s = (0.6 + t * 2.6) * (M / 400);
-      flowers.push([x, y, s, pick(r, MEADOW_PETALS)]);
+      const y = near(x) + M * 0.02 + t * (H - near(x));
+      const [px, pw] = pathAt(trail, y, H);
+      if (Math.abs(x - px) < pw * 1.1) continue;
+      const s = (0.7 + t * 2.5) * (M / 400);
+      // (its colour is that of the drift it's in; outside them there are only a few, of any colour)
+      const drift = drifts.find(([dx, dt, , q]) => Math.hypot((x - dx) / M, (t - dt) * 0.8) < q);
+      if (!drift && r() < 0.72) continue;
+      flowers.push([x, y, s, drift && r() < 0.86 ? drift[2] : pick(r, MEADOW_PETALS)]);
     }
-    h += screen(
-      `<defs>${MEADOW_GREEN}</defs>` +
-        `<path d="${far}" style="fill:#94c9a6"/>` +
-        `<path d="${mid}" style="fill:#8acb58"/>` +
-        `<path d="${near}" style="fill:url(#bx-meadow)"/>` +
-        meadowPaths(tufts, flowers, H)
-    );
-    // tall grass along the bottom, swaying in the breeze
-    for (let g = 0; g < 5; g++) {
-      const gw = W * 0.32;
-      const gh = M * 0.2;
+    art += `<path d="${pebbles}" style="fill:#cdb67c"/>${meadowPaths(tufts, flowers, H)}`;
+    h += screen(art);
+    // smoke from the chimney, and the sheep
+    for (let i = 0; i < 2; i++)
+      h += el('bx-smoke', {
+        left: `${fx(home.x + home.s * 0.22)}px`,
+        top: `${fx(home.y - home.s * 0.73)}px`,
+        width: `${fx(home.s * 0.07)}px`,
+        height: `${fx(home.s * 0.07)}px`,
+        '--dx': `${fx(home.s * 0.35)}px`,
+        '--dy': `${fx(-home.s * 0.62)}px`,
+        '--d': '7s',
+        '--delay': `${-i * 3.5}s`,
+      });
+    const flock = wide
+      ? [
+          [0.5, 0.05, 0.062, 1],
+          [0.63, 0.045, 0.058, 1],
+          [0.565, 0.075, 0.07, -1, 9, 5],
+          [0.45, 0.1, 0.075, 1, 10, 7],
+        ]
+      : [
+          [0.56, 0.06, 0.075, 1],
+          [0.68, 0.045, 0.066, -1, 9, 5],
+          [0.62, 0.11, 0.085, 1, 8, 3],
+        ];
+    for (const [f, dy, w, way, secs, delay] of flock)
+      h += sheepAt(W * f, mid(W * f) + M * dy, M * w, way, secs, delay);
+
+    // ---- close by: tall flowers and grass in the corners, swaying; the rabbit ----
+    const D1 = [
+      [seedHead, -0.42, 0.86, -0.07, 0.42],
+      [foxglove, -0.3, 1, 0.05, 0.11],
+      [daisy, -0.06, 0.78, -0.05, 0.25],
+      [cornflower, 0.14, 0.86, 0.06, 0.2],
+      [seedHead, 0.3, 0.9, 0.12, 0.42],
+      [poppy, -0.44, 0.6, -0.1, 0.27],
+      [poppy, 0.02, 0.56, 0.06, 0.29],
+      [daisy, 0.34, 0.6, 0.1, 0.26],
+      [cornflower, -0.2, 0.52, -0.05, 0.19],
+      [buttercups, 0.18, 0.4, 0.04, 0.12],
+      [clover, -0.32, 0.32, -0.03, 0.17],
+      [daisy, -0.1, 0.36, -0.02, 0.22],
+    ];
+    const D2 = [
+      [seedHead, 0.4, 0.92, 0.08, 0.42],
+      [dandelionClock, 0.24, 0.92, 0.05, 0.32],
+      [poppy, -0.02, 0.86, -0.05, 0.3],
+      [foxglove, -0.26, 0.96, -0.06, 0.11],
+      [cornflower, 0.42, 0.66, 0.08, 0.2],
+      [daisy, 0.12, 0.64, 0.04, 0.27],
+      [dandelionClock, -0.42, 0.62, -0.08, 0.27],
+      [poppy, 0.3, 0.44, 0.06, 0.27],
+      [buttercups, -0.12, 0.46, -0.04, 0.12],
+      [daisy, -0.32, 0.4, -0.05, 0.24],
+      [clover, 0.06, 0.32, 0.02, 0.17],
+    ];
+    const D3 = [
+      [seedHead, -0.3, 0.9, -0.08, 0.45],
+      [daisy, 0.1, 0.9, 0.05, 0.3],
+      [poppy, -0.12, 0.7, -0.05, 0.32],
+      [cornflower, 0.34, 0.76, 0.08, 0.23],
+      [buttercups, 0.24, 0.5, 0.05, 0.14],
+      [clover, -0.3, 0.42, -0.04, 0.2],
+      [daisy, 0.0, 0.42, 0, 0.26],
+    ];
+    const [big, small] = [M * (wide ? 0.3 : 0.36), M * (wide ? 0.17 : 0.2)];
+    const bunny = [W * (wide ? 0.675 : 0.62), H - M * (wide ? 0.035 : 0.045), M * (wide ? 0.2 : 0.22)];
+    h += rabbit(...bunny);
+    // (the tall grass sways in three clumps along the bottom, the flowers in front of it)
+    for (let g = 0; g < 3; g++) {
+      const gw = W * 0.46;
+      const gh = M * 0.13;
       h += el(
         'bx-blades',
         {
-          left: `${fx(g * W * 0.22 - W * 0.05)}px`,
+          left: `${fx(g * W * 0.32 - W * 0.05)}px`,
           width: `${fx(gw)}px`,
           height: `${fx(gh)}px`,
           '--d': `${fx(between(r, 3.5, 5))}s`,
           '--delay': `${fx(-g * 0.6)}s`,
         },
-        `<svg width="100%" height="100%">${tallGrass(r, gw, gh, 26)}</svg>`
+        `<svg width="100%" height="100%">${tallGrass(r, gw, gh, Math.round(gw / (M * 0.018)))}</svg>`
       );
     }
-    // butterflies wandering about
-    BUTTERFLIES.forEach((colours) => {
+    for (const [f, size, list, turn, secs] of [
+      [wide ? 0.09 : 0.12, big, D1, 1.6, 5.2],
+      [wide ? 0.92 : 0.93, big * 0.94, D2, 1.8, 4.6],
+      [wide ? 0.215 : 0.36, small, D3, 2.4, 3.9],
+      ...(wide
+        ? [
+            [0.81, small * 1.1, D3, 2.2, 4.2],
+            [0.56, small * 0.85, D3, 2.4, 3.7],
+          ]
+        : []),
+    ])
+      h += rocker(
+        W * f,
+        H + M * 0.012,
+        [size * 0.62, size * 1.16, size * 0.62, size * 0.05],
+        wildflowers(r, size, list),
+        { turn, secs, delay: r() * secs }
+      );
+    // dandelion seeds on the air, and butterflies wandering about
+    for (let i = 0; i < 3; i++) {
+      const s = M * between(r, 0.024, 0.034);
+      h += sprite('bx-seed', -s * 2, H * [0.36, 0.52, 0.66][i], s, s * 1.15, '-10 -11 20 23', SEED, {
+        '--far': `${fx(W + s * 4)}px`,
+        '--dy': `${fx(-H * between(r, 0.08, 0.2))}px`,
+        '--rs': fx(r()),
+        ...timing(r, 26, 40),
+      });
+    }
+    BUTTERFLIES.slice(0, 3).forEach((colours, i) => {
       h += el(
         'bg-shape bg-float',
         {
-          left: `${fx(between(r, 10, 80))}%`,
-          top: `${fx(between(r, 50, 80))}%`,
-          width: '5vmin',
-          height: '5vmin',
-          '--dx': `${fx(between(r, -25, 25))}vmin`,
+          left: `${fx([16, 76, 47][i] + between(r, -5, 5))}%`,
+          top: `${fx([70, 62, 80][i] + between(r, -4, 4))}%`,
+          width: '5.5vmin',
+          height: '5.5vmin',
+          '--dx': `${fx(between(r, 12, 25) * (i % 2 ? -1 : 1))}vmin`,
           '--dy': `${fx(between(r, -14, 4))}vmin`,
           ...timing(r, 7, 11),
         },
         el('bx-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterfly(...colours))
       );
     });
+    layout.meadow = { hz, bow: [W * (wide ? 0.415 : 0.5), hz + M * 0.02], bunny, trail };
     return h;
   },
 
@@ -4856,49 +5398,108 @@ export const EXTRA_WINS = {
       return [...light, h];
     },
   },
-  // a breeze sweeps the meadow: petals blow across and flowers pop open
+  // a rainbow comes out over the hills, flowers spring up, and butterflies rise
+  // from them all at once, with dandelion seeds streaming by
   meadow: {
     speed: 3,
-    draw(r) {
-      let h = '';
-      for (let i = 0; i < 46; i++) {
-        const s = between(r, 2.2, 4.6);
-        const t0 = r() * 360;
-        h += el(
-          'bx-gust',
+    draw(r, W, H) {
+      const M = Math.min(W, H);
+      const { hz, bow, bunny, trail } = layout.meadow;
+      // the rainbow: arches of soft colour, fading into the haze at its feet
+      const R = Math.min(W * 0.56, hz * 0.94);
+      const band = R * 0.036;
+      let arches = '';
+      ['#ff6b6b', '#ffa94d', '#ffe066', '#7bd88f', '#5cb8f0', '#a78bfa'].forEach((c, i) => {
+        const q = R - i * band;
+        arches += `<path d="M${fx(R - q)} ${fx(R)}A${fx(q)} ${fx(q)} 0 0 1 ${fx(R + q)} ${fx(R)}" style="stroke:${c}"/>`;
+      });
+      let h = sprite(
+        'bx-bow',
+        bow[0] - R - band,
+        bow[1] - R - band,
+        (R + band) * 2,
+        R + band,
+        `${fx(-band)} ${fx(-band)} ${fx((R + band) * 2)} ${fx(R + band)}`,
+        `<defs>${lin('bx-bowfade', [
+          [0, '#fff'],
+          [0.6, '#fff', 0.9],
+          [1, '#fff', 0],
+        ])}<mask id="bx-bowmask" maskUnits="userSpaceOnUse" x="${fx(-band)}" y="${fx(-band)}" width="${fx((R + band) * 2)}" height="${fx(R + band)}"><rect x="${fx(-band)}" y="${fx(-band)}" width="${fx((R + band) * 2)}" height="${fx(R + band)}" style="fill:url(#bx-bowfade)"/></mask></defs><g mask="url(#bx-bowmask)" style="fill:none;stroke-width:${fx(band * 1.12)};stroke-opacity:.62">${arches}</g>`
+      );
+      // flowers springing up in the grass, small ones first and big ones close by
+      const kinds = [daisy, poppy, cornflower, buttercups, daisy, clover];
+      for (let i = 0; i < 12; i++) {
+        const t = ((i * 0.618) % 1) * 0.72 + 0.24;
+        const [x, y, size] = [
+          W * ((i * 0.382 + 0.07) % 1),
+          hz + (H - hz) * (t + 0.06),
+          M * (0.08 + t * 0.12),
+        ];
+        // (not in front of the rabbit, nor on the path)
+        const [mid, half] = pathAt(trail, y, H);
+        if (Math.abs(x - mid) < half + size * 0.4) continue;
+        if (Math.abs(x - bunny[0]) < bunny[2] * 0.55 && y > bunny[1] - bunny[2] * 0.9) continue;
+        const list = [-0.3, 0.02, 0.3].map((f, k) => [
+          pick(r, kinds),
+          f,
+          between(r, 0.55, 0.95),
+          f * 0.3,
+          [0.34, 0.3, 0.32][k],
+        ]);
+        h += sprite(
+          'bx-spring',
+          x - size * 0.7,
+          y - size * 1.25,
+          size * 1.4,
+          size * 1.3,
+          `${fx(-size * 0.7)} ${fx(-size * 1.25)} ${fx(size * 1.4)} ${fx(size * 1.3)}`,
+          wildflowers(r, size, list),
           {
-            top: `${fx(between(r, -5, 95))}%`,
-            width: `${fx(s)}vmin`,
-            height: `${fx(s)}vmin`,
-            '--dy': `${fx(between(r, -30, 12))}vh`,
-            '--t': `${fx(r() * 1.9)}s`,
-            '--d': `${fx(between(r, 1.4, 2.4))}s`,
-          },
-          el(
-            'bx-tumble',
-            {
-              '--sx': '1.5vmin',
-              '--r0': deg(t0),
-              '--r1': deg(t0 + 320),
-              '--sd': `${fx(between(r, 0.35, 0.7))}s`,
-              '--sdelay': '0s',
-            },
-            `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fill:${MEADOW_PETALS[i % 4]}"/></svg>`
-          )
+            '--t': `${fx(0.15 + ((i * 0.618) % 1) * 1.1)}s`,
+            '--turn': deg(between(r, 2, 4) * (i % 2 ? 1 : -1)),
+          }
         );
       }
-      for (let i = 0; i < 12; i++) {
-        const s = between(r, 7, 14);
+      // butterflies, up from the flowers
+      for (let i = 0; i < 8; i++) {
+        const s = M * between(r, 0.06, 0.1);
         h += el(
-          'bx-bloom',
+          'bx-flit',
           {
-            left: `calc(${fx(between(r, 4, 92))}% - ${fx(s / 2)}vmin)`,
-            top: `calc(${fx(between(r, 52, 92))}% - ${fx(s / 2)}vmin)`,
-            width: `${fx(s)}vmin`,
-            height: `${fx(s)}vmin`,
-            '--t': `${fx(0.2 + r() * 1.8)}s`,
+            left: `${fx(W * ((i * 0.618 + 0.05) % 1) - s / 2)}px`,
+            top: `${fx(H * between(r, 0.66, 0.95))}px`,
+            width: `${fx(s)}px`,
+            height: `${fx(s)}px`,
+            '--dx': `${fx(M * between(r, -0.3, 0.3))}px`,
+            '--wx': `${fx(M * between(r, 0.05, 0.12) * (i % 2 ? 1 : -1))}px`,
+            '--up': `${fx(-H * between(r, 0.4, 0.85))}px`,
+            '--lean': deg(between(r, 10, 26) * (i % 2 ? 1 : -1)),
+            '--d': `${fx(between(r, 2.4, 3.1))}s`,
+            '--t': `${fx(((i * 3) % 8) * 0.12)}s`,
           },
-          meadowFlower(MEADOW_PETALS[i % 4] === '#ffe066' ? '#ffffff' : MEADOW_PETALS[i % 4])
+          el('bx-flap', { '--sd': `${fx(between(r, 0.13, 0.2))}s` }, butterfly(...BUTTERFLIES[i % 4]))
+        );
+      }
+      // seeds, a handful to a piece
+      for (let i = 0; i < 4; i++) {
+        const w = M * 0.6;
+        let lot = '';
+        for (let k = 0; k < 8; k++)
+          lot += `<g transform="translate(${fx(w * r())} ${fx(w * 0.4 * between(r, 0.1, 0.85))}) rotate(${fx(between(r, -30, 30))}) scale(${fx((M / 400) * between(r, 0.5, 0.95))})">${SEED}</g>`;
+        h += sprite(
+          'bx-waft',
+          -w,
+          H * (0.12 + ((i * 0.618) % 1) * 0.6),
+          w,
+          w * 0.4,
+          `0 0 ${fx(w)} ${fx(w * 0.4)}`,
+          lot,
+          {
+            '--far': `${fx(W + w)}px`,
+            '--dy': `${fx(-H * between(r, 0.02, 0.16))}px`,
+            '--t': `${fx(i * 0.3)}s`,
+            '--d': `${fx(between(r, 2, 2.6))}s`,
+          }
         );
       }
       return h;

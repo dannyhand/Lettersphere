@@ -178,7 +178,7 @@ export const crane = (size) =>
 @@drawn
 /** One of a crane's wings (far: the one on its other side), beating. */
 const flapping = (far) =>
-  el(`bx-flap${far ? ' bx-flap-far' : ''}`, { '--d': '.900s' }, `<svg viewBox="-60 -58 108 68">${CRANE_WING}</svg>`);
+  el(`bx-beat${far ? ' bx-beat-far' : ''}`, { '--d': '.900s' }, `<svg viewBox="-60 -58 108 68">${CRANE_WING}</svg>`);
 /** A picture that sways about one point of it (`foot`, as CSS says it), `turn` degrees each way: its top left at (x, y), `w` x `h` px. */
 const rocking = (x, y, w, h, drawing, foot, turn = 1.6) =>
   el(

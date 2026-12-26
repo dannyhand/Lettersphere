@@ -554,7 +554,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | After changing | Run |
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it, and `clashes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages` |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
@@ -677,6 +677,13 @@ as an answer that's no longer a word.
 
 `python3 tools/claude/uncommented.py` lists the functions in the repo that have
 no comment saying what they're for. It should end with "0 without a comment".
+
+### clashes.py: names used twice in the styles
+
+`python3 tools/claude/clashes.py` lists the animations (`@keyframes`) and the
+animated classes that have the same name in two places in `css/`. All of the
+game's styles are on the page together, so the last one would be used for both.
+It should end with "no names used twice".
 
 ### lib.py: for writing another one
 
