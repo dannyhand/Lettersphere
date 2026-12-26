@@ -31,6 +31,7 @@ import {
   put,
   sprite,
   go,
+  land,
 } from './bg-kit.js';
 
 // Where things are in the design that's drawn, for its win to line up with (a
@@ -2887,58 +2888,68 @@ function rainyWindowWin(r, W, H) {
 // Lavender
 // ======================================================================
 
-const LAV = { deep: '#5b3d9a', mid: '#7d5fc2', light: '#a487de', pale: '#c8b5ee', stem: '#7f9270' };
+const LAV = { deep: '#533795', mid: '#7a59c4', light: '#a184e2', pale: '#cfbdf5', stem: '#869a72' };
 
-/** A stalk of lavender from its foot at (x, y), `tall` px high and leaning `lean` px over: a thin stem and a spike of buds, each `bud` px or so. */
+/**
+ * A stalk of lavender from its foot at (x, y), `tall` px high and leaning
+ * `lean` px over: a thin stem with narrow leaves low down, and a spike of
+ * florets in rings, close together at the tip, the lowest a little apart. bud:
+ * how big they are.
+ */
 function lavenderStalk(r, x, y, tall, lean, bud) {
+  const [cx, cy] = [x + lean * 0.3, y - tall * 0.5]; // (which way the stem bends)
   const [tx, ty] = [x + lean, y - tall];
-  let g = `<path d="M${fx(x)} ${fx(y)}Q${fx(x + lean * 0.3)} ${fx(y - tall * 0.5)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${LAV.stem};stroke-width:${fx(Math.max(1, bud * 0.6))};stroke-linecap:round"/>`;
-  // two narrow leaves low down
-  for (const side of [-1, 1]) {
-    const [lx, ly] = [x + lean * 0.12, y - tall * between(r, 0.1, 0.26)];
-    const long = tall * between(r, 0.16, 0.24);
-    g += `<path d="M${fx(lx)} ${fx(ly)}Q${fx(lx + side * long * 0.16)} ${fx(ly - long * 0.7)} ${fx(lx + side * long * 0.42)} ${fx(ly - long)}Q${fx(lx + side * long * 0.42)} ${fx(ly - long * 0.4)} ${fx(lx)} ${fx(ly)}Z" style="fill:#8fa37c"/>`;
+  /** A point on the stem, u of the way down it from the tip, and which way it leans there (degrees). */
+  const on = (u) => [
+    (1 - u) * (1 - u) * tx + 2 * u * (1 - u) * cx + u * u * x,
+    (1 - u) * (1 - u) * ty + 2 * u * (1 - u) * cy + u * u * y,
+    (Math.atan((lean * (1.4 - 0.8 * u)) / tall) * 180) / Math.PI,
+  ];
+  let leaves = '';
+  for (const side of [-1, 1, -1]) {
+    const [lx, ly] = on(between(r, 0.72, 0.94));
+    const long = tall * between(r, 0.14, 0.24);
+    leaves += `M${fx(lx)} ${fx(ly)}Q${fx(lx + side * long * 0.1)} ${fx(ly - long * 0.7)} ${fx(lx + side * long * 0.34)} ${fx(ly - long)}Q${fx(lx + side * long * 0.3)} ${fx(ly - long * 0.36)} ${fx(lx)} ${fx(ly)}Z`;
   }
-  // the spike: little buds in pairs, smaller towards the tip
-  const spike = tall * between(r, 0.28, 0.38);
-  const buds = { [LAV.deep]: '', [LAV.mid]: '', [LAV.light]: '' }; // (the light ones in front)
-  const n = 9;
-  for (let k = 0; k < n; k++) {
-    const t = k / (n - 1);
-    // this far down the stem, on its curve, and which way it leans there
-    const u = (t * spike) / tall;
-    const bx = (1 - u) * (1 - u) * tx + 2 * u * (1 - u) * (x + lean * 0.3) + u * u * x;
-    const by = ty + t * spike;
-    const tilt = Math.atan((lean * (1.4 - 0.8 * u)) / tall);
-    const s = (0.88 + t) * bud;
-    for (const side of [-1, 1])
-      buds[pick(r, [LAV.mid, LAV.light, LAV.deep, LAV.mid])] += oval(
-        bx + Math.cos(tilt) * side * s * 0.7,
-        by + Math.sin(tilt) * side * s * 0.7,
-        s * 0.75,
-        s * 1.15,
-        (tilt * 180) / Math.PI + side * 25
-      );
+  const spike = between(r, 0.28, 0.36); // how much of the stalk it takes
+  const parts = { [LAV.deep]: '', [LAV.mid]: '', [LAV.light]: '', [LAV.pale]: '' }; // (the pale ones in front)
+  const rings = 8;
+  for (let k = rings - 1; k >= 0; k--) {
+    const t = k / (rings - 1);
+    const [bx, by, a] = on(t ** 1.12 * spike);
+    const s = bud * (0.5 + 0.62 * Math.sin((0.16 + t * 0.66) * Math.PI));
+    /** A floret of the ring: `side` across it (-1 to 1), `up` along the stem, turned `turn`, and how wide and long. */
+    const floret = (side, up, turn, rx, ry) => {
+      const [px, py] = go(...go(bx, by, a + 90, side * s), a, up * s);
+      return oval(px, py, s * rx, s * ry, a + turn);
+    };
+    // three below, pointing up and out, and two smaller ones over them
+    parts[LAV.deep] += floret(-0.72, 0, -40, 0.32, 0.74) + floret(0.72, 0, 40, 0.32, 0.74);
+    parts[LAV.mid] += floret(-0.36, 0.3, -20, 0.32, 0.72) + floret(0.36, 0.3, 20, 0.32, 0.72);
+    parts[LAV.light] += floret(0, 0.36, 0, 0.3, 0.7);
+    // here and there one is open
+    if (r() < 0.55) parts[LAV.pale] += floret(pick(r, [-1.05, 1.05, 0.08]), 0.62, 0, 0.24, 0.24);
   }
-  buds[LAV.light] += oval(tx, ty - bud, bud * 0.5, bud * 0.9); // (and one at the tip)
-  for (const [color, d] of Object.entries(buds)) g += `<path d="${d}" style="fill:${color}"/>`;
-  return g;
+  const [hx, hy, ha] = on(0);
+  parts[LAV.light] += oval(...go(hx, hy, ha, bud * 0.7), bud * 0.24, bud * 0.5, ha);
+  return (
+    `<path d="${leaves}" style="fill:#93a881"/><path d="M${fx(x)} ${fx(y)}Q${fx(cx)} ${fx(cy)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${LAV.stem};stroke-width:${fx(Math.max(1, bud * 0.42))};stroke-linecap:round"/>` +
+    Object.entries(parts)
+      .map(([color, d]) => (d ? `<path d="${d}" style="fill:${color}"/>` : ''))
+      .join('')
+  );
 }
 
 /** n lavender stalks standing in a w x h box, their feet along the bottom, with buds `bud` px or so. */
-function lavenderStalks(r, w, h, n, bud = w * 0.009) {
-  let g = '';
-  // (one in each of n strips, so there are no gaps)
+function lavenderStalks(r, w, h, n, bud = h * 0.034) {
+  const list = [];
+  // (one in each of n strips, so there are no gaps; the tall ones behind)
   for (let i = 0; i < n; i++)
-    g += lavenderStalk(
-      r,
-      ((i + r()) / n) * w,
-      h,
-      h * between(r, 0.55, 1),
-      between(r, -h * 0.1, h * 0.1),
-      bud
-    );
-  return g;
+    list.push([((i + r()) / n) * w, h * between(r, 0.52, 1), between(r, -h * 0.09, h * 0.09)]);
+  list.sort((a, b) => b[1] - a[1]);
+  return list
+    .map(([x, tall, lean]) => lavenderStalk(r, x, h, tall, lean, bud * (0.75 + (tall / h) * 0.25)))
+    .join('');
 }
 
 /** A bee (wings in their own layer, buzzing). */
@@ -2952,36 +2963,28 @@ const BEE =
   '</svg>' +
   '<i class="bm-beewings"><svg viewBox="-12 -9 24 18"><ellipse cx="-1" cy="-5.5" rx="4.2" ry="3" style="fill:#e9f1ff;fill-opacity:.8;stroke:#9fb0c9;stroke-width:.5"/><ellipse cx="3" cy="-5" rx="3.4" ry="2.4" style="fill:#e9f1ff;fill-opacity:.7;stroke:#9fb0c9;stroke-width:.5"/></svg></i>';
 
-/** A lavender bud (for the win's gust). */
-const BUD = `<svg viewBox="-10 -10 20 20"><ellipse rx="4" ry="8" style="fill:${LAV.mid}"/><ellipse cx="-1" cy="-2" rx="1.6" ry="4" style="fill:${LAV.pale};fill-opacity:.7"/></svg>`;
+/** A lavender bud about (0, 0), 16 long (for the win's gust). */
+const BUD_SHAPE = `<ellipse rx="4" ry="8" style="fill:${LAV.mid}"/><ellipse cx="-1" cy="-2" rx="1.6" ry="4" style="fill:${LAV.pale};fill-opacity:.7"/>`;
 
-/** A soft line of hills across the width, its top near `base`. */
-function hills(r, W, base, amp, H) {
-  let d = `M0 ${fx(H)}V${fx(base)}`;
-  const n = 5;
-  let py = base;
-  for (let i = 1; i <= n; i++) {
-    const x = (i / n) * W;
-    const y = base + between(r, -amp, amp);
-    d += `Q${fx(x - W / n / 2)} ${fx(Math.min(py, y) - amp * between(r, 0.2, 0.9))} ${fx(x)} ${fx(y)}`;
-    py = y;
-  }
-  return d + `V${fx(H)}Z`;
-}
-
-/** A soft cloud `w` px wide, its middle at (x, y): white puffs over their own shade. */
+/** A soft cloud `w` px wide, its middle at (x, y): white heaps over their own lilac shade, flat underneath. */
 function softCloud(x, y, w) {
-  const puffs = [
-    [-0.33, 0.02, 0.16, 0.08],
-    [-0.15, -0.04, 0.18, 0.13],
-    [0.08, -0.08, 0.2, 0.17],
-    [0.3, -0.01, 0.17, 0.1],
-    [0, 0.05, 0.4, 0.07],
+  const heaps = [
+    [-0.36, 0.0, 0.1],
+    [-0.23, -0.045, 0.13],
+    [-0.06, -0.1, 0.17],
+    [0.13, -0.075, 0.15],
+    [0.27, -0.02, 0.11],
+    [0.38, 0.015, 0.075],
   ];
-  /** Every puff at once, `k` of its size and `up` px higher. */
-  const all = (k, up, c) =>
-    `<g style="fill:${c}">${puffs.map(([px, py, rx, ry]) => `<ellipse cx="${fx(x + px * w)}" cy="${fx(y + py * w - up)}" rx="${fx(rx * w * k)}" ry="${fx(ry * w * k)}"/>`).join('')}</g>`;
-  return `<g style="opacity:.8">${all(1, 0, '#dcd7ee')}${all(0.95, w * 0.018, '#fff')}</g>`;
+  /** All of its heaps at `k` of their size, moved by (dx, dy) of its width. */
+  const all = (dx, dy, k) =>
+    heaps
+      .map(([px, py, q]) => oval(x + (px + dx) * w, y + (py + dy) * w, q * w * k, q * w * k * 0.92))
+      .join('');
+  return (
+    `<path d="${all(0, 0, 1)}${oval(x, y + w * 0.05, w * 0.44, w * 0.055)}" style="fill:#cfc8ea;fill-opacity:.85"/>` +
+    `<path d="${all(0.004, -0.022, 0.92)}${oval(x, y + w * 0.02, w * 0.41, w * 0.04)}" style="fill:#ece8f8"/><path d="${all(0.012, -0.045, 0.76)}" style="fill:#fff"/>`
+  );
 }
 
 /** A cypress: narrow, dark and pointed, its foot at (x, y), `h` px tall. */
@@ -3046,115 +3049,261 @@ function farmhouse(x, y, w) {
   );
 }
 
-/** Round trees along a line at `y`, W px across; none within `clear` px of x. M sets their size. */
-function treeLine(r, W, y, M, x = -1e4, clear = 0) {
-  let g = '';
-  for (let at = -10; at < W + 10; at += M * between(r, 0.03, 0.08)) {
-    const tr = M * between(r, 0.01, 0.018);
-    if (Math.abs(at - x) < clear) continue;
-    g += `<ellipse cx="${fx(at)}" cy="${fx(y - tr * 0.6)}" rx="${fx(tr * 1.2)}" ry="${fx(tr)}" style="fill:#7d8f6c"/>`;
+/** A village on its hill a long way off, `w` px across, the foot of the hill at (x, y): houses one over another up to a church with its bell tower. */
+function hillVillage(r, x, y, w) {
+  const [LIT, DIM, ROOF, ROOF2] = ['#f4e5d3', '#dfcbbb', '#d59a7e', '#bf8069'];
+  /** A house, its foot at (a, b) in hundredths of the width from the middle of the hill's foot, wide and high. */
+  const house = (a, b, wide, high) =>
+    `<path d="M${a} ${-b}V${fx(-b - high)}H${a + wide}V${-b}Z" style="fill:${LIT}"/><path d="M${fx(a + wide * 0.62)} ${-b}V${fx(-b - high)}H${a + wide}V${-b}Z" style="fill:${DIM}"/><path d="M${a - 0.7} ${fx(-b - high)}L${fx(a + wide * 0.32)} ${fx(-b - high - 2.6)}H${fx(a + wide * 0.8)}L${a + wide + 0.7} ${fx(-b - high)}Z" style="fill:${ROOF}"/><path d="M${fx(a + wide * 0.62)} ${fx(-b - high)}L${fx(a + wide * 0.8)} ${fx(-b - high - 2.6)}L${a + wide + 0.7} ${fx(-b - high)}Z" style="fill:${ROOF2}"/><path d="M${fx(a + wide * 0.2)} ${fx(-b - high * 0.72)}h1v1.700h-1ZM${fx(a + wide * 0.45)} ${fx(-b - high * 0.72)}h1v1.700h-1Z" style="fill:#a58f94"/>`;
+  let trees = '';
+  for (let i = 0; i < 26; i++) {
+    const a = -46 + i * 3.7 + between(r, -1, 1);
+    trees += oval(
+      a,
+      -(1 - (a / 50) ** 2) * between(r, 3, 15) - 1,
+      between(r, 1.6, 2.8),
+      between(r, 1.3, 2.2)
+    );
   }
-  return g;
-}
-
-/**
- * A field of lavender from the horizon (hz) down to H: rows running to a point
- * on it (vx), each with a light side and a side in the shade, bushy edges, and
- * spikes of flowers standing up out of it. M sets how big those are near us.
- */
-function lavenderField(r, W, H, hz, M, vx) {
-  const deep = H - hz;
-  const row = W / 3; // how wide a row is along the bottom
-  /** Across a row's edge: t = 0 at the horizon, 1 at the bottom, where the edge is at xb. */
-  const at = (xb, t) => vx + (xb - vx) * t;
-  // what's painted in each colour: strips, the bushes along their edges, and the flowers by thickness
-  const strips = { [LAV.mid]: '', [LAV.light]: '', [LAV.deep]: '' };
-  const bushes = { [LAV.light]: '', [LAV.deep]: '' };
-  const flowers = {};
-  // (the outer rows are only seen far off, where they reach the sides of the window)
-  for (let i = -24; i < 24; i++) {
-    const L = vx + (i + 0.12) * row;
-    const R = vx + (i + 0.88) * row;
-    /** A strip from the point on the horizon to x0..x1 along the bottom. */
-    const wedge = (x0, x1, c) =>
-      (strips[c] += `M${fx(vx - 0.4)} ${fx(hz)}H${fx(vx + 0.4)}L${fx(x1)} ${fx(H)}H${fx(x0)}Z`);
-    wedge(L, R, LAV.mid);
-    wedge(L, L + (R - L) * 0.3, LAV.light);
-    wedge(R - (R - L) * 0.22, R, LAV.deep);
-    // bushes bulging over the soil, bigger as they come closer
-    for (let k = 1; k <= 26; k++) {
-      const t = Math.pow(k / 26, 1.6);
-      const rr = 0.3 + t * M * 0.022;
-      const y = hz + deep * t - rr * 0.3;
-      for (const [edge, c] of [
-        [at(L, t), LAV.light],
-        [at(R, t), LAV.deep],
-      ]) {
-        if (edge < -rr || edge > W + rr) continue;
-        const b = fx(rr * between(r, 0.8, 1.1));
-        bushes[c] +=
-          `M${fx(edge - b)} ${fx(y)}a${b} ${b} 0 1 0 ${fx(b * 2)} 0a${b} ${b} 0 1 0 ${fx(-b * 2)} 0Z`;
-      }
-    }
-    // more flowers (and smaller) towards the horizon
-    for (let k = 0; k < 90; k++) {
-      const t = Math.pow(r(), 0.55);
-      const x = at(L + (R - L) * r(), t);
-      if (x < -10 || x > W + 10) continue;
-      const len = 0.8 + t * M * 0.02;
-      const look = `stroke:${pick(r, [LAV.deep, LAV.light, '#9276d6'])};stroke-width:${fx(0.5 + Math.round(t * 5) * 0.44)}`;
-      flowers[look] =
-        (flowers[look] || '') +
-        `M${fx(x)} ${fx(hz + deep * t)}l${fx(between(r, -0.15, 0.15) * len)} ${fx(-len)}`;
-    }
-  }
-  /** One path for everything in a colour. */
-  const paint = (of, how) =>
-    Object.entries(of)
-      .map(([look, d]) => `<path d="${d}" style="${how(look)}"/>`)
-      .join('');
-  return (
-    // the soil (in the distance the rows blur together, so the ground there is lavender too)
-    `<defs><linearGradient id="bm-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a82cc"/><stop offset=".3" stop-color="#9886b8"/><stop offset="1" stop-color="#8f80a6"/></linearGradient>` +
-    `<linearGradient id="bm-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3aee6" stop-opacity=".8"/><stop offset="1" stop-color="#c3aee6" stop-opacity="0"/></linearGradient></defs>` +
-    `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(deep)}" style="fill:url(#bm-soil)"/>` +
-    paint(strips, (c) => `fill:${c}`) +
-    paint(bushes, (c) => `fill:${c}`) +
-    `<g style="fill:none;stroke-linecap:round">${paint(flowers, (look) => look)}</g>` +
-    // haze over the far end
-    `<rect y="${fx(hz - 1)}" width="${fx(W)}" height="${fx(deep * 0.26)}" style="fill:url(#bm-haze)"/>`
+  return put(
+    '<path d="M-52 2C-40-2-34-12-24-18C-14-24 12-25 22-18C33-11 40-2 52 2Z" style="fill:#a9ae9c"/><path d="M4-23C14-23 18-21 22-18C33-11 40-2 52 2H18C16-6 12-16 4-23Z" style="fill:#979d90"/>' +
+      `<path d="${trees}" style="fill:#8a9a80"/>` +
+      // the church first, then the houses, from the top of the hill down
+      `<path d="M-5-22V-38H1V-22Z" style="fill:${LIT}"/><path d="M-1.200-22V-38H1V-22Z" style="fill:${DIM}"/><path d="M-5.600-38L-2-45L1.600-38Z" style="fill:${ROOF2}"/><path d="M-3.300-32V-35Q-2-36.800-.7-35V-32Z" style="fill:#a58f94"/><path d="M-2-45V-48M-3-46.800H-1" style="stroke:#a58f94;stroke-width:.5"/>` +
+      house(1, 21, 11, 8) +
+      house(-16, 20, 9, 6) +
+      house(-9, 17, 8, 6.5) +
+      house(10, 18, 8, 6) +
+      house(-22, 14.5, 8, 6) +
+      house(-14, 13, 8, 6) +
+      house(-1, 14.5, 9, 6.5) +
+      house(8, 13, 8, 6) +
+      house(17, 13.5, 7, 5.5) +
+      house(-27, 9, 7, 5) +
+      house(-19, 8, 8, 5.5) +
+      house(-8, 9, 8, 6) +
+      house(4, 8.5, 9, 5.5) +
+      house(15, 8, 8, 5.5) +
+      house(24, 7.5, 6, 4.5),
+    x,
+    y,
+    w / 104
   );
 }
 
-/** Lavender: Provence: clouds, hills with a farmhouse and cypresses, and rows of lavender running to the horizon. */
+/** An olive tree standing on (0, 0), about 40 across and 34 high. */
+const OLIVE =
+  '<path d="M-3 0C-1-6-4-10-6-15L-3-16L0-11L4-17L7-16C4-10 2-6 4 0Z" style="fill:#8a7460"/>' +
+  '<path d="M-19-17C-21-24-14-29-9-27C-6-34 6-35 9-28C15-30 21-24 18-18C16-13 8-13 4-15C-1-12-6-13-8-15C-12-12-18-13-19-17Z" style="fill:#7f9176"/><path d="M-18-20C-18-25-13-28-9-26C-6-32 4-33 7-27C11-28 15-25 14-22C9-24 6-21 2-22C-3-19-8-20-10-21C-13-18-16-18-18-20Z" style="fill:#a3b394"/>';
+
+// The far rows run together into one colour, so a bush is only drawn from here on (0 is the horizon, 1 the bottom of the window).
+const BUSHES_FROM = 0.085;
+/** A bush of lavender in flower, its foot at (0, 0), 20 across and 17 high: leaves below, and stalks in every direction, light on the side the sun is. */
+function lavenderBush(r) {
+  const tones = { '#5f45a8': '', '#7455bd': '', '#8b6dd0': '', '#a68be2': '', '#c0aaf0': '' };
+  const names = Object.keys(tones);
+  let stems = '';
+  const n = 62;
+  for (let i = 0; i < n; i++) {
+    const a = -82 + 164 * ((i * 0.618) % 1) + between(r, -2, 2);
+    const long = between(r, 10.5, 15.5) * (1 - Math.abs(a) / 420);
+    const [x0, y0] = go(0, -0.5, a, long * 0.36);
+    const [x1, y1] = go(0, -0.5, a, long * between(r, 0.66, 0.72));
+    const [x2, y2] = go(0, -0.5, a, long);
+    stems += `M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`;
+    const lit = Math.min(4, Math.max(0, Math.round(2 + (a / 82) * 1.7 + between(r, -0.75, 0.75))));
+    tones[names[lit]] += `M${fx(x1)} ${fx(y1)}L${fx(x2)} ${fx(y2)}`;
+  }
+  return (
+    `<ellipse cx="-2" cy=".600" rx="11.500" ry="3" style="fill:#4a3a72;fill-opacity:.35"/><path d="M-10 .8C-12-5-8-11.500 0-11.500C8-11.500 12-5 10 .8Z" style="fill:#6e55b3"/><path d="M1-11.500C8-11.500 12-5 10 .8H4C7-4 6-9 1-11.500Z" style="fill:#8468c8"/><path d="M-8.500 1C-9-2.500-6-4.500 0-4.500C6-4.500 9-2.500 8.500 1Z" style="fill:#7d8f6e"/>` +
+    `<g style="fill:none;stroke-linecap:round"><path d="${stems}" style="stroke:#8b9f79;stroke-width:.35"/>${Object.entries(
+      tones
+    )
+      .map(([c, d]) => `<path d="${d}" style="stroke:${c};stroke-width:1.050"/>`)
+      .join('')}</g>`
+  );
+}
+
+/**
+ * A field of lavender from the horizon (hz) down to H: rows of bushes running
+ * to a point on it (vx), smaller and smaller, with bare earth between them. M
+ * sets how far apart they are.
+ */
+function lavenderField(r, W, H, hz, M, vx) {
+  const deep = H - hz;
+  const row = Math.min(M * 0.34, deep * 0.44); // how far apart the rows are at the bottom of the window
+  /** A row's middle, or a place beside it, t of the way down the field. */
+  const at = (i, t) => vx + (i + 0.5) * row * t;
+  // far off: each row a strip of colour with a side in the light and one in the shade
+  const strips = { '#8568c9': '', '#ab91e6': '', '#6b50b0': '' };
+  const far = BUSHES_FROM * 1.5;
+  const reach = Math.ceil(Math.max(vx, W - vx) / (row * 0.03));
+  for (let i = -Math.min(reach, 60); i < Math.min(reach, 60); i++) {
+    /** The part of the row between a and b of its width (-.5 to .5). */
+    const wedge = (a, b, c) =>
+      (strips[c] +=
+        `M${fx(vx)} ${fx(hz)}L${fx(at(i + a, far))} ${fx(hz + deep * far)}H${fx(at(i + b, far))}Z`);
+    wedge(-0.4, 0.4, '#8568c9');
+    wedge(0.1, 0.4, '#ab91e6');
+    wedge(-0.4, -0.16, '#6b50b0');
+  }
+  // from there on: bushes, one behind another, each row of them down to the bottom
+  const looks = 5;
+  let kinds = '';
+  for (let k = 0; k < looks; k++) kinds += `<g id="lav-bush${k}">${lavenderBush(r)}</g>`;
+  let bushes = '';
+  for (let t = BUSHES_FROM; t < 1.12; t *= 1 + (0.24 * row) / deep) {
+    const s = (row * t * 0.8) / 20;
+    const y = hz + deep * t;
+    for (let i = Math.floor(-vx / (row * t)) - 1; i <= (W - vx) / (row * t) + 1; i++) {
+      const x = at(i, t);
+      const k = s * between(r, 0.92, 1.1);
+      bushes += `<use href="#lav-bush${Math.floor(r() * looks)}" transform="translate(${fx(x + row * t * between(r, -0.03, 0.03))} ${fx(y)}) scale(${(k * (r() < 0.5 ? 1 : 0.94)).toFixed(3)} ${k.toFixed(3)})"/>`;
+    }
+  }
+  // stones in the earth
+  let stones = '';
+  for (let i = 0; i < 60; i++) {
+    const t = between(r, 0.2, 1);
+    stones += oval(
+      at(Math.floor(between(r, -5, 5)) + 0.5 + between(r, -0.1, 0.1), t),
+      hz + deep * t,
+      M * 0.008 * t,
+      M * 0.004 * t
+    );
+  }
+  return (
+    `<defs><linearGradient id="bm-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7a3dc"/><stop offset=".12" stop-color="#b9a4c4"/><stop offset=".5" stop-color="#c9b2a6"/><stop offset="1" stop-color="#c2a690"/></linearGradient>` +
+    `<linearGradient id="bm-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb9ee" stop-opacity=".9"/><stop offset="1" stop-color="#cdb9ee" stop-opacity="0"/></linearGradient>${kinds}</defs>` +
+    `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(deep)}" style="fill:url(#bm-soil)"/><path d="${stones}" style="fill:#e6d6c4"/>` +
+    Object.entries(strips)
+      .map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`)
+      .join('') +
+    bushes +
+    // haze over the far end
+    `<rect y="${fx(hz - 1)}" width="${fx(W)}" height="${fx(deep * 0.2)}" style="fill:url(#bm-haze)"/>`
+  );
+}
+
+/** A bicycle standing on (0, 0), about 124 across and 84 high, facing right, its front basket full of lavender. */
+const BICYCLE = (() => {
+  const tones = [LAV.deep, LAV.mid, LAV.light, LAV.pale];
+  /** A wheel with its hub at (x, -22). */
+  const wheel = (x) => {
+    let spokes = '';
+    for (let i = 0; i < 9; i++) {
+      const [a, b] = [go(x, -22, i * 20 + 4, 20.5), go(x, -22, i * 20 + 184, 20.5)];
+      spokes += `M${a.map(fx).join(' ')}L${b.map(fx).join(' ')}`;
+    }
+    return `<circle cx="${x}" cy="-22" r="21" style="fill:none;stroke:#4a4458;stroke-width:3"/><circle cx="${x}" cy="-22" r="18.600" style="fill:none;stroke:#e8e2ea;stroke-width:1.500"/><path d="${spokes}" style="stroke:#a9a3b4;stroke-width:.5"/><circle cx="${x}" cy="-22" r="2.600" style="fill:#8a8496"/>`;
+  };
+  let bunch = '';
+  const spikes = ['', '', '', ''];
+  for (let i = 0; i < 19; i++) {
+    const a = -52 + (104 * i) / 18;
+    const long = 18 + ((i * 7) % 5) * 1.7;
+    const [x1, y1] = go(45, -56, a, long * 0.55);
+    bunch += `M45-56L${fx(x1)} ${fx(y1)}`;
+    spikes[(i * 3) % 4] += `M${fx(x1)} ${fx(y1)}L${go(45, -56, a, long).map(fx).join(' ')}`;
+  }
+  let weave = '';
+  for (let k = 0; k < 4; k++) weave += `M${31 + k * 0.9} ${-54 + k * 4}H${59 - k * 0.9}`;
+  for (let k = 0; k < 7; k++) weave += `M${32 + k * 4.3}-56L${35 + k * 3.35}-40`;
+  return (
+    '<ellipse cx="2" cy="0" rx="62" ry="4" style="fill:#4a3a72;fill-opacity:.3"/>' +
+    `${wheel(-36)}${wheel(37)}` +
+    // mudguards, rack, frame, fork, chain and pedals
+    '<path d="M-60-26A24 24 0 0 1-17-38M20-40A24 24 0 0 1 59-33" style="fill:none;stroke:#5fa8a0;stroke-width:2.600;stroke-linecap:round"/><path d="M-58-49H-26M-54-49L-38-24M-36-49V-24" style="fill:none;stroke:#8a8496;stroke-width:1.700;stroke-linecap:round"/>' +
+    '<path d="M-36-22L-4-22L-15-56M-36-22L-13-49M-4-22L27-52M-13-46C2-44 15-46 28-55" style="fill:none;stroke:#5fa8a0;stroke-width:3.400;stroke-linejoin:round;stroke-linecap:round"/><path d="M37-22C35-34 32-44 27-60" style="fill:none;stroke:#5fa8a0;stroke-width:3.400;stroke-linecap:round"/><path d="M-36-22.500C-24-24-12-26-4-25M-36-20C-24-19.500-12-18-4-18.500" style="fill:none;stroke:#6a6478;stroke-width:1.100"/><circle cx="-4" cy="-22" r="5" style="fill:none;stroke:#6a6478;stroke-width:2.200"/><path d="M-4-22L2-12M-1-12H6M-4-22L-10-32M-14-32H-7" style="stroke:#4a4458;stroke-width:2;stroke-linecap:round"/>' +
+    // saddle, handlebars, bell
+    '<path d="M-24-61C-20-65-8-63-3-59.500C-8-56-21-55-24-61Z" style="fill:#a8683f"/><path d="M-23.500-62C-19-65-9-63-4-60.500C-10-60-19-60-23.500-62Z" style="fill:#c98a5c"/><path d="M27-60C26-66 28-69 24-70.500C20-71.500 16-69 13-67" style="fill:none;stroke:#8a8496;stroke-width:2.400;stroke-linecap:round"/><path d="M19-70L12-66.500" style="stroke:#a8683f;stroke-width:4;stroke-linecap:round"/><circle cx="26.500" cy="-71" r="2" style="fill:#e2b04a"/>' +
+    // the basket and what's in it
+    `<path d="${bunch}" style="stroke:#8b9f79;stroke-width:1.300"/><g style="stroke-width:3.400;stroke-linecap:round">${spikes.map((d, i) => `<path d="${d}" style="stroke:${tones[i]}"/>`).join('')}</g>` +
+    `<path d="M30-57H60L55-38H35Z" style="fill:#d9ae74"/><path d="M50-57H60L55-38H48Z" style="fill:#bd9058"/><path d="${weave}" style="stroke:#a87a45;stroke-width:.9"/><path d="M29-57.500H61" style="stroke:#e9c795;stroke-width:3;stroke-linecap:round"/><path d="M37-57Q45-49 54-57" style="fill:none;stroke:#fffaf0;stroke-width:2.200"/><path d="M45-53L41-46M45-53L49-46" style="stroke:#fffaf0;stroke-width:1.800;stroke-linecap:round"/>`
+  );
+})();
+
+/** A swallow gliding, seen from below, in a 40 x 22 box. */
+const SWALLOW =
+  '<svg viewBox="0 0 40 22"><path d="M1 7C8 3 14 4 18 8Q20 6 22 8C26 4 32 3 39 7C32 7 27 10 23.500 13.500L28 21L20.500 16.500L13 21L16.500 13.500C13 10 8 7 1 7Z" style="fill:#4a4a74"/><path d="M18.500 9.500Q20 8 21.500 9.500L21 14.500L20.300 15.500L19 14.500Z" style="fill:#f0dcd2"/></svg>';
+
+/**
+ * Lavender: Provence on a summer evening: clouds, a village on its hill, a
+ * farmhouse among cypresses and olives, rows of lavender running to the
+ * horizon, tall stalks swaying close by, bees, and a bicycle with a basketful
+ * of it.
+ */
 function lavender(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
+  const { W, H, M, wide } = view();
   const hz = H * 0.44; // the horizon
   let art =
-    `<defs><radialGradient id="bm-sun" cx="${fx(W * 0.82)}" cy="${fx(H * 0.08)}" r="${fx(Math.max(W, H) * 0.55)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff4d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient></defs>` +
+    `<defs><radialGradient id="bm-sun" cx="${fx(W * 0.84)}" cy="${fx(H * 0.12)}" r="${fx(Math.max(W, H) * 0.55)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6da" stop-opacity="1"/><stop offset=".12" stop-color="#ffefc8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/></radialGradient></defs>` +
     `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-sun)"/>`;
-  // a few clouds, one in each quarter of the sky
-  for (let i = 0; i < 4; i++)
-    art += softCloud(
-      (W * (i + between(r, 0.2, 0.8))) / 4,
-      H * (i % 2 ? between(r, 0.2, 0.29) : between(r, 0.07, 0.15)),
-      M * between(r, 0.24, 0.42)
-    );
-  // hills in the distance, then nearer, olive ones with a farmhouse between two cypresses
-  const w = M * 0.13;
-  const x = W * between(r, 0.68, 0.8);
-  const y = hz - M * 0.006;
+  // clouds, the far ones small and low
+  for (const [x, y, w] of wide
+    ? [
+        [0.32, 0.31, 0.2],
+        [0.92, 0.29, 0.2],
+        [0.6, 0.24, 0.26],
+        [0.13, 0.15, 0.4],
+        [0.52, 0.09, 0.34],
+        [0.8, 0.13, 0.28],
+      ]
+    : [
+        [0.1, 0.33, 0.2],
+        [0.66, 0.34, 0.18],
+        [0.86, 0.25, 0.32],
+        [0.2, 0.2, 0.42],
+        [0.72, 0.1, 0.36],
+        [0.12, 0.07, 0.3],
+      ])
+    art += softCloud(W * x, H * y, M * w);
+  // mountains in the distance, then hills, the village on one of them
+  /** A ridge about hz - up, its waves `amp` high. */
+  const ridge = (up, amp, k, p, colour) => {
+    const pts = [];
+    for (let i = 0; i <= 14; i++) {
+      const x = (W * i) / 14;
+      pts.push([
+        x,
+        hz - up - amp * (0.6 * Math.sin((x / M) * k + p) + 0.4 * Math.sin((x / M) * k * 2.3 + p * 2)),
+      ]);
+    }
+    return land(pts, W, H, colour);
+  };
   art +=
-    `<path d="${hills(r, W, hz - M * 0.06, M * 0.035, H)}" style="fill:#b7b2d9"/>` +
-    `<path d="${hills(r, W, hz - M * 0.015, M * 0.02, H)}" style="fill:#aab49a"/>` +
-    cypress(x - w * 0.35, y, w * 0.97) +
-    cypress(x + w * 1.2, y, w * 0.8) +
-    farmhouse(x, y, w) +
-    treeLine(r, W, hz, M, x + w / 2, w * 1.05) +
-    lavenderField(r, W, H, hz, M, W * between(r, 0.4, 0.6));
-  let h = el('bg-glow', { background: 'linear-gradient(#c0d0ef, #e6e2f4 40%, #fbe9dc)' }) + screen(art);
+    ridge(M * 0.105, M * 0.045, 2.6, wide ? 0.2 : 1.1, '#cdc6ea') +
+    ridge(M * 0.06, M * 0.03, 3.4, 2.2, '#b9b3df') +
+    ridge(M * 0.03, M * 0.014, 4.4, 0.6, '#b3b9b0');
+  art += hillVillage(r, W * (wide ? 0.27 : 0.26), hz + M * 0.004, M * (wide ? 0.5 : 0.52));
+  art += ridge(M * 0.008, M * 0.007, 5, 1.4, '#a3b28c');
+  const w = M * 0.15;
+  const [x, y] = [W * (wide ? 0.7 : 0.7), hz + M * 0.004];
+  let olives = '';
+  for (const [f, s] of [
+    [-1.05, 0.85],
+    [-0.72, 0.65],
+    [1.52, 0.9],
+    [1.9, 0.7],
+    [2.3, 0.8],
+    [-1.6, 0.6],
+    [-2.1, 0.75],
+  ])
+    olives += put(OLIVE, x + w * f, y + M * 0.003, (w * 0.42 * s) / 40);
+  art +=
+    olives +
+    cypress(x - w * 0.42, y, w * 1.05) +
+    cypress(x - w * 0.22, y, w * 0.8) +
+    cypress(x + w * 1.18, y, w * 0.9) +
+    cypress(x + w * 1.36, y, w * 0.68) +
+    farmhouse(x, y, w);
+  const vx = W * (wide ? 0.47 : 0.45); // the point the rows run to
+  art += lavenderField(r, W, H, hz, M, vx);
+  const bike = [W * (wide ? 0.76 : 0.74), H - M * (wide ? 0.085 : 0.13), M * (wide ? 0.36 : 0.44)];
+  art += put(BICYCLE, bike[0], bike[1], bike[2] / 124);
+  let h =
+    el('bg-glow', { background: 'linear-gradient(#a9c4f0, #cdd2f6 18%, #f1dfee 33%, #fde8d6 44%)' }) +
+    screen(art);
   // a ripple of light running through the rows now and then, as the breeze passes
   h += el('bm-ripple', {
     top: `${fx(hz + (H - hz) * 0.15)}px`,
@@ -3162,20 +3311,50 @@ function lavender(r) {
     height: `${fx((H - hz) * 0.7)}px`,
     '--d': '13s',
   });
-  // tall lavender along the bottom, swaying
-  for (let gi = 0; gi < 5; gi++) {
-    const gw = W * 0.34;
-    const gh = M * 0.3;
+  // swallows
+  for (let i = 0; i < 2; i++)
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(W * [0.36, 0.56][i])}px`,
+        top: `${fx(H * [0.27, 0.2][i])}px`,
+        width: `${fx(M * [0.065, 0.05][i])}px`,
+        height: `${fx(M * [0.036, 0.0275][i])}px`,
+        '--dx': `${fx(M * [0.34, -0.28][i])}px`,
+        '--dy': `${fx(M * [-0.09, 0.07][i])}px`,
+        '--d': `${[11, 14][i]}s`,
+        '--delay': `${[-4, -9][i]}s`,
+      },
+      SWALLOW
+    );
+  // tall lavender along the bottom, swaying: [from, to, how high], with room left for the bicycle
+  for (const [a, b, tall] of wide
+    ? [
+        [-0.03, 0.2, 0.36],
+        [0.15, 0.38, 0.27],
+        [0.33, 0.56, 0.2],
+        [0.52, 0.74, 0.12],
+        [0.9, 1.03, 0.33],
+      ]
+    : [
+        [-0.06, 0.24, 0.42],
+        [0.17, 0.45, 0.27],
+        [0.4, 0.68, 0.15],
+        [0.86, 1.06, 0.24],
+      ]) {
+    const gw = W * (b - a);
+    const gh = M * tall;
+    const secs = between(r, 3.6, 5);
     h += el(
       'bx-blades',
       {
-        left: `${fx(gi * W * 0.22 - W * 0.06)}px`,
+        left: `${fx(W * a)}px`,
         width: `${fx(gw)}px`,
         height: `${fx(gh)}px`,
-        '--d': `${fx(between(r, 3.6, 5))}s`,
-        '--delay': `${fx(-gi * 0.7)}s`,
+        '--d': `${fx(secs)}s`,
+        '--delay': `${fx(-r() * secs)}s`,
       },
-      `<svg width="100%" height="100%" style="overflow:visible">${lavenderStalks(r, gw, gh, 14)}</svg>`
+      `<svg width="100%" height="100%" style="overflow:visible">${lavenderStalks(r, gw, gh, Math.round((gw / M) * 30), M * 0.0125)}</svg>`
     );
   }
   // bees wandering about
@@ -3183,59 +3362,83 @@ function lavender(r) {
     h += el(
       'bg-shape bg-float',
       {
-        left: `${fx(between(r, 8, 82))}%`,
-        top: `${fx(between(r, 48, 80))}%`,
+        left: `${fx([16, 58, 34][i] + between(r, -5, 5))}%`,
+        top: `${fx([72, 60, 84][i] + between(r, -4, 4))}%`,
         width: '6vmin',
         height: '4.5vmin',
-        '--dx': `${fx(between(r, -26, 26))}vmin`,
+        '--dx': `${fx(between(r, 12, 26) * (i % 2 ? 1 : -1))}vmin`,
         '--dy': `${fx(between(r, -16, 6))}vmin`,
         ...{ '--d': `${fx(between(r, 6, 10))}s`, '--delay': `${fx(-r() * 10)}s` },
       },
       `<div class="bm-bee" style="transform:scaleX(${i % 2 ? -1 : 1})">${BEE}</div>`
     );
   }
+  layout.lavender = { hz };
   return h;
 }
 
-/** Win: bees spiral up out of the field and lavender buds blow across. */
+// Half of a heart, from its point to the dip at the top, as dots in parts of its box: the trail of the bee that flies it.
+// (Its flight is bm-heart in the css.)
+const HEART = [
+  [0.477, 0.933],
+  [0.418, 0.845],
+  [0.347, 0.768],
+  [0.272, 0.695],
+  [0.196, 0.623],
+  [0.124, 0.547],
+  [0.06, 0.462],
+  [0.014, 0.365],
+  [0.001, 0.256],
+  [0.028, 0.151],
+  [0.091, 0.066],
+  [0.178, 0.013],
+  [0.277, 0.001],
+  [0.372, 0.033],
+  [0.447, 0.105],
+  [0.493, 0.202],
+];
+
+/** Win: light runs down the rows, buds blow across, bees spiral up out of the field, and two of them draw a heart in the air. */
 function lavenderWin(r, W, H) {
   const M = Math.min(W, H);
-  let h = '';
-  for (let i = 0; i < 44; i++) {
-    const s = between(r, 1.8, 3.6);
-    const t0 = r() * 360;
+  const { hz } = layout.lavender;
+  // the light, from the horizon down
+  let h = el('bm-sweep', {
+    top: `${fx(hz)}px`,
+    height: `${fx((H - hz) * 0.4)}px`,
+    '--dy': `${fx((H - hz) * 1.15)}px`,
+  });
+  // buds on the wind, a few to a piece
+  for (let i = 0; i < 9; i++) {
+    const w = M * 0.44;
+    let lot = '';
+    for (let k = 0; k < 6; k++)
+      lot += `<g transform="translate(${fx(w * (0.1 + ((k * 0.618 + r() * 0.1) % 1) * 0.8))} ${fx(w * between(r, 0.1, 0.9))}) rotate(${fx(r() * 360)}) scale(${fx((M / 400) * between(r, 0.5, 0.95))})">${BUD_SHAPE}</g>`;
     h += el(
-      'bx-gust',
+      'bm-blown',
       {
-        top: `${fx(between(r, 0, 95))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--dy': `${fx(between(r, -30, 10))}vh`,
-        '--t': `${fx(r() * 1.9)}s`,
-        '--d': `${fx(between(r, 1.4, 2.4))}s`,
+        left: `${fx(-w)}px`,
+        top: `${fx(H * (-0.02 + ((i * 0.618) % 1) * 0.86))}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(w)}px`,
+        '--far': `${fx(W + w)}px`,
+        '--dy': `${fx(H * between(r, -0.2, 0.06))}px`,
+        '--spin': deg(between(r, 60, 150) * (i % 2 ? 1 : -1)),
+        '--t': `${fx(i * 0.2)}s`,
+        '--d': `${fx(between(r, 1.6, 2.3))}s`,
       },
-      el(
-        'bx-tumble',
-        {
-          '--sx': '1.5vmin',
-          '--r0': deg(t0),
-          '--r1': deg(t0 + 320),
-          '--sd': `${fx(between(r, 0.35, 0.7))}s`,
-          '--sdelay': '0s',
-        },
-        BUD
-      )
+      `<svg viewBox="0 0 ${fx(w)} ${fx(w)}">${lot}</svg>`
     );
   }
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 5; i++) {
     const s = M * between(r, 0.06, 0.08);
     h += el(
       'bm-swirl',
       {
-        left: `${fx(W * between(r, 0.1, 0.9))}px`,
+        left: `${fx(W * (0.12 + ((i * 0.618) % 1) * 0.78))}px`,
         top: `${fx(H * between(r, 0.6, 0.95))}px`,
         '--dx': `${fx(between(r, -20, 20))}vw`,
-        '--t': `${fx(r() * 1.2)}s`,
+        '--t': `${fx(0.2 + r() * 1.2)}s`,
         '--d': `${fx(between(r, 2.2, 3))}s`,
       },
       el(
@@ -3245,6 +3448,44 @@ function lavenderWin(r, W, H) {
       )
     );
   }
+  // the heart: its dots come up behind the two bees, which go round it from the point to the top, one each way
+  const w = Math.min(M * 0.62, hz * 0.8);
+  const tall = w * 0.904;
+  const [x, y] = [W / 2 - w / 2, hz * 0.56 - tall / 2];
+  const FROM = 0.5; // when they set off, and how long they take (s)
+  const SECS = 1.9;
+  for (let k = 0; k < 8; k++) {
+    let d = '';
+    for (const [hx, hy] of HEART.slice(k * 2, k * 2 + 2))
+      for (const px of [hx, 1 - hx]) d += oval(px * w, hy * tall, M * 0.0085, M * 0.0085);
+    h += sprite(
+      'bm-dots',
+      x,
+      y,
+      w,
+      tall,
+      `0 0 ${fx(w)} ${fx(tall)}`,
+      `<path d="${d}" style="fill:#fff;stroke:${LAV.mid};stroke-width:${fx(M * 0.004)}"/>`,
+      { '--t': `${fx(FROM + ((k + 1) / 8) * SECS)}s` }
+    );
+  }
+  const s = M * 0.095;
+  for (const way of [1, -1])
+    h += el(
+      'bg-shape',
+      {
+        left: `${fx(x)}px`,
+        top: `${fx(y)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(tall)}px`,
+        transform: `scaleX(${way})`,
+      },
+      el(
+        'bm-lover',
+        { '--d': `${SECS}s`, '--t': `${FROM}s` },
+        `<div class="bm-bee" style="width:${fx(s)}px;height:${fx(s * 0.75)}px;left:${fx(-s / 2)}px;top:${fx(-s * 0.375)}px">${BEE}</div>`
+      )
+    );
   return h;
 }
 
@@ -3260,7 +3501,7 @@ export const MORE_DESIGNS = {
 };
 
 export const MORE_WINS = {
-  // bees spiral up and lavender buds blow across (the lavender sways faster)
+  // light runs down the rows, buds blow across, and bees draw a heart (the lavender sways faster)
   lavender: { speed: 3, draw: lavenderWin },
   // the glass mists over, and a finger draws a sun in it that lights up (the drops run faster)
   'rainy-window': { speed: 2.5, draw: rainyWindowWin, into: '.bm-pane' },

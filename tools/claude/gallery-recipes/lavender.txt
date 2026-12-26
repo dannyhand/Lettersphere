@@ -1,8 +1,8 @@
 @@about
-Provence in summer: clouds, hills with a farmhouse between two cypresses, rows of lavender running to the horizon, tall stalks swaying in front, and bees. It's all SVG, moved by CSS.
+Provence on a summer evening: clouds, a village on its hill, a farmhouse among cypresses and olives, rows of lavender running to the horizon, tall stalks swaying close by, bees, and a bicycle with a basketful of it. It's all SVG, moved by CSS.
 @@one bee
 @@call bee(160)
-@@win Bees spiral up out of the field, and lavender buds blow across on a gust.
+@@win Light runs down the rows, buds blow across, bees spiral up out of the field, and two of them draw a heart in the air.
 @@things
 /** A few stalks of lavender growing from one root, `size` px tall, swaying. Another `seed` colours their buds another way. */
 export function lavenderPlant(size, seed = 5) {
@@ -20,7 +20,7 @@ export function lavenderPlant(size, seed = 5) {
     [-0.07, 0.68],
     [0.1, 0.66],
   ])
-    stalks += lavenderStalk(r, size * (0.5 + lean * 0.14), size * 0.99, size * tall, size * lean, size * 0.0175);
+    stalks += lavenderStalk(r, size * (0.5 + lean * 0.14), size * 0.99, size * tall, size * lean, size * 0.026);
   return box(
     size,
     size,
@@ -49,7 +49,7 @@ export function tallLavender(w, h) {
         '--d': `${fx(between(r, 3.6, 5))}s`,
         '--delay': `${fx(-i * 0.7)}s`,
       },
-      `<svg width="100%" height="100%" style="overflow:visible">${lavenderStalks(r, wide * 1.4, tall, 7, tall * 0.0155)}</svg>`
+      `<svg width="100%" height="100%" style="overflow:visible">${lavenderStalks(r, wide * 1.4, tall, 7, tall * 0.03)}</svg>`
     );
   return box(w, h, stalks, 'lavender-cut');
 }
@@ -75,7 +75,7 @@ export const farm = (size) => {
     size,
     size,
     screen(
-      `<ellipse cx="${fx(size / 2)}" cy="${fx(y)}" rx="${fx(size * 0.49)}" ry="${fx(size * 0.035)}" style="fill:#aab49a"/>` +
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(y)}" rx="${fx(size * 0.49)}" ry="${fx(size * 0.035)}" style="fill:#a3b28c"/>` +
         cypress(x - w * 0.22, y, w * 0.97) +
         cypress(x + w * 1.16, y, w * 0.8) +
         farmhouse(x, y, w)
@@ -86,42 +86,62 @@ export const farm = (size) => {
 /** A cypress, `size` px tall. */
 export const cypressTree = (size) => box(size, size, screen(cypress(size / 2, size * 0.98, size * 0.96)));
 
+/** An olive tree, `size` px across. */
+export const oliveTree = (size) =>
+  box(size, size, `<svg viewBox="-23 -40 46 46"><ellipse cy="0" rx="16" ry="2.200" style="fill:#a3b28c"/>${OLIVE}</svg>`);
+
+/** A bicycle with its basket full of lavender, `size` px across. */
+export const bicycle = (size) => box(size, size, `<svg viewBox="-68 -106 138 138">${BICYCLE}</svg>`);
+
+/** A village on its hill, `size` px across. */
+export const village = (size, seed = 2) => box(size, size, screen(hillVillage(seeded(seed), size / 2, size * 0.74, size * 0.98)));
+
 /** The field running to the horizon, with hills behind it, filling a box of `w` x `h` px. */
 export function field(w, h) {
   const r = seeded(50);
-  const hz = h * 0.34;
-  const M = Math.min(w, h * 1.6);
+  const hz = h * 0.32;
+  const M = Math.min(w, h * 1.7);
+  return box(
+    w,
+    h,
+    screen(ridgeLine(w, h, hz, M * 0.07, M * 0.035, 1.1, '#cdc6ea') + ridgeLine(w, h, hz, M * 0.025, M * 0.018, 2.6, '#a3b28c') + lavenderField(r, w, h, hz, M, w * 0.46)),
+    'lavender-cut'
+  );
+}
+
+/** Hills with the village, the farmhouse, cypresses and olives, filling a box of `w` x `h` px. */
+export function countryside(w, h) {
+  const r = seeded(11);
+  const M = Math.min(w, h * 1.8);
+  const y = h * 0.8;
+  const wide = w > h * 1.3;
+  const s = M * (wide ? 0.24 : 0.3);
+  const x = w * (wide ? 0.66 : 0.56);
   return box(
     w,
     h,
     screen(
-      `<path d="${hills(r, w, hz - M * 0.06, M * 0.035, h)}" style="fill:#b7b2d9"/>` +
-        `<path d="${hills(r, w, hz - M * 0.015, M * 0.02, h)}" style="fill:#aab49a"/>` +
-        treeLine(r, w, hz, M) +
-        lavenderField(r, w, h, hz, M, w * 0.46)
+      ridgeLine(w, h, y, M * 0.2, M * 0.08, 0.4, '#cdc6ea') +
+        ridgeLine(w, h, y, M * 0.11, M * 0.05, 2.2, '#b9b3df') +
+        hillVillage(r, w * (wide ? 0.27 : 0.3), y + M * 0.004, M * (wide ? 0.62 : 0.6)) +
+        ridgeLine(w, h, y, M * 0.01, M * 0.01, 1.4, '#a3b28c') +
+        put(OLIVE, x - s * 0.85, y + s * 0.05, (s * 0.4) / 40) +
+        put(OLIVE, x + s * 1.65, y + s * 0.03, (s * 0.36) / 40) +
+        cypress(x - s * 0.36, y, s) +
+        cypress(x + s * 1.18, y, s * 0.85) +
+        farmhouse(x, y, s)
     ),
     'lavender-cut'
   );
 }
 
-/** Hills with a line of trees at their foot, filling a box of `w` x `h` px. Another `seed` makes other ones. */
-export function hillsAndTrees(w, h, seed = 11) {
-  const r = seeded(seed);
-  const up = Math.min(w, h * 1.3); // (what their heights are parts of)
-  const y = h * 0.76;
-  return box(
-    w,
-    h,
-    screen(
-      `<path d="${hills(r, w, y - up * 0.3, up * 0.08, h)}" style="fill:#cbc5e4"/>` +
-        `<path d="${hills(r, w, y - up * 0.18, up * 0.07, h)}" style="fill:#b7b2d9"/>` +
-        `<path d="${hills(r, w, y - up * 0.05, up * 0.025, h)}" style="fill:#aab49a"/>` +
-        treeLine(r, w, y, up * 3) +
-        `<rect y="${fx(y)}" width="${fx(w)}" height="${fx(h - y)}" style="fill:#bcc6a8"/>`
-    ),
-    'lavender-cut'
+/** A swallow, `size` px across, gliding. */
+export const swallow = (size) =>
+  box(
+    size,
+    size,
+    el('lavender-hover', { left: `${fx(size * 0.04)}px`, top: `${fx(size * 0.24)}px`, width: `${fx(size * 0.92)}px`, height: `${fx(size * 0.506)}px`, '--slow': '4.4s' }, SWALLOW)
   );
-}
 
 /** A cloud, `size` px across, drifting to and fro. */
 export const cloud = (size) =>
@@ -137,7 +157,7 @@ export const cloud = (size) =>
 
 /** One lavender bud, `size` px tall. */
 export const bud = (size) =>
-  box(size, size, `<div class="lavender-one" style="width:${fx(size)}px;height:${fx(size)}px">${BUD}</div>`);
+  box(size, size, `<div class="lavender-one" style="width:${fx(size)}px;height:${fx(size)}px"><svg viewBox="-10 -10 20 20">${BUD_SHAPE}</svg></div>`);
 
 /** Buds blowing past, across a box of `w` x `h` px. */
 export function budsOnTheWind(w, h) {
@@ -160,10 +180,17 @@ export function budsOnTheWind(w, h) {
         '--d': `${fx(d)}s`,
         '--delay': `${fx(-((i * 0.618) % 1) * d)}s`,
       },
-      BUD
+      `<svg viewBox="-10 -10 20 20">${BUD_SHAPE}</svg>`
     );
   }
   return box(w, h, out, 'lavender-cut');
+}
+@@helpers
+/** A line of hills across a box w x h px, about `up` px over the horizon hz, its waves `amp` px high, in the colour c. Another `p` is another line. */
+function ridgeLine(w, h, hz, up, amp, p, c) {
+  const pts = [];
+  for (let i = 0; i <= 12; i++) pts.push([(w * i) / 12, hz - up - amp * (0.6 * Math.sin(i * 0.62 + p) + 0.4 * Math.sin(i * 1.4 + p * 2))]);
+  return land(pts, w, h, c);
 }
 @@css
 /* the sprig, leaning to and fro from its foot */
@@ -183,7 +210,11 @@ export function budsOnTheWind(w, h) {
 /* the bee, hovering */
 .lavender-hover {
   will-change: transform;
-  animation: lavender-hover 2.4s ease-in-out infinite alternate;
+  animation: lavender-hover var(--slow, 2.4s) ease-in-out infinite alternate;
+}
+.lavender-hover > svg {
+  width: 100%;
+  height: 100%;
 }
 @keyframes lavender-hover {
   from {
@@ -232,12 +263,16 @@ export function budsOnTheWind(w, h) {
 @@paper linear-gradient(#cfdaf3, #e9e4f5 55%, #fbece0)
 @@items
 { id: 'plant', name: { en: 'Lavender', es: 'Lavanda' }, draw: (s) => lavenderPlant(s) },
-{ id: 'bee', name: { en: 'Bee', es: 'Abeja' }, draw: (s) => bee(s) },
+{ id: 'bicycle', name: { en: 'Bicycle', es: 'Bicicleta' }, draw: (s) => bicycle(s) },
 { id: 'field', name: { en: 'Lavender field', es: 'Campo de lavanda' }, fills: true, wide: true, draw: (w, h) => field(w, h) },
+{ id: 'bee', name: { en: 'Bee', es: 'Abeja' }, draw: (s) => bee(s) },
+{ id: 'village', name: { en: 'Hilltop village', es: 'Pueblo en la colina' }, draw: (s) => village(s) },
 { id: 'farm', name: { en: 'Farmhouse', es: 'Casa de campo' }, draw: (s) => farm(s) },
 { id: 'cypress', name: { en: 'Cypress', es: 'Ciprés' }, draw: (s) => cypressTree(s) },
+{ id: 'countryside', name: { en: 'Hills of Provence', es: 'Colinas de Provenza' }, fills: true, wide: true, draw: (w, h) => countryside(w, h) },
+{ id: 'olive', name: { en: 'Olive tree', es: 'Olivo' }, draw: (s) => oliveTree(s) },
 { id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
-{ id: 'bud', name: { en: 'Bud', es: 'Capullo' }, draw: (s) => bud(s) },
 { id: 'tall-lavender', name: { en: 'Tall lavender', es: 'Lavanda alta' }, fills: true, wide: true, draw: (w, h) => tallLavender(w, h) },
-{ id: 'hills', name: { en: 'Hills and trees', es: 'Colinas y árboles' }, fills: true, draw: (w, h) => hillsAndTrees(w, h) },
+{ id: 'swallow', name: { en: 'Swallow', es: 'Golondrina' }, draw: (s) => swallow(s) },
+{ id: 'bud', name: { en: 'Bud', es: 'Capullo' }, draw: (s) => bud(s) },
 { id: 'buds', name: { en: 'Buds on the wind', es: 'Capullos al viento' }, fills: true, draw: (w, h) => budsOnTheWind(w, h) },
