@@ -60,6 +60,7 @@ const READY = [
   'clockwork',
   'volcano',
   'tavern',
+  'theater',
 ];
 
 const main = document.getElementById('gallery');

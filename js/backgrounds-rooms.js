@@ -26,6 +26,7 @@ import {
   rad,
   ring,
   screen,
+  seeded,
   sprite,
   strip,
   timing,
@@ -2090,7 +2091,8 @@ function theaterPlan() {
 }
 
 /** The velvet over the stage: both halves of the curtain ([left, right]), and the swags along the top of the opening. */
-function theaterVelvet(r, { x0, x1, cx, ow, top, drop, hem, M }) {
+function theaterVelvet({ x0, x1, cx, ow, top, drop, hem, M }) {
+  const r = seeded(17); // (numbers of its own, so the win draws the very same curtain)
   const n = Math.max(6, Math.round(ow / 2 / (M * 0.052)));
   const half = [x0, cx].map((x) => [x, top, ow / 2, hem - top]);
   const count = Math.max(3, Math.round(ow / (M * 0.24)));
@@ -2140,6 +2142,14 @@ function theaterFrame({ x0, x1, top, frame, stage, cx, M }) {
     put(MASKS, cx, top - frame * 0.5, (M * 0.29) / 150)
   );
 }
+
+// A player's stand, a little lamp lighting its music: 27 wide, the foot of the music at (0, 0).
+const STAND =
+  area('M-13-14L-11-1H11L13-14Z', '#e9cf9a') +
+  line('M-9-10.5H9M-8.5-7H8.5M-8-3.5H8M0-13.5V-1', '#8a6a48', 0.9) +
+  line('M0 0V16', '#0d0406', 2) +
+  line('M-13.5-14.5H13.5', '#0d0406', 1.6) +
+  oval(0, -16, 2, '#ffe7a8');
 
 /** The house round the stage: its walls and ceiling, the boxes, the stage's edge and footlights, the pit and the front row. */
 function theaterHouse(r, p) {
@@ -2237,20 +2247,7 @@ function theaterHouse(r, p) {
   for (const t of [-0.86, -0.62, -0.38, 0.38, 0.62, 0.86])
     stands.push([cx + reach * t, py + (seats - py) * (Math.abs(t) > 0.7 ? 0.55 : 0.8)]);
   const mk = (M * 0.085) / 30;
-  pit += stands
-    .map(([x, y]) =>
-      put(
-        area('M-13-14L-11-1H11L13-14Z', '#e9cf9a') +
-          line('M-9-10.5H9M-8.5-7H8.5M-8-3.5H8M0-13.5V-1', '#8a6a48', 0.9) +
-          line('M0 0V16', '#0d0406', 2) +
-          line('M-13.5-14.5H13.5', '#0d0406', 1.6) +
-          oval(0, -16, 2, '#ffe7a8'),
-        x,
-        y,
-        mk
-      )
-    )
-    .join('');
+  pit += stands.map(([x, y]) => put(STAND, x, y, mk)).join('');
   // the front row of the stalls
   const seat = M * (wide ? 0.13 : 0.142);
   const rows = Math.ceil(W / seat / 2 + 0.5);
@@ -2313,7 +2310,7 @@ function theater(r) {
   const p = theaterPlan();
   const { W, H, M, wide, cx, ow, x0, x1, frame, stage, top, hem, seats } = p;
   const house = theaterHouse(r, p);
-  const { halves, swags } = theaterVelvet(r, p);
+  const { halves, swags } = theaterVelvet(p);
   const gold = theaterFrame(p);
   // one big chandelier over the arch, or (where that would hide the masks) a
   // smaller one to each side of them: [x of each], px a unit
@@ -2337,7 +2334,7 @@ function theater(r) {
     Array.from({ length: sn }, (_, i) =>
       oval(x0 + ((i + 0.5) / sn) * ow, stage - M * 0.022, M * 0.05, 'url(#br-lampglow)', M * 0.05, 0.85)
     ).join('');
-  layout.theater = { ...p, halves, swags, lustres, lk, lamps: house.lamps };
+  layout.theater = { ...p, lustres, lk, lamps: house.lamps };
   let h =
     defs(PAINT) +
     screen(
@@ -2525,7 +2522,8 @@ const petal = (r) =>
 function theaterWin(r, W, H) {
   const p = layout.theater;
   if (!p) return '';
-  const { M, wide, cx, ow, x0, top, hem, stage, halves, swags, lustres, lk, frame, lamps } = p;
+  const { M, wide, cx, ow, x0, top, hem, stage, lustres, lk, frame, lamps } = p;
+  const { halves, swags } = theaterVelvet(p);
   const [w, h] = [ow, hem - top];
   // ---------- the set, behind the curtain ----------
   /** One of the set's pieces: at (x, y) in the opening, w x h px, drawn in screen pixels. */
@@ -2625,7 +2623,13 @@ function theaterWin(r, W, H) {
   set += sprite('br-still', 0, 0, w, deep, `${fx(x0)} ${fx(top)} ${fx(w)} ${fx(deep)}`, swags);
   let out = el(
     'br-set',
-    { left: `${fx(x0)}px`, top: `${fx(top)}px`, width: `${fx(w)}px`, height: `${fx(h)}px` },
+    {
+      left: `${fx(x0)}px`,
+      top: `${fx(top)}px`,
+      width: `${fx(w)}px`,
+      height: `${fx(h)}px`,
+      'border-radius': `${fx(frame * 1.05)}px ${fx(frame * 1.05)}px 0 0`, // (as the gold round it is)
+    },
     set
   );
   const [a, b] = [M * 0.15, M * 0.09];
