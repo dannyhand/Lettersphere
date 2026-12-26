@@ -554,9 +554,13 @@
 :root[data-theme='coral'],
 :root[data-theme='lilac'],
 :root[data-theme='lagoon'],
-:root[data-theme='forest'],
 :root[data-theme='ember'] {
   --veil: 66%; /* scenes, not patterns: let a bit more of them through */
+}
+:root[data-theme='forest'] {
+  /* darker than the forest, whose pale mist is much the colour of the empty squares */
+  --veil: 74%;
+  --veil-color: #060e0a;
 }
 :root[data-theme='aurora'],
 :root[data-theme='cosmos'] {

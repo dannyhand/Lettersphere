@@ -1,0 +1,361 @@
+/*! Forest, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for forest.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.forest {
+  position: relative;
+}
+.forest-scene,
+.forest-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.forest-scene {
+  background: #0e1914;
+}
+.forest > * {
+  position: absolute;
+}
+.forest svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.forest-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in forest.js) */
+.forest-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.forest-firefly {
+  animation: forest-firefly var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes forest-firefly {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0.15;
+  }
+}
+
+.forest-glow {
+  inset: 0;
+}
+
+/* pictures that are the inside of a piece that moves */
+.forest-sway > svg,
+.forest-eyes > svg,
+.forest-eyes-once > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.forest-sway {
+  will-change: transform;
+  animation: forest-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes forest-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+.forest-mist {
+  left: -20%;
+  right: -20%;
+  will-change: transform;
+  animation: forest-mist var(--d) ease-in-out infinite alternate;
+}
+@keyframes forest-mist {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+/* shafts of light through the trees, coming and going */
+.forest-shafts {
+  animation: forest-shafts 9s ease-in-out infinite alternate;
+}
+@keyframes forest-shafts {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* the stag's head: looking about */
+.forest-graze {
+  transform-origin: 39% 55%;
+  will-change: transform;
+  animation: forest-graze 11s ease-in-out infinite;
+}
+@keyframes forest-graze {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  30%,
+  52% {
+    transform: rotate(-9deg);
+  }
+  60%,
+  80% {
+    transform: rotate(4deg);
+  }
+}
+
+/* an owl's eyes: open, with a blink now and then */
+.forest-owl {
+  animation: forest-owl 7s linear infinite;
+}
+@keyframes forest-owl {
+  0%,
+  40%,
+  44%,
+  86%,
+  90%,
+  94%,
+  100% {
+    transform: none;
+  }
+  42%,
+  88%,
+  92% {
+    transform: scaleY(0.06);
+  }
+}
+
+/* a firefly: a bright point in a soft glow (it moves as css/backgrounds.css .forest-firefly) */
+.forest-fly {
+  background: radial-gradient(
+    closest-side,
+    #fffde0 14%,
+    rgba(230, 255, 122, 0.62) 26%,
+    rgba(230, 255, 122, 0.16) 55%,
+    transparent
+  );
+  will-change: transform, opacity;
+}
+
+/* eyes: shut for a long time, then open for a few seconds, with two blinks */
+.forest-eyes {
+  opacity: 0.8;
+  will-change: transform, opacity;
+  animation: forest-eyes var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes forest-eyes {
+  0%,
+  66% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+  67.5% {
+    transform: scaleY(1);
+    opacity: 0.9;
+  }
+  75% {
+    transform: scaleY(1);
+  }
+  75.8% {
+    transform: scaleY(0.05);
+  }
+  76.6%,
+  84% {
+    transform: scaleY(1);
+  }
+  84.8% {
+    transform: scaleY(0.05);
+  }
+  85.6% {
+    transform: scaleY(1);
+  }
+  92% {
+    transform: scaleY(1);
+    opacity: 0.9;
+  }
+  93.5%,
+  100% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+}
+
+.forest-shaft {
+  top: -10%;
+  height: 62cqh;
+  transform-origin: 50% 0;
+  background: linear-gradient(90deg, transparent, rgba(120, 220, 230, 0.2) 40% 60%, transparent);
+  -webkit-mask-image: linear-gradient(#000, transparent 92%);
+  mask-image: linear-gradient(#000, transparent 92%);
+  will-change: transform;
+  animation: forest-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.forest-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: forest-win 4s ease-in-out both;
+}
+@keyframes forest-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.forest-win > * {
+  position: absolute;
+}
+
+/* wins: a cluster rushing upward (bubbles, fireflies, sparks) */
+.forest-gush {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: forest-gush var(--d) cubic-bezier(0.25, 0.6, 0.5, 1) var(--t) both;
+}
+@keyframes forest-gush {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.5));
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* the win: the sun flares, and fish leap in an arc */
+.forest-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 236, 196, 0.85),
+    rgba(255, 190, 140, 0.4) 40%,
+    transparent
+  );
+  animation: forest-flare 3.8s ease-in-out both;
+}
+@keyframes forest-flare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* the win: the light through the trees grows */
+.forest-flare.forest-greenflare {
+  background: radial-gradient(
+    closest-side,
+    rgba(222, 255, 238, 0.7),
+    rgba(140, 224, 184, 0.35) 40%,
+    transparent
+  );
+}
+
+.forest-eyes-once {
+  opacity: 0;
+  animation: forest-eyes-once var(--d) linear var(--t) both;
+}
+@keyframes forest-eyes-once {
+  0% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+  6%,
+  40% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  44% {
+    transform: scaleY(0.05);
+  }
+  48%,
+  88% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a cone swinging from its twig */
+.forest-hang {
+  transform-origin: 50% 4%;
+  will-change: transform;
+  animation: forest-hang 2.8s ease-in-out infinite alternate;
+}
+@keyframes forest-hang {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .forest * {
+    animation: none !important;
+  }
+  .forest .forest-firefly {
+    opacity: 0.45;
+  }
+}
+.reduce-motion .forest * {
+  animation: none !important;
+}
+.reduce-motion .forest .forest-firefly {
+  opacity: 0.45;
+}

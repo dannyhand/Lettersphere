@@ -1,0 +1,153 @@
+@@about
+A pine forest at night, seen from between two big old trees: rows of pines with mist and shafts of pale light between them, a stag in a clearing, an owl on a branch, a pool, toadstools, fireflies, and now and then a pair of eyes in the dark. It's all SVG, moved by CSS.
+@@one stag
+@@call stag(200)
+@@win The whole forest wakes: the light grows, fireflies swarm up, and eyes open everywhere in the dark to watch.
+@@things
+/** A stag, `size` px across, looking about. colour: any CSS colour. */
+export const stag = (size, colour = '#0b1d16') =>
+  box(
+    size,
+    size,
+    sprite('', size * 0.08, size * 0.02, size * 0.86, size * 0.96, '0 -14 120 134', `<g style="fill:${colour}">${STAG_BODY}</g>`) +
+      sprite('forest-graze', size * 0.08, size * 0.02, size * 0.86, size * 0.96, '0 -14 120 134', `<g style="fill:${colour};stroke:${colour}">${STAG_HEAD}</g>`)
+  );
+
+/** An owl on a branch, `size` px across, blinking. */
+export const owl = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      `<path d="M${fx(size * 0.02)} ${fx(size * 0.86)}Q${fx(size * 0.5)} ${fx(size * 0.8)} ${fx(size * 0.98)} ${fx(size * 0.84)}V${fx(size * 0.89)}Q${fx(size * 0.5)} ${fx(size * 0.88)} ${fx(size * 0.02)} ${fx(size * 0.93)}Z" style="fill:#07110c"/>`
+    ) +
+      sprite('', size * 0.2, size * 0.05, size * 0.6, size * 0.8, '0 0 60 80', OWL) +
+      eyes(size / 2, size * 0.29, size * 0.33, 'forest-owl', {})
+  );
+
+/** A pine, `size` px tall, on its own. Another `seed` grows it another way. */
+export function pineTree(size, seed = 3, colour = '#143328') {
+  return box(size, size, screen(`<path d="${pine(seeded(seed), size / 2, size * 0.97, size * 0.93, 0.27)}" style="fill:${colour}"/>`));
+}
+
+/** A pine bough with cones reaching in from the left, filling a box of `w` x `h` px, rocking. */
+export function bough(w, h, seed = 4) {
+  const L = Math.min(w * 0.84, h * 1.45);
+  return box(
+    w,
+    h,
+    rocker(-L * 0.02, h * 0.3, [L * 0.12, L * 0.4, L * 1.15, L * 0.72], pineBough(seeded(seed), L, ['#0f2b20', '#3c8a70', '#0a1510']), { turn: 2, secs: 5 }),
+    'forest-cut'
+  );
+}
+
+/** A pine cone, `size` px tall, swinging. */
+export const pineCone = (size) =>
+  box(size, size, sprite('forest-hang', 0, 0, size, size, '-25 -4 50 50', PINE_CONE));
+
+/** Two toadstools, `size` px across. */
+export const toadstools = (size) =>
+  box(
+    size,
+    size,
+    sprite('', 0, 0, size, size, '-32 -46 64 64', `<g transform="translate(-7 9) rotate(-7)">${TOADSTOOL}</g><g transform="translate(18 12) rotate(9) scale(.62)">${TOADSTOOL}</g>`)
+  );
+
+/** A fern, `size` px across. */
+export const fernAt = (size, colour = '#3f8a5c') =>
+  box(size, size, screen(`<path d="${fern(seeded(3), size * 0.54)}" transform="translate(${fx(size / 2)} ${fx(size * 0.8)})" style="fill:${colour}"/>`));
+
+/** A stone with moss over it, `size` px across. */
+export const mossyStone = (size) => box(size, size, sprite('', 0, 0, size, size, '-58 -74 116 116', MOSSY_STONE));
+
+/** Fireflies, filling a box of `w` x `h` px. */
+export function fireflies(w, h, seed = 6) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let out = '';
+  for (let i = 0; i < Math.round((14 * w) / m); i++) {
+    const s = m * between(r, 0.06, 0.12);
+    out += el('forest-firefly forest-fly', {
+      left: `${fx(w * r() - s / 2)}px`,
+      top: `${fx(h * between(r, 0.12, 1) - s / 2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(m * between(r, -0.3, 0.3))}px`,
+      '--dy': `${fx(-m * between(r, 0.05, 0.3))}px`,
+      '--d': `${fx(between(r, 3, 6))}s`,
+      '--delay': `${fx(-r() * 6)}s`,
+    });
+  }
+  return box(w, h, out, 'forest-cut');
+}
+
+/** Pairs of eyes opening in the dark, filling a box of `w` x `h` px. */
+export function watchers(w, h, seed = 8) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const spots = [];
+  for (let tries = 0; spots.length < Math.round((8 * w) / m) && tries < 400; tries++) {
+    const [x, y] = [w * between(r, 0.12, 0.88), h * between(r, 0.1, 0.9)];
+    if (spots.every(([a, b]) => Math.hypot(a - x, (b - y) * 1.6) > m * 0.3)) spots.push([x, y]);
+  }
+  return box(
+    w,
+    h,
+    el('forest-full', { background: 'radial-gradient(circle, #12291f, #07110c)' }) +
+      spots
+        .map(([x, y], i) => eyes(x, y, m * between(r, 0.15, 0.27), 'forest-eyes', { '--d': '14s', '--delay': `${fx(-9.4 - i * 1.7)}s` }))
+        .join(''),
+    'forest-cut'
+  );
+}
+
+/** Rows of pines in the mist with light coming through them, filling a box of `w` x `h` px. Another `seed` plants them another way. */
+export function mistyPines(w, h, seed = 5) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let out = '';
+  for (const [y, s0, s1, gap, colour] of [
+    [0.74, 0.28, 0.42, 0.13, '#4b8f76'],
+    [0.84, 0.44, 0.66, 0.24, '#2a5f4b'],
+    [0.96, 0.66, 0.98, 0.42, '#143328'],
+  ]) {
+    let d = '';
+    for (let x = -m * gap * r(); x < w + m * gap; x += m * gap * between(r, 0.7, 1.35)) d += pine(r, x, h * y + m * 0.03, m * between(r, s0, s1), 0.19);
+    out += screen(`<path d="${d}" style="fill:${colour}"/>${land([[0, h * y], [w * 0.4, h * (y + 0.015)], [w, h * (y - 0.015)]], w, h, colour)}`);
+    out += el('forest-mist', {
+      top: `${fx(h * (y - 0.16))}px`,
+      height: `${fx(h * 0.3)}px`,
+      background: `radial-gradient(closest-side, rgba(182, 240, 212, .3), transparent) 12% 50% / 60% 100% no-repeat, radial-gradient(closest-side, rgba(182, 240, 212, .3), transparent) 92% 50% / 62% 100% no-repeat`,
+      '--d': `${fx(9 + y * 8)}s`,
+    });
+  }
+  return box(w, h, el('forest-full', { background: 'radial-gradient(ellipse at 55% 45%, #a9dcc0, #3f7c65 45%, #12291f)' }) + out, 'forest-cut');
+}
+@@css
+/* a cone swinging from its twig */
+.forest-hang {
+  transform-origin: 50% 4%;
+  will-change: transform;
+  animation: forest-hang 2.8s ease-in-out infinite alternate;
+}
+@keyframes forest-hang {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@@paper radial-gradient(circle, #5d9c82, #1b3f31)
+@@items
+{ id: 'stag', name: { en: 'Stag', es: 'Ciervo' }, draw: (s) => stag(s) },
+{ id: 'owl', name: { en: 'Owl', es: 'Búho' }, draw: (s) => owl(s) },
+{ id: 'pines', name: { en: 'Misty pines', es: 'Pinos en la niebla' }, fills: true, draw: (w, h) => mistyPines(w, h) },
+{ id: 'toadstools', name: { en: 'Toadstools', es: 'Setas' }, draw: (s) => toadstools(s) },
+{ id: 'pine', name: { en: 'Pine tree', es: 'Pino' }, draw: (s) => pineTree(s) },
+{ id: 'eyes', name: { en: 'Eyes in the dark', es: 'Ojos en la oscuridad' }, fills: true, draw: (w, h) => watchers(w, h) },
+{ id: 'fern', name: { en: 'Fern', es: 'Helecho' }, draw: (s) => fernAt(s, '#123226') },
+{ id: 'cone', name: { en: 'Pine cone', es: 'Piña' }, draw: (s) => pineCone(s) },
+{ id: 'bough', name: { en: 'Pine branch', es: 'Rama de pino' }, fills: true, draw: (w, h) => bough(w, h) },
+{ id: 'stone', name: { en: 'Mossy stone', es: 'Piedra con musgo' }, draw: (s) => mossyStone(s) },
+{ id: 'fireflies', name: { en: 'Fireflies', es: 'Luciérnagas' }, fills: true, draw: (w, h) => fireflies(w, h) },

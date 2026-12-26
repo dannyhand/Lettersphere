@@ -323,6 +323,68 @@
     transform: translateX(6%);
   }
 }
+/* shafts of light through the trees, coming and going */
+.bv-shafts {
+  animation: bv-shafts 9s ease-in-out infinite alternate;
+}
+@keyframes bv-shafts {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* the stag's head: looking about */
+.bv-graze {
+  transform-origin: 39% 55%;
+  will-change: transform;
+  animation: bv-graze 11s ease-in-out infinite;
+}
+@keyframes bv-graze {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  30%,
+  52% {
+    transform: rotate(-9deg);
+  }
+  60%,
+  80% {
+    transform: rotate(4deg);
+  }
+}
+/* the win: the light through the trees grows */
+.bv-flare.bv-greenflare {
+  background: radial-gradient(
+    closest-side,
+    rgba(222, 255, 238, 0.7),
+    rgba(140, 224, 184, 0.35) 40%,
+    transparent
+  );
+}
+/* an owl's eyes: open, with a blink now and then */
+.bv-owl {
+  animation: bv-owl 7s linear infinite;
+}
+@keyframes bv-owl {
+  0%,
+  40%,
+  44%,
+  86%,
+  90%,
+  94%,
+  100% {
+    transform: none;
+  }
+  42%,
+  88%,
+  92% {
+    transform: scaleY(0.06);
+  }
+}
 /* a firefly: a bright point in a soft glow (it moves as css/backgrounds.css .bg-firefly) */
 .bv-fly {
   background: radial-gradient(

@@ -65,6 +65,7 @@ const READY = [
   'midnight',
   'graphite',
   'plum',
+  'forest',
 ];
 
 const main = document.getElementById('gallery');

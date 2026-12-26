@@ -617,7 +617,7 @@ export const THEMES = [
     accent: '#3ecf8e',
     accentText: '#08170f',
     accent2: '#ffcf5c',
-    cellEmpty: '#20332a',
+    cellEmpty: '#2b463a',
   }),
   theme('ember', 'Ember', 'dark', {
     bg: '#1a1210',
