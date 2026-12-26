@@ -54,6 +54,7 @@ const READY = [
   'swamp',
   'plumage',
   'autumn',
+  'library',
 ];
 
 const main = document.getElementById('gallery');

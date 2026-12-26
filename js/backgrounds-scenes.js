@@ -1503,13 +1503,13 @@ function spine(x, base, w, h, color, style) {
   const deco = PALE.has(color) ? '#5b3f25' : GILT;
   const y = base - h;
   // a line across the spine, `t` of the way down it (0 its top, 1 its foot)
-  const band = (t) => `M${fx(x + w * 0.12)} ${fx(y + h * t)}h${fx(w * 0.76)}`;
+  const across = (t) => `M${fx(x + w * 0.12)} ${fx(y + h * t)}h${fx(w * 0.76)}`;
   const lines = [
-    band(0.09) + band(0.13) + band(0.87) + band(0.91),
-    band(0.07) + band(0.93),
-    band(0.18) + band(0.36) + band(0.54) + band(0.72) + band(0.9),
-    band(0.1) + band(0.9),
-    band(0.22) + band(0.25),
+    across(0.09) + across(0.13) + across(0.87) + across(0.91),
+    across(0.07) + across(0.93),
+    across(0.18) + across(0.36) + across(0.54) + across(0.72) + across(0.9),
+    across(0.1) + across(0.9),
+    across(0.22) + across(0.25),
   ][style];
   let g = `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}" rx="${fx(Math.min(1.6, w * 0.12))}" style="fill:${color}"/>`;
   if (style === 1) {
@@ -1539,15 +1539,64 @@ function pile(r, x, base, len, n, M) {
     const color = pick(r, SPINES);
     y -= t;
     // a line across the lying book's spine, `f` of the way along it
-    const band = (f) => `M${fx(x0 + l * f)} ${fx(y)}v${fx(t)}`;
+    const across = (f) => `M${fx(x0 + l * f)} ${fx(y)}v${fx(t)}`;
     g +=
       `<rect x="${fx(x0)}" y="${fx(y)}" width="${fx(l)}" height="${fx(t)}" rx="1.2" style="fill:${color}"/>` +
-      `<path d="${band(0.1) + band(0.14) + band(0.86) + band(0.9)}" style="stroke:${PALE.has(color) ? '#5b3f25' : GILT};stroke-opacity:.8;stroke-width:${fx(Math.max(0.6, t * 0.08))}"/>` +
+      `<path d="${across(0.1) + across(0.14) + across(0.86) + across(0.9)}" style="stroke:${PALE.has(color) ? '#5b3f25' : GILT};stroke-opacity:.8;stroke-width:${fx(Math.max(0.6, t * 0.08))}"/>` +
       `<rect x="${fx(x0)}" y="${fx(y)}" width="${fx(l)}" height="${fx(t * 0.22)}" style="fill:#fff;fill-opacity:.1"/>` +
       `<rect x="${fx(x0)}" y="${fx(y + t * 0.74)}" width="${fx(l)}" height="${fx(t * 0.26)}" style="fill:#000;fill-opacity:.22"/>`;
   }
   return [g, base - y];
 }
+
+// The world's lands for the globe, on a strip 200 x 100 units: each a list of
+// its corners, longitude and latitude in turn.
+const LANDS = [
+  // North America and Greenland
+  [
+    -166, 66, -140, 70, -115, 70, -95, 73, -82, 69, -78, 62, -64, 60, -55, 51, -66, 44, -75, 38, -81, 26, -84,
+    30, -97, 27, -97, 20, -88, 21, -79, 9, -88, 13, -105, 20, -114, 31, -123, 38, -125, 49, -135, 58, -152,
+    60, -165, 55,
+  ],
+  [-56, 82, -26, 83, -20, 72, -42, 60, -53, 67],
+  // South America
+  [
+    -78, 8, -62, 11, -50, 1, -35, -7, -40, -22, -56, -35, -66, -45, -69, -54, -75, -48, -71, -30, -71, -18,
+    -81, -5,
+  ],
+  // Africa and Madagascar
+  [
+    -17, 14, -16, 24, -7, 35, 10, 37, 20, 31, 32, 31, 38, 20, 44, 11, 51, 11, 41, -4, 40, -16, 33, -27, 26,
+    -34, 18, -34, 12, -17, 9, 1, 4, 6, -8, 5,
+  ],
+  [44, -24, 47, -25, 50, -15, 46, -16],
+  // Europe and Asia, with Britain, Japan and the islands to the south
+  [
+    -9, 37, -9, 43, -2, 44, -3, 48, 5, 53, 9, 57, 5, 61, 15, 69, 28, 71, 45, 67, 68, 72, 100, 77, 140, 73,
+    178, 69, 163, 60, 157, 52, 153, 59, 138, 54, 133, 43, 127, 36, 121, 38, 122, 30, 110, 20, 107, 10, 103, 2,
+    98, 12, 90, 22, 80, 15, 77, 8, 72, 20, 60, 25, 57, 20, 45, 13, 35, 30, 36, 36, 27, 37, 24, 38, 19, 41, 13,
+    45, 17, 39, 9, 44, 0, 39, -5, 36,
+  ],
+  [-5, 50, 1, 52, -3, 58, -6, 56],
+  [131, 32, 140, 36, 143, 43, 138, 38],
+  [96, 5, 105, -5, 114, -8, 106, -3],
+  [109, 1, 117, 6, 116, -4],
+  [131, -1, 143, -4, 150, -10, 139, -8],
+  // Australia and New Zealand
+  [
+    114, -23, 123, -17, 131, -12, 136, -15, 142, -11, 146, -19, 153, -27, 150, -37, 140, -38, 131, -32, 116,
+    -35,
+  ],
+  [167, -46, 174, -41, 177, -38, 172, -44],
+  // Antarctica
+  [-180, -76, -120, -73, -60, -66, 0, -70, 60, -67, 140, -67, 180, -76, 180, -90, -180, -90],
+];
+const WORLD = LANDS.map((land) => {
+  let d = '';
+  for (let i = 0; i < land.length; i += 2)
+    d += `${i ? 'L' : 'M'}${fx((land[i] + 180) / 1.8)} ${fx((90 - land[i + 1]) / 1.8)}`;
+  return `${d}Z`;
+}).join('');
 
 // Things kept on the shelves among the books. Each is drawn standing on
 // `base` around `cx`, sized to a shelf `s` high, and takes `w` shelf-heights
@@ -1595,21 +1644,6 @@ const ORNAMENTS = {
     draw(r, cx, base, s, live) {
       const gr = s * 0.27;
       const cy = base - s * 0.47;
-      let land = '';
-      for (let i = 0; i < 6; i++) {
-        const x = between(r, 14, 86);
-        const y = between(r, 22, 78);
-        for (let k = 0; k < 3; k++) {
-          const ex = x + between(r, -6, 6);
-          const ey = y + between(r, -7, 7);
-          const rx = between(r, 4, 9);
-          const ry = between(r, 4, 8);
-          // (twice, a strip's width apart, so the turning never shows a join)
-          for (const off of [0, 100]) {
-            land += `<ellipse cx="${fx(ex + off)}" cy="${fx(ey)}" rx="${fx(rx)}" ry="${fx(ry)}"/>`;
-          }
-        }
-      }
       live.push(
         el(
           'bn-globe',
@@ -1618,9 +1652,10 @@ const ORNAMENTS = {
             top: `${fx(cy - gr)}px`,
             width: `${fx(gr * 2)}px`,
             height: `${fx(gr * 2)}px`,
-            '--d': '28s',
+            '--d': '36s',
           },
-          `<svg viewBox="0 0 200 100" preserveAspectRatio="none"><rect width="200" height="100" style="fill:#2f7391"/><g style="fill:#9cbd72">${land}</g></svg>`
+          // (the world twice, end to end, so that the turning never shows a join)
+          `<svg viewBox="0 0 400 100"><rect width="400" height="100" style="fill:#2f7391"/><path d="M0 26.7H400M0 50H400M0 73.3H400" style="stroke:#fff;stroke-opacity:.16;stroke-width:.7"/><g style="fill:#9cbd72;stroke:#9cbd72;stroke-width:1.6;stroke-linejoin:round"><path d="${WORLD}"/><path d="${WORLD}" transform="translate(200 0)"/></g></svg>`
         )
       );
       return (
@@ -1743,12 +1778,14 @@ const ORNAMENTS = {
     draw(r, cx, base, s, live) {
       const er = s * 0.062; // an eye's radius
       const ey = base - s * 0.5;
+      // (rows of feathers down its breast: three, two, then three again)
       let feathers = '';
-      for (let row = 0; row < 3; row++) {
-        for (let k = -1; k <= 1; k++) {
-          const x = cx + (k + (row % 2) * 0.5 - 0.25) * s * 0.09;
-          const y = base - s * 0.3 + row * s * 0.07;
-          feathers += `M${fx(x - s * 0.04)} ${fx(y)}q${fx(s * 0.04)} ${fx(s * 0.05)} ${fx(s * 0.08)} 0`;
+      for (let row = 0; row < 4; row++) {
+        const n = row % 2 ? 2 : 3;
+        for (let k = 0; k < n; k++) {
+          const x = cx + (k - (n - 1) / 2) * s * 0.062;
+          const y = base - s * 0.335 + row * s * 0.062;
+          feathers += `M${fx(x - s * 0.027)} ${fx(y)}q${fx(s * 0.027)} ${fx(s * 0.045)} ${fx(s * 0.054)} 0`;
         }
       }
       for (const side of [-1, 1]) {
@@ -1763,12 +1800,17 @@ const ORNAMENTS = {
         );
       }
       return (
-        `<rect x="${fx(cx - s * 0.16)}" y="${fx(base - s * 0.04)}" width="${fx(s * 0.32)}" height="${fx(s * 0.04)}" style="fill:#3d2a1c"/>` +
-        // ear tufts, body, wings
-        `<path d="M${fx(cx - s * 0.16)} ${fx(base - s * 0.5)}L${fx(cx - s * 0.17)} ${fx(base - s * 0.68)}L${fx(cx - s * 0.05)} ${fx(base - s * 0.6)}ZM${fx(cx + s * 0.16)} ${fx(base - s * 0.5)}L${fx(cx + s * 0.17)} ${fx(base - s * 0.68)}L${fx(cx + s * 0.05)} ${fx(base - s * 0.6)}Z" style="fill:#7a5a2e"/>` +
-        `<path d="M${fx(cx)} ${fx(base - s * 0.63)}C${fx(cx + s * 0.22)} ${fx(base - s * 0.63)} ${fx(cx + s * 0.2)} ${fx(base - s * 0.2)} ${fx(cx + s * 0.13)} ${fx(base - s * 0.04)}H${fx(cx - s * 0.13)}C${fx(cx - s * 0.2)} ${fx(base - s * 0.2)} ${fx(cx - s * 0.22)} ${fx(base - s * 0.63)} ${fx(cx)} ${fx(base - s * 0.63)}Z" style="fill:#94703a"/>` +
-        `<path d="M${fx(cx - s * 0.165)} ${fx(base - s * 0.4)}C${fx(cx - s * 0.19)} ${fx(base - s * 0.25)} ${fx(cx - s * 0.16)} ${fx(base - s * 0.1)} ${fx(cx - s * 0.12)} ${fx(base - s * 0.05)}C${fx(cx - s * 0.1)} ${fx(base - s * 0.2)} ${fx(cx - s * 0.11)} ${fx(base - s * 0.3)} ${fx(cx - s * 0.165)} ${fx(base - s * 0.4)}ZM${fx(cx + s * 0.165)} ${fx(base - s * 0.4)}C${fx(cx + s * 0.19)} ${fx(base - s * 0.25)} ${fx(cx + s * 0.16)} ${fx(base - s * 0.1)} ${fx(cx + s * 0.12)} ${fx(base - s * 0.05)}C${fx(cx + s * 0.1)} ${fx(base - s * 0.2)} ${fx(cx + s * 0.11)} ${fx(base - s * 0.3)} ${fx(cx + s * 0.165)} ${fx(base - s * 0.4)}Z" style="fill:#6c4f28"/>` +
-        `<path d="${feathers}" style="fill:none;stroke:#5c4322;stroke-width:${fx(Math.max(0.7, s * 0.012))};stroke-linecap:round"/>` +
+        `<rect x="${fx(cx - s * 0.16)}" y="${fx(base - s * 0.04)}" width="${fx(s * 0.32)}" height="${fx(s * 0.04)}" rx="1" style="fill:#3d2a1c"/>` +
+        // ear tufts, body, its paler breast, wings and claws (in units of a hundredth of a shelf)
+        `<g transform="translate(${fx(cx)} ${fx(base)}) scale(${+(s / 100).toFixed(4)})">` +
+        '<path d="M-16 -50L-17 -68L-5 -60ZM16 -50L17 -68L5 -60Z" style="fill:#7a5a2e"/>' +
+        '<path d="M0 -63C22 -63 20 -20 13 -4H-13C-20 -20 -22 -63 0 -63Z" style="fill:#94703a"/>' +
+        '<path d="M0 -41C10 -41 12.4 -30 11 -19C10 -11 6 -6 0 -5C-6 -6 -10 -11 -11 -19C-12.4 -30 -10 -41 0 -41Z" style="fill:#b08a4c"/>' +
+        '<path d="M-16.8 -42C-19.6 -26 -17.4 -12 -12.4 -4.6C-9.4 -14 -9 -30 -16.8 -42ZM16.8 -42C19.6 -26 17.4 -12 12.4 -4.6C9.4 -14 9 -30 16.8 -42Z" style="fill:#6c4f28"/>' +
+        '<path d="M-14.6 -14L-11.4 -19M-15.8 -21L-12 -26.6M-16.2 -28.4L-12.8 -33.6M14.6 -14L11.4 -19M15.8 -21L12 -26.6M16.2 -28.4L12.8 -33.6" style="fill:none;stroke:#8f6d39;stroke-width:1;stroke-linecap:round"/>' +
+        '<path d="M-7.6 -4V-6.6M-5.4 -4V-7M-3.2 -4V-6.6M7.6 -4V-6.6M5.4 -4V-7M3.2 -4V-6.6" style="stroke:#d6aa4a;stroke-width:1.8;stroke-linecap:round"/>' +
+        '<path d="M-16.4 -59.6C-11 -58.6 -4 -55.6 0 -50.4C4 -55.6 11 -58.6 16.4 -59.6C12 -56 6 -52 1.6 -46.4H-1.6C-6 -52 -12 -56 -16.4 -59.6Z" style="fill:#7a5a2e"/></g>' +
+        `<path d="${feathers}" style="fill:none;stroke:#6c4f28;stroke-width:${fx(Math.max(0.7, s * 0.012))};stroke-linecap:round"/>` +
         // eyes and beak
         [-1, 1]
           .map(
@@ -1792,7 +1834,7 @@ const ORNAMENTS = {
       const ym = (y1 + y2) / 2;
       // one of the hourglass's two wooden ends: a bar across at height y
       const bar = (y) =>
-        `<rect x="${fx(cx - s * 0.14)}" y="${fx(y)}" width="${fx(s * 0.28)}" height="${fx(s * 0.045)}" rx="1.5" style="fill:#6a4530"/>`;
+        `<rect x="${fx(cx - s * 0.14)}" y="${fx(y)}" width="${fx(s * 0.28)}" height="${fx(s * 0.045)}" rx="1.5" style="fill:#6a4530"/><rect x="${fx(cx - s * 0.13)}" y="${fx(y + s * 0.005)}" width="${fx(s * 0.26)}" height="${fx(s * 0.011)}" rx="1" style="fill:#a1744f"/>`;
       return (
         `<path d="M${fx(cx - s * 0.12)} ${fx(y1)}V${fx(y2)}M${fx(cx + s * 0.12)} ${fx(y1)}V${fx(y2)}" style="stroke:#8a5e3c;stroke-width:${fx(Math.max(1, s * 0.02))}"/>` +
         // sand below (a heap), above (what's left) and falling
@@ -1857,9 +1899,10 @@ const SMALL_ORNAMENTS = ['hourglass', 'frame', 'inkwell'];
  * head room: books upright (singly, in matching sets, now and then one
  * leaning on its neighbours), piles lying flat, small things, gaps.
  * `special` is an ornament that must be there (at the `side` end); `plain`
- * keeps other ornaments off the shelf.
+ * keeps other ornaments off the shelf, and `behind` ([from, to]) out of the
+ * way of the ladder, which would hide them.
  */
-function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false) {
+function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false, behind = [0, 0]) {
   let g = '';
   let x = x0 + M * 0.005;
   let end = x1 - M * 0.005;
@@ -1907,7 +1950,7 @@ function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false)
     if (roll < 0.27 && !small) {
       const kind = pick(r, SMALL_ORNAMENTS);
       const w = ORNAMENTS[kind].w * clear;
-      if (left > w + gap) {
+      if (left > w + gap && (x > behind[1] || x + w < behind[0])) {
         g += ORNAMENTS[kind].draw(r, x + gap * 0.5 + w / 2, base, clear, live);
         x += w + gap;
         small = true;
@@ -1958,12 +2001,15 @@ function library(r) {
   const bt = M * 0.017; // a board's thickness
   const clear = ch - bt;
   const live = [];
+  const lx = uw + Math.floor(bays / 2) * (bw + uw) + bw * 0.34; // where the ladder stands
+  const wb = M * 0.13; // its width at the foot
   // the wall lamps: one on each outer upright, between the crossword and the wheel
   const sy = H * (W < H ? 0.59 : 0.45);
   const lamps = [
     [uw + M * 0.062, 1],
     [W - uw - M * 0.062, -1],
   ];
+  layout.lamps = lamps.map(([x]) => [x, sy]); // (they flare up in the win)
   const lampRow = Math.min(rows - 1, Math.max(0, Math.floor((sy - top) / ch)));
   // Where the bigger things go: [bay, how far down (0-1), what]. They stand
   // at the outer ends of the outer bays, where the game covers them least.
@@ -2011,7 +2057,10 @@ function library(r) {
       const what = special.get(`${b},${row}`);
       // (only books on a shelf that has a wall lamp in front of it)
       const lit = row === lampRow && (b === 0 || b === bays - 1);
-      art += shelfRun(r, x0, x0 + bw, base, clear, M, live, what, b === 0 ? 'start' : 'end', lit);
+      art += shelfRun(r, x0, x0 + bw, base, clear, M, live, what, b === 0 ? 'start' : 'end', lit, [
+        lx - wb * 0.6,
+        lx + wb * 0.6,
+      ]);
       shades += `<rect x="${fx(x0)}" y="${fx(base - clear)}" width="${fx(bw)}" height="${fx(clear * 0.42)}"/>`;
     }
   }
@@ -2065,9 +2114,6 @@ function library(r) {
     art += `<rect y="${fx(railY)}" width="${fx(W)}" height="${fx(rt)}" rx="${fx(rt / 2)}" style="fill:url(#bn-rail)"/>`;
     // the ladder: hooked over the rail, wheels on the floor, a soft shadow
     // on the books behind it
-    const bay = Math.floor(bays / 2);
-    const lx = uw + bay * (bw + uw) + bw * 0.34;
-    const wb = M * 0.13; // its width at the foot
     const wt = wb * 0.86; // and at the top
     const y0 = railY - M * 0.012;
     const y1 = H - foot * 0.12;
@@ -2156,28 +2202,66 @@ function library(r) {
   return h;
 }
 
-/** Win: the books give up their words: gilt letters drift up off the shelves (the clock races, the flames dance). */
-function libraryWin(r) {
+/** A loose page with writing on it, 40 x 52 units. */
+const PAGE =
+  '<svg viewBox="0 0 40 52"><path d="M2 4Q20 -1 38 3V48Q20 44 2 50Z" style="fill:#f7ecd0"/><path d="M27 1.4Q33 1.6 38 3V48Q33 47 27 46.8Z" style="fill:#d9c398;fill-opacity:.6"/><path d="M7 11.6Q20 8 32 10M7 18.6Q20 15 32 17M7 25.6Q20 22 32 24M7 32.6Q20 29 32 31M7 39.6Q15 37 22 37.4" style="fill:none;stroke:#8a6a4a;stroke-width:1.7;stroke-linecap:round"/></svg>';
+
+/**
+ * Win: the lamps flare up and the books give up their words: gilt letters drift
+ * up off the shelves, and a few loose pages with them (the clock races, the
+ * flames dance).
+ */
+function libraryWin(r, W, H) {
   const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const R = Math.min(W, H) * 0.85;
   let h = '';
-  for (let i = 0; i < 46; i++) {
+  for (const [x, y] of layout.lamps)
+    h += el('bn-flareup', {
+      left: `${fx(x - R)}px`,
+      top: `${fx(y - R)}px`,
+      width: `${fx(R * 2)}px`,
+      height: `${fx(R * 2)}px`,
+    });
+  /** What makes something rise off the shelves: how high, how it turns, and when. */
+  const rising = (dy) => {
     const t0 = between(r, -30, 30);
+    return {
+      left: `${fx(between(r, 2, 92))}%`,
+      top: `${fx(between(r, 22, 96))}%`,
+      '--dx': `${fx(between(r, -8, 8))}vmin`,
+      '--dy': `${fx(-between(r, ...dy))}vmin`,
+      '--r0': deg(t0),
+      '--r1': deg(t0 + between(r, -40, 40)),
+      '--d': `${fx(between(r, 1.8, 2.8))}s`,
+      '--t': `${fx(r() * 1.5)}s`,
+    };
+  };
+  for (let i = 0; i < 14; i++) {
+    const s = between(r, 8, 13);
     h += el(
       'bn-letter',
-      {
-        left: `${fx(between(r, 2, 92))}%`,
-        top: `${fx(between(r, 22, 96))}%`,
-        '--fs': `${fx(between(r, 4, 9))}vmin`,
-        '--dx': `${fx(between(r, -8, 8))}vmin`,
-        '--dy': `${fx(-between(r, 22, 52))}vmin`,
-        '--r0': deg(t0),
-        '--r1': deg(t0 + between(r, -40, 40)),
-        '--d': `${fx(between(r, 1.8, 2.8))}s`,
-        '--t': `${fx(r() * 1.5)}s`,
-      },
-      ABC[Math.floor(r() * 26)]
+      { ...rising([40, 80]), width: `${fx(s)}vmin`, height: `${fx(s * 1.3)}vmin` },
+      el(
+        'bx-tumble',
+        {
+          width: '100%',
+          height: '100%',
+          '--sx': '2.4vmin',
+          '--r0': '-16deg',
+          '--r1': '18deg',
+          '--sd': `${fx(between(r, 0.5, 0.9))}s`,
+          '--sdelay': `${fx(-r())}s`,
+        },
+        PAGE
+      )
     );
   }
+  for (let i = 0; i < 44; i++)
+    h += el(
+      'bn-letter',
+      { ...rising([22, 52]), '--fs': `${fx(between(r, 4, 9))}vmin` },
+      ABC[Math.floor(r() * 26)]
+    );
   return h;
 }
 

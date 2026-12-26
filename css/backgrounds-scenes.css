@@ -653,7 +653,7 @@
   overflow: hidden;
 }
 #bg .bn-globe > svg {
-  width: 200%;
+  width: 400%;
   animation: bn-slide var(--d) linear infinite;
 }
 .bn-globe::after {
@@ -684,7 +684,35 @@
     transform: scaleY(1);
   }
 }
-/* the win's letters, rising off the shelves */
+/* the win: the lamps flaring up, and letters rising off the shelves */
+.bn-flareup {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 240, 196, 0.85),
+    rgba(255, 206, 128, 0.42) 34%,
+    rgba(255, 176, 90, 0.16) 66%,
+    transparent
+  );
+  will-change: transform, opacity;
+  animation: bn-flareup 3.4s ease-out both;
+}
+@keyframes bn-flareup {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  22% {
+    transform: none;
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 .bn-letter {
   font:
     700 var(--fs) / 1 Georgia,
