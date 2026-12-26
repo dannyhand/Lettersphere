@@ -46,6 +46,7 @@ const READY = [
   'clay',
   'stone',
   'lilac',
+  'lagoon',
 ];
 
 const main = document.getElementById('gallery');
@@ -178,9 +179,15 @@ function watch(art) {
   slide();
 }
 
+/** An element's size in whole pixels, rounded up: a drawing a part of a pixel too small leaves a line along the edge. */
+function sizeOf(el) {
+  const { width, height } = el.getBoundingClientRect();
+  return [Math.ceil(width), Math.ceil(height)];
+}
+
 /** The whole background, as big as its place. */
 function drawScene(scene, art) {
-  scene.innerHTML = art.background(scene.clientWidth, scene.clientHeight);
+  scene.innerHTML = art.background(...sizeOf(scene));
 }
 
 /**
@@ -204,7 +211,7 @@ function setColumns({ items }) {
 /** A thing in its tile. */
 function drawTile(tile, art) {
   const item = art.items.find((it) => it.id === tile.parentElement.dataset.item);
-  const [w, h] = [tile.clientWidth, tile.clientHeight];
+  const [w, h] = sizeOf(tile);
   tile.innerHTML = item.fills ? item.draw(w, h) : item.draw(Math.min(w, h) * 0.9);
 }
 

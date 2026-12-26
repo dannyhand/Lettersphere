@@ -929,7 +929,7 @@ function sunDashes(r, x, sea, deep, R, n) {
 }
 // A little fish swimming to the right, in a 40 x 20 box.
 const LAGOON_FISH =
-  '<path d="M8 10L0 3Q3 10 0 17Z" style="fill:#ffb38a"/><path d="M6 10Q18-1 32 5Q38 8 39 10Q38 13 32 15Q18 21 6 10Z" style="fill:#bdf3ec"/><path d="M8 10Q20 5 38 10Q20 21 8 10Z" style="fill:#7fe0d8"/><circle cx="33" cy="8.5" r="1.4" style="fill:#12333a"/>';
+  '<path d="M13 7Q16 .2 25 1Q23 2.6 24.4 5Z" style="fill:#8fdcd4"/><path d="M8 10L0 3Q3 10 0 17Z" style="fill:#ffb38a"/><path d="M6 10Q18-1 32 5Q38 8 39 10Q38 13 32 15Q18 21 6 10Z" style="fill:#bdf3ec"/><path d="M8 10Q20 5 38 10Q20 21 8 10Z" style="fill:#7fe0d8"/><path d="M28.4 6.4Q26.4 10 28.4 13.6" style="fill:none;stroke:#5cc4bd;stroke-width:1;stroke-linecap:round"/><circle cx="33" cy="8.5" r="1.4" style="fill:#12333a"/>';
 
 /**
  * Lagoon: still water at sunset, seen from under the palms: a low sun with its
