@@ -48,6 +48,7 @@ const READY = [
   'lilac',
   'lagoon',
   'aurora',
+  'storm',
 ];
 
 const main = document.getElementById('gallery');

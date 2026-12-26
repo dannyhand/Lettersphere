@@ -1,0 +1,284 @@
+/*! Storm, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for storm.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.storm {
+  position: relative;
+}
+.storm-scene,
+.storm-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.storm-scene {
+  background: #353d4b;
+}
+.storm > * {
+  position: absolute;
+}
+.storm svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.storm-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.storm-float {
+  animation: storm-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes storm-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.storm-spin {
+  animation: storm-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes storm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* a sheet of rain falling by exactly one tile (rainSheet in storm.js) */
+.storm-grain {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+  animation: storm-grain var(--d) linear infinite;
+}
+@keyframes storm-grain {
+  to {
+    transform: translateY(var(--fall));
+  }
+}
+
+.storm-grain > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.storm-glow {
+  inset: 0;
+}
+
+/* a bolt: one flash that wavers a little, then fades */
+.storm-bolt,
+.storm-cloudlight {
+  opacity: 0;
+  will-change: opacity;
+  animation: storm-bolt var(--d) linear var(--delay) infinite;
+}
+@keyframes storm-bolt {
+  0% {
+    opacity: 0;
+  }
+  0.8% {
+    opacity: 1;
+  }
+  3% {
+    opacity: 0.78;
+  }
+  4.6% {
+    opacity: 0.95;
+  }
+  9% {
+    opacity: 0.8;
+  }
+  19%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.storm-cloudlight {
+  --d: 11s;
+  --delay: -0.6s;
+  background: radial-gradient(
+    closest-side,
+    rgba(238, 243, 255, 0.85),
+    rgba(190, 214, 255, 0.4) 40%,
+    transparent
+  );
+}
+
+/* the wheat, bending from its foot */
+.storm-wheat {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: storm-wheat var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes storm-wheat {
+  from {
+    transform: skewX(-3deg);
+  }
+  to {
+    transform: skewX(9deg);
+  }
+}
+
+/* the rain, turned to come in on the wind */
+.storm-squall {
+  transform: rotate(11deg);
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.storm-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: storm-win 4s ease-in-out both;
+}
+@keyframes storm-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.storm-win > * {
+  position: absolute;
+}
+
+/* the win: a strike, once, and the sky lit by it */
+.storm-strike {
+  opacity: 0;
+  will-change: opacity;
+  animation: storm-strike 1.25s linear var(--t) both;
+}
+@keyframes storm-strike {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.storm-skylight {
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 48%,
+    rgba(214, 228, 255, 0.5),
+    rgba(180, 206, 255, 0.2) 55%,
+    transparent
+  );
+  will-change: opacity;
+  animation: storm-strike 1.25s linear var(--t) both;
+}
+
+/* ---------- one thing by itself ---------- */
+/* lightning by itself: one flash that wavers and fades, every few seconds */
+.storm-flicker {
+  opacity: 0.95;
+  will-change: opacity;
+  animation: storm-flicker 5s linear var(--delay) infinite;
+}
+@keyframes storm-flicker {
+  0% {
+    opacity: 0;
+  }
+  1.6% {
+    opacity: 1;
+  }
+  7% {
+    opacity: 0.8;
+  }
+  10% {
+    opacity: 0.96;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  38%,
+  100% {
+    opacity: 0;
+  }
+}
+/* and inside a cloud */
+.storm-within {
+  opacity: 0.6;
+  background: radial-gradient(
+    closest-side,
+    rgba(238, 243, 255, 0.85),
+    rgba(190, 214, 255, 0.4) 40%,
+    transparent
+  );
+  will-change: opacity;
+  animation: storm-flicker 5s linear -0.4s infinite;
+}
+/* the ear of wheat, nodding from its foot */
+.storm-nod {
+  transform-origin: 50% 98%;
+  will-change: transform;
+  animation: storm-nod 2.6s ease-in-out infinite alternate;
+}
+@keyframes storm-nod {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(-9deg);
+  }
+}
+/* drops falling out of the little cloud */
+.storm-drop {
+  border-radius: 1em;
+  background: #a9c8ea;
+  will-change: transform, opacity;
+  animation: storm-drop 0.9s linear var(--delay) infinite;
+}
+@keyframes storm-drop {
+  from {
+    transform: rotate(11deg) translateY(0);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(11deg) translateY(var(--fall));
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .storm * {
+    animation: none !important;
+  }
+  .storm .storm-bolt:not(.storm-second),
+  .storm .storm-cloudlight {
+    opacity: 0.85;
+  }
+}
+.reduce-motion .storm * {
+  animation: none !important;
+}
+.reduce-motion .storm .storm-bolt:not(.storm-second),
+.reduce-motion .storm .storm-cloudlight {
+  opacity: 0.85;
+}

@@ -11,7 +11,6 @@
 .bx-sway > svg,
 .bx-tumble > svg,
 .bx-fillbox > svg,
-.bx-ice > svg,
 .bx-bough > svg {
   display: block;
   width: 100%;
@@ -73,14 +72,6 @@
   100% {
     transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
   }
-}
-
-/* a band along the bottom (ice, mountains, shore, seabed) */
-.bx-ice {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 40%;
 }
 
 /* ---------- Blossom ---------- */
