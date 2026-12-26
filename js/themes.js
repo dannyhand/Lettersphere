@@ -374,7 +374,7 @@ export const THEMES = [
     accentText: '#2a2418',
     accent2: '#9ec7f2',
   }),
-  // northern lights rippling over dark mountains
+  // northern lights over snowy mountains and their lake, huskies by an igloo watching
   theme('aurora', 'Aurora', 'semi', {
     premium: true,
     bg: '#25374a',

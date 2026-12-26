@@ -348,6 +348,7 @@ function envelope(t) {
 // phone's address bar sliding in) doesn't count: the picture is cut off at the
 // bottom, no more. A taller one does, or a bare strip would show there.
 const PIXEL_DESIGNS = new Set([
+  'aurora',
   'sage',
   'sunflower',
   'circuit',
