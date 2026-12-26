@@ -12,7 +12,24 @@
 // HTML. They're exported at the bottom and joined to the rest in
 // js/backgrounds.js.
 
-import { fx, el, rings, between, deg, pick, screen, shuffled } from './bg-kit.js';
+import {
+  fx,
+  el,
+  rings,
+  between,
+  deg,
+  pick,
+  screen,
+  shuffled,
+  view,
+  defs,
+  lin,
+  rad,
+  poly,
+  put,
+  oval,
+  sprite,
+} from './bg-kit.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
@@ -383,71 +400,213 @@ const FALL_DEEP = ['#c4531f', '#a8361f', '#d98a2b', '#b9461f', '#8f2c1c', '#cf6a
 // Leaf outlines for the canopy, each about 20 units across, centre 0 0: a
 // maple leaf, an oak leaf and a pointed oval one.
 const LEAF_SHAPES = [
-  'M0-10 2.2-4.6 7.6-7 5.4-1.4 10 1.6 4 3.2 4.6 8.6 0 5.6-4.6 8.6-4 3.2-10 1.6-5.4-1.4-7.6-7-2.2-4.6Z',
+  'M0 -10L1.3 -7.1L3 -7.9L2.5 -3.9L5.3 -6.4L5.9 -5L9.4 -5.8L8.1 -3L9.7 -1.8L5.3 1.2L6.6 2.4L8.6 3.4L6 4.5L5.6 6L0.9 4.7L-0.9 4.7L-5.6 6L-6 4.5L-8.6 3.4L-6.6 2.4L-5.3 1.2L-9.7 -1.8L-8.1 -3L-9.4 -5.8L-5.9 -5L-5.3 -6.4L-2.5 -3.9L-3 -7.9L-1.3 -7.1Z',
   'M0-10C2-9 3-8 2.6-6.4 5-7 6.4-5 5-3.2 7.6-3 8-.4 6 .8 8 2 7 4.6 4.6 4.4 5 7 2.6 8 0 10-2.6 8-5 7-4.6 4.4-7 4.6-8 2-6 .8-8-.4-7.6-3-5-3.2-6.4-5-5-7-2.6-6.4-3-8-2-9 0-10Z',
   'M0-10C5-6 6 2 0 10-6 2-5-6 0-10Z',
 ];
 
 /** A maple leaf in a 24 x 24 box (centre 0 0), in one of the autumn colours. */
-function leaf(color) {
+const leaf = (color) =>
+  `<svg viewBox="-12 -12 24 24"><path d="${LEAF_SHAPES[0]}" style="fill:${color}"/>` +
+  '<path d="M0 10.5V-7.4M0 4.6 6.6-3.6M0 4.6-6.6-3.6M0 4.6 5.8 4M0 4.6-5.8 4" style="fill:none;stroke:#000;stroke-opacity:.22;stroke-width:.75;stroke-linecap:round"/></svg>';
+
+/**
+ * A tree trunk, from its roots at (x, foot) up past the top of the screen, w
+ * wide, its top `lean` px to one side. side: which side the sun is on (1: its
+ * right), which is painted in the colour `lit`; bark: how many lines of bark
+ * it has; spread: how far its roots reach out.
+ */
+function trunk(r, { x, w, foot, lean, fill, lit, side, bark = 0, spread = 1 }) {
+  /** A point: `u` trunk widths across from its middle, `v` widths up from its foot. */
+  const at = (u, v) => `${fx(x + u * w)} ${fx(foot - v * w)}`;
+  /** One of its edges (q: -1 the left, 1 the right; or in between), from above the roots up to the top. */
+  const edge = (q) => [
+    `${fx(x + q * w * 0.51)} ${fx(foot * 0.9)}`,
+    `${fx(x + q * w * 0.5 + lean * 0.3)} ${fx(foot * 0.5)}`,
+    `${fx(x + lean + q * w * 0.275)} -4`,
+  ];
+  const [a1, a2, a3] = edge(-1);
+  const [b1, b2, b3] = edge(1);
+  const [c1, c2, c3] = edge(side);
+  const [d1, d2, d3] = edge(side * 0.5);
+  const out = 0.5 + spread * 0.8; // how far out its roots end
+  let lines = '';
+  for (let i = 0; i < bark; i++) {
+    const u = -0.32 + (i / Math.max(1, bark - 1)) * 0.6;
+    const y = between(r, 0.08, 0.62) * foot;
+    const long = between(r, 0.12, 0.28) * foot;
+    const [x0, x1] = [y, y + long].map(
+      (v) => trunkAt({ x, w, foot, lean }, v) + u * w * (0.6 + (v / foot) * 0.4)
+    );
+    lines += `M${fx(x0)} ${fx(y)}Q${fx((x0 + x1) / 2 + w * between(r, -0.05, 0.05))} ${fx(y + long * 0.5)} ${fx(x1)} ${fx(y + long)}`;
+  }
   return (
-    `<svg viewBox="-12 -12 24 24"><path d="M0-10 2.2-4.6 7.6-7 5.4-1.4 10 1.6 4 3.2 4.6 8.6 0 5.6-4.6 8.6-4 3.2-10 1.6-5.4-1.4-7.6-7-2.2-4.6Z" style="fill:${color}"/>` +
-    '<path d="M0 10.5V-4M0 3 4 0M0 3-4 0" style="fill:none;stroke:#000;stroke-opacity:.22;stroke-width:.8;stroke-linecap:round"/></svg>'
+    `<path d="M${at(-out, -0.12)}C${at(-0.86, 0.04)} ${at(-0.58, 0.4)} ${at(-0.52, 1)}C${a1} ${a2} ${a3}L${b3}C${b2} ${b1} ${at(0.52, 1)}` +
+    `C${at(0.58, 0.4)} ${at(0.86, 0.04)} ${at(out, -0.14)}Q${at(0.76, -0.08)} ${at(0.5, -0.3)}Q${at(0.2, -0.07)} ${at(-0.06, -0.34)}Q${at(-0.4, -0.05)} ${at(-out, -0.12)}Z" style="fill:${fill}"/>` +
+    `<path d="M${at(side * out, -0.13)}C${at(side * 0.86, 0.04)} ${at(side * 0.58, 0.4)} ${at(side * 0.52, 1)}C${c1} ${c2} ${c3}L${d3}C${d2} ${d1} ${at(side * 0.27, 1)}C${at(side * 0.34, 0.42)} ${at(side * 0.66, 0.06)} ${at(side * out, -0.13)}Z" style="fill:${lit}"/>` +
+    (lines &&
+      `<path d="${lines}" style="fill:none;stroke:${lit};stroke-width:${fx(w * 0.024)};stroke-linecap:round"/>`)
   );
 }
-
-/** A tree trunk from the ground at (x, H) up past the top of the screen, w wide at the foot, leaning a little. */
-function trunk(r, x, w, H, fill) {
-  const lean = between(r, -w, w);
-  const top = w * 0.55;
-  return `<path d="M${fx(x - w / 2 - w * 0.35)} ${fx(H)}C${fx(x - w / 2)} ${fx(H * 0.9)} ${fx(x - w / 2 + lean * 0.3)} ${fx(H * 0.5)} ${fx(x + lean - top / 2)} -4H${fx(x + lean + top / 2)}C${fx(x + w / 2 + lean * 0.3)} ${fx(H * 0.5)} ${fx(x + w / 2)} ${fx(H * 0.9)} ${fx(x + w / 2 + w * 0.4)} ${fx(H)}Z" style="fill:${fill}"/>`;
+/** Where the middle of a trunk (as given to `trunk`) is, y px down the screen. */
+function trunkAt({ x, w, foot, lean }, y) {
+  /** A point of a curve through these four, t of the way along. */
+  const on = (t, a, b, c, d) =>
+    (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+  let [low, high] = [0, 1];
+  for (let i = 0; i < 14; i++) {
+    const t = (low + high) / 2;
+    if (on(t, foot - w, foot * 0.9, foot * 0.5, -4) > y) low = t;
+    else high = t;
+  }
+  return on(low, x, x, x + lean * 0.3, x + lean);
+}
+/** A point of a curve from p0 to p1 that bends towards c, t (0 to 1) of the way along. */
+const onCurve = ([p0, c, p1], t) =>
+  [0, 1].map((k) => (1 - t) ** 2 * p0[k] + 2 * (1 - t) * t * c[k] + t * t * p1[k]);
+/** A bough along a curve ([p0, c, p1], see onCurve), w0 wide where it starts and w1 at its end. */
+function bough(curve, w0, w1, fill) {
+  const [p0, c, p1] = curve;
+  const sides = [[], []];
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12;
+    const [x, y] = onCurve(curve, t);
+    const [dx, dy] = [0, 1].map((k) => (1 - t) * (c[k] - p0[k]) + t * (p1[k] - c[k]));
+    const k = (w0 + (w1 - w0) * t) / 2 / Math.hypot(dx, dy);
+    sides[0].push([x - dy * k, y + dx * k]);
+    sides[1].unshift([x + dy * k, y - dx * k]);
+  }
+  return poly(sides.flat(), `fill:${fill}`);
 }
 
-/** Autumn: a wood in low sun: tall trunks, a canopy turning, light between the trees, and leaves coming down. */
+/** A toadstool growing at (0, 0), 30 tall, its red cap spotted with white. */
+const TOADSTOOL =
+  '<ellipse cy="0" rx="9" ry="1.8" style="fill:#1c0d08;fill-opacity:.45"/>' +
+  '<path d="M-3 0C-3.6 -5 -2.6 -10 -2.2 -16H2.2C2.6 -10 3.6 -5 3 0Q0 1.6 -3 0Z" style="fill:#f3e3c8"/><path d="M.6 -16H2.2C2.6 -10 3.6 -5 3 0Q2 .7 .8 .8C1.6 -5 1 -10 .6 -16Z" style="fill:#c9a47c"/>' +
+  '<path d="M-4.4 -13.6Q0 -10.6 4.4 -13.6L3 -16H-3Z" style="fill:#e8d2b0"/>' +
+  '<path d="M-13 -16C-13 -25 -7 -30.4 0 -30.4C7 -30.4 13 -25 13 -16C9 -13.6 -9 -13.6 -13 -16Z" style="fill:#d8392c"/><path d="M4 -29.6C9.4 -27.6 13 -22.6 13 -16C11 -14.8 7 -14.3 3 -14.2C7.6 -18.6 8 -24.6 4 -29.6Z" style="fill:#a5241f"/>' +
+  `<path d="${oval(-6.4, -21.6, 2.3, 1.8)}${oval(1.4, -26, 2.4, 1.7)}${oval(6.4, -19.4, 1.9, 1.6)}${oval(-1.2, -18.6, 1.8, 1.3)}${oval(-10, -17, 1.2, 1)}" style="fill:#fff4e4"/>`;
+
+/** A fox sitting on (0, 0) looking at us, 58 tall; its tail is FOX_TAIL, drawn by itself so that it can swish. */
+const FOX =
+  '<path d="M-12.4 0C-16 -7 -14 -17 -8.6 -25C-5 -29.6 5 -29.6 8.6 -25C14 -17 16 -7 12.4 0Q0 2.8 -12.4 0Z" style="fill:#d9692c"/>' +
+  '<path d="M-12.6 .2C-16 -6 -13 -12.4 -8.6 -12.4C-5 -12 -4 -6 -5.4 .9Q-9 1.2 -12.6 .2ZM12.6 .2C16 -6 13 -12.4 8.6 -12.4C5 -12 4 -6 5.4 .9Q9 1.2 12.6 .2Z" style="fill:#c2571f"/>' +
+  // its white bib, and its dark stockings
+  '<path d="M0 -30C7 -28 8.4 -18 5.4 -8.6L3 -11.4L1.8 -7L0 -10L-1.8 -7L-3 -11.4L-5.4 -8.6C-8.4 -18 -7 -28 0 -30Z" style="fill:#fff0dc"/>' +
+  '<path d="M-6.4 -11C-6.6 -6 -6.2 -3 -7 .6C-6.4 2.4 -1.6 2.4 -1 .8C-1.6 -3 -1.2 -7 -1.6 -10.6C-3 -8.6 -5 -9 -6.4 -11ZM6.4 -11C6.6 -6 6.2 -3 7 .6C6.4 2.4 1.6 2.4 1 .8C1.6 -3 1.2 -7 1.6 -10.6C3 -8.6 5 -9 6.4 -11Z" style="fill:#4f2a1f"/>' +
+  // ears, dark at the back and pink inside
+  '<path d="M-13 -40.6C-13.6 -47 -13 -53 -11.6 -58C-7.4 -55.4 -4 -51 -2.6 -45.6ZM13 -40.6C13.6 -47 13 -53 11.6 -58C7.4 -55.4 4 -51 2.6 -45.6Z" style="fill:#d9692c"/><path d="M-12.7 -51.6C-12.5 -54 -12.1 -56 -11.6 -58C-9.4 -56.6 -7.6 -55 -6.2 -53Q-9 -51 -12.7 -51.6ZM12.7 -51.6C12.5 -54 12.1 -56 11.6 -58C9.4 -56.6 7.6 -55 6.2 -53Q9 -51 12.7 -51.6Z" style="fill:#4f2a1f"/><path d="M-11.2 -43C-11.4 -47 -11 -50 -10.4 -52.4C-8 -50.8 -6 -48.4 -5 -45.6ZM11.2 -43C11.4 -47 11 -50 10.4 -52.4C8 -50.8 6 -48.4 5 -45.6Z" style="fill:#7a3b2c"/>' +
+  // the head: a pointed face with white cheeks
+  '<path d="M0 -26.6C-3.4 -27.4 -5 -30.4 -9 -32.2C-12.4 -33.8 -15 -35.2 -17 -38.4L-13.8 -38.8C-14 -44.6 -7.6 -48.6 0 -48.6C7.6 -48.6 14 -44.6 13.8 -38.8L17 -38.4C15 -35.2 12.4 -33.8 9 -32.2C5 -30.4 3.4 -27.4 0 -26.6Z" style="fill:#e67a35"/>' +
+  '<path d="M0 -26.6C-3.4 -27.4 -5 -30.4 -9 -32.2C-12.4 -33.8 -15 -35.2 -17 -38.4L-13.8 -38.8C-9 -39.2 -4.6 -37 -2.4 -32.6Q0 -31 2.4 -32.6C4.6 -37 9 -39.2 13.8 -38.8L17 -38.4C15 -35.2 12.4 -33.8 9 -32.2C5 -30.4 3.4 -27.4 0 -26.6Z" style="fill:#fff0dc"/>' +
+  '<path d="M-2.4 -31.2C-1.4 -32.4 1.4 -32.4 2.4 -31.2C2.2 -29.6 1 -28.4 0 -28.2C-1 -28.4 -2.2 -29.6 -2.4 -31.2Z" style="fill:#2b1712"/><path d="M-3.4 -27.9Q-1.4 -26.8 0 -28.2Q1.4 -26.8 3.4 -27.9" style="fill:none;stroke:#2b1712;stroke-width:.7;stroke-linecap:round"/>' +
+  '<path d="M-8.6 -39.4C-7.4 -41.6 -4.6 -41.4 -3.8 -38.8C-5.2 -37.6 -7.4 -37.8 -8.6 -39.4ZM8.6 -39.4C7.4 -41.6 4.6 -41.4 3.8 -38.8C5.2 -37.6 7.4 -37.8 8.6 -39.4Z" style="fill:#2b1712"/><path d="M-6.8 -40.2h.01M5.4 -40.2h.01" style="stroke:#fff;stroke-width:1.2;stroke-linecap:round"/>';
+// The fox's tail, from where it sits at (0, 0) round to its right: thick, and white at its tip.
+const FOX_TAIL =
+  '<path d="M4 0C10 3.4 24 4 29 -6C33 -15 29 -25 21 -29C22.6 -22 19.6 -17.6 15 -14C10 -10 6 -7 4 0Z" style="fill:#c95f26"/><path d="M8 -2C14 .6 23 0 26.4 -7C29 -13.4 27.6 -20 24 -25C24 -18 20.6 -14 16.4 -10.6C12.6 -7.6 9.6 -5.4 8 -2Z" style="fill:#e67a35"/>' +
+  '<path d="M21 -29C29 -25 33 -15 29.6 -7.4L27 -12.4L25.6 -8.8L23.4 -14.4L20.8 -11.8L19.4 -17.6C21.8 -20.6 22.4 -24.4 21 -29Z" style="fill:#fff0dc"/>';
+
+/** Autumn: a wood in low sun: tall trunks, a canopy turning, light between the trees, a fox in the leaves, and more leaves coming down. */
 function autumn(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
+  const { W, H, M, wide } = view();
   const sun = [W * 0.68, H * 0.34];
-  let art =
-    '<defs>' +
-    `<radialGradient id="bn-low" cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(Math.max(W, H) * 0.62)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd48a" stop-opacity=".75"/><stop offset=".3" stop-color="#f6a04a" stop-opacity=".38"/><stop offset="1" stop-color="#f6a04a" stop-opacity="0"/></radialGradient>` +
-    `<linearGradient id="bn-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3a22"/><stop offset="1" stop-color="#3a1f17"/></linearGradient>` +
-    '</defs>' +
-    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-low)"/>`;
+  let h =
+    defs(
+      `<radialGradient id="bn-low" cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(Math.max(W, H) * 0.62)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd48a" stop-opacity=".75"/><stop offset=".3" stop-color="#f6a04a" stop-opacity=".38"/><stop offset="1" stop-color="#f6a04a" stop-opacity="0"/></radialGradient>` +
+        lin('bn-floor', [
+          [0, '#7a4326'],
+          [0.35, '#57301f'],
+          [1, '#3a1f17'],
+        ]) +
+        rad('bn-sunpatch', [
+          [0, '#ffb45c', 0.55],
+          [1, '#ffb45c', 0],
+        ]) +
+        LEAF_SHAPES.map((d, i) => `<path id="bn-leaf${i}" d="${d}"/>`).join('')
+    ) + el('bg-glow', { background: 'linear-gradient(#8a4b28, #7a4026 35%, #5e3122 70%, #45241b)' });
+  /** A trunk with the sun on the side of it that faces it. */
+  const tree = (t) => trunk(r, { lean: between(r, -t.w, t.w), side: t.x < sun[0] ? 1 : -1, ...t });
   // trees far back, faint in the haze
+  let far = `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-low)"/>`;
   for (let x = between(r, 0, M * 0.08); x < W; x += M * between(r, 0.07, 0.15)) {
-    art += trunk(r, x, M * between(r, 0.012, 0.028), H * 0.86, '#8a5236');
+    far += tree({ x, w: M * between(r, 0.012, 0.028), foot: H * 0.86, fill: '#8a5236', lit: '#a8683f' });
   }
-  // the forest floor, rising a little to each side
+  // the forest floor, rising a little to each side, and the sun on it
   const floorY = H * 0.84;
-  art += `<path d="M0 ${fx(floorY - M * 0.04)}Q${fx(W * 0.5)} ${fx(floorY + M * 0.05)} ${fx(W)} ${fx(floorY - M * 0.05)}V${fx(H)}H0Z" style="fill:url(#bn-floor)"/>`;
-  // trees in the middle distance
-  for (let i = 0; i < 5; i++) {
-    const x = W * (i < 2 ? between(r, 0.14, 0.34) : between(r, 0.6, 0.9));
-    art += trunk(r, x, M * between(r, 0.035, 0.055), H * 0.9, '#5b3323');
+  /** How far down the floor begins at x. */
+  const ground = (x) => {
+    const t = x / W;
+    return (
+      (1 - t) ** 2 * (floorY - M * 0.04) + 2 * t * (1 - t) * (floorY + M * 0.05) + t * t * (floorY - M * 0.05)
+    );
+  };
+  let art =
+    `<path d="M0 ${fx(floorY - M * 0.04)}Q${fx(W * 0.5)} ${fx(floorY + M * 0.05)} ${fx(W)} ${fx(floorY - M * 0.05)}V${fx(H)}H0Z" style="fill:url(#bn-floor)"/>` +
+    `<ellipse cx="${fx(sun[0] - M * 0.08)}" cy="${fx(ground(sun[0]) + M * 0.035)}" rx="${fx(M * 0.42)}" ry="${fx(M * 0.05)}" style="fill:url(#bn-sunpatch)"/>`;
+  // trees in the middle distance, their shadows reaching away from the sun
+  const middle = [];
+  for (let i = 0; i < 5; i++)
+    middle.push([W * (i < 2 ? between(r, 0.14, 0.34) : between(r, 0.6, 0.9)), M * between(r, 0.035, 0.055)]);
+  for (const [x, w] of middle) {
+    const foot = ground(x) + M * 0.03 + w * 0.2;
+    const away = (x - sun[0]) / W + (x < sun[0] ? -0.25 : 0.25);
+    art += poly(
+      [
+        [x - w * 0.6, foot],
+        [x + w * 0.6, foot],
+        [x + w * 0.9 + away * M * 0.5, H],
+        [x - w * 1.1 + away * M * 0.5, H],
+      ],
+      'fill:#2a140e;fill-opacity:.2'
+    );
+    art += tree({ x, w, foot, fill: '#5b3323', lit: '#8f5430' });
   }
   // light slanting between the trunks
   let shafts = '';
   for (let i = 0; i < 5; i++) {
     const a = between(r, 0.15, 0.95) * Math.PI;
     const spread = between(r, 0.035, 0.07);
-    const far = Math.max(W, H) * 1.3;
-    shafts += `<path d="M${fx(sun[0])} ${fx(sun[1])}L${fx(sun[0] + Math.cos(a) * far)} ${fx(sun[1] + Math.sin(a) * far)}L${fx(sun[0] + Math.cos(a + spread) * far)} ${fx(sun[1] + Math.sin(a + spread) * far)}Z"/>`;
+    const reach = Math.max(W, H) * 1.3;
+    shafts += `<path d="M${fx(sun[0])} ${fx(sun[1])}L${fx(sun[0] + Math.cos(a) * reach)} ${fx(sun[1] + Math.sin(a) * reach)}L${fx(sun[0] + Math.cos(a + spread) * reach)} ${fx(sun[1] + Math.sin(a + spread) * reach)}Z"/>`;
   }
   // big trunks close by, at the sides, with a branch or two reaching in
-  let near = '';
   const dark = '#2e1912';
-  near += trunk(r, W * 0.035, M * 0.15, H, dark);
-  near += trunk(r, W * 0.985, M * 0.13, H, dark);
-  near += `<path d="M${fx(W * 0.03)} ${fx(H * 0.2)}C${fx(W * 0.14)} ${fx(H * 0.14)} ${fx(W * 0.22)} ${fx(H * 0.1)} ${fx(W * 0.31)} ${fx(H * 0.04)}" style="fill:none;stroke:${dark};stroke-width:${fx(M * 0.022)};stroke-linecap:round"/>`;
-  near += `<path d="M${fx(W * 0.2)} ${fx(H * 0.11)}C${fx(W * 0.24)} ${fx(H * 0.07)} ${fx(W * 0.25)} ${fx(H * 0.04)} ${fx(W * 0.3)} ${fx(H * 0.02)}" style="fill:none;stroke:${dark};stroke-width:${fx(M * 0.012)};stroke-linecap:round"/>`;
-  near += `<path d="M${fx(W * 0.98)} ${fx(H * 0.27)}C${fx(W * 0.9)} ${fx(H * 0.2)} ${fx(W * 0.84)} ${fx(H * 0.14)} ${fx(W * 0.74)} ${fx(H * 0.05)}" style="fill:none;stroke:${dark};stroke-width:${fx(M * 0.02)};stroke-linecap:round"/>`;
+  const close = { fill: dark, lit: '#57301f', foot: H * 0.985, bark: 5, spread: 0.55 };
+  const left = { ...close, x: W * 0.035, w: M * 0.15, lean: M * (wide ? 0.09 : 0) };
+  const right = { ...close, x: W * 0.985, w: M * 0.13, lean: M * (wide ? -0.05 : 0) };
+  const [bl, br] = [trunkAt(left, H * 0.27), trunkAt(right, H * 0.32)]; // (where their branches begin)
+  const boughs = [
+    [
+      [bl, H * 0.27],
+      [bl + W * 0.12, H * 0.18],
+      [W * 0.31, H * 0.03],
+    ],
+    [
+      [br, H * 0.32],
+      [br - W * 0.1, H * 0.21],
+      [W * 0.74, H * 0.04],
+    ],
+  ];
+  const near =
+    boughs
+      .map((curve) => {
+        // (and a smaller one growing from each)
+        const [x, y] = onCurve(curve, 0.45);
+        const twig = [
+          [x, y],
+          [x, y - H * 0.06],
+          [x + W * 0.02, H * 0.01],
+        ];
+        return bough(curve, M * 0.05, M * 0.012, dark) + bough(twig, M * 0.021, M * 0.008, dark);
+      })
+      .join('') +
+    tree(left) +
+    tree(right);
   // the canopy: boughs of turning leaves across the top, deepest in the
   // corners. Shadowed masses first, then leaf upon leaf over them, the
   // lowest ones hanging clear so the edge is ragged, not a line.
   const depth = (x) => (0.06 + Math.abs(x / W - 0.5) * 2 * 0.1) * H; // how far down the leaves reach at x
-  let canopy = '<defs>' + LEAF_SHAPES.map((d, i) => `<path id="bn-leaf${i}" d="${d}"/>`).join('') + '</defs>';
+  let canopy = '';
   for (let x = -M * 0.05; x < W + M * 0.05; x += M * 0.07) {
     const d = depth(x);
     canopy += `<ellipse cx="${fx(x)}" cy="${fx(d * 0.25)}" rx="${fx(M * between(r, 0.07, 0.1))}" ry="${fx(d * between(r, 0.55, 0.7))}" style="fill:#6e2a1a"/>`;
@@ -468,19 +627,43 @@ function autumn(r) {
     const lit = y > depth(x) * 0.5; // the lower leaves catch the low sun
     canopy += `<use href="#bn-leaf${Math.floor(r() * LEAF_SHAPES.length)}" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, 0, 360))}) scale(${fx(s)})" style="fill:${pick(r, lit ? FALL : FALL_DEEP)}"/>`;
   }
-  // leaves lying on the ground
-  let litter = '';
-  for (let i = 0; i < Math.round(70 + (W / M) * 40); i++) {
+  // leaves lying on the ground, seen at a slant: just specks further off, and
+  // the nearest ones last
+  const lying = Array.from({ length: Math.round(90 + (W / M) * 50) }, () => {
     const x = r() * W;
-    const y = between(r, floorY - M * 0.02, H);
-    const s = M * between(r, 0.012, 0.024) * (0.6 + ((y - floorY) / (H - floorY)) * 0.7);
-    litter += `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s)}" ry="${fx(s * 0.45)}" transform="rotate(${fx(between(r, -40, 40))} ${fx(x)} ${fx(y)})" style="fill:${pick(r, FALL)};fill-opacity:${fx(between(r, 0.55, 0.9))}"/>`;
+    return [between(r, ground(x) + M * 0.006, H), x];
+  }).sort((p, q) => p[0] - q[0]);
+  let litter = '';
+  for (const [y, x] of lying) {
+    const t = (y - floorY) / (H - floorY); // (0 at the back, 1 at the front)
+    const s = M * between(r, 0.02, 0.034) * (0.4 + Math.max(0, t) * 0.9);
+    const look = `fill:${pick(r, t > 0.25 ? FALL : FALL_DEEP)};fill-opacity:${fx(between(r, 0.75, 1))}`;
+    litter +=
+      t < 0.3
+        ? `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s * 0.8)}" ry="${fx(s * 0.32)}" style="${look}"/>`
+        : `<use href="#bn-leaf${Math.floor(r() * LEAF_SHAPES.length)}" transform="translate(${fx(x)} ${fx(y)}) scale(${fx(s / 10)} ${fx(s / 22)}) rotate(${fx(between(r, 0, 360))})" style="${look}"/>`;
   }
-  art += litter + near + canopy;
-  let h =
-    el('bg-glow', { background: 'linear-gradient(#8a4b28, #7a4026 35%, #5e3122 70%, #45241b)' }) +
-    screen(`<g style="fill:#ffd9a0;fill-opacity:.1">${shafts}</g>`, 'bg-full bn-shafts') +
-    screen(art);
+  // toadstools at the feet of the near trees: [x, y, how big]
+  const stools = [
+    [W * 0.035 + M * 0.17, H * 0.965, 1],
+    [W * 0.035 + M * 0.235, H * 0.985, 0.66],
+    [W * 0.985 - M * 0.17, H * 0.975, 0.8],
+    ...(wide ? [[W * 0.985 - M * 0.235, H * 0.985, 0.55]] : []),
+  ];
+  h += screen(`<g style="fill:#ffd9a0;fill-opacity:.1">${shafts}</g>`, 'bg-full bn-shafts') + screen(far);
+  h += '<div class="bg-full bn-between"></div>'; // (the win's light comes through here, behind the nearer trees)
+  h += screen(
+    art + litter + near + stools.map(([x, y, k]) => put(TOADSTOOL, x, y, M * 0.0032 * k)).join('') + canopy
+  );
+  // the fox
+  const [x, y, k] = [W * (wide ? 0.36 : 0.36), H * (wide ? 0.95 : 0.935), M * 0.0031];
+  /** A piece of the fox, in its own box of 90 x 66 units about where it sits. */
+  const piece = (cls, inner, vars) =>
+    sprite(cls, x - 45 * k, y - 60 * k, 90 * k, 66 * k, '-45 -60 90 66', inner, vars);
+  h +=
+    piece('bg-shape', '<ellipse cx="4" cy="1" rx="26" ry="3.6" style="fill:#1c0d08;fill-opacity:.5"/>') +
+    piece('bn-swish', FOX_TAIL) +
+    piece('bg-shape', FOX);
   // leaves coming down, turning over as they fall
   for (let i = 0; i < 18; i++) {
     const t0 = r() * 360;
@@ -509,10 +692,45 @@ function autumn(r) {
   return h;
 }
 
-/** Win: a gust takes the leaves: a flurry blows across and whirls up off the ground (the falling ones hurry). */
+/**
+ * Win: the sun bursts through the trees and a gust takes the leaves: a flurry
+ * blows across, then whirls up off the ground.
+ */
 function autumnWin(r, W, H) {
+  const M = Math.min(W, H);
+  const sun = [W * 0.68, H * 0.34];
+  // the light: a glow round the sun, and rays fanning out from it
+  const reach = Math.max(W, H) * 0.8;
+  let rays = '';
+  for (let i = 0; i < 16; i++) {
+    const a = ((i + between(r, -0.25, 0.25)) / 16) * Math.PI * 2;
+    const half = between(r, 0.03, 0.075);
+    rays += `M${fx(Math.cos(a - half) * 12)} ${fx(Math.sin(a - half) * 12)}L${fx(Math.cos(a - half) * 100)} ${fx(Math.sin(a - half) * 100)}L${fx(Math.cos(a + half) * 100)} ${fx(Math.sin(a + half) * 100)}L${fx(Math.cos(a + half) * 12)} ${fx(Math.sin(a + half) * 12)}Z`;
+  }
+  const light =
+    el('bn-sunburst', {
+      left: `${fx(sun[0] - reach)}px`,
+      top: `${fx(sun[1] - reach)}px`,
+      width: `${fx(reach * 2)}px`,
+      height: `${fx(reach * 2)}px`,
+      background:
+        'radial-gradient(closest-side, rgba(255, 238, 190, 0.95), rgba(255, 206, 120, 0.6) 14%, rgba(255, 170, 80, 0.28) 45%, transparent)',
+    }) +
+    sprite(
+      'bn-rays',
+      sun[0] - reach,
+      sun[1] - reach,
+      reach * 2,
+      reach * 2,
+      '-100 -100 200 200',
+      `<defs>${rad('bn-ray', [
+        [0, '#ffe6ac', 0.7],
+        [0.5, '#ffd080', 0.3],
+        [1, '#ffd080', 0],
+      ])}</defs><path d="${rays}" style="fill:url(#bn-ray)"/>`
+    );
   let h = '';
-  for (let i = 0; i < 54; i++) {
+  for (let i = 0; i < 40; i++) {
     const s = between(r, 3, 6.5);
     const t0 = r() * 360;
     h += el(
@@ -522,7 +740,7 @@ function autumnWin(r, W, H) {
         width: `${fx(s)}vmin`,
         height: `${fx(s)}vmin`,
         '--dy': `${fx(between(r, -34, 12))}vh`,
-        '--t': `${fx(r() * 2.1)}s`,
+        '--t': `${fx(r() * 1.9)}s`,
         '--d': `${fx(between(r, 1.3, 2.4))}s`,
       },
       el(
@@ -538,7 +756,34 @@ function autumnWin(r, W, H) {
       )
     );
   }
-  return h;
+  // the whirl: each leaf climbs from the ground while it swings from side to
+  // side, wider the higher it is
+  for (let i = 0; i < 26; i++) {
+    const s = between(r, 4, 7.5) * 0.01 * M;
+    const wide = M * between(r, 0.1, 0.36);
+    h += el(
+      'bn-climb',
+      {
+        left: `${fx(W * 0.5 - s / 2)}px`,
+        top: `${fx(H * 0.93 - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--up': `${fx(-H * between(r, 0.7, 1))}px`,
+        '--t': `${fx(0.5 + (i / 26) * 1.5)}s`,
+        '--d': `${fx(between(r, 1.7, 2.2))}s`,
+      },
+      el(
+        'bn-whirl',
+        {
+          '--x': `${fx(i % 2 ? wide : -wide)}px`,
+          '--sd': `${fx(between(r, 0.42, 0.62))}s`,
+          '--r': deg(between(r, 120, 260)),
+        },
+        leaf(pick(r, FALL))
+      )
+    );
+  }
+  return [light, h];
 }
 
 // ======================================================================
@@ -4305,7 +4550,7 @@ export const SCENE_WINS = {
   // a gust: sand streams across and tumbleweeds bowl through
   dunes: { speed: 3, draw: dunesWin },
   // a flurry of leaves blows across
-  autumn: { speed: 3, draw: autumnWin },
+  autumn: { speed: 3, into: '.bn-between', draw: autumnWin },
   // rings of light from the lamp and a glittering sea (the beam sweeps faster)
   lighthouse: { speed: 4, draw: lighthouseWin },
   // the drink fizzes over and the slices squirt (everything turns and rises faster)

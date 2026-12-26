@@ -168,6 +168,97 @@
   }
 }
 
+/* the fox's tail, swishing about where it sits */
+.bn-swish {
+  transform-origin: 54% 90%;
+  will-change: transform;
+  animation: bn-swish 2.6s ease-in-out infinite alternate;
+}
+@keyframes bn-swish {
+  0%,
+  20% {
+    transform: rotate(-9deg);
+  }
+  100% {
+    transform: rotate(11deg);
+  }
+}
+/* the win: the sun bursting through the trees */
+.bn-sunburst,
+.bn-rays {
+  will-change: transform, opacity;
+  animation: bn-sunburst 3.6s ease-out 0.1s both;
+}
+.bn-rays {
+  animation-name: bn-rays;
+}
+@keyframes bn-sunburst {
+  0% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  25% {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bn-rays {
+  0% {
+    transform: scale(0.3) rotate(-14deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: rotate(12deg);
+    opacity: 0;
+  }
+}
+/* ...and leaves whirling up off the ground: one element climbs, the one in it swings from side to side */
+.bn-climb {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-climb var(--d) ease-in var(--t) both;
+}
+@keyframes bn-climb {
+  0% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up));
+    opacity: 0;
+  }
+}
+.bn-whirl {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: bn-whirl var(--sd) ease-in-out infinite alternate;
+}
+@keyframes bn-whirl {
+  from {
+    transform: translateX(var(--x)) rotate(0deg) scale(0.75);
+  }
+  to {
+    transform: translateX(calc(var(--x) * -1)) rotate(var(--r));
+  }
+}
+
 /* ---------- Lighthouse ---------- */
 /* the beam: both shafts shorten to nothing and lengthen again as the lamp turns */
 .bn-beam {

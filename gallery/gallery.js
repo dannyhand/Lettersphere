@@ -53,6 +53,7 @@ const READY = [
   'temple',
   'swamp',
   'plumage',
+  'autumn',
 ];
 
 const main = document.getElementById('gallery');
