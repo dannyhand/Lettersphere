@@ -1834,40 +1834,6 @@ function hatchlings(r, x, y, n, size, [dx, dy], secs) {
   );
 }
 
-// The mark of a bare right foot, its toes to the top, about (0, 0), 50 long.
-const FOOTPRINT = `M-2.500-13C3.500-15.500 8-12 8.500-6C9 0 6 4.500 6 10.500C7 17 5 24-1 24.500C-7 24.500-8.500 18-7 11C-6 5-8.500 0-8.500-6.500C-8.500-11-6.500-12-2.500-13Z${oval(-5.6, -18.6, 2.9, 3.7, -8)}${oval(-0.2, -20.4, 1.9, 2.5)}${oval(3.6, -19.2, 1.7, 2.2, 10)}${oval(6.6, -17, 1.5, 2, 18)}${oval(8.9, -13.8, 1.3, 1.8, 26)}`;
-/** Bare footprints from (x0, y0) to (x1, y1), `size` px long each. */
-function footsteps(x0, y0, x1, y1, size) {
-  const a = (Math.atan2(x1 - x0, y0 - y1) * 180) / Math.PI;
-  const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / (size * 1.25));
-  let h = '';
-  for (let i = 0; i <= n; i++) {
-    const side = i % 2 ? 1 : -1;
-    const [x, y] = go(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, a + 90, side * size * 0.24);
-    h += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a + side * 7)}) scale(${fx((size / 50) * side * 100) / 100} ${fx((size / 50) * 100) / 100})"><path d="${FOOTPRINT}" transform="translate(${side * 1.4} 1.400)" style="fill:#fffaf0;fill-opacity:.8"/><path d="${FOOTPRINT}" style="fill:#c79f66;fill-opacity:.5"/></g>`;
-  }
-  return h;
-}
-
-/** Seaweed washed up at (x, y), about `size` px across. */
-function seaweed(r, x, y, size, colour) {
-  let d = '';
-  let bladders = '';
-  for (let i = 0; i < 5; i++) {
-    const a = between(r, 60, 120) + (i % 2 ? 180 : 0);
-    let [px, py] = [x + size * between(r, -0.08, 0.08), y];
-    d += `M${fx(px)} ${fx(py)}`;
-    for (let k = 0; k < 4; k++) {
-      const [mx, my] = go(px, py, a + (k % 2 ? 38 : -38), size * 0.09);
-      const [qx, qy] = go(px, py, a + between(r, -12, 12), size * 0.13);
-      d += `Q${fx(mx)} ${fx(my)} ${fx(qx)} ${fx(qy)}`;
-      [px, py] = [qx, qy];
-      if (k % 2) bladders += oval(px, py + size * 0.012, size * 0.018, size * 0.014);
-    }
-  }
-  return `<path d="${d}" transform="translate(${fx(size * 0.02)} ${fx(size * 0.025)})" style="fill:none;stroke:#8a6a3c;stroke-opacity:.25;stroke-width:${fx(size * 0.035)};stroke-linecap:round"/><path d="${d}" style="fill:none;stroke:${colour};stroke-width:${fx(size * 0.032)};stroke-linecap:round"/><path d="${bladders}" style="fill:${mix(colour, '#ffffff', 0.25)}"/>`;
-}
-
 /** The front of a wave: how high the water's edge is at x, waving gently, about y = 0 (px). M sets its size. */
 function swash(r, M) {
   const list = [
@@ -2025,24 +1991,10 @@ const wetSand = (W, y, h) =>
   `<defs><linearGradient id="bm-wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf9f" stop-opacity="0"/><stop offset=".25" stop-color="#dcbc86"/><stop offset="1" stop-color="#c9a56c"/></linearGradient></defs>` +
   `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(h)}" style="fill:url(#bm-wet)"/>`;
 
-/** A gull's footprints, from (x, y) to the right edge W, climbing at angle a; none where `skip(x, y)` says so. M sets their size. */
-function gullTracks(x, y, W, a, M, skip = () => false) {
-  let tracks = '';
-  for (let k = 0; x < W + 10; k++) {
-    x += Math.cos(a) * M * 0.035;
-    y += Math.sin(a) * M * 0.035;
-    const side = k % 2 ? 1 : -1;
-    if (skip(x, y)) continue;
-    // three toes ahead and a short one behind
-    tracks += `<path d="M-.3 0H1.1M0 0 .85-.62M0 0 .85.62" transform="translate(${fx(x)} ${fx(y + side * M * 0.012)}) rotate(${fx((a * 180) / Math.PI + side * 6)}) scale(${fx(M * 0.016)})"/>`;
-  }
-  return `<g style="stroke:#a88a5c;stroke-opacity:.5;stroke-width:.11;stroke-linecap:round;fill:none">${tracks}</g>`;
-}
-
 /**
  * Seaside: a beach from above: a sunshade over a towel, a sandcastle, a ball, a
- * crab, baby turtles on their way to the water, shells and footprints, and
- * waves taking turns to wash in.
+ * crab, baby turtles on their way to the water, shells, and waves taking turns
+ * to wash in.
  */
 function seaside(r) {
   const { W, H, M, wide } = view();
@@ -2059,14 +2011,7 @@ function seaside(r) {
   const ball = [W * (wide ? 0.32 : 0.9), H * (wide ? 0.12 : 0.17), M * (wide ? 0.13 : 0.15)];
   const bottle = [W * (wide ? 0.6 : 0.9), H * (wide ? 0.755 : 0.735), M * 0.13];
   const scuttle = [W * (wide ? 0.33 : 0.2), H * (wide ? 0.6 : 0.7), M * (wide ? 0.1 : 0.12)]; // (the crab)
-  // a walk down to the water, a gull's along the shore, and seaweed on the tide line
-  art += footsteps(
-    towel[0] + towel[2] * 0.75,
-    towel[1] + towel[2] * 1.15,
-    W * (wide ? 0.4 : 0.42),
-    shore + H * 0.02,
-    M * 0.078
-  );
+  const nest = [W * (wide ? 0.68 : 0.64), H * (wide ? 0.5 : 0.56)]; // (where the baby turtles set off)
   const big = [
     shade,
     [towel[0], towel[1], towel[2] * 1.7],
@@ -2076,18 +2021,11 @@ function seaside(r) {
     ball,
     bottle,
     [scuttle[0] + W * 0.05, scuttle[1] + scuttle[2] * 0.4, scuttle[2] + W * 0.1],
+    [nest[0] + M * 0.04, nest[1], M * 0.16],
+    [nest[0] + M * 0.06, (nest[1] + shore) / 2, M * 0.16],
   ];
   /** Is (x, y) within `room` px of one of the big things? */
   const taken = (x, y, room) => big.some(([bx, by, size]) => Math.hypot(bx - x, by - y) < size * 0.55 + room);
-  art += gullTracks(W * 0.45, shore - H * 0.1, W, between(r, -0.3, -0.2), M, (x, y) => taken(x, y, M * 0.02));
-  for (let i = 0; i < Math.round((W / M) * 3); i++)
-    art += seaweed(
-      r,
-      W * ((i * 0.618 + 0.3) % 1),
-      shore - H * between(r, 0.055, 0.075),
-      M * between(r, 0.09, 0.14),
-      pick(r, ['#7f8f4a', '#9a7b45', '#6f8a55'])
-    );
   // shells, starfish and pebbles, wherever there's room near the edges
   const things = [
     SCALLOP,
@@ -2124,7 +2062,6 @@ function seaside(r) {
   let h = el('bg-glow', { background: 'linear-gradient(#fbf0da, #f7e6c5 60%, #f0d9ae)' }) + screen(art);
 
   // baby turtles going down to the sea, the crab, and the bottle the last tide left
-  const nest = [W * (wide ? 0.68 : 0.64), H * (wide ? 0.5 : 0.56)];
   h += hatchlings(
     r,
     nest[0],

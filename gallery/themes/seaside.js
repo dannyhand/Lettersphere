@@ -3,8 +3,8 @@
 //
 // A beach from above: a sunshade over a towel, a sandcastle, a bucket and
 // spade, a ball, a crab scuttling, baby turtles on their way to the water,
-// shells and footprints in the sand, gulls gliding over, and waves with lacy
-// edges taking turns to wash in. It's all SVG, moved by CSS.
+// shells, gulls gliding over, and waves with lacy edges taking turns to wash
+// in. It's all SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and seaside.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -24,8 +24,8 @@
 //
 // What's in it: background, win, scallop, whelk, sandDollar, starfish,
 // sunshade, towel, sandcastle, bucketAndSpade, beachBall, crab, babyTurtles,
-// seaTurtle, messageInABottle, rubberRing, flipFlops, seaweed, pebbles, gull,
-// waves, sand, bareFootprints, gullFootprints, sunlitSea.
+// seaTurtle, messageInABottle, rubberRing, flipFlops, pebbles, gull, waves,
+// sand, sunlitSea.
 
 // ---------------- the whole background ----------------
 
@@ -41,8 +41,8 @@ export function background(W, H) {
 
 /**
  * Seaside: a beach from above: a sunshade over a towel, a sandcastle, a ball, a
- * crab, baby turtles on their way to the water, shells and footprints, and
- * waves taking turns to wash in.
+ * crab, baby turtles on their way to the water, shells, and waves taking turns
+ * to wash in.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
@@ -60,14 +60,7 @@ function drawScene(r, W, H) {
   const ball = [W * (wide ? 0.32 : 0.9), H * (wide ? 0.12 : 0.17), M * (wide ? 0.13 : 0.15)];
   const bottle = [W * (wide ? 0.6 : 0.9), H * (wide ? 0.755 : 0.735), M * 0.13];
   const scuttle = [W * (wide ? 0.33 : 0.2), H * (wide ? 0.6 : 0.7), M * (wide ? 0.1 : 0.12)]; // (the crab)
-  // a walk down to the water, a gull's along the shore, and seaweed on the tide line
-  art += footsteps(
-    towel[0] + towel[2] * 0.75,
-    towel[1] + towel[2] * 1.15,
-    W * (wide ? 0.4 : 0.42),
-    shore + H * 0.02,
-    M * 0.078
-  );
+  const nest = [W * (wide ? 0.68 : 0.64), H * (wide ? 0.5 : 0.56)]; // (where the baby turtles set off)
   const big = [
     shade,
     [towel[0], towel[1], towel[2] * 1.7],
@@ -77,18 +70,11 @@ function drawScene(r, W, H) {
     ball,
     bottle,
     [scuttle[0] + W * 0.05, scuttle[1] + scuttle[2] * 0.4, scuttle[2] + W * 0.1],
+    [nest[0] + M * 0.04, nest[1], M * 0.16],
+    [nest[0] + M * 0.06, (nest[1] + shore) / 2, M * 0.16],
   ];
   /** Is (x, y) within `room` px of one of the big things? */
   const taken = (x, y, room) => big.some(([bx, by, size]) => Math.hypot(bx - x, by - y) < size * 0.55 + room);
-  art += gullTracks(W * 0.45, shore - H * 0.1, W, between(r, -0.3, -0.2), M, (x, y) => taken(x, y, M * 0.02));
-  for (let i = 0; i < Math.round((W / M) * 3); i++)
-    art += wrack(
-      r,
-      W * ((i * 0.618 + 0.3) % 1),
-      shore - H * between(r, 0.055, 0.075),
-      M * between(r, 0.09, 0.14),
-      pick(r, ['#7f8f4a', '#9a7b45', '#6f8a55'])
-    );
   // shells, starfish and pebbles, wherever there's room near the edges
   const things = [
     SCALLOP,
@@ -125,7 +111,6 @@ function drawScene(r, W, H) {
   let h = el('seaside-glow', { background: 'linear-gradient(#fbf0da, #f7e6c5 60%, #f0d9ae)' }) + screen(art);
 
   // baby turtles going down to the sea, the crab, and the bottle the last tide left
-  const nest = [W * (wide ? 0.68 : 0.64), H * (wide ? 0.5 : 0.56)];
   h += hatchlings(
     r,
     nest[0],
@@ -493,10 +478,6 @@ export const rubberRing = (size) =>
 /** A pair of flip-flops, `size` px across. */
 export const flipFlops = (size) => box(size, size, `<svg viewBox="-38 -39 78 78">${FLIP_FLOPS}</svg>`);
 
-/** Seaweed washed up on the sand, `size` px across. */
-export const seaweed = (size, colour = '#6f8a55') =>
-  box(size, size, screen(wrack(seeded(6), size / 2, size * 0.5, size * 0.86, colour)));
-
 /** Three pebbles lying together, in a box `size` px across. */
 export const pebbles = (size) =>
   box(
@@ -547,37 +528,6 @@ export function sand(w, h, seed = 3) {
   const r = seeded(seed);
   const patches = Math.round(3 + (3 * Math.max(w, h)) / Math.min(w, h));
   return box(w, h, el('seaside-sand', { inset: '0' }) + screen(drySand(r, w, h, patches)), 'seaside-cut');
-}
-
-/** Bare footprints across the sand, filling a box of `w` x `h` px. */
-export function bareFootprints(w, h) {
-  const size = Math.min(w * 0.22, h * 0.3);
-  const down = h > w;
-  return box(
-    w,
-    h,
-    el('seaside-sand', { inset: '0' }) +
-      screen(
-        drySand(seeded(5), w, h, 2) +
-          (down
-            ? footsteps(w * 0.36, h * 1.06, w * 0.62, -h * 0.06, size)
-            : footsteps(-w * 0.04, h * 0.66, w * 1.04, h * 0.36, size))
-      ),
-    'seaside-cut'
-  );
-}
-
-/** A gull's footprints across the sand, filling a box of `w` x `h` px. */
-export function gullFootprints(w, h) {
-  const M = Math.min(w * 1.9, h * 3.6); // (what their size is a part of)
-  const a = -Math.min(0.5, Math.atan2(h * 0.4, w));
-  return box(
-    w,
-    h,
-    el('seaside-sand', { inset: '0' }) +
-      screen(drySand(seeded(8), w, h, 1) + gullTracks(-20, h / 2 - Math.tan(a) * (w / 2 + 20), w, a, M)),
-    'seaside-cut'
-  );
 }
 
 /** The sun glinting on the sea, filling a box of `w` x `h` px. */
@@ -984,41 +934,6 @@ function hatchlings(r, x, y, n, size, [dx, dy], secs) {
   );
 }
 
-// The mark of a bare right foot, its toes to the top, about (0, 0), 50 long.
-const FOOTPRINT = `M-2.500-13C3.500-15.500 8-12 8.500-6C9 0 6 4.500 6 10.500C7 17 5 24-1 24.500C-7 24.500-8.500 18-7 11C-6 5-8.500 0-8.500-6.500C-8.500-11-6.500-12-2.500-13Z${oval(-5.6, -18.6, 2.9, 3.7, -8)}${oval(-0.2, -20.4, 1.9, 2.5)}${oval(3.6, -19.2, 1.7, 2.2, 10)}${oval(6.6, -17, 1.5, 2, 18)}${oval(8.9, -13.8, 1.3, 1.8, 26)}`;
-
-/** Bare footprints from (x0, y0) to (x1, y1), `size` px long each. */
-function footsteps(x0, y0, x1, y1, size) {
-  const a = (Math.atan2(x1 - x0, y0 - y1) * 180) / Math.PI;
-  const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / (size * 1.25));
-  let h = '';
-  for (let i = 0; i <= n; i++) {
-    const side = i % 2 ? 1 : -1;
-    const [x, y] = go(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, a + 90, side * size * 0.24);
-    h += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a + side * 7)}) scale(${fx((size / 50) * side * 100) / 100} ${fx((size / 50) * 100) / 100})"><path d="${FOOTPRINT}" transform="translate(${side * 1.4} 1.400)" style="fill:#fffaf0;fill-opacity:.8"/><path d="${FOOTPRINT}" style="fill:#c79f66;fill-opacity:.5"/></g>`;
-  }
-  return h;
-}
-
-/** Seaweed washed up at (x, y), about `size` px across. */
-function wrack(r, x, y, size, colour) {
-  let d = '';
-  let bladders = '';
-  for (let i = 0; i < 5; i++) {
-    const a = between(r, 60, 120) + (i % 2 ? 180 : 0);
-    let [px, py] = [x + size * between(r, -0.08, 0.08), y];
-    d += `M${fx(px)} ${fx(py)}`;
-    for (let k = 0; k < 4; k++) {
-      const [mx, my] = go(px, py, a + (k % 2 ? 38 : -38), size * 0.09);
-      const [qx, qy] = go(px, py, a + between(r, -12, 12), size * 0.13);
-      d += `Q${fx(mx)} ${fx(my)} ${fx(qx)} ${fx(qy)}`;
-      [px, py] = [qx, qy];
-      if (k % 2) bladders += oval(px, py + size * 0.012, size * 0.018, size * 0.014);
-    }
-  }
-  return `<path d="${d}" transform="translate(${fx(size * 0.02)} ${fx(size * 0.025)})" style="fill:none;stroke:#8a6a3c;stroke-opacity:.25;stroke-width:${fx(size * 0.035)};stroke-linecap:round"/><path d="${d}" style="fill:none;stroke:${colour};stroke-width:${fx(size * 0.032)};stroke-linecap:round"/><path d="${bladders}" style="fill:${mix(colour, '#ffffff', 0.25)}"/>`;
-}
-
 /** The front of a wave: how high the water's edge is at x, waving gently, about y = 0 (px). M sets its size. */
 function swash(r, M) {
   const list = [
@@ -1180,20 +1095,6 @@ const wetSand = (W, y, h) =>
   `<defs><linearGradient id="seaside-wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf9f" stop-opacity="0"/><stop offset=".25" stop-color="#dcbc86"/><stop offset="1" stop-color="#c9a56c"/></linearGradient></defs>` +
   `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(h)}" style="fill:url(#seaside-wet)"/>`;
 
-/** A gull's footprints, from (x, y) to the right edge W, climbing at angle a; none where `skip(x, y)` says so. M sets their size. */
-function gullTracks(x, y, W, a, M, skip = () => false) {
-  let tracks = '';
-  for (let k = 0; x < W + 10; k++) {
-    x += Math.cos(a) * M * 0.035;
-    y += Math.sin(a) * M * 0.035;
-    const side = k % 2 ? 1 : -1;
-    if (skip(x, y)) continue;
-    // three toes ahead and a short one behind
-    tracks += `<path d="M-.3 0H1.1M0 0 .85-.62M0 0 .85.62" transform="translate(${fx(x)} ${fx(y + side * M * 0.012)}) rotate(${fx((a * 180) / Math.PI + side * 6)}) scale(${fx(M * 0.016)})"/>`;
-  }
-  return `<g style="stroke:#a88a5c;stroke-opacity:.5;stroke-width:.11;stroke-linecap:round;fill:none">${tracks}</g>`;
-}
-
 /** A small fish seen from above, swimming up, about (0, 0), 24 long. */
 const FISH_ABOVE =
   '<path d="M0-11C3.500-8 4 1 1.400 7L3.600 12.500L0 10.500L-3.600 12.500L-1.400 7C-4 1-3.500-8 0-11Z" style="fill:#1d7c94"/><path d="M0-9C1.400-6 1.400 2 .4 6H-.4C-1.400 2-1.400-6 0-9Z" style="fill:#8fdfe6"/>';
@@ -1255,8 +1156,6 @@ function el(cls, vars, inner = '') {
 const between = (r, a, b) => a + r() * (b - a);
 /** An angle for CSS: 12.345 -> "12.35deg". */
 const deg = (d) => `${fx(d)}deg`;
-/** One of a list, at random. */
-const pick = (r, list) => list[Math.floor(r() * list.length)];
 /** An SVG as big as the scene, drawn in its pixels. */
 const screen = (inner, cls = 'seaside-full') =>
   `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
@@ -1324,13 +1223,6 @@ export const items = [
   { id: 'ball', name: { en: 'Beach ball', es: 'Pelota de playa' }, draw: (s) => beachBall(s) },
   { id: 'gull', name: { en: 'Gull', es: 'Gaviota' }, draw: (s) => gull(s) },
   { id: 'bucket', name: { en: 'Bucket and spade', es: 'Cubo y pala' }, draw: (s) => bucketAndSpade(s) },
-  {
-    id: 'bare-footprints',
-    name: { en: 'Footprints', es: 'Huellas' },
-    fills: true,
-    wide: true,
-    draw: (w, h) => bareFootprints(w, h),
-  },
   { id: 'whelk', name: { en: 'Whelk', es: 'Caracola' }, draw: (s) => whelk(s) },
   {
     id: 'bottle',
@@ -1340,15 +1232,7 @@ export const items = [
   { id: 'ring', name: { en: 'Rubber ring', es: 'Flotador' }, draw: (s) => rubberRing(s) },
   { id: 'sand-dollar', name: { en: 'Sand dollar', es: 'Dólar de arena' }, draw: (s) => sandDollar(s) },
   { id: 'flip-flops', name: { en: 'Flip-flops', es: 'Chanclas' }, draw: (s) => flipFlops(s) },
-  {
-    id: 'footprints',
-    name: { en: 'Gull footprints', es: 'Huellas de gaviota' },
-    fills: true,
-    wide: true,
-    draw: (w, h) => gullFootprints(w, h),
-  },
   { id: 'pebbles', name: { en: 'Pebbles', es: 'Guijarros' }, draw: (s) => pebbles(s) },
-  { id: 'seaweed', name: { en: 'Seaweed', es: 'Algas' }, draw: (s) => seaweed(s) },
   {
     id: 'sunlit-sea',
     name: { en: 'Sunlit sea', es: 'Mar al sol' },

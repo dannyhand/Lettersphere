@@ -1,12 +1,11 @@
 @@about
-A beach from above: a sunshade over a towel, a sandcastle, a bucket and spade, a ball, a crab scuttling, baby turtles on their way to the water, shells and footprints in the sand, gulls gliding over, and waves with lacy edges taking turns to wash in. It's all SVG, moved by CSS.
+A beach from above: a sunshade over a towel, a sandcastle, a bucket and spade, a ball, a crab scuttling, baby turtles on their way to the water, shells, gulls gliding over, and waves with lacy edges taking turns to wash in. It's all SVG, moved by CSS.
 @@one starfish
 @@call starfish(160)
 @@win A big wave sweeps up over the whole beach, with turtles and shoals of fish swimming in it, then draws back and leaves new shells and the sand sparkling.
 @@rename
 turtle turtleParts
 crab crabAt
-seaweed wrack
 @@things
 /** A scallop shell on the sand, `size` px across. */
 export const scallop = (size) => onSand(SCALLOP, size, -18);
@@ -89,9 +88,6 @@ export const rubberRing = (size) =>
 /** A pair of flip-flops, `size` px across. */
 export const flipFlops = (size) => box(size, size, `<svg viewBox="-38 -39 78 78">${FLIP_FLOPS}</svg>`);
 
-/** Seaweed washed up on the sand, `size` px across. */
-export const seaweed = (size, colour = '#6f8a55') => box(size, size, screen(wrack(seeded(6), size / 2, size * 0.5, size * 0.86, colour)));
-
 /** Three pebbles lying together, in a box `size` px across. */
 export const pebbles = (size) =>
   box(
@@ -142,32 +138,6 @@ export function sand(w, h, seed = 3) {
   const r = seeded(seed);
   const patches = Math.round(3 + (3 * Math.max(w, h)) / Math.min(w, h));
   return box(w, h, el('seaside-sand', { inset: '0' }) + screen(drySand(r, w, h, patches)), 'seaside-cut');
-}
-
-/** Bare footprints across the sand, filling a box of `w` x `h` px. */
-export function bareFootprints(w, h) {
-  const size = Math.min(w * 0.22, h * 0.3);
-  const down = h > w;
-  return box(
-    w,
-    h,
-    el('seaside-sand', { inset: '0' }) +
-      screen(drySand(seeded(5), w, h, 2) + (down ? footsteps(w * 0.36, h * 1.06, w * 0.62, -h * 0.06, size) : footsteps(-w * 0.04, h * 0.66, w * 1.04, h * 0.36, size))),
-    'seaside-cut'
-  );
-}
-
-/** A gull's footprints across the sand, filling a box of `w` x `h` px. */
-export function gullFootprints(w, h) {
-  const M = Math.min(w * 1.9, h * 3.6); // (what their size is a part of)
-  const a = -Math.min(0.5, Math.atan2(h * 0.4, w));
-  return box(
-    w,
-    h,
-    el('seaside-sand', { inset: '0' }) +
-      screen(drySand(seeded(8), w, h, 1) + gullTracks(-20, h / 2 - Math.tan(a) * (w / 2 + 20), w, a, M)),
-    'seaside-cut'
-  );
 }
 
 /** The sun glinting on the sea, filling a box of `w` x `h` px. */
@@ -258,14 +228,11 @@ const onSand = (thing, size, turn) =>
 { id: 'ball', name: { en: 'Beach ball', es: 'Pelota de playa' }, draw: (s) => beachBall(s) },
 { id: 'gull', name: { en: 'Gull', es: 'Gaviota' }, draw: (s) => gull(s) },
 { id: 'bucket', name: { en: 'Bucket and spade', es: 'Cubo y pala' }, draw: (s) => bucketAndSpade(s) },
-{ id: 'bare-footprints', name: { en: 'Footprints', es: 'Huellas' }, fills: true, wide: true, draw: (w, h) => bareFootprints(w, h) },
 { id: 'whelk', name: { en: 'Whelk', es: 'Caracola' }, draw: (s) => whelk(s) },
 { id: 'bottle', name: { en: 'Message in a bottle', es: 'Mensaje en una botella' }, draw: (s) => messageInABottle(s) },
 { id: 'ring', name: { en: 'Rubber ring', es: 'Flotador' }, draw: (s) => rubberRing(s) },
 { id: 'sand-dollar', name: { en: 'Sand dollar', es: 'Dólar de arena' }, draw: (s) => sandDollar(s) },
 { id: 'flip-flops', name: { en: 'Flip-flops', es: 'Chanclas' }, draw: (s) => flipFlops(s) },
-{ id: 'footprints', name: { en: 'Gull footprints', es: 'Huellas de gaviota' }, fills: true, wide: true, draw: (w, h) => gullFootprints(w, h) },
 { id: 'pebbles', name: { en: 'Pebbles', es: 'Guijarros' }, draw: (s) => pebbles(s) },
-{ id: 'seaweed', name: { en: 'Seaweed', es: 'Algas' }, draw: (s) => seaweed(s) },
 { id: 'sunlit-sea', name: { en: 'Sunlit sea', es: 'Mar al sol' }, fills: true, draw: (w, h) => sunlitSea(w, h) },
 { id: 'sand', name: { en: 'Rippled sand', es: 'Arena ondulada' }, fills: true, draw: (w, h) => sand(w, h) },
