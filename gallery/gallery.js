@@ -55,6 +55,7 @@ const READY = [
   'plumage',
   'autumn',
   'library',
+  'canyon',
 ];
 
 const main = document.getElementById('gallery');

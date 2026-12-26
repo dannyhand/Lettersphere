@@ -693,6 +693,35 @@ function autumn(r) {
 }
 
 /**
+ * The sun blazing up in a win: a glow that swells out from (x, y) and rays that
+ * open with it, reaching `far` px. glow: a CSS gradient; rays: a path whose
+ * rays are 100 units long from 0,0; ink: the colours along them (as for `rad`).
+ * Both are made a third of their size and stretched: they're soft anyway, and a
+ * phone has a ninth of the picture to keep.
+ */
+function sunburst([x, y], far, glow, rays, ink) {
+  const R = far / 3;
+  return (
+    el('bn-sunburst', {
+      left: `${fx(x - R)}px`,
+      top: `${fx(y - R)}px`,
+      width: `${fx(R * 2)}px`,
+      height: `${fx(R * 2)}px`,
+      background: glow,
+    }) +
+    sprite(
+      'bn-rays',
+      x - R,
+      y - R,
+      R * 2,
+      R * 2,
+      '-100 -100 200 200',
+      `<defs>${rad('bn-ray', ink)}</defs><path d="${rays}" style="fill:url(#bn-ray)"/>`
+    )
+  );
+}
+
+/**
  * Win: the sun bursts through the trees and a gust takes the leaves: a flurry
  * blows across, then whirls up off the ground.
  */
@@ -700,35 +729,23 @@ function autumnWin(r, W, H) {
   const M = Math.min(W, H);
   const sun = [W * 0.68, H * 0.34];
   // the light: a glow round the sun, and rays fanning out from it
-  const reach = Math.max(W, H) * 0.8;
   let rays = '';
   for (let i = 0; i < 16; i++) {
     const a = ((i + between(r, -0.25, 0.25)) / 16) * Math.PI * 2;
     const half = between(r, 0.03, 0.075);
     rays += `M${fx(Math.cos(a - half) * 12)} ${fx(Math.sin(a - half) * 12)}L${fx(Math.cos(a - half) * 100)} ${fx(Math.sin(a - half) * 100)}L${fx(Math.cos(a + half) * 100)} ${fx(Math.sin(a + half) * 100)}L${fx(Math.cos(a + half) * 12)} ${fx(Math.sin(a + half) * 12)}Z`;
   }
-  const light =
-    el('bn-sunburst', {
-      left: `${fx(sun[0] - reach)}px`,
-      top: `${fx(sun[1] - reach)}px`,
-      width: `${fx(reach * 2)}px`,
-      height: `${fx(reach * 2)}px`,
-      background:
-        'radial-gradient(closest-side, rgba(255, 238, 190, 0.95), rgba(255, 206, 120, 0.6) 14%, rgba(255, 170, 80, 0.28) 45%, transparent)',
-    }) +
-    sprite(
-      'bn-rays',
-      sun[0] - reach,
-      sun[1] - reach,
-      reach * 2,
-      reach * 2,
-      '-100 -100 200 200',
-      `<defs>${rad('bn-ray', [
-        [0, '#ffe6ac', 0.7],
-        [0.5, '#ffd080', 0.3],
-        [1, '#ffd080', 0],
-      ])}</defs><path d="${rays}" style="fill:url(#bn-ray)"/>`
-    );
+  const light = sunburst(
+    sun,
+    Math.max(W, H) * 0.8,
+    'radial-gradient(closest-side, rgba(255, 238, 190, 0.95), rgba(255, 206, 120, 0.6) 14%, rgba(255, 170, 80, 0.28) 45%, transparent)',
+    rays,
+    [
+      [0, '#ffe6ac', 0.7],
+      [0.5, '#ffd080', 0.3],
+      [1, '#ffd080', 0],
+    ]
+  );
   let h = '';
   for (let i = 0; i < 40; i++) {
     const s = between(r, 3, 6.5);
@@ -3501,10 +3518,11 @@ const SWIFT =
  * it steps down, cliff and ledge by turns, to its foot by the river.
  * `dir` 1 is a wall on the left (its distances are from the left edge), -1
  * on the right. `rim` and `foot` are [distance from the edge, y]; `depth`
- * 0 (near) to 1 (far) pales it with distance. Returns its picture and its
- * profile (screen points from the rim down to the foot).
+ * 0 (near) to 1 (far) pales it with distance; `bare`: a ledge with no scrub on
+ * it (counted from the rim). Returns its picture and its profile (screen points
+ * from the rim down to the foot).
  */
-function canyonWall(r, id, W, H, M, dir, rim, foot, steps, depth) {
+function canyonWall(r, id, W, H, M, dir, rim, foot, steps, depth, bare = 0) {
   // a distance from this wall's own edge of the screen, as a screen x
   const X = (d) => (dir > 0 ? d : W - d);
   // the profile, from the rim down: [distance from the edge, y]
@@ -3562,7 +3580,7 @@ function canyonWall(r, id, W, H, M, dir, rim, foot, steps, depth) {
   for (let i = 2; i < prof.length; i += 2) {
     const [d0, y0] = prof[i];
     const [dp] = prof[i - 1];
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < 2 && i !== bare * 2; k++) {
       const bd = dp + (d0 - dp) * between(r, 0.15, 0.85);
       const s = M * between(r, 0.012, 0.024) * (1 - depth * 0.45);
       const by = prof[i - 1][1] + (y0 - prof[i - 1][1]) * ((bd - dp) / (d0 - dp || 1));
@@ -3602,6 +3620,139 @@ function butte(x, base, w, h, fill, lit, sun) {
   );
 }
 
+/** A river's middle and its half-width at a height y: [x, half], from its course ([x, y, half] each, far to near). */
+function riverAt(course, y) {
+  const k = Math.max(
+    1,
+    course.findIndex((c) => c[1] >= y)
+  );
+  const [p, q] = [course[k - 1], course[k]];
+  const t = Math.min(1, Math.max(0, (y - p[1]) / (q[1] - p[1] || 1)));
+  return [p[0] + (q[0] - p[0]) * t, p[2] + (q[2] - p[2]) * t];
+}
+
+/**
+ * A river's shape, as path data, from its course: its banks `wider(t)` px
+ * further out (t: 0 far off, 1 close by). Smooth lines through the course's
+ * points, down one side and back up the other.
+ */
+function riverShape(course, wider) {
+  const down = course.map(([x, y, half], i) => [x, y, half + wider(i / (course.length - 1))]);
+  const up = [...down].reverse();
+  /** Along a bank (side: -1 or 1), from each point to the next. */
+  const bank = (pts, side) =>
+    pts
+      .slice(1)
+      .map(([x1, y1, h1], i) => {
+        const [x0, y0, h0] = pts[i];
+        const ym = fx((y0 + y1) / 2);
+        return `C${fx(x0 + side * h0)} ${ym} ${fx(x1 + side * h1)} ${ym} ${fx(x1 + side * h1)} ${fx(y1)}`;
+      })
+      .join('');
+  const [x0, y0, h0] = down[0];
+  const [x1, y1, h1] = up[0];
+  return `M${fx(x0 - h0)} ${fx(y0)}${bank(down, -1)}L${fx(x1 + h1)} ${fx(y1)}${bank(up, 1)}Z`;
+}
+/** A river (needs the bn-river paint), with sand along its banks, light lines following its current, and a stream running into it (its path). */
+function riverPicture(course, M, stream = '') {
+  /** A line down the river, `off` of its half width from the middle. */
+  const line = (off) =>
+    course
+      .map(([x1, y1, h1], i) => {
+        if (!i) return `M${fx(x1 + off * h1)} ${fx(y1)}`;
+        const [x0, y0, h0] = course[i - 1];
+        const ym = fx((y0 + y1) / 2);
+        return `C${fx(x0 + off * h0)} ${ym} ${fx(x1 + off * h1)} ${ym} ${fx(x1 + off * h1)} ${fx(y1)}`;
+      })
+      .join('');
+  return (
+    // the sand, wet at the water's edge, then the water
+    `<path d="${riverShape(course, (t) => M * (0.003 + t * 0.024))}" style="fill:#d08a72;fill-opacity:.6"/>` +
+    (stream &&
+      `<path d="${stream}" style="fill:url(#bn-river);stroke:#b0687a;stroke-width:${fx(M * 0.006)}"/>`) +
+    `<path d="${riverShape(course, (t) => M * (0.0015 + t * 0.009))}" style="fill:#8a4058;fill-opacity:.55"/>` +
+    (stream && `<path d="${stream}" style="fill:url(#bn-river)"/>`) +
+    `<path d="${riverShape(course, () => 0)}" style="fill:url(#bn-river)"/>` +
+    [-0.45, 0.1, 0.5]
+      .map(
+        (off) =>
+          `<path d="${line(off)}" style="fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:${fx(Math.max(1, M * 0.004))};stroke-dasharray:${fx(M * 0.05)} ${fx(M * 0.07)}"/>`
+      )
+      .join('')
+  );
+}
+
+/** A boulder lying at (x, y), about 3 * q across: k (0 to 2) says which of its three shapes it has. */
+function boulder(x, y, q, k) {
+  const [shape, top, side] = [
+    [
+      'M-15 0L-13 -8L-6 -13L4 -14L12 -9L15 0Z',
+      'M-13 -8L-6 -13L4 -14L6 -9L-4 -6Z',
+      'M4 -14L12 -9L15 0H7L6 -9Z',
+    ],
+    ['M-14 0L-12 -6L-3 -10L7 -8L14 0Z', 'M-12 -6L-3 -10L7 -8L2 -4.6Z', 'M7 -8L14 0H4L2 -4.6Z'],
+    ['M-12 0L-13 -9L-4 -16L6 -14L13 -5L12 0Z', 'M-13 -9L-4 -16L6 -14L1 -8Z', 'M6 -14L13 -5L12 0H3L1 -8Z'],
+  ][k];
+  return put(
+    `<ellipse cx="2" cy="0" rx="18" ry="3.4" style="fill:#2a0f30;fill-opacity:.55"/><path d="${shape}" style="fill:#7d2f4b"/><path d="${top}" style="fill:#c56a5c"/><path d="${side}" style="fill:#562040"/>`,
+    x,
+    y,
+    q / 10
+  );
+}
+
+/** A yucca in flower against the sky, standing on (0, 0), 100 tall. */
+const YUCCA = (() => {
+  let blades = '';
+  for (let k = -5; k <= 5; k++) {
+    const a = (k * 15 * Math.PI) / 180;
+    const l = 42 - Math.abs(k) * 1.8;
+    const [x, y] = [Math.sin(a) * l, -Math.cos(a) * l];
+    // (each blade a long thin point)
+    blades += `M${fx(-Math.cos(a) * 2.6)} ${fx(-Math.sin(a) * 2.6)}L${fx(x)} ${fx(y)}L${fx(Math.cos(a) * 2.6)} ${fx(Math.sin(a) * 2.6)}Z`;
+  }
+  let bells = '';
+  for (let i = 0; i < 17; i++) {
+    const t = i / 16;
+    const out = (1 - t) * 11 + 1.6;
+    const x = (i % 2 ? 1 : -1) * out * (i % 4 < 2 ? 1 : 0.45);
+    bells += `<ellipse cx="${fx(x)}" cy="${fx(-52 - t * 46)}" rx="${fx(3.6 - t)}" ry="${fx(4.8 - t * 1.4)}" transform="rotate(${fx(x * -2.4)} ${fx(x)} ${fx(-52 - t * 46)})" style="fill:${['#f7e2cc', '#e9b9ac'][i % 3 ? 0 : 1]}"/>`;
+  }
+  return `<path d="M-1.3 0L-.7 -98H.7L1.3 0Z" style="fill:#2b1230"/>${bells}<path d="${blades}" style="fill:#2b1230"/>`;
+})();
+
+/** A twisted juniper against the sky, standing on (0, 0), 100 tall. */
+const JUNIPER =
+  '<path d="M-6 1C-3 -4 -4 -12 -6 -20C-8 -28 -3 -36 3 -42C6 -46 4 -54 -2 -64L4 -66C10 -56 13 -48 9 -40C6 -33 3 -27 5 -18C6 -10 6 -4 9 1ZM0 -36C-8 -44 -18 -46 -27 -45C-34 -46 -38 -52 -40 -58L-36 -60C-33 -54 -30 -51 -25 -50C-16 -50 -6 -48 4 -41Z" style="fill:#2b1230"/>' +
+  `<path d="${[
+    [-40, -64, 15, 8],
+    [-29, -71, 14, 8],
+    [-50, -58, 9, 5],
+    [0, -74, 18, 10],
+    [-12, -84, 15, 9],
+    [13, -83, 14, 9],
+    [3, -93, 12, 7],
+    [19, -66, 11, 6],
+  ]
+    .map((e) => oval(...e))
+    .join('')}" style="fill:#2b1230"/>`;
+
+/** A bighorn ram standing on (0, 0), looking right, 48 tall: its body, and its head (which nods) about its neck at (15, -30). */
+const RAM = {
+  body:
+    '<ellipse cy="0" rx="21" ry="2.2" style="fill:#2a0f30;fill-opacity:.5"/>' +
+    '<path d="M-14 -13L-16.4 0H-12.6L-9.6 -12ZM8 -13L6.6 0H10.4L12.4 -12Z" style="fill:#6d3a3a"/>' +
+    '<path d="M-19 -25C-18 -31 -9 -33 0 -32C6 -31.4 10 -33 13 -36L20 -29C18 -22 16 -16 11 -12.6C3 -10.6 -7 -10.6 -14 -12.6C-18 -15 -19.6 -20 -19 -25Z" style="fill:#a5654c"/>' +
+    '<path d="M-19 -25C-18 -20 -14 -18 -11 -12C-15 -12 -19.8 -17 -19 -25Z" style="fill:#f3dcc4"/><path d="M-11 -12.4C-4 -14 5 -14 11 -12.6C3 -10.4 -7 -10.4 -11 -12.4Z" style="fill:#f3dcc4"/>' +
+    '<path d="M-17.6 -16L-14.4 0H-10.6L-10 -15ZM5.6 -14.6L4 0H7.8L12.6 -14Z" style="fill:#8a4e41"/><path d="M-14.9 -2.4L-14.4 0H-10.6L-10.5 -2.4ZM4.3 -2.4L4 0H7.8L8.7 -2.4Z" style="fill:#2b1230"/>' +
+    '<path d="M-18.6 -26L-21.4 -23.4L-18.8 -22Z" style="fill:#6d3a3a"/><path d="M-17 -28.6C-11 -32 -2 -32.4 6 -31.4C9.6 -31.6 11.6 -34 13 -36" style="fill:none;stroke:#ffc68a;stroke-width:1.2;stroke-linecap:round"/>',
+  head:
+    '<path d="M12 -32C12 -39 16 -44 21 -45C25 -45 29.4 -40.6 32.4 -36C33 -33.6 31 -32.4 28.6 -33C25 -34 22 -32 19 -28.4Z" style="fill:#a5654c"/><path d="M29.4 -40.2L32.4 -36C33 -33.6 31 -32.4 28.6 -33C27.4 -33.6 27.6 -37 29.4 -40.2Z" style="fill:#f3dcc4"/><path d="M25 -40.6h.01" style="stroke:#1c0c1f;stroke-width:1.9;stroke-linecap:round"/>' +
+    // the great curled horn
+    '<path d="M23 -44.6C19 -50.6 10 -50 7.4 -43C5.4 -36 10.6 -30 17 -31.6C21.6 -33 22.4 -38.4 18.8 -40C16.4 -40.8 14.4 -39 15 -37C16.4 -38 18.4 -37 17.6 -35.4C15.6 -33.6 11.8 -35.8 12.2 -40C13 -45 18.6 -46.4 21.6 -42.8Z" style="fill:#e8c79c"/>' +
+    '<path d="M18.6 -47.6L18.4 -44.4M14 -47.6L15.2 -44.8M10 -45.2L12.8 -43.2M7.6 -41L12 -40.2M8 -36.4L12.6 -37.4M11 -32.8L14 -35.2" style="stroke:#a87c54;stroke-width:.9;stroke-linecap:round"/>',
+};
+
 /** A streak of evening cloud, w long: dusk above, the sun's colour underneath. */
 const cloudStreak = (x, y, w, h) =>
   `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(w / 2)}" ry="${fx(h)}" style="fill:#6c2f72;fill-opacity:.6"/>` +
@@ -3613,12 +3764,10 @@ const cloudStreak = (x, y, w, h) =>
  * catching the sky, a waterfall, hawks turning on the last warm air.
  */
 function canyon(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
+  const { W, H, M } = view();
   const hz = H * 0.46; // the horizon
   const sun = [W * 0.51, hz - M * 0.018];
-  layout.canyon = { sun, river: [] };
+  layout.canyon = { sun, river: [], edges: [] };
   let sky =
     '<defs>' +
     `<radialGradient id="bn-set" cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(Math.max(W, H) * 0.6)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff0b8" stop-opacity=".95"/><stop offset=".16" stop-color="#ffc56e" stop-opacity=".6"/><stop offset=".5" stop-color="#ff8a5a" stop-opacity=".2"/><stop offset="1" stop-color="#ff8a5a" stop-opacity="0"/></radialGradient>` +
@@ -3666,78 +3815,6 @@ function canyon(r) {
     const ah = M * 0.07;
     sky += `<path fill-rule="evenodd" d="M${fx(ax - aw * 0.7)} ${fx(hz + 3)}L${fx(ax - aw * 0.5)} ${fx(hz - ah * 0.8)}L${fx(ax - aw * 0.3)} ${fx(hz - ah)}H${fx(ax + aw * 0.4)}L${fx(ax + aw * 0.55)} ${fx(hz - ah * 0.7)}L${fx(ax + aw * 0.7)} ${fx(hz + 3)}ZM${fx(ax - aw * 0.25)} ${fx(hz + 3)}V${fx(hz - ah * 0.35)}A${fx(aw * 0.25)} ${fx(ah * 0.35)} 0 0 1 ${fx(ax + aw * 0.25)} ${fx(hz - ah * 0.35)}V${fx(hz + 3)}Z" style="fill:#9e3d5e"/>`;
   }
-  // the canyon's floor, and the river winding down it towards us
-  let land = `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#bn-floor2)"/>`;
-  {
-    const course = [
-      [0.515, hz + (H - hz) * 0.03, 0.006],
-      [0.47, hz + (H - hz) * 0.2, 0.022],
-      [0.55, hz + (H - hz) * 0.42, 0.05],
-      [0.45, hz + (H - hz) * 0.7, 0.1],
-      [0.52, H * 1.04, 0.17],
-    ].map(([xf, y, half]) => [xf * W, y, half * M]);
-    layout.canyon.river = course;
-    // each bank: a smooth line through the course's points, half its width to one side
-    const bank = (side) => {
-      let d = '';
-      for (let i = 1; i < course.length; i++) {
-        const [x0, y0, h0] = course[i - 1];
-        const [x1, y1, h1] = course[i];
-        const ym = (y0 + y1) / 2;
-        d += `C${fx(x0 + side * h0)} ${fx(ym)} ${fx(x1 + side * h1)} ${fx(ym)} ${fx(x1 + side * h1)} ${fx(y1)}`;
-      }
-      return d;
-    };
-    // the right bank's line, run the other way (from the near end back up to
-    // the horizon): the left bank down and this one back make the river's shape
-    const back = () => {
-      let d = '';
-      for (let i = course.length - 1; i > 0; i--) {
-        const [x0, y0, h0] = course[i];
-        const [x1, y1, h1] = course[i - 1];
-        const ym = (y0 + y1) / 2;
-        d += `C${fx(x0 + h0)} ${fx(ym)} ${fx(x1 + h1)} ${fx(ym)} ${fx(x1 + h1)} ${fx(y1)}`;
-      }
-      return d;
-    };
-    const [x0, y0, h0] = course[0];
-    const end = course[course.length - 1];
-    const water = `M${fx(x0 - h0)} ${fx(y0)}${bank(-1)}L${fx(end[0] + end[2])} ${fx(end[1])}${back()}Z`;
-    land +=
-      // sand along the banks, then the water
-      `<path d="${water}" style="fill:none;stroke:#e9a878;stroke-opacity:.55;stroke-width:${fx(M * 0.03)};stroke-linejoin:round"/>` +
-      `<path d="${water}" style="fill:url(#bn-river)"/>`;
-    // the current: light lines following the course
-    for (const off of [-0.45, 0.1, 0.5]) {
-      let d = `M${fx(x0 + off * h0)} ${fx(y0)}`;
-      for (let i = 1; i < course.length; i++) {
-        const [xa, ya, ha] = course[i - 1];
-        const [xb, yb, hb] = course[i];
-        const ym = (ya + yb) / 2;
-        d += `C${fx(xa + off * ha)} ${fx(ym)} ${fx(xb + off * hb)} ${fx(ym)} ${fx(xb + off * hb)} ${fx(yb)}`;
-      }
-      land += `<path d="${d}" style="fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:${fx(Math.max(1, M * 0.004))};stroke-dasharray:${fx(M * 0.05)} ${fx(M * 0.07)}"/>`;
-    }
-    // boulders along the floor
-    for (let i = 0; i < 26; i++) {
-      const t = between(r, 0.1, 1);
-      const y = hz + (H - hz) * t;
-      const x = W * between(r, 0.2, 0.8);
-      // (the river's middle and half-width at this height: boulders keep to the banks)
-      const k = Math.max(
-        1,
-        course.findIndex((c) => c[1] >= y)
-      );
-      const u = Math.min(1, Math.max(0, (y - course[k - 1][1]) / (course[k][1] - course[k - 1][1] || 1)));
-      const mid = course[k - 1][0] + (course[k][0] - course[k - 1][0]) * u;
-      const half = course[k - 1][2] + (course[k][2] - course[k - 1][2]) * u;
-      if (Math.abs(x - mid) < half * 1.35 + M * 0.02) continue;
-      const s = M * (0.006 + t * 0.02) * between(r, 0.6, 1.2);
-      land +=
-        `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s * 1.5)}" ry="${fx(s)}" style="fill:#2f1233;fill-opacity:.6"/>` +
-        `<path d="M${fx(x - s * 1.2)} ${fx(y - s * 0.4)}Q${fx(x)} ${fx(y - s * 1.3)} ${fx(x + s * 1.2)} ${fx(y - s * 0.4)}" style="fill:none;stroke:#ffb98a;stroke-opacity:.35;stroke-width:${fx(Math.max(0.8, s * 0.14))};stroke-linecap:round"/>`;
-    }
-  }
   // The walls, far to near: [left or right, rim, foot (each: distance from
   // that edge as a part of the width, y as a part of the height), steps, depth]
   const walls = [
@@ -3747,10 +3824,8 @@ function canyon(r) {
     [-1, [0.22, 0.385], [0.36, 0.765], 3, 0.5],
     [1, [0.09, 0.2], [0.3, 1.03], 4, 0],
     [-1, [0.075, 0.295], [0.27, 1.03], 4, 0],
-  ];
-  let lip = null; // where the waterfall pours off: the last ledge of the middle wall on the right
-  walls.forEach(([dir, rim, foot, steps, depth], i) => {
-    const wall = canyonWall(
+  ].map(([dir, rim, foot, steps, depth], i) =>
+    canyonWall(
       r,
       i,
       W,
@@ -3760,38 +3835,57 @@ function canyon(r) {
       [rim[0] * W, rim[1] * H],
       [foot[0] * W, foot[1] * H],
       steps,
-      depth
-    );
-    land += wall.svg;
-    if (i === 3) lip = [wall.prof[wall.prof.length - 2], wall.prof[wall.prof.length - 1]];
-  });
-  // on the near rims, dark against the sky: a twisted juniper and a yucca in flower
-  {
-    const jx = W - W * 0.035;
-    const jy = H * 0.295 - M * 0.012;
-    const s = M * 0.11;
-    land +=
-      `<path d="M${fx(jx)} ${fx(jy)}C${fx(jx - s * 0.1)} ${fx(jy - s * 0.3)} ${fx(jx + s * 0.12)} ${fx(jy - s * 0.45)} ${fx(jx - s * 0.05)} ${fx(jy - s * 0.75)}M${fx(jx)} ${fx(jy - s * 0.4)}C${fx(jx - s * 0.2)} ${fx(jy - s * 0.5)} ${fx(jx - s * 0.3)} ${fx(jy - s * 0.48)} ${fx(jx - s * 0.42)} ${fx(jy - s * 0.62)}" style="fill:none;stroke:#2b1230;stroke-width:${fx(s * 0.07)};stroke-linecap:round"/>` +
-      [
-        [-0.05, -0.82, 0.24],
-        [-0.42, -0.68, 0.2],
-        [0.12, -0.6, 0.16],
-        [-0.2, -0.9, 0.16],
-      ]
-        .map(
-          ([dx, dy, rr]) =>
-            `<ellipse cx="${fx(jx + s * dx)}" cy="${fx(jy + s * dy)}" rx="${fx(s * rr)}" ry="${fx(s * rr * 0.6)}" style="fill:#2b1230"/>`
-        )
-        .join('');
-    const yx = W * 0.045;
-    const yy = H * 0.2 - M * 0.012;
-    let blades = '';
-    for (let k = -4; k <= 4; k++)
-      blades += `M${fx(yx)} ${fx(yy)}l${fx(k * M * 0.01)} ${fx(-M * (0.045 - Math.abs(k) * 0.004))}`;
-    land +=
-      `<path d="${blades}M${fx(yx)} ${fx(yy)}v${fx(-M * 0.1)}" style="fill:none;stroke:#2b1230;stroke-width:${fx(Math.max(1.2, M * 0.006))};stroke-linecap:round"/>` +
-      `<ellipse cx="${fx(yx)}" cy="${fx(yy - M * 0.105)}" rx="${fx(M * 0.011)}" ry="${fx(M * 0.028)}" style="fill:#f3d9c0"/>`;
+      depth,
+      i === 4 ? 1 : 0
+    )
+  );
+  layout.canyon.edges = walls.map((wall) => wall.prof);
+  const perch = walls[4].prof.slice(1, 3); // the ledge the ram stands on
+  // the river winding down the floor towards us: [x, y, half its width], far to near
+  const course = [
+    [0.515, hz + (H - hz) * 0.03, 0.006],
+    [0.47, hz + (H - hz) * 0.2, 0.022],
+    [0.55, hz + (H - hz) * 0.42, 0.05],
+    [0.45, hz + (H - hz) * 0.7, 0.1],
+    [0.52, H * 1.04, 0.17],
+  ].map(([xf, y, half]) => [xf * W, y, half * M]);
+  layout.canyon.river = course;
+  // a waterfall off the last ledge of the middle wall on the right: where it
+  // is, and the stream that runs from its pool to the river
+  const [back, lip, base] = walls[3].prof.slice(-3);
+  const falls = {
+    x: lip[0] + Math.min(M * 0.05, (back[0] - lip[0]) * 0.6),
+    w: M * 0.04,
+    top: lip[1] - M * 0.004,
+    foot: base[1] + M * 0.012,
+  };
+  const mouth = falls.foot + M * 0.055;
+  const [mx] = riverAt(course, mouth);
+  const stream = `M${fx(falls.x - M * 0.014)} ${fx(falls.foot)}C${fx(falls.x - M * 0.02)} ${fx(mouth - M * 0.014)} ${fx(mx + M * 0.1)} ${fx(mouth - M * 0.018)} ${fx(mx)} ${fx(mouth - M * 0.012)}V${fx(mouth + M * 0.016)}C${fx(mx + M * 0.12)} ${fx(mouth + M * 0.006)} ${fx(falls.x + M * 0.01)} ${fx(mouth + M * 0.014)} ${fx(falls.x + M * 0.022)} ${fx(falls.foot)}Z`;
+  // boulders along the floor, the furthest first
+  const boulders = [];
+  for (let i = 0; i < 30; i++) {
+    const t = between(r, 0.1, 1);
+    const y = hz + (H - hz) * t;
+    const x = W * between(r, 0.2, 0.8);
+    const q = M * (0.005 + t * 0.015) * between(r, 0.6, 1.25);
+    // (they keep to the banks, and out of the stream)
+    const [mid, half] = riverAt(course, y);
+    if (Math.abs(x - mid) < half * 1.25 + M * 0.035 + q * 1.6) continue;
+    if (x > mid && x < falls.x + M * 0.07 && Math.abs(y - mouth + M * 0.02) < M * 0.05) continue;
+    boulders.push([x, y, q, i % 3]);
   }
+  boulders.sort((p, q) => p[1] - q[1]);
+  const land =
+    `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#bn-floor2)"/>` +
+    riverPicture(course, M, stream) +
+    boulders.map((spot) => boulder(...spot)).join('') +
+    walls.map((wall) => wall.svg).join('') +
+    // on the near rims, dark against the sky: a twisted juniper and a yucca in flower
+    put(JUNIPER, W * 0.968, H * 0.295 - M * 0.009, M * 0.00125) +
+    put(YUCCA, W * 0.045, H * 0.2 - M * 0.006, M * 0.00135) +
+    // the pool the falls land in
+    `<ellipse cx="${fx(falls.x)}" cy="${fx(falls.foot + M * 0.004)}" rx="${fx(M * 0.058)}" ry="${fx(M * 0.014)}" style="fill:url(#bn-river)"/><ellipse cx="${fx(falls.x)}" cy="${fx(falls.foot + M * 0.002)}" rx="${fx(M * 0.036)}" ry="${fx(M * 0.007)}" style="fill:#d6f0ec;fill-opacity:.7"/>`;
   let h =
     el('bg-glow', {
       background: `linear-gradient(#24163f, #4b2466 ${fx((hz / H) * 28)}%, #a03870 ${fx((hz / H) * 62)}%, #ef6f43 ${fx((hz / H) * 88)}%, #ffc873 ${fx((hz / H) * 100)}%, #6b2a4c)`,
@@ -3823,33 +3917,43 @@ function canyon(r) {
       `<svg viewBox="0 0 100 14" preserveAspectRatio="none">${cloudStreak(50, 6, 96, 4.2)}</svg>`
     );
   }
+  h += '<div class="bg-full bn-beyond"></div>'; // (the win's blaze goes here, behind the walls)
   h += screen(land);
   // a waterfall down the middle wall on the right: the water itself (streaks
   // sliding down inside a narrow window) and the mist where it lands
   {
-    const fw = M * 0.022;
-    const fxm = lip[0][0] - fw * 0.2;
-    const top = lip[0][1] - M * 0.004;
-    const fall = lip[1][1] - top + M * 0.004;
+    const { x, w, top, foot } = falls;
     let streaks = '';
-    for (let i = 0; i < 16; i++) {
-      streaks += `<rect x="${fx(between(r, 0, 16))}" y="${fx(i * 12.5)}" width="${fx(between(r, 1.5, 4))}" height="${fx(between(r, 10, 26))}" rx="1"/>`;
-    }
-    h +=
-      el(
-        'bn-falls',
-        { left: `${fx(fxm - fw / 2)}px`, top: `${fx(top)}px`, width: `${fx(fw)}px`, height: `${fx(fall)}px` },
-        `<svg viewBox="0 0 20 200" preserveAspectRatio="none" style="--d:1.1s"><g style="fill:#fff;fill-opacity:.85">${streaks}${streaks.replace(/y="([\d.]+)"/g, (m, v) => `y="${fx(+v - 200)}"`)}</g></svg>`
-      ) +
-      el('bn-halo', {
-        left: `${fx(fxm - M * 0.045)}px`,
-        top: `${fx(top + fall - M * 0.03)}px`,
-        width: `${fx(M * 0.09)}px`,
-        height: `${fx(M * 0.06)}px`,
+    for (let i = 0; i < 30; i++)
+      streaks += `<rect x="${fx(between(r, 0, 37))}" y="${fx(i * 6.6)}" width="${fx(between(r, 1.2, 3.4))}" height="${fx(between(r, 12, 34))}" rx="1"/>`;
+    h += el(
+      'bn-falls',
+      { left: `${fx(x - w / 2)}px`, top: `${fx(top)}px`, width: `${fx(w)}px`, height: `${fx(foot - top)}px` },
+      `<svg viewBox="0 0 40 200" preserveAspectRatio="none" style="--d:1.3s"><g style="fill:#fff;fill-opacity:.75">${streaks}${streaks.replace(/y="([\d.]+)"/g, (m, v) => `y="${fx(+v - 200)}"`)}</g></svg>`
+    );
+    for (let i = 0; i < 3; i++) {
+      const s = M * [0.13, 0.08, 0.07][i];
+      h += el('bn-halo', {
+        left: `${fx(x + M * [0, -0.034, 0.036][i] - s / 2)}px`,
+        top: `${fx(foot - s * [0.42, 0.5, 0.46][i])}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.72)}px`,
         background:
-          'radial-gradient(closest-side, rgba(255, 255, 255, .75), rgba(255, 220, 200, .25) 55%, transparent)',
-        '--d': '2.4s',
+          'radial-gradient(closest-side, rgba(255, 255, 255, .62), rgba(255, 224, 208, .24) 55%, transparent)',
+        '--d': `${[2.4, 1.7, 2][i]}s`,
+        '--delay': `${-i * 0.7}s`,
       });
+    }
+  }
+  // the ram on its ledge, its head up and down now and then
+  {
+    const k = M * 0.0021;
+    const [[x0, y0], [x1, y1]] = perch;
+    const x = x0 + Math.max(M * 0.03, (x1 - x0) * 0.42);
+    const y = y0 + (y1 - y0) * 0.5;
+    /** A piece of it, in its own box of 60 x 56 units about where it stands. */
+    const piece = (cls, inner) => sprite(cls, x - 24 * k, y - 52 * k, 60 * k, 56 * k, '-24 -52 60 56', inner);
+    h += piece('bg-shape', RAM.body) + piece('bn-graze', RAM.head);
   }
   // light dancing on the river
   for (let i = 0; i < 12; i++) {
@@ -3909,18 +4013,53 @@ function canyon(r) {
 }
 
 /**
- * Win: the sun flares: rings of gold roll out over the canyon, the river
- * glitters, and a flock rises off the rims (the hawks wheel faster, the falls
- * run harder).
+ * Win: the last of the sun blazes up at the canyon's end and its light runs
+ * down the walls towards us, the river glitters, and a flock rises off the rims
+ * (the hawks wheel faster, the falls run harder).
  */
 function canyonWin(r, W, H) {
   const M = Math.min(W, H);
-  const { sun, river } = layout.canyon || { sun: [W / 2, H * 0.45], river: [] };
-  let h = rings([
-    [`${fx(sun[0])}px`, `${fx(sun[1])}px`, 0.15, '#ffe9a6', 3],
-    [`${fx(sun[0])}px`, `${fx(sun[1])}px`, 0.85, '#ffb86b', 2],
-    [`${fx(sun[0])}px`, `${fx(sun[1])}px`, 1.55, '#ffe9a6', 2],
-  ]);
+  const { sun, river, edges } = layout.canyon;
+  // the blaze, behind the walls: a glow, and rays that open out
+  let rays = '';
+  for (let i = 0; i < 15; i++) {
+    const a = -Math.PI * ((i + between(r, 0.2, 0.8)) / 15);
+    const half = between(r, 0.02, 0.05);
+    rays += `M0 0L${fx(Math.cos(a - half) * 100)} ${fx(Math.sin(a - half) * 100)}L${fx(Math.cos(a + half) * 100)} ${fx(Math.sin(a + half) * 100)}Z`;
+  }
+  const blaze = sunburst(
+    sun,
+    Math.max(W, H) * 0.75,
+    'radial-gradient(closest-side, #fff8dc 5%, rgba(255, 226, 150, 0.85) 12%, rgba(255, 170, 90, 0.4) 34%, rgba(255, 140, 90, 0.12) 70%, transparent)',
+    rays,
+    [
+      [0, '#fff0bd', 0.75],
+      [0.55, '#ffd58a', 0.24],
+      [1, '#ffd58a', 0],
+    ]
+  );
+  // the light on the walls' edges, the furthest first
+  let h = '';
+  edges.forEach((prof, i) => {
+    const near = Math.floor(i / 2); // (0 the furthest walls, 2 the nearest)
+    const w = M * [0.006, 0.009, 0.013][near];
+    const d = `M${prof.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L')}`;
+    const [xs, ys] = [0, 1].map((k) => prof.map((p) => p[k]));
+    const [x, y] = [Math.min(...xs) - w * 2, Math.min(...ys) - w * 2];
+    const box = [x, y, Math.max(...xs) - x + w * 2, Math.min(H, Math.max(...ys)) - y + w * 2].map(fx);
+    /** The line again, this wide. */
+    const line = (color, o, wide) =>
+      `<path d="${d}" style="fill:none;stroke:${color};stroke-opacity:${o};stroke-width:${fx(wide)};stroke-linejoin:round;stroke-linecap:round"/>`;
+    for (const [start, o] of [
+      [0, 1],
+      [1.7, 0.8],
+    ])
+      h += sprite('bg-lit', ...box, box.join(' '), line('#ffb35c', 0.4, w * 2.6) + line('#fff3c4', 1, w), {
+        '--t': `${fx(start + near * 0.45 + 0.25)}s`,
+        '--o': o,
+        '--dur': '1.1s',
+      });
+  });
   for (let i = 0; i < 34 && river.length > 1; i++) {
     const k = 1 + Math.floor(r() * (river.length - 1));
     const t = r();
@@ -3951,7 +4090,7 @@ function canyonWin(r, W, H) {
       `<div class="bn-flapwing" style="--sd:${fx(between(r, 0.14, 0.22))}s">${SWIFT}</div>`
     );
   }
-  return h;
+  return [blaze, h];
 }
 
 // ======================================================================
@@ -4646,7 +4785,7 @@ export const SCENE_WINS = {
   // a flock of cranes takes off and paper squares flutter after it (the pinwheels whirl)
   origami: { speed: 5, draw: origamiWin },
   // rings of gold from the sun, a glittering river and a flock off the rims
-  canyon: { speed: 3, draw: canyonWin },
+  canyon: { speed: 3, into: '.bn-beyond', draw: canyonWin },
   // every figure blazes at once and meteors rain across the chart
   constellations: { speed: 3, draw: constellationsWin },
 };

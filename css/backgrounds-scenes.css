@@ -183,7 +183,7 @@
     transform: rotate(11deg);
   }
 }
-/* the win: the sun bursting through the trees */
+/* a win: the sun blazing up (made small and stretched: see sunburst in js/backgrounds-scenes.js) */
 .bn-sunburst,
 .bn-rays {
   will-change: transform, opacity;
@@ -194,23 +194,24 @@
 }
 @keyframes bn-sunburst {
   0% {
-    transform: scale(0.25);
+    transform: scale(0.75);
     opacity: 0;
   }
   25% {
-    transform: none;
+    transform: scale(3);
     opacity: 1;
   }
   70% {
     opacity: 0.85;
   }
   100% {
+    transform: scale(3);
     opacity: 0;
   }
 }
 @keyframes bn-rays {
   0% {
-    transform: scale(0.3) rotate(-14deg);
+    transform: scale(0.9) rotate(-14deg);
     opacity: 0;
   }
   28% {
@@ -220,7 +221,7 @@
     opacity: 0.8;
   }
   100% {
-    transform: rotate(12deg);
+    transform: scale(3) rotate(12deg);
     opacity: 0;
   }
 }
@@ -910,8 +911,8 @@
 /* the waterfall: a narrow window with streaks of water sliding down inside it */
 .bn-falls {
   overflow: hidden;
-  border-radius: 0.6vmin;
-  background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(205, 240, 244, 0.45));
+  border-radius: 1.4vmin 1.4vmin 0 0;
+  background: linear-gradient(rgba(236, 252, 252, 0.85), rgba(190, 232, 236, 0.62));
 }
 #bg .bn-falls > svg {
   animation: bn-falls var(--d) linear infinite;
@@ -919,6 +920,23 @@
 @keyframes bn-falls {
   to {
     transform: translateY(100%);
+  }
+}
+/* the ram's head, up and down now and then */
+.bn-graze {
+  transform-origin: 62% 41%;
+  will-change: transform;
+  animation: bn-graze 7s ease-in-out infinite;
+}
+@keyframes bn-graze {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  56%,
+  84% {
+    transform: rotate(13deg);
   }
 }
 /* a hawk wheeling: the outer piece goes across and back, the inner one up and
