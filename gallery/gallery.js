@@ -63,6 +63,7 @@ const READY = [
   'theater',
   'potion-shop',
   'midnight',
+  'graphite',
 ];
 
 const main = document.getElementById('gallery');

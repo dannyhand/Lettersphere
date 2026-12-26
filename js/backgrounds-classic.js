@@ -2142,33 +2142,67 @@ const LEAD = '#e9e9e4'; // a pencil line on black paper
 /** A line drawn by hand: gone over twice, not quite in the same place. w: how thick; o: how hard it was pressed. */
 const sketch = (d, w = 1, o = 0.55) =>
   `<path d="${d}" style="fill:none;stroke:${LEAD};stroke-opacity:${o};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round"/><path d="${d}" transform="translate(${fx(w * 0.7)} ${fx(-w * 0.5)}) rotate(.25)" style="fill:none;stroke:${LEAD};stroke-opacity:${fx(o * 0.45)};stroke-width:${fx(w * 0.7)};stroke-linecap:round;stroke-linejoin:round"/>`;
-/**
- * Pencil shading: strokes at angle `a`, about `gap` apart, from x0 across a box
- * R round (0, 0), kept inside the clip path `id`.
- */
-function hatch(r, id, R, a, gap, o, x0 = -R) {
-  let d = '';
-  for (let x = x0; x < R; x += gap * between(r, 0.75, 1.25))
-    d += `M${fx(x + between(r, -gap, gap) * 0.3)} ${fx(-R * between(r, 0.88, 1))}L${fx(x + between(r, -gap, gap) * 0.3)} ${fx(R * between(r, 0.88, 1))}`;
-  return `<g clip-path="url(#${id})"><path d="${d}" transform="rotate(${a})" style="fill:none;stroke:${LEAD};stroke-opacity:${o};stroke-width:${fx(Math.max(0.6, gap * 0.36))};stroke-linecap:round"/></g>`;
-}
 /** A clip path in the shape `d`. */
 const clip = (id, d) => `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
 /** A closed shape through points, as path commands. */
 const closed = (pts) => `M${pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L')}Z`;
+/** Where the light on the drawings comes from: the upper left, and a little in front. */
+const LAMP = [-0.52, -0.6, 0.61];
+/** How brightly the lamp lights something facing `n` ([right, down, towards us]), 0 to 1. */
+const facing = (n) => Math.max(0, n.reduce((sum, v, i) => sum + v * LAMP[i], 0) / Math.hypot(...n));
+/**
+ * Pencil shading. The paper is black, so the pencil draws the light: lines at
+ * `a` degrees and `gap` apart, over a box R each way from (0, 0), pressed
+ * harder where `tone(x, y)` is brighter (0 to 1), and lifted off where it's
+ * dark. `id`: a clip path to stay inside, if any.
+ */
+function shade(r, R, a, gap, tone, id) {
+  const lots = ['', '', '', '', '', ''];
+  const [c, s] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+  const far = R * 1.45;
+  const step = gap * 1.7; // each line is made of bits this long
+  for (let x = -far; x < far; x += gap * between(r, 0.8, 1.2)) {
+    const slant = between(r, -0.025, 0.025);
+    let last = -1;
+    for (let y = -far + r() * step; y < far; y += step) {
+      const [x0, x1, y1] = [x + slant * y, x + slant * (y + step), y + step];
+      const [X, Y] = [x0 * c - y * s, x0 * s + y * c];
+      const t = Math.abs(X) > R || Math.abs(Y) > R ? 0 : tone(X, Y) * between(r, 0.9, 1.1);
+      const lot = t < 0.05 ? -1 : Math.min(5, Math.floor(t * 6));
+      if (lot >= 0) {
+        if (lot !== last) lots[lot] += `M${fx(X)} ${fx(Y)}`;
+        lots[lot] += `L${fx(x1 * c - y1 * s)} ${fx(x1 * s + y1 * c)}`;
+      }
+      last = lot;
+    }
+  }
+  const lines = lots
+    .map((d, i) => d && `<path d="${d}" style="stroke-opacity:${fx(0.1 + i * 0.15)};stroke-linecap:butt"/>`)
+    .join('');
+  return `<g${id ? ` clip-path="url(#${id})"` : ''} style="fill:none;stroke:${LEAD};stroke-width:${fx(gap * 0.52)};stroke-linejoin:round">${lines}</g>`;
+}
+/** The table a solid stands on: a little light on it, round the solid's shadow (an ellipse at (x, y), rx by ry). */
+const table = (r, q, x, y, rx, ry) =>
+  shade(r, q * 1.9, 84, q * 0.075, (X, Y) => {
+    if (((X - x) / rx) ** 2 + ((Y - y) / ry) ** 2 < 1) return 0;
+    return 0.42 * Math.exp(-((X / (q * 1.05)) ** 2) - ((Y - y) / (q * 0.3)) ** 2);
+  });
 // Studies of solids in pencil, about (0, 0) and roughly q from the middle to
 // an edge. `id` names their clip paths, so no two on screen share one.
 const SOLIDS = {
   ball(r, q, id) {
-    const shade = `M${fx(q * 0.25)} ${fx(-q * 0.98)}A${fx(q * 1.3)} ${fx(q * 1.3)} 0 0 1 ${fx(-q * 0.9)} ${fx(q * 0.5)}L${fx(-q * 1.1)} ${fx(q * 1.2)}H${fx(q * 1.2)}V${fx(-q * 1.1)}Z`;
+    /** The light on the ball at (x, y): most where it faces the lamp, and a little thrown back up by the table. */
+    const tone = (x, y) => {
+      const z = Math.sqrt(Math.max(0, 1 - (x * x + y * y) / (q * q)));
+      return 0.04 + 0.95 * facing([x / q, y / q, z]) ** 1.5 + (y > 0 && x > 0 ? 0.3 * (1 - z) ** 3 : 0);
+    };
     return (
+      table(r, q, q * 0.5, q * 0.98, q * 1.05, q * 0.17) +
       clip(id, ring(0, 0, q)) +
-      clip(`${id}s`, shade) +
-      `<ellipse cx="${fx(q * 0.35)}" cy="${fx(q * 1.02)}" rx="${fx(q * 1.05)}" ry="${fx(q * 0.15)}" style="fill:#000;fill-opacity:.5"/>` +
-      `<g clip-path="url(#${id}s)">${hatch(r, id, q, 38, q * 0.085, 0.42)}${hatch(r, id, q, -16, q * 0.1, 0.3, -q * 0.1)}</g>` +
-      hatch(r, id, q, 62, q * 0.12, 0.26, q * 0.3) +
-      sketch(ring(0, 0, q), 1.4, 0.75) +
-      sketch(`M${fx(-q)} 0A${fx(q)} ${fx(q * 0.3)} 0 0 0 ${fx(q)} 0`, 0.8, 0.35)
+      `<path d="${ring(0, 0, q)}" style="fill:#141416"/>` +
+      shade(r, q, 38, q * 0.062, tone, id) +
+      shade(r, q, -22, q * 0.085, (x, y) => tone(x, y) ** 2 * 0.7, id) +
+      sketch(ring(0, 0, q), 1.1, 0.5)
     );
   },
   box(r, q, id) {
@@ -2178,32 +2212,73 @@ const SOLIDS = {
       [1.02, -0.55],
       [-0.05, -0.85],
     ].map(([x, y]) => [q * x, q * y]);
-    // the corner under one of the top's corners
+    /** The corner under one of the top's corners. */
     const down = ([x, y], t = 1) => [x, y + q * 1.12 * t];
-    const right = closed([B, C, down(C, 0.94), down(B)]);
-    const left = closed([A, B, down(B), down(A, 0.94)]);
+    const sides = [
+      [closed([A, B, C, D]), 74, () => 0.82],
+      [closed([A, B, down(B), down(A, 0.94)]), 16, (x, y) => 0.46 - 0.16 * (y / q)],
+      [closed([B, C, down(C, 0.94), down(B)]), -24, (x, y) => 0.16 + 0.12 * (y / q)],
+    ];
     return (
-      clip(id, right) +
-      clip(`${id}s`, left) +
-      hatch(r, id, q * 1.5, 22, q * 0.085, 0.5) +
-      hatch(r, id, q * 1.5, -30, q * 0.12, 0.28) +
-      hatch(r, `${id}s`, q * 1.5, 14, q * 0.12, 0.26) +
-      sketch(closed([A, B, C, D]) + left + right, 1.4, 0.75)
+      table(r, q, q * 0.62, q * 0.86, q * 1.05, q * 0.24) +
+      sides
+        .map(
+          ([d, a, tone], i) =>
+            clip(`${id}${i}`, d) +
+            `<path d="${d}" style="fill:#141416"/>${shade(r, q * 1.1, a, q * 0.066, tone, `${id}${i}`)}`
+        )
+        .join('') +
+      sketch(sides.map(([d]) => d).join(''), 1.2, 0.65)
     );
   },
   cone(r, q, id) {
-    const d = `M0 ${fx(-q * 1.5)}L${fx(q * 0.8)} ${fx(q * 0.5)}A${fx(q * 0.8)} ${fx(q * 0.24)} 0 0 1 ${fx(-q * 0.8)} ${fx(q * 0.5)}Z`;
+    const [w, top, foot] = [q * 0.8, -q * 1.35, q * 0.62];
+    const d = `M0 ${fx(top)}L${fx(w)} ${fx(foot)}A${fx(w)} ${fx(w * 0.3)} 0 0 1 ${fx(-w)} ${fx(foot)}Z`;
+    /** The light on its side at (x, y). */
+    const tone = (x, y) => {
+      const u = Math.max(-1, Math.min(1, x / Math.max(1, (w * (y - top)) / (foot - top))));
+      return 0.04 + 0.95 * facing([u, -0.35, Math.sqrt(1 - u * u)]) ** 1.6 + (u > 0.75 ? 0.12 : 0);
+    };
     return (
+      table(r, q, q * 0.55, q * 0.74, q * 0.95, q * 0.16) +
       clip(id, d) +
-      hatch(r, id, q * 1.6, 9, q * 0.09, 0.45, q * 0.05) +
-      hatch(r, id, q * 1.6, -14, q * 0.13, 0.25, -q * 0.2) +
-      sketch(d, 1.4, 0.75) +
-      sketch(
-        `M${fx(-q * 0.8)} ${fx(q * 0.5)}A${fx(q * 0.8)} ${fx(q * 0.24)} 0 0 1 ${fx(q * 0.8)} ${fx(q * 0.5)}`,
-        0.8,
-        0.3
-      )
+      `<path d="${d}" style="fill:#141416"/>` +
+      shade(r, q * 1.5, 6, q * 0.06, tone, id) +
+      shade(r, q * 1.5, -68, q * 0.1, (x, y) => tone(x, y) ** 2 * 0.55, id) +
+      sketch(d, 1.1, 0.55)
     );
+  },
+  /** Twenty triangles, each shaded its own way. */
+  gem(r, q, id) {
+    const g = (1 + Math.sqrt(5)) / 2;
+    const corners = [];
+    for (const a of [-1, 1]) for (const b of [-g, g]) corners.push([0, a, b], [a, b, 0], [b, 0, a]);
+    // turned a little each way, so that no edge points straight at us
+    const pts = corners.map(([x, y, z]) => {
+      const [x1, z1] = [x * Math.cos(0.42) + z * Math.sin(0.42), z * Math.cos(0.42) - x * Math.sin(0.42)];
+      const [y1, z2] = [y * Math.cos(0.3) - z1 * Math.sin(0.3), z1 * Math.cos(0.3) + y * Math.sin(0.3)];
+      return [x1, y1, z2].map((v) => (v * q) / Math.hypot(1, g));
+    });
+    /** Whether corners i and j share an edge. */
+    const near = (i, j) => Math.hypot(...corners[i].map((v, k) => v - corners[j][k])) < 2.1;
+    let faces = '';
+    let edges = '';
+    for (let i = 0; i < 12; i++)
+      for (let j = i + 1; j < 12; j++)
+        for (let k = j + 1; k < 12; k++) {
+          if (!near(i, j) || !near(j, k) || !near(i, k)) continue;
+          const three = [pts[i], pts[j], pts[k]];
+          const n = [0, 1, 2].map((v) => three.reduce((sum, p) => sum + p[v], 0));
+          if (n[2] <= 0) continue; // (it's round the back)
+          const d = closed(three);
+          const cid = `${id}-${i}-${j}-${k}`;
+          const lit = 0.05 + 0.95 * facing(n) ** 1.7;
+          edges += d;
+          faces +=
+            clip(cid, d) +
+            `<path d="${d}" style="fill:#141416"/>${shade(r, q * 1.05, (i * 47 + j * 31 + k * 13) % 180, q * 0.07, () => lit, cid)}`;
+        }
+    return table(r, q, q * 0.45, q * 0.92, q * 0.95, q * 0.17) + faces + sketch(edges, 1, 0.6);
   },
 };
 /**
@@ -2227,34 +2302,107 @@ function pencil(L, [light, body, dark], tip = '#d9d9d4') {
 }
 const YELLOW = ['#ffd27a', '#f5b13d', '#b97a16'];
 const GREEN = ['#83dcc2', '#4fc3a1', '#267a63'];
-/** A curl of wood off a pencil sharpener, s across, at (x, y): painted along its outer edge. */
-const shaving = (x, y, s, a, paint) =>
-  `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a}) scale(${fx(s / 40)})"><path d="M-18 8Q-20 -16 2 -17T20 6L13 9Q12 -7 1 -8T-9 9Z" style="fill:#c9a273"/><path d="M-18 8Q-20 -16 2 -17T20 6" style="fill:none;stroke:${paint};stroke-width:2.2"/><path d="M-14 1L-7 4M-10 -9L-4 -3M0 -16L1 -8M10 -14L7 -5M17 -5L11 0" style="stroke:#8f6c45;stroke-width:1"/></g>`;
+/**
+ * A shaving off a pencil sharpener, about (0, 0) and q to its edge: a fan of
+ * thin wood curled round, its wavy edge still the colour of the pencil. Gives
+ * its outline (for its shadow) and its picture.
+ */
+function shaving(r, q, paint) {
+  const N = 12;
+  const swirl = Array.from({ length: N + 1 }, (_, i) => {
+    const t = i / N;
+    return { a: 300 * t, out: q * (1 - 0.34 * t), into: q * (0.34 - 0.16 * t) };
+  });
+  let edge = `M${go(0, 0, 0, swirl[0].out).map(fx).join(' ')}`;
+  let grain = '';
+  for (let i = 1; i <= N; i++) {
+    const [m, p] = [(swirl[i].a + swirl[i - 1].a) / 2, swirl[i]];
+    edge += `Q${go(0, 0, m, p.out * between(r, 1.14, 1.22))
+      .map(fx)
+      .join(' ')} ${go(0, 0, p.a, p.out).map(fx).join(' ')}`;
+    grain += `M${go(0, 0, p.a, p.into * 1.1)
+      .map(fx)
+      .join(' ')}L${go(0, 0, p.a, p.out * 0.94)
+      .map(fx)
+      .join(' ')}`;
+  }
+  const back = [...swirl]
+    .reverse()
+    .map((p) => `L${go(0, 0, p.a, p.into).map(fx).join(' ')}`)
+    .join('');
+  // (the last part of the curl goes under the first, in its shade)
+  const under = `M0 0${[230, 250, 270, 290, 300]
+    .map(
+      (a) =>
+        `L${go(0, 0, a, q * 0.86)
+          .map(fx)
+          .join(' ')}`
+    )
+    .join('')}Z`;
+  return [
+    `${edge}${back}Z`,
+    `<path d="${edge}${back}Z" style="fill:#ddb482"/><path d="${grain}" style="stroke:#a97d4e;stroke-width:${fx(q * 0.045)};stroke-opacity:.8"/>` +
+      `<path d="${edge}" style="fill:none;stroke:${paint};stroke-width:${fx(q * 0.13)};stroke-linejoin:round"/>` +
+      `<path d="${under}" style="fill:#3a2712;fill-opacity:.28"/>`,
+  ];
+}
+/** A steel pencil sharpener from above, 60 wide and 40 tall, about (0, 0): its outline (for its shadow) and its picture. */
+const SHARPENER = [
+  'M-27-13L27-19Q31-19 31-15V17Q31 21 27 21L-27 15Q-31 15-31 11V-9Q-31-13-27-13Z',
+  '<path d="M-27-13L27-19Q30-19 30-16V16Q30 19 27 19L-27 13Q-30 13-30 10V-10Q-30-13-27-13Z" style="fill:url(#bc-steel)"/>' +
+    '<path d="M-24-13.300V-7M-19-13.900V-7.500M-14-14.400V-8M-9-15V-8.600M-4-15.600V-9.200M1-16.100V-9.700M6-16.700V-10.200M11-17.200V-10.700M16-17.800V-11.300M21-18.300V-11.800' +
+    'M-24 13.300V7M-19 13.900V7.500M-14 14.400V8M-9 15V8.600M-4 15.600V9.200M1 16.100V9.700M6 16.700V10.200M11 17.200V10.700M16 17.800V11.300M21 18.300V11.800" style="stroke:#5d636d;stroke-width:1.600"/>' +
+    '<path d="M30-9L-6-2.500V2.500L30 9Z" style="fill:#1a1b1e"/>' + // where the pencil goes in
+    '<path d="M-26-9L25 1.500L23 10.500L-28 0Z" style="fill:#eef1f5"/><path d="M-28 0L23 10.500L22.400 13L-28.400 2.500Z" style="fill:#a9b1bd"/>' + // the blade
+    '<circle cx="-2" cy=".8" r="4.600" style="fill:#c6a052"/><path d="M-5.200 .1L1.200 1.500" style="stroke:#6d5422;stroke-width:1.400"/>',
+];
+/** A rubber in its paper sleeve, 76 wide and 34 tall, about (0, 0), one corner worn round: its outline and its picture. */
+const RUBBER = [
+  'M-36-16H36Q39-16 39-13V15Q39 18 36 18H-36Q-39 18-39 15V-13Q-39-16-36-16Z',
+  '<path d="M-20-16H-31Q-38-14-38-6V13Q-38 16-35 16H-20Z" style="fill:#f1efe9"/><path d="M-38 7V13Q-38 16-35 16H-20V7Z" style="fill:#cbc7bd"/><path d="M-37-8Q-35-14-29-15.500" style="fill:none;stroke:#8d8a83;stroke-width:2;stroke-opacity:.5"/>' +
+    '<path d="M-20-17H35Q38-17 38-14V14Q38 17 35 17H-20Z" style="fill:#2f7fc4"/><path d="M-20-17H-4V17H-20Z" style="fill:#f4f4f0"/><path d="M-4-17H6V17H-4Z" style="fill:#e2574c"/>' +
+    '<path d="M-20 8H38V14Q38 17 35 17H-20Z" style="fill:#000;fill-opacity:.2"/><path d="M13-5H31M13 1H26" style="stroke:#fff;stroke-width:2.600;stroke-linecap:round;stroke-opacity:.85"/>',
+];
 
 /**
  * Graphite: a drawing on black paper: a great circle walked round with
  * compasses, solids shaded in pencil, and a yellow pencil going round the
- * circle.
+ * circle. A second pencil, a sharpener and a rubber lie about.
  */
 function graphite(r) {
   const { W, H, M, wide } = view();
+  /** Metal from its light side to its dark one, across. */
+  const metal = (id, light, mid, dark, way) =>
+    lin(
+      id,
+      [
+        [0, light],
+        [0.4, mid],
+        [1, dark],
+      ],
+      way
+    );
   let h =
     defs(
-      lin(
-        'bc-brass',
-        [
-          [0, '#f3dd9a'],
-          [0.4, '#c9a24a'],
-          [1, '#7d6126'],
-        ],
-        [0, 0, 1, 0]
-      )
-    ) + el('bg-glow', { background: 'radial-gradient(ellipse 90% 60% at 40% 40%, #232327, #161618 75%)' });
-  // the paper's tooth
+      metal('bc-brass', '#f3dd9a', '#c9a24a', '#7d6126', [0, 0, 1, 0]) +
+        metal('bc-steel', '#dfe4ea', '#a4abb6', '#6d747f') +
+        rad('bc-smudge', [
+          [0, '#e9e9f2', 0.055],
+          [0.6, '#d8d8e2', 0.022],
+          [1, '#c8c8d2', 0],
+        ])
+    ) + el('bg-glow', { background: 'radial-gradient(ellipse 90% 60% at 40% 40%, #242428, #161618 75%)' });
+  // the paper's tooth, and smudges where a hand rested
   let grain = '';
-  for (let i = 0; i < 240; i++)
-    grain += `M${fx(r() * W)} ${fx(r() * H)}l${fx(between(r, 2, 7))} ${fx(between(r, -1.5, 1.5))}`;
-  let art = `<path d="${grain}" style="stroke:#fff;stroke-opacity:.05;stroke-width:1"/>`;
+  for (let i = 0; i < 700; i++) grain += `M${fx(r() * W)} ${fx(r() * H)}h.01`;
+  let art = `<path d="${grain}" style="stroke:#fff;stroke-opacity:.09;stroke-width:1.300;stroke-linecap:round"/>`;
+  for (const [x, y, q, a] of [
+    [0.72, 0.36, 0.4, -24],
+    [0.16, 0.3, 0.3, 30],
+    [0.4, 0.62, 0.36, 8],
+    [0.9, 0.86, 0.3, -40],
+  ])
+    art += `<ellipse cx="${fx(W * x)}" cy="${fx(H * y)}" rx="${fx(M * q)}" ry="${fx(M * q * 0.42)}" transform="rotate(${a} ${fx(W * x)} ${fx(H * y)})" style="fill:url(#bc-smudge)"/>`;
   // the great circle, round the letters: smaller ones walked round it, and spokes
   const [cx, cy] = wide ? [W * 0.77, H * 0.59] : [W * 0.5, H * 0.785];
   const R = wide ? Math.min(H * 0.36, W * 0.21) : W * 0.47;
@@ -2266,7 +2414,7 @@ function graphite(r) {
     const [x, y] = go(cx, cy, i * 30, R * 1.2);
     spokes += `M${fx(cx)} ${fx(cy)}L${fx(x)} ${fx(y)}`;
   }
-  // corners of a figure with n sides drawn inside the circle, from angle a0
+  /** The corners of a figure with n sides drawn inside the circle, the first at angle a0. */
   const figure = (n, a0) => closed(Array.from({ length: n }, (_, k) => go(cx, cy, a0 + (k * 360) / n, R)));
   art +=
     sketch(ring(cx, cy, R), 1.6, 0.6) +
@@ -2274,17 +2422,6 @@ function graphite(r) {
     sketch(small, 0.8, 0.3) +
     sketch(spokes, 0.7, 0.18) +
     `<path d="${figure(3, 0)}" style="fill:none;stroke:#f5b13d;stroke-opacity:.55;stroke-width:1.4"/><path d="${figure(4, 45)}" style="fill:none;stroke:#4fc3a1;stroke-opacity:.5;stroke-width:1.4"/>`;
-  // the second pencil, and shavings
-  const lying = wide ? [W * 0.3, H * 0.95, M * 0.5, 74] : [W * 0.36, H * 0.965, M * 0.6, -83];
-  // its shadow is the same pencil in black
-  const dark = pencil(lying[2], ['#000', '#000', '#000'], '#000').replace(/fill:[^;"]+/g, 'fill:#000');
-  art += `<g transform="translate(${fx(lying[0])} ${fx(lying[1])}) rotate(${lying[3]})"><g transform="translate(${fx(M * 0.012)} ${fx(M * 0.006)})" style="opacity:.45">${dark}</g>${pencil(lying[2], GREEN, '#4fc3a1')}</g>`;
-  art += wide
-    ? shaving(W * 0.34, H * 0.84, M * 0.06, 20, GREEN[1]) +
-      shaving(W * 0.53, H * 0.93, M * 0.05, -30, YELLOW[1])
-    : shaving(W * 0.93, H * 0.8, M * 0.075, 30, YELLOW[1]) +
-      shaving(W * 0.07, H * 0.88, M * 0.06, -20, GREEN[1]) +
-      shaving(W * 0.72, H * 0.978, M * 0.055, 150, YELLOW[1]);
   h += screen(art);
   // the ruler's marks round the outside, turning
   const Q = R * 1.2;
@@ -2300,29 +2437,71 @@ function graphite(r) {
   const solids = wide
     ? [
         ['ball', 0.08, 0.24, 0.11],
-        ['box', 0.545, 0.26, 0.1],
-        ['cone', 0.09, 0.78, 0.11],
-        ['ball', 0.55, 0.72, 0.05],
+        ['box', 0.545, 0.2, 0.09],
+        ['cone', 0.085, 0.8, 0.11],
+        ['gem', 0.545, 0.76, 0.075],
       ]
     : [
-        ['ball', 0.145, 0.1, 0.125],
-        ['box', 0.86, 0.19, 0.12],
-        ['cone', 0.13, 0.535, 0.1],
-        ['ball', 0.84, 0.525, 0.07],
+        ['ball', 0.15, 0.1, 0.125],
+        ['box', 0.85, 0.19, 0.12],
+        ['cone', 0.13, 0.545, 0.105],
+        ['gem', 0.86, 0.53, 0.105],
       ];
   solids.forEach(([kind, x, y, s], i) => {
     const q = M * s;
     h += sprite(
       'bc-boil',
-      W * x - q * 1.6,
+      W * x - q * 1.9,
       H * y - q * 1.6,
+      q * 3.8,
       q * 3.2,
-      q * 3.2,
-      `${fx(-q * 1.6)} ${fx(-q * 1.6)} ${fx(q * 3.2)} ${fx(q * 3.2)}`,
+      `${fx(-q * 1.9)} ${fx(-q * 1.6)} ${fx(q * 3.8)} ${fx(q * 3.2)}`,
       SOLIDS[kind](r, q, `bc-solid${i}`),
       { '--delay': `${-i * 0.35}s` }
     );
   });
+  // what lies on the paper: a second pencil, the sharpener with its shavings, and the rubber with its crumbs
+  /** A thing ([its outline, its picture] about (0, 0)) at (x, y), turned by `a`, `k` times its size, and its shadow. */
+  const lay = (x, y, a, k, [outline, picture]) =>
+    [
+      [M * 0.009, M * 0.012, `<path d="${outline}" style="fill:#000;fill-opacity:.5"/>`],
+      [0, 0, picture],
+    ]
+      .map(
+        ([dx, dy, inner]) =>
+          `<g transform="translate(${fx(x + dx)} ${fx(y + dy)}) rotate(${a}) scale(${fx(k)})">${inner}</g>`
+      )
+      .join('');
+  const u = M / (wide ? 520 : 412);
+  const long = M * (wide ? 0.44 : 0.6);
+  const [px, py, pa] = wide ? [W * 0.27, H * 0.965, 72] : [W * 0.33, H * 0.968, -83];
+  const half = long * 0.036;
+  const outline = `M0 0L${fx(-half)} ${fx(-half * 4.2)}V${fx(-long)}H${fx(half)}V${fx(-half * 4.2)}Z`;
+  let things = lay(px, py, pa, 1, [outline, pencil(long, GREEN, '#4fc3a1')]);
+  const [sx, sy, sa] = wide ? [W * 0.215, H * 0.955, -8] : [W * 0.475, H * 0.966, 172];
+  things += lay(sx, sy, sa, u * 0.72, SHARPENER);
+  for (const [x, y, q, a, paint] of wide
+    ? [
+        [-0.06, -0.035, 21, 20, GREEN[1]],
+        [-0.042, 0.03, 15, 140, YELLOW[1]],
+        [0.02, -0.08, 16, 250, YELLOW[1]],
+        [0.345, 0.015, 17, 80, GREEN[1]],
+      ]
+    : [
+        [0.135, -0.014, 19, 20, GREEN[1]],
+        [0.1, 0.018, 13, 140, YELLOW[1]],
+        [0.22, 0.012, 15, 250, YELLOW[1]],
+        [-0.41, -0.075, 17, 300, GREEN[1]],
+      ])
+    things += lay(sx + W * x, sy + H * y, a, u, shaving(r, q, paint));
+  const [ex, ey, ea] = wide ? [W * 0.475, H * 0.95, -14] : [W * 0.885, H * 0.945, -20];
+  let crumbs = '';
+  for (let i = 0; i < 26; i++) {
+    const [x, y] = go(ex, ey, between(r, 60, 300), u * between(r, 38, 66));
+    crumbs += `M${fx(x)} ${fx(y)}l${fx(u * between(r, -4, 4))} ${fx(u * between(r, -2, 2))}`;
+  }
+  things += `<path d="${crumbs}" style="stroke:#d8d5cd;stroke-opacity:.7;stroke-width:${fx(u * 1.7)};stroke-linecap:round"/>${lay(ex, ey, ea, u * 0.86, RUBBER)}`;
+  h += strip(things, H * (wide ? 0.74 : 0.84));
   // the yellow pencil going round the circle, the line fresh behind its point
   const [x0, y0] = go(0, 0, -70, R);
   let arc = '';
@@ -2332,26 +2511,33 @@ function graphite(r) {
     const [bx, by] = go(0, 0, -(k + 1) * 10 - 0.6, R);
     arc += `<path d="M${fx(ax)} ${fx(ay)}A${fx(R)} ${fx(R)} 0 0 0 ${fx(bx)} ${fx(by)}" style="fill:none;stroke:#ffc95e;stroke-opacity:${fx(0.95 - k * 0.13)};stroke-width:2.6"/>`;
   }
-  const round = { '--d': '36s', '--delay': '-4s' };
+  const round = { '--d': '36s', '--delay': '-29s' };
   // (only the part the line is in, not the whole circle, is one moving piece)
   const box = [x0 - 6, -R - 6, -x0 + 12, y0 + R + 12];
   h += sprite('bg-spin', cx + box[0], cy + box[1], box[2], box[3], box.map(fx).join(' '), arc, {
     'transform-origin': `${fx(-box[0])}px ${fx(-box[1])}px`,
-    transform: 'rotate(40deg)', // (where it and the pencil stay with motion reduced)
+    transform: 'rotate(290deg)', // (where it and the pencil stay with motion reduced)
     ...round,
   });
-  const L = M * (wide ? 0.62 : 0.66);
-  const lean = 32; // the pencil's slope, the same all the way round
-  const reach = [L * 0.06, L * 0.9, L * 0.62, L * 0.06]; // how far its drawing goes from its point: left, up, right, down
-  h += sprite(
+  // the pencil: its point goes round, and it leans towards the middle of the
+  // page all the way, as if held by someone sitting there
+  const L = M * (wide ? 0.6 : 0.64);
+  const [side, up, below] = [L * 0.56, L * 1.01, L * 0.05]; // how far its drawing goes from its point
+  const place = {
+    left: `${fx(cx - side)}px`,
+    top: `${fx(cy - up)}px`,
+    width: `${fx(side * 2)}px`,
+    height: `${fx(up + below)}px`,
+  };
+  const point = `${fx(side)}px ${fx(up)}px`;
+  h += el(
     'bc-draw',
-    cx - reach[0],
-    cy - reach[1],
-    reach[0] + reach[2],
-    reach[1] + reach[3],
-    `${fx(-reach[0])} ${fx(-reach[1])} ${fx(reach[0] + reach[2])} ${fx(reach[1] + reach[3])}`,
-    `<g transform="rotate(${lean})">${pencil(L, YELLOW)}</g>`,
-    { 'transform-origin': `${fx(reach[0])}px ${fx(reach[1])}px`, '--R': `${fx(R)}px`, ...round }
+    { ...place, 'transform-origin': point, '--R': `${fx(R)}px`, ...round },
+    el(
+      'bg-full bc-lean',
+      { 'transform-origin': point, ...round },
+      `<svg viewBox="${fx(-side)} ${fx(-up)} ${fx(side * 2)} ${fx(up + below)}" style="width:100%;height:100%">${pencil(L, YELLOW)}</svg>`
+    )
   );
   return h;
 }
@@ -2370,6 +2556,15 @@ function graphiteWin(r, W, H) {
     for (let i = 0; i < n; i++) {
       const turn = i * (360 / n) + (t0 > 0.5 ? 15 : 0);
       const [A, B, w1] = [R * a, R * b, R * w];
+      // coloured in from its foot to its tip in slanting strokes, not always up to the line
+      let strokes = '';
+      for (let k = 0; k <= 46; k++) {
+        const right = k % 2;
+        const t = Math.min(0.97, Math.max(0.03, k / 46 + (right ? 0.075 : -0.075)));
+        const x = 3.9 * w1 * t * (1 - t) * (right ? 1 : -1) * between(r, 0.82, 1.02);
+        const y = -A - (B - A) * (1.05 * t * (1 - t) ** 2 + 2.1 * t * t * (1 - t) + t ** 3);
+        strokes += `${k ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
+      }
       const petal = `M0 ${fx(-A)}C${fx(-w1 * 1.3)} ${fx(-A - (B - A) * 0.35)} ${fx(-w1 * 1.3)} ${fx(-A - (B - A) * 0.7)} 0 ${fx(-B)}C${fx(w1 * 1.3)} ${fx(-A - (B - A) * 0.7)} ${fx(w1 * 1.3)} ${fx(-A - (B - A) * 0.35)} 0 ${fx(-A)}Z`;
       const c = cols[(i + (t0 > 0.5 ? 1 : 0)) % cols.length];
       h += sprite(
@@ -2379,7 +2574,7 @@ function graphiteWin(r, W, H) {
         w1 * 2,
         B - A,
         `${fx(-w1)} ${fx(-B)} ${fx(w1 * 2)} ${fx(B - A)}`,
-        `<path d="${petal}" style="fill:${c};fill-opacity:.5;stroke:${c};stroke-width:1.6"/>`,
+        `<path d="${petal}" style="fill:${c};fill-opacity:.34;stroke:${c};stroke-width:1.6"/><path d="${strokes}" style="fill:none;stroke:${c};stroke-opacity:.6;stroke-width:${fx((B - A) * 0.026)};stroke-linejoin:round"/>`,
         {
           'transform-origin': `${fx(w1)}px ${fx(B)}px`,
           '--a': deg(turn),

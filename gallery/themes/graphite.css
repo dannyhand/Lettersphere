@@ -1,0 +1,237 @@
+/*! Graphite, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for graphite.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.graphite {
+  position: relative;
+}
+.graphite-scene,
+.graphite-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.graphite-scene {
+  background: #161618;
+}
+.graphite > * {
+  position: absolute;
+}
+.graphite svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.graphite-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in graphite.js) */
+.graphite-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.graphite-spin {
+  animation: graphite-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes graphite-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.graphite-spin-rev {
+  animation: graphite-spin var(--d) linear var(--delay, 0s) infinite reverse;
+}
+
+.graphite-glow {
+  inset: 0;
+}
+
+/* a sketch redrawn over and over: it jumps a hair to and fro */
+.graphite-boil {
+  will-change: transform;
+  animation: graphite-boil 1.35s steps(1) var(--delay) infinite;
+}
+@keyframes graphite-boil {
+  0% {
+    transform: none;
+  }
+  33% {
+    transform: translate(0.8px, -0.5px) rotate(0.7deg);
+  }
+  66% {
+    transform: translate(-0.7px, 0.6px) rotate(-0.6deg);
+  }
+}
+
+/* the pencil's point goes round the circle (R from its middle), the pencil staying upright */
+.graphite-draw {
+  transform: rotate(290deg) translateY(calc(var(--R) * -1)) rotate(-290deg);
+  will-change: transform;
+  animation: graphite-draw var(--d) linear var(--delay) infinite;
+}
+@keyframes graphite-draw {
+  from {
+    transform: rotate(0deg) translateY(calc(var(--R) * -1)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateY(calc(var(--R) * -1)) rotate(-360deg);
+  }
+}
+
+/* and it leans: to the left on the right side of the circle, to the right on the left */
+.graphite-lean {
+  transform: rotate(30deg);
+  will-change: transform;
+  animation: graphite-lean var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes graphite-lean {
+  0%,
+  100% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: rotate(-32deg);
+  }
+  75% {
+    transform: rotate(32deg);
+    animation-timing-function: ease-in;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.graphite-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: graphite-win 4s ease-in-out both;
+}
+@keyframes graphite-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.graphite-win > * {
+  position: absolute;
+}
+
+/* wins: a cluster (graphite.js) opening out where it is */
+.graphite-puff {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: graphite-puff var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes graphite-puff {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  20%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* the win: a petal coloured in */
+.graphite-colour {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: graphite-colour 2.3s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--t) both;
+}
+@keyframes graphite-colour {
+  0% {
+    transform: rotate(calc(var(--a) - 24deg)) scale(0.3);
+    opacity: 0;
+  }
+  28%,
+  66% {
+    transform: rotate(var(--a)) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a rubber going to and fro */
+.graphite-rub {
+  will-change: transform;
+  animation: graphite-rub 0.9s ease-in-out infinite alternate;
+}
+@keyframes graphite-rub {
+  from {
+    transform: translate(-7%, 2%) rotate(-3deg);
+  }
+  to {
+    transform: translate(7%, -2%) rotate(3deg);
+  }
+}
+/* colouring pencils bobbing up by turns */
+.graphite-peep {
+  will-change: transform;
+  animation: graphite-peep 1.6s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes graphite-peep {
+  from {
+    transform: translateY(-3%);
+  }
+  to {
+    transform: translateY(3%);
+  }
+}
+/* a petal coloured in, over and over */
+.graphite-petal {
+  transform: rotate(var(--a));
+  animation: graphite-petal 7s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--delay) infinite;
+}
+@keyframes graphite-petal {
+  0% {
+    transform: rotate(calc(var(--a) - 24deg)) scale(0.3);
+    opacity: 0;
+  }
+  9%,
+  74% {
+    transform: rotate(var(--a)) scale(1);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: rotate(var(--a)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .graphite * {
+    animation: none !important;
+  }
+}
+.reduce-motion .graphite * {
+  animation: none !important;
+}

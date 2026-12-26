@@ -479,9 +479,9 @@
     transform: translate(-0.7px, 0.6px) rotate(-0.6deg);
   }
 }
-/* the pencil's point goes round the circle (R from its middle), the pencil keeping its slope */
+/* the pencil's point goes round the circle (R from its middle), the pencil staying upright */
 .bc-draw {
-  transform: rotate(40deg) translateY(calc(var(--R) * -1)) rotate(-40deg);
+  transform: rotate(290deg) translateY(calc(var(--R) * -1)) rotate(-290deg);
   will-change: transform;
   animation: bc-draw var(--d) linear var(--delay) infinite;
 }
@@ -491,6 +491,26 @@
   }
   to {
     transform: rotate(360deg) translateY(calc(var(--R) * -1)) rotate(-360deg);
+  }
+}
+/* and it leans: to the left on the right side of the circle, to the right on the left */
+.bc-lean {
+  transform: rotate(30deg);
+  will-change: transform;
+  animation: bc-lean var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes bc-lean {
+  0%,
+  100% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: rotate(-32deg);
+  }
+  75% {
+    transform: rotate(32deg);
+    animation-timing-function: ease-in;
   }
 }
 /* the win: a petal coloured in */
