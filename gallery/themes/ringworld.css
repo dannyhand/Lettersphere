@@ -190,7 +190,12 @@
   opacity: 0.8;
 }
 
-/* ships crossing high up, then a long wait before they pass again */
+/* the planet, on a sheet of its own, so that the win can put light behind it */
+.ringworld-planet-by-night {
+  will-change: transform;
+}
+
+/* ships crossing under the ring, then a long wait before they pass again */
 .ringworld-ship {
   left: 0;
   width: 27cqmin;

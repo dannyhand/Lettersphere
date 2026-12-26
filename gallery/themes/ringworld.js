@@ -161,11 +161,19 @@ function drawScene(r, W, H) {
   sky +=
     `<g style="fill:none;stroke:#2fd6e0;stroke-width:1.2"><path d="${read}" style="stroke-opacity:.6"/><path d="${faint}" style="stroke-opacity:.34"/><path d="${bars}" style="stroke-width:${fx(M * 0.0085)};stroke-opacity:.5"/></g><path d="M${fx(W / 2)} ${fx(M * 0.072)}l${fx(M * 0.011)} ${fx(M * 0.018)}h${fx(-M * 0.022)}Z" style="fill:#ff9a3c;fill-opacity:.8"/>` +
     brackets(false);
-  // (the ring lights up in `ringworld-behind` in the win, behind the planet. Everything
-  // so far stands still, and so does the planet: they're drawn once, together)
+  // (the ring lights up in `ringworld-behind` in the win, behind the planet. The planet
+  // is kept apart from what's behind it all the time, or both would have to be
+  // painted again as the win starts and ends)
   h += screen(sky) + el('ringworld-full ringworld-behind', {});
   // the planet, and the sun coming up over it with its glare
-  h += strip(W, H, dawnPlanet(r, planet, W, H, M, sun) + brackets(true), horizon - H * 0.26);
+  h += band(
+    W,
+    H,
+    'ringworld-planet-by-night',
+    {},
+    dawnPlanet(r, planet, W, H, M, sun) + brackets(true),
+    horizon - H * 0.26
+  );
   const place = { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` };
   h +=
     el('ringworld-pulse ringworld-sun', { ...place, '--o': 0.95, '--d': '9s', '--rs': 0.9 }) +
@@ -1090,12 +1098,12 @@ const gradientStops = (stops) =>
     .join('');
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
-/** An SVG in the scene's own pixels, but only its part from `top` down to `bottom`: the phone needn't keep a picture of the rest. */
-const strip = (W, H, inner, top, bottom = H) => {
+/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;
-  return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
-};
+  return sprite(cls, 0, y, W, h, `0 ${y} ${fx(W)} ${h}`, inner, vars);
+}
 const STARLIGHT = ['#ffffff', '#dfe8ff', '#b9ceff', '#ffe9c4'];
 /**
  * Many stars as a few paths, one for each colour and brightness. spot() says

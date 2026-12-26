@@ -213,6 +213,7 @@
 
 /* the red lamps on top of the city's masts */
 .fireworks-beacons {
+  inset: 0;
   animation: fireworks-beacons 2.6s ease-in-out infinite;
 }
 @keyframes fireworks-beacons {
