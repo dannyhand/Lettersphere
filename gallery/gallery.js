@@ -77,6 +77,7 @@ const READY = [
   'lighthouse',
   'glowshrooms',
   'constellations',
+  'campfire',
 ];
 
 const main = document.getElementById('gallery');

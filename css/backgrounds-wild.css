@@ -77,8 +77,9 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgba(186, 204, 212, 0.3),
-    rgba(186, 204, 212, 0.14) 50%,
+    rgba(186, 204, 212, 0.2),
+    rgba(186, 204, 212, 0.13) 32%,
+    rgba(186, 204, 212, 0.045) 66%,
     transparent
   );
   opacity: 0;
@@ -134,13 +135,26 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(190, 220, 226, 0.13), transparent);
 }
+/* the moon's glints on it: two lots, each fading in as the other goes */
+.bw-glints {
+  animation: bw-glints var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bw-glints {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
 /* the lantern's light */
 .bw-halo {
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
     rgba(255, 224, 150, 0.5),
-    rgba(255, 200, 110, 0.14) 55%,
+    rgba(255, 206, 120, 0.2) 34%,
+    rgba(255, 200, 110, 0.06) 68%,
     transparent
   );
 }
@@ -149,9 +163,6 @@
   position: absolute;
   left: 50%;
   top: 0;
-  width: 0.9vmin;
-  height: 0.55vmin;
-  margin-left: -0.45vmin;
   border-radius: 50%;
   background: #f3e9d2;
   animation: bw-flutter var(--d) ease-in-out infinite alternate;
@@ -271,32 +282,36 @@
     opacity: 0;
   }
 }
-/* ...and one great flame leaping out of it, twice */
+/* ...and great flames leaping out of it, twice */
 .bw-leap {
   opacity: 0;
   transform-origin: 50% 100%;
   will-change: transform, opacity;
-  animation: bw-leap 2.8s ease-in-out 0.1s both;
+  animation: bw-leap 2.9s ease-in-out var(--t) both;
 }
 @keyframes bw-leap {
   0% {
-    transform: scale(0.8, 0.5);
+    transform: scale(0.6, 0.3);
     opacity: 0;
   }
-  12% {
-    transform: scale(1.1, 1.5) skewX(-5deg);
+  14% {
+    transform: scale(1.04, 1.1) skewX(-5deg);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(0.92, 0.84) skewX(5deg);
     opacity: 0.95;
   }
-  34% {
-    transform: scale(0.95, 1.05) skewX(4deg);
-    opacity: 0.8;
+  46% {
+    transform: scale(1.02, 1.06) skewX(-3deg);
+    opacity: 1;
   }
-  56% {
-    transform: scale(1.05, 1.4) skewX(-4deg);
-    opacity: 0.9;
+  64% {
+    transform: scale(0.94, 0.86) skewX(4deg);
+    opacity: 0.95;
   }
   100% {
-    transform: scale(0.9, 0.7);
+    transform: scale(0.7, 0.4);
     opacity: 0;
   }
 }

@@ -771,7 +771,7 @@ export const THEMES = [
     accent: '#ff9440',
     accentText: '#2a1200',
     accent2: '#7fd8c4',
-    cellEmpty: '#1b2f39',
+    cellEmpty: '#29444f',
   }),
   // a display over a river at night: rockets bursting above the city, mirrored in the water
   theme('fireworks', 'Fireworks', 'dark', {

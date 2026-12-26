@@ -1,0 +1,298 @@
+@@about
+A camp among the pines at night: a fire with marshmallows toasting by it, a tent lit from inside, a dog asleep by a log, a guitar, an owl, a lantern, and a lake and mountains under the Milky Way. It's all SVG, moved by CSS.
+@@one fire
+@@call fire(300)
+@@win The fire roars up and its sparks go up in a whirl, new stars come out all over the sky, and three of them fall.
+@@things
+/** A fire in a ring of stones, marshmallows toasting by it, `size` px across. */
+export function fire(size, seed = 5) {
+  const r = seeded(seed);
+  const fs = size * 0.62;
+  const [x, y] = [size * 0.45, size * 0.86];
+  return box(
+    size,
+    size,
+    el('bw-firelight', { left: `${fx(x - size * 0.5)}px`, top: `${fx(y - size * 0.62)}px`, width: `${fx(size)}px`, height: `${fx(size * 0.8)}px` }) +
+      screen(fireBed(r, x, y, fs) + marshmallow(x + fs * 0.7, y + fs * 0.1, fs * 0.6, 1, -44) + marshmallow(x + fs * 0.8, y + fs * 0.04, fs * 0.62, 1, -36)) +
+      campFlames(r, x, y - fs * 0.05, fs, size * 1.5) +
+      screen(nearStones(r, x, y, fs))
+  );
+}
+
+/** Mountains and the moon over a lake, filling a box of `w` x `h` px. */
+export function mountainLake(w, h, seed = 21) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const shore = h * 0.68;
+  const [mx, my] = [w * 0.72, h * 0.2];
+  const far = mountains(r, w, shore - m * 0.02, m * 0.46, Math.max(3, Math.round(w / (m * 0.6))));
+  const near = mountains(r, w, shore + m * 0.01, m * 0.28, Math.max(3, Math.round(w / (m * 0.42))));
+  let trees = '';
+  for (let x = 0; x < w + m * 0.05; x += m * between(r, 0.02, 0.045)) trees += pine(r, x, shore + 1, m * between(r, 0.06, 0.14), 0.2);
+  let ripples = '';
+  for (let i = 0; i < 14; i++) ripples += `M${fx(r() * w)} ${fx(shore + (h - shore) * between(r, 0.12, 0.95))}h${fx(m * between(r, 0.05, 0.2))}`;
+  return box(
+    w,
+    h,
+    el('campfire-full', { background: `linear-gradient(#071222, #102d3f 40%, #1c4758 ${fx((shore / h) * 100)}%, #0b1f2a)` }) +
+      screen(
+        `<defs>${campPaint()}</defs>${starDust(r, Math.round((w * h) / 900), () => [r() * w, r() * shore * 0.8], [0.9, 2.6], [0.3, 0.95])}<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(m * 0.5)}" style="fill:url(#bw-moonhaze)"/>${thinMoon(mx, my, m * 0.08)}` +
+          `<path d="${far.line}" style="fill:#0e2636"/><path d="${far.lit}" style="fill:#2b566b;fill-opacity:.5"/><path d="${far.snow}" style="fill:#a5c8d4;fill-opacity:.5"/><path d="${near.line}" style="fill:#0a1c28"/><path d="${near.lit}" style="fill:#1b3d4e;fill-opacity:.55"/><path d="${near.snow}" style="fill:#6b93a3;fill-opacity:.45"/>` +
+          `<path d="${trees}" style="fill:#081820"/><rect y="${fx(shore)}" width="${fx(w)}" height="${fx(h - shore)}" style="fill:url(#bw-lake)"/><path d="${ripples}" style="stroke:#7fb0bf;stroke-opacity:.3;stroke-width:1.200;stroke-linecap:round"/>`
+      ) +
+      [0, 1].map((k) => moonGlints(r, mx, shore, h, m * 1.4, k)).join(''),
+    'campfire-cut'
+  );
+}
+
+/** A tent, lit from inside by a lamp that flickers a little, `size` px across. */
+export const tent = (size) =>
+  box(
+    size,
+    size,
+    el('campfire-lamplight', { left: '0', top: `${fx(size * 0.08)}px`, width: `${fx(size)}px`, height: `${fx(size * 0.9)}px` }) +
+      screen(
+        `<defs>${campPaint()}</defs><ellipse cx="${fx(size * 0.5)}" cy="${fx(size * 0.78)}" rx="${fx(size * 0.49)}" ry="${fx(size * 0.085)}" style="fill:#152a2a"/>${put(TENT, size * 0.5 - size * 0.0062 * 61, size * 0.77 - size * 0.0062 * 73, size * 0.0062)}`
+      )
+  );
+
+/** A dog asleep, breathing, and dreaming, `size` px across. */
+export function dog(size) {
+  const w = size * 0.94;
+  const y = size * 0.82;
+  let dream = '';
+  for (let i = 0; i < 3; i++)
+    dream += sprite('campfire-dream', size * 0.76, y - w * 0.42, size * 0.1, size * 0.1, '0 0 10 10', '<path d="M1.500 1.500H8L2 8.500H8.500" style="fill:none;stroke:#f3e3c4;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round"/>', { '--up': `${fx(-size * 0.36)}px`, '--delay': `${-i * 1.3}s` });
+  return box(size, size, sprite('bw-breathe', size * 0.03, y - (w * 40) / 88, w, (w * 40) / 88, '0 0 88 40', DOG) + dream);
+}
+
+/** An owl on a bare branch in front of the moon, blinking, filling a box of `w` x `h` px. */
+export function nightOwl(w, h) {
+  const m = Math.min(w, h);
+  const x = w * 0.5;
+  const y = h * 0.8; // (where its feet are)
+  /** A place on the branch, in parts of m from its feet. */
+  const at = (dx, dy) => `${fx(x + m * dx)} ${fx(y + m * dy)}`;
+  return box(
+    w,
+    h,
+    screen(
+      `<defs>${campPaint()}</defs><circle cx="${fx(x)}" cy="${fx(h * 0.42)}" r="${fx(m * 0.9)}" style="fill:url(#bw-moonhaze)"/><circle cx="${fx(x)}" cy="${fx(h * 0.42)}" r="${fx(m * 0.34)}" style="fill:#f8f3de;fill-opacity:.16"/>` +
+        `<path d="M${fx(w)} ${fx(y + m * 0.03)}Q${at(0.12, -0.02)} ${at(-0.44, -0.05)}Q${at(0.12, 0.04)} ${fx(w)} ${fx(y + m * 0.13)}ZM${at(-0.2, -0.02)}Q${at(-0.32, -0.08)} ${at(-0.35, -0.2)}Q${at(-0.28, -0.08)} ${at(-0.13, -0.025)}ZM${at(0.24, 0.02)}Q${at(0.18, 0.09)} ${at(0.2, 0.16)}Q${at(0.24, 0.08)} ${at(0.31, 0.04)}Z" style="fill:#2b1f18"/>`
+    ) + owl(x, y, m * 0.5),
+    'campfire-cut'
+  );
+}
+
+/** A lantern on a branch, two moths going round its light, filling a box of `w` x `h` px. */
+export function lantern(w, h) {
+  const m = Math.min(w, h);
+  const [x, y] = [w * 0.5, h * 0.16]; // (where it hangs)
+  /** A place on the branch, in parts of m from there. */
+  const at = (dx, dy) => `${fx(x + m * dx)} ${fx(y + m * dy)}`;
+  return box(
+    w,
+    h,
+    screen(
+      `<defs>${lin('campfire-lit-branch', [[0, '#1a120c'], [0.55, '#7a5533'], [1, '#2c1d13']], [0, 0, 1, 0])}</defs><path d="M0 ${fx(y + m * 0.06)}Q${at(-0.05, -0.04)} ${at(0.46, 0)}Q${at(-0.05, 0.035)} 0 ${fx(y + m * 0.17)}ZM${at(0.1, -0.012)}Q${at(0.23, -0.05)} ${at(0.28, -0.15)}Q${at(0.27, -0.04)} ${at(0.18, 0)}Z" style="fill:url(#campfire-lit-branch)"/>`
+    ) + lanternLight(x, y, m * 0.38, m * 3.1),
+    'campfire-cut'
+  );
+}
+
+/** A mossy log with two hot drinks on it, `size` px across. */
+export function log(size) {
+  const t = size * 0.0098;
+  const y = size * 0.68;
+  let steam = '';
+  for (const [x, i] of [
+    [0.36, 0],
+    [0.57, 1],
+  ])
+    for (let k = 0; k < 2; k++)
+      steam += sprite('campfire-steam', size * (x - 0.08), y - size * 0.62, size * 0.16, size * 0.32, '-10 -40 20 40', '<path d="M-1 0C-8-8 6-13 0-21C-5-28 4-32 1-39C10-31 3-27 7-20C10-13 0-9 3 0Z" style="fill:#e8eef0;fill-opacity:.4"/>', { '--delay': `${-(i * 0.8 + k * 1.7)}s` });
+  return box(
+    size,
+    size,
+    steam +
+      screen(
+        `<ellipse cx="${fx(size * 0.5)}" cy="${fx(y + t * 11)}" rx="${fx(size * 0.48)}" ry="${fx(t * 3.4)}" style="fill:#050b0e;fill-opacity:.45"/>${put(LOG, size * 0.5 - t * 45, y - t * 13, t)}${put(mug('#ece5d3', '#3f6f8f'), size * 0.36, y - t * 9.5, t)}${put(mug('#c9493a', '#7d231b'), size * 0.57, y - t * 9, t)}`
+      )
+  );
+}
+
+/** A guitar with a tune coming out of it, `size` px high. */
+export function guitar(size) {
+  const k = size * 0.0098;
+  let notes = '';
+  for (let i = 0; i < 4; i++)
+    notes += sprite(
+      'campfire-note',
+      size * 0.52,
+      size * 0.5,
+      size * 0.13,
+      size * 0.13,
+      '0 0 20 20',
+      i % 2
+        ? '<path d="M7 16.500V4L16 2V14" style="fill:none;stroke:#ffd28a;stroke-width:1.700;stroke-linejoin:round"/><ellipse cx="4.700" cy="16.500" rx="2.800" ry="2.100" style="fill:#ffd28a"/><ellipse cx="13.700" cy="14.200" rx="2.800" ry="2.100" style="fill:#ffd28a"/>'
+        : '<path d="M10 16V3Q11 7 15.500 8.500" style="fill:none;stroke:#ffb866;stroke-width:1.700;stroke-linecap:round"/><ellipse cx="7.500" cy="16" rx="3" ry="2.300" style="fill:#ffb866"/>',
+      { '--dx': `${fx(size * [0.3, 0.12, 0.36, 0.2][i])}px`, '--dy': `${fx(-size * [0.4, 0.46, 0.24, 0.34][i])}px`, '--delay': `${fx(-i * 1.05)}s` }
+    );
+  return box(size, size, el('campfire-strum', { left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px` }, screen(`<g transform="translate(${fx(size * 0.4)} ${fx(size * 0.97)}) rotate(14) scale(${fx(k * 1.08)}) translate(-14 -86)">${GUITAR}</g>`)) + notes, 'campfire-cut');
+}
+
+/** A canoe on still water, rocking, `size` px across. */
+export function canoe(size) {
+  const w = size * 0.92;
+  const y = size * 0.6;
+  return box(
+    size,
+    size,
+    sprite('campfire-adrift', size * 0.04, y - (w * 12) / 84, w, (w * 18) / 84, '0 0 84 18', CANOE) +
+      screen(
+        `<path d="M${fx(size * 0.04)} ${fx(y + size * 0.05)}h${fx(size * 0.34)}M${fx(size * 0.46)} ${fx(y + size * 0.06)}h${fx(size * 0.48)}M${fx(size * 0.16)} ${fx(y + size * 0.1)}h${fx(size * 0.52)}M${fx(size * 0.36)} ${fx(y + size * 0.15)}h${fx(size * 0.36)}" style="stroke:#7fb0bf;stroke-opacity:.75;stroke-width:${fx(size * 0.011)};stroke-linecap:round"/><path d="M${fx(size * 0.26)} ${fx(y + size * 0.075)}h${fx(size * 0.4)}" style="stroke:#c25c46;stroke-opacity:.5;stroke-width:${fx(size * 0.016)};stroke-linecap:round"/>`
+      )
+  );
+}
+
+/** The night sky: the Milky Way, a thin moon and a shooting star, filling a box of `w` x `h` px. */
+export function nightSky(w, h, seed = 9) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let twinkles = '';
+  for (let i = 0; i < 8; i++) {
+    const s = m * between(r, 0.04, 0.09);
+    twinkles += sprite('bg-twinkle', w * between(r, 0.04, 0.9), h * between(r, 0.05, 0.9), s, s, '-10 -10 20 20', STAR_LIGHT, timing(r, 2.4, 5));
+  }
+  return box(
+    w,
+    h,
+    el('campfire-full', { background: 'linear-gradient(#050c17, #0d2436 70%, #14384a)' }) +
+      screen(`<defs>${campPaint()}</defs>${campSky(r, w, h, m * 1.2, h > w ? -62 : -30)}<circle cx="${fx(w * 0.76)}" cy="${fx(h * 0.3)}" r="${fx(m * 0.5)}" style="fill:url(#bw-moonhaze)"/>${thinMoon(w * 0.76, h * 0.3, m * 0.12)}`) +
+      twinkles +
+      el('bw-shoot', { left: `${fx(w * 0.12)}px`, top: `${fx(h * 0.3)}px`, width: `${fx(m * 0.4)}px`, '--a': '24deg', '--run': `${fx(m * 0.9)}px`, '--d': '6s', '--delay': '-4s' }),
+    'campfire-cut'
+  );
+}
+@@css
+/* the light of a lamp inside a tent, on the night round it */
+.campfire-lamplight {
+  position: absolute;
+  background: radial-gradient(closest-side, rgba(255, 176, 86, 0.4), rgba(255, 150, 60, 0.13) 58%, transparent);
+  animation: campfire-lamplight 3.1s ease-in-out infinite alternate;
+}
+@keyframes campfire-lamplight {
+  0% {
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* what the dog dreams: Zs drifting up */
+.campfire-dream {
+  opacity: 0;
+  animation: campfire-dream 3.900s linear var(--delay) infinite;
+}
+@keyframes campfire-dream {
+  0% {
+    transform: translate(0, 0) scale(0.5) rotate(-10deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  60% {
+    transform: translate(40%, calc(var(--up) * 0.6)) scale(1) rotate(10deg);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(0, var(--up)) scale(1.3) rotate(-6deg);
+    opacity: 0;
+  }
+}
+/* steam from a hot drink */
+.campfire-steam {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: campfire-steam 3.400s ease-in-out var(--delay) infinite;
+}
+@keyframes campfire-steam {
+  0% {
+    transform: translateY(24%) scale(0.6, 0.4);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-16%) scale(1.15, 1.1);
+    opacity: 0;
+  }
+}
+/* the guitar, nodding to its own tune, and the notes */
+.campfire-strum {
+  position: absolute;
+  transform-origin: 40% 97%;
+  animation: campfire-strum 1.050s ease-in-out infinite alternate;
+}
+@keyframes campfire-strum {
+  from {
+    transform: rotate(-2.500deg);
+  }
+  to {
+    transform: rotate(2.500deg);
+  }
+}
+.campfire-note {
+  opacity: 0;
+  animation: campfire-note 4.200s ease-out var(--delay) infinite;
+}
+@keyframes campfire-note {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(-16deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(calc(var(--dx) * 0.8), calc(var(--dy) * 0.6)) scale(1) rotate(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(-8deg);
+    opacity: 0;
+  }
+}
+/* the canoe, on the water */
+.campfire-adrift {
+  transform-origin: 50% 90%;
+  animation: campfire-adrift 3.600s ease-in-out infinite alternate;
+}
+@keyframes campfire-adrift {
+  from {
+    transform: translateY(-3%) rotate(-2.200deg);
+  }
+  to {
+    transform: translateY(3%) rotate(2.200deg);
+  }
+}
+@@paper radial-gradient(circle, #1f4252, #0a161d)
+@@items
+{ id: 'fire', name: { en: 'Campfire', es: 'Fogata' }, draw: (s) => fire(s) },
+{ id: 'lake', name: { en: 'Mountain lake', es: 'Lago de montaña' }, fills: true, wide: true, draw: (w, h) => mountainLake(w, h) },
+{ id: 'tent', name: { en: 'Tent', es: 'Tienda de campaña' }, draw: (s) => tent(s) },
+{ id: 'dog', name: { en: 'Sleeping dog', es: 'Perro dormido' }, draw: (s) => dog(s) },
+{ id: 'owl', name: { en: 'Owl', es: 'Búho' }, fills: true, draw: (w, h) => nightOwl(w, h) },
+{ id: 'lantern', name: { en: 'Lantern and moths', es: 'Farol y polillas' }, fills: true, draw: (w, h) => lantern(w, h) },
+{ id: 'sky', name: { en: 'Night sky', es: 'Cielo nocturno' }, fills: true, draw: (w, h) => nightSky(w, h) },
+{ id: 'guitar', name: { en: 'Guitar', es: 'Guitarra' }, draw: (s) => guitar(s) },
+{ id: 'log', name: { en: 'Hot drinks', es: 'Bebidas calientes' }, draw: (s) => log(s) },
+{ id: 'canoe', name: { en: 'Canoe', es: 'Canoa' }, draw: (s) => canoe(s) },

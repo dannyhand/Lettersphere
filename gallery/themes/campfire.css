@@ -1,0 +1,628 @@
+/*! Campfire, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for campfire.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.campfire {
+  position: relative;
+}
+.campfire-scene,
+.campfire-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.campfire-scene {
+  background: #0b1820;
+}
+.campfire > * {
+  position: absolute;
+}
+.campfire svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.campfire-shape {
+  will-change: transform;
+}
+
+.campfire-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.campfire-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in campfire.js) */
+.campfire-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.campfire-float {
+  animation: campfire-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes campfire-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.campfire-spin {
+  animation: campfire-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes campfire-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.campfire-spin-rev {
+  animation: campfire-spin var(--d) linear var(--delay, 0s) infinite reverse;
+}
+
+.campfire-twinkle {
+  animation: campfire-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes campfire-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.campfire-glow {
+  inset: 0;
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.campfire-still > svg,
+.campfire-breathe > svg,
+.campfire-blink > svg,
+.campfire-flame > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a flame, standing on the middle of its foot. The tongue is its place (and
+   lean); the flame inside flickers: squeezed and stretched, leaning each way. */
+.campfire-tongue {
+  transform-origin: 50% 100%;
+}
+
+.campfire-flame {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: campfire-flame var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes campfire-flame {
+  0%,
+  100% {
+    transform: scale(1) skewX(0deg);
+  }
+  17% {
+    transform: scale(0.92, 1.1) skewX(5deg);
+  }
+  36% {
+    transform: scale(1.07, 0.9) skewX(-7deg);
+  }
+  55% {
+    transform: scale(0.94, 1.15) skewX(3deg);
+  }
+  78% {
+    transform: scale(1.05, 0.95) skewX(-4deg);
+  }
+}
+
+/* a spark: up, wandering, and out */
+.campfire-spark {
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: campfire-spark var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes campfire-spark {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--mx), calc(var(--dy) * 0.55)) scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* a puff of smoke: up and away on the wind, spreading and thinning */
+.campfire-smoke {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(186, 204, 212, 0.2),
+    rgba(186, 204, 212, 0.13) 32%,
+    rgba(186, 204, 212, 0.045) 66%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: campfire-smoke var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes campfire-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* the fire's light on the clearing, never quite steady */
+.campfire-firelight {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 150, 60, 0.42),
+    rgba(255, 120, 40, 0.16) 52%,
+    transparent
+  );
+  will-change: transform, opacity;
+  animation: campfire-firelight 2.7s ease-in-out infinite;
+}
+@keyframes campfire-firelight {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.84;
+  }
+  23% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  47% {
+    transform: scale(0.98);
+    opacity: 0.76;
+  }
+  71% {
+    transform: scale(1.03);
+    opacity: 0.96;
+  }
+}
+
+/* mist on the lake */
+.campfire-mist {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(190, 220, 226, 0.13), transparent);
+}
+
+/* the moon's glints on it: two lots, each fading in as the other goes */
+.campfire-glints {
+  animation: campfire-glints var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes campfire-glints {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* the lantern's light */
+.campfire-halo {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 224, 150, 0.5),
+    rgba(255, 206, 120, 0.2) 34%,
+    rgba(255, 200, 110, 0.06) 68%,
+    transparent
+  );
+}
+
+/* a moth: a speck on the rim of a turning circle (campfire-spin), fluttering */
+.campfire-moth {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  border-radius: 50%;
+  background: #f3e9d2;
+  animation: campfire-flutter var(--d) ease-in-out infinite alternate;
+}
+@keyframes campfire-flutter {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(0.5, 1.3) translateY(0.6cqmin);
+  }
+}
+
+/* the owl's eyes: open, but for a blink now and then */
+.campfire-blink {
+  animation: campfire-blink var(--d) linear infinite;
+}
+@keyframes campfire-blink {
+  0%,
+  43%,
+  47%,
+  88%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  44.5%,
+  45.8%,
+  89.5%,
+  90.6% {
+    opacity: 0;
+  }
+}
+
+/* the dog asleep: its side rising and falling */
+.campfire-breathe {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: campfire-breathe 3.4s ease-in-out infinite alternate;
+}
+@keyframes campfire-breathe {
+  to {
+    transform: scaleY(1.05);
+  }
+}
+
+/* a shooting star: a streak along its own slope (--a), seen for a moment at
+   the end of each long wait */
+.campfire-shoot,
+.campfire-meteor {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  opacity: 0;
+  transform-origin: 100% 50%;
+  will-change: transform, opacity;
+}
+
+.campfire-shoot {
+  animation: campfire-shoot var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes campfire-shoot {
+  0%,
+  92% {
+    transform: rotate(var(--a)) translateX(0);
+    opacity: 0;
+  }
+  93.5% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--run));
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.campfire-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: campfire-win 4s ease-in-out both;
+}
+@keyframes campfire-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.campfire-win > * {
+  position: absolute;
+}
+
+/* the win's falling stars: the same streak, once */
+.campfire-meteor {
+  height: 3px;
+  animation: campfire-meteor 0.9s ease-in var(--t) both;
+}
+@keyframes campfire-meteor {
+  0% {
+    transform: rotate(var(--a)) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--run));
+    opacity: 0;
+  }
+}
+
+/* the win: a burst of light from the fire */
+.campfire-blaze {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 214, 130, 0.75),
+    rgba(255, 150, 60, 0.28) 55%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: campfire-blaze 2.6s ease-out 0.1s both;
+}
+@keyframes campfire-blaze {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.5);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* ...and great flames leaping out of it, twice */
+.campfire-leap {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: campfire-leap 2.9s ease-in-out var(--t) both;
+}
+@keyframes campfire-leap {
+  0% {
+    transform: scale(0.6, 0.3);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(1.04, 1.1) skewX(-5deg);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(0.92, 0.84) skewX(5deg);
+    opacity: 0.95;
+  }
+  46% {
+    transform: scale(1.02, 1.06) skewX(-3deg);
+    opacity: 1;
+  }
+  64% {
+    transform: scale(0.94, 0.86) skewX(4deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(0.7, 0.4);
+    opacity: 0;
+  }
+}
+
+/* ...its sparks going up in a whirl: each whirl one piece (js: cluster) */
+.campfire-whirl {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: campfire-whirl var(--d) cubic-bezier(0.2, 0.6, 0.35, 1) var(--t) both;
+}
+@keyframes campfire-whirl {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.12)) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ...and new stars coming out, a patch of sky at a time */
+.campfire-newstars {
+  opacity: 0;
+  transform: scale(var(--s));
+  will-change: opacity;
+  animation: campfire-newstars 2.4s ease-in-out var(--t) both;
+}
+@keyframes campfire-newstars {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the light of a lamp inside a tent, on the night round it */
+.campfire-lamplight {
+  position: absolute;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 176, 86, 0.4),
+    rgba(255, 150, 60, 0.13) 58%,
+    transparent
+  );
+  animation: campfire-lamplight 3.1s ease-in-out infinite alternate;
+}
+@keyframes campfire-lamplight {
+  0% {
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* what the dog dreams: Zs drifting up */
+.campfire-dream {
+  opacity: 0;
+  animation: campfire-dream 3.9s linear var(--delay) infinite;
+}
+@keyframes campfire-dream {
+  0% {
+    transform: translate(0, 0) scale(0.5) rotate(-10deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  60% {
+    transform: translate(40%, calc(var(--up) * 0.6)) scale(1) rotate(10deg);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(0, var(--up)) scale(1.3) rotate(-6deg);
+    opacity: 0;
+  }
+}
+/* steam from a hot drink */
+.campfire-steam {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: campfire-steam 3.4s ease-in-out var(--delay) infinite;
+}
+@keyframes campfire-steam {
+  0% {
+    transform: translateY(24%) scale(0.6, 0.4);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-16%) scale(1.15, 1.1);
+    opacity: 0;
+  }
+}
+/* the guitar, nodding to its own tune, and the notes */
+.campfire-strum {
+  position: absolute;
+  transform-origin: 40% 97%;
+  animation: campfire-strum 1.05s ease-in-out infinite alternate;
+}
+@keyframes campfire-strum {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+.campfire-note {
+  opacity: 0;
+  animation: campfire-note 4.2s ease-out var(--delay) infinite;
+}
+@keyframes campfire-note {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(-16deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(calc(var(--dx) * 0.8), calc(var(--dy) * 0.6)) scale(1) rotate(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(-8deg);
+    opacity: 0;
+  }
+}
+/* the canoe, on the water */
+.campfire-adrift {
+  transform-origin: 50% 90%;
+  animation: campfire-adrift 3.6s ease-in-out infinite alternate;
+}
+@keyframes campfire-adrift {
+  from {
+    transform: translateY(-3%) rotate(-2.2deg);
+  }
+  to {
+    transform: translateY(3%) rotate(2.2deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .campfire * {
+    animation: none !important;
+  }
+  .campfire .campfire-twinkle {
+    opacity: 0.45;
+  }
+  .campfire .campfire-smoke {
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
+      scale(calc(0.4 + var(--rest) * 2));
+    opacity: calc(0.75 - var(--rest) * 0.7);
+  }
+  .campfire .campfire-spark {
+    transform: translate(var(--mx), calc(var(--dy) * 0.45));
+    opacity: 0.8;
+  }
+}
+.reduce-motion .campfire * {
+  animation: none !important;
+}
+.reduce-motion .campfire .campfire-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .campfire .campfire-smoke {
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
+    scale(calc(0.4 + var(--rest) * 2));
+  opacity: calc(0.75 - var(--rest) * 0.7);
+}
+.reduce-motion .campfire .campfire-spark {
+  transform: translate(var(--mx), calc(var(--dy) * 0.45));
+  opacity: 0.8;
+}

@@ -31,7 +31,13 @@ import {
   lumps,
   oval,
   view,
+  lin,
+  rad,
+  starDust,
+  timing,
+  strip,
 } from './bg-kit.js';
+import { pine, pineBough, fireOf } from './backgrounds-nature.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
@@ -42,139 +48,271 @@ const layout = {};
 // ======================================================================
 
 /**
- * A pine as one dark shape: tiers of boughs widening downwards, its foot at
- * (x, base), h tall and w wide at the lowest boughs. Returns the path.
- */
-function pine(r, x, base, h, w, tiers) {
-  const top = base - h;
-  const skirt = base - h * 0.07; // the boughs stop above the ground: the trunk shows
-  const step = (skirt - top) / tiers;
-  const left = [];
-  const right = [];
-  for (let i = 1; i <= tiers; i++) {
-    const y = top + step * i;
-    const half = (w / 2) * Math.pow(i / tiers, 0.85);
-    const lo = half * between(r, 0.9, 1.08);
-    const ro = half * between(r, 0.9, 1.08);
-    left.push(`L${fx(x - lo)} ${fx(y)}`);
-    right.push(`L${fx(x + ro)} ${fx(y)}`);
-    if (i < tiers) {
-      // the notch between this tier and the next
-      const lift = step * between(r, 0.1, 0.28);
-      left.push(`L${fx(x - lo * between(r, 0.48, 0.62))} ${fx(y - lift)}`);
-      right.push(`L${fx(x + ro * between(r, 0.48, 0.62))} ${fx(y - lift)}`);
-    }
-  }
-  const tw = Math.max(1, w * 0.035);
-  return (
-    `M${fx(x)} ${fx(top)}${left.join('')}L${fx(x - tw)} ${fx(skirt)}V${fx(base)}H${fx(x + tw)}V${fx(skirt)}` +
-    `${right.reverse().join('')}Z`
-  );
-}
-
-/**
  * A line of mountains across w, its valleys along y and its peaks up to amp
- * above: [points, snow] as SVG paths (the snow lies on the tall peaks).
+ * above: { line, lit, snow } as SVG paths: their outline, the sides of the
+ * peaks that face the moon (on the right), and the snow on the tall ones.
  */
 function mountains(r, w, y, amp, peaks) {
-  const pts = [];
   const span = w / peaks;
+  const foot = fx(y + amp * 0.25);
+  const turns = []; // the peaks and the valleys, by turns (a peak first): [x, y]
   for (let i = -1; i <= peaks * 2 + 1; i++) {
-    const peak = i % 2 !== 0;
-    pts.push([
-      (i * span) / 2 + between(r, -0.18, 0.18) * span,
-      y - amp * (peak ? between(r, 0.5, 1) : between(r, 0.08, 0.3)),
-      peak,
+    const high = i % 2 ? between(r, 0.5, 1) : between(r, 0.08, 0.3);
+    turns.push([(i * span) / 2 + between(r, -0.18, 0.18) * span, y - amp * high]);
+  }
+  // the slopes between them, each with a few knocks in it
+  const slopes = turns.slice(1).map(([x1, y1], i) => {
+    const [x0, y0] = turns[i];
+    return [0, 0.22, 0.47, 0.74, 1].map((t) => [
+      x0 + (x1 - x0) * t,
+      y0 + (y1 - y0) * t + (t % 1 ? amp * between(r, -0.035, 0.035) : 0),
     ]);
-  }
-  const line = `M${fx(pts[0][0])} ${fx(y + amp)}${pts.map(([px, py]) => `L${fx(px)} ${fx(py)}`).join('')}L${fx(pts[pts.length - 1][0])} ${fx(y + amp)}Z`;
+  });
+  /** Points as the middle of a path. */
+  const along = (pts) => pts.map(([px, py]) => `L${fx(px)} ${fx(py)}`).join('');
+  let lit = '';
   let snow = '';
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [px, py, peak] = pts[i];
-    if (!peak || y - py < amp * 0.68) continue;
-    // a cap: down each slope a little way, with a ragged lower edge
-    const [lx, ly] = pts[i - 1];
-    const [rx, ry] = pts[i + 1];
-    const t = between(r, 0.26, 0.36);
-    const a = [px + (lx - px) * t, py + (ly - py) * t];
-    const b = [px + (rx - px) * t, py + (ry - py) * t];
-    const m1 = [a[0] + (b[0] - a[0]) * 0.3, a[1] - (py - a[1]) * -0.18];
-    const m2 = [a[0] + (b[0] - a[0]) * 0.52, Math.max(a[1], b[1]) + amp * 0.03];
-    const m3 = [a[0] + (b[0] - a[0]) * 0.76, b[1] - amp * 0.03];
-    snow += `M${fx(px)} ${fx(py)}L${fx(a[0])} ${fx(a[1])}L${fx(m1[0])} ${fx(m1[1] - amp * 0.04)}L${fx(m2[0])} ${fx(m2[1])}L${fx(m3[0])} ${fx(m3[1])}L${fx(b[0])} ${fx(b[1])}Z`;
+  for (let i = 1; i + 1 < slopes.length; i += 2) {
+    const [up, down] = [slopes[i], slopes[i + 1]]; // (up to a peak, and down from it)
+    const [px, py] = down[0]; // the peak
+    // its ridge comes down from the peak in a zigzag: what's right of it is lit
+    let ridge = '';
+    for (let t = 0.94, side = 1; t > 0.06; t -= 0.15, side = -side)
+      ridge += `L${fx(px + span * (0.06 * t + side * between(r, 0.015, 0.04) * (0.4 + t)))} ${fx(py + (foot - py) * t)}`;
+    const right = down[4][0];
+    lit += `M${fx(px)} ${fx(py)}${along(down)}L${fx(right + span * 0.09)} ${foot}H${fx(px + span * 0.06)}${ridge}Z`;
+    if (y - py < amp * 0.62) continue;
+    // a cap of snow: down each slope to its second knock, with a ragged lower edge
+    const [left, end] = [up.slice(2).reverse(), down.slice(0, 3)];
+    const [a, b] = [left[2], end[2]].map(([x1, y1], k) => {
+      const [x0, y0] = (k ? end : left)[1];
+      const t = between(r, 0.2, 0.7);
+      return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+    });
+    let edge = '';
+    for (let k = 5; k > 0; k--)
+      edge += `L${fx(a[0] + ((b[0] - a[0]) * k) / 6)} ${fx(a[1] + ((b[1] - a[1]) * k) / 6 + (k % 2 ? -1 : 1) * amp * between(r, 0.02, 0.055))}`;
+    snow += `M${fx(a[0])} ${fx(a[1])}${along([left[1], ...end.slice(0, 2), b])}${edge}Z`;
   }
-  return [line, snow];
+  return { line: `M${fx(turns[0][0])} ${foot}${slopes.map(along).join('')}V${foot}Z`, lit, snow };
 }
 
-// A flame in a 40 x 60 box, standing on the middle of its bottom edge.
-const FLAME = 'M20 0C25 13 38 23 36 39C35 51 28 60 20 60C12 60 5 51 4 39C2 25 15 16 20 0Z';
-
-// The tent, lit from inside, in a 100 x 60 box (its foot along the bottom).
+// The tent, lit from inside, in a 120 x 74 box (its foot along the bottom). Needs campPaint.
 const TENT =
-  '<ellipse cx="50" cy="60" rx="56" ry="4.5" style="fill:#050b0e;fill-opacity:.5"/>' +
+  '<ellipse cx="61" cy="73" rx="66" ry="4.500" style="fill:#050b0e;fill-opacity:.55"/>' +
   // guy lines and their pegs
-  '<path d="M9 34L-12 59M91 34L112 59" style="stroke:#c9b48a;stroke-opacity:.5;stroke-width:.7"/>' +
-  '<path d="M-12 56v4M112 56v4" style="stroke:#8a765a;stroke-width:1.4;stroke-linecap:round"/>' +
-  '<path d="M2 60C4 22 30 2 50 2C70 2 96 22 98 60Z" style="fill:url(#bw-tent)"/>' +
-  // the poles' seams
-  '<path d="M50 2C39 20 31 40 28 60M50 2C63 20 72 41 76 60" style="stroke:#a2501c;stroke-opacity:.75;stroke-width:1"/>' +
-  // the door: one flap rolled back, the lamp inside
-  '<path d="M30 60C33 40 40 20 50 5C57 22 60 42 61 60Z" style="fill:#fff4cf"/>' +
-  '<path d="M50 5C57 22 60 42 61 60H47C48 40 49 20 50 5Z" style="fill:#f0a652"/>' +
-  '<path d="M50 5C49 20 48 40 47 60" style="stroke:#a2501c;stroke-opacity:.8;stroke-width:.8"/>' +
-  '<path d="M30 60C29 52 31 46 36 44C35 50 35 55 36 60Z" style="fill:#d98a3e"/>' +
-  // a rim of shadow along the ground
-  '<path d="M2 60C2.4 55 3 50 4 46H96C97 50 97.6 55 98 60Z" style="fill:#6b2f12;fill-opacity:.28"/>';
+  '<path d="M15 40L-10 71M107 40L132 71" style="stroke:#d9c59a;stroke-opacity:.55;stroke-width:.7"/><path d="M-9 67.500L-11.500 74M131 67.500L133.500 74" style="stroke:#a08a68;stroke-width:1.500;stroke-linecap:round"/>' +
+  // the dome in four panels, darker the further from the lamp
+  '<path d="M4 73C6 34 32 6 62 4C92 6 114 34 118 73Z" style="fill:url(#bw-tent)"/><path d="M62 4C92 6 114 34 118 73H98C96 42 84 16 62 4Z" style="fill:#7a3414;fill-opacity:.4"/><path d="M62 4C32 6 6 34 4 73H22C25 42 38 16 62 4Z" style="fill:#7a3414;fill-opacity:.3"/>' +
+  '<path d="M62 4C38 16 25 42 22 73M62 4C84 16 96 42 98 73" style="fill:none;stroke:#8f4418;stroke-opacity:.8;stroke-width:1.100"/>' +
+  // the doorway: the lamp, a sleeping bag and a pillow inside
+  '<path d="M37 73C37 49 45 27 60 15C75 28 82 50 82 73Z" style="fill:url(#bw-inside)"/>' +
+  '<path d="M48 73C46 66 50 62 58 62C68 61 80 65 81 73Z" style="fill:#3f7c93"/><path d="M54 63Q58 68 56 73M65 62Q69 67 68 73" style="fill:none;stroke:#2a5b70;stroke-width:1"/><path d="M41 73C39 68 42 64 47 65C53 65 56 69 54 73Z" style="fill:#fbf3df"/>' +
+  '<path d="M60 15V25" style="stroke:#8a5a2c;stroke-width:.8"/><circle cx="60" cy="29.500" r="11" style="fill:#fffbe6;fill-opacity:.5"/><circle cx="60" cy="29.500" r="4.400" style="fill:#fffdf0"/>' +
+  // the two flaps, rolled back and tied
+  '<path d="M37 73C37 49 45 27 60 15C49 31 45 47 46 56C46.500 63 43 67 44 73Z" style="fill:#d67a33"/><path d="M82 73C82 50 75 28 60 15C71 32 74 47 73 56C72.500 63 76 67 75 73Z" style="fill:#b85f26"/><path d="M39 55.500Q43 58 47 56.500M80.500 55.500Q77 58 72.500 56.500" style="fill:none;stroke:#ffe2a8;stroke-width:1.400;stroke-linecap:round"/>' +
+  // the fly over the top, and the hem along the ground
+  '<path d="M62 1C80 2 98 15 109 38C94 30 78 26 61 26C44 26 28 30 14 38C26 15 44 2 62 1Z" style="fill:#b8442b"/><path d="M62 1C80 2 98 15 109 38C97 32 86 28.500 74 27C76 17 71 7 62 1Z" style="fill:#8a2f20"/><path d="M62 1C44 2 26 15 14 38L17 36.500C29 16 45 5 62 4.500Z" style="fill:#e88a5a;fill-opacity:.7"/>' +
+  '<path d="M4 73H37M82 73H118" style="stroke:#6b2f12;stroke-width:2;stroke-opacity:.8"/>';
 
-// A log lying on its side, in a 64 x 18 box: its cut end faces the fire.
+// A log lying on its side, in a 90 x 26 box: its cut end faces the fire.
 const LOG =
-  '<path d="M7 2H56a7 8 0 0 1 0 16H7a7 8 0 0 1 0-16Z" style="fill:#3d2a1e"/>' +
-  '<path d="M7 2H56a7 8 0 0 1 2.5 .5H8.5a7 8 0 0 0-1.5 15.5a7 8 0 0 1 0-16Z" style="fill:#6a4a31"/>' +
-  '<path d="M14 7h9M30 12h12M22 15h6M40 6h8" style="stroke:#2a1c14;stroke-width:1;stroke-linecap:round"/>' +
-  '<ellipse cx="56" cy="10" rx="6.2" ry="8" style="fill:#c98d55"/>' +
-  '<ellipse cx="56" cy="10" rx="4" ry="5.3" style="fill:none;stroke:#8a5b34;stroke-width:.9"/>' +
-  '<ellipse cx="56" cy="10" rx="1.8" ry="2.4" style="fill:none;stroke:#8a5b34;stroke-width:.9"/>';
+  '<path d="M62 5C60-1 63-4 67-5L70-2C68 0 68 3 70 5Z" style="fill:#4d3524"/><ellipse cx="68.300" cy="-3.600" rx="2.200" ry="1.400" transform="rotate(38 68.300 -3.600)" style="fill:#b98455"/>' +
+  '<path d="M10 4H79a8 10 0 0 1 0 20H10C5 24 2 20 2 14C2 8 5 4 10 4Z" style="fill:#432d1f"/>' +
+  '<path d="M10 4H79Q82 4 84 6.500Q46 12 3.500 9Q5.500 4 10 4Z" style="fill:#75522f"/>' +
+  '<path d="M12 12h14M34 15.500h20M20 19h16M58 11.500h12M48 20.500h18M9 16h6" style="stroke:#2a1b12;stroke-width:1.200;stroke-linecap:round"/><path d="M40 11.500q4-2.500 8 0q-4 2.500-8 0Z" style="fill:#2a1b12"/>' +
+  '<path d="M4 7.500C8 2 14 4 17 3C22 1 27 4 33 3.500C35 6 31 8 27 7.500C24 11 20 8 16 9C12 12 8 9 4 7.500Z" style="fill:#4d7a3e"/><path d="M8 5.500Q14 3.500 18 5M22 4.500Q27 3.500 30 5" style="fill:none;stroke:#86b45f;stroke-width:1;stroke-linecap:round"/>' +
+  '<ellipse cx="79" cy="14" rx="7.600" ry="10" style="fill:#d59a5f"/><ellipse cx="79" cy="14" rx="5.400" ry="7.300" style="fill:none;stroke:#9a6637;stroke-width:1"/><ellipse cx="79" cy="14" rx="3" ry="4.200" style="fill:none;stroke:#9a6637;stroke-width:1"/><path d="M79 14L84.500 8" style="stroke:#7d4f28;stroke-width:1"/>';
 
-// A dog asleep, nose on its paws, in a 62 x 28 box (facing right).
+/** An enamel mug standing on (0, 0), 13 wide, its handle to the right: `body` and `rim` its colours. */
+const mug = (body, rim) =>
+  `<path d="M5-8.500C10.500-9 10.500-2.500 4.500-2.800" style="fill:none;stroke:${body};stroke-width:1.800"/><path d="M-6-11L-5.200-1Q-5-.2-4 0H4Q5-.2 5.200-1L6-11Z" style="fill:${body}"/><path d="M2-11L2.300 0H4Q5-.2 5.200-1L6-11Z" style="fill:#000;fill-opacity:.16"/><ellipse cy="-11" rx="6" ry="1.700" style="fill:#4a2a18;stroke:${rim};stroke-width:1.100"/>`;
+
+// A guitar, in a 28 x 86 box, its body at the bottom.
+const GUITAR =
+  '<path d="M11.500 9L10.500-1Q14-3 17.500-1L16.500 9Z" style="fill:#2e1c12"/><path d="M9 1.500h2M9 4.500h2M17 1.500h2M17 4.500h2" style="stroke:#d8c79c;stroke-width:1.400;stroke-linecap:round"/>' +
+  '<path d="M14 86C4 86-.5 79.500 .8 71.500C1.700 66 5 64 5 59.500C5 55.500 3 53.500 3 49C3 42.500 8 39 14 39C20 39 25 42.500 25 49C25 53.500 23 55.500 23 59.500C23 64 26.300 66 27.200 71.500C28.500 79.500 24 86 14 86Z" style="fill:#7a431b"/>' +
+  '<path d="M14 84.300C5.500 84.300 1.500 78.800 2.500 72C3.300 67 6.500 65 6.500 59.500C6.500 55 4.500 53 4.500 49C4.500 43.500 8.700 40.500 14 40.500C19.300 40.500 23.500 43.500 23.500 49C23.500 53 21.500 55 21.500 59.500C21.500 65 24.700 67 25.500 72C26.500 78.800 22.500 84.300 14 84.300Z" style="fill:#d08a42"/><path d="M4.500 49C4.500 43.500 8.700 40.500 14 40.500L11 84C5 83 1.700 78 2.500 72C3.300 67 6.500 65 6.500 59.500C6.500 55 4.500 53 4.500 49Z" style="fill:#e8ad63;fill-opacity:.55"/>' +
+  '<rect x="12" y="7" width="4" height="50" rx=".6" style="fill:#3b2417"/><path d="M12 13h4M12 19h4M12 25h4M12 31h4M12 36h4M12 41h4" style="stroke:#c9b27c;stroke-width:.5"/>' +
+  '<circle cx="14" cy="59" r="4.600" style="fill:#2a160b;stroke:#f3d9a4;stroke-width:.9"/><rect x="8.500" y="72" width="11" height="2.600" rx="1" style="fill:#3b2417"/><path d="M12.800 7V73M14 7V73M15.200 7V73" style="stroke:#fff3d6;stroke-opacity:.7;stroke-width:.3"/>';
+
+// A dog asleep, its chin on its paws, in an 88 x 40 box (facing right).
 const DOG =
-  '<path d="M7 26C1 26-2 20 3.5 16.5" style="fill:none;stroke:#8c5730;stroke-width:3.6;stroke-linecap:round"/>' +
-  '<path d="M5 27C1 17 9 8 23 8C35 8 43 13 45 21L47 27Z" style="fill:#a3663a"/>' +
-  '<ellipse cx="14" cy="20.5" rx="9.5" ry="6.8" style="fill:#b97a45"/>' +
-  '<path d="M38 27h18.5a2.2 2.2 0 0 0 0-4H41Z" style="fill:#d09458"/>' +
-  '<ellipse cx="47" cy="19.5" rx="8.2" ry="6.2" style="fill:#b97a45"/>' +
-  '<ellipse cx="54.3" cy="22.2" rx="5.2" ry="3.5" style="fill:#d09458"/>' +
-  '<circle cx="58.7" cy="21.4" r="1.4" style="fill:#2b1a12"/>' +
-  '<path d="M43 14.5C40.5 19.5 41.5 25 45 26.5C47.5 22.5 47.5 18 45.5 14.5Z" style="fill:#6e4526"/>' +
-  '<path d="M48.6 19.2q1.6 1.3 3.2 0" style="fill:none;stroke:#2b1a12;stroke-width:.8;stroke-linecap:round"/>';
+  '<ellipse cx="42" cy="37.500" rx="42" ry="3" style="fill:#050b0e;fill-opacity:.45"/>' +
+  '<path d="M9 34C1 32-1 25 4 20" style="fill:none;stroke:#8f5a31;stroke-width:5;stroke-linecap:round"/><path d="M3.200 21.500Q2.800 20 4 18.500" style="fill:none;stroke:#f0d3ab;stroke-width:4;stroke-linecap:round"/>' +
+  '<path d="M6 37C2 24 12 10 31 9C46 8 57 13 61 22C63 28 62 34 61 37Z" style="fill:#a96b3a"/><path d="M13 18C19 11.500 29 9 40 10.500C48 11.500 55 15 58.500 20C48 14 26 12 13 18Z" style="fill:#cf8f55"/>' +
+  '<path d="M9 37C7 27 14 19 24 19C35 19 40 27 39 37Z" style="fill:#bb7b45"/><path d="M25 37H41a2.900 2.900 0 0 0 0-5.800C37 30.500 32 31 28 33Z" style="fill:#e0a873"/>' +
+  // the collar, the paws, and the head on them
+  '<path d="M52 19C48 24 49 31 53 35" style="fill:none;stroke:#c8452f;stroke-width:3.400"/><circle cx="51.500" cy="35" r="2" style="fill:#f2c45c"/>' +
+  '<path d="M52 37H78a3.300 3.300 0 0 0 .3-6.600C70 29.500 60 30 53 32Z" style="fill:#e0a873"/><path d="M76.500 33.500v3M73 33.500v3" style="stroke:#a96b3a;stroke-width:.8"/>' +
+  '<path d="M53 25C52 16 58 10.500 66 11.500C73 12.500 76 17 78 20.500C83 21.500 87 23.500 87 27.500C87 31 83 32 78 32C71 33 63 33.500 58 31.500C55 30.500 53.500 28 53 25Z" style="fill:#bb7b45"/>' +
+  '<path d="M71 21.500C77 19.500 86 22.500 87 27.500C87 31 83 32 78 32C73 32.500 69 31 68 28C67.500 25 69 22.500 71 21.500Z" style="fill:#eec597"/><path d="M83.200 22.300C86 22 88 23.500 87.600 25.500C87 27 84.500 27 83.200 25.500C82.300 24.300 82.300 22.800 83.200 22.300Z" style="fill:#2b1a12"/><path d="M85.500 28.500C81.500 30 76 29.300 73.500 28" style="fill:none;stroke:#8f5a31;stroke-width:.9;stroke-linecap:round"/>' +
+  '<path d="M67.500 20.500q2.500 2.200 5 .3" style="fill:none;stroke:#2b1a12;stroke-width:1.100;stroke-linecap:round"/><path d="M57 13C50 15 47 24 50 31.500C54.500 33.500 60 29 61 22.500C62 17 61 13 57 13Z" style="fill:#74461f"/><path d="M54.500 17C52 20 51 25 52 29" style="fill:none;stroke:#9a6233;stroke-width:1.200;stroke-linecap:round"/>';
 
 // An owl on its perch, in a 30 x 40 box; its eyes are a piece of their own, so they can blink.
 const OWL =
-  '<path d="M6 9.5L4.5 1.5L11.5 5.5ZM24 9.5L25.5 1.5L18.5 5.5Z" style="fill:#2f2a26"/>' +
-  '<path d="M15 5C6 5 4 14 4 24C4 33 9 38 15 38C21 38 26 33 26 24C26 14 24 5 15 5Z" style="fill:#3d3631"/>' +
-  '<path d="M4.5 20C3 27 5 34 10 37C7 32 6.5 26 7 20ZM25.5 20C27 27 25 34 20 37C23 32 23.5 26 23 20Z" style="fill:#2a2521"/>' +
-  '<circle cx="10.3" cy="14" r="5.4" style="fill:#75685a"/><circle cx="19.7" cy="14" r="5.4" style="fill:#75685a"/>' +
-  '<path d="M10.5 24.5l1.5 1.5l1.5-1.5M16.5 24.5l1.5 1.5l1.5-1.5M13.5 28.5l1.5 1.5l1.5-1.5M10.5 32l1.5 1.5l1.5-1.5M16.5 32l1.5 1.5l1.5-1.5" style="fill:none;stroke:#8f8170;stroke-width:.8;stroke-linecap:round"/>' +
-  '<path d="M15 15.5L13.3 19.3H16.7Z" style="fill:#e2a74a"/>' +
-  '<path d="M11 38v2M13 38v2M17 38v2M19 38v2" style="stroke:#c79a4a;stroke-width:1;stroke-linecap:round"/>';
+  '<path d="M6 9.500L4 .5L12 5ZM24 9.500L26 .5L18 5Z" style="fill:#3a322b"/>' +
+  '<path d="M15 4.500C6 4.500 3.500 13 3.500 24C3.500 33 9 38 15 38C21 38 26.500 33 26.500 24C26.500 13 24 4.500 15 4.500Z" style="fill:#574a3e"/>' +
+  '<path d="M15 21C10 21 8 26 9 31C10 35 12.500 37.500 15 37.500C17.500 37.500 20 35 21 31C22 26 20 21 15 21Z" style="fill:#8d7c66"/><path d="M11.500 25l1.500 1.500l1.500-1.500M15.500 25l1.500 1.500l1.500-1.500M13.500 28.500l1.500 1.500l1.500-1.500M11.300 31.500l1.500 1.500l1.500-1.500M15.700 31.500l1.500 1.500l1.500-1.500" style="fill:none;stroke:#4a3d31;stroke-width:.9;stroke-linecap:round"/>' +
+  '<path d="M4 18C2 26 4 34 10 37.500C6.500 32 6.500 25 7.500 19ZM26 18C28 26 26 34 20 37.500C23.500 32 23.500 25 22.500 19Z" style="fill:#3a322b"/><path d="M4.600 24Q5 29 7.500 33M25.400 24Q25 29 22.500 33" style="fill:none;stroke:#6d5e4e;stroke-width:.7;stroke-linecap:round"/>' +
+  '<path d="M15 19C13 21 5.500 20.500 5 14C4.800 9.500 10 7.500 15 11.500C20 7.500 25.200 9.500 25 14C24.500 20.500 17 21 15 19Z" style="fill:#a3927a"/>' +
+  '<path d="M15 14.500L13.200 18.300Q15 20.500 16.800 18.300Z" style="fill:#e9ad4c"/>' +
+  '<path d="M11 37.500v2.300M13 38v2M17 38v2M19 37.500v2.300" style="stroke:#d0a14c;stroke-width:1.200;stroke-linecap:round"/>';
 const OWL_EYES =
-  '<circle cx="10.3" cy="14" r="3.3" style="fill:#ffd75e"/><circle cx="19.7" cy="14" r="3.3" style="fill:#ffd75e"/>' +
-  '<circle cx="10.6" cy="14" r="1.5" style="fill:#1a1410"/><circle cx="19.4" cy="14" r="1.5" style="fill:#1a1410"/>';
+  '<circle cx="10.200" cy="14" r="3.400" style="fill:#ffd75e"/><circle cx="19.800" cy="14" r="3.400" style="fill:#ffd75e"/>' +
+  '<circle cx="10.500" cy="14" r="1.700" style="fill:#1a1410"/><circle cx="19.500" cy="14" r="1.700" style="fill:#1a1410"/><circle cx="11.100" cy="13.300" r=".6" style="fill:#fff"/><circle cx="20.100" cy="13.300" r=".6" style="fill:#fff"/>';
 
 // A storm lantern, in a 14 x 24 box, hanging from the top of its handle.
 const LANTERN =
-  '<path d="M3.5 7C3.5 1 10.5 1 10.5 7" style="fill:none;stroke:#55606a;stroke-width:1"/>' +
-  '<rect x="3" y="6" width="8" height="2.2" rx=".8" style="fill:#3b454e"/>' +
-  '<rect x="3.6" y="8.2" width="6.8" height="10.5" rx="2.2" style="fill:#ffe9a8"/>' +
-  '<path d="M7 11.5C8.3 13.5 9 14.5 7 16.5C5 14.5 5.7 13.5 7 11.5Z" style="fill:#ffb347"/>' +
-  '<path d="M3.6 10v7M10.4 10v7" style="stroke:#3b454e;stroke-width:.7"/>' +
-  '<rect x="2.6" y="18.7" width="8.8" height="3" rx="1" style="fill:#3b454e"/>';
+  '<path d="M2.500 9C1.500-1 12.500-1 11.500 9" style="fill:none;stroke:#7d8b96;stroke-width:.9"/>' +
+  '<path d="M5 4.500h4l1.500 2.800h-7Z" style="fill:#5b6873"/><rect x="2.800" y="7" width="8.400" height="1.900" rx=".8" style="fill:#76848f"/>' +
+  '<path d="M4 8.900h6C11.500 12 11.500 15.500 10 18.700H4C2.500 15.500 2.500 12 4 8.900Z" style="fill:#ffe9a8"/><path d="M7 10.500C9 13.300 9.600 15 7 17.500C4.400 15 5 13.300 7 10.500Z" style="fill:#ff9e35"/><path d="M7 13.200C8 14.700 8.200 15.700 7 17.200C5.800 15.700 6 14.700 7 13.200Z" style="fill:#fff6cf"/>' +
+  '<path d="M3.600 9C2 12.500 2 15 3.600 18.700M10.400 9C12 12.500 12 15 10.400 18.700M2.600 13.800h8.800" style="fill:none;stroke:#4a555f;stroke-width:.6"/>' +
+  '<path d="M3 18.700h8l1 1.500v2.300H2v-2.300Z" style="fill:#5b6873"/><path d="M2 21h10" style="stroke:#7d8b96;stroke-width:.7"/>';
 
-/** Campfire: a camp among the pines at night: the fire and its sparks, a tent lit from inside, a lake and mountains under the stars. */
+// A canoe with its paddle, in an 84 x 18 box.
+const CANOE =
+  '<path d="M52-3L30 11" style="stroke:#d9b57c;stroke-width:1.600;stroke-linecap:round"/><path d="M52-3L58-8.500Q61-9.500 60.500-6.500L55.500-1Z" style="fill:#d9b57c"/>' +
+  '<path d="M0 1C3 3 8 4.500 16 5.200C32 6.600 52 6.600 68 5.200C76 4.500 81 3 84 1C81 12 72 16.500 42 16.500C12 16.500 3 12 0 1Z" style="fill:#8f3426"/><path d="M4 8.500C14 12 28 13 42 13C56 13 70 12 80 8.500C74 14.500 62 16.500 42 16.500C22 16.500 10 14.500 4 8.500Z" style="fill:#5f1f18"/>' +
+  '<path d="M0 1C3 3 8 4.500 16 5.200C32 6.600 52 6.600 68 5.200C76 4.500 81 3 84 1C80 6.500 66 8 42 8C18 8 4 6.500 0 1Z" style="fill:#d9b57c"/><path d="M8 4.500C24 7 60 7 76 4.500C64 6.200 52 6.700 42 6.700C32 6.700 20 6.200 8 4.500Z" style="fill:#4a2c18"/>' +
+  '<path d="M22 6v9.800M62 6v9.800" style="stroke:#5f1f18;stroke-width:.8"/>';
+
+/** The gradients the camp is painted with: the tent and its inside, the lake, and the ground by the fire. */
+const campPaint = () =>
+  '<radialGradient id="bw-tent" cx="60" cy="42" r="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd58a"/><stop offset=".45" stop-color="#f39c43"/><stop offset="1" stop-color="#b9551f"/></radialGradient>' +
+  '<radialGradient id="bw-inside" cx="60" cy="32" r="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffbe2"/><stop offset=".5" stop-color="#ffe3a0"/><stop offset="1" stop-color="#eea04a"/></radialGradient>' +
+  lin('bw-lake', [
+    [0, '#235061'],
+    [0.5, '#143341'],
+    [1, '#0b1f2a'],
+  ]) +
+  lin('bw-clearing', [
+    [0, '#0c191c'],
+    [0.35, '#122426'],
+    [1, '#0a1416'],
+  ]) +
+  rad('bw-moonhaze', [
+    [0, '#cfeef0', 0.34],
+    [0.16, '#b5dfe6', 0.2],
+    [0.45, '#8fc7d4', 0.07],
+    [1, '#7fb9c9', 0],
+  ]) +
+  rad('bw-band', [
+    [0, '#9fd0dc', 0.15],
+    [0.55, '#8fc0d0', 0.05],
+    [1, '#8fc0d0', 0],
+  ]);
+
+/** A thin moon, tipped back, `R` its size to each side, at (x, y): the rest of it is just there. */
+const thinMoon = (x, y, R) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) rotate(-28) scale(${fx(R / 20)})"><circle r="20" style="fill:#7fb0bf;fill-opacity:.1"/><path d="M0-20A20 20 0 0 1 0 20A11.500 20 0 0 0 0-20Z" style="fill:#f8f3de"/><path d="M12-10.500a2 3 0 1 0 .1 0M15 3a1.600 2.600 0 1 0 .1 0M9.500 11a1.500 2 0 1 0 .1 0" style="fill:#d9d0b2;fill-opacity:.8"/></g>`;
+
+/** What a fire `fs` px across burns on, at (x, y): the far stones of its ring, the logs, and the embers under them. */
+function fireBed(r, x, y, fs) {
+  let stones = '';
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI + ((i + 0.3) / 7.6) * Math.PI; // (the far half of the ring)
+    stones += ringStone(
+      r,
+      x + Math.cos(a) * fs * 0.48,
+      y - fs * 0.03 + Math.sin(a) * fs * 0.13,
+      fs * between(r, 0.062, 0.082),
+      1
+    );
+  }
+  /** One log of the fire, lying across its middle, turned `a` degrees: charred, with fire in its cracks. */
+  const burning = (a, len, c) =>
+    `<g transform="translate(${fx(x)} ${fx(y - fs * 0.04)}) rotate(${a}) scale(${fx(fs / 100)})"><path d="M${-len / 2} 0H${len / 2}" style="stroke:${c};stroke-width:10;stroke-linecap:round"/><path d="M${-len / 2 + 2}-3.200H${len / 2 - 2}" style="stroke:#7a5232;stroke-width:1.600;stroke-linecap:round"/><path d="M-17 1.500l5-2 4 2.500 5-3 5 3 5-2.500 5 2.500 6-2" style="fill:none;stroke:#ff8a2e;stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round"/><ellipse cx="${len / 2}" rx="3" ry="4.600" style="fill:#c98d55"/></g>`;
+  return (
+    `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(fs * 0.52)}" ry="${fx(fs * 0.14)}" style="fill:#160f0d"/>${stones}` +
+    `<ellipse cx="${fx(x)}" cy="${fx(y - fs * 0.02)}" rx="${fx(fs * 0.3)}" ry="${fx(fs * 0.075)}" style="fill:#c9401a"/>` +
+    burning(-25, 74, '#33211a') +
+    burning(203, 76, '#3f2a1d') +
+    burning(-5, 58, '#291a14') +
+    `<ellipse cx="${fx(x)}" cy="${fx(y - fs * 0.05)}" rx="${fx(fs * 0.2)}" ry="${fx(fs * 0.05)}" style="fill:#ff8a2e"/><ellipse cx="${fx(x)}" cy="${fx(y - fs * 0.055)}" rx="${fx(fs * 0.11)}" ry="${fx(fs * 0.03)}" style="fill:#ffdc82"/>`
+  );
+}
+
+/** A stone of the ring round a fire: its middle at (x, y), `s` px to each side. lit: how much light the fire throws on it. */
+function ringStone(r, x, y, s, lit) {
+  const c = pick(r, lit ? ['#5d4c40', '#50443b', '#6a5949'] : ['#3a332f', '#443a34', '#312b28']);
+  const [w, h] = [s, s * between(r, 0.68, 0.8)];
+  return (
+    `<path d="M${fx(x - w)} ${fx(y + h * 0.3)}Q${fx(x - w)} ${fx(y - h * 0.8)} ${fx(x - w * 0.25)} ${fx(y - h)}Q${fx(x + w * 0.8)} ${fx(y - h * 1.05)} ${fx(x + w)} ${fx(y)}Q${fx(x + w * 0.95)} ${fx(y + h * 0.85)} ${fx(x + w * 0.1)} ${fx(y + h * 0.9)}Q${fx(x - w * 0.9)} ${fx(y + h * 0.95)} ${fx(x - w)} ${fx(y + h * 0.3)}Z" style="fill:${c}"/>` +
+    `<path d="M${fx(x - w * 0.62)} ${fx(y - h * 0.62)}Q${fx(x)} ${fx(y - h * 1.08)} ${fx(x + w * 0.62)} ${fx(y - h * 0.66)}" style="fill:none;stroke:#e8924a;stroke-opacity:${lit ? 0.45 : 0.8};stroke-width:${fx(Math.max(0.8, s * 0.17))};stroke-linecap:round"/>`
+  );
+}
+
+/** The near stones of the ring round a fire `fs` px across at (x, y), in front of its flames. */
+function nearStones(r, x, y, fs) {
+  let stones = '';
+  for (let i = 0; i < 7; i++) {
+    const a = ((i + 0.1) / 6.2) * Math.PI;
+    stones += ringStone(
+      r,
+      x + Math.cos(a) * fs * 0.5,
+      y + fs * 0.01 + Math.sin(a) * fs * 0.13,
+      fs * between(r, 0.072, 0.092),
+      0
+    );
+  }
+  return stones;
+}
+
+/** The flames of a fire `fs` px across, standing on (x, base), each flickering in its own time, and its sparks. M: how far the sparks may go is a part of this. */
+function campFlames(r, x, base, fs, M) {
+  /** One flame, `w` wide and `tall` high, `dx` to one side of the middle and leaning `tilt` degrees; which: its shape (0-2). */
+  const flame = (which, w, tall, dx, tilt, d, delay) =>
+    el(
+      'bw-tongue',
+      {
+        left: `${fx(x + dx - w / 2)}px`,
+        top: `${fx(base - tall)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(tall)}px`,
+        transform: `rotate(${tilt}deg)`,
+      },
+      el(
+        'bw-flame',
+        { '--d': `${d}s`, '--delay': `${delay}s` },
+        `<svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireOf(which)}</svg>`
+      )
+    );
+  let h =
+    flame(1, fs * 0.36, fs * 0.5, -fs * 0.16, -9, 1.3, -0.4) +
+    flame(2, fs * 0.34, fs * 0.46, fs * 0.17, 9, 1.1, -0.8) +
+    flame(0, fs * 0.56, fs * 0.92, 0, 0, 1.5, 0) +
+    flame(1, fs * 0.3, fs * 0.42, fs * 0.03, 2, 0.85, -0.5);
+  // sparks carried up
+  for (let i = 0; i < 9; i++) {
+    const s = M * between(r, 0.005, 0.01);
+    h += el('bw-spark', {
+      left: `${fx(x + between(r, -1, 1) * fs * 0.16)}px`,
+      top: `${fx(base - fs * between(r, 0.35, 0.7))}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      background: pick(r, ['#ffd27a', '#ffb347', '#ff8a3d']),
+      '--mx': `${fx(M * between(r, -0.04, 0.05))}px`,
+      '--dx': `${fx(M * between(r, -0.03, 0.12))}px`,
+      '--dy': `${fx(-M * between(r, 0.22, 0.42))}px`,
+      '--d': `${fx(between(r, 2.6, 4.6))}s`,
+      '--delay': `${fx(-r() * 4.6)}s`,
+    });
+  }
+  return h;
+}
+
+/** A marshmallow toasting on a stick `L` long that leans in from (x, y): `dir` 1 to the left, -1 to the right. */
+const marshmallow = (x, y, L, dir, tilt) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx((dir * L) / 60)} ${fx(L / 60)}) rotate(${tilt})"><path d="M0 0L0-58" style="stroke:#7d5836;stroke-width:1.900;stroke-linecap:round"/><rect x="-5" y="-66" width="10" height="10.500" rx="3" style="fill:#fff4dc"/><path d="M-5-61V-63Q-5-66-2-66H2Q5-66 5-63V-61Q0-63.500-5-61Z" style="fill:#c98544"/></g>`;
+
+/**
+ * Campfire: a camp among the pines at night: the fire and its sparks, a tent
+ * lit from inside, a guitar, a dog asleep by a log, an owl, a lantern, and a
+ * lake and mountains under the Milky Way.
+ */
 function campfire(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
-  const wide = W > H * 1.15;
+  const { W, H, M, wide } = view();
   // the clearing's edge, the lake behind it, and the far shore
   const gy = H - Math.max(M * 0.26, H * 0.2);
   const hz = gy - M * 0.17;
@@ -184,70 +322,52 @@ function campfire(r) {
   // a row, log, fire, tent. A tall one has no room for that: the fire is at
   // the left, the tent behind it at the right, the log in front of the tent.
   const pw = Math.max(M * 0.3, Math.min(M * 0.46, W * 0.3)); // how wide the two framing pines are
-  const tw = M * 0.31; // the tent's width
+  const tw = M * 0.35; // the tent's width
   // (the tent keeps clear of the right-hand pine, and the fire of the tent)
   const tentX = wide ? Math.min(W * 0.45 + M * 0.52, W - pw * 0.5 - tw * 0.56) : W * 0.7;
-  const fire = [wide ? Math.min(W * 0.45, tentX - M * 0.4) : W * 0.35, gy + (H - gy) * (wide ? 0.5 : 0.48)];
-  const tent = [tentX, gy + (H - gy) * (wide ? 0.36 : 0.3)];
-  const logW = M * 0.2;
-  const log = wide ? [fire[0] - M * 0.34, gy + (H - gy) * 0.5] : [W * 0.69, gy + (H - gy) * 0.8];
+  const fire = [wide ? Math.min(W * 0.45, tentX - M * 0.4) : W * 0.34, gy + (H - gy) * (wide ? 0.52 : 0.5)];
+  const tent = [tentX, gy + (H - gy) * (wide ? 0.34 : 0.28)];
+  const logW = M * 0.24;
+  const log = wide ? [fire[0] - M * 0.35, gy + (H - gy) * 0.46] : [W * 0.66, gy + (H - gy) * 0.72];
   const turned = wide ? 1 : -1; // (which way the log's cut end, and the dog, face: towards the fire)
   layout.fire = fire;
-  layout.campSky = hz;
+  layout.campSky = hz - M * 0.3; // (where the mountains begin)
 
   let art =
-    '<defs>' +
-    `<radialGradient id="bw-moon" cx="${fx(moon[0])}" cy="${fx(moon[1])}" r="${fx(M * 0.3)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a9dbe0" stop-opacity=".22"/><stop offset="1" stop-color="#bfe3e6" stop-opacity="0"/></radialGradient>` +
-    '<linearGradient id="bw-lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4250"/><stop offset="1" stop-color="#0c1f2a"/></linearGradient>' +
-    '<radialGradient id="bw-tent" cx="46" cy="50" r="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe9ae"/><stop offset=".42" stop-color="#f7ad52"/><stop offset="1" stop-color="#b85d26"/></radialGradient>' +
-    `<clipPath id="bw-lakeclip"><rect y="${fx(hz)}" width="${fx(W)}" height="${fx(bank - hz + 2)}"/></clipPath>` +
-    '</defs>';
-  // stars: more of them, and smaller, than could twinkle
-  for (let i = 0; i < Math.round(70 + (W / M) * 40); i++) {
-    const big = r() < 0.12;
-    art += `<circle cx="${fx(r() * W)}" cy="${fx(r() * hz * 0.97)}" r="${fx(big ? between(r, 1, 1.5) : between(r, 0.4, 0.95))}" style="fill:${pick(r, ['#fff', '#fff', '#d9efff', '#ffe9c9'])};fill-opacity:${fx(between(r, 0.3, big ? 1 : 0.8))}"/>`;
-  }
-  // a thin moon, tipped back, and the haze round it
-  {
-    const R = M * 0.045;
-    art +=
-      `<rect width="${fx(W)}" height="${fx(hz)}" style="fill:url(#bw-moon)"/>` +
-      `<path transform="rotate(-28 ${fx(moon[0])} ${fx(moon[1])})" d="M${fx(moon[0])} ${fx(moon[1] - R)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(moon[0])} ${fx(moon[1] + R)}A${fx(R * 0.56)} ${fx(R)} 0 0 0 ${fx(moon[0])} ${fx(moon[1] - R)}Z" style="fill:#f4f0dc"/>`;
-  }
+    `<defs>${campPaint()}<clipPath id="bw-lakeclip"><rect y="${fx(hz)}" width="${fx(W)}" height="${fx(bank - hz + 2)}"/></clipPath></defs>` +
+    campSky(r, W, hz, M, wide ? -30 : -62) +
+    `<circle cx="${fx(moon[0])}" cy="${fx(moon[1])}" r="${fx(M * 0.34)}" style="fill:url(#bw-moonhaze)"/>` +
+    thinMoon(...moon, M * 0.05);
   // two lines of mountains, snow on the tall ones
-  const [far, farSnow] = mountains(r, W, hz - M * 0.02, M * 0.3, Math.max(3, Math.round(W / (M * 0.42))));
-  const [near, nearSnow] = mountains(r, W, hz + M * 0.01, M * 0.19, Math.max(3, Math.round(W / (M * 0.3))));
+  const far = mountains(r, W, hz - M * 0.02, M * 0.3, Math.max(3, Math.round(W / (M * 0.42))));
+  const near = mountains(r, W, hz + M * 0.01, M * 0.19, Math.max(3, Math.round(W / (M * 0.3))));
   art +=
-    `<path d="${far}" style="fill:#10293a"/><path d="${farSnow}" style="fill:#6b97a8;fill-opacity:.5"/>` +
-    `<path d="${near}" style="fill:#0b1f2c"/><path d="${nearSnow}" style="fill:#3f6475;fill-opacity:.5"/>`;
+    `<path d="${far.line}" style="fill:#0e2636"/><path d="${far.lit}" style="fill:#2b566b;fill-opacity:.5"/><path d="${far.snow}" style="fill:#a5c8d4;fill-opacity:.5"/>` +
+    `<path d="${near.line}" style="fill:#0a1c28"/><path d="${near.lit}" style="fill:#1b3d4e;fill-opacity:.55"/><path d="${near.snow}" style="fill:#6b93a3;fill-opacity:.45"/>`;
   // pines along the far shore, small with distance
   {
     let d = '';
-    for (let x = -M * 0.02; x < W + M * 0.03; x += M * between(r, 0.018, 0.04)) {
-      const h = M * between(r, 0.03, 0.075);
-      d += pine(r, x, hz + 1, h, h * 0.45, 4);
-    }
-    art += `<path d="${d}" style="fill:#0a1a22"/>`;
+    for (let x = -M * 0.02; x < W + M * 0.03; x += M * between(r, 0.014, 0.03))
+      d += pine(r, x, hz + 1, M * between(r, 0.035, 0.085), 0.2);
+    art += `<path d="${d}" style="fill:#081820"/>`;
   }
   // the lake: the mountains upside down in it, and the moon broken into glints
   // (cut to the lake by a group outside the one that's turned over: on the same
   // one the cut would turn over too, and darken the sky above the water)
   art +=
     `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(bank - hz + 2)}" style="fill:url(#bw-lake)"/>` +
-    `<g clip-path="url(#bw-lakeclip)"><g transform="translate(0 ${fx(hz * 2)}) scale(1 -1)" style="opacity:.3"><path d="${far}" style="fill:#0a1e2a"/><path d="${near}" style="fill:#081822"/></g></g>`;
-  for (let i = 0; i < 22; i++) {
-    const t = r();
-    const y = hz + (bank - hz) * (0.08 + t * 0.86);
-    const w = M * (0.012 + t * 0.07) * between(r, 0.5, 1);
-    const x = moon[0] + between(r, -1, 1) * M * (0.015 + t * 0.07);
-    art += `<path d="M${fx(x - w / 2)} ${fx(y)}h${fx(w)}" style="stroke:#e6f3ee;stroke-opacity:${fx(between(r, 0.25, 0.7))};stroke-width:${fx(0.8 + t * 1.2)};stroke-linecap:round"/>`;
+    `<g clip-path="url(#bw-lakeclip)"><g transform="translate(0 ${fx(hz * 2)}) scale(1 -1)" style="opacity:.34"><path d="${far.line}" style="fill:#081c28"/><path d="${far.snow}" style="fill:#a5c8d4;fill-opacity:.4"/><path d="${near.line}" style="fill:#071620"/></g></g>`;
+  {
+    let ripples = '';
+    for (let i = 0; i < Math.round(12 + (W / M) * 9); i++) {
+      const y = hz + (bank - hz) * between(r, 0.12, 0.95);
+      ripples += `M${fx(r() * W)} ${fx(y)}h${fx(M * between(r, 0.03, 0.12))}`;
+    }
+    art += `<path d="${ripples}" style="stroke:#7fb0bf;stroke-opacity:.2;stroke-width:1;stroke-linecap:round"/>`;
   }
-  for (let i = 0; i < 16; i++) {
-    const y = hz + (bank - hz) * between(r, 0.1, 0.95);
-    const w = M * between(r, 0.03, 0.12);
-    art += `<path d="M${fx(r() * W)} ${fx(y)}h${fx(w)}" style="stroke:#5f8fa0;stroke-opacity:${fx(between(r, 0.12, 0.3))};stroke-width:1;stroke-linecap:round"/>`;
-  }
-  // the near bank: pines either side, the middle left open to the lake
+  // the near bank: pines either side, the middle left open to the lake (these
+  // and the camp are on a sheet in front of the lake, its glints and its mist)
+  let camp = '';
   {
     let d = '';
     const gap = [W * (wide ? 0.4 : 0.3), W * (wide ? 0.78 : 0.8)];
@@ -255,108 +375,74 @@ function campfire(r) {
       const inGap = x > gap[0] && x < gap[1];
       if (inGap && r() < 0.86) continue;
       const edge = Math.min(Math.abs(x - gap[0]), Math.abs(x - gap[1])) / (M * 0.3);
-      const h = M * (inGap ? between(r, 0.07, 0.11) : between(r, 0.16, 0.3) * Math.min(1, 0.55 + edge));
-      d += pine(r, x, bank + M * 0.02, h, h * between(r, 0.4, 0.5), 5 + Math.round(h / (M * 0.07)));
+      const h = M * (inGap ? between(r, 0.07, 0.11) : between(r, 0.17, 0.32) * Math.min(1, 0.55 + edge));
+      d += pine(r, x, bank + M * 0.02, h, between(r, 0.2, 0.25));
     }
-    art += `<path d="${d}" style="fill:#07151b"/>`;
+    camp += `<path d="${d}" style="fill:#07151b"/>`;
   }
   // the clearing
-  art +=
-    `<path d="M0 ${fx(gy - M * 0.012)}C${fx(W * 0.2)} ${fx(gy - M * 0.03)} ${fx(W * 0.38)} ${fx(gy + M * 0.012)} ${fx(W * 0.56)} ${fx(gy)}C${fx(W * 0.74)} ${fx(gy - M * 0.014)} ${fx(W * 0.88)} ${fx(gy - M * 0.03)} ${fx(W)} ${fx(gy - M * 0.01)}V${fx(H)}H0Z" style="fill:#0b171a"/>` +
-    `<path d="M0 ${fx(gy + M * 0.05)}C${fx(W * 0.3)} ${fx(gy + M * 0.02)} ${fx(W * 0.7)} ${fx(gy + M * 0.035)} ${fx(W)} ${fx(gy + M * 0.045)}V${fx(H)}H0Z" style="fill:#0f1e20"/>`;
-  // tufts of grass along its edge and across it
+  camp += `<path d="M0 ${fx(gy - M * 0.012)}C${fx(W * 0.2)} ${fx(gy - M * 0.03)} ${fx(W * 0.38)} ${fx(gy + M * 0.012)} ${fx(W * 0.56)} ${fx(gy)}C${fx(W * 0.74)} ${fx(gy - M * 0.014)} ${fx(W * 0.88)} ${fx(gy - M * 0.03)} ${fx(W)} ${fx(gy - M * 0.01)}V${fx(H)}H0Z" style="fill:url(#bw-clearing)"/>`;
+  // grass along its edge and across it, the fire's light on what's near
   {
-    let d = '';
-    for (let i = 0; i < Math.round(W / 9); i++) {
+    const tufts = ['', ''];
+    for (let i = 0; i < Math.round((W / M) * 90); i++) {
       const x = r() * W;
-      const y = gy + (H - gy) * Math.pow(r(), 1.7) * 0.9 - M * 0.004;
-      const s = M * between(r, 0.008, 0.02);
-      d += `M${fx(x)} ${fx(y)}l${fx(-s * 0.4)} ${fx(-s)}M${fx(x)} ${fx(y)}l${fx(s * 0.1)} ${fx(-s * 1.3)}M${fx(x)} ${fx(y)}l${fx(s * 0.55)} ${fx(-s * 0.9)}`;
+      const y = gy + (H - gy) * Math.pow(r(), 1.5) * 0.95 - M * 0.004;
+      const s = M * between(r, 0.01, 0.024) * (0.7 + ((y - gy) / (H - gy)) * 0.6);
+      const by = Math.hypot(x - fire[0], (y - fire[1]) * 2.4) < M * between(r, 0.18, 0.46) ? 1 : 0;
+      tufts[by] +=
+        `M${fx(x)} ${fx(y)}q${fx(-s * 0.1)} ${fx(-s * 0.6)} ${fx(-s * 0.45)} ${fx(-s)}M${fx(x)} ${fx(y)}q${fx(s * 0.05)} ${fx(-s * 0.7)} ${fx(s * 0.08)} ${fx(-s * 1.3)}M${fx(x)} ${fx(y)}q${fx(s * 0.2)} ${fx(-s * 0.55)} ${fx(s * 0.55)} ${fx(-s * 0.85)}`;
     }
-    art += `<path d="${d}" style="stroke:#17302f;stroke-width:1.1;stroke-linecap:round"/>`;
+    camp += `<path d="${tufts[0]}" style="fill:none;stroke:#1c3a38;stroke-width:${fx(Math.max(0.9, M * 0.003))};stroke-linecap:round"/><path d="${tufts[1]}" style="fill:none;stroke:#5c5430;stroke-width:${fx(Math.max(0.9, M * 0.003))};stroke-linecap:round"/>`;
   }
   // a canoe pulled up on the bank
   if (wide || W > M * 0.9) {
-    const cw = M * 0.2;
-    const cx = wide ? W * 0.62 : W * 0.46;
-    art += put(
-      '<path d="M0 2C14 4 46 4 60 2C56 9 48 11 30 11C12 11 4 9 0 2Z" style="fill:#7d2f26"/><path d="M0 2C14 4 46 4 60 2C46 5.5 14 5.5 0 2Z" style="fill:#c8a26a"/><path d="M18 3.8v6.5M42 3.8v6.5" style="stroke:#5a1f19;stroke-width:1"/><path d="M26-3L50 10" style="stroke:#c8a26a;stroke-width:1.3;stroke-linecap:round"/>',
-      cx,
-      bank + M * 0.008,
-      cw / 60
-    );
+    const cw = M * 0.23;
+    camp += put(CANOE, wide ? tent[0] - tw * 0.6 - cw * 0.76 : W * 0.4, bank + M * 0.004, cw / 84);
   }
-  // the tent
-  art += put(TENT, tent[0] - tw / 2, tent[1] - tw * 0.6, tw / 100);
-  // the log to sit on, two mugs on it, and the dog in front (drawn as its own
-  // piece below, so it can breathe)
-  art += put(
-    LOG +
-      '<path d="M22 2v-5.5h5V2ZM27-1.5h2.2v2.6H27" style="fill:#e8e2d2;stroke:#e8e2d2;stroke-width:.6"/>' +
-      '<path d="M34 2v-5h4.6V2ZM38.6-1.5h2v2.4h-2" style="fill:#c44a3a;stroke:#c44a3a;stroke-width:.6"/>',
-    log[0] - (turned * logW) / 2,
-    log[1] - logW * 0.34,
-    (turned * logW) / 64,
-    logW / 64
-  );
-  // the fire's bed: stones behind, and the logs, burning at the middle
-  const fs = M * 0.2; // the fire's width, stones and all
-  {
-    const [x, y] = fire;
-    let stones = '';
-    for (let i = 0; i < 7; i++) {
-      const a = Math.PI + (i / 6) * Math.PI; // the far half of the ring
-      const sx = x + Math.cos(a) * fs * 0.47;
-      const sy = y - fs * 0.03 + Math.sin(a) * fs * 0.12;
-      stones += `<ellipse cx="${fx(sx)}" cy="${fx(sy)}" rx="${fx(fs * between(r, 0.06, 0.085))}" ry="${fx(fs * between(r, 0.045, 0.06))}" style="fill:${pick(r, ['#59493d', '#4b4038', '#655445'])}"/>`;
-    }
-    // one log of the fire: a thick rounded stick `len` long in the colour `c`,
-    // lying across the fire's middle and turned `a` degrees
-    const stick = (a, len, c) =>
-      `<path transform="rotate(${a} ${fx(x)} ${fx(y - fs * 0.03)})" d="M${fx(x - len / 2)} ${fx(y - fs * 0.03)}h${fx(len)}" style="stroke:${c};stroke-width:${fx(fs * 0.085)};stroke-linecap:round"/>`;
-    art +=
-      `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(fs * 0.5)}" ry="${fx(fs * 0.13)}" style="fill:#1a1210"/>` +
-      stones +
-      stick(-24, fs * 0.74, '#3a2418') +
-      stick(22, fs * 0.76, '#4a2e1c') +
-      stick(-4, fs * 0.6, '#2c1b12') +
-      // their glowing hearts
-      `<ellipse cx="${fx(x)}" cy="${fx(y - fs * 0.04)}" rx="${fx(fs * 0.2)}" ry="${fx(fs * 0.05)}" style="fill:#ff8a2e"/>` +
-      `<ellipse cx="${fx(x)}" cy="${fx(y - fs * 0.045)}" rx="${fx(fs * 0.1)}" ry="${fx(fs * 0.028)}" style="fill:#ffd676"/>`;
-  }
-  // two sticks propped by the fire, a marshmallow on each
-  {
-    const [x, y] = fire;
-    [
-      [0.62, 0.34, 0.25],
-      [0.74, 0.28, 0.3],
-    ].forEach(([out, tx, ty]) => {
-      const x0 = x + fs * out;
-      const x1 = x + fs * tx;
-      const y1 = y - fs * ty;
-      art +=
-        `<path d="M${fx(x0)} ${fx(y + fs * 0.06)}L${fx(x1)} ${fx(y1)}" style="stroke:#6a4a31;stroke-width:${fx(Math.max(1, fs * 0.014))};stroke-linecap:round"/>` +
-        `<rect x="${fx(x1 - fs * 0.035)}" y="${fx(y1 - fs * 0.028)}" width="${fx(fs * 0.07)}" height="${fx(fs * 0.056)}" rx="${fx(fs * 0.018)}" transform="rotate(-35 ${fx(x1)} ${fx(y1)})" style="fill:#fbf0d8"/>`;
-    });
-  }
+  // the tent, a guitar leaning on its side, and the log with two mugs on it
+  // (the dog in front is a piece of its own below, so it can breathe)
+  const t = logW / 90;
+  camp +=
+    put(TENT, tent[0] - (tw * 61) / 120, tent[1] - (tw * 73) / 120, tw / 120) +
+    `<g transform="translate(${fx(tent[0] - turned * tw * 0.47)} ${fx(tent[1] + M * 0.014)}) rotate(${13 * turned}) scale(${fx(M * 0.0021)}) translate(-14 -86)">${GUITAR}</g>` +
+    `<g transform="translate(${fx(log[0])} ${fx(log[1])})"><ellipse cy="${fx(t * 11)}" rx="${fx(logW * 0.54)}" ry="${fx(t * 3.5)}" style="fill:#050b0e;fill-opacity:.45"/>${put(LOG, -turned * t * 45, -t * 13, turned * t, t)}${put(mug('#ece5d3', '#3f6f8f'), -turned * t * 12, -t * 9.5, t)}${put(mug('#c9493a', '#7d231b'), turned * t * 7, -t * 9, t)}</g>`;
+  // the fire's bed, and two marshmallows toasting
+  const fs = M * 0.21; // the fire's width, stones and all
+  camp +=
+    fireBed(r, ...fire, fs) +
+    marshmallow(fire[0] + fs * 0.68, fire[1] + fs * 0.09, fs * 0.56, 1, -48) +
+    marshmallow(fire[0] + fs * 0.76, fire[1] + fs * 0.02, fs * 0.55, 1, -40);
 
   // the two big pines that frame the camp, and the branch the owl sits on
   // (their feet are well below the screen, so it's their boughs we see, and
   // on a tall screen they are slimmer, to leave the camp its room)
   const ph = Math.min(H * 0.9, M * 1.75) * 1.18;
-  const lp = [M * 0.02, H + ph * 0.16];
-  const rp = [W - M * 0.01, H + ph * 0.15];
-  const perch = [rp[0] - M * 0.17, H - Math.min(H * 0.9, M * 1.75) * (wide ? 0.6 : 0.52)];
-  let front =
-    `<path d="${pine(r, lp[0], lp[1], ph * 0.92, pw * 0.92, 10)}" style="fill:#040b0e"/>` +
-    `<path d="${pine(r, rp[0], rp[1], ph, pw, 11)}" style="fill:#040b0e"/>` +
-    // the owl's branch, bare, reaching out of the right-hand pine
-    `<path d="M${fx(rp[0])} ${fx(perch[1] + M * 0.03)}C${fx(rp[0] - M * 0.08)} ${fx(perch[1] + M * 0.012)} ${fx(perch[0] + M * 0.03)} ${fx(perch[1] + M * 0.004)} ${fx(perch[0] - M * 0.05)} ${fx(perch[1] - M * 0.006)}" style="fill:none;stroke:#040b0e;stroke-width:${fx(M * 0.012)};stroke-linecap:round"/>` +
-    `<path d="M${fx(perch[0] - M * 0.01)} ${fx(perch[1])}l${fx(-M * 0.03)} ${fx(-M * 0.03)}" style="stroke:#040b0e;stroke-width:${fx(M * 0.006)};stroke-linecap:round"/>`;
+  const lp = [-M * 0.01, H + ph * 0.16];
+  const rp = [W + M * 0.015, H + ph * 0.15];
+  const perch = [rp[0] - M * 0.19, H - Math.min(H * 0.9, M * 1.75) * (wide ? 0.6 : 0.52)];
   // ...and the low branch on the left one, where the lantern hangs
-  // (the lantern lights it, so it isn't black like the rest)
-  const hook = [lp[0] + M * 0.15, H - Math.min(H * 0.9, M * 1.75) * (wide ? 0.4 : 0.27)];
-  front += `<path d="M${fx(lp[0])} ${fx(hook[1] + M * 0.03)}C${fx(lp[0] + M * 0.08)} ${fx(hook[1])} ${fx(hook[0] - M * 0.05)} ${fx(hook[1] - M * 0.012)} ${fx(hook[0] + M * 0.025)} ${fx(hook[1] - M * 0.008)}" style="fill:none;stroke:#2c2118;stroke-width:${fx(M * 0.011)};stroke-linecap:round"/>`;
+  // (the lantern lights its end, so it isn't black like the rest)
+  const hook = [M * 0.17, H - Math.min(H * 0.9, M * 1.75) * (wide ? 0.4 : 0.27)];
+  /** A branch as a tapering shape, from [x, y] through [x, y] to its tip [x, y], `w` thick to start with. */
+  const branch = ([x0, y0], [x1, y1], [x2, y2], w) =>
+    `M${fx(x0)} ${fx(y0 - w / 2)}Q${fx(x1)} ${fx(y1 - w * 0.4)} ${fx(x2)} ${fx(y2)}Q${fx(x1)} ${fx(y1 + w * 0.5)} ${fx(x0)} ${fx(y0 + w / 2)}Z`;
+  const q = M * 0.024; // (how thick they are)
+  const front =
+    `<defs>${lin(
+      'bw-lantern-branch',
+      [
+        [0, '#04090b'],
+        [0.45, '#1a120c'],
+        [0.8, '#6b4a2c'],
+        [1, '#3a281a'],
+      ],
+      [0, 0, 1, 0]
+    )}</defs>` +
+    `<path d="${pine(r, lp[0], lp[1], ph * 0.92, (pw * 0.47) / ph)}" style="fill:#04090c"/><path d="${pine(r, rp[0], rp[1], ph, (pw * 0.47) / ph)}" style="fill:#04090c"/>` +
+    // the owl's branch, bare, reaching out of the right-hand pine
+    `<path d="${branch([rp[0], perch[1] + M * 0.045], [perch[0] + M * 0.06, perch[1] + M * 0.012], [perch[0] - M * 0.085, perch[1] - M * 0.012], q)}${branch([perch[0] - M * 0.02, perch[1] + M * 0.002], [perch[0] - M * 0.045, perch[1] - M * 0.012], [perch[0] - M * 0.055, perch[1] - M * 0.045], q * 0.42)}${branch([perch[0] + M * 0.07, perch[1] + M * 0.014], [perch[0] + M * 0.05, perch[1] + M * 0.03], [perch[0] + M * 0.045, perch[1] + M * 0.055], q * 0.42)}" style="fill:#04090c"/>` +
+    `<path d="${branch([-M * 0.04, hook[1] + M * 0.05], [M * 0.07, hook[1] - M * 0.008], [hook[0] + M * 0.055, hook[1] - M * 0.006], q)}${branch([hook[0] - M * 0.05, hook[1] + M * 0.002], [hook[0] - M * 0.03, hook[1] - M * 0.02], [hook[0] - M * 0.005, hook[1] - M * 0.045], q * 0.4)}" style="fill:url(#bw-lantern-branch)"/>`;
 
   // ---- now the layers, back to front ----
   const sky = (hz / H) * 100;
@@ -365,20 +451,16 @@ function campfire(r) {
     background: `linear-gradient(#050c17, #0a1c2b ${fx(sky - (M / H) * 48)}%, #1c4758 ${fx(sky)}%, #0b171a ${fx(sky + 1)}%)`,
   });
   h += screen(art);
-  // stars that twinkle
-  for (let i = 0; i < 10; i++) {
-    const s = between(r, 0.5, 0.95);
-    h += el('bg-shape bg-twinkle', {
-      left: `${fx(between(r, 3, 97))}%`,
-      top: `${fx(between(r, 2, (hz / H) * 80))}%`,
-      width: `${fx(s)}vmin`,
-      height: `${fx(s)}vmin`,
-      'border-radius': '50%',
-      background: '#f4fbff',
-      '--d': `${fx(between(r, 2.4, 5))}s`,
-      '--delay': `${fx(-r() * 5)}s`,
-    });
+  // stars that twinkle (over the mountains, and not in front of the moon)
+  for (let i = 0; i < 9; i++) {
+    const s = M * between(r, 0.016, 0.03);
+    const [x, y] = [W * between(r, 0.03, 0.95), (hz - M * 0.36) * between(r, 0.04, 1)];
+    const when = timing(r, 2.4, 5);
+    if (Math.hypot(x - moon[0], y - moon[1]) > M * 0.1)
+      h += sprite('bg-twinkle', x, y, s, s, '-10 -10 20 20', STAR_LIGHT, when);
   }
+  // the moon's light on the lake, in two lots that take turns
+  for (let k = 0; k < 2; k++) h += moonGlints(r, moon[0], hz, bank, M, k);
   // a shooting star now and then
   h += el('bw-shoot', {
     left: `${fx(W * between(r, 0.2, 0.45))}px`,
@@ -403,6 +485,8 @@ function campfire(r) {
       '--delay': `${fx(-r() * 40)}s`,
     });
   }
+  // (the camp, from the tops of the pines on the bank down)
+  h += strip(camp, bank - M * 0.34);
   // the fire's light on the ground and on everything near it
   h += el('bw-firelight', {
     left: `${fx(fire[0] - M * 0.62)}px`,
@@ -412,164 +496,162 @@ function campfire(r) {
   });
   // smoke going up and off on the wind
   // (a tall screen has more sky to cross)
-  const lift = Math.min(H * 0.55, M * 1.1);
-  for (let i = 0; i < 9; i++) {
-    const s = M * between(r, 0.09, 0.13);
+  const lift = Math.min(H * 0.42, M * 0.95);
+  for (let i = 0; i < 8; i++) {
+    const s = M * between(r, 0.13, 0.17);
     h += el('bw-smoke', {
-      left: `${fx(fire[0] - s / 2 + between(r, -1, 1) * M * 0.012)}px`,
-      top: `${fx(fire[1] - fs * 0.86 - s / 2)}px`,
+      left: `${fx(fire[0] - s / 2 + between(r, -1, 1) * M * 0.008)}px`,
+      top: `${fx(fire[1] - fs * 0.8 - s / 2)}px`,
       width: `${fx(s)}px`,
       height: `${fx(s)}px`,
       '--dx': `${fx(lift * between(r, 0.3, 0.42))}px`,
       '--dy': `${fx(-lift * between(r, 0.86, 1))}px`,
-      '--d': '15s',
-      '--delay': `${fx(-i * 1.67)}s`,
-      '--rest': fx((i + 0.5) / 9), // (how far up it stands when nothing moves)
+      '--d': '14s',
+      '--delay': `${fx(-i * 1.75)}s`,
+      '--rest': fx((i + 0.5) / 8), // (how far up it stands when nothing moves)
     });
   }
-  // the flames: tongues at the sides, then the body from the outside in, each
-  // flickering in its own time
-  {
-    const [x, y] = fire;
-    const base = y - fs * 0.05;
-    // one tongue of flame: `w` wide and `ht` high, standing `dx` to one side
-    // of the fire's middle and leaning `tilt` degrees, filled with the
-    // gradient `fill`; it flickers once every `d` seconds, starting `delay`
-    // into its flicker
-    const flame = (w, ht, dx, tilt, fill, d, delay) =>
-      el(
-        'bw-tongue',
-        {
-          left: `${fx(x + dx - w / 2)}px`,
-          top: `${fx(base - ht)}px`,
-          width: `${fx(w)}px`,
-          height: `${fx(ht)}px`,
-          transform: `rotate(${tilt}deg)`,
-        },
-        el(
-          'bw-flame',
-          { '--d': `${d}s`, '--delay': `${delay}s` },
-          `<svg viewBox="0 0 40 60" preserveAspectRatio="none"><path d="${FLAME}" style="fill:${fill}"/></svg>`
-        )
-      );
-    h +=
-      flame(fs * 0.26, fs * 0.5, -fs * 0.15, -13, '#ff5a1f', 1.3, -0.4) +
-      flame(fs * 0.24, fs * 0.44, fs * 0.16, 12, '#ff5a1f', 1.1, -0.8) +
-      flame(fs * 0.48, fs * 0.86, 0, 0, '#ff6f24', 1.5, 0) +
-      flame(fs * 0.36, fs * 0.66, fs * 0.01, 0, '#ff9a34', 1.15, -0.3) +
-      flame(fs * 0.24, fs * 0.46, -fs * 0.01, 0, '#ffd257', 0.85, -0.5) +
-      flame(fs * 0.12, fs * 0.25, 0, 0, '#fff3c8', 0.7, -0.2);
-    // sparks carried up
-    for (let i = 0; i < 10; i++) {
-      const s = M * between(r, 0.005, 0.01);
-      h += el('bw-spark', {
-        left: `${fx(x + between(r, -1, 1) * fs * 0.14)}px`,
-        top: `${fx(base - fs * between(r, 0.3, 0.6))}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s)}px`,
-        background: pick(r, ['#ffd27a', '#ffb347', '#ff8a3d']),
-        '--mx': `${fx(M * between(r, -0.04, 0.05))}px`,
-        '--dx': `${fx(M * between(r, -0.03, 0.12))}px`,
-        '--dy': `${fx(-M * between(r, 0.22, 0.42))}px`,
-        '--d': `${fx(between(r, 2.6, 4.6))}s`,
-        '--delay': `${fx(-r() * 4.6)}s`,
-      });
-    }
-    // the near half of the ring of stones, in front of the flames
-    let stones = '';
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 5) * Math.PI;
-      const sx = x + Math.cos(a) * fs * 0.5;
-      const sy = y + fs * 0.01 + Math.sin(a) * fs * 0.13;
-      stones +=
-        `<ellipse cx="${fx(sx)}" cy="${fx(sy)}" rx="${fx(fs * between(r, 0.07, 0.095))}" ry="${fx(fs * between(r, 0.05, 0.065))}" style="fill:${pick(r, ['#3a332f', '#463c35', '#2f2a27'])}"/>` +
-        `<path d="M${fx(sx - fs * 0.05)} ${fx(sy - fs * 0.035)}q${fx(fs * 0.05)} ${fx(-fs * 0.03)} ${fx(fs * 0.1)} 0" style="fill:none;stroke:#b8763f;stroke-opacity:.7;stroke-width:${fx(Math.max(1, fs * 0.012))};stroke-linecap:round"/>`;
-    }
-    h += screen(stones);
-  }
+  h += campFlames(r, fire[0], fire[1] - fs * 0.05, fs, M) + screen(nearStones(r, ...fire, fs));
   // the dog, asleep by the log
   {
-    const dw = M * 0.15;
-    const dh = (dw * 28) / 62;
+    const dw = M * 0.2;
     // (in front of the log's cut end, facing the fire)
-    const dx = log[0] + turned * logW * 0.28 - dw / 2;
+    const x = log[0] + turned * logW * (wide ? 0.3 : 0.4) - dw / 2;
     h += sprite(
       'bw-breathe',
-      dx,
-      log[1] + M * 0.042 - dh,
+      x,
+      log[1] + t * 11 + M * 0.03 - (dw * 40) / 88,
       dw,
-      dh,
-      '0 0 62 28',
-      turned < 0 ? `<g transform="translate(62 0) scale(-1 1)">${DOG}</g>` : DOG
+      (dw * 40) / 88,
+      '0 0 88 40',
+      turned < 0 ? `<g transform="translate(88 0) scale(-1 1)">${DOG}</g>` : DOG
     );
   }
   // the framing pines
   h += screen(front);
   // the lantern on its branch, its light, and two moths that can't leave it alone
-  {
-    const lw = M * 0.04;
-    const lh = (lw * 24) / 14;
-    const cx = hook[0];
-    const cy = hook[1] + lh * 0.6;
-    h += el('bw-halo', {
-      left: `${fx(cx - M * 0.12)}px`,
-      top: `${fx(cy - M * 0.12)}px`,
-      width: `${fx(M * 0.24)}px`,
-      height: `${fx(M * 0.24)}px`,
-    });
-    h += sprite('bw-still', cx - lw / 2, hook[1] - lh * 0.04, lw, lh, '0 0 14 24', LANTERN);
-    for (let i = 0; i < 2; i++) {
-      const R = M * (i ? 0.05 : 0.034);
-      h += el(
-        i ? 'bg-spin' : 'bg-spin-rev',
-        {
-          left: `${fx(cx - R)}px`,
-          top: `${fx(cy - R)}px`,
-          width: `${fx(R * 2)}px`,
-          height: `${fx(R * 2)}px`,
-          '--d': `${i ? 3.7 : 2.9}s`,
-          '--delay': `${-i * 1.3}s`,
-        },
-        `<i class="bw-moth" style="--d:${i ? 0.9 : 1.3}s"></i>`
-      );
-    }
-  }
+  h += lanternLight(hook[0], hook[1], M * 0.048, M);
   // the owl, blinking
-  {
-    const ow = M * 0.075;
-    const oh = (ow * 40) / 30;
-    const x = perch[0] - ow / 2;
-    const y = perch[1] - oh * 0.97;
-    h += sprite('bw-still', x, y, ow, oh, '0 0 30 40', OWL);
-    h += sprite('bw-blink', x, y, ow, oh, '0 0 30 40', OWL_EYES, { '--d': '7.5s' });
+  h += owl(perch[0], perch[1], M * 0.085);
+  return h;
+}
+
+/** A little star, 20 x 20 about (0, 0). */
+const STAR_LIGHT = '<path d="M0-10Q.9-.9 10 0Q.9.9 0 10Q-.9.9-10 0Q-.9-.9 0-10Z" style="fill:#f4fbff"/>';
+
+/** The camp's night sky, w x h px: the Milky Way as a band of haze and faint stars, turned `tilt` degrees, and the brighter stars everywhere. */
+function campSky(r, w, h, M, tilt) {
+  const long = Math.hypot(w, h) * 0.62;
+  /** How far off the band's middle: mostly near it. */
+  const off = () => (r() + r() + r() - 1.5) * M * 0.2;
+  let haze = '';
+  for (let i = 0; i < 9; i++) {
+    const rx = M * between(r, 0.24, 0.46);
+    haze += `<ellipse cx="${fx(((i + r()) / 4.5 - 1) * long)}" cy="${fx(off() * 0.6)}" rx="${fx(rx)}" ry="${fx(rx * between(r, 0.34, 0.55))}" style="fill:url(#bw-band)"/>`;
+  }
+  const colours = ['#ffffff', '#ffffff', '#d9efff', '#ffe9c9'];
+  return (
+    `<g transform="translate(${fx(w * 0.44)} ${fx(h * 0.42)}) rotate(${tilt})">${haze}${starDust(r, Math.round(260 + (long / M) * 150), () => [between(r, -1, 1) * long, off()], [0.7, 1.7], [0.2, 0.7], colours)}</g>` +
+    starDust(
+      r,
+      Math.round(70 + (w / M) * 46),
+      () => [r() * w, r() * h * 0.97],
+      [0.9, 2.9],
+      [0.3, 0.95],
+      colours
+    )
+  );
+}
+
+/** Half of the moon's glints on a lake from y0 down to y1 (lot 0 or 1), under a moon at x: they fade in and out. */
+function moonGlints(r, x, y0, y1, M, lot) {
+  let d = '';
+  for (let i = 0; i < 13; i++) {
+    const t = r();
+    const y = y0 + (y1 - y0) * (0.08 + t * 0.86);
+    const w = M * (0.012 + t * 0.075) * between(r, 0.5, 1);
+    const at = x + between(r, -1, 1) * M * (0.015 + t * 0.07) - w / 2;
+    const q = 0.5 + t * 1.1;
+    d += `M${fx(at)} ${fx(y)}q${fx(w / 2)} ${fx(-q)} ${fx(w)} 0q${fx(-w / 2)} ${fx(q)} ${fx(-w)} 0Z`;
+  }
+  const [left, wide] = [x - M * 0.14, M * 0.28];
+  return sprite(
+    'bw-glints',
+    left,
+    y0,
+    wide,
+    y1 - y0,
+    `${fx(left)} ${fx(y0)} ${fx(wide)} ${fx(y1 - y0)}`,
+    `<path d="${d}" style="fill:#eef7ee;fill-opacity:.8"/>`,
+    { '--d': `${2.6 + lot * 0.7}s`, '--delay': `${-lot * 1.4}s` }
+  );
+}
+
+/** A lantern `lw` px wide hanging from (x, y), the light round it, and two moths going round that. M: the light's reach is a part of this. */
+function lanternLight(x, y, lw, M) {
+  const lh = (lw * 24) / 14;
+  const cy = y + lh * 0.6;
+  let h = el('bw-halo', {
+    left: `${fx(x - M * 0.14)}px`,
+    top: `${fx(cy - M * 0.14)}px`,
+    width: `${fx(M * 0.28)}px`,
+    height: `${fx(M * 0.28)}px`,
+  });
+  h += sprite('bw-still', x - lw / 2, y - lh * 0.04, lw, lh, '0 0 14 24', LANTERN);
+  for (let i = 0; i < 2; i++) {
+    const R = M * (i ? 0.058 : 0.04);
+    h += el(
+      i ? 'bg-spin' : 'bg-spin-rev',
+      {
+        left: `${fx(x - R)}px`,
+        top: `${fx(cy - R)}px`,
+        width: `${fx(R * 2)}px`,
+        height: `${fx(R * 2)}px`,
+        '--d': `${i ? 3.7 : 2.9}s`,
+        '--delay': `${-i * 1.3}s`,
+      },
+      `<i class="bw-moth" style="--d:${i ? 0.9 : 1.3}s;width:${fx(M * 0.011)}px;height:${fx(M * 0.007)}px"></i>`
+    );
   }
   return h;
 }
 
-/** Win: the fire leaps and its sparks go up in a whirl, new stars come out all over the sky, and three of them fall. */
+/** An owl `w` px wide sitting at (x, y), blinking now and then. */
+function owl(x, y, w) {
+  const h = (w * 40) / 30;
+  const place = [x - w / 2, y - h * 0.97, w, h, '0 0 30 40'];
+  return sprite('bw-still', ...place, OWL) + sprite('bw-blink', ...place, OWL_EYES, { '--d': '7.5s' });
+}
+
+/** Win: the fire roars up and its sparks go up in a whirl, new stars come out all over the sky, and three of them fall. */
 function campfireWin(r, W, H) {
   const M = Math.min(W, H);
   const [x, y] = layout.fire || [W * 0.4, H * 0.86];
-  const hz = layout.campSky || H * 0.55;
-  const fs = M * 0.2;
+  const sky = layout.campSky || H * 0.4;
+  const fs = M * 0.21;
   let h = '';
-  // the blaze: a burst of light, and one great flame over the fire
+  // the blaze: a burst of light, and three great flames over the fire
   h += el('bw-blaze', {
-    left: `${fx(x - M * 0.2)}px`,
-    top: `${fx(y - M * 0.26)}px`,
-    width: `${fx(M * 0.4)}px`,
-    height: `${fx(M * 0.4)}px`,
+    left: `${fx(x - M * 0.24)}px`,
+    top: `${fx(y - M * 0.32)}px`,
+    width: `${fx(M * 0.48)}px`,
+    height: `${fx(M * 0.48)}px`,
   });
-  h += el(
-    'bw-leap',
-    {
-      left: `${fx(x - fs * 0.3)}px`,
-      top: `${fx(y - fs * 0.05 - fs * 1.05)}px`,
-      width: `${fx(fs * 0.6)}px`,
-      height: `${fx(fs * 1.05)}px`,
-    },
-    `<svg viewBox="0 0 40 60" preserveAspectRatio="none" style="width:100%;height:100%"><path d="${FLAME}" style="fill:#ffb347"/><path transform="translate(8 16) scale(.6 .73)" d="${FLAME}" style="fill:#ffe38a"/></svg>`
-  );
+  for (const [which, w, tall, dx, t] of [
+    [2, 0.62, 1.1, -0.17, 0.12],
+    [1, 0.6, 1.05, 0.18, 0.25],
+    [0, 0.86, 1.6, 0, 0.1],
+  ])
+    h += sprite(
+      'bw-leap',
+      x + fs * (dx - w / 2),
+      y - fs * (0.05 + tall),
+      fs * w,
+      fs * tall,
+      '0 0 60 60',
+      `<g>${fireOf(which)}</g>`,
+      { '--t': `${t}s` }
+    ).replace('<svg ', '<svg preserveAspectRatio="none" ');
   // sparks: each whirl is one piece, rising, widening and turning
   for (let i = 0; i < 8; i++) {
     const bits = [];
@@ -598,7 +680,7 @@ function campfireWin(r, W, H) {
     for (let q = 0; q < rows; q++) {
       const bits = [];
       const pw = W / cols;
-      const ph = (hz * 0.92) / rows;
+      const ph = sky / rows;
       for (let k = 0; k < 9; k++) {
         bits.push([
           between(r, 0.06, 0.94) * pw,
@@ -616,7 +698,7 @@ function campfireWin(r, W, H) {
   for (let i = 0; i < 3; i++) {
     h += el('bw-meteor', {
       left: `${fx(W * between(r, 0.05, 0.6))}px`,
-      top: `${fx(hz * between(r, 0.08, 0.5))}px`,
+      top: `${fx(sky * between(r, 0.08, 0.7))}px`,
       width: `${fx(M * between(r, 0.18, 0.26))}px`,
       '--a': deg(between(r, 18, 32)),
       '--run': `${fx(M * between(r, 0.45, 0.7))}px`,

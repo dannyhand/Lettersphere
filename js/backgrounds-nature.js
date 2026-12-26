@@ -1132,7 +1132,7 @@ function lagoonWin(r, W, H) {
  * boughs one over another, each hanging lower at its tips, with ragged ends.
  * Part of a path. fat: how far the lowest boughs reach, as a part of h.
  */
-function pine(r, x, y, h, fat = 0.2) {
+export function pine(r, x, y, h, fat = 0.2) {
   const tiers = Math.min(13, Math.round(6 + h / 45));
   const leg = h * 0.013;
   let d = `M${fx(x - leg)} ${fx(y)}H${fx(x + leg)}L${fx(x + leg * 0.7)} ${fx(y - h * 0.6)}H${fx(x - leg * 0.7)}Z`;
@@ -1163,7 +1163,7 @@ function pine(r, x, y, h, fat = 0.2) {
  * twigs thick with needles, and a cone or two. Colours: [needles in the dark,
  * needles in the light, wood].
  */
-function pineBough(r, L, [dark, lit, wood]) {
+export function pineBough(r, L, [dark, lit, wood]) {
   /** A place `t` of the way along the main stem. */
   const at = (t) => [L * t, L * (0.02 + 0.2 * t * t)];
   let stems = `M0 0Q${fx(L * 0.5)} ${fx(L * 0.02)} ${at(1).map(fx).join(' ')}`;
@@ -1715,7 +1715,7 @@ const FIRES = [
 ];
 const FIRE_COLOURS = ['#e8481a', '#ff7f27', '#ffbe4d', '#fff0b8'];
 /** A flame: four of the same shape, one inside another, from the outside in. i: which of FIRES. */
-const fireOf = (i, colours = FIRE_COLOURS) =>
+export const fireOf = (i, colours = FIRE_COLOURS) =>
   [
     [1, 1, 0.72],
     [0.74, 0.76, 0.85],
