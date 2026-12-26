@@ -645,7 +645,7 @@ export function fireOnTheSea(w, h) {
     w,
     h,
     screen(`<path d="${waves}" style="fill:#a58fd0;fill-opacity:.24"/>`) + shine,
-    'volcano-cut volcano-sea'
+    'volcano-cut volcano-dusk'
   );
 }
 

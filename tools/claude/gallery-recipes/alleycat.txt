@@ -1,0 +1,203 @@
+@@about
+An alley at night in the rain, in pixel art: fire escapes up brick walls, neon signs, washing on a line, a city beyond, and cats wherever a cat would sit. It's all SVG, moved by CSS.
+@@one cat
+@@call cat(240)
+@@win Lights come on in the windows all over the city, a great neon cat lights up with fish and hearts flying from it, and paw prints trot across.
+@@things
+/** How big one pixel is when `n` of them have to fit in `size` px: a whole number of px, so that they're all the same. */
+const pixel = (size, n) => Math.max(1, Math.floor(size / n));
+
+/** A cat, `size` px across. pose: 'sit' (its tail swishing), 'loaf' or 'sleep'. coat: 0 ginger, 1 grey, 2 black, 3 white, 4 black and white, 5 brown, 6 cream, 7 smoky blue. */
+export function cat(size, pose = 'sit', coat = 0) {
+  const p = pixel(size, 23);
+  const rows = stillCat(pose);
+  const left = Math.round((size - 20 * p) / 2 + (pose === 'sit' ? p : 0));
+  const high = rows.length * p;
+  return box(size, size, alleyCat(seeded(coat + 5), pose, CAT_COATS[coat], p, left, Math.round((size + high) / 2), false, pixelArt(rows, catColours(CAT_COATS[coat]), p)));
+}
+
+/** A cat walking on the spot, `size` px across. */
+export function catWalking(size, coat = 1) {
+  const p = pixel(size, 26);
+  return box(size, size, walkingCat(CAT_COATS[coat], p, Math.round((size - 24 * p) / 2), Math.round((size - 14 * p) / 2)));
+}
+
+/** A kitten in a cardboard box, `size` px across: it looks out, ducks, and looks out again. */
+export function kittenInBox(size, coat = 3) {
+  const p = pixel(size, 20);
+  const [left, top] = [Math.round((size - 17 * p) / 2), Math.round((size - 15 * p) / 2)];
+  return box(
+    size,
+    size,
+    boxedKitten(seeded(2), CAT_COATS[coat], p, left, top) +
+      el('', { left: `${left}px`, top: `${top + 7 * p}px`, width: `${17 * p}px`, height: `${8 * p}px` }, pixelArt(BOX, BOX_COLOURS, p))
+  );
+}
+
+/** The neon cat from the win, `size` px across, buzzing now and then. */
+export function neonCatSign(size) {
+  const q = pixel(size, 27);
+  const [w, h] = [25 * q, 16 * q];
+  const [left, top] = [Math.round((size - w) / 2), Math.round((size - h) / 2)];
+  return box(
+    size,
+    size,
+    el('', { inset: '0', background: 'radial-gradient(closest-side, rgba(255, 79, 154, 0.4), transparent)' }) +
+      el('bx-neon', { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px`, '--d': '6s' }, neonCat(q))
+  );
+}
+
+/** A neon sign of three pictures, `size` px high, buzzing now and then. kind: 'paws' or 'fish'. */
+export function sign(size, kind = 'paws') {
+  const p = pixel(size, 26);
+  const [c, icons] = kind === 'fish' ? ['#3fe0d0', [NEON_FISH, NEON_BOWL, NEON_FISH]] : ['#ff4f9a', [PAW, NEON_HEART, PAW]];
+  const place = { left: `${Math.round((size - 9 * p) / 2)}px`, top: `${Math.round((size - 23 * p) / 2)}px`, width: `${9 * p}px`, height: `${23 * p}px` };
+  return box(
+    size,
+    size,
+    el('', { inset: '0', background: `radial-gradient(closest-side, ${c}55, transparent)` }) +
+      el('', { ...place, background: '#0b0d15' }) +
+      el('bx-neon', { ...place, '--d': '7s', '--delay': '-2s' }, pixelArt(neonSign(icons), { X: c }, p))
+  );
+}
+
+/** Blocks of flats by night with the moon over them, filling a box of `w` x `h` px. Another `seed` builds another town. */
+export function rooftops(w, h, seed = 6) {
+  const r = seeded(seed);
+  const p = Math.max(2, Math.round(Math.min(w, h) / 80));
+  const [GW, GH] = [Math.ceil(w / p), Math.ceil(h / p)];
+  const grid = pixelGrid(GW, GH);
+  paintNight(r, grid, Math.round(GH * 0.8), [Math.round(GW * 0.74), Math.round(GH * 0.24)], 9);
+  paintTowers(r, grid, GH * 0.32, GH * 0.6, GH, '#221a3c', '#c08a7a', 0.05);
+  const masts = paintTowers(r, grid, GH * 0.42, GH * 0.68, GH, '#191830', '#e8b85a', 0.09);
+  const { roofs, windows } = paintFlats(r, grid, -4, GW + 4, GH * 0.62, GH * 0.8, GH);
+  let out = '';
+  // a cat on one of the roofs, a red light on a mast, and somebody watching television
+  const roof = roofs.find(([x, , n]) => x > 2 && x + n < GW - 2);
+  if (roof) {
+    const [x, y] = [roof[0] + ((roof[2] - 18) >> 1), roof[1]];
+    grid.art(stillCat('sit'), catColours(CAT_COATS[0]), x, y - 19);
+    out += alleyCat(r, 'sit', CAT_COATS[0], p, x * p, y * p);
+  }
+  /** One block of light. */
+  const block = (cls, x, y, across, down, more = {}) => el(cls, { left: `${x * p}px`, top: `${y * p}px`, width: `${across * p}px`, height: `${down * p}px`, ...more });
+  const mast = masts.find(([x, y]) => grid.at(x, y + 1) === '#191830');
+  if (mast) out += block('bx-beacon', ...mast, 1, 1, { '--d': '2.4s' });
+  const tv = windows.filter(([x, y]) => x > 4 && x < GW - 6 && y < GH - 8)[7];
+  if (tv) out += block('bx-tv', ...tv, 3, 4);
+  return box(w, h, screen(`<g style="shape-rendering:crispEdges">${grid.paths(p)}</g>`) + out, 'alleycat-cut');
+}
+
+/** A fire escape up a brick wall in the rain, with cats on it, filling a box of `w` x `h` px. */
+export function fireEscape(w, h, seed = 3) {
+  const r = seeded(seed);
+  const p = Math.max(2, Math.round(Math.min(w, h) / 70));
+  const [GW, GH] = [Math.ceil(w / p), Math.ceil(h / p)];
+  const grid = pixelGrid(GW, GH);
+  paintBricks(r, grid, 0, 0, GW, GH, true);
+  let out = '';
+  const kinds = ['lit', 'dark', 'cat', 'plant', 'dark'];
+  let sat = 0;
+  for (let k = 0, y = Math.round(GH * 0.36); y < GH + 12; k++, y += 34) {
+    for (let x = 9, i = 0; x < GW - 6; x += 20, i++) paintWindow(grid, x, y - 16, kinds[(i * 2 + k * 3) % kinds.length]);
+    paintLanding(grid, 4, y, GW - 8, k % 2 ? GW - 16 : 12, y + 34);
+    for (let x = k % 2 ? 24 : 40; x < GW - 26 && y < GH; x += 44) {
+      const pose = ['sit', 'loaf', 'sleep'][sat % 3];
+      const coat = CAT_COATS[(sat * 3 + 1) % CAT_COATS.length];
+      grid.art(stillCat(pose), catColours(coat), x, y - CAT_POSES[pose].length, sat % 2 > 0);
+      out += alleyCat(r, pose, coat, p, x * p, y * p, sat % 2 > 0);
+      sat++;
+    }
+  }
+  return box(
+    w,
+    h,
+    screen(`<g style="shape-rendering:crispEdges">${grid.paths(p)}</g>`) +
+      out +
+      el('bg-pan', { '--px': '0px', '--py': `${56 * p}px`, '--d': '0.8s' }, pixelRain(r, 'bxAlleyRainC', p, 34, 56, 9, 0.3)),
+    'alleycat-cut'
+  );
+}
+
+/** Washing on a line, moving in the wind, `w` x `h` px. */
+export function washing(w, h) {
+  const r = seeded(4);
+  const p = Math.max(2, Math.round(Math.min(w / 74, h / 24)));
+  const [GW, GH] = [Math.ceil(w / p), Math.ceil(h / p)];
+  const top = Math.round(GH * 0.3);
+  /** The row the line hangs in, in column x. */
+  const row = (x) => Math.round(top + (x / GW) * (1 - x / GW) * GH * 0.36);
+  const grid = pixelGrid(GW, GH);
+  for (let x = 0; x < GW; x++) grid.fill(x, Math.min(row(x), row(x + 1)), 1, Math.abs(row(x) - row(x + 1)) + 1, '#4a5370');
+  let out = '';
+  for (let k = 0, x = 3; ; k++) {
+    const [rows, colours] = WASHING[k % WASHING.length];
+    const n = rows[0].length;
+    if (x + n > GW - 2) break;
+    out += el(
+      'bx-cloth',
+      { left: `${x * p}px`, top: `${(row(x + (n >> 1)) + 1) * p}px`, width: `${n * p}px`, height: `${rows.length * p}px`, ...timing(r, 2, 3.4) },
+      pixelArt(rows, colours, p)
+    );
+    x += n + 4 + Math.floor(r() * 4);
+  }
+  return box(w, h, screen(`<g style="shape-rendering:crispEdges">${grid.paths(p)}</g>`) + out, 'alleycat-cut');
+}
+
+/** A trail of paw prints, coming and going, filling a box of `w` x `h` px. */
+export function pawPrints(w, h) {
+  const p = Math.max(2, Math.round(Math.min(w, h) / 48));
+  const steps = Math.max(5, Math.round(w / (7 * p)));
+  let out = '';
+  for (let i = 0; i < steps; i++) {
+    const t = (i + 0.5) / steps;
+    out += el(
+      'alleycat-print',
+      {
+        left: `${Math.round(w * t - 2.5 * p)}px`,
+        top: `${Math.round(h * (0.62 - Math.sin(t * Math.PI) * 0.2) + (i % 2 ? 3.5 : -3.5) * p - 2.5 * p)}px`,
+        width: `${5 * p}px`,
+        height: `${5 * p}px`,
+        '--delay': `${fx(t * 3 - 5)}s`,
+      },
+      `<svg width="100%" height="100%" style="shape-rendering:crispEdges;transform:rotate(90deg)">${pixels(PAW, { X: '#ff8fc0' }, p)}</svg>`
+    );
+  }
+  return box(w, h, out, 'alleycat-cut');
+}
+@@css
+/* one of a trail of paw prints */
+.alleycat-print {
+  opacity: 0;
+  animation: alleycat-print 5s ease-out var(--delay) infinite;
+}
+@keyframes alleycat-print {
+  0% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  4% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  35% {
+    opacity: 0.8;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+@@paper radial-gradient(circle, #231c40, #0c0d18)
+@@items
+{ id: 'cat', name: { en: 'Alley cat', es: 'Gato callejero' }, draw: (s) => cat(s) },
+{ id: 'rooftops', name: { en: 'Rooftops at night', es: 'Azoteas de noche' }, fills: true, wide: true, draw: (w, h) => rooftops(w, h) },
+{ id: 'kitten', name: { en: 'Kitten in a box', es: 'Gatito en una caja' }, draw: (s) => kittenInBox(s) },
+{ id: 'neon-cat', name: { en: 'Neon cat', es: 'Gato de neón' }, draw: (s) => neonCatSign(s) },
+{ id: 'fire-escape', name: { en: 'Fire escape', es: 'Escalera de incendios' }, fills: true, wide: true, draw: (w, h) => fireEscape(w, h) },
+{ id: 'walking', name: { en: 'Cat walking', es: 'Gato caminando' }, draw: (s) => catWalking(s) },
+{ id: 'asleep', name: { en: 'Cat asleep', es: 'Gato dormido' }, draw: (s) => cat(s, 'sleep', 6) },
+{ id: 'washing', name: { en: 'Washing on a line', es: 'Ropa tendida' }, fills: true, draw: (w, h) => washing(w, h) },
+{ id: 'loaf', name: { en: 'Loafing cat', es: 'Gato descansando' }, draw: (s) => cat(s, 'loaf', 5) },
+{ id: 'sign', name: { en: 'Neon sign', es: 'Letrero de neón' }, draw: (s) => sign(s) },
+{ id: 'paws', name: { en: 'Paw prints', es: 'Huellas de gato' }, fills: true, draw: (w, h) => pawPrints(w, h) },

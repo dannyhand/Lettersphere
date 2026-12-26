@@ -158,7 +158,7 @@ function drawScene(r, W, H) {
         '--d': `${fx(between(r, 2.6, 5))}s`,
         '--delay': `${fx(-r() * 5)}s`,
       },
-      GLINT
+      FIZZ_GLINT
     );
   }
   h += drinkSurface(r, W, M * 0.075);
@@ -300,7 +300,7 @@ function drawWin(r, W, H) {
         height: `${fx(s)}px`,
         '--t': `${fx(0.2 + r() * 2.6)}s`,
       },
-      GLINT
+      FIZZ_GLINT
     );
   }
   return h;
@@ -415,7 +415,7 @@ export const glint = (size) =>
         width: `${fx(size * 0.9)}px`,
         height: `${fx(size * 0.9)}px`,
       },
-      GLINT
+      FIZZ_GLINT
     )
   );
 
@@ -560,7 +560,7 @@ const MINT = (() => {
 })();
 
 /** A four-pointed glint of light. */
-const GLINT =
+const FIZZ_GLINT =
   '<svg viewBox="-10 -10 20 20"><path d="M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z" style="fill:#fff;stroke:#f3cf5b;stroke-opacity:.55;stroke-width:.6"/></svg>';
 
 /**

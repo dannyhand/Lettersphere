@@ -1,0 +1,190 @@
+@@about
+An orchard under a full moon: boughs of ripe plums rocking overhead, more heaped along the bottom, clouds sailing past the moon, a lantern left hanging where someone was picking, and a few leaves coming down. It's all flat SVG, moved by CSS.
+@@one plum
+@@call plum(120, 0)
+@@win A shower of plums comes tumbling down, leaves with them, and the moon flares.
+@@things
+/** A plum, `size` px across, rocking. kind: 0 violet, 1 pink, 2 blue, 3 cut in half. */
+export const plum = (size, kind = 0) =>
+  box(size, size, sprite('plum-nod', 0, 0, size, size, '-62 -64 124 124', kind === 3 ? PLUM_HALF : plumFruit(kind)));
+
+/** A laden bough reaching in from the left, filling a box of `w` x `h` px, rocking. Another `seed` puts its leaves another way. */
+export function bough(w, h, seed = 5) {
+  const L = Math.min(w * 0.78, h * 1.3);
+  return box(
+    w,
+    h,
+    rocker(-L * 0.02, h * 0.2, [L * 0.3, L * 0.45, L * 1.3, L * 0.95], plumBough(seeded(seed), L), { turn: 2, secs: 5 }),
+    'plum-cut'
+  );
+}
+
+/** A crate of plums, `size` px across. */
+export const crate = (size) => box(size, size, screen(plumCrate(size * 0.12, size * 0.73, size * 0.76)));
+
+/** The orchard's moon, `size` px across, with clouds sailing past it. */
+export function cloudedMoon(size) {
+  const c = size / 2;
+  const q = size * 0.31;
+  /** A cloud at (x, y), w wide. */
+  const cloud = (x, y, w, secs, o) =>
+    sprite('plum-sail', x - w / 2, y - w * 0.2, w, w * 0.4, '0 0 100 40', plumCloud(o), {
+      '--far': `${fx(size * 0.09)}px`,
+      '--d': `${secs}s`,
+      '--delay': '-3s',
+    });
+  return box(
+    size,
+    size,
+    el('plum-full', { background: `radial-gradient(circle, rgba(255, 190, 225, 0.5), rgba(170, 100, 220, 0.2) ${fx(q * 1.35)}px, transparent ${fx(c)}px)` }) +
+      screen(plumMoon(c, c * 0.95, q)) +
+      cloud(size * 0.38, size * 0.67, size * 0.58, 7, 0.95) +
+      cloud(size * 0.68, size * 0.36, size * 0.42, 9, 0.8)
+  );
+}
+
+/** A tree full of plums with a picker's ladder up into it, `size` px across. */
+export function pickedTree(size) {
+  const s = size * 0.84;
+  const [x, y] = [size * 0.49, size * 0.93];
+  return box(
+    size,
+    size,
+    screen(
+      plumTree(seeded(3), x, y, s, 1, ['#2b1845', '#7a4fa3'], true) +
+        plumLadder([x + s * 0.34, y + s * 0.02], [x + s * 0.13, y - s * 0.62], s * 0.11)
+    )
+  );
+}
+
+/** A lantern hanging from a string, `size` px across, swinging, its light breathing. */
+export const lantern = (size) =>
+  box(
+    size,
+    size,
+    el('plum-lantern', { left: '0', top: `${fx(size * 0.08)}px`, width: `${size}px`, height: `${size}px` }) +
+      sprite('plum-swing', size * 0.35, 0, size * 0.3, size * 0.81, '-10 -40 20 54', PLUM_LANTERN)
+  );
+
+/** An orchard at night, filling a box of `w` x `h` px. Another `seed` plants it another way. */
+export function orchard(w, h, seed = 2) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let trees = '';
+  for (const [n, y, s0, s1, paint, fruit] of [
+    [7, 0.72, 0.2, 0.28, ['#33204f', '#5a3a7c'], false],
+    [3.4, 0.9, 0.46, 0.62, ['#25143a', '#543472'], true],
+  ]) {
+    const k = Math.max(2, Math.round((w / m) * n));
+    for (let i = 0; i < k; i++) {
+      const x = (w * (i + between(r, 0.2, 0.8))) / k;
+      trees += plumTree(r, x, h * y + m * between(r, 0, 0.03), m * between(r, s0, s1), x < w * 0.6 ? 1 : -1, paint, fruit);
+    }
+    trees += land([[0, h * y], [w * 0.4, h * (y - 0.01)], [w, h * (y + 0.01)]], w, h, fruit ? '#1f1130' : '#2b1a42');
+  }
+  return box(
+    w,
+    h,
+    el('plum-full', { background: 'radial-gradient(circle at 60% 30%, #8a4f9c, transparent 60%), linear-gradient(#221540, #4a2b62)' }) +
+      screen(plumMoon(w * 0.6, h * 0.3, m * 0.17) + trees),
+    'plum-cut'
+  );
+}
+
+/** Plums, plum halves and leaves tumbling down, filling a box of `w` x `h` px. */
+export function plumRain(w, h, seed = 4) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const n = Math.round((11 * w) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.15, 0.25);
+    const leaf = i % 4 === 3;
+    out += sprite(
+      'plum-pour',
+      w * ((i * 0.618) % 1) - s * 0.6,
+      -s * 1.4,
+      s * 1.2,
+      s * 1.2,
+      '-60 -62 120 120',
+      leaf ? put(plumLeaf(100, PLUM_LEAVES[i % 3]), 0, 50, 1) : i % 7 === 2 ? PLUM_HALF : plumFruit(i),
+      {
+        '--fall': `${fx(h + s * 2.8)}px`,
+        '--dx': `${fx(m * between(r, -0.12, 0.12))}px`,
+        '--spin': deg(between(r, 160, 420) * (r() < 0.5 ? -1 : 1)),
+        '--d': `${fx(between(r, 3.6, 5))}s`,
+        '--delay': `${fx((-5 * i) / n)}s`,
+      }
+    );
+  }
+  return box(w, h, out, 'plum-cut');
+}
+
+/** A plum leaf, `size` px long, floating. kind: 0, 1 or 2. */
+export const leaf = (size, kind = 0) =>
+  box(size, size, sprite('plum-flutter', 0, 0, size, size, '-50 -104 100 108', plumLeaf(100, PLUM_LEAVES[kind % 3])));
+@@css
+/* a plum rocking */
+.plum-nod {
+  will-change: transform;
+  animation: plum-nod 3.2s ease-in-out infinite alternate;
+}
+@keyframes plum-nod {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+/* a lantern swinging on its string */
+.plum-swing {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: plum-swing 2.6s ease-in-out infinite alternate;
+}
+@keyframes plum-swing {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+/* fruit pouring down, over and over */
+.plum-pour {
+  will-change: transform;
+  animation: plum-pour var(--d) linear var(--delay) infinite;
+}
+@keyframes plum-pour {
+  to {
+    transform: translate(var(--dx), var(--fall)) rotate(var(--spin));
+  }
+}
+/* a leaf floating */
+.plum-flutter {
+  will-change: transform;
+  animation: plum-flutter 4.4s ease-in-out infinite alternate;
+}
+@keyframes plum-flutter {
+  from {
+    transform: translate(-6%, -3%) rotate(-32deg) scale(0.86);
+  }
+  to {
+    transform: translate(6%, 3%) rotate(26deg) scale(0.86);
+  }
+}
+@@paper radial-gradient(circle, #4a2b62, #22143a)
+@@items
+{ id: 'violet', name: { en: 'Violet plum', es: 'Ciruela violeta' }, draw: (s) => plum(s, 0) },
+{ id: 'half', name: { en: 'Half a plum', es: 'Media ciruela' }, draw: (s) => plum(s, 3) },
+{ id: 'bough', name: { en: 'Plum branch', es: 'Rama de ciruelo' }, fills: true, draw: (w, h) => bough(w, h) },
+{ id: 'moon', name: { en: 'Moon and clouds', es: 'Luna y nubes' }, draw: (s) => cloudedMoon(s) },
+{ id: 'crate', name: { en: 'Crate of plums', es: 'Caja de ciruelas' }, draw: (s) => crate(s) },
+{ id: 'tree', name: { en: 'Plum tree', es: 'Ciruelo' }, draw: (s) => pickedTree(s) },
+{ id: 'lantern', name: { en: 'Lantern', es: 'Farol' }, draw: (s) => lantern(s) },
+{ id: 'orchard', name: { en: 'Orchard', es: 'Huerto' }, fills: true, draw: (w, h) => orchard(w, h) },
+{ id: 'blue', name: { en: 'Blue plum', es: 'Ciruela azul' }, draw: (s) => plum(s, 2) },
+{ id: 'leaf', name: { en: 'Leaf', es: 'Hoja' }, draw: (s) => leaf(s, 0) },
+{ id: 'pink', name: { en: 'Pink plum', es: 'Ciruela rosa' }, draw: (s) => plum(s, 1) },
+{ id: 'rain', name: { en: 'Falling plums', es: 'Ciruelas cayendo' }, fills: true, draw: (w, h) => plumRain(w, h) },

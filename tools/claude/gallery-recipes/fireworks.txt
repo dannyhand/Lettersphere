@@ -1,0 +1,182 @@
+@@about
+Fireworks over a river at night: shells bursting in balls, rings, palms, hearts and gold willows, each one mirrored in the water, with a lit-up city, a big wheel, a bridge hung with lamps, a river boat, and people watching. It's all SVG, moved by CSS.
+@@one firework
+@@call firework(320, 'heart', 'rose')
+@@win The finale: shell after shell across the whole sky, then great gold willows, and gold rain falling through it all.
+@@things
+/**
+ * A firework going up and bursting, over and over, `size` px across. kind:
+ * 'ball', 'aster', 'ringed', 'willow', 'palm', 'heart', 'crackle' or 'daisy';
+ * colour: 'rose', 'gold', 'ice', 'violet', 'mint' or 'amber'.
+ */
+export function firework(size, kind = 'ball', colour = 'rose', seed = 11) {
+  const r = seeded(seed);
+  const y = size * (kind === 'willow' ? 0.4 : 0.47);
+  return box(
+    size,
+    size,
+    defs(shellPaint()) + shellLaunch(r, size / 2, y, size * 0.44, size * 0.96, size * 2.4, kind, colour, { '--d': '4.600s', '--delay': '-1.400s' }, true),
+    'fireworks-cut'
+  );
+}
+
+/** A city by a river at night, a bridge hung with lamps, filling a box of `w` x `h` px. */
+export function riverCity(w, h, seed = 17) {
+  const r = seeded(seed);
+  const m = Math.min(w, h) * 1.5;
+  const water = h * 0.66;
+  const far = skyline(r, -m * 0.04, w, water, m, 0.95);
+  const near = skyline(r, -m * 0.03, w, water, m);
+  const lights = `<path d="${near.warm}" style="fill:#ffcf7a;fill-opacity:.88"/><path d="${near.cool}" style="fill:#a9d4ff;fill-opacity:.8"/>`;
+  let ripples = '';
+  for (let y = water + m * 0.012; y < h; y += m * 0.014)
+    for (let x = -m * r() * 0.2; x < w; x += m * between(r, 0.1, 0.3)) ripples += `M${fx(x)} ${fx(y)}h${fx(m * between(r, 0.06, 0.2))}`;
+  return box(
+    w,
+    h,
+    el('fireworks-full', { background: `linear-gradient(#0b0920, #2c2256 ${fx((water / h) * 100)}%, #1a1540 ${fx((water / h) * 100)}%, #0a0819)` }) +
+      screen(
+        `${starDust(r, Math.round((w * h) / 1300), () => [r() * w, r() * water * 0.8], [0.8, 2], [0.2, 0.7])}<g id="fireworks-town"><path d="${far.shape}" style="fill:#1f1a45"/><path d="${far.warm}${far.cool}" style="fill:#8f7fc4;fill-opacity:.4"/><path d="${near.shape}" style="fill:#0c0a1e"/>${lights}${near.crowns.map((d, i) => `<path d="${d}" style="fill:none;stroke:${['#ff5d73', '#5fd9ff', '#ffc552'][i % 3]};stroke-width:${fx(m * 0.003)}"/>`).join('')}${lampBridge(w * 0.56, w + m * 0.1, water - m * 0.035, w > h ? 2 : 1, m * 0.17, m * 0.04)}</g>` +
+          `<use href="#fireworks-town" transform="translate(0 ${fx(water * 1.75)}) scale(1 -.75)" style="opacity:.4"/><path d="${ripples}" style="stroke:#130f33;stroke-width:${fx(m * 0.004)}"/><path d="M0 ${fx(water)}H${fx(w)}" style="stroke:#4a4486;stroke-width:${fx(m * 0.003)}"/>`
+      ) +
+      el('bf-beacons fireworks-full', {}, screen(`<path d="${near.tips.map(([x, y]) => oval(x, y, m * 0.0045, m * 0.0045)).join('')}" style="fill:#ff5d63"/>`)),
+    'fireworks-cut'
+  );
+}
+
+/** A big wheel lit up all round, turning, `size` px across. */
+export const bigWheel = (size) => box(size, size, wheelByTheRiver(size / 2, size * 0.985, size * 0.86));
+
+/** A river boat with its lights on, going gently up and down, `size` px across. */
+export const riverBoat = (size) =>
+  box(size, size, sprite('fireworks-afloat', size * 0.02, size * 0.3, size * 0.96, (size * 0.96 * 40) / 90, '0 0 90 40', RIVER_BOAT));
+
+/** People watching the fireworks, seen from behind, the sky flashing over them, filling a box of `w` x `h` px. */
+export function crowd(w, h, seed = 4) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let glow = '';
+  for (const [colour, x, delay] of [
+    ['rose', 0.25, 0],
+    ['gold', 0.72, -1.6],
+    ['ice', 0.48, -3.2],
+  ])
+    glow += el('fireworks-skylight', { left: `${fx(w * x - m * 0.7)}px`, top: `${fx(-m * 0.35)}px`, width: `${fx(m * 1.4)}px`, height: `${fx(m * 1.4)}px`, background: `radial-gradient(closest-side, rgba(${SHELLS[colour].rgb}, .55), rgba(${SHELLS[colour].rgb}, .16) 55%, transparent)`, '--delay': `${delay}s` });
+  return box(w, h, el('fireworks-full', { background: 'linear-gradient(#0b0920, #1d1744)' }) + glow + screen(watchers(r, w, h * 1.01, m * 0.0072)), 'fireworks-cut');
+}
+
+/** A sparkler, fizzing, `size` px across. */
+export function sparkler(size, seed = 6) {
+  const r = seeded(seed);
+  const [x, y] = [size * 0.52, size * 0.38];
+  let fizz = '';
+  for (let k = 0; k < 3; k++) {
+    let rays = '';
+    let stars = '';
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2 + between(r, -0.1, 0.1);
+      const far = between(r, 26, 96);
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      rays += `M${fx(c * 6)} ${fx(s * 6)}L${fx(c * far)} ${fx(s * far)}`;
+      const q = between(r, 3, 7);
+      const [sx, sy] = [c * far, s * far];
+      stars += `M${fx(sx - q)} ${fx(sy)}h${fx(q * 2)}M${fx(sx)} ${fx(sy - q)}v${fx(q * 2)}M${fx(sx - q * 0.6)} ${fx(sy - q * 0.6)}l${fx(q * 1.2)} ${fx(q * 1.2)}M${fx(sx - q * 0.6)} ${fx(sy + q * 0.6)}l${fx(q * 1.2)} ${fx(-q * 1.2)}`;
+    }
+    fizz += sprite('fireworks-fizz', x - size * 0.38, y - size * 0.38, size * 0.76, size * 0.76, '-100 -100 200 200', `<path d="${rays}" style="stroke:#ffc861;stroke-opacity:.75;stroke-width:1;stroke-linecap:round"/><path d="${stars}" style="stroke:#fff3cf;stroke-width:1.300;stroke-linecap:round"/>`, { '--delay': `${fx(-k * 0.16)}s` });
+  }
+  return box(
+    size,
+    size,
+    el('fireworks-shine', { left: `${fx(x - size * 0.5)}px`, top: `${fx(y - size * 0.5)}px`, width: `${fx(size)}px`, height: `${fx(size)}px` }) +
+      screen(
+        `<path d="M${fx(size * 0.3)} ${fx(size * 0.99)}L${fx(x)} ${fx(y)}" style="stroke:#6f6a8c;stroke-width:${fx(size * 0.011)};stroke-linecap:round"/><path d="M${fx(size * 0.41)} ${fx(size * 0.685)}L${fx(x)} ${fx(y)}" style="stroke:#3a3654;stroke-width:${fx(size * 0.024)};stroke-linecap:round"/>`
+      ) +
+      fizz +
+      sprite('', x - size * 0.07, y - size * 0.07, size * 0.14, size * 0.14, '-10 -10 20 20', '<circle r="9" style="fill:#ffc861;fill-opacity:.35"/><circle r="5.500" style="fill:#ffe7a6;fill-opacity:.8"/><circle r="3" style="fill:#fff"/>')
+  );
+}
+@@css
+/* the boat, on the water */
+.fireworks-afloat {
+  transform-origin: 50% 78%;
+  animation: fireworks-afloat 3.800s ease-in-out infinite alternate;
+}
+@keyframes fireworks-afloat {
+  from {
+    transform: translateY(-2%) rotate(-1.300deg);
+  }
+  to {
+    transform: translateY(2%) rotate(1.300deg);
+  }
+}
+/* the sky lighting up over the crowd */
+.fireworks-skylight {
+  position: absolute;
+  opacity: 0;
+  animation: fireworks-skylight 4.800s ease-out var(--delay) infinite;
+}
+@keyframes fireworks-skylight {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  55%,
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+/* a sparkler: three bursts of sparks, each jumping to a new place in turn, and its light */
+.fireworks-fizz {
+  animation: fireworks-fizz 0.480s step-end var(--delay) infinite;
+}
+@keyframes fireworks-fizz {
+  0% {
+    transform: rotate(0deg) scale(0.9);
+    opacity: 1;
+  }
+  25% {
+    transform: rotate(97deg) scale(0.55);
+    opacity: 0.8;
+  }
+  50% {
+    transform: rotate(201deg) scale(1);
+    opacity: 0.9;
+  }
+  75% {
+    transform: rotate(293deg) scale(0.3);
+    opacity: 0.4;
+  }
+}
+.fireworks-shine {
+  position: absolute;
+  background: radial-gradient(closest-side, rgba(255, 210, 120, 0.42), rgba(255, 190, 90, 0.12) 55%, transparent);
+  animation: fireworks-shine 0.340s ease-in-out infinite alternate;
+}
+@keyframes fireworks-shine {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@@paper radial-gradient(circle, #241d4e, #0b0919)
+@@items
+{ id: 'heart', name: { en: 'Heart', es: 'Corazón' }, draw: (s) => firework(s, 'heart', 'rose') },
+{ id: 'city', name: { en: 'River city', es: 'Ciudad junto al río' }, fills: true, wide: true, draw: (w, h) => riverCity(w, h) },
+{ id: 'willow', name: { en: 'Willow', es: 'Sauce' }, draw: (s) => firework(s, 'willow', 'gold') },
+{ id: 'wheel', name: { en: 'Big wheel', es: 'Noria' }, draw: (s) => bigWheel(s) },
+{ id: 'palm', name: { en: 'Palm', es: 'Palmera' }, draw: (s) => firework(s, 'palm', 'ice') },
+{ id: 'sparkler', name: { en: 'Sparkler', es: 'Bengala' }, draw: (s) => sparkler(s) },
+{ id: 'ringed', name: { en: 'Ringed ball', es: 'Bola con anillo' }, draw: (s) => firework(s, 'ringed', 'violet') },
+{ id: 'aster', name: { en: 'Aster', es: 'Áster' }, draw: (s) => firework(s, 'aster', 'amber') },
+{ id: 'crowd', name: { en: 'The crowd', es: 'El público' }, fills: true, wide: true, draw: (w, h) => crowd(w, h) },
+{ id: 'crackle', name: { en: 'Crackle', es: 'Chisporroteo' }, draw: (s) => firework(s, 'crackle', 'mint') },
+{ id: 'boat', name: { en: 'River boat', es: 'Barco de río' }, draw: (s) => riverBoat(s) },
+{ id: 'ball', name: { en: 'Ball of stars', es: 'Bola de estrellas' }, draw: (s) => firework(s, 'ball', 'rose', 5) },
+{ id: 'daisy', name: { en: 'Daisy', es: 'Margarita' }, draw: (s) => firework(s, 'daisy', 'gold') },

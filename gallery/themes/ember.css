@@ -1,0 +1,320 @@
+/*! Ember, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for ember.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.ember {
+  position: relative;
+}
+.ember-scene,
+.ember-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.ember-scene {
+  background: #1a1210;
+}
+.ember > * {
+  position: absolute;
+}
+.ember svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ember-shape {
+  will-change: transform;
+}
+
+.ember-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ember-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in ember.js) */
+.ember-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.ember-glow {
+  inset: 0;
+}
+
+.ember-rise {
+  opacity: 0;
+  animation: ember-rise var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes ember-rise {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  70% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate(var(--sway), -118cqh) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.ember-flame > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ember-flame {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: ember-flame var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes ember-flame {
+  0%,
+  100% {
+    transform: scale(1) skewX(0deg);
+  }
+  17% {
+    transform: scale(0.92, 1.1) skewX(5deg);
+  }
+  36% {
+    transform: scale(1.07, 0.9) skewX(-7deg);
+  }
+  55% {
+    transform: scale(0.94, 1.15) skewX(3deg);
+  }
+  78% {
+    transform: scale(1.05, 0.95) skewX(-4deg);
+  }
+}
+
+/* the heat above the coals */
+.ember-heat {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 122, 60, 0.36),
+    rgba(255, 110, 50, 0.12) 60%,
+    transparent
+  );
+  will-change: opacity;
+  animation: ember-breathe 6s ease-in-out infinite alternate;
+}
+@keyframes ember-breathe {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ember-hot {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe9a6, #ffb04a 42%, rgba(255, 110, 45, 0.5) 70%, transparent);
+  will-change: opacity;
+  animation: ember-breathe var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+.ember-breathe {
+  opacity: 0.7;
+  will-change: opacity;
+  animation: ember-breathe var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+/* one of the two sparks that drift up together */
+.ember-spark {
+  position: absolute;
+}
+
+/* a small flame that comes up, stays a while and sinks back */
+.ember-lick {
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: ember-lick var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes ember-lick {
+  0%,
+  100% {
+    transform: scale(0.5, 0.1);
+    opacity: 0;
+  }
+  22% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: scale(0.85, 0.7);
+    opacity: 0.9;
+  }
+  62% {
+    transform: scale(1, 1.08);
+    opacity: 1;
+  }
+  84% {
+    transform: scale(0.6, 0.25);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.ember-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: ember-win 4s ease-in-out both;
+}
+@keyframes ember-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.ember-win > * {
+  position: absolute;
+}
+
+/* wins: a cluster rushing upward (bubbles, fireflies, sparks) */
+.ember-gush {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ember-gush var(--d) cubic-bezier(0.25, 0.6, 0.5, 1) var(--t) both;
+}
+@keyframes ember-gush {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.5));
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* the win: a flame leaps up, and sinks back */
+.ember-surge {
+  transform-origin: 50% 100%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ember-surge 3.1s ease-in-out var(--t) both;
+}
+@keyframes ember-surge {
+  0%,
+  100% {
+    transform: scale(0.5, 0.05);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  34% {
+    transform: scale(0.9, 0.6);
+  }
+  52% {
+    transform: scale(1, 1.05);
+    opacity: 1;
+  }
+  82% {
+    transform: scale(0.7, 0.3);
+    opacity: 0.6;
+  }
+}
+
+/* the win: a breath on the coals, three times */
+.ember-blow {
+  opacity: 0;
+  animation: ember-blow 3.8s ease-in-out both;
+}
+@keyframes ember-blow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.45;
+  }
+  46% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.45;
+  }
+  74% {
+    opacity: 0.85;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* sparks going up and out */
+.ember-bit {
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ember-bit var(--d) ease-out var(--delay) infinite;
+}
+@keyframes ember-bit {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  8%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--sway), var(--up)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .ember * {
+    animation: none !important;
+  }
+  .ember .ember-rise {
+    opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
+    transform: translate(calc(var(--sway) * var(--rs, 0.5)), calc(var(--rs, 0.5) * -105cqh));
+  }
+}
+.reduce-motion .ember * {
+  animation: none !important;
+}
+.reduce-motion .ember .ember-rise {
+  opacity: calc(0.7 - var(--rs, 0.5) * 0.6);
+  transform: translate(calc(var(--sway) * var(--rs, 0.5)), calc(var(--rs, 0.5) * -105cqh));
+}

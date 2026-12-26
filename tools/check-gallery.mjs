@@ -129,7 +129,7 @@ async function checkTheme(id) {
     // element of the theme's own, which is named the same way)
     [
       ...js.matchAll(
-        / id="([\w-]+)"| id="([\w-]+?)-?\$\{|#([\w-]+)|\b(?:lin|rad|customElements\.define)\(\s*'([\w-]+)'/g
+        / id="([\w-]+)"| id="([\w-]+?)-?\$\{|#([\w-]+)|\b(?:lin|rad|outOfFocus|customElements\.define)\(\s*'([\w-]+)'/g
       ),
     ].flatMap((m) => m.slice(1))
   );
@@ -144,7 +144,16 @@ async function checkTheme(id) {
   if (typeof art.paper !== 'string') bad(id, 'no paper (the colours behind its things)');
   if (!Array.isArray(art.items) || !art.items.length) return bad(id, 'no items');
   const taken = new Set();
+  // (the win reads where things are from the page, where they're kept as JSON: a function would be lost)
+  const asText = JSON.stringify;
+  JSON.stringify = (value) =>
+    asText(value, (key, one) => {
+      if (typeof one === 'function')
+        bad(id, `the win needs "${key}", which is a function: only numbers and words last in the page`);
+      return one;
+    });
   checkDrawings(id, 'the background', WINDOWS, art.background, styled, taken);
+  JSON.stringify = asText;
   if (!art.background(400, 300).includes(`${id}-scene`))
     bad(id, `the background isn't in a .${id}-scene, which win() looks for`);
   const seen = new Set();

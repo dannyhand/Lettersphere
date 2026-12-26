@@ -221,6 +221,12 @@ const gradientStops = (stops) =>
   stops
     .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
     .join('');
+/**
+ * Part of an SVG out of focus: blurred by `n` px. `id` names the filter that
+ * does it, as in `lin`. (Safari leaves out a CSS blur() on part of an SVG.)
+ */
+export const outOfFocus = (id, n, inner) =>
+  `<filter id="${id}" filterUnits="userSpaceOnUse" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${fx(n)}"/></filter><g filter="url(#${id})">${inner}</g>`;
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 export const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */
@@ -331,6 +337,34 @@ export function litShapes(shapes, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
   }
   return h;
 }
+
+const STARLIGHT = ['#ffffff', '#dfe8ff', '#b9ceff', '#ffe9c4']; // most stars are bluish, a few warm
+/**
+ * Many stars as a few paths, one for each colour and brightness. spot() says
+ * where one goes ([x, y]); size (across) and light are [from, to], and most
+ * stars are near the small, faint end.
+ */
+export function starDust(r, n, spot, size, light, colours = STARLIGHT) {
+  const lots = new Map(); // 'colour|how big and bright (0 to 4)' -> path
+  for (let i = 0; i < n; i++) {
+    const [x, y] = spot();
+    const key = `${pick(r, colours)}|${Math.round(r() ** 2.4 * 4)}`;
+    lots.set(key, `${lots.get(key) ?? ''}M${fx(x)} ${fx(y)}h.01`); // (a dot: its round ends)
+  }
+  let h = '';
+  for (const [key, d] of lots) {
+    const [colour, step] = key.split('|');
+    /** As much of a [from, to] as this lot has. */
+    const of = ([from, to]) => fx(from + ((to - from) * step) / 4);
+    h += `<path d="${d}" style="stroke:${colour};stroke-opacity:${of(light)};stroke-width:${of(size)}"/>`;
+  }
+  return `<g style="fill:none;stroke-linecap:round">${h}</g>`;
+}
+
+/** A star that shines: four thin rays and a round heart, in a 40 x 40 box about (0, 0). */
+export const GLINT =
+  '<path d="M0-20C.9-4 4-.9 20 0C4 .9 .9 4 0 20C-.9 4-4 .9-20 0C-4-.9-.9-4 0-20Z" style="fill:#fff"/>' +
+  '<circle r="7" style="fill:#cfe0ff;fill-opacity:.35"/>';
 
 /**
  * A sheet of falling rain, w x h, that repeats as it falls: streaks `long`

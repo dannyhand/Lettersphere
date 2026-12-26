@@ -19,6 +19,7 @@
 
 import {
   fx,
+  oval,
   el,
   between,
   deg,
@@ -34,6 +35,7 @@ import {
   strip,
   land,
   go,
+  lin,
   rad,
   ring,
   rocker,
@@ -1126,60 +1128,180 @@ function lagoonWin(r, W, H) {
 // Forest
 // ======================================================================
 /**
- * The outline of a pine standing on (x, y), `h` tall: tiers of drooping
- * branches, a little uneven. Part of a path.
+ * The outline of a pine standing on (x, y), `h` tall: a trunk, and tiers of
+ * boughs one over another, each hanging lower at its tips, with ragged ends.
+ * Part of a path. fat: how far the lowest boughs reach, as a part of h.
  */
-function pine(r, x, y, h, fat = 0.2) {
-  const tiers = Math.round(9 + h / 42);
-  const right = [];
-  const left = [];
+export function pine(r, x, y, h, fat = 0.2) {
+  const tiers = Math.min(13, Math.round(6 + h / 45));
+  const leg = h * 0.013;
+  let d = `M${fx(x - leg)} ${fx(y)}H${fx(x + leg)}L${fx(x + leg * 0.7)} ${fx(y - h * 0.6)}H${fx(x - leg * 0.7)}Z`;
+  const deep = (h * 0.9) / tiers; // one tier to the next
   for (let i = 0; i < tiers; i++) {
-    const t = (i + 1) / tiers;
-    const yy = y - h + h * 0.95 * t;
-    const reach = h * fat * (0.1 + 0.9 * t ** 0.85);
-    for (const [list, side] of [
-      [right, 1],
-      [left, -1],
-    ]) {
-      const tip = reach * between(r, 0.72, 1.12);
-      // out along a drooping branch to its tip, and back in under it
-      list.push(
-        [x + side * tip * 0.6, yy - (h * 0.3) / tiers],
-        [x + side * tip, yy + (h * 0.32) / tiers],
-        [x + side * tip * 0.55, yy + (h * 0.08) / tiers]
-      );
+    const top = y - h + (i ? deep * (i - 0.8) : 0);
+    const low = y - h + deep * (i + 1);
+    const reach = h * fat * (0.13 + 0.87 * ((i + 1) / tiers) ** 0.92);
+    const [a, b] = [reach * between(r, 0.8, 1.16), reach * between(r, 0.8, 1.16)];
+    const [ya, yb] = [low + deep * between(r, 0, 0.3), low + deep * between(r, 0, 0.3)];
+    d += `M${fx(x)} ${fx(top)}Q${fx(x - a * 0.3)} ${fx(low - deep * 0.25)} ${fx(x - a)} ${fx(ya)}`;
+    // back along underneath, from one tip to the other: ends of boughs hanging down
+    const n = 3 + Math.round(reach / (h * 0.045));
+    for (let k = 1; k < n * 2; k++) {
+      const u = k / (n * 2);
+      const arch = 4 * u * (1 - u); // (the middle hangs less than the tips)
+      const px = x - a + (a + b) * (u + between(r, -0.012, 0.012));
+      const py =
+        ya + (yb - ya) * u - deep * 0.3 * arch + (k % 2 ? -deep * 0.2 : deep * between(r, 0.02, 0.2));
+      d += `L${fx(px)} ${fx(py)}`;
     }
+    d += `L${fx(x + b)} ${fx(yb)}Q${fx(x + b * 0.3)} ${fx(low - deep * 0.25)} ${fx(x)} ${fx(top)}Z`;
   }
-  const p = ([a, b]) => `${fx(a)} ${fx(b)}`; // (a point, as path text)
-  return `M${fx(x)} ${fx(y - h)}L${right.map(p).join('L')}L${fx(x + h * 0.012)} ${fx(y)}H${fx(x - h * 0.012)}L${left.reverse().map(p).join('L')}Z`;
+  return d;
+}
+/**
+ * A pine bough close to, from (0, 0) reaching right and drooping, L long:
+ * twigs thick with needles, and a cone or two. Colours: [needles in the dark,
+ * needles in the light, wood].
+ */
+export function pineBough(r, L, [dark, lit, wood]) {
+  /** A place `t` of the way along the main stem. */
+  const at = (t) => [L * t, L * (0.02 + 0.2 * t * t)];
+  let stems = `M0 0Q${fx(L * 0.5)} ${fx(L * 0.02)} ${at(1).map(fx).join(' ')}`;
+  const needles = ['', ''];
+  /** Needles along a twig from (x, y) in direction `a`, `len` long. */
+  const twig = (x, y, a, len) => {
+    const n = Math.round(len / (L * 0.013));
+    for (let k = 0; k <= n; k++) {
+      const [px, py] = go(x, y, a + 10 * (k / n), (len * k) / n);
+      const q = L * 0.075 * (1 - 0.45 * (k / n)) * between(r, 0.8, 1.1);
+      for (const side of [-1, 1]) {
+        const [ex, ey] = go(px, py, a + side * between(r, 26, 46), q);
+        needles[side < 0 && r() < 0.55 ? 1 : 0] += `M${fx(px)} ${fx(py)}L${fx(ex)} ${fx(ey)}`;
+      }
+    }
+  };
+  for (let i = 0; i < 9; i++) {
+    const t = 0.14 + i * 0.1;
+    const [x, y] = at(t);
+    const a = i % 2 ? between(r, 52, 74) : between(r, 128, 152);
+    const len = L * 0.34 * (1.1 - t * 0.7);
+    stems += `M${fx(x)} ${fx(y)}L${go(x, y, a + 5, len)
+      .map(fx)
+      .join(' ')}`;
+    twig(x, y, a, len);
+  }
+  twig(...at(0.55), 107, L * 0.5);
+  let cones = '';
+  for (const [t, k] of [
+    [0.3, 1],
+    [0.62, 0.86],
+  ]) {
+    const [x, y] = at(t);
+    cones += put(PINE_CONE, x + L * 0.01, y + L * 0.02, (L * 0.1 * k) / 40);
+  }
+  /** Many needles, all in one path. */
+  const lot = (d, c) => `<path d="${d}" style="stroke:${c};stroke-width:${fx(L * 0.0085)}"/>`;
+  return `${lot(needles[0], dark)}<path d="${stems}" style="stroke:${wood};stroke-width:${fx(L * 0.018)};stroke-linecap:round"/>${lot(needles[1], lit)}${cones}`;
+}
+/** A pine cone hanging from (0, 0), 40 tall: rows of scales, each catching a little light. */
+const PINE_CONE = (() => {
+  let h =
+    '<path d="M0-2V6" style="stroke:#3a2a1b;stroke-width:3"/><path d="M0 4C10 6 13 16 11 26C9 36 4 41 0 42C-4 41-9 36-11 26C-13 16-10 6 0 4Z" style="fill:#2b1d12"/>';
+  for (let j = 0; j < 6; j++)
+    for (let i = 0; i < 3; i++) {
+      const w = 10.5 * Math.sin((0.25 + (j / 6) * 0.68) * Math.PI) + 1;
+      const x = (i - 1 + (j % 2 ? 0.5 : 0)) * w * 0.72;
+      if (Math.abs(x) > w) continue;
+      h += `<path d="M${fx(x - w * 0.36)} ${fx(8 + j * 5.4)}Q${fx(x)} ${fx(16 + j * 5.4)} ${fx(x + w * 0.36)} ${fx(8 + j * 5.4)}Q${fx(x)} ${fx(5 + j * 5.4)} ${fx(x - w * 0.36)} ${fx(8 + j * 5.4)}Z" style="fill:#5b4027"/>`;
+    }
+  return h;
+})();
+/**
+ * A stag from the side, looking left, in a 120 x 134 box from (0, -14), its
+ * feet at y = 118: its body (with its far legs), and its head and neck, which
+ * are a picture of their own that moves.
+ */
+const STAG_BODY =
+  '<path d="M43 74L40 90L39.500 104L38 118H41.500L43 104L46 91L50 80ZM85 78L82 90L84.500 103L84 118H87.500L88 102L86.500 91L92 80Z"/>' +
+  '<path d="M34 64L38 72C41 77 44 81 45.500 86L46.500 103L45.500 118H50L51 103L52 90L56 79C64 81.500 74 81 82 77C85 81 89 85 93.500 89L95.500 103L95 118H99.500L100 102L98.500 89C99 82 101 76 101 69L104.500 73C105.500 69 104.500 64 101 60.500C96 55.500 88 54 80 54.500C70 55.500 60 57 52 53.500L42 52Z"/>';
+const STAG_HEAD =
+  '<path d="M13.500 40.500C13 38.500 14.500 37 17 36C20 34.500 22 32.500 24.500 30.500C26.500 28 29.500 27 32.500 28.500C35 25.500 39.500 23.500 43.500 24.500C42 29 38.500 32 35 33.500C38 40 43 47 52 53.500L47 76C40 72 33 62 28.500 51.500C25.500 49.500 21 47.500 17.500 46C14.500 45 13.800 42.500 13.500 40.500Z"/>' +
+  '<path d="M27 29C27.500 20 20 16 18.500 4M25.800 21.500C20 21.500 15 18 12.500 12.500M21 13C16 13 11.500 9.500 10 4.500M30.500 28.500C33 20 40 15 43 3M34 20C39.500 20.500 45 17.500 48 12M39.500 12C44 12 48.500 8.500 51 3" style="fill:none;stroke-width:2.200;stroke-linecap:round"/>';
+/** An owl sitting, in a 60 x 80 box, its feet at (30, 76): all but its eyes, which blink. */
+const OWL =
+  '<path d="M30 7C38 7 44 9 48 5C49 12 48 17 47 21C52 30 54 42 52 54C50 66 42 74 30 75C18 74 10 66 8 54C6 42 8 30 13 21C12 17 11 12 12 5C16 9 22 7 30 7Z" style="fill:#0b1a14"/>' +
+  '<path d="M10 40C8 54 12 66 22 73C18 62 16 52 17 38ZM50 40C52 54 48 66 38 73C42 62 44 52 43 38Z" style="fill:#142c22"/>' +
+  '<path d="M23 44l3.500 4l3.500-4l3.500 4l3.500-4M21 52l4.500 4l4.500-4l4.500 4l4.500-4M23 60l3.500 4l3.500-4l3.500 4l3.500-4" style="fill:none;stroke:#23483a;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round"/>' +
+  '<circle cx="21" cy="24" r="10.500" style="fill:#142c22"/><circle cx="39" cy="24" r="10.500" style="fill:#142c22"/><path d="M27.500 30H32.500L30 36Z" style="fill:#c9a24a"/><path d="M24 74v4M27 74.500v4M33 74.500v4M36 74v4" style="stroke:#c9a24a;stroke-width:1.800;stroke-linecap:round"/>';
+
+/** A stone 100 wide lying on y = 0, moss over its top. */
+const MOSSY_STONE =
+  '<path d="M-50 2C-52-16-40-32-22-36C-2-42 22-38 36-24C46-14 52-6 50 2Z" style="fill:#2c4d40"/><path d="M-50 2C-51-8-46-18-38-25C-30-10-10-6 12-10C28-12 40-8 50 2Z" style="fill:#1b352b"/>' +
+  '<path d="M-44-18C-38-30-30-34-22-36C-2-42 22-38 36-24C32-20 28-25 23-21C19-15 14-24 8-22C2-18-3-27-9-24C-14-17-20-27-26-23C-32-16-37-24-44-18Z" style="fill:#3f8a5c"/><path d="M-30-31C-14-40 12-39 27-30C14-34-12-35-30-31Z" style="fill:#74c48e"/>';
+/** A toadstool standing on (0, 0), about 40 tall. */
+const TOADSTOOL =
+  '<path d="M-4 1C-3-8-3-14-4-22H4C3-14 4-8 5 1Z" style="fill:#c9b896"/><path d="M1 1C2-8 1-14 1-22H4C3-14 4-8 5 1Z" style="fill:#8f7f62"/>' +
+  '<path d="M-19-20C-18-33-9-40 0-40S18-33 19-20C12-17-12-17-19-20Z" style="fill:#c9573f"/><path d="M4-39.500C13-37 18-30 19-20C15-18 11-18 7-17.800C11-26 9-34 4-39.500Z" style="fill:#93392c"/><path d="M-19-20C-12-17 12-17 19-20C12-23-12-23-19-20Z" style="fill:#6d5a45"/>' +
+  '<circle cx="-8" cy="-29" r="2.600" style="fill:#f3e6cf"/><circle cx="1" cy="-34.500" r="2.200" style="fill:#f3e6cf"/><circle cx="4" cy="-26" r="2" style="fill:#f3e6cf"/><circle cx="-13" cy="-23.500" r="1.500" style="fill:#f3e6cf"/>';
+
+/** A fern: fronds arching out from (0, 0), s long, leaflets down both sides of each. Part of a path. */
+function fern(r, s) {
+  let d = '';
+  for (const a of [-72, -44, -16, 14, 42, 70]) {
+    const L = s * between(r, 0.8, 1.1);
+    const [mx, my] = go(0, 0, a * 0.55, L * 0.66);
+    const [tx, ty] = go(0, 0, a, L * 1.02);
+    const n = 13;
+    for (let k = 2; k <= n; k++) {
+      const t = k / n;
+      const px = 2 * t * (1 - t) * mx + t * t * tx;
+      const py = 2 * t * (1 - t) * my + t * t * ty;
+      const len = L * 0.21 * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.86)) + L * 0.02;
+      const way = a * (0.35 + t * 0.95);
+      for (const side of [-1, 1]) {
+        const [ex, ey] = go(px, py, way + side * 62, len);
+        const [wx, wy] = go(px, py, way, L * 0.055);
+        const [bx, by] = go(px, py, way + side * 34, len * 0.62);
+        d += `M${fx(px)} ${fx(py)}L${fx(ex)} ${fx(ey)}Q${fx(bx)} ${fx(by)} ${fx(wx)} ${fx(wy)}Z`;
+      }
+    }
+    d += `M${fx(-L * 0.012)} 0Q${fx(mx)} ${fx(my)} ${fx(tx)} ${fx(ty)}Q${fx(mx + L * 0.02)} ${fx(my)} ${fx(L * 0.012)} 0Z`;
+  }
+  return d;
 }
 
 /**
- * Forest: tall pines at night in layers with mist between them, fireflies, and
- * now and then a pair of eyes in the dark.
+ * Forest: tall pines at night in layers with mist and shafts of pale light
+ * between them, a stag standing in a clearing, fireflies, and now and then a
+ * pair of eyes in the dark. Seen from between two big old trees.
  */
 function forest(r) {
   const { W, H, M, wide } = view();
+  const [gx, gy] = wide ? [W * 0.55, H * 0.42] : [W * 0.53, H * 0.47]; // where the light comes through
   let h = el('bg-glow', {
-    background:
-      'radial-gradient(ellipse 80% 34% at 62% 20%, rgba(150, 226, 186, 0.16), transparent), linear-gradient(#0a1512, #11261e 34%, #1b3a2d 58%, #122820 78%, #0a1511)',
+    background: `radial-gradient(ellipse ${fx(M * 0.95)}px ${fx(M * (wide ? 0.62 : 0.86))}px at ${fx(gx)}px ${fx(gy)}px, rgba(186, 246, 212, 0.5), rgba(126, 206, 168, 0.25) 42%, transparent), linear-gradient(#0a1512, #10251d 30%, #1a3a2d 58%, #0f241b 80%, #0a1511)`,
   });
-  // a row of pines: x from edge to edge, on ground about `y`, `size` tall
-  const row = (y, size, gap, colour, fat) => {
+  /**
+   * Trees along uneven ground, all one colour: base: how far down the ground
+   * is; size: [shortest, tallest]; gap: one tree to the next, about; open: the
+   * part of the way across that's left clear, if any.
+   */
+  const row = (base, size, gap, colour, fat, open = [2, 2]) => {
     let d = '';
-    for (let x = -gap * between(r, 0, 0.6); x < W + gap; x += gap * between(r, 0.7, 1.35))
-      d += pine(r, x, y + size * 0.06, size * between(r, 0.72, 1.18), fat);
-    // the ground they stand on, uneven
+    for (let x = -gap * between(r, 0, 0.6); x < W + gap; x += gap * between(r, 0.7, 1.35)) {
+      const s = between(r, ...size);
+      if (x / W < open[0] || x / W > open[1]) d += pine(r, x, base + M * 0.02, s, fat);
+    }
     const pts = [];
     const n = Math.max(5, Math.round(W / (M * 0.2)));
-    for (let i = 0; i <= n; i++) pts.push([(W * i) / n, y + M * between(r, -0.035, 0.03)]);
+    for (let i = 0; i <= n; i++) pts.push([(W * i) / n, base + M * between(r, -0.025, 0.025)]);
     return `<path d="${d}" style="fill:${colour}"/>${land(pts, W, H, colour)}`;
   };
-  // mist lying between two rows: soft long patches in one piece, sliding slowly
+  /** Mist lying between two rows: soft long patches in one piece, sliding slowly. */
   const mist = (y, tall, a, secs) => {
-    // one patch, w % wide, its middle x % across
+    /** One patch, w % wide, its middle x % across. */
     const blob = (x, w) =>
-      `radial-gradient(closest-side, rgba(172, 232, 204, ${a}), rgba(172, 232, 204, ${fx(a * 0.45)}) 55%, transparent) ${x}% 50% / ${w}% 100% no-repeat`;
+      `radial-gradient(closest-side, rgba(182, 240, 212, ${a}), rgba(182, 240, 212, ${fx(a * 0.45)}) 55%, transparent) ${x}% 50% / ${w}% 100% no-repeat`;
     return el('bv-mist', {
       top: `${fx(y - tall / 2)}px`,
       height: `${fx(tall)}px`,
@@ -1187,73 +1309,202 @@ function forest(r) {
       '--d': `${secs}s`,
     });
   };
-  const ground = [0.59, 0.71, 0.87];
-  h += screen(row(H * ground[0], H * (wide ? 0.36 : 0.27), M * 0.115, '#1f4334', 0.17));
-  h += mist(H * ground[0], M * 0.36, 0.2, 38);
-  h += screen(row(H * ground[1], H * (wide ? 0.5 : 0.36), M * 0.21, '#153126', 0.18));
-  h += mist(H * (ground[1] + 0.015), M * 0.4, 0.17, 46);
-  h += screen(row(H * ground[2], H * (wide ? 0.34 : 0.17), M * 0.19, '#0e2219', 0.2));
-  // the near trees: two or three very tall ones at each side, and ferns along the bottom
-  let near = '';
-  for (const [x, y, s] of wide
+  const ground = wide ? [0.62, 0.68, 0.76] : [0.545, 0.585, 0.64];
+  h += screen(row(H * ground[0], [H * 0.12, H * 0.2], M * 0.085, '#43816a', 0.19));
+  h += mist(H * ground[0], M * 0.3, 0.3, 38);
+  h += screen(
+    row(H * ground[1], [H * 0.2, H * 0.32], M * 0.15, '#2a5f4b', 0.18, wide ? [0.47, 0.62] : [0.42, 0.66])
+  );
+  h += mist(H * ground[1], M * 0.3, 0.24, 46);
+  // shafts of light slanting down between the trees, each soft at its sides (three, one inside another)
+  const [sw, sh] = [M * 1.1, wide ? M * 0.8 : gy * 1.3];
+  let shafts = '';
+  for (const [x, w, o] of [
+    [30, 7, 0.5],
+    [43, 13, 0.8],
+    [62, 5, 0.6],
+    [71, 10, 0.55],
+  ])
+    for (const k of [1, 0.72, 0.44]) {
+      const [c, foot] = [x + w * 0.27, x + w * 0.35 - 24 + (x - 50) * 0.5]; // its middle, at the top and at the bottom
+      shafts += `<path d="M${fx(c - w * 0.27 * k)} 0H${fx(c + w * 0.27 * k)}L${fx(foot + w * 0.65 * k)} 100H${fx(foot - w * 0.65 * k)}Z" style="fill:url(#bv-shaft);fill-opacity:${fx(o * 0.42)}"/>`;
+    }
+  h += el(
+    'bv-shafts',
+    {
+      left: `${fx(gx - sw * 0.5)}px`,
+      top: `${fx(wide ? gy - sh * 0.62 : 0)}px`,
+      width: `${fx(sw)}px`,
+      height: `${fx(sh)}px`,
+    },
+    `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%"><defs>${lin(
+      'bv-shaft',
+      [
+        [0, '#d9ffe9', 0],
+        [0.35, '#d9ffe9', 0.34],
+        [1, '#d9ffe9', 0],
+      ]
+    )}</defs>${shafts}</svg>`
+  );
+  // the nearest row, leaving a clearing, where a stag stands
+  h += screen(
+    row(H * ground[2], [H * 0.36, H * 0.5], M * 0.2, '#16382c', 0.17, wide ? [0.4, 0.66] : [0.17, 0.84])
+  );
+  const [dx, dy, ds] = wide ? [W * 0.485, H * 0.775, M * 0.17] : [W * 0.27, H * 0.65, M * 0.2];
+  layout.forest = { stag: [dx, dy, ds], glow: [gx, gy] };
+  const stag = [dx - ds * 0.55, dy - ds * 1.1, ds, ds * 1.117, '0 -14 120 134']; // (its feet at (dx, dy))
+  h += sprite('', ...stag, `<g style="fill:#0d231b">${STAG_BODY}</g>`);
+  h += sprite('bv-graze', ...stag, `<g style="fill:#0d231b;stroke:#0d231b">${STAG_HEAD}</g>`);
+  h += mist(H * (ground[2] + 0.03), M * 0.3, 0.13, 54);
+  // a pool in the clearing, with the light in it and the trees upside down
+  const [px, py, pw] = wide ? [W * 0.6, H * 0.845, M * 0.34] : [W * 0.58, H * 0.712, M * 0.33];
+  const shore = Array.from({ length: 18 }, (_, i) => {
+    const [x, y] = go(0, 0, i * 20, pw * between(r, 0.88, 1.08));
+    return [px + x, py + y * 0.19];
+  });
+  const pool = `${lumps([...shore, ...shore.slice(0, 3)])}Z`;
+  let ripples = '';
+  for (let i = 0; i < 9; i++) {
+    const t = between(r, -0.8, 0.8);
+    const w = pw * between(r, 0.08, 0.3) * Math.sqrt(1 - t * t);
+    ripples += `M${fx(px + pw * between(r, -0.5, 0.5) * (1 - Math.abs(t)) - w / 2)} ${fx(py + pw * 0.15 * t)}h${fx(w)}`;
+  }
+  let mirrored = '';
+  for (let i = 0; i < 7; i++)
+    mirrored += pine(r, pw * (-0.92 + i * 0.3 + between(r, -0.08, 0.08)), 0, pw * between(r, 0.5, 1), 0.2);
+  let near =
+    `<defs>${lin('bv-pool', [
+      [0, '#8ccfae'],
+      [1, '#2a5f4c'],
+    ])}<clipPath id="bv-shore"><path d="${pool}"/></clipPath></defs>` +
+    `<path d="${pool}" transform="translate(0 ${fx(-M * 0.008)})" style="fill:#0f2a20"/><path d="${pool}" style="fill:url(#bv-pool)"/>` +
+    `<g clip-path="url(#bv-shore)"><path d="${mirrored}" transform="translate(${fx(px)} ${fx(py - pw * 0.17)}) scale(1 -.38)" style="fill:#1d4839;fill-opacity:.55"/></g>` +
+    `<path d="${ripples}" style="stroke:#dffbee;stroke-opacity:.5;stroke-width:1.200;stroke-linecap:round"/>`;
+  /** A path of ferns: n of them along y, from x0 to x1, s tall. */
+  const ferns = (n, x0, x1, y, s, colour) =>
+    Array.from({ length: n }, (_, i) => {
+      const x = x0 + ((x1 - x0) * (i + between(r, 0.2, 0.8))) / n;
+      return `<path d="${fern(r, s * between(r, 0.8, 1.15))}" transform="translate(${fx(x)} ${fx(y + M * between(r, -0.01, 0.02))})" style="fill:${colour}"/>`;
+    }).join('');
+  const across = Math.max(3, Math.round((W / M) * 3));
+  // the forest floor nearer by, with ferns growing behind its edge
+  const floor = wide ? 0.9 : 0.79;
+  near += ferns(Math.round(across * 1.6), 0, W, H * floor + M * 0.035, M * 0.17, '#1a4334');
+  near += land(
+    Array.from({ length: 6 }, (_, i) => [(W * i) / 5, H * floor + M * 0.03 * Math.sin(i * 1.9)]),
+    W,
+    H,
+    '#0f261d'
+  );
+  // stones with moss on them, and toadstools
+  for (const [x, y, w] of wide
     ? [
-        [0.02, 1.02, 0.98],
-        [0.12, 1.06, 0.74],
-        [0.98, 1.02, 1.04],
-        [0.885, 1.06, 0.7],
+        [0.33, 0.915, 0.17],
+        [0.72, 0.93, 0.12],
       ]
     : [
-        [-0.01, 0.98, 0.86],
-        [0.17, 1.04, 0.42],
-        [1.0, 0.99, 0.94],
-        [0.84, 1.05, 0.4],
+        [0.3, 0.845, 0.24],
+        [0.7, 0.875, 0.15],
       ])
-    near += pine(r, W * x, H * y, H * s, wide ? 0.17 : 0.15);
-  // a fern: fronds arching out from (x, y)
-  const fern = (x, y, s) => {
-    let d = '';
-    for (const a of [-68, -40, -14, 14, 42, 70]) {
-      const L = s * between(r, 0.8, 1.1);
-      const [mx, my] = go(x, y, a * 0.62, L * 0.62);
-      const [tx, ty] = go(x, y, a, L * 1.02);
-      const n = 9;
-      for (let k = 1; k <= n; k++) {
-        const t = k / n;
-        const px = (1 - t) ** 2 * x + 2 * t * (1 - t) * mx + t * t * tx;
-        const py = (1 - t) ** 2 * y + 2 * t * (1 - t) * my + t * t * ty;
-        const len = L * 0.2 * (1.05 - t);
-        const dir = a * (0.5 + t * 0.7);
-        for (const side of [-1, 1]) {
-          const [ex, ey] = go(px, py, dir + side * 68, len);
-          const [wx, wy] = go(px, py, dir, L * 0.07);
-          d += `M${fx(px)} ${fx(py)}L${fx(ex)} ${fx(ey)}L${fx(wx)} ${fx(wy)}Z`;
-        }
-      }
+    near += put(MOSSY_STONE, W * x, H * y, (M * w) / 100);
+  for (const [x, y, k, a] of wide
+    ? [
+        [0.405, 0.925, 0.075, -8],
+        [0.425, 0.935, 0.05, 10],
+        [0.68, 0.94, 0.06, 6],
+      ]
+    : [
+        [0.44, 0.86, 0.1, -8],
+        [0.495, 0.872, 0.066, 10],
+        [0.6, 0.885, 0.075, 6],
+      ])
+    near += `<g transform="translate(${fx(W * x)} ${fx(H * y)}) rotate(${a}) scale(${fx((M * k) / 40)})">${TOADSTOOL}</g>`;
+  h += strip(near, py - pw * 0.25);
+  // two big old trees, one at each side of the screen, their bark catching the light
+  let old = '';
+  for (const [x, half, side] of wide
+    ? [
+        [W * -0.005, M * 0.075, 1],
+        [W * 1.005, M * 0.07, -1],
+      ]
+    : [
+        [W * -0.012, M * 0.078, 1],
+        [W * 1.014, M * 0.07, -1],
+      ]) {
+    const edge = [];
+    for (let y = -10; y <= H + 10; y += M * 0.045) {
+      const t = Math.max(0, (y / H - 0.72) / 0.28); // (it spreads into its roots)
+      edge.push([
+        x + side * (half * (0.82 + 0.18 * (y / H)) + M * 0.11 * t * t + M * between(r, -0.005, 0.005)),
+        y,
+      ]);
     }
-    return d;
-  };
-  let ferns = '';
-  const n = Math.round(4 * (W / M)) + 1;
-  for (let i = 0; i <= n; i++)
-    ferns += fern((W * i) / n + between(r, -10, 10), H + 4, M * between(r, 0.13, 0.2));
-  h += screen(
-    `<path d="${near}" style="fill:#08110d"/><path d="M-5 ${fx(H - M * 0.05)}Q${fx(W / 2)} ${fx(H - M * 0.09)} ${W + 5} ${fx(H - M * 0.045)}V${H + 5}H-5Z" style="fill:#08110d"/><path d="${ferns}" style="fill:#0d1e16"/>`
+    const line = edge.map(([a, b]) => `${fx(a)} ${fx(b)}`).join('L');
+    old += `<path d="M${fx(x - side * M)} -10L${line}L${fx(x - side * M)} ${fx(H + 10)}Z" style="fill:#07110c"/>`;
+    let bark = '';
+    for (let i = 0; i < 46; i++) {
+      const [a, b] = edge[Math.floor(r() * (edge.length - 3))];
+      const back = side * half * between(r, 0.05, 0.62);
+      bark += `M${fx(a - back)} ${fx(b)}q${fx(M * between(r, -0.008, 0.008))} ${fx(M * 0.03)} ${fx(M * between(r, -0.004, 0.004))} ${fx(M * between(r, 0.05, 0.1))}`;
+    }
+    let caught = '';
+    for (let k = 1; k < edge.length - 2; k++) {
+      if (r() < 0.35) continue;
+      const [[a, b], [c, d]] = [edge[k], edge[k + 1]];
+      caught += `M${fx(a)} ${fx(b)}L${fx(c)} ${fx(d)}L${fx(c - side * M * 0.012)} ${fx(d - M * 0.004)}L${fx(a - side * M * 0.005)} ${fx(b)}Z`;
+    }
+    old += `<path d="${bark}" style="stroke:#163226;stroke-width:${fx(M * 0.005)};stroke-linecap:round"/><path d="${caught}" style="fill:#3a7a60;fill-opacity:.6"/>`;
+  }
+  // a dead branch for the owl to sit on
+  const [ox, oy, os] = wide ? [W * 0.925, H * 0.44, M * 0.13] : [W * 0.885, H * 0.552, M * 0.12];
+  old += `<path d="M${W + 5} ${fx(oy + M * 0.035)}Q${fx(ox + os * 0.5)} ${fx(oy - M * 0.004)} ${fx(ox - os * 0.75)} ${fx(oy + M * 0.004)}L${fx(ox - os * 1.15)} ${fx(oy - M * 0.03)}L${fx(ox - os * 0.92)} ${fx(oy + M * 0.012)}L${fx(ox - os * 1.2)} ${fx(oy + M * 0.026)}L${fx(ox - os * 0.7)} ${fx(oy + M * 0.02)}Q${fx(ox + os * 0.4)} ${fx(oy + M * 0.02)} ${W + 5} ${fx(oy + M * 0.07)}Z" style="fill:#07110c"/>`;
+  h += screen(old);
+  h += sprite('', ox - os * 0.375, oy - os * 0.95, os * 0.75, os, '0 0 60 80', OWL);
+  h += eyes(ox, oy - os * 0.65, os * 0.42, 'bv-owl', {});
+  // boughs hanging in from the top corners
+  const green = ['#0c1f17', '#2c6350', '#0a1510'];
+  for (const [x, y, k, a, way] of wide
+    ? [
+        [-0.01, 0.07, 0.5, 8, 1],
+        [1.01, 0.02, 0.56, 12, -1],
+        [-0.01, 0.4, 0.26, 2, 1],
+      ]
+    : [
+        [-0.03, 0.045, 0.62, 8, 1],
+        [1.03, 0.015, 0.7, 14, -1],
+        [-0.03, 0.44, 0.34, 0, 1],
+      ]) {
+    const L = M * k;
+    const [back, reach] = [L * 0.12, L * 1.15];
+    h += rocker(
+      W * x,
+      H * y,
+      way > 0 ? [back, L * 0.4, reach, L * 0.72] : [reach, L * 0.4, back, L * 0.72],
+      `<g transform="scale(${way} 1) rotate(${a})">${pineBough(r, L, green)}</g>`,
+      { turn: 1.4, secs: between(r, 5, 7), delay: r() * 8 }
+    );
+  }
+  // the nearest ferns, dark, along the bottom
+  h += strip(
+    `<path d="M-5 ${fx(H - M * 0.05)}Q${fx(W / 2)} ${fx(H - M * 0.09)} ${W + 5} ${fx(H - M * 0.045)}V${H + 5}H-5Z" style="fill:#08130e"/>` +
+      ferns(Math.round(across * 1.4), -M * 0.05, W + M * 0.05, H + 2, M * 0.2, '#0a1912'),
+    H - M * 0.3
   );
   // eyes that open in the dark, look about and are gone: [x, y, size]
   const dark = wide
     ? [
-        [0.06, 0.62, 1],
-        [0.93, 0.5, 0.9],
-        [0.17, 0.84, 1.1],
-        [0.83, 0.86, 1],
+        [0.05, 0.66, 1],
+        [0.95, 0.7, 0.9],
+        [0.16, 0.93, 1.1],
+        [0.85, 0.945, 1],
       ]
     : [
-        [0.07, 0.6, 1],
-        [0.93, 0.475, 0.9],
+        [0.08, 0.73, 1],
+        [0.93, 0.74, 0.9],
         [0.9, 0.93, 1.1],
         [0.12, 0.935, 1],
       ];
-  layout.forest = dark;
+  Object.assign(layout.forest, { eyes: dark, floor });
   dark.forEach(([x, y, s], i) => {
     h += eyes(W * x, H * y, M * 0.05 * s, 'bv-eyes', {
       '--d': `${24 + i * 5}s`,
@@ -1294,13 +1545,23 @@ const eyes = (x, y, s, cls, vars) =>
 function forestWin(r, W, H) {
   const M = Math.min(W, H);
   let h = '';
-  const spots = [...layout.forest];
-  for (let tries = 0; spots.length < 15 && tries < 200; tries++) {
+  const { eyes: spots, glow, floor } = { ...layout.forest, eyes: [...layout.forest.eyes] };
+  // more eyes, but only where it's dark: among the ferns, and in the trees at the sides
+  for (let tries = 0; spots.length < 15 && tries < 400; tries++) {
     const x = between(r, 0.05, 0.95);
-    const y = between(r, 0.44, 0.96);
+    const y = between(r, 0.46, 0.96);
+    if (y < floor + 0.02 && Math.abs(x - 0.5) < 0.38) continue;
     if (spots.every(([a, b]) => Math.hypot((a - x) * W, (b - y) * H) > M * 0.13))
       spots.push([x, y, between(r, 0.6, 1.2)]);
   }
+  // the light through the trees grows
+  const S = M * 1.5;
+  h += el('bv-flare bv-greenflare', {
+    left: `${fx(glow[0] - S / 2)}px`,
+    top: `${fx(glow[1] - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  });
   spots.forEach(([x, y, s], i) => {
     h += eyes(W * x, H * y, M * 0.055 * s, 'bv-eyes-once', {
       '--t': `${fx(0.15 + ((i * 7) % 15) * 0.09)}s`,
@@ -1328,27 +1589,212 @@ function forestWin(r, W, H) {
 // ======================================================================
 // Ember
 // ======================================================================
-/** Ember: a bed of glowing coals close up, brightening and dimming as if it breathed, with sparks drifting up. */
+/**
+ * A lump of coal about (cx, cy), `size` from its middle to its edge: rough flat
+ * faces, ash on the ones that look up, firelight on those that look down.
+ * body: its colour. Gives the lump cold and the same lump hot (as pictures),
+ * and its outline and a crack across it (as path commands).
+ */
+function coal(r, cx, cy, size, body) {
+  const n = 7 + Math.floor(r() * 3);
+  const a0 = r() * 360;
+  const [long, lean] = [between(r, 1, 1.28), r() * Math.PI]; // most are longer one way than the other
+  const outer = [];
+  const inner = [];
+  /** A point (x, y) from its middle, stretched the way it's longer. */
+  const stretch = (x, y) => {
+    const along = (x * Math.cos(lean) + y * Math.sin(lean)) * (long - 1);
+    return [cx + (x + along * Math.cos(lean)) * 0.94, cy + (y + along * Math.sin(lean)) * 0.8];
+  };
+  const [ox, oy] = [size * between(r, -0.14, 0.08), size * between(r, -0.24, -0.08)]; // where its top is
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (i * 360) / n + between(r, -14, 14);
+    const q = size * between(r, 0.84, 1.12);
+    outer.push([...stretch(...go(0, 0, a, q)), a]);
+    const [x, y] = go(0, 0, a, q * between(r, 0.38, 0.72));
+    inner.push(stretch(x + ox, y + oy));
+  }
+  /** A flat face through some points. (Its edge is drawn too, or thin gaps would show between faces.) */
+  const face = (pts, c) =>
+    `<path d="M${pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L')}Z" style="fill:${c};stroke:${c};stroke-width:.6"/>`;
+  let cold = '';
+  let hot = '';
+  for (let i = 0; i < n; i++) {
+    const k = (i + 1) % n;
+    const pts = [outer[i], outer[k], inner[k], inner[i]];
+    const up = Math.cos(((outer[i][2] + 180 / n) * Math.PI) / 180) + between(r, -0.2, 0.2); // 1 looks up, -1 down
+    const u = Math.min(1, Math.abs(up));
+    cold += face(pts, up > 0 ? mix(body, '#64544c', u * 0.5) : mix(body, '#b8431a', u * 0.55));
+    // (some faces of a glowing lump have a black crust left on them)
+    hot += face(
+      pts,
+      r() < (up > 0 ? 0.4 : 0.12)
+        ? mix('#4a1c12', '#7a2914', r())
+        : mix('#c8421a', '#ff9f45', between(r, 0, 0.35) + (up < 0 ? u * 0.6 : 0))
+    );
+  }
+  cold += face(inner, mix(body, '#7a675d', 0.22));
+  hot += face(inner, mix('#e0531f', '#ff8f3a', r()));
+  // specks of ash on its top, small and not so small
+  const ash = ['', ''];
+  for (let i = 0; i < 11; i++) {
+    const [x, y] = go(cx + ox, cy + oy * 0.8, r() * 360, size * 0.44 * Math.sqrt(r()));
+    ash[i % 3 ? 0 : 1] += `M${fx(x)} ${fx(y)}h.01`;
+  }
+  /** The specks, in a colour. */
+  const specks = (c, o) =>
+    ash
+      .map(
+        (d, i) =>
+          `<path d="${d}" style="stroke:${c};stroke-opacity:${o};stroke-width:${fx(size * (i ? 0.1 : 0.05))};stroke-linecap:round"/>`
+      )
+      .join('');
+  // a crack with fire in it: a crooked line most of the way across, thinning to nothing at both ends
+  const turn = between(r, -80, 80);
+  const up = [];
+  const down = [];
+  for (let k = 0; k <= 5; k++) {
+    const along = (k / 5) * 2 - 1;
+    const [px, py] = go(...go(0, 0, turn, along * size * 0.8), turn + 90, size * between(r, -0.17, 0.17));
+    const w = size * 0.06 * (1 - along * along) + 0.2;
+    up.push(stretch(...go(px, py, turn + 90, w)));
+    down.unshift(stretch(...go(px, py, turn - 90, w)));
+  }
+  /** Points as part of a closed path. */
+  const line = (pts) => `M${pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L')}Z`;
+  return {
+    cold: cold + specks('#a5958b', 0.34),
+    hot: hot + specks('#ffe0b0', 0.42),
+    outline: line(outer),
+    crack: line([...up, ...down]),
+  };
+}
+/**
+ * A log burnt black, lying along y = 0 from x = 0 to L, q thick each way: fire
+ * inside it, and over that the char, split into plates. end: which end is cut
+ * and glowing (1 the right one, -1 the left). Gives [the fire, the char].
+ */
+function burntLog(r, L, q, end) {
+  const cut = end > 0 ? L : 0;
+  const shape = `M0 ${fx(-q)}Q${fx(L * 0.3)} ${fx(-q * 1.12)} ${fx(L * 0.55)} ${fx(-q * 0.98)}T${fx(L)} ${fx(-q)}V${fx(q)}Q${fx(L * 0.7)} ${fx(q * 1.08)} ${fx(L * 0.4)} ${fx(q * 0.96)}T0 ${fx(q)}Z`;
+  const fire = `<path d="${shape}" style="fill:url(#bv-log)"/><ellipse cx="${fx(cut)}" cy="0" rx="${fx(q * 0.42)}" ry="${fx(q)}" style="fill:#ff8a34"/>`;
+  let char = '';
+  // plates: along the log and round it, the ones underneath with wider gaps for the fire to show
+  const rows = [-1, -0.52, 0.02, 0.5, 1];
+  for (let j = 0; j < 4; j++) {
+    const gap = q * (0.035 + 0.035 * j);
+    let x = end > 0 ? -q * r() : q * 0.4;
+    const last = end > 0 ? L - q * 0.3 : L;
+    while (x < last) {
+      const w = q * between(r, 0.5, 1.5) * (j ? 1 : 1.3);
+      const [x0, x1] = [Math.max(x, -q * 0.2) + gap, Math.min(x + w, last) - gap];
+      const lean = q * between(r, -0.1, 0.1);
+      if (x1 - x0 > q * 0.12) {
+        const y0 = rows[j] * q + gap * (j ? 0.6 : 0.1) + (j ? q * between(r, -0.06, 0.06) : 0);
+        const y1 = rows[j + 1] * q - gap * 0.6 + (j < 3 ? q * between(r, -0.06, 0.06) : 0);
+        const c = mix(['#4a3c36', '#2c211d', '#1f1613', '#1a1210'][j], '#6b5a52', r() * (j ? 0.12 : 0.35));
+        char += `<path d="M${fx(x0 + lean)} ${fx(y0)}L${fx((x0 + x1) / 2)} ${fx(y0 - q * between(r, 0, 0.05))}L${fx(x1 + lean)} ${fx(y0 + q * between(r, -0.02, 0.05))}L${fx(x1 - lean)} ${fx(y1)}L${fx(x0 - lean)} ${fx(y1 + q * between(r, -0.05, 0.03))}Z" style="fill:${c};stroke:${c};stroke-width:${fx(q * 0.05)};stroke-linejoin:round"/>`;
+      }
+      x += w;
+    }
+  }
+  // the cut end: rings of char with fire between them
+  for (const [k, w] of [
+    [0.9, 0.16],
+    [0.62, 0.12],
+    [0.34, 0.12],
+  ])
+    char += `<ellipse cx="${fx(cut)}" cy="0" rx="${fx(q * 0.42 * k)}" ry="${fx(q * k)}" style="fill:none;stroke:#2c1a13;stroke-width:${fx(q * w)}"/>`;
+  return [fire, char];
+}
+// Flames in a 60 x 60 box, standing on its bottom edge: each with several tongues.
+const FIRES = [
+  'M31 1C32 12 41 18 40.500 29C44 25 44.500 19 43 13C50 20 55 31 54 41C53 53 43 60 30 60C17 60 7 53 6 41C5.500 32 10 26 13 19C13.500 25 15 29 19 31C18 20 29 13 31 1Z',
+  'M22 3C21 14 31 20 32 32C36 28 37 22 35 15C44 21 50 30 51 40C52 52 43 60 30 60C17 60 9 52 9 41C9 34 11 30 9 24C13 26 15 29 17 32C14 21 18 12 22 3Z',
+  'M36 0C33 11 24 17 23 29C20 26 19 21 20 16C12 23 7 32 7 42C7 53 17 60 30 60C43 60 53 53 53 41C53 32 48 27 46 20C45 25 43 28 40 30C42 19 39 10 36 0Z',
+];
+const FIRE_COLOURS = ['#e8481a', '#ff7f27', '#ffbe4d', '#fff0b8'];
+/** A flame: four of the same shape, one inside another, from the outside in. i: which of FIRES. */
+export const fireOf = (i, colours = FIRE_COLOURS) =>
+  [
+    [1, 1, 0.72],
+    [0.74, 0.76, 0.85],
+    [0.5, 0.54, 0.95],
+    [0.27, 0.3, 1],
+  ]
+    .map(
+      ([x, y, o], k) =>
+        `<path d="${FIRES[i % 3]}" transform="translate(${fx(30 - 30 * x)} ${fx(60 - 60 * y)}) scale(${x} ${y})" style="fill:${colours[k]};fill-opacity:${o}"/>`
+    )
+    .join('');
+/** A flame, which of FIRES it is, `w` wide and `tall` high, standing at (x, y): it grows and sinks back as it flickers. */
+const lick = (i, x, y, w, tall, cls, vars) =>
+  el(
+    cls,
+    {
+      left: `${fx(x - w / 2)}px`,
+      top: `${fx(y - tall)}px`,
+      width: `${fx(w)}px`,
+      height: `${fx(tall)}px`,
+      ...vars,
+    },
+    `<div class="bw-flame" style="--d:${vars['--f']}"><svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireOf(i)}</svg></div>`
+  );
+
+/**
+ * Ember: the heart of a fireplace, close up: a bed of coals brightening and
+ * dimming as if it breathed, two logs burnt black with fire in their cracks,
+ * small flames that come and go, sparks and ash drifting up, and the light of
+ * it all on the bricks behind.
+ */
 function ember(r) {
   const { W, H, M, wide } = view();
-  const top = H - Math.min(H * (wide ? 0.3 : 0.25), M * 0.62); // where the pile begins
+  /** Where the bed of coals begins at x: it's higher at the sides of the screen. */
+  const edge = (x) =>
+    H *
+    (wide
+      ? 0.78 - 0.13 * Math.abs(x / W - 0.46) ** 1.3 * 2
+      : 0.655 - 0.1 * (Math.abs(x / W - 0.5) * 2) ** 1.6);
+  const top = Math.min(edge(0), edge(W));
+  const deep = Math.max(edge(W * 0.46), edge(W * 0.5)); // (and how low that is in the middle)
   const pct = fx((top / H) * 100);
+  // the bricks at the back, in four shades of soot, and the light on their lower edges
+  const bh = M * 0.062;
+  const bw = bh * 2.3;
+  const shades = ['', '', '', ''];
+  let lit = '';
+  for (let j = 0, y = -bh * 0.4; y < deep + M * 0.03; j++, y += bh)
+    for (let x = j % 2 ? -bw / 2 : 0; x < W; x += bw) {
+      const g = bh * 0.07;
+      shades[Math.floor(r() * 4)] +=
+        `M${fx(x + g)} ${fx(y + g)}h${fx(bw - g * 2)}v${fx(bh - g * 2)}h${fx(g * 2 - bw)}Z`;
+      if (r() < 0.8)
+        lit += `M${fx(x + bw * between(r, 0.08, 0.3))} ${fx(y + bh - g * 1.6)}H${fx(x + bw * between(r, 0.7, 0.92))}`;
+    }
   let h = el('bg-glow', {
-    background: `linear-gradient(#140e0c, #1c1310 ${fx(pct * 0.5)}%, #321a12 ${fx(pct * 0.86)}%, #6b2a14 ${fx(pct + 2)}%, #b8411a ${fx(pct + 9)}%, #8f2f12)`,
+    background: `linear-gradient(#0d0907, #150d0a ${fx(pct * 0.5)}%, #3a1a10 ${fx(pct * 0.9)}%, #7a2d14 ${fx(pct + 4)}%, #a83f17 ${fx(pct + 14)}%, #7a2a10)`,
+  });
+  h += screen(
+    shades
+      .map((d, i) => `<path d="${d}" style="fill:${['#2b1a14', '#33201a', '#241510', '#3a241b'][i]}"/>`)
+      .join('') + `<path d="${lit}" style="stroke:#b8542a;stroke-opacity:.5;stroke-width:${fx(bh * 0.05)}"/>`
+  );
+  h += el('bg-glow', {
+    background: `linear-gradient(rgba(10, 7, 6, 0.95), rgba(14, 9, 7, 0.86) ${fx(pct * 0.45)}%, rgba(26, 12, 8, 0.45) ${fx(pct * 0.86)}%, rgba(120, 44, 18, 0.12) ${fx(pct + 2)}%, transparent ${fx(pct + 8)}%)`,
   });
   // the heat over them
   h += el('bv-heat', {
-    left: '-10%',
-    right: '-10%',
-    top: `${fx(top - M * 0.42)}px`,
-    height: `${fx(M * 0.84)}px`,
+    left: '-15%',
+    right: '-15%',
+    top: `${fx(top - M * 0.4)}px`,
+    height: `${fx(M * 0.95)}px`,
   });
   // white-hot places under the coals, each brightening in its own time
   for (const [x, y, s, secs, delay] of [
-    [0.14, 0.45, 0.5, 5.5, 0],
-    [0.42, 0.65, 0.56, 7, 3],
-    [0.68, 0.4, 0.5, 6, 1.5],
-    [0.92, 0.6, 0.54, 6.6, 4.4],
+    [0.1, 0.4, 0.5, 5.5, 0],
+    [0.42, 0.62, 0.56, 7, 3],
+    [0.68, 0.45, 0.5, 6, 1.5],
+    [0.94, 0.5, 0.54, 6.6, 4.4],
   ]) {
     const w = Math.max(M, W * 0.5) * s;
     h += el('bv-hot', {
@@ -1360,109 +1806,159 @@ function ember(r) {
       '--delay': `${-delay}s`,
     });
   }
-  // the coals: rows of rough lumps, bigger toward the front, with gaps the heat shows through
-  let coals = '';
-  const cracks = ['', ''];
-  const hot = ['', ''];
-  const rows = 5;
+  // the coals: rows of lumps, bigger toward the front, with gaps the heat shows through
+  const behind = ['', '', '']; // the rows behind the logs: cold, and the hot ones in two groups
+  const before = ['', '', '']; // and in front of them
+  const all = []; // every lump's outline, for the win
+  const rows = wide ? 5 : 8;
   for (let j = 0; j < rows; j++) {
     const t = j / (rows - 1);
-    const size = M * (0.058 + t * 0.05);
-    const y = top + (H - top) * (0.1 + t * 0.92);
-    const body = mix('#33201a', '#130d0b', t);
-    for (let x = -size * between(r, 0, 1); x < W + size; x += size * between(r, 1.72, 2.12)) {
-      const cx = x;
-      const cy = y + size * between(r, -0.3, 0.3);
-      // a rough lump: points round a squashed circle
-      const n = 8;
-      const a0 = r() * 360;
-      const pts = [];
-      for (let i = 0; i < n; i++)
-        pts.push(go(cx, cy, a0 + (i * 360) / n + between(r, -13, 13), size * between(r, 0.84, 1.1)));
-      const d = `M${pts.map((p) => `${fx(p[0])} ${fx(cy + (p[1] - cy) * 0.8)}`).join('L')}Z`;
-      const round = `stroke-linejoin:round;stroke-width:${fx(size * 0.22)}`;
-      // its lit underside shows as a rim, then the dark coal, then ash on its top
-      coals +=
-        `<path d="${d}" transform="translate(0 ${fx(size * 0.07)})" style="fill:#ff8a3c;stroke:#ff8a3c;${round}"/>` +
-        `<path d="${d}" style="fill:${body};stroke:${body};${round}"/>`;
-      const [ux, uy] = go(cx, cy, between(r, -30, 30), size * 0.36);
-      coals += `<path d="M${fx(ux - size * 0.5)} ${fx(uy)}Q${fx(ux - size * 0.2)} ${fx(uy - size * 0.42)} ${fx(ux + size * 0.28)} ${fx(uy - size * 0.3)}Q${fx(ux + size * 0.62)} ${fx(uy - size * 0.1)} ${fx(ux + size * 0.4)} ${fx(uy + size * 0.12)}Q${fx(ux)} ${fx(uy - size * 0.06)} ${fx(ux - size * 0.5)} ${fx(uy)}Z" style="fill:${mix('#6a544b', '#3f302a', t)};fill-opacity:.55"/>`;
-      // cracks with fire in them on most, and now and then a coal that glows from inside
-      const g = r() < 0.5 ? 0 : 1;
-      const glowing = r() < 0.2;
-      if (glowing) hot[g] += `<path d="${d}" style="fill:url(#bv-coal)"/>`;
-      if (glowing || r() < 0.62) {
-        // a crack: a crooked line most of the way across, thinning to nothing at both ends
-        const a = between(r, -80, 80);
-        const steps = 5;
-        const up = [];
-        const down = [];
-        for (let k = 0; k <= steps; k++) {
-          const along = (k / steps) * 2 - 1;
-          const [px, py] = go(cx, cy, a, along * size * 0.86);
-          const [qx, qy] = go(px, py, a + 90, size * between(r, -0.16, 0.16));
-          const w = size * 0.055 * (1 - along * along) + 0.2;
-          up.push(go(qx, qy, a + 90, w));
-          down.unshift(go(qx, qy, a - 90, w));
-        }
-        cracks[g] +=
-          `M${[...up, ...down].map((q) => `${fx(q[0])} ${fx(cy + (q[1] - cy) * 0.8)}`).join('L')}Z`;
-      }
+    const size = M * (0.055 + t * 0.068);
+    const body = mix('#38241d', '#17100d', t);
+    const lot = t < 0.3 ? behind : before;
+    for (let x = -size * between(r, 0, 1); x < W + size; x += size * between(r, 1.5, 1.86)) {
+      const y0 = edge(x);
+      const y = y0 + (H - y0) * (0.05 + t * 0.97) + size * between(r, -0.28, 0.28);
+      const lump = coal(r, x, y, size, body);
+      // (its lit underside shows as a rim)
+      lot[0] += `<path d="${lump.outline}" transform="translate(0 ${fx(size * 0.09)})" style="fill:#ff9340"/>${lump.cold}`;
+      // some glow through and through, and more have fire in their cracks
+      const kind = r();
+      const g = r() < 0.5 ? 1 : 2;
+      if (kind < 0.25) lot[g] += lump.hot;
+      else if (kind < 0.72)
+        lot[g] +=
+          `<path d="${lump.crack}" style="fill:#ffb35c;stroke:#ff6a2a;stroke-opacity:.5;stroke-width:${fx(size * 0.07)};stroke-linejoin:round"/>`;
+      all.push(lump.outline);
     }
   }
-  const defs = `<defs><radialGradient id="bv-coal" cx=".5" cy=".55"><stop offset="0" stop-color="#ff9d4a"/><stop offset=".38" stop-color="#e65a22"/><stop offset=".78" stop-color="#8a2e14" stop-opacity=".8"/><stop offset="1" stop-color="#5a1e10" stop-opacity="0"/></radialGradient></defs>`;
-  const upTo = top - M * 0.08; // (nothing of the coals is higher than this)
-  h += strip(coals, upTo);
-  for (const g of [0, 1])
-    h += el(
-      'bv-breathe',
-      { inset: '0', '--d': g ? '6.5s' : '5s', '--delay': `${g * -3}s` },
-      strip(
-        `${g ? '' : defs}${hot[g]}<path d="${cracks[g]}" style="fill:#ffb35c;stroke:#ff6a2a;stroke-opacity:.45;stroke-width:${fx(M * 0.006)};stroke-linejoin:round"/>`,
-        upTo
-      )
-    );
-  layout.ember = top;
-  // sparks
-  for (let i = 0; i < 20; i++) {
-    const s = between(r, 0.5, 1.2);
-    h += el('bg-shape bg-rise', {
-      left: `${fx(r() * 100)}%`,
-      top: `${fx(top + (H - top) * between(r, 0.1, 0.7))}px`,
-      width: `${fx(s)}vmin`,
-      height: `${fx(s)}vmin`,
-      'border-radius': i % 3 ? '50%' : '15%',
-      background: pick(r, ['#ff8a3c', '#ff7a45', '#ffd166', '#ffb45c']),
-      '--sway': `${fx(between(r, -8, 8))}vmin`,
-      '--rs': fx(r()),
-      '--d': `${fx(between(r, 9, 19))}s`,
-      '--delay': `${fx(-r() * 19)}s`,
+  const from = top - M * 0.1; // (nothing of the coals is higher than this)
+  /** One of the two groups of hot lumps, breathing. */
+  const breathing = (g, inner) =>
+    el('bv-breathe', { inset: '0', '--d': g ? '6.5s' : '5s', '--delay': `${g * -3}s` }, strip(inner, from));
+  h += strip(behind[0], from) + breathing(0, behind[1] + behind[2]);
+  // the logs, one each side: [x and y of the end that's off the screen or behind, turn, length, thickness, which end is cut]
+  const logs = wide
+    ? [
+        [W * 0.04, edge(W * 0.04) + M * 0.005, 9, M * 0.62, M * 0.052, 1],
+        [W * 0.6, edge(W * 0.6) - M * 0.02, -5, M * 0.6, M * 0.055, -1],
+      ]
+    : [
+        [-M * 0.08, edge(0) + M * 0.03, 13, M * 0.56, M * 0.052, 1],
+        [M * 0.56, edge(M * 0.56) - M * 0.005, -11, M * 0.54, M * 0.055, -1],
+      ];
+  let fire = '';
+  let char = `<defs>${lin('bv-log', [
+    [0, '#c8441a'],
+    [0.45, '#ff8a34'],
+    [1, '#ffd27a'],
+  ])}</defs>`;
+  for (const [x, y, a, L, q, end] of logs) {
+    const at = `transform="translate(${fx(x)} ${fx(y)}) rotate(${a})"`;
+    const [f, c] = burntLog(r, L, q, end);
+    fire += `<g ${at}>${f}</g>`;
+    char += `<g ${at}>${c}</g>`;
+  }
+  h += strip(fire, from - M * 0.06) + strip(char + before[0], from - M * 0.06);
+  h += `<div class="bg-full bv-embers"></div>`; // (where the win makes them all glow)
+  h += breathing(0, before[1]) + breathing(1, before[2]);
+  // (for the win: where the coals begin at 41 places across. Numbers only: the Gallery keeps them on the page)
+  layout.ember = { top, all, line: Array.from({ length: 41 }, (_, i) => Math.round(edge((W * i) / 40))) };
+  // small flames that come and go along the logs and among the coals
+  for (let i = 0; i < 9; i++) {
+    const x = W * ((i * 0.618 + 0.09) % 1);
+    const tall = M * between(r, 0.1, 0.22);
+    h += lick(i, x, edge(x) + M * between(r, 0, 0.07), tall * between(r, 0.6, 0.95), tall, 'bv-lick', {
+      '--f': `${fx(between(r, 0.9, 1.5))}s`,
+      '--d': `${fx(between(r, 5, 9))}s`,
+      '--delay': `${fx(-r() * 9)}s`,
     });
+  }
+  // sparks, and flakes of ash: 24, drifting up two at a time (each thing that moves by itself is work)
+  for (let i = 0; i < 12; i++) {
+    const x = r();
+    const far = M * between(r, 0.05, 0.2); // (how far apart the two are)
+    let two = '';
+    for (let k = 0; k < 2; k++) {
+      const ash = i % 2 && k;
+      const s = M * (ash ? between(r, 0.007, 0.014) : between(r, 0.007, 0.017));
+      two += el('bv-spark', {
+        left: `${fx(k ? far * 0.6 : 0)}px`,
+        top: `${fx(k ? -far : 0)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(ash ? s * 0.5 : s)}px`,
+        'border-radius': ash ? '40% 60%' : '50%',
+        background: ash
+          ? '#8d7f77'
+          : dot('#fff0c0', pick(r, ['255, 138, 60', '255, 122, 69', '255, 180, 92']), 0.9),
+      });
+    }
+    h += el(
+      'bg-shape bg-rise',
+      {
+        left: `${fx(x * 100)}%`,
+        top: `${fx(edge(x * W) + M * between(r, 0, 0.3))}px`,
+        '--sway': `${fx(between(r, -10, 10))}vmin`,
+        '--rs': fx(r()),
+        '--d': `${fx(between(r, 9, 19))}s`,
+        '--delay': `${fx(-r() * 19)}s`,
+      },
+      two
+    );
   }
   return h;
 }
 
-/** Win: someone blows on the coals: they flare white-hot and throw up showers of sparks. */
+/** Win: someone blows on the coals: they flare white-hot, flames leap up, and showers of sparks go with them. */
 function emberWin(r, W, H) {
   const M = Math.min(W, H);
-  const top = layout.ember;
-  let h = el('bv-blow', { left: '-5%', right: '-5%', top: `${fx(top - M * 0.55)}px`, bottom: '-5%' });
-  for (let i = 0; i < 12; i++) {
+  const { top, all, line } = layout.ember;
+  const glow = el(
+    'bv-blow',
+    { inset: '0' },
+    strip(
+      // (every lump lit from underneath, far more than before)
+      `<defs>${lin('bv-flush', [
+        [0, '#ff2f08', 0.42],
+        [0.5, '#ff4a0c', 0.8],
+        [1, '#ff9a28', 1],
+      ])}</defs>${all.map((d) => `<path d="${d}" style="fill:url(#bv-flush)"/>`).join('')}`,
+      top - M * 0.1
+    )
+  );
+  let h = '';
+  for (let i = 0; i < 9; i++) {
+    const x = W * (0.02 + (((i * 5) % 9) / 8) * 0.96);
+    const tall = M * between(r, 0.4, 0.8);
+    h += lick(
+      i,
+      x,
+      line[Math.round((x / W) * 40)] + M * between(r, 0.06, 0.16),
+      tall * between(r, 0.55, 0.75),
+      tall,
+      'bv-surge',
+      {
+        '--f': `${fx(between(r, 0.6, 0.9))}s`,
+        '--t': `${fx(0.1 + i * 0.09)}s`,
+      }
+    );
+  }
+  for (let i = 0; i < 8; i++) {
     const bits = [];
-    for (let k = 0; k < 12; k++)
+    for (let k = 0; k < 18; k++)
       bits.push([
-        M * between(r, -0.13, 0.13),
-        M * between(r, -0.24, 0.24),
+        M * between(r, -0.16, 0.16),
+        M * between(r, -0.26, 0.26),
         M * between(r, 0.009, 0.024),
         dot('#fff1c0', r() < 0.5 ? '255, 138, 60' : '255, 190, 90', 0.9),
       ]);
-    h += cluster('bv-gush', W * (0.04 + (i / 11) * 0.92), top + (H - top) * between(r, 0.2, 0.7), bits, {
+    h += cluster('bv-gush', W * (0.04 + (i / 7) * 0.92), top + (H - top) * between(r, 0.2, 0.7), bits, {
       '--up': `${fx(-H * between(r, 0.45, 0.95))}px`,
       '--d': `${fx(between(r, 1.7, 2.6))}s`,
-      '--t': `${fx(0.1 + ((i * 5) % 12) * 0.12)}s`,
+      '--t': `${fx(0.1 + ((i * 5) % 8) * 0.17)}s`,
     });
   }
-  return h;
+  return [glow, h];
 }
 
 // ======================================================================
@@ -1537,8 +2033,8 @@ function jelly(r, [light, full], id) {
 
 /**
  * A whale swimming to the right, about 116 long, its middle at (0, 0).
- * lights: null for one far off (a plain shape in `colour`), or the names (in
- * GLOW) of the colours of the spots of light along its side.
+ * lights: null for one far off (hardly lighter than the water), or the names
+ * (in GLOW) of the colours of the spots of light along its side.
  */
 function whale(colour, lights = null) {
   const body =
@@ -1549,7 +2045,15 @@ function whale(colour, lights = null) {
     `<path d="M-17-12.6C-20-16-24-17.4-28-17C-26.4-14-26-11.5-26.6-9.6Z" style="fill:${colour}"/>` +
     `<path d="${body}" style="fill:${colour}"/>`;
   if (!lights) {
-    return `${h}<path d="M20 12C17 20 10 27 1 30C1 23 6 15 11 11Z" style="fill:${colour}"/>`;
+    // (its belly, grooves, mouth, eye and near flipper can just be made out)
+    const pale = mix(colour, '#2f7d92', 0.3);
+    return (
+      h +
+      `<path d="M51.8 3C49 9.4 41 14.6 26 15.5C2 17-22 11-34 5.5C-12 9.5 14 9.6 28 6.6C38 4.6 46 3 51.8 3Z" style="fill:${pale}"/>` +
+      `<path d="M44 5.6C36 10 24 12 10 12.4M48 5.6C41 11 32 13.8 20 14.4M37 5.6C28 8.8 16 10.2 2 10.2M51.8 2.6C44 3.2 38 5 30 5.4" style="fill:none;stroke:${colour};stroke-width:.7;stroke-linecap:round"/>` +
+      `<circle cx="27" cy="2.4" r="1" style="fill:#06202c"/><path d="M-38-1C-16-13 24-15 46-6" style="fill:none;stroke:${pale};stroke-opacity:.7;stroke-width:.8;stroke-linecap:round"/>` +
+      `<path d="M20 11C17 20 10 27 1 30C1 23 6 14 11 10Z" style="fill:${mix(colour, '#2f7d92', 0.14)}"/>`
+    );
   }
   // its paler belly with grooves, its mouth and eye, and the near flipper
   h +=
@@ -1617,6 +2121,86 @@ const SUBMARINE =
   // its lamp
   '<path d="M-9 8.4L-13.6 7.4L-14.6 11L-9.6 12Z" style="fill:#7a5a2a"/><circle cx="-14" cy="9.4" r="1.9" style="fill:#fffbe0"/>';
 
+// A dumbo octopus, about 50 wide, its middle at (0, 0): the fins it flaps like
+// ears, and the rest of it.
+const DUMBO_EARS =
+  '<path d="M-9-7C-13-16-21-19-24.500-14.500C-26-9-18-3-9.500-3ZM9-7C13-16 21-19 24.500-14.500C26-9 18-3 9.500-3Z" style="fill:#d9658a"/><path d="M-10-6.500C-14-12-19-14.500-22-12.500M10-6.500C14-12 19-14.500 22-12.500" style="fill:none;stroke:#ffb3c2;stroke-width:.8;stroke-linecap:round"/>';
+const DUMBO =
+  '<defs><radialGradient id="bv-dumbo" cx=".42" cy=".22" r=".85"><stop offset="0" stop-color="#ffc4cd"/><stop offset=".5" stop-color="#f58ba2"/><stop offset="1" stop-color="#b8476f"/></radialGradient></defs>' +
+  '<path d="M-11 2C-17 9-20.500 17-20 23Q-16.500 19-14 24Q-10.500 19-7 25.500Q-3.500 20 0 25.500Q3.500 20 7 25.500Q10.500 19 14 24Q16.500 19 20 23C20.500 17 17 9 11 2Z" style="fill:#b8476f"/>' +
+  '<path d="M-8 6C-12 12-13.500 18-14 24M-3.500 8C-5.500 14-7 20-7 25.500M0 8V25.500M3.500 8C5.500 14 7 20 7 25.500M8 6C12 12 13.500 18 14 24" style="fill:none;stroke:#f58ba2;stroke-width:1.300;stroke-linecap:round"/>' +
+  '<path d="M-12 2C-14-12-8-20 0-20S14-12 12 2C12 8.500 7.500 12 0 12S-12 8.500-12 2Z" style="fill:url(#bv-dumbo)"/><path d="M-6.500-13.500C-4.500-16.500-1.500-17.800 1-17.800" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.600;stroke-linecap:round"/>' +
+  '<circle cx="-5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="-6.500" cy="-.5" r="1" style="fill:#fff"/><circle cx="4.700" cy="-.5" r="1" style="fill:#fff"/>' +
+  '<path d="M-1.600 4.600Q0 6 1.600 4.600" style="fill:none;stroke:#3a1026;stroke-width:.9;stroke-linecap:round"/><circle cx="-9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/><circle cx="9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/>';
+/** A dumbo octopus at (x, y), `s` across, hovering, flapping its ears. */
+const dumbo = (x, y, s, dx, dy) =>
+  el(
+    'bv-hover bv-idle',
+    {
+      left: `${fx(x - s / 2)}px`,
+      top: `${fx(y - s / 2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(dx)}px`,
+      '--dy': `${fx(dy)}px`,
+    },
+    `<div class="bv-aura"></div><div class="bv-flap"><svg viewBox="-27 -24 54 54">${DUMBO_EARS}</svg></div>` +
+      `<div class="bv-pulse" style="--d:2.6s"><svg viewBox="-27 -24 54 54">${DUMBO}</svg></div>`
+  );
+// A ship that went down long ago, its middle at (0, 0), about 150 long.
+const WRECK =
+  '<path d="M-70-12C-66 6-58 14-40 16H40C52 14 60 4 64-16L44-14L40-22L30-14L18-15L12-9L2-15L-14-14L-20-20L-28-13L-46-14L-52-24L-58-13Z" style="fill:#0b2e3e"/><path d="M-66-4C-40 2 30 3 60-6M-62 4C-40 9 28 10 54 2" style="fill:none;stroke:#134456;stroke-width:1.500"/>' +
+  '<path d="M-30-14L-34-62M-30-14L-29-62M-52-48L-10-55M14-14L22-50M14-14L16-48M-2-36L38-40" style="fill:none;stroke:#0b2e3e;stroke-width:3;stroke-linecap:round"/><path d="M-50-47C-42-38-24-38-12-53" style="fill:none;stroke:#134456;stroke-width:1.200"/>' +
+  '<path d="M-31-60L-66-13M-31-60L12-14M20-49L60-15" style="stroke:#0b2e3e;stroke-width:.9"/><circle cx="-40" cy="4" r="3.400" style="fill:#051926"/><circle cx="-22" cy="5.500" r="3.400" style="fill:#051926"/><circle cx="-4" cy="6" r="3.400" style="fill:#051926"/>' +
+  '<circle cx="14" cy="6" r="3.400" style="fill:#051926"/><circle cx="32" cy="5" r="3.400" style="fill:#051926"/><path d="M36 16C34 8 42 4 48 8C52 10 50 14 46 15Z" style="fill:#051926"/><path d="M64-16L84-28L66-10Z" style="fill:#0b2e3e"/>';
+
+/** A knobbly chimney of rock over a vent, s0 tall, standing on (0, 0): narrower at the top, its mouth glowing. */
+function chimney(r, s0) {
+  const w = s0 * 0.2;
+  /** One side of its outline (s: -1 left, 1 right), as points in the order they're drawn. */
+  const side = (s) => {
+    const d = [];
+    for (let k = 0; k <= 5; k++) {
+      const t = k / 5;
+      d.push([s * w * (1.5 - t * 1.05 + between(r, -0.13, 0.13)), -s0 * t]);
+    }
+    return s < 0 ? d : d.reverse();
+  };
+  const outline = [...side(-1), ...side(1)].map((p) => p.map(fx).join(' ')).join('L');
+  return (
+    `<ellipse cy="${fx(-s0)}" rx="${fx(w * 2.6)}" ry="${fx(w * 2)}" style="fill:url(#bv-vent)"/>` +
+    `<path d="M${outline}Z" style="fill:#12384a;stroke:#12384a;stroke-width:${fx(w * 0.3)};stroke-linejoin:round"/>` +
+    `<path d="M${fx(w * 0.5)} ${fx(-s0 * 0.92)}L${fx(w * 0.62)} ${fx(-s0 * 0.5)}L${fx(w * 1.05)} ${fx(-s0 * 0.1)}" style="fill:none;stroke:#24586b;stroke-width:${fx(w * 0.22)};stroke-linecap:round;stroke-linejoin:round"/>` +
+    `<path d="M${fx(-w * 0.2)} ${fx(-s0 * 0.8)}L${fx(-w * 0.42)} ${fx(-s0 * 0.55)}L${fx(-w * 0.1)} ${fx(-s0 * 0.36)}" style="fill:none;stroke:#ff9a64;stroke-opacity:.9;stroke-width:${fx(w * 0.13)};stroke-linecap:round;stroke-linejoin:round"/>` +
+    // rings of crust round it, and a small spire at its foot
+    `<path d="M${fx(-w * 0.82)} ${fx(-s0 * 0.62)}Q0 ${fx(-s0 * 0.55)} ${fx(w * 0.86)} ${fx(-s0 * 0.64)}M${fx(-w * 1.12)} ${fx(-s0 * 0.32)}Q0 ${fx(-s0 * 0.23)} ${fx(w * 1.16)} ${fx(-s0 * 0.33)}" style="fill:none;stroke:#0b2836;stroke-width:${fx(w * 0.16)};stroke-linecap:round"/>` +
+    `<path d="M${fx(w * 0.9)} 0L${fx(w * 1.35)} ${fx(-s0 * 0.5)}L${fx(w * 1.72)} ${fx(-s0 * 0.51)}L${fx(w * 2.5)} 0Z" style="fill:#103546;stroke:#103546;stroke-width:${fx(w * 0.2)};stroke-linejoin:round"/><ellipse cx="${fx(w * 1.53)}" cy="${fx(-s0 * 0.51)}" rx="${fx(w * 0.24)}" ry="${fx(w * 0.09)}" style="fill:#e07a4a"/>` +
+    `<ellipse cy="${fx(-s0)}" rx="${fx(w * 0.5)}" ry="${fx(w * 0.17)}" style="fill:#ffc48a"/>`
+  );
+}
+/** A sea pen standing on (0, 0), s tall: a stalk with a feather of lights, in `full`. */
+function seaPen(s, full) {
+  let d = `<path d="M0 0V${fx(-s)}" style="fill:none;stroke:${full};stroke-opacity:.5;stroke-width:${fx(s * 0.06)};stroke-linecap:round"/>`;
+  for (let j = 1; j <= 5; j++) {
+    const yy = -s * (0.25 + j * 0.15);
+    const w = s * (0.34 - j * 0.045);
+    d += `<path d="M0 ${fx(yy + s * 0.08)}L${fx(-w)} ${fx(yy)}M0 ${fx(yy + s * 0.08)}L${fx(w)} ${fx(yy)}" style="stroke:${full};stroke-opacity:.45;stroke-width:${fx(s * 0.04)};stroke-linecap:round"/><circle cx="${fx(-w)}" cy="${fx(yy)}" r="${fx(s * 0.055)}" style="fill:${full}"/><circle cx="${fx(w)}" cy="${fx(yy)}" r="${fx(s * 0.055)}" style="fill:${full}"/>`;
+  }
+  return d;
+}
+/** Tube worms: n white tubes with soft red plumes, fanned out from (0, 0), s tall. */
+function tubeWorms(r, n, s) {
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = -26 + (52 * i) / (n - 1) + between(r, -4, 4);
+    const [tx, ty] = go(0, 0, a, s * between(r, 0.62, 1));
+    const w = s * 0.075;
+    d +=
+      `<path d="M${fx(tx * 0.16)} 0Q${fx(tx * 0.3)} ${fx(ty * 0.6)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${mix('#cfe3e2', '#5d8790', r() * 0.7)};stroke-width:${fx(w)};stroke-linecap:round"/>` +
+      `<path d="M0 0C${fx(-w * 1.4)} ${fx(-w * 1.3)} ${fx(-w * 0.9)} ${fx(-w * 3.6)} 0 ${fx(-w * 4)}C${fx(w * 0.9)} ${fx(-w * 3.6)} ${fx(w * 1.4)} ${fx(-w * 1.3)} 0 0Z" transform="translate(${fx(tx)} ${fx(ty)}) rotate(${fx(a)})" style="fill:${pick(r, ['#ff6f91', '#ff8fc7', '#e8557d'])}"/>`;
+  }
+  return d;
+}
 /** A lanternfish facing right, 14 long, with its row of lights. */
 const lanternfish = (x, y, s, c) =>
   put(
@@ -1629,8 +2213,9 @@ const lanternfish = (x, y, s, c) =>
 /**
  * Deep Sea: far below the light, where the animals make their own. Jellyfish
  * rise through the dark, an anglerfish waits over the sea bed with its lure
- * lit, smoke climbs from vents among tube worms, a small submarine searches
- * with its lamp, and a whale goes by far off.
+ * lit, a dumbo octopus flaps its ears, smoke climbs from vents among tube
+ * worms, a small submarine searches with its lamp, a wreck lies on a ridge,
+ * and a whale goes by far off.
  */
 function deepSea(r) {
   const { W, H, M, wide } = view();
@@ -1697,29 +2282,31 @@ function deepSea(r) {
     const s = M * between(r, 0.007, 0.015);
     bed += `<circle cx="${fx(x)}" cy="${fx(heightAt(far, x) + M * between(r, 0.015, 0.14))}" r="${fx(s)}" style="fill:url(#bv-g-${pick(r, Object.keys(GLOW))});fill-opacity:.8"/>`;
   }
+  // the wreck, lying on the far ridge, a glimmer in two of its ports
+  const [shipX, shipW] = wide ? [W * 0.6, M * 0.4] : [W * 0.53, M * 0.46];
+  const shipY = heightAt(far, shipX);
+  bed = `<g transform="translate(${fx(shipX)} ${fx(shipY - shipW * 0.03)}) rotate(-7) scale(${fx(shipW / 150)})">${WRECK}<circle cx="-22" cy="5.5" r="7" style="fill:url(#bv-g-teal);fill-opacity:.8"/><circle cx="14" cy="6" r="6" style="fill:url(#bv-g-teal);fill-opacity:.6"/></g>${bed}`;
+  /** Stones along a ridge: n of them, up to s across, the light on their tops. */
+  const stones = (pts, n, s, dark, light) => {
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const x = W * ((i + r()) / n);
+      const w = M * s * between(r, 0.35, 1);
+      const y = heightAt(pts, x) + M * 0.012;
+      const top = `M${fx(x - w)} ${fx(y)}Q${fx(x - w * 0.9)} ${fx(y - w * 0.85)} ${fx(x - w * 0.1)} ${fx(y - w * 0.8)}T${fx(x + w)} ${fx(y)}`;
+      d += `<path d="${top}Z" style="fill:${dark}"/><path d="M${fx(x - w * 0.8)} ${fx(y - w * 0.42)}Q${fx(x - w * 0.5)} ${fx(y - w * 0.74)} ${fx(x)} ${fx(y - w * 0.76)}" style="fill:none;stroke:${light};stroke-width:${fx(M * 0.004)};stroke-linecap:round"/>`;
+    }
+    return d;
+  };
+  bed += stones(far, Math.round((W / M) * 5), 0.034, '#0f3b4d', '#22607a');
   let chimneys = '';
-  for (const v of vents) {
-    // a knobbly chimney, narrower at the top, its mouth glowing
-    const w = v.s * 0.2;
-    // one side of its outline (s: -1 left, 1 right), as points in the order they're drawn
-    const side = (s) => {
-      const d = [];
-      for (let k = 0; k <= 5; k++) {
-        const t = k / 5;
-        d.push([s * w * (1.5 - t * 1.05 + between(r, -0.13, 0.13)), -v.s * t]);
-      }
-      return s < 0 ? d : d.reverse();
-    };
-    const outline = [...side(-1), ...side(1)].map((p) => p.map(fx).join(' ')).join('L');
-    chimneys +=
-      `<g transform="translate(${fx(v.x)} ${fx(v.y)}) rotate(${v.lean})">` +
-      `<ellipse cy="${fx(-v.s)}" rx="${fx(w * 2.6)}" ry="${fx(w * 2)}" style="fill:url(#bv-vent)"/>` +
-      `<path d="M${outline}Z" style="fill:#12384a;stroke:#12384a;stroke-width:${fx(w * 0.3)};stroke-linejoin:round"/>` +
-      `<path d="M${fx(w * 0.5)} ${fx(-v.s * 0.92)}L${fx(w * 0.62)} ${fx(-v.s * 0.5)}L${fx(w * 1.05)} ${fx(-v.s * 0.1)}" style="fill:none;stroke:#24586b;stroke-width:${fx(w * 0.22)};stroke-linecap:round;stroke-linejoin:round"/>` +
-      `<path d="M${fx(-w * 0.2)} ${fx(-v.s * 0.8)}L${fx(-w * 0.42)} ${fx(-v.s * 0.55)}L${fx(-w * 0.1)} ${fx(-v.s * 0.36)}" style="fill:none;stroke:#ff9a64;stroke-opacity:.9;stroke-width:${fx(w * 0.13)};stroke-linecap:round;stroke-linejoin:round"/>` +
-      `<ellipse cy="${fx(-v.s)}" rx="${fx(w * 0.5)}" ry="${fx(w * 0.17)}" style="fill:#ffc48a"/></g>`;
-  }
-  const bedTop = Math.min(...far.map((p) => p[1]), ...vents.map((v) => v.y - v.s * 1.5));
+  for (const v of vents)
+    chimneys += `<g transform="translate(${fx(v.x)} ${fx(v.y)}) rotate(${v.lean})">${chimney(r, v.s)}</g>`;
+  const bedTop = Math.min(
+    ...far.map((p) => p[1]),
+    shipY - shipW * 0.52,
+    ...vents.map((v) => v.y - v.s * 1.5)
+  );
   h += strip(
     `<defs>${GLOW_FILLS}<radialGradient id="bv-vent"><stop offset="0" stop-color="#ff9a64" stop-opacity=".5"/><stop offset="1" stop-color="#ff8a5c" stop-opacity="0"/></radialGradient></defs>${bed}${chimneys}`,
     bedTop
@@ -1727,7 +2314,7 @@ function deepSea(r) {
   // smoke climbing from each vent: soft puffs, three to a vent
   for (const v of vents)
     for (let i = 0; i < 3; i++) {
-      const s = v.s * 0.55;
+      const s = v.s * 0.62;
       const top = [v.x + Math.sin((v.lean * Math.PI) / 180) * v.s, v.y - v.s];
       h += el('bv-smoke', {
         left: `${fx(top[0] - s / 2)}px`,
@@ -1834,36 +2421,24 @@ function deepSea(r) {
 
   // ---- the near ridge, rocks at the very front, with a few glowing things growing on them
   const front = ridge(wide ? 1.0 : 0.985, 0.02, 0.2);
-  let rocks = land(near, W, H, '#051a26') + land(front, W, H, '#020c13');
+  let rocks =
+    stones(near, Math.round((W / M) * 4), 0.055, '#0e3444', '#235a6d') +
+    land(near, W, H, '#051a26') +
+    stones(front, Math.round((W / M) * 4), 0.06, '#0a2734', '#184556') +
+    land(front, W, H, '#020c13');
   for (let i = 0; i < 9; i++) {
     const x = W * ((i + between(r, 0.2, 0.8)) / 9);
     const y = heightAt(front, x) + M * 0.006;
     const s = M * between(r, 0.035, 0.06);
     const [, full] = pick(r, kinds);
-    // a sea pen: a stalk with a feather of lights
-    let d = `<path d="M0 0V${fx(-s)}" style="fill:none;stroke:${full};stroke-opacity:.5;stroke-width:${fx(s * 0.06)};stroke-linecap:round"/>`;
-    for (let j = 1; j <= 5; j++) {
-      const yy = -s * (0.25 + j * 0.15);
-      const w = s * (0.34 - j * 0.045);
-      d += `<path d="M0 ${fx(yy + s * 0.08)}L${fx(-w)} ${fx(yy)}M0 ${fx(yy + s * 0.08)}L${fx(w)} ${fx(yy)}" style="stroke:${full};stroke-opacity:.45;stroke-width:${fx(s * 0.04)};stroke-linecap:round"/><circle cx="${fx(-w)}" cy="${fx(yy)}" r="${fx(s * 0.055)}" style="fill:${full}"/><circle cx="${fx(w)}" cy="${fx(yy)}" r="${fx(s * 0.055)}" style="fill:${full}"/>`;
-    }
-    rocks += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, -14, 14))})">${d}</g>`;
+    rocks += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, -14, 14))})">${seaPen(s, full)}</g>`;
   }
-  h += strip(rocks, Math.min(...near.map((p) => p[1])));
+  h += strip(rocks, Math.min(...near.map((p) => p[1])) - M * 0.05);
   // tube worms on the ridge
+  /** A clump of them at x. */
   const worms = (x, n, s) => {
-    // white tubes with soft red plumes, fanned out from one spot
-    let d = '';
-    for (let i = 0; i < n; i++) {
-      const a = -26 + (52 * i) / (n - 1) + between(r, -4, 4);
-      const [tx, ty] = go(0, 0, a, s * between(r, 0.62, 1));
-      const w = s * 0.075;
-      d +=
-        `<path d="M${fx(tx * 0.16)} 0Q${fx(tx * 0.3)} ${fx(ty * 0.6)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${mix('#cfe3e2', '#5d8790', r() * 0.7)};stroke-width:${fx(w)};stroke-linecap:round"/>` +
-        `<path d="M0 0C${fx(-w * 1.4)} ${fx(-w * 1.3)} ${fx(-w * 0.9)} ${fx(-w * 3.6)} 0 ${fx(-w * 4)}C${fx(w * 0.9)} ${fx(-w * 3.6)} ${fx(w * 1.4)} ${fx(-w * 1.3)} 0 0Z" transform="translate(${fx(tx)} ${fx(ty)}) rotate(${fx(a)})" style="fill:${pick(r, ['#ff6f91', '#ff8fc7', '#e8557d'])}"/>`;
-    }
     const y = heightAt(near, x) + M * 0.02;
-    return rocker(x, y, [s * 0.75, s * 1.4, s * 0.75, s * 0.1], d, {
+    return rocker(x, y, [s * 0.75, s * 1.4, s * 0.75, s * 0.1], tubeWorms(r, n, s), {
       turn: 2.5,
       secs: between(r, 4, 6),
       delay: r() * 5,
@@ -1882,6 +2457,11 @@ function deepSea(r) {
         [0.8, 9, 0.13],
       ])
     h += worms(W * x, n, M * s);
+
+  // ---- a dumbo octopus, hovering by
+  h += wide
+    ? dumbo(W * 0.555, H * 0.49, M * 0.17, M * 0.05, -M * 0.1)
+    : dumbo(W * 0.68, H * 0.53, M * 0.2, -M * 0.12, -M * 0.05);
 
   // ---- the anglerfish, over the rocks at the bottom
   const A = M * (wide ? 0.24 : 0.3);
@@ -1920,7 +2500,7 @@ function deepSea(r) {
   h += el(
     'bg-pan',
     { '--px': '-240px', '--py': '300px', '--d': '80s' },
-    `<svg class="bg-tile" style="top:-300px;left:0;width:calc(100% + 240px);height:calc(100% + 300px)"><defs><pattern id="bv-snow" width="240" height="300" patternUnits="userSpaceOnUse">${specks}</pattern></defs><rect width="100%" height="100%" fill="url(#bv-snow)"/></svg>`
+    `<svg style="top:-300px;left:0;width:calc(100% + 240px);height:calc(100% + 300px)"><defs><pattern id="bv-snow" width="240" height="300" patternUnits="userSpaceOnUse">${specks}</pattern></defs><rect width="100%" height="100%" fill="url(#bv-snow)"/></svg>`
   );
   for (let g = 0; g < 2; g++) {
     // (each a scatter of sparks, painted as one piece)
@@ -2021,7 +2601,7 @@ export const NATURE_WINS = {
   lilac: { speed: 4, draw: lilacWin },
   lagoon: { speed: 2, draw: lagoonWin, into: '.bv-water' },
   forest: { speed: 2, draw: forestWin },
-  ember: { speed: 3, draw: emberWin },
+  ember: { speed: 3, draw: emberWin, into: '.bv-embers' },
   'deep-sea': { speed: 3, draw: deepSeaWin },
 };
 

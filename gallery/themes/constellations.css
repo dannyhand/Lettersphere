@@ -1,0 +1,336 @@
+/*! Constellations, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for constellations.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.constellations {
+  position: relative;
+  /* the theme's colours */
+  --text: #eef1ff;
+}
+.constellations-scene,
+.constellations-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.constellations-scene {
+  background: #0a0e24;
+}
+.constellations > * {
+  position: absolute;
+}
+.constellations svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.constellations [class*='constellations-'] {
+  position: absolute;
+}
+
+.constellations [class*='constellations-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.constellations-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.constellations-float {
+  animation: constellations-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes constellations-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.constellations-twinkle {
+  animation: constellations-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes constellations-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.constellations-glow {
+  inset: 0;
+}
+
+.constellations-spin {
+  width: 100%;
+  height: 100%;
+  animation: constellations-gspin var(--sd) linear infinite;
+}
+@keyframes constellations-gspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* (a slice turning the other way) */
+.constellations-rev {
+  animation-direction: reverse;
+}
+
+/* A figure's lines and its stars' glows, in a box round its stars. They are
+   hidden until the figure's turn, when a script switches them on one after
+   another (the class "on"; runFigures in js/backgrounds-scenes.js): a piece
+   has an animation only for the second in which it is drawn, and the box
+   fades as one when the figure's time is up. (They were endless CSS
+   animations before, 140 of them all running at once, which made this the
+   slowest theme to swipe over.) */
+.constellations-figure > * {
+  position: absolute; /* (placed in the box, as the background's own pieces are in it) */
+}
+
+/* a line of a figure, from one star towards the next: drawn by being
+   stretched out from nothing along its own direction (--a) */
+.constellations-line {
+  height: max(1.5px, 0.42cqmin);
+  margin-top: calc(max(1.5px, 0.42cqmin) / -2);
+  border-radius: 1cqmin;
+  background: linear-gradient(90deg, #cdd8ff, #fff);
+  box-shadow: 0 0 1cqmin rgba(160, 182, 255, 0.85);
+  transform-origin: 0 50%;
+  transform: rotate(var(--a)) scaleX(0);
+  opacity: 0;
+}
+
+/* a star of a figure, alight while its lines are */
+.constellations-lit {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0 12%,
+    rgba(205, 216, 255, 0.6) 26%,
+    rgba(150, 175, 255, 0.2) 52%,
+    transparent 72%
+  );
+  opacity: 0;
+}
+
+/* what the figure is, in gold, once its lines are all there */
+.constellations-engraved {
+  inset: 0;
+  opacity: 0;
+}
+
+/* the comet: across the chart in the first part of its time, then a long wait */
+.constellations-comet {
+  transform-origin: 0 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: constellations-comet var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes constellations-comet {
+  0% {
+    transform: rotate(-28deg) translateX(0);
+    opacity: 0;
+  }
+  1.5% {
+    opacity: 1;
+  }
+  15% {
+    transform: rotate(-28deg) translateX(-150cqmax);
+    opacity: 1;
+  }
+  17%,
+  100% {
+    transform: rotate(-28deg) translateX(-150cqmax);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.constellations-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: constellations-win 4s ease-in-out both;
+}
+@keyframes constellations-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.constellations-win > * {
+  position: absolute;
+}
+
+/* Constellations: meteors streaking down to the right */
+.constellations-meteor {
+  width: 28cqmin;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 85%, transparent));
+  opacity: 0;
+  animation: constellations-meteor var(--d) ease-in var(--t) both;
+}
+@keyframes constellations-meteor {
+  0% {
+    opacity: 0;
+    transform: rotate(25deg) translateX(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(25deg) translateX(70cqmax);
+  }
+}
+
+/* the win: a figure's stars and lines blazing up once, and then what it is */
+.constellations-blazing {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: constellations-blazing 1.9s ease-out var(--t) both;
+}
+@keyframes constellations-blazing {
+  0% {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.constellations-blazing-gold {
+  animation-duration: 2.3s;
+}
+
+/* ---------- one thing by itself ---------- */
+/* a constellation lighting up, and fading */
+.constellations-wax {
+  position: absolute;
+  inset: 0;
+  animation: constellations-wax 7s ease-in-out -2.5s infinite;
+}
+@keyframes constellations-wax {
+  0%,
+  8% {
+    opacity: 0;
+  }
+  38%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* the moon, nodding */
+.constellations-asleep {
+  transform-origin: 50% 90%;
+  animation: constellations-asleep 4.5s ease-in-out infinite alternate;
+}
+@keyframes constellations-asleep {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* a comet's tails, and the stars it passes */
+.constellations-stream {
+  transform-origin: 5% 58%;
+  transform: rotate(-16deg);
+  animation: constellations-stream 1.4s ease-in-out infinite alternate;
+}
+@keyframes constellations-stream {
+  from {
+    transform: rotate(-16deg) scale(0.94, 0.9);
+  }
+  to {
+    transform: rotate(-15deg) scale(1, 1.1);
+  }
+}
+.constellations-pass {
+  opacity: 0;
+  animation: constellations-pass var(--d) linear var(--delay) infinite;
+}
+@keyframes constellations-pass {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(var(--far), var(--up));
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .constellations * {
+    animation: none !important;
+  }
+  .constellations .constellations-twinkle {
+    opacity: 0.45;
+  }
+  .constellations .constellations-engraved {
+    opacity: 0.4;
+  }
+  .constellations .constellations-line {
+    transform: rotate(var(--a));
+    opacity: 0.55;
+  }
+  .constellations .constellations-lit {
+    opacity: 0.6;
+  }
+}
+.reduce-motion .constellations * {
+  animation: none !important;
+}
+.reduce-motion .constellations .constellations-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .constellations .constellations-engraved {
+  opacity: 0.4;
+}
+.reduce-motion .constellations .constellations-line {
+  transform: rotate(var(--a));
+  opacity: 0.55;
+}
+.reduce-motion .constellations .constellations-lit {
+  opacity: 0.6;
+}

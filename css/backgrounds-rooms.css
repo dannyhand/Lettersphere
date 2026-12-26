@@ -773,29 +773,6 @@
   background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
 }
 
-/* while a win plays, the Level Complete card is see-through: its words get a dark
-   glow, or they'd be lost over the froth and the painted sea */
-:root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
-  #win-overlay.see-through
-  .win-card {
-  --dark: color-mix(in srgb, var(--bg) 45%, #000);
-  text-shadow:
-    0 1px 2px var(--dark),
-    0 0 7px var(--dark),
-    0 0 12px var(--dark);
-}
-:root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
-  #win-overlay.see-through
-  .win-card
-  :is(button, .win-stats) {
-  text-shadow: none;
-}
-:root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
-  #win-overlay.see-through
-  :is(.win-level, .win-star-count, .win-note) {
-  color: color-mix(in srgb, var(--muted) 25%, var(--text));
-}
-
 /* With motion reduced nothing runs: the things that only show while moving
    are given a place to rest (--rest: how far along its way each one stands). */
 :root.reduce-motion #bg .br-dust {

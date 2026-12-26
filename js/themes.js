@@ -617,7 +617,7 @@ export const THEMES = [
     accent: '#3ecf8e',
     accentText: '#08170f',
     accent2: '#ffcf5c',
-    cellEmpty: '#20332a',
+    cellEmpty: '#2b463a',
   }),
   theme('ember', 'Ember', 'dark', {
     bg: '#1a1210',
@@ -679,7 +679,7 @@ export const THEMES = [
     accent: '#7dff5a',
     accentText: '#0a1a05',
     accent2: '#ffb547',
-    cellEmpty: '#17241c',
+    cellEmpty: '#263f30',
   }),
 
   // a ringworld rising from a dark planet's horizon, under a holographic display
@@ -706,7 +706,7 @@ export const THEMES = [
     accent: '#ff4f9a',
     accentText: '#1a0410',
     accent2: '#3fe0d0',
-    cellEmpty: '#1a1f2b',
+    cellEmpty: '#222939',
   }),
   // rain on a window at night, the city's lights blurred behind it
   theme('rainy-window', 'Rainy Window', 'dark', {
@@ -771,7 +771,7 @@ export const THEMES = [
     accent: '#ff9440',
     accentText: '#2a1200',
     accent2: '#7fd8c4',
-    cellEmpty: '#1b2f39',
+    cellEmpty: '#29444f',
   }),
   // a display over a river at night: rockets bursting above the city, mirrored in the water
   theme('fireworks', 'Fireworks', 'dark', {
@@ -784,7 +784,7 @@ export const THEMES = [
     accent: '#ff5d73',
     accentText: '#2a0510',
     accent2: '#ffd166',
-    cellEmpty: '#1f1b3c',
+    cellEmpty: '#2b2654',
   }),
   // a cavern of great crystals, glowing: a still pool, water dripping
   theme('crystal-cave', 'Crystal Cave', 'dark', {
@@ -797,7 +797,7 @@ export const THEMES = [
     accent: '#8fe4ff',
     accentText: '#06263a',
     accent2: '#c79bff',
-    cellEmpty: '#2b3468',
+    cellEmpty: '#2c3a78',
   }),
 
   // ---------------- special ----------------

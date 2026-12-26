@@ -1,0 +1,527 @@
+/*! Lighthouse, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for lighthouse.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.lighthouse {
+  position: relative;
+}
+.lighthouse-scene,
+.lighthouse-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.lighthouse-scene {
+  background: #0a1424;
+}
+.lighthouse > * {
+  position: absolute;
+}
+.lighthouse svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lighthouse [class*='lighthouse-'] {
+  position: absolute;
+}
+
+.lighthouse [class*='lighthouse-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lighthouse-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lighthouse-float {
+  animation: lighthouse-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes lighthouse-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.lighthouse-twinkle {
+  animation: lighthouse-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes lighthouse-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.lighthouse-glow {
+  inset: 0;
+}
+
+/* the beam: both shafts shorten to nothing and lengthen again as the lamp turns */
+.lighthouse-beam {
+  will-change: transform;
+  animation: lighthouse-beam var(--d) linear infinite;
+}
+@keyframes lighthouse-beam {
+  /* (slow while it points along the coast, quick as it swings past) */
+  0%,
+  100% {
+    transform: scaleX(1);
+    animation-timing-function: ease-in;
+  }
+  25% {
+    transform: scaleX(0.02);
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: scaleX(1);
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: scaleX(0.02);
+    animation-timing-function: ease-out;
+  }
+}
+
+/* the lamp's glow: a flare each time a shaft swings past the viewer */
+.lighthouse-flare {
+  border-radius: 50%;
+  margin: -15cqmin 0 0 -15cqmin;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 214, 0.95),
+    rgba(255, 233, 166, 0.4) 30%,
+    transparent 66%
+  );
+  will-change: transform, opacity;
+  animation: lighthouse-flare var(--d) ease-in-out infinite;
+}
+@keyframes lighthouse-flare {
+  0%,
+  50%,
+  100% {
+    transform: scale(0.45);
+    opacity: 0.55;
+  }
+  25%,
+  75% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* The ship: out from behind the headland (--hide) to just off the right edge
+   (--away), a short wait out of sight, back in and behind the headland again,
+   and another wait there. It turns round (scaleX: -1 is facing right) only
+   where it can't be seen. It starts out at sea, on its way in. */
+.lighthouse-ship {
+  left: 0;
+  will-change: transform;
+  animation: lighthouse-ship var(--d) linear infinite;
+  animation-delay: calc(var(--d) * -0.65);
+}
+@keyframes lighthouse-ship {
+  0% {
+    transform: translateX(var(--hide)) scaleX(-1);
+  }
+  45% {
+    transform: translateX(var(--away)) scaleX(-1);
+  }
+  45.01%,
+  50% {
+    transform: translateX(var(--away)) scaleX(1);
+  }
+  95% {
+    transform: translateX(var(--hide)) scaleX(1);
+  }
+  95.01%,
+  100% {
+    transform: translateX(var(--hide)) scaleX(-1);
+  }
+}
+
+.lighthouse-bob {
+  transform-origin: 50% 85%;
+  animation: lighthouse-bob var(--d) ease-in-out infinite alternate;
+}
+@keyframes lighthouse-bob {
+  from {
+    transform: translateY(-0.7cqmin) rotate(-7deg);
+  }
+  to {
+    transform: translateY(0.7cqmin) rotate(7deg);
+  }
+}
+
+/* the buoy's green light */
+.lighthouse-wink {
+  left: 50%;
+  top: 0;
+  width: 1.6cqmin;
+  height: 1.6cqmin;
+  margin: -0.4cqmin 0 0 -0.8cqmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d8ffe4, #45e07f 45%, transparent 72%);
+  animation: lighthouse-wink var(--d) steps(1) infinite;
+}
+@keyframes lighthouse-wink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.12;
+  }
+}
+
+/* the moon's road glittering, lot by lot */
+.lighthouse-glitter {
+  animation: lighthouse-glitter var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes lighthouse-glitter {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+/* surf: up round the rocks, and back */
+.lighthouse-surf {
+  animation: lighthouse-surf var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes lighthouse-surf {
+  0%,
+  100% {
+    transform: translateY(var(--dy));
+    opacity: 0;
+  }
+  40% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.5;
+  }
+}
+
+/* smoke from the keeper's chimney */
+.lighthouse-smoke {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: lighthouse-smoke var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes lighthouse-smoke {
+  0% {
+    transform: translate(0, 10%) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(45%, -45%) scale(1.2) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+/* where it comes out and goes in: spray, and a ring on the water */
+.lighthouse-spray {
+  opacity: 0;
+  transform-origin: 50% 90%;
+  animation: lighthouse-spray 0.75s ease-out var(--t) both;
+}
+@keyframes lighthouse-spray {
+  0% {
+    transform: scale(0.3, 0.1);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(0.9, 1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25, 0.5);
+    opacity: 0;
+  }
+}
+
+.lighthouse-ripple {
+  opacity: 0;
+  animation: lighthouse-ripple 1.3s ease-out var(--t) both;
+}
+@keyframes lighthouse-ripple {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* the win: a cloud of spores from a cap, as one piece with its dots painted
+   on it. It is laid out small and grows out of the cap (its transform-origin)
+   to --s times that, curling a little, as it thins. */
+.lighthouse-puff {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: lighthouse-puff var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
+}
+@keyframes lighthouse-puff {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+.lighthouse-puff > i {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.lighthouse-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: lighthouse-win 4s ease-in-out both;
+}
+@keyframes lighthouse-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.lighthouse-win > * {
+  position: absolute;
+}
+
+/* the win: the lamp blazes, and dolphins leap */
+.lighthouse-lampblaze {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 214, 0.9),
+    rgba(255, 233, 166, 0.42) 22%,
+    rgba(255, 233, 166, 0.14) 55%,
+    transparent
+  );
+  animation: lighthouse-lampblaze 4s ease-in-out both;
+}
+@keyframes lighthouse-lampblaze {
+  0%,
+  100% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* a leap: across at an even speed, up and down inside that, turning over as it goes */
+.lighthouse-leap {
+  overflow: hidden; /* (what's under the water isn't seen) */
+}
+
+.lighthouse-leap-x {
+  animation: lighthouse-leap-x 1.15s linear var(--t) both;
+}
+@keyframes lighthouse-leap-x {
+  to {
+    transform: translateX(var(--far));
+  }
+}
+
+.lighthouse-leap-y {
+  animation: lighthouse-leap-y 1.15s var(--t) both;
+}
+@keyframes lighthouse-leap-y {
+  0% {
+    transform: translateY(0) rotate(-46deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  4%,
+  96% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(var(--high)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  100% {
+    transform: translateY(0) rotate(50deg);
+    opacity: 0;
+  }
+}
+
+.lighthouse-leap-y > svg {
+  display: block;
+  overflow: visible;
+}
+
+/* the win's glitter on the sea */
+.lighthouse-glint {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffe9a6 40%, transparent 70%);
+  opacity: 0;
+  animation: lighthouse-glint 0.9s ease-out var(--t) both;
+}
+@keyframes lighthouse-glint {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* something floating, on the swell */
+.lighthouse-swell {
+  transform-origin: 50% 80%;
+  animation: lighthouse-swell 3.6s ease-in-out infinite alternate;
+}
+@keyframes lighthouse-swell {
+  from {
+    transform: translateY(-1.2%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(1.2%) rotate(4deg);
+  }
+}
+/* the buoy's light */
+.lighthouse-green {
+  animation: lighthouse-green 2.2s step-end infinite;
+}
+@keyframes lighthouse-green {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.05;
+  }
+}
+/* the dolphin's leaps: across, and up and down inside that; nothing of it shows under the water */
+.lighthouse-pool {
+  overflow: hidden;
+}
+.lighthouse-over {
+  position: absolute;
+  animation: lighthouse-over 3.2s linear infinite;
+}
+.lighthouse-up {
+  position: absolute;
+  animation: lighthouse-up 3.2s infinite;
+}
+@keyframes lighthouse-over {
+  0% {
+    transform: translateX(0);
+  }
+  46%,
+  100% {
+    transform: translateX(var(--far));
+  }
+}
+@keyframes lighthouse-up {
+  0% {
+    transform: translateY(60%) rotate(-50deg);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  23% {
+    transform: translateY(var(--high)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  46%,
+  100% {
+    transform: translateY(60%) rotate(52deg);
+  }
+}
+.lighthouse-plash {
+  opacity: 0;
+  transform-origin: 50% 87%;
+  animation: lighthouse-plash 3.2s ease-out infinite;
+}
+.lighthouse-later {
+  animation-delay: 1.3s;
+}
+@keyframes lighthouse-plash {
+  0% {
+    transform: scale(0.3, 0.1);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(0.9, 1);
+    opacity: 1;
+  }
+  22%,
+  100% {
+    transform: scale(1.25, 0.4);
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .lighthouse * {
+    animation: none !important;
+  }
+  .lighthouse .lighthouse-twinkle {
+    opacity: 0.45;
+  }
+  .lighthouse .lighthouse-ship {
+    transform: translateX(calc(var(--rs) * 100cqw));
+  }
+}
+.reduce-motion .lighthouse * {
+  animation: none !important;
+}
+.reduce-motion .lighthouse .lighthouse-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .lighthouse .lighthouse-ship {
+  transform: translateX(calc(var(--rs) * 100cqw));
+}

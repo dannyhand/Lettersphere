@@ -1,0 +1,230 @@
+@@about
+A black-and-white film, from the window of an office late at night: a street lamp in the rain, someone waiting under an umbrella, a few windows lit, steam from a grating, neon signs, and the light of passing cars sliding along a blind. It's all SVG, moved by CSS.
+@@one waiting
+@@call waiting(220)
+@@win Cars go by, their lamps sweeping over the wet street, and every window in the city lights up behind them.
+@@things
+/** Someone waiting under an umbrella, `size` px tall, rain falling round them. */
+export function waiting(size) {
+  return box(
+    size,
+    size,
+    defs(lin('noir-edge', [[0, '#8fe3ef', 0], [1, '#8fe3ef', 0.95]], [0, 0, 1, 0])) +
+      `<div class="noir-full noir-clip">${rainSheet(seeded(4), size, size, size * 0.07, 900, 'stroke:#9fb6bb;stroke-opacity:.32;stroke-width:1', 0.7)}</div>` +
+      sprite('', 0, 0, size, size, '-115 -227 244 244', WAITING),
+    'noir-cut'
+  );
+}
+
+/** A car of the forties, its lamps lit, driving, in a box of `w` x `h` px. */
+export function oldCar(w, h) {
+  const k = Math.min(w / 300, h / 110);
+  const [cw, ch] = [220 * k, 74 * k];
+  const [x, y] = [(w - cw) * 0.36, (h - ch) * 0.62];
+  return box(
+    w,
+    h,
+    defs(
+      lin('noir-beam', [[0, '#f4fbff', 0.7], [0.2, '#dcf2fa', 0.26], [1, '#cfeaf4', 0]], [0, 0, 1, 0]) +
+        rad('noir-lamp', [[0, '#ffffff', 1], [0.3, '#f6fbff', 0.6], [1, '#dcf2fa', 0]])
+    ) +
+      screen(`<path d="M0 ${fx(y + ch)}H${w}" style="stroke:#5f7378;stroke-opacity:.7;stroke-width:1.2"/>`) +
+      sprite('noir-jolt', x, y, cw, ch, '0 0 220 74', `<path d="M198 38L420 12V76L198 45Z" style="fill:url(#noir-beam)"/>${OLD_CAR}<circle cx="196" cy="41" r="20" style="fill:url(#noir-lamp)"/>`),
+    'noir-cut'
+  );
+}
+
+/** A neon sign on its own, `size` px across: a cup of coffee, with a flicker now and then. colour: any '#rrggbb'. */
+export const cupSign = (size, colour = '#4dd0e1') =>
+  box(size, size, sprite('noir-neon', 0, 0, size, size, '-40 -47 82 82', neon(CUP, colour, 1.9), { '--delay': '-5s' }));
+
+/** A neon sign that says HOTEL, `size` px across. */
+export const hotelSign = (size, colour = '#ffb02e') =>
+  box(size, size, sprite('noir-neon', 0, 0, size, size, '-8 -38 90 90', neon(HOTEL, colour, 1.7), { '--delay': '0s' }));
+
+/** A street lamp in the rain, which only shows in its light, `size` px across. */
+export function streetLamp(size) {
+  const [x, y, foot] = [size * 0.42, size * 0.24, size * 0.9];
+  const spread = size * 0.34;
+  const top = size * 0.028;
+  const post = size * 0.62;
+  const edge = fx((1 - top / spread) * 50);
+  return box(
+    size,
+    size,
+    defs(
+      lin('noir-cone', [[0, '#d9f6ff', 0.5], [0.5, '#9fe6f2', 0.17], [1, '#7fdbe8', 0.06]]) +
+        rad('noir-pool', [[0, '#c9f3fb', 0.5], [1, '#7fdbe8', 0]])
+    ) +
+      screen(
+        `<path d="M${fx(x - top)} ${fx(y)}H${fx(x + top)}L${fx(x + spread)} ${fx(foot)}H${fx(x - spread)}Z" style="fill:url(#noir-cone)"/><ellipse cx="${fx(x)}" cy="${fx(foot)}" rx="${fx(spread * 1.05)}" ry="${fx(size * 0.055)}" style="fill:url(#noir-pool)"/>`
+      ) +
+      el(
+        'noir-cone',
+        { left: `${fx(x - spread)}px`, top: `${fx(y)}px`, width: `${fx(spread * 2)}px`, height: `${fx(foot - y)}px`, 'clip-path': `polygon(${edge}% 0, ${fx(100 - edge)}% 0, 100% 100%, 0 100%)` },
+        rainSheet(seeded(6), spread * 2, foot - y, size * 0.055, 130, 'stroke:#e6fbff;stroke-opacity:.7;stroke-width:1', 0.5)
+      ) +
+      screen(
+        `<path d="M${fx(post)} ${fx(foot)}V${fx(y - size * 0.02)}Q${fx(post)} ${fx(y - size * 0.13)} ${fx(post - size * 0.1)} ${fx(y - size * 0.13)}Q${fx(x)} ${fx(y - size * 0.13)} ${fx(x)} ${fx(y - size * 0.04)}" style="fill:none;stroke:#46575b;stroke-width:${fx(size * 0.024)};stroke-linecap:round"/><path d="M${fx(post - size * 0.035)} ${fx(foot)}h${fx(size * 0.07)}l${fx(-size * 0.014)} ${fx(-size * 0.07)}h${fx(-size * 0.042)}Z" style="fill:#2a3538"/>` +
+          `<path d="M${fx(x - size * 0.055)} ${fx(y)}Q${fx(x - size * 0.045)} ${fx(y - size * 0.055)} ${fx(x)} ${fx(y - size * 0.055)}T${fx(x + size * 0.055)} ${fx(y)}Z" style="fill:#5c7075"/><ellipse cx="${fx(x)}" cy="${fx(y + 1)}" rx="${fx(size * 0.044)}" ry="${fx(size * 0.016)}" style="fill:#f4feff"/>`
+      )
+  );
+}
+
+/** A half-raised blind, with the light of cars sliding along its slats, filling a box of `w` x `h` px. */
+export function blind(w, h) {
+  const [drop, gap] = [h * 0.76, Math.min(w, h) * 0.1];
+  const [slats, light] = slattedBlind(w, drop, gap);
+  const pass = w * 0.8;
+  return box(
+    w,
+    h,
+    defs(lin('noir-blind', [[0, '#c9f3fb', 0], [0.45, '#c9f3fb', 0.8], [0.6, '#c9f3fb', 0.8], [1, '#c9f3fb', 0]], [0, 0, 1, 0])) +
+      el('noir-full', { background: 'linear-gradient(#0d1214, #1a2426)' }) +
+      screen(slats) +
+      sprite('noir-blinds noir-often', -pass, 0, pass, drop, `0 0 ${fx(pass)} ${fx(drop)}`, `<path d="${light}" style="fill:url(#noir-blind)"/>`, { '--dx': `${fx(w + pass)}px` }) +
+      rocker(w * 0.9, drop - gap * 0.2, [gap * 0.4, 0, gap * 0.4, h * 0.22], `<path d="M0 0V${fx(h * 0.14)}" style="stroke:#7b9197;stroke-width:1.3"/><path d="M0 ${fx(h * 0.13)}L${fx(gap * 0.22)} ${fx(h * 0.19)}H${fx(-gap * 0.22)}Z" style="fill:#a9c0c5"/>`, { turn: 4, secs: 3 }),
+    'noir-cut'
+  );
+}
+
+/** Rain landing in a puddle, filling a box of `w` x `h` px. */
+export function puddle(w, h, seed = 4) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let glints = '';
+  for (let i = 0; i < 60; i++) glints += `M${fx(r() * w)} ${fx(r() * h)}h${fx(m * between(r, 0.05, 0.3))}`;
+  let out = '';
+  const n = Math.round((11 * w) / m);
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.2, 0.42);
+    out += el('noir-plip', {
+      left: `${fx(w * ((i * 0.618) % 1) - s / 2)}px`,
+      top: `${fx(h * r() - s * 0.16)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s * 0.32)}px`,
+      '--o': fx(between(r, 0.5, 1)),
+      '--delay': `${fx((-2.5 * i) / n)}s`,
+    });
+  }
+  return box(
+    w,
+    h,
+    el('noir-full', { background: 'radial-gradient(ellipse at 60% 40%, #2b4247, #0a0f11 70%)' }) +
+      screen(`<path d="${glints}" style="stroke:#8fd3df;stroke-opacity:.2;stroke-width:1.5;stroke-linecap:round"/>`) +
+      out,
+    'noir-cut'
+  );
+}
+
+/** Steam from a grating in the street, `size` px across. */
+export function steamingGrate(size) {
+  const [x, y] = [size / 2, size * 0.86];
+  let bars = '';
+  for (let i = 0; i < 9; i++) bars += `M${fx(x + size * (i - 4) * 0.055)} ${fx(y - size * 0.035)}l${fx(size * (i - 4) * 0.006)} ${fx(size * 0.075)}`;
+  let out = screen(
+    `<path d="M${fx(x - size * 0.26)} ${fx(y - size * 0.045)}H${fx(x + size * 0.26)}L${fx(x + size * 0.3)} ${fx(y + size * 0.05)}H${fx(x - size * 0.3)}Z" style="fill:#0c1011;stroke:#8fa6ab;stroke-opacity:.8;stroke-width:1.4"/><path d="${bars}" style="stroke:#8fa6ab;stroke-opacity:.8;stroke-width:2.2"/>`
+  );
+  for (let i = 0; i < 6; i++)
+    out += el('noir-steam noir-thick', {
+      left: `${fx(x - size * (0.36 - (i % 3) * 0.08))}px`,
+      top: `${fx(y - size * 0.42)}px`,
+      width: `${fx(size * 0.56)}px`,
+      height: `${fx(size * 0.56)}px`,
+      '--dx': `${fx(size * [0.12, -0.08, 0.18, 0, -0.12, 0.06][i])}px`,
+      '--up': `${fx(-size * 0.52)}px`,
+      '--delay': `${fx(-i * 1.3)}s`,
+      '--rs': fx(i / 6),
+    });
+  return box(size, size, out, 'noir-cut');
+}
+
+/** A city by night, a few windows lit, filling a box of `w` x `h` px. Another `seed` builds another. */
+export function city(w, h, seed = 5) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const g = m * 0.05;
+  let edges = '';
+  let tops = '';
+  const lit = ['', ''];
+  let unlit = '';
+  for (let x = -m * 0.04; x < w; ) {
+    const wide = m * between(r, 0.24, 0.42);
+    const top = h * 1.02 - m * between(r, 0.45, 0.86);
+    edges += `M${fx(x)} ${h + 2}V${fx(top)}H${fx(x + wide)}V${h + 2}`;
+    if (r() < 0.5) tops += put(WATER_TANK, x + wide / 2, top, m * 0.0034);
+    for (let wx = x + g * 0.9; wx < x + wide - g; wx += g * 1.3)
+      for (let wy = top + g; wy < h; wy += g * 1.7) {
+        const k = r();
+        const pane = `<path d="M${fx(wx)} ${fx(wy)}h${fx(g * 0.62)}v${fx(g * 0.9)}h${fx(-g * 0.62)}Z" style="fill:${k < 0.24 ? (k % 0.05 < 0.036 ? '#ffd54f' : '#9fe9f3') : '#161d1f'}"/>`;
+        if (k < 0.24) lit[k < 0.12 ? 0 : 1] += pane;
+        else if (k < 0.5) unlit += pane;
+      }
+    x += wide + m * 0.012;
+  }
+  return box(
+    w,
+    h,
+    screen(`${tops}<path d="${edges}" style="fill:#06090a;stroke:#5f7378;stroke-opacity:.7;stroke-width:1"/>${unlit}${lit[0]}`) +
+      el('noir-full noir-night', {}, screen(lit[1])) +
+      `<div class="noir-full noir-clip">${rainSheet(r, w, h, m * 0.09, 1300, 'stroke:#9fb6bb;stroke-opacity:.25;stroke-width:1', 0.8)}</div>`,
+    'noir-cut'
+  );
+}
+@@css
+/* a car driving: it rocks a little on its springs */
+.noir-jolt {
+  will-change: transform;
+  animation: noir-jolt 0.9s ease-in-out infinite;
+}
+@keyframes noir-jolt {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-1.2%) rotate(-0.25deg);
+  }
+  65% {
+    transform: translateY(0.6%) rotate(0.2deg);
+  }
+}
+/* light along the blind more often than behind the crossword */
+.noir-often {
+  animation-duration: 5s;
+}
+/* thicker steam, close to */
+.noir-thick {
+  background: radial-gradient(
+    closest-side,
+    rgba(205, 228, 233, 0.3),
+    rgba(195, 219, 225, 0.15) 45%,
+    transparent
+  );
+}
+/* half the city's lights, going off for a while */
+.noir-night {
+  animation: noir-night 9s ease-in-out infinite;
+}
+@keyframes noir-night {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+  55%,
+  88% {
+    opacity: 0.1;
+  }
+}
+@@paper linear-gradient(#0b0e10, #151c1e)
+@@items
+{ id: 'waiting', name: { en: 'Waiting in the rain', es: 'Esperando en la lluvia' }, draw: (s) => waiting(s) },
+{ id: 'cup', name: { en: 'Neon coffee cup', es: 'Taza de neón' }, draw: (s) => cupSign(s) },
+{ id: 'car', name: { en: 'Old car', es: 'Coche antiguo' }, fills: true, draw: (w, h) => oldCar(w, h) },
+{ id: 'lamp', name: { en: 'Street lamp', es: 'Farola' }, draw: (s) => streetLamp(s) },
+{ id: 'steam', name: { en: 'Steaming grate', es: 'Rejilla con vapor' }, draw: (s) => steamingGrate(s) },
+{ id: 'city', name: { en: 'City at night', es: 'Ciudad de noche' }, fills: true, draw: (w, h) => city(w, h) },
+{ id: 'hotel', name: { en: 'Neon hotel sign', es: 'Letrero de neón' }, draw: (s) => hotelSign(s) },
+{ id: 'blind', name: { en: 'Light through a blind', es: 'Luz en la persiana' }, fills: true, draw: (w, h) => blind(w, h) },
+{ id: 'puddle', name: { en: 'Rain on a puddle', es: 'Lluvia en un charco' }, fills: true, draw: (w, h) => puddle(w, h) },

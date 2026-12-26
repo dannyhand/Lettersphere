@@ -95,7 +95,7 @@ export const glint = (size) =>
     el(
       'citrus-shine',
       { left: `${fx(size * 0.05)}px`, top: `${fx(size * 0.05)}px`, width: `${fx(size * 0.9)}px`, height: `${fx(size * 0.9)}px` },
-      GLINT
+      FIZZ_GLINT
     )
   );
 @@css

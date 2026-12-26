@@ -470,7 +470,10 @@ To add a theme:
    `gallery/themes/mint.js` is a good one to start from. It has the whole
    background, its win, a function for each thing in it, and `items`, the list
    the page shows. Use the same seed and draw things in the same order as the
-   game does, and the background comes out the same.
+   game does, and the background comes out the same. If a script has to move
+   something in it, `begin(place)` starts that and gives back a function that
+   stops it (`constellations.js`); an item's `win` plays when it's tapped in the
+   big view.
 2. Add its id to `READY` in `gallery/gallery.js`.
 3. Make its picture, and check it:
 
@@ -551,7 +554,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | After changing | Run |
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages` |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
@@ -564,6 +567,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 python3 tools/claude/pictures.py --themes reef,swamp                        being played
 python3 tools/claude/pictures.py --themes mint --screens all --lang es --sizes 256x560
 python3 tools/claude/pictures.py --themes mint --screens won                the Level Complete card
+python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes volcano --scene                   its background alone
 python3 tools/claude/pictures.py --themes volcano --win 1500,2300           moments of its win
 python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'         something tapped first
@@ -582,7 +586,11 @@ the same pictures as things were on a branch, and says how much of each changed:
 python3 tools/claude/speed.py game --themes reef,swamp       swiping, and the win
 python3 tools/claude/speed.py game --themes dark --against main
 python3 tools/claude/speed.py gallery --themes reef          its page in the Gallery
+python3 tools/claude/speed.py game --themes reef --moments   and when its win's late frames came
 python3 tools/claude/speed.py trace --themes autumn          what takes the time in its win
+python3 tools/claude/speed.py idle --themes autumn           and while nothing happens
+python3 tools/claude/speed.py layers --themes autumn         the pictures the browser keeps for it
+python3 tools/claude/speed.py making --themes dark           how long the code takes to make each
 ```
 
 Slows the browser's processor down 4 times, about a mid-range Android phone of
@@ -614,13 +622,17 @@ give the theme a `cellEmpty` of its own in `js/themes.js`.
 python3 tools/claude/gallery.py things reef             everything in it, on one sheet
 python3 tools/claude/gallery.py big reef crab clam      some of its things, big
 python3 tools/claude/gallery.py pages reef              the page, its win, and each thing opened
+python3 tools/claude/gallery.py wins all                does every win play?
+python3 tools/claude/gallery.py repaints reef           is anything in it painted again every frame?
 python3 tools/claude/gallery.py compare reef            is its scene the same as the game's?
 python3 tools/claude/gallery.py example reef            does the example in its file work?
 python3 tools/claude/gallery.py behaves reef            does the page do what it should?
 ```
 
-`compare` should find a few hundredths of a percent at most (half a percent for
-Plumage, whose feathers are painted a second time). `behaves` tries the taps, keys, swipes, the browser's
+`repaints` should find nothing: what moves should move by `transform` and
+`opacity` alone, or a phone has to paint it 60 times a second. `compare` should
+find a few hundredths of a percent at most (half a percent for Plumage, whose
+feathers are painted a second time). `behaves` tries the taps, keys, swipes, the browser's
 Back button, a file that won't load, and less motion, and prints a ✓ or ✗ each.
 
 ### make-gallery-theme.mjs: a theme's Gallery files, from the game's code
@@ -637,7 +649,8 @@ files to work by themselves in anyone's project. The rest comes from its recipe,
 `tools/claude/gallery-recipes/<id>.txt`: what the theme is, the functions that
 draw one thing each, and the list for the page. The comment at the top of the
 script says what goes in a recipe. The notes it prints are worth a glance, but
-most are fine ("two names met" only means that one was changed).
+most are fine ("two names met" only means that one was changed; a class of the
+recipe's own that has the name of one of the game's isn't: call it something else).
 
 Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 

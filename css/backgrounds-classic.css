@@ -1,5 +1,5 @@
-/* Backgrounds of Daylight, Dusk, Sage, Clay, Stone, Graphite, Plum and Noir
-   (built by js/backgrounds-classic.js). Same rule as css/backgrounds.css: only
+/* Backgrounds of Midnight, Daylight, Dusk, Sage, Clay, Stone, Graphite, Plum
+   and Noir (built by js/backgrounds-classic.js). Same rule as css/backgrounds.css: only
    transform and opacity animate. */
 
 /* pictures that fill the piece they're in */
@@ -38,6 +38,97 @@
     rgba(77, 208, 225, 0.26) 40%,
     transparent
   );
+}
+
+/* ---------- Midnight ---------- */
+/* the planet turning, so slowly you hardly see it: what's on it goes a little
+   one way (--turn) and a little back, about the planet's middle */
+.bc-turn {
+  will-change: transform;
+  animation: bc-turn 170s ease-in-out -85s infinite alternate;
+}
+@keyframes bc-turn {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* the space station: over from one side to the other, and then it's away on
+   the far side of the planet for a while */
+.bc-station {
+  transform: rotate(calc(var(--out) * -0.5));
+  will-change: transform;
+  animation: bc-station 96s linear -14s infinite;
+}
+@keyframes bc-station {
+  0% {
+    transform: rotate(calc(var(--out) * -1.1));
+  }
+  60%,
+  100% {
+    transform: rotate(calc(var(--out) * 1.1));
+  }
+}
+
+/* the win: light going round behind its edge, from one side (--out) to the other */
+.bc-dawn {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.95),
+    rgba(176, 212, 255, 0.7) 16%,
+    rgba(93, 139, 255, 0.34) 42%,
+    rgba(93, 139, 255, 0.1) 70%,
+    transparent
+  );
+  will-change: transform;
+  animation: bc-dawn 3.5s cubic-bezier(0.4, 0.1, 0.5, 0.9) 0.1s both;
+}
+@keyframes bc-dawn {
+  from {
+    transform: rotate(calc(var(--out) * -1));
+  }
+  to {
+    transform: rotate(var(--out));
+  }
+}
+/* (and its meteors, whiter than Dusk's) */
+.bc-meteor.bc-coolmeteor {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(188, 213, 255, 0.5) 60%, #fff);
+}
+/* a light that comes up and goes again */
+.bc-glowup {
+  opacity: 0;
+  animation: bc-glowup 3.6s ease-in-out 0.1s both;
+}
+@keyframes bc-glowup {
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+/* a star that flashes */
+.bc-wink {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bc-wink 1.1s ease-in-out var(--t) both;
+}
+@keyframes bc-wink {
+  0% {
+    transform: scale(0.2) rotate(-20deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.2) rotate(20deg);
+    opacity: 0;
+  }
 }
 
 /* ---------- Daylight ---------- */
@@ -388,9 +479,9 @@
     transform: translate(-0.7px, 0.6px) rotate(-0.6deg);
   }
 }
-/* the pencil's point goes round the circle (R from its middle), the pencil keeping its slope */
+/* the pencil's point goes round the circle (R from its middle), the pencil staying upright */
 .bc-draw {
-  transform: rotate(40deg) translateY(calc(var(--R) * -1)) rotate(-40deg);
+  transform: rotate(290deg) translateY(calc(var(--R) * -1)) rotate(-290deg);
   will-change: transform;
   animation: bc-draw var(--d) linear var(--delay) infinite;
 }
@@ -400,6 +491,26 @@
   }
   to {
     transform: rotate(360deg) translateY(calc(var(--R) * -1)) rotate(-360deg);
+  }
+}
+/* and it leans: to the left on the right side of the circle, to the right on the left */
+.bc-lean {
+  transform: rotate(30deg);
+  will-change: transform;
+  animation: bc-lean var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes bc-lean {
+  0%,
+  100% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: rotate(-32deg);
+  }
+  75% {
+    transform: rotate(32deg);
+    animation-timing-function: ease-in;
   }
 }
 /* the win: a petal coloured in */
@@ -431,6 +542,38 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, #ffe3ee, rgba(255, 143, 171, 0.7) 45%, transparent);
 }
+/* clouds sailing past the moon and back */
+.bc-sail {
+  will-change: transform;
+  animation: bc-sail var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bc-sail {
+  from {
+    transform: translateX(calc(var(--far) * -1));
+  }
+  to {
+    transform: translateX(var(--far));
+  }
+}
+/* the light round a lantern left in a tree */
+.bc-lantern {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 205, 120, 0.6),
+    rgba(255, 170, 90, 0.2) 45%,
+    transparent
+  );
+  animation: bc-lantern 3.4s ease-in-out infinite alternate;
+}
+@keyframes bc-lantern {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
 /* the win: fruit coming down */
 .bc-tumble {
   will-change: transform;
@@ -447,29 +590,33 @@
 .bc-clip {
   overflow: hidden;
 }
-/* light through a blind, sliding by */
+/* a car's light sliding along the slats of a blind, now and then */
 .bc-blinds {
-  opacity: 0.75;
-  will-change: transform, opacity;
-  animation: bc-blinds 15s ease-in-out infinite;
+  opacity: 0;
+  will-change: transform;
+  animation: bc-blinds 13s ease-in-out infinite;
 }
 @keyframes bc-blinds {
   0%,
+  62% {
+    transform: none;
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.8;
+  }
+  92% {
+    opacity: 0.8;
+  }
+  96%,
   100% {
-    transform: translateX(calc(var(--dx) * -0.4));
-    opacity: 0.25;
-  }
-  45% {
-    transform: translateX(calc(var(--dx) * 0.2));
-    opacity: 1;
-  }
-  70% {
     transform: translateX(var(--dx));
-    opacity: 0.3;
+    opacity: 0;
   }
 }
+/* a neon sign, flickering now and then */
 .bc-neon {
-  animation: bc-neon 11s linear infinite;
+  animation: bc-neon 11s linear var(--delay) infinite;
 }
 @keyframes bc-neon {
   0%,
@@ -483,22 +630,60 @@
     opacity: 0.35;
   }
 }
-/* the win: a car's headlights going by */
-.bc-headlight {
-  background:
-    radial-gradient(
-      ellipse 34% 50% at 66% 58%,
-      rgba(255, 250, 226, 0.95),
-      rgba(255, 240, 190, 0.3) 26%,
-      transparent
-    ),
-    linear-gradient(90deg, transparent 8%, rgba(220, 246, 255, 0.24) 64%, transparent 96%);
-  -webkit-mask-image: linear-gradient(transparent, #000 40%, #000 75%, transparent);
-  mask-image: linear-gradient(transparent, #000 40%, #000 75%, transparent);
-  will-change: transform;
-  animation: bc-headlight var(--d) cubic-bezier(0.4, 0.2, 0.6, 0.8) var(--t) both;
+/* steam from a grating in the street: up, wider, and gone */
+.bc-steam {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(205, 228, 233, 0.13),
+    rgba(195, 219, 225, 0.07) 45%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bc-steam 7.8s linear var(--delay) infinite;
 }
-@keyframes bc-headlight {
+@keyframes bc-steam {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.7);
+    opacity: 0;
+  }
+}
+/* a ring where a drop lands in the wet */
+.bc-plip {
+  border: 1px solid #c9f3fb;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bc-plip 2.5s linear var(--delay) infinite;
+}
+@keyframes bc-plip {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+  6% {
+    opacity: var(--o);
+  }
+  40%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+/* the win: a car going by */
+.bc-drive {
+  will-change: transform;
+  animation: bc-drive var(--d) cubic-bezier(0.35, 0.2, 0.6, 0.8) var(--t) both;
+}
+@keyframes bc-drive {
   to {
     transform: translateX(var(--dx));
   }

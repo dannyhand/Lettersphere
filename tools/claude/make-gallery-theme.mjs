@@ -10,6 +10,8 @@
 // Run it for a theme after changing its background or win in the game, so that the Gallery's copy
 // changes too. TOOLS.md says what to run after it.
 //
+// (A design that also starts something by script, as { html, after }, gets a begin() for that.)
+//
 // What it does: takes the theme's design and its win from js/backgrounds-*.js, with every function,
 // constant, style and animation they use from anywhere in js/ and css/backgrounds*.css, and changes
 // what has to change for the two files to work by themselves in anyone's project:
@@ -27,7 +29,8 @@
 //   @@things     the functions that each draw one thing, for anyone to use: thing(size), or
 //                thing(w, h) for one that fills a space. They put it in box(w, h, html, class).
 //   @@items      the list for the Gallery page: { id, name: { en, es }, draw }, and fills: true for
-//                a thing that fills its space, wide: true for a tile two wide
+//                a thing that fills its space, wide: true for a tile two wide, win: a function that
+//                plays the thing's own win, given the element it's in (a tap on it in the big view)
 //   @@paper      the colours behind the things
 //   @@css        styles that only the things need
 // and only where they're needed:
@@ -301,6 +304,13 @@ function functionInRecipe(text) {
 }
 
 const scene = recipe.scene ? functionInRecipe(recipe.scene) : functionOf(design.found, design.module);
+// Does a script move something in the scene? Then the design gives { html, after }: `after` starts it, once the
+// scene is on the page. Here background() gives the html, and begin() does what `after` does.
+let starter = null;
+scene.body = scene.body.replace(/return \{ html: (\w+), after: (\w+) \};/, (_, html, after) => {
+  starter = after;
+  return `return ${html};`;
+});
 let winner = null; // the win's drawing
 let speed = 1; // how fast the scene's own animations go while it plays
 let into = []; // where its pieces go in the scene, if not on top of it all
@@ -355,6 +365,10 @@ function rename(old) {
 }
 // The game's names for its backgrounds' classes, animations and ids: b, a letter for the file, -name.
 const NAMES = /(?<![\w/-])b[a-z]-(?!kit)([A-Za-z][\w]*(?:-[\w]+)*)/g;
+// (the classes that the recipe has a style of its own for, by themselves: checked below against the game's)
+const ownClasses = new Set(
+  [...(recipe.css ?? '').matchAll(new RegExp(`^\\.(${id}-[\\w-]+)(?=\\s*[,{])`, 'gm'))].map((m) => m[1])
+);
 for (const part of ['things', 'drawn', 'helpers', 'items', 'css'])
   if (recipe[part]) recipe[part] = recipe[part].replace(NAMES, rename);
 
@@ -651,6 +665,16 @@ function onTheBeat(animations) {
 
 ${drawWin}`;
 
+const beginPart = `/**
+ * Start what a script moves in the scene, once it's on the page (nothing,
+ * where less motion is asked for). place: the element background() was put
+ * in. Returns a function that stops it: call that before you take the scene
+ * away, or put another in its place.
+ */
+export function begin(place) {
+  return (!still() && ${starter}(place)) || (() => {});
+}`;
+
 let js = `${LICENSE}
 //
 ${wrap(recipe.about ?? '', '// ')}
@@ -662,9 +686,10 @@ ${wrap(recipe.about ?? '', '// ')}
 //   <div id="scene"></div>
 //   <div id="thing"></div>
 //   <script type="module">
-//     import { background, win, ${recipe.one ?? ''} } from './${id}.js';
+//     import { background, ${starter ? 'begin, ' : ''}win, ${recipe.one ?? ''} } from './${id}.js';
 //     const scene = document.getElementById('scene');
 //     scene.innerHTML = background(800, 500); // the whole scene
+${starter ? '//     const stop = begin(scene); // starts what a script moves in it (and stop() stops it)\n' : ''}\
 //     scene.onclick = () => win(scene); // its win animation, when it's tapped
 //     document.getElementById('thing').innerHTML = ${recipe.call ?? ''}; // one thing from it
 //   </script>
@@ -681,6 +706,8 @@ export function background(W, H) {
   const n = ++drawings; // (kept for the win, which is painted with the same colours: see \`own\`)
   return own(\`<div class="${id} ${id}-scene" data-n="\${n}" style="width:\${fx(W)}px;height:\${fx(H)}px"${usesLayout ? " data-places='${JSON.stringify(layout)}'" : ''}>\${drawing}</div>\`, n);
 }
+
+${starter ? beginPart : ''}
 
 ${drawScene}
 
@@ -968,7 +995,9 @@ js.split('\n').forEach((line, i) => {
 {
   // (a gradient that the win's pieces are painted with and don't bring: the scene has to have it)
   const code = winner ? change(winner.body) : '';
-  const brought = new Set([...code.matchAll(/(?:id="|(?:lin|rad)\(\s*')([\w-]+)/g)].map((m) => m[1]));
+  const brought = new Set(
+    [...code.matchAll(/(?:id="|(?:lin|rad|outOfFocus)\(\s*')([\w-]+)/g)].map((m) => m[1])
+  );
   const asked = new Set(
     [...code.matchAll(/url\(#([\w-]+)/g)].map((m) => m[1]).filter((name) => !brought.has(name))
   );
@@ -1002,4 +1031,9 @@ for (const kind of ['js', 'css']) fs.writeFileSync(path.join(folder, `${id}.${ki
 console.log(`${id}: ${files.js.split('\n').length} lines of js, ${files.css.split('\n').length} of css`);
 if (!read('gallery', 'gallery.js').includes(`'${id}'`))
   notes.push(`"${id}" isn't in READY in gallery/gallery.js yet`);
+for (const name of ownClasses)
+  if (gameName.has(name))
+    notes.push(
+      `.${name} in @@css is also the new name of the game's .${gameName.get(name)}: call it something else`
+    );
 for (const note of notes) console.log(`  - ${note}`);

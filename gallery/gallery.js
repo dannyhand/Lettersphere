@@ -62,6 +62,24 @@ const READY = [
   'tavern',
   'theater',
   'potion-shop',
+  'midnight',
+  'graphite',
+  'plum',
+  'forest',
+  'ember',
+  'noir',
+  'cosmos',
+  'deep-sea',
+  'circuit',
+  'ringworld',
+  'alleycat',
+  'rainy-window',
+  'lighthouse',
+  'glowshrooms',
+  'constellations',
+  'campfire',
+  'fireworks',
+  'crystal-cave',
 ];
 
 const main = document.getElementById('gallery');
@@ -117,6 +135,10 @@ function showItem(id, art, item) {
   const { items } = art;
   const at = items.indexOf(item);
   const { name } = getTheme(id);
+  // (a thing can have a win of its own, played with a tap as the whole background's is)
+  const tap = item.win
+    ? ` role="button" tabindex="0" aria-label="${tr('gallery.whole', { theme: nameOf(item) })}"`
+    : '';
   document.title = `${nameOf(item)} · ${name}`;
   // the way to the thing `step` places on, round and round
   const arrow = (step, label, icon) =>
@@ -126,11 +148,12 @@ function showItem(id, art, item) {
   for (const el of main.children) el.inert = true;
   main.insertAdjacentHTML(
     'beforeend',
-    `<section class="g-look" style="background:${art.paper}"><div class="g-one"></div>` +
+    `<section class="g-look" style="background:${art.paper}"><div class="g-one"${tap}></div>` +
       `<header class="g-bar"><a class="back-btn g-back" href="#/${id}">${CHEVRON}<span>${name}</span></a></header>` +
       `<div class="g-caption">${arrow(-1, tr('gallery.previous'), CHEVRON)}<h1>${nameOf(item)}</h1>${arrow(1, tr('gallery.next'), FORWARD)}</div></section>`
   );
   drawItem();
+  if (item.win) playOnTap(main.querySelector('.g-one'), item.win);
 }
 
 /** Take the big view of a thing away, back to the theme's page behind it. */
@@ -158,13 +181,7 @@ function watch(art) {
   const sheet = main.querySelector('.g-sheet');
   drawScene(scene, art);
   setColumns(art);
-  // a tap on the background plays its win (art.win ignores one while it's playing)
-  scene.addEventListener('click', () => art.win(scene));
-  scene.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault(); // (the space bar would scroll the page)
-    art.win(scene);
-  });
+  playOnTap(scene, art.win);
   const tiles = new IntersectionObserver(
     (seen) => {
       for (const { target, isIntersecting } of seen) {
@@ -187,11 +204,23 @@ function watch(art) {
     art,
     /** Stop watching (another page takes this one's place). */
     stop() {
+      stopScene?.();
+      stopScene = null;
       tiles.disconnect();
       removeEventListener('scroll', slide);
     },
   };
   slide();
+}
+
+/** A tap on a place, or Enter or the space bar, plays the win of what's drawn there (`win` ignores one while it's playing). */
+function playOnTap(place, win) {
+  place.addEventListener('click', () => win(place));
+  place.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); // (the space bar would scroll the page)
+    win(place);
+  });
 }
 
 /** An element's size in whole pixels, rounded up: a drawing a part of a pixel too small leaves a line along the edge. */
@@ -200,9 +229,14 @@ function sizeOf(el) {
   return [Math.ceil(width), Math.ceil(height)];
 }
 
+// Stops what a script moves in the open theme's background (in the few that have some), or null.
+let stopScene = null;
+
 /** The whole background, as big as its place. */
 function drawScene(scene, art) {
+  stopScene?.();
   scene.innerHTML = art.background(...sizeOf(scene));
+  stopScene = art.begin?.(scene) ?? null;
 }
 
 /**

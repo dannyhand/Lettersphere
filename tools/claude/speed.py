@@ -6,13 +6,18 @@ slowed down 4 times, which is about a mid-range Android phone of 2020.
     python3 tools/claude/speed.py game --themes dark --against main     and how they do on that branch
     python3 tools/claude/speed.py gallery --themes reef         its page: opening it, its win, scrolling,
                                                                 opening things and going back
+    python3 tools/claude/speed.py game --themes reef --moments          and when its win's late frames came
     python3 tools/claude/speed.py trace --themes autumn         what the browser is busy with in a win
+    python3 tools/claude/speed.py idle --themes autumn          the same, while nothing happens
+    python3 tools/claude/speed.py layers --themes autumn        the pictures it keeps for a background
+    python3 tools/claude/speed.py making --themes dark          how long the code takes to make one
 
 game and gallery print frames per second, the share of frames that came late (over 25 ms), the
 longest one, and the tasks that held the page up for over 50 ms; what's worth a look is marked.
-trace prints how long each kind of work takes. Much time in style, layout or paint means that
-something other than transform and opacity is animated, or too many pieces are; much in raster or
-drawing means that what moves is too big.
+trace and idle print how long each kind of work takes. Much time in style, layout or paint means
+that something other than transform and opacity is animated, or too many pieces are; much in raster
+or drawing means that what moves is too big. In layers, anything big that moves by itself, or that
+stands in front of something that does, is a picture of its own: put together what can be.
 
 Two runs of the same thing can differ by several frames per second, as other work on the computer
 gets in the way. So run nothing else meanwhile, and compare two versions with --against, which takes
@@ -23,10 +28,11 @@ import argparse, asyncio, collections, math
 import lib
 
 
-def told(f):
-    """Frames measured by lib.frames, as text."""
+def told(f, moments=False):
+    """Frames measured by lib.frames, as text. moments: also when each late one came."""
     look = ' <-- look' if f['late'] > 8 else ''
-    return f'{f["fps"]:5.1f} fps, late {f["late"]:4.1f}%, worst {f["worst"]:3.0f} ms {f["tasks"] or ""}{look}'
+    when = ', '.join(f'{at:.2f} s ({ms:.0f} ms)' for at, ms in f['when']) if moments else ''
+    return f'{f["fps"]:5.1f} fps, late {f["late"]:4.1f}%, worst {f["worst"]:3.0f} ms {f["tasks"] or ""}{look}{when and "; late at " + when}'
 
 
 async def each(a, copies):
@@ -73,7 +79,8 @@ async def game(a, copies):
         await page.wait_for_timeout(500)
         print(f'{theme:14s}{name:9s}swiping {told(await lib.frames(page, during=lambda: round_and_round(page, 2.2)))}')
         await page.wait_for_timeout(600)
-        print(f'{"":14s}{name:9s}its win {told(await lib.frames(page, 4200, lambda: lib.play_win(page, theme)))}', flush=True)
+        win = await lib.frames(page, 4200, lambda: lib.play_win(page, theme))
+        print(f'{"":14s}{name:9s}its win {told(win, a.moments)}', flush=True)
 
 
 # ---------------- the Gallery ----------------
@@ -130,21 +137,16 @@ OTHERS = {'ThreadPoolForegroundWorker': 'raster', 'Compositor': 'moving layers',
 
 
 async def trace(a, copies):
-    """The win of each theme: ms of each kind of work in a frame of the main thread, and in all for
-    the other threads.
+    """The win of each theme (or, for `idle`, the theme while nothing happens): ms of each kind of
+    work in a frame of the main thread, and in all for the other threads.
     """
     async for theme, name, page in each(a, copies):
         await lib.open_game(page, lib.save(theme, level=300), 'play', 2500)
         cdp = await lib.slow_down(page, a.rate)
-        events = []
-        done = asyncio.get_running_loop().create_future()
-        cdp.on('Tracing.dataCollected', lambda e: events.extend(e['value']))
-        cdp.once('Tracing.tracingComplete', lambda e: done.set_result(True))
+        moving = await page.evaluate("document.getElementById('bg').getAnimations({ subtree: true }).length")
         kinds = 'devtools.timeline,disabled-by-default-devtools.timeline,cc,viz'
-        await cdp.send('Tracing.start', {'transferMode': 'ReportEvents', 'categories': kinds})
-        await lib.frames(page, 3600, lambda: lib.play_win(page, theme))
-        await cdp.send('Tracing.end')
-        await done
+        win = None if a.what == 'idle' else lambda: lib.play_win(page, theme)
+        events = await lib.traced(cdp, kinds, lambda: lib.frames(page, 3600, win))
         thread = {(e['pid'], e['tid']): e['args']['name'] for e in events if e.get('name') == 'thread_name'}
         ms, count = collections.Counter(), collections.Counter()
         for e in events:
@@ -156,7 +158,63 @@ async def trace(a, copies):
         drawn = count[whole] or 1
         kinds = ', '.join(f'{say} {ms["CrRendererMain", what] / drawn:.1f}' for what, say in MAIN.items())
         others = ', '.join(f'{say} {ms[t, "RunTask"]:.0f}' for t, say in OTHERS.items())
-        print(f'{theme:14s}{name:9s}{drawn} frames, {ms[whole] / drawn:.1f} ms each ({kinds}); in all: {others}', flush=True)
+        print(f'{theme:14s}{name:9s}{moving} animations, {drawn} frames, {ms[whole] / drawn:.1f} ms each ({kinds}); in all: {others}', flush=True)
+
+
+# ---------------- what a background is made of ----------------
+
+
+async def layers(a, copies):
+    """The pictures (layers) the browser keeps in memory for a level with this theme: how many, how
+    many screens they'd cover, and the ten biggest.
+    """
+    async for theme, name, page in each(a, copies):
+        await lib.open_game(page, lib.save(theme, level=300), 'play', 2500)
+        cdp = await page.context.new_cdp_session(page)
+        told_of = []
+        cdp.on('LayerTree.layerTreeDidChange', lambda e: told_of.append(e.get('layers')))
+        await cdp.send('DOM.enable')
+        await cdp.send('LayerTree.enable')
+        await page.evaluate("document.body.style.outline = '1px solid red'")  # (or it has nothing new to tell)
+        await page.wait_for_timeout(1500)
+        kept = [layer for layer in next((ls for ls in reversed(told_of) if ls), []) if layer.get('drawsContent')]
+        kept.sort(key=lambda layer: -layer['width'] * layer['height'])
+        w, h = lib.sizes(a.size)[0]
+        whole = sum(layer['width'] * layer['height'] for layer in kept) / (w * h)
+        print(f'{theme} {name}: {len(kept)} layers, {whole:.1f} screens in all')
+        for layer in kept[:10]:
+            size = [layer['width'], layer['height']]
+            print(f'  {size[0]:5.0f} x {size[1]:5.0f} {await page.evaluate(WHOSE, size)}')
+
+
+# The elements of the background about as big as a layer: that's whose it is, most likely (the
+# browser seldom says). "" for one that has nothing to do with the background.
+WHOSE = """([w, h]) => {
+  const near = (e) => { const s = getComputedStyle(e); return Math.abs(parseFloat(s.width) - w) < 3 && Math.abs(parseFloat(s.height) - h) < 3; };
+  return [...new Set([...document.querySelectorAll('#bg *')].filter(near).map((e) => `${e.tagName}.${e.getAttribute('class') ?? ''}`.toLowerCase()))].slice(0, 4).join(', ');
+}"""
+
+
+async def making(a, copies):
+    """How long the code takes to make each background, the first time and the quickest (a phone
+    does this once, as a theme is shown), on a phone and on wide screens.
+    """
+    for name, root in copies:
+        for size in ((412, 883), (1280, 800), (1920, 1080)):
+            async with lib.browser(size=size, root=root) as (page, _):
+                await lib.open_game(page, lib.save('mono'), 'menu')
+                ids = await lib.theme_ids(page, a.themes)
+                await lib.slow_down(page, a.rate)
+                took = {theme: [] for theme in ids}
+                for _ in range(max(a.times, 3)):  # (each after another one: it keeps the last one it made)
+                    for theme in [*ids, 'mint', 'coral']:
+                        ms = await page.evaluate(
+                            """async (id) => { const { Background } = await import('/js/backgrounds.js');
+                            const from = performance.now(); Background.prepare(id); return performance.now() - from; }""",
+                            theme,
+                        )
+                        took.setdefault(theme, []).append(ms)
+                print(f'{size[0]}x{size[1]} {name}: ' + ', '.join(f'{t} {took[t][0]:.0f} ({min(took[t]):.0f}) ms' for t in ids), flush=True)
 
 
 def main(a):
@@ -165,14 +223,16 @@ def main(a):
     if a.against:
         copies.insert(0, (a.against[:8], lib.old_copy(a.against)))
         a.times = max(a.times, 2)
-    asyncio.run(dict(game=game, gallery=gallery, trace=trace)[a.what](a, copies))
+    parts = dict(game=game, gallery=gallery, trace=trace, idle=trace, layers=layers, making=making)
+    asyncio.run(parts[a.what](a, copies))
 
 
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-options.add_argument('what', choices=['game', 'gallery', 'trace'])
+options.add_argument('what', choices=['game', 'gallery', 'trace', 'idle', 'layers', 'making'])
 options.add_argument('--themes', default='all', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--against', metavar='REF', help='a branch, tag or commit to compare with, taking turns')
 options.add_argument('--times', type=int, default=1, help='measure each this many times')
 options.add_argument('--rate', type=float, default=4, help='how many times slower the processor is made')
 options.add_argument('--size', default='411x860', help='the window, in CSS pixels')
+options.add_argument('--moments', action='store_true', help="in game: when the win's late frames came")
 main(options.parse_args())

@@ -1,0 +1,537 @@
+/*! Rainy Window, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for rainy-window.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.rainy-window {
+  position: relative;
+}
+.rainy-window-scene,
+.rainy-window-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.rainy-window-scene {
+  background: #0b111d;
+}
+.rainy-window > * {
+  position: absolute;
+}
+.rainy-window svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rainy-window-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rainy-window-glow {
+  inset: 0;
+}
+
+.rainy-window-drop {
+  border-radius: 50%;
+  opacity: 0;
+  animation: rainy-window-drop 1.1s cubic-bezier(0.2, 0.7, 0.4, 1) var(--t) both;
+}
+@keyframes rainy-window-drop {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scale(1);
+    opacity: 0;
+  }
+}
+
+.rainy-window svg.rainy-window-clip {
+  overflow: hidden;
+}
+
+/* a traffic light: red for a while, then green */
+.rainy-window-signal > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: rainy-window-signal var(--d) steps(1, end) infinite;
+}
+@keyframes rainy-window-signal {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0;
+  }
+}
+
+.rainy-window-red {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 70, 60, 0.45),
+    rgba(255, 70, 60, 0.32) 85%,
+    transparent
+  );
+}
+
+.rainy-window-green {
+  background: radial-gradient(
+    closest-side,
+    rgba(80, 240, 150, 0.4),
+    rgba(80, 240, 150, 0.28) 85%,
+    transparent
+  );
+  animation-direction: reverse;
+}
+
+/* a car's two lights: coming up the street towards us, or going away down it */
+.rainy-window-traffic {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: rainy-window-traffic var(--d) linear var(--delay, 0s) infinite;
+}
+/* (the steps in between are where something is that comes nearer at an even speed) */
+@keyframes rainy-window-traffic {
+  0% {
+    transform: translate(calc(var(--dx) * 0.03), calc(var(--dy) * 0.03)) scale(0.05);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.8;
+  }
+  30% {
+    transform: translate(calc(var(--dx) * 0.09), calc(var(--dy) * 0.09)) scale(0.12);
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.22), calc(var(--dy) * 0.22)) scale(0.26);
+  }
+  62% {
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5)) scale(0.56);
+  }
+  70%,
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.rainy-window-going {
+  animation-direction: reverse;
+}
+
+.rainy-window-traffic > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a raindrop lands on the glass, grows a little, and after a while runs off */
+.rainy-window-plink {
+  opacity: 0;
+  animation: rainy-window-plink var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes rainy-window-plink {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  4% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+.rainy-window-plink > svg,
+.rainy-window-run > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a drop running down the glass: it sticks, slips, sticks again */
+.rainy-window-run {
+  will-change: transform;
+  animation: rainy-window-run var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes rainy-window-run {
+  0% {
+    transform: translateY(0);
+  }
+  12% {
+    transform: translateY(calc(var(--fall) * 0.12));
+  }
+  30% {
+    transform: translateY(calc(var(--fall) * 0.14));
+  }
+  40% {
+    transform: translateY(calc(var(--fall) * 0.42));
+  }
+  58% {
+    transform: translateY(calc(var(--fall) * 0.45));
+  }
+  70% {
+    transform: translateY(calc(var(--fall) * 0.7));
+  }
+  82% {
+    transform: translateY(calc(var(--fall) * 0.72));
+  }
+  100% {
+    transform: translateY(var(--fall));
+  }
+}
+
+/* steam curling up from the mug */
+.rainy-window-steam {
+  opacity: 0;
+  animation: rainy-window-steam var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes rainy-window-steam {
+  0% {
+    transform: translate(0, 18%) scale(0.8, 0.7);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(8%, -22%) scale(1.25, 1.15);
+    opacity: 0;
+  }
+}
+
+/* the candle: its flame leans and stretches, its light comes and goes a little */
+.rainy-window-candleflame {
+  transform-origin: 50% 90%;
+  animation: rainy-window-candleflame var(--d) ease-in-out infinite alternate;
+}
+@keyframes rainy-window-candleflame {
+  0% {
+    transform: rotate(-3deg) scale(1, 0.94);
+  }
+  45% {
+    transform: rotate(2deg) scale(0.94, 1.08);
+  }
+  100% {
+    transform: rotate(4deg) scale(1.02, 0.98);
+  }
+}
+
+.rainy-window-flameglow {
+  animation: rainy-window-flameglow var(--d) ease-in-out infinite alternate;
+}
+@keyframes rainy-window-flameglow {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.rainy-window-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: rainy-window-win 4s ease-in-out both;
+}
+@keyframes rainy-window-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.rainy-window-win > * {
+  position: absolute;
+}
+
+/* the win: the glass mists over, a finger draws in it, and the sun it drew shines */
+.rainy-window-fog {
+  background: radial-gradient(
+    120% 90% at 50% 40%,
+    rgba(200, 212, 235, 0.3),
+    rgba(190, 203, 230, 0.16) 70%,
+    rgba(180, 195, 225, 0.1)
+  );
+  animation: rainy-window-fog 4s ease-in-out both;
+}
+@keyframes rainy-window-fog {
+  0% {
+    opacity: 0;
+  }
+  14%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.rainy-window-drawing > svg {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rainy-window-line {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.1;
+  animation: rainy-window-line var(--d) ease-in-out var(--t) both;
+}
+@keyframes rainy-window-line {
+  from {
+    stroke-dashoffset: 1.1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rainy-window-shining {
+  animation: rainy-window-shining 2.1s ease-in-out 1.9s both;
+}
+@keyframes rainy-window-shining {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.rainy-window-sunlight {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 150, 0.62),
+    rgba(255, 190, 105, 0.3) 40%,
+    transparent
+  );
+  animation: rainy-window-sunlight 2.2s ease-out 1.8s both;
+}
+@keyframes rainy-window-sunlight {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0.75;
+  }
+}
+
+/* a drop running down from what was drawn */
+.rainy-window-trickle {
+  opacity: 0;
+  animation: rainy-window-trickle 1.4s ease-in var(--t) both;
+}
+@keyframes rainy-window-trickle {
+  0% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--fall));
+    opacity: 1;
+  }
+}
+
+.rainy-window-trickle > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- one thing by itself ---------- */
+/* the paper boat on the water */
+.rainy-window-afloat {
+  transform-origin: 50% 75%;
+  animation: rainy-window-afloat 3.4s ease-in-out infinite alternate;
+}
+@keyframes rainy-window-afloat {
+  from {
+    transform: translateY(1.5%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-1.5%) rotate(5deg);
+  }
+}
+/* the sun in the mist, drawn again every 8 seconds: its lines, then its light */
+.rainy-window-cut .rainy-window-line {
+  animation: rainy-window-redraw 8s ease-in-out var(--t) infinite both;
+}
+@keyframes rainy-window-redraw {
+  0% {
+    stroke-dashoffset: 1.1;
+    opacity: 1;
+  }
+  8% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  52% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  58%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.rainy-window-warming,
+.rainy-window-dawn {
+  animation: rainy-window-warming 8s ease-in-out infinite both;
+}
+.rainy-window-dawn {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 150, 0.7),
+    rgba(255, 190, 105, 0.35) 40%,
+    transparent
+  );
+}
+@keyframes rainy-window-warming {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  54%,
+  62% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+/* Rainy Window Classic: its cars, and its lightning */
+.rainy-window-old-car {
+  opacity: 0;
+  will-change: transform;
+  animation: rainy-window-old-car var(--d) linear var(--delay) infinite;
+}
+.rainy-window-old-car > i {
+  position: absolute;
+  top: 0;
+  width: 34%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--c)), rgba(var(--c), 0.6) 70%, transparent);
+  opacity: 0.55;
+}
+.rainy-window-old-car > i:last-child {
+  right: 0;
+}
+@keyframes rainy-window-old-car {
+  0% {
+    transform: translateX(var(--x0));
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(var(--x1));
+    opacity: 1;
+  }
+  50.1%,
+  100% {
+    transform: translateX(var(--x1));
+    opacity: 0;
+  }
+}
+.rainy-window-old-flash {
+  inset: 0;
+  opacity: 0;
+  animation: rainy-window-old-flash 1.6s ease-out var(--t) both;
+}
+@keyframes rainy-window-old-flash {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: var(--o);
+  }
+  12% {
+    opacity: calc(var(--o) * 0.15);
+  }
+  22% {
+    opacity: var(--o);
+  }
+  60% {
+    opacity: calc(var(--o) * 0.35);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .rainy-window * {
+    animation: none !important;
+  }
+  .rainy-window .rainy-window-green {
+    opacity: 0;
+  }
+  .rainy-window .rainy-window-traffic {
+    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 0.4)) scale(0.45);
+    opacity: 0.8;
+  }
+  .rainy-window .rainy-window-plink {
+    opacity: 1;
+  }
+  .rainy-window .rainy-window-run {
+    transform: translateY(calc(var(--fall) * 0.4));
+  }
+}
+.reduce-motion .rainy-window * {
+  animation: none !important;
+}
+.reduce-motion .rainy-window .rainy-window-green {
+  opacity: 0;
+}
+.reduce-motion .rainy-window .rainy-window-traffic {
+  transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 0.4)) scale(0.45);
+  opacity: 0.8;
+}
+.reduce-motion .rainy-window .rainy-window-plink {
+  opacity: 1;
+}
+.reduce-motion .rainy-window .rainy-window-run {
+  transform: translateY(calc(var(--fall) * 0.4));
+}

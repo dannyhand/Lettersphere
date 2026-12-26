@@ -1,0 +1,197 @@
+@@about
+Far below the light, where the animals make their own: jellyfish rise through the dark, an anglerfish waits with its lure lit, a dumbo octopus flaps its ears, smoke climbs from vents among tube worms, a small submarine searches with its lamp, a wreck lies on a ridge, and a whale goes by far off. It's all SVG, moved by CSS.
+@@one octopus
+@@call octopus(180)
+@@win A great whale swims across, lit along its side, and the water lights up behind it, with a school of lanternfish in its wake.
+@@things
+/** A dumbo octopus, `size` px across, hovering and flapping its ears. */
+export const octopus = (size) => box(size, size, dumbo(size / 2, size * 0.52, size * 0.74, 0, -size * 0.05));
+
+/** A jellyfish, `size` px tall, its bell closing and opening. colour: 'teal', 'pink', 'violet' or 'blue'. */
+export const jellyfish = (size, colour = 'pink') =>
+  box(
+    size,
+    size,
+    el('deep-sea-jelly', { left: `${fx(size * 0.2)}px`, top: '0', width: `${fx(size * 0.611)}px`, height: `${size}px` }, `<div class="deep-sea-pulse" style="--d:3s"><svg viewBox="-22 -20 44 72">${jelly(seeded(5), GLOW[colour], `deep-sea-jelly-${colour}`)}</svg></div>`)
+  );
+
+/** An anglerfish, `size` px across, its lure brightening and dimming. */
+export function anglerfish(size) {
+  const w = size * 0.86;
+  const u = w / 52;
+  return box(
+    size,
+    size,
+    el(
+      'deep-sea-hover',
+      { left: `${fx(size * 0.03)}px`, top: `${fx(size * 0.17)}px`, width: `${fx(w)}px`, height: `${fx(w * 0.8)}px`, '--dx': `${fx(size * 0.03)}px`, '--dy': `${fx(-size * 0.03)}px` },
+      `<svg viewBox="-26 -26 52 41.6" style="width:100%;height:100%">${ANGLER}</svg>` +
+        sprite(
+          'deep-sea-lure',
+          (21 + 26 - 15) * u,
+          (-13.4 + 26 - 15) * u,
+          30 * u,
+          30 * u,
+          '-15 -15 30 30',
+          `<defs>${rad('deep-sea-lure', [[0, '#f2fffb'], [0.13, '#9dfff0'], [0.22, '#1fd1c1', 0.55], [0.6, '#1fd1c1', 0.14], [1, '#1fd1c1', 0]])}</defs><circle r="15" style="fill:url(#deep-sea-lure)"/>`
+        )
+    ),
+    'deep-sea-cut'
+  );
+}
+
+/** A small research submarine, its lamp feeling about, filling a box of `w` x `h` px. */
+export function submarine(w, h) {
+  const s = Math.min(h * 0.72, w * 0.42);
+  const k = s / 40;
+  const [x, y] = [w - s * 0.62, h * 0.36];
+  const reach = w;
+  return box(
+    w,
+    h,
+    el(
+      'deep-sea-hover',
+      { left: `${fx(x - s / 2)}px`, top: `${fx(y - s * 0.4)}px`, width: `${fx(s)}px`, height: `${fx(s * 0.78)}px`, '--dx': `${fx(-s * 0.08)}px`, '--dy': `${fx(s * 0.12)}px` },
+      sprite(
+        'deep-sea-beam',
+        s / 2 - 14 * k - reach,
+        s * 0.4 + 9.4 * k - reach * 0.35,
+        reach,
+        reach * 0.7,
+        '-100 -35 100 70',
+        `<defs>${lin('deep-sea-lamp', [[0, '#fff6c8', 0.62], [0.35, '#ffeeb0', 0.2], [1, '#ffeeb0', 0]], [1, 0, 0, 0])}</defs><path d="M0-1.5L-100-25V25L0 1.5Z" style="fill:url(#deep-sea-lamp)"/><path d="M0-1L-100-13V13L0 1Z" style="fill:url(#deep-sea-lamp);fill-opacity:.6"/>`
+      ) + `<svg viewBox="-20 -16 40 31.2" style="position:absolute;inset:0;width:100%;height:100%">${SUBMARINE}</svg>`
+    ),
+    'deep-sea-cut'
+  );
+}
+
+/** A great whale lit along its side, in a box of `w` x `h` px. */
+export function litWhale(w, h) {
+  const L = Math.min(w * 0.94, h * 2);
+  return box(
+    w,
+    h,
+    defs(GLOW_FILLS) +
+      el(
+        '',
+        { left: `${fx((w - L) / 2)}px`, top: `${fx((h - L * 0.44) / 2)}px`, width: `${fx(L)}px`, height: `${fx(L * 0.44)}px` },
+        `<div class="deep-sea-swell deep-sea-on"><svg viewBox="-64 -20 118 52" style="width:100%;height:100%">${whale('#1a5266', ['teal', 'pink', 'blue'])}</svg></div>`
+      ),
+    'deep-sea-cut'
+  );
+}
+
+/** A clump of tube worms, `size` px across, swaying. Another `seed` grows another. */
+export const wormClump = (size, seed = 3) =>
+  box(size, size, rocker(size / 2, size * 0.97, [size * 0.5, size * 0.97, size * 0.5, size * 0.03], tubeWorms(seeded(seed), 9, size * 0.66), { turn: 3, secs: 3.4 }));
+
+/** A vent in the sea bed, smoking, `size` px across. */
+export function vent(size, seed = 7) {
+  const s = size * 0.46;
+  const [x, y] = [size * 0.46, size * 0.97];
+  let smoke = '';
+  for (let i = 0; i < 4; i++) {
+    const q = size * 0.36;
+    smoke += el('deep-sea-smoke', {
+      left: `${fx(x - q / 2)}px`,
+      top: `${fx(y - s - q * 0.7)}px`,
+      width: `${fx(q)}px`,
+      height: `${fx(q)}px`,
+      '--dx': `${fx(size * [0.1, 0.02, 0.14, 0.06][i])}px`,
+      '--up': `${fx(-size * 0.42)}px`,
+      '--d': '6s',
+      '--delay': `${fx(-1.5 * i)}s`,
+      '--rs': fx(0.12 + i * 0.24),
+    });
+  }
+  return box(
+    size,
+    size,
+    defs(rad('deep-sea-vent', [[0, '#ff9a64', 0.5], [1, '#ff8a5c', 0]])) +
+      screen(`<g transform="translate(${fx(x)} ${fx(y)})">${chimney(seeded(seed), s)}</g>`) +
+      smoke,
+    'deep-sea-cut'
+  );
+}
+
+/** Lanternfish going by, one school after another, filling a box of `w` x `h` px. */
+export function lanternfishes(w, h, seed = 6) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let out = '';
+  for (let g = 0; g < 3; g++) {
+    let school = '';
+    for (let i = 0; i < 9; i++)
+      school += lanternfish(-46 + (i % 5) * 21 + between(r, -6, 6), -14 + Math.floor(i / 5) * 20 + between(r, -8, 8), between(r, 0.8, 1.25), GLOW[['teal', 'pink', 'blue'][g]][0]);
+    const s = m * 0.86;
+    out += sprite('deep-sea-swim', 0, h * [0.02, 0.33, 0.6][g], s, s * 0.44, '-60 -28 120 53', school, {
+      '--from': `${fx(-s * 1.05)}px`,
+      '--to': `${fx(w + s * 0.05)}px`,
+      '--d': `${9 + g * 2}s`,
+      '--delay': `${fx(-3.6 - g * 3.4)}s`,
+      '--rs': 0.35 + g * 0.2,
+    });
+  }
+  return box(w, h, out, 'deep-sea-cut');
+}
+
+/** A ship that went down long ago, in a box of `w` x `h` px. */
+export function shipwreck(w, h) {
+  const s = Math.min(w * 0.8, h * 1.75);
+  return box(
+    w,
+    h,
+    defs(GLOW_FILLS) +
+      el('deep-sea-full', { background: 'radial-gradient(ellipse 70% 80% at 50% 45%, rgba(70, 175, 190, 0.5), transparent)' }) +
+      screen(
+        `<g transform="translate(${fx(w * 0.48)} ${fx(h * 0.78)}) rotate(-7) scale(${fx(s / 150)})">${WRECK}<circle cx="-22" cy="5.5" r="8" style="fill:url(#deep-sea-g-teal)"/><circle cx="14" cy="6" r="7" style="fill:url(#deep-sea-g-teal)"/></g>` +
+          land([[0, h * 0.86], [w * 0.3, h * 0.82], [w * 0.7, h * 0.86], [w, h * 0.8]], w, h, '#061c28')
+      ),
+    'deep-sea-cut'
+  );
+}
+
+/** Sea pens, glowing, `size` px across. */
+export const seaPens = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      [['pink', 0.27, 0.66, -9], ['teal', 0.53, 0.86, 2], ['violet', 0.78, 0.58, 11]]
+        .map(([c, x, s, a]) => `<g transform="translate(${fx(size * x)} ${fx(size * 0.95)}) rotate(${a})">${seaPen(size * s, GLOW[c][1])}</g>`)
+        .join('')
+    )
+  );
+@@css
+/* a jellyfish on its own: rocking as it hangs there */
+.deep-sea-jelly {
+  will-change: transform;
+  animation: deep-sea-jelly 5s ease-in-out infinite alternate;
+}
+@keyframes deep-sea-jelly {
+  from {
+    transform: translateY(2%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-2%) rotate(3deg);
+  }
+}
+/* a whale that goes on swimming where it is */
+.deep-sea-on {
+  animation-duration: 3s;
+  animation-iteration-count: infinite;
+}
+@@paper linear-gradient(#0b3a4d, #04141f)
+@@items
+{ id: 'octopus', name: { en: 'Dumbo octopus', es: 'Pulpo dumbo' }, draw: (s) => octopus(s) },
+{ id: 'jelly', name: { en: 'Pink jellyfish', es: 'Medusa rosa' }, draw: (s) => jellyfish(s, 'pink') },
+{ id: 'whale', name: { en: 'Glowing whale', es: 'Ballena luminosa' }, fills: true, draw: (w, h) => litWhale(w, h) },
+{ id: 'angler', name: { en: 'Anglerfish', es: 'Rape abisal' }, draw: (s) => anglerfish(s) },
+{ id: 'vent', name: { en: 'Smoking vent', es: 'Chimenea submarina' }, draw: (s) => vent(s) },
+{ id: 'submarine', name: { en: 'Submarine', es: 'Submarino' }, fills: true, draw: (w, h) => submarine(w, h) },
+{ id: 'worms', name: { en: 'Tube worms', es: 'Gusanos de tubo' }, draw: (s) => wormClump(s) },
+{ id: 'blue-jelly', name: { en: 'Blue jellyfish', es: 'Medusa azul' }, draw: (s) => jellyfish(s, 'blue') },
+{ id: 'lanternfish', name: { en: 'Lanternfish', es: 'Peces linterna' }, fills: true, draw: (w, h) => lanternfishes(w, h) },
+{ id: 'pens', name: { en: 'Sea pens', es: 'Plumas de mar' }, draw: (s) => seaPens(s) },
+{ id: 'wreck', name: { en: 'Shipwreck', es: 'Naufragio' }, fills: true, draw: (w, h) => shipwreck(w, h) },

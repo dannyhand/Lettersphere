@@ -1,0 +1,347 @@
+/*! Plum, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for plum.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.plum {
+  position: relative;
+}
+.plum-scene,
+.plum-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.plum-scene {
+  background: #1b1324;
+}
+.plum > * {
+  position: absolute;
+}
+.plum svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plum-shape {
+  will-change: transform;
+}
+
+.plum-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.plum-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.plum-firefly {
+  animation: plum-firefly var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes plum-firefly {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0.15;
+  }
+}
+
+.plum-glow {
+  inset: 0;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.plum-sway,
+.plum-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.plum-sway > svg,
+.plum-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.plum-fall {
+  top: 0;
+  will-change: transform;
+  animation: plum-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes plum-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.plum-sway {
+  animation: plum-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes plum-sway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+.plum-fall.plum-sway {
+  animation:
+    plum-fall var(--d) linear var(--delay, 0s) infinite,
+    plum-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.plum-fall.plum-tumble {
+  animation:
+    plum-fall var(--d) linear var(--delay, 0s) infinite,
+    plum-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes plum-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.plum-tumble {
+  animation: plum-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.plum-sway > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* pictures that are the inside of a piece that moves */
+.plum-vsway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.plum-vsway {
+  will-change: transform;
+  animation: plum-vsway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes plum-vsway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+.plum-spark {
+  width: 1.7cqmin;
+  height: 1.7cqmin;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe3ee, rgba(255, 143, 171, 0.7) 45%, transparent);
+}
+
+/* clouds sailing past the moon and back */
+.plum-sail {
+  will-change: transform;
+  animation: plum-sail var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes plum-sail {
+  from {
+    transform: translateX(calc(var(--far) * -1));
+  }
+  to {
+    transform: translateX(var(--far));
+  }
+}
+
+/* the light round a lantern left in a tree */
+.plum-lantern {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 205, 120, 0.6),
+    rgba(255, 170, 90, 0.2) 45%,
+    transparent
+  );
+  animation: plum-lantern 3.4s ease-in-out infinite alternate;
+}
+@keyframes plum-lantern {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.plum-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: plum-win 4s ease-in-out both;
+}
+@keyframes plum-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.plum-win > * {
+  position: absolute;
+}
+
+/* a light that swells and dies away */
+.plum-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 214, 0.9),
+    rgba(255, 210, 122, 0.45) 40%,
+    transparent
+  );
+  animation: plum-vflare 3.8s ease-in-out both;
+}
+@keyframes plum-vflare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+.plum-pinkflare {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 232, 244, 0.8),
+    rgba(240, 160, 220, 0.4) 40%,
+    transparent
+  );
+}
+
+/* the win: fruit coming down */
+.plum-ctumble {
+  will-change: transform;
+  animation: plum-ctumble var(--d) cubic-bezier(0.45, 0.15, 0.8, 0.75) var(--t) both;
+}
+@keyframes plum-ctumble {
+  to {
+    transform: translate(var(--dx), var(--fall)) rotate(var(--spin));
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a plum rocking */
+.plum-nod {
+  will-change: transform;
+  animation: plum-nod 3.2s ease-in-out infinite alternate;
+}
+@keyframes plum-nod {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+/* a lantern swinging on its string */
+.plum-swing {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: plum-swing 2.6s ease-in-out infinite alternate;
+}
+@keyframes plum-swing {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+/* fruit pouring down, over and over */
+.plum-pour {
+  will-change: transform;
+  animation: plum-pour var(--d) linear var(--delay) infinite;
+}
+@keyframes plum-pour {
+  to {
+    transform: translate(var(--dx), var(--fall)) rotate(var(--spin));
+  }
+}
+/* a leaf floating */
+.plum-flutter {
+  will-change: transform;
+  animation: plum-flutter 4.4s ease-in-out infinite alternate;
+}
+@keyframes plum-flutter {
+  from {
+    transform: translate(-6%, -3%) rotate(-32deg) scale(0.86);
+  }
+  to {
+    transform: translate(6%, 3%) rotate(26deg) scale(0.86);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .plum * {
+    animation: none !important;
+  }
+  .plum .plum-firefly {
+    opacity: 0.45;
+  }
+  .plum .plum-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+}
+.reduce-motion .plum * {
+  animation: none !important;
+}
+.reduce-motion .plum .plum-firefly {
+  opacity: 0.45;
+}
+.reduce-motion .plum .plum-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}

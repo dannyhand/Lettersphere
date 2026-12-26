@@ -1,0 +1,434 @@
+/*! Fireworks, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for fireworks.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.fireworks {
+  position: relative;
+}
+.fireworks-scene,
+.fireworks-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.fireworks-scene {
+  background: #0d0b1e;
+}
+.fireworks > * {
+  position: absolute;
+}
+.fireworks svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fireworks-shape {
+  will-change: transform;
+}
+
+.fireworks-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fireworks-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in fireworks.js) */
+.fireworks-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.fireworks-float {
+  animation: fireworks-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes fireworks-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.fireworks-spin {
+  animation: fireworks-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes fireworks-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fireworks-glow {
+  inset: 0;
+}
+
+/* pictures that are the inside of a piece that moves */
+.fireworks-burst > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the win: a flash from the middle of a wheel */
+.fireworks-gleam {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: fireworks-gleam 1.3s ease-out var(--t) both;
+}
+@keyframes fireworks-gleam {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* One shell is four pieces sharing one clock (--d, --delay): the rocket goes
+   up in the first tenth of it, the burst opens, sags and fades over the next
+   half, and the sky is dark for the rest. */
+.fireworks-trail {
+  border-radius: 2px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: fireworks-trail var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes fireworks-trail {
+  0% {
+    transform: translateY(0) scaleY(0.3);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  10% {
+    transform: translateY(var(--rise)) scaleY(1);
+    opacity: 1;
+  }
+  12%,
+  100% {
+    transform: translateY(var(--rise)) scaleY(0.2);
+    opacity: 0;
+  }
+}
+
+.fireworks-burst {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: fireworks-burst var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes fireworks-burst {
+  0%,
+  10.5% {
+    transform: translateY(0) scale(0.04);
+    opacity: 0;
+  }
+  11.5% {
+    opacity: 1;
+  }
+  30% {
+    transform: translateY(0) scale(0.9);
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(var(--sag)) scale(1);
+    opacity: 0.45;
+  }
+  66%,
+  100% {
+    transform: translateY(calc(var(--sag) * 1.8)) scale(1.03);
+    opacity: 0;
+  }
+}
+
+.fireworks-flash {
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: fireworks-flash var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes fireworks-flash {
+  0%,
+  10.5% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40%,
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* its light on the water, in glints */
+.fireworks-mirror {
+  opacity: 0;
+  will-change: opacity;
+  animation: fireworks-mirror var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes fireworks-mirror {
+  0%,
+  10.5% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  52%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.fireworks-mirror > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* smoke hanging in the sky after them */
+.fireworks-haze {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(170, 160, 210, 0.13), transparent);
+}
+
+/* the red lamps on top of the city's masts */
+.fireworks-beacons {
+  inset: 0;
+  animation: fireworks-beacons 2.6s ease-in-out infinite;
+}
+@keyframes fireworks-beacons {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  60%,
+  85% {
+    opacity: 0.1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* a boat going slowly by (as fireworks-swim does: across the screen, --w its own width) */
+.fireworks-boat {
+  left: 0;
+  will-change: transform;
+  animation: fireworks-swim var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes fireworks-swim {
+  from {
+    transform: translateX(calc(var(--w) * -1));
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+
+/* the win's shells: the same burst and flash, fired once, at --t */
+.fireworks-burst.fireworks-once {
+  animation: fireworks-once 2.2s ease-out var(--t) both;
+}
+@keyframes fireworks-once {
+  0% {
+    transform: translateY(0) scale(0.04);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  40% {
+    transform: translateY(0) scale(0.92);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(var(--sag)) scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(calc(var(--sag) * 1.8)) scale(1.03);
+    opacity: 0;
+  }
+}
+
+.fireworks-flash.fireworks-once {
+  animation: fireworks-flash-once 1.4s ease-out var(--t) both;
+}
+@keyframes fireworks-flash-once {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.fireworks-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fireworks-win 4s ease-in-out both;
+}
+@keyframes fireworks-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.fireworks-win > * {
+  position: absolute;
+}
+
+/* ...and gold rain, a sheet of it at a time (js: cluster) */
+.fireworks-rain {
+  opacity: 0;
+  transform: scale(var(--s));
+  will-change: transform, opacity;
+  animation: fireworks-rain 2.4s ease-in var(--t) both;
+}
+@keyframes fireworks-rain {
+  0% {
+    transform: translateY(0) scale(var(--s));
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--fall)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the boat, on the water */
+.fireworks-afloat {
+  transform-origin: 50% 78%;
+  animation: fireworks-afloat 3.8s ease-in-out infinite alternate;
+}
+@keyframes fireworks-afloat {
+  from {
+    transform: translateY(-2%) rotate(-1.3deg);
+  }
+  to {
+    transform: translateY(2%) rotate(1.3deg);
+  }
+}
+/* the sky lighting up over the crowd */
+.fireworks-skylight {
+  position: absolute;
+  opacity: 0;
+  animation: fireworks-skylight 4.8s ease-out var(--delay) infinite;
+}
+@keyframes fireworks-skylight {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  55%,
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+/* a sparkler: three bursts of sparks, each jumping to a new place in turn, and its light */
+.fireworks-fizz {
+  animation: fireworks-fizz 0.48s step-end var(--delay) infinite;
+}
+@keyframes fireworks-fizz {
+  0% {
+    transform: rotate(0deg) scale(0.9);
+    opacity: 1;
+  }
+  25% {
+    transform: rotate(97deg) scale(0.55);
+    opacity: 0.8;
+  }
+  50% {
+    transform: rotate(201deg) scale(1);
+    opacity: 0.9;
+  }
+  75% {
+    transform: rotate(293deg) scale(0.3);
+    opacity: 0.4;
+  }
+}
+.fireworks-shine {
+  position: absolute;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 210, 120, 0.42),
+    rgba(255, 190, 90, 0.12) 55%,
+    transparent
+  );
+  animation: fireworks-shine 0.34s ease-in-out infinite alternate;
+}
+@keyframes fireworks-shine {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .fireworks * {
+    animation: none !important;
+  }
+  .fireworks .fireworks-burst.fireworks-rest {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  .fireworks .fireworks-boat {
+    transform: translateX(calc(var(--rs) * 100cqw));
+  }
+}
+.reduce-motion .fireworks * {
+  animation: none !important;
+}
+.reduce-motion .fireworks .fireworks-burst.fireworks-rest {
+  transform: scale(0.92);
+  opacity: 0.85;
+}
+.reduce-motion .fireworks .fireworks-boat {
+  transform: translateX(calc(var(--rs) * 100cqw));
+}

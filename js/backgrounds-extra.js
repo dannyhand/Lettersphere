@@ -30,8 +30,12 @@ import {
   sprite,
   view,
   strip,
+  band,
   land,
   mix,
+  starDust,
+  GLINT,
+  ring,
 } from './bg-kit.js';
 import { BIRD, FEATHERS, throughPoints } from './painting.js';
 import { pictureKeeper } from './painter.js';
@@ -792,7 +796,7 @@ function rainTile(r, id, w, hgt, n, op, len) {
     lines += `<line x1="${fx(x)}" y1="${fx(y)}" x2="${fx(x - len * 0.12)}" y2="${fx(y + len)}"/>`;
     lines += `<line x1="${fx(x)}" y1="${fx(y - hgt)}" x2="${fx(x - len * 0.12)}" y2="${fx(y - hgt + len)}"/>`;
   }
-  return `<svg class="bg-tile" width="200%" height="200%" style="top:-${hgt}px;left:-${w}px"><defs><pattern id="${id}" width="${w}" height="${hgt}" patternUnits="userSpaceOnUse"><g style="stroke:var(--text);stroke-opacity:${op};stroke-width:1.3;stroke-linecap:round">${lines}</g></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+  return `<svg width="200%" height="200%" style="top:-${hgt}px;left:-${w}px"><defs><pattern id="${id}" width="${w}" height="${hgt}" patternUnits="userSpaceOnUse"><g style="stroke:var(--text);stroke-opacity:${op};stroke-width:1.3;stroke-linecap:round">${lines}</g></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
 }
 
 /**
@@ -816,28 +820,28 @@ function pixels(rows, colors, p, x0 = 0, y0 = 0) {
   return out;
 }
 
-// Pixel cats. O outline (a darker shade of the fur), B fur, L light fur, P
-// pink (ears, nose), E eye, W the eye's shine. Eyes are also drawn in their
+// Pixel cats. O outline (a darker shade of the fur), B fur, S stripes, L light
+// fur, P pink (ears, nose), E eye, W the eye's shine. Eyes are also drawn in their
 // own layer so they can blink; the tail has two frames, so it swishes.
 const CAT_SIT = [
   '..O.......O.......',
   '.OPO.....OPO......',
   '.OPBO...OBPO......',
-  '.OBBBOOOBBBO......',
-  'OBBBBBBBBBBBO.....',
-  'OBBBBBBBBBBBO.....',
+  '.OBSBOOOBSBO......',
+  'OBBBSBSBSBBBO.....',
+  'OBBBBBSBBBBBO.....',
   'OBWEBBBBBWEBO.....',
-  'OBEEBBBBBEEBO.....',
+  'OSEEBBBBBEESO.....',
   'OBBBLLPLLBBBO.....',
   '.OBBLLLLLBBO......',
   '..OBBLLLBBBOO.....',
-  '..OBLLLBBBBBBO....',
-  '.OBBLLLBBBBBBBO...',
-  '.OBBLLLBBBBBBBO...',
-  '.OBBLLLBBBBBBBBO..',
+  '..OBLLLBBBBSBO....',
+  '.OBBLLLBBBBBSBO...',
+  '.OBBLLLBBBSBBBO...',
+  '.OBBLLLBBBBSSBBO..',
   '.OBBLLBBBBBBBBBO..',
-  '.OBLOLBBBBBBBBBO..',
-  '.OLLOLLOBBBBBBBO..',
+  '.OBLOLBBBSBBBBBO..',
+  '.OLLOLLOBBSBBBBO..',
   '..OOOOOOOOOOOOO...',
 ];
 const CAT_TAILS = [
@@ -864,10 +868,10 @@ const CAT_LOAF = [
   '..O.......O.........',
   '.OPO.....OPO........',
   '.OPBO...OBPO........',
-  '.OBBBOOOBBBOOOOOO...',
-  'OBBBBBBBBBBBBBBBBOO.',
-  'OBWEBBBBBWEBBBBBBBBO',
-  'OBEEBBBBBEEBBBBBBBBO',
+  '.OBSBOOOBSBOOOOOO...',
+  'OBBBSBSBSBBBSBBSBOO.',
+  'OBWEBBSBBWEBSBBSBBSO',
+  'OBEEBBBBBEEBBSBBSBSO',
   'OBBBLLPLLBBBBBBBBBBO',
   '.OBBLLLLLBBBBBBBBBBO',
   '..OLLOLLOBBBBBBBBBBO',
@@ -888,13 +892,53 @@ const CAT_SLEEP = [
   '....OOOOOOOOOOOBBO..',
   '..............OOO...',
 ];
+// one walking: its body, and two frames of legs
+const CAT_WALK = [
+  '.OO...............O..O..',
+  'OBBO..............OPOPO.',
+  'OBO...............OBSBO.',
+  'OSO..............OBBBWEO',
+  'OBO..............OBBBEEP',
+  'OSBOOOOOOOOOOOOOOBBBLLLO',
+  '.OBBBBSBBSBBSBBSBBBLLLO.',
+  '..OBBBSBBSBBSBBSBBBLOO..',
+  '...OBBBBBBBBBBBBBBBBO...',
+  '...OBBBBLLLLLLLBBBBBO...',
+];
+const CAT_LEGS = [
+  [
+    '..OBBOOBBOOOOOBBOOBBO...',
+    '.OBBO..OBO...OBO..OBBO..',
+    '.OLO...OLO...OLO...OLLO.',
+    '.OOO...OOO...OOO...OOOO.',
+  ],
+  [
+    '...OBBBBOOOOOOOOBBBO....',
+    '....OBBO.......OBBO.....',
+    '....OLLO.......OLLO.....',
+    '....OOOO.......OOOO.....',
+  ],
+];
+// a kitten's head, looking out of a box
+const KITTEN = [
+  '..O.....O..',
+  '.OPO...OPO.',
+  '.OBBOOOBBO.',
+  'OBBSBSBSBBO',
+  'OBWEBBBWEBO',
+  'OBEEBBBEEBO',
+  'OBBLLPLLBBO',
+  '.OBLLLLLBO.',
+];
 const CAT_COATS = [
-  { O: '#8a4416', B: '#e5893a', L: '#f8e8d2', W: '#d8ff9a' }, // ginger
-  { O: '#4b505c', B: '#959baa', L: '#e0e4ea', W: '#ffe07a' }, // grey
-  { O: '#5e5e78', B: '#26262f', L: '#3a3a48', W: '#c6ff5a' }, // black
-  { O: '#7d7a72', B: '#ece8df', L: '#ffffff', W: '#9fe8ff' }, // white
-  { O: '#5e5e78', B: '#23232c', L: '#f0eee8', W: '#9fe8ff' }, // tuxedo
-  { O: '#5a3a22', B: '#a87b52', L: '#e8d5bd', W: '#ffd84a' }, // brown tabby
+  { O: '#8a4416', B: '#e5893a', S: '#c56a26', L: '#f8e8d2', W: '#d8ff9a' }, // ginger
+  { O: '#4b505c', B: '#959baa', S: '#767c8c', L: '#e0e4ea', W: '#ffe07a' }, // grey
+  { O: '#5e5e78', B: '#26262f', S: '#26262f', L: '#3a3a48', W: '#c6ff5a' }, // black
+  { O: '#7d7a72', B: '#ece8df', S: '#ece8df', L: '#ffffff', W: '#9fe8ff' }, // white
+  { O: '#5e5e78', B: '#23232c', S: '#23232c', L: '#f0eee8', W: '#9fe8ff' }, // tuxedo
+  { O: '#5a3a22', B: '#a87b52', S: '#80583a', L: '#e8d5bd', W: '#ffd84a' }, // brown tabby
+  { O: '#6b5140', B: '#e6d3b3', S: '#c9ae8a', L: '#fff6e4', W: '#9fe8ff' }, // cream
+  { O: '#36465f', B: '#6c83a6', S: '#54698a', L: '#c9d7ea', W: '#ffd84a' }, // smoky blue
 ];
 // the win: a neon cat's head that flickers on, and paw prints
 const NEON_CAT = [
@@ -970,104 +1014,9 @@ export const EXTRA_DESIGNS = {
 
   aurora,
 
-  // A spiral galaxy turning slowly among soft nebulas and stars.
-  cosmos(r) {
-    let stars = '';
-    for (let i = 0; i < 170; i++) {
-      stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 1000)}" r="${fx(between(r, 0.5, 1.6))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.25, 0.75))}"/>`;
-    }
-    let h = el(
-      'bg-drift',
-      { '--d': '90s' },
-      `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${stars}</svg>`
-    );
-    // a soft glowing cloud of colour c, drifting
-    const nebula = (x, y, s, c, o) =>
-      el('bg-shape bg-float', {
-        left: `${x}%`,
-        top: `${y}%`,
-        width: `${s}vmin`,
-        height: `${s * 0.7}vmin`,
-        'border-radius': '50%',
-        background: `radial-gradient(closest-side, ${tint(c, o)}, transparent)`,
-        '--dx': `${fx(between(r, -6, 6))}vmin`,
-        '--dy': `${fx(between(r, -4, 4))}vmin`,
-        ...timing(r, 30, 50),
-      });
-    h +=
-      nebula(-20, 50, 110, 'accent', 30) +
-      nebula(40, -10, 90, 'accent-2', 17) +
-      nebula(20, 20, 70, 'accent', 18);
-    for (let i = 0; i < 14; i++) {
-      h += el('bg-shape bg-twinkle', {
-        left: `${fx(r() * 100)}%`,
-        top: `${fx(r() * 100)}%`,
-        width: '0.8vmin',
-        height: '0.8vmin',
-        'border-radius': '50%',
-        background: `var(--${i % 3 ? 'text' : 'accent-2'})`,
-        ...timing(r, 3, 7),
-      });
-    }
-    h += el(
-      'bx-galaxy',
-      {},
-      el('bg-spin bx-fillbox', { '--d': '220s' }, `<svg viewBox="-100 -100 200 200">${galaxy(r, 300)}</svg>`)
-    );
-    h += el(
-      'bx-galaxy bx-galaxy-far',
-      {},
-      el('bg-spin bx-fillbox', { '--d': '160s' }, `<svg viewBox="-100 -100 200 200">${galaxy(r, 120)}</svg>`)
-    );
-    return h;
-  },
+  cosmos,
 
-  // A circuit board: copper traces from a chip, with signals running along them.
-  circuit(r) {
-    const { svg, traces, chip } = board(r);
-    layout.board = { traces, chip };
-    let h = el('bg-glow', {
-      background: `radial-gradient(circle at ${chip.x}px ${chip.y}px, ${tint('accent', 10)}, transparent 45%)`,
-    });
-    h += screen(svg);
-    // signals: dots that travel along some traces (animated once they exist)
-    const moving = traces.filter((t) => t.len > 160).slice(0, 14);
-    let dots = '';
-    moving.forEach((t, i) => {
-      dots += `<div class="bx-signal" data-i="${i}" style="left:0;top:0;opacity:0"></div>`;
-    });
-    h += dots;
-    return {
-      html: h,
-      // (once on screen) each signal dot gets its own animation along its trace, made here as keyframes
-      after(box) {
-        const running = [...box.querySelectorAll('.bx-signal')].map((dot) => {
-          const t = moving[Number(dot.dataset.i)];
-          const frames = [];
-          let run = 0;
-          const travel = 0.78; // of each cycle; the rest is a pause before the next signal
-          t.pts.forEach(([x, y], k) => {
-            if (k) run += Math.hypot(x - t.pts[k - 1][0], y - t.pts[k - 1][1]);
-            frames.push({
-              transform: `translate(${x - 4}px, ${y - 4}px)`,
-              opacity: k === 0 ? 0 : 1,
-              offset: (run / t.len) * travel,
-            });
-          });
-          frames[frames.length - 1].opacity = 0;
-          frames.push({ ...frames[frames.length - 1], offset: 1 });
-          const duration = ((t.len / between(r, 90, 160)) * 1000) / travel;
-          return dot.animate(frames, {
-            duration,
-            iterations: Infinity,
-            delay: -r() * duration,
-            easing: 'linear',
-          });
-        });
-        return () => running.forEach((a) => a.cancel());
-      },
-    };
-  },
+  circuit,
 
   // A neon city skyline with lit windows, a neon moon and light trails below.
   'neon-blue'(r) {
@@ -1150,317 +1099,7 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // A ringworld rising from the horizon of a dark planet at sunrise: the
-  // inside of the ring is a ribbon of seas, lands and clouds, lit on the sun's
-  // side and dotted with lights on the night side. Over it a holographic
-  // display: a target locked on the ring, turning reticles, corner brackets, a
-  // range ladder and a slow scan line. Now and then a ship crosses.
-  ringworld(r) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const M = Math.min(W, H);
-    const horizon = H * 0.82; // top of the planet
-    const planetR = Math.max(W, H) * 1.6;
-    const pcx = W / 2;
-    const pcy = horizon + planetR;
-    // the planet's edge (a huge circle below the horizon): its height at x
-    const limbY = (x) => pcy - Math.sqrt(Math.max(planetR * planetR - (x - pcx) ** 2, 0));
-    const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
-    const sun = { x: W * 0.82, y: limbY(W * 0.82) - 2 };
-    layout.ring = ring;
-    layout.horizon = horizon;
-    layout.sun = sun;
-    layout.planet = { x: pcx, y: pcy, r: planetR };
-    const cos = Math.cos((ring.rot * Math.PI) / 180);
-    const sin = Math.sin((ring.rot * Math.PI) / 180);
-    // a point on the ring's rim (a = 0 right, PI/2 top), moved `off` px inwards
-    const at = (a, off = 0) => {
-      let nx = Math.cos(a) / ring.rx;
-      let ny = -Math.sin(a) / ring.ry;
-      const nl = Math.hypot(nx, ny);
-      nx /= nl;
-      ny /= nl;
-      const x = ring.rx * Math.cos(a) - nx * off;
-      const y = -ring.ry * Math.sin(a) - ny * off;
-      return [ring.cx + x * cos - y * sin, ring.cy + x * sin + y * cos];
-    };
-    // the ribbon is narrow far away at the top and widens as it comes towards us
-    const width = (a) => M * (0.042 + 0.11 * Math.pow(1 - Math.sin(a), 1.3));
-    const N = 180;
-    const A0 = -0.03 * Math.PI; // (the legs end off-screen: further round, they would come back into view)
-    const A1 = 1.03 * Math.PI;
-    // the ribbon in N segments: segment i's angle round the ring; the point a
-    // fraction f across the ribbon's width there (0 inner edge, 1 outer); a point as path data
-    const angle = (i) => A0 + (i / N) * (A1 - A0);
-    // the point a fraction `f` across the ribbon's width at segment i (0 its
-    // inner edge, 1 its outer)
-    const across = (i, f) => at(angle(i), width(angle(i)) * f);
-    // a point as path data: "x y"
-    const P = ([x, y]) => `${fx(x)} ${fx(y)}`;
-    // a strip of the ribbon from segment i0 to i1, between fractions f0 and f1 across
-    const strip = (i0, i1, f0, f1) => {
-      let d = `M${P(across(i0, f0))}`;
-      for (let i = i0 + 1; i <= i1; i++) d += `L${P(across(i, f0))}`;
-      for (let i = i1; i >= i0; i--) d += `L${P(across(i, f1))}`;
-      return d + 'Z';
-    };
-    // a line along the whole ribbon, fraction f across it
-    const edge = (f) => {
-      let d = `M${P(across(0, f))}`;
-      for (let i = 1; i <= N; i++) d += `L${P(across(i, f))}`;
-      return d;
-    };
-    // smooth noise along the ring, for continents
-    const smooth = (step) => {
-      const knots = Array.from({ length: Math.ceil(N / step) + 2 }, () => r());
-      return (i) => {
-        const k = Math.floor(i / step);
-        const t = (1 - Math.cos(((i % step) / step) * Math.PI)) / 2;
-        return knots[k] * (1 - t) + knots[k + 1] * t;
-      };
-    };
-    // continents: wherever the noise rises past a level, land spreads across
-    // the ribbon (wider where it rises higher), its middle wandering; deserts
-    // lie inside the biggest ones
-    const big = smooth(16);
-    const wander = smooth(7);
-    const coast = smooth(3);
-    // land (or anything) where the noise is above `level`: one path. For each
-    // segment, span(i) is the part of the width it covers ([from, to], or null);
-    // a run of covered segments becomes one shape (flush)
-    const shapes = (level, grow) => {
-      // the part of the ribbon's width that is land at segment i: [from, to]
-      // as fractions, or null where the noise is below the level
-      const span = (i) => {
-        const v = big(i) + (coast(i) - 0.5) * 0.12;
-        if (v <= level) return null;
-        const half = Math.min(((v - level) / (1 - level)) * grow, 0.48);
-        const mid = Math.min(Math.max(0.5 + (wander(i) - 0.5) * 0.5, half + 0.02), 0.98 - half);
-        return [mid - half, mid + half];
-      };
-      let d = '';
-      let run = [];
-      // close the run of covered segments gathered so far into one shape (out
-      // along one side, back along the other) and start a new run
-      const flush = () => {
-        if (run.length > 1) {
-          d += `M${P(across(run[0][0], run[0][1]))}`;
-          for (const [i, lo] of run) d += `L${P(across(i, lo))}`;
-          for (let k = run.length - 1; k >= 0; k--) d += `L${P(across(run[k][0], run[k][2]))}`;
-          d += 'Z';
-        }
-        run = [];
-      };
-      for (let i = 0; i <= N; i++) {
-        const sp = span(i);
-        if (sp) run.push([i, sp[0], sp[1]]);
-        else flush();
-      }
-      flush();
-      return d;
-    };
-    const land = shapes(0.36, 1.5);
-    const desert = shapes(0.68, 1.1);
-    // clouds: thin streaks along the ribbon
-    let clouds = '';
-    for (let c = 0; c < 26; c++) {
-      const i0 = Math.floor(r() * (N - 12));
-      const len = 3 + Math.floor(r() * 9);
-      const f = between(r, 0.15, 0.85);
-      clouds += `M${P(across(i0, f))}`;
-      for (let i = i0 + 1; i <= i0 + len; i++) clouds += `L${P(across(i, f + Math.sin(i * 0.9) * 0.05))}`;
-    }
-    // ribs: the ring is built in sections
-    let ribs = '';
-    for (let i = 0; i <= N; i += 6) ribs += `M${P(across(i, 0))}L${P(across(i, 1))}`;
-    const ribbon = strip(0, N, 0, 1);
-    layout.ribbon = ribbon;
-    const mix = (a, b, p) => `color-mix(in srgb, var(--${a}) ${p}%, var(--${b}))`; // p% of theme colour a, the rest b
-    const sea = mix('accent', 'bg', 46);
-    const green = `color-mix(in srgb, ${mix('accent', 'accent-2', 55)} 80%, var(--bg))`;
-    const sand = `color-mix(in srgb, ${mix('accent-2', 'text', 60)} 75%, var(--bg))`;
-    // the ring's ellipse as a soft line (width w, opacity o)
-    const glow = (w, o) =>
-      `<ellipse cx="0" cy="0" rx="${fx(ring.rx)}" ry="${fx(ring.ry)}" transform="translate(${fx(ring.cx)} ${fx(ring.cy)}) rotate(${ring.rot})" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(w)};stroke-opacity:${o}"/>`;
-    const ringSvg =
-      '<defs>' +
-      `<linearGradient id="bx-ringlit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${fx(W)}" y2="0">` +
-      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".3"/><stop offset=".55" stop-color="var(--accent)"/>' +
-      '<stop offset="1" stop-color="var(--accent-2)"/></linearGradient>' +
-      // the sun lights the right-hand side; the left is in shadow
-      `<linearGradient id="bx-daylight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${fx(W)}" y2="0">` +
-      '<stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/>' +
-      '<stop offset="1" stop-color="#fff"/></linearGradient>' +
-      `<mask id="bx-daymask" maskUnits="userSpaceOnUse" x="0" y="0" width="${fx(W)}" height="${fx(H)}"><rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-daylight)"/></mask>` +
-      '</defs>' +
-      glow(M * 0.16, 0.06) +
-      glow(M * 0.08, 0.1) +
-      '<g mask="url(#bx-daymask)">' +
-      `<path d="${ribbon}" style="fill:${sea}"/>` +
-      `<path d="${land}" style="fill:${green}"/>` +
-      `<path d="${desert}" style="fill:${sand}"/>` +
-      `<path d="${clouds}" style="fill:none;stroke:var(--text);stroke-opacity:.42;stroke-width:${fx(M * 0.006)};stroke-linecap:round;stroke-linejoin:round"/>` +
-      `<path d="${ribs}" style="stroke:var(--bg);stroke-opacity:.55;stroke-width:1"/>` +
-      '</g>' +
-      // the rim walls: the outer one catches the light
-      `<path d="${edge(1)}" style="fill:none;stroke:var(--bg);stroke-width:${fx(M * 0.005)}"/>` +
-      `<path d="${edge(1)}" style="fill:none;stroke:url(#bx-ringlit);stroke-width:1;stroke-opacity:.6"/>` +
-      `<path d="${edge(0)}" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(M * 0.008)}"/>` +
-      `<path d="${edge(0)}" style="fill:none;stroke:var(--text);stroke-width:${fx(M * 0.002)};stroke-opacity:.85"/>`;
-    // the sky: stars, thicker along a faint band of the galaxy
-    let stars = '';
-    for (let i = 0; i < 120; i++) {
-      stars += `<circle cx="${fx(r() * W)}" cy="${fx(r() * horizon)}" r="${fx(between(r, 0.5, 1.3))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.18, 0.6))}"/>`;
-    }
-    const band = (t) => [W * (-0.1 + t * 1.2), H * (0.05 + t * 0.5)]; // a point t (0-1) along the galaxy's band, a diagonal
-    for (let i = 0; i < 160; i++) {
-      const [x, y] = band(r());
-      const off = (r() + r() + r() - 1.5) * M * 0.12;
-      stars += `<circle cx="${fx(x + off * 0.45)}" cy="${fx(y - off)}" r="${fx(between(r, 0.4, 1))}" style="fill:var(--${i % 5 ? 'text' : 'accent'});fill-opacity:${fx(between(r, 0.15, 0.5))}"/>`;
-    }
-    const tilt = (Math.atan2(H * 0.5, W * 1.2) * 180) / Math.PI;
-    const [gx, gy] = band(0.5);
-    let h = el('bx-galaxy', {
-      left: `${fx(gx)}px`,
-      top: `${fx(gy)}px`,
-      width: `${fx(Math.hypot(W * 1.2, H * 0.5) * 1.1)}px`,
-      height: `${fx(M * 0.34)}px`,
-      transform: `translate(-50%, -50%) rotate(${fx(tilt)}deg)`,
-    });
-    h += screen(stars + ringSvg);
-    // lights on the night side of the ring
-    for (let i = 0; i < 14; i++) {
-      const k = Math.floor(between(r, 0.62, 0.95) * N);
-      const [x, y] = across(k, between(r, 0.15, 0.85));
-      if (x < 0 || y < 0 || y > horizon) continue;
-      h += el('bg-shape bg-twinkle', {
-        left: `${fx(x)}px`,
-        top: `${fx(y)}px`,
-        width: '0.6vmin',
-        height: '0.6vmin',
-        'border-radius': '50%',
-        background: `var(--${i % 3 ? 'accent-2' : 'text'})`,
-        ...timing(r, 2.5, 6),
-      });
-    }
-    // the planet: night below, a thin sunlit limb, bands of cloud, cities
-    let planet =
-      `<defs><radialGradient id="bx-air" gradientUnits="userSpaceOnUse" cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR + M * 0.08)}">` +
-      `<stop offset="${fx(planetR / (planetR + M * 0.08) - 0.002)}" stop-color="var(--accent-2)" stop-opacity=".5"/>` +
-      '<stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></radialGradient>' +
-      `<radialGradient id="bx-dawn" gradientUnits="userSpaceOnUse" cx="${fx(sun.x)}" cy="${fx(sun.y)}" r="${fx(Math.max(W, H) * 0.7)}" gradientTransform="translate(${fx(sun.x)} ${fx(sun.y)}) scale(1 .22) translate(${fx(-sun.x)} ${fx(-sun.y)})">` +
-      '<stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".06" stop-color="var(--accent-2)" stop-opacity=".75"/>' +
-      '<stop offset=".35" stop-color="var(--accent-2)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></radialGradient></defs>' +
-      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR + M * 0.08)}" style="fill:url(#bx-air)"/>` +
-      `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn)"/>` +
-      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR)}" style="fill:var(--bg)"/>`;
-    for (let k = 1; k <= 5; k++) {
-      planet += `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR - M * (0.012 * k * k + 0.01))}" style="fill:none;stroke:var(--surface-2);stroke-width:${fx(M * 0.006)};stroke-opacity:${fx(0.5 - k * 0.07)};stroke-dasharray:${fx(M * between(r, 0.2, 0.6))} ${fx(M * between(r, 0.05, 0.2))}"/>`;
-    }
-    for (let i = 0; i < 40; i++) {
-      const x = r() * W;
-      const y = limbY(x) + M * 0.02 + r() * (H - limbY(x));
-      planet += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(between(r, 0.5, 1.2))}" style="fill:var(--accent-2);fill-opacity:${fx(between(r, 0.25, 0.6))}"/>`;
-    }
-    planet +=
-      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR)}" style="fill:none;stroke:var(--accent-2);stroke-width:1.5;stroke-opacity:.75"/>` +
-      // the edge of the day creeping over the limb near the sun
-      `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn);opacity:.3"/>`;
-    h += screen(planet);
-    // the sun coming up, and the streak of its glare
-    h += el('bg-pulse bx-sun', {
-      left: `${fx(sun.x)}px`,
-      top: `${fx(sun.y)}px`,
-      '--o': 0.95,
-      '--d': '9s',
-      '--rs': 0.9,
-    });
-    h += el('bx-sun-core', { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` });
-    h += el('bx-glare', { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` });
-    // a few stars twinkling
-    for (let i = 0; i < 10; i++) {
-      h += el('bg-shape bg-twinkle', {
-        left: `${fx(r() * 100)}%`,
-        top: `${fx(r() * 70)}%`,
-        width: '0.7vmin',
-        height: '0.7vmin',
-        'border-radius': '50%',
-        background: `var(--${i % 3 ? 'text' : 'accent'})`,
-        ...timing(r, 3, 7),
-      });
-    }
-    // a ship crossing now and then, high up
-    h += el(
-      'bx-ship',
-      { top: `${fx(between(r, 0.1, 0.2) * H)}px`, '--d': '46s', '--delay': '-30s', '--rs': 0.3 },
-      '<svg viewBox="-60 -8 80 16"><defs><linearGradient id="bx-trail" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".7"/></linearGradient></defs>' +
-        '<rect x="-58" y="-.7" width="46" height="1.4" rx=".7" style="fill:url(#bx-trail)"/>' +
-        '<circle cx="-11" r="2.2" style="fill:var(--accent);fill-opacity:.6"/><circle cx="-11" r="1" style="fill:#fff"/>' +
-        '<path d="M-12-3.2L4-1.6 16 0 4 1.6-12 3.2-9.5 0Z" style="fill:var(--surface-2);stroke:var(--muted);stroke-width:.5"/>' +
-        '<path d="M-6-3L-1-7 3-2ZM-6 3L-1 7 3 2Z" style="fill:var(--surface-2);stroke:var(--muted);stroke-width:.5"/>' +
-        '<circle cx="6" cy="0" r=".8" style="fill:var(--accent-2)"/></svg>'
-    );
-    // the display: a target locked on the ring, reading out
-    const HUD = 'stroke:var(--accent);fill:none';
-    const [tx, ty] = across(Math.round(N * 0.56), 0.5);
-    const box = { x: tx + M * 0.1, y: Math.max(ty - M * 0.2, M * 0.16) };
-    let bars = '';
-    for (let k = 0; k < 4; k++) {
-      bars += `<rect x="${fx(box.x + M * 0.012)}" y="${fx(box.y + M * (0.014 + k * 0.022))}" width="${fx(M * between(r, 0.05, 0.13))}" height="${fx(M * 0.007)}" style="fill:var(--accent);fill-opacity:${k ? 0.35 : 0.6}"/>`;
-    }
-    h += screen(
-      `<path d="M${fx(tx + M * 0.035)} ${fx(ty - M * 0.035)}L${fx(box.x)} ${fx(box.y + M * 0.05)}V${fx(box.y)}H${fx(box.x + M * 0.17)}" style="${HUD};stroke-width:1;stroke-opacity:.45"/>` +
-        `<path d="M${fx(box.x)} ${fx(box.y + M * 0.11)}H${fx(box.x + M * 0.17)}" style="${HUD};stroke-width:1;stroke-opacity:.25"/>` +
-        bars +
-        // a range ladder down the right-hand edge
-        (() => {
-          let d = '';
-          const x = W - M * 0.06;
-          for (let k = 0; k <= 24; k++) {
-            const y = H * (0.22 + k * 0.022);
-            d += `M${fx(x)} ${fx(y)}h${fx(k % 4 ? M * 0.012 : M * 0.026)}`;
-          }
-          return `<path d="${d}" style="${HUD};stroke-width:1;stroke-opacity:.3"/>`;
-        })()
-    );
-    h += el('bg-pulse bx-blip', {
-      left: `${fx(box.x + M * 0.17)}px`,
-      top: `${fx(box.y)}px`,
-      '--o': 1,
-      '--d': '1.6s',
-      '--rs': 0.6,
-    });
-    // a turning targeting reticle at x,y (spin time d, reversed with rev; `lock` adds corner brackets)
-    const reticle = (x, y, size, d, rev, o, lock) =>
-      el(
-        `bx-reticle ${rev ? 'bg-spin-rev' : 'bg-spin'}`,
-        {
-          left: x,
-          top: y,
-          width: `${size}vmin`,
-          height: `${size}vmin`,
-          margin: `${-size / 2}vmin 0 0 ${-size / 2}vmin`,
-          '--d': d,
-          opacity: o,
-        },
-        '<svg viewBox="-50 -50 100 100"><circle r="46" style="fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:22 6 4 6"/>' +
-          '<circle r="36" style="fill:none;stroke:var(--accent);stroke-width:.8;stroke-dasharray:2 5"/>' +
-          (lock
-            ? '<path d="M-20-12V-20H-12M12-20H20V-12M20 12V20H12M-12 20H-20V12" style="fill:none;stroke:var(--accent-2);stroke-width:2.4"/>'
-            : '') +
-          '<path d="M0-50V-40M0 40V50M-50 0H-40M40 0H50" style="stroke:var(--accent);stroke-width:1.6"/></svg>'
-      );
-    h += reticle(`${fx(tx)}px`, `${fx(ty)}px`, 14, '16s', false, 0.55, true);
-    h += reticle('14%', '20%', 24, '40s', true, 0.3);
-    h += reticle('72%', '64%', 10, '22s', false, 0.25);
-    h += el(
-      'bx-brackets',
-      {},
-      '<svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M3 9V3H9M91 3H97V9M97 91V97H91M9 97H3V91" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-opacity:.35"/></svg>'
-    );
-    h += el('bx-scan', { '--d': '11s' });
-    return h;
-  },
+  ringworld,
 
   // A great golden wing spread over the screen: small feathers like scales at
   // the top, longer ones below them, then the long barred ones it flies with. A
@@ -1805,248 +1444,7 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // A derelict city at night in pixel art: rain, towers with a few lit
-  // windows, buzzing neon signs, cables strung across, and stray cats sitting
-  // about on ledges and air conditioners, blinking and swishing their tails.
-  alleycat(r) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const M = Math.min(W, H);
-    const p = Math.max(3, Math.round(M / 100)); // one art pixel
-    const GW = Math.ceil(W / p);
-    const GH = Math.ceil(H / p);
-    // a rectangle in art pixels (each p screen pixels), colour c, opacity o
-    const rect = (x, y, w, hh, c, o = 1) =>
-      `<rect x="${x * p}" y="${y * p}" width="${w * p}" height="${hh * p}" style="fill:${c}${o < 1 ? `;fill-opacity:${o}` : ''}"/>`;
-    const perches = [];
-    let h = el('bg-glow', { background: 'linear-gradient(#07080d, #141027 55%, #2a1534 80%, #0b0c12)' });
-    let far = '';
-    let mid = '';
-    // far towers: tall, dim, a few warm or teal windows
-    for (let x = -2; x < GW;) {
-      const w = 6 + Math.floor(r() * 9);
-      const top = Math.floor(GH * between(r, 0.18, 0.5));
-      far += rect(x, top, w, GH - top, '#121624');
-      if (r() < 0.4) far += rect(x + Math.floor(w / 2), top - 4, 1, 4, '#121624'); // an antenna
-      for (let wy = top + 2; wy < GH - 2; wy += 3)
-        for (let wx = x + 1; wx < x + w - 1; wx += 2) {
-          if (r() < 0.05) far += rect(wx, wy, 1, 1, r() < 0.7 ? '#e8b85a' : '#4fd6c8', 0.5);
-        }
-      x += w + (r() < 0.3 ? 1 : 0);
-    }
-    // nearer blocks: lower, darker, ledges along the top, bigger windows; cats sit on the roofs
-    for (let x = -3; x < GW;) {
-      const w = 10 + Math.floor(r() * 12);
-      const top = Math.floor(GH * between(r, 0.48, 0.72));
-      // the block, a lit parapet along its roof, and a water tank or vent on some
-      mid +=
-        rect(x, top, w, GH - top, '#181d2b') +
-        rect(x - 1, top, w + 2, 1, '#3a4258') +
-        rect(x - 1, top + 1, w + 2, 1, '#0c0f17');
-      if (r() < 0.5) {
-        const tx = x + 2 + Math.floor(r() * (w - 7));
-        mid +=
-          rect(tx, top - 5, 4, 4, '#222838') +
-          rect(tx, top - 5, 4, 1, '#30384c') +
-          rect(tx, top - 1, 1, 1, '#222838') +
-          rect(tx + 3, top - 1, 1, 1, '#222838');
-      }
-      for (let wy = top + 4; wy < GH - 4; wy += 5)
-        for (let wx = x + 2; wx < x + w - 3; wx += 4) {
-          const lit = r() < 0.08;
-          mid += rect(wx, wy, 2, 3, lit ? (r() < 0.6 ? '#f0c060' : '#ff6fac') : '#0f121b', lit ? 0.6 : 1);
-        }
-      if (x > 2 && x + w < GW - 2 && w > 20)
-        perches.push({ x: (x + 1 + r() * (w - 20)) * p, y: top * p, w: 18 * p });
-      x += w;
-    }
-    // the near walls at both sides: ledges, air conditioners, pipes, a neon sign each
-    const wallW = Math.max(14, Math.floor(GW * 0.17));
-    let near = '';
-    const signs = [];
-    for (const side of [0, 1]) {
-      const x0 = side ? GW - wallW : 0;
-      near += rect(x0, 0, wallW, GH, '#090b11');
-      const edge = side ? x0 : x0 + wallW - 1;
-      near += rect(edge, 0, 1, GH, '#1c2130');
-      // a drainpipe
-      const px = x0 + (side ? wallW - 4 : 3);
-      near += rect(px, 0, 1, GH, '#1a1f2c');
-      for (let y = Math.floor(GH * 0.12); y < GH - 8; y += Math.floor(GH * between(r, 0.14, 0.2))) {
-        // a ledge sticking out towards the street
-        const lx = side ? x0 - 6 : x0;
-        near +=
-          rect(lx, y, wallW + 6, 1, '#465069') +
-          rect(lx, y + 1, wallW + 6, 1, '#2a3144') +
-          rect(lx, y + 2, wallW + 6, 1, '#05060a');
-        // a cat here sits at the ledge's outer end, facing the street
-        perches.push(
-          side
-            ? { x: (x0 - 6) * p, y: y * p, w: 18 * p, flip: false }
-            : { x: (x0 + wallW + 6 - 18) * p, y: y * p, w: 18 * p, flip: true }
-        );
-        // an air conditioner hanging under it
-        if (r() < 0.6) {
-          const ax = side ? x0 - 12 : x0 + wallW;
-          const ay = y + 6;
-          near +=
-            rect(ax, ay, 12, 7, '#3a4152') +
-            rect(ax, ay, 12, 1, '#5a6378') +
-            rect(side ? ax + 11 : ax, ay, 1, 7, '#2a3040');
-          for (let g = 2; g < 11; g += 2) near += rect(ax + g, ay + 2, 1, 4, '#23283a');
-          near += rect(ax + (side ? 10 : 1), ay + 7, 1, 2, '#1c202c'); // its drip pipe
-          perches.push({ x: (ax - (side ? 3 : 0)) * p, y: ay * p, w: 15 * p, flip: !side });
-        }
-      }
-      // the sign: a tall box of glyph-like bars (no real letters)
-      const sy = Math.floor(GH * between(r, 0.22, 0.36));
-      const sx = side ? x0 - 6 : x0 + wallW + 1;
-      signs.push({ x: sx, y: sy, c: side ? '#3fe0d0' : '#ff4f9a' });
-    }
-    // cables strung across the street, sagging
-    let cables = '';
-    for (let i = 0; i < 4; i++) {
-      const y1 = H * between(r, 0.08, 0.45);
-      const y2 = y1 + between(r, -H * 0.08, H * 0.08);
-      const sag = between(r, H * 0.04, H * 0.1);
-      cables += `M0 ${fx(y1)}Q${fx(W / 2)} ${fx((y1 + y2) / 2 + sag * 2)} ${fx(W)} ${fx(y2)}`;
-    }
-    // puddles on the street catch the neon
-    let street = rect(0, GH - 6, GW, 6, '#0b0d13');
-    for (let i = 0; i < 9; i++) {
-      street += rect(
-        Math.floor(r() * GW),
-        GH - 5 + Math.floor(r() * 4),
-        3 + Math.floor(r() * 10),
-        1,
-        i % 2 ? '#ff4f9a' : '#3fe0d0',
-        0.35
-      );
-    }
-    h += screen(`<g style="shape-rendering:crispEdges">${far}${mid}</g>`);
-    h += el(
-      'bg-pan',
-      { '--px': '0px', '--py': '160px', '--d': '1.1s' },
-      rainTile(r, 'bxAlleyRainA', 80, 160, 6, 0.12, 22)
-    );
-    h += screen(
-      `<g style="shape-rendering:crispEdges">${near}${street}</g><path d="${cables}" style="fill:none;stroke:#04050a;stroke-width:${fx(p * 0.6)}"/>`
-    );
-    // the signs: glow behind, then the sign, buzzing now and then
-    for (const s of signs) {
-      let glyphs =
-        rect(0, 0, 5, 16, '#0b0d13') +
-        rect(0, 0, 5, 1, s.c) +
-        rect(0, 15, 5, 1, s.c) +
-        rect(0, 0, 1, 16, s.c) +
-        rect(4, 0, 1, 16, s.c);
-      for (let y = 2; y < 14; y += 3) {
-        const shape = Math.floor(r() * 4);
-        glyphs +=
-          shape === 0
-            ? rect(2, y, 1, 2, s.c)
-            : shape === 1
-              ? rect(1.5, y, 2, 1, s.c) + rect(2, y + 1, 1, 1, s.c)
-              : shape === 2
-                ? rect(1.5, y, 2, 2, s.c)
-                : rect(1.5, y + 1, 2, 1, s.c);
-      }
-      h += el('bx-neonglow', {
-        left: `${(s.x - 4) * p}px`,
-        top: `${(s.y - 4) * p}px`,
-        width: `${13 * p}px`,
-        height: `${24 * p}px`,
-        background: `radial-gradient(closest-side, color-mix(in srgb, ${s.c} 35%, transparent), transparent)`,
-      });
-      h += el(
-        'bx-neon',
-        {
-          left: `${s.x * p}px`,
-          top: `${s.y * p}px`,
-          width: `${5 * p}px`,
-          height: `${16 * p}px`,
-          '--d': `${fx(between(r, 5, 9))}s`,
-          '--delay': `${fx(-r() * 5)}s`,
-        },
-        `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${glyphs}</svg>`
-      );
-    }
-    h += el(
-      'bg-pan',
-      { '--px': '0px', '--py': '220px', '--d': '0.55s' },
-      rainTile(r, 'bxAlleyRainB', 110, 220, 5, 0.2, 40)
-    );
-    // the cats: sitting (blinking, tail swishing), loafing (blinking) or asleep
-    const chosen = [];
-    // (not on top of the signs)
-    const pool = perches.filter(
-      (q) =>
-        q.y > 20 * p + H * 0.03 && // room for a sitting cat's ears
-        q.y < H * 0.97 &&
-        !signs.some((s) => Math.abs(q.y / p - (s.y + 8)) < 16 && Math.abs(q.x / p - s.x) < 20)
-    );
-    while (chosen.length < 6 && pool.length) {
-      const q = pool.splice(Math.floor(r() * pool.length), 1)[0];
-      if (chosen.some((c) => Math.abs(c.x - q.x) < 22 * p && Math.abs(c.y - q.y) < 22 * p)) continue;
-      chosen.push(q);
-    }
-    const sleepers = [];
-    // pixel art (rows of colour letters) as a crisp SVG
-    const px = (rows, colors, y0 = 0) =>
-      `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colors, p, 0, y0)}</svg>`;
-    chosen.forEach((q, k) => {
-      const coat = CAT_COATS[k % CAT_COATS.length];
-      const pose = ['sit', 'loaf', 'sit', 'sleep', 'sit', 'loaf'][k % 6];
-      const art = pose === 'sit' ? CAT_SIT : pose === 'loaf' ? CAT_LOAF : CAT_SLEEP;
-      const cw = 20 * p;
-      const ch = art.length * p;
-      const flip = q.flip ?? r() < 0.5;
-      const left = q.x - (flip ? cw - q.w : 0); // keep the body over the perch either way
-      const colors = { ...coat, P: '#f29bb0', E: '#1a2412' };
-      // with the eyes shut: the top row of each eye is fur, the bottom row a lid
-      const shut = art.map((row) => (row.includes('W') ? row.replace(/[WE]/g, 'B') : row.replace(/E/g, 'O')));
-      let inner = px(shut, colors);
-      if (pose !== 'sleep') {
-        inner += el(
-          'bx-blink',
-          { '--d': `${fx(between(r, 4, 8))}s`, '--delay': `${fx(-r() * 6)}s` },
-          px(
-            art.map((row) => row.replace(/[^WE]/g, '.')),
-            colors
-          )
-        );
-      } else sleepers.push([left + (flip ? cw - 4 * p : 4 * p), q.y - ch]);
-      if (pose === 'sit') {
-        const d = fx(between(r, 1.6, 2.6));
-        CAT_TAILS.forEach((t, f) => {
-          inner += el(`bx-tail${f ? ' bx-tail-b' : ''}`, { '--d': `${d}s` }, px(t, coat, 12 * p));
-        });
-      }
-      h += el(
-        `bx-cat${flip ? ' bx-flip' : ''}`,
-        { left: `${fx(left)}px`, top: `${fx(q.y - ch)}px`, width: `${cw}px`, height: `${ch}px` },
-        inner
-      );
-    });
-    // Zs drifting up from the sleepers
-    for (const [x, y] of sleepers) {
-      for (let k = 0; k < 2; k++) {
-        h += el(
-          'bx-zed',
-          {
-            left: `${fx(x)}px`,
-            top: `${fx(y)}px`,
-            width: `${3 * p}px`,
-            height: `${5 * p}px`,
-            '--d': '4s',
-            '--delay': `${-k * 2}s`,
-          },
-          px(ZED, { X: '#cfd6ff' })
-        );
-      }
-    }
-    return h;
-  },
+  alleycat,
 };
 
 // ---------------- Aurora ----------------
@@ -2434,108 +1832,2385 @@ function auroraWin(r, W, H) {
 
 // ---------------- pieces used by several designs and their win effects ----------------
 
-/** A spiral galaxy in -100..100: a bright core and two arms of scattered stars. */
-function galaxy(r, perArm) {
-  let g = '';
-  for (const [rad, op] of [
-    [26, 0.04],
-    [16, 0.07],
-    [9, 0.12],
-    [5, 0.22],
-    [2.4, 0.5],
-  ]) {
-    g += `<circle r="${rad}" style="fill:var(--accent-2);fill-opacity:${op}"/>`;
-  }
-  for (let arm = 0; arm < 2; arm++) {
-    for (let i = 0; i < perArm; i++) {
-      const t = i / perArm;
-      const th = arm * Math.PI + t * 3.4 * Math.PI;
-      const rad = 6 + t * 88;
-      const spread = 2 + t * 9;
-      const x = Math.cos(th) * rad + between(r, -spread, spread);
-      const y = Math.sin(th) * rad + between(r, -spread, spread);
-      const c = t < 0.25 ? 'text' : r() < 0.2 ? 'accent-2' : r() < 0.6 ? 'accent' : 'text';
-      g += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(between(r, 0.3, 0.9) * (1.2 - t * 0.5))}" style="fill:var(--${c});fill-opacity:${fx(between(r, 0.3, 0.85) * (1 - t * 0.4))}"/>`;
+// ---------------- Cosmos ----------------
+// Its soft lights: [name, colour, how strong in the middle].
+const COSMOS_LIGHTS = [
+  ['cream', '#ffe9c4', 0.5],
+  ['lilac', '#c0a4ff', 0.34],
+  ['violet', '#8a62f0', 0.34],
+  ['blue', '#5f86ff', 0.32],
+  ['rose', '#ff6fae', 0.4],
+  ['wine', '#a13a9c', 0.34],
+  ['dust', '#0b0718', 0.8],
+];
+/** The paint of those lights, for <defs>: each a soft round patch. */
+const cosmosPaint = () =>
+  COSMOS_LIGHTS.map(([name, c, o]) =>
+    rad(`bx-${name}`, [
+      [0, c, o],
+      [0.45, c, o * 0.42],
+      [1, c, 0],
+    ])
+  ).join('');
+/** A soft patch of one of those lights. */
+const patch = (light, x, y, rx, ry = rx, turn = 0, o = 1) =>
+  `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}"${turn ? ` transform="rotate(${fx(turn)} ${fx(x)} ${fx(y)})"` : ''} style="fill:url(#bx-${light})${o < 1 ? `;fill-opacity:${fx(o)}` : ''}"/>`;
+
+/**
+ * A spiral galaxy seen from straight above, in -100..100: arms of soft light
+ * winding out from the middle, dark dust along their inner sides, clouds
+ * where stars are being born, and thousands of stars. detail: 0 to 1.
+ */
+function spiral(r, arms = 2, detail = 1) {
+  const WIND = 2.4; // how many half turns an arm makes
+  /** A place on arm k, `t` of the way out (0 to 1), `off` to one side: [x, y, the way to it from the middle]. */
+  const on = (k, t, off = 0) => {
+    const a = (k * 360) / arms + t ** 0.62 * WIND * 180;
+    const d = 7 + 86 * t + off;
+    return [...go(0, 0, a, d), a];
+  };
+  let h =
+    patch('violet', 0, 0, 100, 100, 0, 0.9) +
+    patch('blue', 0, 0, 76, 76, 0, 0.9) +
+    patch('lilac', 0, 0, 48, 48, 0, 0.8);
+  let dust = '';
+  let births = '';
+  const n = Math.round(52 * detail);
+  for (let k = 0; k < arms; k++)
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      const s = 7 + 17 * t;
+      const [x, y, a] = on(k, t, between(r, -0.35, 0.35) * s);
+      const light =
+        t < 0.1
+          ? 'cream'
+          : pick(r, t < 0.45 ? ['lilac', 'lilac', 'blue'] : ['violet', 'blue', 'blue', 'lilac']);
+      // (each is long the way the arm goes: across the line to the middle, and a little outward)
+      h += patch(light, x, y, s * between(r, 1.2, 1.7), s * between(r, 0.62, 0.95), a + 12, 1 - t * 0.4);
+      // a fainter branch off its outer side
+      if (t > 0.3 && t < 0.8) {
+        const [u, v, b] = on(k, t, s * (0.9 + (t - 0.3) * 1.4));
+        h += patch('blue', u, v, s * 0.9, s * 0.4, b + 20, 0.55);
+      }
+      if (t > 0.1 && t < 0.9) {
+        const [u, v, b] = on(k, t, -s * between(r, 0.5, 0.72));
+        dust += patch(
+          'dust',
+          u,
+          v,
+          s * between(r, 0.9, 1.3),
+          s * between(r, 0.16, 0.26),
+          b + 12,
+          0.7 - t * 0.35
+        );
+      }
+      if (t > 0.12 && r() < 0.5) {
+        const [p, q] = on(k, t, between(r, -0.3, 0.5) * s);
+        const w = between(r, 1.4, 3.8);
+        births += patch('rose', p, q, w, w);
+      }
     }
-  }
-  return g;
+  /** A place for a star in an arm: most near its middle line. */
+  const inArm = () => {
+    const t = r() ** 0.8;
+    return on(Math.floor(r() * arms), t, (r() + r() + r() - 1.5) * (7 + 17 * t));
+  };
+  /** And one anywhere in the disc. */
+  const anywhere = () => go(0, 0, r() * 360, 96 * Math.sqrt(r()));
+  return (
+    h +
+    starDust(r, 900 * detail, anywhere, [0.3, 0.7], [0.2, 0.7]) +
+    dust +
+    births +
+    starDust(
+      r,
+      1500 * detail,
+      inArm,
+      [0.32, 1.25],
+      [0.35, 1],
+      ['#ffffff', '#cfdcff', '#a9b8ff', '#ffe2b8', '#ffc3dd']
+    ) +
+    patch('cream', 0, 0, 38, 25, 30) +
+    patch('cream', 0, 0, 18, 13, 30)
+  );
+}
+
+/** A far-off galaxy at (x, y), `s` from its middle to its edge, turned by `a`: seen edge on (kind 0), as a soft ball (1), or at a slant (2). */
+function farGalaxy(kind, x, y, s, a) {
+  const inner = [
+    patch('lilac', 0, 0, 100, 13) +
+      patch('cream', 0, 0, 34, 15) +
+      '<path d="M-78 1.500Q0-3 78 1.500Q0 4 -78 1.500Z" style="fill:#0b0718;fill-opacity:.75"/>',
+    patch('cream', 0, 0, 62, 50, 0, 0.8) + patch('cream', 0, 0, 24, 20),
+    patch('blue', 0, 0, 100, 44) +
+      patch('lilac', -34, -12, 46, 12, 12) +
+      patch('lilac', 34, 12, 46, 12, 12) +
+      patch('cream', 0, 0, 26, 17),
+  ][kind];
+  return `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a}) scale(${fx(s / 100)})">${inner}</g>`;
+}
+
+/** A giant ringed planet, 100 from its middle to its edge, about (0, 0): [the far half of its rings, the planet, the near half]. */
+function ringedPlanet() {
+  const bands = [
+    [-100, '#7a4d94'],
+    [-72, '#9a63a8'],
+    [-52, '#d08cae'],
+    [-34, '#f0b79c'],
+    [-10, '#e79a8c'],
+    [8, '#ffd9ac'],
+    [26, '#e4a08f'],
+    [44, '#b8729f'],
+    [66, '#84509a'],
+  ];
+  const belts = bands
+    .map(([y, c]) => `<path d="M-104 ${y}Q0 ${y + 22} 104 ${y}V110H-104Z" style="fill:${c}"/>`)
+    .join('');
+  /** One half of the rings: side -1 is behind the planet, 1 in front of it. */
+  const half = (side) =>
+    [
+      [208, '#f4cfae', 0.55, 13],
+      [189, '#d9a6c4', 0.7, 16],
+      [166, '#ffe6c8', 0.85, 19],
+      [141, '#b98bd0', 0.6, 14],
+    ]
+      .map(
+        ([q, c, o, w]) =>
+          `<path d="M${-q} 0A${q} ${fx(q * 0.25)} 0 0 ${side < 0 ? 1 : 0} ${q} 0" style="fill:none;stroke:${c};stroke-opacity:${o};stroke-width:${w * 0.6}"/>`
+      )
+      .join('');
+  return [
+    half(-1),
+    `<g clip-path="url(#bx-globe)"><circle r="101" style="fill:#5f3a7d"/>${belts}<path d="M-100 -4Q0 34 100 -4V8Q0 48 -100 8Z" style="fill:#2a1238;fill-opacity:.4"/><ellipse cx="34" cy="40" rx="17" ry="7" style="fill:#fff1d6;fill-opacity:.55"/><circle r="102" style="fill:url(#bx-night)"/></g><circle r="99.5" style="fill:none;stroke:#24103a;stroke-width:2.500"/>`,
+    half(1),
+  ];
 }
 
 /**
- * A circuit board in screen pixels: a chip with traces leaving its pins and
- * wandering off on a 36px grid (right angles and 45s), pads at the ends.
+ * Cosmos: a great spiral galaxy, tilted and turning slowly, among coloured
+ * clouds of gas and stars, with smaller galaxies far off and a ringed planet
+ * nearby.
  */
-function board(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const G = 36;
-  const snap = (v) => Math.round(v / G) * G; // onto the board's grid
-  const chip = { x: snap(W * 0.74), y: snap(H * 0.2), w: G * 4, h: G * 3 };
-  const traces = [];
-  const dirs = [
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-    [0, -1],
-    [1, 1],
-    [-1, 1],
-    [1, -1],
-    [-1, -1],
-  ];
-  // a trace from x,y heading `dir`, turning now and then: its corner points
-  const walk = (x, y, dir, steps) => {
-    const pts = [[x, y]];
-    let [dx, dy] = dir;
-    for (let s = 0; s < steps; s++) {
-      if (r() < 0.35) {
-        // turn by 45 or 90 degrees
-        const k = dirs.findIndex(([a, b]) => a === dx && b === dy);
-        const turn = pick(r, [-2, -1, 1, 2]);
-        const order = [0, 4, 1, 5, 2, 6, 3, 7]; // dirs in angle order
-        const at = order.indexOf(k);
-        [dx, dy] = dirs[order[(at + turn + 8) % 8]];
-      }
-      const len = G * (1 + Math.floor(r() * 3));
-      x += dx * len;
-      y += dy * len;
-      pts.push([x, y]);
-      if (x < -G || y < -G || x > W + G || y > H + G) break;
+function cosmos(r) {
+  const { W, H, M, wide } = view();
+  const at = wide ? [W * 0.6, H * 0.34] : [W * 0.55, H * 0.485]; // the middle of the galaxy
+  layout.cosmos = { at };
+  let h =
+    defs(
+      `${cosmosPaint()}<clipPath id="bx-globe"><circle r="100"/></clipPath>${rad(
+        'bx-night',
+        [
+          [0, '#120726', 0],
+          [0.45, '#120726', 0.1],
+          [0.8, '#120726', 0.68],
+          [1, '#120726', 0.94],
+        ],
+        0.36,
+        0.34,
+        0.72
+      )}`
+    ) + el('bg-glow', { background: 'linear-gradient(160deg, #0a0820, #0b0719 45%, #120a26)' });
+  // clouds of gas: each a trail of soft patches wandering off from where it starts
+  /** One cloud from (x, y) (parts of the screen), drifting off in direction `a`: its lights, and how many patches. */
+  const cloud = (x, y, a, lights, n) => {
+    let c = '';
+    let [px, py, dir] = [W * x, H * y, a];
+    for (let i = 0; i < n; i++) {
+      const s = M * between(r, 0.1, 0.3);
+      c += patch(
+        pick(r, lights),
+        px + M * between(r, -0.1, 0.1),
+        py + M * between(r, -0.1, 0.1),
+        s,
+        s * between(r, 0.4, 0.8),
+        dir - 90 + between(r, -25, 25),
+        between(r, 0.45, 0.95)
+      );
+      if (i % 4 === 3)
+        c += patch(
+          'dust',
+          px + M * between(r, -0.12, 0.12),
+          py + M * between(r, -0.08, 0.08),
+          s * 0.8,
+          s * 0.2,
+          dir - 90 + between(r, -20, 20),
+          0.6
+        );
+      dir += between(r, -22, 22);
+      [px, py] = go(px, py, dir, M * 0.075);
     }
-    let len = 0;
-    for (let k = 1; k < pts.length; k++)
-      len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
-    traces.push({ pts, len });
+    return c;
   };
-  // from the chip's pins
-  for (let k = 0; k < 4; k++) {
-    walk(chip.x - chip.w / 2 + G * 0.5 + k * G, chip.y + chip.h / 2, [0, 1], 9 + Math.floor(r() * 6));
-    walk(chip.x - chip.w / 2, chip.y - chip.h / 2 + G * 0.5 + (k % 3) * G, [-1, 0], 8 + Math.floor(r() * 6));
+  const gas = wide
+    ? cloud(-0.02, 0.98, 62, ['violet', 'blue', 'wine', 'rose'], 22) +
+      cloud(1.02, 0.02, 245, ['wine', 'rose', 'violet'], 18) +
+      cloud(0.98, 1, 320, ['blue', 'violet'], 12)
+    : cloud(-0.05, 0.99, 40, ['violet', 'blue', 'wine', 'rose'], 20) +
+      cloud(1.05, 0.03, 225, ['wine', 'rose', 'violet'], 16) +
+      cloud(1.02, 0.92, 330, ['blue', 'violet'], 9);
+  h += screen(gas);
+  // the stars, with far-off galaxies among them
+  const far = wide
+    ? [
+        [0, 0.86, 0.6, 0.055, -34],
+        [1, 0.45, 0.1, 0.03, 0],
+        [2, 0.31, 0.87, 0.05, 28],
+        [0, 0.16, 0.13, 0.04, 22],
+      ]
+    : [
+        [0, 0.86, 0.72, 0.07, -34],
+        [1, 0.62, 0.17, 0.045, 0],
+        [2, 0.12, 0.7, 0.06, 28],
+        [0, 0.4, 0.95, 0.05, 16],
+      ];
+  h += screen(
+    starDust(r, Math.round((W * H) / 900), () => [r() * W, r() * H], [0.8, 2.7], [0.3, 1]) +
+      far.map(([kind, x, y, s, a]) => farGalaxy(kind, W * x, H * y, M * s, a)).join('')
+  );
+  // a few that shine (well apart: each is the same step on from the last, across and down)
+  for (let i = 0; i < 9; i++) {
+    const s = M * between(r, 0.035, 0.075);
+    const [x, y] = [W * ((0.13 + i * 0.618) % 1), H * ((0.06 + i * 0.382 + i * 0.03) % 1)];
+    h += sprite('bg-twinkle', x - s / 2, y - s / 2, s, s, '-20 -20 40 40', GLINT, timing(r, 4, 8));
   }
-  for (let k = 0; k < 3; k++) walk(chip.x + chip.w / 2, chip.y - chip.h / 2 + G * 0.5 + k * G, [1, 0], 4);
-  // others crossing the board
-  for (let k = 0; k < 14; k++)
-    walk(snap(r() * W), snap(r() * H), pick(r, dirs.slice(0, 4)), 5 + Math.floor(r() * 8));
-  let lines = '';
+  // the galaxy: it lies tilted (the outside), turns (the inside), and glows in the middle
+  const S = M * (wide ? 1.12 : 1.3);
+  h += el(
+    'bx-tilted',
+    {
+      left: `${fx(at[0] - S / 2)}px`,
+      top: `${fx(at[1] - S / 2)}px`,
+      width: `${fx(S)}px`,
+      height: `${fx(S)}px`,
+    },
+    el('bg-spin bx-fillbox', { '--d': '260s' }, `<svg viewBox="-100 -100 200 200">${spiral(r)}</svg>`)
+  );
+  const heart = M * 0.34;
+  h += el('bx-heart', {
+    left: `${fx(at[0] - heart / 2)}px`,
+    top: `${fx(at[1] - heart / 2)}px`,
+    width: `${fx(heart)}px`,
+    height: `${fx(heart)}px`,
+  });
+  // the planet, and its moon
+  const [px, py, q, a] = wide ? [W * 0.085, H * 0.77, M * 0.095, -18] : [W * 0.15, H * 0.115, M * 0.085, -20];
+  const [back, globe, front] = ringedPlanet();
+  h += sprite(
+    'bx-hang',
+    px - q * 2.3,
+    py - q * 1.5,
+    q * 4.6,
+    q * 3,
+    '-230 -150 460 300',
+    `<g transform="rotate(${a})">${back}${globe}${front}</g>`
+  );
+  h += sprite(
+    'bx-hang bx-moonlet',
+    px + q * 2,
+    py - q * 1.5,
+    q * 0.44,
+    q * 0.44,
+    '-110 -110 220 220',
+    '<circle r="100" style="fill:#cbb9dc"/><circle cx="-30" cy="-24" r="22" style="fill:#a893bf"/><circle cx="30" cy="34" r="30" style="fill:#a893bf"/><circle r="102" style="fill:url(#bx-night)"/>'
+  );
+  h += el('bg-shoot', {
+    '--d': '21s',
+    '--delay': '-7s',
+    background: 'linear-gradient(90deg, transparent, #fff)',
+  });
+  return h;
+}
+
+/** Win: hyperspace: stars rush out from the heart of the galaxy as it whirls. */
+function cosmosWin(r, W, H) {
+  const M = Math.min(W, H);
+  const [x, y] = layout.cosmos.at;
+  const S = M * 1.5;
+  let h = el('bx-core', {
+    left: `${fx(x - S / 2)}px`,
+    top: `${fx(y - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  });
+  const far = Math.max(x, W - x, y, H - y); // (to the furthest side)
+  /** One of the colours of the streaks. */
+  const tone = () => pick(r, ['#ffffff', '#ffffff', '#d5deff', '#b49bff', '#ffd58a', '#ff9ec8']);
+  for (let i = 0; i < 100; i++) {
+    // (every other one is two, one after the other: more stars for no more moving pieces)
+    const two = i % 2;
+    h += el(two ? 'bx-warp bx-warp-two' : 'bx-warp', {
+      left: `${fx(x)}px`,
+      top: `${fx(y)}px`,
+      '--a': deg(i * 137.5 + between(r, -20, 20)),
+      '--t': `${fx(0.1 + r() * 2.8)}s`,
+      '--d': `${fx(between(r, 0.6, 1.15))}s`,
+      '--far': `${fx(far * 1.25)}px`,
+      background: two
+        ? `linear-gradient(90deg, transparent, ${tone()} 38%, transparent 38%, transparent 55%, ${tone()})`
+        : `linear-gradient(90deg, transparent, ${tone()})`,
+    });
+  }
+  return h;
+}
+
+// ---------------- Ringworld ----------------
+/**
+ * The ribbon of a great ring built round a planet, arching up over us: how to
+ * find places on it. ring: its ellipse { cx, cy, rx, ry, rot }; M: the screen's
+ * shorter side. It's in N pieces from its right leg (0) over the top to its
+ * left leg (N). at(i, f) is the place on piece i a part f of the way across,
+ * from its outer edge (0) to its inner one (1); part() is the stretch of
+ * it from piece i0 to i1 and from f0 to f1 across, as path commands (f0 and f1
+ * can each be a function of i), and line() a line along it.
+ */
+function ringRibbon({ cx, cy, rx, ry, rot }, M) {
+  const N = 360;
+  const [A0, A1] = [-0.03 * Math.PI, 1.03 * Math.PI]; // (the legs end off the screen: further round, they'd come back)
+  const [cos, sin] = [Math.cos((rot * Math.PI) / 180), Math.sin((rot * Math.PI) / 180)];
+  /** Its angle at piece i (0 is to the right, a quarter turn is the top). */
+  const angle = (i) => A0 + (i / N) * (A1 - A0);
+  /** How wide it is there: narrow far away at the top, wider as it comes towards us. */
+  const width = (i) => M * (0.042 + 0.11 * Math.max(0, 1 - Math.sin(angle(i))) ** 1.3);
+  /** The place on piece i, f of the way across. */
+  const at = (i, f) => {
+    const a = angle(i);
+    const off = width(i) * f;
+    let nx = Math.cos(a) / rx;
+    let ny = -Math.sin(a) / ry;
+    const long = Math.hypot(nx, ny);
+    [nx, ny] = [nx / long, ny / long];
+    const [x, y] = [rx * Math.cos(a) - nx * off, -ry * Math.sin(a) - ny * off];
+    return [cx + x * cos - y * sin, cy + x * sin + y * cos];
+  };
+  /** A number, or a function of i that gives one. */
+  const of = (f, i) => (typeof f === 'function' ? f(i) : f);
+  /** The part from piece i0 to i1, and from f0 to f1 across. */
+  const part = (i0, i1, f0, f1) => {
+    const pts = [];
+    for (let i = i0; i <= i1; i++) pts.push(at(i, of(f0, i)));
+    for (let i = i1; i >= i0; i--) pts.push(at(i, of(f1, i)));
+    return `M${pts.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+  };
+  /** A line along it from piece i0 to i1, f of the way across. */
+  const line = (f, i0 = 0, i1 = N) => {
+    let d = '';
+    for (let i = i0; i <= i1; i++) d += `${i > i0 ? 'L' : 'M'}${at(i, of(f, i)).map(fx).join(' ')}`;
+    return d;
+  };
+  return { N, at, part, line, width };
+}
+
+/**
+ * The ring itself: seas, land, forest, desert and snow on its inside, clouds
+ * over them, and a wall of metal with lights in it along its edge. Gives { back:
+ * its drawing, shape: its outline, wall: the wall's, outer: the line along the
+ * outside of the wall (as path commands), lamps: the wall's lights, as [x, y,
+ * how far along the ring from 0 to 1, size] }. busy: more hills and clouds, for
+ * a ring that's seen from nearby.
+ */
+function ringLand(r, ribbon, M, busy = 1) {
+  const { N, at, part, line, width } = ribbon;
+  /** Smooth ups and downs along the ring (0 to 1), a new height every `step` pieces. */
+  const hills = (step) => {
+    const heights = Array.from({ length: Math.ceil(N / step) + 2 }, () => r());
+    return (i) => {
+      const k = Math.floor(i / step);
+      const t = (1 - Math.cos(((i % step) / step) * Math.PI)) / 2;
+      return heights[k] * (1 - t) + heights[k + 1] * t;
+    };
+  };
+  const [big, wander, north, south, fine, finer] = [
+    hills(28),
+    hills(13),
+    hills(5),
+    hills(5),
+    hills(2),
+    hills(2),
+  ];
+  /**
+   * Where the ground is higher than `level`, as path commands: wider across the
+   * ring where it's higher. grow: how much wider; rough: how ragged its coasts.
+   */
+  const above = (level, grow, rough = 0.2) => {
+    let d = '';
+    let run = [];
+    /** One stretch of it is done: out along one coast and back along the other. */
+    const done = () => {
+      if (run.length > 1)
+        d += `M${[...run.map(([i, a]) => at(i, a)), ...run.reverse().map(([i, , b]) => at(i, b))].map((p) => p.map(fx).join(' ')).join('L')}Z`;
+      run = [];
+    };
+    for (let i = 0; i <= N; i++) {
+      const high = big(i);
+      if (high <= level) {
+        done();
+        continue;
+      }
+      const half = Math.min(((high - level) / (1 - level)) * grow, 0.48);
+      const mid = 0.5 + (wander(i) - 0.5) * 0.5;
+      const ragged = Math.min(1, half * 5); // (it comes to a point at its ends)
+      run.push([
+        i,
+        mid - half + ((north(i) - 0.5) * rough + (fine(i) - 0.5) * rough * 0.45) * ragged,
+        mid + half + ((south(i) - 0.5) * rough + (finer(i) - 0.5) * rough * 0.45) * ragged,
+      ]);
+    }
+    done();
+    return d;
+  };
+  const [land, desert] = [above(0.34, 1.4), above(0.7, 0.9, 0.3)];
+  /** A soft patch on piece i, f of the way across, long along the ring: `long` and `thick` in ring widths. */
+  const patchAt = (i, f, long, thick, fill, o) => {
+    const [x, y] = at(i, f);
+    const [u, v] = at(Math.min(N, i + 1), f);
+    const w = width(i);
+    return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(w * long)}" ry="${fx(w * thick)}" transform="rotate(${fx((Math.atan2(v - y, u - x) * 180) / Math.PI)} ${fx(x)} ${fx(y)})" style="fill:url(#${fill});fill-opacity:${fx(o)}"/>`;
+  };
+  // hills and hollows, so that nothing is one flat colour
+  let ground = '';
+  for (let k = 0; k < (N / 2.4) * busy; k++)
+    ground += patchAt(
+      Math.floor(r() * N),
+      r(),
+      between(r, 0.15, 0.6),
+      between(r, 0.05, 0.16),
+      r() < 0.55 ? 'bx-hollow' : 'bx-hill',
+      between(r, 0.4, 1)
+    );
+  // clouds: puffs in rows along the ring, thicker in some places than in others
+  let clouds = '';
+  for (let c = 0; c < (N / 12) * busy; c++) {
+    const [i0, f0, slant] = [r() * N, between(r, 0.08, 0.92), between(r, -0.05, 0.05)];
+    const n = 4 + Math.floor(r() * 7);
+    for (let k = 0; k < n; k++) {
+      const i = Math.floor(i0 + k * between(r, 1.6, 3));
+      if (i < N)
+        clouds += patchAt(
+          i,
+          f0 + slant * k + between(r, -0.05, 0.05),
+          between(r, 0.16, 0.42),
+          between(r, 0.05, 0.12),
+          'bx-cloud',
+          between(r, 0.5, 1)
+        );
+    }
+  }
+  // the wall along its outer edge: thicker where it's near, in panels of metal, a light on every other one
+  /** How far out the wall reaches at piece i, in ring widths. */
+  const out = (i) => -(0.17 + 0.2 * (1 - Math.sin((i / N) * Math.PI)) ** 1.2);
+  const wall = part(0, N, out, 0);
+  const panels = ['', ''];
+  let seams = '';
+  const lamps = [];
+  for (let i = 0; i < N; i += 5) {
+    const kind = r();
+    if (kind < 0.55)
+      panels[kind < 0.28 ? 0 : 1] += part(i, Math.min(N, i + 5), out, (k) => out(k) * between(r, 0.4, 0.6));
+    seams += `M${at(i, out(i)).map(fx).join(' ')}L${at(i, 0).map(fx).join(' ')}`;
+    if (i % 2) lamps.push([...at(i + 2.5, out(i) * 0.5).map(fx), fx(i / N), fx(width(i) * -out(i) * 0.24)]);
+  }
+  let ribs = '';
+  for (let i = 0; i <= N; i += 20) ribs += `M${at(i, 0).map(fx).join(' ')}L${at(i, 1).map(fx).join(' ')}`;
+  const shape = part(0, N, 0, 1);
+  /** A stroke along some path. */
+  const pen = (d, c, w, o = 1) =>
+    `<path d="${d}" style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-opacity:${o};stroke-linejoin:round"/>`;
+  const back =
+    `<defs><clipPath id="bx-ground"><path d="${shape}"/></clipPath>${rad('bx-hollow', [
+      [0, '#04202a', 0.5],
+      [1, '#04202a', 0],
+    ])}${rad('bx-hill', [
+      [0, '#e6ffe0', 0.34],
+      [1, '#e6ffe0', 0],
+    ])}${rad('bx-cloud', [
+      [0, '#ffffff', 0.95],
+      [0.55, '#f0fbff', 0.5],
+      [1, '#e2f6ff', 0],
+    ])}</defs>` +
+    `<path d="${shape}" style="fill:#0e5a70"/><g clip-path="url(#bx-ground)">` +
+    // (shallows round the coasts)
+    pen(land, '#2fa8ad', M * 0.014, 0.4) +
+    pen(land, '#57cfc8', M * 0.006, 0.45) +
+    `<path d="${land}" style="fill:#5f9a6c"/><path d="${above(0.5, 0.85, 0.34)}" style="fill:#3c7753"/>` +
+    pen(desert, '#8f9560', M * 0.007, 0.6) +
+    `<path d="${desert}" style="fill:#c39a68"/>` +
+    ground +
+    clouds +
+    // shade along both edges, as the inside of a ring is hollow, and the haze of its air
+    `<path d="${part(0, N, 0, 0.16)}${part(0, N, 0.84, 1)}" style="fill:#03131c;fill-opacity:.32"/><path d="${part(0, N, 0, 0.07)}${part(0, N, 0.93, 1)}" style="fill:#03131c;fill-opacity:.4"/>` +
+    pen(line(0.13), '#a8f0f2', M * 0.004, 0.28) +
+    pen(line(0.87), '#a8f0f2', M * 0.004, 0.22) +
+    pen(ribs, '#04121b', 1, 0.4) +
+    '</g>' +
+    `<path d="${wall}" style="fill:#46606f"/><path d="${panels[0]}" style="fill:#5f7b8c"/><path d="${panels[1]}" style="fill:#33495a"/>` +
+    pen(
+      line((i) => out(i) * 0.5),
+      '#1f3240',
+      M * 0.0035
+    ) +
+    pen(seams, '#1a2a36', 1, 0.9) +
+    `<path d="${part(0, N, 1, 1.07)}" style="fill:#3b5263"/>`;
+  return { back, shape, wall, lamps, outer: line(out) };
+}
+
+/** A soft halo of the colour c along the outer edge of a ring { cx, cy, rx, ry, rot }: an oval of light, a bit bigger than it is. */
+function ringHalo({ cx, cy, rx, ry, rot }, M, c) {
+  const big = 1 + (M * 0.13) / Math.min(rx, ry);
+  const light = rad('bx-halo', [
+    [0.88 / big, c, 0],
+    [0.985 / big, c, 0.3],
+    [1.01 / big, c, 0.34],
+    [1.04 / big, c, 0.17],
+    [1.09 / big, c, 0.06],
+    [1, c, 0],
+  ]);
+  return `<defs>${light}</defs><ellipse rx="${fx(rx * big)}" ry="${fx(ry * big)}" transform="translate(${fx(cx)} ${fx(cy)}) rotate(${rot})" style="fill:url(#bx-halo)"/>`;
+}
+
+/** The planet's ground by night, seen from just above it: its middle (x, y), q to its edge, W x H the screen; the sun comes up at `sun`. */
+function dawnPlanet(r, { x, y, r: q }, W, H, M, sun) {
+  /** Its edge's height at px. */
+  const limb = (px) => y - Math.sqrt(Math.max(q * q - (px - x) ** 2, 0));
+  let h =
+    `<defs>${rad(
+      'bx-air',
+      [
+        [(q / (q + M * 0.09)) * 1 - 0.002, '#ff9a3c', 0.55],
+        [1, '#ff9a3c', 0],
+      ],
+      x,
+      y,
+      q + M * 0.09
+    ).replace('<radialGradient ', '<radialGradient gradientUnits="userSpaceOnUse" ')}` +
+    `<radialGradient id="bx-dawn" gradientUnits="userSpaceOnUse" cx="${fx(sun.x)}" cy="${fx(sun.y)}" r="${fx(Math.max(W, H) * 0.7)}" gradientTransform="translate(${fx(sun.x)} ${fx(sun.y)}) scale(1 .22) translate(${fx(-sun.x)} ${fx(-sun.y)})"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".06" stop-color="#ffb066" stop-opacity=".8"/><stop offset=".35" stop-color="#ff9a3c" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>` +
+    `${rad('bx-lit', [
+      [0, '#ffc98f', 0.75],
+      [0.5, '#e98a45', 0.3],
+      [1, '#e98a45', 0],
+    ])}${rad('bx-dim', [
+      [0, '#5d8096', 0.4],
+      [0.5, '#4d6d82', 0.16],
+      [1, '#4d6d82', 0],
+    ])}${rad('bx-city', [
+      [0, '#ffb45c', 0.42],
+      [1, '#ff9a3c', 0],
+    ])}</defs>` +
+    `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q + M * 0.09)}" style="fill:url(#bx-air)"/>` +
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn)"/>` +
+    `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q)}" style="fill:#060e16"/>`;
+  // everything on it lies flatter towards the edge, where we see it from the side
+  /** Something soft lying on the ground at px, `down` px below the edge, w wide. */
+  const lying = (px, down, w, fill) => {
+    const flat = Math.min(0.5, 0.05 + (down / M) * 0.9);
+    const turn = (Math.asin(Math.max(-1, Math.min(1, (px - x) / q))) * 180) / Math.PI;
+    const py = limb(px) + down;
+    return `<ellipse cx="${fx(px)}" cy="${fx(py)}" rx="${fx(w)}" ry="${fx(w * flat)}" transform="rotate(${fx(turn)} ${fx(px)} ${fx(py)})" style="fill:url(#${fill})"/>`;
+  };
+  const deep = H - limb(W / 2);
+  let lamps = '';
+  for (let i = 0; i < (W / M) * 14; i++) {
+    // towns, with their lights
+    const [px, down] = [r() * W, deep * (0.1 + 0.95 * r() ** 0.8)];
+    const w = M * between(r, 0.02, 0.06);
+    h += lying(px, down, w * 1.5, 'bx-city');
+    for (let k = 0; k < 16; k++)
+      lamps += `M${fx(px + (r() + r() - 1) * w)} ${fx(limb(px) + down + (r() + r() - 1) * w * 0.3)}h.01`;
+  }
+  h += `<path d="${lamps}" style="stroke:#ffcf8f;stroke-opacity:.85;stroke-width:${fx(1 + M * 0.0012)};stroke-linecap:round"/>`;
+  for (let i = 0; i < (W / M) * 46; i++) {
+    // clouds, in rows, the ones near the sun lit by it
+    const down = deep * (0.015 + r() ** 1.7);
+    const px = r() * W;
+    const near = Math.hypot(px - sun.x, (limb(px) + down - sun.y) * 2.2) < M * 0.62;
+    for (let k = 0; k < 3; k++)
+      h += lying(
+        px + (r() - 0.5) * M * 0.16,
+        down + r() * M * 0.014,
+        M * between(r, 0.02, 0.075),
+        near ? 'bx-lit' : 'bx-dim'
+      );
+  }
+  return (
+    h +
+    `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q)}" style="fill:none;stroke:#ffb066;stroke-width:1.6;stroke-opacity:.85"/>` +
+    // the edge of the day creeping over it near the sun
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn);opacity:.32"/>`
+  );
+}
+
+/** A ball in space, 100 from its middle to its edge, about (0, 0), lit from its lower right: bands: [[y, colour]...] from the top down, or none for a moon. */
+const farWorld = (id, bands) =>
+  `<defs><clipPath id="far-${id}"><circle r="100"/></clipPath>${rad(
+    `far-${id}-night`,
+    [
+      [0, '#03080e', 0],
+      [0.4, '#03080e', 0.4],
+      [0.62, '#03080e', 0.92],
+      [1, '#03080e', 0.97],
+    ],
+    0.93,
+    0.95,
+    1.05
+  )}${lin(
+    `far-${id}-rim`,
+    [
+      [0.55, '#e8fbff', 0],
+      [1, '#e8fbff', 0.8],
+    ],
+    [0, 0, 1, 1]
+  )}</defs><g clip-path="url(#far-${id})">${
+    bands
+      ? bands
+          .map(([y, c]) => `<path d="M-110 ${y}Q0 ${y + 26} 110 ${y}V110H-110Z" style="fill:${c}"/>`)
+          .join('') +
+        '<path d="M-110 10Q0 36 110 10M-110 34Q0 60 110 34M-110 62Q0 88 110 62" style="fill:none;stroke:#dff3ee;stroke-width:2;stroke-opacity:.35"/><ellipse cx="42" cy="39" rx="19" ry="8.500" transform="rotate(-9 42 39)" style="fill:#d98a5a"/><ellipse cx="42" cy="39" rx="11" ry="4.500" transform="rotate(-9 42 39)" style="fill:#efb488"/>'
+      : '<circle r="101" style="fill:#c4d3dc"/><circle cx="30" cy="34" r="20" style="fill:#8fa5b3"/><circle cx="58" cy="-8" r="13" style="fill:#8fa5b3"/><circle cx="-6" cy="66" r="15" style="fill:#8fa5b3"/><circle cx="2" cy="12" r="9" style="fill:#8fa5b3"/>'
+  }<circle r="101" style="fill:url(#far-${id}-night)"/></g><circle r="99" style="fill:none;stroke:url(#far-${id}-rim);stroke-width:2.500"/>`;
+
+/** A giant planet of many bands, with a storm on it, 100 from its middle to its edge, about (0, 0). */
+const bandedGiant = () =>
+  farWorld('giant', [
+    [-110, '#4e7a88'],
+    [-70, '#6fa0a8'],
+    [-46, '#3f6675'],
+    [-22, '#8fb7b5'],
+    [2, '#5a8a95'],
+    [24, '#a9c9bd'],
+    [44, '#4e7a88'],
+    [70, '#7fa9ab'],
+  ]);
+
+/** What a ship's trail is painted with. */
+const shipTrail = () =>
+  lin(
+    'bx-trail',
+    [
+      [0, '#2fd6e0', 0],
+      [1, '#8ff3f8', 0.85],
+    ],
+    [0, 0, 1, 0]
+  );
+/** A ship flying to the right with its engines lit, in an 80 x 20 box from (-60, -10). Its trail is painted with shipTrail. */
+const RING_SHIP =
+  '<path d="M-60-2.200H-11V-.6H-60ZM-60 .6H-11V2.200H-60Z" style="fill:url(#bx-trail)"/><circle cx="-11" cy="-1.400" r="2" style="fill:#d8ffff"/><circle cx="-11" cy="1.400" r="2" style="fill:#d8ffff"/>' +
+  '<path d="M-12-3.600L2-3L9-1.400L18 0L9 1.400L2 3L-12 3.600L-9.500 0Z" style="fill:#7d95a6"/><path d="M-9.500 0L18 0L9 1.400L2 3L-12 3.600Z" style="fill:#46596a"/>' +
+  '<path d="M-7-3.300L-3-9.400L1-8.600L3-2.900ZM-7 3.300L-3 9.400L1 8.600L3 2.900Z" style="fill:#5d7486"/><path d="M-3-9.400L1-8.600M-3 9.400L1 8.600" style="stroke:#ff9a3c;stroke-width:.9"/><path d="M5-1.100L11-.5L11 .5L5 1.100Z" style="fill:#9ff4fa"/><path d="M-6-1.200H2M-6 1.300H1" style="stroke:#2c3c4a;stroke-width:.6"/>';
+/** Three of them flying together, in a 126 x 56 box from (-104, -30). */
+const ringShips = () =>
+  put(RING_SHIP, 0, -10, 1) + put(RING_SHIP, -34, 9, 0.62) + put(RING_SHIP, -52, -22, 0.55);
+
+/**
+ * Ringworld: from a ship's window: a great ring world arching up from behind a
+ * dark planet as the sun comes up, a banded giant and a small moon beyond it,
+ * ships crossing, and over it all the ship's display, locked on to the ring.
+ */
+function ringworld(r) {
+  const { W, H, M, wide } = view();
+  const horizon = H * 0.82; // the top of the planet
+  const q = Math.max(W, H) * 1.6;
+  const planet = { x: W / 2, y: horizon + q, r: q };
+  const sun = { x: W * 0.82, y: planet.y - Math.sqrt(q * q - (W * 0.32) ** 2) - 2 };
+  const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
+  // the sky: a faint band of the galaxy, and stars, thicker along it
+  let h = el('bg-glow', { background: 'linear-gradient(#040a12, #061220 60%, #0a1a28)' });
+  /** A place t (0 to 1) of the way along the band, which crosses the sky at a slant. */
+  const across = (t) => [W * (-0.1 + t * 1.2), H * (0.05 + t * 0.5)];
+  const [gx, gy] = across(0.5);
+  const long = Math.hypot(W * 1.2, H * 0.5) * 1.1;
+  h += el('bx-haze', {
+    left: `${fx(gx - long / 2)}px`,
+    top: `${fx(gy - M * 0.19)}px`,
+    width: `${fx(long)}px`,
+    height: `${fx(M * 0.38)}px`,
+    transform: `rotate(${deg((Math.atan2(H * 0.5, W * 1.2) * 180) / Math.PI)})`,
+  });
+  /** A place somewhere in the band, most often in its middle. */
+  const inBand = () => {
+    const [x, y] = across(r());
+    const off = (r() + r() + r() - 1.5) * M * 0.15;
+    return [x + off * 0.45, y - off];
+  };
+  const many = (W * H) / 1000;
+  let sky =
+    starDust(r, Math.round(many * 0.45), () => [r() * W, r() * horizon], [0.8, 2.6], [0.3, 1]) +
+    starDust(
+      r,
+      Math.round(many * 0.6),
+      inBand,
+      [0.7, 1.9],
+      [0.25, 0.8],
+      ['#ffffff', '#cfeef5', '#9fdfe8', '#ffd9b0']
+    );
+  // a banded giant far beyond the ring, and a small moon, both lit from where the sun is
+  const giant = wide ? [W * 0.12, H * 0.2, M * 0.15] : [W * 0.13, H * 0.125, M * 0.19];
+  const moon = wide ? [W * 0.565, H * 0.5, M * 0.045] : [W * 0.3, H * 0.505, M * 0.055];
+  sky +=
+    put(bandedGiant(), giant[0], giant[1], giant[2] / 100) +
+    put(farWorld('moon'), moon[0], moon[1], moon[2] / 100);
+  // the ring
+  const ribbon = ringRibbon(ring, M);
+  const { N, at } = ribbon;
+  const land = ringLand(r, ribbon, M);
+  layout.ring = { ...ring, shape: land.shape, lamps: land.lamps, horizon };
+  sky +=
+    `<defs>${shipTrail()}` +
+    lin(
+      'bx-ringlit',
+      [
+        [0, '#2fd6e0', 0.3],
+        [0.55, '#2fd6e0'],
+        [1, '#ff9a3c'],
+      ],
+      [0, 0, W, 0]
+    ).replace('<linearGradient ', '<linearGradient gradientUnits="userSpaceOnUse" ') +
+    // (the sun is to the right: the ring's left side is in the dark)
+    lin(
+      'bx-dusk',
+      [
+        [0, '#03080e', 0.66],
+        [0.5, '#03080e', 0.26],
+        [1, '#03080e', 0],
+      ],
+      [0, 0, W, 0]
+    ).replace('<linearGradient ', '<linearGradient gradientUnits="userSpaceOnUse" ') +
+    `<mask id="bx-halo-mask">${ringHalo(ring, M, '#fff')}</mask></defs><rect width="${fx(W)}" height="${fx(H)}" mask="url(#bx-halo-mask)" style="fill:url(#bx-ringlit)"/>${land.back}<path d="${land.shape}${land.wall}" style="fill:url(#bx-dusk)"/>`;
+  // towns on its dark side
+  let towns = '';
+  for (let i = 0; i < 26; i++) {
+    const [x, y] = at(between(r, 0.6, 0.97) * N, between(r, 0.15, 0.85));
+    for (let k = 0; k < 7; k++)
+      towns += `M${fx(x + (r() + r() - 1) * M * 0.012)} ${fx(y + (r() + r() - 1) * M * 0.012)}h.01`;
+  }
+  sky +=
+    `<path d="${towns}" style="stroke:#ffcf8f;stroke-opacity:.9;stroke-width:${fx(0.9 + M * 0.0009)};stroke-linecap:round"/>` +
+    `<path d="${land.lamps.map(([x, y, , s]) => oval(x, y, s, s)).join('')}" style="fill:#aef6fb"/>` +
+    `<path d="${land.outer}" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(M * 0.007)}"/><path d="${land.outer}" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:${fx(M * 0.0022)}"/>`;
+  // the display: locked on to the ring, reading it out, and on to the moon
+  const [tx, ty] = at(Math.round(N * (wide ? 0.37 : 0.4)), 0.5);
+  const card = {
+    x: Math.min(tx + M * 0.1, W - M * 0.24),
+    y: Math.max(ty - M * 0.2, M * (wide ? 0.12 : 0.16)),
+  };
+  let read = `M${fx(tx + M * 0.045)} ${fx(ty - M * 0.045)}L${fx(card.x)} ${fx(card.y + M * 0.06)}V${fx(card.y)}H${fx(card.x + M * 0.17)}`;
+  let faint = `M${fx(card.x)} ${fx(card.y + M * 0.115)}H${fx(card.x + M * 0.17)}`;
+  let bars = '';
+  for (let k = 0; k < 4; k++)
+    bars += `M${fx(card.x + M * 0.014)} ${fx(card.y + M * (0.018 + k * 0.024))}h${fx(M * between(r, 0.05, 0.13))}`;
+  /** Four corners round (x, y), s to a side. */
+  const corners = (x, y, s) =>
+    [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]
+      .map(([u, v]) => `M${fx(x + u * s)} ${fx(y + v * s * 0.55)}V${fx(y + v * s)}H${fx(x + u * s * 0.55)}`)
+      .join('');
+  const m = moon[2] * 1.7;
+  read += `${corners(moon[0], moon[1], m)}M${fx(moon[0] + m)} ${fx(moon[1] - m)}l${fx(M * 0.03)} ${fx(-M * 0.03)}h${fx(M * 0.07)}`;
+  // a compass along the top, and a scale of distance down the right-hand side
+  for (let k = -12; k <= 12; k++)
+    faint += `M${fx(W / 2 + k * M * 0.026)} ${fx(M * 0.035)}v${fx(M * (k % 4 ? 0.012 : 0.026))}`;
+  for (let k = 0; k <= 24; k++)
+    faint += `M${fx(W - M * 0.055)} ${fx(H * (0.22 + k * 0.022))}h${fx(M * (k % 4 ? 0.012 : 0.026))}`;
+  /** The display's corner brackets, at the top or the bottom. */
+  const brackets = (low) => {
+    const inset = M * 0.03;
+    const y = low ? H - inset : inset;
+    const y1 = y + M * (low ? -0.1 : 0.1);
+    return `<path d="M${fx(inset)} ${fx(y1)}V${fx(y)}H${fx(inset + W * 0.055)}M${fx(W - inset)} ${fx(y1)}V${fx(y)}H${fx(W - inset - W * 0.055)}" style="fill:none;stroke:#2fd6e0;stroke-width:2;stroke-opacity:.35"/>`;
+  };
+  sky +=
+    `<g style="fill:none;stroke:#2fd6e0;stroke-width:1.2"><path d="${read}" style="stroke-opacity:.6"/><path d="${faint}" style="stroke-opacity:.34"/><path d="${bars}" style="stroke-width:${fx(M * 0.0085)};stroke-opacity:.5"/></g><path d="M${fx(W / 2)} ${fx(M * 0.072)}l${fx(M * 0.011)} ${fx(M * 0.018)}h${fx(-M * 0.022)}Z" style="fill:#ff9a3c;fill-opacity:.8"/>` +
+    brackets(false);
+  // (the ring lights up in `bx-behind` in the win, behind the planet. The planet
+  // is kept apart from what's behind it all the time, or both would have to be
+  // painted again as the win starts and ends)
+  h += screen(sky) + el('bg-full bx-behind', {});
+  // the planet, and the sun coming up over it with its glare
+  h += band(
+    'bx-planet-by-night',
+    {},
+    dawnPlanet(r, planet, W, H, M, sun) + brackets(true),
+    horizon - H * 0.26
+  );
+  const place = { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` };
+  h +=
+    el('bg-pulse bx-sun', { ...place, '--o': 0.95, '--d': '9s', '--rs': 0.9 }) +
+    el('bx-sun-core', place) +
+    el('bx-glare', place);
+  // a few stars twinkling, clear of the ring
+  for (const [x, y] of wide
+    ? [
+        [0.3, 0.6],
+        [0.44, 0.42],
+        [0.66, 0.36],
+        [0.74, 0.56],
+        [0.37, 0.72],
+        [0.6, 0.07],
+        [0.27, 0.1],
+      ]
+    : [
+        [0.24, 0.37],
+        [0.55, 0.33],
+        [0.72, 0.44],
+        [0.52, 0.6],
+        [0.78, 0.59],
+        [0.17, 0.66],
+        [0.6, 0.07],
+        [0.9, 0.13],
+      ]) {
+    const s = M * between(r, 0.03, 0.055);
+    h += sprite('bg-twinkle', W * x - s / 2, H * y - s / 2, s, s, '-20 -20 40 40', GLINT, timing(r, 3, 7));
+  }
+  // ships crossing now and then under the ring, three together
+  h += el(
+    'bx-ship',
+    { top: `${fx(H * 0.6)}px`, '--d': '46s', '--delay': '-34s', '--rs': 0.3 },
+    `<svg viewBox="-104 -30 126 56">${ringShips()}</svg>`
+  );
+  // the display's moving parts: its lock on the ring, a light on what it reads out, and a line sweeping down
+  h += el('bg-pulse bx-blip', {
+    left: `${fx(card.x + M * 0.17)}px`,
+    top: `${fx(card.y)}px`,
+    '--o': 1,
+    '--d': '1.6s',
+    '--rs': 0.6,
+  });
+  const lock = M * 0.16;
+  h += sprite('bg-spin', tx - lock / 2, ty - lock / 2, lock, lock, '-50 -50 100 100', RETICLE, {
+    '--d': '16s',
+  });
+  return h + el('bx-scan', { '--d': '11s' });
+}
+/** A display's lock on to something: two broken circles and a cross, with corners inside, 100 across about (0, 0). */
+const RETICLE =
+  '<g style="fill:none;stroke:#2fd6e0;stroke-opacity:.75"><circle r="46" style="stroke-width:1.6;stroke-dasharray:22 6 4 6"/><circle r="37" style="stroke-width:1;stroke-dasharray:2 5"/><path d="M0-50V-40M0 40V50M-50 0H-40M40 0H50" style="stroke-width:1.8"/><path d="M-20-12V-20H-12M12-20H20V-12M20 12V20H12M-12 20H-20V12" style="stroke:#ff9a3c;stroke-opacity:1;stroke-width:3"/></g>';
+
+/**
+ * Win: the ring wakes: its lights run round it, its whole inside glows, waves
+ * of light spread across the space it encloses, the sun flares up, and ships
+ * rush by.
+ */
+function ringworldWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { cx, cy, rx, ry, rot, shape, lamps, horizon } = layout.ring;
+  // (behind the planet) the inside of the ring brightens, and waves of light
+  // spread in its plane: circles, on a sheet squashed and turned as it is
+  let behind = `<svg class="bg-full bx-ringpower"><path d="${shape}"/></svg>`;
+  behind += el(
+    '',
+    {
+      left: `${fx(cx - rx)}px`,
+      top: `${fx(cy - rx)}px`,
+      width: `${fx(rx * 2)}px`,
+      height: `${fx(rx * 2)}px`,
+      transform: `rotate(${rot}deg) scaleY(${fx(ry / rx)})`,
+    },
+    [
+      // (their lines are thin while they're small, so they end up thicker than they look at first)
+      [0.25, '#aef6fb', 3.8],
+      [0.6, '#2fd6e0', 3.6],
+      [0.95, '#aef6fb', 3],
+      [1.35, '#ff9a3c', 3.6],
+    ]
+      .map(
+        ([t, c, w]) =>
+          `<i class="bx-wave" style="inset:3% 3% auto;aspect-ratio:1;border:${w}px solid ${c};--t:${t}s"></i>`
+      )
+      .join('')
+  );
+  // (in front of it) the sun flares, and the ring's lights light up along it, a few at a time
+  let h = el('bx-flare', { top: `${fx(horizon)}px` });
+  h += litWave(
+    lamps
+      .filter(([x, y]) => x > -20 && x < W + 20 && y > -20 && y < horizon)
+      .map(([x, y, f], i) => [
+        i % 4 ? 'bx-ringdot' : 'bx-ringdot bx-ringdot-hot',
+        x,
+        y,
+        Math.round(f * 15) / 15,
+      ]),
+    { secs: 1.8, o: 1, dur: 1.5 }
+  );
+  // ships, off to see it
+  for (let i = 0; i < 4; i++) {
+    const w = M * between(r, 0.17, 0.3);
+    h += sprite(
+      'bx-rush',
+      -w * 1.1,
+      H * between(r, 0.42, 0.62) + i * M * 0.03,
+      w,
+      w * 0.25,
+      '-60 -10 80 20',
+      RING_SHIP,
+      {
+        '--dx': `${fx(W + w * 2.4)}px`,
+        '--dy': `${fx(-H * between(r, 0.28, 0.4))}px`,
+        '--t': `${fx(0.35 + i * 0.33)}s`,
+        '--d': `${fx(between(r, 1.3, 1.7))}s`,
+        '--a': deg(-(Math.atan2(H * 0.34, W * 1.3) * 180) / Math.PI),
+      }
+    );
+  }
+  return [behind, h];
+}
+
+// ---------------- Alleycat ----------------
+// It's pixel art: painted on a grid of big square pixels, or written as rows of
+// characters, a colour for each (`pixels` draws those by themselves).
+
+/**
+ * A picture made of big square pixels, `w` x `h` of them:
+ *   fill(x, y, across, down, colour, strength)  paints a block; strength: how much it covers what's there (0 to 1)
+ *   art(rows, colours, x, y, flip)              paints pixel art; flip: the other way round
+ *   at(x, y)                                    the colour that's there
+ *   paths(p)                                    all of it, p px to a pixel: one SVG path for each colour
+ */
+function pixelGrid(w, h) {
+  const cells = new Array(w * h).fill('');
+  /** Paint a block. */
+  const fill = (x, y, across, down, colour, strength = 1) => {
+    for (let j = Math.max(y, 0); j < Math.min(y + down, h); j++)
+      for (let i = Math.max(x, 0); i < Math.min(x + across, w); i++) {
+        const k = j * w + i;
+        cells[k] = strength < 1 ? mix(cells[k] || colour, colour, strength) : colour;
+      }
+  };
+  /** Paint a small picture, its top left corner at (x, y). */
+  const art = (rows, colours, x, y, flip = false) =>
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        const c = colours[row[i]];
+        if (c) fill(flip ? x + row.length - 1 - i : x + i, y + j, 1, 1, c);
+      }
+    });
+  /** The whole of it as SVG. */
+  const paths = (p) => {
+    const drawn = new Map(); // colour -> its blocks, as path commands
+    const done = new Uint8Array(w * h);
+    for (let k = 0; k < w * h; k++) {
+      const c = cells[k];
+      if (!c || done[k]) continue;
+      const [x, y] = [k % w, Math.floor(k / w)];
+      // as far across as it goes in one colour, then as far down as all of that does
+      let across = 1;
+      while (x + across < w && cells[k + across] === c && !done[k + across]) across++;
+      let down = 1;
+      while (y + down < h) {
+        const row = k + down * w;
+        let same = 0;
+        while (same < across && cells[row + same] === c && !done[row + same]) same++;
+        if (same < across) break;
+        down++;
+      }
+      for (let j = 0; j < down; j++) done.fill(1, k + j * w, k + j * w + across);
+      drawn.set(c, `${drawn.get(c) ?? ''}M${x * p} ${y * p}h${across * p}v${down * p}h${-across * p}z`);
+    }
+    return [...drawn].map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`).join('');
+  };
+  return { w, h, fill, art, at: (x, y) => cells[y * w + x], paths };
+}
+
+/** Pixel art by itself, filling the element it's in: p px to a pixel, starting y0 px down. */
+const pixelArt = (rows, colours, p, y0 = 0) =>
+  `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colours, p, 0, y0)}</svg>`;
+
+/** The night sky down to row `bottom`, lighter towards the city, its colours running into each other in dots; a moon, q pixels from its middle to its edge, at `moon` [x, y]. */
+function paintNight(r, { w, fill }, bottom, [mx, my], q) {
+  const colours = ['#070812', '#0b0c1b', '#110f26', '#1a1433', '#271a41', '#39224c', '#4d2b55'];
+  /** Of every 4 x 4 dots, which take the next colour first. */
+  const order = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+  for (let y = 0; y < bottom; y++) {
+    const t = (y / bottom) * (colours.length - 1);
+    const k = Math.min(Math.floor(t), colours.length - 2);
+    fill(0, y, w, 1, colours[k]);
+    const dots = ((t - k - 0.6) / 0.4) * 16;
+    if (dots > 0)
+      for (let x = 0; x < w; x++) if (order[y % 4][x % 4] < dots) fill(x, y, 1, 1, colours[k + 1]);
+  }
+  /** A round patch, `s` from its middle to its edge. */
+  const disc = (x, y, s, c, strength) => {
+    for (let j = -s; j <= s; j++) {
+      const half = Math.round(Math.sqrt((s + 0.4) ** 2 - j * j));
+      fill(x - half, y + j, half * 2 + 1, 1, c, strength);
+    }
+  };
+  disc(mx, my, Math.round(q * 2.4), '#8f86c8', 0.07);
+  disc(mx, my, Math.round(q * 1.6), '#8f86c8', 0.1);
+  disc(mx, my, q, '#d9dcf0');
+  disc(mx - Math.round(q * 0.25), my - Math.round(q * 0.25), Math.round(q * 0.72), '#eceefb');
+  for (const [x, y, s] of [
+    [-0.35, -0.25, 0.2],
+    [0.3, 0.3, 0.26],
+    [0.35, -0.4, 0.13],
+    [-0.3, 0.45, 0.13],
+  ])
+    disc(mx + Math.round(x * q), my + Math.round(y * q), Math.max(1, Math.round(s * q)), '#b3b7d6');
+  // clouds: rows of different lengths, their tops lit by the moon
+  for (let i = 0; i < Math.round(w / 22); i++) {
+    const long = Math.round(between(r, 14, 34));
+    const x = i ? Math.round(between(r, -10, w - 10)) : mx - Math.round(long * 0.35);
+    const y = i ? Math.round(between(r, 0.04, 0.5) * bottom) : my + Math.round(q * 0.5);
+    [0.42, 0.86, 1, 0.7].forEach((part, j) => {
+      const n = Math.round(long * part);
+      fill(x + Math.round((long - n) * between(r, 0.2, 0.8)), y + j, n, 1, j ? '#3b2f63' : '#6d619c', 0.72);
+    });
+  }
+}
+
+/** Towers far off, from row `high` to `low` at their tops, down to `bottom`, in one colour with a few small lights. Gives where their masts end, [[x, y]...]. */
+function paintTowers(r, { w, fill }, high, low, bottom, colour, light, lit) {
+  const masts = [];
+  for (let x = -3; x < w;) {
+    const n = 5 + Math.floor(r() * 9);
+    const top = Math.round(between(r, high, low));
+    fill(x, top, n, bottom - top, colour);
+    fill(x, top, n, 1, mix(colour, '#8f86c8', 0.14));
+    const kind = r();
+    if (kind < 0.3) fill(x + 2, top - 3, n - 4, 3, colour); // (a smaller storey on top)
+    if (kind > 0.72) {
+      fill(x + (n >> 1), top - 6, 1, 6, colour);
+      masts.push([x + (n >> 1), top - 7]);
+    }
+    for (let y = top + 2; y < bottom; y += 3)
+      for (let i = x + 1; i < x + n - 1; i += 2)
+        if (r() < lit) fill(i, y, 1, 1, r() < 0.8 ? light : '#4fd6c8', 0.6);
+    x += n + (r() < 0.3 ? 1 : 0);
+  }
+  return masts;
+}
+
+/** Things that stand on roofs: [rows, colours]. */
+const ROOF_THINGS = [
+  // a tank of water
+  [
+    [
+      '.....X.....',
+      '...XXXXX...',
+      '.XXXXXXXXX.',
+      'XXXXXXXXXXX',
+      '.LBDBBDBBD.',
+      '.LBDBBDBBD.',
+      '.GGGGGGGGG.',
+      '.LBDBBDBBD.',
+      '.LBDBBDBBD.',
+      '.GGGGGGGGG.',
+      '.LBDBBDBBD.',
+      '..X..X..X..',
+      '..X.XXX.X..',
+      '..XX.X.XX..',
+      '..X..X..X..',
+    ],
+    { X: '#262338', L: '#5e4540', B: '#483430', D: '#33252a', G: '#5f5c6b' },
+  ],
+  // the hut over the stairs, with a lamp by its door
+  [
+    [
+      '.XXXXXXXXXXXX',
+      'XXXXXXXXXXXXX',
+      '.BBBBBBBBBBB.',
+      '.BBBDDDDDBYB.',
+      '.BBBDGGGDBBB.',
+      '.BBBDGGGDBBB.',
+      '.BBBDDDDDBBB.',
+      '.BBBDDDWDBBB.',
+      '.BBBDDDDDBBB.',
+      '.BBBDDDDDBBB.',
+    ],
+    { X: '#39415a', B: '#262c40', D: '#171b29', G: '#5a4a3a', Y: '#ffd27a', W: '#8a93a8' },
+  ],
+  // a chimney with two pots
+  [
+    ['.T...T.', '.T...T.', '.TT.TT.', 'XXXXXXX', '.BBCBB.', '.CBBBC.', '.BBCBB.', '.CBBBC.'],
+    { T: '#6d4438', X: '#39415a', B: '#3d2b33', C: '#2c2029' },
+  ],
+  // an aerial
+  [
+    ['X.X.X.X', 'XXXXXXX', 'X.X.X.X', '...X...', '...X...', '...X...', '...X...', '..XXX..'],
+    { X: '#39415a' },
+  ],
+  // a vent turning in the wind
+  [['.XXX.', 'XGXGX', 'XGXGX', '.XXX.', '..D..', '.DDD.'], { X: '#7a849a', G: '#4a5368', D: '#39415a' }],
+];
+
+/** Blocks of flats from x0 to x1, their roofs between rows `high` and `low`, down to `bottom`. Gives { roofs: [[x, y, width]...], windows: the dark ones, [[x, y]...] }. */
+function paintFlats(r, { fill, art }, x0, x1, high, low, bottom) {
+  const [roofs, windows] = [[], []];
+  let last = -1;
+  for (let x = x0; x < x1;) {
+    const n = Math.min(16 + 4 * Math.floor(r() * 4), Math.max(16, x1 - x));
+    let top = Math.round(between(r, high, low));
+    if (Math.abs(top - last) < 5) top += top > (high + low) / 2 ? -7 : 7;
+    last = top;
+    const wall = pick(r, ['#171b2b', '#1a1d30', '#15192a']);
+    const thing = r() < 0.8 ? pick(r, ROOF_THINGS) : null;
+    if (thing)
+      art(...thing, x + 2 + Math.floor(r() * Math.max(1, n - thing[0][0].length - 3)), top - thing[0].length);
+    fill(x, top, n, bottom - top, wall);
+    fill(x, top, 1, bottom - top, mix(wall, '#6a74a0', 0.16));
+    fill(x + n - 1, top, 1, bottom - top, '#0c0e18');
+    fill(x - 1, top, n + 2, 1, '#4a5370');
+    fill(x - 1, top + 1, n + 2, 1, '#2b3146');
+    fill(x, top + 2, n, 1, '#0c0e18');
+    for (let y = top + 5; y < bottom - 6; y += 7)
+      for (let i = x + 2; i < x + n - 3; i += 4 + (n % 8 ? 0 : 1)) {
+        const kind = r();
+        fill(i, y + 4, 3, 1, mix(wall, '#6a74a0', 0.3)); // (its sill)
+        if (kind < 0.12) {
+          // someone's in: light, and a curtain or a blind
+          const c = r() < 0.75 ? '#e9b45a' : '#ff7fb2';
+          fill(i, y, 3, 4, c, 0.85);
+          if (r() < 0.5) fill(i, y, 1, 4, mix(c, '#5a2f2a', 0.45));
+          else fill(i, y, 3, 1 + Math.floor(r() * 2), mix(c, '#5a2f2a', 0.4));
+        } else {
+          fill(i, y, 3, 4, '#0c0f1a');
+          fill(i, y, 1, 2, '#1f2740');
+          windows.push([i, y]);
+        }
+      }
+    if (n > 18 && x > x0 && !(thing && thing[0][0].length > 9)) roofs.push([x, top, n]);
+    x += n;
+  }
+  return { roofs, windows };
+}
+
+/** A brick wall in a block of the grid; `right`: its corner is on its left-hand side. */
+function paintBricks(r, { fill }, x, y, across, down, right) {
+  fill(x, y, across, down, '#0c0d16');
+  for (let j = 0; j < down; j += 3)
+    for (let i = (j / 3) % 2 ? -3 : 0; i < across; i += 6) {
+      const c = pick(r, ['#171a28', '#171a28', '#1a1d2d', '#141623', '#20233a']);
+      const [a, b] = [Math.max(i, 0), Math.min(i + 5, across)];
+      if (b > a) fill(x + a, y + j, b - a, Math.min(2, down - j), c);
+    }
+  // the corner: longer and shorter stones
+  for (let j = 0; j < down; j += 6) {
+    const long = (j / 6) % 2 ? 3 : 5;
+    fill(right ? x : x + across - long, y + j, long, Math.min(5, down - j), '#272b3f');
+    fill(right ? x : x + across - 1, y + j, 1, Math.min(5, down - j), '#3a4058');
+  }
+}
+
+/** A window in the brick wall, 9 x 13 with its sill, its top left corner at (x, y). kind: 'dark', 'lit', 'cat' (one looking out) or 'plant'. */
+function paintWindow({ fill, art }, x, y, kind) {
+  fill(x, y, 9, 12, '#2f354b');
+  fill(x - 1, y + 12, 11, 1, '#4a5370');
+  const light = kind === 'dark' ? '#10131f' : '#e9b45a';
+  fill(x + 1, y + 1, 7, 10, light);
+  if (kind === 'dark') {
+    for (let k = 0; k < 4; k++) fill(x + 5 - k, y + 2 + k, 2, 1, '#1f2a44');
+  } else {
+    fill(x + 1, y + 1, 7, 2, '#f6d07e');
+    // curtains, drawn back
+    fill(x + 1, y + 1, 1, 10, '#a34a4a');
+    fill(x + 7, y + 1, 1, 10, '#a34a4a');
+    fill(x + 2, y + 1, 1, 3, '#a34a4a');
+    fill(x + 6, y + 1, 1, 3, '#a34a4a');
+    if (kind === 'cat') art(['X.X', 'XXX', 'XXX', '.XX', 'XXX', 'XXX'], { X: '#2a1a22' }, x + 3, y + 5);
+    if (kind === 'plant')
+      art(['X.X', '.X.', 'XXX', '.X.', 'TTT'], { X: '#3f7a45', T: '#a0522d' }, x + 3, y + 6);
+  }
+  fill(x + 4, y + 1, 1, 10, '#2f354b', kind === 'dark' ? 1 : 0.4);
+  fill(x + 1, y + 6, 7, 1, '#2f354b', kind === 'dark' ? 1 : 0.4);
+}
+
+/** A landing of a fire escape from x to x + across at row y: its floor, a railing, and a ladder at `ladder` down to row `next`. */
+function paintLanding({ fill }, x, y, across, ladder, next) {
+  if (next) {
+    for (let j = y + 3; j < next; j += 3) fill(ladder, j, 5, 1, '#39425c');
+    fill(ladder, y + 2, 1, next - y - 2, '#4a5574');
+    fill(ladder + 4, y + 2, 1, next - y - 2, '#2b3248');
+  }
+  for (let i = x; i < x + across; i += 3) fill(i, y - 9, 1, 9, '#2b3248');
+  fill(x, y - 10, across, 1, '#4a5574');
+  fill(x + across - 1, y - 10, 1, 10, '#4a5574');
+  fill(x, y - 10, 1, 10, '#4a5574');
+  fill(x, y, across, 1, '#6a7698');
+  for (let i = x; i < x + across; i += 2) fill(i, y + 1, 1, 1, '#39425c');
+  for (let i = x + 1; i < x + across; i += 2) fill(i, y + 1, 1, 1, '#0a0b13');
+  fill(x, y + 2, across, 1, '#06070c');
+}
+
+/** An air conditioner on the wall, 12 x 9, its top left corner at (x, y). */
+function paintCooler({ fill }, x, y) {
+  fill(x, y, 12, 8, '#4a5268');
+  fill(x, y, 12, 1, '#76809a');
+  fill(x, y + 7, 12, 1, '#2b3146');
+  fill(x + 1, y + 2, 6, 5, '#1f2434');
+  fill(x + 3, y + 3, 2, 3, '#39415a');
+  fill(x + 2, y + 4, 4, 1, '#39415a');
+  for (let k = 2; k < 7; k += 2) fill(x + 8, y + k, 3, 1, '#2b3146');
+  fill(x + 2, y + 8, 1, 2, '#2b3146');
+  fill(x + 9, y + 8, 1, 2, '#2b3146');
+}
+
+// What's left in the alley: a big bin, two small ones, a box, and washing.
+const BIG_BIN = [
+  '.LLLLLLLLLLLLLLLLLLLLLLL.',
+  'GGGGGGGGGGGGGGGGGGGGGGGGG',
+  'DDDDDDDDDDDDDDDDDDDDDDDDD',
+  '.LBBBBBBBBBBBBBBBBBBBBBD.',
+  '.LBDBBBDBBBDBBBDBBBDBBBD.',
+  'GLBDBBBDBBBDBBBDBBBDBBBDG',
+  'GLBDBBBDBBBDBBBDBBBDBBBDG',
+  '.LBDBBBDBBBDBBBDBBBDBBBD.',
+  '.LBDBBBDBBBDBBBDBBBDBBBD.',
+  '.LBBBBBBBBBBBBBBBBBBBBBD.',
+  '.DDDDDDDDDDDDDDDDDDDDDDD.',
+  '...KK...............KK...',
+];
+const BIG_BIN_COLOURS = { G: '#527a72', L: '#3a625b', B: '#2a4a46', D: '#1a302e', K: '#06070c' };
+const BIN = [
+  '...GGG...',
+  '.GGGGGGG.',
+  'LGGGGGGGD',
+  '.DDDDDDD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.LBDBDBD.',
+  '.DDDDDDD.',
+];
+const BIN_COLOURS = { G: '#7a849a', L: '#5f6980', B: '#485066', D: '#2b3146' };
+const BOX = [
+  'KKKKKKKKKKKKKKKKK',
+  'KTTTTTTTTTTTTTTTK',
+  '.KBBBBBBTTBBBBBK.',
+  '.KBBBBBBTTBBBBBK.',
+  '.KBBBBBBBBBBBBBK.',
+  '.KBBBBBBBBBBDDBK.',
+  '.KBBBBBBBBBBBBBK.',
+  '.KKKKKKKKKKKKKKK.',
+];
+const BOX_COLOURS = { K: '#4a3020', T: '#c08a52', B: '#96663a', D: '#6a4426' };
+/** Washing on a line: [rows, colours]. */
+const WASHING = [
+  [
+    ['.XX...XX.', 'XXXXXXXXX', 'XXXXXXXXX', 'X.XXXXX.X', '..XXXXX..', '..YYYYY..', '..XXXXX..', '..XXXXX..'],
+    { X: '#a84a68', Y: '#e8c8d2' },
+  ],
+  [
+    ['XXXXXXX', 'XXXXXXX', 'XXX.XXX', 'XX...XX', 'XX...XX', 'XX...XX', 'XX...XX', 'YY...YY'],
+    { X: '#34588a', Y: '#5a80b4' },
+  ],
+  [['XX..', 'XX..', 'YY..', 'XX..', 'XXXX', '.XXX'], { X: '#b88438', Y: '#e8d2a0' }],
+  [
+    ['XXXXXXXX', 'YYYYYYYY', 'XXXXXXXX', 'XXXXXXXX', 'YYYYYYYY', 'XXXXXXXX', 'X.X.X.X.'],
+    { X: '#3d7a74', Y: '#9ccfc6' },
+  ],
+  [['XX..', 'XX..', 'YY..', 'XX..', 'XXXX', '.XXX'], { X: '#7a5ab0', Y: '#cbb8ea' }],
+];
+
+/** The street by night, wet, from row `top` down; neon: [[x, colour]...], the signs that it mirrors. */
+function paintStreet(r, { w, h, fill }, top, neon) {
+  fill(0, top, w, 1, '#3a425c');
+  fill(0, top + 1, w, 3, '#1d2234');
+  for (let x = 4; x < w; x += 11) fill(x, top + 1, 1, 3, '#12151f');
+  fill(0, top + 4, w, 1, '#07080e');
+  fill(0, top + 5, w, h - top - 5, '#0d0f1a');
+  const spots = [
+    ...neon,
+    ...Array.from({ length: Math.round(w / 14) }, () => [
+      Math.floor(r() * w),
+      pick(r, ['#e9b45a', '#6a74a0', '#6a74a0']),
+    ]),
+  ];
+  for (const [x, c] of spots)
+    for (let y = top + 6; y < h; y += 2) {
+      const n = Math.round(between(r, 2, 11));
+      fill(x - (n >> 1) + Math.round(between(r, -2, 2)), y, n, 1, c, between(r, 0.18, 0.5));
+    }
+}
+
+/** The pictures on the neon signs, 5 x 5 each. */
+const NEON_FISH = ['.....', 'X.XX.', 'XXXXX', 'X.XX.', '.....'];
+const NEON_HEART = ['XX.XX', 'XXXXX', 'XXXXX', '.XXX.', '..X..'];
+const NEON_BOWL = ['.X.X.', 'X.X..', '.....', 'XXXXX', '.XXX.'];
+/** A neon sign of three pictures in a frame, 9 x 23, for `pixels`: X where it shines. */
+const neonSign = (icons) => [
+  'XXXXXXXXX',
+  'X.......X',
+  ...icons.flatMap((icon, i) => [
+    ...(i ? ['X.......X', 'X.......X'] : []),
+    ...icon.map((row) => `X.${row}.X`),
+  ]),
+  'X.......X',
+  'XXXXXXXXX',
+];
+
+/** One frame of a cat's drawing, `p` px to a pixel. */
+const catColours = (coat) => ({ ...coat, P: '#f29bb0', E: '#1a2412' });
+
+/** The cats' poses. */
+const CAT_POSES = { sit: CAT_SIT, loaf: CAT_LOAF, sleep: CAT_SLEEP };
+/** What stands still of a cat in some pose, 20 pixels wide: all but its tail, its eyes shut (the top row of each eye fur, the bottom row a lid). */
+const stillCat = (pose) =>
+  CAT_POSES[pose].map((row) =>
+    (row.includes('W') ? row.replace(/[WE]/g, 'B') : row.replace(/E/g, 'O')).padEnd(20, '.')
+  );
+
+/**
+ * What moves of a cat with its feet at `bottom` and its left side at `left`
+ * (px), p px to a pixel: its open eyes, its tail, and Zs from one that's
+ * asleep. pose: 'sit', 'loaf' or 'sleep'; flip: it looks the other way;
+ * still: what stands still of it, if that isn't drawn already.
+ */
+function alleyCat(r, pose, coat, p, left, bottom, flip = false, still = '') {
+  const art = CAT_POSES[pose];
+  const [wide, high] = [20 * p, art.length * p];
+  const colours = catColours(coat);
+  let h = still;
+  if (pose !== 'sleep')
+    h += el(
+      'bx-blink',
+      { '--d': `${fx(between(r, 4, 8))}s`, '--delay': `${fx(-r() * 6)}s` },
+      pixelArt(
+        art.map((row) => row.replace(/[^WE]/g, '.')),
+        colours,
+        p
+      )
+    );
+  if (pose === 'sit') h += flipBook(CAT_TAILS, colours, p, 12 * p, `${fx(between(r, 1.6, 2.6))}s`);
+  let out = el(
+    `bx-cat${flip ? ' bx-flip' : ''}`,
+    { left: `${fx(left)}px`, top: `${fx(bottom - high)}px`, width: `${wide}px`, height: `${high}px` },
+    h
+  );
+  // Zs drifting up from one that's asleep
+  if (pose === 'sleep')
+    for (let k = 0; k < 2; k++)
+      out += el(
+        'bx-zed',
+        {
+          left: `${fx(left + (flip ? wide - 5 * p : 5 * p))}px`,
+          top: `${fx(bottom - high - 3 * p)}px`,
+          width: `${3 * p}px`,
+          height: `${5 * p}px`,
+          '--d': '4s',
+          '--delay': `${-k * 2}s`,
+          '--up': `${-7 * p}px`,
+        },
+        pixelArt(ZED, { X: '#cfd6ff' }, p)
+      );
+  return out;
+}
+
+/** Two pictures of the same size taking turns, `secs` for both, y px down in a cat's box: they're side by side on one strip, which jumps from one to the other. */
+const flipBook = ([one, two], colours, p, y, secs) => {
+  const [w, h] = [one[0].length, one.length];
+  return el(
+    'bx-book',
+    { inset: `${y}px auto auto 0`, width: `${w * p}px`, height: `${h * p}px` },
+    el(
+      'bx-pages',
+      { width: `${2 * w * p}px`, height: `${h * p}px`, '--d': secs },
+      `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(one, colours, p)}${pixels(two, colours, p, w * p)}</svg>`
+    )
+  );
+};
+
+/** A cat walking to the right, 24 x 14 pixels, its top left corner at (left, top) px, p px to a pixel. */
+const walkingCat = (coat, p, left, top) =>
+  el(
+    'bx-cat',
+    { left: `${fx(left)}px`, top: `${fx(top)}px`, width: `${24 * p}px`, height: `${14 * p}px` },
+    pixelArt(CAT_WALK, catColours(coat), p) + flipBook(CAT_LEGS, catColours(coat), p, 10 * p, '0.5s')
+  );
+
+/** A kitten in a cardboard box, 17 x 15 pixels, its top left corner at (left, top) px, p px to a pixel: it looks out, ducks, and looks out again. (The box isn't drawn: it goes 7 pixels down.) */
+function boxedKitten(r, coat, p, left, top) {
+  const colours = catColours(coat);
+  const shut = KITTEN.map((row) => (row.includes('W') ? row.replace(/[WE]/g, 'B') : row.replace(/E/g, 'O')));
+  const eyes = KITTEN.map((row) => row.replace(/[^WE]/g, '.'));
+  const size = { width: `${11 * p}px`, height: `${8 * p}px` };
+  return el(
+    'bx-peep',
+    { left: `${fx(left + 3 * p)}px`, top: `${fx(top)}px`, ...size },
+    el(
+      'bx-duck bx-cat',
+      { ...size, '--d': '11s', '--delay': `${fx(-r() * 9)}s` },
+      pixelArt(shut, colours, p) +
+        el('bx-blink', { '--d': '5.2s', '--delay': `${fx(-r() * 5)}s` }, pixelArt(eyes, colours, p))
+    )
+  );
+}
+
+/** Rain in pixels, as a tile that glides down (in a bg-pan layer): `w` x `h` pixels with n streaks of it; `id` must be unique. */
+function pixelRain(r, id, p, w, h, n, strength) {
+  let drops = '';
+  for (let i = 0; i < n; i++) {
+    const [x, y, long] = [Math.floor(r() * w), Math.floor(r() * h), 3 + Math.floor(r() * 4)];
+    for (const from of [y, y - h])
+      drops += `M${x * p} ${from * p}h${fx(p * 0.5)}v${long * p}h${fx(-p * 0.5)}z`;
+  }
+  return `<svg width="100%" style="top:${-h * p}px;left:0;height:calc(100% + ${h * p}px);shape-rendering:crispEdges"><defs><pattern id="${id}" width="${w * p}" height="${h * p}" patternUnits="userSpaceOnUse"><path d="${drops}" style="fill:#b9c6ea;fill-opacity:${strength}"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+}
+
+/**
+ * Alleycat: an alley in the rain at night, in pixel art: fire escapes up two
+ * brick walls with neon signs on them, roofs and a city beyond, washing on a
+ * line and a wet street, and cats wherever a cat would sit.
+ */
+function alleycat(r) {
+  const { W, H, M, wide } = view();
+  const p = Math.max(3, Math.round(M / (wide ? 128 : 103))); // one of its pixels
+  const [GW, GH] = [Math.ceil(W / p), Math.ceil(H / p)];
+  const grid = pixelGrid(GW, GH);
+  const { fill, art } = grid;
+  const side = Math.max(16, Math.floor(GW * 0.17)); // how wide the wall on each side is
+  const ground = GH - (wide ? 15 : 14); // where the street starts
+  // the night, the city far off, and the blocks behind the alley
+  paintNight(
+    r,
+    grid,
+    Math.round(GH * 0.62),
+    wide ? [Math.round(GW * 0.66), Math.round(GH * 0.2)] : [Math.round(GW * 0.63), Math.round(GH * 0.115)],
+    wide ? 11 : 8
+  );
+  paintTowers(r, grid, GH * 0.2, GH * 0.42, ground, '#221a3c', '#c08a7a', 0.05);
+  const masts = paintTowers(r, grid, GH * 0.3, GH * 0.5, ground, '#191830', '#e8b85a', 0.09);
+  const flats = paintFlats(
+    r,
+    grid,
+    side - 4,
+    GW - side + 4,
+    GH * (wide ? 0.5 : 0.46),
+    GH * (wide ? 0.7 : 0.66),
+    ground
+  );
+  // the two walls, with a landing of the fire escape on every storey
+  const storey = 33;
+  const perches = [];
+  const signs = [];
+  const coolers = [];
+  for (const right of [false, true]) {
+    const x0 = right ? GW - side : 0;
+    paintBricks(r, grid, x0, 0, side, ground, right);
+    const pipe = right ? GW - 3 : 2;
+    fill(pipe, 0, 1, ground, '#39415a');
+    for (let y = 6; y < ground; y += 24) fill(pipe - 1, y, 3, 1, '#4a5370');
+    const floors = [];
+    for (let y = Math.round((right ? 0.62 : 0.2) * storey) + (wide ? 8 : 10); y < ground - 12; y += storey)
+      floors.push(y);
+    const kinds = ['lit', 'dark', 'cat', 'dark', 'plant', 'dark', 'lit'];
+    floors.forEach((y, k) => {
+      const kind = kinds[(k + (right ? 3 : 0)) % kinds.length];
+      const windows = side > 30 ? 2 : 1;
+      for (let i = 0; i < windows; i++) {
+        const x =
+          windows > 1
+            ? x0 + Math.round((side * (i + 0.5)) / 2) - 4 + (right ? 2 : -2)
+            : x0 + Math.round(side / 2) - 4;
+        paintWindow(grid, x, y - 16, i ? (kind === 'dark' ? 'lit' : 'dark') : kind);
+      }
+      const x = right ? x0 - 7 : 0;
+      paintLanding(
+        grid,
+        x,
+        y,
+        side + 7,
+        right ? GW - 10 - (k % 2) * 5 : 5 + (k % 2) * 5,
+        floors[k + 1] ?? (k === floors.length - 1 ? ground : 0)
+      );
+      perches.push({ x: right ? x0 - 7 : side + 7 - 18, y, flip: !right });
+      // under it: a sign on one storey, an air conditioner on some
+      if (k === 0)
+        signs.push({ x: right ? x0 - 10 : side + 1, y: y + 5, c: right ? '#3fe0d0' : '#ff4f9a', right });
+      else if (r() < 0.55 && y + 20 < ground) {
+        const ax = right ? x0 - 12 : side;
+        paintCooler(grid, ax, y + 9);
+        coolers.push([right ? ax + 9 : ax + 2, y + 19]);
+        if (r() < 0.5) perches.push({ x: right ? ax - 3 : ax - 3, y: y + 9, flip: !right });
+      }
+    });
+  }
+  paintStreet(
+    r,
+    grid,
+    ground,
+    signs.map((s) => [s.x + 4, s.c])
+  );
+  // the lamp in the street, and what's been left there
+  const lamp = Math.round(GW * (wide ? 0.6 : 0.33));
+  fill(lamp, ground - 46, 1, 47, '#39415a');
+  fill(lamp - 1, ground - 4, 3, 5, '#39415a');
+  fill(lamp, ground - 47, 7, 1, '#4a5370');
+  fill(lamp + 4, ground - 46, 5, 2, '#39415a');
+  fill(lamp + 5, ground - 44, 3, 1, '#ffe2a0');
+  art(BIG_BIN, BIG_BIN_COLOURS, 3, ground - 10);
+  art(BIN, BIN_COLOURS, GW - 11, ground - 9);
+  perches.push({ x: 7, y: ground - 10, flip: false });
+  // lines across the alley: one with little lamps, one with washing, two bare
+  /** Paint a line from row y1 at the left to y2 at the right, hanging `sag` lower between them. Gives the row it's at in column x. */
+  const cable = (y1, y2, sag) => {
+    /** The row it hangs in, in column x. */
+    const row = (x) => Math.round(y1 + ((y2 - y1) * x) / GW + sag * 4 * (x / GW) * (1 - x / GW));
+    for (let x = 0; x < GW; x++) {
+      const [a, b] = [row(x), row(x + 1)];
+      fill(x, Math.min(a, b), 1, Math.abs(a - b) + 1, '#05060b');
+    }
+    return row;
+  };
+  const [top, sag] = [Math.round(GH * (wide ? 0.13 : 0.085)), Math.round(GH * (wide ? 0.06 : 0.032))];
+  cable(top, top, sag);
+  cable(GH * 0.3, GH * 0.24, GH * 0.05);
+  const bulbs = [];
+  const string = cable(GH * (wide ? 0.24 : 0.16), GH * (wide ? 0.2 : 0.19), GH * 0.07);
+  for (let x = side + 4; x < GW - side - 3; x += 7) {
+    const y = string(x);
+    fill(x - 1, y + 1, 3, 4, '#ffb45a', 0.16);
+    fill(x, y + 1, 1, 1, '#2b3146');
+    fill(x, y + 2, 1, 2, '#ffd890');
+    bulbs.push([x, y + 2]);
+  }
+  const line = cable(GH * (wide ? 0.4 : 0.36), GH * (wide ? 0.42 : 0.345), GH * 0.045);
+  // cats: on the landings, the roofs, an air conditioner and the big bin
+  for (const [x1, y, n] of flats.roofs)
+    if (y < ground - 20) perches.push({ x: x1 + Math.floor(r() * (n - 18)), y, flip: r() < 0.5 });
+  const free = perches.filter(
+    (q) =>
+      q.y > 21 + GH * 0.03 &&
+      !signs.some((s) => q.y > s.y && q.y - 19 < s.y + 23 && Math.abs(q.x + 9 - s.x - 4) < 15)
+  );
+  const cats = [];
+  while (cats.length < (wide ? 7 : 6) && free.length) {
+    const q = free.splice(Math.floor(r() * free.length), 1)[0];
+    if (cats.some((c) => Math.abs(c.x - q.x) < 24 && Math.abs(c.y - q.y) < 26)) continue;
+    const pose = ['sit', 'loaf', 'sit', 'sleep', 'sit', 'loaf'][cats.length % 6];
+    cats.push({
+      x: q.flip ? q.x - 2 : q.x,
+      y: q.y,
+      flip: q.flip,
+      pose,
+      coat: CAT_COATS[cats.length % CAT_COATS.length],
+    });
+  }
+  for (const c of cats)
+    art(stillCat(c.pose), catColours(c.coat), c.x, c.y - CAT_POSES[c.pose].length, c.flip);
+  const box = [GW - 30, ground - 12]; // (where the box with the kitten is)
+  art(BOX, BOX_COLOURS, box[0], box[1] + 7);
+  for (const s of signs) fill(s.x, s.y, 9, 23, '#0b0d15');
+  // (the windows that light up in the win: those that nothing has been painted over)
+  const windows = flats.windows.filter(
+    ([wx, wy]) => grid.at(wx, wy) === '#1f2740' && grid.at(wx + 2, wy + 3) === '#0c0f1a'
+  );
+  layout.alley = { p, bulbs, windows, middle: GW / 2 };
+  let h = screen(`<g style="shape-rendering:crispEdges">${grid.paths(p)}</g>`);
+  /** A block of light by itself, in pixels of the grid. */
+  const block = (cls, x, y, across, down, more, inner = '') =>
+    el(
+      cls,
+      {
+        left: `${x * p}px`,
+        top: `${y * p}px`,
+        width: `${across * p}px`,
+        height: `${down * p}px`,
+        ...more,
+      },
+      inner
+    );
+  // the lamp's light, and the signs' on the walls
+  h += block('', lamp - 12, ground - 44, 37, 48, {
+    background: 'linear-gradient(rgba(255, 214, 140, 0.26), rgba(255, 214, 140, 0.03))',
+    'clip-path': 'polygon(46% 0, 54% 0, 100% 100%, 0 100%)',
+  });
+  for (const s of signs)
+    h += block('', s.x - 17, s.y - 14, 43, 51, {
+      background: `radial-gradient(closest-side, ${s.c}52, ${s.c}1c 55%, transparent)`,
+    });
+  // (where the lights come on in the win)
+  h += el('bg-full bx-lights', {});
+  // rain far off, seen between the walls
+  h += block(
+    'bg-pan',
+    side,
+    0,
+    GW - side * 2,
+    ground,
+    { '--px': '0px', '--py': `${44 * p}px`, '--d': '1.3s' },
+    pixelRain(r, 'bxAlleyRainA', p, 26, 44, 13, 0.17)
+  );
+  // washing, moving in the wind (every other piece together), but none in front of a cat
+  const washing = [[], []];
+  for (let k = 0, x = side + 8 + Math.floor(r() * 6); x < GW - side - 10;) {
+    const [rows, colours] = WASHING[k % WASHING.length];
+    const n = rows[0].length;
+    const y = line(x + (n >> 1)) + 1;
+    const cat = cats.find((c) => x < c.x + 21 && x + n > c.x - 1 && y < c.y && y + 9 > c.y - 19);
+    if (cat) {
+      x = cat.x + 21;
+      continue;
+    }
+    washing[k++ % 2].push([rows, colours, x, y]);
+    x += n + 3 + Math.floor(r() * 8);
+  }
+  for (const some of washing) {
+    if (!some.length) continue;
+    const [x, y] = [some[0][2], Math.min(...some.map(([, , , y1]) => y1))];
+    const last = some[some.length - 1];
+    h += block(
+      'bx-cloth',
+      x,
+      y,
+      last[2] + last[0][0].length - x,
+      10,
+      timing(r, 2.6, 4.4),
+      `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${some.map(([rows, colours, x1, y1]) => pixels(rows, colours, p, (x1 - x) * p, (y1 - y) * p)).join('')}</svg>`
+    );
+  }
+  // red lights on masts, a television in somebody's window, a dripping air conditioner
+  const red = masts
+    .filter(([mx, my]) => mx > side + 2 && mx < GW - side - 2 && my > 2 && grid.at(mx, my + 1) === '#191830')
+    .slice(0, 3);
+  if (red.length)
+    h += block('bx-beacon', ...red[0], 1, 1, {
+      '--d': '2.4s',
+      'box-shadow':
+        red
+          .slice(1)
+          .map(([mx, my]) => `${(mx - red[0][0]) * p}px ${(my - red[0][1]) * p}px #ff4a4a`)
+          .join() || 'none',
+    });
+  const tv = pick(
+    r,
+    windows.filter(([, y]) => y < ground - 30)
+  );
+  if (tv) h += block('bx-tv', ...tv, 3, 4, {});
+  const drip = coolers[0];
+  if (drip)
+    h += block('bx-drip', ...drip, 1, 1, {
+      '--d': '2.6s',
+      '--fall': `${Math.min(24, ground - drip[1]) * p}px`,
+    });
+  // the signs: buzzing now and then
+  signs.forEach((s) => {
+    const sign = neonSign(s.right ? [NEON_FISH, NEON_BOWL, NEON_FISH] : [PAW, NEON_HEART, PAW]);
+    h += el(
+      'bx-neon',
+      {
+        left: `${s.x * p}px`,
+        top: `${s.y * p}px`,
+        width: `${9 * p}px`,
+        height: `${23 * p}px`,
+        '--d': `${fx(between(r, 5, 9))}s`,
+        '--delay': `${fx(-r() * 5)}s`,
+      },
+      pixelArt(sign, { X: s.c }, p)
+    );
+  });
+  // what moves of the cats
+  for (const c of cats) h += alleyCat(r, c.pose, c.coat, p, c.x * p, c.y * p, c.flip);
+  h += boxedKitten(r, CAT_COATS[3], p, box[0] * p, box[1] * p);
+  // one walks along the top line, and a while later does it again
+  h += el(
+    'bx-stroll',
+    {
+      left: `${-24 * p}px`,
+      top: `${(top - 13) * p}px`,
+      '--far': `${(GW + 28) * p}px`,
+      '--sag': `${sag * p}px`,
+      '--d': '38s',
+      '--delay': '-4s',
+    },
+    el('bx-dip', { '--d': '38s', '--delay': '-4s' }, walkingCat(CAT_COATS[2], p, 0, 0))
+  );
+  // and the rain in front of it all
+  return (
+    h +
+    el(
+      'bg-pan',
+      { '--px': '0px', '--py': `${56 * p}px`, '--d': '0.7s' },
+      pixelRain(r, 'bxAlleyRainB', p, 34, 56, 10, 0.3)
+    )
+  );
+}
+
+/** What flies out of the neon cat: a little fish and a heart, 5 x 5 each. */
+const TREATS = [NEON_FISH, NEON_HEART];
+
+/**
+ * Win: lights come on in the windows all over the city, from the middle
+ * outwards; a great neon cat stutters and lights up, with fish and hearts
+ * flying from it; and a cat's paw prints trot across.
+ */
+function alleycatWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { p, windows, bulbs, middle } = layout.alley;
+  /** The windows on one side of the middle (-1: the left), in six steps: few things move at once, and none of them is big. */
+  const homes = (way) =>
+    litWave(
+      windows
+        .filter(([x]) => (x < middle ? -1 : 1) === way && r() < 0.7)
+        .map(([x, y]) => [
+          r() < 0.8 ? 'bx-home' : 'bx-home bx-home-pink',
+          x * p,
+          y * p,
+          Math.round((Math.abs(x - middle) * p * 12) / W) / 6,
+        ]),
+      { secs: 1.1, o: 1, dur: 2.6 }
+    );
+  const string = litWave(
+    bulbs.map(([x, y]) => ['bx-home bx-bulb', x * p, y * p, 0.3]),
+    { secs: 1, o: 1, dur: 3 }
+  );
+  const lights = el('bg-full', { '--p': `${p}px` }, homes(-1) + homes(1) + string);
+  let h = el('bx-neonflash', {});
+  const q = Math.max(3, Math.round(M / 70)); // the neon cat's pixel
+  const [sw, sh] = [25 * q, 16 * q];
+  const [x, y] = [(W - sw) / 2, H * 0.24 - sh / 2];
+  h += el('bx-catsign-glow', {
+    left: `${fx(x - sw * 0.3)}px`,
+    top: `${fx(y - sh * 0.4)}px`,
+    width: `${fx(sw * 1.6)}px`,
+    height: `${fx(sh * 1.8)}px`,
+  });
+  h += el(
+    'bx-catsign',
+    { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${sw}px`, height: `${sh}px` },
+    neonCat(q)
+  );
+  // out of it, once it's lit
+  for (let i = 0; i < 14; i++) {
+    const a = r() * Math.PI * 2;
+    const way = between(r, M * 0.16, M * 0.46);
+    const treat = i % 2 === 0;
+    const size = treat ? 5 * Math.max(2, Math.round(q * 0.7)) : q;
+    h += el(
+      'bx-spark',
+      {
+        left: `${fx(W / 2 + Math.cos(a) * sw * 0.3 - size / 2)}px`,
+        top: `${fx(y + sh / 2 + Math.sin(a) * sh * 0.3 - size / 2)}px`,
+        width: `${size}px`,
+        height: `${size}px`,
+        ...(treat ? {} : { background: ['#ff4f9a', '#3fe0d0', '#ffd84a', '#fff'][(i >> 1) % 4] }),
+        '--x': `${fx(Math.cos(a) * way)}px`,
+        '--y': `${fx(Math.sin(a) * way * 0.7)}px`,
+        '--t': `${fx(0.55 + r() * 0.6)}s`,
+        '--d': treat ? '1.5s' : '0.9s',
+      },
+      treat ? pixelArt(TREATS[(i >> 1) % 2], { X: (i >> 1) % 2 ? '#ff6fae' : '#5ae8da' }, size / 5) : ''
+    );
+  }
+  // paw prints: a cat trotting across, left paw, right paw
+  const pp = Math.max(3, Math.round(M / 110));
+  const y0 = H * between(r, 0.62, 0.8);
+  const steps = 12;
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    h += el(
+      'bx-paw',
+      {
+        left: `${fx(W * (-0.04 + t * 1.08))}px`,
+        top: `${fx(y0 - Math.sin(t * Math.PI) * H * 0.12 + (i % 2 ? pp * 3 : -pp * 3))}px`,
+        width: `${5 * pp}px`,
+        height: `${5 * pp}px`,
+        '--t': `${fx(0.3 + t * 1.6)}s`,
+      },
+      `<svg width="100%" height="100%" style="shape-rendering:crispEdges;transform:rotate(90deg)">${pixels(PAW, { X: '#ff8fc0' }, pp)}</svg>`
+    );
+  }
+  return [lights, h];
+}
+
+/** The neon cat's head, 25 x 16 pixels of q px, on a dark board of its own shape. */
+const neonCat = (q) =>
+  pixelArt(
+    NEON_CAT.map((row) => row.replace(/X.*X/, (inside) => inside.replaceAll('.', 'D'))),
+    { X: '#ff4f9a', P: '#ff4f9a', Y: '#3fe0d0', W: '#ffd84a', D: '#0b0d15' },
+    q
+  );
+
+// ---------------- Circuit ----------------
+// The parts of a circuit board, each drawn about (0, 0) with 10 units to a step
+// of the board's grid:
+//   half   how far it reaches each way, in steps
+//   body   half its width and height, in units (the size of its shadow)
+//   pads   where its legs are soldered, in steps
+//   draw   (r, n) => its picture; n: it's the n-th with its letter (R3, U2...)
+// The board's own colours come first.
+const COPPER = { gap: '#07120c', trace: '#24593b', shine: '#4a9466', gold: '#d3a047', silk: '#cfe6d6' };
+/** Small letters printed on a part. */
+const print = (text, size, x = 0, y = 0, colour = '#93a39a') =>
+  `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="fill:${colour};stroke:none;font:700 ${size}px ui-monospace,Menlo,Consolas,monospace">${text}</text>`;
+/** A chip's legs along two sides (or along all four): at each of `spots`, from `near` to `far` out. */
+const legs = (spots, near, far, all) =>
+  `<path d="${spots.map((x) => `M${x} ${near}V${far}M${x} ${-near}V${-far}${all ? `M${near} ${x}H${far}M${-near} ${x}H${-far}` : ''}`).join('')}" style="stroke:#c5cec8;stroke-width:4.4"/><path d="${spots.map((x) => `M${x - 1.2} ${near}V${far - 1}M${x - 1.2} ${-near}V${-far + 1}${all ? `M${near} ${x - 1.2}H${far - 1}M${-near} ${x - 1.2}H${-far + 1}` : ''}`).join('')}" style="stroke:#f4faf6;stroke-width:1"/>`;
+const NINE = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
+/** A small part with a silver end each side: a body, and what's on it. */
+const chipOf = (body, on = '') =>
+  `<path d="M-14-6.500H14V6.500H-14Z" style="fill:#c5cec8"/><path d="M-8.500-7H8.500V7H-8.500Z" style="fill:${body}"/><path d="M-8.500-7H8.500V-5H-8.500Z" style="fill:#fff;fill-opacity:.16"/>${on}`;
+const PARTS = {
+  // the brain of it, with nine legs a side
+  brain: {
+    half: [6, 6],
+    body: [51, 51],
+    pads: NINE.flatMap((v) => [
+      [v / 10, 6],
+      [v / 10, -6],
+      [6, v / 10],
+      [-6, v / 10],
+    ]),
+    draw: () =>
+      legs(NINE, 48, 63, true) +
+      '<rect x="-51" y="-51" width="102" height="102" rx="5" style="fill:#0f1412;stroke:#36433c;stroke-width:1.4"/><rect x="-45" y="-45" width="90" height="90" rx="3" style="fill:#18201c"/><path d="M-45-42Q-45-45-42-45H42Q45-45 45-42L-42 45Q-45 45-45 42Z" style="fill:#fff;fill-opacity:.035"/><circle cx="-37" cy="37" r="3.4" style="fill:#0c100e;stroke:#36433c;stroke-width:1"/>' +
+      `<g style="fill:none;stroke:#7f9187;stroke-width:2">${BRAIN_MARK}</g>` +
+      print('LS-2600', 9, 0, 27) +
+      print('7 G 0 4', 5.5, 0, 37, '#6b7b72'),
+  },
+  // eight legs: a timer, an amplifier, a memory
+  eight: {
+    half: [4, 3],
+    body: [39, 17],
+    pads: [-3, -1, 1, 3].flatMap((x) => [
+      [x, 3],
+      [x, -3],
+    ]),
+    draw: (r, n) =>
+      legs([-30, -10, 10, 30], 14, 31) +
+      '<rect x="-39" y="-17" width="78" height="34" rx="2.5" style="fill:#141a17;stroke:#36433c;stroke-width:1"/><path d="M-39-14.500Q-39-17-36.500-17H36.500Q39-17 39-14.500V-10H-39Z" style="fill:#fff;fill-opacity:.07"/><path d="M-39-5A5 5 0 0 1-39 5Z" style="fill:#2b3630"/><circle cx="-31" cy="10" r="2.200" style="fill:#36433c"/>' +
+      print(['NE555', 'LM358', '24C02', 'LM386', 'TL072'][n % 5], 11),
+  },
+  // a resistor, its value printed on it (103 is 10, and three noughts)
+  resistor: {
+    half: [1, 1],
+    body: [14, 7],
+    pads: [
+      [-1, 0],
+      [1, 0],
+    ],
+    draw: (r) =>
+      chipOf('#171b1a', print(pick(r, ['103', '472', '220', '331', '1R0', '104']), 7, 0, 0.6, '#e8eeea')),
+  },
+  // a small brown capacitor
+  capacitor: {
+    half: [1, 1],
+    body: [14, 7],
+    pads: [
+      [-1, 0],
+      [1, 0],
+    ],
+    draw: () => chipOf('#a88050'),
+  },
+  // a can seen from above, the vent lines pressed in its lid
+  can: {
+    half: [3, 3],
+    body: [25, 25],
+    pads: [
+      [-3, 0],
+      [3, 0],
+    ],
+    draw: () =>
+      '<path d="M-34-4H34V4H-34Z" style="fill:#c5cec8"/><path d="M-25-25H18L25-18V18L18 25H-25Z" style="fill:#101412;stroke:#36433c;stroke-width:1"/><circle r="22" style="fill:#aab5af"/><circle r="22" style="fill:none;stroke:#dfe7e2;stroke-width:1.600"/><path d="M-13.500-17.400A22 22 0 0 0-13.500 17.400Z" style="fill:#1a211e"/><path d="M-9 0H11M1-11V11" style="stroke:#7e8a84;stroke-width:1.600"/><path d="M-3-17A17.500 17.500 0 0 1 15-9" style="stroke:#fff;stroke-opacity:.75;stroke-width:2.200;stroke-linecap:round"/>' +
+      print('100', 6.5, 7, 13, '#4c5752'),
+  },
+  // a light
+  light: {
+    half: [1, 1],
+    body: [14, 7],
+    pads: [
+      [-1, 0],
+      [1, 0],
+    ],
+    draw: () => chipOf('#e9efe6', '<circle r="5" style="fill:#c9d6c4"/>'),
+  },
+  // a crystal, which keeps time for the rest
+  crystal: {
+    half: [3, 2],
+    body: [27, 11],
+    pads: [
+      [-1, 2],
+      [1, 2],
+    ],
+    draw: () =>
+      '<rect x="-27" y="-11" width="54" height="22" rx="11" style="fill:#8b9791"/><rect x="-24" y="-8.500" width="48" height="17" rx="8.500" style="fill:#c2ccc6"/><path d="M-14-5.500H13" style="stroke:#fff;stroke-opacity:.8;stroke-width:2;stroke-linecap:round"/>' +
+      print('16.000', 7, 0, 1.6, '#4c5752'),
+  },
+  // a coil of copper wire in a black block
+  coil: {
+    half: [2, 2],
+    body: [18, 18],
+    pads: [
+      [-2, 0],
+      [2, 0],
+    ],
+    draw: () =>
+      '<path d="M-24-7H24V7H-24Z" style="fill:#c5cec8"/><rect x="-18" y="-18" width="36" height="36" rx="4" style="fill:#232a26;stroke:#3d4a43;stroke-width:1"/><circle r="13.500" style="fill:#2c3530"/><circle r="9.500" style="fill:none;stroke:#b06f35;stroke-width:4.600"/><circle r="9.500" style="fill:none;stroke:#e0a05e;stroke-width:1"/><circle r="5" style="fill:#171c19"/>',
+  },
+};
+/** The mark on the brain: three joined dots in a ring. */
+const BRAIN_MARK =
+  '<circle cy="-9" r="19"/><path d="M0-19L-9-3.500H9"/><circle cy="-19" r="3.600"/><circle cx="-9" cy="-3.500" r="3.600"/><circle cx="9" cy="-3.500" r="3.600"/>';
+
+/**
+ * Lays out a circuit board W x H on a grid: parts, and the copper traces that
+ * join them, each found its own way round everything already there, as a
+ * board's designer would have it: straight runs, 45 degree bends, and never one
+ * across another. Gives { G: the grid's step in px, parts: [kind, x, y, turn,
+ * name], traces: [corners, how wide], holes: where traces go through the board,
+ * fingers: the gold contacts along its bottom edge, screws: holes for screws }.
+ */
+function layBoard(r, W, H, wide) {
+  const M = Math.min(W, H);
+  const G = Math.max(7, M / (wide ? 50 : 37));
+  const cols = Math.ceil(W / G) + 1;
+  const rows = Math.ceil(H / G) + 1;
+  // which places on the grid have a part or a trace on them (1). Each has a number, and the grid a rim
+  // of taken places, so nothing has to look whether it's still on the board.
+  const across = cols + 2;
+  /** The number of the place at step (i, j). */
+  const at = (i, j) => (j + 1) * across + i + 1;
+  const taken = new Uint8Array(across * (rows + 2)).fill(1);
+  for (let j = 0; j < rows; j++) taken.fill(0, at(0, j), at(cols, j));
+  /** Whether step (i, j) is on the board. */
+  const inside = (i, j) => i >= 0 && j >= 0 && i < cols && j < rows;
+  const parts = [];
+  const free = []; // pads nothing goes to yet: { i, j, away: [the way out from its part] }
+  const names = {};
+  /** Put a part with its middle at step (i, j), turned by `turn` quarter turns. Does nothing if there's no room (or, with `sure`, puts it there anyway). */
+  const place = (kind, i, j, turn = 0, sure = false) => {
+    const { half, pads } = PARTS[kind];
+    const [a, b] = turn % 2 ? [half[1], half[0]] : half;
+    for (let y = j - b - 1; !sure && y <= j + b + 1; y++)
+      for (let x = i - a - 1; x <= i + a + 1; x++) if (!inside(x, y) || taken[at(x, y)]) return false;
+    for (let y = j - b; y <= j + b; y++)
+      for (let x = i - a; x <= i + a; x++) if (inside(x, y)) taken[at(x, y)] = 1;
+    const letter =
+      { resistor: 'R', capacitor: 'C', can: 'C', light: 'D', crystal: 'Y', coil: 'L' }[kind] || 'U';
+    names[letter] = (names[letter] || 0) + 1;
+    parts.push([kind, i * G, j * G, turn, letter + names[letter]]);
+    for (const [u, v] of pads) {
+      const [x, y] = [
+        [u, v],
+        [-v, u],
+        [-u, -v],
+        [v, -u],
+      ][turn % 4];
+      if (inside(i + x, j + y))
+        free.push({
+          i: i + x,
+          j: j + y,
+          away: Math.abs(x) * b > Math.abs(y) * a ? [Math.sign(x), 0] : [0, Math.sign(y)],
+          part: parts.length,
+        });
+    }
+    return true;
+  };
+  // the eight ways a trace can go from a place, clockwise: how far each is in the grid's numbers, what
+  // it costs (5 for a step, 7 for a slanting one), and how it goes across and down
+  const WAYS = [1, across + 1, across, across - 1, -1, -across - 1, -across, -across + 1];
+  const COST = [5, 7, 5, 7, 5, 7, 5, 7];
+  const GOES = [
+    [1, 0],
+    [1, 1],
+    [0, 1],
+    [-1, 1],
+    [-1, 0],
+    [-1, -1],
+    [0, -1],
+    [1, -1],
+  ];
+  /** Whether a trace can go from a place one step along way k: not onto anything but `end`, and not between two things that touch at their corners. */
+  const open = (from, k, end) => {
+    const to = from + WAYS[k];
+    if (taken[to] && to !== end) return false;
+    return !(k & 1 && taken[from + WAYS[k - 1]] && taken[from + WAYS[(k + 1) & 7]]);
+  };
+  const steps = new Int32Array(taken.length); // how far each place is from where a trace is going
+  const traces = [];
+  /** Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's none, or only a long way round. */
+  const join = (a, b, width = 1) => {
+    const [from, to] = [at(a.i, a.j), at(b.i, b.j)];
+    const limit = 40 + 11 * Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j));
+    // spreading out from b until a is reached
+    steps.fill(0);
+    steps[to] = 1;
+    const queue = [[], [to], [], [], [], [], [], []]; // the places next to look from, by how far they are (its last digit in eights)
+    for (let d = 1, quiet = 0; d < limit && quiet < 8 && steps[from] !== d; d++) {
+      const now = queue[d & 7];
+      quiet = now.length ? 0 : quiet + 1;
+      queue[d & 7] = [];
+      for (const here of now) {
+        if (steps[here] !== d) continue;
+        for (let k = 0; k < 8; k++) {
+          const next = here + WAYS[k];
+          const cost = d + COST[k];
+          const was = steps[next];
+          if ((was && was <= cost) || !open(here, k, from)) continue;
+          steps[next] = cost;
+          queue[cost & 7].push(next);
+        }
+      }
+    }
+    if (!steps[from]) return false;
+    // then back from a, going straight on wherever that's no longer
+    let [i, j, here] = [a.i, a.j, from];
+    const corners = [[i, j]];
+    let last = a.away ? GOES.findIndex(([x, y]) => x === a.away[0] && y === a.away[1]) : -1;
+    while (here !== to) {
+      let best = -1;
+      let bend = 9;
+      for (let k = 0; k < 8; k++) {
+        if (steps[here + WAYS[k]] !== steps[here] - COST[k] || !steps[here + WAYS[k]] || !open(here, k, to))
+          continue;
+        const turn = last < 0 ? 0 : Math.min((k - last + 8) % 8, (last - k + 8) % 8);
+        if (turn < bend) [best, bend] = [k, turn];
+      }
+      if (best < 0) return false;
+      if (best !== last && here !== from) corners.push([i, j]);
+      last = best;
+      i += GOES[best][0];
+      j += GOES[best][1];
+      here += WAYS[best];
+      taken[here] = 1;
+    }
+    corners.push([i, j]);
+    traces.push([corners.map(([x, y]) => [fx(x * G), fx(y * G)]), width]);
+    return true;
+  };
+
+  // room for a screw in each top corner
+  const screws = [3, Math.floor(W / G) - 3].map((i) => [i, 3]);
+  for (const [i, j] of screws)
+    for (let y = j - 2; y <= j + 2; y++) for (let x = i - 2; x <= i + 2; x++) taken[at(x, y)] = 1;
+  // the parts: the brain, then the rest, each near the place given (in parts of the screen)
+  /** The step nearest a place given in parts of the screen. */
+  const spot = (x, y) => [Math.round((W * x) / G), Math.round((H * y) / G)];
+  const brain = spot(...(wide ? [0.555, 0.5] : [0.5, 0.505]));
+  place('brain', ...brain, 0, true);
+  // (the fingers along the bottom edge: contacts with nothing under them)
+  const fingers = [];
+  const bottom = Math.floor(H / G) - 2;
+  for (let i = 2; i < cols - 2; i++) {
+    if (i % 12 > 9) continue;
+    fingers.push(i * G);
+    for (let j = bottom; j < rows; j++) taken[at(i, j)] = 1;
+    free.push({ i, j: bottom, away: [0, -1], part: 'edge' });
+  }
+  for (const [kind, x, y, turn] of wide
+    ? [
+        ['eight', 0.13, 0.2, 0],
+        ['eight', 0.36, 0.86, 0],
+        ['eight', 0.83, 0.13, 0],
+        ['eight', 0.075, 0.62, 1],
+        ['eight', 0.95, 0.52, 1],
+        ['can', 0.3, 0.11, 0],
+        ['can', 0.93, 0.84, 1],
+        ['can', 0.06, 0.88, 0],
+        ['can', 0.985, 0.3, 0],
+        ['crystal', 0.6, 0.15, 0],
+        ['coil', 0.47, 0.13, 0],
+        ['coil', 0.72, 0.89, 0],
+      ]
+    : [
+        ['eight', 0.24, 0.12, 0],
+        ['eight', 0.78, 0.28, 0],
+        ['eight', 0.2, 0.72, 0],
+        ['eight', 0.83, 0.68, 1],
+        ['eight', 0.17, 0.35, 1],
+        ['can', 0.86, 0.12, 0],
+        ['can', 0.13, 0.87, 0],
+        ['can', 0.88, 0.86, 1],
+        ['crystal', 0.53, 0.35, 0],
+        ['coil', 0.52, 0.17, 0],
+        ['coil', 0.5, 0.8, 0],
+      ])
+    place(kind, ...spot(x, y), turn);
+  // small ones scattered in between, in rows of two or three
+  for (let tries = 0, n = 0; n < (W * H) / (G * G * 105) && tries < 500; tries++) {
+    const [i, j] = [Math.floor(r() * cols), Math.floor(r() * (bottom - 3))];
+    const kind = pick(r, ['resistor', 'resistor', 'capacitor', 'capacitor', 'light']);
+    const turn = r() < 0.5 ? 1 : 0;
+    const several = 1 + Math.floor(r() * 3);
+    for (let k = 0; k < several; k++)
+      if (place(kind, i + (turn ? k * 3 : 0), j + (turn ? 0 : k * 3), turn)) n++;
+  }
+
+  // the traces: from every leg of the brain first, then from what's left
+  /** How good a place b would be for a trace from a to go to: near, and the way a's leg points. */
+  const far = (a, b) => {
+    const [x, y] = [b.i - a.i, b.j - a.j];
+    const ahead = x * a.away[0] + y * a.away[1];
+    return (
+      Math.hypot(x, y) * (b.part === 'edge' ? 0.55 : 1) +
+      (ahead < 1 ? 60 : 0) +
+      Math.abs(x * a.away[1] + y * a.away[0]) * 0.6
+    );
+  };
+  const holes = [];
+  /** Take a pad off the list of free ones. */
+  const drop = (p) => free.splice(free.indexOf(p), 1);
+  /** Join a to the best place there is for it, or failing that to a hole through the board nearby. */
+  const connect = (a, reach) => {
+    drop(a);
+    const best = free
+      .filter((b) => b.part !== a.part)
+      .map((b) => [far(a, b), b])
+      .filter(([d]) => d < reach)
+      .sort((p, q) => p[0] - q[0]);
+    for (const [, b] of best.slice(0, 3))
+      if (join(a, b, a.part !== 1 && r() < 0.16 ? 2 : 1)) {
+        drop(b);
+        return;
+      }
+    for (let n = 0; n < 6; n++) {
+      const b = {
+        i: a.i + a.away[0] * (2 + n) + Math.round(between(r, -2, 2)),
+        j: a.j + a.away[1] * (2 + n) + Math.round(between(r, -2, 2)),
+      };
+      if (!inside(b.i, b.j) || taken[at(b.i, b.j)] || !join(a, b)) continue;
+      holes.push([b.i * G, b.j * G]);
+      return;
+    }
+  };
+  // (the middle legs of each side go first: the outer ones can go round them)
+  const legsOf = free
+    .filter((p) => p.part === 1)
+    .sort(
+      (p, q) =>
+        Math.min(Math.abs(p.i - brain[0]), Math.abs(p.j - brain[1])) -
+        Math.min(Math.abs(q.i - brain[0]), Math.abs(q.j - brain[1]))
+    );
+  for (const a of legsOf) connect(a, 90);
+  for (const a of free.filter((p) => p.part !== 'edge')) if (free.includes(a)) connect(a, 34);
+  // long ones that only pass through: in bundles, from one side to the other
+  for (const [x0, y0, x1, y1, n] of wide
+    ? [
+        [0, 0.33, 0.24, 0, 5],
+        [1, 0.68, 0.8, 0, 4],
+        [0, 0.76, 0.5, 1, 5],
+      ]
+    : [
+        [0, 0.22, 0.45, 0, 5],
+        [1, 0.4, 0.66, 0, 4],
+        [0, 0.6, 0.35, 1, 4],
+        [1, 0.78, 0.7, 1, 3],
+      ])
+    for (let k = 0; k < n; k++) {
+      /** An end of the bundle's k-th trace, on the edge of the board. */
+      const end = (x, y) => {
+        const [i, j] = [Math.round((W * x) / G), Math.round((H * y) / G)];
+        return x % 1 ? { i: i + k, j: Math.min(rows - 1, j) } : { i: Math.min(cols - 1, i), j: j + k };
+      };
+      const [a, b] = [end(x0, y0), end(x1, y1)];
+      if (inside(a.i, a.j) && inside(b.i, b.j) && !taken[at(a.i, a.j)] && !taken[at(b.i, b.j)]) {
+        taken[at(a.i, a.j)] = 1;
+        join(a, b);
+      }
+    }
+  return { G, parts, traces, holes, fingers, screws: screws.map(([i, j]) => [i * G, j * G]) };
+}
+
+/**
+ * Circuit: a circuit board close to: a brain with its many legs, copper traces
+ * running from it to chips, resistors and capacitors, gold contacts along the
+ * bottom, lights that blink, and signals running along the traces.
+ */
+function circuit(r) {
+  const { W, H, wide } = view();
+  const { G, parts, traces, holes, fingers, screws } = layBoard(r, W, H, wide);
+  const [, bx, by] = parts[0];
+  layout.board = { traces: traces.map(([pts]) => pts), chip: [bx, by], G };
+  let h = el('bg-glow', {
+    background: `radial-gradient(circle at ${fx(bx)}px ${fx(by)}px, rgba(74, 160, 96, 0.5), rgba(38, 92, 58, 0.28) ${fx(G * 14)}px, transparent ${fx(G * 34)}px), linear-gradient(#0c1d13, #0e2417 50%, #0a1a11)`,
+  });
+  /** Corners as a path. */
+  const path = (pts) => `M${pts.map((p) => p.join(' ')).join('L')}`;
+  const lots = [1, 2].map((width) =>
+    traces
+      .filter((t) => t[1] === width)
+      .map(([pts]) => path(pts))
+      .join('')
+  );
+  /** Every trace, as a line `k` steps wide (the wide ones wider). */
+  const lines = (c, k, more = '') =>
+    lots
+      .map((d, i) => `<path d="${d}" style="stroke:${c};stroke-width:${fx(G * (k + i * 0.22))}${more}"/>`)
+      .join('');
+  // the copper: a gap round each trace, then the trace, with light along it
+  let copper = `<g style="fill:none;stroke-linejoin:round;stroke-linecap:round">${lines(COPPER.gap, 0.62)}${lines(COPPER.trace, 0.34)}${lines(COPPER.shine, 0.09, ';stroke-opacity:.75')}</g>`;
+  // holes through the board: at the ends of some traces, and dotted about to join its two sides
+  const dots = Array.from({ length: Math.round((W * H) / (G * G * 34)) }, () => [
+    Math.round(r() * (W / G)) * G + G / 2,
+    Math.round(r() * (H / G)) * G + G / 2,
+  ]);
+  copper += `<path d="${dots.map(([x, y]) => `M${fx(x)} ${fx(y)}h.01`).join('')}" style="stroke:#2d6a47;stroke-width:${fx(G * 0.26)};stroke-linecap:round"/>`;
+  copper += `<path d="${holes.map(([x, y]) => ring(x, y, G * 0.27)).join('')}" style="fill:#07120c;stroke:${COPPER.gold};stroke-width:${fx(G * 0.17)}"/>`;
+  // the contacts along the bottom edge
+  copper += `<path d="${fingers.map((x) => `M${fx(x - G * 0.34)} ${fx(H - G * 2.5)}h${fx(G * 0.68)}V${H + 4}h${fx(-G * 0.68)}Z`).join('')}" style="fill:url(#bx-gold)"/>`;
+  // a hole for a screw in each top corner
+  for (const at of screws) {
+    copper += `<circle cx="${fx(at[0])}" cy="${fx(at[1])}" r="${fx(G * 1.55)}" style="fill:#0a1810;stroke:${COPPER.gold};stroke-width:${fx(G * 0.62)}"/><path d="${Array.from(
+      { length: 8 },
+      (_, k) =>
+        `M${go(...at, k * 45, G * 1.55)
+          .map(fx)
+          .join(' ')}h.01`
+    ).join('')}" style="stroke:#0a1810;stroke-width:${fx(G * 0.26)};stroke-linecap:round"/>`;
+  }
+  // the parts, on their gold pads, with their names printed beside them
+  let soldered = '';
   let pads = '';
-  for (const t of traces) {
-    lines += `<polyline points="${t.pts.map((p) => p.join(',')).join(' ')}"/>`;
-    const [ex, ey] = t.pts[t.pts.length - 1];
-    pads += `<circle cx="${ex}" cy="${ey}" r="5"/>`;
-    if (t.pts.length > 3) pads += `<circle cx="${t.pts[2][0]}" cy="${t.pts[2][1]}" r="3"/>`;
+  let silk = '';
+  const lights = [];
+  for (const [kind, x, y, turn, name] of parts) {
+    const { half, body, draw, pads: at } = PARTS[kind];
+    const [a, b] = turn % 2 ? [half[1], half[0]] : half;
+    const put10 = `transform="translate(${fx(x)} ${fx(y)}) rotate(${turn * 90}) scale(${fx(G / 10)})"`;
+    if (kind !== 'brain')
+      pads += `<path ${put10} d="${at.map(([u, v]) => `M${u * 10 - 4.5} ${v * 10 - 5}h9v10h-9Z`).join('')}" style="fill:${COPPER.gold}"/>`;
+    const [sx, sy] = [
+      [2, 3.5],
+      [3.5, -2],
+      [-2, -3.5],
+      [-3.5, 2],
+    ][turn]; // (to the lower right, however it's turned)
+    soldered += `<g ${put10}><rect x="${-body[0] + sx}" y="${-body[1] + sy}" width="${body[0] * 2}" height="${body[1] * 2}" rx="3" style="fill:#000;fill-opacity:.36"/>${draw(r, Number(name.slice(1)))}</g>`;
+    silk += `<text x="${fx(x + a * G + G * 0.15)}" y="${fx(y - b * G + G * 0.2)}" style="font:600 ${fx(G * 0.66)}px ui-monospace,Menlo,Consolas,monospace">${name}</text>`;
+    if (kind === 'light') lights.push([x, y]);
   }
-  let pins = '';
-  for (let k = 0; k < 4; k++) {
-    const px = chip.x - chip.w / 2 + G * 0.5 + k * G;
-    pins += `<rect x="${px - 4}" y="${chip.y + chip.h / 2 - 2}" width="8" height="9" rx="1"/>`;
-    pins += `<rect x="${px - 4}" y="${chip.y - chip.h / 2 - 7}" width="8" height="9" rx="1"/>`;
-  }
-  const svg =
-    `<g style="fill:none;stroke:var(--text);stroke-opacity:.1;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round">${lines}</g>` +
-    `<g style="fill:var(--bg);stroke:var(--accent-2);stroke-opacity:.3;stroke-width:1.5">${pads}</g>` +
-    `<g style="fill:var(--accent-2);fill-opacity:.3">${pins}</g>` +
-    `<rect x="${chip.x - chip.w / 2}" y="${chip.y - chip.h / 2}" width="${chip.w}" height="${chip.h}" rx="6" style="fill:var(--surface);fill-opacity:.85;stroke:var(--accent);stroke-opacity:.35;stroke-width:1.5"/>` +
-    `<circle cx="${chip.x - chip.w / 2 + 12}" cy="${chip.y - chip.h / 2 + 12}" r="3" style="fill:var(--accent);fill-opacity:.4"/>`;
-  return { svg, traces, chip };
+  h +=
+    defsGold() +
+    screen(copper) +
+    screen(`${pads}<g style="fill:${COPPER.silk};fill-opacity:.5;stroke:none">${silk}</g>${soldered}`);
+  // the light is on the brain: further off, the board is in the dark (and quieter behind the game)
+  h += el('bg-glow', {
+    background: `radial-gradient(circle at ${fx(bx)}px ${fx(by)}px, transparent ${fx(G * 9)}px, rgba(5, 13, 8, 0.32) ${fx(G * 17)}px, rgba(5, 13, 8, 0.6) ${fx(G * 32)}px)`,
+  });
+  // the brain's mark lights up, slowly, over and over, and the lights blink
+  const S = G * 10;
+  h += sprite(
+    'bx-mark',
+    bx - S / 2,
+    by - S / 2,
+    S,
+    S,
+    '-50 -50 100 100',
+    `<g style="fill:none;stroke:#7dff5a;stroke-opacity:.3;stroke-width:5">${BRAIN_MARK}</g><g style="fill:none;stroke:#b9ff9f;stroke-width:1.8">${BRAIN_MARK}</g>`
+  );
+  lights.slice(0, 9).forEach(([x, y], i) => {
+    const s = G * 3.4;
+    const c = i % 3 ? '125, 255, 90' : '255, 181, 71';
+    h += el('bx-led', {
+      left: `${fx(x - s / 2)}px`,
+      top: `${fx(y - s / 2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      background: `radial-gradient(closest-side, #fff, rgba(${c}, 0.95) 17%, rgba(${c}, 0.34) 34%, rgba(${c}, 0.1) 62%, transparent)`,
+      '--d': `${fx(between(r, 1.4, 4.2))}s`,
+      '--delay': `${fx(-r() * 4)}s`,
+    });
+  });
+  // signals: sparks running along the longest traces, and a while of nothing before the next. (Each
+  // has steps of its own to go through, so they're written out here and not in the styles.)
+  let runs = '';
+  /** How long a trace is, corner to corner. */
+  const length = (pts) =>
+    pts.reduce((sum, [x, y], k) => (k ? sum + Math.hypot(x - pts[k - 1][0], y - pts[k - 1][1]) : 0), 0);
+  const longest = traces
+    .map(([pts]) => [length(pts), pts])
+    .filter(([len]) => len > G * 9)
+    .sort((p, q) => q[0] - p[0])
+    .slice(0, 13);
+  longest.forEach(([len, pts], i) => {
+    const name = `trace${Math.round(W)}x${Math.round(H)}n${i}`;
+    const way = i % 3 ? pts : [...pts].reverse();
+    let run = 0;
+    let steps = '';
+    way.forEach(([x, y], k) => {
+      if (k) run += Math.hypot(x - way[k - 1][0], y - way[k - 1][1]);
+      steps += `${fx((run / len) * 74)}%{transform:translate(${fx(x)}px,${fx(y)}px);opacity:1}`;
+    });
+    const [x, y] = way[way.length - 1];
+    runs += `@keyframes ${name}{${steps}77%,100%{transform:translate(${fx(x)}px,${fx(y)}px);opacity:0}}`;
+    const secs = len / (G * between(r, 9, 15)) / 0.74;
+    h += el('bx-signal', { animation: `${name} ${fx(secs)}s linear ${fx(-r() * secs)}s infinite` });
+  });
+  return `<style>${runs}</style>${h}`;
+}
+/** The gradient of the gold contacts. */
+const defsGold = () =>
+  defs(
+    lin('bx-gold', [
+      [0, '#f3cf7c'],
+      [0.45, '#d3a047'],
+      [1, '#a8782c'],
+    ])
+  );
+
+/** Win: a surge of power: the brain lights up, and the traces after it, outward to the edges of the board. */
+function circuitWin(r, W, H) {
+  const { traces, chip, G } = layout.board;
+  const STEPS = 16;
+  const far = Math.max(...traces.flat().map(([x, y]) => Math.hypot(x - chip[0], y - chip[1])));
+  const rings = Array.from({ length: STEPS + 1 }, () => ({
+    d: '',
+    box: [Infinity, Infinity, -Infinity, -Infinity],
+  }));
+  for (const pts of traces)
+    for (let k = 1; k < pts.length; k++) {
+      // (a long run is lit a piece at a time)
+      const [[x0, y0], [x1, y1]] = [pts[k - 1], pts[k]];
+      const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / (G * 3)));
+      for (let i = 0; i < n; i++) {
+        const [a, b] = [i / n, (i + 1) / n].map((t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]);
+        const step = Math.round(
+          (Math.hypot((a[0] + b[0]) / 2 - chip[0], (a[1] + b[1]) / 2 - chip[1]) / far) * STEPS
+        );
+        const { box } = rings[Math.min(STEPS, step)];
+        rings[Math.min(STEPS, step)].d += `M${fx(a[0])} ${fx(a[1])}L${fx(b[0])} ${fx(b[1])}`;
+        for (const [x, y] of [a, b]) {
+          box[0] = Math.min(box[0], x - G);
+          box[1] = Math.min(box[1], y - G);
+          box[2] = Math.max(box[2], x + G);
+          box[3] = Math.max(box[3], y + G);
+        }
+      }
+    }
+  let h = '';
+  rings.forEach(({ d, box }, step) => {
+    if (!d) return;
+    const [x, y] = [Math.max(0, box[0]), Math.max(0, box[1])];
+    const [w, tall] = [Math.min(W, box[2]) - x, Math.min(H, box[3]) - y];
+    if (w <= 0 || tall <= 0) return;
+    h += sprite(
+      'bg-lit',
+      x,
+      y,
+      w,
+      tall,
+      [x, y, w, tall].map(fx).join(' '),
+      `<path d="${d}" style="stroke:#7dff5a;stroke-opacity:.24;stroke-width:${fx(G * 0.95)};stroke-linecap:round"/><path d="${d}" style="stroke:#9dff80;stroke-width:${fx(G * 0.3)};stroke-linecap:round"/>`,
+      { '--t': `${fx(0.2 + (step / STEPS) * 2.1)}s`, '--o': 1, '--dur': '1.3s' }
+    );
+  });
+  // the brain, brightest of all
+  const S = G * 34;
+  return (
+    el('bx-chipglow', {
+      left: `${fx(chip[0] - S / 2)}px`,
+      top: `${fx(chip[1] - S / 2)}px`,
+      width: `${fx(S)}px`,
+      height: `${fx(S)}px`,
+    }) +
+    h +
+    sprite(
+      'bx-chipmark',
+      chip[0] - G * 5,
+      chip[1] - G * 5,
+      G * 10,
+      G * 10,
+      '-50 -50 100 100',
+      `<g style="fill:none;stroke:#7dff5a;stroke-opacity:.45;stroke-width:7">${BRAIN_MARK}</g><g style="fill:none;stroke:#f0ffe8;stroke-width:2.4">${BRAIN_MARK}</g>`
+    )
+  );
 }
 
 /**
@@ -2662,56 +4337,9 @@ export const EXTRA_WINS = {
 
   aurora: { speed: 5, draw: auroraWin, into: ['.bx-heavens', '.bx-lake'] },
 
-  // hyperspace: stars streak out from the middle as the galaxy whirls
-  cosmos: {
-    speed: 10,
-    draw(r) {
-      let h = '<div class="bx-core"></div>';
-      for (let i = 0; i < 140; i++) {
-        h += el('bx-warp', {
-          '--a': deg(r() * 360),
-          '--t': `${fx(0.15 + r() * 2.8)}s`,
-          '--d': `${fx(between(r, 0.55, 1.05))}s`,
-          background: `linear-gradient(90deg, transparent, var(--${i % 5 ? 'text' : i % 2 ? 'accent' : 'accent-2'}))`,
-        });
-      }
-      return h;
-    },
-  },
+  cosmos: { speed: 10, draw: cosmosWin },
 
-  // power surge: the traces light up outward from the chip
-  circuit: {
-    speed: 4,
-    draw() {
-      const { traces, chip } = layout.board;
-      const STEPS = 24;
-      const groups = Array.from({ length: STEPS + 1 }, () => '');
-      let far = 1;
-      const segs = [];
-      for (const t of traces) {
-        for (let k = 1; k < t.pts.length; k++) {
-          const [x0, y0] = t.pts[k - 1];
-          const [x1, y1] = t.pts[k];
-          const d = Math.hypot((x0 + x1) / 2 - chip.x, (y0 + y1) / 2 - chip.y);
-          far = Math.max(far, d);
-          segs.push([x0, y0, x1, y1, d]);
-        }
-      }
-      for (const [x0, y0, x1, y1, d] of segs) {
-        groups[Math.round((d / far) * STEPS)] += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`;
-      }
-      let h = el('bx-chipglow', { left: `${chip.x}px`, top: `${chip.y}px` });
-      groups.forEach((lines, step) => {
-        if (!lines) return;
-        h += el(
-          'bg-lit',
-          { '--t': `${fx(0.2 + (step / STEPS) * 2.2)}s`, '--o': 1, '--dur': '1.3s' },
-          `<svg class="bg-full bx-glow-1"><g style="fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round">${lines}</g></svg>`
-        );
-      });
-      return h;
-    },
-  },
+  circuit: { speed: 4, draw: circuitWin },
 
   // the city lights up window by window, left to right, with searchlights
   'neon-blue': {
@@ -2748,51 +4376,7 @@ export const EXTRA_WINS = {
     },
   },
 
-  // the ring powers up: its surface brightens, lights race along it from the
-  // sun's side, the display rings out and the horizon flares
-  ringworld: {
-    speed: 3,
-    draw(rand, W, H) {
-      const { cx, cy, rx, ry, rot } = layout.ring;
-      // the whole w x h box with the planet's disc as a hole (clip-rule evenodd): the sky only
-      const sky = (w, h) => {
-        const { x, y, r } = layout.planet;
-        return `M0 0H${fx(w)}V${fx(h)}H0ZM${fx(x - r)} ${fx(y)}a${fx(r)} ${fx(r)} 0 1 0 ${fx(2 * r)} 0a${fx(r)} ${fx(r)} 0 1 0 ${fx(-2 * r)} 0Z`;
-      };
-      const c = Math.cos((rot * Math.PI) / 180);
-      const sn = Math.sin((rot * Math.PI) / 180);
-      const M = Math.min(W, H);
-      const tiles = [];
-      const N = 110;
-      for (let i = 0; i <= N; i++) {
-        // along the upper half, from the sun's side (right) over to the left,
-        // down the middle of the ribbon (about half its width in from the rim)
-        const a = (i / N) * Math.PI;
-        const w = M * (0.042 + 0.11 * Math.pow(1 - Math.sin(a), 1.3)) * 0.5;
-        let nx = Math.cos(a) / rx;
-        let ny = -Math.sin(a) / ry;
-        const nl = Math.hypot(nx, ny);
-        const x0 = rx * Math.cos(a) - (nx / nl) * w;
-        const y0 = -ry * Math.sin(a) - (ny / nl) * w;
-        const x = cx + x0 * c - y0 * sn;
-        const y = cy + x0 * sn + y0 * c;
-        if (x < -20 || x > W + 20 || y < -20 || y > layout.horizon) continue;
-        tiles.push([i % 4 ? 'bx-ringdot' : 'bx-ringdot bx-ringdot-hot', x, y, i / N]);
-      }
-      return (
-        // (the ring's legs go behind the planet, so the glow stops at the sky)
-        `<svg class="bg-full bx-ringpower"><defs><clipPath id="bx-sky"><path d="${sky(W, H)}" style="clip-rule:evenodd"/></clipPath></defs>` +
-        `<path d="${layout.ribbon}" clip-path="url(#bx-sky)"/></svg>` +
-        el('bx-flare', { top: `${fx(layout.horizon)}px` }) +
-        rings([
-          [`${fx(layout.sun.x)}px`, `${fx(layout.sun.y)}px`, 0.1, tint('accent-2', 80), '3px'],
-          ['50%', '45%', 0.5, tint('accent', 70), '2px'],
-          ['50%', '45%', 0.9, tint('accent', 50), '1.5px'],
-        ]) +
-        litWave(tiles, { secs: 1.8, o: 1, dur: 1.5 })
-      );
-    },
-  },
+  ringworld: { speed: 3, into: ['.bx-behind', null], draw: ringworldWin },
 
   // golden light runs down the wing row by row, a golden bird sweeps by, and
   // feathers burst out and float down
@@ -2929,68 +4513,7 @@ export const EXTRA_WINS = {
     },
   },
 
-  // a neon cat's head buzzes on over the street, sparks fly from it, and a
-  // trail of paw prints runs across the screen
-  alleycat: {
-    speed: 3,
-    draw(r, W, H) {
-      const M = Math.min(W, H);
-      const q = Math.max(3, Math.round(M / 70)); // the sign's pixel
-      const sw = 25 * q;
-      const sh = 16 * q;
-      const sx = (W - sw) / 2;
-      const sy = H * 0.24 - sh / 2;
-      const neon = pixels(NEON_CAT, { X: '#ff4f9a', P: '#ff4f9a', Y: '#3fe0d0', W: '#ffd84a' }, q);
-      let h = el('bx-neonflash', {});
-      h += el('bx-catsign-glow', {
-        left: `${fx(sx - sw * 0.3)}px`,
-        top: `${fx(sy - sh * 0.4)}px`,
-        width: `${fx(sw * 1.6)}px`,
-        height: `${fx(sh * 1.8)}px`,
-      });
-      h += el(
-        'bx-catsign',
-        { left: `${fx(sx)}px`, top: `${fx(sy)}px`, width: `${sw}px`, height: `${sh}px` },
-        `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${neon}</svg>`
-      );
-      // sparks: little square pixels flying out once it catches
-      for (let i = 0; i < 26; i++) {
-        const a = r() * Math.PI * 2;
-        const far = between(r, M * 0.12, M * 0.4);
-        h += el('bx-spark', {
-          left: `${fx(W / 2 + Math.cos(a) * sw * 0.3)}px`,
-          top: `${fx(sy + sh / 2 + Math.sin(a) * sh * 0.3)}px`,
-          width: `${q}px`,
-          height: `${q}px`,
-          background: ['#ff4f9a', '#3fe0d0', '#ffd84a', '#fff'][i % 4],
-          '--x': `${fx(Math.cos(a) * far)}px`,
-          '--y': `${fx(Math.sin(a) * far * 0.7)}px`,
-          '--t': `${fx(0.55 + r() * 0.5)}s`,
-        });
-      }
-      // paw prints: a cat trotting across, left paw, right paw
-      const pp = Math.max(3, Math.round(M / 110));
-      const y0 = H * between(r, 0.62, 0.8);
-      const steps = 14;
-      for (let i = 0; i < steps; i++) {
-        const t = i / (steps - 1);
-        const x = W * (-0.04 + t * 1.08);
-        const y = y0 - Math.sin(t * Math.PI) * H * 0.12 + (i % 2 ? pp * 3 : -pp * 3);
-        h += el(
-          'bx-paw',
-          {
-            left: `${fx(x)}px`,
-            top: `${fx(y)}px`,
-            width: `${5 * pp}px`,
-            height: `${5 * pp}px`,
-            '--t': `${fx(0.3 + t * 1.6)}s`,
-          },
-          `<svg width="100%" height="100%" style="shape-rendering:crispEdges;transform:rotate(90deg)">${pixels(PAW, { X: '#ff8fc0' }, pp)}</svg>`
-        );
-      }
-      return h;
-    },
-  },
+  alleycat: { speed: 3, into: ['.bx-lights', null], draw: alleycatWin },
 };
 
 /** Sparkles popping all over (for win effects). */

@@ -1,0 +1,508 @@
+/*! Alleycat, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for alleycat.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.alleycat {
+  position: relative;
+  /* the theme's colours */
+  --accent: #ff4f9a;
+  --accent-2: #3fe0d0;
+}
+.alleycat-scene,
+.alleycat-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.alleycat-scene {
+  background: #0b0d13;
+}
+.alleycat > * {
+  position: absolute;
+}
+.alleycat svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.alleycat-pan {
+  will-change: transform;
+}
+
+.alleycat-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* patterns that glide by exactly one tile, so the loop is seamless */
+.alleycat-pan {
+  inset: 0;
+  animation: alleycat-pan var(--d) linear infinite;
+}
+@keyframes alleycat-pan {
+  to {
+    transform: translate(var(--px), var(--py));
+  }
+}
+
+.alleycat-pan > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.alleycat-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: alleycat-lit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes alleycat-lit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.alleycat-cat > div > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.alleycat-neon {
+  animation: alleycat-neon var(--d) step-end var(--delay, 0s) infinite;
+}
+/* a neon sign buzzing: steady, then a quick stutter */
+@keyframes alleycat-neon {
+  0% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.35;
+  }
+  92% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.2;
+  }
+  96% {
+    opacity: 1;
+  }
+}
+
+.alleycat-cat {
+  position: absolute;
+}
+
+.alleycat-cat > * {
+  position: absolute;
+  inset: 0;
+}
+
+.alleycat-flip {
+  transform: scaleX(-1);
+}
+
+.alleycat-blink {
+  animation: alleycat-blink var(--d) step-end var(--delay, 0s) infinite;
+}
+@keyframes alleycat-blink {
+  0% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0;
+  }
+  97% {
+    opacity: 1;
+  }
+}
+
+/* two pictures taking turns, for a tail or legs: a strip of both, seen through a window as wide as one */
+.alleycat-book {
+  overflow: hidden;
+}
+
+.alleycat-pages {
+  position: absolute;
+  animation: alleycat-pages var(--d) step-end infinite;
+}
+@keyframes alleycat-pages {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-50%);
+  }
+}
+
+/* a kitten in its box: it looks out, ducks for a while, and looks out again */
+.alleycat-peep {
+  overflow: hidden;
+}
+
+.alleycat-duck {
+  animation: alleycat-duck var(--d) steps(8) var(--delay, 0s) infinite;
+}
+@keyframes alleycat-duck {
+  0%,
+  62% {
+    transform: translateY(0);
+  }
+  66%,
+  84% {
+    transform: translateY(100%);
+  }
+  88%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* the cat on the line: along it (and down to its middle and up again, inside), then a long wait */
+.alleycat-stroll {
+  will-change: transform;
+  transform: translate(0, 0);
+  animation: alleycat-stroll var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes alleycat-stroll {
+  to {
+    transform: translateX(calc(var(--far) * 2.4));
+  }
+}
+
+.alleycat-dip {
+  animation: alleycat-dip var(--d) var(--delay, 0s) infinite;
+}
+@keyframes alleycat-dip {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  20.8% {
+    transform: translateY(var(--sag));
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  41.7%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* washing in the wind */
+.alleycat-cloth {
+  transform-origin: 50% 0;
+  animation: alleycat-cloth var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes alleycat-cloth {
+  from {
+    transform: skewX(-7deg);
+  }
+  to {
+    transform: skewX(6deg);
+  }
+}
+
+.alleycat-cloth > svg {
+  display: block;
+}
+
+/* a red light on a mast, on and off */
+.alleycat-beacon {
+  background: #ff4a4a;
+  animation: alleycat-beacon var(--d) step-end infinite;
+}
+@keyframes alleycat-beacon {
+  0% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.15;
+  }
+}
+
+/* somebody's watching television */
+.alleycat-tv {
+  background: #7fb4e8;
+  animation: alleycat-tv 3.7s step-end infinite;
+}
+@keyframes alleycat-tv {
+  0% {
+    opacity: 0.85;
+  }
+  13% {
+    opacity: 0.55;
+  }
+  31% {
+    opacity: 0.95;
+  }
+  38% {
+    opacity: 0.6;
+  }
+  57% {
+    opacity: 0.8;
+  }
+  71% {
+    opacity: 0.45;
+  }
+  88% {
+    opacity: 0.9;
+  }
+}
+
+/* drips from the air conditioners */
+.alleycat-drip {
+  background: #9fc4ea;
+  opacity: 0;
+  animation: alleycat-drip var(--d) ease-in var(--delay, 0s) infinite;
+}
+@keyframes alleycat-drip {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20%,
+  50% {
+    transform: translateY(0);
+    opacity: 0.8;
+  }
+  72% {
+    transform: translateY(var(--fall));
+    opacity: 0.8;
+  }
+  73%,
+  100% {
+    transform: translateY(var(--fall));
+    opacity: 0;
+  }
+}
+
+/* a sleeping cat's Zs drifting up */
+.alleycat-zed {
+  opacity: 0;
+  animation: alleycat-zed var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes alleycat-zed {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(calc(var(--up) * -0.3), var(--up)) scale(1);
+    opacity: 0;
+  }
+}
+
+.alleycat-zed > svg {
+  display: block;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.alleycat-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: alleycat-win 4s ease-in-out both;
+}
+@keyframes alleycat-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.alleycat-win > * {
+  position: absolute;
+}
+
+/* the win: lights come on in the windows and on the string across the alley (--p: a pixel) */
+.alleycat-home {
+  position: absolute;
+  width: calc(var(--p) * 3);
+  height: calc(var(--p) * 4);
+  background: #ffcf74;
+}
+
+.alleycat-home-pink {
+  background: #ff8fbe;
+}
+
+.alleycat-bulb {
+  width: var(--p);
+  height: calc(var(--p) * 2);
+  background: #fff;
+  box-shadow: 0 0 calc(var(--p) * 4) calc(var(--p) * 1.5) rgba(255, 190, 90, 0.8);
+}
+
+/* and a neon cat's head buzzes on, sparks fly, paw prints trot across */
+.alleycat-neonflash {
+  inset: 0;
+  background:
+    radial-gradient(40% 50% at 8% 30%, color-mix(in srgb, var(--accent) 30%, transparent), transparent),
+    radial-gradient(40% 50% at 92% 30%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent);
+  opacity: 0;
+  animation: alleycat-flare 3.6s ease-in-out 0.5s both;
+}
+@keyframes alleycat-flare {
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.alleycat-catsign,
+.alleycat-catsign-glow {
+  opacity: 0;
+  animation: alleycat-catsign 3.4s linear both;
+}
+/* it stutters a few times before it catches */
+@keyframes alleycat-catsign {
+  0%,
+  6% {
+    opacity: 0;
+  }
+  7%,
+  9% {
+    opacity: 0.8;
+  }
+  10%,
+  14% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  17%,
+  19% {
+    opacity: 0.25;
+  }
+  20%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.alleycat-catsign > svg {
+  display: block;
+}
+
+.alleycat-catsign-glow {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+}
+
+.alleycat-spark {
+  opacity: 0;
+  animation: alleycat-spark var(--d, 0.9s) ease-out var(--t) both;
+}
+@keyframes alleycat-spark {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + 6cqmin));
+    opacity: 0;
+  }
+}
+
+.alleycat-paw {
+  opacity: 0;
+  margin: -2cqmin 0 0 -2cqmin;
+  animation: alleycat-paw 1.6s ease-out var(--t) both;
+}
+@keyframes alleycat-paw {
+  0% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  10% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.alleycat-paw > svg {
+  display: block;
+}
+
+/* ---------- one thing by itself ---------- */
+/* one of a trail of paw prints */
+.alleycat-print {
+  opacity: 0;
+  animation: alleycat-print 5s ease-out var(--delay) infinite;
+}
+@keyframes alleycat-print {
+  0% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  4% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  35% {
+    opacity: 0.8;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .alleycat * {
+    animation: none !important;
+  }
+  .alleycat .alleycat-stroll {
+    transform: translateX(calc(var(--far) * 0.5));
+  }
+  .alleycat .alleycat-dip {
+    transform: translateY(var(--sag));
+  }
+}
+.reduce-motion .alleycat * {
+  animation: none !important;
+}
+.reduce-motion .alleycat .alleycat-stroll {
+  transform: translateX(calc(var(--far) * 0.5));
+}
+.reduce-motion .alleycat .alleycat-dip {
+  transform: translateY(var(--sag));
+}

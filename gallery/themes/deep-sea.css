@@ -1,0 +1,491 @@
+/*! Deep Sea, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for deep-sea.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.deep-sea {
+  position: relative;
+}
+.deep-sea-scene,
+.deep-sea-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.deep-sea-scene {
+  background: #04141f;
+}
+.deep-sea > * {
+  position: absolute;
+}
+.deep-sea svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.deep-sea-pan {
+  will-change: transform;
+}
+
+.deep-sea-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in deep-sea.js) */
+.deep-sea-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+/* patterns that glide by exactly one tile, so the loop is seamless */
+.deep-sea-pan {
+  inset: 0;
+  animation: deep-sea-pan var(--d) linear infinite;
+}
+@keyframes deep-sea-pan {
+  to {
+    transform: translate(var(--px), var(--py));
+  }
+}
+
+.deep-sea-pan > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.deep-sea-glow {
+  inset: 0;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.deep-sea-sway {
+  width: 100%;
+  height: 100%;
+}
+
+.deep-sea-sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.deep-sea-fall {
+  top: 0;
+  will-change: transform;
+  animation: deep-sea-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes deep-sea-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.deep-sea-sway {
+  animation: deep-sea-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes deep-sea-sway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+.deep-sea-fall.deep-sea-sway {
+  animation:
+    deep-sea-fall var(--d) linear var(--delay, 0s) infinite,
+    deep-sea-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.deep-sea-sway > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* pictures that are the inside of a piece that moves */
+.deep-sea-vsway > svg,
+.deep-sea-swim > svg,
+.deep-sea-dash > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.deep-sea-vsway {
+  will-change: transform;
+  animation: deep-sea-vsway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes deep-sea-vsway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* a shoal swimming across (it's drawn facing right; deep-sea-flip turns it round) */
+.deep-sea-swim {
+  left: 0;
+  will-change: transform;
+  animation: deep-sea-swim var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes deep-sea-swim {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+.deep-sea-breathe {
+  opacity: 0.7;
+  will-change: opacity;
+  animation: deep-sea-breathe var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes deep-sea-breathe {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.deep-sea-shaft {
+  top: -10%;
+  height: 62cqh;
+  transform-origin: 50% 0;
+  background: linear-gradient(90deg, transparent, rgba(120, 220, 230, 0.2) 40% 60%, transparent);
+  -webkit-mask-image: linear-gradient(#000, transparent 92%);
+  mask-image: linear-gradient(#000, transparent 92%);
+  will-change: transform;
+  animation: deep-sea-vsway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+/* smoke from a vent: a soft puff that spreads as it climbs */
+.deep-sea-smoke {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(120, 152, 168, 0.34),
+    rgba(104, 138, 155, 0.2) 38%,
+    rgba(92, 126, 143, 0.07) 70%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: deep-sea-smoke var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes deep-sea-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* the submarine goes down and comes up again, its beam turning about its lamp */
+.deep-sea-dive {
+  will-change: transform;
+  animation: deep-sea-dive 38s ease-in-out infinite alternate;
+}
+@keyframes deep-sea-dive {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.deep-sea-beam {
+  position: absolute;
+  transform-origin: 100% 50%;
+  transform: rotate(-24deg);
+  will-change: transform;
+  animation: deep-sea-beam 9s ease-in-out infinite alternate;
+}
+@keyframes deep-sea-beam {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(-38deg);
+  }
+}
+
+.deep-sea-blink {
+  position: absolute;
+  will-change: opacity;
+  animation: deep-sea-blink 3s linear infinite;
+}
+@keyframes deep-sea-blink {
+  0%,
+  52%,
+  100% {
+    opacity: 0.12;
+  }
+  8%,
+  30% {
+    opacity: 1;
+  }
+}
+
+/* a jellyfish's bell closing and opening */
+.deep-sea-pulse {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 20%;
+  will-change: transform;
+  animation: deep-sea-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes deep-sea-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.08, 0.9);
+  }
+  60% {
+    transform: scale(0.95, 1.05);
+  }
+}
+
+.deep-sea-pulse > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.deep-sea-hover {
+  will-change: transform;
+  animation: deep-sea-dive 8s ease-in-out infinite alternate;
+}
+
+/* a dumbo octopus: drifting more slowly than the anglerfish, a glow round it, flapping its ears */
+.deep-sea-idle {
+  animation-duration: 15s;
+}
+
+.deep-sea-aura,
+.deep-sea-flap {
+  position: absolute;
+  inset: 0;
+}
+
+.deep-sea-aura {
+  inset: -25%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 143, 199, 0.3),
+    rgba(255, 143, 199, 0.09) 55%,
+    transparent
+  );
+}
+
+.deep-sea-flap {
+  transform-origin: 50% 36%;
+  will-change: transform;
+  animation: deep-sea-flap 1.3s ease-in-out infinite alternate;
+}
+@keyframes deep-sea-flap {
+  from {
+    transform: scaleY(1.08);
+  }
+  to {
+    transform: scaleY(0.45);
+  }
+}
+
+.deep-sea-flap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.deep-sea-lure {
+  position: absolute;
+  will-change: opacity;
+  animation: deep-sea-lure 4.6s ease-in-out infinite alternate;
+}
+@keyframes deep-sea-lure {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.deep-sea-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: deep-sea-win 4s ease-in-out both;
+}
+@keyframes deep-sea-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.deep-sea-win > * {
+  position: absolute;
+}
+
+/* wins: a cluster (deep-sea.js) opening out where it is */
+.deep-sea-puff {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: deep-sea-puff var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes deep-sea-puff {
+  0% {
+    transform: scale(calc(var(--s) * 0.15)) rotate(0deg);
+    opacity: 0;
+  }
+  20%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+.deep-sea-dash {
+  left: 0;
+  transform: translateX(var(--from));
+  will-change: transform;
+  animation: deep-sea-swim var(--d) cubic-bezier(0.4, 0.1, 0.7, 0.9) var(--t) both;
+}
+
+/* the win: the water lights up, and a great whale goes by */
+.deep-sea-deepglow {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 75% 45% at 50% 42%,
+    rgba(31, 209, 193, 0.26),
+    rgba(74, 120, 255, 0.1) 60%,
+    transparent
+  );
+  animation: deep-sea-swell-once 3.8s ease-in-out both;
+}
+@keyframes deep-sea-swell-once {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes deep-sea-swell {
+  from {
+    transform: translateY(-5%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(5%) rotate(3deg);
+  }
+}
+
+.deep-sea-pass {
+  left: 0;
+  transform: translateX(var(--from));
+  will-change: transform;
+  animation: deep-sea-swim 3.6s cubic-bezier(0.35, 0.3, 0.65, 0.7) both;
+}
+
+.deep-sea-swell {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: deep-sea-swell 0.9s ease-in-out 4 alternate both;
+}
+
+/* ---------- one thing by itself ---------- */
+/* a jellyfish on its own: rocking as it hangs there */
+.deep-sea-jelly {
+  will-change: transform;
+  animation: deep-sea-jelly 5s ease-in-out infinite alternate;
+}
+@keyframes deep-sea-jelly {
+  from {
+    transform: translateY(2%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-2%) rotate(3deg);
+  }
+}
+/* a whale that goes on swimming where it is */
+.deep-sea-on {
+  animation-duration: 3s;
+  animation-iteration-count: infinite;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .deep-sea * {
+    animation: none !important;
+  }
+  .deep-sea .deep-sea-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+  .deep-sea .deep-sea-swim {
+    transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rs, 0.5)));
+  }
+  .deep-sea .deep-sea-smoke {
+    opacity: calc(0.8 - var(--rs) * 0.7);
+    transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs)))
+      scale(calc(0.4 + var(--rs)));
+  }
+}
+.reduce-motion .deep-sea * {
+  animation: none !important;
+}
+.reduce-motion .deep-sea .deep-sea-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}
+.reduce-motion .deep-sea .deep-sea-swim {
+  transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--rs, 0.5)));
+}
+.reduce-motion .deep-sea .deep-sea-smoke {
+  opacity: calc(0.8 - var(--rs) * 0.7);
+  transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs))) scale(calc(0.4 + var(--rs)));
+}

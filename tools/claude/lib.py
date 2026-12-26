@@ -16,7 +16,7 @@ server (api/) isn't there either, which is what the game sees when it's offline.
 Needs: pip install playwright pillow numpy && playwright install chromium
 (and `playwright install firefox webkit` for the options that ask for those)
 """
-import atexit, contextlib, io, json, mimetypes, pathlib, shutil, subprocess, tarfile, tempfile
+import asyncio, atexit, contextlib, io, json, mimetypes, pathlib, shutil, subprocess, tarfile, tempfile
 from PIL import Image
 from playwright.async_api import async_playwright
 
@@ -242,7 +242,8 @@ async def slow_down(page, rate=4):
 
 async def frames(page, ms=0, during=None):
     """How smooth the page is while during() runs, and for `ms` more: dict(fps, late: % of frames
-    that took over 25 ms, worst: the longest in ms, tasks: main-thread tasks over 50 ms).
+    that took over 25 ms, worst: the longest in ms, tasks: main-thread tasks over 50 ms, when: at
+    how many seconds each late frame came, and how many ms it took).
     """
     await page.evaluate('__watch(true)')
     if during:
@@ -250,16 +251,43 @@ async def frames(page, ms=0, during=None):
     await page.wait_for_timeout(ms)
     times, tasks = await page.evaluate('() => { __watch(false); return [__frames, __tasks]; }')
     times = times or [999]
-    return dict(fps=1000 * len(times) / sum(times), late=100 * sum(t > 25 for t in times) / len(times), worst=max(times), tasks=tasks)
+    when = [(sum(times[: i + 1]) / 1000, t) for i, t in enumerate(times) if t > 25]
+    return dict(fps=1000 * len(times) / sum(times), late=100 * len(when) / len(times), worst=max(times), tasks=tasks, when=when)
+
+
+async def traced(cdp, kinds, during):
+    """What the browser says it did while during() ran, as a list of events (Chromium only). kinds:
+    the categories to ask for, with commas between: 'devtools.timeline' has style, layout and paint.
+    """
+    events = []
+    done = asyncio.get_running_loop().create_future()
+
+    def take(e):
+        """Keep the events that have come."""
+        events.extend(e['value'])
+
+    cdp.on('Tracing.dataCollected', take)
+    cdp.once('Tracing.tracingComplete', lambda e: done.set_result(True))
+    await cdp.send('Tracing.start', {'transferMode': 'ReportEvents', 'categories': kinds})
+    await during()
+    await cdp.send('Tracing.end')
+    await done
+    cdp.remove_listener('Tracing.dataCollected', take)
+    return events
 
 
 def old_copy(ref):
     """The repo as it was at a branch, tag or commit, in a temporary folder: something to compare
-    with. The folder goes when the script ends.
+    with. The folder goes when the script ends. A branch that's behind the one of its name on
+    GitHub (main often is: it's merged there) is taken as it is there.
     """
+    git = ['git', '-C', str(REPO)]
+    behind = subprocess.run([*git, 'merge-base', '--is-ancestor', ref, f'origin/{ref}'], capture_output=True)
+    if behind.returncode == 0:
+        ref = f'origin/{ref}'
     folder = pathlib.Path(tempfile.mkdtemp(prefix='lettersphere-old-'))
     atexit.register(shutil.rmtree, folder, ignore_errors=True)
-    tar = subprocess.run(['git', '-C', str(REPO), 'archive', ref], check=True, capture_output=True).stdout
+    tar = subprocess.run([*git, 'archive', ref], check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         t.extractall(folder, filter='data')
     return folder

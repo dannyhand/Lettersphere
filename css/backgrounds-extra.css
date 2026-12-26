@@ -145,35 +145,88 @@
   }
 }
 
-/* ---------- Cosmos: a tilted galaxy (flattened outside, turning inside) ---------- */
-.bx-galaxy {
-  left: 62%;
-  top: 26%;
-  width: 124vmin;
-  height: 124vmin;
-  margin: -62vmin 0 0 -62vmin;
-  transform: rotate(-24deg) scaleY(0.48);
+/* ---------- Cosmos ---------- */
+/* the galaxy: flattened outside, turning inside */
+.bx-tilted {
+  transform: rotate(-24deg) scaleY(0.5);
 }
-.bx-galaxy-far {
-  left: 14%;
-  top: 76%;
-  width: 34vmin;
-  height: 34vmin;
-  margin: -17vmin 0 0 -17vmin;
-  transform: rotate(32deg) scaleY(0.4);
-  opacity: 0.75;
+/* the light of its middle, which stands out of the disc */
+.bx-heart {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 250, 236, 0.95) 4%,
+    rgba(255, 226, 178, 0.55) 16%,
+    rgba(255, 190, 160, 0.2) 44%,
+    transparent
+  );
+  transform: rotate(-24deg) scaleY(0.72);
+}
+/* the planet and its moon, hanging there */
+.bx-hang {
+  will-change: transform;
+  animation: bx-hang 17s ease-in-out infinite alternate;
+}
+.bx-moonlet {
+  animation-duration: 11s;
+}
+@keyframes bx-hang {
+  from {
+    transform: translateY(-3%);
+  }
+  to {
+    transform: translateY(4%) rotate(1.5deg);
+  }
 }
 
-/* ---------- Circuit: a signal travelling along a trace (moved by script) ---------- */
+/* ---------- Circuit ---------- */
+/* a signal running along a trace (js/backgrounds-extra.js writes the way it goes) */
 .bx-signal {
-  width: 8px;
-  height: 8px;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow:
-    0 0 8px var(--accent),
-    0 0 18px color-mix(in srgb, var(--accent) 50%, transparent);
+  background: radial-gradient(
+    closest-side,
+    #f4ffee 16%,
+    rgba(125, 255, 90, 0.95) 30%,
+    rgba(125, 255, 90, 0.3) 52%,
+    transparent
+  );
   will-change: transform, opacity;
+}
+/* a light on the board blinking */
+.bx-led {
+  border-radius: 50%;
+  will-change: opacity;
+  animation: bx-led var(--d) linear var(--delay) infinite;
+}
+@keyframes bx-led {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  52%,
+  94% {
+    opacity: 0.06;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* the mark on the brain, lit from inside, coming and going */
+.bx-mark {
+  will-change: opacity;
+  animation: bx-mark 4.5s ease-in-out infinite alternate;
+}
+@keyframes bx-mark {
+  from {
+    opacity: 0.05;
+  }
+  to {
+    opacity: 0.8;
+  }
 }
 
 /* ---------- neon glows (static: drawn once) ---------- */
@@ -325,17 +378,6 @@
     transparent
   );
 }
-.bx-reticle > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.bx-brackets {
-  inset: 3vmin;
-}
-.bx-brackets > svg {
-  display: block;
-}
 /* a faint line of light sweeping down the display (and down Neon Blue's sky) */
 .bx-scan {
   left: 0;
@@ -363,10 +405,10 @@
   opacity: 0;
 }
 /* a faint band of the galaxy behind the stars */
-.bx-galaxy {
+.bx-haze {
   background:
-    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 13%, transparent), transparent),
-    radial-gradient(40% 60% at 62% 50%, color-mix(in srgb, var(--accent-2) 6%, transparent), transparent);
+    radial-gradient(closest-side, rgba(47, 214, 224, 0.14), transparent),
+    radial-gradient(36% 60% at 62% 50%, rgba(255, 154, 60, 0.08), transparent);
 }
 .bx-sun-core {
   width: 2.4vmin;
@@ -393,13 +435,17 @@
   );
   opacity: 0.8;
 }
-/* a ship crossing high up, then a long wait before the next pass */
+/* the planet, on a sheet of its own, so that the win can put light behind it */
+.bx-planet-by-night {
+  will-change: transform;
+}
+/* ships crossing under the ring, then a long wait before they pass again */
 .bx-ship {
   left: 0;
-  width: 12vmin;
-  height: 2.4vmin;
+  width: 27vmin;
+  height: 12vmin;
   will-change: transform;
-  transform: translate(-20vmin, 0);
+  transform: translate(-30vmin, 0);
   animation: bx-ship var(--d) linear var(--delay, 0s) infinite;
 }
 .bx-ship > svg {
@@ -409,11 +455,11 @@
 }
 @keyframes bx-ship {
   0% {
-    transform: translate(-20vmin, 4vh) rotate(-3deg);
+    transform: translate(-30vmin, 4vh) rotate(-3deg);
   }
   55%,
   100% {
-    transform: translate(calc(100vw + 20vmin), -4vh) rotate(-3deg);
+    transform: translate(calc(100vw + 30vmin), -4vh) rotate(-3deg);
   }
 }
 :root.reduce-motion #bg .bx-ship {
@@ -545,72 +591,89 @@
   background: linear-gradient(rgba(141, 245, 208, 0.75), rgba(141, 245, 208, 0.22) 60%, transparent);
 }
 
-/* Cosmos: hyperspace streaks from the middle */
+/* Cosmos: hyperspace, out from the middle of the galaxy */
 .bx-core {
-  left: 50%;
-  top: 46%;
-  width: 80vmin;
-  height: 80vmin;
-  margin: -40vmin 0 0 -40vmin;
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, #fff 55%, transparent),
-    color-mix(in srgb, var(--accent) 25%, transparent) 40%,
+    rgba(255, 255, 255, 0.95),
+    rgba(205, 190, 255, 0.5) 12%,
+    rgba(138, 98, 240, 0.28) 38%,
     transparent
   );
   animation: bx-core 4s ease-in-out both;
 }
 @keyframes bx-core {
   0% {
-    opacity: 0.2;
+    transform: scale(0.4);
+    opacity: 0;
   }
-  50% {
+  45%,
+  70% {
+    transform: scale(1);
     opacity: 1;
   }
   100% {
-    opacity: 0.5;
+    transform: scale(0.6);
+    opacity: 0;
   }
 }
+/* a star gone by so fast that it's a streak */
 .bx-warp {
-  left: 50%;
-  top: 46%;
-  width: 22vmin;
+  width: 24vmin;
   height: 2px;
   margin-top: -1px;
+  border-radius: 1px;
   transform-origin: 0 50%;
   opacity: 0;
-  animation: bx-warp var(--d) cubic-bezier(0.55, 0, 1, 1) var(--t) both;
+  animation: bx-warp var(--d) cubic-bezier(0.6, 0, 1, 0.9) var(--t) both;
+}
+.bx-warp-two {
+  width: 46vmin;
 }
 @keyframes bx-warp {
   0% {
-    transform: rotate(var(--a)) translateX(3vmin) scaleX(0.2);
+    transform: rotate(var(--a)) translateX(2vmin) scale(0.04, 0.5);
     opacity: 0;
   }
-  20% {
-    opacity: 1;
+  25% {
+    opacity: 0.9;
   }
   100% {
-    transform: rotate(var(--a)) translateX(85vmax) scaleX(2.4);
-    opacity: 0.2;
+    transform: rotate(var(--a)) translateX(var(--far)) scale(1.9, 1.6);
+    opacity: 0.5;
   }
 }
 
 /* Circuit: the chip powers up */
 .bx-chipglow {
-  width: 60vmin;
-  height: 60vmin;
-  margin: -30vmin 0 0 -30vmin;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
-  animation: bx-chipglow 0.8s ease-in-out infinite alternate;
+  background: radial-gradient(
+    closest-side,
+    rgba(125, 255, 90, 0.42),
+    rgba(125, 255, 90, 0.14) 50%,
+    transparent
+  );
+  animation: bx-chipglow 4s ease-in-out both;
+}
+.bx-chipmark {
+  animation: bx-chipglow 4s ease-in-out both;
 }
 @keyframes bx-chipglow {
-  from {
-    opacity: 0.35;
+  0%,
+  100% {
+    opacity: 0;
   }
-  to {
+  10%,
+  34%,
+  58%,
+  84% {
     opacity: 1;
+  }
+  22%,
+  46%,
+  70% {
+    opacity: 0.5;
   }
 }
 
@@ -666,6 +729,43 @@
 }
 
 /* Ringworld: the ring powers up, lights run along it, the horizon flares */
+/* waves of light in the win: they grow until they meet the ring */
+.bx-wave {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-wave 2.1s ease-out var(--t) both;
+}
+@keyframes bx-wave {
+  0% {
+    transform: scale(0);
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+/* the ships of Ringworld's win, rushing up and away */
+.bx-rush {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-rush var(--d) cubic-bezier(0.5, 0.05, 0.7, 0.75) var(--t) both;
+}
+@keyframes bx-rush {
+  0% {
+    transform: translate(0, 0) rotate(var(--a));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(0.45);
+    opacity: 1;
+  }
+}
 .bx-ringpower path {
   fill: color-mix(in srgb, var(--accent) 55%, #fff);
 }
@@ -1081,24 +1181,163 @@
     opacity: 1;
   }
 }
-/* the tail: two frames taking turns */
-.bx-tail {
-  animation: bx-tail var(--d) step-end infinite;
+/* two pictures taking turns, for a tail or legs: a strip of both, seen through a window as wide as one */
+.bx-book {
+  overflow: hidden;
 }
-.bx-tail-b {
-  opacity: 0;
-  animation-delay: calc(var(--d) / -2);
+.bx-pages {
+  position: absolute;
+  animation: bx-pages var(--d) step-end infinite;
 }
-@keyframes bx-tail {
+@keyframes bx-pages {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-50%);
+  }
+}
+/* a kitten in its box: it looks out, ducks for a while, and looks out again */
+.bx-peep {
+  overflow: hidden;
+}
+.bx-duck {
+  animation: bx-duck var(--d) steps(8) var(--delay, 0s) infinite;
+}
+@keyframes bx-duck {
+  0%,
+  62% {
+    transform: translateY(0);
+  }
+  66%,
+  84% {
+    transform: translateY(100%);
+  }
+  88%,
+  100% {
+    transform: translateY(0);
+  }
+}
+/* the cat on the line: along it (and down to its middle and up again, inside), then a long wait */
+.bx-stroll {
+  will-change: transform;
+  transform: translate(0, 0);
+  animation: bx-stroll var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bx-stroll {
+  to {
+    transform: translateX(calc(var(--far) * 2.4));
+  }
+}
+.bx-dip {
+  animation: bx-dip var(--d) var(--delay, 0s) infinite;
+}
+@keyframes bx-dip {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  20.8% {
+    transform: translateY(var(--sag));
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  41.7%,
+  100% {
+    transform: translateY(0);
+  }
+}
+:root.reduce-motion #bg .bx-stroll {
+  transform: translateX(calc(var(--far) * 0.5));
+}
+:root.reduce-motion #bg .bx-dip {
+  transform: translateY(var(--sag));
+}
+/* what's between the walls */
+.bx-gap {
+  overflow: hidden;
+}
+/* washing in the wind */
+.bx-cloth {
+  transform-origin: 50% 0;
+  animation: bx-cloth var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.bx-cloth > svg {
+  display: block;
+}
+@keyframes bx-cloth {
+  from {
+    transform: skewX(-7deg);
+  }
+  to {
+    transform: skewX(6deg);
+  }
+}
+/* a red light on a mast, on and off */
+.bx-beacon {
+  background: #ff4a4a;
+  animation: bx-beacon var(--d) step-end infinite;
+}
+@keyframes bx-beacon {
   0% {
     opacity: 1;
   }
-  50% {
-    opacity: 0;
+  40% {
+    opacity: 0.15;
   }
 }
-:root.reduce-motion #bg .bx-tail-b {
+/* somebody's watching television */
+.bx-tv {
+  background: #7fb4e8;
+  animation: bx-tv 3.7s step-end infinite;
+}
+@keyframes bx-tv {
+  0% {
+    opacity: 0.85;
+  }
+  13% {
+    opacity: 0.55;
+  }
+  31% {
+    opacity: 0.95;
+  }
+  38% {
+    opacity: 0.6;
+  }
+  57% {
+    opacity: 0.8;
+  }
+  71% {
+    opacity: 0.45;
+  }
+  88% {
+    opacity: 0.9;
+  }
+}
+/* drips from the air conditioners */
+.bx-drip {
+  background: #9fc4ea;
   opacity: 0;
+  animation: bx-drip var(--d) ease-in var(--delay, 0s) infinite;
+}
+@keyframes bx-drip {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20%,
+  50% {
+    transform: translateY(0);
+    opacity: 0.8;
+  }
+  72% {
+    transform: translateY(var(--fall));
+    opacity: 0.8;
+  }
+  73%,
+  100% {
+    transform: translateY(var(--fall));
+    opacity: 0;
+  }
 }
 /* a sleeping cat's Zs drifting up */
 .bx-zed {
@@ -1117,11 +1356,27 @@
     opacity: 0.9;
   }
   100% {
-    transform: translate(2vmin, -7vmin) scale(1);
+    transform: translate(calc(var(--up) * -0.3), var(--up)) scale(1);
     opacity: 0;
   }
 }
-/* the win: a neon cat's head buzzes on, sparks fly, paw prints trot across */
+/* the win: lights come on in the windows and on the string across the alley (--p: a pixel) */
+.bx-home {
+  position: absolute;
+  width: calc(var(--p) * 3);
+  height: calc(var(--p) * 4);
+  background: #ffcf74;
+}
+.bx-home-pink {
+  background: #ff8fbe;
+}
+.bx-bulb {
+  width: var(--p);
+  height: calc(var(--p) * 2);
+  background: #fff;
+  box-shadow: 0 0 calc(var(--p) * 4) calc(var(--p) * 1.5) rgba(255, 190, 90, 0.8);
+}
+/* and a neon cat's head buzzes on, sparks fly, paw prints trot across */
 .bx-neonflash {
   inset: 0;
   background:
@@ -1172,7 +1427,7 @@
 }
 .bx-spark {
   opacity: 0;
-  animation: bx-spark 0.9s ease-out var(--t) both;
+  animation: bx-spark var(--d, 0.9s) ease-out var(--t) both;
 }
 @keyframes bx-spark {
   0% {

@@ -1,0 +1,189 @@
+@@about
+The heart of a fireplace, close up: a bed of coals brightening and dimming as if it breathed, two logs burnt black with fire in their cracks, small flames that come and go, sparks and ash drifting up, and the light of it all on the bricks behind. It's all SVG, moved by CSS.
+@@one flame
+@@call flame(140)
+@@win Someone blows on the coals: they flare up, flames leap, and showers of sparks go with them.
+@@things
+/** A flame, `size` px tall, flickering. kind: 0, 1 or 2, its shape; colours: from the outside in. */
+export const flame = (size, kind = 0, colours = FIRE_COLOURS) =>
+  box(
+    size,
+    size,
+    el(
+      'ember-flame',
+      { '--d': '1.3s', position: 'absolute', left: `${fx(size * 0.17)}px`, top: `${fx(size * 0.1)}px`, width: `${fx(size * 0.66)}px`, height: `${fx(size * 0.84)}px` },
+      `<svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireOf(kind, colours)}</svg>`
+    )
+  );
+
+/** A lump of coal, `size` px across, with fire in it that comes and goes. hot: whether it glows all over or only in its crack. Another `seed` is another lump. */
+export function lump(size, hot = false, seed = 4) {
+  const c = size / 2;
+  const coalOf = coal(seeded(seed), c, c * 1.04, size * 0.36, '#2a1b16');
+  const crack = `<path d="${coalOf.crack}" style="fill:#ffb35c;stroke:#ff6a2a;stroke-opacity:.6;stroke-width:${fx(size * 0.03)};stroke-linejoin:round"/>`;
+  return box(
+    size,
+    size,
+    screen(`<path d="${coalOf.outline}" transform="translate(0 ${fx(size * 0.035)})" style="fill:#ff9340"/>${coalOf.cold}`) +
+      el('ember-breathe', { inset: '0', '--d': '2.6s' }, screen(hot ? coalOf.hot : crack))
+  );
+}
+
+/** A log burnt black with fire in its cracks, in a box of `w` x `h` px. Another `seed` cracks it another way. */
+export function log(w, h, seed = 6) {
+  const q = Math.min(h * 0.17, w * 0.1);
+  const L = w * 0.74;
+  const [fire, char] = burntLog(seeded(seed), L, q, 1);
+  /** One layer of it, lying a little on a slant. */
+  const layer = (inner) => screen(`<g transform="translate(${fx(w * 0.11)} ${fx(h * 0.6)}) rotate(4)">${inner}</g>`);
+  let flames = '';
+  for (const [i, x, k] of [
+    [0, 0.26, 0.3],
+    [1, 0.5, 0.42],
+    [2, 0.72, 0.26],
+  ])
+    flames += lick(i, w * x, h * 0.57 + w * x * 0.05 - q * 0.4, h * k * 0.8, h * k, 'ember-lick', { '--f': `${1 + i * 0.2}s`, '--d': `${5 + i}s`, '--delay': `${-1.4 - i * 1.6}s` });
+  return box(
+    w,
+    h,
+    defs(lin('ember-log', [[0, '#c8441a'], [0.45, '#ff8a34'], [1, '#ffd27a']])) + layer(fire) + layer(char) + flames,
+    'ember-cut'
+  );
+}
+
+/** A bed of glowing coals, filling a box of `w` x `h` px. Another `seed` lays them another way. */
+export function bedOfCoals(w, h, seed = 3) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const lots = ['', '', ''];
+  const rows = Math.max(5, Math.round((h / m) * 4) + 1); // (more of them in a tall space, or they'd lie far apart)
+  for (let j = 0; j < rows; j++) {
+    const t = j / (rows - 1); // (they get bigger toward the front)
+    const size = m * (0.13 + t * 0.088);
+    for (let x = -size * r(); x < w + size; x += size * between(r, 1.5, 1.86)) {
+      const y = h * (0.02 + t) + size * between(r, -0.28, 0.28);
+      const one = coal(r, x, y, size, mix('#38241d', '#17100d', t));
+      lots[0] += `<path d="${one.outline}" transform="translate(0 ${fx(size * 0.09)})" style="fill:#ff9340"/>${one.cold}`;
+      const kind = r();
+      if (kind < 0.3) lots[1 + (j % 2)] += one.hot;
+      else if (kind < 0.75) lots[1 + (j % 2)] += `<path d="${one.crack}" style="fill:#ffb35c;stroke:#ff6a2a;stroke-opacity:.5;stroke-width:${fx(size * 0.07)};stroke-linejoin:round"/>`;
+    }
+  }
+  return box(
+    w,
+    h,
+    el('ember-full', { background: 'radial-gradient(circle, #ffb04a, #c04a1c 60%, #7a2a10)' }) +
+      screen(lots[0]) +
+      el('ember-breathe', { inset: '0', '--d': '3.4s' }, screen(lots[1])) +
+      el('ember-breathe', { inset: '0', '--d': '4.3s', '--delay': '-2s' }, screen(lots[2])),
+    'ember-cut'
+  );
+}
+
+/** Sparks going up, filling a box of `w` x `h` px. */
+export function sparks(w, h, seed = 8) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let out = '';
+  const n = Math.round((16 * w) / m);
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.016, 0.045);
+    out += el('ember-bit', {
+      left: `${fx(w * r())}px`,
+      top: `${fx(h * between(r, 0.75, 1.02))}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      background: dot('#fff0c0', pick(r, ['255, 138, 60', '255, 122, 69', '255, 180, 92']), 0.9),
+      '--sway': `${fx(m * between(r, -0.25, 0.25))}px`,
+      '--up': `${fx(-h * between(r, 0.7, 1.1))}px`,
+      '--d': `${fx(between(r, 2.4, 5))}s`,
+      '--delay': `${fx((-5 * i) / n)}s`,
+    });
+  }
+  return box(w, h, out, 'ember-cut');
+}
+
+/** Firelight on bricks, coming and going, filling a box of `w` x `h` px. */
+export function bricksByFirelight(w, h, seed = 5) {
+  const r = seeded(seed);
+  const bh = Math.min(w, h) * 0.125;
+  const bw = bh * 2.3;
+  const shades = ['', '', '', ''];
+  let lit = '';
+  for (let j = 0, y = -bh * 0.4; y < h; j++, y += bh)
+    for (let x = j % 2 ? -bw / 2 : 0; x < w; x += bw) {
+      const g = bh * 0.07;
+      shades[Math.floor(r() * 4)] += `M${fx(x + g)} ${fx(y + g)}h${fx(bw - g * 2)}v${fx(bh - g * 2)}h${fx(g * 2 - bw)}Z`;
+      lit += `M${fx(x + bw * between(r, 0.08, 0.3))} ${fx(y + bh - g * 1.6)}H${fx(x + bw * between(r, 0.7, 0.92))}`;
+    }
+  return box(
+    w,
+    h,
+    el('ember-full', { background: 'linear-gradient(#1c0f0a, #6a2814)' }) +
+      screen(
+        shades.map((d, i) => `<path d="${d}" style="fill:${['#2b1a14', '#33201a', '#241510', '#3a241b'][i]}"/>`).join('') +
+          `<path d="${lit}" style="stroke:#c4602f;stroke-opacity:.7;stroke-width:${fx(bh * 0.05)}"/>`
+      ) +
+      el('ember-full', { background: 'linear-gradient(rgba(8, 5, 4, 0.8), transparent 80%)' }) +
+      el('ember-heat', { left: '-20%', right: '-20%', top: '35%', height: '110%', 'animation-duration': '1.7s' }),
+    'ember-cut'
+  );
+}
+
+/** A small fire of two burnt logs, `size` px across, crackling. */
+export function smallFire(size) {
+  const r = seeded(11);
+  const [L, q] = [size * 0.62, size * 0.065];
+  const base = size * 0.8;
+  let out = defs(lin('ember-log', [[0, '#c8441a'], [0.45, '#ff8a34'], [1, '#ffd27a']]));
+  /** A flame of the fire: which shape, how far from the middle, how wide and how tall. */
+  const f = (i, dx, w, tall, secs) =>
+    el(
+      'ember-flame',
+      { position: 'absolute', left: `${fx(size * (0.5 + dx - w / 2))}px`, top: `${fx(base - size * tall)}px`, width: `${fx(size * w)}px`, height: `${fx(size * tall)}px`, '--d': `${secs}s`, '--delay': `${fx(-secs * r())}s` },
+      `<svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireOf(i)}</svg>`
+    );
+  out += f(1, -0.15, 0.3, 0.46, 1.4) + f(2, 0.16, 0.3, 0.42, 1.2) + f(0, 0, 0.42, 0.72, 1.6);
+  for (const [x, y, a, end] of [
+    [0.16, 0.76, 13, 1],
+    [0.24, 0.92, -14, -1],
+  ]) {
+    const [fire, char] = burntLog(r, L, q, end);
+    out += screen(`<g transform="translate(${fx(size * x)} ${fx(size * y)}) rotate(${a})">${fire}${char}</g>`);
+  }
+  return box(size, size, out);
+}
+@@css
+/* sparks going up and out */
+.ember-bit {
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ember-bit var(--d) ease-out var(--delay) infinite;
+}
+@keyframes ember-bit {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  8%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--sway), var(--up)) scale(0.4);
+    opacity: 0;
+  }
+}
+@@paper linear-gradient(#1a0f0b, #4a1e11)
+@@items
+{ id: 'flame', name: { en: 'Flame', es: 'Llama' }, draw: (s) => flame(s, 0) },
+{ id: 'fire', name: { en: 'Small fire', es: 'Fogata pequeña' }, draw: (s) => smallFire(s) },
+{ id: 'log', name: { en: 'Burnt log', es: 'Tronco quemado' }, fills: true, draw: (w, h) => log(w, h) },
+{ id: 'coal', name: { en: 'Lump of coal', es: 'Trozo de carbón' }, draw: (s) => lump(s, false) },
+{ id: 'hot', name: { en: 'Glowing coal', es: 'Carbón encendido' }, draw: (s) => lump(s, true, 9) },
+{ id: 'coals', name: { en: 'Bed of coals', es: 'Lecho de brasas' }, fills: true, draw: (w, h) => bedOfCoals(w, h) },
+{ id: 'blue', name: { en: 'Blue flame', es: 'Llama azul' }, draw: (s) => flame(s, 1, ['#1f4fd8', '#3f8cff', '#8fd0ff', '#f2fbff']) },
+{ id: 'green', name: { en: 'Green flame', es: 'Llama verde' }, draw: (s) => flame(s, 2, ['#1c8a4a', '#4fcf6a', '#b9f28a', '#fbffe6']) },
+{ id: 'sparks', name: { en: 'Sparks', es: 'Chispas' }, fills: true, draw: (w, h) => sparks(w, h) },
+{ id: 'bricks', name: { en: 'Firelight on bricks', es: 'Luz del fuego en ladrillos' }, fills: true, draw: (w, h) => bricksByFirelight(w, h) },

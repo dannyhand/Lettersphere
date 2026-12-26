@@ -1,0 +1,457 @@
+@@about
+A street in the city by night, blurred beyond the wet glass of a window: lamps, shops and passing cars, drops landing and running down, and on the sill cocoa, books, a candle and a plant. It's all SVG, moved by CSS.
+@@one mug
+@@call mug(260)
+@@win The glass mists over, a finger draws a smiling sun in it with a heart and a star, and the sun lights up.
+@@things
+/** Something standing on a table, about (0, 0), with its shadow, in a box of `size` px: `wide` units across. */
+const standing = (size, wide, high, art, more = '') =>
+  box(
+    size,
+    size,
+    screen(
+      `<defs>${sillPaint()}</defs>${put(`<ellipse cx="${wide * 0.06}" rx="${wide * 0.52}" ry="${wide * 0.07}" style="fill:#0a0604;fill-opacity:.55"/>${art}`, size / 2, size * 0.5 + (high * size) / wide / 2.5, size / wide / 1.25)}`
+    ) + more
+  );
+
+/** A mug of cocoa in a knitted cosy, `size` px across, steaming. */
+export function mug(size) {
+  const u = size / 140;
+  const base = size * 0.5 + (112 * size) / 112 / 2.5;
+  let steam = '';
+  for (let i = 0; i < 2; i++)
+    steam += sprite(
+      'bm-steam',
+      size / 2 - 22 * u,
+      base - 142 * u,
+      44 * u,
+      62 * u,
+      '-22 -70 44 70',
+      `<path d="${i ? 'M6 0C-6-14 16-26 4-42C-4-54 8-60 4-68' : 'M-5 0C8-14-14-28-4-44C4-56-8-60-3-69'}" style="fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:6;stroke-linecap:round"/>`,
+      { '--d': '5s', '--delay': `${-i * 2.5}s` }
+    );
+  return standing(size, 112, 112, `<g transform="translate(-10 0)">${MUG}</g>`, steam);
+}
+
+/** The street, its lamps and lights out of focus and cars coming and going, filling a box of `w` x `h` px. */
+export function street(w, h, seed = 11) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const [vx, vy] = [w * 0.5, h * 0.52];
+  const [blurred, lights] = rainyStreet(r, w, h, m, [vx, vy]);
+  let cars = '';
+  for (let i = 0; i < 4; i++) {
+    const coming = i % 2 === 0;
+    const s = m * 0.34;
+    cars += el(
+      `bm-traffic${coming ? '' : ' bm-going'}`,
+      {
+        left: `${fx(vx - s / 2)}px`,
+        top: `${fx(vy - s * 0.12)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.75)}px`,
+        '--dx': `${fx((coming ? -1 : 1) * w * 0.24)}px`,
+        '--dy': `${fx((h - vy) * 1.1)}px`,
+        '--d': `${fx(between(r, 7, 9))}s`,
+        '--delay': `${fx(-2 - i * 2.4)}s`,
+      },
+      `<svg viewBox="-100 -24 200 150">${carLights(coming)}</svg>`
+    );
+  }
+  return box(
+    w,
+    h,
+    el('rainy-window-full', { background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)' }) +
+      screen(outOfFocus('bm-far', m * 0.0085, blurred) + outOfFocus('bm-lamps', m * 0.0022, lights)) +
+      cars,
+    'rainy-window-cut'
+  );
+}
+
+/** Rain on a window: drops landing on the glass and running down it, filling a box of `w` x `h` px. */
+export function rainOnGlass(w, h, seed = 5) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let lights = '';
+  for (let i = 0; i < 9; i++) lights += bokeh(w * between(r, 0, 1), h * between(r, 0.3, 1), m * between(r, 0.08, 0.2), pick(r, CITY_LIGHTS), between(r, 0.14, 0.3));
+  let out = screen(`<defs>${dropPaint()}</defs>${outOfFocus('bm-far', m * 0.01, lights)}${wetGlass(r, w, h, m * 1.9)}`);
+  for (let i = 0; i < 8; i++) {
+    const q = m * between(r, 0.014, 0.03);
+    out += sprite('bm-plink', between(r, 0.05, 0.9) * w, between(r, 0.05, 0.85) * h, q * 2.4, q * 3, `${fx(-q * 1.2)} ${fx(-q * 1.5)} ${fx(q * 2.4)} ${fx(q * 3)}`, waterDrop(r, 0, 0, q, '#ffcf8a'), {
+      '--d': `${fx(between(r, 5, 9))}s`,
+      '--delay': `${fx(-r() * 9)}s`,
+    });
+  }
+  for (let i = 0; i < 6; i++) {
+    const s = m * between(r, 0.045, 0.07);
+    out += el(
+      'bm-run',
+      { left: `${fx(between(r, 0.05, 0.92) * w)}px`, top: `${fx(-s * 5)}px`, width: `${fx(s)}px`, height: `${fx(s * 5)}px`, '--fall': `${fx(h + s * 6)}px`, '--d': `${fx(between(r, 5, 9))}s`, '--delay': `${fx(-r() * 9)}s` },
+      RUNNER
+    );
+  }
+  return box(w, h, el('rainy-window-full', { background: 'linear-gradient(#0a1022, #1b2042 70%, #2c2440)' }) + out, 'rainy-window-cut');
+}
+
+/** A plant in a clay pot, `size` px across. */
+export const plant = (size) => standing(size, 150, 155, HOUSE_PLANT);
+
+/** A candle burning in a glass, `size` px across. */
+export function candle(size) {
+  const u = size / 100;
+  const base = size * 0.5 + (76 * size) / 80 / 2.5;
+  return standing(
+    size,
+    80,
+    76,
+    CANDLE_GLASS,
+    sprite('bm-flameglow', 0, base - 95 * u, size, size, '-90 -90 180 180', '<circle r="90" style="fill:url(#bm-flameglow)"/>', { '--d': '2.7s' }) +
+      sprite('bm-candleflame', size / 2 - 10 * u, base - 65.5 * u, 20 * u, 30 * u, '-10 -28 20 30', CANDLE_FLAME, { '--d': '1.3s' })
+  );
+}
+
+/** A boat folded from paper, `size` px across, on the water. */
+export const paperBoat = (size) =>
+  box(
+    size,
+    size,
+    sprite('rainy-window-afloat', 0, 0, size, size, '-64 -96 128 128', PAPER_BOAT) +
+      sprite(
+        '',
+        0,
+        0,
+        size,
+        size,
+        '-64 -96 128 128',
+        '<path d="M-50 2Q-38-4-26 2T-2 2T22 2T46 2M-34 12Q-24 7-14 12T6 12T26 12M-16 21Q-8 17 0 21T16 21" style="fill:none;stroke:#8fb4e8;stroke-opacity:.7;stroke-width:3;stroke-linecap:round"/>'
+      )
+  );
+
+/** Three books lying on each other, `size` px across. */
+export const books = (size) => standing(size, 156, 64, BOOKS);
+
+/** Misted glass, and a finger that draws a sun in it, again and again, filling a box of `w` x `h` px. */
+export function sunInTheMist(w, h) {
+  const m = Math.min(w, h);
+  const q = m * 0.2;
+  const line = m * 0.032;
+  const parts = [
+    [`M${fx(q)} 0A${fx(q)} ${fx(q)} 0 1 1 ${fx(q * 0.985)} ${fx(-q * 0.17)}`, 0.5, 1],
+    [`M${fx(-q * 0.42)} ${fx(q * 0.24)}Q0 ${fx(q * 0.78)} ${fx(q * 0.42)} ${fx(q * 0.24)}`, 1.7, 0.4],
+    [`M${fx(-q * 0.34)} ${fx(-q * 0.32)}v${fx(q * 0.16)}M${fx(q * 0.34)} ${fx(-q * 0.32)}v${fx(q * 0.16)}`, 2.1, 0.3],
+    ...Array.from({ length: 9 }, (_, i) => {
+      const a = ((i * 40 - 90) * Math.PI) / 180;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      return [`M${fx(c * q * 1.32)} ${fx(s * q * 1.32)}L${fx(c * q * 1.78)} ${fx(s * q * 1.78)}`, 2.5 + i * 0.12, 0.2];
+    }),
+  ];
+  let [clear, lit] = ['', ''];
+  for (const [d, t, secs] of parts) {
+    const time = `--t:${fx(t)}s;--d:${secs}s`;
+    clear += `<path class="bm-line" pathLength="1" d="${d}" style="${time};stroke:#dfe8f8;stroke-opacity:.5;stroke-width:${fx(line * 1.22)}"/><path class="bm-line" pathLength="1" d="${d}" style="${time};stroke:#141b34;stroke-width:${fx(line)}"/>`;
+    lit += `<path d="${d}" style="stroke:#ffdf8a;stroke-width:${fx(line * 0.72)}"/>`;
+  }
+  const at = [w / 2 - q * 2, h / 2 - q * 2, q * 4, q * 4, `${fx(-q * 2)} ${fx(-q * 2)} ${fx(q * 4)} ${fx(q * 4)}`];
+  return box(
+    w,
+    h,
+    el('rainy-window-full', { background: 'linear-gradient(#4a5676, #5f6a8a)' }) +
+      el('rainy-window-dawn', { left: `${fx(w / 2 - m * 0.7)}px`, top: `${fx(h / 2 - m * 0.7)}px`, width: `${fx(m * 1.4)}px`, height: `${fx(m * 1.4)}px` }) +
+      sprite('bm-drawing', ...at, clear) +
+      sprite('bm-drawing rainy-window-warming', ...at, lit),
+    'rainy-window-cut'
+  );
+}
+
+// Rainy Window Classic: the theme's first version.
+/** A drop of water on its glass (x, y, and q px from its middle to its edge): dark at the rim, the lights behind showing through, a glint on top. */
+const classicDrop = (x, y, q, warm) =>
+  `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q)}" style="fill:url(#rainy-window-bead)"/>` +
+  `<path d="M${fx(x - q * 0.6)} ${fx(y + q * 0.35)}A${fx(q * 0.7)} ${fx(q * 0.7)} 0 0 0 ${fx(x + q * 0.6)} ${fx(y + q * 0.35)}" style="fill:none;stroke:${warm};stroke-opacity:.55;stroke-width:${fx(Math.max(0.8, q * 0.22))};stroke-linecap:round"/>` +
+  `<circle cx="${fx(x - q * 0.32)}" cy="${fx(y - q * 0.38)}" r="${fx(Math.max(0.6, q * 0.22))}" style="fill:#fff;fill-opacity:.75"/>`;
+/** One running down it, with the wet trail it leaves above it. */
+const CLASSIC_RUNNER =
+  '<svg viewBox="-10 -90 20 100" preserveAspectRatio="xMidYMax meet"><path d="M-1.4-88C-1.8-60-.6-30-2.6-4H2.6C.8-30 2-60 1.4-88Z" style="fill:url(#rainy-window-trail)"/><path d="M0-8C-4.5-2-5.6 2-5.6 4.2A5.6 5.6 0 0 0 5.6 4.2C5.6 2 4.5-2 0-8Z" style="fill:#16203a;fill-opacity:.55;stroke:#02040a;stroke-opacity:.6;stroke-width:1"/><path d="M-3.6 5.6A3.8 3.8 0 0 0 3.6 5.6" style="fill:none;stroke:#ffcf8a;stroke-opacity:.6;stroke-width:1.2;stroke-linecap:round"/><circle cx="-1.8" cy="1.4" r="1.2" style="fill:#fff;fill-opacity:.8"/></svg>';
+
+/** Rainy Window Classic: the whole background as it was in the theme's first version, filling a box of `w` x `h` px. */
+export function rainyWindowClassic(w, h) {
+  const r = seeded(49);
+  const m = Math.min(w, h);
+  let glow = '';
+  let city = '';
+  // the glow of lit windows and signs, far off and soft
+  for (let i = 0; i < 6; i++) {
+    const x = r() * w;
+    const n = m * between(r, 0.12, 0.3);
+    glow += `<rect x="${fx(x - n / 2)}" y="${fx(h * between(r, 0.15, 0.45))}" width="${fx(n)}" height="${fx(h)}" rx="${fx(n * 0.4)}" style="fill:${pick(r, ['#2a3560', '#3a2f55', '#24425a'])};fill-opacity:.35"/>`;
+  }
+  // lights out of focus, more of them down in the street
+  for (let i = 0; i < 52; i++) {
+    const t = Math.pow(r(), 0.7);
+    const y = h * (0.12 + t * 0.85);
+    const q = m * between(r, 0.025, 0.09) * (0.7 + t * 0.5);
+    const [x, c, o] = [r() * w, pick(r, CITY_LIGHTS), between(r, 0.1, 0.3)];
+    city += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q)}" style="fill:${c};fill-opacity:${fx(o)};stroke:${c};stroke-opacity:${fx(o * 0.9)};stroke-width:${fx(Math.max(1, q * 0.06))}"/>`;
+  }
+  let out =
+    el('rainy-window-full', { background: 'linear-gradient(#060a14, #0c1426 38%, #171a33 70%, #2a1d2e)' }) +
+    screen(
+      `<defs>${rad('rainy-window-bead', [[0, '#c9d6ee', 0.1], [0.7, '#5d6b88', 0.18], [1, '#03060d', 0.7]], 0.45, 0.4, 0.6)}${lin('rainy-window-trail', [[0, '#b9c8e6', 0], [1, '#b9c8e6', 0.28]])}${rad('rainy-window-corner', [[0, '#cfd8ea', 0.14], [1, '#cfd8ea', 0]])}</defs>${glow}`
+    ) +
+    // (the win's lightning goes here: behind the lights and the glass)
+    el('rainy-window-full rainy-window-old-sky', {}) +
+    screen(outOfFocus('bm-far', m * 0.006, city));
+  // a traffic light changing, and cars passing below
+  const [tx, ty, tq] = [w * between(r, 0.15, 0.85), h * between(r, 0.55, 0.7), m * 0.05];
+  out += el('bm-signal', { left: `${fx(tx - tq)}px`, top: `${fx(ty - tq)}px`, width: `${fx(tq * 2)}px`, height: `${fx(tq * 2)}px`, '--d': '14s' }, '<i class="bm-red"></i><i class="bm-green"></i>');
+  for (let i = 0; i < 2; i++) {
+    const s = m * between(r, 0.2, 0.26);
+    const [left, right] = [`${fx(-s * 1.2)}px`, `${fx(w + s * 0.2)}px`];
+    out += el(
+      'rainy-window-old-car',
+      {
+        left: '0',
+        top: `${fx(h * between(r, 0.76, 0.88))}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.3)}px`,
+        '--x0': i ? right : left,
+        '--x1': i ? left : right,
+        '--c': i ? '255, 75, 62' : '255, 241, 208',
+        '--d': `${fx(between(r, 11, 16))}s`,
+        '--delay': `${fx(-r() * 6 - i * 5)}s`,
+      },
+      '<i></i><i></i>'
+    );
+  }
+  // the glass: old streaks, drops big and small, mist in the corners
+  let glass = '';
+  for (let i = 0; i < 9; i++) {
+    const x = r() * w;
+    const y0 = h * between(r, 0, 0.6);
+    let d = `M${fx(x)} ${fx(y0)}`;
+    let cx = x;
+    for (let y = y0; y < h; y += 24) {
+      cx += between(r, -3, 3);
+      d += `L${fx(cx)} ${fx(y)}`;
+    }
+    glass += `<path d="${d}" style="fill:none;stroke:#aebfe0;stroke-opacity:.1;stroke-width:${fx(between(r, 2, 4))};stroke-linecap:round"/>`;
+  }
+  for (let i = 0; i < Math.round((w * h) / 1500); i++) {
+    const big = r() < 0.12;
+    glass += classicDrop(r() * w, r() * h, big ? between(r, 4, 8) : between(r, 1, 3), pick(r, ['#ffcf8a', '#ffb4b4', '#9fe3ff']));
+  }
+  glass += `<ellipse cx="0" cy="${fx(h)}" rx="${fx(w * 0.6)}" ry="${fx(h * 0.22)}" style="fill:url(#rainy-window-corner)"/><ellipse cx="${fx(w)}" cy="${fx(h)}" rx="${fx(w * 0.5)}" ry="${fx(h * 0.18)}" style="fill:url(#rainy-window-corner)"/>`;
+  out += screen(glass);
+  // new drops landing on the glass and growing, and drops running down it
+  for (let i = 0; i < 12; i++) {
+    const q = between(r, 2.5, 6);
+    out += sprite('bm-plink', r() * w - q, r() * h - q, q * 2, q * 2, `${fx(-q)} ${fx(-q)} ${fx(q * 2)} ${fx(q * 2)}`, classicDrop(0, 0, q * 0.9, '#ffcf8a'), { '--d': `${fx(between(r, 5, 9))}s`, '--delay': `${fx(-r() * 9)}s` });
+  }
+  for (let i = 0; i < 7; i++) {
+    const s = m * between(r, 0.02, 0.03);
+    out += el('bm-run', { left: `${fx(r() * w)}px`, top: `${fx(-s * 5)}px`, width: `${fx(s)}px`, height: `${fx(s * 5)}px`, '--fall': `${fx(h + s * 6)}px`, '--d': `${fx(between(r, 7, 13))}s`, '--delay': `${fx(-r() * 13)}s` }, CLASSIC_RUNNER);
+  }
+  return box(w, h, out, 'rainy-window-cut rainy-window-classic');
+}
+
+/**
+ * Play the win that Rainy Window Classic had: lightning over the city. place:
+ * the element rainyWindowClassic() was put in. Asked for again while it's
+ * playing, or where less motion is asked for, it does nothing.
+ */
+export function classicWin(place) {
+  const scene = place.querySelector('.rainy-window-classic');
+  if (!scene || 'win' in scene.dataset || still()) return;
+  scene.dataset.win = ''; // (playing)
+  hurry(scene.getAnimations({ subtree: true }), 3);
+  const r = seeded(Math.random() * 1e9);
+  const [w, h, m] = [scene.clientWidth, scene.clientHeight, Math.min(scene.clientWidth, scene.clientHeight)];
+  const bx = w * between(r, 0.3, 0.7);
+  /** The city's roofs, dark against the flash. */
+  const roofs = () => {
+    let d = `M0 ${fx(h)}`;
+    for (let x = 0; x < w; ) {
+      const n = m * between(r, 0.06, 0.16);
+      const top = h * between(r, 0.45, 0.78);
+      d += `V${fx(top)}`;
+      if (r() < 0.3) d += `H${fx(x + n * 0.45)}V${fx(top - m * 0.05)}H${fx(x + n * 0.55)}V${fx(top)}`;
+      x += n;
+      d += `H${fx(Math.min(x, w))}`;
+    }
+    return `${d}V${fx(h)}Z`;
+  };
+  // the bolt: a crooked line down, with two branches
+  let bolt = `M${fx(bx)} 0`;
+  const joints = [];
+  for (let i = 0, x = bx, y = 0; i < 11; i++) {
+    x += between(r, -24, 24);
+    y += (h * 0.6) / 11;
+    bolt += `L${fx(x)} ${fx(y)}`;
+    joints.push([x, y]);
+  }
+  for (let i = 0; i < 2; i++) {
+    let [x, y] = joints[2 + Math.floor(r() * 5)];
+    bolt += `M${fx(x)} ${fx(y)}`;
+    const way = r() < 0.5 ? -1 : 1;
+    for (let k = 0; k < 4; k++) {
+      x += way * between(r, 8, 22);
+      y += (h * 0.6) / 14;
+      bolt += `L${fx(x)} ${fx(y)}`;
+    }
+  }
+  let out = '';
+  // (flashes at 0.2 s and 2.1 s, each a double flicker: never more than two a second)
+  for (const [t, peak] of [
+    [0.2, 1],
+    [2.1, 0.6],
+  ])
+    out += el(
+      'rainy-window-old-flash',
+      { '--t': `${t}s`, '--o': peak, background: `radial-gradient(ellipse at ${fx(bx)}px 15%, rgba(220, 232, 255, 0.75), rgba(150, 170, 220, 0.35) 45%, rgba(40, 50, 90, 0.2))` },
+      screen(`<path d="${roofs()}" style="fill:#070b16;fill-opacity:.92"/>`)
+    );
+  out += el(
+    'rainy-window-old-flash',
+    { '--t': '0.2s', '--o': 1 },
+    screen(
+      `<path d="${bolt}" style="fill:none;stroke:#cfe0ff;stroke-width:6;stroke-opacity:.35;stroke-linejoin:round"/><path d="${bolt}" style="fill:none;stroke:#fff;stroke-width:2.200;stroke-linejoin:round;stroke-linecap:round"/>`
+    )
+  );
+  const layer = document.createElement('div');
+  layer.className = 'rainy-window-win';
+  layer.innerHTML = out;
+  scene.querySelector('.rainy-window-old-sky').append(layer);
+  onTheBeat(layer.getAnimations({ subtree: true }));
+  setTimeout(() => {
+    layer.remove();
+    delete scene.dataset.win;
+  }, WIN_MS + 100);
+}
+@@css
+/* the paper boat on the water */
+.rainy-window-afloat {
+  transform-origin: 50% 75%;
+  animation: rainy-window-afloat 3.4s ease-in-out infinite alternate;
+}
+@keyframes rainy-window-afloat {
+  from {
+    transform: translateY(1.5%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-1.5%) rotate(5deg);
+  }
+}
+/* the sun in the mist, drawn again every 8 seconds: its lines, then its light */
+.rainy-window-cut .rainy-window-line {
+  animation: rainy-window-redraw 8s ease-in-out var(--t) infinite both;
+}
+@keyframes rainy-window-redraw {
+  0% {
+    stroke-dashoffset: 1.1;
+    opacity: 1;
+  }
+  8% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  52% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  58%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.rainy-window-warming,
+.rainy-window-dawn {
+  animation: rainy-window-warming 8s ease-in-out infinite both;
+}
+.rainy-window-dawn {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 226, 150, 0.7), rgba(255, 190, 105, 0.35) 40%, transparent);
+}
+@keyframes rainy-window-warming {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  54%,
+  62% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+/* Rainy Window Classic: its cars, and its lightning */
+.rainy-window-old-car {
+  opacity: 0;
+  will-change: transform;
+  animation: rainy-window-old-car var(--d) linear var(--delay) infinite;
+}
+.rainy-window-old-car > i {
+  position: absolute;
+  top: 0;
+  width: 34%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--c)), rgba(var(--c), 0.6) 70%, transparent);
+  opacity: 0.55;
+}
+.rainy-window-old-car > i:last-child {
+  right: 0;
+}
+@keyframes rainy-window-old-car {
+  0% {
+    transform: translateX(var(--x0));
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(var(--x1));
+    opacity: 1;
+  }
+  50.1%,
+  100% {
+    transform: translateX(var(--x1));
+    opacity: 0;
+  }
+}
+.rainy-window-old-flash {
+  inset: 0;
+  opacity: 0;
+  animation: rainy-window-old-flash 1.6s ease-out var(--t) both;
+}
+@keyframes rainy-window-old-flash {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: var(--o);
+  }
+  12% {
+    opacity: calc(var(--o) * 0.15);
+  }
+  22% {
+    opacity: var(--o);
+  }
+  60% {
+    opacity: calc(var(--o) * 0.35);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@@paper radial-gradient(circle, #2a2a4a, #0c111f)
+@@items
+{ id: 'mug', name: { en: 'Mug of cocoa', es: 'Taza de chocolate' }, draw: (s) => mug(s) },
+{ id: 'street', name: { en: 'Street at night', es: 'Calle de noche' }, fills: true, wide: true, draw: (w, h) => street(w, h) },
+{ id: 'plant', name: { en: 'House plant', es: 'Planta de interior' }, draw: (s) => plant(s) },
+{ id: 'glass', name: { en: 'Rain on glass', es: 'Lluvia en el cristal' }, fills: true, draw: (w, h) => rainOnGlass(w, h) },
+{ id: 'candle', name: { en: 'Candle', es: 'Vela' }, draw: (s) => candle(s) },
+{ id: 'sun', name: { en: 'Sun in the mist', es: 'Sol en el vaho' }, fills: true, draw: (w, h) => sunInTheMist(w, h) },
+{ id: 'boat', name: { en: 'Paper boat', es: 'Barco de papel' }, draw: (s) => paperBoat(s) },
+{ id: 'books', name: { en: 'Books', es: 'Libros' }, draw: (s) => books(s) },
+{ id: 'classic', name: { en: 'Rainy Window Classic', es: 'Ventana con lluvia clásica' }, fills: true, wide: true, draw: (w, h) => rainyWindowClassic(w, h), win: classicWin },

@@ -1,0 +1,295 @@
+@@about
+A cavern where great crystals grow from the floor, the walls and the roof, light passing through them: daylight coming down a hole in the roof, glow-worms, bats asleep, a geode, and a still pool with an axolotl in it. It's all SVG, moved by CSS.
+@@one crystalCluster
+@@call crystalCluster(300, 'amethyst')
+@@win Light leaps from crystal to crystal, all the way round the cave; then they all blaze together, throwing off sparks.
+@@things
+/** A cluster of crystals on its rock, light passing through them, `size` px across: 'amethyst', 'aqua', 'rose' or 'citrine'. */
+export function crystalCluster(size, gem = 'amethyst', seed = 7) {
+  const h = size * 0.86;
+  const [x, y] = [size * 0.5, size * 0.88];
+  const { rgb } = GEMS[gem];
+  const r = seeded(seed);
+  let stones = '';
+  for (const [f, q] of [
+    [-0.36, 0.11],
+    [0.37, 0.11],
+    [-0.18, 0.15],
+    [0.2, 0.14],
+    [0.01, 0.14],
+  ])
+    stones += boulder(r, x + h * f, y + h * (0.05 + q * 0.3), h * q * 1.2, h * q * 0.7, gem);
+  /** The cluster, plain or lit: the same numbers for both, so they match. */
+  const draw = (lit) => screen(`<g transform="translate(${fx(x)} ${fx(y)})">${crystals(seeded(seed * 31), 7, h, gem, lit)}</g>`);
+  return box(
+    size,
+    size,
+    defs(cavePaint()) +
+      el('be-aura', { left: `${fx(size * 0.02)}px`, top: '0', width: `${fx(size * 0.96)}px`, height: `${fx(size * 0.96)}px`, background: `radial-gradient(closest-side, rgba(${rgb}, .5), rgba(${rgb}, .14) 55%, transparent)`, '--d': '3.500s' }) +
+      draw(false) +
+      el('be-shine crystal-cave-full', { '--d': '2.800s' }, draw(true)) +
+      screen(`${stones}<ellipse cx="${fx(x)}" cy="${fx(y + h * 0.05)}" rx="${fx(h * 0.52)}" ry="${fx(h * 0.12)}" style="fill:url(#be-light-${gem});fill-opacity:.5"/>`) +
+      [
+        [0.3, 0.32, 0],
+        [0.62, 0.2, -1.3],
+        [0.78, 0.5, -2.4],
+      ]
+        .map(([gx, gy, delay]) => sprite('be-glint', size * gx, size * gy, size * 0.12, size * 0.12, '-10 -10 20 20', GLINT, { '--d': '3.600s', '--delay': `${delay}s` }))
+        .join('')
+  );
+}
+
+/** One long crystal, floating and turning a little, `size` px high. */
+export function floatingCrystal(size, gem = 'rose', seed = 5) {
+  const { rgb } = GEMS[gem];
+  /** Both halves of it, points up and down, plain or lit. */
+  const draw = (lit) => {
+    const half = crystal(seeded(seed), size * 0.3, size * 0.5, gem, lit).replaceAll('url(#be-rooted)', 'none');
+    return screen(`<g transform="translate(${fx(size / 2)} ${fx(size * 0.5)})">${half}<g transform="translate(0 ${fx(-size * 0.004)}) scale(1 -1)">${half}</g></g>`);
+  };
+  return box(
+    size,
+    size,
+    el('be-aura', { left: `${fx(size * 0.05)}px`, top: `${fx(size * 0.05)}px`, width: `${fx(size * 0.9)}px`, height: `${fx(size * 0.9)}px`, background: `radial-gradient(closest-side, rgba(${rgb}, .55), rgba(${rgb}, .16) 55%, transparent)`, '--d': '3s' }) +
+      el('crystal-cave-hover crystal-cave-full', {}, draw(false) + el('be-shine crystal-cave-full', { '--d': '2.200s' }, draw(true))) +
+      sprite('be-glint', size * 0.5, size * 0.16, size * 0.15, size * 0.15, '-10 -10 20 20', GLINT, { '--d': '3.400s' })
+  );
+}
+
+/** A geode cut open, sparkling, `size` px across. */
+export function cutGeode(size, gem = 'amethyst', seed = 3) {
+  const r = seeded(seed);
+  let sparks = '';
+  for (let i = 0; i < 6; i++) {
+    const a = r() * Math.PI * 2;
+    const q = size * between(r, 0.08, 0.28);
+    const s = size * between(r, 0.08, 0.14);
+    sparks += sprite('be-glint', size * 0.5 + Math.cos(a) * q - s / 2, size * 0.48 + Math.sin(a) * q * 0.8 - s / 2, s, s, '-10 -10 20 20', GLINT, timing(r, 2.2, 4));
+  }
+  return box(size, size, screen(`<defs>${cavePaint()}</defs><ellipse cx="${fx(size * 0.5)}" cy="${fx(size * 0.88)}" rx="${fx(size * 0.4)}" ry="${fx(size * 0.05)}" style="fill:#050815;fill-opacity:.6"/>${put(geode(r, gem), size * 0.5, size * 0.48, size * 0.0094)}`) + sparks);
+}
+
+/** An axolotl swimming in its pool, filling a box of `w` x `h` px. */
+export function axolotl(w, h, seed = 8) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const s = m * 0.72;
+  let bubbles = '';
+  for (let i = 0; i < 5; i++) {
+    const b = m * between(r, 0.025, 0.06);
+    bubbles += el('crystal-cave-bubble', { left: `${fx(w * between(r, 0.1, 0.9))}px`, top: `${fx(h)}px`, width: `${fx(b)}px`, height: `${fx(b)}px`, '--up': `${fx(-h * 1.1)}px`, ...timing(r, 5, 9) });
+  }
+  let weeds = '';
+  for (let i = 0; i < Math.round((w / m) * 9); i++) {
+    const [x, tall, lean] = [w * r(), h * between(r, 0.1, 0.3), m * between(r, -0.05, 0.05)];
+    weeds += `M${fx(x)} ${fx(h)}q${fx(lean)} ${fx(-tall * 0.5)} 0 ${fx(-tall)}`;
+  }
+  return box(
+    w,
+    h,
+    el('crystal-cave-full', { background: 'linear-gradient(#3a8fbd, #1c4c80 55%, #0e2148)' }) +
+      screen(
+        `<path d="M${fx(w * 0.2)} 0H${fx(w * 0.34)}L${fx(w * 0.24)} ${fx(h)}H${fx(w * 0.02)}ZM${fx(w * 0.62)} 0H${fx(w * 0.7)}L${fx(w * 0.66)} ${fx(h)}H${fx(w * 0.5)}Z" style="fill:#d6f3ff;fill-opacity:.1"/><path d="${weeds}" style="fill:none;stroke:#1f7a86;stroke-width:${fx(m * 0.018)};stroke-linecap:round"/>`
+      ) +
+      bubbles +
+      el('crystal-cave-swim', { left: `${fx(w / 2 - s / 2)}px`, top: `${fx(h * 0.5 - s * 0.21)}px`, width: `${fx(s)}px`, height: `${fx((s * 40) / 96)}px` }, `<svg viewBox="0 0 96 40">${AXOLOTL}</svg>`),
+    'crystal-cave-cut'
+  );
+}
+
+/** Bats asleep under a rocky roof, filling a box of `w` x `h` px. */
+export function sleepingBats(w, h, seed = 4) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const roof = h * 0.24;
+  const n = Math.max(3, Math.round(w / (m * 0.16)));
+  const edge = Array.from({ length: n + 1 }, (_, i) => [(w * 1.04 * i) / n - w * 0.02, roof + m * between(r, -0.03, 0.03)]);
+  const list = [];
+  for (let x = m * 0.06; x < w; x += m * between(r, 0.16, 0.3)) list.push(dripstone(r, x, roof - m * 0.02, m * between(r, 0.03, 0.06), m * between(r, 0.08, 0.26)));
+  let out = '';
+  const many = Math.max(3, Math.round(w / (m * 0.36)));
+  for (let i = 0; i < many; i++) {
+    const s = m * between(r, 0.21, 0.29);
+    const x = (w * (i + 0.5)) / many + m * between(r, -0.05, 0.05);
+    out += sprite('crystal-cave-dangle', x - s / 2, roof - m * 0.03, s, s * 1.8, '-14 0 28 50.400', SLEEPING_BAT, { '--delay': `${fx(-r() * 4)}s` });
+  }
+  return box(
+    w,
+    h,
+    el('crystal-cave-full', { background: 'radial-gradient(circle at 50% 70%, #3d51a8, #1f2b66 60%, #131a42)' }) +
+      screen(dripstones(list, [ROCK[2], ROCK[4], ROCK[1]])) +
+      out +
+      screen(rockEdge(r, edge, [0, -roof * 1.1], 3)),
+    'crystal-cave-cut'
+  );
+}
+
+/** Glow-worms on the roof of a cave, their threads hanging, filling a box of `w` x `h` px. */
+export function glowWormRoof(w, h, seed = 12) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const roof = h * 0.2;
+  const n = Math.max(3, Math.round(w / (m * 0.17)));
+  const edge = Array.from({ length: n + 1 }, (_, i) => [(w * 1.04 * i) / n - w * 0.02, roof + m * between(r, -0.04, 0.04)]);
+  // in three lots, each brightening and dimming in its own time
+  const lots = [0, 1, 2].map(() => glowWorms(r, 0, w * 0.98, roof + m * 0.03, h * 0.6, m * 2.6));
+  return box(
+    w,
+    h,
+    el('crystal-cave-full', { background: 'linear-gradient(#0c1130, #17205a)' }) +
+      screen(rockEdge(r, edge, [0, -roof * 1.2], 3)) +
+      lots
+        .map(
+          ([threads, lights], i) =>
+            el(
+              'be-worms crystal-cave-full',
+              { 'animation-delay': `${-i * 2.3}s` },
+              screen(`<path d="${threads}" style="stroke:#8fe3ff;stroke-opacity:.42;stroke-width:${fx(m * 0.006)};stroke-linecap:round"/><path d="${lights}" style="fill:none;stroke:#7fdcff;stroke-opacity:.3;stroke-width:${fx(m * 0.03)}"/><path d="${lights}" style="fill:#e3fbff"/>`)
+            )
+        )
+        .join(''),
+    'crystal-cave-cut'
+  );
+}
+
+/** Water dripping off a stalactite onto the stone growing under it, filling a box of `w` x `h` px. */
+export function drippingStone(w, h, seed = 6) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const x = w * 0.5;
+  // [how far across, how wide, how long (up from the floor below 0)] each, further back
+  const behind = [];
+  for (let i = 0; i < Math.round((w / m) * 7); i++) {
+    const at = w * r();
+    if (Math.abs(at - x) < m * 0.2) continue;
+    behind.push(i % 2 ? dripstone(r, at, 0, m * between(r, 0.06, 0.1), h * between(r, 0.14, 0.34)) : dripstone(r, at, h, m * between(r, 0.08, 0.13), -h * between(r, 0.1, 0.22)));
+  }
+  const ring = m * 0.36;
+  return box(
+    w,
+    h,
+    screen(
+      dripstones(behind, ['#26316b', '#3a4890', '#1c2555']) + dripstones([dripstone(r, x, 0, m * 0.19, h * 0.44), dripstone(r, x, h, m * 0.27, -h * 0.28)], ['#3a478f', '#6374c4', '#27326e'])
+    ) +
+      el('be-drop crystal-cave-drip', { left: `${fx(x)}px`, top: `${fx(h * 0.44)}px`, width: `${fx(m * 0.03)}px`, height: `${fx(m * 0.045)}px`, '--fall': `${fx(h * 0.26)}px`, '--d': '2.600s' }) +
+      el('be-ripple', { left: `${fx(x - ring / 2)}px`, top: `${fx(h * 0.73 - ring * 0.12)}px`, width: `${fx(ring)}px`, height: `${fx(ring * 0.24)}px`, '--d': '2.600s' }),
+    'crystal-cave-cut'
+  );
+}
+
+/** The deep of the cave: pillars of dripstone and a shaft of daylight, filling a box of `w` x `h` px. */
+export function deepCave(w, h, seed = 9) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const [roof, floor] = [h * 0.12, h * 0.84];
+  let rocks = '';
+  for (const [shade, side, ring, up, q] of [
+    ['#22306a', '#2f4086', '#1c2859', 0.34, 0.05],
+    ['#182250', '#23306b', '#131b42', 0.26, 0.07],
+  ]) {
+    const list = [];
+    for (let x = m * between(r, 0, 0.1); x < w; x += m * between(r, 0.13, 0.26)) {
+      if (Math.abs(x - w * 0.55) < m * 0.18) continue; // (clear of the light)
+      const wide = m * q * between(r, 0.7, 1.3);
+      if (r() < 0.2) {
+        const waist = h * between(r, 0.42, 0.56);
+        list.push(dripstone(r, x, 0, wide * 1.6, waist * 1.25), dripstone(r, x, h, wide * 1.8, (waist - h) * 1.25));
+      } else list.push(dripstone(r, x, roof * 0.5, wide, h * up * between(r, 0.4, 1.1)), dripstone(r, x + m * between(r, -0.06, 0.06), h, wide * 1.2, -h * up * between(r, 0.6, 1.1)));
+    }
+    rocks += dripstones(list, [shade, side, ring]);
+  }
+  const n = Math.max(4, Math.round(w / (m * 0.16)));
+  /** An uneven line of points across it at y. */
+  const edge = (y) => Array.from({ length: n + 1 }, (_, i) => [(w * 1.04 * i) / n - w * 0.02, y + m * between(r, -0.03, 0.03)]);
+  const x = w * 0.55;
+  return box(
+    w,
+    h,
+    el('crystal-cave-full', { background: 'radial-gradient(ellipse 60% 60% at 52% 48%, #3d52ab, #1f2b66 55%, #0f1632)' }) +
+      screen(`${rocks}${rockEdge(r, edge(roof), [0, -roof * 1.2], 2)}${rockEdge(r, edge(floor), [0, (h - floor) * 1.2], 3)}`) +
+      el(
+        'be-day crystal-cave-full',
+        {},
+        screen(
+          `<defs>${lin('crystal-cave-down', [[0, '#dff1ff', 0.6], [0.4, '#b9dcff', 0.28], [1, '#a9d0ff', 0]])}</defs>${[
+            [1, 0.4],
+            [0.6, 0.5],
+          ]
+            .map(([f, o]) => `<path d="M${fx(x - m * 0.07 * f)} 0H${fx(x + m * 0.09 * f)}L${fx(x + m * 0.3 * f)} ${fx(floor)}H${fx(x - m * 0.24 * f)}Z" style="fill:url(#crystal-cave-down);fill-opacity:${o}"/>`)
+            .join('')}`
+        )
+      ),
+    'crystal-cave-cut'
+  );
+}
+@@css
+/* a crystal hanging in the air */
+.crystal-cave-hover {
+  animation: crystal-cave-hover 3.200s ease-in-out infinite alternate;
+}
+@keyframes crystal-cave-hover {
+  from {
+    transform: translateY(-2.500%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(2.500%) rotate(5deg);
+  }
+}
+/* the axolotl, paddling where it is, and bubbles going up past it */
+.crystal-cave-swim {
+  position: absolute;
+  animation: crystal-cave-swim 4.400s ease-in-out infinite alternate;
+}
+@keyframes crystal-cave-swim {
+  0% {
+    transform: translate(7%, 12%) rotate(-3deg);
+  }
+  50% {
+    transform: translate(0, -8%) rotate(2deg);
+  }
+  100% {
+    transform: translate(-7%, 8%) rotate(-2deg);
+  }
+}
+.crystal-cave-bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 14%, rgba(214, 243, 255, 0.24) 30%, rgba(214, 243, 255, 0.42) 100%);
+  animation: crystal-cave-bubble var(--d) linear var(--delay) infinite;
+}
+@keyframes crystal-cave-bubble {
+  to {
+    transform: translateY(var(--up));
+  }
+}
+/* a bat asleep, swinging a little */
+.crystal-cave-dangle {
+  transform-origin: 50% 0;
+  animation: crystal-cave-dangle 3.700s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes crystal-cave-dangle {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+/* (a drop sized for the thing it's in) */
+.crystal-cave-drip {
+  margin-left: 0;
+  transform-origin: 50% 0;
+}
+@@paper radial-gradient(circle, #2a3a80, #0d1330)
+@@items
+{ id: 'amethyst', name: { en: 'Amethyst', es: 'Amatista' }, draw: (s) => crystalCluster(s, 'amethyst') },
+{ id: 'cave', name: { en: 'Deep cave', es: 'Cueva profunda' }, fills: true, wide: true, draw: (w, h) => deepCave(w, h) },
+{ id: 'geode', name: { en: 'Geode', es: 'Geoda' }, draw: (s) => cutGeode(s) },
+{ id: 'axolotl', name: { en: 'Axolotl', es: 'Ajolote' }, fills: true, draw: (w, h) => axolotl(w, h) },
+{ id: 'aqua', name: { en: 'Aquamarine', es: 'Aguamarina' }, draw: (s) => crystalCluster(s, 'aqua', 11) },
+{ id: 'bats', name: { en: 'Sleeping bats', es: 'Murciélagos dormidos' }, fills: true, draw: (w, h) => sleepingBats(w, h) },
+{ id: 'crystal', name: { en: 'Floating crystal', es: 'Cristal flotante' }, draw: (s) => floatingCrystal(s) },
+{ id: 'worms', name: { en: 'Glow-worms', es: 'Gusanos de luz' }, fills: true, draw: (w, h) => glowWormRoof(w, h) },
+{ id: 'citrine', name: { en: 'Citrine', es: 'Citrino' }, draw: (s) => crystalCluster(s, 'citrine', 15) },
+{ id: 'drip', name: { en: 'Dripping stone', es: 'Piedra que gotea' }, fills: true, draw: (w, h) => drippingStone(w, h) },
+{ id: 'rose', name: { en: 'Rose quartz', es: 'Cuarzo rosa' }, draw: (s) => crystalCluster(s, 'rose', 19) },
