@@ -891,7 +891,7 @@ function palmFrond(a, L, w, colour) {
   return `<path d="M0 0Q${fx(mx)} ${fx(my)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${colour};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round"/><path d="${d}" style="fill:${colour}"/>`;
 }
 /** The fronds of a palm whose heart is at (0, 0), each about `R` long. lean: which way the tree leans (-1 or 1). */
-function palmCrown(r, R, lean, colour, back) {
+export function palmCrown(r, R, lean, colour, back) {
   let far = '';
   let near = '';
   const list = [-128, -100, -72, -46, -18, 14, 44, 70, 98, 126];

@@ -99,29 +99,50 @@
   will-change: transform, opacity;
   animation: bw-firelight 3.4s ease-in-out infinite;
 }
-/* ash: up out of the crater and away on the wind, spreading as it thins */
+/* a billow of ash: up out of the crater, then away on the wind, spreading until it's gone */
 .be-ash {
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(122, 102, 146, 0.8),
-    rgba(104, 86, 130, 0.42) 58%,
-    transparent
-  );
   opacity: 0;
   will-change: transform, opacity;
   animation: be-ash var(--d) linear var(--delay, 0s) infinite;
 }
 @keyframes be-ash {
   0% {
-    transform: translate(0, 0) scale(0.4);
+    transform: translate(0, 9%) scale(0.18);
     opacity: 0;
   }
-  8% {
+  4% {
+    opacity: 1;
+  }
+  15% {
+    transform: translate(calc(var(--dx) * 0.04), calc(var(--dy) * 0.115)) scale(0.31);
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.26), calc(var(--dy) * 0.56)) scale(0.5) rotate(var(--r0));
+  }
+  62% {
     opacity: 1;
   }
   100% {
-    transform: translate(var(--dx), var(--dy)) scale(3);
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+/* a puff of steam where the lava meets the sea: up, spreading, and gone */
+.be-steam {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: be-steam var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes be-steam {
+  0% {
+    transform: translate(0, 8%) scale(0.15);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r1));
     opacity: 0;
   }
 }
@@ -149,17 +170,52 @@
     opacity: 0;
   }
 }
-/* the lava moving: two sets of bright dashes, one fading in as the other fades out */
+/* the lava moving: bright patches down the streams, in three sets that light up one after another */
 .be-flow {
+  opacity: 0;
   will-change: opacity;
-  animation: be-flow 2.2s ease-in-out var(--delay, 0s) infinite alternate;
+  animation: be-flow 2.4s ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes be-flow {
-  from {
-    opacity: 0.05;
+  0%,
+  72%,
+  100% {
+    opacity: 0;
   }
-  to {
-    opacity: 0.9;
+  34% {
+    opacity: 0.95;
+  }
+}
+/* the iguana on its rock: its head nods a few times, then it goes back to watching */
+.be-iguana > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.be-nod {
+  transform-origin: 31% 60%;
+  will-change: transform;
+  animation: be-nod 9s ease-in-out infinite;
+}
+@keyframes be-nod {
+  0%,
+  62%,
+  100% {
+    transform: rotate(0deg);
+  }
+  66%,
+  74%,
+  82% {
+    transform: rotate(9deg);
+  }
+  70%,
+  78% {
+    transform: rotate(-3deg);
+  }
+  90% {
+    transform: rotate(0deg);
   }
 }
 /* a lump of lava lobbed out of the crater: up and over, then down the slope */
@@ -190,37 +246,177 @@
     opacity: 0;
   }
 }
-/* the win: the flash of the eruption */
+/* the win: the sky lit up behind the mountain */
 .be-erupt {
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgba(255, 236, 170, 0.85),
-    rgba(255, 140, 60, 0.4) 45%,
+    rgba(255, 226, 150, 0.95),
+    rgba(255, 140, 60, 0.6) 38%,
+    rgba(255, 90, 50, 0.2) 70%,
     transparent
   );
   opacity: 0;
   will-change: transform, opacity;
-  animation: bw-blaze 2.8s ease-out 0.05s both;
+  animation: be-erupt 3.9s ease-out both;
 }
-/* ...the shock going out through the air, as a ring */
-.be-shock {
+@keyframes be-erupt {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  9% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  24% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  38% {
+    transform: scale(1.04);
+    opacity: 0.95;
+  }
+  54% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  68% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+/* ...the fountain of lava, up and down on the middle of its foot */
+.be-gush {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: be-gush 3.8s ease-in-out both;
+}
+@keyframes be-gush {
+  0%,
+  2% {
+    transform: scale(0.5, 0.05);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  12% {
+    transform: scale(1.04, 1);
+  }
+  24% {
+    transform: scale(0.92, 0.76);
+  }
+  38% {
+    transform: scale(1.06, 0.99);
+  }
+  52% {
+    transform: scale(0.94, 0.78);
+  }
+  66% {
+    transform: scale(1.02, 0.95);
+  }
+  80% {
+    transform: scale(0.8, 0.5);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scale(0.5, 0.04);
+    opacity: 0;
+  }
+}
+/* ...the streams running bright, and the light of it all on the sea */
+.be-surge {
+  opacity: 0;
+  will-change: opacity;
+  animation: be-surge 3.9s ease-in-out both;
+}
+.be-sealight {
+  left: 0;
+  right: 0;
+  background: radial-gradient(ellipse 46% 100% at 50% 0, rgba(255, 150, 70, 0.75), transparent);
+  opacity: 0;
+  will-change: opacity;
+  animation: be-surge 3.9s ease-in-out both;
+}
+@keyframes be-surge {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 0.55;
+  }
+  48% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0.6;
+  }
+  78% {
+    opacity: 0.9;
+  }
+}
+/* ...a lump of lava flung out over the sea */
+.be-hurl {
   border-radius: 50%;
-  border: 3px solid rgba(255, 220, 170, 0.8);
+  background: radial-gradient(closest-side, #fff3c4, #ff9a4d 45%, rgba(255, 90, 40, 0.75) 62%, transparent);
   opacity: 0;
   will-change: transform, opacity;
-  animation: be-shock 1.5s ease-out var(--t) both;
+  animation: be-hurl 1.35s linear var(--t) both;
 }
-@keyframes be-shock {
+@keyframes be-hurl {
   0% {
-    transform: scale(0.08);
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(var(--mx), var(--up));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+/* ...and its splash */
+.be-splash {
+  opacity: 0;
+  transform-origin: 50% 80%;
+  will-change: transform, opacity;
+  animation: be-splash 0.95s ease-out var(--t) both;
+}
+@keyframes be-splash {
+  0% {
+    transform: scale(0.2, 0.1);
     opacity: 0;
   }
   12% {
-    opacity: 0.9;
+    opacity: 1;
+  }
+  45% {
+    transform: scale(0.85, 1);
+    opacity: 1;
   }
   100% {
-    transform: scale(1);
+    transform: scale(1.3, 0.5);
     opacity: 0;
   }
 }
@@ -437,9 +633,14 @@
 /* With motion reduced nothing runs: things that only show while moving are
    given a place to rest, so the picture is still complete. */
 :root.reduce-motion #bg .be-ash {
+  transform: translate(calc(var(--dx) * var(--rest) * var(--rest)), calc(var(--dy) * var(--rest)))
+    scale(calc(0.12 + var(--rest) * 0.86)) rotate(var(--r0));
+  opacity: calc(1.5 - var(--rest) * 1.5);
+}
+:root.reduce-motion #bg .be-steam {
   transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
-    scale(calc(0.5 + var(--rest) * 2.4));
-  opacity: calc(0.95 - var(--rest) * 0.85);
+    scale(calc(0.2 + var(--rest) * 0.8));
+  opacity: calc(0.7 - var(--rest) * 0.7);
 }
 :root.reduce-motion #bg .be-shine {
   opacity: 0.35;
