@@ -1282,11 +1282,12 @@ function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
   // the dice, by the middle
   const dx = W / 2 - M * (wide ? 0.02 : 0);
   art += put(DICE, dx, near, (M * 0.05) / 20);
-  // the candle in a bottle, wax run down it
-  const cx = W / 2 - M * 0.16;
+  // the candle in a bottle, wax run down it (clear of the irons that hold the fire)
+  const cx = W / 2 - M * (wide ? 0.19 : 0.155);
   const cy = far;
-  art += stand(CANDLE_BOTTLE, cx, cy, M * 0.13, 60, 0.25);
-  return { art, flame: [cx, cy - M * 0.13 * (79 / 60)] };
+  const tall = M * (wide ? 0.13 : 0.1);
+  art += stand(CANDLE_BOTTLE, cx, cy, tall, 60, 0.25);
+  return { art, flame: [cx, cy - tall * (79 / 60)] };
 }
 
 // Two dice, 20 or so to a side, standing on (0, 0): one shows a six, the other a three.

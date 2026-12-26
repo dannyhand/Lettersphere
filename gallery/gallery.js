@@ -59,6 +59,7 @@ const READY = [
   'reef',
   'clockwork',
   'volcano',
+  'tavern',
 ];
 
 const main = document.getElementById('gallery');
