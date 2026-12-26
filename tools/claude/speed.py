@@ -189,17 +189,16 @@ async def layers(a, copies):
         whole = sum(layer['width'] * layer['height'] for layer in kept) / (w * h)
         print(f'{theme} {name}: {len(kept)} layers, {whole:.1f} screens in all')
         for layer in kept[:10]:
-            print(f'  {layer["width"]:5.0f} x {layer["height"]:5.0f} {await whose(cdp, layer)}')
+            size = [layer['width'], layer['height']]
+            print(f'  {size[0]:5.0f} x {size[1]:5.0f} {await page.evaluate(WHOSE, size)}')
 
 
-async def whose(cdp, layer):
-    """The element a layer belongs to: "div.bn-owl"."""
-    try:
-        node = (await cdp.send('DOM.describeNode', {'backendNodeId': layer['backendNodeId']}))['node']
-    except Exception:  # (one of the browser's own, or gone since)
-        return ''
-    names = dict(zip(node['attributes'][::2], node['attributes'][1::2]))
-    return f'{node["nodeName"].lower()}.{names.get("class", "").replace(" ", ".")}'
+# The elements of the background about as big as a layer: that's whose it is, most likely (the
+# browser seldom says). "" for one that has nothing to do with the background.
+WHOSE = """([w, h]) => {
+  const near = (e) => { const s = getComputedStyle(e); return Math.abs(parseFloat(s.width) - w) < 3 && Math.abs(parseFloat(s.height) - h) < 3; };
+  return [...new Set([...document.querySelectorAll('#bg *')].filter(near).map((e) => `${e.tagName}.${e.getAttribute('class') ?? ''}`.toLowerCase()))].slice(0, 4).join(', ');
+}"""
 
 
 async def making(a, copies):

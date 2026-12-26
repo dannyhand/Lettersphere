@@ -100,11 +100,6 @@
 
 /* the glow-worms' lights, and the daylight down the hole in the roof as clouds
    go over */
-.crystal-cave-worms,
-.crystal-cave-day {
-  inset: 0;
-}
-
 .crystal-cave-worms {
   animation: crystal-cave-worms 3.7s ease-in-out infinite alternate;
 }

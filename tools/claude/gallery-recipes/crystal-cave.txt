@@ -142,7 +142,7 @@ export function glowWormRoof(w, h, seed = 12) {
         .map(
           ([threads, lights], i) =>
             el(
-              'be-worms',
+              'be-worms crystal-cave-full',
               { 'animation-delay': `${-i * 2.3}s` },
               screen(`<path d="${threads}" style="stroke:#8fe3ff;stroke-opacity:.42;stroke-width:${fx(m * 0.006)};stroke-linecap:round"/><path d="${lights}" style="fill:none;stroke:#7fdcff;stroke-opacity:.3;stroke-width:${fx(m * 0.03)}"/><path d="${lights}" style="fill:#e3fbff"/>`)
             )

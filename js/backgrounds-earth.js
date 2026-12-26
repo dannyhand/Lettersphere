@@ -27,6 +27,7 @@ import {
   lumps,
   oval,
   view,
+  band,
   lin,
   rad,
   rocker,
@@ -1393,6 +1394,22 @@ function crystals(r, n, h, gem, lit = false) {
     .join('');
 }
 
+/** The room a cluster takes up about its root, `h` long and turned by `turn` degrees: [left, top, width, height]. */
+function clusterBox({ h, turn }) {
+  const a = (turn * Math.PI) / 180;
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  // (the corners of its box standing upright, each turned)
+  const at = [
+    [-0.8, -1.05],
+    [0.8, -1.05],
+    [0.8, 0.12],
+    [-0.8, 0.12],
+  ].map(([x, y]) => [(x * c - y * s) * h, (x * s + y * c) * h]);
+  const [xs, ys] = [at.map((p) => p[0]), at.map((p) => p[1])];
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
+}
+
 /** A boulder about (x, y), w to each side and h up and down, its top faces lit by something above it. gem: in that crystal's colour (or none). */
 function boulder(r, x, y, w, h, gem) {
   const n = 7;
@@ -1823,23 +1840,32 @@ function crystalCave(r) {
   });
   h += screen(back);
   // the glow-worms' lights, coming and going
-  h += el('be-worms', {}, screen(`<path d="${worms.map((w) => w[1]).join('')}" style="fill:#c9f6ff"/>`));
+  h += band(
+    'be-worms',
+    {},
+    `<path d="${worms.map((w) => w[1]).join('')}" style="fill:#c9f6ff"/>`,
+    roof - M * 0.03,
+    roof + M * 0.06
+  );
   // daylight coming down the hole in the roof
   {
     const [x, w] = hole;
     /** One of the sheets of light the shaft is made of, `f` times as wide as the hole. */
     const sheet = (f, o) =>
       `<path d="M${fx(x - w * 0.42 * f)} 0H${fx(x + w * 0.42 * f)}L${fx(x + w * (0.7 + 1.2 * f))} ${fx(H * 0.86)}H${fx(x - w * (1.5 * f - 0.5))}Z" style="fill:url(#be-shaft);fill-opacity:${o}"/>`;
-    h += el(
+    const [left, across] = [x - w * 1.25, w * 3.35]; // (all the room they take)
+    h += sprite(
       'be-day',
-      {},
-      screen(
-        `<defs>${lin('be-shaft', [
-          [0, '#dff1ff', 0.6],
-          [0.35, '#b9dcff', 0.26],
-          [1, '#a9d0ff', 0],
-        ])}</defs><path d="M${fx(x - w * 0.4)} 0H${fx(x + w * 0.4)}L${fx(x + w * 0.72)} ${fx(roof * 1.5)}H${fx(x - w * 0.72)}Z" style="fill:url(#be-daylight)"/>${sheet(1.15, 0.3)}${sheet(0.85, 0.35)}${sheet(0.5, 0.4)}`
-      )
+      left,
+      0,
+      across,
+      H * 0.86,
+      `${fx(left)} 0 ${fx(across)} ${fx(H * 0.86)}`,
+      `<defs>${lin('be-shaft', [
+        [0, '#dff1ff', 0.6],
+        [0.35, '#b9dcff', 0.26],
+        [1, '#a9d0ff', 0],
+      ])}</defs><path d="M${fx(x - w * 0.4)} 0H${fx(x + w * 0.4)}L${fx(x + w * 0.72)} ${fx(roof * 1.5)}H${fx(x - w * 0.72)}Z" style="fill:url(#be-daylight)"/>${sheet(1.15, 0.3)}${sheet(0.85, 0.35)}${sheet(0.5, 0.4)}`
     );
   }
   // each cluster's glow on the rock behind it, breathing
@@ -1859,14 +1885,14 @@ function crystalCave(r) {
   h += screen(ground);
   // the same clusters with light in them, coming and going over the plain ones
   clusters.forEach((c, i) => {
-    const q = c.h * 1.12;
+    const [x, y, w, tall] = clusterBox(c);
     h += sprite(
       'be-shine',
-      c.x - q,
-      c.y - q,
-      q * 2,
-      q * 2,
-      `${fx(-q)} ${fx(-q)} ${fx(q * 2)} ${fx(q * 2)}`,
+      c.x + x,
+      c.y + y,
+      w,
+      tall,
+      `${fx(x)} ${fx(y)} ${fx(w)} ${fx(tall)}`,
       `<g transform="rotate(${c.turn})">${crystals(gemNumbers(i), c.n, c.h, c.gem, true)}</g>`,
       { '--d': `${fx(between(r, 3.5, 6))}s`, '--delay': `${fx(-r() * 6)}s` }
     );
@@ -1989,7 +2015,7 @@ function crystalCaveWin(r, W, H) {
     });
     // and at the end they all blaze at once, and throw off sparks
     const last = 0.1 + round.length * HOP;
-    const blaze = Math.min(gh * 2.1, M * 0.6);
+    const blaze = Math.min(gh * 1.9, M * 0.52);
     h += el('be-flare', {
       left: `${fx(x - blaze / 2)}px`,
       top: `${fx(y - blaze / 2)}px`,
@@ -2001,7 +2027,7 @@ function crystalCaveWin(r, W, H) {
     const bits = [];
     for (let k = 0; k < 9; k++) {
       const a = r() * Math.PI * 2;
-      const d = gh * between(r, 0.4, 1.25);
+      const d = Math.min(gh, M * 0.36) * between(r, 0.35, 1.05);
       bits.push([Math.cos(a) * d, Math.sin(a) * d, M * between(r, 0.012, 0.026), dot('#fff', rgb)]);
     }
     h += cluster('be-shower', x, y, bits, {

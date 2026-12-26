@@ -499,10 +499,6 @@
 }
 /* the glow-worms' lights, and the daylight down the hole in the roof as clouds
    go over */
-.be-worms,
-.be-day {
-  inset: 0;
-}
 .be-worms {
   animation: be-worms 3.7s ease-in-out infinite alternate;
 }
