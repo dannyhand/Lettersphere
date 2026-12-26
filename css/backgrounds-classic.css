@@ -590,29 +590,33 @@
 .bc-clip {
   overflow: hidden;
 }
-/* light through a blind, sliding by */
+/* a car's light sliding along the slats of a blind, now and then */
 .bc-blinds {
-  opacity: 0.75;
-  will-change: transform, opacity;
-  animation: bc-blinds 15s ease-in-out infinite;
+  opacity: 0;
+  will-change: transform;
+  animation: bc-blinds 13s ease-in-out infinite;
 }
 @keyframes bc-blinds {
   0%,
+  62% {
+    transform: none;
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.8;
+  }
+  92% {
+    opacity: 0.8;
+  }
+  96%,
   100% {
-    transform: translateX(calc(var(--dx) * -0.4));
-    opacity: 0.25;
-  }
-  45% {
-    transform: translateX(calc(var(--dx) * 0.2));
-    opacity: 1;
-  }
-  70% {
     transform: translateX(var(--dx));
-    opacity: 0.3;
+    opacity: 0;
   }
 }
+/* a neon sign, flickering now and then */
 .bc-neon {
-  animation: bc-neon 11s linear infinite;
+  animation: bc-neon 11s linear var(--delay) infinite;
 }
 @keyframes bc-neon {
   0%,
@@ -626,22 +630,60 @@
     opacity: 0.35;
   }
 }
-/* the win: a car's headlights going by */
-.bc-headlight {
-  background:
-    radial-gradient(
-      ellipse 34% 50% at 66% 58%,
-      rgba(255, 250, 226, 0.95),
-      rgba(255, 240, 190, 0.3) 26%,
-      transparent
-    ),
-    linear-gradient(90deg, transparent 8%, rgba(220, 246, 255, 0.24) 64%, transparent 96%);
-  -webkit-mask-image: linear-gradient(transparent, #000 40%, #000 75%, transparent);
-  mask-image: linear-gradient(transparent, #000 40%, #000 75%, transparent);
-  will-change: transform;
-  animation: bc-headlight var(--d) cubic-bezier(0.4, 0.2, 0.6, 0.8) var(--t) both;
+/* steam from a grating in the street: up, wider, and gone */
+.bc-steam {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(205, 228, 233, 0.13),
+    rgba(195, 219, 225, 0.07) 45%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bc-steam 7.8s linear var(--delay) infinite;
 }
-@keyframes bc-headlight {
+@keyframes bc-steam {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.7);
+    opacity: 0;
+  }
+}
+/* a ring where a drop lands in the wet */
+.bc-plip {
+  border: 1px solid #c9f3fb;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bc-plip 2.5s linear var(--delay) infinite;
+}
+@keyframes bc-plip {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+  6% {
+    opacity: var(--o);
+  }
+  40%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+/* the win: a car going by */
+.bc-drive {
+  will-change: transform;
+  animation: bc-drive var(--d) cubic-bezier(0.35, 0.2, 0.6, 0.8) var(--t) both;
+}
+@keyframes bc-drive {
   to {
     transform: translateX(var(--dx));
   }

@@ -67,6 +67,7 @@ const READY = [
   'plum',
   'forest',
   'ember',
+  'noir',
 ];
 
 const main = document.getElementById('gallery');

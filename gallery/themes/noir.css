@@ -1,0 +1,366 @@
+/*! Noir, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for noir.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.noir {
+  position: relative;
+}
+.noir-scene,
+.noir-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.noir-scene {
+  background: #000000;
+}
+.noir > * {
+  position: absolute;
+}
+.noir * {
+  box-sizing: border-box; /* (sizes include the border) */
+}
+.noir svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.noir-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.noir-pulse {
+  opacity: 0;
+  animation: noir-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes noir-pulse {
+  50% {
+    opacity: var(--o);
+  }
+}
+
+/* a sheet of rain falling by exactly one tile (rainSheet in noir.js) */
+.noir-rain {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+  animation: noir-rain var(--d) linear infinite;
+}
+@keyframes noir-rain {
+  to {
+    transform: translateY(var(--fall));
+  }
+}
+
+.noir-rain > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.noir-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: noir-lit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes noir-lit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* pictures that are the inside of a piece that moves */
+.noir-sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.noir-sway {
+  will-change: transform;
+  animation: noir-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes noir-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* its light on the water: one set of dashes comes up as the other goes down */
+.noir-shimmer {
+  opacity: 0.5;
+  will-change: opacity;
+  animation: noir-shimmer 1.7s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes noir-shimmer {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+/* lamps in windows: on for most of the time */
+.noir-lamps {
+  animation-name: noir-lamps;
+}
+@keyframes noir-lamps {
+  0%,
+  62%,
+  100% {
+    opacity: 1;
+  }
+  66%,
+  92% {
+    opacity: 0;
+  }
+}
+
+.noir-cone,
+.noir-clip {
+  overflow: hidden;
+}
+
+/* a car's light sliding along the slats of a blind, now and then */
+.noir-blinds {
+  opacity: 0;
+  will-change: transform;
+  animation: noir-blinds 13s ease-in-out infinite;
+}
+@keyframes noir-blinds {
+  0%,
+  62% {
+    transform: none;
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.8;
+  }
+  92% {
+    opacity: 0.8;
+  }
+  96%,
+  100% {
+    transform: translateX(var(--dx));
+    opacity: 0;
+  }
+}
+
+/* a neon sign, flickering now and then */
+.noir-neon {
+  animation: noir-neon 11s linear var(--delay) infinite;
+}
+@keyframes noir-neon {
+  0%,
+  71%,
+  76%,
+  100% {
+    opacity: 1;
+  }
+  72%,
+  74% {
+    opacity: 0.35;
+  }
+}
+
+/* steam from a grating in the street: up, wider, and gone */
+.noir-steam {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(205, 228, 233, 0.13),
+    rgba(195, 219, 225, 0.07) 45%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: noir-steam 7.8s linear var(--delay) infinite;
+}
+@keyframes noir-steam {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* a ring where a drop lands in the wet */
+.noir-plip {
+  border: 1px solid #c9f3fb;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: noir-plip 2.5s linear var(--delay) infinite;
+}
+@keyframes noir-plip {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+  6% {
+    opacity: var(--o);
+  }
+  40%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.noir-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: noir-win 4s ease-in-out both;
+}
+@keyframes noir-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.noir-win > * {
+  position: absolute;
+}
+
+/* a light that swells and dies away */
+.noir-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 214, 0.9),
+    rgba(255, 210, 122, 0.45) 40%,
+    transparent
+  );
+  animation: noir-vflare 3.8s ease-in-out both;
+}
+@keyframes noir-vflare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+.noir-coolflare {
+  background: radial-gradient(
+    closest-side,
+    rgba(226, 251, 255, 0.7),
+    rgba(77, 208, 225, 0.26) 40%,
+    transparent
+  );
+}
+
+/* the win: a car going by */
+.noir-drive {
+  will-change: transform;
+  animation: noir-drive var(--d) cubic-bezier(0.35, 0.2, 0.6, 0.8) var(--t) both;
+}
+@keyframes noir-drive {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a car driving: it rocks a little on its springs */
+.noir-jolt {
+  will-change: transform;
+  animation: noir-jolt 0.9s ease-in-out infinite;
+}
+@keyframes noir-jolt {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-1.2%) rotate(-0.25deg);
+  }
+  65% {
+    transform: translateY(0.6%) rotate(0.2deg);
+  }
+}
+/* light along the blind more often than behind the crossword */
+.noir-often {
+  animation-duration: 5s;
+}
+/* thicker steam, close to */
+.noir-thick {
+  background: radial-gradient(
+    closest-side,
+    rgba(205, 228, 233, 0.3),
+    rgba(195, 219, 225, 0.15) 45%,
+    transparent
+  );
+}
+/* half the city's lights, going off for a while */
+.noir-night {
+  animation: noir-night 9s ease-in-out infinite;
+}
+@keyframes noir-night {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+  55%,
+  88% {
+    opacity: 0.1;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .noir * {
+    animation: none !important;
+  }
+  .noir .noir-pulse {
+    opacity: calc(var(--o) * var(--rs, 0.5));
+  }
+}
+.reduce-motion .noir * {
+  animation: none !important;
+}
+.reduce-motion .noir .noir-pulse {
+  opacity: calc(var(--o) * var(--rs, 0.5));
+}

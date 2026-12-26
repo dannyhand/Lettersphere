@@ -2954,22 +2954,75 @@ function plumWin(r, W, H) {
 // A coffee cup with steam, as the line of a neon sign, about (0, 0) and 50 across.
 const CUP =
   'M-18 -6H14V8Q14 20 2 20H-6Q-18 20 -18 8ZM14 -2Q26 -3 24 6T13 12M-24 27H20M-10 -14Q-14 -20 -9 -25T-8 -35M3 -14Q-1 -20 4 -25T5 -35';
-// Someone in a long coat and a hat, under an umbrella, 200 tall on (0, 0), the
+// Someone in a long coat and a hat, under an umbrella, 222 tall on (0, 0), the
 // light coming from their right.
 const WAITING =
-  `<path d="M-54 -146Q-50 -196 0 -200Q50 -196 54 -146Q44 -156 36 -146Q27 -156 18 -146Q9 -156 0 -146Q-9 -156 -18 -146Q-27 -156 -36 -146Q-44 -156 -54 -146Z" style="fill:#0b0d0e;stroke:#8fb5bc;stroke-opacity:.5;stroke-width:1.4"/><path d="M0 -200Q50 -196 54 -146" style="fill:none;stroke:url(#bc-edge);stroke-width:3.4"/><path d="M4 -205V-64" style="stroke:#7c9499;stroke-width:2.2"/>` +
-  `<path d="M-13 -122Q-13 -140 0 -140T13 -122L22 -100Q28 -60 30 -22L20 -18L17 0H4L1 -18L-3 0H-16L-19 -18L-29 -22Q-26 -62 -22 -100Z" style="fill:#0b0d0e;stroke:#8fb5bc;stroke-opacity:.35;stroke-width:1.2"/><path d="M-22 -128H22L19 -133H12Q13 -148 0 -148T-12 -133H-19Z" style="fill:#0b0d0e;stroke:#8fb5bc;stroke-opacity:.6;stroke-width:1.2"/>` +
-  `<path d="M13 -122L22 -100Q28 -60 30 -22L20 -18L17 0M22 -128L19 -133H12Q13 -148 2 -148" style="fill:none;stroke:#bff3fb;stroke-width:2.6;stroke-linejoin:round"/><path d="M-26 -66H27" style="stroke:#3e4d51;stroke-width:2.4"/><path d="M20 -98L6 -76L4 -84" style="fill:none;stroke:#7fd6e2;stroke-width:2"/>`;
+  '<g style="stroke-linejoin:round;stroke-linecap:round"><path d="M-17 0C-17-4-13-7-7-7H-3V0ZM2 0V-7H9C14-7 20-4 21 0Z" style="fill:#0b0d0e"/><path d="M-14-5L-15-42H16L13-5H4L1-36L-4-5Z" style="fill:#090b0c"/><path d="M-17-88C-20-70-27-52-29-37Q-14-31 0-34Q14-31 28-38C26-53 20-70 17-88Z" style="fill:#0f1314"/>' +
+  '<path d="M-21-127C-17-135-9-138 0-138C9-138 17-135 21-127C24-114 20-99 17-88H-17C-21-99-25-114-21-127Z" style="fill:#101415"/><path d="M2-88C3-70 4-52 3-34" style="fill:none;stroke:#2c383b;stroke-width:1.400"/><path d="M-17.500-92H17.500L17-85H-17Z" style="fill:#1d2527"/>' +
+  '<path d="M-3-93.500h7v10h-7z" style="fill:none;stroke:#6f8a90;stroke-width:1.300"/><path d="M-18-124C-25-112-28-104-27-95L-19-80" style="fill:none;stroke:#14191a;stroke-width:10.500"/><path d="M-22-122C-29-111-32-103-31-95" style="fill:none;stroke:#46575b;stroke-width:1"/><path d="M-8-138L-7-152H8L9-138Z" style="fill:#0b0d0e"/>' +
+  '<path d="M-6-150C-7-160 0-164 6-161C10-159 10.500-155 13-151.500L10.500-150C11-146 9-143 5-143C-1-143-5-145-6-150Z" style="fill:#3a4d52"/><path d="M-15-132L-11-151L-1-140L10-150L15-131L4-134Z" style="fill:#161c1d"/>' +
+  '<path d="M-20-160C-10-166 12-167 23-159C24-156 20-155 16-155.500C4-158-8-158-17-155C-22-155-22-158-20-160Z" style="fill:#121718"/><path d="M-11-160C-13-173-7-179-1-175C5-180 13-175 12-160C4-163-4-163-11-160Z" style="fill:#121718"/>' +
+  '<path d="M-11.500-162C-4-165 5-165 12-162V-158.500C4-161.500-4-161.500-11-158.500Z" style="fill:#33424580"/><path d="M14-222V-104C14-97 23-97 23-104" style="fill:none;stroke:#5f7378;stroke-width:2.400"/>' +
+  '<path d="M-48-172Q-43-218 14-221Q71-218 76-172Q66-181 55-172Q45-182 34.500-172Q24-182 14-172Q4-182-6.500-172Q-17-182-27-172Q-38-181-48-172Z" style="fill:#0b0e0f"/><path d="M14-221Q-20-206-27-172M14-221Q0-200-6.500-172M14-221Q28-200 34.500-172M14-221Q48-206 55-172" style="fill:none;stroke:#2b373a;stroke-width:1.300"/>' +
+  '<path d="M-48-172Q-43-218 14-221" style="fill:none;stroke:#3d4c50;stroke-width:1.400"/><path d="M14-221Q71-218 76-172" style="fill:none;stroke:url(#bc-edge);stroke-width:3.200"/><path d="M76-172Q66-181 55-172Q45-182 34.500-172" style="fill:none;stroke:#8fe3ef;stroke-opacity:.6;stroke-width:1.500"/>' +
+  '<path d="M18-124C27-116 31-108 28-101L15-106" style="fill:none;stroke:#171d1f;stroke-width:10.500"/><circle cx="14.500" cy="-107" r="5" style="fill:#2a3538"/>' +
+  '<path d="M22.500-126C31-117 36-108 32-98L24-97.500M17-86C20-70 26-53 28-38Q21-34.500 14-34M15.500-32L13-7M17-5.500Q20-3.500 21 0" style="fill:none;stroke:#bff3fb;stroke-width:2.100"/>' +
+  '<path d="M12-160C13-173 8-178 3-177M17-160C24-160 25-155 18-155.500M10-150L15-131" style="fill:none;stroke:#bff3fb;stroke-width:1.700"/></g>';
+// A car of the forties from the side, going right, 220 x 72 from (0, 0), its lamps lit.
+const OLD_CAR =
+  '<g style="stroke-linejoin:round;stroke-linecap:round"><path d="M4 57C3 47 7 41 18 38C32 34 46 31 60 29C70 13 86 6 110 6C131 6 144 13 155 28C177 29 198 32 207 39C213 44 214 51 213 57Z" style="fill:#0c1011"/><path d="M67 29C75 17 87 12 104 11.500V29ZM109 11.500C126 12 138 18 147 29H109Z" style="fill:#25363a"/>' +
+  '<path d="M118 29C118 22 121 19 125 19C129 19 131 22 131 25L134 29ZM118 18.500Q125 15 133 18.500L131 20.500H119Z" style="fill:#070909"/><path d="M60 29H155M106.500 11V52M66 52C62 44 62 36 66 30M150 52C153 44 153 36 151 29" style="fill:none;stroke:#33434780;stroke-width:1"/>' +
+  '<path d="M98 37h7M114 37h7" style="stroke:#9fc5cc;stroke-width:1.500"/><path d="M146 59C147 42 157 34 173 34C190 34 200 44 201 59Z" style="fill:#121819"/><path d="M18 59C19 43 28 36 42 36C57 36 67 44 69 59Z" style="fill:#121819"/><path d="M66 54.500H149V59H66Z" style="fill:#1c2527"/>' +
+  '<path d="M66 54.500H149" style="stroke:#6f8a90;stroke-width:1"/><path d="M156 31C176 31.500 196 34 205 40" style="fill:none;stroke:#7d989e;stroke-width:1.200"/><path d="M60 29C70 13 86 6 110 6C131 6 144 13 155 28" style="fill:none;stroke:#a9ecf6;stroke-width:1.500"/>' +
+  '<path d="M4 53C3 46 8 41 18 38C32 34 46 31 60 29" style="fill:none;stroke:#7d989e;stroke-width:1.200"/><path d="M146 59C147 42 157 34 173 34C190 34 200 44 201 59M18 59C19 43 28 36 42 36C57 36 67 44 69 59" style="fill:none;stroke:#8fb5bc;stroke-width:1.300"/>' +
+  '<path d="M205 50C211 50 218 50 218 53S212 57 206 57M2 51H-3V56H4" style="fill:none;stroke:#b9ced2;stroke-width:2"/><path d="M206 41V49M209 42.500V49" style="stroke:#8fb5bc;stroke-width:1"/><circle cx="43.500" cy="59" r="13" style="fill:#050606;stroke:#46575b;stroke-width:1"/>' +
+  '<circle cx="43.500" cy="59" r="8" style="fill:none;stroke:#a9bcc0;stroke-width:2.200"/><circle cx="43.500" cy="59" r="3" style="fill:#6f8a90"/><circle cx="174" cy="59" r="13" style="fill:#050606;stroke:#46575b;stroke-width:1"/><circle cx="174" cy="59" r="8" style="fill:none;stroke:#a9bcc0;stroke-width:2.200"/>' +
+  '<circle cx="174" cy="59" r="3" style="fill:#6f8a90"/><circle cx="196" cy="41" r="5" style="fill:#fffbe6;stroke:#b9ced2;stroke-width:1.200"/><path d="M5 45h5v5h-6z" style="fill:#e2574c"/></g>';
+// A water tank on a roof, 24 x 43, standing on (0, 0).
+const WATER_TANK =
+  '<path d="M-9 0L-7-16M9 0L7-16M0 0V-16M-8-7H8" style="stroke:#5f7378;stroke-opacity:.7;stroke-width:1"/><path d="M-10-16H10V-34H-10ZM-12-34L0-43L12-34Z" style="fill:#07090a;stroke:#5f7378;stroke-opacity:.7;stroke-width:1"/><path d="M-10-28H10M-10-22H10" style="stroke:#5f7378;stroke-opacity:.4;stroke-width:1"/>';
+// The word HOTEL, 74 x 14, as the line of a neon sign.
+const HOTEL =
+  'M0 0V14M9 0V14M0 7H9M20.500 0A4.500 4.500 0 0 1 25 4.500V9.500A4.500 4.500 0 0 1 16 9.500V4.500A4.500 4.500 0 0 1 20.500 0ZM32 0H42M37 0V14M58 0H49V14H58M49 7H56M65 0V14H74';
+/** A neon sign that follows the line `d`: the glass tube, white-hot, and its glow in `colour`. w: the tube's width. */
+const neon = (d, colour, w) =>
+  [
+    [colour, 0.16, w * 4.7],
+    [colour, 0.4, w * 2.6],
+    [mix(colour, '#ffffff', 0.8), 1, w],
+  ]
+    .map(
+      ([c, o, k]) =>
+        `<path d="${d}" style="fill:none;stroke:${c};stroke-opacity:${o};stroke-width:${fx(k)};stroke-linecap:round;stroke-linejoin:round"/>`
+    )
+    .join('');
+/** A half-raised blind across a window w wide, hanging h down, its slats `gap` apart: [the blind, only the light on its slats]. */
+function slattedBlind(w, h, gap) {
+  let slats = '';
+  let light = '';
+  for (let y = gap * 0.2; y < h - gap * 0.6; y += gap) {
+    slats += `M-5 ${fx(y)}H${fx(w + 5)}V${fx(y + gap * 0.52)}H-5Z`;
+    light += `M-5 ${fx(y + gap * 0.42)}H${fx(w + 5)}v${fx(gap * 0.1)}H-5Z`;
+  }
+  const rail = h - gap * 0.35;
+  const cords = [0.17, 0.5, 0.83].map((k) => `M${fx(w * k)} 0V${fx(h)}`).join('');
+  return [
+    `<path d="${slats}" style="fill:#0a0d0e"/><path d="${light}" style="fill:#4a5b5f;fill-opacity:.55"/><path d="${cords}" style="stroke:#1d2628;stroke-width:${fx(gap * 0.07)}"/>` +
+      `<path d="M-5 ${fx(rail)}H${fx(w + 5)}V${fx(h)}H-5Z" style="fill:#161c1e"/><path d="M-5 ${fx(h - gap * 0.05)}H${fx(w + 5)}" style="stroke:#6f8a90;stroke-opacity:.7;stroke-width:${fx(gap * 0.06)}"/>`,
+    light + `M-5 ${fx(rail)}H${fx(w + 5)}V${fx(h)}H-5Z`,
+  ];
+}
 
 /**
- * Noir: a black-and-white film: a street lamp in the rain, someone waiting
- * under an umbrella, a few windows lit and a café's neon sign. Nearly all of it
- * is pure black, which saves battery on OLED screens.
+ * Noir: a black-and-white film, from the window of an office late at night: a
+ * street lamp in the rain, someone waiting under an umbrella, a few windows
+ * lit, steam from a grating, and neon signs. Nearly all of it is pure black,
+ * which saves battery on OLED screens.
  */
 function noir(r) {
   const { W, H, M, wide } = view();
   const gy = H * (wide ? 0.86 : 0.905); // where the pavement begins
-  const [lx, ly] = wide ? [W * 0.93, H * 0.3] : [W * 0.77, H * 0.505]; // the lamp
+  const [lx, ly] = wide ? [W * 0.605, H * 0.315] : [W * 0.77, H * 0.505]; // the lamp
   let h = defs(
     lin('bc-cone', [
       [0, '#d9f6ff', 0.42],
@@ -2979,10 +3032,10 @@ function noir(r) {
       lin(
         'bc-blind',
         [
-          [0, '#ffffff', 0],
-          [0.3, '#ffffff', 0.13],
-          [0.75, '#ffffff', 0.08],
-          [1, '#ffffff', 0],
+          [0, '#c9f3fb', 0],
+          [0.45, '#c9f3fb', 0.75],
+          [0.6, '#c9f3fb', 0.75],
+          [1, '#c9f3fb', 0],
         ],
         [0, 0, 1, 0]
       ) +
@@ -2994,30 +3047,17 @@ function noir(r) {
         'bc-edge',
         [
           [0, '#8fe3ef', 0],
-          [1, '#8fe3ef', 0.9],
+          [1, '#8fe3ef', 0.95],
         ],
         [0, 0, 1, 0]
       )
-  );
-  // light through a blind, thrown across the wall: it slides over and fades as cars go by
-  let slats = '';
-  for (let i = 0; i < 11; i++)
-    slats += `<path d="M0 ${i * 26 + 125}L420 ${fx(i * 26 + 4.6)}v12L0 ${i * 26 + 137}Z"/>`;
-  const bw = M * (wide ? 0.9 : 1.15);
-  h += sprite(
-    'bc-blinds',
-    W * (wide ? 0.02 : -0.12),
-    H * 0.03 - bw * 0.28,
-    bw,
-    bw,
-    '0 0 420 420',
-    `<g style="fill:url(#bc-blind)">${slats}</g>`,
-    { '--dx': `${fx(M * 0.3)}px` }
   );
   // the city: the edges of buildings, and the few windows still lit
   let edges = '';
   let unlit = '';
   let masts = '';
+  let tanks = '';
+  let sign = null; // the roof the hotel's sign stands on, over the letters: [x, y]
   const lit = ['', '', ''];
   const all = []; // every window, for the win: [x, y]
   const g = M * 0.028; // a window's size, about
@@ -3026,7 +3066,10 @@ function noir(r) {
     const top = gy - M * between(r, 0.42, wide ? 0.62 : 0.78);
     const step = r() < 0.4 ? w * 0.22 : 0; // some are stepped at the top
     edges += `M${fx(x)} ${fx(gy)}V${fx(top + step)}${step ? `H${fx(x + step)}V${fx(top)}H${fx(x + w - step)}V${fx(top + step)}` : ''}H${fx(x + w)}V${fx(gy)}`;
-    if (r() < 0.45) masts += `M${fx(x + w * 0.5)} ${fx(top)}v${fx(-M * 0.06)}`;
+    const roof = r();
+    if (wide && !sign && x + w / 2 > W * 0.79) sign = [x + w / 2, top];
+    else if (roof < 0.5) masts += `M${fx(x + w * 0.5)} ${fx(top)}v${fx(-M * 0.06)}`;
+    else if (roof < 0.85) tanks += put(WATER_TANK, x + w * 0.5, top, M * 0.0021);
     for (let wx = x + g * 0.9; wx < x + w - g; wx += g * 1.3) {
       for (let wy = top + step + g; wy < gy - g * 2; wy += g * 1.7) {
         const k = r();
@@ -3042,7 +3085,7 @@ function noir(r) {
   }
   const roofs = gy - M * 0.95;
   h += strip(
-    `<path d="${masts}" style="stroke:#5f7378;stroke-opacity:.55"/><path d="${edges}" style="fill:#050607;stroke:#5f7378;stroke-opacity:.55;stroke-width:1"/><path d="${unlit}" style="fill:#12181a"/>${lit[0]}`,
+    `${tanks}<path d="${masts}" style="stroke:#5f7378;stroke-opacity:.55"/><path d="${edges}" style="fill:#050607;stroke:#5f7378;stroke-opacity:.55;stroke-width:1"/><path d="${unlit}" style="fill:#12181a"/>${lit[0]}`,
     roofs,
     gy + 2
   );
@@ -3056,7 +3099,21 @@ function noir(r) {
       roofs,
       gy + 2
     );
-  // (a win's lit windows and headlights go in here, behind the street and the man waiting)
+  // the hotel's sign, on its roof (there's only room for it on a wide screen)
+  if (wide && sign) {
+    const [sw, sh] = [M * 0.24, M * 0.1];
+    const x = Math.min(sign[0] - sw / 2, W - sw - M * 0.05);
+    const y = Math.max(sign[1] - sh * 1.1, H * 0.19);
+    h += strip(
+      `<path d="${[0.1, 0.37, 0.63, 0.9].map((k) => `M${fx(x + sw * k)} ${fx(y + sh * 0.3)}V${fx(sign[1])}`).join('')}M${fx(x + sw * 0.1)} ${fx(sign[1])}L${fx(x + sw * 0.37)} ${fx(y + sh * 0.6)}M${fx(x + sw * 0.9)} ${fx(sign[1])}L${fx(x + sw * 0.63)} ${fx(y + sh * 0.6)}" style="stroke:#3b4a4e;stroke-width:1.500"/>`,
+      y,
+      sign[1] + 2
+    );
+    h += sprite('bc-neon', x, y, sw, sh * 0.72, '-8 -7 90 28', neon(HOTEL, '#ffb02e', 1.7), {
+      '--delay': '-6s',
+    });
+  }
+  // (a win's lit windows and cars go in here, behind the street and the man waiting)
   h += '<div class="bg-full bc-city"></div>';
   // the lamp's light, and the rain, which only shows where the light is
   const lb = gy + (H - gy) * 0.45;
@@ -3086,8 +3143,9 @@ function noir(r) {
     )
   );
   h += `<div class="bg-full bc-clip">${rainSheet(r, W, H, M * 0.055, 2600, 'stroke:#9fb6bb;stroke-opacity:.2;stroke-width:1', 0.8)}</div>`;
-  // the wet street, with the lamp and the windows in it: two sets of glints taking turns
+  // the wet street: the lamp's long streak in it, and two sets of glints taking turns
   let street = `<path d="M0 ${fx(gy)}H${fx(W)}" style="stroke:#6f8a90;stroke-opacity:.6;stroke-width:1.2"/><path d="M0 ${fx(gy + M * 0.022)}H${fx(W)}" style="stroke:#6f8a90;stroke-opacity:.25;stroke-width:1"/>`;
+  street += `<ellipse cx="${fx(lx)}" cy="${fx(lb + M * 0.03)}" rx="${fx(M * 0.045)}" ry="${fx(M * 0.1)}" style="fill:url(#bc-pool)"/>`;
   const glints = ['', ''];
   for (let i = 0; i < 40; i++) {
     const y = gy + (H - gy) * between(r, 0.3, 1);
@@ -3099,35 +3157,84 @@ function noir(r) {
   }
   // the lamp's post, beside its light, with the arm reaching over
   const pw = M * 0.012;
-  const post = lx + M * (wide ? -0.13 : 0.13) * (lx + M * 0.16 > W ? -1 : 1);
-  const arm = post > lx ? -1 : 1;
+  const post = lx + M * 0.13;
+  const arm = -1;
   street += `<path d="M${fx(post)} ${fx(gy + M * 0.02)}L${fx(post)} ${fx(ly - M * 0.02)}Q${fx(post)} ${fx(ly - M * 0.09)} ${fx(post + arm * M * 0.06)} ${fx(ly - M * 0.085)}Q${fx(lx)} ${fx(ly - M * 0.08)} ${fx(lx)} ${fx(ly - M * 0.03)}" style="fill:none;stroke:#3b4a4e;stroke-width:${fx(pw * 1.3)};stroke-linecap:round"/><path d="M${fx(post + arm * pw * 0.65)} ${fx(gy + M * 0.02)}V${fx(ly)}" style="stroke:#a9ecf6;stroke-opacity:.55;stroke-width:1.1"/><path d="M${fx(post - pw * 2.5)} ${fx(gy + M * 0.03)}h${fx(pw * 5)}l${fx(-pw)} ${fx(-M * 0.05)}h${fx(-pw * 3)}Z" style="fill:#20292b;stroke:#5f7378;stroke-opacity:.5"/>`;
   street += `<path d="M${fx(lx - M * 0.035)} ${fx(ly)}Q${fx(lx - M * 0.03)} ${fx(ly - M * 0.036)} ${fx(lx)} ${fx(ly - M * 0.036)}T${fx(lx + M * 0.035)} ${fx(ly)}Z" style="fill:#46575b"/><ellipse cx="${fx(lx)}" cy="${fx(ly + 1)}" rx="${fx(M * 0.028)}" ry="${fx(M * 0.011)}" style="fill:#f4feff"/>`;
-  // someone waiting, and their shadow, long and away from the lamp
+  // a grating in the pavement, with steam coming out of it
+  const [sx, sy] = [W * (wide ? 0.2 : 0.15), gy + (H - gy) * 0.36];
+  let bars = '';
+  for (let i = 0; i < 9; i++)
+    bars += `M${fx(sx + M * (i * 0.012 - 0.048))} ${fx(sy - M * 0.008)}l${fx(M * (i - 4) * 0.001)} ${fx(M * 0.018)}`;
+  street += `<path d="M${fx(sx - M * 0.056)} ${fx(sy - M * 0.01)}H${fx(sx + M * 0.056)}L${fx(sx + M * 0.064)} ${fx(sy + M * 0.012)}H${fx(sx - M * 0.064)}Z" style="fill:#0c1011;stroke:#5f7378;stroke-opacity:.6;stroke-width:1"/><path d="${bars}" style="stroke:#5f7378;stroke-opacity:.6;stroke-width:1.300"/>`;
+  // someone waiting, their picture upside down in the wet, and their shadow, long and away from the lamp
   const fs = (M * (wide ? 0.3 : 0.34)) / 200;
-  const fxp = W * (wide ? 0.565 : 0.4);
-  const fy = gy + (H - gy) * 0.3;
-  street += `<path d="M${fx(fxp - 14 * fs)} ${fx(fy)}L${fx(fxp - M * 0.36)} ${fx(H)}H${fx(fxp - M * 0.2)}L${fx(fxp + 16 * fs)} ${fx(fy)}Z" style="fill:#000;fill-opacity:.8"/>${put(WAITING, fxp, fy, fs)}`;
-  h += strip(street, Math.min(ly - M * 0.12, fy - 215 * fs));
+  const mx = W * (wide ? 0.487 : 0.4);
+  const my = gy + (H - gy) * 0.3;
+  street +=
+    `<path d="M${fx(mx - 14 * fs)} ${fx(my)}L${fx(mx - M * 0.36)} ${fx(H)}H${fx(mx - M * 0.2)}L${fx(mx + 16 * fs)} ${fx(my)}Z" style="fill:#000;fill-opacity:.8"/>` +
+    `<g style="opacity:.3">${put(WAITING, mx, my + 2, fs, -fs * 0.5)}</g>${put(WAITING, mx, my, fs)}`;
+  h += strip(street, Math.min(ly - M * 0.12, my - 235 * fs));
   for (let k = 0; k < 2; k++) h += band('bv-shimmer', { '--delay': `${-k * 1.7}s` }, glints[k], gy);
+  for (let i = 0; i < 3; i++) {
+    const s = M * 0.15;
+    h += el('bc-steam', {
+      left: `${fx(sx - s / 2)}px`,
+      top: `${fx(sy - s * 0.75)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(M * between(r, 0.04, 0.13))}px`,
+      '--up': `${fx(-M * between(r, 0.26, 0.36))}px`,
+      '--delay': `${fx(-i * 2.6)}s`,
+      '--rs': fx(0.3 + i * 0.3),
+    });
+  }
+  // rings where drops land in the wet
+  for (let i = 0; i < 8; i++) {
+    const s = M * between(r, 0.045, 0.08);
+    const near = i < 4;
+    h += el('bc-plip', {
+      left: `${fx((near ? lx + between(r, -0.9, 0.9) * spread : W * r()) - s / 2)}px`,
+      top: `${fx(gy + (H - gy) * between(r, 0.35, 0.95) - s * 0.15)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s * 0.3)}px`,
+      '--o': near ? 0.9 : 0.45,
+      '--delay': `${fx(-i * 0.31)}s`,
+    });
+  }
   // the café's neon sign, which flickers now and then
   const [nx, ny, ns] = [W * (wide ? 0.06 : 0.13), H * (wide ? 0.5 : 0.56), M * 0.19];
-  // the glow round the glass tube: k wide, o strong
-  const tube = (o, k) =>
-    `<path d="${CUP}" style="fill:none;stroke:#4dd0e1;stroke-opacity:${o};stroke-width:${k};stroke-linecap:round;stroke-linejoin:round"/>`;
+  h += sprite('bc-neon', nx - ns / 2, ny - ns * 0.58, ns, ns, '-32 -41 64 74', neon(CUP, '#4dd0e1', 1.9), {
+    '--delay': '0s',
+  });
+  // the blind at the top of the window: light slides along its slats as cars go by
+  const [drop, gap] = [H * (wide ? 0.17 : 0.2), M * 0.046];
+  const [blind, light] = slattedBlind(W, drop, gap);
+  h += strip(blind, 0, drop + 2);
+  const pass = M * 0.9;
   h += sprite(
-    'bc-neon',
-    nx - ns / 2,
-    ny - ns * 0.58,
-    ns,
-    ns,
-    '-32 -41 64 74',
-    `${tube(0.16, 9)}${tube(0.4, 5)}<path d="${CUP}" style="fill:none;stroke:#d8fbff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"/>`
+    'bc-blinds',
+    -pass,
+    0,
+    pass,
+    drop,
+    `0 0 ${fx(pass)} ${fx(drop)}`,
+    `<path d="${light}" style="fill:url(#bc-blind)"/>`,
+    { '--dx': `${fx(W + pass)}px` }
+  );
+  // and its cord
+  const cord = M * 0.17;
+  h += rocker(
+    wide ? W - M * 0.035 : W * 0.945,
+    drop - gap * 0.2,
+    [M * 0.02, 0, M * 0.02, cord],
+    `<path d="M0 0V${fx(cord * 0.8)}" style="stroke:#55686d;stroke-width:1.200"/><path d="M0 ${fx(cord * 0.78)}L${fx(M * 0.011)} ${fx(cord * 0.98)}H${fx(-M * 0.011)}Z" style="fill:#8fa6ab"/>`,
+    { turn: 3, secs: 3.4 }
   );
   return h;
 }
 
-/** Win: a car goes by, its headlights sweeping over the street, and every window in the city lights up behind it. */
+/** Win: cars go by, their lamps sweeping over the wet street, and every window in the city lights up behind them. */
 function noirWin(r, W, H) {
   const M = Math.min(W, H);
   const { all, g, gy, lamp } = layout.noir;
@@ -3144,17 +3251,6 @@ function noirWin(r, W, H) {
     ]),
     { secs: 2, o: 0.95, dur: 1.5 }
   );
-  const L = M * 1.3;
-  for (let i = 0; i < 2; i++)
-    h += el('bc-headlight', {
-      left: `${fx(-L)}px`,
-      top: `${fx(gy - L * 0.3)}px`,
-      width: `${fx(L)}px`,
-      height: `${fx(L * 0.42)}px`,
-      '--dx': `${fx(W + L * 1.6)}px`,
-      '--d': `${i ? 1.75 : 2}s`,
-      '--t': `${fx(0.1 + i * 1.6)}s`,
-    });
   const S = M * 0.9;
   h += el('bc-flare bc-coolflare', {
     left: `${fx(lamp[0] - S / 2)}px`,
@@ -3162,6 +3258,43 @@ function noirWin(r, W, H) {
     width: `${fx(S)}px`,
     height: `${fx(S)}px`,
   });
+  // the cars: one each way, their light ahead of them, and their picture in the wet
+  const k = (M * 0.78) / 220;
+  const beam = 200;
+  const box = [-8, 0, 228 + beam, 112];
+  const light = `<defs>${lin(
+    'bc-beam',
+    [
+      [0, '#f4fbff', 0.7],
+      [0.2, '#dcf2fa', 0.26],
+      [1, '#cfeaf4', 0],
+    ],
+    [0, 0, 1, 0]
+  )}${rad('bc-lamp', [
+    [0, '#ffffff', 1],
+    [0.3, '#f6fbff', 0.6],
+    [1, '#dcf2fa', 0],
+  ])}</defs><path d="M198 38L${206 + beam} 12V76L198 45Z" style="fill:url(#bc-beam)"/><path d="M190 74H${200 + beam}L${180 + beam} 92L200 82Z" style="fill:url(#bc-beam);fill-opacity:.45"/>`;
+  // (in the wet: only its outline and wheels)
+  const wet =
+    '<path d="M4 85C3 95 7 101 18 104C32 108 46 111 60 113H155C177 113 198 110 207 103C213 98 214 91 213 85Z" style="fill:#0c1011"/><path d="M146 83C147 100 157 108 173 108C190 108 200 98 201 83M18 83C19 99 28 106 42 106C57 106 67 98 69 83" style="stroke:#2c383b;stroke-width:1.300"/><path d="M30.500 83a13 13 0 1 0 26 0a13 13 0 1 0-26 0M161 83a13 13 0 1 0 26 0a13 13 0 1 0-26 0" style="fill:#050606;stroke:#3a484b;stroke-width:2"/><circle cx="196" cy="100" r="5" style="fill:#6f8388"/>';
+  const car = `${wet}${light}${OLD_CAR}<circle cx="196" cy="41" r="20" style="fill:url(#bc-lamp)"/>`;
+  for (const [way, d, t] of [
+    [1, 2.3, 0.1],
+    [-1, 2.3, 1.3],
+  ]) {
+    const w = box[2] * k;
+    h += sprite(
+      'bc-drive',
+      way > 0 ? -w : W,
+      gy - 72 * k + M * 0.012,
+      w,
+      box[3] * k,
+      box.join(' '),
+      way > 0 ? car : `<g transform="translate(${212 + beam} 0) scale(-1 1)">${car}</g>`,
+      { '--dx': `${fx(way * (W + w))}px`, '--d': `${d}s`, '--t': `${t}s` }
+    );
+  }
   return h;
 }
 
