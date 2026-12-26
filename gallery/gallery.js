@@ -76,6 +76,7 @@ const READY = [
   'rainy-window',
   'lighthouse',
   'glowshrooms',
+  'constellations',
 ];
 
 const main = document.getElementById('gallery');
@@ -200,6 +201,8 @@ function watch(art) {
     art,
     /** Stop watching (another page takes this one's place). */
     stop() {
+      stopScene?.();
+      stopScene = null;
       tiles.disconnect();
       removeEventListener('scroll', slide);
     },
@@ -223,9 +226,14 @@ function sizeOf(el) {
   return [Math.ceil(width), Math.ceil(height)];
 }
 
+// Stops what a script moves in the open theme's background (in the few that have some), or null.
+let stopScene = null;
+
 /** The whole background, as big as its place. */
 function drawScene(scene, art) {
+  stopScene?.();
   scene.innerHTML = art.background(...sizeOf(scene));
+  stopScene = art.begin?.(scene) ?? null;
 }
 
 /**

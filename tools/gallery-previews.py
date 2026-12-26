@@ -46,8 +46,9 @@ async def main(ids):
             await page.add_style_tag(url=f'{SITE}{theme}.css')
             await page.evaluate(
                 """async ([theme, w, h]) => {
-                    const { background } = await import(`/${theme}.js`);
+                    const { background, begin } = await import(`/${theme}.js`);
                     document.body.innerHTML = background(w, h);
+                    begin?.(document.body); // (what a script moves in it, in the few that have some)
                 }""",
                 [theme, *SIZE],
             )

@@ -10,6 +10,8 @@
 // Run it for a theme after changing its background or win in the game, so that the Gallery's copy
 // changes too. TOOLS.md says what to run after it.
 //
+// (A design that also starts something by script, as { html, after }, gets a begin() for that.)
+//
 // What it does: takes the theme's design and its win from js/backgrounds-*.js, with every function,
 // constant, style and animation they use from anywhere in js/ and css/backgrounds*.css, and changes
 // what has to change for the two files to work by themselves in anyone's project:
@@ -302,6 +304,13 @@ function functionInRecipe(text) {
 }
 
 const scene = recipe.scene ? functionInRecipe(recipe.scene) : functionOf(design.found, design.module);
+// Does a script move something in the scene? Then the design gives { html, after }: `after` starts it, once the
+// scene is on the page. Here background() gives the html, and begin() does what `after` does.
+let starter = null;
+scene.body = scene.body.replace(/return \{ html: (\w+), after: (\w+) \};/, (_, html, after) => {
+  starter = after;
+  return `return ${html};`;
+});
 let winner = null; // the win's drawing
 let speed = 1; // how fast the scene's own animations go while it plays
 let into = []; // where its pieces go in the scene, if not on top of it all
@@ -652,6 +661,16 @@ function onTheBeat(animations) {
 
 ${drawWin}`;
 
+const beginPart = `/**
+ * Start what a script moves in the scene, once it's on the page (nothing,
+ * where less motion is asked for). place: the element background() was put
+ * in. Returns a function that stops it: call that before you take the scene
+ * away, or put another in its place.
+ */
+export function begin(place) {
+  return (!still() && ${starter}(place)) || (() => {});
+}`;
+
 let js = `${LICENSE}
 //
 ${wrap(recipe.about ?? '', '// ')}
@@ -663,9 +682,10 @@ ${wrap(recipe.about ?? '', '// ')}
 //   <div id="scene"></div>
 //   <div id="thing"></div>
 //   <script type="module">
-//     import { background, win, ${recipe.one ?? ''} } from './${id}.js';
+//     import { background, ${starter ? 'begin, ' : ''}win, ${recipe.one ?? ''} } from './${id}.js';
 //     const scene = document.getElementById('scene');
 //     scene.innerHTML = background(800, 500); // the whole scene
+${starter ? '//     const stop = begin(scene); // starts what a script moves in it (and stop() stops it)\n' : ''}\
 //     scene.onclick = () => win(scene); // its win animation, when it's tapped
 //     document.getElementById('thing').innerHTML = ${recipe.call ?? ''}; // one thing from it
 //   </script>
@@ -682,6 +702,8 @@ export function background(W, H) {
   const n = ++drawings; // (kept for the win, which is painted with the same colours: see \`own\`)
   return own(\`<div class="${id} ${id}-scene" data-n="\${n}" style="width:\${fx(W)}px;height:\${fx(H)}px"${usesLayout ? " data-places='${JSON.stringify(layout)}'" : ''}>\${drawing}</div>\`, n);
 }
+
+${starter ? beginPart : ''}
 
 ${drawScene}
 

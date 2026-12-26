@@ -1231,22 +1231,38 @@
 .bn-lit.on {
   opacity: 1;
 }
-/* the win: a line blazing, whole, once */
-.bn-blaze {
-  height: max(2px, 0.6vmin);
-  animation: bn-blaze 2s ease-out var(--t) both;
+/* what the figure is, in gold, once its lines are all there */
+.bn-engraved {
+  inset: 0;
+  opacity: 0;
 }
-@keyframes bn-blaze {
+.bn-engraved.on {
+  opacity: 1;
+}
+/* the win: a figure's stars and lines blazing up once, and then what it is */
+.bn-blazing {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-blazing 1.9s ease-out var(--t) both;
+}
+.bn-blazing-gold {
+  animation-duration: 2.3s;
+}
+@keyframes bn-blazing {
   0% {
-    transform: rotate(var(--a)) scaleX(1);
+    transform: scale(0.94);
     opacity: 0;
   }
   18% {
-    transform: rotate(var(--a)) scaleX(1);
+    transform: scale(1.03);
     opacity: 1;
   }
+  55% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
   100% {
-    transform: rotate(var(--a)) scaleX(1);
+    transform: scale(1);
     opacity: 0;
   }
 }
@@ -1307,6 +1323,9 @@
   transform: translateX(calc(var(--rs, 0.5) * 100vw));
 }
 /* (the figures stay drawn) */
+:root.reduce-motion #bg .bn-engraved {
+  opacity: 0.4;
+}
 :root.reduce-motion #bg .bn-line {
   transform: rotate(var(--a));
   opacity: 0.55;

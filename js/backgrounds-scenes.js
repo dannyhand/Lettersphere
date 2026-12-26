@@ -21,6 +21,7 @@ import {
   screen,
   shuffled,
   mix,
+  timing,
   view,
   defs,
   lin,
@@ -4767,14 +4768,17 @@ function canyonWin(r, W, H) {
 // Constellations
 // ======================================================================
 
-// The figures. Each: `h`, its height for a width of 1; its stars as
-// [x, y, brightness 1-3] (y down); and the lines between them as pairs of
-// star numbers, in the order they're drawn. Rough shapes of the real ones:
-// Orion, the Plough, Cassiopeia, Cygnus, Leo, Scorpius, Lyra, the Southern
-// Cross, Gemini and Pegasus.
-const FIGURES = [
-  {
+// The figures. Each: `h`, its stars' height for a width of 1; its stars as
+// [x, y, brightness 1-3] (y down); the lines between them as pairs of star
+// numbers, in the order they're drawn; and `art`, what people saw in it, as
+// the old charts engraved it: lines in hundredths of that width, inside `box`
+// ([left, top, right, bottom], in the same).
+const FIGURES = {
+  // Orion
+  hunter: {
     h: 1.25,
+    box: [-8, -32, 112, 122],
+    art: 'M40.500 5A7.500 8.500 0 1 1 55.500 5A7.500 8.500 0 1 1 40.500 5M40.700 2.500Q48 5.500 55.300 2.500M42 10Q48 18 54 10M45 13L44 17C36 18 29 18 24 21M51.500 13L53 16.500C60 17.500 66 19 71 22M29 28C33 38 35 48 36.500 57M67 30C65 38 62 46 61 51M36.500 57.500L61 50.500L62 57L37.500 64ZM37.500 64C35 72 32 79 30 85C42 90 60 87 73 78C69 71 65 64 62 57M43 64L41 87M50 62L52 88M56 60L64 83M34 87C32 94 28 99 28 106C27 114 26 118 24 122H35C35 116 35 110 36 105C38 98 41 94 43 88M60 86C64 92 71 95 74 101C77 108 78 112 79 117L90 114C87 107 84 102 81 96C77 89 73 84 70 80M24 21C18 15 13 8 9 0M31 18C25 11 20 4 16-3M10 2C3-6-2-15-6-25C-5-32 5-33 8-27C10-16 13-9 17-3M71 22C78 23 86 26 93 31M68 31C76 32 83 34 91 37M93 31Q97 34 91 37M97 3C114 16 113 48 95 64M97 3L92.500 34L95 64M50 60L46 80M45.500 65L53 67',
     stars: [
       [0.26, 0.2, 3],
       [0.7, 0.22, 2],
@@ -4783,7 +4787,7 @@ const FIGURES = [
       [0.49, 0.57, 2],
       [0.58, 0.54, 2],
       [0.3, 1.05, 2],
-      [0.78, 1.0, 3],
+      [0.78, 1, 3],
     ],
     lines: [
       [2, 0],
@@ -4798,8 +4802,11 @@ const FIGURES = [
       [6, 7],
     ],
   },
-  {
+  // the Plough, in the Great Bear's back and tail
+  bear: {
     h: 0.56,
+    box: [0, -6, 169, 92],
+    art: 'M55 25C58 12 74 7 92 9C108 10 119 4 129 3C130-5 140-6 142 0C149 2 154 8 157 13C163 15 168 18 167 23C166 28 160 30 154 29C150 32 146 34 144 37C140 44 138 50 138 58C138 70 140 78 145 86H130C126 78 122 70 119 62C106 67 94 67 84 64C84 74 84 80 88 88H72C68 78 64 70 58 62C50 50 50 36 55 25C46 19 38 14 30 8C22 4 12 8 2 17C1 23 4 27 8 25C18 20 28 20 38 24C45 27 49 30 51.500 35M119 62C119 72 117 80 115 88H102C105 80 106 73 106 65.500M58 62C54 72 49 80 45 88H32C39 78 45 68 52.500 54M145 12a1.400 1.400 0 1 1 2.800 0a1.400 1.400 0 1 1-2.800 0M161 15Q163 18 167 19M154 29Q157 25 161 25M133 3Q136-2 139 2M122 14C118 24 119 34 124 42M67 22C60 32 61 42 67 50M76 14L72 19M88 14L84 19M100 14L96 19M112 12L108 17M76 86v3M80 86.500v3M134 84v3M138 84v3M106 86v3M110 86v3M36 86v3M40 86v3',
     stars: [
       [0.02, 0.2, 2],
       [0.22, 0.1, 2],
@@ -4819,8 +4826,11 @@ const FIGURES = [
       [6, 3],
     ],
   },
-  {
+  // Cassiopeia, whose W makes a crown
+  crown: {
     h: 0.62,
+    box: [-4, -4, 104, 96],
+    art: 'M2 12L12 86Q50 100 89 86L98 8M2 12L25 52L48 20L72 58L98 8M10 71Q50 85 91 71M-2.5 7a4.5 4.5 0 1 1 9.0 0a4.5 4.5 0 1 1 -9.0 0M43.5 14.5a4.5 4.5 0 1 1 9.0 0a4.5 4.5 0 1 1 -9.0 0M93.5 2.5a4.5 4.5 0 1 1 9.0 0a4.5 4.5 0 1 1 -9.0 0M50 80.500L56 85.500L50 91L44 85.500ZM28 78L33 82.500L28 88L23 82.500ZM73 78L78 82.500L73 88L68 82.500ZM11 40L25 63L48 32L72 69L89 41M12.500 64Q25 71 38 73M62 73Q76 72 89.500 64',
     stars: [
       [0.02, 0.12, 2],
       [0.25, 0.52, 2],
@@ -4835,8 +4845,11 @@ const FIGURES = [
       [3, 4],
     ],
   },
-  {
+  // Cygnus
+  swan: {
     h: 1.1,
+    box: [-16, -8, 112, 120],
+    art: 'M61 12C68 22 66 38 57 50C52 58 49 66 47 76C45 87 42 93 38 99C38 106 33 110 28 109L18 118C20 112 21 107 24 103C28 97 34 94 37 86C41 74 42 64 41 54C40 40 47 22 61 12M61 12L53 1L60 5L65-6L69 5L78 1L66 20M28 109Q28 105 24 103M31 101.500a1.200 1.200 0 1 1 2.400 0a1.200 1.200 0 1 1-2.400 0M43 50C32 50 20 46 8 36C0 30-8 28-14 26C-8 21-2 21 3 23C2 17 8 14 14 17C14 12 20 10 25 13C27 9 33 9 36 13C40 11 45 13 49 20M2 29C14 31 30 32 44 40M56 53C66 55 78 62 88 72C94 78 102 82 110 82C105 77 103 73 103 69C109 67 109 61 103 58C104 52 100 49 95 50C95 44 89 41 84 43C82 37 76 35 71 38C70 33 67 30 65 30M103 77C94 66 80 54 63 46',
     stars: [
       [0.62, 0.04, 3],
       [0.52, 0.36, 2],
@@ -4857,8 +4870,11 @@ const FIGURES = [
       [6, 7],
     ],
   },
-  {
+  // Leo
+  lion: {
     h: 0.78,
+    box: [-18, -8, 118, 94],
+    art: 'M94 0L87-7L82-1L73-5L71 4L61 2L62 12L52 13L57 22L49 27L57 33L53 41L63 42L63 51L72 46L77 54L82 45L90 48L90 39M94 0C98-5 104-2 102 3C106 8 108 11 114 15C117 19 115 24 109 24C108 29 104 31 99 31C96 35 93 38 90 39M94 0C92 4 93 8 97 9M100 13a1.300 1.300 0 1 1 2.600 0a1.300 1.300 0 1 1-2.600 0M114 15C112 18 110 18 109 16M109 24Q104 25 101 21M52 28C44 29 37 28 30 30C21 33 17 39 17 47C17 57 20 63 18 72C17 80 13 85 10 92H24C26 86 31 78 35 72C37 68 38 65 37 62C46 66 56 68 64 66C66 74 68 82 65 92H79C80 84 81 78 83 70C87 63 90 55 90 47M18 42C10 37 4 42 4 50C4 57-2 60-6 56C-10 60-17 57-15 51C-13 47-8 48-6 51C-3 50-2 47-1 44C2 37 8 33 14 34M35 72C40 78 38 86 38 92H49C48 84 48 74 47 65.500M85 66C92 66 98 70 104 75L112 76C116 79 113 85 107 84L97 83C92 78 88 75 83 74M36 38C31 44 31 52 36 58',
     stars: [
       [0.8, 0.72, 3],
       [0.76, 0.5, 1],
@@ -4883,8 +4899,11 @@ const FIGURES = [
       [8, 6],
     ],
   },
-  {
+  // Scorpius
+  scorpion: {
     h: 1,
+    box: [2, -22, 116, 100],
+    art: 'M80 13C87 19 85 30 77 37C69 44 63 52 55 60C49 65 40 61 40 53C41 45 48 38 54 31C62 21 70 11 80 13ZM74 13C80 20 82 26 81 32M65 18.500C71 24 75 31 74.500 39.500M57 27.500C63 32 67 39 66 48M49 36.500C55 40 59 47 58.500 57M37 66A6.500 6.500 0 1 1 50 66A6.500 6.500 0 1 1 37 66M36 77A6 6 0 1 1 48 77A6 6 0 1 1 36 77M32 87A6 6 0 1 1 44 87A6 6 0 1 1 32 87M22 93A5.500 5.500 0 1 1 33 93A5.500 5.500 0 1 1 22 93M11 91A5.500 5.500 0 1 1 22 91A5.500 5.500 0 1 1 11 91M4 82A5 5 0 1 1 14 82A5 5 0 1 1 4 82M4 72A4.500 4.500 0 1 1 13 72A4.500 4.500 0 1 1 4 72M6 68C5 58 14 53 25 59C19 59 16 63 14 68M81 13C82 4 88-1 95-4M86 22C87 14 91 6 98 1M95-4C91-12 97-21 107-21C102-17 101-13 104-10C108-13 112-13 115-10C111-1 103 3 98 1M85 29C92 30 97 36 99 43M79 36C86 38 92 42 95 48M99 43C108 41 115 48 115 57C111 52 107 52 105 54C107 58 107 62 104 65C96 62 93 54 95 48M68 17C62 10 56 7 49 9L45 14M59 25C52 19 45 18 38 21L35 27M50 36C44 32 36 33 30 38L29 45M79 37C85 45 87 53 84 61L79 65M70 45C77 53 78 61 74 69L68 72M61 55C67 62 67 71 62 78L56 80',
     stars: [
       [0.84, 0.06, 2],
       [0.87, 0.18, 2],
@@ -4917,8 +4936,11 @@ const FIGURES = [
       [12, 13],
     ],
   },
-  {
+  // Lyra
+  lyre: {
     h: 1,
+    box: [12, 2, 108, 110],
+    art: 'M40 84C40 100 52 109 62 107C74 107 82 99 79 87C70 95 50 93 40 84ZM40 84C30 70 34 52 30 38C28 26 18 20 13 9C22 5 32 14 36 26M36 32C39 46 38 62 47 77M79 87C90 75 84 57 88 45C90 33 100 28 107 20C98 14 88 20 83 34M82 40C79 52 82 66 74 81M26 25L95 37.500L94 42.500L25 30ZM44 33.500L48 89M50 34.500L54 91.500M56 35.500L60 93M62 36.500L66 93M68 38L72 91.500M20 12h.1M100 21h.1M52 100Q60 103 68 100',
     stars: [
       [0.3, 0.08, 3],
       [0.56, 0.14, 1],
@@ -4937,8 +4959,11 @@ const FIGURES = [
       [5, 2],
     ],
   },
-  {
+  // the Southern Cross, as the sticks of a kite
+  kite: {
     h: 1.2,
+    box: [4, 0, 92, 166],
+    art: 'M52 4L88 40L46 114L8 46ZM51.500 12L80 41L46.500 100L17 47ZM30 25L48.500 60L70 22M27 80L48.500 60L68 76M46 114C38 124 54 130 46 140C40 148 52 154 46 164M46 127L34 121V133L46 127L58 121V133ZM46.500 148L36 142V154L46.500 148L57 142V154Z',
     stars: [
       [0.52, 0.04, 2],
       [0.46, 1.14, 3],
@@ -4951,8 +4976,11 @@ const FIGURES = [
       [2, 3],
     ],
   },
-  {
+  // Gemini
+  twins: {
     h: 1,
+    box: [-8, -10, 94, 102],
+    art: 'M6 25C-2 31-6 39-4 46C-3 52 3 57 9 60M9 36C5 40 4 43 6 47C8 51 12 54 14 57M9 60Q14 62 14 57M57 11C65 12 72 18 74 27C76 37 72 46 66 51M56 22C61 23 65 27 66 32C67 38 64 43 61 46M66 51Q61 52 61 46M31 18C35 19 38 21 40 25M28 25C26 30 27 34 30 37M8.1 7.7A6.2 7.1 -15.9 1 1 19.9 4.3A6.2 7.1 -15.9 1 1 8.1 7.7M8.5 8.6C5.9 5.3 6.2 -0.7 10.7 -2C15.1 -4.2 19.7 -1.6 20.1 5.2C16.9 2.2 14 2.5 12.3 3.5C9.6 4.3 9.2 6.4 8.5 8.6M13.1 13.4L13.7 17C8.9 19.3 6.4 21 5.6 25.2M18.6 11.8L20.1 15.1C25.3 14.6 28.3 14.8 31.2 17.9M12.2 34.2C14.1 37.6 15.1 41.2 15.3 45.1L16 61.7Q30.3 63.1 41.6 54.4L33.5 39.9C31.6 36.5 30.6 32.9 30.4 29M14.6 41.4Q24.2 41.6 32.1 36.4M15.3 45.1Q25.3 45.7 33.5 39.9M20.6 46.6L23 61.7M26.2 45.5L30.7 61M30.7 43.7L36.7 57.8M21.6 62.1L26.5 77.5L28.7 88.7C25.3 90.7 24 93 24.5 94.9L36.4 91.5L32.5 77.8L29 62M37.1 57.7L41.1 73.4L45.1 84.1C49 83.9 51.4 85.2 51.9 87.1L40 90.4L36.1 76.7L30.8 61.5M13.2 17.1Q18.2 20.6 20.5 15M30.1 4.7A6.5 7.5 -24.8 1 1 41.9 -0.7A6.5 7.5 -24.8 1 1 30.1 4.7M30.7 5.6C27.5 2.6 26.8 -3.7 31.3 -5.8C35.4 -8.8 40.7 -6.8 42.2 0.2C38.4 -2.4 35.4 -1.6 33.8 -0.3C31.1 1 31 3.2 30.7 5.6M36.3 9.8L37.4 13.5C32.9 16.7 30.6 18.8 30.4 23.3M41.7 7.3L43.8 10.5C49.2 9.1 52.3 8.8 55.8 11.6M38.7 31.6C41.3 34.8 42.9 38.5 43.7 42.5L47.2 59.6Q62.2 58.7 72.6 47.9L61.9 34.1C59.3 30.9 57.6 27.3 56.8 23.2M42.4 38.7Q52.4 37.4 59.8 30.7M43.7 42.5Q54.2 41.5 61.9 34.1M49.5 43.1L54.4 58.5M55.2 41.1L62.3 56.5M59.5 38.5L68 52.2M53 59.1L60.6 74.3L64.7 85.7C61.5 88.2 60.6 90.9 61.4 92.7L73.2 87.3L66.9 73.6L60.7 57.8M68.5 52L75.1 67.6L81.1 78.1C85.1 77.3 87.8 78.3 88.6 80.1L76.8 85.6L70.5 72L62.5 57M37 13.7Q42.7 16.5 44.2 10.3',
     stars: [
       [0.14, 0.08, 2],
       [0.36, 0.04, 3],
@@ -4977,19 +5005,22 @@ const FIGURES = [
       [5, 9],
     ],
   },
-  {
+  // Pegasus, the right way up
+  horse: {
     h: 0.82,
+    box: [-12, -36, 132, 104],
+    art: 'M-7 25C-3 16 4 8 12 1L13-8L20-2C32 2 42 12 50 20C62 24 74 21 86 26C98 30 104 42 102 56C106 66 112 78 113 90L115 102H105L104 92C104 82 98 76 94 68C92 76 88 84 88 92L85 102H75L78 92C74 82 80 74 78 66C68 72 54 72 40 66C30 68 20 72 10 79C5 82 0 76 4 71C14 63 24 58 30 54C24 48 16 46 7 46.500C1 46 1 38 7 37C18 38 26 40 31 44C25 37 23 32 20 28C14 28 8 31 1 33C-5 35-10 30-7 25ZM20-2C27-3 29 2 28 5C34 3 37 7 36 11C42 9 46 14 45 18M10 13a1.300 1.300 0 1 1 2.600 0a1.300 1.300 0 1 1-2.600 0M-6 27.500Q-4 27-3.500 25M9 37.500L11 46M8 80L4 71M77 96H87M104 96H114M101 40C112 36 120 45 118 60C117 70 121 76 127 79C113 83 106 71 108 59C108 53 106 50 102.500 49M43 34C46 14 56-8 84-24C104-34 120-35 131-31C122-25 120-20 122-14C114-15 110-10 110-4C102-6 98 0 98 6C90 4 86 8 84 14C76 12 68 20 62 30C58 37 48 41 43 34ZM52 30C60 10 84-10 122-14M54 32C64 16 82 0 110-4M57 33C68 20 80 10 98 6M59 33C68 24 76 18 84 14',
     stars: [
-      [0.62, 0.7, 2],
-      [0.6, 0.26, 2],
-      [0.2, 0.22, 3],
-      [0.22, 0.7, 2],
-      [0.8, 0.76, 1],
-      [0.98, 0.58, 2],
-      [0.78, 0.16, 1],
-      [0.94, 0.06, 1],
-      [0.76, 0.38, 1],
-      [0.92, 0.4, 1],
+      [0.38, 0.12, 2],
+      [0.4, 0.56, 2],
+      [0.8, 0.6, 3],
+      [0.78, 0.12, 2],
+      [0.2, 0.06, 1],
+      [0.02, 0.24, 2],
+      [0.22, 0.66, 1],
+      [0.06, 0.76, 1],
+      [0.24, 0.44, 1],
+      [0.08, 0.42, 1],
     ],
     lines: [
       [0, 1],
@@ -5004,7 +5035,7 @@ const FIGURES = [
       [8, 9],
     ],
   },
-];
+};
 
 /** A star with four rays, for the brightest ones. */
 const RAYED = 'M0-10Q.9-.9 10 0Q.9.9 0 10Q-.9.9-10 0Q-.9-.9 0-10Z';
@@ -5033,29 +5064,38 @@ const STAR_FADE = 4;
  * and is switched off again. A handful of pieces move at any time, and all
  * that starts on a beat starts in the same frame.
  *
- * `plans`: for each figure (in the order of the .bn-figure boxes), the beat
- * of the round at which its turn starts (`t0`), each line's angle, and the
- * beat of its turn at which each star lights.
+ * What it needs to know is on the pieces: a figure's --turn is the beat of the
+ * round at which its turn starts, and a star's (or the engraving's) --beat the
+ * beat of that turn at which it lights.
  */
-function runFigures(box, plans) {
+function runFigures(box) {
   const figures = [...box.querySelectorAll('.bn-figure')];
   if (!figures.length || !figures[0].animate) return;
   const BEAT = STAR_LINE * 1000;
   const begun = performance.now();
+  /** A number noted in a piece's style. */
+  const note = (el, name) => Number(el.style.getPropertyValue(name));
+  const turns = figures.map((fig) => note(fig, '--turn'));
   // each figure's pieces: [element, the beat of its turn at which it's drawn, its drawing as keyframes]
-  const pieces = figures.map((fig, n) => [
+  const pieces = figures.map((fig) => [
     ...[...fig.querySelectorAll('.bn-line')].map((line, i) => {
-      const turned = `rotate(${plans[n].angles[i]}deg)`;
+      const turned = `rotate(${line.style.getPropertyValue('--a')})`;
       return [line, i, [{ transform: `${turned} scaleX(0)` }, { transform: `${turned} scaleX(1)` }]];
     }),
-    ...[...fig.querySelectorAll('.bn-lit')].map((star, i) => [
+    ...[...fig.querySelectorAll('.bn-lit')].map((star) => [
       star,
-      plans[n].lit[i],
+      note(star, '--beat'),
       [
         { transform: 'scale(0.3)', opacity: 0 },
         { transform: 'scale(1.35)', opacity: 1, offset: 0.34 },
         { transform: 'scale(1)', opacity: 1 },
       ],
+    ]),
+    // (what the figure is comes up last, when all its lines are there)
+    ...[...fig.querySelectorAll('.bn-engraved')].map((art) => [
+      art,
+      note(art, '--beat'),
+      [{ opacity: 0 }, { opacity: 1 }],
     ]),
   ]);
   const fades = figures.map(() => null); // a figure's fade, while it's fading
@@ -5075,7 +5115,7 @@ function runFigures(box, plans) {
     });
   };
   /** Which beat of its turn figure n is on at beat `beat` of the round (0 to STAR_BEATS - 1). */
-  const turnBeat = (n, beat) => (((beat - plans[n].t0) % STAR_BEATS) + STAR_BEATS) % STAR_BEATS;
+  const turnBeat = (n, beat) => (((beat - turns[n]) % STAR_BEATS) + STAR_BEATS) % STAR_BEATS;
   let last = -1; // the last beat done
   /** Everything as it should be at this moment, without the drawing-in (at the start, and after time away). */
   const sync = () => {
@@ -5123,31 +5163,260 @@ function runFigures(box, plans) {
   };
 }
 
+/** How a figure is put on the chart: its middle at (x, y), `k` px for a width of 1, turned `tilt` degrees. Returns { at: that as an SVG transform (for its `art`), stars: where they are in px }. */
+function charted(fig, x, y, k, tilt) {
+  const [mx, my] = [(fig.box[0] + fig.box[2]) / 200, (fig.box[1] + fig.box[3]) / 200];
+  const [cos, sin] = [Math.cos((tilt * Math.PI) / 180), Math.sin((tilt * Math.PI) / 180)];
+  return {
+    at: `translate(${fx(x)} ${fx(y)}) rotate(${fx(tilt)}) scale(${Math.round(k * 100) / 10000}) translate(${fx(-mx * 100)} ${fx(-my * 100)})`,
+    stars: fig.stars.map(([sx, sy, bright]) => {
+      const [dx, dy] = [(sx - mx) * k, (sy - my) * k];
+      return [x + dx * cos - dy * sin, y + dx * sin + dy * cos, bright];
+    }),
+  };
+}
+
+/** The lines between a figure's stars, as path data. */
+const starLines = (fig, stars) =>
+  fig.lines
+    .map(([i, j]) => `M${fx(stars[i][0])} ${fx(stars[i][1])}L${fx(stars[j][0])} ${fx(stars[j][1])}`)
+    .join('');
+
+/** What a figure is, as an engraving: its lines `width` px thick, `at` its place on the chart. */
+const engraving = (fig, at, k, width, style) =>
+  `<path transform="${at}" d="${fig.art}" style="fill:none;stroke-width:${fx((width * 100) / k)};stroke-linejoin:round;stroke-linecap:round;${style}"/>`;
+
+/** A star of the chart, drawn by how bright it is: a dot in a ring, a small cross of light, or a great one. */
+function chartStar([x, y, bright], M) {
+  const s = M * (0.0035 + bright * 0.0022);
+  return (
+    (bright > 1
+      ? `<path transform="translate(${fx(x)} ${fx(y)}) scale(${fx(s / (bright > 2 ? 3 : 4.2))})" d="${RAYED}" style="fill:#fff"/>`
+      : `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * 2)}" style="fill:none;stroke:${CHART_GOLD};stroke-opacity:.6;stroke-width:${fx(Math.max(0.6, M * 0.0016))}"/>`) +
+    (bright > 2
+      ? `<path transform="translate(${fx(x)} ${fx(y)}) rotate(45) scale(${fx(s / 5.5)})" d="${RAYED}" style="fill:#ffe9b8"/>`
+      : '') +
+    `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(s * (bright > 1 ? 0.85 : 0.95))}" style="fill:#fff"/>`
+  );
+}
+
+const CHART_GOLD = '#dcc48f';
+
+/** The gradient of the light round a star that blazes. */
+const starGlow = () =>
+  rad('bn-starlight', [
+    [0, '#ffffff', 0.95],
+    [0.3, '#cdd8ff', 0.55],
+    [1, '#96afff', 0],
+  ]);
+
+/** The gradients of the chart's own lights: the Milky Way's haze (cool and warm), the moon, and the ringed planet. */
+const chartPaint = () =>
+  rad('bn-milk', [
+    [0, '#a9b6ff', 0.2],
+    [0.6, '#a9b6ff', 0.07],
+    [1, '#a9b6ff', 0],
+  ]) +
+  rad('bn-rose', [
+    [0, '#dba6e8', 0.17],
+    [0.6, '#c79af0', 0.05],
+    [1, '#c79af0', 0],
+  ]) +
+  rad(
+    'bn-ringed',
+    [
+      [0, '#fff0cb'],
+      [0.45, '#e6c78e'],
+      [0.8, '#a97c4a'],
+      [1, '#6d4a34'],
+    ],
+    0.34,
+    0.28,
+    0.8
+  ) +
+  lin(
+    'bn-moonface',
+    [
+      [0, '#fff3cf'],
+      [0.55, '#ead296'],
+      [1, '#b08d53'],
+    ],
+    [1, 0, 0, 1]
+  );
+
+/** The Milky Way: haze and faint stars in a band across a chart w x h px, turned `tilt` degrees; `M` is the chart's shorter side. */
+function milkyWay(r, w, h, M, tilt) {
+  const long = Math.hypot(w, h) * 0.62;
+  /** How far off the band's middle: mostly near it. */
+  const off = () => (r() + r() + r() - 1.5) * M * 0.2;
+  let haze = `<ellipse rx="${fx(long)}" ry="${fx(M * 0.24)}" style="fill:url(#bn-milk)"/>`;
+  for (let i = 0; i < 13; i++) {
+    const rx = M * between(r, 0.16, 0.36);
+    haze += `<ellipse cx="${fx(((i + r()) / 6.5 - 1) * long)}" cy="${fx(off() * 0.7)}" rx="${fx(rx)}" ry="${fx(rx * between(r, 0.3, 0.55))}" style="fill:url(#${i % 3 ? 'bn-milk' : 'bn-rose'})"/>`;
+  }
+  return (
+    `<g transform="translate(${fx(w / 2)} ${fx(h / 2)}) rotate(${tilt})">${haze}` +
+    starDust(
+      r,
+      Math.round(520 + (long / M) * 260),
+      () => [between(r, -1, 1) * long, off()],
+      [0.7, 1.9],
+      [0.3, 0.85]
+    ) +
+    '</g>'
+  );
+}
+
+/** The lit part of the moon at `t` of its month (0 new, .5 full), `R` across to each side, about (0, 0). */
+function moonPhase(t, R) {
+  const waxing = t < 0.5; // (then its right side is lit)
+  const inner = fx(Math.abs(Math.cos(t * Math.PI * 2)) * R);
+  const crescent = t < 0.25 || t > 0.75;
+  return `M0 ${-R}A${R} ${R} 0 0 ${waxing ? 1 : 0} 0 ${R}A${inner} ${R} 0 0 ${waxing === crescent ? 0 : 1} 0 ${-R}Z`;
+}
+
+/** One ring of the dial, about (0, 0): two circles, `n` marks round it (every `every`-th one longer) and what's set round the outside, `set` of them, each drawn by `gem(i)`. */
+function dialRing(rad, n, every, set, gem) {
+  let ticks = '';
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * Math.PI * 2;
+    const r1 = i % every ? rad - 2.2 : rad - 5;
+    ticks += `M${fx(Math.cos(t) * rad)} ${fx(Math.sin(t) * rad)}L${fx(Math.cos(t) * r1)} ${fx(Math.sin(t) * r1)}`;
+  }
+  let gems = '';
+  for (let i = 0; i < set; i++)
+    gems += `<g transform="rotate(${fx((i / set) * 360)}) translate(0 ${fx(-rad - 3.6)})">${gem(i)}</g>`;
+  return `<circle r="${rad}"/><circle r="${rad - 6}" style="stroke-opacity:.5"/><path d="${ticks}"/>${gems}`;
+}
+
+/** The dial's outer ring, with a gem at each hour. */
+const outerDial = () =>
+  dialRing(44, 72, 6, 12, (i) =>
+    i % 3
+      ? `<path d="M0-1.600 1.100 0 0 1.600-1.100 0Z" style="fill:${CHART_GOLD};stroke:none"/>`
+      : `<path d="M0-2.800 1.700 0 0 2.800-1.700 0Z" style="fill:#ffe9b8;stroke:none"/>`
+  );
+
+/** Its inner ring, with the moon's month round it and a compass star in the middle, each point lit on one side. */
+const innerDial = () => {
+  let star = '';
+  for (let i = 0; i < 8; i++) {
+    const [long, half] = i % 2 ? [11, 2] : [19, 3.2];
+    star += `<g transform="rotate(${i * 45})"><path d="M0 0 ${-half} ${-half}L0 ${-long}Z" style="fill:#f6e2b0;fill-opacity:.85"/><path d="M0 0 ${half} ${-half}L0 ${-long}Z" style="fill:#8f7440;fill-opacity:.85"/></g>`;
+  }
+  // (the short points under the long ones)
+  const [under, over] = [1, 0].map((odd) =>
+    star
+      .split('<g transform')
+      .slice(1)
+      .filter((_, i) => i % 2 === odd)
+      .map((point) => `<g transform${point}`)
+      .join('')
+  );
+  return `${dialRing(28, 48, 4, 8, (i) => `<circle r="2.500" style="fill:#141c45;stroke-opacity:.5"/><path d="${moonPhase(i / 8 || 0.001, 2.5)}" style="fill:#fff3cf;stroke:none"/>`)}<g style="stroke:none">${under}${over}<circle r="1.800" style="fill:#1a2150"/><circle r="1" style="fill:#ffe9b8"/></g>`;
+};
+
+/** A turning layer of the dial, `s` px across about (x, y), holding the drawing `inner`: once round every `secs` seconds, backwards with the class ' bn-rev'. */
+const turning = (inner, x, y, s, secs, cls = '') =>
+  el(
+    '',
+    { left: `${fx(x - s / 2)}px`, top: `${fx(y - s / 2)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
+    `<div class="bn-spin${cls}" style="--sd:${secs}s"><svg viewBox="-50 -50 100 100"><g style="fill:none;stroke:${CHART_GOLD};stroke-opacity:.6;stroke-width:.4">${inner}</g></svg></div>`
+  );
+
+/** A planet with rings, 100 x 60 about (0, 0), and two of its moons. Needs chartPaint. */
+const RINGED_PLANET =
+  '<g transform="rotate(-16)">' +
+  '<ellipse rx="45" ry="11.500" style="fill:none;stroke:#cdb27f;stroke-opacity:.6;stroke-width:4.500"/><ellipse rx="38" ry="9.500" style="fill:none;stroke:#efdcae;stroke-opacity:.55;stroke-width:2"/>' +
+  '<circle r="19" style="fill:url(#bn-ringed)"/>' +
+  '<path d="M-18.700-3.500Q0 2.500 18.700-3.500L18.100-5.800Q0 0-18.100-5.800ZM-17-8.600Q0-3.600 17-8.600L16-10.300Q0-5.700-16-10.300ZM-15.600 11Q0 16.600 15.600 11L16.900 8.700Q0 14-16.900 8.700Z" style="fill:#8f6238;fill-opacity:.4"/>' +
+  '<path d="M-19 1.500Q0 12.500 19 1.500L18.600 4.500Q0 15.500-18.600 4.500Z" style="fill:#3b2a2a;fill-opacity:.4"/>' +
+  '<path d="M-45 0A45 11.500 0 0 0 45 0" style="fill:none;stroke:#f3dfb2;stroke-width:4.500"/><path d="M-38 0A38 9.500 0 0 0 38 0" style="fill:none;stroke:#c9a871;stroke-width:2"/><path d="M-41.500 0A41.500 10.400 0 0 0 41.500 0" style="fill:none;stroke:#5a4636;stroke-opacity:.6;stroke-width:.6"/>' +
+  '</g><circle cx="33" cy="-22" r="2" style="fill:#efe3c8"/><circle cx="-38" cy="20" r="1.400" style="fill:#c9b896"/>';
+
+/** The moon as a crescent with a face, looking right, 44 x 44 about (0, 0). Needs chartPaint. */
+const MOON_FACE =
+  '<path d="M9-20A21 21 0 1 0 9 20C4 18 .5 15.500 .5 12C.5 10 3 9.500 3 8.200C3 7.200 1.500 7 1.500 6.300C1.500 5.500 3.600 5.400 3.600 4.400C3.600 3.400 1.600 3 2 2C2.800 1 6.500 1 6.700-.6C6.700-2 3-4.500 2-7.500C1-11 3.500-16 9-20Z" style="fill:url(#bn-moonface)"/>' +
+  '<path d="M-14-13Q-19-6-18 2M-9.500-14Q-15.500-7-14.500 3M-12 12Q-8 16-3 17.500M-15 8Q-12 13.500-7 17" style="fill:none;stroke:#8f6f3a;stroke-opacity:.55;stroke-width:.8;stroke-linecap:round"/>' +
+  '<path d="M-5.500-4Q-2.500-1.600 .5-3.400M-6-7Q-3-9.500 .5-7.600M1.500 6.300Q-.5 6.800-2 5.800" style="fill:none;stroke:#5c4524;stroke-width:1;stroke-linecap:round"/><path d="M-6 3.500a2.400 1.700 0 1 0 .1 0Z" style="fill:#e79a78;fill-opacity:.35"/>';
+
+/**
+ * Where everything goes on a chart W x H: each figure's place [middle x, y]
+ * and the room it has [w, h], the dial's middle and its size across, and the
+ * middles and sizes of the ringed planet and the moon. In parts of the
+ * screen, and sizes in parts of its shorter side.
+ */
+function chartPlan(W, H) {
+  const a = W / H;
+  // two columns of four on a phone, with a gap across the middle for the dial
+  if (a < 0.66)
+    return {
+      room: [0.455, 0.172],
+      spots: [
+        [0.27, 0.12],
+        [0.74, 0.15],
+        [0.26, 0.295],
+        [0.75, 0.33],
+        [0.25, 0.655],
+        [0.75, 0.69],
+        [0.26, 0.83],
+        [0.735, 0.868],
+      ],
+      dial: [0.5, 0.49, 0.4],
+      planet: [0.87, 0.51, 0.2],
+      moon: [0.125, 0.475, 0.16],
+    };
+  // round the edge of a squarer one
+  if (a < 1.45)
+    return {
+      room: [0.29, 0.285],
+      spots: [
+        [0.185, 0.185],
+        [0.5, 0.165],
+        [0.815, 0.2],
+        [0.175, 0.5],
+        [0.825, 0.52],
+        [0.185, 0.815],
+        [0.5, 0.84],
+        [0.815, 0.835],
+      ],
+      dial: [0.5, 0.5, 0.36],
+      planet: [0.665, 0.67, 0.15],
+      moon: [0.335, 0.665, 0.12],
+    };
+  // on a wide one four at each side, and the dial between them
+  const beside = 0.225 + (0.275 - 0.23 / a) / 2; // (the middle of the gap between the outer ones and the dial)
+  return {
+    room: [Math.min(0.2, 0.36 / a), 0.385],
+    spots: [
+      [0.125, 0.265],
+      [0.335, 0.23],
+      [0.665, 0.23],
+      [0.875, 0.265],
+      [0.125, 0.735],
+      [0.335, 0.775],
+      [0.665, 0.775],
+      [0.875, 0.735],
+    ],
+    dial: [0.5, 0.5, 0.45],
+    // (on a phone on its side the game's name is where the moon would be)
+    planet: a < 1.9 ? [1 - beside, 0.51, 0.17] : [0.5, 0.89, 0.16],
+    moon: [a < 1.9 ? beside : 1 - beside, 0.5, 0.13],
+  };
+}
+
 /**
  * Constellations: an old star chart come alive: the Milky Way across a
  * field of stars, rings and rulings in faded gold, a dial slowly turning,
- * a ringed planet, a comet now and then; and one after another the
- * figures are drawn in, star to star, hold a while, and fade.
+ * the moon, a ringed planet, a comet now and then; and one after another the
+ * figures are drawn in, star to star, until what they are lights up too;
+ * then they fade.
  */
 function constellations(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
-  const gold = '#dcc48f';
-  const mid = [W * 0.5, H * 0.46]; // the chart's pole
-  let art =
-    '<defs><radialGradient id="bn-milk"><stop offset="0" stop-color="#aab4ff" stop-opacity=".2"/><stop offset=".6" stop-color="#aab4ff" stop-opacity=".07"/><stop offset="1" stop-color="#aab4ff" stop-opacity="0"/></radialGradient></defs>';
-  // the Milky Way: a band of haze and faint stars, slanting across
-  {
-    const long = Math.hypot(W, H) * 0.62;
-    let dust = '';
-    for (let i = 0; i < Math.round(240 + (W / M) * 80); i++) {
-      const along = between(r, -1, 1) * long;
-      const off = (r() + r() + r() - 1.5) * M * 0.2;
-      dust += `<circle cx="${fx(along)}" cy="${fx(off)}" r="${fx(between(r, 0.3, 0.9))}" style="fill-opacity:${fx(between(r, 0.2, 0.75))}"/>`;
-    }
-    art += `<g transform="translate(${fx(W / 2)} ${fx(H / 2)}) rotate(${W < H ? -58 : -24})"><ellipse rx="${fx(long)}" ry="${fx(M * 0.24)}" style="fill:url(#bn-milk)"/><g style="fill:#e6ebff">${dust}</g></g>`;
-  }
+  const { W, H, M } = view();
+  const plan = chartPlan(W, H);
+  const mid = [W * plan.dial[0], H * plan.dial[1]]; // the chart's pole
+  let art = `<defs>${chartPaint()}</defs>${milkyWay(r, W, H, M, W < H ? -58 : -24)}`;
   // the chart's rulings: rings round the pole, lines out from it, a slanted
   // ring for the sun's path, a frame, and a scale in each corner
   {
@@ -5184,237 +5453,189 @@ function constellations(r) {
       corners += `<path d="${arc(M * 0.2)}${arc(M * 0.23)}${ticks}"/>`;
     }
     art +=
-      `<g style="fill:none;stroke:${gold};stroke-opacity:.085;stroke-width:${fx(Math.max(0.8, M * 0.002))}">${rule}<path d="${spokes}"/></g>` +
-      `<ellipse cx="${fx(mid[0])}" cy="${fx(mid[1])}" rx="${fx(M * 0.56)}" ry="${fx(M * 0.4)}" transform="rotate(-23 ${fx(mid[0])} ${fx(mid[1])})" style="fill:none;stroke:${gold};stroke-opacity:.2;stroke-width:${fx(Math.max(0.8, M * 0.0022))};stroke-dasharray:${fx(M * 0.012)} ${fx(M * 0.012)}"/>` +
-      `<g style="fill:none;stroke:${gold};stroke-opacity:.26;stroke-width:${fx(Math.max(0.8, M * 0.0022))}">${corners}<rect x="${fx(inset)}" y="${fx(inset)}" width="${fx(W - inset * 2)}" height="${fx(H - inset * 2)}" rx="${fx(M * 0.012)}"/><rect x="${fx(inset * 1.5)}" y="${fx(inset * 1.5)}" width="${fx(W - inset * 3)}" height="${fx(H - inset * 3)}" rx="${fx(M * 0.008)}" style="stroke-opacity:.13"/></g>`;
+      `<g style="fill:none;stroke:${CHART_GOLD};stroke-opacity:.085;stroke-width:${fx(Math.max(0.8, M * 0.002))}">${rule}<path d="${spokes}"/></g>` +
+      `<ellipse cx="${fx(mid[0])}" cy="${fx(mid[1])}" rx="${fx(M * 0.56)}" ry="${fx(M * 0.4)}" transform="rotate(-23 ${fx(mid[0])} ${fx(mid[1])})" style="fill:none;stroke:${CHART_GOLD};stroke-opacity:.2;stroke-width:${fx(Math.max(0.8, M * 0.0022))};stroke-dasharray:${fx(M * 0.012)} ${fx(M * 0.012)}"/>` +
+      `<g style="fill:none;stroke:${CHART_GOLD};stroke-opacity:.26;stroke-width:${fx(Math.max(0.8, M * 0.0022))}">${corners}<rect x="${fx(inset)}" y="${fx(inset)}" width="${fx(W - inset * 2)}" height="${fx(H - inset * 2)}" rx="${fx(M * 0.012)}"/><rect x="${fx(inset * 1.5)}" y="${fx(inset * 1.5)}" width="${fx(W - inset * 3)}" height="${fx(H - inset * 3)}" rx="${fx(M * 0.008)}" style="stroke-opacity:.13"/></g>`;
   }
   // the field of stars: mostly white, some warm, some blue
-  for (let i = 0; i < Math.round(150 + (W / M) * 70); i++) {
-    art += `<circle cx="${fx(r() * W)}" cy="${fx(r() * H)}" r="${fx(Math.pow(r(), 2.4) * 1.5 + 0.35)}" style="fill:${pick(r, ['#fff', '#fff', '#dfe7ff', '#ffe9c4', '#ffd2b0', '#cfe0ff'])};fill-opacity:${fx(between(r, 0.3, 0.95))}"/>`;
-  }
-  // The figures: each gets a place on the chart (a grid as near square as
-  // the screen allows, the columns out of step), a size to fit it, a tilt.
-  const a = W / H;
-  const [cols, rows] = a < 0.66 ? [2, 4] : a < 1.6 ? [3, 3] : a < 2.5 ? [4, 2] : [5, 2];
-  // (the middle of a three-by-three grid is left to the dial)
-  const places = [];
-  for (let i = 0; i < cols * rows; i++) if (!(cols === 3 && i === 4)) places.push(i);
-  const count = Math.min(FIGURES.length, places.length);
-  const size = Math.min(W / cols, H / rows) * 0.68;
-  const order = shuffled(r, FIGURES.keys());
-  const turn = shuffled(r, order.keys()); // (which is drawn when)
-  const figures = [];
-  const plans = []; // (for runFigures: when each figure's turn starts, and its pieces' order)
-  let ghost = '';
-  let marks = '';
+  art += starDust(
+    r,
+    Math.round(150 + (W / M) * 70),
+    () => [r() * W, r() * H],
+    [0.9, 3],
+    [0.35, 0.95],
+    ['#ffffff', '#ffffff', '#dfe7ff', '#ffe9c4', '#ffd2b0', '#cfe0ff']
+  );
+  // The figures, each in a place of its own on the chart: always there
+  // faintly, as if printed on it, and the pieces that light up in its turn.
+  const chosen = shuffled(r, Object.values(FIGURES)).slice(0, plan.spots.length);
+  const turn = shuffled(r, chosen.keys()); // (which is drawn when)
+  const fine = Math.max(0.8, M * 0.0024);
+  layout.figures = [];
+  let printed = '';
   let live = '';
-  for (let n = 0; n < count; n++) {
-    const fig = FIGURES[order[n]];
-    const c = places[n] % cols;
-    const row = Math.floor(places[n] / cols);
-    const cx = ((c + 0.5) / cols) * W + between(r, -0.08, 0.08) * (W / cols);
-    const cy =
-      ((row + 0.5 + (cols > 2 ? (c % 2 ? 0.14 : -0.14) : c % 2 ? 0.2 : -0.12)) / rows) * H +
-      between(r, -0.05, 0.05) * (H / rows);
-    const k = size / Math.max(1, fig.h);
-    const tilt = (between(r, -20, 20) * Math.PI) / 180;
-    const stars = fig.stars.map(([x, y, b]) => {
-      const dx = (x - 0.5) * k;
-      const dy = (y - fig.h / 2) * k;
-      return [
-        cx + dx * Math.cos(tilt) - dy * Math.sin(tilt),
-        cy + dx * Math.sin(tilt) + dy * Math.cos(tilt),
-        b,
-      ];
-    });
-    // The figure's own pieces (its lines and its stars' glows) go in a box
-    // round its stars, with room for the glows: the box is what fades when
-    // the figure's time is up.
-    const room = M * 0.04;
-    const bx = Math.min(...stars.map((s) => s[0])) - room;
-    const by = Math.min(...stars.map((s) => s[1])) - room;
-    const bw = Math.max(...stars.map((s) => s[0])) + room - bx;
-    const bh = Math.max(...stars.map((s) => s[1])) + room - by;
-    const lines = [];
-    const angles = [];
+  chosen.forEach((fig, n) => {
+    const [bw, bh] = [fig.box[2] - fig.box[0], fig.box[3] - fig.box[1]];
+    const k = Math.min(M * 0.62, (W * plan.room[0] * 100) / bw, (H * plan.room[1] * 100) / bh);
+    const [x, y] = [W * plan.spots[n][0], H * plan.spots[n][1]];
+    const { at, stars } = charted(fig, x, y, k, between(r, -7, 7));
+    const lines = starLines(fig, stars);
+    printed +=
+      engraving(fig, at, k, fine * 0.8, `stroke:${CHART_GOLD};stroke-opacity:.24`) +
+      `<path d="${lines}" style="fill:none;stroke:#aebcff;stroke-opacity:.24;stroke-width:${fx(fine)}"/>` +
+      stars.map((star) => chartStar(star, M)).join('');
+    // Its own pieces (its lines, its stars' glows, and its engraving in brighter
+    // gold) go in a box that just holds it: the box is what fades when its time is up.
+    const half = Math.max(bw, bh) * (k / 200) + M * 0.04;
+    const [left, top] = [x - half, y - half];
     const lit = new Map(); // star -> the beat at which the pen first reaches it
-    let pieces = '';
+    let pieces = el(
+      'bn-engraved',
+      { '--beat': fig.lines.length },
+      `<svg viewBox="${fx(left)} ${fx(top)} ${fx(half * 2)} ${fx(half * 2)}">${engraving(fig, at, k, fine * 1.1, 'stroke:#ffe3a3;stroke-opacity:.85')}</svg>`
+    );
     fig.lines.forEach(([i, j], li) => {
-      const [x0, y0] = stars[i];
-      const [x1, y1] = stars[j];
-      const len = Math.hypot(x1 - x0, y1 - y0);
-      const ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
-      lines.push([x0, y0, len, ang]);
-      angles.push(fx(ang));
+      const [[x0, y0], [x1, y1]] = [stars[i], stars[j]];
       if (!lit.has(i)) lit.set(i, li); // where the line starts: as it starts
       if (!lit.has(j)) lit.set(j, li + 1); // where it ends: as it gets there
-      // always there, faintly, as on a printed chart
-      ghost += `M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`;
       pieces += el('bn-line', {
-        left: `${fx(x0 - bx)}px`,
-        top: `${fx(y0 - by)}px`,
-        width: `${fx(len)}px`,
-        '--a': `${fx(ang)}deg`,
+        left: `${fx(x0 - left)}px`,
+        top: `${fx(y0 - top)}px`,
+        width: `${fx(Math.hypot(x1 - x0, y1 - y0))}px`,
+        '--a': deg((Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI),
       });
     });
-    stars.forEach(([x, y, b], i) => {
-      const rad = M * (0.0035 + b * 0.0022);
-      marks +=
-        (b === 3
-          ? `<path transform="translate(${fx(x)} ${fx(y)}) scale(${fx(rad / 3.2)})" d="${RAYED}" style="fill:#fff"/>`
-          : '') +
-        `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad)}" style="fill:#fff"/>` +
-        `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad * 2.1)}" style="fill:none;stroke:${gold};stroke-opacity:.55;stroke-width:${fx(Math.max(0.6, M * 0.0016))}"/>`;
-      const g = M * (0.016 + b * 0.006);
+    stars.forEach(([sx, sy, bright], i) => {
+      const g = M * (0.016 + bright * 0.006);
       pieces += el('bn-lit', {
-        left: `${fx(x - g - bx)}px`,
-        top: `${fx(y - g - by)}px`,
+        left: `${fx(sx - g - left)}px`,
+        top: `${fx(sy - g - top)}px`,
         width: `${fx(g * 2)}px`,
         height: `${fx(g * 2)}px`,
+        '--beat': lit.get(i) ?? 0,
       });
     });
     live += el(
       'bn-figure',
-      { left: `${fx(bx)}px`, top: `${fx(by)}px`, width: `${fx(bw)}px`, height: `${fx(bh)}px` },
+      {
+        left: `${fx(left)}px`,
+        top: `${fx(top)}px`,
+        width: `${fx(half * 2)}px`,
+        height: `${fx(half * 2)}px`,
+        '--turn': Math.round((turn[n] / chosen.length) * STAR_BEATS), // (when in the round its turn begins)
+      },
       pieces
     );
-    plans.push({
-      t0: Math.round((turn[n] / count) * STAR_BEATS), // when in the round its turn begins
-      angles,
-      lit: stars.map((_, i) => lit.get(i) ?? 0),
+    layout.figures.push({
+      left,
+      top,
+      size: half * 2,
+      at,
+      k,
+      name: Object.keys(FIGURES).find((key) => FIGURES[key] === fig),
+      stars,
     });
-    figures.push({ stars, lines });
-  }
-  layout.figures = figures;
-  art +=
-    `<path d="${ghost}" style="fill:none;stroke:#aebcff;stroke-opacity:.16;stroke-width:${fx(Math.max(0.8, M * 0.0024))}"/>` +
-    marks;
+  });
   let h =
-    el('bg-glow', { background: 'radial-gradient(circle at 50% 42%, #18214d, #0c1232 55%, #060818)' }) +
-    screen(art);
-  // the dial at the pole: two rings of marks turning opposite ways, round a compass star
-  {
-    // one ring of the dial: two circles, `n` tick marks round it (every
-    // `every`-th one longer) and twelve small gems outside
-    const ring = (rad, n, every) => {
-      let ticks = '';
-      for (let i = 0; i < n; i++) {
-        const t = (i / n) * Math.PI * 2;
-        const r1 = i % every ? rad - 2.2 : rad - 5;
-        ticks += `M${fx(Math.cos(t) * rad)} ${fx(Math.sin(t) * rad)}L${fx(Math.cos(t) * r1)} ${fx(Math.sin(t) * r1)}`;
-      }
-      let gems = '';
-      for (let i = 0; i < 12; i++) {
-        const t = (i / 12) * Math.PI * 2;
-        gems += `<path transform="translate(${fx(Math.cos(t) * (rad + 3.4))} ${fx(Math.sin(t) * (rad + 3.4))}) rotate(${fx((t * 180) / Math.PI)})" d="M-1.6 0 0-1.1 1.6 0 0 1.1Z" style="fill:${gold};stroke:none"/>`;
-      }
-      return `<circle r="${rad}"/><circle r="${rad - 6}" style="stroke-opacity:.5"/><path d="${ticks}"/>${gems}`;
-    };
-    const s = M * 0.5;
-    // a turning layer of the dial holding the drawing `inner`: once round
-    // every `secs` seconds, backwards with the class ' bn-rev'
-    const dial = (inner, secs, cls) =>
-      el(
-        'bn-dial',
-        {
-          left: `${fx(mid[0] - s / 2)}px`,
-          top: `${fx(mid[1] - s / 2)}px`,
-          width: `${fx(s)}px`,
-          height: `${fx(s)}px`,
-        },
-        `<div class="bn-spin${cls}" style="--sd:${secs}s"><svg viewBox="-50 -50 100 100"><g style="fill:none;stroke:${gold};stroke-opacity:.6;stroke-width:.4">${inner}</g></svg></div>`
-      );
-    h +=
-      dial(ring(44, 72, 6), 360, '') +
-      dial(
-        ring(30, 48, 4) +
-          `<path d="M0-13 2.4-2.4 13 0 2.4 2.4 0 13-2.4 2.4-13 0-2.4-2.4Z" style="fill:${gold};fill-opacity:.35"/><path d="M0-8 1.2-1.2 8 0 1.2 1.2 0 8-1.2 1.2-8 0-1.2-1.2Z" transform="rotate(45)" style="fill:${gold};fill-opacity:.25;stroke:none"/>`,
-        260,
-        ' bn-rev'
-      );
-  }
+    el('bg-glow', {
+      background: `radial-gradient(circle at ${fx(plan.dial[0] * 100)}% ${fx(plan.dial[1] * 100)}%, #1b2557, #0d1438 55%, #060818)`,
+    }) + screen(art + printed);
+  // the dial at the pole: two rings turning opposite ways
+  const s = M * plan.dial[2];
+  h += turning(outerDial(), ...mid, s, 360) + turning(innerDial(), ...mid, s, 260, ' bn-rev');
   h += live;
-  // a ringed planet riding low on one side
-  {
-    const s = M * 0.11;
-    h += el(
-      'bg-shape bg-float',
-      {
-        left: `${fx(W * 0.86 - s)}px`,
-        top: `${fx(H * 0.61 - s / 2)}px`,
-        width: `${fx(s * 2)}px`,
-        height: `${fx(s)}px`,
-        '--dx': '-3vmin',
-        '--dy': '-2vmin',
-        '--d': '38s',
-        '--delay': '-9s',
-      },
-      '<svg viewBox="-50 -25 100 50"><ellipse rx="44" ry="11" transform="rotate(-16)" style="fill:none;stroke:#f1dcae;stroke-opacity:.75;stroke-width:3.2"/>' +
-        '<circle r="17" style="fill:#e3c48c"/><path d="M-16.4-4.6C-8-1 8-1 16.4-4.6M-17 2.6C-8 6.6 8 6.6 17 2.6M-13.4 10.4C-6 13.4 6 13.4 13.4 10.4" style="fill:none;stroke:#b98f52;stroke-width:2;stroke-opacity:.6"/>' +
-        '<circle cx="-5" cy="-6" r="17" style="fill:#fff;fill-opacity:.12"/>' +
-        '<path d="M-42.3 12.1A44 11 -16 0 0 42.3-12.1" style="fill:none;stroke:#f1dcae;stroke-opacity:.9;stroke-width:3.2"/></svg>'
-    );
-  }
+  // a ringed planet to one side of it and the moon to the other
+  const [p, m] = [M * plan.planet[2], M * plan.moon[2]];
+  h +=
+    sprite(
+      'bg-float',
+      W * plan.planet[0] - p / 2,
+      H * plan.planet[1] - p * 0.3,
+      p,
+      p * 0.6,
+      '-50 -30 100 60',
+      RINGED_PLANET,
+      { '--dx': '-1.5vmin', '--dy': '-1.5vmin', '--d': '38s', '--delay': '-9s' }
+    ) +
+    sprite('bg-float', W * plan.moon[0] - m / 2, H * plan.moon[1] - m / 2, m, m, '-26 -22 44 44', MOON_FACE, {
+      '--dx': '1vmin',
+      '--dy': '1.6vmin',
+      '--d': '31s',
+      '--delay': '-4s',
+    });
   // stars that twinkle
-  for (let i = 0; i < 16; i++) {
-    const s = between(r, 1.6, 3.2);
-    h += el(
-      'bg-shape bg-twinkle',
-      {
-        left: `${fx(between(r, 3, 95))}%`,
-        top: `${fx(between(r, 3, 95))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--d': `${fx(between(r, 2.4, 5.5))}s`,
-        '--delay': `${fx(-r() * 5.5)}s`,
-      },
-      `<svg viewBox="-10 -10 20 20"><path d="${RAYED}" style="fill:#fff"/></svg>`
+  for (let i = 0; i < 12; i++) {
+    const size = M * between(r, 0.016, 0.032);
+    h += sprite(
+      'bg-twinkle',
+      W * between(r, 0.03, 0.95),
+      H * between(r, 0.03, 0.95),
+      size,
+      size,
+      '-10 -10 20 20',
+      `<path d="${RAYED}" style="fill:#fff"/>`,
+      timing(r, 2.4, 5.5)
     );
   }
   // a comet, crossing now and then
-  h += el(
-    'bn-comet',
-    {
-      left: `${fx(W * 0.95)}px`,
-      top: `${fx(H * 0.06)}px`,
-      width: `${fx(M * 0.3)}px`,
-      height: `${fx(M * 0.03)}px`,
-      '--d': '38s',
-      '--delay': '-20s',
-    },
-    '<svg viewBox="0 0 100 10" preserveAspectRatio="none"><defs><linearGradient id="bn-tail"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#cfe0ff" stop-opacity=".8"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient></defs><path d="M2 5C10 1 60 3.6 100 5C60 6.4 10 9 2 5Z" style="fill:url(#bn-tail)"/><circle cx="4" cy="5" r="3.2" style="fill:#fff"/></svg>'
-  );
+  h += sprite('bn-comet', W * 0.95, H * 0.06, M * 0.36, M * 0.045, '0 0 160 20', COMET, {
+    '--d': '38s',
+    '--delay': '-20s',
+  });
   // (the figures are drawn by script once the page has them: runFigures)
-  return { html: h, after: (box) => runFigures(box, plans) };
+  return { html: h, after: runFigures };
 }
 
-/** Win: every figure blazes at once and meteors rain across the chart (and the figures are drawn faster). */
+/** A comet, flying left, 160 x 20: a bright head and two tails. */
+const COMET =
+  `<defs>${lin(
+    'bn-tail',
+    [
+      [0, '#fff'],
+      [0.12, '#cfe0ff', 0.8],
+      [1, '#cfe0ff', 0],
+    ],
+    [0, 0, 1, 0]
+  )}</defs>` +
+  '<path d="M4 12C16 5 96 5 160 9C96 13 16 18 4 12Z" style="fill:url(#bn-tail)"/><path d="M6 9C24 1 80-1 140-4C84 6 30 11 8 13Z" style="fill:url(#bn-tail);fill-opacity:.6"/><circle cx="9" cy="11.500" r="8" style="fill:#cfe0ff;fill-opacity:.25"/><circle cx="8" cy="11.500" r="4.200" style="fill:#fff"/>';
+
+/**
+ * Win: the figures blaze, one after another, in starlight and gold, while
+ * meteors rain across the chart (and the figures are drawn faster).
+ */
 function constellationsWin(r) {
-  const figs = layout.figures || [];
+  const { M } = view();
+  const fine = Math.max(1, M * 0.003);
   let h = '';
-  figs.forEach((f, fi) => {
-    const t0 = 0.15 + fi * 0.13;
-    for (const [x, y, len, ang] of f.lines) {
-      h += el('bn-line bn-blaze', {
-        left: `${fx(x)}px`,
-        top: `${fx(y)}px`,
-        width: `${fx(len)}px`,
-        '--a': `${fx(ang)}deg`,
-        '--t': `${fx(t0)}s`,
-      });
-    }
-    for (const [x, y, b] of f.stars) {
-      const s = 14 + b * 7;
-      h += el('bn-glint', {
-        left: `${fx(x - s / 2)}px`,
-        top: `${fx(y - s / 2)}px`,
-        width: `${s}px`,
-        height: `${s}px`,
-        '--t': `${fx(t0 + r() * 0.5)}s`,
-      });
-    }
+  shuffled(r, layout.figures || []).forEach(({ left, top, size, at, k, name, stars }, i) => {
+    const fig = FIGURES[name];
+    const t = 0.1 + i * 0.24;
+    const place = [left, top, size, size, `${fx(left)} ${fx(top)} ${fx(size)} ${fx(size)}`];
+    const lines = starLines(fig, stars);
+    const lights = stars
+      .map(
+        ([x, y, bright]) =>
+          `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(M * (0.02 + bright * 0.008))}" style="fill:url(#bn-starlight)"/><path transform="translate(${fx(x)} ${fx(y)}) scale(${fx(M * (0.0012 + bright * 0.0007))})" d="${RAYED}" style="fill:#fff"/>`
+      )
+      .join('');
+    // (two pieces for each: first its stars and lines, then what it is)
+    h +=
+      sprite(
+        'bn-blazing',
+        ...place,
+        `<path d="${lines}" style="fill:none;stroke:#8fa8ff;stroke-opacity:.35;stroke-width:${fx(fine * 4)};stroke-linecap:round"/><path d="${lines}" style="fill:none;stroke:#fff;stroke-width:${fx(fine * 1.3)};stroke-linecap:round"/>${lights}`,
+        { '--t': `${fx(t)}s` }
+      ) +
+      sprite(
+        'bn-blazing bn-blazing-gold',
+        ...place,
+        engraving(fig, at, k, fine * 4.5, 'stroke:#ffc861;stroke-opacity:.22') +
+          engraving(fig, at, k, fine * 1.1, 'stroke:#ffedbd'),
+        { '--t': `${fx(t + 0.3)}s` }
+      );
   });
-  for (let i = 0; i < 14; i++) {
+  h += defs(starGlow());
+  for (let i = 0; i < 12; i++) {
     h += el('bg-meteor', {
       left: `${fx(between(r, -10, 75))}%`,
       top: `${fx(between(r, -6, 60))}%`,
