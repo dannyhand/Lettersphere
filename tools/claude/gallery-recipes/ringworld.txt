@@ -1,0 +1,321 @@
+@@about
+A great ring world arching up from behind a dark planet as the sun comes up, with a banded giant, a moon and passing ships, all seen through a ship's display. It's all SVG, moved by CSS.
+@@one ringWorld
+@@call ringWorld(320)
+@@win The ring wakes: waves of light spread out under it, its lights run along it, the sun flares and ships rush by.
+@@things
+/** A whole ring world round its sun, `size` px across, hanging there. Another `seed` gives it other lands and seas. */
+export function ringWorld(size, seed = 5) {
+  const r = seeded(seed);
+  const [N, rx, ry, wide] = [180, 93, 40, 18];
+  /** The place on piece i of the far half (0 at its right end, N at its left), f of the way from its upper edge to its lower one. */
+  const at = (i, f) => [rx * Math.cos((i / N) * Math.PI), -ry * Math.sin((i / N) * Math.PI) + wide * f];
+  /** A number, or a function of i that gives one. */
+  const of = (f, i) => (typeof f === 'function' ? f(i) : f);
+  /** A line along the far half, f of the way down, from piece i0 to i1. */
+  const line = (f, i0 = 0, i1 = N) => {
+    let d = '';
+    for (let i = i0; i <= i1; i++) d += `${i > i0 ? 'L' : 'M'}${at(i, of(f, i)).map(fx).join(' ')}`;
+    return d;
+  };
+  /** The part of the far half from piece i0 to i1, and from f0 to f1 down. */
+  const part = (i0, i1, f0, f1) => {
+    const pts = [];
+    for (let i = i0; i <= i1; i++) pts.push(at(i, of(f0, i)));
+    for (let i = i1; i >= i0; i--) pts.push(at(i, of(f1, i)));
+    return `M${pts.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+  };
+  const land = ringLand(r, { N, at, part, line, width: () => wide }, 230);
+  // the near half: the outside of the ring, all metal, with windows in it
+  const hull = `M${-rx} 0A${rx} ${ry} 0 0 0 ${rx} 0V${wide}A${rx} ${ry} 0 0 1 ${-rx} ${wide}Z`;
+  /** The place on the near half, `a` degrees round from its left end, f of the way down. */
+  const near = (a, f) => [-rx * Math.cos((a * Math.PI) / 180), ry * Math.sin((a * Math.PI) / 180) + wide * f].map(fx).join(' ');
+  let [seams, dark, windows, warm] = ['', '', '', ''];
+  for (let a = 4; a < 178; a += 4) {
+    seams += `M${near(a, 0)}L${near(a, 1)}`;
+    if (r() < 0.45) dark += `M${near(a, 0.12)}L${near(a + 4, 0.12)}L${near(a + 4, 0.48)}L${near(a, 0.48)}Z`;
+    if (r() < 0.4) dark += `M${near(a, 0.55)}L${near(a + 4, 0.55)}L${near(a + 4, 0.9)}L${near(a, 0.9)}Z`;
+    for (const f of [0.3, 0.72])
+      for (const b of [1, 2.2, 3.3]) {
+        if (r() < 0.55) windows += `M${near(a + b, f)}h.01`;
+        else if (r() < 0.3) warm += `M${near(a + b, f)}h.01`;
+      }
+  }
+  return box(
+    size,
+    size,
+    el('ringworld-aura', { left: '26%', top: '26%', width: '48%', height: '48%', '--d': '5s' }) +
+      sprite(
+        'ringworld-hang',
+        0,
+        0,
+        size,
+        size,
+        '-100 -92 200 200',
+        `<g transform="rotate(-15)">${land.back}<path d="${land.outer}" style="stroke:#8ff3f8;stroke-width:1"/><path d="${land.lamps.map(([x, y]) => oval(x, y, 0.8, 0.8)).join('')}" style="fill:#d8ffff"/>` +
+          `<defs>${rad('ringworld-star', [[0, '#fff'], [0.55, '#fff6e0'], [1, '#ffc173']])}${lin('ringworld-hull', [[0, '#6b8496'], [0.25, '#3d5262'], [1, '#17232e']])}</defs><circle cy="4" r="15" style="fill:url(#ringworld-star)"/>` +
+          `<path d="${hull}" style="fill:url(#ringworld-hull)"/><path d="${dark}" style="fill:#0f1a24;fill-opacity:.55"/><path d="${seams}" style="stroke:#0c151d;stroke-width:.5"/>` +
+          `<path d="${windows}" style="stroke:#8ff3f8;stroke-width:1.1"/><path d="${warm}" style="stroke:#ffc173;stroke-width:1.2"/>` +
+          `<path d="M${-rx} 0A${rx} ${ry} 0 0 0 ${rx} 0" style="stroke:#8ff3f8;stroke-width:1.300"/><path d="M${-rx} ${wide}A${rx} ${ry} 0 0 0 ${rx} ${wide}" style="stroke:#ff9a3c;stroke-width:.8;stroke-opacity:.8"/></g>`
+      )
+  );
+}
+
+/** Part of the ring from nearby, with its seas and lands and the wall along its edge, filling a box of `w` x `h` px. */
+export function ringPiece(w, h, seed = 6) {
+  const r = seeded(seed);
+  const M = Math.min(h * 7.4, w * 5);
+  const ring = { cx: w * 0.52, cy: h * 1.62, rx: w * 1.05, ry: h * 1.36, rot: -5 };
+  const ribbon = ringRibbon(ring, M);
+  const land = ringLand(r, ribbon, M, 1.6);
+  const m = Math.min(w, h);
+  const sky = starDust(r, Math.round((w * h) / 500), () => [r() * w, r() * h], [0.8, 2.4], [0.35, 1]);
+  /** One light on its wall, coming on and going off as the light runs along. */
+  const light = ([x, y, f, s]) =>
+    el('ringworld-run', { left: `${fx(x - s * 2.2)}px`, top: `${fx(y - s * 2.2)}px`, width: `${fx(s * 4.4)}px`, height: `${fx(s * 4.4)}px`, '--delay': `${fx(-f * 14)}s` });
+  return box(
+    w,
+    h,
+    el('ringworld-full', { background: 'linear-gradient(#040a12, #0a1a28)' }) +
+      screen(
+        `${sky}${ringHalo(ring, m * 2.4, '#2fd6e0')}${land.back}` +
+          `<path d="${land.lamps.map(([x, y, , s]) => oval(x, y, s, s)).join('')}" style="fill:#aef6fb"/><path d="${land.outer}" style="stroke:#2fd6e0;stroke-width:${fx(m * 0.024)}"/><path d="${land.outer}" style="stroke:#fff;stroke-opacity:.8;stroke-width:${fx(m * 0.008)}"/>`
+      ) +
+      land.lamps
+        .filter(([x, y]) => x > -9 && x < w + 9 && y > 0 && y < h)
+        .map(light)
+        .join(''),
+    'ringworld-cut'
+  );
+}
+
+/** A small ship, `size` px across, its engines burning. */
+export const ship = (size) =>
+  box(size, size, sprite('ringworld-fly', 0, 0, size, size, '-64 -42 86 84', `${defs(shipTrail())}<g transform="rotate(-10 -20 0)">${RING_SHIP}</g>`));
+
+/** The sun coming up over the dark side of a planet, with the lights of its cities, filling a box of `w` x `h` px. */
+export function sunrise(w, h, seed = 8) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const q = Math.max(w, h) * 1.5;
+  const planet = { x: w * 0.46, y: h * 0.56 + q, r: q };
+  const sun = { x: w * 0.72, y: planet.y - Math.sqrt(q * q - (w * 0.26) ** 2) - 2 };
+  /** Something round the sun: `wide` and `high` px. */
+  const at = (cls, wide, high, more = {}) =>
+    el(cls, { left: `${fx(sun.x - wide / 2)}px`, top: `${fx(sun.y - high / 2)}px`, width: `${fx(wide)}px`, height: `${fx(high)}px`, margin: '0', ...more });
+  return box(
+    w,
+    h,
+    el('ringworld-full', { background: 'linear-gradient(#040a12, #0a1a28)' }) +
+      screen(starDust(r, Math.round((w * h) / 600), () => [r() * w, r() * h * 0.6], [0.8, 2.4], [0.35, 1]) + dawnPlanet(r, planet, w, h, m, sun)) +
+      at('ringworld-pulse bx-sun', m * 0.5, m * 0.5, { '--o': 0.95, '--d': '6s' }) +
+      at('bx-sun-core', m * 0.05, m * 0.05, { 'box-shadow': `0 0 ${fx(m * 0.04)}px #fff, 0 0 ${fx(m * 0.1)}px #ff9a3c` }) +
+      at('bx-glare', m * 2, Math.max(m * 0.01, 2)),
+    'ringworld-cut'
+  );
+}
+
+/** A giant planet of many bands with a storm on it, `size` px across, hanging there. */
+export const giant = (size) => box(size, size, sprite('ringworld-hang', 0, 0, size, size, '-108 -108 216 216', bandedGiant()));
+
+/** A ship's display: a compass, a scale, a target that it turns round and what it reads there, filling a box of `w` x `h` px. */
+export function display(w, h, seed = 3) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const [x, y] = [w / 2 - m * 0.2, h * 0.56];
+  let [faint, bright] = ['', ''];
+  for (let k = -12; k <= 12; k++) faint += `M${fx(w / 2 + k * m * 0.045)} ${fx(m * 0.07)}v${fx(m * (k % 4 ? 0.025 : 0.05))}`;
+  for (let k = 0; k <= 20; k++) faint += `M${fx(w - m * 0.08)} ${fx(h * 0.22 + (k * h * 0.6) / 20)}h${fx(-m * (k % 5 ? 0.025 : 0.05))}`;
+  for (const [u, v] of [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ]) {
+    const [cx, cy] = [u ? w - m * 0.04 : m * 0.04, v ? h - m * 0.04 : m * 0.04];
+    bright += `M${fx(cx)} ${fx(cy + (v ? -1 : 1) * m * 0.12)}V${fx(cy)}H${fx(cx + (u ? -1 : 1) * m * 0.12)}`;
+  }
+  // what it reads: a line from the target to a card of bars, each growing and shrinking
+  const card = [x + m * 0.3, y - m * 0.26];
+  bright += `M${fx(x + m * 0.13)} ${fx(y - m * 0.13)}L${fx(card[0])} ${fx(card[1] + m * 0.12)}V${fx(card[1])}H${fx(card[0] + m * 0.3)}`;
+  let bars = '';
+  for (let k = 0; k < 4; k++)
+    bars += el('ringworld-bar', {
+      left: `${fx(card[0] + m * 0.025)}px`,
+      top: `${fx(card[1] + m * (0.035 + k * 0.05))}px`,
+      width: `${fx(m * between(r, 0.16, 0.27))}px`,
+      height: `${fx(m * 0.022)}px`,
+      ...timing(r, 2.2, 4),
+    });
+  const lock = m * 0.44;
+  return box(
+    w,
+    h,
+    screen(
+      `<path d="${faint}" style="stroke:#2fd6e0;stroke-width:1.4;stroke-opacity:.5"/><path d="${bright}" style="stroke:#2fd6e0;stroke-width:1.8;stroke-opacity:.8"/><path d="M${fx(w / 2)} ${fx(m * 0.15)}l${fx(m * 0.02)} ${fx(m * 0.035)}h${fx(-m * 0.04)}Z" style="fill:#ff9a3c"/>` +
+        put(farWorld('moon'), x, y, m * 0.0006)
+    ) +
+      bars +
+      sprite('ringworld-spin', x - lock / 2, y - lock / 2, lock, lock, '-54 -54 108 108', RETICLE, { '--d': '14s' }) +
+      el('ringworld-sweep', { '--d': '5s' }),
+    'ringworld-cut'
+  );
+}
+
+/** Three ships crossing together now and then, others by themselves, filling a box of `w` x `h` px. */
+export function shipsPassing(w, h, seed = 4) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let ships = '';
+  /** Something that crosses: its place down the box, width, seconds, and which part of the way it starts. */
+  const cross = (y, wide, secs, start, inside, view) =>
+    sprite('ringworld-cross', 0, h * y, wide, wide * 0.4, view, inside, { '--d': `${secs}s`, '--delay': `${fx(-secs * start)}s`, '--from': `${fx(-wide * 1.1)}px`, '--to': `${fx(w + wide * 0.1)}px` });
+  ships += cross(0.08, m * 0.28, 9, 0.35, RING_SHIP, '-64 -17 86 34');
+  ships += cross(0.3, m * 0.8, 6.5, 0.6, ringShips(), '-106 -30 130 52');
+  ships += cross(0.74, m * 0.4, 7.5, 0.2, RING_SHIP, '-64 -17 86 34');
+  return box(w, h, screen(defs(shipTrail()) + starDust(r, Math.round((w * h) / 500), () => [r() * w, r() * h], [0.8, 2.4], [0.35, 1])) + ships, 'ringworld-cut');
+}
+
+/** Waves of light spreading out from behind a planet, filling a box of `w` x `h` px. */
+export function waves(w, h, seed = 2) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const q = Math.max(w, h) * 1.5;
+  const planet = { x: w / 2, y: h * 0.8 + q, r: q };
+  const [rx, ry] = [w * 0.42, h * 0.62];
+  const colours = ['#aef6fb', '#2fd6e0', '#aef6fb', '#ff9a3c'];
+  return box(
+    w,
+    h,
+    el('ringworld-full', { background: 'linear-gradient(#040a12, #0a1a28)' }) +
+      screen(starDust(r, Math.round((w * h) / 600), () => [r() * w, r() * h * 0.8], [0.8, 2.4], [0.35, 1])) +
+      el(
+        '',
+        { left: `${fx(w / 2 - rx)}px`, top: `${fx(h * 0.84 - rx)}px`, width: `${fx(rx * 2)}px`, height: `${fx(rx)}px`, 'transform-origin': '50% 100%', transform: `scaleY(${fx(ry / rx)})` },
+        `<svg class="ringworld-full bx-waves ringworld-again" style="--r:${fx(rx)}px">${colours
+          .map((c, i) => `<circle cx="${fx(rx)}" cy="${fx(rx)}" style="stroke:${c};stroke-width:${fx(Math.max(m * 0.008, 1.5))};--t:${fx(-i * 0.8)}s"/>`)
+          .join('')}</svg>`
+      ) +
+      screen(dawnPlanet(r, planet, w, h, m, { x: w / 2, y: planet.y - q })),
+    'ringworld-cut'
+  );
+}
+@@css
+/* the light round the ring world's sun */
+.ringworld-aura {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 226, 170, 0.75), rgba(255, 170, 90, 0.28) 45%, transparent);
+  animation: ringworld-aura var(--d) ease-in-out infinite alternate;
+}
+@keyframes ringworld-aura {
+  from {
+    transform: scale(0.86);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+/* something big, hanging in space */
+.ringworld-hang {
+  will-change: transform;
+  animation: ringworld-hang 7s ease-in-out infinite alternate;
+}
+@keyframes ringworld-hang {
+  from {
+    transform: translateY(1.2%) rotate(-1.2deg);
+  }
+  to {
+    transform: translateY(-1.2%) rotate(1.2deg);
+  }
+}
+/* a ship holding its course */
+.ringworld-fly {
+  will-change: transform;
+  animation: ringworld-fly 2.6s ease-in-out infinite alternate;
+}
+@keyframes ringworld-fly {
+  from {
+    transform: translate(-1.5%, 2%) rotate(-1.5deg);
+  }
+  to {
+    transform: translate(1.5%, -2%) rotate(1.5deg);
+  }
+}
+/* and ships crossing */
+.ringworld-cross {
+  will-change: transform;
+  animation: ringworld-cross var(--d) linear var(--delay) infinite;
+}
+@keyframes ringworld-cross {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+/* lights coming on one after another along the ring's wall */
+.ringworld-run {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 25%, rgba(47, 214, 224, 0.75) 45%, transparent);
+  opacity: 0;
+  animation: ringworld-run 3s ease-out var(--delay) infinite;
+}
+@keyframes ringworld-run {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+/* what the display reads: bars that grow and shrink */
+.ringworld-bar {
+  border-radius: 1cqmin;
+  background: rgba(47, 214, 224, 0.75);
+  transform-origin: 0 50%;
+  animation: ringworld-bar var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes ringworld-bar {
+  from {
+    transform: scaleX(0.35);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* a line of light sweeping down the display */
+.ringworld-sweep {
+  inset: 0;
+  background: linear-gradient(transparent 70%, rgba(47, 214, 224, 0.03) 85%, rgba(47, 214, 224, 0.16) 99.4%, transparent);
+  animation: ringworld-sweep var(--d) linear infinite;
+}
+@keyframes ringworld-sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(30%);
+  }
+}
+/* waves without end */
+.ringworld-again circle {
+  animation-duration: 3.2s;
+  animation-iteration-count: infinite;
+}
+@@paper radial-gradient(circle, #14283a, #050d16)
+@@items
+{ id: 'ring', name: { en: 'Ring world', es: 'Mundo anillo' }, draw: (s) => ringWorld(s) },
+{ id: 'piece', name: { en: 'Part of the ring', es: 'Parte del anillo' }, fills: true, wide: true, draw: (w, h) => ringPiece(w, h) },
+{ id: 'ship', name: { en: 'Ship', es: 'Nave' }, draw: (s) => ship(s) },
+{ id: 'sunrise', name: { en: 'Sunrise from space', es: 'Amanecer desde el espacio' }, fills: true, draw: (w, h) => sunrise(w, h) },
+{ id: 'giant', name: { en: 'Giant planet', es: 'Planeta gigante' }, draw: (s) => giant(s) },
+{ id: 'display', name: { en: 'Ship’s display', es: 'Pantalla de la nave' }, fills: true, wide: true, draw: (w, h) => display(w, h) },
+{ id: 'ships', name: { en: 'Ships passing', es: 'Naves que pasan' }, fills: true, draw: (w, h) => shipsPassing(w, h) },
+{ id: 'waves', name: { en: 'Waves of light', es: 'Ondas de luz' }, fills: true, draw: (w, h) => waves(w, h) },

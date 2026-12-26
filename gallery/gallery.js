@@ -71,6 +71,7 @@ const READY = [
   'cosmos',
   'deep-sea',
   'circuit',
+  'ringworld',
 ];
 
 const main = document.getElementById('gallery');

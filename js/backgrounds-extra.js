@@ -1058,317 +1058,7 @@ export const EXTRA_DESIGNS = {
     return h;
   },
 
-  // A ringworld rising from the horizon of a dark planet at sunrise: the
-  // inside of the ring is a ribbon of seas, lands and clouds, lit on the sun's
-  // side and dotted with lights on the night side. Over it a holographic
-  // display: a target locked on the ring, turning reticles, corner brackets, a
-  // range ladder and a slow scan line. Now and then a ship crosses.
-  ringworld(r) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const M = Math.min(W, H);
-    const horizon = H * 0.82; // top of the planet
-    const planetR = Math.max(W, H) * 1.6;
-    const pcx = W / 2;
-    const pcy = horizon + planetR;
-    // the planet's edge (a huge circle below the horizon): its height at x
-    const limbY = (x) => pcy - Math.sqrt(Math.max(planetR * planetR - (x - pcx) ** 2, 0));
-    const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
-    const sun = { x: W * 0.82, y: limbY(W * 0.82) - 2 };
-    layout.ring = ring;
-    layout.horizon = horizon;
-    layout.sun = sun;
-    layout.planet = { x: pcx, y: pcy, r: planetR };
-    const cos = Math.cos((ring.rot * Math.PI) / 180);
-    const sin = Math.sin((ring.rot * Math.PI) / 180);
-    // a point on the ring's rim (a = 0 right, PI/2 top), moved `off` px inwards
-    const at = (a, off = 0) => {
-      let nx = Math.cos(a) / ring.rx;
-      let ny = -Math.sin(a) / ring.ry;
-      const nl = Math.hypot(nx, ny);
-      nx /= nl;
-      ny /= nl;
-      const x = ring.rx * Math.cos(a) - nx * off;
-      const y = -ring.ry * Math.sin(a) - ny * off;
-      return [ring.cx + x * cos - y * sin, ring.cy + x * sin + y * cos];
-    };
-    // the ribbon is narrow far away at the top and widens as it comes towards us
-    const width = (a) => M * (0.042 + 0.11 * Math.pow(1 - Math.sin(a), 1.3));
-    const N = 180;
-    const A0 = -0.03 * Math.PI; // (the legs end off-screen: further round, they would come back into view)
-    const A1 = 1.03 * Math.PI;
-    // the ribbon in N segments: segment i's angle round the ring; the point a
-    // fraction f across the ribbon's width there (0 inner edge, 1 outer); a point as path data
-    const angle = (i) => A0 + (i / N) * (A1 - A0);
-    // the point a fraction `f` across the ribbon's width at segment i (0 its
-    // inner edge, 1 its outer)
-    const across = (i, f) => at(angle(i), width(angle(i)) * f);
-    // a point as path data: "x y"
-    const P = ([x, y]) => `${fx(x)} ${fx(y)}`;
-    // a strip of the ribbon from segment i0 to i1, between fractions f0 and f1 across
-    const strip = (i0, i1, f0, f1) => {
-      let d = `M${P(across(i0, f0))}`;
-      for (let i = i0 + 1; i <= i1; i++) d += `L${P(across(i, f0))}`;
-      for (let i = i1; i >= i0; i--) d += `L${P(across(i, f1))}`;
-      return d + 'Z';
-    };
-    // a line along the whole ribbon, fraction f across it
-    const edge = (f) => {
-      let d = `M${P(across(0, f))}`;
-      for (let i = 1; i <= N; i++) d += `L${P(across(i, f))}`;
-      return d;
-    };
-    // smooth noise along the ring, for continents
-    const smooth = (step) => {
-      const knots = Array.from({ length: Math.ceil(N / step) + 2 }, () => r());
-      return (i) => {
-        const k = Math.floor(i / step);
-        const t = (1 - Math.cos(((i % step) / step) * Math.PI)) / 2;
-        return knots[k] * (1 - t) + knots[k + 1] * t;
-      };
-    };
-    // continents: wherever the noise rises past a level, land spreads across
-    // the ribbon (wider where it rises higher), its middle wandering; deserts
-    // lie inside the biggest ones
-    const big = smooth(16);
-    const wander = smooth(7);
-    const coast = smooth(3);
-    // land (or anything) where the noise is above `level`: one path. For each
-    // segment, span(i) is the part of the width it covers ([from, to], or null);
-    // a run of covered segments becomes one shape (flush)
-    const shapes = (level, grow) => {
-      // the part of the ribbon's width that is land at segment i: [from, to]
-      // as fractions, or null where the noise is below the level
-      const span = (i) => {
-        const v = big(i) + (coast(i) - 0.5) * 0.12;
-        if (v <= level) return null;
-        const half = Math.min(((v - level) / (1 - level)) * grow, 0.48);
-        const mid = Math.min(Math.max(0.5 + (wander(i) - 0.5) * 0.5, half + 0.02), 0.98 - half);
-        return [mid - half, mid + half];
-      };
-      let d = '';
-      let run = [];
-      // close the run of covered segments gathered so far into one shape (out
-      // along one side, back along the other) and start a new run
-      const flush = () => {
-        if (run.length > 1) {
-          d += `M${P(across(run[0][0], run[0][1]))}`;
-          for (const [i, lo] of run) d += `L${P(across(i, lo))}`;
-          for (let k = run.length - 1; k >= 0; k--) d += `L${P(across(run[k][0], run[k][2]))}`;
-          d += 'Z';
-        }
-        run = [];
-      };
-      for (let i = 0; i <= N; i++) {
-        const sp = span(i);
-        if (sp) run.push([i, sp[0], sp[1]]);
-        else flush();
-      }
-      flush();
-      return d;
-    };
-    const land = shapes(0.36, 1.5);
-    const desert = shapes(0.68, 1.1);
-    // clouds: thin streaks along the ribbon
-    let clouds = '';
-    for (let c = 0; c < 26; c++) {
-      const i0 = Math.floor(r() * (N - 12));
-      const len = 3 + Math.floor(r() * 9);
-      const f = between(r, 0.15, 0.85);
-      clouds += `M${P(across(i0, f))}`;
-      for (let i = i0 + 1; i <= i0 + len; i++) clouds += `L${P(across(i, f + Math.sin(i * 0.9) * 0.05))}`;
-    }
-    // ribs: the ring is built in sections
-    let ribs = '';
-    for (let i = 0; i <= N; i += 6) ribs += `M${P(across(i, 0))}L${P(across(i, 1))}`;
-    const ribbon = strip(0, N, 0, 1);
-    layout.ribbon = ribbon;
-    const mix = (a, b, p) => `color-mix(in srgb, var(--${a}) ${p}%, var(--${b}))`; // p% of theme colour a, the rest b
-    const sea = mix('accent', 'bg', 46);
-    const green = `color-mix(in srgb, ${mix('accent', 'accent-2', 55)} 80%, var(--bg))`;
-    const sand = `color-mix(in srgb, ${mix('accent-2', 'text', 60)} 75%, var(--bg))`;
-    // the ring's ellipse as a soft line (width w, opacity o)
-    const glow = (w, o) =>
-      `<ellipse cx="0" cy="0" rx="${fx(ring.rx)}" ry="${fx(ring.ry)}" transform="translate(${fx(ring.cx)} ${fx(ring.cy)}) rotate(${ring.rot})" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(w)};stroke-opacity:${o}"/>`;
-    const ringSvg =
-      '<defs>' +
-      `<linearGradient id="bx-ringlit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${fx(W)}" y2="0">` +
-      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".3"/><stop offset=".55" stop-color="var(--accent)"/>' +
-      '<stop offset="1" stop-color="var(--accent-2)"/></linearGradient>' +
-      // the sun lights the right-hand side; the left is in shadow
-      `<linearGradient id="bx-daylight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${fx(W)}" y2="0">` +
-      '<stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/>' +
-      '<stop offset="1" stop-color="#fff"/></linearGradient>' +
-      `<mask id="bx-daymask" maskUnits="userSpaceOnUse" x="0" y="0" width="${fx(W)}" height="${fx(H)}"><rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-daylight)"/></mask>` +
-      '</defs>' +
-      glow(M * 0.16, 0.06) +
-      glow(M * 0.08, 0.1) +
-      '<g mask="url(#bx-daymask)">' +
-      `<path d="${ribbon}" style="fill:${sea}"/>` +
-      `<path d="${land}" style="fill:${green}"/>` +
-      `<path d="${desert}" style="fill:${sand}"/>` +
-      `<path d="${clouds}" style="fill:none;stroke:var(--text);stroke-opacity:.42;stroke-width:${fx(M * 0.006)};stroke-linecap:round;stroke-linejoin:round"/>` +
-      `<path d="${ribs}" style="stroke:var(--bg);stroke-opacity:.55;stroke-width:1"/>` +
-      '</g>' +
-      // the rim walls: the outer one catches the light
-      `<path d="${edge(1)}" style="fill:none;stroke:var(--bg);stroke-width:${fx(M * 0.005)}"/>` +
-      `<path d="${edge(1)}" style="fill:none;stroke:url(#bx-ringlit);stroke-width:1;stroke-opacity:.6"/>` +
-      `<path d="${edge(0)}" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(M * 0.008)}"/>` +
-      `<path d="${edge(0)}" style="fill:none;stroke:var(--text);stroke-width:${fx(M * 0.002)};stroke-opacity:.85"/>`;
-    // the sky: stars, thicker along a faint band of the galaxy
-    let stars = '';
-    for (let i = 0; i < 120; i++) {
-      stars += `<circle cx="${fx(r() * W)}" cy="${fx(r() * horizon)}" r="${fx(between(r, 0.5, 1.3))}" style="fill:var(--text);fill-opacity:${fx(between(r, 0.18, 0.6))}"/>`;
-    }
-    const band = (t) => [W * (-0.1 + t * 1.2), H * (0.05 + t * 0.5)]; // a point t (0-1) along the galaxy's band, a diagonal
-    for (let i = 0; i < 160; i++) {
-      const [x, y] = band(r());
-      const off = (r() + r() + r() - 1.5) * M * 0.12;
-      stars += `<circle cx="${fx(x + off * 0.45)}" cy="${fx(y - off)}" r="${fx(between(r, 0.4, 1))}" style="fill:var(--${i % 5 ? 'text' : 'accent'});fill-opacity:${fx(between(r, 0.15, 0.5))}"/>`;
-    }
-    const tilt = (Math.atan2(H * 0.5, W * 1.2) * 180) / Math.PI;
-    const [gx, gy] = band(0.5);
-    let h = el('bx-galaxy', {
-      left: `${fx(gx)}px`,
-      top: `${fx(gy)}px`,
-      width: `${fx(Math.hypot(W * 1.2, H * 0.5) * 1.1)}px`,
-      height: `${fx(M * 0.34)}px`,
-      transform: `translate(-50%, -50%) rotate(${fx(tilt)}deg)`,
-    });
-    h += screen(stars + ringSvg);
-    // lights on the night side of the ring
-    for (let i = 0; i < 14; i++) {
-      const k = Math.floor(between(r, 0.62, 0.95) * N);
-      const [x, y] = across(k, between(r, 0.15, 0.85));
-      if (x < 0 || y < 0 || y > horizon) continue;
-      h += el('bg-shape bg-twinkle', {
-        left: `${fx(x)}px`,
-        top: `${fx(y)}px`,
-        width: '0.6vmin',
-        height: '0.6vmin',
-        'border-radius': '50%',
-        background: `var(--${i % 3 ? 'accent-2' : 'text'})`,
-        ...timing(r, 2.5, 6),
-      });
-    }
-    // the planet: night below, a thin sunlit limb, bands of cloud, cities
-    let planet =
-      `<defs><radialGradient id="bx-air" gradientUnits="userSpaceOnUse" cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR + M * 0.08)}">` +
-      `<stop offset="${fx(planetR / (planetR + M * 0.08) - 0.002)}" stop-color="var(--accent-2)" stop-opacity=".5"/>` +
-      '<stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></radialGradient>' +
-      `<radialGradient id="bx-dawn" gradientUnits="userSpaceOnUse" cx="${fx(sun.x)}" cy="${fx(sun.y)}" r="${fx(Math.max(W, H) * 0.7)}" gradientTransform="translate(${fx(sun.x)} ${fx(sun.y)}) scale(1 .22) translate(${fx(-sun.x)} ${fx(-sun.y)})">` +
-      '<stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".06" stop-color="var(--accent-2)" stop-opacity=".75"/>' +
-      '<stop offset=".35" stop-color="var(--accent-2)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent-2)" stop-opacity="0"/></radialGradient></defs>' +
-      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR + M * 0.08)}" style="fill:url(#bx-air)"/>` +
-      `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn)"/>` +
-      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR)}" style="fill:var(--bg)"/>`;
-    for (let k = 1; k <= 5; k++) {
-      planet += `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR - M * (0.012 * k * k + 0.01))}" style="fill:none;stroke:var(--surface-2);stroke-width:${fx(M * 0.006)};stroke-opacity:${fx(0.5 - k * 0.07)};stroke-dasharray:${fx(M * between(r, 0.2, 0.6))} ${fx(M * between(r, 0.05, 0.2))}"/>`;
-    }
-    for (let i = 0; i < 40; i++) {
-      const x = r() * W;
-      const y = limbY(x) + M * 0.02 + r() * (H - limbY(x));
-      planet += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(between(r, 0.5, 1.2))}" style="fill:var(--accent-2);fill-opacity:${fx(between(r, 0.25, 0.6))}"/>`;
-    }
-    planet +=
-      `<circle cx="${fx(pcx)}" cy="${fx(pcy)}" r="${fx(planetR)}" style="fill:none;stroke:var(--accent-2);stroke-width:1.5;stroke-opacity:.75"/>` +
-      // the edge of the day creeping over the limb near the sun
-      `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn);opacity:.3"/>`;
-    h += screen(planet);
-    // the sun coming up, and the streak of its glare
-    h += el('bg-pulse bx-sun', {
-      left: `${fx(sun.x)}px`,
-      top: `${fx(sun.y)}px`,
-      '--o': 0.95,
-      '--d': '9s',
-      '--rs': 0.9,
-    });
-    h += el('bx-sun-core', { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` });
-    h += el('bx-glare', { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` });
-    // a few stars twinkling
-    for (let i = 0; i < 10; i++) {
-      h += el('bg-shape bg-twinkle', {
-        left: `${fx(r() * 100)}%`,
-        top: `${fx(r() * 70)}%`,
-        width: '0.7vmin',
-        height: '0.7vmin',
-        'border-radius': '50%',
-        background: `var(--${i % 3 ? 'text' : 'accent'})`,
-        ...timing(r, 3, 7),
-      });
-    }
-    // a ship crossing now and then, high up
-    h += el(
-      'bx-ship',
-      { top: `${fx(between(r, 0.1, 0.2) * H)}px`, '--d': '46s', '--delay': '-30s', '--rs': 0.3 },
-      '<svg viewBox="-60 -8 80 16"><defs><linearGradient id="bx-trail" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".7"/></linearGradient></defs>' +
-        '<rect x="-58" y="-.7" width="46" height="1.4" rx=".7" style="fill:url(#bx-trail)"/>' +
-        '<circle cx="-11" r="2.2" style="fill:var(--accent);fill-opacity:.6"/><circle cx="-11" r="1" style="fill:#fff"/>' +
-        '<path d="M-12-3.2L4-1.6 16 0 4 1.6-12 3.2-9.5 0Z" style="fill:var(--surface-2);stroke:var(--muted);stroke-width:.5"/>' +
-        '<path d="M-6-3L-1-7 3-2ZM-6 3L-1 7 3 2Z" style="fill:var(--surface-2);stroke:var(--muted);stroke-width:.5"/>' +
-        '<circle cx="6" cy="0" r=".8" style="fill:var(--accent-2)"/></svg>'
-    );
-    // the display: a target locked on the ring, reading out
-    const HUD = 'stroke:var(--accent);fill:none';
-    const [tx, ty] = across(Math.round(N * 0.56), 0.5);
-    const box = { x: tx + M * 0.1, y: Math.max(ty - M * 0.2, M * 0.16) };
-    let bars = '';
-    for (let k = 0; k < 4; k++) {
-      bars += `<rect x="${fx(box.x + M * 0.012)}" y="${fx(box.y + M * (0.014 + k * 0.022))}" width="${fx(M * between(r, 0.05, 0.13))}" height="${fx(M * 0.007)}" style="fill:var(--accent);fill-opacity:${k ? 0.35 : 0.6}"/>`;
-    }
-    h += screen(
-      `<path d="M${fx(tx + M * 0.035)} ${fx(ty - M * 0.035)}L${fx(box.x)} ${fx(box.y + M * 0.05)}V${fx(box.y)}H${fx(box.x + M * 0.17)}" style="${HUD};stroke-width:1;stroke-opacity:.45"/>` +
-        `<path d="M${fx(box.x)} ${fx(box.y + M * 0.11)}H${fx(box.x + M * 0.17)}" style="${HUD};stroke-width:1;stroke-opacity:.25"/>` +
-        bars +
-        // a range ladder down the right-hand edge
-        (() => {
-          let d = '';
-          const x = W - M * 0.06;
-          for (let k = 0; k <= 24; k++) {
-            const y = H * (0.22 + k * 0.022);
-            d += `M${fx(x)} ${fx(y)}h${fx(k % 4 ? M * 0.012 : M * 0.026)}`;
-          }
-          return `<path d="${d}" style="${HUD};stroke-width:1;stroke-opacity:.3"/>`;
-        })()
-    );
-    h += el('bg-pulse bx-blip', {
-      left: `${fx(box.x + M * 0.17)}px`,
-      top: `${fx(box.y)}px`,
-      '--o': 1,
-      '--d': '1.6s',
-      '--rs': 0.6,
-    });
-    // a turning targeting reticle at x,y (spin time d, reversed with rev; `lock` adds corner brackets)
-    const reticle = (x, y, size, d, rev, o, lock) =>
-      el(
-        `bx-reticle ${rev ? 'bg-spin-rev' : 'bg-spin'}`,
-        {
-          left: x,
-          top: y,
-          width: `${size}vmin`,
-          height: `${size}vmin`,
-          margin: `${-size / 2}vmin 0 0 ${-size / 2}vmin`,
-          '--d': d,
-          opacity: o,
-        },
-        '<svg viewBox="-50 -50 100 100"><circle r="46" style="fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:22 6 4 6"/>' +
-          '<circle r="36" style="fill:none;stroke:var(--accent);stroke-width:.8;stroke-dasharray:2 5"/>' +
-          (lock
-            ? '<path d="M-20-12V-20H-12M12-20H20V-12M20 12V20H12M-12 20H-20V12" style="fill:none;stroke:var(--accent-2);stroke-width:2.4"/>'
-            : '') +
-          '<path d="M0-50V-40M0 40V50M-50 0H-40M40 0H50" style="stroke:var(--accent);stroke-width:1.6"/></svg>'
-      );
-    h += reticle(`${fx(tx)}px`, `${fx(ty)}px`, 14, '16s', false, 0.55, true);
-    h += reticle('14%', '20%', 24, '40s', true, 0.3);
-    h += reticle('72%', '64%', 10, '22s', false, 0.25);
-    h += el(
-      'bx-brackets',
-      {},
-      '<svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M3 9V3H9M91 3H97V9M97 91V97H91M9 97H3V91" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-opacity:.35"/></svg>'
-    );
-    h += el('bx-scan', { '--d': '11s' });
-    return h;
-  },
+  ringworld,
 
   // A great golden wing spread over the screen: small feathers like scales at
   // the top, longer ones below them, then the long barred ones it flies with. A
@@ -2663,6 +2353,603 @@ function cosmosWin(r, W, H) {
   return h;
 }
 
+// ---------------- Ringworld ----------------
+/**
+ * The ribbon of a great ring built round a planet, arching up over us: how to
+ * find places on it. ring: its ellipse { cx, cy, rx, ry, rot }; M: the screen's
+ * shorter side. It's in N pieces from its right leg (0) over the top to its
+ * left leg (N). at(i, f) is the place on piece i a part f of the way across,
+ * from its outer edge (0) to its inner one (1); part() is the stretch of
+ * it from piece i0 to i1 and from f0 to f1 across, as path commands (f0 and f1
+ * can each be a function of i), and line() a line along it.
+ */
+function ringRibbon({ cx, cy, rx, ry, rot }, M) {
+  const N = 360;
+  const [A0, A1] = [-0.03 * Math.PI, 1.03 * Math.PI]; // (the legs end off the screen: further round, they'd come back)
+  const [cos, sin] = [Math.cos((rot * Math.PI) / 180), Math.sin((rot * Math.PI) / 180)];
+  /** Its angle at piece i (0 is to the right, a quarter turn is the top). */
+  const angle = (i) => A0 + (i / N) * (A1 - A0);
+  /** How wide it is there: narrow far away at the top, wider as it comes towards us. */
+  const width = (i) => M * (0.042 + 0.11 * Math.max(0, 1 - Math.sin(angle(i))) ** 1.3);
+  /** The place on piece i, f of the way across. */
+  const at = (i, f) => {
+    const a = angle(i);
+    const off = width(i) * f;
+    let nx = Math.cos(a) / rx;
+    let ny = -Math.sin(a) / ry;
+    const long = Math.hypot(nx, ny);
+    [nx, ny] = [nx / long, ny / long];
+    const [x, y] = [rx * Math.cos(a) - nx * off, -ry * Math.sin(a) - ny * off];
+    return [cx + x * cos - y * sin, cy + x * sin + y * cos];
+  };
+  /** A number, or a function of i that gives one. */
+  const of = (f, i) => (typeof f === 'function' ? f(i) : f);
+  /** The part from piece i0 to i1, and from f0 to f1 across. */
+  const part = (i0, i1, f0, f1) => {
+    const pts = [];
+    for (let i = i0; i <= i1; i++) pts.push(at(i, of(f0, i)));
+    for (let i = i1; i >= i0; i--) pts.push(at(i, of(f1, i)));
+    return `M${pts.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+  };
+  /** A line along it from piece i0 to i1, f of the way across. */
+  const line = (f, i0 = 0, i1 = N) => {
+    let d = '';
+    for (let i = i0; i <= i1; i++) d += `${i > i0 ? 'L' : 'M'}${at(i, of(f, i)).map(fx).join(' ')}`;
+    return d;
+  };
+  return { N, at, part, line, width };
+}
+
+/**
+ * The ring itself: seas, land, forest, desert and snow on its inside, clouds
+ * over them, and a wall of metal with lights in it along its edge. Gives { back:
+ * its drawing, shape: its outline, wall: the wall's, outer: the line along the
+ * outside of the wall (as path commands), lamps: the wall's lights, as [x, y,
+ * how far along the ring from 0 to 1, size] }. busy: more hills and clouds, for
+ * a ring that's seen from nearby.
+ */
+function ringLand(r, ribbon, M, busy = 1) {
+  const { N, at, part, line, width } = ribbon;
+  /** Smooth ups and downs along the ring (0 to 1), a new height every `step` pieces. */
+  const hills = (step) => {
+    const heights = Array.from({ length: Math.ceil(N / step) + 2 }, () => r());
+    return (i) => {
+      const k = Math.floor(i / step);
+      const t = (1 - Math.cos(((i % step) / step) * Math.PI)) / 2;
+      return heights[k] * (1 - t) + heights[k + 1] * t;
+    };
+  };
+  const [big, wander, north, south, fine, finer] = [
+    hills(28),
+    hills(13),
+    hills(5),
+    hills(5),
+    hills(2),
+    hills(2),
+  ];
+  /**
+   * Where the ground is higher than `level`, as path commands: wider across the
+   * ring where it's higher. grow: how much wider; rough: how ragged its coasts.
+   */
+  const above = (level, grow, rough = 0.2) => {
+    let d = '';
+    let run = [];
+    /** One stretch of it is done: out along one coast and back along the other. */
+    const done = () => {
+      if (run.length > 1)
+        d += `M${[...run.map(([i, a]) => at(i, a)), ...run.reverse().map(([i, , b]) => at(i, b))].map((p) => p.map(fx).join(' ')).join('L')}Z`;
+      run = [];
+    };
+    for (let i = 0; i <= N; i++) {
+      const high = big(i);
+      if (high <= level) {
+        done();
+        continue;
+      }
+      const half = Math.min(((high - level) / (1 - level)) * grow, 0.48);
+      const mid = 0.5 + (wander(i) - 0.5) * 0.5;
+      const ragged = Math.min(1, half * 5); // (it comes to a point at its ends)
+      run.push([
+        i,
+        mid - half + ((north(i) - 0.5) * rough + (fine(i) - 0.5) * rough * 0.45) * ragged,
+        mid + half + ((south(i) - 0.5) * rough + (finer(i) - 0.5) * rough * 0.45) * ragged,
+      ]);
+    }
+    done();
+    return d;
+  };
+  const [land, desert] = [above(0.34, 1.4), above(0.7, 0.9, 0.3)];
+  /** A soft patch on piece i, f of the way across, long along the ring: `long` and `thick` in ring widths. */
+  const patchAt = (i, f, long, thick, fill, o) => {
+    const [x, y] = at(i, f);
+    const [u, v] = at(Math.min(N, i + 1), f);
+    const w = width(i);
+    return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(w * long)}" ry="${fx(w * thick)}" transform="rotate(${fx((Math.atan2(v - y, u - x) * 180) / Math.PI)} ${fx(x)} ${fx(y)})" style="fill:url(#${fill});fill-opacity:${fx(o)}"/>`;
+  };
+  // hills and hollows, so that nothing is one flat colour
+  let ground = '';
+  for (let k = 0; k < (N / 2.4) * busy; k++)
+    ground += patchAt(
+      Math.floor(r() * N),
+      r(),
+      between(r, 0.15, 0.6),
+      between(r, 0.05, 0.16),
+      r() < 0.55 ? 'bx-hollow' : 'bx-hill',
+      between(r, 0.4, 1)
+    );
+  // clouds: puffs in rows along the ring, thicker in some places than in others
+  let clouds = '';
+  for (let c = 0; c < (N / 12) * busy; c++) {
+    const [i0, f0, slant] = [r() * N, between(r, 0.08, 0.92), between(r, -0.05, 0.05)];
+    const n = 4 + Math.floor(r() * 7);
+    for (let k = 0; k < n; k++) {
+      const i = Math.floor(i0 + k * between(r, 1.6, 3));
+      if (i < N)
+        clouds += patchAt(
+          i,
+          f0 + slant * k + between(r, -0.05, 0.05),
+          between(r, 0.16, 0.42),
+          between(r, 0.05, 0.12),
+          'bx-cloud',
+          between(r, 0.5, 1)
+        );
+    }
+  }
+  // the wall along its outer edge: thicker where it's near, in panels of metal, a light on every other one
+  /** How far out the wall reaches at piece i, in ring widths. */
+  const out = (i) => -(0.17 + 0.2 * (1 - Math.sin((i / N) * Math.PI)) ** 1.2);
+  const wall = part(0, N, out, 0);
+  const panels = ['', ''];
+  let seams = '';
+  const lamps = [];
+  for (let i = 0; i < N; i += 5) {
+    const kind = r();
+    if (kind < 0.55)
+      panels[kind < 0.28 ? 0 : 1] += part(i, Math.min(N, i + 5), out, (k) => out(k) * between(r, 0.4, 0.6));
+    seams += `M${at(i, out(i)).map(fx).join(' ')}L${at(i, 0).map(fx).join(' ')}`;
+    if (i % 2) lamps.push([...at(i + 2.5, out(i) * 0.5).map(fx), fx(i / N), fx(width(i) * -out(i) * 0.24)]);
+  }
+  let ribs = '';
+  for (let i = 0; i <= N; i += 20) ribs += `M${at(i, 0).map(fx).join(' ')}L${at(i, 1).map(fx).join(' ')}`;
+  const shape = part(0, N, 0, 1);
+  /** A stroke along some path. */
+  const pen = (d, c, w, o = 1) =>
+    `<path d="${d}" style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-opacity:${o};stroke-linejoin:round"/>`;
+  const back =
+    `<defs><clipPath id="bx-ground"><path d="${shape}"/></clipPath>${rad('bx-hollow', [
+      [0, '#04202a', 0.5],
+      [1, '#04202a', 0],
+    ])}${rad('bx-hill', [
+      [0, '#e6ffe0', 0.34],
+      [1, '#e6ffe0', 0],
+    ])}${rad('bx-cloud', [
+      [0, '#ffffff', 0.95],
+      [0.55, '#f0fbff', 0.5],
+      [1, '#e2f6ff', 0],
+    ])}</defs>` +
+    `<path d="${shape}" style="fill:#0e5a70"/><g clip-path="url(#bx-ground)">` +
+    // (shallows round the coasts)
+    pen(land, '#2fa8ad', M * 0.014, 0.4) +
+    pen(land, '#57cfc8', M * 0.006, 0.45) +
+    `<path d="${land}" style="fill:#5f9a6c"/><path d="${above(0.5, 0.85, 0.34)}" style="fill:#3c7753"/>` +
+    pen(desert, '#8f9560', M * 0.007, 0.6) +
+    `<path d="${desert}" style="fill:#c39a68"/>` +
+    ground +
+    clouds +
+    // shade along both edges, as the inside of a ring is hollow, and the haze of its air
+    `<path d="${part(0, N, 0, 0.16)}${part(0, N, 0.84, 1)}" style="fill:#03131c;fill-opacity:.32"/><path d="${part(0, N, 0, 0.07)}${part(0, N, 0.93, 1)}" style="fill:#03131c;fill-opacity:.4"/>` +
+    pen(line(0.13), '#a8f0f2', M * 0.004, 0.28) +
+    pen(line(0.87), '#a8f0f2', M * 0.004, 0.22) +
+    pen(ribs, '#04121b', 1, 0.4) +
+    '</g>' +
+    `<path d="${wall}" style="fill:#46606f"/><path d="${panels[0]}" style="fill:#5f7b8c"/><path d="${panels[1]}" style="fill:#33495a"/>` +
+    pen(
+      line((i) => out(i) * 0.5),
+      '#1f3240',
+      M * 0.0035
+    ) +
+    pen(seams, '#1a2a36', 1, 0.9) +
+    `<path d="${part(0, N, 1, 1.07)}" style="fill:#3b5263"/>`;
+  return { back, shape, wall, lamps, outer: line(out) };
+}
+
+/** A soft halo of the colour c along the outer edge of a ring { cx, cy, rx, ry, rot }: an oval of light, a bit bigger than it is. */
+function ringHalo({ cx, cy, rx, ry, rot }, M, c) {
+  const big = 1 + (M * 0.13) / Math.min(rx, ry);
+  const light = rad('bx-halo', [
+    [0.88 / big, c, 0],
+    [0.985 / big, c, 0.3],
+    [1.01 / big, c, 0.34],
+    [1.04 / big, c, 0.17],
+    [1.09 / big, c, 0.06],
+    [1, c, 0],
+  ]);
+  return `<defs>${light}</defs><ellipse rx="${fx(rx * big)}" ry="${fx(ry * big)}" transform="translate(${fx(cx)} ${fx(cy)}) rotate(${rot})" style="fill:url(#bx-halo)"/>`;
+}
+
+/** The planet's ground by night, seen from just above it: its middle (x, y), q to its edge, W x H the screen; the sun comes up at `sun`. */
+function dawnPlanet(r, { x, y, r: q }, W, H, M, sun) {
+  /** Its edge's height at px. */
+  const limb = (px) => y - Math.sqrt(Math.max(q * q - (px - x) ** 2, 0));
+  let h =
+    `<defs>${rad(
+      'bx-air',
+      [
+        [(q / (q + M * 0.09)) * 1 - 0.002, '#ff9a3c', 0.55],
+        [1, '#ff9a3c', 0],
+      ],
+      x,
+      y,
+      q + M * 0.09
+    ).replace('<radialGradient ', '<radialGradient gradientUnits="userSpaceOnUse" ')}` +
+    `<radialGradient id="bx-dawn" gradientUnits="userSpaceOnUse" cx="${fx(sun.x)}" cy="${fx(sun.y)}" r="${fx(Math.max(W, H) * 0.7)}" gradientTransform="translate(${fx(sun.x)} ${fx(sun.y)}) scale(1 .22) translate(${fx(-sun.x)} ${fx(-sun.y)})"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".06" stop-color="#ffb066" stop-opacity=".8"/><stop offset=".35" stop-color="#ff9a3c" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>` +
+    `${rad('bx-lit', [
+      [0, '#ffc98f', 0.75],
+      [0.5, '#e98a45', 0.3],
+      [1, '#e98a45', 0],
+    ])}${rad('bx-dim', [
+      [0, '#5d8096', 0.4],
+      [0.5, '#4d6d82', 0.16],
+      [1, '#4d6d82', 0],
+    ])}${rad('bx-city', [
+      [0, '#ffb45c', 0.42],
+      [1, '#ff9a3c', 0],
+    ])}</defs>` +
+    `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q + M * 0.09)}" style="fill:url(#bx-air)"/>` +
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn)"/>` +
+    `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q)}" style="fill:#060e16"/>`;
+  // everything on it lies flatter towards the edge, where we see it from the side
+  /** Something soft lying on the ground at px, `down` px below the edge, w wide. */
+  const lying = (px, down, w, fill) => {
+    const flat = Math.min(0.5, 0.05 + (down / M) * 0.9);
+    const turn = (Math.asin(Math.max(-1, Math.min(1, (px - x) / q))) * 180) / Math.PI;
+    const py = limb(px) + down;
+    return `<ellipse cx="${fx(px)}" cy="${fx(py)}" rx="${fx(w)}" ry="${fx(w * flat)}" transform="rotate(${fx(turn)} ${fx(px)} ${fx(py)})" style="fill:url(#${fill})"/>`;
+  };
+  const deep = H - limb(W / 2);
+  let lamps = '';
+  for (let i = 0; i < (W / M) * 14; i++) {
+    // towns, with their lights
+    const [px, down] = [r() * W, deep * (0.1 + 0.95 * r() ** 0.8)];
+    const w = M * between(r, 0.02, 0.06);
+    h += lying(px, down, w * 1.5, 'bx-city');
+    for (let k = 0; k < 16; k++)
+      lamps += `M${fx(px + (r() + r() - 1) * w)} ${fx(limb(px) + down + (r() + r() - 1) * w * 0.3)}h.01`;
+  }
+  h += `<path d="${lamps}" style="stroke:#ffcf8f;stroke-opacity:.85;stroke-width:${fx(1 + M * 0.0012)};stroke-linecap:round"/>`;
+  for (let i = 0; i < (W / M) * 46; i++) {
+    // clouds, in rows, the ones near the sun lit by it
+    const down = deep * (0.015 + r() ** 1.7);
+    const px = r() * W;
+    const near = Math.hypot(px - sun.x, (limb(px) + down - sun.y) * 2.2) < M * 0.62;
+    for (let k = 0; k < 3; k++)
+      h += lying(
+        px + (r() - 0.5) * M * 0.16,
+        down + r() * M * 0.014,
+        M * between(r, 0.02, 0.075),
+        near ? 'bx-lit' : 'bx-dim'
+      );
+  }
+  return (
+    h +
+    `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(q)}" style="fill:none;stroke:#ffb066;stroke-width:1.6;stroke-opacity:.85"/>` +
+    // the edge of the day creeping over it near the sun
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bx-dawn);opacity:.32"/>`
+  );
+}
+
+/** A ball in space, 100 from its middle to its edge, about (0, 0), lit from its lower right: bands: [[y, colour]...] from the top down, or none for a moon. */
+const farWorld = (id, bands) =>
+  `<defs><clipPath id="far-${id}"><circle r="100"/></clipPath>${rad(
+    `far-${id}-night`,
+    [
+      [0, '#03080e', 0],
+      [0.4, '#03080e', 0.4],
+      [0.62, '#03080e', 0.92],
+      [1, '#03080e', 0.97],
+    ],
+    0.93,
+    0.95,
+    1.05
+  )}${lin(
+    `far-${id}-rim`,
+    [
+      [0.55, '#e8fbff', 0],
+      [1, '#e8fbff', 0.8],
+    ],
+    [0, 0, 1, 1]
+  )}</defs><g clip-path="url(#far-${id})">${
+    bands
+      ? bands
+          .map(([y, c]) => `<path d="M-110 ${y}Q0 ${y + 26} 110 ${y}V110H-110Z" style="fill:${c}"/>`)
+          .join('') +
+        '<path d="M-110 10Q0 36 110 10M-110 34Q0 60 110 34M-110 62Q0 88 110 62" style="fill:none;stroke:#dff3ee;stroke-width:2;stroke-opacity:.35"/><ellipse cx="42" cy="39" rx="19" ry="8.500" transform="rotate(-9 42 39)" style="fill:#d98a5a"/><ellipse cx="42" cy="39" rx="11" ry="4.500" transform="rotate(-9 42 39)" style="fill:#efb488"/>'
+      : '<circle r="101" style="fill:#c4d3dc"/><circle cx="30" cy="34" r="20" style="fill:#8fa5b3"/><circle cx="58" cy="-8" r="13" style="fill:#8fa5b3"/><circle cx="-6" cy="66" r="15" style="fill:#8fa5b3"/><circle cx="2" cy="12" r="9" style="fill:#8fa5b3"/>'
+  }<circle r="101" style="fill:url(#far-${id}-night)"/></g><circle r="99" style="fill:none;stroke:url(#far-${id}-rim);stroke-width:2.500"/>`;
+
+/** A giant planet of many bands, with a storm on it, 100 from its middle to its edge, about (0, 0). */
+const bandedGiant = () =>
+  farWorld('giant', [
+    [-110, '#4e7a88'],
+    [-70, '#6fa0a8'],
+    [-46, '#3f6675'],
+    [-22, '#8fb7b5'],
+    [2, '#5a8a95'],
+    [24, '#a9c9bd'],
+    [44, '#4e7a88'],
+    [70, '#7fa9ab'],
+  ]);
+
+/** What a ship's trail is painted with. */
+const shipTrail = () =>
+  lin(
+    'bx-trail',
+    [
+      [0, '#2fd6e0', 0],
+      [1, '#8ff3f8', 0.85],
+    ],
+    [0, 0, 1, 0]
+  );
+/** A ship flying to the right with its engines lit, in an 80 x 20 box from (-60, -10). Its trail is painted with shipTrail. */
+const RING_SHIP =
+  '<path d="M-60-2.200H-11V-.6H-60ZM-60 .6H-11V2.200H-60Z" style="fill:url(#bx-trail)"/><circle cx="-11" cy="-1.400" r="2" style="fill:#d8ffff"/><circle cx="-11" cy="1.400" r="2" style="fill:#d8ffff"/>' +
+  '<path d="M-12-3.600L2-3L9-1.400L18 0L9 1.400L2 3L-12 3.600L-9.500 0Z" style="fill:#7d95a6"/><path d="M-9.500 0L18 0L9 1.400L2 3L-12 3.600Z" style="fill:#46596a"/>' +
+  '<path d="M-7-3.300L-3-9.400L1-8.600L3-2.900ZM-7 3.300L-3 9.400L1 8.600L3 2.900Z" style="fill:#5d7486"/><path d="M-3-9.400L1-8.600M-3 9.400L1 8.600" style="stroke:#ff9a3c;stroke-width:.9"/><path d="M5-1.100L11-.5L11 .5L5 1.100Z" style="fill:#9ff4fa"/><path d="M-6-1.200H2M-6 1.300H1" style="stroke:#2c3c4a;stroke-width:.6"/>';
+/** Three of them flying together, in a 126 x 56 box from (-104, -30). */
+const ringShips = () =>
+  put(RING_SHIP, 0, -10, 1) + put(RING_SHIP, -34, 9, 0.62) + put(RING_SHIP, -52, -22, 0.55);
+
+/**
+ * Ringworld: from a ship's window: a great ring world arching up from behind a
+ * dark planet as the sun comes up, a banded giant and a small moon beyond it,
+ * ships crossing, and over it all the ship's display, locked on to the ring.
+ */
+function ringworld(r) {
+  const { W, H, M, wide } = view();
+  const horizon = H * 0.82; // the top of the planet
+  const q = Math.max(W, H) * 1.6;
+  const planet = { x: W / 2, y: horizon + q, r: q };
+  const sun = { x: W * 0.82, y: planet.y - Math.sqrt(q * q - (W * 0.32) ** 2) - 2 };
+  const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
+  // the sky: a faint band of the galaxy, and stars, thicker along it
+  let h = el('bg-glow', { background: 'linear-gradient(#040a12, #061220 60%, #0a1a28)' });
+  /** A place t (0 to 1) of the way along the band, which crosses the sky at a slant. */
+  const across = (t) => [W * (-0.1 + t * 1.2), H * (0.05 + t * 0.5)];
+  const [gx, gy] = across(0.5);
+  const long = Math.hypot(W * 1.2, H * 0.5) * 1.1;
+  h += el('bx-haze', {
+    left: `${fx(gx - long / 2)}px`,
+    top: `${fx(gy - M * 0.19)}px`,
+    width: `${fx(long)}px`,
+    height: `${fx(M * 0.38)}px`,
+    transform: `rotate(${deg((Math.atan2(H * 0.5, W * 1.2) * 180) / Math.PI)})`,
+  });
+  /** A place somewhere in the band, most often in its middle. */
+  const inBand = () => {
+    const [x, y] = across(r());
+    const off = (r() + r() + r() - 1.5) * M * 0.15;
+    return [x + off * 0.45, y - off];
+  };
+  const many = (W * H) / 1000;
+  let sky =
+    starDust(r, Math.round(many * 0.45), () => [r() * W, r() * horizon], [0.8, 2.6], [0.3, 1]) +
+    starDust(
+      r,
+      Math.round(many * 0.6),
+      inBand,
+      [0.7, 1.9],
+      [0.25, 0.8],
+      ['#ffffff', '#cfeef5', '#9fdfe8', '#ffd9b0']
+    );
+  // a banded giant far beyond the ring, and a small moon, both lit from where the sun is
+  const giant = wide ? [W * 0.12, H * 0.2, M * 0.15] : [W * 0.13, H * 0.125, M * 0.19];
+  const moon = wide ? [W * 0.565, H * 0.5, M * 0.045] : [W * 0.3, H * 0.505, M * 0.055];
+  sky +=
+    put(bandedGiant(), giant[0], giant[1], giant[2] / 100) +
+    put(farWorld('moon'), moon[0], moon[1], moon[2] / 100);
+  // the ring
+  const ribbon = ringRibbon(ring, M);
+  const { N, at } = ribbon;
+  const land = ringLand(r, ribbon, M);
+  layout.ring = { ...ring, shape: land.shape, lamps: land.lamps, horizon };
+  sky +=
+    `<defs>${shipTrail()}` +
+    lin(
+      'bx-ringlit',
+      [
+        [0, '#2fd6e0', 0.3],
+        [0.55, '#2fd6e0'],
+        [1, '#ff9a3c'],
+      ],
+      [0, 0, W, 0]
+    ).replace('<linearGradient ', '<linearGradient gradientUnits="userSpaceOnUse" ') +
+    // (the sun is to the right: the ring's left side is in the dark)
+    lin(
+      'bx-dusk',
+      [
+        [0, '#03080e', 0.66],
+        [0.5, '#03080e', 0.26],
+        [1, '#03080e', 0],
+      ],
+      [0, 0, W, 0]
+    ).replace('<linearGradient ', '<linearGradient gradientUnits="userSpaceOnUse" ') +
+    `<mask id="bx-halo-mask">${ringHalo(ring, M, '#fff')}</mask></defs><rect width="${fx(W)}" height="${fx(H)}" mask="url(#bx-halo-mask)" style="fill:url(#bx-ringlit)"/>${land.back}<path d="${land.shape}${land.wall}" style="fill:url(#bx-dusk)"/>`;
+  // towns on its dark side
+  let towns = '';
+  for (let i = 0; i < 26; i++) {
+    const [x, y] = at(between(r, 0.6, 0.97) * N, between(r, 0.15, 0.85));
+    for (let k = 0; k < 7; k++)
+      towns += `M${fx(x + (r() + r() - 1) * M * 0.012)} ${fx(y + (r() + r() - 1) * M * 0.012)}h.01`;
+  }
+  sky +=
+    `<path d="${towns}" style="stroke:#ffcf8f;stroke-opacity:.9;stroke-width:${fx(0.9 + M * 0.0009)};stroke-linecap:round"/>` +
+    `<path d="${land.lamps.map(([x, y, , s]) => oval(x, y, s, s)).join('')}" style="fill:#aef6fb"/>` +
+    `<path d="${land.outer}" style="fill:none;stroke:url(#bx-ringlit);stroke-width:${fx(M * 0.007)}"/><path d="${land.outer}" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:${fx(M * 0.0022)}"/>`;
+  // the display: locked on to the ring, reading it out, and on to the moon
+  const [tx, ty] = at(Math.round(N * (wide ? 0.37 : 0.4)), 0.5);
+  const card = {
+    x: Math.min(tx + M * 0.1, W - M * 0.24),
+    y: Math.max(ty - M * 0.2, M * (wide ? 0.12 : 0.16)),
+  };
+  let read = `M${fx(tx + M * 0.045)} ${fx(ty - M * 0.045)}L${fx(card.x)} ${fx(card.y + M * 0.06)}V${fx(card.y)}H${fx(card.x + M * 0.17)}`;
+  let faint = `M${fx(card.x)} ${fx(card.y + M * 0.115)}H${fx(card.x + M * 0.17)}`;
+  let bars = '';
+  for (let k = 0; k < 4; k++)
+    bars += `M${fx(card.x + M * 0.014)} ${fx(card.y + M * (0.018 + k * 0.024))}h${fx(M * between(r, 0.05, 0.13))}`;
+  /** Four corners round (x, y), s to a side. */
+  const corners = (x, y, s) =>
+    [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]
+      .map(([u, v]) => `M${fx(x + u * s)} ${fx(y + v * s * 0.55)}V${fx(y + v * s)}H${fx(x + u * s * 0.55)}`)
+      .join('');
+  const m = moon[2] * 1.7;
+  read += `${corners(moon[0], moon[1], m)}M${fx(moon[0] + m)} ${fx(moon[1] - m)}l${fx(M * 0.03)} ${fx(-M * 0.03)}h${fx(M * 0.07)}`;
+  // a compass along the top, and a scale of distance down the right-hand side
+  for (let k = -12; k <= 12; k++)
+    faint += `M${fx(W / 2 + k * M * 0.026)} ${fx(M * 0.035)}v${fx(M * (k % 4 ? 0.012 : 0.026))}`;
+  for (let k = 0; k <= 24; k++)
+    faint += `M${fx(W - M * 0.055)} ${fx(H * (0.22 + k * 0.022))}h${fx(M * (k % 4 ? 0.012 : 0.026))}`;
+  /** The display's corner brackets, at the top or the bottom. */
+  const brackets = (low) => {
+    const inset = M * 0.03;
+    const y = low ? H - inset : inset;
+    const y1 = y + M * (low ? -0.1 : 0.1);
+    return `<path d="M${fx(inset)} ${fx(y1)}V${fx(y)}H${fx(inset + W * 0.055)}M${fx(W - inset)} ${fx(y1)}V${fx(y)}H${fx(W - inset - W * 0.055)}" style="fill:none;stroke:#2fd6e0;stroke-width:2;stroke-opacity:.35"/>`;
+  };
+  sky +=
+    `<g style="fill:none;stroke:#2fd6e0;stroke-width:1.2"><path d="${read}" style="stroke-opacity:.6"/><path d="${faint}" style="stroke-opacity:.34"/><path d="${bars}" style="stroke-width:${fx(M * 0.0085)};stroke-opacity:.5"/></g><path d="M${fx(W / 2)} ${fx(M * 0.072)}l${fx(M * 0.011)} ${fx(M * 0.018)}h${fx(-M * 0.022)}Z" style="fill:#ff9a3c;fill-opacity:.8"/>` +
+    brackets(false);
+  // (the ring lights up in `bx-behind` in the win, behind the planet. Everything
+  // so far stands still, and so does the planet: they're drawn once, together)
+  h += screen(sky) + el('bg-full bx-behind', {});
+  // the planet, and the sun coming up over it with its glare
+  h += strip(dawnPlanet(r, planet, W, H, M, sun) + brackets(true), horizon - H * 0.26);
+  const place = { left: `${fx(sun.x)}px`, top: `${fx(sun.y)}px` };
+  h +=
+    el('bg-pulse bx-sun', { ...place, '--o': 0.95, '--d': '9s', '--rs': 0.9 }) +
+    el('bx-sun-core', place) +
+    el('bx-glare', place);
+  // a few stars twinkling, clear of the ring
+  for (const [x, y] of wide
+    ? [
+        [0.3, 0.6],
+        [0.44, 0.42],
+        [0.66, 0.36],
+        [0.74, 0.56],
+        [0.37, 0.72],
+        [0.6, 0.07],
+        [0.27, 0.1],
+      ]
+    : [
+        [0.24, 0.37],
+        [0.55, 0.33],
+        [0.72, 0.44],
+        [0.52, 0.6],
+        [0.78, 0.59],
+        [0.17, 0.66],
+        [0.6, 0.07],
+        [0.9, 0.13],
+      ]) {
+    const s = M * between(r, 0.03, 0.055);
+    h += sprite('bg-twinkle', W * x - s / 2, H * y - s / 2, s, s, '-20 -20 40 40', GLINT, timing(r, 3, 7));
+  }
+  // ships crossing now and then under the ring, three together
+  h += el(
+    'bx-ship',
+    { top: `${fx(H * 0.6)}px`, '--d': '46s', '--delay': '-34s', '--rs': 0.3 },
+    `<svg viewBox="-104 -30 126 56">${ringShips()}</svg>`
+  );
+  // the display's moving parts: its lock on the ring, a light on what it reads out, and a line sweeping down
+  h += el('bg-pulse bx-blip', {
+    left: `${fx(card.x + M * 0.17)}px`,
+    top: `${fx(card.y)}px`,
+    '--o': 1,
+    '--d': '1.6s',
+    '--rs': 0.6,
+  });
+  const lock = M * 0.16;
+  h += sprite('bg-spin', tx - lock / 2, ty - lock / 2, lock, lock, '-50 -50 100 100', RETICLE, {
+    '--d': '16s',
+  });
+  return h + el('bx-scan', { '--d': '11s' });
+}
+/** A display's lock on to something: two broken circles and a cross, with corners inside, 100 across about (0, 0). */
+const RETICLE =
+  '<g style="fill:none;stroke:#2fd6e0;stroke-opacity:.75"><circle r="46" style="stroke-width:1.6;stroke-dasharray:22 6 4 6"/><circle r="37" style="stroke-width:1;stroke-dasharray:2 5"/><path d="M0-50V-40M0 40V50M-50 0H-40M40 0H50" style="stroke-width:1.8"/><path d="M-20-12V-20H-12M12-20H20V-12M20 12V20H12M-12 20H-20V12" style="stroke:#ff9a3c;stroke-opacity:1;stroke-width:3"/></g>';
+
+/**
+ * Win: the ring wakes: its lights run round it, its whole inside glows, waves
+ * of light spread across the space it encloses, the sun flares up, and ships
+ * rush by.
+ */
+function ringworldWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { cx, cy, rx, ry, rot, shape, lamps, horizon } = layout.ring;
+  // (behind the planet) the inside of the ring brightens, and waves of light
+  // spread in its plane: circles, on a sheet squashed and turned as it is
+  let behind = `<svg class="bg-full bx-ringpower"><path d="${shape}"/></svg>`;
+  behind += el(
+    '',
+    {
+      left: `${fx(cx - rx)}px`,
+      top: `${fx(cy - rx)}px`,
+      width: `${fx(rx * 2)}px`,
+      height: `${fx(rx * 1.15)}px`, // (the rest of them would be behind the planet)
+      'transform-origin': `50% ${fx(rx)}px`,
+      transform: `rotate(${rot}deg) scaleY(${fx(ry / rx)})`,
+    },
+    `<svg class="bg-full bx-waves" style="--r:${fx(rx * 0.97)}px">${[
+      [0.25, '#aef6fb', 3],
+      [0.6, '#2fd6e0', 2.5],
+      [0.95, '#aef6fb', 2],
+      [1.35, '#ff9a3c', 2],
+    ]
+      .map(
+        ([t, c, w]) =>
+          `<circle cx="${fx(rx)}" cy="${fx(rx)}" style="stroke:${c};stroke-width:${w};--t:${t}s"/>`
+      )
+      .join('')}</svg>`
+  );
+  // (in front of it) the sun flares, and the ring's lights light up along it, a few at a time
+  let h = el('bx-flare', { top: `${fx(horizon)}px` });
+  h += litWave(
+    lamps
+      .filter(([x, y]) => x > -20 && x < W + 20 && y > -20 && y < horizon)
+      .map(([x, y, f], i) => [
+        i % 4 ? 'bx-ringdot' : 'bx-ringdot bx-ringdot-hot',
+        x,
+        y,
+        Math.round(f * 15) / 15,
+      ]),
+    { secs: 1.8, o: 1, dur: 1.5 }
+  );
+  // ships, off to see it
+  for (let i = 0; i < 4; i++) {
+    const w = M * between(r, 0.17, 0.3);
+    h += sprite(
+      'bx-rush',
+      -w * 1.1,
+      H * between(r, 0.42, 0.62) + i * M * 0.03,
+      w,
+      w * 0.25,
+      '-60 -10 80 20',
+      RING_SHIP,
+      {
+        '--dx': `${fx(W + w * 2.4)}px`,
+        '--dy': `${fx(-H * between(r, 0.28, 0.4))}px`,
+        '--t': `${fx(0.35 + i * 0.33)}s`,
+        '--d': `${fx(between(r, 1.3, 1.7))}s`,
+        '--a': deg(-(Math.atan2(H * 0.34, W * 1.3) * 180) / Math.PI),
+      }
+    );
+  }
+  return [behind, h];
+}
+
 // ---------------- Circuit ----------------
 // The parts of a circuit board, each drawn about (0, 0) with 10 units to a step
 // of the board's grid:
@@ -3411,51 +3698,7 @@ export const EXTRA_WINS = {
     },
   },
 
-  // the ring powers up: its surface brightens, lights race along it from the
-  // sun's side, the display rings out and the horizon flares
-  ringworld: {
-    speed: 3,
-    draw(rand, W, H) {
-      const { cx, cy, rx, ry, rot } = layout.ring;
-      // the whole w x h box with the planet's disc as a hole (clip-rule evenodd): the sky only
-      const sky = (w, h) => {
-        const { x, y, r } = layout.planet;
-        return `M0 0H${fx(w)}V${fx(h)}H0ZM${fx(x - r)} ${fx(y)}a${fx(r)} ${fx(r)} 0 1 0 ${fx(2 * r)} 0a${fx(r)} ${fx(r)} 0 1 0 ${fx(-2 * r)} 0Z`;
-      };
-      const c = Math.cos((rot * Math.PI) / 180);
-      const sn = Math.sin((rot * Math.PI) / 180);
-      const M = Math.min(W, H);
-      const tiles = [];
-      const N = 110;
-      for (let i = 0; i <= N; i++) {
-        // along the upper half, from the sun's side (right) over to the left,
-        // down the middle of the ribbon (about half its width in from the rim)
-        const a = (i / N) * Math.PI;
-        const w = M * (0.042 + 0.11 * Math.pow(1 - Math.sin(a), 1.3)) * 0.5;
-        let nx = Math.cos(a) / rx;
-        let ny = -Math.sin(a) / ry;
-        const nl = Math.hypot(nx, ny);
-        const x0 = rx * Math.cos(a) - (nx / nl) * w;
-        const y0 = -ry * Math.sin(a) - (ny / nl) * w;
-        const x = cx + x0 * c - y0 * sn;
-        const y = cy + x0 * sn + y0 * c;
-        if (x < -20 || x > W + 20 || y < -20 || y > layout.horizon) continue;
-        tiles.push([i % 4 ? 'bx-ringdot' : 'bx-ringdot bx-ringdot-hot', x, y, i / N]);
-      }
-      return (
-        // (the ring's legs go behind the planet, so the glow stops at the sky)
-        `<svg class="bg-full bx-ringpower"><defs><clipPath id="bx-sky"><path d="${sky(W, H)}" style="clip-rule:evenodd"/></clipPath></defs>` +
-        `<path d="${layout.ribbon}" clip-path="url(#bx-sky)"/></svg>` +
-        el('bx-flare', { top: `${fx(layout.horizon)}px` }) +
-        rings([
-          [`${fx(layout.sun.x)}px`, `${fx(layout.sun.y)}px`, 0.1, tint('accent-2', 80), '3px'],
-          ['50%', '45%', 0.5, tint('accent', 70), '2px'],
-          ['50%', '45%', 0.9, tint('accent', 50), '1.5px'],
-        ]) +
-        litWave(tiles, { secs: 1.8, o: 1, dur: 1.5 })
-      );
-    },
-  },
+  ringworld: { speed: 3, into: ['.bx-behind', null], draw: ringworldWin },
 
   // golden light runs down the wing row by row, a golden bird sweeps by, and
   // feathers burst out and float down

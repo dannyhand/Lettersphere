@@ -1,0 +1,534 @@
+/*! Ringworld, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for ringworld.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.ringworld {
+  position: relative;
+  /* the theme's colours */
+  --accent: #2fd6e0;
+  --accent-2: #ff9a3c;
+}
+.ringworld-scene,
+.ringworld-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.ringworld-scene {
+  background: #050d16;
+}
+.ringworld > * {
+  position: absolute;
+}
+.ringworld svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ringworld-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ringworld-spin {
+  animation: ringworld-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes ringworld-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ringworld-pulse {
+  opacity: 0;
+  animation: ringworld-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes ringworld-pulse {
+  50% {
+    opacity: var(--o);
+  }
+}
+
+.ringworld-twinkle {
+  animation: ringworld-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes ringworld-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.ringworld-glow {
+  inset: 0;
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.ringworld-glit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: ringworld-glit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes ringworld-glit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ringworld-city {
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.ringworld-trail {
+  left: 0;
+  height: 3px;
+  border-radius: 3px;
+  box-shadow: 0 0 10px var(--accent);
+  will-change: transform;
+  animation: ringworld-trail var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes ringworld-trail {
+  from {
+    transform: translateX(var(--x0));
+  }
+  to {
+    transform: translateX(var(--x1));
+  }
+}
+
+.ringworld-sun {
+  width: 26cqmin;
+  height: 26cqmin;
+  margin: -13cqmin 0 0 -13cqmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff 6%,
+    color-mix(in srgb, var(--accent-2) 70%, transparent) 16%,
+    color-mix(in srgb, var(--accent-2) 18%, transparent) 50%,
+    transparent
+  );
+}
+
+/* a faint line of light sweeping down the display (and down Neon Blue's sky) */
+.ringworld-scan {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14cqh;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--accent) 2.5%, transparent) 85%,
+    color-mix(in srgb, var(--accent) 12%, transparent) 99%,
+    transparent
+  );
+  animation: ringworld-scan var(--d) linear infinite;
+  will-change: transform;
+}
+@keyframes ringworld-scan {
+  from {
+    transform: translateY(-14cqh);
+  }
+  to {
+    transform: translateY(100cqh);
+  }
+}
+
+/* a faint band of the galaxy behind the stars */
+.ringworld-haze {
+  background:
+    radial-gradient(closest-side, rgba(47, 214, 224, 0.14), transparent),
+    radial-gradient(36% 60% at 62% 50%, rgba(255, 154, 60, 0.08), transparent);
+}
+
+.ringworld-sun-core {
+  width: 2.4cqmin;
+  height: 2.4cqmin;
+  margin: -1.2cqmin 0 0 -1.2cqmin;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 2cqmin #fff,
+    0 0 5cqmin var(--accent-2);
+}
+
+/* the sun's glare: a long thin streak along the horizon */
+.ringworld-glare {
+  width: 110cqmin;
+  height: 0.5cqmin;
+  margin: -0.25cqmin 0 0 -55cqmin;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent-2) 45%, transparent) 35%,
+    #fff 50%,
+    color-mix(in srgb, var(--accent-2) 45%, transparent) 65%,
+    transparent
+  );
+  opacity: 0.8;
+}
+
+/* ships crossing high up, then a long wait before they pass again */
+.ringworld-ship {
+  left: 0;
+  width: 27cqmin;
+  height: 12cqmin;
+  will-change: transform;
+  transform: translate(-30cqmin, 0);
+  animation: ringworld-ship var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes ringworld-ship {
+  0% {
+    transform: translate(-30cqmin, 4cqh) rotate(-3deg);
+  }
+  55%,
+  100% {
+    transform: translate(calc(100cqw + 30cqmin), -4cqh) rotate(-3deg);
+  }
+}
+
+.ringworld-ship > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ringworld-blip {
+  width: 1.2cqmin;
+  height: 1.2cqmin;
+  margin: -0.6cqmin 0 0 -0.6cqmin;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 1.2cqmin var(--accent);
+}
+
+.ringworld-lit {
+  position: absolute;
+  inset: 0;
+}
+
+.ringworld-cloud {
+  left: 0;
+  will-change: transform;
+  animation: ringworld-cloud var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes ringworld-cloud {
+  from {
+    transform: translateX(-70cqmin);
+  }
+  to {
+    transform: translateX(calc(100cqw + 5cqmin));
+  }
+}
+
+.ringworld-cloud > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.ringworld-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: ringworld-win 4s ease-in-out both;
+}
+@keyframes ringworld-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.ringworld-win > * {
+  position: absolute;
+}
+
+/* Ringworld: the ring powers up, lights run along it, the horizon flares */
+/* waves of light in the win: they grow until they meet the ring */
+.ringworld-waves circle {
+  fill: none;
+  r: 0;
+  stroke-opacity: 0;
+  animation: ringworld-waves 2.1s ease-out var(--t) both;
+}
+@keyframes ringworld-waves {
+  0% {
+    r: 0;
+    stroke-opacity: 0.9;
+  }
+  60% {
+    stroke-opacity: 0.8;
+  }
+  100% {
+    r: var(--r);
+    stroke-opacity: 0;
+  }
+}
+
+/* the ships of Ringworld's win, rushing up and away */
+.ringworld-rush {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ringworld-rush var(--d) cubic-bezier(0.5, 0.05, 0.7, 0.75) var(--t) both;
+}
+@keyframes ringworld-rush {
+  0% {
+    transform: translate(0, 0) rotate(var(--a));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(0.45);
+    opacity: 1;
+  }
+}
+
+.ringworld-ringpower path {
+  fill: color-mix(in srgb, var(--accent) 55%, #fff);
+}
+
+.ringworld-ringpower {
+  opacity: 0;
+  animation: ringworld-ringpower 3.6s ease-in-out both;
+}
+@keyframes ringworld-ringpower {
+  30%,
+  55% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ringworld-ringdot {
+  position: absolute;
+  width: 1.4cqmin;
+  height: 1.4cqmin;
+  margin: -0.7cqmin 0 0 -0.7cqmin;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 1.6cqmin var(--accent);
+}
+
+.ringworld-ringdot-hot {
+  background: #fff;
+  box-shadow: 0 0 2.2cqmin var(--accent-2);
+}
+
+.ringworld-flare {
+  left: 0;
+  right: 0;
+  height: 40cqh;
+  margin-top: -24cqh;
+  background: radial-gradient(
+    60% 55% at 82% 60%,
+    color-mix(in srgb, var(--accent-2) 55%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  animation: ringworld-flare 4s ease-in-out both;
+}
+@keyframes ringworld-flare {
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the light round the ring world's sun */
+.ringworld-aura {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 170, 0.75),
+    rgba(255, 170, 90, 0.28) 45%,
+    transparent
+  );
+  animation: ringworld-aura var(--d) ease-in-out infinite alternate;
+}
+@keyframes ringworld-aura {
+  from {
+    transform: scale(0.86);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+/* something big, hanging in space */
+.ringworld-hang {
+  will-change: transform;
+  animation: ringworld-hang 7s ease-in-out infinite alternate;
+}
+@keyframes ringworld-hang {
+  from {
+    transform: translateY(1.2%) rotate(-1.2deg);
+  }
+  to {
+    transform: translateY(-1.2%) rotate(1.2deg);
+  }
+}
+/* a ship holding its course */
+.ringworld-fly {
+  will-change: transform;
+  animation: ringworld-fly 2.6s ease-in-out infinite alternate;
+}
+@keyframes ringworld-fly {
+  from {
+    transform: translate(-1.5%, 2%) rotate(-1.5deg);
+  }
+  to {
+    transform: translate(1.5%, -2%) rotate(1.5deg);
+  }
+}
+/* and ships crossing */
+.ringworld-cross {
+  will-change: transform;
+  animation: ringworld-cross var(--d) linear var(--delay) infinite;
+}
+@keyframes ringworld-cross {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+/* lights coming on one after another along the ring's wall */
+.ringworld-run {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 25%, rgba(47, 214, 224, 0.75) 45%, transparent);
+  opacity: 0;
+  animation: ringworld-run 3s ease-out var(--delay) infinite;
+}
+@keyframes ringworld-run {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+/* what the display reads: bars that grow and shrink */
+.ringworld-bar {
+  border-radius: 1cqmin;
+  background: rgba(47, 214, 224, 0.75);
+  transform-origin: 0 50%;
+  animation: ringworld-bar var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes ringworld-bar {
+  from {
+    transform: scaleX(0.35);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* a line of light sweeping down the display */
+.ringworld-sweep {
+  inset: 0;
+  background: linear-gradient(
+    transparent 70%,
+    rgba(47, 214, 224, 0.03) 85%,
+    rgba(47, 214, 224, 0.16) 99.4%,
+    transparent
+  );
+  animation: ringworld-sweep var(--d) linear infinite;
+}
+@keyframes ringworld-sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(30%);
+  }
+}
+/* waves without end */
+.ringworld-again circle {
+  animation-duration: 3.2s;
+  animation-iteration-count: infinite;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .ringworld * {
+    animation: none !important;
+  }
+  .ringworld .ringworld-pulse {
+    opacity: calc(var(--o) * var(--rs, 0.5));
+  }
+  .ringworld .ringworld-twinkle {
+    opacity: 0.45;
+  }
+  .ringworld .ringworld-trail {
+    transform: translateX(var(--x0));
+  }
+  .ringworld .ringworld-scan {
+    opacity: 0;
+  }
+  .ringworld .ringworld-ship {
+    transform: translate(calc(var(--rs) * 100cqw), 0) rotate(-3deg);
+  }
+  .ringworld .ringworld-cloud {
+    transform: translateX(calc(var(--rs) * 100cqw - 30cqmin));
+  }
+}
+.reduce-motion .ringworld * {
+  animation: none !important;
+}
+.reduce-motion .ringworld .ringworld-pulse {
+  opacity: calc(var(--o) * var(--rs, 0.5));
+}
+.reduce-motion .ringworld .ringworld-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .ringworld .ringworld-trail {
+  transform: translateX(var(--x0));
+}
+.reduce-motion .ringworld .ringworld-scan {
+  opacity: 0;
+}
+.reduce-motion .ringworld .ringworld-ship {
+  transform: translate(calc(var(--rs) * 100cqw), 0) rotate(-3deg);
+}
+.reduce-motion .ringworld .ringworld-cloud {
+  transform: translateX(calc(var(--rs) * 100cqw - 30cqmin));
+}
