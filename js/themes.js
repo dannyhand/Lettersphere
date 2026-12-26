@@ -116,7 +116,7 @@ export const THEMES = [
     cellEmpty: '#ecbfce',
     shadow: '61, 31, 43',
   }),
-  // an iceberg above and below the water, penguins, a narwhal
+  // an iceberg above and below the water, penguins, a seal, a whale and her calf
   theme('glacier', 'Glacier', 'light', {
     premium: true,
     bg: '#edf5fa',
@@ -127,7 +127,7 @@ export const THEMES = [
     accent: '#2b82d9',
     accentText: '#ffffff',
     accent2: '#9566f5',
-    cellEmpty: '#d3e4f0',
+    cellEmpty: '#b4cde3',
     shadow: '18, 48, 74',
   }),
   // a field of sunflowers at sunrise, great ones nodding close by

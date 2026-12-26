@@ -2,8 +2,8 @@
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
 // An iceberg seen above and below the water, with a glacier and mountains
-// behind it, penguins hopping on a floe, a narwhal passing under the ice, and
-// snow. It's all SVG, moved by CSS.
+// behind it, a family of penguins on a floe, a seal on another, a humpback and
+// her calf passing under the ice, and snow. It's all SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and glacier.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -22,7 +22,8 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, iceberg, penguin, penguinsOnIce, iceFloe,
-// narwhal, shoal, mountains, glacierWall, snow, bubbles.
+// whale, divingPenguin, seal, shoal, mountains, glacierWall, snow, snowflake,
+// bubbles.
 
 // ---------------- the whole background ----------------
 
@@ -38,13 +39,20 @@ export function background(W, H) {
 
 /**
  * Glacier: an iceberg seen above and below the water, a glacier's wall and
- * mountains behind it, penguins on a floe, a narwhal passing, snow.
+ * mountains behind it, a family of penguins on one floe and a seal on
+ * another, a humpback and her calf passing, a penguin diving, snow, and a
+ * low sun with a ring round it.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
   const wy = H * (wide ? 0.5 : 0.575); // the waterline
   const down = (y) => fx((wy / H) * 100 * y); // a height in the sky as a % of the window: 1 is the waterline
+  const [sx, sy] = [W * (wide ? 0.27 : 0.25), wy * (wide ? 0.27 : 0.3)]; // the sun, and how big it is and the ring round it
+  const halo = M * (wide ? 0.2 : 0.22);
+  /** A round of light about the sun: its colours, each with how far out it goes (px). */
+  const about = (...stops) =>
+    `radial-gradient(circle at ${fx(sx)}px ${fx(sy)}px, ${stops.map(([c, q]) => `${c} ${fx(q)}px`).join(', ')})`;
   let h =
     defs(
       lin('glacier-sea', [
@@ -59,36 +67,56 @@ function drawScene(r, W, H) {
         ])
     ) +
     el('glacier-glow', {
-      background: `radial-gradient(circle at 78% 8%, rgba(255, 244, 214, 0.9), transparent 34%), linear-gradient(#cfe6f7, #e6f2fb ${down(0.6)}%, #f4f9fd ${down(1)}%)`,
+      background: [
+        about(
+          ['#fffef6', 0],
+          ['#fffef6', M * 0.042],
+          ['rgba(255, 250, 226, 0.8)', M * 0.05],
+          ['rgba(255, 246, 214, 0.45)', M * 0.12],
+          ['rgba(255, 246, 214, 0)', M * 0.5]
+        ),
+        about(
+          ['transparent', halo * 0.86],
+          ['rgba(255, 244, 228, 0.3)', halo * 0.95],
+          ['rgba(255, 255, 255, 0.5)', halo],
+          ['transparent', halo * 1.14]
+        ),
+        `linear-gradient(#b5d7f2, #d3e7f7 ${down(0.5)}%, #f3f3f1 ${down(0.95)}%, #f3f3f1)`,
+      ].join(', '),
     });
-  // mountains: [x, half as wide as this, height (of M)]
+  // mountains, far ones first: [x, half as wide as this, height (of M), haze]
   let far = '';
-  const range = wide
+  for (const [x, w, t, haze] of wide
     ? [
-        [0.08, 0.36, 0.42],
-        [0.3, 0.3, 0.3],
-        [0.72, 0.34, 0.36],
-        [0.95, 0.4, 0.46],
+        [0.19, 0.4, 0.31, 0.5],
+        [0.52, 0.42, 0.36, 0.5],
+        [0.84, 0.36, 0.3, 0.5],
+        [0.05, 0.4, 0.42, 0.08],
+        [0.31, 0.26, 0.24, 0.16],
+        [0.72, 0.32, 0.32, 0.12],
+        [0.96, 0.42, 0.44, 0.05],
       ]
     : [
-        [0.02, 0.4, 0.42],
-        [0.32, 0.3, 0.27],
-        [0.72, 0.34, 0.31],
-        [1, 0.42, 0.46],
-      ];
-  for (const [x, w, t] of range) far += snowyPeak(W * x, wy, M * w, M * t);
+        [0.2, 0.36, 0.33, 0.5],
+        [0.6, 0.4, 0.38, 0.5],
+        [0, 0.4, 0.42, 0.08],
+        [0.36, 0.26, 0.23, 0.16],
+        [0.78, 0.3, 0.29, 0.12],
+        [1.02, 0.36, 0.44, 0.05],
+      ])
+    far += snowyPeak(r, W * x, wy, M * w, M * t, haze);
   // the glacier's wall, coming down to the sea between them
   far += iceWall(r, W, wy, M);
   // the sea, seen from the side
   far += `<rect x="0" y="${fx(wy)}" width="${fx(W)}" height="${fx(H - wy)}" style="fill:url(#glacier-sea)"/>`;
   h += strip(W, H, far, wy - M * 0.48);
-  // light from above going down into the blue, in two sets that brighten in turn
+  // light from the sun going down into the blue, in two sets that brighten in turn
   const shafts = ['', ''];
   [
-    [0.12, 0.1, 0.18],
-    [0.34, 0.07, 0.1],
-    [0.82, 0.12, -0.12],
-    [0.97, 0.07, -0.18],
+    [0.04, 0.09, 0.16],
+    [0.3, 0.07, 0.17],
+    [0.74, 0.11, 0.18],
+    [0.94, 0.07, 0.2],
   ].forEach(([x, w, t], i) => {
     shafts[i % 2] += poly(
       [
@@ -117,22 +145,21 @@ function drawScene(r, W, H) {
   const deep = (H - wy) * (wide ? 0.86 : 0.9);
   h += strip(W, H, berg(r, bx, wy, bw, up, deep, M * 0.012), wy - up * 1.2);
   layout.glacier = { wy, up, bx, bw };
-  // the narwhal, crossing under the ice now and then, and a shoal
-  const ns = M * (wide ? 0.32 : 0.34);
-  h += sprite(
-    'glacier-swim',
-    0,
-    H * (wide ? 0.72 : 0.9) - ns * 0.2,
-    ns,
-    ns * 0.4,
-    '-75 -30 155 62',
-    NARWHAL,
+  // the humpback and her calf, crossing under the ice now and then, and a shoal
+  const ns = M * (wide ? 0.4 : 0.42);
+  h += el(
+    'glacier-pass',
     {
-      '--from': `${fx(-ns * 1.2)}px`,
+      top: `${fx(H * (wide ? 0.735 : 0.87) - ns * 0.22)}px`,
+      width: `${fx(ns)}px`,
+      height: `${fx(ns * 0.44)}px`,
+      '--from': `${fx(-ns * 1.3)}px`,
       '--to': `${fx(W + ns * 0.4)}px`,
-      '--d': `${fx(16 + (W / M) * 7)}s`,
-      '--delay': '-14s',
-    }
+      '--d': `${fx(20 + (W / M) * 8)}s`,
+      '--delay': `${wide ? -19 : -13}s`,
+    },
+    humpback(ns) +
+      `<div class="glacier-calf" style="left:${fx(-ns * 0.09)}px;top:${fx(-ns * 0.1)}px">${humpback(ns * 0.42)}</div>`
   );
   h += sprite(
     'glacier-float',
@@ -149,8 +176,16 @@ function drawScene(r, W, H) {
       '--delay': '-2s',
     }
   );
+  // a penguin that comes through after the fish now and then
+  const ds = M * 0.36;
+  h += sprite('glacier-dive', 0, wy + (H - wy) * 0.24, ds, ds * 0.2, '-120 -15 150 30', WAKE + DIVER, {
+    '--from': `${fx(-ds * 1.1)}px`,
+    '--span': `${fx(W + ds * 1.2)}px`,
+    '--dy': `${fx(M * 0.05)}px`,
+    '--d': `${fx(11 + (W / M) * 4)}s`,
+  });
   // bubbles on their way up
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     const s = M * between(r, 0.01, 0.026);
     h += el('glacier-bubble glacier-dbubble', {
       left: `${fx(r() * W)}px`,
@@ -163,41 +198,15 @@ function drawScene(r, W, H) {
     });
   }
   h += waterline(W, wy, M * 0.08, M);
-  // floes riding the swell, penguins on one: they hop
-  for (const [x, w, birds] of wide
-    ? [
-        [0.17, 0.26, true],
-        [0.9, 0.16, false],
-      ]
-    : [
-        [0.13, 0.24, true],
-        [0.95, 0.16, false],
-      ]) {
-    const penguins = [
-      [-0.1, M * 0.095, 1, 5.5],
-      [0.16, M * 0.075, -1, 4.2],
-    ];
-    h += floeAt(r, W * x, wy, M * w, birds ? penguins : []);
-  }
+  // the floes, riding the swell
+  h += floeAt(r, W * (wide ? 0.17 : 0.16), wy, M * (wide ? 0.29 : 0.27), [
+    [-0.24, M * 0.09, 1, 5.5],
+    [0.02, M * 0.088, 1, 3.6, true],
+    [0.24, M * 0.082, -1, 4.6],
+  ]);
+  h += floeAt(r, W * (wide ? 0.88 : 0.89), wy, M * 0.21, [], M * 0.17);
   // snow, which stops at the water
-  let snow = '';
-  for (let i = 0; i < 14; i++) {
-    const s = between(r, 0.8, 1.9);
-    snow += drifter(
-      r,
-      {
-        x: r() * 100,
-        size: s,
-        y0: '-4cqh',
-        y1: `${fx(wy + 10)}px`,
-        fall: [11 - s * 2, 17 - s * 2],
-        sway: [3, 6],
-        swayX: between(r, 1.5, 4),
-      },
-      `<svg viewBox="-10 -10 20 20"><circle r="8" style="fill:${i % 3 ? '#a3c8e8' : '#fff'}"/></svg>`
-    );
-  }
-  return `${h}<div class="glacier-above" style="height:${fx(wy)}px">${snow}</div>`;
+  return `${h}<div class="glacier-above" style="height:${fx(wy)}px">${snowfall(r, W, wy, wide ? 7 : 5, M)}</div>`;
 }
 
 // ---------------- the win ----------------
@@ -205,7 +214,7 @@ function drawScene(r, W, H) {
 /**
  * Play the win: what the game does when a level is finished. The iceberg
  * calves: great pieces break off and plunge into the sea, throwing up spray and
- * bubbles, and the narwhal leaps clean out of the water.
+ * bubbles, and a humpback leaps clean out of the water.
  * place: the element background() was put in. It takes 4 seconds; asked for
  * again while it's playing, or where less motion is asked for, it does nothing.
  * Returns whether it started.
@@ -268,7 +277,7 @@ function onTheBeat(animations) {
 
 /**
  * Win: the iceberg calves: great pieces break off and plunge into the sea,
- * throwing up spray and a rush of bubbles, and the narwhal leaps clean out of
+ * throwing up spray and a rush of bubbles, and the humpback leaps clean out of
  * the water.
  */
 function drawWin(r, W, H) {
@@ -278,7 +287,7 @@ function drawWin(r, W, H) {
   const n = 8;
   for (let i = 0; i < n; i++) {
     const s = M * between(r, 0.14, 0.25);
-    const x = bx + bw * (((i * 0.618) % 1) * 1.7 - 0.85);
+    const x = bx + bw * (((i * 0.618) % 1) * 1.02 - 0.42); // (clear of the animals on the floes)
     // a lump of ice: six corners round a middle one
     const rim = Array.from({ length: 6 }, (_, k) =>
       go(0, 0, k * 60 + between(r, -14, 14), between(r, 32, 48))
@@ -309,17 +318,8 @@ function drawWin(r, W, H) {
         '--t': `${fx(t)}s`,
       }
     );
-    // the spray where it goes in, and the bubbles under it
-    const spray = [];
-    for (let k = 0; k < 22; k++) {
-      const [px, py] = go(0, 0, between(r, -62, 62), M * between(r, 0.05, 0.32));
-      spray.push([px, py, M * between(r, 0.016, 0.046), dot('#fff', '150, 208, 240')]);
-    }
-    h += cluster('glacier-puff', x, wy, spray, {
-      '--turn': deg(between(r, -8, 8)),
-      '--d': '1.25s',
-      '--t': `${fx(t + 0.42)}s`,
-    });
+    // the splash where it goes in, and the bubbles under it
+    h += splash(r, x, wy, M * between(r, 0.24, 0.34), { '--d': '1.15s', '--t': `${fx(t + 0.42)}s` });
     if (i % 2) continue;
     const foam = [];
     for (let k = 0; k < 14; k++)
@@ -335,15 +335,27 @@ function drawWin(r, W, H) {
       '--t': `${fx(t + 0.6)}s`,
     });
   }
-  const ns = M * 0.42;
-  h += sprite('glacier-leap', W * 0.5 - M * 0.62, wy - ns * 0.1, ns, ns * 0.4, '-75 -30 155 62', NARWHAL, {
-    '--dx': `${fx(M * 0.86)}px`,
-    '--up': `${fx(-M * 0.42)}px`,
-    '--r0': '-48deg',
-    '--r1': '46deg',
-    '--d': '1.75s',
-    '--t': '1.4s',
-  });
+  // the humpback leaps, clear of the floes, and the splash where she comes down
+  const ns = M * 0.56;
+  const [x0, dx] = [W * 0.5 - M * 0.1 - ns * 0.5, M * 0.34];
+  h += el(
+    'glacier-leap',
+    {
+      left: `${fx(x0)}px`,
+      top: `${fx(wy - ns * 0.1)}px`,
+      width: `${fx(ns)}px`,
+      height: `${fx(ns * 0.44)}px`,
+      '--dx': `${fx(dx)}px`,
+      '--up': `${fx(-M * 0.46)}px`,
+      '--r0': '-68deg',
+      '--r1': '64deg',
+      '--d': '1.8s',
+      '--t': '1.2s',
+    },
+    humpback(ns)
+  );
+  h += splash(r, x0 + ns * 0.5, wy, M * 0.36, { '--d': '1.2s', '--t': '1.3s' });
+  h += splash(r, x0 + dx + ns * 0.55, wy, M * 0.5, { '--d': '1.25s', '--t': '2.7s' });
   return h;
 }
 
@@ -372,13 +384,14 @@ export const penguin = (size) => {
   );
 };
 
-/** Two penguins on a floe, in the sea, filling a box of `w` x `h` px. */
+/** Two penguins and their chick on a floe, in the sea, filling a box of `w` x `h` px. */
 export function penguinsOnIce(w, h) {
   const fw = Math.min(w * 0.7, h * 1.12);
   const wy = Math.min(h * 0.72, h / 2 + fw * 0.2);
   const birds = [
-    [-0.14, fw * 0.4, 1, 5.5],
-    [0.2, fw * 0.31, -1, 4.2],
+    [-0.23, fw * 0.36, 1, 5.5],
+    [0.02, fw * 0.36, 1, 3.6, true],
+    [0.24, fw * 0.33, -1, 4.6],
   ];
   return box(
     w,
@@ -391,14 +404,48 @@ export function penguinsOnIce(w, h) {
 /** A floe of ice, `size` px across, riding the swell. */
 export const iceFloe = (size) => box(size, size, floeAt(seeded(3), size / 2, size * 0.48, size * 0.94, []));
 
-/** A narwhal in the sea, filling a box of `w` x `h` px. */
-export function narwhal(w, h) {
-  const s = Math.min(w * 0.8, h * 1.6, 900);
-  const [x, y] = [(w - s) / 2, (h - s * 0.4) / 2];
+/** A humpback whale in the sea, filling a box of `w` x `h` px. */
+export function whale(w, h) {
+  const s = Math.min(w * 0.86, h * 1.7, 900);
+  const at = {
+    left: `${fx((w - s) / 2)}px`,
+    top: `${fx((h - s * 0.44) / 2)}px`,
+    width: `${fx(s)}px`,
+    height: `${fx(s * 0.44)}px`,
+  };
+  return box(w, h, sea() + el('glacier-hover', at, humpback(s)), 'glacier-cut');
+}
+
+/** A penguin swimming after fish, filling a box of `w` x `h` px. */
+export function divingPenguin(w, h) {
+  const s = Math.min(w * 1.1, h * 2.2, 900);
   return box(
     w,
     h,
-    sea() + sprite('glacier-hover', x, y, s, s * 0.4, '-75 -30 155 62', NARWHAL),
+    sea() +
+      sprite(
+        'glacier-hover',
+        w * 0.5 - s * 0.66,
+        (h - s * 0.2) / 2,
+        s,
+        s * 0.2,
+        '-120 -15 150 30',
+        WAKE + DIVER
+      ),
+    'glacier-cut'
+  );
+}
+
+/** A seal on a floe, in the sea, filling a box of `w` x `h` px. */
+export function seal(w, h) {
+  const fw = Math.min(w * 0.76, h * 1.3);
+  const wy = Math.min(h * 0.68, h / 2 + fw * 0.14);
+  return box(
+    w,
+    h,
+    sea(wy) +
+      waterline(w, wy, fw * 0.24, fw * 1.6, SURFACE) +
+      floeAt(seeded(3), w / 2, wy, fw, [], fw * 0.82),
     'glacier-cut'
   );
 }
@@ -429,19 +476,22 @@ export function shoal(w, h, seed = 6) {
   return box(w, h, out, 'glacier-cut');
 }
 
-/** Snowy mountains across a box of `w` x `h` px. */
-export function mountains(w, h) {
+/** Snowy mountains across a box of `w` x `h` px. Another `seed` cuts other ones. */
+export function mountains(w, h, seed = 5) {
+  const r = seeded(seed);
   const M = Math.min(w * 1.15, h * 1.65);
   const foot = Math.min(h, h / 2 + M * 0.45);
   let far = '';
-  for (const [x, half, tall] of [
-    [0.03, 0.38, 0.43],
-    [0.3, 0.32, 0.31],
-    [0.66, 0.36, 0.38],
-    [0.97, 0.4, 0.48],
+  for (const [x, half, tall, haze] of [
+    [0.2, 0.4, 0.4, 0.5],
+    [0.56, 0.42, 0.46, 0.5],
+    [0.03, 0.38, 0.43, 0.08],
+    [0.36, 0.28, 0.29, 0.14],
+    [0.72, 0.34, 0.36, 0.1],
+    [1, 0.38, 0.48, 0.05],
   ])
-    far += snowyPeak(w * x, foot, M * half * Math.max(1, w / M / 1.4), M * tall);
-  const plain = `<rect y="${fx(foot - 1)}" width="${fx(w)}" height="${fx(h - foot + 1)}" style="fill:#dcebf7"/>`;
+    far += snowyPeak(r, w * x, foot, M * half * Math.max(1, w / M / 1.4), M * tall, haze);
+  const plain = `<rect y="${fx(foot - 1)}" width="${fx(w)}" height="${fx(h - foot + 1)}" style="fill:#dceaf7"/>`;
   return box(w, h, screen(far + plain), 'glacier-cut');
 }
 
@@ -458,28 +508,21 @@ export function glacierWall(w, h, seed = 12) {
 }
 
 /** Snow falling through a box of `w` x `h` px. */
-export function snow(w, h, seed = 8) {
-  const r = seeded(seed);
-  const n = Math.round(9 + (7 * Math.max(w, h)) / Math.min(w, h));
-  let out = '';
-  for (let i = 0; i < n; i++) {
-    const s = between(r, 2.4, 6);
-    out += drifter(
-      r,
-      {
-        x: ((i * 0.618) % 1) * 100, // (spread about)
-        size: s,
-        y0: '-8cqmin',
-        y1: 'calc(100cqh + 2cqmin)',
-        fall: [12 - s, 16 - s],
-        sway: [2.5, 5],
-        swayX: between(r, 3, 7),
-      },
-      `<svg viewBox="-10 -10 20 20"><circle r="8" style="fill:${i % 3 ? '#a3c8e8' : '#fff'}"/></svg>`
-    );
-  }
-  return box(w, h, out, 'glacier-cut');
-}
+export const snow = (w, h, seed = 8) =>
+  box(
+    w,
+    h,
+    snowfall(seeded(seed), w, h, 4 + Math.round((2 * Math.max(w, h)) / Math.min(w, h)), Math.min(w, h) * 1.7),
+    'glacier-cut'
+  );
+
+/** A snowflake, `size` px across, turning. */
+export const snowflake = (size) =>
+  box(
+    size,
+    size,
+    `<svg class="glacier-turning" viewBox="-50 -50 100 100"><path d="${flake(0, 0, 38, 0)}" style="fill:none;stroke:#7fb3e0;stroke-width:5;stroke-linecap:round"/></svg>`
+  );
 
 /** Bubbles rising through the sea, filling a box of `w` x `h` px. */
 export function bubbles(w, h, seed = 4) {
@@ -504,41 +547,6 @@ export function bubbles(w, h, seed = 4) {
 }
 
 // ---------------- how they're drawn ----------------
-
-/**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: glacier-sway, or glacier-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .glacier-fall in glacier.css). --rs is where it rests when motion
- * is reduced.
- */
-function drifter(
-  r,
-  { x, size, y0 = '-12cqh', y1 = '112cqh', fall, sway, swayX, turn = [0, 0], inner = 'glacier-sway', op = 1 },
-  svg
-) {
-  const r0 = turn[0];
-  const r1 = turn[1];
-  return el(
-    `glacier-fall ${inner}`,
-    {
-      left: `${fx(x)}%`,
-      width: `${fx(size)}cqmin`,
-      height: `${fx(size)}cqmin`,
-      ...(op < 1 && { opacity: fx(op) }), // depth: nothing here animates opacity, so this sticks
-      '--y0': y0,
-      '--y1': y1,
-      '--rs': fx(r()),
-      ...timing(r, fall[0], fall[1]),
-      '--sx': `${fx(swayX)}cqmin`,
-      '--r0': deg(r0),
-      '--r1': deg(r1),
-      '--sd': `${fx(between(r, sway[0], sway[1]))}s`,
-      '--sdelay': `${fx(-r() * sway[1])}s`,
-    },
-    svg
-  );
-}
 
 // Where the things that the win needs were drawn: drawScene notes them here, and
 // the scene keeps them until its win is played.
@@ -568,13 +576,90 @@ function facets(rows, shade) {
   return s;
 }
 
-// A penguin standing on (0, 0), 40 tall.
+// An emperor penguin standing on (0, 0), 40 tall.
 const PENGUIN =
-  '<path d="M0 -40C9 -40 12 -33 11 -26C16 -18 16 -6 9 0H-9C-16 -6 -16 -18 -11 -26C-12 -33 -9 -40 0 -40Z" style="fill:#22354f"/><path d="M0 -27C8 -27 10 -14 6 -2H-6C-10 -14 -8 -27 0 -27Z" style="fill:#fff"/><path d="M1 -34L9 -32L1 -30Z" style="fill:#ffb020"/><circle cx="-1" cy="-34.4" r="1.3" style="fill:#fff"/><path d="M-9 0h7v2.6h-8ZM2 0h7l1 2.6H2Z" style="fill:#ffb020"/>';
+  '<path d="M-10 -25C-15.500 -19 -17.500 -11 -15.500 -5C-12.500 -8 -10.500 -15 -8.500 -22ZM10 -25C15.500 -19 17.500 -11 15.500 -5C12.500 -8 10.500 -15 8.500 -22Z" style="fill:#1a2a42"/><path d="M0 -40C8.500 -40 11.500 -33.500 10.500 -26.500C15 -18 15 -6 8.500 0H-8.500C-15 -6 -15 -18 -10.500 -26.500C-11.500 -33.500 -8.500 -40 0 -40Z" style="fill:#22354f"/><path d="M0 -27C8 -27 10 -14 6 -2H-6C-10 -14 -8 -27 0 -27Z" style="fill:#fff"/><path d="M0 -27C4.500 -27 7 -23 7.600 -18C3 -15.500 -3 -15.500 -7.600 -18C-7 -23 -4.500 -27 0 -27Z" style="fill:#ffe49a;fill-opacity:.75"/><path d="M-9.800 -31C-6 -31.500 -5 -28 -6.500 -24.500C-9 -25 -10.300 -28 -9.800 -31ZM9.800 -31C6 -31.500 5 -28 6.500 -24.500C9 -25 10.300 -28 9.800 -31Z" style="fill:#ffb938"/><path d="M1 -34.500L10 -32.200L1 -30.500Z" style="fill:#ffb020"/><circle cx="-1.200" cy="-34.600" r="1.300" style="fill:#fff"/><path d="M-9 0h7v2.6h-8ZM2 0h7l1 2.6H2Z" style="fill:#ffb020"/>';
 
-// A narwhal swimming to the right, about 150 long with its tusk.
-const NARWHAL =
-  '<path d="M-50 4C-34 -14 6 -18 34 -8C44 -4 46 4 38 8C16 17 -20 16 -50 4Z" style="fill:#5f87b5"/><path d="M-44 6C-20 16 16 17 38 8C44 5 45 2 43 -1C30 8 -10 12 -44 6Z" style="fill:#d5e6f4"/><path d="M-48 4C-58 -2 -64 -10 -72 -11C-70 -4 -66 2 -60 5C-67 8 -70 14 -71 20C-62 18 -54 12 -46 6Z" style="fill:#4d76a5"/><path d="M8 10C6 18 0 24 -8 25C-8 18 -6 13 -2 9Z" style="fill:#4d76a5"/><path d="M42 -3L78 -12L42 1Z" style="fill:#f2d190"/><circle cx="33" cy="-1" r="1.9" style="fill:#12304a"/><path d="M-20 -8q3 2 6 0M-6 -10q3 2 6 0M-30 -3q3 2 6 0M10 -9q3 2 6 0" style="fill:none;stroke:#456c98;stroke-width:1.8;stroke-linecap:round"/>';
+// Its chick, in grey down, 21 tall.
+const CHICK =
+  '<path d="M0 -21C6.500 -21 8.500 -16 7.800 -12C11 -7.500 10 -1 6 0H-6C-10 -1 -11 -7.500 -7.800 -12C-8.500 -16 -6.500 -21 0 -21Z" style="fill:#a9b7c8"/><ellipse cy="-6.200" rx="5.200" ry="5.600" style="fill:#d3dce6"/><path d="M-8.400 -10.500C-11.500 -8 -12 -4.500 -10.600 -2.500C-9 -4 -8 -7 -7.400 -9.500ZM8.400 -10.500C11.500 -8 12 -4.500 10.600 -2.500C9 -4 8 -7 7.400 -9.500Z" style="fill:#93a4b8"/><path d="M0 -21C6.500 -21 8.300 -16.500 7.600 -13C3 -11 -3 -11 -7.600 -13C-8.300 -16.500 -6.500 -21 0 -21Z" style="fill:#2b3b54"/><path d="M-3 -18.600C-5.500 -18.600 -6.300 -15.500 -5.600 -13.500C-4 -12.300 -1 -12 0 -12.200C1 -12 4 -12.300 5.600 -13.500C6.300 -15.500 5.500 -18.600 3 -18.600C1.500 -18.600 .6 -17.600 0 -16.600C-.6 -17.600 -1.500 -18.600 -3 -18.600Z" style="fill:#fff"/><circle cx="-2.800" cy="-15.600" r=".95" style="fill:#1a2a42"/><circle cx="2.800" cy="-15.600" r=".95" style="fill:#1a2a42"/><path d="M-1.200 -14.800H1.200L0 -12.600Z" style="fill:#3b4558"/><path d="M-6 0h5v1.800h-5.600ZM1 0h5l.6 1.800H1Z" style="fill:#5a667a"/>';
+
+// A penguin under water, "flying" to the right, 46 long.
+const DIVER =
+  '<path d="M-17 -1L-26 -5L-23 1L-26 5L-16 3Z" style="fill:#ffb020"/><path d="M23 -1C21 -5.500 15 -7.500 10 -6.500C0 -9.500 -12 -7 -20 0C-12 7.500 2 9 11 5C16 5.500 20 3.500 23 -1Z" style="fill:#22354f"/><path d="M12 5C2 9 -12 7.500 -19 .5C-10 3 2 2.500 11 -.5C13 1.500 13.500 3.500 12 5Z" style="fill:#fff"/><path d="M12 -2.500C15 -2 15.500 1 13.500 3.500C11.500 2.500 10.500 -.5 12 -2.500Z" style="fill:#ffb938"/><path d="M21.500 -2.800L29 -.6L21.500 .8Z" style="fill:#ffb020"/><circle cx="17.800" cy="-3" r="1.100" style="fill:#fff"/><path d="M5 -1C0 -2 -8 4 -12 13C-5 11 4 6 8 1Z" style="fill:#1a2a42"/>';
+
+// The bubbles behind it, back to -120.
+const WAKE = `<path d="${[
+  [-31, -2, 2.4],
+  [-36, 4, 1.6],
+  [-42, -4, 2.1],
+  [-48, 2, 2.8],
+  [-57, -3, 1.7],
+  [-63, 4, 2.2],
+  [-73, 0, 1.6],
+  [-82, -4, 2],
+  [-92, 3, 1.4],
+  [-104, -1, 1.7],
+  [-116, 2, 1.2],
+]
+  .map(([x, y, q]) => ring(x, y, q))
+  .join('')}" style="fill:#fff;fill-opacity:.55"/>`;
+
+// A humpback whale swimming to the right, 218 long with its tail (two parts, so that each can move), and her fin.
+const WHALE_TAIL =
+  '<path d="M-52 -8C-64 -7 -78 -3.500 -90 -3C-95 -11 -104 -19 -119 -22C-118 -13 -111 -4 -101 0C-108 5 -114 13 -114 22C-102 20 -93 12 -89 4C-78 6 -64 11.500 -52 13A10.500 10.500 0 0 0 -52 -8Z" style="fill:#41658f"/><path d="M-90 -3C-95 -11 -104 -19 -119 -22C-112 -15 -104 -7 -96 -1ZM-89 4C-93 12 -102 20 -114 22C-106 17 -99 10 -95 3Z" style="fill:#5c82ad"/>';
+
+const WHALE =
+  '<path d="M-52 -8C-44 -10.500 -36 -13 -27 -15.500C-25 -20 -21 -23.500 -16 -23C-17 -20 -15 -18 -10 -18C12 -23 38 -24 60 -17C76 -12 90 -6 99 1.500C100 4 98 5.500 95 6C88 14 64 25 38 25C8 25 -28 18.500 -52 13A10.500 10.500 0 0 1 -52 -8Z" style="fill:#41658f"/><path d="M-10 -18C12 -23 38 -24 60 -17C76 -12 88 -6.500 96 -.5C78 -6 60 -10 38 -11C16 -12 -10 -9 -34 -13C-30 -14.500 -18 -17 -10 -18Z" style="fill:#5c82ad"/><path d="M95 6C88 14 64 25 38 25C16 25 -12 20.500 -34 15.500C-16 17 2 15.500 18 13.500C34 11.500 48 13 60 9.500C74 6 84 6 95 6Z" style="fill:#e4eef7"/><path d="M91 9C78 13 58 17 28 16.500M84 13C70 18 50 21 24 20M74 17.500C60 21.500 44 23.500 22 23" style="fill:none;stroke:#a9c1da;stroke-width:1.100;stroke-linecap:round"/><path d="M97 4.500C84 5.500 74 5.500 64 9.500C60 11 57.500 9 56 5.500" style="fill:none;stroke:#274566;stroke-width:1.300;stroke-linecap:round"/><ellipse cx="55" cy="1.500" rx="3.200" ry="2.600" style="fill:#7f9fc3"/><circle cx="55.200" cy="1.600" r="1.700" style="fill:#14283f"/><circle cx="55.800" cy="1" r=".55" style="fill:#fff"/>' +
+  `<path d="${[
+    [68, -10.5],
+    [76, -7.5],
+    [84, -4],
+    [90, -0.5],
+    [74, -2.5],
+    [82, 0.8],
+    [66, -4.5],
+    [92, 3],
+  ]
+    .map(([x, y]) => ring(x, y, 1.15))
+    .join('')}" style="fill:#9db8d6"/>`;
+
+const WHALE_FIN =
+  '<path d="M41 13C40 22 34 32 25 40C19 46 11 51 6 50C2 49 4 43 9 37C15 29 20 21 26 13Z" style="fill:#e4eef7"/><path d="M26 13C20 21 15 29 9 37C4 43 2 49 6 50C8 44 15 35 21 28C27 21 32 17 34 13Z" style="fill:#b9cfe4"/>';
+
+/** The humpback, `s` px long, in a box s * 0.44 high, her tail beating and her fin rowing. */
+const humpback = (s) => {
+  /** One of the parts laid over each other, all in the same frame. */
+  const part = (cls, inner) => `<svg class="${cls}" viewBox="-120 -42 220 96.800">${inner}</svg>`;
+  return `<div class="glacier-whale" style="width:${fx(s)}px;height:${fx(s * 0.44)}px">${part('glacier-fluke', WHALE_TAIL)}${part('glacier-hull', WHALE)}${part('glacier-oar', WHALE_FIN)}</div>`;
+};
+
+// A seal lying on the ice, looking to the left, its middle on (0, 0): its body, and its head, which it lifts.
+const SEAL =
+  '<path d="M27 -5C33 -8 39 -13 45 -13C46 -9 43 -5 39 -3C43 -2 46 0 45 2C39 3 32 1 26 -1Z" style="fill:#7489a3"/><path d="M-25 0C-30 -6 -27 -14 -18 -17C-4 -21 16 -17 30 -6C33 -3 32 1 28 1.500C10 2.500 -14 2.500 -25 0Z" style="fill:#8b9fb8"/><path d="M-25 0C-27 -3 -27 -6 -25 -9C-14 -4 8 -3 31 -3C32 0 31 1.300 28 1.500C10 2.500 -14 2.500 -25 0Z" style="fill:#c5d1de"/>' +
+  `<path d="${[
+    [-6, -14, 2.2, 1.3, 10],
+    [3, -11.5, 1.7, 1, 20],
+    [8, -14, 2, 1.2, 20],
+    [15, -9.5, 1.8, 1, 30],
+    [-1, -9, 1.3, 0.8, 0],
+    [-13, -13, 1.5, 1, 0],
+    [21, -7, 1.3, 0.8, 30],
+  ]
+    .map((o) => oval(...o))
+    .join('')}" style="fill:#6e829c"/>`;
+
+const SEAL_HEAD =
+  '<path d="M-14 -9C-13 -18 -18 -27 -27 -27.500C-34 -28 -37.500 -23 -36.500 -18C-36 -14.500 -33 -12.500 -30 -12C-28 -6 -20 -3 -14 -9Z" style="fill:#8b9fb8"/><path d="M-37 -20C-39 -19 -39.500 -15.500 -37 -14C-34 -12.500 -30 -13 -29 -15.500C-28.500 -18.500 -33 -21 -37 -20Z" style="fill:#c5d1de"/><ellipse cx="-37.800" cy="-18.800" rx="1.700" ry="1.200" style="fill:#2a3a50"/><path d="M-37 -17.500C-36 -15.500 -34 -15 -32 -15.500" style="fill:none;stroke:#2a3a50;stroke-width:.7;stroke-linecap:round"/><circle cx="-31" cy="-21.500" r="1.900" style="fill:#1d2b3f"/><circle cx="-31.600" cy="-22.200" r=".65" style="fill:#fff"/><path d="M-34 -16.500L-28 -17.500M-34 -15.700L-28.500 -14.700" style="stroke:#fff;stroke-width:.5;stroke-opacity:.9"/>';
+
+const SEAL_FLIPPER = '<path d="M-10 -7C-13 -1 -18 3 -25 3.500C-26 1 -21 -5 -16 -9Z" style="fill:#7489a3"/>';
+
+/** The seal, `s` px long with its flippers, in a box s * 0.42 high: it lifts its head to look about. */
+const sealOnIce = (s) => {
+  /** One of the parts laid over each other, all in the same frame. */
+  const part = (cls, inner) => `<svg class="${cls}" viewBox="-42 -31 90 37.800">${inner}</svg>`;
+  return `<div class="glacier-whale" style="width:${fx(s)}px;height:${fx(s * 0.42)}px">${part('glacier-hull', SEAL)}${part('glacier-look', SEAL_HEAD)}${part('glacier-hull', SEAL_FLIPPER)}</div>`;
+};
 
 /** A floe on the water, w across, its middle at (0, 0) on the waterline. */
 const floe = (w) =>
@@ -600,35 +685,48 @@ const floe = (w) =>
     'fill:#b5e0f3;fill-opacity:.9'
   );
 
-/** A snowy mountain standing on (x, foot): `w` px wide on each side of its top, and `t` tall. */
-const snowyPeak = (x, foot, w, t) =>
-  poly(
-    [
-      [x - w, foot],
-      [x, foot - t],
-      [x + w, foot],
-    ],
-    'fill:#c3d8ec'
-  ) +
-  poly(
-    [
-      [x, foot - t],
-      [x + w, foot],
-      [x + w * 0.1, foot],
-    ],
-    'fill:#7fa1c4;fill-opacity:.3'
-  ) +
-  poly(
-    [
-      [x - w * 0.34, foot - t * 0.66],
-      [x, foot - t],
-      [x + w * 0.34, foot - t * 0.66],
-      [x + w * 0.16, foot - t * 0.6],
-      [x + w * 0.05, foot - t * 0.7],
-      [x - w * 0.12, foot - t * 0.58],
-    ],
-    'fill:#fff'
+/**
+ * A snowy mountain cut in facets, its top at (x, foot - t) and `w` px wide on
+ * each side of it: white on the left, where the sun is, and blue on the right.
+ * haze: how far off it looks, 0 to 1.
+ */
+function snowyPeak(r, x, foot, w, t, haze = 0) {
+  const n = 5;
+
+  const left = [[[x, foot - t]]];
+  const right = [[[x, foot - t]]];
+  let ridge = x;
+  for (let j = 1; j <= n; j++) {
+    const q = j / n;
+    const y = foot - t * (1 - q);
+    // the ridge between the two sides comes down in a zigzag
+    ridge += w * 0.1 * (j % 2 ? between(r, 0.7, 1.4) : -between(r, 0.2, 0.7));
+    /** Points across one side, from `a` to `b`: the ones between the ends are out of line, which is what cuts the facets. */
+    const across = (a, b) =>
+      Array.from({ length: j + 1 }, (_, i) => {
+        const inside = i > 0 && i < j;
+        return [
+          a + ((b - a) * i) / j + (inside ? between(r, -0.3, 0.3) * (w / n) : 0),
+          y + (j < n ? between(r, -0.16, 0.16) * (t / n) * (inside ? 2 : 1) : 0),
+        ];
+      });
+    const out = q ** 1.08 * w; // (a little steeper at the top)
+    const from = across(x - out * between(r, 0.93, 1.04), ridge);
+    left.push(from);
+    const to = across(ridge, x + out * between(r, 0.93, 1.04));
+    to[0] = from[j]; // (they share the ridge)
+    right.push(to);
+  }
+  /** The colour of a facet at height y: `snow`'s near the top and `low`'s below it, paler near the foot, where the mist is. */
+  const shade = (snow, low) => (_, y) => {
+    const q = (foot - y) / t;
+    return mix(pick(r, q > 0.52 ? snow : low), '#dceaf7', Math.min(1, haze + 0.5 * Math.max(0, 1 - q / 0.4)));
+  };
+  return (
+    facets(left, shade(['#ffffff', '#f8fcff', '#f1f8fe'], ['#d5e4f4', '#c6d9ee', '#e0ecf8', '#cddff1'])) +
+    facets(right, shade(['#b9d0ea', '#a9c4e3', '#c6d9ef'], ['#8faed3', '#9ebadb', '#84a5cc', '#a9c2e0']))
   );
+}
 
 /** The wall of ice where a glacier comes down to the sea: right across `W` px, its foot at `wy`. M: what its height is a part of. */
 function iceWall(r, W, wy, M) {
@@ -733,14 +831,65 @@ function waterline(W, wy, wave, M, under = 'fill:#fff;fill-opacity:.32') {
   );
 }
 
+/** A snowflake with six arms, `q` px from its middle to their tips, as path data for a line. */
+function flake(x, y, q, turn) {
+  let d = '';
+  for (let k = 0; k < 6; k++) {
+    const a = turn + k * 60;
+    d += `M${fx(x)} ${fx(y)}L${go(x, y, a, q).map(fx).join(' ')}`;
+    const [bx, by] = go(x, y, a, q * 0.55);
+    for (const side of [-52, 52])
+      d += `M${fx(bx)} ${fx(by)}L${go(bx, by, a + side, q * 0.34)
+        .map(fx)
+        .join(' ')}`;
+  }
+  return d;
+}
+
+/** Snow in the air over a box `w` x `h` px: `n` lots of a few flakes each, which sway as they fall and stop at the bottom. M: what their size is a part of. */
+function snowfall(r, w, h, n, M) {
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = M * between(r, 0.44, 0.6);
+    let [white, blue, arms] = ['', '', ''];
+    for (let k = 0; k < 6; k++) {
+      const [x, y] = [
+        s * (0.08 + ((k * 0.618 + r() * 0.12) % 1) * 0.84),
+        s * (0.08 + ((k + r() * 0.8) / 6) * 0.84),
+      ];
+      if (k === 1 || k === 4) arms += flake(x, y, M * between(r, 0.014, 0.021), r() * 60);
+      else if (k % 2) blue += ring(x, y, M * between(r, 0.004, 0.0065));
+      else white += ring(x, y, M * between(r, 0.005, 0.009));
+    }
+    out += el(
+      'glacier-snow',
+      {
+        left: `${fx(w * (((i + 0.5) / n + 0.02) % 1) - s / 2)}px`,
+        top: `${fx(-s)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--dy': `${fx(h + s)}px`,
+        '--dx': `${fx(M * between(r, -0.1, 0.1))}px`,
+        ...timing(r, 13, 19),
+      },
+      `<svg viewBox="0 0 ${fx(s)} ${fx(s)}"><path d="${blue}" style="fill:#9cc4e8"/><path d="${white}" style="fill:#fff"/><path d="${arms}" style="fill:none;stroke:#8dbbe4;stroke-width:${fx(M * 0.0032)};stroke-linecap:round"/></svg>`
+    );
+  }
+  return out;
+}
+
 /**
  * A floe `fw` px across riding the swell, its middle at (x, wy) on the
  * waterline. birds: the penguins on it, hopping: [where (in parts of its width
- * from the middle), how tall (px), which way it faces (1 or -1), seconds].
+ * from the middle), how tall a grown one would be (px), which way it faces
+ * (1 or -1), seconds, and true for a chick]. seal: how long a seal on it is
+ * (px), if there is one.
  */
-function floeAt(r, x, wy, fw, birds) {
+function floeAt(r, x, wy, fw, birds, seal = 0) {
   let inner = `<svg viewBox="${fx(-fw * 0.55)} ${fx(-fw * 0.6)} ${fx(fw * 1.1)} ${fx(fw * 0.85)}">${floe(fw)}</svg>`;
-  for (const [at, S, way, secs] of birds)
+  if (seal)
+    inner += `<div class="glacier-seal" style="left:${fx(fw * 0.55 - seal * 0.48)}px;top:${fx(fw * 0.5 - seal * 0.355)}px">${sealOnIce(seal)}</div>`;
+  for (const [at, S, way, secs, chick] of birds)
     inner += sprite(
       'glacier-hop',
       fw * (0.55 + at) - S * 0.5,
@@ -748,7 +897,7 @@ function floeAt(r, x, wy, fw, birds) {
       S,
       S * 1.08,
       '-20 -40 40 43.2',
-      put(PENGUIN, 0, 0, way, 1),
+      put(chick ? CHICK : PENGUIN, 0, 0, way, 1),
       { '--d': `${secs}s`, '--delay': `${-secs * r()}s` }
     );
   return el(
@@ -761,6 +910,36 @@ function floeAt(r, x, wy, fw, birds) {
       '--delay': `${fx(-r() * 5)}s`,
     },
     inner
+  );
+}
+
+/** Water thrown up from (x, y), `q` px high at the most: drops flying out, each with its tail behind it. */
+function splash(r, x, y, q, vars) {
+  const drops = { '#86c8ee': '', '#c9e8f9': '', '#ffffff': '' };
+  const colours = Object.keys(drops);
+  for (let k = 0; k < 30; k++) {
+    const a = between(r, -72, 72);
+    const from = q * between(r, 0.1, 0.72) * (1 - Math.abs(a) / 170);
+    const wide = q * between(r, 0.014, 0.036);
+    const tail = go(q, q, a, from);
+    const head = go(q, q, a, from + q * between(r, 0.08, 0.22));
+    drops[colours[k % 3]] += `M${tail.map(fx).join(' ')}L${go(...head, a - 90, wide)
+      .map(fx)
+      .join(' ')}A${fx(wide)} ${fx(wide)} 0 0 1 ${go(...head, a + 90, wide)
+      .map(fx)
+      .join(' ')}Z`;
+  }
+  return sprite(
+    'glacier-puff',
+    x - q,
+    y - q,
+    q * 2,
+    q,
+    `0 0 ${fx(q * 2)} ${fx(q)}`,
+    Object.entries(drops)
+      .map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`)
+      .join(''),
+    { 'transform-origin': '50% 100%', '--s': 1, '--turn': deg(between(r, -5, 5)), ...vars }
   );
 }
 
@@ -788,7 +967,20 @@ function seeded(seed) {
   };
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
-const fx = (n) => Math.round(n * 100) / 100;
+function fx(n) {
+  return Math.round(n * 100) / 100;
+}
+/**
+ * An ellipse as path data (its middle, its radii, and how far it's turned, in
+ * degrees). Many of one colour can then be a single <path>, which a phone
+ * shows much sooner than hundreds of little elements.
+ */
+function oval(cx, cy, rx, ry, turn = 0) {
+  const x = rx * Math.cos((turn * Math.PI) / 180);
+  const y = rx * Math.sin((turn * Math.PI) / 180);
+  const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
+  return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
+}
 /** An absolutely positioned element with CSS variables for its animation. */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
@@ -888,6 +1080,10 @@ const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>$
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */
 const poly = (pts, style) =>
   `<polygon points="${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join(' ')}" style="${style}"/>`;
+/** A circle as path commands, so many can share one <path>. */
+function ring(x, y, q) {
+  return `M${fx(x - q)} ${fx(y)}a${fx(q)} ${fx(q)} 0 1 1 ${fx(q * 2)} 0a${fx(q)} ${fx(q)} 0 1 1 ${fx(-q * 2)} 0`;
+}
 /** An SVG in the scene's own pixels, but only its part from `top` down to `bottom`: the phone needn't keep a picture of the rest. */
 const strip = (W, H, inner, top, bottom = H) => {
   const y = Math.max(0, Math.floor(top));
@@ -918,18 +1114,32 @@ export const items = [
   { id: 'iceberg', name: { en: 'Iceberg', es: 'Iceberg' }, fills: true, draw: (w, h) => iceberg(w, h) },
   { id: 'penguin', name: { en: 'Penguin', es: 'Pingüino' }, draw: (s) => penguin(s) },
   {
-    id: 'narwhal',
-    name: { en: 'Narwhal', es: 'Narval' },
+    id: 'whale',
+    name: { en: 'Humpback whale', es: 'Ballena jorobada' },
     fills: true,
     wide: true,
-    draw: (w, h) => narwhal(w, h),
+    draw: (w, h) => whale(w, h),
   },
   {
     id: 'penguins-on-ice',
-    name: { en: 'Penguins on a floe', es: 'Pingüinos en un témpano' },
+    name: { en: 'Penguin family', es: 'Familia de pingüinos' },
     fills: true,
     wide: true,
     draw: (w, h) => penguinsOnIce(w, h),
+  },
+  {
+    id: 'seal',
+    name: { en: 'Seal on the ice', es: 'Foca en el hielo' },
+    fills: true,
+    draw: (w, h) => seal(w, h),
+  },
+  { id: 'snowflake', name: { en: 'Snowflake', es: 'Copo de nieve' }, draw: (s) => snowflake(s) },
+  {
+    id: 'mountains',
+    name: { en: 'Snowy mountains', es: 'Montañas nevadas' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => mountains(w, h),
   },
   {
     id: 'shoal',
@@ -939,11 +1149,11 @@ export const items = [
   },
   { id: 'ice-floe', name: { en: 'Ice floe', es: 'Témpano' }, draw: (s) => iceFloe(s) },
   {
-    id: 'mountains',
-    name: { en: 'Snowy mountains', es: 'Montañas nevadas' },
+    id: 'diving-penguin',
+    name: { en: 'Diving penguin', es: 'Pingüino buceando' },
     fills: true,
     wide: true,
-    draw: (w, h) => mountains(w, h),
+    draw: (w, h) => divingPenguin(w, h),
   },
   { id: 'snow', name: { en: 'Snow', es: 'Nieve' }, fills: true, draw: (w, h) => snow(w, h) },
   { id: 'bubbles', name: { en: 'Bubbles', es: 'Burbujas' }, fills: true, draw: (w, h) => bubbles(w, h) },
