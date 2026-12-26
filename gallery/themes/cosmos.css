@@ -27,11 +27,29 @@
   stroke-linejoin: round;
 }
 
+.cosmos-drift {
+  will-change: transform;
+}
+
+.cosmos-drift > svg {
+  width: 100%;
+  height: 100%;
+}
+
 .cosmos-full {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.cosmos-float {
+  animation: cosmos-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes cosmos-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
 }
 
 .cosmos-spin {
@@ -83,6 +101,16 @@
 
 .cosmos-glow {
   inset: 0;
+}
+
+.cosmos-drift {
+  inset: -10%;
+  animation: cosmos-drift var(--d) ease-in-out infinite alternate;
+}
+@keyframes cosmos-drift {
+  to {
+    transform: translateX(6%);
+  }
 }
 
 /* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
@@ -212,6 +240,62 @@
 }
 
 /* ---------- one thing by itself ---------- */
+/* Cosmos Classic: round soft things, its galaxies, and its hyperspace */
+.cosmos-classic {
+  background: #080716;
+}
+.cosmos-ball {
+  border-radius: 50%;
+  will-change: transform;
+}
+.cosmos-old-galaxy {
+  background:
+    radial-gradient(closest-side, rgba(154, 124, 255, 0.13), transparent),
+    radial-gradient(40% 60% at 62% 50%, rgba(255, 207, 107, 0.06), transparent);
+}
+.cosmos-old-core {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.55),
+    rgba(154, 124, 255, 0.25) 40%,
+    transparent
+  );
+  animation: cosmos-old-core 4s ease-in-out both;
+}
+@keyframes cosmos-old-core {
+  0% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+.cosmos-old-warp {
+  left: 50%;
+  top: 46%;
+  height: 2px;
+  margin-top: -1px;
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: cosmos-old-warp var(--d) cubic-bezier(0.55, 0, 1, 1) var(--t) both;
+}
+@keyframes cosmos-old-warp {
+  0% {
+    transform: rotate(var(--a)) translateX(var(--near)) scaleX(0.2);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--far)) scaleX(2.4);
+    opacity: 0.2;
+  }
+}
 /* a tilted disc, one half of it at a time */
 .cosmos-half {
   transform: rotate(-14deg) scaleY(0.3);

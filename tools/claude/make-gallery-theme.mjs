@@ -27,7 +27,8 @@
 //   @@things     the functions that each draw one thing, for anyone to use: thing(size), or
 //                thing(w, h) for one that fills a space. They put it in box(w, h, html, class).
 //   @@items      the list for the Gallery page: { id, name: { en, es }, draw }, and fills: true for
-//                a thing that fills its space, wide: true for a tile two wide
+//                a thing that fills its space, wide: true for a tile two wide, win: a function that
+//                plays the thing's own win, given the element it's in (a tap on it in the big view)
 //   @@paper      the colours behind the things
 //   @@css        styles that only the things need
 // and only where they're needed:
