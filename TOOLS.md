@@ -470,7 +470,10 @@ To add a theme:
    `gallery/themes/mint.js` is a good one to start from. It has the whole
    background, its win, a function for each thing in it, and `items`, the list
    the page shows. Use the same seed and draw things in the same order as the
-   game does, and the background comes out the same.
+   game does, and the background comes out the same. If a script has to move
+   something in it, `begin(place)` starts that and gives back a function that
+   stops it (`constellations.js`); an item's `win` plays when it's tapped in the
+   big view.
 2. Add its id to `READY` in `gallery/gallery.js`.
 3. Make its picture, and check it:
 
@@ -583,7 +586,11 @@ the same pictures as things were on a branch, and says how much of each changed:
 python3 tools/claude/speed.py game --themes reef,swamp       swiping, and the win
 python3 tools/claude/speed.py game --themes dark --against main
 python3 tools/claude/speed.py gallery --themes reef          its page in the Gallery
+python3 tools/claude/speed.py game --themes reef --moments   and when its win's late frames came
 python3 tools/claude/speed.py trace --themes autumn          what takes the time in its win
+python3 tools/claude/speed.py idle --themes autumn           and while nothing happens
+python3 tools/claude/speed.py layers --themes autumn         the pictures the browser keeps for it
+python3 tools/claude/speed.py making --themes dark           how long the code takes to make each
 ```
 
 Slows the browser's processor down 4 times, about a mid-range Android phone of
@@ -638,7 +645,8 @@ files to work by themselves in anyone's project. The rest comes from its recipe,
 `tools/claude/gallery-recipes/<id>.txt`: what the theme is, the functions that
 draw one thing each, and the list for the page. The comment at the top of the
 script says what goes in a recipe. The notes it prints are worth a glance, but
-most are fine ("two names met" only means that one was changed).
+most are fine ("two names met" only means that one was changed; a class of the
+recipe's own that has the name of one of the game's isn't: call it something else).
 
 Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 

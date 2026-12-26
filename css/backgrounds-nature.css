@@ -497,6 +497,10 @@
     opacity: 1;
   }
 }
+/* one of the two sparks that drift up together */
+.bv-spark {
+  position: absolute;
+}
 /* a small flame that comes up, stays a while and sinks back */
 .bv-lick {
   transform-origin: 50% 100%;

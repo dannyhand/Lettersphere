@@ -142,6 +142,11 @@
   animation: ember-breathe var(--d) ease-in-out var(--delay, 0s) infinite alternate;
 }
 
+/* one of the two sparks that drift up together */
+.ember-spark {
+  position: absolute;
+}
+
 /* a small flame that comes up, stays a while and sinks back */
 .ember-lick {
   transform-origin: 50% 100%;
@@ -274,13 +279,13 @@
 
 /* ---------- one thing by itself ---------- */
 /* sparks going up and out */
-.ember-spark {
+.ember-bit {
   border-radius: 50%;
   opacity: 0;
   will-change: transform, opacity;
-  animation: ember-spark var(--d) ease-out var(--delay) infinite;
+  animation: ember-bit var(--d) ease-out var(--delay) infinite;
 }
-@keyframes ember-spark {
+@keyframes ember-bit {
   0% {
     transform: none;
     opacity: 0;

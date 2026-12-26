@@ -86,7 +86,7 @@ export function sparks(w, h, seed = 8) {
   const n = Math.round((16 * w) / m);
   for (let i = 0; i < n; i++) {
     const s = m * between(r, 0.016, 0.045);
-    out += el('ember-spark', {
+    out += el('ember-bit', {
       left: `${fx(w * r())}px`,
       top: `${fx(h * between(r, 0.75, 1.02))}px`,
       width: `${fx(s)}px`,
@@ -153,13 +153,13 @@ export function smallFire(size) {
 }
 @@css
 /* sparks going up and out */
-.ember-spark {
+.ember-bit {
   border-radius: 50%;
   opacity: 0;
   will-change: transform, opacity;
-  animation: ember-spark var(--d) ease-out var(--delay) infinite;
+  animation: ember-bit var(--d) ease-out var(--delay) infinite;
 }
-@keyframes ember-spark {
+@keyframes ember-bit {
   0% {
     transform: none;
     opacity: 0;

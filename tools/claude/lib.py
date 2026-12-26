@@ -242,7 +242,8 @@ async def slow_down(page, rate=4):
 
 async def frames(page, ms=0, during=None):
     """How smooth the page is while during() runs, and for `ms` more: dict(fps, late: % of frames
-    that took over 25 ms, worst: the longest in ms, tasks: main-thread tasks over 50 ms).
+    that took over 25 ms, worst: the longest in ms, tasks: main-thread tasks over 50 ms, when: at
+    how many seconds each late frame came, and how many ms it took).
     """
     await page.evaluate('__watch(true)')
     if during:
@@ -250,7 +251,8 @@ async def frames(page, ms=0, during=None):
     await page.wait_for_timeout(ms)
     times, tasks = await page.evaluate('() => { __watch(false); return [__frames, __tasks]; }')
     times = times or [999]
-    return dict(fps=1000 * len(times) / sum(times), late=100 * sum(t > 25 for t in times) / len(times), worst=max(times), tasks=tasks)
+    when = [(sum(times[: i + 1]) / 1000, t) for i, t in enumerate(times) if t > 25]
+    return dict(fps=1000 * len(times) / sum(times), late=100 * len(when) / len(times), worst=max(times), tasks=tasks, when=when)
 
 
 def old_copy(ref):

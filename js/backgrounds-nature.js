@@ -1873,25 +1873,37 @@ function ember(r) {
       '--delay': `${fx(-r() * 9)}s`,
     });
   }
-  // sparks, and flakes of ash
-  for (let i = 0; i < 24; i++) {
-    const ash = i % 4 === 3;
-    const s = ash ? between(r, 0.7, 1.4) : between(r, 0.7, 1.7);
+  // sparks, and flakes of ash: 24, drifting up two at a time (each thing that moves by itself is work)
+  for (let i = 0; i < 12; i++) {
     const x = r();
-    h += el('bg-shape bg-rise', {
-      left: `${fx(x * 100)}%`,
-      top: `${fx(edge(x * W) + M * between(r, 0, 0.3))}px`,
-      width: `${fx(s)}vmin`,
-      height: `${fx(ash ? s * 0.5 : s)}vmin`,
-      'border-radius': ash ? '40% 60%' : '50%',
-      background: ash
-        ? '#8d7f77'
-        : dot('#fff0c0', pick(r, ['255, 138, 60', '255, 122, 69', '255, 180, 92']), 0.9),
-      '--sway': `${fx(between(r, -10, 10))}vmin`,
-      '--rs': fx(r()),
-      '--d': `${fx(between(r, 9, 19))}s`,
-      '--delay': `${fx(-r() * 19)}s`,
-    });
+    const far = M * between(r, 0.05, 0.2); // (how far apart the two are)
+    let two = '';
+    for (let k = 0; k < 2; k++) {
+      const ash = i % 2 && k;
+      const s = M * (ash ? between(r, 0.007, 0.014) : between(r, 0.007, 0.017));
+      two += el('bv-spark', {
+        left: `${fx(k ? far * 0.6 : 0)}px`,
+        top: `${fx(k ? -far : 0)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(ash ? s * 0.5 : s)}px`,
+        'border-radius': ash ? '40% 60%' : '50%',
+        background: ash
+          ? '#8d7f77'
+          : dot('#fff0c0', pick(r, ['255, 138, 60', '255, 122, 69', '255, 180, 92']), 0.9),
+      });
+    }
+    h += el(
+      'bg-shape bg-rise',
+      {
+        left: `${fx(x * 100)}%`,
+        top: `${fx(edge(x * W) + M * between(r, 0, 0.3))}px`,
+        '--sway': `${fx(between(r, -10, 10))}vmin`,
+        '--rs': fx(r()),
+        '--d': `${fx(between(r, 9, 19))}s`,
+        '--delay': `${fx(-r() * 19)}s`,
+      },
+      two
+    );
   }
   return h;
 }
@@ -1922,19 +1934,19 @@ function emberWin(r, W, H) {
       '--t': `${fx(0.1 + i * 0.09)}s`,
     });
   }
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 8; i++) {
     const bits = [];
-    for (let k = 0; k < 12; k++)
+    for (let k = 0; k < 18; k++)
       bits.push([
-        M * between(r, -0.13, 0.13),
-        M * between(r, -0.24, 0.24),
+        M * between(r, -0.16, 0.16),
+        M * between(r, -0.26, 0.26),
         M * between(r, 0.009, 0.024),
         dot('#fff1c0', r() < 0.5 ? '255, 138, 60' : '255, 190, 90', 0.9),
       ]);
-    h += cluster('bv-gush', W * (0.04 + (i / 11) * 0.92), top + (H - top) * between(r, 0.2, 0.7), bits, {
+    h += cluster('bv-gush', W * (0.04 + (i / 7) * 0.92), top + (H - top) * between(r, 0.2, 0.7), bits, {
       '--up': `${fx(-H * between(r, 0.45, 0.95))}px`,
       '--d': `${fx(between(r, 1.7, 2.6))}s`,
-      '--t': `${fx(0.1 + ((i * 5) % 12) * 0.12)}s`,
+      '--t': `${fx(0.1 + ((i * 5) % 8) * 0.17)}s`,
     });
   }
   return [glow, h];
