@@ -784,7 +784,7 @@ export const THEMES = [
     accent: '#ff5d73',
     accentText: '#2a0510',
     accent2: '#ffd166',
-    cellEmpty: '#1f1b3c',
+    cellEmpty: '#2b2654',
   }),
   // a cavern of great crystals, glowing: a still pool, water dripping
   theme('crystal-cave', 'Crystal Cave', 'dark', {
