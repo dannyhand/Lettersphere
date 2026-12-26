@@ -1,0 +1,196 @@
+/*! Circuit, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for circuit.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.circuit {
+  position: relative;
+}
+.circuit-scene,
+.circuit-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.circuit-scene {
+  background: #090d0b;
+}
+.circuit > * {
+  position: absolute;
+}
+.circuit svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.circuit-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.circuit-glow {
+  inset: 0;
+}
+
+/* a signal running along a trace (js/backgrounds-extra.js writes the way it goes) */
+.circuit-signal {
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #f4ffee 16%,
+    rgba(125, 255, 90, 0.95) 30%,
+    rgba(125, 255, 90, 0.3) 52%,
+    transparent
+  );
+  will-change: transform, opacity;
+}
+
+/* a light on the board blinking */
+.circuit-led {
+  border-radius: 50%;
+  will-change: opacity;
+  animation: circuit-led var(--d) linear var(--delay) infinite;
+}
+@keyframes circuit-led {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  52%,
+  94% {
+    opacity: 0.06;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* the mark on the brain, lit from inside, coming and going */
+.circuit-mark {
+  will-change: opacity;
+  animation: circuit-mark 4.5s ease-in-out infinite alternate;
+}
+@keyframes circuit-mark {
+  from {
+    opacity: 0.05;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.circuit-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: circuit-win 4s ease-in-out both;
+}
+@keyframes circuit-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.circuit-win > * {
+  position: absolute;
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.circuit-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: circuit-lit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes circuit-lit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Circuit: the chip powers up */
+.circuit-chipglow {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(125, 255, 90, 0.42),
+    rgba(125, 255, 90, 0.14) 50%,
+    transparent
+  );
+  animation: circuit-chipglow 4s ease-in-out both;
+}
+@keyframes circuit-chipglow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  34%,
+  58%,
+  84% {
+    opacity: 1;
+  }
+  22%,
+  46%,
+  70% {
+    opacity: 0.5;
+  }
+}
+
+.circuit-chipmark {
+  animation: circuit-chipglow 4s ease-in-out both;
+}
+
+/* ---------- one thing by itself ---------- */
+/* light sliding along the contacts */
+.circuit-gleam {
+  left: -45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5) 50%, transparent);
+  mix-blend-mode: soft-light;
+  will-change: transform;
+  animation: circuit-gleam 4.5s ease-in-out infinite;
+}
+@keyframes circuit-gleam {
+  0%,
+  25% {
+    transform: none;
+  }
+  85%,
+  100% {
+    transform: translateX(var(--far));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .circuit * {
+    animation: none !important;
+  }
+}
+.reduce-motion .circuit * {
+  animation: none !important;
+}

@@ -679,7 +679,7 @@ export const THEMES = [
     accent: '#7dff5a',
     accentText: '#0a1a05',
     accent2: '#ffb547',
-    cellEmpty: '#17241c',
+    cellEmpty: '#263f30',
   }),
 
   // a ringworld rising from a dark planet's horizon, under a holographic display

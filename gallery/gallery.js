@@ -70,6 +70,7 @@ const READY = [
   'noir',
   'cosmos',
   'deep-sea',
+  'circuit',
 ];
 
 const main = document.getElementById('gallery');

@@ -179,16 +179,54 @@
   }
 }
 
-/* ---------- Circuit: a signal travelling along a trace (moved by script) ---------- */
+/* ---------- Circuit ---------- */
+/* a signal running along a trace (js/backgrounds-extra.js writes the way it goes) */
 .bx-signal {
-  width: 8px;
-  height: 8px;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow:
-    0 0 8px var(--accent),
-    0 0 18px color-mix(in srgb, var(--accent) 50%, transparent);
+  background: radial-gradient(
+    closest-side,
+    #f4ffee 16%,
+    rgba(125, 255, 90, 0.95) 30%,
+    rgba(125, 255, 90, 0.3) 52%,
+    transparent
+  );
   will-change: transform, opacity;
+}
+/* a light on the board blinking */
+.bx-led {
+  border-radius: 50%;
+  will-change: opacity;
+  animation: bx-led var(--d) linear var(--delay) infinite;
+}
+@keyframes bx-led {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  52%,
+  94% {
+    opacity: 0.06;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* the mark on the brain, lit from inside, coming and going */
+.bx-mark {
+  will-change: opacity;
+  animation: bx-mark 4.5s ease-in-out infinite alternate;
+}
+@keyframes bx-mark {
+  from {
+    opacity: 0.05;
+  }
+  to {
+    opacity: 0.8;
+  }
 }
 
 /* ---------- neon glows (static: drawn once) ---------- */
@@ -616,19 +654,33 @@
 
 /* Circuit: the chip powers up */
 .bx-chipglow {
-  width: 60vmin;
-  height: 60vmin;
-  margin: -30vmin 0 0 -30vmin;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
-  animation: bx-chipglow 0.8s ease-in-out infinite alternate;
+  background: radial-gradient(
+    closest-side,
+    rgba(125, 255, 90, 0.42),
+    rgba(125, 255, 90, 0.14) 50%,
+    transparent
+  );
+  animation: bx-chipglow 4s ease-in-out both;
+}
+.bx-chipmark {
+  animation: bx-chipglow 4s ease-in-out both;
 }
 @keyframes bx-chipglow {
-  from {
-    opacity: 0.35;
+  0%,
+  100% {
+    opacity: 0;
   }
-  to {
+  10%,
+  34%,
+  58%,
+  84% {
     opacity: 1;
+  }
+  22%,
+  46%,
+  70% {
+    opacity: 0.5;
   }
 }
 

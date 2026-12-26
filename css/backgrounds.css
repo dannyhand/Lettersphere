@@ -566,6 +566,11 @@
 :root[data-theme='cosmos'] {
   --veil: 30%; /* night skies: let more of them through */
 }
+:root[data-theme='circuit'] {
+  /* darker than the board, so its traces and parts dim down behind the empty squares */
+  --veil: 74%;
+  --veil-color: #040906;
+}
 :root[data-theme='plumage'] {
   --veil: 15%; /* dark brown over gold: a little goes a long way */
 }
