@@ -211,7 +211,8 @@ goes away.
     found, the snake spells WOW, the penguin builds an igloo...
   - Each pet's page (tap it on the Pets page): the pet, its hearts and the way to
     the next thing, everything to wear and ride (shadows for what isn't earned
-    yet, saying who earns it), and its tricks to see again.
+    yet, saying who earns it), its tricks to see again, and the themes it lives
+    in.
   - One is out at a time, three with the Second Pet and Third Pet perks. In a
     puzzle they stand on letter squares with nothing above them, never over a
     letter, and hop to others now and then; on the menu they stand on the
