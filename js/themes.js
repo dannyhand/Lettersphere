@@ -113,7 +113,7 @@ export const THEMES = [
     accent: '#dc4b77',
     accentText: '#ffffff',
     accent2: '#efa23a',
-    cellEmpty: '#f3d6df',
+    cellEmpty: '#ecbfce',
     shadow: '61, 31, 43',
   }),
   // an iceberg above and below the water, penguins, a narwhal

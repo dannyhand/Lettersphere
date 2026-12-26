@@ -577,6 +577,9 @@
 :root[data-theme='alleycat'] {
   --veil: 48%; /* enough for the empty squares to show against the buildings and cats */
 }
+:root[data-theme='blossom'] {
+  --veil: 60%; /* pink trees behind pink squares */
+}
 :root[data-theme='fairground'] {
   --veil: 85%; /* pale squares over a pale, busy picture: quieten it well (the squares get an edge too, below) */
 }

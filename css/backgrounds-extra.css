@@ -102,6 +102,70 @@
   }
 }
 
+/* the bird on the right-hand bough: it looks about, and dips toward a flower */
+.bx-perch {
+  position: absolute;
+  left: 34%;
+  top: 25.5%;
+  width: 14.5%;
+  height: 18%;
+  transform-origin: 40% 95%;
+  will-change: transform;
+  animation: bx-perch var(--d) ease-in-out infinite;
+}
+.bx-perch > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-perch {
+  0%,
+  22%,
+  58%,
+  100% {
+    transform: none;
+  }
+  26%,
+  34% {
+    transform: rotate(-16deg);
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  38%,
+  54% {
+    transform: rotate(5deg);
+  }
+  72% {
+    transform: translateY(-7%);
+  }
+  75% {
+    transform: none;
+  }
+}
+/* the ducks: across the river facing left, round, and back */
+.bx-glide {
+  will-change: transform;
+  animation: bx-glide var(--d) linear infinite;
+}
+@keyframes bx-glide {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  48% {
+    transform: translateX(var(--far)) scaleX(1);
+  }
+  50% {
+    transform: translateX(var(--far)) scaleX(-1);
+  }
+  98% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+
 /* ---------- Aurora: wavy curtains that sway, stretch and slide ---------- */
 .bx-curtain {
   position: absolute;
@@ -481,7 +545,7 @@
   width: 100%;
   height: 100%;
 }
-/* Blossom: petals blown across, flowers bursting open */
+/* things blown across by a gust: petals, leaves, grains of sand */
 .bx-gust {
   left: -8vw;
   opacity: 0;
@@ -501,6 +565,65 @@
   100% {
     transform: translate(118vw, var(--dy));
     opacity: 0;
+  }
+}
+/* Blossom: handfuls of petals blown across, cranes flying over, flowers bursting open */
+.bx-flurry {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-flurry var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+.bx-flurry > svg,
+.bx-crane > svg,
+.bx-flap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-flurry {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+.bx-crane {
+  will-change: transform;
+  animation: bx-crane var(--d) linear var(--t) both;
+}
+@keyframes bx-crane {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+.bx-crane > svg {
+  position: absolute;
+  inset: 0;
+}
+/* a wing: beaten from above the bird to below it, about its shoulder */
+.bx-flap {
+  position: absolute;
+  inset: 0;
+  transform-origin: 55% 84%;
+  will-change: transform;
+  animation: bx-flap var(--d) ease-in-out infinite alternate;
+}
+.bx-flap-far {
+  left: -7%;
+}
+@keyframes bx-flap {
+  from {
+    transform: scaleY(1) skewX(-4deg);
+  }
+  to {
+    transform: scaleY(-0.62) skewX(6deg);
   }
 }
 .bx-bloom {
