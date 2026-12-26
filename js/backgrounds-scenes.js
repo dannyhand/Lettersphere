@@ -4319,10 +4319,108 @@ const bobbing = (name, x, y, s, secs) =>
     boat(name)
   );
 
+// The folded animals' papers: [light, mid, dark].
+const FOX_PAPER = ['#f9ae66', '#ee7f33', '#c55c1b'];
+const RABBIT_PAPER = ['#ffffff', '#f3eff6', '#d8d2e2'];
+
+/** A fox folded from orange paper, sitting, in an 80 x 78 box. */
+const PAPER_FOX = faces([
+  // its tail and the tail's tip, its back, its chest, and its face between two ears
+  ['4,77 30,77 13,38', FOX_PAPER[2]],
+  ['13,38 4,77 16,62', FOX_PAPER[1]],
+  ['13,38 8.700,56 19,52', '#fff'],
+  ['20,77 46,77 45,30', FOX_PAPER[1]],
+  ['45,30 46,77 60,77 57,40', FOX_PAPER[0]],
+  ['45,40 50,77 58,77 57,42', '#fdf3ea'],
+  ['36,23 33,3 47,15', FOX_PAPER[2]],
+  ['66,23 69,3 55,15', FOX_PAPER[2]],
+  ['36,23 47,15 51,33', FOX_PAPER[0]],
+  ['66,23 55,15 51,33', FOX_PAPER[1]],
+  ['47,15 55,15 51,33', FOX_PAPER[1]],
+  ['36,23 51,33 51,49', '#fff'],
+  ['66,23 51,33 51,49', '#e6e3ea'],
+  ['48,43.500 54,43.500 51,49', '#2a2833'],
+  ['41,26 46.500,29.500 42,30', '#2a2833'],
+  ['61,26 55.500,29.500 60,30', '#2a2833'],
+]);
+/** A rabbit folded from white paper, looking left, in an 80 x 78 box. */
+const PAPER_RABBIT = faces([
+  ['33,31 37,1 43,33', RABBIT_PAPER[2]],
+  ['36,27 37.500,8 40.500,30', '#f4a6b8'],
+  ['24,33 21,2 34,30', RABBIT_PAPER[0]],
+  ['25.500,28 23.500,11 30.500,28', '#fbd0da'],
+  ['31,45 53,34 49,77 27,77', RABBIT_PAPER[0]],
+  ['53,34 73,60 71,77 49,77', RABBIT_PAPER[1]],
+  ['49,77 54,55 70,58 71,77', RABBIT_PAPER[2]],
+  ['69,63 79,58 77,71', RABBIT_PAPER[0]],
+  ['12,43 25,29 30,52', RABBIT_PAPER[0]],
+  ['25,29 43,33 30,52', RABBIT_PAPER[1]],
+  ['43,33 40,49 30,52', RABBIT_PAPER[2]],
+  ['12,43 16,42 15,46', '#f4a6b8'],
+  ['23,38 27,37 26,41.500', '#2a2833'],
+]);
+/** A fir tree folded from three sheets of green, in a 60 x 88 box. */
+const PAPER_FIR = faces([
+  ['27,70 33,70 33,87 27,87', '#a07a4e'],
+  ['30,34 3,76 30,70', '#7cc06a'],
+  ['30,34 57,76 30,70', '#4f9d55'],
+  ['30,17 8,54 30,49', '#8fcd78'],
+  ['30,17 52,54 30,49', '#5dab5d'],
+  ['30,2 13,33 30,29', '#a4d98a'],
+  ['30,2 47,33 30,29', '#6cb867'],
+]);
+/** A whale folded from blue paper, swimming to the right, in a 120 x 70 box. */
+const PAPER_WHALE = faces([
+  ['20,36 1,12 24,22', '#3f5cae'],
+  ['20,36 24,22 42,5', '#6c8ad6'],
+  ['20,36 46,15 58,41', '#5674c4'],
+  ['46,15 92,13 58,41', '#7d99de'],
+  ['92,13 115,31 112,39 58,41', '#6683cf'],
+  ['58,41 112,39 97,57', '#f6f8fe'],
+  ['58,41 97,57 56,60', '#dde5f7'],
+  ['20,36 58,41 56,60', '#c6d2ee'],
+  ['62,47 84,49 60,69', '#4a68b8'],
+  ['95,30 101,32.500 96,35.500', '#1f2a4d'],
+]);
+
+/** A cloud of pleated paper, in a 100 x 48 box: three fans in a row along a flat foot. */
+const PAPER_CLOUD = (() => {
+  let shadow = '';
+  let fans = '';
+  for (const [cx, q, n] of [
+    [25, 18, 8],
+    [76, 19, 8],
+    [50, 30, 12],
+  ]) {
+    const rim = Array.from({ length: n + 1 }, (_, i) =>
+      go(cx, 40, -90 + (i * 180) / n, q * (i % 2 ? 1 : 0.94)).map(fx)
+    );
+    shadow += `<polygon points="${rim.map(([x, y]) => `${fx(x + 1.4)},${fx(y + 2.2)}`).join(' ')}"/>`;
+    fans += faces(rim.slice(1).map((p, i) => [`${cx},40 ${rim[i]} ${p}`, i % 2 ? '#dfe8f6' : '#fdfeff']));
+  }
+  return `<svg viewBox="0 0 100 48"><g style="fill:#6b5a3c;fill-opacity:.13">${shadow}</g>${fans}</svg>`;
+})();
+
+/** A hill folded from green paper, `w` px wide and `t` tall, its foot at y: from the left edge x going right (way 1), or from the right edge going left (-1). */
+function paperHill(x, y, w, t, way) {
+  /** A corner of its folds, in parts of its width and height. */
+  const at = (u, v) => `${fx(x + way * u * w)},${fx(y - v * t)}`;
+  const lit =
+    way > 0 ? ['#c5e39a', '#a8d17c', '#8fbf66', '#7bae57'] : ['#b9dc8e', '#c9e6a0', '#9dcb74', '#86b75e'];
+  return faces([
+    [`${at(0, 0)} ${at(0, 0.8)} ${at(0.38, 0.4)}`, lit[2]],
+    [`${at(0, 0.8)} ${at(0.32, 1)} ${at(0.38, 0.4)}`, lit[0]],
+    [`${at(0.32, 1)} ${at(0.68, 0.62)} ${at(0.38, 0.4)}`, lit[1]],
+    [`${at(0.68, 0.62)} ${at(1, 0)} ${at(0.38, 0.4)}`, lit[2]],
+    [`${at(1, 0)} ${at(0, 0)} ${at(0.38, 0.4)}`, lit[3]],
+  ]);
+}
+
 /**
  * Origami: a world folded from paper: strings of cranes hanging overhead, a
- * pleated sun, mountains, pinwheels turning, boats on folded waves, lucky
- * stars, all on a sheet that has been creased and smoothed flat again.
+ * pleated sun and clouds, mountains, green hills with a fox, a rabbit and
+ * pinwheels on them, boats on folded waves, lucky stars, all on a sheet that
+ * has been creased and smoothed flat again.
  */
 function origami(r) {
   const W = window.innerWidth;
@@ -4365,9 +4463,35 @@ function origami(r) {
     },
     `<div class="bn-spin" style="--sd:240s">${PAPER_SUN}</div>`
   );
+  // clouds of the same pleated paper, drifting a little: [x, y, how wide (of M)]
+  for (const [i, [x, y, w]] of (wide
+    ? [
+        [0.755, 0.36, 0.3],
+        [0.31, 0.3, 0.24],
+        [0.53, 0.47, 0.2],
+      ]
+    : [
+        [0.66, 0.255, 0.3],
+        [0.33, 0.4, 0.25],
+      ]
+  ).entries())
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(W * x - (M * w) / 2)}px`,
+        top: `${fx(H * y - M * w * 0.24)}px`,
+        width: `${fx(M * w)}px`,
+        height: `${fx(M * w * 0.48)}px`,
+        '--dx': `${fx(M * (i % 2 ? 0.035 : -0.035))}px`,
+        '--dy': '0px',
+        '--d': `${13 + i * 4}s`,
+        '--delay': `${-i * 5}s`,
+      },
+      PAPER_CLOUD
+    );
   // lucky stars scattered across the sheet, rocking (clear of each other, and
   // of the strings: under the short ones, between the long ones)
-  const stars = wide ? 9 : 7;
+  const stars = wide ? 6 : 5;
   for (let i = 0; i < stars; i++) {
     const s = between(r, 4.5, 8);
     const t0 = r() * 72;
@@ -4375,7 +4499,7 @@ function origami(r) {
       'bg-shape bg-float',
       {
         left: `${fx(14 + 70 * ((0.2 + i * 0.618) % 1) + between(r, -2, 2))}%`,
-        top: `${fx((wide ? 33 : 27) + (wide ? 36 : 44) * ((i + r() * 0.6) / stars))}%`,
+        top: `${fx((wide ? 40 : 34) + (wide ? 26 : 36) * ((i + r() * 0.6) / stars))}%`,
         width: `${fx(s)}vmin`,
         height: `${fx(s)}vmin`,
         '--dx': `${fx(between(r, -3, 3))}vmin`,
@@ -4408,26 +4532,40 @@ function origami(r) {
       `<div class="bn-rock" style="--r0:-5deg;--r1:6deg;--sd:${fx(between(r, 1.6, 2.6))}s">${crane(color)}</div>`
     );
   }
-  // pinwheels on their sticks, one each side, standing in the sea
-  for (const [xf, size, a, b, secs] of [
-    [0.12, 0.24, 'red', 'gold', 9],
-    [0.9, 0.18, 'indigo', 'sky', 13],
+  // pinwheels on their sticks, one each side, standing on the hills
+  const [hill, high] = [M * (wide ? 0.46 : 0.42), M * 0.13]; // how wide a hill is, and how high
+  for (const [x, size, a, b, secs] of [
+    [hill * 0.32, 0.24, 'red', 'gold', 9],
+    [W - hill * 0.3, 0.18, 'indigo', 'sky', 13],
   ]) {
     const s = M * size;
-    const top = sea - s * 1.25;
+    const top = sea - high - s * 1.2;
     h +=
       el('bn-stick', {
-        left: `${fx(xf * W - M * 0.005)}px`,
+        left: `${fx(x - M * 0.005)}px`,
         top: `${fx(top + s / 2)}px`,
         width: `${fx(M * 0.01)}px`,
-        height: `${fx(H - top)}px`,
+        height: `${fx(sea - top - s / 2)}px`,
       }) +
       el(
         '',
-        { left: `${fx(xf * W - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
+        { left: `${fx(x - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
         `<div class="bn-spin" style="--sd:${secs}s">${pinwheel(a, b)}</div>`
       );
   }
+  // the hills (in front of the sticks' feet), with fir trees, a fox and a rabbit
+  const k = M / 1000;
+  h += strip(
+    put(PAPER_FIR, hill * 0.6 - 24 * k, sea - high * 0.6 - 96 * k, 1.35 * k) +
+      put(PAPER_FIR, W - hill * 0.62 - 30 * k, sea - high * 0.56 - 88 * k, 1.25 * k) +
+      put(PAPER_FIR, W - hill * 0.76 - 22 * k, sea - high * 0.4 - 66 * k, 0.95 * k) +
+      paperHill(0, sea + foot, hill, high + foot, 1) +
+      paperHill(W, sea + foot, hill, high + foot, -1) +
+      put(PAPER_FOX, hill * 0.4, sea - high * 0.36 - 78 * k * 1.15, 1.15 * k) +
+      put(PAPER_RABBIT, W - hill * 0.62, sea - high * 0.36 - 78 * k * 0.9, 0.9 * k),
+    sea - high - M * 0.1,
+    sea + foot
+  );
   // the sea: three strips of waves sliding past each other, with boats riding between them
   const strips = SEA_PAPERS.map((papers, i) =>
     paperWaves(
@@ -4465,12 +4603,12 @@ function origami(r) {
   // the strings of cranes, swaying: long ones at the sides, short ones between
   const hang = wide
     ? [
-        [0.05, 0.62],
+        [0.05, 0.42],
         [0.2, 0.3],
         [0.4, 0.22],
         [0.6, 0.26],
         [0.74, 0.2],
-        [0.96, 0.56],
+        [0.96, 0.44],
       ]
     : [
         [0.07, 0.5],
@@ -4499,52 +4637,93 @@ function origami(r) {
 }
 
 /**
- * Win: a thousand cranes: a flock takes off across the sheet and squares of
- * paper flutter after it (the pinwheels whirl).
+ * Win: a sheet of paper is folded in half, and in half again, and opens out as
+ * a crane, which flies up and away with a flock after it and squares of paper
+ * fluttering behind (the pinwheels whirl), and a paper whale leaps from the sea.
  */
-function origamiWin(r) {
-  let h = '';
-  for (let i = 0; i < 28; i++) {
-    const s = between(r, 7, 14);
+function origamiWin(r, W, H) {
+  const { M, wide } = { M: Math.min(W, H), wide: W > H * 1.3 };
+  const S = M * 0.46;
+  const [cx, cy] = [W / 2, H * (wide ? 0.42 : 0.38)];
+  const at = {
+    left: `${fx(cx - S / 2)}px`,
+    top: `${fx(cy - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  };
+  /** A quarter of the sheet, which stands on one corner: its middle, and the corners at a and b. */
+  const quarter = (cls, a, b, c) =>
+    `<svg class="${cls}" viewBox="-50 -50 100 100">${faces([[`0,0 ${a} ${b}`, c]])}</svg>`;
+  const [lt, mid, dk] = WASHI.red;
+  const [top, right, down, left] = ['0,-50', '50,0', '0,50', '-50,0'];
+  let h = el(
+    'bn-sheet',
+    at,
+    quarter('bn-fold', left, top, mid) +
+      quarter('bn-fold bn-under', left, down, dk) +
+      quarter('bn-fold bn-across', top, right, lt) +
+      quarter('bn-fold bn-across', right, down, mid) +
+      // (its other side is paler)
+      quarter('bn-fold bn-over', top, right, '#fbe3dd') +
+      quarter('bn-fold bn-over bn-under', right, down, '#f6d3cb') +
+      quarter('bn-fold bn-upward', left, down, '#f6d3cb') +
+      quarter('bn-fold bn-onto', left, down, lt)
+  );
+  h += el(
+    'bn-born',
+    { ...at, height: `${fx(S * 0.8)}px`, '--dx': `${fx(W / 2 + S)}px`, '--dy': `${fx(-H * 0.42)}px` },
+    `<div class="bn-beat" style="--sd:.3s">${crane('red')}</div>`
+  );
+  // the whale, out of the waves and back
+  const s = M * 0.42;
+  h += sprite('bv-leap', W * 0.5 - s * 0.95, H - M * 0.12, s, s * 0.584, '0 0 120 70', PAPER_WHALE, {
+    '--dx': `${fx(s * 0.9)}px`,
+    '--up': `${fx(-M * 0.36)}px`,
+    '--r0': '-50deg',
+    '--r1': '52deg',
+    '--d': '1.7s',
+    '--t': '1.9s',
+  });
+  // the flock
+  for (let i = 0; i < 14; i++) {
+    const q = between(r, 7, 14);
     h += el(
       'bx-gust',
       {
-        top: `${fx(between(r, 8, 92))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s * 0.8)}vmin`,
+        top: `${fx(12 + ((i * 0.618) % 1) * 78)}%`,
+        width: `${fx(q)}vmin`,
+        height: `${fx(q * 0.8)}vmin`,
         '--dy': `${fx(between(r, -46, -6))}vh`,
-        '--t': `${fx(r() * 2)}s`,
-        '--d': `${fx(between(r, 1.6, 2.6))}s`,
+        '--t': `${fx(1.2 + (i / 14) * 1.1)}s`,
+        '--d': `${fx(between(r, 1.4, 1.8))}s`,
       },
       // (they face left as drawn: turned round to fly right, wings beating)
       `<div class="bn-beat" style="--sd:${fx(between(r, 0.16, 0.26))}s">${crane(WASHI_NAMES[i % WASHI_NAMES.length])}</div>`
     );
   }
-  for (let i = 0; i < 34; i++) {
-    const s = between(r, 1.6, 3.4);
-    const t0 = r() * 360;
-    const [lt, mid] = WASHI[WASHI_NAMES[i % WASHI_NAMES.length]];
-    h += el(
-      'bx-gust',
+  // squares of paper, a handful to a piece
+  for (let i = 0; i < 5; i++) {
+    let lot = '';
+    for (let k = 0; k < 7; k++) {
+      const [light, dark] = WASHI[WASHI_NAMES[(i * 3 + k) % WASHI_NAMES.length]];
+      const q = between(r, 2.4, 4.4);
+      const turned = `translate(${fx(6 + ((k * 0.618) % 1) * 88)} ${fx(6 + ((k + r()) / 7) * 48)}) rotate(${fx(r() * 360)}) scale(${fx(q * between(r, 0.4, 1))} ${fx(q)})`;
+      lot += `<g transform="${turned}"><path d="M-1-1H1L-1 1Z" style="fill:${light}"/><path d="M1-1V1H-1Z" style="fill:${dark}"/></g>`;
+    }
+    h += sprite(
+      'bx-waft',
+      -M * 0.7,
+      H * (0.06 + ((i * 0.618) % 1) * 0.74),
+      M * 0.7,
+      M * 0.42,
+      '0 0 100 60',
+      lot,
       {
-        top: `${fx(between(r, 4, 96))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--dy': `${fx(between(r, -24, 14))}vh`,
-        '--t': `${fx(r() * 2.2)}s`,
-        '--d': `${fx(between(r, 1.3, 2.3))}s`,
-      },
-      el(
-        'bx-tumble',
-        {
-          '--sx': '1.5vmin',
-          '--r0': deg(t0),
-          '--r1': deg(t0 + 300),
-          '--sd': `${fx(between(r, 0.3, 0.6))}s`,
-          '--sdelay': '0s',
-        },
-        `<svg viewBox="0 0 10 10"><polygon points="0,0 10,0 0,10" style="fill:${lt}"/><polygon points="10,0 10,10 0,10" style="fill:${mid}"/></svg>`
-      )
+        '--far': `${fx(W + M * 0.7)}px`,
+        '--dy': `${fx(H * between(r, -0.14, 0.05))}px`,
+        '--t': `${fx(1.1 + i * 0.22)}s`,
+        '--d': `${fx(between(r, 1.6, 1.9))}s`,
+      }
     );
   }
   return h;

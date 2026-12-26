@@ -256,7 +256,7 @@ export const THEMES = [
     cellEmpty: '#efe6a8',
     shadow: '74, 66, 14',
   }),
-  // a world folded from paper: strings of cranes, pinwheels, boats on pleated waves
+  // a world folded from paper: strings of cranes, a fox and a rabbit, pinwheels, boats on pleated waves
   theme('origami', 'Origami', 'light', {
     premium: true,
     bg: '#fbf6ee',

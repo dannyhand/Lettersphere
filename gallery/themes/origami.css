@@ -203,35 +203,7 @@
   position: absolute;
 }
 
-/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
-.origami-tumble {
-  width: 100%;
-  height: 100%;
-}
-
-.origami-tumble > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* petals also flip over as they fall (squashed sideways mid-swing) */
-.origami-tumble {
-  animation: origami-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
-}
-@keyframes origami-tumble {
-  0% {
-    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
-  }
-  50% {
-    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
-  }
-  100% {
-    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
-  }
-}
-
-/* Blossom: petals blown across, flowers bursting open */
+/* things blown across by a gust: petals, leaves, grains of sand */
 .origami-gust {
   left: -8cqw;
   opacity: 0;
@@ -254,6 +226,29 @@
   }
 }
 
+.origami-waft {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: origami-waft var(--d) linear var(--t) both;
+}
+@keyframes origami-waft {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(calc(var(--far) * 0.5), calc(var(--dy) * 1.2));
+  }
+  100% {
+    transform: translate(var(--far), var(--dy));
+    opacity: 0;
+  }
+}
+
 /* a win's crane: turned to face the way it flies, its wings beating */
 .origami-beat {
   width: 100%;
@@ -266,6 +261,180 @@
   }
   to {
     transform: scale(-1, 0.62);
+  }
+}
+
+/* the win: a sheet of paper is folded, a quarter at a time: it floats down (0.6s), its right half goes
+   over onto the left (to 1s), then the lower half up onto the upper (to 1.4s), and the crane takes its place */
+.origami-sheet {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: origami-sheet 1.75s both;
+}
+@keyframes origami-sheet {
+  0% {
+    transform: translateY(-70%) rotate(-24deg) scale(0.7);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  30% {
+    transform: none;
+    opacity: 1;
+  }
+  80% {
+    transform: none;
+    opacity: 1;
+  }
+  90% {
+    transform: scale(0.86);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+.origami-fold {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.origami-across {
+  animation: origami-across 0.2s ease-in 0.6s both;
+}
+@keyframes origami-across {
+  99% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+.origami-over {
+  animation: origami-over 0.2s ease-out 0.8s both;
+}
+@keyframes origami-over {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(-1);
+  }
+}
+
+/* (what's under the fold that goes up is gone once it sets off) */
+.origami-under {
+  animation: origami-gone 0.01s linear 1s both;
+}
+@keyframes origami-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+.origami-over.origami-under {
+  animation:
+    origami-over 0.2s ease-out 0.8s both,
+    origami-gone 0.01s linear 1s both;
+}
+
+.origami-upward {
+  opacity: 0;
+  animation: origami-upward 0.2s ease-in 1s;
+}
+@keyframes origami-upward {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+}
+
+.origami-onto {
+  opacity: 0;
+  animation: origami-onto 0.2s ease-out 1.2s forwards;
+}
+@keyframes origami-onto {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(-1);
+    opacity: 1;
+  }
+}
+
+/* the crane that comes of it, up and away */
+.origami-born {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: origami-born 2.3s 1.55s both;
+}
+@keyframes origami-born {
+  0% {
+    transform: scale(0.45) rotate(-10deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1.5);
+  }
+  14% {
+    transform: none;
+    opacity: 1;
+  }
+  32% {
+    transform: translateY(4%);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+/* pictures that are the inside of a piece that moves */
+.origami-leap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.origami-leap {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: origami-leap var(--d) linear var(--t) both;
+}
+@keyframes origami-leap {
+  0% {
+    transform: translate(0, 0) rotate(var(--r0));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 0) rotate(var(--r1));
+    opacity: 0;
   }
 }
 

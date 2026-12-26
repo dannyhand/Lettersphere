@@ -1,9 +1,10 @@
 /*! Origami, a theme from Lettersphere (https://lettersphere.net)
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
-// A world folded from paper: strings of cranes hanging overhead, a pleated sun,
-// mountains, pinwheels turning, boats on pleated waves and lucky stars, on a
-// sheet that has been creased and smoothed flat. It's all SVG, moved by CSS.
+// A world folded from paper: strings of cranes hanging overhead, a pleated sun
+// and clouds, mountains, hills with a fox, a rabbit and pinwheels on them,
+// boats on pleated waves and lucky stars, on a sheet that has been creased and
+// smoothed flat. It's all SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and origami.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -22,7 +23,8 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, paperCrane, stringOfCranes, paperBoat,
-// pinwheelOnStick, star, paperSun, mountains, waves, sheet, squares.
+// pinwheelOnStick, star, paperSun, fox, rabbit, fir, whale, paperCloud, hills,
+// mountains, waves, sheet, squares.
 
 // ---------------- the whole background ----------------
 
@@ -38,8 +40,9 @@ export function background(W, H) {
 
 /**
  * Origami: a world folded from paper: strings of cranes hanging overhead, a
- * pleated sun, mountains, pinwheels turning, boats on folded waves, lucky
- * stars, all on a sheet that has been creased and smoothed flat again.
+ * pleated sun and clouds, mountains, green hills with a fox, a rabbit and
+ * pinwheels on them, boats on folded waves, lucky stars, all on a sheet that
+ * has been creased and smoothed flat again.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
@@ -80,9 +83,35 @@ function drawScene(r, W, H) {
     },
     `<div class="origami-spin" style="--sd:240s">${PAPER_SUN}</div>`
   );
+  // clouds of the same pleated paper, drifting a little: [x, y, how wide (of M)]
+  for (const [i, [x, y, w]] of (wide
+    ? [
+        [0.755, 0.36, 0.3],
+        [0.31, 0.3, 0.24],
+        [0.53, 0.47, 0.2],
+      ]
+    : [
+        [0.66, 0.255, 0.3],
+        [0.33, 0.4, 0.25],
+      ]
+  ).entries())
+    h += el(
+      'origami-shape origami-float',
+      {
+        left: `${fx(W * x - (M * w) / 2)}px`,
+        top: `${fx(H * y - M * w * 0.24)}px`,
+        width: `${fx(M * w)}px`,
+        height: `${fx(M * w * 0.48)}px`,
+        '--dx': `${fx(M * (i % 2 ? 0.035 : -0.035))}px`,
+        '--dy': '0px',
+        '--d': `${13 + i * 4}s`,
+        '--delay': `${-i * 5}s`,
+      },
+      PAPER_CLOUD
+    );
   // lucky stars scattered across the sheet, rocking (clear of each other, and
   // of the strings: under the short ones, between the long ones)
-  const stars = wide ? 9 : 7;
+  const stars = wide ? 6 : 5;
   for (let i = 0; i < stars; i++) {
     const s = between(r, 4.5, 8);
     const t0 = r() * 72;
@@ -90,7 +119,7 @@ function drawScene(r, W, H) {
       'origami-shape origami-float',
       {
         left: `${fx(14 + 70 * ((0.2 + i * 0.618) % 1) + between(r, -2, 2))}%`,
-        top: `${fx((wide ? 33 : 27) + (wide ? 36 : 44) * ((i + r() * 0.6) / stars))}%`,
+        top: `${fx((wide ? 40 : 34) + (wide ? 26 : 36) * ((i + r() * 0.6) / stars))}%`,
         width: `${fx(s)}cqmin`,
         height: `${fx(s)}cqmin`,
         '--dx': `${fx(between(r, -3, 3))}cqmin`,
@@ -123,26 +152,42 @@ function drawScene(r, W, H) {
       `<div class="origami-rock" style="--r0:-5deg;--r1:6deg;--sd:${fx(between(r, 1.6, 2.6))}s">${crane(color)}</div>`
     );
   }
-  // pinwheels on their sticks, one each side, standing in the sea
-  for (const [xf, size, a, b, secs] of [
-    [0.12, 0.24, 'red', 'gold', 9],
-    [0.9, 0.18, 'indigo', 'sky', 13],
+  // pinwheels on their sticks, one each side, standing on the hills
+  const [hill, high] = [M * (wide ? 0.46 : 0.42), M * 0.13]; // how wide a hill is, and how high
+  for (const [x, size, a, b, secs] of [
+    [hill * 0.32, 0.24, 'red', 'gold', 9],
+    [W - hill * 0.3, 0.18, 'indigo', 'sky', 13],
   ]) {
     const s = M * size;
-    const top = sea - s * 1.25;
+    const top = sea - high - s * 1.2;
     h +=
       el('origami-stick', {
-        left: `${fx(xf * W - M * 0.005)}px`,
+        left: `${fx(x - M * 0.005)}px`,
         top: `${fx(top + s / 2)}px`,
         width: `${fx(M * 0.01)}px`,
-        height: `${fx(H - top)}px`,
+        height: `${fx(sea - top - s / 2)}px`,
       }) +
       el(
         '',
-        { left: `${fx(xf * W - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
+        { left: `${fx(x - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
         `<div class="origami-spin" style="--sd:${secs}s">${pinwheel(a, b)}</div>`
       );
   }
+  // the hills (in front of the sticks' feet), with fir trees, a fox and a rabbit
+  const k = M / 1000;
+  h += strip(
+    W,
+    H,
+    put(PAPER_FIR, hill * 0.6 - 24 * k, sea - high * 0.6 - 96 * k, 1.35 * k) +
+      put(PAPER_FIR, W - hill * 0.62 - 30 * k, sea - high * 0.56 - 88 * k, 1.25 * k) +
+      put(PAPER_FIR, W - hill * 0.76 - 22 * k, sea - high * 0.4 - 66 * k, 0.95 * k) +
+      paperHill(0, sea + foot, hill, high + foot, 1) +
+      paperHill(W, sea + foot, hill, high + foot, -1) +
+      put(PAPER_FOX, hill * 0.4, sea - high * 0.36 - 78 * k * 1.15, 1.15 * k) +
+      put(PAPER_RABBIT, W - hill * 0.62, sea - high * 0.36 - 78 * k * 0.9, 0.9 * k),
+    sea - high - M * 0.1,
+    sea + foot
+  );
   // the sea: three strips of waves sliding past each other, with boats riding between them
   const strips = SEA_PAPERS.map((papers, i) =>
     paperWaves(
@@ -180,12 +225,12 @@ function drawScene(r, W, H) {
   // the strings of cranes, swaying: long ones at the sides, short ones between
   const hang = wide
     ? [
-        [0.05, 0.62],
+        [0.05, 0.42],
         [0.2, 0.3],
         [0.4, 0.22],
         [0.6, 0.26],
         [0.74, 0.2],
-        [0.96, 0.56],
+        [0.96, 0.44],
       ]
     : [
         [0.07, 0.5],
@@ -216,8 +261,10 @@ function drawScene(r, W, H) {
 // ---------------- the win ----------------
 
 /**
- * Play the win: what the game does when a level is finished. A thousand cranes:
- * a flock takes off across the sheet and squares of paper flutter after it.
+ * Play the win: what the game does when a level is finished. A sheet of paper
+ * is folded in half, and in half again, and opens out as a crane, which flies
+ * away with a flock after it and squares of paper fluttering behind. A paper
+ * whale leaps from the sea.
  * place: the element background() was put in. It takes 4 seconds; asked for
  * again while it's playing, or where less motion is asked for, it does nothing.
  * Returns whether it started.
@@ -278,52 +325,93 @@ function onTheBeat(animations) {
 }
 
 /**
- * Win: a thousand cranes: a flock takes off across the sheet and squares of
- * paper flutter after it (the pinwheels whirl).
+ * Win: a sheet of paper is folded in half, and in half again, and opens out as
+ * a crane, which flies up and away with a flock after it and squares of paper
+ * fluttering behind (the pinwheels whirl), and a paper whale leaps from the sea.
  */
 function drawWin(r, W, H) {
-  let h = '';
-  for (let i = 0; i < 28; i++) {
-    const s = between(r, 7, 14);
+  const { M, wide } = { M: Math.min(W, H), wide: W > H * 1.3 };
+  const S = M * 0.46;
+  const [cx, cy] = [W / 2, H * (wide ? 0.42 : 0.38)];
+  const at = {
+    left: `${fx(cx - S / 2)}px`,
+    top: `${fx(cy - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  };
+  /** A quarter of the sheet, which stands on one corner: its middle, and the corners at a and b. */
+  const quarter = (cls, a, b, c) =>
+    `<svg class="${cls}" viewBox="-50 -50 100 100">${faces([[`0,0 ${a} ${b}`, c]])}</svg>`;
+  const [lt, mid, dk] = WASHI.red;
+  const [top, right, down, left] = ['0,-50', '50,0', '0,50', '-50,0'];
+  let h = el(
+    'origami-sheet',
+    at,
+    quarter('origami-fold', left, top, mid) +
+      quarter('origami-fold origami-under', left, down, dk) +
+      quarter('origami-fold origami-across', top, right, lt) +
+      quarter('origami-fold origami-across', right, down, mid) +
+      // (its other side is paler)
+      quarter('origami-fold origami-over', top, right, '#fbe3dd') +
+      quarter('origami-fold origami-over origami-under', right, down, '#f6d3cb') +
+      quarter('origami-fold origami-upward', left, down, '#f6d3cb') +
+      quarter('origami-fold origami-onto', left, down, lt)
+  );
+  h += el(
+    'origami-born',
+    { ...at, height: `${fx(S * 0.8)}px`, '--dx': `${fx(W / 2 + S)}px`, '--dy': `${fx(-H * 0.42)}px` },
+    `<div class="origami-beat" style="--sd:.3s">${crane('red')}</div>`
+  );
+  // the whale, out of the waves and back
+  const s = M * 0.42;
+  h += sprite('origami-leap', W * 0.5 - s * 0.95, H - M * 0.12, s, s * 0.584, '0 0 120 70', PAPER_WHALE, {
+    '--dx': `${fx(s * 0.9)}px`,
+    '--up': `${fx(-M * 0.36)}px`,
+    '--r0': '-50deg',
+    '--r1': '52deg',
+    '--d': '1.7s',
+    '--t': '1.9s',
+  });
+  // the flock
+  for (let i = 0; i < 14; i++) {
+    const q = between(r, 7, 14);
     h += el(
       'origami-gust',
       {
-        top: `${fx(between(r, 8, 92))}%`,
-        width: `${fx(s)}cqmin`,
-        height: `${fx(s * 0.8)}cqmin`,
+        top: `${fx(12 + ((i * 0.618) % 1) * 78)}%`,
+        width: `${fx(q)}cqmin`,
+        height: `${fx(q * 0.8)}cqmin`,
         '--dy': `${fx(between(r, -46, -6))}cqh`,
-        '--t': `${fx(r() * 2)}s`,
-        '--d': `${fx(between(r, 1.6, 2.6))}s`,
+        '--t': `${fx(1.2 + (i / 14) * 1.1)}s`,
+        '--d': `${fx(between(r, 1.4, 1.8))}s`,
       },
       // (they face left as drawn: turned round to fly right, wings beating)
       `<div class="origami-beat" style="--sd:${fx(between(r, 0.16, 0.26))}s">${crane(WASHI_NAMES[i % WASHI_NAMES.length])}</div>`
     );
   }
-  for (let i = 0; i < 34; i++) {
-    const s = between(r, 1.6, 3.4);
-    const t0 = r() * 360;
-    const [lt, mid] = WASHI[WASHI_NAMES[i % WASHI_NAMES.length]];
-    h += el(
-      'origami-gust',
+  // squares of paper, a handful to a piece
+  for (let i = 0; i < 5; i++) {
+    let lot = '';
+    for (let k = 0; k < 7; k++) {
+      const [light, dark] = WASHI[WASHI_NAMES[(i * 3 + k) % WASHI_NAMES.length]];
+      const q = between(r, 2.4, 4.4);
+      const turned = `translate(${fx(6 + ((k * 0.618) % 1) * 88)} ${fx(6 + ((k + r()) / 7) * 48)}) rotate(${fx(r() * 360)}) scale(${fx(q * between(r, 0.4, 1))} ${fx(q)})`;
+      lot += `<g transform="${turned}"><path d="M-1-1H1L-1 1Z" style="fill:${light}"/><path d="M1-1V1H-1Z" style="fill:${dark}"/></g>`;
+    }
+    h += sprite(
+      'origami-waft',
+      -M * 0.7,
+      H * (0.06 + ((i * 0.618) % 1) * 0.74),
+      M * 0.7,
+      M * 0.42,
+      '0 0 100 60',
+      lot,
       {
-        top: `${fx(between(r, 4, 96))}%`,
-        width: `${fx(s)}cqmin`,
-        height: `${fx(s)}cqmin`,
-        '--dy': `${fx(between(r, -24, 14))}cqh`,
-        '--t': `${fx(r() * 2.2)}s`,
-        '--d': `${fx(between(r, 1.3, 2.3))}s`,
-      },
-      el(
-        'origami-tumble',
-        {
-          '--sx': '1.5cqmin',
-          '--r0': deg(t0),
-          '--r1': deg(t0 + 300),
-          '--sd': `${fx(between(r, 0.3, 0.6))}s`,
-          '--sdelay': '0s',
-        },
-        `<svg viewBox="0 0 10 10"><polygon points="0,0 10,0 0,10" style="fill:${lt}"/><polygon points="10,0 10,10 0,10" style="fill:${mid}"/></svg>`
-      )
+        '--far': `${fx(W + M * 0.7)}px`,
+        '--dy': `${fx(H * between(r, -0.14, 0.05))}px`,
+        '--t': `${fx(1.1 + i * 0.22)}s`,
+        '--d': `${fx(between(r, 1.6, 1.9))}s`,
+      }
     );
   }
   return h;
@@ -415,6 +503,67 @@ export const paperSun = (size) =>
       PAPER_SUN
     )
   );
+
+/** A fox folded from paper, `size` px across. */
+export const fox = (size) => box(size, size, picture(PAPER_FOX, '-2 -4 80 84'));
+
+/** A rabbit folded from paper, `size` px across. */
+export const rabbit = (size) => box(size, size, picture(PAPER_RABBIT, '2 -3 84 84'));
+
+/** A fir tree folded from paper, `size` px tall. */
+export const fir = (size) => box(size, size, picture(PAPER_FIR, '-15 -1 90 90'));
+
+/** A whale folded from paper, `size` px across, riding the swell. */
+export const whale = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'origami-hover',
+      { left: '0', top: `${fx(size * 0.2)}px`, width: `${fx(size)}px`, height: `${fx(size * 0.6)}px` },
+      `<svg viewBox="-3 0 122 73.200">${PAPER_WHALE}</svg>`
+    )
+  );
+
+/** A cloud of pleated paper, `size` px across. */
+export const paperCloud = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'origami-hover',
+      {
+        left: `${fx(size * 0.03)}px`,
+        top: `${fx(size * 0.26)}px`,
+        width: `${fx(size * 0.94)}px`,
+        height: `${fx(size * 0.45)}px`,
+      },
+      PAPER_CLOUD
+    )
+  );
+
+/** Green hills folded from paper with a fox, a rabbit and fir trees on them, filling a box of `w` x `h` px. */
+export function hills(w, h) {
+  const t = Math.min(h * 0.42, w * 0.3);
+  const long = Math.max(w * 0.62, t * 2);
+  const y = Math.min(h, h / 2 + t * 1.1);
+  const k = t / 92;
+  return box(
+    w,
+    h,
+    screen(
+      put(PAPER_FIR, long * 0.6 - 24 * k, y - t * 0.6 - 96 * k, 1.35 * k) +
+        put(PAPER_FIR, w - long * 0.6 - 30 * k, y - t * 0.6 - 88 * k, 1.25 * k) +
+        put(PAPER_FIR, w - long * 0.74 - 22 * k, y - t * 0.42 - 66 * k, 0.95 * k) +
+        paperHill(0, y, long, t, 1) +
+        paperHill(w, y, long, t, -1) +
+        put(PAPER_FOX, long * 0.24, y - t * 0.4 - 78 * k * 1.15, 1.15 * k) +
+        put(PAPER_RABBIT, w - long * 0.34, y - t * 0.4 - 78 * k * 0.9, 0.9 * k) +
+        `<rect y="${fx(y - 0.5)}" width="${fx(w)}" height="${fx(h - y + 1)}" style="fill:#7bae57"/>`
+    ),
+    'origami-cut'
+  );
+}
 
 /** Mountains folded from pale paper, row in front of row, filling a box of `w` x `h` px. */
 export function mountains(w, h) {
@@ -514,13 +663,14 @@ const WASHI_NAMES = Object.keys(WASHI);
  * Flat faces: [[points, fill]...] as SVG polygons, with a hairline of the same
  * colour so no gaps show between them.
  */
-const faces = (list) =>
-  list
+function faces(list) {
+  return list
     .map(
       ([pts, fill]) =>
         `<polygon points="${pts}" style="fill:${fill};stroke:${fill};stroke-width:.5;stroke-linejoin:round"/>`
     )
     .join('');
+}
 
 /** A paper crane seen from the side, flying left, in a 100 x 80 box. */
 function crane(name) {
@@ -761,6 +911,111 @@ const bobbing = (name, x, y, s, secs) =>
     boat(name)
   );
 
+// The folded animals' papers: [light, mid, dark].
+const FOX_PAPER = ['#f9ae66', '#ee7f33', '#c55c1b'];
+
+const RABBIT_PAPER = ['#ffffff', '#f3eff6', '#d8d2e2'];
+
+/** A fox folded from orange paper, sitting, in an 80 x 78 box. */
+const PAPER_FOX = faces([
+  // its tail and the tail's tip, its back, its chest, and its face between two ears
+  ['4,77 30,77 13,38', FOX_PAPER[2]],
+  ['13,38 4,77 16,62', FOX_PAPER[1]],
+  ['13,38 8.700,56 19,52', '#fff'],
+  ['20,77 46,77 45,30', FOX_PAPER[1]],
+  ['45,30 46,77 60,77 57,40', FOX_PAPER[0]],
+  ['45,40 50,77 58,77 57,42', '#fdf3ea'],
+  ['36,23 33,3 47,15', FOX_PAPER[2]],
+  ['66,23 69,3 55,15', FOX_PAPER[2]],
+  ['36,23 47,15 51,33', FOX_PAPER[0]],
+  ['66,23 55,15 51,33', FOX_PAPER[1]],
+  ['47,15 55,15 51,33', FOX_PAPER[1]],
+  ['36,23 51,33 51,49', '#fff'],
+  ['66,23 51,33 51,49', '#e6e3ea'],
+  ['48,43.500 54,43.500 51,49', '#2a2833'],
+  ['41,26 46.500,29.500 42,30', '#2a2833'],
+  ['61,26 55.500,29.500 60,30', '#2a2833'],
+]);
+
+/** A rabbit folded from white paper, looking left, in an 80 x 78 box. */
+const PAPER_RABBIT = faces([
+  ['33,31 37,1 43,33', RABBIT_PAPER[2]],
+  ['36,27 37.500,8 40.500,30', '#f4a6b8'],
+  ['24,33 21,2 34,30', RABBIT_PAPER[0]],
+  ['25.500,28 23.500,11 30.500,28', '#fbd0da'],
+  ['31,45 53,34 49,77 27,77', RABBIT_PAPER[0]],
+  ['53,34 73,60 71,77 49,77', RABBIT_PAPER[1]],
+  ['49,77 54,55 70,58 71,77', RABBIT_PAPER[2]],
+  ['69,63 79,58 77,71', RABBIT_PAPER[0]],
+  ['12,43 25,29 30,52', RABBIT_PAPER[0]],
+  ['25,29 43,33 30,52', RABBIT_PAPER[1]],
+  ['43,33 40,49 30,52', RABBIT_PAPER[2]],
+  ['12,43 16,42 15,46', '#f4a6b8'],
+  ['23,38 27,37 26,41.500', '#2a2833'],
+]);
+
+/** A fir tree folded from three sheets of green, in a 60 x 88 box. */
+const PAPER_FIR = faces([
+  ['27,70 33,70 33,87 27,87', '#a07a4e'],
+  ['30,34 3,76 30,70', '#7cc06a'],
+  ['30,34 57,76 30,70', '#4f9d55'],
+  ['30,17 8,54 30,49', '#8fcd78'],
+  ['30,17 52,54 30,49', '#5dab5d'],
+  ['30,2 13,33 30,29', '#a4d98a'],
+  ['30,2 47,33 30,29', '#6cb867'],
+]);
+
+/** A whale folded from blue paper, swimming to the right, in a 120 x 70 box. */
+const PAPER_WHALE = faces([
+  ['20,36 1,12 24,22', '#3f5cae'],
+  ['20,36 24,22 42,5', '#6c8ad6'],
+  ['20,36 46,15 58,41', '#5674c4'],
+  ['46,15 92,13 58,41', '#7d99de'],
+  ['92,13 115,31 112,39 58,41', '#6683cf'],
+  ['58,41 112,39 97,57', '#f6f8fe'],
+  ['58,41 97,57 56,60', '#dde5f7'],
+  ['20,36 58,41 56,60', '#c6d2ee'],
+  ['62,47 84,49 60,69', '#4a68b8'],
+  ['95,30 101,32.500 96,35.500', '#1f2a4d'],
+]);
+
+/** A cloud of pleated paper, in a 100 x 48 box: three fans in a row along a flat foot. */
+const PAPER_CLOUD = (() => {
+  let shadow = '';
+  let fans = '';
+  for (const [cx, q, n] of [
+    [25, 18, 8],
+    [76, 19, 8],
+    [50, 30, 12],
+  ]) {
+    const rim = Array.from({ length: n + 1 }, (_, i) =>
+      go(cx, 40, -90 + (i * 180) / n, q * (i % 2 ? 1 : 0.94)).map(fx)
+    );
+    shadow += `<polygon points="${rim.map(([x, y]) => `${fx(x + 1.4)},${fx(y + 2.2)}`).join(' ')}"/>`;
+    fans += faces(rim.slice(1).map((p, i) => [`${cx},40 ${rim[i]} ${p}`, i % 2 ? '#dfe8f6' : '#fdfeff']));
+  }
+  return `<svg viewBox="0 0 100 48"><g style="fill:#6b5a3c;fill-opacity:.13">${shadow}</g>${fans}</svg>`;
+})();
+
+/** A hill folded from green paper, `w` px wide and `t` tall, its foot at y: from the left edge x going right (way 1), or from the right edge going left (-1). */
+function paperHill(x, y, w, t, way) {
+  /** A corner of its folds, in parts of its width and height. */
+  const at = (u, v) => `${fx(x + way * u * w)},${fx(y - v * t)}`;
+  const lit =
+    way > 0 ? ['#c5e39a', '#a8d17c', '#8fbf66', '#7bae57'] : ['#b9dc8e', '#c9e6a0', '#9dcb74', '#86b75e'];
+  return faces([
+    [`${at(0, 0)} ${at(0, 0.8)} ${at(0.38, 0.4)}`, lit[2]],
+    [`${at(0, 0.8)} ${at(0.32, 1)} ${at(0.38, 0.4)}`, lit[0]],
+    [`${at(0.32, 1)} ${at(0.68, 0.62)} ${at(0.38, 0.4)}`, lit[1]],
+    [`${at(0.68, 0.62)} ${at(1, 0)} ${at(0.38, 0.4)}`, lit[2]],
+    [`${at(1, 0)} ${at(0, 0)} ${at(0.38, 0.4)}`, lit[3]],
+  ]);
+}
+
+/** A drawing that keeps still, seen through this viewBox. */
+const picture = (drawing, view) =>
+  `<svg class="origami-full" width="100%" height="100%" viewBox="${view}">${drawing}</svg>`;
+
 // ---------------- small helpers ----------------
 
 let drawings = 0;
@@ -807,6 +1062,26 @@ const deg = (d) => `${fx(d)}deg`;
 /** An SVG as big as the scene, drawn in its pixels. */
 const screen = (inner, cls = 'origami-full') =>
   `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
+/** SVG drawn in its own units, put at (x, y) and scaled by s (sx, sy to stretch or flip). */
+const put = (inner, x, y, sx, sy = sx) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${+sx.toFixed(4)} ${+sy.toFixed(4)})">${inner}</g>`;
+/** A small picture as its own element: its top left at (x, y), w wide and h tall, the SVG in a `box` viewBox. */
+const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
+  el(
+    cls,
+    { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
+    `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
+  );
+/** An SVG in the scene's own pixels, but only its part from `top` down to `bottom`: the phone needn't keep a picture of the rest. */
+const strip = (W, H, inner, top, bottom = H) => {
+  const y = Math.max(0, Math.floor(top));
+  const h = Math.ceil(bottom) - y;
+  return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
+};
+/** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
+function go(x, y, a, d) {
+  return [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
+}
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
@@ -822,6 +1097,7 @@ export const paper = 'linear-gradient(#fdfaf3, #fbf5ea 60%, #f6eedf)';
 export const items = [
   { id: 'crane', name: { en: 'Paper crane', es: 'Grulla de papel' }, draw: (s) => paperCrane(s) },
   { id: 'pinwheel', name: { en: 'Pinwheel', es: 'Molinillo de papel' }, draw: (s) => pinwheelOnStick(s) },
+  { id: 'fox', name: { en: 'Paper fox', es: 'Zorro de papel' }, draw: (s) => fox(s) },
   {
     id: 'mountains',
     name: { en: 'Paper mountains', es: 'Montañas de papel' },
@@ -829,6 +1105,8 @@ export const items = [
     wide: true,
     draw: (w, h) => mountains(w, h),
   },
+  { id: 'whale', name: { en: 'Paper whale', es: 'Ballena de papel' }, draw: (s) => whale(s) },
+  { id: 'rabbit', name: { en: 'Paper rabbit', es: 'Conejo de papel' }, draw: (s) => rabbit(s) },
   { id: 'boat', name: { en: 'Paper boat', es: 'Barco de papel' }, draw: (s) => paperBoat(s) },
   {
     id: 'string',
@@ -836,7 +1114,15 @@ export const items = [
     fills: true,
     draw: (w, h) => stringOfCranes(w, h),
   },
+  {
+    id: 'hills',
+    name: { en: 'Paper hills', es: 'Colinas de papel' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => hills(w, h),
+  },
   { id: 'sun', name: { en: 'Pleated sun', es: 'Sol plisado' }, draw: (s) => paperSun(s) },
+  { id: 'cloud', name: { en: 'Pleated cloud', es: 'Nube plisada' }, draw: (s) => paperCloud(s) },
   { id: 'star', name: { en: 'Lucky star', es: 'Estrella de la suerte' }, draw: (s) => star(s) },
   {
     id: 'waves',
@@ -845,6 +1131,7 @@ export const items = [
     wide: true,
     draw: (w, h) => waves(w, h),
   },
+  { id: 'fir', name: { en: 'Paper tree', es: 'Árbol de papel' }, draw: (s) => fir(s) },
   {
     id: 'sheet',
     name: { en: 'Creased paper', es: 'Papel plegado' },
