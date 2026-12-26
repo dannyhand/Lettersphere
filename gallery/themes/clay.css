@@ -1,0 +1,266 @@
+/*! Clay, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for clay.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.clay {
+  position: relative;
+}
+.clay-scene,
+.clay-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.clay-scene {
+  background: #5a4440;
+}
+.clay > * {
+  position: absolute;
+}
+.clay svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.clay-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.clay-float {
+  animation: clay-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes clay-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.clay-glow {
+  inset: 0;
+}
+
+/* everything here moves in steps, like a stop-motion film */
+.clay-steps {
+  animation-timing-function: steps(var(--n, 12));
+}
+
+.clay-stepspin {
+  will-change: transform;
+  animation: clay-spin 18s steps(60) infinite;
+}
+@keyframes clay-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.clay-rock {
+  will-change: transform;
+  animation: clay-rock var(--d) steps(1) var(--delay) infinite;
+}
+@keyframes clay-rock {
+  0% {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  25%,
+  75% {
+    transform: rotate(0deg) scaleY(1.015);
+  }
+  50% {
+    transform: rotate(var(--turn));
+  }
+}
+
+.clay-crawl {
+  left: 0;
+  transform: translateX(36cqw);
+  will-change: transform;
+  animation: clay-crawl 70s steps(260) -24s infinite;
+}
+@keyframes clay-crawl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.clay-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: clay-win 4s ease-in-out both;
+}
+@keyframes clay-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.clay-win > * {
+  position: absolute;
+}
+
+/* the win: a flower popping up, and balls bursting off the rainbow */
+.clay-pop {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: clay-pop 2.9s steps(1) var(--t) both;
+}
+@keyframes clay-pop {
+  0% {
+    transform: scale(0);
+  }
+  4% {
+    transform: scale(0.5, 0.3);
+  }
+  8% {
+    transform: scale(0.85, 1.2);
+  }
+  12% {
+    transform: scale(1.12, 0.88);
+  }
+  16% {
+    transform: scale(0.97, 1.05) rotate(-3deg);
+  }
+  20%,
+  44% {
+    transform: rotate(4deg);
+  }
+  32%,
+  56% {
+    transform: rotate(-4deg);
+  }
+  68% {
+    transform: rotate(3deg);
+  }
+  80% {
+    transform: scale(1.1, 0.8);
+  }
+  85% {
+    transform: scale(0.8, 0.4);
+  }
+  90%,
+  100% {
+    transform: scale(0);
+  }
+}
+
+.clay-burst {
+  will-change: transform;
+  animation: clay-burst 1.75s steps(14) var(--t) both;
+}
+@keyframes clay-burst {
+  0% {
+    transform: scale(0);
+  }
+  18% {
+    transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.6)) scale(1.15);
+  }
+  70% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0);
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the snail, stretching and pulling itself along */
+.clay-inch {
+  transform-origin: 30% 72%;
+  will-change: transform;
+  animation: clay-inch 2.4s steps(6) infinite alternate;
+}
+@keyframes clay-inch {
+  from {
+    transform: translateX(-3%) scale(0.97, 1.03);
+  }
+  to {
+    transform: translateX(3%) scale(1.05, 0.97);
+  }
+}
+/* a cloud, drifting a step at a time */
+.clay-drift {
+  will-change: transform;
+  animation: clay-drift 5s steps(14) infinite alternate;
+}
+@keyframes clay-drift {
+  from {
+    transform: translate(-4%, 1%);
+  }
+  to {
+    transform: translate(4%, -1%);
+  }
+}
+/* a ball: up, down, and squashed where it lands */
+.clay-hop {
+  transform-origin: 50% 92%;
+  will-change: transform;
+  animation: clay-hop 1.4s steps(1) var(--delay) infinite;
+}
+@keyframes clay-hop {
+  0% {
+    transform: scale(1.22, 0.78);
+  }
+  8% {
+    transform: translateY(calc(var(--up) * 0.3)) scale(0.9, 1.12);
+  }
+  17% {
+    transform: translateY(calc(var(--up) * 0.62));
+  }
+  27% {
+    transform: translateY(calc(var(--up) * 0.86));
+  }
+  38% {
+    transform: translateY(var(--up));
+  }
+  50% {
+    transform: translateY(calc(var(--up) * 0.98));
+  }
+  60% {
+    transform: translateY(calc(var(--up) * 0.82));
+  }
+  69% {
+    transform: translateY(calc(var(--up) * 0.56));
+  }
+  77% {
+    transform: translateY(calc(var(--up) * 0.24)) scale(0.94, 1.08);
+  }
+  85% {
+    transform: scale(1.18, 0.82);
+  }
+  93% {
+    transform: scale(0.98, 1.03);
+  }
+}
+/* (it's faint in the scene, where it's a small thing on the wall) */
+.clay-print path {
+  stroke-opacity: 0.4;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .clay * {
+    animation: none !important;
+  }
+}
+.reduce-motion .clay * {
+  animation: none !important;
+}

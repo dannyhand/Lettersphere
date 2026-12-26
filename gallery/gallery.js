@@ -43,6 +43,7 @@ const READY = [
   'picnic',
   'dusk',
   'sage',
+  'clay',
 ];
 
 const main = document.getElementById('gallery');

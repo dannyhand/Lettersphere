@@ -1111,6 +1111,97 @@ function clayFlower(s, c) {
   for (const a of [0, 72, 144, 216, 288]) h += ball(...go(0, -s * 0.86, a, s * 0.2), s * 0.15, c);
   return h + ball(0, -s * 0.86, s * 0.12, '#ffd08a');
 }
+// The light on every piece of clay: brighter at its upper left, darker at its lower right.
+const CLAY_PAINT = defs(
+  lin(
+    'bc-clay',
+    [
+      [0, '#ffffff', 0.26],
+      [0.42, '#ffffff', 0],
+      [0.62, UNDER, 0],
+      [1, UNDER, 0.24],
+    ],
+    [0.1, 0, 0.75, 1]
+  )
+);
+/** Clay's sun about (0, 0), sr from its middle to its edge: a flat ball with a coil wound on it and pegs all round. */
+function claySun(sr) {
+  let sun = '';
+  for (let i = 0; i < 12; i++) {
+    const [x0, y0] = go(0, 0, i * 30, sr * 1.28);
+    const [x1, y1] = go(0, 0, i * 30, sr * (i % 2 ? 1.62 : 1.8));
+    sun += coil(`M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`, sr * 0.2, CLAY.sand);
+  }
+  let spiral = '';
+  for (let k = 0; k <= 120; k++) {
+    const [x, y] = go(0, 0, k * 8.5, sr * 0.0065 * k);
+    spiral += `${k ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
+  }
+  return `${sun}${ball(0, 0, sr, '#ffb98f')}<path d="${spiral}" transform="translate(0 ${fx(sr * 0.03)})" style="fill:none;stroke:${UNDER};stroke-opacity:.2;stroke-width:${fx(sr * 0.1)};stroke-linecap:round;stroke-linejoin:round"/><path d="${spiral}" style="fill:none;stroke:#ffd9bd;stroke-opacity:.75;stroke-width:${fx(sr * 0.06)};stroke-linecap:round;stroke-linejoin:round"/>`;
+}
+/** A clay cloud about (0, 0), q wide: balls pressed together. */
+const clayCloud = (q, c) =>
+  [
+    [-0.62, 0.06, 0.34],
+    [0.6, 0.08, 0.32],
+    [-0.2, -0.14, 0.44],
+    [0.26, -0.06, 0.4],
+    [0, 0.16, 0.36],
+  ]
+    .map(([a, b, k]) => ball(a * q, b * q, k * q, c))
+    .join('');
+/** A clay tree standing on (0, 0), q tall: balls on a peg. */
+const clayTree = (q, c) =>
+  coil(`M0 0V${fx(-q * 0.6)}`, q * 0.13, CLAY.brown) +
+  ball(0, -q * 0.82, q * 0.32, c) +
+  ball(-q * 0.2, -q * 0.62, q * 0.2, c) +
+  ball(q * 0.22, -q * 0.64, q * 0.19, c);
+/** A clay cactus standing on (x, y), s tall: coils with arms, and a flower on top. */
+const cactus = (x, y, s) =>
+  coil(`M${fx(x)} ${fx(y)}V${fx(y - s)}`, s * 0.24, CLAY.leaf) +
+  coil(`M${fx(x - s * 0.06)} ${fx(y - s * 0.42)}h${fx(-s * 0.22)}v${fx(-s * 0.24)}`, s * 0.15, CLAY.leaf) +
+  coil(`M${fx(x + s * 0.06)} ${fx(y - s * 0.32)}h${fx(s * 0.22)}v${fx(-s * 0.3)}`, s * 0.15, CLAY.leaf) +
+  ball(x, y - s * 1.14, s * 0.09, CLAY.rose);
+/** A clay snail crawling to the right on (0, 0), q long. */
+function claySnail(q) {
+  let shell = '';
+  for (let k = 0; k <= 80; k++) {
+    const [x, y] = go(q * 0.05, -q * 0.42, k * 11, q * 0.00375 * k);
+    shell += `${k ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
+  }
+  return (
+    coil(
+      `M${fx(-q * 0.5)} ${fx(-q * 0.08)}H${fx(q * 0.5)}Q${fx(q * 0.62)} ${fx(-q * 0.12)} ${fx(q * 0.6)} ${fx(-q * 0.42)}`,
+      q * 0.17,
+      CLAY.cream
+    ) +
+    coil(`M${fx(q * 0.54)} ${fx(-q * 0.48)}l${fx(-q * 0.03)} ${fx(-q * 0.2)}`, q * 0.05, CLAY.cream) +
+    coil(`M${fx(q * 0.62)} ${fx(-q * 0.48)}l${fx(q * 0.1)} ${fx(-q * 0.2)}`, q * 0.05, CLAY.cream) +
+    ball(q * 0.05, -q * 0.42, q * 0.36, CLAY.rose) +
+    `<path d="${shell}" style="fill:none;stroke:#fbe3d8;stroke-opacity:.8;stroke-width:${fx(q * 0.06)};stroke-linecap:round"/><circle cx="${fx(q * 0.66)}" cy="${fx(-q * 0.4)}" r="${fx(q * 0.035)}" style="fill:${UNDER}"/>`
+  );
+}
+/** A slab of clay across a picture W x H px, from about `base` down: n lumps along its top, amp high. t: how thick it looks. */
+function claySlab(W, H, base, amp, n, ph, c, t) {
+  const pts = Array.from({ length: n + 1 }, (_, i) => [(W * i) / n, base + amp * Math.sin(i * 1.9 + ph)]);
+  return lump(
+    `${lumps([[-W * 0.1, pts[0][1]], ...pts, [W * 1.1, pts[n][1]]])}V${fx(H * 1.1)}H${fx(-W * 0.1)}Z`,
+    c,
+    t
+  );
+}
+/** A rainbow rolled in coils w thick: arches about (cx, cy), the first R0 out, their ends going down to `foot`. */
+const clayRainbow = (cx, cy, R0, w, foot) =>
+  [CLAY.mint, CLAY.cream, CLAY.rose, CLAY.coral, CLAY.terra]
+    .map((c, i) => {
+      const R = R0 + w * 1.02 * (i + 0.5);
+      return coil(
+        `M${fx(cx - R)} ${fx(foot)}V${fx(cy)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(cx + R)} ${fx(cy)}V${fx(foot)}`,
+        w,
+        c
+      );
+    })
+    .join('');
 
 /**
  * Clay: a little world made of modelling clay: a rainbow rolled in coils, a
@@ -1120,19 +1211,7 @@ function clayFlower(s, c) {
 function clay(r) {
   const { W, H, M, wide } = view();
   const C = CLAY;
-  let h =
-    defs(
-      lin(
-        'bc-clay',
-        [
-          [0, '#ffffff', 0.26],
-          [0.42, '#ffffff', 0],
-          [0.62, UNDER, 0],
-          [1, UNDER, 0.24],
-        ],
-        [0.1, 0, 0.75, 1]
-      )
-    ) + el('bg-glow', { background: 'linear-gradient(#4b3734, #5f4843 45%, #7a5a50)' });
+  let h = CLAY_PAINT + el('bg-glow', { background: 'linear-gradient(#4b3734, #5f4843 45%, #7a5a50)' });
   // the rainbow, rolled in coils, standing behind the hills, with thumbprints on the wall behind
   const [cx, cy] = wide ? [W * 0.5, H * 1.02] : [W * 0.5, H * 0.79];
   const w = wide ? H * 0.075 : W * 0.066;
@@ -1140,30 +1219,11 @@ function clay(r) {
   let back = '';
   for (let i = 0; i < 11; i++)
     back += thumb(r() * W, r() * H * 0.5, M * between(r, 0.045, 0.065), between(r, -50, 50));
-  [C.mint, C.cream, C.rose, C.coral, C.terra].forEach((c, i) => {
-    const R = R0 + w * 1.02 * (i + 0.5);
-    back += coil(
-      `M${fx(cx - R)} ${fx(H * 1.05)}V${fx(cy)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(cx + R)} ${fx(cy)}V${fx(H * 1.05)}`,
-      w,
-      c
-    );
-  });
+  back += clayRainbow(cx, cy, R0, w, H * 1.05);
   layout.clay = { cx, cy, R: R0 + w * 5.1 };
   h += screen(back);
-  // the sun: a flat ball with a coil wound on it and pegs all round, turning
-  const [sx, sy, sr] = wide ? [W * 0.86, H * 0.24, M * 0.1] : [W * 0.17, H * 0.105, M * 0.105];
-  let sun = '';
-  for (let i = 0; i < 12; i++) {
-    const [x0, y0] = go(0, 0, i * 30, sr * 1.28);
-    const [x1, y1] = go(0, 0, i * 30, sr * (i % 2 ? 1.62 : 1.8));
-    sun += coil(`M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`, sr * 0.2, C.sand);
-  }
-  let spiral = '';
-  for (let k = 0; k <= 60; k++) {
-    const [x, y] = go(0, 0, k * 17, sr * 0.013 * k);
-    spiral += `${k ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
-  }
-  sun += `${ball(0, 0, sr, '#ffb98f')}<path d="${spiral}" transform="translate(0 ${fx(sr * 0.03)})" style="fill:none;stroke:${UNDER};stroke-opacity:.2;stroke-width:${fx(sr * 0.1)};stroke-linecap:round;stroke-linejoin:round"/><path d="${spiral}" style="fill:none;stroke:#ffd9bd;stroke-opacity:.75;stroke-width:${fx(sr * 0.06)};stroke-linecap:round;stroke-linejoin:round"/>`;
+  // the sun, turning
+  const [sx, sy, sr] = wide ? [W * 0.92, H * 0.18, M * 0.1] : [W * 0.17, H * 0.105, M * 0.105];
   const S = sr * 2.05;
   h += sprite(
     'bc-stepspin',
@@ -1172,16 +1232,9 @@ function clay(r) {
     S * 2,
     S * 2,
     `${fx(-S)} ${fx(-S)} ${fx(S * 2)} ${fx(S * 2)}`,
-    sun
+    claySun(sr)
   );
-  // clouds: balls pressed together: [x, y, size, colour]
-  const puffs = [
-    [-0.62, 0.06, 0.34],
-    [0.6, 0.08, 0.32],
-    [-0.2, -0.14, 0.44],
-    [0.26, -0.06, 0.4],
-    [0, 0.16, 0.36],
-  ];
+  // clouds: [x, y, size, colour]
   const clouds = wide
     ? [
         [0.12, 0.26, 0.13, C.cream],
@@ -1202,7 +1255,7 @@ function clay(r) {
       q * 2.2,
       q * 1.4,
       `${fx(-q * 1.1)} ${fx(-q * 0.7)} ${fx(q * 2.2)} ${fx(q * 1.4)}`,
-      puffs.map(([a, b, k]) => ball(a * q, b * q, k * q, c)).join(''),
+      clayCloud(q, c),
       {
         '--dx': `${fx(M * between(r, 0.08, 0.13))}px`,
         '--dy': `${fx(-M * 0.012)}px`,
@@ -1211,20 +1264,11 @@ function clay(r) {
       }
     );
   }
-  // hills: slabs of clay, n lumps along the top of each
-  const slab = (base, amp, n, ph, c) => {
-    const pts = Array.from({ length: n + 1 }, (_, i) => [
-      (W * i) / n,
-      base + M * amp * Math.sin(i * 1.9 + ph),
-    ]);
-    return lump(
-      `${lumps([[-W * 0.1, pts[0][1]], ...pts, [W * 1.1, pts[n][1]]])}V${fx(H * 1.1)}H${fx(-W * 0.1)}Z`,
-      c,
-      M * 0.012
-    );
-  };
+  // hills: slabs of clay: [where their top is, how high its lumps are, how many, where they start, colour]
+  /** One of them. */
+  const slab = (base, amp, n, ph, c) => claySlab(W, H, base, M * amp, n, ph, c, M * 0.012);
   h += strip(slab(H * 0.845, 0.055, 4, 0.6, C.teal), H * 0.845 - M * 0.08);
-  // trees: balls on a peg, rocking on the spot; [x (of M), y, size, colour]
+  // trees, rocking on the spot: [x (of M), y, size, colour]
   const spots = Math.max(1, Math.round(W / M));
   // a tree or a flower standing at (x, y), rocking `turn` degrees; box: how
   // far its drawing reaches: [left, up, right, down], in parts of s
@@ -1253,21 +1297,10 @@ function clay(r) {
       [0.79, 0.86, 0.14, C.sand],
     ]) {
       const q = M * s;
-      const tree =
-        coil(`M0 0V${fx(-q * 0.6)}`, q * 0.13, C.brown) +
-        ball(0, -q * 0.82, q * 0.32, c) +
-        ball(-q * 0.2, -q * 0.62, q * 0.2, c) +
-        ball(q * 0.22, -q * 0.64, q * 0.19, c);
-      h += rock((W * k) / spots + M * x, H * y, q, [0.5, 1.2, 0.5, 0.1], tree, 1.6);
+      h += rock((W * k) / spots + M * x, H * y, q, [0.5, 1.2, 0.5, 0.1], clayTree(q, c), 1.6);
     }
   }
   let front = slab(H * 0.915, 0.04, 5, 2.4, C.terra);
-  // cacti: coils with arms and a flower on top
-  const cactus = (x, y, s) =>
-    coil(`M${fx(x)} ${fx(y)}V${fx(y - s)}`, s * 0.24, C.leaf) +
-    coil(`M${fx(x - s * 0.06)} ${fx(y - s * 0.42)}h${fx(-s * 0.22)}v${fx(-s * 0.24)}`, s * 0.15, C.leaf) +
-    coil(`M${fx(x + s * 0.06)} ${fx(y - s * 0.32)}h${fx(s * 0.22)}v${fx(-s * 0.3)}`, s * 0.15, C.leaf) +
-    ball(x, y - s * 1.14, s * 0.09, C.rose);
   for (let k = 0; k < spots; k++)
     front +=
       cactus((W * k) / spots + M * 0.2, H * 0.925, M * 0.13) +
@@ -1276,32 +1309,6 @@ function clay(r) {
   for (let i = 0; i < 6; i++)
     front += thumb(r() * W, H * between(r, 0.86, 0.96), M * 0.055, between(r, -60, 60));
   h += strip(front, H * 0.915 - M * 0.18);
-  // a snail crawling along the sand
-  const q = M * 0.085;
-  let shell = '';
-  for (let k = 0; k <= 40; k++) {
-    const [x, y] = go(q * 0.05, -q * 0.42, k * 22, q * 0.0075 * k);
-    shell += `${k ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
-  }
-  const snail =
-    coil(
-      `M${fx(-q * 0.5)} ${fx(-q * 0.08)}H${fx(q * 0.5)}Q${fx(q * 0.62)} ${fx(-q * 0.12)} ${fx(q * 0.6)} ${fx(-q * 0.42)}`,
-      q * 0.17,
-      C.cream
-    ) +
-    coil(`M${fx(q * 0.6)} ${fx(-q * 0.48)}l${fx(q * 0.1)} ${fx(-q * 0.2)}`, q * 0.05, C.cream) +
-    ball(q * 0.05, -q * 0.42, q * 0.36, C.rose) +
-    `<path d="${shell}" style="fill:none;stroke:#fbe3d8;stroke-opacity:.8;stroke-width:${fx(q * 0.06)};stroke-linecap:round"/><circle cx="${fx(q * 0.66)}" cy="${fx(-q * 0.4)}" r="${fx(q * 0.035)}" style="fill:${UNDER}"/>`;
-  h += sprite(
-    'bc-crawl',
-    -q * 1.4,
-    H * 0.972 - q,
-    q * 1.6,
-    q * 1.2,
-    `${fx(-q * 0.8)} ${fx(-q)} ${fx(q * 1.6)} ${fx(q * 1.2)}`,
-    snail,
-    { '--to': `${fx(W + q * 3)}px` }
-  );
   for (let i = 0; i < Math.round((W / M) * 8); i++) {
     const s = M * between(r, 0.09, 0.13);
     h += rock(
@@ -1313,6 +1320,18 @@ function clay(r) {
       5
     );
   }
+  // a snail crawling along the sand, in front of the flowers
+  const q = M * 0.085;
+  h += sprite(
+    'bc-crawl',
+    -q * 1.4,
+    H * 0.994 - q,
+    q * 1.6,
+    q * 1.2,
+    `${fx(-q * 0.8)} ${fx(-q)} ${fx(q * 1.6)} ${fx(q * 1.2)}`,
+    claySnail(q),
+    { '--to': `${fx(W + q * 3)}px` }
+  );
   return h;
 }
 
