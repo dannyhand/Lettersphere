@@ -394,6 +394,124 @@
 :root.reduce-motion #bg .bm-wave {
   opacity: 0.8;
 }
+/* the crab: a run to the side, a rest, a bit further, and back again */
+.bm-scuttle {
+  will-change: transform;
+  animation: bm-scuttle var(--d) linear infinite;
+}
+.bm-scuttle > svg,
+.bm-legs > svg,
+.bm-wiggle > svg,
+.bm-swimby > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bm-scuttle {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  22%,
+  37% {
+    transform: translateX(calc(var(--far) * 0.55)) rotate(3deg);
+  }
+  45%,
+  63% {
+    transform: translateX(var(--far)) rotate(-2deg);
+  }
+  78%,
+  86% {
+    transform: translateX(calc(var(--far) * 0.3)) rotate(2deg);
+  }
+  93%,
+  100% {
+    transform: translateX(0);
+  }
+}
+.bm-legs {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: bm-legs 0.3s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bm-legs {
+  from {
+    transform: translateY(-2.5%) scaleX(1.03);
+  }
+  to {
+    transform: translateY(2.5%) scaleX(0.95);
+  }
+}
+/* baby turtles crawling down to the sea, each with a wiggle of its own */
+.bm-hatch {
+  will-change: transform, opacity;
+  animation: bm-hatch var(--d) linear infinite;
+}
+@keyframes bm-hatch {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+/* (inside something that moves, so they need their place said) */
+.bm-wiggle {
+  position: absolute;
+  will-change: transform;
+  animation: bm-wiggle 0.9s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bm-wiggle {
+  from {
+    transform: rotate(calc(var(--turn) - 9deg));
+  }
+  to {
+    transform: rotate(calc(var(--turn) + 9deg));
+  }
+}
+:root.reduce-motion #bg .bm-wiggle {
+  transform: rotate(var(--turn));
+}
+/* something floating, turning a little this way and that */
+.bm-adrift {
+  will-change: transform;
+  animation: bm-adrift var(--d) ease-in-out infinite alternate;
+}
+@keyframes bm-adrift {
+  from {
+    transform: translate(calc(var(--by) * -1), var(--by)) rotate(calc(var(--from) - var(--turn)));
+  }
+  to {
+    transform: translate(var(--by), calc(var(--by) * -1)) rotate(calc(var(--from) + var(--turn)));
+  }
+}
+:root.reduce-motion #bg .bm-adrift {
+  transform: rotate(var(--from));
+}
+/* the sunshade, stirring in the breeze */
+.bm-stir {
+  will-change: transform;
+  animation: bm-stir 7s ease-in-out infinite alternate;
+}
+@keyframes bm-stir {
+  from {
+    transform: rotate(-1.6deg) scale(0.995);
+  }
+  to {
+    transform: rotate(1.6deg) scale(1.005);
+  }
+}
 /* gulls glide over, banking a little */
 .bm-gull {
   opacity: 0;
@@ -433,10 +551,47 @@
     transform: translateY(100vh);
   }
   45% {
-    transform: translateY(-8vh);
+    transform: translateY(-12vh);
   }
   100% {
     transform: translateY(100vh);
+  }
+}
+
+/* what the wave leaves behind: there from when the water covers it */
+.bm-gift {
+  opacity: 0;
+  animation: bm-gift 0.2s linear 1.5s both;
+}
+@keyframes bm-gift {
+  to {
+    opacity: 1;
+  }
+}
+/* turtles and fish swimming across, in the wave */
+.bm-swimby {
+  position: absolute;
+  will-change: transform;
+  animation: bm-swimby var(--d) cubic-bezier(0.35, 0.3, 0.6, 0.8) var(--t) both;
+}
+@keyframes bm-swimby {
+  from {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--turn));
+  }
+  to {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--turn));
+  }
+}
+.bm-row {
+  transform-origin: 50% 40%;
+  animation: bm-row 0.45s ease-in-out infinite alternate;
+}
+@keyframes bm-row {
+  from {
+    transform: scaleY(0.55) translateY(-6%);
+  }
+  to {
+    transform: scaleY(1.2) translateY(3%);
   }
 }
 

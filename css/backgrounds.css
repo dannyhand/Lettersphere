@@ -578,7 +578,8 @@
   --veil: 48%; /* enough for the empty squares to show against the buildings and cats */
 }
 :root[data-theme='blossom'],
-:root[data-theme='dunes'] {
+:root[data-theme='dunes'],
+:root[data-theme='seaside'] {
   --veil: 60%; /* the scene is much the colour of the empty squares */
 }
 :root[data-theme='fairground'] {

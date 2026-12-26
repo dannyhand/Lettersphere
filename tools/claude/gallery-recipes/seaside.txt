@@ -1,8 +1,12 @@
 @@about
-A beach from above: sand with ripples and grains, shells, starfish and pebbles with their shadows, a gull's footprints, gulls gliding over, and two waves taking turns to wash in. It's all SVG, moved by CSS.
+A beach from above: a sunshade over a towel, a sandcastle, a bucket and spade, a ball, a crab scuttling, baby turtles on their way to the water, shells and footprints in the sand, gulls gliding over, and waves with lacy edges taking turns to wash in. It's all SVG, moved by CSS.
 @@one starfish
 @@call starfish(160)
-@@win A big wave sweeps up over the whole beach, then draws back and leaves the sand sparkling.
+@@win A big wave sweeps up over the whole beach, with turtles and shoals of fish swimming in it, then draws back and leaves new shells and the sand sparkling.
+@@rename
+turtle turtleParts
+crab crabAt
+seaweed wrack
 @@things
 /** A scallop shell on the sand, `size` px across. */
 export const scallop = (size) => onSand(SCALLOP, size, -18);
@@ -15,6 +19,78 @@ export const sandDollar = (size) => onSand(SAND_DOLLAR, size, 12);
 
 /** A starfish, `size` px across. */
 export const starfish = (size) => onSand(STARFISH, size, 14);
+
+/** A sunshade seen from above, `size` px across, stirring in the breeze. a, b: its colours. */
+export function sunshade(size, a = '#ee7a63', b = '#fff8ea') {
+  const { d, art } = parasol(a, b);
+  return box(
+    size,
+    size,
+    sprite('bm-stir', 0, 0, size, size, '-103 -103 224 224', `<path d="${d}" transform="translate(18 18)" style="fill:#8a6a3c;fill-opacity:.24"/>${art}`, {
+      'transform-origin': '46% 46%',
+    })
+  );
+}
+
+/** A towel with a straw hat, sunglasses and a book on it, `size` px long. */
+export const towel = (size) => box(size, size, `<svg viewBox="-106 -106 212 212"><g transform="rotate(14)">${TOWEL}</g></svg>`);
+
+/** A sandcastle from above, `size` px across. */
+export const sandcastle = (size) => box(size, size, `<svg viewBox="-82 -78 164 164">${SANDCASTLE}</svg>`);
+
+/** A bucket on its side and a spade, `size` px across. */
+export const bucketAndSpade = (size) => box(size, size, `<svg viewBox="-84 -76 178 178">${BUCKET}</svg>`);
+
+/** A beach ball, `size` px across. */
+export const beachBall = (size) => box(size, size, `<svg viewBox="-55 -55 122 122">${BEACH_BALL}</svg>`);
+
+/** A crab, `size` px across, scuttling a little way and back. */
+export const crab = (size) => box(size, size, crabAt(size * 0.04, size * 0.2, size * 0.72, size * 0.2, 6));
+
+/** Baby turtles crawling down a box of `w` x `h` px to the water. */
+export function babyTurtles(w, h) {
+  const r = seeded(4);
+  const H = h * 2.4; // (what the waves' sizes are parts of)
+  const size = Math.min(w, h) * 0.2;
+  const shore = h * 0.62;
+  return box(
+    w,
+    h,
+    el('seaside-sand', { inset: '0' }) +
+      screen(drySand(r, w, h, 3) + wetSand(w, shore - H * 0.09, H)) +
+      hatchlings(r, w * 0.44, h * 0.16, 5, size, [w * 0.05, h * 0.66], 16) +
+      washingWaves(r, w, H, shore, Math.min(w, h * 1.3)),
+    'seaside-cut'
+  );
+}
+
+/** A sea turtle seen from above, `size` px long, swimming. */
+export const seaTurtle = (size) =>
+  box(
+    size,
+    size,
+    screen(`<circle cx="${fx(size / 2)}" cy="${fx(size / 2)}" r="${fx(size * 0.49)}" style="fill:#5cc7cf"/>`) +
+      el('seaside-cruise', { left: `${fx(size * 0.09)}px`, top: `${fx(size * 0.13)}px`, width: `${fx(size * 0.8)}px`, height: `${fx(size * 0.747)}px` }, swimmingTurtle())
+  );
+
+/** A message in a bottle, `size` px long, rocking. */
+export const messageInABottle = (size) =>
+  box(size, size, sprite('bm-adrift', size * 0.03, size * 0.24, size * 0.94, size * 0.517, '-60 -33 120 66', BOTTLE, { '--turn': '5deg', '--from': '-22deg', '--by': `${fx(size * 0.012)}px`, '--d': '3.4s' }));
+
+/** A rubber ring on the water, `size` px across, turning this way and that. */
+export const rubberRing = (size) =>
+  box(
+    size,
+    size,
+    screen(`<circle cx="${fx(size / 2)}" cy="${fx(size / 2)}" r="${fx(size * 0.49)}" style="fill:#5cc7cf"/>`) +
+      sprite('bm-adrift', size * 0.1, size * 0.09, size * 0.8, size * 0.8, '-56 -56 112 112', RUBBER_RING, { '--turn': '12deg', '--from': '0deg', '--by': `${fx(size * 0.02)}px`, '--d': '4.5s' })
+  );
+
+/** A pair of flip-flops, `size` px across. */
+export const flipFlops = (size) => box(size, size, `<svg viewBox="-38 -39 78 78">${FLIP_FLOPS}</svg>`);
+
+/** Seaweed washed up on the sand, `size` px across. */
+export const seaweed = (size, colour = '#6f8a55') => box(size, size, screen(wrack(seeded(6), size / 2, size * 0.5, size * 0.86, colour)));
 
 /** Three pebbles lying together, in a box `size` px across. */
 export const pebbles = (size) =>
@@ -55,8 +131,8 @@ export function waves(w, h) {
     w,
     h,
     el('seaside-sand', { inset: '0' }) +
-      screen(drySand(r, w, h, [h * 0.09, h * 0.2]) + wetSand(w, shore - H * 0.09, H)) +
-      washingWaves(r, w, H, shore),
+      screen(drySand(r, w, h, 2) + wetSand(w, shore - H * 0.09, H)) +
+      washingWaves(r, w, H, shore, Math.min(w, h * 1.3)),
     'seaside-cut'
   );
 }
@@ -64,20 +140,32 @@ export function waves(w, h) {
 /** Dry sand the wind has rippled, filling a box of `w` x `h` px. Another `seed` ripples it another way. */
 export function sand(w, h, seed = 3) {
   const r = seeded(seed);
-  const n = Math.max(3, Math.round(h / 52));
-  const ripples = Array.from({ length: n }, (_, i) => (h * (i + between(r, 0.2, 0.8))) / n);
-  return box(w, h, el('seaside-sand', { inset: '0' }) + screen(drySand(r, w, h, ripples)), 'seaside-cut');
+  const patches = Math.round(3 + (3 * Math.max(w, h)) / Math.min(w, h));
+  return box(w, h, el('seaside-sand', { inset: '0' }) + screen(drySand(r, w, h, patches)), 'seaside-cut');
+}
+
+/** Bare footprints across the sand, filling a box of `w` x `h` px. */
+export function bareFootprints(w, h) {
+  const size = Math.min(w * 0.22, h * 0.3);
+  const down = h > w;
+  return box(
+    w,
+    h,
+    el('seaside-sand', { inset: '0' }) +
+      screen(drySand(seeded(5), w, h, 2) + (down ? footsteps(w * 0.36, h * 1.06, w * 0.62, -h * 0.06, size) : footsteps(-w * 0.04, h * 0.66, w * 1.04, h * 0.36, size))),
+    'seaside-cut'
+  );
 }
 
 /** A gull's footprints across the sand, filling a box of `w` x `h` px. */
-export function footprints(w, h) {
+export function gullFootprints(w, h) {
   const M = Math.min(w * 1.9, h * 3.6); // (what their size is a part of)
   const a = -Math.min(0.5, Math.atan2(h * 0.4, w));
   return box(
     w,
     h,
     el('seaside-sand', { inset: '0' }) +
-      screen(drySand(seeded(8), w, h, []) + gullTracks(-20, h / 2 - Math.tan(a) * (w / 2 + 20), w, a, M)),
+      screen(drySand(seeded(8), w, h, 1) + gullTracks(-20, h / 2 - Math.tan(a) * (w / 2 + 20), w, a, M)),
     'seaside-cut'
   );
 }
@@ -118,6 +206,25 @@ const onSand = (thing, size, turn) =>
 .seaside-water {
   background: linear-gradient(#7ad3d6, #4bb6c4 55%, #2a9bb5);
 }
+/* a turtle swimming where it is, its parts one over another */
+.seaside-cruise {
+  will-change: transform;
+  animation: seaside-cruise 4.4s ease-in-out infinite alternate;
+}
+.seaside-cruise > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes seaside-cruise {
+  from {
+    transform: translate(-2%, 3%) rotate(26deg);
+  }
+  to {
+    transform: translate(2%, -3%) rotate(38deg);
+  }
+}
 /* the gull, riding the wind */
 .seaside-glide {
   will-change: transform;
@@ -139,13 +246,26 @@ const onSand = (thing, size, turn) =>
 }
 @@paper linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa)
 @@items
-{ id: 'scallop', name: { en: 'Scallop shell', es: 'Vieira' }, draw: (s) => scallop(s) },
-{ id: 'starfish', name: { en: 'Starfish', es: 'Estrella de mar' }, draw: (s) => starfish(s) },
+{ id: 'sunshade', name: { en: 'Sunshade', es: 'Sombrilla' }, draw: (s) => sunshade(s) },
+{ id: 'crab', name: { en: 'Crab', es: 'Cangrejo' }, draw: (s) => crab(s) },
 { id: 'waves', name: { en: 'Waves', es: 'Olas' }, fills: true, wide: true, draw: (w, h) => waves(w, h) },
+{ id: 'sandcastle', name: { en: 'Sandcastle', es: 'Castillo de arena' }, draw: (s) => sandcastle(s) },
+{ id: 'scallop', name: { en: 'Scallop shell', es: 'Vieira' }, draw: (s) => scallop(s) },
+{ id: 'turtle', name: { en: 'Sea turtle', es: 'Tortuga marina' }, draw: (s) => seaTurtle(s) },
+{ id: 'baby-turtles', name: { en: 'Baby turtles', es: 'Crías de tortuga' }, fills: true, wide: true, draw: (w, h) => babyTurtles(w, h) },
+{ id: 'towel', name: { en: 'Beach towel', es: 'Toalla de playa' }, draw: (s) => towel(s) },
+{ id: 'starfish', name: { en: 'Starfish', es: 'Estrella de mar' }, draw: (s) => starfish(s) },
+{ id: 'ball', name: { en: 'Beach ball', es: 'Pelota de playa' }, draw: (s) => beachBall(s) },
 { id: 'gull', name: { en: 'Gull', es: 'Gaviota' }, draw: (s) => gull(s) },
+{ id: 'bucket', name: { en: 'Bucket and spade', es: 'Cubo y pala' }, draw: (s) => bucketAndSpade(s) },
+{ id: 'bare-footprints', name: { en: 'Footprints', es: 'Huellas' }, fills: true, wide: true, draw: (w, h) => bareFootprints(w, h) },
 { id: 'whelk', name: { en: 'Whelk', es: 'Caracola' }, draw: (s) => whelk(s) },
+{ id: 'bottle', name: { en: 'Message in a bottle', es: 'Mensaje en una botella' }, draw: (s) => messageInABottle(s) },
+{ id: 'ring', name: { en: 'Rubber ring', es: 'Flotador' }, draw: (s) => rubberRing(s) },
 { id: 'sand-dollar', name: { en: 'Sand dollar', es: 'Dólar de arena' }, draw: (s) => sandDollar(s) },
+{ id: 'flip-flops', name: { en: 'Flip-flops', es: 'Chanclas' }, draw: (s) => flipFlops(s) },
+{ id: 'footprints', name: { en: 'Gull footprints', es: 'Huellas de gaviota' }, fills: true, wide: true, draw: (w, h) => gullFootprints(w, h) },
 { id: 'pebbles', name: { en: 'Pebbles', es: 'Guijarros' }, draw: (s) => pebbles(s) },
-{ id: 'footprints', name: { en: 'Gull footprints', es: 'Huellas de gaviota' }, fills: true, wide: true, draw: (w, h) => footprints(w, h) },
+{ id: 'seaweed', name: { en: 'Seaweed', es: 'Algas' }, draw: (s) => seaweed(s) },
 { id: 'sunlit-sea', name: { en: 'Sunlit sea', es: 'Mar al sol' }, fills: true, draw: (w, h) => sunlitSea(w, h) },
 { id: 'sand', name: { en: 'Rippled sand', es: 'Arena ondulada' }, fills: true, draw: (w, h) => sand(w, h) },

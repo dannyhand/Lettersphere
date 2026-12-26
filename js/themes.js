@@ -197,7 +197,7 @@ export const THEMES = [
     accent: '#1690a6',
     accentText: '#ffffff',
     accent2: '#ef8458',
-    cellEmpty: '#efe0c4',
+    cellEmpty: '#e7d3ad',
     shadow: '36, 54, 61',
   }),
   // lined notebook paper with pencil doodles and paper airplanes
