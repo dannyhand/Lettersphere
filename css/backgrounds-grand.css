@@ -308,6 +308,12 @@
   );
   animation: bv-swell-once 3.8s ease-in-out both;
 }
+.bd-lakewarmth {
+  left: 0;
+  right: 0;
+  background: linear-gradient(rgba(255, 180, 92, 0.42), rgba(255, 150, 80, 0.14) 55%, transparent);
+  animation: bv-swell-once 3.8s ease-in-out both;
+}
 
 /* ---------- Temple ---------- */
 /* light moving about behind the rose window (between its glass and its stone) */

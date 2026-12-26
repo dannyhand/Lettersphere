@@ -49,6 +49,7 @@ const READY = [
   'lagoon',
   'aurora',
   'storm',
+  'lantern',
 ];
 
 const main = document.getElementById('gallery');

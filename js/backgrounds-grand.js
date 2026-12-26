@@ -1203,9 +1203,42 @@ function pagoda(n, w) {
   }
   return `${s}<path d="M0 ${fx(y)}V${fx(y - 16)}M-3 ${fx(y - 6)}H3M-2 ${fx(y - 10)}H2" style="stroke:#2c1a35;stroke-width:2"/>`;
 }
-// A boat with an awning, 130 long on (0, 0): someone in a straw hat, a lantern on a pole.
+// A boat with an awning, 130 long on (0, 0): someone in a straw hat with an oar, a lantern on a pole.
 const BOAT =
-  '<path d="M-60 -6Q-40 10 0 10T60 -8Q50 16 30 18H-32Q-52 16 -60 -6Z" style="fill:#241531"/><path d="M-60 -6Q-40 10 0 10T60 -8" style="fill:none;stroke:#ff9f43;stroke-opacity:.6;stroke-width:1.6"/><path d="M-26 8V-20M26 8V-20" style="stroke:#241531;stroke-width:3"/><path d="M-36 -18Q0 -44 36 -18Q0 -26 -36 -18Z" style="fill:#3a2146"/><path d="M40 -8V-30" style="stroke:#241531;stroke-width:2"/><path d="M-6 9V-6Q-6 -16 0 -16T6 -6V9Z" style="fill:#4d2f5a"/><circle cx="0" cy="-20" r="5" style="fill:#e8b48c"/><path d="M-9 -21Q0 -31 9 -21Z" style="fill:#c9925a"/>';
+  '<ellipse cx="0" cy="18" rx="46" ry="3.4" style="fill:#160d22;fill-opacity:.4"/><path d="M-60 -6Q-40 10 0 10T60 -8Q50 16 30 18H-32Q-52 16 -60 -6Z" style="fill:#241531"/><path d="M-50 6Q-30 14 0 14T50 4" style="fill:none;stroke:#4d2f5a;stroke-width:1.4"/><path d="M-60 -6Q-40 10 0 10T60 -8" style="fill:none;stroke:#ff9f43;stroke-opacity:.6;stroke-width:1.6"/>' +
+  '<path d="M-26 8V-20M26 8V-20" style="stroke:#241531;stroke-width:3"/><path d="M40 4V-30" style="stroke:#241531;stroke-width:2"/>' +
+  '<path d="M-8.4 9.6Q-8.4 -7 -4 -14.4H4Q8.4 -7 8.4 9.6Z" style="fill:#5d3a6b"/><path d="M-3 -15L0 -8L3 -15" style="fill:none;stroke:#c9a0c4;stroke-width:1.2"/><path d="M-5.6 -11Q-11 -6 -16.6 -3.6L-15 -.2Q-8 -2.6 -5 -6Z" style="fill:#4d2f5a"/><circle cx="0" cy="-18.6" r="4.6" style="fill:#e8b48c"/>' +
+  '<path d="M-10 -20.4Q-3 -24 0 -29.4Q3 -24 10 -20.4Q0 -18 -10 -20.4Z" style="fill:#d6a064"/><path d="M-10 -20.4Q0 -18 10 -20.4" style="fill:none;stroke:#9c6a3c;stroke-width:.9"/>' +
+  '<path d="M-7 -6L-58 14.6" style="stroke:#3a2146;stroke-width:1.9;stroke-linecap:round"/><path d="M-55 11.4Q-66 14 -72 21.4Q-62 22 -53.6 16Z" style="fill:#3a2146"/>' +
+  '<path d="M-36 -18Q0 -44 36 -18Q0 -26 -36 -18Z" style="fill:#3a2146"/>';
+
+// The paints of Lantern's drawings: lit paper, the light round it, and the lake.
+const LANTERN_PAINT = defs(
+  lin('bd-paper', [
+    [0, '#e8762c'],
+    [0.45, '#ff9f43'],
+    [0.8, '#ffd27a'],
+    [1, '#fff0bd'],
+  ]) +
+    rad('bd-halo', [
+      [0, '#ffb45c', 0.55],
+      [0.5, '#ff8f3c', 0.2],
+      [1, '#ff8f3c', 0],
+    ]) +
+    lin('bd-lake', [
+      [0, '#d58a6a'],
+      [0.12, '#8d5f7c'],
+      [0.5, '#4a3a66'],
+      [1, '#2a2142'],
+    ])
+);
+/** The tops of a line of hills along `base`, up to `amp` high and about `step` apart. */
+function rollingHills(r, W, base, amp, step) {
+  const pts = [];
+  for (let x = 0; x < W; x += step * between(r, 0.6, 1.3)) pts.push([x, base - amp * between(r, 0.15, 1)]);
+  pts.push([W, base - amp * 0.4]);
+  return pts;
+}
 
 /**
  * Lantern: a festival by a lake at nightfall: lanterns rising into the sky and
@@ -1217,25 +1250,7 @@ function lantern(r) {
   const wy = H * (wide ? 0.72 : 0.7); // the lake's far shore
   const at = (y) => fx((wy / H) * 100 * y); // a height in the sky as a % of the window: 1 is the shore
   let h =
-    defs(
-      lin('bd-paper', [
-        [0, '#e8762c'],
-        [0.45, '#ff9f43'],
-        [0.8, '#ffd27a'],
-        [1, '#fff0bd'],
-      ]) +
-        rad('bd-halo', [
-          [0, '#ffb45c', 0.55],
-          [0.5, '#ff8f3c', 0.2],
-          [1, '#ff8f3c', 0],
-        ]) +
-        lin('bd-lake', [
-          [0, '#d58a6a'],
-          [0.12, '#8d5f7c'],
-          [0.5, '#4a3a66'],
-          [1, '#2a2142'],
-        ])
-    ) +
+    LANTERN_PAINT +
     el('bg-glow', {
       background: `linear-gradient(#231b3d, #3e3058 ${at(0.34)}%, #6d4a78 ${at(0.66)}%, #b96a72 ${at(0.87)}%, #f0a067 ${at(1)}%)`,
     });
@@ -1244,16 +1259,11 @@ function lantern(r) {
     const y = r() * wy * 0.75;
     sky += `<circle cx="${fx(r() * W)}" cy="${fx(y)}" r="${fx(between(r, 0.5, 1.4))}" style="fill:#fff3e0;fill-opacity:${fx(between(r, 0.2, 0.75) * (1 - y / wy))}"/>`;
   }
-  // mountains: a line of hills along `base`, up to `amp` high, about `step` apart
-  const hills = (base, amp, step) => {
-    const pts = [];
-    for (let x = 0; x < W; x += step * between(r, 0.6, 1.3)) pts.push([x, base - amp * between(r, 0.15, 1)]);
-    pts.push([W, base - amp * 0.4]);
-    return pts;
-  };
   sky +=
-    land(hills(wy - M * 0.05, M * 0.2, M * 0.2), W, H, '#8a5672') +
-    land(hills(wy - M * 0.02, M * 0.12, M * 0.16), W, H, '#5f3f63');
+    land(rollingHills(r, W, wy - M * 0.05, M * 0.2, M * 0.2), W, H, '#8a5672') +
+    land(rollingHills(r, W, wy - M * 0.02, M * 0.12, M * 0.16), W, H, '#5f3f63');
+  h += screen(sky) + '<div class="bg-full bd-nightfall"></div>'; // (the win warms the sky here, behind the shore)
+  sky = '';
   // pagodas and houses on the shore: [x, roofs, width, size]
   for (const [x, n, w, s] of wide
     ? [
@@ -1288,7 +1298,7 @@ function lantern(r) {
         [0.9, 0.22, 0.17],
         [0.96, 0.56, 0.12],
         [0.3, 0.14, 0.1],
-        [0.56, 0.4, 0.1],
+        [0.45, 0.34, 0.1],
       ]
     : [
         [0.13, 0.13, 0.2],
@@ -1316,7 +1326,7 @@ function lantern(r) {
         `<path d="M${fx(x - w / 2 + between(r, -4, 4))} ${fx(y)}h${fx(w)}" style="stroke:${pick(r, ['#ffb45c', '#ffd27a', '#ff9f43'])};stroke-opacity:${fx(between(r, 0.3, 0.75))};stroke-width:${fx(M * between(r, 0.003, 0.007))};stroke-linecap:round"/>`;
     }
   }
-  h += screen(sky + glints[2]);
+  h += screen(sky + glints[2]) + '<div class="bg-full bd-onlake"></div>'; // (and the lake here, behind the boat)
   for (let k = 0; k < 2; k++) h += band('bv-shimmer', { '--delay': `${-k * 1.7}s` }, glints[k], wy);
   // small ones climbing from the far shore
   for (let i = 0; i < 9; i++) {
@@ -1356,11 +1366,11 @@ function lantern(r) {
   // the boat, and the lanterns let go on the water, each with its reflection
   h += sprite(
     'bg-float',
-    W * (wide ? 0.52 : 0.4) - M * 0.13,
+    W * (wide ? 0.52 : 0.4) - M * 0.152,
     wy + M * (wide ? 0.05 : 0.012),
-    M * 0.26,
-    M * 0.16,
-    '-65 -55 130 80',
+    M * 0.282,
+    M * 0.1736,
+    '-76 -55 141 86.8',
     `${BOAT}${put(PAPER, 40, -40, 0.32)}`,
     {
       '--dx': `${fx(M * 0.16)}px`,
@@ -1376,7 +1386,7 @@ function lantern(r) {
         [0.92, 0.93, 0.18],
         [0.8, 0.86, 0.12],
         [0.7, 0.96, 0.13],
-        [0.555, 0.91, 0.12],
+        [0.36, 0.89, 0.12],
       ]
     : [
         [0.05, 0.8, 0.13],
@@ -1408,19 +1418,19 @@ function lantern(r) {
 }
 
 /**
- * Win: everyone lets go at once: lanterns by the dozen climb from the shore and
- * the water, and the sky warms with their light.
+ * Win: everyone lets go at once: lanterns by the dozen climb from beyond the
+ * shore and from our side, and the sky and the lake warm with their light.
  */
 function lanternWin(r, W, H) {
   const M = Math.min(W, H);
   const { wy } = layout.lantern;
-  let h = el('bd-warmth', {});
+  let far = el('bd-warmth', {});
   // far ones in handfuls, each handful one piece
   for (let i = 0; i < 9; i++) {
     const [w, t] = [M * 0.5, M * 0.36];
     let few = '';
     for (let k = 0; k < 6; k++) few += farLantern(between(r, 6, 94), between(r, 10, 62), between(r, 5, 10));
-    h += sprite(
+    far += sprite(
       'bd-lift',
       W * between(r, 0, 1) - w / 2,
       wy + M * between(r, -0.05, 0.1),
@@ -1436,9 +1446,10 @@ function lanternWin(r, W, H) {
       }
     );
   }
+  let near = '';
   for (let i = 0; i < 9; i++) {
     const S = M * between(r, 0.2, 0.34);
-    h += sprite(
+    near += sprite(
       'bd-lift',
       W * (((i * 0.618 + r() * 0.08) % 1) * 1.04 - 0.02) - S / 2,
       H + S * 0.1,
@@ -1454,7 +1465,8 @@ function lanternWin(r, W, H) {
       }
     );
   }
-  return h;
+  const lake = el('bd-lakewarmth', { top: `${fx(wy)}px`, height: `${fx((H - wy) * 0.9)}px` });
+  return [far, lake, near];
 }
 
 // ======================================================================
@@ -2004,7 +2016,7 @@ export const GRAND_WINS = {
   glacier: { speed: 2, draw: glacierWin },
   sunflower: { speed: 2.5, draw: sunflowerWin },
   storm: { speed: 1.6, draw: stormWin, into: ['.bd-behindcloud', '.bd-lightsky'] },
-  lantern: { speed: 2.5, draw: lanternWin },
+  lantern: { speed: 2.5, draw: lanternWin, into: ['.bd-nightfall', '.bd-onlake'] },
   temple: { speed: 2.5, draw: templeWin },
 };
 
