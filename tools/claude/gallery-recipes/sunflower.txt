@@ -1,0 +1,122 @@
+@@about
+A field of sunflowers running back to a farm on the horizon at sunrise, its rows moving in the wind, and great ones nodding close by. It's all SVG, moved by CSS.
+@@one sunflower
+@@call sunflower(240)
+@@win The sun flares, and every big flower throws its petals out in a ring, while more stream by on the wind.
+@@things
+/** A sunflower's face, `size` px across, nodding. Another `seed` sets its petals another way. */
+export const sunflower = (size, seed = 29) =>
+  box(size, size, SUNNY + nodding(size, size / 2, size / 2, sunHead(seeded(seed), size * 0.485)));
+
+/** A sunflower on its stalk with two leaves, in a square of `size` px, nodding. */
+export const sunflowerPlant = (size, seed = 7) =>
+  box(size, size, SUNNY + nodding(size, size * 0.5, size * 0.3, sunPlant(seeded(seed), size * 0.285)));
+
+/** The field of sunflowers, filling a box of `w` x `h` px below a strip of sky, its nearest rows moving in the wind. */
+export function field(w, h, seed = 29) {
+  const hy = Math.max(h * 0.2, h - w * 1.3); // the horizon
+  // (it runs on below the box, so that its nearest rows are at the bottom)
+  const rows = sunField(seeded(seed), w, hy + (h - hy) * 1.5, hy, Math.min(w, h * 1.15));
+  let out = strip(w, h, rows.still, hy - h * 0.1);
+  rows.moving.forEach(([y, s, drawing], i) => {
+    const [top, wide, tall] = [y - s * 1.1, w + s * 2, s * 2.4];
+    out += sprite('sunflower-row', -s, top, wide, tall, [-s, top, wide, tall].map(fx).join(' '), drawing, {
+      '--by': `${fx(s * 0.12)}px`,
+      '--delay': `${fx(-i * 0.7)}s`,
+    });
+  });
+  if (rows.from < h - 1) out += strip(w, h, rows.leaves, rows.from);
+  return box(w, h, out, 'sunflower-cut');
+}
+
+/** The barn and its silo, in a square of `size` px. */
+export const barn = (size) =>
+  box(size, size, screen(put(BARN, size * 0.4, size * 0.78, size / 53)));
+
+/** The sun coming up, in a square of `size` px, its light swelling round it. */
+export const sun = (size) =>
+  box(
+    size,
+    size,
+    SUNNY +
+      sprite('sunflower-sunlight', 0, 0, size, size, '-24 -24 48 48', SUNLIGHT) +
+      sprite('', size * 0.292, size * 0.292, size * 0.416, size * 0.416, '-10 -10 20 20', SUN)
+  );
+
+/** A cloud in a square of `size` px, drifting from side to side. */
+export const cloud = (size) =>
+  box(
+    size,
+    size,
+    sprite('sunflower-float', 0, 0, size, size, `0 0 ${fx(size)} ${fx(size)}`, put(flatFooted(100), size * 0.05, size * 0.58, size * 0.0086), {
+      '--dx': `${fx(size * 0.05)}px`,
+      '--dy': '0px',
+      '--d': '7s',
+    })
+  );
+
+/** One big leaf, `size` px long, swaying about its stalk. */
+export const leaf = (size) =>
+  box(size, size, nodding(size, size / 2, size * 0.97, sunLeaf(size * 0.94)));
+
+/** The farm on its hills, across a box of `w` x `h` px. */
+export function farm(w, h) {
+  const M = Math.min(w, h * 2.2);
+  const hy = Math.min(h, h / 2 + M * 0.17);
+  const hills = [
+    ['#c9cf8a', [0.1, 0.2, 0.08, 0.17, 0.1]],
+    ['#b3bd66', [0.05, 0.1, 0.11, 0.06, 0.03]],
+  ].map(([colour, heights]) =>
+    land(
+      heights.map((t, i) => [(w * i) / 4, hy - M * t]),
+      w,
+      h,
+      colour
+    )
+  );
+  return box(w, h, screen(hills.join('') + put(BARN, w * 0.46, hy - M * 0.05, (M * 0.24) / 40)), 'sunflower-cut');
+}
+
+/** Petals on the wind, coming down through a box of `w` x `h` px. */
+export function petals(w, h, seed = 3) {
+  const r = seeded(seed);
+  const n = Math.round(6 + (4 * Math.max(w, h)) / Math.min(w, h));
+  let out = '';
+  for (let i = 0; i < n; i++)
+    out += drifter(
+      r,
+      {
+        x: ((i * 0.618) % 1) * 92, // (spread about)
+        size: between(r, 11, 18),
+        y0: '-20cqmin',
+        y1: 'calc(100cqh + 4cqmin)',
+        fall: [7, 12],
+        sway: [2.5, 4.5],
+        swayX: between(r, 4, 9),
+        turn: [between(r, -60, 0), between(r, 60, 160)],
+        inner: 'sunflower-tumble',
+      },
+      `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fill:${['#ffc21f', '#f0a012', '#ff9a1f'][i % 3]}"/></svg>`
+    );
+  return box(w, h, out, 'sunflower-cut');
+}
+@@drawn
+/** A drawing in a square of `size` px that nods about a point below it. (x, y): where the drawing's own (0, 0) goes. */
+const nodding = (size, x, y, drawing) =>
+  sprite('sunflower-xsway', 0, 0, size, size, `${fx(-x)} ${fx(-y)} ${fx(size)} ${fx(size)}`, drawing, {
+    'transform-origin': `50% ${y > size * 0.9 ? 97 : 150}%`,
+    '--turn': y > size * 0.9 ? '4deg' : '2.2deg',
+    '--d': '4.2s',
+    '--delay': '-1s',
+  });
+@@paper linear-gradient(#bfe3f5, #e6f2ea 45%, #fff1c4)
+@@items
+{ id: 'sunflower', name: { en: 'Sunflower', es: 'Girasol' }, draw: (s) => sunflower(s) },
+{ id: 'plant', name: { en: 'Sunflower on its stalk', es: 'Girasol con su tallo' }, draw: (s) => sunflowerPlant(s) },
+{ id: 'field', name: { en: 'Field of sunflowers', es: 'Campo de girasoles' }, fills: true, wide: true, draw: (w, h) => field(w, h) },
+{ id: 'barn', name: { en: 'Barn and silo', es: 'Granero y silo' }, draw: (s) => barn(s) },
+{ id: 'sun', name: { en: 'Morning sun', es: 'Sol de la mañana' }, draw: (s) => sun(s) },
+{ id: 'petals', name: { en: 'Petals on the wind', es: 'Pétalos al viento' }, fills: true, wide: true, draw: (w, h) => petals(w, h) },
+{ id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
+{ id: 'leaf', name: { en: 'Sunflower leaf', es: 'Hoja de girasol' }, draw: (s) => leaf(s) },
+{ id: 'farm', name: { en: 'Farm on the hills', es: 'Granja en las colinas' }, fills: true, wide: true, draw: (w, h) => farm(w, h) },

@@ -1,0 +1,328 @@
+/*! Autumn, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for autumn.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.autumn {
+  position: relative;
+}
+.autumn-scene,
+.autumn-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.autumn-scene {
+  background: #5c3423;
+}
+.autumn > * {
+  position: absolute;
+}
+.autumn svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.autumn [class*='autumn-'] {
+  position: absolute;
+}
+
+.autumn [class*='autumn-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.autumn-shape {
+  will-change: transform;
+}
+
+.autumn-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.autumn-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.autumn-glow {
+  inset: 0;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.autumn-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.autumn-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.autumn-fall {
+  top: 0;
+  will-change: transform;
+  animation: autumn-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes autumn-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.autumn-fall.autumn-tumble {
+  animation:
+    autumn-fall var(--d) linear var(--delay, 0s) infinite,
+    autumn-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes autumn-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.autumn-tumble {
+  animation: autumn-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+/* light between the trees, slowly brightening and dimming */
+.autumn-shafts {
+  animation: autumn-shafts 9s ease-in-out infinite alternate;
+}
+@keyframes autumn-shafts {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* the fox's tail, swishing about where it sits */
+.autumn-swish {
+  transform-origin: 54% 90%;
+  will-change: transform;
+  animation: autumn-swish 2.6s ease-in-out infinite alternate;
+}
+@keyframes autumn-swish {
+  0%,
+  20% {
+    transform: rotate(-9deg);
+  }
+  100% {
+    transform: rotate(11deg);
+  }
+}
+
+/* a win: the sun blazing up (made small and stretched: see sunburst in js/backgrounds-scenes.js) */
+.autumn-sunburst,
+.autumn-rays {
+  will-change: transform, opacity;
+  animation: autumn-sunburst 3.6s ease-out 0.1s both;
+}
+@keyframes autumn-sunburst {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+.autumn-rays {
+  animation-name: autumn-rays;
+}
+@keyframes autumn-rays {
+  0% {
+    transform: scale(0.9) rotate(-14deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(3) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.autumn-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: autumn-win 4s ease-in-out both;
+}
+@keyframes autumn-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.autumn-win > * {
+  position: absolute;
+}
+
+/* Blossom: petals blown across, flowers bursting open */
+.autumn-gust {
+  left: -8cqw;
+  opacity: 0;
+  animation: autumn-gust var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes autumn-gust {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(118cqw, var(--dy));
+    opacity: 0;
+  }
+}
+
+/* ...and leaves whirling up off the ground: one element climbs, the one in it swings from side to side */
+.autumn-climb {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: autumn-climb var(--d) ease-in var(--t) both;
+}
+@keyframes autumn-climb {
+  0% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up));
+    opacity: 0;
+  }
+}
+
+.autumn-whirl {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: autumn-whirl var(--sd) ease-in-out infinite alternate;
+}
+@keyframes autumn-whirl {
+  from {
+    transform: translateX(var(--x)) rotate(0deg) scale(0.75);
+  }
+  to {
+    transform: translateX(calc(var(--x) * -1)) rotate(var(--r));
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a leaf, turning this way and that */
+.autumn-turn {
+  will-change: transform;
+  animation: autumn-turn var(--d) ease-in-out infinite alternate;
+}
+@keyframes autumn-turn {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+/* acorns, swinging on their twig */
+.autumn-swing {
+  transform-origin: 20% 11%;
+  will-change: transform;
+  animation: autumn-swing 3.4s ease-in-out infinite alternate;
+}
+@keyframes autumn-swing {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(4.5deg);
+  }
+}
+/* the whirl by itself goes on and on */
+.autumn-on {
+  animation-iteration-count: infinite;
+}
+/* rays of sunlight, turning slowly */
+.autumn-spokes {
+  will-change: transform, opacity;
+  animation: autumn-spokes 9s ease-in-out infinite alternate;
+}
+@keyframes autumn-spokes {
+  from {
+    transform: rotate(-9deg);
+    opacity: 0.7;
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .autumn * {
+    animation: none !important;
+  }
+  .autumn .autumn-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+}
+.reduce-motion .autumn * {
+  animation: none !important;
+}
+.reduce-motion .autumn .autumn-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}

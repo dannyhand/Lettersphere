@@ -646,7 +646,7 @@ function sunflower(r) {
   // the sun, its light swelling round it
   const [sx, sy, sr] = [W * 0.62, hy * 0.86, M * 0.075];
   h += sprite('bd-sunlight', sx - sr * 2.4, sy - sr * 2.4, sr * 4.8, sr * 4.8, '-24 -24 48 48', SUNLIGHT);
-  h += sprite('bd-still', sx - sr, sy - sr, sr * 2, sr * 2, '-10 -10 20 20', SUN);
+  h += sprite('', sx - sr, sy - sr, sr * 2, sr * 2, '-10 -10 20 20', SUN);
   // clouds going by: [x, y (of the sky), length]
   for (const [x, y, w] of [
     [0.22, 0.2, 0.4],
@@ -883,6 +883,113 @@ function strike(r, x, y, y1, M, cls, vars) {
   );
 }
 
+// The paints of Storm's drawings: four shades of cloud, rain far off, a flash of
+// light, and the wheat close by.
+const STORM_PAINT = defs(
+  lin('bd-c1', [
+    [0, '#566276'],
+    [0.55, '#3f4959'],
+    [1, '#2b323f'],
+  ]) +
+    lin('bd-c2', [
+      [0, '#6b788d'],
+      [0.5, '#4b5669'],
+      [1, '#323a49'],
+    ]) +
+    lin('bd-c3', [
+      [0, '#465062'],
+      [0.7, '#2f3745'],
+      [1, '#262c38'],
+    ]) +
+    lin('bd-c4', [
+      [0, '#3f4959'],
+      [0.6, '#39424f'],
+      [1, '#5b6674'],
+    ]) +
+    lin('bd-rain', [
+      [0, '#a9b6c9', 0.42],
+      [0.8, '#a9b6c9', 0.14],
+      [1, '#a9b6c9', 0],
+    ]) +
+    rad('bd-flash', [
+      [0, '#f5f7ff', 0.9],
+      [0.35, '#cfe2ff', 0.42],
+      [1, '#9fc4ff', 0],
+    ]) +
+    lin('bd-wheat', [
+      [0, '#c9a94f', 0],
+      [0.45, '#b3954a', 0.85],
+      [1, '#5f4f2a'],
+    ])
+);
+/** A bank of cloud along `y`, W long, its lumps about `s` (of M) across, painted with the gradient `id`. */
+function cloudBank(r, W, M, y, s, id) {
+  let lumps = '';
+  const n = Math.max(12, Math.round((W / M) * 9));
+  for (let k = -1; k <= n + 1; k++) {
+    const R = M * s * between(r, 0.7, 1.25);
+    lumps += `<ellipse cx="${fx((W * k) / n + between(r, -1, 1) * M * 0.05)}" cy="${fx(y + between(r, -1, 1) * M * 0.035)}" rx="${fx(R * 1.35)}" ry="${fx(R * 0.8)}" style="fill:url(#${id})"/>`;
+  }
+  return lumps;
+}
+/** Poles with a wire along them, from the far one to the near one: [x, y, height] each. */
+function powerLine(poles) {
+  let h = '';
+  let wires = '';
+  poles.forEach(([x, y, s], i) => {
+    h += `<path d="M${fx(x)} ${fx(y)}V${fx(y - s)}M${fx(x - s * 0.14)} ${fx(y - s * 0.9)}h${fx(s * 0.28)}M${fx(x - s * 0.1)} ${fx(y - s * 0.78)}h${fx(s * 0.2)}" style="stroke:#1d222b;stroke-width:${fx(Math.max(1, s * 0.03))};stroke-linecap:round;fill:none"/>`;
+    if (!i) return;
+    const [x0, y0, s0] = poles[i - 1];
+    for (const q of [-0.13, 0.13])
+      wires += `M${fx(x0 + s0 * q)} ${fx(y0 - s0 * 0.9)}Q${fx((x0 + x) / 2)} ${fx((y0 - s0 * 0.9 + y - s * 0.9) / 2 + s * 0.12)} ${fx(x + s * q)} ${fx(y - s * 0.9)}`;
+  });
+  return `${h}<path d="${wires}" style="fill:none;stroke:#1d222b;stroke-width:.9"/>`;
+}
+// A farmhouse with its lights on, standing on (0, 0), 48 across.
+const FARMHOUSE =
+  '<path d="M-20 0V-15H12V0Z" style="fill:#2a303b"/><path d="M-24 -14L-4 -27L16 -14Z" style="fill:#1b2029"/><path d="M-14 -11h6v6h-6ZM0 -11h6v6h-6Z" style="fill:#ffd84d"/><path d="M12 0V-9H24V0Z" style="fill:#232933"/>';
+/** The wind pump's tower, standing on (wx, foot) with its top at `top`, and the tail that turns it to the wind. */
+function pumpTower(wx, foot, top, M) {
+  const hw = M * 0.05; // (half its width at the foot)
+  const STAGES = 6;
+  let tower = `M${fx(wx - hw)} ${fx(foot)}L${fx(wx - 2)} ${fx(top)}M${fx(wx + hw)} ${fx(foot)}L${fx(wx + 2)} ${fx(top)}`;
+  /** A point on one leg (side: -1 left, 1 right), t of the way up. */
+  const leg = (t, side) => `${fx(wx + side * hw * (1 - t))} ${fx(foot + (top - foot) * t)}`;
+  for (let k = 0; k < STAGES; k++) {
+    const [a, b] = [k / STAGES, (k + 1) / STAGES];
+    tower += `M${leg(a, -1)}L${leg(b, 1)}M${leg(a, 1)}L${leg(b, -1)}M${leg(b, -1)}L${leg(b, 1)}`;
+  }
+  // (its tail streams out to the left: the wind comes from the right)
+  return `<path d="${tower}" style="fill:none;stroke:#171b22;stroke-width:${fx(M * 0.006)}"/><path d="M${fx(wx)} ${fx(top)}l${fx(-M * 0.12)} ${fx(-M * 0.012)}l${fx(-M * 0.055)} ${fx(-M * 0.03)}v${fx(M * 0.075)}l${fx(M * 0.055)} ${fx(-M * 0.026)}" style="fill:#c4473a;stroke:#171b22;stroke-width:1.4"/>`;
+}
+// The wind pump's fan about (0, 0), 104 across.
+const PUMP_FAN = (() => {
+  let fan = '<circle r="46" style="fill:none;stroke:#171b22;stroke-width:3"/>';
+  for (let i = 0; i < 12; i++)
+    fan += `<path d="M-2.4 -12L-8 -45Q0 -50 8 -45L2.4 -12Z" transform="rotate(${i * 30})" style="fill:${i % 2 ? '#aeb9c8' : '#8895a8'};stroke:#171b22;stroke-width:1"/>`;
+  return `${fan}<circle r="9" style="fill:#171b22"/>`;
+})();
+/** A row of wheat W long, standing on `y` and leaning with the wind, in one colour. */
+function wheatRow(r, W, y, M, c) {
+  let stalks = '';
+  let ears = '';
+  let beards = '';
+  for (let x = -M * 0.05; x < W + M * 0.12; x += M * between(r, 0.011, 0.018)) {
+    const s = M * between(r, 0.12, 0.17);
+    const lean = -s * between(r, 0.24, 0.42);
+    stalks += `M${fx(x)} ${fx(y)}q${fx(-s * 0.02)} ${fx(-s * 0.6)} ${fx(lean)} ${fx(-s)}`;
+    ears += `M${fx(x + lean)} ${fx(y - s)}q${fx(-s * 0.08)} ${fx(-s * 0.13)} ${fx(-s * 0.2)} ${fx(-s * 0.17)}`;
+    beards += `M${fx(x + lean - s * 0.06)} ${fx(y - s * 1.08)}l${fx(-s * 0.24)} ${fx(-s * 0.1)}m${fx(s * 0.2)} ${fx(-s * 0.02)}l${fx(-s * 0.18)} ${fx(-s * 0.13)}`;
+  }
+  const w = M * 0.0125;
+  const light = mix(c, '#ffe9a8', 0.3);
+  // (an ear: dots in a line, close enough to touch, for its grains)
+  return (
+    `<path d="${stalks}" style="fill:none;stroke:${c};stroke-width:1.5"/><path d="${beards}" style="fill:none;stroke:${light};stroke-opacity:.7;stroke-width:${fx(Math.max(0.7, M * 0.0016))}"/>` +
+    `<path d="${ears}" style="fill:none;stroke:${light};stroke-width:${fx(w)};stroke-linecap:round;stroke-dasharray:0 ${fx(w * 0.62)}"/><path d="${ears}" style="fill:none;stroke:${mix(c, '#5f4a1c', 0.35)};stroke-opacity:.55;stroke-width:${fx(w * 0.22)};stroke-linecap:round"/>`
+  );
+}
+
 /**
  * Storm: a thunderstorm crossing the plains: banks of cloud rolling over,
  * lightning, rain, a wind pump spinning, wheat bending and a farmhouse with its
@@ -894,42 +1001,7 @@ function storm(r) {
   const base = H * (wide ? 0.42 : 0.5); // the underside of the cloud
   const at = (y) => fx((y / H) * 100); // a height as a % of the window
   let h =
-    defs(
-      lin('bd-c1', [
-        [0, '#566276'],
-        [0.55, '#3f4959'],
-        [1, '#2b323f'],
-      ]) +
-        lin('bd-c2', [
-          [0, '#6b788d'],
-          [0.5, '#4b5669'],
-          [1, '#323a49'],
-        ]) +
-        lin('bd-c3', [
-          [0, '#465062'],
-          [0.7, '#2f3745'],
-          [1, '#262c38'],
-        ]) +
-        lin('bd-c4', [
-          [0, '#3f4959'],
-          [0.6, '#39424f'],
-          [1, '#5b6674'],
-        ]) +
-        lin('bd-rain', [
-          [0, '#a9b6c9', 0.42],
-          [0.8, '#a9b6c9', 0.14],
-          [1, '#a9b6c9', 0],
-        ]) +
-        rad('bd-flash', [
-          [0, '#f5f7ff', 0.9],
-          [0.35, '#cfe2ff', 0.42],
-          [1, '#9fc4ff', 0],
-        ]) +
-        lin('bd-wheat', [
-          [0, '#c9a94f'],
-          [1, '#5f4f2a'],
-        ])
-    ) +
+    STORM_PAINT +
     el('bg-glow', {
       background: `linear-gradient(#262c38, #333b49 ${at(base * 0.8)}%, #4d5a68 ${at(base * 1.04)}%, #8d9a96 ${at(hy * 0.88)}%, #d8cb9a ${at(hy * 0.97)}%, #e9d69a ${at(hy)}%)`,
     });
@@ -958,15 +1030,10 @@ function storm(r) {
     '--d': '11s',
     '--delay': '-6.1s',
   });
+  h += '<div class="bg-full bd-behindcloud"></div>'; // (the win's bolts go here, coming out from behind the cloud)
   // the thunderhead: bank on bank of cloud, each drifting. A bank along `y`,
   // its lumps about `s` (of M) across, painted with the gradient `id`:
   const bank = (y, s, id, i) => {
-    let lumps = '';
-    const n = Math.max(12, Math.round((W / M) * 9));
-    for (let k = -1; k <= n + 1; k++) {
-      const R = M * s * between(r, 0.7, 1.25);
-      lumps += `<ellipse cx="${fx((W * k) / n + between(r, -1, 1) * M * 0.05)}" cy="${fx(y + between(r, -1, 1) * M * 0.035)}" rx="${fx(R * 1.35)}" ry="${fx(R * 0.8)}" style="fill:url(#${id})"/>`;
-    }
     const [x0, y0, tall] = [-M * 0.12, Math.max(-M * 0.02, y - M * s * 1.05), M * s * 2.1];
     return sprite(
       'bg-float',
@@ -975,7 +1042,7 @@ function storm(r) {
       W + M * 0.24,
       tall,
       `${fx(x0)} ${fx(y0)} ${fx(W + M * 0.24)} ${fx(tall)}`,
-      lumps,
+      cloudBank(r, W, M, y, s, id),
       {
         '--dx': `${fx(M * 0.1 * (i % 2 ? 1 : -1))}px`,
         '--dy': '0px',
@@ -1007,6 +1074,7 @@ function storm(r) {
     shelf += `<ellipse cx="${fx(x)}" cy="${fx(base + M * (0.062 - (x / W - 0.46) ** 2 * 0.36))}" rx="${fx(M * between(r, 0.05, 0.085))}" ry="${fx(M * between(r, 0.022, 0.045))}" style="fill:url(#bd-c4)"/>`;
   }
   h += strip(shelf, base - M * 0.16, base + M * 0.14);
+  h += '<div class="bg-full bd-lightsky"></div>'; // (and the light they throw on it here)
   // the plain: a line of poles, a farmhouse, the wind pump's tower
   let plain =
     land(
@@ -1046,64 +1114,17 @@ function storm(r) {
           [0.05, 0.065, 0.25],
         ]
   ).map(([x, y, s]) => [W * x, hy + M * y, M * s]);
-  let wires = '';
-  poles.forEach(([x, y, s], i) => {
-    plain += `<path d="M${fx(x)} ${fx(y)}V${fx(y - s)}M${fx(x - s * 0.14)} ${fx(y - s * 0.9)}h${fx(s * 0.28)}M${fx(x - s * 0.1)} ${fx(y - s * 0.78)}h${fx(s * 0.2)}" style="stroke:#1d222b;stroke-width:${fx(Math.max(1, s * 0.03))};stroke-linecap:round;fill:none"/>`;
-    if (!i) return;
-    const [x0, y0, s0] = poles[i - 1];
-    for (const q of [-0.13, 0.13])
-      wires += `M${fx(x0 + s0 * q)} ${fx(y0 - s0 * 0.9)}Q${fx((x0 + x) / 2)} ${fx((y0 - s0 * 0.9 + y - s * 0.9) / 2 + s * 0.12)} ${fx(x + s * q)} ${fx(y - s * 0.9)}`;
-  });
-  plain += `<path d="${wires}" style="fill:none;stroke:#1d222b;stroke-width:.9"/>`;
-  plain += put(
-    '<path d="M-20 0V-15H12V0Z" style="fill:#2a303b"/><path d="M-24 -14L-4 -27L16 -14Z" style="fill:#1b2029"/><path d="M-14 -11h6v6h-6ZM0 -11h6v6h-6Z" style="fill:#ffd84d"/><path d="M12 0V-9H24V0Z" style="fill:#232933"/>',
-    W * (wide ? 0.55 : 0.6),
-    hy + M * 0.015,
-    (M * 0.13) / 40
-  );
-  const [wx, foot, top, hw] = [
-    W * (wide ? 0.955 : 0.885),
-    H * (wide ? 0.93 : 0.9),
-    H * (wide ? 0.56 : 0.655),
-    M * 0.05,
-  ];
-  const STAGES = 6;
-  let tower = `M${fx(wx - hw)} ${fx(foot)}L${fx(wx - 2)} ${fx(top)}M${fx(wx + hw)} ${fx(foot)}L${fx(wx + 2)} ${fx(top)}`;
-  // a point on one leg (side: -1 left, 1 right), t of the way up
-  const leg = (t, side) => `${fx(wx + side * hw * (1 - t))} ${fx(foot + (top - foot) * t)}`;
-  for (let k = 0; k < STAGES; k++) {
-    const [a, b] = [k / STAGES, (k + 1) / STAGES];
-    tower += `M${leg(a, -1)}L${leg(b, 1)}M${leg(a, 1)}L${leg(b, -1)}M${leg(b, -1)}L${leg(b, 1)}`;
-  }
-  const vane = wide ? -1 : 1; // the tail's side: where there's room for it
-  plain += `<path d="${tower}" style="fill:none;stroke:#171b22;stroke-width:${fx(M * 0.006)}"/><path d="M${fx(wx)} ${fx(top)}l${fx(vane * M * 0.12)} ${fx(-M * 0.012)}l${fx(vane * M * 0.055)} ${fx(-M * 0.03)}v${fx(M * 0.075)}l${fx(-vane * M * 0.055)} ${fx(-M * 0.026)}" style="fill:#c4473a;stroke:#171b22;stroke-width:1.4"/>`;
+  plain += powerLine(poles);
+  plain += put(FARMHOUSE, W * (wide ? 0.55 : 0.6), hy + M * 0.015, (M * 0.13) / 40);
+  const [wx, foot, top] = [W * (wide ? 0.94 : 0.885), H * (wide ? 0.93 : 0.9), H * (wide ? 0.56 : 0.655)];
+  plain += pumpTower(wx, foot, top, M);
   plain += `<rect x="0" y="${fx(H * 0.935)}" width="${fx(W)}" height="${fx(H * 0.07)}" style="fill:url(#bd-wheat);fill-opacity:.8"/>`;
   h += strip(plain, Math.min(hy - M * 0.3, top - M * 0.08));
-  let fan = '<circle r="46" style="fill:none;stroke:#171b22;stroke-width:3"/>';
-  for (let i = 0; i < 12; i++)
-    fan += `<path d="M-2.4 -12L-8 -45Q0 -50 8 -45L2.4 -12Z" transform="rotate(${i * 30})" style="fill:${i % 2 ? '#aeb9c8' : '#8895a8'};stroke:#171b22;stroke-width:1"/>`;
   const fs = M * 0.17;
-  h += sprite(
-    'bg-spin',
-    wx - fs / 2,
-    top - fs / 2,
-    fs,
-    fs,
-    '-52 -52 104 104',
-    `${fan}<circle r="9" style="fill:#171b22"/>`,
-    { '--d': '2.6s' }
-  );
+  h += sprite('bg-spin', wx - fs / 2, top - fs / 2, fs, fs, '-52 -52 104 104', PUMP_FAN, { '--d': '2.6s' });
   // wheat, three rows of it, leaning with the wind
   for (let j = 0; j < 3; j++) {
     const y = H * (wide ? 0.95 : 0.93) + (j * H * 0.07) / 2 + M * 0.05;
-    let stalks = '';
-    let ears = '';
-    for (let x = -M * 0.05; x < W + M * 0.12; x += M * between(r, 0.011, 0.018)) {
-      const s = M * between(r, 0.12, 0.17);
-      const lean = -s * between(r, 0.24, 0.42);
-      stalks += `M${fx(x)} ${fx(y)}q${fx(-s * 0.02)} ${fx(-s * 0.6)} ${fx(lean)} ${fx(-s)}`;
-      ears += `M${fx(x + lean)} ${fx(y - s)}l${fx(-s * 0.13)} ${fx(-s * 0.13)}`;
-    }
     const c = ['#7d7040', '#a08a45', '#c4a54e'][j];
     const [y0, tall] = [y - M * 0.205, M * 0.21];
     h += sprite(
@@ -1113,7 +1134,7 @@ function storm(r) {
       W + M * 0.12,
       tall,
       `${fx(-M * 0.06)} ${fx(y0)} ${fx(W + M * 0.12)} ${fx(tall)}`,
-      `<path d="${stalks}" style="fill:none;stroke:${c};stroke-width:1.5"/><path d="${ears}" style="stroke:${mix(c, '#ffe9a8', 0.3)};stroke-width:${fx(M * 0.011)};stroke-linecap:round"/>`,
+      wheatRow(r, W, y, M, c),
       {
         '--d': `${fx(1.7 + j * 0.25)}s`,
         '--delay': `${fx(-j * 0.6)}s`,
@@ -1130,29 +1151,25 @@ function storm(r) {
 function stormWin(r, W, H) {
   const M = Math.min(W, H);
   const { base, hy } = layout.storm;
-  let h = '';
+  let bolts = '';
+  let light = '';
   // (two a second, and the theme's own bolt makes three at the very most: more
   // flashes than that in a second can harm people with epilepsy)
-  [0.2, 0.62, 0.38, 0.84, 0.12, 0.54].forEach((x, i) => {
+  [0.2, 0.62, 0.38, 0.84, 0.12, 0.54].forEach((k, i) => {
     const t = { '--t': `${fx(0.1 + i * 0.5)}s` };
-    if (i % 2 === 0)
-      h += el('bd-skylight', {
-        left: `${fx(W * x - W * 0.75)}px`,
-        width: `${fx(W * 1.5)}px`,
-        height: `${fx(hy)}px`,
-        ...t,
-      });
-    h += strike(
-      r,
-      W * (x + between(r, -0.04, 0.04)),
-      base + M * between(r, -0.02, 0.06),
-      hy + M * between(r, 0, 0.03),
-      M,
-      'bd-strike',
-      t
-    );
+    const x = W * (k + between(r, -0.04, 0.04));
+    bolts += strike(r, x, base - M * 0.04, hy + M * between(r, 0, 0.03), M, 'bd-strike', t);
+    // (the whole sky lights up for one, and the cloud above it for the next)
+    const [w, y, tall] = i % 2 ? [M * 1.1, base - M * 0.42, M * 0.6] : [W * 1.5, 0, hy];
+    light += el('bd-skylight', {
+      left: `${fx(x - w / 2)}px`,
+      top: `${fx(y)}px`,
+      width: `${fx(w)}px`,
+      height: `${fx(tall)}px`,
+      ...t,
+    });
   });
-  return h;
+  return [bolts, light];
 }
 
 // ======================================================================
@@ -1186,9 +1203,42 @@ function pagoda(n, w) {
   }
   return `${s}<path d="M0 ${fx(y)}V${fx(y - 16)}M-3 ${fx(y - 6)}H3M-2 ${fx(y - 10)}H2" style="stroke:#2c1a35;stroke-width:2"/>`;
 }
-// A boat with an awning, 130 long on (0, 0): someone in a straw hat, a lantern on a pole.
+// A boat with an awning, 130 long on (0, 0): someone in a straw hat with an oar, a lantern on a pole.
 const BOAT =
-  '<path d="M-60 -6Q-40 10 0 10T60 -8Q50 16 30 18H-32Q-52 16 -60 -6Z" style="fill:#241531"/><path d="M-60 -6Q-40 10 0 10T60 -8" style="fill:none;stroke:#ff9f43;stroke-opacity:.6;stroke-width:1.6"/><path d="M-26 8V-20M26 8V-20" style="stroke:#241531;stroke-width:3"/><path d="M-36 -18Q0 -44 36 -18Q0 -26 -36 -18Z" style="fill:#3a2146"/><path d="M40 -8V-30" style="stroke:#241531;stroke-width:2"/><path d="M-6 9V-6Q-6 -16 0 -16T6 -6V9Z" style="fill:#4d2f5a"/><circle cx="0" cy="-20" r="5" style="fill:#e8b48c"/><path d="M-9 -21Q0 -31 9 -21Z" style="fill:#c9925a"/>';
+  '<ellipse cx="0" cy="18" rx="46" ry="3.4" style="fill:#160d22;fill-opacity:.4"/><path d="M-60 -6Q-40 10 0 10T60 -8Q50 16 30 18H-32Q-52 16 -60 -6Z" style="fill:#241531"/><path d="M-50 6Q-30 14 0 14T50 4" style="fill:none;stroke:#4d2f5a;stroke-width:1.4"/><path d="M-60 -6Q-40 10 0 10T60 -8" style="fill:none;stroke:#ff9f43;stroke-opacity:.6;stroke-width:1.6"/>' +
+  '<path d="M-26 8V-20M26 8V-20" style="stroke:#241531;stroke-width:3"/><path d="M40 4V-30" style="stroke:#241531;stroke-width:2"/>' +
+  '<path d="M-8.4 9.6Q-8.4 -7 -4 -14.4H4Q8.4 -7 8.4 9.6Z" style="fill:#5d3a6b"/><path d="M-3 -15L0 -8L3 -15" style="fill:none;stroke:#c9a0c4;stroke-width:1.2"/><path d="M-5.6 -11Q-11 -6 -16.6 -3.6L-15 -.2Q-8 -2.6 -5 -6Z" style="fill:#4d2f5a"/><circle cx="0" cy="-18.6" r="4.6" style="fill:#e8b48c"/>' +
+  '<path d="M-10 -20.4Q-3 -24 0 -29.4Q3 -24 10 -20.4Q0 -18 -10 -20.4Z" style="fill:#d6a064"/><path d="M-10 -20.4Q0 -18 10 -20.4" style="fill:none;stroke:#9c6a3c;stroke-width:.9"/>' +
+  '<path d="M-7 -6L-58 14.6" style="stroke:#3a2146;stroke-width:1.9;stroke-linecap:round"/><path d="M-55 11.4Q-66 14 -72 21.4Q-62 22 -53.6 16Z" style="fill:#3a2146"/>' +
+  '<path d="M-36 -18Q0 -44 36 -18Q0 -26 -36 -18Z" style="fill:#3a2146"/>';
+
+// The paints of Lantern's drawings: lit paper, the light round it, and the lake.
+const LANTERN_PAINT = defs(
+  lin('bd-paper', [
+    [0, '#e8762c'],
+    [0.45, '#ff9f43'],
+    [0.8, '#ffd27a'],
+    [1, '#fff0bd'],
+  ]) +
+    rad('bd-halo', [
+      [0, '#ffb45c', 0.55],
+      [0.5, '#ff8f3c', 0.2],
+      [1, '#ff8f3c', 0],
+    ]) +
+    lin('bd-lake', [
+      [0, '#d58a6a'],
+      [0.12, '#8d5f7c'],
+      [0.5, '#4a3a66'],
+      [1, '#2a2142'],
+    ])
+);
+/** The tops of a line of hills along `base`, up to `amp` high and about `step` apart. */
+function rollingHills(r, W, base, amp, step) {
+  const pts = [];
+  for (let x = 0; x < W; x += step * between(r, 0.6, 1.3)) pts.push([x, base - amp * between(r, 0.15, 1)]);
+  pts.push([W, base - amp * 0.4]);
+  return pts;
+}
 
 /**
  * Lantern: a festival by a lake at nightfall: lanterns rising into the sky and
@@ -1200,25 +1250,7 @@ function lantern(r) {
   const wy = H * (wide ? 0.72 : 0.7); // the lake's far shore
   const at = (y) => fx((wy / H) * 100 * y); // a height in the sky as a % of the window: 1 is the shore
   let h =
-    defs(
-      lin('bd-paper', [
-        [0, '#e8762c'],
-        [0.45, '#ff9f43'],
-        [0.8, '#ffd27a'],
-        [1, '#fff0bd'],
-      ]) +
-        rad('bd-halo', [
-          [0, '#ffb45c', 0.55],
-          [0.5, '#ff8f3c', 0.2],
-          [1, '#ff8f3c', 0],
-        ]) +
-        lin('bd-lake', [
-          [0, '#d58a6a'],
-          [0.12, '#8d5f7c'],
-          [0.5, '#4a3a66'],
-          [1, '#2a2142'],
-        ])
-    ) +
+    LANTERN_PAINT +
     el('bg-glow', {
       background: `linear-gradient(#231b3d, #3e3058 ${at(0.34)}%, #6d4a78 ${at(0.66)}%, #b96a72 ${at(0.87)}%, #f0a067 ${at(1)}%)`,
     });
@@ -1227,16 +1259,11 @@ function lantern(r) {
     const y = r() * wy * 0.75;
     sky += `<circle cx="${fx(r() * W)}" cy="${fx(y)}" r="${fx(between(r, 0.5, 1.4))}" style="fill:#fff3e0;fill-opacity:${fx(between(r, 0.2, 0.75) * (1 - y / wy))}"/>`;
   }
-  // mountains: a line of hills along `base`, up to `amp` high, about `step` apart
-  const hills = (base, amp, step) => {
-    const pts = [];
-    for (let x = 0; x < W; x += step * between(r, 0.6, 1.3)) pts.push([x, base - amp * between(r, 0.15, 1)]);
-    pts.push([W, base - amp * 0.4]);
-    return pts;
-  };
   sky +=
-    land(hills(wy - M * 0.05, M * 0.2, M * 0.2), W, H, '#8a5672') +
-    land(hills(wy - M * 0.02, M * 0.12, M * 0.16), W, H, '#5f3f63');
+    land(rollingHills(r, W, wy - M * 0.05, M * 0.2, M * 0.2), W, H, '#8a5672') +
+    land(rollingHills(r, W, wy - M * 0.02, M * 0.12, M * 0.16), W, H, '#5f3f63');
+  h += screen(sky) + '<div class="bg-full bd-nightfall"></div>'; // (the win warms the sky here, behind the shore)
+  sky = '';
   // pagodas and houses on the shore: [x, roofs, width, size]
   for (const [x, n, w, s] of wide
     ? [
@@ -1271,7 +1298,7 @@ function lantern(r) {
         [0.9, 0.22, 0.17],
         [0.96, 0.56, 0.12],
         [0.3, 0.14, 0.1],
-        [0.56, 0.4, 0.1],
+        [0.45, 0.34, 0.1],
       ]
     : [
         [0.13, 0.13, 0.2],
@@ -1299,7 +1326,7 @@ function lantern(r) {
         `<path d="M${fx(x - w / 2 + between(r, -4, 4))} ${fx(y)}h${fx(w)}" style="stroke:${pick(r, ['#ffb45c', '#ffd27a', '#ff9f43'])};stroke-opacity:${fx(between(r, 0.3, 0.75))};stroke-width:${fx(M * between(r, 0.003, 0.007))};stroke-linecap:round"/>`;
     }
   }
-  h += screen(sky + glints[2]);
+  h += screen(sky + glints[2]) + '<div class="bg-full bd-onlake"></div>'; // (and the lake here, behind the boat)
   for (let k = 0; k < 2; k++) h += band('bv-shimmer', { '--delay': `${-k * 1.7}s` }, glints[k], wy);
   // small ones climbing from the far shore
   for (let i = 0; i < 9; i++) {
@@ -1339,11 +1366,11 @@ function lantern(r) {
   // the boat, and the lanterns let go on the water, each with its reflection
   h += sprite(
     'bg-float',
-    W * (wide ? 0.52 : 0.4) - M * 0.13,
+    W * (wide ? 0.52 : 0.4) - M * 0.152,
     wy + M * (wide ? 0.05 : 0.012),
-    M * 0.26,
-    M * 0.16,
-    '-65 -55 130 80',
+    M * 0.282,
+    M * 0.1736,
+    '-76 -55 141 86.8',
     `${BOAT}${put(PAPER, 40, -40, 0.32)}`,
     {
       '--dx': `${fx(M * 0.16)}px`,
@@ -1359,7 +1386,7 @@ function lantern(r) {
         [0.92, 0.93, 0.18],
         [0.8, 0.86, 0.12],
         [0.7, 0.96, 0.13],
-        [0.555, 0.91, 0.12],
+        [0.36, 0.89, 0.12],
       ]
     : [
         [0.05, 0.8, 0.13],
@@ -1391,19 +1418,19 @@ function lantern(r) {
 }
 
 /**
- * Win: everyone lets go at once: lanterns by the dozen climb from the shore and
- * the water, and the sky warms with their light.
+ * Win: everyone lets go at once: lanterns by the dozen climb from beyond the
+ * shore and from our side, and the sky and the lake warm with their light.
  */
 function lanternWin(r, W, H) {
   const M = Math.min(W, H);
   const { wy } = layout.lantern;
-  let h = el('bd-warmth', {});
+  let far = el('bd-warmth', {});
   // far ones in handfuls, each handful one piece
   for (let i = 0; i < 9; i++) {
     const [w, t] = [M * 0.5, M * 0.36];
     let few = '';
     for (let k = 0; k < 6; k++) few += farLantern(between(r, 6, 94), between(r, 10, 62), between(r, 5, 10));
-    h += sprite(
+    far += sprite(
       'bd-lift',
       W * between(r, 0, 1) - w / 2,
       wy + M * between(r, -0.05, 0.1),
@@ -1419,9 +1446,10 @@ function lanternWin(r, W, H) {
       }
     );
   }
+  let near = '';
   for (let i = 0; i < 9; i++) {
     const S = M * between(r, 0.2, 0.34);
-    h += sprite(
+    near += sprite(
       'bd-lift',
       W * (((i * 0.618 + r() * 0.08) % 1) * 1.04 - 0.02) - S / 2,
       H + S * 0.1,
@@ -1437,7 +1465,8 @@ function lanternWin(r, W, H) {
       }
     );
   }
-  return h;
+  const lake = el('bd-lakewarmth', { top: `${fx(wy)}px`, height: `${fx((H - wy) * 0.9)}px` });
+  return [far, lake, near];
 }
 
 // ======================================================================
@@ -1509,6 +1538,27 @@ const wedge = (a0, a1, d0, d1) => {
 const quatrefoil = (x, y, q, turn = 0) =>
   [0, 90, 180, 270].map((a) => ring(...go(x, y, a + turn, q * 0.62), q * 0.62)).join('');
 
+/** A medallion of glass about (x, y), q from its middle to its edge, turned `a` degrees: a ring of small pieces, a ground, and a flower. */
+function medallion(piece, x, y, a, q, rim, field, flower) {
+  /** A place on it: t degrees round, k (of q) from its middle. */
+  const at = (t, k) => go(x, y, a + t, q * k);
+  const n = 8;
+  for (let i = 0; i < n; i++)
+    piece(
+      shape([
+        at((i * 360) / n, 0.7),
+        at((i * 360) / n, 1),
+        at(((i + 0.5) * 360) / n, 1.04),
+        at(((i + 1) * 360) / n, 1),
+        at(((i + 1) * 360) / n, 0.7),
+      ]),
+      rim[i % rim.length],
+      1
+    );
+  piece(round(x, y, q * 0.72), field, 2);
+  for (let i = 0; i < 4; i++) piece(round(...at(i * 90 + 45, 0.36), q * 0.25), flower, 3);
+  piece(round(x, y, q * 0.2), G.white, 4);
+}
 /**
  * A rose window, 100 from its middle to its rim, as two pictures: its glass,
  * and the stone tracery that goes over it. Twelve lights round an eye, twelve
@@ -1545,31 +1595,18 @@ function roseWindow(r) {
         d = next;
       }
   };
-  /** A medallion at (x, y), q from its middle to its edge: a ring of small pieces, a ground, and a flower. */
-  const medallion = (a, d, q, rim, field, flower) => {
-    const [x, y] = go(0, 0, a, d);
-    const at = (t, k) => go(x, y, a + t, q * k); // t degrees round it, k (of q) from its middle
-    const n = 8;
-    for (let i = 0; i < n; i++)
-      piece(
-        shape([
-          at((i * 360) / n, 0.7),
-          at((i * 360) / n, 1),
-          at(((i + 0.5) * 360) / n, 1.04),
-          at(((i + 1) * 360) / n, 1),
-          at(((i + 1) * 360) / n, 0.7),
-        ]),
-        rim[i % rim.length],
-        1
-      );
-    piece(round(x, y, q * 0.72), field, 2);
-    for (let i = 0; i < 4; i++) piece(round(...at(i * 90 + 45, 0.36), q * 0.25), flower, 3);
-    piece(round(x, y, q * 0.2), G.white, 4);
-  };
   for (let i = 0; i < 12; i++) {
     const a = i * 30;
     ground(a, 15, 7.4, 13.5, 47, [G.ruby, G.straw, G.ruby, G.green]);
-    medallion(a, 37.4, 6.2, [G.gold, G.ruby], i % 2 ? G.violet : G.ruby, i % 2 ? G.straw : G.sky);
+    medallion(
+      piece,
+      ...go(0, 0, a, 37.4),
+      a,
+      6.2,
+      [G.gold, G.ruby],
+      i % 2 ? G.violet : G.ruby,
+      i % 2 ? G.straw : G.sky
+    );
     const [x, y] = go(0, 0, a, 25.5);
     piece(
       shape([go(x, y, a, 4.2), go(x, y, a + 90, 2.4), go(x, y, a + 180, 4.2), go(x, y, a - 90, 2.4)]),
@@ -1579,8 +1616,9 @@ function roseWindow(r) {
     const b = a + 15;
     ground(b, 15, 9.6, 47, 82, [G.ruby, G.white, G.green, G.gold]);
     medallion(
+      piece,
+      ...go(0, 0, b, 67.5),
       b,
-      67.5,
       9,
       [G.gold, G.cobalt, G.ruby, G.cobalt],
       i % 2 ? G.green : G.ruby,
@@ -1704,6 +1742,78 @@ function lancet(r, alt) {
 }
 const BEAMS = [G.ruby, G.gold, '#3f8df2', G.violet, '#e05fb2', '#4fc7e8']; // the colours of the light coming through
 
+// The paints of Temple's drawings: a pillar, the shine on the rose window and its
+// light on the wall, the floor, and the coloured light: a shaft and a spot of each.
+const TEMPLE_PAINT = defs(
+  lin(
+    'bd-pillar',
+    [
+      [0, '#17132f'],
+      [0.28, '#4a4279'],
+      [0.5, '#6a61a3'],
+      [0.72, '#3a3364'],
+      [1, '#141029'],
+    ],
+    [0, 0, 1, 0]
+  ) +
+    rad('bd-shine', [
+      [0, '#ffffff', 0.3],
+      [0.55, '#ffffff', 0.06],
+      [1, '#0a0820', 0.32],
+    ]) +
+    rad('bd-roseglow', [
+      [0, '#9fb8ff', 0.5],
+      [0.5, '#c77df0', 0.22],
+      [1, '#c77df0', 0],
+    ]) +
+    lin('bd-floor', [
+      [0, '#332b5e'],
+      [1, '#181433'],
+    ]) +
+    BEAMS.map(
+      (c, i) =>
+        lin(`bd-ray${i}`, [
+          [0, c, 0],
+          [0.07, c, 0.48],
+          [0.6, c, 0.2],
+          [1, c, 0.05],
+        ]) +
+        rad(`bd-spot${i}`, [
+          [0, c, 0.8],
+          [0.6, c, 0.36],
+          [1, c, 0],
+        ])
+    ).join('')
+);
+/** A bundle of three pillars about `px`, from `top` down to its base at `by`, which goes on to `foot`. pw: the middle one's width. */
+function pillar(px, top, by, foot, pw) {
+  let h = '';
+  for (const [d, k] of [
+    [-0.62, 0.55],
+    [0.62, 0.55],
+    [0, 1],
+  ])
+    h += `<rect x="${fx(px + d * pw - (pw * k) / 2)}" y="${fx(top)}" width="${fx(pw * k)}" height="${fx(foot - top)}" style="fill:url(#bd-pillar)"/>`;
+  return `${h}<path d="M${fx(px - pw * 1.05)} ${fx(by)}H${fx(px + pw * 1.05)}L${fx(px + pw * 1.25)} ${fx(by + pw * 0.4)}V${fx(foot)}H${fx(px - pw * 1.25)}V${fx(by + pw * 0.4)}Z" style="fill:#3a3364"/><path d="M${fx(px - pw * 1.05)} ${fx(by)}H${fx(px + pw * 1.05)}" style="stroke:#8077bd;stroke-opacity:.7;stroke-width:1.6"/>`;
+}
+/** A candle standing on (x, y), its top at `tip`, w wide. */
+const waxCandle = (x, y, tip, w) =>
+  `<path d="M${fx(x - w / 2)} ${fx(y)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#efe4cf"/><path d="M${fx(x + w * 0.1)} ${fx(y)}V${fx(tip - w * 0.1)}L${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#b9a7b8;fill-opacity:.7"/>`;
+/** The flame of a candle w wide with its top at (x, y), and its light, flickering: once in so many seconds, that far into it. */
+const candleFlame = (x, y, w, secs, into) =>
+  el(
+    'bd-candle',
+    {
+      left: `${fx(x - w * 3.3)}px`,
+      top: `${fx(y - w * 4.2)}px`,
+      width: `${fx(w * 6.6)}px`,
+      height: `${fx(w * 6.6)}px`,
+      '--d': `${fx(secs)}s`,
+      '--delay': `${fx(-into)}s`,
+    },
+    `<svg viewBox="-33 -33 66 66"><path d="M0 -11C6 -2 4.5 7 0 7.5C-4.5 7 -6 -2 0 -11Z" style="fill:#ffd27a"/><path d="M0 -4q3 6 0 11q-3 -5 0 -11Z" style="fill:#fffbe6"/></svg>`
+  );
+
 /**
  * Temple: inside a great stone hall at twilight: a rose window high up and a
  * row of tall ones under it, their colours falling in shafts and lying on the
@@ -1713,48 +1823,7 @@ function temple(r) {
   const { W, H, M, wide } = view();
   const fy = H * (wide ? 0.8 : 0.76); // where the floor meets the far wall
   const vx = W / 2;
-  let h =
-    defs(
-      lin(
-        'bd-pillar',
-        [
-          [0, '#17132f'],
-          [0.28, '#4a4279'],
-          [0.5, '#6a61a3'],
-          [0.72, '#3a3364'],
-          [1, '#141029'],
-        ],
-        [0, 0, 1, 0]
-      ) +
-        rad('bd-shine', [
-          [0, '#ffffff', 0.3],
-          [0.55, '#ffffff', 0.06],
-          [1, '#0a0820', 0.32],
-        ]) +
-        rad('bd-roseglow', [
-          [0, '#9fb8ff', 0.5],
-          [0.5, '#c77df0', 0.22],
-          [1, '#c77df0', 0],
-        ]) +
-        lin('bd-floor', [
-          [0, '#332b5e'],
-          [1, '#181433'],
-        ]) +
-        BEAMS.map(
-          (c, i) =>
-            lin(`bd-ray${i}`, [
-              [0, c, 0],
-              [0.07, c, 0.48],
-              [0.6, c, 0.2],
-              [1, c, 0.05],
-            ]) +
-            rad(`bd-spot${i}`, [
-              [0, c, 0.8],
-              [0.6, c, 0.36],
-              [1, c, 0],
-            ])
-        ).join('')
-    ) + el('bg-glow', { background: 'linear-gradient(#141030, #241e4a 60%, #2f2859)' });
+  let h = TEMPLE_PAINT + el('bg-glow', { background: 'linear-gradient(#141030, #241e4a 60%, #2f2859)' });
   // the far wall's stones
   let joints = '';
   const bh = M * 0.075;
@@ -1792,12 +1861,12 @@ function temple(r) {
         : `<use href="#bd-tall${i % 2}"/>`;
     wall += put(drawing, X, Y, S, S);
   });
-  h += strip(wall, 0, fy);
+  h += strip(wall, 0, fy) + '<div class="bg-full bd-onwall"></div>'; // (the win lights the wall here)
   // the rose window: its glass, light moving behind it, and the stone in front
   const [glass, stone] = roseWindow(r);
   const Q = rr * 1.06;
   const spot = [rx - Q, ry - Q, Q * 2, Q * 2, '-106 -106 212 212'];
-  h += sprite('bd-still', ...spot, glass);
+  h += sprite('', ...spot, glass);
   h += el(
     'bd-behind',
     {
@@ -1808,7 +1877,7 @@ function temple(r) {
     },
     '<div class="bd-sheen"></div><div class="bd-sheen bd-sheen-b"></div>'
   );
-  h += sprite('bd-still', ...spot, stone);
+  h += sprite('', ...spot, stone);
   // the floor, running toward us in squares
   const deep = H - fy;
   let floor = `<rect x="0" y="${fx(fy)}" width="${fx(W)}" height="${fx(deep)}" style="fill:url(#bd-floor)"/>`;
@@ -1827,14 +1896,14 @@ function temple(r) {
         [vx + (i + 1) * w0, y0],
         [vx + (i + 1) * w1, y1],
         [vx + i * w1, y1],
-      ];
+      ].map((p) => p.map(fx));
       squares.push([j, corners]);
       if ((i + j) % 2 === 0) dark += shape(corners);
     }
     floor += `<path d="${dark}" style="fill:#4a417d;fill-opacity:.55"/>`;
   }
   floor += `<path d="M0 ${fx(fy)}H${fx(W)}" style="stroke:#0d0a22;stroke-width:3"/><path d="M0 ${fx(fy + 2)}H${fx(W)}" style="stroke:#8077bd;stroke-opacity:.4"/>`;
-  h += strip(floor, fy - 4);
+  h += strip(floor, fy - 4) + '<div class="bg-full bd-onfloor"></div>'; // (and the floor here)
   layout.temple = { rose: [rx, ry, rr], squares, fy };
   // the shafts of light from the rose and the colours they leave on the floor,
   // in two sets that brighten in turn: [x (of its half), colour]
@@ -1876,13 +1945,7 @@ function temple(r) {
     const reach = wide ? 0.42 : 0.4;
     frame += `<path d="M${x(0)} 0V${fx(H * 0.3)}Q${x(0.02)} ${fx(H * 0.1)} ${x(reach)} 0Z" style="fill:#18142f"/><path d="M${x(0.05)} ${fx(H * 0.32)}Q${x(0.06)} ${fx(H * 0.1)} ${x(reach + 0.02)} -4" style="fill:none;stroke:#5a5190;stroke-width:${fx(M * 0.018)}"/><path d="M${x(0.056)} ${fx(H * 0.32)}Q${x(0.066)} ${fx(H * 0.1)} ${x(reach + 0.026)} -4" style="fill:none;stroke:#8f86cc;stroke-opacity:.7;stroke-width:1.4"/>`;
     const px = from - s * W * (wide ? 0.045 : 0.03);
-    for (const [d, k] of [
-      [-0.62, 0.55],
-      [0.62, 0.55],
-      [0, 1],
-    ])
-      frame += `<rect x="${fx(px + d * pw - (pw * k) / 2)}" y="0" width="${fx(pw * k)}" height="${fx(H)}" style="fill:url(#bd-pillar)"/>`;
-    frame += `<path d="M${fx(px - pw * 1.05)} ${fx(by)}H${fx(px + pw * 1.05)}L${fx(px + pw * 1.25)} ${fx(by + pw * 0.4)}V${fx(H)}H${fx(px - pw * 1.25)}V${fx(by + pw * 0.4)}Z" style="fill:#3a3364"/><path d="M${fx(px - pw * 1.05)} ${fx(by)}H${fx(px + pw * 1.05)}" style="stroke:#8077bd;stroke-opacity:.7;stroke-width:1.6"/>`;
+    frame += pillar(px, 0, by, H, pw);
   }
   // the candles: [in from the side (of M), height, width]
   const flames = [];
@@ -1894,26 +1957,12 @@ function temple(r) {
     ].forEach(([d, t, k], i) => {
       const [x, y, w] = [(s < 0 ? 0 : W) - s * M * d, H * 0.995 - M * 0.01 * i, M * k];
       const tip = y - M * (t + (s > 0 ? 0.02 * ((i + 1) % 2) : 0));
-      frame += `<path d="M${fx(x - w / 2)} ${fx(y)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#efe4cf"/><path d="M${fx(x + w * 0.1)} ${fx(y)}V${fx(tip - w * 0.1)}L${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#b9a7b8;fill-opacity:.7"/>`;
+      frame += waxCandle(x, y, tip, w);
       flames.push([x, tip, w]);
     });
   }
   h += screen(frame);
-  for (const [x, y, w] of flames) {
-    const S = w * 6.6;
-    h += el(
-      'bd-candle',
-      {
-        left: `${fx(x - S / 2)}px`,
-        top: `${fx(y - w * 0.9 - S / 2)}px`,
-        width: `${fx(S)}px`,
-        height: `${fx(S)}px`,
-        '--d': `${fx(between(r, 1.3, 2.2))}s`,
-        '--delay': `${fx(-r() * 2)}s`,
-      },
-      `<svg viewBox="-33 -33 66 66"><path d="M0 -11C6 -2 4.5 7 0 7.5C-4.5 7 -6 -2 0 -11Z" style="fill:#ffd27a"/><path d="M0 -4q3 6 0 11q-3 -5 0 -11Z" style="fill:#fffbe6"/></svg>`
-    );
-  }
+  for (const [x, y, w] of flames) h += candleFlame(x, y, w, between(r, 1.3, 2.2), r() * 2);
   // dust in the light
   for (let i = 0; i < 12; i++)
     h += el('bg-shape bg-float bd-mote', {
@@ -1928,21 +1977,23 @@ function temple(r) {
 }
 
 /**
- * Win: the sun comes through: the rose window blazes, its colours run down the
- * hall's floor square by square, and light fills the air.
+ * Win: the sun comes through: the rose window blazes behind its stone, its
+ * colours run over the hall's floor square by square, and light fills the air.
  */
 function templeWin(r, W, H) {
   const M = Math.min(W, H);
   const { rose, squares, fy } = layout.temple;
   const [rx, ry, rr] = rose;
   const S = rr * 4.4;
-  let h = el('bd-flare bd-blaze', {
+  const wall = el('bd-flare bd-blaze', {
     left: `${fx(rx - S / 2)}px`,
     top: `${fx(ry - S / 2)}px`,
     width: `${fx(S)}px`,
     height: `${fx(S)}px`,
   });
+  const glass = '<div class="bd-sunlit"></div>';
   // the floor, a row at a time from the wall to us, over and over in new colours
+  let floor = '';
   const rows = Math.max(...squares.map((q) => q[0])) + 1;
   for (let pass = 0; pass < 2; pass++)
     for (let j = 0; j < rows; j++) {
@@ -1950,7 +2001,7 @@ function templeWin(r, W, H) {
       let lit = '';
       for (const [, corners] of row) if (r() < 0.62) lit += poly(corners, `fill:${pick(r, BEAMS)}`);
       const ys = row[0][1].map((p) => p[1]);
-      h += band(
+      floor += band(
         'bd-square',
         { '--t': `${fx(0.15 + pass * 1.05 + j * 0.16)}s` },
         lit,
@@ -1959,6 +2010,7 @@ function templeWin(r, W, H) {
       );
     }
   // specks of coloured light coming down from the window
+  let specks = '';
   for (let i = 0; i < 6; i++) {
     const bits = [];
     for (let k = 0; k < 16; k++) {
@@ -1970,14 +2022,14 @@ function templeWin(r, W, H) {
         `radial-gradient(closest-side, #fff, ${c} 45%, transparent)`,
       ]);
     }
-    h += cluster('bd-shed', rx + rr * between(r, -0.6, 0.6), ry + rr * 0.4, bits, {
+    specks += cluster('bd-shed', rx + rr * between(r, -0.6, 0.6), ry + rr * 0.4, bits, {
       '--dx': `${fx(M * (i / 5 - 0.5) * 0.9)}px`,
       '--dy': `${fx((fy - ry) * between(r, 0.8, 1.15))}px`,
       '--d': `${fx(between(r, 2, 2.6))}s`,
       '--t': `${fx(0.1 + i * 0.2)}s`,
     });
   }
-  return h;
+  return [wall, glass, floor, specks];
 }
 
 export const GRAND_DESIGNS = { glacier, sunflower, storm, lantern, temple };
@@ -1986,9 +2038,9 @@ export const GRAND_WINS = {
   // (speed: the theme's own motion runs this much faster while the win plays)
   glacier: { speed: 2, draw: glacierWin },
   sunflower: { speed: 2.5, draw: sunflowerWin },
-  storm: { speed: 1.6, draw: stormWin },
-  lantern: { speed: 2.5, draw: lanternWin },
-  temple: { speed: 2.5, draw: templeWin },
+  storm: { speed: 1.6, draw: stormWin, into: ['.bd-behindcloud', '.bd-lightsky'] },
+  lantern: { speed: 2.5, draw: lanternWin, into: ['.bd-nightfall', '.bd-onlake'] },
+  temple: { speed: 2.5, draw: templeWin, into: ['.bd-onwall', '.bd-behind', '.bd-onfloor'] },
 };
 
 export const GRAND_SEEDS = { glacier: 28, sunflower: 29, storm: 31, lantern: 32, temple: 40 };

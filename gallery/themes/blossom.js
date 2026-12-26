@@ -522,6 +522,10 @@ function own(html, n = ++drawings) {
   return html.replace(/( id="|url\(#|href="#)([\w-]+)/g, `$1$2-${n}`);
 }
 
+/** A random number from a to b. */
+const between = (r, a, b) => a + r() * (b - a);
+/** An angle for CSS: 12.345 -> "12.35deg". */
+const deg = (d) => `${fx(d)}deg`;
 /** Random numbers (0 to 1) from a seed: the same seed always gives the same ones. */
 function seeded(seed) {
   let a = seed;
@@ -551,10 +555,6 @@ function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
 }
-/** A random number from a to b. */
-const between = (r, a, b) => a + r() * (b - a);
-/** An angle for CSS: 12.345 -> "12.35deg". */
-const deg = (d) => `${fx(d)}deg`;
 /**
  * A colour gradient for <defs>, down the shape unless `way` says otherwise
  * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,

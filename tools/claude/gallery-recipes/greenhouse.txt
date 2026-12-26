@@ -1,0 +1,261 @@
+@@about
+Inside an old glasshouse: a great fan window in white ironwork with clouds going by outside, hanging baskets, palms, orchids and pots on the potting bench, big leaves in the corners, butterflies and a ladybird. It's all SVG, moved by CSS.
+@@one butterflyAt
+@@call butterflyAt(160, 1)
+@@win Butterflies pour up off the flowers, blossom bursts out along the bench and under the baskets, and the mist in the roof makes a rainbow.
+@@things
+/** An orchid in its pot, `size` px tall. petal and lip: its flowers' colours. */
+export const pottedOrchid = (size, petal = '#c2378f', lip = '#7d1f5d') =>
+  box(size, size, screen(put(orchid(seeded(80), size, petal, lip, 1), size * 0.46, size * 0.985, 1)));
+
+/** One orchid flower, `size` px across. */
+export const orchidFlower = (size, petal = '#c2378f', lip = '#7d1f5d') =>
+  box(size, size, screen(put(orchidBloom(size * 0.92, petal, lip), size / 2, size * 0.53, 1)));
+
+/** A hanging basket of ferns and fuchsias, `size` px across, swinging a little. Another `seed` plants it another way. */
+export function hangingBasket(size, seed = 5) {
+  const rb = size / 4.3;
+  return box(
+    size,
+    size,
+    sprite('greenhouse-sway', 0, 0, size, size, `${fx(-size / 2)} 0 ${fx(size)} ${fx(size)}`, basket(seeded(seed), size * 0.22, rb), {
+      'transform-origin': '50% 0',
+      '--d': '5s',
+      '--delay': '0s',
+      '--turn': '3deg',
+    })
+  );
+}
+
+/** A fuchsia, `size` px tall, hanging. */
+export const fuchsiaFlower = (size) => box(size, size, screen(fuchsia(size / 2, size * 0.06, size * 0.285)));
+
+/** A butterfly, `size` px across, its wings beating. kind: 0 is orange, 1 blue, 2 yellow, 3 pink, 4 white. */
+export const butterflyAt = (size, kind = 0) =>
+  box(
+    size,
+    size,
+    el(
+      'greenhouse-hover',
+      { left: '0', top: `${fx(size * 0.1)}px`, width: `${fx(size)}px`, height: `${fx(size * 0.8)}px` },
+      `<div class="greenhouse-wings" style="--d:.42s"><svg viewBox="0 0 40 32">${BUTTERFLIES[kind % BUTTERFLIES.length]}</svg></div>`
+    )
+  );
+
+/** A monstera leaf, `size` px tall, nodding. Another `seed` splits it another way. */
+export function monsteraLeaf(size, seed = 7) {
+  const L = size * 0.84;
+  const inner =
+    `<path d="M0 0V${fx(size * 0.1)}" style="stroke:${LEAF[0]};stroke-width:${fx(Math.max(1.5, L * 0.02))};stroke-linecap:round"/>` +
+    monstera(seeded(seed), L, LEAF[1], LEAF[3]);
+  return box(size, size, nodding(size, 0.88, inner, 0));
+}
+
+/** A palm's frond, `size` px long, nodding. */
+export function palmFrond(size) {
+  const len = size * 1.02;
+  const [leaves, rib] = frond(seeded(4), len, 0.8, len * 0.27, 13);
+  const inner =
+    `<path d="${leaves}" style="fill:${LEAF[1]}"/>` +
+    `<path d="${rib}" style="fill:none;stroke:${LEAF[0]};stroke-width:${fx(Math.max(1, len * 0.012))};stroke-linecap:round"/>`;
+  return box(size, size, nodding(size, 0.98, inner, -0.3));
+}
+
+/** A round cactus in flower, `size` px tall. */
+export const roundCactus = (size) => inPot(size, flowerCactus(size * 0.62));
+
+/** A snake plant, `size` px tall. */
+export const tallSnakePlant = (size) => inPot(size, snakePlant(size * 0.63));
+
+/** A succulent, `size` px across. */
+export const pottedSucculent = (size) => inPot(size, succulent(size * 0.9), 0.92);
+
+/** A fern in its pot, `size` px across. Another `seed` grows it another way. */
+export const fern = (size, seed = 3) => inPot(size, pottedFern(seeded(seed), size * 0.44));
+
+/** A tray of seedlings, `size` px across. */
+export const seedlingTray = (size) => inPot(size, seedlings(size * 0.8), 0.68);
+
+/** A watering can, `size` px across. */
+export const waterCan = (size) => inPot(size, wateringCan(size * 0.96), 0.84);
+
+/** A stack of empty pots, `size` px tall. */
+export const stackedPots = (size) => inPot(size, potStack(size * 0.92));
+
+/** A sack of compost, `size` px across. */
+export const compost = (size) => box(size, size, screen(sack(size / 2, size * 0.95, size * 0.86)));
+
+/** A crate, `size` px across. */
+export const woodenCrate = (size) => box(size, size, screen(crate(size / 2, size * 0.75, size * 0.8)));
+
+/** A ladybird, `size` px across, walking on the spot. */
+export const ladybird = (size) =>
+  box(
+    size,
+    size,
+    sprite('greenhouse-waddle', size * 0.04, size * 0.18, size * 0.92, size * 0.644, '0 0 20 14', LADYBIRD)
+  );
+
+/** The fan window, filling a box of `w` x `h` px. */
+export function archWindow(w, h) {
+  const rx = Math.min(w * 0.47, h * 1.05);
+  const ry = Math.min(h * 0.74, rx);
+  const y = Math.min(h * 0.93, h / 2 + ry * 0.56);
+  const M = rx * 1.7;
+  const beam =
+    `<path d="M0 ${fx(y)}H${fx(w)}M0 ${fx(y + M * 0.03)}H${fx(w)}" style="${bar(M * 0.012)}"/>`;
+  return box(w, h, screen(fanWindow(w / 2, y, rx, ry, M) + beam), 'greenhouse-cut');
+}
+
+/** The rainbow of the win, filling a box of `w` x `h` px, brightening and fading. */
+export function rainbow(w, h) {
+  const rw = Math.min(w * 0.9, h * 1.5);
+  return box(
+    w,
+    h,
+    el(
+      'greenhouse-mist',
+      {
+        left: `${fx((w - rw) / 2)}px`,
+        top: `${fx((h - rw / 2) * (w > h * 1.5 ? 0.8 : 0.5))}px`,
+        width: `${fx(rw)}px`,
+        height: `${fx(rw / 2)}px`,
+      },
+      `<svg viewBox="0 0 100 50" style="width:100%;height:100%">${RAINBOW}</svg>`
+    ),
+    'greenhouse-cut'
+  );
+}
+
+/** The potting bench in front of its brick wall, with a few pots on it, filling a box of `w` x `h` px (a tall one gets some floor too). */
+export function bench(w, h) {
+  const foot = h > w * 1.2 ? h * 0.66 : h; // where the bench stands
+  const M = Math.min(w * 1.15, foot * 2.1); // (what their sizes are parts of)
+  const y = Math.max(foot * 0.62, foot - M * 0.24);
+  const u = M * 0.13;
+  const things = [
+    [0.2, snakePlant(u)],
+    [0.5, seedlings(u * 1.25)],
+    [0.8, flowerCactus(u)],
+  ]
+    .map(([x, thing]) => put(thing, w * x, y + 1, 1))
+    .join('');
+  return box(
+    w,
+    h,
+    screen(
+      brickWall(w, foot, y - u * 1.05, M) +
+        pottingBench(seeded(2), w, foot, M, y) +
+        things +
+        (foot < h ? paving(w, h, foot) : '')
+    ),
+    'greenhouse-cut'
+  );
+}
+
+/** A paved floor, its far edge at y, down to the bottom of a picture `w` x `h` px. */
+function paving(w, h, y) {
+  const away = y - (h - y) * 0.6; // the height that its lines run away to
+  /** Where the k'th joint (0: the middle one) is by the time it's `down` px down the picture. */
+  const joint = (k, down) =>
+    `${fx(w * (0.5 + (k * 0.2 * (down - away)) / (y - away)))} ${fx(down)}`;
+  let lines = '';
+  for (let row = 0, top = y; top < h; row++) {
+    const end = top + (top - away) * 0.16;
+    for (let k = -5 + (row % 2) / 2; k < 5.5; k++) lines += `M${joint(k, top)}L${joint(k, end)}`;
+    lines += `M0 ${fx(end)}H${fx(w)}`;
+    top = end;
+  }
+  return (
+    `<rect y="${fx(y)}" width="${fx(w)}" height="${fx(h - y)}" style="fill:#d9cfbd"/>` +
+    `<path d="${lines}" style="fill:none;stroke:#bfb29c;stroke-width:1.6"/>`
+  );
+}
+@@helpers
+/** Something standing in the middle of a box `size` px across, its foot `down` of the way down. */
+const inPot = (size, thing, down = 0.98) => box(size, size, screen(put(thing, size / 2, size * down, 1)));
+
+/** Something growing from (0, 0), nodding from there: `down` of the way down a box `size` px across, `over` of it to the side. */
+const nodding = (size, down, inner, over) =>
+  sprite(
+    'greenhouse-sway',
+    0,
+    0,
+    size,
+    size,
+    `${fx(-size * (0.5 + over))} ${fx(-size * down)} ${fx(size)} ${fx(size)}`,
+    inner,
+    {
+      'transform-origin': `${fx((0.5 + over) * 100)}% ${fx(down * 100)}%`,
+      '--d': '5s',
+      '--delay': '0s',
+      '--turn': '3deg',
+    }
+  );
+@@css
+/* a butterfly holding its place */
+.greenhouse-hover {
+  will-change: transform;
+  animation: greenhouse-hover 3s ease-in-out infinite alternate;
+}
+@keyframes greenhouse-hover {
+  from {
+    transform: translate(-2%, 5%) rotate(-7deg);
+  }
+  to {
+    transform: translate(2%, -5%) rotate(8deg);
+  }
+}
+/* the ladybird, stepping from side to side */
+.greenhouse-waddle {
+  transform-origin: 45% 100%;
+  animation: greenhouse-waddle 0.45s ease-in-out infinite alternate;
+}
+@keyframes greenhouse-waddle {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: translateY(-1.5%) rotate(2.5deg);
+  }
+}
+/* the rainbow in the mist */
+.greenhouse-mist {
+  will-change: opacity;
+  animation: greenhouse-mist 4s ease-in-out infinite alternate;
+}
+@keyframes greenhouse-mist {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+@@paper linear-gradient(#e6f2f1, #eef6ea 45%, #f4f9ee)
+@@items
+{ id: 'orchid', name: { en: 'Orchid', es: 'Orquídea' }, draw: (s) => pottedOrchid(s) },
+{ id: 'blue-butterfly', name: { en: 'Blue butterfly', es: 'Mariposa azul' }, draw: (s) => butterflyAt(s, 1) },
+{ id: 'window', name: { en: 'Fan window', es: 'Ventana de abanico' }, fills: true, wide: true, draw: (w, h) => archWindow(w, h) },
+{ id: 'basket', name: { en: 'Hanging basket', es: 'Cesta colgante' }, draw: (s) => hangingBasket(s) },
+{ id: 'cactus', name: { en: 'Cactus in flower', es: 'Cactus en flor' }, draw: (s) => roundCactus(s) },
+{ id: 'monstera', name: { en: 'Monstera leaf', es: 'Hoja de monstera' }, draw: (s) => monsteraLeaf(s) },
+{ id: 'orange-butterfly', name: { en: 'Orange butterfly', es: 'Mariposa naranja' }, draw: (s) => butterflyAt(s, 0) },
+{ id: 'watering-can', name: { en: 'Watering can', es: 'Regadera' }, draw: (s) => waterCan(s) },
+{ id: 'white-orchid', name: { en: 'White orchid', es: 'Orquídea blanca' }, draw: (s) => pottedOrchid(s, '#f8e9f4', '#c2378f') },
+{ id: 'bench', name: { en: 'Potting bench', es: 'Mesa de cultivo' }, fills: true, wide: true, draw: (w, h) => bench(w, h) },
+{ id: 'ladybird', name: { en: 'Ladybug', es: 'Mariquita' }, draw: (s) => ladybird(s) },
+{ id: 'snake-plant', name: { en: 'Snake plant', es: 'Sansevieria' }, draw: (s) => tallSnakePlant(s) },
+{ id: 'yellow-butterfly', name: { en: 'Yellow butterfly', es: 'Mariposa amarilla' }, draw: (s) => butterflyAt(s, 2) },
+{ id: 'succulent', name: { en: 'Succulent', es: 'Suculenta' }, draw: (s) => pottedSucculent(s) },
+{ id: 'orchid-flower', name: { en: 'Orchid flower', es: 'Flor de orquídea' }, draw: (s) => orchidFlower(s) },
+{ id: 'fern', name: { en: 'Potted fern', es: 'Helecho en maceta' }, draw: (s) => fern(s) },
+{ id: 'rainbow', name: { en: 'Rainbow', es: 'Arcoíris' }, fills: true, wide: true, draw: (w, h) => rainbow(w, h) },
+{ id: 'palm', name: { en: 'Palm frond', es: 'Hoja de palmera' }, draw: (s) => palmFrond(s) },
+{ id: 'pink-butterfly', name: { en: 'Pink butterfly', es: 'Mariposa rosa' }, draw: (s) => butterflyAt(s, 3) },
+{ id: 'seedlings', name: { en: 'Seedlings', es: 'Plántulas' }, draw: (s) => seedlingTray(s) },
+{ id: 'fuchsia', name: { en: 'Fuchsia', es: 'Fucsia' }, draw: (s) => fuchsiaFlower(s) },
+{ id: 'pots', name: { en: 'Stack of pots', es: 'Pila de macetas' }, draw: (s) => stackedPots(s) },
+{ id: 'white-butterfly', name: { en: 'White butterfly', es: 'Mariposa blanca' }, draw: (s) => butterflyAt(s, 4) },
+{ id: 'compost', name: { en: 'Sack of compost', es: 'Saco de compost' }, draw: (s) => compost(s) },
+{ id: 'crate', name: { en: 'Wooden crate', es: 'Caja de madera' }, draw: (s) => woodenCrate(s) },

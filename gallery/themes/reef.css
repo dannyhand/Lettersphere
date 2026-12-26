@@ -1,0 +1,524 @@
+/*! Reef, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for reef.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.reef {
+  position: relative;
+}
+.reef-scene,
+.reef-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.reef-scene {
+  background: #2c3b80;
+}
+.reef > * {
+  position: absolute;
+}
+.reef * {
+  box-sizing: border-box; /* (sizes include the border) */
+}
+.reef svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reef-shape {
+  will-change: transform;
+}
+
+.reef-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.reef-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in reef.js) */
+.reef-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.reef-glow {
+  inset: 0;
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.reef-sway > svg,
+.reef-waft > svg,
+.reef-dart > svg,
+.reef-layer > svg,
+.reef-flipper > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the surface from underneath: a band of ripples drawn twice, slid by half its width */
+.reef-surface {
+  left: 0;
+  top: 0;
+  width: 200%;
+  will-change: transform;
+  animation: reef-slide var(--d) linear infinite;
+}
+/* strips drawn twice side by side, slid by half their width (used by the
+   other backgrounds' files) */
+@keyframes reef-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.reef-surface.reef-rev {
+  animation-direction: reverse;
+}
+
+/* a shaft of sunlight: leaning (--a), swinging a little, brightening and dimming */
+.reef-shaft {
+  top: 0;
+  opacity: var(--o);
+  transform: rotate(var(--a));
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+  animation: reef-shaft var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes reef-shaft {
+  from {
+    transform: rotate(calc(var(--a) - 1.5deg));
+    opacity: calc(var(--o) * 0.45);
+  }
+  to {
+    transform: rotate(calc(var(--a) + 1.5deg));
+    opacity: var(--o);
+  }
+}
+
+/* light on the sand: two nets of lines that take turns showing */
+.reef-caustic {
+  will-change: opacity;
+  animation: reef-caustic 4.2s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes reef-caustic {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* fans and grass rocking on their foot in the swell */
+.reef-sway,
+.reef-waft {
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.reef-sway {
+  animation: reef-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes reef-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* the anemone's arms, leaning over with the water and back */
+.reef-waft {
+  animation: reef-waft var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes reef-waft {
+  from {
+    transform: skewX(calc(var(--turn) * -1.6)) scaleY(0.96);
+  }
+  to {
+    transform: skewX(calc(var(--turn) * 1.6)) scaleY(1.04);
+  }
+}
+
+/* the clam's upper shell, opening and closing about its hinge */
+.reef-gape {
+  transform-origin: 50% 94%;
+  will-change: transform;
+  animation: reef-gape 6s ease-in-out infinite alternate;
+}
+@keyframes reef-gape {
+  0%,
+  25% {
+    transform: scaleY(0.62);
+  }
+  75%,
+  100% {
+    transform: scaleY(1.08);
+  }
+}
+
+/* the seahorse, bobbing where it is */
+.reef-hover {
+  will-change: transform;
+  animation: reef-hover 3.4s ease-in-out infinite alternate;
+}
+@keyframes reef-hover {
+  from {
+    transform: translateY(9%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-9%) rotate(4deg);
+  }
+}
+
+/* something swimming across: from off one side to off the other (--w is its
+   own width). reef-left goes the other way. With motion reduced it rests --rs
+   of the way across. */
+.reef-swim {
+  left: 0;
+  will-change: transform;
+  animation: reef-swim var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes reef-swim {
+  from {
+    transform: translateX(calc(var(--w) * -1));
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+
+.reef-swim.reef-left {
+  animation-direction: reverse;
+}
+
+.reef-swim svg,
+.reef-shoal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ...rising and sinking a little as it goes, nose up on the way up */
+.reef-bob {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: reef-bob var(--d) ease-in-out infinite alternate;
+}
+@keyframes reef-bob {
+  from {
+    transform: translateY(calc(var(--dy) * -1)) rotate(-2deg);
+  }
+  to {
+    transform: translateY(var(--dy)) rotate(2deg);
+  }
+}
+
+/* the manta's wings beating: seen from below, that is the ray growing
+   narrower and wider */
+.reef-flap {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: reef-flap var(--d) ease-in-out infinite alternate;
+}
+@keyframes reef-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.66);
+  }
+}
+
+/* the turtle: body and flippers are the same size, one over another, and each
+   front flipper strokes about its shoulder */
+.reef-layer,
+.reef-flipper {
+  position: absolute;
+  inset: 0;
+}
+
+.reef-flipper {
+  transform-origin: 65% 67%;
+  will-change: transform;
+  animation: reef-stroke var(--d) ease-in-out infinite alternate;
+}
+@keyframes reef-stroke {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+.reef-flipper.reef-far {
+  transform-origin: 65% 33%;
+  animation-name: reef-stroke-far;
+}
+@keyframes reef-stroke-far {
+  from {
+    transform: rotate(26deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+
+/* a clownfish: out from the anemone and back, turning round at each end
+   (--flip: 1 for something that doesn't turn: the crab, going sideways) */
+.reef-dart {
+  will-change: transform;
+  animation: reef-dart var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes reef-dart {
+  0%,
+  8% {
+    transform: translate(0, 0) scaleX(1);
+  }
+  40%,
+  46% {
+    transform: translate(var(--dx), var(--dy)) scaleX(1);
+  }
+  52%,
+  58% {
+    transform: translate(var(--dx), var(--dy)) scaleX(var(--flip, -1));
+  }
+  92%,
+  96% {
+    transform: translate(0, 0) scaleX(var(--flip, -1));
+  }
+  100% {
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+
+/* a bubble going up, wobbling */
+.reef-bubble {
+  border-radius: 50%;
+  border: 1px solid rgba(235, 243, 255, 0.7);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.55), transparent 42%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: reef-bubble var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes reef-bubble {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(var(--mx), calc(var(--dy) * 0.5)) scale(0.9);
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.reef-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: reef-win 4s ease-in-out both;
+}
+@keyframes reef-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.reef-win > * {
+  position: absolute;
+}
+
+/* ...and new stars coming out, a patch of sky at a time */
+.reef-newstars {
+  opacity: 0;
+  transform: scale(var(--s));
+  will-change: opacity;
+  animation: reef-newstars 2.4s ease-in-out var(--t) both;
+}
+@keyframes reef-newstars {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* the win: the clam's pearl shining out */
+.reef-shine {
+  will-change: transform, opacity;
+  animation: reef-shine 3.4s ease-out 0.2s both;
+}
+@keyframes reef-shine {
+  0% {
+    transform: scale(0.15) rotate(-20deg);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.1) rotate(34deg);
+    opacity: 0;
+  }
+}
+
+/* the win: a shoal pouring across in a shallow curve, one piece */
+.reef-shoal {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: reef-shoal var(--d) cubic-bezier(0.3, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes reef-shoal {
+  0% {
+    transform: translate(0, 0) rotate(var(--tilt));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--arc)) rotate(0deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 0) rotate(calc(var(--tilt) * -1));
+    opacity: 0;
+  }
+}
+
+/* ...and a burst of bubbles going up off the reef, one piece (js: cluster) */
+.reef-fizz {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: reef-fizz var(--d) cubic-bezier(0.2, 0.5, 0.4, 1) var(--t) both;
+}
+@keyframes reef-fizz {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.2));
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.reef-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* swimming on the spot */
+.reef-glide {
+  will-change: transform;
+  animation: reef-glide var(--d) ease-in-out infinite alternate;
+}
+@keyframes reef-glide {
+  from {
+    transform: translate(-1.5%, var(--dy)) rotate(3deg);
+  }
+  to {
+    transform: translate(1.5%, calc(var(--dy) * -1)) rotate(-3deg);
+  }
+}
+.reef-glide > * {
+  position: absolute;
+  inset: 0;
+}
+/* a shoal going across, again and again */
+.reef-pass {
+  will-change: transform;
+  animation: reef-pass var(--d) linear var(--delay) infinite;
+}
+@keyframes reef-pass {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+/* a starfish, creeping round */
+.reef-inch {
+  will-change: transform;
+  animation: reef-inch 9s ease-in-out infinite alternate;
+}
+@keyframes reef-inch {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .reef * {
+    animation: none !important;
+  }
+  .reef .reef-swim {
+    transform: translateX(calc(var(--rs) * 100cqw));
+  }
+  .reef .reef-bubble {
+    transform: translate(var(--mx), calc(var(--dy) * var(--rest) * 0.8));
+    opacity: 0.8;
+  }
+}
+.reduce-motion .reef * {
+  animation: none !important;
+}
+.reduce-motion .reef .reef-swim {
+  transform: translateX(calc(var(--rs) * 100cqw));
+}
+.reduce-motion .reef .reef-bubble {
+  transform: translate(var(--mx), calc(var(--dy) * var(--rest) * 0.8));
+  opacity: 0.8;
+}

@@ -1,0 +1,188 @@
+@@about
+An iceberg seen above and below the water, with a glacier and mountains behind it, penguins hopping on a floe, a narwhal passing under the ice, and snow. It's all SVG, moved by CSS.
+@@one penguin
+@@call penguin(160)
+@@win The iceberg calves: great pieces break off and plunge into the sea, throwing up spray and bubbles, and the narwhal leaps clean out of the water.
+@@things
+/** An iceberg in the sea, filling a box of `w` x `h` px: a peak above the water and nine tenths of it below. Another `seed` cuts another one. */
+export function iceberg(w, h, seed = 28) {
+  const over = w > h * 1.5 ? h * 0.12 : 0; // (more sky above it in a wide box)
+  const s = Math.min(w, (h - over) * 0.94);
+  const [up, deep] = [s * 0.24, s * 0.66];
+  const wy = (h + over - up - deep) / 2 + up; // the waterline
+  const drawing = berg(seeded(seed), w / 2, wy, s * 0.42, up, deep, s * 0.012);
+  return box(w, h, sea(wy) + screen(drawing) + waterline(w, wy, s * 0.09, s), 'glacier-cut');
+}
+
+/** A penguin, `size` px tall, that shuffles from foot to foot and hops. */
+export const penguin = (size) => {
+  const S = size * 0.84;
+  return box(
+    size,
+    size,
+    sprite('glacier-hop', (size - S) / 2, (size - S * 1.08) / 2, S, S * 1.08, '-20 -40 40 43.2', PENGUIN, {
+      '--d': '5s',
+      '--delay': '0s',
+    })
+  );
+};
+
+/** Two penguins on a floe, in the sea, filling a box of `w` x `h` px. */
+export function penguinsOnIce(w, h) {
+  const fw = Math.min(w * 0.7, h * 1.12);
+  const wy = Math.min(h * 0.72, h / 2 + fw * 0.2);
+  const birds = [
+    [-0.14, fw * 0.4, 1, 5.5],
+    [0.2, fw * 0.31, -1, 4.2],
+  ];
+  return box(
+    w,
+    h,
+    sea(wy) + waterline(w, wy, fw * 0.24, fw * 1.6, SURFACE) + floeAt(seeded(3), w / 2, wy, fw, birds),
+    'glacier-cut'
+  );
+}
+
+/** A floe of ice, `size` px across, riding the swell. */
+export const iceFloe = (size) => box(size, size, floeAt(seeded(3), size / 2, size * 0.48, size * 0.94, []));
+
+/** A narwhal in the sea, filling a box of `w` x `h` px. */
+export function narwhal(w, h) {
+  const s = Math.min(w * 0.8, h * 1.6, 900);
+  const [x, y] = [(w - s) / 2, (h - s * 0.4) / 2];
+  return box(w, h, sea() + sprite('glacier-hover', x, y, s, s * 0.4, '-75 -30 155 62', NARWHAL), 'glacier-cut');
+}
+
+/** Shoals of little fish in the sea, filling a box of `w` x `h` px. */
+export function shoal(w, h, seed = 6) {
+  const r = seeded(seed);
+  const M = Math.min(w, h * 1.2) * 3.1; // (what the drawing's sizes are parts of)
+  const [sw, sh] = [M * 0.27, M * 0.14];
+  const rows = Math.max(1, Math.floor(h / (sh * 1.35)));
+  let out = sea();
+  for (let i = 0; i < rows; i++)
+    out += sprite(
+      'glacier-float',
+      w * between(r, 0.02, 0.12) - M * 0.02,
+      (h * (i + 0.5)) / rows - sh / 2,
+      sw,
+      sh,
+      `0 0 ${fx(sw)} ${fx(sh)}`,
+      smallShoal(r, M),
+      { '--dx': `${fx(M * 0.03)}px`, '--dy': `${fx(-M * 0.008)}px`, '--d': `${5 + i}s`, '--delay': `${-i * 2}s` }
+    );
+  return box(w, h, out, 'glacier-cut');
+}
+
+/** Snowy mountains across a box of `w` x `h` px. */
+export function mountains(w, h) {
+  const M = Math.min(w * 1.15, h * 1.65);
+  const foot = Math.min(h, h / 2 + M * 0.45);
+  let far = '';
+  for (const [x, half, tall] of [
+    [0.03, 0.38, 0.43],
+    [0.3, 0.32, 0.31],
+    [0.66, 0.36, 0.38],
+    [0.97, 0.4, 0.48],
+  ])
+    far += snowyPeak(w * x, foot, M * half * Math.max(1, w / M / 1.4), M * tall);
+  const plain = `<rect y="${fx(foot - 1)}" width="${fx(w)}" height="${fx(h - foot + 1)}" style="fill:#dcebf7"/>`;
+  return box(w, h, screen(far + plain), 'glacier-cut');
+}
+
+/** The end of a glacier, a wall of ice standing in the sea, across a box of `w` x `h` px. */
+export function glacierWall(w, h, seed = 12) {
+  const M = Math.min(h * 5, w * 2.4);
+  const wy = Math.min(h * 0.72, h / 2 + M * 0.05);
+  return box(
+    w,
+    h,
+    screen(iceWall(seeded(seed), w, wy, M)) + sea(wy) + waterline(w, wy, M * 0.05, M * 0.4, SURFACE),
+    'glacier-cut'
+  );
+}
+
+/** Snow falling through a box of `w` x `h` px. */
+export function snow(w, h, seed = 8) {
+  const r = seeded(seed);
+  const n = Math.round(9 + (7 * Math.max(w, h)) / Math.min(w, h));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = between(r, 2.4, 6);
+    out += drifter(
+      r,
+      {
+        x: ((i * 0.618) % 1) * 100, // (spread about)
+        size: s,
+        y0: '-8cqmin',
+        y1: 'calc(100cqh + 2cqmin)',
+        fall: [12 - s, 16 - s],
+        sway: [2.5, 5],
+        swayX: between(r, 3, 7),
+      },
+      `<svg viewBox="-10 -10 20 20"><circle r="8" style="fill:${i % 3 ? '#a3c8e8' : '#fff'}"/></svg>`
+    );
+  }
+  return box(w, h, out, 'glacier-cut');
+}
+
+/** Bubbles rising through the sea, filling a box of `w` x `h` px. */
+export function bubbles(w, h, seed = 4) {
+  const r = seeded(seed);
+  const M = Math.min(w, h);
+  const n = Math.round(6 + (4 * Math.max(w, h)) / M);
+  let out = sea();
+  for (let i = 0; i < n; i++) {
+    const s = M * between(r, 0.05, 0.13);
+    out += el('glacier-bubble glacier-dbubble', {
+      left: `${fx(w * (0.04 + ((i * 0.618) % 1) * 0.86))}px`,
+      top: `${fx(h)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(M * between(r, -0.12, 0.12))}px`,
+      '--up': `${fx(-h * between(r, 1.05, 1.2))}px`,
+      '--rs': fx(r()),
+      ...timing(r, 5, 9),
+    });
+  }
+  return box(w, h, out, 'glacier-cut');
+}
+@@drawn
+const SURFACE = 'fill:#9fd9ee'; // the sea's colour at the top
+/** The sea from the side, from `wy` px down. */
+const sea = (wy = 0) => `<div class="glacier-deep" style="top:${fx(wy)}px"></div>`;
+@@css
+/* the sea from the side */
+.glacier-deep {
+  inset: 0;
+  background: linear-gradient(#9fd9ee, #6fbfe3 18%, #3f8fcb 55%, #2a62a8);
+}
+/* the narwhal, keeping its place in the water */
+.glacier-hover {
+  will-change: transform;
+  animation: glacier-hover 3.5s ease-in-out infinite alternate;
+}
+.glacier-hover > svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes glacier-hover {
+  from {
+    transform: translateY(-5%) rotate(-2deg);
+  }
+  to {
+    transform: translateY(5%) rotate(2deg);
+  }
+}
+@@paper linear-gradient(#cfe6f7, #e6f2fb 60%, #f4f9fd)
+@@items
+{ id: 'iceberg', name: { en: 'Iceberg', es: 'Iceberg' }, fills: true, draw: (w, h) => iceberg(w, h) },
+{ id: 'penguin', name: { en: 'Penguin', es: 'Pingüino' }, draw: (s) => penguin(s) },
+{ id: 'narwhal', name: { en: 'Narwhal', es: 'Narval' }, fills: true, wide: true, draw: (w, h) => narwhal(w, h) },
+{ id: 'penguins-on-ice', name: { en: 'Penguins on a floe', es: 'Pingüinos en un témpano' }, fills: true, wide: true, draw: (w, h) => penguinsOnIce(w, h) },
+{ id: 'shoal', name: { en: 'Shoal of fish', es: 'Banco de peces' }, fills: true, draw: (w, h) => shoal(w, h) },
+{ id: 'ice-floe', name: { en: 'Ice floe', es: 'Témpano' }, draw: (s) => iceFloe(s) },
+{ id: 'mountains', name: { en: 'Snowy mountains', es: 'Montañas nevadas' }, fills: true, wide: true, draw: (w, h) => mountains(w, h) },
+{ id: 'snow', name: { en: 'Snow', es: 'Nieve' }, fills: true, draw: (w, h) => snow(w, h) },
+{ id: 'bubbles', name: { en: 'Bubbles', es: 'Burbujas' }, fills: true, draw: (w, h) => bubbles(w, h) },
+{ id: 'wall-of-ice', name: { en: 'Wall of ice', es: 'Pared de hielo' }, fills: true, wide: true, draw: (w, h) => glacierWall(w, h) },

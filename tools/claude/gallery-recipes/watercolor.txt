@@ -1,0 +1,170 @@
+@@about
+A watercolor painting: washes of colour drifting and swelling over textured paper, their paints bleeding into each other and drying darker at the rim, sprays of leaves and flowers in two corners, and drops of paint landing and spreading. It's all SVG, moved by CSS.
+@@one flower
+@@call flower(160, 'rose')
+@@win Splashes of paint bloom out across the paper, flicking drops as they go.
+@@things
+/** A wash of paint, `size` px across, swelling and turning a little. color, and second (what bleeds into it): 'rose', 'peach', 'lavender', 'teal', 'blue', 'sap', 'leaf' or 'ochre'. Another `seed` spreads it another way. */
+export const paintWash = (size, color = 'rose', second = 'lavender', seed = 45) =>
+  box(
+    size,
+    size,
+    el('watercolor-swell', whole(size), `<svg viewBox="${TRIMMED}">${wash(seeded(seed), 'watercolor-a0', color, second)}</svg>`)
+  );
+
+/** A flower, `size` px across, nodding. The same colours as paintWash(). */
+export const flower = (size, color = 'rose', seed = 12) =>
+  box(
+    size,
+    size,
+    el('watercolor-nod', whole(size), `<svg viewBox="-112 -112 224 224">${paintedFlower(seeded(seed), 'watercolor-b0', color)}</svg>`)
+  );
+
+/** A leaf, `size` px long, on its slant. */
+export const leaf = (size, color = 'leaf', seed = 6) =>
+  box(
+    size,
+    size,
+    el(
+      'watercolor-nod',
+      whole(size),
+      `<svg viewBox="-54 -104 108 108">${leafPaint('watercolor-c0', color)}<g transform="rotate(34 0 -50)">${paintedLeaf(seeded(seed), 'watercolor-c0', color)}</g></svg>`
+    )
+  );
+
+/** A spray of leaves and flowers growing from the top left corner of a box `size` px across, stirring. Another `seed` arranges it another way. */
+export const spray = (size, seed = 45) =>
+  box(
+    size,
+    size,
+    el(
+      'watercolor-stir',
+      whole(size),
+      `<svg viewBox="0 0 400 400">${flowerSpray(seeded(seed), 'watercolor-d0', 500)}</svg>`
+    )
+  );
+
+/** A drop of paint landing, spreading and drying away, over and over, in a box `size` px across. The same colours as paintWash(). */
+export const paintSplash = (size, color = 'blue', second = 'lavender', seed = 9) =>
+  box(
+    size,
+    size,
+    el('watercolor-land', whole(size), `<svg viewBox="6 6 88 88">${splash(seeded(seed), 'watercolor-e0', color, second)}</svg>`)
+  );
+
+/** Drops of paint flicked over a box of `w` x `h` px. Another `seed` flicks them another way. */
+export function drops(w, h, seed = 7) {
+  const r = seeded(seed);
+  const M = Math.min(w, h);
+  const n = Math.round(18 + (12 * Math.max(w, h)) / M);
+  const spots = Array.from({ length: n }, (_, i) => [
+    w * (0.05 + ((i * 0.618034) % 1) * 0.9),
+    h * (0.04 + ((i + r()) / n) * 0.92),
+    M * (i % 4 ? between(r, 0.012, 0.03) : between(r, 0.04, 0.075)),
+  ]);
+  const colors = ['rose', 'blue', 'peach', 'teal', 'lavender', 'ochre', 'sap'];
+  return box(
+    w,
+    h,
+    screen(spots.map((spot, i) => paintDrops(r, [spot], colors[i % colors.length])).join('')),
+    'watercolor-cut'
+  );
+}
+@@helpers
+/** The whole of a box `size` px across, for el(). */
+const whole = (size) => ({ left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px` });
+@@css
+/* a wash, swelling and turning as it spreads */
+.watercolor-swell > svg,
+.watercolor-nod > svg,
+.watercolor-stir > svg,
+.watercolor-land > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.watercolor-swell {
+  will-change: transform;
+  animation: watercolor-swell 9s ease-in-out infinite alternate;
+}
+@keyframes watercolor-swell {
+  from {
+    transform: scale(0.93) rotate(-5deg);
+  }
+  to {
+    transform: scale(1.02) rotate(7deg);
+  }
+}
+/* a flower or a leaf, nodding */
+.watercolor-nod {
+  will-change: transform;
+  animation: watercolor-nod 5s ease-in-out infinite alternate;
+}
+@keyframes watercolor-nod {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* the spray, stirring about the corner it grows from */
+.watercolor-stir {
+  transform-origin: 0 0;
+  will-change: transform;
+  animation: watercolor-stir 6s ease-in-out infinite alternate;
+}
+@keyframes watercolor-stir {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+/* a drop of paint landing and spreading, then drying away */
+.watercolor-land {
+  will-change: transform, opacity;
+  animation: watercolor-land 7s linear -2s infinite;
+}
+@keyframes watercolor-land {
+  0% {
+    transform: scale(0.06);
+    opacity: 0;
+  }
+  2% {
+    transform: scale(0.14);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  28% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: scale(1.04);
+    opacity: 0;
+  }
+}
+@@paper #fbf7f1
+@@items
+{ id: 'rose-flower', name: { en: 'Rose flower', es: 'Flor rosa' }, draw: (s) => flower(s) },
+{ id: 'blue-wash', name: { en: 'Blue wash', es: 'Mancha azul' }, draw: (s) => paintWash(s, 'blue', 'teal', 46) },
+{ id: 'spray', name: { en: 'Spray of flowers', es: 'Ramillete de flores' }, draw: (s) => spray(s) },
+{ id: 'peach-wash', name: { en: 'Peach wash', es: 'Mancha melocotón' }, draw: (s) => paintWash(s, 'peach', 'rose', 47) },
+{ id: 'splash', name: { en: 'Splash of paint', es: 'Salpicadura de pintura' }, draw: (s) => paintSplash(s) },
+{ id: 'peach-flower', name: { en: 'Peach flower', es: 'Flor melocotón' }, draw: (s) => flower(s, 'peach', 21) },
+{ id: 'rose-wash', name: { en: 'Rose wash', es: 'Mancha rosa' }, draw: (s) => paintWash(s) },
+{ id: 'leaf', name: { en: 'Leaf', es: 'Hoja' }, draw: (s) => leaf(s) },
+{ id: 'teal-wash', name: { en: 'Teal wash', es: 'Mancha turquesa' }, draw: (s) => paintWash(s, 'teal', 'sap', 49) },
+{ id: 'lavender-flower', name: { en: 'Lavender flower', es: 'Flor lavanda' }, draw: (s) => flower(s, 'lavender', 33) },
+{ id: 'lavender-wash', name: { en: 'Lavender wash', es: 'Mancha lavanda' }, draw: (s) => paintWash(s, 'lavender', 'blue', 48) },
+{ id: 'drops', name: { en: 'Drops of paint', es: 'Gotas de pintura' }, fills: true, draw: (w, h) => drops(w, h) },
+{ id: 'ochre-wash', name: { en: 'Yellow wash', es: 'Mancha amarilla' }, draw: (s) => paintWash(s, 'ochre', 'peach', 52) },
+{ id: 'blue-flower', name: { en: 'Blue flower', es: 'Flor azul' }, draw: (s) => flower(s, 'blue', 40) },

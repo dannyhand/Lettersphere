@@ -1,0 +1,618 @@
+@@about
+A great golden wing spread over the whole place: small feathers like scales at the top, longer ones below them, then the long barred ones it flies with. A breeze ruffles down through it, light glides across, and loose feathers drift by. It's all SVG, moved by CSS.
+@@one bird
+@@call bird(300)
+@@win Golden light runs down the wing row by row, a golden bird sweeps by, and feathers burst out and float down.
+@@skip plumageFill pictureKeeper
+@@use painting.js featherShape FEATHER_SHADES FEATHERS paintBand paintBird bandSprites
+backgrounds-extra.js goldenBird featherColours
+@@scene
+// A great golden wing: three bands of feathers, each swaying a little behind
+// the one above, then light gliding across and a few loose feathers.
+{
+  let h = feathers(['loose']) + wing(41, W, H, ['0', '1', '2'].map((k) => `<div class="bx-lit bx-lit${k}"></div>`)); // (the win's light goes in those)
+  wingBands(r, W, H); // (the same numbers used up as the wing took, for the feathers to fall as they do in the game)
+  h += el('bx-sheen', { '--d': '16s' });
+  for (let i = 0; i < 6; i++) {
+    const size = between(r, 13, 19);
+    const t0 = between(r, -60, 60);
+    h += drifter(
+      r,
+      {
+        x: ((i + r()) / 6) * 96 - 4,
+        size,
+        fall: [16, 26],
+        sway: [3, 5],
+        swayX: between(r, 4, 9),
+        turn: [t0, t0 + between(r, 30, 70)],
+      },
+      looseFeather(i % 3)
+    );
+  }
+  return h;
+}
+@@winner
+// Golden light runs down the wing row by row, a golden bird sweeps by, and
+// feathers burst out and float down.
+{
+  const light = wingLight(wingFrom(41, W, H).bands, [
+    [0, 0.95],
+    [1.7, 0.6],
+  ]);
+  const size = birdSize(W, H);
+  /** `n` loose feathers bursting out. */
+  const puffs = (n) => Array.from({ length: n }, (_, i) => puffOut(r, looseFeather(i % 3))).join('');
+  // (the last ones over the bird)
+  return [...light, puffs(22) + soaringBird(W, H, size, paintedBird(size)) + puffs(12)];
+}
+@@things
+/** The golden bird, `size` px across, its wings beating. */
+export const bird = (size) =>
+  box(
+    size,
+    size,
+    el('plumage-hover', { left: '-10%', top: '13%', width: '120%', height: '75.6%' }, paintedBird(size * 1.2))
+  );
+
+/** A loose feather, `size` px across, floating. v: which one, 0 to 2 (1 has bars). */
+export const feather = (size, v = 0) =>
+  box(
+    size,
+    size,
+    feathers(['loose']) +
+      el('plumage-waft', { inset: '0' }, `<svg class="plumage-whole" viewBox="-58 -58 116 116"><g transform="rotate(28) translate(-2 -51)">${copyOf('loose', v)}</g></svg>`)
+  );
+
+/** Part of a wing, filling a box of `w` x `h` px: a breeze ruffles it, and light runs down it now and then. Another `seed` lays its feathers another way. */
+export function plumage(w, h, seed = 3) {
+  const light = wingLight(wingFrom(seed, w, h).bands, [[0, 0.9]], 'plumage-run');
+  return box(
+    w,
+    h,
+    wing(seed, w, h, light.map((rows) => `<div class="bx-lit">${rows}</div>`)),
+    'plumage-cut'
+  );
+}
+
+/** One of the long barred feathers a bird flies with, `size` px across, swaying. */
+export const flightFeather = (size) =>
+  box(
+    size,
+    size,
+    feathers(['long']) +
+      el('plumage-waft', { inset: '0', '--d': '4.4s' }, `<svg class="plumage-whole" viewBox="-58 -58 116 116"><g transform="rotate(-24) translate(-3 -52)">${copyOf('long', 1)}</g></svg>`)
+  );
+
+/** Loose feathers drifting down over a box of `w` x `h` px. */
+export function fallingFeathers(w, h) {
+  const r = seeded(12);
+  const m = Math.min(w, h);
+  const n = Math.round(7 + (4 * Math.max(w, h)) / m);
+  let out = feathers(['loose']);
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.2, 0.36);
+    const t0 = between(r, -70, 70);
+    out += el(
+      'plumage-fall plumage-sway',
+      {
+        left: `${fx(((i * 0.618) % 1) * w * 1.05 - s * 0.6)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--y0': `${fx(-s * 1.1)}px`,
+        '--y1': `${fx(h + s * 0.1)}px`,
+        '--rs': fx(r()),
+        ...timing(r, 9, 16),
+        '--sx': `${fx(m * between(r, 0.05, 0.12))}px`,
+        '--r0': deg(t0),
+        '--r1': deg(t0 + between(r, 30, 70)),
+        '--sd': `${fx(between(r, 2.4, 4))}s`,
+        '--sdelay': `${fx(-r() * 4)}s`,
+      },
+      looseFeather(i % 3)
+    );
+  }
+  return box(w, h, out, 'plumage-cut');
+}
+
+/** One of the small round feathers from the top of a wing, `size` px across. */
+export const scaleFeather = (size) =>
+  box(
+    size,
+    size,
+    feathers(['small']) +
+      el('plumage-waft', { inset: '0', '--d': '5s' }, `<svg class="plumage-whole" viewBox="-58 -58 116 116"><g transform="rotate(14) translate(-1 -51)">${copyOf('small', 0)}</g></svg>`)
+  );
+
+/** A fan of long feathers, `size` px across, opening and closing. */
+export function fan(size) {
+  const n = 11;
+  let out = feathers(['long', 'middle', 'small']);
+  // the long ones, from the outside in, then a shorter row over their feet
+  for (const [kind, len, count] of [
+    ['long', 88, n],
+    ['middle', 55, n - 1],
+  ])
+    for (let i = 0; i < count; i++) {
+      const k = i / (count - 1) - 0.5;
+      out += `<svg class="plumage-whole plumage-open" viewBox="-78 -100 156 156" style="--a:${deg(k * 132)};--b:${deg(k * 84)}"><g transform="rotate(180) scale(${len / 100})">${copyOf(kind, i % 3)}</g></svg>`;
+    }
+  return box(
+    size,
+    size,
+    `${out}<svg class="plumage-whole" viewBox="-78 -100 156 156">${featherRow('small', 9, [-7, 5, 100, 21], [7, 5, -100, 21], 5).replace(/rotate\((-?[\d.]+)\)/g, (_, a) => `rotate(${+a + 180})`)}<circle r="8.4" cy="1" style="fill:color-mix(in srgb, var(--accent-2) 70%, var(--bg))"/><circle r="5.6" cy="1" style="fill:var(--accent)"/><path d="M-3 -1.6Q-1 -4 2 -3.4" style="fill:none;stroke:#fff6d2;stroke-width:1.5;stroke-linecap:round"/></svg>`
+  );
+}
+
+/** A puff of feathers bursting out and floating down, over and over, in a box of `w` x `h` px. */
+export function featherPuff(w, h) {
+  const r = seeded(8);
+  const m = Math.min(w, h);
+  let out = feathers(['loose']);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + between(r, -0.2, 0.2);
+    const [fw, fh] = [w * between(r, 0.12, 0.42), h * between(r, 0.12, 0.36)];
+    const s = m * between(r, 0.24, 0.36);
+    const r0 = between(r, -180, 180);
+    out += el(
+      'plumage-burst',
+      {
+        width: `${fx(s * 0.655)}px`,
+        height: `${fx(s)}px`,
+        margin: `${fx(-s / 2)}px 0 0 ${fx(-s * 0.33)}px`,
+        '--x': `${fx(Math.cos(a) * fw)}px`,
+        '--y': `${fx(Math.sin(a) * fh)}px`,
+        '--r0': deg(r0),
+        '--r1': deg(r0 + between(r, -140, 140)),
+        '--fall': `${fx(h * 0.22)}px`,
+        '--delay': `${fx(-between(r, 0, 0.3) - 1)}s`,
+      },
+      looseFeather(i % 3)
+    );
+  }
+  return box(w, h, out, 'plumage-cut');
+}
+
+/** A quill pen writing a flourish by its pot of ink, `size` px across. */
+export const quill = (size) =>
+  box(
+    size,
+    size,
+    `${feathers(['loose'])}<svg class="plumage-whole" viewBox="0 0 120 120"><path d="M12 101C20 88 30 90 26 100C22 109 13 104 20 97C30 87 44 84 41 96C39 104 33 101 38 95C44 88 54 88 57 97" style="fill:none;stroke:#fff6dc;stroke-width:2;stroke-linecap:round"/>${INK_POT}</svg>` +
+      `<svg class="plumage-whole plumage-write" viewBox="0 0 120 120"><g transform="translate(57 97) rotate(214) scale(.98)">${copyOf('loose', 0)}<path d="M-1.7 -1L-1.2 10L1.6 10L1.3 -1L0 -5Z" style="fill:#f7e4b0"/><path d="M0 -5L-1 1.4L1 1.4Z" style="fill:#2a1b06"/></g></svg>`
+  );
+
+/** A golden egg in a nest of feathers, `size` px across, glinting. */
+export const goldenEgg = (size) =>
+  box(
+    size,
+    size,
+    `${feathers(['small', 'middle', 'loose'])}<svg class="plumage-whole" viewBox="-66 -69 132 132">${defs(rad('plumage-egg', [[0, '#fff3c4'], [0.42, '#ffd24a'], [0.8, '#f09a18'], [1, '#b4600c']], 0.38, 0.3, 0.78))}` +
+      '<ellipse cy="38" rx="48" ry="9" style="fill:#200c00;fill-opacity:.35"/>' +
+      nestRow('middle', 11, 46, 19, 40, 1) +
+      '<path d="M0 -52C17 -52 28 -24 28 -4C28 15 16 27 0 27C-16 27 -28 15 -28 -4C-28 -24 -17 -52 0 -52Z" style="fill:url(#plumage-egg)"/><path d="M-16 -20C-14 -32 -9 -41 -3 -43C-7 -36 -11 -26 -12 -15C-12.6 -11 -17 -13 -16 -20Z" style="fill:#fffbe6;fill-opacity:.85"/><path d="M22 -14C24 4 17 19 2 24" style="fill:none;stroke:#ffe08a;stroke-opacity:.6;stroke-width:2;stroke-linecap:round"/>' +
+      nestRow('middle', 12, 44, 27, 40, -1) +
+      nestRow('small', 11, 33, 33, 30, -1) +
+      '</svg>' +
+      [
+        [68, 18, 15, 0],
+        [30, 40, 10, 1.1],
+        [62, 47, 9, 1.9],
+      ]
+        .map(([x, y, s, t]) => sprite('plumage-twinkle', (size * x) / 100, (size * y) / 100, (size * s) / 100, (size * s) / 100, '-10 -10 20 20', `<path d="${SPARKLE}" style="fill:#fffbe6"/>`, { '--delay': `${-t}s` }))
+        .join('')
+  );
+
+/** Feathers set out like a sun, `size` px across, turning slowly. */
+export const featherSun = (size) =>
+  box(
+    size,
+    size,
+    feathers(['long', 'middle', 'small']) +
+      [
+        ['long', 16, 20, 40, 0],
+        ['middle', 14, 12, 31, 0.5],
+        ['small', 12, 4, 26, 0],
+      ]
+        .map(
+          ([kind, n, from, len, off], k) =>
+            `<svg class="plumage-whole plumage-turn" viewBox="-62 -62 124 124" style="--d:${50 + k * 14}s${k % 2 ? ';animation-direction:reverse' : ''}">${Array.from(
+              { length: n },
+              (_, i) => `<g transform="rotate(${fx(((i + off) * 360) / n)}) translate(0 ${from})">${copyOf(kind, i % 3, len / 100)}</g>`
+            ).join('')}</svg>`
+        )
+        .join('') +
+      '<svg class="plumage-whole" viewBox="-62 -62 124 124"><circle r="9" style="fill:color-mix(in srgb, var(--accent-2) 70%, var(--bg))"/><circle r="6.8" style="fill:var(--accent)"/><path d="M-3.8 -2Q-1.6 -5 2 -4.4" style="fill:none;stroke:#fff6d2;stroke-width:1.5;stroke-linecap:round"/></svg>'
+  );
+
+/** A soft down feather, `size` px across, floating. */
+export const down = (size) =>
+  box(size, size, el('plumage-waft', { inset: '0', '--d': '4.8s' }, `<svg class="plumage-whole" viewBox="-58 -58 116 116"><g transform="rotate(-30) translate(0 -48)">${downFeather(seeded(5))}</g></svg>`));
+@@drawn
+// a four-point sparkle (viewBox -10..10)
+const SPARKLE = 'M0-10C1 -2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z';
+// Hundreds of feathers are too many for SVG: a wing and the bird are painted on
+// canvases instead, each by an element of this file's own, <plumage-paint>,
+// once it's on a page. One at a time, with a frame between one and the next, so
+// that the page never waits for them.
+let latest = {}; // (the last wing worked out: its bands are asked for again and again)
+/** wingBands for the wing grown from `seed` over a place W x H px. */
+function wingFrom(seed, W, H) {
+  const key = `${seed} ${W} ${H}`;
+  if (latest.key !== key) latest = { key, ...wingBands(seeded(+seed), +W, +H) };
+  return latest;
+}
+/** What it can paint, by name. Each is given what the element's data says, the theme's colours and how sharp to paint. */
+const PAINTINGS = {
+  /** A band (see wingBands) of a wing over a place w x h px, grown from a seed. */
+  tier({ seed, w, h, k }, colours, dpr) {
+    const [W, H] = [+w, +h];
+    const { pad, bands } = wingFrom(seed, W, H);
+    const { top, height, rows } = bands[k];
+    const band = { w: W + 2 * pad, h: height, left: -pad, top, rows };
+    return paintBand(band, bandSprites(band, colours, dpr), colours, { W, H, dpr });
+  },
+  /** A part of the bird, `size` px across: its 'wing' or its 'body'. */
+  bird: ({ part, size }, colours, dpr) => paintBird(part, (size / 270) * dpr, colours),
+};
+/** An element that paints one of them. */
+const painting = (what, data, cls = '', style = '') =>
+  `<plumage-paint class="${cls}" style="${style}" data-what="${what}"${Object.entries(data)
+    .map(([name, value]) => ` data-${name}="${typeof value === 'number' ? fx(value) : value}"`)
+    .join('')}></plumage-paint>`;
+let turns = Promise.resolve(); // (over once all those waiting have been painted)
+if (typeof customElements !== 'undefined' && !customElements.get('plumage-paint'))
+  customElements.define(
+    'plumage-paint',
+    class extends HTMLElement {
+      /** It's on a page: it's painted when its turn comes, if it's still there. */
+      connectedCallback() {
+        /** Paint it, then let the next one have its turn. */
+        const paint = (done) => {
+          const { what, ...data } = this.dataset;
+          if (this.isConnected && !this.firstChild)
+            this.append(PAINTINGS[what](data, featherColours(this), Math.min(devicePixelRatio || 1, 1.5)));
+          done();
+        };
+        turns = turns.then(() => new Promise((done) => (this.isConnected ? requestAnimationFrame(() => setTimeout(paint, 0, done)) : done())));
+      }
+    }
+  );
+/** A wing over a place W x H px, grown from `seed`: its three bands, each with something of its own over it. */
+function wing(seed, W, H, over) {
+  const { pad, bands } = wingFrom(seed, W, H);
+  return bands
+    .map(({ k, top, height }) =>
+      el(
+        'bx-frow',
+        {
+          top: `${fx(top)}px`,
+          left: `${fx(-pad)}px`,
+          width: `${fx(W + 2 * pad)}px`,
+          height: `${fx(height)}px`,
+          '--delay': `${fx(k * 1.3 - 4)}s`,
+        },
+        painting('tier', { seed, w: W, h: H, k }) + over[k]
+      )
+    )
+    .join('');
+}
+/** The bird, `size` px across (needs a place 270 : 170). */
+const paintedBird = (size) => goldenBird((part, cls, style) => painting('bird', { part, size }, cls, style));
+
+/** The gradients that SVG feathers (featherArt) are filled with: put these on the page before them. */
+const featherInk = () => {
+  /** One of the theme's colours by name, or white. */
+  const color = (name) => (name === '#fff' ? name : `var(--${name})`);
+  return defs(
+    Object.entries(FEATHER_SHADES)
+      .flatMap(([kind, shades]) =>
+        shades.map(
+          (stops, v) =>
+            `<linearGradient id="plumage-plume-${kind}${v}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">${stops
+              .map(
+                ([at, a, b, share]) =>
+                  `<stop offset="${at}" style="stop-color:color-mix(in srgb, ${color(a)} ${fx(share * 100)}%, ${color(b)})"/>`
+              )
+              .join('')}</linearGradient>`
+        )
+      )
+      .join('')
+  );
+};
+/**
+ * One of the wing's feathers as SVG, 100 long, hanging from 0,0: the same as drawFeather
+ * paints (needs featherInk on the page). fine: how much of its fine detail to
+ * draw: 1: its barbs; 2: those sticking out of its edges too, for a big one.
+ */
+function featherArt(kind, v, fine = 0) {
+  const f = featherShape(kind, v);
+  const ink = `url(#plumage-plume-${kind}${v})`;
+  const pale = 'color-mix(in srgb, var(--accent) 40%, #fff)';
+  const dark = 'color-mix(in srgb, var(--bg) 80%, var(--accent-2))';
+  const small = kind === 'small';
+  /** A shape filled with a colour, at an opacity. */
+  const fill = (d, c, o = 1) => (d ? `<path d="${d}" style="fill:${c};fill-opacity:${o}"/>` : '');
+  /** Lines of a colour, an opacity and a width. */
+  const line = (d, c, o, w) =>
+    d
+      ? `<path d="${d}" style="fill:none;stroke:${c};stroke-opacity:${o};stroke-width:${w};stroke-linecap:round"/>`
+      : '';
+  return (
+    line(f.fluff, pale, 0.75, 0.9) +
+    (fine > 1 ? line(f.fringe, ink, 0.6, 0.5) : '') +
+    fill(f.outline, ink) +
+    fill(f.heart, dark, 0.42) +
+    fill(f.bars, dark, 0.46) +
+    fill(f.shadowSide, dark, 0.2) +
+    (fine ? line(f.barbs, dark, 0.13, 0.55) : '') +
+    line(f.rim, pale, small ? 0.8 : 0.5, small ? 1.7 : 1.1) +
+    fill(f.shaft, pale, 0.9)
+  );
+}
+/** Feathers in a row along a curve: n of them from [x, y, turn (deg), length] to another, bulging by `up`. */
+function featherRow(kind, n, from, to, up = 0) {
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const t = n > 1 ? i / (n - 1) : 0;
+    const [x, y, turn, len] = from.map((a, k) => a + (to[k] - a) * t);
+    out += `<g transform="translate(${fx(x)} ${fx(y - up * Math.sin(t * Math.PI))}) rotate(${fx(turn)}) scale(${fx(len / 100)})">${featherArt(kind, i % 3)}</g>`;
+  }
+  return out;
+}
+/** The gradients and feathers that the pictures here are made of, each drawn once for the others to stamp (see `copyOf`): put this before them. kinds: the ones needed. */
+const feathers = (kinds) =>
+  featherInk() +
+  defs(
+    kinds
+      .flatMap((kind) =>
+        [0, 1, 2].map((v) => `<g id="plumage-one-${kind}${v}">${featherArt(kind, v, 2)}</g><g id="plumage-few-${kind}${v}">${featherArt(kind, v)}</g>`)
+      )
+      .join('')
+  );
+/** A copy of a feather, hanging from 0,0, 100 long (or `s` times that). small: without its finest lines. */
+const copyOf = (kind, v, s = 1, small = false) => `<use href="#plumage-${small ? 'few' : 'one'}-${kind}${v}"${s === 1 ? '' : ` transform="scale(${s})"`}/>`;
+/** A loose feather as a small picture (needs `feathers` on the page), v: which one, 0 to 2. */
+const looseFeather = (v) =>
+  `<svg viewBox="-37 -9 74 124"><path d="${featherShape('loose', v).outline}" style="fill:none;stroke:#200c00;stroke-opacity:.3;stroke-width:7"/>${copyOf('loose', v, 1, true)}</svg>`;
+/** Feathers lying round a nest: n of them, along the back of it (way 1) or its front (-1). (rx, y): how far out and how low. */
+const nestRow = (kind, n, rx, y, len, way) =>
+  Array.from({ length: n }, (_, i) => {
+    const k = (i / (n - 1)) * 2 - 1;
+    const a = way > 0 ? k * 62 + 180 : -k * 78;
+    const [x, dy] = [k * rx * 0.62, way > 0 ? -4 * (1 - k * k) : (k * k - 1) * -5 - 16];
+    return `<g transform="translate(${fx(x)} ${fx(y + dy)}) rotate(${fx(a)}) scale(${len / 100})">${copyOf(kind, (i * 2) % 3)}</g>`;
+  }).join('');
+// a pot of ink, in quill()'s 120 x 120 box
+const INK_POT =
+  '<ellipse cx="92" cy="106" rx="23" ry="4.6" style="fill:#200c00;fill-opacity:.35"/><path d="M84 78H100V84C110 87 113 93 113 99C113 105 109 107 104 107H80C75 107 71 105 71 99C71 93 74 87 84 84Z" style="fill:#3a2709"/><path d="M75.6 95C78 91.6 84 90 92 90C100 90 106 91.6 108.4 95C110 100 107 103.6 103 103.6H81C77 103.6 74 100 75.6 95Z" style="fill:#140b02"/><path d="M76 96C76 91 80 88 86 86.6" style="fill:none;stroke:#fff6dc;stroke-opacity:.55;stroke-width:1.8;stroke-linecap:round"/><path d="M80.4 77C80.4 74.4 85.6 73 92 73C98.4 73 103.6 74.4 103.6 77C103.6 80.4 98.4 81.6 92 81.6C85.6 81.6 80.4 80.4 80.4 77Z" style="fill:var(--accent)"/><ellipse cx="92" cy="76.8" rx="8.8" ry="2.3" style="fill:#140b02"/><path d="M82.2 78.4Q84 80 88 80.4" style="fill:none;stroke:#fff6d2;stroke-width:1;stroke-linecap:round"/>';
+/** A down feather, hanging from 0,0, 100 long: hardly any shaft, and fine soft barbs curling out of it all round. */
+function downFeather(r) {
+  /** How far its puff reaches from the shaft, y down it. */
+  const reach = (y) => 35 * Math.sin(Math.PI * Math.max(0, Math.min(1, (y + 2) / 107)) ** 1.25) ** 0.7;
+  const lots = ['', '', ''];
+  for (let i = 0; i < 260; i++) {
+    const y = 5 + (i / 260) * 82;
+    const side = i % 2 ? 1 : -1;
+    const end = y + between(r, 6, 22) - y * 0.05;
+    const x = side * reach(end) * between(r, 0.6, 1.1);
+    lots[i % 3] += `M0 ${fx(y)}C${fx(x * 0.35)} ${fx(y + 0.5)} ${fx(x * 0.8)} ${fx(y + (end - y) * 0.35)} ${fx(x)} ${fx(end)}`;
+  }
+  for (let i = -14; i <= 14; i++)
+    lots[(i + 15) % 3] += `M0 84C${fx(i * 0.5)} 90 ${fx(i * 1.3)} 96 ${fx(i * 1.75 + between(r, -1, 1))} ${fx(104 - Math.abs(i) * 0.55 + between(r, -3, 2))}`;
+  /** The puff's outline, `k` of its full width. */
+  const puff = (k) => {
+    const ys = [2, 8, 18, 30, 44, 58, 72, 85, 96, 102];
+    const sides = [1, -1].map((side) => ys.map((y) => [side * reach(y) * k, y]));
+    return `M${throughPoints([...sides[0], ...sides[1].reverse()])}Z`;
+  };
+  /** Its barbs, in a colour, a width and an opacity. */
+  const barbs = (d, c, w, o) =>
+    `<path d="${d}" style="fill:none;stroke:${c};stroke-width:${w};stroke-opacity:${o};stroke-linecap:round"/>`;
+  return (
+    [0.95, 0.8, 0.62, 0.42].map((k) => `<path d="${puff(k)}" style="fill:#ffe9ba;fill-opacity:.24"/>`).join('') +
+    barbs(lots[0], '#ffd98a', 0.7, 0.75) +
+    barbs(lots[1], '#fff1cf', 0.55, 0.9) +
+    barbs(lots[2], '#fffdf4', 0.45, 0.95) +
+    barbs('M0 0C.6 30 -.5 60 0 88', '#fff6dc', 1.2, 1)
+  );
+}
+@@css
+/* a picture filling its place */
+.plumage-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* an element that paints its own canvas (see PAINTINGS in plumage.js) */
+.plumage plumage-paint,
+.plumage plumage-paint > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* the bird by itself, hovering */
+.plumage-hover {
+  will-change: transform;
+  animation: plumage-hover 1.44s ease-in-out infinite alternate;
+}
+@keyframes plumage-hover {
+  from {
+    transform: translateY(3%);
+  }
+  to {
+    transform: translateY(-3%);
+  }
+}
+.plumage-hover > .plumage-wing {
+  animation-duration: 0.72s;
+}
+/* a feather, floating */
+.plumage-waft {
+  will-change: transform;
+  animation: plumage-waft var(--d, 4s) ease-in-out infinite alternate;
+}
+@keyframes plumage-waft {
+  from {
+    transform: translate(-1.5%, 1.5%) rotate(-7deg);
+  }
+  to {
+    transform: translate(1.5%, -1.5%) rotate(7deg);
+  }
+}
+/* light running down the rows of a wing, again and again */
+.plumage-run {
+  opacity: 0;
+  animation: plumage-run 6s linear var(--t) infinite;
+}
+@keyframes plumage-run {
+  0%,
+  14%,
+  100% {
+    opacity: 0;
+  }
+  6% {
+    opacity: var(--o);
+  }
+}
+/* the fan's feathers, opening and closing */
+.plumage-open {
+  transform-origin: 50% 64.1%;
+  will-change: transform;
+  animation: plumage-open 3.4s ease-in-out infinite alternate;
+}
+@keyframes plumage-open {
+  0%,
+  12% {
+    transform: rotate(var(--b));
+  }
+  88%,
+  100% {
+    transform: rotate(var(--a));
+  }
+}
+/* feathers bursting out, then floating down */
+.plumage-burst {
+  left: 50%;
+  top: 46%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: plumage-burst 4.4s ease-out var(--delay) infinite;
+}
+.plumage-burst > svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes plumage-burst {
+  0% {
+    transform: rotate(var(--r0)) scale(0.3);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  22% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r0));
+  }
+  72% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: translate(var(--x), calc(var(--y) + var(--fall))) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+/* the pen, writing */
+.plumage-write {
+  transform-origin: 47% 81%;
+  will-change: transform;
+  animation: plumage-write 2.6s ease-in-out infinite;
+}
+@keyframes plumage-write {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: translate(-2.6%, -5%) rotate(-3deg);
+  }
+  36% {
+    transform: translate(-5.4%, 0.6%) rotate(1deg);
+  }
+  54% {
+    transform: translate(-8%, -5.6%) rotate(-3deg);
+  }
+  72% {
+    transform: translate(-10.4%, -1%) rotate(2deg);
+  }
+  86% {
+    transform: translate(-4%, -7%) rotate(-2deg);
+  }
+}
+/* a glint on the egg */
+.plumage-twinkle {
+  will-change: transform, opacity;
+  animation: plumage-twinkle 3s ease-in-out var(--delay) infinite;
+}
+@keyframes plumage-twinkle {
+  0%,
+  40%,
+  100% {
+    transform: scale(0.2) rotate(-20deg);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1) rotate(10deg);
+    opacity: 1;
+  }
+}
+/* the sun's rings of feathers, turning */
+.plumage-turn {
+  will-change: transform;
+  animation: plumage-turn var(--d) linear infinite;
+}
+@keyframes plumage-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@@edit js
+<<<
+  if (typeof document === 'undefined') return new OffscreenCanvas(w, h);
+===
+>>>
+<<<
+/** A blank canvas: an ordinary one on the page, one without a page in a worker. */
+===
+/** A blank canvas. */
+>>>
+<<<
+(js/painting.js can't read CSS variables)
+===
+(a canvas can't use CSS variables)
+>>>
+<<<
+(BIRD in js/painting.js)
+===
+(BIRD, below)
+>>>
+<<<
+(the picture's shape: STAMP in js/painting.js)
+===
+(the picture's shape: STAMP, below)
+>>>
+@@paper linear-gradient(#5a3d10, #7a5418)
+@@items
+{ id: 'bird', name: { en: 'Golden bird', es: 'Pájaro dorado' }, draw: (s) => bird(s) },
+{ id: 'feather', name: { en: 'Golden feather', es: 'Pluma dorada' }, draw: (s) => feather(s) },
+{ id: 'plumage', name: { en: 'Golden plumage', es: 'Plumaje dorado' }, fills: true, wide: true, draw: (w, h) => plumage(w, h) },
+{ id: 'egg', name: { en: 'Golden egg', es: 'Huevo de oro' }, draw: (s) => goldenEgg(s) },
+{ id: 'fan', name: { en: 'Feather fan', es: 'Abanico de plumas' }, draw: (s) => fan(s) },
+{ id: 'falling', name: { en: 'Falling feathers', es: 'Plumas cayendo' }, fills: true, wide: true, draw: (w, h) => fallingFeathers(w, h) },
+{ id: 'quill', name: { en: 'Quill pen', es: 'Pluma de escribir' }, draw: (s) => quill(s) },
+{ id: 'barred', name: { en: 'Barred feather', es: 'Pluma rayada' }, draw: (s) => flightFeather(s) },
+{ id: 'puff', name: { en: 'Puff of feathers', es: 'Nube de plumas' }, fills: true, draw: (w, h) => featherPuff(w, h) },
+{ id: 'sun', name: { en: 'Sun of feathers', es: 'Sol de plumas' }, draw: (s) => featherSun(s) },
+{ id: 'down', name: { en: 'Down feather', es: 'Plumón' }, draw: (s) => down(s) },
+{ id: 'scale', name: { en: 'Small feather', es: 'Pluma pequeña' }, draw: (s) => scaleFeather(s) },

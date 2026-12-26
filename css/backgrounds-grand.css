@@ -308,6 +308,12 @@
   );
   animation: bv-swell-once 3.8s ease-in-out both;
 }
+.bd-lakewarmth {
+  left: 0;
+  right: 0;
+  background: linear-gradient(rgba(255, 180, 92, 0.42), rgba(255, 150, 80, 0.14) 55%, transparent);
+  animation: bv-swell-once 3.8s ease-in-out both;
+}
 
 /* ---------- Temple ---------- */
 /* light moving about behind the rose window (between its glass and its stone) */
@@ -425,15 +431,23 @@
 }
 /* the win: squares of the floor lighting up, and light coming down */
 .bd-blaze {
-  /* (strongest just outside the window, so its glass still shows) */
+  /* (on the wall: the window itself is in front of its middle) */
   background: radial-gradient(
     closest-side,
-    rgba(255, 238, 190, 0.45),
-    rgba(255, 226, 160, 0.2) 24%,
-    rgba(255, 214, 150, 0.6) 46%,
-    rgba(206, 140, 255, 0.24) 66%,
+    rgba(255, 224, 170, 0.75) 40%,
+    rgba(222, 160, 255, 0.34) 64%,
     transparent
   );
+}
+.bd-sunlit {
+  inset: 0;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 236, 0.5),
+    rgba(255, 240, 200, 0.26) 45%,
+    rgba(255, 226, 160, 0.2)
+  );
+  animation: bv-swell-once 3.8s ease-in-out both;
 }
 .bd-square {
   opacity: 0;

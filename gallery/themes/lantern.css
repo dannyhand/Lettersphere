@@ -1,0 +1,314 @@
+/*! Lantern, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for lantern.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.lantern {
+  position: relative;
+}
+.lantern-scene,
+.lantern-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.lantern-scene {
+  background: #3e3350;
+}
+.lantern > * {
+  position: absolute;
+}
+.lantern svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lantern-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lantern-float {
+  animation: lantern-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes lantern-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.lantern-glow {
+  inset: 0;
+}
+
+/* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
+.lantern-sway,
+.lantern-tumble {
+  width: 100%;
+  height: 100%;
+}
+
+.lantern-sway > svg,
+.lantern-tumble > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The fall moves the piece with "translate" and the sway with "transform":
+   two properties, so both animations can run on the one element, each at its
+   own pace. */
+.lantern-fall {
+  top: 0;
+  will-change: transform;
+  animation: lantern-fall var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes lantern-fall {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+
+.lantern-sway {
+  animation: lantern-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes lantern-sway {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+.lantern-fall.lantern-sway {
+  animation:
+    lantern-fall var(--d) linear var(--delay, 0s) infinite,
+    lantern-sway var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.lantern-fall.lantern-tumble {
+  animation:
+    lantern-fall var(--d) linear var(--delay, 0s) infinite,
+    lantern-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+@keyframes lantern-tumble {
+  0% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0)) scaleX(1);
+  }
+  50% {
+    transform: translateX(0) rotate(calc((var(--r0) + var(--r1)) / 2)) scaleX(0.25);
+  }
+  100% {
+    transform: translateX(var(--sx)) rotate(var(--r1)) scaleX(1);
+  }
+}
+
+/* petals also flip over as they fall (squashed sideways mid-swing) */
+.lantern-tumble {
+  animation: lantern-tumble var(--sd) ease-in-out var(--sdelay, 0s) infinite alternate;
+}
+
+.lantern-sway > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* its light on the water: one set of dashes comes up as the other goes down */
+.lantern-shimmer {
+  opacity: 0.5;
+  will-change: opacity;
+  animation: lantern-shimmer 1.7s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes lantern-shimmer {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.lantern-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: lantern-win 4s ease-in-out both;
+}
+@keyframes lantern-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.lantern-win > * {
+  position: absolute;
+}
+
+/* the win: lanterns climbing, and the sky warming */
+.lantern-lift {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: lantern-lift var(--d) cubic-bezier(0.4, 0.15, 0.6, 0.9) var(--t) both;
+}
+@keyframes lantern-lift {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  10%,
+  82% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.9), calc(var(--up) * 0.42)) rotate(4deg);
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+.lantern-warmth {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 60% at 50% 72%,
+    rgba(255, 180, 92, 0.5),
+    rgba(255, 140, 90, 0.18) 60%,
+    transparent
+  );
+  animation: lantern-swell-once 3.8s ease-in-out both;
+}
+@keyframes lantern-swell-once {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+
+.lantern-lakewarmth {
+  left: 0;
+  right: 0;
+  background: linear-gradient(rgba(255, 180, 92, 0.42), rgba(255, 150, 80, 0.14) 55%, transparent);
+  animation: lantern-swell-once 3.8s ease-in-out both;
+}
+
+/* ---------- one thing by itself ---------- */
+/* a drawing filling its place */
+.lantern-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a lantern hanging in the air, and its light wavering */
+.lantern-hang {
+  will-change: transform;
+  animation: lantern-hang 4.5s ease-in-out infinite alternate;
+}
+@keyframes lantern-hang {
+  from {
+    transform: translateY(2.4%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-2.4%) rotate(4deg);
+  }
+}
+.lantern-waver {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+  animation: lantern-waver 1.3s ease-in-out infinite alternate;
+}
+@keyframes lantern-waver {
+  0% {
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* riding on the water */
+.lantern-ride {
+  will-change: transform;
+  animation: lantern-ride 3.4s ease-in-out infinite alternate;
+}
+@keyframes lantern-ride {
+  from {
+    transform: translate(-1.5%, 1.2%) rotate(-1.6deg);
+  }
+  to {
+    transform: translate(1.5%, -1.2%) rotate(1.6deg);
+  }
+}
+/* climbing, from below the picture to above it */
+.lantern-climb {
+  will-change: transform;
+  animation: lantern-climb var(--d) linear var(--delay) infinite;
+}
+@keyframes lantern-climb {
+  50% {
+    transform: translate(var(--dx), calc(var(--up) * 0.5)) rotate(3deg);
+  }
+  to {
+    transform: translate(0, var(--up)) rotate(-3deg);
+  }
+}
+/* swinging from its pole */
+.lantern-swing {
+  will-change: transform;
+  animation: lantern-swing 2.4s ease-in-out infinite alternate;
+}
+@keyframes lantern-swing {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .lantern * {
+    animation: none !important;
+  }
+  .lantern .lantern-fall {
+    translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+  }
+}
+.reduce-motion .lantern * {
+  animation: none !important;
+}
+.reduce-motion .lantern .lantern-fall {
+  translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}

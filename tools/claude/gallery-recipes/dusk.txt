@@ -1,0 +1,291 @@
+@@about
+Just after sunset: planets and a crescent moon going round where the sun went down, an observatory with its dome open, and a village with its lamps lit. It's all SVG, moved by CSS.
+@@one planet
+@@call planet(200, 'ringed')
+@@win Meteors streak down behind the hills, the planets race round, and every lamp in the village comes on.
+@@things
+/** The observatory, `size` px across, its dome open and the light inside brightening and dimming. */
+export function observatory(size) {
+  const k = size / 152;
+  const [x, y] = [size * 0.388, size * 0.85];
+  const g = k * 88;
+  return box(
+    size,
+    size,
+    DUSK_PAINTS +
+      screen(put(OBSERVATORY, x, y, k)) +
+      el('dusk-pulse dusk-domelight', {
+        left: `${fx(x - k * 14 - g / 2)}px`,
+        top: `${fx(y - k * 66 - g / 2)}px`,
+        width: `${fx(g)}px`,
+        height: `${fx(g)}px`,
+        '--o': 0.9,
+        '--rs': 0.6,
+        '--d': '6s',
+      })
+  );
+}
+
+/** One of the things going round in the sky, `size` px across. kind: 'gold', 'banded', 'ringed', 'red', 'blue' or 'moon'. */
+export function planet(size, kind = 'ringed') {
+  const half = kind === 'ringed' ? 78 : 56;
+  return box(
+    size,
+    size,
+    DUSK_PAINTS +
+      sprite('dusk-hover', 0, 0, size, size, `${-half} ${-half} ${half * 2} ${half * 2}`, PLANETS[kind])
+  );
+}
+
+/** The planets going round where the sun went down, each on its own track, filling a box of `w` x `h` px. */
+export function orrery(w, h) {
+  const tall = h > w; // (whole circles about the middle of a tall box, half ones in a wide one)
+  const [x, y] = [w / 2, h * (tall ? 0.48 : 1.02)];
+  const far = tall ? w * 0.49 : Math.min(h * 0.94, w * 0.62); // the outermost track
+  let tracks = '';
+  let out = '';
+  // [what, how far out, its size (both parts of `far`), seconds to go round, where it starts (degrees)]
+  for (const [what, k, s, d, a] of [
+    ['gold', 0.36, 0.1, 24, 220],
+    ['red', 0.53, 0.09, 34, 318],
+    ['ringed', 0.75, 0.21, 48, 246],
+    ['moon', 0.95, 0.15, 64, 306],
+  ]) {
+    const S = far * s;
+    tracks += ring(x, y, far * k);
+    out += el(
+      'dusk-moon dusk-planet',
+      {
+        left: `${fx(x - S / 2)}px`,
+        top: `${fx(y - S / 2)}px`,
+        width: `${fx(S)}px`,
+        height: `${fx(S)}px`,
+        '--a': deg(a),
+        '--R': `${fx(far * k)}px`,
+        '--d': `${d}s`,
+      },
+      `<svg viewBox="-50 -50 100 100" style="transform:rotate(${-a}deg)">${PLANETS[what]}</svg>`
+    );
+  }
+  return box(
+    w,
+    h,
+    DUSK_PAINTS +
+      el('dusk-glow', {
+        background: `radial-gradient(ellipse ${tall ? '60% 26%' : '70% 60%'} at 50% ${tall ? 48 : 100}%, rgba(255, 190, 110, 0.75), rgba(240, 150, 120, 0.35) 50%, transparent), linear-gradient(#2f3a5c, #5a6090 60%, #8f7a96)`,
+      }) +
+      screen(
+        `<path d="${tracks}" style="fill:none;stroke:#fff;stroke-opacity:.3;stroke-width:1;stroke-dasharray:1.5 5;stroke-linecap:round"/>`
+      ) +
+      out,
+    'dusk-cut'
+  );
+}
+
+/** A starry sky with meteors streaking across it, filling a box of `w` x `h` px. */
+export function meteors(w, h) {
+  const r = seeded(6);
+  const m = Math.min(w, h);
+  let stars = '';
+  for (let i = 0; i < 24 + (w * h) / 2500; i++)
+    stars += `<circle cx="${fx(r() * w)}" cy="${fx(r() * h)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:#fff;fill-opacity:${fx(between(r, 0.2, 0.75))}"/>`;
+  let out = '';
+  const n = 7;
+  for (let i = 0; i < n; i++)
+    out += el('dusk-streak', {
+      left: `${fx(w * (((i * 0.618) % 1) * 0.9 - 0.15))}px`,
+      top: `${fx(h * between(r, 0, 0.5))}px`,
+      width: `${fx(m * between(r, 0.4, 0.7))}px`,
+      '--a': deg(between(r, 24, 34)),
+      '--far': `${fx(m * between(r, 0.9, 1.4))}px`,
+      '--delay': `${fx((-7 * i) / n)}s`,
+    });
+  return box(w, h, el('dusk-glow', { background: 'linear-gradient(#232c48, #39456a)' }) + screen(stars) + out, 'dusk-cut');
+}
+
+/** A cottage, `size` px across, the lamps in its windows lit. */
+export const cottageAt = (size) =>
+  box(
+    size,
+    size,
+    screen(put(cottage('#262c42', '#141828') + windows(LAMPS[0], true), size / 2, size * 0.86, size / 44))
+  );
+
+/** The village at night, its lamps going on and off, filling a box of `w` x `h` px. */
+export function village(w, h) {
+  const r = seeded(9);
+  const tall = Math.min(h, w);
+  let houses = '';
+  const lamps = ['', '', ''];
+  // rows of them, from the far one to the near one: [how far down, their size, how far apart (parts of `tall`), the ground, walls, roofs]
+  for (const [y, s, gap, ground, wall, roof] of [
+    [0.44, 0.2, 0.27, '#2f3650', '#262c42', '#1d2236'],
+    [0.68, 0.27, 0.36, '#232941', '#1c2135', '#141828'],
+    [0.96, 0.36, 0.5, '#191d30', '#12162a', '#0c0f1e'],
+  ]) {
+    const foot = h - tall * (1 - y);
+    houses += land([[0, foot - tall * 0.09], [w * 0.4, foot - tall * 0.05], [w * 0.75, foot - tall * 0.1], [w, foot - tall * 0.06]], w, h, ground);
+    for (let i = 0; i < w / (tall * gap); i++) {
+      const at = [tall * gap * (i + between(r, 0.2, 0.8)), foot + tall * between(r, -0.02, 0.02), (tall * s * between(r, 0.85, 1.1)) / 40];
+      houses += put(cottage(wall, roof), ...at);
+      lamps[i % 3] += put(windows(pick(r, LAMPS), r() < 0.6), ...at);
+      houses += put(windows('#0f1322', false), ...at);
+    }
+  }
+  return box(
+    w,
+    h,
+    el('dusk-glow', { background: 'linear-gradient(#4f5a88, #8f7a96 40%, #d99a86 70%)' }) +
+      screen(houses + lamps[0]) +
+      lamps
+        .slice(1)
+        .map((l, i) =>
+          el(
+            'dusk-pulse dusk-lamps',
+            { inset: '0', '--o': 1, '--rs': 1, '--d': `${i ? 11 : 8}s`, '--delay': `${-i * 4 - 2}s` },
+            screen(l)
+          )
+        )
+        .join(''),
+    'dusk-cut'
+  );
+}
+
+/** The telescope, `size` px tall, looking about. */
+export const telescope = (size) =>
+  box(
+    size,
+    size,
+    sprite(
+      'dusk-look',
+      0,
+      0,
+      size,
+      size,
+      '-34 -58 68 68',
+      `<path d="M-14 9L-2 -14H2L14 9H9L0 -8L-9 9Z" style="fill:#232a42"/>` +
+        `<g class="dusk-tube">${TELESCOPE}</g><circle cy="-14" r="4.4" style="fill:#8f9bbd"/>`
+    )
+  );
+
+/** A lamp post, `size` px tall, lit. */
+export const lampPost = (size) =>
+  box(size, size, DUSK_PAINTS + screen(put(LAMP_POST, size / 2, size * 0.94, size / 48)));
+
+/** Pines in a row, `size` px across. Another `seed` grows them another way. */
+export const pineTrees = (size, seed = 5) =>
+  box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.93)}" rx="${fx(size * 0.46)}" ry="${fx(size * 0.04)}" style="fill:#363d58"/>` +
+        pines(
+          seeded(seed),
+          [0.24, 0.48, 0.76].map((x) => [size * x, size * 0.94]),
+          size * 0.8,
+          '#1f2438'
+        )
+    )
+  );
+
+/** Hills behind hills after sunset, filling a box of `w` x `h` px. Another `seed` makes other ones. */
+export function hillsAtDusk(w, h, seed = 4) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  /** A line of hills about `y`. */
+  const line = (y, ph) =>
+    Array.from({ length: 7 }, (_, i) => [(w * i) / 6, y + m * (0.08 * Math.sin(i * 1.7 + ph) + between(r, -0.02, 0.02))]);
+  return box(
+    w,
+    h,
+    el('dusk-glow', {
+      background:
+        'radial-gradient(ellipse 70% 45% at 50% 58%, rgba(255, 190, 110, 0.8), rgba(240, 150, 120, 0.35) 55%, transparent), linear-gradient(#39456a, #5a6090 26%, #8f7a96 44%, #d99a86 58%)',
+    }) +
+      screen(
+        land(line(h * 0.56, 0.4), w, h, '#8a7393') +
+          land(line(h * 0.7, 2.1), w, h, '#6a6488') +
+          land(line(h * 0.84, 1.1), w, h, '#4f5577') +
+          land(line(h * 0.98, 3), w, h, '#363d58')
+      ),
+    'dusk-cut'
+  );
+}
+@@css
+/* a planet, bobbing a little */
+.dusk-hover {
+  will-change: transform;
+  animation: dusk-hover 5s ease-in-out infinite alternate;
+}
+@keyframes dusk-hover {
+  from {
+    transform: translateY(-2%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(2%) rotate(3deg);
+  }
+}
+/* the telescope, turning on its stand */
+.dusk-look > svg {
+  width: 100%;
+  height: 100%;
+}
+.dusk-tube {
+  transform-origin: 0 -14px;
+  animation: dusk-tube 9s ease-in-out infinite alternate;
+}
+@keyframes dusk-tube {
+  0%,
+  12% {
+    transform: rotate(-34deg);
+  }
+  45%,
+  60% {
+    transform: rotate(16deg);
+  }
+  90%,
+  100% {
+    transform: rotate(38deg);
+  }
+}
+/* meteors, one after another */
+.dusk-streak {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 200, 0.55) 60%, #fff);
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: dusk-streak 7s linear var(--delay) infinite;
+}
+@keyframes dusk-streak {
+  0% {
+    transform: rotate(var(--a)) scaleX(0.2);
+    opacity: 0;
+  }
+  3%,
+  8% {
+    opacity: 1;
+  }
+  13%,
+  100% {
+    transform: rotate(var(--a)) translateX(var(--far)) scaleX(1);
+    opacity: 0;
+  }
+}
+@@paper linear-gradient(#39456a, #5a6090 60%, #8f7a96)
+@@items
+{ id: 'ringed-planet', name: { en: 'Ringed planet', es: 'Planeta con anillos' }, draw: (s) => planet(s, 'ringed') },
+{ id: 'observatory', name: { en: 'Observatory', es: 'Observatorio' }, draw: (s) => observatory(s) },
+{ id: 'planets', name: { en: 'Planets going round', es: 'Planetas en órbita' }, fills: true, wide: true, draw: (w, h) => orrery(w, h) },
+{ id: 'moon', name: { en: 'Crescent moon', es: 'Luna creciente' }, draw: (s) => planet(s, 'moon') },
+{ id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => cottageAt(s) },
+{ id: 'meteors', name: { en: 'Shooting stars', es: 'Estrellas fugaces' }, fills: true, draw: (w, h) => meteors(w, h) },
+{ id: 'striped-planet', name: { en: 'Striped planet', es: 'Planeta rayado' }, draw: (s) => planet(s, 'banded') },
+{ id: 'telescope', name: { en: 'Telescope', es: 'Telescopio' }, draw: (s) => telescope(s) },
+{ id: 'village', name: { en: 'Village at night', es: 'Pueblo de noche' }, fills: true, wide: true, draw: (w, h) => village(w, h) },
+{ id: 'red-planet', name: { en: 'Red planet', es: 'Planeta rojo' }, draw: (s) => planet(s, 'red') },
+{ id: 'lamp', name: { en: 'Lamp post', es: 'Farola' }, draw: (s) => lampPost(s) },
+{ id: 'pines', name: { en: 'Pines', es: 'Pinos' }, draw: (s) => pineTrees(s) },
+{ id: 'blue-planet', name: { en: 'Blue planet', es: 'Planeta azul' }, draw: (s) => planet(s, 'blue') },
+{ id: 'hills', name: { en: 'Hills at dusk', es: 'Colinas al anochecer' }, fills: true, draw: (w, h) => hillsAtDusk(w, h) },
+{ id: 'bright-planet', name: { en: 'Bright planet', es: 'Planeta brillante' }, draw: (s) => planet(s, 'gold') },

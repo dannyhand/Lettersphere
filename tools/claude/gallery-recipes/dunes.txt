@@ -1,0 +1,231 @@
+@@about
+A desert in the morning: a pale sun, mesas on the horizon, dune after dune, a line of camels crossing far off, cacti, birds, sand blowing off the crests, and a tumbleweed. It's all SVG, moved by CSS.
+@@one camel
+@@call camel(160)
+@@win A gust: sand streams across the screen and tumbleweeds bowl through.
+@@things
+/** A camel, `size` px long, walking where it is. */
+export const camel = (size) => box(size, size, camelAt(0, size * 0.12, size * 0.75, 1.7, 0));
+
+/** Four camels crossing a ridge of sand, over and over, filling a box of `w` x `h` px. */
+export function camelCaravan(w, h) {
+  const n = 4;
+  const ch = Math.min(h * 0.44, w * 0.2); // how tall a camel is
+  const y = h / 2 + ch * 0.55; // the sand
+  const pace = 1.7; // seconds a step takes
+  const long = ((ch * 40) / 30) * 1.25 * n;
+  // as fast as their feet carry them (see caravan())
+  const reach = 2 * CAMEL_LEG * ch * Math.tan((CAMEL_SWING * Math.PI) / 180);
+  const cross = ((w + long) * pace) / (2 * reach);
+  let camels = '';
+  for (let i = 0; i < n; i++)
+    camels += camelAt((long / n) * i, i % 2 ? ch * 0.03 : 0, ch, pace, pace * i * 0.29);
+  const ridge = [
+    { base: y, amp: ch * 0.03, n: 3, light: '#f3d9b4' },
+    { base: y + ch * 0.62, amp: ch * 0.12, n: 2, light: '#f0cc9b', dark: '#dcae7d' },
+  ];
+  return box(
+    w,
+    h,
+    screen(duneLayers(seeded(4), w, h + ch, ridge)) +
+      el(
+        'dunes-walk',
+        {
+          top: `${fx(y - ch * 0.93)}px`,
+          width: `${fx(long)}px`,
+          height: `${fx(ch)}px`,
+          '--d': `${fx(cross)}s`,
+          '--delay': `${fx(-cross * 0.62)}s`,
+        },
+        camels
+      ),
+    'dunes-cut'
+  );
+}
+
+/** A saguaro cactus, `size` px tall. */
+export const saguaro = (size) =>
+  standing(size, 0.476, '0 0 40 84', `<ellipse cx="22" cy="82.6" rx="17" ry="2.2" style="fill:#a8713f;fill-opacity:.35"/>${cactus('#6f9a67', '#4f7a51')}`);
+
+/** A prickly pear in fruit, `size` px across. */
+export const pricklyPear = (size) =>
+  standing(size * 0.98, 1.11, '1 0 58 52', `<ellipse cx="33" cy="50.4" rx="20" ry="2.2" style="fill:#a8713f;fill-opacity:.35"/>${PRICKLY_PEAR}`);
+
+/** A tumbleweed, `size` px across, rolling where it is. Another `seed` tangles it another way. */
+export const rollingTumbleweed = (size, seed = 71) =>
+  box(
+    size,
+    size,
+    el(
+      'dunes-hop',
+      { left: `${fx(size * 0.06)}px`, top: `${fx(size * 0.09)}px`, width: `${fx(size * 0.88)}px`, height: `${fx(size * 0.88)}px` },
+      `<div class="dunes-spin" style="--sd:3.6s">${tumbleweed(seeded(seed))}</div>`
+    )
+  );
+
+/** A flat-topped mesa, `size` px across. */
+export const flatMesa = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.68)}" rx="${fx(size * 0.5)}" ry="${fx(size * 0.045)}" style="fill:#f0cc9b"/>` +
+        mesa(size / 2, size * 0.69, size * 0.94, size * 0.34)
+    )
+  );
+
+/** The morning sun, `size` px across, its glow breathing. */
+export const sun = (size) =>
+  box(
+    size,
+    size,
+    el('dunes-halo', { left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px` }) +
+      screen(`<circle cx="${fx(size / 2)}" cy="${fx(size / 2)}" r="${fx(size * 0.24)}" style="fill:#fffbe9"/>`)
+  );
+
+/** Dune after dune, filling a box of `w` x `h` px. Another `seed` piles them another way. */
+export function sandDunes(w, h, seed = 71) {
+  const hz = h * 0.16;
+  return box(w, h, screen(duneLayers(seeded(seed), w, h, duneRows(hz, h, Math.min(w, h * 1.4)))), 'dunes-cut');
+}
+
+/** A bird soaring, `size` px across. */
+export const bird = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'dunes-soar',
+      { left: `${fx(size * 0.05)}px`, top: `${fx(size * 0.32)}px`, width: `${fx(size * 0.9)}px`, height: `${fx(size * 0.315)}px` },
+      SOARER
+    )
+  );
+
+/** Sand on the wind, streaming across a box of `w` x `h` px. */
+export function sandOnTheWind(w, h) {
+  const r = seeded(8);
+  const n = Math.round(20 + (8 * Math.max(w, h)) / Math.min(w, h));
+  let grains = '';
+  for (let i = 0; i < n; i++) {
+    const long = i % 3 === 0;
+    const d = between(r, 1.8, 3.4);
+    grains += el('dunes-grain dunes-stream', {
+      top: `${fx((((i * 0.618034) % 1) * 96 + 2))}cqh`,
+      width: `${fx(long ? between(r, 18, 36) : between(r, 1.4, 2.8))}cqmin`,
+      height: `${fx(long ? 0.8 : between(r, 1.4, 2.8))}cqmin`,
+      '--dy': `${fx(between(r, -12, 8))}cqh`,
+      '--d': `${fx(d)}s`,
+      '--delay': `${fx(-r() * d)}s`,
+    });
+  }
+  return box(w, h, grains, 'dunes-cut');
+}
+@@helpers
+/** Something growing in the sand, `h` px tall and `wide` times that across, in the middle of a box, swaying a hair. */
+function standing(size, wide, view, art) {
+  const h = wide > 1 ? size / wide : size;
+  return box(
+    size,
+    size,
+    el(
+      'dunes-cactus',
+      {
+        left: `${fx((size - h * wide) / 2)}px`,
+        top: `${fx((size - h) / 2)}px`,
+        width: `${fx(h * wide)}px`,
+        height: `${fx(h)}px`,
+      },
+      `<svg viewBox="${view}" style="width:100%;height:100%;overflow:visible">${art}</svg>`
+    )
+  );
+}
+@@css
+/* the line of camels, walking from one side of its box to the other */
+.dunes-walk {
+  left: 0;
+  will-change: transform;
+  animation: dunes-walk var(--d) linear var(--delay) infinite;
+}
+@keyframes dunes-walk {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+/* the tumbleweed's little hops as it rolls */
+.dunes-hop {
+  animation: dunes-hop 0.9s cubic-bezier(0.3, 0.6, 0.6, 1) infinite alternate;
+}
+@keyframes dunes-hop {
+  from {
+    transform: translateY(2%);
+  }
+  to {
+    transform: translateY(-6%);
+  }
+}
+.dunes-spin > svg,
+.dunes-soar > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* the sun's glow */
+.dunes-halo {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 205, 0.95) 30%, rgba(255, 226, 160, 0.5) 46%, rgba(255, 226, 160, 0) 70%);
+  will-change: transform, opacity;
+  animation: dunes-halo 5s ease-in-out infinite alternate;
+}
+@keyframes dunes-halo {
+  from {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+/* the bird, tilting as it soars */
+.dunes-soar {
+  will-change: transform;
+  animation: dunes-soar 5s ease-in-out infinite alternate;
+}
+@keyframes dunes-soar {
+  from {
+    transform: translate(3%, 14%) rotate(6deg);
+  }
+  to {
+    transform: translate(-3%, -14%) rotate(-7deg) scale(1.04);
+  }
+}
+/* sand streaming past */
+.dunes-stream {
+  left: 0;
+  background: #e6bd84;
+  will-change: transform;
+  animation: dunes-stream var(--d) linear var(--delay) infinite;
+}
+@keyframes dunes-stream {
+  from {
+    transform: translate(-40cqmin, 0);
+  }
+  to {
+    transform: translate(calc(100cqw + 4cqmin), var(--dy));
+  }
+}
+@@paper linear-gradient(#c8e2ea, #e9ecdc 42%, #fbe7c4)
+@@items
+{ id: 'camel', name: { en: 'Camel', es: 'Camello' }, draw: (s) => camel(s) },
+{ id: 'cactus', name: { en: 'Cactus', es: 'Cactus' }, draw: (s) => saguaro(s) },
+{ id: 'dunes', name: { en: 'Sand dunes', es: 'Dunas de arena' }, fills: true, wide: true, draw: (w, h) => sandDunes(w, h) },
+{ id: 'tumbleweed', name: { en: 'Tumbleweed', es: 'Planta rodadora' }, draw: (s) => rollingTumbleweed(s) },
+{ id: 'prickly-pear', name: { en: 'Prickly pear', es: 'Nopal' }, draw: (s) => pricklyPear(s) },
+{ id: 'caravan', name: { en: 'Camel caravan', es: 'Caravana de camellos' }, fills: true, wide: true, draw: (w, h) => camelCaravan(w, h) },
+{ id: 'mesa', name: { en: 'Mesa', es: 'Meseta' }, draw: (s) => flatMesa(s) },
+{ id: 'sun', name: { en: 'Morning sun', es: 'Sol de la mañana' }, draw: (s) => sun(s) },
+{ id: 'bird', name: { en: 'Soaring bird', es: 'Ave planeando' }, draw: (s) => bird(s) },
+{ id: 'sand', name: { en: 'Sand on the wind', es: 'Arena al viento' }, fills: true, draw: (w, h) => sandOnTheWind(w, h) },

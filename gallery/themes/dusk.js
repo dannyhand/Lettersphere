@@ -1,0 +1,832 @@
+/*! Dusk, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+//
+// Just after sunset: planets and a crescent moon going round where the sun went
+// down, an observatory with its dome open, and a village with its lamps lit.
+// It's all SVG, moved by CSS.
+//
+// To use it in a project of your own, copy this file and dusk.css; they need
+// nothing else. Each function gives a piece of HTML, for a size in pixels:
+//
+//   <link rel="stylesheet" href="dusk.css" />
+//   <div id="scene"></div>
+//   <div id="thing"></div>
+//   <script type="module">
+//     import { background, win, planet } from './dusk.js';
+//     const scene = document.getElementById('scene');
+//     scene.innerHTML = background(800, 500); // the whole scene
+//     scene.onclick = () => win(scene); // its win animation, when it's tapped
+//     document.getElementById('thing').innerHTML = planet(200, 'ringed'); // one thing from it
+//   </script>
+//
+// (Open the page from a web server: browsers don't load modules from a file.)
+//
+// What's in it: background, win, observatory, planet, orrery, meteors,
+// cottageAt, village, telescope, lampPost, pineTrees, hillsAtDusk.
+
+// ---------------- the whole background ----------------
+
+/** The whole scene, `W` x `H` px. */
+export function background(W, H) {
+  const drawing = drawScene(seeded(14), W, H); // (the same numbers every time, so it always looks the same)
+  const n = ++drawings; // (kept for the win, which is painted with the same colours: see `own`)
+  return own(
+    `<div class="dusk dusk-scene" data-n="${n}" style="width:${fx(W)}px;height:${fx(H)}px" data-places='${JSON.stringify(layout)}'>${drawing}</div>`,
+    n
+  );
+}
+
+/**
+ * Dusk: the sun just gone down behind the hills: planets and the moon going
+ * round where it was, an observatory with its dome open, and a village with its
+ * lamps lit.
+ */
+function drawScene(r, W, H) {
+  const M = Math.min(W, H);
+  const wide = W > H * 1.15;
+  const hy = H * (wide ? 0.74 : 0.7); // where the sun went down
+  const at = (y) => fx((hy / H) * 100 * y); // a height in the sky as a % of the window: 0 the top, 1 the horizon
+  let h =
+    DUSK_PAINTS +
+    el('dusk-glow', {
+      background: `radial-gradient(ellipse ${wide ? 60 : 95}% 30% at 50% ${at(1)}%, rgba(255, 190, 110, 0.75), rgba(240, 150, 120, 0.35) 50%, transparent), linear-gradient(#27304d, #39456a 32%, #5a6090 ${at(0.72)}%, #8f7a96 ${at(0.9)}%, #d99a86 ${at(1)}%)`,
+    });
+  let sky = '';
+  for (let i = 0; i < 90; i++) {
+    const y = r() ** 1.5 * hy * 0.8;
+    sky += `<circle cx="${fx(r() * W)}" cy="${fx(y)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:#fff;fill-opacity:${fx(between(r, 0.25, 0.8) * (1 - y / hy))}"/>`;
+  }
+  // the orbits, all about where the sun went down: [radius (of the window's
+  // height), what goes round it, its size, where it starts (degrees)]
+  const orbits = wide
+    ? [
+        [0.3, 'gold', 0.034, 212],
+        [0.47, 'red', 0.036, 318],
+        [0.63, 'ringed', 0.085, 226],
+        [0.8, 'moon', 0.09, 305],
+        [0.98, 'banded', 0.075, 212],
+      ]
+    : [
+        [0.21, 'gold', 0.055, 238],
+        [0.32, 'red', 0.05, 312],
+        [0.43, 'blue', 0.05, 222],
+        [0.555, 'ringed', 0.14, 292],
+        [0.66, 'moon', 0.13, 256],
+      ];
+  let tracks = '';
+  for (const [k] of orbits) tracks += ring(W / 2, hy, H * k);
+  h += strip(
+    W,
+    H,
+    `${sky}<path d="${tracks}" style="fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:1;stroke-dasharray:1.5 5;stroke-linecap:round"/>`,
+    0,
+    hy + M * 0.1
+  );
+  h += el('dusk-shoot', {
+    '--d': '17s',
+    '--delay': '-6s',
+    background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6))',
+  });
+  orbits.forEach(([k, what, s, a], i) => {
+    const S = M * s;
+    h += el(
+      'dusk-moon dusk-planet',
+      {
+        left: `${fx(W / 2 - S / 2)}px`,
+        top: `${fx(hy - S / 2)}px`,
+        width: `${fx(S)}px`,
+        height: `${fx(S)}px`,
+        '--a': deg(a),
+        '--R': `${fx(H * k)}px`,
+        '--d': `${170 + i * 80}s`,
+      },
+      `<svg viewBox="-50 -50 100 100" style="transform:rotate(${-a}deg)">${PLANETS[what]}</svg>`
+    );
+  });
+  h += '<div class="dusk-full dusk-heavens"></div>'; // (the win's meteors go here: behind the hills)
+  // hills behind hills: a line of them about `base`
+  const line = (base, amp, n, ph) =>
+    Array.from({ length: n + 1 }, (_, i) => [
+      (W * i) / n,
+      base + M * amp * Math.sin(i * 1.7 + ph) + M * between(r, -0.012, 0.012),
+    ]);
+  let hills =
+    land(line(hy - M * 0.02, 0.05, 8, 0.4), W, H, '#8a7393') +
+    land(line(hy + M * 0.06, 0.045, 7, 2.1), W, H, '#6a6488') +
+    land(line(hy + M * 0.17, 0.04, 9, 1.1), W, H, '#4f5577');
+  const wood = [];
+  for (let x = 0; x < W; x += M * 0.035)
+    if (r() < 0.6) wood.push([x + between(r, -4, 4), hy + M * (0.2 + 0.03 * Math.sin(x / (M * 0.14)))]);
+  hills += pines(r, wood, M * 0.07, '#454b6b');
+  // the observatory on its hill, level at the top
+  const ox = W * (wide ? 0.545 : 0.27);
+  const oy = H * (wide ? 0.6 : 0.605);
+  const k = (M * 0.23) / 100;
+  const hill = wide
+    ? [
+        [0, H * 0.86],
+        [ox - M * 0.62, H * 0.82],
+        [ox - M * 0.34, oy + M * 0.1],
+        [ox - M * 0.2, oy + M * 0.012],
+      ]
+    : [
+        [0, oy + M * 0.05],
+        [ox - M * 0.18, oy + M * 0.02],
+      ];
+  hill.push(
+    [ox - M * 0.1, oy - M * 0.004],
+    [ox + M * 0.1, oy - M * 0.004],
+    [ox + M * 0.24, oy],
+    [ox + M * 0.36, oy + M * 0.11],
+    [ox + M * 0.52, oy + M * 0.24],
+    [ox + M * 0.8, oy + M * 0.38],
+    [Math.max(W, ox + M), oy + M * (wide ? 0.44 : 0.42)]
+  );
+  let near = land(hill, W, H, '#363d58');
+  // (the path up to the door, from the village)
+  const foot = wide ? H * 0.9 : H * 0.87;
+  const bend = (foot - oy) * 0.5;
+  near += `<path d="M${fx(ox - k * 6)} ${fx(oy + 1)}Q${fx(ox - M * 0.05)} ${fx(oy + bend * 0.45)} ${fx(ox + M * 0.05)} ${fx(oy + bend * 0.85)}T${fx(ox + M * 0.03)} ${fx(foot)}H${fx(ox + M * 0.13)}Q${fx(ox + M * 0.17)} ${fx(oy + bend * 1.35)} ${fx(ox + M * 0.085)} ${fx(oy + bend * 0.8)}T${fx(ox + k * 6)} ${fx(oy + 1)}Z" style="fill:#465071"/>`;
+  // lamps along the path, on one side and then the other: [how far down it, across from its left-hand edge]
+  for (const [t, dx] of [
+    [0.3, -0.016],
+    [0.5, 0.1],
+    [0.74, -0.012],
+    [0.97, 0.1],
+    [1.25, -0.012],
+    ...(wide
+      ? []
+      : [
+          [1.55, 0.115],
+          [1.84, -0.014],
+        ]),
+  ]) {
+    // (its left-hand edge there: two curves, one after the other)
+    const u = t > 1 ? t - 1 : t;
+    /** How far a curve has got by `u` of its way from a to c, bending towards b. */
+    const curve = (a, b, c) => a * (1 - u) ** 2 + 2 * b * u * (1 - u) + c * u * u;
+    const x = t > 1 ? curve(0.05, 0.15, 0.03) : curve(-0.0138, -0.05, 0.05);
+    const y = t > 1 ? curve(0.85, 1.25, 2) : curve(0, 0.45, 0.85);
+    near += put(LAMP_POST, ox + M * (x + dx), oy + bend * y, (M * (0.026 + 0.018 * t)) / 30);
+  }
+  near += pines(
+    r,
+    [-0.24, -0.2, -0.155, 0.27, 0.31, 0.35].map((d) => [
+      ox + M * d,
+      oy + M * (d < 0 ? 0.03 + (wide ? (-d - 0.15) * 0.5 : 0) : 0.075 + (d - 0.27) * 1.05),
+    ]),
+    M * 0.11,
+    '#2a3048'
+  );
+  near += put(OBSERVATORY, ox, oy, k);
+  // the village below: a row of houses beyond, and one close by
+  near += land(line(H * 0.86, 0.03, 6, 3), W, H, '#2f3650');
+  for (let i = 0; i < Math.round(W / (M * 0.115)); i++)
+    near += put(
+      cottage('#262c42', '#1d2236') + windows(pick(r, LAMPS), r() < 0.5),
+      M * 0.115 * (i + between(r, 0.2, 0.8)),
+      H * (0.885 + 0.012 * Math.sin(i * 2)) + M * between(r, 0, 0.02),
+      (M * between(r, 0.07, 0.1)) / 40
+    );
+  near += land(line(H * 0.93, 0.025, 7, 0.2), W, H, '#232941');
+  // the close houses' lamps go on and off, a third of them at a time; one third stay lit
+  const lamps = ['', '', ''];
+  layout.dusk = { hy, lamps: '' };
+  for (let i = 0; i < Math.round(W / (M * 0.19)); i++) {
+    const spot = [
+      M * 0.19 * (i + between(r, 0.15, 0.85)),
+      H * 0.965 + M * between(r, -0.02, 0.02),
+      (M * between(r, 0.11, 0.14)) / 40,
+    ];
+    near += put(cottage('#1c2135', '#141828'), ...spot);
+    const lit = put(windows(pick(r, LAMPS), r() < 0.6), ...spot);
+    lamps[i % 3] += lit;
+    layout.dusk.lamps += lit;
+  }
+  near += lamps[0] + land(line(H * 0.99, 0.012, 8, 1.4), W, H, '#191d30');
+  h += strip(W, H, hills + near, Math.min(oy - M * 0.24, hy - M * 0.12));
+  for (const [i, l] of lamps.slice(1).entries())
+    h += band(
+      W,
+      H,
+      'dusk-pulse dusk-lamps',
+      { '--o': 1, '--rs': 1, '--d': `${i ? 19 : 14}s`, '--delay': `${-i * 6 - 4}s` },
+      l,
+      H * 0.92
+    );
+  // the light inside the dome, brightening and dimming as the keeper moves about
+  const g = M * 0.2;
+  h += el('dusk-pulse dusk-domelight', {
+    left: `${fx(ox - k * 14 - g / 2)}px`,
+    top: `${fx(oy - k * 66 - g / 2)}px`,
+    width: `${fx(g)}px`,
+    height: `${fx(g)}px`,
+    '--o': 0.9,
+    '--rs': 0.6,
+    '--d': '6s',
+  });
+  return h;
+}
+
+// ---------------- the win ----------------
+
+/**
+ * Play the win: what the game does when a level is finished. Meteors streak
+ * down behind the hills, the planets race round, and every lamp in the village
+ * comes on.
+ * place: the element background() was put in. It takes 4 seconds; asked for
+ * again while it's playing, or where less motion is asked for, it does nothing.
+ * Returns whether it started.
+ */
+export function win(place) {
+  const scene = place.querySelector('.dusk-scene');
+  if (!scene || 'win' in scene.dataset || still()) return false;
+  scene.dataset.win = ''; // (playing)
+  hurry(scene.getAnimations({ subtree: true }), 9);
+  Object.assign(layout, JSON.parse(scene.dataset.places)); // (where things are in this one)
+  // The win's pieces come in lots, as some go behind things in the scene. These
+  // are the places of the first ones; what's left goes on top of it all.
+  const places = ['.dusk-heavens'];
+  const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    const layer = document.createElement('div');
+    layer.className = 'dusk-win';
+    layer.innerHTML = own(lot, scene.dataset.n);
+    (places[i] ? scene.querySelector(places[i]) : scene).append(layer);
+    onTheBeat(layer.getAnimations({ subtree: true }));
+    return layer;
+  });
+  setTimeout(() => {
+    layers.forEach((layer) => layer.remove());
+    delete scene.dataset.win;
+  }, WIN_MS + 100);
+  return true;
+}
+
+const WIN_MS = 4000;
+
+/** Does the device, or the page, ask for less motion? */
+const still = () =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.reduce-motion');
+
+/** Speed the scene's own animations up to `peak` times as fast, and back to normal, in small steps over the win. */
+function hurry(animations, peak) {
+  const ease = (x) => x * x * (3 - 2 * x); // (gentle at both ends)
+  /** At `t` of the way through, go at this much of the peak (0 to 1). */
+  const at = (t, much) =>
+    setTimeout(() => {
+      for (const a of animations) a.updatePlaybackRate(1 + (peak - 1) * ease(much));
+    }, t * WIN_MS);
+  for (let i = 1; i <= 6; i++) {
+    at(i / 24, i / 6); // up, over the first quarter
+    at(0.7 + i / 20, 1 - i / 6); // down again, over the last 30%
+  }
+}
+
+/**
+ * Move when each piece of the win starts and ends to the nearest beat (an
+ * eighth and a quarter of a second): pieces that start and stop at the same
+ * moments are much less work for a phone.
+ */
+function onTheBeat(animations) {
+  for (const { effect } of animations) {
+    const { delay, duration, iterations } = effect.getComputedTiming();
+    if (!Number.isFinite(duration * iterations)) continue; // (one that never ends)
+    const start = Math.round(delay / 125) * 125;
+    const end = Math.max(start + 250, Math.round((delay + duration * iterations) / 250) * 250);
+    effect.updateTiming({ delay: start, duration: (end - start) / iterations });
+  }
+}
+
+/**
+ * Win: a meteor shower, streaking out of one point high in the sky and down
+ * behind the hills, while the planets race and every lamp in the village comes on.
+ */
+function drawWin(r, W, H) {
+  const M = Math.min(W, H);
+  const { hy, lamps } = layout.dusk;
+  const G = Math.max(W * 0.9, M * 1.3);
+  let sky = el('dusk-flare dusk-afterglow', {
+    left: `${fx(W * 0.5 - G / 2)}px`,
+    top: `${fx(hy - G * 0.32)}px`,
+    width: `${fx(G)}px`,
+    height: `${fx(G * 0.5)}px`,
+  });
+  const n = 26;
+  for (let i = 0; i < n; i++) {
+    const L = M * between(r, 0.3, 0.6);
+    sky += el('dusk-meteor', {
+      left: `${fx(W * 0.55)}px`,
+      top: `${fx(H * 0.1)}px`,
+      width: `${fx(L)}px`,
+      '--a': deg(((i * 137.5) % 200) - 10 + between(r, -8, 8)), // (out to the sides and down)
+      '--from': `${fx(M * between(r, 0.05, 0.25))}px`,
+      '--to': `${fx(Math.max(W, H) * between(r, 0.5, 0.8))}px`,
+      '--d': `${fx(between(r, 0.7, 1.1))}s`,
+      '--t': `${fx(0.05 + (i / n) * 2.7)}s`,
+    });
+  }
+  return [sky, band(W, H, 'dusk-lampson', {}, lamps, H * 0.92)];
+}
+
+// ---------------- one thing at a time ----------------
+
+/** The observatory, `size` px across, its dome open and the light inside brightening and dimming. */
+export function observatory(size) {
+  const k = size / 152;
+  const [x, y] = [size * 0.388, size * 0.85];
+  const g = k * 88;
+  return box(
+    size,
+    size,
+    DUSK_PAINTS +
+      screen(put(OBSERVATORY, x, y, k)) +
+      el('dusk-pulse dusk-domelight', {
+        left: `${fx(x - k * 14 - g / 2)}px`,
+        top: `${fx(y - k * 66 - g / 2)}px`,
+        width: `${fx(g)}px`,
+        height: `${fx(g)}px`,
+        '--o': 0.9,
+        '--rs': 0.6,
+        '--d': '6s',
+      })
+  );
+}
+
+/** One of the things going round in the sky, `size` px across. kind: 'gold', 'banded', 'ringed', 'red', 'blue' or 'moon'. */
+export function planet(size, kind = 'ringed') {
+  const half = kind === 'ringed' ? 78 : 56;
+  return box(
+    size,
+    size,
+    DUSK_PAINTS +
+      sprite('dusk-hover', 0, 0, size, size, `${-half} ${-half} ${half * 2} ${half * 2}`, PLANETS[kind])
+  );
+}
+
+/** The planets going round where the sun went down, each on its own track, filling a box of `w` x `h` px. */
+export function orrery(w, h) {
+  const tall = h > w; // (whole circles about the middle of a tall box, half ones in a wide one)
+  const [x, y] = [w / 2, h * (tall ? 0.48 : 1.02)];
+  const far = tall ? w * 0.49 : Math.min(h * 0.94, w * 0.62); // the outermost track
+  let tracks = '';
+  let out = '';
+  // [what, how far out, its size (both parts of `far`), seconds to go round, where it starts (degrees)]
+  for (const [what, k, s, d, a] of [
+    ['gold', 0.36, 0.1, 24, 220],
+    ['red', 0.53, 0.09, 34, 318],
+    ['ringed', 0.75, 0.21, 48, 246],
+    ['moon', 0.95, 0.15, 64, 306],
+  ]) {
+    const S = far * s;
+    tracks += ring(x, y, far * k);
+    out += el(
+      'dusk-moon dusk-planet',
+      {
+        left: `${fx(x - S / 2)}px`,
+        top: `${fx(y - S / 2)}px`,
+        width: `${fx(S)}px`,
+        height: `${fx(S)}px`,
+        '--a': deg(a),
+        '--R': `${fx(far * k)}px`,
+        '--d': `${d}s`,
+      },
+      `<svg viewBox="-50 -50 100 100" style="transform:rotate(${-a}deg)">${PLANETS[what]}</svg>`
+    );
+  }
+  return box(
+    w,
+    h,
+    DUSK_PAINTS +
+      el('dusk-glow', {
+        background: `radial-gradient(ellipse ${tall ? '60% 26%' : '70% 60%'} at 50% ${tall ? 48 : 100}%, rgba(255, 190, 110, 0.75), rgba(240, 150, 120, 0.35) 50%, transparent), linear-gradient(#2f3a5c, #5a6090 60%, #8f7a96)`,
+      }) +
+      screen(
+        `<path d="${tracks}" style="fill:none;stroke:#fff;stroke-opacity:.3;stroke-width:1;stroke-dasharray:1.5 5;stroke-linecap:round"/>`
+      ) +
+      out,
+    'dusk-cut'
+  );
+}
+
+/** A starry sky with meteors streaking across it, filling a box of `w` x `h` px. */
+export function meteors(w, h) {
+  const r = seeded(6);
+  const m = Math.min(w, h);
+  let stars = '';
+  for (let i = 0; i < 24 + (w * h) / 2500; i++)
+    stars += `<circle cx="${fx(r() * w)}" cy="${fx(r() * h)}" r="${fx(between(r, 0.5, 1.5))}" style="fill:#fff;fill-opacity:${fx(between(r, 0.2, 0.75))}"/>`;
+  let out = '';
+  const n = 7;
+  for (let i = 0; i < n; i++)
+    out += el('dusk-streak', {
+      left: `${fx(w * (((i * 0.618) % 1) * 0.9 - 0.15))}px`,
+      top: `${fx(h * between(r, 0, 0.5))}px`,
+      width: `${fx(m * between(r, 0.4, 0.7))}px`,
+      '--a': deg(between(r, 24, 34)),
+      '--far': `${fx(m * between(r, 0.9, 1.4))}px`,
+      '--delay': `${fx((-7 * i) / n)}s`,
+    });
+  return box(
+    w,
+    h,
+    el('dusk-glow', { background: 'linear-gradient(#232c48, #39456a)' }) + screen(stars) + out,
+    'dusk-cut'
+  );
+}
+
+/** A cottage, `size` px across, the lamps in its windows lit. */
+export const cottageAt = (size) =>
+  box(
+    size,
+    size,
+    screen(put(cottage('#262c42', '#141828') + windows(LAMPS[0], true), size / 2, size * 0.86, size / 44))
+  );
+
+/** The village at night, its lamps going on and off, filling a box of `w` x `h` px. */
+export function village(w, h) {
+  const r = seeded(9);
+  const tall = Math.min(h, w);
+  let houses = '';
+  const lamps = ['', '', ''];
+  // rows of them, from the far one to the near one: [how far down, their size, how far apart (parts of `tall`), the ground, walls, roofs]
+  for (const [y, s, gap, ground, wall, roof] of [
+    [0.44, 0.2, 0.27, '#2f3650', '#262c42', '#1d2236'],
+    [0.68, 0.27, 0.36, '#232941', '#1c2135', '#141828'],
+    [0.96, 0.36, 0.5, '#191d30', '#12162a', '#0c0f1e'],
+  ]) {
+    const foot = h - tall * (1 - y);
+    houses += land(
+      [
+        [0, foot - tall * 0.09],
+        [w * 0.4, foot - tall * 0.05],
+        [w * 0.75, foot - tall * 0.1],
+        [w, foot - tall * 0.06],
+      ],
+      w,
+      h,
+      ground
+    );
+    for (let i = 0; i < w / (tall * gap); i++) {
+      const at = [
+        tall * gap * (i + between(r, 0.2, 0.8)),
+        foot + tall * between(r, -0.02, 0.02),
+        (tall * s * between(r, 0.85, 1.1)) / 40,
+      ];
+      houses += put(cottage(wall, roof), ...at);
+      lamps[i % 3] += put(windows(pick(r, LAMPS), r() < 0.6), ...at);
+      houses += put(windows('#0f1322', false), ...at);
+    }
+  }
+  return box(
+    w,
+    h,
+    el('dusk-glow', { background: 'linear-gradient(#4f5a88, #8f7a96 40%, #d99a86 70%)' }) +
+      screen(houses + lamps[0]) +
+      lamps
+        .slice(1)
+        .map((l, i) =>
+          el(
+            'dusk-pulse dusk-lamps',
+            { inset: '0', '--o': 1, '--rs': 1, '--d': `${i ? 11 : 8}s`, '--delay': `${-i * 4 - 2}s` },
+            screen(l)
+          )
+        )
+        .join(''),
+    'dusk-cut'
+  );
+}
+
+/** The telescope, `size` px tall, looking about. */
+export const telescope = (size) =>
+  box(
+    size,
+    size,
+    sprite(
+      'dusk-look',
+      0,
+      0,
+      size,
+      size,
+      '-34 -58 68 68',
+      `<path d="M-14 9L-2 -14H2L14 9H9L0 -8L-9 9Z" style="fill:#232a42"/>` +
+        `<g class="dusk-tube">${TELESCOPE}</g><circle cy="-14" r="4.4" style="fill:#8f9bbd"/>`
+    )
+  );
+
+/** A lamp post, `size` px tall, lit. */
+export const lampPost = (size) =>
+  box(size, size, DUSK_PAINTS + screen(put(LAMP_POST, size / 2, size * 0.94, size / 48)));
+
+/** Pines in a row, `size` px across. Another `seed` grows them another way. */
+export const pineTrees = (size, seed = 5) =>
+  box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.93)}" rx="${fx(size * 0.46)}" ry="${fx(size * 0.04)}" style="fill:#363d58"/>` +
+        pines(
+          seeded(seed),
+          [0.24, 0.48, 0.76].map((x) => [size * x, size * 0.94]),
+          size * 0.8,
+          '#1f2438'
+        )
+    )
+  );
+
+/** Hills behind hills after sunset, filling a box of `w` x `h` px. Another `seed` makes other ones. */
+export function hillsAtDusk(w, h, seed = 4) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  /** A line of hills about `y`. */
+  const line = (y, ph) =>
+    Array.from({ length: 7 }, (_, i) => [
+      (w * i) / 6,
+      y + m * (0.08 * Math.sin(i * 1.7 + ph) + between(r, -0.02, 0.02)),
+    ]);
+  return box(
+    w,
+    h,
+    el('dusk-glow', {
+      background:
+        'radial-gradient(ellipse 70% 45% at 50% 58%, rgba(255, 190, 110, 0.8), rgba(240, 150, 120, 0.35) 55%, transparent), linear-gradient(#39456a, #5a6090 26%, #8f7a96 44%, #d99a86 58%)',
+    }) +
+      screen(
+        land(line(h * 0.56, 0.4), w, h, '#8a7393') +
+          land(line(h * 0.7, 2.1), w, h, '#6a6488') +
+          land(line(h * 0.84, 1.1), w, h, '#4f5577') +
+          land(line(h * 0.98, 3), w, h, '#363d58')
+      ),
+    'dusk-cut'
+  );
+}
+
+// ---------------- how they're drawn ----------------
+
+// Where the things that the win needs were drawn: drawScene notes them here, and
+// the scene keeps them until its win is played.
+const layout = {};
+
+/** Little pines standing at `spots` ([x, y] each), about s tall, in one shape. */
+const pines = (r, spots, s, colour) =>
+  `<path d="${spots
+    .map(([x, y]) => {
+      const t = s * between(r, 0.65, 1.2);
+      const w = t * 0.2;
+      return `M${fx(x)} ${fx(y - t)}l${fx(w * 0.7)} ${fx(t * 0.4)}h${fx(-w * 0.3)}l${fx(w * 0.8)} ${fx(t * 0.6)}H${fx(x - w * 1.2)}l${fx(w * 0.8)} ${fx(-t * 0.6)}h${fx(-w * 0.3)}Z`;
+    })
+    .join('')}" style="fill:${colour}"/>`;
+
+// A telescope pointing straight up, held at (0, 0).
+const TELESCOPE = `<rect x="-6" y="-44" width="12" height="52" rx="2" style="fill:#39425f"/><rect x="-8" y="-50" width="16" height="9" rx="2" style="fill:#2a3149"/><rect x="-6" y="-44" width="4" height="52" style="fill:#5b678c"/>`;
+
+// An observatory standing on (0, 0), its dome 100 across: the dome open, the
+// telescope looking out, light in the windows, and the keeper's house against
+// its right-hand side.
+const OBSERVATORY =
+  `<path d="M44 1V-20H86V1Z" style="fill:#6f7b9e"/><path d="M41 -19L65 -34L90 -19Z" style="fill:#4a5474"/><path d="M60 -15h10v9h-10Z" style="fill:#ffdf9a"/>` +
+  `<path d="M-47 1V-34H47V1Z" style="fill:url(#dusk-wall)"/><path d="M-54 -34H54V-41H-54Z" style="fill:#8f9bbd"/><path d="M-54 -34H54V-37H-54Z" style="fill:#5c6787"/>` +
+  `<path d="M-50 -41A50 50 0 0 1 50 -41Z" style="fill:url(#dusk-dome)"/>` +
+  `<path d="M-32 -41A54 54 0 0 1 -6 -90A54 54 0 0 1 9 -90.4A62 62 0 0 0 -9 -41Z" style="fill:#ffcf75"/><path d="M-32 -41A54 54 0 0 1 -6 -90L1 -90.8A60 60 0 0 0 -21 -41Z" style="fill:#fff0c4"/>` +
+  `<g transform="translate(-17 -62) rotate(-32)">${TELESCOPE}</g>` +
+  `<path d="M16 -88A50 50 0 0 1 34 -41M30 -81A50 50 0 0 1 44 -41" style="fill:none;stroke:#7683a8;stroke-width:1.4"/>` +
+  `<path d="M-8 1V-20A8 8 0 0 1 8 -20V1Z" style="fill:#ffd98a"/><path d="M0 1V-28" style="stroke:#6b5a4a;stroke-width:1.6"/>` +
+  `<path d="M-35 -24h11v12h-11ZM24 -24h11v12h-11Z" style="fill:#ffdf9a"/>`;
+
+/** A cottage standing on (0, 0), about 40 wide, with a chimney. */
+const cottage = (wall, roof) =>
+  `<path d="M-16 0V-15H16V0Z" style="fill:${wall}"/><path d="M8 -20V-31H13V-17ZM-20 -14L0 -30L20 -14Z" style="fill:${roof}"/>`;
+
+/** That cottage's windows (one or two), lit. */
+const windows = (lit, two) =>
+  `<path d="M-10 -11h7v7h-7Z${two ? 'M4 -11h7v7h-7Z' : ''}" style="fill:${lit}"/>`;
+
+// What goes round in Dusk's sky, each in a 100-unit drawing about (0, 0).
+const PLANETS = {
+  gold: `<circle r="46" style="fill:url(#dusk-gold)"/>`,
+  banded: `<circle r="46" style="fill:#e9cfae"/><path d="M-43 -16H43A46 46 0 0 1 45.6 -5H-45.6A46 46 0 0 1 -43 -16ZM-44.7 11H44.7A46 46 0 0 1 40 23H-40A46 46 0 0 1 -44.7 11Z" style="fill:#c98f6b"/><path d="M-34 -31H34A46 46 0 0 1 38 -26H-38A46 46 0 0 1 -34 -31Z" style="fill:#d9ac86"/><ellipse cx="18" cy="17" rx="9" ry="4.6" style="fill:#b5583e"/><circle r="46" style="fill:url(#dusk-dark)"/>`,
+  ringed: `<path d="M-72 22A76 20 -17 0 1 72 -22" style="fill:none;stroke:#cdb98f;stroke-width:9;stroke-opacity:.75"/><circle r="32" style="fill:#ecd49a"/><path d="M-31 -8L30 -12V-4L-32 1Z" style="fill:#d8b878"/><circle r="32" style="fill:url(#dusk-dark)"/><path d="M-72 22A76 20 -17 0 0 72 -22" style="fill:none;stroke:#e8d7ac;stroke-width:9"/>`,
+  red: `<circle r="40" style="fill:#e58a68"/><path d="M-22 -33.4A40 40 0 0 1 22 -33.4Q0 -24 -22 -33.4Z" style="fill:#fbe9dd"/><path d="M-30 6Q-10 -6 8 6T36 4Q30 20 10 18T-30 6Z" style="fill:#c56a4c"/><circle r="40" style="fill:url(#dusk-dark)"/>`,
+  blue: `<circle r="44" style="fill:#8fb0ff"/><path d="M-41 -16Q0 -6 41 -16A44 44 0 0 1 42.7 -10.6Q0 -.6 -42.7 -10.6A44 44 0 0 1 -41 -16ZM-43.6 6Q0 16 43.6 6A44 44 0 0 1 42.5 11.4Q0 21.4 -42.5 11.4A44 44 0 0 1 -43.6 6Z" style="fill:#b9ceff"/><circle r="44" style="fill:url(#dusk-dark)"/>`,
+  // (its dark side is there too, faintly lit: no stars show through it)
+  moon: `<circle r="47.5" style="fill:#333e63"/><path d="M14 -46A48 48 0 1 0 46 14A38 38 0 1 1 14 -46Z" style="fill:#fff3d6"/>`,
+};
+
+const LAMPS = ['#ffd27a', '#ffc35c', '#ffe3a6'];
+
+/** A lamp post standing on (0, 0), 30 tall, lit. */
+const LAMP_POST =
+  `<circle cy="-26" r="17" style="fill:url(#dusk-lamplight)"/><path d="M0 0V-22" style="stroke:#1c2135;stroke-width:1.8;stroke-linecap:round"/>` +
+  `<path d="M-3.4 -22H3.4L4.4 -29H-4.4Z" style="fill:#ffe0a0"/><path d="M-5.4 -28.6L0 -33L5.4 -28.6Z" style="fill:#1c2135"/>`;
+
+// The paints of Dusk's drawings: the observatory's walls and dome, the bright
+// planet, the dark side of the others, and lamplight.
+const DUSK_PAINTS = defs(
+  lin(
+    'dusk-wall',
+    [
+      [0, '#d5dbec'],
+      [0.5, '#a7b0cc'],
+      [1, '#737e9f'],
+    ],
+    [0, 0, 1, 0]
+  ) +
+    lin(
+      'dusk-dome',
+      [
+        [0, '#f4f6fc'],
+        [0.45, '#c3cbe0'],
+        [1, '#76819f'],
+      ],
+      [0, 0, 1, 0]
+    ) +
+    rad(
+      'dusk-gold',
+      [
+        [0, '#fffbe6'],
+        [0.6, '#ffe9a8'],
+        [1, '#ffcf5c'],
+      ],
+      0.4,
+      0.38,
+      0.6
+    ) +
+    lin(
+      'dusk-dark',
+      [
+        [0.35, '#1d2338', 0],
+        [1, '#1d2338', 0.6],
+      ],
+      [0, 0, 1, 0.4]
+    ) +
+    rad('dusk-lamplight', [
+      [0, '#ffd98a', 0.6],
+      [0.35, '#ffb95e', 0.24],
+      [1, '#ffb95e', 0],
+    ])
+);
+
+// ---------------- small helpers ----------------
+
+let drawings = 0;
+/** Give what's in a drawing (its gradients and clip paths) ids that no other drawing on the page has: they end in its number. */
+function own(html, n = ++drawings) {
+  return html.replace(/( id="|url\(#|href="#)([\w-]+)/g, `$1$2-${n}`);
+}
+
+/** Random numbers (0 to 1) from a seed: the same seed always gives the same ones. */
+function seeded(seed) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** A number cut to 2 decimals, to keep the HTML short. */
+const fx = (n) => Math.round(n * 100) / 100;
+/** An absolutely positioned element with CSS variables for its animation. */
+function el(cls, vars, inner = '') {
+  const style = Object.entries(vars)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';');
+  return `<div class="${cls}" style="${style}">${inner}</div>`;
+}
+/** A random number from a to b. */
+const between = (r, a, b) => a + r() * (b - a);
+/** An angle for CSS: 12.345 -> "12.35deg". */
+const deg = (d) => `${fx(d)}deg`;
+/** One of a list, at random. */
+const pick = (r, list) => list[Math.floor(r() * list.length)];
+/** An SVG as big as the scene, drawn in its pixels. */
+const screen = (inner, cls = 'dusk-full') => `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
+/** SVG drawn in its own units, put at (x, y) and scaled by s (sx, sy to stretch or flip). */
+const put = (inner, x, y, sx, sy = sx) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${+sx.toFixed(4)} ${+sy.toFixed(4)})">${inner}</g>`;
+/** A small picture as its own element: its top left at (x, y), w wide and h tall, the SVG in a `box` viewBox. */
+const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
+  el(
+    cls,
+    { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
+    `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
+  );
+/** A lumpy line through points [[x, y]...]: smooth, passing between them. */
+function lumps(pts) {
+  let d = `M${fx(pts[0][0])} ${fx(pts[0][1])}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    d += `Q${fx(pts[i][0])} ${fx(pts[i][1])} ${fx((pts[i][0] + pts[i + 1][0]) / 2)} ${fx((pts[i][1] + pts[i + 1][1]) / 2)}`;
+  }
+  const last = pts[pts.length - 1];
+  return `${d}L${fx(last[0])} ${fx(last[1])}`;
+}
+/**
+ * A colour gradient for <defs>, down the shape unless `way` says otherwise
+ * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
+ * opacity (1 if left out)].
+ */
+function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
+  return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
+}
+/** A round colour gradient for <defs>: its middle at (cx, cy) and its reach r, in parts of the shape. */
+function rad(id, stops, cx = 0.5, cy = 0.5, r = 0.5) {
+  return `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${gradientStops(stops)}</radialGradient>`;
+}
+/** The stops of a gradient: [offset, colour, opacity] each. */
+function gradientStops(stops) {
+  return stops
+    .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
+    .join('');
+}
+/** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
+function defs(inner) {
+  return `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
+}
+/** A circle as path commands, so many can share one <path>. */
+const ring = (x, y, q) =>
+  `M${fx(x - q)} ${fx(y)}a${fx(q)} ${fx(q)} 0 1 1 ${fx(q * 2)} 0a${fx(q)} ${fx(q)} 0 1 1 ${fx(-q * 2)} 0`;
+/** An SVG in the scene's own pixels, but only its part from `top` down to `bottom`: the phone needn't keep a picture of the rest. */
+const strip = (W, H, inner, top, bottom = H) => {
+  const y = Math.max(0, Math.floor(top));
+  const h = Math.ceil(bottom) - y;
+  return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
+};
+/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+function band(W, H, cls, vars, inner, top, bottom = H) {
+  const y = Math.max(0, Math.floor(top));
+  const h = Math.ceil(bottom) - y;
+  return sprite(cls, 0, y, W, h, `0 ${y} ${fx(W)} ${h}`, inner, vars);
+}
+/**
+ * Ground right across the screen, W x H: a lumpy top edge through `pts`
+ * ([x, y] from x = 0 to W), run on past both sides of the screen (or it would
+ * curl down at the corners), and filled down to the bottom.
+ */
+function land(pts, W, H, colour) {
+  const past = W * 0.15;
+  const all = [[-past, pts[0][1]], ...pts, [W + past, pts[pts.length - 1][1]]];
+  return `<path d="${lumps(all)}V${fx(H + 6)}H${fx(-past)}Z" style="fill:${colour}"/>`;
+}
+
+/** The box one thing comes in. */
+const box = (w, h, inside, cls = '') =>
+  own(`<div class="dusk ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
+
+// ---------------- for Lettersphere's Gallery page ----------------
+// (not needed in a project of your own)
+
+/** The colours behind its things in the Gallery. */
+export const paper = 'linear-gradient(#39456a, #5a6090 60%, #8f7a96)';
+
+/** Its things, in the Gallery's order: names in English and Spanish, and what draws each, `size` px across. fills: it's drawn edge to edge instead, `w` x `h` px; wide: its tile is two wide. */
+export const items = [
+  {
+    id: 'ringed-planet',
+    name: { en: 'Ringed planet', es: 'Planeta con anillos' },
+    draw: (s) => planet(s, 'ringed'),
+  },
+  { id: 'observatory', name: { en: 'Observatory', es: 'Observatorio' }, draw: (s) => observatory(s) },
+  {
+    id: 'planets',
+    name: { en: 'Planets going round', es: 'Planetas en órbita' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => orrery(w, h),
+  },
+  { id: 'moon', name: { en: 'Crescent moon', es: 'Luna creciente' }, draw: (s) => planet(s, 'moon') },
+  { id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => cottageAt(s) },
+  {
+    id: 'meteors',
+    name: { en: 'Shooting stars', es: 'Estrellas fugaces' },
+    fills: true,
+    draw: (w, h) => meteors(w, h),
+  },
+  {
+    id: 'striped-planet',
+    name: { en: 'Striped planet', es: 'Planeta rayado' },
+    draw: (s) => planet(s, 'banded'),
+  },
+  { id: 'telescope', name: { en: 'Telescope', es: 'Telescopio' }, draw: (s) => telescope(s) },
+  {
+    id: 'village',
+    name: { en: 'Village at night', es: 'Pueblo de noche' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => village(w, h),
+  },
+  { id: 'red-planet', name: { en: 'Red planet', es: 'Planeta rojo' }, draw: (s) => planet(s, 'red') },
+  { id: 'lamp', name: { en: 'Lamp post', es: 'Farola' }, draw: (s) => lampPost(s) },
+  { id: 'pines', name: { en: 'Pines', es: 'Pinos' }, draw: (s) => pineTrees(s) },
+  { id: 'blue-planet', name: { en: 'Blue planet', es: 'Planeta azul' }, draw: (s) => planet(s, 'blue') },
+  {
+    id: 'hills',
+    name: { en: 'Hills at dusk', es: 'Colinas al anochecer' },
+    fills: true,
+    draw: (w, h) => hillsAtDusk(w, h),
+  },
+  {
+    id: 'bright-planet',
+    name: { en: 'Bright planet', es: 'Planeta brillante' },
+    draw: (s) => planet(s, 'gold'),
+  },
+];

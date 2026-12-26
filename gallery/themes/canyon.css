@@ -1,0 +1,379 @@
+/*! Canyon, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for canyon.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.canyon {
+  position: relative;
+}
+.canyon-scene,
+.canyon-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.canyon-scene {
+  background: #62304a;
+}
+.canyon > * {
+  position: absolute;
+}
+.canyon svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.canyon [class*='canyon-'] {
+  position: absolute;
+}
+
+.canyon [class*='canyon-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canyon-shape {
+  will-change: transform;
+}
+
+.canyon-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.canyon-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.canyon-float {
+  animation: canyon-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes canyon-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.canyon-twinkle {
+  animation: canyon-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes canyon-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.canyon-glow {
+  inset: 0;
+}
+
+/* the sun's glow, breathing */
+.canyon-sunglow {
+  border-radius: 50%;
+  margin: -25cqmin 0 0 -25cqmin;
+  background: radial-gradient(
+    circle,
+    rgba(255, 247, 214, 0.75),
+    rgba(255, 233, 181, 0.28) 40%,
+    transparent 68%
+  );
+  will-change: transform, opacity;
+  animation: canyon-sunglow 7s ease-in-out infinite alternate;
+}
+@keyframes canyon-sunglow {
+  from {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+/* light between the trees, slowly brightening and dimming */
+.canyon-shafts {
+  animation: canyon-shafts 9s ease-in-out infinite alternate;
+}
+@keyframes canyon-shafts {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* a win: the sun blazing up (made small and stretched: see sunburst in js/backgrounds-scenes.js) */
+.canyon-sunburst,
+.canyon-rays {
+  will-change: transform, opacity;
+  animation: canyon-sunburst 3.6s ease-out 0.1s both;
+}
+@keyframes canyon-sunburst {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+.canyon-rays {
+  animation-name: canyon-rays;
+}
+@keyframes canyon-rays {
+  0% {
+    transform: scale(0.9) rotate(-14deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(3) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+/* a cap's light, breathing */
+.canyon-halo {
+  border-radius: 50%;
+  will-change: transform, opacity;
+  animation: canyon-halo var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes canyon-halo {
+  from {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* the waterfall: a narrow window with streaks of water sliding down inside it */
+.canyon-falls {
+  overflow: hidden;
+  border-radius: 1.4cqmin 1.4cqmin 0 0;
+  background: linear-gradient(rgba(236, 252, 252, 0.85), rgba(190, 232, 236, 0.62));
+}
+
+.canyon .canyon-falls > svg {
+  animation: canyon-falls var(--d) linear infinite;
+}
+@keyframes canyon-falls {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* the ram's head, up and down now and then */
+.canyon-graze {
+  transform-origin: 62% 41%;
+  will-change: transform;
+  animation: canyon-graze 7s ease-in-out infinite;
+}
+@keyframes canyon-graze {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  56%,
+  84% {
+    transform: rotate(13deg);
+  }
+}
+
+/* a hawk wheeling: the outer piece goes across and back, the inner one up and
+   down half a beat behind, banking as it turns */
+.canyon-wheel {
+  will-change: transform;
+  animation: canyon-wheel var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes canyon-wheel {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+.canyon-wheel2 {
+  width: 100%;
+  height: 100%;
+  animation: canyon-wheel2 var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes canyon-wheel2 {
+  from {
+    transform: translateY(calc(var(--dy) * -1)) rotate(-9deg);
+  }
+  to {
+    transform: translateY(var(--dy)) rotate(9deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.canyon-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: canyon-win 4s ease-in-out both;
+}
+@keyframes canyon-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.canyon-win > * {
+  position: absolute;
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.canyon-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: canyon-lit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes canyon-lit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Blossom: petals blown across, flowers bursting open */
+.canyon-gust {
+  left: -8cqw;
+  opacity: 0;
+  animation: canyon-gust var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes canyon-gust {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(118cqw, var(--dy));
+    opacity: 0;
+  }
+}
+
+/* the win's glitter on the sea */
+.canyon-glint {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffe9a6 40%, transparent 70%);
+  opacity: 0;
+  animation: canyon-glint 0.9s ease-out var(--t) both;
+}
+@keyframes canyon-glint {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* the win's flock: wings beating */
+.canyon-flapwing {
+  width: 100%;
+  height: 100%;
+  animation: canyon-flapwing var(--sd) ease-in-out infinite alternate;
+}
+@keyframes canyon-flapwing {
+  to {
+    transform: scaleY(0.3);
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.canyon-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* birds going over */
+.canyon-across {
+  will-change: transform;
+  animation: canyon-across var(--d) linear var(--delay) infinite;
+}
+@keyframes canyon-across {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .canyon * {
+    animation: none !important;
+  }
+  .canyon .canyon-twinkle {
+    opacity: 0.45;
+  }
+}
+.reduce-motion .canyon * {
+  animation: none !important;
+}
+.reduce-motion .canyon .canyon-twinkle {
+  opacity: 0.45;
+}

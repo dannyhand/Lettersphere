@@ -317,6 +317,11 @@ html:has(.g-look) {
 .g-behind > :not(.g-look) * {
   animation-play-state: paused !important;
 }
+/* (and what the big view covers isn't drawn at all: a page full of moving
+   pieces is a lot for a phone to hold while the picture grows) */
+.g-behind > :not(.g-look) {
+  visibility: hidden;
+}
 
 /* ---------- from page to page: the picture that was tapped grows into the page ---------- */
 .g-twin {

@@ -5,8 +5,12 @@ definitions, levels and name filter, check them, and look after the server.
 None of it is served to players or included in the app.
 
 Run commands from the repo's top folder unless a section says otherwise. Every
-script also explains itself in a comment at its top, and `answer-words.mjs` and
-`similar-levels.mjs` print their options with `--help`.
+script also explains itself in a comment at its top, and `answer-words.mjs`,
+`similar-levels.mjs` and those in `tools/claude/` print their options with
+`--help`.
+
+`tools/claude/` holds the scripts Claude made for itself, to look at the game,
+measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 
 ## Setup
 
@@ -15,7 +19,7 @@ script also explains itself in a comment at its top, and `answer-words.mjs` and
   and Prettier.
 - **Python 3**: `pip install orjson` for the word list and definitions;
   `pip install playwright pillow && playwright install chromium` for the images
-  and screenshots.
+  and screenshots; `pip install numpy` as well for `tools/claude/`.
 
 ## Common jobs
 
@@ -37,6 +41,8 @@ script also explains itself in a comment at its top, and `answer-words.mjs` and
 | Change how a pet is drawn, or add one | `node tools/pet-art.mjs` (see [Images](#images)) |
 | Change the stone of Castle's and Treasure's wheel and buttons | `node tools/retro-art.mjs` (see [Images](#images)) |
 | Add a theme to the Gallery, or change one there | see [The Gallery](#the-gallery) |
+| See the game in any theme, size, screen or language | `python3 tools/claude/pictures.py` (see [Tools for Claude](#tools-for-claude)) |
+| Measure how smoothly it runs on a slow phone | `python3 tools/claude/speed.py` (see [Tools for Claude](#tools-for-claude)) |
 
 After changing levels, always run `node tools/check-levels.mjs`. The release
 runs it too and stops if it finds a problem.
@@ -452,13 +458,19 @@ three files in `gallery/themes/`: `<id>.js` and `<id>.css`, which draw it and
 need nothing else, and `<id>.webp`, its picture on the first page.
 
 The game has its own copy of the art, in `js/backgrounds-*.js`, so **a change to
-one belongs in the other too**.
+one belongs in the other too**. For most themes a script makes the Gallery's
+copy from the game's, with a recipe for the rest
+([make-gallery-theme.mjs](#make-gallery-thememjs-a-themes-gallery-files-from-the-games-code)):
+run it again after changing the game's, and change the recipe, not the two
+files, which it writes over. Daylight, Mint and Coral have no recipe: they were
+written by hand, and are changed by hand.
 
 To add a theme:
-1. Write its two files. `gallery/themes/mint.js` is a good one to start from:
-   the whole background, its win, a function for each thing in it, and `items`,
-   the list the page shows. Use the same seed and draw things in the same order
-   as the game does, and the background comes out the same.
+1. Write its recipe and run `make-gallery-theme.mjs`. Or write its two files:
+   `gallery/themes/mint.js` is a good one to start from. It has the whole
+   background, its win, a function for each thing in it, and `items`, the list
+   the page shows. Use the same seed and draw things in the same order as the
+   game does, and the background comes out the same.
 2. Add its id to `READY` in `gallery/gallery.js`.
 3. Make its picture, and check it:
 
@@ -474,11 +486,13 @@ node tools/check-gallery.mjs coral          the check (all of them with no name)
 - the three files are there, and the theme is in `READY`;
 - the `.js` imports nothing and the `.css` loads nothing, so the two work in
   anyone's project;
-- every class and animation starts with the theme's id, and every class used is
-  in its `.css`;
+- every class and animation starts with the theme's id, every class used is in
+  its `.css`, and no two animations share a name (the later one would win);
 - everything draws with no broken numbers at several sizes, and two drawings on
   one page don't share an `id`;
 - each thing has an address of its own, and a name in every language.
+
+[gallery.py](#gallerypy-the-gallerys-themes) looks closer, in a browser.
 
 ---
 
@@ -514,6 +528,150 @@ backed up.)
 - The backups are root-only, since they hold the key.
 
 The install steps are in the README, under backups.
+
+---
+
+## Tools for Claude
+
+`tools/claude/` is for looking at the game in a browser without a person there,
+measuring it, and checking a change before a pull request. They were made by
+Claude for Claude, but they're ordinary commands, and anyone can run them.
+
+- They open the repo's own files, so no web server is needed, with a made-up
+  player's save. The game's server (`api/`) isn't there: that's the game offline.
+- Pictures go in a folder called `lettersphere` in the computer's temporary
+  folder, or wherever `--out` says.
+- `--themes` takes ids (`reef,swamp`), groups (`light`, `semi-dark`, `dark`,
+  `special`) or `all`; `--sizes` takes windows (`412x883,1280x800`).
+- They need Playwright, Pillow and numpy (see [Setup](#setup)), and
+  `playwright install firefox webkit` to try the other browsers.
+
+**What to run before a pull request**
+
+| After changing | Run |
+|---|---|
+| Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it |
+| The Gallery page itself | `gallery.py behaves`, `gallery.py pages` |
+| Anything that animates, or runs often | `speed.py`, with `--against main` |
+| Anything that adds elements, timers or listeners | `leaks.py` |
+| The dictionary | `dictionary-changes.py` |
+| Any code | `uncommented.py` |
+
+### pictures.py: the game, in any theme, size, screen and language
+
+```
+python3 tools/claude/pictures.py --themes reef,swamp                        being played
+python3 tools/claude/pictures.py --themes mint --screens all --lang es --sizes 256x560
+python3 tools/claude/pictures.py --themes mint --screens won                the Level Complete card
+python3 tools/claude/pictures.py --themes volcano --scene                   its background alone
+python3 tools/claude/pictures.py --themes volcano --win 1500,2300           moments of its win
+python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'         something tapped first
+python3 tools/claude/pictures.py --themes all --scene --still --against main
+```
+
+Puts every picture on one `sheet.png`, and prints what looks wrong: errors,
+files that are missing, sideways scrolling, text cut off or running off the
+screen. `--engine firefox` or `webkit` tries another browser. `--against` takes
+the same pictures as things were on a branch, and says how much of each changed:
+0% shows that tidying up some code changed nothing to look at.
+
+### speed.py: how smoothly it runs on a slow phone
+
+```
+python3 tools/claude/speed.py game --themes reef,swamp       swiping, and the win
+python3 tools/claude/speed.py game --themes dark --against main
+python3 tools/claude/speed.py gallery --themes reef          its page in the Gallery
+python3 tools/claude/speed.py trace --themes autumn          what takes the time in its win
+```
+
+Slows the browser's processor down 4 times, about a mid-range Android phone of
+2020. Swiping should stay near 60 frames per second, and a win over 55. Two runs
+can differ by several, so compare versions with `--against`, which takes turns
+between them, and run nothing else at the time.
+
+### leaks.py: does anything keep growing?
+
+```
+python3 tools/claude/leaks.py                         all of: levels screens themes swiping gallery
+python3 tools/claude/leaks.py themes --themes dark
+```
+
+Repeats something round after round, and counts the memory, elements, listeners,
+timers and animations left after each. Names what goes on growing. `levels` also
+plays 42 levels through to the end, and `screens` opens every screen, so they
+find errors too.
+
+### tiles.py: can the empty tiles be seen?
+
+`python3 tools/claude/tiles.py --themes semi-dark` measures how far each empty
+tile's colour is from the background just around it. If many are hard to see,
+give the theme a `cellEmpty` of its own in `js/themes.js`.
+
+### gallery.py: the Gallery's themes
+
+```
+python3 tools/claude/gallery.py things reef             everything in it, on one sheet
+python3 tools/claude/gallery.py big reef crab clam      some of its things, big
+python3 tools/claude/gallery.py pages reef              the page, its win, and each thing opened
+python3 tools/claude/gallery.py compare reef            is its scene the same as the game's?
+python3 tools/claude/gallery.py example reef            does the example in its file work?
+python3 tools/claude/gallery.py behaves reef            does the page do what it should?
+```
+
+`compare` should find a few hundredths of a percent at most (half a percent for
+Plumage, whose feathers are painted a second time). `behaves` tries the taps, keys, swipes, the browser's
+Back button, a file that won't load, and less motion, and prints a ✓ or ✗ each.
+
+### make-gallery-theme.mjs: a theme's Gallery files, from the game's code
+
+```
+node tools/claude/make-gallery-theme.mjs reef           make its .js and .css again
+node tools/claude/make-gallery-theme.mjs all            every theme that has a recipe
+node tools/claude/make-gallery-theme.mjs all --check    which ones would change? (changes nothing)
+```
+
+Takes the theme's background and win from `js/backgrounds-*.js`, with every
+function, style and animation they use, and changes what must change for the two
+files to work by themselves in anyone's project. The rest comes from its recipe,
+`tools/claude/gallery-recipes/<id>.txt`: what the theme is, the functions that
+draw one thing each, and the list for the page. The comment at the top of the
+script says what goes in a recipe. The notes it prints are worth a glance, but
+most are fine ("two names met" only means that one was changed).
+
+Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
+
+### film.py: a short film of a theme
+
+```
+python3 tools/claude/film.py volcano                    its scene, then its win (a .gif)
+python3 tools/claude/film.py volcano --out volcano.mp4
+python3 tools/claude/film.py reef --thing crab          one of its things in the Gallery
+```
+
+To show someone how something moves. It's smooth however slow the computer is.
+Needs `ffmpeg`.
+
+### dictionary-changes.py: what a change to the dictionary really changed
+
+`python3 tools/claude/dictionary-changes.py` compares the word lists and
+definitions with `origin/main` (or `--since` a tag or commit), without using the
+scripts that made the change: the words in and out, the meanings that changed,
+how many levels the new words can be found on, and anything that's wrong, such
+as an answer that's no longer a word.
+
+### uncommented.py: functions without a comment
+
+`python3 tools/claude/uncommented.py` lists the functions in the repo that have
+no comment saying what they're for. It should end with "0 without a comment".
+
+### lib.py: for writing another one
+
+What they share: `browser()` opens a page, `save()` makes a player's save,
+`open_game()` goes to a screen with it, `swipe()` plays a word, `slow_down()` and
+`frames()` measure, `old_copy()` gets an older version, and `sheet()` puts
+pictures together. The comment at its top has an example. A script worth keeping
+goes in this folder, with its lines here.
 
 ---
 

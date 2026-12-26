@@ -16,7 +16,22 @@
 // HTML. They're exported at the bottom and joined to the rest in
 // js/backgrounds.js.
 
-import { fx, el, between, deg, pick, screen, put, sprite, cluster, dot, mix, lumps } from './bg-kit.js';
+import {
+  fx,
+  el,
+  between,
+  deg,
+  pick,
+  screen,
+  put,
+  sprite,
+  cluster,
+  dot,
+  mix,
+  lumps,
+  oval,
+  view,
+} from './bg-kit.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
@@ -618,32 +633,46 @@ function campfireWin(r, W, H) {
 // The water's colour at the reef's depth: shaded and far things lean towards it.
 const WATER = '#2f4189';
 
-/** How high a mound of rock stands (0 to 1) at t (0 to 1) across it: things growing on it are planted there. */
-const domed = (t) => Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.7);
-
-/** A mound of rock, w wide and h high, centred on x = 0 with its foot along y = 0: lit along the top, pitted below. */
+/**
+ * A mound of rock, w wide and h high, centred on x = 0 with its foot along
+ * y = 0: lit along the top, pitted below. Returns its picture, and top(x): how
+ * high it stands at x, for things to be planted on it.
+ */
 function rock(r, w, h, fill, light, shade) {
   const pts = [[-w / 2, 0]];
   const n = 9;
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    pts.push([-w / 2 + w * t + between(r, -0.02, 0.02) * w, -h * domed(t) * between(r, 0.84, 1.08)]);
+    const dome = Math.pow(Math.sin(Math.PI * t), 0.6);
+    pts.push([-w / 2 + w * t + between(r, -0.02, 0.02) * w, -h * dome * between(r, 0.86, 1.06)]);
   }
   pts.push([w / 2, 0]);
-  // the light from above catches the top: the same line, a little way in
-  const rim = pts.slice(2, -2).map(([x, y]) => [x * 0.9, y + h * 0.1]);
+  /** How high it stands at x (0 beyond its ends). */
+  const top = (x) => {
+    const k = pts.findIndex((p) => p[0] >= x);
+    if (k < 1) return 0;
+    const [[x0, y0], [x1, y1]] = [pts[k - 1], pts[k]];
+    return -(y0 + (y1 - y0) * ((x - x0) / (x1 - x0 || 1)));
+  };
+  // the light from above lies along the top: a crescent, thickest in the middle
+  const inner = pts.slice(1, -1).map(([x, y], i) => [x * 0.95, y + h * 0.17 * Math.sin((Math.PI * i) / n)]);
   let pits = '';
-  for (let i = 0; i < 5; i++) {
-    const t = between(r, 0.16, 0.84);
-    const y = -h * domed(t) * between(r, 0.12, 0.5);
-    pits += `<ellipse cx="${fx(-w / 2 + w * t)}" cy="${fx(y)}" rx="${fx(w * between(r, 0.018, 0.04))}" ry="${fx(h * between(r, 0.03, 0.06))}"/>`;
+  let crust = '';
+  for (let i = 0; i < 12; i++) {
+    const x = (between(r, -0.42, 0.42) * w * (i % 3 ? 1 : 0.7)) | 0;
+    const y = -top(x) * between(r, 0.12, 0.62);
+    const spot = oval(x, y, w * between(r, 0.012, 0.03), h * between(r, 0.02, 0.045));
+    if (i % 2) pits += spot;
+    else crust += spot;
   }
-  return (
-    `<ellipse cx="0" cy="0" rx="${fx(w * 0.54)}" ry="${fx(h * 0.16)}" style="fill:#3a4283;fill-opacity:.45"/>` +
-    `<path d="${lumps(pts)}Z" style="fill:${fill}"/>` +
-    `<path d="${lumps(rim)}" style="fill:none;stroke:${light};stroke-opacity:.6;stroke-width:${fx(h * 0.1)};stroke-linecap:round;stroke-linejoin:round"/>` +
-    `<g style="fill:${shade};fill-opacity:.55">${pits}</g>`
-  );
+  return {
+    svg:
+      `<ellipse cx="0" cy="0" rx="${fx(w * 0.54)}" ry="${fx(h * 0.16)}" style="fill:#3a4283;fill-opacity:.45"/>` +
+      `<path d="${lumps(pts)}Z" style="fill:${fill}"/>` +
+      `<path d="${lumps(pts.slice(1, -1))}L${lumps(inner.reverse()).slice(1)}Z" style="fill:${light};fill-opacity:.6"/>` +
+      `<path d="${pits}" style="fill:${shade};fill-opacity:.55"/><path d="${crust}" style="fill:${light};fill-opacity:.4"/>`,
+    top,
+  };
 }
 
 /** A branching coral, h tall, growing from (0, 0): antlers that fork and fork again, paler at the tips. */
@@ -678,7 +707,7 @@ function branchCoral(r, h, colour, spread = 1) {
       0
     )
   );
-  const tones = [mix(colour, WATER, 0.32), mix(colour, WATER, 0.16), colour, colour];
+  const tones = [mix(colour, WATER, 0.2), mix(colour, WATER, 0.1), colour, colour];
   return (
     d
       .map(
@@ -722,16 +751,23 @@ function brainCoral(r, w, h, colour) {
   let furrows = '';
   for (let k = 1; k <= 4; k++) {
     const f = k / 4.7;
-    for (let i = 0; i <= 28; i++) {
-      const a = Math.PI * (i / 28);
-      const wob = 1 + Math.sin(a * (5 + k * 2) + k * 1.3) * 0.075;
-      furrows += `${i ? 'L' : 'M'}${fx(-Math.cos(a) * (w / 2) * f * wob)} ${fx(-Math.sin(a) * h * f * wob)}`;
+    const [n, at] = [4 + k * 2, between(r, 0, 6)];
+    const line = [];
+    for (let i = 0; i <= 34; i++) {
+      const a = Math.PI * (0.02 + (i / 34) * 0.96);
+      const wob = 1 + (Math.sin(a * n + at) * 0.055 + Math.sin(a * (n * 2 + 3) + k) * 0.03);
+      line.push([-Math.cos(a) * (w / 2) * f * wob, -Math.sin(a) * h * f * wob]);
     }
+    furrows += lumps(line);
   }
+  const half = w / 2;
+  const dome = `M${fx(-half)} ${fx(-h * 0.06)}C${fx(-half * 1.02)} ${fx(-h * 0.72)} ${fx(-half * 0.56)} ${fx(-h)} 0 ${fx(-h)}C${fx(half * 0.56)} ${fx(-h)} ${fx(half * 1.02)} ${fx(-h * 0.72)} ${fx(half)} ${fx(-h * 0.06)}Q${fx(half * 0.7)} ${fx(h * 0.1)} 0 ${fx(h * 0.1)}Q${fx(-half * 0.7)} ${fx(h * 0.1)} ${fx(-half)} ${fx(-h * 0.06)}Z`;
   return (
-    `<path d="M${fx(-w / 2)} 0A${fx(w / 2)} ${fx(h)} 0 0 1 ${fx(w / 2)} 0Z" style="fill:${colour}"/>` +
-    `<path d="${furrows}" style="fill:none;stroke:${mix(colour, '#3a2a66', 0.45)};stroke-width:${fx(Math.max(1, w * 0.024))};stroke-linecap:round;stroke-linejoin:round"/>` +
-    `<ellipse cx="${fx(-w * 0.14)}" cy="${fx(-h * 0.68)}" rx="${fx(w * 0.16)}" ry="${fx(h * 0.1)}" style="fill:#fff;fill-opacity:.2"/>`
+    `<path d="${dome}" style="fill:${colour}"/>` +
+    // (its right side turned from the light)
+    `<path d="M${fx(half * 0.3)} ${fx(-h * 0.95)}C${fx(half * 0.86)} ${fx(-h * 0.84)} ${fx(half * 1.02)} ${fx(-h * 0.5)} ${fx(half)} ${fx(-h * 0.06)}Q${fx(half * 0.7)} ${fx(h * 0.1)} ${fx(half * 0.1)} ${fx(h * 0.1)}C${fx(half * 0.6)} ${fx(-h * 0.1)} ${fx(half * 0.7)} ${fx(-h * 0.6)} ${fx(half * 0.3)} ${fx(-h * 0.95)}Z" style="fill:${mix(colour, '#3a2a66', 0.45)};fill-opacity:.35"/>` +
+    `<path d="${furrows}" style="fill:none;stroke:${mix(colour, '#3a2a66', 0.45)};stroke-width:${fx(Math.max(1, w * 0.022))};stroke-linecap:round;stroke-linejoin:round"/>` +
+    `<ellipse cx="${fx(-w * 0.17)}" cy="${fx(-h * 0.74)}" rx="${fx(w * 0.13)}" ry="${fx(h * 0.08)}" transform="rotate(-24 ${fx(-w * 0.17)} ${fx(-h * 0.74)})" style="fill:#fff;fill-opacity:.28"/>`
   );
 }
 
@@ -745,8 +781,9 @@ function sponge(r, n, h, colour) {
     const x = (i - (n - 1) / 2) * h * 0.2 + between(r, -0.03, 0.03) * h;
     s +=
       `<g transform="translate(${fx(x)} 0) rotate(${fx((i - (n - 1) / 2) * between(r, 5, 11))})">` +
-      `<path d="M${fx(-ww / 2)} 0L${fx(-ww * 0.58)} ${fx(-hh)}H${fx(ww * 0.58)}L${fx(ww / 2)} 0Z" style="fill:${colour}"/>` +
-      `<path d="M${fx(-ww * 0.5)} 0L${fx(-ww * 0.58)} ${fx(-hh)}H${fx(-ww * 0.2)}L${fx(-ww * 0.16)} 0Z" style="fill:#fff;fill-opacity:.2"/>` +
+      `<path d="M${fx(-ww / 2)} 0L${fx(-ww * 0.58)} ${fx(-hh)}H${fx(ww * 0.58)}L${fx(ww / 2)} 0Q0 ${fx(ww * 0.34)} ${fx(-ww / 2)} 0Z" style="fill:${colour}"/>` +
+      `<path d="M${fx(ww / 2)} 0L${fx(ww * 0.58)} ${fx(-hh)}H${fx(ww * 0.18)}L${fx(ww * 0.14)} ${fx(ww * 0.15)}Q${fx(ww * 0.34)} ${fx(ww * 0.12)} ${fx(ww / 2)} 0Z" style="fill:${dark};fill-opacity:.32"/>` +
+      `<path d="M${fx(-ww * 0.36)} ${fx(-hh * 0.1)}L${fx(-ww * 0.42)} ${fx(-hh * 0.86)}" style="stroke:#fff;stroke-opacity:.35;stroke-width:${fx(ww * 0.13)};stroke-linecap:round"/>` +
       `<ellipse cx="0" cy="${fx(-hh)}" rx="${fx(ww * 0.58)}" ry="${fx(ww * 0.2)}" style="fill:${mix(colour, '#ffffff', 0.25)}"/>` +
       `<ellipse cx="0" cy="${fx(-hh)}" rx="${fx(ww * 0.4)}" ry="${fx(ww * 0.12)}" style="fill:${dark}"/>` +
       '</g>';
@@ -754,20 +791,37 @@ function sponge(r, n, h, colour) {
   return s;
 }
 
-/** A table coral: a wide plate, w across, on a short stalk on (0, 0). */
+/** A table coral: a wide knobbly plate, w across, on a short stalk on (0, 0). */
 function tableCoral(r, w, colour) {
-  const hh = w * between(r, 0.3, 0.42);
+  const hh = w * between(r, 0.32, 0.42);
   let dots = '';
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 14; i++) {
     const a = r() * Math.PI * 2;
     const d = Math.sqrt(r()) * 0.86;
-    dots += `<circle cx="${fx(Math.cos(a) * d * w * 0.44)}" cy="${fx(-hh - w * 0.02 + Math.sin(a) * d * w * 0.07)}" r="${fx(w * 0.012)}"/>`;
+    dots += oval(
+      Math.cos(a) * d * w * 0.44,
+      -hh - w * 0.025 + Math.sin(a) * d * w * 0.075,
+      w * 0.016,
+      w * 0.011
+    );
   }
+  // the plate's edge: a wobbly oval, and the same again lower down for its thickness
+  const edge = Array.from({ length: 20 }, (_, i) => {
+    const a = (i / 20) * Math.PI * 2;
+    const k = between(r, 0.93, 1.05);
+    return [Math.cos(a) * (w / 2) * k, Math.sin(a) * w * 0.108 * k];
+  });
+  /** The plate, its middle at y. */
+  const plate = (y) => `${lumps([...edge, edge[0], edge[1]].map(([x, dy]) => [x, dy + y]))}Z`;
+  const under = mix(colour, WATER, 0.42);
+  let ribs = '';
+  for (let i = -3; i <= 3; i++)
+    ribs += `M${fx(i * w * 0.012)} ${fx(-hh * 0.45)}Q${fx(i * w * 0.05)} ${fx(-hh * 0.86)} ${fx(i * w * 0.125)} ${fx(-hh + w * 0.03)}`;
   return (
-    `<path d="M${fx(-w * 0.09)} 0L${fx(-w * 0.05)} ${fx(-hh)}H${fx(w * 0.05)}L${fx(w * 0.09)} 0Z" style="fill:${mix(colour, WATER, 0.4)}"/>` +
-    `<ellipse cx="0" cy="${fx(-hh)}" rx="${fx(w / 2)}" ry="${fx(w * 0.13)}" style="fill:${mix(colour, WATER, 0.25)}"/>` +
-    `<ellipse cx="0" cy="${fx(-hh - w * 0.025)}" rx="${fx(w / 2)}" ry="${fx(w * 0.105)}" style="fill:${colour}"/>` +
-    `<g style="fill:${mix(colour, '#ffffff', 0.5)}">${dots}</g>`
+    `<path d="M${fx(-w * 0.13)} ${fx(w * 0.02)}C${fx(-w * 0.05)} ${fx(-hh * 0.2)} ${fx(-w * 0.05)} ${fx(-hh * 0.5)} ${fx(-w * 0.34)} ${fx(-hh)}H${fx(w * 0.34)}C${fx(w * 0.05)} ${fx(-hh * 0.5)} ${fx(w * 0.05)} ${fx(-hh * 0.2)} ${fx(w * 0.13)} ${fx(w * 0.02)}Q0 ${fx(w * 0.05)} ${fx(-w * 0.13)} ${fx(w * 0.02)}Z" style="fill:${under}"/>` +
+    `<path d="${ribs}" style="fill:none;stroke:${mix(colour, WATER, 0.2)};stroke-width:${fx(Math.max(1, w * 0.012))};stroke-linecap:round"/>` +
+    `<path d="${plate(-hh + w * 0.018)}" style="fill:${mix(colour, WATER, 0.25)}"/><path d="${plate(-hh - w * 0.02)}" style="fill:${colour}"/>` +
+    `<path d="${dots}" style="fill:${mix(colour, '#ffffff', 0.55)}"/>`
   );
 }
 
@@ -878,28 +932,82 @@ const MANTA =
   '<path d="M66 25C60 14 48 6 35 1C39 11 37 21 30 26.5L3 30L30 33.5C37 39 39 49 35 59C48 54 60 46 66 35C64.5 32 64.5 28 66 25Z"/>' +
   '<path d="M65.5 25.5C69 25 72 23 73 19.5M65.5 34.5C69 35 72 37 73 40.5" style="fill:none;stroke-width:2.4;stroke-linecap:round"/>';
 
-/** A starfish, R across its arms, centred on (0, 0). */
+/** A starfish, R from its middle to the end of an arm, lying on (0, 0). */
 function starfish(R, colour) {
   let d = '';
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
-    const q = i % 2 ? R * 0.42 : R;
-    d += `${i ? 'L' : 'M'}${fx(Math.cos(a) * q)} ${fx(Math.sin(a) * q)}`;
-  }
+  let shade = '';
   let dots = '';
+  /** A point at an angle (deg, 0 straight up) and a distance (in parts of R). */
+  const at = (a, k) => {
+    const t = ((a - 90) * Math.PI) / 180;
+    return `${fx(Math.cos(t) * k * R)} ${fx(Math.sin(t) * k * R)}`;
+  };
   for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-    dots += `<circle cx="${fx(Math.cos(a) * R * 0.5)}" cy="${fx(Math.sin(a) * R * 0.5)}" r="${fx(R * 0.07)}"/>`;
+    const a = i * 72;
+    // (round the end of an arm, then down into the corner between it and the next)
+    d += `${i ? 'L' : 'M'}${at(a - 11, 0.86)}Q${at(a, 1.12)} ${at(a + 11, 0.86)}Q${at(a + 26, 0.46)} ${at(a + 36, 0.42)}Q${at(a + 46, 0.46)} ${at(a + 61, 0.86)}`;
+    shade += `M0 0L${at(a, 0.98)}L${at(a + 11, 0.86)}Q${at(a + 26, 0.46)} ${at(a + 36, 0.42)}Z`;
+    for (const k of [0.3, 0.52, 0.72]) {
+      const [x, y] = at(a, k).split(' ').map(Number);
+      dots += oval(x, y, R * 0.055, R * 0.055);
+    }
   }
-  return `<path d="${d}Z" style="fill:${colour};stroke:${colour};stroke-width:${fx(R * 0.22)};stroke-linejoin:round"/><g style="fill:${mix(colour, '#ffffff', 0.5)}">${dots}<circle r="${fx(R * 0.09)}"/></g>`;
+  return (
+    `<path d="${d}Z" transform="translate(${fx(R * 0.08)} ${fx(R * 0.13)})" style="fill:#3a4283;fill-opacity:.5"/>` +
+    `<path d="${d}Z" style="fill:${colour}"/><path d="${shade}" style="fill:${mix(colour, '#6a2a5a', 0.5)};fill-opacity:.35"/><path d="${dots}" style="fill:${mix(colour, '#ffffff', 0.6)}"/>`
+  );
 }
+
+// A giant clam lying on (0, 0), 92 across: its lower shell and the mantle in
+// its mouth, with a pearl; its upper shell is by itself, as it opens and closes
+// (about its hinge, along y = 0).
+const CLAM =
+  '<ellipse cx="0" cy="14" rx="50" ry="8" style="fill:#3a4283;fill-opacity:.45"/>' +
+  '<path d="M-45 -3C-40 -14 -22 -18 0 -18C22 -18 40 -14 45 -3C36 8 -36 8 -45 -3Z" style="fill:#45307f"/>' +
+  '<path d="M-44 -4Q-38 -13 -29 -8Q-22 -16 -12 -10Q-5 -17 3 -11Q12 -17 20 -9Q30 -14 35 -7Q41 -10 44 -4Q38 5 29 1Q20 9 11 3Q1 10 -9 3Q-18 9 -27 1Q-38 6 -44 -4Z" style="fill:#8a5cf0"/><path d="M-36 -4Q-30 -8 -25 -4Q-18 -9 -11 -5Q-4 -10 3 -5Q11 -10 18 -4Q26 -8 34 -4Q26 0 18 -1Q10 3 2 -1Q-7 3 -14 -1Q-24 2 -36 -4Z" style="fill:#5fd6e8"/>' +
+  '<circle cx="1" cy="-7" r="6.6" style="fill:#fdf6ff"/><path d="M5 -12.4A6.6 6.6 0 0 1 -2.6 -1.4A7.6 7.6 0 0 0 5 -12.4Z" style="fill:#c9b7ea"/><circle cx="-1.4" cy="-9.6" r="1.7" style="fill:#fff"/>' +
+  '<path d="M-46 -3Q-36 9 -27 1Q-18 11 -9 3Q0 12 9 3Q18 11 27 1Q36 9 46 -3C46 9 28 18 0 18C-28 18 -46 9 -46 -3Z" style="fill:#d8cff2"/>' +
+  '<path d="M-27 1C-24 9 -18 14 -10 17.6M-9 3C-8 9 -5 14 -2 18M9 3C8 9 5 14 2 18M27 1C24 9 18 14 10 17.6" style="fill:none;stroke:#9a8cc9;stroke-width:1.6;stroke-linecap:round"/><path d="M27 1Q36 9 46 -3C46 9 28 18 0 18C16 16 26 10 27 1Z" style="fill:#8f80c4;fill-opacity:.45"/>';
+const CLAM_LID =
+  '<path d="M-45 -3C-48 -16 -42 -26 -34 -28Q-28 -39 -19 -33Q-11 -43 -1 -36Q10 -44 18 -34Q28 -39 33 -28C42 -26 48 -16 45 -3C30 -13 -30 -13 -45 -3Z" style="fill:#b7abe0"/><path d="M-34 -28C-32 -20 -27 -14 -20 -10.6M-19 -33C-18 -24 -14 -16 -9 -10.8M-1 -36V-10.4M18 -34C17 -24 13 -16 8 -10.8M33 -28C31 -20 26 -14 19 -10.6" style="fill:none;stroke:#8778bd;stroke-width:1.8;stroke-linecap:round"/><path d="M-43 -7C-28 -15 28 -15 43 -7" style="fill:none;stroke:#efe9ff;stroke-width:1.8;stroke-linecap:round"/>';
+
+// A crab in a 30 x 21 box, looking at us.
+const CRAB =
+  '<ellipse cx="15" cy="19.6" rx="12" ry="1.5" style="fill:#3a4283;fill-opacity:.4"/>' +
+  '<path d="M7 13.4L2.4 14.4L1 18.6M8.4 15.4L5 17L4.4 20.4M23 13.4L27.6 14.4L29 18.6M21.6 15.4L25 17L25.6 20.4M8 11L3 10.8L.8 14M22 11L27 10.8L29.2 14" style="fill:none;stroke:#d64a38;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"/>' +
+  '<path d="M8.4 9.4L4.6 7L4.6 4M21.6 9.4L25.4 7L25.4 4" style="fill:none;stroke:#e0523f;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"/>' +
+  '<path d="M4.6 4.8C1.4 5 -.4 1.6 1.4 -1.4C2 -.4 3 .4 4.2 .6C4.4 -.8 5 -1.8 6.4 -2.4C8.8 .4 7.8 4.4 4.6 4.8ZM25.4 4.8C28.6 5 30.4 1.6 28.6 -1.4C28 -.4 27 .4 25.8 .6C25.6 -.8 25 -1.8 23.6 -2.4C21.2 .4 22.2 4.4 25.4 4.8Z" style="fill:#ff6b57"/>' +
+  '<path d="M15 6.4C20.6 6.4 24.6 9 24.4 12.4C24 16 20 18 15 18C10 18 6 16 5.6 12.4C5.4 9 9.4 6.4 15 6.4Z" style="fill:#ff6b57"/><path d="M24.4 12.4C24 16 20 18 15 18C10 18 6 16 5.6 12.4C8 15 11.6 15.8 15 15.8C18.4 15.8 22 15 24.4 12.4Z" style="fill:#d64a38;fill-opacity:.6"/>' +
+  '<path d="M8.4 10Q10 8.2 13 7.8" style="fill:none;stroke:#ffb3a4;stroke-width:1;stroke-linecap:round"/><path d="M12.2 13.4Q15 15.6 17.8 13.4" style="fill:none;stroke:#8f2a20;stroke-width:.8;stroke-linecap:round"/>' +
+  '<path d="M12 7V4.4M18 7V4.4" style="stroke:#e0523f;stroke-width:1.3"/><circle cx="12" cy="3.4" r="2" style="fill:#fff"/><circle cx="18" cy="3.4" r="2" style="fill:#fff"/><circle cx="12.3" cy="3.6" r="1.1" style="fill:#1b1f3a"/><circle cx="17.7" cy="3.6" r="1.1" style="fill:#1b1f3a"/>';
+
+/** A sea urchin sitting on (0, 0): a dark ball, R from its middle to its edge, spines all round. */
+function urchin(R) {
+  let spines = '';
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2;
+    const l = R * (k % 2 ? 1.8 : 2.25);
+    spines += `M${fx(Math.cos(a) * R * 0.7)} ${fx(-R * 0.75 + Math.sin(a) * R * 0.7)}L${fx(Math.cos(a) * l)} ${fx(-R * 0.75 + Math.sin(a) * l * 0.86)}`;
+  }
+  return (
+    `<ellipse cx="0" cy="${fx(R * 0.2)}" rx="${fx(R * 1.9)}" ry="${fx(R * 0.5)}" style="fill:#3a4283;fill-opacity:.45"/>` +
+    `<path d="${spines}" style="stroke:#252c5e;stroke-width:${fx(Math.max(0.8, R * 0.13))};stroke-linecap:round"/><circle cy="${fx(-R * 0.75)}" r="${fx(R)}" style="fill:#2b3268"/><circle cx="${fx(-R * 0.3)}" cy="${fx(-R * 1.1)}" r="${fx(R * 0.34)}" style="fill:#5863ab;fill-opacity:.8"/>`
+  );
+}
+
+/** A seahorse, 100 tall, about (0, 0), facing right. */
+const SEAHORSE =
+  // the fin on its back, its body from the head down to its curled tail
+  '<path d="M-12 -14C-25 -13 -27 3 -14 10Z" style="fill:#ffd98a"/><path d="M-23 -7L-12 -5M-23.6 0L-13 1M-20 6L-13 6" style="stroke:#e79a3a;stroke-width:1.2;stroke-linecap:round"/>' +
+  '<path d="M-2 -46C6 -48 13 -42 14 -36L30 -33C32.4 -32 32.4 -28 30 -27.4L13 -27C11 -22 8 -20 9 -14C16 -4 14 10 7 18C2 24 -2 28 0 35C2 41 10 40 9 34C8.4 30.6 4.4 31.4 5 34.4C1.6 33 2 26.8 7.6 26.4C14.6 26 18 34 14 40.6C9 48.6 -5 48 -9 37C-12 28 -8 21 -10 13C-13 4 -16 -4 -13 -14C-11 -20 -12 -24 -13 -30C-14 -39 -9 -45 -2 -46Z" style="fill:#ffb347"/>' +
+  '<path d="M9 -14C16 -4 14 10 7 18C2 24 -2 28 0 35C-6 30 -3 22 1 15C5 7 4 -5 -1 -13C2 -17 6 -17 9 -14Z" style="fill:#ffe0a0"/>' +
+  '<path d="M2 -10Q6 -8.6 10.6 -10M3.6 -3.6Q8 -2 13 -3.6M3.6 3.4Q8 5 12.6 3.4M1.6 10Q6 12 10 10.4M-2.6 17Q1 19 4.6 19" style="fill:none;stroke:#e79a3a;stroke-width:1.5;stroke-linecap:round"/>' +
+  // its crown, cheek and eye
+  '<path d="M-10 -42L-12.4 -51L-6.6 -46.6L-3 -54L.6 -46.6L6.4 -50L6 -43.6Z" style="fill:#ff8f5a"/><path d="M-13.6 -34L-19 -36L-14 -29Z" style="fill:#ff8f5a"/><circle cx="4" cy="-36.6" r="4.4" style="fill:#fff"/><circle cx="5" cy="-36.4" r="2.6" style="fill:#1b1f3a"/><circle cx="5.9" cy="-37.4" r=".9" style="fill:#fff"/><circle cx="1" cy="-27.6" r="3" style="fill:#ff8f5a;fill-opacity:.55"/>';
 
 /** Reef: a coral garden in warm, shallow water: fans and anemones swaying, fish about their business, a turtle passing, the sun coming down in shafts. */
 function reef(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
-  const wide = W > H * 1.15;
+  const { W, H, M, wide } = view();
   const floor = H - Math.max(M * 0.2, H * 0.15); // where the sand begins
   layout.reefFloor = floor;
 
@@ -969,123 +1077,96 @@ function reef(r) {
   // The outcrops: one each side (the left the bigger), and on a wide screen a
   // low one between. Things that sway are kept apart, to be pieces of their own.
   const crops = [
-    { x: W * (wide ? 0.1 : 0.12), s: 1 },
-    { x: W * (wide ? 0.9 : 0.9), s: 0.86 },
+    { x: W * 0.1, s: 1 },
+    { x: W * 0.9, s: 0.9 },
   ];
-  if (wide) crops.push({ x: W * 0.57, s: 0.5 });
+  if (wide) crops.push({ x: W * 0.57, s: 0.56 });
   const sway = []; // [x, y, w, h, inner, seconds, degrees]
   const base = floor + M * 0.05;
-  const ROCK = ['#4a5aa0', '#6272bb', '#333f7c'];
+  const ROCK = ['#4a5aa0', '#6f80c6', '#333f7c'];
+  // What grows on each: [what, where (0 the screen's edge, 1 the inward end),
+  // how big (in Ms), its colour, how far down the front of the rock it is]
+  const GARDEN = [
+    [
+      ['branch', 0.44, 0.3, '#ff8f7f', 0],
+      ['table', 0.07, 0.2, '#c9a8ff', 0.05],
+      ['sponge', 0.7, 0.14, '#ffd166', 0, 3],
+      ['branch', 0.27, 0.13, '#e667a5', 0.18],
+      ['fan', 0.17, 0.27, '#b592ff', 0.12, 5.5],
+      ['fan', 0.58, 0.15, '#ff7d8c', 0.16, 4.4],
+      ['brain', 0.76, 0.17, '#f0a95a', 0.32],
+    ],
+    [
+      ['branch', 0.46, 0.25, '#ffa64d', 0],
+      ['table', 0.05, 0.18, '#ffab8f', 0],
+      ['fan', 0.24, 0.23, '#e667a5', 0.1, 5],
+      ['sponge', 0.88, 0.12, '#8fc6ff', 0.1, 2],
+      ['anemone', 0.68, 0.15, '#ff9ecb', 0.2],
+      ['brain', 0.3, 0.15, '#f29ab0', 0.36],
+    ],
+    [
+      ['branch', 0.26, 0.19, '#ff8f7f', 0.05],
+      ['sponge', 0.8, 0.1, '#c9a8ff', 0.05, 3],
+      ['brain', 0.54, 0.18, '#f2c14e', 0.26],
+    ],
+  ];
   crops.forEach((crop, ci) => {
-    const s = crop.s;
-    const rw = M * 0.64 * s;
-    art += put(rock(r, rw, M * 0.25 * s, ...ROCK), crop.x, base, 1);
-    // Where things grow: u runs from the screen's edge (0) inwards (1) across
-    // the part of the outcrop that is on the screen, so nothing is planted
-    // out of sight on a narrow one.
-    const x0 = crop.x - rw / 2;
-    const seen = [Math.max(0.06, (M * 0.05 - x0) / rw), Math.min(0.94, (W - M * 0.05 - x0) / rw)];
-    // where a thing planted at `u` stands on this outcrop: [x, y] on its domed
-    // top (u 0 the screen's edge, 1 the inward end; the right-hand outcrop is
+    const rw = M * 0.64 * crop.s;
+    const rh = M * 0.25 * crop.s;
+    const { svg, top } = rock(r, rw, rh, ...ROCK);
+    art += put(svg, crop.x, base, 1);
+    // (they're spread over the part of the outcrop that is on the screen, so
+    // nothing is planted out of sight on a narrow one; the right-hand one is
     // mirrored)
-    const at = (u) => {
-      const t = ci === 1 ? seen[1] - u * (seen[1] - seen[0]) : seen[0] + u * (seen[1] - seen[0]);
-      return [x0 + rw * t, base - M * 0.25 * s * domed(t) * 0.8];
+    const [from, to] = [Math.max(crop.x - rw / 2, 0), Math.min(crop.x + rw / 2, W)];
+    /** Where a thing `w` px wide at its foot stands: low enough for all of its foot to be on the rock. */
+    const seat = (u, w, down) => {
+      const x = ci === 1 ? to - u * (to - from) : from + u * (to - from);
+      const up = Math.min(...[-0.5, 0, 0.5].map((k) => top(x + k * w - crop.x)));
+      return [x, base - Math.max(0, up * 0.95 - down * rh)];
     };
-    // plant a sea fan `R` high at `u`: it goes in `sway` (pieces that move
-    // with the water, put on the page later), swaying once every `secs`
-    // seconds
-    const fan = (u, R, colour, secs) => {
-      const [x, y] = at(u);
-      sway.push([x, y + R * 0.04, R * 1.9, R, seaFan(r, R, colour), secs, 2.4]);
-    };
-    if (ci === 0) {
-      fan(0.16, M * 0.27, '#b592ff', 5.5);
-      art += put(tableCoral(r, M * 0.19, '#c9a8ff'), ...at(0.04), 1);
-      art += put(branchCoral(r, M * 0.3, '#ff8f7f'), ...at(0.46), 1);
-      art += put(sponge(r, 3, M * 0.14, '#ffd166'), ...at(0.74), 1);
-      fan(0.62, M * 0.15, '#ff7d8c', 4.4);
-      art += put(branchCoral(r, M * 0.13, '#e667a5', 1.15), ...at(0.28), 1);
-      art += put(brainCoral(r, M * 0.17, M * 0.085, '#f0a95a'), ...at(0.9), 1);
-    } else if (ci === 1) {
-      art += put(tableCoral(r, M * 0.17, '#ffab8f'), ...at(0.05), 1);
-      fan(0.2, M * 0.23, '#e667a5', 5);
-      art += put(branchCoral(r, M * 0.25, '#ffa64d'), ...at(0.42), 1);
-      art += put(sponge(r, 2, M * 0.12, '#8fc6ff'), ...at(0.97), 1);
-      art += put(brainCoral(r, M * 0.15, M * 0.075, '#f29ab0'), ...at(0.22), 1);
-      // the anemone: its foot here, its arms a piece that sways
-      const [x, y] = at(0.72);
-      const aw = M * 0.15;
-      art += `<path d="M${fx(x - aw * 0.42)} ${fx(y + aw * 0.1)}A${fx(aw * 0.42)} ${fx(aw * 0.26)} 0 0 1 ${fx(x + aw * 0.42)} ${fx(y + aw * 0.1)}Z" style="fill:#b9508a"/>`;
-      sway.push([
-        x,
-        y - aw * 0.06,
-        aw * 1.5,
-        aw * 0.75,
-        arms(r, 17, aw * 0.6, 0.95, aw * 0.6, '#ff9ecb', '#fff0f7'),
-        3.6,
-        5,
-        'anemone',
-      ]);
-      layout.anemone = [x, y - aw * 0.4];
-    } else {
-      art += put(branchCoral(r, M * 0.19, '#ff8f7f'), ...at(0.24), 1);
-      art += put(brainCoral(r, M * 0.19, M * 0.09, '#f2c14e'), ...at(0.54), 1);
-      art += put(sponge(r, 3, M * 0.1, '#c9a8ff'), ...at(0.84), 1);
+    for (const [what, u, size, colour, down, more] of GARDEN[ci]) {
+      const s = size * M;
+      const foot =
+        s * { branch: 0.24, table: 0.26, sponge: 0.22 * more, fan: 0.06, brain: 1, anemone: 0.84 }[what];
+      const [x, y] = seat(u, foot, down);
+      if (what !== 'fan')
+        art += `<ellipse cx="${fx(x)}" cy="${fx(y + s * 0.015)}" rx="${fx(foot * 0.62)}" ry="${fx(foot * 0.1 + M * 0.004)}" style="fill:#27306b;fill-opacity:.5"/>`;
+      if (what === 'branch') art += put(branchCoral(r, s, colour, size < 0.15 ? 1.15 : 1), x, y, 1);
+      else if (what === 'table') art += put(tableCoral(r, s, colour), x, y, 1);
+      else if (what === 'sponge') art += put(sponge(r, more, s, colour), x, y, 1);
+      else if (what === 'brain') art += put(brainCoral(r, s, s * 0.52, colour), x, y, 1);
+      // a sea fan goes with the pieces that move with the water, put on the page later
+      else if (what === 'fan') sway.push([x, y + s * 0.03, s * 1.9, s, seaFan(r, s, colour), more, 2.4]);
+      else {
+        // the anemone: its foot here, its arms a piece that sways
+        art +=
+          `<path d="M${fx(x - s * 0.42)} ${fx(y)}C${fx(x - s * 0.36)} ${fx(y - s * 0.1)} ${fx(x - s * 0.36)} ${fx(y - s * 0.16)} ${fx(x - s * 0.4)} ${fx(y - s * 0.22)}H${fx(x + s * 0.4)}C${fx(x + s * 0.36)} ${fx(y - s * 0.16)} ${fx(x + s * 0.36)} ${fx(y - s * 0.1)} ${fx(x + s * 0.42)} ${fx(y)}Q${fx(x)} ${fx(y + s * 0.09)} ${fx(x - s * 0.42)} ${fx(y)}Z" style="fill:#b9508a"/>` +
+          `<path d="M${[-0.27, -0.13, 0.01, 0.15, 0.28].map((k) => `${fx(x + k * s)} ${fx(y - s * 0.17)}V${fx(y - s * 0.01)}`).join('M')}" style="fill:none;stroke:#8f3a70;stroke-width:${fx(s * 0.025)};stroke-linecap:round"/>`;
+        sway.push([
+          x,
+          y - s * 0.19,
+          s * 1.5,
+          s * 0.75,
+          arms(r, 19, s * 0.6, 0.95, s * 0.7, colour, '#fff0f7'),
+          3.6,
+          5,
+          'anemone',
+        ]);
+        layout.anemone = [x, y - s * 0.5];
+      }
     }
   });
-  // on the sand between them: starfish, a clam, shells and an urchin or two
-  const open = wide ? [W * 0.26, W * 0.48] : [W * 0.3, W * 0.72];
-  // a height on the sand: `t` of the way from where the sea floor begins (0)
-  // to the bottom of the screen (1)
-  const sandY = (t) => floor + (H - floor) * t;
-  art += put(starfish(M * 0.03, '#ff8f7f'), open[0] + (open[1] - open[0]) * 0.2, sandY(0.5), 1);
-  art += put(starfish(M * 0.022, '#ffd166'), open[0] + (open[1] - open[0]) * 0.86, sandY(0.72), 1);
-  {
-    // a giant clam, its lips wavy, a little open
-    const cx = open[0] + (open[1] - open[0]) * 0.58;
-    const cy = sandY(0.5);
-    const cw = M * 0.09;
-    // one of the clam's two shells: a wavy edge of six scallops (`dy` is how
-    // far each bulges, up or down), closed off below
-    const lip = (dy, fill) => {
-      let d = `M${fx(cx - cw / 2)} ${fx(cy)}`;
-      for (let i = 0; i < 6; i++) d += `q${fx(cw / 12)} ${fx(dy)} ${fx(cw / 6)} 0`;
-      return `<path d="${d}L${fx(cx + cw * 0.36)} ${fx(cy + cw * 0.3)}H${fx(cx - cw * 0.36)}Z" style="fill:${fill}"/>`;
-    };
-    art +=
-      lip(-cw * 0.24, '#a79bd6') +
-      `<path d="M${fx(cx - cw * 0.42)} ${fx(cy - cw * 0.02)}H${fx(cx + cw * 0.42)}" style="stroke:#8a5cf0;stroke-width:${fx(cw * 0.12)};stroke-linecap:round"/>` +
-      lip(-cw * 0.07, '#cfc4ec');
-    layout.clam = [cx, cy];
-  }
-  for (let i = 0; i < 4; i++) {
-    // sea urchins: a dark ball of spines
-    const x = W * between(r, 0.08, 0.92);
-    const y = sandY(between(r, 0.45, 0.9));
-    const R = M * between(r, 0.012, 0.018);
-    let d = '';
-    for (let k = 0; k < 14; k++) {
-      const a = (k / 14) * Math.PI * 2;
-      d += `M${fx(x)} ${fx(y)}L${fx(x + Math.cos(a) * R * 2)} ${fx(y + Math.sin(a) * R * 1.7)}`;
-    }
-    art += `<path d="${d}" style="stroke:#252c5e;stroke-width:1;stroke-linecap:round"/><circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#252c5e"/>`;
-  }
-  for (let i = 0; i < 9; i++) {
-    // pebbles and shells
-    const x = r() * W;
-    const y = sandY(between(r, 0.3, 0.95));
-    const s = M * between(r, 0.006, 0.013);
-    art += `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s * 1.4)}" ry="${fx(s)}" style="fill:${pick(r, ['#a9a6d6', '#c9b7d9', '#7a7db8'])}"/>`;
-  }
   // small corals along the very front, and sea grass that sways
   let front = '';
+  const taken = []; // where something already is: [x, y, how far round it]
   {
     const n = Math.max(3, Math.round(W / (M * 0.3)));
     for (let i = 0; i < n; i++) {
       const x = (W * (i + between(r, 0.2, 0.8))) / n;
       const y = H + M * 0.01;
       const kind = (i + (wide ? 1 : 0)) % 3;
+      taken.push([x, y - M * 0.03, M * 0.1]);
       if (kind === 0)
         front += put(
           branchCoral(r, M * between(r, 0.1, 0.14), pick(r, ['#ff8f7f', '#e667a5', '#ffa64d']), 1.2),
@@ -1094,7 +1175,7 @@ function reef(r) {
           1
         );
       else if (kind === 1)
-        front += put(brainCoral(r, M * 0.13, M * 0.06, pick(r, ['#f0a95a', '#f29ab0'])), x, y, 1);
+        front += put(brainCoral(r, M * 0.13, M * 0.07, pick(r, ['#f0a95a', '#f29ab0'])), x, y, 1);
       else
         sway.push([
           x,
@@ -1107,6 +1188,50 @@ function reef(r) {
           'grass',
         ]);
     }
+  }
+  // on the open sand: a clam, starfish, urchins, pebbles, and room for the crab to walk
+  /** A height on the sand: 0 where the sea floor begins, 1 the bottom of the screen. */
+  const sandY = (t) => floor + (H - floor) * t;
+  const crab = wide ? [W * 0.28, W * 0.42] : [W * 0.36, W * 0.6];
+  taken.push([(crab[0] + crab[1]) / 2, sandY(0.33), (crab[1] - crab[0]) / 2 + M * 0.03]);
+  // (the clam where nothing at the very front hides it)
+  const clear = [0.52, 0.48, 0.44, 0.56, 0.4].find(
+    (k) => !taken.some(([x, , R]) => R < M * 0.11 && Math.abs(x - k * W) < M * 0.17)
+  );
+  layout.clam = [W * (clear ?? 0.52), sandY(wide ? 0.68 : 0.58)];
+  taken.push([...layout.clam, M * 0.1]);
+  art += put(CLAM, ...layout.clam, M * 0.0015);
+  /** A free spot on the sand for something with `R` px round it: [x, y], or nothing if there's none left. */
+  const spot = (R, low = 0.45, high = 0.92) => {
+    for (let k = 0; k < 40; k++) {
+      const [x, y] = [W * between(r, 0.05, 0.95), sandY(between(r, low, high))];
+      // (seen at a slant, so things can be closer one behind another than side by side)
+      if (taken.some(([tx, ty, tr]) => Math.hypot(x - tx, (y - ty) * 1.7) < tr + R)) continue;
+      taken.push([x, y, R]);
+      return [x, y];
+    }
+  };
+  /** Put a thing on the sand, if there's a free spot. */
+  const strew = (R, inner, low, high) => {
+    const at = spot(R, low, high);
+    if (at) art += put(inner, ...at, 1);
+  };
+  strew(M * 0.045, starfish(M * 0.034, '#ff8f7f'));
+  strew(M * 0.036, starfish(M * 0.026, '#ffd166'));
+  if (wide) strew(M * 0.04, starfish(M * 0.03, '#e88bd0'));
+  for (let i = 0; i < 4; i++) {
+    const R = M * between(r, 0.013, 0.018);
+    strew(R * 4, urchin(R));
+  }
+  for (let i = 0; i < 9; i++) {
+    // pebbles and shells
+    const q = M * between(r, 0.006, 0.013);
+    strew(
+      q * 1.6,
+      `<ellipse rx="${fx(q * 1.4)}" ry="${fx(q)}" style="fill:${pick(r, ['#a9a6d6', '#c9b7d9', '#7a7db8'])}"/><ellipse cx="${fx(-q * 0.4)}" cy="${fx(-q * 0.35)}" rx="${fx(q * 0.5)}" ry="${fx(q * 0.25)}" style="fill:#fff;fill-opacity:.3"/>`,
+      0.3,
+      0.97
+    );
   }
 
   // ---- now the layers, back to front ----
@@ -1223,6 +1348,16 @@ function reef(r) {
     );
   }
   h += screen(art);
+  // the clam's upper shell, opening and closing about its hinge
+  h += sprite(
+    'bw-gape',
+    layout.clam[0] - M * 0.075,
+    layout.clam[1] - M * 0.075,
+    M * 0.15,
+    M * 0.075,
+    '-50 -50 100 50',
+    CLAM_LID
+  );
   // everything that sways
   sway.forEach(([x, y, w, ht, inner, secs, turn, kind]) => {
     h += sprite(
@@ -1243,25 +1378,30 @@ function reef(r) {
   // a crab on the sand, out sideways and back
   {
     const cw = M * 0.055;
-    const [x0, x1] = wide ? [W * 0.3, W * 0.42] : [W * 0.36, W * 0.6];
+    const [x0, x1] = crab;
+    h += sprite('bw-dart', x0, sandY(0.33) - cw * 0.6, cw, cw * 0.7, '0 0 30 21', CRAB, {
+      '--dx': `${fx(x1 - x0)}px`,
+      '--dy': '0px',
+      '--d': '26s',
+      '--delay': '-6s',
+      '--flip': 1,
+    });
+  }
+  // a seahorse in the still water between the rocks, bobbing
+  {
+    const k = M * 0.0014;
     h += sprite(
-      'bw-dart',
-      x0,
-      sandY(0.36) - cw * 0.6,
-      cw,
-      cw * 0.7,
-      '0 0 30 21',
-      '<path d="M7 14L1.5 19M9 16L5 20.5M23 14L28.5 19M21 16L25 20.5M8 11L2 12M22 11L28 12" style="stroke:#e0523f;stroke-width:1.5;stroke-linecap:round"/>' +
-        '<path d="M8 8L4 3M22 8L26 3" style="stroke:#e0523f;stroke-width:1.8;stroke-linecap:round"/>' +
-        '<path d="M4 3C1 3 0 0 2.5 -1L4 1L5.5 -1C8 0 7 3 4 3ZM26 3C29 3 30 0 27.5 -1L26 1L24.5 -1C22 0 23 3 26 3Z" style="fill:#ff6b57"/>' +
-        '<ellipse cx="15" cy="12" rx="9" ry="6" style="fill:#ff6b57"/>' +
-        '<path d="M9 14.5q6 3 12 0" style="fill:none;stroke:#c8402f;stroke-width:1;stroke-linecap:round"/>' +
-        '<path d="M12 7V4.5M18 7V4.5" style="stroke:#ff6b57;stroke-width:1.2"/><circle cx="12" cy="4" r="1.3" style="fill:#1b1f3a"/><circle cx="18" cy="4" r="1.3" style="fill:#1b1f3a"/>',
-      { '--dx': `${fx(x1 - x0)}px`, '--dy': '0px', '--d': '26s', '--delay': '-6s', '--flip': 1 }
+      'bw-hover',
+      W * (wide ? 0.385 : 0.52) - 50 * k,
+      floor - M * (wide ? 0.13 : 0.11) - 50 * k,
+      100 * k,
+      100 * k,
+      '-50 -56 104 104',
+      SEAHORSE
     );
   }
   // two clownfish that never go far from their anemone
-  if (layout.anemone) {
+  {
     const [ax, ay] = layout.anemone;
     const cw = M * 0.062;
     for (let i = 0; i < 2; i++) {
@@ -1333,7 +1473,7 @@ function reef(r) {
   // bubbles, in three threads
   const threads = [
     [crops[0].x + M * 0.2, base - M * 0.2],
-    layout.clam || [W * 0.5, floor + M * 0.04],
+    layout.clam,
     [crops[1].x - M * 0.12, base - M * 0.16],
   ];
   threads.forEach(([x, y], ti) => {
@@ -1386,11 +1526,35 @@ function reef(r) {
   return h;
 }
 
-/** Win: shoals of bright fish pour across, the reef fizzes with bubbles and the corals sparkle (everything swims and sways faster). */
+/**
+ * Win: shoals of bright fish pour across, the reef fizzes with bubbles, the
+ * corals sparkle and the clam's pearl shines out (everything swims and sways
+ * faster).
+ */
 function reefWin(r, W, H) {
   const M = Math.min(W, H);
-  const floor = layout.reefFloor || H * 0.82;
+  const floor = layout.reefFloor;
   let h = '';
+  // the pearl: a glow, and rays turning in it
+  {
+    const [x, y] = [layout.clam[0], layout.clam[1] - M * 0.012];
+    const R = M * 0.3;
+    let rays = '';
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + between(r, -0.08, 0.08);
+      const l = i % 2 ? 62 : 96;
+      rays += `M${fx(Math.cos(a - 0.09) * 6)} ${fx(Math.sin(a - 0.09) * 6)}L${fx(Math.cos(a) * l)} ${fx(Math.sin(a) * l)}L${fx(Math.cos(a + 0.09) * 6)} ${fx(Math.sin(a + 0.09) * 6)}Z`;
+    }
+    h += sprite(
+      'bw-shine',
+      x - R,
+      y - R,
+      R * 2,
+      R * 2,
+      '-100 -100 200 200',
+      `<defs><radialGradient id="bw-pearl"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#fdf0ff" stop-opacity=".95"/><stop offset=".4" stop-color="#d9c8ff" stop-opacity=".4"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></radialGradient></defs><circle r="80" style="fill:url(#bw-pearl)"/><path d="${rays}" style="fill:#fff;fill-opacity:.55"/>`
+    );
+  }
   // four shoals, each one piece, curving through from either side
   for (let i = 0; i < 4; i++) {
     const sw = M * between(r, 0.5, 0.62);

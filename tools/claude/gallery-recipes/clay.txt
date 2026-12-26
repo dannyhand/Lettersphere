@@ -1,0 +1,232 @@
+@@about
+A little world made of modelling clay: a rainbow rolled in coils, a sun, clouds, trees, flowers and a snail, all moving a step at a time like a stop-motion film. It's all SVG, moved by CSS.
+@@one clayFlowerAt
+@@call clayFlowerAt(180)
+@@win Great clay flowers pop up out of the ground, and balls of clay burst out all along the rainbow.
+@@things
+/** The snail, `size` px across, crawling on the spot. */
+export const snail = (size) =>
+  box(
+    size,
+    size,
+    CLAY_PAINT + sprite('clay-inch', 0, 0, size, size, '-9.4 -14.5 20 20', claySnail(12))
+  );
+
+/** A rainbow rolled in coils, `size` px across. */
+export const rainbow = (size) =>
+  box(size, size, CLAY_PAINT + screen(clayRainbow(size / 2, size * 0.62, size * 0.13, size * 0.066, size * 0.78)));
+
+/** The sun, `size` px across, turning a step at a time. */
+export const sun = (size) =>
+  box(size, size, CLAY_PAINT + sprite('clay-stepspin', 0, 0, size, size, '-20 -20 40 40', claySun(10.4)));
+
+/** A cloud, `size` px across, drifting to and fro. */
+export const cloud = (size, colour = CLAY.cream) =>
+  box(size, size, CLAY_PAINT + sprite('clay-drift', 0, 0, size, size, '-10.2 -10.2 20.4 20.4', clayCloud(9.6, colour)));
+
+/** A flower, `size` px tall, rocking. colour: its petals. */
+export const clayFlowerAt = (size, colour = CLAY.coral) =>
+  box(size, size, CLAY_PAINT + rocking(size, clayFlower(size * 0.78, colour), 4, 1.2));
+
+/** A tree, `size` px tall, rocking. colour: its leaves. */
+export const tree = (size, colour = CLAY.coral) =>
+  box(size, size, CLAY_PAINT + rocking(size, clayTree(size * 0.82, colour), 1.6, 1.5));
+
+/** A cactus in flower, `size` px tall. */
+export const cactusAt = (size) =>
+  box(size, size, CLAY_PAINT + screen(cactus(size * 0.5, size * 0.94, size * 0.7)));
+
+/** Flowers in a row, rocking, along the bottom of a box of `w` x `h` px. */
+export function flowerBed(w, h) {
+  const r = seeded(4);
+  const foot = h * (h > w ? 0.84 : 0.95); // the ground
+  const tall = Math.min(h * 0.72, w * 0.72);
+  const n = Math.max(3, Math.round(w / (tall * 0.52)));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = tall * between(r, 0.72, 1);
+    const wide = s * 0.9;
+    out += sprite(
+      'clay-rock',
+      (w * (i + between(r, 0.35, 0.65))) / n - wide / 2,
+      foot + h * 0.05 - s * 1.18,
+      wide,
+      s * 1.26,
+      `${fx(-wide / 2)} ${fx(-s * 1.2)} ${fx(wide)} ${fx(s * 1.26)}`,
+      clayFlower(s, [CLAY.coral, CLAY.cream, CLAY.mint, CLAY.rose][i % 4]),
+      {
+        'transform-origin': '50% 96%',
+        '--turn': '5deg',
+        '--d': `${fx(pick(r, [0.9, 1.2, 1.5]))}s`,
+        '--delay': `${fx(-r() * 2)}s`,
+      }
+    );
+  }
+  return box(
+    w,
+    h,
+    CLAY_PAINT + out + screen(claySlab(w, h, foot, Math.min(w, h) * 0.015, 5, 0.9, CLAY.sand, 3)),
+    'clay-cut'
+  );
+}
+
+/** Hills of clay with cacti and trees on them, filling a box of `w` x `h` px. */
+export function hills(w, h) {
+  const m = Math.min(w, h);
+  const y = h > w ? h * 0.52 : 0; // (a tall box has more sky)
+  /** So much of the way from the horizon to the bottom. */
+  const at = (k) => y + (h - y) * k;
+  const u = Math.min(m * 0.42, (h - y) * 0.42);
+  return box(
+    w,
+    h,
+    CLAY_PAINT +
+      screen(
+        claySlab(w, h, at(0.52), u * 0.2, 4, 0.6, CLAY.teal, m * 0.02) +
+          put(clayTree(u, CLAY.coral), w * 0.17, at(0.66), 1) +
+          put(clayTree(u * 1.15, CLAY.rose), w * 0.86, at(0.62), 1) +
+          claySlab(w, h, at(0.76), u * 0.14, 5, 2.4, CLAY.terra, m * 0.02) +
+          cactus(w * 0.4, at(0.84), u * 0.62) +
+          cactus(w * 0.68, at(0.83), u * 0.42) +
+          claySlab(w, h, at(0.93), u * 0.08, 6, 0.9, CLAY.sand, m * 0.02)
+      ),
+    'clay-cut'
+  );
+}
+
+/** Balls of clay hopping up and down, a step at a time, in a box of `w` x `h` px. */
+export function hoppingBalls(w, h) {
+  const r = seeded(2);
+  const m = Math.min(w, h);
+  const cols = [CLAY.coral, CLAY.cream, CLAY.mint, CLAY.rose, CLAY.sand, CLAY.teal];
+  const foot = h * (h > w ? 0.84 : 0.94); // the ground
+  const n = Math.max(4, Math.round(w / (m * 0.3)));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = Math.min(m * 0.11, w / n / 2.4) * between(r, 0.85, 1.1);
+    out += sprite(
+      'clay-hop',
+      (w * (i + 0.5)) / n - s * 1.3,
+      foot - s * 2.4,
+      s * 2.6,
+      s * 2.6,
+      `${fx(-s * 1.3)} ${fx(-s * 1.4)} ${fx(s * 2.6)} ${fx(s * 2.6)}`,
+      ball(0, 0, s, cols[i % 6]),
+      { '--up': `${fx(-m * between(r, 0.4, 0.62) * (h > w ? 1.7 : 1))}px`, '--delay': `${fx(-(i * 0.618 * 1.4) % 1.4)}s` }
+    );
+  }
+  return box(w, h, CLAY_PAINT + screen(claySlab(w, h, foot, 0, 4, 0, CLAY.brown, 3)) + out, 'clay-cut');
+}
+
+/** A coil of clay wound up, `size` px across. */
+export function coilOfClay(size, colour = CLAY.mint) {
+  let d = '';
+  for (let k = 0; k <= 128; k++) {
+    const [x, y] = go(size * 0.5, size * 0.5, k * 9, size * (0.03 + 0.0029 * k));
+    d += `${k ? 'L' : 'M'}${fx(x)} ${fx(y)}`;
+  }
+  return box(size, size, CLAY_PAINT + screen(coil(d, size * 0.088, colour)));
+}
+
+/** A fingerprint pressed into the clay, `size` px across. */
+export const fingerprint = (size) =>
+  box(size, size, screen(`<g class="clay-print">${thumb(size / 2, size * 0.48, size * 0.5, 12)}</g>`));
+@@helpers
+/** Something standing on (0, 0) and rocking a step at a time, in the middle of a box `size` px across. */
+const rocking = (size, inner, turn, secs) =>
+  sprite('clay-rock', 0, 0, size, size, `${fx(-size / 2)} ${fx(-size * 0.94)} ${fx(size)} ${fx(size)}`, inner, {
+    'transform-origin': '50% 94%',
+    '--turn': deg(turn),
+    '--d': `${secs}s`,
+    '--delay': '0s',
+  });
+@@css
+/* the snail, stretching and pulling itself along */
+.clay-inch {
+  transform-origin: 30% 72%;
+  will-change: transform;
+  animation: clay-inch 2.4s steps(6) infinite alternate;
+}
+@keyframes clay-inch {
+  from {
+    transform: translateX(-3%) scale(0.97, 1.03);
+  }
+  to {
+    transform: translateX(3%) scale(1.05, 0.97);
+  }
+}
+/* a cloud, drifting a step at a time */
+.clay-drift {
+  will-change: transform;
+  animation: clay-drift 5s steps(14) infinite alternate;
+}
+@keyframes clay-drift {
+  from {
+    transform: translate(-4%, 1%);
+  }
+  to {
+    transform: translate(4%, -1%);
+  }
+}
+/* a ball: up, down, and squashed where it lands */
+.clay-hop {
+  transform-origin: 50% 92%;
+  will-change: transform;
+  animation: clay-hop 1.4s steps(1) var(--delay) infinite;
+}
+@keyframes clay-hop {
+  0% {
+    transform: scale(1.22, 0.78);
+  }
+  8% {
+    transform: translateY(calc(var(--up) * 0.3)) scale(0.9, 1.12);
+  }
+  17% {
+    transform: translateY(calc(var(--up) * 0.62));
+  }
+  27% {
+    transform: translateY(calc(var(--up) * 0.86));
+  }
+  38% {
+    transform: translateY(var(--up));
+  }
+  50% {
+    transform: translateY(calc(var(--up) * 0.98));
+  }
+  60% {
+    transform: translateY(calc(var(--up) * 0.82));
+  }
+  69% {
+    transform: translateY(calc(var(--up) * 0.56));
+  }
+  77% {
+    transform: translateY(calc(var(--up) * 0.24)) scale(0.94, 1.08);
+  }
+  85% {
+    transform: scale(1.18, 0.82);
+  }
+  93% {
+    transform: scale(0.98, 1.03);
+  }
+}
+/* (it's faint in the scene, where it's a small thing on the wall) */
+.clay-print path {
+  stroke-opacity: 0.4;
+}
+@@paper linear-gradient(#5a433e, #7a5a50)
+@@items
+{ id: 'flower', name: { en: 'Flower', es: 'Flor' }, draw: (s) => clayFlowerAt(s) },
+{ id: 'snail', name: { en: 'Snail', es: 'Caracol' }, draw: (s) => snail(s) },
+{ id: 'hills', name: { en: 'Hills', es: 'Colinas' }, fills: true, wide: true, draw: (w, h) => hills(w, h) },
+{ id: 'rainbow', name: { en: 'Rainbow', es: 'Arcoíris' }, draw: (s) => rainbow(s) },
+{ id: 'sun', name: { en: 'Sun', es: 'Sol' }, draw: (s) => sun(s) },
+{ id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
+{ id: 'flowers', name: { en: 'Row of flowers', es: 'Hilera de flores' }, fills: true, wide: true, draw: (w, h) => flowerBed(w, h) },
+{ id: 'tree', name: { en: 'Tree', es: 'Árbol' }, draw: (s) => tree(s) },
+{ id: 'cactus', name: { en: 'Cactus', es: 'Cactus' }, draw: (s) => cactusAt(s) },
+{ id: 'mint-flower', name: { en: 'Mint flower', es: 'Flor menta' }, draw: (s) => clayFlowerAt(s, CLAY.mint) },
+{ id: 'balls', name: { en: 'Hopping balls', es: 'Bolas saltarinas' }, fills: true, draw: (w, h) => hoppingBalls(w, h) },
+{ id: 'pink-tree', name: { en: 'Pink tree', es: 'Árbol rosa' }, draw: (s) => tree(s, CLAY.rose) },
+{ id: 'coil', name: { en: 'Coil of clay', es: 'Rollo de arcilla' }, draw: (s) => coilOfClay(s) },
+{ id: 'cream-flower', name: { en: 'Cream flower', es: 'Flor crema' }, draw: (s) => clayFlowerAt(s, CLAY.cream) },
+{ id: 'fingerprint', name: { en: 'Fingerprint', es: 'Huella dactilar' }, draw: (s) => fingerprint(s) },

@@ -1,0 +1,197 @@
+@@about
+Rolling green hills dotted with flowers under a blue sky, with white clouds sailing over, tall grass swaying in front and butterflies wandering about. It's all SVG, moved by CSS.
+@@one butterfly
+@@call butterfly(120)
+@@win A breeze sweeps the meadow: petals blow across, and flowers pop open.
+@@things
+/** A white cloud in a square of `size` px, drifting from side to side. Another `seed` gives another cloud. */
+export const cloud = (size, seed = 4) =>
+  box(size, size, drifting(size, size * 0.02, size * 0.22, size * 0.96, size * 0.576, flatCloud(seeded(seed))));
+
+/** Long thin wisps of cloud, drifting in a box of `w` x `h` px. */
+export function wisps(w, h, seed = 2) {
+  const r = seeded(seed);
+  const s = Math.min(w, h * 1.4);
+  const n = Math.max(3, Math.round((h / s) * 3.4));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const long = s * between(r, 0.62, 1);
+    const x = (w - long) * [0.2, 0.9, 0.05, 0.7][i % 4];
+    out += drifting(s * (i % 2 ? 2 : -2), x, (h * (i + 0.4)) / n, long, long * 0.12, wisp(r));
+  }
+  return box(w, h, out, 'meadow-cut');
+}
+
+/** A butterfly, `size` px across, flapping where it is. colours: 0 for orange, 1 white, 2 pink. */
+export const butterfly = (size, colours = 0) =>
+  box(
+    size,
+    size,
+    el(
+      'meadow-shape meadow-float',
+      {
+        width: `${fx(size)}px`,
+        height: `${fx(size)}px`,
+        '--dx': `${fx(size * 0.03)}px`,
+        '--dy': `${fx(-size * 0.06)}px`,
+        '--d': '2.4s',
+      },
+      el('meadow-flap', { '--sd': '.34s' }, butterflyDrawing(...BUTTERFLIES[colours % 3]))
+    )
+  );
+
+/** A flower, `size` px across, swaying. colour: its petals'. */
+export const flower = (size, colour = '#ffffff') =>
+  box(size, size, el('meadow-rock', { width: `${fx(size)}px`, height: `${fx(size)}px` }, meadowFlower(colour)));
+
+/** A tuft of grass, in a square of `size` px, swaying about its foot. */
+export function tuft(size) {
+  let blades = '';
+  // [where its foot is, where its tip is, how tall it is], in hundredths of the size, from the back to the front
+  for (const [i, [x, tip, tall]] of [
+    [42, 22, 62],
+    [58, 80, 58],
+    [48, 42, 80],
+    [54, 62, 74],
+    [38, 10, 40],
+    [62, 91, 38],
+    [45, 30, 48],
+    [56, 72, 46],
+    [50, 53, 56],
+  ].entries()) {
+    /** A point in hundredths of the size, in px. */
+    const at = (a, b) => `${fx((a * size) / 100)} ${fx((b * size) / 100)}`;
+    blades += `<path d="M${at(x - 4, 90)}Q${at(x + (tip - x) * 0.2 - 2, 90 - tall * 0.6)} ${at(tip, 90 - tall)}Q${at(x + (tip - x) * 0.2 + 3, 90 - tall * 0.5)} ${at(x + 4, 90)}Z" style="fill:${['#4f9a35', '#7cc24a', '#63ad3f'][i % 3]}"/>`;
+  }
+  return box(
+    size,
+    size,
+    el(
+      'meadow-rock',
+      { width: `${fx(size)}px`, height: `${fx(size)}px`, 'transform-origin': '50% 90%', '--turn': '2.5deg' },
+      `<svg viewBox="0 0 ${fx(size)} ${fx(size)}">${blades}</svg>`
+    )
+  );
+}
+
+/** Rolling hills, across a box of `w` x `h` px. */
+export function hills(w, h, seed = 42) {
+  const r = seeded(seed);
+  const M = Math.min(w, h * 1.5);
+  const y = h * 0.42;
+  const [far, mid, near] = [
+    [y, 0.09],
+    [y + M * 0.09, 0.1],
+    [y + M * 0.25, 0.08],
+  ].map(([base, amp]) => hillPath(r, w, base, M * amp, h + 4));
+  return box(
+    w,
+    h,
+    screen(
+      `<defs>${MEADOW_GREEN}</defs><path d="${far}" style="fill:#94c9a6"/><path d="${mid}" style="fill:#8acb58"/><path d="${near}" style="fill:url(#meadow-meadow)"/>`
+    ),
+    'meadow-cut'
+  );
+}
+
+/** A patch of the meadow close by, grass and flowers, filling a box of `w` x `h` px. */
+export function patch(w, h, seed = 6) {
+  const r = seeded(seed);
+  const s = Math.min(w, h * 1.6) / 90; // (how big the nearest are)
+  const grass = [];
+  const flowers = [];
+  // (from the back to the front, so the near ones are in front of the far ones)
+  const n = Math.round((w * h) / (s * s * 60));
+  for (let i = 0; i < n; i++) {
+    const t = (i + r()) / n;
+    const k = s * (0.45 + t * 0.55);
+    grass.push([r() * w, h * t * 1.04, k, r() < 0.5 ? '#5d9e36' : '#c9ec78']);
+    if (i % 2) flowers.push([r() * w, h * t, Math.max(1.8, k * 1.15), pick(r, MEADOW_PETALS)]);
+  }
+  const ground = `<defs>${MEADOW_GREEN}</defs><rect width="${fx(w)}" height="${fx(h)}" style="fill:url(#meadow-meadow)"/>`;
+  return box(w, h, screen(ground + meadowPaths(grass, flowers, h)), 'meadow-cut');
+}
+
+/** Tall grass swaying along the bottom of a box of `w` x `h` px. */
+export function grass(w, h, seed = 5) {
+  const r = seeded(seed);
+  const gh = Math.min(h * 0.86, w * 0.7);
+  const k = gh / 82; // (it's drawn 82 px tall, as in the scene, and grown)
+  const clumps = Math.ceil(w / (gh * 0.8)) + 1;
+  let out = '';
+  for (let i = 0; i < clumps; i++) {
+    const gw = gh * 1.6;
+    out += el(
+      'meadow-blades',
+      {
+        left: `${fx(i * gh * 0.8 - gh * 0.5)}px`,
+        width: `${fx(gw)}px`,
+        height: `${fx(gh)}px`,
+        '--d': `${fx(between(r, 3.5, 5))}s`,
+        '--delay': `${fx(-i * 0.6)}s`,
+      },
+      `<svg viewBox="0 0 ${fx(gw / k)} 82">${tallGrass(r, gw / k, 82, 34)}</svg>`
+    );
+  }
+  return box(w, h, out, 'meadow-cut');
+}
+@@drawn
+/** A cloud drifting from side to side in a square of `size` px: its top left at (x, y), `w` x `h` px. */
+const drifting = (size, x, y, w, h, drawing) =>
+  el(
+    'meadow-shape meadow-float',
+    {
+      left: `${fx(x)}px`,
+      top: `${fx(y)}px`,
+      width: `${fx(w)}px`,
+      height: `${fx(h)}px`,
+      '--dx': `${fx(size * 0.04)}px`,
+      '--dy': '0px',
+      '--d': '7s',
+    },
+    drawing
+  );
+@@css
+/* a flower swaying where it is */
+.meadow-rock {
+  will-change: transform;
+  animation: meadow-rock 4s ease-in-out infinite alternate;
+}
+.meadow-rock > svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes meadow-rock {
+  from {
+    transform: rotate(calc(var(--turn, 9deg) * -1));
+  }
+  to {
+    transform: rotate(var(--turn, 9deg));
+  }
+}
+@@paper linear-gradient(#93c7f5, #d3eaff)
+@@items
+{ id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
+{ id: 'orange-butterfly', name: { en: 'Orange butterfly', es: 'Mariposa naranja' }, draw: (s) => butterfly(s, 0) },
+{ id: 'hills', name: { en: 'Rolling hills', es: 'Colinas' }, fills: true, wide: true, draw: (w, h) => hills(w, h) },
+{ id: 'white-flower', name: { en: 'White flower', es: 'Flor blanca' }, draw: (s) => flower(s) },
+{ id: 'pink-flower', name: { en: 'Pink flower', es: 'Flor rosa' }, draw: (s) => flower(s, '#f7a8c8') },
+{ id: 'patch', name: { en: 'Flowers in the grass', es: 'Flores en la hierba' }, fills: true, wide: true, draw: (w, h) => patch(w, h) },
+{ id: 'pink-butterfly', name: { en: 'Pink butterfly', es: 'Mariposa rosa' }, draw: (s) => butterfly(s, 2) },
+{ id: 'white-butterfly', name: { en: 'White butterfly', es: 'Mariposa blanca' }, draw: (s) => butterfly(s, 1) },
+{ id: 'yellow-flower', name: { en: 'Yellow flower', es: 'Flor amarilla' }, draw: (s) => flower(s, '#ffe066') },
+{ id: 'lilac-flower', name: { en: 'Lilac flower', es: 'Flor lila' }, draw: (s) => flower(s, '#cdb0f5') },
+{ id: 'tall-grass', name: { en: 'Tall grass', es: 'Hierba alta' }, fills: true, wide: true, draw: (w, h) => grass(w, h) },
+{ id: 'tuft', name: { en: 'Tuft of grass', es: 'Mata de hierba' }, draw: (s) => tuft(s) },
+{ id: 'wisps', name: { en: 'Wisps of cloud', es: 'Jirones de nube' }, fills: true, draw: (w, h) => wisps(w, h) },
+@@edit js
+<<<
+function butterfly(c, edge) {
+===
+function butterflyDrawing(c, edge) {
+>>>
+<<<
+      el('meadow-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterfly(...colours))
+===
+      el('meadow-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterflyDrawing(...colours))
+>>>

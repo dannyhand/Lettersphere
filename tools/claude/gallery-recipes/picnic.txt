@@ -1,0 +1,276 @@
+@@about
+Looking straight down on a gingham blanket in the grass: a spread of food, a jug of lemonade with its slices of lemon turning, a straw hat, a beach ball, butterflies, a ladybird, a bee, and the shade of a leafy branch. It's all SVG, moved by CSS.
+@@one strawberryAt
+@@call strawberryAt(160)
+@@win The picnic takes off: fruit, sandwiches and slices of lemon tossed up and tumbling, and petals after them.
+@@things
+/** The picnic basket, `size` px across, on its blanket (as everything here is, with its shadow). */
+export const basket = (size) => onCloth(size, picnicBasket(size * 0.72), 8, size * 0.72, 1.25, 0.9);
+
+/** A plate of sandwiches, `size` px across. */
+export const sandwiches = (size) => onCloth(size, sandwichPlate(size * 0.98), 0, size * 0.98, 0.95);
+
+/** A plate of watermelon, `size` px across. */
+export const watermelonPlate = (size) => onCloth(size, melonPlate(size * 0.94), 0, size * 0.94, 1);
+
+/** A cherry pie with a slice gone, `size` px across. */
+export const cherryPie = (size) => onCloth(size, pie(size * 0.9), 0, size * 0.9, 1.05);
+
+/** A jug of lemonade, `size` px across, its slices of lemon turning. */
+export function lemonade(size) {
+  const u = size * 0.86;
+  const [x, y] = [size / 2 - u * 0.1, size / 2];
+  return box(size, size, screen(laid(jug(u), x, y, 0, u, 0.84)) + jugLemons(x, y, u));
+}
+
+/** A glass of lemonade, `size` px across. straw: the colour of its stripes. */
+export const glassOfLemonade = (size, straw = '#e8505b') =>
+  box(size, size, screen(laid(glass(size * 1.7, straw), size * 0.41, size * 0.56, 0, size * 1.7, 0.4)));
+
+/** A bowl of cherries and strawberries, `size` px across. */
+export const bowlOfFruit = (size) => onCloth(size, fruitBowl(size * 1.06), 0, size * 1.06, 0.88);
+
+/** A board of cheese, crackers and grapes, `size` px across. */
+export const boardOfCheese = (size) => onCloth(size, cheeseBoard(size * 0.78), -6, size * 0.78, 1.2, 0.68);
+
+/** An open book with sunglasses on it, `size` px across. */
+export const book = (size) => onCloth(size, openBook(size * 0.92), 6, size * 0.92, 1, 0.68);
+
+/** A napkin with a fork and a knife on it, `size` px tall. */
+export const cutlery = (size) => onCloth(size, napkin(size * 1.75), -8, size * 1.75, 0.4, 0.52);
+
+/** A straw hat, `size` px across. */
+export const hat = (size) => onCloth(size, strawHat(size * 0.94), 0, size * 0.94, 1);
+
+/** A beach ball, `size` px across, rolling where it is. */
+export const ball = (size) => turning(size, beachBall(size * 0.92), 14);
+
+/** A strawberry, `size` px tall. */
+export const strawberryAt = (size) => rocking(size, strawberry(size * 0.92), 0);
+
+/** A pair of cherries, `size` px across. */
+export const pairOfCherries = (size) => rocking(size, cherries(size * 0.98), 0);
+
+/** A slice of lemon, `size` px across, turning. */
+export const lemonSlice = (size) => turning(size, lemon(size * 0.94), 40);
+
+/** A wedge of watermelon, `size` px across. */
+export const watermelonSlice = (size) => rocking(size, melon(size * 0.98), -0.1);
+
+/** One sandwich, `size` px across. */
+export const oneSandwich = (size) => rocking(size, sandwich(size * 0.92), 0.06);
+
+/** A daisy, `size` px across, turning. */
+export const daisyAt = (size) => turning(size, daisy(size * 0.98), 50);
+
+/** A ladybird from above, `size` px across, walking on the spot. */
+export const ladybird = (size) =>
+  box(
+    size,
+    size,
+    sprite('picnic-waddle', size * 0.05, size * 0.14, size * 0.9, size * 0.72, '0 0 20 16', LADYBIRD_ABOVE)
+  );
+
+/** A bee from above, `size` px across, hovering with its wings a blur. */
+export const bee = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'picnic-hover',
+      { left: `${fx(size * 0.02)}px`, top: `${fx(size * 0.11)}px`, width: `${fx(size * 0.96)}px`, height: `${fx(size * 0.78)}px` },
+      `<svg viewBox="2 0 17.2 14" class="picnic-hum">${BEE_ABOVE}</svg>`
+    )
+  );
+
+/** A butterfly, `size` px across, its wings beating. kind: 0 is orange, 1 blue, 2 yellow, 3 pink, 4 white. */
+export const butterflyAt = (size, kind = 0) =>
+  box(
+    size,
+    size,
+    el(
+      'picnic-hover',
+      { left: '0', top: `${fx(size * 0.1)}px`, width: `${fx(size)}px`, height: `${fx(size * 0.8)}px` },
+      `<div class="picnic-wings" style="--d:.42s"><svg viewBox="0 0 40 32">${BUTTERFLIES[kind % BUTTERFLIES.length]}</svg></div>`
+    )
+  );
+
+/** The gingham blanket spread on the grass, filling a box of `w` x `h` px. */
+export function blanket(w, h) {
+  const M = Math.min(w, h) * 1.9; // (what its checks' size is a part of)
+  const r = seeded(4);
+  const cloth = `<g transform="translate(${fx(w / 2)} ${fx(h / 2)}) rotate(-5)">${gingham(w * 0.78, h * 0.72, M)}</g>`;
+  return box(
+    w,
+    h,
+    el('picnic-lawn', { inset: '0' }) + screen(grassBlades(r, w, h, M * 1.2, Math.round((w * h) / 700)) + cloth),
+    'picnic-cut'
+  );
+}
+
+/** Grass with daisies in it, filling a box of `w` x `h` px. Another `seed` scatters them another way. */
+export function lawn(w, h, seed = 9) {
+  const r = seeded(seed);
+  const M = Math.min(w, h) * 2.4; // (what their sizes are parts of)
+  const n = Math.max(6, Math.round((w * h * 90) / (M * M)));
+  let flowers = '';
+  for (let i = 0; i < n; i++)
+    flowers += put(
+      daisy(M * between(r, 0.045, 0.075)),
+      w * (0.05 + ((i * 0.618034 + 0.2) % 1) * 0.9),
+      h * (0.04 + ((i + r()) / n) * 0.92),
+      1
+    );
+  return box(
+    w,
+    h,
+    el('picnic-lawn', { inset: '0' }) + screen(grassBlades(r, w, h, M * 1.4, Math.round((w * h * 260) / (M * M))) + flowers),
+    'picnic-cut'
+  );
+}
+
+/** The shade of a leafy branch, stirring, filling a box of `w` x `h` px. */
+export function leafyShade(w, h) {
+  const s = Math.max(Math.min(w, h) * 1.15, Math.max(w, h) * 0.62);
+  return box(
+    w,
+    h,
+    el('picnic-lawn', { inset: '0' }) +
+      el(
+        'picnic-branch',
+        { left: `${fx((w - s) / 2)}px`, top: `${fx((h - s * 0.7) / 2)}px`, width: `${fx(s)}px`, height: `${fx(s * 0.7)}px` },
+        BRANCH_SHADE
+      ),
+    'picnic-cut'
+  );
+}
+@@helpers
+/** Something lying on the cloth in the middle of a box `size` px across (see laid()). */
+const onCloth = (size, thing, rot, u, w, h) =>
+  box(size, size, screen(laid(thing, size / 2, size / 2, rot, u, w, h)));
+
+/** Something drawn round (0, 0), turning in the middle of a box `size` px across, once round in `secs` seconds. */
+const turning = (size, thing, secs) =>
+  box(
+    size,
+    size,
+    sprite('picnic-turn', 0, 0, size, size, `${fx(-size / 2)} ${fx(-size / 2)} ${fx(size)} ${fx(size)}`, thing, {
+      '--d': `${secs}s`,
+    })
+  );
+
+/** Something drawn round (0, 0), rocking in the middle of a box `size` px across, moved `down` of its size. */
+const rocking = (size, thing, down) =>
+  box(
+    size,
+    size,
+    sprite(
+      'picnic-rock',
+      0,
+      0,
+      size,
+      size,
+      `${fx(-size / 2)} ${fx(-size * (0.5 + down))} ${fx(size)} ${fx(size)}`,
+      thing
+    )
+  );
+@@css
+/* a thing turning, and one rocking */
+.picnic-turn {
+  will-change: transform;
+  animation: picnic-turn var(--d) linear infinite;
+}
+@keyframes picnic-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.picnic-rock {
+  will-change: transform;
+  animation: picnic-rock 2.6s ease-in-out infinite alternate;
+}
+@keyframes picnic-rock {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+/* the bee and the butterflies, holding their place */
+.picnic-hover {
+  will-change: transform;
+  animation: picnic-hover 3s ease-in-out infinite alternate;
+}
+@keyframes picnic-hover {
+  from {
+    transform: translate(-2%, 4%) rotate(-7deg);
+  }
+  to {
+    transform: translate(2%, -4%) rotate(8deg);
+  }
+}
+.picnic-hum {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: picnic-buzz 0.12s linear infinite alternate;
+}
+/* the ladybird, stepping from side to side */
+.picnic-waddle {
+  will-change: transform;
+  animation: picnic-waddle 0.4s ease-in-out infinite alternate;
+}
+@keyframes picnic-waddle {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+/* grass, and a branch's shade on it */
+.picnic-lawn {
+  background: linear-gradient(160deg, #cfe9b5, #c2e2a8 50%, #cde8b4);
+}
+.picnic-branch {
+  opacity: 0.32;
+  transform-origin: 0 60%;
+  will-change: transform;
+  animation: picnic-branch 4s ease-in-out infinite alternate;
+}
+@keyframes picnic-branch {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@@paper linear-gradient(rgba(232, 80, 91, 0.1) 50%, transparent 0) 0 0 / 48px 48px, linear-gradient(90deg, rgba(232, 80, 91, 0.1) 50%, transparent 0) 0 0 / 48px 48px #fffaf3
+@@items
+{ id: 'basket', name: { en: 'Picnic basket', es: 'Cesta de pícnic' }, draw: (s) => basket(s) },
+{ id: 'lemonade', name: { en: 'Lemonade', es: 'Limonada' }, draw: (s) => lemonade(s) },
+{ id: 'blanket', name: { en: 'Gingham blanket', es: 'Manta de cuadros' }, fills: true, wide: true, draw: (w, h) => blanket(w, h) },
+{ id: 'strawberry', name: { en: 'Strawberry', es: 'Fresa' }, draw: (s) => strawberryAt(s) },
+{ id: 'pie', name: { en: 'Cherry pie', es: 'Tarta de cerezas' }, draw: (s) => cherryPie(s) },
+{ id: 'ladybird', name: { en: 'Ladybug', es: 'Mariquita' }, draw: (s) => ladybird(s) },
+{ id: 'sandwiches', name: { en: 'Sandwiches', es: 'Sándwiches' }, draw: (s) => sandwiches(s) },
+{ id: 'cherries', name: { en: 'Cherries', es: 'Cerezas' }, draw: (s) => pairOfCherries(s) },
+{ id: 'hat', name: { en: 'Straw hat', es: 'Sombrero de paja' }, draw: (s) => hat(s) },
+{ id: 'orange-butterfly', name: { en: 'Orange butterfly', es: 'Mariposa naranja' }, draw: (s) => butterflyAt(s, 0) },
+{ id: 'cheese', name: { en: 'Cheese board', es: 'Tabla de quesos' }, draw: (s) => boardOfCheese(s) },
+{ id: 'melon-plate', name: { en: 'Plate of watermelon', es: 'Plato de sandía' }, draw: (s) => watermelonPlate(s) },
+{ id: 'ball', name: { en: 'Beach ball', es: 'Pelota de playa' }, draw: (s) => ball(s) },
+{ id: 'lawn', name: { en: 'Grass and daisies', es: 'Césped con margaritas' }, fills: true, draw: (w, h) => lawn(w, h) },
+{ id: 'bowl', name: { en: 'Fruit bowl', es: 'Frutero' }, draw: (s) => bowlOfFruit(s) },
+{ id: 'bee', name: { en: 'Bee', es: 'Abeja' }, draw: (s) => bee(s) },
+{ id: 'lemon', name: { en: 'Lemon slice', es: 'Rodaja de limón' }, draw: (s) => lemonSlice(s) },
+{ id: 'glass', name: { en: 'Glass of lemonade', es: 'Vaso de limonada' }, draw: (s) => glassOfLemonade(s) },
+{ id: 'pink-butterfly', name: { en: 'Pink butterfly', es: 'Mariposa rosa' }, draw: (s) => butterflyAt(s, 3) },
+{ id: 'melon', name: { en: 'Watermelon slice', es: 'Rodaja de sandía' }, draw: (s) => watermelonSlice(s) },
+{ id: 'book', name: { en: 'Open book', es: 'Libro abierto' }, draw: (s) => book(s) },
+{ id: 'daisy', name: { en: 'Daisy', es: 'Margarita' }, draw: (s) => daisyAt(s) },
+{ id: 'sandwich', name: { en: 'Sandwich', es: 'Sándwich' }, draw: (s) => oneSandwich(s) },
+{ id: 'cutlery', name: { en: 'Fork and knife', es: 'Tenedor y cuchillo' }, draw: (s) => cutlery(s) },
+{ id: 'shade', name: { en: 'Leafy shade', es: 'Sombra de hojas' }, fills: true, draw: (w, h) => leafyShade(w, h) },

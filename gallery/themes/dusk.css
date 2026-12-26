@@ -1,0 +1,293 @@
+/*! Dusk, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for dusk.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.dusk {
+  position: relative;
+}
+.dusk-scene,
+.dusk-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.dusk-scene {
+  background: #3b4660;
+}
+.dusk > * {
+  position: absolute;
+}
+.dusk svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dusk-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dusk-pulse {
+  opacity: 0;
+  animation: dusk-pulse var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes dusk-pulse {
+  50% {
+    opacity: var(--o);
+  }
+}
+
+/* a small round planet going round the centre, --R out, starting at
+   angle --a (where it also rests with motion reduced) */
+.dusk-moon {
+  border-radius: 50%;
+  transform: rotate(var(--a)) translateX(var(--R));
+  will-change: transform;
+  animation: dusk-moon var(--d) linear infinite;
+}
+@keyframes dusk-moon {
+  to {
+    transform: rotate(calc(var(--a) + 360deg)) translateX(var(--R));
+  }
+}
+
+.dusk-shoot {
+  top: 14%;
+  left: -30%;
+  width: 26cqmin;
+  height: 1.5px;
+  opacity: 0;
+  animation: dusk-shoot var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes dusk-shoot {
+  0%,
+  90% {
+    transform: translate(0, 0) rotate(20deg);
+    opacity: 0;
+  }
+  92% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(150cqw, 55cqw) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+.dusk-glow {
+  inset: 0;
+}
+
+/* pictures that fill the piece they're in */
+.dusk-planet > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* lamps in windows: on for most of the time */
+.dusk-lamps {
+  animation-name: dusk-lamps;
+}
+@keyframes dusk-lamps {
+  0%,
+  62%,
+  100% {
+    opacity: 1;
+  }
+  66%,
+  92% {
+    opacity: 0;
+  }
+}
+
+.dusk-domelight {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 224, 150, 0.7),
+    rgba(255, 190, 100, 0.25) 45%,
+    transparent
+  );
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.dusk-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: dusk-win 4s ease-in-out both;
+}
+@keyframes dusk-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.dusk-win > * {
+  position: absolute;
+}
+
+/* a light that swells and dies away */
+.dusk-flare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 214, 0.9),
+    rgba(255, 210, 122, 0.45) 40%,
+    transparent
+  );
+  animation: dusk-vflare 3.8s ease-in-out both;
+}
+@keyframes dusk-vflare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* the win: the sunset's colours come back, the lamps come on, meteors */
+.dusk-afterglow {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 206, 140, 0.6),
+    rgba(255, 150, 140, 0.22) 55%,
+    transparent
+  );
+}
+
+.dusk-lampson {
+  opacity: 0;
+  animation: dusk-swell-once 3.8s ease-in-out both;
+}
+@keyframes dusk-swell-once {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+
+.dusk-meteor {
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 200, 0.55) 60%, #fff);
+  transform-origin: 0 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: dusk-meteor var(--d) cubic-bezier(0.3, 0.2, 0.7, 0.8) var(--t) both;
+}
+@keyframes dusk-meteor {
+  0% {
+    transform: rotate(var(--a)) translateX(var(--from)) scaleX(0.2);
+    opacity: 0;
+  }
+  18%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--to)) scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a planet, bobbing a little */
+.dusk-hover {
+  will-change: transform;
+  animation: dusk-hover 5s ease-in-out infinite alternate;
+}
+@keyframes dusk-hover {
+  from {
+    transform: translateY(-2%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(2%) rotate(3deg);
+  }
+}
+/* the telescope, turning on its stand */
+.dusk-look > svg {
+  width: 100%;
+  height: 100%;
+}
+.dusk-tube {
+  transform-origin: 0 -14px;
+  animation: dusk-tube 9s ease-in-out infinite alternate;
+}
+@keyframes dusk-tube {
+  0%,
+  12% {
+    transform: rotate(-34deg);
+  }
+  45%,
+  60% {
+    transform: rotate(16deg);
+  }
+  90%,
+  100% {
+    transform: rotate(38deg);
+  }
+}
+/* meteors, one after another */
+.dusk-streak {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 200, 0.55) 60%, #fff);
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: dusk-streak 7s linear var(--delay) infinite;
+}
+@keyframes dusk-streak {
+  0% {
+    transform: rotate(var(--a)) scaleX(0.2);
+    opacity: 0;
+  }
+  3%,
+  8% {
+    opacity: 1;
+  }
+  13%,
+  100% {
+    transform: rotate(var(--a)) translateX(var(--far)) scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .dusk * {
+    animation: none !important;
+  }
+  .dusk .dusk-pulse {
+    opacity: calc(var(--o) * var(--rs, 0.5));
+  }
+}
+.reduce-motion .dusk * {
+  animation: none !important;
+}
+.reduce-motion .dusk .dusk-pulse {
+  opacity: calc(var(--o) * var(--rs, 0.5));
+}

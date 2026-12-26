@@ -1,0 +1,395 @@
+/*! Theater, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for theater.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.theater {
+  position: relative;
+}
+.theater-scene,
+.theater-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.theater-scene {
+  background: #43161f;
+}
+.theater > * {
+  position: absolute;
+}
+.theater svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theater-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in theater.js) */
+.theater-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.theater-twinkle {
+  animation: theater-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes theater-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+/* pictures that are the inside of a piece that moves */
+.theater-sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.theater-sway {
+  will-change: transform;
+  animation: theater-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes theater-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.theater-still > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a speck of dust drifting through a spotlight's beam */
+.theater-dust {
+  border-radius: 50%;
+  background: #fff2cf;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: theater-dust var(--d) linear var(--delay) infinite;
+}
+@keyframes theater-dust {
+  25%,
+  70% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+/* the light round the chandelier */
+.theater-lustre {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 160, 0.42),
+    rgba(255, 200, 120, 0.16) 52%,
+    transparent
+  );
+  will-change: opacity;
+  animation: theater-lustre var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes theater-lustre {
+  50% {
+    opacity: 0.68;
+  }
+}
+
+/* the footlights' glow, from the edge of the stage up over the curtain's hem */
+.theater-footglow {
+  background: linear-gradient(to top, rgba(255, 206, 128, 0.5), transparent);
+  will-change: opacity;
+  animation: theater-lustre 5.2s ease-in-out infinite;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.theater-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: theater-win 4s ease-in-out both;
+}
+@keyframes theater-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.theater-win > * {
+  position: absolute;
+}
+
+/* the win: the fire's light swells over the room */
+.theater-blaze {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 176, 84, 0.6),
+    rgba(255, 130, 46, 0.26) 45%,
+    transparent
+  );
+  animation: theater-flare 3.8s ease-in-out both;
+}
+@keyframes theater-flare {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* the win: the set behind the curtain, cut off at the edges of the opening. Its
+   sky is a plain CSS background, so the browser knows nothing shows through it
+   and doesn't draw what's behind. */
+.theater-set {
+  overflow: hidden;
+  background: #22397f linear-gradient(#0d1240, #22397f 45%, #5a86c0 80%, #9cc4dc);
+}
+
+.theater-set > * {
+  position: absolute;
+}
+
+.theater-set svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ...each half of the curtain, gathered to its side and closed again at the end */
+.theater-curtain {
+  transform-origin: 0 0;
+  will-change: transform;
+  animation: theater-curtain 4s ease-in-out both;
+}
+@keyframes theater-curtain {
+  0%,
+  13% {
+    transform: none;
+  }
+  36%,
+  74% {
+    transform: scaleX(0.17);
+  }
+  94%,
+  100% {
+    transform: none;
+  }
+}
+
+.theater-curtain.theater-right {
+  transform-origin: 100% 0;
+}
+
+/* ...a row of the painted sea, going round a little: over, up, back, down */
+.theater-wave {
+  will-change: transform;
+  animation: theater-wave var(--d) ease-in-out infinite alternate;
+}
+@keyframes theater-wave {
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * -1));
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.theater-sail {
+  animation: theater-sail 4s linear both;
+}
+@keyframes theater-sail {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+.theater-sail > * {
+  position: absolute;
+}
+
+/* ...the footlights and the lamps of the boxes come right up */
+.theater-footflare {
+  background: linear-gradient(to top, rgba(255, 224, 150, 0.5), rgba(255, 206, 128, 0.16) 45%, transparent);
+  animation: theater-swell-once 3.8s ease-in-out both;
+}
+@keyframes theater-swell-once {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+
+.theater-lampflare {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 244, 205, 0.95),
+    rgba(255, 214, 130, 0.45) 35%,
+    transparent
+  );
+  animation: theater-flare 2.8s ease-in-out var(--t) both;
+}
+
+/* ...a rose falls, or is thrown up and over (--up), turning, and lies where it lands */
+.theater-rose {
+  opacity: 0;
+  animation: theater-rose 1.15s var(--t) both;
+}
+@keyframes theater-rose {
+  0% {
+    transform: translate(0, 0) rotate(var(--a));
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  12% {
+    opacity: 1;
+  }
+  34% {
+    transform: translate(calc(var(--dx) * 0.36), var(--up))
+      rotate(calc(var(--a) + (var(--b) - var(--a)) * 0.36));
+    animation-timing-function: ease-in;
+  }
+  86% {
+    transform: translate(calc(var(--dx) * 0.94), var(--dy)) rotate(calc(var(--b) + 4deg));
+    animation-timing-function: ease-out;
+  }
+  93% {
+    transform: translate(calc(var(--dx) * 0.97), calc(var(--dy) - 0.9cqmin)) rotate(calc(var(--b) - 3deg));
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--b));
+    opacity: 1;
+  }
+}
+
+.theater-rose > svg,
+.theater-curtain > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ...and petals drift down */
+.theater-petals {
+  opacity: 0;
+  animation: theater-petals 2.3s linear var(--t) both;
+}
+@keyframes theater-petals {
+  0% {
+    transform: scale(var(--s));
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(var(--dx), calc(var(--dy) * 0.5)) scale(var(--s)) rotate(9deg);
+  }
+  100% {
+    transform: translate(0, var(--dy)) scale(var(--s)) rotate(-7deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.theater-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.theater-sway > svg {
+  width: 100%;
+  height: 100%;
+}
+.theater-sway > .theater-twinkle {
+  position: absolute;
+}
+/* a lamp's light by itself */
+.theater-glow {
+  background: none;
+}
+/* a curtain that opens and closes again and again, on a night sky */
+.theater-show {
+  background: linear-gradient(#0d1240, #22397f 45%, #5a86c0);
+}
+.theater-show .theater-curtain {
+  animation-duration: 9s;
+  animation-iteration-count: infinite;
+}
+/* petals that keep on falling */
+.theater-falling {
+  animation-duration: 7s;
+  animation-iteration-count: infinite;
+}
+.theater-velvet {
+  background: linear-gradient(#7d1420, #45101a);
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .theater * {
+    animation: none !important;
+  }
+  .theater .theater-twinkle {
+    opacity: 0.45;
+  }
+  .theater .theater-dust {
+    opacity: 0.6;
+  }
+}
+.reduce-motion .theater * {
+  animation: none !important;
+}
+.reduce-motion .theater .theater-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .theater .theater-dust {
+  opacity: 0.6;
+}

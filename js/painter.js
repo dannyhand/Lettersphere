@@ -63,7 +63,8 @@ export function paintPictures(kind, job, onPicture) {
  * again in the same window uses them again: painting them takes a phone a
  * second or so. They're let go when the window has changed size and they're
  * painted afresh. Returns fill(places, key, makeJob):
- *   places   the elements the pictures take the place of, in order
+ *   places   what each picture is for, in order: the element it takes the
+ *            place of, or a function that's given its address
  *   key      what they depend on (the window's size): another key, other pictures
  *   makeJob  gives the job for PICTURES, when there's something to paint
  * fill returns a function that stops the painting (or null: none to do).
@@ -71,9 +72,12 @@ export function paintPictures(kind, job, onPicture) {
 export function pictureKeeper(kind) {
   let urls = []; // the pictures' addresses, one per place (a hole: not painted yet)
   let madeFor = ''; // their key
+  /** Put a picture that's ready where it goes. */
+  const show = (place, url, img = pictureOf(url)) =>
+    typeof place === 'function' ? place(url) : place.isConnected && place.replaceWith(img);
   return function fill(places, key, makeJob) {
     if (key === madeFor && places.every((_, i) => urls[i])) {
-      places.forEach((place, i) => place.replaceWith(pictureOf(urls[i])));
+      places.forEach((place, i) => show(place, urls[i]));
       return null;
     }
     urls.forEach((url) => url && URL.revokeObjectURL(url));
@@ -84,7 +88,7 @@ export function pictureKeeper(kind) {
       urls[i] = URL.createObjectURL(blob);
       const img = pictureOf(urls[i]);
       // into its place, if the background is still up
-      const swap = () => places[i].isConnected && places[i].replaceWith(img);
+      const swap = () => mine === urls && show(places[i], urls[i], img);
       img.decode().then(swap, swap); // (read first, so it's there the moment it's shown)
     });
   };

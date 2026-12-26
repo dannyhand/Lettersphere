@@ -1,0 +1,260 @@
+@@about
+An inn on a snowy night: a fire in a stone hearth, mugs on the long table, a cat asleep on the rug, candles, barrels, and snow falling past the window. It's all SVG, moved by CSS.
+@@one sleepingCat
+@@call sleepingCat(240)
+@@win The fire roars up, two pairs of mugs are raised and clinked, foam flies, and the cat wakes to see what the noise is.
+@@rename
+box block
+@@things
+/** A cat curled up asleep, `size` px across, breathing. Now and then it opens its eyes. */
+export function sleepingCat(size) {
+  const w = size * 0.94;
+  const [x, y] = [size * 0.03, size * 0.7 - w * 0.5];
+  return painted(
+    size,
+    size,
+    sprite('br-breathe', x, y, w, w * 0.51, '0 0 120 61', CAT) +
+      sprite('br-breathe tavern-awake', x, y, w, w * 0.51, '0 0 120 61', CAT_AWAKE)
+  );
+}
+
+/** A fire on its irons, `size` px across. */
+export const hearth = (size) => painted(size, size, hearthFire(seeded(4), size / 2, size * 0.9, size * 0.8, size));
+
+/** A foaming mug, `size` px tall. `kind` is what it's made of: 'oak', 'pewter' or 'clay'. */
+export const foamingMug = (size, kind = 'oak') =>
+  painted(
+    size,
+    size,
+    `<svg class="tavern-whole" viewBox="-9 -24 90 90">${oval(27, 60.5, 33, '#1a0c05', 3, 0.45)}${MUGS[kind]}${put(FOAM, 1, 2, 1)}</svg>`
+  );
+
+/** Two mugs being clinked, over a box of `w` x `h` px: the arms that raise them come up from its foot. */
+export function cheers(w, h) {
+  const r = seeded(8);
+  const k = Math.min(w / 215, (h * 0.8) / 96);
+  const [x, foot] = [w / 2, h * 0.5 + k * 42];
+  const [bw, bh] = [140 * k, 252 * k];
+  let out = el('bw-firelight', { left: `${fx(x - k * 130)}px`, top: `${fx(foot - k * 150)}px`, width: `${fx(k * 260)}px`, height: `${fx(k * 220)}px` });
+  for (const side of [1, -1]) {
+    const [skin, sleeve] = [HANDS[side > 0 ? 0 : 1], SLEEVES[side > 0 ? 1 : 3]];
+    // (the sleeve goes on down for as far as there is to go)
+    const arm = `${raised(side > 0 ? 'pewter' : 'oak', skin, sleeve)}<path d="M60 229H97V900H60Z" style="fill:${sleeve[0]}"/><path d="M96 229H119V900H96Z" style="fill:${sleeve[1]}"/>`;
+    out += sprite('tavern-cheers', side > 0 ? x : x - bw, foot - 84 * k, bw, bh, '-1 -24 140 252', side > 0 ? arm : put(arm, 138, 0, -1, 1), {
+      '--m': side,
+      'transform-origin': side > 0 ? '45% 60%' : '55% 60%',
+    });
+  }
+  out += cluster('tavern-spill', x, foot - 58 * k, foamBits(r, 18, k * 56, 1.1, k * 9), { '--fall': `${fx(k * 34)}px` });
+  return painted(w, h, out, 'tavern-cut');
+}
+
+/** A leaded window with the snow coming down outside, `size` px tall. */
+export function snowyWindow(size) {
+  const r = seeded(5);
+  const k = (size * 0.96) / 162;
+  const [x, y] = [size / 2 - 62 * k, size * 0.02];
+  return painted(
+    size,
+    size,
+    `<div class="br-pane" style="left:${fx(x + 12 * k)}px;top:${fx(y + 12 * k)}px;width:${fx(100 * k)}px;height:${fx(124 * k)}px"><svg class="tavern-whole" viewBox="0 0 100 124">${WINTER}</svg>${snowSheet(r, 100 * k, 124 * k, 9, k * 0.75, 0.75, 9)}${snowSheet(r, 100 * k, 124 * k, 6, k * 1.25, 0.95, 6)}</div>` +
+      sprite('br-still', x - 12 * k, y, 148 * k, 162 * k, '-12 0 148 162', WINDOW_FRAME)
+  );
+}
+
+/** A chandelier made from a cart wheel, `size` px across, its candles lit. */
+export function chandelier(size) {
+  const [wheel, flames] = cartwheel();
+  return painted(size, size, hung(seeded(3), size / 2, size * 0.14, [104, 104, 118], (size * 0.98) / 208, wheel, flames, { turn: 1.6, secs: 5 }));
+}
+
+/** A lute, `size` px tall, swinging a little on its nail. */
+export const lute = (size) =>
+  painted(size, size, hung(seeded(6), size / 2, size * 0.02, [34, 34, 178], (size * 0.96) / 178, put(LUTE, -31, 0, 1), [], { turn: 2.4, secs: 4 }));
+
+/** Three barrels, `size` px across, one of them dripping. */
+export const barrels = (size) =>
+  painted(
+    size,
+    size,
+    `<svg class="tavern-whole" viewBox="-106 -145 212 212">${oval(0, 50, 104, '#1a0c05', 7, 0.45)}${put(BARREL, -50.5, 0, 1)}${put(BARREL, 50.5, 0, 1)}${put(BARREL, 0, -87.5, 1)}</svg>` +
+      '<svg class="tavern-whole tavern-drip" viewBox="-106 -145 212 212"><path d="M0 -58C2.6 -53 4 -51 4 -48.6A4 4 0 0 1 -4 -48.6C-4 -51 -2.6 -53 0 -58Z" style="fill:#f0b24a"/></svg>'
+  );
+
+/** A little ship in a bottle, `size` px across. */
+export const shipInABottle = (size) => painted(size, size, `<svg class="tavern-whole" viewBox="-32 -46 72 72">${oval(0, 0.4, 28, '#1a0c05', 2, 0.45)}${SHIP}</svg>`);
+
+/** A candle burning in an old bottle, `size` px tall. */
+export function candleInABottle(size) {
+  const k = (size * 0.94) / 104;
+  const foot = size * 0.96;
+  return painted(
+    size,
+    size,
+    `<svg class="tavern-whole" viewBox="0 0 ${fx(size / k)} ${fx(size / k)}">${put(oval(2, 0, 16, '#1a0c05', 2.6, 0.45) + CANDLE_BOTTLE, size / k / 2, foot / k, 1)}</svg>` +
+      candleLight(seeded(2), size / 2, foot - 79 * k, k * 1.25)
+  );
+}
+
+/** Two dice, `size` px across. */
+export const dice = (size) => painted(size, size, `<svg class="tavern-whole" viewBox="-15 -40 61 61">${DICE}</svg>`);
+
+/** Bread and cheese on a board, `size` px across. */
+export const breadAndCheese = (size) =>
+  painted(
+    size,
+    size,
+    `<svg class="tavern-whole" viewBox="-62 -78 124 124">${oval(0, 11, 60, '#1a0c05', 6, 0.45)}<path d="M-58 -2H56Q61 -2 61 3V8Q61 11 56 11H-58Q-61 11 -61 8V1Q-61 -2 -58 -2Z" style="fill:#8a5a31"/><path d="M-58 -2H56Q61 -2 61 1H-61Q-61 -2 -58 -2Z" style="fill:#c08a52"/><path d="M-50 5H-14M4 6.6H44M-30 8.4H-4" style="stroke:#5b3820;stroke-width:1.2"/>${put(CROCKERY.loaf, -20, -1, 1.12)}${put(CROCKERY.cheese, 28, 2, 1.02)}</svg>`
+  );
+
+/** Onions, herbs, a ham and a pan hung from a beam, `size` px across. */
+export function larder(size) {
+  const k = size / 118;
+  const r = seeded(9);
+  const beam = `<path d="M0 ${fx(26 * k)}H${fx(size)}V${fx(42 * k)}H0Z" style="fill:#5f3b1f"/><path d="M0 ${fx(26 * k)}H${fx(size)}V${fx(29.4 * k)}H0Z" style="fill:#8a5a31"/><path d="M${fx(8 * k)} ${fx(35 * k)}h${fx(30 * k)}M${fx(52 * k)} ${fx(37.6 * k)}h${fx(38 * k)}M${fx(74 * k)} ${fx(33 * k)}h${fx(26 * k)}" style="stroke:#3f2612;stroke-width:${fx(1.3 * k)}"/>`;
+  const things = ['onions', 'herbs', 'ham', 'pan'].map((n, i) => hung(r, (16 + i * 28.6) * k, 41 * k, [16, 16, 64], k, LARDER[n], [], { turn: 2, secs: 4 + i * 0.7 }));
+  return painted(size, size, things.join('') + screen(beam));
+}
+
+/** Shelves with what an inn keeps on them, across a box of `w` x `h` px. */
+export function innShelves(w, h) {
+  const n = Math.max(1, Math.round(h / (Math.min(w, h) * (h > w ? 0.36 : 0.52))));
+  const step = h / n;
+  return painted(w, h, screen(shelves(step * 0.12, step * 0.84, w - step * 0.24, step * 0.98, n)), 'tavern-cut tavern-plaster');
+}
+
+/** A wall of old stones, filling a box of `w` x `h` px. */
+export const stoneWall = (w, h) => painted(w, h, screen(masonry(seeded(11), [-6, -4, w + 12, h + 8], Math.min(w, h) * 0.17, HEARTH_STONES, '#2c231c')), 'tavern-cut');
+@@edit js
+<<<
+gloom('tavern-dark',
+===
+gloom('tavernDark',
+>>>
+@@helpers
+/** A box with the colours that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
+@@css
+/* a picture filling its place */
+.tavern-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tavern-plaster {
+  background: #7d5c3e;
+}
+/* the cat's open eyes, over its shut ones for a moment */
+.tavern-awake {
+  opacity: 0;
+  animation:
+    tavern-breathe 4.6s ease-in-out infinite,
+    tavern-awake 11s steps(1) infinite;
+}
+@keyframes tavern-awake {
+  0% {
+    opacity: 0;
+  }
+  62% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 0;
+  }
+  77.5% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+/* mugs clinked again and again (--m: which side of the pair one is on, 1 or -1), and the foam that flies */
+.tavern-cheers {
+  will-change: transform;
+  animation: tavern-cheers 2.8s ease-in-out infinite;
+}
+.tavern-cheers > svg {
+  display: block;
+}
+@keyframes tavern-cheers {
+  0%,
+  8%,
+  100% {
+    transform: translate(calc(var(--m) * 13%), 3%) rotate(calc(var(--m) * 9deg));
+  }
+  30% {
+    transform: translate(0, 0) rotate(calc(var(--m) * -1deg));
+  }
+  42% {
+    transform: translate(calc(var(--m) * 4%), 0) rotate(calc(var(--m) * 4deg));
+  }
+}
+.tavern-spill {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: tavern-spill 2.8s ease-out infinite;
+}
+@keyframes tavern-spill {
+  0%,
+  28% {
+    transform: scale(calc(var(--s) * 0.25));
+    opacity: 0;
+  }
+  31% {
+    opacity: 1;
+  }
+  45% {
+    transform: scale(var(--s));
+  }
+  52% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    transform: translateY(var(--fall)) scale(calc(var(--s) * 1.08));
+    opacity: 0;
+  }
+}
+/* a drop from a barrel's tap */
+.tavern-drip {
+  animation: tavern-drip 3.2s ease-in infinite;
+}
+@keyframes tavern-drip {
+  0% {
+    transform: scale(0.98);
+    opacity: 0;
+  }
+  20%,
+  62% {
+    transform: none;
+    opacity: 1;
+  }
+  88% {
+    transform: translateY(42%);
+    opacity: 1;
+  }
+  89%,
+  100% {
+    transform: translateY(42%);
+    opacity: 0;
+  }
+}
+@@paper linear-gradient(#8a6442, #55392a)
+@@items
+{ id: 'cat', name: { en: 'Sleeping cat', es: 'Gato dormido' }, draw: (s) => sleepingCat(s) },
+{ id: 'fire', name: { en: 'Fire', es: 'Fuego' }, draw: (s) => hearth(s) },
+{ id: 'cheers', name: { en: 'Cheers!', es: '¡Salud!' }, fills: true, wide: true, draw: (w, h) => cheers(w, h) },
+{ id: 'mug', name: { en: 'Mug', es: 'Jarra' }, draw: (s) => foamingMug(s) },
+{ id: 'window', name: { en: 'Snowy window', es: 'Ventana nevada' }, draw: (s) => snowyWindow(s) },
+{ id: 'chandelier', name: { en: 'Chandelier', es: 'Lámpara de araña' }, draw: (s) => chandelier(s) },
+{ id: 'lute', name: { en: 'Lute', es: 'Laúd' }, draw: (s) => lute(s) },
+{ id: 'shelves', name: { en: 'Shelves', es: 'Estantes' }, fills: true, wide: true, draw: (w, h) => innShelves(w, h) },
+{ id: 'barrels', name: { en: 'Barrels', es: 'Barriles' }, draw: (s) => barrels(s) },
+{ id: 'ship', name: { en: 'Ship in a bottle', es: 'Barco en una botella' }, draw: (s) => shipInABottle(s) },
+{ id: 'candle', name: { en: 'Candle', es: 'Vela' }, draw: (s) => candleInABottle(s) },
+{ id: 'bread', name: { en: 'Bread and cheese', es: 'Pan y queso' }, draw: (s) => breadAndCheese(s) },
+{ id: 'stones', name: { en: 'Stone wall', es: 'Muro de piedra' }, fills: true, wide: true, draw: (w, h) => stoneWall(w, h) },
+{ id: 'larder', name: { en: 'Larder', es: 'Despensa' }, draw: (s) => larder(s) },
+{ id: 'dice', name: { en: 'Dice', es: 'Dados' }, draw: (s) => dice(s) },

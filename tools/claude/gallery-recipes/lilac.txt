@@ -1,0 +1,366 @@
+@@about
+Branches of lilac in flower hanging into a dusky sky and standing at the bottom, the moon coming up between far-off hills, and petals drifting down. It's all SVG, moved by CSS.
+@@one lilac
+@@call lilac(200)
+@@win The dusk brightens, and flowers and petals stream across on a gust of wind.
+@@things
+/** A cluster of lilac hanging from its stalk, `size` px tall, swaying. colours: its flowers, from the shade to the light; deep: what shows between them. */
+export const lilac = (size, colours = LILAC, deep = '#7a61b8', seed = 3) =>
+  box(
+    size,
+    size,
+    hung(
+      size,
+      `<path d="M0 0V9" style="stroke:#6b7f6a;stroke-width:2;stroke-linecap:round"/>` +
+        put(lilacLeaf(24, ...LILAC_LEAVES[0]), 0, 5, 1).replace('<g ', '<g data-turn="1" ') +
+        put(lilacCluster(seeded(seed), 84, 0, colours, deep), 0, 6, 1)
+    )
+  );
+
+/** White lilac, `size` px tall. */
+export const whiteLilac = (size) => lilac(size, ['#a9a3c9', '#cfcbe6', '#e6e3f4', '#f5f3fc', '#ffffff'], '#8a84ae', 5);
+
+/** Pink lilac, `size` px tall. */
+export const pinkLilac = (size) => lilac(size, ['#b5689e', '#d285ba', '#e6a3cf', '#f4c1e0', '#ffdcef'], '#94507f', 8);
+
+/** A branch of lilac, `size` px across, swaying: its leaves and three clusters. */
+export function branch(size) {
+  const r = seeded(6);
+  const cone = lilacCluster(r, 100);
+  let art = `<path d="M2 14Q46 22 98 8" style="fill:none;stroke:#5a4a63;stroke-width:3;stroke-linecap:round"/>`;
+  // leaves: [x, y, length, angle]
+  for (const [x, y, L, a] of [
+    [20, 16, 22, -40],
+    [44, 18, 22, 28],
+    [70, 14, 20, 62],
+    [92, 9, 17, 80],
+    [12, 15, 20, 205],
+    [60, 17, 21, 160],
+  ])
+    art += turned(lilacLeaf(L, ...pick(r, LILAC_LEAVES)), x, y, a);
+  // clusters: [x, y, size, angle]
+  for (const [x, y, k, a] of [
+    [78, 14, 0.52, -10],
+    [24, 16, 0.6, 8],
+    [51, 17, 0.76, -1],
+  ])
+    art += turned(`<g transform="scale(${k})">${cone}</g>`, x, y, a);
+  return box(
+    size,
+    size,
+    sprite('lilac-swing', 0, 0, size, size, '-4 -4 116 116', art, { 'transform-origin': '0 14%', '--turn': '1.6deg' })
+  );
+}
+
+/** One flower of lilac, `size` px across. shade: 0 (the darkest) to 4 (the palest). */
+export function flower(size, shade = 2) {
+  let folds = '';
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = go(0, 0, 45 + i * 90, 27);
+    folds += `M0 0L${fx(x)} ${fx(y)}`;
+  }
+  return box(
+    size,
+    size,
+    sprite(
+      'lilac-turn',
+      0,
+      0,
+      size,
+      size,
+      '-50 -50 100 100',
+      `<path d="${floret(0, 0, 82, 45)}" style="fill:${LILAC[Math.max(0, shade - 1)]}"/>` +
+        `<path d="${floret(0, 0, 70, 45)}" style="fill:${LILAC[shade]}"/>` +
+        `<path d="${folds}" style="stroke:${LILAC[Math.max(0, shade - 1)]};stroke-width:2;stroke-linecap:round"/>` +
+        `<circle r="6.5" style="fill:#fff0c2"/><circle r="3" style="fill:#e0b75e"/>`
+    )
+  );
+}
+
+/** A leaf of lilac, `size` px tall. */
+export const leaf = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      turned(
+        `<path d="M0 0V${fx(size * 0.12)}" style="stroke:#5a7268;stroke-width:${fx(size * 0.025)};stroke-linecap:round"/>` +
+          lilacLeaf(size * 0.8, ...LILAC_LEAVES[1]),
+        size * 0.4,
+        size * 0.84,
+        18
+      )
+    )
+  );
+
+/** A lilac bush in flower, `size` px across. */
+export function bush(size) {
+  const r = seeded(4);
+  let art =
+    `<defs><g id="lilac-cone">${lilacCluster(r, 31)}</g></defs>` +
+    '<ellipse cx="50" cy="91" rx="33" ry="4" style="fill:#2f2b45;fill-opacity:.55"/>' +
+    '<path d="M50 90V62M50 88Q42 78 34 66M50 88Q59 78 67 66" style="fill:none;stroke:#54465c;stroke-width:3.4;stroke-linecap:round"/>';
+  // its leaves: a round of them, and more within
+  for (const [k, n] of [
+    [27, 17],
+    [15, 9],
+  ])
+    for (let i = 0; i < n; i++) {
+      const a = -128 + (256 * i) / (n - 1);
+      art += turned(lilacLeaf(between(r, 15, 19), ...pick(r, LILAC_LEAVES)), ...go(50, 57, a, k), a);
+    }
+  // its flowers, from the back to the front: [x, y, lean, size]
+  for (const [x, y, a, k] of [
+    [49, 33, 0, 0.9],
+    [34, 41, -16, 0.92],
+    [65, 41, 15, 0.92],
+    [21, 57, -34, 0.84],
+    [79, 57, 33, 0.84],
+    [49, 51, 2, 1],
+    [34, 64, -14, 0.96],
+    [66, 64, 13, 0.96],
+    [26, 77, -30, 0.76],
+    [50, 74, 0, 1],
+    [74, 77, 29, 0.76],
+  ])
+    art += `<use href="#lilac-cone" transform="translate(${x} ${y}) rotate(${180 + a}) scale(${k})"/>`;
+  return box(size, size, sprite('lilac-breathe', 0, 0, size, size, '0 -2 100 100', art));
+}
+
+/** The moon, `size` px across, with its light round it. */
+export const moon = (size) =>
+  box(
+    size,
+    size,
+    el('lilac-moonglow', { inset: '0' }) + screen(moonDisc(size / 2, size / 2, size * 0.3))
+  );
+
+/** The moon coming up between hills with lilac bushes on them, filling a box of `w` x `h` px. Another `seed` makes other hills. */
+export function moonrise(w, h, seed = 8) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const [mx, my, mr] = [w * 0.36, h * (h > w ? 0.5 : 0.46), m * 0.17];
+  let art =
+    MOONLIGHT +
+    `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(mr * 2.4)}" style="fill:url(#lilac-moonlight)"/>` +
+    moonDisc(mx, my, mr);
+  for (const [y, colour, greens, size] of [
+    [0.62, '#574e74', ['#4b5470', '#6d619b', '#8071b0'], 0.17],
+    [0.8, '#474064', ['#3d4660', '#6f62a2', '#8a7ac2'], 0.27],
+  ]) {
+    const n = 6;
+    art += land(
+      Array.from({ length: n + 1 }, (_, i) => [(w * i) / n, h * y + m * between(r, -0.05, 0.05)]),
+      w,
+      h,
+      colour
+    );
+    const s = m * size;
+    const k = Math.max(3, Math.round(w / (s * 1.5)));
+    for (let i = 0; i < k; i++)
+      art += lilacBush(r, (w * (i + between(r, 0.2, 0.8))) / k, h * y + s * between(r, 0.3, 0.6), s * between(r, 0.85, 1.15), greens);
+  }
+  return box(w, h, screen(art), 'lilac-cut');
+}
+
+/** Petals drifting down, over a box of `w` x `h` px. */
+export function petals(w, h) {
+  const r = seeded(5);
+  const m = Math.min(w, h);
+  const n = Math.round(9 + (5 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.06, 0.12);
+    const d = between(r, 7, 12);
+    out += el(
+      'lilac-flutter',
+      {
+        left: `${fx((w * (i + r())) / n)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--fall': `${fx(h + s * 2)}px`,
+        '--dx': `${fx(m * between(r, -0.2, 0.3))}px`,
+        '--r0': deg(between(r, -80, 0)),
+        '--r1': deg(between(r, 120, 320)),
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-((i * 0.618) % 1) * d)}s`,
+      },
+      petalOf(pick(r, LILAC))
+    );
+  }
+  return box(w, h, out, 'lilac-cut');
+}
+
+/** Flowers carried across on the wind, over a box of `w` x `h` px. */
+export function flowersOnTheWind(w, h) {
+  const r = seeded(12);
+  const m = Math.min(w, h);
+  const n = Math.round(6 + (4 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.14, 0.26);
+    const d = between(r, 5, 8);
+    let art = '';
+    // three flowers, in a 30 x 30 square about (0, 0)
+    for (const [x, y, z] of [
+      [-6, -4, 11],
+      [7, -6, 9],
+      [1, 7, 12],
+    ])
+      art += `<path d="${floret(x, y, z, r() * 90)}" style="fill:${pick(r, LILAC)}"/><circle cx="${x}" cy="${y}" r="1" style="fill:#fff3cf"/>`;
+    out += sprite('lilac-blow', -s, h * ((i + r()) / n) - s / 2, s, s, '-15 -15 30 30', art, {
+      '--dx': `${fx(w + s * 2)}px`,
+      '--dy': `${fx(h * between(r, -0.08, 0.2))}px`,
+      '--spin': deg(between(r, 160, 480)),
+      '--d': `${fx(d)}s`,
+      '--delay': `${fx(-((i * 0.618) % 1) * d)}s`,
+    });
+  }
+  return box(w, h, out, 'lilac-cut');
+}
+
+/** One petal, `size` px tall. */
+export const petal = (size) =>
+  box(size, size, `<div class="lilac-one" style="width:${fx(size)}px;height:${fx(size)}px">${petalOf(LILAC[2], LILAC[1])}</div>`);
+@@helpers
+/** Something hanging from (0, 0) and swaying from there, at the top of a box `size` px across. */
+const hung = (size, inner) =>
+  sprite('lilac-swing', 0, 0, size, size, '-49 -3 98 98', inner, { 'transform-origin': '50% 3%', '--turn': '3deg' });
+
+/** A drawing set down at (x, y), turned `a` degrees. */
+const turned = (inner, x, y, a) => `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)})">${inner}</g>`;
+
+/** A petal, as an SVG of its own. */
+const petalOf = (colour, fold = '') =>
+  `<svg viewBox="-7 -14 14 15"><path d="M0 0Q-9-7 0-13Q9-7 0 0Z" style="fill:${colour}"/>${fold && `<path d="M0 -.6Q9-7 0-13Q2.6-7 0 -.6Z" style="fill:${fold}"/>`}</svg>`;
+@@css
+/* a cluster or a branch, swaying from where it hangs */
+.lilac-swing {
+  will-change: transform;
+  animation: lilac-swing 5s ease-in-out infinite alternate;
+}
+@keyframes lilac-swing {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* the bush, in a light wind */
+.lilac-breathe {
+  transform-origin: 50% 92%;
+  will-change: transform;
+  animation: lilac-breathe 4s ease-in-out infinite alternate;
+}
+@keyframes lilac-breathe {
+  from {
+    transform: skewX(-1.6deg);
+  }
+  to {
+    transform: skewX(2deg);
+  }
+}
+/* a flower, turning a little */
+.lilac-turn {
+  will-change: transform;
+  animation: lilac-turn 4s ease-in-out infinite alternate;
+}
+@keyframes lilac-turn {
+  from {
+    transform: rotate(-8deg) scale(0.97);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+/* the light round the moon */
+.lilac-moonglow {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 217, 200, 0.6),
+    rgba(243, 195, 200, 0.28) 60%,
+    transparent
+  );
+  animation: lilac-moonglow 4s ease-in-out infinite alternate;
+}
+@keyframes lilac-moonglow {
+  from {
+    opacity: 0.6;
+  }
+}
+/* petals falling, and flowers on the wind */
+.lilac-flutter > svg,
+.lilac-one > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lilac-one > svg {
+  transform: rotate(24deg) scale(0.9);
+}
+.lilac-flutter {
+  top: -8cqmin;
+  will-change: transform;
+  animation: lilac-flutter var(--d) linear var(--delay) infinite;
+}
+@keyframes lilac-flutter {
+  from {
+    transform: translate(0, -5cqmin) rotate(var(--r0));
+  }
+  to {
+    transform: translate(var(--dx), var(--fall)) rotate(var(--r1));
+  }
+}
+.lilac-blow {
+  will-change: transform;
+  animation: lilac-blow var(--d) linear var(--delay) infinite;
+}
+@keyframes lilac-blow {
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin));
+  }
+}
+@@paper linear-gradient(#4a4467, #675b84 65%, #7d6884)
+@@items
+{ id: 'lilac', name: { en: 'Lilac', es: 'Lila' }, draw: (s) => lilac(s) },
+{ id: 'flower', name: { en: 'Lilac flower', es: 'Flor de lila' }, draw: (s) => flower(s) },
+{ id: 'moonrise', name: { en: 'Moonrise', es: 'Salida de la luna' }, fills: true, wide: true, draw: (w, h) => moonrise(w, h) },
+{ id: 'branch', name: { en: 'Lilac branch', es: 'Rama de lilas' }, draw: (s) => branch(s) },
+{ id: 'moon', name: { en: 'Moon', es: 'Luna' }, draw: (s) => moon(s) },
+{ id: 'petals', name: { en: 'Falling petals', es: 'Pétalos cayendo' }, fills: true, draw: (w, h) => petals(w, h) },
+{ id: 'pink-lilac', name: { en: 'Pink lilac', es: 'Lila rosa' }, draw: (s) => pinkLilac(s) },
+{ id: 'bush', name: { en: 'Lilac bush', es: 'Arbusto de lilas' }, draw: (s) => bush(s) },
+{ id: 'wind', name: { en: 'Flowers on the wind', es: 'Flores al viento' }, fills: true, wide: true, draw: (w, h) => flowersOnTheWind(w, h) },
+{ id: 'leaf', name: { en: 'Lilac leaf', es: 'Hoja de lila' }, draw: (s) => leaf(s) },
+{ id: 'white-lilac', name: { en: 'White lilac', es: 'Lila blanca' }, draw: (s) => whiteLilac(s) },
+{ id: 'pale-flower', name: { en: 'Pale flower', es: 'Flor pálida' }, draw: (s) => flower(s, 4) },
+{ id: 'petal', name: { en: 'Petal', es: 'Pétalo' }, draw: (s) => petal(s) },
+@@edit js
+<<<
+ * the evening's shade it is (0 to 1).
+ */
+function lilacCluster(r, L, dusk = 0) {
+===
+ * the evening's shade it is (0 to 1). colours: its flowers, from the shade to
+ * the light; deep: what shows between them.
+ */
+function lilacCluster(r, L, dusk = 0, colours = LILAC, deep = '#7a61b8') {
+>>>
+<<<
+style="fill:${dim('#7a61b8')}"/>` +
+===
+style="fill:${dim(deep)}"/>` +
+>>>
+<<<
+    LILAC.map((c, k) => `<path d="${shades[k]}"
+===
+    colours.map((c, k) => `<path d="${shades[k]}"
+>>>
+<<<
+        put(lilacLeaf(24, ...LILAC_LEAVES[0]), 0, 5, 1).replace('<g ', '<g data-turn="1" ') +
+===
+        turned(lilacLeaf(26, ...LILAC_LEAVES[0]), 0, 7, 72) +
+        turned(lilacLeaf(24, ...LILAC_LEAVES[1]), 0, 7, -66) +
+>>>

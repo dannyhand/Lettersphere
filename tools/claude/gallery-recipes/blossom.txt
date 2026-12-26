@@ -1,0 +1,136 @@
+@@about
+Two boughs of cherry in flower, swaying in the top corners, with petals tumbling down past them. It's all SVG, moved by CSS.
+@@one flower
+@@call flower(160)
+@@win A gust sweeps a cloud of petals across, while flowers burst open.
+@@things
+/** A cherry bough in flower, growing in from the left of a box of `w` x `h` px, swaying. Another `seed` puts its flowers another way. */
+export function bough(w, h, seed = 27) {
+  const s = Math.min(w / 372, h / 208);
+  const top = (h - 208 * s) / 2 + 16 * s;
+  return box(w, h, CHERRY + rocking(0, top, 400 * s, 220 * s, cherryBough(seeded(seed)), '0 5%'), 'blossom-cut');
+}
+
+/** One flower, `size` px across, turning a little from side to side. */
+export const flower = (size) =>
+  box(
+    size,
+    size,
+    CHERRY + rocking(0, 0, size, size, `<svg viewBox="-18 -18 36 36">${cherry('blossom-cherry', 0, 1.4, 0, 1)}</svg>`, '50% 50%', 9)
+  );
+
+/** A bunch of flowers and buds on their stalks, in a square of `size` px. Another `seed` gives another bunch. */
+export function bunchOfFlowers(size, seed = 5) {
+  const [stalks, buds, flowers] = bunch(seeded(seed), 0, 0, 0, false, 3, 2, 1.1);
+  const drawing = `<svg viewBox="-38 -38 76 76"><path d="${stalks}" style="${STALK}"/>${buds}${flowers}</svg>`;
+  return box(size, size, CHERRY + rocking(0, 0, size, size, drawing, '50% 50%', 3));
+}
+
+/** Three buds about to open, at the tip of a twig, in a square of `size` px. */
+export function buds(size) {
+  let stalks = '';
+  let tips = '';
+  for (const [a, d, s] of [
+    [-34, 25, 1.05],
+    [6, 32, 1.2],
+    [44, 24, 1],
+  ]) {
+    const [x, y] = go(0, 6, a, d);
+    const [mx, my] = go(0, 6, a * 0.4, d * 0.6);
+    stalks += `M0 6Q${fx(mx)} ${fx(my)} ${fx(x)} ${fx(y)}`;
+    tips += cherry('blossom-bud', x, y, a, s);
+  }
+  const twig = limb([[[-13, 47], [-10, 34], [-3, 20], [0, 5]]], 5, 2.4);
+  const drawing = `<svg viewBox="-46 -43 92 92">${twig}<path d="${stalks}" style="${STALK}"/>${tips}</svg>`;
+  return box(size, size, CHERRY + rocking(0, 0, size, size, drawing, '36% 98%', 2));
+}
+
+/** A loose petal, turning over in the air, in a square of `size` px. */
+export const petal = (size) =>
+  box(size, size, CHERRY + el('blossom-turning', { width: `${fx(size)}px`, height: `${fx(size)}px` }, CHERRY_PETAL));
+
+/** Petals coming down through a box of `w` x `h` px. */
+export function fallingPetals(w, h, seed = 4) {
+  const r = seeded(seed);
+  const n = Math.round(7 + (5 * Math.max(w, h)) / Math.min(w, h));
+  let out = CHERRY;
+  for (let i = 0; i < n; i++) {
+    const turn = r() * 360;
+    out += drifter(
+      r,
+      {
+        x: ((i * 0.618) % 1) * 92, // (spread about)
+        size: between(r, 9, 17),
+        y0: '-18cqmin',
+        y1: 'calc(100cqh + 4cqmin)',
+        fall: [8, 13],
+        sway: [2.6, 5],
+        swayX: between(r, 4, 9),
+        turn: [turn, turn + between(r, 140, 300)],
+        inner: 'blossom-tumble',
+      },
+      CHERRY_PETAL
+    );
+  }
+  return box(w, h, out, 'blossom-cut');
+}
+@@drawn
+/** A picture that sways about one point of it (`foot`, as CSS says it), `turn` degrees each way: its top left at (x, y), `w` x `h` px. */
+const rocking = (x, y, w, h, drawing, foot, turn = 1.6) =>
+  el(
+    'blossom-rock',
+    {
+      left: `${fx(x)}px`,
+      top: `${fx(y)}px`,
+      width: `${fx(w)}px`,
+      height: `${fx(h)}px`,
+      'transform-origin': foot,
+      '--turn': deg(turn),
+    },
+    drawing
+  );
+@@css
+/* a bough, a flower or a bunch, swaying where it is */
+.blossom-rock,
+.blossom-turning {
+  will-change: transform;
+}
+.blossom-rock > svg,
+.blossom-turning > svg {
+  width: 100%;
+  height: 100%;
+}
+.blossom-rock {
+  animation: blossom-rock 6s ease-in-out infinite alternate;
+}
+@keyframes blossom-rock {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* one petal turning over */
+.blossom-turning {
+  animation: blossom-turning 5s ease-in-out infinite alternate;
+}
+@keyframes blossom-turning {
+  0% {
+    transform: rotate(-30deg) scaleX(1);
+  }
+  50% {
+    transform: rotate(20deg) scaleX(0.35);
+  }
+  100% {
+    transform: rotate(70deg) scaleX(1);
+  }
+}
+@@paper linear-gradient(#fff6f8, #fdf0f3 45%, #fbe2ea)
+@@items
+{ id: 'bough', name: { en: 'Cherry bough', es: 'Rama de cerezo' }, fills: true, wide: true, draw: (w, h) => bough(w, h) },
+{ id: 'flower', name: { en: 'Cherry blossom', es: 'Flor de cerezo' }, draw: (s) => flower(s) },
+{ id: 'bunch', name: { en: 'Bunch of blossoms', es: 'Ramillete' }, draw: (s) => bunchOfFlowers(s) },
+{ id: 'falling-petals', name: { en: 'Falling petals', es: 'Pétalos que caen' }, fills: true, wide: true, draw: (w, h) => fallingPetals(w, h) },
+{ id: 'petal', name: { en: 'Petal', es: 'Pétalo' }, draw: (s) => petal(s) },
+{ id: 'buds', name: { en: 'Buds', es: 'Capullos' }, draw: (s) => buds(s) },

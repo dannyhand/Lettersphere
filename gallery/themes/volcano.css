@@ -1,0 +1,761 @@
+/*! Volcano, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for volcano.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.volcano {
+  position: relative;
+}
+.volcano-scene,
+.volcano-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.volcano-scene {
+  background: #2f3150;
+}
+.volcano > * {
+  position: absolute;
+}
+.volcano svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.volcano-shape {
+  will-change: transform;
+}
+
+.volcano-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.volcano-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in volcano.js) */
+.volcano-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.volcano-twinkle {
+  animation: volcano-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes volcano-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.volcano-glow {
+  inset: 0;
+}
+
+/* a spark: up, wandering, and out */
+.volcano-spark {
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: volcano-spark var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes volcano-spark {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--mx), calc(var(--dy) * 0.55)) scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* something swimming across: from off one side to off the other (--w is its
+   own width). volcano-left goes the other way. With motion reduced it rests --rs
+   of the way across. */
+.volcano-swim {
+  left: 0;
+  will-change: transform;
+  animation: volcano-swim var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes volcano-swim {
+  from {
+    transform: translateX(calc(var(--w) * -1));
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+
+.volcano-swim svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.volcano-bolt > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the crater's light on the sky, flickering */
+.volcano-craterglow {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 150, 70, 0.5),
+    rgba(255, 110, 60, 0.16) 55%,
+    transparent
+  );
+  will-change: transform, opacity;
+  animation: volcano-firelight 3.4s ease-in-out infinite;
+}
+@keyframes volcano-firelight {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.84;
+  }
+  23% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  47% {
+    transform: scale(0.98);
+    opacity: 0.76;
+  }
+  71% {
+    transform: scale(1.03);
+    opacity: 0.96;
+  }
+}
+
+/* a billow of ash: up out of the crater, then away on the wind, spreading until it's gone */
+.volcano-ash {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: volcano-ash var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes volcano-ash {
+  0% {
+    transform: translate(0, 9%) scale(0.18);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  15% {
+    transform: translate(calc(var(--dx) * 0.04), calc(var(--dy) * 0.115)) scale(0.31);
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.26), calc(var(--dy) * 0.56)) scale(0.5) rotate(var(--r0));
+  }
+  62% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+
+/* a puff of steam where the lava meets the sea: up, spreading, and gone */
+.volcano-steam {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: volcano-steam var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes volcano-steam {
+  0% {
+    transform: translate(0, 8%) scale(0.15);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r1));
+    opacity: 0;
+  }
+}
+
+/* lightning in it: dark for a long wait, then two quick flashes */
+.volcano-bolt {
+  opacity: 0;
+  will-change: opacity;
+  animation: volcano-bolt var(--d) steps(1) var(--delay, 0s) infinite;
+}
+@keyframes volcano-bolt {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0;
+  }
+  93.5% {
+    opacity: 0.8;
+  }
+  96% {
+    opacity: 0;
+  }
+}
+
+/* the lava moving: bright patches down the streams, in three sets that light up one after another */
+.volcano-flow {
+  opacity: 0;
+  will-change: opacity;
+  animation: volcano-flow 2.4s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes volcano-flow {
+  0%,
+  72%,
+  100% {
+    opacity: 0;
+  }
+  34% {
+    opacity: 0.95;
+  }
+}
+
+/* the iguana on its rock: its head nods a few times, then it goes back to watching */
+.volcano-iguana > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.volcano-nod {
+  transform-origin: 31% 60%;
+  will-change: transform;
+  animation: volcano-nod 9s ease-in-out infinite;
+}
+@keyframes volcano-nod {
+  0%,
+  62%,
+  100% {
+    transform: rotate(0deg);
+  }
+  66%,
+  74%,
+  82% {
+    transform: rotate(9deg);
+  }
+  70%,
+  78% {
+    transform: rotate(-3deg);
+  }
+  90% {
+    transform: rotate(0deg);
+  }
+}
+
+/* a lump of lava lobbed out of the crater: up and over, then down the slope */
+.volcano-bomb {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff3c4, #ff8a3d 60%, rgba(255, 90, 40, 0));
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: volcano-bomb var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes volcano-bomb {
+  0%,
+  70% {
+    transform: translate(0, 0);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  72% {
+    opacity: 1;
+  }
+  84% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(var(--dx), var(--down));
+    opacity: 0;
+  }
+}
+
+/* ...and lightning, struck once */
+.volcano-bolt.volcano-strike {
+  animation: volcano-strike 0.7s steps(1) var(--t) both;
+}
+@keyframes volcano-strike {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* pictures that are the inside of a piece that moves */
+.volcano-sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.volcano-sway {
+  will-change: transform;
+  animation: volcano-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes volcano-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.volcano-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: volcano-win 4s ease-in-out both;
+}
+@keyframes volcano-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.volcano-win > * {
+  position: absolute;
+}
+
+/* the win: the sky lit up behind the mountain */
+.volcano-erupt {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 150, 0.95),
+    rgba(255, 140, 60, 0.6) 38%,
+    rgba(255, 90, 50, 0.2) 70%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: volcano-erupt 3.9s ease-out both;
+}
+@keyframes volcano-erupt {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  9% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  24% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  38% {
+    transform: scale(1.04);
+    opacity: 0.95;
+  }
+  54% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  68% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* ...the fountain of lava, up and down on the middle of its foot */
+.volcano-gush {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: volcano-gush 3.8s ease-in-out both;
+}
+@keyframes volcano-gush {
+  0%,
+  2% {
+    transform: scale(0.5, 0.05);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  12% {
+    transform: scale(1.04, 1);
+  }
+  24% {
+    transform: scale(0.92, 0.76);
+  }
+  38% {
+    transform: scale(1.06, 0.99);
+  }
+  52% {
+    transform: scale(0.94, 0.78);
+  }
+  66% {
+    transform: scale(1.02, 0.95);
+  }
+  80% {
+    transform: scale(0.8, 0.5);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: scale(0.5, 0.04);
+    opacity: 0;
+  }
+}
+
+/* ...the streams running bright, and the light of it all on the sea */
+.volcano-surge {
+  opacity: 0;
+  will-change: opacity;
+  animation: volcano-surge 3.9s ease-in-out both;
+}
+@keyframes volcano-surge {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 0.55;
+  }
+  48% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0.6;
+  }
+  78% {
+    opacity: 0.9;
+  }
+}
+
+.volcano-sealight {
+  left: 0;
+  right: 0;
+  background: radial-gradient(ellipse 46% 100% at 50% 0, rgba(255, 150, 70, 0.75), transparent);
+  opacity: 0;
+  will-change: opacity;
+  animation: volcano-surge 3.9s ease-in-out both;
+}
+
+/* ...a lump of lava flung out over the sea */
+.volcano-hurl {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff3c4, #ff9a4d 45%, rgba(255, 90, 40, 0.75) 62%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: volcano-hurl 1.35s linear var(--t) both;
+}
+@keyframes volcano-hurl {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(var(--mx), var(--up));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+/* ...and its splash */
+.volcano-splash {
+  opacity: 0;
+  transform-origin: 50% 80%;
+  will-change: transform, opacity;
+  animation: volcano-splash 0.95s ease-out var(--t) both;
+}
+@keyframes volcano-splash {
+  0% {
+    transform: scale(0.2, 0.1);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: scale(0.85, 1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.3, 0.5);
+    opacity: 0;
+  }
+}
+
+/* ...a spray of lava, one piece (js: cluster): thrown up, then falling */
+.volcano-fountain {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: volcano-fountain var(--d) linear var(--t) both;
+}
+@keyframes volcano-fountain {
+  0% {
+    transform: translateY(0) scale(calc(var(--s) * 0.08));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(0) scale(var(--s));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translateY(var(--fall)) scale(calc(var(--s) * 1.06));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.volcano-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the sky at dusk, and the sea under it */
+.volcano-dusk {
+  background: linear-gradient(#1b1c40, #2f2a56 45%, #5a3a6a 78%, #a65464);
+}
+.volcano-sea {
+  background: linear-gradient(#5a3d68, #372c5a 30%, #1a1737);
+}
+/* firelight on water, one set of ripples and then the other */
+.volcano-shimmer {
+  will-change: opacity;
+  animation: volcano-shimmer 1.3s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes volcano-shimmer {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* lava under its crust, and where it's hottest: each patch swelling and fading */
+.volcano-molten {
+  background: linear-gradient(160deg, #ff9a3d, #f2542d 45%, #ff8a3d 70%, #d93a20);
+}
+.volcano-heat {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff0ba, rgba(255, 207, 107, 0.7) 40%, transparent);
+  will-change: opacity;
+  animation: volcano-shimmer var(--d) ease-in-out var(--delay) infinite alternate;
+}
+/* a fountain of lava that keeps on */
+.volcano-play {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: volcano-play 1.1s ease-in-out infinite alternate;
+}
+@keyframes volcano-play {
+  from {
+    transform: scale(1.03, 1);
+  }
+  to {
+    transform: scale(0.93, 0.8);
+  }
+}
+/* its sprays, and a splash, over and over */
+.volcano-again {
+  animation-iteration-count: infinite;
+}
+.volcano-splash.volcano-again {
+  animation-duration: 1.9s;
+}
+/* the lump of lava that makes the splash */
+.volcano-falling {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff3c4, #ff9a4d 45%, rgba(255, 90, 40, 0.75) 62%, transparent);
+  will-change: transform, opacity;
+  animation: volcano-falling 1.9s ease-in infinite;
+}
+@keyframes volcano-falling {
+  0%,
+  62% {
+    transform: translateY(-80%);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  99% {
+    transform: translateY(450%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(450%);
+    opacity: 0;
+  }
+}
+/* a boat rocking on the water */
+.volcano-rock {
+  position: absolute;
+  left: 8%;
+  top: 22%;
+  width: 84%;
+  height: 63%;
+  transform-origin: 50% 92%;
+  will-change: transform;
+  animation: volcano-rock 3.4s ease-in-out infinite alternate;
+}
+.volcano-rock > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes volcano-rock {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg) translateY(2%);
+  }
+}
+/* light on obsidian */
+.volcano-glint {
+  position: absolute;
+  left: 45%;
+  top: 8%;
+  width: 26%;
+  height: 26%;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .volcano * {
+    animation: none !important;
+  }
+  .volcano .volcano-twinkle {
+    opacity: 0.45;
+  }
+  .volcano .volcano-spark {
+    transform: translate(var(--mx), calc(var(--dy) * 0.45));
+    opacity: 0.8;
+  }
+  .volcano .volcano-swim {
+    transform: translateX(calc(var(--rs) * 100cqw));
+  }
+  .volcano .volcano-ash {
+    transform: translate(calc(var(--dx) * var(--rest) * var(--rest)), calc(var(--dy) * var(--rest)))
+      scale(calc(0.12 + var(--rest) * 0.86)) rotate(var(--r0));
+    opacity: calc(1.5 - var(--rest) * 1.5);
+  }
+  .volcano .volcano-steam {
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
+      scale(calc(0.2 + var(--rest) * 0.8));
+    opacity: calc(0.7 - var(--rest) * 0.7);
+  }
+  .volcano .volcano-flow {
+    opacity: 0.5;
+  }
+}
+.reduce-motion .volcano * {
+  animation: none !important;
+}
+.reduce-motion .volcano .volcano-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .volcano .volcano-spark {
+  transform: translate(var(--mx), calc(var(--dy) * 0.45));
+  opacity: 0.8;
+}
+.reduce-motion .volcano .volcano-swim {
+  transform: translateX(calc(var(--rs) * 100cqw));
+}
+.reduce-motion .volcano .volcano-ash {
+  transform: translate(calc(var(--dx) * var(--rest) * var(--rest)), calc(var(--dy) * var(--rest)))
+    scale(calc(0.12 + var(--rest) * 0.86)) rotate(var(--r0));
+  opacity: calc(1.5 - var(--rest) * 1.5);
+}
+.reduce-motion .volcano .volcano-steam {
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)))
+    scale(calc(0.2 + var(--rest) * 0.8));
+  opacity: calc(0.7 - var(--rest) * 0.7);
+}
+.reduce-motion .volcano .volcano-flow {
+  opacity: 0.5;
+}

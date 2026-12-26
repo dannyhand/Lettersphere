@@ -1,0 +1,273 @@
+@@about
+A coral garden in warm, shallow water: corals and sea fans swaying, clownfish by their anemone, a seahorse, a clam with a pearl, fish about their business, a turtle passing and the sun coming down in shafts. It's all SVG, moved by CSS.
+@@one seahorse
+@@call seahorse(200)
+@@win Shoals of bright fish pour across, the reef fizzes with bubbles, the corals sparkle and the clam's pearl shines out.
+@@things
+/** A seahorse, `size` px tall, bobbing. */
+export const seahorse = (size) =>
+  box(size, size, sprite('bw-hover', 0, 0, size, size, '-56 -60 116 116', SEAHORSE));
+
+/** A sea turtle, `size` px long, swimming where it is. */
+export function turtle(size) {
+  /** One part of it, over the last. */
+  const layer = (cls, inner) =>
+    `<div class="${cls}" style="--d:2s"><svg viewBox="0 0 120 80">${inner}</svg></div>`;
+  return box(
+    size,
+    size,
+    el(
+      'reef-glide',
+      { left: '0', top: `${fx(size * 0.167)}px`, width: `${fx(size)}px`, height: `${fx(size * 0.667)}px`, '--dy': `${fx(size * 0.03)}px`, '--d': '4s' },
+      layer('bw-flipper bw-far', FLIPPER_FAR) + layer('bw-layer', TURTLE) + layer('bw-flipper', FLIPPER_NEAR)
+    )
+  );
+}
+
+/** A coral garden on the sea floor, filling a box of `w` x `h` px. Another `seed` grows another one. */
+export function coralGarden(w, h, seed = 7) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const base = h * (h > w ? 0.86 : 0.84);
+  const n = Math.max(1, Math.round(w / (m * 1.25)));
+  const COLOURS = ['#ff8f7f', '#ffa64d', '#e667a5', '#f2c14e', '#b592ff', '#f29ab0'];
+  let art = '';
+  let sway = '';
+  for (let k = 0; k < n; k++) {
+    const [cw, ch] = [(w / n) * 1.3, m * between(r, 0.26, 0.34)];
+    const x0 = ((k + 0.5) / n) * w;
+    const { svg, top } = rock(r, cw, ch, '#4a5aa0', '#6f80c6', '#333f7c');
+    art += put(svg, x0, base, 1);
+    /** A colour for each thing on this rock. */
+    const colour = (i) => COLOURS[(k * 2 + i) % 6];
+    /** Something `foot` px wide growing at `u` (-0.5 to 0.5) across the rock, `down` px down its front. */
+    const grow = (u, foot, down, inner) => {
+      const x = u * cw;
+      const y = base - Math.max(0, Math.min(top(x - foot / 2), top(x + foot / 2)) * 0.95 - down);
+      art += `<ellipse cx="${fx(x0 + x)}" cy="${fx(y)}" rx="${fx(foot * 0.6)}" ry="${fx(foot * 0.1 + 1)}" style="fill:#27306b;fill-opacity:.5"/>${put(inner, x0 + x, y, 1)}`;
+    };
+    grow(-0.12, m * 0.1, 0, branchCoral(r, m * 0.44, colour(0)));
+    grow(0.2, m * 0.08, 0, branchCoral(r, m * 0.3, colour(1), 1.1));
+    grow(-0.28, m * 0.13, 0, sponge(r, 3, m * 0.21, colour(3)));
+    const fx0 = x0 + cw * 0.04;
+    sway += sprite('bw-sway', fx0 - m * 0.28, base - top(cw * 0.04) * 0.75 - m * 0.28, m * 0.56, m * 0.29, `${fx(-m * 0.28)} ${fx(-m * 0.28)} ${fx(m * 0.56)} ${fx(m * 0.29)}`, seaFan(r, m * 0.28, colour(2)), { '--turn': '3deg', ...timing(r, 4, 5.5) });
+    grow(0.23, m * 0.24, ch * 0.2, brainCoral(r, m * 0.24, m * 0.13, colour(5)));
+    grow(-0.2, m * 0.2, ch * 0.42, brainCoral(r, m * 0.18, m * 0.1, colour(1)));
+  }
+  let fish = '';
+  for (let i = 0; i < Math.round(3 + (w * h) / (m * m) * 2); i++) {
+    const s = m * between(r, 0.075, 0.11);
+    fish += `<g transform="translate(${fx(r() * w)} ${fx(between(r, 0.06, 0.4) * h)}) scale(${fx(s / 20)})">${MINNOWS[i % 3]}</g>`;
+  }
+  return box(
+    w,
+    h,
+    el('bg-glow', { background: 'radial-gradient(ellipse 80% 50% at 34% 0%, rgba(190, 214, 255, .55), transparent 72%), linear-gradient(#5a76cf, #3c52a2 40%, #2c3b80)' }) +
+      screen(`${fish}<rect y="${fx(base - m * 0.03)}" width="${fx(w)}" height="${fx(h - base + m * 0.04)}" style="fill:#7a7fba"/>${art}`) +
+      sway,
+    'reef-cut'
+  );
+}
+
+/** Two clownfish at home in their anemone, `size` px across. */
+export function clownfish(size) {
+  const r = seeded(5);
+  const s = size / 100;
+  const foot =
+    '<ellipse cx="50" cy="91" rx="34" ry="5" style="fill:#27306b;fill-opacity:.4"/><path d="M22 91C27 84 27 78 23 72H77C73 78 73 84 78 91Q50 97 22 91Z" style="fill:#b9508a"/><path d="M33 76V89M42 76V91M51 76V91.6M60 76V91M68 76V89" style="fill:none;stroke:#8f3a70;stroke-width:1.6;stroke-linecap:round"/>';
+  let fish = '';
+  for (const [x, y, w, dx, dy, d] of [
+    [18, 26, 40, 26, -7, 7],
+    [50, 48, 30, -22, -10, 5.4],
+  ])
+    fish += sprite('bw-dart', x * s, y * s, w * s, w * 0.533 * s, '0 0 30 16', CLOWNFISH, {
+      '--dx': `${fx(dx * s)}px`,
+      '--dy': `${fx(dy * s)}px`,
+      '--d': `${d}s`,
+    });
+  /** The anemone's arms: some behind the fish, some in front. */
+  const wave = (n, h, colour, d) =>
+    sprite('bw-waft', 2 * s, 14 * s, 96 * s, 60 * s, '-48 -60 96 60', arms(r, n, h, 0.78, 46, colour, '#fff0f7'), { '--d': `${d}s`, '--turn': '4deg' });
+  return box(
+    size,
+    size,
+    `${wave(17, 55, '#e57fb4', 3.8)}${fish}${wave(15, 34, '#ff9ecb', 3.2)}<svg class="reef-whole" viewBox="0 0 100 100">${foot}</svg>`
+  );
+}
+
+/** A giant clam with a pearl in it, `size` px across, opening and closing. */
+export const clam = (size) =>
+  box(
+    size,
+    size,
+    sprite('bg-shape', 0, 0, size, size, '-52 -62 104 104', CLAM) +
+      sprite('bw-gape', size * 0.0192, size * 0.115, size * 0.9615, size * 0.4808, '-50 -50 100 50', CLAM_LID)
+  );
+
+/** A shoal of small fish, going round over a box of `w` x `h` px. */
+export function fishShoal(w, h) {
+  const r = seeded(11);
+  const m = Math.min(w, h);
+  const lots = Math.max(2, Math.round(h / (m * 0.45)));
+  let out = '';
+  for (let i = 0; i < lots; i++) {
+    const [sw, sh] = [Math.max(w * 0.8, m * 0.9), m * 0.42];
+    const left = i % 2 === 1;
+    const fish = shoal(r, Math.round((sw / m) * 11), sw, sh, m * 0.15, [MINNOWS[i % 3], MINNOWS[(i + 1) % 3]]);
+    out += el(
+      'reef-pass',
+      {
+        left: `${fx(left ? w : -sw)}px`,
+        top: `${fx(((i + 0.5) / lots) * h - sh / 2)}px`,
+        width: `${fx(sw)}px`,
+        height: `${fx(sh)}px`,
+        '--dx': `${fx((left ? -1 : 1) * (w + sw))}px`,
+        '--d': `${fx(9 + i)}s`,
+        '--delay': `${fx(-3.6 - i * 1.3)}s`,
+      },
+      `<svg class="reef-whole" viewBox="0 0 ${fx(sw)} ${fx(sh)}">${left ? `<g transform="translate(${fx(sw)} 0) scale(-1 1)">${fish}</g>` : fish}</svg>`
+    );
+  }
+  return box(w, h, out, 'reef-cut');
+}
+
+/** A parrotfish, `size` px long, swimming where it is. */
+export const parrotfish = (size) =>
+  box(
+    size,
+    size,
+    el('reef-glide', { left: '3%', top: '26%', width: '94%', height: '47%', '--dy': `${fx(size * 0.04)}px`, '--d': '2.6s' }, `<svg class="reef-whole" viewBox="0 0 60 30">${PARROTFISH}</svg>`)
+  );
+
+/** A starfish, `size` px across. */
+export const seaStar = (size, colour = '#ff8f7f') =>
+  box(size, size, sprite('reef-inch', 0, 0, size, size, '-50 -50 100 100', starfish(42, colour)));
+
+/** A branching coral, `size` px tall. Another `seed` grows it another way. */
+export const coral = (size, colour = '#ffa64d', seed = 14) =>
+  box(size, size, screen(put(branchCoral(seeded(seed), size * 0.78, colour), size / 2, size * 0.93, 1)));
+
+/** A manta ray seen from below, `size` px across, its wings beating. */
+export const manta = (size) =>
+  box(
+    size,
+    size,
+    `<div class="bw-flap" style="--d:2.6s"><svg class="reef-whole" viewBox="-1 -11 84 84" style="fill:#2f4190;stroke:#2f4190">${MANTA}</svg></div>`
+  );
+
+/** A sea fan, `size` px across, rocking in the swell. Another `seed` grows it another way. */
+export const fan = (size, colour = '#b592ff', seed = 21) =>
+  box(
+    size,
+    size,
+    sprite('bw-sway', 0, 0, size, size * 0.96, `${fx(-size / 2)} ${fx(-size * 0.95)} ${fx(size)} ${fx(size * 0.96)}`, seaFan(seeded(seed), size * 0.84, colour), { '--turn': '3deg', '--d': '4.4s' })
+  );
+
+/** A butterflyfish, `size` px long, swimming where it is. */
+export const butterflyfish = (size) =>
+  box(
+    size,
+    size,
+    el('reef-glide', { left: '6%', top: '15%', width: '88%', height: '70.4%', '--dy': `${fx(size * 0.035)}px`, '--d': '2.2s' }, `<svg class="reef-whole" viewBox="0 0 30 24">${BUTTERFLYFISH}</svg>`)
+  );
+
+/** A brain coral, `size` px across. */
+export const brain = (size, colour = '#f0a95a') =>
+  box(size, size, screen(put(brainCoral(seeded(8), size * 0.88, size * 0.56, colour), size / 2, size * 0.76, 1)));
+
+/** A crab going sideways and back, `size` px across. */
+export const crab = (size) =>
+  box(
+    size,
+    size,
+    sprite('bw-dart', size * 0.1, size * 0.27, size * 0.68, size * 0.476, '0 0 30 21', CRAB, { '--dx': `${fx(size * 0.12)}px`, '--dy': '0px', '--d': '4s', '--flip': 1 })
+  );
+
+/** Bubbles going up over a box of `w` x `h` px. */
+export function bubbles(w, h) {
+  const r = seeded(9);
+  const m = Math.min(w, h);
+  const n = Math.round(10 + (8 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.04, 0.12);
+    const d = between(r, 5, 9);
+    out += el('bw-bubble', {
+      left: `${fx(((i * 0.618) % 1) * w - s / 2)}px`,
+      top: `${fx(h + s * 0.2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--mx': `${fx(m * between(r, -0.04, 0.04))}px`,
+      '--dx': `${fx(m * between(r, -0.08, 0.08))}px`,
+      '--dy': `${fx(-(h + s * 1.4))}px`,
+      '--d': `${fx(d)}s`,
+      '--delay': `${fx(-(i / n) * d * 3)}s`,
+    });
+  }
+  return box(w, h, out, 'reef-cut');
+}
+@@css
+/* a picture filling its place */
+.reef-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* swimming on the spot */
+.reef-glide {
+  will-change: transform;
+  animation: reef-glide var(--d) ease-in-out infinite alternate;
+}
+@keyframes reef-glide {
+  from {
+    transform: translate(-1.5%, var(--dy)) rotate(3deg);
+  }
+  to {
+    transform: translate(1.5%, calc(var(--dy) * -1)) rotate(-3deg);
+  }
+}
+.reef-glide > * {
+  position: absolute;
+  inset: 0;
+}
+/* a shoal going across, again and again */
+.reef-pass {
+  will-change: transform;
+  animation: reef-pass var(--d) linear var(--delay) infinite;
+}
+@keyframes reef-pass {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+/* a starfish, creeping round */
+.reef-inch {
+  will-change: transform;
+  animation: reef-inch 9s ease-in-out infinite alternate;
+}
+@keyframes reef-inch {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+@@paper linear-gradient(#5f7dd6, #4159ad 60%, #364a96)
+@@items
+{ id: 'seahorse', name: { en: 'Seahorse', es: 'Caballito de mar' }, draw: (s) => seahorse(s) },
+{ id: 'clownfish', name: { en: 'Clownfish', es: 'Peces payaso' }, draw: (s) => clownfish(s) },
+{ id: 'garden', name: { en: 'Coral reef', es: 'Arrecife de coral' }, fills: true, wide: true, draw: (w, h) => coralGarden(w, h) },
+{ id: 'turtle', name: { en: 'Sea turtle', es: 'Tortuga marina' }, draw: (s) => turtle(s) },
+{ id: 'clam', name: { en: 'Clam with a pearl', es: 'Almeja con perla' }, draw: (s) => clam(s) },
+{ id: 'shoal', name: { en: 'Shoal of fish', es: 'Banco de peces' }, fills: true, wide: true, draw: (w, h) => fishShoal(w, h) },
+{ id: 'starfish', name: { en: 'Starfish', es: 'Estrella de mar' }, draw: (s) => seaStar(s) },
+{ id: 'coral', name: { en: 'Coral', es: 'Coral' }, draw: (s) => coral(s) },
+{ id: 'parrotfish', name: { en: 'Parrotfish', es: 'Pez loro' }, draw: (s) => parrotfish(s) },
+{ id: 'crab', name: { en: 'Crab', es: 'Cangrejo' }, draw: (s) => crab(s) },
+{ id: 'manta', name: { en: 'Manta ray', es: 'Mantarraya' }, draw: (s) => manta(s) },
+{ id: 'fan', name: { en: 'Sea fan', es: 'Abanico de mar' }, draw: (s) => fan(s) },
+{ id: 'butterflyfish', name: { en: 'Butterflyfish', es: 'Pez mariposa' }, draw: (s) => butterflyfish(s) },
+{ id: 'brain-coral', name: { en: 'Brain coral', es: 'Coral cerebro' }, draw: (s) => brain(s) },
+{ id: 'bubbles', name: { en: 'Bubbles', es: 'Burbujas' }, fills: true, draw: (w, h) => bubbles(w, h) },

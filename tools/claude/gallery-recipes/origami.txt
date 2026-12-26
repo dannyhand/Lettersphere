@@ -1,0 +1,216 @@
+@@about
+A world folded from paper: strings of cranes hanging overhead, a pleated sun, mountains, pinwheels turning, boats on pleated waves and lucky stars, on a sheet that has been creased and smoothed flat. It's all SVG, moved by CSS.
+@@one paperCrane
+@@call paperCrane(160, 'red')
+@@win A thousand cranes: a flock takes off across the sheet and squares of paper flutter after it.
+@@things
+/** A paper crane, `size` px across, gliding. color: 'red', 'indigo', 'teal', 'gold', 'pink', 'plum', 'leaf' or 'sky'. */
+export const paperCrane = (size, color = 'red') =>
+  box(
+    size,
+    size,
+    el('origami-hover', { left: '0', top: `${fx(size * 0.1)}px`, width: `${fx(size)}px`, height: `${fx(size * 0.8)}px` }, crane(color))
+  );
+
+/** A string of cranes hanging from the top of a box of `w` x `h` px, swaying (two of them in a wide box). Another `seed` mixes the colours another way. */
+export function stringOfCranes(w, h, seed = 12) {
+  const cw = Math.min(h * 0.32, w * 0.42);
+  const wide = cw * 1.2;
+  const long = Math.min(h * 0.94, cw * 8);
+  /** The n'th string (0 or 1), its middle at x. */
+  const one = (x, n) =>
+    el(
+      'origami-vine',
+      {
+        left: `${fx(x - wide / 2)}px`,
+        top: '-2px',
+        width: `${fx(wide)}px`,
+        height: `${fx(long)}px`,
+        '--d': `${5 + n * 0.7}s`,
+        '--delay': `${n * -2}s`,
+        '--a': '2.5deg',
+      },
+      craneString(seeded(seed + n * 9), wide, long, cw)
+    );
+  return box(w, h, w > h * 1.5 ? one(w * 0.24, 0) + one(w * 0.76, 1) : one(w / 2, 0), 'origami-cut');
+}
+
+/** A paper boat, `size` px long, bobbing. The same colours as paperCrane(). */
+export const paperBoat = (size, color = 'red') =>
+  box(size, size, bobbing(color, size / 2, size * 0.66, size * 0.96, 2.6));
+
+/** A pinwheel on its stick, `size` px tall, turning. a and b: the colours of its sails, outside and inside. */
+export function pinwheelOnStick(size, a = 'red', b = 'gold') {
+  const s = size * 0.68;
+  const mid = s * 0.66; // (the sails' tips reach that far from the pin)
+  return box(
+    size,
+    size,
+    el('origami-stick', {
+      left: `${fx(size * 0.486)}px`,
+      top: `${fx(mid)}px`,
+      width: `${fx(size * 0.028)}px`,
+      height: `${fx(size * 0.99 - mid)}px`,
+    }) +
+      el(
+        'origami-whirl',
+        { left: `${fx((size - s) / 2)}px`, top: `${fx(mid - s / 2)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
+        pinwheel(a, b)
+      )
+  );
+}
+
+/** A lucky star, `size` px across, rocking. The same colours as paperCrane(). */
+export const star = (size, color = 'gold') =>
+  box(
+    size,
+    size,
+    `<div class="origami-rock" style="width:${fx(size)}px;height:${fx(size)}px;--r0:-14deg;--r1:14deg;--sd:4s">${luckyStar(color)}</div>`
+  );
+
+/** The pleated sun, `size` px across, turning slowly. */
+export const paperSun = (size) =>
+  box(
+    size,
+    size,
+    el('origami-whirl', { left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px`, '--sd': '90s' }, PAPER_SUN)
+  );
+
+/** Mountains folded from pale paper, row in front of row, filling a box of `w` x `h` px. */
+export function mountains(w, h) {
+  const high = Math.min(h * 0.6, w * 0.5);
+  const n = Math.max(2, Math.round(w / (high * 1.05)));
+  const heights = [0.72, 1, 0.8, 0.92, 0.68];
+  let art = '';
+  for (let row = 0, y = h * 0.5 + high * 0.5; y < h + high * 0.6; row++, y += high * 0.55) {
+    for (let i = -1; i <= n; i++) {
+      const tall = heights[(i + 5 + row * 2) % 5] * high;
+      art += paperMountain(((i + 0.5 + (row % 2) / 2) / n) * w, y, tall * 1.6, tall, (i + 3 + row) % 3);
+    }
+    // (the land at their feet, mostly behind the next row)
+    art += `<rect y="${fx(y - 0.5)}" width="${fx(w)}" height="${fx(high * 0.6)}" style="fill:#d3dcf0"/>`;
+  }
+  return box(w, h, screen(art), 'origami-cut');
+}
+
+/** Strips of paper waves sliding past each other with a boat between them, filling a box of `w` x `h` px. */
+export function waves(w, h) {
+  const M = Math.max(Math.min(w * 1.7, h * 2.6), h * 1.4); // (what their sizes are parts of)
+  const sea = h * 0.48;
+  const step = M * 0.062;
+  const n = Math.ceil((h - sea) / step);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    out += paperWaves(
+      w,
+      sea + (i - 0.36) * step,
+      M * 0.11,
+      i < n - 1 ? step * 0.5 : h,
+      M * (0.11 + i * 0.015),
+      [...SEA_PAPERS, ['#4b7dc3', '#335fa7'], ['#416fb4', '#2b5296']][Math.min(i, 3 + (i % 2))],
+      30 + i * 9,
+      i % 2
+    );
+    if (!i) out += bobbing('red', w * 0.5, sea + step * 0.56, Math.min(M * 0.17, w * 0.4), 2.8);
+  }
+  return box(w, h, out, 'origami-cut');
+}
+
+/** The creased sheet, filling a box of `w` x `h` px. Another `seed` shades it another way. */
+export const sheet = (w, h, seed = 77) =>
+  box(
+    w,
+    h,
+    el('origami-paper', { inset: '0' }) + screen(creasedSheet(seeded(seed), w, h, Math.min(w, h) * 0.5)),
+    'origami-cut'
+  );
+
+/** Squares of coloured paper fluttering down through a box of `w` x `h` px. */
+export function squares(w, h) {
+  const r = seeded(6);
+  const n = Math.round(8 + (5 * Math.max(w, h)) / Math.min(w, h));
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const size = between(r, 7, 12);
+    const d = between(r, 6, 10);
+    const from = r() * 360;
+    const [lt, mid] = WASHI[WASHI_NAMES[i % WASHI_NAMES.length]];
+    out += el(
+      'origami-flutter',
+      {
+        left: `${fx(((i * 0.618034) % 1) * 92)}cqw`,
+        width: `${fx(size)}cqmin`,
+        height: `${fx(size)}cqmin`,
+        '--dx': `${fx(between(r, -14, 14))}cqmin`,
+        '--r0': deg(from),
+        '--r1': deg(from + 420),
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-((i + r()) / n) * d)}s`,
+      },
+      `<svg viewBox="0 0 10 10"><polygon points="0,0 10,0 0,10" style="fill:${lt}"/><polygon points="10,0 10,10 0,10" style="fill:${mid}"/></svg>`
+    );
+  }
+  return box(w, h, out, 'origami-cut');
+}
+@@css
+/* a crane riding the air */
+.origami-hover {
+  will-change: transform;
+  animation: origami-hover 3.6s ease-in-out infinite alternate;
+}
+@keyframes origami-hover {
+  from {
+    transform: translateY(4%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(6deg);
+  }
+}
+/* the pinwheel and the sun, turning */
+.origami-whirl {
+  will-change: transform;
+  animation: origami-whirl var(--sd, 7s) linear infinite;
+}
+@keyframes origami-whirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.origami-hover > svg,
+.origami-whirl > svg,
+.origami-flutter > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* the sheet, under its creases */
+.origami-paper {
+  background: linear-gradient(#fdfaf3, #fbf5ea 60%, #f6eedf);
+}
+/* a square of paper turning over as it falls */
+.origami-flutter {
+  top: 0;
+  will-change: transform;
+  animation: origami-flutter var(--d) linear var(--delay) infinite;
+}
+@keyframes origami-flutter {
+  from {
+    transform: translate(0, -16cqmin) rotate(var(--r0));
+  }
+  to {
+    transform: translate(var(--dx), calc(100cqh + 4cqmin)) rotate(var(--r1));
+  }
+}
+@@paper linear-gradient(#fdfaf3, #fbf5ea 60%, #f6eedf)
+@@items
+{ id: 'crane', name: { en: 'Paper crane', es: 'Grulla de papel' }, draw: (s) => paperCrane(s) },
+{ id: 'pinwheel', name: { en: 'Pinwheel', es: 'Molinillo de papel' }, draw: (s) => pinwheelOnStick(s) },
+{ id: 'mountains', name: { en: 'Paper mountains', es: 'Montañas de papel' }, fills: true, wide: true, draw: (w, h) => mountains(w, h) },
+{ id: 'boat', name: { en: 'Paper boat', es: 'Barco de papel' }, draw: (s) => paperBoat(s) },
+{ id: 'string', name: { en: 'String of cranes', es: 'Guirnalda de grullas' }, fills: true, draw: (w, h) => stringOfCranes(w, h) },
+{ id: 'sun', name: { en: 'Pleated sun', es: 'Sol plisado' }, draw: (s) => paperSun(s) },
+{ id: 'star', name: { en: 'Lucky star', es: 'Estrella de la suerte' }, draw: (s) => star(s) },
+{ id: 'waves', name: { en: 'Paper waves', es: 'Olas de papel' }, fills: true, wide: true, draw: (w, h) => waves(w, h) },
+{ id: 'sheet', name: { en: 'Creased paper', es: 'Papel plegado' }, fills: true, draw: (w, h) => sheet(w, h) },
+{ id: 'squares', name: { en: 'Falling squares', es: 'Cuadrados cayendo' }, fills: true, draw: (w, h) => squares(w, h) },

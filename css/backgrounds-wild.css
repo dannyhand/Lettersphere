@@ -412,6 +412,57 @@
     transform: skewX(calc(var(--turn) * 1.6)) scaleY(1.04);
   }
 }
+/* the clam's upper shell, opening and closing about its hinge */
+.bw-gape {
+  transform-origin: 50% 94%;
+  will-change: transform;
+  animation: bw-gape 6s ease-in-out infinite alternate;
+}
+@keyframes bw-gape {
+  0%,
+  25% {
+    transform: scaleY(0.62);
+  }
+  75%,
+  100% {
+    transform: scaleY(1.08);
+  }
+}
+/* the seahorse, bobbing where it is */
+.bw-hover {
+  will-change: transform;
+  animation: bw-hover 3.4s ease-in-out infinite alternate;
+}
+@keyframes bw-hover {
+  from {
+    transform: translateY(9%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-9%) rotate(4deg);
+  }
+}
+/* the win: the clam's pearl shining out */
+.bw-shine {
+  will-change: transform, opacity;
+  animation: bw-shine 3.4s ease-out 0.2s both;
+}
+@keyframes bw-shine {
+  0% {
+    transform: scale(0.15) rotate(-20deg);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.1) rotate(34deg);
+    opacity: 0;
+  }
+}
 /* something swimming across: from off one side to off the other (--w is its
    own width). bw-left goes the other way. With motion reduced it rests --rs
    of the way across. */

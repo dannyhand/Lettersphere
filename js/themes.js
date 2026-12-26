@@ -374,7 +374,7 @@ export const THEMES = [
     accentText: '#2a2418',
     accent2: '#9ec7f2',
   }),
-  // northern lights rippling over dark mountains
+  // northern lights over snowy mountains and their lake, huskies by an igloo watching
   theme('aurora', 'Aurora', 'semi', {
     premium: true,
     bg: '#25374a',
@@ -437,9 +437,9 @@ export const THEMES = [
     accent: '#8fd16a',
     accentText: '#13200f',
     accent2: '#f49ac1',
-    cellEmpty: '#2c3e31',
+    cellEmpty: '#3d5544',
   }),
-  // golden plumage, row over row, ruffled by a breeze
+  // a great golden wing over the whole screen, ruffled by a breeze
   theme('plumage', 'Plumage', 'semi', {
     premium: true,
     bg: '#2a1b06',
@@ -503,6 +503,7 @@ export const THEMES = [
     accentText: '#3a0f08',
     accent2: '#ffd95e',
     shadow: '8, 14, 48',
+    cellEmpty: '#5068b6',
   }),
   // the works of a great clock: brass wheels turning each other, the escapement ticking
   theme('clockwork', 'Clockwork', 'semi', {
@@ -665,7 +666,7 @@ export const THEMES = [
     accent: '#1fd1c1',
     accentText: '#022421',
     accent2: '#ff8fc7',
-    cellEmpty: '#0f2b3a',
+    cellEmpty: '#163c4d',
   }),
   // a circuit board with signals running along its traces
   theme('circuit', 'Circuit', 'dark', {
@@ -796,7 +797,7 @@ export const THEMES = [
     accent: '#8fe4ff',
     accentText: '#06263a',
     accent2: '#c79bff',
-    cellEmpty: '#1c2344',
+    cellEmpty: '#2b3468',
   }),
 
   // ---------------- special ----------------

@@ -11,7 +11,7 @@
 // HTML. They're exported at the bottom and joined to the rest in
 // js/backgrounds.js.
 
-import { fx, el, between, deg, pick, screen, put, sprite, cluster, dot, mix } from './bg-kit.js';
+import { fx, el, between, deg, pick, screen, put, sprite, cluster, dot, mix, view } from './bg-kit.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
@@ -532,17 +532,260 @@ const jewel = (x, y, R) =>
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R * 0.62)}" style="fill:#d2315a"/>` +
   `<circle cx="${fx(x - R * 0.2)}" cy="${fx(y - R * 0.22)}" r="${fx(R * 0.18)}" style="fill:#ffb3c6"/>`;
 
-/** Clockwork: the works of a great clock: brass wheels turning each other, the escapement ticking, a balance swinging, a pendulum. */
+// A cuckoo's house, about (0, 0), 100 across and 116 tall: copper, brass and a
+// slate roof. Its doors are pieces of their own, shut and open.
+const CUCKOO_HOUSE =
+  '<path d="M-34 -20L0 -48L34 -20V44H-34Z" style="fill:#96583a"/><path d="M8 -41.4L34 -20V44H8Z" style="fill:#7d4730"/>' +
+  '<path d="M-28 -14.6V38H28V-14.6L0 -38Z" style="fill:none;stroke:#cf8259;stroke-width:1.6;stroke-linejoin:round"/>' +
+  // the roof, its slates and its finial
+  '<path d="M0 -62L50 -21L43.4 -13L0 -48.6L-43.4 -13L-50 -21Z" style="fill:#4d6f86"/><path d="M0 -62L50 -21L43.4 -13L0 -48.6Z" style="fill:#3b5870"/><path d="M-40 -23.6L-35 -17.6M-29 -32.8L-24 -26.8M-18 -42L-13 -36M-7.4 -50.8L-3 -45.4M7.4 -50.8L3 -45.4M18 -42L13 -36M29 -32.8L24 -26.8M40 -23.6L35 -17.6" style="stroke:#243a4c;stroke-opacity:.6;stroke-width:1.4;stroke-linecap:round"/>' +
+  '<circle cy="-62" r="4.6" style="fill:#d6a84b"/><circle cx="-1.4" cy="-63.4" r="1.4" style="fill:#fff3cf"/>' +
+  // a round window in the gable, and the arch round the doors
+  '<circle cy="-27.4" r="5.6" style="fill:#d2315a;stroke:#d6a84b;stroke-width:2"/><path d="M-3 -29Q-2 -31.4 .6 -31.2" style="fill:none;stroke:#ffb3c6;stroke-width:1.3;stroke-linecap:round"/>' +
+  '<path d="M-20.4 30V2A20.4 20.4 0 0 1 20.4 2V30Z" style="fill:#d6a84b"/><path d="M-16 30V2A16 16 0 0 1 16 2V30Z" style="fill:#12201e"/>' +
+  // the ledge under them
+  '<path d="M-40 38H40L36 48H-36Z" style="fill:#d6a84b"/><path d="M-40 38H40L38.8 41H-38.8Z" style="fill:#f1d489"/><path d="M-24 48L-20 55H20L24 48Z" style="fill:#9c7526"/><path d="M-24 30H24V33.6H-24Z" style="fill:#f1d489"/>';
+const DOORS_SHUT =
+  '<path d="M-16 30V2A16 16 0 0 1 -.6 -14V30Z" style="fill:#cf8259"/><path d="M16 30V2A16 16 0 0 0 .6 -14V30Z" style="fill:#b56c47"/><path d="M-12.6 26V3A12.6 12.6 0 0 1 -4 -9V26ZM12.6 26V3A12.6 12.6 0 0 0 4 -9V26Z" style="fill:none;stroke:#7d4730;stroke-width:1.3;stroke-linejoin:round"/><circle cx="-2.7" cy="10" r="1.3" style="fill:#f1d489"/><circle cx="2.7" cy="10" r="1.3" style="fill:#f1d489"/>';
+const DOORS_OPEN =
+  '<path d="M-16 30V2A16 16 0 0 1 16 2V30Z" style="fill:#12201e"/><path d="M-16 30V2Q-17 -4 -19 -8L-31 -4V35Z" style="fill:#cf8259"/><path d="M16 30V2Q17 -4 19 -8L31 -4V35Z" style="fill:#b56c47"/><path d="M-19 26V3L-28 4.6V30ZM19 26V3L28 4.6V30Z" style="fill:none;stroke:#7d4730;stroke-width:1.3;stroke-linejoin:round"/>';
+
+// The cuckoo, painted wood, perched on (0, 0) and looking right, 46 long; its
+// wing is a piece of its own, which flaps about (-3, -12).
+const CUCKOO =
+  '<path d="M-3 0L-5 6M4 0L2 6" style="stroke:#d6a84b;stroke-width:1.8;stroke-linecap:round"/>' +
+  '<path d="M-13 -9L-27 -15L-28 -9.6L-24.6 -8L-26.6 -4L-12 -2.6Z" style="fill:#2f8f94"/>' +
+  '<path d="M-15 -8C-15 -17 -7 -20 1 -19.6C1 -28 15 -29 16.4 -20C17 -15.6 14.6 -13 14 -9C13 -1.6 6 1.6 -2 1C-10 .6 -15 -3 -15 -8Z" style="fill:#e8604c"/>' +
+  '<path d="M14 -9C13 -1.6 6 1.6 -2 1C-7 .7 -11 -1 -13.4 -3.6C-6 -2.6 4 -4 6.6 -12.6C8 -16 12.6 -16.4 15 -13.6C14.6 -12 14.2 -10.6 14 -9Z" style="fill:#fff0d2"/>' +
+  '<path d="M15.4 -22.6L25.4 -21.6L15.8 -17.8Z" style="fill:#f6c955"/><path d="M15.6 -18.4L23 -16.6L14.4 -14.8Z" style="fill:#d9963a"/>' +
+  '<circle cx="10.4" cy="-21" r="2.6" style="fill:#fff"/><circle cx="11" cy="-21" r="1.5" style="fill:#1a1c22"/><path d="M4 -26.6L1.4 -31.4M7.6 -27.6L6.6 -32.8" style="stroke:#e8604c;stroke-width:1.8;stroke-linecap:round"/>';
+const CUCKOO_WING =
+  '<path d="M4.6 -12C2 -17 -6 -17.6 -10 -12.6C-14 -8 -18 -6.6 -22 -6.6C-16 -2 -6 -2.4 0 -5.6C3 -7.2 5 -9.4 4.6 -12Z" style="fill:#3bb8b6"/><path d="M-1 -8.6Q-7 -4.6 -14 -5.2M1.4 -11.6Q-4 -8 -10.6 -8.6" style="fill:none;stroke:#1f7f84;stroke-width:1.2;stroke-linecap:round"/>';
+// A note of its song, 20 x 24.
+const NOTE =
+  '<path d="M7.4 18.6V4.4L16.6 1.6V15.6" style="fill:none;stroke:#ffe39a;stroke-width:2.2;stroke-linejoin:round"/><path d="M7.4 4.4L16.6 1.6V5.4L7.4 8.2Z" style="fill:#ffe39a"/><ellipse cx="4.6" cy="19" rx="3.6" ry="2.7" transform="rotate(-18 4.6 19)" style="fill:#ffe39a"/><ellipse cx="13.8" cy="16" rx="3.6" ry="2.7" transform="rotate(-18 13.8 16)" style="fill:#ffe39a"/>';
+
+/** The cuckoo's house about (x, y), `k` times its drawn size, its doors shut. */
+const cuckooHouse = (x, y, k) =>
+  sprite('bf-still', x - 54 * k, y - 70 * k, 108 * k, 128 * k, '-54 -70 108 128', CUCKOO_HOUSE + DOORS_SHUT);
+
+/** The cuckoo coming out of that house on its arm and going in again, the doors standing open behind it. */
+const cuckooOut = (x, y, k) =>
+  sprite('bf-doors', x - 54 * k, y - 70 * k, 108 * k, 128 * k, '-54 -70 108 128', DOORS_OPEN) +
+  el(
+    'bf-cuckoo',
+    {
+      left: `${fx(x - 54 * k)}px`,
+      top: `${fx(y - 70 * k)}px`,
+      width: `${fx(108 * k)}px`,
+      height: `${fx(128 * k)}px`,
+    },
+    `<svg viewBox="-54 -70 108 128"><path d="M-2 22L7 26L-2 30L7 34" style="fill:none;stroke:#cbd8da;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/><path d="M-14 20H16" style="stroke:#d6a84b;stroke-width:3.4;stroke-linecap:round"/><g transform="translate(0 14) scale(1.5)">${CUCKOO}</g></svg>` +
+      `<svg class="bf-wing" viewBox="-54 -70 108 128"><g transform="translate(0 14) scale(1.5)">${CUCKOO_WING}</g></svg>`
+  );
+
+const SECS = 2.2; // how long a wheel takes to turn by one tooth
+
+/**
+ * Wheels that mesh, each with the one before it: the first at (x, y), and each
+ * [its teeth, its metal, which way the next lies (degrees)]. A meshing wheel
+ * turns the other way, faster or slower by the count of teeth, and stands a
+ * half tooth round so its teeth fall in the other's gaps. Gives them back as
+ * { x, y, n: its teeth, tone, rot: how it starts (degrees), rev: whether it
+ * turns backwards }.
+ */
+function train(x, y, pitch, list) {
+  const out = [];
+  list.forEach(([n, tone, next], i) => {
+    const g = { n, tone, x, y, rot: 0, rev: false };
+    if (i) {
+      const prev = out[i - 1];
+      const a = (list[i - 1][2] * Math.PI) / 180;
+      const d = ((prev.n + n) * pitch) / (Math.PI * 2);
+      const tA = (Math.PI * 2) / prev.n;
+      const tB = (Math.PI * 2) / n;
+      const rotA = (prev.rot * Math.PI) / 180;
+      g.x = prev.x + Math.cos(a) * d;
+      g.y = prev.y + Math.sin(a) * d;
+      g.rot = ((a + Math.PI - tB * (0.5 - (a - rotA) / tA)) * 180) / Math.PI;
+      g.rev = !prev.rev;
+    }
+    out.push(g);
+  });
+  return out;
+}
+
+/** One of those wheels, turning in its place. */
+function turning(g, pitch) {
+  const R = (g.n * pitch) / (Math.PI * 2) + pitch * 0.6;
+  return sprite(
+    g.rev ? 'bg-spin-rev bf-gear' : 'bg-spin bf-gear',
+    g.x - R,
+    g.y - R,
+    R * 2,
+    R * 2,
+    `${fx(-R)} ${fx(-R)} ${fx(R * 2)} ${fx(R * 2)}`,
+    `<g transform="rotate(${fx(g.rot)})">${gear(g.n, pitch, g.tone)}</g>`,
+    { '--d': `${fx(g.n * SECS)}s` }
+  );
+}
+
+/** A pendulum hung from (x, y), slow and heavy: `len` px down to the middle of its bob, which is about `bob` px out from there to its edge, on a rod `thick` px wide. */
+const pendulum = (x, y, len, bob, thick) =>
+  sprite(
+    'bf-pendulum',
+    x - bob,
+    y,
+    bob * 2,
+    len + bob,
+    `${fx(-bob)} 0 ${fx(bob * 2)} ${fx(len + bob)}`,
+    `<path d="M0 0V${fx(len)}" style="stroke:#8b6d2c;stroke-width:${fx(Math.max(2, thick))}"/>` +
+      `<circle cy="${fx(len)}" r="${fx(bob * 0.86)}" style="fill:#b8903c;stroke:#8b6d2c;stroke-width:${fx(bob * 0.073)}"/>` +
+      `<circle cy="${fx(len)}" r="${fx(bob * 0.6)}" style="fill:none;stroke:#d9bb6c;stroke-opacity:.7;stroke-width:${fx(bob * 0.055)}"/>` +
+      `<circle cx="${fx(-bob * 0.26)}" cy="${fx(len - bob * 0.3)}" r="${fx(bob * 0.14)}" style="fill:#f1dc9c;fill-opacity:.55"/>`,
+    { '--d': '2.6s' }
+  );
+
+/** The escapement of a clock about (ex, ey): the escape wheel, `er` px out to its teeth, let go one tooth at a time by the anchor rocking over it. */
+function escapement(ex, ey, er) {
+  let h = '';
+  const teeth = 15;
+  let d = '';
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2;
+    const b = a + (Math.PI * 2) / teeth;
+    // a tooth leaning forward, like a wave
+    d += `${i ? 'L' : 'M'}${fx(Math.cos(a) * er * 0.72)} ${fx(Math.sin(a) * er * 0.72)}L${fx(Math.cos(a + 0.28) * er)} ${fx(Math.sin(a + 0.28) * er)}L${fx(Math.cos(b - 0.06) * er * 0.72)} ${fx(Math.sin(b - 0.06) * er * 0.72)}`;
+  }
+  h += sprite(
+    'bf-escape',
+    ex - er,
+    ey - er,
+    er * 2,
+    er * 2,
+    `${fx(-er)} ${fx(-er)} ${fx(er * 2)} ${fx(er * 2)}`,
+    `<path d="${d}Z" style="fill:${STEEL[0]};stroke:${STEEL[2]};stroke-width:${fx(Math.max(0.6, er * 0.02))};stroke-linejoin:round"/>` +
+      `<circle r="${fx(er * 0.5)}" style="fill:${PLATE};stroke:${STEEL[2]};stroke-width:${fx(er * 0.03)}"/>` +
+      `<path d="M${fx(-er * 0.5)} 0H${fx(er * 0.5)}M0 ${fx(-er * 0.5)}V${fx(er * 0.5)}" style="stroke:${STEEL[0]};stroke-width:${fx(er * 0.09)}"/>` +
+      `<circle r="${fx(er * 0.12)}" style="fill:#dfe7ea;stroke:#55656b;stroke-width:${fx(er * 0.02)}"/>`,
+    { '--d': `${teeth * 1.3}s` }
+  );
+  // the anchor, astride the top of the wheel
+  const ah = er * 1.3;
+  h += sprite(
+    'bf-anchor',
+    ex - er * 1.1,
+    ey - er * 1.75,
+    er * 2.2,
+    ah,
+    `${fx(-er * 1.1)} ${fx(-ah * 0.5)} ${fx(er * 2.2)} ${fx(ah)}`,
+    `<path d="M${fx(-er * 0.95)} ${fx(ah * 0.42)}L${fx(-er * 0.8)} ${fx(ah * 0.02)}Q0 ${fx(-ah * 0.36)} ${fx(er * 0.8)} ${fx(ah * 0.02)}L${fx(er * 0.95)} ${fx(ah * 0.42)}L${fx(er * 0.68)} ${fx(ah * 0.36)}L${fx(er * 0.6)} ${fx(ah * 0.12)}Q0 ${fx(-ah * 0.12)} ${fx(-er * 0.6)} ${fx(ah * 0.12)}L${fx(-er * 0.68)} ${fx(ah * 0.36)}Z" style="fill:${BRASS[0]};stroke:${BRASS[2]};stroke-width:${fx(Math.max(0.6, er * 0.025))};stroke-linejoin:round"/>` +
+      `<circle cy="${fx(-ah * 0.1)}" r="${fx(er * 0.13)}" style="fill:#d2315a;stroke:#9c7526;stroke-width:${fx(er * 0.03)}"/>`,
+    { 'transform-origin': `50% ${fx(((ah * 0.4) / ah) * 100)}%`, '--d': '1.3s' }
+  );
+  return h;
+}
+
+/** A balance wheel about (bx, by), `br` px out to its rim, swinging on its hairspring. */
+function balance(bx, by, br) {
+  let h = '';
+  // the spring, coiled at its middle: twelve curves to a turn, each bent
+  // towards a point a little outside it
+  let spring = `M${fx(br * 0.1)} 0`;
+  for (let i = 1; i <= 54; i++) {
+    /** A point of the spring, `n` curves along it and `out` times as far from the middle. */
+    const at = (n, out) => {
+      const a = (n / 12) * Math.PI * 2;
+      const rad = br * (0.1 + (n / 54) * 0.42) * out;
+      return `${fx(Math.cos(a) * rad)} ${fx(Math.sin(a) * rad)}`;
+    };
+    spring += `Q${at(i - 0.5, 1 / Math.cos(Math.PI / 12))} ${at(i, 1)}`;
+  }
+  // the wheel: a rim on three arms
+  h += sprite(
+    'bf-balance',
+    bx - br,
+    by - br,
+    br * 2,
+    br * 2,
+    `${fx(-br)} ${fx(-br)} ${fx(br * 2)} ${fx(br * 2)}`,
+    `<circle r="${fx(br * 0.9)}" style="fill:none;stroke:${BRASS[0]};stroke-width:${fx(br * 0.11)}"/>` +
+      `<circle r="${fx(br * 0.955)}" style="fill:none;stroke:${BRASS[2]};stroke-width:${fx(Math.max(0.6, br * 0.012))}"/>` +
+      [0, 120, 240]
+        .map(
+          (a) =>
+            `<path transform="rotate(${a})" d="M0 0V${fx(-br * 0.86)}" style="stroke:${BRASS[0]};stroke-width:${fx(br * 0.07)}"/>`
+        )
+        .join('') +
+      [30, 90, 150, 210, 270, 330]
+        .map(
+          (a) =>
+            `<circle transform="rotate(${a})" cy="${fx(-br * 0.9)}" r="${fx(br * 0.05)}" style="fill:${BRASS[1]};stroke:${BRASS[2]};stroke-width:.6"/>`
+        )
+        .join('') +
+      `<circle r="${fx(br * 0.09)}" style="fill:#d2315a;stroke:#9c7526;stroke-width:${fx(br * 0.02)}"/>`,
+    { '--d': '1.3s' }
+  );
+  h += sprite(
+    'bf-spring',
+    bx - br * 0.56,
+    by - br * 0.56,
+    br * 1.12,
+    br * 1.12,
+    `${fx(-br * 0.56)} ${fx(-br * 0.56)} ${fx(br * 1.12)} ${fx(br * 1.12)}`,
+    `<path d="${spring}" style="fill:none;stroke:#7fa6d9;stroke-width:${fx(Math.max(0.8, br * 0.016))}"/>`,
+    { '--d': '1.3s' }
+  );
+  return h;
+}
+
+/** A dial about (dx, dy), `dr` px out to its rim, at a little after ten: the seconds hand ticks round it, the others creep. */
+function dial(dx, dy, dr) {
+  let h = '';
+  let marks = '';
+  for (let i = 0; i < 60; i++) {
+    const five = i % 5 === 0;
+    marks += `<path transform="rotate(${i * 6})" d="M0 ${fx(-dr * 0.8)}V${fx(-dr * (five ? 0.66 : 0.74))}" style="stroke:${five ? BRASS[1] : BRASS[2]};stroke-width:${fx(Math.max(0.8, dr * (five ? 0.03 : 0.014)))}"/>`;
+  }
+  h += sprite(
+    'bf-still',
+    dx - dr,
+    dy - dr,
+    dr * 2,
+    dr * 2,
+    `${fx(-dr)} ${fx(-dr)} ${fx(dr * 2)} ${fx(dr * 2)}`,
+    `<circle r="${fx(dr * 0.94)}" style="fill:#16302d;stroke:${BRASS[0]};stroke-width:${fx(dr * 0.09)}"/>` +
+      `<circle r="${fx(dr * 0.985)}" style="fill:none;stroke:${BRASS[2]};stroke-width:${fx(Math.max(0.6, dr * 0.014))}"/>` +
+      marks
+  );
+  // one of its hands: `len` of the dial's radius long and `w` of
+  // it thick, turning once every `secs` seconds from `from` degrees (`cls` is
+  // the kind of turning: smooth, or in ticks). It's drawn at `from` already, so
+  // the clock tells a time when nothing moves, too.
+  const hand = (cls, len, w, colour, secs, from) =>
+    sprite(
+      cls,
+      dx - dr,
+      dy - dr,
+      dr * 2,
+      dr * 2,
+      `${fx(-dr)} ${fx(-dr)} ${fx(dr * 2)} ${fx(dr * 2)}`,
+      `<path transform="rotate(${from})" d="M0 ${fx(dr * 0.16)}V${fx(-dr * len)}" style="stroke:${colour};stroke-width:${fx(Math.max(1, dr * w))};stroke-linecap:round"/><circle r="${fx(dr * 0.06)}" style="fill:${colour}"/>`,
+      { '--d': `${secs}s` }
+    );
+  h +=
+    hand('bg-spin bf-hand', 0.4, 0.075, BRASS[1], 9360, 305) +
+    hand('bg-spin bf-hand', 0.6, 0.05, BRASS[1], 780, 60) +
+    hand('bf-second', 0.72, 0.022, '#e8785a', 78, 210);
+  return h;
+}
+
+/** Clockwork: the works of a great clock: brass wheels turning each other, the escapement ticking, a balance swinging, a pendulum, and a cuckoo's house. */
 function clockwork(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
-  const wide = W > H * 1.15;
+  const { W, H, M, wide } = view();
   const pitch = M * 0.03; // from one tooth to the next, on every wheel
-  // the radius at which a wheel of `n` teeth meets another wheel's teeth (as
-  // in gear above)
+  /** Where the teeth of a wheel of `n` teeth meet another wheel's: how far out from its middle. */
   const rp = (n) => (n * pitch) / (Math.PI * 2);
-  const SECS = 2.2; // how long a wheel takes to turn by one tooth
 
   // ---- the plate: engine-turned circles, bridges screwed down over it ----
   let art = '';
@@ -567,71 +810,86 @@ function clockwork(r) {
   }
 
   // ---- the trains of wheels ----
-  // Each train starts with one wheel and adds others that mesh with the one
-  // before: [teeth, metal, which way the next lies (degrees)]. A meshing wheel
-  // turns the other way, faster or slower by the count of teeth, and stands a
-  // half tooth round so its teeth fall in the other's gaps.
-  const wheels = []; // {x, y, n, tone, rot (deg), rev}
-  // Add a train of wheels to `wheels`: the first at (x, y), each of the others
-  // placed so that it meshes with the one before it.
-  const train = (x, y, list) => {
-    let prev = null;
-    list.forEach(([n, tone, toNext]) => {
-      const g = { n, tone };
-      if (!prev) {
-        Object.assign(g, { x, y, rot: 0, rev: false });
-      } else {
-        const a = (prev.next * Math.PI) / 180;
-        const d = rp(prev.n) + rp(n);
-        const tA = (Math.PI * 2) / prev.n;
-        const tB = (Math.PI * 2) / n;
-        const rotA = (prev.rot * Math.PI) / 180;
-        g.x = prev.x + Math.cos(a) * d;
-        g.y = prev.y + Math.sin(a) * d;
-        g.rot = ((a + Math.PI - tB * (0.5 - (a - rotA) / tA)) * 180) / Math.PI;
-        g.rev = !prev.rev;
-      }
-      g.next = toNext;
-      wheels.push(g);
-      prev = g;
-    });
-  };
+  const wheels = [];
+  /** Add a train of wheels, the first at (x, y). */
+  const add = (x, y, list) => wheels.push(...train(x, y, pitch, list));
   if (wide) {
-    train(W * 0.1, H - M * 0.18, [
+    add(W * 0.1, H - M * 0.18, [
       [44, BRASS, -38],
       [18, STEEL, 12],
       [30, COPPER, -60],
       [12, STEEL, 0],
     ]);
-    train(W - M * 0.14, M * 0.26, [
+    add(W - M * 0.14, M * 0.26, [
       [38, COPPER, 150],
       [16, STEEL, 100],
       [26, BRASS, 170],
       [12, STEEL, 0],
     ]);
-    train(W * 0.52, H - M * 0.1, [
+    add(W * 0.52, H - M * 0.1, [
       [28, BRONZE, 10],
       [14, STEEL, -30],
       [22, BRASS, 0],
     ]);
   } else {
-    train(W * 0.12, H - M * 0.2, [
+    add(W * 0.12, H - M * 0.2, [
       [44, BRASS, -42],
       [18, STEEL, 8],
       [28, COPPER, -75],
       [12, STEEL, 0],
     ]);
-    train(W - M * 0.1, Math.max(M * 0.34, H * 0.2), [
+    add(W - M * 0.1, Math.max(M * 0.34, H * 0.2), [
       [36, COPPER, 155],
       [16, STEEL, 95],
       [24, BRASS, 0],
     ]);
-    train(W * 0.86, H * 0.62, [
+    add(W * 0.86, H * 0.62, [
       [26, BRONZE, 200],
       [13, STEEL, 0],
     ]);
   }
   layout.wheels = wheels.map((g) => [g.x, g.y, rp(g.n)]);
+  // where the rest goes: the escapement and the balance wheel beside it, the
+  // small dial and the pendulum
+  const er = M * 0.085;
+  const [ex, ey] = wide ? [W * 0.5, Math.max(M * 0.3, H * 0.3)] : [W * 0.24, H * 0.4];
+  const br = M * 0.12;
+  const [bx, by] = [ex + er + br * 1.02, ey - er * 1.3];
+  const dr = M * 0.13;
+  const [dx, dy] = wide ? [W * 0.17, Math.max(M * 0.3, H * 0.3)] : [W * 0.22, Math.max(M * 0.3, H * 0.19)];
+  const px = W * (wide ? 0.36 : 0.5);
+  const len = wide ? H * 0.46 : Math.min(H * 0.6, M * 1.05); // (the pendulum's)
+  // what's there: [x, y, how far round it]
+  const taken = [
+    ...layout.wheels.map(([x, y, R]) => [x, y, R + pitch * 0.7]),
+    [ex, ey, er * 1.5],
+    [bx, by, br],
+    [dx, dy, dr],
+  ];
+  // (and the pendulum: its bob and its rod, hanging still and at each end of its swing)
+  for (const a of [-0.19, 0, 0.19])
+    for (const [k, R] of [
+      [1, 0.1],
+      [0.8, 0.01],
+      [0.6, 0.01],
+      [0.4, 0.01],
+    ])
+      taken.push([px + Math.sin(a) * len * k, Math.cos(a) * len * k - M * 0.04, R * M]);
+  // the cuckoo's house goes in the roomiest spot left: [x, y, how big]
+  {
+    let best = [0, 0, -Infinity];
+    const [y0, y1] = wide ? [0.4, 0.8] : [0.5, 0.57];
+    for (let i = 0; i <= 40; i++)
+      for (let k = 0; k <= 12; k++) {
+        const [x, y] = [W * (0.14 + (i / 40) * 0.72), H * (y0 + (k / 12) * (y1 - y0))];
+        const room = Math.min(...taken.map(([tx, ty, R]) => Math.hypot(x - tx, y - ty) - R), x, W - x);
+        if (room > best[2]) best = [x, y, room];
+      }
+    const [x, y, room] = best;
+    layout.house = [x, y, Math.min(M * 0.0021, Math.max(M * 0.0013, room / 66))];
+  }
+  const [hx, hy, hk] = layout.house;
+  taken.push([hx, hy, hk * 66]); // (the screws and jewels keep clear of it all)
   // a bridge under each train: a bar of darker brass from the first arbor to the last, screwed at the ends
   {
     let bars = '';
@@ -646,8 +904,12 @@ function clockwork(r) {
       from = i + 1;
     });
     for (let i = 0; i < Math.round(8 + W / (M * 0.2)); i++) {
-      const x = r() * W;
-      const y = r() * H;
+      let [x, y] = [0, 0];
+      for (let k = 0; k < 40; k++) {
+        [x, y] = [between(r, 0.03, 0.97) * W, between(r, 0.03, 0.97) * H];
+        if (!taken.some(([tx, ty, R]) => Math.hypot(x - tx, y - ty) < R + M * 0.03)) break;
+      }
+      taken.push([x, y, M * 0.06]);
       bits +=
         i % 3
           ? screw(x, y, M * between(r, 0.011, 0.016), r() * 180)
@@ -659,164 +921,10 @@ function clockwork(r) {
   // ---- now the layers, back to front ----
   let h = el('bg-glow', { background: `radial-gradient(ellipse at 50% 40%, #2a4d48, ${PLATE} 75%)` });
   h += screen(art);
-  // a pendulum behind the wheels, slow and heavy
-  {
-    const len = Math.min(H * 0.6, M * 1.05);
-    const px = wide ? W * 0.36 : W * 0.5;
-    const py = -M * 0.04;
-    const bob = M * 0.11;
-    h += sprite(
-      'bf-pendulum',
-      px - bob,
-      py,
-      bob * 2,
-      len + bob,
-      `${fx(-bob)} 0 ${fx(bob * 2)} ${fx(len + bob)}`,
-      `<path d="M0 0V${fx(len)}" style="stroke:#8b6d2c;stroke-width:${fx(Math.max(2, M * 0.012))}"/>` +
-        `<circle cy="${fx(len)}" r="${fx(bob * 0.86)}" style="fill:#b8903c;stroke:#8b6d2c;stroke-width:${fx(M * 0.008)}"/>` +
-        `<circle cy="${fx(len)}" r="${fx(bob * 0.6)}" style="fill:none;stroke:#d9bb6c;stroke-opacity:.7;stroke-width:${fx(M * 0.006)}"/>` +
-        `<circle cx="${fx(-bob * 0.26)}" cy="${fx(len - bob * 0.3)}" r="${fx(bob * 0.14)}" style="fill:#f1dc9c;fill-opacity:.55"/>`,
-      { '--d': '2.6s' }
-    );
-  }
-  // the wheels
-  wheels.forEach((g) => {
-    const R = rp(g.n) + pitch * 0.6;
-    h += el(
-      g.rev ? 'bg-spin-rev bf-gear' : 'bg-spin bf-gear',
-      {
-        left: `${fx(g.x - R)}px`,
-        top: `${fx(g.y - R)}px`,
-        width: `${fx(R * 2)}px`,
-        height: `${fx(R * 2)}px`,
-        '--d': `${fx(g.n * SECS)}s`,
-      },
-      `<svg viewBox="${fx(-R)} ${fx(-R)} ${fx(R * 2)} ${fx(R * 2)}" style="width:100%;height:100%"><g transform="rotate(${fx(g.rot)})">${gear(g.n, pitch, g.tone)}</g></svg>`
-    );
-  });
-  // The escapement: the escape wheel let go one tooth at a time by the anchor
-  // rocking over it, and the balance wheel swinging on its hairspring.
-  {
-    const ex = wide ? W * 0.5 : W * 0.24;
-    const ey = wide ? Math.max(M * 0.3, H * 0.3) : H * 0.4;
-    const er = M * 0.085;
-    const teeth = 15;
-    let d = '';
-    for (let i = 0; i < teeth; i++) {
-      const a = (i / teeth) * Math.PI * 2;
-      const b = a + (Math.PI * 2) / teeth;
-      // a tooth leaning forward, like a wave
-      d += `${i ? 'L' : 'M'}${fx(Math.cos(a) * er * 0.72)} ${fx(Math.sin(a) * er * 0.72)}L${fx(Math.cos(a + 0.28) * er)} ${fx(Math.sin(a + 0.28) * er)}L${fx(Math.cos(b - 0.06) * er * 0.72)} ${fx(Math.sin(b - 0.06) * er * 0.72)}`;
-    }
-    h += sprite(
-      'bf-escape',
-      ex - er,
-      ey - er,
-      er * 2,
-      er * 2,
-      `${fx(-er)} ${fx(-er)} ${fx(er * 2)} ${fx(er * 2)}`,
-      `<path d="${d}Z" style="fill:${STEEL[0]};stroke:${STEEL[2]};stroke-width:${fx(Math.max(0.6, er * 0.02))};stroke-linejoin:round"/>` +
-        `<circle r="${fx(er * 0.5)}" style="fill:${PLATE};stroke:${STEEL[2]};stroke-width:${fx(er * 0.03)}"/>` +
-        `<path d="M${fx(-er * 0.5)} 0H${fx(er * 0.5)}M0 ${fx(-er * 0.5)}V${fx(er * 0.5)}" style="stroke:${STEEL[0]};stroke-width:${fx(er * 0.09)}"/>` +
-        `<circle r="${fx(er * 0.12)}" style="fill:#dfe7ea;stroke:#55656b;stroke-width:${fx(er * 0.02)}"/>`,
-      { '--d': `${teeth * 1.3}s` }
-    );
-    // the anchor, astride the top of the wheel
-    const ah = er * 1.3;
-    h += sprite(
-      'bf-anchor',
-      ex - er * 1.1,
-      ey - er * 1.75,
-      er * 2.2,
-      ah,
-      `${fx(-er * 1.1)} ${fx(-ah * 0.5)} ${fx(er * 2.2)} ${fx(ah)}`,
-      `<path d="M${fx(-er * 0.95)} ${fx(ah * 0.42)}L${fx(-er * 0.8)} ${fx(ah * 0.02)}Q0 ${fx(-ah * 0.36)} ${fx(er * 0.8)} ${fx(ah * 0.02)}L${fx(er * 0.95)} ${fx(ah * 0.42)}L${fx(er * 0.68)} ${fx(ah * 0.36)}L${fx(er * 0.6)} ${fx(ah * 0.12)}Q0 ${fx(-ah * 0.12)} ${fx(-er * 0.6)} ${fx(ah * 0.12)}L${fx(-er * 0.68)} ${fx(ah * 0.36)}Z" style="fill:${BRASS[0]};stroke:${BRASS[2]};stroke-width:${fx(Math.max(0.6, er * 0.025))};stroke-linejoin:round"/>` +
-        `<circle cy="${fx(-ah * 0.1)}" r="${fx(er * 0.13)}" style="fill:#d2315a;stroke:#9c7526;stroke-width:${fx(er * 0.03)}"/>`,
-      { 'transform-origin': `50% ${fx(((ah * 0.4) / ah) * 100)}%`, '--d': '1.3s' }
-    );
-    // the balance wheel beside it: a rim on three arms, and the spring coiled at its middle
-    const br = M * 0.12;
-    const bx = ex + (wide ? 1 : 1) * (er + br * 1.02);
-    const by = ey - er * 1.3;
-    let spring = '';
-    for (let i = 0; i <= 90; i++) {
-      const a = (i / 90) * Math.PI * 2 * 4.5;
-      const rad = br * (0.1 + (i / 90) * 0.42);
-      spring += `${i ? 'L' : 'M'}${fx(Math.cos(a) * rad)} ${fx(Math.sin(a) * rad)}`;
-    }
-    h += sprite(
-      'bf-balance',
-      bx - br,
-      by - br,
-      br * 2,
-      br * 2,
-      `${fx(-br)} ${fx(-br)} ${fx(br * 2)} ${fx(br * 2)}`,
-      `<circle r="${fx(br * 0.9)}" style="fill:none;stroke:${BRASS[0]};stroke-width:${fx(br * 0.11)}"/>` +
-        `<circle r="${fx(br * 0.955)}" style="fill:none;stroke:${BRASS[2]};stroke-width:${fx(Math.max(0.6, br * 0.012))}"/>` +
-        [0, 120, 240]
-          .map(
-            (a) =>
-              `<path transform="rotate(${a})" d="M0 0V${fx(-br * 0.86)}" style="stroke:${BRASS[0]};stroke-width:${fx(br * 0.07)}"/>`
-          )
-          .join('') +
-        [30, 90, 150, 210, 270, 330]
-          .map(
-            (a) =>
-              `<circle transform="rotate(${a})" cy="${fx(-br * 0.9)}" r="${fx(br * 0.05)}" style="fill:${BRASS[1]};stroke:${BRASS[2]};stroke-width:.6"/>`
-          )
-          .join('') +
-        `<circle r="${fx(br * 0.09)}" style="fill:#d2315a;stroke:#9c7526;stroke-width:${fx(br * 0.02)}"/>`,
-      { '--d': '1.3s' }
-    );
-    h += sprite(
-      'bf-spring',
-      bx - br * 0.56,
-      by - br * 0.56,
-      br * 1.12,
-      br * 1.12,
-      `${fx(-br * 0.56)} ${fx(-br * 0.56)} ${fx(br * 1.12)} ${fx(br * 1.12)}`,
-      `<path d="${spring}" style="fill:none;stroke:#7fa6d9;stroke-width:${fx(Math.max(0.8, br * 0.016))}"/>`,
-      { '--d': '1.3s' }
-    );
-    layout.escape = [ex, ey];
-  }
-  // a small dial: the seconds hand ticks round it, the other creeps
-  {
-    const dr = M * 0.13;
-    const dx = wide ? W * 0.17 : W * 0.22;
-    const dy = wide ? Math.max(M * 0.3, H * 0.3) : Math.max(M * 0.3, H * 0.19);
-    let marks = '';
-    for (let i = 0; i < 60; i++) {
-      const five = i % 5 === 0;
-      marks += `<path transform="rotate(${i * 6})" d="M0 ${fx(-dr * 0.8)}V${fx(-dr * (five ? 0.66 : 0.74))}" style="stroke:${five ? BRASS[1] : BRASS[2]};stroke-width:${fx(Math.max(0.8, dr * (five ? 0.03 : 0.014)))}"/>`;
-    }
-    h += sprite(
-      'bf-still',
-      dx - dr,
-      dy - dr,
-      dr * 2,
-      dr * 2,
-      `${fx(-dr)} ${fx(-dr)} ${fx(dr * 2)} ${fx(dr * 2)}`,
-      `<circle r="${fx(dr * 0.94)}" style="fill:#16302d;stroke:${BRASS[0]};stroke-width:${fx(dr * 0.09)}"/>` +
-        `<circle r="${fx(dr * 0.985)}" style="fill:none;stroke:${BRASS[2]};stroke-width:${fx(Math.max(0.6, dr * 0.014))}"/>` +
-        marks
-    );
-    // one hand of the small dial: `len` of the dial's radius long and `w` of
-    // it thick, turning once every `secs` seconds (`cls` is the kind of
-    // turning: smooth, or in ticks)
-    const hand = (cls, len, w, colour, secs) =>
-      sprite(
-        cls,
-        dx - dr,
-        dy - dr,
-        dr * 2,
-        dr * 2,
-        `${fx(-dr)} ${fx(-dr)} ${fx(dr * 2)} ${fx(dr * 2)}`,
-        `<path d="M0 ${fx(dr * 0.16)}V${fx(-dr * len)}" style="stroke:${colour};stroke-width:${fx(Math.max(1, dr * w))};stroke-linecap:round"/><circle r="${fx(dr * 0.06)}" style="fill:${colour}"/>`,
-        { '--d': `${secs}s` }
-      );
-    h += hand('bg-spin bf-hand', 0.5, 0.05, BRASS[1], 780) + hand('bf-second', 0.7, 0.022, '#e8785a', 78);
-  }
+  h += pendulum(px, -M * 0.04, len, M * 0.11, M * 0.012); // (behind the wheels)
+  wheels.forEach((g) => (h += turning(g, pitch)));
+  h += escapement(ex, ey, er) + balance(bx, by, br) + dial(dx, dy, dr);
+  h += cuckooHouse(hx, hy, hk);
   // light catching the brass here and there
   for (let i = 0; i < 6; i++) {
     const g = wheels[(i * 3) % wheels.length];
@@ -836,27 +944,28 @@ function clockwork(r) {
   return h;
 }
 
-/** Win: the works run away: every wheel whirs, sparks fly where their teeth meet, and the strike rings out in widening circles. */
+/**
+ * Win: the works run away: every wheel whirs and flashes, sparks fly where their
+ * teeth meet, and the cuckoo comes out of its house and sings.
+ */
 function clockworkWin(r, W, H) {
   const M = Math.min(W, H);
+  const at = layout.wheels;
   let h = '';
-  const at = layout.wheels || [[W / 2, H / 2, M * 0.2]];
-  // the strike: rings widening from the biggest wheels
-  [...at]
-    .sort((a, b) => b[2] - a[2])
-    .slice(0, 3)
-    .forEach(([x, y, R], i) => {
-      for (let k = 0; k < 2; k++) {
-        const size = R * 3.2;
-        h += el('bf-ring', {
-          left: `${fx(x - size / 2)}px`,
-          top: `${fx(y - size / 2)}px`,
-          width: `${fx(size)}px`,
-          height: `${fx(size)}px`,
-          '--t': `${fx(0.15 + i * 0.35 + k * 0.7)}s`,
-        });
-      }
-    });
+  // a flash from each wheel's middle, one after another
+  at.forEach(([x, y, R], i) => {
+    const size = R * 3;
+    for (let k = 0; k < 2; k++)
+      h += el('bf-gleam', {
+        left: `${fx(x - size / 2)}px`,
+        top: `${fx(y - size / 2)}px`,
+        width: `${fx(size)}px`,
+        height: `${fx(size)}px`,
+        background:
+          'radial-gradient(closest-side, rgba(255, 246, 208, .9), rgba(255, 214, 120, .45) 30%, rgba(255, 190, 90, .12) 68%, transparent)',
+        '--t': `${fx(0.1 + i * 0.13 + k * 1.7)}s`,
+      });
+  });
   // sparks thrown off the rims: each spray is one piece
   at.slice(0, 9).forEach(([x, y, R], i) => {
     const bits = [];
@@ -877,6 +986,18 @@ function clockworkWin(r, W, H) {
       '--t': `${fx(0.2 + (i % 5) * 0.45 + r() * 0.3)}s`,
     });
   });
+  // the cuckoo comes out, singing
+  const [x, y, k] = layout.house;
+  h += cuckooOut(x, y, k);
+  for (let i = 0; i < 6; i++) {
+    const s = M * between(r, 0.055, 0.08);
+    h += sprite('bf-note', x + 30 * k - s / 2, y - 12 * k - s / 2, s, s * 1.2, '0 0 20 24', NOTE, {
+      '--dx': `${fx(M * between(r, 0.02, 0.3))}px`,
+      '--dy': `${fx(-M * between(r, 0.22, 0.44))}px`,
+      '--r1': deg(between(r, -24, 24)),
+      '--t': `${fx(0.75 + i * 0.38)}s`,
+    });
+  }
   return h;
 }
 

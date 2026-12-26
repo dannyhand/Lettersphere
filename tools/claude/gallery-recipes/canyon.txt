@@ -1,0 +1,247 @@
+@@about
+A red-rock canyon as the sun sets at its far end: walls stepping away into the haze, buttes on the plain beyond, a river catching the sky, a waterfall, a ram on its ledge and hawks turning on the last warm air. It's all SVG, moved by CSS.
+@@one ram
+@@call ram(200)
+@@win The last of the sun blazes up at the canyon's end, its light runs down the walls towards us, the river glitters, and a flock rises off the rims.
+@@things
+/** A bighorn ram on its rock, `size` px across, its head up and down now and then. */
+export function ram(size) {
+  /** A piece of it, in its place. */
+  const piece = (cls, inner) => sprite(cls, 0, 0, size, size, '-29 -56 66 66', inner);
+  return box(
+    size,
+    size,
+    piece('bg-shape', '<path d="M-26 9L-24 0L-14 -2.4L10 -2L23 1L27 9Z" style="fill:#7d2f4b"/><path d="M-24 0L-14 -2.4L10 -2L23 1L8 3.6L-10 3Z" style="fill:#c56a5c"/>') +
+      piece('bg-shape', RAM.body) +
+      piece('bn-graze', RAM.head)
+  ).replace('canyon-graze" style="', 'canyon-graze" style="transform-origin:67% 40%;');
+}
+
+/** A yucca in flower, `size` px tall. */
+export const yucca = (size) => box(size, size, screen(put(YUCCA, size / 2, size * 0.96, size * 0.0092)));
+
+/** A canyon at sunset, filling a box of `w` x `h` px. Another `seed` lays its rock another way. */
+export function sunsetCanyon(w, h, seed = 12) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const hz = h * 0.52;
+  const [sx, sy] = [w * 0.5, hz - m * 0.05];
+  const tall = h > w;
+  const walls = [
+    [1, [tall ? 0.24 : 0.27, 0.4], [0.4, 0.7], 2, 0.75],
+    [-1, [tall ? 0.22 : 0.29, 0.36], [0.42, 0.68], 2, 0.75],
+    [1, [0.1, 0.2], [0.33, 1.05], 3, 0],
+    [-1, [0.09, 0.28], [0.32, 1.05], 3, 0],
+  ].map(([dir, rim, foot, steps, depth], i) =>
+    canyonWall(r, i, w, h, m, dir, [rim[0] * w, rim[1] * h], [foot[0] * w, foot[1] * h], steps, depth)
+  );
+  const course = [
+    [0.51, hz + (h - hz) * 0.04, 0.012],
+    [0.46, hz + (h - hz) * 0.3, 0.035],
+    [0.54, hz + (h - hz) * 0.62, 0.075],
+    [0.48, h * 1.06, 0.15],
+  ].map(([x, y, half]) => [x * w, y, half * m]);
+  return box(
+    w,
+    h,
+    el('bg-glow', {
+      background: `radial-gradient(circle at ${fx(sx)}px ${fx(sy)}px, rgba(255, 240, 184, 0.95), rgba(255, 170, 100, 0.5) ${fx(m * 0.35)}px, transparent ${fx(m * 0.9)}px), linear-gradient(#24163f, #6a2c6c ${fx(tall ? 22 : 20)}%, #c24a63 38%, #ef6f43 47%, #ffc873 52%)`,
+    }) +
+      screen(
+        `<defs>${lin('canyon-deep', [[0, '#3a1640', 0], [0.35, '#3a1640', 0.12], [1, '#2c1038', 0.8]])}<linearGradient id="canyon-river" x1="0" y1="${fx(hz)}" x2="0" y2="${fx(h)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe1a6"/><stop offset=".24" stop-color="#ff9f73"/><stop offset=".6" stop-color="#5fb7b0"/><stop offset="1" stop-color="#1c7484"/></linearGradient>${lin('canyon-ground', [[0, '#c95a5c'], [0.3, '#8a3352'], [1, '#351536']])}</defs>` +
+          `<circle cx="${fx(sx)}" cy="${fx(sy)}" r="${fx(m * 0.13)}" style="fill:#fff6d0"/>` +
+          cloudStreak(w * 0.24, h * 0.17, m * 0.5, m * 0.017) +
+          cloudStreak(w * 0.72, h * 0.11, m * 0.4, m * 0.014) +
+          cloudStreak(w * 0.62, h * 0.27, m * 0.6, m * 0.018) +
+          [[-0.24, 0.2, 0.2], [0.27, 0.17, 0.23], [-0.09, 0.08, 0.17], [0.12, 0.07, 0.12]]
+            .map(([x, bw, bh]) => butte(w * 0.5 + x * m, hz + 2, bw * m, bh * m, '#9e3d5e', '#e2714f', x < 0 ? 1 : -1))
+            .join('') +
+          `<rect y="${fx(hz)}" width="${fx(w)}" height="${fx(h - hz)}" style="fill:url(#canyon-ground)"/>` +
+          riverPicture(course, m) +
+          walls.map((wall) => wall.svg).join('')
+      ),
+    'canyon-cut'
+  );
+}
+
+/** A waterfall pouring down a cliff into its pool, `size` px across. */
+export function waterfall(size) {
+  const r = seeded(6);
+  const s = size / 100;
+  let streaks = '';
+  for (let i = 0; i < 34; i++)
+    streaks += `<rect x="${fx(between(r, 0, 37))}" y="${fx(i * 5.8)}" width="${fx(between(r, 1.2, 3.4))}" height="${fx(between(r, 12, 34))}" rx="1"/>`;
+  let mist = '';
+  for (const [x, q, d] of [[50, 46, 2.4], [36, 26, 1.7], [64, 24, 2]])
+    mist += el('bn-halo', {
+      left: `${fx((x - q / 2) * s)}px`,
+      top: `${fx((86 - q * 0.44) * s)}px`,
+      width: `${fx(q * s)}px`,
+      height: `${fx(q * 0.7 * s)}px`,
+      background: 'radial-gradient(closest-side, rgba(255, 255, 255, .7), rgba(255, 224, 208, .26) 55%, transparent)',
+      '--d': `${d}s`,
+    });
+  let bands = '';
+  for (let y = 6; y < 90; ) {
+    const t = between(r, 3, 9);
+    bands += `<rect y="${fx(y)}" width="100" height="${fx(t + 0.4)}" style="fill:${pick(r, STRATA)}"/>`;
+    y += t;
+  }
+  return box(
+    size,
+    size,
+    `<svg class="canyon-whole" viewBox="0 0 100 100"><defs><clipPath id="canyon-cliff"><path d="M10 12L24 7L42 9L58 7.6L79 10L90 8L93 30L90 52L94 88H6L9 60L6 38Z"/></clipPath>${lin('canyon-shade', [[0, '#3a1640', 0], [1, '#2c1038', 0.7]])}</defs>` +
+      `<ellipse cx="50" cy="89" rx="47" ry="8" style="fill:#3a1640;fill-opacity:.4"/><g clip-path="url(#canyon-cliff)">${bands}<rect width="100" height="100" style="fill:url(#canyon-shade)"/><path d="M22 16l-1 9 1.6 8-1.2 10M80 18l1 11-1.4 9 1 9M14 48l1 9-1 9M86 60l-1 9 1 9" style="fill:none;stroke:#4a1a34;stroke-opacity:.45;stroke-width:.8"/></g>` +
+      '<path d="M10 12L24 7L42 9L58 7.6L79 10L90 8" style="fill:none;stroke:#ffd28a;stroke-width:1.2;stroke-linejoin:round"/><ellipse cx="50" cy="88" rx="36" ry="7" style="fill:#4a9ba0"/><ellipse cx="50" cy="87" rx="23" ry="3.8" style="fill:#d6f0ec;fill-opacity:.7"/></svg>' +
+      el('bn-falls', { left: '37%', top: '7.6%', width: '26%', height: '79%', 'border-radius': `${fx(size * 0.05)}px ${fx(size * 0.05)}px 0 0` }, `<svg viewBox="0 0 40 200" preserveAspectRatio="none" style="--d:1.5s"><g style="fill:#fff;fill-opacity:.75">${streaks}${streaks.replace(/y="([\d.]+)"/g, (_, v) => `y="${fx(+v - 200)}"`)}</g></svg>`) +
+      mist
+  );
+}
+
+/** A hawk wheeling on the warm air, in a box `size` px across. */
+export const hawk = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'bn-wheel',
+      { left: '18%', top: '37%', width: '64%', height: '25.6%', '--dx': `${fx(size * 0.12)}px`, '--d': '3.6s' },
+      `<div class="canyon-wheel2" style="--dy:${fx(size * 0.07)}px;--d:3.6s;--delay:-1.8s">${HAWK}</div>`
+    )
+  );
+
+/** A wall of sandstone, layer on layer, filling a box of `w` x `h` px. Another `seed` lays it another way. */
+export function layersOfRock(w, h, seed = 4) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let art = '';
+  let edges = '';
+  // (each layer's edge wanders a little up and down)
+  const wave = [between(r, 0, 6), between(r, 0, 6)];
+  for (let y = -m * 0.1; y < h + m * 0.1; ) {
+    const t = m * between(r, 0.03, 0.13);
+    let d = '';
+    for (let x = 0; x <= w + m * 0.08; x += m * 0.08)
+      d += `${d ? 'L' : 'M'}${fx(x)} ${fx(y + Math.sin(x / m * 1.7 + wave[0] + y / m) * m * 0.03 + Math.sin(x / m * 4.1 + wave[1]) * m * 0.012)}`;
+    art += `<path d="${d}V${fx(h)}H0Z" style="fill:${pick(r, STRATA)}"/>`;
+    if (r() < 0.6) edges += `<path d="${d}" style="fill:none;stroke:${r() < 0.5 ? '#ffc58a' : '#5a1f36'};stroke-opacity:.35;stroke-width:${fx(Math.max(1, m * 0.008))}"/>`;
+    y += t;
+  }
+  let cracks = '';
+  for (let i = 0; i < Math.round((w * h) / (m * m) * 5); i++) {
+    cracks += `M${fx(r() * w)} ${fx(r() * h * 0.85)}`;
+    for (let k = 0; k < 4; k++) cracks += `l${fx(between(r, -1, 1) * m * 0.02)} ${fx(m * between(r, 0.03, 0.07))}`;
+  }
+  return box(
+    w,
+    h,
+    screen(`${art}${edges}<path d="${cracks}" style="fill:none;stroke:#4a1a34;stroke-opacity:.4;stroke-width:${fx(Math.max(1, m * 0.009))};stroke-linejoin:round"/>`),
+    'canyon-cut'
+  );
+}
+
+/** A rock arch with the sun behind it, `size` px across. */
+export const rockArch = (size) =>
+  box(
+    size,
+    size,
+    `<svg class="canyon-whole" viewBox="0 0 100 100"><defs>${rad('canyon-sun', [[0, '#fff6d0'], [0.3, '#ffe2a0', 0.9], [1, '#ffb060', 0]])}</defs><circle cx="49" cy="56" r="42" style="fill:url(#canyon-sun)"/><circle cx="52" cy="62" r="12.5" style="fill:#fff6d0"/>` +
+      '<ellipse cx="50" cy="89" rx="46" ry="5" style="fill:#3a1640;fill-opacity:.45"/>' +
+      '<path d="M10 90L15 73L12 58L17 43L28 29L45 22L63 23L78 32L86 46L88 61L84 75L89 90H67L69 74L72 60L68 48C61 38 47 37 39 45C32 52 31 62 34 74L37 90Z" style="fill:#a8405a"/>' +
+      '<path d="M17 43L28 29L45 22L63 23L78 32L86 46L74 37L60 30.6L45 30L31 36Z" style="fill:#e8815a"/><path d="M69 74L72 60L68 48C61 38 47 37 39 45C44 40 58 40 64 49L67.6 60L64.6 74L63 90H67Z" style="fill:#f0a070"/><path d="M34 74L37 90H31.6L29 74C26.6 61 28 51 36 44C40 40.6 45 38.8 50 38.6C46 39.6 42 41.6 39 45C32 52 31 62 34 74Z" style="fill:#c65a5e"/>' +
+      '<path d="M14 58L27.4 60M15.4 71L28 72M13 82L30 83M74 58L87.4 57M71 71L85 70M69.4 82L87 81M22 47L33 47M76 46L84 46M44 25L44.6 34M62 26L61 34" style="fill:none;stroke:#6d2446;stroke-opacity:.5;stroke-width:1.3;stroke-linecap:round"/></svg>'
+  );
+
+/** Birds flying across a box of `w` x `h` px. */
+export function flock(w, h) {
+  const r = seeded(15);
+  const m = Math.min(w, h);
+  const n = Math.round(8 + (6 * Math.max(w, h)) / m);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = m * between(r, 0.12, 0.24);
+    const d = between(r, 6, 10);
+    out += el(
+      'canyon-across',
+      {
+        left: `${fx(-s)}px`,
+        top: `${fx(h * (0.12 + (((i * 0.618) % 1) * 0.76)))}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.4)}px`,
+        '--dx': `${fx(w + s * 2)}px`,
+        '--dy': `${fx(-m * between(r, 0.05, 0.3))}px`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx((-i / n) * d)}s`,
+      },
+      `<div class="canyon-flapwing" style="--sd:${fx(between(r, 0.2, 0.34))}s">${SWIFT}</div>`
+    );
+  }
+  return box(w, h, el('bg-glow', { background: 'linear-gradient(#7c3070, #d8566a 55%, #f39a5e)' }) + out, 'canyon-cut');
+}
+
+/** A twisted juniper, `size` px tall. */
+export const juniper = (size) => box(size, size, screen(put(JUNIPER, size * 0.6, size * 0.95, size * 0.0087)));
+
+/** Streaks of cloud in the last of the sun, sliding by over a box of `w` x `h` px. */
+export function eveningClouds(w, h) {
+  const r = seeded(18);
+  const m = Math.min(w, h);
+  const n = Math.round(5 + (4 * Math.max(w, h)) / m);
+  let out = el('bg-glow', { background: 'linear-gradient(#24163f, #6a2c6c 30%, #c24a63 62%, #ef6f43 86%, #ffc873)' });
+  for (let i = 0; i < n; i++) {
+    const cw = m * between(r, 0.5, 0.95);
+    out += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(((i * 0.618) % 1) * w - cw * 0.5)}px`,
+        top: `${fx(((i + 0.3) / n) * h * 0.92)}px`,
+        width: `${fx(cw)}px`,
+        height: `${fx(cw * 0.14)}px`,
+        '--dx': `${fx(m * between(r, 0.12, 0.3) * (i % 2 ? -1 : 1))}px`,
+        '--dy': '0px',
+        ...timing(r, 9, 16),
+      },
+      `<svg viewBox="0 0 100 14">${cloudStreak(50, 6, 96, 4.2)}</svg>`
+    );
+  }
+  return box(w, h, out, 'canyon-cut');
+}
+
+/** Boulders in the last of the light, `size` px across. */
+export const boulders = (size) =>
+  box(
+    size,
+    size,
+    `<svg class="canyon-whole" viewBox="0 0 100 100">${boulder(33, 60, 17, 2)}${boulder(59, 74, 19, 0)}${boulder(24, 84, 12, 1)}${boulder(80, 88, 7, 2)}</svg>`
+  );
+@@css
+/* a picture filling its place */
+.canyon-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* birds going over */
+.canyon-across {
+  will-change: transform;
+  animation: canyon-across var(--d) linear var(--delay) infinite;
+}
+@keyframes canyon-across {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@@paper linear-gradient(#8d3a6e, #d4615f 62%, #ec9660)
+@@items
+{ id: 'ram', name: { en: 'Ram', es: 'Carnero' }, draw: (s) => ram(s) },
+{ id: 'waterfall', name: { en: 'Waterfall', es: 'Cascada' }, draw: (s) => waterfall(s) },
+{ id: 'canyon', name: { en: 'Sunset canyon', es: 'Cañón al atardecer' }, fills: true, wide: true, draw: (w, h) => sunsetCanyon(w, h) },
+{ id: 'yucca', name: { en: 'Yucca', es: 'Yuca' }, draw: (s) => yucca(s) },
+{ id: 'arch', name: { en: 'Rock arch', es: 'Arco de roca' }, draw: (s) => rockArch(s) },
+{ id: 'layers', name: { en: 'Layers of rock', es: 'Capas de roca' }, fills: true, wide: true, draw: (w, h) => layersOfRock(w, h) },
+{ id: 'hawk', name: { en: 'Hawk', es: 'Halcón' }, draw: (s) => hawk(s) },
+{ id: 'juniper', name: { en: 'Juniper', es: 'Enebro' }, draw: (s) => juniper(s) },
+{ id: 'flock', name: { en: 'Flock of birds', es: 'Bandada de aves' }, fills: true, draw: (w, h) => flock(w, h) },
+{ id: 'clouds', name: { en: 'Evening clouds', es: 'Nubes del atardecer' }, fills: true, draw: (w, h) => eveningClouds(w, h) },
+{ id: 'boulders', name: { en: 'Boulders', es: 'Rocas' }, draw: (s) => boulders(s) },

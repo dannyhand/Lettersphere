@@ -11,7 +11,6 @@
 .bx-sway > svg,
 .bx-tumble > svg,
 .bx-fillbox > svg,
-.bx-ice > svg,
 .bx-bough > svg {
   display: block;
   width: 100%;
@@ -75,14 +74,6 @@
   }
 }
 
-/* a band along the bottom (ice, mountains, shore, seabed) */
-.bx-ice {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 40%;
-}
-
 /* ---------- Blossom ---------- */
 .bx-bough {
   left: -3vmin;
@@ -116,14 +107,13 @@
   position: absolute;
   left: -10%;
   width: 120%;
-  height: 46vh;
-  transform-origin: 50% 100%;
+  transform-origin: 50% 90%;
   will-change: transform;
   animation: bx-curtain var(--d) ease-in-out var(--delay, 0s) infinite alternate;
 }
 @keyframes bx-curtain {
   from {
-    transform: skewX(-8deg) scaleY(0.82);
+    transform: skewX(-7deg) scaleY(0.86);
   }
   to {
     transform: skewX(7deg) scaleY(1.08);
@@ -138,6 +128,21 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* a husky's tail */
+.bx-wag {
+  transform-origin: 18% 77%;
+  will-change: transform;
+  animation: bx-wag var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bx-wag {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
 }
 
 /* ---------- Cosmos: a tilted galaxy (flattened outside, turning inside) ---------- */
@@ -184,22 +189,6 @@
   left: 0;
   right: 0;
   bottom: 0;
-}
-.bx-scan {
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 22vh;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 7%, transparent), transparent);
-  animation: bx-scan var(--d) linear infinite;
-}
-@keyframes bx-scan {
-  from {
-    transform: translateY(-25vh);
-  }
-  to {
-    transform: translateY(105vh);
-  }
 }
 .bx-trail {
   left: 0;
@@ -347,7 +336,7 @@
 .bx-brackets > svg {
   display: block;
 }
-/* a faint line of light sweeping down the display */
+/* a faint line of light sweeping down the display (and down Neon Blue's sky) */
 .bx-scan {
   left: 0;
   right: 0;
@@ -549,6 +538,13 @@
   }
 }
 
+/* its light on the lake */
+.bx-lakelight {
+  left: 0;
+  right: 0;
+  background: linear-gradient(rgba(141, 245, 208, 0.75), rgba(141, 245, 208, 0.22) 60%, transparent);
+}
+
 /* Cosmos: hyperspace streaks from the middle */
 .bx-core {
   left: 50%;
@@ -735,6 +731,10 @@
   width: 100%;
   height: 100%;
 }
+.bx-lit {
+  position: absolute;
+  inset: 0;
+}
 @keyframes bx-ruffle {
   from {
     transform: skewX(-2.5deg);
@@ -772,30 +772,43 @@
 :root.reduce-motion #bg .bx-sheen {
   opacity: 0;
 }
-/* the win: a golden shimmer sweeps across, feathers puff out, then float down turning */
-/* (kept narrow and not much taller than the screen: it was 4½ screens of
-   picture, which a phone has to hold while it moves) */
-.bx-goldsweep {
-  top: -20vh;
+/* the win: a golden bird sweeps by, and feathers puff out, then float down turning */
+.bx-soar {
   left: 0;
-  width: 34vmax;
-  height: 140vh;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 245, 200, 0.25) 22%,
-    rgba(255, 252, 235, 0.75) 50%,
-    rgba(255, 245, 200, 0.25) 78%,
-    transparent
-  );
-  animation: bx-goldsweep 1.8s ease-in-out both;
+  top: 0;
+  will-change: transform;
+  animation: bx-soar 2.9s linear 0.1s both;
 }
-@keyframes bx-goldsweep {
+@keyframes bx-soar {
   0% {
-    transform: translateX(-50vmax) rotate(18deg);
+    transform: translate(var(--x0), var(--y0)) rotate(50deg) scale(0.75);
+    animation-timing-function: cubic-bezier(0.25, 0.4, 0.5, 1);
+  }
+  48% {
+    transform: translate(var(--x1), var(--y1)) rotate(24deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
   }
   100% {
-    transform: translateX(calc(100vw + 20vmax)) rotate(18deg);
+    transform: translate(var(--x2), var(--y2)) rotate(34deg) scale(0.85);
+  }
+}
+/* its wings beat: from above, they grow shorter and swing back as they go down
+   (--s: 1, or -1 for the left one, which is the right one turned over) */
+.bx-wing,
+.bx-body {
+  position: absolute;
+}
+.bx-wing {
+  transform-origin: 3.95% 42%; /* (the middle of the body, where it joins it) */
+  will-change: transform;
+  animation: bx-wing 0.36s ease-in-out infinite alternate;
+}
+@keyframes bx-wing {
+  from {
+    transform: scaleX(var(--s)) rotate(-5deg);
+  }
+  to {
+    transform: scaleX(calc(var(--s) * 0.66)) rotate(13deg);
   }
 }
 .bx-puff {
@@ -809,6 +822,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 @keyframes bx-puff {
   0% {
@@ -944,7 +958,52 @@
     opacity: 0;
   }
 }
-/* the win: streams of bubbles */
+/* the frog's throat, swelling and falling as it croaks */
+.bx-croak {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: bx-croak 5.2s ease-in-out infinite;
+}
+@keyframes bx-croak {
+  0%,
+  58%,
+  70%,
+  82%,
+  100% {
+    transform: none;
+  }
+  64%,
+  76% {
+    transform: scale(1.35, 1.5);
+  }
+}
+/* the win: frogs leaping from pad to pad, and streams of bubbles */
+.bx-frogleap {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-frogleap 0.95s linear var(--t) both;
+}
+@keyframes bx-frogleap {
+  0% {
+    transform: rotate(var(--r0));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  48% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r1));
+    opacity: 0;
+  }
+}
 .bx-bubup {
   border-radius: 50%;
   border: 1px solid rgba(220, 240, 200, 0.8);

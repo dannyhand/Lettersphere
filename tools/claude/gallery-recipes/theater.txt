@@ -1,0 +1,249 @@
+@@about
+A theater before the show, seen from the stalls: red velvet, gold boxes with people in them, crystal chandeliers, footlights, two spotlights with dust drifting through them, and the conductor keeping time. It's all SVG, moved by CSS.
+@@one masks
+@@call masks(240)
+@@win The curtain sweeps open on a painted sea with a ship on it, the lights blaze, and roses rain onto the stage.
+@@rename
+box block
+@@things
+/** The two masks of the theater, laughing and crying, `size` px across. */
+export const masks = (size) =>
+  painted(
+    size,
+    size,
+    `<svg class="theater-whole" viewBox="-78 -79 156 156">${MASKS}</svg>` + glint(size * 0.13, size * 0.25, size * 0.12, 0) + glint(size * 0.86, size * 0.25, size * 0.1, -1.6)
+  );
+
+/** A chandelier of gold and crystal, `size` px across, never quite still. */
+export function crystalChandelier(size) {
+  const r = seeded(6);
+  const k = (size * 0.98) / 200;
+  const top = size * 0.07;
+  let sparkles = '';
+  for (let i = 0; i < 9; i++) {
+    const [a, b] = LUSTRE.lamps[(i * 5 + 1) % LUSTRE.lamps.length];
+    sparkles += glint(100 * k + a * k * 0.96, (b + 12) * k, k * between(r, 13, 19), -r() * 4, between(r, 2.5, 4.5));
+  }
+  return painted(
+    size,
+    size,
+    el('br-lustre', { left: '-14%', top: '-8%', width: '128%', height: '116%', '--d': '4.4s', '--delay': '0s' }) +
+      el(
+        'bv-sway',
+        { left: `${fx(size / 2 - 100 * k)}px`, top: `${fx(top)}px`, width: `${fx(200 * k)}px`, height: `${fx(170 * k)}px`, 'transform-origin': '50% 0', '--turn': '1.2deg', '--d': '4s', '--delay': '0s' },
+        `<svg viewBox="-100 0 200 170">${LUSTRE.art}</svg>${sparkles}`
+      )
+  );
+}
+
+/** A stage curtain over a box of `w` x `h` px, opening on a night sky and closing again. */
+export function stageCurtain(w, h) {
+  const m = Math.min(w, h);
+  const { halves, swags } = theaterVelvet({ x0: 0, x1: w, cx: w / 2, ow: w, top: 0, drop: m * 0.24, hem: h, M: m });
+  let out = starsOnStrings(seeded(12), w, h * 0.62, m) + paperMoonOnStrings(w / 2, h * 0.5, (m * 0.36) / 60);
+  halves.forEach((g, i) => {
+    out += sprite(`br-curtain${i ? ' br-right' : ''}`, (i * w) / 2, 0, w / 2, h, `${fx((i * w) / 2)} 0 ${fx(w / 2)} ${fx(h)}`, g + block((i * w) / 2, h * 0.6, w / 2, h * 0.4, 'url(#br-footlit)'));
+  });
+  return painted(w, h, out + screen(swags), 'theater-cut theater-show');
+}
+
+/** A box at the side of a theater, `size` px tall, with two people in it, one of them fanning herself. */
+export function operaBox(size) {
+  const k = (size * 0.96) / 126;
+  const [x, y] = [size / 2 - 50 * k, size * 0.01];
+  return painted(
+    size,
+    size,
+    `<svg class="theater-whole" viewBox="${fx(-x / k)} ${fx(-y / k)} ${fx(size / k)} ${fx(size / k)}">${theaterBox(0)}</svg>` +
+      sprite('br-lustre theater-glow', x + 26 * k, y + 62.5 * k, 48 * k, 48 * k, '-24 -24 48 48', oval(0, 0, 24, 'url(#br-lampglow)'), { '--d': '3.4s', '--delay': '0s' }) +
+      sprite('bv-sway', x + 34 * k, y + 55 * k, 26 * k, 19 * k, '-13 -17 26 19', FAN, { 'transform-origin': '50% 90%', '--turn': '13deg', '--d': '1s', '--delay': '0s' })
+  );
+}
+
+/** The conductor, seen from behind, `size` px tall, his baton keeping time. */
+export function conductor(size) {
+  const k = (size * 0.94) / 108;
+  const [x, y] = [size / 2 - 51 * k, size * 0.02];
+  return painted(
+    size,
+    size,
+    sprite('br-still', x, y, 104 * k, 108 * k, '-48 -98 104 108', CONDUCTOR + area('M-34-8H34V10H-34Z', '#7a4c26') + line('M-26-3V6M-10-3V6M10-3V6M26-3V6', '#4a2814', 1.6) + block(-37, -13, 74, 6.5, '#c9973f', 2) + block(-37, -13, 74, 2.2, '#fbe6a4', 1.1)) +
+      sprite('bv-sway', x, y, 104 * k, 108 * k, '-48 -98 104 108', BATON_ARM, { 'transform-origin': `${fx(64 * k)}px ${fx(55 * k)}px`, '--turn': '12deg', '--d': '0.9s', '--delay': '0s' })
+  );
+}
+
+/** A painted sea rocking to and fro on a stage, with a ship and a moon, over a box of `w` x `h` px. */
+export function paintedSea(w, h) {
+  const m = Math.min(w, h);
+  const q = m * 0.24;
+  /** A row of wooden waves, its crests at `top`, rocking `dx` waves to the side. */
+  const row = (top, colour, crest, dx, secs) =>
+    sprite('br-wave', -q, top, w + q * 2, h - top + q, `0 0 ${fx(w + q * 2)} ${fx(h - top + q)}`, boardWaves(w + q * 2, q, h - top + q, colour, crest), { '--dx': `${fx(dx * q)}px`, '--dy': `${fx(q * 0.1)}px`, '--d': `${secs}s` });
+  const k = (m * 0.6) / 92;
+  const x = w * (w > h ? 0.3 : 0.44);
+  return painted(
+    w,
+    h,
+    starsOnStrings(seeded(5), w, h - m * 0.56, m) +
+      paperMoonOnStrings(w * (w > h ? 0.78 : 0.7), (h - m * 0.5) * 0.52 + m * 0.06, (m * 0.3) / 60) +
+      row(h - m * 0.42, '#2f6ea8', '#a9d4ee', 0.5, 1.9) +
+      sprite('bv-sway', x - 50 * k, h - m * 0.24 - 92 * k, 112 * k, 96 * k, '-50 -92 112 96', STAGE_SHIP, { 'transform-origin': '45% 94%', '--turn': '5deg', '--d': '1.6s', '--delay': '0s' }) +
+      row(h - m * 0.3, '#2a86b4', '#d2eefa', -0.5, 1.7) +
+      row(h - m * 0.16, '#35a3bd', '#ffffff', 0.45, 1.5),
+    'theater-cut br-set'
+  );
+}
+
+/** A spotlight and its beam, across a box `size` px wide, dust drifting through it. */
+export function spotlight(size) {
+  const r = seeded(15);
+  const [lx, ly, tx, ty] = [size * 0.17, size * 0.2, size * 0.66, size * 0.76];
+  let dust = '';
+  for (let i = 0; i < 9; i++) {
+    const t = between(r, 0.25, 1);
+    const s = size * between(r, 0.008, 0.018);
+    dust += el('br-dust', {
+      left: `${fx(mixAt(lx, tx, t) + size * between(r, -0.14, 0.14) * t)}px`,
+      top: `${fx(mixAt(ly, ty, t) + size * between(r, -0.14, 0.14) * t)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(size * between(r, -0.1, 0.1))}px`,
+      '--dy': `${fx(size * between(r, -0.04, 0.12))}px`,
+      ...timing(r, 5, 9),
+    });
+  }
+  return painted(size, size, beam(r, lx, ly, tx, ty, size * 0.2, 4) + dust + sprite('br-still', lx - size * 0.15, ly - size * 0.15, size * 0.3, size * 0.3, '-26 -26 52 52', SPOTLIGHT));
+}
+
+/** A long-stemmed rose, `size` px tall. */
+export const rose = (size) =>
+  painted(size, size, sprite('bv-sway', size * 0.27, size * 0.01, size * 0.46, size * 0.98, '-19 -44 38 81', ROSE, { 'transform-origin': '50% 98%', '--turn': '4deg', '--d': '3s', '--delay': '0s' }));
+
+/** A velvet seat from the stalls, seen from behind, `size` px tall. */
+export const velvetSeat = (size) => painted(size, size, `<svg class="theater-whole" viewBox="-5.4 0 67 67">${SEAT}</svg>`);
+
+/** The moon asleep on its strings, `size` px tall, swinging. */
+export const paperMoon = (size) => painted(size, size, paperMoonOnStrings(size / 2, size * 0.62, (size * 0.66) / 60));
+
+/** A lady's fan, `size` px across, going to and fro. */
+export const fan = (size) =>
+  painted(size, size, sprite('bv-sway', size * 0.06, size * 0.17, size * 0.88, size * 0.64, '-12.4 -17 24.8 18', FAN, { 'transform-origin': '50% 95%', '--turn': '13deg', '--d': '0.95s', '--delay': '0s' }));
+
+/** A footlight in its gold shell, `size` px across. */
+export const footlight = (size) =>
+  painted(
+    size,
+    size,
+    sprite('br-lustre theater-glow', -size * 0.1, -size * 0.16, size * 1.2, size * 1.2, '-20 -20 40 40', oval(0, 0, 20, 'url(#br-lampglow)'), { '--d': '3.8s', '--delay': '0s' }) +
+      `<svg class="theater-whole" viewBox="-17 -26 34 34">${oval(0, -13, 6, '#fff6da', 6)}${SHELL}</svg>`
+  );
+
+/** A player's music on its stand, `size` px tall, a little lamp lighting it. */
+export const musicStand = (size) =>
+  painted(
+    size,
+    size,
+    sprite('br-lustre theater-glow', size * 0.1, -size * 0.1, size * 0.8, size * 0.8, '-16 -16 32 32', oval(0, 0, 16, 'url(#br-lampglow)'), { '--d': '3.2s', '--delay': '0s' }) +
+      `<svg class="theater-whole" viewBox="-20 -23 40 40">${line('M0 14V16M0 14L-7 17M0 14L7 17', '#0d0406', 1.8)}${STAND}</svg>`
+  );
+
+/** Rose petals drifting down over a box of `w` x `h` px. */
+export function fallingPetals(w, h) {
+  const r = seeded(20);
+  const m = Math.min(w, h);
+  let out = '';
+  const n = Math.round(4 + (4 * Math.max(w, h)) / m);
+  for (let i = 0; i < n; i++) {
+    const bits = [];
+    for (let j = 0; j < 7; j++) bits.push([m * between(r, -0.42, 0.42), m * between(r, -0.3, 0.3), m * between(r, 0.035, 0.075), petal(r)]);
+    out += cluster('br-petals theater-falling', (w * (((i * 3) % n) + 0.5)) / n, -m * 0.34, bits, {
+      '--dy': `${fx(h + m * 0.7)}px`,
+      '--dx': `${fx(m * between(r, -0.3, 0.3))}px`,
+      '--t': `${fx((-7 * i) / n)}s`,
+    });
+  }
+  return painted(w, h, out, 'theater-cut theater-velvet');
+}
+@@drawn
+/** Stars hanging on strings over a set `w` px wide, the lowest `low` px down. m: what they're measured by. */
+function starsOnStrings(r, w, low, m) {
+  const n = Math.max(6, Math.round(w / (m * 0.17)));
+  let [cords, stars] = ['', ''];
+  for (let i = 0; i < n; i++) {
+    const [x, y, q] = [(w * (i + 0.5 + between(r, -0.25, 0.25))) / n, low * between(r, 0.12, 0.96), m * between(r, 0.028, 0.05)];
+    cords += `M${fx(x)} 0V${fx(y - q)}`;
+    for (let v = 0; v < 10; v++) stars += `${v ? 'L' : 'M'}${go(x, y, v * 36, v % 2 ? q * 0.45 : q).map(fx).join(' ')}`;
+    stars += 'Z';
+  }
+  return screen(line(cords, '#c8d4f4', m * 0.004, 0.6) + area(stars, '#ffd866'));
+}
+/** The sleeping moon, its middle at (x, y), `k` px a unit, swinging on its two strings from the top edge. */
+const paperMoonOnStrings = (x, y, k) =>
+  el(
+    'bv-sway',
+    { left: `${fx(x - 34 * k)}px`, top: '0px', width: `${fx(68 * k)}px`, height: `${fx(y + 34 * k)}px`, 'transform-origin': '50% 0', '--turn': '3deg', '--d': '2.2s', '--delay': '0s' },
+    `<svg viewBox="0 0 68 ${fx(y / k + 34)}">${line(`M24 0V${fx(y / k - 26)}M42 0V${fx(y / k - 28)}`, '#c8d4f4', 0.9, 0.8)}${put(STAGE_MOON, 34, y / k, 1)}</svg>`
+  );
+/** A glint of light about (x, y), `s` px across, coming and going every `secs` seconds. */
+const glint = (x, y, s, late, secs = 3.2) =>
+  sprite('bg-twinkle', x - s / 2, y - s / 2, s, s, '-10 -10 20 20', area('M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z', '#fffdf2'), { '--d': `${fx(secs)}s`, '--delay': `${fx(late)}s` });
+@@edit js
+<<<
+gloom('theater-dim',
+===
+gloom('theaterDim',
+>>>
+@@helpers
+/** A box with the colours that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
+@@css
+/* a picture filling its place */
+.theater-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.theater-sway > svg {
+  width: 100%;
+  height: 100%;
+}
+.theater-sway > .theater-twinkle {
+  position: absolute;
+}
+/* a lamp's light by itself */
+.theater-glow {
+  background: none;
+}
+/* a curtain that opens and closes again and again, on a night sky */
+.theater-show {
+  background: linear-gradient(#0d1240, #22397f 45%, #5a86c0);
+}
+.theater-show .theater-curtain {
+  animation-duration: 9s;
+  animation-iteration-count: infinite;
+}
+/* petals that keep on falling */
+.theater-falling {
+  animation-duration: 7s;
+  animation-iteration-count: infinite;
+}
+.theater-velvet {
+  background: linear-gradient(#7d1420, #45101a);
+}
+@@paper linear-gradient(#7a2531, #451019)
+@@items
+{ id: 'masks', name: { en: 'Masks', es: 'Máscaras' }, draw: (s) => masks(s) },
+{ id: 'chandelier', name: { en: 'Crystal chandelier', es: 'Araña de cristal' }, draw: (s) => crystalChandelier(s) },
+{ id: 'curtain', name: { en: 'Stage curtain', es: 'Telón' }, fills: true, wide: true, draw: (w, h) => stageCurtain(w, h) },
+{ id: 'box', name: { en: 'Opera box', es: 'Palco' }, draw: (s) => operaBox(s) },
+{ id: 'conductor', name: { en: 'Conductor', es: 'Director' }, draw: (s) => conductor(s) },
+{ id: 'sea', name: { en: 'Painted sea', es: 'Mar pintado' }, fills: true, wide: true, draw: (w, h) => paintedSea(w, h) },
+{ id: 'spotlight', name: { en: 'Spotlight', es: 'Foco' }, draw: (s) => spotlight(s) },
+{ id: 'rose', name: { en: 'Rose', es: 'Rosa' }, draw: (s) => rose(s) },
+{ id: 'moon', name: { en: 'Paper moon', es: 'Luna de papel' }, draw: (s) => paperMoon(s) },
+{ id: 'seat', name: { en: 'Velvet seat', es: 'Butaca' }, draw: (s) => velvetSeat(s) },
+{ id: 'petals', name: { en: 'Falling petals', es: 'Pétalos cayendo' }, fills: true, wide: true, draw: (w, h) => fallingPetals(w, h) },
+{ id: 'fan', name: { en: 'Fan', es: 'Abanico' }, draw: (s) => fan(s) },
+{ id: 'footlight', name: { en: 'Footlight', es: 'Candileja' }, draw: (s) => footlight(s) },
+{ id: 'stand', name: { en: 'Music stand', es: 'Atril' }, draw: (s) => musicStand(s) },

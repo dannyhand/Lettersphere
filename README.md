@@ -555,7 +555,7 @@ gallery/                the themes' art to look at, and to copy: themes/ has two
 how-to-play/, privacy/  plain pages: about the game, and the privacy policy
 native/                 Java and Swift that go into the Android and iOS apps
 desktop/                the desktop apps (Tauri)
-tools/                  scripts for words, levels, checks and images (not served; see TOOLS.md)
+tools/                  scripts for words, levels, checks and images, and claude/, Claude's own (not served; see TOOLS.md)
 docs/                   setup notes for in-app purchases and game saves; the screenshots above
 ```
 

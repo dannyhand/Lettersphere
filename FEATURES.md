@@ -104,10 +104,10 @@ goes away.
   out of search): a page to pick a theme, then the theme's whole moving
   background (a tap plays its win; taps while it plays do nothing) over a grid
   of everything in it. Each thing opens to fill the window, with arrows, swipes
-  and arrow keys to the next one. All 18 light themes so far. Each theme is a JS
-  and a CSS file of its own (`gallery/themes/`), loaded when it's opened, that
-  anyone can copy into a project of theirs; links at the bottom of its page
-  download them.
+  and arrow keys to the next one. All 18 light and 21 semi-dark themes so far.
+  Each theme is a JS and a CSS file of its own (`gallery/themes/`), loaded when
+  it's opened, that anyone can copy into a project of theirs; links at the bottom
+  of its page download them.
 - In-app purchases in the store apps only (`js/purchases.js`,
   `docs/in-app-purchases.md`): a Shop card at the top of Themes & Perks with Unlock
   Everything (one-time, every token theme and perk), a Hint Pack (200 free
@@ -377,6 +377,7 @@ goes away.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
 - One more theme Danny liked the idea of: Balloons (light).
-- The Gallery's other 53 themes, and a link to it from the game.
+- The Gallery's other 32 themes (dark and special), and a link to it from the
+  game.
 - 12 rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
   crocodile, duck, camel, phoenix, spider, alien, black cat, peacock).
