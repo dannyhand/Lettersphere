@@ -797,7 +797,7 @@ export const THEMES = [
     accent: '#8fe4ff',
     accentText: '#06263a',
     accent2: '#c79bff',
-    cellEmpty: '#2b3468',
+    cellEmpty: '#2c3a78',
   }),
 
   // ---------------- special ----------------

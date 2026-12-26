@@ -442,6 +442,7 @@
 }
 /* the red lamps on top of the city's masts */
 .bf-beacons {
+  inset: 0;
   animation: bf-beacons 2.6s ease-in-out infinite;
 }
 @keyframes bf-beacons {

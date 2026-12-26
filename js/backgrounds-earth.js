@@ -30,6 +30,8 @@ import {
   lin,
   rad,
   rocker,
+  seeded,
+  timing,
 } from './bg-kit.js';
 import { BUTTERFLIES, flit } from './backgrounds-wild.js';
 import { palmCrown } from './backgrounds-nature.js';
@@ -1273,346 +1275,751 @@ function volcanoWin(r, W, H) {
 // Crystal Cave
 // ======================================================================
 
-// A crystal's colours: [its shaded face, its middle face, its lit face, its point, the same as "r, g, b" for its glow].
-const GEMS = {
-  amethyst: ['#4b3396', '#7b58d6', '#b79cff', '#e6dcff', '160, 120, 255'],
-  aqua: ['#1b6f8f', '#36b3d2', '#93e6f7', '#e0fbff', '90, 210, 240'],
-  rose: ['#9a3a72', '#dc68a8', '#ffa9d4', '#ffe3f1', '255, 130, 190'],
-  citrine: ['#b9781a', '#f0b23c', '#ffdc7a', '#fff5d1', '255, 200, 90'],
-};
-
-/** One crystal standing on (0, 0), w wide and h long: a six-sided column, three of its faces showing, coming to a point. */
-function crystal(w, h, tone, bright = 0) {
-  const s = h * 0.76; // where the point begins
-  const [xl, x1, x2, xr] = [-w / 2, -w * 0.14, w * 0.22, w / 2];
-  const ax = w * 0.04;
-  // a colour, lightened towards white by `bright` (0: as it is)
-  const lift = (c) => (bright ? mix(c, '#ffffff', bright) : c);
-  // one face of the column from xa to xb in the colour `c`, and above it the
-  // slanting face that runs up to the point, in `tip`
-  const face = (xa, xb, c, tip) =>
-    `<path d="M${fx(xa)} 0V${fx(-s)}H${fx(xb)}V0Z" style="fill:${lift(c)}"/><path d="M${fx(xa)} ${fx(-s)}L${fx(ax)} ${fx(-h)}L${fx(xb)} ${fx(-s)}Z" style="fill:${lift(tip)}"/>`;
-  return (
-    face(xl, x1, tone[0], tone[1]) +
-    face(x1, x2, tone[1], tone[2]) +
-    face(x2, xr, tone[2], tone[3]) +
-    `<path d="M${fx(x2)} 0V${fx(-s)}L${fx(ax)} ${fx(-h)}" style="fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:${fx(Math.max(0.7, w * 0.03))}"/>`
-  );
-}
-
-/** A cluster of crystals growing out of (0, 0): the longest h, fanned out, the small ones behind. `bright` lightens them (the same cluster twice, plain and bright, makes it shimmer). */
-function crystals(r, n, h, tone, bright = 0) {
-  const list = [];
-  for (let i = 0; i < n; i++) {
-    const t = n === 1 ? 0.5 : i / (n - 1);
-    const lean = (t - 0.5) * 2;
-    list.push({
-      a: lean * between(r, 34, 52) + between(r, -6, 6),
-      len: h * (1 - Math.abs(lean) * 0.45) * between(r, 0.7, 1),
-      x: lean * h * 0.16,
-    });
-  }
-  // (the shortest first: they are behind)
-  return list
-    .sort((p, q) => p.len - q.len)
-    .map(
-      (c) =>
-        `<g transform="translate(${fx(c.x)} 0) rotate(${fx(c.a)})">${crystal(c.len * between(r, 0.2, 0.26), c.len, tone, bright)}</g>`
-    )
-    .join('');
-}
-
 // A four-pointed glint, in a box from -10 to 10.
 const GLINT =
   '<path d="M0 -10C1 -2.5 2.5 -1 10 0C2.5 1 1 2.5 0 10C-1 2.5 -2.5 1 -10 0C-2.5 -1 -1 -2.5 0 -10Z" style="fill:#fff"/>';
 
-/** Crystal Cave: a cavern where great crystals grow from the floor and roof, glowing: a still pool between them, water dripping into it. */
-function crystalCave(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
-  const wide = W > H * 1.15;
-  const floor = H - Math.max(M * 0.2, H * 0.16); // where the cave's floor begins
-  const roof = Math.max(M * 0.1, H * 0.07); // how far down the roof's rock comes
+// The crystals' colours. tone: their shaded face, their middle face, their lit
+// face and their point; lit: the same with light passing through them; rgb:
+// "r, g, b" for their glow.
+const GEMS = {
+  amethyst: {
+    tone: ['#43298f', '#7450d6', '#ab8cff', '#e0d2ff'],
+    lit: ['#7348e6', '#a37dff', '#d3bfff', '#ffffff'],
+    rgb: '160, 120, 255',
+  },
+  aqua: {
+    tone: ['#125f82', '#2ba5c9', '#7fdcf2', '#d5f8ff'],
+    lit: ['#1f97c4', '#55d3f2', '#b4f2ff', '#ffffff'],
+    rgb: '90, 210, 240',
+  },
+  rose: {
+    tone: ['#8c2a66', '#d6589f', '#ff97cb', '#ffdcee'],
+    lit: ['#d0479a', '#ff83c4', '#ffc3e2', '#ffffff'],
+    rgb: '255, 130, 190',
+  },
+  citrine: {
+    tone: ['#a5630f', '#e69f2a', '#ffd061', '#fff0bf'],
+    lit: ['#e39320', '#ffc453', '#ffe69a', '#ffffff'],
+    rgb: '255, 200, 90',
+  },
+};
 
-  // ---- the rock ----
-  let back =
-    '<defs><linearGradient id="be-shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".22"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></linearGradient>' +
-    '<linearGradient id="be-pool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4a7a"/><stop offset="1" stop-color="#0d1c3c"/></linearGradient></defs>';
-  // the far wall: pillars and hollows, a little lighter than the near rock
-  {
-    const pts = [[-M * 0.1, H]];
-    const n = Math.max(6, Math.round(W / (M * 0.16)));
-    for (let i = 0; i <= n; i++)
-      pts.push([
-        (W * i) / n + between(r, -0.03, 0.03) * W,
-        floor - M * between(r, 0.06, 0.3) - Math.abs(i / n - 0.5) * M * 0.3,
-      ]);
-    pts.push([W + M * 0.1, H]);
-    back += `<path d="${lumps(pts)}Z" style="fill:#131a3a"/>`;
-  }
-  // the roof, hung with stalactites
-  const drips = []; // the tips that drip into the pool
-  {
-    let d = `M0 0H${fx(W)}V${fx(roof)}`;
-    for (let x = W; x > 0;) {
-      const w = M * between(r, 0.035, 0.09);
-      const long = r() < 0.4;
-      const tip = roof + M * (long ? between(r, 0.1, 0.24) : between(r, 0.02, 0.08));
-      d += `L${fx(x - w * 0.5)} ${fx(tip)}L${fx(x - w)} ${fx(roof + M * between(r, -0.01, 0.02))}`;
-      if (long && x > W * 0.3 && x < W * 0.72) drips.push([x - w * 0.5, tip]);
-      x -= w;
-    }
-    back += `<path d="${d}Z" style="fill:#0a0e20"/>`;
-  }
-  // the floor, and the pool lying in it
-  const pool = {
-    x: W * (wide ? 0.5 : 0.52),
-    y: floor + (H - floor) * 0.46,
-    rx: Math.min(W * 0.34, M * 0.5),
-    ry: (H - floor) * 0.26,
-  };
-  layout.pool = pool;
-  let ground = '';
-  {
-    const pts = [[-M * 0.1, H + 4]];
-    const n = Math.max(6, Math.round(W / (M * 0.14)));
-    for (let i = 0; i <= n; i++) pts.push([(W * i) / n, floor + M * between(r, -0.02, 0.03)]);
-    pts.push([W + M * 0.1, H + 4]);
-    ground += `<path d="${lumps(pts)}Z" style="fill:#0c1126"/>`;
-    ground +=
-      `<ellipse cx="${fx(pool.x)}" cy="${fx(pool.y)}" rx="${fx(pool.rx * 1.06)}" ry="${fx(pool.ry * 1.12)}" style="fill:#080b1a"/>` +
-      `<ellipse cx="${fx(pool.x)}" cy="${fx(pool.y)}" rx="${fx(pool.rx)}" ry="${fx(pool.ry)}" style="fill:url(#be-pool)"/>`;
-    // the crystals' colours lying on the water
-    let streaks = '';
-    for (let i = 0; i < 26; i++) {
-      const t = between(r, -0.85, 0.85);
-      const y = pool.y + between(r, -0.7, 0.7) * pool.ry * Math.sqrt(1 - t * t);
-      const c = t < -0.2 ? GEMS.amethyst[2] : t > 0.25 ? GEMS.aqua[2] : GEMS.rose[2];
-      streaks += `<path d="M${fx(pool.x + t * pool.rx - M * 0.02)} ${fx(y)}h${fx(M * between(r, 0.02, 0.06))}" style="stroke:${c};stroke-opacity:${fx(between(r, 0.25, 0.6))};stroke-width:1.4;stroke-linecap:round"/>`;
-    }
-    ground += streaks;
-    // stalagmites along the front
-    let d = '';
-    for (let x = -M * 0.02; x < W;) {
-      const w = M * between(r, 0.04, 0.09);
-      const inPool = Math.abs(x + w / 2 - pool.x) < pool.rx * 0.8;
-      const tall = H - M * (inPool ? between(r, 0.01, 0.03) : between(r, 0.04, 0.13));
-      d += `M${fx(x)} ${fx(H + 2)}L${fx(x + w * 0.5)} ${fx(tall)}L${fx(x + w)} ${fx(H + 2)}Z`;
-      x += w * between(r, 0.7, 1.2);
-    }
-    ground += `<path d="${d}" style="fill:#070a17"/>`;
-  }
+// The cave's rock, from the darkest of its faces to the ones that catch most light.
+const ROCK = ['#070a18', '#0a0f22', '#0f1630', '#151e40', '#1d2851', '#283566'];
 
-  // ---- the crystals: where each cluster grows, how big, which way up ----
-  const clusters = wide
+/** The gradients the cave is painted with. */
+const cavePaint = () =>
+  lin('be-pool', [
+    [0, '#2f7fae'],
+    [0.4, '#1c4c80'],
+    [1, '#0e2148'],
+  ]) +
+  lin('be-daylight', [
+    [0, '#f2faff'],
+    [0.5, '#c5dfff', 0.75],
+    [1, '#9cc4f5', 0],
+  ]) +
+  // (a crystal's foot, lost in the shadow of the rock it grows from)
+  lin(
+    'be-rooted',
+    [
+      [0, '#0a0f22', 0.85],
+      [0.42, '#0a0f22', 0],
+    ],
+    [0, 1, 0, 0]
+  ) +
+  Object.entries(GEMS)
+    .map(
+      ([name, { rgb }]) =>
+        `<radialGradient id="be-light-${name}"><stop offset="0" stop-color="rgb(${rgb})" stop-opacity=".55"/><stop offset=".5" stop-color="rgb(${rgb})" stop-opacity=".18"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity="0"/></radialGradient>`
+    )
+    .join('');
+
+/** One crystal standing on (0, 0), w wide and h long: a six-sided column, three of its faces showing, coming to a point. lit: with light passing through it. Needs cavePaint. */
+function crystal(r, w, h, gem, lit) {
+  const [dark, mid, light, tip] = GEMS[gem][lit ? 'lit' : 'tone'];
+  const [xl, x1, x2, xr] = [-w / 2, -w * between(r, 0.1, 0.2), w * between(r, 0.16, 0.26), w / 2];
+  const ax = w * between(r, -0.1, 0.14);
+  // where the point begins, on each edge of the column
+  const [sl, s1, s2, sr] = [0.74, 0.7, 0.72, 0.78].map((f) => h * (f + between(r, -0.015, 0.015)));
+  /** One face of the column, from xa to xb in the colour `c`, and above it the slanting face that runs up to the point, in `top`. */
+  const face = (xa, ya, xb, yb, c, top) =>
+    `<path d="M${fx(xa)} 0V${fx(-ya)}L${fx(xb)} ${fx(-yb)}V0Z" style="fill:${c}"/><path d="M${fx(xa)} ${fx(-ya)}L${fx(ax)} ${fx(-h)}L${fx(xb)} ${fx(-yb)}Z" style="fill:${top}"/>`;
+  // cracks inside it, catching the light
+  const at = between(r, 0.3, 0.6) * h;
+  const cracks = `M${fx(x1 * 0.8)} ${fx(-at)}L${fx(x2 * 0.7)} ${fx(-at - w * 0.22)}M${fx(x1 * 0.4)} ${fx(-at - w * 0.5)}L${fx(x2 * 0.8)} ${fx(-at - w * 0.62)}M${fx(x2 + (xr - x2) * 0.2)} ${fx(-at + w * 0.3)}L${fx(xr * 0.9)} ${fx(-at + w * 0.12)}`;
+  return (
+    face(xl, sl, x1, s1, dark, mid) +
+    face(x1, s1, x2, s2, mid, light) +
+    face(x2, s2, xr, sr, light, tip) +
+    `<path d="M${fx(x1 + (x2 - x1) * 0.35)} ${fx(-h * 0.12)}L${fx(x1 + (x2 - x1) * 0.25)} ${fx(-s1 * 0.97)}L${fx(ax * 0.8)} ${fx(-h * 0.93)}L${fx(x1 + (x2 - x1) * 0.62)} ${fx(-s2 * 0.96)}Z" style="fill:${tip};fill-opacity:${lit ? 0.5 : 0.2}"/>` +
+    `<path d="${cracks}" style="fill:none;stroke:#fff;stroke-opacity:${lit ? 0.6 : 0.3};stroke-width:${fx(Math.max(0.5, w * 0.02))};stroke-linecap:round"/>` +
+    `<path d="M${fx(x2)} ${fx(-h * 0.08)}V${fx(-s2)}L${fx(ax)} ${fx(-h)}M${fx(x1)} ${fx(-h * 0.2)}V${fx(-s1)}L${fx(ax)} ${fx(-h)}" style="fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:${fx(Math.max(0.6, w * 0.026))}"/>` +
+    `<path d="M${fx(xl)} 0V${fx(-sl)}L${fx(ax)} ${fx(-h)}L${fx(xr)} ${fx(-sr)}V0Z" style="fill:url(#be-rooted)"/>`
+  );
+}
+
+/** A cluster of crystals growing out of (0, 0): n great ones, the longest h, fanned out, the shorter ones in front of them, and small ones all round their feet. lit: with light in them (the same cluster drawn twice, plain and lit, is what shimmers). */
+function crystals(r, n, h, gem, lit = false) {
+  const list = [];
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    const lean = (t - 0.5) * 2;
+    const len = h * (1 - Math.abs(lean) * 0.45) * between(r, 0.72, 1);
+    list.push({
+      a: lean * between(r, 34, 50) + between(r, -6, 6),
+      len,
+      w: len * between(r, 0.19, 0.27),
+      x: lean * h * 0.17,
+    });
+  }
+  for (let i = 0; i < 7; i++) {
+    const lean = (i / 6 - 0.5) * 2;
+    const len = h * between(r, 0.16, 0.3);
+    list.push({
+      a: lean * between(r, 36, 56),
+      len,
+      w: len * between(r, 0.26, 0.34),
+      x: lean * h * 0.25 + between(r, -0.02, 0.02) * h,
+    });
+  }
+  return list
+    .sort((p, q) => q.len - p.len)
+    .map(
+      (c) =>
+        `<g transform="translate(${fx(c.x)} ${fx(h * 0.03)}) rotate(${fx(c.a)})">${crystal(r, c.w, c.len, gem, lit)}</g>`
+    )
+    .join('');
+}
+
+/** A boulder about (x, y), w to each side and h up and down, its top faces lit by something above it. gem: in that crystal's colour (or none). */
+function boulder(r, x, y, w, h, gem) {
+  const n = 7;
+  const rim = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + between(r, -0.25, 0.25);
+    const q = between(r, 0.84, 1.06);
+    rim.push([x + Math.cos(a) * w * q, y + Math.sin(a) * h * q]);
+  }
+  const mid = [x + w * between(r, -0.2, 0.2), y - h * between(r, 0.1, 0.34)];
+  let out = '';
+  rim.forEach((p, i) => {
+    const next = rim[(i + 1) % n];
+    const up = (mid[1] - (p[1] + next[1]) / 2) / h; // (how much it faces up: from about -1 to 1)
+    const k = Math.max(0, Math.min(5, Math.round(2.2 + up * 2.6 + between(r, -0.6, 0.6))));
+    const c = gem && k > 2 ? mix(ROCK[k], GEMS[gem].tone[0], (k - 2) * 0.2) : ROCK[k];
+    out += `<path d="M${fx(p[0])} ${fx(p[1])}L${fx(next[0])} ${fx(next[1])}L${fx(mid[0])} ${fx(mid[1])}Z" style="fill:${c};stroke:${c};stroke-width:.6;stroke-linejoin:round"/>`;
+  });
+  return out;
+}
+
+/**
+ * The edge of the cave's near rock, in faces: `edge` is a line of points along
+ * it, and the rock goes back from there by `way` ([x, y] in px), darker and
+ * darker, in `rows` rows of faces.
+ */
+function rockEdge(r, edge, [wx, wy], rows) {
+  const lots = ROCK.map(() => '');
+  const size = Math.hypot(wx, wy) / rows;
+  const grid = edge.map(([x, y], i) =>
+    Array.from({ length: rows + 1 }, (_, k) => {
+      const loose = k ? size * 0.3 : 0; // (the edge itself stays where it is)
+      const end = i === 0 || i === edge.length - 1 ? 0 : 1;
+      return [
+        x + (wx * k) / rows + between(r, -loose, loose) * end,
+        y + (wy * k) / rows + between(r, -loose, loose) * end,
+      ];
+    })
+  );
+  /** One face, `tone` from 0 (darkest) to 5. */
+  const face = (pts, tone) =>
+    (lots[Math.max(0, Math.min(5, Math.round(tone)))] +=
+      `M${pts.map((p) => p.map(fx).join(' ')).join('L')}Z`);
+  for (let i = 0; i + 1 < grid.length; i++)
+    for (let k = 0; k < rows; k++) {
+      const [a, b, c, d] = [grid[i][k], grid[i + 1][k], grid[i + 1][k + 1], grid[i][k + 1]];
+      const tone = 3.9 - (k * 3.6) / rows;
+      const flip = r() < 0.5;
+      face(flip ? [a, b, c] : [a, b, d], tone + between(r, -0.8, 1.1));
+      face(flip ? [a, c, d] : [b, c, d], tone + between(r, -1.7, 0.2));
+    }
+  return lots
+    .map((d, i) =>
+      d
+        ? `<path d="${d}" style="fill:${ROCK[i]};stroke:${ROCK[i]};stroke-width:.8;stroke-linejoin:round"/>`
+        : ''
+    )
+    .join('');
+}
+
+/** Stone built up drop by drop: hanging from (x, y) `h` long, or standing there (h below 0), w to each side. Returns path data: [the whole of it, its lit side, rings round it]. */
+function dripstone(r, x, y, w, h) {
+  const tip = x + w * between(r, -0.12, 0.12);
+  const [a, b] = [between(r, 0.24, 0.36), between(r, 0.24, 0.36)];
+  const body = `M${fx(x - w)} ${fx(y)}C${fx(x - w * a)} ${fx(y + h * 0.16)} ${fx(tip - w * 0.2)} ${fx(y + h * 0.6)} ${fx(tip)} ${fx(y + h)}C${fx(tip + w * 0.2)} ${fx(y + h * 0.6)} ${fx(x + w * b)} ${fx(y + h * 0.16)} ${fx(x + w)} ${fx(y)}Z`;
+  const side = `M${fx(x + w * 0.3)} ${fx(y)}C${fx(x + w * 0.06)} ${fx(y + h * 0.2)} ${fx(tip)} ${fx(y + h * 0.6)} ${fx(tip)} ${fx(y + h)}C${fx(tip + w * 0.2)} ${fx(y + h * 0.6)} ${fx(x + w * b)} ${fx(y + h * 0.16)} ${fx(x + w)} ${fx(y)}Z`;
+  let bands = '';
+  // (how far down each is, and how wide the stone is there)
+  for (const [t, f] of [
+    [0.143, 0.58],
+    [0.257, 0.42],
+    [0.41, 0.28],
+    [0.58, 0.17],
+  ])
+    bands += `M${fx(x - w * f)} ${fx(y + h * t)}q${fx(w * f)} ${fx(w * 0.18 * Math.sign(h))} ${fx(w * f * 2)} 0`;
+  return [body, side, bands];
+}
+
+/** Several dripstones as an SVG, in three colours: the stone, its lit side, and the rings. */
+const dripstones = (list, [stone, side, rings]) => {
+  /** One of the three, from all of them. */
+  const all = (k) => list.map((d) => d[k]).join('');
+  return `<path d="${all(0)}" style="fill:${stone}"/><path d="${all(1)}" style="fill:${side}"/><path d="${all(2)}" style="fill:none;stroke:${rings};stroke-width:1"/>`;
+};
+
+/** A round stone cut open, crystals lining it, 100 x 84 about (0, 0). Needs cavePaint. */
+function geode(r, gem) {
+  const [dark, mid, light, tip] = GEMS[gem].tone;
+  let inside = '';
+  // rows of crystal points, from the edge in, all pointing at the middle
+  for (const [q, n, len, w] of [
+    [35, 22, 12, 5],
+    [27, 17, 11, 5],
+    [18, 11, 10, 5],
+  ])
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + between(r, -0.08, 0.08);
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      const [x, y] = [c * q, s * q * 0.8];
+      const [tx, ty] = [c * (q - len * between(r, 0.8, 1.2)), s * (q - len) * 0.8];
+      const [nx, ny] = [-s * w, c * w * 0.8];
+      const lit = s > 0.1 ? [mid, light] : [dark, mid];
+      inside += `<path d="M${fx(x - nx)} ${fx(y - ny)}L${fx(tx)} ${fx(ty)}L${fx(x)} ${fx(y)}Z" style="fill:${lit[0]}"/><path d="M${fx(x)} ${fx(y)}L${fx(tx)} ${fx(ty)}L${fx(x + nx)} ${fx(y + ny)}Z" style="fill:${lit[1]}"/>`;
+    }
+  return (
+    '<path d="M-50 2C-51-20-34-39-8-42C20-44 47-27 50-3C52 21 34 40 6 42C-24 44-48 27-50 2Z" style="fill:#2a315c"/><path d="M-50 2C-51-20-34-39-8-42C6-43 20-40 31-33C6-38-22-30-33-10C-42 7-39 24-28 36C-41 29-49 17-50 2Z" style="fill:#3b447a"/><path d="M50-3C52 21 34 40 6 42C-7 43-19 40-29 35C-4 40 24 34 37 15C45 3 45-10 39-24C46-18 49-11 50-3Z" style="fill:#171c3c"/>' +
+    '<path d="M-41 1C-42-17-27-32-6-34C17-36 39-22 41-2C42 18 27 33 5 34C-20 36-40 21-41 1Z" style="fill:#e9e4ff"/><path d="M-38 1C-39-15-25-30-5-31C15-33 36-20 38-2C39 16 25 30 5 31C-18 33-37 19-38 1Z" style="fill:' +
+    mix(light, '#ffffff', 0.35) +
+    '"/><ellipse rx="36" ry="29.500" style="fill:' +
+    mix(dark, '#100a2c', 0.35) +
+    '"/>' +
+    `${inside}<circle r="16" style="fill:url(#be-light-${gem})"/><path d="M-20-12L-17-7L-12-6L-17-4L-20 1L-22-4L-27-6L-22-7ZM17 8L19 12L23 13L19 14L17 18L15 14L11 13L15 12Z" style="fill:${tip}"/>`
+  );
+}
+
+/** An axolotl swimming left, 96 x 40. */
+const AXOLOTL =
+  // the fin along its back and tail, and its far legs
+  '<path d="M36 12C48 6 62 5 76 9C84 11 90 15 96 21C88 25 78 27 66 26C54 24 44 19 36 12Z" style="fill:#ffd9e6;fill-opacity:.6"/><path d="M38 25L32 34L36 35L43 27ZM56 25L53 33L57 34L61 26Z" style="fill:#d97a9f"/>' +
+  // its body, tapering off to its tail, and its near legs
+  '<path d="M14 17C22 9 38 9 52 12C66 15 80 18 93 21C80 23 68 26 56 27C40 29 24 30 14 26Z" style="fill:#ffb3cb"/><path d="M16 26C28 28 42 26 56 23C70 21 82 20 93 21C80 23 68 26 56 27C40 29 24 31 16 26Z" style="fill:#f28fb2"/><path d="M29 27L21 36L25 38L35 29ZM49 27L45 36L49 38L55 28Z" style="fill:#ffa6c2"/>' +
+  // its gills: three feathers on each side
+  '<path d="M22 12C24 5 29 1 35-1M25 14C31 8 37 6 43 6M25 21C32 20 38 21 43 24" style="fill:none;stroke:#ff6f9f;stroke-width:3;stroke-linecap:round"/><path d="M26 6L24 2M29 3L28-1M32 1L33 5M31 9L30 5M35 7L35 3M38 6L39 10M32 20L33 16M36 21L37 25M39 22L41 18" style="stroke:#ff9abb;stroke-width:1.300;stroke-linecap:round"/>' +
+  // its head: a wide smile
+  '<path d="M2 19C2 11 9 7 17 8C25 9 29 14 28 20C27 27 20 31 13 30C6 29 2 25 2 19Z" style="fill:#ffc4d7"/><circle cx="9" cy="15.500" r="1.800" style="fill:#3a1f33"/><circle cx="19" cy="14.500" r="1.800" style="fill:#3a1f33"/><circle cx="9.500" cy="15" r=".6" style="fill:#fff"/><circle cx="19.500" cy="14" r=".6" style="fill:#fff"/><path d="M5.500 21C9 25 18 25 22.500 20" style="fill:none;stroke:#c4577f;stroke-width:1.200;stroke-linecap:round"/><ellipse cx="6.500" cy="19.500" rx="1.800" ry="1.100" style="fill:#ff8fb0;fill-opacity:.7"/><ellipse cx="22" cy="18" rx="1.800" ry="1.100" style="fill:#ff8fb0;fill-opacity:.7"/>';
+
+/** A bat asleep, hanging from (0, 0), 26 x 49, wrapped in its wings. */
+const SLEEPING_BAT =
+  '<path d="M-3.500 0V5M3.500 0V5" style="stroke:#3a3468;stroke-width:2.200;stroke-linecap:round"/>' +
+  // its ears, its head, and its sleepy face
+  '<path d="M-6.500 39L-10.500 49L-1.500 44.500ZM6.500 39L10.500 49L1.500 44.500Z" style="fill:#4a4282"/><path d="M-6 41L-9 47L-3.500 44.500ZM6 41L9 47L3.500 44.500Z" style="fill:#a08fd6"/>' +
+  '<path d="M-7.500 32C-8.500 38-6.500 43-3.500 44.500C-1 45.700 1 45.700 3.500 44.500C6.500 43 8.500 38 7.500 32C4 29-4 29-7.500 32Z" style="fill:#6a5fae"/><path d="M-5 38.500q1.500-1.600 3 0M2 38.500q1.500-1.600 3 0" style="fill:none;stroke:#1a1638;stroke-width:1.100;stroke-linecap:round"/><ellipse cy="41.200" rx="1.300" ry="1" style="fill:#1a1638"/>' +
+  // its wings, folded round it like an umbrella
+  '<path d="M2 3C10 3 14 13 12.500 23C11.500 30 7 34 2 35.500H-2C-7 34-11.500 30-12.500 23C-14 13-10 3-2 3Z" style="fill:#352f62"/><path d="M-1 3C-10 3-14 13-12.500 23C-11.500 30-6 35.500 1 35.500C-3 26-3 12 2 3Z" style="fill:#4a4282"/><path d="M-2 4C-8 10-10.500 18-9.500 28M0 4C-5 12-6.500 23-4.500 33.500M4 4.500C8 11 10 19 9 29" style="fill:none;stroke:#7d72c0;stroke-width:.9;stroke-linecap:round"/>';
+
+/** The threads glow-worms hang from the roof to catch their dinner, across `w` px from x: [threads, lights] as path data. */
+function glowWorms(r, x, w, y, long, M) {
+  let threads = '';
+  let lights = '';
+  for (let i = Math.round((w / M) * 34); i > 0; i--) {
+    const [tx, ty] = [x + r() * w, y + M * between(r, -0.02, 0.05)];
+    const len = long * between(r, 0.25, 1);
+    threads += `M${fx(tx)} ${fx(ty)}v${fx(len)}`;
+    lights += oval(tx, ty, M * 0.0035, M * 0.0035);
+    for (let k = 1; k < 4; k++) if (r() < 0.6) threads += `M${fx(tx)} ${fx(ty + (len * k) / 4)}h.01`;
+  }
+  return [threads, lights];
+}
+
+/** Where each cluster of crystals grows in a cave W x H: { x, y, n: how many great ones, h: how long, gem, turn: which way up }, with `floor` where the floor begins and `roof` how far down the roof comes. */
+function gemPlaces(W, H, M, wide, floor, roof) {
+  return wide
     ? [
-        { x: W * 0.14, y: floor + M * 0.06, n: 7, h: M * 0.44, gem: 'amethyst', turn: 8 },
-        { x: W * 0.86, y: floor + M * 0.07, n: 7, h: M * 0.4, gem: 'aqua', turn: -8 },
-        { x: W * 0.32, y: roof - M * 0.02, n: 5, h: M * 0.24, gem: 'rose', turn: 180 },
-        { x: W * 0.72, y: roof - M * 0.02, n: 5, h: M * 0.26, gem: 'amethyst', turn: 176 },
-        { x: W * 0.6, y: floor + M * 0.02, n: 4, h: M * 0.16, gem: 'citrine', turn: 6 },
-        { x: W * 0.3, y: floor + M * 0.03, n: 4, h: M * 0.18, gem: 'rose', turn: -10 },
-        { x: W * 0.03, y: roof + M * 0.1, n: 4, h: M * 0.2, gem: 'aqua', turn: 120 },
+        { x: W * 0.15, y: floor + M * 0.07, n: 7, h: M * 0.46, gem: 'amethyst', turn: 7 },
+        { x: M * 0.03, y: H * 0.36, n: 4, h: M * 0.24, gem: 'aqua', turn: 104 },
+        { x: W * 0.31, y: roof + M * 0.02, n: 5, h: M * 0.27, gem: 'rose', turn: 182 },
+        { x: W * 0.74, y: roof + M * 0.015, n: 5, h: M * 0.27, gem: 'amethyst', turn: 176 },
+        { x: W - M * 0.02, y: H * 0.38, n: 4, h: M * 0.24, gem: 'citrine', turn: -100 },
+        { x: W * 0.85, y: floor + M * 0.08, n: 7, h: M * 0.43, gem: 'aqua', turn: -7 },
+        { x: W * 0.64, y: floor + M * 0.035, n: 4, h: M * 0.17, gem: 'citrine', turn: 6 },
+        { x: W * 0.31, y: floor + M * 0.04, n: 4, h: M * 0.19, gem: 'rose', turn: -8 },
       ]
     : [
-        { x: W * 0.14, y: floor + M * 0.06, n: 7, h: M * 0.46, gem: 'amethyst', turn: 10 },
-        { x: W * 0.88, y: floor + M * 0.07, n: 6, h: M * 0.4, gem: 'aqua', turn: -12 },
-        { x: W * 0.26, y: roof - M * 0.02, n: 5, h: M * 0.26, gem: 'rose', turn: 184 },
-        { x: W * 0.8, y: roof - M * 0.02, n: 5, h: M * 0.24, gem: 'amethyst', turn: 174 },
-        { x: W * 0.02, y: H * 0.45, n: 4, h: M * 0.22, gem: 'aqua', turn: 78 },
-        { x: W * 0.98, y: H * 0.36, n: 4, h: M * 0.2, gem: 'rose', turn: -80 },
-        { x: W * 0.56, y: floor + M * 0.01, n: 3, h: M * 0.13, gem: 'citrine', turn: 4 },
+        { x: W * 0.14, y: floor + M * 0.07, n: 7, h: M * 0.47, gem: 'amethyst', turn: 9 },
+        { x: M * 0.035, y: H * 0.45, n: 4, h: M * 0.25, gem: 'aqua', turn: 84 },
+        { x: W * 0.24, y: roof + M * 0.02, n: 5, h: M * 0.29, gem: 'rose', turn: 182 },
+        { x: W * 0.8, y: roof + M * 0.02, n: 5, h: M * 0.27, gem: 'amethyst', turn: 175 },
+        { x: W - M * 0.03, y: H * 0.355, n: 4, h: M * 0.23, gem: 'rose', turn: -84 },
+        { x: W * 0.88, y: floor + M * 0.08, n: 6, h: M * 0.42, gem: 'aqua', turn: -10 },
+        { x: W * 0.57, y: floor + M * 0.03, n: 3, h: M * 0.15, gem: 'citrine', turn: 4 },
       ];
+}
+
+/**
+ * Crystal Cave: a cavern where great crystals grow from the floor, the walls
+ * and the roof, light passing through them: daylight coming down a hole in
+ * the roof, glow-worms, bats asleep, a geode, and a still pool with an axolotl
+ * in it and water dripping into it.
+ */
+function crystalCave(r) {
+  const { W, H, M, wide } = view();
+  const floor = H - Math.max(M * 0.22, H * 0.17); // where the cave's floor begins
+  const roof = Math.max(M * 0.09, H * 0.065); // how far down the roof's rock comes
+  const hole = [W * (wide ? 0.52 : 0.52), M * 0.1]; // the hole in the roof: its middle, and how wide
+  const pool = {
+    x: W * (wide ? 0.5 : 0.52),
+    y: floor + (H - floor) * 0.56,
+    rx: Math.min(W * 0.36, M * 0.56),
+    ry: (H - floor) * 0.25,
+  };
+  const clusters = gemPlaces(W, H, M, wide, floor, roof);
+  layout.pool = pool;
   layout.gems = clusters.map((c) => {
     // (its middle, a little way out along the way it points)
     const a = ((c.turn - 90) * Math.PI) / 180;
-    return [c.x + Math.cos(a) * c.h * 0.45, c.y + Math.sin(a) * c.h * 0.45, c.h, GEMS[c.gem][4], c.turn];
+    return { x: c.x + Math.cos(a) * c.h * 0.5, y: c.y + Math.sin(a) * c.h * 0.5, h: c.h, gem: c.gem };
   });
+
+  // ---- the back of the cave: far walls, pillars and dripstone, paler with distance ----
+  let back = `<defs>${cavePaint()}</defs>`;
+  for (const [shade, side, ring, up, down, wide1] of [
+    ['#22306a', '#2b3b7c', '#1c2859', 0.3, 0.34, 0.03],
+    ['#182250', '#202c62', '#131b42', 0.2, 0.2, 0.042],
+  ]) {
+    const [top, base] = [[], []];
+    const n = Math.max(6, Math.round(W / (M * 0.17)));
+    const list = [];
+    for (let i = 0; i <= n; i++) {
+      const x = (W * i) / n + between(r, -0.03, 0.03) * W;
+      const out = Math.abs(i / n - 0.5) * 2; // (0 in the middle, 1 at the sides, where the walls come further in)
+      top.push([x, roof + M * (between(r, 0.02, 0.08) + up * 0.6 * out ** 2)]);
+      base.push([x, floor - M * (between(r, 0.02, 0.07) + down * 0.7 * out ** 2)]);
+      if (r() < 0.75)
+        list.push(
+          dripstone(r, x, top[i][1] - M * 0.02, M * wide1 * between(r, 0.7, 1.3), M * up * between(r, 0.4, 1))
+        );
+      if (r() < 0.6)
+        list.push(
+          dripstone(
+            r,
+            x + M * between(r, -0.05, 0.05),
+            base[i][1] + M * 0.02,
+            M * wide1 * between(r, 0.8, 1.4),
+            -M * down * between(r, 0.3, 0.7)
+          )
+        );
+    }
+    // (a pillar here and there, where one from above has met one from below)
+    for (const f of shade === '#22306a' ? [0.37, 0.7] : [0.18, 0.84]) {
+      const [x, q] = [W * f, M * wide1 * 1.5];
+      const waist = H * between(r, 0.42, 0.55);
+      list.push(
+        dripstone(r, x, roof, q, (waist - roof) * 1.25),
+        dripstone(r, x + q * 0.1, floor + M * 0.02, q * 1.15, (waist - floor) * 1.25)
+      );
+    }
+    back +=
+      `<path d="${lumps([[-M * 0.1, -4], ...top.map((p) => p), [W + M * 0.1, -4]])}Z${lumps([[-M * 0.1, H], ...base, [W + M * 0.1, H]])}Z" style="fill:${shade}"/>` +
+      dripstones(list, [shade, side, ring]);
+  }
+  // glow-worms, thickest away from the daylight
+  const worms = [
+    glowWorms(r, W * 0.04, W * 0.38, roof, M * 0.13, M),
+    glowWorms(r, W * 0.64, W * 0.32, roof, M * 0.13, M),
+  ];
+  back += `<path d="${worms.map((w) => w[0]).join('')}" style="stroke:#8fe3ff;stroke-opacity:.3;stroke-width:${fx(Math.max(0.6, M * 0.0018))};stroke-linecap:round"/>`;
+
+  // ---- the floor, and the pool lying in it ----
+  let ground = '';
+  const shore = [];
+  for (let i = 0; i < 15; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    const q = i % 14 ? between(r, 0.94, 1.05) : 1;
+    shore.push([pool.x + Math.cos(a) * pool.rx * q, pool.y + Math.sin(a) * pool.ry * q]);
+  }
+  const water = `${lumps([...shore.slice(-2, -1), ...shore, shore[1]])}Z`;
+  {
+    const pts = [];
+    const n = Math.max(7, Math.round(W / (M * 0.13)));
+    for (let i = 0; i <= n; i++)
+      pts.push([(W * 1.04 * i) / n - W * 0.02, floor + M * between(r, -0.015, 0.025)]);
+    ground += `<path d="M${pts.map((p) => p.map(fx).join(' ')).join('L')}V${fx(H + 4)}H${fx(-W * 0.02)}Z" style="fill:${ROCK[1]}"/>${rockEdge(r, pts, [0, H - floor + M * 0.05], 4)}`;
+    // the water, and the two great clusters upside down in it
+    const mirrored = clusters
+      .map((c, i) => [c, i])
+      .filter(([c]) => Math.abs(c.turn) < 20)
+      .map(
+        ([c, i]) =>
+          `<g transform="translate(${fx(c.x)} ${fx(pool.y - pool.ry * 0.92)}) scale(1 -.62) rotate(${c.turn})">${crystals(gemNumbers(i), c.n, c.h, c.gem)}</g>`
+      )
+      .join('');
+    let ripples = '';
+    for (let i = 0; i < 24; i++) {
+      const t = between(r, -0.86, 0.86);
+      const len = M * between(r, 0.03, 0.1);
+      const [x, y] = [
+        pool.x + t * pool.rx - len / 2,
+        pool.y + between(r, -0.8, 0.8) * pool.ry * Math.sqrt(1 - t * t),
+      ];
+      ripples += `M${fx(x)} ${fx(y)}q${fx(len / 2)} ${fx(-M * 0.0035)} ${fx(len)} 0q${fx(-len / 2)} ${fx(M * 0.0035)} ${fx(-len)} 0Z`;
+    }
+    ground +=
+      `<clipPath id="be-shore"><path d="${water}"/></clipPath><path d="${water}" style="fill:#050815;stroke:#050815;stroke-width:${fx(M * 0.03)};stroke-linejoin:round"/><path d="${water}" style="fill:url(#be-pool)"/>` +
+      `<g clip-path="url(#be-shore)"><g style="opacity:.42">${mirrored}</g><ellipse cx="${fx(pool.x)}" cy="${fx(pool.y)}" rx="${fx(pool.rx * 0.5)}" ry="${fx(pool.ry * 0.7)}" style="fill:#bfe6ff;fill-opacity:.13"/></g>` +
+      `<path d="${ripples}" style="fill:#c6ecff;fill-opacity:.4"/><path d="${water}" style="fill:none;stroke:#7fc4e8;stroke-opacity:.5;stroke-width:${fx(M * 0.003)}"/>`;
+  }
+  // the clusters themselves, plain (light passes through them in pictures of their own, below)
+  for (const [i, c] of clusters.entries())
+    ground += `<g transform="translate(${fx(c.x)} ${fx(c.y)}) rotate(${c.turn})">${crystals(gemNumbers(i), c.n, c.h, c.gem)}</g>`;
+
+  // ---- the near rock: roof, walls, what the clusters grow out of, and stones along the front ----
+  let front = '';
+  {
+    /** A line of points from [x, y] to [x, y], `n` steps of it, each up to `loose` px off to the side. */
+    const ragged = ([x0, y0], [x1, y1], n, loose) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const off = between(r, -loose, loose);
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        return [
+          x0 + ((x1 - x0) * i) / n - ((y1 - y0) / len) * off,
+          y0 + ((y1 - y0) * i) / n + ((x1 - x0) / len) * off,
+        ];
+      });
+    const step = M * 0.075;
+    const wall = M * 0.045; // how far in the walls come
+    const [hx, hw] = hole;
+    // (the roof in two parts, one either side of the hole)
+    front +=
+      rockEdge(
+        r,
+        ragged(
+          [-M * 0.02, roof * 1.25],
+          [hx - hw * 0.62, roof * 0.86],
+          Math.round((hx + M * 0.02) / step),
+          M * 0.022
+        ),
+        [0, -roof * 1.5],
+        3
+      ) +
+      rockEdge(
+        r,
+        ragged(
+          [hx + hw * 0.62, roof * 0.86],
+          [W + M * 0.02, roof * 1.25],
+          Math.round((W - hx) / step),
+          M * 0.022
+        ),
+        [0, -roof * 1.5],
+        3
+      ) +
+      rockEdge(
+        r,
+        ragged(
+          [wall, roof * 0.7],
+          [wall * 1.3, floor + M * 0.1],
+          Math.round((floor - roof) / step),
+          M * 0.022
+        ),
+        [-wall * 2, 0],
+        2
+      ) +
+      rockEdge(
+        r,
+        ragged(
+          [W - wall, roof * 0.7],
+          [W - wall * 1.3, floor + M * 0.1],
+          Math.round((floor - roof) / step),
+          M * 0.022
+        ),
+        [wall * 2, 0],
+        2
+      );
+    // dripstone hanging from the near roof
+    const hang = [];
+    for (let x = M * 0.08; x < W - M * 0.05; x += M * between(r, 0.06, 0.13)) {
+      if (
+        Math.abs(x - hx) < hw * 0.95 ||
+        clusters.some((c) => c.y < H * 0.2 && Math.abs(c.x - x) < c.h * 0.5)
+      )
+        continue;
+      hang.push(dripstone(r, x, roof * 0.9, M * between(r, 0.016, 0.034), M * between(r, 0.05, 0.17)));
+    }
+    front += dripstones(hang, [ROCK[2], ROCK[4], ROCK[1]]);
+    // what each cluster grows out of: boulders round its foot, in its light
+    for (const c of clusters) {
+      let stones = '';
+      for (const [f, q] of [
+        [-0.42, 0.13],
+        [0.44, 0.12],
+        [-0.2, 0.17],
+        [0.22, 0.16],
+        [0.01, 0.15],
+      ])
+        stones += boulder(
+          r,
+          c.h * (f + between(r, -0.03, 0.03)),
+          c.h * (0.1 + q * 0.35),
+          c.h * q * between(r, 0.95, 1.2),
+          c.h * q * 0.72,
+          c.gem
+        );
+      front += `<g transform="translate(${fx(c.x)} ${fx(c.y)}) rotate(${c.turn})">${stones}<ellipse cy="${fx(c.h * 0.08)}" rx="${fx(c.h * 0.62)}" ry="${fx(c.h * 0.2)}" style="fill:url(#be-light-${c.gem});fill-opacity:.5"/></g>`;
+    }
+    // stones round the near side of the pool, and along the bottom
+    for (let i = 0; i <= 8; i++) {
+      const a = Math.PI * (0.02 + 0.12 * i);
+      const s = M * between(r, 0.018, 0.034);
+      front += boulder(
+        r,
+        pool.x + Math.cos(a) * pool.rx * 1.05,
+        pool.y + Math.sin(a) * pool.ry * 1.12,
+        s,
+        s * 0.6
+      );
+    }
+    const stand = [];
+    for (let x = M * 0.02; x < W; x += M * between(r, 0.05, 0.11))
+      stand.push(
+        dripstone(
+          r,
+          x,
+          H + M * 0.01,
+          M * between(r, 0.02, 0.036),
+          -M * (Math.abs(x - pool.x) < pool.rx * 0.8 ? between(r, 0.03, 0.05) : between(r, 0.05, 0.13))
+        )
+      );
+    front += dripstones(stand, [ROCK[0], ROCK[2], ROCK[1]]);
+    // a geode lying open by the pool
+    const g = M * 0.0014;
+    front += `<g transform="translate(${fx(W * (wide ? 0.415 : 0.37))} ${fx(floor + M * 0.045)}) scale(${fx(g)}) rotate(-8)"><ellipse cy="40" rx="50" ry="8" style="fill:#050815;fill-opacity:.7"/>${geode(r, 'amethyst')}</g>`;
+    // bats asleep under the roof
+    for (const [x, k] of wide
+      ? [
+          [0.42, 1],
+          [0.446, 0.8],
+          [0.61, 0.9],
+        ]
+      : [
+          [0.4, 0.9],
+          [0.63, 1],
+        ])
+      front += put(SLEEPING_BAT, W * x, roof * 0.98, M * 0.0014 * k);
+  }
 
   // ---- now the layers, back to front ----
   let h = el('bg-glow', {
-    background: `radial-gradient(ellipse 70% 55% at 50% 46%, #223062, #151d42 55%, #0b1024)`,
+    background: `radial-gradient(ellipse 70% 55% at 50% 48%, #35479a, #1f2b66 45%, #0f1632 85%)`,
   });
   h += screen(back);
-  // light coming down a crack in the roof
+  // the glow-worms' lights, coming and going
+  h += el('be-worms', {}, screen(`<path d="${worms.map((w) => w[1]).join('')}" style="fill:#c9f6ff"/>`));
+  // daylight coming down the hole in the roof
   {
-    const sw = M * 0.3;
+    const [x, w] = hole;
+    /** One of the sheets of light the shaft is made of, `f` times as wide as the hole. */
+    const sheet = (f, o) =>
+      `<path d="M${fx(x - w * 0.42 * f)} 0H${fx(x + w * 0.42 * f)}L${fx(x + w * (0.7 + 1.2 * f))} ${fx(H * 0.86)}H${fx(x - w * (1.5 * f - 0.5))}Z" style="fill:url(#be-shaft);fill-opacity:${o}"/>`;
     h += el(
-      'bw-shaft',
-      {
-        left: `${fx(W * (wide ? 0.56 : 0.5) - sw / 2)}px`,
-        width: `${fx(sw)}px`,
-        height: `${fx(H * 0.8)}px`,
-        '--a': '-10deg',
-        '--o': 0.9,
-        '--d': '11s',
-        '--delay': '-3s',
-      },
-      '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M40 0H60L100 100H0Z" style="fill:url(#be-shaft)"/></svg>'
+      'be-day',
+      {},
+      screen(
+        `<defs>${lin('be-shaft', [
+          [0, '#dff1ff', 0.6],
+          [0.35, '#b9dcff', 0.26],
+          [1, '#a9d0ff', 0],
+        ])}</defs><path d="M${fx(x - w * 0.4)} 0H${fx(x + w * 0.4)}L${fx(x + w * 0.72)} ${fx(roof * 1.5)}H${fx(x - w * 0.72)}Z" style="fill:url(#be-daylight)"/>${sheet(1.15, 0.3)}${sheet(0.85, 0.35)}${sheet(0.5, 0.4)}`
+      )
     );
   }
   // each cluster's glow on the rock behind it, breathing
-  clusters.forEach((c, i) => {
-    const [gx, gy] = layout.gems[i];
-    const s = c.h * 1.5;
+  for (const g of layout.gems) {
+    const s = g.h * 1.7;
+    const { rgb } = GEMS[g.gem];
     h += el('be-aura', {
-      left: `${fx(gx - s / 2)}px`,
-      top: `${fx(gy - s / 2)}px`,
+      left: `${fx(g.x - s / 2)}px`,
+      top: `${fx(g.y - s / 2)}px`,
       width: `${fx(s)}px`,
       height: `${fx(s)}px`,
-      background: `radial-gradient(closest-side, rgba(${GEMS[c.gem][4]}, .42), rgba(${GEMS[c.gem][4]}, .1) 60%, transparent)`,
+      background: `radial-gradient(closest-side, rgba(${rgb}, .5), rgba(${rgb}, .14) 55%, transparent)`,
       '--d': `${fx(between(r, 4, 7))}s`,
       '--delay': `${fx(-r() * 7)}s`,
     });
-  });
+  }
   h += screen(ground);
-  // The clusters. Each is drawn twice from the same numbers, once plain and
-  // once brighter: the bright one comes and goes over the plain one, which is
-  // light passing through the crystal.
+  // the same clusters with light in them, coming and going over the plain ones
   clusters.forEach((c, i) => {
-    const box = c.h * 1.2;
-    // the cluster's markup, plain (0) or lightened by `bright`
-    const draw = (bright) => {
-      // (the same seed for both, so the two pictures line up)
-      let a = 1000 + i * 77;
-      // a small random generator of its own, started from the cluster's
-      // number: the same numbers come out for both pictures
-      const rr = () => {
-        a = (a * 16807) % 2147483647;
-        return (a - 1) / 2147483646;
-      };
-      return `<g transform="rotate(${c.turn})">${crystals(rr, c.n, c.h, GEMS[c.gem], bright)}</g>`;
-    };
-    const place = [
-      c.x - box,
-      c.y - box,
-      box * 2,
-      box * 2,
-      `${fx(-box)} ${fx(-box)} ${fx(box * 2)} ${fx(box * 2)}`,
-    ];
-    h += sprite('be-still', ...place, draw(0));
-    h += sprite('be-shine', ...place, draw(0.38), {
-      '--d': `${fx(between(r, 3.5, 6))}s`,
-      '--delay': `${fx(-r() * 6)}s`,
-    });
+    const q = c.h * 1.12;
+    h += sprite(
+      'be-shine',
+      c.x - q,
+      c.y - q,
+      q * 2,
+      q * 2,
+      `${fx(-q)} ${fx(-q)} ${fx(q * 2)} ${fx(q * 2)}`,
+      `<g transform="rotate(${c.turn})">${crystals(gemNumbers(i), c.n, c.h, c.gem, true)}</g>`,
+      { '--d': `${fx(between(r, 3.5, 6))}s`, '--delay': `${fx(-r() * 6)}s` }
+    );
   });
-  // glints at their points
-  layout.gems.forEach(([gx, gy, gh], i) => {
-    for (let k = 0; k < (i < 2 ? 3 : 1); k++) {
+  // the axolotl, going up and down its pool
+  {
+    const w = M * 0.12;
+    const far = Math.min(pool.rx * 1.1, M * 0.6);
+    h += el(
+      'be-paddle',
+      {
+        left: `${fx(pool.x + far / 2 - w / 2)}px`,
+        top: `${fx(pool.y - w * 0.16)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx((w * 40) / 96)}px`,
+        '--far': `${fx(-far)}px`,
+        '--d': '46s',
+        '--delay': '-9s',
+      },
+      `<svg viewBox="0 0 96 40">${AXOLOTL}</svg>`
+    );
+  }
+  h += screen(front);
+  // glints at the crystals' points
+  layout.gems.forEach((g, i) => {
+    for (let k = 0; k < (i === 0 || i === 5 ? 2 : 1); k++) {
       const s = M * between(r, 0.035, 0.06);
       h += sprite(
         'be-glint',
-        gx + between(r, -0.4, 0.4) * gh - s / 2,
-        gy + between(r, -0.4, 0.4) * gh - s / 2,
+        g.x + between(r, -0.4, 0.4) * g.h - s / 2,
+        g.y + between(r, -0.4, 0.4) * g.h - s / 2,
         s,
         s,
         '-10 -10 20 20',
         GLINT,
-        {
-          '--d': `${fx(between(r, 2.6, 5))}s`,
-          '--delay': `${fx(-r() * 5)}s`,
-        }
+        timing(r, 2.6, 5)
       );
     }
   });
   // water dripping from the roof into the pool, and the ring each drop leaves
-  drips.slice(0, 3).forEach(([x, y], i) => {
-    const px = Math.max(pool.x - pool.rx * 0.7, Math.min(pool.x + pool.rx * 0.7, x));
-    const d = between(r, 3.4, 5.2);
-    const delay = -r() * 5;
-    h += el('be-drop', {
-      left: `${fx(px)}px`,
-      top: `${fx(y)}px`,
-      '--fall': `${fx(pool.y - y)}px`,
-      '--d': `${fx(d)}s`,
-      '--delay': `${fx(delay)}s`,
-    });
+  for (const f of [-0.34, 0.3]) {
+    const x = pool.x + pool.rx * f;
+    const [d, delay] = [between(r, 3.4, 5.2), -r() * 5];
     const rw = pool.rx * 0.5;
-    h += el('be-ripple', {
-      left: `${fx(px - rw / 2)}px`,
-      top: `${fx(pool.y - rw * 0.16)}px`,
-      width: `${fx(rw)}px`,
-      height: `${fx(rw * 0.32)}px`,
-      '--d': `${fx(d)}s`,
-      '--delay': `${fx(delay)}s`,
-    });
-    if (i === 0) layout.drip = [px, pool.y];
-  });
-  // dust in the shaft of light
-  for (let i = 0; i < 8; i++) {
-    const s = between(r, 0.35, 0.7);
-    h += el('bg-shape bg-twinkle', {
-      left: `${fx(between(r, 30, 72))}%`,
-      top: `${fx(between(r, 14, 70))}%`,
-      width: `${fx(s)}vmin`,
-      height: `${fx(s)}vmin`,
+    h +=
+      el('be-drop', {
+        left: `${fx(x)}px`,
+        top: `${fx(roof)}px`,
+        '--fall': `${fx(pool.y - roof)}px`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(delay)}s`,
+      }) +
+      el('be-ripple', {
+        left: `${fx(x - rw / 2)}px`,
+        top: `${fx(pool.y - rw * 0.13)}px`,
+        width: `${fx(rw)}px`,
+        height: `${fx(rw * 0.26)}px`,
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(delay)}s`,
+      });
+  }
+  // dust in the daylight
+  for (let i = 0; i < 6; i++) {
+    const s = M * between(r, 0.0045, 0.008);
+    const y = between(r, 0.14, 0.7);
+    h += el('bg-twinkle', {
+      left: `${fx(hole[0] + hole[1] * between(r, -0.6, 0.9) * (0.5 + y))}px`,
+      top: `${fx(H * y)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
       'border-radius': '50%',
       background: '#e6f2ff',
-      '--d': `${fx(between(r, 3, 6))}s`,
-      '--delay': `${fx(-r() * 6)}s`,
+      ...timing(r, 3, 6),
     });
   }
   return h;
 }
 
-/** Win: the crystals blaze: each cluster flashes and throws beams of its own colour across the cave, and sparks shower from them. */
+/** Random numbers of its own for cluster `i`, always the same ones: it is drawn three times (plain, lit, and in the water), and they have to match. */
+const gemNumbers = (i) => seeded(1000 + i * 77);
+
+/**
+ * Win: light leaps from crystal to crystal, all the way round the cave, each
+ * cluster flashing as it's reached; then they all blaze together, throwing off
+ * sparks, and the pool rings with it.
+ */
 function crystalCaveWin(r, W, H) {
   const M = Math.min(W, H);
-  const gems = layout.gems || [[W / 2, H / 2, M * 0.3, '160, 120, 255', 0]];
+  const gems = layout.gems || [];
+  // (round the cave from where the first one grows)
+  const round = gems
+    .map((g) => ({ ...g, a: Math.atan2(g.y - H * 0.5, g.x - W * 0.5) }))
+    .sort((p, q) => p.a - q.a);
+  const HOP = 0.23; // (seconds from one to the next)
   let h = '';
-  gems.forEach(([x, y, gh, rgb, turn], i) => {
-    const t0 = 0.12 + i * 0.22;
-    const s = gh * 1.8;
+  round.forEach(({ x, y, h: gh, gem }, i) => {
+    const { rgb } = GEMS[gem];
+    const t = 0.1 + i * HOP;
+    // (the big ones' light is held in: large see-through pieces cost a phone the most)
+    const s = Math.min(gh * 1.9, M * 0.72);
     h += el('be-flare', {
       left: `${fx(x - s / 2)}px`,
       top: `${fx(y - s / 2)}px`,
       width: `${fx(s)}px`,
       height: `${fx(s)}px`,
-      background: `radial-gradient(closest-side, rgba(255, 255, 255, .6), rgba(${rgb}, .5) 30%, rgba(${rgb}, .12) 62%, transparent)`,
-      '--t': `${fx(t0)}s`,
+      background: `radial-gradient(closest-side, rgba(255, 255, 255, .75), rgba(${rgb}, .55) 26%, rgba(${rgb}, .14) 60%, transparent)`,
+      '--t': `${fx(t)}s`,
     });
-    // two beams from the big clusters, one from the small: along the way the cluster points, a little either side
-    const n = i < 4 ? 2 : 1;
-    for (let k = 0; k < n; k++) {
-      const len = Math.max(W, H) * between(r, 0.5, 0.8);
-      h += el('be-beam', {
-        left: `${fx(x)}px`,
-        top: `${fx(y - M * 0.012)}px`,
-        width: `${fx(len)}px`,
-        height: `${fx(M * 0.024)}px`,
-        background: `linear-gradient(90deg, rgba(${rgb}, .7), rgba(${rgb}, 0))`,
-        '--a': deg(turn - 90 + (n === 1 ? between(r, -14, 14) : (k ? 1 : -1) * between(r, 10, 30))),
-        '--t': `${fx(t0 + 0.1 + k * 0.25)}s`,
-      });
+    // the ray to the next one (and from the last back to the first)
+    const next = round[(i + 1) % round.length];
+    const thick = M * 0.045;
+    h += el('be-ray', {
+      left: `${fx(x)}px`,
+      top: `${fx(y - thick / 2)}px`,
+      width: `${fx(Math.hypot(next.x - x, next.y - y))}px`,
+      height: `${fx(thick)}px`,
+      background: `linear-gradient(transparent, rgba(${rgb}, .4) 32%, #fff 47%, #fff 53%, rgba(${rgb}, .4) 68%, transparent)`,
+      '--a': deg((Math.atan2(next.y - y, next.x - x) * 180) / Math.PI),
+      '--t': `${fx(t + 0.06)}s`,
+    });
+    // and at the end they all blaze at once, and throw off sparks
+    const last = 0.1 + round.length * HOP;
+    const blaze = Math.min(gh * 2.1, M * 0.6);
+    h += el('be-flare', {
+      left: `${fx(x - blaze / 2)}px`,
+      top: `${fx(y - blaze / 2)}px`,
+      width: `${fx(blaze)}px`,
+      height: `${fx(blaze)}px`,
+      background: `radial-gradient(closest-side, rgba(255, 255, 255, .5), rgba(${rgb}, .5) 24%, rgba(${rgb}, .15) 60%, transparent)`,
+      '--t': `${fx(last)}s`,
+    });
+    const bits = [];
+    for (let k = 0; k < 9; k++) {
+      const a = r() * Math.PI * 2;
+      const d = gh * between(r, 0.4, 1.25);
+      bits.push([Math.cos(a) * d, Math.sin(a) * d, M * between(r, 0.012, 0.026), dot('#fff', rgb)]);
     }
-    if (i < 5) {
-      const bits = [];
-      for (let k = 0; k < 10; k++) {
-        const a = r() * Math.PI * 2;
-        const d = gh * between(r, 0.3, 1.1);
-        bits.push([Math.cos(a) * d, Math.sin(a) * d, M * between(r, 0.01, 0.024), dot('#fff', rgb)]);
-      }
-      h += cluster('be-shower', x, y, bits, {
-        '--turn': deg(between(r, -40, 40)),
-        '--d': `${fx(between(r, 1.8, 2.5))}s`,
-        '--t': `${fx(t0 + 0.15)}s`,
-      });
-    }
+    h += cluster('be-shower', x, y, bits, {
+      '--turn': deg(between(r, -40, 40)),
+      '--d': `${fx(between(r, 1.5, 1.9))}s`,
+      '--t': `${fx(last + 0.05 + r() * 0.12)}s`,
+    });
   });
-  // and the pool rings with it
   const p = layout.pool;
-  if (p) {
-    for (let k = 0; k < 3; k++) {
+  if (p)
+    for (let k = 0; k < 3; k++)
       h += el('be-ripple be-once', {
         left: `${fx(p.x - p.rx * 0.8)}px`,
         top: `${fx(p.y - p.ry * 0.8)}px`,
         width: `${fx(p.rx * 1.6)}px`,
         height: `${fx(p.ry * 1.6)}px`,
-        '--t': `${fx(0.4 + k * 0.6)}s`,
+        '--t': `${fx(0.6 + k * 0.7)}s`,
       });
-    }
-  }
   return h;
 }
 

@@ -79,6 +79,7 @@ const READY = [
   'constellations',
   'campfire',
   'fireworks',
+  'crystal-cave',
 ];
 
 const main = document.getElementById('gallery');
