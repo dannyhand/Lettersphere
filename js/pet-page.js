@@ -8,8 +8,8 @@
 //
 // A pet's page has the pet itself (it stays in sight while the page is scrolled,
 // so the player sees each thing on it), its hearts and what they earn, everything
-// there is to wear and ride (shadows for what no pet has earned yet), and its
-// tricks, to be seen again with a tap.
+// there is to wear and ride (shadows for what no pet has earned yet), its tricks,
+// to be seen again with a tap, and the themes it lives in.
 import { CONFIG } from './config.js';
 import { Pets, PETS, KINDS } from './pets.js';
 import { PetPlaces, petKit, petLook } from './pet-places.js';
@@ -77,7 +77,8 @@ export async function renderPets(page, open) {
   intro.append(
     make('b', '', tr('pets.count', { n: num(found.length), of: num(all.length) })),
     make('p', '', tr('pets.intro')),
-    make('p', '', slots < 3 ? tr('pets.room', { n: slots }) : tr('pets.roomAll', { n: slots }))
+    make('p', '', slots < 3 ? tr('pets.room', { n: slots }) : tr('pets.roomAll', { n: slots })),
+    make('p', '', tr('pets.tap'))
   );
 
   const grid = make('div', 'pets-grid');
@@ -221,7 +222,8 @@ export async function renderPet(page, title) {
     hero,
     progress,
     closet(id, pet, itemSvg, fresh),
-    trickCard(id, pet, tricksOf(id), fresh)
+    trickCard(id, pet, tricksOf(id), fresh),
+    homeCard(id)
   );
   page.scrollTop = 0;
   pet.start();
@@ -337,6 +339,16 @@ function trickCard(id, pet, names, fresh) {
   });
   card.append(make('h3', '', tr('pets.tricks')), row);
   if (Motion.reduced) card.append(make('p', 'pet-line muted', tr('pets.still')));
+  return card;
+}
+
+/** Its home, and the themes it lives in. */
+function homeCard(id) {
+  const card = make('section', 'card pet-homes');
+  card.append(
+    make('h3', '', tr('pets.home', { home: Pets.home(id) })),
+    make('p', 'pet-line', tr('pets.livesIn', { themes: themeNames(id) }))
+  );
   return card;
 }
 
