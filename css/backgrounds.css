@@ -579,7 +579,7 @@
 }
 :root[data-theme='blossom'],
 :root[data-theme='dunes'] {
-  --veil: 60%; /* pink trees behind pink squares */
+  --veil: 60%; /* the scene is much the colour of the empty squares */
 }
 :root[data-theme='fairground'] {
   --veil: 85%; /* pale squares over a pale, busy picture: quieten it well (the squares get an edge too, below) */
