@@ -57,10 +57,6 @@
   }
 }
 
-.rainy-window svg.rainy-window-clip {
-  overflow: hidden;
-}
-
 /* a traffic light: red for a while, then green */
 .rainy-window-signal > i {
   position: absolute;

@@ -87,7 +87,7 @@ export const THEMES = [
     accent: '#10a37f',
     accentText: '#ffffff',
     accent2: '#ffc94d',
-    cellEmpty: '#d3e9df',
+    cellEmpty: '#bfe0d1',
     shadow: '21, 48, 42',
   }),
   theme('coral', 'Coral', 'light', {

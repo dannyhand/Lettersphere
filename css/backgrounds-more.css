@@ -596,9 +596,6 @@
 }
 
 /* ---------- Rainy Window ---------- */
-#bg svg.bm-clip {
-  overflow: hidden;
-}
 /* a traffic light: red for a while, then green */
 .bm-signal > i {
   position: absolute;

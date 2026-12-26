@@ -27,6 +27,7 @@ import {
   lin,
   rad,
   outOfFocus,
+  defs,
   mix,
   put,
   sprite,
@@ -2390,7 +2391,7 @@ function rainyStreet(r, W, H, M, [vx, vy]) {
       [1, c, 0],
     ]);
   const blurred =
-    `<defs>${beamPaint()}${rad('bm-cityglow', glow)}${lin('bm-road', tar)}${[...shades].map(shade).join('')}</defs>` +
+    `<defs>${rad('bm-cityglow', glow)}${lin('bm-road', tar)}${[...shades].map(shade).join('')}</defs>` +
     `<ellipse cx="${fx(vx)}" cy="${fx(vy)}" rx="${fx(M * 0.8)}" ry="${fx(H * 0.3)}" style="fill:url(#bm-cityglow)"/>${far}` +
     `<ellipse cx="${fx(vx)}" cy="${fx(vy)}" rx="${fx(M * 0.5)}" ry="${fx(H * 0.13)}" style="fill:url(#bm-cityglow)"/>` +
     `<rect y="${fx(vy)}" width="${fx(W)}" height="${fx(H - vy)}" style="fill:url(#bm-road)"/>` +
@@ -2659,12 +2660,9 @@ function rainyWindow(r) {
   const [blurred, lights] = rainyStreet(r, W, H, M, [vx, vy]);
   layout.rain = { side, sill };
   let h =
+    defs(beamPaint()) +
     el('bg-glow', { background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)' }) +
-    // (clipped to the screen: what's blurred near its edges made this layer much bigger)
-    screen(
-      outOfFocus('bm-far', M * 0.0085, blurred) + outOfFocus('bm-lamps', M * 0.0022, lights),
-      'bg-full bm-clip'
-    );
+    screen(outOfFocus(W, H, M * 0.0085, blurred) + outOfFocus(W, H, M * 0.0022, lights));
   // a traffic light changing, and cars: some coming, some going
   const [tx, ty, tq] = [vx + (W - vx) * 0.36, vy - vy * 0.1, M * 0.026];
   h += el(

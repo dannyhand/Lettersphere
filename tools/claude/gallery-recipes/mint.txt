@@ -1,0 +1,151 @@
+@@about
+Sprigs of mint growing in from the corners, one in flower, with dew on their leaves and a ladybird, others behind them out of focus in the morning light, a butterfly, and a few leaves drifting down. It's all SVG, moved by CSS.
+@@one sprig
+@@call sprig(300)
+@@win A gust lifts sprigs out of the corners and lays them in a wreath round the middle. It comes into flower, its dew flashes, butterflies go by, and the wind takes it away again.
+@@rename
+butterfly butterflyWings
+@@things
+/** A sprig of mint, `size` px tall (and as wide), rocking about its foot. drops: how many dewdrops lie on it; bloom: it's in flower; ladybird: there's one on a leaf; lean: which way it leans (degrees). Another `seed` grows another sprig. */
+export function sprig(size, { drops = 5, bloom = false, ladybird = false, lean = 0, seed = 3 } = {}) {
+  const S = size * (bloom ? 0.82 : 0.87);
+  return box(
+    size,
+    size,
+    rocker(
+      size * 0.47,
+      size * 0.97,
+      [S * 0.55, S * 1.15, S * 0.6, S * 0.05],
+      `<g transform="rotate(${lean})">${mintSprig(seeded(seed), S, MINT_NEAR, { drops, bloom, ladybird })}</g>`,
+      { turn: 1.4, secs: 7 }
+    )
+  );
+}
+
+/** One leaf, `size` px tall, swaying as it does on its way down. colours: 0, 1 or 2. */
+export function leaf(size, colours = 0) {
+  const L = size * 0.8;
+  return box(size, size, sprite('mint-swaying', 0, 0, size, size, `0 0 ${fx(size)} ${fx(size)}`, `<g transform="translate(${fx(size / 2)} ${fx(size / 2 + L / 2)})">${mintLeaf(L, MINT_NEAR[colours % 3])}</g>`));
+}
+
+/** Mint's flowers, `size` px tall. */
+export const flowers = (size, seed = 4) =>
+  box(size, size, screen(`<g transform="translate(${fx(size / 2)} ${fx(size * 0.97)})">${mintFlowers(seeded(seed), size * 0.94)}</g>`));
+
+/** A ladybird, `size` px tall, walking on the spot. */
+export const ladybird = (size) => box(size, size, sprite('mint-walking', 0, 0, size, size, '-14 -14.500 28 28', LADYBIRD));
+
+/** A butterfly, `size` px across, flapping. colours: its wings, and their edges. */
+export const butterfly = (size, colours = LEMON) =>
+  box(size, size, `<div class="mint-tilt" style="padding:${fx(size * 0.06)}px;box-sizing:border-box">${el('bx-flap', { '--sd': '.5s' }, butterflyWings(...colours))}</div>`);
+
+/** A wreath of mint in flower, `size` px across, turning slowly. */
+export function wreath(size) {
+  const R = size * 0.34;
+  let out = '';
+  for (let i = 0; i < 13; i++) {
+    const a = (i * 360) / 13;
+    out += `<g transform="translate(${go(0, 0, a, R).map(fx).join(' ')}) rotate(${fx(a + 90)}) scale(${fx(R / 44.4)}) translate(0 8)">${wreathLeaves(i)}</g>`;
+  }
+  for (let i = 0; i < 9; i++) out += `<g transform="translate(${go(0, 0, i * 40 + 12, R * (i % 2 ? 1.04 : 0.95)).map(fx).join(' ')}) rotate(${i * 37}) scale(${fx(size / 260)})">${MINT_BLOOM}</g>`;
+  const h = fx(size / 2);
+  return box(size, size, sprite('mint-turning', 0, 0, size, size, `${-h} ${-h} ${fx(size)} ${fx(size)}`, out));
+}
+
+/** Part of a leaf from close by, with dew on it, filling a box of `w` x `h` px. */
+export function dewyLeaf(w, h) {
+  // it lies from one corner to the other
+  const [x, y] = [w * 0.07, h * 1.04]; // where it grows from
+  const L = Math.hypot(w * 0.9, h);
+  const a = (Math.atan2(w * 0.9, h) * 180) / Math.PI;
+  const drops = [
+    [0.3, 0.075, 0.085],
+    [0.5, 0.09, 0.11],
+    [0.42, -0.08, 0.075],
+    [0.66, -0.07, 0.06],
+    [0.36, -0.03, 0.03],
+    [0.64, 0.1, 0.04],
+    [0.77, 0.035, 0.045],
+  ]
+    .map(([up, side, s]) => dew(...go(...go(x, y, a, L * up), a + 90, L * side), L * s))
+    .join('');
+  return box(w, h, screen(`<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)})">${mintLeaf(L, MINT_NEAR[0])}</g>${drops}`), 'mint-cut');
+}
+
+/** Leaves drifting down through a box of `w` x `h` px. */
+export function fallingLeaves(w, h, seed = 5) {
+  const r = seeded(seed);
+  const n = Math.round(4 + (2.5 * Math.max(w, h)) / Math.min(w, h));
+  let out = '';
+  for (let i = 0; i < n; i++)
+    out += drifter(
+      r,
+      {
+        x: 4 + ((i * 0.618) % 1) * 84, // (spread about)
+        size: between(r, 16, 26),
+        y0: '-30cqmin',
+        y1: 'calc(100cqh + 4cqmin)',
+        fall: [11, 17],
+        sway: [3, 5],
+        swayX: between(r, 5, 11),
+        turn: [between(r, -70, -20), between(r, 20, 70)],
+        inner: i % 2 ? 'bx-tumble' : 'bx-sway',
+      },
+      `<svg viewBox="-10 -21 20 22">${mintLeaf(20, pick(r, MINT_NEAR))}</svg>`
+    );
+  return box(w, h, out, 'mint-cut');
+}
+@@css
+/* one leaf by itself, swaying where it is */
+.mint-swaying {
+  will-change: transform;
+  animation: mint-swaying 4.5s ease-in-out infinite alternate;
+}
+@keyframes mint-swaying {
+  from {
+    transform: translateX(-5%) rotate(-16deg);
+  }
+  to {
+    transform: translateX(5%) rotate(16deg);
+  }
+}
+/* the ladybird: a few steps this way, a few that way */
+.mint-walking {
+  will-change: transform;
+  animation: mint-walking 6s ease-in-out infinite;
+}
+@keyframes mint-walking {
+  0%,
+  100% {
+    transform: rotate(16deg);
+  }
+  20%,
+  45% {
+    transform: translate(3%, -4%) rotate(-10deg);
+  }
+  65%,
+  85% {
+    transform: translate(-4%, 2%) rotate(26deg);
+  }
+}
+.mint-turning {
+  will-change: transform;
+  animation: mint-turning 60s linear infinite;
+}
+@keyframes mint-turning {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@@paper linear-gradient(#fdfaf0, #eaf7f1 55%, #d9efe5)
+@@items
+{ id: 'sprig', name: { en: 'Mint sprig', es: 'Rama de menta' }, draw: (s) => sprig(s) },
+{ id: 'in-flower', name: { en: 'Mint in flower', es: 'Menta en flor' }, draw: (s) => sprig(s, { bloom: true, seed: 8, drops: 3 }) },
+{ id: 'dew', name: { en: 'Dewdrops', es: 'Gotas de rocío' }, fills: true, wide: true, draw: (w, h) => dewyLeaf(w, h) },
+{ id: 'wreath', name: { en: 'Mint wreath', es: 'Corona de menta' }, draw: (s) => wreath(s) },
+{ id: 'ladybird', name: { en: 'Ladybug', es: 'Mariquita' }, draw: (s) => ladybird(s) },
+{ id: 'falling-leaves', name: { en: 'Falling leaves', es: 'Hojas que caen' }, fills: true, wide: true, draw: (w, h) => fallingLeaves(w, h) },
+{ id: 'leaf', name: { en: 'Mint leaf', es: 'Hoja de menta' }, draw: (s) => leaf(s) },
+{ id: 'butterfly', name: { en: 'Butterfly', es: 'Mariposa' }, draw: (s) => butterfly(s) },
+{ id: 'flowers', name: { en: 'Mint flowers', es: 'Flores de menta' }, draw: (s) => flowers(s) },
+{ id: 'leaning-sprig', name: { en: 'Sprig with a ladybug', es: 'Rama con mariquita' }, draw: (s) => sprig(s, { lean: 14, seed: 12, drops: 3, ladybird: true }) },

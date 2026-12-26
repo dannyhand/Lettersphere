@@ -50,15 +50,11 @@ function drawScene(r, W, H) {
   const [blurred, lights] = rainyStreet(r, W, H, M, [vx, vy]);
   layout.rain = { side, sill };
   let h =
+    defs(beamPaint()) +
     el('rainy-window-glow', {
       background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)',
     }) +
-    // (clipped to the screen: what's blurred near its edges made this layer much bigger)
-    screen(
-      outOfFocus('rainy-window-far', M * 0.0085, blurred) +
-        outOfFocus('rainy-window-lamps', M * 0.0022, lights),
-      'rainy-window-full rainy-window-clip'
-    );
+    screen(outOfFocus(W, H, M * 0.0085, blurred) + outOfFocus(W, H, M * 0.0022, lights));
   // a traffic light changing, and cars: some coming, some going
   const [tx, ty, tq] = [vx + (W - vx) * 0.36, vy - vy * 0.1, M * 0.026];
   h += el(
@@ -412,13 +408,11 @@ export function street(w, h, seed = 11) {
   return box(
     w,
     h,
-    el('rainy-window-full', {
-      background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)',
-    }) +
-      screen(
-        outOfFocus('rainy-window-far', m * 0.0085, blurred) +
-          outOfFocus('rainy-window-lamps', m * 0.0022, lights)
-      ) +
+    defs(beamPaint()) +
+      el('rainy-window-full', {
+        background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)',
+      }) +
+      screen(outOfFocus(w, h, m * 0.0085, blurred) + outOfFocus(w, h, m * 0.0022, lights)) +
       cars,
     'rainy-window-cut'
   );
@@ -438,7 +432,7 @@ export function rainOnGlass(w, h, seed = 5) {
       between(r, 0.14, 0.3)
     );
   let out = screen(
-    `<defs>${dropPaint()}</defs>${outOfFocus('rainy-window-far', m * 0.01, lights)}${wetGlass(r, w, h, m * 1.9)}`
+    `<defs>${dropPaint()}</defs>${outOfFocus(w, h, m * 0.01, lights)}${wetGlass(r, w, h, m * 1.9)}`
   );
   for (let i = 0; i < 8; i++) {
     const q = m * between(r, 0.014, 0.03);
@@ -640,7 +634,7 @@ export function rainyWindowClassic(w, h) {
     ) +
     // (the win's lightning goes here: behind the lights and the glass)
     el('rainy-window-full rainy-window-old-sky', {}) +
-    screen(outOfFocus('rainy-window-far', m * 0.006, city));
+    screen(outOfFocus(w, h, m * 0.006, city));
   // a traffic light changing, and cars passing below
   const [tx, ty, tq] = [w * between(r, 0.15, 0.85), h * between(r, 0.55, 0.7), m * 0.05];
   out += el(
@@ -945,7 +939,7 @@ function rainyStreet(r, W, H, M, [vx, vy]) {
       [1, c, 0],
     ]);
   const blurred =
-    `<defs>${beamPaint()}${rad('rainy-window-cityglow', glow)}${lin('rainy-window-road', tar)}${[...shades].map(shade).join('')}</defs>` +
+    `<defs>${rad('rainy-window-cityglow', glow)}${lin('rainy-window-road', tar)}${[...shades].map(shade).join('')}</defs>` +
     `<ellipse cx="${fx(vx)}" cy="${fx(vy)}" rx="${fx(M * 0.8)}" ry="${fx(H * 0.3)}" style="fill:url(#rainy-window-cityglow)"/>${far}` +
     `<ellipse cx="${fx(vx)}" cy="${fx(vy)}" rx="${fx(M * 0.5)}" ry="${fx(H * 0.13)}" style="fill:url(#rainy-window-cityglow)"/>` +
     `<rect y="${fx(vy)}" width="${fx(W)}" height="${fx(H - vy)}" style="fill:url(#rainy-window-road)"/>` +
@@ -1285,11 +1279,17 @@ const gradientStops = (stops) =>
     .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
     .join('');
 /**
- * Part of an SVG out of focus: blurred by `n` px. `id` names the filter that
- * does it, as in `lin`. (Safari leaves out a CSS blur() on part of an SVG.)
+ * A still picture for an SVG, W x H px from its corner and out of focus by `n`
+ * px. It's an image of its own, so the browser blurs it once: with a filter on
+ * part of the page, it does it again for every frame in which anything moves.
+ * (`inner` can use nothing from outside itself, such as a gradient.)
  */
-const outOfFocus = (id, n, inner) =>
-  `<filter id="${id}" filterUnits="userSpaceOnUse" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${fx(n)}"/></filter><g filter="url(#${id})">${inner}</g>`;
+const outOfFocus = (W, H, n, inner) =>
+  `<image width="${fx(W)}" height="${fx(H)}" href="data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${fx(W)}" height="${fx(H)}"><filter id="f" filterUnits="userSpaceOnUse" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${fx(n)}"/></filter><g filter="url(#f)">${inner}</g></svg>`
+  )}"/>`;
+/** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
+const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>

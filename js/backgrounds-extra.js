@@ -872,7 +872,7 @@ function cypress(r, x, y0, s, color, moss) {
 const MEADOW_PETALS = ['#ffffff', '#f0563f', '#ffe04a', '#6f97ee', '#f7a8c8', '#cdb0f5'];
 
 /** A butterfly (viewBox -10..10) with wings of colour c, darker at their edges (edge); they flap by squashing sideways. */
-function butterfly(c, edge) {
+export function butterfly(c, edge) {
   const upper = 'M0 -1C-3.4 -8.4 -9.6 -8.6 -9.3 -3.6C-9.1 0.4 -3.6 1.2 0 0Z';
   const lower = 'M0 0C-3 0.6 -7.4 2.6 -6.2 6.2C-5 9 -1.4 5.4 0 1Z';
   // (one side drawn, then again the other way round)
