@@ -15,7 +15,6 @@
 import {
   fx,
   el,
-  rings,
   between,
   deg,
   pick,
@@ -29,6 +28,10 @@ import {
   put,
   oval,
   sprite,
+  strip,
+  band,
+  starDust,
+  GLINT,
 } from './bg-kit.js';
 
 // Where things the win effects start from were drawn (set by the designs:
@@ -825,126 +828,271 @@ function crests(r, w, step, amp) {
   return d;
 }
 
+/** What the lighthouse, the house, the moon and the clouds are painted with. */
+const harbourPaint = () =>
+  // (the shade on a round tower: the moon is to its right)
+  lin(
+    'bn-round',
+    [
+      [0, '#0a1430', 0.72],
+      [0.34, '#0a1430', 0.4],
+      [0.72, '#0a1430', 0.06],
+      [0.9, '#0a1430', 0],
+      [1, '#0a1430', 0.22],
+    ],
+    [0, 0, 1, 0]
+  ) +
+  lin(
+    'bn-cap',
+    [
+      [0, '#5c2226'],
+      [0.6, '#b04a3e'],
+      [1, '#7d3230'],
+    ],
+    [0, 0, 1, 0]
+  ) +
+  rad('bn-lampglow', [
+    [0, '#fff'],
+    [0.4, '#fff3c0'],
+    [1, '#ffd569'],
+  ]) +
+  rad(
+    'bn-moonface',
+    [
+      [0, '#ffffff'],
+      [0.7, '#eaf1ff'],
+      [1, '#c6d6f2'],
+    ],
+    0.55,
+    0.45,
+    0.6
+  ) +
+  rad('bn-moonhaze', [
+    [0, '#cfe0ff', 0.55],
+    [0.18, '#cfe0ff', 0.34],
+    [0.5, '#b4ccf6', 0.12],
+    [1, '#b4ccf6', 0],
+  ]) +
+  lin('bn-puff', [
+    [0, '#7f9cca', 0.95],
+    [0.3, '#3d5784', 0.92],
+    [1, '#1b2c4e', 0.88],
+  ]);
+
+/** A full moon, 100 from its middle to its edge, about (0, 0). (Its page needs harbourPaint.) */
+const SEA_MOON =
+  '<circle r="100" style="fill:url(#bn-moonface)"/><path d="M-62-38a24 20 0 1 0 48 0a24 20 0 1 0-48 0ZM-26-8a20 16 0 1 0 40 0a20 16 0 1 0-40 0ZM18 34a25 19 0 1 0 50 0a25 19 0 1 0-50 0ZM32-46a14 11 0 1 0 28 0a14 11 0 1 0-28 0ZM-58 34a15 12 0 1 0 30 0a15 12 0 1 0-30 0ZM-14 62a11 8 0 1 0 22 0a11 8 0 1 0-22 0Z" style="fill:#a9bfe4;fill-opacity:.55"/>';
+
+/** A cloud lit from above by the moon, 100 wide, its flat foot at y = 0. (Its page needs harbourPaint.) */
+function nightCloud(r) {
+  let d = 'M8 0a4.500 4.500 0 0 1 0-9H92a4.500 4.500 0 0 1 0 9Z';
+  for (let i = 0; i < 6; i++) {
+    const x = 15 + i * 14 + between(r, -3, 3);
+    const q = (1 - Math.abs(i - 2.5) / 4.6) * between(r, 10, 14.5);
+    d += oval(x, -4 - q * 0.62, q * 1.18, q);
+  }
+  return `<path d="${d}" style="fill:url(#bn-puff)"/>`;
+}
+
+/** The lighthouse, standing on (0, 0): 200 up to its gallery, 262 to the tip of its rod, 40 across at its foot. Its lamp is at (0, -216). (Its page needs harbourPaint.) */
+function lighthouseArt() {
+  /** Half its width, y up. */
+  const half = (y) => 20 - y * 0.04;
+  /** A stripe of it from y0 up to y1, its edges bent as they are round a tower. */
+  const stripe = (y0, y1, c) => {
+    const [a, b, s0, s1] = [half(y0), half(y1), y0 / 45, y1 / 45];
+    return `<path d="M${-a} ${-y0}Q0 ${fx(-y0 - s0)} ${a} ${-y0}L${b} ${-y1}Q0 ${fx(-y1 - s1)} ${-b} ${-y1}Z" style="fill:${c}"/>`;
+  };
+  /** A window at height y, lit or dark, with its sill. */
+  const pane = (x, y, lit) =>
+    `<path d="M${x - 2.4} ${-y}v-7a2.400 2.400 0 0 1 4.800 0v7Z" style="fill:${lit ? '#ffd978' : '#22304c'}"/><path d="M${x - 3.6} ${-y + 0.8}h7.200" style="stroke:#8fa0bb;stroke-width:1.600"/>`;
+  return (
+    // its foot, the tower with its red bands, and the shade round it
+    `<path d="M-24 1L-22-7H22L24 1Z" style="fill:#aab6c8"/>${stripe(6, 190, '#f1f5fb')}${stripe(38, 80, '#cf4a3d')}${stripe(118, 160, '#cf4a3d')}` +
+    `<path d="M${-half(6)}-6L${-half(190)}-190H${half(190)}L${half(6)}-6Z" style="fill:url(#bn-round)"/><path d="M-24 1L-22-7H22L24 1Z" style="fill:url(#bn-round)"/>` +
+    `<path d="M${half(8) - 0.8}-8L${half(188) - 0.8}-188" style="stroke:#fff;stroke-opacity:.6;stroke-width:1.200"/>` +
+    // the door, with a lamp over it, and the windows up the stairs
+    '<path d="M-5.500 0V-15A5.500 5.500 0 0 1 5.500-15V0Z" style="fill:#5a3a30"/><path d="M-5.500 0V-15A5.500 5.500 0 0 1 5.500-15V0" style="fill:none;stroke:#8fa0bb;stroke-width:1.500"/><circle cx="3" cy="-9" r=".9" style="fill:#ffd978"/><circle cy="-25" r="1.800" style="fill:#fff0b8"/><path d="M-9 1H9M-11 3H11" style="stroke:#c3cede;stroke-width:1.600"/>' +
+    pane(3, 58, true) +
+    pane(-1, 98, true) +
+    pane(2, 138, false) +
+    pane(0, 172, true) +
+    // the gallery: what holds it up, its floor and rails
+    '<path d="M-12.500-190L-19-200H19L12.500-190Z" style="fill:#3b4a66"/><path d="M-21-202.500H21V-199H-21Z" style="fill:#5c6d8c"/><path d="M-21-199H21" style="stroke:#1a2438;stroke-width:1"/>' +
+    '<path d="M-20-202.500V-213H20V-202.500M-20-208H20M-15-202.500V-213M-10-202.500V-213M10-202.500V-213M15-202.500V-213" style="fill:none;stroke:#7d90b2;stroke-width:1"/>' +
+    // the lamp room: a big lens behind glass, a cap, and a rod
+    '<path d="M-9.500-203V-228H9.500V-203Z" style="fill:url(#bn-lampglow)"/><ellipse cy="-216" rx="4.500" ry="8.500" style="fill:#fff"/><path d="M-4.300-219H4.300M-4.500-216H4.500M-4.300-213H4.300" style="stroke:#f0c765;stroke-width:.8"/>' +
+    '<path d="M-9.500-203V-228M-4.800-203V-228M4.800-203V-228M9.500-203V-228M-9.500-215.500H9.500" style="stroke:#26324a;stroke-width:1.100"/>' +
+    '<path d="M-12.500-228H12.500L11-231C9-241 4-244.500 0-245C-4-244.500-9-241-11-231Z" style="fill:url(#bn-cap)"/><path d="M-12.500-228H12.500" style="stroke:#3a1a1e;stroke-width:1.600"/><path d="M0-245V-262" style="stroke:#8fa0bb;stroke-width:1.300;stroke-linecap:round"/><circle cy="-248" r="2.400" style="fill:#c9a24c"/>'
+  );
+}
+
+/** The keeper's house, standing on (0, 0), 100 across: whitewashed, its windows lit. (Its page needs harbourPaint.) */
+const KEEPERS_HOUSE =
+  '<path d="M20-66H34V-92H20Z" style="fill:#7d5148"/><path d="M27-66H34V-92H27Z" style="fill:#a56b5c"/><path d="M17.500-95H36.500V-90H17.500Z" style="fill:#c3cede"/>' +
+  '<path d="M-46-44H46V0H-46Z" style="fill:#c3cfdf"/><path d="M-46-44H-8V0H-46Z" style="fill:#8f9cb4"/><path d="M-46-5H46V0H-46Z" style="fill:#5f6d86"/>' +
+  '<path d="M-52-43L-31-76H33L53-43Z" style="fill:#a44a3c"/><path d="M-52-43L-31-76H-8L-22-43Z" style="fill:#702f30"/><path d="M-26-68H37M-32-59.500H43M-39-51.500H48" style="stroke:#4e2026;stroke-opacity:.5;stroke-width:1.600"/><path d="M-31-76H33" style="stroke:#e08a70;stroke-width:2;stroke-linecap:round"/><path d="M-52-43H53" style="stroke:#3a1a1e;stroke-opacity:.6;stroke-width:2.400"/>' +
+  '<path d="M8 0V-28H24V0Z" style="fill:#3f5a7a"/><path d="M8 0V-28H24V0" style="fill:none;stroke:#eef3fa;stroke-width:2"/><circle cx="20.500" cy="-13" r="1.300" style="fill:#ffd978"/>' +
+  '<path d="M-34-32H-16V-14H-34ZM30-32H42V-16H30Z" style="fill:#ffd978"/><path d="M-34-32H-16V-14H-34ZM30-32H42V-16H30ZM-25-32V-14M-34-23H-16M36-32V-16M30-24H42" style="fill:none;stroke:#eef3fa;stroke-width:1.800"/>';
+
+/** A steamer on the horizon, lit up, 100 long: its waterline is y = 0. */
+const STEAMER =
+  '<path d="M-48-11H34L50-15L42 0H-41Z" style="fill:#0d1930"/><path d="M-44-5H45L42 0H-41Z" style="fill:#7a3038"/><path d="M-48-11H34L50-15" style="fill:none;stroke:#7f9cca;stroke-width:1.200"/>' +
+  '<path d="M-30-11V-19H26V-11ZM-22-19V-26H16V-19Z" style="fill:#c3cfe4"/><path d="M8-26H16V-31H6Z" style="fill:#c3cfe4"/><path d="M-14-26V-40H-6V-26ZM-2-26V-39H5V-26Z" style="fill:#cf4a3d"/><path d="M-14-40H-6V-36H-14ZM-2-39H5V-35H-2Z" style="fill:#0d1930"/><path d="M28-11V-40M-34-11V-36" style="stroke:#5c6d8c;stroke-width:1.200"/>' +
+  '<path d="M-26-15h.01M-20-15h.01M-14-15h.01M-8-15h.01M-2-15h.01M4-15h.01M10-15h.01M16-15h.01M22-15h.01M-17-22.500h.01M-10-22.500h.01M-3-22.500h.01M4-22.500h.01M11-22.500h.01" style="stroke:#ffd978;stroke-width:2.600;stroke-linecap:round"/><circle cx="28" cy="-41" r="1.800" style="fill:#fff6d6"/><circle cx="-34" cy="-37" r="1.600" style="fill:#ff6b5c"/>';
+
+/** A buoy with a bell, floating at (0, 0), 44 across and 74 high; its light is at (0, -70). */
+const BELL_BUOY =
+  '<ellipse cy="1" rx="25" ry="4" style="fill:#06101f;fill-opacity:.7"/><path d="M-20-12H20L16 2Q0 6-16 2Z" style="fill:#cf4a3d"/><path d="M4-12H20L16 2Q10 4 4 4.400Z" style="fill:#f0705c"/><path d="M-21-15H21V-11H-21Z" style="fill:#eef3fa"/>' +
+  '<path d="M-15-15L-5-60H5L15-15M-12-30L12-30M-9-44H9M-12-30L9-44M12-30L-9-44M-15-15L12-30M15-15L-12-30" style="fill:none;stroke:#cf4a3d;stroke-width:2.200;stroke-linejoin:round"/><path d="M-4.500-28Q-4.500-38 0-38T4.500-28H6V-26H-6V-28Z" style="fill:#e0b34f"/><path d="M-7-63H7V-59H-7Z" style="fill:#eef3fa"/><path d="M-3.500-63V-70a3.500 3.500 0 0 1 7 0V-63Z" style="fill:#3ddc84"/>';
+
+/** A rowing boat, floating at (0, 0), 90 long, a lantern on its bow. */
+const ROWING_BOAT =
+  '<path d="M-44-15Q0-3 44-17L36-2Q0 7-33-1Z" style="fill:#5a3f36"/><path d="M-44-15Q0-3 44-17L42-12Q0 1-41-10Z" style="fill:#b98a5e"/><path d="M-24-9.500H-8M10-9.500H26" style="stroke:#8a6244;stroke-width:3"/><path d="M-14-14L18 3" style="stroke:#d9b48a;stroke-width:2;stroke-linecap:round"/><path d="M36-17V-30" style="stroke:#5a3f36;stroke-width:1.800"/><circle cx="36" cy="-32" r="4" style="fill:#ffd978"/><circle cx="36" cy="-32" r="9" style="fill:#ffd978;fill-opacity:.25"/>';
+
+/** A dolphin in the middle of a leap to the right, 146 long, its middle at (0, 0), lit along its back by the moon. */
+const DOLPHIN =
+  '<path d="M-56 15C-64 9-74 7-83 10C-75 13-71 17-68 21C-71 28-76 34-79 41C-68 36-60 28-53 19Z" style="fill:#33506f"/><path d="M4-17C-1-25-8-31-16-34C-13-27-13-21-17-12Z" style="fill:#33506f"/>' +
+  '<path d="M-57 17C-42-1-20-19 8-19C25-19 38-12 46-4C52-3 58-1 63 3Q65 5.500 61 6.500C56 8 51 8 47 8C36 16 16 15 0 11C-20 7-40 12-55 20Z" style="fill:#4a6f95"/>' +
+  '<path d="M62 6.200C56 8 51 8 47 8C36 16 16 15 0 11C-18 7.500-36 11-50 17C-34 6-14 3 6 5C22 7 36 7 45 3.500C51 5.500 57 6 62 6.200Z" style="fill:#d3e4f4"/><path d="M22 8C19 19 11 26 1 29C5 21 6 14 7 7Z" style="fill:#33506f"/>' +
+  '<path d="M-44 6C-28-10-10-17 8-17C22-17 33-12 41-6" style="fill:none;stroke:#cfe2fa;stroke-opacity:.85;stroke-width:1.800;stroke-linecap:round"/><circle cx="42" cy="0" r="1.700" style="fill:#0b1626"/><path d="M61 5Q53 5.600 47 3" style="fill:none;stroke:#22384f;stroke-width:1;stroke-linecap:round"/>';
+
+/** The place t of the way along a line through points [[x, y]...] (0 to 1, an even share for each part of it). */
+function along(pts, t) {
+  const at = Math.min(t, 0.9999) * (pts.length - 1);
+  const i = Math.floor(at);
+  const [[x0, y0], [x1, y1]] = [pts[i], pts[i + 1]];
+  return [x0 + (x1 - x0) * (at - i), y0 + (y1 - y0) * (at - i)];
+}
+
+/**
+ * Rock, in faces that catch the moonlight or don't, between a top edge and a
+ * foot (lines of points from left to right): n faces along, `rows` down. The
+ * nearer to its right-hand end, the more of them are lit.
+ */
+function rockFace(r, top, foot, n, rows, M) {
+  const tones = ['#0a1322', '#0e1a2d', '#13223a', '#1a2d4b', '#24395d', '#33507a'];
+  const lots = tones.map(() => '');
+  const grid = Array.from({ length: n + 1 }, (_, i) => {
+    const [a, b] = [along(top, i / n), along(foot, i / n)];
+    return Array.from({ length: rows + 1 }, (_, k) => {
+      const v = k / rows;
+      const loose = k && k < rows ? M * 0.018 : 0; // (its edges stay where they are)
+      return [
+        a[0] + (b[0] - a[0]) * v + between(r, -loose, loose),
+        a[1] + (b[1] - a[1]) * v + between(r, -loose, loose) * 0.7,
+      ];
+    });
+  });
+  /** One face, `lit` from 0 (dark) to 1. */
+  const face = (pts, lit) =>
+    (lots[Math.max(0, Math.min(5, Math.round(lit * 5)))] +=
+      `M${pts.map((p) => p.map(fx).join(' ')).join('L')}Z`);
+  for (let i = 0; i < n; i++)
+    for (let k = 0; k < rows; k++) {
+      const [a, b, c, d] = [grid[i][k], grid[i + 1][k], grid[i + 1][k + 1], grid[i][k + 1]];
+      const lit = 0.08 + 0.5 * ((i + 0.5) / n) ** 1.6 + (k ? 0 : 0.1) - (k === rows - 1 ? 0.08 : 0);
+      if (r() < 0.5) {
+        face([a, b, c], lit + between(r, 0, 0.32));
+        face([a, c, d], lit + between(r, -0.2, 0.1));
+      } else {
+        face([a, b, d], lit + between(r, -0.2, 0.12));
+        face([b, c, d], lit + between(r, -0.02, 0.3));
+      }
+    }
+  return lots
+    .map(
+      (d, i) =>
+        `<path d="${d}" style="fill:${tones[i]};stroke:${tones[i]};stroke-width:.7;stroke-linejoin:round"/>`
+    )
+    .join('');
+}
+
+/** A rock in the sea at (x, y), w wide, with the water white round its foot. */
+function seaRock(r, x, y, w, M) {
+  const h = w * between(r, 0.45, 0.75);
+  const top = [
+    [x - w / 2, y],
+    [x - w * 0.3, y - h * 0.65],
+    [x + w * between(r, -0.12, 0.05), y - h],
+    [x + w * 0.3, y - h * 0.55],
+    [x + w / 2, y],
+  ];
+  const foot = [
+    [x - w / 2, y],
+    [x - w * 0.2, y + w * 0.05],
+    [x + w * 0.2, y + w * 0.05],
+    [x + w / 2, y],
+  ];
+  return (
+    rockFace(r, top, foot, 5, 2, M * 0.35) +
+    `<path d="M${fx(x - w * 0.62)} ${fx(y + w * 0.02)}Q${fx(x - w * 0.3)} ${fx(y + w * 0.1)} ${fx(x)} ${fx(y + w * 0.06)}T${fx(x + w * 0.64)} ${fx(y + w * 0.01)}" style="fill:none;stroke:#cfe0ff;stroke-opacity:.6;stroke-width:${fx(M * 0.0045)};stroke-linecap:round"/>`
+  );
+}
+
 /**
  * Lighthouse: a headland at night: the lamp turning, its beam sweeping the
- * dark, a moon on the water, a ship far out that comes and goes behind the
- * headland.
+ * dark, the keeper's house with its fire lit, a moon on the water, surf round
+ * the rocks, and a steamer far out that comes and goes behind the headland.
  */
 function lighthouse(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
+  const { W, H, M, wide } = view();
   const hz = H * 0.56; // where the sea meets the sky
   const moon = [W * 0.8, H * 0.13];
   // the tower: its foot on the headland at the left, the lamp at the top
   const th = M * 0.34;
+  const u = th / 200;
   const tx = Math.max(W * 0.15, M * 0.1);
   const foot = hz - M * 0.045;
-  const lamp = [tx, foot - th - M * 0.022];
-  layout.lamp = lamp;
-  let art =
-    '<defs>' +
-    `<radialGradient id="bn-moon" cx="${fx(moon[0])}" cy="${fx(moon[1])}" r="${fx(M * 0.42)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>` +
-    `<linearGradient id="bn-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14305a"/><stop offset=".35" stop-color="#0d2140"/><stop offset="1" stop-color="#07111f"/></linearGradient>` +
-    '</defs>';
-  // stars
-  for (let i = 0; i < Math.round(60 + (W / M) * 30); i++) {
-    art += `<circle cx="${fx(r() * W)}" cy="${fx(r() * hz * 0.95)}" r="${fx(between(r, 0.4, 1.2))}" style="fill:#fff;fill-opacity:${fx(between(r, 0.25, 0.85))}"/>`;
+  const [lx, ly] = [tx, foot - 216 * u];
+  layout.lamp = [lx, ly];
+  layout.sea = { hz, moon: moon[0] };
+  // the sky, with the moon
+  let h =
+    el('bg-glow', {
+      background: `linear-gradient(#060e1d, #0c1c3a ${fx((hz / H) * 60)}%, #1d3866 ${fx((hz / H) * 100)}%, #0d2140)`,
+    }) +
+    screen(
+      `<defs>${harbourPaint()}</defs>${starDust(r, Math.round((W * hz) / 1500), () => [r() * W, r() ** 1.2 * hz * 0.97], [0.8, 2.3], [0.3, 1])}` +
+        `<circle cx="${fx(moon[0])}" cy="${fx(moon[1])}" r="${fx(M * 0.55)}" style="fill:url(#bn-moonhaze)"/>${put(SEA_MOON, moon[0], moon[1], M * 0.00062)}`
+    );
+  // a few stars that twinkle, clear of the moon
+  for (let i = 0; i < 8; i++) {
+    const q = M * between(r, 0.02, 0.036);
+    const [x, y] = [
+      W * (0.04 + 0.64 * ((0.13 + i * 0.618) % 1)),
+      hz * (0.04 + 0.42 * ((0.3 + i * 0.382) % 1)),
+    ];
+    h += sprite('bg-twinkle', x - q / 2, y - q / 2, q, q, '-20 -20 40 40', GLINT, {
+      '--d': `${fx(between(r, 3, 6))}s`,
+      '--delay': `${fx(-r() * 6)}s`,
+    });
   }
-  // the moon, with a bank of cloud across its foot
-  art +=
-    `<rect width="${fx(W)}" height="${fx(hz)}" style="fill:url(#bn-moon)"/>` +
-    `<circle cx="${fx(moon[0])}" cy="${fx(moon[1])}" r="${fx(M * 0.06)}" style="fill:#eef4ff"/>` +
-    `<circle cx="${fx(moon[0] - M * 0.018)}" cy="${fx(moon[1] - M * 0.012)}" r="${fx(M * 0.012)}" style="fill:#cfdcf2"/>` +
-    `<circle cx="${fx(moon[0] + M * 0.02)}" cy="${fx(moon[1] + M * 0.018)}" r="${fx(M * 0.008)}" style="fill:#cfdcf2"/>`;
-  // the sea, and the moon's road across it
-  art += `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#bn-sea)"/>`;
-  for (let i = 0; i < 34; i++) {
-    const t = Math.pow(r(), 1.4);
-    const y = hz + (H - hz) * (0.02 + t * 0.9);
-    const w = M * (0.02 + t * 0.14) * between(r, 0.5, 1);
-    const x = moon[0] + between(r, -1, 1) * M * (0.02 + t * 0.12);
-    art += `<path d="M${fx(x - w / 2)} ${fx(y)}h${fx(w)}" style="stroke:#dfeaff;stroke-opacity:${fx(between(r, 0.25, 0.7))};stroke-width:${fx(1 + t * 1.6)};stroke-linecap:round"/>`;
-  }
-  // small waves everywhere, closer together towards the horizon
-  for (let i = 0; i < 9; i++) {
-    const t = (i + 1) / 10;
-    const y = hz + (H - hz) * t * t;
-    art += `<path transform="translate(${fx(-r() * 40)} ${fx(y)})" d="${crests(r, W + 60, M * (0.05 + t * 0.12), M * (0.003 + t * 0.008))}" style="fill:none;stroke:#7fa3d6;stroke-opacity:${fx(0.12 + t * 0.18)};stroke-width:${fx(1 + t)};stroke-linecap:round"/>`;
-  }
-  // the keeper's house stands beside the tower (drawn below)
-  const kw = M * 0.085;
-  const kx = tx + M * 0.05;
-  // The land is drawn apart from the sky and the sea, in a layer of its own
-  // that goes over the ship (below): so the ship can pass behind it.
-  // The headland: dark rock rising out of the sea at the left. Its level top
-  // runs to 55% of its width, so it's made wide enough to carry the house.
-  const hw = Math.max(W * 0.38, (kx + kw + M * 0.04) / 0.55);
-  let land =
-    `<path d="M0 ${fx(foot - M * 0.03)}C${fx(hw * 0.2)} ${fx(foot - M * 0.035)} ${fx(hw * 0.4)} ${fx(foot + M * 0.005)} ${fx(hw * 0.55)} ${fx(foot + M * 0.004)}C${fx(hw * 0.7)} ${fx(foot + M * 0.01)} ${fx(hw * 0.76)} ${fx(hz + M * 0.01)} ${fx(hw * 0.86)} ${fx(hz + M * 0.03)}L${fx(hw)} ${fx(hz + M * 0.075)}L${fx(hw * 0.8)} ${fx(hz + M * 0.11)}L${fx(hw * 0.55)} ${fx(hz + M * 0.17)}L${fx(hw * 0.22)} ${fx(hz + M * 0.2)}L0 ${fx(hz + M * 0.25)}Z" style="fill:#0a1220"/>` +
-    `<path d="M${fx(hw * 0.55)} ${fx(foot + M * 0.004)}C${fx(hw * 0.7)} ${fx(foot + M * 0.01)} ${fx(hw * 0.76)} ${fx(hz + M * 0.01)} ${fx(hw * 0.86)} ${fx(hz + M * 0.03)}L${fx(hw)} ${fx(hz + M * 0.075)}L${fx(hw * 0.8)} ${fx(hz + M * 0.11)}L${fx(hw * 0.7)} ${fx(hz + M * 0.03)}Z" style="fill:#16233a"/>` +
-    // surf at the foot of the rocks
-    `<path transform="translate(${fx(hw * 0.2)} ${fx(hz + M * 0.2)})" d="${crests(r, hw * 0.85, M * 0.05, M * 0.006)}" style="fill:none;stroke:#cfe0ff;stroke-opacity:.45;stroke-width:1.6;stroke-linecap:round"/>`;
-  // the keeper's house, one window lit
-  {
-    const kh = kw * 0.5;
-    land +=
-      `<rect x="${fx(kx)}" y="${fx(foot - kh + M * 0.004)}" width="${fx(kw)}" height="${fx(kh)}" style="fill:#c9d2de"/>` +
-      `<path d="M${fx(kx - kw * 0.06)} ${fx(foot - kh + M * 0.004)}L${fx(kx + kw * 0.5)} ${fx(foot - kh * 1.6)}L${fx(kx + kw * 1.06)} ${fx(foot - kh + M * 0.004)}Z" style="fill:#7d2f2a"/>` +
-      `<rect x="${fx(kx + kw * 0.58)}" y="${fx(foot - kh * 0.72)}" width="${fx(kw * 0.2)}" height="${fx(kh * 0.34)}" style="fill:#ffd978"/>` +
-      `<rect x="${fx(kx + kw * 0.18)}" y="${fx(foot - kh * 0.6)}" width="${fx(kw * 0.18)}" height="${fx(kh * 0.6)}" style="fill:#4a3a36"/>`;
-  }
-  // the tower: white with two red bands, shaded on the side away from the moon,
-  // a gallery, the lamp room and its cap
-  {
-    const wb = th * 0.2; // width at the foot
-    const wt = th * 0.12; // and at the gallery
-    const at = (t) => [tx - (wb + (wt - wb) * t) / 2, tx + (wb + (wt - wb) * t) / 2, foot - th * t]; // left, right, y at height t
-    // one painted band of the tower, from height t0 up to t1 (0 its foot, 1
-    // the gallery), as wide as the tower is there
-    const band = (t0, t1, fill) => {
-      const [l0, r0, y0] = at(t0);
-      const [l1, r1, y1] = at(t1);
-      return `<path d="M${fx(l0)} ${fx(y0)}L${fx(l1)} ${fx(y1)}H${fx(r1)}L${fx(r0)} ${fx(y0)}Z" style="fill:${fill}"/>`;
-    };
-    const [l0, , y0] = at(0);
-    const [l1, , y1] = at(1);
-    const lr = wt * 0.36; // the lamp room's half width
-    const lh = M * 0.04; // and its height
-    land +=
-      band(0, 1, '#e7ecf3') +
-      band(0.18, 0.4, '#c5463c') +
-      band(0.62, 0.84, '#c5463c') +
-      // the shaded side
-      `<path d="M${fx(l0)} ${fx(y0)}L${fx(l1)} ${fx(y1)}H${fx(tx - wt * 0.12)}L${fx(tx - wb * 0.14)} ${fx(y0)}Z" style="fill:#0a1220;fill-opacity:.34"/>` +
-      // a door and two small windows
-      `<path d="M${fx(tx - wb * 0.11)} ${fx(foot)}v${fx(-th * 0.085)}a${fx(wb * 0.11)} ${fx(wb * 0.11)} 0 0 1 ${fx(wb * 0.22)} 0V${fx(foot)}Z" style="fill:#3a2b2a"/>` +
-      `<rect x="${fx(tx - wt * 0.1)}" y="${fx(foot - th * 0.53)}" width="${fx(wt * 0.2)}" height="${fx(th * 0.05)}" rx="${fx(wt * 0.1)}" style="fill:#ffd978"/>` +
-      `<rect x="${fx(tx - wt * 0.1)}" y="${fx(foot - th * 0.94)}" width="${fx(wt * 0.2)}" height="${fx(th * 0.045)}" rx="${fx(wt * 0.1)}" style="fill:#33415a"/>` +
-      // the gallery and its rail
-      `<rect x="${fx(tx - wt * 0.78)}" y="${fx(y1 - M * 0.006)}" width="${fx(wt * 1.56)}" height="${fx(M * 0.008)}" style="fill:#1c2536"/>` +
-      `<path d="M${fx(tx - wt * 0.74)} ${fx(y1 - M * 0.006)}v${fx(-M * 0.014)}H${fx(tx + wt * 0.74)}v${fx(M * 0.014)}" style="fill:none;stroke:#1c2536;stroke-width:${fx(Math.max(1, M * 0.003))}"/>` +
-      // the lamp room: glass lit from inside
-      `<rect x="${fx(tx - lr)}" y="${fx(y1 - M * 0.006 - lh)}" width="${fx(lr * 2)}" height="${fx(lh)}" style="fill:#ffe9a6"/>` +
-      `<path d="M${fx(tx - lr)} ${fx(y1 - M * 0.006 - lh)}v${fx(lh)}M${fx(tx)} ${fx(y1 - M * 0.006 - lh)}v${fx(lh)}M${fx(tx + lr)} ${fx(y1 - M * 0.006 - lh)}v${fx(lh)}" style="stroke:#1c2536;stroke-width:${fx(Math.max(1, M * 0.003))}"/>` +
-      // the cap and its spike
-      `<path d="M${fx(tx - lr * 1.3)} ${fx(y1 - M * 0.006 - lh)}Q${fx(tx)} ${fx(y1 - M * 0.006 - lh - M * 0.04)} ${fx(tx + lr * 1.3)} ${fx(y1 - M * 0.006 - lh)}Z" style="fill:#7d2f2a"/>` +
-      `<path d="M${fx(tx)} ${fx(y1 - M * 0.006 - lh - M * 0.018)}v${fx(-M * 0.022)}" style="stroke:#7d2f2a;stroke-width:${fx(Math.max(1, M * 0.004))};stroke-linecap:round"/>`;
-    layout.lamp = [tx, y1 - M * 0.006 - lh / 2];
-  }
-  const [lx, ly] = layout.lamp;
-  let h = el('bg-glow', {
-    background: `linear-gradient(#071020, #0c1c3a ${fx((hz / H) * 70)}%, #1a3460 ${fx((hz / H) * 100)}%, #0d2140)`,
-  });
   // the beam: two shafts of light, opposite each other, turning with the lamp.
   // Seen from the side, a turning shaft shortens to nothing as it swings
   // towards the viewer and lengthens again: that's one scaleX, on one layer.
   const reach = Math.max(W, H) * 0.95;
   const bh = reach * 0.15;
-  // one shaft of light: a thin triangle from the lamp out to the right (dir 1)
-  // or the left (-1), fading with its own gradient
+  /** One shaft of light: a thin triangle from the lamp out to the right (dir 1) or the left (-1), fading as it goes. */
   const shaft = (dir) =>
-    `<path d="M${fx(reach)} ${fx(bh / 2)}L${fx(reach + dir * reach)} ${fx(bh * 0.02)}V${fx(bh * 0.98)}Z" style="fill:url(#bn-beam${dir > 0 ? 'R' : 'L'})"/>`;
+    `<path d="M${fx(reach)} ${fx(bh / 2)}L${fx(reach + dir * reach)} ${fx(bh * 0.02)}V${fx(bh * 0.98)}Z" style="fill:url(#bn-beam${dir > 0 ? 'R' : 'L'})"/><path d="M${fx(reach)} ${fx(bh / 2)}L${fx(reach + dir * reach)} ${fx(bh * 0.3)}V${fx(bh * 0.7)}Z" style="fill:url(#bn-beam${dir > 0 ? 'R' : 'L'})"/>`;
+  const fade = [
+    [0, '#fff0b8', 0.55],
+    [0.3, '#fff0b8', 0.2],
+    [1, '#fff0b8', 0],
+  ];
+  // (clouds sliding across, lit by the moon, behind it: none in front of the tower)
+  for (let i = 0; i < 4; i++) {
+    const cw = M * (i ? between(r, 0.34, 0.56) : 0.44);
+    const x = i ? W * [0, 0.36, 0.62, 0.86][i] : moon[0] - cw * 0.62;
+    const y = i ? hz * [0, 0.42, 0.62, 0.8][i] : moon[1] + M * 0.075;
+    h += sprite('bg-float', x - cw / 2, y - cw * 0.24, cw, cw * 0.28, '0 -24 100 28', nightCloud(r), {
+      '--dx': `${fx(M * between(r, 0.07, 0.16) * (i % 2 ? -1 : 1))}px`,
+      '--dy': '0px',
+      '--d': `${fx(between(r, 34, 60))}s`,
+      '--delay': `${fx(-r() * 50)}s`,
+    });
+  }
   h += el(
     'bn-beam',
     {
@@ -954,47 +1102,221 @@ function lighthouse(r) {
       height: `${fx(bh)}px`,
       '--d': '9s',
     },
-    `<svg viewBox="0 0 ${fx(reach * 2)} ${fx(bh)}" preserveAspectRatio="none" style="width:100%;height:100%"><defs>` +
-      `<linearGradient id="bn-beamR" x1="0" x2="1"><stop offset="0" stop-color="#fff0b8" stop-opacity=".5"/><stop offset=".45" stop-color="#fff0b8" stop-opacity=".16"/><stop offset="1" stop-color="#fff0b8" stop-opacity="0"/></linearGradient>` +
-      `<linearGradient id="bn-beamL" x1="1" x2="0"><stop offset="0" stop-color="#fff0b8" stop-opacity=".5"/><stop offset=".45" stop-color="#fff0b8" stop-opacity=".16"/><stop offset="1" stop-color="#fff0b8" stop-opacity="0"/></linearGradient>` +
-      `</defs>${shaft(1)}${shaft(-1)}</svg>`
+    `<svg viewBox="0 0 ${fx(reach * 2)} ${fx(bh)}" preserveAspectRatio="none" style="width:100%;height:100%"><defs>${lin('bn-beamR', fade, [0, 0, 1, 0])}${lin('bn-beamL', fade, [1, 0, 0, 0])}</defs>${shaft(1)}${shaft(-1)}</svg>`
   );
-  h += screen(art);
-  // A ship far out, its lights on. It comes in from the right along the
+  // the sea, darker towards us, with the moon's light on it
+  let sea = `<defs>${lin('bn-sea', [
+    [0, '#1d4070'],
+    [0.12, '#14305a'],
+    [0.45, '#0c2040'],
+    [1, '#060f1e'],
+  ])}${rad(
+    'bn-road',
+    [
+      [0, '#a9c6f5', 0.42],
+      [1, '#a9c6f5', 0],
+    ],
+    0,
+    0,
+    1
+  ).replace(
+    '<radialGradient ',
+    '<radialGradient gradientUnits="userSpaceOnUse" '
+  )}</defs><rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#bn-sea)"/><path transform="translate(${fx(moon[0])} ${fx(hz)}) scale(${fx(M * 0.3)} ${fx((H - hz) * 0.85)})" d="M-1 0A1 1 0 0 0 1 0Z" style="fill:url(#bn-road)"/>`;
+  sea += `<path d="M0 ${fx(hz)}H${fx(W)}" style="stroke:#6f95cc;stroke-opacity:.5;stroke-width:1.2"/>`;
+  for (let i = 0; i < 12; i++) {
+    const t = (i + 1) / 13;
+    const y = hz + (H - hz) * t * t;
+    sea += `<path transform="translate(${fx(-r() * 40)} ${fx(y)})" d="${crests(r, W + 60, M * (0.04 + t * 0.12), M * (0.002 + t * 0.009))}" style="fill:none;stroke:#86abde;stroke-opacity:${fx(0.14 + t * 0.12)};stroke-width:${fx(0.8 + t * 1.2)};stroke-linecap:round"/>`;
+  }
+  h += strip(sea, hz - 1);
+  // the moon's road: dashes of light, in three lots that glitter by turns
+  for (let k = 0; k < 3; k++) {
+    let d = '';
+    for (let i = 0; i < 17; i++) {
+      const t = r() ** 1.5;
+      const y = hz + (H - hz) * (0.015 + t * 0.85);
+      const w = M * (0.016 + t * 0.12) * between(r, 0.5, 1);
+      const x = moon[0] + between(r, -1, 1) * M * (0.018 + t * 0.13);
+      const q = 0.6 + t * 1.5;
+      d += `M${fx(x - w / 2)} ${fx(y)}Q${fx(x)} ${fx(y - q)} ${fx(x + w / 2)} ${fx(y)}Q${fx(x)} ${fx(y + q)} ${fx(x - w / 2)} ${fx(y)}Z`;
+    }
+    h += band(
+      'bn-glitter',
+      { '--d': `${3 + k * 0.7}s`, '--delay': `${-k * 1.4}s` },
+      `<path d="${d}" style="fill:#e6efff;fill-opacity:.8"/>`,
+      hz,
+      hz + (H - hz) * 0.9
+    );
+  }
+  // swell: three rows of waves rolling slowly to and fro, bigger towards us
+  for (const [t, step, amp] of [
+    [0.16, 0.09, 0.006],
+    [0.4, 0.14, 0.009],
+    [0.74, 0.2, 0.013],
+  ]) {
+    const y = hz + (H - hz) * t;
+    h += sprite(
+      'bg-float',
+      -M * 0.12,
+      y - M * 0.03,
+      W + M * 0.24,
+      M * 0.06,
+      `0 ${fx(-M * 0.03)} ${fx(W + M * 0.24)} ${fx(M * 0.06)}`,
+      `<path d="${crests(r, W + M * 0.24, M * step, M * amp)}" style="fill:none;stroke:#a9c6f0;stroke-opacity:.5;stroke-width:${fx(1.1 + t * 1.2)};stroke-linecap:round"/>`,
+      {
+        '--dx': `${fx(M * 0.09)}px`,
+        '--dy': `${fx(M * 0.008)}px`,
+        '--d': `${fx(7 + t * 5)}s`,
+        '--delay': `${fx(-t * 6)}s`,
+      }
+    );
+  }
+  // The headland: dark rock rising out of the sea at the left, grass on its
+  // level top. That runs to 55% of its width, so it's made wide enough to
+  // carry the house.
+  const kw = M * 0.11;
+  const kx = tx + M * 0.115;
+  const hw = Math.max(W * 0.38, (kx + kw * 0.5 + M * 0.05) / 0.55);
+  // A steamer far out, its lights on. It comes in from the right along the
   // horizon, slips behind the headland, turns round there out of sight, and
   // sails back out the way it came (css: bn-ship). It never crosses the rock:
   // the land is drawn over it.
   {
-    const sw = M * 0.09;
+    const sw = M * 0.115;
     // Where it stops, its whole length behind the headland's level top (which
     // stands higher than the ship's mast), and where it's just off the right
     // edge.
-    const hide = hw * 0.55 - sw;
-    const away = W + M * 0.04;
+    const [hide, away] = [hw * 0.55 - sw, W + M * 0.04];
     const speed = (W + M * 0.2) / 170; // px a second: slow, it's a long way off
     h += el(
       'bn-ship',
       {
-        top: `${fx(hz - sw * 0.33)}px`,
+        top: `${fx(hz - sw * 0.42)}px`,
         width: `${fx(sw)}px`,
-        height: `${fx(sw * 0.36)}px`,
+        height: `${fx(sw * 0.5)}px`,
         '--hide': `${fx(hide)}px`,
         '--away': `${fx(away)}px`,
-        '--d': `${fx((away - hide) / speed / 0.45)}s`, // (each way is 45% of the loop)
+        '--d': `${fx((away - hide) / speed / 0.45)}s`,
         '--rs': 0.6,
-      },
-      '<svg viewBox="0 0 50 18" style="width:100%;height:100%"><path d="M2 12H48L44 17.5H6Z" style="fill:#060c17"/><path d="M14 12V8H30V5H36V12Z" style="fill:#0b1424"/><path d="M33 5V1" style="stroke:#0b1424;stroke-width:1.4"/><circle cx="17" cy="10" r=".9" style="fill:#ffd978"/><circle cx="21" cy="10" r=".9" style="fill:#ffd978"/><circle cx="26" cy="10" r=".9" style="fill:#ffd978"/><circle cx="33" cy="1" r="1.1" style="fill:#ff6b5c"/></svg>'
+      }, // (each way is 45% of the loop)
+      `<svg viewBox="-51 -43 102 51">${STEAMER}<path d="M-40 3H-10M0 5H30M-24 7H8" style="stroke:#ffd978;stroke-opacity:.45;stroke-width:1.400;stroke-linecap:round"/></svg>`
     );
   }
   // The land, over the ship. Its picture is only as big as the headland and
-  // the tower (drawn in the same screen pixels as the rest: the viewBox starts
-  // where the picture does), so the extra layer the phone keeps for it is small.
-  {
-    const top = Math.floor(foot - th - M * 0.1); // above the tower's spike
-    const wide = Math.ceil(Math.min(W, hw * 1.05 + M * 0.04)); // past the last of the surf
-    const tall = Math.ceil(Math.min(H, hz + M * 0.26) - top); // below the foot of the rock
-    h += `<svg style="left:0;top:${top}px" width="${wide}" height="${tall}" viewBox="0 ${top} ${wide} ${tall}">${land}</svg>`;
+  // the tower (drawn in the same screen pixels as the rest), so the extra layer
+  // the phone keeps for it is small.
+  const edge = [
+    [-M * 0.05, foot - M * 0.03],
+    [hw * 0.2, foot - M * 0.022],
+    [hw * 0.4, foot - M * 0.004],
+    [hw * 0.55, foot + M * 0.004],
+    [hw * 0.67, foot + M * 0.016],
+    [hw * 0.77, hz + M * 0.004],
+    [hw * 0.87, hz + M * 0.032],
+    [hw, hz + M * 0.078],
+  ];
+  const waterline = [
+    [-M * 0.05, hz + M * 0.256],
+    [hw * 0.22, hz + M * 0.215],
+    [hw * 0.42, hz + M * 0.195],
+    [hw * 0.58, hz + M * 0.165],
+    [hw * 0.72, hz + M * 0.14],
+    [hw * 0.84, hz + M * 0.112],
+    [hw * 0.94, hz + M * 0.096],
+    [hw, hz + M * 0.082],
+  ];
+  /** Points as an SVG line. */
+  const path = (pts) => `M${pts.map((p) => p.map(fx).join(' ')).join('L')}`;
+  let land = rockFace(r, edge, waterline, Math.round(9 + (hw / M) * 9), 4, M);
+  // grass along the top, hanging over the edge here and there, lit by the moon
+  let turf = `M${fx(-M * 0.05)} ${fx(foot - M * 0.032)}`;
+  for (const [x, y] of edge.slice(1, 7)) turf += `L${fx(x)} ${fx(y - M * 0.002)}`;
+  for (let t = 0.86; t > 0; t -= 0.035) {
+    const [x, y] = along(edge, t);
+    turf += `L${fx(x)} ${fx(y + M * between(r, 0.008, 0.03) * (1.1 - t * 0.7))}`;
   }
+  land += `<path d="${turf}Z" style="fill:#1c3b47"/><path d="${path(edge.slice(0, 7))}" style="fill:none;stroke:#7fa6b8;stroke-opacity:.75;stroke-width:${fx(M * 0.0032)};stroke-linejoin:round"/>`;
+  let tufts = '';
+  for (let i = 0; i < 26; i++) {
+    const [x, y] = along(edge, between(r, 0, 0.8));
+    const s = M * between(r, 0.006, 0.012);
+    tufts += `M${fx(x)} ${fx(y)}l${fx(-s * 0.4)} ${fx(-s)}M${fx(x + s * 0.2)} ${fx(y)}v${fx(-s * 1.2)}M${fx(x + s * 0.4)} ${fx(y)}l${fx(s * 0.5)} ${fx(-s * 0.9)}`;
+  }
+  land += `<path d="${tufts}" style="fill:none;stroke:#4f7886;stroke-width:${fx(M * 0.002)};stroke-linecap:round"/>`;
+  // a fence, the house and the tower
+  let fence = '';
+  for (let i = 0; i < 6; i++)
+    fence += `M${fx(kx + kw * 0.62 + i * M * 0.017)} ${fx(foot + M * (0.002 + i * 0.0014))}v${fx(-M * 0.02)}`;
+  fence += `M${fx(kx + kw * 0.6)} ${fx(foot - M * 0.012)}l${fx(M * 0.094)} ${fx(M * 0.008)}M${fx(kx + kw * 0.6)} ${fx(foot - M * 0.006)}l${fx(M * 0.094)} ${fx(M * 0.008)}`;
+  land += `<path d="${fence}" style="fill:none;stroke:#93a8c4;stroke-width:${fx(M * 0.0032)};stroke-linecap:round"/>${put(KEEPERS_HOUSE, kx, foot + M * 0.003, kw / 100)}${put(lighthouseArt(), tx, foot, u)}`;
+  // a landing stage at the foot of the rocks, with steps down to it
+  const [jx, jy] = [hw * 0.76, hz + M * 0.128];
+  land +=
+    `<path d="${path([
+      [hw * 0.62, foot + M * 0.02],
+      [hw * 0.68, hz + M * 0.03],
+      [hw * 0.64, hz + M * 0.06],
+      [hw * 0.72, hz + M * 0.09],
+      [jx, jy - M * 0.008],
+    ])}" style="fill:none;stroke:#7d97ba;stroke-opacity:.75;stroke-linecap:butt;stroke-width:${fx(M * 0.0085)};stroke-dasharray:${fx(M * 0.0028)} ${fx(M * 0.0034)}"/>` +
+    `<path d="M${fx(jx + M * 0.02)} ${fx(jy)}v${fx(M * 0.022)}M${fx(jx + M * 0.06)} ${fx(jy)}v${fx(M * 0.022)}M${fx(jx + M * 0.1)} ${fx(jy)}v${fx(M * 0.022)}" style="stroke:#2a2430;stroke-width:${fx(M * 0.005)}"/><path d="M${fx(jx - M * 0.02)} ${fx(jy - M * 0.004)}h${fx(M * 0.128)}v${fx(M * 0.007)}h${fx(-M * 0.128)}Z" style="fill:#6a5146"/><path d="M${fx(jx - M * 0.02)} ${fx(jy - M * 0.004)}h${fx(M * 0.128)}" style="stroke:#c9a88a;stroke-width:${fx(M * 0.002)}"/>`;
+  for (const [x, y, w] of [
+    [hw * 1.1, hz + M * 0.1, 0.05],
+    [hw * 0.5, hz + M * 0.222, 0.075],
+    [hw * 0.3, hz + M * 0.262, 0.06],
+  ])
+    land += seaRock(r, x, y, M * w, M);
+  const top = Math.floor(foot - 270 * u);
+  const across = Math.ceil(Math.min(W, hw * 1.1 + M * 0.06));
+  const down = Math.ceil(Math.min(H, hz + M * 0.3) - top);
+  h += `<svg style="left:0;top:${top}px" width="${across}" height="${down}" viewBox="0 ${top} ${across} ${down}">${land}</svg>`;
+  // surf washing up round the rocks, and drawing back: two lots by turns
+  for (let k = 0; k < 2; k++) {
+    let d = '';
+    for (let t = k * 0.03; t < 1; t += between(r, 0.025, 0.07)) {
+      if (r() < 0.2) continue;
+      const [[x0, y0], [x1, y1]] = [
+        along(waterline, t),
+        along(waterline, Math.min(1, t + between(r, 0.02, 0.07))),
+      ];
+      const [q, out] = [M * between(r, 0.002, 0.008), M * between(r, -0.002, 0.014)]; // (how thick, and how far out)
+      const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2 + out];
+      d += `M${fx(x0)} ${fx(y0 + out)}Q${fx(mx)} ${fx(my - q)} ${fx(x1)} ${fx(y1 + out)}Q${fx(mx)} ${fx(my + q * 1.6)} ${fx(x0)} ${fx(y0 + out)}Z`;
+      if (r() < 0.5)
+        d += oval(mx + M * between(r, -0.02, 0.02), my + M * between(r, 0.008, 0.02), M * 0.0022, M * 0.0014);
+    }
+    h += band(
+      'bn-surf',
+      { '--d': '4.6s', '--delay': `${-k * 2.3}s`, '--dy': `${fx(M * 0.008)}px` },
+      `<path d="${d}" style="fill:#dce9ff;fill-opacity:.7"/>`,
+      hz + M * 0.07,
+      hz + M * 0.28
+    );
+  }
+  // the rowing boat at the landing stage, and smoke from the chimney
+  const bw = M * 0.1;
+  h += sprite(
+    'bn-bob',
+    jx + M * 0.115,
+    jy + M * 0.024 - bw * 0.42,
+    bw,
+    bw * 0.55,
+    '-50 -42 100 55',
+    ROWING_BOAT,
+    { '--d': '4.2s' }
+  );
+  for (let i = 0; i < 2; i++)
+    h += sprite(
+      'bn-smoke',
+      kx + kw * 0.19,
+      foot - kw * 1.42,
+      kw * 0.36,
+      kw * 0.5,
+      '-18 -50 36 50',
+      '<path d="M-3 0C-10-9 5-15-1-25C-6-34 4-39 1-49C10-41 5-33 8-25C11-15 0-11 5 0Z" style="fill:#c3cfe4;fill-opacity:.55"/>',
+      { '--d': '6s', '--delay': `${-i * 3}s` }
+    );
   // the lamp flaring as the beam swings past the viewer
   h += el('bn-flare', {
     left: `${fx(lx)}px`,
@@ -1003,72 +1325,42 @@ function lighthouse(r) {
     height: `${fx(M * 0.3)}px`,
     '--d': '9s',
   });
-  // clouds sliding slowly across the sky
-  for (let i = 0; i < 4; i++) {
-    const cw = between(r, 34, 60);
-    let puffs = '';
-    for (let k = 0; k < 5; k++) {
-      puffs += `<ellipse cx="${fx(15 + k * 17.5)}" cy="${fx(12 - (k % 2) * 4)}" rx="${fx(between(r, 12, 18))}" ry="${fx(between(r, 4.5, 7))}"/>`;
-    }
-    h += el(
-      'bg-shape bg-float',
-      {
-        left: `${fx(between(r, -10, 80))}%`,
-        top: `${fx(i === 0 ? (moon[1] / H) * 100 + 1 : between(r, 3, 40))}%`,
-        width: `${fx(cw)}vmin`,
-        height: `${fx(cw * 0.2)}vmin`,
-        '--dx': `${fx(between(r, 10, 22) * (i % 2 ? -1 : 1))}vmin`,
-        '--dy': '0vmin',
-        '--d': `${fx(between(r, 40, 70))}s`,
-        '--delay': `${fx(-r() * 60)}s`,
-      },
-      `<svg viewBox="0 0 100 20" preserveAspectRatio="none"><g style="fill:#1b2c4b;fill-opacity:.82">${puffs}</g></svg>`
-    );
-  }
-  // a few stars that twinkle, and glints on the moon's road
-  for (let i = 0; i < 12; i++) {
-    const onSea = i >= 7;
-    const s = onSea ? between(r, 0.8, 1.4) : between(r, 0.5, 0.9);
-    h += el('bg-shape bg-twinkle', {
-      left: onSea ? `${fx(moon[0] + between(r, -1, 1) * M * 0.09)}px` : `${fx(between(r, 3, 97))}%`,
-      top: onSea ? `${fx(hz + (H - hz) * between(r, 0.08, 0.7))}px` : `${fx(between(r, 2, (hz / H) * 80))}%`,
-      width: `${fx(s)}vmin`,
-      height: `${fx(onSea ? s * 0.35 : s)}vmin`,
-      'border-radius': '50%',
-      background: '#f1f6ff',
-      ...{ '--d': `${fx(between(r, 2.4, 5))}s`, '--delay': `${fx(-r() * 5)}s` },
-    });
-  }
   // a buoy riding the swell, its green light winking
-  {
-    const bs = M * 0.055;
-    h += el(
+  const bs = M * 0.075;
+  const [bx, by] = [W * (wide ? 0.88 : 0.9), hz + (H - hz) * 0.5];
+  return (
+    h +
+    el(
       'bn-bob',
       {
-        left: `${fx(W * 0.9 - bs / 2)}px`,
-        top: `${fx(hz + (H - hz) * 0.5 - bs)}px`,
-        width: `${fx(bs)}px`,
-        height: `${fx(bs * 1.5)}px`,
+        left: `${fx(bx - bs * 0.45)}px`,
+        top: `${fx(by - bs * 1.12)}px`,
+        width: `${fx(bs * 0.9)}px`,
+        height: `${fx(bs * 1.24)}px`,
         '--d': '3.6s',
       },
-      '<svg viewBox="0 0 20 30" style="width:100%;height:100%;overflow:visible"><path d="M10 4V12M5 12H15L17 24H3Z" style="fill:#b23c34;stroke:#b23c34;stroke-width:1.4"/><path d="M4.2 17H15.8" style="stroke:#e7ecf3;stroke-width:2.4"/><ellipse cx="10" cy="25" rx="11" ry="2.2" style="fill:#07111f"/></svg>' +
-        '<i class="bn-wink" style="--d:2.2s"></i>'
-    );
-  }
-  return h;
+      `<svg viewBox="-27 -78 54 84" style="overflow:visible">${BELL_BUOY}</svg><i class="bn-wink" style="--d:2.2s"></i>`
+    )
+  );
 }
 
-/** Win: the lamp blazes: rings of light roll out from it and the sea glitters (the beam sweeps round faster). */
+/**
+ * Win: the lamp blazes and the beam whirls round, and dolphins leap out of the
+ * sea across the moon's road, throwing up spray, while the water glitters.
+ */
 function lighthouseWin(r, W, H) {
-  const [lx, ly] = layout.lamp || [W * 0.15, H * 0.3];
-  let h = rings([
-    [`${fx(lx)}px`, `${fx(ly)}px`, 0.2, '#ffe9a6', 3],
-    [`${fx(lx)}px`, `${fx(ly)}px`, 0.9, '#fff6d6', 2],
-    [`${fx(lx)}px`, `${fx(ly)}px`, 1.6, '#ffe9a6', 2],
-  ]);
   const M = Math.min(W, H);
-  for (let i = 0; i < 46; i++) {
-    const s = M * between(r, 0.012, 0.03);
+  const [lx, ly] = layout.lamp;
+  const { hz } = layout.sea;
+  const q = M * 1.1;
+  let h = el('bn-lampblaze', {
+    left: `${fx(lx - q / 2)}px`,
+    top: `${fx(ly - q / 2)}px`,
+    width: `${fx(q)}px`,
+    height: `${fx(q)}px`,
+  });
+  for (let i = 0; i < 26; i++) {
+    const s = M * between(r, 0.014, 0.034);
     h += el('bn-glint', {
       left: `${fx(r() * W)}px`,
       top: `${fx(H * between(r, 0.57, 0.98))}px`,
@@ -1077,7 +1369,67 @@ function lighthouseWin(r, W, H) {
       '--t': `${fx(0.3 + r() * 2.6)}s`,
     });
   }
+  // each dolphin: along, up and down again, and turning over as it goes (on a
+  // wide screen, well out from the headland)
+  const deep = Math.min(M, (H - hz) * 1.05);
+  for (const [x, wideX, y, s, t] of [
+    [0.36, 0.56, 0.2, 0.19, 0.35],
+    [0.52, 0.7, 0.3, 0.25, 0.8],
+    [0.28, 0.5, 0.44, 0.29, 1.35],
+    [0.56, 0.74, 0.23, 0.2, 1.85],
+    [0.4, 0.6, 0.38, 0.27, 2.3],
+  ]) {
+    const [cx, cy, w] = [W * (W > H * 1.15 ? wideX : x), hz + (H - hz) * y, deep * s];
+    const far = w * 1.9; // (from where it comes out to where it goes in)
+    h += splash(r, cx, cy, w * 0.5, t) + splash(r, cx + far, cy, w * 0.6, t + 1.05);
+    h += el(
+      'bn-leap',
+      {
+        left: `${fx(cx - w / 2)}px`,
+        top: `${fx(cy - w * 1.9)}px`,
+        width: `${fx(w + far)}px`,
+        height: `${fx(w * 1.95)}px`,
+        '--t': `${t}s`,
+        '--far': `${fx(far)}px`,
+        '--high': `${fx(-w * 0.95)}px`,
+      },
+      `<div class="bn-leap-x"><div class="bn-leap-y"><svg viewBox="-86 -44 160 90" style="width:${fx(w)}px;height:${fx(w * 0.5625)}px;margin-top:${fx(w * 1.5)}px">${DOLPHIN}</svg></div></div>`
+    );
+  }
   return h;
+}
+
+/** Spray thrown up at (x, y), w wide, at t seconds, and a ring spreading on the water. */
+function splash(r, x, y, w, t) {
+  let drops = '';
+  for (let i = 0; i < 11; i++) {
+    const a = between(r, -72, 72);
+    const far = between(r, 18, 46);
+    const [dx, dy] = [Math.sin((a * Math.PI) / 180) * far, -Math.cos((a * Math.PI) / 180) * far];
+    drops += `<circle cx="${fx(dx)}" cy="${fx(dy)}" r="${fx(between(r, 1.6, 4))}"/>`;
+  }
+  return (
+    sprite(
+      'bn-ripple',
+      x - w / 2,
+      y - w * 0.12,
+      w,
+      w * 0.24,
+      '-50 -12 100 24',
+      '<ellipse rx="46" ry="9.500" style="fill:none;stroke:#dce9ff;stroke-width:3"/><ellipse rx="28" ry="5.500" style="fill:#dce9ff;fill-opacity:.4"/>',
+      { '--t': `${t}s` }
+    ) +
+    sprite(
+      'bn-spray',
+      x - w / 2,
+      y - w * 0.55,
+      w,
+      w * 0.6,
+      '-50 -52 100 57',
+      `<g style="fill:#eaf3ff;fill-opacity:.9">${drops}<path d="M-20 3Q-15-20-9 1Q-3-34 2 1Q9-26 14 2Q18-10 22 3Z"/></g>`,
+      { '--t': `${t}s` }
+    )
+  );
 }
 
 // ======================================================================
@@ -1219,7 +1571,7 @@ const MINT = (() => {
 })();
 
 /** A four-pointed glint of light. */
-const GLINT =
+const FIZZ_GLINT =
   '<svg viewBox="-10 -10 20 20"><path d="M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z" style="fill:#fff;stroke:#f3cf5b;stroke-opacity:.55;stroke-width:.6"/></svg>';
 
 /**
@@ -1372,7 +1724,7 @@ function citrus(r) {
         '--d': `${fx(between(r, 2.6, 5))}s`,
         '--delay': `${fx(-r() * 5)}s`,
       },
-      GLINT
+      FIZZ_GLINT
     );
   }
   h += drinkSurface(r, W, M * 0.075);
@@ -1487,7 +1839,7 @@ function citrusWin(r, W, H) {
         height: `${fx(s)}px`,
         '--t': `${fx(0.2 + r() * 2.6)}s`,
       },
-      GLINT
+      FIZZ_GLINT
     );
   }
   return h;

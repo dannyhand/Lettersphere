@@ -312,7 +312,6 @@
     opacity: 1;
   }
 }
-/* the ship, right to left along the horizon */
 /* The ship: out from behind the headland (--hide) to just off the right edge
    (--away), a short wait out of sight, back in and behind the headland again,
    and another wait there. It turns round (scaleX: -1 is facing right) only
@@ -372,6 +371,154 @@
   }
   45% {
     opacity: 0.12;
+  }
+}
+/* the moon's road glittering, lot by lot */
+.bn-glitter {
+  animation: bn-glitter var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bn-glitter {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+/* surf: up round the rocks, and back */
+.bn-surf {
+  animation: bn-surf var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bn-surf {
+  0%,
+  100% {
+    transform: translateY(var(--dy));
+    opacity: 0;
+  }
+  40% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.5;
+  }
+}
+/* smoke from the keeper's chimney */
+.bn-smoke {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: bn-smoke var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes bn-smoke {
+  0% {
+    transform: translate(0, 10%) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(45%, -45%) scale(1.2) rotate(14deg);
+    opacity: 0;
+  }
+}
+/* the win: the lamp blazes, and dolphins leap */
+.bn-lampblaze {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 246, 214, 0.9),
+    rgba(255, 233, 166, 0.42) 22%,
+    rgba(255, 233, 166, 0.14) 55%,
+    transparent
+  );
+  animation: bn-lampblaze 4s ease-in-out both;
+}
+@keyframes bn-lampblaze {
+  0%,
+  100% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* a leap: across at an even speed, up and down inside that, turning over as it goes */
+.bn-leap {
+  overflow: hidden; /* (what's under the water isn't seen) */
+}
+.bn-leap-x {
+  animation: bn-leap-x 1.15s linear var(--t) both;
+}
+.bn-leap-y {
+  animation: bn-leap-y 1.15s var(--t) both;
+}
+.bn-leap-y > svg {
+  display: block;
+  overflow: visible;
+}
+@keyframes bn-leap-x {
+  to {
+    transform: translateX(var(--far));
+  }
+}
+@keyframes bn-leap-y {
+  0% {
+    transform: translateY(0) rotate(-46deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  4%,
+  96% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(var(--high)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  100% {
+    transform: translateY(0) rotate(50deg);
+    opacity: 0;
+  }
+}
+/* where it comes out and goes in: spray, and a ring on the water */
+.bn-spray {
+  opacity: 0;
+  transform-origin: 50% 90%;
+  animation: bn-spray 0.75s ease-out var(--t) both;
+}
+@keyframes bn-spray {
+  0% {
+    transform: scale(0.3, 0.1);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(0.9, 1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25, 0.5);
+    opacity: 0;
+  }
+}
+.bn-ripple {
+  opacity: 0;
+  animation: bn-ripple 1.3s ease-out var(--t) both;
+}
+@keyframes bn-ripple {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
   }
 }
 /* the win's glitter on the sea */

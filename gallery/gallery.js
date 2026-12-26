@@ -74,6 +74,7 @@ const READY = [
   'ringworld',
   'alleycat',
   'rainy-window',
+  'lighthouse',
 ];
 
 const main = document.getElementById('gallery');

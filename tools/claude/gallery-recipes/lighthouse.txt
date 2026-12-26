@@ -1,0 +1,304 @@
+@@about
+A headland at night: a lighthouse with its beam sweeping the dark, the keeper's house, a moon on the water, surf round the rocks, and a steamer far out. It's all SVG, moved by CSS.
+@@one lighthouse
+@@call lighthouse(320)
+@@win The lamp blazes and the beam whirls round, and dolphins leap out of the sea.
+@@things
+/** The lighthouse, `size` px high, its beam sweeping round. */
+export function lighthouse(size) {
+  const u = size / 290;
+  const [x, y] = [size / 2, size * 0.96];
+  const lamp = y - 216 * u;
+  const [reach, bh] = [size * 0.62, size * 0.13];
+  const fade = [
+    [0, '#fff0b8', 0.75],
+    [0.4, '#fff0b8', 0.3],
+    [1, '#fff0b8', 0],
+  ];
+  /** One shaft of its light, to the right (1) or the left (-1). */
+  const shaft = (way) => `<path d="M0 0L${way * 100} -10V10Z" style="fill:url(#lighthouse-shaft${way > 0 ? 1 : 2})"/>`;
+  return box(
+    size,
+    size,
+    sprite(
+      'bn-beam',
+      x - reach,
+      lamp - bh / 2,
+      reach * 2,
+      bh,
+      '-100 -10.500 200 21',
+      `<defs>${lin('lighthouse-shaft1', fade, [0, 0, 1, 0])}${lin('lighthouse-shaft2', fade, [1, 0, 0, 0])}</defs>${shaft(1)}${shaft(-1)}`,
+      { '--d': '9s' }
+    ) +
+      screen(`<defs>${harbourPaint()}</defs>${put(lighthouseArt(), x, y, u)}`) +
+      el('bn-flare', { left: `${fx(x - size * 0.17)}px`, top: `${fx(lamp - size * 0.17)}px`, width: `${fx(size * 0.34)}px`, height: `${fx(size * 0.34)}px`, margin: '0', '--d': '9s' })
+  );
+}
+
+/** The keeper's house, `size` px across, smoke rising from its chimney. */
+export function keepersHouse(size) {
+  const u = size / 124;
+  const [x, y] = [size / 2, size * 0.5 + 44 * u];
+  let smoke = '';
+  for (let i = 0; i < 2; i++)
+    smoke += sprite('bn-smoke', x + 12 * u, y - 128 * u, 28 * u, 38 * u, '-18 -50 36 50', '<path d="M-3 0C-10-9 5-15-1-25C-6-34 4-39 1-49C10-41 5-33 8-25C11-15 0-11 5 0Z" style="fill:#c3cfe4;fill-opacity:.55"/>', { '--d': '6s', '--delay': `${-i * 3}s` });
+  return box(size, size, smoke + screen(`<path d="M${fx(size * 0.03)} ${fx(y)}Q${fx(x)} ${fx(y - 5 * u)} ${fx(size * 0.97)} ${fx(y)}Q${fx(x)} ${fx(y + 9 * u)} ${fx(size * 0.03)} ${fx(y)}Z" style="fill:#1c3b47"/>${put(KEEPERS_HOUSE, x, y, u)}`));
+}
+
+/** A dolphin leaping out of the sea and diving in again, over and over, `size` px across. */
+export function dolphin(size) {
+  const w = size * 0.5;
+  const line = size * 0.74; // (where the water is)
+  return box(
+    size,
+    size,
+    el(
+      'lighthouse-pool',
+      { left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(line)}px` },
+      el(
+        'lighthouse-over',
+        { left: '0', top: `${fx(line - w * 0.3)}px`, width: `${fx(w)}px`, height: `${fx(w * 0.5625)}px`, '--far': `${fx(size - w)}px` },
+        el('lighthouse-up', { width: `${fx(w)}px`, height: `${fx(w * 0.5625)}px`, '--high': `${fx(-size * 0.42)}px` }, `<svg viewBox="-86 -44 160 90">${DOLPHIN}</svg>`)
+      )
+    ) +
+      screen(
+        `<path d="M0 ${fx(line)}q${fx(size / 16)} ${fx(-size * 0.018)} ${fx(size / 8)} 0t${fx(size / 8)} 0t${fx(size / 8)} 0t${fx(size / 8)} 0t${fx(size / 8)} 0t${fx(size / 8)} 0t${fx(size / 8)} 0t${fx(size / 8)} 0M${fx(size * 0.1)} ${fx(line + size * 0.06)}h${fx(size * 0.2)}M${fx(size * 0.55)} ${fx(line + size * 0.05)}h${fx(size * 0.3)}M${fx(size * 0.3)} ${fx(line + size * 0.11)}h${fx(size * 0.34)}" style="fill:none;stroke:#86abde;stroke-opacity:.8;stroke-width:${fx(size * 0.009)}"/>`
+      ) +
+      [0.27, 0.75].map((x, i) => el(`lighthouse-plash${i ? ' lighthouse-later' : ''}`, { left: `${fx(size * (x - 0.13))}px`, top: `${fx(line - size * 0.13)}px`, width: `${fx(size * 0.26)}px`, height: `${fx(size * 0.156)}px` }, `<svg viewBox="-50 -52 100 60">${plash()}</svg>`)).join('')
+  );
+}
+
+/** The moon over the sea with clouds sliding past it, filling a box of `w` x `h` px. */
+export function moonAndClouds(w, h, seed = 5) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let clouds = '';
+  for (const [x, y, s, way] of [
+    [0.4, 0.62, 0.8, 1],
+    [0.72, 0.36, 0.5, -1],
+    [0.16, 0.9, 0.62, 1],
+    [0.86, 0.84, 0.7, -1],
+  ]) {
+    const cw = m * s;
+    clouds += sprite('bg-float', w * x - cw / 2, h * y - cw * 0.14, cw, cw * 0.28, '0 -24 100 28', nightCloud(r), { '--dx': `${fx(m * 0.2 * way)}px`, '--dy': '0px', ...timing(r, 9, 16) });
+  }
+  return box(
+    w,
+    h,
+    el('lighthouse-full', { background: 'linear-gradient(#060e1d, #1d3866)' }) +
+      screen(`<defs>${harbourPaint()}</defs>${starDust(r, Math.round((w * h) / 700), () => [r() * w, r() * h], [0.8, 2.3], [0.3, 1])}<circle cx="${fx(w * 0.55)}" cy="${fx(h * 0.42)}" r="${fx(m * 0.75)}" style="fill:url(#bn-moonhaze)"/>${put(SEA_MOON, w * 0.55, h * 0.42, m * 0.0019)}`) +
+      clouds,
+    'lighthouse-cut'
+  );
+}
+
+/** A buoy with a bell riding the swell, its green light winking, `size` px across. */
+export function buoy(size) {
+  const u = size / 104;
+  return box(
+    size,
+    size,
+    sprite('lighthouse-swell', 0, 0, size, size, '-52 -86 104 104', `${BELL_BUOY}<circle class="lighthouse-green" cy="-68" r="13" style="fill:url(#lighthouse-green)"/><defs>${rad('lighthouse-green', [[0, '#d8ffe4'], [0.35, '#45e07f', 0.8], [1, '#45e07f', 0]])}</defs>`) +
+      screen(`<path d="M${fx(size * 0.1)} ${fx(86 * u)}h${fx(size * 0.24)}M${fx(size * 0.62)} ${fx(85 * u)}h${fx(size * 0.28)}M${fx(size * 0.3)} ${fx(94 * u)}h${fx(size * 0.42)}" style="stroke:#86abde;stroke-opacity:.8;stroke-width:${fx(size * 0.012)}"/>`)
+  );
+}
+
+/** A steamer with its lights on, `size` px across. */
+export const steamer = (size) =>
+  box(
+    size,
+    size,
+    sprite('lighthouse-swell', 0, 0, size, size, '-56 -70 112 112', STEAMER) +
+      sprite('', 0, 0, size, size, '-56 -70 112 112', '<path d="M-52 3H-20M-8 3H34M-36 8H12M20 8H48M-18 13H26" style="stroke:#86abde;stroke-opacity:.8;stroke-width:1.300"/><path d="M-26 5.500H-6M2 10.500H20" style="stroke:#ffd978;stroke-opacity:.6;stroke-width:1.300"/>')
+  );
+
+/** A rowing boat with a lantern on its bow, `size` px across. */
+export const rowingBoat = (size) =>
+  box(
+    size,
+    size,
+    sprite('lighthouse-swell', 0, 0, size, size, '-54 -66 108 108', ROWING_BOAT) +
+      sprite('', 0, 0, size, size, '-54 -66 108 108', '<path d="M-50 8H-18M-4 9H40M-32 15H14M22 15H46" style="stroke:#86abde;stroke-opacity:.8;stroke-width:1.500"/>')
+  );
+
+/** Moonlight on the sea, filling a box of `w` x `h` px. */
+export function moonlitSea(w, h, seed = 7) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  let out = el('lighthouse-full', { background: 'linear-gradient(#2a5288, #14305a 12%, #0c2040 50%, #060f1e)' });
+  let still = '';
+  for (let i = 0; i < 9; i++) {
+    const t = (i + 1) / 10;
+    still += `<path transform="translate(${fx(-r() * 40)} ${fx(h * t * t)})" d="${crests(r, w + 60, m * (0.08 + t * 0.2), m * (0.004 + t * 0.016))}" style="fill:none;stroke:#86abde;stroke-opacity:${fx(0.16 + t * 0.12)};stroke-width:${fx(1 + t * 1.2)}"/>`;
+  }
+  out += screen(still);
+  for (let k = 0; k < 3; k++) {
+    let d = '';
+    for (let i = 0; i < 16; i++) {
+      const t = r() ** 1.4;
+      const y = h * (0.03 + t * 0.92);
+      const n = m * (0.04 + t * 0.22) * between(r, 0.5, 1);
+      const x = w / 2 + between(r, -1, 1) * m * (0.05 + t * 0.24);
+      const q = 0.8 + t * 1.8;
+      d += `M${fx(x - n / 2)} ${fx(y)}Q${fx(x)} ${fx(y - q)} ${fx(x + n / 2)} ${fx(y)}Q${fx(x)} ${fx(y + q)} ${fx(x - n / 2)} ${fx(y)}Z`;
+    }
+    out += el('bn-glitter lighthouse-full', { '--d': `${2.4 + k * 0.6}s`, '--delay': `${-k * 1.1}s` }, screen(`<path d="${d}" style="fill:#e6efff;fill-opacity:.85"/>`));
+  }
+  for (const t of [0.22, 0.5, 0.82])
+    out += sprite('bg-float', -m * 0.2, h * t - m * 0.05, w + m * 0.4, m * 0.1, `0 ${fx(-m * 0.05)} ${fx(w + m * 0.4)} ${fx(m * 0.1)}`, `<path d="${crests(r, w + m * 0.4, m * (0.14 + t * 0.16), m * (0.01 + t * 0.012))}" style="fill:none;stroke:#a9c6f0;stroke-opacity:.6;stroke-width:${fx(1.3 + t * 1.4)}"/>`, {
+      '--dx': `${fx(m * 0.16)}px`,
+      '--dy': `${fx(m * 0.015)}px`,
+      '--d': `${fx(5 + t * 4)}s`,
+      '--delay': `${fx(-t * 5)}s`,
+    });
+  return box(w, h, out, 'lighthouse-cut');
+}
+
+/** Rocks with the surf washing round them, filling a box of `w` x `h` px. */
+export function rocks(w, h, seed = 9) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const top = [
+    [-m * 0.1, h * 0.3],
+    [w * 0.16, h * 0.2],
+    [w * 0.34, h * 0.36],
+    [w * 0.5, h * 0.3],
+    [w * 0.66, h * 0.5],
+    [w * 0.84, h * 0.62],
+  ];
+  const foot = [
+    [-m * 0.1, h * 0.9],
+    [w * 0.16, h * 0.86],
+    [w * 0.34, h * 0.82],
+    [w * 0.52, h * 0.76],
+    [w * 0.7, h * 0.7],
+    [w * 0.84, h * 0.63],
+  ];
+  let surf = '';
+  for (let k = 0; k < 2; k++) {
+    let d = '';
+    for (let t = k * 0.03; t < 1; t += between(r, 0.025, 0.06)) {
+      const [[x0, y0], [x1, y1]] = [along(foot, t), along(foot, Math.min(1, t + between(r, 0.03, 0.08)))];
+      const [q, out] = [m * between(r, 0.006, 0.02), m * between(r, 0, 0.035)];
+      const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2 + out];
+      d += `M${fx(x0)} ${fx(y0 + out)}Q${fx(mx)} ${fx(my - q)} ${fx(x1)} ${fx(y1 + out)}Q${fx(mx)} ${fx(my + q * 1.6)} ${fx(x0)} ${fx(y0 + out)}Z`;
+      if (r() < 0.6) d += oval(mx + m * between(r, -0.04, 0.04), my + m * between(r, 0.02, 0.05), m * 0.006, m * 0.004);
+    }
+    surf += el('bn-surf lighthouse-full', { '--d': '4.6s', '--delay': `${-k * 2.3}s`, '--dy': `${fx(m * 0.02)}px` }, screen(`<path d="${d}" style="fill:#dce9ff;fill-opacity:.75"/>`));
+  }
+  return box(
+    w,
+    h,
+    el('lighthouse-full', { background: `linear-gradient(#0c1c3a, #1d3866 62%, #1d4070 62.200%, #0a1a34)` }) +
+      screen(`${starDust(r, Math.round((w * h) / 900), () => [r() * w, r() * h * 0.55], [0.8, 2.3], [0.3, 1])}${rockFace(r, top, foot, Math.round(8 + w / m * 5), 4, m * 1.6)}${seaRock(r, w * 0.9, h * 0.84, m * 0.24, m * 1.6)}`) +
+      surf,
+    'lighthouse-cut'
+  );
+}
+@@drawn
+/** Spray thrown up by a dolphin, about (0, 0), 90 across. */
+function plash() {
+  const r = seeded(3);
+  let drops = '';
+  for (let i = 0; i < 11; i++) {
+    const a = (between(r, -72, 72) * Math.PI) / 180;
+    const far = between(r, 18, 46);
+    drops += `<circle cx="${fx(Math.sin(a) * far)}" cy="${fx(-Math.cos(a) * far)}" r="${fx(between(r, 1.6, 4))}"/>`;
+  }
+  return `<g style="fill:#eaf3ff;fill-opacity:.9">${drops}<path d="M-20 3Q-15-20-9 1Q-3-34 2 1Q9-26 14 2Q18-10 22 3Z"/></g>`;
+}
+@@css
+/* something floating, on the swell */
+.lighthouse-swell {
+  transform-origin: 50% 80%;
+  animation: lighthouse-swell 3.6s ease-in-out infinite alternate;
+}
+@keyframes lighthouse-swell {
+  from {
+    transform: translateY(-1.2%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(1.2%) rotate(4deg);
+  }
+}
+/* the buoy's light */
+.lighthouse-green {
+  animation: lighthouse-green 2.2s step-end infinite;
+}
+@keyframes lighthouse-green {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.05;
+  }
+}
+/* the dolphin's leaps: across, and up and down inside that; nothing of it shows under the water */
+.lighthouse-pool {
+  overflow: hidden;
+}
+.lighthouse-over {
+  position: absolute;
+  animation: lighthouse-over 3.2s linear infinite;
+}
+.lighthouse-up {
+  position: absolute;
+  animation: lighthouse-up 3.2s infinite;
+}
+@keyframes lighthouse-over {
+  0% {
+    transform: translateX(0);
+  }
+  46%,
+  100% {
+    transform: translateX(var(--far));
+  }
+}
+@keyframes lighthouse-up {
+  0% {
+    transform: translateY(60%) rotate(-50deg);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  23% {
+    transform: translateY(var(--high)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  46%,
+  100% {
+    transform: translateY(60%) rotate(52deg);
+  }
+}
+.lighthouse-plash {
+  opacity: 0;
+  transform-origin: 50% 87%;
+  animation: lighthouse-plash 3.2s ease-out infinite;
+}
+.lighthouse-later {
+  animation-delay: 1.3s;
+}
+@keyframes lighthouse-plash {
+  0% {
+    transform: scale(0.3, 0.1);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(0.9, 1);
+    opacity: 1;
+  }
+  22%,
+  100% {
+    transform: scale(1.25, 0.4);
+    opacity: 0;
+  }
+}
+@@paper radial-gradient(circle, #1c3764, #0a1424)
+@@items
+{ id: 'lighthouse', name: { en: 'Lighthouse', es: 'Faro' }, draw: (s) => lighthouse(s) },
+{ id: 'sea', name: { en: 'Moonlit sea', es: 'Mar a la luz de la luna' }, fills: true, wide: true, draw: (w, h) => moonlitSea(w, h) },
+{ id: 'house', name: { en: 'Keeper’s house', es: 'Casa del farero' }, draw: (s) => keepersHouse(s) },
+{ id: 'dolphin', name: { en: 'Dolphin', es: 'Delfín' }, draw: (s) => dolphin(s) },
+{ id: 'moon', name: { en: 'Moon and clouds', es: 'Luna y nubes' }, fills: true, draw: (w, h) => moonAndClouds(w, h) },
+{ id: 'buoy', name: { en: 'Bell buoy', es: 'Boya con campana' }, draw: (s) => buoy(s) },
+{ id: 'steamer', name: { en: 'Steamer', es: 'Barco de vapor' }, draw: (s) => steamer(s) },
+{ id: 'rocks', name: { en: 'Rocks and surf', es: 'Rocas y olas' }, fills: true, draw: (w, h) => rocks(w, h) },
+{ id: 'boat', name: { en: 'Rowing boat', es: 'Barca de remos' }, draw: (s) => rowingBoat(s) },
