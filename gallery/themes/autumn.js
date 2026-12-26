@@ -301,37 +301,25 @@ function drawWin(r, W, H) {
   const M = Math.min(W, H);
   const sun = [W * 0.68, H * 0.34];
   // the light: a glow round the sun, and rays fanning out from it
-  const reach = Math.max(W, H) * 0.8;
   let rays = '';
   for (let i = 0; i < 16; i++) {
     const a = ((i + between(r, -0.25, 0.25)) / 16) * Math.PI * 2;
     const half = between(r, 0.03, 0.075);
     rays += `M${fx(Math.cos(a - half) * 12)} ${fx(Math.sin(a - half) * 12)}L${fx(Math.cos(a - half) * 100)} ${fx(Math.sin(a - half) * 100)}L${fx(Math.cos(a + half) * 100)} ${fx(Math.sin(a + half) * 100)}L${fx(Math.cos(a + half) * 12)} ${fx(Math.sin(a + half) * 12)}Z`;
   }
-  const light =
-    el('autumn-sunburst', {
-      left: `${fx(sun[0] - reach)}px`,
-      top: `${fx(sun[1] - reach)}px`,
-      width: `${fx(reach * 2)}px`,
-      height: `${fx(reach * 2)}px`,
-      background:
-        'radial-gradient(closest-side, rgba(255, 238, 190, 0.95), rgba(255, 206, 120, 0.6) 14%, rgba(255, 170, 80, 0.28) 45%, transparent)',
-    }) +
-    sprite(
-      'autumn-rays',
-      sun[0] - reach,
-      sun[1] - reach,
-      reach * 2,
-      reach * 2,
-      '-100 -100 200 200',
-      `<defs>${rad('autumn-ray', [
-        [0, '#ffe6ac', 0.7],
-        [0.5, '#ffd080', 0.3],
-        [1, '#ffd080', 0],
-      ])}</defs><path d="${rays}" style="fill:url(#autumn-ray)"/>`
-    );
+  const light = sunburst(
+    sun,
+    Math.max(W, H) * 0.8,
+    'radial-gradient(closest-side, rgba(255, 238, 190, 0.95), rgba(255, 206, 120, 0.6) 14%, rgba(255, 170, 80, 0.28) 45%, transparent)',
+    rays,
+    [
+      [0, '#ffe6ac', 0.7],
+      [0.5, '#ffd080', 0.3],
+      [1, '#ffd080', 0],
+    ]
+  );
   let h = '';
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 24; i++) {
     const s = between(r, 3, 6.5);
     const t0 = r() * 360;
     h += el(
@@ -357,11 +345,17 @@ function drawWin(r, W, H) {
       )
     );
   }
-  // the whirl: each leaf climbs from the ground while it swings from side to
-  // side, wider the higher it is
-  for (let i = 0; i < 26; i++) {
-    const s = between(r, 4, 7.5) * 0.01 * M;
-    const wide = M * between(r, 0.1, 0.36);
+  // the whirl: handfuls of leaves, each climbing from the ground while it swings
+  // from side to side and turns
+  for (let i = 0; i < 11; i++) {
+    const s = M * between(r, 0.15, 0.21);
+    const wide = M * between(r, 0.08, 0.32);
+    let some = '';
+    for (let k = 0; k < 3; k++) {
+      const a = ((k + between(r, 0.1, 0.6)) / 3) * Math.PI * 2;
+      const d = between(r, 13, 19);
+      some += `<g transform="translate(${fx(Math.cos(a) * d)} ${fx(Math.sin(a) * d)}) rotate(${fx(r() * 360)}) scale(${fx(between(r, 0.65, 1.05))})">${leafArt(pick(r, FALL))}</g>`;
+    }
     h += el(
       'autumn-climb',
       {
@@ -370,7 +364,7 @@ function drawWin(r, W, H) {
         width: `${fx(s)}px`,
         height: `${fx(s)}px`,
         '--up': `${fx(-H * between(r, 0.7, 1))}px`,
-        '--t': `${fx(0.5 + (i / 26) * 1.5)}s`,
+        '--t': `${fx(0.5 + (i / 11) * 1.5)}s`,
         '--d': `${fx(between(r, 1.7, 2.2))}s`,
       },
       el(
@@ -380,7 +374,7 @@ function drawWin(r, W, H) {
           '--sd': `${fx(between(r, 0.42, 0.62))}s`,
           '--r': deg(between(r, 120, 260)),
         },
-        leaf(pick(r, FALL))
+        `<svg viewBox="-30 -30 60 60">${some}</svg>`
       )
     );
   }
@@ -721,10 +715,13 @@ const LEAF_SHAPES = [
   'M0-10C5-6 6 2 0 10-6 2-5-6 0-10Z',
 ];
 
-/** A maple leaf in a 24 x 24 box (centre 0 0), in one of the autumn colours. */
-const leaf = (color) =>
-  `<svg viewBox="-12 -12 24 24"><path d="${LEAF_SHAPES[0]}" style="fill:${color}"/>` +
-  '<path d="M0 10.5V-7.4M0 4.6 6.6-3.6M0 4.6-6.6-3.6M0 4.6 5.8 4M0 4.6-5.8 4" style="fill:none;stroke:#000;stroke-opacity:.22;stroke-width:.75;stroke-linecap:round"/></svg>';
+/** A maple leaf about (0, 0), some 20 units across, in one of the autumn colours. */
+const leafArt = (color) =>
+  `<path d="${LEAF_SHAPES[0]}" style="fill:${color}"/>` +
+  '<path d="M0 10.5V-7.4M0 4.6 6.6-3.6M0 4.6-6.6-3.6M0 4.6 5.8 4M0 4.6-5.8 4" style="fill:none;stroke:#000;stroke-opacity:.22;stroke-width:.75;stroke-linecap:round"/>';
+
+/** That leaf as a picture by itself. */
+const leaf = (color) => `<svg viewBox="-12 -12 24 24">${leafArt(color)}</svg>`;
 
 /**
  * A tree trunk, from its roots at (x, foot) up past the top of the screen, w
@@ -825,6 +822,35 @@ const FOX =
 const FOX_TAIL =
   '<path d="M4 0C10 3.4 24 4 29 -6C33 -15 29 -25 21 -29C22.6 -22 19.6 -17.6 15 -14C10 -10 6 -7 4 0Z" style="fill:#c95f26"/><path d="M8 -2C14 .6 23 0 26.4 -7C29 -13.4 27.6 -20 24 -25C24 -18 20.6 -14 16.4 -10.6C12.6 -7.6 9.6 -5.4 8 -2Z" style="fill:#e67a35"/>' +
   '<path d="M21 -29C29 -25 33 -15 29.6 -7.4L27 -12.4L25.6 -8.8L23.4 -14.4L20.8 -11.8L19.4 -17.6C21.8 -20.6 22.4 -24.4 21 -29Z" style="fill:#fff0dc"/>';
+
+/**
+ * The sun blazing up in a win: a glow that swells out from (x, y) and rays that
+ * open with it, reaching `far` px. glow: a CSS gradient; rays: a path whose
+ * rays are 100 units long from 0,0; ink: the colours along them (as for `rad`).
+ * Both are made a third of their size and stretched: they're soft anyway, and a
+ * phone has a ninth of the picture to keep.
+ */
+function sunburst([x, y], far, glow, rays, ink) {
+  const R = far / 3;
+  return (
+    el('autumn-sunburst', {
+      left: `${fx(x - R)}px`,
+      top: `${fx(y - R)}px`,
+      width: `${fx(R * 2)}px`,
+      height: `${fx(R * 2)}px`,
+      background: glow,
+    }) +
+    sprite(
+      'autumn-rays',
+      x - R,
+      y - R,
+      R * 2,
+      R * 2,
+      '-100 -100 200 200',
+      `<defs>${rad('autumn-ray', ink)}</defs><path d="${rays}" style="fill:url(#autumn-ray)"/>`
+    )
+  );
+}
 
 /** A leaf (in the shape LEAF_SHAPES[kind]) with its veins and stalk, 20 units across about (0, 0). */
 const veined = (kind, color) =>

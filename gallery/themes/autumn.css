@@ -138,6 +138,50 @@
   }
 }
 
+/* a win: the sun blazing up (made small and stretched: see sunburst in js/backgrounds-scenes.js) */
+.autumn-sunburst,
+.autumn-rays {
+  will-change: transform, opacity;
+  animation: autumn-sunburst 3.6s ease-out 0.1s both;
+}
+@keyframes autumn-sunburst {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+.autumn-rays {
+  animation-name: autumn-rays;
+}
+@keyframes autumn-rays {
+  0% {
+    transform: scale(0.9) rotate(-14deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(3) rotate(12deg);
+    opacity: 0;
+  }
+}
+
 /* ---------- the win ---------- */
 /* its own layer, which fades in and out as a whole over the 4 seconds */
 .autumn-win {
@@ -179,49 +223,6 @@
   }
   100% {
     transform: translate(118cqw, var(--dy));
-    opacity: 0;
-  }
-}
-
-/* the win: the sun bursting through the trees */
-.autumn-sunburst,
-.autumn-rays {
-  will-change: transform, opacity;
-  animation: autumn-sunburst 3.6s ease-out 0.1s both;
-}
-@keyframes autumn-sunburst {
-  0% {
-    transform: scale(0.25);
-    opacity: 0;
-  }
-  25% {
-    transform: none;
-    opacity: 1;
-  }
-  70% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.autumn-rays {
-  animation-name: autumn-rays;
-}
-@keyframes autumn-rays {
-  0% {
-    transform: scale(0.3) rotate(-14deg);
-    opacity: 0;
-  }
-  28% {
-    opacity: 1;
-  }
-  72% {
-    opacity: 0.8;
-  }
-  100% {
-    transform: rotate(12deg);
     opacity: 0;
   }
 }

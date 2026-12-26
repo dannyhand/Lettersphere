@@ -351,7 +351,7 @@ function drawWin(r, W, H) {
       '--t': `${fx(r() * 1.5)}s`,
     };
   };
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 9; i++) {
     const s = between(r, 8, 13);
     h += el(
       'library-letter',
@@ -371,7 +371,7 @@ function drawWin(r, W, H) {
       )
     );
   }
-  for (let i = 0; i < 44; i++)
+  for (let i = 0; i < 36; i++)
     h += el(
       'library-letter',
       { ...rising([22, 52]), '--fs': `${fx(between(r, 4, 9))}cqmin` },

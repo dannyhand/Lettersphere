@@ -405,10 +405,12 @@ const LEAF_SHAPES = [
   'M0-10C5-6 6 2 0 10-6 2-5-6 0-10Z',
 ];
 
-/** A maple leaf in a 24 x 24 box (centre 0 0), in one of the autumn colours. */
-const leaf = (color) =>
-  `<svg viewBox="-12 -12 24 24"><path d="${LEAF_SHAPES[0]}" style="fill:${color}"/>` +
-  '<path d="M0 10.5V-7.4M0 4.6 6.6-3.6M0 4.6-6.6-3.6M0 4.6 5.8 4M0 4.6-5.8 4" style="fill:none;stroke:#000;stroke-opacity:.22;stroke-width:.75;stroke-linecap:round"/></svg>';
+/** A maple leaf about (0, 0), some 20 units across, in one of the autumn colours. */
+const leafArt = (color) =>
+  `<path d="${LEAF_SHAPES[0]}" style="fill:${color}"/>` +
+  '<path d="M0 10.5V-7.4M0 4.6 6.6-3.6M0 4.6-6.6-3.6M0 4.6 5.8 4M0 4.6-5.8 4" style="fill:none;stroke:#000;stroke-opacity:.22;stroke-width:.75;stroke-linecap:round"/>';
+/** That leaf as a picture by itself. */
+const leaf = (color) => `<svg viewBox="-12 -12 24 24">${leafArt(color)}</svg>`;
 
 /**
  * A tree trunk, from its roots at (x, foot) up past the top of the screen, w
@@ -747,7 +749,7 @@ function autumnWin(r, W, H) {
     ]
   );
   let h = '';
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 24; i++) {
     const s = between(r, 3, 6.5);
     const t0 = r() * 360;
     h += el(
@@ -773,11 +775,17 @@ function autumnWin(r, W, H) {
       )
     );
   }
-  // the whirl: each leaf climbs from the ground while it swings from side to
-  // side, wider the higher it is
-  for (let i = 0; i < 26; i++) {
-    const s = between(r, 4, 7.5) * 0.01 * M;
-    const wide = M * between(r, 0.1, 0.36);
+  // the whirl: handfuls of leaves, each climbing from the ground while it swings
+  // from side to side and turns
+  for (let i = 0; i < 11; i++) {
+    const s = M * between(r, 0.15, 0.21);
+    const wide = M * between(r, 0.08, 0.32);
+    let some = '';
+    for (let k = 0; k < 3; k++) {
+      const a = ((k + between(r, 0.1, 0.6)) / 3) * Math.PI * 2;
+      const d = between(r, 13, 19);
+      some += `<g transform="translate(${fx(Math.cos(a) * d)} ${fx(Math.sin(a) * d)}) rotate(${fx(r() * 360)}) scale(${fx(between(r, 0.65, 1.05))})">${leafArt(pick(r, FALL))}</g>`;
+    }
     h += el(
       'bn-climb',
       {
@@ -786,7 +794,7 @@ function autumnWin(r, W, H) {
         width: `${fx(s)}px`,
         height: `${fx(s)}px`,
         '--up': `${fx(-H * between(r, 0.7, 1))}px`,
-        '--t': `${fx(0.5 + (i / 26) * 1.5)}s`,
+        '--t': `${fx(0.5 + (i / 11) * 1.5)}s`,
         '--d': `${fx(between(r, 1.7, 2.2))}s`,
       },
       el(
@@ -796,7 +804,7 @@ function autumnWin(r, W, H) {
           '--sd': `${fx(between(r, 0.42, 0.62))}s`,
           '--r': deg(between(r, 120, 260)),
         },
-        leaf(pick(r, FALL))
+        `<svg viewBox="-30 -30 60 60">${some}</svg>`
       )
     );
   }
@@ -2253,7 +2261,7 @@ function libraryWin(r, W, H) {
       '--t': `${fx(r() * 1.5)}s`,
     };
   };
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 9; i++) {
     const s = between(r, 8, 13);
     h += el(
       'bn-letter',
@@ -2273,7 +2281,7 @@ function libraryWin(r, W, H) {
       )
     );
   }
-  for (let i = 0; i < 44; i++)
+  for (let i = 0; i < 36; i++)
     h += el(
       'bn-letter',
       { ...rising([22, 52]), '--fs': `${fx(between(r, 4, 9))}vmin` },
