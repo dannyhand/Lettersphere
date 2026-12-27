@@ -157,7 +157,8 @@ async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=No
             viewport=dict(width=size[0], height=size[1]), device_scale_factor=scale, has_touch=True, service_workers='block',
             timezone_id=zone,
         )
-        await context.route(lambda url: not url.startswith(SITE), lambda route: route.abort())  # (the apps ask the real server)
+        # (nothing goes to the real web: the apps ask the game's real server. "blob:" addresses are pictures the game made itself)
+        await context.route(lambda url: url.startswith('http') and not url.startswith(SITE), lambda route: route.abort())
         await context.route(SITE + '**', lambda route: serve(route, root, app))
         await context.add_init_script(WATCH)
         if app:
@@ -195,10 +196,13 @@ async def serve(route, root, app=None):
 
 
 # Errors that say nothing about the game: a file that didn't come (the missing ones are noted by
-# name, and the game's server is never there); requests cut short by going to the next page
-# (Firefox's words for it, then WebKit's); and WebKit's note that something told of its new size will
-# be told of the next one a frame later.
-NOT_OURS = ('Failed to load resource', 'AbortError: The operation was aborted', 'due to access control checks', 'ResizeObserver loop')
+# name, and the game's server is never there; Firefox and WebKit have words of their own for it),
+# requests cut short by going to the next page (Firefox, then WebKit), and WebKit's note that
+# something told of its new size will be told of the next one a frame later.
+NOT_OURS = (
+    'Failed to load resource', 'Cross-Origin Request Blocked', 'Response served by service worker is an error',
+    'AbortError: The operation was aborted', 'due to access control checks', 'ResizeObserver loop',
+)
 
 
 def noted(kind, text, problems):

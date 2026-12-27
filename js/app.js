@@ -3168,12 +3168,12 @@ function renderOptions() {
   $('opt-vibration').checked = Settings.get('vibration') !== false;
   $('opt-sound-row').hidden = !Sound.available;
   $('opt-sound').checked = Settings.get('sound');
-  // reduce motion: when the device asks for it, the switch shows on and can't be turned off here
   // the language picker: each language by its own name, the one in use picked
   const pick = $('opt-language');
   if (!pick.options.length)
     for (const [tag, name] of Object.entries(LANGUAGES)) pick.add(new Option(name, tag));
   pick.value = language();
+  // reduce motion: when the device asks for it, the switch shows on and can't be turned off here
   $('opt-motion').checked = Motion.reduced;
   $('opt-motion').disabled = Motion.system;
   $('opt-motion-note').textContent = Motion.system ? tr('options.motionSystem') : tr('options.motionNote');

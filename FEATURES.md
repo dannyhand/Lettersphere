@@ -11,7 +11,8 @@ goes away.
 
 - Swipe letters on the wheel to spell words; words that fit fill the crossword,
   and finding them all wins the level. Keyboard play: type, Enter, Backspace,
-  Esc clears, Space shuffles, ? opens Help (`js/game.js`, `js/wheel.js`).
+  Esc clears, Space shuffles, ? opens Help; Tab goes to a button, and Enter or
+  Space then presses it (`js/game.js`, `js/wheel.js`, `js/app.js`).
 - Shuffle button; word preview while spelling; "Already found" notice.
 - Bonus words: real words not in the crossword. They earn points toward free
   hints (¼ point for 3-letter words). Bonus words list per level, with
@@ -23,7 +24,8 @@ goes away.
   A star lost (to the clock, a hint or a rocket) falls away from the pill as a
   fading ghost; several lost together fall one after another.
 - Timer starts at the first word or hint, and pauses when leaving the level,
-  switching apps or opening Help.
+  switching apps or opening Help, and while the game asks something by itself
+  (about an update, say).
 - Nudges (on by default): after a while with no word, the wheel draws how an
   unfound word starts, as a see-through line.
 - Tap a solved square for its word's meaning.
@@ -46,7 +48,8 @@ goes away.
 - Daily Puzzle calendar: play any day from January 1 of this year to today.
   Only today's counts toward the streak.
 - Level Select grouped by letter count, with best stars. Options → Unlock all
-  levels opens them all (and can lock them again).
+  levels opens them all (and can lock them again): Play still goes on from
+  where the player was, and a level that's been beaten stays open.
 - `/solutions/`: every level shown solved (not linked from the game), and
   `solutions/words.html`: answer words ranked by how many puzzles use them
   (count and %, levels / Daily Puzzles / both, any of 9 level ranges, by
@@ -287,6 +290,9 @@ goes away.
   as a backup file (player's name, date and time), then deletes it
   (`api/cloud-saves.php`).
 - Backup: export, share and import a `.json` file.
+- The game can be open in two tabs: neither loses what was done in the other.
+  Where the browser won't save anything, or has no room left, the game plays on
+  and says so (`js/storage.js`).
 - Player ID: 10 digits, can be typed in to use the same ID across devices.
 - Reset everything (keeps settings, player ID, tokens, Star Ranks, pets, free hints and rockets).
 
