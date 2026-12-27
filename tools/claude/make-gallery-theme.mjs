@@ -370,7 +370,11 @@ function rename(old) {
 const NAMES = /(?<![\w/-])b[a-z]-(?!kit\b)([A-Za-z][\w]*(?:-[\w]+)*)/g;
 // (the classes that the recipe has a style of its own for, by themselves: checked below against the game's)
 const ownClasses = new Set(
-  [...`${recipe.css ?? ''}\n${recipe.extrascss ?? ''}`.matchAll(new RegExp(`^\\.(${id}-[\\w-]+)(?=\\s*[,{])`, 'gm'))].map((m) => m[1])
+  [
+    ...`${recipe.css ?? ''}\n${recipe.extrascss ?? ''}`.matchAll(
+      new RegExp(`^\\.(${id}-[\\w-]+)(?=\\s*[,{])`, 'gm')
+    ),
+  ].map((m) => m[1])
 );
 for (const part of ['things', 'drawn', 'extras', 'helpers', 'items', 'css', 'extrascss'])
   if (recipe[part]) recipe[part] = recipe[part].replace(NAMES, rename);
@@ -924,7 +928,9 @@ const stillRules = reduced.map((rule) => ({
   selectors: rule.selectors.map(changeSelector),
   body: changeCss(rule.body),
 }));
-const hasBorders = /\bborder(-width)?:/.test(sceneCss + winCss + (recipe.css ?? '') + (recipe.extrascss ?? ''));
+const hasBorders = /\bborder(-width)?:/.test(
+  sceneCss + winCss + (recipe.css ?? '') + (recipe.extrascss ?? '')
+);
 
 let css = `${LICENSE}
 /* The styles for ${id}.js, which says how to use them. Only transform and
@@ -1013,9 +1019,7 @@ js.split('\n').forEach((line, i) => {
 {
   // (a gradient that the win's pieces are painted with and don't bring: the scene has to have it)
   const code = winner ? change(winner.body) : '';
-  const brought = new Set(
-    [...code.matchAll(/(?:id="|(?:lin|rad)\(\s*')([\w-]+)/g)].map((m) => m[1])
-  );
+  const brought = new Set([...code.matchAll(/(?:id="|(?:lin|rad)\(\s*')([\w-]+)/g)].map((m) => m[1]));
   const asked = new Set(
     [...code.matchAll(/url\(#([\w-]+)/g)].map((m) => m[1]).filter((name) => !brought.has(name))
   );
