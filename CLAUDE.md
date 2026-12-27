@@ -67,12 +67,13 @@ change, or a new one is added.
   every detail. Danny trimmed it once because it said far too much.
 - New features also get a line in the in-game Help (`js/help.js`) when players
   need to know about them.
-- **Text players see** goes in `js/i18n/en-US.js`, never straight in the code
-  or `index.html`: `tr('key')` in JS (`countOf()` for "3 stars"), and
+- **Text players see** goes in `js/i18n/en-US.js`, never straight in the code or
+  `index.html`: `tr('key')` in JS (`countOf()` for "3 stars"), and
   `data-i18n="key"` (or `data-i18n-attr`) in the HTML. Whole sentences, not
-  pieces joined together, so they can be translated. The puzzle words aren't
-  game text. Theme names are in both places: the server reads the English
-  ones from `js/themes.js`.
+  pieces joined together, so they can be translated. Numbers go through `num()`
+  (`toLocaleString()` alone writes them the device's way, not the game's
+  language's). The puzzle words aren't game text. Theme names are in both
+  places: the server reads the English ones from `js/themes.js`.
 - Comments in plain English, saying why, not just what. Keep them true: fix a
   comment when the code it describes changes.
 
@@ -80,9 +81,12 @@ change, or a new one is added.
 
 - **A new JS file** must be added to the list in `sw.js`, or it won't work
   offline.
-- **A new pop-up** (an `.overlay` in `index.html`) must be added in three places
-  in `js/app.js`: the keyboard's Esc and Enter, Android's Back button, and
+- **A new pop-up** (an `.overlay` in `index.html`) must be added in two places
+  in `js/app.js`: `POPUPS` (for the keyboard, and Android's Back button) and
   `noPopups()` (cards wait for it).
+- **After putting other progress in storage** (a reset, an import, a save that
+  was loaded), call `startAgain()`, not `location.reload()`: the level on screen
+  would be saved into it on the way out.
 - **A new theme** gets its Swipe Trails look from a line in `THEMES` in
   `js/trails.js` (the looks are in `FAMILIES` above it). Without one it gets
   the plain sparkles.
