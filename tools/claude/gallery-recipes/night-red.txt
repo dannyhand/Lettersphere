@@ -1,0 +1,141 @@
+@@about
+A camp under the stars in dim reds on black, for looking at in the dark: a tent with its lamp on, a telescope, a fox asleep, an observatory and three groups of stars from the real sky. It keeps still until its win. It's all SVG, moved by CSS.
+@@one fox
+@@call fox(200)
+@@win Still a dim one: the groups of stars light up one after another, a few meteors cross the sky, and the tent's lamp burns higher.
+@@things
+/** The tent with its lamp on, `size` px across. */
+export const tent = (size) => box(size, size, defs(redPaint()) + screen(litTent(size / 2, size * 0.78, size * 0.76)));
+/** The tent's own win: its lamp burns higher. */
+export const burnHigher = (place) =>
+  lightUp(place, (size) => tentGlow(size / 2, size * 0.78, size * 0.76));
+
+/** The telescope on its stand, `size` px high. */
+export const telescope = (size) => box(size, size, defs(redPaint()) + screen(stargazer(size * 0.45, size * 0.92, size * 0.84)));
+
+/** The fox asleep, `size` px across. */
+export const fox = (size) => box(size, size, screen(sleepingFox(size / 2, size * 0.68, size * 0.82)));
+
+/** The observatory with its roof open, `size` px across. */
+export const dome = (size) => box(size, size, screen(observatory(size / 2, size * 0.86, size * 0.88)));
+
+/** The thin moon, `size` px across. */
+export const moon = (size) => box(size, size, defs(redPaint()) + screen(redMoon(size / 2, size / 2, size * 0.42)));
+
+/** A group of stars from the real sky, `size` px across. name: 'dipper' (the Big Dipper), 'hunter' (Orion) or 'queen' (Cassiopeia). */
+export const stars = (size, name) => box(size, size, screen(starGroup(name, ...groupPlace(size, name))));
+/** Where a group of stars goes in its box, as `starGroup` takes it: [its corner, across and down; the size of its units]. */
+function groupPlace(size, name) {
+  const { w, h } = STAR_GROUPS[name];
+  const k = (size * 0.8) / Math.max(w, h);
+  return [(size - w * k) / 2, (size - h * k) / 2, k];
+}
+/** A group of stars' own win: it lights up. */
+const shine = (name) => (place) => lightUp(place, (size) => sprite('bs-starry', 0, 0, size, size, `0 0 ${fx(size)} ${fx(size)}`, starGroup(name, ...groupPlace(size, name), 0, 1), { '--t': '0s' }));
+
+/** Lay something brighter over a thing for as long as a win takes. html: a function that gives it, for the thing's size in px. */
+function lightUp(place, html) {
+  const thing = place.querySelector('.night-red');
+  if (!thing || 'win' in thing.dataset || still()) return;
+  thing.dataset.win = ''; // (playing)
+  const layer = document.createElement('div');
+  layer.className = 'night-red-win';
+  layer.innerHTML = own(html(thing.clientWidth));
+  thing.append(layer);
+  onTheBeat(layer.getAnimations({ subtree: true }));
+  setTimeout(() => {
+    layer.remove();
+    delete thing.dataset.win;
+  }, WIN_MS + 100);
+}
+
+/** The Milky Way, crossing a black sky, filling a box of `w` x `h` px. */
+export function milkyWay(w, h) {
+  const r = seeded(12);
+  const way = Math.max(w, h);
+  const reach = Math.hypot(w, h);
+  const lean = Math.atan2(h, w);
+  /** Gives spots along the Milky Way, which is `thin` (a part of the box) from side to side: more of them near its middle. */
+  const spot = (thin) => () => {
+    const t = (r() - 0.5) * reach * 1.1;
+    const off = (r() + r() + r() - 1.5) * way * thin;
+    return [w / 2 + t * Math.cos(lean) + off * Math.sin(lean), h / 2 - t * Math.sin(lean) + off * Math.cos(lean)];
+  };
+  const REDS = ['#d63a30', '#c23b31', '#ff5c4d'];
+  const sky = starDust(r, 90, () => [r() * w, r() * h], [1, 2.6], [0.2, 0.5], REDS) + starDust(r, 620, spot(0.16), [0.8, 1.8], [0.12, 0.4], REDS) + starDust(r, 260, spot(0.07), [0.8, 1.6], [0.16, 0.5], REDS);
+  return box(w, h, el('bg-glow', { background: '#000' }) + screen(sky), 'night-red-cut');
+}
+
+/** Meteors crossing a black sky, one now and then, filling a box of `w` x `h` px. */
+export function meteors(w, h) {
+  const r = seeded(4);
+  const m = Math.max(w, h);
+  let out = defs(meteorPaint()) + el('bg-glow', { background: '#000' }) + screen(starDust(r, 80, () => [r() * w, r() * h], [1, 2.6], [0.2, 0.5], ['#d63a30', '#c23b31']));
+  for (let i = 0; i < 8; i++) {
+    const long = m * between(r, 0.12, 0.24);
+    out += meteor(w * between(r, 0.2, 1.1), h * between(r, 0, 0.55), 148, long, m * between(r, 0.35, 0.6), i * 1.1).replace('bs-meteor"', 'night-red-shower"');
+  }
+  return box(w, h, out, 'night-red-cut');
+}
+
+/** Pines against the last of the light, filling a box of `w` x `h` px. */
+export function pines(w, h) {
+  const r = seeded(7);
+  const m = Math.min(w, h * 1.5);
+  const foot = h * 0.86;
+  let trees = '';
+  const n = Math.round(w / (m * 0.13));
+  for (let i = 0; i <= n; i++) trees += darkPine(r, (w * (i + between(r, -0.3, 0.3))) / n, foot + m * 0.03, m * between(r, 0.3, 0.6));
+  const hill = land(
+    [
+      [0, foot],
+      [w * 0.4, foot - h * 0.03],
+      [w, foot + h * 0.02],
+    ],
+    w,
+    h,
+    '#050000'
+  );
+  return box(
+    w,
+    h,
+    el('bg-glow', { background: 'linear-gradient(#000 20%, #330805 86%)' }) + screen(`${starDust(r, 50, () => [r() * w, h * 0.6 * r()], [1, 2.4], [0.2, 0.5], ['#d63a30', '#c23b31'])}<path d="${trees}" style="fill:#050000"/>${hill}`),
+    'night-red-cut'
+  );
+}
+@@css
+/* a meteor in the shower: now and then, over and over */
+.night-red-shower {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: night-red-shower 9s linear var(--t) infinite;
+}
+@keyframes night-red-shower {
+  0% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  3%,
+  8% {
+    opacity: 0.85;
+  }
+  13%,
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
+  }
+}
+@@paper #000
+@@items
+{ id: 'tent', name: { en: 'Tent', es: 'Tienda de campaña' }, draw: (s) => tent(s), win: burnHigher },
+{ id: 'fox', name: { en: 'Sleeping fox', es: 'Zorro dormido' }, draw: (s) => fox(s) },
+{ id: 'milky-way', name: { en: 'Milky Way', es: 'Vía Láctea' }, fills: true, wide: true, draw: (w, h) => milkyWay(w, h) },
+{ id: 'telescope', name: { en: 'Telescope', es: 'Telescopio' }, draw: (s) => telescope(s) },
+{ id: 'dipper', name: { en: 'Big Dipper', es: 'Osa Mayor' }, draw: (s) => stars(s, 'dipper'), win: shine('dipper') },
+{ id: 'pines', name: { en: 'Pines at night', es: 'Pinos de noche' }, fills: true, wide: true, draw: (w, h) => pines(w, h) },
+{ id: 'observatory', name: { en: 'Observatory', es: 'Observatorio' }, draw: (s) => dome(s) },
+{ id: 'orion', name: { en: 'Orion', es: 'Orión' }, draw: (s) => stars(s, 'hunter'), win: shine('hunter') },
+{ id: 'meteors', name: { en: 'Meteors', es: 'Estrellas fugaces' }, fills: true, wide: true, draw: (w, h) => meteors(w, h) },
+{ id: 'moon', name: { en: 'Thin moon', es: 'Luna fina' }, draw: (s) => moon(s) },
+{ id: 'cassiopeia', name: { en: 'Cassiopeia', es: 'Casiopea' }, draw: (s) => stars(s, 'queen'), win: shine('queen') },

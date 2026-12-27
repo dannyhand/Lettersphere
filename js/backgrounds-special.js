@@ -1,6 +1,6 @@
 // Backgrounds and win effects for the newer Special themes: Newspaper,
-// Blueprint, Prism and Winter Lights (token themes), and Night Red's still
-// one. (Color-safe has none, to keep it clear.) Same rules as the other
+// Blueprint, Prism and Winter Lights (token themes), and Night Red, whose scene
+// keeps still. (Color-safe has none, to keep it clear.) Same rules as the other
 // background files: only transform and opacity animate, layouts come from a
 // seeded random generator so a theme always looks the same, and what moves is
 // kept small.
@@ -31,6 +31,7 @@ import {
   ring,
   screen,
   pick,
+  starDust,
   land,
   band,
   GLINT,
@@ -40,28 +41,316 @@ import {
 // only plays over its own theme's background, so the design ran first).
 const layout = {};
 
-/** The window: width, height and the smaller of the two (px). */
-const win = () => [window.innerWidth, window.innerHeight, Math.min(window.innerWidth, window.innerHeight)];
-
 // ======================================================================
 // Night Red
 // ======================================================================
+// For playing in the dark: only dim reds on black, most of it plain black, and
+// a scene that keeps still. (Astronomers read their maps by a red light, as
+// eyes that are used to the dark stay so.)
 
-/** Night Red: a thin moon and a few dim stars. Nothing moves and nothing is bright. */
-function nightRed(r) {
-  const [W, H, M] = win();
-  let sky = '';
-  for (let i = 0; i < 46; i++) {
-    sky += `<circle cx="${fx(r() * W)}" cy="${fx(r() * H)}" r="${fx(between(r, 0.6, 1.5))}" style="fill:#d63a30;fill-opacity:${fx(between(r, 0.12, 0.38))}"/>`;
+// Groups of stars from the real sky: their stars ([x, y]) and the lines
+// between them (each a list of those stars, by number), in a box w x h.
+const STAR_GROUPS = {
+  dipper: {
+    w: 74,
+    h: 24,
+    stars: [
+      [2, 4],
+      [5, 18],
+      [26, 22],
+      [31, 10],
+      [46, 6],
+      [58, 3],
+      [72, 14],
+    ],
+    lines: [
+      [0, 1, 2, 3, 0],
+      [3, 4, 5, 6],
+    ],
+  },
+  hunter: {
+    w: 40,
+    h: 72,
+    stars: [
+      [4, 13],
+      [31, 17],
+      [13, 42],
+      [18.5, 40],
+      [24, 38],
+      [9, 68],
+      [37, 64],
+      [18, 3],
+    ],
+    lines: [
+      [7, 0, 2, 5, 6, 4, 1, 7],
+      [0, 1],
+      [2, 3, 4],
+    ],
+  },
+  queen: {
+    w: 56,
+    h: 24,
+    stars: [
+      [3, 4],
+      [15, 20],
+      [28, 9],
+      [41, 21],
+      [53, 6],
+    ],
+    lines: [[0, 1, 2, 3, 4]],
+  },
+};
+
+/** A group of stars, its corner at (x, y) and k px to each of its units, turned by `a` degrees. lit: how bright, 0 to 1. */
+function starGroup(name, x, y, k, a = 0, lit = 0.3) {
+  const { stars, lines } = STAR_GROUPS[name];
+  const path = lines.map((l) => l.map((i, n) => `${n ? 'L' : 'M'}${stars[i].join(' ')}`).join('')).join('');
+  const q = 2.1 / k; // (a star about 4 px across, however big the group is)
+  const dots = stars.map(([sx, sy], i) => ring(sx, sy, q * (i % 3 ? 0.75 : 1))).join('');
+  return `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(k)}) rotate(${a})"><path d="${path}" style="fill:none;stroke:#d63a30;stroke-opacity:${fx(lit * 0.8)};stroke-width:${fx(1 / k)};stroke-linejoin:round"/><path d="${dots}" style="fill:#ff5c4d;fill-opacity:${fx(Math.min(1, lit * 2))}"/></g>`;
+}
+
+/** What Night Red is painted with: the moon, the light in the tent, and the telescope's tube. */
+const redPaint = () =>
+  lin('bs-redmoon', [
+    [0, '#a3281e'],
+    [1, '#64130e'],
+  ]) +
+  rad(
+    'bs-tentlight',
+    [
+      [0, '#9a3423'],
+      [0.45, '#6b1a12'],
+      [1, '#3a0905'],
+    ],
+    0.5,
+    0.85,
+    0.8
+  ) +
+  lin('bs-redtube', [
+    [0, '#6e1811'],
+    [0.35, '#45100a'],
+    [1, '#1f0503'],
+  ]);
+
+/** A thin moon about (x, y), q px from its middle to its edge: the dark part just shows. */
+const redMoon = (x, y, q) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) rotate(-24) scale(${fx(q)})"><circle r=".985" style="fill:#0a0100"/><path d="M0-1A1 1 0 0 1 0 1A.7 1 0 0 0 0-1Z" style="fill:url(#bs-redmoon)"/><path d="${oval(0.83, -0.16, 0.05, 0.11)}${oval(0.8, 0.27, 0.035, 0.07, -12)}${oval(0.64, -0.6, 0.03, 0.05, 32)}" style="fill:#5c120c;fill-opacity:.6"/></g>`;
+
+/** A pine tree on a dark night, no more than its shape: its foot at (x, y), h px high, as path data. */
+function darkPine(r, x, y, h) {
+  const w = h * 0.2;
+  let left = '';
+  let right = '';
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const t = (i + 1) / n;
+    const [a, b] = [w * t * between(r, 0.85, 1.1), w * t * between(r, 0.85, 1.1)];
+    const down = y - h * (1 - t * 0.9);
+    right += `L${fx(x + a)} ${fx(down)}L${fx(x + a * 0.42)} ${fx(down - h * 0.012)}`;
+    left = `L${fx(x - b * 0.42)} ${fx(down - h * 0.012)}L${fx(x - b)} ${fx(down)}${left}`;
   }
-  // the moon: a disc with a slightly bigger black one over it, leaving a crescent
-  const mr = M * 0.085;
-  const mx = W * 0.8;
-  const my = H * 0.13;
-  sky +=
-    `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(mr)}" style="fill:#8f1f18"/>` +
-    `<circle cx="${fx(mx - mr * 0.42)}" cy="${fx(my - mr * 0.14)}" r="${fx(mr * 0.94)}" style="fill:#000"/>`;
-  return screen(sky);
+  return `M${fx(x)} ${fx(y - h)}${right}L${fx(x + h * 0.018)} ${fx(y)}H${fx(x - h * 0.018)}${left}Z`;
+}
+
+/** A tent with a lamp lit inside, its foot's middle at (x, y) and w px wide. */
+const litTent = (x, y, w) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(w / 100)})"><path d="M-46-10L-62 0M46-10L62 0M0-62L-4-72M0-62L4-72" style="fill:none;stroke:#45100a;stroke-width:1.400;stroke-linecap:round"/><path d="M0-63L50 0H-50Z" style="fill:#2c0704"/><path d="M0-63L50 0H26Z" style="fill:#1c0403"/><path d="M0-54L21 0H-21Z" style="fill:url(#bs-tentlight)"/><path d="M0-54L-21 0H-30Q-15-20 0-54Z" style="fill:#4f120b"/><path d="M0-54L21 0H31Q15-20 0-54Z" style="fill:#380b07"/><path d="M0-54V-34" style="fill:none;stroke:#1c0403;stroke-width:1"/><path d="M-3.500-30H3.500V-20H-3.500Z" style="fill:#c9503a"/><path d="M-4.500-31.500H4.500V-29.500H-4.500ZM-4.500-20.500H4.500V-18.500H-4.500Z" style="fill:#1c0403"/><path d="M0-63L50 0M0-63L-50 0" style="fill:none;stroke:#6e1811;stroke-width:1.500;stroke-linecap:round"/></g>`;
+
+/** A telescope on its stand, pointing up to the right: its foot's middle at (x, y), h px high. */
+const stargazer = (x, y, h) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(h / 100)})"><path d="M0-52L-24 0M0-52L22 0M0-52L4 2" style="fill:none;stroke:#45100a;stroke-width:3.200;stroke-linecap:round"/><path d="M-12-26H11" style="fill:none;stroke:#330a06;stroke-width:2"/><g transform="translate(0 -56) rotate(-52)"><path d="M-34-6H26V6H-34Z" style="fill:url(#bs-redtube)"/><path d="M26-8H46V8H26Z" style="fill:url(#bs-redtube)"/><path d="M46-8.500H49V8.500H46Z" style="fill:#8f1f18"/><path d="M-40-4H-34V4H-40ZM-46-2.800H-40V2.800H-46Z" style="fill:#45100a"/><path d="M-20-12H8V-8.500H-20ZM-16-8.500H-13V-6H-16ZM2-8.500H5V-6H2Z" style="fill:#5c140d"/><path d="M-6-6.500H-2V6.500H-6ZM14-6.500H16V6.500H14Z" style="fill:#8f1f18;fill-opacity:.7"/></g><circle cy="-54" r="5" style="fill:#5c140d"/></g>`;
+
+/** A fox asleep, curled up with its tail round it: its foot's middle at (x, y), w px long. */
+const sleepingFox = (x, y, w) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(w / 100)})"><path d="M-40 0C-52-14-40-40-6-42C30-44 50-26 47-8C46-2 42 0 36 0Z" style="fill:#5c140d"/><path d="M-6-42C30-44 50-26 47-8C46-2 42 0 36 0H20C40-8 38-34-6-42Z" style="fill:#45100a"/><path d="M-31-31L-37-47L-22-37ZM-17-37L-13-52L-5-36Z" style="fill:#5c140d"/><path d="M-30.500-33.500L-34-42L-26-36.500ZM-14.500-39L-12.500-47L-8.500-38Z" style="fill:#2c0704"/><path d="M-50-7C-44-9-40-20-36-29C-30-38-10-40-4-32C1-22-8-12-20-8C-30-5-42-3-49-3.500C-52-4-52-6-50-7Z" style="fill:#74190f"/><path d="M-50-7C-44-9-41-14-38-18C-32-14-26-10-20-8C-30-5-42-3-49-3.500C-52-4-52-6-50-7Z" style="fill:#8f3526"/><path d="M-30-22Q-26-18.500-21-20.500" style="fill:none;stroke:#1c0403;stroke-width:1.800;stroke-linecap:round"/><circle cx="-50" cy="-5.800" r="2" style="fill:#1c0403"/><path d="M46-10C52 6 14 8-8 3C-20 0-30-1-37 1C-28-9-10-11 4-9C20-7 36-6 46-10Z" style="fill:#8f2a1c"/><path d="M-37 1C-28-9-18-10-9-10C-14-6-13-1-8 3C-20 0-30-1-37 1Z" style="fill:#a34c39"/></g>`;
+
+/** An observatory with its roof open, its foot's middle at (x, y) and w px wide. */
+const observatory = (x, y, w) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(w / 100)})"><path d="M-38 0V-34H38V0Z" style="fill:#1f0503"/><path d="M12 0V-34H38V0Z" style="fill:#140302"/><path d="M-42-34A42 42 0 0 1 42-34Z" style="fill:#2c0704"/><path d="M14-73.600A42 42 0 0 1 42-34H18Q24-54 14-73.600Z" style="fill:#1f0503"/><path d="M6-75.500A42 42 0 0 1 25-67.700L15-34H2Z" style="fill:#7a1d14"/><path d="M7-34L22-68L27-65L16-34Z" style="fill:#2c0704"/><path d="M-44-37H44V-31H-44Z" style="fill:#45100a"/><path d="M-26 0V-18A6 6 0 0 1-14-18V0Z" style="fill:#5c140d"/><path d="M-6-22H4V-13H-6ZM20-22H28V-13H20Z" style="fill:#8f2a1c"/></g>`;
+
+/**
+ * Night Red: a camp under the stars, on a night with a thin moon. A tent with
+ * its lamp on, a telescope, a fox asleep and an observatory on the far hill,
+ * all in dim reds. Nothing moves and nothing is bright.
+ */
+function nightRed(r) {
+  const { W, H, M, wide } = view();
+  const small = H < 500;
+  const ground = H * (wide ? 0.86 : 0.89);
+  // the sky: black, but for the last of the light behind the hills
+  let h =
+    defs(redPaint()) +
+    el('bg-glow', { background: `linear-gradient(#000 ${wide ? 58 : 66}%, #1d0402 ${wide ? 84 : 87}%)` });
+  // stars, most of them along the Milky Way, which crosses the sky at a slant
+  const REDS = ['#d63a30', '#c23b31', '#ff5c4d'];
+  let sky = starDust(r, 70, () => [r() * W, H * 0.84 * r()], [1, 2.6], [0.2, 0.5], REDS);
+  const [ax, ay, bx, by] = wide
+    ? [W * 0.3, H * 0.8, W * 0.72, -H * 0.05]
+    : [-W * 0.1, H * 0.74, W * 1.02, H * 0.2];
+  sky += starDust(
+    r,
+    240,
+    () => {
+      const t = r();
+      const off = (r() + r() + r() - 1.5) * M * 0.24;
+      const far = Math.hypot(bx - ax, by - ay);
+      return [ax + (bx - ax) * t - ((by - ay) / far) * off, ay + (by - ay) * t + ((bx - ax) / far) * off];
+    },
+    [0.8, 1.8],
+    [0.1, 0.34],
+    REDS
+  );
+  const groups = wide
+    ? [
+        ['dipper', W * 0.055, H * 0.14, (M * 0.38) / 74, 4],
+        ['queen', W * 0.075, H * 0.47, (M * 0.24) / 56, -8],
+        ['hunter', W * 0.905, H * 0.36, (M * 0.3) / 72, 8],
+      ]
+    : [
+        ['dipper', W * 0.07, H * 0.045, (M * 0.5) / 74, 5],
+        ['hunter', W * 0.76, H * 0.32, (M * 0.36) / 72, 8],
+        ['queen', W * 0.07, H * 0.51, (M * 0.32) / 56, -8],
+      ];
+  for (const [name, x, y, k, a] of groups) sky += starGroup(name, x, y, k, a);
+  sky += redMoon(W * 0.8, H * (wide ? 0.15 : 0.135), M * 0.085);
+  h += `${screen(sky)}<div class="bs-nightsky"></div>`; // (the win's meteors go here)
+
+  // the far hills with the observatory, the pines, and the camp on the near hill
+  let land1 = land(
+    [
+      [0, ground - H * 0.055],
+      [W * 0.22, ground - H * 0.085],
+      [W * 0.5, ground - H * 0.03],
+      [W * 0.78, ground - H * 0.07],
+      [W, ground - H * 0.045],
+    ],
+    W,
+    H,
+    '#0d0201'
+  );
+  land1 += observatory(
+    W * (wide ? 0.19 : 0.24),
+    ground - H * (wide ? 0.076 : 0.077),
+    M * (wide ? 0.13 : 0.17)
+  );
+  let pines = '';
+  const sides = wide ? [0.012, 0.042, 0.08, 0.93, 0.962, 0.992, 0.52, 0.545] : [0.01, 0.07, 0.95, 1.0, 0.86];
+  for (const x of sides)
+    pines += darkPine(r, W * x, ground + H * 0.03, M * between(r, 0.17, 0.3) * (wide ? 1 : 1.1));
+  land1 += `<path d="${pines}" style="fill:#050000"/>`;
+  land1 += land(
+    [
+      [0, ground + H * 0.006],
+      [W * 0.3, ground + H * 0.022],
+      [W * 0.62, ground - H * 0.004],
+      [W, ground + H * 0.014],
+    ],
+    W,
+    H,
+    '#070100'
+  );
+  // tufts of grass
+  let grass = '';
+  for (let i = 0; i < W / 26; i++) {
+    const [x, y, q] = [r() * W, between(r, ground + H * 0.045, H), between(r, 4, 9)];
+    grass += `M${fx(x)} ${fx(y)}l${fx(-q * 0.4)} ${fx(-q)}M${fx(x)} ${fx(y)}l${fx(q * 0.1)} ${fx(-q * 1.25)}M${fx(x)} ${fx(y)}l${fx(q * 0.5)} ${fx(-q * 0.85)}`;
+  }
+  land1 += `<path d="${grass}" style="fill:none;stroke:#330a06;stroke-width:1.2;stroke-linecap:round"/>`;
+  const foot = ground + H * (wide ? (small ? 0.09 : 0.075) : 0.06);
+  const [tent, fox, scope] = wide ? [W * 0.7, W * 0.795, W * 0.865] : [W * 0.34, W * 0.565, W * 0.76];
+  const size = M * (wide ? 0.2 : 0.27);
+  // (the lamp's light on the grass)
+  land1 += `<path d="${oval(tent, foot + size * 0.03, size * 0.62, size * 0.07)}" style="fill:#5c140d;fill-opacity:.4"/>`;
+  land1 +=
+    litTent(tent, foot, size) +
+    sleepingFox(fox, foot + size * 0.06, size * 0.44) +
+    stargazer(scope, foot + size * 0.02, size * 0.95);
+  h += strip(land1, ground - M * 0.36);
+  layout.nightRed = { M, ground, groups, tent: [tent, foot, size] };
+  return h;
+}
+
+/** What a meteor is painted with. */
+const meteorPaint = () =>
+  lin(
+    'bs-meteor',
+    [
+      [0, '#d63a30', 0],
+      [1, '#ff6a58', 0.9],
+    ],
+    [0, 0, 1, 0]
+  );
+/** A meteor that starts at (x, y) and goes `far` px in the direction `a` (degrees, clockwise from the right), at t s. long: its length. */
+const meteor = (x, y, a, long, far, t) =>
+  el(
+    'bs-tilt',
+    { left: `${fx(x)}px`, top: `${fx(y)}px`, transform: `rotate(${deg(a)})` },
+    sprite(
+      'bs-meteor',
+      0,
+      -1.5,
+      long,
+      3,
+      '0 0 100 3',
+      '<path d="M0 1.5L98 .6Q100 1.5 98 2.4Z" style="fill:url(#bs-meteor)"/>',
+      { '--far': `${fx(far)}px`, '--t': `${fx(t)}s` }
+    )
+  );
+
+/** The tent's lamp burning higher (the tent's foot, across and down, and its width, as `litTent`). */
+const tentGlow = (x, y, w) =>
+  defs(
+    rad('bs-tentglow', [
+      [0, '#d63a30', 0.42],
+      [0.5, '#8f1f18', 0.2],
+      [1, '#8f1f18', 0],
+    ])
+  ) +
+  sprite(
+    'bs-tentglow',
+    x - w * 0.9,
+    y - w * 1.05,
+    w * 1.8,
+    w * 1.4,
+    '-90 -105 180 140',
+    '<ellipse cy="-24" rx="78" ry="58" style="fill:url(#bs-tentglow)"/>'
+  );
+
+/**
+ * Night Red's win, still a dim one: the groups of stars light up one after
+ * another, a few meteors cross the sky, and the lamp in the tent burns higher.
+ */
+function nightRedWin(r, W, H) {
+  const { M, ground, groups, tent } = layout.nightRed;
+  let sky = defs(meteorPaint());
+  groups.forEach(([name, x, y, k, a], i) => {
+    const { w, h } = STAR_GROUPS[name];
+    const reach = Math.hypot(w, h) * k; // (however it's turned, it's in this square)
+    const [left, top, across] = [x - reach * 0.3, y - reach * 0.3, reach * 1.4];
+    sky += sprite(
+      'bs-starry',
+      left,
+      top,
+      across,
+      across,
+      [left, top, across, across].map(fx).join(' '),
+      starGroup(name, x, y, k, a, 0.8),
+      { '--t': `${fx(0.25 + i * 0.5)}s` }
+    );
+  });
+  for (let i = 0; i < 9; i++) {
+    const [x, y] = [W * ((i * 0.618 + 0.1) % 1) * 1.1, ground * between(r, 0.02, 0.45)];
+    sky += meteor(
+      x,
+      y,
+      between(r, 144, 152),
+      M * between(r, 0.16, 0.34),
+      M * between(r, 0.5, 0.8),
+      0.25 + i * 0.3
+    );
+  }
+  return [sky, tentGlow(...tent)];
 }
 
 // ======================================================================
@@ -2381,6 +2670,8 @@ export const SPECIAL_SEEDS = {
 };
 
 export const SPECIAL_WINS = {
+  // dim, as the theme is: the groups of stars light up, a few meteors pass, and the tent's lamp burns higher
+  'night-red': { draw: nightRedWin, into: ['.bs-nightsky', null] },
   // extra, extra: front pages spin in and papers tumble across, while the paragraphs set themselves faster
   newspaper: { speed: 3, draw: newspaperWin },
   // the rocket on the drawing comes to life and climbs off the sheet; the gears spin

@@ -8,6 +8,56 @@
   --veil: 70%; /* a page of lines: busy behind letters, so more is covered */
 }
 
+/* ---------- Night Red (it keeps still: these are its win) ---------- */
+.bs-nightsky {
+  inset: 0;
+}
+/* a group of stars lights up, and stays lit, */
+.bs-starry {
+  opacity: 0;
+  will-change: opacity;
+  animation: bs-starry 0.75s ease-out var(--t) forwards;
+}
+@keyframes bs-starry {
+  to {
+    opacity: 1;
+  }
+}
+/* a meteor crosses the sky, along its own length, */
+.bs-meteor {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-meteor 1s linear var(--t) both;
+}
+@keyframes bs-meteor {
+  0% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
+  }
+}
+/* and the lamp in the tent burns higher */
+.bs-tentglow {
+  will-change: opacity;
+  animation: bs-tentglow 1s ease-in-out 4 alternate;
+}
+@keyframes bs-tentglow {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* ---------- Newspaper ---------- */
 /* a line of text being set: the paper over it slides off, and later comes back */
 .bs-set {

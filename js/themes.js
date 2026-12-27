@@ -849,8 +849,8 @@ export const THEMES = [
     scheme: 'light',
   }),
   // For playing in the dark: dim red on black, which is easy on eyes used to
-  // the dark and doesn't light up the room. Its background (a moon and a few
-  // stars) never moves.
+  // the dark and doesn't light up the room. Its background (a camp under the
+  // stars) keeps still, and its win is a dim one.
   theme('night-red', 'Night Red', 'special', {
     bg: '#000000',
     surface: '#120100',

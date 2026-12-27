@@ -116,7 +116,7 @@ export const lamp = (size) => box(size, size, defs(glowPaint()) + screen(streetL
 export const snowCrystal = (size) => box(size, size, sprite('winter-lights-turning', size * 0.1, size * 0.1, size * 0.8, size * 0.8, '-50 -50 100 100', CRYSTAL_FLAKE));
 
 /** Snow falling at night, filling a box of `w` x `h` px. */
-export const snow = (w, h) => box(w, h, el('bg-glow', { background: 'linear-gradient(#0a1630, #2a4a82)' }) + snowfall(seeded(6), w, h, Math.max(w, h) * 0.8), 'winter-lights-cut');
+export const snow = (w, h) => box(w, h, el('bg-glow', { background: 'linear-gradient(#0a1630, #2a4a82)' }) + [6, 7].map((seed) => snowfall(seeded(seed), w, h, Math.max(w, h) * 0.7)).join(''), 'winter-lights-cut');
 @@css
 /* a snow crystal on its own, turning */
 .winter-lights-turning {

@@ -1,0 +1,155 @@
+/*! Night Red, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for night-red.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.night-red {
+  position: relative;
+}
+.night-red-scene,
+.night-red-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.night-red-scene {
+  background: #000000;
+}
+.night-red > * {
+  position: absolute;
+}
+.night-red svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.night-red-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.night-red-glow {
+  inset: 0;
+}
+
+.night-red-nightsky {
+  inset: 0;
+}
+
+/* a meteor crosses the sky, along its own length, */
+.night-red-meteor {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: night-red-meteor 1s linear var(--t) both;
+}
+@keyframes night-red-meteor {
+  0% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
+  }
+}
+
+/* and the lamp in the tent burns higher */
+.night-red-tentglow {
+  will-change: opacity;
+  animation: night-red-tentglow 1s ease-in-out 4 alternate;
+}
+@keyframes night-red-tentglow {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* a sliver of light: the tilt is on the outside, so what's inside only slides */
+.night-red-tilt {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.night-red-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: night-red-win 4s ease-in-out both;
+}
+@keyframes night-red-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.night-red-win > * {
+  position: absolute;
+}
+
+/* a group of stars lights up, and stays lit, */
+.night-red-starry {
+  opacity: 0;
+  will-change: opacity;
+  animation: night-red-starry 0.75s ease-out var(--t) forwards;
+}
+@keyframes night-red-starry {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a meteor in the shower: now and then, over and over */
+.night-red-shower {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: night-red-shower 9s linear var(--t) infinite;
+}
+@keyframes night-red-shower {
+  0% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  3%,
+  8% {
+    opacity: 0.85;
+  }
+  13%,
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .night-red * {
+    animation: none !important;
+  }
+}
+.reduce-motion .night-red * {
+  animation: none !important;
+}

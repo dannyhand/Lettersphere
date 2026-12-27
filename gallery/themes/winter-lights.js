@@ -537,7 +537,7 @@ export const snow = (w, h) =>
     w,
     h,
     el('winter-lights-glow', { background: 'linear-gradient(#0a1630, #2a4a82)' }) +
-      snowfall(seeded(6), w, h, Math.max(w, h) * 0.8),
+      [6, 7].map((seed) => snowfall(seeded(seed), w, h, Math.max(w, h) * 0.7)).join(''),
     'winter-lights-cut'
   );
 

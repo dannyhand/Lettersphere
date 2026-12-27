@@ -91,9 +91,11 @@ goes away.
 - Special themes also change how the squares and wheel look
   (`css/themes-special.css`). Free: High contrast, Monochrome, Color-safe
   (blue/orange plus patterns, for colour-blind players), Night Red (dim red on
-  black, still background), Castle and Treasure (below), Neon. Token: 3 more Neons, Newspaper (a printed
-  crossword grid), Blueprint (dashed outlines), Prism (each word its own
-  colour), Winter Lights (snow on the squares, lights round the wheel).
+  black, for playing in the dark: its background, a camp under the stars, keeps
+  still, and its win is dim too), Castle and Treasure (below), Neon. Token: 3 more
+  Neons, Newspaper (a printed crossword grid), Blueprint (dashed outlines), Prism
+  (each word its own colour), Winter Lights (snow on the squares, lights round the
+  wheel).
 - Castle and Treasure (free) look like an old computer game: 3D scenes in big
   pixels (a castle by day with a windmill, sheep and waving flags; a dragon
   asleep on its gold), with every page in cut stone and pixel lettering
