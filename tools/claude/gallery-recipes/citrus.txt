@@ -1,8 +1,8 @@
 @@about
-Inside a glass of something cold and fizzy: slices of orange, lemon, lime, grapefruit and blood orange turning slowly, mint leaves, and bubbles streaming up to the surface. It's all SVG and CSS.
+Inside a glass of something cold and fizzy: slices of orange, lemon, lime, grapefruit and blood orange turning slowly, cubes of ice, a striped paper straw, mint leaves, and bubbles streaming up to the surface. It's all SVG and CSS.
 @@one slice
 @@call slice(160, 'lime')
-@@win The slices burst with juice and the drink fizzes over.
+@@win Fresh slices plunge into the drink, the biggest ones there squirt juice, and it all fizzes over.
 @@things
 /** A slice of fruit, `size` px across, turning slowly. kind: 'orange', 'lemon', 'lime', 'grapefruit' or 'blood' (a blood orange). Another `seed` cuts another one. */
 export const slice = (size, kind = 'orange', seed = 74) =>
@@ -27,6 +27,29 @@ export const halfSlice = (size, kind = 'lemon', seed = 5) =>
       `<div class="citrus-half">${citrusSlice(seeded(seed), kind)}</div>`
     )
   );
+
+/** A slice squirting juice again and again, all of it `size` px across. The same kinds as slice(). */
+export function juicy(size, kind = 'blood', seed = 11) {
+  const r = seeded(seed);
+  const s = size * 0.54;
+  const q = size / 2;
+  return box(
+    size,
+    size,
+    `<svg class="citrus-spurt" viewBox="${fx(-q)} ${fx(-q)} ${fx(size)} ${fx(size)}">${juice(r, kind, s * 0.5)}</svg>` +
+      el('citrus-turn', { left: `${fx(q - s / 2)}px`, top: `${fx(q - s / 2)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` }, citrusSlice(r, kind))
+  );
+}
+
+/** A cube of ice, `size` px across, rocking. */
+export const iceCube = (size) =>
+  box(size, size, el('citrus-sway', { left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px`, '--lean': '-8deg' }, ICE_CUBE));
+
+/** A striped paper straw leaning across a box of `w` x `h` px, from its top edge to its bottom one. */
+export function straw(w, h) {
+  const M = Math.min(w, h);
+  return box(w, h, screen(paperStraw(w / 2 + M * 0.22, -M * 0.05, w / 2 - M * 0.22, h + M * 0.05, M * 0.17)), 'citrus-cut');
+}
 
 /** A mint leaf, `size` px long, on its slant. */
 export const mintLeaf = (size) =>
@@ -130,6 +153,31 @@ export const glint = (size) =>
     transform: rotate(calc(var(--lean) + 7deg)) translateY(-2%);
   }
 }
+/* the juice squirting out of a slice, again and again */
+.citrus-spurt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+  animation: citrus-spurt 2.4s infinite;
+}
+@keyframes citrus-spurt {
+  0% {
+    transform: scale(0.42);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  8%,
+  28% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    transform: translateY(3%) scale(1);
+    opacity: 0;
+  }
+}
 /* one big bubble */
 .citrus-blob {
   border-radius: 50%;
@@ -177,10 +225,13 @@ export const glint = (size) =>
 { id: 'lime', name: { en: 'Lime slice', es: 'Rodaja de lima' }, draw: (s) => slice(s, 'lime') },
 { id: 'surface', name: { en: 'Top of the drink', es: 'Superficie de la bebida' }, fills: true, wide: true, draw: (w, h) => surface(w, h) },
 { id: 'lemon', name: { en: 'Lemon slice', es: 'Rodaja de limón' }, draw: (s) => slice(s, 'lemon') },
+{ id: 'ice', name: { en: 'Ice cube', es: 'Cubito de hielo' }, draw: (s) => iceCube(s) },
 { id: 'mint', name: { en: 'Mint leaf', es: 'Hoja de menta' }, draw: (s) => mintLeaf(s) },
 { id: 'grapefruit', name: { en: 'Grapefruit slice', es: 'Rodaja de pomelo' }, draw: (s) => slice(s, 'grapefruit') },
+{ id: 'juicy', name: { en: 'Slice squirting juice', es: 'Rodaja soltando zumo' }, draw: (s) => juicy(s) },
 { id: 'bubbles', name: { en: 'Bubbles', es: 'Burbujas' }, fills: true, draw: (w, h) => bubbles(w, h) },
 { id: 'blood-orange', name: { en: 'Blood orange slice', es: 'Rodaja de naranja sanguina' }, draw: (s) => slice(s, 'blood') },
+{ id: 'straw', name: { en: 'Paper straw', es: 'Pajita de papel' }, fills: true, draw: (w, h) => straw(w, h) },
 { id: 'half', name: { en: 'Half slice', es: 'Media rodaja' }, draw: (s) => halfSlice(s) },
 { id: 'bubble', name: { en: 'Bubble', es: 'Burbuja' }, draw: (s) => bubble(s) },
 { id: 'glint', name: { en: 'Glint', es: 'Destello' }, draw: (s) => glint(s) },

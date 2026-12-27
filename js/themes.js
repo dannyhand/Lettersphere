@@ -242,7 +242,7 @@ export const THEMES = [
     cellEmpty: '#e6cba0',
     shadow: '69, 41, 26',
   }),
-  // a cold fizzy drink from inside the glass: citrus slices, mint, bubbles
+  // a cold fizzy drink from inside the glass: citrus slices, ice, a straw, mint, bubbles
   theme('citrus', 'Citrus', 'light', {
     premium: true,
     bg: '#fffbe4',
