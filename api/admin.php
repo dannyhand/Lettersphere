@@ -127,7 +127,7 @@ if ($origin !== '') {
 
 $in = json_decode((string) file_get_contents('php://input', false, null, 0, 1 << 20), true);
 if (!is_array($in)) fail(400, 'Bad request.');
-$action = (string) ($in['action'] ?? '');
+$action = text($in['action'] ?? '');
 
 /** The password hash, or '' if it hasn't been set yet. */
 function passwordHash(string $dir): string
@@ -300,7 +300,7 @@ try {
     // The Players tab: a page of players, newest activity first, or a search by name or 10-digit ID.
     if ($action === 'players') {
         // a name (part of it), a 10-digit player ID, or nothing: most recent first
-        $q = trim((string) ($in['q'] ?? ''));
+        $q = trim(text($in['q'] ?? ''));
         $off = offset($in['offset'] ?? 0);
         $sql = 'SELECT ' . PLAYER_COLUMNS . ' FROM players p';
         $args = [];
@@ -446,8 +446,8 @@ try {
         $date = function ($v) {
             return is_string($v) && preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $v, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $v : null;
         };
-        $name = trim(preg_replace('/\s+/u', ' ', (string) ($e['name'] ?? '')));
-        $message = trim(str_replace("\r", '', (string) ($e['message'] ?? '')));
+        $name = trim(preg_replace('/\s+/u', ' ', text($e['name'] ?? '')));
+        $message = trim(str_replace("\r", '', text($e['message'] ?? '')));
         $message = preg_replace("/\n{3,}/", "\n\n", $message); // at most one empty line in a row
         $starts = $date($e['starts'] ?? null);
         $ends = $date($e['ends'] ?? null);
@@ -677,7 +677,7 @@ try {
         }
         $kept = count($rows) - $online;
         // (names are looked through here, not by the database: they're inside each save's summary)
-        $q = trim((string) ($in['q'] ?? ''));
+        $q = trim(text($in['q'] ?? ''));
         if ($q !== '') {
             $has = fn(string $name) => function_exists('mb_stripos') ? mb_stripos($name, $q) !== false : stripos($name, $q) !== false;
             $rows = array_values(array_filter($rows, fn($r) => $has($r['name'])));

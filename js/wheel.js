@@ -78,6 +78,9 @@ export class LetterWheel {
     el.addEventListener('pointercancel', (e) => this.up(e, true));
     // Fires after pointerup too; up() ignores it once the swipe has ended.
     el.addEventListener('lostpointercapture', (e) => this.up(e));
+    // A finger held still on a letter isn't asking for the browser's own menu
+    // (a Windows tablet opens one, which would cut the swipe short).
+    el.addEventListener('contextmenu', (e) => this.activeId !== null && e.preventDefault());
   }
 
   /** Show a new set of letters in the order given (the level file's order). */
@@ -90,9 +93,13 @@ export class LetterWheel {
     this.render();
   }
 
-  /** Rearrange the letters randomly (local to this player only). */
+  /**
+   * Rearrange the letters randomly (local to this player only). Letters picked
+   * with the keyboard stay picked, wherever they go. Returns false during a
+   * swipe, when nothing moves.
+   */
   shuffle() {
-    if (this.path.length) return;
+    if (this.activeId !== null) return false;
     const prev = this.order.join(',');
     // a few tries so the letters visibly move
     for (let tries = 0; tries < 8 && this.order.join(',') === prev; tries++) {
@@ -102,6 +109,8 @@ export class LetterWheel {
       }
     }
     this.layout();
+    this.queueDraw(); // (the line through the letters picked follows them)
+    return true;
   }
 
   /** Build the letter elements (and the SVG for the lines) for `letters`, sized for how many there are. */
@@ -172,6 +181,7 @@ export class LetterWheel {
   /** A press: starts a swipe if it's on a letter (and hides a nudge while the wheel is in use). */
   down(e) {
     if (this.activeId !== null) return; // ignore a second finger
+    if (e.button) return; // (a right click, say: only the main button, a finger or a pen swipes)
     this.rect = this.el.getBoundingClientRect();
     const p = this.toLocal(e);
     const i = this.hit(p);

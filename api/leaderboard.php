@@ -94,6 +94,12 @@ function fail(int $status, string $message): void
     reply($status, ['error' => $message]);
 }
 
+/** A value from a request as text ('' for a list or anything else that has none). */
+function text($v): string
+{
+    return is_scalar($v) ? (string) $v : '';
+}
+
 /** A keyed hash: the same ID always gives the same value, but it can't be turned back into the ID. */
 function hashOf(string $value, string $secret): string
 {
@@ -1191,9 +1197,9 @@ $raw = file_get_contents('php://input', false, null, 0, 4096);
 $in = json_decode((string) $raw, true);
 if (!is_array($in)) fail(400, 'Bad request.');
 
-$id = (string) ($in['id'] ?? '');
+$id = text($in['id'] ?? '');
 if (!preg_match('/^\d{10}$/', $id)) fail(400, 'Bad player ID.');
-$level = (string) ($in['level'] ?? '');
+$level = text($in['level'] ?? '');
 $isLevel = preg_match('/^[1-9]\d{0,3}$/', $level) && (int) $level <= MAX_LEVEL;
 $isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1])
     && substr($level, 6) >= DAILY_FROM;

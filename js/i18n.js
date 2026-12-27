@@ -86,6 +86,9 @@ export function num(n) {
   return Number(n).toLocaleString(lang);
 }
 
+/** Bonus points as shown to people: whole when whole, else as many decimals as needed (2.25, 0.5). */
+export const showPoints = (n) => num(Math.round(n * 100) / 100);
+
 /** A count with its word, e.g. countOf('count.token', 3) -> "3 tokens". */
 export function countOf(key, n, vars = {}) {
   return tr(key, { ...vars, n: num(n), count: n });

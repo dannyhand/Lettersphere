@@ -17,6 +17,16 @@ import { CONFIG } from './config.js';
 import { Store } from './storage.js';
 import { tr } from './i18n.js';
 
+/**
+ * The level Play continues from, which is also the highest one open: a whole
+ * number from 1. (Anything else saved there, in a hand-edited backup say, reads
+ * as 1.) One more than the last level there is when every level is done.
+ */
+export function levelReached() {
+  const n = Store.get('currentLevel', 1);
+  return Number.isInteger(n) && n >= 1 && n < 100000 ? n : 1;
+}
+
 // ---------------- bonus points -> free hints ----------------
 /** Only the keys of `defaults`, each a finite number (anything damaged reads as the default). */
 function numbers(saved, defaults) {
@@ -206,10 +216,14 @@ export const BonusSeen = {
 
 // ---------------- words found (Dictionary marks) ----------------
 let foundSet = null; // read from Store once, then kept in memory
+let foundText = null; // the saved text it's the same as
 export const Found = {
   /** Every word ever found, board or bonus (a Set; don't change it, use add). */
   set() {
-    if (!foundSet) foundSet = new Set(Store.get('found', []));
+    if (!foundSet) {
+      foundText = Store.raw('found');
+      foundSet = new Set(Store.get('found', []));
+    }
     return foundSet;
   },
   /** Found before? */
@@ -218,20 +232,25 @@ export const Found = {
   },
   /** A word found (saved straight away). */
   add(word) {
-    const s = this.set();
-    if (s.has(word)) return;
-    s.add(word);
-    Store.set('found', [...s]);
+    if (this.has(word)) return;
+    // (another tab with the game has found words since: they'd be lost if this
+    // one saved its old list over them)
+    if (Store.raw('found') !== foundText) this.reset();
+    Store.set('found', [...this.set().add(word)]);
+    foundText = Store.raw('found');
   },
   /** Every found word, alphabetically (the Dictionary's "Found" list). */
   sorted() {
     return [...this.set()].sort();
   },
-  /** Forget the copy in memory (after a reset or an import changed 'found' underneath). */
+  /** Forget the copy in memory (after an import, or another tab, changed 'found' underneath). */
   reset() {
     foundSet = null;
   },
 };
+Store.onOtherTab((key) => {
+  if (key === null || key === 'found') Found.reset();
+});
 
 // ---------------- lifetime stats ----------------
 // Every count the Stats screen and the achievements read. A new one needs a
@@ -371,6 +390,8 @@ export const BACKUP_KEYS = [
   'starRank', // the highest star total and the Star Ranks it earned (js/ranks.js)
   'pets', // the pets found, their hearts, what they wear and who's out (js/pets.js)
 ];
+/** Does a backup or an online save carry this saved value? (Those keys, and the player ID, which goes beside them.) */
+export const inBackup = (key) => key === 'playerId' || BACKUP_KEYS.includes(key);
 
 // Saved values that are put together with a loaded save's, not replaced by
 // it: key -> (the loaded value, or undefined) => the value to keep. Filled in

@@ -53,7 +53,7 @@
 //
 // Code style: Prettier (tools/node_modules/.bin/prettier), comments in plain
 // English saying why, not just what.
-import { CONFIG, starTiers, timeStars, challengeBump, showPoints } from './config.js';
+import { CONFIG, starTiers, timeStars, challengeBump } from './config.js';
 import { Store, Settings } from './storage.js';
 import { THEMES, MODES, applyTheme, getTheme, themeByCode, themeCode } from './themes.js';
 import { Unlocks, PERKS } from './unlocks.js';
@@ -65,7 +65,7 @@ import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
 import { Daily, todayKey, daysBefore, firstDay, isPlayable } from './daily.js';
 import { Sound } from './audio.js';
-import { Wallet, Found, Stats, Backup, playerId, PLAYER_ID } from './progress.js';
+import { Wallet, Found, Stats, Backup, levelReached, playerId, PLAYER_ID } from './progress.js';
 import { Purchases } from './purchases.js';
 import { Game } from './game.js';
 import { Native } from './native.js';
@@ -87,7 +87,17 @@ import { renderSky } from './sky.js';
 import { Pets, PETS } from './pets.js';
 import { PetPlaces } from './pet-places.js';
 import { renderPets, renderPet, choosePet, stopPets, fillPetCard, fillPetGifts } from './pet-page.js';
-import { tr, applyI18n, language, num, countOf, LANGUAGES, pickLanguage, loadLanguage } from './i18n.js';
+import {
+  tr,
+  applyI18n,
+  language,
+  num,
+  countOf,
+  showPoints,
+  LANGUAGES,
+  pickLanguage,
+  loadLanguage,
+} from './i18n.js';
 
 // The game's language: the one picked in Options, else the device's (Spanish
 // on a Spanish phone), else English. Loaded before anything is drawn: every
@@ -153,13 +163,15 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), TOAST_MS);
 }
 
+let answerQuestion = null; // answers the question that's up, if there is one (confirmBox)
 /**
  * Ask yes or no: resolves true (yes) or false (Cancel, or `no`'s wording).
  * With `alt`, a second choice between them, which resolves 'alt'. The yes
  * button is red (a warning) unless `calm`: then it's the theme's accent colour,
  * for a question that isn't about losing or spending anything, and the second
  * choice is then drawn as a quieter outlined button, so the two can be told
- * apart. With `dismiss`, a tap outside the card is a no as well.
+ * apart. With `dismiss`, a tap outside the card is a no as well. With `hold`,
+ * a level's timer waits while the question is up (one the player didn't ask for).
  */
 function confirmBox(
   title,
@@ -167,8 +179,9 @@ function confirmBox(
   yes = tr('confirm.confirmYes'),
   alt = null,
   no = tr('confirm.confirmNo'),
-  { calm = false, dismiss = false } = {}
+  { calm = false, dismiss = false, hold = false } = {}
 ) {
+  answerQuestion?.(false); // (another one is still up: this one takes its place, and that one is a no)
   return new Promise((resolve) => {
     $('confirm-yes').classList.toggle('btn-danger', !calm);
     $('confirm-yes').classList.toggle('btn-primary', calm);
@@ -180,12 +193,23 @@ function confirmBox(
     $('confirm-no').textContent = no;
     $('confirm-alt').hidden = !alt;
     $('confirm-alt').textContent = alt || '';
+    // The keys go to the card while it's up, and back to where they were after
+    // it: a press of Enter would press the button that asked, under the card, again.
+    const from = document.activeElement;
     $('confirm-overlay').hidden = false;
+    $('confirm-card').focus({ preventScroll: true });
+    questionHolds = hold;
+    holdForPopups();
     // (the buttons' onclick is replaced each time, so only this box's answer resolves)
     const done = (v) => {
+      answerQuestion = null;
       $('confirm-overlay').hidden = true;
+      from?.focus?.({ preventScroll: true });
+      questionHolds = false;
+      holdForPopups();
       resolve(v);
     };
+    answerQuestion = done;
     $('confirm-yes').onclick = () => done(true);
     $('confirm-alt').onclick = () => done('alt');
     $('confirm-no').onclick = () => done(false);
@@ -195,10 +219,8 @@ function confirmBox(
 }
 
 // ---------------- progress ----------------
-/** Highest unlocked level (the one to play next). */
-const currentLevel = () => Store.get('currentLevel', 1);
 /** Highest level that can be opened: all of them after "Unlock all levels" in Options. */
-const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : currentLevel());
+const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : levelReached());
 
 // ---------------- game ----------------
 // The one Game (js/game.js) for the whole app: it plays whichever level or
@@ -356,18 +378,16 @@ document.addEventListener('visibilitychange', () => {
 function askPaidHint() {
   if (paidHintAsked || !Purchases.available) return false;
   paidHintAsked = true;
-  game.hold(true);
   confirmBox(
     tr('play.paidHintTitle'),
     tr('play.paidHintText'),
     tr('play.paidHintYes'),
     tr('shop.title'),
     tr('confirm.confirmNo'),
-    { calm: true, dismiss: true }
-  ).then((answer) => {
-    holdForPopups(); // (the timer runs again, unless Help or an event is over the level)
-    if (answer === true) game.hint(true);
-    else if (answer === 'alt') go('themes');
+    { calm: true, dismiss: true, hold: true }
+  ).then((choice) => {
+    if (choice === true) game.hint(true);
+    else if (choice === 'alt') go('themes');
   });
   return true;
 }
@@ -392,6 +412,7 @@ const game = new Game({
   // (a level put up: if "More free hints" is showing, it's put up afresh)
   onLevelChange: (level) => {
     updateNav(level);
+    closeDefinitions(); // (of a word on the last level, if a reminder was tapped while it was open)
     raiseShopTip();
     PetPlaces.refresh(); // (the pets find squares to stand on)
   },
@@ -403,8 +424,9 @@ const game = new Game({
 PetPlaces.init(game.board);
 let lastPlayed = null; // the level number on the win screen
 
-// Each call gets a ticket; if the player taps again before the level has
-// loaded (e.g. Next, Next), only the newest request is started.
+// Each request for a level or a Daily Puzzle gets a ticket; if the player taps
+// again before it has loaded (e.g. Next, Next), only the newest one is started,
+// and none is if they've gone to another page meanwhile (see hashchange).
 let playTicket = 0;
 
 /**
@@ -428,7 +450,9 @@ async function playLevel(n, { ask = true } = {}) {
   try {
     level = await Levels.get(n);
   } catch {
+    if (ticket !== playTicket) return;
     toast(tr('play.loadFailed'));
+    if (!document.querySelector('.screen.active')) go('menu'); // (the game was opened on this level: there's nothing to go back to)
     return;
   }
   if (ticket !== playTicket) return;
@@ -448,14 +472,16 @@ async function playDaily(key = todayKey()) {
   // Coming back to a day that's still loaded isn't "changing level".
   const resuming = game.level?.daily === key;
   if (!resuming && !(await okToLeave(null))) return;
-  await Levels.init();
+  const ticket = ++playTicket;
   let puzzle;
   try {
+    await Levels.init();
     puzzle = await Daily.getPuzzle(key);
   } catch {
-    toast(tr('play.dailyLoadFailed'));
+    if (ticket === playTicket) toast(tr('play.dailyLoadFailed'));
     return;
   }
+  if (ticket !== playTicket) return;
   // Only today's puzzle, started today, counts toward the streak.
   puzzle.live = key === todayKey();
   await game.start(puzzle, Daily.scoreKey(puzzle.daily));
@@ -642,7 +668,7 @@ let petWin = { found: null, earned: [] }; // the pet this win found, and what th
 /**
  * The game's onComplete: called the moment a level is solved (before the win
  * card animates in). Credits tokens, starts the theme's win effect, marks the
- * Daily Puzzle done for the streak, and moves currentLevel past this level.
+ * Daily Puzzle done for the streak, and moves Play on to the next level.
  */
 function unlockAfter(level) {
   tokenNote = Unlocks.sync();
@@ -660,7 +686,9 @@ function unlockAfter(level) {
   // counts toward the daily streak only when it's that day's puzzle, played on the day
   if (level.daily && level.live) Daily.markDone(level.daily);
   const n = level.level;
-  if (typeof n === 'number' && n >= currentLevel()) Store.set('currentLevel', n + 1);
+  // Play goes on with the level after it. (With every level unlocked, a win further
+  // on leaves Play where it was, as Options says when they're unlocked.)
+  if (n === levelReached()) Store.set('currentLevel', n + 1);
   updateNav(level);
   // Theme Shuffle may change the theme with the next level. Its background
   // is made now, while the Level Complete card is up and nothing else is
@@ -756,13 +784,11 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
   $('win-token').classList.remove('spin');
   if (tokenNote) {
     notes.unshift(tr(Unlocks.packOwned() ? 'win.winToken' : 'win.tokenEarned')); // (nothing to spend it on)
+    tokenNote = 0;
   }
   dudsLeft = dudsAll = rocketDuds;
   showDud();
-  if (rocketsWon) {
-    notes.unshift(tr('win.rocketsWon', { n: rocketsWon }));
-    tokenNote = 0;
-  }
+  if (rocketsWon) notes.unshift(tr('win.rocketsWon', { n: rocketsWon }));
   lastShare = shareText(level.daily ? `daily-${level.daily}` : String(n), entry);
   $('win-note').textContent = notes.join(' · ');
 
@@ -863,11 +889,20 @@ $('btn-win-retry').addEventListener('click', () => {
   game.restart();
   restartAnim($('btn-restart'), 'spin-once');
 });
-// View: close the card to look at the solved crossword (tap words for their meanings).
+// View: close the card to look at the solved crossword (tap words for their
+// meanings). "Next level" points at the arrow then. Where it hangs over Help and
+// Restart (a phone on its side), it leaves them to the player after a while.
+let nextHintTimer = 0;
 $('btn-win-view').addEventListener('click', () => {
+  const hint = $('next-hint');
   $('win-overlay').hidden = true;
-  $('next-hint').hidden = $('btn-nextlvl').disabled;
+  hint.hidden = $('btn-nextlvl').disabled;
   toast(tr('win.tapWord'));
+  clearTimeout(nextHintTimer);
+  const at = hint.getBoundingClientRect();
+  const help = $('btn-help-play').getBoundingClientRect();
+  if (at.right > help.left && at.bottom > help.top + 12 && at.top < help.bottom && help.width)
+    nextHintTimer = setTimeout(() => (hint.hidden = true), TIP_COVER_MS);
 });
 
 // ---------------- definitions popup ----------------
@@ -964,40 +999,54 @@ $('def-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'def-overlay') closeDefinitions();
 });
 
+// ---------------- pop-ups ----------------
+// Every pop-up, the ones that can be on top of others first (a definition can be
+// open over the bonus list), and how Esc and Android's Back close it. Not the
+// win card: what comes after it is the player's choice.
+const POPUPS = {
+  'confirm-overlay': () => $('confirm-no').click(),
+  'event-overlay': () => Events.close(),
+  'rank-overlay': () => ($('rank-overlay').hidden = true),
+  'pet-overlay': () => closePetCard(),
+  'help-overlay': () => closeHelp(),
+  'def-overlay': () => closeDefinitions(),
+  'bonus-overlay': () => ($('bonus-overlay').hidden = true),
+  'cal-overlay': () => closeCalendar(),
+  'win-overlay': null,
+};
+/**
+ * Is this pop-up open on the page that's showing? (The win card belongs to the
+ * level: it stays as it is while the player is on another page, and isn't up there.)
+ */
+const isUp = (id) => !$(id).hidden && $(id).getClientRects().length > 0;
+/** The pop-up on top (its id), if one is up. */
+const topPopup = () => Object.keys(POPUPS).find(isUp);
+
 // ---------------- keyboard ----------------
 // On a computer, tablet or phone with a keyboard: type letters, Enter to
 // submit, Backspace to delete, Esc to clear, Space to shuffle.
 // Elsewhere: Esc closes pop-ups, Enter goes to the next level on the win card.
+// A button reached with the Tab key is pressed with Enter or Space, as usual.
+let tabbed = false; // the Tab key was used last (not the mouse, nor a letter for the wheel)
+document.addEventListener('pointerdown', () => (tabbed = false), true);
+/** Enter and Space press the button that has the focus: is it one under pop-up `open`? (That one isn't meant.) */
+const pressesUnder = (e, open) =>
+  (e.key === 'Enter' || e.key === ' ') && !$(open).contains(document.activeElement);
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const tag = document.activeElement?.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-  const open = [
-    'confirm-overlay',
-    'event-overlay',
-    'rank-overlay',
-    'pet-overlay',
-    'help-overlay',
-    'def-overlay',
-    'bonus-overlay',
-    'cal-overlay',
-    'win-overlay',
-  ].find((id) => !$(id).hidden);
+  if (e.key === 'Tab') tabbed = true;
+  const at = document.activeElement;
+  if (at?.tagName === 'INPUT' || at?.tagName === 'TEXTAREA') return;
+  const open = topPopup();
   if (e.key === 'Escape' && open) {
     e.preventDefault();
-    if (open === 'confirm-overlay') $('confirm-no').click();
-    else if (open === 'event-overlay') Events.close();
-    else if (open === 'rank-overlay') $('rank-overlay').hidden = true;
-    else if (open === 'pet-overlay') closePetCard();
-    else if (open === 'help-overlay') closeHelp();
-    else if (open === 'def-overlay') closeDefinitions();
-    else if (open === 'bonus-overlay') $('bonus-overlay').hidden = true;
-    else if (open === 'cal-overlay') closeCalendar();
+    POPUPS[open]?.();
     return;
   }
-  if (open === 'win-overlay' && e.key === 'Enter') {
+  if (open && pressesUnder(e, open)) {
     e.preventDefault();
-    if (!$('btn-next').hidden && !$('btn-next').disabled) $('btn-next').click();
+    if (open === 'win-overlay' && e.key === 'Enter' && !$('btn-next').hidden && !$('btn-next').disabled)
+      $('btn-next').click();
     return;
   }
   // "?" opens Help (at the top, Basics) on the menu or a level
@@ -1010,19 +1059,31 @@ document.addEventListener('keydown', (e) => {
     }
   }
   if (open || !document.querySelector('[data-screen="play"].active')) return;
+  // The button that Tab led to. (One that was clicked has the focus as well, but
+  // the keys pressed after a click are for the wheel.)
+  if (tabbed && at?.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
   // Looking at a solved level (after "View"): Enter goes on to the next one.
   if (game.done && e.key === 'Enter' && !$('btn-nextlvl').disabled) {
     e.preventDefault();
     $('btn-nextlvl').click();
     return;
   }
-  if (game.handleKey(e.key)) e.preventDefault();
+  if (game.handleKey(e.key)) {
+    e.preventDefault();
+    tabbed = false;
+  }
+});
+// (Firefox presses a button as Space is let go, whatever was done about the press)
+document.addEventListener('keyup', (e) => {
+  const open = topPopup();
+  if (open && pressesUnder(e, open)) e.preventDefault();
 });
 
 // ---------------- pop-ups over a level ----------------
-/** Help or an event's popup over a level keeps its timer stopped until both are closed. */
+let questionHolds = false; // the question that's up keeps the timer stopped too (confirmBox's `hold`)
+/** Help, an event's popup or a question over a level keeps its timer stopped until they're all closed. */
 function holdForPopups() {
-  const open = !$('help-overlay').hidden || !$('event-overlay').hidden;
+  const open = questionHolds || !$('help-overlay').hidden || !$('event-overlay').hidden;
   if (!open) game.hold(false);
   else if (document.querySelector('[data-screen="play"].active')) game.hold(true);
 }
@@ -1261,7 +1322,7 @@ function show(name) {
   // a locked theme was being tried (it still is after a look at the Gallery, which opens from there)
   if (name !== 'themes' && name !== 'gallery' && previewing) endPreview();
   if (name === 'play' && !game.level) {
-    playLevel(Math.min(currentLevel(), Levels.total() || 1));
+    playLevel(Math.min(levelReached(), Levels.total() || 1));
     return;
   }
   // Theme Shuffle: the level (or day) being played picks the theme; elsewhere, the level Play continues from
@@ -1344,12 +1405,16 @@ function emptyLeftLists() {
 }
 
 window.addEventListener('hashchange', () => {
+  const name = location.hash.replace('#/', '');
+  if (name !== 'play') playTicket++; // (a level still on its way isn't wanted any more)
   // the browser's Back (or a link) while an "Are you sure?" box is open: that's a no
-  if (!$('confirm-overlay').hidden) $('confirm-no').click();
+  answerQuestion?.(false);
   closeHelp();
   $('rank-overlay').hidden = true; // (a new rank's card belongs to the menu it came up on)
   closePetCard();
-  show(location.hash.replace('#/', ''));
+  closeDefinitions();
+  $('bonus-overlay').hidden = true;
+  show(name);
 });
 
 // One click handler for every [data-nav] button (go to a screen) and
@@ -1365,7 +1430,7 @@ document.addEventListener('click', (e) => {
   if (!act) return;
   Sound.play('tap');
   if (act.dataset.action === 'play') {
-    const n = currentLevel();
+    const n = levelReached();
     if (Levels.total() && n > Levels.total()) {
       toast(tr('menu.allDoneToast'));
       go('levels');
@@ -1585,11 +1650,8 @@ $('pet-card-page').addEventListener('click', () => {
 // ---------------- menu ----------------
 /** The main menu: level to play, name, stars, tokens, the Daily Puzzle button and streak. */
 function renderMenu() {
-  if (updateReady) {
-    location.reload(); // a new version was installed while playing
-    return;
-  }
-  const n = currentLevel();
+  if (updateReady) startNewVersion(); // (it was installed while playing)
+  const n = levelReached();
   const total = Levels.total();
   $('menu-level-label').textContent = total && n > total ? tr('menu.allDone') : tr('common.levelN', { n });
   const name = Store.get('playerName', '').slice(0, CONFIG.MAX_NAME);
@@ -1599,7 +1661,7 @@ function renderMenu() {
   $('menu-player-label').textContent = own ? name : tr('common.player');
   // no name of their own yet: the button pulses like the Help "?" until one is set
   $('menu-player').classList.toggle('name-new', !own);
-  $('menu-stars').querySelector('b').textContent = Scores.totalStars().toLocaleString();
+  $('menu-stars').querySelector('b').textContent = num(Scores.totalStars());
   renderMenuRank();
   const pets = Pets.found().length;
   $('menu-pets-label').textContent = pets
@@ -1607,8 +1669,7 @@ function renderMenu() {
     : tr('pets.menuNone');
   $('menu-pets-btn').classList.toggle('has-gift', Pets.gifts().length > 0); // (a dot: something was earned)
   offerPetCard();
-  $('menu-tokens').querySelector('b').textContent =
-    `${Unlocks.tokens().toLocaleString()}/${Unlocks.earned().toLocaleString()}`;
+  $('menu-tokens').querySelector('b').textContent = `${num(Unlocks.tokens())}/${num(Unlocks.earned())}`;
   $('menu-daily').hidden = !Daily.enabled;
   if (Daily.enabled) {
     const streak = Daily.streak();
@@ -1693,7 +1754,16 @@ function renderLevels() {
   const wrap = $('levels-map');
   const run = ++levelsRun;
   const total = Levels.total();
-  const cur = currentLevel(); // highlighted: where Play continues
+  if (!total) {
+    // the list of levels didn't come when the game started: ask again
+    wrap.innerHTML = `<p class="muted center">${tr('lb.loadingMore')}</p>`;
+    Levels.init().then(
+      () => run === levelsRun && Levels.total() && renderLevels(),
+      () => run === levelsRun && (wrap.firstChild.textContent = tr('play.levelsLoadFailed'))
+    );
+    return;
+  }
+  const cur = levelReached(); // highlighted: where Play continues
   const open = unlockedLevel(); // playable up to here
   const star = starSvg();
   wrap.textContent = '';
@@ -1729,15 +1799,16 @@ function renderLevels() {
   /** One level's tile, as HTML. */
   const tile = (n) => {
     const stars = best[n];
+    const locked = n > open && stars == null; // (one that was beaten can always be played again)
     let cls = 'lvl-tile';
-    if (n > open) cls += ' locked';
+    if (locked) cls += ' locked';
     if (stars != null) cls += ' done';
     if (n === cur) cls += ' current';
     if (stars === CONFIG.STARS.MAX) cls += ' perfect';
     // Challenge levels are only marked once unlocked, so they stay a surprise.
     if (n <= open && challengeBump(n)) cls += ' challenge';
-    const under = stars != null ? star + stars : n > open ? TILE_LOCK : '';
-    return `<button class="${cls}" data-level="${n}"${n > open ? ' disabled' : ''}><span class="num">${n}</span><span class="tile-stars">${under}</span></button>`;
+    const under = stars != null ? star + stars : locked ? TILE_LOCK : '';
+    return `<button class="${cls}" data-level="${n}"${locked ? ' disabled' : ''}><span class="num">${n}</span><span class="tile-stars">${under}</span></button>`;
   };
   const blocks = [...wrap.querySelectorAll('.level-grid')];
   /** Give a block its tiles. */
@@ -1859,6 +1930,8 @@ $('scores-period').addEventListener('click', (e) => {
  * leaderboard), this device's scores (`allLocal`, best first) for the period.
  */
 async function showLeaderboard(box, key, allLocal, period = 'all') {
+  // (another period can be picked while this one's scores are on their way: then these aren't shown)
+  const ask = (box.dataset.ask = String(Number(box.dataset.ask || 0) + 1));
   const local = inPeriod(allLocal, period);
   // (sentences that change with the period have a key per period: lb.notPlayed.week, ...)
   const per = (key, vars) => tr(`${key}.${period}`, vars);
@@ -1894,6 +1967,7 @@ async function showLeaderboard(box, key, allLocal, period = 'all') {
   try {
     data = await Leaderboard.top(key, period);
   } catch {
+    if (box.dataset.ask !== ask) return;
     box.replaceChildren(
       label(tr('lb.yourScore')),
       localRows.length ? lbTable(localRows) : note(per('lb.notPlayed')),
@@ -1902,6 +1976,7 @@ async function showLeaderboard(box, key, allLocal, period = 'all') {
     );
     return;
   }
+  if (box.dataset.ask !== ask) return;
   const parts = [label(per('lb.top25', { n: data.players }))];
   parts.push(data.top.length ? lbTable(data.top) : note(per('lb.noScores')));
   parts.push(label(tr('lb.yourScore')));
@@ -1918,7 +1993,7 @@ function starRows(tbody, rows) {
   for (const r of rows) {
     const row = document.createElement('tr');
     if (r.me) row.className = 'me';
-    [r.rank ?? '', r.name, r.stars, r.highest || '–'].forEach((v, ci) => {
+    [r.rank ?? '', r.name, num(r.stars), r.highest || '–'].forEach((v, ci) => {
       const td = document.createElement('td');
       td.textContent = v;
       if (ci === 1) {
@@ -1954,7 +2029,7 @@ function starsCard(chevron) {
   const head = document.createElement('button');
   head.className = 'score-head';
   head.innerHTML = `<span class="lvl">${tr('lb.stars')}</span><span class="head-stars">${starSvg()}<b></b></span><span class="best"></span>${chevron}`;
-  head.querySelector('b').textContent = Scores.totalStars().toLocaleString();
+  head.querySelector('b').textContent = num(Scores.totalStars());
   const body = document.createElement('div');
   body.className = 'score-body';
   const box = document.createElement('div');
@@ -2316,13 +2391,15 @@ function renderStats() {
   }
   const wal = Wallet.get();
   const avg = st.levelsCompleted ? st.playMs / st.levelsCompleted : 0;
+  // (the one that Play continues from, or one further on that was won with every level unlocked)
+  const highest = Math.max(Math.min(levelReached(), total), Scores.highestLevel());
 
-  // [name (a key: stats.<name>), value, the small line under it]
+  // [name (a key: stats.<name>), value (a number is written the language's way), the small line under it]
   const tiles = [
-    ['totalStars', num(stars), tr('stats.of', { n: num(total * CONFIG.STARS.MAX) })],
-    ['levelsBeaten', numeric.length, tr('stats.of', { n: total })],
+    ['totalStars', stars, tr('stats.of', { n: num(total * CONFIG.STARS.MAX) })],
+    ['levelsBeaten', numeric.length, tr('stats.of', { n: num(total) })],
     ['perfectLevels', perfect, ''],
-    ['highestLevel', Math.min(currentLevel(), total), ''],
+    ['highestLevel', String(highest), ''], // (a level's number is written as it is: "Level 1288")
     ['timePlayed', formatTime(st.playMs), tr('stats.finishedLevels')],
     ['averageTime', formatTime(avg), tr('stats.perLevel')],
     [
@@ -2331,9 +2408,9 @@ function renderStats() {
       fastest ? tr('stats.levelN', { n: fastest.k }) : '',
     ],
     ['levelsPlayed', st.levelsCompleted, tr('stats.includingReplays')],
-    ['crosswordWords', num(st.wordsFound), ''],
-    ['bonusWords', num(st.bonusFound), ''],
-    ['uniqueWords', num(Found.set().size), tr('stats.inDictionary')],
+    ['crosswordWords', st.wordsFound, ''],
+    ['bonusWords', st.bonusFound, ''],
+    ['uniqueWords', Found.set().size, tr('stats.inDictionary')],
     // the same hint, rocket and token counts as Global Stats, for this player
     ['hintsUsed', st.hintsUsed, tr('stats.costStar')],
     ['freeHintsUsed', st.freeHintsUsed, ''],
@@ -2341,14 +2418,14 @@ function renderStats() {
     [
       'rocketsFound',
       st.rocketsFound,
-      tr('stats.held', { n: wal.rockets }) +
-        (st.rocketsRepaired ? tr('stats.dudsRepaired', { n: st.rocketsRepaired }) : ''),
+      tr('stats.held', { n: num(wal.rockets) }) +
+        (st.rocketsRepaired ? tr('stats.dudsRepaired', { n: num(st.rocketsRepaired) }) : ''),
     ],
     ['rocketsBought', st.rocketsBought, tr('stats.withFreeHints')],
     ['rocketsUsed', st.rocketsUsed, ''],
     ['megaRocketsUsed', st.megaRocketsUsed, tr('stats.withPerk')],
-    ['tokensEarned', Unlocks.earned(), tr('stats.toSpend', { n: Unlocks.tokens() })],
-    ['bonusPoints', showPoints(wal.points), tr('stats.hintsSaved', { n: wal.freeHints })],
+    ['tokensEarned', Unlocks.earned(), tr('stats.toSpend', { n: num(Unlocks.tokens()) })],
+    ['bonusPoints', showPoints(wal.points), countOf('stats.hintsSaved', wal.freeHints)],
     ['shuffles', st.shuffles, ''],
     ['dailyStreak', Daily.streak(), Daily.isDone() ? tr('stats.doneToday') : tr('stats.daysInRow')],
     [
@@ -2375,7 +2452,7 @@ function renderStats() {
     d.style.animationDelay = i * 25 + 'ms';
     d.innerHTML = '<span class="st-label"></span><b class="st-value"></b><span class="st-sub"></span>';
     d.querySelector('.st-label').textContent = tr(`stats.${label}`);
-    d.querySelector('.st-value').textContent = value;
+    d.querySelector('.st-value').textContent = typeof value === 'number' ? num(value) : value;
     d.querySelector('.st-sub').textContent = sub;
     if (i === 0) d.querySelector('.st-value').insertAdjacentHTML('afterbegin', starSvg());
     if (label === 'dailyStreak' || label === 'bestStreak') {
@@ -2401,7 +2478,7 @@ function announceAchievements() {
     )
     .join(' · ');
   const note = $('win-note');
-  if (!$('win-overlay').hidden) note.textContent = note.textContent ? `${text} · ${note.textContent}` : text;
+  if (isUp('win-overlay')) note.textContent = note.textContent ? `${text} · ${note.textContent}` : text;
   else toast(text);
 }
 
@@ -2595,7 +2672,7 @@ async function renderGlobal() {
     for (const { t, n } of sorted) {
       const r = rowOf.get(t.id);
       r.querySelector('.ts-pct').textContent = `${(total ? (n / total) * 100 : 0).toFixed(1)}%`;
-      r.querySelector('.ts-n').textContent = `(${n.toLocaleString()})`;
+      r.querySelector('.ts-n').textContent = `(${num(n)})`;
       r.querySelector('.ts-bar i').style.width = `${((n / top) * 100).toFixed(2)}%`; // (CSS: never under 4px)
       list.appendChild(r); // in the new order
     }
@@ -3164,7 +3241,7 @@ function renderTokens() {
   $('tok-held').textContent = num(held) + (Unlocks.debug ? ' (debug)' : '');
   $('tok-next').textContent =
     toNext == null ? tr('tokens.allEarned') : tr('tokens.next', { n: toNext, at: Unlocks.nextAt() });
-  $('tok-used').textContent = Unlocks.used().toLocaleString();
+  $('tok-used').textContent = num(Unlocks.used());
   // Unlock Everything (the Shop): nothing is left to spend tokens on, so the
   // note says so, and there's nothing worth refunding.
   const pack = Unlocks.packOwned();
@@ -3527,11 +3604,11 @@ function renderUnlock() {
 $('btn-unlock').addEventListener('click', async () => {
   if (Store.get('unlockAll', false)) {
     Store.remove('unlockAll');
-    toast(tr('options.lockedAgain', { n: currentLevel() }));
+    toast(tr('options.lockedAgain', { n: levelReached() }));
   } else {
     const ok = await confirmBox(
       tr('options.unlockAllTitle'),
-      tr('options.unlockAllText', { n: Math.min(currentLevel(), Levels.total()) }),
+      tr('options.unlockAllText', { n: Math.min(levelReached(), Levels.total()) }),
       tr('perks.unlock')
     );
     if (!ok) return;
@@ -3540,6 +3617,16 @@ $('btn-unlock').addEventListener('click', async () => {
   }
   renderUnlock();
 });
+
+/**
+ * Start the game again with the progress that was just put in its storage (a
+ * reset, an import, an online save). The level being played is from before it,
+ * so it's let go of: it would be saved into the new progress on the way out.
+ */
+function startAgain() {
+  game.drop();
+  location.reload();
+}
 
 $('btn-reset').addEventListener('click', async () => {
   const ok = await confirmBox(tr('options.resetTitle'), tr('options.resetText'), tr('options.resetYes'));
@@ -3571,7 +3658,7 @@ $('btn-reset').addEventListener('click', async () => {
   // through the warning shouldn't lose what was saved up.
   Wallet.gift(wallet.freeHints, wallet.rockets);
   location.hash = '#/menu';
-  location.reload();
+  startAgain();
 });
 
 $('opt-update-start').addEventListener('change', (e) => Settings.set('updateCheck', e.target.checked));
@@ -3638,7 +3725,7 @@ async function startupUpdateCheck() {
     r.label,
     null,
     tr('common.notNow'),
-    { calm: true }
+    { calm: true, hold: true }
   );
   if (ok) getUpdate(r);
 }
@@ -3864,17 +3951,21 @@ async function offerGameSave(start = true) {
   renderGameSaves();
   const found = await GameSaves.offer();
   if (!found) return;
+  await noPopups();
   const ok = await confirmBox(
     tr('gameSaves.loadTitle', { service: gameService() }),
     tr('cloud.loadText', { save: describeSave(found.summary, found.saved) }),
-    tr('cloud.loadYes')
+    tr('cloud.loadYes'),
+    null,
+    tr('confirm.confirmNo'),
+    { hold: true }
   );
   if (!ok) {
     GameSaves.keepThisDevice(found);
     return;
   }
   GameSaves.use(found);
-  location.reload();
+  startAgain();
 }
 
 /** The game service's name as players know it. */
@@ -3933,7 +4024,7 @@ async function loadCloud(code) {
   );
   if (!ok) return;
   Cloud.use(code, found.backup);
-  location.reload();
+  startAgain();
 }
 $('cloud-load-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -4018,11 +4109,15 @@ $('import-file').addEventListener('change', async (e) => {
     if (!ok) return;
     Backup.restore(backup);
     location.hash = '#/menu';
-    location.reload();
+    startAgain();
   } catch (err) {
     toast(err.message);
   }
 });
+
+// The browser won't save something (its storage is full, or switched off for this
+// site): the player is told, once. (After whatever the start has to say.)
+Store.onUnsaved(() => setTimeout(() => toast(tr('storage.unsaved')), 6000));
 
 // ---------------- boot ----------------
 // Everything above only defines things and wires up buttons; this runs once
@@ -4100,7 +4195,7 @@ document.addEventListener('visibilitychange', () => {
 Levels.init()
   .then(() => {
     show(location.hash.replace('#/', '') || 'menu');
-    Levels.prefetch(Math.min(currentLevel(), Levels.total()));
+    Levels.prefetch(Math.min(levelReached(), Levels.total()));
     Events.check(); // a holiday message and gift, if one is on (the server's dates)
     startupUpdateCheck(); // Android app: a newer version? (asks after the events)
   })
@@ -4113,15 +4208,8 @@ Levels.init()
 // Close an open pop-up first, then go where the screen's own back button goes
 // (the menu, for most), then, from the menu, leave the app after asking.
 Native.onBack(async () => {
-  // the top-most pop-up first (a definition can be open on top of the bonus list)
-  if (!$('confirm-overlay').hidden) return $('confirm-no').click();
-  if (!$('event-overlay').hidden) return Events.close();
-  if (!$('rank-overlay').hidden) return ($('rank-overlay').hidden = true);
-  if (!$('pet-overlay').hidden) return closePetCard();
-  if (!$('help-overlay').hidden) return closeHelp();
-  if (!$('def-overlay').hidden) return closeDefinitions();
-  if (!$('bonus-overlay').hidden) return ($('bonus-overlay').hidden = true);
-  if (!$('cal-overlay').hidden) return closeCalendar();
+  const close = POPUPS[topPopup()];
+  if (close) return close();
   if (document.querySelector('[data-screen="menu"].active')) {
     if (await confirmBox(tr('exit.title'), tr('exit.text'), tr('exit.yes'))) Native.exit();
     return;
@@ -4140,6 +4228,16 @@ Native.onBack(async () => {
 // background; the page reloads itself the next time the main menu is shown,
 // so nobody gets reloaded in the middle of a level.
 let updateReady = false;
+/**
+ * The new version is in place: start it, if the menu is up (else the menu does,
+ * the next time it comes up). An event's message, or the card for a new rank or
+ * pet, is shown only once, so any of those is waited for: it would be lost.
+ */
+async function startNewVersion() {
+  await Events.settled();
+  await noPopups();
+  if (document.querySelector('[data-screen="menu"].active')) location.reload();
+}
 // (Not in the Android app: its files are already on the phone.)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !Native.isApp) {
   const hadWorker = !!navigator.serviceWorker.controller; // false on the very first visit
@@ -4155,7 +4253,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !Nat
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadWorker) return; // first install, nothing to reload
     updateReady = true;
-    if (document.querySelector('[data-screen="menu"].active')) location.reload();
+    startNewVersion();
   });
 }
 

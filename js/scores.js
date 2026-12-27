@@ -20,11 +20,17 @@ const compare = (a, b) =>
 // Kept in memory: Level Select, Stats and the menu ask for every level's best
 // stars, and re-reading the whole list from storage each time got slow (seconds
 // on a phone) once a player had hundreds of levels done. Only add() changes it
-// (an import or reset reloads the page).
+// (an import or reset reloads the page), and a second tab with the game: then
+// the list here is out of date, and is read again.
 let cache = null;
+let cachedText = null; // the saved text it's the same as
+Store.onOtherTab((key) => {
+  if (key === null || key === KEY) cache = null;
+});
 
 /** Saved scores, skipping anything damaged (e.g. from a hand-edited backup). */
 function load() {
+  cachedText = Store.raw(KEY);
   const raw = Store.get(KEY, {});
   const out = {};
   for (const [k, list] of Object.entries(raw)) {
@@ -69,11 +75,15 @@ export const Scores = {
    * (0 = best; -1 if it isn't good enough to be kept).
    */
   add(level, entry) {
+    // (scores saved by another tab since: this tab may have been asleep when it
+    // was told, and saving its old list over them would lose them)
+    if (Store.raw(KEY) !== cachedText) cache = null;
     const all = this.all();
     const list = (all[level] || []).concat(entry).sort(compare).slice(0, MAX_PER_LEVEL);
     all[level] = list;
     cache = all;
     Store.set(KEY, all);
+    cachedText = Store.raw(KEY);
     // online only; local scores are kept either way
     Leaderboard.submit(level, entry, {
       stars: this.totalStars(),

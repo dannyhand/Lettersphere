@@ -141,11 +141,12 @@ def app_files(app):
 
 
 @contextlib.asynccontextmanager
-async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=None):
+async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=None, zone=None, now=None):
     """A page that the game, or the Gallery, can be opened in. Gives (page, problems): problems
     fills with the errors the page has. engine: 'chromium', 'firefox' or 'webkit'. scale: how many
     pixels to a CSS pixel in its pictures. root: another copy of the repo, to test that instead.
-    app: 'android' or 'desktop', for the game as it is in that app.
+    app: 'android' or 'desktop', for the game as it is in that app. now, zone: the time on its
+    clock (a datetime; page.clock.fast_forward(ms) moves it on), and where in the world it is.
     """
     problems = []
     if app:
@@ -153,7 +154,8 @@ async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=No
     async with async_playwright() as p:
         b = await getattr(p, engine).launch()
         context = await b.new_context(
-            viewport=dict(width=size[0], height=size[1]), device_scale_factor=scale, has_touch=True, service_workers='block'
+            viewport=dict(width=size[0], height=size[1]), device_scale_factor=scale, has_touch=True, service_workers='block',
+            timezone_id=zone,
         )
         await context.route(lambda url: not url.startswith(SITE), lambda route: route.abort())  # (the apps ask the real server)
         await context.route(SITE + '**', lambda route: serve(route, root, app))
@@ -161,6 +163,8 @@ async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=No
         if app:
             await context.add_init_script(APPS[app])
         page = await context.new_page()
+        if now:
+            await page.clock.install(time=now)
         page.set_default_timeout(15000)
         page.on('pageerror', lambda e: noted('error', str(e), problems))
         page.on('console', lambda m: noted('console', m.text, problems) if m.type == 'error' else None)
@@ -274,6 +278,21 @@ async def swipe(page, word):
         await page.mouse.move(x, y, steps=5)
     await page.mouse.up()
     await page.wait_for_timeout(250)
+
+
+async def typed(page, word):
+    """Type a word and Enter: surer than a swipe on a wheel with many letters, where the straight
+    way from one to another can lead over a third.
+    """
+    for letter in word:
+        await page.keyboard.press(letter)
+    await page.keyboard.press('Enter')
+    await page.wait_for_timeout(120)
+
+
+async def saved(page, key):
+    """What the game has saved under this key (as js/storage.js names it), or None."""
+    return await page.evaluate("(k) => JSON.parse(localStorage.getItem('lettersphere:' + k))", key)
 
 
 # ---------------- speed ----------------

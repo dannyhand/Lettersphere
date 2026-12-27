@@ -78,11 +78,7 @@ const waitForSend = () => Promise.race([sending, new Promise((ok) => setTimeout(
 const refused = (err) => err?.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429;
 
 // ---------------- the outbox ----------------
-// Saved in localStorage, so it survives closing the game. If storage is full or
-// blocked, the list is kept in memory instead (until the game closes): a score
-// still goes out, and a sent one still leaves the list (it would otherwise be
-// sent again and again).
-let memory = null; // the list, once storage has failed
+// Saved in localStorage, so it survives closing the game.
 
 /**
  * Does this look like a score waiting to be sent: an object with a level key
@@ -91,27 +87,11 @@ let memory = null; // the list, once storage has failed
 const isScore = (s) =>
   s && typeof s === 'object' && typeof s.level === 'string' && Number.isFinite(s.playedAt);
 
-/**
- * The scores waiting to be sent, oldest first: from storage, or from memory
- * once storage has failed. Anything that isn't a score is left out.
- */
-function outbox() {
-  if (memory) return [...memory];
-  const list = Store.get(OUTBOX, []);
-  return Array.isArray(list) ? list.filter(isScore) : [];
-}
+/** The scores waiting to be sent, oldest first. Anything that isn't a score is left out. */
+const outbox = () => Store.get(OUTBOX, []).filter(isScore);
 
-/**
- * Keep the waiting list. It's read back after saving: if storage didn't take
- * it (full, or blocked), the list lives in memory from then on.
- */
-function saveOutbox(list) {
-  if (!memory) {
-    Store.set(OUTBOX, list);
-    if (JSON.stringify(Store.get(OUTBOX, [])) === JSON.stringify(list)) return;
-  }
-  memory = [...list]; // storage didn't take it
-}
+/** Keep the waiting list. */
+const saveOutbox = (list) => Store.set(OUTBOX, list);
 
 /** A name for one waiting score: its level and the moment it was played ("12@1766443200000"). */
 const keyOf = (s) => `${s.level}@${s.playedAt}`;
@@ -229,9 +209,7 @@ export const Leaderboard = {
     // next run)
     const run = () => sendWaiting().catch(() => {});
     flushing = (
-      navigator.locks && !memory
-        ? navigator.locks.request('lettersphere-score-outbox', run).catch(run)
-        : run()
+      navigator.locks ? navigator.locks.request('lettersphere-score-outbox', run).catch(run) : run()
     ).finally(() => (flushing = null));
     return flushing;
   },

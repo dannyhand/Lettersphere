@@ -16,7 +16,7 @@
 import { CONFIG } from './config.js';
 import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
-import { Backup, BACKUP_KEYS } from './progress.js';
+import { Backup, inBackup, levelReached } from './progress.js';
 import { Scores } from './scores.js';
 import { tr } from './i18n.js';
 
@@ -125,7 +125,7 @@ export function progress() {
 export function summary() {
   return {
     name: Store.get('playerName', '').trim() || 'Player',
-    level: Number(Store.get('currentLevel', 1)) || 1,
+    level: levelReached(),
     stars: Scores.totalStars(),
     levels: Scores.levelsDone(),
     dailies: Store.get('dailyDone', []).length,
@@ -187,7 +187,7 @@ export const Cloud = {
   start() {
     if (!this.available) return;
     Store.onChange((key) => {
-      if (BACKUP_KEYS.includes(key) && this.on) {
+      if (inBackup(key) && this.on) {
         changes++;
         // (noted once: finding a word changes several saved values in a row)
         if (Store.get('cloudDirty', false) !== true) Store.set('cloudDirty', true);

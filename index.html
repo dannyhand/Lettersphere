@@ -1001,8 +1001,16 @@
       </section>
 
       <!-- shared -->
-      <div class="overlay" id="confirm-overlay" hidden>
-        <div class="card">
+      <div
+        class="overlay"
+        id="confirm-overlay"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-text"
+        hidden
+      >
+        <div class="card" id="confirm-card" tabindex="-1">
           <h2 id="confirm-title" data-i18n="confirm.confirmTitle"></h2>
           <p id="confirm-text" class="muted"></p>
           <button class="btn btn-danger" id="confirm-yes" data-i18n="confirm.confirmYes"></button>

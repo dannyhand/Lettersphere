@@ -151,7 +151,7 @@ $raw = (string) file_get_contents('php://input', false, null, 0, MAX_DATA + 1000
 if (strlen($raw) > MAX_DATA + 5000) fail(413, 'That save is too big.');
 $in = json_decode($raw, true);
 if (!is_array($in)) fail(400, 'Bad request.');
-$code = strtoupper((string) ($in['code'] ?? ''));
+$code = is_string($in['code'] ?? null) ? strtoupper($in['code']) : '';
 if (!preg_match(CODE, $code)) fail(400, 'Bad code.');
 $action = $in['action'] ?? '';
 try {
