@@ -47,14 +47,22 @@ export const cloud = (size, seed = 4) =>
 export function clouds(w, h, seed = 11) {
   const r = seeded(seed);
   const M = Math.min(h * 1.8, w); // (what the clouds' sizes are parts of)
-  let out = defs(cloudPaint()) + screen(cloudRow(r, w, M, h * 0.62, M * 0.18, 'url(#bc-puff3)', 0.8) + cloudRow(r, w, M, h * 0.8, M * 0.22, 'url(#bc-puff2)', 0.9));
-  [0.98, 1.16].forEach((y, i) => {
-    out += sprite('bg-float', 0, 0, w, h, `0 0 ${fx(w)} ${fx(h)}`, cloudRow(r, w, M, h * y, M * 0.26, 'url(#bc-puff)'), {
-      '--dx': `${fx((i ? 1 : -1) * M * 0.05)}px`,
-      '--dy': '0px',
-      '--d': `${i ? 21 : 27}s`,
-      '--delay': `${-i * 8}s`,
-    });
+  // as many banks as it takes, the far ones close together
+  const rows = [];
+  for (let y = h * 0.62; y < h + M * 0.16; y += M * (0.07 + rows.length * 0.022)) rows.push(y);
+  let out = defs(cloudPaint());
+  rows.forEach((y, i) => {
+    const near = i / (rows.length - 1); // 0 is the furthest, 1 the nearest
+    const row = cloudRow(r, w, M, y, M * (0.17 + near * 0.1), near < 0.3 ? 'url(#bc-puff3)' : near < 0.6 ? 'url(#bc-puff2)' : 'url(#bc-puff)', 0.8 + near * 0.2);
+    out +=
+      near < 0.6
+        ? screen(row)
+        : sprite('bg-float', 0, 0, w, h, `0 0 ${fx(w)} ${fx(h)}`, row, {
+            '--dx': `${fx((i % 2 ? 1 : -1) * M * 0.05)}px`,
+            '--dy': '0px',
+            '--d': `${21 + (i % 3) * 3}s`,
+            '--delay': `${-i * 8}s`,
+          });
   });
   return box(w, h, out, 'daylight-cut');
 }
@@ -62,22 +70,25 @@ export function clouds(w, h, seed = 11) {
 /** The hilltop in a box of `w` x `h` px, the children and their dog on it. */
 export function hill(w, h) {
   const r = seeded(7);
-  const M = Math.min(w, h * 1.3);
-  const [hw, hh] = [M * 1.15, h * 0.62];
-  const [x, y] = [w / 2, h * 1.02];
-  const size = h * 0.34;
+  const M = Math.min(w, h * 1.9);
+  const [hw, hh] = [M * 0.98, M * 0.32];
+  const [x, y] = [w / 2, Math.min(h * 1.02, h / 2 + M * 0.42)];
+  const size = M * 0.18;
   /** A place on the hill, `t` along it. */
   const at = (t) => [x + (t - 0.5) * hw, y - hh * domeAt(t) + size * 0.02];
   const [dogX, dogY] = at(0.7);
+  // the clouds round its foot, and more in front of them down to the bottom
+  let near = '';
+  for (let cy = y + M * 0.02; cy < h + M * 0.14; cy += M * 0.1) near += cloudRow(r, w, M, cy, M * 0.19, 'url(#bc-puff)');
   return box(
     w,
     h,
     defs(cloudPaint() + grassPaint()) +
-      screen(cloudRow(r, w, M, h * 0.93, M * 0.2, 'url(#bc-puff3)') + `<g transform="translate(${fx(x)} ${fx(y)})">${hilltop(r, hw, hh, h * 0.075)}</g>`) +
-      onHill(KITE_GIRL, ...at(0.37), size, 2.8, 0) +
+      screen(cloudRow(r, w, M, y - M * 0.05, M * 0.17, 'url(#bc-puff3)') + `<g transform="translate(${fx(x)} ${fx(y)})">${hilltop(r, hw, hh, M * 0.04)}</g>`) +
+      onHill(KITE_GIRL, ...at(0.4), size, 2.8, 0) +
       onHill(KITE_BOY, ...at(0.56), size, 3.3, 1.7) +
       kiteDog(dogX, dogY + size * 0.02, size) +
-      screen(cloudRow(r, w, M, h * 1.05, M * 0.17, 'url(#bc-puff)')),
+      screen(near),
     'daylight-cut'
   );
 }
@@ -87,7 +98,7 @@ export const girl = (size) => box(size, size, onHill(KITE_GIRL, size * 0.53, siz
 /** The boy, `size` px tall. */
 export const boy = (size) => box(size, size, onHill(KITE_BOY, size * 0.53, size * 0.96, size * 0.86, 3.3, 0));
 /** Their dog, `size` px tall, wagging its tail. */
-export const dog = (size) => box(size, size, kiteDog(size * 0.48, size * 0.92, size * 1.75));
+export const dog = (size) => box(size, size, kiteDog(size * 0.45, size * 0.86, size * 1.55));
 @@css
 /* a cloud drifting where it is */
 .daylight-drift {

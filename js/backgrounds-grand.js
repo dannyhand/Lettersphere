@@ -787,38 +787,6 @@ function sunriseCloud(r) {
   return `<svg viewBox="0 0 100 40"><path d="${all(0, 0, 1)}M10 34Q50 40 90 34Q50 24 10 34Z" style="fill:#ffd9a3;fill-opacity:.9"/><path d="${all(0.4, -1.6, 0.93)}" style="fill:#fff0d2"/><path d="${all(-0.6, -3.4, 0.78)}" style="fill:#fffdf6"/></svg>`;
 }
 
-/** A scarecrow on its pole, standing on (0, 0), about 80 across and 104 high, with a crow on its arm. */
-const SCARECROW = (() => {
-  /** Straw sticking out at (x, y), pointing the way a. */
-  const straw = (x, y, a, s) => {
-    let d = '';
-    for (const b of [-34, -20, -8, 5, 18, 32])
-      d += `M${x} ${y}L${go(x, y, a + b, s)
-        .map(fx)
-        .join(' ')}`;
-    return d;
-  };
-  let checks = '';
-  for (let x = -34; x <= 34; x += 4.5) checks += `M${x}-68V-54`;
-  for (let x = -11; x <= 11; x += 4.5) checks += `M${x}-54V-36`;
-  for (let y = -64; y <= -38; y += 4.5) checks += `M-${y > -56 ? 14 : 35} ${y}H${y > -56 ? 14 : 35}`;
-  return (
-    '<path d="M-2 0V-50H2V0Z" style="fill:#8a6243"/>' +
-    `<path d="${straw(-35, -61, 270, 11)}${straw(35, -61, 90, 11)}${straw(-8, -9, 180, 9)}${straw(8, -9, 180, 9)}${straw(0, -68, 0, 9)}" style="stroke:#e0b04a;stroke-width:1.600;stroke-linecap:round"/>` +
-    '<path d="M-13-46H13L15-9H3.500L0-28L-3.500-9H-15Z" style="fill:#4f78b0"/><path d="M4-46H13L15-9H8Z" style="fill:#3f6496"/><path d="M-12-22H-5V-15H-12Z" style="fill:#e39a3c"/><path d="M6-32H12V-26H6Z" style="fill:#d9503d"/>' +
-    '<clipPath id="bd-shirt"><path d="M-14-68H-36V-55L-13-53L-14-37H14L13-53L36-55V-68H14Q0-72-14-68Z"/></clipPath><g clip-path="url(#bd-shirt)"><path d="M-37-73H37V-35H-37Z" style="fill:#d4553a"/>' +
-    `<path d="${checks}" style="stroke:#fff3e0;stroke-opacity:.4;stroke-width:1.300"/><path d="M5-73H37V-35H9Z" style="fill:#5a1f1a;fill-opacity:.16"/></g>` +
-    '<path d="M-9-46V-66M9-46V-66" style="stroke:#4f78b0;stroke-width:3.400"/><circle cx="-9" cy="-47" r="1.300" style="fill:#ffd23e"/><circle cx="9" cy="-47" r="1.300" style="fill:#ffd23e"/>' +
-    // head, hat and scarf
-    '<path d="M-11-80C-11-92 11-92 11-80C11-72 6-68 0-68C-6-68-11-72-11-80Z" style="fill:#efd6a4"/><path d="M4-90C9-88 11-84 11-80C11-72 6-68 0-68C6-73 8-82 4-90Z" style="fill:#d9b981"/><path d="M-9-69Q0-63 9-69L7-65Q0-60-7-65Z" style="fill:#ffc21f"/><path d="M5-66L12-58L7-57Z" style="fill:#f0a012"/>' +
-    '<circle cx="-4.300" cy="-80.500" r="2.200" style="fill:#4a3018"/><circle cx="4.300" cy="-80.500" r="2.200" style="fill:#4a3018"/><circle cx="-5" cy="-81.200" r=".7" style="fill:#fff"/><circle cx="3.600" cy="-81.200" r=".7" style="fill:#fff"/><ellipse cx="-7" cy="-76.500" rx="2" ry="1.300" style="fill:#e8806a;fill-opacity:.65"/><ellipse cx="7" cy="-76.500" rx="2" ry="1.300" style="fill:#e8806a;fill-opacity:.65"/><path d="M0-79.500L-1.700-76.500H1.700Z" style="fill:#d9803a"/><path d="M-5-75.200Q0-69.800 5-75.200M-2.700-74.300l-.5 1.800M0-73.400v1.900M2.700-74.300l.5 1.800" style="fill:none;stroke:#4a3018;stroke-width:1;stroke-linecap:round"/>' +
-    '<path d="M-19-87Q0-94 19-86Q0-80-19-87Z" style="fill:#9a6a3e"/><path d="M-11-88C-10-103-3-106 3-103C9-101 11-94 11-88Q0-84-11-88Z" style="fill:#b07f4e"/><path d="M-11-91Q0-87 11-91V-88Q0-84-11-88Z" style="fill:#d4553a"/>' +
-    `<g transform="translate(9 -91)">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<ellipse cy="-3.400" rx="1.500" ry="2.400" transform="rotate(${a})" style="fill:#ffc21f"/>`).join('')}<circle r="2" style="fill:#5a3410"/></g>` +
-    // the crow
-    '<path d="M22-69C22-76 27-80 33-79C38-78 40-74 38-70C36-66 27-65 22-69Z" style="fill:#3a3a4a"/><path d="M24-69L14-64L16-62L28-66Z" style="fill:#2b2b38"/><path d="M26-75C31-76 34-73 33-70C30-68 25-68 22-66C23-70 24-73 26-75Z" style="fill:#4d4d62"/><circle cx="36.500" cy="-79.500" r="4.200" style="fill:#3a3a4a"/><path d="M40-80.500L46-78.500L40-77.500Z" style="fill:#e0a03c"/><circle cx="37.700" cy="-80.300" r=".9" style="fill:#fff"/><path d="M29-67V-64M32-67V-64" style="stroke:#e0a03c;stroke-width:1"/>'
-  );
-})();
-
 /** A sunflower of the field, its head about (0, 0) and 12.8 q from its middle to its petals' tips: two rings of petals, its seeds and their green heart. */
 function fieldFlower(r, q) {
   let [back, front] = ['', ''];
@@ -842,10 +810,9 @@ function fieldFlower(r, q) {
  * small and pale far off, bigger as they come, and the leaves of the nearest.
  * Returns { still: a drawing of the far rows, moving: the three nearest rows,
  * each [y, flower size, drawing], leaves: what's in front of those, from: how
- * far down that starts }. M: what the sizes are parts of. standing: something
- * in the field, as [how far down it is, its drawing].
+ * far down that starts }. M: what the sizes are parts of.
  */
-function sunField(r, W, H, hy, M, standing = null) {
+function sunField(r, W, H, hy, M) {
   // each row is a bit further down than the last, and its flowers a bit bigger
   const places = [];
   for (let d = M * 0.01; hy + d < H * 0.93 && places.length < 16;) {
@@ -908,11 +875,6 @@ function sunField(r, W, H, hy, M, standing = null) {
     ]);
   });
   const near = rows.splice(rows.length - 3);
-  if (standing) {
-    let i = 0;
-    while (i < rows.length - 1 && rows[i][0] < standing[0]) i++;
-    rows[i][2] = standing[1] + rows[i][2];
-  }
   const still = `${rows.map((row) => row[2]).join('')}<path d="M0 ${fx(near[0][0])}H${fx(W)}V${fx(H)}H0Z" style="fill:${mix('#8aa844', '#4d7a28', 0.8)}"/>`;
   // the leaves of the nearest row, over the foot of its stalks and down to the bottom
   const [y, s] = near[2];
@@ -969,8 +931,8 @@ const sunPlant = (r, R) =>
 
 /**
  * Sunflower: a field of sunflowers running back to a farm on the horizon at
- * sunrise, the rows moving in the wind, a scarecrow among them, and great ones
- * nodding close by, with bees about them and a goldfinch at the seeds.
+ * sunrise, the rows moving in the wind, and great ones nodding close by, with
+ * bees about them and a goldfinch at the seeds.
  */
 function sunflower(r) {
   const { W, H, M, wide } = view();
@@ -1082,11 +1044,7 @@ function sunflower(r) {
   const pump = [farm[0] + farm[2] * 57, farm[1], farm[2]];
   back += put(PUMP_TOWER, ...pump);
   // the field, its nearest rows moving in the wind
-  const crow = [W * (wide ? 0.6 : 0.6), hy + (H - hy) * (wide ? 0.3 : 0.26), M * (wide ? 0.25 : 0.24)];
-  const field = sunField(r, W, H, hy, M, [
-    crow[1],
-    put(SCARECROW, crow[0], crow[1] + crow[2] * 0.1, crow[2] / 104),
-  ]);
+  const field = sunField(r, W, H, hy, M);
   h += strip(back + field.still, hy - M * 0.19);
   h += sprite(
     'bd-fan',
