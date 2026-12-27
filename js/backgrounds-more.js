@@ -1154,6 +1154,87 @@ function splash(r, id, color, second) {
   return wash(r, id, color, second, 27, 0.2) + paintDrops(r, drops, color);
 }
 
+// The hummingbird, looking left, its shoulder on (0, 0): 100 from the tip of its bill to its tail.
+/** One of its shapes: paper left clean under it, the paint over that, darker where it dried at the rim. */
+const birdWash = (d, fill, rim) =>
+  `<path d="${d}" style="fill:#fbf7f1"/><path d="${d}" style="fill:${fill};stroke:${rim};stroke-width:1.100;stroke-linejoin:round"/>`;
+const HUMMINGBIRD = (() => {
+  const { teal, sap, leaf, blue, rose, peach, lavender } = PAINT;
+  const body =
+    'M-27-14C-24-24-13-29-4-24C2-21 5-14 10-7C17 3 24 12 28 24C18 24 6 21-3 14C-11 8-16 2-18-4C-21-7-26-8-27-14Z';
+  let feathers = '';
+  for (const [x, y] of [
+    [2, -14],
+    [8, -5],
+    [14, 4],
+    [20, 13],
+    [1, -4],
+    [7, 5],
+  ])
+    feathers += `M${x - 3} ${y + 1}Q${x} ${y + 4.5} ${x + 4} ${y + 3}`;
+  return (
+    `<defs><linearGradient id="bm-back" x1="0" y1="0" x2="1" y2="1">${stop(0, sap, 0.05, 0.75)}${stop(0.45, teal, 0.05, 0.7)}${stop(1, leaf, 0.1, 0.8)}</linearGradient><linearGradient id="bm-tail" x1="0" y1="0" x2=".6" y2="1">${stop(0, blue, 0, 0.6)}${stop(1, blue, 0.35, 0.85)}</linearGradient></defs>` +
+    // its tail, in three feathers
+    birdWash('M17 12C24 20 28 32 28 47C21 41 14 30 11 19Z', 'url(#bm-tail)', rgba(blue, 0.6, 0.4)) +
+    birdWash('M20 13C30 21 38 32 41 45C31 40 20 30 15 20Z', 'url(#bm-tail)', rgba(blue, 0.6, 0.4)) +
+    birdWash('M22 12C34 18 45 26 51 38C39 35 26 28 18 20Z', 'url(#bm-tail)', rgba(blue, 0.6, 0.4)) +
+    // its bill, its body, its pale front, and its throat
+    `<path d="M-25-15C-36-16-46-14-56-9.500C-45-12-35-12.500-25-11.500Z" style="fill:${rgba(blue, 0.9, 0.62)}"/>` +
+    birdWash(body, 'url(#bm-back)', rgba(leaf, 0.6, 0.35)) +
+    birdWash(
+      'M-19-5C-12-8-5-4 0 3C6 10 13 17 24 23C14 24 4 20-4 13.500C-11 8-16 2-19-5Z',
+      rgba(peach, 0.3),
+      rgba(peach, 0.4, 0.3)
+    ) +
+    birdWash(
+      'M-26.500-12C-22-16-13-15-8-11C-7-5-10 0-14 1C-17-1-18.500-3-19.500-5.500C-23-7-26-9-26.500-12Z',
+      rgba(rose, 0.72),
+      rgba(rose, 0.7, 0.3)
+    ) +
+    `<path d="M-22-9.500q2 1.500 4 .3M-17-6q2 1.500 4 .3M-15-11q2 1.500 4 .3M-13.500-2.500q1.500 1 3 .2" style="fill:none;stroke:${rgba(rose, 0.8, 0.35)};stroke-width:.9;stroke-linecap:round"/><path d="${feathers}" style="fill:none;stroke:${rgba(leaf, 0.55, 0.35)};stroke-width:.9;stroke-linecap:round"/>` +
+    '<circle cx="-16.500" cy="-18.500" r="2.500" style="fill:#26304a"/><circle cx="-17.300" cy="-19.300" r=".8" style="fill:#fff"/>' +
+    `<path d="M-13-20.500Q-9-20-7-17.500" style="fill:none;stroke:${rgba(lavender, 0.5, 0.2)};stroke-width:1.200;stroke-linecap:round"/>`
+  );
+})();
+/** One of its wings, growing up and back from (0, 0), as the light comes through it. */
+const HUMMING_WING = (() => {
+  const { lavender, blue } = PAINT;
+  let quills = '';
+  for (const [x, y] of [
+    [42, -52],
+    [44, -42],
+    [40, -32],
+    [33, -22],
+    [24, -12],
+  ])
+    quills += `M4-3Q${fx(x * 0.4)} ${fx(y * 0.62)} ${x} ${y}`;
+  return (
+    `<path d="M-3 3C-2-14 14-44 47-60C52-50 50-38 45-32C46-24 38-17 32-17C30-9 20-3 12-4C8 2 1 6-3 3Z" style="fill:#fbf7f1;fill-opacity:.55"/>` +
+    `<path d="M-3 3C-2-14 14-44 47-60C52-50 50-38 45-32C46-24 38-17 32-17C30-9 20-3 12-4C8 2 1 6-3 3Z" style="fill:${rgba(lavender, 0.34)};stroke:${rgba(blue, 0.45, 0.25)};stroke-width:1.100;stroke-linejoin:round"/>` +
+    `<path d="${quills}" style="fill:none;stroke:${rgba(blue, 0.35, 0.2)};stroke-width:.9;stroke-linecap:round"/>`
+  );
+})();
+/** The hummingbird, `size` px long, its bill's tip at (x, y), its wings beating. way: 1 to look left, -1 to look right. */
+function hummingbird(x, y, size, way = 1) {
+  const k = size / 100;
+  /** A wing: how it lies when it's up, and which one it is (the far one is behind). */
+  const beating = (cls) =>
+    sprite(cls, 53 * k, 48 * k, 60 * k, 70 * k, '-6 -62 60 70', HUMMING_WING, {
+      'transform-origin': `${fx(6 * k)}px ${fx(62 * k)}px`,
+    });
+  return el(
+    'bm-hummer',
+    {
+      left: `${fx(x - (way > 0 ? 3 : 117) * k)}px`,
+      top: `${fx(y - 100 * k)}px`,
+      width: `${fx(120 * k)}px`,
+      height: `${fx(170 * k)}px`,
+      ...(way < 0 ? { scale: '-1 1' } : {}),
+    },
+    `${beating('bm-farwing')}<svg viewBox="-59 -110 120 170">${HUMMINGBIRD}</svg>${beating('bm-wing')}`
+  );
+}
+
 // Paints that run into each other well: [the wash, what bleeds into it].
 const WASH_COLORS = [
   ['rose', 'lavender'],
@@ -1173,8 +1254,8 @@ const TRIMMED = '8 8 84 84';
 
 /**
  * Watercolor: washes of colour drifting and swelling over textured paper,
- * sprays of leaves and flowers stirring in two corners, and drops of paint
- * landing and spreading.
+ * sprays of leaves and flowers stirring in two corners, a hummingbird at one
+ * of them, and drops of paint landing and spreading.
  */
 function watercolor(r) {
   const W = window.innerWidth;
@@ -1252,19 +1333,42 @@ function watercolor(r) {
   return (
     h +
     el('bm-spray', { left: '0', top: '0', ...size }, spray(0)) +
-    el('bm-spray', { right: '0', bottom: '0', ...size, '--at': '180deg', '--d': '8.5s' }, spray(1))
+    el('bm-spray', { right: '0', bottom: '0', ...size, '--at': '180deg', '--d': '8.5s' }, spray(1)) +
+    // the hummingbird, on its way to the flower nearest the tip
+    hummingbird(...(wide ? [W * 0.275, H * 0.36] : [W * 0.6, H * 0.12]), M * (wide ? 0.2 : 0.23))
   );
 }
 
-/** Win: splashes of paint bloom out across the paper, flicking drops as they go. */
+/**
+ * Win: splashes of paint bloom out across the paper, flicking drops as they
+ * go, and each one dries into a flower. A hummingbird comes by to see.
+ */
 function watercolorWin(r, W, H) {
   const M = Math.min(W, H);
+  const wide = W > H * 1.15;
   let h = '';
-  for (let i = 0; i < 9; i++) {
-    const s = M * between(r, 0.48, 0.85) * TRIM;
-    const x = W * between(r, 0.05, 0.95);
-    const y = H * between(r, 0.05, 0.95);
-    const paints = WASH_COLORS[(i * 3) % 8];
+  // [x, y (parts of the screen), how big the flower is (of M), its paint, what bleeds into it]
+  const blooms = wide
+    ? [
+        [0.36, 0.26, 0.27, 'rose', 'lavender'],
+        [0.62, 0.52, 0.31, 'lavender', 'blue'],
+        [0.17, 0.72, 0.29, 'peach', 'rose'],
+        [0.84, 0.24, 0.25, 'blue', 'lavender'],
+        [0.4, 0.82, 0.24, 'ochre', 'peach'],
+        [0.7, 0.86, 0.19, 'rose', 'peach'],
+      ]
+    : [
+        [0.72, 0.2, 0.3, 'lavender', 'blue'],
+        [0.2, 0.36, 0.32, 'rose', 'lavender'],
+        [0.68, 0.47, 0.28, 'peach', 'rose'],
+        [0.24, 0.62, 0.27, 'blue', 'lavender'],
+        [0.8, 0.7, 0.24, 'ochre', 'peach'],
+        [0.36, 0.85, 0.3, 'rose', 'peach'],
+      ];
+  blooms.forEach(([px, py, size, color, second], i) => {
+    const t = i * 0.25;
+    const [x, y] = [W * px, H * py];
+    const s = M * size * 2.1 * TRIM;
     h += el(
       'bm-splash',
       {
@@ -1273,27 +1377,55 @@ function watercolorWin(r, W, H) {
         width: `${fx(s)}px`,
         height: `${fx(s)}px`,
         '--r': deg(r() * 360),
-        '--t': `${fx(i * 0.18 + r() * 0.2)}s`,
+        '--t': `${fx(t)}s`,
       },
-      // (five are painted, and the rest are the same ones again, turned: they'd be slow to make)
-      `<svg viewBox="${TRIMMED}">${i < 5 ? `<g id="bm-z${i}">${splash(r, `bm-z${i}`, ...paints)}</g>` : `<use href="#bm-z${i - 5}"/>`}</svg>`
+      `<svg viewBox="${TRIMMED}">${splash(r, `bm-z${i}`, color, second)}</svg>`
     );
-    for (let k = 0; k < 4; k++) {
-      const a = r() * Math.PI * 2;
-      const far = s * between(r, 0.48, 0.83);
-      const d = M * between(r, 0.012, 0.03);
+    for (let k = 0; k < 3; k++) {
+      const a = ((k + r()) / 3) * Math.PI * 2;
+      const far = s * between(r, 0.5, 0.75);
+      const d = M * between(r, 0.014, 0.032);
       h += el('bm-drop', {
         left: `${fx(x - d / 2)}px`,
         top: `${fx(y - d / 2)}px`,
         width: `${fx(d)}px`,
         height: `${fx(d)}px`,
-        background: rgba(PAINT[paints[0]], 0.55),
+        background: rgba(PAINT[color], 0.6),
         '--x': `${fx(Math.cos(a) * far)}px`,
         '--y': `${fx(Math.sin(a) * far)}px`,
-        '--t': `${fx(i * 0.18 + 0.1 + r() * 0.2)}s`,
+        '--t': `${fx(t + 0.1)}s`,
       });
     }
-  }
+    // the flower, on two leaves
+    const q = M * size;
+    const lean = r() * 360;
+    h += el(
+      'bm-flower',
+      {
+        left: `${fx(x - q / 2)}px`,
+        top: `${fx(y - q / 2)}px`,
+        width: `${fx(q)}px`,
+        height: `${fx(q)}px`,
+        '--r': deg((i % 2 ? 1 : -1) * between(r, 40, 80)),
+        '--t': `${fx(t + 0.35)}s`,
+      },
+      `<svg viewBox="-125 -125 250 250">${leafPaint(`bm-u${i}`, i % 2 ? 'sap' : 'leaf')}<g transform="rotate(${fx(lean)})"><g transform="translate(0 -38) scale(.86)">${paintedLeaf(r, `bm-u${i}`, 'leaf')}</g><g transform="rotate(${fx(between(r, 130, 190))}) translate(0 -38) scale(.8)">${paintedLeaf(r, `bm-u${i}`, 'leaf')}</g></g><g transform="scale(.92)">${paintedFlower(r, `bm-v${i}`, color)}</g></svg>`
+    );
+  });
+  // the hummingbird: it darts in, stops at a flower and is off again
+  const [bx, by] = wide ? [0.665, 0.48] : [0.79, 0.455];
+  h += el(
+    'bm-visit',
+    {
+      left: `${fx(W * bx)}px`,
+      top: `${fx(H * by)}px`,
+      '--x0': `${fx(W * 0.7)}px`,
+      '--y0': `${fx(-H * 0.3)}px`,
+      '--x1': `${fx(-W * 1.1)}px`,
+      '--y1': `${fx(-H * 0.45)}px`,
+    },
+    hummingbird(0, 0, M * 0.26)
+  );
   return h;
 }
 

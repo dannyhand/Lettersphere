@@ -158,7 +158,7 @@ export const THEMES = [
     cellEmpty: '#d4ead0',
     shadow: '29, 58, 27',
   }),
-  // soft washes of colour bleeding into each other on textured paper
+  // soft washes of colour bleeding into each other on textured paper, sprays of flowers, a hummingbird
   theme('watercolor', 'Watercolor', 'light', {
     premium: true,
     bg: '#fbf7f1',

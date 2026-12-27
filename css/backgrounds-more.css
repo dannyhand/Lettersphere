@@ -253,6 +253,58 @@
 :root.reduce-motion #bg .bm-spray {
   transform: rotate(var(--at, 0deg));
 }
+/* the hummingbird: hovering, with its wings beating */
+.bm-hummer {
+  position: absolute;
+  will-change: transform;
+  animation: bm-hummer 2.6s ease-in-out infinite alternate;
+}
+.bm-hummer svg,
+.bm-flower > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bm-hummer {
+  from {
+    transform: translate(1.5%, 2%) rotate(-2deg);
+  }
+  35% {
+    transform: translate(-1%, -1.5%) rotate(1deg);
+  }
+  70% {
+    transform: translate(2%, 1%);
+  }
+  to {
+    transform: translate(-1.5%, -2.5%) rotate(3deg);
+  }
+}
+.bm-wing,
+.bm-farwing {
+  position: absolute;
+  will-change: transform;
+  animation: bm-wing 0.16s ease-in-out infinite alternate;
+}
+.bm-farwing {
+  transform: rotate(-22deg) scale(0.92); /* (behind the near one, when nothing moves) */
+  animation-name: bm-farwing;
+}
+@keyframes bm-wing {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(58deg) scaleY(0.82);
+  }
+}
+@keyframes bm-farwing {
+  from {
+    transform: rotate(-38deg) scale(0.92);
+  }
+  to {
+    transform: rotate(30deg) scale(0.92, 0.75);
+  }
+}
 /* the win: splashes bloom out, and drops fly from them */
 .bm-splash {
   opacity: 0;
@@ -290,6 +342,45 @@
   100% {
     transform: translate(var(--x), var(--y)) scale(1);
     opacity: 0;
+  }
+}
+
+/* each one drying into a flower */
+.bm-flower {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bm-flower 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) var(--t) both;
+}
+@keyframes bm-flower {
+  from {
+    transform: rotate(var(--r)) scale(0.05);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* and the hummingbird darting in, and off again */
+.bm-visit {
+  will-change: transform;
+  animation: bm-visit 2.75s 0.75s both;
+}
+@keyframes bm-visit {
+  0% {
+    transform: translate(var(--x0), var(--y0));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  28%,
+  68% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1));
   }
 }
 
