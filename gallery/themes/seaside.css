@@ -214,20 +214,6 @@
   }
 }
 
-/* the sunshade, stirring in the breeze */
-.seaside-stir {
-  will-change: transform;
-  animation: seaside-stir 7s ease-in-out infinite alternate;
-}
-@keyframes seaside-stir {
-  from {
-    transform: rotate(-1.6deg) scale(0.995);
-  }
-  to {
-    transform: rotate(1.6deg) scale(1.005);
-  }
-}
-
 /* gulls glide over, banking a little */
 .seaside-gull {
   opacity: 0;

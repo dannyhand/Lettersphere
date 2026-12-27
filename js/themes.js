@@ -186,7 +186,7 @@ export const THEMES = [
     cellEmpty: '#d9e3f1',
     shadow: '19, 38, 77',
   }),
-  // a sandy beach from above: shells, gulls and waves washing in
+  // a wild beach from above: shells, a crab, baby turtles, gulls and waves washing in
   theme('seaside', 'Seaside', 'light', {
     premium: true,
     bg: '#fbf2e2',

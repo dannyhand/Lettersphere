@@ -599,19 +599,6 @@
 :root.reduce-motion #bg .bm-adrift {
   transform: rotate(var(--from));
 }
-/* the sunshade, stirring in the breeze */
-.bm-stir {
-  will-change: transform;
-  animation: bm-stir 7s ease-in-out infinite alternate;
-}
-@keyframes bm-stir {
-  from {
-    transform: rotate(-1.6deg) scale(0.995);
-  }
-  to {
-    transform: rotate(1.6deg) scale(1.005);
-  }
-}
 /* gulls glide over, banking a little */
 .bm-gull {
   opacity: 0;
