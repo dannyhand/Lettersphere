@@ -369,6 +369,11 @@ export class Game {
     this.level = null;
   }
 
+  /** Solved a moment ago, with the Level Complete card on its way? (another press of Enter isn't meant for the next level then) */
+  get winning() {
+    return this.done && this.cardShown !== this.session;
+  }
+
   /** Is the play screen the one showing? (the timer only runs then) */
   get visible() {
     return document.querySelector('[data-screen="play"]').classList.contains('active');

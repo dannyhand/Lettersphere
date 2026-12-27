@@ -5815,3 +5815,93 @@ body.help-new .stat-help svg {
     display: none;
   }
 }
+
+/* ---------- a controller (js/controller.js; the Gallery has it too) ---------- */
+/* (the mouse pointer would only be in the way) */
+.controller,
+.controller * {
+  cursor: none !important;
+}
+/* (nor two rings at a time: a text box has a look of its own for the focus) */
+.controller :focus-visible {
+  outline: none !important;
+}
+/* Round what's highlighted: a line in the theme's text colour, which stands out
+   on everything in it, between two thin ones in its background colour. */
+.pick-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  border: 1.5px solid var(--bg);
+  box-shadow:
+    inset 0 0 0 3px var(--text),
+    inset 0 0 0 4.5px var(--bg);
+  pointer-events: none;
+  will-change: translate;
+}
+.pick-ring.gone {
+  visibility: hidden;
+}
+
+/* the card for the first time one is used */
+.pad-overlay {
+  z-index: 29; /* over Help, under "Are you sure?" boxes */
+}
+.overlay .pad-card {
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  overflow: hidden; /* (where it doesn't fit, only the list scrolls: what to press stays in sight) */
+  text-align: left;
+}
+.pad-card h2 {
+  margin-bottom: 8px;
+  text-align: center;
+}
+#pad-rows {
+  min-height: 0;
+  overflow-y: auto;
+}
+.pad-ask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0;
+  color: var(--accent);
+}
+.pad-ask span {
+  display: grid;
+  animation: pad-ask 1.4s ease-in-out infinite;
+}
+@keyframes pad-ask {
+  50% {
+    transform: translateY(3px) scale(1.12);
+  }
+}
+/* a phone on its side: two columns */
+@media (max-height: 520px) and (min-width: 560px) {
+  .overlay .pad-card {
+    max-width: 660px;
+  }
+  #pad-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+  }
+  .pad-foot {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    align-items: center;
+  }
+}
+/* a part of a controller, with the button in question filled in */
+.pad-icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.6;
+}
+.pad-icon .on {
+  fill: currentColor;
+}

@@ -8,6 +8,7 @@ comes of it is checked: a list of ✓ and ✗.
 
   keys       the keyboard: typing, Tab, and Enter and Space while a pop-up is up
   mouse      the other mouse buttons, a second finger
+  controller an Xbox controller, or a handheld's own buttons (a stand-in for one)
   again      a reset, an import and an online save loaded in the middle of a level
   backup     a backup file: everything comes back from it, and other files are refused
   tabs       the game open in two tabs
@@ -189,6 +190,182 @@ async def mouse(o, check):
         await page.evaluate("document.getElementById('btn-shuffle').click()")
         check('nor does Shuffle, during a swipe', await letters(page) == before and (await lib.saved(page, 'stats'))['shuffles'] == count)
         check('no errors', not problems, problems)
+
+
+async def controller(o, check):
+    """A controller: the wheel, the highlight, menus and pop-ups, and the Gallery."""
+    words = lib.level_words(4)
+    picked = "[...document.querySelectorAll('#wheel .letter.sel')].length"
+    async with lib.browser(o.engine) as (page, problems):
+        await lib.open_game(page, lib.save(level=4, settings={'theme': 'midnight'}), 'play')
+        pad = lib.Pad(page)
+
+        # the first time
+        await pad.plug_in(known=False)
+        await pad.press('west')
+        check('one that is new gets a card that says what it does', await shown(page, 'pad-overlay') and await page.evaluate("document.querySelectorAll('#pad-rows .help-row').length") == 6)
+        await pad.press('right')
+        turned = list((await lib.saved(page, 'settings'))['controllers'].values())
+        check('the button that is pressed there is the bottom one from now on', not await shown(page, 'pad-overlay') and turned == [True], turned)
+        await page.evaluate("import('/js/controller.js').then((m) => m.setSwapped(m.usedId, false))")
+
+        # spelling
+        await pad.spell(words[0])
+        check('a stick spells', (seen := await text(page, 'preview')) == words[0].upper(), seen)
+        await pad.press('bottom')
+        check('the bottom button enters the word', await page.locator('.cell.filled').count() == len(words[0]))
+        await pad.hold('bottom')
+        await pad.spell(words[1], stick=1)
+        await pad.hold('bottom', False)
+        await page.wait_for_timeout(150)
+        check('so does letting go of it, held down all the while, and the other stick spells too', await page.locator('.cell.filled').count() > len(words[0]) and await page.evaluate(picked) == 0)
+        await pad.flick(0, -1)
+        await pad.tilt(1, 0)
+        await page.wait_for_timeout(150)
+        await pad.press('bottom')  # (two letters: not a word)
+        await page.wait_for_timeout(150)
+        check("a stick that's still pushed picks nothing for the next word", await page.evaluate(picked) == 0, await page.evaluate(picked))
+        await pad.tilt(0, 0)
+
+        # taking letters back
+        await page.wait_for_timeout(60)
+        for x, y in [(0, -1), (1, 0), (0, 1)]:
+            await pad.flick(x, y)
+        await pad.press('right')
+        check('the right button takes the last letter back', await page.evaluate(picked) == 2, await page.evaluate(picked))
+        await pad.press('right', ms=600)
+        check('or all of them, when it is held', await page.evaluate(picked) == 0)
+        await pad.press('right')
+        check("one press too many doesn't leave the level", await page.evaluate(UP) == 'play')
+
+        # the other two buttons, and the highlight
+        before = await letters(page)
+        await pad.press('top')
+        check('the top button shuffles', await letters(page) != before)
+        used = (await lib.saved(page, 'stats'))['freeHintsUsed']
+        await pad.press('left')
+        check('the left one highlights Hint, without using it', (seen := await pad.at()) == 'btn-hint' and (await lib.saved(page, 'stats'))['freeHintsUsed'] == used, seen)
+        await pad.press('bottom')
+        check('the bottom button uses it', (await lib.saved(page, 'stats'))['freeHintsUsed'] == used + 1)
+        await pad.press('west')
+        check('the D-pad moves on', (seen := await pad.at()) == 'btn-shuffle', seen)
+        await pad.flick(0, -1)
+        check('and a stick goes back to the wheel', await pad.at() is None and await page.evaluate(picked) == 1, await pad.at())
+        await pad.press('right')
+        for _ in range(12):  # (up from the wheel, to a solved square)
+            await pad.press('up', 40, 60)
+            if ',' in (await pad.at() or ''):
+                break
+        square = await pad.at()
+        await pad.press('bottom')
+        await page.wait_for_timeout(300)
+        check('a solved square shows its meaning', await shown(page, 'def-overlay'), square)
+        await pad.press('right')
+        await page.wait_for_timeout(200)
+        check('the right button closes that, and the square is highlighted again', not await shown(page, 'def-overlay') and await pad.at() == square, (square, await pad.at()))
+        await pad.press('right')
+        check('then lets go of it', await pad.at() is None and await page.evaluate(UP) == 'play', await pad.at())
+
+        # winning
+        for word in words[2:]:
+            await pad.spell(word)
+            await pad.press('bottom', 40, 40)
+        await pad.press('bottom', 40, 40)
+        await pad.press('bottom', 40, 40)
+        await page.wait_for_timeout(1000)
+        check("pressing on after the last word doesn't skip the win card", await shown(page, 'win-overlay') and await text(page, 'play-level-label') == 'Level 4', await text(page, 'play-level-label'))
+        await page.wait_for_timeout(500)
+        check('Next level is highlighted on it', (seen := await pad.at()) == 'btn-next', seen)
+        await pad.press('bottom')
+        await page.wait_for_timeout(700)
+        check('and leads there, to the wheel', await text(page, 'play-level-label') == 'Level 5' and await pad.at() is None, await pad.at())
+
+        # menus
+        await page.wait_for_timeout(500)
+        await pad.press('right')
+        await page.wait_for_timeout(300)
+        check('back to the menu, on Play', await page.evaluate(UP) == 'menu' and (seen := await pad.at()) == 'play', await pad.at())
+        await pad.press('right')
+        check('where there is nothing to go back to', await page.evaluate(UP) == 'menu' and not await shown(page, 'confirm-overlay'))
+        for _ in range(9):
+            await pad.press('down', 40, 60)
+        check('down leads to the last row', (seen := await pad.at()) in ('dictionary', 'options'), seen)
+        await page.evaluate("location.hash = '#/options'")
+        await page.wait_for_timeout(500)
+        await pad.tilt(0, 1)
+        await page.wait_for_timeout(1500)
+        await pad.tilt(0, 0)
+        far = await page.evaluate("document.querySelector('[data-screen=options] .page').scrollTop")
+        check('the left stick moves down a page, and goes on while it is held', far > 100, far)
+        await pad.tilt(0, -1, stick=1)
+        await page.wait_for_timeout(900)
+        await pad.tilt(0, 0, stick=1)
+        check('the right one scrolls', (seen := await page.evaluate("document.querySelector('[data-screen=options] .page').scrollTop")) < far, (far, seen))
+        await page.evaluate("document.getElementById('btn-reset').click()")
+        await page.wait_for_timeout(800)
+        check('a question that warns has No highlighted', (seen := await pad.at()) == 'confirm-no', seen)
+        await pad.press('bottom')
+        check('which is a no', not await shown(page, 'confirm-overlay') and await lib.saved(page, 'scores'))
+        await go(page, 'name')
+        await pad.press('start')
+        for _ in range(4):
+            if await pad.at() == 'name-input':
+                break
+            await pad.press('up')
+        await pad.press('bottom')
+        check('a text box can be typed in', await page.evaluate('document.activeElement.id') == 'name-input', await page.evaluate('document.activeElement.id'))
+        await pad.press('right')
+        check('until the right button', await page.evaluate(UP) == 'name' and await page.evaluate('document.activeElement.id') != 'name-input')
+        await pad.press('right')
+        await page.wait_for_timeout(200)
+        check('and then back', await page.evaluate(UP) == 'menu')
+        await pad.press('start')
+        await page.mouse.move(100, 100)
+        await page.mouse.move(130, 130)
+        check('the mouse takes the highlight away', await pad.at() is None, await pad.at())
+        await page.evaluate("document.hasFocus = () => false")
+        await pad.press('down')
+        await pad.press('down')
+        check("and a window that isn't in front leaves the controller alone", await pad.at() is None, await pad.at())
+        check('no errors', not problems, problems)
+
+    # the Gallery: a page of its own on the website, and in a frame in the apps
+    for app in (None, 'android'):
+        where = 'in the app' if app else 'on the website'
+        async with lib.browser(o.engine, app=app) as (page, problems):
+            await lib.open_game(page, lib.save(level=4), 'themes')
+            pad = lib.Pad(page)
+            await pad.plug_in()
+            await pad.press('start')
+            check(f'{where}: the Gallery button comes first in Themes & Perks', (seen := await pad.at()) == 'btn-gallery', seen)
+            await pad.press('bottom')
+            await page.wait_for_timeout(1500)
+            if not app:  # (another page: the browser has to be told of the controller again)
+                await pad.plug_in()
+            gallery = page.frames[-1] if app else page
+            # (in the frame, it's the same controller)
+            await gallery.evaluate("() => { if (window !== top) { navigator.getGamepads = () => top.navigator.getGamepads(); dispatchEvent(new Event('gamepadconnected')); } }")
+            await page.wait_for_timeout(400)
+            await pad.press('start')
+            ring = "document.querySelector('.pick-ring:not([hidden])') && 'yes'"
+            check('the Gallery has the highlight', await gallery.evaluate(ring) == 'yes' and (not app or not await page.evaluate(ring)))
+            await pad.press('bottom')
+            await page.wait_for_timeout(1500)
+            check('a theme opens', '/' in (seen := await gallery.evaluate('location.hash.slice(2) + "/"')) and len(seen) > 2, seen)
+            await gallery.evaluate("document.querySelector('.g-grid a').click()")
+            await page.wait_for_timeout(700)
+            first = await gallery.evaluate('location.hash')
+            await pad.press('east')
+            await page.wait_for_timeout(300)
+            check('in the big view, right goes to the next thing', await gallery.evaluate('location.hash') != first)
+            for _ in range(2):
+                await pad.press('right')
+                await page.wait_for_timeout(800)
+            check('back goes up a page at a time', (seen := await gallery.evaluate('location.hash')) in ('', '#/'), seen)
+            await pad.press('right')
+            await page.wait_for_timeout(1500)
+            check('and out of the Gallery in the end', (seen := await page.evaluate(f'{UP} ?? location.href')) == 'themes', seen)
+            check('no errors', not problems, problems)
 
 
 async def again(o, check):
@@ -883,7 +1060,7 @@ async def damaged(o, check):
             check(f'{n}: {what}', not wrong and not problems, f'{wrong} {problems[:3]}')
 
 
-SITUATIONS = [keys, mouse, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, end, leaving, android, release, damaged]
+SITUATIONS = [keys, mouse, controller, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, end, leaving, android, release, damaged]
 
 
 async def main(o):

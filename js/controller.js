@@ -1,0 +1,700 @@
+// Playing with a controller: an Xbox one, the buttons of a handheld like the
+// Retroid, or any other that the browser knows. The website and the apps read it
+// the same way, through the browser's Gamepad API. Loaded only once there is one
+// (js/app.js and gallery/gallery.js: 'gamepadconnected').
+//
+//   the sticks      on a level: spell on the wheel. A stick pushed toward a letter
+//                   picks it, and the line follows the stick. Everywhere else
+//                   the left one is a second D-pad, and the right one scrolls.
+//   the D-pad       moves the highlight to the next thing that way. On a level it
+//                   starts from the wheel, and a stick goes back to the wheel.
+//   bottom button   taps what's highlighted. On the wheel: enters the word.
+//   right button    on the wheel: takes back the last letter, or all of them when
+//                   it's held. With no letters, it lets go of the highlight (on a
+//                   level) or goes back.
+//   top button      Shuffle
+//   left button     highlights the Hint button; the bottom button then uses it
+//
+// The four are named by their place, because their letters differ: the bottom one
+// is A on an Xbox controller and B on a Nintendo one. Browsers number them by place
+// too, except on Android, where only the letter is known: on a controller with
+// Nintendo's letters the pairs come the wrong way round there. So each controller
+// can have its buttons swapped (Settings 'controllers': its id -> swapped or not).
+//
+// Whoever starts it gives a `host`, which knows the page:
+//   place()       what the highlight can move in: the pop-up on top, else the page
+//                 that's up (an element; null: nothing, leave the controller alone;
+//                 one with data-pick="none" has nothing to highlight)
+//   first(place)  what to highlight there first (null: whatever comes first)
+//   back()        what the right button does
+//   wheel()       the letter wheel, while it can be played; else null
+//   hint()        the Hint button
+//   shuffle()     Shuffle
+//   turn(way)     'left', 'right', 'up' or 'down' was pressed: true if the page has a
+//                 use of its own for it (the Gallery's big view)
+//   meet(id, n)   button number n was pressed on a controller that isn't known yet:
+//                 setSwapped() says which way round its buttons are, and it's known
+
+import { Settings } from './storage.js';
+import { Motion } from './motion.js';
+import { Native } from './native.js';
+
+// The buttons' numbers, in the browser's order.
+const BOTTOM = 0;
+const RIGHT = 1;
+const LEFT = 2;
+const TOP = 3;
+const WAYS = { 12: 'up', 13: 'down', 14: 'left', 15: 'right' }; // the D-pad's
+
+// A stick's push goes from 0 to 1.
+const PUSHED = 0.6; // from here on it points at something
+const LET_GO = 0.4; // and it goes on until it's back here
+const SETTLE = 45; // ms it points at a letter before that's picked: the start of a push isn't always straight
+const PASSING = 80; // ms, when it came round from another letter: it may be on its way past this one
+const HELD = 450; // ms the right button is held to take all the letters back
+const CALM = 600; // ms after the last letter was taken back in which another press doesn't leave the level
+
+// The D-pad held down: ms before it moves again, then between moves, and between them once it's been a while.
+const REPEAT = { first: 380, then: 100, fast: 48, after: 1400 };
+
+/** What can be highlighted: everything that a tap does something to. */
+const THINGS =
+  'button, a[href], select, textarea, input:not([type=file], [type=hidden]), [role=button], .cell.filled, .pet, .has-pace, #bonus-list .chip';
+
+let host = null;
+const pads = new Map(); // a controller's place in the browser's list -> what it did last (see read)
+let asked = 0; // the next frame, once it's asked for
+let last = 0; // the time of the last one
+let on = false; // is the controller what the player is using? (not a finger, or the mouse)
+let here = null; // the place the highlight is in (host.place)
+let picked = null; // what's highlighted
+let mark = null; // what it is, where it was, and on which letters: to find it again when the page is drawn afresh
+let wanted = false; // this place has no highlight yet, but wants one as soon as there's something
+let deaf = 0; // until this time the bottom button does nothing: a pop-up came up just as it was pressed
+let lane = null; // the column (or row) that moves up and down (or left and right) keep to: { x, y }
+const before = new WeakMap(); // place -> the mark of what was highlighted there
+let looked = 0; // when it was last checked that what's highlighted is still there
+
+// ---------------- starting ----------------
+
+/** Start reading controllers. Call it when the first one shows up ('gamepadconnected'). */
+export function startController(theHost) {
+  host = theHost;
+  addEventListener('gamepadconnected', listen);
+  addEventListener('pointerdown', rest, true);
+  // (a mouse that's lying still sends a move now and then as well)
+  addEventListener('mousemove', (e) => Math.abs(e.movementX) + Math.abs(e.movementY) > 3 && rest(), true);
+  listen();
+}
+
+/** The id of the controller that was used last (null: none so far). */
+export let usedId = null;
+
+let swaps = Settings.get('controllers') ?? {}; // (kept here too: it's looked at in every frame)
+
+/** Are this controller's buttons the other way round? (undefined: it hasn't been asked yet) */
+export const isSwapped = (id) => swaps[id];
+
+/** Remember that. (Of the last eight controllers: their ids are long.) */
+export function setSwapped(id, swapped) {
+  const { [id]: _, ...others } = swaps;
+  swaps = Object.fromEntries([...Object.entries(others).slice(-7), [id, swapped]]);
+  Settings.set('controllers', swaps);
+}
+
+/** Look at the controllers once a frame, for as long as there are any. */
+function listen() {
+  if (!asked) asked = requestAnimationFrame(frame);
+}
+
+/** One frame: what was pressed since the last one, and the highlight's place on the screen. */
+function frame(now) {
+  asked = 0;
+  const all = [...navigator.getGamepads()].filter((pad) => pad?.connected);
+  if (!all.length) {
+    pads.clear();
+    return rest();
+  }
+  listen();
+  const ms = Math.min(50, now - last); // (after a pause of the page, only a little)
+  last = now;
+  if (!attended()) return pads.clear(); // (a button that's still down when the player is back isn't a new press)
+  look(now);
+  for (const pad of all) read(pad, now, ms);
+  follow(now, ms);
+}
+
+/**
+ * Is the player in this window? Browsers give a page the controller whenever it
+ * can be seen, even with another window (another game, say) in front. An Android
+ * app only gets what's meant for it.
+ */
+function attended() {
+  if (Native.isApp && !Native.isDesktop) return true;
+  try {
+    return window.top.document.hasFocus(); // (the Gallery is in a frame, in the apps)
+  } catch {
+    return document.hasFocus();
+  }
+}
+
+/** The player took up the controller: the highlight shows. */
+function wake() {
+  if (on) return;
+  on = true;
+  wanted = true;
+  document.documentElement.classList.add('controller'); // (css: no mouse pointer)
+}
+
+/** The player went back to a finger or the mouse: the highlight goes, until a button is pressed again. */
+function rest() {
+  if (!on) return;
+  on = false;
+  pick(null);
+  scrolls.clear();
+  document.documentElement.classList.remove('controller');
+  host.wheel()?.point(null);
+}
+
+// ---------------- reading a controller ----------------
+
+/** What a stick points at on the wheel, and since when. */
+const still = () => ({ slot: -1, since: 0, from: -1, done: false, way: null, next: 0, start: 0 });
+
+/** See what changed on one controller since the last frame, and do it. */
+function read(pad, now, ms) {
+  let was = pads.get(pad.index);
+  const isNew = was?.id !== pad.id;
+  if (isNew) pads.set(pad.index, (was = { id: pad.id, down: [], sticks: [still(), still()], pad: still() }));
+  const down = pad.buttons.map((b) => b.pressed || b.value > 0.5);
+  // (swapped: 0 and 1 for each other, and 2 and 3)
+  const swap = isSwapped(pad.id) ? 1 : 0;
+  /** Is it down? */
+  const held = (button) => down[button ^ swap];
+  /** Has it just gone down? */
+  const pressed = (button) => held(button) && !was.down[button ^ swap];
+  /** Has it just come up? */
+  const letGo = (button) => !held(button) && was.down[button ^ swap];
+  const any = down.some((is, n) => is && !was.down[n]);
+  const { sticks } = was;
+  if (any || pushOf(pad.axes, 0) > PUSHED || pushOf(pad.axes, 1) > PUSHED) usedId = pad.id;
+
+  if (any && isSwapped(pad.id) === undefined && host.meet && here) {
+    // one that isn't known: the page says hello first, and asks which button is which
+    const n = down.findIndex((is, n) => is && !was.down[n]);
+    was.down = down;
+    wake();
+    return host.meet(pad.id, n);
+  }
+  // (the first look at one that is known: the bottom or the right button may be
+  // held from the page before this one, so it doesn't count)
+  if (isNew) was.down = down.slice(0, 2);
+  if (any) wake(); // (any button shows the highlight; the first press does no more than that)
+
+  const wheel = here && host.wheel();
+  if (wheel) {
+    if (spell(wheel, sticks, pad.axes, now)) wake();
+  } else {
+    // (a stick that's still pushed when a level opens has to be let go first)
+    for (const s of sticks) Object.assign(s, { slot: -1, done: true });
+    scrollBy(pad.axes[3] ?? 0, ms);
+  }
+  if (!here) return void (was.down = down);
+  // the D-pad, and off the wheel the left stick as well
+  const way = Object.keys(WAYS).find((n) => down[n]);
+  hold(was.pad, WAYS[way] ?? (wheel ? null : leaning(pad.axes, was.pad.way)), now);
+
+  if (pressed(TOP) && wheel) {
+    host.shuffle();
+    for (const s of sticks) s.done = true; // (another letter is there now: it wasn't asked for)
+  }
+  if (pressed(LEFT) && wheel) pick(host.hint());
+  if (pressed(BOTTOM)) press(wheel, now);
+  if (letGo(BOTTOM)) lift(wheel);
+  if (pressed(RIGHT)) {
+    was.backAt = now;
+    goBack(wheel, now);
+  } else if (held(RIGHT) && was.backAt && now - was.backAt > HELD) {
+    was.backAt = 0;
+    if (wheel?.typing) {
+      wheel.clearTyped();
+      emptied = now;
+    }
+  }
+  was.down = down;
+}
+
+/** How far a stick is pushed (0 to 1): n is 0 for the left one, 1 for the right. */
+const pushOf = (axes, n) => Math.min(1, Math.hypot(axes[2 * n] ?? 0, axes[2 * n + 1] ?? 0));
+
+/** The left stick as a D-pad: the way it leans, or null (`was`: the way it leaned the last time). */
+function leaning(axes, was) {
+  if (pushOf(axes, 0) < (was ? LET_GO : PUSHED)) return null;
+  const [x, y] = axes;
+  // (it has to lean clearly one way: a push to a corner stays with the way it had)
+  if (was && Math.abs(Math.abs(x) - Math.abs(y)) < 0.18) return was;
+  return Math.abs(x) > Math.abs(y) ? (x < 0 ? 'left' : 'right') : y < 0 ? 'up' : 'down';
+}
+
+/** The D-pad (or the stick in its place) is pressed `way`, or null: move, and move again while it's held. */
+function hold(state, way, now) {
+  if (way !== state.way) Object.assign(state, { way, start: now, next: way ? now : Infinity });
+  if (!way || now < state.next) return;
+  const first = state.next === state.start;
+  state.next = now + (first ? REPEAT.first : now - state.start > REPEAT.after ? REPEAT.fast : REPEAT.then);
+  move(way);
+}
+
+// ---------------- on the wheel ----------------
+
+let armed = false; // the bottom button went down before there was a word: letting go of it enters what's spelled meanwhile
+let emptied = 0; // when the last letter was taken back
+
+/**
+ * The sticks on the wheel. Where one points, that letter is picked, and the
+ * line's loose end follows it. (Two thumbs can take turns.) Returns true if
+ * one is being pushed.
+ */
+function spell(wheel, sticks, axes, now) {
+  const count = wheel.letters.length;
+  let far = 0;
+  sticks.forEach((s, n) => {
+    const push = pushOf(axes, n);
+    if (push > far) {
+      far = push;
+      // (the ring of letters is a little short of a full push)
+      wheel.point(push > 0.2 ? { x: axes[2 * n] / 0.92, y: axes[2 * n + 1] / 0.92 } : null);
+    }
+    if (push < (s.slot < 0 ? PUSHED : LET_GO)) {
+      Object.assign(s, { slot: -1, done: false });
+      return;
+    }
+    // where round the ring it points, in letters: 0 is the one at the top
+    const at = ((Math.atan2(axes[2 * n + 1], axes[2 * n]) / (2 * Math.PI) + 0.25 + 1) % 1) * count;
+    // (it has to go well past the middle between two letters to change to the other)
+    const off = Math.abs(((at - s.slot + count * 1.5) % count) - count / 2);
+    if (s.slot < 0 || off > 0.62) {
+      const slot = Math.round(at) % count;
+      Object.assign(s, { slot, from: s.slot, since: now, done: s.slot < 0 && s.done });
+    }
+    if (s.done || now - s.since < (s.from < 0 ? SETTLE : PASSING)) return;
+    s.done = true;
+    if (picked) pick(null);
+    wheel.reach(s.slot);
+  });
+  if (!far) wheel.point(null);
+  return far > PUSHED;
+}
+
+/** The bottom button goes down. */
+function press(wheel, now) {
+  if (now < deaf) return;
+  if (picked) return tap(picked);
+  if (!wheel) return; // (nothing was highlighted yet: now it is, and the next press taps it)
+  if (wheel.path.length > 1) enter(wheel);
+  else armed = true;
+}
+
+/** ...and up again. With the word spelled while it was down, as with a finger, that enters it. */
+function lift(wheel) {
+  if (armed && wheel && !picked && wheel.path.length > 1) enter(wheel);
+  armed = false;
+}
+
+/** Enter the word. (A stick that still points at its last letter picks nothing until it moves on.) */
+function enter(wheel) {
+  wheel.submitTyped();
+  for (const { sticks } of pads.values()) for (const s of sticks) s.done = s.slot >= 0;
+}
+
+/** The right button: a letter back, the highlight off, or a page back, whichever comes first. */
+function goBack(wheel, now) {
+  const typing = document.activeElement;
+  if (typing?.matches('input:not([type=checkbox]), textarea')) return typing.blur();
+  if (wheel && picked) return pick(null);
+  if (wheel?.typing) {
+    wheel.backspace();
+    if (!wheel.typing) emptied = now;
+    return;
+  }
+  if (wheel && now - emptied < CALM) return; // (one press too many while taking letters back)
+  host.back();
+}
+
+// ---------------- the highlight ----------------
+
+/** Where an element is in the window (the window itself, for the page). */
+const boxOf = (el) => (el === document.scrollingElement ? windowBox() : el.getBoundingClientRect());
+
+/** The window, as a box. */
+const windowBox = () => new DOMRect(0, 0, innerWidth, innerHeight);
+
+/** Can it be seen, and tapped? */
+function canBeTapped(el) {
+  if (el.disabled || el.control?.disabled || !el.isConnected || el.closest('[inert]')) return false;
+  for (let e = el; e && e !== here; e = e.parentElement) {
+    const s = getComputedStyle(e);
+    if (s.display === 'none' || s.visibility === 'hidden' || s.opacity < 0.05) return false;
+    if (e === el && s.pointerEvents === 'none') return false;
+  }
+  return true;
+}
+
+/** Everything here that a tap does something to, as [element, its box]. (A switch's whole row counts, not the switch alone.) */
+function things() {
+  const all = new Map();
+  for (const el of here.querySelectorAll(THINGS)) {
+    const it = el.closest('label') ?? el;
+    if (all.has(it)) continue;
+    const box = boxOf(it);
+    if (box.width > 1 && box.height > 1) all.set(it, box);
+  }
+  return [...all];
+}
+
+/** What tells a thing from the others when the page is drawn afresh: its id, or else what it says and stands for. */
+const nameOf = (el) =>
+  el.id ||
+  JSON.stringify([
+    el.tagName,
+    { ...el.dataset },
+    el.getAttribute('href'),
+    el.textContent.trim().slice(0, 40),
+  ]);
+
+/** Highlight something (null: nothing). `scroll`: bring it into view. */
+function pick(el, scroll = true) {
+  if (el === picked) return;
+  const from = picked && ring ? ringBox : null;
+  picked = el;
+  if (!el) {
+    if (ring) ring.hidden = true;
+    return;
+  }
+  wanted = false;
+  const box = boxOf(el);
+  mark = { name: nameOf(el), box, letters: host.wheel()?.letters };
+  lane = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  showRing(from, box);
+  if (scroll) reveal(el);
+}
+
+/** Keep up with the page: another place is up, or it was drawn afresh. */
+function look(now) {
+  const place = host.place();
+  if (place !== here) {
+    if (here && picked) before.set(here, mark);
+    pick(null);
+    scrolls.clear();
+    here = place;
+    wanted = true;
+    if (place?.classList.contains('overlay')) deaf = now + 500;
+    armed = false;
+  }
+  if (!on || !here) return;
+  if (picked && now - looked > 100) {
+    looked = now;
+    ringBox = null; // (the ring is drawn again: the number on a button may have grown)
+    if (!(here.contains(picked) && canBeTapped(picked) && boxOf(picked).width > 1)) again(mark);
+  }
+  if (!picked && wanted && here.dataset.pick !== 'none') begin();
+}
+
+/** The thing that was highlighted has gone: its double on the new page, or else what's nearest to where it was. */
+function again({ name, box }) {
+  pick(null);
+  const all = things().filter(([el]) => canBeTapped(el));
+  const same = all.find(([el]) => nameOf(el) === name);
+  if (same) return pick(same[0], false);
+  if (host.wheel()) return; // (back to the wheel)
+  /** How far a box is from there. */
+  const far = (b) =>
+    Math.hypot(b.x + b.width / 2 - box.x - box.width / 2, b.y + b.height / 2 - box.y - box.height / 2);
+  const near = all.sort((a, b) => far(a[1]) - far(b[1]))[0];
+  if (near) pick(near[0]);
+  else wanted = true;
+}
+
+/** The first highlight in this place: what was highlighted here the last time, or what the host says, or the first thing. */
+function begin() {
+  const all = things().filter(([el]) => canBeTapped(el));
+  const old = before.get(here);
+  before.delete(here);
+  // (on another level it would be a surprise: a press could take a hint)
+  const same = old?.letters === host.wheel()?.letters && all.find(([el]) => nameOf(el) === old?.name);
+  if (same) return pick(same[0], false);
+  if (host.wheel()) return void (wanted = false); // (a level starts on the wheel)
+  const first = host.first(here);
+  if (first && canBeTapped(first)) return pick(first);
+  // a pop-up's main button; a page's first thing in view under its top bar
+  const under = (here.querySelector('.page') ?? here).getBoundingClientRect().y;
+  const main = here.classList.contains('overlay')
+    ? (all.find(([el]) => el.matches('.btn-primary')) ?? all.findLast(([el]) => el.matches('.btn')))
+    : all.find(([el, box]) => !el.closest('header') && box.y >= under && inView(box));
+  const start = main ?? all[0];
+  if (start) pick(start[0]);
+}
+
+/** Is this way sideways? */
+const isAcross = (way) => way === 'left' || way === 'right';
+
+/** Move the highlight `way`, or scroll the page on when there's nothing near that way. */
+function move(way) {
+  wake(); // (it may be the stick)
+  if (document.activeElement?.matches('input, textarea, select')) document.activeElement.blur();
+  if (!here || host.turn?.(way)) return;
+  const wheel = host.wheel();
+  if (!picked && !wheel) return void (wanted = true); // (the first press only shows where the highlight is)
+
+  const forward = way === 'down' || way === 'right';
+  const side = isAcross(way) ? 'y' : 'x';
+  let from = picked ? boxOf(picked) : middleOf(wheel.el);
+  let row = picked ? lane[side] : from[side];
+  if (picked && !inView(from)) {
+    // it was scrolled out of sight: go on from the edge of what can be seen
+    from = new DOMRect(innerWidth / 2, innerHeight / 2, 0, 0);
+    if (!isAcross(way)) from.y = forward ? 0 : innerHeight;
+    row = from[side];
+  }
+  const found = nearest(from, row, way);
+  // (text, or a long gap, before the next thing: scroll through it instead of jumping past)
+  const box = isAcross(way) ? null : scroller();
+  const step = box ? box.clientHeight * 0.6 : 0;
+  if (box && (!found || found.gap > step) && scrollTo(box, forward ? step : -step)) return;
+  if (!found) return;
+  pick(found.el);
+  // (up and down keep to the column that they started in, past a wide thing on the way)
+  lane[side] = row;
+}
+
+/**
+ * The nearest thing `way` from a box, as { el, gap: how far off it is }, or
+ * undefined. How far it is counts, and more so how far to the side of `row`,
+ * the column (or row) that the moves keep to.
+ */
+function nearest(from, row, way, all = things()) {
+  const across = isAcross(way);
+  const sign = way === 'down' || way === 'right' ? 1 : -1;
+  const [at, size, side, wide] = across ? ['x', 'width', 'y', 'height'] : ['y', 'height', 'x', 'width'];
+  row = Math.min(from[side] + from[wide], Math.max(from[side], row));
+  const found = [];
+  for (const [el, box] of all) {
+    const ahead = sign * (box[at] + box[size] / 2 - from[at] - from[size] / 2);
+    const gap = sign > 0 ? box[at] - from[at] - from[size] : from[at] - box[at] - box[size];
+    if (ahead < 2 || gap < -0.5 * Math.min(box[size], from[size] || Infinity)) continue;
+    const aside = Math.max(0, box[side] - row, row - box[side] - box[wide]);
+    // (no more than their boxes are apart: a wide one is beside all that's above it)
+    const apart = Math.max(0, box[side] - from[side] - from[wide], from[side] - box[side] - box[wide]);
+    const middle = Math.abs(box[side] + box[wide] / 2 - row);
+    found.push({ el, gap, far: Math.max(0, gap) + apart * 2 + aside * 0.4 + middle * 0.05 });
+  }
+  return found.sort((a, b) => a.far - b.far).find(({ el }) => canBeTapped(el));
+}
+
+/**
+ * For the tests (tools/claude/reach.py): everything that can be highlighted here,
+ * and what each way leads to from each of them.
+ */
+export function map() {
+  const all = things().filter(([el]) => canBeTapped(el));
+  const ways = ['up', 'down', 'left', 'right'];
+  /** What `way` leads to from the middle of a box. */
+  const next = (box, way) =>
+    nearest(box, isAcross(way) ? box.y + box.height / 2 : box.x + box.width / 2, way, all)?.el;
+  const wheel = host.wheel();
+  return {
+    all: all.map(([el]) => el),
+    start: wheel ? ways.map((way) => next(middleOf(wheel.el), way)) : [picked],
+    next: new Map(all.map(([el, box]) => [el, ways.map((way) => next(box, way))])),
+  };
+}
+
+/** The middle of an element, as a box without a size. */
+function middleOf(el) {
+  const box = boxOf(el);
+  return new DOMRect(box.x + box.width / 2, box.y + box.height / 2, 0, 0);
+}
+
+/** Is any part of this box in the window? */
+const inView = (box) => box.bottom > 0 && box.right > 0 && box.y < innerHeight && box.x < innerWidth;
+
+/** Tap what's highlighted. */
+function tap(el) {
+  dip();
+  const input = el.matches('input, select, textarea') ? el : el.control;
+  if (input?.matches('select')) {
+    // (a list that a page can't open by itself in every browser: the next choice, round and round)
+    input.selectedIndex = (input.selectedIndex + 1) % input.options.length;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  } else if (input?.matches('input[type=time]')) {
+    input.focus();
+    try {
+      input.showPicker();
+    } catch {
+      /* (it has the focus: it can be typed in) */
+    }
+  } else if (input?.matches('textarea, input:not([type=checkbox], [type=radio])')) {
+    input.focus();
+    navigator.virtualKeyboard?.show(); // (Android's keyboard: a tap would bring it, the focus alone doesn't)
+  } else el.click();
+}
+
+// ---------------- the ring round what's highlighted ----------------
+
+const GAP = 6; // px from a thing to the outside of its ring
+const GLIDE = 110; // ms the ring takes to the next thing
+let ring = null; // the ring's element, once there is one
+let ringBox = null; // where it is now
+let glide = null; // on its way: { from: the box it left, to: the first box of the thing it goes to, start }
+
+/** Put the ring round `box`, coming from another one (`from`; null: it's just there). */
+function showRing(from, box) {
+  if (!ring) {
+    ring = document.createElement('div');
+    ring.className = 'pick-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.append(ring);
+  }
+  ring.hidden = false;
+  glide = from && !Motion.reduced ? { from, to: around(box), start: performance.now() } : null;
+  // (its corners are those of the thing it goes round)
+  const round = getComputedStyle(picked).borderRadius;
+  ring.style.borderRadius = /^[\d.]+px$/.test(round) ? `${Math.max(8, parseFloat(round)) + GAP}px` : round;
+  ringBox = null; // (placed by the next frame, at the latest)
+}
+
+/** The ring's box round a thing's: a little outside it, but in the window. */
+function around(box) {
+  const x = Math.max(2, box.x - GAP);
+  const y = Math.max(2, box.y - GAP);
+  return new DOMRect(
+    x,
+    y,
+    Math.min(innerWidth - 2, box.right + GAP) - x,
+    Math.min(innerHeight - 2, box.bottom + GAP) - y
+  );
+}
+
+/** Every frame: what's scrolling goes on, and the ring stays with its thing, wherever that goes. */
+function follow(now, ms) {
+  glideScrolls(ms);
+  if (!on || !picked) return;
+  const box = boxOf(picked);
+  mark.box = box;
+  const to = around(box);
+  const left = glide ? (1 - Math.min(1, (now - glide.start) / GLIDE)) ** 3 : 0;
+  /** A side of the ring on its way there. */
+  const side = (key) => to[key] + (left ? (glide.from[key] - glide.to[key]) * left : 0);
+  const next = new DOMRect(side('x'), side('y'), Math.max(0, side('width')), Math.max(0, side('height')));
+  if (!left) glide = null;
+  if (ringBox && ['x', 'y', 'width', 'height'].every((key) => Math.abs(next[key] - ringBox[key]) < 0.2))
+    return;
+  ringBox = next;
+  ring.style.translate = `${next.x.toFixed(1)}px ${next.y.toFixed(1)}px`; // (not transform: dip() scales it where it is)
+  ring.style.width = `${next.width.toFixed(1)}px`;
+  ring.style.height = `${next.height.toFixed(1)}px`;
+  ring.classList.toggle('gone', !inView(box));
+  // (a number in the corner of a round button stays readable: the ring goes behind it)
+  const badge = picked.querySelector(':scope > .badge:not([hidden])')?.getBoundingClientRect();
+  ring.style.webkitMaskImage = badge
+    ? `radial-gradient(${badge.width / 2 + 2}px ${badge.height / 2 + 2}px at ${badge.x + badge.width / 2 - next.x}px ${badge.y + badge.height / 2 - next.y}px, #0000 97%, #000)`
+    : '';
+}
+
+/** The ring gives a little, as a button does. */
+function dip() {
+  if (!Motion.reduced) ring?.animate({ scale: ['1', '0.93', '1'] }, 160);
+}
+
+// ---------------- scrolling ----------------
+
+const scrolls = new Map(); // what's scrolling by itself: element -> { x, y } to end up at
+
+/** Does it scroll, and is there more of it than fits? */
+function canScroll(el) {
+  if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) return false;
+  return el === document.scrollingElement || /auto|scroll/.test(getComputedStyle(el).overflow);
+}
+
+/** What the page scrolls with: the part that scrolls round the highlight, else the biggest one here. */
+function scroller() {
+  for (let el = picked?.parentElement; el; el = el.parentElement)
+    if (el.scrollHeight > el.clientHeight + 1 && canScroll(el)) return el;
+  let best = null;
+  for (const el of here.querySelectorAll('.page, .card, .help-body, .def-list, .chip-list, .menu-wrap'))
+    if (el.scrollHeight > el.clientHeight + 1 && canScroll(el) && el.clientHeight > (best?.clientHeight ?? 0))
+      best = el;
+  return best ?? (canScroll(document.scrollingElement) ? document.scrollingElement : null);
+}
+
+/** Scroll on by `dy` px, smoothly. Returns false if it's at the end already. */
+function scrollTo(el, dy) {
+  const end = el.scrollHeight - el.clientHeight;
+  const at = scrolls.get(el)?.y ?? el.scrollTop;
+  const y = Math.max(0, Math.min(end, at + dy));
+  if (Math.abs(y - el.scrollTop) < 2) return false;
+  scrolls.set(el, { x: el.scrollLeft, y });
+  return true;
+}
+
+/** Bring a thing well into view, with some of what comes after it. */
+function reveal(el) {
+  let box = boxOf(el);
+  for (let around = el.parentElement; around; around = around.parentElement) {
+    if (!canScroll(around)) continue;
+    const view = boxOf(around);
+    // (a bar that stays at the top while the rest goes under it takes some of the room)
+    const bar = [...around.children].find((c) => getComputedStyle(c).position === 'sticky');
+    const top = view.y + (bar && !bar.contains(el) ? bar.offsetHeight : 0);
+    const room = view.bottom - top;
+    const spare = Math.max(0, Math.min(90, (room - box.height) / 2));
+    const old = scrolls.get(around);
+    const going = old ? { x: old.x - around.scrollLeft, y: old.y - around.scrollTop } : { x: 0, y: 0 };
+    // how far it sticks out of the room there is, once what's scrolling is done
+    const over =
+      Math.min(0, box.y - going.y - top - spare) || Math.max(0, box.bottom - going.y - view.bottom + spare);
+    const beside =
+      Math.min(0, box.x - going.x - view.x - 24) || Math.max(0, box.right - going.x - view.right + 24);
+    const y = Math.max(
+      0,
+      Math.min(around.scrollHeight - around.clientHeight, around.scrollTop + going.y + over)
+    );
+    const x = Math.max(
+      0,
+      Math.min(around.scrollWidth - around.clientWidth, around.scrollLeft + going.x + beside)
+    );
+    if (over || beside) scrolls.set(around, { x, y });
+    box = new DOMRect(box.x - (x - around.scrollLeft), box.y - (y - around.scrollTop), box.width, box.height);
+  }
+}
+
+/** One frame of what's scrolling by itself: fast at first, then slower. */
+function glideScrolls(ms) {
+  for (const [el, to] of scrolls) {
+    const part = Motion.reduced ? 1 : 1 - Math.exp(-ms / 55);
+    let busy = false;
+    for (const [key, goal] of [
+      ['scrollTop', to.y],
+      ['scrollLeft', to.x],
+    ]) {
+      const rest = goal - el[key];
+      if (Math.abs(rest) < 1) continue;
+      const was = el[key];
+      // (at least a pixel: browsers drop the parts of one)
+      el[key] = was + Math.sign(rest) * Math.max(1, Math.abs(rest) * part);
+      busy ||= el[key] !== was;
+    }
+    if (!busy) scrolls.delete(el);
+  }
+}
+
+/** The right stick scrolls, the faster the further it's pushed (`y`: -1 to 1). */
+function scrollBy(y, ms) {
+  if (Math.abs(y) < 0.2 || !here) return;
+  wake();
+  const el = scroller();
+  if (!el) return;
+  scrolls.delete(el);
+  const push = (Math.abs(y) - 0.2) / 0.8;
+  el.scrollTop += Math.sign(y) * Math.max(1, (120 * push + 2200 * push ** 3) * (ms / 1000));
+}
