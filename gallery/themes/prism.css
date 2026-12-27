@@ -1,0 +1,318 @@
+/*! Prism, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for prism.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.prism {
+  position: relative;
+}
+.prism-scene,
+.prism-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.prism-scene {
+  background: #f8f8fb;
+}
+.prism > * {
+  position: absolute;
+}
+.prism svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.prism-shape {
+  will-change: transform;
+}
+
+.prism-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.prism-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.prism-glow {
+  inset: 0;
+}
+
+.prism-room {
+  inset: 0;
+}
+
+/* a sliver of light: the tilt is on the outside, so what's inside only slides */
+.prism-tilt {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.prism-sliver {
+  position: absolute;
+  opacity: var(--o);
+  will-change: transform, opacity;
+  animation: prism-sliver var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes prism-sliver {
+  0% {
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1));
+    opacity: calc(var(--o) * 0.35);
+  }
+  50% {
+    opacity: var(--o);
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: calc(var(--o) * 0.5);
+  }
+}
+
+/* a crystal on its string of beads, swaying from where that's fixed */
+.prism-hang {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: prism-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes prism-sway {
+  0% {
+    transform: rotate(calc(var(--a) * -1));
+  }
+  100% {
+    transform: rotate(var(--a));
+  }
+}
+
+/* a glint on a crystal */
+.prism-glint {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: prism-glint var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes prism-glint {
+  0%,
+  78%,
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  88% {
+    transform: scale(1) rotate(25deg);
+    opacity: 1;
+  }
+}
+
+/* the cat: its shadow, its tail, its paw, and the light that it's after */
+.prism-shadow {
+  border-radius: 50%;
+  background: rgba(93, 102, 138, 0.16);
+}
+
+.prism-swish {
+  transform-origin: 14% 86%;
+  will-change: transform;
+  animation: prism-swish 3.4s ease-in-out infinite alternate;
+}
+@keyframes prism-swish {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+.prism-bat {
+  transform-origin: 78% 70%;
+  will-change: transform;
+  animation: prism-bat 6s ease-in-out infinite;
+}
+@keyframes prism-bat {
+  0%,
+  46%,
+  100% {
+    transform: rotate(-34deg);
+  }
+  54% {
+    transform: rotate(12deg);
+  }
+  60% {
+    transform: rotate(-16deg);
+  }
+  66% {
+    transform: rotate(12deg);
+  }
+  78% {
+    transform: rotate(-34deg);
+  }
+}
+
+.prism-chased {
+  position: absolute;
+  will-change: transform;
+  animation: prism-chased 6s ease-in-out infinite;
+}
+@keyframes prism-chased {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  56% {
+    transform: translate(14%, var(--dy));
+  }
+  70% {
+    transform: translate(-22%, calc(var(--dy) * -0.7));
+  }
+}
+
+/* the win: the sun comes out (behind the crystals), */
+.prism-behindglass {
+  inset: 0;
+}
+
+.prism-rainbow {
+  position: absolute;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: prism-rainbow 1.625s cubic-bezier(0.3, 0.1, 0.3, 1) 0.25s both;
+}
+@keyframes prism-rainbow {
+  from {
+    transform: rotate(-180deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.prism-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: prism-win 4s ease-in-out both;
+}
+@keyframes prism-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.prism-win > * {
+  position: absolute;
+}
+
+.prism-sunburst {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 70% at 30% 20%,
+    #fffbe2,
+    rgba(255, 246, 214, 0.55) 45%,
+    transparent
+  );
+  will-change: opacity;
+  animation: prism-sunburst 3.75s ease-in-out both;
+}
+@keyframes prism-sunburst {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+}
+
+/* a rainbow turns up from behind the floor, */
+.prism-behindfloor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  overflow: hidden;
+}
+
+/* the crystals flash, */
+.prism-flash {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: prism-flash 1.25s ease-out var(--t) 2 both;
+}
+@keyframes prism-flash {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  22% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.5) rotate(45deg);
+    opacity: 0;
+  }
+}
+
+/* and slivers of light fly out of them (each along its own length) */
+.prism-fling {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: prism-fling 1.25s cubic-bezier(0.15, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes prism-fling {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the rainbow on its own: what's under the floor can't be seen */
+.prism-over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  overflow: hidden;
+}
+.prism-bow {
+  position: absolute;
+  transform-origin: 50% 100%;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .prism * {
+    animation: none !important;
+  }
+}
+.reduce-motion .prism * {
+  animation: none !important;
+}

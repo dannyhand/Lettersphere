@@ -1011,7 +1011,7 @@ export const THEMES = [
     accent: '#5a45d6',
     accentText: '#ffffff',
     accent2: '#ff9f1c',
-    cellEmpty: '#e7e9f2',
+    cellEmpty: '#dfe2ef',
     shadow: '40, 44, 80',
     scheme: 'light',
   }),

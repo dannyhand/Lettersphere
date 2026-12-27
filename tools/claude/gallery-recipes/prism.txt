@@ -1,0 +1,120 @@
+@@about
+A white room on a sunny day: crystals on strings of beads turn in the window's light and throw slivers of rainbow on the walls, and a white cat bats at them. It's all SVG, moved by CSS.
+@@one crystal
+@@call crystal(200, 'drop')
+@@win The sun comes out full: a rainbow rises over the room, every crystal flashes, and slivers of light fly from them all.
+@@things
+/** A cut crystal on a string of beads, `size` px tall, swaying and glinting. cut: 'drop', 'ball', 'heart', 'icicle' or 'kite'. */
+export function crystal(size, cut = 'drop') {
+  const s = size * 0.58; // (the crystal's own box is 100 x 130 of these hundredths)
+  const k = s / 100;
+  const [x, y] = [(size - s) / 2, size * 0.215];
+  const r = seeded(cut.charCodeAt(0) + cut.length * 7);
+  const glass =
+    `<path d="M${fx(s / 2)} 0V${fx(y + (CUTS[cut][0][1] - 9) * k)}" style="fill:none;stroke:#a9b2cf;stroke-width:1"/><path d="M${fx(s / 2)} ${fx(s * 0.05)}V${fx(y)}" style="fill:none;stroke:#c9d2ea;stroke-width:${fx(s * 0.06)};stroke-linecap:round;stroke-dasharray:.01 ${fx(s * 0.12)}"/>` +
+    put(cutCrystal(r, cut), 0, y, k);
+  const q = s * 0.7;
+  return box(
+    size,
+    size,
+    sprite('bs-hang', x, 0, s, size, `0 0 ${fx(s)} ${fx(size)}`, glass, { '--a': '3deg', '--d': '4s', '--delay': '0s' }) +
+      sprite('bs-glint', x + s * 0.3 - q / 2, y + s * 0.44 - q / 2, q, q, '-20 -20 40 40', GLINT, { '--d': '5s', '--delay': '-2s' })
+  );
+}
+
+/** The white cat, `size` px across, batting at a sliver of light. */
+export function cat(size) {
+  const s = size * 0.86;
+  const [x, y] = [size * 0.56, size * 0.93];
+  return box(
+    size,
+    size,
+    defs(prismPaint()) +
+      el('bs-tilt', { left: `${fx(x - s * 0.5)}px`, top: `${fx(y - s * 0.68)}px`, transform: 'rotate(-34deg)' }, sprite('bs-chased', -s * 0.2, -s * 0.045, s * 0.4, s * 0.09, '-50 -10 100 20', SLIVER, { '--dy': `${fx(s * 0.12)}px` })) +
+      lightCat(x, y, s)
+  );
+}
+
+/** Slivers of rainbow wandering over a white wall, filling a box of `w` x `h` px. */
+export function slivers(w, h) {
+  const r = seeded(9);
+  const m = Math.min(w, h * 1.6);
+  const taken = [];
+  let out = defs(prismPaint()) + el('bg-glow', { background: 'linear-gradient(115deg, #ffffff, #f7f7fb 45%, #eff0f7)' });
+  for (let i = 0; i < 60 && taken.length < 14; i++) {
+    const long = m * between(r, 0.2, 0.42);
+    const [x, y] = [w * between(r, 0.04, 0.96), h * between(r, 0.05, 0.95)];
+    if (taken.some(([qx, qy, q]) => Math.hypot(x - qx, y - qy) < (q + long) * 0.45)) continue;
+    taken.push([x, y, long]);
+    // (as if they all came from one crystal, high up in the middle)
+    out += thrown(r, x, y, (Math.atan2(x - w / 2, h * 0.5 + 40 + y) * -180) / Math.PI + 180, 0, long);
+  }
+  return box(w, h, out, 'prism-cut');
+}
+
+/** A bright window with thin curtains, as big as fits in a box of `w` x `h` px. */
+export function sunnyWindow(w, h) {
+  const tall = Math.min(h * 0.78, w * 0.98);
+  const wide = tall * 0.66;
+  return box(
+    w,
+    h,
+    defs(prismPaint()) +
+      el('bg-glow', { background: 'linear-gradient(115deg, #ffffff, #f4f5fb)' }) +
+      screen(brightWindow((w - wide) / 2, (h - tall) / 2, wide, tall)),
+    'prism-cut'
+  );
+}
+
+/** A rainbow standing on the floor, filling a box of `w` x `h` px. */
+export function rainbow(w, h) {
+  const base = h > w ? h * 0.66 : h * 0.94;
+  const R = Math.min(w * 0.46, base * 0.9);
+  const each = R * 0.06;
+  const bow = RAINBOW.map((c, i) => {
+    const q = R - each * (i + 0.5);
+    return `<path d="M${fx(-q)} 0A${fx(q)} ${fx(q)} 0 0 1 ${fx(q)} 0" style="fill:none;stroke:${c};stroke-opacity:.72;stroke-width:${fx(each + 0.6)};stroke-linecap:butt"/>`;
+  }).join('');
+  return box(
+    w,
+    h,
+    el('bg-glow', { background: 'linear-gradient(115deg, #fffef8, #f4f5fb)' }) +
+      `<div class="prism-over" style="height:${fx(base)}px">${sprite('prism-bow', w / 2 - R, base - R, R * 2, R, `${fx(-R)} ${fx(-R)} ${fx(R * 2)} ${fx(R)}`, bow)}</div>` +
+      screen(`<path d="M0 ${fx(base)}H${fx(w)}V${fx(h)}H0Z" style="fill:#fbfbfd"/><path d="M0 ${fx(base)}H${fx(w)}" style="fill:none;stroke:#c3cade;stroke-width:1.5"/>`),
+    'prism-cut'
+  );
+}
+
+/** The plant in its pot, `size` px high. */
+export const plant = (size) => box(size, size, screen(roomPlant(size / 2, size * 0.95, size * 0.92)));
+
+/** The rainbow's own win: it turns up from behind the floor again. */
+function rise(scene) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scene.querySelector('.prism-bow')?.animate([{ transform: 'rotate(-180deg)' }, { transform: 'none' }], { duration: 1700, easing: 'cubic-bezier(.3,.1,.3,1)' });
+}
+@@css
+/* the rainbow on its own: what's under the floor can't be seen */
+.prism-over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  overflow: hidden;
+}
+.prism-bow {
+  position: absolute;
+  transform-origin: 50% 100%;
+}
+@@paper linear-gradient(115deg, #ffffff, #f1f2f8)
+@@items
+{ id: 'cat', name: { en: 'White cat', es: 'Gato blanco' }, draw: (s) => cat(s) },
+{ id: 'drop', name: { en: 'Crystal drop', es: 'Gota de cristal' }, draw: (s) => crystal(s) },
+{ id: 'rainbow', name: { en: 'Rainbow', es: 'Arcoíris' }, fills: true, wide: true, draw: (w, h) => rainbow(w, h), win: rise },
+{ id: 'heart', name: { en: 'Crystal heart', es: 'Corazón de cristal' }, draw: (s) => crystal(s, 'heart') },
+{ id: 'ball', name: { en: 'Crystal bead', es: 'Cuenta de cristal' }, draw: (s) => crystal(s, 'ball') },
+{ id: 'slivers', name: { en: 'Slivers of light', es: 'Destellos de arcoíris' }, fills: true, wide: true, draw: (w, h) => slivers(w, h) },
+{ id: 'icicle', name: { en: 'Crystal icicle', es: 'Carámbano de cristal' }, draw: (s) => crystal(s, 'icicle') },
+{ id: 'window', name: { en: 'Sunny window', es: 'Ventana soleada' }, fills: true, draw: (w, h) => sunnyWindow(w, h) },
+{ id: 'kite', name: { en: 'Crystal kite', es: 'Rombo de cristal' }, draw: (s) => crystal(s, 'kite') },
+{ id: 'plant', name: { en: 'Potted plant', es: 'Planta en maceta' }, draw: (s) => plant(s) },
