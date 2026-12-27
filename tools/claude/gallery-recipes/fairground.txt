@@ -19,7 +19,7 @@ export function bigWheelOnLegs(size) {
 
 /** The roundabout, `size` px across, its horses rising and falling. */
 export function carousel(size) {
-  const [x, y, cw] = [size / 2, size * 0.93, size * 0.9];
+  const [x, y, cw] = [size * 0.48, size * 0.9, size * 0.84];
   return box(size, size, roundabout(x, y, cw) + bulbs(roofBulbs(x, y, cw)));
 }
 

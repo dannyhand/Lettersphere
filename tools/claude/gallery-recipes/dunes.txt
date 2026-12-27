@@ -89,10 +89,10 @@ export function palmTree(size, seed = 8) {
 }
 
 /** A long low tent, its front open on rugs and cushions, `size` px across. */
-export const longTent = (size) => box(size, size, `<svg viewBox="-50 -64 100 100">${LONG_TENT}</svg>`);
+export const longTent = (size) => box(size, size, `<svg viewBox="-53 -67 112 112">${LONG_TENT}</svg>`);
 
 /** A round tent with a pennant, `size` px tall. */
-export const roundTent = (size) => box(size, size, `<svg viewBox="-34 -61 68 68">${TENT}</svg>`);
+export const roundTent = (size) => box(size, size, `<svg viewBox="-35 -65 79 79">${TENT}</svg>`);
 
 /** A town of mud brick, `size` px across. */
 export const mudBrickTown = (size) =>

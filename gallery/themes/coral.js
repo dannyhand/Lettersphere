@@ -494,8 +494,13 @@ export const hermitCrab = (size) =>
 /** A starfish, `size` px across. */
 export const starfish = (size) => box(size, size, `<svg viewBox="-20 -20 40 40">${STARFISH}</svg>`);
 
-/** A scallop shell, `size` px across. */
-export const shell = (size) => box(size, size, `<svg viewBox="-21 -18 42 42">${SCALLOP}</svg>`);
+/** A scallop shell on a patch of sand, `size` px across. */
+export const shell = (size) =>
+  box(
+    size,
+    size,
+    `<svg viewBox="-24 -21 48 48"><circle cx="0" cy="3" r="23.500" style="fill:#f2a08d"/>${SCALLOP}</svg>`
+  );
 
 /** Fish swimming both ways through a box of `w` x `h` px. */
 export function shoal(w, h, seed = 7) {
@@ -564,7 +569,8 @@ export function bubbles(w, h, seed = 4) {
 }
 
 /** Light coming down through the water, filling a box of `w` x `h` px. */
-export const sunbeams = (w, h) => box(w, h, screen(`<defs>${BEAM}</defs>${beams(w, h)}`), 'coral-cut');
+export const sunbeams = (w, h) =>
+  box(w, h, el('coral-deep', { inset: '0' }) + screen(`<defs>${BEAM}</defs>${beams(w, h)}`), 'coral-cut');
 
 /** Coral a long way off: two pale sheets of it, filling a box of `w` x `h` px. */
 export function distantCoral(w, h, seed = 21) {

@@ -316,6 +316,10 @@
 }
 
 /* ---------- one thing by itself ---------- */
+/* deeper water, for the sunbeams to show in */
+.coral-deep {
+  background: linear-gradient(#fbd9cc, #f0a28d);
+}
 /* the pufferfish by itself: at ease most of the time, and then blown up */
 .coral-slim,
 .coral-blown {
