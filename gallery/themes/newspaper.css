@@ -1,0 +1,346 @@
+/*! Newspaper, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for newspaper.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.newspaper {
+  position: relative;
+  /* the theme's colours */
+  --bg: #e9e5d9;
+}
+.newspaper-scene,
+.newspaper-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.newspaper-scene {
+  background: #e9e5d9;
+}
+.newspaper > * {
+  position: absolute;
+}
+.newspaper svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.newspaper-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.newspaper-glow {
+  inset: 0;
+}
+
+/* a line of text being set: the paper over it slides off, and later comes back */
+.newspaper-set {
+  height: 6px;
+  background: var(--bg);
+  transform-origin: 100% 50%;
+  will-change: transform;
+  animation: newspaper-set var(--d) steps(18, end) var(--delay, 0s) infinite;
+}
+@keyframes newspaper-set {
+  0% {
+    transform: scaleX(1);
+  }
+  5% {
+    transform: scaleX(0);
+  }
+  92% {
+    transform: scaleX(0);
+  }
+  92.1%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* what moves in a picture, cut off at its frame */
+.newspaper-frame {
+  overflow: hidden;
+  opacity: 0.62; /* (as the rest of the picture) */
+}
+
+.newspaper-frame > * {
+  position: absolute;
+}
+
+/* wheels */
+.newspaper-roll {
+  will-change: transform;
+  animation: newspaper-spin var(--d, 2.4s) linear infinite;
+}
+@keyframes newspaper-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* the rod between the engine's wheels: round in a small circle with them */
+.newspaper-rod {
+  will-change: transform;
+  animation: newspaper-rod 2.4s linear infinite;
+}
+@keyframes newspaper-rod {
+  0% {
+    transform: translate(11.11%, 0%);
+  }
+  8.333% {
+    transform: translate(9.62%, 15%);
+  }
+  16.67% {
+    transform: translate(5.56%, 25.98%);
+  }
+  25% {
+    transform: translate(0%, 30%);
+  }
+  33.33% {
+    transform: translate(-5.56%, 25.98%);
+  }
+  41.67% {
+    transform: translate(-9.62%, 15%);
+  }
+  50% {
+    transform: translate(-11.11%, 0%);
+  }
+  58.33% {
+    transform: translate(-9.62%, -15%);
+  }
+  66.67% {
+    transform: translate(-5.56%, -25.98%);
+  }
+  75% {
+    transform: translate(-0%, -30%);
+  }
+  83.33% {
+    transform: translate(5.56%, -25.98%);
+  }
+  91.67% {
+    transform: translate(9.62%, -15%);
+  }
+  100% {
+    transform: translate(11.11%, -0%);
+  }
+}
+
+/* the sleepers under the rails, going by */
+.newspaper-ties {
+  will-change: transform;
+  animation: newspaper-slide 0.55s linear infinite;
+}
+@keyframes newspaper-slide {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* waves: they move by one, then start again */
+.newspaper-wave {
+  will-change: transform;
+  animation: newspaper-slide var(--d) linear infinite;
+}
+
+/* smoke from the engine's chimney, blown back as it goes */
+.newspaper-puff {
+  will-change: transform, opacity;
+  animation: newspaper-puff 4.8s linear var(--delay) infinite;
+}
+@keyframes newspaper-puff {
+  0% {
+    transform: translate(0, 40%) scale(0.25);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-340%, -30%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* the balloon, drifting */
+.newspaper-aloft {
+  will-change: transform;
+  animation: newspaper-aloft 11s ease-in-out infinite alternate;
+}
+@keyframes newspaper-aloft {
+  from {
+    transform: translate(-6%, 4%) rotate(-1.5deg);
+  }
+  to {
+    transform: translate(6%, -2%) rotate(1.5deg);
+  }
+}
+
+/* the ship, rolling */
+.newspaper-swell {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: newspaper-swell 6s ease-in-out infinite alternate;
+}
+@keyframes newspaper-swell {
+  from {
+    transform: rotate(-3.5deg) translateY(1%);
+  }
+  to {
+    transform: rotate(3.5deg) translateY(-1%);
+  }
+}
+
+/* the cat's tail */
+.newspaper-tail {
+  transform-origin: 12% 80%;
+  will-change: transform;
+  animation: newspaper-tail 2.6s ease-in-out infinite alternate;
+}
+@keyframes newspaper-tail {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+/* the watch's hands */
+.newspaper-hand {
+  transform: rotate(var(--from));
+  will-change: transform;
+  animation: newspaper-hand var(--d) linear infinite;
+}
+@keyframes newspaper-hand {
+  from {
+    transform: rotate(var(--from));
+  }
+  to {
+    transform: rotate(calc(var(--from) + 360deg));
+  }
+}
+
+/* the typewriter's carriage: along by letters, and back */
+.newspaper-carriage {
+  will-change: transform;
+  animation: newspaper-carriage 7s steps(14, end) infinite;
+}
+@keyframes newspaper-carriage {
+  0% {
+    transform: translateX(8%);
+  }
+  88% {
+    transform: translateX(-8%);
+  }
+  92%,
+  100% {
+    transform: translateX(8%);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.newspaper-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: newspaper-win 4s ease-in-out both;
+}
+@keyframes newspaper-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.newspaper-win > * {
+  position: absolute;
+}
+
+/* the win: a paper tumbles across, rising a little on the way */
+.newspaper-paper {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: newspaper-paper var(--d) linear var(--t) both;
+}
+@keyframes newspaper-paper {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(0deg) scale(0.6);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc((var(--x0) + var(--x1)) / 2), calc((var(--y0) + var(--y1)) / 2 + var(--lift)))
+      rotate(calc(var(--turn) / 2)) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--turn)) scale(0.6);
+    opacity: 1;
+  }
+}
+
+/* a front page spins out of the middle, bigger and bigger, and lands */
+.newspaper-spinin {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: newspaper-spinin 1s linear var(--t) both;
+}
+@keyframes newspaper-spinin {
+  0% {
+    transform: translate(var(--x), var(--y)) scale(0.02) rotate(-1080deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0.2, 0.55, 1);
+  }
+  82% {
+    transform: scale(1.09) rotate(calc(var(--turn) + 3deg));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: scale(1) rotate(var(--turn));
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* (a picture on its own is in blacker ink than on the page) */
+.newspaper-ink {
+  inset: 0;
+}
+.newspaper-solid > .newspaper-frame {
+  opacity: 1;
+}
+.newspaper-lying {
+  transform: rotate(var(--turn));
+}
+/* the win's papers on their own: one after another, for ever */
+.newspaper-always {
+  inset: 0;
+}
+.newspaper-always > .newspaper-paper {
+  position: absolute;
+  animation-iteration-count: infinite;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .newspaper * {
+    animation: none !important;
+  }
+}
+.reduce-motion .newspaper * {
+  animation: none !important;
+}

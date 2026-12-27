@@ -1,0 +1,248 @@
+@@about
+A dragon asleep on its gold in a moonlit cave, as a computer game from around 2000 might have shown it, with a chest, a crown, a sword and a mouse that runs off with a coin now and then. It's a 3D scene of a few thousand triangles, painted a few hundred dots across by a small renderer in this file.
+@@one chestAlone
+@@call chestAlone(200)
+@@win The dragon wakes, opens its wings and breathes fire, while coins and gems rain down on the heap.
+@@skip SCENES castle
+@@use
+backgrounds-retro.js treasurePlay sky ink moonlitSky starPlaces drawStars drawBats coinRain drawCoins drawCoin fireSparks drawFire dragonFrame drawPuffs drawSparks sparkle swell
+retro-scenes.js treasure dragon chest crown sword goblet goldCoin jewel brazier flames mouse GOLD GEMS BREATHS WAKES
+lowpoly.js cloudy blend shade
+@@things
+/** The dragon asleep on its heap, `size` px across. Its own win: it wakes, and breathes fire. */
+export const dragonAlone = (size) => model('dragon', size);
+/** The dragon from every side, `size` px across. Like the things below, it turns slowly. */
+export const dragonTurning = (size) => model('dragonRound', size);
+/** The chest of gold, `size` px across. Its own win: coins jump out of it. */
+export const chestAlone = (size) => model('chest', size);
+/** The crown, `size` px across. */
+export const crownAlone = (size) => model('crown', size);
+/** The sword in its heap of gold, `size` px high. */
+export const swordAlone = (size) => model('sword', size);
+/** The goblet of wine, `size` px high. */
+export const gobletAlone = (size) => model('goblet', size);
+/** The brazier, burning, `size` px high. */
+export const brazierAlone = (size) => model('brazier', size);
+/** The mouse running off with a coin, `size` px across. */
+export const mouseAlone = (size) => model('mouse', size);
+/** A gold coin spinning on its edge, `size` px across. */
+export const coin = (size) => model('coin', size);
+/** Four jewels, `size` px across. */
+export const jewels = (size) => model('jewels', size);
+/** The moon and stars, with bats now and then, filling a box of `w` x `h` px. */
+export const moonlight = (w, h) => filling('moonlight', w, h);
+/** Coins and gems raining down on a heap of gold, filling a box of `w` x `h` px. */
+export const rainingCoins = (w, h) => filling('coins', w, h);
+@@painted
+const SCENES = { treasure }; // (what layout() can lay out)
+// the light the models are shown in: a fire's, from the left
+const FIRELIGHT = { ambient: [0.46, 0.42, 0.5], sun: { from: [-0.6, 0.7, -0.6], colour: [0.86, 0.68, 0.46] } };
+
+/** A round heap of gold, q from its middle to its edge and `high` in the middle, with a few coins and gems on it. */
+function goldHeap(s, q, high) {
+  const n = 22; // sides
+  const rings = 6;
+  const bumps = seeded(4);
+  const made = [[[0, high, 0]]]; // the points of each ring, from the middle out
+  for (let i = 1; i <= rings; i++) {
+    const at = i / rings;
+    made.push(Array.from({ length: n }, (_, k) => {
+      const a = (k / n) * TAU;
+      const out = q * at * (0.97 + bumps() * 0.06);
+      return [Math.cos(a) * out, high * (1 - at * at) ** 2.1 + (i < rings ? (bumps() - 0.5) * high * 0.12 : 0), Math.sin(a) * out];
+    }));
+  }
+  /** One of its many shades of gold. */
+  const gold = () => shade(blend('#c8901f', '#f7cd48', bumps()), 0.9 + bumps() * 0.2);
+  for (let i = 1; i <= rings; i++)
+    for (let k = 0; k < n; k++) {
+      const [a, b] = [made[i][k], made[i][(k + 1) % n]];
+      if (i === 1) s.tri(made[0][0], b, a, gold());
+      else {
+        const [c, d] = [made[i - 1][k], made[i - 1][(k + 1) % n]];
+        s.tri(a, c, d, gold());
+        s.tri(a, d, b, gold());
+      }
+    }
+  for (let i = 0; i < 20; i++) {
+    const [x, y, z] = pick(bumps, made[3 + (i % 3)]);
+    s.push(x, y + q * 0.01, z, { turn: bumps() * 6, tip: (bumps() - 0.5) * 0.8, roll: (bumps() - 0.5) * 0.8, s: q * 0.2 });
+    if (i % 4) goldCoin(s);
+    else jewel(s, bumps, GEMS[(i / 4) % 4]);
+    s.pop();
+  }
+}
+
+/** A round slab of the cave's floor, q from its middle to its edge, for something to stand on. */
+const slab = (s, q) => s.drum(0, -q * 0.16, 0, q * 0.94, q, q * 0.16, 14, '#4c4760', { top: '#6a6378', cols: ['#4c4760', '#423d55'] });
+
+/** How the dragon is looked at on its own: from in front, on a picture w by h dots. */
+const dragonView = (w, h) => camera({ eye: [0.4, 11, -11], at: [0.4, 3.7, 13], tall: 0.285 }, w, h);
+
+const SHOWS = {
+  scene: wholeScene('treasure', treasurePlay),
+  dragon: {
+    /** The heap with the dragon on it: breathing in its sleep, then waking, as in the scene. */
+    *paint(w, h) {
+      const cam = dragonView(w, h);
+      for (let k = 0; k < BREATHS + WAKES; k++) {
+        const s = new Shapes();
+        s.push(0.3, 0, 13.2);
+        goldHeap(s, 7.4, 3.2);
+        s.pop();
+        if (k < BREATHS) dragon(s, k / (BREATHS - 1), 0);
+        else dragon(s, 0, (k - BREATHS + 1) / WAKES);
+        yield paint(s, cam, FIRELIGHT, blank(w, h));
+      }
+    },
+    /** It sleeps; for its win it wakes and breathes fire. */
+    play(w, h, pics) {
+      const all = pics.map(canvasOf);
+      const cam = dragonView(w, h);
+      const nose = cam.spot(dragon(new Shapes(), 0, 0).nose);
+      const mouth = cam.spot(dragon(new Shapes(), 0, 1).mouth);
+      const fire = fireSparks(seeded(21));
+      return (ctx, t, win) => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(all[dragonFrame(t, win == null ? 0 : swell(win, 0.15, 0.95, 3.1, 3.9))], 0, 0);
+        if (win == null) drawPuffs(ctx, nose, h * 1.6, t);
+        else drawFire(ctx, fire, mouth, h * 1.15, win);
+      };
+    },
+  },
+  dragonRound: turning([2.9, 7.2], FIRELIGHT, (s, k) => {
+    goldHeap(s, 7.4, 3.2);
+    s.push(-0.3, 0, -13.2);
+    dragon(s, 0.5 - 0.5 * Math.cos((k / 32) * TAU), 0);
+    s.pop();
+  }),
+  chest: turning(
+    [0.75, 1.75],
+    FIRELIGHT,
+    (s) => {
+      slab(s, 1.75);
+      chest(s, seeded(31));
+    },
+    (ctx, spot, t, h, win) => {
+      if (win == null) return;
+      // its own win: coins jump out of it and fall round about
+      const [x, y] = spot([0, 1.1, 0]);
+      const r = seeded(17);
+      for (let i = 0; i < 34; i++) {
+        const [at, way, up, gem] = [0.1 + i * 0.075, between(r, -1, 1), between(r, 1.15, 1.75), r()];
+        const age = win - at;
+        if (age < 0 || age > 1.5) continue;
+        const high = y - h * (up * age - 1.35 * age * age);
+        if (high < h) drawCoin(ctx, Math.round(x + way * h * 0.42 * age), Math.round(high), Math.floor(age * 11) + i, gem < 0.8 ? '' : pick(r, ['224,64,58', '58,160,224', '75,196,106']));
+      }
+    }
+  ),
+  crown: turning([0.42, 0.98], FIRELIGHT, (s) => {
+    slab(s, 0.95);
+    crown(s, seeded(31));
+  }),
+  sword: turning([1.5, 1.95], FIRELIGHT, (s) => {
+    goldHeap(s, 1.5, 0.6);
+    s.push(0, 0.15, 0, { roll: -0.16 });
+    sword(s, seeded(31));
+    s.pop();
+  }),
+  goblet: turning([0.42, 0.72], FIRELIGHT, (s) => {
+    slab(s, 0.6);
+    goblet(s);
+  }),
+  brazier: turning(
+    [2, 2.4],
+    { ambient: [0.5, 0.44, 0.48], sun: { from: [0, 1, -0.7], colour: [0.75, 0.5, 0.28] } },
+    (s, k) => {
+      slab(s, 1.5);
+      brazier(s);
+      // (its flames always face us)
+      s.push(0, 0, 0, { turn: (-k / TURNS) * TAU });
+      flames(s, 0, k % 6);
+      s.pop();
+    },
+    (ctx, spot, t) => drawSparks(ctx, spot([0, 2.9, 0]), 0, t)
+  ),
+  mouse: turning([0.28, 0.98], FIRELIGHT, (s, k) => {
+    slab(s, 0.95);
+    mouse(s, k % 4);
+  }),
+  coin: turning([0, 0.36], FIRELIGHT, (s) => {
+    s.push(0, 0, -0.04, { tip: Math.PI / 2 });
+    s.drum(0, 0, 0, 0.3, 0.3, 0.08, 16, '#e3ac30', { top: '#ffd84a' });
+    s.drum(0, 0.08, 0, 0.23, 0.23, 0.012, 16, '#c8901f', { top: '#f3c63f' });
+    s.pop();
+    // a star on each side
+    for (const side of [-1, 1])
+      for (let i = 0; i < 5; i++) {
+        /** A point of it, q from its middle, i fifths of the way round. */
+        const at = (q, a) => [Math.sin((a / 5) * TAU) * q, Math.cos((a / 5) * TAU) * q, side * 0.06];
+        s.tri(at(0.17, i), at(0.07, i + 0.5), at(0.07, i - 0.5), '#fff0a8');
+        s.tri(at(0, 0), at(0.07, i + 0.5), at(0.07, i - 0.5), '#ffe27a');
+      }
+  }),
+  jewels: turning([0.42, 0.92], FIRELIGHT, (s) => {
+    slab(s, 0.9);
+    GEMS.forEach((c, i) => {
+      s.push(Math.cos((i / 4) * TAU) * 0.45, 0.24, Math.sin((i / 4) * TAU) * 0.45, { s: 1.7 });
+      s.drum(0, -0.14, 0, 0.02, 0.2, 0.2, 7, c, { cols: [c, shade(c, 0.8), shade(c, 1.12)] });
+      s.drum(0, 0.06, 0, 0.2, 0.11, 0.08, 7, c, { cols: [shade(c, 1.2), c], top: shade(c, 1.45) });
+      s.pop();
+    });
+  }),
+  moonlight: {
+    /** A big moon, stars, and bats one flight after another. */
+    play(w, h) {
+      const moon = [Math.round(w * 0.5), Math.round(h * 0.42), Math.round(Math.min(w, h) * 0.17)];
+      const air = moonlitSky(w, h, moon, 1);
+      const stars = starPlaces(seeded(21), w, h, moon, 1);
+      return (ctx, t) => {
+        ctx.drawImage(air, 0, 0);
+        drawStars(ctx, stars, t);
+        drawBats(ctx, w, h, moon, (t * 1.2) % 13 + 6);
+      };
+    },
+  },
+  coins: {
+    /** A heap of gold, and the rain of a win over it again and again, each half over as the next begins. */
+    play(w, h) {
+      const r = seeded(8);
+      const cave = sketch(w, h, (ctx) => {
+        sky(ctx, w, h, [23, 19, 40], [58, 46, 74], 1);
+        for (let x = 0; x < w; x++) {
+          const top = h * (0.72 - 0.16 * Math.cos((x / w - 0.5) * Math.PI)) + Math.sin(x * 0.9) * 0.8;
+          for (let y = Math.round(top); y < h; y++) {
+            const lit = 1 - ((y - top) / h) * 1.1;
+            ctx.fillStyle = `rgb(${shade(blend('#b57d18', '#ffd552', r()), Math.max(0.45, lit)).map((v) => Math.round(Math.min(1, v) * 255))})`;
+            ctx.fillRect(x, y, 1 + (r() < 0.5 ? 1 : 0), 1);
+          }
+        }
+      });
+      const rains = [31, 32].map((seed) => coinRain(seeded(seed), w, h));
+      const glints = Array.from({ length: 9 }, (_, i) => [Math.round(w * r()), Math.round(h * between(r, 0.74, 0.96)), i]);
+      return (ctx, t) => {
+        ctx.drawImage(cave, 0, 0);
+        for (const [x, y, i] of glints) {
+          const s = (t * 0.33 + i * 0.381966) % 1;
+          if (s < 0.1) sparkle(ctx, x, y, s / 0.1, '255,250,214');
+        }
+        rains.forEach((coins, i) => drawCoins(ctx, coins, 0.8 + ((t + i * 1.7) % 3.4)));
+      };
+    },
+  },
+};
+@@paper linear-gradient(#3b3353, #1b1730)
+@@items
+{ id: 'dragon', name: { en: 'Dragon', es: 'Dragón' }, draw: (s) => dragonAlone(s), win },
+{ id: 'chest', name: { en: 'Treasure chest', es: 'Cofre del tesoro' }, draw: (s) => chestAlone(s), win },
+{ id: 'coins', name: { en: 'Raining coins', es: 'Lluvia de monedas' }, fills: true, wide: true, draw: (w, h) => rainingCoins(w, h) },
+{ id: 'crown', name: { en: 'Crown', es: 'Corona' }, draw: (s) => crownAlone(s) },
+{ id: 'sword', name: { en: 'Sword', es: 'Espada' }, draw: (s) => swordAlone(s) },
+{ id: 'moonlight', name: { en: 'Moon and bats', es: 'Luna y murciélagos' }, fills: true, wide: true, draw: (w, h) => moonlight(w, h) },
+{ id: 'mouse', name: { en: 'Mouse', es: 'Ratón' }, draw: (s) => mouseAlone(s) },
+{ id: 'brazier', name: { en: 'Brazier', es: 'Brasero' }, draw: (s) => brazierAlone(s) },
+{ id: 'jewels', name: { en: 'Jewels', es: 'Joyas' }, draw: (s) => jewels(s) },
+{ id: 'goblet', name: { en: 'Goblet', es: 'Copa' }, draw: (s) => gobletAlone(s) },
+{ id: 'dragon-round', name: { en: 'Dragon all round', es: 'Dragón por todos lados' }, draw: (s) => dragonTurning(s) },
+{ id: 'coin', name: { en: 'Gold coin', es: 'Moneda de oro' }, draw: (s) => coin(s) },

@@ -1,0 +1,228 @@
+@@about
+A castle on a hill by day, as a computer game from around 2000 might have shown it: a river with a bridge and ducks, a cottage, a windmill, sheep and waving flags. It's a 3D scene of a few thousand triangles, painted a few hundred dots across by a small renderer in this file.
+@@one cottageAlone
+@@call cottageAlone(200)
+@@win Night falls, lights come on in the windows, the gate opens, and fireworks go up behind the castle.
+@@skip SCENES treasure
+@@use
+backgrounds-retro.js castlePlay sky cloudPlaces drawClouds drawBirds fireworks drawFireworks drawSmoke
+retro-scenes.js castle clouds cloudSize CLOUDS castleWalls gateBars castleFlag FLAGS cottage mill millSails sheep sheepHead stoneBridge duck roundTree pineTree hayBale
+lowpoly.js cloudy blend shade
+@@things
+/** The castle, `size` px across, its flags waving. Like the other things here, it turns slowly. */
+export const castleAlone = (size) => model('castle', size);
+/** The windmill, `size` px across. */
+export const windmill = (size) => model('windmill', size);
+/** The cottage with smoke coming from its chimney, `size` px across. */
+export const cottageAlone = (size) => model('cottage', size);
+/** A sheep, `size` px across, eating grass. */
+export const sheepAlone = (size) => model('sheep', size);
+/** The bridge over a bit of the river, `size` px across. */
+export const bridge = (size) => model('bridge', size);
+/** A round tree, `size` px high. */
+export const tree = (size) => model('tree', size);
+/** A pine, `size` px high. */
+export const pine = (size) => model('pine', size);
+/** Bales of hay by a fence, `size` px across. */
+export const hay = (size) => model('hay', size);
+/** A flag on its pole, `size` px high. */
+export const flag = (size) => model('flag', size);
+/** Clouds and birds crossing the sky, filling a box of `w` x `h` px. */
+export const cloudySky = (w, h) => filling('clouds', w, h);
+/** Fireworks at dusk, over and over, filling a box of `w` x `h` px. */
+export const fireworkShow = (w, h) => filling('fireworks', w, h);
+/** A duck and her two ducklings swimming to and fro, filling a box of `w` x `h` px. */
+export const ducks = (w, h) => filling('ducks', w, h);
+@@painted
+const SCENES = { castle }; // (what layout() can lay out)
+// the light the models are shown in
+const DAYLIGHT = { ambient: [0.5, 0.52, 0.58], sun: { from: [-0.55, 0.75, -0.55], colour: [0.72, 0.68, 0.59] } };
+
+/** A round piece of grass on its earth, q from its middle to its edge, for a model to stand on. */
+function lawn(s, q) {
+  const n = 18;
+  const patch = seeded(2);
+  /** A point of its edge, k of 18 round it, at the height y. */
+  const at = (k, y, w = 1) => [Math.cos((k / n) * TAU) * q * w, y, Math.sin((k / n) * TAU) * q * w];
+  for (let k = 0; k < n; k++) {
+    s.tri([0, 0, 0], at(k + 1, 0), at(k, 0), blend('#6f9a3a', '#8aa646', patch()));
+    s.quad(at(k, 0), at(k + 1, 0), at(k + 1, -q * 0.1, 0.96), at(k, -q * 0.1, 0.96), k % 2 ? '#8a6a43' : '#7a5b39');
+  }
+}
+
+/** Water, as tiles (q long and half as wide) that brighten and darken: from (x0, z0) to (x1, z1) at the height y, picture k of 8. */
+function water(s, x0, z0, x1, z1, y, k, q = 1) {
+  const patches = cloudy(8);
+  for (let x = x0; x < x1; x += q)
+    for (let z = z0; z < z1; z += q / 2) {
+      const t = 0.5 + 0.5 * Math.sin((patches((x * 0.9) / q + 50, (z * 1.8) / q + 50) * 2.5 + k / 8) * TAU);
+      s.quad([x, y, z], [x, y, z + q / 2], [x + q, y, z + q / 2], [x + q, y, z], t > 0.985 ? '#d6eef5' : blend('#2f6f9e', '#5fa6c6', t));
+    }
+}
+
+/** How the ducks' water is looked at, on a picture w by h dots (more of it on one that's higher than it's wide): the camera, and how far off its top edge is. */
+function duckView(w, h) {
+  const tall = 0.25 * Math.max(1, (1.2 * h) / w);
+  return [camera({ eye: [0, 8, -6.5], at: [0, 0, 0], tall }, w, h), 8 / Math.tan(Math.atan2(8, 6.5) - Math.atan(tall)) - 6.5];
+}
+
+const SHOWS = {
+  scene: wholeScene('castle', castlePlay, (h) => [clouds(h)]),
+  castle: turning([5.4, 10], DAYLIGHT, (s, k) => {
+    lawn(s, 9.6);
+    castleWalls(s);
+    gateBars(s, 0);
+    FLAGS.forEach((_, i) => castleFlag(s, i, (k % 8) * 0.75));
+  }),
+  windmill: turning([3.1, 4.5], DAYLIGHT, (s, k) => {
+    lawn(s, 3);
+    mill(s);
+    millSails(s, (k / 8) * (Math.PI / 2));
+  }),
+  cottage: turning(
+    [1.75, 2.9],
+    DAYLIGHT,
+    (s) => {
+      lawn(s, 2.7);
+      cottage(s);
+    },
+    (ctx, spot, t, h) => {
+      const [x, y] = spot([1.1, 4.1, 0.3]);
+      drawSmoke(ctx, x, y, h * 1.6, t);
+    }
+  ),
+  sheep: turning([0.55, 1.05], DAYLIGHT, (s, k) => {
+    lawn(s, 1.05);
+    sheep(s, seeded(5));
+    sheepHead(s, [0, 1, 2, 2, 2, 2, 1, 0][k >> 3]);
+  }),
+  bridge: turning([0.4, 4.6], DAYLIGHT, (s, k) => {
+    water(s, -3, -4.5, 3, 4.5, -0.55, k % 8);
+    for (const z of [-4, 4]) s.box(0, -1, z, 6, 1, 2, '#6f9a3a', { cols: 0 });
+    stoneBridge(s);
+  }),
+  tree: turning([1.9, 2.5], DAYLIGHT, (s) => {
+    lawn(s, 1.6);
+    roundTree(s, seeded(5), '#5d8a2f');
+  }),
+  pine: turning([1.9, 2.5], DAYLIGHT, (s) => {
+    lawn(s, 1.6);
+    pineTree(s);
+  }),
+  hay: turning([0.55, 1.75], DAYLIGHT, (s) => {
+    lawn(s, 1.75);
+    for (const [x, y, z, turn] of [
+      [-0.5, 0, -0.35, 0.2],
+      [0.72, 0, -0.45, 1.1],
+      [0.05, 0.75, -0.4, 0.5],
+    ]) {
+      s.push(x, y, z, { turn });
+      hayBale(s);
+      s.pop();
+    }
+    for (const x of [-1.2, 0, 1.2]) s.box(x, 0, 0.75, 0.16, 1.15, 0.16, '#7a5733');
+    for (const y of [0.35, 0.75]) s.box(0, y, 0.72, 2.5, 0.13, 0.09, '#8d6840');
+  }),
+  flag: turning([1.5, 1.95], DAYLIGHT, (s, k) => {
+    lawn(s, 1.1);
+    s.drum(0, 0, 0, 0.06, 0.05, 3, 6, '#6b5a3c');
+    s.drum(0, 3, 0, 0.1, 0, 0.18, 6, '#e6b52e');
+    s.push(-FLAGS[0][0], 3 - FLAGS[0][1], -FLAGS[0][2]);
+    castleFlag(s, 0, (k % 8) * 0.75);
+    s.pop();
+  }),
+  clouds: {
+    /** The clouds, a good size for a place this wide. */
+    paint: (w, h) => [clouds(Math.max(h, w))],
+    /** They drift over the whole of it, with birds now and then. */
+    play(w, h, pics) {
+      const pic = canvasOf(pics[0]);
+      const high = Math.max(h, w); // (what the clouds' size goes by)
+      const air = sketch(w, h, (ctx) => sky(ctx, w, h, [104, 158, 214], [214, 230, 232], 1));
+      const r = seeded(7);
+      const places = cloudPlaces(r, w, high).map(([x, , speed, i], k, { length }) => [x, h * (0.04 + (0.78 * (k + r() * 0.6)) / length), speed * 1.6, i]);
+      return (ctx, t) => {
+        ctx.drawImage(air, 0, 0);
+        drawClouds(ctx, pic, places, w, high, t);
+        drawBirds(ctx, w, h, t + 7);
+      };
+    },
+  },
+  fireworks: {
+    /** One show after another, each half over as the next begins, above a dark hill. */
+    play(w, h) {
+      const high = Math.max(h, w * 0.9); // (what their size goes by)
+      const night = sketch(w, h, (ctx) => sky(ctx, w, h, [18, 18, 62], [128, 76, 126], 1));
+      const hill = sketch(w, h, (ctx) => {
+        ctx.fillStyle = '#1a1838';
+        for (let x = 0; x < w; x++) ctx.fillRect(x, Math.round(h * (0.93 - 0.05 * Math.sin((x / w) * 4 + 0.6)) - (x % 7 < 3 ? 1 : 0)), 1, h);
+      });
+      const shows = [21, 22].map((seed) => fireworks(seeded(seed), w, high));
+      const low = h * 0.3 - high * 0.12; // (they go off about here)
+      return (ctx, t) => {
+        ctx.drawImage(night, 0, 0);
+        shows.forEach((show, i) => {
+          ctx.save();
+          ctx.translate(0, Math.round(low + (h > w ? h * 0.3 * i : 0)));
+          drawFireworks(ctx, show, high, h, (t + i * 2) % 4);
+          ctx.restore();
+        });
+        ctx.drawImage(hill, 0, 0);
+      };
+    },
+  },
+  ducks: {
+    /** The water, 8 pictures of it, and then the duck and a duckling: 4 pictures of each going right, and 4 going left. */
+    *paint(w, h) {
+      const [cam, end] = duckView(w, h);
+      const reach = Math.ceil(cam.wide * (end + 7));
+      for (let k = 0; k < 8; k++) {
+        const s = new Shapes();
+        water(s, -reach, -6, reach, end + 1, 0, k, 0.5);
+        yield paint(s, cam, DAYLIGHT, blank(w, h));
+      }
+      const q = Math.ceil(cam.spot([0, 0, 0])[3] * 1.3); // (a picture this many dots each way from the duck)
+      for (const little of [false, true])
+        for (let k = 0; k < 8; k++) {
+          const s = new Shapes();
+          s.push(0, 0, 0, { turn: k < 4 ? -0.1 : Math.PI + 0.1 });
+          duck(s, k % 4, little);
+          s.pop();
+          yield paint(s, cam, DAYLIGHT, blank(q * 2, q * 2), null, Math.round(w / 2) - q, Math.round(h / 2) - q);
+        }
+    },
+    /** They swim across and back, the ducklings after their mother. */
+    play(w, h, pics) {
+      const all = pics.map(canvasOf);
+      const [cam] = duckView(w, h);
+      const one = cam.spot([0, 0, 0])[3]; // (how many dots a unit is)
+      const far = Math.max(1.5, w / 2 / one - 1.6);
+      const [middle, high] = cam.spot([0, 0, 0]);
+      const secs = 10 + far * 5; // there and back
+      return (ctx, t) => {
+        ctx.drawImage(all[Math.floor(t * 4) % 8], 0, 0);
+        for (const i of [2, 1, 0]) {
+          const u = ((t - i * (secs / (far * 4.4))) / secs + 0.3 + 10) % 1;
+          const way = u < 0.5 ? u * 2 : 2 - u * 2;
+          const x = (way * way * (3 - 2 * way) * 2 - 1) * far;
+          const pic = all[8 + (i ? 8 : 0) + (u < 0.5 ? 0 : 4) + (Math.floor(t * 3 + i * 1.5) % 4)];
+          ctx.drawImage(pic, Math.round(middle + x * one - pic.width / 2), Math.round(high - pic.height / 2 + (i % 2) * one * 0.12));
+        }
+      };
+    },
+  },
+};
+@@paper linear-gradient(#8fbce2, #d9e8e2)
+@@items
+{ id: 'castle', name: { en: 'Castle', es: 'Castillo' }, draw: (s) => castleAlone(s) },
+{ id: 'windmill', name: { en: 'Windmill', es: 'Molino de viento' }, draw: (s) => windmill(s) },
+{ id: 'ducks', name: { en: 'Ducks', es: 'Patos' }, fills: true, wide: true, draw: (w, h) => ducks(w, h) },
+{ id: 'cottage', name: { en: 'Cottage', es: 'Cabaña' }, draw: (s) => cottageAlone(s) },
+{ id: 'sheep', name: { en: 'Sheep', es: 'Oveja' }, draw: (s) => sheepAlone(s) },
+{ id: 'clouds', name: { en: 'Clouds and birds', es: 'Nubes y pájaros' }, fills: true, wide: true, draw: (w, h) => cloudySky(w, h) },
+{ id: 'bridge', name: { en: 'Bridge', es: 'Puente' }, draw: (s) => bridge(s) },
+{ id: 'tree', name: { en: 'Tree', es: 'Árbol' }, draw: (s) => tree(s) },
+{ id: 'fireworks', name: { en: 'Fireworks', es: 'Fuegos artificiales' }, fills: true, wide: true, draw: (w, h) => fireworkShow(w, h) },
+{ id: 'hay', name: { en: 'Hay and fence', es: 'Heno y valla' }, draw: (s) => hay(s) },
+{ id: 'pine', name: { en: 'Pine', es: 'Pino' }, draw: (s) => pine(s) },
+{ id: 'flag', name: { en: 'Flag', es: 'Bandera' }, draw: (s) => flag(s) },

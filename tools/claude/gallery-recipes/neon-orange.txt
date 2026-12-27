@@ -1,0 +1,179 @@
+@@about
+A concert drawn in neon: a great record turning in a ring of sound, loudspeakers thumping at the sides of the stage, a robot at the decks, and a wall of dancing lights along the front. It's all SVG, moved by CSS.
+@@one robot
+@@call robot(200)
+@@win The bass drops: beams of light fan out from the stage, the wall of lights leaps to the top, the loudspeakers boom, and notes burst out of the record.
+@@things
+/** The robot disc jockey at its decks, `size` px across, nodding to the beat. */
+export function robot(size) {
+  const k = size / 158;
+  const [x, y] = [size / 2, size * 0.76];
+  return box(
+    size,
+    size,
+    screen(put(ROBOT_BODY, x, y - 20 * k, k)) +
+      sprite('bl-nod', x - 26 * k, y - 92 * k, 52 * k, 53 * k, '-26 -50 52 53', ROBOT_HEAD) +
+      screen(put(DECKS, x, y, k))
+  );
+}
+
+/** A record going round, `size` px across. */
+export function record(size) {
+  const R = size * 0.45;
+  /** A drawing about the middle of the record, reaching `far` px from it. */
+  const about = (cls, far, inner, vars) =>
+    sprite(cls, size / 2 - far, size / 2 - far, far * 2, far * 2, `${fx(-far)} ${fx(-far)} ${fx(far * 2)} ${fx(far * 2)}`, inner, vars);
+  return box(size, size, defs(recordPaint()) + about('bg-shape', size / 2, recordDisc(R)) + about('bg-spin', R, recordLabel(R), { '--d': '9s' }));
+}
+
+/** The record in its ring of sound, `size` px across. */
+export function soundRing(size) {
+  const R = size * 0.3;
+  const half = size / 2;
+  /** A drawing about the middle. */
+  const about = (cls, inner, vars) => sprite(cls, 0, 0, size, size, `${fx(-half)} ${fx(-half)} ${fx(size)} ${fx(size)}`, inner, vars);
+  return box(
+    size,
+    size,
+    defs(recordPaint()) +
+      soundBars(seeded(8), R)
+        .map((d, i) =>
+          about('bl-beat', `<path d="${d}" style="fill:none;stroke:${[FLAME, AMBER, '#ff9e2c'][i]};stroke-opacity:.8;stroke-width:${fx(R * 0.036)};stroke-linecap:round"/>`, {
+            '--d': `${[1.2, 0.9, 1.5][i]}s`,
+            '--delay': `${-i * 0.35}s`,
+          })
+        )
+        .join('') +
+      about('bg-shape', recordDisc(R)) +
+      about('bg-spin', recordLabel(R), { '--d': '9s' })
+  );
+}
+
+/** A loudspeaker, `size` px tall, thumping on the beat. */
+export function speaker(size) {
+  const [w, h] = [size * 0.42, size * 0.94];
+  const [x, y] = [(size - w) / 2, size * 0.03];
+  return box(
+    size,
+    size,
+    defs(recordPaint()) +
+      screen(`<g transform="translate(${fx(x)} ${fx(y)})">${speakerBox(w, h, 2)}</g>`) +
+      speakerCones(w, h, 2)
+        .map(([sx, sy, q], i) => sprite('bl-thump', x + sx - q, y + sy - q, q * 2, q * 2, '-52 -52 104 104', CONE, { '--delay': `${-i * 0.3}s` }))
+        .join('')
+  );
+}
+
+/** One cone of a loudspeaker, `size` px across, with rings of sound coming off it. */
+export function cone(size) {
+  const q = size * 0.27;
+  return box(
+    size,
+    size,
+    defs(recordPaint()) +
+      [0, 1]
+        .map((i) =>
+          sprite('neon-orange-ripple', size / 2 - q, size / 2 - q, q * 2, q * 2, '-50 -50 100 100', `<circle r="48" style="fill:none;stroke:${i ? FLAME : AMBER};stroke-width:2.500"/>`, {
+            '--delay': `${-i * 1.2}s`,
+          })
+        )
+        .join('') +
+      sprite('bl-thump', size / 2 - q, size / 2 - q, q * 2, q * 2, '-52 -52 104 104', CONE, { '--delay': '0s' })
+  );
+}
+
+/** The wall of dancing lights, filling a box of `w` x `h` px. */
+export function lightsWall(w, h) {
+  const size = Math.max(14, Math.min(w, h) * 0.1);
+  const n = Math.max(4, Math.round(w / size));
+  const rows = Math.max(6, Math.round(h / (size * 0.36)));
+  return box(w, h, defs(meterPaint(h)) + `<div class="bl-meter" style="inset:0">${levelMeter(seeded(5), w, h, n, rows)}</div>`, 'neon-orange-cut');
+}
+
+/** Waves of sound, going both ways, filling a box of `w` x `h` px. */
+export function soundWaves(w, h) {
+  const m = Math.min(w, h * 1.6);
+  let out = '';
+  for (const [i, [long, high, colour, o, secs]] of [
+    [m * 1.1, m * 0.13, FLAME, 0.9, 9],
+    [m * 0.74, m * 0.085, AMBER, 0.8, 6],
+    [m * 0.5, m * 0.055, RED, 0.7, 4],
+  ].entries()) {
+    const wide = w + long;
+    out += sprite('bl-wave', i % 2 ? -long : 0, h / 2 - high * 1.6, wide, high * 3.2, `0 0 ${fx(wide)} ${fx(high * 3.2)}`, tube(soundWave(wide, long, high, high * 1.6), colour, Math.max(1.2, m * 0.007), o), {
+      '--dx': `${fx(i % 2 ? long : -long)}px`,
+      '--d': `${secs}s`,
+    });
+  }
+  return box(w, h, el('bg-glow', { background: 'radial-gradient(ellipse at 50% 50%, #3a1403, #170600)' }) + out, 'neon-orange-cut');
+}
+
+/** A note of music, `size` px across, bobbing. kind: 0, 1 or 2. */
+export const note = (size, kind = 0, colour = AMBER) =>
+  box(
+    size,
+    size,
+    sprite('bg-float', size * 0.1, size * 0.1, size * 0.8, size * 0.8, '-13 -13 26 26', tube(NOTES[kind], colour, 1.4), {
+      '--dx': '0px',
+      '--dy': `${fx(-size * 0.05)}px`,
+      '--d': `${1.2 + kind * 0.3}s`,
+      '--delay': '0s',
+    })
+  );
+
+/** Beams of light swinging to and fro over a stage, filling a box of `w` x `h` px. */
+export function beams(w, h) {
+  const long = Math.hypot(w, h) * 0.95;
+  const wide = Math.min(w, h) * 0.12;
+  let out = defs(
+    [FLAME, AMBER, RED]
+      .map((c, i) => `<linearGradient id="bl-ray${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${mix(c, '#ffffff', 0.35)}" stop-opacity=".95"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`)
+      .join('')
+  );
+  const rays = ['url(#bl-ray0)', 'url(#bl-ray1)', 'url(#bl-ray2)'];
+  for (const side of [-1, 1])
+    for (let i = 0; i < 4; i++) {
+      const a = side * (-40 + i * 24);
+      out += sprite('bl-ray', w * (0.5 + side * 0.24) - wide / 2, h * 0.96 - long, wide, long, '0 0 100 100" preserveAspectRatio="none', `<path d="M40 100L0 0H100L60 100Z" style="fill:${rays[(i + (side > 0 ? 1 : 0)) % 3]}"/>`, {
+        '--a': deg(a - side * 12),
+        '--b': deg(a + side * 14),
+        '--d': `${2.2 + (i % 3) * 0.7}s`,
+      });
+    }
+  return box(
+    w,
+    h,
+    el('bg-glow', { background: 'linear-gradient(#170600, #3a1403)' }) + out + screen(`<path d="M0 ${fx(h * 0.96)}H${fx(w)}V${fx(h)}H0Z" style="fill:#170600"/>${tube(`M0 ${fx(h * 0.96)}H${fx(w)}`, FLAME, 1.6)}`),
+    'neon-orange-cut'
+  );
+}
+@@css
+/* rings of sound from a loudspeaker's cone on its own, one after another */
+.neon-orange-ripple {
+  will-change: transform, opacity;
+  animation: neon-orange-ripple 2.4s ease-out var(--delay) infinite;
+}
+@keyframes neon-orange-ripple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  80%,
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@@paper radial-gradient(circle at 50% 40%, #3a1403, #170600)
+@@items
+{ id: 'robot', name: { en: 'Robot at the decks', es: 'Robot en los platos' }, draw: (s) => robot(s) },
+{ id: 'record', name: { en: 'Record', es: 'Disco de vinilo' }, draw: (s) => record(s) },
+{ id: 'lights-wall', name: { en: 'Wall of lights', es: 'Muro de luces' }, fills: true, wide: true, draw: (w, h) => lightsWall(w, h) },
+{ id: 'speaker', name: { en: 'Loudspeaker', es: 'Altavoz' }, draw: (s) => speaker(s) },
+{ id: 'sound-ring', name: { en: 'Ring of sound', es: 'Anillo de sonido' }, draw: (s) => soundRing(s) },
+{ id: 'sound-waves', name: { en: 'Sound waves', es: 'Ondas de sonido' }, fills: true, wide: true, draw: (w, h) => soundWaves(w, h) },
+{ id: 'two-notes', name: { en: 'Joined notes', es: 'Notas unidas' }, draw: (s) => note(s) },
+{ id: 'cone', name: { en: 'Speaker cone', es: 'Cono de altavoz' }, draw: (s) => cone(s) },
+{ id: 'beams', name: { en: 'Beams of light', es: 'Rayos de luz' }, fills: true, wide: true, draw: (w, h) => beams(w, h) },
+{ id: 'note', name: { en: 'Music note', es: 'Nota musical' }, draw: (s) => note(s, 1, FLAME) },
+{ id: 'square-note', name: { en: 'Square note', es: 'Nota cuadrada' }, draw: (s) => note(s, 2) },

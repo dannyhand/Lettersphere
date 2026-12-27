@@ -1,0 +1,202 @@
+@@about
+A city by the water at night, drawn in neon: towers trimmed with light, signs, a great moon, an airship, streams of flying cars, a train crossing the bay, and all of it mirrored in the water. It's all SVG, moved by CSS.
+@@one neonTower
+@@call neonTower(200, 'spire')
+@@win The city lights up window by window, searchlights sweep the sky, and a great carp made of light swims over the towers.
+@@things
+/** One of the city's towers, `size` px tall. kind: 'block', 'steps', 'spire', 'dome', 'slant' or 'rings'; colour: its windows' and edges' light. */
+export function neonTower(size, kind = 'spire', colour = PALE) {
+  const [w, h] = [size * 0.38, size * (kind === 'slant' ? 0.86 : 0.67)]; // (the others have a mast on top)
+  const { body, trims, panes } = TOWERS[kind](w, h);
+  const r = seeded(kind.length + kind.charCodeAt(0));
+  // its windows in three lots, which go on and off in turn
+  const lots = ['', '', ''];
+  const cell = size * 0.052;
+  for (const [x, y, pw, ph] of panes) {
+    const across = Math.max(1, Math.floor(pw / cell));
+    const gap = pw / across;
+    for (let j = 0; j < Math.floor(ph / (cell * 1.25)); j++)
+      for (let i = 0; i < across; i++)
+        if (r() < 0.62)
+          lots[Math.floor(r() * 3)] += `M${fx(x + i * gap + gap * 0.18)} ${fx(y + j * cell * 1.25)}h${fx(gap * 0.64)}v${fx(cell * 0.7)}h${fx(-gap * 0.64)}Z`;
+  }
+  /** Something in the tower's own place. */
+  const at = (inner) => `<g transform="translate(${fx((size - w) / 2)} ${fx(size * 0.97)})">${inner}</g>`;
+  return box(
+    size,
+    size,
+    screen(at(`<path d="${body}" style="fill:#04122e"/><path d="${lots[0]}" style="fill:${colour};fill-opacity:.8"/>${tube(trims, SKY_BLUE, Math.max(0.8, size * 0.006))}`)) +
+      lots
+        .slice(1)
+        .map((d, i) =>
+          el(
+            'neon-blue-lamps',
+            { inset: '0', '--d': `${7 + i * 4}s`, '--delay': `${-i * 5}s` },
+            screen(at(`<path d="${d}" style="fill:${colour};fill-opacity:.8"/>`))
+          )
+        )
+        .join('')
+  );
+}
+
+/** The tall tower with a round deck, `size` px tall. */
+export const lookout = (size) =>
+  box(
+    size,
+    size,
+    screen(`<g transform="translate(${fx(size / 2)} ${fx(size * 0.98)})">${deckTower(size * 0.95)}</g>`) +
+      sprite('bg-twinkle', size / 2 - size * 0.04, 0, size * 0.08, size * 0.08, '-5 -5 10 10', '<circle r="5" style="fill:#ff4d6d;fill-opacity:.3"/><circle r="2" style="fill:#ff9aac"/>', {
+        '--d': '3s',
+        '--delay': '0s',
+      })
+  );
+
+/** A neon sign, `size` px across, that buzzes now and then. name: 'fish', 'bowl', 'cup', 'umbrella', 'star', 'bolt', 'moon' or 'note'. */
+export const sign = (size, name = 'fish', colour = TEAL) =>
+  box(size, size, el('neon-blue-buzz', { inset: '0', '--delay': `${-name.length * 2}s` }, screen(neonSign(name, size / 2, size / 2, size * 0.86, colour))));
+
+/** The moon over the city, `size` px across. */
+export const cityMoonAt = (size) =>
+  box(size, size, defs(moonPaint()) + screen(`<g transform="translate(${fx(size / 2)} ${fx(size / 2)})">${cityMoon(size * 0.36)}</g>`));
+
+/** The airship, `size` px long, floating on the spot. */
+export const airship = (size) =>
+  box(size, size, sprite('bg-float', size * 0.02, size * 0.31, size * 0.96, size * 0.382, '-53 -20 113 45', AIRSHIP, { '--dx': `${fx(size * 0.02)}px`, '--dy': `${fx(-size * 0.04)}px`, '--d': '4s', '--delay': '0s' }));
+
+/** The carp made of light, swimming on the spot, in a box of `w` x `h` px. */
+export function carp(w, h) {
+  const r = seeded(6);
+  const size = Math.min(w * 0.92, h * 1.9);
+  let stars = '';
+  for (let i = 0; i < 30 + (w * h) / 2500; i++) stars += ring(r() * w, r() * h, between(r, 0.4, 1.1));
+  return box(
+    w,
+    h,
+    defs(carpPaint()) +
+      el('bg-glow', { background: 'linear-gradient(#01040f, #0a2f66)' }) +
+      screen(`<path d="${stars}" style="fill:#c4ecff;fill-opacity:.45"/>`) +
+      `<div class="neon-blue-school" style="left:${fx(w / 2)}px;top:${fx(h / 2)}px">${swimmingCarp(size)}</div>`,
+    'neon-blue-cut'
+  );
+}
+
+/** Streams of flying cars going both ways, filling a box of `w` x `h` px. */
+export function flyingCars(w, h) {
+  const r = seeded(12);
+  const m = Math.min(w, h);
+  let out = '';
+  const rows = Math.max(3, Math.round(h / (m * 0.2)));
+  for (let i = 0; i < rows; i++) {
+    const near = (i + 1) / rows; // (the lower ones are nearer, and go faster)
+    out += carStream(r, w, h * (0.12 + (0.78 * i) / (rows - 1)), i % 2 ? -1 : 1, i % 2 ? TEAL : SKY_BLUE, m * (0.2 + 0.25 * near), m * (0.05 + 0.13 * near), 16 - 9 * near);
+  }
+  return box(w, h, el('bg-glow', { background: 'linear-gradient(#01040f, #0a3a78)' }) + out, 'neon-blue-cut');
+}
+
+/** The city and its light in the water, filling a box of `w` x `h` px. */
+export function skyline(w, h) {
+  const r = seeded(21);
+  const water = Math.round(h * 0.68);
+  const M = Math.min(w, h * 1.7);
+  const far = cityRow(r, -8, w + 8, water, { w: [M * 0.05, M * 0.09], h: [h * 0.28, h * 0.56], lit: 0.16, fill: '#0c3468', edge: 0.28, cell: M * 0.011 });
+  const near = cityRow(r, -14, w + 14, water, { w: [M * 0.08, M * 0.14], h: [h * 0.18, h * 0.42], middle: 0.62, lit: 0.34, fill: '#04122e', edge: 0.85, cell: M * 0.014 });
+  const out = `${far.art}<path d="M0 ${fx(water * 0.45)}H${fx(w)}V${fx(water)}H0Z" style="fill:url(#bl-haze)"/>${near.art}`;
+  return box(
+    w,
+    h,
+    defs(bayPaint(water, h)) +
+      el('bg-glow', { background: 'linear-gradient(#01040f, #0a3a78 68%, #020a1c 68%)' }) +
+      pane(w, 0, water, `<g id="bl-city">${out}</g>`) +
+      pane(w, water, h, `<use href="#bl-city" transform="translate(0 ${fx(water * 1.8)}) scale(1 -.8)" style="opacity:.55"/><path d="M0 ${fx(water)}H${fx(w)}V${fx(h)}H0Z" style="fill:url(#bl-deep)"/>${tube(`M0 ${fx(water)}H${fx(w)}`, SKY_BLUE, 1.4, 0.8)}`) +
+      sprite('bl-ripple', -w * 0.05, water, w * 1.1, h - water, `${fx(-w * 0.05)} ${fx(water)} ${fx(w * 1.1)} ${fx(h - water)}`, `<path d="${ripples(r, w, water, h)}" style="fill:none;stroke:#010714;stroke-opacity:.6;stroke-width:2.2"/>`, { '--d': '13s', '--dx': '2.4%', '--delay': '0s' }),
+    'neon-blue-cut'
+  );
+}
+
+/** The train crossing the water on its beam, again and again, filling a box of `w` x `h` px. */
+export function train(w, h) {
+  const r = seeded(4);
+  const long = Math.min(w * 0.72, h * 2.2);
+  const rail = h * 0.52;
+  const water = rail + long * 0.13;
+  let legs = '';
+  for (let x = w * 0.08; x < w; x += long * 0.42) legs += `M${fx(x)} ${fx(rail)}V${fx(water)}`;
+  const k = long / 158.4; // (how much bigger than its drawing)
+  const off = { '--from': `${fx(-long * 1.1)}px`, '--to': `${fx(w + long * 0.1)}px`, '--rs': `${fx((w - long) * 0.4)}px` };
+  const beam = `<path d="${legs}" style="fill:none;stroke:#03102b;stroke-width:${fx(k * 5)}"/><path d="${legs}" style="fill:none;stroke:${SKY_BLUE};stroke-opacity:.5;stroke-width:1"/><path d="M0 ${fx(rail + k * 2.4)}H${fx(w)}" style="fill:none;stroke:#03102b;stroke-width:${fx(k * 4.8)}"/><path d="M0 ${fx(rail)}H${fx(w)}M0 ${fx(rail + k * 4.8)}H${fx(w)}" style="fill:none;stroke:${SKY_BLUE};stroke-width:1.2"/>`;
+  return box(
+    w,
+    h,
+    defs(bayPaint(water, h)) +
+      el('bg-glow', { background: `linear-gradient(#01040f, #0a3a78 ${fx((water / h) * 100)}%, #020a1c ${fx((water / h) * 100)}%)` }) +
+      pane(w, 0, h, `<g id="bl-beam">${beam}</g><use href="#bl-beam" transform="translate(0 ${fx(water * 2)}) scale(1 -1)" style="opacity:.3"/>`) +
+      sprite('bl-train', 0, rail - k * 14.2, long, k * 14.4, '-61 -14.200 158.400 14.400', MONORAIL, off) +
+      sprite('bl-train bl-mirrored', 0, water * 2 - rail - k * 0.2, long, k * 14.4, '-61 -.2 158.400 14.400', `<g transform="scale(1 -1)">${MONORAIL}</g>`, off) +
+      pane(w, water, h, `<path d="M0 ${fx(water)}H${fx(w)}V${fx(h)}H0Z" style="fill:url(#bl-deep)"/>${tube(`M0 ${fx(water)}H${fx(w)}`, SKY_BLUE, 1.4, 0.8)}<path d="${ripples(r, w, water, h)}" style="fill:none;stroke:#2aa6ff;stroke-opacity:.25;stroke-width:1.2"/>`),
+    'neon-blue-cut'
+  );
+}
+@@css
+/* a tower's windows going on and off */
+.neon-blue-lamps {
+  animation: neon-blue-lamps var(--d) step-end var(--delay) infinite;
+}
+@keyframes neon-blue-lamps {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.15;
+  }
+  85% {
+    opacity: 1;
+  }
+}
+/* a sign on its own: steady, then a quick stutter */
+.neon-blue-buzz {
+  animation: neon-blue-buzz 13s step-end var(--delay) infinite;
+}
+@keyframes neon-blue-buzz {
+  0%,
+  92%,
+  95%,
+  97.5% {
+    opacity: 1;
+  }
+  91%,
+  94%,
+  96.5% {
+    opacity: 0.35;
+  }
+}
+/* the train on its own is already on its way */
+.neon-blue-cut .bl-train {
+  animation-delay: -3.5s;
+}
+/* the carp on its own */
+.neon-blue-school > * {
+  position: absolute;
+}
+@@paper linear-gradient(#020a1c, #0a2f66)
+@@items
+{ id: 'carp', name: { en: 'Carp made of light', es: 'Carpa de luz' }, fills: true, wide: true, draw: (w, h) => carp(w, h) },
+{ id: 'spire', name: { en: 'Pointed tower', es: 'Torre puntiaguda' }, draw: (s) => neonTower(s) },
+{ id: 'fish-sign', name: { en: 'Fish sign', es: 'Letrero de pez' }, draw: (s) => sign(s) },
+{ id: 'skyline', name: { en: 'City by the water', es: 'Ciudad junto al agua' }, fills: true, wide: true, draw: (w, h) => skyline(w, h) },
+{ id: 'moon', name: { en: 'Moon', es: 'Luna' }, draw: (s) => cityMoonAt(s) },
+{ id: 'airship', name: { en: 'Airship', es: 'Dirigible' }, draw: (s) => airship(s) },
+{ id: 'noodle-sign', name: { en: 'Noodle sign', es: 'Letrero de fideos' }, draw: (s) => sign(s, 'bowl', SKY_BLUE) },
+{ id: 'lookout', name: { en: 'Lookout tower', es: 'Torre mirador' }, draw: (s) => lookout(s) },
+{ id: 'train', name: { en: 'Train over the bay', es: 'Tren sobre la bahía' }, fills: true, wide: true, draw: (w, h) => train(w, h) },
+{ id: 'dome', name: { en: 'Domed tower', es: 'Torre con cúpula' }, draw: (s) => neonTower(s, 'dome', TEAL) },
+{ id: 'cup-sign', name: { en: 'Cup sign', es: 'Letrero de taza' }, draw: (s) => sign(s, 'cup') },
+{ id: 'flying-cars', name: { en: 'Flying cars', es: 'Coches voladores' }, fills: true, wide: true, draw: (w, h) => flyingCars(w, h) },
+{ id: 'steps', name: { en: 'Stepped tower', es: 'Torre escalonada' }, draw: (s) => neonTower(s, 'steps') },
+{ id: 'umbrella-sign', name: { en: 'Umbrella sign', es: 'Letrero de paraguas' }, draw: (s) => sign(s, 'umbrella', SKY_BLUE) },
+{ id: 'star-sign', name: { en: 'Star sign', es: 'Letrero de estrella' }, draw: (s) => sign(s, 'star') },
+{ id: 'slant', name: { en: 'Slanted tower', es: 'Torre inclinada' }, draw: (s) => neonTower(s, 'slant', SKY_BLUE) },
+{ id: 'bolt-sign', name: { en: 'Lightning sign', es: 'Letrero de rayo' }, draw: (s) => sign(s, 'bolt', SKY_BLUE) },
+{ id: 'rings', name: { en: 'Ringed tower', es: 'Torre con anillos' }, draw: (s) => neonTower(s, 'rings', TEAL) },
+{ id: 'moon-sign', name: { en: 'Moon sign', es: 'Letrero de luna' }, draw: (s) => sign(s, 'moon') },
+{ id: 'block', name: { en: 'Square tower', es: 'Torre cuadrada' }, draw: (s) => neonTower(s, 'block') },
+{ id: 'note-sign', name: { en: 'Music sign', es: 'Letrero de música' }, draw: (s) => sign(s, 'note', SKY_BLUE) },

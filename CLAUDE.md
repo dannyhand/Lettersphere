@@ -105,7 +105,9 @@ change, or a new one is added.
   (`js/backgrounds-retro.js`), and a stylesheet that restyles every page
   (`css/themes-retro.css`; its pictures are made by `tools/retro-art.mjs`). Their
   font must stay as its author made it (`css/fonts/retro-chat-LICENSE.txt`).
-  A new kind of card or button needs a look there too.
+  A new kind of card or button needs a look there too. In the Gallery, their
+  scenes and 3D models are played by `tools/claude/gallery-painted.js`, which
+  goes into both of their files.
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **New saved progress** (a localStorage key, through `Store` in

@@ -1,0 +1,150 @@
+@@about
+An engineer's sheet: a rocket cut open with a cat at its window, gears that turn each other, compasses drawing a circle, a flying machine that beats its wings, a bulb that glows now and then. It's all SVG, moved by CSS.
+@@one plan
+@@call plan(200, 'gears')
+@@win The drawing comes to life: the rocket stands there built and painted, its pilot waving, lights its engine and climbs off the sheet in a cloud of smoke, and the drawing is stamped.
+@@things
+/** One of the smaller drawings, `size` px across. name: 'gears', 'compasses', 'bulb', 'star', 'block', 'flyer' or 'planet'. */
+export function plan(size, name = 'gears') {
+  const [still, moves] = drafted(name, size / 2, size / 2, size * 0.96);
+  return box(size, size, screen(still) + moves, 'blueprint-solid');
+}
+
+/** The drawing of the rocket cut open, its pilot blinking, as big as fits in a box of `w` x `h` px. */
+export function cutaway(w, h) {
+  const k = Math.min((h * (h > w * 1.2 ? 0.84 : 0.97)) / 575, (w * 0.92) / 230);
+  const [x, y] = [w / 2 - 88 * k, h / 2 - 262 * k];
+  return box(
+    w,
+    h,
+    screen(put(rocketPlan(), x, y, k)) +
+      sprite('bs-draw bs-blink', x + 88 * k, y + 164 * k, 24 * k, 18 * k, '-10.400 -11.300 20.800 15.600', `<path d="M-6-4.500v5M6-4.500v5" style="${LINE};stroke-width:2.600"/>`),
+    'blueprint-solid'
+  );
+}
+
+/** The rocket built and flying, its pilot waving, as big as fits in a box of `w` x `h` px. */
+export function rocket(w, h) {
+  const k = Math.min((h * (h > w * 1.2 ? 0.82 : 0.97)) / 660, (w * 0.8) / 200);
+  /** A part of it, in the box it's in in its drawing's own units. */
+  const part = (cls, [x, y, wide, tall], inner) => sprite(cls, x * k, (y + 24) * k, wide * k, tall * k, `${x} ${y} ${wide} ${tall}`, inner);
+  return box(
+    w,
+    h,
+    el(
+      'blueprint-hover',
+      { left: `${fx(w / 2 - 100 * k)}px`, top: `${fx(h / 2 - 322 * k)}px`, width: `${fx(200 * k)}px`, height: `${fx(524 * k)}px` },
+      part('blueprint-flame', [66, 484, 68, 134], `<g transform="translate(100 484)">${ROCKET_FIRE}</g>`) +
+        part('bg-shape', [0, -24, 200, 524], builtRocket()) +
+        part('bs-wave-paw', [108, 160, 24, 30], `<g transform="translate(120 182)">${PAW}</g>`)
+    )
+  );
+}
+
+/** The empty sheet: its grid, scales and title block, filling a box of `w` x `h` px. */
+export const sheet = (w, h) => box(w, h, el('bg-glow', { background: '#173f8a' }) + draftingSheet(seeded(6), w, h, Math.min(w, h) * 1.6, w > h), 'blueprint-cut');
+
+/** Clouds of smoke rolling out, filling a box of `w` x `h` px. */
+export function smoke(w, h) {
+  const r = seeded(12);
+  const M = Math.min(w, h * 1.5);
+  let out = '';
+  for (let i = 0; i < 12; i++) {
+    const s = M * between(r, 0.34, 0.5);
+    const side = i % 2 ? 1 : -1;
+    out += sprite('bs-smoke', w / 2 - s / 2, h * 0.86 - s / 2, s, s, '-52 -48 104 96', ROCKET_SMOKE, {
+      '--dx': `${fx(side * w * between(r, 0.1, 0.5))}px`,
+      '--dy': `${fx(-h * between(r, 0, 0.42))}px`,
+      '--t': `${fx(-i * 0.4)}s`,
+    });
+  }
+  return box(w, h, el('bg-glow', { background: '#173f8a' }) + `<div class="blueprint-always">${out}</div>`, 'blueprint-cut');
+}
+
+/** The stamp of a drawing that's done, `size` px across. */
+export const stamp = (size) =>
+  box(
+    size,
+    size,
+    `<svg viewBox="-54 -54 108 108" style="width:100%;height:100%"><g transform="rotate(-14)"><path d="${ring(0, 0, 45)}${ring(0, 0, 36)}" style="fill:none;stroke:${PENCIL};stroke-width:4"/><path d="M-18 1L-5 15L20-15" style="fill:none;stroke:${PENCIL};stroke-width:9;stroke-linecap:round;stroke-linejoin:round"/></g></svg>`
+  );
+
+/** The rocket's own win: it's off, and another one comes. */
+function blastOff(scene) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scene.querySelector('.blueprint-hover')?.animate(
+    [
+      { transform: 'none' },
+      { transform: 'translateY(5%)', offset: 0.18, easing: 'cubic-bezier(.55,0,.9,.55)' },
+      { transform: 'translateY(-190%)', offset: 0.55 },
+      { transform: 'translateY(170%)', offset: 0.551, easing: 'cubic-bezier(.1,.6,.3,1)' },
+      { transform: 'none' },
+    ],
+    3400
+  );
+}
+/** The stamp's own win: it comes down again. */
+function stampIt(scene) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scene.querySelector('svg')?.animate(
+    [
+      { transform: 'scale(2.4)', opacity: 0 },
+      { transform: 'scale(.94)', opacity: 1, offset: 0.7 },
+      { transform: 'none', opacity: 1 },
+    ],
+    { duration: 420, easing: 'ease-in' }
+  );
+}
+@@css
+/* (a drawing on its own is in strong lines) */
+.blueprint-solid > .bs-draw {
+  opacity: 1;
+}
+/* (the bulb keeps its own: it glows and fades) */
+.blueprint-solid > .bs-glowing {
+  opacity: 0;
+}
+/* the rocket on its own, in the air, its engine lit */
+.blueprint-hover {
+  will-change: transform;
+  animation: blueprint-hover 2.6s ease-in-out infinite alternate;
+}
+.blueprint-hover > *,
+.blueprint-always > * {
+  position: absolute;
+}
+@keyframes blueprint-hover {
+  from {
+    transform: translateY(1.6%);
+  }
+  to {
+    transform: translateY(-1%);
+  }
+}
+.blueprint-flame {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: bs-flicker 0.25s ease-in-out infinite alternate;
+}
+/* the smoke on its own, for ever */
+.blueprint-always {
+  inset: 0;
+}
+.blueprint-always > .bs-smoke {
+  animation-duration: 4.8s;
+  animation-iteration-count: infinite;
+}
+@@paper #173f8a
+@@items
+{ id: 'rocket', name: { en: 'Rocket', es: 'Cohete' }, fills: true, draw: (w, h) => rocket(w, h), win: blastOff },
+{ id: 'gears', name: { en: 'Gears', es: 'Engranajes' }, draw: (s) => plan(s) },
+{ id: 'cutaway', name: { en: 'Rocket cut open', es: 'Cohete por dentro' }, fills: true, draw: (w, h) => cutaway(w, h) },
+{ id: 'flyer', name: { en: 'Flying machine', es: 'Máquina voladora' }, draw: (s) => plan(s, 'flyer') },
+{ id: 'sheet', name: { en: 'Drafting paper', es: 'Papel de plano' }, fills: true, wide: true, draw: (w, h) => sheet(w, h) },
+{ id: 'planet', name: { en: 'Planet and its moon', es: 'Planeta y su luna' }, draw: (s) => plan(s, 'planet') },
+{ id: 'compasses', name: { en: 'Compasses', es: 'Compás' }, draw: (s) => plan(s, 'compasses') },
+{ id: 'smoke', name: { en: 'Smoke', es: 'Humo' }, fills: true, wide: true, draw: (w, h) => smoke(w, h) },
+{ id: 'bulb', name: { en: 'Light bulb', es: 'Bombilla' }, draw: (s) => plan(s, 'bulb') },
+{ id: 'block', name: { en: 'Letter block', es: 'Bloque de letras' }, draw: (s) => plan(s, 'block') },
+{ id: 'star', name: { en: 'Star', es: 'Estrella' }, draw: (s) => plan(s, 'star') },
+{ id: 'stamp', name: { en: 'Stamp', es: 'Sello' }, draw: (s) => stamp(s), win: stampIt },

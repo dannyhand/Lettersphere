@@ -1,0 +1,267 @@
+@@about
+A neon pinball table seen from above, with a ball that plays by itself: it's shot up the lane, bounces off the bumpers, and is saved by the flippers for a while. It's all SVG, moved by CSS; the ball's game is worked out by a script when the table is drawn.
+@@one bumperOf
+@@call bumperOf(200)
+@@win The jackpot: every light on the table comes on, rings burst out of the bumpers, and the flippers throw a spray of balls up the table.
+@@things
+/** How thick the tubes are on a thing `size` px across. */
+const tubesOf = (size) => Math.max(1.2, size * 0.014);
+
+/** A bumper, `size` px across, lighting up as if the ball kept hitting it. colour: YELLOW or AQUA. */
+export function bumperOf(size, colour = YELLOW) {
+  const b = { x: size / 2, y: size / 2, R: size * 0.38, colour };
+  const w = tubesOf(size);
+  return box(size, size, screen(bumper(b, w, false), 'bg-full bp-art') + `<div class="neon-yellow-struck">${bumperLit(b, w)}</div>`);
+}
+
+/** The round light show in the middle of the table, `size` px across. */
+export function hubOf(size) {
+  const hub = { x: size / 2, y: size / 2, R: size * 0.42 };
+  const w = tubesOf(size);
+  return box(size, size, screen(hubArt(hub, w), 'bg-full bp-art') + hubLights(hub, w));
+}
+
+/** The two flippers, `size` px across, flicking a ball up between them. */
+export function flippersOf(size) {
+  const M = size * 1.9;
+  const y = size * 0.6;
+  const w = tubesOf(size);
+  const L = size * 0.3;
+  const ball = size * 0.085;
+  const [lx, rx] = [size * 0.12, size * 0.88];
+  return box(
+    size,
+    size,
+    `<div class="neon-yellow-flick">${flipper({ x: lx, y, dir: 1, L }, M, w)}${flipper({ x: rx, y, dir: -1, L }, M, w)}</div>` +
+      el('neon-yellow-toss bp-ball', {
+        width: `${fx(ball)}px`,
+        height: `${fx(ball)}px`,
+        margin: `${fx(-ball / 2)}px 0 0 ${fx(-ball / 2)}px`,
+        '--x1': `${fx(size * 0.36)}px`,
+        '--y1': `${fx(y + size * 0.09)}px`,
+        '--x2': `${fx(size * 0.64)}px`,
+        '--up': `${fx(size * 0.12)}px`,
+      })
+  );
+}
+
+/** One of the slings above the flippers, `size` px across, lighting up as it's struck. */
+export function slingOf(size) {
+  const s = [
+    [size * 0.3, size * 0.12],
+    [size * 0.3, size * 0.56],
+    [size * 0.7, size * 0.88],
+  ];
+  const w = tubesOf(size);
+  return box(
+    size,
+    size,
+    screen(tube(slingPath(s), AMBER, w, { fill: 'rgba(255, 157, 26, .1)' }), 'bg-full bp-art') +
+      `<div class="neon-yellow-struck">${slingLit(s, size * 1.6, w)}</div>`
+  );
+}
+
+/** Arrows running upward, `size` px tall. */
+export function arrowsOf(size) {
+  const M = size * 3.2;
+  const w = tubesOf(size);
+  let off = '';
+  let on = '';
+  for (let i = 0; i < 4; i++) {
+    const at = [size / 2, size * (0.82 - i * 0.215), M];
+    off += arrowPath(...at);
+    on += arrowLight(...at, w, i * 0.22);
+  }
+  return box(size, size, screen(`<path d="${off}" style="fill:none;stroke:${AQUA};stroke-opacity:.28;stroke-width:${fx(w * 1.1)}"/>`, 'bg-full bp-art') + on);
+}
+
+/** A bolt of lightning, `size` px tall. */
+export const boltOf = (size, colour = YELLOW) =>
+  box(size, size, `<div class="neon-yellow-shine">${screen(tube(bolt(size / 2, size / 2, size * 0.84), colour, tubesOf(size) * 1.2, { fill: tint(colour === AQUA ? 'accent-2' : 'accent', 55), glow: 1.5 }), 'bg-full bp-art')}</div>`);
+
+/** The ball going round and round between three bumpers, filling a box of `w` x `h` px. */
+export function rally(w, h) {
+  const m = Math.min(w, h * 1.5);
+  const R = m * 0.12;
+  const t = tubesOf(m) * 0.8;
+  const [x, y] = [w / 2, h / 2];
+  const far = Math.min(w * 0.36, h * 0.9);
+  const up = Math.min(h * 0.27, w * 0.6);
+  const three = [
+    { x: x - far, y: y - up * 0.6, R, colour: YELLOW },
+    { x: x + far, y: y - up * 0.75, R: R * 0.9, colour: AQUA },
+    { x: x + far * 0.05, y: y + up, R: R * 0.85, colour: YELLOW },
+  ];
+  // where the ball touches each: on the side that faces the other two
+  const ball = m * 0.05;
+  const touch = three.map((b) => {
+    const a = Math.atan2(y - b.y, x - b.x);
+    return [b.x + Math.cos(a) * (b.R + ball * 0.5), b.y + Math.sin(a) * (b.R + ball * 0.5)];
+  });
+  const at = Object.fromEntries(touch.flatMap(([bx, by], i) => [[`--x${i + 1}`, `${fx(bx)}px`], [`--y${i + 1}`, `${fx(by)}px`]]));
+  let balls = '';
+  for (let i = 5; i >= 0; i--) {
+    const s = ball * (i ? 1 - i * 0.11 : 1);
+    balls += el(`neon-yellow-round ${i ? 'bp-tail' : 'bp-ball'}`, {
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      margin: `${fx(-s / 2)}px 0 0 ${fx(-s / 2)}px`,
+      '--o': fx(0.5 - i * 0.08),
+      '--delay': `${fx(-3 + i * 0.022)}s`,
+      ...at,
+    });
+  }
+  return box(
+    w,
+    h,
+    el('bg-glow', { background: 'radial-gradient(ellipse at 50% 40%, #2a2806, #0e0d02 75%)' }) +
+      screen(three.map((b) => bumper(b, t, false)).join(''), 'bg-full bp-art') +
+      three.map((b, i) => `<div class="neon-yellow-struck neon-yellow-turn" style="--delay:${i - 3}s">${bumperLit(b, t)}</div>`).join('') +
+      balls,
+    'neon-yellow-cut'
+  );
+}
+
+/** Balls thrown up in a fountain, filling a box of `w` x `h` px. */
+export function fountain(w, h) {
+  const r = seeded(5);
+  const s = Math.min(w, h) * 0.09;
+  let out = '';
+  for (let i = 0; i < 12; i++) {
+    const side = i % 2 ? 1 : -1;
+    out += el('bp-throw', {
+      left: `${fx(w / 2 + side * w * 0.05 - s / 2)}px`,
+      top: `${fx(h - s * 0.5)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(side * w * between(r, 0.02, 0.45))}px`,
+      '--up': `${fx(-h * between(r, 0.5, 0.92))}px`,
+      '--d': '2.4s',
+      '--t': `${fx(-i * 0.2)}s`,
+    });
+  }
+  return box(w, h, el('bg-glow', { background: 'radial-gradient(ellipse at 50% 100%, #3a3808, #0e0d02 75%)' }) + `<div class="neon-yellow-always">${out}</div>`, 'neon-yellow-cut');
+}
+@@css
+/* a thing struck by the ball again and again */
+.neon-yellow-struck,
+.neon-yellow-flick,
+.neon-yellow-always,
+.neon-yellow-shine {
+  inset: 0;
+}
+.neon-yellow-struck > *,
+.neon-yellow-flick > *,
+.neon-yellow-always > *,
+.neon-yellow-shine > * {
+  position: absolute;
+}
+.neon-yellow-struck > .bp-lit {
+  animation: neon-yellow-struck 1.8s linear infinite;
+}
+@keyframes neon-yellow-struck {
+  0%,
+  28%,
+  100% {
+    opacity: 0;
+  }
+  2%,
+  9% {
+    opacity: 1;
+  }
+}
+/* ...by the ball that goes round three of them, one second each */
+.neon-yellow-turn > .bp-lit {
+  animation: neon-yellow-turn 3s linear var(--delay) infinite;
+}
+@keyframes neon-yellow-turn {
+  0%,
+  17%,
+  100% {
+    opacity: 0;
+  }
+  1%,
+  6% {
+    opacity: 1;
+  }
+}
+.neon-yellow-round {
+  animation: neon-yellow-round 3s linear var(--delay) infinite;
+}
+@keyframes neon-yellow-round {
+  0%,
+  100% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  33.33% {
+    transform: translate(var(--x2), var(--y2));
+  }
+  66.67% {
+    transform: translate(var(--x3), var(--y3));
+  }
+}
+/* the flippers flicking, and the ball they toss from one to the other */
+.neon-yellow-flick > .bp-flipper {
+  animation: neon-yellow-flick 2.4s linear infinite;
+}
+@keyframes neon-yellow-flick {
+  0%,
+  46%,
+  60%,
+  96%,
+  100% {
+    transform: scaleX(var(--dir)) rotate(27deg);
+  }
+  50%,
+  54% {
+    transform: scaleX(var(--dir)) rotate(-20deg);
+  }
+}
+.neon-yellow-toss {
+  animation: neon-yellow-toss 2.4s linear infinite;
+}
+@keyframes neon-yellow-toss {
+  0%,
+  46% {
+    transform: translate(var(--x1), var(--y1));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.6, 1);
+  }
+  72% {
+    transform: translate(calc((var(--x1) + var(--x2)) / 2), var(--up));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.3);
+  }
+  98%,
+  100% {
+    transform: translate(var(--x2), var(--y1));
+  }
+}
+.neon-yellow-shine {
+  will-change: opacity;
+  animation: neon-yellow-shine 1.6s ease-in-out infinite alternate;
+}
+@keyframes neon-yellow-shine {
+  from {
+    opacity: 0.6;
+  }
+}
+.neon-yellow-always > .bp-throw {
+  animation-iteration-count: infinite;
+}
+@@paper radial-gradient(circle at 50% 40%, #2a2806, #0e0d02 80%)
+@@items
+{ id: 'hub', name: { en: 'Light show', es: 'Juego de luces' }, draw: (s) => hubOf(s) },
+{ id: 'yellow-bumper', name: { en: 'Yellow bumper', es: 'Rebotador amarillo' }, draw: (s) => bumperOf(s) },
+{ id: 'rally', name: { en: 'Ball and bumpers', es: 'Bola y rebotadores' }, fills: true, wide: true, draw: (w, h) => rally(w, h) },
+{ id: 'flippers', name: { en: 'Flippers', es: 'Paletas' }, draw: (s) => flippersOf(s) },
+{ id: 'aqua-bumper', name: { en: 'Aqua bumper', es: 'Rebotador turquesa' }, draw: (s) => bumperOf(s, AQUA) },
+{ id: 'arrows', name: { en: 'Running arrows', es: 'Flechas de luz' }, draw: (s) => arrowsOf(s) },
+{ id: 'sling', name: { en: 'Sling', es: 'Lanzador' }, draw: (s) => slingOf(s) },
+{ id: 'fountain', name: { en: 'Fountain of balls', es: 'Fuente de bolas' }, fills: true, wide: true, draw: (w, h) => fountain(w, h) },
+{ id: 'bolt', name: { en: 'Lightning bolt', es: 'Rayo' }, draw: (s) => boltOf(s) },
+{ id: 'aqua-bolt', name: { en: 'Aqua bolt', es: 'Rayo turquesa' }, draw: (s) => boltOf(s, AQUA) },
+@@edit js
+<<<
+goodGame(seeded(GAME), layout.table)
+===
+goodGame(seeded(GAME), JSON.parse(box.querySelector('.neon-yellow-scene').dataset.places).table)
+>>>

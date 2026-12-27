@@ -1816,87 +1816,6 @@ export const EXTRA_DESIGNS = {
 
   circuit,
 
-  // A neon city skyline with lit windows, a neon moon and light trails below.
-  'neon-blue'(r) {
-    const { svg, windows, height } = skyline(r);
-    layout.city = { windows };
-    let h = el('bg-glow', { background: `linear-gradient(transparent 40%, ${tint('accent', 12)})` });
-    h += el(
-      'bg-shape',
-      { right: '8%', top: '8%', width: '30vmin', height: '30vmin' },
-      `<svg viewBox="-50 -50 100 100" class="bx-glow-2"><circle r="44" style="fill:var(--accent-2);fill-opacity:.05;stroke:var(--accent-2);stroke-opacity:.6;stroke-width:1.4"/><circle r="36" style="fill:none;stroke:var(--accent);stroke-opacity:.25;stroke-width:.8"/></svg>`
-    );
-    h += el('bx-scan', { '--d': '11s' });
-    // the skyline sits on the bottom edge whatever the window's height does
-    h += el(
-      'bx-city',
-      { height: `${height}px` },
-      `<svg class="bg-full bx-glow-1" width="100%" height="100%">${svg}</svg>`
-    );
-    for (let i = 0; i < 9; i++) {
-      const back = i % 3 === 0;
-      h += el('bx-trail', {
-        bottom: `${fx(between(r, 0.6, 3.4))}%`,
-        width: `${fx(between(r, 14, 26))}vw`,
-        background: `linear-gradient(${back ? 270 : 90}deg, transparent, var(--${back ? 'accent-2' : 'accent'}), #fff)`,
-        '--x0': back ? '120vw' : '-40vw',
-        '--x1': back ? '-40vw' : '120vw',
-        ...timing(r, 2.4, 5),
-      });
-    }
-    return h;
-  },
-
-  // An equalizer pumping along the bottom under a turning neon ring.
-  'neon-orange'(r) {
-    let ticks = '';
-    for (let k = 0; k < 60; k++) {
-      ticks += `<line y1="-47" y2="${k % 5 ? -44 : -41}" transform="rotate(${k * 6})"/>`;
-    }
-    let h = el('bg-glow', {
-      background: `radial-gradient(circle at 50% 30%, ${tint('accent', 16)}, transparent 45%), linear-gradient(transparent 60%, ${tint('accent', 10)})`,
-    });
-    h += el(
-      'bx-ring',
-      { '--d': '2.4s' },
-      el(
-        'bg-spin bx-fillbox',
-        { '--d': '80s' },
-        `<svg viewBox="-50 -50 100 100" class="bx-glow-1"><circle r="38" style="fill:none;stroke:var(--accent);stroke-opacity:.75;stroke-width:1.6"/><circle r="30" style="fill:none;stroke:var(--accent-2);stroke-opacity:.4;stroke-width:.8;stroke-dasharray:3 2"/><circle r="20" style="fill:var(--accent);fill-opacity:.06;stroke:var(--accent);stroke-opacity:.35;stroke-width:.6"/><g style="stroke:var(--accent-2);stroke-opacity:.45;stroke-width:.8">${ticks}</g></svg>`
-      )
-    );
-    const BARS = 24;
-    for (let i = 0; i < BARS; i++) {
-      h += el('bx-bar', {
-        left: `${fx((i / BARS) * 100 + 0.6)}%`,
-        width: `${fx(100 / BARS - 1.2)}%`,
-        '--rs': fx(r()),
-        animation: `bx-eq${1 + (i % 4)} ${fx(between(r, 1.1, 2.1))}s ease-in-out ${fx(-r() * 2)}s infinite alternate`,
-      });
-    }
-    for (let i = 0; i < 5; i++) {
-      const s = between(r, 8, 16);
-      h += el(
-        'bg-shape bg-float',
-        {
-          left: `${fx(r() * 90)}%`,
-          top: `${fx(between(r, 5, 60))}%`,
-          width: `${fx(s)}vmin`,
-          height: `${fx(s)}vmin`,
-          '--dx': `${fx(between(r, -8, 8))}vmin`,
-          '--dy': `${fx(between(r, -10, -2))}vmin`,
-          ...timing(r, 16, 28),
-        },
-        el(
-          'bg-spin bx-fillbox',
-          { '--d': `${fx(between(r, 20, 40))}s` },
-          `<svg viewBox="0 0 100 100" class="bx-glow-2"><polygon points="50,8 92,82 8,82" style="fill:none;stroke:var(--accent-2);stroke-opacity:.45;stroke-width:3"/></svg>`
-        )
-      );
-    }
-    return h;
-  },
-
   ringworld,
 
   // A great golden wing spread over the screen: small feathers like scales at
@@ -5238,52 +5157,6 @@ function circuitWin(r, W, H) {
   );
 }
 
-/**
- * A city skyline in screen pixels along the bottom: a dim far row and a near
- * row with neon outlines and windows (some lit). Returns the windows too, for
- * the win effect.
- */
-function skyline(r) {
-  const W = window.innerWidth;
-  const SH = window.innerHeight; // building heights are a share of the screen
-  const H = Math.round(SH * 0.44); // the box it's drawn in, on the bottom edge
-  const windows = [];
-  // a row of buildings across the screen (heights a share of the screen), with lit windows
-  const row = (minH, maxH, far) => {
-    let g = '';
-    let x = -10;
-    while (x < W + 10) {
-      const w = between(r, 34, 90);
-      const h = between(r, minH, maxH) * SH;
-      const top = H - h;
-      g += `<rect x="${fx(x)}" y="${fx(top)}" width="${fx(w)}" height="${fx(h + 4)}"/>`;
-      if (!far && r() < 0.3) {
-        g += `<path d="M${fx(x + w / 2)} ${fx(top)}V${fx(top - between(r, 16, 40))}"/>`;
-      }
-      if (!far) {
-        for (let wy = top + 12; wy < H - 14; wy += 18) {
-          for (let wx = x + 8; wx < x + w - 12; wx += 13) {
-            windows.push([wx, wy, r() < 0.32]);
-          }
-        }
-      }
-      x += w + between(r, 2, 10);
-    }
-    return g;
-  };
-  const far = row(0.16, 0.34, true);
-  const near = row(0.08, 0.3, false);
-  let lit = '';
-  for (const [x, y, on] of windows) {
-    if (on)
-      lit += `<rect x="${fx(x)}" y="${fx(y)}" width="6" height="8" style="fill:var(--${r() < 0.7 ? 'accent-2' : 'accent'});fill-opacity:${fx(between(r, 0.3, 0.7))}"/>`;
-  }
-  const svg =
-    `<g style="fill:var(--surface);fill-opacity:.5;stroke:var(--accent);stroke-opacity:.18;stroke-width:1">${far}</g>` +
-    `<g style="fill:var(--bg);stroke:var(--accent);stroke-opacity:.7;stroke-width:1.5">${near}</g>${lit}`;
-  return { svg, windows, height: H };
-}
-
 // ---------------- seeds (one fixed layout per theme) ----------------
 
 export const EXTRA_SEEDS = {
@@ -5291,8 +5164,6 @@ export const EXTRA_SEEDS = {
   aurora: 30,
   cosmos: 33,
   circuit: 35,
-  'neon-blue': 36,
-  'neon-orange': 37,
   ringworld: 39,
   plumage: 41,
   meadow: 42,
@@ -5319,39 +5190,6 @@ export const EXTRA_WINS = {
   circuit: { speed: 4, draw: circuitWin },
 
   // the city lights up window by window, left to right, with searchlights
-  'neon-blue': {
-    speed: 5,
-    into: '.bx-city',
-    draw(r, W) {
-      // (on a huge screen, only some of the windows, to keep it light)
-      const all = layout.city.windows;
-      const step = Math.ceil(all.length / 1400);
-      const tiles = all.filter((_, i) => i % step === 0).map(([x, y]) => ['bx-window', x, y, x / W]);
-      let h = litWave(tiles, { secs: 2.4, o: 0.95, dur: 1.8 });
-      for (const [x, c] of [
-        [22, 'accent'],
-        [74, 'accent-2'],
-      ]) {
-        h += el('bx-search', {
-          left: `${x}%`,
-          background: `linear-gradient(to top, ${tint(c, 45)}, transparent)`,
-          '--d': `${fx(between(r, 1.6, 2.2))}s`,
-        });
-      }
-      return h;
-    },
-  },
-
-  // the bass drops: rings boom out of the speaker ring
-  'neon-orange': {
-    speed: 5,
-    draw() {
-      const list = [];
-      for (let i = 0; i < 7; i++)
-        list.push(['50%', '30%', 0.15 + i * 0.4, tint(i % 2 ? 'accent-2' : 'accent', 85), '4px']);
-      return '<div class="bx-boom"></div>' + rings(list);
-    },
-  },
 
   ringworld: { speed: 3, into: ['.bx-behind', null], draw: ringworldWin },
 

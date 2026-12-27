@@ -13,22 +13,23 @@
 // generator, so a theme always looks the same.
 //
 // Giving a theme a background (its id as in js/themes.js):
-//   1. a design: a function in DESIGNS below (or EXTRA_DESIGNS in
+//   1. a design: a function in one of the files of them (EXTRA_DESIGNS in
 //      js/backgrounds-extra.js, MORE_DESIGNS in js/backgrounds-more.js,
 //      SPECIAL_DESIGNS in js/backgrounds-special.js, SCENE_DESIGNS in
 //      js/backgrounds-scenes.js, WILD_DESIGNS in js/backgrounds-wild.js,
 //      FAIR_DESIGNS in js/backgrounds-fair.js, EARTH_DESIGNS in
 //      js/backgrounds-earth.js, NATURE_DESIGNS in js/backgrounds-nature.js,
-//      PINBALL_DESIGNS in js/backgrounds-pinball.js, CLASSIC_DESIGNS in
+//      NEON_DESIGNS in js/backgrounds-neon.js, PINBALL_DESIGNS in
+//      js/backgrounds-pinball.js, CLASSIC_DESIGNS in
 //      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js,
 //      RETRO_DESIGNS in js/backgrounds-retro.js, ROOM_DESIGNS in
 //      js/backgrounds-rooms.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
-//   2. its seed in SEEDS (or EXTRA_SEEDS): any number, fixed for good
+//   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
 //   3. its styles and animations in css/backgrounds.css (or -extra.css, with
 //      bx- classes; -more.css, bm-), using the shared ones there where they fit
-//   4. optionally a win effect in WINS (or EXTRA_WINS / MORE_WINS), and, if
+//   4. optionally a win effect in that file's wins (EXTRA_WINS...), and, if
 //      the design is laid out in screen pixels, its id in PIXEL_DESIGNS
 // Shared helpers (el, tint, timing, rings, litWave...) are in js/bg-kit.js.
 // The app calls Background.render(theme) when the theme changes and
@@ -38,7 +39,7 @@
 // that's in it (gallery/themes/<id>.js and .css): a change to a design or a win
 // here belongs there too.
 
-import { seeded, fx, el } from './bg-kit.js';
+import { seeded } from './bg-kit.js';
 import { Motion } from './motion.js';
 import { EXTRA_DESIGNS, EXTRA_WINS, EXTRA_SEEDS } from './backgrounds-extra.js';
 import { MORE_DESIGNS, MORE_WINS } from './backgrounds-more.js';
@@ -51,51 +52,43 @@ import { NATURE_DESIGNS, NATURE_WINS, NATURE_SEEDS } from './backgrounds-nature.
 import { CLASSIC_DESIGNS, CLASSIC_WINS, CLASSIC_SEEDS } from './backgrounds-classic.js';
 import { GRAND_DESIGNS, GRAND_WINS, GRAND_SEEDS } from './backgrounds-grand.js';
 import { RETRO_DESIGNS, RETRO_WINS } from './backgrounds-retro.js';
-import { PINBALL_DESIGNS, PINBALL_WINS, PINBALL_SEEDS } from './backgrounds-pinball.js';
+import { NEON_DESIGNS, NEON_WINS, NEON_SEEDS } from './backgrounds-neon.js';
+import { PINBALL_DESIGNS, PINBALL_WINS } from './backgrounds-pinball.js';
 import { ROOM_DESIGNS, ROOM_WINS, ROOM_SEEDS } from './backgrounds-rooms.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
 // ---------------- designs ----------------
-// Each returns HTML for the inside of #bg. Units: % of the screen, vmin for sizes.
-
+// theme id -> its design, which returns HTML for the inside of #bg.
 const DESIGNS = {
-  // Synthwave: a striped sun on the horizon and a glowing grid rolling forward.
-  // The grid is flat SVG + moving lines (no 3D layers), so it stays light on phones.
-  neon(r) {
-    let stars = '';
-    for (let i = 0; i < 50; i++) {
-      stars += `<circle cx="${fx(r() * 1000)}" cy="${fx(r() * 480)}" r="${fx(0.6 + r() * 1.2)}" style="fill:#fff;fill-opacity:${fx(0.2 + r() * 0.4)}"/>`;
-    }
-    // Lines running away from you all meet at the centre of the horizon: each
-    // goes from there to a point 64px apart along the bottom edge. The inner
-    // <svg x="50%"> puts (0,0) at that centre, and y2="100%" is the bottom.
-    let fan = '';
-    for (let k = -40; k <= 40; k++) fan += `<line x1="0" y1="0" x2="${k * 64}" y2="100%"/>`;
-    const fanSvg = `<svg class="bg-full"><svg x="50%" style="overflow:visible;stroke:rgba(33,230,255,.3);stroke-width:1.5">${fan}</svg></svg>`;
-    // Cross lines (see .bg-neon-row in css/backgrounds.css)
-    const ROWS = 20;
-    const STEP = 6; // seconds between rows
-    let rows = '';
-    for (let i = 0; i < ROWS; i++) {
-      rows += el('bg-neon-row', {
-        '--d': `${ROWS * STEP}s`,
-        '--delay': `${-i * STEP}s`,
-        '--y': `${fx(100 / (8 - (7 * i) / ROWS))}cqh`, // where it rests if motion is reduced
-      });
-    }
-    return (
-      `<svg class="bg-full" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">${stars}</svg>` +
-      `<div class="bg-neon-sun"></div>` +
-      `<div class="bg-neon-horizon"></div>` +
-      `<div class="bg-neon-floor">${fanSvg}${rows}</div>`
-    );
-  },
+  ...EXTRA_DESIGNS,
+  ...MORE_DESIGNS,
+  ...SPECIAL_DESIGNS,
+  ...SCENE_DESIGNS,
+  ...WILD_DESIGNS,
+  ...FAIR_DESIGNS,
+  ...EARTH_DESIGNS,
+  ...NATURE_DESIGNS,
+  ...NEON_DESIGNS,
+  ...PINBALL_DESIGNS,
+  ...CLASSIC_DESIGNS,
+  ...GRAND_DESIGNS,
+  ...RETRO_DESIGNS,
+  ...ROOM_DESIGNS,
 };
-
-// One fixed seed per theme, so its layout never changes between visits.
+// theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
-  neon: 26,
+  ...EXTRA_SEEDS,
+  ...SPECIAL_SEEDS,
+  ...SCENE_SEEDS,
+  ...WILD_SEEDS,
+  ...FAIR_SEEDS,
+  ...EARTH_SEEDS,
+  ...NATURE_SEEDS,
+  ...NEON_SEEDS,
+  ...CLASSIC_SEEDS,
+  ...GRAND_SEEDS,
+  ...ROOM_SEEDS,
 };
 
 // ---------------- win effects ----------------
@@ -115,38 +108,6 @@ const RAMP_STEPS = 6;
 const BEAT_MS = 125;
 const END_BEAT_MS = 250;
 
-// The extra (token-unlocked) themes' designs live in js/backgrounds-extra.js.
-Object.assign(
-  DESIGNS,
-  EXTRA_DESIGNS,
-  MORE_DESIGNS,
-  SPECIAL_DESIGNS,
-  SCENE_DESIGNS,
-  WILD_DESIGNS,
-  FAIR_DESIGNS,
-  EARTH_DESIGNS,
-  NATURE_DESIGNS,
-  PINBALL_DESIGNS,
-  CLASSIC_DESIGNS,
-  GRAND_DESIGNS,
-  RETRO_DESIGNS,
-  ROOM_DESIGNS
-);
-Object.assign(
-  SEEDS,
-  EXTRA_SEEDS,
-  SPECIAL_SEEDS,
-  SCENE_SEEDS,
-  WILD_SEEDS,
-  FAIR_SEEDS,
-  EARTH_SEEDS,
-  NATURE_SEEDS,
-  PINBALL_SEEDS,
-  CLASSIC_SEEDS,
-  GRAND_SEEDS,
-  ROOM_SEEDS
-);
-
 // theme id -> { speed, draw(r, W, H), into }: how fast the scene's own
 // animations go at the peak, the HTML of the win's extra pieces, and the place
 // in the scene (a CSS selector) to put them in. Without one they go on top of
@@ -154,9 +115,6 @@ Object.assign(
 // lots, and `into` is the place for the first (or a list of places, one for each
 // lot): any lot without a place goes on top.
 const WINS = {
-  // the grid rushes toward you and the sun and horizon glow
-  neon: { speed: 6, draw: () => '<div class="bg-win-sunglow"></div><div class="bg-win-horizon"></div>' },
-
   ...EXTRA_WINS,
   ...MORE_WINS,
   ...SPECIAL_WINS,
@@ -165,6 +123,7 @@ const WINS = {
   ...FAIR_WINS,
   ...EARTH_WINS,
   ...NATURE_WINS,
+  ...NEON_WINS,
   ...PINBALL_WINS,
   ...CLASSIC_WINS,
   ...GRAND_WINS,
@@ -309,6 +268,7 @@ const PIXEL_DESIGNS = new Set([
   'sage',
   'sunflower',
   'circuit',
+  'neon',
   'neon-blue',
   'ringworld',
   'plumage',

@@ -95,29 +95,6 @@
   }
 }
 
-.ringworld-city {
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-
-.ringworld-trail {
-  left: 0;
-  height: 3px;
-  border-radius: 3px;
-  box-shadow: 0 0 10px var(--accent);
-  will-change: transform;
-  animation: ringworld-trail var(--d) linear var(--delay, 0s) infinite;
-}
-@keyframes ringworld-trail {
-  from {
-    transform: translateX(var(--x0));
-  }
-  to {
-    transform: translateX(var(--x1));
-  }
-}
-
 .ringworld-sun {
   width: 26cqmin;
   height: 26cqmin;
@@ -504,9 +481,6 @@
   .ringworld .ringworld-twinkle {
     opacity: 0.45;
   }
-  .ringworld .ringworld-trail {
-    transform: translateX(var(--x0));
-  }
   .ringworld .ringworld-scan {
     opacity: 0;
   }
@@ -525,9 +499,6 @@
 }
 .reduce-motion .ringworld .ringworld-twinkle {
   opacity: 0.45;
-}
-.reduce-motion .ringworld .ringworld-trail {
-  transform: translateX(var(--x0));
 }
 .reduce-motion .ringworld .ringworld-scan {
   opacity: 0;

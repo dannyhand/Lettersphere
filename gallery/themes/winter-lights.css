@@ -1,0 +1,286 @@
+/*! Winter Lights, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for winter-lights.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.winter-lights {
+  position: relative;
+}
+.winter-lights-scene,
+.winter-lights-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.winter-lights-scene {
+  background: #14233f;
+}
+.winter-lights > * {
+  position: absolute;
+}
+.winter-lights svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.winter-lights-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.winter-lights-glow {
+  inset: 0;
+}
+
+/* a set of bulbs glowing and dimming together (the sets take turns) */
+.winter-lights-lights {
+  will-change: opacity;
+  animation: winter-lights-lights var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes winter-lights-lights {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* smoke from a chimney */
+.winter-lights-chimney {
+  opacity: 0;
+  will-change: transform, opacity;
+  transform-origin: 50% 100%;
+  animation: winter-lights-chimney 9s linear var(--delay) infinite;
+}
+@keyframes winter-lights-chimney {
+  0% {
+    transform: scale(0.35, 0.3);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-14%) scale(1.25, 1.1);
+    opacity: 0;
+  }
+}
+
+/* someone skating: across the pond, a turn, and back */
+.winter-lights-skate {
+  width: 0;
+  height: 0;
+  transform: translateX(calc(var(--far) * var(--rest))); /* (where they stand with motion reduced) */
+  will-change: transform;
+  animation: winter-lights-skate var(--d) linear var(--delay) infinite;
+}
+@keyframes winter-lights-skate {
+  0% {
+    transform: translateX(calc(var(--far) * -1));
+    animation-timing-function: ease-in-out;
+  }
+  46% {
+    transform: translateX(var(--far));
+  }
+  50% {
+    transform: translateX(var(--far)) scaleX(-1);
+    animation-timing-function: ease-in-out;
+  }
+  96% {
+    transform: translateX(calc(var(--far) * -1)) scaleX(-1);
+  }
+  100% {
+    transform: translateX(calc(var(--far) * -1));
+  }
+}
+
+.winter-lights-skate > svg {
+  position: absolute;
+}
+
+/* a few snowflakes falling together (--rest: where they hang with motion reduced) */
+.winter-lights-snow {
+  will-change: transform;
+  transform: translate(
+    calc(var(--sway) * var(--rest)),
+    calc(var(--from) + (var(--to) - var(--from)) * var(--rest))
+  );
+  animation: winter-lights-snow var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes winter-lights-snow {
+  0% {
+    transform: translate(0, var(--from));
+  }
+  100% {
+    transform: translate(var(--sway), var(--to));
+  }
+}
+
+/* the win: a warm light over the village, */
+.winter-lights-village {
+  inset: 0;
+}
+
+/* bulbs that come on (at --t), and then twinkle; */
+.winter-lights-lit {
+  opacity: 0;
+  will-change: opacity;
+  animation:
+    winter-lights-on 0.25s ease-out var(--t) forwards,
+    winter-lights-twinkle 0.5s ease-in-out calc(1.75s + var(--delay)) 4 alternate;
+}
+@keyframes winter-lights-on {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes winter-lights-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* the great tree's star, blazing, */
+.winter-lights-blaze {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: winter-lights-blaze 2.25s ease-out 1.5s both;
+}
+@keyframes winter-lights-blaze {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9) rotate(20deg);
+    opacity: 0.6;
+  }
+}
+
+.winter-lights-starlit {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: winter-lights-starlit 2.25s ease-out 1.5s both;
+}
+@keyframes winter-lights-starlit {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.7);
+    opacity: 1;
+  }
+  30%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.winter-lights-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: winter-lights-win 4s ease-in-out both;
+}
+@keyframes winter-lights-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.winter-lights-win > * {
+  position: absolute;
+}
+
+.winter-lights-warm {
+  left: 0;
+  right: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(255, 224, 160, 0.42), transparent);
+}
+
+/* the light that runs along the strings; */
+.winter-lights-run {
+  opacity: 0;
+  will-change: opacity;
+  animation: winter-lights-run 0.5s linear var(--t) infinite;
+}
+@keyframes winter-lights-run {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+
+/* and the snow crystals it throws out: away, then down */
+.winter-lights-flurry {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: winter-lights-flurry 2.25s linear 1.5s both;
+}
+@keyframes winter-lights-flurry {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  45% {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--turn) * 0.7));
+    opacity: 0.95;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--turn));
+    opacity: 0.9;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a snow crystal on its own, turning */
+.winter-lights-turning {
+  will-change: transform;
+  animation: winter-lights-turning 24s linear infinite;
+}
+@keyframes winter-lights-turning {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .winter-lights * {
+    animation: none !important;
+  }
+}
+.reduce-motion .winter-lights * {
+  animation: none !important;
+}

@@ -849,8 +849,8 @@ export const THEMES = [
     scheme: 'light',
   }),
   // For playing in the dark: dim red on black, which is easy on eyes used to
-  // the dark and doesn't light up the room. Its background (a moon and a few
-  // stars) never moves.
+  // the dark and doesn't light up the room. Its background (a camp under the
+  // stars) keeps still, and its win is a dim one.
   theme('night-red', 'Night Red', 'special', {
     bg: '#000000',
     surface: '#120100',
@@ -903,8 +903,9 @@ export const THEMES = [
     wheelLetter: '#ffe23f',
     scheme: 'dark',
   }),
-  // 80s synthwave / Outrun: deep purple, hot pink and electric cyan, with glow
-  // (see [data-theme='neon'] in css/style.css).
+  // The 1980s' idea of the future: deep purple, hot pink and electric cyan, with
+  // glow (see [data-theme='neon'] in css/style.css). A sports car drives into a
+  // striped sunset through a glowing grid (js/backgrounds-neon.js).
   theme('neon', 'Neon', 'special', {
     bg: '#14002e',
     surface: '#220a44',
@@ -919,7 +920,7 @@ export const THEMES = [
     scheme: 'dark',
   }),
   // The other neons glow too (see [data-theme^='neon-'] in css/style.css).
-  // A neon city skyline with light trails.
+  // A city by the water at night, mirrored in it (js/backgrounds-neon.js).
   theme('neon-blue', 'Neon Blue', 'special', {
     premium: true,
     bg: '#020a1c',
@@ -933,7 +934,8 @@ export const THEMES = [
     cellEmpty: '#08204a',
     wheelBg: '#041431',
   }),
-  // A glowing equalizer pumping under a neon ring.
+  // A concert: a robot at the decks, a great record and a wall of dancing lights
+  // (js/backgrounds-neon.js).
   theme('neon-orange', 'Neon Orange', 'special', {
     premium: true,
     bg: '#170600',
@@ -1009,7 +1011,7 @@ export const THEMES = [
     accent: '#5a45d6',
     accentText: '#ffffff',
     accent2: '#ff9f1c',
-    cellEmpty: '#e7e9f2',
+    cellEmpty: '#dfe2ef',
     shadow: '40, 44, 80',
     scheme: 'light',
   }),

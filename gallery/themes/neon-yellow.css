@@ -1,0 +1,381 @@
+/*! Neon Yellow, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for neon-yellow.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.neon-yellow {
+  position: relative;
+  /* the theme's colours */
+  --accent: #ffe81a;
+  --accent-2: #4dfff3;
+}
+.neon-yellow-scene,
+.neon-yellow-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.neon-yellow-scene {
+  background: #0e0d02;
+}
+.neon-yellow > * {
+  position: absolute;
+}
+.neon-yellow svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neon-yellow-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in neon-yellow.js) */
+.neon-yellow-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+.neon-yellow-glow {
+  inset: 0;
+}
+
+/* Rings of light spreading out (one SVG, radius grows).
+   They fade with stroke-opacity, not opacity: a fading opacity makes the phone
+   give each ring a layer of its own, which grew to several screens wide and
+   was drawn again every frame (lag that built up win after win). */
+.neon-yellow-rings circle {
+  fill: none;
+  r: 0;
+  stroke-opacity: 0;
+  animation: neon-yellow-ring 2.4s ease-out var(--t) both;
+}
+@keyframes neon-yellow-ring {
+  0% {
+    r: 0;
+    stroke-opacity: 0.9;
+  }
+  100% {
+    r: 110cqmax;
+    stroke-opacity: 0;
+  }
+}
+
+.neon-yellow-lamp > svg,
+.neon-yellow-lit > svg,
+.neon-yellow-flipper > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.neon-yellow-art path,
+.neon-yellow-lamp path,
+.neon-yellow-lit path,
+.neon-yellow-flipper path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a lamp that comes on in its turn */
+.neon-yellow-lamp {
+  opacity: 0;
+  will-change: opacity;
+  animation: neon-yellow-lamp var(--d) linear var(--delay) infinite;
+}
+@keyframes neon-yellow-lamp {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  18% {
+    opacity: 0.9;
+  }
+  42%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* a bumper or sling lit up */
+.neon-yellow-lit {
+  opacity: 0;
+  will-change: opacity;
+}
+
+.neon-yellow-flipper {
+  will-change: transform;
+}
+
+.neon-yellow-ball,
+.neon-yellow-tail {
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.neon-yellow-ball {
+  background: radial-gradient(circle at 36% 32%, #fff 20%, #fff7b0 45%, var(--accent) 80%);
+  box-shadow:
+    0 0 6px 1px rgba(255, 255, 255, 0.7),
+    0 0 18px 5px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.neon-yellow-tail {
+  background: var(--accent);
+  opacity: var(--o);
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.neon-yellow-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: neon-yellow-win 4s ease-in-out both;
+}
+@keyframes neon-yellow-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.neon-yellow-win > * {
+  position: absolute;
+}
+
+.neon-yellow-warm {
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    color-mix(in srgb, var(--accent) 26%, transparent),
+    color-mix(in srgb, var(--accent-2) 9%, transparent) 60%,
+    transparent
+  );
+  animation: neon-yellow-warm 3.8s ease-in-out both;
+}
+@keyframes neon-yellow-warm {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  65% {
+    opacity: 1;
+  }
+}
+
+/* (three slow waves, not a flicker) */
+.neon-yellow-all {
+  inset: 0;
+  opacity: 0;
+  animation: neon-yellow-all 3.8s ease-in-out both;
+}
+@keyframes neon-yellow-all {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  40%,
+  68% {
+    opacity: 1;
+  }
+  26%,
+  54% {
+    opacity: 0.35;
+  }
+}
+
+.neon-yellow-throw {
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fff 20%, #fff7b0 45%, var(--accent) 80%);
+  box-shadow: 0 0 16px 4px color-mix(in srgb, var(--accent) 60%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: neon-yellow-throw var(--d) linear var(--t) both;
+}
+@keyframes neon-yellow-throw {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.5, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.35);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 5cqh);
+    opacity: 0;
+  }
+}
+
+.neon-yellow-sparks {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: neon-yellow-sparks 1.1s cubic-bezier(0.15, 0.7, 0.4, 1) var(--t) both;
+}
+@keyframes neon-yellow-sparks {
+  0% {
+    transform: scale(calc(var(--s) * 0.15));
+    opacity: 0;
+  }
+  15%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--s)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a thing struck by the ball again and again */
+.neon-yellow-struck,
+.neon-yellow-flick,
+.neon-yellow-always,
+.neon-yellow-shine {
+  inset: 0;
+}
+.neon-yellow-struck > *,
+.neon-yellow-flick > *,
+.neon-yellow-always > *,
+.neon-yellow-shine > * {
+  position: absolute;
+}
+.neon-yellow-struck > .neon-yellow-lit {
+  animation: neon-yellow-struck 1.8s linear infinite;
+}
+@keyframes neon-yellow-struck {
+  0%,
+  28%,
+  100% {
+    opacity: 0;
+  }
+  2%,
+  9% {
+    opacity: 1;
+  }
+}
+/* ...by the ball that goes round three of them, one second each */
+.neon-yellow-turn > .neon-yellow-lit {
+  animation: neon-yellow-turn 3s linear var(--delay) infinite;
+}
+@keyframes neon-yellow-turn {
+  0%,
+  17%,
+  100% {
+    opacity: 0;
+  }
+  1%,
+  6% {
+    opacity: 1;
+  }
+}
+.neon-yellow-round {
+  animation: neon-yellow-round 3s linear var(--delay) infinite;
+}
+@keyframes neon-yellow-round {
+  0%,
+  100% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  33.33% {
+    transform: translate(var(--x2), var(--y2));
+  }
+  66.67% {
+    transform: translate(var(--x3), var(--y3));
+  }
+}
+/* the flippers flicking, and the ball they toss from one to the other */
+.neon-yellow-flick > .neon-yellow-flipper {
+  animation: neon-yellow-flick 2.4s linear infinite;
+}
+@keyframes neon-yellow-flick {
+  0%,
+  46%,
+  60%,
+  96%,
+  100% {
+    transform: scaleX(var(--dir)) rotate(27deg);
+  }
+  50%,
+  54% {
+    transform: scaleX(var(--dir)) rotate(-20deg);
+  }
+}
+.neon-yellow-toss {
+  animation: neon-yellow-toss 2.4s linear infinite;
+}
+@keyframes neon-yellow-toss {
+  0%,
+  46% {
+    transform: translate(var(--x1), var(--y1));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.6, 1);
+  }
+  72% {
+    transform: translate(calc((var(--x1) + var(--x2)) / 2), var(--up));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.3);
+  }
+  98%,
+  100% {
+    transform: translate(var(--x2), var(--y1));
+  }
+}
+.neon-yellow-shine {
+  will-change: opacity;
+  animation: neon-yellow-shine 1.6s ease-in-out infinite alternate;
+}
+@keyframes neon-yellow-shine {
+  from {
+    opacity: 0.6;
+  }
+}
+.neon-yellow-always > .neon-yellow-throw {
+  animation-iteration-count: infinite;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .neon-yellow * {
+    animation: none !important;
+  }
+  .neon-yellow .neon-yellow-lamp {
+    opacity: 0.45;
+  }
+  .neon-yellow .neon-yellow-lit {
+    opacity: var(--rs, 0);
+  }
+}
+.reduce-motion .neon-yellow * {
+  animation: none !important;
+}
+.reduce-motion .neon-yellow .neon-yellow-lamp {
+  opacity: 0.45;
+}
+.reduce-motion .neon-yellow .neon-yellow-lit {
+  opacity: var(--rs, 0);
+}

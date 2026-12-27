@@ -2,51 +2,257 @@
    js/backgrounds-special.js): Newspaper, Blueprint, Prism, Winter Lights and
    Night Red. As in css/backgrounds.css, only transform and opacity animate. */
 
-.bs-draw > svg,
-.bs-paper > svg,
-.bs-liftoff > svg,
-.bs-gem > svg,
-.bs-flurry > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* ---------- how much of each background shows behind the crossword ---------- */
 :root[data-theme='newspaper'],
 :root[data-theme='blueprint'] {
   --veil: 70%; /* a page of lines: busy behind letters, so more is covered */
 }
 
-/* ---------- Newspaper ---------- */
-/* a line of text being set: it types in from the left, holds, then clears */
-.bs-type {
-  height: 2.5px;
-  background: color-mix(in srgb, #1c1b19 34%, transparent);
-  transform-origin: 0 50%;
-  animation: bs-type var(--d) steps(16, end) var(--delay, 0s) infinite;
+/* ---------- Night Red (it keeps still: these are its win) ---------- */
+.bs-nightsky {
+  inset: 0;
 }
-@keyframes bs-type {
-  0% {
-    transform: scaleX(0);
+/* a group of stars lights up, and stays lit, */
+.bs-starry {
+  opacity: 0;
+  will-change: opacity;
+  animation: bs-starry 0.75s ease-out var(--t) forwards;
+}
+@keyframes bs-starry {
+  to {
     opacity: 1;
+  }
+}
+/* a meteor crosses the sky, along its own length, */
+.bs-meteor {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-meteor 1s linear var(--t) both;
+}
+@keyframes bs-meteor {
+  0% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
+  }
+}
+/* and the lamp in the tent burns higher */
+.bs-tentglow {
+  will-change: opacity;
+  animation: bs-tentglow 1s ease-in-out 4 alternate;
+}
+@keyframes bs-tentglow {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Newspaper ---------- */
+/* a line of text being set: the paper over it slides off, and later comes back */
+.bs-set {
+  height: 6px;
+  background: var(--bg);
+  transform-origin: 100% 50%;
+  will-change: transform;
+  animation: bs-set var(--d) steps(18, end) var(--delay, 0s) infinite;
+}
+@keyframes bs-set {
+  0% {
+    transform: scaleX(1);
   }
   5% {
-    transform: scaleX(1);
+    transform: scaleX(0);
   }
-  82% {
-    transform: scaleX(1);
-    opacity: 1;
+  92% {
+    transform: scaleX(0);
   }
-  90%,
+  92.1%,
   100% {
     transform: scaleX(1);
+  }
+}
+/* what moves in a picture, cut off at its frame */
+.bs-frame {
+  overflow: hidden;
+  opacity: 0.62; /* (as the rest of the picture) */
+}
+.bs-frame > * {
+  position: absolute;
+}
+/* wheels */
+.bs-roll {
+  will-change: transform;
+  animation: bg-spin var(--d, 2.4s) linear infinite;
+}
+/* the rod between the engine's wheels: round in a small circle with them */
+.bs-rod {
+  will-change: transform;
+  animation: bs-rod 2.4s linear infinite;
+}
+@keyframes bs-rod {
+  0% {
+    transform: translate(11.11%, 0%);
+  }
+  8.333% {
+    transform: translate(9.62%, 15%);
+  }
+  16.67% {
+    transform: translate(5.56%, 25.98%);
+  }
+  25% {
+    transform: translate(0%, 30%);
+  }
+  33.33% {
+    transform: translate(-5.56%, 25.98%);
+  }
+  41.67% {
+    transform: translate(-9.62%, 15%);
+  }
+  50% {
+    transform: translate(-11.11%, 0%);
+  }
+  58.33% {
+    transform: translate(-9.62%, -15%);
+  }
+  66.67% {
+    transform: translate(-5.56%, -25.98%);
+  }
+  75% {
+    transform: translate(-0%, -30%);
+  }
+  83.33% {
+    transform: translate(5.56%, -25.98%);
+  }
+  91.67% {
+    transform: translate(9.62%, -15%);
+  }
+  100% {
+    transform: translate(11.11%, -0%);
+  }
+}
+/* the sleepers under the rails, going by */
+.bs-ties {
+  will-change: transform;
+  animation: bs-slide 0.55s linear infinite;
+}
+/* waves: they move by one, then start again */
+.bs-wave {
+  will-change: transform;
+  animation: bs-slide var(--d) linear infinite;
+}
+@keyframes bs-slide {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+/* smoke from the engine's chimney, blown back as it goes */
+.bs-puff {
+  will-change: transform, opacity;
+  animation: bs-puff 4.8s linear var(--delay) infinite;
+}
+@keyframes bs-puff {
+  0% {
+    transform: translate(0, 40%) scale(0.25);
     opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-340%, -30%) scale(1.5);
+    opacity: 0;
+  }
+}
+/* the balloon, drifting */
+.bs-aloft {
+  will-change: transform;
+  animation: bs-aloft 11s ease-in-out infinite alternate;
+}
+@keyframes bs-aloft {
+  from {
+    transform: translate(-6%, 4%) rotate(-1.5deg);
+  }
+  to {
+    transform: translate(6%, -2%) rotate(1.5deg);
+  }
+}
+/* the ship, rolling */
+.bs-swell {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: bs-swell 6s ease-in-out infinite alternate;
+}
+@keyframes bs-swell {
+  from {
+    transform: rotate(-3.5deg) translateY(1%);
+  }
+  to {
+    transform: rotate(3.5deg) translateY(-1%);
+  }
+}
+/* the cat's tail */
+.bs-tail {
+  transform-origin: 12% 80%;
+  will-change: transform;
+  animation: bs-tail 2.6s ease-in-out infinite alternate;
+}
+@keyframes bs-tail {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+/* the watch's hands */
+.bs-hand {
+  transform: rotate(var(--from));
+  will-change: transform;
+  animation: bs-hand var(--d) linear infinite;
+}
+@keyframes bs-hand {
+  from {
+    transform: rotate(var(--from));
+  }
+  to {
+    transform: rotate(calc(var(--from) + 360deg));
+  }
+}
+/* the typewriter's carriage: along by letters, and back */
+.bs-carriage {
+  will-change: transform;
+  animation: bs-carriage 7s steps(14, end) infinite;
+}
+@keyframes bs-carriage {
+  0% {
+    transform: translateX(8%);
+  }
+  88% {
+    transform: translateX(-8%);
+  }
+  92%,
+  100% {
+    transform: translateX(8%);
   }
 }
 /* the win: a paper tumbles across, rising a little on the way */
 .bs-paper {
   opacity: 0;
+  will-change: transform, opacity;
   animation: bs-paper var(--d) linear var(--t) both;
 }
 @keyframes bs-paper {
@@ -60,32 +266,227 @@
     opacity: 1;
   }
   100% {
-    transform: translate(var(--x1), var(--y1)) rotate(var(--turn)) scale(0.8);
+    transform: translate(var(--x1), var(--y1)) rotate(var(--turn)) scale(0.6);
+    opacity: 1;
+  }
+}
+/* a front page spins out of the middle, bigger and bigger, and lands */
+.bs-spinin {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-spinin 1s linear var(--t) both;
+}
+@keyframes bs-spinin {
+  0% {
+    transform: translate(var(--x), var(--y)) scale(0.02) rotate(-1080deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0.2, 0.55, 1);
+  }
+  82% {
+    transform: scale(1.09) rotate(calc(var(--turn) + 3deg));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: scale(1) rotate(var(--turn));
     opacity: 1;
   }
 }
 
 /* ---------- Blueprint ---------- */
+/* what moves is drawn in the same faint lines as the rest */
 .bs-draw {
-  opacity: 0.5;
+  opacity: 0.55;
 }
-/* the compasses go round their needle (30%, 90% of their box) */
-.bs-compasses {
-  transform-origin: 30% 90%;
-  animation: bg-spin var(--d) linear var(--delay, 0s) infinite;
+/* the compasses round their needle, and the moon round its planet */
+.bs-round {
+  will-change: transform;
+  animation: bg-spin var(--d) linear infinite;
 }
-/* the win: a rocket climbs off the top of the sheet */
-.bs-liftoff {
+/* the bulb, glowing now and then */
+.bs-glowing {
+  will-change: opacity;
+  animation: bs-glowing 9s ease-in-out infinite;
+}
+@keyframes bs-glowing {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  58%,
+  84% {
+    opacity: 0.8;
+  }
+}
+/* the flying machine's wings */
+.bs-flap {
+  will-change: transform;
+  animation: bs-flap 2.6s ease-in-out infinite alternate;
+}
+@keyframes bs-flap {
+  from {
+    transform: rotate(var(--turn));
+  }
+  to {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+}
+/* the pilot's eyes */
+.bs-blink {
+  will-change: transform;
+  animation: bs-blink 6.5s linear infinite;
+}
+@keyframes bs-blink {
+  0%,
+  93%,
+  97%,
+  100% {
+    transform: none;
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+/* the win: the rocket appears over its drawing, shakes as its engine lights,
+   and climbs faster and faster off the top */
+.bs-launch {
   opacity: 0;
-  animation: bs-liftoff var(--d) cubic-bezier(0.5, 0, 0.9, 0.6) var(--t) both;
+  will-change: transform, opacity;
+  animation: bs-launch 2.875s linear 0.125s both;
 }
-@keyframes bs-liftoff {
+.bs-launch > * {
+  position: absolute;
+}
+@keyframes bs-launch {
   0% {
-    transform: translate(0, var(--y0));
+    transform: none;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  20% {
+    transform: none;
+  }
+  23% {
+    transform: translateX(0.8%);
+  }
+  26% {
+    transform: translateX(-0.8%);
+  }
+  29% {
+    transform: translateX(0.8%);
+  }
+  32% {
+    transform: translateX(-0.8%);
+  }
+  35% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55);
+  }
+  100% {
+    transform: translateY(var(--up));
+    opacity: 1;
+  }
+}
+/* its fire: lit just before it goes, and flickering */
+.bs-fire {
+  transform-origin: 50% 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    bs-lit 0.25s linear 0.625s both,
+    bs-flicker 0.25s ease-in-out infinite alternate;
+}
+@keyframes bs-lit {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes bs-flicker {
+  from {
+    transform: scale(0.92, 0.82);
+  }
+  to {
+    transform: scale(1.06, 1.12);
+  }
+}
+/* the pilot's paw */
+.bs-wave-paw {
+  transform-origin: 50% 80%;
+  will-change: transform;
+  animation: bs-wave-paw 0.25s ease-in-out infinite alternate;
+}
+@keyframes bs-wave-paw {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+/* clouds rolling out from under it */
+.bs-smoke {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-smoke 2.5s cubic-bezier(0.1, 0.65, 0.35, 1) var(--t) both;
+}
+@keyframes bs-smoke {
+  0% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.35);
+    opacity: 0;
+  }
+}
+/* stars flying from where it went */
+.bs-burst {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-burst 1.125s cubic-bezier(0.1, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes bs-burst {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15%,
+  60% {
     opacity: 1;
   }
   100% {
-    transform: translate(var(--dx), var(--y1));
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+/* and the stamp comes down */
+.bs-stamp {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-stamp 0.375s ease-in 2.375s both;
+}
+@keyframes bs-stamp {
+  0% {
+    transform: scale(2.6) rotate(-14deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.94) rotate(-14deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-14deg);
     opacity: 1;
   }
 }
@@ -94,47 +495,36 @@
 .bs-room {
   inset: 0;
 }
-.bs-room > .bs-tilt {
+/* a sliver of light: the tilt is on the outside, so what's inside only slides */
+.bs-tilt {
   position: absolute;
+  width: 0;
+  height: 0;
 }
-/* (--spec: the spectrum as a picture, soft at every edge: js/backgrounds-special.js) */
-.bs-tilt > .bs-spectrum {
+.bs-sliver {
   position: absolute;
-  inset: 0;
-  background: var(--spec) center / 100% 100% no-repeat;
   opacity: var(--o);
-  will-change: transform;
-  animation: bs-spectrum var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+  animation: bs-sliver var(--d) ease-in-out var(--delay, 0s) infinite alternate;
 }
-@keyframes bs-spectrum {
+@keyframes bs-sliver {
   0% {
-    transform: translate(0, 0);
-    opacity: calc(var(--o) * 0.45);
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1));
+    opacity: calc(var(--o) * 0.35);
   }
   50% {
     opacity: var(--o);
   }
   100% {
     transform: translate(var(--dx), var(--dy));
-    opacity: calc(var(--o) * 0.6);
+    opacity: calc(var(--o) * 0.5);
   }
 }
-/* a crystal on its thread, swaying from where the thread is fixed */
+/* a crystal on its string of beads, swaying from where that's fixed */
 .bs-hang {
   transform-origin: 50% 0;
+  will-change: transform;
   animation: bs-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
-}
-.bs-hang > i {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 1px;
-  background: #9aa3c2;
-}
-.bs-gem {
-  position: absolute;
-  left: 0;
-  width: 100%;
 }
 @keyframes bs-sway {
   0% {
@@ -144,81 +534,361 @@
     transform: rotate(var(--a));
   }
 }
-/* the win: a slanted band of one colour crosses the screen */
-.bs-band {
-  left: 0;
-  top: -20%;
-  width: 46vmax;
-  height: 140%;
+/* a glint on a crystal */
+.bs-glint {
   opacity: 0;
-  animation: bs-band 1.7s cubic-bezier(0.4, 0, 0.6, 1) var(--t) both;
+  will-change: transform, opacity;
+  animation: bs-glint var(--d) ease-in-out var(--delay) infinite;
 }
-@keyframes bs-band {
+@keyframes bs-glint {
+  0%,
+  78%,
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  88% {
+    transform: scale(1) rotate(25deg);
+    opacity: 1;
+  }
+}
+/* the cat: its shadow, its tail, its paw, and the light that it's after */
+.bs-shadow {
+  border-radius: 50%;
+  background: rgba(93, 102, 138, 0.16);
+}
+.bs-swish {
+  transform-origin: 14% 86%;
+  will-change: transform;
+  animation: bs-swish 3.4s ease-in-out infinite alternate;
+}
+@keyframes bs-swish {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+.bs-bat {
+  transform-origin: 78% 70%;
+  will-change: transform;
+  animation: bs-bat 6s ease-in-out infinite;
+}
+@keyframes bs-bat {
+  0%,
+  46%,
+  100% {
+    transform: rotate(-34deg);
+  }
+  54% {
+    transform: rotate(12deg);
+  }
+  60% {
+    transform: rotate(-16deg);
+  }
+  66% {
+    transform: rotate(12deg);
+  }
+  78% {
+    transform: rotate(-34deg);
+  }
+}
+.bs-chased {
+  position: absolute;
+  will-change: transform;
+  animation: bs-chased 6s ease-in-out infinite;
+}
+@keyframes bs-chased {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  56% {
+    transform: translate(14%, var(--dy));
+  }
+  70% {
+    transform: translate(-22%, calc(var(--dy) * -0.7));
+  }
+}
+/* the win: the sun comes out (behind the crystals), */
+.bs-behindglass {
+  inset: 0;
+}
+.bs-sunburst {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 70% at 30% 20%,
+    #fffbe2,
+    rgba(255, 246, 214, 0.55) 45%,
+    transparent
+  );
+  will-change: opacity;
+  animation: bs-sunburst 3.75s ease-in-out both;
+}
+@keyframes bs-sunburst {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+}
+/* a rainbow turns up from behind the floor, */
+.bs-behindfloor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  overflow: hidden;
+}
+.bs-rainbow {
+  position: absolute;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: bs-rainbow 1.625s cubic-bezier(0.3, 0.1, 0.3, 1) 0.25s both;
+}
+@keyframes bs-rainbow {
+  from {
+    transform: rotate(-180deg);
+  }
+  to {
+    transform: none;
+  }
+}
+/* the crystals flash, */
+.bs-flash {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-flash 1.25s ease-out var(--t) 2 both;
+}
+@keyframes bs-flash {
   0% {
-    transform: translateX(-60vmax) skewX(-18deg);
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  22% {
+    transform: scale(1);
     opacity: 1;
   }
   100% {
-    transform: translateX(120vmax) skewX(-18deg);
+    transform: scale(0.5) rotate(45deg);
+    opacity: 0;
+  }
+}
+/* and slivers of light fly out of them (each along its own length) */
+.bs-fling {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-fling 1.25s cubic-bezier(0.15, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes bs-fling {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15%,
+  55% {
     opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
   }
 }
 
 /* ---------- Winter Lights ---------- */
 /* a set of bulbs glowing and dimming together (the sets take turns) */
 .bs-lights {
+  will-change: opacity;
   animation: bs-lights var(--d) ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes bs-lights {
   50% {
-    opacity: 0.3;
+    opacity: 0.35;
   }
 }
-.bs-snow {
-  top: -10px;
-  border-radius: 50%;
-  background: #f2f7ff;
+/* smoke from a chimney */
+.bs-chimney {
+  opacity: 0;
+  will-change: transform, opacity;
+  transform-origin: 50% 100%;
+  animation: bs-chimney 9s linear var(--delay) infinite;
+}
+@keyframes bs-chimney {
+  0% {
+    transform: scale(0.35, 0.3);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-14%) scale(1.25, 1.1);
+    opacity: 0;
+  }
+}
+/* someone skating: across the pond, a turn, and back */
+.bs-skate {
+  width: 0;
+  height: 0;
+  transform: translateX(calc(var(--far) * var(--rest))); /* (where they stand with motion reduced) */
   will-change: transform;
+  animation: bs-skate var(--d) linear var(--delay) infinite;
+}
+.bs-skate > svg {
+  position: absolute;
+}
+@keyframes bs-skate {
+  0% {
+    transform: translateX(calc(var(--far) * -1));
+    animation-timing-function: ease-in-out;
+  }
+  46% {
+    transform: translateX(var(--far));
+  }
+  50% {
+    transform: translateX(var(--far)) scaleX(-1);
+    animation-timing-function: ease-in-out;
+  }
+  96% {
+    transform: translateX(calc(var(--far) * -1)) scaleX(-1);
+  }
+  100% {
+    transform: translateX(calc(var(--far) * -1));
+  }
+}
+/* a few snowflakes falling together (--rest: where they hang with motion reduced) */
+.bs-snow {
+  will-change: transform;
+  transform: translate(
+    calc(var(--sway) * var(--rest)),
+    calc(var(--from) + (var(--to) - var(--from)) * var(--rest))
+  );
   animation: bs-snow var(--d) linear var(--delay, 0s) infinite;
 }
 @keyframes bs-snow {
   0% {
-    transform: translate(0, 0);
+    transform: translate(0, var(--from));
   }
   100% {
-    transform: translate(var(--sway), var(--fall));
+    transform: translate(var(--sway), var(--to));
   }
 }
-/* still, with motion reduced: each flake hangs part of the way down */
-:root.reduce-motion #bg .bs-snow {
-  transform: translate(calc(var(--sway) * var(--rest)), calc(var(--fall) * var(--rest)));
+/* the win: a warm light over the village, */
+.bs-village {
+  inset: 0;
 }
-/* the win: a big snow crystal turns as it falls */
+.bs-warm {
+  left: 0;
+  right: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(255, 224, 160, 0.42), transparent);
+}
+/* bulbs that come on (at --t), and then twinkle; */
+.bs-lit {
+  opacity: 0;
+  will-change: opacity;
+  animation:
+    bs-on 0.25s ease-out var(--t) forwards,
+    bs-twinkle 0.5s ease-in-out calc(1.75s + var(--delay)) 4 alternate;
+}
+@keyframes bs-on {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes bs-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+/* the light that runs along the strings; */
+.bs-run {
+  opacity: 0;
+  will-change: opacity;
+  animation: bs-run 0.5s linear var(--t) infinite;
+}
+@keyframes bs-run {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+/* the great tree's star, blazing, */
+.bs-blaze {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-blaze 2.25s ease-out 1.5s both;
+}
+@keyframes bs-blaze {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9) rotate(20deg);
+    opacity: 0.6;
+  }
+}
+.bs-starlit {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-starlit 2.25s ease-out 1.5s both;
+}
+@keyframes bs-starlit {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.7);
+    opacity: 1;
+  }
+  30%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* and the snow crystals it throws out: away, then down */
 .bs-flurry {
   opacity: 0;
-  animation: bs-flurry var(--d) ease-in var(--t) both;
+  will-change: transform, opacity;
+  animation: bs-flurry 2.25s linear 1.5s both;
 }
 @keyframes bs-flurry {
   0% {
-    transform: translate(0, var(--y0)) rotate(0deg);
+    transform: scale(0.1);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  45% {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--turn) * 0.7));
     opacity: 0.95;
+    animation-timing-function: ease-in;
   }
   100% {
-    transform: translate(var(--dx), var(--y1)) rotate(var(--turn));
-    opacity: 0.95;
-  }
-}
-/* ...and the strings of lights throw a warm glow down from the top */
-.bs-warm {
-  inset: 0;
-  background: linear-gradient(rgba(255, 207, 90, 0.3), rgba(255, 207, 90, 0.08) 30%, transparent 55%);
-  animation: bs-warm 1.3s ease-in-out infinite alternate;
-}
-@keyframes bs-warm {
-  0% {
-    opacity: 0.45;
-  }
-  100% {
-    opacity: 1;
+    transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--turn));
+    opacity: 0.9;
   }
 }

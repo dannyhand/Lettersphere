@@ -9,8 +9,10 @@
 //   draw    (s, cam) draws what never moves on s (Shapes)
 //   parts   the things that move, each with the frames of its movement:
 //             { name, n: how many frames, draw(s, k): frame k,
-//               from, to: corners of a box it never leaves }
-//   spots   points the page draws things at itself (smoke, sparkles, fire)
+//               from, to: corners of a box it never leaves,
+//               free: nothing of the scene is ever in front of it (the page may move it about) }
+//   spots   points the page draws things at itself (smoke, sparkles, fire), and
+//           the ways that things go which it moves (the ducks, the mouse)
 //
 // The sky isn't in them: the page draws it (js/backgrounds-retro.js), with
 // its clouds, stars and fireworks, behind the scene.
@@ -51,9 +53,190 @@ const STONE = { light: '#bdb7a8', mid: '#a8a294', dark: '#8a8578' };
 const CASTLE_AT = [0, 3.3, 33]; // where the castle stands
 const RIVER_Z = 13; // how far off the river is, about
 
+/** Draw something on s at the castle's own place. */
+function atCastle(s, draw) {
+  s.push(...CASTLE_AT);
+  draw();
+  s.pop();
+}
+/** A row of battlements along a wall's top, from `from` to `to` across (or deep). */
+function battlements(s, from, to, y, at, deep = false) {
+  for (let q = from; q <= to + 0.01; q += 0.9)
+    if (deep) s.box(at, y, q, 0.5, 0.55, 0.5, STONE.light);
+    else s.box(q, y, at, 0.5, 0.55, 0.5, STONE.light);
+}
+// the corner towers: [x, z, height], and every flag: [x, top, z, length, colour]
+const TOWERS = [
+  [-5.6, -3.6, 5.6],
+  [5.6, -3.6, 5.6],
+  [-5.6, 3.6, 6.4],
+  [5.6, 3.6, 6.4],
+];
+const FLAGS = [...TOWERS.map(([x, z, h]) => [x, h + 4.2, z, 1.4, '#d23a2c']), [0, 14.5, 1.6, 1.9, '#e6b52e']];
+const WINDOWS = [
+  [-1.5, 5.4],
+  [0, 5.4],
+  [1.5, 5.4],
+  [-1.5, 3.9],
+  [1.5, 3.9],
+];
+
+/** Walls, gatehouse, towers and keep: all but the flags and the gate. */
+function castleWalls(s) {
+  const { mid, dark, light } = STONE;
+  const blue = ['#2f5fa8', '#28528f'];
+  s.box(0, 0, 3.5, 11, 3.6, 0.9, dark);
+  s.box(-5.5, 0, 0, 0.9, 3.6, 8, dark);
+  s.box(5.5, 0, 0, 0.9, 3.6, 8, mid);
+  for (const x of [-3.45, 3.45]) s.box(x, 0, -3.5, 4.3, 3.6, 0.9, mid);
+  battlements(s, -5.2, -1.6, 3.6, -3.75);
+  battlements(s, 1.6, 5.2, 3.6, -3.75);
+  // the gatehouse, with its dark doorway
+  for (const x of [-1.35, 1.35]) s.box(x, 0, -3.7, 1.1, 5, 1.7, mid, { top: light });
+  s.box(0, 3, -3.7, 1.8, 2, 1.5, mid, { top: light });
+  battlements(s, -1.7, 1.75, 5, -4.3);
+  s.box(0, 0, -3.4, 1.7, 3, 0.2, '#241c14');
+  for (const [x, z, h] of TOWERS) {
+    s.drum(x, 0, z, 1.5, 1.35, h, 8, mid, { cols: [mid, dark, mid] });
+    s.drum(x, h, z, 1.73, 1.73, 0.45, 8, light);
+    s.drum(x, h + 0.45, z, 1.96, 0, 2.7, 8, blue[0], { cols: blue });
+    s.box(x, h + 3, z, 0.08, 1.25, 0.08, '#6b5a3c');
+  }
+  // the keep and its turret
+  s.box(0, 0, 1.2, 5, 7.6, 3.6, mid, { top: light });
+  battlements(s, -2.2, 2.3, 7.6, -0.4);
+  for (const x of [-2.3, 2.3]) battlements(s, -0.3, 2.7, 7.6, x, true);
+  s.drum(0, 7.6, 1.6, 1.25, 1.15, 2.6, 8, dark, { cols: [mid, dark] });
+  s.drum(0, 10.2, 1.6, 1.75, 0, 3, 8, blue[0], { cols: blue });
+  s.box(0, 13, 1.6, 0.09, 1.55, 0.09, '#6b5a3c');
+  for (const [x, y] of WINDOWS) s.box(x, y, -0.62, 0.42, 0.85, 0.1, '#2a2430');
+  // a long banner on each side of the gate
+  for (const x of [-3.4, 3.4]) {
+    s.quad([x - 0.6, 3.1, -4], [x + 0.6, 3.1, -4], [x + 0.6, 0.9, -4], [x - 0.6, 0.9, -4], '#a92b25');
+    s.tri([x - 0.6, 0.9, -4], [x + 0.6, 0.9, -4], [x, 0.35, -4], '#a92b25');
+    s.tri([x, 2.6, -4.05], [x + 0.35, 2, -4.05], [x - 0.35, 2, -4.05], '#e6b93a');
+    s.tri([x, 1.4, -4.05], [x + 0.35, 2, -4.05], [x - 0.35, 2, -4.05], '#d3a42c');
+  }
+}
+/** Flag i of the castle, k (0 to 5) of the 6 frames of its waving. */
+function castleFlag(s, i, k) {
+  const [x, y, z, long, c] = FLAGS[i];
+  /** How far a point `t` along the flag is lifted, and swung back, by the wind. */
+  const lift = (t) => wave(k / 6 + i * 0.37 - t * 0.8) * 0.22 * t;
+  for (let q = 0; q < 3; q++) {
+    const [a, b] = [q / 3, (q + 1) / 3];
+    /** The flag's top edge (up: 1) or bottom one (-1), t along it. */
+    const edge = (t, up) => [x + long * t, y - 0.4 + up * 0.4 * (1 - t * 0.85) + lift(t), z - lift(t) * 1.4];
+    s.quad(edge(a, -1), edge(a, 1), edge(b, 1), edge(b, -1), q % 2 ? shade(c, 0.86) : c, { lit: 1 });
+  }
+}
+/** The bars of the castle's gate, `up` (0 shut, to 2.5) off the ground. */
+function gateBars(s, up) {
+  for (let x = -0.6; x < 0.7; x += 0.4) s.box(x, 0.1 + up, -4.3, 0.1, 2.9 - up, 0.09, '#5a5145');
+  for (let y = 0.6 + up; y < 3; y += 0.6) s.box(0, y, -4.3, 1.6, 0.1, 0.09, '#5a5145');
+}
+
+/** A bridge along z, 8 long: a hump of stone slabs between two low walls. */
+function stoneBridge(s) {
+  /** How high its arch is, k along it (-4 to 4). */
+  const rise = (k) => 0.55 + 0.75 * Math.cos((k / 4) * 1.35);
+  for (let i = -4; i < 4; i++) {
+    const [a, b] = [rise(i), rise(i + 1)];
+    s.quad([-1.1, a, i], [-1.1, b, i + 1], [1.1, b, i + 1], [1.1, a, i], i % 2 ? '#a79f8c' : '#b5ad99');
+    for (const q of [-1.1, 1.1]) {
+      const out = q * 1.27;
+      const low = [q, -1, i + 1];
+      s.quad([q, -1, i], [q, a + 0.5, i], [q, b + 0.5, i + 1], low, i % 2 ? '#8e8776' : '#9a927f');
+      s.quad([out, -1, i], [out, a + 0.5, i], [out, b + 0.5, i + 1], [out, -1, i + 1], '#8e8776');
+      s.quad([q, a + 0.5, i], [q, b + 0.5, i + 1], [out, b + 0.5, i + 1], [out, a + 0.5, i], '#c0b8a4');
+    }
+  }
+  for (const x of [-1.25, 1.25])
+    for (const e of [-4, 4]) s.box(x, -0.6, e, 0.55, 2.1, 0.55, '#a39b88', { top: '#c6beaa' });
+}
+
+/** A cottage with timbers and a thatched roof. */
+function cottage(s) {
+  s.box(0, 0, 0, 3.2, 1.9, 2.6, '#d8c9a4');
+  for (const x of [-1.6, 0, 1.6]) s.box(x, 0, -1.32, 0.18, 1.9, 0.1, '#5c412a');
+  s.box(0, 0.9, -1.32, 3.2, 0.16, 0.1, '#5c412a');
+  s.box(0.8, 0, -1.36, 0.7, 1.35, 0.1, '#6d4a2a');
+  s.box(-0.8, 1.05, -1.36, 0.6, 0.55, 0.1, '#ffd98a', { lit: 1 });
+  s.roof(0, 1.85, 0, 3.8, 1.7, 3.3, '#b08a3c', '#cbb98f');
+  s.box(1.1, 2.6, 0.3, 0.5, 1.4, 0.5, '#8b857a');
+}
+/** A windmill without its sails. */
+function mill(s) {
+  s.drum(0, 0, 0, 1.25, 0.85, 3.6, 6, '#d9cdb0', { cols: ['#d9cdb0', '#c4b793'] });
+  s.drum(0, 3.6, 0, 1, 0, 1.1, 6, '#7a4a32', { cols: ['#7a4a32', '#6b3f2b'] });
+}
+/** Its four sails, turned by `a` (they're 3.7 up, and 1.1 in front of its middle). */
+function millSails(s, a) {
+  s.push(0, 3.7, -1.1, { roll: -a });
+  for (let q = 0; q < 4; q++) {
+    s.push(0, 0, 0, { roll: (q * Math.PI) / 2 });
+    s.box(0, 0, 0, 0.14, 2.9, 0.08, '#5c412a');
+    s.quad([0.07, 0.6, 0], [0.07, 2.85, 0], [0.75, 2.85, 0], [0.6, 0.6, 0], '#f1e8d2');
+    s.pop();
+  }
+  s.pop();
+}
+
+/** A sheep without its head, which goes at its +x end. */
+function sheep(s, r) {
+  s.blob(0, 0.62, 0, 0.62, 0.42, 0.42, '#efeadd', r, { lumpy: 0.1, vary: 0.1 });
+  for (const x of [-0.32, 0.32]) for (const z of [-0.2, 0.2]) s.box(x, 0, z, 0.12, 0.35, 0.12, '#3b332c');
+}
+/** Its head: up (k = 0), halfway (1) or down in the grass (2). */
+function sheepHead(s, k) {
+  s.push(0.55, 0.78, 0, { roll: -0.15 - k * 0.5 });
+  s.box(0.22, -0.14, 0, 0.44, 0.28, 0.26, '#3f362e');
+  s.box(0.05, 0.02, 0, 0.18, 0.16, 0.44, '#4a4037');
+  s.pop();
+}
+
+/** A duck on the water, facing +x: a white one, or a yellow duckling half as big. k: 0 to 3, how it bobs. */
+function duck(s, k, little) {
+  const [white, wing] = little ? ['#f4d152', '#e0b93c'] : ['#f6f3ea', '#dcd7c8'];
+  s.push(0, [0, 0.03, 0.05, 0.03][k], 0, { s: little ? 0.56 : 1, roll: [0, 0.05, 0, -0.05][k] });
+  const r = seeded(3);
+  s.blob(0, 0.12, 0, 0.44, 0.24, 0.27, white, r, { lumpy: 0.05 });
+  s.tri([-0.34, 0.2, -0.12], [-0.62, 0.42, 0], [-0.34, 0.2, 0.12], white);
+  for (const z of [-0.24, 0.24]) s.blob(-0.06, 0.2, z, 0.28, 0.13, 0.06, wing, r, { lumpy: 0.05 });
+  s.drum(0.3, 0.2, 0, 0.12, 0.1, 0.3, 5, white);
+  s.blob(0.34, 0.6, 0, 0.17, 0.16, 0.15, white, r, { lumpy: 0.05 });
+  s.box(0.55, 0.52, 0, 0.2, 0.08, 0.13, '#f0922e');
+  for (const z of [-0.15, 0.15]) s.box(0.4, 0.61, z, 0.07, 0.08, 0.02, '#20242c', { lit: 1 });
+  s.pop();
+  // the ripples behind it
+  for (const z of [-1, 1]) {
+    const [from, to] = little ? [0.3, 0.62] : [0.45, 1.05];
+    s.quad([-from, 0, z * 0.12], [-from, 0, z * 0.2], [-to, 0, z * 0.42], [-to, 0, z * 0.34], '#c4e2ee', {
+      lit: 1,
+    });
+  }
+}
+
+/** A round tree, its leaves in colour c. */
+function roundTree(s, r, c) {
+  s.drum(0, 0, 0, 0.28, 0.18, 1.5, 5, '#6a4a2b');
+  s.blob(0, 2.4, 0, 1.25, 1.15, 1.25, c, r, { lumpy: 0.16, vary: 0.16 });
+  s.blob(0.5, 3.3, 0.2, 0.8, 0.75, 0.8, shade(c, 1.12), r, { lumpy: 0.16, vary: 0.16 });
+}
+/** A pine. */
+function pineTree(s) {
+  s.drum(0, 0, 0, 0.22, 0.18, 0.8, 5, '#5d4228');
+  s.drum(0, 0.7, 0, 1.25, 0.35, 1.5, 6, '#35602f', { cols: ['#35602f', '#2d5429'] });
+  s.drum(0, 1.7, 0, 1, 0.2, 1.4, 6, '#3c6b34', { cols: ['#3c6b34', '#325c2d'] });
+  s.drum(0, 2.7, 0, 0.75, 0, 1.4, 6, '#457739', { cols: ['#457739', '#3a6732'] });
+}
+/** A bale of hay. */
+const hayBale = (s) => s.box(0, 0, 0, 1.1, 0.75, 0.75, '#d5ae45', { top: '#e6c566' });
+
 /** The castle on its hill by day: a river and a bridge, a cottage, a windmill, sheep. */
 function castle(wide) {
   const r = seeded(5);
+  const tight = 1 - clamp(wide / 0.25); // 1 on a phone held upright, where what's at the sides is brought in
   const bumps = cloudy(3);
   const patches = cloudy(8);
   /** The middle of the river (its z) at x. */
@@ -81,98 +264,7 @@ function castle(wide) {
     return shade(c, 1 + (patches(x * 1.7, z * 1.7) - 0.5) * 0.16);
   };
 
-  /** Draw something at the castle's own place. */
-  const atCastle = (s, draw) => {
-    s.push(...CASTLE_AT);
-    draw();
-    s.pop();
-  };
-  /** A row of battlements along a wall's top, from `from` to `to` across (or deep). */
-  const battlements = (s, from, to, y, at, deep = false) => {
-    for (let q = from; q <= to + 0.01; q += 0.9)
-      if (deep) s.box(at, y, q, 0.5, 0.55, 0.5, STONE.light);
-      else s.box(q, y, at, 0.5, 0.55, 0.5, STONE.light);
-  };
-  // the corner towers: [x, z, height], and every flag: [x, top, z, length, colour]
-  const TOWERS = [
-    [-5.6, -3.6, 5.6],
-    [5.6, -3.6, 5.6],
-    [-5.6, 3.6, 6.4],
-    [5.6, 3.6, 6.4],
-  ];
-  const FLAGS = [
-    ...TOWERS.map(([x, z, h]) => [x, h + 4.2, z, 1.4, '#d23a2c']),
-    [0, 14.5, 1.6, 1.9, '#e6b52e'],
-  ];
-  const WINDOWS = [
-    [-1.5, 5.4],
-    [0, 5.4],
-    [1.5, 5.4],
-    [-1.5, 3.9],
-    [1.5, 3.9],
-  ];
-
-  /** Walls, gatehouse, towers and keep: all but the flags and the gate. */
-  const walls = (s) => {
-    const { mid, dark, light } = STONE;
-    const blue = ['#2f5fa8', '#28528f'];
-    s.box(0, 0, 3.5, 11, 3.6, 0.9, dark);
-    s.box(-5.5, 0, 0, 0.9, 3.6, 8, dark);
-    s.box(5.5, 0, 0, 0.9, 3.6, 8, mid);
-    for (const x of [-3.45, 3.45]) s.box(x, 0, -3.5, 4.3, 3.6, 0.9, mid);
-    battlements(s, -5.2, -1.6, 3.6, -3.75);
-    battlements(s, 1.6, 5.2, 3.6, -3.75);
-    // the gatehouse, with its dark doorway
-    for (const x of [-1.35, 1.35]) s.box(x, 0, -3.7, 1.1, 5, 1.7, mid, { top: light });
-    s.box(0, 3, -3.7, 1.8, 2, 1.5, mid, { top: light });
-    battlements(s, -1.7, 1.75, 5, -4.3);
-    s.box(0, 0, -3.4, 1.7, 3, 0.2, '#241c14');
-    for (const [x, z, h] of TOWERS) {
-      s.drum(x, 0, z, 1.5, 1.35, h, 8, mid, { cols: [mid, dark, mid] });
-      s.drum(x, h, z, 1.73, 1.73, 0.45, 8, light);
-      s.drum(x, h + 0.45, z, 1.96, 0, 2.7, 8, blue[0], { cols: blue });
-      s.box(x, h + 3, z, 0.08, 1.25, 0.08, '#6b5a3c');
-    }
-    // the keep and its turret
-    s.box(0, 0, 1.2, 5, 7.6, 3.6, mid, { top: light });
-    battlements(s, -2.2, 2.3, 7.6, -0.4);
-    for (const x of [-2.3, 2.3]) battlements(s, -0.3, 2.7, 7.6, x, true);
-    s.drum(0, 7.6, 1.6, 1.25, 1.15, 2.6, 8, dark, { cols: [mid, dark] });
-    s.drum(0, 10.2, 1.6, 1.75, 0, 3, 8, blue[0], { cols: blue });
-    s.box(0, 13, 1.6, 0.09, 1.55, 0.09, '#6b5a3c');
-    for (const [x, y] of WINDOWS) s.box(x, y, -0.62, 0.42, 0.85, 0.1, '#2a2430');
-    // a long banner on each side of the gate
-    for (const x of [-3.4, 3.4]) {
-      s.quad([x - 0.6, 3.1, -4], [x + 0.6, 3.1, -4], [x + 0.6, 0.9, -4], [x - 0.6, 0.9, -4], '#a92b25');
-      s.tri([x - 0.6, 0.9, -4], [x + 0.6, 0.9, -4], [x, 0.35, -4], '#a92b25');
-      s.tri([x, 2.6, -4.05], [x + 0.35, 2, -4.05], [x - 0.35, 2, -4.05], '#e6b93a');
-      s.tri([x, 1.4, -4.05], [x + 0.35, 2, -4.05], [x - 0.35, 2, -4.05], '#d3a42c');
-    }
-  };
-
-  /** The bridge: a hump of stone slabs between two low walls. */
-  const bridge = (s) => {
-    const z = river(0);
-    // how high its arch is, k along it (-4 to 4)
-    const rise = (k) => 0.55 + 0.75 * Math.cos((k / 4) * 1.35);
-    s.push(road(z), 0, z, { turn: -0.12 });
-    for (let i = -4; i < 4; i++) {
-      const [a, b] = [rise(i), rise(i + 1)];
-      s.quad([-1.1, a, i], [-1.1, b, i + 1], [1.1, b, i + 1], [1.1, a, i], i % 2 ? '#a79f8c' : '#b5ad99');
-      for (const q of [-1.1, 1.1]) {
-        const out = q * 1.27;
-        const low = [q, -1, i + 1];
-        s.quad([q, -1, i], [q, a + 0.5, i], [q, b + 0.5, i + 1], low, i % 2 ? '#8e8776' : '#9a927f');
-        s.quad([out, -1, i], [out, a + 0.5, i], [out, b + 0.5, i + 1], [out, -1, i + 1], '#8e8776');
-        s.quad([q, a + 0.5, i], [q, b + 0.5, i + 1], [out, b + 0.5, i + 1], [out, a + 0.5, i], '#c0b8a4');
-      }
-    }
-    for (const x of [-1.25, 1.25])
-      for (const e of [-4, 4]) s.box(x, -0.6, e, 0.55, 2.1, 0.55, '#a39b88', { top: '#c6beaa' });
-    s.pop();
-  };
-
-  const COTTAGE = [-6.3, 19.1];
+  const COTTAGE = [-6.3 + tight * 1.1, 19.1]; // where the cottage is
   /** Draw something at the cottage's place. */
   const atCottage = (s, draw) => {
     const [x, z] = COTTAGE;
@@ -181,31 +273,25 @@ function castle(wide) {
     s.pop();
     return out;
   };
-  /** A cottage with timbers and a thatched roof. */
-  const cottage = (s) => {
-    s.box(0, 0, 0, 3.2, 1.9, 2.6, '#d8c9a4');
-    for (const x of [-1.6, 0, 1.6]) s.box(x, 0, -1.32, 0.18, 1.9, 0.1, '#5c412a');
-    s.box(0, 0.9, -1.32, 3.2, 0.16, 0.1, '#5c412a');
-    s.box(0.8, 0, -1.36, 0.7, 1.35, 0.1, '#6d4a2a');
-    s.box(-0.8, 1.05, -1.36, 0.6, 0.55, 0.1, '#ffd98a', { lit: 1 });
-    s.roof(0, 1.85, 0, 3.8, 1.7, 3.3, '#b08a3c', '#cbb98f');
-    s.box(1.1, 2.6, 0.3, 0.5, 1.4, 0.5, '#8b857a');
-  };
-
   /** Where a point of the cottage is in the scene. */
   const cottageSpot = (p) => {
     const s = new Shapes();
     return atCottage(s, () => s.place(p));
   };
 
-  const MILL = [-12.4, 47]; // the windmill on the hill behind
+  const MILL = [-12.4 + tight * 0.8, 47]; // the windmill on the hill behind
   const MILL_SIZE = 1.45;
   const SHEEP = [
     [3.6, 21.6, 0.5],
     [5, 23.2, 2.4],
-    [-3.6, 6.2, 2.8],
+    [-3.6 + tight * 0.9, 6.2, 2.8],
     [8.6, 17.4, 0.2],
   ];
+  /** Where the ducks swim: `t` (0 to 1) of the way along their bit of the river, by its near bank. */
+  const swim = (t) => {
+    const x = -5.3 + tight * 0.6 + t * (3.6 - tight * 0.5);
+    return [x, -0.55, river(x) - 0.5];
+  };
   /** Draw something at sheep i's place (its head end is +x). */
   const atSheep = (s, i, draw) => {
     const [x, z, turn] = SHEEP[i];
@@ -214,21 +300,10 @@ function castle(wide) {
     s.pop();
   };
 
-  /** A round tree, k times the usual size, its leaves in colour c. */
-  const tree = (s, x, z, k, c) => {
+  /** Draw a tree at (x, z), k times the usual size, turned any way. */
+  const plant = (s, x, z, k, draw) => {
     s.push(x, height(x, z) - 0.1, z, { turn: r() * 6, s: k });
-    s.drum(0, 0, 0, 0.28, 0.18, 1.5, 5, '#6a4a2b');
-    s.blob(0, 2.4, 0, 1.25, 1.15, 1.25, c, r, { lumpy: 0.16, vary: 0.16 });
-    s.blob(0.5, 3.3, 0.2, 0.8, 0.75, 0.8, shade(c, 1.12), r, { lumpy: 0.16, vary: 0.16 });
-    s.pop();
-  };
-  /** A pine, k times the usual size. */
-  const pine = (s, x, z, k) => {
-    s.push(x, height(x, z) - 0.1, z, { turn: r() * 6, s: k });
-    s.drum(0, 0, 0, 0.22, 0.18, 0.8, 5, '#5d4228');
-    s.drum(0, 0.7, 0, 1.25, 0.35, 1.5, 6, '#35602f', { cols: ['#35602f', '#2d5429'] });
-    s.drum(0, 1.7, 0, 1, 0.2, 1.4, 6, '#3c6b34', { cols: ['#3c6b34', '#325c2d'] });
-    s.drum(0, 2.7, 0, 0.75, 0, 1.4, 6, '#457739', { cols: ['#457739', '#3a6732'] });
+    draw();
     s.pop();
   };
 
@@ -243,21 +318,16 @@ function castle(wide) {
     /** What never moves: the land, the bridge, the buildings, the trees. */
     draw(s, cam) {
       ground(s, cam, -6, 60, 1, height, colour);
-      bridge(s);
-      atCastle(s, () => walls(s));
+      s.push(road(river(0)), 0, river(0), { turn: -0.12 });
+      stoneBridge(s);
+      s.pop();
+      atCastle(s, () => castleWalls(s));
       atCottage(s, () => cottage(s));
       const [mx, mz] = MILL;
       s.push(mx, height(mx, mz) - 0.4, mz, { s: MILL_SIZE });
-      s.drum(0, 0, 0, 1.25, 0.85, 3.6, 6, '#d9cdb0', { cols: ['#d9cdb0', '#c4b793'] });
-      s.drum(0, 3.6, 0, 1, 0, 1.1, 6, '#7a4a32', { cols: ['#7a4a32', '#6b3f2b'] });
+      mill(s);
       s.pop();
-      SHEEP.forEach((_, i) =>
-        atSheep(s, i, () => {
-          s.blob(0, 0.62, 0, 0.62, 0.42, 0.42, '#efeadd', r, { lumpy: 0.1, vary: 0.1 });
-          for (const x of [-0.32, 0.32])
-            for (const z of [-0.2, 0.2]) s.box(x, 0, z, 0.12, 0.35, 0.12, '#3b332c');
-        })
-      );
+      SHEEP.forEach((_, i) => atSheep(s, i, () => sheep(s, r)));
       // trees near and far (the ones off the screen cost next to nothing)
       for (const [x, z, k] of [
         [-6.6, 5.5, 1.05],
@@ -268,8 +338,10 @@ function castle(wide) {
         [6.9, 19, 0.8],
         [13.5, 31, 1.4],
         [-7, 1, 0.9],
-      ])
-        tree(s, x, z, k, r() < 0.4 ? '#5d8a2f' : '#4c7a2c');
+      ]) {
+        const c = r() < 0.4 ? '#5d8a2f' : '#4c7a2c';
+        plant(s, x, z, k, () => roundTree(s, r, c));
+      }
       for (const [x, z, k] of [
         [10, 26, 1.3],
         [12, 24, 1.2],
@@ -280,7 +352,7 @@ function castle(wide) {
         [-8.3, 42, 1.2],
         [8, 43, 1.5],
       ])
-        pine(s, x, z, k);
+        plant(s, x, z, k, () => pineTree(s));
       // a wood on either side, for wide windows
       for (let i = 0; i < 90; i++) {
         const side = i % 2 ? 1 : -1;
@@ -291,8 +363,8 @@ function castle(wide) {
         const bare = wet(x, z) > 0 || Math.abs(x) > (z - cam.eye[2]) * cam.wide * 1.1 + 3;
         const byMill = Math.hypot(x - mx, z - mz) < 6;
         if (bare || byMill) continue;
-        if (kind < 0.65) pine(s, x, z, k);
-        else tree(s, x, z, k, kind < 0.8 ? '#5d8a2f' : '#4c7a2c');
+        if (kind < 0.65) plant(s, x, z, k, () => pineTree(s));
+        else plant(s, x, z, k, () => roundTree(s, r, kind < 0.8 ? '#5d8a2f' : '#4c7a2c'));
       }
       // a fence and two bales of hay by the road
       for (let i = 0; i < 5; i++) {
@@ -311,7 +383,7 @@ function castle(wide) {
         [5.4, 6, 0.9],
       ]) {
         s.push(x, height(x, z), z, { turn });
-        s.box(0, 0, 0, 1.1, 0.75, 0.75, '#d5ae45', { top: '#e6c566' });
+        hayBale(s);
         s.pop();
       }
       // stones and tufts of grass
@@ -346,31 +418,31 @@ function castle(wide) {
             }
         },
       },
+      // a duck and her two ducklings, painted in one place: the page moves them (see `swim`)
+      ...[0, 1, 2].map((i) => {
+        const [x, y, z] = swim(0.5);
+        return {
+          name: `duck${i}`,
+          n: 8,
+          free: true, // (nothing ever stands in front of them)
+          from: [x - 1.1, y, z - 0.45],
+          to: [x + 1.1, y + 0.9, z + 0.45],
+          /** Frame k: 4 of it going right, then 4 going left. */
+          draw(s, k) {
+            s.push(x, y, z, { turn: k < 4 ? -0.1 : Math.PI + 0.1 });
+            duck(s, k % 4, i > 0);
+            s.pop();
+          },
+        };
+      }),
       // the flags, each a little out of step with the next
-      ...FLAGS.map(([x, y, z, long, c], i) => ({
+      ...FLAGS.map(([x, y, z, long], i) => ({
         name: `flag${i}`,
         n: 6,
         from: [CASTLE_AT[0] + x - 0.1, CASTLE_AT[1] + y - 1.1, CASTLE_AT[2] + z - 0.4],
         to: [CASTLE_AT[0] + x + long, CASTLE_AT[1] + y + 0.3, CASTLE_AT[2] + z + 0.4],
         /** Frame k. */
-        draw(s, k) {
-          // how far a point `t` along the flag is lifted, and swung back, by the wind
-          const lift = (t) => wave(k / 6 + i * 0.37 - t * 0.8) * 0.22 * t;
-          atCastle(s, () => {
-            for (let q = 0; q < 3; q++) {
-              const [a, b] = [q / 3, (q + 1) / 3];
-              // the flag's top edge (up: 1) or bottom one (-1), t along it
-              const edge = (t, up) => [
-                x + long * t,
-                y - 0.4 + up * 0.4 * (1 - t * 0.85) + lift(t),
-                z - lift(t) * 1.4,
-              ];
-              s.quad(edge(a, -1), edge(a, 1), edge(b, 1), edge(b, -1), q % 2 ? shade(c, 0.86) : c, {
-                lit: 1,
-              });
-            }
-          });
-        },
+        draw: (s, k) => atCastle(s, () => castleFlag(s, i, k)),
       })),
       // the windmill's sails: a quarter turn, and it's as it was
       {
@@ -380,16 +452,8 @@ function castle(wide) {
         to: [MILL[0] + 5, 14, MILL[1] - 1],
         /** Frame k. */
         draw(s, k) {
-          s.push(MILL[0], height(...MILL) - 0.4 + 3.7 * MILL_SIZE, MILL[1] - 1.1 * MILL_SIZE, {
-            s: MILL_SIZE,
-            roll: (-k / 8) * (Math.PI / 2),
-          });
-          for (let q = 0; q < 4; q++) {
-            s.push(0, 0, 0, { roll: (q * Math.PI) / 2 });
-            s.box(0, 0, 0, 0.14, 2.9, 0.08, '#5c412a');
-            s.quad([0.07, 0.6, 0], [0.07, 2.85, 0], [0.75, 2.85, 0], [0.6, 0.6, 0], '#f1e8d2');
-            s.pop();
-          }
+          s.push(MILL[0], height(...MILL) - 0.4, MILL[1], { s: MILL_SIZE });
+          millSails(s, (k / 8) * (Math.PI / 2));
           s.pop();
         },
       },
@@ -400,14 +464,7 @@ function castle(wide) {
         from: [x - 1.1, height(x, z) - 0.1, z - 1.1],
         to: [x + 1.1, height(x, z) + 1.3, z + 1.1],
         /** Frame k. */
-        draw(s, k) {
-          atSheep(s, i, () => {
-            s.push(0.55, 0.78, 0, { roll: -0.15 - k * 0.5 });
-            s.box(0.22, -0.14, 0, 0.44, 0.28, 0.26, '#3f362e');
-            s.box(0.05, 0.02, 0, 0.18, 0.16, 0.44, '#4a4037');
-            s.pop();
-          });
-        },
+        draw: (s, k) => atSheep(s, i, () => sheepHead(s, k)),
       })),
       // the gate: its bars go up (only for a win; the page draws the light inside)
       {
@@ -416,13 +473,7 @@ function castle(wide) {
         from: [CASTLE_AT[0] - 0.9, CASTLE_AT[1], CASTLE_AT[2] - 4.4],
         to: [CASTLE_AT[0] + 0.9, CASTLE_AT[1] + 3.1, CASTLE_AT[2] - 3.5],
         /** Frame k. */
-        draw(s, k) {
-          const up = (k / 6) * 2.5;
-          atCastle(s, () => {
-            for (let x = -0.6; x < 0.7; x += 0.4) s.box(x, 0.1 + up, -4.3, 0.1, 2.9 - up, 0.09, '#5a5145');
-            for (let y = 0.6 + up; y < 3; y += 0.6) s.box(0, y, -4.3, 1.6, 0.1, 0.09, '#5a5145');
-          });
-        },
+        draw: (s, k) => atCastle(s, () => gateBars(s, (k / 6) * 2.5)),
       },
     ],
 
@@ -433,6 +484,7 @@ function castle(wide) {
         cottageSpot([-0.8, 1.32, -1.45]),
       ],
       gate: [CASTLE_AT[0], CASTLE_AT[1], CASTLE_AT[2] - 4.4],
+      swim,
     },
   };
 }
@@ -446,6 +498,37 @@ const GOLD = '#ffd84a';
 const GEMS = ['#e0403a', '#3aa0e0', '#4bc46a', '#b06be0'];
 export const BREATHS = 8; // the frames of its breathing: from breathed out to breathed in
 export const WAKES = 7; // ...and of its waking (for a win), after those
+
+/**
+ * One of its wings, from its root through its tips ([x, y, z] each): skin
+ * between long bones, its edge curving in from each to the next. k: how light
+ * it is (the far one is darker).
+ */
+function dragonWing(s, root, tips, k) {
+  const [light, deep] = DRAGON.wing.map((c) => shade(c, k));
+  const inner = shade(DRAGON.wing[1], k * 0.72);
+  for (let i = 0; i < tips.length - 1; i++) {
+    const [a, b] = [tips[i], tips[i + 1]];
+    const dip = a.map((v, q) => ((v + b[q]) / 2) * 0.84 + root[q] * 0.16);
+    const edge = i % 2 ? deep : light;
+    s.tri(root, a, dip, [inner, edge, deep]);
+    s.tri(root, dip, b, [inner, deep, edge]);
+  }
+  for (const [x, y, z] of tips) {
+    // a bone: thick at the root and thin at the tip, just in front of the skin
+    const [rx, ry, rz] = [root[0], root[1], root[2] - 0.05];
+    const long = Math.hypot(x - rx, y - ry);
+    const [ox, oy] = [-(y - ry) / long, (x - rx) / long]; // (square to it)
+    s.quad([rx - ox * 0.12, ry - oy * 0.12, rz], [rx + ox * 0.12, ry + oy * 0.12, rz], [x + ox * 0.04, y + oy * 0.04, z - 0.05], [x - ox * 0.04, y - oy * 0.04, z - 0.05], shade('#3b8551', k)); // prettier-ignore
+  }
+  const [x, y, z] = tips[0];
+  s.tri(
+    [x - 0.1, y - 0.06, z - 0.06],
+    [x - 0.2, y + 0.42, z - 0.06],
+    [x + 0.1, y - 0.02, z - 0.06],
+    shade(HORN, k)
+  ); // (its claw)
+}
 
 /**
  * The dragon, curled up on its gold, its head at the front. breath: 0 (out)
@@ -539,26 +622,110 @@ function dragon(s, breath, wake) {
     s.drum(0, 0, 0, 0.11, 0, 0.42, 4, HORN);
     s.pop();
   }
-  // the wing folded over its back: bones, with skin between them
+  // its wings, folded over its back, and opening as it wakes
   const root = [-1.2, 2.3 + up, -0.5];
   const tips = [
-    [-0.6, 4.7, 0.4],
-    [1.6, 4.35, -0.2],
-    [3.3, 2.9, -0.8],
-    [3.9, 1.5, -1],
+    [-0.6 - wake * 0.7, 4.7 + wake * 0.75, 0.4],
+    [1.6, 4.35 + wake * 0.9, -0.2],
+    [3.3 + wake * 0.35, 2.9 + wake * 0.75, -0.8],
+    [3.9 + wake * 0.3, 1.5 + wake * 0.35, -1],
   ].map(([x, y, z], i) => [x, y + up * (1.6 - i * 0.3), z]);
-  for (let i = 0; i < 3; i++) {
-    s.tri(root, tips[i], tips[i + 1], DRAGON.wing[i % 2]);
-    const [x, y, z] = tips[i];
-    s.tri(
-      [root[0] + 0.05, root[1] - 0.05, root[2] - 0.02],
-      tips[i],
-      [x + 0.1, y - 0.24, z - 0.05],
-      '#2c6a40'
-    );
-  }
+  dragonWing(
+    s,
+    [root[0] + 0.9, root[1], 0.8],
+    tips.map(([x, y, z]) => [x * 0.94 + 0.85, y * 0.94 + 0.2, z + 1.4]),
+    0.62
+  );
+  dragonWing(s, root, tips, 1);
   s.pop();
   return { nose, mouth };
+}
+
+/** An open chest of gold. */
+function chest(s, r) {
+  s.box(0, 0, 0, 2, 1, 1.25, '#7c4f2a', { top: '#f3c63f' });
+  for (const x of [-0.8, 0, 0.8]) s.box(x, 0, 0, 0.16, 1.04, 1.32, '#c9992f');
+  s.push(0, 1, 0.62, { tip: -0.95 }); // its lid, open
+  s.box(0, 0, -0.62, 2, 0.55, 1.25, '#8a5a31', { taper: 0.8 });
+  for (const x of [-0.8, 0, 0.8]) s.box(x, 0, -0.62, 0.16, 0.6, 1.3, '#c9992f', { taper: 0.8 });
+  s.pop();
+  for (let i = 0; i < 14; i++) {
+    const c = r() < 0.8 ? GOLD : pick(r, GEMS);
+    s.blob((r() - 0.5) * 1.6, 1.02 + r() * 0.18, (r() - 0.5) * 0.9, 0.16, 0.1, 0.16, c, r, { vary: 0.3 });
+  }
+}
+/** A crown with points and jewels round its rim. */
+function crown(s, r) {
+  s.drum(0, 0, 0, 0.62, 0.68, 0.4, 10, '#f0c040', { open: true, cols: ['#f0c040', '#dba92f'] });
+  for (let k = 0; k < 10; k += 2) {
+    // a point of its rim, at angle a (in tenths of a turn)
+    const at = (a, R, y) => [Math.cos((a / 10) * Math.PI * 2) * R, y, Math.sin((a / 10) * Math.PI * 2) * R];
+    s.tri(at(k, 0.68, 0.4), at(k + 0.5, 0.74, 0.95), at(k + 1, 0.68, 0.4), '#ffd95a');
+    s.blob(...at(k + 0.5, 0.68, 0.2), 0.12, 0.12, 0.12, k % 4 ? GEMS[0] : GEMS[1], r, { lumpy: 0.1 });
+  }
+}
+/** A sword with its point in the ground. */
+function sword(s, r) {
+  s.box(0, -0.4, 0, 0.34, 2.5, 0.08, '#cfd5e0');
+  s.box(0, 2.1, 0, 1.2, 0.2, 0.2, '#c99a35');
+  s.box(0, 2.3, 0, 0.2, 0.7, 0.16, '#6b4323');
+  s.blob(0, 3.1, 0, 0.18, 0.18, 0.18, GEMS[0], r, { lumpy: 0.1 });
+}
+/** A goblet of wine. */
+function goblet(s) {
+  s.drum(0, 0, 0, 0.35, 0.12, 0.14, 8, '#e3b13a');
+  s.drum(0, 0.14, 0, 0.08, 0.08, 0.35, 6, '#e3b13a');
+  s.drum(0, 0.48, 0, 0.16, 0.42, 0.5, 8, '#f3c94d', { top: '#7a1f2b' });
+}
+/** A gold coin, lying flat. */
+const goldCoin = (s) => s.drum(0, 0, 0, 0.24, 0.24, 0.08, 7, GOLD, { top: '#ffe98a' });
+/** A jewel in colour c. */
+const jewel = (s, r, c) => s.blob(0, 0.1, 0, 0.2, 0.26, 0.2, c, r, { lumpy: 0.12, vary: 0.4 });
+/** A mouse running off with a coin, going left (-x). k: 0 to 3, how its legs are. */
+function mouse(s, k) {
+  const r = seeded(9);
+  const hop = k % 2 ? 0.05 : 0;
+  s.blob(0, 0.22 + hop, 0, 0.32, 0.18, 0.18, '#c6bac4', r, { lumpy: 0.05, vary: 0.1 });
+  s.blob(-0.34, 0.27 + hop, 0, 0.17, 0.14, 0.14, '#d2c7cf', r, { lumpy: 0.05 });
+  for (const z of [-0.11, 0.11]) s.blob(-0.28, 0.45 + hop, z, 0.09, 0.1, 0.04, '#eab4b8', r, { lumpy: 0.05 });
+  s.box(-0.53, 0.23 + hop, 0, 0.06, 0.06, 0.06, '#e58d95');
+  s.box(-0.41, 0.3 + hop, -0.12, 0.06, 0.07, 0.03, '#16121a');
+  const wag = [0.05, 0.14, 0.05, -0.04][k];
+  const tail = [
+    [[0.28, 0.2 + hop, 0], 0.045],
+    [[0.55, 0.14 + wag, 0.02], 0.035],
+    [[0.85, 0.26 - wag, 0], 0.02],
+  ];
+  s.tube(tail, ['#eab4b8', '#d99fa5'], 4);
+  for (const [x, z, late] of [
+    [-0.18, -0.11, 0],
+    [0.16, -0.11, 2],
+    [-0.18, 0.11, 2],
+    [0.16, 0.11, 0],
+  ])
+    s.box(x + ((k + late) % 4 < 2 ? 0.07 : -0.07), 0, z, 0.08, 0.12, 0.07, '#a598a3');
+  s.push(0.03, 0.42 + hop, 0, { roll: 0.12 }); // (the coin on its back)
+  s.drum(0, 0, 0, 0.2, 0.2, 0.07, 8, GOLD, { top: '#ffe98a' });
+  s.pop();
+}
+/** A stone brazier, its coals glowing. */
+function brazier(s) {
+  s.drum(0, -0.2, 0, 0.5, 0.35, 2.2, 6, '#4a4450');
+  s.drum(0, 2, 0, 0.4, 0.75, 0.5, 8, '#5d5563', { top: '#c9601c' });
+}
+/** Its flames, frame k of 6 (i: which brazier it is, as no two burn alike). */
+function flames(s, i, k) {
+  const flick = seeded(400 + i * 40 + k);
+  for (const [dx, tall, c, near] of [
+    [-0.32, 1.05, '#f2701d', 0.3],
+    [0.32, 1, '#f2701d', 0.3],
+    [0, 1.7, '#ff9a2a', 0.32],
+    [0, 0.95, '#ffe27a', 0.36],
+  ]) {
+    const h = tall * between(flick, 0.72, 1.15);
+    const lean = between(flick, -0.22, 0.22);
+    s.tri([dx - 0.34, 2.45, -near], [dx + lean, 2.45 + h, -near], [dx + 0.34, 2.45, -near], c, { lit: 1 });
+  }
 }
 
 /** A cave full of treasure, open to the night sky, with the dragon asleep on the heap. */
@@ -567,6 +734,7 @@ function treasure(wide) {
   const bumps = cloudy(15);
   const patches = cloudy(16);
   const broad = 1 + wide * 0.6; // a wide window has a wider cave
+  const tight = 1 - clamp(wide / 0.25); // 1 on a phone held upright, where what's at the sides is brought in
   /** How deep the gold is. */
   const heap = (x, z) => 3.1 * Math.exp(-((x / (5.2 * broad)) ** 2 + ((z - 13) / 4.6) ** 2));
   /** How high the ground is: the gold on a bumpy floor that rises at the walls. */
@@ -592,6 +760,12 @@ function treasure(wide) {
     const z = 3 + r() * 13;
     if (heap(x, z) > 0.12 + r() * 0.5) loose.push([x, z, r() < 0.86 ? null : pick(r, GEMS)]);
   }
+
+  /** Where the mouse runs: `t` (0 to 1) of the way across the cave's floor at the front, from right to left. */
+  const run = (t) => {
+    const x = (1 - t * 2) * (3.4 + wide * 7.5);
+    return [x, height(x, 2.6), 2.6];
+  };
 
   return {
     view: { eye: [0, 8.8, -6.5], at: [0, 3.9 + wide * 0.4, 11], tall: 0.6 - wide * 0.17 },
@@ -649,54 +823,35 @@ function treasure(wide) {
         });
       }
       for (const [x, y, z] of braziers) {
-        s.drum(x, y - 0.2, z, 0.5, 0.35, 2.2, 6, '#4a4450');
-        s.drum(x, y + 2, z, 0.4, 0.75, 0.5, 8, '#5d5563', { top: '#c9601c' });
+        s.push(x, y, z);
+        brazier(s);
+        s.pop();
       }
 
       // a chest of gold
-      s.push(-3.6, height(-3.6, 6) - 0.1, 6, { turn: 0.55 });
-      s.box(0, 0, 0, 2, 1, 1.25, '#7c4f2a', { top: '#f3c63f' });
-      for (const x of [-0.8, 0, 0.8]) s.box(x, 0, 0, 0.16, 1.04, 1.32, '#c9992f');
-      s.push(0, 1, 0.62, { tip: -0.95 }); // its lid, open
-      s.box(0, 0, -0.62, 2, 0.55, 1.25, '#8a5a31', { taper: 0.8 });
-      for (const x of [-0.8, 0, 0.8]) s.box(x, 0, -0.62, 0.16, 0.6, 1.3, '#c9992f', { taper: 0.8 });
-      s.pop();
-      for (let i = 0; i < 14; i++) {
-        const c = r() < 0.8 ? GOLD : pick(r, GEMS);
-        s.blob((r() - 0.5) * 1.6, 1.02 + r() * 0.18, (r() - 0.5) * 0.9, 0.16, 0.1, 0.16, c, r, { vary: 0.3 });
-      }
+      const CHEST = -3.6 + tight * 1.3;
+      s.push(CHEST, height(CHEST, 6) - 0.1, 6, { turn: 0.55 });
+      chest(s, r);
       s.pop();
       // a crown
-      s.push(3.1, height(3.1, 6.6) + 0.1, 6.6, { turn: 0.2, s: 1.1 });
-      s.drum(0, 0, 0, 0.62, 0.68, 0.4, 10, '#f0c040', { open: true, cols: ['#f0c040', '#dba92f'] });
-      for (let k = 0; k < 10; k += 2) {
-        // a point of its rim, at angle a (in tenths of a turn)
-        const at = (a, R, y) => [
-          Math.cos((a / 10) * Math.PI * 2) * R,
-          y,
-          Math.sin((a / 10) * Math.PI * 2) * R,
-        ];
-        s.tri(at(k, 0.68, 0.4), at(k + 0.5, 0.74, 0.95), at(k + 1, 0.68, 0.4), '#ffd95a');
-        s.blob(...at(k + 0.5, 0.68, 0.2), 0.12, 0.12, 0.12, k % 4 ? GEMS[0] : GEMS[1], r, { lumpy: 0.1 });
-      }
+      const CROWN = 3.1 - tight * 0.55;
+      s.push(CROWN, height(CROWN, 6.6) + 0.1, 6.6, { turn: 0.2, s: 1.1 });
+      crown(s, r);
       s.pop();
       // a sword stuck in the gold
-      s.push(4.6, height(4.6, 10) + 0.2, 10, { turn: 0.3, tip: 0.18, roll: -0.22 });
-      s.box(0, -0.4, 0, 0.34, 2.5, 0.08, '#cfd5e0');
-      s.box(0, 2.1, 0, 1.2, 0.2, 0.2, '#c99a35');
-      s.box(0, 2.3, 0, 0.2, 0.7, 0.16, '#6b4323');
-      s.blob(0, 3.1, 0, 0.18, 0.18, 0.18, GEMS[0], r, { lumpy: 0.1 });
+      const SWORD = [4.6 - tight * 0.85, 10 - tight * 0.5];
+      s.push(SWORD[0], height(...SWORD) + 0.2, SWORD[1], { turn: 0.3, tip: 0.18, roll: -0.22 });
+      sword(s, r);
       s.pop();
       // a goblet
-      s.push(-1.2, height(-1.2, 4.4), 4.4, { turn: 0.4 });
-      s.drum(0, 0, 0, 0.35, 0.12, 0.14, 8, '#e3b13a');
-      s.drum(0, 0.14, 0, 0.08, 0.08, 0.35, 6, '#e3b13a');
-      s.drum(0, 0.48, 0, 0.16, 0.42, 0.5, 8, '#f3c94d', { top: '#7a1f2b' });
+      const GOBLET = -1.2 + tight;
+      s.push(GOBLET, height(GOBLET, 4.4), 4.4, { turn: 0.4 });
+      goblet(s);
       s.pop();
       for (const [x, z, gem] of loose) {
         s.push(x, height(x, z) + 0.02, z, { turn: r() * 6, tip: (r() - 0.5) * 0.8, roll: (r() - 0.5) * 0.8 });
-        if (gem) s.blob(0, 0.1, 0, 0.2, 0.26, 0.2, gem, r, { lumpy: 0.12, vary: 0.4 });
-        else s.drum(0, 0, 0, 0.24, 0.24, 0.08, 7, GOLD, { top: '#ffe98a' });
+        if (gem) jewel(s, r, gem);
+        else goldCoin(s);
         s.pop();
       }
     },
@@ -710,35 +865,34 @@ function treasure(wide) {
         to: [x + 0.9, y + 4.6, z + 0.1],
         /** Frame k. */
         draw(s, k) {
-          const flick = seeded(400 + i * 40 + k);
-          for (const [dx, tall, c, near] of [
-            [-0.32, 1.05, '#f2701d', 0.3],
-            [0.32, 1, '#f2701d', 0.3],
-            [0, 1.7, '#ff9a2a', 0.32],
-            [0, 0.95, '#ffe27a', 0.36],
-          ]) {
-            const h = tall * between(flick, 0.72, 1.15);
-            const lean = between(flick, -0.22, 0.22);
-            const low = y + 2.45;
-            s.tri(
-              [x + dx - 0.34, low, z - near],
-              [x + dx + lean, low + h, z - near],
-              [x + dx + 0.34, low, z - near],
-              c,
-              { lit: 1 }
-            );
-          }
+          s.push(x, y, z);
+          flames(s, i, k);
+          s.pop();
         },
       })),
       {
         name: 'dragon',
         n: BREATHS + WAKES,
         from: [-5, 1.6, 8.4],
-        to: [5.4, 8.2, 16],
+        to: [5.6, 9.2, 16],
         /** Frame k: breathing, then waking. */
         draw(s, k) {
           if (k < BREATHS) dragon(s, k / (BREATHS - 1), 0);
           else dragon(s, 0, (k - BREATHS + 1) / WAKES);
+        },
+      },
+      // the mouse, painted in one place: the page moves it (see `run`)
+      {
+        name: 'mouse',
+        n: 4,
+        free: true, // (nothing stands in front of it)
+        from: [run(0.5)[0] - 0.7, run(0.5)[1], 2.2],
+        to: [run(0.5)[0] + 1, run(0.5)[1] + 0.8, 3],
+        /** Frame k. */
+        draw(s, k) {
+          s.push(...run(0.5));
+          mouse(s, k);
+          s.pop();
         },
       },
     ],
@@ -749,6 +903,7 @@ function treasure(wide) {
       // where the gold catches the light
       glints: loose.filter((_, i) => i % 5 === 0).map(([x, z]) => [x, height(x, z) + 0.15, z]),
       braziers: braziers.map(([x, y, z]) => [x, y + 2.9, z - 0.3]),
+      run,
     },
   };
 }

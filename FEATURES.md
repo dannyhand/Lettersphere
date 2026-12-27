@@ -91,12 +91,19 @@ goes away.
 - Special themes also change how the squares and wheel look
   (`css/themes-special.css`). Free: High contrast, Monochrome, Color-safe
   (blue/orange plus patterns, for colour-blind players), Night Red (dim red on
-  black, still background), Castle and Treasure (below), Neon. Token: 3 more Neons, Newspaper (a printed
-  crossword grid), Blueprint (dashed outlines), Prism (each word its own
-  colour), Winter Lights (snow on the squares, lights round the wheel).
+  black, for playing in the dark: its background, a camp under the stars, keeps
+  still, and its win is dim too), Castle and Treasure (below), Neon (a sports car
+  on the road to the sunset). Token: Neon Blue (a city by the water; win: a carp of
+  light swims over it), Neon Orange (a concert; win: the bass drops), Neon Yellow
+  (the pinball table), Newspaper (a printed crossword grid, and engravings that
+  move), Blueprint (dashed outlines, and a rocket that's built and flies off at a
+  win), Prism (each word its own colour, in a sunny room of crystals), Winter Lights
+  (snow on the squares, lights round the wheel, and a village whose lights come on
+  at a win).
 - Castle and Treasure (free) look like an old computer game: 3D scenes in big
-  pixels (a castle by day with a windmill, sheep and waving flags; a dragon
-  asleep on its gold), with every page in cut stone and pixel lettering
+  pixels (a castle by day with a windmill, sheep, ducks and waving flags; a dragon
+  asleep on its gold, and a mouse that runs off with a coin now and then), with
+  every page in cut stone and pixel lettering
   (`css/themes-retro.css`). Their wins: the gate opens and fireworks go up
   behind the castle; the dragon wakes and breathes fire while coins rain down.
   The scenes are painted once, off the game's thread, and played on one small
@@ -105,9 +112,11 @@ goes away.
   out of search): a page to pick a theme, then the theme's whole moving
   background (a tap plays its win; taps while it plays do nothing) over a grid
   of everything in it. Each thing opens to fill the window, with arrows, swipes
-  and arrow keys to the next one. All 18 light, 21 semi-dark and 18 dark themes so
-  far; Cosmos and Rainy Window also have their older scene there, as "Classic",
-  and Seaside the beach things that aren't in its scene.
+  and arrow keys to the next one. Every theme that has a scene is there: 18 light,
+  21 semi-dark, 18 dark and 11 special (all but High contrast, Monochrome and
+  Color-safe). Cosmos and Rainy Window also have their older scene there, as
+  "Classic", and Seaside the beach things that aren't in its scene. Castle's and
+  Treasure's things are 3D models that turn round.
   Each theme is a JS and a CSS file of its own (`gallery/themes/`), loaded when
   it's opened, that anyone can copy into a project of theirs; links at the bottom
   of its page download them.
@@ -381,7 +390,6 @@ goes away.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
 - One more theme Danny liked the idea of: Balloons (light).
-- The special themes in the Gallery (Castle, Treasure, the Neons, Newspaper,
-  Blueprint, Prism and Winter Lights), and a link to it from the game.
+- A link to the Gallery from the game.
 - 12 rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
   crocodile, duck, camel, phoenix, spider, alien, black cat, peacock).
