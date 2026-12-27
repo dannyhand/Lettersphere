@@ -5039,10 +5039,12 @@ body.help-new .stat-help svg {
   align-items: center;
   padding-top: 26px;
 }
-/* the event's icon in the top-right corner (holly for Christmas) */
-.event-card:focus {
+/* (a card that takes the focus when it opens, for the keys: no ring round it) */
+.event-card:focus,
+#confirm-card:focus {
   outline: none;
 }
+/* the event's icon in the top-right corner (holly for Christmas) */
 .event-icon {
   position: absolute;
   top: 6px;

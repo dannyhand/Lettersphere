@@ -754,7 +754,9 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
   Ranks.update();
   const newRanks = Ranks.news();
   if (newRanks.length) notes.unshift(tr('win.newRank', { name: Ranks.name(newRanks[newRanks.length - 1]) }));
-  Ranks.markTold();
+  // (A player who was quick to leave the level doesn't see this card: a new
+  // rank then gets its own on the menu, and achievements are told in a toast.)
+  if (game.visible) Ranks.markTold();
   const seal = $('win-seal');
   seal.hidden = Ranks.index() < 0;
   seal.closest('.win-card').classList.toggle('has-seal', !seal.hidden); // (the title makes room: css/ranks.css)
@@ -773,6 +775,7 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
   fillPetGifts($('win-pets'), petWin.earned, openPet).catch(() => {}); // (offline: just the words)
   if (Pets.news().length) offerPetCard(2000);
   // achievements just earned
+  if (!game.visible) announceAchievements();
   for (const a of Achievements.check().reverse())
     notes.unshift(
       a.name.endsWith('!')
@@ -830,6 +833,8 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
       280 + (i - 1) * 70 + 120
     );
 
+  // (a button of the last card's can still have the focus: on a new one, Enter means Next)
+  if ($('win-overlay').contains(document.activeElement)) document.activeElement.blur();
   $('win-overlay').hidden = false;
   if (hasNext) Levels.prefetch(n + 1);
 }
@@ -1334,7 +1339,7 @@ function show(name) {
     .querySelectorAll('.screen')
     .forEach((s) => s.classList.toggle('active', s.dataset.screen === name));
   if (name === 'play') {
-    game.resume();
+    holdForPopups(); // the timer runs, unless something is open over the level
     placeShopTipSoon(); // (back from Themes or Options: another theme's colours, or longer words)
   } else {
     game.pause();

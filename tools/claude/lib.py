@@ -195,9 +195,10 @@ async def serve(route, root, app=None):
 
 
 # Errors that say nothing about the game: a file that didn't come (the missing ones are noted by
-# name, and the game's server is never there), and requests cut short by going to the next page
-# (Firefox's words for it, then WebKit's).
-NOT_OURS = ('Failed to load resource', 'AbortError: The operation was aborted', 'due to access control checks')
+# name, and the game's server is never there); requests cut short by going to the next page
+# (Firefox's words for it, then WebKit's); and WebKit's note that something told of its new size will
+# be told of the next one a frame later.
+NOT_OURS = ('Failed to load resource', 'AbortError: The operation was aborted', 'due to access control checks', 'ResizeObserver loop')
 
 
 def noted(kind, text, problems):
