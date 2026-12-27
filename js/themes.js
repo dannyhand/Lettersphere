@@ -75,7 +75,7 @@ export const THEMES = [
     accent: '#3d6df2',
     accentText: '#ffffff',
     accent2: '#ffb020',
-    cellEmpty: '#dde4f0',
+    cellEmpty: '#d0dbee',
     shadow: '28, 35, 51',
   }),
   theme('mint', 'Mint', 'light', {

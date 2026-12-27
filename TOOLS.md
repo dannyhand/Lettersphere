@@ -458,22 +458,19 @@ three files in `gallery/themes/`: `<id>.js` and `<id>.css`, which draw it and
 need nothing else, and `<id>.webp`, its picture on the first page.
 
 The game has its own copy of the art, in `js/backgrounds-*.js`, so **a change to
-one belongs in the other too**. For most themes a script makes the Gallery's
-copy from the game's, with a recipe for the rest
+one belongs in the other too**. A script makes the Gallery's copy from the
+game's, with a recipe for the rest
 ([make-gallery-theme.mjs](#make-gallery-thememjs-a-themes-gallery-files-from-the-games-code)):
 run it again after changing the game's, and change the recipe, not the two
-files, which it writes over. Daylight, Mint and Coral have no recipe: they were
-written by hand, and are changed by hand.
+files, which it writes over.
 
 To add a theme:
-1. Write its recipe and run `make-gallery-theme.mjs`. Or write its two files:
-   `gallery/themes/mint.js` is a good one to start from. It has the whole
-   background, its win, a function for each thing in it, and `items`, the list
-   the page shows. Use the same seed and draw things in the same order as the
-   game does, and the background comes out the same. If a script has to move
-   something in it, `begin(place)` starts that and gives back a function that
-   stops it (`constellations.js`); an item's `win` plays when it's tapped in the
-   big view.
+1. Write its recipe and run `make-gallery-theme.mjs`
+   (`gallery-recipes/mint.txt` is a good one to start from). Its `.js` gets the
+   whole background, its win, a function for each thing in it, and `items`, the
+   list the page shows. If a script has to move something in it, `begin(place)`
+   starts that and gives back a function that stops it (`constellations.js`); an
+   item's `win` plays when it's tapped in the big view.
 2. Add its id to `READY` in `gallery/gallery.js`.
 3. Make its picture, and check it:
 

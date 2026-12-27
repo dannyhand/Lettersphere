@@ -367,7 +367,7 @@ function rename(old) {
   return name;
 }
 // The game's names for its backgrounds' classes, animations and ids: b, a letter for the file, -name.
-const NAMES = /(?<![\w/-])b[a-z]-(?!kit)([A-Za-z][\w]*(?:-[\w]+)*)/g;
+const NAMES = /(?<![\w/-])b[a-z]-(?!kit\b)([A-Za-z][\w]*(?:-[\w]+)*)/g;
 // (the classes that the recipe has a style of its own for, by themselves: checked below against the game's)
 const ownClasses = new Set(
   [...`${recipe.css ?? ''}\n${recipe.extrascss ?? ''}`.matchAll(new RegExp(`^\\.(${id}-[\\w-]+)(?=\\s*[,{])`, 'gm'))].map((m) => m[1])
