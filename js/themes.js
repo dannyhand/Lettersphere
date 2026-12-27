@@ -903,8 +903,9 @@ export const THEMES = [
     wheelLetter: '#ffe23f',
     scheme: 'dark',
   }),
-  // 80s synthwave / Outrun: deep purple, hot pink and electric cyan, with glow
-  // (see [data-theme='neon'] in css/style.css).
+  // The 1980s' idea of the future: deep purple, hot pink and electric cyan, with
+  // glow (see [data-theme='neon'] in css/style.css). A sports car drives into a
+  // striped sunset through a glowing grid (js/backgrounds-neon.js).
   theme('neon', 'Neon', 'special', {
     bg: '#14002e',
     surface: '#220a44',

@@ -80,6 +80,7 @@ const READY = [
   'campfire',
   'fireworks',
   'crystal-cave',
+  'neon',
 ];
 
 const main = document.getElementById('gallery');

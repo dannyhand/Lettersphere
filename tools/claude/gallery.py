@@ -215,7 +215,13 @@ WINS = """async (theme) => {
   }
   for (const item of items.filter((i) => i.win)) {
     stage.innerHTML = item.fills ? item.draw(360, 360) : item.draw(300);
-    play(`the win of "${item.id}"`, document.body, () => item.win(stage), () => document.body.innerHTML);
+    // (one that only moves what's there, by script, shows in the animations)
+    play(
+      `the win of "${item.id}"`,
+      document.body,
+      () => item.win(stage),
+      () => document.body.innerHTML + stage.getAnimations({ subtree: true }).length
+    );
   }
   await new Promise((done) => setTimeout(done, 400));
   link.remove();
