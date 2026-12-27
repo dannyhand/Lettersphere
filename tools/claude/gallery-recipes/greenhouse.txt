@@ -1,8 +1,8 @@
 @@about
-Inside an old glasshouse: a great fan window in white ironwork with clouds going by outside, hanging baskets, palms, orchids and pots on the potting bench, big leaves in the corners, butterflies and a ladybird. It's all SVG, moved by CSS.
+Inside an old glasshouse: a great fan window of tinted glass in white ironwork, with a garden outside and clouds going by, hanging baskets, palms, orchids and pots on the potting bench, big leaves in the corners, butterflies and a ladybird. It's all SVG, moved by CSS.
 @@one butterflyAt
 @@call butterflyAt(160, 1)
-@@win Butterflies pour up off the flowers, blossom bursts out along the bench and under the baskets, and the mist in the roof makes a rainbow.
+@@win Everything comes into flower: flowers spring up along the bench and blossom bursts out under the baskets, butterflies pour up, and the mist in the roof makes a rainbow.
 @@things
 /** An orchid in its pot, `size` px tall. petal and lip: its flowers' colours. */
 export const pottedOrchid = (size, petal = '#c2378f', lip = '#7d1f5d') =>
@@ -106,6 +106,22 @@ export function archWindow(w, h) {
     `<path d="M0 ${fx(y)}H${fx(w)}M0 ${fx(y + M * 0.03)}H${fx(w)}" style="${bar(M * 0.012)}"/>`;
   return box(w, h, screen(fanWindow(w / 2, y, rx, ry, M) + beam), 'greenhouse-cut');
 }
+
+/** The garden outside, with its fountain and its hedge of roses, filling a box of `w` x `h` px. Another `seed` plants other trees. */
+export function garden(w, h, seed = 9) {
+  const M = Math.min(w * 1.1, h * 1.9);
+  const foot = Math.min(h, h / 2 + M * 0.27);
+  return box(
+    w,
+    h,
+    screen(gardenOutside(seeded(seed), w, M, foot) + `<rect y="${fx(foot - 0.5)}" width="${fx(w)}" height="${fx(h - foot + 1)}" style="fill:#d5e6c5"/>`),
+    'greenhouse-cut'
+  );
+}
+
+/** One of the flowers that spring up in the win, `size` px tall, nodding. kind: 0 is a daisy, 1 a tulip, 2 a cosmos, 3 a yellow one, 4 a lilac one. */
+export const flower = (size, kind = 0) =>
+  box(size, size, nodding(size, 0.98, `<g transform="scale(${fx((size * 0.86) / 100)})">${SPRUNG[kind % SPRUNG.length]}</g>`, 0));
 
 /** The rainbow of the win, filling a box of `w` x `h` px, brightening and fading. */
 export function rainbow(w, h) {
@@ -241,12 +257,16 @@ const nodding = (size, down, inner, over) =>
 { id: 'cactus', name: { en: 'Cactus in flower', es: 'Cactus en flor' }, draw: (s) => roundCactus(s) },
 { id: 'monstera', name: { en: 'Monstera leaf', es: 'Hoja de monstera' }, draw: (s) => monsteraLeaf(s) },
 { id: 'orange-butterfly', name: { en: 'Orange butterfly', es: 'Mariposa naranja' }, draw: (s) => butterflyAt(s, 0) },
+{ id: 'garden', name: { en: 'Garden', es: 'Jardín' }, fills: true, wide: true, draw: (w, h) => garden(w, h) },
+{ id: 'daisy', name: { en: 'Daisy', es: 'Margarita' }, draw: (s) => flower(s, 0) },
 { id: 'watering-can', name: { en: 'Watering can', es: 'Regadera' }, draw: (s) => waterCan(s) },
 { id: 'white-orchid', name: { en: 'White orchid', es: 'Orquídea blanca' }, draw: (s) => pottedOrchid(s, '#f8e9f4', '#c2378f') },
 { id: 'bench', name: { en: 'Potting bench', es: 'Mesa de cultivo' }, fills: true, wide: true, draw: (w, h) => bench(w, h) },
+{ id: 'tulip', name: { en: 'Tulip', es: 'Tulipán' }, draw: (s) => flower(s, 1) },
 { id: 'ladybird', name: { en: 'Ladybug', es: 'Mariquita' }, draw: (s) => ladybird(s) },
 { id: 'snake-plant', name: { en: 'Snake plant', es: 'Sansevieria' }, draw: (s) => tallSnakePlant(s) },
 { id: 'yellow-butterfly', name: { en: 'Yellow butterfly', es: 'Mariposa amarilla' }, draw: (s) => butterflyAt(s, 2) },
+{ id: 'cosmos', name: { en: 'Cosmos', es: 'Cosmos' }, draw: (s) => flower(s, 2) },
 { id: 'succulent', name: { en: 'Succulent', es: 'Suculenta' }, draw: (s) => pottedSucculent(s) },
 { id: 'orchid-flower', name: { en: 'Orchid flower', es: 'Flor de orquídea' }, draw: (s) => orchidFlower(s) },
 { id: 'fern', name: { en: 'Potted fern', es: 'Helecho en maceta' }, draw: (s) => fern(s) },

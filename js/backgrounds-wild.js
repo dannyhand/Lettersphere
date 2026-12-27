@@ -36,6 +36,7 @@ import {
   starDust,
   timing,
   strip,
+  go,
 } from './bg-kit.js';
 import { pine, pineBough, fireOf } from './backgrounds-nature.js';
 
@@ -2091,13 +2092,105 @@ function fanWindow(cx, y, rx, ry, M) {
     const a = Math.PI * (i / FAN_SPOKES);
     thin += `M${fx(cx - Math.cos(a) * rx * 0.2)} ${fx(y - Math.sin(a) * ry * 0.2)}L${fx(cx - Math.cos(a) * rx)} ${fx(y - Math.sin(a) * ry)}`;
   }
+  // its glass is tinted, each colour in every other pane: two rings of them, and a rising sun in the hub
+  const tints = { '#ffd0dc': '', '#fff0b8': '', '#cfe6f7': '', '#d9f0d0': '' };
+  const colours = Object.keys(tints);
+  /** The corner of a pane, `f` of the way out and `i` spokes round. */
+  const at = (f, i) => {
+    const a = Math.PI * (i / FAN_SPOKES);
+    return `${fx(cx - Math.cos(a) * rx * f)} ${fx(y - Math.sin(a) * ry * f)}`;
+  };
+  for (let i = 0; i < FAN_SPOKES; i++)
+    for (const [from, to, first] of [
+      [0.2, 0.46, 0],
+      [0.74, 1, 2],
+    ])
+      tints[colours[first + (i % 2)]] +=
+        `M${at(from, i)}L${at(to, i)}A${fx(rx * to)} ${fx(ry * to)} 0 0 1 ${at(to, i + 1)}L${at(from, i + 1)}A${fx(rx * from)} ${fx(ry * from)} 0 0 0 ${at(from, i)}Z`;
   return (
+    colours.map((c) => `<path d="${tints[c]}" style="fill:${c};fill-opacity:.5"/>`).join('') +
     `<path d="${thin}" style="${bar(M * 0.006)}"/>` +
     // the arch itself, and the hub
     `<path d="${arc(1)}" style="${bar(M * 0.016)}"/>` +
-    `<path d="${arc(0.2)}Z" style="fill:#eaf3e4;stroke:${IRON};stroke-width:${fx(Math.max(1, M * 0.009))}"/>`
+    `<path d="${arc(0.2)}Z" style="fill:#fff3c4;stroke:${IRON};stroke-width:${fx(Math.max(1, M * 0.009))}"/>`
   );
 }
+/**
+ * The garden outside, pale with distance, seen through the glass down to
+ * `foot`: trees, a lawn with a fountain in the middle, and a hedge of roses.
+ * M: what its sizes are parts of.
+ */
+function gardenOutside(r, W, M, foot) {
+  const lawn = foot - M * 0.085; // where the grass begins
+  const parts = { '#e4f0e0': '', '#d8e9d6': '', '#cbe1cb': '', '#c8d8c2': '', '#bcd9bd': '' };
+  const [far, mid, near, trunk, hedge] = Object.keys(parts);
+  /** A tree with a lumpy round head, q px from its middle to its edge, its foot at (x, y). */
+  const tree = (colour, x, y, q, tall) => {
+    const top = y - tall;
+    parts[colour] +=
+      oval(x, top, q, q * 0.95) +
+      oval(x - q * 0.62, top + q * 0.42, q * 0.66, q * 0.62) +
+      oval(x + q * 0.6, top + q * 0.46, q * 0.7, q * 0.62) +
+      oval(x - q * 0.34, top - q * 0.5, q * 0.6, q * 0.56);
+    parts[trunk] +=
+      `M${fx(x - q * 0.09)} ${fx(y)}L${fx(x - q * 0.05)} ${fx(top + q * 0.4)}H${fx(x + q * 0.05)}L${fx(x + q * 0.09)} ${fx(y)}Z`;
+  };
+  for (let x = -M * 0.04; x < W + M * 0.1; x += M * between(r, 0.1, 0.16)) {
+    const q = M * between(r, 0.075, 0.12);
+    parts[far] += oval(x, lawn - q * 0.5, q, q * 1.1);
+  }
+  // poplars in pairs, then trees with trunks, leaving the middle clear for the fountain
+  for (const [f, tall] of [
+    [0.35, 0.34],
+    [0.41, 0.28],
+    [0.6, 0.3],
+    [0.66, 0.36],
+  ])
+    parts[mid] += oval(W * f, lawn - M * tall * 0.5, M * 0.026, M * tall * 0.54);
+  for (const [f, q, tall, colour] of [
+    [0.06, 0.12, 0.2, mid],
+    [0.2, 0.1, 0.15, near],
+    [0.8, 0.11, 0.17, near],
+    [0.95, 0.13, 0.22, mid],
+  ])
+    tree(colour, W * f, lawn + M * 0.012, M * q, M * tall);
+  // the hedge, clipped flat
+  const h = M * 0.045;
+  for (const [x0, x1] of [
+    [-M * 0.02, W / 2 - M * 0.17],
+    [W / 2 + M * 0.17, W + M * 0.02],
+  ])
+    parts[hedge] +=
+      `M${fx(x0)} ${fx(foot)}V${fx(foot - h)}Q${fx(x0)} ${fx(foot - h * 1.2)} ${fx(x0 + h * 0.3)} ${fx(foot - h * 1.2)}H${fx(x1 - h * 0.3)}Q${fx(x1)} ${fx(foot - h * 1.2)} ${fx(x1)} ${fx(foot - h)}V${fx(foot)}Z`;
+  const roses = { '#f2c4d9': '', '#fbe9ee': '' };
+  for (let x = M * 0.03, k = 0; x < W; x += M * between(r, 0.035, 0.06), k++)
+    if (Math.abs(x - W / 2) > M * 0.19)
+      roses[k % 2 ? '#fbe9ee' : '#f2c4d9'] += oval(
+        x,
+        foot - h * between(r, 0.3, 1.05),
+        M * 0.0085,
+        M * 0.0085
+      );
+  // the fountain: two bowls on a stem, and the water falling from each
+  const u = M * 0.01;
+  const stone = `M-8.500 0L-7 -3.400H7L8.500 0ZM-1.300 -3H1.300L.9 -9H-.9ZM-5.200 -10.400H5.200Q4 -7.600 0 -7.600Q-4 -7.600 -5.200 -10.400ZM-.8 -10H.8V-14H-.8ZM-2.700 -15.200H2.700Q2 -13.400 0 -13.400Q-2 -13.400 -2.700 -15.200Z`;
+  const water =
+    'M0-15.500V-18.500M-.1-18.300Q-1.200-20.300-2.300-15.600M.1-18.300Q1.200-20.300 2.300-15.600M-.1-18.300Q-.6-20.600-1.100-15.800M.1-18.300Q.6-20.600 1.100-15.800M-2.600-15.200Q-3.900-15-4.100-10.800M2.600-15.200Q3.900-15 4.100-10.800M-2-15.200Q-2.900-14.500-3-10.800M2-15.200Q2.900-14.500 3-10.800M-5.100-10.400Q-6.500-10-6.700-3.600M5.100-10.400Q6.500-10 6.700-3.600M-4.400-10Q-5.500-9.500-5.600-3.600M4.400-10Q5.500-9.500 5.600-3.600M-3.400-9.500Q-4.300-9-4.400-3.600M3.400-9.500Q4.300-9 4.400-3.600';
+  /** A drawing for each colour in a list of them: { colour: path data }. */
+  const paths = (list) => Object.entries(list).map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`);
+  const [a, b, c, d, e] = paths(parts);
+  return (
+    a +
+    b +
+    d +
+    c +
+    `<rect y="${fx(lawn)}" width="${fx(W)}" height="${fx(foot - lawn + 1)}" style="fill:#e0efcf"/><path d="M${fx(W / 2 - M * 0.05)} ${fx(lawn)}H${fx(W / 2 + M * 0.05)}L${fx(W / 2 + M * 0.13)} ${fx(foot)}H${fx(W / 2 - M * 0.13)}Z" style="fill:#f1ede0"/>` +
+    `<g transform="translate(${fx(W / 2)} ${fx(foot - M * 0.02)}) scale(${fx(u)})"><path d="${water}" style="fill:none;stroke:#fff;stroke-width:.42;stroke-linecap:round"/><path d="${stone}" style="fill:#cdd8ce"/></g>` +
+    e +
+    paths(roses).join('')
+  );
+}
+
 /** The low brick wall from `y` down, and the stone sill along its top. M sets how big its bricks are. */
 function brickWall(W, H, y, M) {
   const [bw, bh] = [M * 0.08, M * 0.03];
@@ -2160,7 +2253,11 @@ function pottingBench(r, W, H, M, y) {
   return front;
 }
 
-/** Greenhouse: inside an old glasshouse: a great fan window in white ironwork, hanging baskets, orchids on the potting bench, big leaves and butterflies. */
+/**
+ * Greenhouse: inside an old glasshouse, with a garden outside: a great fan
+ * window of tinted glass in white ironwork, hanging baskets, orchids on the
+ * potting bench, big leaves and butterflies.
+ */
 function greenhouse(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -2177,13 +2274,8 @@ function greenhouse(r) {
   layout.bench = bench;
   layout.fan = [cx, eaves, rx, ry];
 
-  // ---- outside, through the glass: trees, soft with distance ----
-  let art = '';
-  for (let i = 0; i < Math.round(W / (M * 0.16)) + 3; i++) {
-    const x = W * between(r, -0.05, 1.05);
-    const R = M * between(r, 0.1, 0.22);
-    art += `<circle cx="${fx(x)}" cy="${fx(sill - R * between(r, 0.2, 0.9))}" r="${fx(R)}" style="fill:${pick(r, ['#dcecd3', '#d3e7d6', '#e2efd6'])};fill-opacity:.8"/>`;
-  }
+  // ---- outside, through the glass ----
+  let art = gardenOutside(r, W, M, sill);
   // ---- the glasshouse: panes that catch the light, then the ironwork ----
   const gap = M * 0.17; // between uprights
   const ups = [];
@@ -2434,7 +2526,31 @@ const RAINBOW = ['#ff8a8a', '#ffc27a', '#fff09a', '#a9e6a3', '#9ccdf7', '#c7a9f2
   })
   .join('');
 
-/** Win: butterflies pour up off the flowers, blossom bursts out along the bench and under the baskets, and the mist in the roof makes a rainbow (everything stirs faster). */
+// The flowers that spring up in the win, each on its stem with its foot at (0, 0), about 100 tall.
+const SPRUNG = (() => {
+  /** A stem `h` tall with a leaf to each side, and what grows on top of it. */
+  const stem = (h, head) =>
+    `<path d="M0 0C3 ${-h * 0.4} -3 ${-h * 0.7} 0 ${-h}" style="fill:none;stroke:${LEAF[1]};stroke-width:3;stroke-linecap:round"/><path d="M1 ${-h * 0.2}C14 ${-h * 0.26} 20 ${-h * 0.42} 22 ${-h * 0.56}C10 ${-h * 0.5} 3 ${-h * 0.38} 1 ${-h * 0.2}ZM0 ${-h * 0.34}C-13 ${-h * 0.4} -18 ${-h * 0.54} -19 ${-h * 0.66}C-9 ${-h * 0.6} -2 ${-h * 0.5} 0 ${-h * 0.34}Z" style="fill:${LEAF[2]}"/><g transform="translate(0 ${-h})">${head}</g>`;
+  /** Petals all round, `n` of them, `long` by `wide`, and an eye. */
+  const daisy = (n, long, wide, c, shade, eye) =>
+    `<path d="${Array.from({ length: n }, (_, k) => oval(...go(0, 0, (k * 360) / n, long * 0.62), wide / 2, long / 2, (k * 360) / n)).join('')}" style="fill:${c};stroke:${shade};stroke-width:1"/><circle r="${long * 0.27}" style="fill:${eye}"/>`;
+  return [
+    stem(78, daisy(11, 19, 8, '#ffffff', '#dfe6e4', '#ffd84d')),
+    stem(
+      84,
+      '<path d="M-14 -20C-16 -5 -9 6 0 6C9 6 16 -5 14 -20C10 -14 6 -13 0 -24C-6 -13 -10 -14 -14 -20Z" style="fill:#ec5a93"/><path d="M0 -24C-6 -14 -5 -2 0 6C5 -2 6 -14 0 -24Z" style="fill:#ff8fb8"/>'
+    ),
+    stem(70, daisy(8, 20, 13, '#f58ac0', '#d95fa0', '#fff0a8')),
+    stem(88, daisy(6, 19, 14, '#ffd54f', '#e8b52c', '#b8742a')),
+    stem(74, daisy(9, 18, 10, '#c79bf0', '#a474d6', '#fff0a8')),
+  ];
+})();
+
+/**
+ * Win: everything comes into flower: flowers spring up along the bench and
+ * blossom bursts out under the baskets, butterflies pour up, and the mist in
+ * the roof makes a rainbow (everything stirs faster).
+ */
 function greenhouseWin(r, W, H) {
   const M = Math.min(W, H);
   const bench = layout.bench || H * 0.88;
@@ -2453,31 +2569,60 @@ function greenhouseWin(r, W, H) {
       `<svg viewBox="0 0 100 50" preserveAspectRatio="none" style="width:100%;height:100%">${RAINBOW}</svg>`
     );
   }
-  // blossom: each burst is one piece of petals, opening out from its middle
-  const petals = ['214, 64, 143', '194, 55, 143', '255, 143, 184', '255, 255, 255', '255, 216, 77'];
+  // flowers, up from the bench in a wave from the middle
+  const n = Math.max(7, Math.round(W / (M * 0.14)));
+  for (let i = 0; i < n; i++) {
+    const at = (i + 0.5) / n;
+    const s = M * between(r, 0.2, 0.32);
+    h += sprite(
+      'bw-sprout',
+      W * at + M * between(r, -0.02, 0.02) - s * 0.3,
+      bench - s,
+      s * 0.6,
+      s,
+      '-33 -110 66 110',
+      SPRUNG[(i * 2 + (i > 4 ? 1 : 0)) % SPRUNG.length],
+      {
+        '--t': `${fx(0.15 + Math.abs(at - 0.5) * 1.3)}s`,
+        '--turn': deg(between(r, -7, 7)),
+      }
+    );
+  }
+  // blossom: each burst is one piece, opening out from its middle
+  const petals = ['#ec5a93', '#f9a8cd', '#ffffff', '#ffd54f'];
   const spots = [...(layout.blooms || []), ...(layout.baskets || []).map(([x, y]) => [x, y + M * 0.1])].slice(
     0,
-    7
+    6
   );
   spots.forEach(([x, y], i) => {
-    const bits = [];
-    const reach = M * between(r, 0.12, 0.19);
+    const reach = M * between(r, 0.13, 0.19);
+    const drawn = petals.map(() => '');
+    let eyes = '';
     for (let k = 0; k < 12; k++) {
-      const a = r() * Math.PI * 2;
-      const d = reach * Math.sqrt(between(r, 0.08, 1));
-      const c = pick(r, petals);
-      bits.push([
-        Math.cos(a) * d,
-        Math.sin(a) * d * 0.8,
-        M * between(r, 0.02, 0.044),
-        `radial-gradient(closest-side, rgb(${c}) 55%, rgba(${c}, .5) 75%, transparent)`,
-      ]);
+      const [px, py] = go(0, 0, k * 137.5 + between(r, -14, 14), reach * Math.sqrt(between(r, 0.12, 1)));
+      const q = M * between(r, 0.011, 0.019);
+      const turn = r() * 72;
+      for (let p = 0; p < 5; p++)
+        drawn[k % 4] += oval(...go(px, py * 0.85, turn + p * 72, q * 0.8), q * 0.56, q * 0.78, turn + p * 72);
+      eyes += oval(px, py * 0.85, q * 0.34, q * 0.34);
     }
-    h += cluster('bw-bloom', x, y, bits, {
-      '--turn': deg(between(r, -40, 40)),
-      '--d': `${fx(between(r, 2.2, 3))}s`,
-      '--t': `${fx(0.15 + i * 0.22 + r() * 0.2)}s`,
-    });
+    const b = reach * 1.25;
+    h += sprite(
+      'bw-bloom',
+      x - b,
+      y - b,
+      b * 2,
+      b * 2,
+      `${fx(-b)} ${fx(-b)} ${fx(b * 2)} ${fx(b * 2)}`,
+      drawn.map((d, k) => `<path d="${d}" style="fill:${petals[k]}"/>`).join('') +
+        `<path d="${eyes}" style="fill:#e8a23a"/>`,
+      {
+        '--s': 1,
+        '--turn': deg(between(r, -40, 40)),
+        '--d': `${fx(between(r, 2.2, 3))}s`,
+        '--t': `${fx(0.15 + i * 0.22 + r() * 0.2)}s`,
+      }
+    );
   });
   // butterflies: up off the bench and away, each on its own curve
   for (let i = 0; i < 10; i++) {
@@ -2507,7 +2652,7 @@ function greenhouseWin(r, W, H) {
 export const WILD_DESIGNS = { greenhouse, reef, campfire };
 
 export const WILD_WINS = {
-  // butterflies pour up off the flowers, blossom bursts out, a rainbow in the mist
+  // flowers spring up along the bench, blossom bursts out, butterflies pour up, a rainbow in the mist
   greenhouse: { speed: 3, draw: greenhouseWin },
   // shoals of bright fish pour across, the reef fizzes with bubbles and the corals sparkle
   reef: { speed: 3, draw: reefWin },
