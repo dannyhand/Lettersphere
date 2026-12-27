@@ -102,7 +102,7 @@ export const THEMES = [
     cellEmpty: '#f3ddd2',
     shadow: '58, 31, 23',
   }),
-  // cherry petals drifting down from two flowering branches
+  // a valley in cherry time: a snowy mountain, a red bridge, petals drifting down
   theme('blossom', 'Blossom', 'light', {
     premium: true,
     bg: '#fdf0f3',
@@ -144,7 +144,7 @@ export const THEMES = [
     cellEmpty: '#ecd79c',
     shadow: '58, 43, 12',
   }),
-  // rolling green hills dotted with flowers under a sunny sky
+  // rolling green hills, wild flowers, a cottage and sheep under a sunny sky
   theme('meadow', 'Meadow', 'light', {
     premium: true,
     bg: '#eaf6ff',
@@ -214,7 +214,7 @@ export const THEMES = [
     cellEmpty: '#ebe6d6',
     shadow: '38, 42, 55',
   }),
-  // rows of lavender running to a hazy horizon, a farmhouse, bees
+  // rows of lavender running to a hilltop village and a farmhouse, a bicycle, bees
   theme('lavender', 'Lavender', 'light', {
     premium: true,
     bg: '#f6f2fb',
@@ -228,7 +228,7 @@ export const THEMES = [
     cellEmpty: '#e6dcf2',
     shadow: '45, 35, 66',
   }),
-  // a desert morning: dune after dune, mesas, cacti and a line of camels
+  // a desert morning: dune after dune, a pool with palms and tents, a line of camels, a fennec
   theme('dunes', 'Dunes', 'light', {
     premium: true,
     bg: '#fbf0dc',
