@@ -93,7 +93,7 @@ export function pond(w, h) {
   ].map(([who, at, k, far, secs], i) =>
     el(
       'bs-skate',
-      { left: `${fx(x)}px`, top: `${fx(y + deep * at)}px`, '--far': `${fx(across * far)}px`, '--d': `${secs}s`, '--delay': `${-2 - i * 8}s` },
+      { left: `${fx(x)}px`, top: `${fx(y + deep * at)}px`, '--far': `${fx(across * far)}px`, '--d': `${secs}s`, '--delay': `${-2 - i * 8}s`, '--rest': i ? 0.6 : -0.45 },
       `<svg style="left:${fx(-q * k * 0.55)}px;top:${fx(-q * k * 1.06)}px;width:${fx(q * k * 1.1)}px;height:${fx(q * k * 1.18)}px" viewBox="-21 -45 42 47">${who}</svg>`
     )
   );

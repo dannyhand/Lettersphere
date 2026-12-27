@@ -164,6 +164,7 @@ function drawScene(r, W, H) {
           '--far': `${fx(pw * far1)}px`,
           '--d': `${secs}s`,
           '--delay': `${-3 - i * 13}s`,
+          '--rest': i ? 0.6 : -0.45,
         },
         `<svg style="left:${fx(-q * 0.55)}px;top:${fx(-q * 1.06)}px;width:${fx(q * 1.1)}px;height:${fx(q * 1.18)}px" viewBox="-21 -45 42 47">${who}</svg>`
       );
@@ -485,6 +486,7 @@ export function pond(w, h) {
         '--far': `${fx(across * far)}px`,
         '--d': `${secs}s`,
         '--delay': `${-2 - i * 8}s`,
+        '--rest': i ? 0.6 : -0.45,
       },
       `<svg style="left:${fx(-q * k * 0.55)}px;top:${fx(-q * k * 1.06)}px;width:${fx(q * k * 1.1)}px;height:${fx(q * k * 1.18)}px" viewBox="-21 -45 42 47">${who}</svg>`
     )

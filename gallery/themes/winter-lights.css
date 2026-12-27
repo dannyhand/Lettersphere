@@ -77,6 +77,7 @@
 .winter-lights-skate {
   width: 0;
   height: 0;
+  transform: translateX(calc(var(--far) * var(--rest))); /* (where they stand with motion reduced) */
   will-change: transform;
   animation: winter-lights-skate var(--d) linear var(--delay) infinite;
 }

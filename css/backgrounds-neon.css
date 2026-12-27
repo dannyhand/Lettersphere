@@ -476,7 +476,8 @@
     transform: translateX(var(--to));
   }
 }
-.bl-mirrored {
+/* (on the picture, not on what moves it: Safari's engine leaves it off there) */
+.bl-mirrored > svg {
   opacity: 0.3;
 }
 /* the win: a searchlight swinging about its lamp */

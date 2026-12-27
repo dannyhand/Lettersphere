@@ -144,7 +144,8 @@
   }
 }
 
-.neon-blue-mirrored {
+/* (on the picture, not on what moves it: Safari's engine leaves it off there) */
+.neon-blue-mirrored > svg {
   opacity: 0.3;
 }
 
