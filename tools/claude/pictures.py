@@ -28,9 +28,8 @@ SCREENS = 'menu play levels scores daily-scores stats sky pets global achievemen
 # all), or some text can't be read whole: outside the window, or cut off in its own box.
 LOOK = """() => {
   const found = [];
-  const up = document.querySelector('.screen.active');
-  const at = up?.getBoundingClientRect();
-  if (!at || Math.abs(at.top) > 1 || at.height < innerHeight - 1 || !up.checkVisibility({ visibilityProperty: true })) found.push(`THE PAGE ISN'T IN THE WINDOW: ${up?.dataset.screen} is at ${Math.round(at?.top)} px`);
+  const up = document.querySelector('.screen.active'); // (its offset: where it belongs, even while it still slides in)
+  if (!up || up.offsetTop || up.offsetHeight < innerHeight - 1 || !up.checkVisibility({ visibilityProperty: true })) found.push(`THE PAGE ISN'T IN THE WINDOW: ${up?.dataset.screen} is at ${up?.offsetTop} px`);
   const over = document.documentElement.scrollWidth - innerWidth;
   if (over > 0) found.push(`the page scrolls sideways by ${over} px`);
   const slides = (e) => { for (; e && e !== document.body; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth) return true; };

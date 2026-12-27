@@ -152,7 +152,7 @@ async def tried(a, app):
         for name in await page.evaluate("[...document.querySelectorAll('[data-screen]')].map((s) => s.dataset.screen).filter((s) => !['gallery', 'pet'].includes(s))"):
             await page.evaluate("(name) => { location.hash = '#/' + name; }", name)
             await page.wait_for_timeout(250)
-            at = await page.evaluate("(({ top, height }) => [Math.round(top), Math.round(height)])(document.querySelector('.screen.active').getBoundingClientRect())")
+            at = await page.evaluate("(({ offsetTop, offsetHeight }) => [offsetTop, offsetHeight])(document.querySelector('.screen.active'))")
             if at != [0, a.size[1]]:
                 away.append(f'{name} at {at}')
         check('every page of the game is in the window', not away, ', '.join(away))
