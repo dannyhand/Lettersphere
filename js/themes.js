@@ -200,7 +200,7 @@ export const THEMES = [
     cellEmpty: '#e7d3ad',
     shadow: '36, 54, 61',
   }),
-  // lined notebook paper with pencil doodles and paper airplanes
+  // lined notebook paper with doodles coloured in with crayon, pencils and paper airplanes
   theme('notebook', 'Notebook', 'light', {
     premium: true,
     bg: '#fbf9f2',

@@ -1,10 +1,10 @@
 @@about
-A page of an exercise book: ruled lines, punched holes, pencil doodles that wobble as if drawn again and again, a sticky note, a pencil, the ring of a coffee cup, and paper airplanes gliding over. It's all SVG, moved by CSS.
+A page of an exercise book: ruled lines, punched holes, doodles colored in with crayon that wobble as if drawn again and again, a sticky note, pencils, the ring of a coffee cup, and paper airplanes gliding over. It's all SVG, moved by CSS.
 @@one doodle
 @@call doodle(160, 'cat')
-@@win A fleet of paper airplanes takes off, and gold star stickers are stamped on.
+@@win The pencil draws a great star in one line and a yellow one colors it in, gold star stickers are stamped on, and a fleet of paper airplanes takes off.
 @@things
-/** A pencil doodle, `size` px across, its lines wobbling. name: 'star', 'cat', 'rocket' or any other in DOODLES. */
+/** A doodle, `size` px across, colored in with crayon, its lines wobbling. name: 'star', 'cat', 'rocket' or any other in DOODLES. */
 export const doodle = (size, name = 'star') =>
   box(size, size, boilingDoodle(seeded(48), name, size / 2, size / 2, size * 0.92, 0));
 
@@ -37,6 +37,31 @@ export const pencilOnPaper = (size) =>
     size,
     screen(
       `<g transform="translate(${fx(size * 0.07)} ${fx(size * 0.87)}) rotate(-42)">${pencil(size * 1.17, size * 0.105)}</g>`
+    )
+  );
+
+/** Colored pencils lying side by side, in a box `size` px wide and tall. */
+export function colorPencils(size) {
+  const [long, w] = [size * 1.02, size * 0.105];
+  const lying = Object.values(PENCIL_PAINT)
+    .map((paint, i) => put(colourPencil(long * [0.94, 1, 0.9, 0.97][i], w, paint), size * [0.02, 0, 0.05, -0.02][i], w * 1.24 * (i - 1.5), 1))
+    .join('');
+  return box(size, size, screen(`<g transform="translate(${fx(size * 0.14)} ${fx(size * 0.8)}) rotate(-40)">${lying}</g>`));
+}
+
+/** Strips of patterned paper tape, across a box `size` px wide and tall. */
+export const paperTapes = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      [
+        [0.27, -9, ['#7fcfc4', '#ffffff']],
+        [0.5, 5, ['#f7a8b8', '#ffffff']],
+        [0.73, -4, ['#ffd97a', '#ffffff']],
+      ]
+        .map(([y, turn, paint]) => `<g transform="translate(${fx(size / 2)} ${fx(size * y)}) rotate(${turn})">${paperTape(size * 0.8, size * 0.15, paint)}</g>`)
+        .join('')
     )
   );
 
@@ -123,10 +148,12 @@ export function linedPaper(w, h) {
 { id: 'note', name: { en: 'Sticky note', es: 'Nota adhesiva' }, draw: (s) => toDoNote(s) },
 { id: 'rocket', name: { en: 'Rocket', es: 'Cohete' }, draw: (s) => doodle(s, 'rocket') },
 { id: 'pencil', name: { en: 'Pencil', es: 'Lápiz' }, draw: (s) => pencilOnPaper(s) },
+{ id: 'pencils', name: { en: 'Colored pencils', es: 'Lápices de colores' }, draw: (s) => colorPencils(s) },
 { id: 'planet', name: { en: 'Planet', es: 'Planeta' }, draw: (s) => doodle(s, 'planet') },
 { id: 'lined-paper', name: { en: 'Lined paper', es: 'Papel rayado' }, fills: true, wide: true, draw: (w, h) => linedPaper(w, h) },
 { id: 'gold-star', name: { en: 'Gold star', es: 'Estrella dorada' }, draw: (s) => goldStar(s) },
 { id: 'smiley', name: { en: 'Smiley', es: 'Carita feliz' }, draw: (s) => doodle(s, 'smiley') },
+{ id: 'tape', name: { en: 'Paper tape', es: 'Cinta de papel' }, draw: (s) => paperTapes(s) },
 { id: 'fish', name: { en: 'Fish', es: 'Pez' }, draw: (s) => doodle(s, 'fish') },
 { id: 'coffee-ring', name: { en: 'Coffee ring', es: 'Mancha de café' }, draw: (s) => coffeeStain(s) },
 { id: 'house', name: { en: 'House', es: 'Casa' }, draw: (s) => doodle(s, 'house') },

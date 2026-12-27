@@ -438,7 +438,71 @@ const DOODLES = {
   ],
 };
 
-/** One doodle as three shaky copies, shown one after another (the "line boil" of hand-drawn cartoons). */
+// What the doodles are coloured in with: [which of its strokes to fill, colour] each. (The others stay plain pencil.)
+const CRAYONS = {
+  star: [[0, '#ffd24a']],
+  cube: [[0, '#8ed8cc']],
+  heart: [[0, '#f26d75']],
+  flower: [...[1, 2, 3, 4, 5, 6].map((k) => [k, '#f893b6']), [0, '#ffd24a']],
+  bolt: [[0, '#ffc62e']],
+  smiley: [[0, '#ffdc62']],
+  cloud: [[0, '#b2d9f6']],
+  planet: [[0, '#bba1ea']],
+  sun: [[0, '#ffbb38']],
+  house: [
+    [1, '#ffe3a0'],
+    [0, '#f07262'],
+    [2, '#bd9066'],
+    [3, '#94ccf2'],
+  ],
+  fish: [
+    [1, '#ff9a55'],
+    [0, '#ffb067'],
+  ],
+  cat: [[0, '#f8ac62']],
+  rocket: [
+    [4, '#ffb83e'],
+    [2, '#f07262'],
+    [3, '#f07262'],
+    [0, '#e2e8f3'],
+    [1, '#86caf4'],
+  ],
+  notes: [
+    [0, '#6c90e6'],
+    [1, '#6c90e6'],
+  ],
+  tree: [
+    [1, '#bd9066'],
+    [0, '#8fce74'],
+  ],
+};
+
+/** Crayon strokes to and fro across the box round `pts` ([x, y] each), `gap` apart, as path data. */
+function scribble(r, pts, gap) {
+  const [xs, ys] = [pts.map((p) => p[0]), pts.map((p) => p[1])];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys) - gap, Math.max(...ys) + gap];
+  const lean = (y1 - y0) * 0.7;
+  let d = '';
+  for (let x = x0 - lean, up = false; x < x1 + gap; x += gap / 2, up = !up)
+    d += `${d ? 'L' : 'M'}${fx(x + (up ? lean : 0) + between(r, -0.2, 0.2) * gap)} ${fx((up ? y0 : y1) + between(r, -0.3, 0.3) * gap)}`;
+  return d;
+}
+
+/** A doodle's colouring in, in a 100-unit box: crayon inside its lines, more or less. */
+function crayoned(r, name) {
+  const strokes = DOODLES[name]();
+  return (CRAYONS[name] || [])
+    .map(([k, colour]) => {
+      const pts = strokes[k].filter((p) => p !== true);
+      const shape = `M${pts.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+      const id = `crayon-${name}${k}`;
+      // (paper under it, or what it's drawn over would show between the strokes)
+      return `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" style="fill:#fbf9f2"/><g clip-path="url(#${id})"><path d="${shape}" style="fill:${colour};fill-opacity:.42"/><path d="${scribble(r, pts, 7.6)}" style="fill:none;stroke:${colour};stroke-opacity:.82;stroke-width:3.1;stroke-linejoin:round"/></g>`;
+    })
+    .join('');
+}
+
+/** One doodle, coloured in, as three shaky copies of its lines, shown one after another (the "line boil" of hand-drawn cartoons). */
 function boilingDoodle(r, name, x, y, size, tilt) {
   const strokes = DOODLES[name]();
   let copies = '';
@@ -453,17 +517,17 @@ function boilingDoodle(r, name, x, y, size, tilt) {
     }
     copies += `<svg viewBox="0 0 100 100"><path d="${d}" style="fill:none;stroke:#474c5e;stroke-opacity:.62;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"/></svg>`;
   }
-  return el(
-    'bm-boil',
-    {
-      left: `${fx(x - size / 2)}px`,
-      top: `${fx(y - size / 2)}px`,
-      width: `${fx(size)}px`,
-      height: `${fx(size)}px`,
-      transform: `rotate(${deg(tilt)})`,
-      '--delay': `${fx(-r() * 0.6)}s`,
-    },
-    copies
+  const at = {
+    left: `${fx(x - size / 2)}px`,
+    top: `${fx(y - size / 2)}px`,
+    width: `${fx(size)}px`,
+    height: `${fx(size)}px`,
+    transform: `rotate(${deg(tilt)})`,
+  };
+  const colours = crayoned(r, name);
+  return (
+    (colours && el('bg-shape', at, `<svg viewBox="0 0 100 100">${colours}</svg>`)) +
+    el('bm-boil', { ...at, '--delay': `${fx(-r() * 0.6)}s` }, copies)
   );
 }
 
@@ -541,7 +605,45 @@ function pencil(len, w) {
   );
 }
 
-/** A sticky note `s` px across, one corner lifting: a to-do list of scribbles (no real words), half of it done. */
+/** A coloured pencil `len` px long and `w` px thick, lying as `pencil` does. c: its paint, in the light, in the middle and in shade. */
+function colourPencil(len, w, [lit, mid, dark]) {
+  const h = w / 2;
+  const cut = len - w * 2.1; // where it has been sharpened to
+  /** One of the three painted sides we see, from y0 to y1 of its thickness. */
+  const side = (y0, y1, c) =>
+    `<path d="M0 ${fx(y0 * w)}H${fx(cut)}Q${fx(cut + w * 0.42)} ${fx(((y0 + y1) / 2) * w)} ${fx(cut)} ${fx(y1 * w)}H0Z" style="fill:${c}"/>`;
+  return (
+    `<path d="M0 ${fx(-h)}H${fx(cut)}L${fx(len)} 0 ${fx(cut)} ${fx(h)}H0Z" transform="translate(${fx(w * 0.12)} ${fx(w * 0.16)})" style="fill:#5a5040;fill-opacity:.18"/>` +
+    `<path d="M${fx(cut)} ${fx(-h)}L${fx(len)} 0 ${fx(cut)} ${fx(h)}Z" style="fill:#f3dcb9"/><path d="M${fx(cut)} ${fx(h)}L${fx(len)} 0 ${fx(cut)} ${fx(w / 6)}Z" style="fill:#e0c094"/>` +
+    `<path d="M${fx(len - w * 0.95)} ${fx(-w * 0.226)}L${fx(len)} 0 ${fx(len - w * 0.95)} ${fx(w * 0.226)}Q${fx(len - w * 0.8)} 0 ${fx(len - w * 0.95)} ${fx(-w * 0.226)}Z" style="fill:${mid}"/>` +
+    side(-0.5, -1 / 6, lit) +
+    side(-1 / 6, 1 / 6, mid) +
+    side(1 / 6, 0.5, dark) +
+    `<path d="M0 ${fx(-h)}H${fx(w * 0.5)}V${fx(h)}H0Z" style="fill:${dark}"/><path d="M${fx(w * 0.8)} ${fx(-h)}V${fx(h)}" style="stroke:#fff;stroke-opacity:.7;stroke-width:${fx(w * 0.12)}"/>`
+  );
+}
+// The coloured pencils' paints.
+const PENCIL_PAINT = {
+  red: ['#f58a80', '#e2574f', '#b93d3a'],
+  blue: ['#8fb4f2', '#5c87dd', '#3f63b4'],
+  green: ['#9fdb8c', '#6cb95e', '#4b9345'],
+  gold: ['#ffe28a', '#ffc83a', '#e09f16'],
+};
+
+/** A strip of patterned paper tape, `w` x `h`, its middle at (0, 0): torn at both ends, and a little see-through. */
+function paperTape(w, h, [colour, stripe]) {
+  const [x, y] = [w / 2, h / 2];
+  let edge = `M${fx(-x)} ${fx(-y)}H${fx(x)}`;
+  for (let k = 1; k <= 6; k++) edge += `L${fx(x - (k % 2 ? h * 0.16 : 0))} ${fx(-y + (h * k) / 6)}`;
+  edge += `H${fx(-x)}`;
+  for (let k = 5; k >= 0; k--) edge += `L${fx(-x + (k % 2 ? h * 0.16 : 0))} ${fx(-y + (h * k) / 6)}`;
+  let stripes = '';
+  for (let k = -x + h * 0.5; k < x - h * 0.9; k += h * 0.62)
+    stripes += `M${fx(k)} ${fx(y)}l${fx(h * 0.55)} ${fx(-h)}h${fx(h * 0.24)}l${fx(-h * 0.55)} ${fx(h)}Z`;
+  return `<path d="${edge}Z" transform="translate(1 2)" style="fill:#5a5040;fill-opacity:.12"/><path d="${edge}Z" style="fill:${colour};fill-opacity:.86"/><path d="${stripes}" style="fill:${stripe};fill-opacity:.7"/>`;
+}
+
+/** A sticky note `s` px across, taped down, one corner lifting: a to-do list of scribbles (no real words), half of it done. */
 function stickyNote(r, s) {
   let note =
     `<path d="M3 5H${fx(s + 3)}V${fx(s * 0.92 + 5)}L${fx(s * 0.85 + 3)} ${fx(s + 6)}H3Z" style="fill:#7a6a2a;fill-opacity:.16"/>` +
@@ -577,10 +679,14 @@ function stickyNote(r, s) {
       writing += `Q${fx((i - 0.5) * len * 6.5)} ${fx((i % 2 ? -1 : 1) * between(r, 3, 7.5))} ${fx(i * len * 6.5)} ${fx(between(r, -0.6, 0.6))}`;
     note += pen(writing, 0.26, 2, '#7d7256', 1.3);
   }
-  return note;
+  return `${note}<g transform="translate(${fx(s * 0.5)} ${fx(s * 0.015)}) rotate(-4)">${paperTape(s * 0.5, s * 0.15, ['#7fcfc4', '#ffffff'])}</g>`;
 }
 
-/** Notebook: a ruled page with a red margin and punched holes, a coffee ring, a pencil and a sticky to-do note. */
+/**
+ * Notebook: a ruled page with a red margin and punched holes, doodles coloured
+ * in with crayon, a coffee ring, pencils, a sticky to-do note, and paper
+ * airplanes gliding over.
+ */
 function notebook(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -591,13 +697,15 @@ function notebook(r) {
   const holes = [0.17, 0.5, 0.83].map((f) => ({ x: margin * 0.42, y: H * f }));
   // the pencil lies across the bottom left corner
   const lying = { x: W * 0.04, y: H * 0.955, len: M * 0.62, a: (-14 * Math.PI) / 180 };
+  const thick = M * 0.045;
   const note = M * 0.3;
   const page =
     // (the lines begin a little way down the page)
     ruledPaper(W, H, gap, gap * 2.6, margin) +
     holes.map(({ x, y }) => punchedHole(x, y, hr)).join('') +
     coffeeRing(r, W * between(r, 0.78, 0.9), H * between(r, 0.88, 0.94), M * 0.16) +
-    `<g transform="translate(${fx(lying.x)} ${fx(lying.y)}) rotate(-14)">${pencil(lying.len, M * 0.045)}</g>` +
+    // (two coloured ones beside it: how far along they are, and which side of it)
+    `<g transform="translate(${fx(lying.x)} ${fx(lying.y)}) rotate(-14)">${put(colourPencil(lying.len * 0.92, thick, PENCIL_PAINT.blue), -M * 0.09, thick * 2.5, 1)}${put(colourPencil(lying.len * 0.9, thick, PENCIL_PAINT.red), -M * 0.03, thick * 1.24, 1)}${pencil(lying.len, thick)}</g>` +
     // a sticky note near the top right
     `<g transform="translate(${fx(W - note * 1.08)} ${fx(H * 0.075)}) rotate(${fx(between(r, -6, -2))} ${fx(note / 2)} ${fx(note / 2)})">${stickyNote(r, note)}</g>`;
   let h = el('bg-glow', { background: '#fbf9f2' }) + screen(page);
@@ -660,11 +768,79 @@ function notebook(r) {
   return h;
 }
 
-/** Win: a fleet of paper airplanes takes off and gold star stickers are stamped on. */
+/**
+ * Win: the pencil draws a great star in one line and a yellow one colours it
+ * in, gold star stickers are stamped on round the page, and a fleet of paper
+ * airplanes takes off.
+ */
 function notebookWin(r, W, H) {
   const M = Math.min(W, H);
-  let h = '';
-  for (let i = 0; i < 9; i++) {
+  const wide = W > H * 1.15;
+  const R = M * (wide ? 0.4 : 0.42);
+  const [cx, cy] = [W / 2, H * (wide ? 0.46 : 0.335)];
+  // the star's five points, in the order the line goes through them, with (0, 0) in its middle
+  const tips = [0, 144, 288, 72, 216].map((a) => go(0, R * 0.06, a, R));
+  const units = tips.map(([x, y]) => [(x / R) * 50, (y / R) * 50]); // (sketch() works in 100 units)
+  const outline = `M${units.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+  const B = R * 1.1;
+  const [DRAWN, INKED] = [1.3, 1.1]; // how long the line takes, and the colouring in (s)
+  let h = sprite(
+    'bg-shape',
+    cx - B,
+    cy - B,
+    B * 2,
+    B * 2,
+    '-55 -55 110 110',
+    `<clipPath id="crayon-great"><path d="${outline}"/></clipPath><g clip-path="url(#crayon-great)"><path class="bm-draw" pathLength="1" d="${scribble(r, units, 9.6)}" style="--t:1.55s;--d:${INKED}s;fill:none;stroke:#ffd65c;stroke-opacity:.8;stroke-width:4.3;stroke-linejoin:round"/></g>` +
+      `<path class="bm-draw" pathLength="1" d="${sketch(r, units, 0.5, true)}" style="--t:.3s;--d:${DRAWN}s;fill:none;stroke:#474c5e;stroke-opacity:.8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"/>`
+  );
+  // the two pencils, each with its point where the line is
+  const [long, w] = [M * 0.42, M * 0.042];
+  /** One of them, leaning to the right, its point at (0, 0). */
+  const held = (drawing) =>
+    `<svg viewBox="${fx(-w)} ${fx(-long)} ${fx(long)} ${fx(long + w)}"><g transform="rotate(126) translate(${fx(-long)} 0)">${drawing}</g></svg>`;
+  const box = {
+    left: `${fx(cx - w)}px`,
+    top: `${fx(cy - long)}px`,
+    width: `${fx(long)}px`,
+    height: `${fx(long + w)}px`,
+  };
+  const stops = {};
+  [...tips, tips[0]].forEach(([x, y], i) => {
+    stops[`--x${i}`] = `${fx(x)}px`;
+    stops[`--y${i}`] = `${fx(y)}px`;
+  });
+  h += el('bm-drawer', { ...box, ...stops, '--far': `${fx(W / 2 + w * 3)}px` }, held(pencil(long, w)));
+  h += el(
+    'bm-crayon',
+    {
+      ...box,
+      '--x0': `${fx(-R)}px`,
+      '--y0': `${fx(R * 0.05)}px`,
+      '--x1': `${fx(R)}px`,
+      '--y1': `${fx(-R * 0.05)}px`,
+      '--far': `${fx(W / 2 + w * 3)}px`,
+    },
+    `<div class="bm-scrub" style="--dx:${fx(R * 0.24)}px;--dy:${fx(-R * 0.34)}px">${held(colourPencil(long, w, PENCIL_PAINT.gold))}</div>`
+  );
+  // stickers
+  edgeSpots(r, W, H, 10, M * 0.12).forEach((s, i) => {
+    const size = M * between(r, 0.08, 0.13);
+    h += el(
+      'bm-stamp',
+      {
+        left: `${fx(s.x - size / 2)}px`,
+        top: `${fx(s.y - size / 2)}px`,
+        width: `${fx(size)}px`,
+        height: `${fx(size)}px`,
+        '--r': deg(between(r, -25, 25)),
+        '--t': `${fx(0.9 + i * 0.17)}s`,
+      },
+      STAR_STICKER
+    );
+  });
+  // airplanes
+  for (let i = 0; i < 7; i++) {
     const s = M * between(r, 0.12, 0.18);
     const x0 = W * between(r, -0.25, 0.25);
     const y0 = H * between(r, 0.75, 1.05);
@@ -684,27 +860,12 @@ function notebookWin(r, W, H) {
         '--a0': deg(between(r, -40, -25)),
         '--am': deg(between(r, -30, -10)),
         '--a1': deg(between(r, -25, 5)),
-        '--t': `${fx(i * 0.16 + r() * 0.15)}s`,
-        '--d': `${fx(between(r, 1.6, 2.3))}s`,
+        '--t': `${fx(1 + i * 0.14 + r() * 0.1)}s`,
+        '--d': `${fx(between(r, 1.6, 2))}s`,
       },
       PLANE
     );
   }
-  edgeSpots(r, W, H, 12, M * 0.12).forEach((s, i) => {
-    const size = M * between(r, 0.08, 0.13);
-    h += el(
-      'bm-stamp',
-      {
-        left: `${fx(s.x - size / 2)}px`,
-        top: `${fx(s.y - size / 2)}px`,
-        width: `${fx(size)}px`,
-        height: `${fx(size)}px`,
-        '--r': deg(between(r, -25, 25)),
-        '--t': `${fx(0.3 + i * 0.17)}s`,
-      },
-      STAR_STICKER
-    );
-  });
   return h;
 }
 
