@@ -40,6 +40,46 @@
     transform: scaleY(0.78);
   }
 }
+/* the cat, breathing in its sleep */
+.be-asleep {
+  will-change: transform;
+  animation: be-asleep 2.4s ease-in-out infinite alternate;
+}
+.be-asleep > svg,
+.be-awake > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes be-asleep {
+  to {
+    transform: scale(1.022);
+  }
+}
+/* the win: it wakes and looks up */
+.be-awake {
+  opacity: 0;
+  animation: be-awake 3.5s 0.35s both;
+}
+@keyframes be-awake {
+  0% {
+    transform: translateY(1.5%);
+    opacity: 0;
+  }
+  5% {
+    transform: translateY(-2%);
+    opacity: 1;
+  }
+  10%,
+  94% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1%);
+    opacity: 0;
+  }
+}
 /* the win: a piece of the picnic tossed up, tumbling, and coming down */
 .be-toss {
   opacity: 0;
@@ -65,7 +105,7 @@
     opacity: 0;
   }
 }
-/* ...and a puff of petals, one piece (js: cluster) */
+/* ...and a puff of petals and daisies, one piece */
 .be-petals {
   opacity: 0;
   will-change: transform, opacity;

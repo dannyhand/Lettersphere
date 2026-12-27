@@ -1,8 +1,8 @@
 @@about
-A world folded from paper: strings of cranes hanging overhead, a pleated sun, mountains, pinwheels turning, boats on pleated waves and lucky stars, on a sheet that has been creased and smoothed flat. It's all SVG, moved by CSS.
+A world folded from paper: strings of cranes hanging overhead, a pleated sun and clouds, mountains, hills with a fox, a rabbit and pinwheels on them, boats on pleated waves and lucky stars, on a sheet that has been creased and smoothed flat. It's all SVG, moved by CSS.
 @@one paperCrane
 @@call paperCrane(160, 'red')
-@@win A thousand cranes: a flock takes off across the sheet and squares of paper flutter after it.
+@@win A sheet of paper is folded in half, and in half again, and opens out as a crane, which flies away with a flock after it and squares of paper fluttering behind. A paper whale leaps from the sea.
 @@things
 /** A paper crane, `size` px across, gliding. color: 'red', 'indigo', 'teal', 'gold', 'pink', 'plum', 'leaf' or 'sky'. */
 export const paperCrane = (size, color = 'red') =>
@@ -75,6 +75,46 @@ export const paperSun = (size) =>
     size,
     el('origami-whirl', { left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px`, '--sd': '90s' }, PAPER_SUN)
   );
+
+/** A fox folded from paper, `size` px across. */
+export const fox = (size) => box(size, size, picture(PAPER_FOX, '-2 -4 80 84'));
+
+/** A rabbit folded from paper, `size` px across. */
+export const rabbit = (size) => box(size, size, picture(PAPER_RABBIT, '2 -3 84 84'));
+
+/** A fir tree folded from paper, `size` px tall. */
+export const fir = (size) => box(size, size, picture(PAPER_FIR, '-15 -1 90 90'));
+
+/** A whale folded from paper, `size` px across, riding the swell. */
+export const whale = (size) =>
+  box(size, size, el('origami-hover', { left: '0', top: `${fx(size * 0.2)}px`, width: `${fx(size)}px`, height: `${fx(size * 0.6)}px` }, `<svg viewBox="-3 0 122 73.200">${PAPER_WHALE}</svg>`));
+
+/** A cloud of pleated paper, `size` px across. */
+export const paperCloud = (size) =>
+  box(size, size, el('origami-hover', { left: `${fx(size * 0.03)}px`, top: `${fx(size * 0.26)}px`, width: `${fx(size * 0.94)}px`, height: `${fx(size * 0.45)}px` }, PAPER_CLOUD));
+
+/** Green hills folded from paper with a fox, a rabbit and fir trees on them, filling a box of `w` x `h` px. */
+export function hills(w, h) {
+  const t = Math.min(h * 0.42, w * 0.3);
+  const long = Math.max(w * 0.62, t * 2);
+  const y = Math.min(h, h / 2 + t * 1.1);
+  const k = t / 92;
+  return box(
+    w,
+    h,
+    screen(
+      put(PAPER_FIR, long * 0.6 - 24 * k, y - t * 0.6 - 96 * k, 1.35 * k) +
+        put(PAPER_FIR, w - long * 0.6 - 30 * k, y - t * 0.6 - 88 * k, 1.25 * k) +
+        put(PAPER_FIR, w - long * 0.74 - 22 * k, y - t * 0.42 - 66 * k, 0.95 * k) +
+        paperHill(0, y, long, t, 1) +
+        paperHill(w, y, long, t, -1) +
+        put(PAPER_FOX, long * 0.24, y - t * 0.4 - 78 * k * 1.15, 1.15 * k) +
+        put(PAPER_RABBIT, w - long * 0.34, y - t * 0.4 - 78 * k * 0.9, 0.9 * k) +
+        `<rect y="${fx(y - 0.5)}" width="${fx(w)}" height="${fx(h - y + 1)}" style="fill:#7bae57"/>`
+    ),
+    'origami-cut'
+  );
+}
 
 /** Mountains folded from pale paper, row in front of row, filling a box of `w` x `h` px. */
 export function mountains(w, h) {
@@ -152,6 +192,9 @@ export function squares(w, h) {
   }
   return box(w, h, out, 'origami-cut');
 }
+@@drawn
+/** A drawing that keeps still, seen through this viewBox. */
+const picture = (drawing, view) => `<svg class="bg-full" width="100%" height="100%" viewBox="${view}">${drawing}</svg>`;
 @@css
 /* a crane riding the air */
 .origami-hover {
@@ -206,11 +249,17 @@ export function squares(w, h) {
 @@items
 { id: 'crane', name: { en: 'Paper crane', es: 'Grulla de papel' }, draw: (s) => paperCrane(s) },
 { id: 'pinwheel', name: { en: 'Pinwheel', es: 'Molinillo de papel' }, draw: (s) => pinwheelOnStick(s) },
+{ id: 'fox', name: { en: 'Paper fox', es: 'Zorro de papel' }, draw: (s) => fox(s) },
 { id: 'mountains', name: { en: 'Paper mountains', es: 'Montañas de papel' }, fills: true, wide: true, draw: (w, h) => mountains(w, h) },
+{ id: 'whale', name: { en: 'Paper whale', es: 'Ballena de papel' }, draw: (s) => whale(s) },
+{ id: 'rabbit', name: { en: 'Paper rabbit', es: 'Conejo de papel' }, draw: (s) => rabbit(s) },
 { id: 'boat', name: { en: 'Paper boat', es: 'Barco de papel' }, draw: (s) => paperBoat(s) },
 { id: 'string', name: { en: 'String of cranes', es: 'Guirnalda de grullas' }, fills: true, draw: (w, h) => stringOfCranes(w, h) },
+{ id: 'hills', name: { en: 'Paper hills', es: 'Colinas de papel' }, fills: true, wide: true, draw: (w, h) => hills(w, h) },
 { id: 'sun', name: { en: 'Pleated sun', es: 'Sol plisado' }, draw: (s) => paperSun(s) },
+{ id: 'cloud', name: { en: 'Pleated cloud', es: 'Nube plisada' }, draw: (s) => paperCloud(s) },
 { id: 'star', name: { en: 'Lucky star', es: 'Estrella de la suerte' }, draw: (s) => star(s) },
 { id: 'waves', name: { en: 'Paper waves', es: 'Olas de papel' }, fills: true, wide: true, draw: (w, h) => waves(w, h) },
+{ id: 'fir', name: { en: 'Paper tree', es: 'Árbol de papel' }, draw: (s) => fir(s) },
 { id: 'sheet', name: { en: 'Creased paper', es: 'Papel plegado' }, fills: true, draw: (w, h) => sheet(w, h) },
 { id: 'squares', name: { en: 'Falling squares', es: 'Cuadrados cayendo' }, fills: true, draw: (w, h) => squares(w, h) },

@@ -79,8 +79,9 @@ goes away.
 - 71 themes: 18 light, 21 semi-dark, 18 dark and 14 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
-  Most are moving scenes (Sage: a honeycomb with bees; Lantern: a lake
-  festival); Neon Yellow's is a pinball table that plays by itself. Three are
+  Most are moving scenes (Daylight: children flying kites above the clouds;
+  Sage: a honeycomb with bees); Neon Yellow's is a pinball table that plays by
+  itself. Three are
   rooms (`js/backgrounds-rooms.js`): Tavern (a hearth, a sleeping cat; win: mugs
   clink), Theater (velvet, gold boxes; win: the curtain opens on a painted sea
   and roses fall) and Potion Shop (glowing bottles, a cauldron; win: it boils
@@ -105,7 +106,8 @@ goes away.
   background (a tap plays its win; taps while it plays do nothing) over a grid
   of everything in it. Each thing opens to fill the window, with arrows, swipes
   and arrow keys to the next one. All 18 light, 21 semi-dark and 18 dark themes so
-  far; Cosmos and Rainy Window also have their older scene there, as "Classic".
+  far; Cosmos and Rainy Window also have their older scene there, as "Classic",
+  and Seaside the beach things that aren't in its scene.
   Each theme is a JS and a CSS file of its own (`gallery/themes/`), loaded when
   it's opened, that anyone can copy into a project of theirs; links at the bottom
   of its page download them.

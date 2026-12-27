@@ -1,8 +1,8 @@
 @@about
-Two boughs of cherry in flower, swaying in the top corners, with petals tumbling down past them. It's all SVG, moved by CSS.
+A valley in cherry time: two boughs in flower sway in the top corners, a small green bird on one of them, and beyond them a snowy mountain stands over the mist, trees like pink clouds along a river, a red bridge and a pair of ducks, with petals coming down over it all. It's all SVG, moved by CSS.
 @@one flower
 @@call flower(160)
-@@win A gust sweeps a cloud of petals across, while flowers burst open.
+@@win A gust takes the petals and sweeps them across the valley, flowers burst open, and three cranes fly over.
 @@things
 /** A cherry bough in flower, growing in from the left of a box of `w` x `h` px, swaying. Another `seed` puts its flowers another way. */
 export function bough(w, h, seed = 27) {
@@ -74,7 +74,111 @@ export function fallingPetals(w, h, seed = 4) {
   }
   return box(w, h, out, 'blossom-cut');
 }
+
+/** A cherry tree in full flower, petals coming off it, `size` px across. Another `seed` grows another tree. */
+export function cherryTree(size, seed = 4) {
+  const r = seeded(seed);
+  const s = size * 0.88;
+  let out = screen(`<path d="${oval(size * 0.54, size * 0.93, size * 0.36, size * 0.035)}" style="fill:#3d1f2b;fill-opacity:.12"/>${blossomTree(r, size * 0.5, size * 0.93, s, ['#dc7f9f', '#f0a5bd', '#fbcbd8', '#74505f'])}`);
+  for (let i = 0; i < 5; i++)
+    out += el(
+      'blossom-shed',
+      {
+        left: `${fx(size * between(r, 0.2, 0.8))}px`,
+        top: `${fx(size * between(r, 0.35, 0.55))}px`,
+        width: `${fx(size * 0.05)}px`,
+        height: `${fx(size * 0.05)}px`,
+        '--dx': `${fx(size * between(r, -0.18, 0.18))}px`,
+        '--dy': `${fx(size * 0.42)}px`,
+        '--d': `${fx(between(r, 4, 6))}s`,
+        '--delay': `${fx(-r() * 6)}s`,
+      },
+      CHERRY_PETAL
+    );
+  return box(size, size, CHERRY + out);
+}
+
+/** A snowy mountain over the mist, with cherry trees at its foot, filling a box of `w` x `h` px. */
+export function mountain(w, h, seed = 9) {
+  const r = seeded(seed);
+  const m = Math.min(w, h);
+  const y = h * 0.8;
+  let trees = '';
+  const n = Math.round((w / m) * 7);
+  for (let i = 0; i <= n; i++) {
+    const s = m * between(r, 0.2, 0.32);
+    trees += blossomTree(r, (w * i) / n + m * between(r, -0.04, 0.04), y + m * between(r, 0.1, 0.17), s, ['#e59ab6', '#f3b7cb', '#fcd6e1', '#8d6474']);
+  }
+  return box(
+    w,
+    h,
+    el('blossom-full', { background: 'linear-gradient(#fdeff3, #fbdbe4 70%, #f7e3ea)' }) +
+      screen(
+        `<defs>${lin('blossom-far', [[0, '#a9a5cf'], [0.55, '#c0bbdd'], [1, '#ecdce9', 0.2]])}</defs>${snowyPeak(r, w * 0.5, y - m * 0.6, y + m * 0.05, m * 1.5)}<rect y="${fx(y + m * 0.08)}" width="${fx(w)}" height="${fx(h)}" style="fill:#c4d8a4"/>${trees}`
+      ),
+    'blossom-cut'
+  );
+}
+
+/** A red bridge over still water, `size` px across. */
+export function redBridge(size) {
+  const bridge = archBridge(size * 0.5, size * 0.52, size * 0.84);
+  return box(
+    size,
+    size,
+    screen(
+      `<defs>${lin('blossom-river', [[0, '#c3dcf0'], [1, '#98c2e2']])}</defs><ellipse cx="${fx(size * 0.5)}" cy="${fx(size * 0.68)}" rx="${fx(size * 0.44)}" ry="${fx(size * 0.17)}" style="fill:url(#blossom-river)"/><g transform="translate(0 ${fx(size * 1.1)}) scale(1 -1)" style="opacity:.25">${archBridge(size * 0.5, size * 0.5, size * 0.72)}</g><path d="${oval(size * 0.34, size * 0.74, size * 0.1, size * 0.006)}${oval(size * 0.62, size * 0.79, size * 0.12, size * 0.006)}${oval(size * 0.7, size * 0.68, size * 0.07, size * 0.005)}" style="fill:#fff;fill-opacity:.7"/>${bridge}`
+    )
+  );
+}
+
+/** A stone lantern, `size` px across. */
+export const stoneLantern = (size) => box(size, size, screen(put(STONE_LANTERN, size * 0.48, size * 0.92, size * 0.0108)));
+
+/** A white-eye on a twig, looking about, `size` px across. */
+export function whiteEye(size) {
+  const twig = limb([[[-70, 14], [-30, 2], [10, 6], [72, -10]]], 7, 3);
+  const u = size / 110;
+  return box(
+    size,
+    size,
+    CHERRY +
+      `<svg viewBox="-60 -66 110 110">${twig}${cherry('blossom-cherry', -40, -2, 20, 0.9)}${cherry('blossom-cherry', -30, 14, 50, 0.75)}${cherry('blossom-bud', 36, -8, 20, 0.9)}</svg>` +
+      el(
+        'bx-perch',
+        { left: `${fx(28 * u)}px`, top: `${fx(size * 0.6 - 51.500 * u)}px`, width: `${fx(82 * u)}px`, height: `${fx(56.500 * u)}px`, '--d': '6s' },
+        `<svg viewBox="-24 -37 58 40">${WHITE_EYE}</svg>`
+      )
+  );
+}
+
+/** A pair of mandarin ducks on the water, `size` px across. */
+export const ducks = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'blossom-float blossom-full',
+      {},
+      `<svg viewBox="-52 -86 156 156"><path d="M-46 5H102M-34 11H-4M26 13H90M0 20H50" style="stroke:#8fbfe0;stroke-width:2.500;stroke-linecap:round"/>${DUCKS}</svg>`
+    )
+  );
+
+/** A crane in flight, `size` px across. */
+export const crane = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'blossom-float blossom-crane',
+      { width: `${fx(size)}px`, height: `${fx((size * 68) / 108)}px`, top: `${fx(size * 0.2)}px` },
+      `${flapping(true)}<svg viewBox="-60 -58 108 68">${CRANE}</svg>${flapping(false)}`
+    )
+  );
 @@drawn
+/** One of a crane's wings (far: the one on its other side), beating. */
+const flapping = (far) =>
+  el(`bx-beat${far ? ' bx-beat-far' : ''}`, { '--d': '.900s' }, `<svg viewBox="-60 -58 108 68">${CRANE_WING}</svg>`);
 /** A picture that sways about one point of it (`foot`, as CSS says it), `turn` degrees each way: its top left at (x, y), `w` x `h` px. */
 const rocking = (x, y, w, h, drawing, foot, turn = 1.6) =>
   el(
@@ -126,11 +230,62 @@ const rocking = (x, y, w, h, drawing, foot, turn = 1.6) =>
     transform: rotate(70deg) scaleX(1);
   }
 }
+/* petals coming off a tree */
+.blossom-shed {
+  will-change: transform, opacity;
+  animation: blossom-shed var(--d) linear var(--delay) infinite;
+}
+.blossom-shed > svg {
+  display: block;
+}
+@keyframes blossom-shed {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(260deg);
+    opacity: 0;
+  }
+}
+/* something resting on the water, or on the wind */
+.blossom-float {
+  will-change: transform;
+  animation: blossom-float 4s ease-in-out infinite alternate;
+}
+.blossom-float > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.blossom-crane > svg {
+  position: absolute;
+  inset: 0;
+}
+@keyframes blossom-float {
+  from {
+    transform: translateY(-1.5%);
+  }
+  to {
+    transform: translateY(1.5%);
+  }
+}
 @@paper linear-gradient(#fff6f8, #fdf0f3 45%, #fbe2ea)
 @@items
 { id: 'bough', name: { en: 'Cherry bough', es: 'Rama de cerezo' }, fills: true, wide: true, draw: (w, h) => bough(w, h) },
+{ id: 'tree', name: { en: 'Cherry tree', es: 'Cerezo' }, draw: (s) => cherryTree(s) },
+{ id: 'white-eye', name: { en: 'White-eye', es: 'Anteojitos' }, draw: (s) => whiteEye(s) },
+{ id: 'mountain', name: { en: 'Snowy mountain', es: 'Montaña nevada' }, fills: true, draw: (w, h) => mountain(w, h) },
 { id: 'flower', name: { en: 'Cherry blossom', es: 'Flor de cerezo' }, draw: (s) => flower(s) },
-{ id: 'bunch', name: { en: 'Bunch of blossoms', es: 'Ramillete' }, draw: (s) => bunchOfFlowers(s) },
+{ id: 'bridge', name: { en: 'Red bridge', es: 'Puente rojo' }, draw: (s) => redBridge(s) },
+{ id: 'ducks', name: { en: 'Mandarin ducks', es: 'Patos mandarines' }, draw: (s) => ducks(s) },
+{ id: 'crane', name: { en: 'Crane', es: 'Grulla' }, draw: (s) => crane(s) },
 { id: 'falling-petals', name: { en: 'Falling petals', es: 'Pétalos que caen' }, fills: true, wide: true, draw: (w, h) => fallingPetals(w, h) },
+{ id: 'bunch', name: { en: 'Bunch of blossoms', es: 'Ramillete' }, draw: (s) => bunchOfFlowers(s) },
+{ id: 'lantern', name: { en: 'Stone lantern', es: 'Farol de piedra' }, draw: (s) => stoneLantern(s) },
 { id: 'petal', name: { en: 'Petal', es: 'Pétalo' }, draw: (s) => petal(s) },
 { id: 'buds', name: { en: 'Buds', es: 'Capullos' }, draw: (s) => buds(s) },

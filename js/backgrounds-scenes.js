@@ -35,7 +35,12 @@ import {
   band,
   starDust,
   GLINT,
+  go,
+  land,
+  ring,
+  rocker,
 } from './bg-kit.js';
+import { palmCrown } from './backgrounds-nature.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
@@ -57,12 +62,12 @@ function curve(pts) {
 // Dunes
 // ======================================================================
 
-/** A camel seen from the side, in a 40 x 30 box, facing right, with a blanket on its hump: everything but its legs. */
-const CAMEL =
+/** A camel seen from the side, in a 40 x 30 box, facing right, a cloth on its hump ([its colour, its band's]): everything but its legs. */
+const camelArt = ([cloth, trim]) =>
   '<path d="M7.8 12.6C6 14 5.7 16.4 6.1 18.4" style="fill:none;stroke:#8d5f43;stroke-width:.9;stroke-linecap:round"/><path d="M6.1 17.6C6.9 18.6 7 20 6.4 21.2 5.6 20.2 5.4 18.8 6.1 17.6Z" style="fill:#6d4631"/>' +
   '<path d="M7.4 13.6C7.6 10.8 9.6 9.6 12 9 13.6 5.2 16.2 2.6 18.4 2.8 20.8 3 22.4 6.4 24 9.2 25.4 10.6 26.8 10.9 27.8 10.4 29.7 9.5 30.2 7.2 30.9 4.6 31.3 3.1 32 2 33.4 1.7 33.4 1.1 33.8.6 34.3.7 34.7.9 34.7 1.4 34.5 1.8 36 2 38 2.8 38.9 3.8 39.4 4.5 39 5.4 38.2 5.5 36.8 5.7 35.4 5.6 34.3 5.6 33.7 7.9 33.4 10.8 32 13.4 30.6 15.9 28.4 17.5 26.2 18.2 21 19.8 14.6 19.4 10.4 17.8 8.4 17 7.2 15.6 7.4 13.6Z" style="fill:#9b6b4c"/>' +
   // the blanket: a band across it, and a fringe
-  '<path d="M12.4 8.8C14 5 16.4 2.7 18.4 2.8 20.8 3 22.4 6.2 23.9 9L24.5 14.6H11.7Z" style="fill:#b9493a"/><path d="M12 11.4H24.2L24.5 13.4H11.8Z" style="fill:#f0c765"/><path d="M12.6 14.6v1.3M14.6 14.6v1.3M16.6 14.6v1.3M18.6 14.6v1.3M20.6 14.6v1.3M22.6 14.6v1.3" style="stroke:#f0c765;stroke-width:.7"/>' +
+  `<path d="M10.4 17.8C14.6 19.4 21 19.8 26.2 18.2C27.500 17.800 28.700 17.200 29.700 16.400C24 17.600 15 17.300 9 14.800C9 16 9.500 17.200 10.400 17.800Z" style="fill:#7c513a;fill-opacity:.55"/><path d="M12.4 8.8C14 5 16.4 2.7 18.4 2.8 20.8 3 22.4 6.2 23.9 9L24.5 14.6H11.7Z" style="fill:${cloth}"/><path d="M12 11.4H24.2L24.5 13.4H11.8Z" style="fill:${trim}"/><path d="M12.6 14.6v1.3M14.6 14.6v1.3M16.6 14.6v1.3M18.6 14.6v1.3M20.6 14.6v1.3M22.6 14.6v1.3" style="stroke:${trim};stroke-width:.7"/>` +
   // the shut, long-lashed eye, and the mouth
   '<path d="M34.9 3.3 35.8 3.5M36.9 4.9 38.7 4.8" style="stroke:#4c2f20;stroke-width:.45;stroke-linecap:round"/>';
 
@@ -77,20 +82,6 @@ const CAMEL_LEGS = [
 const CAMEL_HIP = 17 / 30;
 const CAMEL_SWING = 15;
 const CAMEL_LEG = 12 / 30;
-
-/** A saguaro cactus standing in a 40 x 80 box. */
-function cactus(light, dark) {
-  // one arm: a thick rounded line along the path `d` (out from the trunk, then
-  // up)
-  const arm = (d) => `<path d="${d}" style="fill:none;stroke:${light};stroke-width:7;stroke-linecap:round"/>`;
-  return (
-    arm('M20 52H8V34') +
-    arm('M20 44H33V26') +
-    `<rect x="14" y="6" width="12" height="76" rx="6" style="fill:${light}"/>` +
-    `<path d="M22 8v72M30.5 28v14M10.5 36v14" style="stroke:${dark};stroke-width:2.2;stroke-linecap:round;fill:none"/>` +
-    `<path d="M17.5 10v70" style="stroke:#fff;stroke-opacity:.18;stroke-width:1.6;stroke-linecap:round;fill:none"/>`
-  );
-}
 
 /** A prickly pear: flat round pads growing out of each other, some with a pink fruit, in a 60 x 52 box. */
 const PRICKLY_PEAR = (() => {
@@ -157,67 +148,305 @@ function tumbleweed(r) {
   return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5" style="fill:#a47e4e;fill-opacity:.22"/><g style="fill:none;stroke-width:1.1;stroke-linecap:round"><path d="${twigs[0]}" style="stroke:#8a653b"/><path d="${twigs[1]}" style="stroke:#b28c5a"/></g></svg>`;
 }
 
-/** A soaring bird seen from far below, in a 40 x 14 box. */
-const SOARER =
-  '<svg viewBox="0 0 40 14"><path d="M1 3C8 3 14 6 20 11C26 6 32 3 39 3C32 6 26 9 20 13.5C14 9 8 6 1 3Z" style="fill:#7a563e"/></svg>';
+/** A point t of the way (0 to 1) along a curve: its start, its two handles and its end. */
+const onBezier = ([a, b, c, d], t) =>
+  [0, 1].map(
+    (k) => (1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * b[k] + 3 * (1 - t) * t * t * c[k] + t ** 3 * d[k]
+  );
+/** Such a curve as path data, drawn on from its start (or back from its end). */
+const curveTo = ([a, b, c, d], back = false) => `C${(back ? [c, b, a] : [b, c, d]).flat().map(fx).join(' ')}`;
 
-/** A flat-topped mesa, `w` px wide and `hgt` px high, its middle at x and its foot at y: a sunlit side, a side in shadow, and layers of rock. */
-function mesa(x, y, w, hgt) {
-  /** Across it (-0.5 to 0.5) and up it (0 to 1), in px. */
-  const at = (a, b) => `${fx(x + a * w)} ${fx(y - b * hgt)}`;
+/**
+ * A sand dune on the ground at (x, y): `tall` px high, `w` px wide, the sun on
+ * its left. Its crest winds down towards us from the peak, to `deep` px in
+ * front of it: one side in the light, the other in shadow. colours: [lit side,
+ * shadow, the ground it stands on]; ripples: how many lines the wind has drawn
+ * on it. id: names its gradients.
+ */
+function dune(r, { x, y, w, tall, deep, id, colours: [light, dark, ground], ripples = 0 }) {
+  const peak = [x, y - tall];
+  const left = [peak, [x - w * 0.13, y - tall * 0.97], [x - w * 0.3, y - tall * 0.06], [x - w * 0.62, y]];
+  const right = [peak, [x + w * 0.07, y - tall * 0.8], [x + w * 0.2, y - tall * 0.12], [x + w * 0.46, y]];
+  const bend = between(r, 0.8, 1.2);
+  const crest = [
+    peak,
+    [x + w * 0.15 * bend, y - tall * 0.42],
+    [x - w * 0.26 * bend, y - tall * 0.06],
+    [x - w * between(r, 0, 0.12), y + deep],
+  ];
+  const [foot, corner] = [crest[3], right[3]];
+  const fall = [corner, [x + w * 0.3, y + deep * 0.34], [x + w * 0.12, y + deep * 0.9], foot];
+  const sweep = [left[3], [x - w * 0.44, y + deep * 0.3], [foot[0] - w * 0.2, y + deep * 0.86], foot];
+  let lines = '';
+  for (let i = 1; i <= ripples; i++) {
+    const t = 0.16 + (0.8 * i) / ripples;
+    const [a, b] = [onBezier(crest, t * 0.94), onBezier(left, t * 0.98)];
+    const pts = [];
+    for (let k = 0; k <= 9; k++) {
+      const u = k / 9;
+      const wave = Math.sin(k * 2.1 + i * 1.3) * tall * 0.012 + Math.sin(u * Math.PI) * tall * 0.05;
+      pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + wave]);
+    }
+    lines += lumps(pts.slice(i % 2 ? 0 : 1, i % 3 ? 10 : 8));
+  }
+  const start = `M${fx(x)} ${fx(y - tall)}`;
+  /** Its gradient, down from the peak to `to`. */
+  const shade = (name, to, stops) =>
+    `<linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="0" y1="${fx(y - tall)}" x2="0" y2="${fx(to)}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   return (
-    `<path d="M${at(-0.5, 0)}L${at(-0.36, 0.55)} ${at(-0.3, 1)} ${at(0.26, 1)} ${at(0.34, 0.5)} ${at(0.5, 0)}Z" style="fill:#e8c9ad"/>` +
-    `<path d="M${at(-0.345, 0.66)}L${at(0.07, 0.66)} ${at(0.075, 0.55)} ${at(-0.36, 0.55)}ZM${at(-0.313, 0.9)}L${at(0.054, 0.9)} ${at(0.056, 0.84)} ${at(-0.321, 0.84)}Z" style="fill:#f2d9c0"/>` +
-    `<path d="M${at(0.05, 1)}L${at(0.26, 1)} ${at(0.34, 0.5)} ${at(0.5, 0)} ${at(0.12, 0)}Z" style="fill:#dcb698"/>` +
-    `<path d="M${at(0.074, 0.66)}L${at(0.314, 0.66)} ${at(0.332, 0.55)} ${at(0.082, 0.55)}ZM${at(0.057, 0.9)}L${at(0.276, 0.9)} ${at(0.286, 0.84)} ${at(0.061, 0.84)}Z" style="fill:#e3c0a4"/>`
+    `<defs>${shade(`${id}-lit`, y, [
+      [0, light],
+      [1, ground],
+    ])}${shade(`${id}-dim`, y + deep, [
+      [0, dark],
+      [0.45, mix(dark, ground, 0.35)],
+      [1, ground],
+    ])}</defs>` +
+    `<path d="${start}${curveTo(left)}${curveTo(sweep)}${curveTo(crest, true)}Z" style="fill:url(#${id}-lit)"/>` +
+    (lines &&
+      `<path d="${lines}" style="fill:none;stroke:${dark};stroke-opacity:.42;stroke-width:${fx(Math.max(0.7, tall * 0.012))};stroke-linecap:round"/>`) +
+    `<path d="${start}${curveTo(right)}${curveTo(fall)}${curveTo(crest, true)}Z" style="fill:url(#${id}-dim)"/>` +
+    `<path d="${start}${curveTo(crest)}" style="fill:none;stroke:${mix(light, '#ffffff', 0.45)};stroke-opacity:.8;stroke-width:${fx(Math.max(0.8, tall * 0.014))};stroke-linecap:round"/>`
   );
 }
 
-/**
- * Dune after dune from the horizon (hz) down, far to near. Each layer is a line
- * of crests; every crest has a sunlit side and, to its right, a face in shadow.
- */
-function duneLayers(r, W, H, layers) {
-  let art = '';
-  layers.forEach((L, li) => {
-    // valleys and peaks in turn, from past the left edge to past the right
-    const pts = [];
-    const steps = L.n * 2;
-    const off = between(r, 0, 0.6);
-    for (let i = -1; i <= steps + 1; i++) {
-      const peak = (i + li) % 2 === 0;
-      pts.push([((i + off) / steps) * W, L.base + (peak ? -L.amp : L.amp) * between(r, 0.6, 1), peak]);
-    }
-    art += `<path d="M${fx(pts[0][0])} ${fx(pts[0][1])}${curve(pts)}V${fx(H)}H${fx(pts[0][0])}Z" style="fill:${L.light}"/>`;
-    if (!L.dark) return; // (the far ridge is too distant for shadows)
-    for (let i = 0; i < pts.length - 1; i++) {
-      if (!pts[i][2]) continue;
-      const [px, py] = pts[i];
-      const [vx, vy] = pts[i + 1];
-      // the face runs down and away at the same slant on every screen: its
-      // foot is half as far left of the crest as it is below it
-      const drop = (H - L.base) * 0.75 + L.amp;
-      art += `<path d="M${fx(px)} ${fx(py)}${curve([pts[i], pts[i + 1]])}L${fx(vx + drop * 0.25)} ${fx(vy + drop)}H${fx(px - drop * 0.5)}Q${fx(px + drop * 0.12)} ${fx(py + drop * 0.45)} ${fx(px)} ${fx(py)}Z" style="fill:${L.dark};fill-opacity:.8"/>`;
-    }
-  });
-  return art;
-}
-
-/** How the four layers of dunes sit under the horizon (hz). M sets how high their crests are. */
-const duneRows = (hz, H, M) => [
-  { base: hz, amp: M * 0.006, n: 3, light: '#f3d9b4' },
-  { base: hz + (H - hz) * 0.16, amp: M * 0.04, n: 3, light: '#f0cc9b', dark: '#dcae7d' },
-  { base: hz + (H - hz) * 0.38, amp: M * 0.055, n: 2, light: '#ebbf85', dark: '#d19c66' },
-  { base: hz + (H - hz) * 0.66, amp: M * 0.07, n: 2, light: '#e6b272', dark: '#c58a52' },
+// The sand, from the far dunes to the near ones: [lit side, shadow, ground].
+const SAND = [
+  ['#fbe6c2', '#e6bd92', '#f5d7a8'],
+  ['#f9d9a6', '#d9a473', '#f0c588'],
+  ['#f6ca8c', '#c98b54', '#e9b36e'],
+  ['#f2bd78', '#b9763f', '#dfa05a'],
 ];
 
-/** One camel, `ch` px tall, its left and top at (x, y), taking a step every `pace` seconds, `late` seconds into it. */
-function camelAt(x, y, ch, pace, late) {
+/**
+ * Row after row of dunes, from the horizon (hz) down to the bottom of a scene
+ * W x H, far to near. Returns the picture of each row, and every dune's peak.
+ * id: names their gradients.
+ */
+function duneRows(r, W, H, hz, id) {
+  const M = Math.min(W, H);
+  const D = H - hz;
+  const size = M * 0.55 + D * 0.45;
+  const peaks = [];
+  // [how far down, how tall, how wide, how far apart, how long its crest is, ripples]
+  const rows = [
+    [0.05, 0.075, 0.5, 0.36, 0.1, 0],
+    [0.27, 0.13, 0.95, 0.66, 0.2, 0],
+    [0.55, 0.19, 1.35, 1, 0.3, 7],
+    [0.9, 0.22, 1.7, 1.35, 0.2, 9],
+  ].map(([down, tall, w, apart, deep, ripples], row) => {
+    const y = hz + D * down;
+    const n = Math.ceil(W / (M * apart)) + 1;
+    const off = [0.35, 0.06, 0.62, 0.1][row];
+    const pts = [];
+    for (let i = 0; i <= 6; i++) pts.push([(W * i) / 6, y + D * 0.012 * Math.sin(i * 2.3 + row)]);
+    const list = [];
+    for (let i = 0; i < n; i++)
+      list.push([
+        (i + off - 0.25 + between(r, -0.12, 0.12)) * M * apart,
+        between(r, 0.72, 1.1),
+        between(r, 0.85, 1.12),
+      ]);
+    // (the shorter ones stand further back, so they're drawn first)
+    list.sort((a, b) => a[1] - b[1]);
+    let art = land(pts, W, H, SAND[row][2]);
+    list.forEach(([x, k, wide], i) => {
+      art += dune(r, {
+        x,
+        y: y + D * 0.012,
+        w: M * w * wide,
+        tall: size * tall * k,
+        deep: D * deep,
+        id: `${id}${row}${i}`,
+        colours: SAND[row],
+        ripples,
+      });
+      peaks.push([x, y - size * tall * k, row]);
+    });
+    return art;
+  });
+  return { rows, peaks };
+}
+
+/** A town of mud brick a long way off, `w` px wide, its middle on the ground at (x, y): walls, and towers with stepped tops. */
+function kasbah(x, y, w) {
+  const [LIT, SHADE, HOLE] = ['#f1d3b0', '#e0b893', '#c79a78'];
+  let h = `<path d="M4 0V-17H96V0Z" style="fill:${SHADE}"/><path d="M4 0V-17H60V0Z" style="fill:${LIT}"/>`;
+  let holes = 'M47 0V-7A4.500 4.500 0 0 1 56 -7V0Z';
+  for (const [tx, tw, th] of [
+    [0, 13, 27],
+    [18, 10, 21],
+    [34, 13, 35],
+    [62, 11, 24],
+    [74, 9, 19],
+    [87, 13, 30],
+  ]) {
+    /** Its outline from f of the way across it to the right side, with a stepped top. */
+    const block = (f, c) =>
+      `<path d="M${fx(tx + tw * f)} 0L${fx(tx + 0.8 + (tw - 1.6) * f)} ${-th}H${fx(tx + tw - 0.8)}L${tx + tw} 0Z" style="fill:${c}"/>`;
+    let teeth = '';
+    for (let i = 0; i < 3; i++) {
+      const cx = tx + tw * (0.18 + i * 0.32);
+      teeth += `M${fx(cx - 1.7)} ${-th}v-1.500h.8v-1.500h1.800v1.500h.8v1.500Z`;
+    }
+    h += `${block(0, LIT)}${block(0.62, SHADE)}<path d="${teeth}" style="fill:${LIT}"/>`;
+    holes += `M${fx(tx + tw * 0.28)} ${fx(-th * 0.7)}h1.600v3h-1.600ZM${fx(tx + tw * 0.62)} ${fx(-th * 0.7)}h1.600v3h-1.600ZM${fx(tx + tw * 0.45)} ${fx(-th * 0.42)}h1.600v3h-1.600Z`;
+    h += `<path d="M${fx(tx + 1)} ${fx(-th + 3)}H${fx(tx + tw - 1)}" style="stroke:${HOLE};stroke-width:.7;stroke-dasharray:1.200 1"/>`;
+  }
+  return put(`${h}<path d="${holes}" style="fill:${HOLE}"/>`, x - w / 2, y, w / 100);
+}
+
+/** A date palm growing at (x, y), `tall` px high, leaning the way of `lean` (1 right, -1 left): [its trunk, its crown (a piece of its own, which sways)]. */
+function datePalm(r, x, y, tall, lean, secs) {
+  const [tx, ty] = [x + lean * tall * 0.16, y - tall * 0.72];
+  const line = [
+    [x, y],
+    [x + lean * tall * 0.01, y - tall * 0.3],
+    [x + lean * tall * 0.07, y - tall * 0.55],
+    [tx, ty],
+  ];
+  const w = tall * 0.028;
+  let scales = '';
+  for (let i = 1; i < 15; i++) {
+    const [px, py] = onBezier(line, i / 15);
+    const k = w * (1.1 - (i / 15) * 0.35);
+    scales += `M${fx(px - k)} ${fx(py - k * 0.7)}L${fx(px)} ${fx(py)}L${fx(px + k)} ${fx(py - k * 0.7)}`;
+  }
+  const d = `M${fx(x)} ${fx(y)}${curveTo(line)}`;
+  const trunk =
+    `<path d="M${fx(x - w * 2)} ${fx(y + w * 0.3)}Q${fx(x - w)} ${fx(y - w)} ${fx(x - w * 0.8)} ${fx(y - w * 3)}H${fx(x + w * 0.8)}Q${fx(x + w)} ${fx(y - w)} ${fx(x + w * 2)} ${fx(y + w * 0.3)}Z" style="fill:#8f6440"/>` +
+    `<path d="${d}" style="fill:none;stroke:#8f6440;stroke-width:${fx(w * 2)}"/><path d="${d}" transform="translate(${fx(-w * 0.45)} 0)" style="fill:none;stroke:#b98a5a;stroke-width:${fx(w * 0.7)}"/><path d="${scales}" style="fill:none;stroke:#6d4a2e;stroke-width:${fx(w * 0.28)}"/>`;
+  const R = tall * 0.36;
+  // the dates hang under the crown in bunches
+  let dates = '';
+  for (const [a, k] of [
+    [-150, 0.3],
+    [172, 0.34],
+    [140, 0.28],
+  ])
+    for (let i = 0; i < 9; i++) {
+      const [px, py] = go(0, 0, a, R * k);
+      dates += oval(px + R * between(r, -0.055, 0.055), py + R * between(r, -0.08, 0.1), R * 0.022, R * 0.03);
+    }
+  const crown = `<path d="${dates}" style="fill:#c2682b"/>${palmCrown(r, R, lean * 0.4, '#6a9a52', '#477a43')}`;
+  return [
+    trunk,
+    rocker(tx, ty, [R * 1.25, R * 1.15, R * 1.25, R * 0.95], crown, { turn: 1.8, secs, delay: r() * secs }),
+  ];
+}
+
+/** A round tent of pale cloth with red bands and a pennant, standing on (0, 0): 60 across and 56 high. */
+const TENT = (() => {
+  // the folds of its roof and wall, light and shaded by turns
+  const foot = [-29, -20, -10, 1, 11, 21, 29];
+  let folds = '';
+  for (let i = 0; i < 6; i++) {
+    const [a, b] = [foot[i], foot[i + 1]];
+    const c = ['#fff3df', '#f6e2c4', '#fff3df', '#f3dcbb', '#ecd0aa', '#e2c096'][i];
+    folds += `<path d="M0-45Q${fx(a * 0.26)}-27 ${a}-17Q${fx((a + b) / 2)}-14.500 ${b}-17Q${fx(b * 0.26)}-27 0-45Z" style="fill:${c}"/><path d="M${fx(a * 0.88)}-16.500H${fx(b * 0.88)}V0H${fx(a * 0.88)}Z" style="fill:${c}"/>`;
+  }
+  let zigzag = 'M-25.500-6';
+  for (let i = 1; i <= 17; i++) zigzag += `L${fx(-25.5 + i * 3)} ${i % 2 ? -9 : -6}`;
+  return (
+    `<ellipse cx="8" cy="0" rx="35" ry="3.200" style="fill:#8f5a30;fill-opacity:.3"/>${folds}<path d="M-25.500-15.500H25.500V-11.500H-25.500Z" style="fill:#7a4a30;fill-opacity:.18"/>` +
+    `<path d="${zigzag}M-25.500-3.500H25.500" style="fill:none;stroke:#b9493a;stroke-width:1.500;stroke-linejoin:round"/>` +
+    '<path d="M-8 0Q-3-6 0-16Q3-6 8 0Z" style="fill:#6b3f2a"/><path d="M-8 0Q-3-6 0-16Q-7-11-11 0Z" style="fill:#fff8ea"/>' +
+    // the bands round its roof
+    '<path d="M-19-22.300Q0-17 19-22.300L16.500-24.300Q0-19.500-16.500-24.300ZM-11-28.500Q0-25 11-28.500L9.700-30Q0-27-9.700-30Z" style="fill:#b9493a"/><path d="M-29-17Q-24.500-14.500-20-17Q-15-14.500-10-17Q-4.500-14.500 1-17Q6-14.500 11-17Q16-14.500 21-17Q25-14.500 29-17" style="fill:none;stroke:#b9493a;stroke-width:1.600"/>' +
+    '<path d="M0-45V-55" style="stroke:#8f6440;stroke-width:1.300;stroke-linecap:round"/><path d="M.5-55L11-52L.5-48.500Z" style="fill:#1f93a0"/><circle cy="-45" r="1.800" style="fill:#f2c14e"/>'
+  );
+})();
+
+/** A long low tent of dark woven cloth, its front open on rugs and cushions, standing on (0, 0): 92 across and 34 high. */
+const LONG_TENT =
+  '<ellipse cx="6" cy="1" rx="50" ry="3.600" style="fill:#8f5a30;fill-opacity:.3"/>' +
+  // its ropes
+  '<path d="M-36-13L-47 1M36-13L49 1M-18-29L-31-15M20-31L34-14" style="stroke:#a9835a;stroke-width:.8"/>' +
+  // inside: its back wall, a rug, cushions and a lamp
+  '<path d="M-35 0V-13H36V0Z" style="fill:#5a3226"/><path d="M-29 1L-24-3.500H26L31 1Z" style="fill:#b9493a"/><path d="M-23.500-1H28M-25-2.400H26.500" style="stroke:#f0c765;stroke-width:.7;stroke-dasharray:2 1.400"/><path d="M-20-3Q-22-8-17-8.500Q-11-9-11-3ZM12-3Q11-8 16-8.500Q22-8.500 21-3Z" style="fill:#1f93a0"/><path d="M-13-3Q-14-7.500-9-7.500Q-4-7.500-5-3Z" style="fill:#f2ae3e"/><circle cx="4" cy="-10" r="4.500" style="fill:#ffd98a;fill-opacity:.35"/><path d="M4-15V-12.500M2.600-12.500H5.400L6.200-9.500L4-7.500L1.800-9.500Z" style="fill:#ffe3a0;stroke:#c9923f;stroke-width:.6"/>' +
+  // the roof, held up on two poles, with its woven bands
+  '<path d="M-38-12C-32-17-25-24-18-30C-10-24-2-23 3-24C9-25 15-28 20-32C27-25 33-18 39-12C35-9.500 31-11 27-12.500C22-9.500 17-10.500 13-12.500C8-9.500 3-10.500-1-12.500C-6-9.500-11-10.500-15-12.500C-20-9.500-25-10.500-28-12.500C-31-10.500-35-9.500-38-12Z" style="fill:#7d4034"/>' +
+  '<path d="M20-32C27-25 33-18 39-12C35-9.500 31-11 27-12.500C28-18 25-26 20-32Z" style="fill:#5f2f28"/>' +
+  '<path d="M-31-17.500C-20-21-2-17.500 6-18.500C16-19.500 26-20.500 33-17.500M-25-23.500C-14-24.500 0-20.500 7-21.500C14-22.500 21-26 26-25.500" style="fill:none;stroke:#e9c48f;stroke-width:1.500"/><path d="M-18-30V-33M20-32V-35" style="stroke:#a9835a;stroke-width:1.300;stroke-linecap:round"/>';
+
+/** A pool in the sand, `w` px wide, its middle at (x, y), with the sky in it. */
+function pool(x, y, w) {
+  /** Its outline `k` times its size, `down` px lower: three ovals running into one another. */
+  const shape = (k, down = 0) =>
+    oval(x - w * 0.16 * k, y + down, w * 0.34 * k, w * 0.09 * k) +
+    oval(x + w * 0.13 * k, y + down + w * 0.022, w * 0.37 * k, w * 0.082 * k) +
+    oval(x + w * 0.02 * k, y + down - w * 0.03, w * 0.26 * k, w * 0.08 * k);
+  return `<path d="${shape(1.07, w * 0.012)}" style="fill:#cf9552"/><path d="${shape(1)}" style="fill:#3d9aa3"/><path d="${shape(0.93, w * 0.012)}" style="fill:#5fbcc0"/><path d="${shape(0.68, w * 0.022)}" style="fill:#93d6d3"/><path d="M${fx(x - w * 0.3)} ${fx(y + w * 0.03)}q${fx(w * 0.08)} ${fx(-w * 0.01)} ${fx(w * 0.16)} 0M${fx(x + w * 0.02)} ${fx(y + w * 0.062)}q${fx(w * 0.06)} ${fx(-w * 0.008)} ${fx(w * 0.12)} 0M${fx(x + w * 0.12)} ${fx(y - w * 0.01)}q${fx(w * 0.08)} ${fx(-w * 0.01)} ${fx(w * 0.17)} 0" style="fill:none;stroke:#fff;stroke-opacity:.85;stroke-width:${fx(w * 0.011)};stroke-linecap:round"/>`;
+}
+
+/** A tuft of grass growing at (0, 0), `size` px tall. */
+function tuft(r, size, [light, dark], n = 11) {
+  const d = ['', ''];
+  for (let i = 0; i < n; i++) {
+    const a = -52 + (104 * i) / (n - 1) + between(r, -7, 7);
+    const [ex, ey] = go(0, 0, a, size * between(r, 0.62, 1) * (1 - Math.abs(a) / 260));
+    const [mx, my] = go(0, 0, a * 0.35, size * 0.55);
+    const w = size * 0.028;
+    d[i % 2] +=
+      `M${fx(-w)} 0Q${fx(mx - w)} ${fx(my)} ${fx(ex)} ${fx(ey)}Q${fx(mx + w)} ${fx(my)} ${fx(w)} 0Z`;
+  }
+  return `<path d="${d[0]}" style="fill:${dark}"/><path d="${d[1]}" style="fill:${light}"/>`;
+}
+
+// A fennec, the little fox of the desert, sitting with its feet on (0, 0), in a box from (-34, -86) 70 x 90: its tail, itself, and its ears.
+const FENNEC_BOX = '-34 -86 70 90';
+const FENNEC_TAIL =
+  '<path d="M4-9C14-7 22-10 23.500-18C24-22 25-27 29.500-31C34-26 36.500-19 34.500-11C31.500 0 17 3 5 0Z" style="fill:#e9b877"/><path d="M23.800-20.500C24.500-24 26-28 29.500-31C33-27 35.300-22 35.200-17C32-14.500 26.500-16 23.800-20.500Z" style="fill:#7a5236"/>';
+const FENNEC =
+  '<ellipse cx="2" cy="0" rx="25" ry="3" style="fill:#8f5a30;fill-opacity:.35"/>' +
+  '<path d="M-12 0C-15-14-12-31-2-35C11-33 21-15 17 0Z" style="fill:#f2c88f"/><path d="M3 0C1-11 8-18 14-15C20-11 21-4 18 0Z" style="fill:#e9b877"/><path d="M-10.500-3C-13-15-10-28-3.500-32C2-25 1-9-1-1Z" style="fill:#fff3df"/>' +
+  '<path d="M-11 0C-12-6-11-13-9-18M-2 0C-2-6-2-13-3-18" style="fill:none;stroke:#f2c88f;stroke-width:5;stroke-linecap:round"/><path d="M-14 0.500a2.800 2.200 0 0 1 5.600 0ZM-5 0.500a2.800 2.200 0 0 1 5.600 0Z" style="fill:#fff3df"/>' +
+  '<path d="M-20-47C-19-55-11-59-4-59C4-59 12-55 13-47C12-41 3-36-4-31.500C-10-36-19-41-20-47Z" style="fill:#f2c88f"/><path d="M-19.500-45C-14-46-8-42-4-36C0-42 7-46 12.500-45C9-39 2-35-4-31.500C-10-35-16-39-19.500-45Z" style="fill:#fff3df"/>' +
+  '<ellipse cx="-11" cy="-47" rx="2.300" ry="2.800" style="fill:#2c1a12"/><ellipse cx="4" cy="-47" rx="2.300" ry="2.800" style="fill:#2c1a12"/><circle cx="-11.700" cy="-48" r=".8" style="fill:#fff"/><circle cx="3.300" cy="-48" r=".8" style="fill:#fff"/><path d="M-6.200-36.500Q-4-38-1.800-36.500Q-3-34-4-34Q-5-34-6.200-36.500Z" style="fill:#2c1a12"/>';
+/** One of its big ears: side -1 its left as we see it, 1 its right. */
+const fennecEar = (side) =>
+  `<g transform="translate(-3.500 0) scale(${side} 1)"><path d="M2-56C3-70 12-80 20-83C25-76 24-61 13.500-50Z" style="fill:#f2c88f"/><path d="M5-57C6.500-68 13-75 18.500-78C21.500-72 20-62 12-54Z" style="fill:#f7c4ab"/></g>`;
+/** The fennec with its feet at (x, y), `tall` px high: it swishes its tail and turns an ear now and then. */
+function fennec(x, y, tall) {
+  const [w, h] = [(tall * 70) / 90, tall];
+  const at = [x - (w * 34) / 70, y - (h * 86) / 90, w, h, FENNEC_BOX];
+  return (
+    sprite('bn-brush', ...at, FENNEC_TAIL, { 'transform-origin': '63% 89%' }) +
+    sprite('bn-ear', ...at, fennecEar(-1), {
+      'transform-origin': '34% 36%',
+      '--turn': '-9deg',
+      '--delay': '-2s',
+    }) +
+    sprite('bn-ear', ...at, fennecEar(1), {
+      'transform-origin': '53% 36%',
+      '--turn': '12deg',
+      '--delay': '-5.5s',
+    }) +
+    sprite('bg-shape', ...at, FENNEC)
+  );
+}
+
+/** A bird soaring, seen from below, in a 40 x 16 box. */
+const SOARER =
+  '<svg viewBox="0 0 40 16"><path d="M.6 4.500C6 1.500 12 2.400 16.800 5.600L18.300 4L20 2.800L21.700 4L23.200 5.600C28 2.400 34 1.500 39.400 4.500L36.500 4.900L37.800 6.200L34.700 6L35.500 7.300L32.500 6.900C29.500 7.700 25.500 9.600 22 11.300L23.400 14.800L20 14L16.600 14.800L18 11.300C14.500 9.600 10.500 7.700 7.500 6.900L4.500 7.300L5.300 6L2.200 6.200L3.500 4.900Z" style="fill:#8a5f45"/></svg>';
+
+// The camels' cloths: [cloth, its band].
+const CLOTHS = [
+  ['#b9493a', '#f0c765'],
+  ['#1f93a0', '#fbe6c2'],
+  ['#d98a2b', '#8f3527'],
+  ['#8b4a7e', '#f0c765'],
+];
+// A rider up on the first one, holding its rope, in the camel's own 40 x 30 box (and out of the top of it).
+const RIDER =
+  '<path d="M15.200 5.500C14.600 1 15.600-3.400 18.600-4.200C21.600-3.600 23 .8 22.600 5.600L24.400 11.500H20.800L19.400 6.500Z" style="fill:#fff1d8"/><path d="M19.800-1.200C22.500 1 24 3 26.400 3.600" style="fill:none;stroke:#e9d5b5;stroke-width:1.700;stroke-linecap:round"/><path d="M26.400 3.600C29 5.800 32 6 34.600 4.900" style="fill:none;stroke:#6d4631;stroke-width:.4"/><circle cx="19.200" cy="-6.400" r="2.100" style="fill:#8f5a3c"/><path d="M16.700-6.800C16.500-9.600 21.500-10.200 21.700-7.200C20-7.800 18.500-7.600 16.700-6.800ZM17-7C16-5 16-3.500 16.600-2.500L18-4.500Z" style="fill:#1f93a0"/>';
+/** One camel, `ch` px tall, its left and top at (x, y), taking a step every `pace` seconds, `late` seconds into it. cloth: which of CLOTHS it wears; the first has a rider. */
+function camelAt(x, y, ch, pace, late, cloth = 0) {
   const legs = CAMEL_LEGS.map(
     (d, pair) =>
       `<svg class="bn-leg" viewBox="0 0 40 30" style="--a:${CAMEL_SWING}deg;--hip:${fx(CAMEL_HIP * 100)}%;--d:${fx(pace)}s;--delay:${fx(-late - pair * pace * 0.5)}s"><path d="${d}" style="fill:${pair ? '#9b6b4c' : '#7c513a'}"/></svg>`
   );
-  return `<i class="bn-camel" style="left:${fx(x)}px;top:${fx(y)}px;width:${fx((ch * 40) / 30)}px;height:${fx(ch)}px">${legs[0]}<svg viewBox="0 0 40 30">${CAMEL}</svg>${legs[1]}</i>`;
+  return `<i class="bn-camel" style="left:${fx(x)}px;top:${fx(y)}px;width:${fx((ch * 40) / 30)}px;height:${fx(ch)}px"><svg viewBox="0 0 40 30" style="overflow:visible"><ellipse cx="22" cy="29.300" rx="17" ry="1.500" style="fill:#8f5a30;fill-opacity:.32"/></svg>${legs[0]}<svg viewBox="0 0 40 30" style="overflow:visible">${camelArt(CLOTHS[cloth % 4])}${cloth ? '' : RIDER}</svg>${legs[1]}</i>`;
 }
 
 /** n camels in a line, `ch` px tall, crossing `W` px in `cross` seconds with their feet at y. M: 100vmin in px. */
@@ -233,7 +462,7 @@ function caravan(n, ch, y, W, M, cross) {
   let camels = '';
   // (each camel a little out of step with the one in front)
   for (let i = 0; i < n; i++)
-    camels += camelAt(i * cw * 1.25, i % 2 ? ch * 0.03 : 0, ch, pace, pace * i * 0.29);
+    camels += camelAt(i * cw * 1.25, i % 2 ? ch * 0.03 : 0, ch, pace, pace * i * 0.29, n - 1 - i);
   return el(
     'bn-caravan',
     {
@@ -247,38 +476,61 @@ function caravan(n, ch, y, W, M, cross) {
   );
 }
 
-/** Dunes: a desert in the morning: a big pale sun, mesas far off, dune after dune, cacti, and a line of camels. */
+/**
+ * Dunes: a desert in the morning: a pale sun, a town of mud brick on the
+ * horizon, dune after dune with their crests winding down, a line of camels
+ * crossing, tents and palms by a pool, and a fennec in the grass close by.
+ */
 function dunes(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
-  const hz = H * 0.4; // the horizon
-  const sun = [W * 0.2, H * 0.15];
+  const { W, H, M, wide } = view();
+  const hz = H * (wide ? 0.4 : 0.42); // the horizon
+  const D = H - hz;
+  const sun = [W * (wide ? 0.2 : 0.22), H * 0.15];
   let art =
     '<defs>' +
     `<radialGradient id="bn-sun" cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(Math.max(W, H) * 0.6)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff7da" stop-opacity=".95"/><stop offset=".25" stop-color="#ffe9b5" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9b5" stop-opacity="0"/></radialGradient>` +
     '</defs>' +
-    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-sun)"/>` +
-    `<circle cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(M * 0.085)}" style="fill:#fffbe9"/>`;
-  // flat-topped mesas on the horizon, pale with distance
-  for (const [cx, w, hgt] of [
-    [W * 0.62, M * 0.3, M * 0.085],
-    [W * 0.86, M * 0.2, M * 0.06],
-    [W * 0.42, M * 0.12, M * 0.04],
-  ])
-    art += mesa(cx, hz + 2, w, hgt);
-  const layers = duneRows(hz, H, M);
-  art += duneLayers(r, W, H, layers);
-  // wind ripples in the nearest sand
-  for (let i = 0; i < 12; i++) {
-    const y = H * (0.87 + (i + r() * 0.8) * 0.01);
-    const x = W * (-0.1 + ((i * 0.618034) % 1) * 1.05);
-    const w = M * between(r, 0.2, 0.45);
-    art += `<path d="M${fx(x)} ${fx(y)}q${fx(w / 4)} ${fx(-M * 0.012)} ${fx(w / 2)} 0t${fx(w / 2)} 0" style="fill:none;stroke:#b98049;stroke-opacity:.35;stroke-width:${fx(Math.max(1, M * 0.004))};stroke-linecap:round"/>`;
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-sun)"/>`;
+  // long thin clouds, high up
+  let clouds = '';
+  for (let i = 0; i < 6; i++) {
+    const [x, y, q] = [W * ((i * 0.618 + 0.3) % 1), H * between(r, 0.04, 0.3), M * between(r, 0.2, 0.42)];
+    clouds += `M${fx(x - q)} ${fx(y)}Q${fx(x - q * 0.2)} ${fx(y - q * 0.09)} ${fx(x + q)} ${fx(y - q * 0.03)}Q${fx(x + q * 0.1)} ${fx(y + q * 0.045)} ${fx(x - q)} ${fx(y)}Z`;
   }
+  art += `<path d="${clouds}" style="fill:#fffaf0;fill-opacity:.4"/><circle cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(M * 0.085)}" style="fill:#fffbe9"/>`;
+  // bare hills on the horizon, pale with distance, and the town in front of them
+  for (const [colour, top, n, k] of [
+    ['#f0d9c3', 0.13, 5, 0.6],
+    ['#ecceb1', 0.08, 7, 1.7],
+  ]) {
+    const pts = [];
+    const steps = Math.max(5, Math.round((W / M) * n));
+    for (let i = 0; i <= steps; i++)
+      pts.push([
+        (W * i) / steps,
+        hz - M * top * (0.35 + 0.65 * Math.abs(Math.sin(i * 1.9 + k))) * between(r, 0.7, 1.1),
+      ]);
+    art += land(pts, W, H, colour);
+  }
+  const town = [W * (wide ? 0.77 : 0.72), hz + D * 0.035, M * (wide ? 0.34 : 0.4)];
+  art += kasbah(...town);
+  for (const [k, s] of [
+    [-0.6, 0.1],
+    [-0.52, 0.075],
+    [0.55, 0.085],
+    [0.63, 0.11],
+  ]) {
+    const [px, s0] = [town[0] + town[2] * k, town[2] * s * 2.4];
+    art += `<path d="M${fx(px)} ${fx(town[1])}Q${fx(px + s0 * 0.06)} ${fx(town[1] - s0 * 0.5)} ${fx(px + s0 * 0.12)} ${fx(town[1] - s0 * 0.7)}" style="fill:none;stroke:#c9a583;stroke-width:${fx(s0 * 0.07)}"/><g transform="translate(${fx(px + s0 * 0.12)} ${fx(town[1] - s0 * 0.7)})">${palmCrown(r, s0 * 0.42, 0.3, '#b9b98a', '#a5aa7c')}</g>`;
+  }
+  const { rows, peaks } = duneRows(r, W, H, hz, 'sand-dune');
+  // the caravan walks between the second row and the third
+  const path = hz + D * 0.36;
+  const behind = art + rows[0] + rows[1];
+
   let h =
-    el('bg-glow', { background: 'linear-gradient(#bfe0ec, #e7ecdf 24%, #fbe7c4 40%, #f3d9b4)' }) +
-    screen(art);
+    el('bg-glow', { background: 'linear-gradient(#b4dcea, #dcebe2 22%, #fdecc9 36%, #fbdcae 44%)' }) +
+    screen(behind);
   // the sun's glow, breathing slowly
   h += el('bn-sunglow', {
     left: `${fx(sun[0])}px`,
@@ -293,8 +545,8 @@ function dunes(r) {
       {
         left: `${fx(between(r, 45, 80))}%`,
         top: `${fx(between(r, 6, 22))}%`,
-        width: `${fx(5 + i * 2)}vmin`,
-        height: `${fx((5 + i * 2) * 0.35)}vmin`,
+        width: `${fx(6 + i * 2.6)}vmin`,
+        height: `${fx((6 + i * 2.6) * 0.4)}vmin`,
         '--dx': `${fx(between(r, -30, -14))}vmin`,
         '--dy': `${fx(between(r, -4, 6))}vmin`,
         '--d': `${fx(between(r, 16, 24))}s`,
@@ -303,89 +555,241 @@ function dunes(r) {
       SOARER
     );
   }
-  // a line of camels crossing the far ridge, very slowly
-  h += caravan(4, M * 0.05, hz, W, M, 150);
-  // wisps of sand blowing off the crests
-  for (let i = 0; i < 7; i++) {
-    const L = layers[1 + (i % 3)];
-    h += el('bn-wisp', {
-      left: `${fx(between(r, 0, 80))}%`,
-      top: `${fx(L.base - L.amp * between(r, 0.2, 1.1))}px`,
-      width: `${fx(between(r, 14, 26))}vmin`,
-      '--d': `${fx(between(r, 5, 9))}s`,
-      '--delay': `${fx(-r() * 9)}s`,
-    });
-  }
-  // cacti near the edges (clear of the crossword and the wheel), swaying a hair
-  const spots = [
-    [W * 0.07, H * 0.8, M * 0.2],
-    [W * 0.93, H * 0.64, M * 0.15],
-  ];
-  /** A shadow on the sand, `rx` wide each way, its middle at (x, y). */
-  const shade = (x, y, rx) =>
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.13}" style="fill:#a8713f;fill-opacity:.35"/>`;
-  for (const [x, y, s] of spots) {
-    h += el(
-      'bn-cactus',
-      {
-        left: `${fx(x - s * 0.25)}px`,
-        top: `${fx(y - s)}px`,
-        width: `${fx(s * 0.5)}px`,
-        height: `${fx(s)}px`,
-      },
-      `<svg viewBox="0 0 40 84" style="overflow:visible">${shade(26, 83, 20)}${cactus('#6f9a67', '#4f7a51')}</svg>`
+  /** Sand blowing off the crests of these rows of dunes. */
+  const plumes = (from, to) => {
+    for (const [i, [x, y, row]] of peaks.entries()) {
+      if (row < from || row > to || i % 2 || x < 0 || x > W) continue;
+      const w = M * (0.12 + row * 0.05);
+      h += el('bn-wisp', {
+        left: `${fx(x)}px`,
+        top: `${fx(y - w * 0.09)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(w * 0.14)}px`,
+        ...timing(r, 5, 9),
+      });
+    }
+  };
+  plumes(0, 1);
+  h += caravan(4, M * 0.075, path, W, M, 130);
+
+  // ---- close by: the oasis, the near dunes, and what grows on them ----
+  let front = rows[2];
+  const oasis = { x: W * (wide ? 0.2 : 0.27), y: hz + D * (wide ? 0.62 : 0.6), s: M * (wide ? 0.34 : 0.4) };
+  let crowns = '';
+  /** Plant a palm at the oasis: where (in parts of its size), how tall, which way it leans. */
+  const palm = (dx, dy, tall, lean, secs) => {
+    const [trunk, crown] = datePalm(
+      r,
+      oasis.x + oasis.s * dx,
+      oasis.y + oasis.s * dy,
+      oasis.s * tall,
+      lean,
+      secs
     );
+    front += trunk;
+    crowns += crown;
+  };
+  /** Put a tent there: how wide it is, in parts of the oasis's size. */
+  const pitch = (dx, dy, size, what, across) =>
+    (front += put(what, oasis.x + oasis.s * dx, oasis.y + oasis.s * dy, (oasis.s * size) / across));
+  palm(-0.42, -0.1, 0.82, -1, 6);
+  pitch(0.95, -0.14, 0.4, TENT, 60);
+  palm(-0.2, -0.13, 1, 0.8, 7.2);
+  pitch(0.6, -0.01, 0.66, LONG_TENT, 92);
+  front += pool(oasis.x, oasis.y, oasis.s * 0.92);
+  let grass = '';
+  for (const [dx, dy, s] of [
+    [-0.5, 0.02, 0.12],
+    [-0.4, 0.09, 0.1],
+    [0.44, 0.07, 0.11],
+    [0.5, 0.01, 0.13],
+    [-0.1, -0.11, 0.09],
+    [0.12, -0.11, 0.1],
+  ])
+    grass += put(
+      tuft(r, 100, ['#8fae58', '#5f8a45']),
+      oasis.x + oasis.s * dx,
+      oasis.y + oasis.s * dy,
+      (oasis.s * s) / 100
+    );
+  front += grass;
+  palm(0.36, 0.09, 0.68, 1, 5.4);
+  front += rows[3];
+  // stones and dry grass on the nearest sand, and a prickly pear
+  let [stones, tops] = ['', ''];
+  for (let i = 0; i < Math.round((W / M) * 7); i++) {
+    const [x, y, q] = [
+      W * ((i * 0.618 + 0.13) % 1),
+      H - D * between(r, 0.01, 0.1),
+      M * between(r, 0.008, 0.018),
+    ];
+    stones += oval(x, y, q, q * 0.6);
+    tops += oval(x - q * 0.2, y - q * 0.2, q * 0.6, q * 0.3);
   }
-  const pear = M * 0.13;
-  h += el(
-    'bn-cactus',
-    {
-      left: `${fx(W * 0.8 - pear / 2)}px`,
-      top: `${fx(H * 0.93 - pear * 0.87)}px`,
-      width: `${fx(pear)}px`,
-      height: `${fx(pear * 0.87)}px`,
-    },
-    `<svg viewBox="0 0 60 52" style="overflow:visible">${shade(35, 50.5, 20)}${PRICKLY_PEAR}</svg>`
-  );
+  front += `<path d="${stones}" style="fill:#a9693a"/><path d="${tops}" style="fill:#d99f68"/>`;
+  const pear = M * (wide ? 0.13 : 0.15);
+  const plants = [];
+  const DRY = [
+    ['#d9bd6b', '#a98a45'],
+    ['#c9b765', '#94803f'],
+  ];
+  for (const [fxx, up, s, moves] of [
+    [0.03, 0.1, 0.15, true],
+    [0.11, 0.035, 0.11, false],
+    [wide ? 0.955 : 0.97, 0.12, 0.13, true],
+    [wide ? 0.72 : 0.56, 0.03, 0.09, false],
+    [0.4, 0.02, 0.08, false],
+  ]) {
+    const [x, y, size] = [W * fxx, H - D * up, M * s];
+    const inner = tuft(r, size, pick(r, DRY), 13);
+    front += `<path d="${oval(x + size * 0.2, y, size * 0.5, size * 0.07)}" style="fill:#8f5a30;fill-opacity:.3"/>`;
+    if (moves)
+      plants.push(
+        rocker(x, y, [size * 0.95, size * 1.05, size * 0.95, size * 0.06], inner, {
+          turn: 3,
+          secs: between(r, 3.6, 5),
+          delay: r() * 4,
+        })
+      );
+    else front += `<g transform="translate(${fx(x)} ${fx(y)})">${inner}</g>`;
+  }
+  const cactusAt = [W * (wide ? 0.24 : 0.2), H - D * (wide ? 0.05 : 0.03)];
+  front += `<path d="${oval(cactusAt[0] + pear * 0.2, cactusAt[1], pear * 0.42, pear * 0.05)}" style="fill:#8f5a30;fill-opacity:.3"/>${put(`<g transform="translate(-30 -51)">${PRICKLY_PEAR}</g>`, ...cactusAt, pear / 60)}`;
+  const top = Math.min(...peaks.filter(([, , row]) => row > 1).map(([, y]) => y), oasis.y - oasis.s);
+  h += strip(front, top - 4) + crowns + plants.join('');
+  plumes(2, 3);
+  const fox = [W * 0.86, H - D * (wide ? 0.05 : 0.035), M * (wide ? 0.21 : 0.23)];
+  h += fennec(...fox);
+
   // a tumbleweed bowling across the foreground now and then
   h += el(
     'bn-roll',
     {
-      top: `${fx(H * 0.9 - M * 0.07)}px`,
+      top: `${fx(H - D * 0.1 - M * 0.07)}px`,
       width: `${fx(M * 0.07)}px`,
       height: `${fx(M * 0.07)}px`,
       '--d': '34s',
     },
     `<div class="bn-spin" style="--sd:2.4s">${tumbleweed(r)}</div>`
   );
+  // where the win's flowers don't come up, so that they hide nobody: [left, top, right, bottom]
+  layout.dunes = {
+    hz,
+    keep: [
+      [oasis.x - oasis.s * 0.8, oasis.y - oasis.s * 0.95, oasis.x + oasis.s * 1.2, oasis.y + oasis.s * 0.13],
+      [0, path - M * 0.08, W, path + M * 0.01],
+      [fox[0] - fox[2] * 0.4, fox[1] - fox[2], fox[0] + fox[2] * 0.42, fox[1]],
+    ],
+  };
   return h;
 }
 
-/** Win: a gust: sand streams across, tumbleweeds bowl through (the camels hurry, the wisps fly). */
+// The flowers that come up in the desert's win: petals, heart.
+const DESERT_BLOOMS = [
+  ['#f0628a', '#ffe08a'],
+  ['#f59a3c', '#8f3527'],
+  ['#a06bd6', '#ffe08a'],
+  ['#ffd23e', '#c9762f'],
+  ['#fff4e6', '#f2ae3e'],
+];
+/** A patch of flowers about (0, 0), `w` px wide: `n` of them on short stems, of two kinds. */
+function bloomPatch(r, w, n, kinds) {
+  let [stems, leaves] = ['', ''];
+  const heads = [];
+  for (let i = 0; i < n; i++) {
+    const [x, y] = [w * 0.42 * (((i + 0.5) / n) * 2 - 1), w * between(r, -0.13, 0)];
+    const [tall, lean] = [w * between(r, 0.09, 0.2), w * between(r, -0.03, 0.03)];
+    stems += `M${fx(x)} ${fx(y)}Q${fx(x)} ${fx(y - tall * 0.6)} ${fx(x + lean)} ${fx(y - tall)}`;
+    leaves +=
+      oval(x - w * 0.022, y - tall * 0.25, w * 0.034, w * 0.011, 32) +
+      oval(x + w * 0.022, y - tall * 0.32, w * 0.034, w * 0.011, -32);
+    heads.push([x + lean, y - tall, w * between(r, 0.036, 0.05), kinds[i % 3 ? 0 : 1]]);
+  }
+  heads.sort((a, b) => a[1] - b[1]);
+  let h = '';
+  for (const [x, y, q, [petal, heart]] of heads) {
+    const turn = r() * 72;
+    let d = '';
+    for (let k = 0; k < 5; k++)
+      d += oval(...go(x, y, turn + k * 72, q * 0.62), q * 0.46, q * 0.62, turn + k * 72);
+    h += `<path d="${d}" style="fill:${petal}"/><path d="${ring(x, y, q * 0.34)}" style="fill:${heart}"/>`;
+  }
+  return `<path d="${stems}" style="fill:none;stroke:#5f8a45;stroke-width:${fx(w * 0.009)};stroke-linecap:round"/><path d="${leaves}" style="fill:#7ba253"/>${h}`;
+}
+
+/** Win: a warm wind streams across, and behind it the desert comes into flower (the camels hurry, the sand flies). */
 function dunesWin(r, W, H) {
   const M = Math.min(W, H);
+  const { hz, keep } = layout.dunes;
   let h = '';
-  for (let i = 0; i < 46; i++) {
-    const long = i % 3 === 0;
-    h += el('bx-gust bn-grain', {
-      top: `${fx(between(r, 20, 98))}%`,
-      width: `${fx(long ? between(r, 8, 18) : between(r, 0.6, 1.3))}vmin`,
-      height: `${fx(long ? 0.4 : between(r, 0.6, 1.3))}vmin`,
-      '--dy': `${fx(between(r, -10, 8))}vh`,
-      '--t': `${fx(r() * 2.2)}s`,
-      '--d': `${fx(between(r, 1, 1.9))}s`,
-    });
+  // patches of flowers, small far off and big close by, coming up from the left to the right
+  for (let row = 0; row < 8; row++) {
+    const t = 0.14 + row * 0.118; // (how near)
+    const w = M * (0.13 + t * 0.26);
+    const n = Math.max(2, Math.round(W / (w * 1.6)));
+    for (let i = 0; i < n; i++) {
+      let [x, y] = [0, 0];
+      let clear = false;
+      for (let tries = 0; tries < 6 && !clear; tries++) {
+        x = (W * (i + 0.5 + between(r, -0.3, 0.3) + (row % 2 ? 0.25 : -0.2))) / n;
+        y = hz + (H - hz) * (t + between(r, -0.05, 0.05));
+        clear = !keep.some(
+          ([x0, y0, x1, y1]) => x + w * 0.45 > x0 && x - w * 0.45 < x1 && y > y0 && y - w * 0.36 < y1
+        );
+      }
+      if (!clear) continue;
+      const kinds = [pick(r, DESERT_BLOOMS), pick(r, DESERT_BLOOMS)];
+      h += sprite(
+        'bn-bloom',
+        x - w / 2,
+        y - w * 0.42,
+        w,
+        w * 0.46,
+        `${fx(-w / 2)} ${fx(-w * 0.42)} ${fx(w)} ${fx(w * 0.46)}`,
+        bloomPatch(r, w, 9 + Math.floor(r() * 4), kinds),
+        {
+          '--t': `${fx(0.4 + (x / W) * 1.1 + r() * 0.15)}s`,
+          '--turn': deg(between(r, 1.2, 2.4) * (r() < 0.5 ? -1 : 1)),
+        }
+      );
+    }
   }
-  for (let i = 0; i < 5; i++) {
-    const s = M * between(r, 0.07, 0.12);
+  // the wind: grains and streaks of sand, a gust at a time
+  for (let i = 0; i < 9; i++) {
+    const [w, tall] = [M * 0.7, M * 0.2];
+    let [streaks, grains] = ['', ''];
+    for (let k = 0; k < 5; k++) {
+      const [x, y, long] = [w * r() * 0.7, tall * between(r, 0.06, 0.94), w * between(r, 0.14, 0.3)];
+      streaks += `M${fx(x)} ${fx(y)}q${fx(long / 2)} ${fx(-tall * 0.05)} ${fx(long)} 0`;
+    }
+    for (let k = 0; k < 9; k++)
+      grains += ring(w * r(), tall * between(r, 0.06, 0.94), M * between(r, 0.003, 0.007));
+    h += sprite(
+      'bn-gale',
+      -w,
+      H * (0.14 + ((i * 0.618) % 1) * 0.72),
+      w,
+      tall,
+      `0 0 ${fx(w)} ${fx(tall)}`,
+      `<path d="${streaks}" style="fill:none;stroke:#fff3d9;stroke-width:${fx(M * 0.005)};stroke-linecap:round"/><path d="${grains}" style="fill:#fff3d9"/>`,
+      {
+        '--dy': `${fx(H * between(r, -0.08, 0.06))}px`,
+        '--far': `${fx(W + w)}px`,
+        '--t': `${fx(i * 0.2)}s`,
+        '--d': `${fx(between(r, 1.3, 1.9))}s`,
+      }
+    );
+  }
+  for (let i = 0; i < 3; i++) {
+    const s = M * between(r, 0.06, 0.09);
     h += el(
       'bx-gust',
       {
-        top: `${fx(H * between(r, 0.5, 0.92) - s)}px`,
+        top: `${fx(H * between(r, 0.6, 0.92) - s)}px`,
         width: `${fx(s)}px`,
         height: `${fx(s)}px`,
         '--dy': `${fx(between(r, -4, 4))}vh`,
-        '--t': `${fx(r() * 1.6)}s`,
+        '--t': `${fx(0.2 + i * 0.6)}s`,
         '--d': `${fx(between(r, 1.8, 2.6))}s`,
       },
       `<div class="bn-spin" style="--sd:${fx(between(r, 0.5, 0.8))}s">${tumbleweed(r)}</div>`
@@ -1606,10 +2010,41 @@ function drinkSurface(r, W, sh) {
   );
 }
 
+/** A cube of ice in the drink, in a 100 x 100 box (centre 0 0): clear, with a crack and some bubbles in it, and light along its edges. */
+const ICE_CUBE =
+  '<svg viewBox="-50 -50 100 100"><g style="stroke-linejoin:round;stroke-width:9"><path d="M0-40L36-20L34 20L0 41L-34 20L-36-20Z" style="fill:#d9f1f4;fill-opacity:.55;stroke:#d9f1f4;stroke-opacity:.55"/></g>' +
+  '<path d="M0-41L37-20.500L0 1L-37-20.500Z" style="fill:#fff;fill-opacity:.62;stroke:#fff;stroke-opacity:.62;stroke-width:5;stroke-linejoin:round"/><path d="M-36-15L-3 4V39L-33 20Z" style="fill:#fff;fill-opacity:.28;stroke:#fff;stroke-opacity:.28;stroke-width:4;stroke-linejoin:round"/><path d="M36-15L3 4V39L33 20Z" style="fill:#a9d9e2;fill-opacity:.38;stroke:#a9d9e2;stroke-opacity:.38;stroke-width:4;stroke-linejoin:round"/>' +
+  '<path d="M-37-21L0 1L37-21M0 1V41" style="fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round"/><path d="M-25-20L-7-30M-29-8L-27 12M-22-3L-21 4" style="fill:none;stroke:#fff;stroke-width:3.400;stroke-linecap:round"/><path d="M12 14L19 20L16 27M19 20L26 17" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.300;stroke-linecap:round"/>' +
+  `<path d="${[
+    [-12, 19, 2.4],
+    [-7, 27, 1.5],
+    [-16, 24, 1.2],
+    [11, 32, 1.9],
+    [25, 3, 1.5],
+    [10, -20, 1.9],
+    [16, -15, 1.2],
+  ]
+    .map(([x, y, q]) => oval(x, y, q, q))
+    .join('')}" style="fill:#fff;fill-opacity:.75"/></svg>`;
+
+/** A striped paper straw standing in the drink, `w` px thick, from (x0, y0) down to (x1, y1), pale as things are in a drink. */
+function paperStraw(x0, y0, x1, y1, w) {
+  const long = Math.hypot(x1 - x0, y1 - y0);
+  const turn = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
+  let stripes = '';
+  for (let x = -w; x < long + w; x += w * 1.5)
+    stripes += `M${fx(x)} ${fx(-w / 2)}h${fx(w * 0.75)}l${fx(w * 0.8)} ${fx(w)}h${fx(-w * 0.75)}Z`;
+  return (
+    `<g transform="translate(${fx(x0)} ${fx(y0)}) rotate(${fx(turn)})" style="opacity:.72"><path d="M0 ${fx(-w * 0.42)}H${fx(long)}V${fx(w * 0.7)}H0Z" style="fill:#b47a16;fill-opacity:.14"/>` +
+    `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#fffaf0"/><path d="${stripes}" style="fill:#ff9f8a"/>` +
+    `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(-w * 0.28)}H0Z" style="fill:#b47a16;fill-opacity:.12"/><path d="M0 ${fx(w * 0.02)}H${fx(long)}V${fx(w * 0.2)}H0Z" style="fill:#fff;fill-opacity:.55"/><path d="M0 ${fx(w * 0.36)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#b47a16;fill-opacity:.2"/></g>`
+  );
+}
+
 /**
  * Citrus: inside a glass of something cold and fizzy: slices of orange,
- * lemon, lime, grapefruit and blood orange turning slowly, mint leaves,
- * bubbles streaming up to the surface.
+ * lemon, lime, grapefruit and blood orange turning slowly, cubes of ice, a
+ * striped straw, mint leaves, bubbles streaming up to the surface.
  */
 function citrus(r) {
   const W = window.innerWidth;
@@ -1623,9 +2058,42 @@ function citrus(r) {
     const rx = M * between(r, 0.25, 0.5);
     art += `<ellipse cx="${fx(r() * W)}" cy="${fx(r() * H)}" rx="${fx(rx)}" ry="${fx(rx * between(r, 0.45, 0.8))}" transform="rotate(${fx(between(r, -30, 30))} ${fx(W / 2)} ${fx(H / 2)})" style="fill:url(#bn-lit);fill-opacity:${fx(between(r, 0.45, 0.8))}"/>`;
   }
+  art += paperStraw(W * (wide ? 0.84 : 0.87), -M * 0.02, W * (wide ? 0.72 : 0.69), H + M * 0.02, M * 0.048);
   let h =
     el('bg-glow', { background: 'linear-gradient(#fffdf0, #fff4c4 42%, #f6f3b4 78%, #eef2ac)' }) +
     screen(art);
+  // ice, most of it up at the surface: [x, y, size (as for the slices), how it's turned]
+  for (const [x, y, size, turn] of wide
+    ? [
+        [0.355, 0.12, 0.2, -12],
+        [0.625, 0.13, 0.24, 9],
+        [0.29, 0.86, 0.17, 14],
+        [0.86, 0.36, 0.17, -8],
+      ]
+    : [
+        [0.41, 0.085, 0.2, -12],
+        [0.76, 0.095, 0.24, 8],
+        [0.19, 0.655, 0.17, 14],
+      ]) {
+    const s = M * size;
+    h += el(
+      'bg-shape bn-drift bn-rock',
+      {
+        left: `${fx(W * x - s / 2)}px`,
+        top: `${fx(H * y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--dx': `${fx(between(r, -2.5, 2.5))}vmin`,
+        '--dy': `${fx(between(r, -1.6, 1.6))}vmin`,
+        '--d': `${fx(between(r, 7, 11))}s`,
+        '--delay': `${fx(-r() * 9)}s`,
+        '--r0': deg(turn - 5),
+        '--r1': deg(turn + 5),
+        '--sd': `${fx(between(r, 5, 8))}s`,
+      },
+      ICE_CUBE
+    );
+  }
   // The slices: [x, y (parts of the screen), size (parts of its short side),
   // fruit, whole or half]. The big ones hang off the edges, clear of the
   // crossword and the wheel; a wide screen has room for more.
@@ -1775,21 +2243,105 @@ function bubbleGroups(list, size, cls, vars) {
   return h;
 }
 
+/** Juice squirting out of a slice all round, its rim `q` px from the middle at (0, 0), as drops with their tails behind them. */
+function juice(r, kind, q) {
+  const c = CITRUS[kind];
+  const drops = { [c.flesh]: '', [c.sac]: '', [c.line]: '' };
+  const colours = Object.keys(drops);
+  for (let k = 0; k < 40; k++) {
+    const a = k * 9 + between(r, -4, 4);
+    const from = q * between(r, 1.02, 1.6);
+    const w = q * between(r, 0.02, 0.055);
+    const head = go(0, 0, a, from + q * between(r, 0.08, 0.3));
+    drops[colours[k % 3]] += `M${go(0, 0, a, from).map(fx).join(' ')}L${go(...head, a - 90, w)
+      .map(fx)
+      .join(' ')}A${fx(w)} ${fx(w)} 0 0 1 ${go(...head, a + 90, w)
+      .map(fx)
+      .join(' ')}Z`;
+  }
+  return Object.entries(drops)
+    .map(([colour, d]) => `<path d="${d}" style="fill:${colour}"/>`)
+    .join('');
+}
+
 /**
- * Win: the drink fizzes over: bubbles rush up, the biggest slices squirt juice,
- * light sparkles everywhere (and everything turns and rises faster).
+ * Win: fresh slices plunge into the drink, trailing bubbles, the biggest ones
+ * there squirt juice, and it all fizzes over (and everything turns and rises
+ * faster).
  */
 function citrusWin(r, W, H) {
   const M = Math.min(W, H);
   let h = '';
-  // 90 bubbles in 18 rushes of five
+  // the three biggest slices squirt, one after another
+  const big = [...(layout.citrus || [])].sort((a, b) => b.s - a.s).slice(0, 3);
+  big.forEach(({ x, y, s, kind }, i) => {
+    const b = s * 0.98;
+    h += sprite(
+      'bn-squirt',
+      x - b,
+      y - b,
+      b * 2,
+      b * 2,
+      `${fx(-b)} ${fx(-b)} ${fx(b * 2)} ${fx(b * 2)}`,
+      juice(r, kind, s * 0.5),
+      {
+        '--t': `${fx(0.15 + i * 0.6)}s`,
+      }
+    );
+  });
+  // slices from above: each comes down fast, slows in the drink and hangs there, its bubbles going up past it
+  const wide = W / M > 1.3;
+  [
+    ['lime', 0.24, 0.44, 0.25],
+    ['orange', 0.7, 0.3, 0.3],
+    ['blood', 0.42, 0.72, 0.27],
+    ['lemon', wide ? 0.88 : 0.78, 0.66, 0.24],
+  ].forEach(([kind, x, y, size], i) => {
+    const s = M * size;
+    const t = 0.3 + i * 0.36;
+    const [w, tall] = [s * 0.9, H * 0.3];
+    let trail = '';
+    for (let k = 0; k < 16; k++) {
+      const q = M * between(r, 0.007, 0.024);
+      const at = r();
+      trail += oval(w * (0.5 + (r() - 0.5) * (0.35 + at * 0.45)), q + (tall - q * 2) * (1 - at), q, q);
+    }
+    h += sprite(
+      'bn-trail',
+      W * x - w / 2,
+      H * y - tall,
+      w,
+      tall,
+      `0 0 ${fx(w)} ${fx(tall)}`,
+      `<path d="${trail}" style="fill:#fff;fill-opacity:.8;stroke:#dda925;stroke-opacity:.8;stroke-width:${fx(M * 0.0028)}"/>`,
+      {
+        '--up': `${fx(-H * 0.16)}px`,
+        '--t': `${fx(t + 0.06)}s`,
+      }
+    );
+    h += el(
+      'bn-dunk',
+      {
+        left: `${fx(W * x - s / 2)}px`,
+        top: `${fx(H * y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--from': `${fx(-H * y - s)}px`,
+        '--by': `${fx(-M * 0.05)}px`,
+        '--spin': deg((i % 2 ? -1 : 1) * between(r, 150, 260)),
+        '--t': `${fx(t)}s`,
+      },
+      citrusSlice(r, kind)
+    );
+  });
+  // 60 bubbles in 12 rushes of five
   const fizz = [];
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 60; i++) {
     fizz.push({
       s: between(r, 1.4, 5.6),
-      x: between(r, 0, 97),
+      x: i % 5 ? between(r, 0, 97) : ((i / 5) * 0.618 * 97 + 6) % 97,
       d: between(r, 1, 1.9),
-      t: r() * 2.5,
+      t: ((i / 60) * 2.5 + r() * 0.2) % 2.5,
       rs: r(),
       sx: between(r, 0.5, 1.8),
       sd: between(r, 0.3, 0.6),
@@ -1797,50 +2349,17 @@ function citrusWin(r, W, H) {
     });
   }
   h += bubbleGroups(fizz, 5, 'bn-bubble bn-fizz', (b) => ({ '--d': `${fx(b.d)}s`, '--t': `${fx(b.t)}s` }));
-  // the three biggest slices squirt, one after another: a ring of spray, then drops flying
-  const big = [...(layout.citrus || [])].sort((a, b) => b.s - a.s).slice(0, 3);
-  big.forEach((sl, bi) => {
-    const c = CITRUS[sl.kind];
-    const t0 = 0.2 + bi * 0.55;
-    const R = sl.s * 0.85;
-    h += el('bn-flash', {
-      left: `${fx(sl.x - R)}px`,
-      top: `${fx(sl.y - R)}px`,
-      width: `${fx(R * 2)}px`,
-      height: `${fx(R * 2)}px`,
-      background: `radial-gradient(circle, transparent 42%, ${c.sac} 52%, ${c.flesh} 58%, transparent 68%)`,
-      '--t': `${fx(t0)}s`,
-    });
-    for (let i = 0; i < 24; i++) {
-      const a = r() * Math.PI * 2;
-      const far = sl.s * between(r, 0.5, 1.25);
-      const s = M * between(r, 0.02, 0.05);
-      h += el('bn-burst', {
-        left: `${fx(sl.x + Math.cos(a) * sl.s * 0.34 - s / 2)}px`,
-        top: `${fx(sl.y + Math.sin(a) * sl.s * 0.34 - s / 2)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s)}px`,
-        'border-radius': '50%',
-        background: `radial-gradient(circle at 34% 30%, #fff 0 14%, ${c.sac} 30%, ${c.flesh} 62%, ${c.line})`,
-        '--dx': `${fx(Math.cos(a) * far)}px`,
-        // (flung out, then falling)
-        '--dy': `${fx(Math.sin(a) * far + M * 0.12)}px`,
-        '--d': `${fx(between(r, 1, 1.6))}s`,
-        '--t': `${fx(t0 + r() * 0.3)}s`,
-      });
-    }
-  });
-  // glints all over, like sun on a shaken glass
-  for (let i = 0; i < 22; i++) {
-    const s = M * between(r, 0.05, 0.11);
+  // glints, like sun on a shaken glass
+  for (let i = 0; i < 10; i++) {
+    const s = M * between(r, 0.06, 0.12);
     h += el(
       'bn-flash',
       {
-        left: `${fx(r() * W - s / 2)}px`,
-        top: `${fx(r() * H - s / 2)}px`,
+        left: `${fx(W * ((i * 0.618 + 0.1) % 1) - s / 2)}px`,
+        top: `${fx(H * ((i + r()) / 10) - s / 2)}px`,
         width: `${fx(s)}px`,
         height: `${fx(s)}px`,
-        '--t': `${fx(0.2 + r() * 2.6)}s`,
+        '--t': `${fx(0.3 + ((i * 7) % 10) * 0.24)}s`,
       },
       FIZZ_GLINT
     );
@@ -3915,10 +4434,108 @@ const bobbing = (name, x, y, s, secs) =>
     boat(name)
   );
 
+// The folded animals' papers: [light, mid, dark].
+const FOX_PAPER = ['#f9ae66', '#ee7f33', '#c55c1b'];
+const RABBIT_PAPER = ['#ffffff', '#f3eff6', '#d8d2e2'];
+
+/** A fox folded from orange paper, sitting, in an 80 x 78 box. */
+const PAPER_FOX = faces([
+  // its tail and the tail's tip, its back, its chest, and its face between two ears
+  ['4,77 30,77 13,38', FOX_PAPER[2]],
+  ['13,38 4,77 16,62', FOX_PAPER[1]],
+  ['13,38 8.700,56 19,52', '#fff'],
+  ['20,77 46,77 45,30', FOX_PAPER[1]],
+  ['45,30 46,77 60,77 57,40', FOX_PAPER[0]],
+  ['45,40 50,77 58,77 57,42', '#fdf3ea'],
+  ['36,23 33,3 47,15', FOX_PAPER[2]],
+  ['66,23 69,3 55,15', FOX_PAPER[2]],
+  ['36,23 47,15 51,33', FOX_PAPER[0]],
+  ['66,23 55,15 51,33', FOX_PAPER[1]],
+  ['47,15 55,15 51,33', FOX_PAPER[1]],
+  ['36,23 51,33 51,49', '#fff'],
+  ['66,23 51,33 51,49', '#e6e3ea'],
+  ['48,43.500 54,43.500 51,49', '#2a2833'],
+  ['41.300,31.300 43.600,26.800 46,31.900', '#2a2833'],
+  ['60.700,31.300 58.400,26.800 56,31.900', '#2a2833'],
+]);
+/** A rabbit folded from white paper, looking left, in an 80 x 78 box. */
+const PAPER_RABBIT = faces([
+  ['33,31 37,1 43,33', RABBIT_PAPER[2]],
+  ['36,27 37.500,8 40.500,30', '#f4a6b8'],
+  ['24,33 21,2 34,30', RABBIT_PAPER[0]],
+  ['25.500,28 23.500,11 30.500,28', '#fbd0da'],
+  ['31,45 53,34 49,77 27,77', RABBIT_PAPER[0]],
+  ['53,34 73,60 71,77 49,77', RABBIT_PAPER[1]],
+  ['49,77 54,55 70,58 71,77', RABBIT_PAPER[2]],
+  ['69,63 79,58 77,71', RABBIT_PAPER[0]],
+  ['12,43 25,29 30,52', RABBIT_PAPER[0]],
+  ['25,29 43,33 30,52', RABBIT_PAPER[1]],
+  ['43,33 40,49 30,52', RABBIT_PAPER[2]],
+  ['12,43 16,42 15,46', '#f4a6b8'],
+  ['23,38 27,37 26,41.500', '#2a2833'],
+]);
+/** A fir tree folded from three sheets of green, in a 60 x 88 box. */
+const PAPER_FIR = faces([
+  ['27,70 33,70 33,87 27,87', '#a07a4e'],
+  ['30,34 3,76 30,70', '#7cc06a'],
+  ['30,34 57,76 30,70', '#4f9d55'],
+  ['30,17 8,54 30,49', '#8fcd78'],
+  ['30,17 52,54 30,49', '#5dab5d'],
+  ['30,2 13,33 30,29', '#a4d98a'],
+  ['30,2 47,33 30,29', '#6cb867'],
+]);
+/** A whale folded from blue paper, swimming to the right, in a 120 x 70 box. */
+const PAPER_WHALE = faces([
+  ['20,36 1,12 24,22', '#3f5cae'],
+  ['20,36 24,22 42,5', '#6c8ad6'],
+  ['20,36 46,15 58,41', '#5674c4'],
+  ['46,15 92,13 58,41', '#7d99de'],
+  ['92,13 115,31 112,39 58,41', '#6683cf'],
+  ['58,41 112,39 97,57', '#f6f8fe'],
+  ['58,41 97,57 56,60', '#dde5f7'],
+  ['20,36 58,41 56,60', '#c6d2ee'],
+  ['62,47 84,49 60,69', '#4a68b8'],
+  ['95.500,31.500 98,28.800 100.500,31.500 98,34.200', '#1f2a4d'],
+]);
+
+/** A cloud of pleated paper, in a 100 x 48 box: three fans in a row along a flat foot. */
+const PAPER_CLOUD = (() => {
+  let shadow = '';
+  let fans = '';
+  for (const [cx, q, n] of [
+    [25, 18, 8],
+    [76, 19, 8],
+    [50, 30, 12],
+  ]) {
+    const rim = Array.from({ length: n + 1 }, (_, i) =>
+      go(cx, 40, -90 + (i * 180) / n, q * (i % 2 ? 1 : 0.94)).map(fx)
+    );
+    shadow += `<polygon points="${rim.map(([x, y]) => `${fx(x + 1.4)},${fx(y + 2.2)}`).join(' ')}"/>`;
+    fans += faces(rim.slice(1).map((p, i) => [`${cx},40 ${rim[i]} ${p}`, i % 2 ? '#dfe8f6' : '#fdfeff']));
+  }
+  return `<svg viewBox="0 0 100 48"><g style="fill:#6b5a3c;fill-opacity:.13">${shadow}</g>${fans}</svg>`;
+})();
+
+/** A hill folded from green paper, `w` px wide and `t` tall, its foot at y: from the left edge x going right (way 1), or from the right edge going left (-1). */
+function paperHill(x, y, w, t, way) {
+  /** A corner of its folds, in parts of its width and height. */
+  const at = (u, v) => `${fx(x + way * u * w)},${fx(y - v * t)}`;
+  const lit =
+    way > 0 ? ['#c5e39a', '#a8d17c', '#8fbf66', '#7bae57'] : ['#b9dc8e', '#c9e6a0', '#9dcb74', '#86b75e'];
+  return faces([
+    [`${at(0, 0)} ${at(0, 0.8)} ${at(0.38, 0.4)}`, lit[2]],
+    [`${at(0, 0.8)} ${at(0.32, 1)} ${at(0.38, 0.4)}`, lit[0]],
+    [`${at(0.32, 1)} ${at(0.68, 0.62)} ${at(0.38, 0.4)}`, lit[1]],
+    [`${at(0.68, 0.62)} ${at(1, 0)} ${at(0.38, 0.4)}`, lit[2]],
+    [`${at(1, 0)} ${at(0, 0)} ${at(0.38, 0.4)}`, lit[3]],
+  ]);
+}
+
 /**
  * Origami: a world folded from paper: strings of cranes hanging overhead, a
- * pleated sun, mountains, pinwheels turning, boats on folded waves, lucky
- * stars, all on a sheet that has been creased and smoothed flat again.
+ * pleated sun and clouds, mountains, green hills with a fox, a rabbit and
+ * pinwheels on them, boats on folded waves, lucky stars, all on a sheet that
+ * has been creased and smoothed flat again.
  */
 function origami(r) {
   const W = window.innerWidth;
@@ -3961,9 +4578,35 @@ function origami(r) {
     },
     `<div class="bn-spin" style="--sd:240s">${PAPER_SUN}</div>`
   );
+  // clouds of the same pleated paper, drifting a little: [x, y, how wide (of M)]
+  for (const [i, [x, y, w]] of (wide
+    ? [
+        [0.755, 0.36, 0.3],
+        [0.31, 0.3, 0.24],
+        [0.53, 0.47, 0.2],
+      ]
+    : [
+        [0.66, 0.255, 0.3],
+        [0.33, 0.4, 0.25],
+      ]
+  ).entries())
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(W * x - (M * w) / 2)}px`,
+        top: `${fx(H * y - M * w * 0.24)}px`,
+        width: `${fx(M * w)}px`,
+        height: `${fx(M * w * 0.48)}px`,
+        '--dx': `${fx(M * (i % 2 ? 0.035 : -0.035))}px`,
+        '--dy': '0px',
+        '--d': `${13 + i * 4}s`,
+        '--delay': `${-i * 5}s`,
+      },
+      PAPER_CLOUD
+    );
   // lucky stars scattered across the sheet, rocking (clear of each other, and
   // of the strings: under the short ones, between the long ones)
-  const stars = wide ? 9 : 7;
+  const stars = wide ? 6 : 5;
   for (let i = 0; i < stars; i++) {
     const s = between(r, 4.5, 8);
     const t0 = r() * 72;
@@ -3971,7 +4614,7 @@ function origami(r) {
       'bg-shape bg-float',
       {
         left: `${fx(14 + 70 * ((0.2 + i * 0.618) % 1) + between(r, -2, 2))}%`,
-        top: `${fx((wide ? 33 : 27) + (wide ? 36 : 44) * ((i + r() * 0.6) / stars))}%`,
+        top: `${fx((wide ? 40 : 34) + (wide ? 26 : 36) * ((i + r() * 0.6) / stars))}%`,
         width: `${fx(s)}vmin`,
         height: `${fx(s)}vmin`,
         '--dx': `${fx(between(r, -3, 3))}vmin`,
@@ -4004,26 +4647,40 @@ function origami(r) {
       `<div class="bn-rock" style="--r0:-5deg;--r1:6deg;--sd:${fx(between(r, 1.6, 2.6))}s">${crane(color)}</div>`
     );
   }
-  // pinwheels on their sticks, one each side, standing in the sea
-  for (const [xf, size, a, b, secs] of [
-    [0.12, 0.24, 'red', 'gold', 9],
-    [0.9, 0.18, 'indigo', 'sky', 13],
+  // pinwheels on their sticks, one each side, standing on the hills
+  const [hill, high] = [M * (wide ? 0.46 : 0.42), M * 0.13]; // how wide a hill is, and how high
+  for (const [x, size, a, b, secs] of [
+    [hill * 0.32, 0.24, 'red', 'gold', 9],
+    [W - hill * 0.3, 0.18, 'indigo', 'sky', 13],
   ]) {
     const s = M * size;
-    const top = sea - s * 1.25;
+    const top = sea - high - s * 1.2;
     h +=
       el('bn-stick', {
-        left: `${fx(xf * W - M * 0.005)}px`,
+        left: `${fx(x - M * 0.005)}px`,
         top: `${fx(top + s / 2)}px`,
         width: `${fx(M * 0.01)}px`,
-        height: `${fx(H - top)}px`,
+        height: `${fx(sea - top - s / 2)}px`,
       }) +
       el(
         '',
-        { left: `${fx(xf * W - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
+        { left: `${fx(x - s / 2)}px`, top: `${fx(top)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
         `<div class="bn-spin" style="--sd:${secs}s">${pinwheel(a, b)}</div>`
       );
   }
+  // the hills (in front of the sticks' feet), with fir trees, a fox and a rabbit
+  const k = M / 1000;
+  h += strip(
+    put(PAPER_FIR, hill * 0.6 - 24 * k, sea - high * 0.6 - 96 * k, 1.35 * k) +
+      put(PAPER_FIR, W - hill * 0.62 - 30 * k, sea - high * 0.56 - 88 * k, 1.25 * k) +
+      put(PAPER_FIR, W - hill * 0.76 - 22 * k, sea - high * 0.4 - 66 * k, 0.95 * k) +
+      paperHill(0, sea + foot, hill, high + foot, 1) +
+      paperHill(W, sea + foot, hill, high + foot, -1) +
+      put(PAPER_FOX, hill * 0.4, sea - high * 0.36 - 78 * k * 1.15, 1.15 * k) +
+      put(PAPER_RABBIT, W - hill * 0.62, sea - high * 0.36 - 78 * k * 0.9, 0.9 * k),
+    sea - high - M * 0.1,
+    sea + foot
+  );
   // the sea: three strips of waves sliding past each other, with boats riding between them
   const strips = SEA_PAPERS.map((papers, i) =>
     paperWaves(
@@ -4061,12 +4718,12 @@ function origami(r) {
   // the strings of cranes, swaying: long ones at the sides, short ones between
   const hang = wide
     ? [
-        [0.05, 0.62],
+        [0.05, 0.42],
         [0.2, 0.3],
         [0.4, 0.22],
         [0.6, 0.26],
         [0.74, 0.2],
-        [0.96, 0.56],
+        [0.96, 0.44],
       ]
     : [
         [0.07, 0.5],
@@ -4095,52 +4752,93 @@ function origami(r) {
 }
 
 /**
- * Win: a thousand cranes: a flock takes off across the sheet and squares of
- * paper flutter after it (the pinwheels whirl).
+ * Win: a sheet of paper is folded in half, and in half again, and opens out as
+ * a crane, which flies up and away with a flock after it and squares of paper
+ * fluttering behind (the pinwheels whirl), and a paper whale leaps from the sea.
  */
-function origamiWin(r) {
-  let h = '';
-  for (let i = 0; i < 28; i++) {
-    const s = between(r, 7, 14);
+function origamiWin(r, W, H) {
+  const { M, wide } = { M: Math.min(W, H), wide: W > H * 1.3 };
+  const S = M * 0.46;
+  const [cx, cy] = [W / 2, H * (wide ? 0.42 : 0.38)];
+  const at = {
+    left: `${fx(cx - S / 2)}px`,
+    top: `${fx(cy - S / 2)}px`,
+    width: `${fx(S)}px`,
+    height: `${fx(S)}px`,
+  };
+  /** A quarter of the sheet, which stands on one corner: its middle, and the corners at a and b. */
+  const quarter = (cls, a, b, c) =>
+    `<svg class="${cls}" viewBox="-50 -50 100 100">${faces([[`0,0 ${a} ${b}`, c]])}</svg>`;
+  const [lt, mid, dk] = WASHI.red;
+  const [top, right, down, left] = ['0,-50', '50,0', '0,50', '-50,0'];
+  let h = el(
+    'bn-sheet',
+    at,
+    quarter('bn-quarter', left, top, mid) +
+      quarter('bn-quarter bn-under', left, down, dk) +
+      quarter('bn-quarter bn-across', top, right, lt) +
+      quarter('bn-quarter bn-across', right, down, mid) +
+      // (its other side is paler)
+      quarter('bn-quarter bn-over', top, right, '#fbe3dd') +
+      quarter('bn-quarter bn-over bn-under', right, down, '#f6d3cb') +
+      quarter('bn-quarter bn-upward', left, down, '#f6d3cb') +
+      quarter('bn-quarter bn-onto', left, down, lt)
+  );
+  h += el(
+    'bn-born',
+    { ...at, height: `${fx(S * 0.8)}px`, '--dx': `${fx(W / 2 + S)}px`, '--dy': `${fx(-H * 0.42)}px` },
+    `<div class="bn-beat" style="--sd:.3s">${crane('red')}</div>`
+  );
+  // the whale, out of the waves and back
+  const s = M * 0.42;
+  h += sprite('bv-leap', W * 0.5 - s * 0.95, H - M * 0.12, s, s * 0.584, '0 0 120 70', PAPER_WHALE, {
+    '--dx': `${fx(s * 0.9)}px`,
+    '--up': `${fx(-M * 0.36)}px`,
+    '--r0': '-50deg',
+    '--r1': '52deg',
+    '--d': '1.7s',
+    '--t': '1.9s',
+  });
+  // the flock
+  for (let i = 0; i < 14; i++) {
+    const q = between(r, 7, 14);
     h += el(
       'bx-gust',
       {
-        top: `${fx(between(r, 8, 92))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s * 0.8)}vmin`,
+        top: `${fx(12 + ((i * 0.618) % 1) * 78)}%`,
+        width: `${fx(q)}vmin`,
+        height: `${fx(q * 0.8)}vmin`,
         '--dy': `${fx(between(r, -46, -6))}vh`,
-        '--t': `${fx(r() * 2)}s`,
-        '--d': `${fx(between(r, 1.6, 2.6))}s`,
+        '--t': `${fx(1.2 + (i / 14) * 1.1)}s`,
+        '--d': `${fx(between(r, 1.4, 1.8))}s`,
       },
       // (they face left as drawn: turned round to fly right, wings beating)
       `<div class="bn-beat" style="--sd:${fx(between(r, 0.16, 0.26))}s">${crane(WASHI_NAMES[i % WASHI_NAMES.length])}</div>`
     );
   }
-  for (let i = 0; i < 34; i++) {
-    const s = between(r, 1.6, 3.4);
-    const t0 = r() * 360;
-    const [lt, mid] = WASHI[WASHI_NAMES[i % WASHI_NAMES.length]];
-    h += el(
-      'bx-gust',
+  // squares of paper, a handful to a piece
+  for (let i = 0; i < 5; i++) {
+    let lot = '';
+    for (let k = 0; k < 7; k++) {
+      const [light, dark] = WASHI[WASHI_NAMES[(i * 3 + k) % WASHI_NAMES.length]];
+      const q = between(r, 2.4, 4.4);
+      const turned = `translate(${fx(6 + ((k * 0.618) % 1) * 88)} ${fx(6 + ((k + r()) / 7) * 48)}) rotate(${fx(r() * 360)}) scale(${fx(q * between(r, 0.4, 1))} ${fx(q)})`;
+      lot += `<g transform="${turned}"><path d="M-1-1H1L-1 1Z" style="fill:${light}"/><path d="M1-1V1H-1Z" style="fill:${dark}"/></g>`;
+    }
+    h += sprite(
+      'bx-waft',
+      -M * 0.7,
+      H * (0.06 + ((i * 0.618) % 1) * 0.74),
+      M * 0.7,
+      M * 0.42,
+      '0 0 100 60',
+      lot,
       {
-        top: `${fx(between(r, 4, 96))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--dy': `${fx(between(r, -24, 14))}vh`,
-        '--t': `${fx(r() * 2.2)}s`,
-        '--d': `${fx(between(r, 1.3, 2.3))}s`,
-      },
-      el(
-        'bx-tumble',
-        {
-          '--sx': '1.5vmin',
-          '--r0': deg(t0),
-          '--r1': deg(t0 + 300),
-          '--sd': `${fx(between(r, 0.3, 0.6))}s`,
-          '--sdelay': '0s',
-        },
-        `<svg viewBox="0 0 10 10"><polygon points="0,0 10,0 0,10" style="fill:${lt}"/><polygon points="10,0 10,10 0,10" style="fill:${mid}"/></svg>`
-      )
+        '--far': `${fx(W + M * 0.7)}px`,
+        '--dy': `${fx(H * between(r, -0.14, 0.05))}px`,
+        '--t': `${fx(1.1 + i * 0.22)}s`,
+        '--d': `${fx(between(r, 1.6, 1.9))}s`,
+      }
     );
   }
   return h;

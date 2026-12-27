@@ -84,38 +84,106 @@
     transform: skewX(var(--a)) scaleY(1);
   }
 }
-/* sand blowing off a crest: a pale streak that slides and fades */
+/* a sand plume off a crest */
 .bn-wisp {
-  height: 0.5vmin;
   border-radius: 50%;
-  background: linear-gradient(90deg, transparent, rgba(255, 244, 222, 0.85), transparent);
+  background: radial-gradient(
+    ellipse 100% 100% at 12% 55%,
+    rgba(255, 246, 226, 0.95),
+    rgba(255, 246, 226, 0.4) 40%,
+    transparent 78%
+  );
   opacity: 0;
+  transform-origin: 0 50%;
   will-change: transform, opacity;
   animation: bn-wisp var(--d) ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes bn-wisp {
   0% {
-    transform: translateX(-6vmin) scaleX(0.5);
+    transform: translateX(-6%) scaleX(0.3);
     opacity: 0;
   }
   35% {
     opacity: 0.9;
   }
   100% {
-    transform: translateX(20vmin) scaleX(1.3);
+    transform: translateX(55%) scaleX(1.25);
     opacity: 0;
   }
 }
-.bn-cactus {
-  transform-origin: 50% 100%;
-  animation: bn-lean 6s ease-in-out infinite alternate;
+/* the fennec: its tail swishes, and now and then it turns an ear */
+.bn-brush,
+.bn-ear {
+  will-change: transform;
 }
-@keyframes bn-lean {
-  from {
-    transform: rotate(-0.8deg);
+.bn-brush {
+  animation: bn-brush 3.4s ease-in-out infinite alternate;
+}
+@keyframes bn-brush {
+  0%,
+  30% {
+    transform: rotate(-5deg);
   }
-  to {
-    transform: rotate(0.8deg);
+  100% {
+    transform: rotate(6deg);
+  }
+}
+.bn-ear {
+  animation: bn-ear 7s ease-in-out var(--delay) infinite;
+}
+@keyframes bn-ear {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+  89%,
+  95% {
+    transform: rotate(var(--turn));
+  }
+  92% {
+    transform: rotate(calc(var(--turn) * 0.3));
+  }
+}
+/* the win: flowers coming up, nodding, */
+.bn-bloom {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: bn-bloom 1.9s cubic-bezier(0.3, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes bn-bloom {
+  0% {
+    transform: scale(0);
+  }
+  26% {
+    transform: scale(1.14) rotate(var(--turn));
+  }
+  42% {
+    transform: scale(0.96) rotate(calc(var(--turn) * -1));
+  }
+  60%,
+  100% {
+    transform: scale(1) rotate(var(--turn));
+  }
+}
+/* and the wind that wakes them */
+.bn-gale {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-gale var(--d) linear var(--t) both;
+}
+@keyframes bn-gale {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--far), var(--dy));
+    opacity: 0;
   }
 }
 /* a tumbleweed: across the screen in the first third of its time, then a wait */
@@ -147,13 +215,6 @@
   height: 100%;
   animation: bg-spin var(--sd) linear infinite;
 }
-/* the win's sand: grains and streaks on the wind */
-.bn-grain {
-  border-radius: 50%;
-  background: #f6dfb6;
-  box-shadow: 0 0 0 1px rgba(185, 128, 73, 0.25);
-}
-
 /* ---------- Autumn ---------- */
 /* light between the trees, slowly brightening and dimming */
 .bn-shafts {
@@ -576,25 +637,6 @@
     transform: rotate(var(--a, 2deg));
   }
 }
-/* a win's flying bits (Citrus's drops of juice): out along --dx, --dy and gone */
-.bn-burst {
-  opacity: 0;
-  animation: bn-burst var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
-}
-@keyframes bn-burst {
-  0% {
-    transform: translate(0, 0) scale(0.5);
-    opacity: 0;
-  }
-  14% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(1);
-    opacity: 0;
-  }
-}
-
 /* ---------- Citrus ---------- */
 /* (a slice turning the other way) */
 .bn-rev {
@@ -707,6 +749,75 @@
   box-shadow:
     inset 0 0 0 1.5px rgba(222, 164, 36, 0.7),
     0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+/* the win: juice squirting out of a slice */
+.bn-squirt {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-squirt 1.3s cubic-bezier(0.1, 0.7, 0.3, 1) var(--t) both;
+}
+@keyframes bn-squirt {
+  0% {
+    transform: scale(0.42);
+    opacity: 0;
+  }
+  12%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(3%) scale(1);
+    opacity: 0;
+  }
+}
+/* a slice plunging in: it comes down fast, slows, and floats up a little */
+.bn-dunk {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-dunk 2.8s var(--t) both;
+}
+.bn-dunk > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bn-dunk {
+  0% {
+    transform: translateY(var(--from)) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.35, 1);
+  }
+  42% {
+    transform: rotate(var(--spin));
+    animation-timing-function: ease-in-out;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--by)) rotate(calc(var(--spin) * 1.25));
+    opacity: 0;
+  }
+}
+/* and the bubbles it leaves behind it */
+.bn-trail {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-trail 1.7s ease-out var(--t) both;
+}
+@keyframes bn-trail {
+  0% {
+    transform: translateY(14%);
+    opacity: 0;
+  }
+  22% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--up));
+    opacity: 0;
+  }
 }
 /* the drink's surface: a strip two screens wide, sliding one screen along */
 .bn-surface {
@@ -1115,6 +1226,138 @@
   }
   to {
     transform: scale(-1, 0.62);
+  }
+}
+
+/* the win: a sheet of paper is folded, a quarter at a time: it floats down (0.6s), its right half goes
+   over onto the left (to 1s), then the lower half up onto the upper (to 1.4s), and the crane takes its place */
+.bn-sheet {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-sheet 1.75s both;
+}
+@keyframes bn-sheet {
+  0% {
+    transform: translateY(-70%) rotate(-24deg) scale(0.7);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  30% {
+    transform: none;
+    opacity: 1;
+  }
+  80% {
+    transform: none;
+    opacity: 1;
+  }
+  90% {
+    transform: scale(0.86);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+.bn-quarter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bn-across {
+  animation: bn-across 0.2s ease-in 0.6s both;
+}
+@keyframes bn-across {
+  99% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+.bn-over {
+  animation: bn-over 0.2s ease-out 0.8s both;
+}
+@keyframes bn-over {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(-1);
+  }
+}
+/* (what's under the fold that goes up is gone once it sets off) */
+.bn-under {
+  animation: bn-gone 0.01s linear 1s both;
+}
+.bn-over.bn-under {
+  animation:
+    bn-over 0.2s ease-out 0.8s both,
+    bn-gone 0.01s linear 1s both;
+}
+@keyframes bn-gone {
+  to {
+    opacity: 0;
+  }
+}
+.bn-upward {
+  opacity: 0;
+  animation: bn-upward 0.2s ease-in 1s;
+}
+@keyframes bn-upward {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+}
+.bn-onto {
+  opacity: 0;
+  animation: bn-onto 0.2s ease-out 1.2s forwards;
+}
+@keyframes bn-onto {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(-1);
+    opacity: 1;
+  }
+}
+/* the crane that comes of it, up and away */
+.bn-born {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bn-born 2.3s 1.55s both;
+}
+@keyframes bn-born {
+  0% {
+    transform: scale(0.45) rotate(-10deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1.5);
+  }
+  14% {
+    transform: none;
+    opacity: 1;
+  }
+  32% {
+    transform: translateY(4%);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(-12deg);
+    opacity: 0;
   }
 }
 

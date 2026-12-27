@@ -102,6 +102,70 @@
   }
 }
 
+/* the bird on the right-hand bough: it looks about, and dips toward a flower */
+.bx-perch {
+  position: absolute;
+  left: 34%;
+  top: 25.5%;
+  width: 14.5%;
+  height: 18%;
+  transform-origin: 40% 95%;
+  will-change: transform;
+  animation: bx-perch var(--d) ease-in-out infinite;
+}
+.bx-perch > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-perch {
+  0%,
+  22%,
+  58%,
+  100% {
+    transform: none;
+  }
+  26%,
+  34% {
+    transform: rotate(-16deg);
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  38%,
+  54% {
+    transform: rotate(5deg);
+  }
+  72% {
+    transform: translateY(-7%);
+  }
+  75% {
+    transform: none;
+  }
+}
+/* the ducks: across the river facing left, round, and back */
+.bx-glide {
+  will-change: transform;
+  animation: bx-glide var(--d) linear infinite;
+}
+@keyframes bx-glide {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  48% {
+    transform: translateX(var(--far)) scaleX(1);
+  }
+  50% {
+    transform: translateX(var(--far)) scaleX(-1);
+  }
+  98% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+
 /* ---------- Aurora: wavy curtains that sway, stretch and slide ---------- */
 .bx-curtain {
   position: absolute;
@@ -481,7 +545,7 @@
   width: 100%;
   height: 100%;
 }
-/* Blossom: petals blown across, flowers bursting open */
+/* things blown across by a gust: petals, leaves, grains of sand */
 .bx-gust {
   left: -8vw;
   opacity: 0;
@@ -501,6 +565,157 @@
   100% {
     transform: translate(118vw, var(--dy));
     opacity: 0;
+  }
+}
+/* Meadow: the rainbow comes out, flowers spring up, butterflies rise, seeds stream by */
+.bx-bow {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: bx-bow 3.6s ease-out 0.1s both;
+}
+@keyframes bx-bow {
+  0% {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  35%,
+  80% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+.bx-spring {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: bx-spring 1.9s cubic-bezier(0.3, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes bx-spring {
+  0% {
+    transform: scale(0);
+  }
+  26% {
+    transform: scale(1.12) rotate(var(--turn));
+  }
+  44% {
+    transform: scale(0.97) rotate(calc(var(--turn) * -1));
+  }
+  62%,
+  100% {
+    transform: scale(1) rotate(var(--turn));
+  }
+}
+.bx-flit {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-flit var(--d) ease-in-out var(--t) both;
+}
+@keyframes bx-flit {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.3 + var(--wx)), calc(var(--up) * 0.3)) rotate(var(--lean));
+  }
+  65% {
+    transform: translate(calc(var(--dx) * 0.65 - var(--wx)), calc(var(--up) * 0.66))
+      rotate(calc(var(--lean) * -0.7));
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) rotate(calc(var(--lean) * 0.6));
+    opacity: 0;
+  }
+}
+.bx-waft {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-waft var(--d) linear var(--t) both;
+}
+@keyframes bx-waft {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(calc(var(--far) * 0.5), calc(var(--dy) * 1.2));
+  }
+  100% {
+    transform: translate(var(--far), var(--dy));
+    opacity: 0;
+  }
+}
+/* Blossom: handfuls of petals blown across, cranes flying over, flowers bursting open */
+.bx-flurry {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-flurry var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+}
+.bx-flurry > svg,
+.bx-crane > svg,
+.bx-beat > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bx-flurry {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+.bx-crane {
+  will-change: transform;
+  animation: bx-crane var(--d) linear var(--t) both;
+}
+@keyframes bx-crane {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+.bx-crane > svg {
+  position: absolute;
+  inset: 0;
+}
+/* a wing: beaten from above the bird to below it, about its shoulder */
+.bx-beat {
+  position: absolute;
+  inset: 0;
+  transform-origin: 55% 84%;
+  will-change: transform;
+  animation: bx-beat var(--d) ease-in-out infinite alternate;
+}
+.bx-beat-far {
+  left: -7%;
+}
+@keyframes bx-beat {
+  from {
+    transform: scaleY(1) skewX(-4deg);
+  }
+  to {
+    transform: scaleY(-0.62) skewX(6deg);
   }
 }
 .bx-bloom {
@@ -993,6 +1208,119 @@
   to {
     transform: scaleX(0.25);
   }
+}
+
+/* smoke from the cottage's chimney: puffs that rise, spread and thin out */
+.bx-smoke {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 35%, rgba(255, 255, 255, 0) 72%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bx-smoke var(--d) linear var(--delay) infinite;
+}
+@keyframes bx-smoke {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.4 - 50%), calc(var(--dy) * 0.6 - 50%)) scale(1.9);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(calc(var(--dx) - 50%), calc(var(--dy) - 50%)) scale(3.4);
+    opacity: 0;
+  }
+}
+/* a sheep putting its head down to graze, and up again to chew */
+.bx-flocked > svg,
+.bx-graze > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bx-graze {
+  position: absolute;
+  inset: 0;
+  transform-origin: 28% 38%;
+  will-change: transform;
+  animation: bx-graze var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes bx-graze {
+  0%,
+  8%,
+  92%,
+  100% {
+    transform: rotate(46deg);
+  }
+  22% {
+    transform: rotate(0deg);
+  }
+  30%,
+  44%,
+  58%,
+  72% {
+    transform: rotate(4deg);
+  }
+  37%,
+  51%,
+  65% {
+    transform: rotate(-3deg);
+  }
+  80% {
+    transform: rotate(0deg);
+  }
+}
+/* the rabbit's ears, turning now and then */
+.bx-ear {
+  will-change: transform;
+  animation: bx-ear 8s ease-in-out var(--delay) infinite;
+}
+@keyframes bx-ear {
+  0%,
+  62%,
+  70%,
+  90%,
+  100% {
+    transform: none;
+  }
+  64%,
+  67% {
+    transform: rotate(var(--turn));
+  }
+  93%,
+  97% {
+    transform: rotate(calc(var(--turn) * 0.7));
+  }
+}
+/* a dandelion seed drifting across on the breeze */
+.bx-seed {
+  will-change: transform;
+  animation: bx-seed var(--d) linear var(--delay) infinite;
+}
+@keyframes bx-seed {
+  0% {
+    transform: translate(0, 0) rotate(12deg);
+  }
+  25% {
+    transform: translate(calc(var(--far) * 0.27), calc(var(--dy) * 0.6)) rotate(-8deg);
+  }
+  50% {
+    transform: translate(calc(var(--far) * 0.5), calc(var(--dy) * 0.25)) rotate(10deg);
+  }
+  75% {
+    transform: translate(calc(var(--far) * 0.77), var(--dy)) rotate(-10deg);
+  }
+  100% {
+    transform: translate(var(--far), calc(var(--dy) * 0.7)) rotate(8deg);
+  }
+}
+:root.reduce-motion #bg .bx-seed {
+  transform: translate(calc(var(--far) * var(--rs)), calc(var(--dy) * 0.5));
 }
 
 /* ---------- Swamp ---------- */

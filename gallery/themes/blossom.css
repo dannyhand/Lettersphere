@@ -6,9 +6,6 @@
 /* the box the scene, or one thing from it, comes in */
 .blossom {
   position: relative;
-  /* the theme's colours */
-  --accent: #dc4b77;
-  --accent-2: #efa23a;
 }
 .blossom-scene,
 .blossom-cut {
@@ -31,22 +28,30 @@
   stroke-linejoin: round;
 }
 
-.blossom-shape {
-  will-change: transform;
-}
-
-.blossom-shape > svg {
+.blossom-full {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.blossom-float {
-  animation: blossom-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+.blossom-twinkle {
+  animation: blossom-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
 }
-@keyframes blossom-float {
-  to {
-    transform: translate(var(--dx), var(--dy));
+@keyframes blossom-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
   }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.blossom-glow {
+  inset: 0;
 }
 
 /* inner pieces fill their parent (a drifting piece that sways as it falls has its own size) */
@@ -150,6 +155,72 @@
   transform: scaleX(-1); /* (it grows in from the other side) */
 }
 
+/* the bird on the right-hand bough: it looks about, and dips toward a flower */
+.blossom-perch {
+  position: absolute;
+  left: 34%;
+  top: 25.5%;
+  width: 14.5%;
+  height: 18%;
+  transform-origin: 40% 95%;
+  will-change: transform;
+  animation: blossom-perch var(--d) ease-in-out infinite;
+}
+@keyframes blossom-perch {
+  0%,
+  22%,
+  58%,
+  100% {
+    transform: none;
+  }
+  26%,
+  34% {
+    transform: rotate(-16deg);
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  38%,
+  54% {
+    transform: rotate(5deg);
+  }
+  72% {
+    transform: translateY(-7%);
+  }
+  75% {
+    transform: none;
+  }
+}
+
+.blossom-perch > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the ducks: across the river facing left, round, and back */
+.blossom-glide {
+  will-change: transform;
+  animation: blossom-glide var(--d) linear infinite;
+}
+@keyframes blossom-glide {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  48% {
+    transform: translateX(var(--far)) scaleX(1);
+  }
+  50% {
+    transform: translateX(var(--far)) scaleX(-1);
+  }
+  98% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+
 .blossom-sway > img {
   display: block;
   width: 100%;
@@ -186,27 +257,69 @@
   height: 100%;
 }
 
-/* Blossom: petals blown across, flowers bursting open */
-.blossom-gust {
-  left: -8cqw;
+/* Blossom: handfuls of petals blown across, cranes flying over, flowers bursting open */
+.blossom-flurry {
   opacity: 0;
-  animation: blossom-gust var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
+  will-change: transform, opacity;
+  animation: blossom-flurry var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--t) both;
 }
-@keyframes blossom-gust {
+@keyframes blossom-flurry {
   0% {
     transform: translate(0, 0);
     opacity: 0;
   }
-  10% {
-    opacity: 1;
-  }
+  10%,
   85% {
     opacity: 1;
   }
   100% {
-    transform: translate(118cqw, var(--dy));
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
     opacity: 0;
   }
+}
+
+.blossom-flurry > svg,
+.blossom-crane > svg,
+.blossom-beat > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.blossom-crane {
+  will-change: transform;
+  animation: blossom-crane var(--d) linear var(--t) both;
+}
+@keyframes blossom-crane {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.blossom-crane > svg {
+  position: absolute;
+  inset: 0;
+}
+
+/* a wing: beaten from above the bird to below it, about its shoulder */
+.blossom-beat {
+  position: absolute;
+  inset: 0;
+  transform-origin: 55% 84%;
+  will-change: transform;
+  animation: blossom-beat var(--d) ease-in-out infinite alternate;
+}
+@keyframes blossom-beat {
+  from {
+    transform: scaleY(1) skewX(-4deg);
+  }
+  to {
+    transform: scaleY(-0.62) skewX(6deg);
+  }
+}
+
+.blossom-beat-far {
+  left: -7%;
 }
 
 .blossom-bloom {
@@ -268,6 +381,50 @@
     transform: rotate(70deg) scaleX(1);
   }
 }
+/* petals coming off a tree */
+.blossom-shed {
+  will-change: transform, opacity;
+  animation: blossom-shed var(--d) linear var(--delay) infinite;
+}
+.blossom-shed > svg {
+  display: block;
+}
+@keyframes blossom-shed {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(260deg);
+    opacity: 0;
+  }
+}
+/* something resting on the water, or on the wind */
+.blossom-float {
+  will-change: transform;
+  animation: blossom-float 4s ease-in-out infinite alternate;
+}
+.blossom-float > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.blossom-crane > svg {
+  position: absolute;
+  inset: 0;
+}
+@keyframes blossom-float {
+  from {
+    transform: translateY(-1.5%);
+  }
+  to {
+    transform: translateY(1.5%);
+  }
+}
 
 /* for anyone whose device asks for less motion, it stays still
    (.reduce-motion on <html> does the same: Lettersphere's own switch) */
@@ -275,12 +432,18 @@
   .blossom * {
     animation: none !important;
   }
+  .blossom .blossom-twinkle {
+    opacity: 0.45;
+  }
   .blossom .blossom-fall {
     translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
   }
 }
 .reduce-motion .blossom * {
   animation: none !important;
+}
+.reduce-motion .blossom .blossom-twinkle {
+  opacity: 0.45;
 }
 .reduce-motion .blossom .blossom-fall {
   translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));

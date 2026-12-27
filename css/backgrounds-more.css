@@ -62,7 +62,87 @@
   }
 }
 
-/* the win: airplanes take off together... */
+/* the win: a line that draws itself, and the pencil that draws it: it comes in (0.3s), goes through the
+   star's five points and back to the first (1.3s), and leaves... */
+.bm-draw {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.005;
+  animation: bm-draw var(--d) linear var(--t) both;
+}
+@keyframes bm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.bm-drawer {
+  will-change: transform;
+  animation: bm-drawer 1.9s linear both;
+}
+@keyframes bm-drawer {
+  0% {
+    transform: translate(var(--far), calc(var(--y0) * 0.4));
+  }
+  15.8% {
+    transform: translate(var(--x0), var(--y0));
+  }
+  29.5% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  43.2% {
+    transform: translate(var(--x2), var(--y2));
+  }
+  56.8% {
+    transform: translate(var(--x3), var(--y3));
+  }
+  70.5% {
+    transform: translate(var(--x4), var(--y4));
+  }
+  84.2% {
+    transform: translate(var(--x5), var(--y5));
+  }
+  100% {
+    transform: translate(var(--far), calc(var(--y0) * 1.4));
+  }
+}
+/* ...then the yellow one goes across it, to and fro (bm-scrub) */
+.bm-crayon {
+  opacity: 0;
+  will-change: transform;
+  animation: bm-crayon 1.7s linear 1.25s both;
+}
+@keyframes bm-crayon {
+  0% {
+    transform: translate(var(--far), var(--y1));
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  17.6% {
+    transform: translate(var(--x0), var(--y0));
+  }
+  82.4% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  100% {
+    transform: translate(var(--far), calc(var(--y1) * 4));
+    opacity: 1;
+  }
+}
+.bm-scrub {
+  width: 100%;
+  height: 100%;
+  animation: bm-scrub 0.09s ease-in-out 1.55s 12 alternate both;
+}
+@keyframes bm-scrub {
+  from {
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1));
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+/* airplanes take off together... */
 .bm-launch {
   opacity: 0;
   animation: bm-launch var(--d) cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--t) both;
@@ -173,6 +253,58 @@
 :root.reduce-motion #bg .bm-spray {
   transform: rotate(var(--at, 0deg));
 }
+/* the hummingbird: hovering, with its wings beating */
+.bm-hummer {
+  position: absolute;
+  will-change: transform;
+  animation: bm-hummer 2.6s ease-in-out infinite alternate;
+}
+.bm-hummer svg,
+.bm-flower > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bm-hummer {
+  from {
+    transform: translate(1.5%, 2%) rotate(-2deg);
+  }
+  35% {
+    transform: translate(-1%, -1.5%) rotate(1deg);
+  }
+  70% {
+    transform: translate(2%, 1%);
+  }
+  to {
+    transform: translate(-1.5%, -2.5%) rotate(3deg);
+  }
+}
+.bm-wing,
+.bm-farwing {
+  position: absolute;
+  will-change: transform;
+  animation: bm-wing 0.16s ease-in-out infinite alternate;
+}
+.bm-farwing {
+  transform: rotate(-22deg) scale(0.92); /* (behind the near one, when nothing moves) */
+  animation-name: bm-farwing;
+}
+@keyframes bm-wing {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(58deg) scaleY(0.82);
+  }
+}
+@keyframes bm-farwing {
+  from {
+    transform: rotate(-38deg) scale(0.92);
+  }
+  to {
+    transform: rotate(30deg) scale(0.92, 0.75);
+  }
+}
 /* the win: splashes bloom out, and drops fly from them */
 .bm-splash {
   opacity: 0;
@@ -210,6 +342,45 @@
   100% {
     transform: translate(var(--x), var(--y)) scale(1);
     opacity: 0;
+  }
+}
+
+/* each one drying into a flower */
+.bm-flower {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bm-flower 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) var(--t) both;
+}
+@keyframes bm-flower {
+  from {
+    transform: rotate(var(--r)) scale(0.05);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* and the hummingbird darting in, and off again */
+.bm-visit {
+  will-change: transform;
+  animation: bm-visit 2.75s 0.75s both;
+}
+@keyframes bm-visit {
+  0% {
+    transform: translate(var(--x0), var(--y0));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  28%,
+  68% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1));
   }
 }
 
@@ -288,30 +459,50 @@
 :root.reduce-motion #bg .bm-swallow {
   opacity: 0;
 }
-/* the win: petals unfurl from the middle, blossoms open, swallows burst out */
-.bm-petal {
-  transform-origin: 50% 100%;
-  opacity: 0;
-  animation: bm-petal 1.2s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--t) both;
+/* the sails of the windmill on the plate */
+.bm-sails {
+  will-change: transform;
+  animation: bm-turning var(--d) linear infinite;
 }
-.bm-petal > svg,
+@keyframes bm-turning {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+/* the win: the paint grows strong, and pales again; the sails whirl, and light runs round the gold */
+.bm-ink {
+  opacity: 0;
+  animation: bm-ink var(--d) ease-in-out var(--t, 0s) both;
+}
+.bm-whirl {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    bm-turning var(--d) linear infinite,
+    bm-ink 3.9s ease-in-out both;
+}
+.bm-gild {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    bm-turning 2.6s linear infinite reverse,
+    bm-ink 3.3s ease-in-out 0.5s both;
+}
+@keyframes bm-ink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  78% {
+    opacity: 1;
+  }
+}
+/* peonies open, and swallows burst out */
 .bm-bud > svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-@keyframes bm-petal {
-  0% {
-    transform: rotate(var(--a)) scale(0.2, 0);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(var(--a)) scale(1, 1);
-    opacity: 1;
-  }
 }
 .bm-bud {
   opacity: 0;
@@ -394,6 +585,111 @@
 :root.reduce-motion #bg .bm-wave {
   opacity: 0.8;
 }
+/* the crab: a run to the side, a rest, a bit further, and back again */
+.bm-scuttle {
+  will-change: transform;
+  animation: bm-scuttle var(--d) linear infinite;
+}
+.bm-scuttle > svg,
+.bm-legs > svg,
+.bm-wiggle > svg,
+.bm-swimby > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bm-scuttle {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  22%,
+  37% {
+    transform: translateX(calc(var(--far) * 0.55)) rotate(3deg);
+  }
+  45%,
+  63% {
+    transform: translateX(var(--far)) rotate(-2deg);
+  }
+  78%,
+  86% {
+    transform: translateX(calc(var(--far) * 0.3)) rotate(2deg);
+  }
+  93%,
+  100% {
+    transform: translateX(0);
+  }
+}
+.bm-legs {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: bm-legs 0.3s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bm-legs {
+  from {
+    transform: translateY(-2.5%) scaleX(1.03);
+  }
+  to {
+    transform: translateY(2.5%) scaleX(0.95);
+  }
+}
+/* baby turtles crawling down to the sea, each with a wiggle of its own */
+.bm-hatch {
+  will-change: transform, opacity;
+  animation: bm-hatch var(--d) linear infinite;
+}
+@keyframes bm-hatch {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+/* (inside something that moves, so they need their place said) */
+.bm-wiggle {
+  position: absolute;
+  will-change: transform;
+  animation: bm-wiggle 0.9s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bm-wiggle {
+  from {
+    transform: rotate(calc(var(--turn) - 9deg));
+  }
+  to {
+    transform: rotate(calc(var(--turn) + 9deg));
+  }
+}
+:root.reduce-motion #bg .bm-wiggle {
+  transform: rotate(var(--turn));
+}
+/* something floating, turning a little this way and that */
+.bm-adrift {
+  will-change: transform;
+  animation: bm-adrift var(--d) ease-in-out infinite alternate;
+}
+@keyframes bm-adrift {
+  from {
+    transform: translate(calc(var(--by) * -1), var(--by)) rotate(calc(var(--from) - var(--turn)));
+  }
+  to {
+    transform: translate(var(--by), calc(var(--by) * -1)) rotate(calc(var(--from) + var(--turn)));
+  }
+}
+:root.reduce-motion #bg .bm-adrift {
+  transform: rotate(var(--from));
+}
 /* gulls glide over, banking a little */
 .bm-gull {
   opacity: 0;
@@ -433,17 +729,51 @@
     transform: translateY(100vh);
   }
   45% {
-    transform: translateY(-8vh);
+    transform: translateY(-12vh);
   }
   100% {
     transform: translateY(100vh);
   }
 }
 
-/* ---------- Rainy Window ---------- */
-#bg svg.bm-clip {
-  overflow: hidden;
+/* what the wave leaves behind: there from when the water covers it */
+.bm-gift {
+  opacity: 0;
+  animation: bm-gift 0.2s linear 1.5s both;
 }
+@keyframes bm-gift {
+  to {
+    opacity: 1;
+  }
+}
+/* turtles and fish swimming across, in the wave */
+.bm-swimby {
+  position: absolute;
+  will-change: transform;
+  animation: bm-swimby var(--d) cubic-bezier(0.35, 0.3, 0.6, 0.8) var(--t) both;
+}
+@keyframes bm-swimby {
+  from {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--turn));
+  }
+  to {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--turn));
+  }
+}
+.bm-row {
+  transform-origin: 50% 40%;
+  animation: bm-row 0.45s ease-in-out infinite alternate;
+}
+@keyframes bm-row {
+  from {
+    transform: scaleY(0.55) translateY(-6%);
+  }
+  to {
+    transform: scaleY(1.2) translateY(3%);
+  }
+}
+
+/* ---------- Rainy Window ---------- */
 /* a traffic light: red for a while, then green */
 .bm-signal > i {
   position: absolute;
@@ -812,4 +1142,118 @@
   to {
     transform: rotate(360deg);
   }
+}
+/* light running down the rows, from the horizon to us */
+.bm-sweep {
+  left: 0;
+  right: 0;
+  transform-origin: 50% 0;
+  background: linear-gradient(transparent, rgba(255, 246, 255, 0.62) 60%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bm-sweep 1.9s cubic-bezier(0.5, 0.1, 0.8, 0.6) 0.15s both;
+}
+@keyframes bm-sweep {
+  0% {
+    transform: scaleY(0.12);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--dy)) scaleY(1.2);
+    opacity: 0;
+  }
+}
+/* buds on the wind */
+.bm-blown {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bm-blown var(--d) cubic-bezier(0.35, 0.15, 0.65, 1) var(--t) both;
+}
+.bm-blown > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bm-blown {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--far), var(--dy)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+/* two bees drawing a heart, one each side of it (one is the other's reflection),
+   and the dots they leave. Each turns round half-way, and they end nose to nose */
+.bm-lover {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    bm-heart var(--d) linear var(--t) both,
+    bm-appear 0.3s linear calc(var(--t) - 0.2s) both;
+}
+@keyframes bm-heart {
+  0% {
+    transform: translate(50%, 100%) rotate(18deg) scaleX(1);
+  }
+  8.3% {
+    transform: translate(43.82%, 87.16%) rotate(26deg) scaleX(1);
+  }
+  16.7% {
+    transform: translate(34.55%, 76.64%) rotate(26deg) scaleX(1);
+  }
+  25% {
+    transform: translate(24.49%, 67%) rotate(26deg) scaleX(1);
+  }
+  33.3% {
+    transform: translate(14.59%, 57.18%) rotate(26deg) scaleX(1);
+  }
+  41.7% {
+    transform: translate(5.88%, 46.08%) rotate(20deg) scaleX(1);
+  }
+  50% {
+    transform: translate(0.49%, 32.74%) rotate(0deg) scaleX(0);
+  }
+  58.3% {
+    transform: translate(1.52%, 18.26%) rotate(-20deg) scaleX(-1);
+  }
+  66.7% {
+    transform: translate(9.27%, 6.51%) rotate(-16deg) scaleX(-1);
+  }
+  75% {
+    transform: translate(21.23%, 0.42%) rotate(-4deg) scaleX(-1);
+  }
+  83.3% {
+    transform: translate(34.3%, 1.85%) rotate(10deg) scaleX(-1);
+  }
+  91.7% {
+    transform: translate(42.4%, 11%) rotate(16deg) scaleX(-1);
+  }
+  100% {
+    transform: translate(41.6%, 23%) rotate(0deg) scaleX(-1);
+  }
+}
+@keyframes bm-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.bm-dots {
+  opacity: 0;
+  animation: bm-appear 0.2s linear var(--t) both;
 }

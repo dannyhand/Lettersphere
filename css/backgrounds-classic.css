@@ -164,6 +164,43 @@
     transform: rotate(11deg);
   }
 }
+/* one of the children on the hilltop, swaying and up on tiptoe by turns */
+.bc-kid {
+  will-change: transform;
+  transform-origin: 50% 96%;
+  animation: bc-kid var(--d) ease-in-out var(--delay) infinite alternate;
+}
+.bc-kid > svg,
+.bc-wag > svg,
+.bc-swing > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bc-kid {
+  from {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-1.5%);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+/* the dog's tail */
+.bc-wag {
+  will-change: transform;
+  animation: bc-wag 0.55s ease-in-out infinite alternate;
+}
+@keyframes bc-wag {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
 /* the win: a kite going up, swinging as it climbs */
 .bc-launch {
   opacity: 0;
@@ -184,6 +221,40 @@
   100% {
     transform: translate(var(--dx), var(--up)) rotate(calc(var(--tilt) + 8deg));
     opacity: 1;
+  }
+}
+
+/* the light round the sun, paler than the others (over a blue sky) */
+.bc-dayflare {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 236, 0.95),
+    rgba(255, 246, 206, 0.6) 40%,
+    transparent
+  );
+}
+/* the dragon kite: the whole of it on its way, and each of its pieces swinging from side to side */
+.bc-soar {
+  position: absolute;
+  will-change: transform;
+  animation: bc-soar var(--d) linear var(--t) both;
+}
+@keyframes bc-soar {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+.bc-swing {
+  position: absolute;
+  will-change: transform;
+  animation: bc-swing var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bc-swing {
+  from {
+    transform: translate(calc(var(--wx) * -1), calc(var(--wy) * -1));
+  }
+  to {
+    transform: translate(var(--wx), var(--wy));
   }
 }
 

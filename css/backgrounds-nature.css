@@ -96,6 +96,95 @@
   }
 }
 
+/* ---------- Mint ---------- */
+/* the butterfly, tipped to one side */
+.bv-tilt {
+  width: 100%;
+  height: 100%;
+  transform: rotate(28deg);
+}
+/* the win: a wreath that turns slowly as it's laid... */
+.bv-wreath {
+  will-change: transform;
+  animation: bv-wreath 3.9s ease-out both;
+}
+@keyframes bv-wreath {
+  from {
+    transform: rotate(-70deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+/* ...a sprig at a time, each spinning in from its corner, and off again on the wind */
+.bv-gather {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bv-gather 3.2s var(--t) both;
+}
+@keyframes bv-gather {
+  0% {
+    transform: translate(var(--fx), var(--fy)) rotate(var(--spin)) scale(0.5);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.35, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  42% {
+    transform: none;
+    opacity: 1;
+  }
+  76% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+  100% {
+    transform: translate(var(--ox), var(--oy)) rotate(var(--off)) scale(0.8);
+    opacity: 0;
+  }
+}
+/* its flowers open */
+.bv-inbloom {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bv-inbloom 1.75s 1.5s both;
+}
+@keyframes bv-inbloom {
+  0% {
+    transform: scale(0.94) rotate(-5deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1.3);
+  }
+  28%,
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.03);
+    opacity: 0;
+  }
+}
+/* and the dew on it flashes */
+.bv-dewflash {
+  position: absolute;
+  opacity: 0;
+  animation: bv-dewflash 1s ease-in-out 1.75s both;
+}
+@keyframes bv-dewflash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
 /* ---------- Coral ---------- */
 /* a shoal swimming across (it's drawn facing right; bv-flip turns it round) */
 .bv-swim {
@@ -139,6 +228,140 @@
   }
   100% {
     transform: translate(var(--dx), var(--up)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* the pufferfish, bobbing as it goes */
+.bv-bob {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: bv-bob var(--d) ease-in-out infinite alternate;
+}
+.bv-bob > svg,
+.bv-calm > svg,
+.bv-puffed > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bv-bob {
+  from {
+    transform: translateY(-9%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(9%) rotate(3deg);
+  }
+}
+/* the hermit crab: a few steps, a rest, a few more, and back the other way */
+.bv-crawl {
+  will-change: transform;
+  animation: bv-crawl var(--d) linear infinite;
+}
+@keyframes bv-crawl {
+  0%,
+  4% {
+    transform: translateX(0) scaleX(1);
+  }
+  16%,
+  24% {
+    transform: translateX(calc(var(--far) * 0.4)) scaleX(1);
+  }
+  46%,
+  52% {
+    transform: translateX(var(--far)) scaleX(1);
+  }
+  53% {
+    transform: translateX(var(--far)) scaleX(-1);
+  }
+  70%,
+  78% {
+    transform: translateX(calc(var(--far) * 0.5)) scaleX(-1);
+  }
+  98% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+/* the win: the pufferfish swims in, blows itself up, sinks back and swims off */
+.bv-visit {
+  will-change: transform;
+  animation: bv-visit 3.9s both;
+}
+@keyframes bv-visit {
+  0% {
+    transform: translateX(var(--from));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  27%,
+  72% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  100% {
+    transform: translateX(var(--to));
+  }
+}
+.bv-calm,
+.bv-puffed {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+  animation: bv-calm 3.9s linear both;
+}
+.bv-puffed {
+  animation-name: bv-puffed;
+}
+@keyframes bv-calm {
+  0%,
+  29% {
+    transform: scale(0.72);
+    opacity: 1;
+  }
+  31%,
+  66% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  68%,
+  100% {
+    transform: scale(0.72);
+    opacity: 1;
+  }
+}
+@keyframes bv-puffed {
+  0%,
+  29% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(0.72);
+    opacity: 1;
+  }
+  34% {
+    transform: scale(1.14);
+  }
+  38%,
+  46%,
+  54% {
+    transform: scale(0.98) rotate(-3deg);
+  }
+  42%,
+  50%,
+  60% {
+    transform: scale(1.02) rotate(3deg);
+  }
+  66% {
+    transform: scale(0.74);
+    opacity: 1;
+  }
+  68%,
+  100% {
+    transform: scale(0.6);
     opacity: 0;
   }
 }

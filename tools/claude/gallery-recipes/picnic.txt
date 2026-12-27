@@ -1,8 +1,8 @@
 @@about
-Looking straight down on a gingham blanket in the grass: a spread of food, a jug of lemonade with its slices of lemon turning, a straw hat, a beach ball, butterflies, a ladybird, a bee, and the shade of a leafy branch. It's all SVG, moved by CSS.
+Looking straight down on a gingham blanket in the grass: a spread of food, a jug of lemonade with its slices of lemon turning, a cat asleep at a corner, a straw hat, a beach ball, butterflies, a ladybird, a bee, and the shade of a leafy branch. It's all SVG, moved by CSS.
 @@one strawberryAt
 @@call strawberryAt(160)
-@@win The picnic takes off: fruit, sandwiches and slices of lemon tossed up and tumbling, and petals after them.
+@@win The picnic takes off: fruit, sandwiches and slices of lemon tossed up and tumbling, and petals and daisies after them. The cat wakes up to watch.
 @@things
 /** The picnic basket, `size` px across, on its blanket (as everything here is, with its shadow). */
 export const basket = (size) => onCloth(size, picnicBasket(size * 0.72), 8, size * 0.72, 1.25, 0.9);
@@ -27,7 +27,7 @@ export function lemonade(size) {
 export const glassOfLemonade = (size, straw = '#e8505b') =>
   box(size, size, screen(laid(glass(size * 1.7, straw), size * 0.41, size * 0.56, 0, size * 1.7, 0.4)));
 
-/** A bowl of cherries and strawberries, `size` px across. */
+/** A bowl of strawberries, cherries and blueberries, `size` px across. */
 export const bowlOfFruit = (size) => onCloth(size, fruitBowl(size * 1.06), 0, size * 1.06, 0.88);
 
 /** A board of cheese, crackers and grapes, `size` px across. */
@@ -44,6 +44,19 @@ export const hat = (size) => onCloth(size, strawHat(size * 0.94), 0, size * 0.94
 
 /** A beach ball, `size` px across, rolling where it is. */
 export const ball = (size) => turning(size, beachBall(size * 0.92), 14);
+
+/** A cat curled up asleep, `size` px across, breathing. wakeCat() wakes it. */
+export const cat = (size) =>
+  box(size, size, `<div class="picnic-cat">${catAt('be-asleep', [size / 2, size / 2, size * 0.94, 0], CAT_BODY + catHead(false))}${catAt('picnic-up', [size / 2, size / 2, size * 0.94, 0], catHead(true))}</div>`);
+
+/** Wake the cat in `place` (the element cat() was put in) for a moment. Returns whether it woke. */
+export function wakeCat(place) {
+  const it = place.querySelector('.picnic-cat');
+  if (!it || 'awake' in it.dataset) return false;
+  it.dataset.awake = '';
+  setTimeout(() => delete it.dataset.awake, 2500);
+  return true;
+}
 
 /** A strawberry, `size` px tall. */
 export const strawberryAt = (size) => rocking(size, strawberry(size * 0.92), 0);
@@ -103,12 +116,12 @@ export function blanket(w, h) {
   return box(
     w,
     h,
-    el('picnic-lawn', { inset: '0' }) + screen(grassBlades(r, w, h, M * 1.2, Math.round((w * h) / 700)) + cloth),
+    el('picnic-lawn', { inset: '0' }) + screen(turf(r, w, h, M * 1.1, Math.round((w * h) / (M * M * 0.0075))) + cloth),
     'picnic-cut'
   );
 }
 
-/** Grass with daisies in it, filling a box of `w` x `h` px. Another `seed` scatters them another way. */
+/** Grass with daisies and clover in it, filling a box of `w` x `h` px. Another `seed` scatters them another way. */
 export function lawn(w, h, seed = 9) {
   const r = seeded(seed);
   const M = Math.min(w, h) * 2.4; // (what their sizes are parts of)
@@ -124,7 +137,7 @@ export function lawn(w, h, seed = 9) {
   return box(
     w,
     h,
-    el('picnic-lawn', { inset: '0' }) + screen(grassBlades(r, w, h, M * 1.4, Math.round((w * h * 260) / (M * M))) + flowers),
+    el('picnic-lawn', { inset: '0' }) + screen(turf(r, w, h, M, Math.round((w * h) / (M * M * 0.0045))) + flowers),
     'picnic-cut'
   );
 }
@@ -197,6 +210,28 @@ const rocking = (size, thing, down) =>
     transform: rotate(6deg);
   }
 }
+/* the cat, and its other face, for when it's awake */
+.picnic-cat {
+  inset: 0;
+}
+.picnic-cat > div {
+  position: absolute;
+}
+.picnic-up {
+  opacity: 0;
+  transform: translateY(1.5%);
+  transition:
+    opacity 0.12s,
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.picnic-up > svg {
+  width: 100%;
+  height: 100%;
+}
+.picnic-cat[data-awake] .picnic-up {
+  opacity: 1;
+  transform: none;
+}
 /* the bee and the butterflies, holding their place */
 .picnic-hover {
   will-change: transform;
@@ -252,6 +287,7 @@ const rocking = (size, thing, down) =>
 { id: 'basket', name: { en: 'Picnic basket', es: 'Cesta de pícnic' }, draw: (s) => basket(s) },
 { id: 'lemonade', name: { en: 'Lemonade', es: 'Limonada' }, draw: (s) => lemonade(s) },
 { id: 'blanket', name: { en: 'Gingham blanket', es: 'Manta de cuadros' }, fills: true, wide: true, draw: (w, h) => blanket(w, h) },
+{ id: 'cat', name: { en: 'Sleeping cat', es: 'Gato dormido' }, draw: (s) => cat(s), win: wakeCat },
 { id: 'strawberry', name: { en: 'Strawberry', es: 'Fresa' }, draw: (s) => strawberryAt(s) },
 { id: 'pie', name: { en: 'Cherry pie', es: 'Tarta de cerezas' }, draw: (s) => cherryPie(s) },
 { id: 'ladybird', name: { en: 'Ladybug', es: 'Mariquita' }, draw: (s) => ladybird(s) },

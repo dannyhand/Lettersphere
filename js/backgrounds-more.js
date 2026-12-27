@@ -27,9 +27,12 @@ import {
   lin,
   rad,
   outOfFocus,
+  defs,
   mix,
   put,
   sprite,
+  go,
+  land,
 } from './bg-kit.js';
 
 // Where things are in the design that's drawn, for its win to line up with (a
@@ -435,7 +438,71 @@ const DOODLES = {
   ],
 };
 
-/** One doodle as three shaky copies, shown one after another (the "line boil" of hand-drawn cartoons). */
+// What the doodles are coloured in with: [which of its strokes to fill, colour] each. (The others stay plain pencil.)
+const CRAYONS = {
+  star: [[0, '#ffd24a']],
+  cube: [[0, '#8ed8cc']],
+  heart: [[0, '#f26d75']],
+  flower: [...[1, 2, 3, 4, 5, 6].map((k) => [k, '#f893b6']), [0, '#ffd24a']],
+  bolt: [[0, '#ffc62e']],
+  smiley: [[0, '#ffdc62']],
+  cloud: [[0, '#b2d9f6']],
+  planet: [[0, '#bba1ea']],
+  sun: [[0, '#ffbb38']],
+  house: [
+    [1, '#ffe3a0'],
+    [0, '#f07262'],
+    [2, '#bd9066'],
+    [3, '#94ccf2'],
+  ],
+  fish: [
+    [1, '#ff9a55'],
+    [0, '#ffb067'],
+  ],
+  cat: [[0, '#f8ac62']],
+  rocket: [
+    [4, '#ffb83e'],
+    [2, '#f07262'],
+    [3, '#f07262'],
+    [0, '#e2e8f3'],
+    [1, '#86caf4'],
+  ],
+  notes: [
+    [0, '#6c90e6'],
+    [1, '#6c90e6'],
+  ],
+  tree: [
+    [1, '#bd9066'],
+    [0, '#8fce74'],
+  ],
+};
+
+/** Crayon strokes to and fro across the box round `pts` ([x, y] each), `gap` apart, as path data. */
+function scribble(r, pts, gap) {
+  const [xs, ys] = [pts.map((p) => p[0]), pts.map((p) => p[1])];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys) - gap, Math.max(...ys) + gap];
+  const lean = (y1 - y0) * 0.7;
+  let d = '';
+  for (let x = x0 - lean, up = false; x < x1 + gap; x += gap / 2, up = !up)
+    d += `${d ? 'L' : 'M'}${fx(x + (up ? lean : 0) + between(r, -0.2, 0.2) * gap)} ${fx((up ? y0 : y1) + between(r, -0.3, 0.3) * gap)}`;
+  return d;
+}
+
+/** A doodle's colouring in, in a 100-unit box: crayon inside its lines, more or less. */
+function crayoned(r, name) {
+  const strokes = DOODLES[name]();
+  return (CRAYONS[name] || [])
+    .map(([k, colour]) => {
+      const pts = strokes[k].filter((p) => p !== true);
+      const shape = `M${pts.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+      const id = `crayon-${name}${k}`;
+      // (paper under it, or what it's drawn over would show between the strokes)
+      return `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" style="fill:#fbf9f2"/><g clip-path="url(#${id})"><path d="${shape}" style="fill:${colour};fill-opacity:.42"/><path d="${scribble(r, pts, 7.6)}" style="fill:none;stroke:${colour};stroke-opacity:.82;stroke-width:3.1;stroke-linejoin:round"/></g>`;
+    })
+    .join('');
+}
+
+/** One doodle, coloured in, as three shaky copies of its lines, shown one after another (the "line boil" of hand-drawn cartoons). */
 function boilingDoodle(r, name, x, y, size, tilt) {
   const strokes = DOODLES[name]();
   let copies = '';
@@ -450,17 +517,17 @@ function boilingDoodle(r, name, x, y, size, tilt) {
     }
     copies += `<svg viewBox="0 0 100 100"><path d="${d}" style="fill:none;stroke:#474c5e;stroke-opacity:.62;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"/></svg>`;
   }
-  return el(
-    'bm-boil',
-    {
-      left: `${fx(x - size / 2)}px`,
-      top: `${fx(y - size / 2)}px`,
-      width: `${fx(size)}px`,
-      height: `${fx(size)}px`,
-      transform: `rotate(${deg(tilt)})`,
-      '--delay': `${fx(-r() * 0.6)}s`,
-    },
-    copies
+  const at = {
+    left: `${fx(x - size / 2)}px`,
+    top: `${fx(y - size / 2)}px`,
+    width: `${fx(size)}px`,
+    height: `${fx(size)}px`,
+    transform: `rotate(${deg(tilt)})`,
+  };
+  const colours = crayoned(r, name);
+  return (
+    (colours && el('bg-shape', at, `<svg viewBox="0 0 100 100">${colours}</svg>`)) +
+    el('bm-boil', { ...at, '--delay': `${fx(-r() * 0.6)}s` }, copies)
   );
 }
 
@@ -538,7 +605,45 @@ function pencil(len, w) {
   );
 }
 
-/** A sticky note `s` px across, one corner lifting: a to-do list of scribbles (no real words), half of it done. */
+/** A coloured pencil `len` px long and `w` px thick, lying as `pencil` does. c: its paint, in the light, in the middle and in shade. */
+function colourPencil(len, w, [lit, mid, dark]) {
+  const h = w / 2;
+  const cut = len - w * 2.1; // where it has been sharpened to
+  /** One of the three painted sides we see, from y0 to y1 of its thickness. */
+  const side = (y0, y1, c) =>
+    `<path d="M0 ${fx(y0 * w)}H${fx(cut)}Q${fx(cut + w * 0.42)} ${fx(((y0 + y1) / 2) * w)} ${fx(cut)} ${fx(y1 * w)}H0Z" style="fill:${c}"/>`;
+  return (
+    `<path d="M0 ${fx(-h)}H${fx(cut)}L${fx(len)} 0 ${fx(cut)} ${fx(h)}H0Z" transform="translate(${fx(w * 0.12)} ${fx(w * 0.16)})" style="fill:#5a5040;fill-opacity:.18"/>` +
+    `<path d="M${fx(cut)} ${fx(-h)}L${fx(len)} 0 ${fx(cut)} ${fx(h)}Z" style="fill:#f3dcb9"/><path d="M${fx(cut)} ${fx(h)}L${fx(len)} 0 ${fx(cut)} ${fx(w / 6)}Z" style="fill:#e0c094"/>` +
+    `<path d="M${fx(len - w * 0.95)} ${fx(-w * 0.226)}L${fx(len)} 0 ${fx(len - w * 0.95)} ${fx(w * 0.226)}Q${fx(len - w * 0.8)} 0 ${fx(len - w * 0.95)} ${fx(-w * 0.226)}Z" style="fill:${mid}"/>` +
+    side(-0.5, -1 / 6, lit) +
+    side(-1 / 6, 1 / 6, mid) +
+    side(1 / 6, 0.5, dark) +
+    `<path d="M0 ${fx(-h)}H${fx(w * 0.5)}V${fx(h)}H0Z" style="fill:${dark}"/><path d="M${fx(w * 0.8)} ${fx(-h)}V${fx(h)}" style="stroke:#fff;stroke-opacity:.7;stroke-width:${fx(w * 0.12)}"/>`
+  );
+}
+// The coloured pencils' paints.
+const PENCIL_PAINT = {
+  red: ['#f58a80', '#e2574f', '#b93d3a'],
+  blue: ['#8fb4f2', '#5c87dd', '#3f63b4'],
+  green: ['#9fdb8c', '#6cb95e', '#4b9345'],
+  gold: ['#ffe28a', '#ffc83a', '#e09f16'],
+};
+
+/** A strip of patterned paper tape, `w` x `h`, its middle at (0, 0): torn at both ends, and a little see-through. */
+function paperTape(w, h, [colour, stripe]) {
+  const [x, y] = [w / 2, h / 2];
+  let edge = `M${fx(-x)} ${fx(-y)}H${fx(x)}`;
+  for (let k = 1; k <= 6; k++) edge += `L${fx(x - (k % 2 ? h * 0.16 : 0))} ${fx(-y + (h * k) / 6)}`;
+  edge += `H${fx(-x)}`;
+  for (let k = 5; k >= 0; k--) edge += `L${fx(-x + (k % 2 ? h * 0.16 : 0))} ${fx(-y + (h * k) / 6)}`;
+  let stripes = '';
+  for (let k = -x + h * 0.5; k < x - h * 0.9; k += h * 0.62)
+    stripes += `M${fx(k)} ${fx(y)}l${fx(h * 0.55)} ${fx(-h)}h${fx(h * 0.24)}l${fx(-h * 0.55)} ${fx(h)}Z`;
+  return `<path d="${edge}Z" transform="translate(1 2)" style="fill:#5a5040;fill-opacity:.12"/><path d="${edge}Z" style="fill:${colour};fill-opacity:.86"/><path d="${stripes}" style="fill:${stripe};fill-opacity:.7"/>`;
+}
+
+/** A sticky note `s` px across, taped down, one corner lifting: a to-do list of scribbles (no real words), half of it done. */
 function stickyNote(r, s) {
   let note =
     `<path d="M3 5H${fx(s + 3)}V${fx(s * 0.92 + 5)}L${fx(s * 0.85 + 3)} ${fx(s + 6)}H3Z" style="fill:#7a6a2a;fill-opacity:.16"/>` +
@@ -574,10 +679,14 @@ function stickyNote(r, s) {
       writing += `Q${fx((i - 0.5) * len * 6.5)} ${fx((i % 2 ? -1 : 1) * between(r, 3, 7.5))} ${fx(i * len * 6.5)} ${fx(between(r, -0.6, 0.6))}`;
     note += pen(writing, 0.26, 2, '#7d7256', 1.3);
   }
-  return note;
+  return `${note}<g transform="translate(${fx(s * 0.5)} ${fx(s * 0.015)}) rotate(-4)">${paperTape(s * 0.5, s * 0.15, ['#7fcfc4', '#ffffff'])}</g>`;
 }
 
-/** Notebook: a ruled page with a red margin and punched holes, a coffee ring, a pencil and a sticky to-do note. */
+/**
+ * Notebook: a ruled page with a red margin and punched holes, doodles coloured
+ * in with crayon, a coffee ring, pencils, a sticky to-do note, and paper
+ * airplanes gliding over.
+ */
 function notebook(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -588,13 +697,15 @@ function notebook(r) {
   const holes = [0.17, 0.5, 0.83].map((f) => ({ x: margin * 0.42, y: H * f }));
   // the pencil lies across the bottom left corner
   const lying = { x: W * 0.04, y: H * 0.955, len: M * 0.62, a: (-14 * Math.PI) / 180 };
+  const thick = M * 0.045;
   const note = M * 0.3;
   const page =
     // (the lines begin a little way down the page)
     ruledPaper(W, H, gap, gap * 2.6, margin) +
     holes.map(({ x, y }) => punchedHole(x, y, hr)).join('') +
     coffeeRing(r, W * between(r, 0.78, 0.9), H * between(r, 0.88, 0.94), M * 0.16) +
-    `<g transform="translate(${fx(lying.x)} ${fx(lying.y)}) rotate(-14)">${pencil(lying.len, M * 0.045)}</g>` +
+    // (two coloured ones beside it: how far along they are, and which side of it)
+    `<g transform="translate(${fx(lying.x)} ${fx(lying.y)}) rotate(-14)">${put(colourPencil(lying.len * 0.92, thick, PENCIL_PAINT.blue), -M * 0.09, thick * 2.5, 1)}${put(colourPencil(lying.len * 0.9, thick, PENCIL_PAINT.red), -M * 0.03, thick * 1.24, 1)}${pencil(lying.len, thick)}</g>` +
     // a sticky note near the top right
     `<g transform="translate(${fx(W - note * 1.08)} ${fx(H * 0.075)}) rotate(${fx(between(r, -6, -2))} ${fx(note / 2)} ${fx(note / 2)})">${stickyNote(r, note)}</g>`;
   let h = el('bg-glow', { background: '#fbf9f2' }) + screen(page);
@@ -657,11 +768,79 @@ function notebook(r) {
   return h;
 }
 
-/** Win: a fleet of paper airplanes takes off and gold star stickers are stamped on. */
+/**
+ * Win: the pencil draws a great star in one line and a yellow one colours it
+ * in, gold star stickers are stamped on round the page, and a fleet of paper
+ * airplanes takes off.
+ */
 function notebookWin(r, W, H) {
   const M = Math.min(W, H);
-  let h = '';
-  for (let i = 0; i < 9; i++) {
+  const wide = W > H * 1.15;
+  const R = M * (wide ? 0.4 : 0.42);
+  const [cx, cy] = [W / 2, H * (wide ? 0.46 : 0.335)];
+  // the star's five points, in the order the line goes through them, with (0, 0) in its middle
+  const tips = [0, 144, 288, 72, 216].map((a) => go(0, R * 0.06, a, R));
+  const units = tips.map(([x, y]) => [(x / R) * 50, (y / R) * 50]); // (sketch() works in 100 units)
+  const outline = `M${units.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+  const B = R * 1.1;
+  const [DRAWN, INKED] = [1.3, 1.1]; // how long the line takes, and the colouring in (s)
+  let h = sprite(
+    'bg-shape',
+    cx - B,
+    cy - B,
+    B * 2,
+    B * 2,
+    '-55 -55 110 110',
+    `<clipPath id="crayon-great"><path d="${outline}"/></clipPath><g clip-path="url(#crayon-great)"><path class="bm-draw" pathLength="1" d="${scribble(r, units, 9.6)}" style="--t:1.55s;--d:${INKED}s;fill:none;stroke:#ffd65c;stroke-opacity:.8;stroke-width:4.3;stroke-linejoin:round"/></g>` +
+      `<path class="bm-draw" pathLength="1" d="${sketch(r, units, 0.5, true)}" style="--t:.3s;--d:${DRAWN}s;fill:none;stroke:#474c5e;stroke-opacity:.8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"/>`
+  );
+  // the two pencils, each with its point where the line is
+  const [long, w] = [M * 0.42, M * 0.042];
+  /** One of them, leaning to the right, its point at (0, 0). */
+  const held = (drawing) =>
+    `<svg viewBox="${fx(-w)} ${fx(-long)} ${fx(long)} ${fx(long + w)}"><g transform="rotate(126) translate(${fx(-long)} 0)">${drawing}</g></svg>`;
+  const box = {
+    left: `${fx(cx - w)}px`,
+    top: `${fx(cy - long)}px`,
+    width: `${fx(long)}px`,
+    height: `${fx(long + w)}px`,
+  };
+  const stops = {};
+  [...tips, tips[0]].forEach(([x, y], i) => {
+    stops[`--x${i}`] = `${fx(x)}px`;
+    stops[`--y${i}`] = `${fx(y)}px`;
+  });
+  h += el('bm-drawer', { ...box, ...stops, '--far': `${fx(W / 2 + w * 3)}px` }, held(pencil(long, w)));
+  h += el(
+    'bm-crayon',
+    {
+      ...box,
+      '--x0': `${fx(-R)}px`,
+      '--y0': `${fx(R * 0.05)}px`,
+      '--x1': `${fx(R)}px`,
+      '--y1': `${fx(-R * 0.05)}px`,
+      '--far': `${fx(W / 2 + w * 3)}px`,
+    },
+    `<div class="bm-scrub" style="--dx:${fx(R * 0.24)}px;--dy:${fx(-R * 0.34)}px">${held(colourPencil(long, w, PENCIL_PAINT.gold))}</div>`
+  );
+  // stickers
+  edgeSpots(r, W, H, 10, M * 0.12).forEach((s, i) => {
+    const size = M * between(r, 0.08, 0.13);
+    h += el(
+      'bm-stamp',
+      {
+        left: `${fx(s.x - size / 2)}px`,
+        top: `${fx(s.y - size / 2)}px`,
+        width: `${fx(size)}px`,
+        height: `${fx(size)}px`,
+        '--r': deg(between(r, -25, 25)),
+        '--t': `${fx(0.9 + i * 0.17)}s`,
+      },
+      STAR_STICKER
+    );
+  });
+  // airplanes
+  for (let i = 0; i < 7; i++) {
     const s = M * between(r, 0.12, 0.18);
     const x0 = W * between(r, -0.25, 0.25);
     const y0 = H * between(r, 0.75, 1.05);
@@ -681,27 +860,12 @@ function notebookWin(r, W, H) {
         '--a0': deg(between(r, -40, -25)),
         '--am': deg(between(r, -30, -10)),
         '--a1': deg(between(r, -25, 5)),
-        '--t': `${fx(i * 0.16 + r() * 0.15)}s`,
-        '--d': `${fx(between(r, 1.6, 2.3))}s`,
+        '--t': `${fx(1 + i * 0.14 + r() * 0.1)}s`,
+        '--d': `${fx(between(r, 1.6, 2))}s`,
       },
       PLANE
     );
   }
-  edgeSpots(r, W, H, 12, M * 0.12).forEach((s, i) => {
-    const size = M * between(r, 0.08, 0.13);
-    h += el(
-      'bm-stamp',
-      {
-        left: `${fx(s.x - size / 2)}px`,
-        top: `${fx(s.y - size / 2)}px`,
-        width: `${fx(size)}px`,
-        height: `${fx(size)}px`,
-        '--r': deg(between(r, -25, 25)),
-        '--t': `${fx(0.3 + i * 0.17)}s`,
-      },
-      STAR_STICKER
-    );
-  });
   return h;
 }
 
@@ -990,6 +1154,87 @@ function splash(r, id, color, second) {
   return wash(r, id, color, second, 27, 0.2) + paintDrops(r, drops, color);
 }
 
+// The hummingbird, looking left, its shoulder on (0, 0): 100 from the tip of its bill to its tail.
+/** One of its shapes: paper left clean under it, the paint over that, darker where it dried at the rim. */
+const birdWash = (d, fill, rim) =>
+  `<path d="${d}" style="fill:#fbf7f1"/><path d="${d}" style="fill:${fill};stroke:${rim};stroke-width:1.100;stroke-linejoin:round"/>`;
+const HUMMINGBIRD = (() => {
+  const { teal, sap, leaf, blue, rose, peach, lavender } = PAINT;
+  const body =
+    'M-27-14C-24-24-13-29-4-24C2-21 5-14 10-7C17 3 24 12 28 24C18 24 6 21-3 14C-11 8-16 2-18-4C-21-7-26-8-27-14Z';
+  let feathers = '';
+  for (const [x, y] of [
+    [2, -14],
+    [8, -5],
+    [14, 4],
+    [20, 13],
+    [1, -4],
+    [7, 5],
+  ])
+    feathers += `M${x - 3} ${y + 1}Q${x} ${y + 4.5} ${x + 4} ${y + 3}`;
+  return (
+    `<defs><linearGradient id="bm-back" x1="0" y1="0" x2="1" y2="1">${stop(0, sap, 0.05, 0.75)}${stop(0.45, teal, 0.05, 0.7)}${stop(1, leaf, 0.1, 0.8)}</linearGradient><linearGradient id="bm-tail" x1="0" y1="0" x2=".6" y2="1">${stop(0, blue, 0, 0.6)}${stop(1, blue, 0.35, 0.85)}</linearGradient></defs>` +
+    // its tail, in three feathers
+    birdWash('M17 12C24 20 28 32 28 47C21 41 14 30 11 19Z', 'url(#bm-tail)', rgba(blue, 0.6, 0.4)) +
+    birdWash('M20 13C30 21 38 32 41 45C31 40 20 30 15 20Z', 'url(#bm-tail)', rgba(blue, 0.6, 0.4)) +
+    birdWash('M22 12C34 18 45 26 51 38C39 35 26 28 18 20Z', 'url(#bm-tail)', rgba(blue, 0.6, 0.4)) +
+    // its bill, its body, its pale front, and its throat
+    `<path d="M-25-15C-36-16-46-14-56-9.500C-45-12-35-12.500-25-11.500Z" style="fill:${rgba(blue, 0.9, 0.62)}"/>` +
+    birdWash(body, 'url(#bm-back)', rgba(leaf, 0.6, 0.35)) +
+    birdWash(
+      'M-19-5C-12-8-5-4 0 3C6 10 13 17 24 23C14 24 4 20-4 13.500C-11 8-16 2-19-5Z',
+      rgba(peach, 0.3),
+      rgba(peach, 0.4, 0.3)
+    ) +
+    birdWash(
+      'M-26.500-12C-22-16-13-15-8-11C-7-5-10 0-14 1C-17-1-18.500-3-19.500-5.500C-23-7-26-9-26.500-12Z',
+      rgba(rose, 0.72),
+      rgba(rose, 0.7, 0.3)
+    ) +
+    `<path d="M-22-9.500q2 1.500 4 .3M-17-6q2 1.500 4 .3M-15-11q2 1.500 4 .3M-13.500-2.500q1.500 1 3 .2" style="fill:none;stroke:${rgba(rose, 0.8, 0.35)};stroke-width:.9;stroke-linecap:round"/><path d="${feathers}" style="fill:none;stroke:${rgba(leaf, 0.55, 0.35)};stroke-width:.9;stroke-linecap:round"/>` +
+    '<circle cx="-16.500" cy="-18.500" r="2.500" style="fill:#26304a"/><circle cx="-17.300" cy="-19.300" r=".8" style="fill:#fff"/>' +
+    `<path d="M-13-20.500Q-9-20-7-17.500" style="fill:none;stroke:${rgba(lavender, 0.5, 0.2)};stroke-width:1.200;stroke-linecap:round"/>`
+  );
+})();
+/** One of its wings, growing up and back from (0, 0), as the light comes through it. */
+const HUMMING_WING = (() => {
+  const { lavender, blue } = PAINT;
+  let quills = '';
+  for (const [x, y] of [
+    [42, -52],
+    [44, -42],
+    [40, -32],
+    [33, -22],
+    [24, -12],
+  ])
+    quills += `M4-3Q${fx(x * 0.4)} ${fx(y * 0.62)} ${x} ${y}`;
+  return (
+    `<path d="M-3 3C-2-14 14-44 47-60C52-50 50-38 45-32C46-24 38-17 32-17C30-9 20-3 12-4C8 2 1 6-3 3Z" style="fill:#fbf7f1;fill-opacity:.55"/>` +
+    `<path d="M-3 3C-2-14 14-44 47-60C52-50 50-38 45-32C46-24 38-17 32-17C30-9 20-3 12-4C8 2 1 6-3 3Z" style="fill:${rgba(lavender, 0.34)};stroke:${rgba(blue, 0.45, 0.25)};stroke-width:1.100;stroke-linejoin:round"/>` +
+    `<path d="${quills}" style="fill:none;stroke:${rgba(blue, 0.35, 0.2)};stroke-width:.9;stroke-linecap:round"/>`
+  );
+})();
+/** The hummingbird, `size` px long, its bill's tip at (x, y), its wings beating. way: 1 to look left, -1 to look right. */
+function hummingbird(x, y, size, way = 1) {
+  const k = size / 100;
+  /** A wing: how it lies when it's up, and which one it is (the far one is behind). */
+  const beating = (cls) =>
+    sprite(cls, 53 * k, 48 * k, 60 * k, 70 * k, '-6 -62 60 70', HUMMING_WING, {
+      'transform-origin': `${fx(6 * k)}px ${fx(62 * k)}px`,
+    });
+  return el(
+    'bm-hummer',
+    {
+      left: `${fx(x - (way > 0 ? 3 : 117) * k)}px`,
+      top: `${fx(y - 100 * k)}px`,
+      width: `${fx(120 * k)}px`,
+      height: `${fx(170 * k)}px`,
+      ...(way < 0 ? { scale: '-1 1' } : {}),
+    },
+    `${beating('bm-farwing')}<svg viewBox="-59 -110 120 170">${HUMMINGBIRD}</svg>${beating('bm-wing')}`
+  );
+}
+
 // Paints that run into each other well: [the wash, what bleeds into it].
 const WASH_COLORS = [
   ['rose', 'lavender'],
@@ -1009,8 +1254,8 @@ const TRIMMED = '8 8 84 84';
 
 /**
  * Watercolor: washes of colour drifting and swelling over textured paper,
- * sprays of leaves and flowers stirring in two corners, and drops of paint
- * landing and spreading.
+ * sprays of leaves and flowers stirring in two corners, a hummingbird at one
+ * of them, and drops of paint landing and spreading.
  */
 function watercolor(r) {
   const W = window.innerWidth;
@@ -1088,19 +1333,42 @@ function watercolor(r) {
   return (
     h +
     el('bm-spray', { left: '0', top: '0', ...size }, spray(0)) +
-    el('bm-spray', { right: '0', bottom: '0', ...size, '--at': '180deg', '--d': '8.5s' }, spray(1))
+    el('bm-spray', { right: '0', bottom: '0', ...size, '--at': '180deg', '--d': '8.5s' }, spray(1)) +
+    // the hummingbird, on its way to the flower nearest the tip
+    hummingbird(...(wide ? [W * 0.275, H * 0.36] : [W * 0.6, H * 0.12]), M * (wide ? 0.2 : 0.23))
   );
 }
 
-/** Win: splashes of paint bloom out across the paper, flicking drops as they go. */
+/**
+ * Win: splashes of paint bloom out across the paper, flicking drops as they
+ * go, and each one dries into a flower. A hummingbird comes by to see.
+ */
 function watercolorWin(r, W, H) {
   const M = Math.min(W, H);
+  const wide = W > H * 1.15;
   let h = '';
-  for (let i = 0; i < 9; i++) {
-    const s = M * between(r, 0.48, 0.85) * TRIM;
-    const x = W * between(r, 0.05, 0.95);
-    const y = H * between(r, 0.05, 0.95);
-    const paints = WASH_COLORS[(i * 3) % 8];
+  // [x, y (parts of the screen), how big the flower is (of M), its paint, what bleeds into it]
+  const blooms = wide
+    ? [
+        [0.36, 0.26, 0.27, 'rose', 'lavender'],
+        [0.62, 0.52, 0.31, 'lavender', 'blue'],
+        [0.17, 0.72, 0.29, 'peach', 'rose'],
+        [0.84, 0.24, 0.25, 'blue', 'lavender'],
+        [0.4, 0.82, 0.24, 'ochre', 'peach'],
+        [0.7, 0.86, 0.19, 'rose', 'peach'],
+      ]
+    : [
+        [0.72, 0.2, 0.3, 'lavender', 'blue'],
+        [0.2, 0.36, 0.32, 'rose', 'lavender'],
+        [0.68, 0.47, 0.28, 'peach', 'rose'],
+        [0.24, 0.62, 0.27, 'blue', 'lavender'],
+        [0.8, 0.7, 0.24, 'ochre', 'peach'],
+        [0.36, 0.85, 0.3, 'rose', 'peach'],
+      ];
+  blooms.forEach(([px, py, size, color, second], i) => {
+    const t = i * 0.25;
+    const [x, y] = [W * px, H * py];
+    const s = M * size * 2.1 * TRIM;
     h += el(
       'bm-splash',
       {
@@ -1109,27 +1377,55 @@ function watercolorWin(r, W, H) {
         width: `${fx(s)}px`,
         height: `${fx(s)}px`,
         '--r': deg(r() * 360),
-        '--t': `${fx(i * 0.18 + r() * 0.2)}s`,
+        '--t': `${fx(t)}s`,
       },
-      // (five are painted, and the rest are the same ones again, turned: they'd be slow to make)
-      `<svg viewBox="${TRIMMED}">${i < 5 ? `<g id="bm-z${i}">${splash(r, `bm-z${i}`, ...paints)}</g>` : `<use href="#bm-z${i - 5}"/>`}</svg>`
+      `<svg viewBox="${TRIMMED}">${splash(r, `bm-z${i}`, color, second)}</svg>`
     );
-    for (let k = 0; k < 4; k++) {
-      const a = r() * Math.PI * 2;
-      const far = s * between(r, 0.48, 0.83);
-      const d = M * between(r, 0.012, 0.03);
+    for (let k = 0; k < 3; k++) {
+      const a = ((k + r()) / 3) * Math.PI * 2;
+      const far = s * between(r, 0.5, 0.75);
+      const d = M * between(r, 0.014, 0.032);
       h += el('bm-drop', {
         left: `${fx(x - d / 2)}px`,
         top: `${fx(y - d / 2)}px`,
         width: `${fx(d)}px`,
         height: `${fx(d)}px`,
-        background: rgba(PAINT[paints[0]], 0.55),
+        background: rgba(PAINT[color], 0.6),
         '--x': `${fx(Math.cos(a) * far)}px`,
         '--y': `${fx(Math.sin(a) * far)}px`,
-        '--t': `${fx(i * 0.18 + 0.1 + r() * 0.2)}s`,
+        '--t': `${fx(t + 0.1)}s`,
       });
     }
-  }
+    // the flower, on two leaves
+    const q = M * size;
+    const lean = r() * 360;
+    h += el(
+      'bm-flower',
+      {
+        left: `${fx(x - q / 2)}px`,
+        top: `${fx(y - q / 2)}px`,
+        width: `${fx(q)}px`,
+        height: `${fx(q)}px`,
+        '--r': deg((i % 2 ? 1 : -1) * between(r, 40, 80)),
+        '--t': `${fx(t + 0.35)}s`,
+      },
+      `<svg viewBox="-125 -125 250 250">${leafPaint(`bm-u${i}`, i % 2 ? 'sap' : 'leaf')}<g transform="rotate(${fx(lean)})"><g transform="translate(0 -38) scale(.86)">${paintedLeaf(r, `bm-u${i}`, 'leaf')}</g><g transform="rotate(${fx(between(r, 130, 190))}) translate(0 -38) scale(.8)">${paintedLeaf(r, `bm-u${i}`, 'leaf')}</g></g><g transform="scale(.92)">${paintedFlower(r, `bm-v${i}`, color)}</g></svg>`
+    );
+  });
+  // the hummingbird: it darts in, stops at a flower and is off again
+  const [bx, by] = wide ? [0.665, 0.48] : [0.79, 0.455];
+  h += el(
+    'bm-visit',
+    {
+      left: `${fx(W * bx)}px`,
+      top: `${fx(H * by)}px`,
+      '--x0': `${fx(W * 0.7)}px`,
+      '--y0': `${fx(-H * 0.3)}px`,
+      '--x1': `${fx(-W * 1.1)}px`,
+      '--y1': `${fx(-H * 0.45)}px`,
+    },
+    hummingbird(0, 0, M * 0.26)
+  );
   return h;
 }
 
@@ -1137,44 +1433,204 @@ function watercolorWin(r, W, H) {
 // Porcelain
 // ======================================================================
 
-const COBALT = { deep: '#1b3a8a', mid: '#2f5bb5', light: '#7f9dd6', pale: '#c3d2ee' };
+const COBALT = { deep: '#1b3a8a', mid: '#2f5bb5', light: '#7f9dd6', pale: '#c3d2ee', wash: '#e3ebf8' };
 const BRUSH = `stroke:${COBALT.deep};stroke-linecap:round;stroke-linejoin:round`;
+/** A shape painted in one of the blues (none: only its outline), with an outline this wide in deep blue. */
+const paint = (d, c, w = 1.4) =>
+  `<path d="${d}" style="fill:${c ? COBALT[c] : 'none'};${BRUSH};stroke-width:${w}"/>`;
+/** Painted without an outline: a wash. */
+const washed = (d, c) => `<path d="${d}" style="fill:${COBALT[c]}"/>`;
 
-/** Motifs for the tiles, painted in a 100-unit box. */
-const TILE_MOTIFS = [
-  // a tulip
-  `<path d="M50 88C50 70 49 60 50 46" style="fill:none;${BRUSH};stroke-width:2.4"/>` +
-    `<path d="M50 74C40 70 33 60 34 50 44 56 49 64 50 74ZM50 80C60 75 67 66 66 56 56 61 51 70 50 80Z" style="fill:${COBALT.light};${BRUSH};stroke-width:1.6"/>` +
-    `<path d="M38 26C38 40 44 47 50 47 56 47 62 40 62 26 57 32 54 33 50 24 46 33 43 32 38 26Z" style="fill:${COBALT.mid};${BRUSH};stroke-width:1.8"/>`,
-  // a little bird on a twig
-  `<path d="M18 70C35 66 60 68 84 60" style="fill:none;${BRUSH};stroke-width:2.2"/>` +
-    `<path d="M30 58C30 46 40 38 52 40 58 34 66 36 66 42L72 44 66 46C64 56 52 64 40 62L26 70 30 60Z" style="fill:${COBALT.light};${BRUSH};stroke-width:1.8"/>` +
-    `<path d="M40 50C46 46 54 48 56 54" style="fill:none;${BRUSH};stroke-width:1.4"/><circle cx="62" cy="41" r="1.6" style="fill:${COBALT.deep}"/>` +
-    `<path d="M70 62C74 56 72 52 76 50M24 72C22 66 26 64 24 60" style="fill:none;${BRUSH};stroke-width:1.4"/>`,
-  // a sailing boat on little waves
-  `<path d="M24 66H78L70 76H32Z" style="fill:${COBALT.mid};${BRUSH};stroke-width:1.8"/>` +
-    `<path d="M50 64V20M50 22L74 60H50ZM48 28L30 60H48Z" style="fill:${COBALT.pale};${BRUSH};stroke-width:1.8"/>` +
-    `<path d="M14 84C20 80 26 80 32 84S44 88 50 84 62 80 68 84 80 88 86 84" style="fill:none;${BRUSH};stroke-width:1.8"/>`,
-  // a rosette
-  (() => {
-    let d = '';
-    for (let k = 0; k < 8; k++) {
-      d += `<path d="M50 50C44 40 44 28 50 22 56 28 56 40 50 50Z" transform="rotate(${k * 45} 50 50)" style="fill:${k % 2 ? COBALT.pale : COBALT.light};${BRUSH};stroke-width:1.5"/>`;
-    }
-    return d + `<circle cx="50" cy="50" r="7" style="fill:${COBALT.mid};${BRUSH};stroke-width:1.5"/>`;
-  })(),
-];
-
-/** A corner ornament where four tiles meet (a small four-leafed flourish). */
-const TILE_CORNER = (x, y, k) =>
-  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(k)})">` +
+/** A windmill's four sails about (0, 0), 40 long: each a frame of lattice beside its pole. */
+const MILL_SAILS =
   [0, 90, 180, 270]
     .map(
       (a) =>
-        `<path d="M0 0C3-4 8-6 12-3 8-2 5 0 0 0Z" transform="rotate(${a + 45})" style="fill:${COBALT.mid};stroke:${COBALT.deep};stroke-width:.8"/>`
+        `<g transform="rotate(${a})">${washed('M1-9H10V-39H1Z', 'pale')}${paint('M0 0V-40M1-9H10V-39H1M1-16.500H10M1-24H10M1-31.500H10M5.500-9V-39', '', 1.1)}</g>`
     )
-    .join('') +
-  `<circle r="2" style="fill:${COBALT.deep}"/></g>`;
+    .join('') + `<circle r="2.600" style="fill:${COBALT.deep}"/>`;
+/** A windmill without its sails, its foot at (0, 0) and the sails' middle at (0, -48). */
+const MILL =
+  washed('M-15 0L-9-44H9L15 0Z', 'light') +
+  washed('M2 0L3-44H9L15 0Z', 'mid') +
+  paint('M-15 0L-9-44H9L15 0Z') +
+  paint('M-10-44C-10-55-4-59 0-59C6-59 10-54 11-44Z', 'mid') +
+  paint('M-21-17H21L18-13H-18ZM-18-17V-22M-11-17V-22M11-17V-22M18-17V-22M-20-22H20', 'pale', 1.1) +
+  paint('M-4 0V-9C-4-12 4-12 4-9V0ZM-2.500-28H2.500V-34H-2.500Z', 'deep', 0.8);
+
+/** A cottage, its foot at (0, 0), 34 across, with smoke from its chimney. */
+const COTTAGE =
+  paint('M-14 0V-13H15V0Z', 'wash') +
+  paint('M-18-12L-11-26H12L19-12Z', 'mid') +
+  paint('M5-26V-32H9V-26', 'pale', 1.1) +
+  paint('M-9 0V-8H-4V0M1-9H5V-5H1ZM8-9H12V-5H8Z', 'light', 0.9) +
+  paint('M7-35C4-39 11-41 8-46', '', 0.9);
+
+/** A round tree, its foot at (0, 0), 26 tall. */
+const TREE =
+  paint('M0 0V-12', '', 1.8) +
+  washed(
+    'M0-27C6-28 9-24 8.500-20C12-17 10-10 5-10.500C2-8-3-8-5-10.500C-10-10-12-17-8.500-20C-9-24-5-28 0-27Z',
+    'light'
+  ) +
+  paint(
+    'M0-27C6-28 9-24 8.500-20C12-17 10-10 5-10.500C2-8-3-8-5-10.500C-10-10-12-17-8.500-20C-9-24-5-28 0-27ZM-3-21C-1-23 2-23 3-21M-2-15C1-17 4-17 5-15',
+    '',
+    1
+  );
+
+/** A sailing barge on its waterline at (0, 0), 44 across. */
+const BARGE =
+  paint('M-3-2V-42M-3-41L18-8H-3M-6-38L-19-10H-6Z', '', 1.2) +
+  washed('M-2-39L17-9H-2Z', 'pale') +
+  washed('M-6-37L-18-11H-6Z', 'wash') +
+  paint('M-2-39L17-9H-2ZM-6-37L-18-11H-6Z', '', 1.1) +
+  paint('M-3-42C2-46 6-42 10-45L9-41C5-39 1-42-3-40Z', 'mid', 0.8) +
+  paint('M-22-6C-10-3 10-3 22-8L18 0H-18Z', 'mid', 1.2);
+
+/** A tulip on its stem, its foot at (0, 0), 40 tall. */
+const TULIP =
+  paint('M0 0C1-9-1-16 0-24', '', 1.8) +
+  paint('M0-2C-9-6-13-14-11-23C-4-18 0-11 0-2ZM0-4C8-8 11-14 10-21C4-17 0-11 0-4Z', 'light', 1.1) +
+  paint('M-8-38C-9-28-5-23 0-23C5-23 9-28 8-38C5-34 3-33 0-40C-3-33-5-34-8-38Z', 'mid', 1.2) +
+  paint('M0-40C-3-34-3-28 0-23C3-28 3-34 0-40Z', 'light', 0.9);
+
+/** What's painted on the tiles, each in a 100-unit box. */
+const TILE_MOTIFS = [
+  // a windmill on its mound, with birds
+  washed('M18 78C34 68 66 68 84 78C66 84 34 84 18 78Z', 'pale') +
+    paint('M14 79C34 68 66 68 86 79M24 84C34 81 40 86 50 83S66 81 76 84', '', 1.2) +
+    put(MILL, 50, 75, 0.86) +
+    `<g transform="translate(50 33.700) rotate(24) scale(.7)">${MILL_SAILS}</g>` +
+    paint('M15 34Q18 30 20 34Q22 30 25 34M78 24Q80 21 82 24Q84 21 86 24', '', 1.1),
+  // three tulips in a jug
+  put(TULIP, 50, 60, 0.95) +
+    `<g transform="translate(46 60) rotate(-34) scale(.8)">${TULIP}</g><g transform="translate(54 60) rotate(34) scale(.8)">${TULIP}</g>` +
+    paint(
+      'M40 56H60C58 61 66 66 66 74C66 82 60 86 56 87H44C40 86 34 82 34 74C34 66 42 61 40 56Z',
+      'wash',
+      1.5
+    ) +
+    washed('M37 70H63C64 74 63 77 61 79H39C37 77 36 74 37 70Z', 'mid') +
+    paint('M36 70H64M38 79H62M41 60H59', '', 1.1) +
+    `<path d="M41 74.500Q44 71 47 74.500T53 74.500T59 74.500" style="fill:none;stroke:${COBALT.wash};stroke-width:1.300"/>`,
+  // a tall ship under full sail
+  paint('M31 62V22M50 64V14M68 61V25M82 58L68 44', '', 1.5) +
+    [
+      'M22 26Q31 22 40 26Q43 34 40 41Q31 37 22 41Q26 34 22 26Z',
+      'M23 44Q31 40 40 44Q43 51 40 57Q31 53 23 57Q26 50 23 44Z',
+      'M39 19Q50 15 61 19Q64 28 61 36Q50 32 39 36Q43 28 39 19Z',
+      'M39 39Q50 35 61 39Q64 48 61 56Q50 52 39 56Q43 48 39 39Z',
+      'M60 29Q68 25 76 29Q79 36 76 42Q68 38 60 42Q63 36 60 29Z',
+      'M61 45Q68 41 75 45Q77 51 75 56Q68 53 61 56Q63 50 61 45Z',
+    ]
+      .map((d, i) => paint(d, i % 2 ? 'pale' : 'wash', 1.2))
+      .join('') +
+    paint(
+      'M31 22C35 19 38 22 42 19V23C38 26 35 23 31 25ZM50 14C54 11 57 14 61 11V15C57 18 54 15 50 17ZM68 25C71 22 74 25 77 22V26C74 28 71 26 68 28Z',
+      'mid',
+      0.8
+    ) +
+    paint('M17 60C24 65 34 64 42 65H70C78 64 82 60 87 55L82 74C78 79 30 80 24 75Z', 'mid', 1.4) +
+    `<path d="M25 69H82" style="stroke:${COBALT.pale};stroke-width:1.400;stroke-dasharray:2.500 3.500"/>` +
+    paint(
+      'M10 82C15 78 21 78 26 82S37 86 42 82 53 78 58 82 69 86 74 82 85 78 90 82M20 88C25 85 30 85 35 88S45 91 50 88 60 85 65 88 74 90 78 88',
+      '',
+      1.3
+    ),
+  // a bird on a branch in blossom
+  paint('M12 72C30 62 56 70 88 54M60 65C66 58 66 52 74 48M30 67C26 60 27 54 22 50', '', 1.8) +
+    paint(
+      'M34 60C33 46 42 38 53 39C57 31 68 32 70 40L77 42.500L69 45C68 56 55 64 43 62L24 76L31 64Z',
+      'light',
+      1.4
+    ) +
+    washed('M52 41C58 40 63 43 68 45C67 54 56 62 45 61C53 57 55 49 52 41Z', 'wash') +
+    paint('M37 53C43 46 51 47 55 53C49 58 42 58 37 53ZM40 53C45 51 50 52 54 54', 'mid', 1) +
+    `<circle cx="63.500" cy="39.500" r="1.700" style="fill:${COBALT.deep}"/>` +
+    [
+      [76, 46, 1],
+      [21, 47, 0.9],
+      [84, 56, 0.75],
+      [15, 72, 0.7],
+    ]
+      .map(
+        ([x, y, k]) =>
+          `<g transform="translate(${x} ${y}) scale(${k})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-4" rx="3" ry="4" transform="rotate(${a})" style="fill:${COBALT.pale};${BRUSH};stroke-width:.9"/>`).join('')}<circle r="1.700" style="fill:${COBALT.deep}"/></g>`
+      )
+      .join(''),
+  // a heron among reeds
+  paint('M10 82C16 79 22 79 27 82S38 85 43 82 54 79 59 82 70 85 75 82 86 79 90 82', '', 1.3) +
+    paint('M47 62V80M54 62L56 80', '', 1.5) +
+    paint('M76 82C74 62 79 46 78 28M82 82C81 68 86 56 87 44M20 82C22 66 17 54 19 42', '', 1.3) +
+    paint(
+      'M78 28C75 24 75 17 78 14C81 17 81 24 78 28ZM87 44C84.500 40 84.500 34 87 31C89.500 34 89.500 40 87 44ZM19 42C16.500 38 16.500 32 19 29C21.500 32 21.500 38 19 42Z',
+      'mid',
+      1
+    ) +
+    paint(
+      'M36 44C40 34 34 28 40 21C44 17 50 20 49 24C47 29 42 31 45 38C54 40 66 48 72 62C62 60 54 66 46 63C38 60 34 53 36 44Z',
+      'wash',
+      1.4
+    ) +
+    paint('M46 42C56 44 66 50 71 61C62 59 52 58 46 42Z', 'light', 1.1) +
+    paint('M41 21L25 26L42 25Z', 'mid', 1) +
+    paint('M48 20C53 17 56 18 60 16', '', 1.2) +
+    `<circle cx="43.500" cy="22.500" r="1.200" style="fill:${COBALT.deep}"/>`,
+  // a fish leaping
+  paint(
+    'M10 80C16 75 22 75 28 80S40 85 46 80 58 75 64 80 76 85 82 80 90 77 92 78M18 88C24 84 30 84 35 88S46 91 51 88 62 84 67 88 76 90 80 88',
+    '',
+    1.4
+  ) +
+    paint(
+      'M27 66C22 44 36 26 58 26C68 26 76 31 80 38C74 44 68 45 62 44C50 43 42 50 40 62L46 74L34 70L22 76Z',
+      'light',
+      1.5
+    ) +
+    washed('M80 38C74 44 68 45 62 44C50 43 42 50 40 62C35 56 42 38 62 38C69 38 75 38 80 38Z', 'wash') +
+    paint(
+      'M66 29C64 34 64 39 66 43M44 30C46 22 54 18 60 20C58 22 58 24 58 26M56 45C56 50 60 53 64 52C62 49 62 47 62 44',
+      '',
+      1.2
+    ) +
+    paint(
+      'M38 40Q42 40 42 44M46 34Q50 34 50 38M54 31Q57 32 57 36M34 49Q38 49 38 53M43 45Q46 44 47 42',
+      '',
+      1
+    ) +
+    `<circle cx="72" cy="35.500" r="1.900" style="fill:${COBALT.deep}"/>` +
+    paint('M52 62C51 66 53 67 54 64ZM62 58C61 62 63 63 64 60ZM18 60C17 64 19 65 20 62Z', 'mid', 0.8),
+  // a cottage under a tree
+  washed('M12 78C32 70 68 70 88 78C68 84 32 84 12 78Z', 'pale') +
+    paint('M10 79C32 70 68 70 90 79M20 85C32 82 40 87 52 84S70 82 80 85', '', 1.2) +
+    put(TREE, 72, 77, 1.75) +
+    put(COTTAGE, 41, 77, 1.35) +
+    paint('M18 34Q21 30 23 34Q25 30 28 34', '', 1.1),
+];
+/** What's painted in a tile's corner, at (0, 0) and 24 along each side: a curling leaf, for the four of them to make a flower where tiles meet. */
+const TILE_CORNER =
+  paint('M0 0C10 1 17 5 21 13C15 12 12 13 13 21C5 17 1 10 0 0Z', 'mid', 1.1) +
+  `<path d="M3 3L10 10" style="stroke:${COBALT.pale};stroke-width:1.300;stroke-linecap:round"/><circle cx="18" cy="18" r="1.700" style="fill:${COBALT.mid}"/>`;
+
+/** One tile, T px across, its corner at (0, 0): its motif in a ring, and its four corners. */
+const paintedTile = (T, motif) => {
+  const k = T / 100;
+  return (
+    `<g transform="scale(${fx(k)})"><circle cx="50" cy="50" r="42" style="fill:none;stroke:${COBALT.light};stroke-opacity:.7;stroke-width:1.200"/>` +
+    [
+      [0, 0, 0],
+      [100, 0, 90],
+      [100, 100, 180],
+      [0, 100, 270],
+    ]
+      .map(
+        ([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) translate(3 3)">${TILE_CORNER}</g>`
+      )
+      .join('') +
+    `<g transform="translate(14.500 13.500) scale(.71)">${TILE_MOTIFS[motif % TILE_MOTIFS.length]}</g></g>`
+  );
+};
 
 /** A peony seen from the front, `s` from its middle to its edge: rings of round petals, each ring's in the gaps of the last. */
 function peony(x, y, s) {
@@ -1277,43 +1733,152 @@ function scallopedRim(W, M) {
   );
 }
 
-/** The middle of a plate, its rim R from (cx, cy): rings, a band of petals, and a flower in the centre (this solid: 0 to 1). */
-function plateMiddle(cx, cy, R, solid) {
-  let plate = `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R)}" style="fill:none;stroke:${COBALT.light};stroke-width:2"/>`;
-  plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.93)}" style="fill:none;stroke:${COBALT.light};stroke-width:1"/>`;
-  const n = 24;
-  for (let k = 0; k < n; k++) {
-    const a = (k / n) * Math.PI * 2;
-    const x = cx + Math.cos(a) * R * 0.82;
-    const y = cy + Math.sin(a) * R * 0.82;
-    plate += `<path d="M0 -${fx(R * 0.09)}C${fx(R * 0.05)} -${fx(R * 0.04)} ${fx(R * 0.05)} ${fx(R * 0.04)} 0 ${fx(R * 0.09)} -${fx(R * 0.05)} ${fx(R * 0.04)} -${fx(R * 0.05)} -${fx(R * 0.04)} 0 -${fx(R * 0.09)}Z" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx((a * 180) / Math.PI + 90)})" style="fill:${COBALT.pale};stroke:${COBALT.light};stroke-width:1"/>`;
-  }
-  plate += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.7)}" style="fill:none;stroke:${COBALT.light};stroke-width:1.2"/>`;
-  return `${plate}<g style="opacity:${solid}">${peony(cx, cy, R * 0.32)}</g>`;
-}
+/** The picture painted on the plate, in a circle of 100 about (0, 0): a canal with a windmill, a cottage and barges, clouds over it and tulips in front. (The mill's sails turn, so they're apart: see millSails.) */
+const CANAL =
+  `<circle r="100" style="fill:#fbfdff"/>` +
+  washed(
+    'M-74-46A9 9 0 0 1-62-56A14 14 0 0 1-36-61A11 11 0 0 1-19-52A7 7 0 0 1-18-43H-70A5 5 0 0 1-74-46ZM40-70A8 8 0 0 1 51-77A12 12 0 0 1 71-80L78-62H42Z',
+    'wash'
+  ) +
+  paint(
+    'M-74-46A9 9 0 0 1-62-56A14 14 0 0 1-36-61A11 11 0 0 1-19-52A7 7 0 0 1-18-43M-58-48A8 8 0 0 1-46-52M40-68A8 8 0 0 1 50-77A12 12 0 0 1 72-80',
+    '',
+    1
+  ) +
+  // the far bank: trees and a church
+  washed('M-100 12C-92 4-84 6-78 8C-72 0-62 2-58 8C-50 2-42 4-38 9C-28 4-16 6-8 10L20 12V18H-100Z', 'pale') +
+  washed('M-30 13V-6L-25.500-24L-21-6V2H-6V13Z', 'light') +
+  paint('M-30 13V-6L-25.500-24L-21-6V13M-31-6H-20M-21 2H-8L-6 8', '', 0.9) +
+  washed('M-100 17H100V100H-100Z', 'wash') +
+  paint('M-100 17H100', '', 1) +
+  // the near bank, on the right
+  washed('M-16 31C2 21 40 19 100 18V58C74 50 60 40 34 39C10 39-6 37-16 31Z', 'pale') +
+  paint(
+    'M-16 31C2 21 40 19 100 18M-16 31C-6 37 10 39 34 39C60 40 74 50 100 58M8 30C12 28 16 31 20 29M52 34C58 32 62 36 68 34M80 44C84 42 88 45 92 43',
+    '',
+    1
+  ) +
+  put(TREE, 86, 26, 1.4) +
+  put(TREE, 70, 24, 1) +
+  put(COTTAGE, 9, 28, 0.95) +
+  put(MILL, 45, 30, 1.15) +
+  put(BARGE, -55, 36, 1.05) +
+  put(BARGE, -84, 21, 0.45) +
+  // ripples, and a swan
+  paint(
+    'M-96 27H-86M-40 24H-30M-92 48H-74M-66 42H-42M-34 47H-24M-14 45H2M-84 60H-66M16 48H30M-52 57H-38M-24 60H-4M44 56H60M8 62H22M-70 72H-56M30 68H48M70 66H84',
+    '',
+    0.9
+  ) +
+  washed('M-12 62C-14 56-10 54-9 58C-8 61-4 58 1 57C5 56 8 60 4 64C0 68-10 68-12 62Z', 'wash') +
+  paint(
+    'M-14 60C-16 54-14 50-11 50C-7 51-10 56-9 59C-8 62-3 58 2 57C8 56 9 62 4 65C-1 68-11 68-13 62M-14.500 52L-17 53',
+    '',
+    1
+  ) +
+  // tulips along the bottom
+  [
+    [-62, 92, 0.72, -10],
+    [-46, 99, 0.86, 6],
+    [-29, 104, 0.92, -5],
+    [-10, 107, 1, 5],
+    [9, 107, 0.95, -6],
+    [27, 104, 0.9, 6],
+    [44, 99, 0.84, -6],
+    [60, 92, 0.72, 10],
+  ]
+    .map(([x, y, k, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${TULIP}</g>`)
+    .join('');
 
-/** A wall of tiles from `top` down to `H`: `n` across `W` px, each with a motif, and a flourish where four meet. */
+/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. This solid (0 to 1) is how strong its paint is. */
+function chinaPlate(cx, cy, R, solid) {
+  const q = R / 100;
+  /** A point so far out (100 is the rim) and `a` degrees round. */
+  const at = (out, a) => go(0, 0, a, out).map(fx).join(' ');
+  let [lattice, dots, panels] = ['', '', ''];
+  const N = 72;
+  for (let k = 0; k < N; k++) {
+    const a = (k * 360) / N;
+    for (const s of [-1, 1]) lattice += `M${at(72, a)}L${at(83.5, a + s * 5)}L${at(95, a)}`;
+    if (k % 2) dots += oval(...go(0, 0, a, 83.5), 0.9, 0.9);
+  }
+  const wide = 19; // how far each way a panel goes round (degrees)
+  for (let k = 0; k < 6; k++) {
+    const a = k * 60;
+    panels +=
+      `<path d="M${at(72, a - wide)}A72 72 0 0 1 ${at(72, a + wide)}Q${at(77, a + wide - 2)} ${at(83.5, a + wide + 4)}Q${at(90, a + wide - 2)} ${at(95, a + wide)}A95 95 0 0 0 ${at(95, a - wide)}Q${at(90, a - wide + 2)} ${at(83.5, a - wide - 4)}Q${at(77, a - wide + 2)} ${at(72, a - wide)}Z" style="fill:#fbfdff;stroke:${COBALT.deep};stroke-width:1"/>` +
+      `<g transform="rotate(${a}) translate(0 -83.500)">` +
+      [-1, 1]
+        .map(
+          (s) =>
+            `<g transform="scale(${s} 1)">${paint('M5 1C11-7 19-6 24-2M14-5C16-10 21-9 21-6', '', 0.9)}${paint('M7 2C11-3 17-2 21 3C16 6 10 6 7 2ZM21-2C22-6 26-7 29-5C28-1 24 1 21-2Z', 'light', 0.8)}</g>`
+        )
+        .join('') +
+      `${put(peony(0, 0, 44), 0, 0, 0.19)}</g>`;
+  }
+  return (
+    // its shadow on the wall, its glaze, and the light in its well
+    `<ellipse cx="${fx(cx + R * 0.02)}" cy="${fx(cy + R * 0.05)}" rx="${fx(R * 1.03)}" ry="${fx(R * 1.03)}" style="fill:url(#bm-plateshade)"/><g transform="translate(${fx(cx)} ${fx(cy)}) scale(${fx(q)})"><circle r="100" style="fill:#fcfdff"/>` +
+    `<g style="opacity:${solid}"><circle r="98.500" style="fill:none;stroke:${COBALT.mid};stroke-width:2.200"/><circle r="95" style="fill:none;stroke:${COBALT.deep};stroke-width:.8"/>` +
+    `<path d="${lattice}" style="fill:none;stroke:${COBALT.light};stroke-width:.8"/><path d="${dots}" style="fill:${COBALT.mid}"/>${panels}` +
+    `<circle r="72" style="fill:none;stroke:${COBALT.deep};stroke-width:1"/><circle r="69.500" style="fill:none;stroke:${COBALT.mid};stroke-width:2"/><g clip-path="url(#bm-well)">${put(CANAL, 0, 0, 0.68)}</g></g>` +
+    `<circle r="70.500" style="fill:none;stroke:url(#bm-wellshade);stroke-width:7"/></g>`
+  );
+}
+/** What a page with a plate on it needs: the plate's shadows, and the edge of its picture. */
+const platePaint = () =>
+  rad('bm-plateshade', [
+    [0.86, '#27437f', 0.3],
+    [1, '#27437f', 0],
+  ]) +
+  lin(
+    'bm-wellshade',
+    [
+      [0.1, '#27437f', 0.2],
+      [0.5, '#27437f', 0],
+      [0.9, '#ffffff', 0.9],
+    ],
+    [0.2, 0, 0.8, 1]
+  ) +
+  '<clipPath id="bm-well"><circle r="68"/></clipPath>';
+/** The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. */
+const millSails = (cx, cy, R, solid, secs, cls = 'bm-sails') => {
+  const k = (R / 100) * 0.68 * 1.15;
+  const s = k * 84;
+  return sprite(
+    cls,
+    cx + R * 0.0068 * 45 - s / 2,
+    cy + R * 0.0068 * (30 - 48 * 1.15) - s / 2,
+    s,
+    s,
+    '-42 -42 84 84',
+    `<g style="opacity:${solid}">${MILL_SAILS}</g>`,
+    { '--d': `${secs}s` }
+  );
+};
+
+/** A wall of tiles from `top` down to `H`: `n` across `W` px, each painted. */
 function tileWall(W, H, top, n) {
   const T = W / n;
   const rows = Math.ceil((H - top) / T - 0.01);
   let tiles = `<rect x="0" y="${fx(top)}" width="${fx(W)}" height="${fx(H - top)}" style="fill:#f8fafd"/>`;
-  let grout = '';
-  let corners = '';
+  let [grout, light] = ['', ''];
   for (let row = 0; row < rows; row++) {
     const y = top + row * T;
     grout += `M0 ${fx(y)}H${fx(W)}`;
-    for (let c = 0; c < n; c++)
-      tiles += `<g transform="translate(${fx((c + 0.2) * T)} ${fx(y + T * 0.2)}) scale(${fx((T * 0.6) / 100)})">${TILE_MOTIFS[(c + row * 2) % TILE_MOTIFS.length]}</g>`;
+    for (let c = 0; c < n; c++) {
+      tiles += `<g transform="translate(${fx(c * T)} ${fx(y)})">${paintedTile(T, c + row * 3)}</g>`;
+      light += `M${fx((c + 0.03) * T)} ${fx(y + T * 0.93)}V${fx(y + T * 0.03)}H${fx((c + 0.93) * T)}`;
+    }
   }
   for (let c = 0; c <= n; c++) grout += `M${fx(c * T)} ${fx(top)}V${fx(H)}`;
-  for (let c = 0; c <= n; c++)
-    for (let row = 0; row < rows; row++) corners += TILE_CORNER(c * T, top + row * T, T / 90);
-  return `${tiles}<path d="${grout}" style="stroke:#aebbd3;stroke-width:1.5"/>${corners}`;
+  return `${tiles}<path d="${grout}" style="stroke:#a9b8d3;stroke-width:${fx(T * 0.018)}"/><path d="${light}" style="fill:none;stroke:#fff;stroke-width:${fx(T * 0.012)}"/>`;
 }
 
 /**
- * Porcelain: a blue-and-white plate: a scalloped rim, a faint centre medallion,
- * vines, a band of tiles, a glint and swallows.
+ * Porcelain: a blue-and-white plate hung on a glazed wall, with a canal and a
+ * windmill painted on it, whose sails turn; a scalloped rim, vines, a band of
+ * painted tiles, a glint and swallows.
  */
 function porcelain(r) {
   const W = window.innerWidth;
@@ -1325,18 +1890,22 @@ function porcelain(r) {
   // the plate fits between the rim and the tiles
   const under = M * 0.111;
   const R = Math.min(W * 0.46, H * 0.36, (top - under) * 0.48);
+  const [cx, cy] = [W / 2, Math.min(H * 0.42, (under + top) / 2)];
+  const FAINT = 0.42; // (its paint is pale: it hangs behind the crossword)
+  layout.porcelain = { cx, cy, R, top, n };
   const art =
+    `<defs>${platePaint()}</defs>` +
     scallopedRim(W, M) +
-    // the plate, faint: it sits behind the crossword
-    `<g style="opacity:.6">${plateMiddle(W / 2, Math.min(H * 0.42, (under + top) / 2), R, 0.55)}</g>` +
+    chinaPlate(cx, cy, R, FAINT) +
     // vines climbing both sides
     vine(r, M * 0.1, H, M, 1) +
     vine(r, W - M * 0.1, H, M, -1) +
     tileWall(W, H, top, n) +
     `<path d="M0 ${fx(top - 4)}H${fx(W)}" style="${BRUSH};stroke-width:2"/>`;
   let h =
-    el('bg-glow', { background: 'radial-gradient(ellipse at 50% 40%, #fdfeff, #eef2f8 60%, #e2e8f2)' }) +
-    screen(art);
+    el('bg-glow', { background: 'radial-gradient(ellipse at 50% 40%, #f7f9fe, #eaf0f9 60%, #dbe4f2)' }) +
+    screen(art) +
+    millSails(cx, cy, R, FAINT, 24);
   // a glint of light gliding across the glaze now and then
   h += el('bm-glint', { '--d': '22s' });
   // swallows
@@ -1369,78 +1938,70 @@ function porcelain(r) {
   return h;
 }
 
-// The great flower's petals, in rings from the back to the front: [how many, how long, colour].
-const GREAT_RINGS = [
-  [12, 1, COBALT.pale],
-  [12, 0.72, COBALT.light],
-  [8, 0.45, COBALT.mid],
-];
-/** One of its petals, in a 44 x 100 box, its foot at the bottom. */
-const greatPetal = (fill) =>
-  `<path d="M22 100C6 80 0 50 4 26 8 10 16 2 22 0 28 2 36 10 40 26 44 50 38 80 22 100Z" style="fill:${fill};${BRUSH};stroke-width:1.6;vector-effect:non-scaling-stroke"/><path d="M22 96V12M22 70 12 40M22 70 32 40" style="fill:none;${BRUSH};stroke-width:1;vector-effect:non-scaling-stroke"/>`;
-
-/** Win: a great blue flower unfurls petal by petal, blossoms open round the edges and swallows burst out. */
+/**
+ * Win: the painting comes to life: the plate's colours grow strong (but not so
+ * strong that the words over them can't be read) and its windmill whirls, gold
+ * runs round its rim and through the tiles, peonies open round the edges, and
+ * swallows burst out.
+ */
 function porcelainWin(r, W, H) {
   const M = Math.min(W, H);
-  const cx = W / 2;
-  const cy = H * 0.46;
-  const big = Math.max(W, H) * 0.42;
-  let h = '';
-  for (const [ring, [n, len, fill]] of GREAT_RINGS.entries()) {
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * 360 + (ring % 2 ? 180 / n : 0);
-      const L = big * len;
-      h += el(
-        'bm-petal',
-        {
-          left: `${fx(cx - L * 0.22)}px`,
-          top: `${fx(cy - L)}px`,
-          width: `${fx(L * 0.44)}px`,
-          height: `${fx(L)}px`,
-          '--a': `${fx(a)}deg`,
-          '--t': `${fx(0.05 + ring * 0.3 + k * 0.03)}s`,
-        },
-        `<svg viewBox="0 0 44 100" preserveAspectRatio="none">${greatPetal(fill)}</svg>`
-      );
-    }
-  }
-  h += el(
-    'bm-bud',
-    {
-      left: `${fx(cx - M * 0.07)}px`,
-      top: `${fx(cy - M * 0.07)}px`,
-      width: `${fx(M * 0.14)}px`,
-      height: `${fx(M * 0.14)}px`,
-      '--t': '0.9s',
-    },
-    `<svg viewBox="-50 -50 100 100">${peony(0, 0, 44)}</svg>`
+  const { cx, cy, R, top, n } = layout.porcelain;
+  /** A picture 2 * q px across with its middle on the plate's, drawn about (0, 0). */
+  const onPlate = (cls, q, inner, vars) =>
+    sprite(cls, cx - q, cy - q, q * 2, q * 2, `${fx(-q)} ${fx(-q)} ${fx(q * 2)} ${fx(q * 2)}`, inner, vars);
+  let h = onPlate('bm-ink', R * 1.09, chinaPlate(0, 0, R, 0.74), { '--d': '3.9s' });
+  h += millSails(cx, cy, R, 0.74, 0.9, 'bm-whirl');
+  // gold round the rim and round the picture, with light running along it
+  const gold = lin('bm-gold', [
+    [0, '#9c7224'],
+    [0.42, '#e2b957'],
+    [0.5, '#fff3c9'],
+    [0.58, '#e2b957'],
+    [1, '#9c7224'],
+  ]);
+  h += onPlate(
+    'bm-gild',
+    R * 1.02,
+    `<defs>${gold}</defs><circle r="${fx(R * 0.985)}" style="fill:none;stroke:url(#bm-gold);stroke-width:${fx(R * 0.032)}"/><circle r="${fx(R * 0.708)}" style="fill:none;stroke:url(#bm-gold);stroke-width:${fx(R * 0.026)}"/>`
   );
-  // blossoms opening all round the edges
-  const inset = M * 0.12;
-  const [across, down] = [W - inset * 2, H - inset * 2];
-  const begin = r();
+  // and through the tiles
+  const T = W / n;
+  let gilt = '';
+  for (let c = 0; c < n; c++)
+    gilt += `<circle cx="${fx((c + 0.5) * T)}" cy="${fx(T / 2)}" r="${fx(T * 0.42)}"/>`;
+  for (let c = 0; c <= n; c++)
+    for (const y of [0, T])
+      gilt += `<path d="M0 ${fx(-T * 0.16)}Q0 0 ${fx(T * 0.16)} 0Q0 0 0 ${fx(T * 0.16)}Q0 0 ${fx(-T * 0.16)} 0Q0 0 0 ${fx(-T * 0.16)}Z" transform="translate(${fx(c * T)} ${fx(y)})" style="fill:#d9ab45"/>`;
+  h += sprite(
+    'bm-ink',
+    0,
+    top,
+    W,
+    H - top,
+    `0 0 ${fx(W)} ${fx(H - top)}`,
+    `<g style="fill:none;stroke:#d9ab45;stroke-width:${fx(T * 0.022)}">${gilt}</g>`,
+    { '--d': '3s', '--t': '.7s' }
+  );
+  // peonies opening all round the edges
+  const inset = M * 0.1;
+  const down = top - inset * 2;
   for (let i = 0; i < 8; i++) {
-    // so far along the four sides, one after another from the top left
-    let far = ((i + begin + between(r, -0.2, 0.2) + 8) % 8) * ((across + down) / 4);
-    const s = { x: inset, y: inset };
-    if (far < across) s.x += far;
-    else if ((far -= across) < down) Object.assign(s, { x: W - inset, y: inset + far });
-    else if ((far -= down) < across) Object.assign(s, { x: W - inset - far, y: H - inset });
-    else s.y = H - inset - (far - across);
-    const size = M * between(r, 0.12, 0.17);
-    h += el(
+    const s = M * between(r, 0.13, 0.19);
+    const x = i % 2 ? W - inset : inset;
+    const y = inset * 1.3 + down * (((i >> 1) + between(r, 0.2, 0.8)) / 4);
+    h += sprite(
       'bm-bud',
-      {
-        left: `${fx(s.x - size / 2)}px`,
-        top: `${fx(s.y - size / 2)}px`,
-        width: `${fx(size)}px`,
-        height: `${fx(size)}px`,
-        '--t': `${fx(0.4 + i * 0.15)}s`,
-      },
-      `<svg viewBox="-50 -50 100 100">${peony(0, 0, 44)}</svg>`
+      x + M * between(r, -0.03, 0.03) - s / 2,
+      y - s / 2,
+      s,
+      s,
+      '-50 -50 100 100',
+      `${peony(0, 0, 44)}<circle r="7" style="fill:#e2b957"/>`,
+      { '--t': `${fx(0.3 + ((i * 5) % 8) * 0.15)}s` }
     );
   }
-  // swallows bursting out from the middle
+  // swallows bursting out from the plate
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + r() * 0.4;
     const s = M * between(r, 0.1, 0.14);
@@ -1605,32 +2166,179 @@ const GULL = (() => {
   );
 })();
 
-/** The edge of the sea: water with a lacy band of foam along its top (w x hh). It can't be seen through from `deep` of the way down. */
-function seaEdge(r, w, hh, id, deep = 1) {
-  let foam = `M0 ${fx(hh * 0.12)}`;
-  const n = Math.ceil(w / 22);
-  for (let i = 0; i <= n; i++) {
-    const x = (i / n) * w;
-    foam += `Q${fx(x - w / n / 2)} ${fx(hh * 0.12 - between(r, 4, 12))} ${fx(x)} ${fx(hh * 0.12 + between(r, -3, 3))}`;
+/** A bottle with a message in it, lying on its side, about (0, 0), 110 across. */
+const BOTTLE =
+  '<path d="M-44-15C-50-14-50 14-44 15H14C24 14 27 6 36 5.500H48V-5.500H36C27-6 24-14 14-15Z" transform="translate(4 6)" style="fill:#5a6a4a;fill-opacity:.25"/>' +
+  '<path d="M-44-15C-50-14-50 14-44 15H14C24 14 27 6 36 5.500H48V-5.500H36C27-6 24-14 14-15Z" style="fill:#a8dcc0"/><path d="M-37-7C-40-6-40 7-37 8L6 9C9 8 9-7 6-8Z" style="fill:#fff6df"/><path d="M6-8C9-7 9 8 6 9C3 8 3-7 6-8Z" style="fill:#e3cfa4"/><path d="M-20-7.500V8.500" style="stroke:#e8604f;stroke-width:3.500"/>' +
+  '<path d="M-44-15C-50-14-50 14-44 15H14C24 14 27 6 36 5.500H48V-5.500H36C27-6 24-14 14-15Z" style="fill:#7fc9a4;fill-opacity:.35;stroke:#5aa583;stroke-width:1.800"/><path d="M-40-10.500H10M36-3H45" style="stroke:#fff;stroke-opacity:.75;stroke-width:2.600;stroke-linecap:round"/><path d="M47-6.500H57V6.500H47Z" style="fill:#c98f55"/><path d="M47 1H57V6.500H47Z" style="fill:#a87238"/>';
+
+/** A crab from above, about (0, 0), 100 across: everything but its legs. */
+const CRAB =
+  '<path d="M-25-12C-34-18-40-26-38-36C-35-42-27-42-24-37L-30-32L-22-31C-20-25-20-19-19-14ZM25-12C34-18 40-26 38-36C35-42 27-42 24-37L30-32L22-31C20-25 20-19 19-14Z" style="fill:#e8604f;stroke:#c2432f;stroke-width:1.500;stroke-linejoin:round"/>' +
+  '<path d="M-31-4C-30-19-15-24 0-24C15-24 30-19 31-4C31 10 16 20 0 20C-16 20-31 10-31-4Z" style="fill:#c2432f"/><path d="M-31-6C-30-20-15-25 0-25C15-25 30-20 31-6C30 7 16 16 0 16C-16 16-30 7-31-6Z" style="fill:#ee7360"/><path d="M-22-12C-14-19-4-20 4-19" style="fill:none;stroke:#ffb09c;stroke-width:4;stroke-linecap:round"/><path d="M-12 4q12 7 24 0" style="fill:none;stroke:#c2432f;stroke-width:1.800;stroke-linecap:round"/>' +
+  '<path d="M-8-23V-30M8-23V-30" style="stroke:#c2432f;stroke-width:3"/><circle cx="-8" cy="-32" r="5" style="fill:#fff"/><circle cx="8" cy="-32" r="5" style="fill:#fff"/><circle cx="-8" cy="-33" r="2.600" style="fill:#2c1a1e"/><circle cx="8" cy="-33" r="2.600" style="fill:#2c1a1e"/>';
+/** Its legs, two on each side in each of two sets, which step by turns. */
+const CRAB_LEGS = [
+  'M-26-2L-42-10L-50-2M-20 12L-34 22L-36 32M26 4L44 4L51 14M12 16L22 28L20 36',
+  'M-27 4L-44 4L-51 14M-12 16L-22 28L-20 36M26-2L42-10L50-2M20 12L34 22L36 32',
+];
+/** A crab scuttling sideways along the sand from (x, y), `size` px across, as far as `far` px and back. */
+function crab(x, y, size, far, secs) {
+  const at = ['-54 -48 108 90', { left: '0', top: '0', width: '100%', height: '100%' }];
+  /** One set of its legs. */
+  const legs = (d, delay) =>
+    el(
+      'bm-legs',
+      { '--delay': `${delay}s` },
+      `<svg viewBox="${at[0]}"><path d="${d}" style="fill:none;stroke:#d9503d;stroke-width:4.500;stroke-linecap:round;stroke-linejoin:round"/></svg>`
+    );
+  return el(
+    'bm-scuttle',
+    {
+      left: `${fx(x)}px`,
+      top: `${fx(y)}px`,
+      width: `${fx(size)}px`,
+      height: `${fx((size * 90) / 108)}px`,
+      '--far': `${fx(far)}px`,
+      '--d': `${secs}s`,
+    },
+    `<svg viewBox="${at[0]}"><ellipse cx="6" cy="8" rx="42" ry="26" style="fill:#8a6a3c;fill-opacity:.25"/></svg>${legs(CRAB_LEGS[0], 0)}${legs(CRAB_LEGS[1], -0.15)}<svg viewBox="${at[0]}">${CRAB}</svg>`
+  );
+}
+
+/** A turtle from above, its head to the top, about (0, 0), 100 long: its back flippers and tail, its front flippers, its shell and head. tones: [skin, its spots, shell, the shell's plates]. */
+function turtle([skin, spots, shell, plates]) {
+  const front = `<path d="M-19-17C-33-28-47-26-56-10C-46-14-36-10-24-3ZM19-17C33-28 47-26 56-10C46-14 36-10 24-3Z" style="fill:${skin}"/><path d="M-32-19h.1M-41-17h.1M-29-13h.1M32-19h.1M41-17h.1M29-13h.1" style="stroke:${spots};stroke-width:4;stroke-linecap:round"/>`;
+  const back = `<path d="M-17 24C-26 28-30 36-28 44C-20 42-13 36-9 30ZM17 24C26 28 30 36 28 44C20 42 13 36 9 30ZM-3 33L0 42L3 33Z" style="fill:${skin}"/>`;
+  const top =
+    `<path d="M-7-30C-10-40-8-50 0-51C8-50 10-40 7-30Z" style="fill:${skin}"/><circle cx="-5" cy="-42" r="1.600" style="fill:#1c2a24"/><circle cx="5" cy="-42" r="1.600" style="fill:#1c2a24"/>` +
+    `<path d="M0-34C16-34 26-18 26 0C26 18 13 35 0 37C-13 35-26 18-26 0C-26-18-16-34 0-34Z" style="fill:${mix(shell, '#1c2a24', 0.3)}"/><path d="M0-34C15-34 24-18 24-1C24 16 12 32 0 34C-12 32-24 16-24-1C-24-18-15-34 0-34Z" style="fill:${shell}"/>` +
+    `<path d="M0-29L8-22L6-12H-6L-8-22ZM-6-9H6L9 0L6 9H-6L-9 0ZM-6 12H6L7 21L0 29L-7 21ZM-10-19L-9-9L-13-1L-21-6C-20-13-16-19-12-22ZM10-19L9-9L13-1L21-6C20-13 16-19 12-22ZM-13 3L-9 12L-10 21C-16 17-20 10-21 1ZM13 3L9 12L10 21C16 17 20 10 21 1Z" style="fill:${plates};stroke:${plates};stroke-width:1.500;stroke-linejoin:round"/>`;
+  return [back, front, top];
+}
+const HATCHLING = turtle(['#5a6b62', '#3f4d46', '#6f7f6a', '#8c9b7f']);
+const TURTLE = turtle(['#6fae8a', '#3f7d62', '#7a6a3f', '#b39a58']);
+/** Baby turtles on their way down the sand to the sea from (x, y), `n` of them, each `size` px long; far: [how far across, how far down] they go. */
+function hatchlings(r, x, y, n, size, [dx, dy], secs) {
+  const turn = 180 - (Math.atan2(dx, dy) * 180) / Math.PI;
+  let h = '';
+  for (let i = 0; i < n; i++) {
+    const [ox, oy] = [
+      [0, 0],
+      [1.15, -0.75],
+      [-0.6, -1.35],
+      [0.75, -2.1],
+      [-0.35, -2.9],
+    ][i].map((v) => size * (v + between(r, -0.12, 0.12)));
+    h += el(
+      'bm-wiggle',
+      {
+        left: `${fx(ox)}px`,
+        top: `${fx(oy)}px`,
+        width: `${fx(size)}px`,
+        height: `${fx(size)}px`,
+        '--turn': deg(turn),
+        '--delay': `${fx(-i * 0.37)}s`,
+      },
+      `<svg viewBox="-60 -56 120 112"><ellipse cx="6" cy="6" rx="32" ry="38" style="fill:#8a6a3c;fill-opacity:.25"/>${HATCHLING.join('')}</svg>`
+    );
   }
+  return el(
+    'bm-hatch',
+    {
+      left: `${fx(x)}px`,
+      top: `${fx(y)}px`,
+      '--dx': `${fx(dx)}px`,
+      '--dy': `${fx(dy)}px`,
+      '--d': `${secs}s`,
+    },
+    h
+  );
+}
+
+/** The front of a wave: how high the water's edge is at x, waving gently, about y = 0 (px). M sets its size. */
+function swash(r, M) {
+  const list = [
+    [0.055, 1.7],
+    [0.028, 4.1],
+    [0.012, 9.7],
+  ].map(([amp, k]) => [M * amp * between(r, 0.7, 1.2), (k * between(r, 0.8, 1.2)) / M, r() * 6.3]);
+  return (x) => list.reduce((y, [amp, k, p]) => y + amp * Math.sin(x * k * 2 + p), 0);
+}
+
+/** The edge of the sea: water with a lacy band of foam along its top (w x hh; M: what the foam's size is a part of). It can't be seen through from `deep` of the way down. */
+function seaEdge(r, w, hh, id, M, deep = 1) {
+  const top = M * 0.1;
+  const line = swash(r, M);
+  let edge = '';
+  for (let x = -4; x <= w + 8; x += 8)
+    edge += `${edge ? 'L' : 'M'}${x} ${fx(top + line(x) + between(r, -0.8, 0.8))}`;
+  // the foam: two white bands with holes in them, like lace: small holes near the edge, and big ones that leave only threads
+  /** A band of foam from `from` to `to` px behind the edge, with rows of holes: [how far behind it, half a hole's width, how far apart]. */
+  const lace = (from, to, rows) => {
+    let d = '';
+    for (let x = -4; x <= w + 8; x += 8) d += `${d ? 'L' : 'M'}${x} ${fx(top + line(x) + from)}`;
+    for (let x = w + 8; x >= -4; x -= M * 0.035)
+      d += `L${fx(x)} ${fx(top + line(x) + to + M * between(r, -0.012, 0.012))}`;
+    d += 'Z';
+    for (const [back, q, apart] of rows)
+      for (let x = apart * r(); x < w + apart; x += apart * between(r, 0.92, 1.12))
+        d += oval(
+          x,
+          top + line(x) + back + M * between(r, -0.003, 0.003),
+          q * between(r, 0.85, 1.1),
+          q * between(r, 0.68, 0.84),
+          between(r, -14, 14)
+        );
+    return d;
+  };
+  const near = lace(0, M * 0.046, [
+    [M * 0.013, M * 0.0065, M * 0.0185],
+    [M * 0.0285, M * 0.0085, M * 0.022],
+  ]);
+  const far = lace(M * 0.04, M * 0.125, [
+    [M * 0.057, M * 0.0165, M * 0.0385],
+    [M * 0.086, M * 0.021, M * 0.049],
+    [M * 0.118, M * 0.021, M * 0.052],
+  ]);
   let bubbles = '';
-  for (let i = 0; i < w / 6; i++) {
-    bubbles += `<circle cx="${fx(r() * w)}" cy="${fx(hh * between(r, 0.1, 0.22))}" r="${fx(between(r, 0.8, 2.6))}" style="fill:#fff;fill-opacity:${fx(between(r, 0.4, 0.9))}"/>`;
+  for (let i = 0; i < w / 16; i++) {
+    const [x, q] = [r() * w, between(r, 0.7, 2)];
+    bubbles += oval(x, top + line(x) + M * between(r, 0.12, 0.2), q, q);
   }
+  const water = `${edge}V${fx(hh)}H-4Z`;
   return (
     `<svg width="100%" height="100%" viewBox="0 0 ${fx(w)} ${fx(hh)}" preserveAspectRatio="none">` +
-    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeef0" stop-opacity=".55"/><stop offset="${fx(deep * 25)}%" stop-color="#6fcfd2" stop-opacity=".8"/><stop offset="${fx(deep * 100)}%" stop-color="${deep < 1 ? '#4bb6c4' : '#2a9bb5'}"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
-    `<path d="${foam}V${fx(hh)}H0Z" style="fill:url(#${id})"/>` +
-    `<path d="${foam}" style="fill:none;stroke:#fff;stroke-opacity:.95;stroke-width:5;stroke-linecap:round"/>` +
-    `<path d="${foam}" transform="translate(0 9)" style="fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2;stroke-dasharray:14 9"/>` +
-    bubbles +
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8f1ee" stop-opacity=".5"/><stop offset="${fx(deep * 30)}%" stop-color="#79d5d6" stop-opacity=".72"/><stop offset="${fx(deep * 100)}%" stop-color="${deep < 1 ? '#4bb6c4' : '#2a9bb5'}" stop-opacity="${deep < 1 ? 0.86 : 1}"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
+    // (a thin dark line of wet sand and shadow in front of it)
+    `<path d="${edge}" transform="translate(0 ${fx(-M * 0.006)})" style="fill:none;stroke:#a87f45;stroke-opacity:.35;stroke-width:${fx(M * 0.012)}"/>` +
+    `<path d="${water}" style="fill:url(#${id})"/>` +
+    `<g style="fill:#fff;fill-rule:evenodd"><path d="${far}" style="fill-opacity:.34"/><path d="${near}" style="fill-opacity:.72"/></g>` +
+    `<path d="${edge}" style="fill:none;stroke:#fff;stroke-width:${fx(Math.max(3, M * 0.011))};stroke-linejoin:round;stroke-linecap:round"/><path d="${bubbles}" style="fill:#fff;fill-opacity:.75"/>` +
     '</svg>'
   );
 }
 
-/** Dry sand with grains in it and ripples left by the wind (`ripples`: how far down each is, in px). */
-function drySand(r, W, H, ripples) {
+/** The sea itself, W x hh px (M: what the net's size is a part of): deeper and bluer further out, with a net of sunlight wavering in it. */
+function openSea(r, W, hh, id, M) {
+  let net = '';
+  const step = M * 0.085;
+  for (let y = -step; y < hh + step; y += step * 0.62) {
+    let d = '';
+    for (let x = -step; x <= W + step; x += step)
+      d += `${d ? 'Q' : 'M'}${d ? `${fx(x - step / 2)} ${fx(y + between(r, -0.42, 0.42) * step)} ` : ''}${fx(x)} ${fx(y + between(r, -0.22, 0.22) * step)}`;
+    net += d;
+  }
+  return (
+    `<svg width="100%" height="100%" viewBox="0 0 ${fx(W)} ${fx(hh)}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdedb" stop-opacity="0"/><stop offset=".3" stop-color="#5cc7cf" stop-opacity=".9"/><stop offset=".7" stop-color="#38acc2"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
+    `<rect width="${fx(W)}" height="${fx(hh)}" style="fill:url(#${id})"/><path d="${net}" style="fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:${fx(M * 0.006)};stroke-linecap:round"/></svg>`
+  );
+}
+
+/** Dry sand W x H px, with grains in it, hollows, and patches the wind has rippled (`patches`: how many). */
+function drySand(r, W, H, patches) {
   const T = 180; // the grains repeat every so many px
+  const M = Math.min(W, H);
   let grains = '';
   for (const c of ['#d8b98a', '#c9a676', '#fff6e2', '#b99868'])
     for (const size of [1.2, 2]) {
@@ -1638,34 +2346,59 @@ function drySand(r, W, H, ripples) {
       for (let i = 0; i < 38; i++) d += `M${fx(r() * T)} ${fx(r() * T)}h.1`;
       grains += `<path d="${d}" style="stroke:${c};stroke-width:${size};stroke-opacity:.7;stroke-linecap:round"/>`;
     }
-  let art =
-    `<defs><pattern id="bm-grain" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${grains}</pattern></defs>` +
-    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-grain)"/>`;
-  for (const y of ripples) {
-    let d = `M${fx(-20)} ${fx(y)}`;
-    for (let x = 0; x <= W + 40; x += 40)
-      d += `Q${fx(x + 10)} ${fx(y + between(r, -8, 8))} ${fx(x + 20)} ${fx(y + between(r, -3, 3))}`;
-    art += `<path d="${d}" style="fill:none;stroke:#fff7e6;stroke-opacity:.6;stroke-width:${fx(between(r, 1.5, 3))};stroke-linecap:round"/>`;
-    art += `<path d="${d}" transform="translate(0 4)" style="fill:none;stroke:#cfae7c;stroke-opacity:.25;stroke-width:1.5"/>`;
+  let hollows = '';
+  for (let i = 0; i < patches * 1.6; i++)
+    hollows += `<path d="${oval(W * ((i * 0.618 + 0.2) % 1), H * r(), M * between(r, 0.14, 0.3), M * between(r, 0.06, 0.12), between(r, -18, 18))}" style="fill:url(#bm-hollow${i % 2})"/>`;
+  let [light, dark] = ['', ''];
+  for (let i = 0; i < patches; i++) {
+    const [cx, cy] = [W * ((i * 0.618 + 0.05) % 1), H * ((i + r()) / patches)];
+    const [long, gap, slant] = [M * between(r, 0.1, 0.2), M * 0.02, between(r, -0.16, 0.16)];
+    const n = 4 + Math.floor(r() * 3);
+    for (let k = 0; k < n; k++) {
+      // (the lines in the middle of a patch are the longest)
+      const half = long * Math.sin(((k + 0.7) / (n + 0.4)) * Math.PI) * between(r, 0.8, 1.1);
+      const y = cy + (k - n / 2) * gap;
+      let d = '';
+      for (let j = 0; j <= 6; j++) {
+        const x = cx - half + (half * j) / 3;
+        d += `${j ? 'L' : 'M'}${fx(x)} ${fx(y + (x - cx) * slant + Math.sin(j * 1.9 + k + i) * M * 0.0045)}`;
+      }
+      light += d;
+      dark += d;
+    }
   }
-  return art;
+  return (
+    `<defs><pattern id="bm-grain" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${grains}</pattern>${rad(
+      'bm-hollow0',
+      [
+        [0, '#e2c08a', 0.4],
+        [1, '#e2c08a', 0],
+      ]
+    )}${rad('bm-hollow1', [
+      [0, '#fffaf0', 0.75],
+      [1, '#fffaf0', 0],
+    ])}</defs>${hollows}` +
+    `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-grain)"/>` +
+    `<g style="fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="${dark}" transform="translate(0 ${fx(M * 0.006)})" style="stroke:#d3ac74;stroke-opacity:.34;stroke-width:${fx(M * 0.006)}"/><path d="${light}" style="stroke:#fffaf0;stroke-opacity:.6;stroke-width:${fx(M * 0.0055)}"/></g>`
+  );
 }
 
-/** The sea across the bottom, `W` px wide, and two waves taking turns to wash up to `shore` px down. H sets how far they go. */
-function washingWaves(r, W, H, shore) {
-  let h = el('bm-deep', { top: `${fx(shore + H * 0.07)}px` }, seaEdge(r, W, H * 0.25, 'bm-sea0'));
+/** The sea across the bottom, `W` px wide, and two waves taking turns to wash up to `shore` px down. H sets how far they go, M how big their foam is. */
+function washingWaves(r, W, H, shore, M) {
+  const tall = H * 0.3 + M * 0.1;
+  let h = el('bm-deep', { top: `${fx(shore + H * 0.055)}px` }, openSea(r, W, H * 0.25, 'bm-sea0', M));
   for (let i = 0; i < 2; i++) {
     h += el(
       'bm-wave',
       {
-        top: `${fx(shore - H * 0.02 + i * H * 0.03)}px`,
-        height: `${fx(H * 0.3)}px`,
+        top: `${fx(shore - M * 0.1 + H * 0.016 + i * H * 0.03)}px`,
+        height: `${fx(tall)}px`,
         '--in': `${fx(-H * (0.07 - i * 0.025))}px`,
         '--out': `${fx(H * 0.06)}px`,
         '--d': '9s',
         '--delay': `${fx(-i * 4.5)}s`,
       },
-      seaEdge(r, W, H * 0.3, `bm-sea${i + 1}`)
+      seaEdge(r, W, tall, `bm-sea${i + 1}`, M)
     );
   }
   return h;
@@ -1680,66 +2413,83 @@ const wetSand = (W, y, h) =>
   `<defs><linearGradient id="bm-wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf9f" stop-opacity="0"/><stop offset=".25" stop-color="#dcbc86"/><stop offset="1" stop-color="#c9a56c"/></linearGradient></defs>` +
   `<rect y="${fx(y)}" width="${fx(W)}" height="${fx(h)}" style="fill:url(#bm-wet)"/>`;
 
-/** A gull's footprints, from (x, y) to the right edge W, climbing at angle a; none where `skip(x, y)` says so. M sets their size. */
-function gullTracks(x, y, W, a, M, skip = () => false) {
-  let tracks = '';
-  for (let k = 0; x < W + 10; k++) {
-    x += Math.cos(a) * M * 0.035;
-    y += Math.sin(a) * M * 0.035;
-    const side = k % 2 ? 1 : -1;
-    if (skip(x, y)) continue;
-    // three toes ahead and a short one behind
-    tracks += `<path d="M-.3 0H1.1M0 0 .85-.62M0 0 .85.62" transform="translate(${fx(x)} ${fx(y + side * M * 0.012)}) rotate(${fx((a * 180) / Math.PI + side * 6)}) scale(${fx(M * 0.016)})"/>`;
-  }
-  return `<g style="stroke:#a88a5c;stroke-opacity:.5;stroke-width:.11;stroke-linecap:round;fill:none">${tracks}</g>`;
-}
-
 /**
- * Seaside: rippled dry sand, wet sand and the sea with two waves taking turns
- * to wash in, shells and a gull's footprints.
+ * Seaside: a wild beach from above: a crab, baby turtles on their way to the
+ * water, shells, a message in a bottle, and waves taking turns to wash in.
  */
 function seaside(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
+  const { W, H, M, wide } = view();
   const shore = H * 0.8; // where the waves reach, about
-  let art = drySand(
-    r,
-    W,
-    H,
-    Array.from({ length: 9 }, (_, i) => H * (0.03 + ((i + between(r, 0, 0.75)) / 9) * 0.68))
-  );
-  art += wetSand(W, shore - H * 0.1, H * 0.3);
-  // shells, starfish and pebbles, around the edges
+  let art =
+    drySand(r, W, shore, Math.round(5 + ((W * H) / (M * M)) * 3)) + wetSand(W, shore - H * 0.1, H * 0.3);
+
+  // ---- the big things: [across, down, size] ----
+  const bottle = [W * (wide ? 0.6 : 0.9), H * (wide ? 0.755 : 0.735), M * 0.13];
+  const scuttle = [W * (wide ? 0.33 : 0.2), H * (wide ? 0.6 : 0.7), M * (wide ? 0.1 : 0.12)]; // (the crab)
+  const nest = [W * (wide ? 0.68 : 0.64), H * (wide ? 0.5 : 0.56)]; // (where the baby turtles set off)
+  const big = [
+    bottle,
+    [scuttle[0] + W * 0.05, scuttle[1] + scuttle[2] * 0.4, scuttle[2] + W * 0.1],
+    [nest[0] + M * 0.04, nest[1], M * 0.16],
+    [nest[0] + M * 0.06, (nest[1] + shore) / 2, M * 0.16],
+  ];
+  /** Is (x, y) within `room` px of one of the big things? */
+  const taken = (x, y, room) => big.some(([bx, by, size]) => Math.hypot(bx - x, by - y) < size * 0.55 + room);
+  // shells, starfish and pebbles, wherever there's room near the edges
   const things = [
     SCALLOP,
+    STARFISH,
     WHELK,
     SAND_DOLLAR,
-    STARFISH,
-    SCALLOP,
     PEBBLE('#b9b2a6'),
+    SCALLOP,
     PEBBLE('#9c968c'),
-    WHELK,
     STARFISH,
+    WHELK,
     PEBBLE('#c8bfae'),
   ];
-  const spots = edgeSpots(r, W, shore - H * 0.04, things.length, M * 0.16);
-  // a gull walked along the shore, round what lay there
-  art += gullTracks(-10, shore - H * between(r, 0.08, 0.14), W, between(r, -0.25, -0.05), M, (x, y) =>
-    spots.some((s) => Math.hypot(s.x - x, s.y - y) < M * 0.085)
+  const spots = [];
+  for (let tries = 0; tries < 400 && spots.length < things.length; tries++) {
+    const s = M * between(r, 0.085, 0.13);
+    const [x, y] = [between(r, s * 0.6, W - s * 0.6), between(r, s * 0.6, shore - H * 0.09)];
+    if (x > W * 0.24 && x < W * 0.76 && y > H * 0.11) continue;
+    if (taken(x, y, s * 0.55) || spots.some(([sx, sy, q]) => Math.hypot(sx - x, sy - y) < (s + q) * 0.72))
+      continue;
+    spots.push([x, y, s]);
+  }
+  spots.forEach(([x, y, s], i) => (art += lying(things[i], x, y, s, between(r, -40, 40))));
+  layout.seaside = { keep: [...big, ...spots] }; // (where the win puts nothing down)
+  let h = el('bg-glow', { background: 'linear-gradient(#fbf0da, #f7e6c5 60%, #f0d9ae)' }) + screen(art);
+
+  // baby turtles going down to the sea, the crab, and the bottle the last tide left
+  h += hatchlings(
+    r,
+    nest[0],
+    nest[1],
+    wide ? 5 : 4,
+    M * 0.058,
+    [W * (wide ? 0.045 : 0.06), shore + H * 0.045 - nest[1]],
+    44
   );
-  spots.forEach((s, i) => {
-    art += lying(things[i], s.x, s.y, M * between(r, 0.12, 0.155), between(r, -40, 40));
-  });
-  let h = el('bg-glow', { background: 'linear-gradient(#fbf0da, #f5e3c0 60%, #eed6aa)' }) + screen(art);
-  h += washingWaves(r, W, H, shore);
+  h += crab(...scuttle, W * (wide ? 0.1 : 0.16), 17);
+  h += washingWaves(r, W, H, shore, M);
+  h += sprite(
+    'bm-adrift',
+    bottle[0] - bottle[2] * 0.55,
+    bottle[1] - bottle[2] * 0.3,
+    bottle[2] * 1.1,
+    bottle[2] * 0.6,
+    '-60 -33 120 66',
+    BOTTLE,
+    { '--turn': '5deg', '--from': wide ? '-24deg' : '-16deg', '--by': `${fx(M * 0.006)}px`, '--d': '4.5s' }
+  );
   // the sun glinting on the water
-  for (let i = 0; i < 7; i++) {
-    const s = between(r, 1.6, 3.2);
+  for (let i = 0; i < 5; i++) {
+    const s = between(r, 1.8, 3.4);
     h += el(
       'bg-shape bg-twinkle',
       {
-        left: `${fx(r() * 96)}%`,
+        left: `${fx(((i * 0.618 + 0.35) % 1) * 96)}%`,
         top: `${fx(between(r, shore + H * 0.09, H * 0.98))}px`,
         width: `${fx(s)}vmin`,
         height: `${fx(s)}vmin`,
@@ -1779,16 +2529,98 @@ function seaside(r) {
   return h;
 }
 
-/** Win: a big wave sweeps up over the whole screen, then draws back, leaving the sand sparkling. */
+/** A small fish seen from above, swimming up, about (0, 0), 24 long. */
+const FISH_ABOVE =
+  '<path d="M0-11C3.500-8 4 1 1.400 7L3.600 12.500L0 10.500L-3.600 12.500L-1.400 7C-4 1-3.500-8 0-11Z" style="fill:#1d7c94"/><path d="M0-9C1.400-6 1.400 2 .4 6H-.4C-1.400 2-1.400-6 0-9Z" style="fill:#8fdfe6"/>';
+/** A turtle swimming, seen from above: its front flippers row. */
+const swimmingTurtle = () => {
+  const [back, front, top] = TURTLE;
+  /** One layer of it. */
+  const layer = (cls, inner) => `<svg class="${cls}" viewBox="-60 -56 120 112">${inner}</svg>`;
+  return (
+    layer('', `<ellipse cx="9" cy="11" rx="33" ry="40" style="fill:#0f5a70;fill-opacity:.25"/>${back}`) +
+    layer('bm-row', front) +
+    layer('', top)
+  );
+};
+
+/** Win: a big wave sweeps up over the whole beach, with turtles and shoals of fish swimming in it, then draws back and leaves new shells and the sand sparkling. */
 function seasideWin(r, W, H) {
-  let h = el('bm-bigwave', {}, seaEdge(r, W, H * 1.3, 'bm-sea3', 0.3));
-  for (let i = 0; i < 26; i++) {
-    const s = between(r, 1.6, 3.6);
+  const M = Math.min(W, H);
+  let h = '';
+  // what the wave will leave: there once the water is over it
+  const gifts = [STARFISH, SCALLOP, SAND_DOLLAR, WHELK, SCALLOP, STARFISH, SAND_DOLLAR, WHELK];
+  const down = [...layout.seaside.keep];
+  for (let tries = 0, i = 0; tries < 60 && i < gifts.length; tries++) {
+    const s = M * between(r, 0.1, 0.15);
+    const [x, y] = [W * between(r, 0.1, 0.9), H * between(r, 0.08, 0.7)];
+    if (down.some(([dx, dy, size]) => Math.hypot(dx - x, dy - y) < (size + s) * 0.58)) continue;
+    down.push([x, y, s]);
+    h += sprite(
+      'bm-gift',
+      x - s / 2,
+      y - s / 2,
+      s,
+      s,
+      '0 0 108 108',
+      lying(gifts[i++], 50, 50, 100, between(r, -40, 40))
+    );
+  }
+  // the wave, and what swims in it
+  let swimmers = '';
+  for (let i = 0; i < 2; i++) {
+    const s = M * (i ? 0.19 : 0.27);
+    const way = i ? -1 : 1;
+    swimmers += el(
+      'bm-swimby',
+      {
+        left: `${fx(W / 2 - s / 2)}px`,
+        top: `${fx(H * (i ? 0.66 : 0.4))}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.933)}px`,
+        '--x0': `${fx(-way * (W / 2 + s))}px`,
+        '--x1': `${fx(way * (W / 2 + s))}px`,
+        '--y0': `${fx(M * 0.1)}px`,
+        '--y1': `${fx(-M * 0.14)}px`,
+        '--turn': deg(way * 72),
+        '--d': `${i ? 2.7 : 3}s`,
+        '--t': `${i ? 0.5 : 0.2}s`,
+      },
+      swimmingTurtle()
+    );
+  }
+  for (let i = 0; i < 4; i++) {
+    const [w, tall] = [M * 0.34, M * 0.24];
+    const way = i % 2 ? -1 : 1;
+    let shoal = '';
+    for (let k = 0; k < 9; k++)
+      shoal += `<g transform="translate(${fx(w * (0.12 + ((k * 0.618) % 1) * 0.76))} ${fx(tall * (0.12 + ((k + 0.5) / 9) * 0.76))}) rotate(${way * 78}) scale(${fx((M / 400) * between(r, 0.8, 1.2))})">${FISH_ABOVE}</g>`;
+    swimmers += el(
+      'bm-swimby',
+      {
+        left: `${fx(W / 2 - w / 2)}px`,
+        top: `${fx(H * [0.26, 0.54, 0.8, 0.94][i])}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(tall)}px`,
+        '--x0': `${fx(-way * (W / 2 + w))}px`,
+        '--x1': `${fx(way * (W / 2 + w))}px`,
+        '--y0': `${fx(M * 0.06)}px`,
+        '--y1': `${fx(-M * 0.08)}px`,
+        '--turn': '0deg',
+        '--d': `${fx(between(r, 1.7, 2.2))}s`,
+        '--t': `${fx(0.5 + i * 0.22)}s`,
+      },
+      `<svg viewBox="0 0 ${fx(w)} ${fx(tall)}">${shoal}</svg>`
+    );
+  }
+  h += el('bm-bigwave', {}, seaEdge(r, W, H * 1.3, 'bm-sea3', M, 0.3) + swimmers);
+  for (let i = 0; i < 18; i++) {
+    const s = between(r, 1.8, 4);
     h += el(
       'bx-sparkle',
       {
-        left: `${fx(r() * 96)}%`,
-        top: `${fx(r() * 92)}%`,
+        left: `${fx(((i * 0.618 + 0.1) % 1) * 96)}%`,
+        top: `${fx(((i + r()) / 18) * 92)}%`,
         width: `${fx(s)}vmin`,
         height: `${fx(s)}vmin`,
         '--t': `${fx(1.9 + r() * 1.4)}s`,
@@ -1934,7 +2766,7 @@ function rainyStreet(r, W, H, M, [vx, vy]) {
       [1, c, 0],
     ]);
   const blurred =
-    `<defs>${beamPaint()}${rad('bm-cityglow', glow)}${lin('bm-road', tar)}${[...shades].map(shade).join('')}</defs>` +
+    `<defs>${rad('bm-cityglow', glow)}${lin('bm-road', tar)}${[...shades].map(shade).join('')}</defs>` +
     `<ellipse cx="${fx(vx)}" cy="${fx(vy)}" rx="${fx(M * 0.8)}" ry="${fx(H * 0.3)}" style="fill:url(#bm-cityglow)"/>${far}` +
     `<ellipse cx="${fx(vx)}" cy="${fx(vy)}" rx="${fx(M * 0.5)}" ry="${fx(H * 0.13)}" style="fill:url(#bm-cityglow)"/>` +
     `<rect y="${fx(vy)}" width="${fx(W)}" height="${fx(H - vy)}" style="fill:url(#bm-road)"/>` +
@@ -2203,12 +3035,9 @@ function rainyWindow(r) {
   const [blurred, lights] = rainyStreet(r, W, H, M, [vx, vy]);
   layout.rain = { side, sill };
   let h =
+    defs(beamPaint()) +
     el('bg-glow', { background: 'linear-gradient(#060a16, #0d1430 30%, #232348 50%, #0b0f1e 62%)' }) +
-    // (clipped to the screen: what's blurred near its edges made this layer much bigger)
-    screen(
-      outOfFocus('bm-far', M * 0.0085, blurred) + outOfFocus('bm-lamps', M * 0.0022, lights),
-      'bg-full bm-clip'
-    );
+    screen(outOfFocus(W, H, M * 0.0085, blurred) + outOfFocus(W, H, M * 0.0022, lights));
   // a traffic light changing, and cars: some coming, some going
   const [tx, ty, tq] = [vx + (W - vx) * 0.36, vy - vy * 0.1, M * 0.026];
   h += el(
@@ -2432,58 +3261,68 @@ function rainyWindowWin(r, W, H) {
 // Lavender
 // ======================================================================
 
-const LAV = { deep: '#5b3d9a', mid: '#7d5fc2', light: '#a487de', pale: '#c8b5ee', stem: '#7f9270' };
+const LAV = { deep: '#533795', mid: '#7a59c4', light: '#a184e2', pale: '#cfbdf5', stem: '#869a72' };
 
-/** A stalk of lavender from its foot at (x, y), `tall` px high and leaning `lean` px over: a thin stem and a spike of buds, each `bud` px or so. */
+/**
+ * A stalk of lavender from its foot at (x, y), `tall` px high and leaning
+ * `lean` px over: a thin stem with narrow leaves low down, and a spike of
+ * florets in rings, close together at the tip, the lowest a little apart. bud:
+ * how big they are.
+ */
 function lavenderStalk(r, x, y, tall, lean, bud) {
+  const [cx, cy] = [x + lean * 0.3, y - tall * 0.5]; // (which way the stem bends)
   const [tx, ty] = [x + lean, y - tall];
-  let g = `<path d="M${fx(x)} ${fx(y)}Q${fx(x + lean * 0.3)} ${fx(y - tall * 0.5)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${LAV.stem};stroke-width:${fx(Math.max(1, bud * 0.6))};stroke-linecap:round"/>`;
-  // two narrow leaves low down
-  for (const side of [-1, 1]) {
-    const [lx, ly] = [x + lean * 0.12, y - tall * between(r, 0.1, 0.26)];
-    const long = tall * between(r, 0.16, 0.24);
-    g += `<path d="M${fx(lx)} ${fx(ly)}Q${fx(lx + side * long * 0.16)} ${fx(ly - long * 0.7)} ${fx(lx + side * long * 0.42)} ${fx(ly - long)}Q${fx(lx + side * long * 0.42)} ${fx(ly - long * 0.4)} ${fx(lx)} ${fx(ly)}Z" style="fill:#8fa37c"/>`;
+  /** A point on the stem, u of the way down it from the tip, and which way it leans there (degrees). */
+  const on = (u) => [
+    (1 - u) * (1 - u) * tx + 2 * u * (1 - u) * cx + u * u * x,
+    (1 - u) * (1 - u) * ty + 2 * u * (1 - u) * cy + u * u * y,
+    (Math.atan((lean * (1.4 - 0.8 * u)) / tall) * 180) / Math.PI,
+  ];
+  let leaves = '';
+  for (const side of [-1, 1, -1]) {
+    const [lx, ly] = on(between(r, 0.72, 0.94));
+    const long = tall * between(r, 0.14, 0.24);
+    leaves += `M${fx(lx)} ${fx(ly)}Q${fx(lx + side * long * 0.1)} ${fx(ly - long * 0.7)} ${fx(lx + side * long * 0.34)} ${fx(ly - long)}Q${fx(lx + side * long * 0.3)} ${fx(ly - long * 0.36)} ${fx(lx)} ${fx(ly)}Z`;
   }
-  // the spike: little buds in pairs, smaller towards the tip
-  const spike = tall * between(r, 0.28, 0.38);
-  const buds = { [LAV.deep]: '', [LAV.mid]: '', [LAV.light]: '' }; // (the light ones in front)
-  const n = 9;
-  for (let k = 0; k < n; k++) {
-    const t = k / (n - 1);
-    // this far down the stem, on its curve, and which way it leans there
-    const u = (t * spike) / tall;
-    const bx = (1 - u) * (1 - u) * tx + 2 * u * (1 - u) * (x + lean * 0.3) + u * u * x;
-    const by = ty + t * spike;
-    const tilt = Math.atan((lean * (1.4 - 0.8 * u)) / tall);
-    const s = (0.88 + t) * bud;
-    for (const side of [-1, 1])
-      buds[pick(r, [LAV.mid, LAV.light, LAV.deep, LAV.mid])] += oval(
-        bx + Math.cos(tilt) * side * s * 0.7,
-        by + Math.sin(tilt) * side * s * 0.7,
-        s * 0.75,
-        s * 1.15,
-        (tilt * 180) / Math.PI + side * 25
-      );
+  const spike = between(r, 0.28, 0.36); // how much of the stalk it takes
+  const parts = { [LAV.deep]: '', [LAV.mid]: '', [LAV.light]: '', [LAV.pale]: '' }; // (the pale ones in front)
+  const rings = 8;
+  for (let k = rings - 1; k >= 0; k--) {
+    const t = k / (rings - 1);
+    const [bx, by, a] = on(t ** 1.12 * spike);
+    const s = bud * (0.5 + 0.62 * Math.sin((0.16 + t * 0.66) * Math.PI));
+    /** A floret of the ring: `side` across it (-1 to 1), `up` along the stem, turned `turn`, and how wide and long. */
+    const floret = (side, up, turn, rx, ry) => {
+      const [px, py] = go(...go(bx, by, a + 90, side * s), a, up * s);
+      return oval(px, py, s * rx, s * ry, a + turn);
+    };
+    // three below, pointing up and out, and two smaller ones over them
+    parts[LAV.deep] += floret(-0.72, 0, -40, 0.32, 0.74) + floret(0.72, 0, 40, 0.32, 0.74);
+    parts[LAV.mid] += floret(-0.36, 0.3, -20, 0.32, 0.72) + floret(0.36, 0.3, 20, 0.32, 0.72);
+    parts[LAV.light] += floret(0, 0.36, 0, 0.3, 0.7);
+    // here and there one is open
+    if (r() < 0.55) parts[LAV.pale] += floret(pick(r, [-1.05, 1.05, 0.08]), 0.62, 0, 0.24, 0.24);
   }
-  buds[LAV.light] += oval(tx, ty - bud, bud * 0.5, bud * 0.9); // (and one at the tip)
-  for (const [color, d] of Object.entries(buds)) g += `<path d="${d}" style="fill:${color}"/>`;
-  return g;
+  const [hx, hy, ha] = on(0);
+  parts[LAV.light] += oval(...go(hx, hy, ha, bud * 0.7), bud * 0.24, bud * 0.5, ha);
+  return (
+    `<path d="${leaves}" style="fill:#93a881"/><path d="M${fx(x)} ${fx(y)}Q${fx(cx)} ${fx(cy)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${LAV.stem};stroke-width:${fx(Math.max(1, bud * 0.42))};stroke-linecap:round"/>` +
+    Object.entries(parts)
+      .map(([color, d]) => (d ? `<path d="${d}" style="fill:${color}"/>` : ''))
+      .join('')
+  );
 }
 
 /** n lavender stalks standing in a w x h box, their feet along the bottom, with buds `bud` px or so. */
-function lavenderStalks(r, w, h, n, bud = w * 0.009) {
-  let g = '';
-  // (one in each of n strips, so there are no gaps)
+function lavenderStalks(r, w, h, n, bud = h * 0.034) {
+  const list = [];
+  // (one in each of n strips, so there are no gaps; the tall ones behind)
   for (let i = 0; i < n; i++)
-    g += lavenderStalk(
-      r,
-      ((i + r()) / n) * w,
-      h,
-      h * between(r, 0.55, 1),
-      between(r, -h * 0.1, h * 0.1),
-      bud
-    );
-  return g;
+    list.push([((i + r()) / n) * w, h * between(r, 0.52, 1), between(r, -h * 0.09, h * 0.09)]);
+  list.sort((a, b) => b[1] - a[1]);
+  return list
+    .map(([x, tall, lean]) => lavenderStalk(r, x, h, tall, lean, bud * (0.75 + (tall / h) * 0.25)))
+    .join('');
 }
 
 /** A bee (wings in their own layer, buzzing). */
@@ -2497,36 +3336,28 @@ const BEE =
   '</svg>' +
   '<i class="bm-beewings"><svg viewBox="-12 -9 24 18"><ellipse cx="-1" cy="-5.5" rx="4.2" ry="3" style="fill:#e9f1ff;fill-opacity:.8;stroke:#9fb0c9;stroke-width:.5"/><ellipse cx="3" cy="-5" rx="3.4" ry="2.4" style="fill:#e9f1ff;fill-opacity:.7;stroke:#9fb0c9;stroke-width:.5"/></svg></i>';
 
-/** A lavender bud (for the win's gust). */
-const BUD = `<svg viewBox="-10 -10 20 20"><ellipse rx="4" ry="8" style="fill:${LAV.mid}"/><ellipse cx="-1" cy="-2" rx="1.6" ry="4" style="fill:${LAV.pale};fill-opacity:.7"/></svg>`;
+/** A lavender bud about (0, 0), 16 long (for the win's gust). */
+const BUD_SHAPE = `<ellipse rx="4" ry="8" style="fill:${LAV.mid}"/><ellipse cx="-1" cy="-2" rx="1.6" ry="4" style="fill:${LAV.pale};fill-opacity:.7"/>`;
 
-/** A soft line of hills across the width, its top near `base`. */
-function hills(r, W, base, amp, H) {
-  let d = `M0 ${fx(H)}V${fx(base)}`;
-  const n = 5;
-  let py = base;
-  for (let i = 1; i <= n; i++) {
-    const x = (i / n) * W;
-    const y = base + between(r, -amp, amp);
-    d += `Q${fx(x - W / n / 2)} ${fx(Math.min(py, y) - amp * between(r, 0.2, 0.9))} ${fx(x)} ${fx(y)}`;
-    py = y;
-  }
-  return d + `V${fx(H)}Z`;
-}
-
-/** A soft cloud `w` px wide, its middle at (x, y): white puffs over their own shade. */
+/** A soft cloud `w` px wide, its middle at (x, y): white heaps over their own lilac shade, flat underneath. */
 function softCloud(x, y, w) {
-  const puffs = [
-    [-0.33, 0.02, 0.16, 0.08],
-    [-0.15, -0.04, 0.18, 0.13],
-    [0.08, -0.08, 0.2, 0.17],
-    [0.3, -0.01, 0.17, 0.1],
-    [0, 0.05, 0.4, 0.07],
+  const heaps = [
+    [-0.36, 0.0, 0.1],
+    [-0.23, -0.045, 0.13],
+    [-0.06, -0.1, 0.17],
+    [0.13, -0.075, 0.15],
+    [0.27, -0.02, 0.11],
+    [0.38, 0.015, 0.075],
   ];
-  /** Every puff at once, `k` of its size and `up` px higher. */
-  const all = (k, up, c) =>
-    `<g style="fill:${c}">${puffs.map(([px, py, rx, ry]) => `<ellipse cx="${fx(x + px * w)}" cy="${fx(y + py * w - up)}" rx="${fx(rx * w * k)}" ry="${fx(ry * w * k)}"/>`).join('')}</g>`;
-  return `<g style="opacity:.8">${all(1, 0, '#dcd7ee')}${all(0.95, w * 0.018, '#fff')}</g>`;
+  /** All of its heaps at `k` of their size, moved by (dx, dy) of its width. */
+  const all = (dx, dy, k) =>
+    heaps
+      .map(([px, py, q]) => oval(x + (px + dx) * w, y + (py + dy) * w, q * w * k, q * w * k * 0.92))
+      .join('');
+  return (
+    `<path d="${all(0, 0, 1)}${oval(x, y + w * 0.05, w * 0.44, w * 0.055)}" style="fill:#cfc8ea;fill-opacity:.85"/>` +
+    `<path d="${all(0.004, -0.022, 0.92)}${oval(x, y + w * 0.02, w * 0.41, w * 0.04)}" style="fill:#ece8f8"/><path d="${all(0.012, -0.045, 0.76)}" style="fill:#fff"/>`
+  );
 }
 
 /** A cypress: narrow, dark and pointed, its foot at (x, y), `h` px tall. */
@@ -2591,115 +3422,261 @@ function farmhouse(x, y, w) {
   );
 }
 
-/** Round trees along a line at `y`, W px across; none within `clear` px of x. M sets their size. */
-function treeLine(r, W, y, M, x = -1e4, clear = 0) {
-  let g = '';
-  for (let at = -10; at < W + 10; at += M * between(r, 0.03, 0.08)) {
-    const tr = M * between(r, 0.01, 0.018);
-    if (Math.abs(at - x) < clear) continue;
-    g += `<ellipse cx="${fx(at)}" cy="${fx(y - tr * 0.6)}" rx="${fx(tr * 1.2)}" ry="${fx(tr)}" style="fill:#7d8f6c"/>`;
+/** A village on its hill a long way off, `w` px across, the foot of the hill at (x, y): houses one over another up to a church with its bell tower. */
+function hillVillage(r, x, y, w) {
+  const [LIT, DIM, ROOF, ROOF2] = ['#f4e5d3', '#dfcbbb', '#d59a7e', '#bf8069'];
+  /** A house, its foot at (a, b) in hundredths of the width from the middle of the hill's foot, wide and high. */
+  const house = (a, b, wide, high) =>
+    `<path d="M${a} ${-b}V${fx(-b - high)}H${a + wide}V${-b}Z" style="fill:${LIT}"/><path d="M${fx(a + wide * 0.62)} ${-b}V${fx(-b - high)}H${a + wide}V${-b}Z" style="fill:${DIM}"/><path d="M${a - 0.7} ${fx(-b - high)}L${fx(a + wide * 0.32)} ${fx(-b - high - 2.6)}H${fx(a + wide * 0.8)}L${a + wide + 0.7} ${fx(-b - high)}Z" style="fill:${ROOF}"/><path d="M${fx(a + wide * 0.62)} ${fx(-b - high)}L${fx(a + wide * 0.8)} ${fx(-b - high - 2.6)}L${a + wide + 0.7} ${fx(-b - high)}Z" style="fill:${ROOF2}"/><path d="M${fx(a + wide * 0.2)} ${fx(-b - high * 0.72)}h1v1.700h-1ZM${fx(a + wide * 0.45)} ${fx(-b - high * 0.72)}h1v1.700h-1Z" style="fill:#a58f94"/>`;
+  let trees = '';
+  for (let i = 0; i < 26; i++) {
+    const a = -46 + i * 3.7 + between(r, -1, 1);
+    trees += oval(
+      a,
+      -(1 - (a / 50) ** 2) * between(r, 3, 15) - 1,
+      between(r, 1.6, 2.8),
+      between(r, 1.3, 2.2)
+    );
   }
-  return g;
-}
-
-/**
- * A field of lavender from the horizon (hz) down to H: rows running to a point
- * on it (vx), each with a light side and a side in the shade, bushy edges, and
- * spikes of flowers standing up out of it. M sets how big those are near us.
- */
-function lavenderField(r, W, H, hz, M, vx) {
-  const deep = H - hz;
-  const row = W / 3; // how wide a row is along the bottom
-  /** Across a row's edge: t = 0 at the horizon, 1 at the bottom, where the edge is at xb. */
-  const at = (xb, t) => vx + (xb - vx) * t;
-  // what's painted in each colour: strips, the bushes along their edges, and the flowers by thickness
-  const strips = { [LAV.mid]: '', [LAV.light]: '', [LAV.deep]: '' };
-  const bushes = { [LAV.light]: '', [LAV.deep]: '' };
-  const flowers = {};
-  // (the outer rows are only seen far off, where they reach the sides of the window)
-  for (let i = -24; i < 24; i++) {
-    const L = vx + (i + 0.12) * row;
-    const R = vx + (i + 0.88) * row;
-    /** A strip from the point on the horizon to x0..x1 along the bottom. */
-    const wedge = (x0, x1, c) =>
-      (strips[c] += `M${fx(vx - 0.4)} ${fx(hz)}H${fx(vx + 0.4)}L${fx(x1)} ${fx(H)}H${fx(x0)}Z`);
-    wedge(L, R, LAV.mid);
-    wedge(L, L + (R - L) * 0.3, LAV.light);
-    wedge(R - (R - L) * 0.22, R, LAV.deep);
-    // bushes bulging over the soil, bigger as they come closer
-    for (let k = 1; k <= 26; k++) {
-      const t = Math.pow(k / 26, 1.6);
-      const rr = 0.3 + t * M * 0.022;
-      const y = hz + deep * t - rr * 0.3;
-      for (const [edge, c] of [
-        [at(L, t), LAV.light],
-        [at(R, t), LAV.deep],
-      ]) {
-        if (edge < -rr || edge > W + rr) continue;
-        const b = fx(rr * between(r, 0.8, 1.1));
-        bushes[c] +=
-          `M${fx(edge - b)} ${fx(y)}a${b} ${b} 0 1 0 ${fx(b * 2)} 0a${b} ${b} 0 1 0 ${fx(-b * 2)} 0Z`;
-      }
-    }
-    // more flowers (and smaller) towards the horizon
-    for (let k = 0; k < 90; k++) {
-      const t = Math.pow(r(), 0.55);
-      const x = at(L + (R - L) * r(), t);
-      if (x < -10 || x > W + 10) continue;
-      const len = 0.8 + t * M * 0.02;
-      const look = `stroke:${pick(r, [LAV.deep, LAV.light, '#9276d6'])};stroke-width:${fx(0.5 + Math.round(t * 5) * 0.44)}`;
-      flowers[look] =
-        (flowers[look] || '') +
-        `M${fx(x)} ${fx(hz + deep * t)}l${fx(between(r, -0.15, 0.15) * len)} ${fx(-len)}`;
-    }
-  }
-  /** One path for everything in a colour. */
-  const paint = (of, how) =>
-    Object.entries(of)
-      .map(([look, d]) => `<path d="${d}" style="${how(look)}"/>`)
-      .join('');
-  return (
-    // the soil (in the distance the rows blur together, so the ground there is lavender too)
-    `<defs><linearGradient id="bm-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a82cc"/><stop offset=".3" stop-color="#9886b8"/><stop offset="1" stop-color="#8f80a6"/></linearGradient>` +
-    `<linearGradient id="bm-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3aee6" stop-opacity=".8"/><stop offset="1" stop-color="#c3aee6" stop-opacity="0"/></linearGradient></defs>` +
-    `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(deep)}" style="fill:url(#bm-soil)"/>` +
-    paint(strips, (c) => `fill:${c}`) +
-    paint(bushes, (c) => `fill:${c}`) +
-    `<g style="fill:none;stroke-linecap:round">${paint(flowers, (look) => look)}</g>` +
-    // haze over the far end
-    `<rect y="${fx(hz - 1)}" width="${fx(W)}" height="${fx(deep * 0.26)}" style="fill:url(#bm-haze)"/>`
+  return put(
+    '<path d="M-52 2C-40-2-34-12-24-18C-14-24 12-25 22-18C33-11 40-2 52 2Z" style="fill:#a9ae9c"/><path d="M4-23C14-23 18-21 22-18C33-11 40-2 52 2H18C16-6 12-16 4-23Z" style="fill:#979d90"/>' +
+      `<path d="${trees}" style="fill:#8a9a80"/>` +
+      // the church first, then the houses, from the top of the hill down
+      `<path d="M-5-22V-38H1V-22Z" style="fill:${LIT}"/><path d="M-1.200-22V-38H1V-22Z" style="fill:${DIM}"/><path d="M-5.600-38L-2-45L1.600-38Z" style="fill:${ROOF2}"/><path d="M-3.300-32V-35Q-2-36.800-.7-35V-32Z" style="fill:#a58f94"/><path d="M-2-45V-48M-3-46.800H-1" style="stroke:#a58f94;stroke-width:.5"/>` +
+      house(1, 21, 11, 8) +
+      house(-16, 20, 9, 6) +
+      house(-9, 17, 8, 6.5) +
+      house(10, 18, 8, 6) +
+      house(-22, 14.5, 8, 6) +
+      house(-14, 13, 8, 6) +
+      house(-1, 14.5, 9, 6.5) +
+      house(8, 13, 8, 6) +
+      house(17, 13.5, 7, 5.5) +
+      house(-27, 9, 7, 5) +
+      house(-19, 8, 8, 5.5) +
+      house(-8, 9, 8, 6) +
+      house(4, 8.5, 9, 5.5) +
+      house(15, 8, 8, 5.5) +
+      house(24, 7.5, 6, 4.5),
+    x,
+    y,
+    w / 104
   );
 }
 
-/** Lavender: Provence: clouds, hills with a farmhouse and cypresses, and rows of lavender running to the horizon. */
+/** An olive tree standing on (0, 0), about 40 across and 34 high. */
+const OLIVE =
+  '<path d="M-3 0C-1-6-4-10-6-15L-3-16L0-11L4-17L7-16C4-10 2-6 4 0Z" style="fill:#8a7460"/>' +
+  '<path d="M-19-17C-21-24-14-29-9-27C-6-34 6-35 9-28C15-30 21-24 18-18C16-13 8-13 4-15C-1-12-6-13-8-15C-12-12-18-13-19-17Z" style="fill:#7f9176"/><path d="M-18-20C-18-25-13-28-9-26C-6-32 4-33 7-27C11-28 15-25 14-22C9-24 6-21 2-22C-3-19-8-20-10-21C-13-18-16-18-18-20Z" style="fill:#a3b394"/>';
+
+// The far rows run together into one colour, so a bush is only drawn from here on (0 is the horizon, 1 the bottom of the window).
+const BUSHES_FROM = 0.085;
+/** A bush of lavender in flower, its foot at (0, 0), 20 across and 17 high: leaves below, and stalks in every direction, light on the side the sun is. */
+function lavenderBush(r) {
+  const tones = { '#5f45a8': '', '#7455bd': '', '#8b6dd0': '', '#a68be2': '', '#c0aaf0': '' };
+  const names = Object.keys(tones);
+  let stems = '';
+  const n = 62;
+  for (let i = 0; i < n; i++) {
+    const a = -82 + 164 * ((i * 0.618) % 1) + between(r, -2, 2);
+    const long = between(r, 10.5, 15.5) * (1 - Math.abs(a) / 420);
+    const [x0, y0] = go(0, -0.5, a, long * 0.36);
+    const [x1, y1] = go(0, -0.5, a, long * between(r, 0.66, 0.72));
+    const [x2, y2] = go(0, -0.5, a, long);
+    stems += `M${fx(x0)} ${fx(y0)}L${fx(x1)} ${fx(y1)}`;
+    const lit = Math.min(4, Math.max(0, Math.round(2 + (a / 82) * 1.7 + between(r, -0.75, 0.75))));
+    tones[names[lit]] += `M${fx(x1)} ${fx(y1)}L${fx(x2)} ${fx(y2)}`;
+  }
+  return (
+    `<ellipse cx="-2" cy=".600" rx="11.500" ry="3" style="fill:#4a3a72;fill-opacity:.35"/><path d="M-10 .8C-12-5-8-11.500 0-11.500C8-11.500 12-5 10 .8Z" style="fill:#6e55b3"/><path d="M1-11.500C8-11.500 12-5 10 .8H4C7-4 6-9 1-11.500Z" style="fill:#8468c8"/><path d="M-8.500 1C-9-2.500-6-4.500 0-4.500C6-4.500 9-2.500 8.500 1Z" style="fill:#7d8f6e"/>` +
+    `<g style="fill:none;stroke-linecap:round"><path d="${stems}" style="stroke:#8b9f79;stroke-width:.35"/>${Object.entries(
+      tones
+    )
+      .map(([c, d]) => `<path d="${d}" style="stroke:${c};stroke-width:1.050"/>`)
+      .join('')}</g>`
+  );
+}
+
+/**
+ * A field of lavender from the horizon (hz) down to H: rows of bushes running
+ * to a point on it (vx), smaller and smaller, with bare earth between them. M
+ * sets how far apart they are.
+ */
+function lavenderField(r, W, H, hz, M, vx) {
+  const deep = H - hz;
+  const row = Math.min(M * 0.34, deep * 0.44); // how far apart the rows are at the bottom of the window
+  /** A row's middle, or a place beside it, t of the way down the field. */
+  const at = (i, t) => vx + (i + 0.5) * row * t;
+  // far off: each row a strip of colour with a side in the light and one in the shade
+  const strips = { '#8568c9': '', '#ab91e6': '', '#6b50b0': '' };
+  const far = BUSHES_FROM * 1.5;
+  const reach = Math.ceil(Math.max(vx, W - vx) / (row * 0.03));
+  for (let i = -Math.min(reach, 60); i < Math.min(reach, 60); i++) {
+    /** The part of the row between a and b of its width (-.5 to .5). */
+    const wedge = (a, b, c) =>
+      (strips[c] +=
+        `M${fx(vx)} ${fx(hz)}L${fx(at(i + a, far))} ${fx(hz + deep * far)}H${fx(at(i + b, far))}Z`);
+    wedge(-0.4, 0.4, '#8568c9');
+    wedge(0.1, 0.4, '#ab91e6');
+    wedge(-0.4, -0.16, '#6b50b0');
+  }
+  // from there on: bushes, one behind another, each row of them down to the bottom
+  const looks = 5;
+  let kinds = '';
+  for (let k = 0; k < looks; k++) kinds += `<g id="lav-bush${k}">${lavenderBush(r)}</g>`;
+  let bushes = '';
+  for (let t = BUSHES_FROM; t < 1.12; t *= 1 + (0.24 * row) / deep) {
+    const s = (row * t * 0.8) / 20;
+    const y = hz + deep * t;
+    for (let i = Math.floor(-vx / (row * t)) - 1; i <= (W - vx) / (row * t) + 1; i++) {
+      const x = at(i, t);
+      const k = s * between(r, 0.92, 1.1);
+      bushes += `<use href="#lav-bush${Math.floor(r() * looks)}" transform="translate(${fx(x + row * t * between(r, -0.03, 0.03))} ${fx(y)}) scale(${(k * (r() < 0.5 ? 1 : 0.94)).toFixed(3)} ${k.toFixed(3)})"/>`;
+    }
+  }
+  // stones in the earth
+  let stones = '';
+  for (let i = 0; i < 60; i++) {
+    const t = between(r, 0.2, 1);
+    stones += oval(
+      at(Math.floor(between(r, -5, 5)) + 0.5 + between(r, -0.1, 0.1), t),
+      hz + deep * t,
+      M * 0.008 * t,
+      M * 0.004 * t
+    );
+  }
+  return (
+    `<defs><linearGradient id="bm-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7a3dc"/><stop offset=".12" stop-color="#b9a4c4"/><stop offset=".5" stop-color="#c9b2a6"/><stop offset="1" stop-color="#c2a690"/></linearGradient>` +
+    `<linearGradient id="bm-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb9ee" stop-opacity=".9"/><stop offset="1" stop-color="#cdb9ee" stop-opacity="0"/></linearGradient>${kinds}</defs>` +
+    `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(deep)}" style="fill:url(#bm-soil)"/><path d="${stones}" style="fill:#e6d6c4"/>` +
+    Object.entries(strips)
+      .map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`)
+      .join('') +
+    bushes +
+    // haze over the far end
+    `<rect y="${fx(hz - 1)}" width="${fx(W)}" height="${fx(deep * 0.2)}" style="fill:url(#bm-haze)"/>`
+  );
+}
+
+/** A bicycle standing on (0, 0), about 124 across and 84 high, facing right, its front basket full of lavender. */
+const BICYCLE = (() => {
+  const tones = [LAV.deep, LAV.mid, LAV.light, LAV.pale];
+  /** A wheel with its hub at (x, -22). */
+  const wheel = (x) => {
+    let spokes = '';
+    for (let i = 0; i < 9; i++) {
+      const [a, b] = [go(x, -22, i * 20 + 4, 20.5), go(x, -22, i * 20 + 184, 20.5)];
+      spokes += `M${a.map(fx).join(' ')}L${b.map(fx).join(' ')}`;
+    }
+    return `<circle cx="${x}" cy="-22" r="21" style="fill:none;stroke:#4a4458;stroke-width:3"/><circle cx="${x}" cy="-22" r="18.600" style="fill:none;stroke:#e8e2ea;stroke-width:1.500"/><path d="${spokes}" style="stroke:#a9a3b4;stroke-width:.5"/><circle cx="${x}" cy="-22" r="2.600" style="fill:#8a8496"/>`;
+  };
+  let bunch = '';
+  const spikes = ['', '', '', ''];
+  for (let i = 0; i < 19; i++) {
+    const a = -52 + (104 * i) / 18;
+    const long = 18 + ((i * 7) % 5) * 1.7;
+    const [x1, y1] = go(45, -56, a, long * 0.55);
+    bunch += `M45-56L${fx(x1)} ${fx(y1)}`;
+    spikes[(i * 3) % 4] += `M${fx(x1)} ${fx(y1)}L${go(45, -56, a, long).map(fx).join(' ')}`;
+  }
+  let weave = '';
+  for (let k = 0; k < 4; k++) weave += `M${31 + k * 0.9} ${-54 + k * 4}H${59 - k * 0.9}`;
+  for (let k = 0; k < 7; k++) weave += `M${32 + k * 4.3}-56L${35 + k * 3.35}-40`;
+  return (
+    '<ellipse cx="2" cy="0" rx="62" ry="4" style="fill:#4a3a72;fill-opacity:.3"/>' +
+    `${wheel(-36)}${wheel(37)}` +
+    // mudguards, rack, frame, fork, chain and pedals
+    '<path d="M-60-26A24 24 0 0 1-17-38M20-40A24 24 0 0 1 59-33" style="fill:none;stroke:#5fa8a0;stroke-width:2.600;stroke-linecap:round"/><path d="M-58-49H-26M-54-49L-38-24M-36-49V-24" style="fill:none;stroke:#8a8496;stroke-width:1.700;stroke-linecap:round"/>' +
+    '<path d="M-36-22L-4-22L-15-56M-36-22L-13-49M-4-22L27-52M-13-46C2-44 15-46 28-55" style="fill:none;stroke:#5fa8a0;stroke-width:3.400;stroke-linejoin:round;stroke-linecap:round"/><path d="M37-22C35-34 32-44 27-60" style="fill:none;stroke:#5fa8a0;stroke-width:3.400;stroke-linecap:round"/><path d="M-36-22.500C-24-24-12-26-4-25M-36-20C-24-19.500-12-18-4-18.500" style="fill:none;stroke:#6a6478;stroke-width:1.100"/><circle cx="-4" cy="-22" r="5" style="fill:none;stroke:#6a6478;stroke-width:2.200"/><path d="M-4-22L2-12M-1-12H6M-4-22L-10-32M-14-32H-7" style="stroke:#4a4458;stroke-width:2;stroke-linecap:round"/>' +
+    // saddle, handlebars, bell
+    '<path d="M-24-61C-20-65-8-63-3-59.500C-8-56-21-55-24-61Z" style="fill:#a8683f"/><path d="M-23.500-62C-19-65-9-63-4-60.500C-10-60-19-60-23.500-62Z" style="fill:#c98a5c"/><path d="M27-60C26-66 28-69 24-70.500C20-71.500 16-69 13-67" style="fill:none;stroke:#8a8496;stroke-width:2.400;stroke-linecap:round"/><path d="M19-70L12-66.500" style="stroke:#a8683f;stroke-width:4;stroke-linecap:round"/><circle cx="26.500" cy="-71" r="2" style="fill:#e2b04a"/>' +
+    // the basket and what's in it
+    `<path d="${bunch}" style="stroke:#8b9f79;stroke-width:1.300"/><g style="stroke-width:3.400;stroke-linecap:round">${spikes.map((d, i) => `<path d="${d}" style="stroke:${tones[i]}"/>`).join('')}</g>` +
+    `<path d="M30-57H60L55-38H35Z" style="fill:#d9ae74"/><path d="M50-57H60L55-38H48Z" style="fill:#bd9058"/><path d="${weave}" style="stroke:#a87a45;stroke-width:.9"/><path d="M29-57.500H61" style="stroke:#e9c795;stroke-width:3;stroke-linecap:round"/><path d="M37-57Q45-49 54-57" style="fill:none;stroke:#fffaf0;stroke-width:2.200"/><path d="M45-53L41-46M45-53L49-46" style="stroke:#fffaf0;stroke-width:1.800;stroke-linecap:round"/>`
+  );
+})();
+
+/** A swallow gliding, seen from below, in a 40 x 22 box. */
+const SWALLOW =
+  '<svg viewBox="0 0 40 22"><path d="M1 7C8 3 14 4 18 8Q20 6 22 8C26 4 32 3 39 7C32 7 27 10 23.500 13.500L28 21L20.500 16.500L13 21L16.500 13.500C13 10 8 7 1 7Z" style="fill:#4a4a74"/><path d="M18.500 9.500Q20 8 21.500 9.500L21 14.500L20.300 15.500L19 14.500Z" style="fill:#f0dcd2"/></svg>';
+
+/**
+ * Lavender: Provence on a summer evening: clouds, a village on its hill, a
+ * farmhouse among cypresses and olives, rows of lavender running to the
+ * horizon, tall stalks swaying close by, bees, and a bicycle with a basketful
+ * of it.
+ */
 function lavender(r) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const M = Math.min(W, H);
+  const { W, H, M, wide } = view();
   const hz = H * 0.44; // the horizon
   let art =
-    `<defs><radialGradient id="bm-sun" cx="${fx(W * 0.82)}" cy="${fx(H * 0.08)}" r="${fx(Math.max(W, H) * 0.55)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff4d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient></defs>` +
+    `<defs><radialGradient id="bm-sun" cx="${fx(W * 0.84)}" cy="${fx(H * 0.12)}" r="${fx(Math.max(W, H) * 0.55)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6da" stop-opacity="1"/><stop offset=".12" stop-color="#ffefc8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/></radialGradient></defs>` +
     `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bm-sun)"/>`;
-  // a few clouds, one in each quarter of the sky
-  for (let i = 0; i < 4; i++)
-    art += softCloud(
-      (W * (i + between(r, 0.2, 0.8))) / 4,
-      H * (i % 2 ? between(r, 0.2, 0.29) : between(r, 0.07, 0.15)),
-      M * between(r, 0.24, 0.42)
-    );
-  // hills in the distance, then nearer, olive ones with a farmhouse between two cypresses
-  const w = M * 0.13;
-  const x = W * between(r, 0.68, 0.8);
-  const y = hz - M * 0.006;
+  // clouds, the far ones small and low
+  for (const [x, y, w] of wide
+    ? [
+        [0.32, 0.31, 0.2],
+        [0.92, 0.29, 0.2],
+        [0.6, 0.24, 0.26],
+        [0.13, 0.15, 0.4],
+        [0.52, 0.09, 0.34],
+        [0.8, 0.13, 0.28],
+      ]
+    : [
+        [0.1, 0.33, 0.2],
+        [0.66, 0.34, 0.18],
+        [0.86, 0.25, 0.32],
+        [0.2, 0.2, 0.42],
+        [0.72, 0.1, 0.36],
+        [0.12, 0.07, 0.3],
+      ])
+    art += softCloud(W * x, H * y, M * w);
+  // mountains in the distance, then hills, the village on one of them
+  /** A ridge about hz - up, its waves `amp` high. */
+  const ridge = (up, amp, k, p, colour) => {
+    const pts = [];
+    for (let i = 0; i <= 14; i++) {
+      const x = (W * i) / 14;
+      pts.push([
+        x,
+        hz - up - amp * (0.6 * Math.sin((x / M) * k + p) + 0.4 * Math.sin((x / M) * k * 2.3 + p * 2)),
+      ]);
+    }
+    return land(pts, W, H, colour);
+  };
   art +=
-    `<path d="${hills(r, W, hz - M * 0.06, M * 0.035, H)}" style="fill:#b7b2d9"/>` +
-    `<path d="${hills(r, W, hz - M * 0.015, M * 0.02, H)}" style="fill:#aab49a"/>` +
-    cypress(x - w * 0.35, y, w * 0.97) +
-    cypress(x + w * 1.2, y, w * 0.8) +
-    farmhouse(x, y, w) +
-    treeLine(r, W, hz, M, x + w / 2, w * 1.05) +
-    lavenderField(r, W, H, hz, M, W * between(r, 0.4, 0.6));
-  let h = el('bg-glow', { background: 'linear-gradient(#c0d0ef, #e6e2f4 40%, #fbe9dc)' }) + screen(art);
+    ridge(M * 0.105, M * 0.045, 2.6, wide ? 0.2 : 1.1, '#cdc6ea') +
+    ridge(M * 0.06, M * 0.03, 3.4, 2.2, '#b9b3df') +
+    ridge(M * 0.03, M * 0.014, 4.4, 0.6, '#b3b9b0');
+  art += hillVillage(r, W * (wide ? 0.27 : 0.26), hz + M * 0.004, M * (wide ? 0.5 : 0.52));
+  art += ridge(M * 0.008, M * 0.007, 5, 1.4, '#a3b28c');
+  const w = M * 0.15;
+  const [x, y] = [W * (wide ? 0.7 : 0.7), hz + M * 0.004];
+  let olives = '';
+  for (const [f, s] of [
+    [-1.05, 0.85],
+    [-0.72, 0.65],
+    [1.52, 0.9],
+    [1.9, 0.7],
+    [2.3, 0.8],
+    [-1.6, 0.6],
+    [-2.1, 0.75],
+  ])
+    olives += put(OLIVE, x + w * f, y + M * 0.003, (w * 0.42 * s) / 40);
+  art +=
+    olives +
+    cypress(x - w * 0.42, y, w * 1.05) +
+    cypress(x - w * 0.22, y, w * 0.8) +
+    cypress(x + w * 1.18, y, w * 0.9) +
+    cypress(x + w * 1.36, y, w * 0.68) +
+    farmhouse(x, y, w);
+  const vx = W * (wide ? 0.47 : 0.45); // the point the rows run to
+  art += lavenderField(r, W, H, hz, M, vx);
+  const bike = [W * (wide ? 0.76 : 0.74), H - M * (wide ? 0.085 : 0.13), M * (wide ? 0.36 : 0.44)];
+  art += put(BICYCLE, bike[0], bike[1], bike[2] / 124);
+  let h =
+    el('bg-glow', { background: 'linear-gradient(#a9c4f0, #cdd2f6 18%, #f1dfee 33%, #fde8d6 44%)' }) +
+    screen(art);
   // a ripple of light running through the rows now and then, as the breeze passes
   h += el('bm-ripple', {
     top: `${fx(hz + (H - hz) * 0.15)}px`,
@@ -2707,20 +3684,50 @@ function lavender(r) {
     height: `${fx((H - hz) * 0.7)}px`,
     '--d': '13s',
   });
-  // tall lavender along the bottom, swaying
-  for (let gi = 0; gi < 5; gi++) {
-    const gw = W * 0.34;
-    const gh = M * 0.3;
+  // swallows
+  for (let i = 0; i < 2; i++)
+    h += el(
+      'bg-shape bg-float',
+      {
+        left: `${fx(W * [0.36, 0.56][i])}px`,
+        top: `${fx(H * [0.27, 0.2][i])}px`,
+        width: `${fx(M * [0.065, 0.05][i])}px`,
+        height: `${fx(M * [0.036, 0.0275][i])}px`,
+        '--dx': `${fx(M * [0.34, -0.28][i])}px`,
+        '--dy': `${fx(M * [-0.09, 0.07][i])}px`,
+        '--d': `${[11, 14][i]}s`,
+        '--delay': `${[-4, -9][i]}s`,
+      },
+      SWALLOW
+    );
+  // tall lavender along the bottom, swaying: [from, to, how high], with room left for the bicycle
+  for (const [a, b, tall] of wide
+    ? [
+        [-0.03, 0.2, 0.36],
+        [0.15, 0.38, 0.27],
+        [0.33, 0.56, 0.2],
+        [0.52, 0.74, 0.12],
+        [0.9, 1.03, 0.33],
+      ]
+    : [
+        [-0.06, 0.24, 0.42],
+        [0.17, 0.45, 0.27],
+        [0.4, 0.68, 0.15],
+        [0.86, 1.06, 0.24],
+      ]) {
+    const gw = W * (b - a);
+    const gh = M * tall;
+    const secs = between(r, 3.6, 5);
     h += el(
       'bx-blades',
       {
-        left: `${fx(gi * W * 0.22 - W * 0.06)}px`,
+        left: `${fx(W * a)}px`,
         width: `${fx(gw)}px`,
         height: `${fx(gh)}px`,
-        '--d': `${fx(between(r, 3.6, 5))}s`,
-        '--delay': `${fx(-gi * 0.7)}s`,
+        '--d': `${fx(secs)}s`,
+        '--delay': `${fx(-r() * secs)}s`,
       },
-      `<svg width="100%" height="100%" style="overflow:visible">${lavenderStalks(r, gw, gh, 14)}</svg>`
+      `<svg width="100%" height="100%" style="overflow:visible">${lavenderStalks(r, gw, gh, Math.round((gw / M) * 30), M * 0.0125)}</svg>`
     );
   }
   // bees wandering about
@@ -2728,59 +3735,83 @@ function lavender(r) {
     h += el(
       'bg-shape bg-float',
       {
-        left: `${fx(between(r, 8, 82))}%`,
-        top: `${fx(between(r, 48, 80))}%`,
+        left: `${fx([16, 58, 34][i] + between(r, -5, 5))}%`,
+        top: `${fx([72, 60, 84][i] + between(r, -4, 4))}%`,
         width: '6vmin',
         height: '4.5vmin',
-        '--dx': `${fx(between(r, -26, 26))}vmin`,
+        '--dx': `${fx(between(r, 12, 26) * (i % 2 ? 1 : -1))}vmin`,
         '--dy': `${fx(between(r, -16, 6))}vmin`,
         ...{ '--d': `${fx(between(r, 6, 10))}s`, '--delay': `${fx(-r() * 10)}s` },
       },
       `<div class="bm-bee" style="transform:scaleX(${i % 2 ? -1 : 1})">${BEE}</div>`
     );
   }
+  layout.lavender = { hz };
   return h;
 }
 
-/** Win: bees spiral up out of the field and lavender buds blow across. */
+// Half of a heart, from its point to the dip at the top, as dots in parts of its box: the trail of the bee that flies it.
+// (Its flight is bm-heart in the css.)
+const HEART = [
+  [0.477, 0.933],
+  [0.418, 0.845],
+  [0.347, 0.768],
+  [0.272, 0.695],
+  [0.196, 0.623],
+  [0.124, 0.547],
+  [0.06, 0.462],
+  [0.014, 0.365],
+  [0.001, 0.256],
+  [0.028, 0.151],
+  [0.091, 0.066],
+  [0.178, 0.013],
+  [0.277, 0.001],
+  [0.372, 0.033],
+  [0.447, 0.105],
+  [0.493, 0.202],
+];
+
+/** Win: light runs down the rows, buds blow across, bees spiral up out of the field, and two of them draw a heart in the air. */
 function lavenderWin(r, W, H) {
   const M = Math.min(W, H);
-  let h = '';
-  for (let i = 0; i < 44; i++) {
-    const s = between(r, 1.8, 3.6);
-    const t0 = r() * 360;
+  const { hz } = layout.lavender;
+  // the light, from the horizon down
+  let h = el('bm-sweep', {
+    top: `${fx(hz)}px`,
+    height: `${fx((H - hz) * 0.4)}px`,
+    '--dy': `${fx((H - hz) * 1.15)}px`,
+  });
+  // buds on the wind, a few to a piece
+  for (let i = 0; i < 9; i++) {
+    const w = M * 0.44;
+    let lot = '';
+    for (let k = 0; k < 6; k++)
+      lot += `<g transform="translate(${fx(w * (0.1 + ((k * 0.618 + r() * 0.1) % 1) * 0.8))} ${fx(w * between(r, 0.1, 0.9))}) rotate(${fx(r() * 360)}) scale(${fx((M / 400) * between(r, 0.5, 0.95))})">${BUD_SHAPE}</g>`;
     h += el(
-      'bx-gust',
+      'bm-blown',
       {
-        top: `${fx(between(r, 0, 95))}%`,
-        width: `${fx(s)}vmin`,
-        height: `${fx(s)}vmin`,
-        '--dy': `${fx(between(r, -30, 10))}vh`,
-        '--t': `${fx(r() * 1.9)}s`,
-        '--d': `${fx(between(r, 1.4, 2.4))}s`,
+        left: `${fx(-w)}px`,
+        top: `${fx(H * (-0.02 + ((i * 0.618) % 1) * 0.86))}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(w)}px`,
+        '--far': `${fx(W + w)}px`,
+        '--dy': `${fx(H * between(r, -0.2, 0.06))}px`,
+        '--spin': deg(between(r, 60, 150) * (i % 2 ? 1 : -1)),
+        '--t': `${fx(i * 0.2)}s`,
+        '--d': `${fx(between(r, 1.6, 2.3))}s`,
       },
-      el(
-        'bx-tumble',
-        {
-          '--sx': '1.5vmin',
-          '--r0': deg(t0),
-          '--r1': deg(t0 + 320),
-          '--sd': `${fx(between(r, 0.35, 0.7))}s`,
-          '--sdelay': '0s',
-        },
-        BUD
-      )
+      `<svg viewBox="0 0 ${fx(w)} ${fx(w)}">${lot}</svg>`
     );
   }
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 5; i++) {
     const s = M * between(r, 0.06, 0.08);
     h += el(
       'bm-swirl',
       {
-        left: `${fx(W * between(r, 0.1, 0.9))}px`,
+        left: `${fx(W * (0.12 + ((i * 0.618) % 1) * 0.78))}px`,
         top: `${fx(H * between(r, 0.6, 0.95))}px`,
         '--dx': `${fx(between(r, -20, 20))}vw`,
-        '--t': `${fx(r() * 1.2)}s`,
+        '--t': `${fx(0.2 + r() * 1.2)}s`,
         '--d': `${fx(between(r, 2.2, 3))}s`,
       },
       el(
@@ -2790,6 +3821,44 @@ function lavenderWin(r, W, H) {
       )
     );
   }
+  // the heart: its dots come up behind the two bees, which go round it from the point to the top, one each way
+  const w = Math.min(M * 0.62, hz * 0.8);
+  const tall = w * 0.904;
+  const [x, y] = [W / 2 - w / 2, hz * 0.56 - tall / 2];
+  const FROM = 0.5; // when they set off, and how long they take (s)
+  const SECS = 1.9;
+  for (let k = 0; k < 8; k++) {
+    let d = '';
+    for (const [hx, hy] of HEART.slice(k * 2, k * 2 + 2))
+      for (const px of [hx, 1 - hx]) d += oval(px * w, hy * tall, M * 0.0085, M * 0.0085);
+    h += sprite(
+      'bm-dots',
+      x,
+      y,
+      w,
+      tall,
+      `0 0 ${fx(w)} ${fx(tall)}`,
+      `<path d="${d}" style="fill:#fff;stroke:${LAV.mid};stroke-width:${fx(M * 0.004)}"/>`,
+      { '--t': `${fx(FROM + ((k + 1) / 8) * SECS)}s` }
+    );
+  }
+  const s = M * 0.095;
+  for (const way of [1, -1])
+    h += el(
+      'bg-shape',
+      {
+        left: `${fx(x)}px`,
+        top: `${fx(y)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(tall)}px`,
+        transform: `scaleX(${way})`,
+      },
+      el(
+        'bm-lover',
+        { '--d': `${SECS}s`, '--t': `${FROM}s` },
+        `<div class="bm-bee" style="width:${fx(s)}px;height:${fx(s * 0.75)}px;left:${fx(-s / 2)}px;top:${fx(-s * 0.375)}px">${BEE}</div>`
+      )
+    );
   return h;
 }
 
@@ -2805,7 +3874,7 @@ export const MORE_DESIGNS = {
 };
 
 export const MORE_WINS = {
-  // bees spiral up and lavender buds blow across (the lavender sways faster)
+  // light runs down the rows, buds blow across, and bees draw a heart (the lavender sways faster)
   lavender: { speed: 3, draw: lavenderWin },
   // the glass mists over, and a finger draws a sun in it that lights up (the drops run faster)
   'rainy-window': { speed: 2.5, draw: rainyWindowWin, into: '.bm-pane' },

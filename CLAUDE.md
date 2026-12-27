@@ -139,10 +139,9 @@ change, or a new one is added.
   there too, if the theme is in the Gallery: run
   `node tools/claude/make-gallery-theme.mjs <id>`, which makes both files from the
   game's code and a recipe (`tools/claude/gallery-recipes/<id>.txt`). Change the
-  recipe, not the files. (Daylight, Mint and Coral have none, and are changed by
-  hand.) Those two files must work by themselves in anyone's project: they import
-  nothing, and their class names start with the theme's id. `TOOLS.md` says how
-  to add a theme.
+  recipe, not the files. Those two files must work by themselves in anyone's
+  project: they import nothing, and their class names start with the theme's id.
+  `TOOLS.md` says how to add a theme.
 - **`how-to-play/`** repeats a few facts from the game (level count, letters
   per level, stars, the Daily Puzzle's rules): update it when they change.
 - **The moderation page** (`admin/index.html`) puts some content in as HTML:

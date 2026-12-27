@@ -11,15 +11,14 @@
 .daylight-cut {
   overflow: hidden; /* (cut off at its edges) */
 }
-.daylight div {
+.daylight-scene {
+  background: #f4f6fb;
+}
+.daylight > * {
   position: absolute;
 }
 .daylight svg {
-  position: absolute;
-  inset: 0;
   display: block;
-  width: 100%;
-  height: 100%;
   overflow: visible;
   fill: none;
   stroke: none;
@@ -27,30 +26,34 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* (it only holds the colours the clouds are painted with) */
-.daylight .daylight-paint {
-  width: 0;
-  height: 0;
-}
-.daylight-sky {
-  inset: 0;
+
+.daylight-shape {
+  will-change: transform;
 }
 
-/* a cloud going slowly back and forth */
+.daylight-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.daylight-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .daylight-float {
-  will-change: transform;
   animation: daylight-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
 }
 @keyframes daylight-float {
   to {
-    transform: translateX(var(--dx));
+    transform: translate(var(--dx), var(--dy));
   }
 }
 
-/* the sun's rays */
 .daylight-spin {
-  will-change: transform;
-  animation: daylight-spin var(--d) linear infinite;
+  animation: daylight-spin var(--d) linear var(--delay, 0s) infinite;
 }
 @keyframes daylight-spin {
   to {
@@ -58,11 +61,28 @@
   }
 }
 
+.daylight-glow {
+  inset: 0;
+}
+
+/* pictures that fill the piece they're in */
+.daylight-kite > svg,
+.daylight-launch > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.daylight-kite > svg,
+.daylight-launch > svg {
+  position: absolute;
+  inset: 0;
+}
+
 /* a kite pulling at its string (--tilt: how it flies), and its tail swinging */
 .daylight-kite {
   transform: rotate(var(--tilt));
   will-change: transform;
-  animation: daylight-kite var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+  animation: daylight-kite var(--d) ease-in-out var(--delay) infinite alternate;
 }
 @keyframes daylight-kite {
   from {
@@ -72,7 +92,9 @@
     transform: translate(var(--dx), var(--dy)) rotate(calc(var(--tilt) + 5deg));
   }
 }
+
 .daylight-tail {
+  position: absolute;
   will-change: transform;
   animation: daylight-tail calc(var(--d) * 0.6) ease-in-out infinite alternate;
 }
@@ -82,6 +104,60 @@
   }
   to {
     transform: rotate(11deg);
+  }
+}
+
+/* one of the children on the hilltop, swaying and up on tiptoe by turns */
+.daylight-kid {
+  will-change: transform;
+  transform-origin: 50% 96%;
+  animation: daylight-kid var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes daylight-kid {
+  from {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-1.5%);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+.daylight-kid > svg,
+.daylight-wag > svg,
+.daylight-swing > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the dog's tail */
+.daylight-wag {
+  will-change: transform;
+  animation: daylight-wag 0.55s ease-in-out infinite alternate;
+}
+@keyframes daylight-wag {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+.daylight-swing {
+  position: absolute;
+  will-change: transform;
+  animation: daylight-swing var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes daylight-swing {
+  from {
+    transform: translate(calc(var(--wx) * -1), calc(var(--wy) * -1));
+  }
+  to {
+    transform: translate(var(--wx), var(--wy));
   }
 }
 
@@ -103,7 +179,11 @@
     opacity: 1;
   }
 }
-/* the sun flaring up */
+.daylight-win > * {
+  position: absolute;
+}
+
+/* a light that swells and dies away */
 .daylight-flare {
   border-radius: 50%;
   background: radial-gradient(
@@ -112,9 +192,9 @@
     rgba(255, 210, 122, 0.45) 40%,
     transparent
   );
-  animation: daylight-flare 3.75s ease-in-out both;
+  animation: daylight-vflare 3.8s ease-in-out both;
 }
-@keyframes daylight-flare {
+@keyframes daylight-vflare {
   0%,
   100% {
     transform: scale(0.35);
@@ -126,14 +206,17 @@
     opacity: 0.8;
   }
 }
-/* a kite going up, swinging as it climbs */
+
+/* the win: a kite going up, swinging as it climbs */
 .daylight-launch {
+  opacity: 0;
   will-change: transform;
   animation: daylight-launch var(--d) cubic-bezier(0.35, 0.1, 0.55, 0.9) var(--t) both;
 }
 @keyframes daylight-launch {
   0% {
     transform: rotate(var(--tilt));
+    opacity: 1;
   }
   30% {
     transform: translate(calc(var(--dx) * 0.9), calc(var(--up) * 0.3)) rotate(calc(var(--tilt) + 14deg));
@@ -143,6 +226,44 @@
   }
   100% {
     transform: translate(var(--dx), var(--up)) rotate(calc(var(--tilt) + 8deg));
+    opacity: 1;
+  }
+}
+
+/* the light round the sun, paler than the others (over a blue sky) */
+.daylight-dayflare {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 236, 0.95),
+    rgba(255, 246, 206, 0.6) 40%,
+    transparent
+  );
+}
+
+/* the dragon kite: the whole of it on its way, and each of its pieces swinging from side to side */
+.daylight-soar {
+  position: absolute;
+  will-change: transform;
+  animation: daylight-soar var(--d) linear var(--t) both;
+}
+@keyframes daylight-soar {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a cloud drifting where it is */
+.daylight-drift {
+  will-change: transform;
+  animation: daylight-drift 9s ease-in-out infinite alternate;
+}
+@keyframes daylight-drift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
   }
 }
 

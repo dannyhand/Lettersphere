@@ -75,7 +75,7 @@ export const THEMES = [
     accent: '#3d6df2',
     accentText: '#ffffff',
     accent2: '#ffb020',
-    cellEmpty: '#dde4f0',
+    cellEmpty: '#d0dbee',
     shadow: '28, 35, 51',
   }),
   theme('mint', 'Mint', 'light', {
@@ -87,7 +87,7 @@ export const THEMES = [
     accent: '#10a37f',
     accentText: '#ffffff',
     accent2: '#ffc94d',
-    cellEmpty: '#d3e9df',
+    cellEmpty: '#bfe0d1',
     shadow: '21, 48, 42',
   }),
   theme('coral', 'Coral', 'light', {
@@ -102,7 +102,7 @@ export const THEMES = [
     cellEmpty: '#f3ddd2',
     shadow: '58, 31, 23',
   }),
-  // cherry petals drifting down from two flowering branches
+  // a valley in cherry time: a snowy mountain, a red bridge, petals drifting down
   theme('blossom', 'Blossom', 'light', {
     premium: true,
     bg: '#fdf0f3',
@@ -113,10 +113,10 @@ export const THEMES = [
     accent: '#dc4b77',
     accentText: '#ffffff',
     accent2: '#efa23a',
-    cellEmpty: '#f3d6df',
+    cellEmpty: '#ecbfce',
     shadow: '61, 31, 43',
   }),
-  // an iceberg above and below the water, penguins, a narwhal
+  // an iceberg above and below the water, penguins, a seal, a whale and her calf
   theme('glacier', 'Glacier', 'light', {
     premium: true,
     bg: '#edf5fa',
@@ -127,7 +127,7 @@ export const THEMES = [
     accent: '#2b82d9',
     accentText: '#ffffff',
     accent2: '#9566f5',
-    cellEmpty: '#d3e4f0',
+    cellEmpty: '#b4cde3',
     shadow: '18, 48, 74',
   }),
   // a field of sunflowers at sunrise, great ones nodding close by
@@ -141,10 +141,10 @@ export const THEMES = [
     accent: '#e39a0c',
     accentText: '#2a1c00',
     accent2: '#d4553a',
-    cellEmpty: '#f1e1b3',
+    cellEmpty: '#ecd79c',
     shadow: '58, 43, 12',
   }),
-  // rolling green hills dotted with flowers under a sunny sky
+  // rolling green hills, wild flowers, a cottage and sheep under a sunny sky
   theme('meadow', 'Meadow', 'light', {
     premium: true,
     bg: '#eaf6ff',
@@ -158,7 +158,7 @@ export const THEMES = [
     cellEmpty: '#d4ead0',
     shadow: '29, 58, 27',
   }),
-  // soft washes of colour bleeding into each other on textured paper
+  // soft washes of colour bleeding into each other on textured paper, sprays of flowers, a hummingbird
   theme('watercolor', 'Watercolor', 'light', {
     premium: true,
     bg: '#fbf7f1',
@@ -172,7 +172,7 @@ export const THEMES = [
     cellEmpty: '#eee3d8',
     shadow: '46, 40, 51',
   }),
-  // white glaze painted in cobalt blue: vines, a tile band and swallows
+  // white glaze painted in cobalt blue: a plate with a windmill on it, vines, painted tiles and swallows
   theme('porcelain', 'Porcelain', 'light', {
     premium: true,
     bg: '#f3f6fb',
@@ -186,7 +186,7 @@ export const THEMES = [
     cellEmpty: '#d9e3f1',
     shadow: '19, 38, 77',
   }),
-  // a sandy beach from above: shells, gulls and waves washing in
+  // a wild beach from above: shells, a crab, baby turtles, gulls and waves washing in
   theme('seaside', 'Seaside', 'light', {
     premium: true,
     bg: '#fbf2e2',
@@ -197,10 +197,10 @@ export const THEMES = [
     accent: '#1690a6',
     accentText: '#ffffff',
     accent2: '#ef8458',
-    cellEmpty: '#efe0c4',
+    cellEmpty: '#e7d3ad',
     shadow: '36, 54, 61',
   }),
-  // lined notebook paper with pencil doodles and paper airplanes
+  // lined notebook paper with doodles coloured in with crayon, pencils and paper airplanes
   theme('notebook', 'Notebook', 'light', {
     premium: true,
     bg: '#fbf9f2',
@@ -214,7 +214,7 @@ export const THEMES = [
     cellEmpty: '#ebe6d6',
     shadow: '38, 42, 55',
   }),
-  // rows of lavender running to a hazy horizon, a farmhouse, bees
+  // rows of lavender running to a hilltop village and a farmhouse, a bicycle, bees
   theme('lavender', 'Lavender', 'light', {
     premium: true,
     bg: '#f6f2fb',
@@ -228,7 +228,7 @@ export const THEMES = [
     cellEmpty: '#e6dcf2',
     shadow: '45, 35, 66',
   }),
-  // a desert morning: dune after dune, mesas, cacti and a line of camels
+  // a desert morning: dune after dune, a pool with palms and tents, a line of camels, a fennec
   theme('dunes', 'Dunes', 'light', {
     premium: true,
     bg: '#fbf0dc',
@@ -242,7 +242,7 @@ export const THEMES = [
     cellEmpty: '#e6cba0',
     shadow: '69, 41, 26',
   }),
-  // a cold fizzy drink from inside the glass: citrus slices, mint, bubbles
+  // a cold fizzy drink from inside the glass: citrus slices, ice, a straw, mint, bubbles
   theme('citrus', 'Citrus', 'light', {
     premium: true,
     bg: '#fffbe4',
@@ -256,7 +256,7 @@ export const THEMES = [
     cellEmpty: '#efe6a8',
     shadow: '74, 66, 14',
   }),
-  // a world folded from paper: strings of cranes, pinwheels, boats on pleated waves
+  // a world folded from paper: strings of cranes, a fox and a rabbit, pinwheels, boats on pleated waves
   theme('origami', 'Origami', 'light', {
     premium: true,
     bg: '#fbf6ee',
@@ -298,7 +298,7 @@ export const THEMES = [
     cellEmpty: '#f1d2bd',
     shadow: '90, 50, 40',
   }),
-  // seen from above: a gingham blanket on the grass, a spread of food, butterflies and a bee
+  // seen from above: a gingham blanket on the grass, a spread of food, a sleeping cat, butterflies and a bee
   theme('picnic', 'Picnic', 'light', {
     premium: true,
     bg: '#fff6ef',

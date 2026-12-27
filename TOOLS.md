@@ -458,22 +458,19 @@ three files in `gallery/themes/`: `<id>.js` and `<id>.css`, which draw it and
 need nothing else, and `<id>.webp`, its picture on the first page.
 
 The game has its own copy of the art, in `js/backgrounds-*.js`, so **a change to
-one belongs in the other too**. For most themes a script makes the Gallery's
-copy from the game's, with a recipe for the rest
+one belongs in the other too**. A script makes the Gallery's copy from the
+game's, with a recipe for the rest
 ([make-gallery-theme.mjs](#make-gallery-thememjs-a-themes-gallery-files-from-the-games-code)):
 run it again after changing the game's, and change the recipe, not the two
-files, which it writes over. Daylight, Mint and Coral have no recipe: they were
-written by hand, and are changed by hand.
+files, which it writes over.
 
 To add a theme:
-1. Write its recipe and run `make-gallery-theme.mjs`. Or write its two files:
-   `gallery/themes/mint.js` is a good one to start from. It has the whole
-   background, its win, a function for each thing in it, and `items`, the list
-   the page shows. Use the same seed and draw things in the same order as the
-   game does, and the background comes out the same. If a script has to move
-   something in it, `begin(place)` starts that and gives back a function that
-   stops it (`constellations.js`); an item's `win` plays when it's tapped in the
-   big view.
+1. Write its recipe and run `make-gallery-theme.mjs`
+   (`gallery-recipes/mint.txt` is a good one to start from). Its `.js` gets the
+   whole background, its win, a function for each thing in it, and `items`, the
+   list the page shows. If a script has to move something in it, `begin(place)`
+   starts that and gives back a function that stops it (`constellations.js`); an
+   item's `win` plays when it's tapped in the big view.
 2. Add its id to `READY` in `gallery/gallery.js`.
 3. Make its picture, and check it:
 
@@ -554,12 +551,12 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | After changing | Run |
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it, and `clashes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages` |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py` |
-| Any code | `uncommented.py` |
+| Any code | `uncommented.py`, and `unused.py` when something was taken out or drawn again |
 
 ### pictures.py: the game, in any theme, size, screen and language
 
@@ -652,6 +649,10 @@ script says what goes in a recipe. The notes it prints are worth a glance, but
 most are fine ("two names met" only means that one was changed; a class of the
 recipe's own that has the name of one of the game's isn't: call it something else).
 
+Things taken out of a scene that are still worth having go in its `@@extras`
+(and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
+end of both files. Seaside's umbrella and sandcastle are there.
+
 Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 
 ### film.py: a short film of a theme
@@ -677,6 +678,20 @@ as an answer that's no longer a word.
 
 `python3 tools/claude/uncommented.py` lists the functions in the repo that have
 no comment saying what they're for. It should end with "0 without a comment".
+
+### clashes.py: names used twice in the styles
+
+`python3 tools/claude/clashes.py` lists the animations (`@keyframes`) and the
+animated classes that have the same name in two places in `css/`. All of the
+game's styles are on the page together, so the last one would be used for both.
+It should end with "no names used twice".
+
+### unused.py: what a change left behind
+
+`python3 tools/claude/unused.py` lists the functions and constants in `js/` that
+nothing uses, names imported for nothing, and styles and animations in `css/`
+whose name is in no script or page any more. It should end with "nothing left
+over". `unused.py backgrounds` looks only at files with that in their name.
 
 ### lib.py: for writing another one
 

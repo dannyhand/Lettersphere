@@ -222,11 +222,15 @@ const gradientStops = (stops) =>
     .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
     .join('');
 /**
- * Part of an SVG out of focus: blurred by `n` px. `id` names the filter that
- * does it, as in `lin`. (Safari leaves out a CSS blur() on part of an SVG.)
+ * A still picture for an SVG, W x H px from its corner and out of focus by `n`
+ * px. It's an image of its own, so the browser blurs it once: with a filter on
+ * part of the page, it does it again for every frame in which anything moves.
+ * (`inner` can use nothing from outside itself, such as a gradient.)
  */
-export const outOfFocus = (id, n, inner) =>
-  `<filter id="${id}" filterUnits="userSpaceOnUse" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${fx(n)}"/></filter><g filter="url(#${id})">${inner}</g>`;
+export const outOfFocus = (W, H, n, inner) =>
+  `<image width="${fx(W)}" height="${fx(H)}" href="data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${fx(W)}" height="${fx(H)}"><filter id="f" filterUnits="userSpaceOnUse" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${fx(n)}"/></filter><g filter="url(#f)">${inner}</g></svg>`
+  )}"/>`;
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 export const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */

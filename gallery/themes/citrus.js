@@ -2,8 +2,9 @@
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
 // Inside a glass of something cold and fizzy: slices of orange, lemon, lime,
-// grapefruit and blood orange turning slowly, mint leaves, and bubbles
-// streaming up to the surface. It's all SVG and CSS.
+// grapefruit and blood orange turning slowly, cubes of ice, a striped paper
+// straw, mint leaves, and bubbles streaming up to the surface. It's all SVG and
+// CSS.
 //
 // To use it in a project of your own, copy this file and citrus.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -21,8 +22,8 @@
 //
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
-// What's in it: background, win, slice, halfSlice, mintLeaf, bubbles, bubble,
-// surface, glint.
+// What's in it: background, win, slice, halfSlice, juicy, iceCube, straw,
+// mintLeaf, bubbles, bubble, surface, glint.
 
 // ---------------- the whole background ----------------
 
@@ -38,8 +39,8 @@ export function background(W, H) {
 
 /**
  * Citrus: inside a glass of something cold and fizzy: slices of orange,
- * lemon, lime, grapefruit and blood orange turning slowly, mint leaves,
- * bubbles streaming up to the surface.
+ * lemon, lime, grapefruit and blood orange turning slowly, cubes of ice, a
+ * striped straw, mint leaves, bubbles streaming up to the surface.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
@@ -51,9 +52,42 @@ function drawScene(r, W, H) {
     const rx = M * between(r, 0.25, 0.5);
     art += `<ellipse cx="${fx(r() * W)}" cy="${fx(r() * H)}" rx="${fx(rx)}" ry="${fx(rx * between(r, 0.45, 0.8))}" transform="rotate(${fx(between(r, -30, 30))} ${fx(W / 2)} ${fx(H / 2)})" style="fill:url(#citrus-lit);fill-opacity:${fx(between(r, 0.45, 0.8))}"/>`;
   }
+  art += paperStraw(W * (wide ? 0.84 : 0.87), -M * 0.02, W * (wide ? 0.72 : 0.69), H + M * 0.02, M * 0.048);
   let h =
     el('citrus-glow', { background: 'linear-gradient(#fffdf0, #fff4c4 42%, #f6f3b4 78%, #eef2ac)' }) +
     screen(art);
+  // ice, most of it up at the surface: [x, y, size (as for the slices), how it's turned]
+  for (const [x, y, size, turn] of wide
+    ? [
+        [0.355, 0.12, 0.2, -12],
+        [0.625, 0.13, 0.24, 9],
+        [0.29, 0.86, 0.17, 14],
+        [0.86, 0.36, 0.17, -8],
+      ]
+    : [
+        [0.41, 0.085, 0.2, -12],
+        [0.76, 0.095, 0.24, 8],
+        [0.19, 0.655, 0.17, 14],
+      ]) {
+    const s = M * size;
+    h += el(
+      'citrus-shape citrus-drift citrus-rock',
+      {
+        left: `${fx(W * x - s / 2)}px`,
+        top: `${fx(H * y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--dx': `${fx(between(r, -2.5, 2.5))}cqmin`,
+        '--dy': `${fx(between(r, -1.6, 1.6))}cqmin`,
+        '--d': `${fx(between(r, 7, 11))}s`,
+        '--delay': `${fx(-r() * 9)}s`,
+        '--r0': deg(turn - 5),
+        '--r1': deg(turn + 5),
+        '--sd': `${fx(between(r, 5, 8))}s`,
+      },
+      ICE_CUBE
+    );
+  }
   // The slices: [x, y (parts of the screen), size (parts of its short side),
   // fruit, whole or half]. The big ones hang off the edges, clear of the
   // crossword and the wheel; a wide screen has room for more.
@@ -168,8 +202,9 @@ function drawScene(r, W, H) {
 // ---------------- the win ----------------
 
 /**
- * Play the win: what the game does when a level is finished. The slices burst
- * with juice and the drink fizzes over.
+ * Play the win: what the game does when a level is finished. Fresh slices
+ * plunge into the drink, the biggest ones there squirt juice, and it all fizzes
+ * over.
  * place: the element background() was put in. It takes 4 seconds; asked for
  * again while it's playing, or where less motion is asked for, it does nothing.
  * Returns whether it started.
@@ -231,20 +266,83 @@ function onTheBeat(animations) {
 }
 
 /**
- * Win: the drink fizzes over: bubbles rush up, the biggest slices squirt juice,
- * light sparkles everywhere (and everything turns and rises faster).
+ * Win: fresh slices plunge into the drink, trailing bubbles, the biggest ones
+ * there squirt juice, and it all fizzes over (and everything turns and rises
+ * faster).
  */
 function drawWin(r, W, H) {
   const M = Math.min(W, H);
   let h = '';
-  // 90 bubbles in 18 rushes of five
+  // the three biggest slices squirt, one after another
+  const big = [...(layout.citrus || [])].sort((a, b) => b.s - a.s).slice(0, 3);
+  big.forEach(({ x, y, s, kind }, i) => {
+    const b = s * 0.98;
+    h += sprite(
+      'citrus-squirt',
+      x - b,
+      y - b,
+      b * 2,
+      b * 2,
+      `${fx(-b)} ${fx(-b)} ${fx(b * 2)} ${fx(b * 2)}`,
+      juice(r, kind, s * 0.5),
+      {
+        '--t': `${fx(0.15 + i * 0.6)}s`,
+      }
+    );
+  });
+  // slices from above: each comes down fast, slows in the drink and hangs there, its bubbles going up past it
+  const wide = W / M > 1.3;
+  [
+    ['lime', 0.24, 0.44, 0.25],
+    ['orange', 0.7, 0.3, 0.3],
+    ['blood', 0.42, 0.72, 0.27],
+    ['lemon', wide ? 0.88 : 0.78, 0.66, 0.24],
+  ].forEach(([kind, x, y, size], i) => {
+    const s = M * size;
+    const t = 0.3 + i * 0.36;
+    const [w, tall] = [s * 0.9, H * 0.3];
+    let trail = '';
+    for (let k = 0; k < 16; k++) {
+      const q = M * between(r, 0.007, 0.024);
+      const at = r();
+      trail += oval(w * (0.5 + (r() - 0.5) * (0.35 + at * 0.45)), q + (tall - q * 2) * (1 - at), q, q);
+    }
+    h += sprite(
+      'citrus-trail',
+      W * x - w / 2,
+      H * y - tall,
+      w,
+      tall,
+      `0 0 ${fx(w)} ${fx(tall)}`,
+      `<path d="${trail}" style="fill:#fff;fill-opacity:.8;stroke:#dda925;stroke-opacity:.8;stroke-width:${fx(M * 0.0028)}"/>`,
+      {
+        '--up': `${fx(-H * 0.16)}px`,
+        '--t': `${fx(t + 0.06)}s`,
+      }
+    );
+    h += el(
+      'citrus-dunk',
+      {
+        left: `${fx(W * x - s / 2)}px`,
+        top: `${fx(H * y - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--from': `${fx(-H * y - s)}px`,
+        '--by': `${fx(-M * 0.05)}px`,
+        '--spin': deg((i % 2 ? -1 : 1) * between(r, 150, 260)),
+        '--t': `${fx(t)}s`,
+      },
+      citrusSlice(r, kind)
+    );
+  });
+  // 60 bubbles in 12 rushes of five
   const fizz = [];
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 60; i++) {
     fizz.push({
       s: between(r, 1.4, 5.6),
-      x: between(r, 0, 97),
+      x: i % 5 ? between(r, 0, 97) : ((i / 5) * 0.618 * 97 + 6) % 97,
       d: between(r, 1, 1.9),
-      t: r() * 2.5,
+      t: ((i / 60) * 2.5 + r() * 0.2) % 2.5,
       rs: r(),
       sx: between(r, 0.5, 1.8),
       sd: between(r, 0.3, 0.6),
@@ -255,50 +353,17 @@ function drawWin(r, W, H) {
     '--d': `${fx(b.d)}s`,
     '--t': `${fx(b.t)}s`,
   }));
-  // the three biggest slices squirt, one after another: a ring of spray, then drops flying
-  const big = [...(layout.citrus || [])].sort((a, b) => b.s - a.s).slice(0, 3);
-  big.forEach((sl, bi) => {
-    const c = CITRUS[sl.kind];
-    const t0 = 0.2 + bi * 0.55;
-    const R = sl.s * 0.85;
-    h += el('citrus-flash', {
-      left: `${fx(sl.x - R)}px`,
-      top: `${fx(sl.y - R)}px`,
-      width: `${fx(R * 2)}px`,
-      height: `${fx(R * 2)}px`,
-      background: `radial-gradient(circle, transparent 42%, ${c.sac} 52%, ${c.flesh} 58%, transparent 68%)`,
-      '--t': `${fx(t0)}s`,
-    });
-    for (let i = 0; i < 24; i++) {
-      const a = r() * Math.PI * 2;
-      const far = sl.s * between(r, 0.5, 1.25);
-      const s = M * between(r, 0.02, 0.05);
-      h += el('citrus-burst', {
-        left: `${fx(sl.x + Math.cos(a) * sl.s * 0.34 - s / 2)}px`,
-        top: `${fx(sl.y + Math.sin(a) * sl.s * 0.34 - s / 2)}px`,
-        width: `${fx(s)}px`,
-        height: `${fx(s)}px`,
-        'border-radius': '50%',
-        background: `radial-gradient(circle at 34% 30%, #fff 0 14%, ${c.sac} 30%, ${c.flesh} 62%, ${c.line})`,
-        '--dx': `${fx(Math.cos(a) * far)}px`,
-        // (flung out, then falling)
-        '--dy': `${fx(Math.sin(a) * far + M * 0.12)}px`,
-        '--d': `${fx(between(r, 1, 1.6))}s`,
-        '--t': `${fx(t0 + r() * 0.3)}s`,
-      });
-    }
-  });
-  // glints all over, like sun on a shaken glass
-  for (let i = 0; i < 22; i++) {
-    const s = M * between(r, 0.05, 0.11);
+  // glints, like sun on a shaken glass
+  for (let i = 0; i < 10; i++) {
+    const s = M * between(r, 0.06, 0.12);
     h += el(
       'citrus-flash',
       {
-        left: `${fx(r() * W - s / 2)}px`,
-        top: `${fx(r() * H - s / 2)}px`,
+        left: `${fx(W * ((i * 0.618 + 0.1) % 1) - s / 2)}px`,
+        top: `${fx(H * ((i + r()) / 10) - s / 2)}px`,
         width: `${fx(s)}px`,
         height: `${fx(s)}px`,
-        '--t': `${fx(0.2 + r() * 2.6)}s`,
+        '--t': `${fx(0.3 + ((i * 7) % 10) * 0.24)}s`,
       },
       FIZZ_GLINT
     );
@@ -331,6 +396,46 @@ export const halfSlice = (size, kind = 'lemon', seed = 5) =>
       `<div class="citrus-half">${citrusSlice(seeded(seed), kind)}</div>`
     )
   );
+
+/** A slice squirting juice again and again, all of it `size` px across. The same kinds as slice(). */
+export function juicy(size, kind = 'blood', seed = 11) {
+  const r = seeded(seed);
+  const s = size * 0.54;
+  const q = size / 2;
+  return box(
+    size,
+    size,
+    `<svg class="citrus-spurt" viewBox="${fx(-q)} ${fx(-q)} ${fx(size)} ${fx(size)}">${juice(r, kind, s * 0.5)}</svg>` +
+      el(
+        'citrus-turn',
+        { left: `${fx(q - s / 2)}px`, top: `${fx(q - s / 2)}px`, width: `${fx(s)}px`, height: `${fx(s)}px` },
+        citrusSlice(r, kind)
+      )
+  );
+}
+
+/** A cube of ice, `size` px across, rocking. */
+export const iceCube = (size) =>
+  box(
+    size,
+    size,
+    el(
+      'citrus-sway',
+      { left: '0', top: '0', width: `${fx(size)}px`, height: `${fx(size)}px`, '--lean': '-8deg' },
+      ICE_CUBE
+    )
+  );
+
+/** A striped paper straw leaning across a box of `w` x `h` px, from its top edge to its bottom one. */
+export function straw(w, h) {
+  const M = Math.min(w, h);
+  return box(
+    w,
+    h,
+    screen(paperStraw(w / 2 + M * 0.22, -M * 0.05, w / 2 - M * 0.22, h + M * 0.05, M * 0.17)),
+    'citrus-cut'
+  );
+}
 
 /** A mint leaf, `size` px long, on its slant. */
 export const mintLeaf = (size) =>
@@ -592,6 +697,37 @@ function drinkSurface(r, W, sh) {
   );
 }
 
+/** A cube of ice in the drink, in a 100 x 100 box (centre 0 0): clear, with a crack and some bubbles in it, and light along its edges. */
+const ICE_CUBE =
+  '<svg viewBox="-50 -50 100 100"><g style="stroke-linejoin:round;stroke-width:9"><path d="M0-40L36-20L34 20L0 41L-34 20L-36-20Z" style="fill:#d9f1f4;fill-opacity:.55;stroke:#d9f1f4;stroke-opacity:.55"/></g>' +
+  '<path d="M0-41L37-20.500L0 1L-37-20.500Z" style="fill:#fff;fill-opacity:.62;stroke:#fff;stroke-opacity:.62;stroke-width:5;stroke-linejoin:round"/><path d="M-36-15L-3 4V39L-33 20Z" style="fill:#fff;fill-opacity:.28;stroke:#fff;stroke-opacity:.28;stroke-width:4;stroke-linejoin:round"/><path d="M36-15L3 4V39L33 20Z" style="fill:#a9d9e2;fill-opacity:.38;stroke:#a9d9e2;stroke-opacity:.38;stroke-width:4;stroke-linejoin:round"/>' +
+  '<path d="M-37-21L0 1L37-21M0 1V41" style="fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round"/><path d="M-25-20L-7-30M-29-8L-27 12M-22-3L-21 4" style="fill:none;stroke:#fff;stroke-width:3.400;stroke-linecap:round"/><path d="M12 14L19 20L16 27M19 20L26 17" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.300;stroke-linecap:round"/>' +
+  `<path d="${[
+    [-12, 19, 2.4],
+    [-7, 27, 1.5],
+    [-16, 24, 1.2],
+    [11, 32, 1.9],
+    [25, 3, 1.5],
+    [10, -20, 1.9],
+    [16, -15, 1.2],
+  ]
+    .map(([x, y, q]) => oval(x, y, q, q))
+    .join('')}" style="fill:#fff;fill-opacity:.75"/></svg>`;
+
+/** A striped paper straw standing in the drink, `w` px thick, from (x0, y0) down to (x1, y1), pale as things are in a drink. */
+function paperStraw(x0, y0, x1, y1, w) {
+  const long = Math.hypot(x1 - x0, y1 - y0);
+  const turn = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
+  let stripes = '';
+  for (let x = -w; x < long + w; x += w * 1.5)
+    stripes += `M${fx(x)} ${fx(-w / 2)}h${fx(w * 0.75)}l${fx(w * 0.8)} ${fx(w)}h${fx(-w * 0.75)}Z`;
+  return (
+    `<g transform="translate(${fx(x0)} ${fx(y0)}) rotate(${fx(turn)})" style="opacity:.72"><path d="M0 ${fx(-w * 0.42)}H${fx(long)}V${fx(w * 0.7)}H0Z" style="fill:#b47a16;fill-opacity:.14"/>` +
+    `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#fffaf0"/><path d="${stripes}" style="fill:#ff9f8a"/>` +
+    `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(-w * 0.28)}H0Z" style="fill:#b47a16;fill-opacity:.12"/><path d="M0 ${fx(w * 0.02)}H${fx(long)}V${fx(w * 0.2)}H0Z" style="fill:#fff;fill-opacity:.55"/><path d="M0 ${fx(w * 0.36)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#b47a16;fill-opacity:.2"/></g>`
+  );
+}
+
 /**
  * Bubbles in little groups: each group is ONE moving piece (it rises,
  * wobbling) with its bubbles a little apart inside it. Every moving piece
@@ -633,6 +769,27 @@ function bubbleGroups(list, size, cls, vars) {
   return h;
 }
 
+/** Juice squirting out of a slice all round, its rim `q` px from the middle at (0, 0), as drops with their tails behind them. */
+function juice(r, kind, q) {
+  const c = CITRUS[kind];
+  const drops = { [c.flesh]: '', [c.sac]: '', [c.line]: '' };
+  const colours = Object.keys(drops);
+  for (let k = 0; k < 40; k++) {
+    const a = k * 9 + between(r, -4, 4);
+    const from = q * between(r, 1.02, 1.6);
+    const w = q * between(r, 0.02, 0.055);
+    const head = go(0, 0, a, from + q * between(r, 0.08, 0.3));
+    drops[colours[k % 3]] += `M${go(0, 0, a, from).map(fx).join(' ')}L${go(...head, a - 90, w)
+      .map(fx)
+      .join(' ')}A${fx(w)} ${fx(w)} 0 0 1 ${go(...head, a + 90, w)
+      .map(fx)
+      .join(' ')}Z`;
+  }
+  return Object.entries(drops)
+    .map(([colour, d]) => `<path d="${d}" style="fill:${colour}"/>`)
+    .join('');
+}
+
 // ---------------- small helpers ----------------
 
 let drawings = 0;
@@ -656,6 +813,17 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
+/**
+ * An ellipse as path data (its middle, its radii, and how far it's turned, in
+ * degrees). Many of one colour can then be a single <path>, which a phone
+ * shows much sooner than hundreds of little elements.
+ */
+function oval(cx, cy, rx, ry, turn = 0) {
+  const x = rx * Math.cos((turn * Math.PI) / 180);
+  const y = rx * Math.sin((turn * Math.PI) / 180);
+  const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
+  return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
+}
 /** An absolutely positioned element with CSS variables for its animation. */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
@@ -670,6 +838,15 @@ const deg = (d) => `${fx(d)}deg`;
 /** An SVG as big as the scene, drawn in its pixels. */
 const screen = (inner, cls = 'citrus-full') =>
   `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
+/** A small picture as its own element: its top left at (x, y), w wide and h tall, the SVG in a `box` viewBox. */
+const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
+  el(
+    cls,
+    { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
+    `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
+  );
+/** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
+const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
@@ -693,17 +870,25 @@ export const items = [
     draw: (w, h) => surface(w, h),
   },
   { id: 'lemon', name: { en: 'Lemon slice', es: 'Rodaja de limón' }, draw: (s) => slice(s, 'lemon') },
+  { id: 'ice', name: { en: 'Ice cube', es: 'Cubito de hielo' }, draw: (s) => iceCube(s) },
   { id: 'mint', name: { en: 'Mint leaf', es: 'Hoja de menta' }, draw: (s) => mintLeaf(s) },
   {
     id: 'grapefruit',
     name: { en: 'Grapefruit slice', es: 'Rodaja de pomelo' },
     draw: (s) => slice(s, 'grapefruit'),
   },
+  { id: 'juicy', name: { en: 'Slice squirting juice', es: 'Rodaja soltando zumo' }, draw: (s) => juicy(s) },
   { id: 'bubbles', name: { en: 'Bubbles', es: 'Burbujas' }, fills: true, draw: (w, h) => bubbles(w, h) },
   {
     id: 'blood-orange',
     name: { en: 'Blood orange slice', es: 'Rodaja de naranja sanguina' },
     draw: (s) => slice(s, 'blood'),
+  },
+  {
+    id: 'straw',
+    name: { en: 'Paper straw', es: 'Pajita de papel' },
+    fills: true,
+    draw: (w, h) => straw(w, h),
   },
   { id: 'half', name: { en: 'Half slice', es: 'Media rodaja' }, draw: (s) => halfSlice(s) },
   { id: 'bubble', name: { en: 'Bubble', es: 'Burbuja' }, draw: (s) => bubble(s) },

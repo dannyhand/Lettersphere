@@ -1,8 +1,12 @@
 @@about
-Rolling green hills dotted with flowers under a blue sky, with white clouds sailing over, tall grass swaying in front and butterflies wandering about. It's all SVG, moved by CSS.
+Rolling hills under a blue sky: fields and hedges, a cottage at the end of a path, sheep grazing, an oak, drifts of flowers in the grass and tall ones close by, a rabbit, butterflies, dandelion seeds on the air, and white clouds sailing over it all. It's all SVG, moved by CSS.
 @@one butterfly
 @@call butterfly(120)
-@@win A breeze sweeps the meadow: petals blow across, and flowers pop open.
+@@win A rainbow comes out over the hills, flowers spring up, and butterflies rise from them all at once, with dandelion seeds streaming by.
+@@rename
+butterfly butterflyDrawing
+rabbit hare
+oak oakTree
 @@things
 /** A white cloud in a square of `size` px, drifting from side to side. Another `seed` gives another cloud. */
 export const cloud = (size, seed = 4) =>
@@ -22,7 +26,7 @@ export function wisps(w, h, seed = 2) {
   return box(w, h, out, 'meadow-cut');
 }
 
-/** A butterfly, `size` px across, flapping where it is. colours: 0 for orange, 1 white, 2 pink. */
+/** A butterfly, `size` px across, flapping where it is. colours: 0 for orange, 1 white, 2 pink, 3 blue. */
 export const butterfly = (size, colours = 0) =>
   box(
     size,
@@ -36,13 +40,114 @@ export const butterfly = (size, colours = 0) =>
         '--dy': `${fx(-size * 0.06)}px`,
         '--d': '2.4s',
       },
-      el('meadow-flap', { '--sd': '.34s' }, butterflyDrawing(...BUTTERFLIES[colours % 3]))
+      el('meadow-flap', { '--sd': '.34s' }, butterflyDrawing(...BUTTERFLIES[colours % 4]))
     )
   );
 
-/** A flower, `size` px across, swaying. colour: its petals'. */
-export const flower = (size, colour = '#ffffff') =>
-  box(size, size, el('meadow-rock', { width: `${fx(size)}px`, height: `${fx(size)}px` }, meadowFlower(colour)));
+/** A tall flower, `size` px tall, swaying from its foot. kind: 'daisy', 'poppy', 'cornflower', 'buttercups', 'foxglove', 'clover', 'clock' (a dandelion's) or 'grass' (in seed). */
+export function flower(size, kind = 'daisy', seed = 3) {
+  // [the function that draws it, how tall it is, how far it leans, how big its head is]
+  const [draw, tall, lean, head] = {
+    daisy: [daisy, 0.66, 0.06, 0.52],
+    poppy: [poppy, 0.68, -0.05, 0.6],
+    cornflower: [cornflower, 0.68, 0.06, 0.44],
+    buttercups: [buttercups, 0.74, 0.03, 0.26],
+    foxglove: [foxglove, 0.92, 0.05, 0.17],
+    clover: [clover, 0.66, 0.05, 0.42],
+    clock: [dandelionClock, 0.64, 0.04, 0.6],
+    grass: [seedHead, 0.92, 0.16, 0.62],
+  }[kind];
+  return box(
+    size,
+    size,
+    rocker(size / 2, size * 0.98, [size * 0.5, size * 0.98, size * 0.5, size * 0.02], wildflowers(seeded(seed), size, [[draw, 0, tall, lean, head]]), {
+      turn: 2.6,
+      secs: 4.4,
+    })
+  );
+}
+
+/** A bunch of wild flowers growing together, `size` px tall, swaying. */
+export const flowerPatch = (size, seed = 8) =>
+  box(
+    size,
+    size,
+    rocker(
+      size / 2,
+      size * 0.98,
+      [size * 0.5, size * 0.98, size * 0.5, size * 0.02],
+      wildflowers(seeded(seed), size * 0.84, [
+        [seedHead, -0.3, 0.92, -0.07, 0.42], [foxglove, 0.28, 1, 0.05, 0.11], [cornflower, -0.02, 0.92, 0.04, 0.24], [daisy, -0.22, 0.72, -0.06, 0.3],
+        [poppy, 0.14, 0.68, 0.05, 0.33], [buttercups, 0.36, 0.5, 0.04, 0.13], [clover, -0.36, 0.42, -0.04, 0.2], [daisy, 0.02, 0.38, 0, 0.27],
+      ]),
+      { turn: 1.8, secs: 4.8 }
+    )
+  );
+
+/** A thatched cottage, `size` px across, with smoke coming from its chimney. */
+export function cottage(size) {
+  let smoke = '';
+  for (let i = 0; i < 3; i++)
+    smoke += el('bx-smoke', {
+      left: `${fx(size * 0.72)}px`,
+      top: `${fx(size * 0.22)}px`,
+      width: `${fx(size * 0.07)}px`,
+      height: `${fx(size * 0.07)}px`,
+      '--dx': `${fx(size * 0.18)}px`,
+      '--dy': `${fx(-size * 0.2)}px`,
+      '--d': '6s',
+      '--delay': `${-i * 2}s`,
+    });
+  return box(size, size, smoke + `<svg viewBox="-52 -84 104 104"><ellipse cy="1" rx="50" ry="4" style="fill:#7fbf55"/>${COTTAGE}</svg>`);
+}
+
+/** A sheep, `size` px long, grazing. */
+export const sheep = (size) =>
+  box(
+    size,
+    size,
+    screen(`<ellipse cx="${fx(size * 0.52)}" cy="${fx(size * 0.83)}" rx="${fx(size * 0.42)}" ry="${fx(size * 0.045)}" style="fill:#7fbf55"/>`) +
+      sheepAt(size * 0.5, size * 0.84, size * 0.96, 1, 8, 3)
+  );
+
+/** A rabbit, `size` px tall, turning its ears now and then. */
+export const rabbit = (size) =>
+  box(
+    size,
+    size,
+    screen(`<ellipse cx="${fx(size * 0.52)}" cy="${fx(size * 0.95)}" rx="${fx(size * 0.34)}" ry="${fx(size * 0.035)}" style="fill:#7fbf55"/>`) +
+      hare(size * 0.46, size * 0.95, size * 0.98)
+  );
+
+/** An old oak, `size` px tall. Another `seed` grows another one. */
+export const oak = (size, seed = 4) =>
+  box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size * 0.52)}" cy="${fx(size * 0.955)}" rx="${fx(size * 0.36)}" ry="${fx(size * 0.035)}" style="fill:#7fbf55"/>${put(oakTree(seeded(seed), 100), size / 2, size * 0.96, size / 107)}`
+    )
+  );
+
+/** Dandelion seeds drifting through a box of `w` x `h` px. */
+export function driftingSeeds(w, h, seed = 9) {
+  const r = seeded(seed);
+  const M = Math.min(w, h);
+  const n = Math.round(4 + (4 * Math.max(w, h)) / M);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const s = M * between(r, 0.1, 0.18);
+    const secs = between(r, 9, 15);
+    out += sprite('bx-seed', -s * 2, h * (0.1 + ((i * 0.618) % 1) * 0.72), s, s * 1.15, '-10 -11 20 23', SEED, {
+      '--far': `${fx(w + s * 4)}px`,
+      '--dy': `${fx(-h * between(r, 0.04, 0.14))}px`,
+      '--rs': fx((i + 0.5) / n),
+      '--d': `${fx(secs)}s`,
+      '--delay': `${fx(-secs * ((i + r()) / n))}s`,
+    });
+  }
+  return box(w, h, out, 'meadow-cut');
+}
 
 /** A tuft of grass, in a square of `size` px, swaying about its foot. */
 export function tuft(size) {
@@ -79,16 +184,18 @@ export function hills(w, h, seed = 42) {
   const r = seeded(seed);
   const M = Math.min(w, h * 1.5);
   const y = h * 0.42;
-  const [far, mid, near] = [
-    [y, 0.09],
-    [y + M * 0.09, 0.1],
-    [y + M * 0.25, 0.08],
-  ].map(([base, amp]) => hillPath(r, w, base, M * amp, h + 4));
+  /** A line of hills about the height `base`, its waves `amp` high, in the colour c. */
+  const line = (base, amp, c) => {
+    const [k, p] = [between(r, 2.4, 3.6), r() * 6];
+    const pts = [];
+    for (let x = -M * 0.1; x <= w + M * 0.1; x += M * 0.05) pts.push([x, base - M * amp * (0.65 * Math.sin((x / M) * k + p) + 0.35 * Math.sin((x / M) * k * 2.2 + p * 1.7))]);
+    return `<path d="${lumps(pts)}V${fx(h + 4)}H${fx(-M * 0.1)}Z" style="fill:${c}"/>`;
+  };
   return box(
     w,
     h,
     screen(
-      `<defs>${MEADOW_GREEN}</defs><path d="${far}" style="fill:#94c9a6"/><path d="${mid}" style="fill:#8acb58"/><path d="${near}" style="fill:url(#meadow-meadow)"/>`
+      `<defs>${MEADOW_GREEN}</defs>${line(y, 0.09, '#a5cfdc')}${line(y + M * 0.1, 0.09, '#9ad09b')}${line(y + M * 0.26, 0.08, 'url(#meadow-meadow)')}`
     ),
     'meadow-cut'
   );
@@ -152,7 +259,7 @@ const drifting = (size, x, y, w, h, drawing) =>
     drawing
   );
 @@css
-/* a flower swaying where it is */
+/* a tuft of grass swaying where it is */
 .meadow-rock {
   will-change: transform;
   animation: meadow-rock 4s ease-in-out infinite alternate;
@@ -171,27 +278,26 @@ const drifting = (size, x, y, w, h, drawing) =>
 }
 @@paper linear-gradient(#93c7f5, #d3eaff)
 @@items
-{ id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
-{ id: 'orange-butterfly', name: { en: 'Orange butterfly', es: 'Mariposa naranja' }, draw: (s) => butterfly(s, 0) },
+{ id: 'rabbit', name: { en: 'Rabbit', es: 'Conejo' }, draw: (s) => rabbit(s) },
+{ id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => cottage(s) },
 { id: 'hills', name: { en: 'Rolling hills', es: 'Colinas' }, fills: true, wide: true, draw: (w, h) => hills(w, h) },
-{ id: 'white-flower', name: { en: 'White flower', es: 'Flor blanca' }, draw: (s) => flower(s) },
-{ id: 'pink-flower', name: { en: 'Pink flower', es: 'Flor rosa' }, draw: (s) => flower(s, '#f7a8c8') },
+{ id: 'poppy', name: { en: 'Poppy', es: 'Amapola' }, draw: (s) => flower(s, 'poppy') },
+{ id: 'orange-butterfly', name: { en: 'Orange butterfly', es: 'Mariposa naranja' }, draw: (s) => butterfly(s, 0) },
 { id: 'patch', name: { en: 'Flowers in the grass', es: 'Flores en la hierba' }, fills: true, wide: true, draw: (w, h) => patch(w, h) },
-{ id: 'pink-butterfly', name: { en: 'Pink butterfly', es: 'Mariposa rosa' }, draw: (s) => butterfly(s, 2) },
-{ id: 'white-butterfly', name: { en: 'White butterfly', es: 'Mariposa blanca' }, draw: (s) => butterfly(s, 1) },
-{ id: 'yellow-flower', name: { en: 'Yellow flower', es: 'Flor amarilla' }, draw: (s) => flower(s, '#ffe066') },
-{ id: 'lilac-flower', name: { en: 'Lilac flower', es: 'Flor lila' }, draw: (s) => flower(s, '#cdb0f5') },
+{ id: 'daisy', name: { en: 'Daisy', es: 'Margarita' }, draw: (s) => flower(s) },
+{ id: 'sheep', name: { en: 'Sheep', es: 'Oveja' }, draw: (s) => sheep(s) },
+{ id: 'wild-flowers', name: { en: 'Wild flowers', es: 'Flores silvestres' }, draw: (s) => flowerPatch(s) },
+{ id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
+{ id: 'oak', name: { en: 'Oak tree', es: 'Roble' }, draw: (s) => oak(s) },
+{ id: 'cornflower', name: { en: 'Cornflower', es: 'Aciano' }, draw: (s) => flower(s, 'cornflower') },
 { id: 'tall-grass', name: { en: 'Tall grass', es: 'Hierba alta' }, fills: true, wide: true, draw: (w, h) => grass(w, h) },
+{ id: 'blue-butterfly', name: { en: 'Blue butterfly', es: 'Mariposa azul' }, draw: (s) => butterfly(s, 3) },
+{ id: 'dandelion', name: { en: 'Dandelion clock', es: 'Diente de león' }, draw: (s) => flower(s, 'clock') },
+{ id: 'seeds', name: { en: 'Dandelion seeds', es: 'Semillas de diente de león' }, fills: true, draw: (w, h) => driftingSeeds(w, h) },
+{ id: 'foxglove', name: { en: 'Foxglove', es: 'Dedalera' }, draw: (s) => flower(s, 'foxglove') },
+{ id: 'pink-butterfly', name: { en: 'Pink butterfly', es: 'Mariposa rosa' }, draw: (s) => butterfly(s, 2) },
+{ id: 'buttercups', name: { en: 'Buttercups', es: 'Botones de oro' }, draw: (s) => flower(s, 'buttercups') },
+{ id: 'clover', name: { en: 'Clover', es: 'Trébol' }, draw: (s) => flower(s, 'clover') },
+{ id: 'white-butterfly', name: { en: 'White butterfly', es: 'Mariposa blanca' }, draw: (s) => butterfly(s, 1) },
 { id: 'tuft', name: { en: 'Tuft of grass', es: 'Mata de hierba' }, draw: (s) => tuft(s) },
 { id: 'wisps', name: { en: 'Wisps of cloud', es: 'Jirones de nube' }, fills: true, draw: (w, h) => wisps(w, h) },
-@@edit js
-<<<
-function butterfly(c, edge) {
-===
-function butterflyDrawing(c, edge) {
->>>
-<<<
-      el('meadow-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterfly(...colours))
-===
-      el('meadow-flap', { '--sd': `${fx(between(r, 0.18, 0.26))}s` }, butterflyDrawing(...colours))
->>>

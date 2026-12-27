@@ -1,8 +1,10 @@
 @@about
-A fair on a summer afternoon: a big wheel turning with its cars hanging level, a roundabout whose horses rise and fall, a helter-skelter, striped tents, pennants, bunting and bulbs. It's all SVG, moved by CSS.
+A fair on a summer afternoon: a big wheel turning with its cars hanging level, a roundabout whose horses rise and fall, a slide tower with someone always on their way down, striped tents, stalls, toy ducks to hook, pennants, bunting, bulbs, and hot-air balloons over it all. It's all SVG, moved by CSS.
 @@one bigWheelOnLegs
 @@call bigWheelOnLegs(320)
-@@win Confetti bursts up from both sides and streamers fly, while the wheel and the horses race.
+@@win Confetti bursts up from both sides, streamers fly and balloons are let go all over the fair, while the wheel and the horses race.
+@@rename
+stall booth
 @@things
 /** The big wheel, `size` px tall, turning, with its cars hanging level. */
 export function bigWheelOnLegs(size) {
@@ -17,7 +19,7 @@ export function bigWheelOnLegs(size) {
 
 /** The roundabout, `size` px across, its horses rising and falling. */
 export function carousel(size) {
-  const [x, y, cw] = [size / 2, size * 0.93, size * 0.9];
+  const [x, y, cw] = [size * 0.48, size * 0.9, size * 0.84];
   return box(size, size, roundabout(x, y, cw) + bulbs(roofBulbs(x, y, cw)));
 }
 
@@ -35,13 +37,14 @@ export const carouselHorse = (size, color = FAIR[1]) =>
       sprite('fairground-canter', size * 0.03, size * 0.145, size * 0.94, size * 0.705, '0 0 40 30', horse(color))
   );
 
-/** The helter-skelter, `size` px tall. */
+/** The slide tower, `size` px tall, with someone going down it over and over. */
 export const slideTower = (size) =>
   box(
     size,
     size,
-    screen(put(helterSkelter(size * 0.27, size * 0.79), size * 0.54, size * 0.97, 1)) +
-      pennant(size * 0.54, size * 0.97 - size * 0.79 * 1.17, size * 0.12, FAIR[1], 1.2)
+    screen(put(helterSkelter(size * 0.75), size * 0.52, size * 0.96, 1)) +
+      slider(size * 0.52, size * 0.96, size * 0.75, 5, 7, 1.2) +
+      pennant(size * 0.52, size * 0.96 - size * 0.75 * 1.235, size * 0.12, FAIR[1], 1.2)
   );
 
 /** A striped show tent with its pennant flying, `size` px across. */
@@ -49,19 +52,63 @@ export const showTent = (size, color = FAIR[0]) =>
   box(
     size,
     size,
-    screen(put(tent(size * 0.96, size * 0.88, color), size / 2, size * 0.96, 1)) +
-      pennant(size / 2, size * 0.96 - size * 0.88 * 1.02, size * 0.13, color, 1.2)
+    screen(put(tent(size * 0.86, size * 0.84, color), size / 2, size * 0.94, 1)) +
+      pennant(size / 2, size * 0.94 - size * 0.84 * 1.02, size * 0.13, color, 1.2)
   );
 
-/** One of the big wheel's cars, `size` px tall, rocking. */
-export const wheelCabin = (size, color = FAIR[2]) =>
+/** One of the big wheel's cars, `size` px tall, rocking, with one or two people in it. Another `who` is somebody else. */
+export const wheelCabin = (size, color = FAIR[2], who = 1) =>
   box(
     size,
     size,
     el(
       'fairground-rock',
-      { left: `${fx(size * 0.116)}px`, top: '0', width: `${fx(size * 0.768)}px`, height: `${fx(size * 0.96)}px` },
-      wheelCar(color)
+      { left: `${fx(size * 0.105)}px`, top: '0', width: `${fx(size * 0.79)}px`, height: `${fx(size * 0.96)}px` },
+      wheelCar(color, who)
+    )
+  );
+
+/** A fair stall with someone at the counter, `size` px tall. kind: 'popcorn' or 'floss' (candy floss on sticks). */
+export const stall = (size, kind = 'popcorn') =>
+  box(
+    size,
+    size,
+    screen(
+      put(booth(seeded(3), size * 0.76, FAIR[kind === 'popcorn' ? 0 : 2], kind, kind === 'popcorn' ? 4 : 1), size / 2, size * 0.96, 1)
+    )
+  );
+
+/** A hook-a-duck pool, `size` px across, its toy ducks bobbing. */
+export const hookADuck = (size) => box(size, size, duckPool(seeded(1), size / 2, size * 0.72, size * 0.94));
+
+/** A toy duck, `size` px across, bobbing on the water. */
+export const toyDuck = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.8)}" rx="${fx(size * 0.44)}" ry="${fx(size * 0.09)}" style="fill:#79cbe6"/><path d="M${fx(size * 0.2)} ${fx(size * 0.83)}q${fx(size * 0.07)} ${fx(-size * 0.02)} ${fx(size * 0.14)} 0M${fx(size * 0.62)} ${fx(size * 0.85)}q${fx(size * 0.06)} ${fx(-size * 0.018)} ${fx(size * 0.12)} 0" style="fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:${fx(size * 0.012)};stroke-linecap:round"/>`
+    ) +
+      sprite('fairground-bob', 0, 0, size, size, '-14 -21.500 29 29', DUCK)
+  );
+
+/** A bunch of balloons, `size` px tall, swaying on their strings. */
+export const balloonBunch = (size) =>
+  box(
+    size,
+    size,
+    rocker(size / 2, size * 0.98, [size * 0.48, size * 0.98, size * 0.48, size * 0.02], balloons(size * 0.88), { turn: 3, secs: 4 })
+  );
+
+/** A hot-air balloon, `size` px tall, drifting where it is. c1, c2: its stripes. */
+export const hotAirBalloon = (size, c1 = FAIR[0], c2 = CREAM) =>
+  box(
+    size,
+    size,
+    el(
+      'fairground-drift',
+      { left: `${fx(size * 0.17)}px`, top: `${fx(size * 0.03)}px`, width: `${fx(size * 0.66)}px`, height: `${fx(size * 0.924)}px` },
+      hotAir(c1, c2)
     )
   );
 
@@ -141,6 +188,32 @@ export const streamer = (size, color = FAIR[4]) =>
     )
   );
 @@css
+/* a toy duck on the water */
+.fairground-bob {
+  will-change: transform;
+  animation: fairground-bob 2.2s ease-in-out infinite alternate;
+}
+@keyframes fairground-bob {
+  from {
+    transform: translateY(1.5%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-2.5%) rotate(5deg);
+  }
+}
+/* a hot-air balloon, drifting */
+.fairground-drift {
+  will-change: transform;
+  animation: fairground-drift 6s ease-in-out infinite alternate;
+}
+@keyframes fairground-drift {
+  from {
+    transform: translate(-4%, 1.5%) rotate(-1.5deg);
+  }
+  to {
+    transform: translate(4%, -2%) rotate(1.5deg);
+  }
+}
 /* a horse going up and down its pole */
 .fairground-canter {
   will-change: transform;
@@ -201,10 +274,16 @@ export const streamer = (size, color = FAIR[4]) =>
 { id: 'carousel', name: { en: 'Carousel', es: 'Carrusel' }, draw: (s) => carousel(s) },
 { id: 'horse', name: { en: 'Carousel horse', es: 'Caballito' }, draw: (s) => carouselHorse(s) },
 { id: 'red-tent', name: { en: 'Red tent', es: 'Carpa roja' }, draw: (s) => showTent(s) },
+{ id: 'ducks', name: { en: 'Hook-a-duck', es: 'Pesca de patitos' }, draw: (s) => hookADuck(s) },
 { id: 'bunting', name: { en: 'Bunting', es: 'Banderines' }, fills: true, wide: true, draw: (w, h) => strungBunting(w, h) },
 { id: 'tower', name: { en: 'Slide tower', es: 'Torre con tobogán' }, draw: (s) => slideTower(s) },
+{ id: 'popcorn', name: { en: 'Popcorn stall', es: 'Puesto de palomitas' }, draw: (s) => stall(s) },
+{ id: 'hot-air', name: { en: 'Hot-air balloon', es: 'Globo aerostático' }, draw: (s) => hotAirBalloon(s) },
 { id: 'cabin', name: { en: 'Ferris wheel car', es: 'Cabina de la noria' }, draw: (s) => wheelCabin(s) },
 { id: 'teal-tent', name: { en: 'Teal tent', es: 'Carpa turquesa' }, draw: (s) => showTent(s, FAIR[1]) },
+{ id: 'balloons', name: { en: 'Balloons', es: 'Globos' }, draw: (s) => balloonBunch(s) },
+{ id: 'floss', name: { en: 'Candy floss stall', es: 'Puesto de algodón de azúcar' }, draw: (s) => stall(s, 'floss') },
+{ id: 'duck', name: { en: 'Toy duck', es: 'Patito de juguete' }, draw: (s) => toyDuck(s) },
 { id: 'confetti', name: { en: 'Confetti', es: 'Confeti' }, fills: true, draw: (w, h) => confetti(w, h) },
 { id: 'fence', name: { en: 'Picket fence', es: 'Valla de madera' }, fills: true, wide: true, draw: (w, h) => fence(w, h) },
 { id: 'pennant', name: { en: 'Pennant', es: 'Banderín' }, draw: (s) => flyingPennant(s) },

@@ -27,6 +27,15 @@
   stroke-linejoin: round;
 }
 
+.notebook-shape {
+  will-change: transform;
+}
+
+.notebook-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
 .notebook-full {
   position: absolute;
   inset: 0;
@@ -119,7 +128,91 @@
   position: absolute;
 }
 
-/* the win: airplanes take off together... */
+/* the win: a line that draws itself, and the pencil that draws it: it comes in (0.3s), goes through the
+   star's five points and back to the first (1.3s), and leaves... */
+.notebook-draw {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.005;
+  animation: notebook-draw var(--d) linear var(--t) both;
+}
+@keyframes notebook-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.notebook-drawer {
+  will-change: transform;
+  animation: notebook-drawer 1.9s linear both;
+}
+@keyframes notebook-drawer {
+  0% {
+    transform: translate(var(--far), calc(var(--y0) * 0.4));
+  }
+  15.8% {
+    transform: translate(var(--x0), var(--y0));
+  }
+  29.5% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  43.2% {
+    transform: translate(var(--x2), var(--y2));
+  }
+  56.8% {
+    transform: translate(var(--x3), var(--y3));
+  }
+  70.5% {
+    transform: translate(var(--x4), var(--y4));
+  }
+  84.2% {
+    transform: translate(var(--x5), var(--y5));
+  }
+  100% {
+    transform: translate(var(--far), calc(var(--y0) * 1.4));
+  }
+}
+
+/* ...then the yellow one goes across it, to and fro (notebook-scrub) */
+.notebook-crayon {
+  opacity: 0;
+  will-change: transform;
+  animation: notebook-crayon 1.7s linear 1.25s both;
+}
+@keyframes notebook-crayon {
+  0% {
+    transform: translate(var(--far), var(--y1));
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  17.6% {
+    transform: translate(var(--x0), var(--y0));
+  }
+  82.4% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  100% {
+    transform: translate(var(--far), calc(var(--y1) * 4));
+    opacity: 1;
+  }
+}
+
+.notebook-scrub {
+  width: 100%;
+  height: 100%;
+  animation: notebook-scrub 0.09s ease-in-out 1.55s 12 alternate both;
+}
+@keyframes notebook-scrub {
+  from {
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1));
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* airplanes take off together... */
 .notebook-launch {
   opacity: 0;
   animation: notebook-launch var(--d) cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--t) both;

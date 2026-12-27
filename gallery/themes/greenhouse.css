@@ -44,13 +44,6 @@
   height: 100%;
 }
 
-/* a win's cluster of small things: one moving piece, its bits painted on the
-   sheet inside it (cluster in greenhouse.js) */
-.greenhouse-cluster > i {
-  position: absolute;
-  inset: 0;
-}
-
 .greenhouse-float {
   animation: greenhouse-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
 }
@@ -253,7 +246,40 @@
   }
 }
 
-/* ...blossom bursting open: each burst one piece (js: cluster), opening out and turning */
+/* ...flowers springing up along the bench */
+.greenhouse-sprout {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: greenhouse-sprout 3s var(--t) both;
+}
+@keyframes greenhouse-sprout {
+  0% {
+    transform: scale(0.3, 0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  16% {
+    transform: scale(0.94, 1.08) rotate(var(--turn));
+    animation-timing-function: ease-in-out;
+  }
+  24% {
+    transform: rotate(calc(var(--turn) * -0.6));
+  }
+  45% {
+    transform: rotate(var(--turn));
+  }
+  82% {
+    transform: rotate(calc(var(--turn) * -0.4));
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--turn)) scale(1, 0.94);
+    opacity: 0;
+  }
+}
+
+/* ...blossom bursting open: each burst one piece, opening out and turning */
 .greenhouse-bloom {
   opacity: 0;
   will-change: transform, opacity;

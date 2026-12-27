@@ -28,6 +28,15 @@
   stroke-linejoin: round;
 }
 
+.sunflower-shape {
+  will-change: transform;
+}
+
+.sunflower-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
 .sunflower-full {
   position: absolute;
   inset: 0;
@@ -161,6 +170,75 @@
   }
 }
 
+/* the wheel of the farm's wind pump */
+.sunflower-fan {
+  will-change: transform;
+  animation: sunflower-spin 6s linear infinite;
+}
+@keyframes sunflower-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* geese going over, far off */
+.sunflower-vee {
+  will-change: transform;
+  animation: sunflower-vee var(--d) linear var(--delay) infinite;
+}
+@keyframes sunflower-vee {
+  to {
+    transform: translate(var(--far), var(--dy));
+  }
+}
+
+/* the goldfinch: a few pecks at the seeds, and a look round */
+.sunflower-peck {
+  position: absolute;
+  will-change: transform;
+  animation: sunflower-peck 6.5s ease-in-out infinite;
+}
+@keyframes sunflower-peck {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20% {
+    transform: rotate(24deg);
+  }
+  8%,
+  16% {
+    transform: rotate(9deg);
+  }
+  45%,
+  60% {
+    transform: rotate(-7deg);
+  }
+  66%,
+  82% {
+    transform: rotate(3deg);
+  }
+}
+
+/* a bee's wings */
+.sunflower-buzz {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 34%;
+  animation: sunflower-buzz 0.09s linear infinite alternate;
+}
+@keyframes sunflower-buzz {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.55) rotate(5deg);
+  }
+}
+
 /* a row of the field moving in the wind */
 .sunflower-row {
   transform-origin: 50% 100%;
@@ -257,6 +335,56 @@
   100% {
     transform: scale(1.1) rotate(var(--spin));
     opacity: 0;
+  }
+}
+
+/* finches flying up out of the field, their wings beating */
+.sunflower-flee {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: sunflower-flee var(--d) cubic-bezier(0.35, 0.2, 0.7, 0.8) var(--t) both;
+}
+@keyframes sunflower-flee {
+  0% {
+    transform: scaleX(var(--way)) rotate(var(--tilt)) scale(0.4);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.3), calc(var(--up) * 0.5)) scaleX(var(--way)) rotate(var(--tilt));
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scaleX(var(--way)) rotate(calc(var(--tilt) * 0.4));
+    opacity: 0;
+  }
+}
+
+.sunflower-flee > svg,
+.sunflower-wings > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sunflower-wings {
+  position: absolute;
+  inset: 0;
+  transform-origin: 56% 58%;
+  will-change: transform;
+  animation: sunflower-wings var(--d) ease-in-out infinite alternate;
+}
+@keyframes sunflower-wings {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.75);
   }
 }
 

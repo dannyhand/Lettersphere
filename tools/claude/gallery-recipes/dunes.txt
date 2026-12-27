@@ -1,11 +1,49 @@
 @@about
-A desert in the morning: a pale sun, mesas on the horizon, dune after dune, a line of camels crossing far off, cacti, birds, sand blowing off the crests, and a tumbleweed. It's all SVG, moved by CSS.
+A desert in the morning: a pale sun, a town of mud brick on the horizon, dune after dune with their crests winding down, a line of camels crossing, tents and palms by a pool, a fennec in the grass close by, birds, sand blowing off the crests, and a tumbleweed. It's all SVG, moved by CSS.
 @@one camel
 @@call camel(160)
-@@win A gust: sand streams across the screen and tumbleweeds bowl through.
+@@win A warm wind streams across, and behind it the desert comes into flower.
+@@rename
+tuft grassTuft
+fennec sitting
+kasbah brickTown
+pool water
 @@things
-/** A camel, `size` px long, walking where it is. */
-export const camel = (size) => box(size, size, camelAt(0, size * 0.12, size * 0.75, 1.7, 0));
+/** A fennec, the little fox of the desert, `size` px tall: its tail swishes, and now and then it turns an ear. */
+export const fennec = (size) => box(size, size, sitting(size * 0.48, size * 0.97, size * 0.98));
+
+/** A camel, `size` px long, walking where it is. cloth: which cloth it wears (1 to 3), or 0 for one with a rider. */
+export const camel = (size, cloth = 1) =>
+  cloth
+    ? box(size, size, camelAt(0, size * 0.12, size * 0.75, 1.7, 0, cloth))
+    : box(size, size, camelAt(size * 0.08, size * 0.3, size * 0.64, 1.7, 0, 0));
+
+/** An oasis: a pool with palms and tents by it, filling a box of `w` x `h` px. */
+export function oasis(w, h, seed = 12) {
+  const r = seeded(seed);
+  const s = Math.min(w * 0.5, h * 0.92);
+  const [x, y] = [w * (w > h * 1.4 ? 0.4 : 0.36), h * 0.76];
+  let front = land([[0, h * 0.62], [w * 0.3, h * 0.59], [w * 0.7, h * 0.63], [w, h * 0.6]], w, h, SAND[2][2]);
+  let crowns = '';
+  /** Plant a palm: where (in parts of the oasis's size), how tall, which way it leans. */
+  const palm = (dx, dy, tall, lean, secs) => {
+    const [trunk, crown] = datePalm(r, x + s * dx, y + s * dy, s * tall, lean, secs);
+    front += trunk;
+    crowns += crown;
+  };
+  palm(-0.42, -0.1, 0.62, -1, 6);
+  front += put(TENT, x + s * 0.95, y - s * 0.12, (s * 0.4) / 60);
+  palm(-0.2, -0.13, 0.74, 0.8, 7.2);
+  front += put(LONG_TENT, x + s * 0.62, y + s * 0.03, (s * 0.62) / 92) + water(x, y, s * 0.92);
+  for (const [dx, dy, k] of [[-0.5, 0.02, 0.12], [-0.4, 0.09, 0.1], [0.44, 0.07, 0.11], [-0.1, -0.11, 0.09], [0.12, -0.11, 0.1]])
+    front += put(grassTuft(r, 100, ['#8fae58', '#5f8a45']), x + s * dx, y + s * dy, (s * k) / 100);
+  palm(0.36, 0.09, 0.56, 1, 5.4);
+  return box(w, h, screen(front) + crowns, 'dunes-cut');
+}
+
+/** A prickly pear in fruit, `size` px across. */
+export const pricklyPear = (size) =>
+  leaning(size, size * 0.98, size * 0.88, '1 0 58 52', `<ellipse cx="33" cy="50.4" rx="20" ry="2.2" style="fill:#8f5a30;fill-opacity:.3"/>${PRICKLY_PEAR}`);
 
 /** Four camels crossing a ridge of sand, over and over, filling a box of `w` x `h` px. */
 export function camelCaravan(w, h) {
@@ -19,19 +57,20 @@ export function camelCaravan(w, h) {
   const cross = ((w + long) * pace) / (2 * reach);
   let camels = '';
   for (let i = 0; i < n; i++)
-    camels += camelAt((long / n) * i, i % 2 ? ch * 0.03 : 0, ch, pace, pace * i * 0.29);
-  const ridge = [
-    { base: y, amp: ch * 0.03, n: 3, light: '#f3d9b4' },
-    { base: y + ch * 0.62, amp: ch * 0.12, n: 2, light: '#f0cc9b', dark: '#dcae7d' },
-  ];
+    camels += camelAt((long / n) * i, i % 2 ? ch * 0.03 : 0, ch, pace, pace * i * 0.29, n - 1 - i);
+  const r = seeded(4);
+  /** One of the dunes behind them, f of the way across. */
+  const hill = (f, tall, i) =>
+    dune(r, { x: w * f, y: y - ch * 0.1, w: ch * 5, tall: ch * tall, deep: ch * 0.7, id: `sand-hill${i}`, colours: SAND[1] });
+  const sand = land([[0, y - ch * 0.1], [w * 0.5, y - ch * 0.12], [w, y - ch * 0.1]], w, h, SAND[1][2]);
   return box(
     w,
     h,
-    screen(duneLayers(seeded(4), w, h + ch, ridge)) +
+    screen(sand + hill(0.86, 0.5, 0) + hill(0.24, 0.75, 1)) +
       el(
         'dunes-walk',
         {
-          top: `${fx(y - ch * 0.93)}px`,
+          top: `${fx(y - ch * 0.93 + ch * 0.12)}px`,
           width: `${fx(long)}px`,
           height: `${fx(ch)}px`,
           '--d': `${fx(cross)}s`,
@@ -43,13 +82,39 @@ export function camelCaravan(w, h) {
   );
 }
 
-/** A saguaro cactus, `size` px tall. */
-export const saguaro = (size) =>
-  standing(size, 0.476, '0 0 40 84', `<ellipse cx="22" cy="82.6" rx="17" ry="2.2" style="fill:#a8713f;fill-opacity:.35"/>${cactus('#6f9a67', '#4f7a51')}`);
+/** A date palm, `size` px tall, its crown swaying. */
+export function palmTree(size, seed = 8) {
+  const [trunk, crown] = datePalm(seeded(seed), size * 0.42, size * 0.95, size * 0.9, 1, 6);
+  return box(size, size, screen(`<ellipse cx="${fx(size * 0.5)}" cy="${fx(size * 0.95)}" rx="${fx(size * 0.2)}" ry="${fx(size * 0.02)}" style="fill:#8f5a30;fill-opacity:.3"/>${trunk}`) + crown);
+}
 
-/** A prickly pear in fruit, `size` px across. */
-export const pricklyPear = (size) =>
-  standing(size * 0.98, 1.11, '1 0 58 52', `<ellipse cx="33" cy="50.4" rx="20" ry="2.2" style="fill:#a8713f;fill-opacity:.35"/>${PRICKLY_PEAR}`);
+/** A long low tent, its front open on rugs and cushions, `size` px across. */
+export const longTent = (size) => box(size, size, `<svg viewBox="-53 -67 112 112">${LONG_TENT}</svg>`);
+
+/** A round tent with a pennant, `size` px tall. */
+export const roundTent = (size) => box(size, size, `<svg viewBox="-35 -65 79 79">${TENT}</svg>`);
+
+/** A town of mud brick, `size` px across. */
+export const mudBrickTown = (size) =>
+  box(
+    size,
+    size,
+    screen(
+      `<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.68)}" rx="${fx(size * 0.5)}" ry="${fx(size * 0.04)}" style="fill:#f0c588"/>${brickTown(size / 2, size * 0.69, size * 0.94)}`
+    )
+  );
+
+/** Dune after dune, filling a box of `w` x `h` px. Another `seed` piles them another way. */
+export const sandDunes = (w, h, seed = 71) =>
+  box(w, h, screen(duneRows(seeded(seed), w, h, h * 0.2, 'sand-pile').rows.join('')), 'dunes-cut');
+
+/** A patch of desert flowers, `size` px across, that comes up again every few seconds. */
+export const desertFlowers = (size, seed = 5) =>
+  box(
+    size,
+    size,
+    sprite('dunes-grow', 0, size * 0.28, size, size * 0.46, `${fx(-size / 2)} ${fx(-size * 0.42)} ${fx(size)} ${fx(size * 0.46)}`, bloomPatch(seeded(seed), size, 17, [DESERT_BLOOMS[0], DESERT_BLOOMS[3]]))
+  );
 
 /** A tumbleweed, `size` px across, rolling where it is. Another `seed` tangles it another way. */
 export const rollingTumbleweed = (size, seed = 71) =>
@@ -63,17 +128,6 @@ export const rollingTumbleweed = (size, seed = 71) =>
     )
   );
 
-/** A flat-topped mesa, `size` px across. */
-export const flatMesa = (size) =>
-  box(
-    size,
-    size,
-    screen(
-      `<ellipse cx="${fx(size / 2)}" cy="${fx(size * 0.68)}" rx="${fx(size * 0.5)}" ry="${fx(size * 0.045)}" style="fill:#f0cc9b"/>` +
-        mesa(size / 2, size * 0.69, size * 0.94, size * 0.34)
-    )
-  );
-
 /** The morning sun, `size` px across, its glow breathing. */
 export const sun = (size) =>
   box(
@@ -83,12 +137,6 @@ export const sun = (size) =>
       screen(`<circle cx="${fx(size / 2)}" cy="${fx(size / 2)}" r="${fx(size * 0.24)}" style="fill:#fffbe9"/>`)
   );
 
-/** Dune after dune, filling a box of `w` x `h` px. Another `seed` piles them another way. */
-export function sandDunes(w, h, seed = 71) {
-  const hz = h * 0.16;
-  return box(w, h, screen(duneLayers(seeded(seed), w, h, duneRows(hz, h, Math.min(w, h * 1.4)))), 'dunes-cut');
-}
-
 /** A bird soaring, `size` px across. */
 export const bird = (size) =>
   box(
@@ -96,9 +144,20 @@ export const bird = (size) =>
     size,
     el(
       'dunes-soar',
-      { left: `${fx(size * 0.05)}px`, top: `${fx(size * 0.32)}px`, width: `${fx(size * 0.9)}px`, height: `${fx(size * 0.315)}px` },
+      { left: `${fx(size * 0.05)}px`, top: `${fx(size * 0.31)}px`, width: `${fx(size * 0.9)}px`, height: `${fx(size * 0.36)}px` },
       SOARER
     )
+  );
+
+/** A tuft of dry grass, `size` px tall, moving in the wind. */
+export const dryGrass = (size, seed = 3) =>
+  box(
+    size,
+    size,
+    rocker(size / 2, size * 0.94, [size * 0.5, size * 0.94, size * 0.5, size * 0.06], grassTuft(seeded(seed), size * 0.9, ['#d9bd6b', '#a98a45'], 15), {
+      turn: 3,
+      secs: 4,
+    })
   );
 
 /** Sand on the wind, streaming across a box of `w` x `h` px. */
@@ -109,7 +168,7 @@ export function sandOnTheWind(w, h) {
   for (let i = 0; i < n; i++) {
     const long = i % 3 === 0;
     const d = between(r, 1.8, 3.4);
-    grains += el('dunes-grain dunes-stream', {
+    grains += el('dunes-stream', {
       top: `${fx((((i * 0.618034) % 1) * 96 + 2))}cqh`,
       width: `${fx(long ? between(r, 18, 36) : between(r, 1.4, 2.8))}cqmin`,
       height: `${fx(long ? 0.8 : between(r, 1.4, 2.8))}cqmin`,
@@ -121,25 +180,56 @@ export function sandOnTheWind(w, h) {
   return box(w, h, grains, 'dunes-cut');
 }
 @@helpers
-/** Something growing in the sand, `h` px tall and `wide` times that across, in the middle of a box, swaying a hair. */
-function standing(size, wide, view, art) {
-  const h = wide > 1 ? size / wide : size;
-  return box(
-    size,
-    size,
-    el(
-      'dunes-cactus',
-      {
-        left: `${fx((size - h * wide) / 2)}px`,
-        top: `${fx((size - h) / 2)}px`,
-        width: `${fx(h * wide)}px`,
-        height: `${fx(h)}px`,
-      },
-      `<svg viewBox="${view}" style="width:100%;height:100%;overflow:visible">${art}</svg>`
-    )
-  );
-}
+/** Something growing in the sand, w x h px, in the middle of a square of `size` px, swaying a hair. */
+const leaning = (size, w, h, view, art) =>
+  box(size, size, sprite('dunes-lean', (size - w) / 2, (size - h) / 2, w, h, view, art));
 @@css
+/* a plant swaying a hair */
+.dunes-lean {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: dunes-lean 6s ease-in-out infinite alternate;
+}
+@keyframes dunes-lean {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+/* flowers coming up, over and over */
+.dunes-grow {
+  transform-origin: 50% 96%;
+  will-change: transform, opacity;
+  animation: dunes-grow 9s ease-in-out infinite;
+}
+@keyframes dunes-grow {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  7% {
+    transform: scale(1.1) rotate(1.5deg);
+  }
+  12% {
+    transform: scale(0.97) rotate(-1.5deg);
+  }
+  20%,
+  60% {
+    transform: scale(1) rotate(1.2deg);
+  }
+  40%,
+  80% {
+    transform: scale(1) rotate(-1.2deg);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
 /* the line of camels, walking from one side of its box to the other */
 .dunes-walk {
   left: 0;
@@ -205,6 +295,7 @@ function standing(size, wide, view, art) {
 /* sand streaming past */
 .dunes-stream {
   left: 0;
+  border-radius: 50%;
   background: #e6bd84;
   will-change: transform;
   animation: dunes-stream var(--d) linear var(--delay) infinite;
@@ -219,13 +310,20 @@ function standing(size, wide, view, art) {
 }
 @@paper linear-gradient(#c8e2ea, #e9ecdc 42%, #fbe7c4)
 @@items
+{ id: 'fennec', name: { en: 'Fennec fox', es: 'Zorro fénec' }, draw: (s) => fennec(s) },
 { id: 'camel', name: { en: 'Camel', es: 'Camello' }, draw: (s) => camel(s) },
-{ id: 'cactus', name: { en: 'Cactus', es: 'Cactus' }, draw: (s) => saguaro(s) },
-{ id: 'dunes', name: { en: 'Sand dunes', es: 'Dunas de arena' }, fills: true, wide: true, draw: (w, h) => sandDunes(w, h) },
-{ id: 'tumbleweed', name: { en: 'Tumbleweed', es: 'Planta rodadora' }, draw: (s) => rollingTumbleweed(s) },
+{ id: 'oasis', name: { en: 'Oasis', es: 'Oasis' }, fills: true, wide: true, draw: (w, h) => oasis(w, h) },
+{ id: 'long-tent', name: { en: 'Desert tent', es: 'Tienda del desierto' }, draw: (s) => longTent(s) },
 { id: 'prickly-pear', name: { en: 'Prickly pear', es: 'Nopal' }, draw: (s) => pricklyPear(s) },
 { id: 'caravan', name: { en: 'Camel caravan', es: 'Caravana de camellos' }, fills: true, wide: true, draw: (w, h) => camelCaravan(w, h) },
-{ id: 'mesa', name: { en: 'Mesa', es: 'Meseta' }, draw: (s) => flatMesa(s) },
-{ id: 'sun', name: { en: 'Morning sun', es: 'Sol de la mañana' }, draw: (s) => sun(s) },
+{ id: 'palm', name: { en: 'Date palm', es: 'Palmera datilera' }, draw: (s) => palmTree(s) },
+{ id: 'rider', name: { en: 'Camel rider', es: 'Jinete en camello' }, draw: (s) => camel(s, 0) },
+{ id: 'town', name: { en: 'Mud-brick town', es: 'Pueblo de adobe' }, draw: (s) => mudBrickTown(s) },
+{ id: 'dunes', name: { en: 'Sand dunes', es: 'Dunas de arena' }, fills: true, wide: true, draw: (w, h) => sandDunes(w, h) },
+{ id: 'flowers', name: { en: 'Desert flowers', es: 'Flores del desierto' }, draw: (s) => desertFlowers(s) },
+{ id: 'round-tent', name: { en: 'Round tent', es: 'Tienda redonda' }, draw: (s) => roundTent(s) },
+{ id: 'tumbleweed', name: { en: 'Tumbleweed', es: 'Planta rodadora' }, draw: (s) => rollingTumbleweed(s) },
 { id: 'bird', name: { en: 'Soaring bird', es: 'Ave planeando' }, draw: (s) => bird(s) },
+{ id: 'sun', name: { en: 'Morning sun', es: 'Sol de la mañana' }, draw: (s) => sun(s) },
+{ id: 'grass', name: { en: 'Dry grass', es: 'Hierba seca' }, draw: (s) => dryGrass(s) },
 { id: 'sand', name: { en: 'Sand on the wind', es: 'Arena al viento' }, fills: true, draw: (w, h) => sandOnTheWind(w, h) },

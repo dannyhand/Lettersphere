@@ -1,8 +1,8 @@
 @@about
-A watercolor painting: washes of colour drifting and swelling over textured paper, their paints bleeding into each other and drying darker at the rim, sprays of leaves and flowers in two corners, and drops of paint landing and spreading. It's all SVG, moved by CSS.
+A watercolor painting: washes of colour drifting and swelling over textured paper, their paints bleeding into each other and drying darker at the rim, sprays of leaves and flowers in two corners, a hummingbird on its way to one of them, and drops of paint landing and spreading. It's all SVG, moved by CSS.
 @@one flower
 @@call flower(160, 'rose')
-@@win Splashes of paint bloom out across the paper, flicking drops as they go.
+@@win Splashes of paint bloom out across the paper, flicking drops as they go, and each one dries into a flower. A hummingbird darts in, stops at one, and is off again.
 @@things
 /** A wash of paint, `size` px across, swelling and turning a little. color, and second (what bleeds into it): 'rose', 'peach', 'lavender', 'teal', 'blue', 'sap', 'leaf' or 'ochre'. Another `seed` spreads it another way. */
 export const paintWash = (size, color = 'rose', second = 'lavender', seed = 45) =>
@@ -19,6 +19,9 @@ export const flower = (size, color = 'rose', seed = 12) =>
     size,
     el('watercolor-nod', whole(size), `<svg viewBox="-112 -112 224 224">${paintedFlower(seeded(seed), 'watercolor-b0', color)}</svg>`)
   );
+
+/** A hummingbird hovering, its wings beating, in a box `size` px across. way: 1 to look left, -1 to look right. */
+export const bird = (size, way = 1) => box(size, size, hummingbird(size * (way > 0 ? 0.03 : 0.97), size * 0.54, size * 0.82, way));
 
 /** A leaf, `size` px long, on its slant. */
 export const leaf = (size, color = 'leaf', seed = 6) =>
@@ -155,6 +158,7 @@ const whole = (size) => ({ left: '0', top: '0', width: `${fx(size)}px`, height: 
 @@paper #fbf7f1
 @@items
 { id: 'rose-flower', name: { en: 'Rose flower', es: 'Flor rosa' }, draw: (s) => flower(s) },
+{ id: 'hummingbird', name: { en: 'Hummingbird', es: 'Colibrí' }, draw: (s) => bird(s) },
 { id: 'blue-wash', name: { en: 'Blue wash', es: 'Mancha azul' }, draw: (s) => paintWash(s, 'blue', 'teal', 46) },
 { id: 'spray', name: { en: 'Spray of flowers', es: 'Ramillete de flores' }, draw: (s) => spray(s) },
 { id: 'peach-wash', name: { en: 'Peach wash', es: 'Mancha melocotón' }, draw: (s) => paintWash(s, 'peach', 'rose', 47) },

@@ -62,6 +62,160 @@
     transform: translateY(var(--dy)) rotate(3deg);
   }
 }
+/* someone going down the slide tower: seen while the slide is in front of it.
+   (In parts of the tower's height; made to follow onSlide() in the js.) */
+.bf-slider {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bf-slider var(--d) linear var(--delay) infinite;
+}
+@keyframes bf-slider {
+  0% {
+    transform: translate(10.96%, 14%);
+    opacity: 1;
+  }
+  2.34% {
+    transform: translate(7.9%, 19.33%);
+    opacity: 1;
+  }
+  4.68% {
+    transform: translate(0%, 23.34%);
+    opacity: 1;
+  }
+  7.02% {
+    transform: translate(-8.2%, 25.35%);
+    opacity: 1;
+  }
+  9.37% {
+    transform: translate(-11.81%, 25.86%);
+    opacity: 1;
+  }
+  9.61% {
+    transform: translate(-11.79%, 25.88%);
+    opacity: 0;
+  }
+  18.48% {
+    transform: translate(12.6%, 37.09%);
+    opacity: 0;
+  }
+  18.73% {
+    transform: translate(12.67%, 37.72%);
+    opacity: 1;
+  }
+  21.07% {
+    transform: translate(9.11%, 43.41%);
+    opacity: 1;
+  }
+  23.41% {
+    transform: translate(0%, 47.57%);
+    opacity: 1;
+  }
+  25.76% {
+    transform: translate(-9.41%, 49.43%);
+    opacity: 1;
+  }
+  28.1% {
+    transform: translate(-13.52%, 49.57%);
+    opacity: 1;
+  }
+  28.34% {
+    transform: translate(-13.5%, 49.55%);
+    opacity: 0;
+  }
+  37.21% {
+    transform: translate(14.3%, 60.76%);
+    opacity: 0;
+  }
+  37.46% {
+    transform: translate(14.37%, 61.43%);
+    opacity: 1;
+  }
+  39.8% {
+    transform: translate(10.31%, 67.49%);
+    opacity: 1;
+  }
+  42.15% {
+    transform: translate(0%, 71.8%);
+    opacity: 1;
+  }
+  44.49% {
+    transform: translate(-10.62%, 73.51%);
+    opacity: 1;
+  }
+  46.83% {
+    transform: translate(-15.23%, 73.29%);
+    opacity: 1;
+  }
+  47.08% {
+    transform: translate(-15.2%, 73.22%);
+    opacity: 0;
+  }
+  55.95% {
+    transform: translate(16%, 84.43%);
+    opacity: 0;
+  }
+  56.19% {
+    transform: translate(16.08%, 85.15%);
+    opacity: 1;
+  }
+  57.65% {
+    transform: translate(14.33%, 89.26%);
+    opacity: 1;
+  }
+  59.1% {
+    transform: translate(9.19%, 92.88%);
+    opacity: 1;
+  }
+  60.55% {
+    transform: translate(1.81%, 95.58%);
+    opacity: 1;
+  }
+  62% {
+    transform: translate(-6.12%, 97.13%);
+    opacity: 1;
+  }
+  64.2% {
+    transform: translate(-27%, 97%);
+    opacity: 1;
+  }
+  66% {
+    transform: translate(-30%, 97.8%);
+    opacity: 1;
+  }
+  94% {
+    transform: translate(-30%, 97.8%);
+    opacity: 1;
+  }
+  96% {
+    transform: translate(-30%, 97.8%);
+    opacity: 0;
+  }
+  97% {
+    transform: translate(10.96%, 14%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(10.96%, 14%);
+    opacity: 0;
+  }
+}
+/* toy ducks bobbing round their pool */
+.bf-paddle {
+  will-change: transform;
+  animation: bf-paddle var(--d) ease-in-out infinite alternate;
+}
+@keyframes bf-paddle {
+  from {
+    transform: translate(calc(var(--dx) * -1), 0);
+  }
+  50% {
+    transform: translate(0, var(--dy));
+  }
+  to {
+    transform: translate(var(--dx), 0);
+  }
+}
 /* the bulbs: two sets, each dimming as the other brightens */
 .bf-bulbs {
   will-change: opacity;
@@ -120,6 +274,29 @@
   }
   100% {
     transform: rotate(var(--a)) translateY(6vmin) scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* ...and balloons let go, up and away */
+.bf-loose {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bf-loose var(--d) cubic-bezier(0.4, 0.1, 0.6, 1) var(--t) both;
+}
+@keyframes bf-loose {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.4), calc(var(--up) * 0.5)) rotate(var(--turn));
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) rotate(calc(var(--turn) * -1));
     opacity: 0;
   }
 }
