@@ -301,29 +301,6 @@
   filter: drop-shadow(0 0 5px var(--accent-2));
 }
 
-/* ---------- Neon Blue ---------- */
-.bx-city {
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-.bx-trail {
-  left: 0;
-  height: 3px;
-  border-radius: 3px;
-  box-shadow: 0 0 10px var(--accent);
-  will-change: transform;
-  animation: bx-trail var(--d) linear var(--delay, 0s) infinite;
-}
-@keyframes bx-trail {
-  from {
-    transform: translateX(var(--x0));
-  }
-  to {
-    transform: translateX(var(--x1));
-  }
-}
-
 /* ---------- Neon Orange: the ring thumps, the bars bounce ---------- */
 .bx-ring {
   left: 50%;
@@ -423,9 +400,6 @@
 }
 :root.reduce-motion #bg .bx-bar {
   transform: scaleY(calc(0.15 + var(--rs, 0.5) * 0.6));
-}
-:root.reduce-motion #bg .bx-trail {
-  transform: translateX(var(--x0));
 }
 
 /* ---------- Ringworld ---------- */
@@ -889,32 +863,6 @@
   46%,
   70% {
     opacity: 0.5;
-  }
-}
-
-/* Neon Blue: a window lighting up; searchlights from the rooftops */
-.bx-window {
-  position: absolute;
-  width: 6px;
-  height: 8px;
-  background: var(--accent-2);
-  box-shadow: 0 0 6px var(--accent-2);
-}
-.bx-search {
-  bottom: 50%;
-  width: 26vmin;
-  height: 80vh;
-  margin-left: -13vmin;
-  transform-origin: 50% 100%;
-  clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0);
-  animation: bx-search var(--d) ease-in-out infinite alternate;
-}
-@keyframes bx-search {
-  from {
-    transform: rotate(-32deg);
-  }
-  to {
-    transform: rotate(32deg);
   }
 }
 

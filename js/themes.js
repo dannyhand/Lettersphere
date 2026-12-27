@@ -920,7 +920,7 @@ export const THEMES = [
     scheme: 'dark',
   }),
   // The other neons glow too (see [data-theme^='neon-'] in css/style.css).
-  // A neon city skyline with light trails.
+  // A city by the water at night, mirrored in it (js/backgrounds-neon.js).
   theme('neon-blue', 'Neon Blue', 'special', {
     premium: true,
     bg: '#020a1c',

@@ -15,7 +15,23 @@
 // H)`: W and H the window in px) returning the extra layer's HTML. They're
 // exported at the bottom and joined to the rest in js/backgrounds.js.
 
-import { fx, el, between, sprite, mix, view, strip, go, rad, defs, ring } from './bg-kit.js';
+import {
+  fx,
+  oval,
+  el,
+  between,
+  deg,
+  sprite,
+  mix,
+  view,
+  strip,
+  go,
+  rad,
+  defs,
+  ring,
+  screen,
+  litShapes,
+} from './bg-kit.js';
 import { palmCrown } from './backgrounds-nature.js';
 
 // Where things the win effects start from were drawn (set by the designs:
@@ -493,13 +509,548 @@ function neonWin(r, W, H) {
   return [sky, road];
 }
 
-export const NEON_DESIGNS = { neon };
+// ======================================================================
+// Neon Blue
+// ======================================================================
+
+const SKY_BLUE = '#1fb4ff';
+const TEAL = '#00ffc8';
+const PALE = '#c4ecff';
+
+/**
+ * The towers of the city, each w px wide and h high with its foot's left end at
+ * (0, 0): body is its outline; trims, the lines of light along its edges;
+ * panes, where it has windows ([x, y, width, height] each); tip, the end of its
+ * mast.
+ */
+const TOWERS = {
+  // a plain block with a mast
+  block: (w, h) => ({
+    body: `M0 0V${fx(-h)}H${fx(w)}V0Z`,
+    trims: `M0 0V${fx(-h)}H${fx(w)}V0M${fx(w * 0.3)} ${fx(-h)}v${fx(-w * 0.16)}h${fx(w * 0.3)}v${fx(w * 0.16)}M${fx(w * 0.72)} ${fx(-h)}v${fx(-w * 0.6)}`,
+    panes: [[w * 0.12, -h + w * 0.14, w * 0.76, h - w * 0.2]],
+    tip: [w * 0.72, -h - w * 0.6],
+  }),
+  // three steps up to a mast
+  steps: (w, h) => ({
+    body: `M0 0V${fx(-h * 0.6)}H${fx(w * 0.14)}V${fx(-h * 0.84)}H${fx(w * 0.3)}V${fx(-h)}H${fx(w * 0.7)}V${fx(-h * 0.84)}H${fx(w * 0.86)}V${fx(-h * 0.6)}H${fx(w)}V0Z`,
+    trims: `M0 0V${fx(-h * 0.6)}H${fx(w * 0.14)}V${fx(-h * 0.84)}H${fx(w * 0.3)}V${fx(-h)}H${fx(w * 0.7)}V${fx(-h * 0.84)}H${fx(w * 0.86)}V${fx(-h * 0.6)}H${fx(w)}V0M${fx(w * 0.5)} ${fx(-h)}v${fx(-w * 0.7)}`,
+    panes: [
+      [w * 0.12, -h * 0.57, w * 0.76, h * 0.55],
+      [w * 0.24, -h * 0.82, w * 0.52, h * 0.22],
+      [w * 0.38, -h * 0.98, w * 0.24, h * 0.13],
+    ],
+    tip: [w / 2, -h - w * 0.7],
+  }),
+  // a pointed top, its edges lit
+  spire: (w, h) => ({
+    body: `M0 0V${fx(-h * 0.7)}L${fx(w / 2)} ${fx(-h)}L${fx(w)} ${fx(-h * 0.7)}V0Z`,
+    trims: `M0 0V${fx(-h * 0.7)}L${fx(w / 2)} ${fx(-h)}L${fx(w)} ${fx(-h * 0.7)}V0M0 ${fx(-h * 0.7)}H${fx(w)}M${fx(w / 2)} ${fx(-h * 0.7)}V${fx(-h - w * 0.5)}M${fx(w * 0.25)} ${fx(-h * 0.7)}L${fx(w / 2)} ${fx(-h)}L${fx(w * 0.75)} ${fx(-h * 0.7)}`,
+    panes: [[w * 0.12, -h * 0.67, w * 0.76, h * 0.65]],
+    tip: [w / 2, -h - w * 0.5],
+  }),
+  // a dome
+  dome: (w, h) => ({
+    body: `M0 0V${fx(-h + w * 0.5)}A${fx(w / 2)} ${fx(w / 2)} 0 0 1 ${fx(w)} ${fx(-h + w * 0.5)}V0Z`,
+    trims: `M0 0V${fx(-h + w * 0.5)}A${fx(w / 2)} ${fx(w / 2)} 0 0 1 ${fx(w)} ${fx(-h + w * 0.5)}V0M0 ${fx(-h + w * 0.5)}H${fx(w)}M${fx(w * 0.25)} ${fx(-h + w * 0.5)}Q${fx(w * 0.27)} ${fx(-h + w * 0.16)} ${fx(w / 2)} ${fx(-h)}Q${fx(w * 0.73)} ${fx(-h + w * 0.16)} ${fx(w * 0.75)} ${fx(-h + w * 0.5)}M${fx(w / 2)} ${fx(-h)}v${fx(-w * 0.35)}`,
+    panes: [[w * 0.12, -h + w * 0.6, w * 0.76, h - w * 0.66]],
+    tip: [w / 2, -h - w * 0.35],
+  }),
+  // a slanting roof
+  slant: (w, h) => ({
+    body: `M0 0V${fx(-h)}L${fx(w)} ${fx(-h + w * 0.7)}V0Z`,
+    trims: `M0 0V${fx(-h)}L${fx(w)} ${fx(-h + w * 0.7)}V0M${fx(w * 0.12)} ${fx(-h + w * 0.26)}L${fx(w * 0.88)} ${fx(-h + w * 0.79)}`,
+    panes: [[w * 0.12, -h + w * 0.94, w * 0.76, h - w]],
+    tip: [0, -h],
+  }),
+  // a round tower with rings round its top
+  rings: (w, h) => ({
+    body: `M${fx(w * 0.1)} 0V${fx(-h)}H${fx(w * 0.9)}V0Z`,
+    trims: `M${fx(w * 0.1)} 0V${fx(-h)}M${fx(w * 0.9)} ${fx(-h)}V0M${fx(w * 0.5)} ${fx(-h)}v${fx(-w * 0.5)}${[0, 0.17, 0.34].map((k) => `M0 ${fx(-h + w * k)}H${fx(w)}`).join('')}`,
+    panes: [[w * 0.2, -h + w * 0.5, w * 0.6, h - w * 0.56]],
+    tip: [w * 0.5, -h - w * 0.5],
+  }),
+};
+
+/** A tall thin tower with a round deck near its top, its foot at (0, 0), h px high. */
+function deckTower(h) {
+  const w = h * 0.1;
+  const y = -h * 0.74;
+  const legs = `M${fx(-w * 0.75)} 0Q${fx(-w * 0.16)} ${fx(y * 0.5)} ${fx(-w * 0.14)} ${fx(y)}M${fx(w * 0.14)} ${fx(y)}Q${fx(w * 0.16)} ${fx(y * 0.5)} ${fx(w * 0.75)} 0`;
+  const solid = `M${fx(-w * 0.75)} 0Q${fx(-w * 0.16)} ${fx(y * 0.5)} ${fx(-w * 0.14)} ${fx(y)}H${fx(w * 0.14)}Q${fx(w * 0.16)} ${fx(y * 0.5)} ${fx(w * 0.75)} 0Z`;
+  const deck = `M${fx(-w * 0.3)} ${fx(y)}L${fx(-w * 1.05)} ${fx(y - w * 0.42)}Q0 ${fx(y - w * 1.5)} ${fx(w * 1.05)} ${fx(y - w * 0.42)}L${fx(w * 0.3)} ${fx(y)}Z`;
+  const mast = `M${fx(-w * 0.12)} ${fx(y - w * 0.95)}L0 ${fx(-h)}L${fx(w * 0.12)} ${fx(y - w * 0.95)}`;
+  let braces = '';
+  for (let i = 1; i < 9; i++) {
+    const t = i / 9;
+    const half = w * (0.75 * (1 - t) ** 2 + 0.32 * t * (1 - t) + 0.14 * t * t);
+    braces += `M${fx(-half)} ${fx(y * t)}H${fx(half)}`;
+  }
+  return (
+    `<path d="${solid}${deck}${mast}Z" style="fill:#04122e"/><path d="${braces}" style="fill:none;stroke:${SKY_BLUE};stroke-opacity:.6;stroke-width:1"/>` +
+    tube(legs + mast, SKY_BLUE, 1) +
+    tube(`${deck}M${fx(-w * 0.78)} ${fx(y - w * 0.62)}H${fx(w * 0.78)}`, TEAL, 1.1)
+  );
+}
+
+/** The pictures on the city's neon signs, each about (0, 0) and 20 across, as lines. */
+const SIGNS = {
+  fish: 'M-9 0Q-3-7 4 0Q-3 7-9 0ZM4 0L9-4.500Q7.500 0 9 4.500ZM-5-1V-.9M-1.500-3Q.8 0-1.500 3',
+  bowl: 'M-9-1H9Q8 7 3 7.500H-3Q-8 7-9-1ZM-4-4Q-5.500-6-4-8M0-4Q-1.500-6 0-8M4-4Q2.500-6 4-8',
+  cup: 'M-7-3H5V2Q5 8-1 8Q-7 8-7 2ZM5-1Q10-1.500 9 2Q8.500 4.500 4.500 4.500M-3-5.500Q-4.500-7.500-3-9.500M1-5.500Q-.5-7.500 1-9.500',
+  umbrella:
+    'M-9 0Q-8-8 0-8.500Q8-8 9 0Q6-2.500 4.500 0Q2-2.500 0 0Q-2-2.500-4.500 0Q-6-2.500-9 0ZM0 0V6.500Q0 9-2 9Q-4 9-4 7',
+  star: 'M0-9L2.600-3L9-2.700L4 1.500L5.700 8L0 4.300L-5.700 8L-4 1.500L-9-2.700L-2.600-3Z',
+  bolt: 'M2-9L-6 1.500H-.5L-2 9L6-2H.5Z',
+  moon: 'M3-8.500A8.700 8.700 0 1 0 8.500 4A7 7 0 0 1 3-8.500Z',
+  note: 'M-3 6V-7L6-8.500V4M-3 6a2.700 2.300 0 1 1-5.400 0a2.700 2.300 0 1 1 5.400 0M6 4a2.700 2.300 0 1 1-5.400 0a2.700 2.300 0 1 1 5.400 0M-3-3.500L6-5',
+};
+
+/** A neon sign with a picture on it (a name in SIGNS), its middle at (x, y) and s px across. */
+const neonSign = (name, x, y, s, colour) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(s / 28)})"><rect x="-14" y="-14" width="28" height="28" rx="4" style="fill:#020816;fill-opacity:.9"/><rect x="-14" y="-14" width="28" height="28" rx="4" style="fill:none;stroke:${colour};stroke-opacity:.55;stroke-width:.9"/>${tube(SIGNS[name], colour, 1.2)}</g>`;
+
+/**
+ * A row of towers from x0 to x1, their feet at the height `foot`. w: [the
+ * narrowest, the widest], h: [the lowest, the highest], in px; middle: how high
+ * they are in the middle of the row, next to its ends (1: the same); lit: the
+ * share of the windows that are lit; fill: the towers' colour; edge: how bright
+ * their edges are; cell: how big a window is. Returns { art, windows: every
+ * window as [x, y, width, height], towers: [its left edge, width, height, the
+ * end of its mast] each }.
+ */
+function cityRow(r, x0, x1, foot, { w: [w0, w1], h: [h0, h1], middle = 1, lit, fill, edge, cell }) {
+  const kinds = Object.keys(TOWERS);
+  const windows = [];
+  const towers = [];
+  const light = { [PALE]: '', [SKY_BLUE]: '', [TEAL]: '' };
+  let body = '';
+  let trims = '';
+  let last = -1;
+  for (let x = x0; x < x1;) {
+    const w = between(r, w0, w1);
+    const side = Math.abs((x + w / 2 - x0) / (x1 - x0) - 0.5) * 2; // (0 in the middle, 1 at the ends)
+    const h = Math.max(w * 1.3, between(r, h0, h1) * (middle + (1 - middle) * side));
+    let k = Math.floor(r() * kinds.length);
+    if (k === last) k = (k + 1) % kinds.length; // (no two the same side by side)
+    last = k;
+    const tower = TOWERS[kinds[k]](w, h);
+    const at = `transform="translate(${fx(x)} ${fx(foot)})"`;
+    body += `<path ${at} d="${tower.body}"/>`;
+    trims += `<path ${at} d="${tower.trims}"/>`;
+    // its windows: small squares, long rows, or tall strips
+    const kind = r();
+    const [cw, ch] =
+      kind < 0.5 ? [cell, cell * 1.3] : kind < 0.8 ? [cell * 2.4, cell * 1.1] : [cell * 0.9, cell * 3];
+    const colour = [PALE, SKY_BLUE, TEAL][Math.floor(r() * 3)];
+    for (const [px, py, pw, ph] of tower.panes) {
+      const across = Math.max(1, Math.floor(pw / cw));
+      const gap = pw / across;
+      for (let j = 0; j < Math.floor(ph / ch); j++)
+        for (let i = 0; i < across; i++) {
+          const pane = [x + px + i * gap + gap * 0.18, foot + py + j * ch, gap * 0.64, ch * 0.56];
+          windows.push(pane);
+          if (r() < lit)
+            light[r() < 0.75 ? colour : PALE] +=
+              `M${fx(pane[0])} ${fx(pane[1])}h${fx(pane[2])}v${fx(pane[3])}h${fx(-pane[2])}Z`;
+        }
+    }
+    towers.push([x, w, h, [x + tower.tip[0], foot + tower.tip[1]]]);
+    x += w + between(r, 0, w0 * 0.25);
+  }
+  return {
+    windows,
+    towers,
+    art:
+      `<g style="fill:${fill}">${body}</g>` +
+      Object.entries(light)
+        .map(([c, d]) => `<path d="${d}" style="fill:${c};fill-opacity:.62"/>`)
+        .join('') +
+      `<g style="fill:none;stroke:${SKY_BLUE};stroke-linejoin:round"><g style="stroke-opacity:${fx(edge * 0.2)};stroke-width:4">${trims}</g><g style="stroke-opacity:${fx(edge)};stroke-width:1.100">${trims}</g></g>`,
+  };
+}
+
+// Where the moon's craters are: [x, y, radius], in parts of the moon's own radius.
+const CRATERS = [
+  [-0.34, -0.3, 0.2],
+  [0.32, 0.14, 0.26],
+  [-0.24, 0.46, 0.14],
+  [0.2, -0.54, 0.11],
+  [-0.66, 0.08, 0.1],
+  [0.64, -0.24, 0.12],
+  [0.02, -0.12, 0.07],
+  [-0.06, 0.18, 0.06],
+  [0.4, 0.62, 0.09],
+  [-0.56, 0.42, 0.055],
+  [-0.05, -0.76, 0.06],
+  [0.72, 0.2, 0.05],
+];
+/** The big moon over the city, about (0, 0), R its radius. (Its page needs moonPaint.) */
+function cityMoon(R) {
+  let dark = '';
+  let rims = '';
+  for (const [x, y, q] of CRATERS) {
+    // (squashed a little, more so near the moon's edge)
+    const flat = 1 - 0.35 * Math.hypot(x, y) ** 2;
+    const turn = (Math.atan2(y, x) * 180) / Math.PI;
+    dark += oval(R * x, R * y, R * q * flat, R * q, turn);
+    rims += oval(R * (x + q * 0.1), R * (y + q * 0.12), R * q * flat * 1.04, R * q * 1.04, turn);
+  }
+  return `<circle r="${fx(R * 1.9)}" style="fill:url(#bl-moonglow)"/><circle r="${fx(R)}" style="fill:url(#bl-moon)"/><path d="${rims}" style="fill:#7cc8ff;fill-opacity:.28"/><path d="${dark}" style="fill:#0d4687;fill-opacity:.75"/>${tube(ring(0, 0, R), SKY_BLUE, 1.2, 0.9)}`;
+}
+
+/** An airship with a screen on its side, flying left: about (0, 0), 100 across. */
+const AIRSHIP =
+  '<path d="M-50 0Q-46-15-10-17Q30-18 44-3L52-14L56-13L52 0L56 13L52 14L44 3Q30 18-10 17Q-46 15-50 0Z" style="fill:#051a3c"/>' +
+  '<path d="M-20 16.500H8L5 23H-16Z" style="fill:#03102b"/><path d="M-16 19.500H4" style="fill:none;stroke:#c4ecff;stroke-width:1.600;stroke-dasharray:2.500 1.800"/>' +
+  '<path d="M-49-2Q-10-8 44-1M-49 2Q-10 8 44 1" style="fill:none;stroke:#1fb4ff;stroke-opacity:.35;stroke-width:.7"/>' +
+  tube(
+    'M-50 0Q-46-15-10-17Q30-18 44-3L52-14L56-13L52 0L56 13L52 14L44 3Q30 18-10 17Q-46 15-50 0Z',
+    SKY_BLUE,
+    0.7,
+    0.85
+  ) +
+  `<rect x="-24" y="-9.500" width="38" height="19" rx="2" style="fill:#00342f;stroke:${TEAL};stroke-width:.8"/>` +
+  // (on the screen, the game's own sign: three letters joined by a swipe)
+  `<path d="M-14 4H5L-3-5" style="fill:none;stroke:${TEAL};stroke-width:1.800;stroke-linejoin:round"/><path d="M-17 4a3 3 0 1 0 6 0a3 3 0 1 0-6 0M2 4a3 3 0 1 0 6 0a3 3 0 1 0-6 0M-6-4.800a3 3 0 1 0 6 0a3 3 0 1 0-6 0" style="fill:${PALE}"/>`;
+
+/** A train on its beam, going right, about (0, 0) and 120 across, its wheels at 0. */
+const MONORAIL =
+  '<path d="M-60-1V-9Q-60-12-57-12H44Q54-11 60-3V-1Z" style="fill:#0a2c5c;stroke:#1fb4ff;stroke-width:.9"/>' +
+  '<path d="M-56-9.500h9v4.500h-9ZM-45-9.500h9v4.500h-9ZM-34-9.500h9v4.500h-9ZM-20-9.500h9v4.500h-9ZM-9-9.500h9v4.500h-9ZM2-9.500h9v4.500h-9ZM16-9.500h9v4.500h-9ZM27-9.500h9v4.500h-9ZM39-9.500H44Q50-8.500 53.500-5H39Z" style="fill:#e6fbff"/><path d="M-60-2.700H59" style="fill:none;stroke:#00ffc8;stroke-width:1.300"/><path d="M-22.500-12V-1M13.500-12V-1" style="fill:none;stroke:#03102b;stroke-width:1.500"/><path d="M58-4L96-1L58 1Z" style="fill:#e6fbff;fill-opacity:.25"/>';
+
+/** What the moon is painted with. */
+const moonPaint = () =>
+  rad(
+    'bl-moon',
+    [
+      [0, '#2f86cf'],
+      [0.7, '#1a62ab'],
+      [1, '#114a8c'],
+    ],
+    0.38,
+    0.34,
+    0.75
+  ) +
+  rad('bl-moonglow', [
+    [0.5, '#2f9cff', 0.34],
+    [0.72, '#2f9cff', 0.1],
+    [1, '#2f9cff', 0],
+  ]);
+/** What the haze over the city and the water are painted with. (Heights in px: the waterline and the bottom.) */
+const bayPaint = (water, H) =>
+  `<linearGradient id="bl-haze" gradientUnits="userSpaceOnUse" x1="0" y1="${fx(water * 0.45)}" x2="0" y2="${fx(water)}"><stop offset="0" stop-color="#1b7fd6" stop-opacity="0"/><stop offset="1" stop-color="#1b9be0" stop-opacity=".5"/></linearGradient>` +
+  `<linearGradient id="bl-deep" gradientUnits="userSpaceOnUse" x1="0" y1="${fx(water)}" x2="0" y2="${fx(H)}"><stop offset="0" stop-color="#020a1c" stop-opacity=".25"/><stop offset=".35" stop-color="#020a1c" stop-opacity=".62"/><stop offset="1" stop-color="#020a1c" stop-opacity=".95"/></linearGradient>`;
+
+/**
+ * A stream of flying cars W wide, going right (way 1) or left (-1), at the
+ * height y: `every` px or so apart, `long` px each with its light, taking
+ * `secs` to cross the screen.
+ */
+function carStream(r, W, y, way, colour, every, long, secs) {
+  const n = Math.max(3, Math.round((W * 0.6) / every));
+  const lap = n * every; // (it's drawn again after this far, so it can go round for ever)
+  let tails = '';
+  let heads = '';
+  const spots = Array.from({ length: n }, (_, i) => [(i + between(r, 0, 0.7)) * every, between(r, 3, 9)]);
+  for (let x0 = 0; x0 < W + lap; x0 += lap)
+    for (const [x, dy] of spots) {
+      tails += `M${fx(x0 + x)} ${fx(dy)}h${fx(-way * long)}`;
+      heads += `M${fx(x0 + x)} ${fx(dy)}h${fx(way * long * 0.16)}`;
+    }
+  const w = Math.ceil(W / lap + 1) * lap;
+  return sprite(
+    'bl-stream',
+    way > 0 ? -lap : 0,
+    y - 6,
+    w,
+    12,
+    `0 0 ${fx(w)} 12`,
+    `<path d="${tails}" style="fill:none;stroke:${colour};stroke-opacity:.42;stroke-width:1.600;stroke-linecap:round"/><path d="${heads}" style="fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round"/>`,
+    { '--dx': `${fx(way * lap)}px`, '--d': `${fx((secs * lap) / W)}s` }
+  );
+}
+
+/** Ripples on water W wide, from `top` to `bottom`: dashes, further apart the nearer they are to us. */
+function ripples(r, W, top, bottom) {
+  let d = '';
+  const deep = bottom - top;
+  for (let y = 3; y < deep; y += 3 + y * 0.055) {
+    const long = 18 + y * 0.32;
+    for (let x = -long * r() * 2 - W * 0.05; x < W * 1.05; x += long * between(r, 1.3, 3.2))
+      d += `M${fx(x)} ${fx(top + y)}h${fx(long * between(r, 0.5, 1.2))}`;
+  }
+  return d;
+}
+
+/**
+ * Neon Blue: a city by the water at night: towers trimmed with light, signs, a
+ * great moon, an airship and streams of flying cars above, a train crossing the
+ * bay, and all of it mirrored in the water.
+ */
+function neonBlue(r) {
+  const { W, H, M, wide } = view();
+  const water = Math.round(H * (wide ? 0.76 : 0.615));
+  const R = M * (wide ? 0.2 : 0.21);
+  let h =
+    defs(moonPaint() + bayPaint(water, H)) +
+    el('bg-glow', {
+      background: `linear-gradient(#01040f, #031433 ${fx((water / H) * 55)}%, #0a3a78 ${fx((water / H) * 100)}%, #020a1c ${fx((water / H) * 100)}%)`,
+    });
+  // the sky: stars and the moon
+  const stars = ['', ''];
+  for (let i = 0; i < 70; i++) stars[i % 2] += ring(r() * W, water * 0.7 * r() ** 1.3, between(r, 0.4, 1));
+  const moon = [W * (wide ? 0.74 : 0.73), H * (wide ? 0.27 : 0.2)];
+  h += pane(
+    W,
+    0,
+    water,
+    `<path d="${stars[0]}" style="fill:#dff4ff;fill-opacity:.7"/><path d="${stars[1]}" style="fill:#9fd4ff;fill-opacity:.4"/><g transform="translate(${moon.map(fx).join(' ')})">${cityMoon(R)}</g>`
+  );
+  // an airship going by behind the towers
+  const ship = M * (wide ? 0.24 : 0.3);
+  h += sprite('bl-airship', 0, H * (wide ? 0.13 : 0.3), ship, ship * 0.45, '-53 -20 113 45', AIRSHIP, {
+    '--from': `${fx(W + ship * 0.3)}px`,
+    '--to': `${fx(-ship * 1.3)}px`,
+    '--rs': `${fx(W * (wide ? 0.12 : 0.05))}px`, // where it rests if motion is reduced
+  });
+  h += '<div class="bl-oversky"></div>'; // (the win's searchlights go here)
+  // the towers: a far row in the haze, then the near one, higher towards the sides
+  const cell = Math.max(4, M * (wide ? 0.0095 : 0.0125));
+  const far = cityRow(r, -8, W + 8, water, {
+    w: wide ? [M * 0.04, M * 0.075] : [M * 0.05, M * 0.1],
+    h: wide ? [H * 0.2, H * 0.47] : [H * 0.16, H * 0.34],
+    lit: 0.16,
+    fill: '#0c3468',
+    edge: 0.28,
+    cell: cell * 0.8,
+  });
+  const near = cityRow(r, -14, W + 14, water, {
+    w: wide ? [M * 0.065, M * 0.115] : [M * 0.085, M * 0.16],
+    h: wide ? [H * 0.16, H * 0.38] : [H * 0.13, H * 0.3],
+    middle: 0.62,
+    lit: 0.34,
+    fill: '#04122e',
+    edge: 0.85,
+    cell,
+  });
+  const landmark = [W * (wide ? 0.38 : 0.36), H * (wide ? 0.5 : 0.36)]; // (its x, and how high it is)
+  // the signs, each on the front of a tower
+  const names = Object.keys(SIGNS);
+  const s = M * (wide ? 0.052 : 0.082);
+  const plates = near.towers
+    .filter(([x, w, tall]) => w > s * 1.12 && tall > s * 2 && x > 0 && x + w < W)
+    .filter((_, i, all) => all.length < 8 || i % 2 === 0)
+    .map(([x, w, tall]) => [x + w / 2, water - tall * between(r, 0.42, 0.62)]);
+  const signs = plates
+    .map(([x, y], i) => neonSign(names[(i * 3) % names.length], x, y, s, i % 2 ? TEAL : SKY_BLUE))
+    .join('');
+  // the windows for the win to light: not the ones behind a sign
+  /** Is this window in sight? */
+  const seen = ([x, y, w, h]) =>
+    !plates.some(
+      ([sx, sy]) =>
+        x + w > sx - s / 2 - 1 && x < sx + s / 2 + 1 && y + h > sy - s / 2 - 1 && y < sy + s / 2 + 1
+    );
+  layout.neonBlue = { water, M, wide, windows: near.windows.filter(seen) };
+  // the beam that the train runs along, on its legs in the water
+  const rail = water - Math.max(14, H * 0.03);
+  let legs = '';
+  for (let x = W * 0.06; x < W; x += Math.max(70, M * 0.2)) legs += `M${fx(x)} ${fx(rail)}V${fx(water)}`;
+  const railway = `<path d="${legs}" style="fill:none;stroke:#03102b;stroke-width:5"/><path d="${legs}" style="fill:none;stroke:${SKY_BLUE};stroke-opacity:.5;stroke-width:1"/><path d="M0 ${fx(rail + 2)}H${W}" style="fill:none;stroke:#03102b;stroke-width:5"/><path d="M0 ${fx(rail)}H${W}M0 ${fx(rail + 4)}H${W}" style="fill:none;stroke:${SKY_BLUE};stroke-width:1"/>`;
+  const city =
+    far.art +
+    `<path d="M0 ${fx(water * 0.45)}H${W}V${fx(water)}H0Z" style="fill:url(#bl-haze)"/><g transform="translate(${fx(landmark[0])} ${fx(water)})">${deckTower(landmark[1])}</g>` +
+    near.art +
+    signs +
+    railway;
+  h += pane(W, water * 0.2, water, `<g id="bl-city">${city}</g>`);
+  h += '<div class="bl-oncity"></div>'; // (and the lights that come on)
+  // the lamps on top of the tallest towers, blinking
+  [...near.towers]
+    .sort((a, b) => b[2] - a[2])
+    .slice(0, 3)
+    .forEach(([, , , [x, y]], i) => {
+      h += sprite(
+        'bg-twinkle',
+        x - 5,
+        y - 5,
+        10,
+        10,
+        '-5 -5 10 10',
+        `<circle r="5" style="fill:#ff4d6d;fill-opacity:.3"/><circle r="2" style="fill:#ff9aac"/>`,
+        {
+          '--d': '3s',
+          '--delay': `${-i}s`,
+        }
+      );
+    });
+  // flying cars, one stream each way
+  h += carStream(r, W, H * (wide ? 0.4 : 0.375), 1, SKY_BLUE, M * 0.16, M * 0.045, wide ? 46 : 26);
+  h += carStream(r, W, H * (wide ? 0.45 : 0.405), -1, TEAL, M * 0.21, M * 0.045, wide ? 38 : 21);
+  // the same upside down in the water, with ripples across it
+  h += pane(
+    W,
+    water,
+    H,
+    `<use href="#bl-city" transform="translate(0 ${fx(water * 1.8)}) scale(1 -.8)" style="opacity:.55"/><path d="M0 ${fx(water)}H${W}V${H}H0Z" style="fill:url(#bl-deep)"/>${tube(`M0 ${fx(water)}H${W}`, SKY_BLUE, 1.4, 0.8)}`
+  );
+  // the train, and the same in the water
+  const train = Math.max(120, M * (wide ? 0.28 : 0.36));
+  const off = {
+    '--from': `${fx(-train * 1.4)}px`,
+    '--to': `${fx(W + train * 0.2)}px`,
+    '--rs': `${fx(W * 0.4)}px`,
+  };
+  h += sprite(
+    'bl-train',
+    0,
+    rail - train * 0.118,
+    train * 1.32,
+    train * 0.12,
+    '-61 -14.200 158.400 14.400',
+    MONORAIL,
+    off
+  );
+  h += sprite(
+    'bl-train bl-mirrored',
+    0,
+    water + (water - rail) * 0.8,
+    train * 1.32,
+    train * 0.12,
+    '-61 -.2 158.400 14.400',
+    `<g transform="scale(1 -1)">${MONORAIL}</g>`,
+    off
+  );
+  for (const i of [0, 1])
+    h += sprite(
+      'bl-ripple',
+      -W * 0.05,
+      water,
+      W * 1.1,
+      H - water,
+      `${fx(-W * 0.05)} ${fx(water)} ${fx(W * 1.1)} ${fx(H - water)}`,
+      `<path d="${ripples(r, W, water, H)}" style="fill:none;stroke:${i ? '#2aa6ff' : '#010714'};stroke-opacity:${i ? 0.2 : 0.6};stroke-width:${i ? 1 : 2.2}"/>`,
+      { '--d': `${i ? 11 : 15}s`, '--dx': `${i ? 2.4 : -2.4}%`, '--delay': `${-i * 4}s` }
+    );
+  return h;
+}
+
+/** A carp made of light, swimming left: about (0, 0), 250 across. */
+function lightCarp() {
+  // rows of scales, as far as its back and its belly
+  let scales = '';
+  for (let i = 0; i < 17; i++) {
+    const x = -68 + i * 8.6;
+    const up = 31 * Math.sqrt(Math.max(0, 1 - ((x + 24) / 116) ** 2)) - 6;
+    for (let y = -up + (i % 2) * 4.5; y < up * 0.86; y += 9) scales += `M${fx(x)} ${fx(y - 4.5)}q6 4.500 0 9`;
+  }
+  const body = 'M-112 2Q-104-16-78-24Q-30-40 20-27Q58-16 84-5V7Q50 20 10 27Q-40 34-80 22Q-104 14-112 2Z';
+  const fins =
+    'M-40-31Q-14-60 34-54Q24-40 38-22M82-4Q106-34 130-42Q116-14 114 0Q118 22 132 44Q104 32 82 6M-62 24Q-52 50-22 56Q-28 38-32 29M2 28Q12 50 34 52Q30 36 28 24M48 15Q58 32 76 31Q70 20 68 11';
+  const rays =
+    'M-22-34L-4-54M-4-34L14-55M14-29L28-50M92 0H112M92-6L120-32M92 6L122 34M-50 27L-34 48M12 27L24 46';
+  return (
+    `<path d="${body}${fins}" style="fill:${SKY_BLUE};fill-opacity:.2"/>` +
+    // its patches
+    `<path d="M-84-22Q-58-34-36-34Q-34-18-50-8Q-70-6-84-22ZM-10-33Q14-32 30-24Q34-8 14-4Q-8-8-10-33ZM48-17Q66-12 78-6Q74 4 58 2Q48-6 48-17ZM-30 14Q-12 6 4 14Q2 26-12 29Q-28 28-30 14Z" style="fill:${TEAL};fill-opacity:.42"/>` +
+    `<path d="${scales}${rays}" style="fill:none;stroke:${PALE};stroke-opacity:.5;stroke-width:.8"/>` +
+    tube(
+      `${body}${fins}M-78-22Q-64 0-79 21M-112 2Q-105 6-101 4M-104 9Q-110 20-122 21M-97 14Q-100 26-109 32`,
+      SKY_BLUE,
+      1.1
+    ) +
+    '<circle cx="-94" cy="-6" r="4.200" style="fill:#fff"/><circle cx="-95" cy="-6" r="2" style="fill:#02122b"/>'
+  );
+}
+
+/**
+ * The carp swimming on the spot, w px across, its middle at (0, 0): in slices
+ * that go up and down one after another, each leaning (--lean) so that it
+ * meets the next. (Its page needs carpPaint.)
+ */
+function swimmingCarp(w) {
+  const N = 14;
+  const h = w * 0.46;
+  const each = w / N;
+  const LAG = 0.24; // how far each slice is behind the one before: a part of a wave, in radians
+  let out = '';
+  for (let i = 0; i < N; i++) {
+    const far = w * (0.004 + 0.046 * (i / N) ** 1.6); // how far it goes: more towards the tail
+    out += `<div class="bl-slice" style="left:${fx(i * each - w / 2)}px;top:${fx(-h / 2)}px;width:${fx(each + 0.5)}px;height:${fx(h)}px;--dy:${fx(far)}px;--lean:${deg((Math.atan((far * LAG) / each) * -180) / Math.PI)};--delay:${fx(-1.4 + (i * LAG * 1.4) / (Math.PI * 2))}s"><svg viewBox="${fx(-125 + (i * 260) / N)} -59.800 ${fx((260 * (each + 0.5)) / w)} 119.600" style="width:100%;height:100%"><use href="#bl-carp"/></svg></div>`;
+  }
+  return out;
+}
+/** The carp itself, for its slices to show. */
+const carpPaint = () => `<g id="bl-carp">${lightCarp()}</g>`;
+
+/**
+ * Win: the city lights up window by window, searchlights sweep the sky, and a
+ * great carp made of light swims over the towers. In three lots: behind the
+ * towers, on them, and in front.
+ */
+function neonBlueWin(r, W, H) {
+  const { water, M, wide, windows } = layout.neonBlue;
+  let sky = defs(
+    `<linearGradient id="bl-search" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${PALE}" stop-opacity=".75"/><stop offset="1" stop-color="${SKY_BLUE}" stop-opacity="0"/></linearGradient>${carpPaint()}`
+  );
+  // the searchlights
+  const long = water * 1.05;
+  for (const [i, x] of (wide ? [0.1, 0.3, 0.55, 0.9] : [0.12, 0.5, 0.9]).entries()) {
+    const w = M * 0.3;
+    sky += sprite(
+      'bl-search',
+      W * x - w / 2,
+      water - long,
+      w,
+      long,
+      '0 0 100 100" preserveAspectRatio="none',
+      '<path d="M48 100L0 0H100L52 100Z" style="fill:url(#bl-search)"/>',
+      { '--a': deg(i % 2 ? 24 : -24), '--d': `${fx(between(r, 1.7, 2.3))}s` }
+    );
+  }
+  // the windows, from left to right (on a huge screen only some of them, to keep it light)
+  const step = Math.ceil(windows.length / 1500);
+  const lights = litShapes(
+    windows
+      .filter((_, i) => i % step === 0)
+      .map(([x, y, w, h]) => [
+        [
+          [x, y],
+          [x + w, y],
+          [x + w, y + h],
+          [x, y + h],
+        ],
+        x / W,
+        r() < 0.6 ? PALE : r() < 0.5 ? SKY_BLUE : TEAL,
+      ]),
+    { secs: 1.6, o: 1, dur: 2.2 }
+  );
+  // the carp, and its light in the water
+  const w = M * (wide ? 0.62 : 0.86);
+  const y = H * (wide ? 0.3 : 0.24);
+  const swim = { '--from': `${fx(W + w * 0.55)}px`, '--to': `${fx(-w * 0.6)}px` };
+  const carp =
+    el('bl-swim', { left: 0, top: `${fx(y)}px`, ...swim }, swimmingCarp(w)) +
+    el(
+      'bl-swim bl-mirrored',
+      { left: 0, top: `${fx(water + (water - y) * 0.55)}px`, ...swim },
+      `<svg style="left:${fx(-w / 2)}px;top:${fx(-w * 0.23)}px;width:${fx(w)}px;height:${fx(w * 0.46)}px" viewBox="-125 -59.800 260 119.600"><use href="#bl-carp" transform="scale(1 -1)"/></svg>`
+    );
+  return [sky, lights, carp];
+}
+
+export const NEON_DESIGNS = { neon, 'neon-blue': neonBlue };
 
 export const NEON_WINS = {
   neon: { speed: 6, draw: neonWin, into: ['.bl-heavens', '.bl-onroad'] },
+  // the city lights up window by window, searchlights sweep the sky, and a great
+  // carp made of light swims over the towers
+  'neon-blue': { speed: 5, draw: neonBlueWin, into: ['.bl-oversky', '.bl-oncity', null] },
 };
 
 // One fixed seed per theme, so its layout never changes between visits.
 export const NEON_SEEDS = {
   neon: 26,
+  'neon-blue': 36,
 };

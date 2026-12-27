@@ -81,6 +81,7 @@ const READY = [
   'fireworks',
   'crystal-cave',
   'neon',
+  'neon-blue',
 ];
 
 const main = document.getElementById('gallery');

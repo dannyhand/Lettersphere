@@ -1,0 +1,290 @@
+/*! Neon Blue, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for neon-blue.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.neon-blue {
+  position: relative;
+}
+.neon-blue-scene,
+.neon-blue-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.neon-blue-scene {
+  background: #020a1c;
+}
+.neon-blue > * {
+  position: absolute;
+}
+.neon-blue svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neon-blue-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.neon-blue-float {
+  animation: neon-blue-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes neon-blue-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.neon-blue-twinkle {
+  animation: neon-blue-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes neon-blue-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.neon-blue-glow {
+  inset: 0;
+}
+
+/* Waves of tiles lighting up (--t: when, --o: how bright, --dur: how long) */
+/* one step of a wave: a layer holding all the tiles that light up together */
+.neon-blue-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: neon-blue-lit var(--dur, 1.3s) ease-in-out var(--t) both;
+}
+@keyframes neon-blue-lit {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* where the win puts its lights: over the sky (behind the towers), and on the towers */
+.neon-blue-oversky,
+.neon-blue-oncity {
+  inset: 0;
+}
+
+/* the ripples on the water, sliding from side to side */
+.neon-blue-ripple {
+  will-change: transform;
+  animation: neon-blue-ripple var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes neon-blue-ripple {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* the airship, crossing the sky */
+.neon-blue-airship {
+  will-change: transform;
+  transform: translateX(var(--rs));
+  animation: neon-blue-cross 95s linear -40s infinite;
+}
+@keyframes neon-blue-cross {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+/* a stream of flying cars: it moves by one lap of its pattern, then starts again */
+.neon-blue-stream {
+  will-change: transform;
+  animation: neon-blue-stream var(--d) linear infinite;
+}
+@keyframes neon-blue-stream {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* the train goes by, and after a while another one */
+.neon-blue-train {
+  will-change: transform;
+  transform: translateX(var(--rs));
+  animation: neon-blue-train 22s linear infinite;
+}
+@keyframes neon-blue-train {
+  0% {
+    transform: translateX(var(--from));
+  }
+  38%,
+  100% {
+    transform: translateX(var(--to));
+  }
+}
+
+.neon-blue-mirrored {
+  opacity: 0.3;
+}
+
+.neon-blue-slice {
+  overflow: hidden;
+  will-change: transform;
+  animation: neon-blue-slice 1.4s linear var(--delay) infinite;
+}
+@keyframes neon-blue-slice {
+  0% {
+    transform: translateY(calc(var(--dy) * 0)) skewY(calc(var(--lean) * 1));
+  }
+  12.5% {
+    transform: translateY(calc(var(--dy) * 0.707)) skewY(calc(var(--lean) * 0.707));
+  }
+  25% {
+    transform: translateY(calc(var(--dy) * 1)) skewY(calc(var(--lean) * 0));
+  }
+  37.5% {
+    transform: translateY(calc(var(--dy) * 0.707)) skewY(calc(var(--lean) * -0.707));
+  }
+  50% {
+    transform: translateY(calc(var(--dy) * 0)) skewY(calc(var(--lean) * -1));
+  }
+  62.5% {
+    transform: translateY(calc(var(--dy) * -0.707)) skewY(calc(var(--lean) * -0.707));
+  }
+  75% {
+    transform: translateY(calc(var(--dy) * -1)) skewY(calc(var(--lean) * 0));
+  }
+  87.5% {
+    transform: translateY(calc(var(--dy) * -0.707)) skewY(calc(var(--lean) * 0.707));
+  }
+  100% {
+    transform: translateY(calc(var(--dy) * 0)) skewY(calc(var(--lean) * 1));
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.neon-blue-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: neon-blue-win 4s ease-in-out both;
+}
+@keyframes neon-blue-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.neon-blue-win > * {
+  position: absolute;
+}
+
+/* the win: a searchlight swinging about its lamp */
+.neon-blue-search {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: neon-blue-search var(--d) ease-in-out infinite alternate;
+}
+@keyframes neon-blue-search {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(calc(var(--a) * -0.7));
+  }
+}
+
+/* the carp of light, crossing the sky, and the slices it's shown in, which wave one after another */
+.neon-blue-swim {
+  will-change: transform;
+  animation: neon-blue-cross 4s linear both;
+}
+
+.neon-blue-swim > * {
+  position: absolute;
+}
+
+/* ---------- one thing by itself ---------- */
+/* a tower's windows going on and off */
+.neon-blue-lamps {
+  animation: neon-blue-lamps var(--d) step-end var(--delay) infinite;
+}
+@keyframes neon-blue-lamps {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.15;
+  }
+  85% {
+    opacity: 1;
+  }
+}
+/* a sign on its own: steady, then a quick stutter */
+.neon-blue-buzz {
+  animation: neon-blue-buzz 13s step-end var(--delay) infinite;
+}
+@keyframes neon-blue-buzz {
+  0%,
+  92%,
+  95%,
+  97.5% {
+    opacity: 1;
+  }
+  91%,
+  94%,
+  96.5% {
+    opacity: 0.35;
+  }
+}
+/* the train on its own is already on its way */
+.neon-blue-cut .neon-blue-train {
+  animation-delay: -3.5s;
+}
+/* the carp on its own */
+.neon-blue-school > * {
+  position: absolute;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .neon-blue * {
+    animation: none !important;
+  }
+  .neon-blue .neon-blue-twinkle {
+    opacity: 0.45;
+  }
+}
+.reduce-motion .neon-blue * {
+  animation: none !important;
+}
+.reduce-motion .neon-blue .neon-blue-twinkle {
+  opacity: 0.45;
+}

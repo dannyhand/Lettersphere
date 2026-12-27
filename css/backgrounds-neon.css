@@ -418,6 +418,124 @@
   }
 }
 
+/* ---------- Neon Blue ---------- */
+/* where the win puts its lights: over the sky (behind the towers), and on the towers */
+.bl-oversky,
+.bl-oncity {
+  inset: 0;
+}
+/* the ripples on the water, sliding from side to side */
+.bl-ripple {
+  will-change: transform;
+  animation: bl-ripple var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bl-ripple {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+/* the airship, crossing the sky */
+.bl-airship {
+  will-change: transform;
+  transform: translateX(var(--rs));
+  animation: bl-cross 95s linear -40s infinite;
+}
+@keyframes bl-cross {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+/* a stream of flying cars: it moves by one lap of its pattern, then starts again */
+.bl-stream {
+  will-change: transform;
+  animation: bl-stream var(--d) linear infinite;
+}
+@keyframes bl-stream {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+/* the train goes by, and after a while another one */
+.bl-train {
+  will-change: transform;
+  transform: translateX(var(--rs));
+  animation: bl-train 22s linear infinite;
+}
+@keyframes bl-train {
+  0% {
+    transform: translateX(var(--from));
+  }
+  38%,
+  100% {
+    transform: translateX(var(--to));
+  }
+}
+.bl-mirrored {
+  opacity: 0.3;
+}
+/* the win: a searchlight swinging about its lamp */
+.bl-search {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: bl-search var(--d) ease-in-out infinite alternate;
+}
+@keyframes bl-search {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(calc(var(--a) * -0.7));
+  }
+}
+/* the carp of light, crossing the sky, and the slices it's shown in, which wave one after another */
+.bl-swim {
+  will-change: transform;
+  animation: bl-cross 4s linear both;
+}
+.bl-swim > * {
+  position: absolute;
+}
+.bl-slice {
+  overflow: hidden;
+  will-change: transform;
+  animation: bl-slice 1.4s linear var(--delay) infinite;
+}
+@keyframes bl-slice {
+  0% {
+    transform: translateY(calc(var(--dy) * 0)) skewY(calc(var(--lean) * 1));
+  }
+  12.5% {
+    transform: translateY(calc(var(--dy) * 0.707)) skewY(calc(var(--lean) * 0.707));
+  }
+  25% {
+    transform: translateY(calc(var(--dy) * 1)) skewY(calc(var(--lean) * 0));
+  }
+  37.5% {
+    transform: translateY(calc(var(--dy) * 0.707)) skewY(calc(var(--lean) * -0.707));
+  }
+  50% {
+    transform: translateY(calc(var(--dy) * 0)) skewY(calc(var(--lean) * -1));
+  }
+  62.5% {
+    transform: translateY(calc(var(--dy) * -0.707)) skewY(calc(var(--lean) * -0.707));
+  }
+  75% {
+    transform: translateY(calc(var(--dy) * -1)) skewY(calc(var(--lean) * 0));
+  }
+  87.5% {
+    transform: translateY(calc(var(--dy) * -0.707)) skewY(calc(var(--lean) * 0.707));
+  }
+  100% {
+    transform: translateY(calc(var(--dy) * 0)) skewY(calc(var(--lean) * 1));
+  }
+}
+
 /* with less motion: the lines stay where they are */
 :root.reduce-motion #bg .bl-row {
   transform: translateY(var(--y));
