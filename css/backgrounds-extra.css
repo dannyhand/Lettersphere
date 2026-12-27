@@ -293,113 +293,11 @@
   }
 }
 
-/* ---------- neon glows (static: drawn once) ---------- */
-.bx-glow-1 {
-  filter: drop-shadow(0 0 4px var(--accent));
-}
-.bx-glow-2 {
-  filter: drop-shadow(0 0 5px var(--accent-2));
-}
-
-/* ---------- Neon Orange: the ring thumps, the bars bounce ---------- */
-.bx-ring {
-  left: 50%;
-  top: 30%;
-  width: 52vmin;
-  height: 52vmin;
-  margin: -26vmin 0 0 -26vmin;
-  animation: bx-thump var(--d) ease-in-out infinite alternate;
-}
-@keyframes bx-thump {
-  from {
-    transform: scale(0.97);
-  }
-  to {
-    transform: scale(1.04);
-  }
-}
-.bx-bar {
-  bottom: 0;
-  height: 36vh;
-  border-radius: 1vmin 1vmin 0 0;
-  background: linear-gradient(to top, var(--accent), color-mix(in srgb, var(--accent-2) 80%, transparent));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);
-  opacity: 0.4;
-  transform-origin: 50% 100%;
-  transform: scaleY(0.3);
-  will-change: transform;
-}
-@keyframes bx-eq1 {
-  0% {
-    transform: scaleY(0.18);
-  }
-  30% {
-    transform: scaleY(0.62);
-  }
-  55% {
-    transform: scaleY(0.3);
-  }
-  80% {
-    transform: scaleY(0.84);
-  }
-  100% {
-    transform: scaleY(0.4);
-  }
-}
-@keyframes bx-eq2 {
-  0% {
-    transform: scaleY(0.5);
-  }
-  25% {
-    transform: scaleY(0.22);
-  }
-  60% {
-    transform: scaleY(0.95);
-  }
-  100% {
-    transform: scaleY(0.35);
-  }
-}
-@keyframes bx-eq3 {
-  0% {
-    transform: scaleY(0.3);
-  }
-  40% {
-    transform: scaleY(0.72);
-  }
-  70% {
-    transform: scaleY(0.45);
-  }
-  100% {
-    transform: scaleY(0.6);
-  }
-}
-@keyframes bx-eq4 {
-  0% {
-    transform: scaleY(0.12);
-  }
-  20% {
-    transform: scaleY(0.4);
-  }
-  50% {
-    transform: scaleY(0.2);
-  }
-  85% {
-    transform: scaleY(0.68);
-  }
-  100% {
-    transform: scaleY(0.3);
-  }
-}
-
 /* Reduced motion: everything stays still; drifting things are spread out
    (each at its own resting point) instead of bunched at the start line. */
 /* (the device setting or the Options switch: see js/motion.js) */
 :root.reduce-motion #bg .bx-fall {
   translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
-}
-:root.reduce-motion #bg .bx-bar {
-  transform: scaleY(calc(0.15 + var(--rs, 0.5) * 0.6));
 }
 
 /* ---------- Ringworld ---------- */
@@ -863,31 +761,6 @@
   46%,
   70% {
     opacity: 0.5;
-  }
-}
-
-/* Neon Orange: the ring booms */
-.bx-boom {
-  left: 50%;
-  top: 30%;
-  width: 90vmin;
-  height: 90vmin;
-  margin: -45vmin 0 0 -45vmin;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--accent-2) 45%, transparent),
-    color-mix(in srgb, var(--accent) 20%, transparent) 50%,
-    transparent
-  );
-  animation: bx-boom 0.84s ease-out infinite;
-}
-@keyframes bx-boom {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
   }
 }
 
@@ -1527,10 +1400,6 @@
 }
 :root.reduce-motion #bg .bx-dip {
   transform: translateY(var(--sag));
-}
-/* what's between the walls */
-.bx-gap {
-  overflow: hidden;
 }
 /* washing in the wind */
 .bx-cloth {

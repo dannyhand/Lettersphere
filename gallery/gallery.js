@@ -82,6 +82,7 @@ const READY = [
   'crystal-cave',
   'neon',
   'neon-blue',
+  'neon-orange',
 ];
 
 const main = document.getElementById('gallery');

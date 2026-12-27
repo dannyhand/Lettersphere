@@ -934,7 +934,8 @@ export const THEMES = [
     cellEmpty: '#08204a',
     wheelBg: '#041431',
   }),
-  // A glowing equalizer pumping under a neon ring.
+  // A concert: a robot at the decks, a great record and a wall of dancing lights
+  // (js/backgrounds-neon.js).
   theme('neon-orange', 'Neon Orange', 'special', {
     premium: true,
     bg: '#170600',

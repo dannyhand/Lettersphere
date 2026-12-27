@@ -1816,56 +1816,6 @@ export const EXTRA_DESIGNS = {
 
   circuit,
 
-  // An equalizer pumping along the bottom under a turning neon ring.
-  'neon-orange'(r) {
-    let ticks = '';
-    for (let k = 0; k < 60; k++) {
-      ticks += `<line y1="-47" y2="${k % 5 ? -44 : -41}" transform="rotate(${k * 6})"/>`;
-    }
-    let h = el('bg-glow', {
-      background: `radial-gradient(circle at 50% 30%, ${tint('accent', 16)}, transparent 45%), linear-gradient(transparent 60%, ${tint('accent', 10)})`,
-    });
-    h += el(
-      'bx-ring',
-      { '--d': '2.4s' },
-      el(
-        'bg-spin bx-fillbox',
-        { '--d': '80s' },
-        `<svg viewBox="-50 -50 100 100" class="bx-glow-1"><circle r="38" style="fill:none;stroke:var(--accent);stroke-opacity:.75;stroke-width:1.6"/><circle r="30" style="fill:none;stroke:var(--accent-2);stroke-opacity:.4;stroke-width:.8;stroke-dasharray:3 2"/><circle r="20" style="fill:var(--accent);fill-opacity:.06;stroke:var(--accent);stroke-opacity:.35;stroke-width:.6"/><g style="stroke:var(--accent-2);stroke-opacity:.45;stroke-width:.8">${ticks}</g></svg>`
-      )
-    );
-    const BARS = 24;
-    for (let i = 0; i < BARS; i++) {
-      h += el('bx-bar', {
-        left: `${fx((i / BARS) * 100 + 0.6)}%`,
-        width: `${fx(100 / BARS - 1.2)}%`,
-        '--rs': fx(r()),
-        animation: `bx-eq${1 + (i % 4)} ${fx(between(r, 1.1, 2.1))}s ease-in-out ${fx(-r() * 2)}s infinite alternate`,
-      });
-    }
-    for (let i = 0; i < 5; i++) {
-      const s = between(r, 8, 16);
-      h += el(
-        'bg-shape bg-float',
-        {
-          left: `${fx(r() * 90)}%`,
-          top: `${fx(between(r, 5, 60))}%`,
-          width: `${fx(s)}vmin`,
-          height: `${fx(s)}vmin`,
-          '--dx': `${fx(between(r, -8, 8))}vmin`,
-          '--dy': `${fx(between(r, -10, -2))}vmin`,
-          ...timing(r, 16, 28),
-        },
-        el(
-          'bg-spin bx-fillbox',
-          { '--d': `${fx(between(r, 20, 40))}s` },
-          `<svg viewBox="0 0 100 100" class="bx-glow-2"><polygon points="50,8 92,82 8,82" style="fill:none;stroke:var(--accent-2);stroke-opacity:.45;stroke-width:3"/></svg>`
-        )
-      );
-    }
-    return h;
-  },
-
   ringworld,
 
   // A great golden wing spread over the screen: small feathers like scales at
@@ -5214,7 +5164,6 @@ export const EXTRA_SEEDS = {
   aurora: 30,
   cosmos: 33,
   circuit: 35,
-  'neon-orange': 37,
   ringworld: 39,
   plumage: 41,
   meadow: 42,
@@ -5241,15 +5190,6 @@ export const EXTRA_WINS = {
   circuit: { speed: 4, draw: circuitWin },
 
   // the city lights up window by window, left to right, with searchlights
-  'neon-orange': {
-    speed: 5,
-    draw() {
-      const list = [];
-      for (let i = 0; i < 7; i++)
-        list.push(['50%', '30%', 0.15 + i * 0.4, tint(i % 2 ? 'accent-2' : 'accent', 85), '4px']);
-      return '<div class="bx-boom"></div>' + rings(list);
-    },
-  },
 
   ringworld: { speed: 3, into: ['.bx-behind', null], draw: ringworldWin },
 

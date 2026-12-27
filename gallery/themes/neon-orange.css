@@ -1,0 +1,370 @@
+/*! Neon Orange, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for neon-orange.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.neon-orange {
+  position: relative;
+}
+.neon-orange-scene,
+.neon-orange-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.neon-orange-scene {
+  background: #170600;
+}
+.neon-orange > * {
+  position: absolute;
+}
+.neon-orange svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neon-orange-shape {
+  will-change: transform;
+}
+
+.neon-orange-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.neon-orange-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.neon-orange-float {
+  animation: neon-orange-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes neon-orange-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.neon-orange-spin {
+  animation: neon-orange-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes neon-orange-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.neon-orange-glow {
+  inset: 0;
+}
+
+/* the bars of sound round the record, a lot at a time: out on the beat, and back */
+.neon-orange-beat {
+  will-change: transform;
+  animation: neon-orange-beat var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes neon-orange-beat {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+/* where the win's beams of light go: behind the record */
+.neon-orange-lasers {
+  inset: 0;
+}
+
+/* waves of sound: they move by one whole wave, then start again */
+.neon-orange-wave {
+  will-change: transform;
+  animation: neon-orange-stream var(--d) linear infinite;
+}
+@keyframes neon-orange-stream {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* a note rising from the record, rocking */
+.neon-orange-note {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: neon-orange-note var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes neon-orange-note {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.35)) rotate(14deg);
+  }
+  70% {
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.7)) rotate(-12deg);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+/* the robot nodding to the beat */
+.neon-orange-nod {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: neon-orange-nod 1.2s ease-in-out infinite;
+}
+@keyframes neon-orange-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  25% {
+    transform: translateY(4%) rotate(0deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+  75% {
+    transform: translateY(4%) rotate(0deg);
+  }
+}
+
+/* a loudspeaker's cone, pushed out on the beat */
+.neon-orange-thump {
+  will-change: transform;
+  animation: neon-orange-thump 2.4s ease-out var(--delay) infinite;
+}
+@keyframes neon-orange-thump {
+  0%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: scale(1.055);
+  }
+  24% {
+    transform: none;
+  }
+  31% {
+    transform: scale(1.03);
+  }
+  50% {
+    transform: none;
+  }
+}
+
+/* the wall of lights: each column's cover goes up and down by whole lights (--p) */
+.neon-orange-meter {
+  overflow: hidden;
+  background: #1c0801;
+}
+
+.neon-orange-cover {
+  position: absolute;
+  background: #1c0801;
+  will-change: transform;
+}
+
+/* a column of the wall of lights leaping up, down a little and up again, then gone */
+.neon-orange-leap {
+  position: absolute;
+  background: #1c0801;
+  will-change: transform;
+  animation: neon-orange-leap 2.5s linear var(--t) both;
+}
+@keyframes neon-orange-leap {
+  0% {
+    transform: translateY(101%);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  }
+  18% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  42% {
+    transform: translateY(55%);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  }
+  58% {
+    transform: none;
+  }
+  70% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(101%);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.neon-orange-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: neon-orange-win 4s ease-in-out both;
+}
+@keyframes neon-orange-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.neon-orange-win > * {
+  position: absolute;
+}
+
+/* the win: a beam of light, swinging to and fro about its foot */
+.neon-orange-ray {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: neon-orange-ray var(--d) ease-in-out infinite alternate;
+}
+@keyframes neon-orange-ray {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(var(--b));
+  }
+}
+
+/* the glow of the moment the bass drops */
+.neon-orange-drop {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 210, 63, 0.75),
+    rgba(255, 122, 24, 0.4) 40%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: neon-orange-drop 1.5s ease-out 0.25s both;
+}
+@keyframes neon-orange-drop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* a ring of sound from a loudspeaker, on every beat */
+.neon-orange-boom {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: neon-orange-boom 0.75s ease-out var(--t) 4 both;
+}
+@keyframes neon-orange-boom {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* and from the record, right across the stage */
+.neon-orange-wide {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: neon-orange-wide 1.75s ease-out var(--t) both;
+}
+@keyframes neon-orange-wide {
+  0% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+/* a note bursting out of the record */
+.neon-orange-burst {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: neon-orange-burst 1.5s cubic-bezier(0.15, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes neon-orange-burst {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* rings of sound from a loudspeaker's cone on its own, one after another */
+.neon-orange-ripple {
+  will-change: transform, opacity;
+  animation: neon-orange-ripple 2.4s ease-out var(--delay) infinite;
+}
+@keyframes neon-orange-ripple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  80%,
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .neon-orange * {
+    animation: none !important;
+  }
+}
+.reduce-motion .neon-orange * {
+  animation: none !important;
+}

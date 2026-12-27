@@ -536,6 +536,430 @@
   }
 }
 
+/* ---------- Neon Orange ---------- */
+/* the bars of sound round the record, a lot at a time: out on the beat, and back */
+.bl-beat {
+  will-change: transform;
+  animation: bl-beat var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bl-beat {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+/* where the win's beams of light go: behind the record */
+.bl-lasers {
+  inset: 0;
+}
+/* waves of sound: they move by one whole wave, then start again */
+.bl-wave {
+  will-change: transform;
+  animation: bl-stream var(--d) linear infinite;
+}
+/* a note rising from the record, rocking */
+.bl-note {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bl-note var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes bl-note {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.35)) rotate(14deg);
+  }
+  70% {
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.7)) rotate(-12deg);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(10deg);
+    opacity: 0;
+  }
+}
+/* the robot nodding to the beat */
+.bl-nod {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: bl-nod 1.2s ease-in-out infinite;
+}
+@keyframes bl-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  25% {
+    transform: translateY(4%) rotate(0deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+  75% {
+    transform: translateY(4%) rotate(0deg);
+  }
+}
+/* a loudspeaker's cone, pushed out on the beat */
+.bl-thump {
+  will-change: transform;
+  animation: bl-thump 2.4s ease-out var(--delay) infinite;
+}
+@keyframes bl-thump {
+  0%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: scale(1.055);
+  }
+  24% {
+    transform: none;
+  }
+  31% {
+    transform: scale(1.03);
+  }
+  50% {
+    transform: none;
+  }
+}
+/* the wall of lights: each column's cover goes up and down by whole lights (--p) */
+.bl-meter {
+  overflow: hidden;
+  background: #1c0801;
+}
+.bl-cover {
+  position: absolute;
+  background: #1c0801;
+  will-change: transform;
+}
+@keyframes bl-level1 {
+  0% {
+    transform: translateY(calc(var(--p) * -1));
+  }
+  7.143% {
+    transform: translateY(calc(var(--p) * 0));
+  }
+  14.29% {
+    transform: translateY(calc(var(--p) * -2));
+  }
+  21.43% {
+    transform: translateY(calc(var(--p) * -1));
+  }
+  28.57% {
+    transform: translateY(calc(var(--p) * -3));
+  }
+  35.71% {
+    transform: translateY(calc(var(--p) * -4));
+  }
+  42.86% {
+    transform: translateY(calc(var(--p) * -4));
+  }
+  50% {
+    transform: translateY(calc(var(--p) * -4));
+  }
+  57.14% {
+    transform: translateY(calc(var(--p) * -2));
+  }
+  64.29% {
+    transform: translateY(calc(var(--p) * -3));
+  }
+  71.43% {
+    transform: translateY(calc(var(--p) * -2));
+  }
+  78.57% {
+    transform: translateY(calc(var(--p) * -4));
+  }
+  85.71% {
+    transform: translateY(calc(var(--p) * -2));
+  }
+  92.86% {
+    transform: translateY(calc(var(--p) * -1));
+  }
+  100% {
+    transform: translateY(calc(var(--p) * -1));
+  }
+}
+@keyframes bl-level2 {
+  0% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  7.143% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  14.29% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  21.43% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  28.57% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  35.71% {
+    transform: translateY(calc(var(--p) * 0));
+  }
+  42.86% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  50% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  57.14% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  64.29% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  71.43% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  78.57% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  85.71% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  92.86% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  100% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+}
+@keyframes bl-level3 {
+  0% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  7.143% {
+    transform: translateY(calc(var(--p) * 0));
+  }
+  14.29% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  21.43% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  28.57% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  35.71% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  42.86% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  50% {
+    transform: translateY(calc(var(--p) * 0));
+  }
+  57.14% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  64.29% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  71.43% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  78.57% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  85.71% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  92.86% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  100% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+}
+@keyframes bl-level4 {
+  0% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+  7.143% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  14.29% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  21.43% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  28.57% {
+    transform: translateY(calc(var(--p) * 3));
+  }
+  35.71% {
+    transform: translateY(calc(var(--p) * 2));
+  }
+  42.86% {
+    transform: translateY(calc(var(--p) * 0));
+  }
+  50% {
+    transform: translateY(calc(var(--p) * -2));
+  }
+  57.14% {
+    transform: translateY(calc(var(--p) * -1));
+  }
+  64.29% {
+    transform: translateY(calc(var(--p) * 0));
+  }
+  71.43% {
+    transform: translateY(calc(var(--p) * -2));
+  }
+  78.57% {
+    transform: translateY(calc(var(--p) * -1));
+  }
+  85.71% {
+    transform: translateY(calc(var(--p) * -2));
+  }
+  92.86% {
+    transform: translateY(calc(var(--p) * -1));
+  }
+  100% {
+    transform: translateY(calc(var(--p) * 1));
+  }
+}
+/* the win: a beam of light, swinging to and fro about its foot */
+.bl-ray {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: bl-ray var(--d) ease-in-out infinite alternate;
+}
+@keyframes bl-ray {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(var(--b));
+  }
+}
+/* the glow of the moment the bass drops */
+.bl-drop {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 210, 63, 0.75),
+    rgba(255, 122, 24, 0.4) 40%,
+    transparent
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bl-drop 1.5s ease-out 0.25s both;
+}
+@keyframes bl-drop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+/* a ring of sound from a loudspeaker, on every beat */
+.bl-boom {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bl-boom 0.75s ease-out var(--t) 4 both;
+}
+@keyframes bl-boom {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+/* and from the record, right across the stage */
+.bl-wide {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bl-wide 1.75s ease-out var(--t) both;
+}
+@keyframes bl-wide {
+  0% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+/* a note bursting out of the record */
+.bl-burst {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bl-burst 1.5s cubic-bezier(0.15, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes bl-burst {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1.15);
+    opacity: 0;
+  }
+}
+/* a column of the wall of lights leaping up, down a little and up again, then gone */
+.bl-leap {
+  position: absolute;
+  background: #1c0801;
+  will-change: transform;
+  animation: bl-leap 2.5s linear var(--t) both;
+}
+@keyframes bl-leap {
+  0% {
+    transform: translateY(101%);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  }
+  18% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  42% {
+    transform: translateY(55%);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  }
+  58% {
+    transform: none;
+  }
+  70% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(101%);
+  }
+}
+
 /* with less motion: the lines stay where they are */
 :root.reduce-motion #bg .bl-row {
   transform: translateY(var(--y));
