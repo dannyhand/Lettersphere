@@ -331,7 +331,8 @@ class Pad:
 
     async def hold(self, button, down=True):
         """Press a button and keep it down, or let it go."""
-        await self.page.evaluate('([n, down]) => Object.assign(__pad.buttons[n], { pressed: down, value: +down })', [self.BUTTONS[button], down])
+        # (after a link to another page, there's nothing to let go of there)
+        await self.page.evaluate('([n, down]) => window.__pad && Object.assign(__pad.buttons[n], { pressed: down, value: +down })', [self.BUTTONS[button], down])
 
     async def press(self, button, ms=60, wait=120):
         """Press a button for a moment, then wait a little."""
@@ -371,13 +372,14 @@ class Pad:
             await self.flick(x, y, stick, ms)
 
     async def at(self):
-        """What the highlight is on, in short: its id, or what it says (None: nothing)."""
+        """What the highlight is on, in short: its id, or what it says ('square A' on the board; None: nothing)."""
         return await self.page.evaluate(
             """() => {
               const ring = document.querySelector('.pick-ring');
               if (!ring || ring.hidden) return null;
               const r = ring.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
               const el = document.elementFromPoint(x, y)?.closest('button, a, label, input, select, [role=button], .cell, .pet, .chip');
+              if (el?.matches('.cell')) return `square ${el.textContent}`;
               return el && (el.id || el.querySelector('input, select')?.id || el.dataset.nav || el.dataset.action || el.dataset.level || el.dataset.key || el.textContent.trim().slice(0, 30));
             }"""
         )

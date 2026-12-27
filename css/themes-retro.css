@@ -240,6 +240,10 @@
   border-radius: 3px;
   box-shadow: 0 0 0 2px var(--rt-line);
 }
+/* (the ring round what a controller has highlighted: square, but round these) */
+:is([data-theme='castle'], [data-theme='treasure']) .pick-ring {
+  border-radius: var(--round);
+}
 
 /* ---------- the crossword ---------- */
 /* --cut: how wide a square's slanted edges are, by its size */

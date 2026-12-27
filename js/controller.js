@@ -68,6 +68,8 @@ let last = 0; // the time of the last one
 let on = false; // is the controller what the player is using? (not a finger, or the mouse)
 let here = null; // the place the highlight is in (host.place)
 let picked = null; // what's highlighted
+let round = []; // the parts of the page round it that scroll
+let away = false; // was the page scrolled on since? (else it's on its way to what's highlighted)
 let mark = null; // what it is, where it was, and on which letters: to find it again when the page is drawn afresh
 let wanted = false; // this place has no highlight yet, but wants one as soon as there's something
 let deaf = 0; // until this time the bottom button does nothing: a pop-up came up just as it was pressed
@@ -289,6 +291,7 @@ function spell(wheel, sticks, axes, now) {
 /** The bottom button goes down. */
 function press(wheel, now) {
   if (now < deaf) return;
+  if (picked && isOut()) return comeBack();
   if (picked) return tap(picked);
   if (!wheel) return; // (nothing was highlighted yet: now it is, and the next press taps it)
   if (wheel.path.length > 1) enter(wheel);
@@ -371,7 +374,10 @@ function pick(el, scroll = true) {
     if (ring) ring.hidden = true;
     return;
   }
-  wanted = false;
+  wanted = away = false;
+  round = [];
+  for (let e = el.parentElement; e; e = e.parentElement)
+    if (/auto|scroll/.test(getComputedStyle(e).overflow)) round.push(e);
   const box = boxOf(el);
   mark = { name: nameOf(el), box, letters: host.wheel()?.letters };
   lane = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -407,12 +413,29 @@ function again({ name, box }) {
   const same = all.find(([el]) => nameOf(el) === name);
   if (same) return pick(same[0], false);
   if (host.wheel()) return; // (back to the wheel)
+  const near = closest(all, box);
+  if (near) pick(near);
+  else wanted = true;
+}
+
+/** It was scrolled out of sight: the highlight goes to what's nearest to it of all that can be seen. */
+function comeBack() {
+  const page = scroller();
+  const view = page ? boxOf(page) : windowBox();
+  const near = closest(
+    things().filter(([el, box]) => inView(box, view) && page?.contains(el) && canBeTapped(el)),
+    boxOf(picked)
+  );
+  if (near) pick(near);
+  else reveal(picked);
+}
+
+/** Of [element, its box] pairs, the element that's closest to `box` (undefined: there are none). */
+function closest(all, box) {
   /** How far a box is from there. */
   const far = (b) =>
     Math.hypot(b.x + b.width / 2 - box.x - box.width / 2, b.y + b.height / 2 - box.y - box.height / 2);
-  const near = all.sort((a, b) => far(a[1]) - far(b[1]))[0];
-  if (near) pick(near[0]);
-  else wanted = true;
+  return all.sort((a, b) => far(a[1]) - far(b[1]))[0]?.[0];
 }
 
 /** The first highlight in this place: what was highlighted here the last time, or what the host says, or the first thing. */
@@ -444,23 +467,30 @@ function move(way) {
   if (document.activeElement?.matches('input, textarea, select')) document.activeElement.blur();
   if (!here || host.turn?.(way)) return;
   const wheel = host.wheel();
-  if (!picked && !wheel) return void (wanted = true); // (the first press only shows where the highlight is)
-
   const forward = way === 'down' || way === 'right';
+  if (!picked && !wheel) {
+    wanted = true; // (the first press only shows where the highlight is)
+    const text = here.dataset.pick === 'none' && !isAcross(way) && scroller();
+    if (text) scrollTo(text, (forward ? 0.6 : -0.6) * text.clientHeight);
+    return;
+  }
   const side = isAcross(way) ? 'y' : 'x';
   let from = picked ? boxOf(picked) : middleOf(wheel.el);
   let row = picked ? lane[side] : from[side];
-  if (picked && !inView(from)) {
+  const page = scroller();
+  if (picked && isOut()) {
     // it was scrolled out of sight: go on from the edge of what can be seen
-    from = new DOMRect(innerWidth / 2, innerHeight / 2, 0, 0);
-    if (!isAcross(way)) from.y = forward ? 0 : innerHeight;
+    const view = page ? boxOf(page) : windowBox();
+    from = new DOMRect(view.x + view.width / 2, view.y + view.height / 2, 0, 0);
+    if (!isAcross(way)) from.y = forward ? view.y : view.bottom;
     row = from[side];
   }
-  const found = nearest(from, row, way);
-  // (text, or a long gap, before the next thing: scroll through it instead of jumping past)
-  const box = isAcross(way) ? null : scroller();
-  const step = box ? box.clientHeight * 0.6 : 0;
-  if (box && (!found || found.gap > step) && scrollTo(box, forward ? step : -step)) return;
+  const found = nearest(from, row, way, !picked);
+  // (text, or a long gap, before the next thing, or the bar above or below the
+  // page while there's more of the page: scroll on instead of jumping past)
+  const step = isAcross(way) || !page ? 0 : page.clientHeight * 0.6;
+  const past = !found || found.gap > step || (page?.contains(picked) && !page.contains(found.el));
+  if (step && past && scrollTo(page, forward ? step : -step)) return;
   if (!found) return;
   pick(found.el);
   // (up and down keep to the column that they started in, past a wide thing on the way)
@@ -470,9 +500,10 @@ function move(way) {
 /**
  * The nearest thing `way` from a box, as { el, gap: how far off it is }, or
  * undefined. How far it is counts, and more so how far to the side of `row`,
- * the column (or row) that the moves keep to.
+ * the column (or row) that the moves keep to. (onWheel: the box is the middle of
+ * the wheel; all: what there is, if that's known already)
  */
-function nearest(from, row, way, all = things()) {
+function nearest(from, row, way, onWheel, all = things()) {
   const across = isAcross(way);
   const sign = way === 'down' || way === 'right' ? 1 : -1;
   const [at, size, side, wide] = across ? ['x', 'width', 'y', 'height'] : ['y', 'height', 'x', 'width'];
@@ -486,25 +517,36 @@ function nearest(from, row, way, all = things()) {
     // (no more than their boxes are apart: a wide one is beside all that's above it)
     const apart = Math.max(0, box[side] - from[side] - from[wide], from[side] - box[side] - box[wide]);
     const middle = Math.abs(box[side] + box[wide] / 2 - row);
-    found.push({ el, gap, far: Math.max(0, gap) + apart * 2 + aside * 0.4 + middle * 0.05 });
+    // (left and right keep to their row while there's something in it, and at the
+    // end of it they don't jump to something far above or below)
+    if (across && !onWheel && apart > Math.max(64, gap)) continue;
+    let far = Math.max(0, gap) + apart * 2 + aside * 0.4 + middle * 0.05;
+    if (across && !onWheel && apart) far += 500;
+    // (the buttons at the wheel's corners are left and right of it: up leads past them, to the board)
+    if (onWheel && aside && middle > ahead * 3) continue;
+    if (onWheel && aside && middle > ahead) far += 5000;
+    found.push({ el, gap, far });
   }
   return found.sort((a, b) => a.far - b.far).find(({ el }) => canBeTapped(el));
 }
 
 /**
- * For the tests (tools/claude/reach.py): everything that can be highlighted here,
- * and what each way leads to from each of them.
+ * For the tests (tools/claude/reach.py and monkey.py): everything that can be
+ * highlighted here, what each way leads to from each of them, and what's
+ * highlighted now.
  */
 export function map() {
   const all = things().filter(([el]) => canBeTapped(el));
   const ways = ['up', 'down', 'left', 'right'];
   /** What `way` leads to from the middle of a box. */
-  const next = (box, way) =>
-    nearest(box, isAcross(way) ? box.y + box.height / 2 : box.x + box.width / 2, way, all)?.el;
+  const next = (box, way, onWheel) =>
+    nearest(box, isAcross(way) ? box.y + box.height / 2 : box.x + box.width / 2, way, onWheel, all)?.el;
   const wheel = host.wheel();
   return {
+    picked,
+    here,
     all: all.map(([el]) => el),
-    start: wheel ? ways.map((way) => next(middleOf(wheel.el), way)) : [picked],
+    start: wheel ? ways.map((way) => next(middleOf(wheel.el), way, true)) : [picked],
     next: new Map(all.map(([el, box]) => [el, ways.map((way) => next(box, way))])),
   };
 }
@@ -515,8 +557,23 @@ function middleOf(el) {
   return new DOMRect(box.x + box.width / 2, box.y + box.height / 2, 0, 0);
 }
 
-/** Is any part of this box in the window? */
-const inView = (box) => box.bottom > 0 && box.right > 0 && box.y < innerHeight && box.x < innerWidth;
+/** The part of the window where what's highlighted can be seen: whatever scrolls round it cuts it off. */
+function viewOf() {
+  let [x, y, right, bottom] = [0, 0, innerWidth, innerHeight];
+  for (const el of round) {
+    const box = boxOf(el);
+    [x, y] = [Math.max(x, box.x), Math.max(y, box.y)];
+    [right, bottom] = [Math.min(right, box.right), Math.min(bottom, box.bottom)];
+  }
+  return new DOMRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
+}
+
+/** Was what's highlighted scrolled out of sight? */
+const isOut = () => (away || !scrolls.size) && !inView(boxOf(picked), viewOf());
+
+/** Is any part of this box in the window (or in the part of it that `view` is)? */
+const inView = (box, view = windowBox()) =>
+  box.bottom > view.y && box.right > view.x && box.y < view.bottom && box.x < view.right;
 
 /** Tap what's highlighted. */
 function tap(el) {
@@ -557,9 +614,10 @@ function showRing(from, box) {
   }
   ring.hidden = false;
   glide = from && !Motion.reduced ? { from, to: around(box), start: performance.now() } : null;
-  // (its corners are those of the thing it goes round)
-  const round = getComputedStyle(picked).borderRadius;
-  ring.style.borderRadius = /^[\d.]+px$/.test(round) ? `${Math.max(8, parseFloat(round)) + GAP}px` : round;
+  // (its corners go with those of the thing it goes round: css, .pick-ring)
+  const [, round, unit] = getComputedStyle(picked).borderRadius.match(/^([\d.]+)(px|%)$/) ?? [0, 0, 'px'];
+  ring.style.setProperty('--round', round + unit);
+  ring.style.setProperty('--out', unit === '%' ? '0px' : `${GAP}px`);
   ringBox = null; // (placed by the next frame, at the latest)
 }
 
@@ -593,7 +651,13 @@ function follow(now, ms) {
   ring.style.translate = `${next.x.toFixed(1)}px ${next.y.toFixed(1)}px`; // (not transform: dip() scales it where it is)
   ring.style.width = `${next.width.toFixed(1)}px`;
   ring.style.height = `${next.height.toFixed(1)}px`;
-  ring.classList.toggle('gone', !inView(box));
+  const view = viewOf();
+  ring.classList.toggle('gone', !inView(box, view));
+  // (scrolled halfway under the top bar: that much of the ring is cut off as well)
+  const cut = [view.y - next.y, next.right - view.right, next.bottom - view.bottom, view.x - next.x].map(
+    (d) => Math.max(0, d - GAP - 2)
+  );
+  ring.style.clipPath = cut.some(Boolean) ? `inset(${cut.map((d) => `${d.toFixed(1)}px`).join(' ')})` : '';
   // (a number in the corner of a round button stays readable: the ring goes behind it)
   const badge = picked.querySelector(':scope > .badge:not([hidden])')?.getBoundingClientRect();
   ring.style.webkitMaskImage = badge
@@ -621,7 +685,9 @@ function scroller() {
   for (let el = picked?.parentElement; el; el = el.parentElement)
     if (el.scrollHeight > el.clientHeight + 1 && canScroll(el)) return el;
   let best = null;
-  for (const el of here.querySelectorAll('.page, .card, .help-body, .def-list, .chip-list, .menu-wrap'))
+  for (const el of here.querySelectorAll(
+    '.page, .card, .help-body, .def-list, .chip-list, .menu-wrap, #pad-rows'
+  ))
     if (el.scrollHeight > el.clientHeight + 1 && canScroll(el) && el.clientHeight > (best?.clientHeight ?? 0))
       best = el;
   return best ?? (canScroll(document.scrollingElement) ? document.scrollingElement : null);
@@ -634,6 +700,7 @@ function scrollTo(el, dy) {
   const y = Math.max(0, Math.min(end, at + dy));
   if (Math.abs(y - el.scrollTop) < 2) return false;
   scrolls.set(el, { x: el.scrollLeft, y });
+  away = true;
   return true;
 }
 
@@ -695,6 +762,7 @@ function scrollBy(y, ms) {
   const el = scroller();
   if (!el) return;
   scrolls.delete(el);
+  away = true;
   const push = (Math.abs(y) - 0.2) / 0.8;
   el.scrollTop += Math.sign(y) * Math.max(1, (120 * push + 2200 * push ** 3) * (ms / 1000));
 }

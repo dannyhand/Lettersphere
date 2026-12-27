@@ -6,6 +6,7 @@ a page out of the window, a number that isn't one, a timer that runs where it sh
     python3 tools/claude/monkey.py                                 four players of 250 steps
     python3 tools/claude/monkey.py --seeds 10-20 --engine webkit
     python3 tools/claude/monkey.py --app android
+    python3 tools/claude/monkey.py --controller                    half of it with a controller
 
 A player's number (its seed) decides all it does, so the same one can be sent in again: with
 --seeds 7-7 the seventh. What it did just before something went wrong is printed, and a picture of
@@ -22,7 +23,7 @@ KEYS = ['Enter', ' ', 'Escape', 'Backspace', 'Tab', 'Tab', '?', 'a', 'e', 's', '
 NOT_THESE = ('btn-export', 'btn-import', 'btn-share', 'btn-share-win', 'import-file')
 
 # What's wrong now? (__game: the game's own Game, put there by player() below)
-LOOK = r"""() => {
+LOOK = r"""async () => {
   const wrong = [];
   const up = [...document.querySelectorAll('.screen.active')];
   if (up.length !== 1) wrong.push(`${up.length} screens are up`);
@@ -46,6 +47,13 @@ LOOK = r"""() => {
     if (name === 'play' && g.held && !open.length) wrong.push('the timer is stopped, with nothing open');
     if (!g.done && g.state.found.length === g.level.words.length) wrong.push("every word is in, and the level isn't won");
     if (new Set(g.state.found).size !== g.state.found.length) wrong.push('a word is in twice');
+  }
+  if (window.__pad) {
+    // a controller's highlight: on something that's there, on the pop-up that's on top or the page that's up
+    const { picked, here } = (await import('/js/controller.js')).map();
+    const ring = document.querySelector('.pick-ring:not([hidden])');
+    if (!!picked !== !!ring) wrong.push(`the ring is ${ring ? 'round nothing' : 'missing'}`);
+    if (picked && !(picked.isConnected && here.contains(picked) && here.getClientRects().length)) wrong.push(`the highlight is on something that's gone: ${picked.outerHTML.slice(0, 80)}`);
   }
   return wrong;
 }"""
@@ -116,6 +124,39 @@ async def step(page, dice, app):
     return 'reload'
 
 
+async def with_controller(page, dice, pad):
+    """One thing done at random with a controller. Returns it in words."""
+    what = dice.random()
+    if what < 0.25 and await page.evaluate("!!__game.level && !__game.done && !!document.querySelector('[data-screen=play].active')"):
+        left = await page.evaluate('__game.words.filter((w, i) => !__game.state.found.includes(i))')
+        letters = [n[0] for n in await lib.wheel(page)]
+        word = dice.choice(left) if left and dice.random() < 0.8 else ''.join(dice.sample(letters, min(len(letters), dice.randrange(1, 6))))
+        held = dice.random() < 0.2
+        if held:
+            await pad.hold('bottom')
+        await pad.spell(word, dice.choice([0, 1]), dice.choice([60, 130]))
+        await (pad.hold('bottom', False) if held else pad.press('bottom'))
+        return f'stick {word}'
+    if what < 0.65:
+        ways = [dice.choice(['up', 'down', 'west', 'east'])] * dice.randrange(1, 5)
+        for way in ways:
+            await pad.press(way, dice.choice([30, 60, 500]), dice.choice([10, 60, 200]))
+        return f'{len(ways)} x {ways[0]}'
+    if what < 0.92:
+        button = dice.choice(['bottom'] * 6 + ['right'] * 3 + ['top', 'left', 'start'])
+        at = await pad.at()
+        if button == 'bottom' and at in NOT_THESE:
+            return ''
+        await pad.press(button, dice.choice([30, 60, 600]))
+        return f'{button} button' + (f' on {at}' if button == 'bottom' else '')
+    stick, x, y = dice.choice([0, 1]), dice.uniform(-1, 1), dice.uniform(-1, 1)
+    await pad.tilt(x, y, stick)
+    await page.wait_for_timeout(dice.choice([60, 300, 1200]))
+    if dice.random() < 0.9:  # (now and then it's still pushed at the next step)
+        await pad.tilt(0, 0, stick)
+    return f'stick {stick} to {x:.1f}, {y:.1f}'
+
+
 async def player(a, seed):
     """One player at random. Returns how many times something was wrong."""
     dice = random.Random(seed)
@@ -130,9 +171,12 @@ async def player(a, seed):
         await page.context.route('**/js/app.js*', with_game)
         page.context.on('page', lambda other: asyncio.ensure_future(other.close()))  # (a link's new tab)
         await lib.open_game(page, save, dice.choice(['menu', 'play', 'levels', 'themes']), 1200)
+        pad = lib.Pad(page)
         for n in range(a.steps):
             try:
-                did.append(await step(page, dice, a.app))
+                if a.controller and not await page.evaluate('!!window.__pad'):  # (the start, or another page than before)
+                    await pad.plug_in(known=dice.random() < 0.8)
+                did.append(await (with_controller(page, dice, pad) if a.controller and dice.random() < 0.6 else step(page, dice, a.app)))
                 await page.wait_for_timeout(dice.choice([30, 80, 200, 450, 1100]))
                 if '/index.html' not in page.url:  # (another page of the website, or the empty one before the game)
                     await page.goto(SITE + 'index.html#/menu')
@@ -174,5 +218,6 @@ if __name__ == '__main__':
     p.add_argument('--steps', type=int, default=250)
     p.add_argument('--engine', default='chromium', choices=['chromium', 'firefox', 'webkit'])
     p.add_argument('--app', choices=['android', 'desktop'], help='the game as it is in that app')
+    p.add_argument('--controller', action='store_true', help='most of the steps with a controller (a stand-in for one)')
     p.add_argument('--out', type=lib.folder, default='/tmp/lettersphere-monkey', help='folder for the pictures')
     asyncio.run(main(p.parse_args()))

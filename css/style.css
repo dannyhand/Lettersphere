@@ -2656,6 +2656,32 @@ body.big-letters .preview {
 [data-theme='contrast'] .ring-bg {
   stroke: #555;
 }
+/* (its second card colour is white, like its words: what would have it as a
+   background is black with a white line round it) */
+[data-theme='contrast']
+  :is(
+    .time-row .text-input,
+    .cloud-code,
+    .cloud-load .text-input,
+    .player-id .text-input,
+    .cal-day:not(:disabled, .current),
+    .global-seg button:not(.on),
+    .global-row,
+    .chip-check
+  ) {
+  background: #000000;
+  border: 2px solid #ffffff;
+}
+[data-theme='contrast'] .global-seg button:not(.on) {
+  padding: 5px 2px; /* (the line takes the room of the rest) */
+}
+[data-theme='contrast'] .switch:not(:checked) {
+  background: #000000;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+[data-theme='contrast'] :is(.icon-btn, .back-btn):active {
+  background: #444444;
+}
 
 /* ---------- Neon theme: glow ---------- */
 [data-theme='neon'] .cell.filled,
@@ -3173,10 +3199,6 @@ svg.flame {
 }
 #player-id-note {
   font-size: 11px;
-}
-[data-theme='contrast'] .player-id .text-input {
-  background: #000000;
-  border-color: #ffffff;
 }
 
 /* Scores page: online leaderboard in each level's card */
@@ -5833,6 +5855,9 @@ body.help-new .stat-help svg {
   top: 0;
   left: 0;
   z-index: 60;
+  /* --round: the corners of what it goes round. A little rounder, as it's a little
+     outside of it (--out; none for a part of its size), and never quite square. */
+  border-radius: max(var(--round) + var(--out), min(14px, 26%));
   border: 1.5px solid var(--bg);
   box-shadow:
     inset 0 0 0 3px var(--text),

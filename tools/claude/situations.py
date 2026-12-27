@@ -145,7 +145,10 @@ async def keys(o, check):
         await page.wait_for_timeout(1000)
         for word in lib.level_words(5):
             await lib.typed(page, word)
+        for _ in range(3):
+            await page.keyboard.press('Enter')
         await page.wait_for_timeout(1300)
+        check("Enter pressed on after the last word doesn't skip the win card", await shown(page, 'win-overlay') and await text(page, 'play-level-label') == 'Level 5', await text(page, 'play-level-label'))
         await page.keyboard.press('Enter')
         await page.wait_for_timeout(700)
         check('and else goes to the next level', (seen := await text(page, 'play-level-label')) == 'Level 6', seen)
@@ -254,7 +257,7 @@ async def controller(o, check):
         await pad.press('right')
         for _ in range(12):  # (up from the wheel, to a solved square)
             await pad.press('up', 40, 60)
-            if ',' in (await pad.at() or ''):
+            if (await pad.at() or '').startswith('square'):
                 break
         square = await pad.at()
         await pad.press('bottom')
@@ -300,6 +303,10 @@ async def controller(o, check):
         await pad.tilt(0, -1, stick=1)
         await page.wait_for_timeout(900)
         await pad.tilt(0, 0, stick=1)
+        gone = "document.querySelector('.pick-ring').classList.contains('gone')"
+        before, out = await page.evaluate('JSON.stringify(localStorage)'), await page.evaluate(gone)
+        await pad.press('bottom')
+        check("a press doesn't tap what it scrolled out of sight, but highlights something there", out and not await page.evaluate(gone) and await page.evaluate('JSON.stringify(localStorage)') == before, (out, await pad.at()))
         check('the right one scrolls', (seen := await page.evaluate("document.querySelector('[data-screen=options] .page').scrollTop")) < far, (far, seen))
         await page.evaluate("document.getElementById('btn-reset').click()")
         await page.wait_for_timeout(800)
