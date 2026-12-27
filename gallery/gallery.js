@@ -87,6 +87,7 @@ const READY = [
   'newspaper',
   'blueprint',
   'prism',
+  'winter-lights',
 ];
 
 const main = document.getElementById('gallery');

@@ -194,6 +194,10 @@
     100% 7%;
   background-repeat: no-repeat;
 }
+/* (a little less see-through than in other themes: the great tree stands behind its letters) */
+[data-theme='winter-lights'] body.bg-on .wheel {
+  background: color-mix(in srgb, var(--wheel-bg) 82%, transparent);
+}
 /* The wheel's string of lights: sixteen bulbs round its edge, in two sets
    (::before and ::after) that take turns to glow. */
 [data-theme='winter-lights'] .wheel::before,

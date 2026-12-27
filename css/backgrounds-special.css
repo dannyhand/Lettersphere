@@ -2,12 +2,6 @@
    js/backgrounds-special.js): Newspaper, Blueprint, Prism, Winter Lights and
    Night Red. As in css/backgrounds.css, only transform and opacity animate. */
 
-.bs-flurry > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* ---------- how much of each background shows behind the crossword ---------- */
 :root[data-theme='newspaper'],
 :root[data-theme='blueprint'] {
@@ -660,58 +654,190 @@
 /* ---------- Winter Lights ---------- */
 /* a set of bulbs glowing and dimming together (the sets take turns) */
 .bs-lights {
+  will-change: opacity;
   animation: bs-lights var(--d) ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes bs-lights {
   50% {
-    opacity: 0.3;
+    opacity: 0.35;
   }
 }
-.bs-snow {
-  top: -10px;
-  border-radius: 50%;
-  background: #f2f7ff;
+/* smoke from a chimney */
+.bs-chimney {
+  opacity: 0;
+  will-change: transform, opacity;
+  transform-origin: 50% 100%;
+  animation: bs-chimney 9s linear var(--delay) infinite;
+}
+@keyframes bs-chimney {
+  0% {
+    transform: scale(0.35, 0.3);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-14%) scale(1.25, 1.1);
+    opacity: 0;
+  }
+}
+/* someone skating: across the pond, a turn, and back */
+.bs-skate {
+  width: 0;
+  height: 0;
   will-change: transform;
+  animation: bs-skate var(--d) linear var(--delay) infinite;
+}
+.bs-skate > svg {
+  position: absolute;
+}
+@keyframes bs-skate {
+  0% {
+    transform: translateX(calc(var(--far) * -1));
+    animation-timing-function: ease-in-out;
+  }
+  46% {
+    transform: translateX(var(--far));
+  }
+  50% {
+    transform: translateX(var(--far)) scaleX(-1);
+    animation-timing-function: ease-in-out;
+  }
+  96% {
+    transform: translateX(calc(var(--far) * -1)) scaleX(-1);
+  }
+  100% {
+    transform: translateX(calc(var(--far) * -1));
+  }
+}
+/* a few snowflakes falling together (--rest: where they hang with motion reduced) */
+.bs-snow {
+  will-change: transform;
+  transform: translate(
+    calc(var(--sway) * var(--rest)),
+    calc(var(--from) + (var(--to) - var(--from)) * var(--rest))
+  );
   animation: bs-snow var(--d) linear var(--delay, 0s) infinite;
 }
 @keyframes bs-snow {
   0% {
-    transform: translate(0, 0);
+    transform: translate(0, var(--from));
   }
   100% {
-    transform: translate(var(--sway), var(--fall));
+    transform: translate(var(--sway), var(--to));
   }
 }
-/* still, with motion reduced: each flake hangs part of the way down */
-:root.reduce-motion #bg .bs-snow {
-  transform: translate(calc(var(--sway) * var(--rest)), calc(var(--fall) * var(--rest)));
+/* the win: a warm light over the village, */
+.bs-village {
+  inset: 0;
 }
-/* the win: a big snow crystal turns as it falls */
+.bs-warm {
+  left: 0;
+  right: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(255, 224, 160, 0.42), transparent);
+}
+/* bulbs that come on (at --t), and then twinkle; */
+.bs-lit {
+  opacity: 0;
+  will-change: opacity;
+  animation:
+    bs-on 0.25s ease-out var(--t) forwards,
+    bs-twinkle 0.5s ease-in-out calc(1.75s + var(--delay)) 4 alternate;
+}
+@keyframes bs-on {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes bs-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+/* the light that runs along the strings; */
+.bs-run {
+  opacity: 0;
+  will-change: opacity;
+  animation: bs-run 0.5s linear var(--t) infinite;
+}
+@keyframes bs-run {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+/* the great tree's star, blazing, */
+.bs-blaze {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-blaze 2.25s ease-out 1.5s both;
+}
+@keyframes bs-blaze {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9) rotate(20deg);
+    opacity: 0.6;
+  }
+}
+.bs-starlit {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-starlit 2.25s ease-out 1.5s both;
+}
+@keyframes bs-starlit {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.7);
+    opacity: 1;
+  }
+  30%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* and the snow crystals it throws out: away, then down */
 .bs-flurry {
   opacity: 0;
-  animation: bs-flurry var(--d) ease-in var(--t) both;
+  will-change: transform, opacity;
+  animation: bs-flurry 2.25s linear 1.5s both;
 }
 @keyframes bs-flurry {
   0% {
-    transform: translate(0, var(--y0)) rotate(0deg);
+    transform: scale(0.1);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  45% {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--turn) * 0.7));
     opacity: 0.95;
+    animation-timing-function: ease-in;
   }
   100% {
-    transform: translate(var(--dx), var(--y1)) rotate(var(--turn));
-    opacity: 0.95;
-  }
-}
-/* ...and the strings of lights throw a warm glow down from the top */
-.bs-warm {
-  inset: 0;
-  background: linear-gradient(rgba(255, 207, 90, 0.3), rgba(255, 207, 90, 0.08) 30%, transparent 55%);
-  animation: bs-warm 1.3s ease-in-out infinite alternate;
-}
-@keyframes bs-warm {
-  0% {
-    opacity: 0.45;
-  }
-  100% {
-    opacity: 1;
+    transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--turn));
+    opacity: 0.9;
   }
 }

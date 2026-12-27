@@ -512,14 +512,15 @@ body.bg-on .screen[data-screen='menu']::before {
   background: radial-gradient(closest-side, var(--v), var(--v) 50%, transparent);
 }
 /* these have something pale behind the name on some screens (a glowing cap, a
-   crystal, a white cat): it gets a dark edge there too */
+   crystal, a white cat, a snowy roof): it gets a dark edge there too */
 :root:is(
     [data-theme='glowshrooms'],
     [data-theme='crystal-cave'],
     [data-theme='alleycat'],
     [data-theme='constellations'],
     [data-theme='fireworks'],
-    [data-theme='plum']
+    [data-theme='plum'],
+    [data-theme='winter-lights']
   )
   body.bg-on:not(.neon-everywhere)
   .logo

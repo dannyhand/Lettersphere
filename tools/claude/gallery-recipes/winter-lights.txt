@@ -1,0 +1,144 @@
+@@about
+A village on a snowy evening: lit windows, strings of coloured bulbs, skaters on the pond, and a great fir tree waiting for its lights. It's all SVG, moved by CSS.
+@@one house
+@@call house(200)
+@@win The lights come on: they run along the strings, over the roofs and up the great tree to its star, which blazes and throws out snow crystals.
+@@things
+/** The great tree, `size` px high, with its presents. */
+export function tree(size) {
+  const [x, y, h] = treePlace(size);
+  const [sy, k] = treeStar(y, h);
+  return box(
+    size,
+    size,
+    defs(glowPaint()) +
+      screen(`<path d="${oval(x, y + h * 0.005, h * 0.36, h * 0.045)}" style="fill:url(#bs-shade)"/>${greatTree(seeded(8), x, y, h)}${presents(x - h * 0.03, y + h * 0.02, h * 0.3)}`) +
+      sprite('bs-lights', x - k * 30, sy - k * 30, k * 60, k * 60, '-30 -30 60 60', `<circle r="30" style="fill:${GLOWS[1]}"/>`, { '--d': '5s', '--delay': '0s' })
+  );
+}
+/** Where the great tree stands in its box: [the middle of its foot, across and down; how high it is]. */
+const treePlace = (size) => [size / 2, size * 0.93, size * 0.82];
+
+/** The tree's own win: its bulbs come on tier by tier, and then its star. */
+export function lightTree(place) {
+  const size = place.querySelector('.winter-lights')?.clientWidth;
+  lightUp(place, () => treeLights(...treePlace(size), size * 1.1));
+}
+
+/** A house, `size` px across, with snow on its roof and smoke from its chimney. kind: 'gable', 'long' or 'hall' (with a clock tower, and no chimney). */
+export function house(size, kind = 'gable', wall = '#9c4a3e') {
+  const home = housePlace(size, kind);
+  return box(size, size, defs(glowPaint()) + screen(snowHouse(seeded(3), ...home, wall)) + (kind === 'hall' ? '' : chimneySmoke(home, 0)));
+}
+/** Where a house stands in its box: [the middle of its foot, across and down; its width; its kind], as `snowHouse` takes it. */
+const housePlace = (size, kind) => [size * 0.5, size * 0.88, size * { gable: 0.56, long: 0.74, hall: 0.55 }[kind], kind];
+
+/** A house's own win: the string of lights along its roof comes on. */
+const lightRoof = (kind) => (place) => {
+  const size = place.querySelector('.winter-lights')?.clientWidth;
+  lightUp(place, () => roofLights(housePlace(size, kind), 0, 0.125));
+};
+
+/** Lay something bright over a thing for as long as a win takes. html: a function that gives it. */
+function lightUp(place, html) {
+  const thing = place.querySelector('.winter-lights');
+  if (!thing || 'win' in thing.dataset || still()) return;
+  thing.dataset.win = ''; // (playing)
+  const layer = document.createElement('div');
+  layer.className = 'winter-lights-win';
+  layer.innerHTML = own(defs(glowPaint()) + html());
+  thing.append(layer);
+  onTheBeat(layer.getAnimations({ subtree: true }));
+  setTimeout(() => {
+    layer.remove();
+    delete thing.dataset.win;
+  }, WIN_MS + 100);
+}
+
+/** Strings of coloured bulbs, filling a box of `w` x `h` px. */
+export function lights(w, h) {
+  const bulb = Math.max(4, Math.min(w, h) * 0.024);
+  const rows = Math.max(2, Math.round(h / (bulb * 13)));
+  const strings = Array.from({ length: rows }, (_, i) => {
+    const y = (h * (i + 0.12)) / rows;
+    const tilt = (i % 2 ? 1 : -1) * h * 0.02;
+    return [-12, y - tilt, w + 12, y + tilt, (h / rows) * 0.36, Math.max(4, Math.round(w / (bulb * 8)))];
+  });
+  const sets = ['', '', ''];
+  let c = 0;
+  for (const string of strings) {
+    for (const [x, y, a] of alongString(string)) sets[c % 3] += glassBulb(x, y, bulb, c++ % 4, a);
+    c++;
+  }
+  return box(
+    w,
+    h,
+    defs(glowPaint()) +
+      el('bg-glow', { background: 'linear-gradient(#0a1630, #1b3260)' }) +
+      screen(strings.map((s) => stringWire(s, bulb)).join('')) +
+      sets.map((lot, k) => band(w, h, 'bs-lights', { '--d': '2.7s', '--delay': `${fx(-k * 0.9)}s` }, lot, 0, h)).join(''),
+    'winter-lights-cut'
+  );
+}
+
+/** Two children skating on the frozen pond, filling a box of `w` x `h` px. */
+export function pond(w, h) {
+  const [x, y] = [w / 2, h * 0.62];
+  const across = Math.min(w * 0.42, h * 0.9);
+  const deep = across * 0.3;
+  const q = across * 0.42;
+  const children = [
+    [skater('#d8514a', '#ffcf5a', '#5fd08a'), 0.4, 1, 0.7, 11],
+    [skater('#5f9fe8', '#ff8a5a', '#ffcf5a'), -0.2, 0.85, 0.6, 15],
+  ].map(([who, at, k, far, secs], i) =>
+    el(
+      'bs-skate',
+      { left: `${fx(x)}px`, top: `${fx(y + deep * at)}px`, '--far': `${fx(across * far)}px`, '--d': `${secs}s`, '--delay': `${-2 - i * 8}s` },
+      `<svg style="left:${fx(-q * k * 0.55)}px;top:${fx(-q * k * 1.06)}px;width:${fx(q * k * 1.1)}px;height:${fx(q * k * 1.18)}px" viewBox="-21 -45 42 47">${who}</svg>`
+    )
+  );
+  return box(w, h, defs(glowPaint()) + el('bg-glow', { background: 'linear-gradient(#5b78b3, #88a4d8)' }) + screen(frozenPond(x, y, across, deep)) + children.join(''), 'winter-lights-cut');
+}
+
+/** A fir with snow on its branches and small lights among them, `size` px high. */
+export const snowyFir = (size) => box(size, size, screen(fir(seeded(5), size / 2, size * 0.95, size * 0.9, '#1b463f', { fairy: true })));
+
+/** A snowman, `size` px high. */
+export const snowmanAlone = (size) => box(size, size, defs(glowPaint()) + screen(snowman(size / 2, size * 0.93, size * 0.88)));
+
+/** Three presents in the snow, `size` px across. */
+export const gifts = (size) => box(size, size, screen(presents(size / 2, size * 0.72, size * 0.9)));
+
+/** A street lamp with its light on, `size` px high. */
+export const lamp = (size) => box(size, size, defs(glowPaint()) + screen(streetLamp(size / 2, size * 0.92, size * 0.78)));
+
+/** A snow crystal, `size` px across, slowly turning. */
+export const snowCrystal = (size) => box(size, size, sprite('winter-lights-turning', size * 0.1, size * 0.1, size * 0.8, size * 0.8, '-50 -50 100 100', CRYSTAL_FLAKE));
+
+/** Snow falling at night, filling a box of `w` x `h` px. */
+export const snow = (w, h) => box(w, h, el('bg-glow', { background: 'linear-gradient(#0a1630, #2a4a82)' }) + snowfall(seeded(6), w, h, Math.max(w, h) * 0.8), 'winter-lights-cut');
+@@css
+/* a snow crystal on its own, turning */
+.winter-lights-turning {
+  will-change: transform;
+  animation: winter-lights-turning 24s linear infinite;
+}
+@keyframes winter-lights-turning {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@@paper linear-gradient(#1b3260, #4d6ca8)
+@@items
+{ id: 'tree', name: { en: 'Great tree', es: 'Gran abeto' }, draw: (s) => tree(s), win: lightTree },
+{ id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => house(s), win: lightRoof('gable') },
+{ id: 'lights', name: { en: 'Strings of lights', es: 'Guirnaldas de luces' }, fills: true, wide: true, draw: (w, h) => lights(w, h) },
+{ id: 'snowman', name: { en: 'Snowman', es: 'Muñeco de nieve' }, draw: (s) => snowmanAlone(s) },
+{ id: 'hall', name: { en: 'Clock tower', es: 'Torre del reloj' }, draw: (s) => house(s, 'hall', '#6a5078'), win: lightRoof('hall') },
+{ id: 'pond', name: { en: 'Skating pond', es: 'Patinaje en el estanque' }, fills: true, wide: true, draw: (w, h) => pond(w, h) },
+{ id: 'fir', name: { en: 'Snowy fir', es: 'Abeto nevado' }, draw: (s) => snowyFir(s) },
+{ id: 'long-house', name: { en: 'Long house', es: 'Casa larga' }, draw: (s) => house(s, 'long', '#37607f'), win: lightRoof('long') },
+{ id: 'lamp', name: { en: 'Street lamp', es: 'Farola' }, draw: (s) => lamp(s) },
+{ id: 'presents', name: { en: 'Presents', es: 'Regalos' }, draw: (s) => gifts(s) },
+{ id: 'crystal', name: { en: 'Snow crystal', es: 'Cristal de nieve' }, draw: (s) => snowCrystal(s) },
+{ id: 'snow', name: { en: 'Falling snow', es: 'Nieve cayendo' }, fills: true, draw: (w, h) => snow(w, h) },
