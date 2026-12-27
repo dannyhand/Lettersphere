@@ -130,7 +130,8 @@ function frame(now) {
   const ms = Math.min(50, now - last); // (after a pause of the page, only a little)
   last = now;
   if (!attended()) {
-    pads.clear(); // (a button that's still down when the player is back isn't a new press)
+    // (a button that's still down when the player is back isn't a new press)
+    for (const pad of all) if (pads.has(pad.index)) pads.get(pad.index).down = buttonsOf(pad);
     return rest();
   }
   look(now);
@@ -181,7 +182,7 @@ function read(pad, now, ms) {
   let was = pads.get(pad.index);
   const isNew = was?.id !== pad.id;
   if (isNew) pads.set(pad.index, (was = { id: pad.id, down: [], sticks: [still(), still()], pad: still() }));
-  const down = pad.buttons.map((b) => b.pressed || b.value > 0.5);
+  const down = buttonsOf(pad);
   // (swapped: 0 and 1 for each other, and 2 and 3)
   const swap = isSwapped(pad.id) ? 1 : 0;
   /** Is it down? */
@@ -238,6 +239,9 @@ function read(pad, now, ms) {
   }
   was.down = down;
 }
+
+/** Which buttons are down, by their numbers. */
+const buttonsOf = (pad) => pad.buttons.map((b) => b.pressed || b.value > 0.5);
 
 /** How far a stick is pushed (0 to 1): n is 0 for the left one, 1 for the right. */
 const pushOf = (axes, n) => Math.min(1, Math.hypot(axes[2 * n] ?? 0, axes[2 * n + 1] ?? 0));

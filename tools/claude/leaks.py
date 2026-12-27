@@ -2,11 +2,12 @@
 """Does anything keep growing the longer the game is played? Repeats something round after round and
 counts what's left after each, once the browser has cleaned up its memory.
 
-    python3 tools/claude/leaks.py                          all six of these:
+    python3 tools/claude/leaks.py                          all seven of these:
     python3 tools/claude/leaks.py levels                   levels played one after another
     python3 tools/claude/leaks.py screens                  every screen opened
     python3 tools/claude/leaks.py themes --themes dark     each theme shown, and its win started
     python3 tools/claude/leaks.py swiping                  swipes on the wheel
+    python3 tools/claude/leaks.py controller               words spelled with a controller, and pages
     python3 tools/claude/leaks.py gallery --themes reef    the Gallery: pages, wins and big views
     python3 tools/claude/leaks.py apps --themes reef       the same as it opens in the apps, over the game
 
@@ -154,6 +155,31 @@ async def swiping(page, a, turn):
         await page.wait_for_timeout(100)
 
 
+async def controller(page, a, turn):
+    """With a controller: letters picked and taken back, and the highlight moved about on five pages and a pop-up."""
+    pad = lib.Pad(page)
+    if not turn:
+        await pad.plug_in()
+    await page.evaluate("location.hash = '#/play'")
+    await page.wait_for_timeout(700)
+    for _ in range(3):
+        for x, y in [(0, -1), (1, 0), (0, 1), (-1, 0)]:
+            await pad.flick(x, y)
+        await pad.press('right', ms=600)
+        await pad.press('top')
+    for button in ('left', 'west', 'up', 'right'):
+        await pad.press(button)
+    for name in ('menu', 'levels', 'pets', 'themes', 'options'):
+        await page.evaluate("(name) => { location.hash = '#/' + name; }", name)
+        await page.wait_for_timeout(350)
+        for button in ('down', 'down', 'east', 'down', 'up'):
+            await pad.press(button)
+    await page.evaluate("document.getElementById('btn-reset').click()")
+    await page.wait_for_timeout(700)
+    await pad.press('bottom')  # (No)
+    await close_cards(page)
+
+
 async def gallery(page, a, turn):
     """Each theme's page in the Gallery: its win, three of its things, and back."""
     if not turn:
@@ -186,7 +212,7 @@ async def apps(page, a, turn):
         await page.wait_for_selector('[data-screen="themes"].active')
 
 
-PARTS = dict(levels=levels, screens=screens, themes=themes, swiping=swiping, gallery=gallery, apps=apps)
+PARTS = dict(levels=levels, screens=screens, themes=themes, swiping=swiping, controller=controller, gallery=gallery, apps=apps)
 
 
 async def main(a):

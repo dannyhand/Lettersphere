@@ -675,7 +675,7 @@ between them, and run nothing else at the time.
 ### leaks.py: does anything keep growing?
 
 ```
-python3 tools/claude/leaks.py                         all of: levels screens themes swiping gallery apps
+python3 tools/claude/leaks.py                         all of: levels screens themes swiping controller gallery apps
 python3 tools/claude/leaks.py themes --themes dark
 ```
 
