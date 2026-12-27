@@ -637,25 +637,6 @@
     transform: rotate(var(--a, 2deg));
   }
 }
-/* a win's flying bits (Citrus's drops of juice): out along --dx, --dy and gone */
-.bn-burst {
-  opacity: 0;
-  animation: bn-burst var(--d) cubic-bezier(0.15, 0.6, 0.3, 1) var(--t) both;
-}
-@keyframes bn-burst {
-  0% {
-    transform: translate(0, 0) scale(0.5);
-    opacity: 0;
-  }
-  14% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(1);
-    opacity: 0;
-  }
-}
-
 /* ---------- Citrus ---------- */
 /* (a slice turning the other way) */
 .bn-rev {

@@ -556,7 +556,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py` |
-| Any code | `uncommented.py` |
+| Any code | `uncommented.py`, and `unused.py` when something was taken out or drawn again |
 
 ### pictures.py: the game, in any theme, size, screen and language
 
@@ -685,6 +685,13 @@ no comment saying what they're for. It should end with "0 without a comment".
 animated classes that have the same name in two places in `css/`. All of the
 game's styles are on the page together, so the last one would be used for both.
 It should end with "no names used twice".
+
+### unused.py: what a change left behind
+
+`python3 tools/claude/unused.py` lists the functions and constants in `js/` that
+nothing uses, names imported for nothing, and styles and animations in `css/`
+whose name is in no script or page any more. It should end with "nothing left
+over". `unused.py backgrounds` looks only at files with that in their name.
 
 ### lib.py: for writing another one
 

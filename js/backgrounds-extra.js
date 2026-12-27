@@ -1287,18 +1287,6 @@ function pathAt({ y: from, line }, y, H) {
 const MEADOW_GREEN =
   '<linearGradient id="bx-meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e061"/><stop offset="1" stop-color="#6fb543"/></linearGradient>';
 
-/** Rain as a tile that glides down (a bg-pan layer); `id` must be unique. */
-function rainTile(r, id, w, hgt, n, op, len) {
-  let lines = '';
-  for (let i = 0; i < n; i++) {
-    const x = between(r, 0, w);
-    const y = between(r, 0, hgt);
-    lines += `<line x1="${fx(x)}" y1="${fx(y)}" x2="${fx(x - len * 0.12)}" y2="${fx(y + len)}"/>`;
-    lines += `<line x1="${fx(x)}" y1="${fx(y - hgt)}" x2="${fx(x - len * 0.12)}" y2="${fx(y - hgt + len)}"/>`;
-  }
-  return `<svg width="200%" height="200%" style="top:-${hgt}px;left:-${w}px"><defs><pattern id="${id}" width="${w}" height="${hgt}" patternUnits="userSpaceOnUse"><g style="stroke:var(--text);stroke-opacity:${op};stroke-width:1.3;stroke-linecap:round">${lines}</g></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
-}
-
 /**
  * Pixel art: rows of characters drawn as p-sized squares, one colour per
  * character (`colors`), runs merged into single rects. Other characters are

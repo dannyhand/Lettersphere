@@ -38,7 +38,7 @@ import {
   strip,
   go,
 } from './bg-kit.js';
-import { pine, pineBough, fireOf } from './backgrounds-nature.js';
+import { pine, fireOf } from './backgrounds-nature.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).

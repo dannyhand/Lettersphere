@@ -19,7 +19,6 @@ import { Native } from './native.js';
 import { tr } from './i18n.js';
 
 export const REPO = 'dannyhand/Lettersphere';
-export const REPO_URL = `https://github.com/${REPO}`;
 
 /** "v1.2.3" / "1.2" -> [1, 2, 3]; anything else -> null */
 function parse(tag) {

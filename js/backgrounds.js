@@ -38,7 +38,7 @@
 // that's in it (gallery/themes/<id>.js and .css): a change to a design or a win
 // here belongs there too.
 
-import { seeded, fx, tint, el, timing } from './bg-kit.js';
+import { seeded, fx, el } from './bg-kit.js';
 import { Motion } from './motion.js';
 import { EXTRA_DESIGNS, EXTRA_WINS, EXTRA_SEEDS } from './backgrounds-extra.js';
 import { MORE_DESIGNS, MORE_WINS } from './backgrounds-more.js';
