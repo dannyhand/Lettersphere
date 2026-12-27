@@ -16,7 +16,7 @@ server (api/) isn't there either, which is what the game sees when it's offline.
 Needs: pip install playwright pillow numpy && playwright install chromium
 (and `playwright install firefox webkit` for the options that ask for those)
 """
-import asyncio, atexit, contextlib, io, json, mimetypes, pathlib, shutil, subprocess, tarfile, tempfile
+import asyncio, atexit, contextlib, io, json, mimetypes, pathlib, re, shutil, subprocess, tarfile, tempfile
 from PIL import Image
 from playwright.async_api import async_playwright
 
@@ -102,20 +102,64 @@ WATCH = """(() => {
 })();"""
 
 
+# What the apps put around the game, made up: enough for it to believe that it's in one. The calls
+# that it makes to the app are kept in window.__calls, and __back() is Android's Back button.
+# (As in the real apps, a page in a frame gets no answer: only the game's own page does.)
+APPS = {
+    'android': """(() => {
+      const own = window === window.top, back = [];
+      const plugin = (name) => new Proxy({}, { get: (_, method) => (...args) => {
+        if (!own) { console.error(`${name}.${method} was called from inside a frame`); return new Promise(() => {}); }
+        __calls.push(JSON.parse(JSON.stringify([name, method, ...args]))); // (a copy, as the app gets: what's in a frame isn't kept alive by it)
+        if (args[0] === 'backButton') back.push(args[1]);
+        return Promise.resolve({});
+      } });
+      window.__calls = [];
+      window.__back = () => back.forEach((f) => f());
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: new Proxy({}, { get: (_, name) => plugin(name) }) };
+    })();""",
+    'desktop': """if (window === window.top) {
+      window.__calls = [];
+      window.__TAURI__ = { core: { invoke: async (...call) => (__calls.push(call), true) } };
+    }""",
+}
+
+
+def app_files(app):
+    """The folder of files that an app is made with: the desktop app's own (desktop/prepare.mjs), or a
+    copy of the repo without what the release leaves out of the Android app (release.yml).
+    """
+    if app == 'desktop':
+        subprocess.run(['node', 'desktop/prepare.mjs'], cwd=REPO, check=True, stdout=subprocess.DEVNULL)
+        return REPO / 'desktop/dist'
+    release = (REPO / '.github/workflows/release.yml').read_text()
+    left_out = re.findall(r"--exclude '([^']+)'", re.search(r'rsync -a.*?cap-build/www/', release, re.S).group())
+    folder = pathlib.Path(tempfile.mkdtemp(prefix='lettersphere-android-'))
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    shutil.copytree(REPO, folder, ignore=shutil.ignore_patterns(*left_out), dirs_exist_ok=True)
+    return folder
+
+
 @contextlib.asynccontextmanager
-async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO):
+async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=None):
     """A page that the game, or the Gallery, can be opened in. Gives (page, problems): problems
     fills with the errors the page has. engine: 'chromium', 'firefox' or 'webkit'. scale: how many
     pixels to a CSS pixel in its pictures. root: another copy of the repo, to test that instead.
+    app: 'android' or 'desktop', for the game as it is in that app.
     """
     problems = []
+    if app:
+        root = app_files(app)
     async with async_playwright() as p:
         b = await getattr(p, engine).launch()
         context = await b.new_context(
             viewport=dict(width=size[0], height=size[1]), device_scale_factor=scale, has_touch=True, service_workers='block'
         )
-        await context.route(SITE + '**', lambda route: serve(route, root))
+        await context.route(lambda url: not url.startswith(SITE), lambda route: route.abort())  # (the apps ask the real server)
+        await context.route(SITE + '**', lambda route: serve(route, root, app))
         await context.add_init_script(WATCH)
+        if app:
+            await context.add_init_script(APPS[app])
         page = await context.new_page()
         page.set_default_timeout(15000)
         page.on('pageerror', lambda e: noted('error', str(e), problems))
@@ -125,11 +169,13 @@ async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO):
         await b.close()
 
 
-async def serve(route, root):
+async def serve(route, root, app=None):
     """Answer a request from the files in `root`: 404 for what isn't there, and "not available" for
     the game's server. (empty.html is a page with nothing on it.)
     """
     path = route.request.url[len(SITE):].split('?')[0].split('#')[0]
+    if app == 'android' and '.' not in path.rstrip('/').split('/')[-1]:
+        path = 'index.html'  # (Capacitor gives the game's page for every address that isn't a file's)
     if path.endswith('/'):
         path += 'index.html'
     file = root / (path or 'index.html')
@@ -291,6 +337,26 @@ def old_copy(ref):
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         t.extractall(folder, filter='data')
     return folder
+
+
+# ---------------- checks ----------------
+
+
+class Checks:
+    """A list of what's right (✓) and wrong (✗), printed as it's found out."""
+
+    def __init__(self):
+        """Nothing wrong so far."""
+        self.wrong = 0
+
+    def __call__(self, what, right, seen=''):
+        """Say whether something is as it should be (and what was there, if not)."""
+        self.wrong += not right
+        print(f'✓ {what}' if right else f'✗ {what}: {seen}')
+
+    def end(self):
+        """The last line: how many were wrong."""
+        print(f'{self.wrong} wrong' if self.wrong else 'All as it should be')
 
 
 # ---------------- pictures ----------------

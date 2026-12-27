@@ -207,7 +207,17 @@
               <button class="btn" data-nav="scores" data-i18n="common.scores"></button>
               <button class="btn" data-nav="stats" data-i18n="common.stats"></button>
             </div>
-            <button class="btn btn-soft" data-nav="themes" data-i18n="common.themesPerks"></button>
+            <div class="menu-pair menu-themes">
+              <button class="btn btn-soft" data-nav="themes" data-i18n="common.themesPerks"></button>
+              <!-- (a page of its own: a plain link on the website; the apps open it in a frame, js/app.js openGallery) -->
+              <a
+                class="btn"
+                href="gallery/"
+                data-action="gallery"
+                id="menu-gallery"
+                data-i18n="gallery.title"
+              ></a>
+            </div>
             <div class="menu-pair">
               <button class="btn" data-nav="dictionary" data-i18n="common.dictionary"></button>
               <!-- the gear: the "settings" icon from Embiggen (Tabler Icons, MIT) -->
@@ -232,6 +242,9 @@
           </nav>
         </div>
       </section>
+
+      <!-- ============ GALLERY (in the apps: its page, gallery/, in a frame) ============ -->
+      <section class="screen" data-screen="gallery" id="gallery-page"></section>
 
       <!-- ============ PLAYER NAME ============ -->
       <section class="screen" data-screen="name">

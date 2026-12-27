@@ -138,6 +138,9 @@ const SHELL = [
 // Nice to have offline, but a missing one mustn't stop the game being cached
 // (images live in img/, not icons/: Apache serves its own icons at /icons/).
 const EXTRAS = [
+  'gallery/', // (the page; each theme's art is saved when it's looked at)
+  'gallery/gallery.css',
+  'gallery/gallery.js',
   'privacy/',
   'img/favicon-32.png',
   'img/apple-touch-icon.png',

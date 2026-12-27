@@ -9,9 +9,8 @@
       every thing in it. gallery.js draws the page; each theme's art is in two
       files of its own in themes/, which anyone can copy into their own project.
 
-      The website only: the apps leave this folder out (desktop/prepare.mjs and
-      .github/workflows/release.yml). Not linked from the game yet, so it asks
-      search engines not to list it.
+      The Gallery button on the game's menu opens it. It asks search engines not
+      to list it, so that they send people to the game.
     -->
     <meta name="robots" content="noindex" />
     <title>Lettersphere Gallery</title>
@@ -19,9 +18,11 @@
     <link rel="apple-touch-icon" href="../img/apple-touch-icon.png" />
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="gallery.css" />
+    <!-- (blocking="render": nothing of this page shows until the script has run, so it never
+         flashes in the wrong colours; the page before it stays up meanwhile) -->
+    <script type="module" src="gallery.js" blocking="render"></script>
   </head>
   <body>
     <main id="gallery"></main>
-    <script type="module" src="gallery.js"></script>
   </body>
 </html>

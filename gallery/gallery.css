@@ -4,13 +4,25 @@
    Class names start with g-. (The themes' own art has its own styles, in
    themes/, which use nothing from here.) */
 
+/* how far to keep clear of a phone's notch and bars (in the apps' frame, where
+   env() knows nothing of them, gallery.js sets the four: keepClear) */
+:root {
+  --clear-top: env(safe-area-inset-top, 0px);
+  --clear-right: env(safe-area-inset-right, 0px);
+  --clear-bottom: env(safe-area-inset-bottom, 0px);
+  --clear-left: env(safe-area-inset-left, 0px);
+}
 body {
   height: auto;
   min-height: 100%;
+  transition: none; /* (or the page would fade in from the colours of the game's first theme) */
 }
 #gallery a {
   color: inherit;
   text-decoration: none;
+}
+#gallery :is(a, img) {
+  -webkit-user-drag: none; /* (a click that slips a little is still a click) */
 }
 #gallery a:focus-visible {
   outline: 3px solid var(--accent);
@@ -36,8 +48,8 @@ body:has(.g-home) {
   position: sticky;
   top: 0;
   z-index: 3;
-  padding: max(8px, env(safe-area-inset-top)) max(10px, 50% - 510px, env(safe-area-inset-right)) 8px
-    max(10px, 50% - 510px, env(safe-area-inset-left));
+  padding: max(8px, var(--clear-top)) max(10px, 50% - 510px, var(--clear-right)) 8px
+    max(10px, 50% - 510px, var(--clear-left));
 }
 .g-top h1 {
   margin: 0;
@@ -46,8 +58,7 @@ body:has(.g-home) {
   text-align: center;
 }
 .g-home {
-  padding: 6px max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+  padding: 6px max(16px, var(--clear-right)) max(32px, var(--clear-bottom)) max(16px, var(--clear-left));
 }
 .g-intro {
   margin: 0 0 18px;
@@ -119,8 +130,7 @@ body:has(.g-home) {
   grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(0, 1fr);
   align-items: center;
   gap: 8px;
-  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px
-    max(10px, env(safe-area-inset-left));
+  padding: max(8px, var(--clear-top)) max(10px, var(--clear-right)) 8px max(10px, var(--clear-left));
   pointer-events: none;
 }
 .g-bar::before,
@@ -178,8 +188,7 @@ body:has(.g-home) {
   position: relative;
   z-index: 1;
   min-height: 100vh;
-  padding: 16px max(14px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom))
-    max(14px, env(safe-area-inset-left));
+  padding: 16px max(14px, var(--clear-right)) max(36px, var(--clear-bottom)) max(14px, var(--clear-left));
   border-radius: 26px 26px 0 0;
   background: var(--bg);
   box-shadow: 0 -4px 22px rgba(var(--shadow-color), 0.16);
@@ -265,7 +274,8 @@ html:has(.g-look) {
 }
 .g-one {
   position: absolute;
-  inset: 62px 12px 84px;
+  /* (between the bar at the top and the name at the bottom) */
+  inset: calc(54px + max(8px, var(--clear-top))) 12px calc(66px + max(18px, var(--clear-bottom)));
   display: grid;
   place-items: center;
 }
@@ -274,7 +284,7 @@ html:has(.g-look) {
 }
 .g-caption {
   position: absolute;
-  inset: auto 10px max(18px, env(safe-area-inset-bottom));
+  inset: auto 10px max(18px, var(--clear-bottom));
   width: fit-content;
   margin: 0 auto;
   display: flex;
@@ -305,10 +315,10 @@ html:has(.g-look) {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
   .g-one {
-    inset: 68px 12px 10px;
+    inset: calc(60px + max(8px, var(--clear-top))) 12px max(10px, var(--clear-bottom));
   }
   .g-caption {
-    inset: max(6px, env(safe-area-inset-top)) 10px auto;
+    inset: max(6px, var(--clear-top)) 10px auto;
   }
 }
 

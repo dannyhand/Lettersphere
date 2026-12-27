@@ -11,8 +11,11 @@
 
 import { tr } from './i18n.js';
 
-const Cap = window.Capacitor;
-const Desk = window.LettersphereDesktop || null; // the desktop app (desktop/shim.js)
+// The page that the app gives its things to: the game's. (The Gallery is a page
+// in a frame inside it, in the apps: js/app.js openGallery. It asks there.)
+const host = window.frameElement ? window.parent : window;
+const Cap = host.Capacitor;
+const Desk = host.LettersphereDesktop || null; // the desktop app (desktop/shim.js)
 
 /** A Capacitor plugin by name (e.g. 'Haptics'), or null in a browser. */
 function plugin(name) {
@@ -32,7 +35,7 @@ let windowColour = '';
  */
 function paintWindow() {
   try {
-    if (windowColour) window.LettersphereWindow?.setBackground?.(windowColour);
+    if (windowColour) host.LettersphereWindow?.setBackground?.(windowColour);
   } catch {
     /* (an app built before this: nothing to paint) */
   }

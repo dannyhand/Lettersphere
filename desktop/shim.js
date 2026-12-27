@@ -1,18 +1,20 @@
 /*
  * Lettersphere - desktop app glue (Tauri). Loaded only in the desktop app,
- * before the game's own scripts (desktop/prepare.mjs adds it to index.html);
- * the website and the phone apps never load it.
+ * before the game's own scripts and the Gallery's (desktop/prepare.mjs adds it
+ * to both pages); the website and the phone apps never load it.
  *
  * Gives js/native.js what the game needs from the desktop app:
  *   platform               'windows', 'macos' or 'linux'
  *   openUrl(url)           opens a link in the normal web browser
  *   saveFile(name, text)   "Export backup": asks where, and saves; false if cancelled
- * and it opens web links in the browser instead of in the game's window, and
- * makes F11 switch full screen.
+ * and it opens web links in the browser instead of in the game's window, lets
+ * no link open a second window, and makes F11 switch full screen.
  */
 (() => {
   'use strict';
-  const T = window.__TAURI__;
+  // (the Gallery's page is in a frame inside the game's, which is the one that
+  // Tauri talks to)
+  const T = (window.frameElement ? window.parent : window).__TAURI__;
   if (!T || !T.core) return;
   /**
    * Run one of the app's commands (desktop/src-tauri/src/main.rs) with its
@@ -59,6 +61,12 @@
     },
     true
   );
+
+  // A middle click opens a link in a new window, which would be a second game
+  // (or the Gallery alone) without the app around it.
+  document.addEventListener('auxclick', (e) => {
+    if (e.button === 1 && e.target.closest && e.target.closest('a[href]')) e.preventDefault();
+  });
 
   // F11: full screen on and off (Esc is the game's own "clear the letters")
   document.addEventListener('keydown', (e) => {

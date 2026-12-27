@@ -108,8 +108,8 @@ goes away.
   behind the castle; the dragon wakes and breathes fire while coins rain down.
   The scenes are painted once, off the game's thread, and played on one small
   canvas (`js/backgrounds-retro.js`, `js/retro-scenes.js`, `js/lowpoly.js`).
-- The Gallery (`/gallery/`, website only, not linked from the game yet and kept
-  out of search): a page to pick a theme, then the theme's whole moving
+- The Gallery (a button on the main menu, in every version; `/gallery/` on the
+  website, kept out of search): a page to pick a theme, then the theme's whole moving
   background (a tap plays its win; taps while it plays do nothing) over a grid
   of everything in it. Each thing opens to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 18 light,
@@ -119,7 +119,8 @@ goes away.
   Treasure's things are 3D models that turn round.
   Each theme is a JS and a CSS file of its own (`gallery/themes/`), loaded when
   it's opened, that anyone can copy into a project of theirs; links at the bottom
-  of its page download them.
+  of its page download them, on the website only. In the apps it opens in a frame
+  over the game, which is still there on the way back.
 - In-app purchases in the store apps only (`js/purchases.js`,
   `docs/in-app-purchases.md`): a Shop card at the top of Themes & Perks with Unlock
   Everything (one-time, every token theme and perk), a Hint Pack (200 free
@@ -390,6 +391,5 @@ goes away.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
 - One more theme Danny liked the idea of: Balloons (light).
-- A link to the Gallery from the game.
 - 12 rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
   crocodile, duck, camel, phoenix, spider, alien, black cat, peacock).

@@ -158,6 +158,27 @@ svg.star-solid {
   }
 }
 
+/* The Gallery's page in its frame (the apps only: js/app.js openGallery). This
+   screen keeps its size while it isn't showing: the page needs that to draw
+   itself before it's shown. */
+.screen[data-screen='gallery'] {
+  display: block;
+  visibility: hidden;
+  position: absolute;
+  inset: 0;
+}
+.screen[data-screen='gallery'].active {
+  visibility: visible;
+  animation: none;
+}
+.screen[data-screen='gallery'] iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 /* ---------- buttons ---------- */
 /* a menu button with an icon before its word (Options' gear): side by side */
 .btn.btn-icon {
@@ -322,6 +343,19 @@ svg {
 /* a pair with one button hidden (e.g. Daily Puzzle switched off) goes full width */
 .menu-pair:has(> [hidden]) {
   grid-template-columns: 1fr;
+}
+/* Themes & Perks has the longer name of the two: the Gallery's button beside it is smaller */
+.menu-themes {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+/* (in the apps, for the moment that the Gallery takes to open) */
+#menu-gallery.opening {
+  animation: menu-opening 0.5s ease-in-out infinite alternate;
+}
+@keyframes menu-opening {
+  to {
+    opacity: 0.6;
+  }
 }
 /* Themes & Perks on the menu: highlighted with the theme's accent, quieter than Play */
 .btn.btn-soft {
@@ -2197,15 +2231,22 @@ body.big-letters .preview {
        of the first one being cut off where scrolling can't reach it) */
     align-items: safe center;
   }
+  .menu-wrap > * {
+    flex: 1;
+  }
+  /* (the logo's name keeps to its half, so the buttons get all of theirs) */
+  .logo h1 {
+    font-size: min(36px, calc((50vw - 38px) / 6.3));
+  }
+  .menu-pair .btn {
+    padding-inline: 8px;
+  }
   /* (a small window: the half-width buttons are only about 110 px here) */
   @media (max-width: 620px) {
     .menu-pair .btn {
       font-size: clamp(12px, 2.45vw, 17px);
       padding-inline: 6px;
     }
-  }
-  .menu-wrap > * {
-    flex: 1;
   }
   .logo-mark {
     width: 72px;
@@ -3175,9 +3216,10 @@ svg.flame {
     width: 38px;
   }
 }
-/* links that look like buttons (Support card) */
+/* links that look like buttons (Gallery, the Support card), and can't be dragged about either */
 a.btn {
   text-decoration: none;
+  -webkit-user-drag: none;
 }
 
 /* ---------- theme tokens (js/unlocks.js) ---------- */
