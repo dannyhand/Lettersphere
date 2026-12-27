@@ -344,7 +344,7 @@ function drawWin(r, W, H) {
   heads.forEach(([x, y, R], i) => {
     // two rings of petals from each flower, as one turning picture apiece
     for (let k = 0; k < 2; k++) {
-      const Q = R * (1.9 + k * 0.5);
+      const Q = R * (1.75 + k * 0.35);
       let petals = '';
       const n = 14;
       for (let j = 0; j < n; j++) {
@@ -367,7 +367,7 @@ function drawWin(r, W, H) {
     }
   });
   // the finches, up and away to both sides
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 7; i++) {
     const s = M * between(r, 0.11, 0.17);
     const way = i % 3 === 2 ? -1 : 1;
     h += el(
@@ -382,14 +382,14 @@ function drawWin(r, W, H) {
         '--way': way,
         '--tilt': deg(-between(r, 18, 34)),
         '--d': `${fx(between(r, 2.2, 2.9))}s`,
-        '--t': `${fx(0.35 + ((i * 3) % 8) * 0.12)}s`,
+        '--t': `${fx(0.35 + ((i * 3) % 7) * 0.13)}s`,
       },
       `<svg viewBox="-32 -22 64 40">${FINCH_FLYING}</svg><div class="sunflower-wings" style="--d:${fx(between(r, 0.16, 0.22))}s"><svg viewBox="-32 -22 64 40">${FINCH_WING}</svg></div>`
     );
   }
   // petals on the wind, a few to a piece
-  for (let i = 0; i < 9; i++) {
-    const w = M * 0.36;
+  for (let i = 0; i < 8; i++) {
+    const w = M * 0.31;
     let lot = '';
     for (let k = 0; k < 4; k++) {
       const s = M * between(r, 0.05, 0.08);
@@ -408,7 +408,7 @@ function drawWin(r, W, H) {
         '--dy': `${fx(-H * between(r, 0.05, 0.25))}px`,
         '--spin': deg(between(r, 120, 260)),
         '--d': `${fx(between(r, 1.4, 2))}s`,
-        '--t': `${fx(0.1 + i * 0.19)}s`,
+        '--t': `${fx(0.1 + i * 0.21)}s`,
       }
     );
   }
