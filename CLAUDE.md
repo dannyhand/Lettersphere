@@ -19,11 +19,11 @@ change, or a new one is added.
   `sitemap.xml` all name it, and www.lettersphere.net redirects to it.
 - The Android app is the same files wrapped with Capacitor, built by
   `.github/workflows/release.yml`. It copies the whole game folder into the
-  APK (all of `js/`, every language in `js/i18n/`, and `data/` with the
-  dictionary's definitions), leaving out only server and developer files and
-  the pages that are for the website only (`how-to-play/`, `gallery/`), so the
-  app works offline from its first launch, definitions and languages
-  included. A future iOS build should bundle the same way.
+  APK (all of `js/`, every language in `js/i18n/`, `gallery/`, and `data/` with
+  the dictionary's definitions), leaving out only server and developer files and
+  `how-to-play/`, a page for the website only, so the app works offline from its
+  first launch, definitions and languages included. A future iOS build should
+  bundle the same way.
 - The desktop apps (Windows, macOS, Linux) are the same files in a Tauri
   window (`desktop/`, Rust), built by the same workflow.
   `desktop/prepare.mjs` copies in everything except its left-out list: **a new
@@ -135,10 +135,17 @@ change, or a new one is added.
   `node tools/definitions-manifest.mjs` (`build-definitions.py` does it
   itself). The release fails while the manifest is out of date, which the
   website's Offline dictionary uses to offer an update.
-- **The Gallery** (`gallery/`, the website only: Danny wants it left out of the
-  apps) has a copy of its own of each theme's art, in `gallery/themes/<id>.js`
-  and `.css`. A change to a background or a win in `js/backgrounds-*.js` belongs
-  there too, if the theme is in the Gallery: run
+- **The Gallery** (`gallery/`) is a page of its own, opened from the Themes card
+  in Themes & Perks. In the apps it's shown in a frame inside the game's page
+  (`openGallery` in `js/app.js`), and has no links to download a theme's files:
+  Danny wants those on the website only. `tools/claude/apps.py` tries it as the
+  apps have it.
+- **After adding a screen, or changing how screens are laid out**, look at every
+  page (`pictures.py --screens all --against main`), not only the new one: a rule
+  for one `.screen` once pushed all the others out of the window.
+- **The Gallery has a copy of its own of each theme's art**, in
+  `gallery/themes/<id>.js` and `.css`. A change to a background or a win in
+  `js/backgrounds-*.js` belongs there too, if the theme is in the Gallery: run
   `node tools/claude/make-gallery-theme.mjs <id>`, which makes both files from the
   game's code and a recipe (`tools/claude/gallery-recipes/<id>.txt`). Change the
   recipe, not the files. Those two files must work by themselves in anyone's

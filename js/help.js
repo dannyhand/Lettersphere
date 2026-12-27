@@ -187,6 +187,7 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       }),
       tr('help.tokens.3', { perk: PERKS.themeShuffle.name }),
       tr('help.tokens.4'),
+      tr('help.tokens.gallery'),
       tr('help.tokens.5'),
       tr('help.tokens.6'),
     ]),

@@ -453,7 +453,7 @@ The two themes' scenes aren't made by a tool: the game draws them itself
 
 ## The Gallery
 
-`/gallery/` shows each theme's art by itself (website only). A theme there is
+`/gallery/` shows each theme's art by itself. A theme there is
 three files in `gallery/themes/`: `<id>.js` and `<id>.css`, which draw it and
 need nothing else, and `<id>.webp`, its picture on the first page.
 
@@ -551,8 +551,10 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | After changing | Run |
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures |
+| How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it, and `clashes.py` |
-| The Gallery page itself | `gallery.py behaves`, `gallery.py pages` |
+| The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
+| What the apps do differently, or which files they get | `apps.py` |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py` |
@@ -572,8 +574,8 @@ python3 tools/claude/pictures.py --themes all --scene --still --against main
 ```
 
 Puts every picture on one `sheet.png`, and prints what looks wrong: errors,
-files that are missing, sideways scrolling, text cut off or running off the
-screen. `--engine firefox` or `webkit` tries another browser. `--against` takes
+files that are missing, a page that isn't in the window, sideways scrolling, text
+cut off or running off the screen. `--engine firefox` or `webkit` tries another browser. `--against` takes
 the same pictures as things were on a branch, and says how much of each changed:
 0% shows that tidying up some code changed nothing to look at.
 
@@ -598,14 +600,15 @@ between them, and run nothing else at the time.
 ### leaks.py: does anything keep growing?
 
 ```
-python3 tools/claude/leaks.py                         all of: levels screens themes swiping gallery
+python3 tools/claude/leaks.py                         all of: levels screens themes swiping gallery apps
 python3 tools/claude/leaks.py themes --themes dark
 ```
 
 Repeats something round after round, and counts the memory, elements, listeners,
 timers and animations left after each. Names what goes on growing. `levels` also
 plays 42 levels through to the end, and `screens` opens every screen, so they
-find errors too.
+find errors too. `gallery` is the Gallery as a page of its own; `apps` opens and
+closes it over the game, as it is in the apps.
 
 ### tiles.py: can the empty tiles be seen?
 
@@ -631,6 +634,20 @@ python3 tools/claude/gallery.py behaves reef            does the page do what it
 find a few hundredths of a percent at most (half a percent for Plumage, whose
 feathers are painted a second time). `behaves` tries the taps, keys, swipes, the browser's
 Back button, a file that won't load, and less motion, and prints a ✓ or ✗ each.
+
+### apps.py: the game as its apps have it
+
+```
+python3 tools/claude/apps.py                            the Android app, then the desktop app
+python3 tools/claude/apps.py android --theme reef --size 883x412 --lang es
+python3 tools/claude/apps.py desktop --engine webkit    the kind of browser that's in the Mac and Linux apps
+```
+
+Opens the game with just the files that the release puts in each app, and
+something that stands in for the app around it. Tries what's different there: the
+Gallery in its frame, no files to download, Android's Back button, keeping clear
+of the notch, F11. Prints a ✓ or ✗ each. It isn't the real app, so try that too
+when you can.
 
 ### make-gallery-theme.mjs: a theme's Gallery files, from the game's code
 
@@ -700,7 +717,8 @@ over". `unused.py backgrounds` looks only at files with that in their name.
 
 ### lib.py: for writing another one
 
-What they share: `browser()` opens a page, `save()` makes a player's save,
+What they share: `browser()` opens a page (`app='android'` or `'desktop'` for the
+game as it is in that app), `save()` makes a player's save,
 `open_game()` goes to a screen with it, `swipe()` plays a word, `slow_down()` and
 `frames()` measure, `old_copy()` gets an older version, and `sheet()` puts
 pictures together. The comment at its top has an example. A script worth keeping

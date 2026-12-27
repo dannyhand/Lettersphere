@@ -158,6 +158,29 @@ svg.star-solid {
   }
 }
 
+/* The Gallery's page in its frame (the apps only: js/app.js openGallery). While
+   the frame is there, this screen lies over the others and has its full size,
+   unseen at first: the page needs that to draw itself before it's shown. (By
+   its id, or the backgrounds' rule for every .screen would put it back in line
+   with them, and push the ones after it out of the window.) */
+#gallery-page:not(:empty) {
+  display: block;
+  visibility: hidden;
+  position: absolute;
+  inset: 0;
+}
+#gallery-page.active:not(:empty) {
+  visibility: visible;
+  animation: none;
+}
+#gallery-page iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 /* ---------- buttons ---------- */
 /* a menu button with an icon before its word (Options' gear): side by side */
 .btn.btn-icon {
@@ -2197,15 +2220,22 @@ body.big-letters .preview {
        of the first one being cut off where scrolling can't reach it) */
     align-items: safe center;
   }
+  .menu-wrap > * {
+    flex: 1;
+  }
+  /* (the logo's name keeps to its half, so the buttons get all of theirs) */
+  .logo h1 {
+    font-size: min(36px, calc((50vw - 38px) / 6.3));
+  }
+  .menu-pair .btn {
+    padding-inline: 8px;
+  }
   /* (a small window: the half-width buttons are only about 110 px here) */
   @media (max-width: 620px) {
     .menu-pair .btn {
       font-size: clamp(12px, 2.45vw, 17px);
       padding-inline: 6px;
     }
-  }
-  .menu-wrap > * {
-    flex: 1;
   }
   .logo-mark {
     width: 72px;
@@ -3175,9 +3205,10 @@ svg.flame {
     width: 38px;
   }
 }
-/* links that look like buttons (Support card) */
+/* links that look like buttons (Gallery, the Support card), and can't be dragged about either */
 a.btn {
   text-decoration: none;
+  -webkit-user-drag: none;
 }
 
 /* ---------- theme tokens (js/unlocks.js) ---------- */
@@ -3212,6 +3243,59 @@ a.btn {
 .theme-swatch.previewing {
   border-color: var(--accent);
   border-style: dashed;
+}
+/* the way to the Gallery, first on the Themes card (a row, like the ones on Stats) */
+.gallery-link {
+  flex-direction: row;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  text-align: left;
+}
+/* (a button has the card's own colour: here it wouldn't look like one. In High
+   contrast it has a white line round it, and this colour is white, like the words.) */
+:root:not([data-theme='contrast']) .gallery-link {
+  background-color: var(--surface-2);
+}
+.gallery-link > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.gallery-link b {
+  font-weight: inherit; /* (as heavy as every button's words, not more) */
+}
+.gallery-link small {
+  text-wrap: balance; /* (on a narrow phone, no word is left alone on a line) */
+}
+.gallery-link svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.8;
+  color: var(--accent);
+}
+.gallery-link .chev {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+  color: var(--muted);
+}
+/* (a folded phone: the words get the picture's room) */
+@media (max-width: 300px) {
+  .gallery-link > svg:first-child {
+    display: none;
+  }
+}
+/* (in the apps, for the moment that the Gallery takes to open) */
+.gallery-link.opening {
+  animation: gallery-opening 0.5s ease-in-out infinite alternate;
+}
+@keyframes gallery-opening {
+  to {
+    opacity: 0.6;
+  }
 }
 /* the bar under a group while a locked theme is being tried */
 .preview-bar {

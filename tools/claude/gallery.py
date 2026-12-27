@@ -274,21 +274,16 @@ async def example(a):
 
 
 async def behaves(a):
-    """behaves: what's loaded and when, moving between the pages, taps, keys and swipes, a file that
-    won't come, a window that changes size, and less motion.
+    """behaves: the way there from the game and back, what's loaded and when, moving between
+    the pages, taps, keys and swipes, a file that won't come, a window that changes size, and less
+    motion. (On the website: apps.py tries it as it is in the apps.)
     """
     theme = a.themes[0]
     home = lib.SITE + 'gallery/'
-    failed = 0
+    check = lib.Checks()
     async with lib.browser(a.engine) as (page, problems):
         asked, had = [], set()  # (the files asked for since the last look, and all those before)
         page.on('request', lambda r: asked.append(r.url[len(lib.SITE):].split('?')[0]))
-
-        def check(what, right, seen=''):
-            """Print whether something is as it should be (and what was there, if not)."""
-            nonlocal failed
-            failed += not right
-            print(f'✓ {what}' if right else f'✗ {what}: {seen}')
 
         async def at():
             """The address, and the thing that's open big."""
@@ -308,6 +303,33 @@ async def behaves(a):
         async def wins():
             """How many layers the win that's playing has (or 1, for one that a script paints)."""
             return await page.evaluate("(theme) => document.querySelectorAll(`.${theme}-win, ${theme}-view[data-win]`).length", theme)
+
+        await lib.open_game(page, lib.save(theme='reef'), 'themes')
+        await page.click('#btn-gallery')
+        check('the button in Themes & Perks opens it, at its own address', (where := await at()) == '' and page.url == home, page.url)
+        check('in the colours that the game had', await page.evaluate('document.documentElement.dataset.theme') == 'reef')
+        await page.click(f'.g-theme[data-id="{theme}"]')
+        await at()
+        check('a theme has its two files to download', await page.evaluate("[...document.querySelectorAll('a[download]')].map((a) => a.getAttribute('href')).join(' ')") == f'themes/{theme}.js themes/{theme}.css')
+        await page.click('.g-back')
+        await at()
+        await page.click('.g-leave')
+        check('its way back goes back to the game', (where := await at()) == '#/themes' and page.url == f'{lib.SITE}index.html#/themes', page.url)
+        await page.go_forward()
+        await at()
+        check('which is where the browser\'s Back goes too', page.url == home, page.url)
+        await page.go_back()
+        await at()
+        async with page.context.expect_page() as other:
+            await page.evaluate("window.open('gallery/')")  # (as "Open in new tab" does)
+        other = await other.value
+        await other.wait_for_selector('.g-leave')
+        await other.click('.g-leave')
+        await other.wait_for_url(lambda url: 'gallery' not in url)
+        await other.wait_for_selector('[data-screen="themes"].active')
+        check('in a tab of its own, it opens the game there, at Themes & Perks', other.url == f'{lib.SITE}#/themes', other.url)
+        await other.close()
+        asked.clear()
 
         await page.goto(home)
         await page.wait_for_timeout(1000)
@@ -396,7 +418,7 @@ async def behaves(a):
             check(f'nothing moves when {how} asks for less motion', not moving and not await wins(), f'{moving} animations, {await wins()} win layers')
         problems = [p for p in problems if f'{theme}.js' not in p]  # (the one that was stopped on purpose)
         check('no errors', not problems, problems)
-    print(f'{failed} wrong' if failed else 'All as it should be')
+    check.end()
 
 
 async def main(a):

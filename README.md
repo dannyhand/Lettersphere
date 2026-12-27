@@ -322,10 +322,10 @@ accessories and tricks; your own pets come back afterwards.
 - **Dictionary** page: look up any word, or list the words found so far.
 - **`/solutions/`:** every level shown solved, and a ranking of answer words by
   how many puzzles use them. Not linked from the game.
-- **`/gallery/`** (website only): the themes' art up close. Each theme there is
-  one JS and one CSS file in `gallery/themes/` that work by themselves, free to
-  use in your own project (how is at the top of each). The light themes so far;
-  not linked from the game yet.
+- **Gallery** (in Themes & Perks, or `/gallery/`): the themes' art up close. Each
+  theme there is one JS and one CSS file in `gallery/themes/` that work by
+  themselves, free to use in your own project (how is at the top of each). The
+  website has links to download them; the apps don't.
 - **Sound** isn't in yet: `FEATURES.audio` in `js/config.js` is off (see
   `audio/README.md`).
 
@@ -712,7 +712,7 @@ definitions are inside the app, so it works offline from the first launch.
   Google Play Games and Google Play's own update check, both for the Google
   Play build.
 - Left out of the app: the server and developer files (`api/`, `admin/`,
-  `tools/`, `docs/`, `solutions/`, `how-to-play/`, `gallery/`) and `sw.js`, which isn't
+  `tools/`, `docs/`, `solutions/`, `how-to-play/`) and `sw.js`, which isn't
   needed when the files are in the app.
 - `js/native.js` holds what only the app does. Export opens Android's share
   sheet, Back closes pop-ups, then goes back a screen, then exits, and the

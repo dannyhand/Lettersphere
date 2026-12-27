@@ -129,6 +129,15 @@
 :is([data-theme='castle'], [data-theme='treasure']) .menu .btn-big {
   font-size: clamp(20px, 7.2vw, 30px);
 }
+/* (a phone on its side: the logo and the buttons get half the window each) */
+@media (min-aspect-ratio: 6/5) and (max-height: 600px) {
+  :is([data-theme='castle'], [data-theme='treasure']) .logo h1 {
+    font-size: min(42px, calc((50vw - 38px) / 6.65));
+  }
+  :is([data-theme='castle'], [data-theme='treasure']) .menu .btn:not(.btn-big) {
+    font-size: clamp(12px, 2.45vw, 20px);
+  }
+}
 /* the icons straight on the picture get the letters' shadow too */
 :is([data-theme='castle'], [data-theme='treasure']) :is(.icon-btn, .back-btn) svg {
   filter: drop-shadow(1.5px 1.5px 0 #000);

@@ -12,6 +12,7 @@
 // showing (#/menu, #/play, #/options...): go(name) changes it, and show(name)
 // (on every hashchange) marks that section .active and calls its render
 // function (renderMenu, renderLevels, ...), which fills it in fresh each time.
+// (The Gallery, gallery/, is a page of its own; the apps show it in a frame, as a screen.)
 // Buttons with data-nav="NAME" go to a screen; data-action="play" / "daily"
 // start a level. Pop-ups (confirmBox, help, events, definitions, the calendar)
 // are overlays in index.html, shown and hidden with the `hidden` attribute.
@@ -115,6 +116,7 @@ const SCREENS = [
   'achievements',
   'dictionary',
   'themes',
+  'gallery',
   'options',
 ];
 // Daily Scores: the first year there were Daily Puzzles; the arrows go from
@@ -1256,7 +1258,8 @@ function go(name) {
 function show(name) {
   if (!SCREENS.includes(name)) name = 'menu';
   if (name !== 'daily-scores') dailyYear = null; // Daily Scores opens at this year
-  if (name !== 'themes' && previewing) endPreview(); // a locked theme was being tried
+  // a locked theme was being tried (it still is after a look at the Gallery, which opens from there)
+  if (name !== 'themes' && name !== 'gallery' && previewing) endPreview();
   if (name === 'play' && !game.level) {
     playLevel(Math.min(currentLevel(), Levels.total() || 1));
     return;
@@ -1264,6 +1267,7 @@ function show(name) {
   // Theme Shuffle: the level (or day) being played picks the theme; elsewhere, the level Play continues from
   const lv = name === 'play' ? game.level : null;
   Shuffle.setContext(lv ? (lv.daily ? { daily: lv.daily } : { level: lv.level }) : null);
+  if (name !== 'gallery') closeGallery();
   refreshTheme();
   document
     .querySelectorAll('.screen')
@@ -1302,6 +1306,7 @@ function show(name) {
     achievements: renderAchievements,
     dictionary: renderDictionary,
     themes: renderThemes,
+    gallery: renderGallery,
     options: renderOptions,
   })[name]?.();
   PetPlaces.show(name); // (the pets on this screen wake up, the others hold still)
@@ -1348,7 +1353,7 @@ window.addEventListener('hashchange', () => {
 });
 
 // One click handler for every [data-nav] button (go to a screen) and
-// [data-action] button (Play, Daily Puzzle) anywhere in the page.
+// [data-action] button (Play, Daily Puzzle, Gallery) anywhere in the page.
 document.addEventListener('click', (e) => {
   const nav = e.target.closest('[data-nav]');
   if (nav) {
@@ -1369,7 +1374,57 @@ document.addEventListener('click', (e) => {
     playLevel(n);
   }
   if (act.dataset.action === 'daily') playDaily();
+  if (act.dataset.action === 'gallery') {
+    Store.set('galleryTheme', shownTheme()); // (its first page keeps to these colours; Theme Shuffle's theme isn't in Settings)
+    if (Native.isApp) {
+      e.preventDefault(); // (on the website it's a link like any other)
+      openGallery();
+    }
+  }
 });
+
+// ---------------- the Gallery, in the apps ----------------
+// The Gallery (gallery/) is a page of its own. On the website the button in
+// Themes & Perks is a plain link to it, and the browser keeps this page as it was
+// for the way back. An app would start the whole game again on the way back, its
+// store and all. So there the Gallery opens in a frame that fills the window, as
+// one more screen, and the game is still here when it's left. Then the frame
+// goes, and everything that the Gallery had loaded goes with it.
+
+/** The Gallery's frame while it's open, or on its way; else null. */
+const galleryFrame = () => $('gallery-page').firstElementChild;
+
+/** Open the Gallery in its frame. Themes & Perks stays up until there's something to see. */
+function openGallery() {
+  if (galleryFrame()) return; // (on its way already)
+  const frame = document.createElement('iframe');
+  frame.title = tr('gallery.title');
+  // (the file's own name: asked for a folder, the Android app gives the game's page)
+  frame.src = 'gallery/index.html';
+  // (both sent by gallery/gallery.js: its first page is drawn; its way back here was tapped)
+  frame.addEventListener('ready', () => go('gallery'));
+  frame.addEventListener('leave', () => go('themes'));
+  $('gallery-page').append(frame);
+  $('btn-gallery').classList.add('opening');
+}
+
+/** The Gallery's screen: the game's own background goes, so that nothing moves unseen behind the frame. */
+function renderGallery() {
+  const frame = galleryFrame();
+  if (!frame) return location.replace('#/themes'); // (an address typed by hand, or the browser's Forward)
+  $('btn-gallery').classList.remove('opening');
+  Background.render(null, false);
+  frame.focus(); // (its keys: the arrows, Escape)
+}
+
+/** Another screen is coming up: take the Gallery away, and bring the game's theme and background back. */
+function closeGallery() {
+  if (!galleryFrame()) return;
+  galleryFrame().remove();
+  $('btn-gallery').classList.remove('opening'); // (it may not have been ready yet)
+  applyTheme(shownTheme()); // (the Gallery's themes had given the phone's bars their colours)
+  drawBackground();
+}
 
 // ---------------- Star Ranks (js/ranks.js) ----------------
 // (before the first rank, the rank pill shows three stars joined up, and "Sky")
@@ -4071,6 +4126,9 @@ Native.onBack(async () => {
     if (await confirmBox(tr('exit.title'), tr('exit.text'), tr('exit.yes'))) Native.exit();
     return;
   }
+  // the Gallery's pages have a back button each too (the last one is on top)
+  if (document.querySelector('[data-screen="gallery"].active'))
+    return [...galleryFrame().contentDocument.querySelectorAll('.back-btn')].at(-1)?.click();
   // (Daily Scores is opened from Scores, though its button goes to the menu)
   if (document.querySelector('[data-screen="daily-scores"].active')) return go('scores');
   go(document.querySelector('.screen.active .back-btn')?.dataset.nav || 'menu');

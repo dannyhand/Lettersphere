@@ -234,9 +234,11 @@ export default {
   'themes.mode.semi': 'Semi-dark',
   'themes.mode.dark': 'Dark',
   'themes.mode.special': 'Special',
-  // ---- Gallery (gallery/, website only; the names of the things in it are in gallery/themes/) ----
+  // ---- Gallery (gallery/; the names of the things in it are in gallery/themes/) ----
   'gallery.title': 'Gallery',
+  'gallery.about': 'Every theme’s art, up close',
   'gallery.intro': 'Pick a theme to see its art up close.',
+  'gallery.backToThemes': 'Back to Themes & Perks',
   'gallery.backToGallery': 'Back to the Gallery',
   'gallery.whole': '{theme}: the whole background. Tap to play its win animation.',
   'gallery.previous': 'Previous',
@@ -753,6 +755,8 @@ export default {
     '<b>{perk}</b> is free for everyone: a different token theme every two levels, locked ones too. Choosing a theme turns it off.',
   'help.tokens.4':
     'You can try a locked theme before unlocking it. Perks you own can be switched on and off.',
+  'help.tokens.gallery':
+    'The <b>Gallery</b> in Themes & Perks shows every theme’s art up close, locked themes too. Tap a background to play its win animation.',
   'help.tokens.5':
     '<b>Refund all tokens</b> gives everything back to spend again. Themes an event gave you stay yours.',
   'help.tokens.6':

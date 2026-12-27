@@ -1,13 +1,13 @@
 // Copies the game into desktop/dist for the desktop build, and loads the
-// desktop glue (shim.js) before the game's own script.
+// desktop glue (shim.js) before the game's own script, and the Gallery's.
 // Tauri runs this before `tauri dev` and `tauri build`.
 //
 // The same files as the Android app gets (.github/workflows/release.yml,
-// "Prepare web files"): all of js/, css/, img/ and data/ (levels, word lists,
-// definitions), so the app plays offline from its first launch. Left out:
+// "Prepare web files"): all of js/, css/, img/, gallery/ and data/ (levels, word
+// lists, definitions), so the app plays offline from its first launch. Left out:
 // server and developer files, the service worker (the files are already
-// local), solutions/ (so answers can't be pulled out of the app), and the
-// pages that are for the website only (how-to-play/, gallery/).
+// local), solutions/ (so answers can't be pulled out of the app), and
+// how-to-play/, a page for the website only.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,6 @@ const LEFT_OUT = new Set([
   'robots.txt',
   'sitemap.xml',
   'how-to-play',
-  'gallery',
   'native',
   'desktop',
 ]);
@@ -43,12 +42,16 @@ for (const name of readdirSync(root)) {
 }
 cpSync(join(here, 'shim.js'), join(dist, 'desktop.js'));
 
-const page = join(dist, 'index.html');
-let html = readFileSync(page, 'utf8');
-const tag = /<script type="module" src="js\/app\.js"><\/script>/;
-if (!tag.test(html)) throw new Error('the js/app.js script tag was not found in index.html');
-html = html.replace(tag, (m) => `<script src="desktop.js"></script>\n    ${m}`);
-writeFileSync(page, html);
+/** Load the desktop glue in a page (its path from there: `glue`), just before the page's own `script`. */
+function addGlue(name, script, glue) {
+  const page = join(dist, name);
+  const html = readFileSync(page, 'utf8');
+  const at = html.indexOf(`<script type="module" src="${script}"`);
+  if (at < 0) throw new Error(`the ${script} script tag was not found in ${name}`);
+  writeFileSync(page, `${html.slice(0, at)}<script src="${glue}"></script>\n    ${html.slice(at)}`);
+}
+addGlue('index.html', 'js/app.js', 'desktop.js');
+addGlue('gallery/index.html', 'gallery.js', '../desktop.js');
 
 /**
  * The size in bytes of a folder and everything inside it (for the line printed

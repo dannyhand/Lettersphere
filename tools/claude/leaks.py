@@ -2,12 +2,13 @@
 """Does anything keep growing the longer the game is played? Repeats something round after round and
 counts what's left after each, once the browser has cleaned up its memory.
 
-    python3 tools/claude/leaks.py                          all five of these:
+    python3 tools/claude/leaks.py                          all six of these:
     python3 tools/claude/leaks.py levels                   levels played one after another
     python3 tools/claude/leaks.py screens                  every screen opened
     python3 tools/claude/leaks.py themes --themes dark     each theme shown, and its win started
     python3 tools/claude/leaks.py swiping                  swipes on the wheel
     python3 tools/claude/leaks.py gallery --themes reef    the Gallery: pages, wins and big views
+    python3 tools/claude/leaks.py apps --themes reef       the same as it opens in the apps, over the game
 
 The first rounds add things that are kept on purpose (a word list, a theme's file) and what the
 browser learns about the code as it runs, less each time. After that every number should stay level:
@@ -166,13 +167,32 @@ async def gallery(page, a, turn):
             await page.wait_for_timeout(450)
 
 
-PARTS = dict(levels=levels, screens=screens, themes=themes, swiping=swiping, gallery=gallery)
+async def apps(page, a, turn):
+    """In the Android app (as good as): the Gallery opened from Themes & Perks, a theme's page, its win,
+    one of its things, and Back to where it started, for the first six of the themes.
+    """
+    if not turn:
+        await page.evaluate("location.hash = '#/themes'")
+        await page.wait_for_timeout(800)
+    gallery = page.frame_locator('#gallery-page iframe')
+    for theme in a.ids[:6]:
+        await page.click('#btn-gallery')
+        for selector in (f'.g-theme[data-id="{theme}"]', '.g-scene', '[data-item]'):
+            await gallery.locator(selector).first.evaluate('(e) => e.click()')
+            await page.wait_for_timeout(450)
+        for _ in range(3):
+            await page.evaluate('__back()')
+            await page.wait_for_timeout(450)
+        await page.wait_for_selector('[data-screen="themes"].active')
+
+
+PARTS = dict(levels=levels, screens=screens, themes=themes, swiping=swiping, gallery=gallery, apps=apps)
 
 
 async def main(a):
     """Repeat each part, print what's left after every round, and name what kept growing."""
     for part in a.parts or PARTS:
-        async with lib.browser(size=(411, 860)) as (page, problems):
+        async with lib.browser(size=(411, 860), app='android' if part == 'apps' else None) as (page, problems):
             a.ids = await lib.theme_ids(page, a.themes)
             await page.add_init_script(COUNT)
             cdp = await page.context.new_cdp_session(page)

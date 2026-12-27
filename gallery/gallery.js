@@ -12,14 +12,19 @@
 // (So the art is there twice: the game has its own copy in js/backgrounds-*.js.
 // A change to one belongs in the other as well.)
 //
+// The Gallery button in the game's Themes & Perks opens this page. In the apps
+// it's in a frame inside the game's page, which stays loaded behind it (js/app.js
+// openGallery), and the links that download a theme's two files are left out.
+//
 // Adding a theme: its two files (themes/daylight.js shows what they have to
 // give), its picture for the first page (tools/gallery-previews.py), and its id
 // in READY below. node tools/check-gallery.mjs checks them.
 
-import { Settings } from '../js/storage.js';
+import { Settings, Store } from '../js/storage.js';
 import { applyTheme, getTheme, THEMES, MODES } from '../js/themes.js';
 import { tr, language, loadLanguage, pickLanguage } from '../js/i18n.js';
 import { Motion } from '../js/motion.js';
+import { Native } from '../js/native.js';
 
 /** The themes that are in the Gallery so far. */
 const READY = [
@@ -94,14 +99,18 @@ const READY = [
 ];
 
 const main = document.getElementById('gallery');
+const frame = window.frameElement; // the frame this page is in, in the apps; else null
 const CHEVRON = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>';
 const FORWARD = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>';
 
 // ---------------- the pages ----------------
 
+/** The first page's theme: the one that the game had when it opened this page, else the player's own. */
+const gameTheme = () => Store.get('galleryTheme') ?? Settings.get('theme');
+
 /** The first page: a picture of every theme, in the same groups as Themes & Perks. */
 function showThemes() {
-  applyTheme(Settings.get('theme')); // the player's own theme, as on the game's pages
+  applyTheme(gameTheme());
   document.title = `${tr('gallery.title')} · Lettersphere`;
   const groups = MODES.map((mode) => {
     const cards = THEMES.filter((t) => t.mode === mode.id && READY.includes(t.id)).map(
@@ -114,10 +123,17 @@ function showThemes() {
       : '';
   });
   main.innerHTML =
-    `<header class="topbar g-top"><a class="back-btn" href="../" aria-label="${tr('common.backToMenu')}">${CHEVRON}<span>${tr('common.menu')}</span></a>` +
+    `<header class="topbar g-top"><a class="back-btn g-leave" href="../#/themes" aria-label="${tr('gallery.backToThemes')}">${CHEVRON}<span>${tr('themes.themes')}</span></a>` +
     `<h1>${tr('gallery.title')}</h1><span class="topbar-spacer"></span></header>` +
     `<div class="g-home"><p class="g-intro">${tr('gallery.intro')}</p><p class="g-problem" role="alert"></p>${groups.join('')}</div>`;
 }
+
+// A picture that doesn't come (there's no connection, say): its card stays plain, without the browser's torn picture.
+main.addEventListener(
+  'error',
+  (e) => e.target.matches('.g-theme img') && (e.target.style.visibility = 'hidden'),
+  true
+);
 
 /** On the first page the bar gets its own colour, so that the cards can slide up under it. */
 const colorTop = () => main.querySelector('.g-top')?.classList.toggle('g-solid', scrollY > 6);
@@ -133,11 +149,14 @@ function showTheme(id, art) {
       `<li${it.wide ? ' class="g-wide"' : ''}><a href="#/${id}/${it.id}" data-item="${it.id}">` +
       `<span class="g-art" style="background:${art.paper}"></span><span class="g-name">${nameOf(it)}</span></a></li>`
   );
+  // (the files to download are for people who make websites: the apps' players would only wonder what they are)
+  const files = Native.isApp
+    ? ''
+    : `<p class="g-use">${tr('gallery.use')} <a href="themes/${id}.js" download>${id}.js</a> <a href="themes/${id}.css" download>${id}.css</a></p>`;
   main.innerHTML =
     `<header class="g-bar"><a class="back-btn g-back" href="#/" aria-label="${tr('gallery.backToGallery')}">${CHEVRON}<span>${tr('gallery.title')}</span></a><h1>${name}</h1></header>` +
     `<div class="g-scene" role="button" tabindex="0" aria-label="${tr('gallery.whole', { theme: name })}"></div>` +
-    `<section class="g-sheet"><ul class="g-grid">${tiles.join('')}</ul>` +
-    `<p class="g-use">${tr('gallery.use')} <a href="themes/${id}.js" download>${id}.js</a> <a href="themes/${id}.css" download>${id}.css</a></p></section>`;
+    `<section class="g-sheet"><ul class="g-grid">${tiles.join('')}</ul>${files}</section>`;
   watch(art);
 }
 
@@ -416,10 +435,12 @@ function leave() {
 /**
  * Change the page. Where the browser can, the picture that was tapped grows
  * into the page it opens, and shrinks back on the way out; with less motion
- * asked for, the page just changes.
+ * asked for, the page just changes. So it does in the Linux app: WebKit there
+ * stops the whole app at this when its faster drawing has been switched off,
+ * as some people have to do to see anything in the window.
  */
 async function turn(change) {
-  if (!document.startViewTransition || Motion.reduced) return change();
+  if (!document.startViewTransition || Motion.reduced || Native.platform === 'linux') return change();
   const ways = [shown, parse()];
   let twin = picture(...ways);
   twin?.classList.add('g-twin');
@@ -454,7 +475,7 @@ function picture(a, b) {
 
 /** A theme's files wouldn't load: say so on the first page. */
 function failed(id) {
-  history.replaceState(null, '', '#/');
+  history.replaceState(history.state, '', '#/');
   if (shown.id || !main.firstChild) {
     shown = {};
     leave();
@@ -476,8 +497,9 @@ function go(href, swap = false) {
 // history when that's where the page was opened from, so its Back button never
 // goes through the same pages twice.
 main.addEventListener('click', (e) => {
-  const link = e.target.closest('a[href^="#/"]');
+  const link = e.target.closest('a[href^="#/"], .g-leave');
   if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (link.matches('.g-leave')) return toGame(e);
   e.preventDefault();
   if (link.matches('.g-back')) back(link.getAttribute('href'));
   else go(link.getAttribute('href'), 'step' in link.dataset);
@@ -487,6 +509,19 @@ main.addEventListener('click', (e) => {
 function back(href) {
   if (history.state?.inside) history.back();
   else go(href, true);
+}
+
+/**
+ * The way back to the game was tapped (`e`). In the apps the game takes this
+ * page's frame away. On the website the browser goes back, if the game is where
+ * this page was opened from: it has kept it as it was. If it isn't, the link
+ * opens it, at Themes & Perks.
+ */
+function toGame(e) {
+  if (frame) frame.dispatchEvent(new Event('leave'));
+  else if (history.state?.game) history.back();
+  else return;
+  e.preventDefault();
 }
 
 addEventListener('popstate', show);
@@ -513,8 +548,34 @@ main.addEventListener('pointerup', (e) => {
 
 // ---------------- start ----------------
 
+/**
+ * How far to keep clear of a phone's notch and bars, in a frame: CSS doesn't
+ * know there (its env() is 0). The game's page does, and every screen in it
+ * keeps clear with its padding, the one that holds the frame too.
+ */
+function keepClear() {
+  const around = parent.getComputedStyle(frame.parentElement);
+  for (const side of ['top', 'right', 'bottom', 'left'])
+    document.documentElement.style.setProperty(`--clear-${side}`, around.getPropertyValue(`padding-${side}`));
+}
+if (frame) {
+  keepClear();
+  // (turning the phone changes that padding, a moment after the window's size)
+  const watch = new ResizeObserver(keepClear);
+  watch.observe(frame.parentElement);
+  addEventListener('pagehide', () => watch.disconnect());
+}
+
+// Opened from the game, in the same tab: noted with this place in the browser's
+// history, for toGame (a tab of its own has nothing to go back to).
+const from = document.referrer.split('?')[0].replace(/index\.html$/, '');
+if (!frame && !history.state && history.length > 1 && from === new URL('../', location).href)
+  history.replaceState({ game: true }, '');
+
 history.scrollRestoration = 'manual'; // (the pages are put back where they were here)
+applyTheme(gameTheme()); // (before the text is here, so that the empty page has its colours already)
 await loadLanguage(pickLanguage(Settings.get('language')));
 document.documentElement.lang = language();
 if (!parse().id) showThemes();
 else await show();
+frame?.dispatchEvent(new Event('ready')); // (the game shows the frame now)
