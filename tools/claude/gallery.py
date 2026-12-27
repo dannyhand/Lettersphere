@@ -209,12 +209,20 @@ WINS = """async (theme) => {
   };
   const stage = document.createElement('div');
   document.body.append(stage);
+  // (a scene that a script paints: its win can start once it's painted, and shows as a mark on what plays it)
+  const painted = `${theme}-view`;
+  const ready = async () => {
+    for (let i = 0; i < 100 && stage.querySelector(`${painted}:not(.${theme}-on)`); i++) await new Promise((on) => setTimeout(on, 50));
+    return stage.querySelector(painted) ? () => stage.innerHTML : undefined;
+  };
   for (const [w, h] of [[innerWidth, innerHeight], [innerHeight, innerWidth]]) {
     stage.innerHTML = background(w, h);
-    play(`its win at ${w} x ${h}`, stage, () => win(stage));
+    const look = await ready();
+    play(`its win at ${w} x ${h}`, stage, () => win(stage), look);
   }
   for (const item of items.filter((i) => i.win)) {
     stage.innerHTML = item.fills ? item.draw(360, 360) : item.draw(300);
+    await ready();
     // (one that only moves what's there, by script, shows in the animations)
     play(
       `the win of "${item.id}"`,
@@ -227,6 +235,10 @@ WINS = """async (theme) => {
   link.remove();
   return wrong;
 }"""
+
+
+# Has everything on the page that a script paints (Castle's and Treasure's scenes and things) been painted?
+PAINTED = '(theme) => !document.querySelector(`${theme}-view:not(.${theme}-on)`)'
 
 
 async def wins(a):
@@ -250,10 +262,11 @@ async def example(a):
             await page.route(lib.SITE + 'empty.html', lambda route: route.fulfill(body=f'<!doctype html><body>{html}</body>', content_type='text/html'))
             await page.goto(lib.SITE + 'empty.html')
             await page.wait_for_timeout(700)
+            await page.wait_for_function(PAINTED, arg=theme)
             await page.click('#scene')
             await page.wait_for_timeout(1200)
             drawn = await page.evaluate(
-                "(theme) => [`.${theme}-scene`, `.${theme}-win`, '#thing *'].map((s) => document.querySelectorAll(s).length)", theme
+                "(theme) => [`.${theme}-scene`, `.${theme}-win, ${theme}-view[data-win]`, '#thing *'].map((s) => document.querySelectorAll(s).length)", theme
             )
             await page.screenshot(path=a.out / f'{theme}-example.png')
             print(f'{theme}: {"works" if all(drawn) and not problems else "DOES NOT WORK"} (scene {drawn[0]}, win {drawn[1]}, pieces in the thing {drawn[2]})')
@@ -268,7 +281,7 @@ async def behaves(a):
     home = lib.SITE + 'gallery/'
     failed = 0
     async with lib.browser(a.engine) as (page, problems):
-        asked = []
+        asked, had = [], set()  # (the files asked for since the last look, and all those before)
         page.on('request', lambda r: asked.append(r.url[len(lib.SITE):].split('?')[0]))
 
         def check(what, right, seen=''):
@@ -286,11 +299,15 @@ async def behaves(a):
             """The theme's own files that were asked for since the last time."""
             files = [f for f in asked if f.startswith('gallery/themes/') and not f.endswith('.webp')]
             asked.clear()
+            # (a scene that a script paints is painted by a worker, which runs the same file)
+            if await page.evaluate('(theme) => !!customElements.get(`${theme}-view`)', theme):
+                files = [f for f in dict.fromkeys(files) if f not in had]
+            had.update(files)
             return files
 
         async def wins():
-            """How many layers the win that's playing has."""
-            return await page.evaluate("(theme) => document.querySelectorAll(`.${theme}-win`).length", theme)
+            """How many layers the win that's playing has (or 1, for one that a script paints)."""
+            return await page.evaluate("(theme) => document.querySelectorAll(`.${theme}-win, ${theme}-view[data-win]`).length", theme)
 
         await page.goto(home)
         await page.wait_for_timeout(1000)

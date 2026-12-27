@@ -54,6 +54,9 @@ async def main(ids):
                 [theme, *SIZE],
             )
             await page.wait_for_timeout(5000 if scripted else 700)  # (time for that to show)
+            # (Castle and Treasure paint themselves, which takes a moment)
+            await page.wait_for_function('(id) => !document.querySelector(`${id}-view:not(.${id}-on)`)', arg=theme)
+            await page.wait_for_timeout(500)
             shot = Image.open(io.BytesIO(await page.screenshot())).convert('RGB').resize(SIZE, Image.LANCZOS)
             out = THEMES / f'{theme}.webp'
             shot.save(out, quality=82, method=6)

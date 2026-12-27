@@ -45,6 +45,9 @@
 //   @@rename     a helper of the game's whose name is wanted for something else here: box block
 //   @@scene      a drawScene written by hand (its comment, then the body in { }), and
 //   @@winner     a drawWin, for a theme whose own can't work by itself
+//   @@painted    for a theme that's painted by a script on a small canvas (Castle, Treasure): SHOWS,
+//                what there is to show, and what it needs. tools/claude/gallery-painted.js, which
+//                plays them, comes along, and says what SHOWS has in it
 //   @@edit js    changes to the finished .js (or @@edit css), each written as
 //                <<<, the text that's there, ===, the text to put instead, >>>
 import fs from 'node:fs';
@@ -210,6 +213,7 @@ function uses(node) {
         walk(n.value);
         return;
       case 'ObjectMethod':
+      case 'ClassMethod':
         if (n.computed) walk(n.key);
         n.params.forEach(made);
         walk(n.body);
@@ -255,8 +259,9 @@ function entry(ending) {
       if (found) return { found, module: load(file) };
     }
 }
+const painted = recipe.painted !== undefined; // (a script paints it: see @@painted)
 const design = entry('DESIGNS');
-const win = entry('WINS');
+const win = painted ? null : entry('WINS');
 const seed = entry('SEEDS');
 if (!design) throw new Error(`The game has no background called "${id}"`);
 
@@ -306,7 +311,11 @@ function functionInRecipe(text) {
   return { params: 'r, W, H', comment, body };
 }
 
-const scene = recipe.scene ? functionInRecipe(recipe.scene) : functionOf(design.found, design.module);
+const scene = painted
+  ? { params: 'r, W, H', comment: '', body: '' }
+  : recipe.scene
+    ? functionInRecipe(recipe.scene)
+    : functionOf(design.found, design.module);
 // Does a script move something in the scene? Then the design gives { html, after }: `after` starts it, once the
 // scene is on the page. Here background() gives the html, and begin() does what `after` does.
 let starter = null;
@@ -335,9 +344,20 @@ if (win) {
 const inLots = into.length > 0 && /\n\s*return \[[^;]*\];\s*\}\s*$/.test(winner?.body ?? '');
 
 for (const name of ['seeded', 'fx']) take(kit, name); // (background() and box() use them)
+// (a painted theme: what plays it, and what of the game's that needs)
+let player = '';
+if (painted) {
+  player = fs.readFileSync(path.join(ROOT, 'tools/claude/gallery-painted.js'), 'utf8');
+  player = player.slice(player.indexOf('// ---------------- showing')).replaceAll('THEME', id).trim();
+  recipe.use = `lowpoly.js Shapes camera blank paint clamp
+retro-scenes.js layout frameAt
+backgrounds-retro.js sceneDrawer sketch LINES TAU
+${recipe.use ?? ''}`;
+}
 // (the game's helpers that the recipe uses)
-const byHand = ['things', 'drawn', 'extras', 'items']
+const byHand = ['things', 'drawn', 'painted', 'extras', 'items']
   .map((part) => recipe[part] ?? '')
+  .concat(player)
   .join('')
   .replaceAll('...', ' ');
 for (const name of kit.tops.keys())
@@ -376,7 +396,7 @@ const ownClasses = new Set(
     ),
   ].map((m) => m[1])
 );
-for (const part of ['things', 'drawn', 'extras', 'helpers', 'items', 'css', 'extrascss'])
+for (const part of ['things', 'drawn', 'painted', 'extras', 'helpers', 'items', 'css', 'extrascss'])
   if (recipe[part]) recipe[part] = recipe[part].replace(NAMES, rename);
 
 /** Is this statement a function? */
@@ -394,6 +414,7 @@ function sizeAskers() {
 
 /** The game's code, changed to stand by itself. */
 function change(code) {
+  if (painted) code = code.replace(/ ?\(?js\/(retro-scenes|lowpoly|painting|backgrounds-retro)\.js\)?/g, ''); // (it's all in one file here)
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {
     const [old, name] = line.split(/\s+/);
     code = code.replace(new RegExp(`(?<![\\w.'"-])${old}\\b(?=\\(| = \\()`, 'g'), name);
@@ -552,7 +573,9 @@ const isPaint = (top) => top.name === 'PAINT' && top.node.declarations?.[0].init
 function textOf(top) {
   if (isPaint(top)) return gradientsUsed(top);
   return measured(
-    HELPERS[top.name] && (isHelper(top) || top.name === 'layout') ? helperText(top.name) : plain(top)
+    HELPERS[top.name] && (isHelper(top) || (top.name === 'layout' && !isFunction(top)))
+      ? helperText(top.name)
+      : plain(top)
   );
 }
 
@@ -619,7 +642,7 @@ ${readLayout}  layer.innerHTML = own(drawWin(seeded(Math.random() * 1e9), scene.
   }, WIN_MS + 100);
   return true;`;
 
-const winPart = `// ---------------- the win ----------------
+const winHead = `// ---------------- the win ----------------
 
 /**
 ${wrap(`Play the win: what the game does when a level is finished. ${recipe.win ?? ''}`, ' * ')}
@@ -628,18 +651,26 @@ ${wrap(`Play the win: what the game does when a level is finished. ${recipe.win 
  * Returns whether it started.
  */
 export function win(place) {
-  const scene = place.querySelector('.${id}-scene');
-  if (!scene || 'win' in scene.dataset || still()) return false;
-  scene.dataset.win = ''; // (playing)
-  hurry(scene.getAnimations({ subtree: true }), ${speed});
-${inLots ? playInLots : playInOne}
+@@BODY
 }
 
 const WIN_MS = 4000;
 
 /** Does the device, or the page, ask for less motion? */
 const still = () =>
-  matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.reduce-motion');
+  matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.reduce-motion');`;
+/** Its text for a theme that a script paints, */
+const paintedWin = () =>
+  winHead.replace('@@BODY', `  return place.querySelector('${id}-view')?.celebrate() ?? false;`);
+/** and for any other: with what plays the win's pieces. */
+const winPart = () => `${winHead.replace(
+  '@@BODY',
+  () => `  const scene = place.querySelector('.${id}-scene');
+  if (!scene || 'win' in scene.dataset || still()) return false;
+  scene.dataset.win = ''; // (playing)
+  hurry(scene.getAnimations({ subtree: true }), ${speed});
+${inLots ? playInLots : playInOne}`
+)}
 
 /** Speed the scene's own animations up to \`peak\` times as fast, and back to normal, in small steps over the win. */
 function hurry(animations, peak) {
@@ -682,6 +713,24 @@ export function begin(place) {
   return (!still() && ${starter}(place)) || (() => {});
 }`;
 
+const backgroundPart = `/** The whole scene, \`W\` x \`H\` px. */
+export function background(W, H) {
+  const drawing = drawScene(seeded(${seed ? textIn(seed.module, seed.found.value) : 1}), W, H); // (the same numbers every time, so it always looks the same)
+  const n = ++drawings; // (kept for the win, which is painted with the same colours: see \`own\`)
+  return own(\`<div class="${id} ${id}-scene" data-n="\${n}" style="width:\${fx(W)}px;height:\${fx(H)}px"${usesLayout ? " data-places='${JSON.stringify(layout)}'" : ''}>\${drawing}</div>\`, n);
+}
+
+${starter ? beginPart : ''}
+
+${drawScene}
+
+${win ? winPart() : ''}`;
+const paintedBackground = `/** The whole scene, \`W\` x \`H\` px. (Put on a page, it's painted and then played: see <${id}-view> below.) */
+export const background = (W, H) =>
+  \`<div class="${id} ${id}-scene" style="width:\${fx(W)}px;height:\${fx(H)}px">\${view('scene', W, H, clamp(Math.round(H / LINES), 2, 8))}</div>\`;
+
+${paintedWin()}`;
+
 let js = `${LICENSE}
 //
 ${wrap(recipe.about ?? '', '// ')}
@@ -707,18 +756,7 @@ ${starter ? '//     const stop = begin(scene); // starts what a script moves in 
 
 // ---------------- the whole background ----------------
 
-/** The whole scene, \`W\` x \`H\` px. */
-export function background(W, H) {
-  const drawing = drawScene(seeded(${seed ? textIn(seed.module, seed.found.value) : 1}), W, H); // (the same numbers every time, so it always looks the same)
-  const n = ++drawings; // (kept for the win, which is painted with the same colours: see \`own\`)
-  return own(\`<div class="${id} ${id}-scene" data-n="\${n}" style="width:\${fx(W)}px;height:\${fx(H)}px"${usesLayout ? " data-places='${JSON.stringify(layout)}'" : ''}>\${drawing}</div>\`, n);
-}
-
-${starter ? beginPart : ''}
-
-${drawScene}
-
-${win ? winPart : ''}
+${painted ? paintedBackground : backgroundPart}
 
 // ---------------- one thing at a time ----------------
 
@@ -732,6 +770,8 @@ ${order
   .join('\n\n')}
 
 ${recipe.drawn ?? ''}
+
+${painted ? `// ---------------- what there is to show ----------------\n\n${recipe.painted}` : ''}
 
 // ---------------- small helpers ----------------
 
@@ -748,6 +788,8 @@ ${recipe.helpers ?? ''}
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
   own(\`<div class="${id} \${cls}" style="width:\${fx(w)}px;height:\${fx(h)}px">\${inside}</div>\`);
+
+${player}
 
 ${
   recipe.extras
@@ -932,6 +974,24 @@ const hasBorders = /\bborder(-width)?:/.test(
   sceneCss + winCss + (recipe.css ?? '') + (recipe.extrascss ?? '')
 );
 
+// what shows a painted theme's pictures: painted small and shown big, with every dot sharp
+const paintedCss = `/* what shows its pictures: they're small, and shown big, with every dot sharp */
+${id}-view {
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+${id}-view.${id}-on {
+  opacity: 1;
+}
+${id}-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+`;
+
 let css = `${LICENSE}
 /* The styles for ${id}.js, which says how to use them. Only transform and
    opacity are animated, which phones can do smoothly. */
@@ -951,7 +1011,7 @@ let css = `${LICENSE}
 .${id} > * {
   position: absolute;
 }
-${hasBorders ? `.${id} * {\n  box-sizing: border-box; /* (sizes include the border) */\n}\n` : ''}.${id} svg {
+${painted ? paintedCss : ''}${hasBorders ? `.${id} * {\n  box-sizing: border-box; /* (sizes include the border) */\n}\n` : ''}.${id} svg {
   display: block;
   overflow: visible;
   fill: none;
@@ -1000,6 +1060,15 @@ if (recipe.extrascss)
 ${recipe.extrascss}
 `;
 if (!/\bcq/.test(js + sceneCss + winCss)) css = css.replace(/\n  container-type: size;[^\n]*/, '');
+if (painted)
+  css = css
+    .replace(/\n\.[\w-]+ svg \{[^}]*\}\n/, '\n')
+    .replace(/\/\* -+ the win -+ \*\/[\s\S]*?@keyframes [\w-]+ \{[\s\S]*?\n\}\n/, '')
+    .replace(/\/\* for anyone whose device asks for less motion[\s\S]*$/, '')
+    .replace(
+      'Only transform and\n   opacity are animated, which phones can do smoothly.',
+      'What moves is drawn on\n   small canvases by the script.'
+    );
 css = edited(css, 'css');
 
 // ---------------- what may need a hand ----------------

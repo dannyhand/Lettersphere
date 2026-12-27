@@ -542,7 +542,7 @@ function* retroPictures({ scene: kind, w, h }) {
     for (let k = 0; k < p.n; k++) {
       const s = new Shapes();
       p.part.draw(s, k);
-      const { dots } = paint(s, cam, scene.light, blank(p.w, p.h), base, p.x, p.y);
+      const { dots } = paint(s, cam, scene.light, blank(p.w, p.h), p.part.free ? null : base, p.x, p.y);
       ctx.putImageData(new ImageData(dots, p.w, p.h), ...frameAt(p, k));
     }
   yield frames;

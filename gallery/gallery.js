@@ -89,6 +89,8 @@ const READY = [
   'prism',
   'winter-lights',
   'night-red',
+  'castle',
+  'treasure',
 ];
 
 const main = document.getElementById('gallery');
