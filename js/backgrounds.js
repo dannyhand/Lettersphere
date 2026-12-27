@@ -53,7 +53,7 @@ import { CLASSIC_DESIGNS, CLASSIC_WINS, CLASSIC_SEEDS } from './backgrounds-clas
 import { GRAND_DESIGNS, GRAND_WINS, GRAND_SEEDS } from './backgrounds-grand.js';
 import { RETRO_DESIGNS, RETRO_WINS } from './backgrounds-retro.js';
 import { NEON_DESIGNS, NEON_WINS, NEON_SEEDS } from './backgrounds-neon.js';
-import { PINBALL_DESIGNS, PINBALL_WINS, PINBALL_SEEDS } from './backgrounds-pinball.js';
+import { PINBALL_DESIGNS, PINBALL_WINS } from './backgrounds-pinball.js';
 import { ROOM_DESIGNS, ROOM_WINS, ROOM_SEEDS } from './backgrounds-rooms.js';
 
 const NONE = new Set(['contrast', 'mono']);
@@ -86,7 +86,6 @@ const SEEDS = {
   ...EARTH_SEEDS,
   ...NATURE_SEEDS,
   ...NEON_SEEDS,
-  ...PINBALL_SEEDS,
   ...CLASSIC_SEEDS,
   ...GRAND_SEEDS,
   ...ROOM_SEEDS,

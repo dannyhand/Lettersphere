@@ -83,6 +83,7 @@ const READY = [
   'neon',
   'neon-blue',
   'neon-orange',
+  'neon-yellow',
 ];
 
 const main = document.getElementById('gallery');
