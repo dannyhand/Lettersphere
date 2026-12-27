@@ -298,7 +298,7 @@ export const THEMES = [
     cellEmpty: '#f1d2bd',
     shadow: '90, 50, 40',
   }),
-  // seen from above: a gingham blanket on the grass, a spread of food, butterflies and a bee
+  // seen from above: a gingham blanket on the grass, a spread of food, a sleeping cat, butterflies and a bee
   theme('picnic', 'Picnic', 'light', {
     premium: true,
     bg: '#fff6ef',

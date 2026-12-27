@@ -199,12 +199,12 @@ WINS = """async (theme) => {
   await new Promise((done) => { link.onload = done; document.head.append(link); });
   const { background, win, items } = await import(`/gallery/themes/${theme}.js`);
   const wrong = [];
-  /** Play one in the place it's drawn in: does it start, and add anything? */
-  const play = (what, place, start) => {
-    const before = place.querySelectorAll('*').length;
+  /** Play one in the place it's drawn in: does it start, and add anything? (A thing's own may only change what's there.) */
+  const play = (what, place, start, look = () => place.querySelectorAll('*').length) => {
+    const before = look();
     try {
       if (start() === false) wrong.push(`${what} doesn't start`);
-      else if (place.querySelectorAll('*').length === before) wrong.push(`${what} adds nothing`);
+      else if (look() === before) wrong.push(`${what} adds nothing`);
     } catch (e) { wrong.push(`${what} stops with an error: ${e.message}`); }
   };
   const stage = document.createElement('div');
@@ -215,7 +215,7 @@ WINS = """async (theme) => {
   }
   for (const item of items.filter((i) => i.win)) {
     stage.innerHTML = item.fills ? item.draw(360, 360) : item.draw(300);
-    play(`the win of "${item.id}"`, document.body, () => item.win(stage));
+    play(`the win of "${item.id}"`, document.body, () => item.win(stage), () => document.body.innerHTML);
   }
   await new Promise((done) => setTimeout(done, 400));
   link.remove();

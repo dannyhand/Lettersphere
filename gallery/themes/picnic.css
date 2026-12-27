@@ -43,13 +43,6 @@
   height: 100%;
 }
 
-/* a win's cluster of small things: one moving piece, its bits painted on the
-   sheet inside it (cluster in picnic.js) */
-.picnic-cluster > i {
-  position: absolute;
-  inset: 0;
-}
-
 .picnic-float {
   animation: picnic-float var(--d) ease-in-out var(--delay, 0s) infinite alternate;
 }
@@ -191,6 +184,24 @@
   }
 }
 
+/* the cat, breathing in its sleep */
+.picnic-asleep {
+  will-change: transform;
+  animation: picnic-asleep 2.4s ease-in-out infinite alternate;
+}
+@keyframes picnic-asleep {
+  to {
+    transform: scale(1.022);
+  }
+}
+
+.picnic-asleep > svg,
+.picnic-awake > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* ---------- the win ---------- */
 /* its own layer, which fades in and out as a whole over the 4 seconds */
 .picnic-win {
@@ -211,6 +222,31 @@
 }
 .picnic-win > * {
   position: absolute;
+}
+
+/* the win: it wakes and looks up */
+.picnic-awake {
+  opacity: 0;
+  animation: picnic-awake 3.5s 0.35s both;
+}
+@keyframes picnic-awake {
+  0% {
+    transform: translateY(1.5%);
+    opacity: 0;
+  }
+  5% {
+    transform: translateY(-2%);
+    opacity: 1;
+  }
+  10%,
+  94% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1%);
+    opacity: 0;
+  }
 }
 
 /* the win: a piece of the picnic tossed up, tumbling, and coming down */
@@ -239,7 +275,7 @@
   }
 }
 
-/* ...and a puff of petals, one piece (js: cluster) */
+/* ...and a puff of petals and daisies, one piece */
 .picnic-petals {
   opacity: 0;
   will-change: transform, opacity;
@@ -282,6 +318,28 @@
   to {
     transform: rotate(6deg);
   }
+}
+/* the cat, and its other face, for when it's awake */
+.picnic-cat {
+  inset: 0;
+}
+.picnic-cat > div {
+  position: absolute;
+}
+.picnic-up {
+  opacity: 0;
+  transform: translateY(1.5%);
+  transition:
+    opacity 0.12s,
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.picnic-up > svg {
+  width: 100%;
+  height: 100%;
+}
+.picnic-cat[data-awake] .picnic-up {
+  opacity: 1;
+  transform: none;
 }
 /* the bee and the butterflies, holding their place */
 .picnic-hover {

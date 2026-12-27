@@ -33,6 +33,7 @@ import {
   rocker,
   seeded,
   timing,
+  go,
 } from './bg-kit.js';
 import { BUTTERFLIES, flit } from './backgrounds-wild.js';
 import { palmCrown } from './backgrounds-nature.js';
@@ -49,7 +50,7 @@ const layout = {};
 
 /** A plate, s across. */
 const plate = (s) =>
-  `<circle r="${fx(s / 2)}" style="fill:#e7ddd0"/><circle r="${fx(s * 0.47)}" style="fill:#fffdf9"/><circle r="${fx(s * 0.33)}" style="fill:none;stroke:#efe6da;stroke-width:${fx(Math.max(0.8, s * 0.02))}"/>`;
+  `<circle r="${fx(s / 2)}" style="fill:#e7ddd0"/><circle r="${fx(s * 0.47)}" style="fill:#fffdf9"/><circle r="${fx(s * 0.34)}" style="fill:#efe6da"/><circle cx="${fx(s * 0.008)}" cy="${fx(s * 0.012)}" r="${fx(s * 0.322)}" style="fill:#fffdf9"/><path d="M${fx(-s * 0.4)} ${fx(-s * 0.1)}A${fx(s * 0.412)} ${fx(s * 0.412)} 0 0 1 ${fx(-s * 0.1)} ${fx(-s * 0.4)}" style="fill:none;stroke:#fff;stroke-width:${fx(s * 0.025)};stroke-linecap:round"/>`;
 
 /** A sandwich cut corner to corner, s along its long side, lying flat: bread, and the filling showing at the cut. */
 const sandwich = (s) =>
@@ -184,15 +185,40 @@ const glass = (u, straw) =>
   `<path d="M${fx(-u * 0.05)} ${fx(u * 0.04)}L${fx(u * 0.3)} ${fx(-u * 0.24)}" style="stroke:${straw};stroke-width:${fx(u * 0.045)};stroke-linecap:round"/>` +
   `<path d="M${fx(-u * 0.05)} ${fx(u * 0.04)}L${fx(u * 0.3)} ${fx(-u * 0.24)}" style="stroke:#fff;stroke-width:${fx(u * 0.045)};stroke-dasharray:${fx(u * 0.04)} ${fx(u * 0.06)}"/>`;
 
-/** A bowl of cherries and strawberries. */
+/** A bowl of strawberries, cherries and blueberries, with a sprig of mint. */
 function fruitBowl(u) {
+  let berries = '';
+  for (const [a, d] of [
+    [0, 0.285],
+    [38, 0.27],
+    [82, 0.29],
+    [128, 0.275],
+    [172, 0.285],
+    [214, 0.27],
+    [262, 0.29],
+    [308, 0.275],
+    [336, 0.19],
+    [150, 0.15],
+    [240, 0.13],
+  ])
+    berries += `<g transform="translate(${go(0, 0, a, u * d)
+      .map(fx)
+      .join(
+        ' '
+      )}) scale(${fx(u * 0.062)})"><circle r="1" style="fill:#5468b8"/><path d="M-.62-.22A.66 .66 0 0 1 .06-.66" style="fill:none;stroke:#94a5e0;stroke-width:.2;stroke-linecap:round"/><path transform="rotate(${a * 2}) translate(.14 .14)" d="M0-.36L.12-.12L.36 0L.12.12L0 .36L-.12.12L-.36 0L-.12-.12Z" style="fill:#34437f"/></g>`;
   let fruit = '';
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2;
-    const d = i === 6 ? 0 : u * 0.2;
-    fruit += `<g transform="translate(${fx(Math.cos(a) * d)} ${fx(Math.sin(a) * d)}) rotate(${fx(i * 57)})">${i % 2 ? strawberry(u * 0.2) : cherries(u * 0.24)}</g>`;
-  }
-  return `<circle r="${fx(u * 0.44)}" style="fill:#5f9fd6"/><circle r="${fx(u * 0.37)}" style="fill:#f3f8fc"/>${fruit}`;
+  for (const [a, d, turn, what] of [
+    [62, 0.19, 30, 0],
+    [190, 0.2, 160, 0],
+    [292, 0.2, 255, 0],
+    [128, 0.19, 95, 1],
+    [10, 0.1, -40, 0],
+  ])
+    fruit += `<g transform="translate(${go(0, 0, a, u * d)
+      .map(fx)
+      .join(' ')}) rotate(${turn})">${what ? cherries(u * 0.25) : strawberry(u * 0.215)}</g>`;
+  const mint = `<g transform="translate(${fx(-u * 0.04)} ${fx(-u * 0.02)}) scale(${fx(u * 0.01)})"><path d="M0 0C-9-3-13-11-11-19C-3-16 1-9 0 0Z" style="fill:#5fae4d"/><path d="M0 0C-5-8-4-15 3-20C8-13 6-5 0 0Z" style="fill:#79c462"/><path d="M0 0Q-6-8-10-17M0 0Q2-9 3-18" style="fill:none;stroke:#4a9440;stroke-width:.9;stroke-linecap:round"/></g>`;
+  return `<circle r="${fx(u * 0.44)}" style="fill:#5f9fd6"/><circle r="${fx(u * 0.405)}" style="fill:none;stroke:#8cbde6;stroke-width:${fx(u * 0.02)}"/><circle r="${fx(u * 0.37)}" style="fill:#e4eef7"/><circle cx="${fx(u * 0.012)}" cy="${fx(u * 0.018)}" r="${fx(u * 0.35)}" style="fill:#f3f8fc"/>${berries}${fruit}${mint}`;
 }
 
 /** A wooden board with a wedge of cheese, three crackers and a bunch of grapes. */
@@ -312,31 +338,139 @@ function jugLemons(x, y, u) {
   return h;
 }
 
-/** A gingham blanket, bw x bh px, its middle at (0, 0): its shadow on the grass, the cloth, the check and a stitched hem. M sets how big the checks are. */
+/**
+ * A gingham blanket, bw x bh px, its middle at (0, 0): its shadow on the
+ * grass, a fringe along its two short sides, the check, a few soft creases, a
+ * stitched hem, and one corner turned over. M sets how big the checks are.
+ */
 function gingham(bw, bh, M) {
   const cell = M * 0.075;
+  const [x, y, fold] = [bw / 2, bh / 2, M * 0.1];
+  const cloth = `M${fx(-x)} ${fx(-y)}H${fx(x - fold)}L${fx(x)} ${fx(-y + fold)}V${fx(y)}H${fx(-x)}Z`;
+  let fringe = '';
+  const [side, end] = bw > bh ? [bh, bw] : [bw, bh];
+  for (let k = -side / 2 + M * 0.012; k < side / 2; k += M * 0.017)
+    for (const way of [-1, 1]) {
+      if (way * (bw > bh ? 1 : -1) > 0 && (bw > bh ? -k : k) > side / 2 - fold) continue; // (not where the corner's turned over)
+      const [from, to] = [(way * end) / 2, way * (end / 2 + M * 0.022)];
+      const slant = way * M * 0.003;
+      fringe +=
+        bw > bh
+          ? `M${fx(from)} ${fx(k)}L${fx(to)} ${fx(k + slant)}`
+          : `M${fx(k)} ${fx(from)}L${fx(k + slant)} ${fx(to)}`;
+    }
+  /** A crease from one place on the cloth to another (as parts of its size): light along one side of it, shade along the other. */
+  const crease = (x0, y0, x1, y1, bow) => {
+    const [a, b, c, d] = [x0 * bw, y0 * bh, x1 * bw, y1 * bh];
+    const [mx, my] = [(a + c) / 2 + (b - d) * bow, (b + d) / 2 + (c - a) * bow];
+    const long = Math.hypot(c - a, d - b);
+    const [nx, ny] = [((b - d) / long) * M * 0.046, ((c - a) / long) * M * 0.046];
+    const start = `M${fx(a)} ${fx(b)}Q${fx(mx)} ${fx(my)} ${fx(c)} ${fx(d)}`;
+    return `<path d="${start}Q${fx(mx + nx)} ${fx(my + ny)} ${fx(a)} ${fx(b)}Z" style="fill:#fff;fill-opacity:.4"/><path d="${start}Q${fx(mx - nx)} ${fx(my - ny)} ${fx(a)} ${fx(b)}Z" style="fill:#a8443f;fill-opacity:.07"/>`;
+  };
+  const hem = M * 0.014;
   return (
     `<defs><pattern id="be-gingham" width="${fx(cell * 2)}" height="${fx(cell * 2)}" patternUnits="userSpaceOnUse">` +
     `<rect width="${fx(cell)}" height="${fx(cell * 2)}" style="fill:#e8505b;fill-opacity:.17"/><rect width="${fx(cell * 2)}" height="${fx(cell)}" style="fill:#e8505b;fill-opacity:.17"/></pattern></defs>` +
-    `<rect x="${fx(-bw / 2 + M * 0.012)}" y="${fx(-bh / 2 + M * 0.016)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.012)}" style="fill:#5d8f4a;fill-opacity:.3"/>` +
-    `<rect x="${fx(-bw / 2)}" y="${fx(-bh / 2)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.01)}" style="fill:#fffaf3"/>` +
-    `<rect x="${fx(-bw / 2)}" y="${fx(-bh / 2)}" width="${fx(bw)}" height="${fx(bh)}" rx="${fx(M * 0.01)}" style="fill:url(#be-gingham)"/>` +
-    `<rect x="${fx(-bw / 2 + M * 0.014)}" y="${fx(-bh / 2 + M * 0.014)}" width="${fx(bw - M * 0.028)}" height="${fx(bh - M * 0.028)}" rx="${fx(M * 0.006)}" style="fill:none;stroke:#e8505b;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:${fx(M * 0.012)} ${fx(M * 0.01)}"/>`
+    `<path d="${cloth}" transform="translate(${fx(M * 0.012)} ${fx(M * 0.016)})" style="fill:#4f8040;fill-opacity:.32"/><path d="${fringe}" style="stroke:#fff3ea;stroke-width:${fx(M * 0.0065)};stroke-linecap:round"/>` +
+    `<path d="${cloth}" style="fill:#fffaf3"/><path d="${cloth}" style="fill:url(#be-gingham)"/>` +
+    crease(-0.5, -0.2, -0.08, -0.27, 0.1) +
+    crease(0.5, 0.04, 0.1, 0.13, -0.09) +
+    crease(-0.16, 0.5, -0.1, 0.17, 0.1) +
+    crease(0.2, -0.5, 0.14, -0.2, -0.08) +
+    crease(-0.5, 0.22, -0.24, 0.16, -0.1) +
+    `<path d="M${fx(-x + hem)} ${fx(-y + hem)}H${fx(x - fold)}M${fx(x - hem)} ${fx(-y + fold)}V${fx(y - hem)}H${fx(-x + hem)}V${fx(-y + hem)}" style="fill:none;stroke:#e8505b;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:${fx(M * 0.012)} ${fx(M * 0.01)}"/>` +
+    // the corner, its other side up
+    `<path d="M${fx(x - fold)} ${fx(-y)}L${fx(x)} ${fx(-y + fold)}L${fx(x - fold * 1.12)} ${fx(-y + fold * 1.16)}Z" style="fill:#a8443f;fill-opacity:.18"/><path d="M${fx(x - fold)} ${fx(-y)}L${fx(x)} ${fx(-y + fold)}L${fx(x - fold * 0.98)} ${fx(-y + fold * 0.98)}Z" style="fill:#fbdcd8"/><path d="M${fx(x - fold)} ${fx(-y)}L${fx(x)} ${fx(-y + fold)}L${fx(x - fold * 0.22)} ${fx(-y + fold * 0.94)}L${fx(x - fold * 0.94)} ${fx(-y + fold * 0.22)}Z" style="fill:#f3c3be"/>`
   );
 }
 
-/** Blades of grass, n of them, over a W x H px box. M sets how long they are. */
-function grassBlades(r, W, H, M, n) {
-  let blades = '';
-  for (let i = 0; i < n; i++) {
-    const x = r() * W;
-    const y = r() * H;
-    const s = M * between(r, 0.012, 0.026);
-    const a = between(r, -0.6, 0.6);
-    blades += `M${fx(x)} ${fx(y)}l${fx(Math.sin(a) * s)} ${fx(-Math.cos(a) * s)}`;
+/**
+ * Grass over a W x H px box: patches of sun and shade, n tufts of blades, and
+ * clover here and there. M sets how big it all is. covered(x, y): is there
+ * something on top of it at (x, y)? (Then there's no need to draw it.)
+ */
+function turf(r, W, H, M, n, covered = () => false) {
+  let patches = '';
+  for (let i = 0; i < Math.round(5 + ((W * H) / (M * M)) * 3); i++) {
+    const q = M * between(r, 0.16, 0.34);
+    patches += `<ellipse cx="${fx(r() * W)}" cy="${fx(r() * H)}" rx="${fx(q * 1.3)}" ry="${fx(q)}" style="${i % 2 ? 'fill:url(#be-sunny)' : 'fill:url(#be-shady)'}"/>`;
   }
-  return `<path d="${blades}" style="stroke:#a9d68a;stroke-width:1.6;stroke-linecap:round"/>`;
+  const greens = { '#8ec56b': '', '#a5d385': '', '#bfe3a2': '' };
+  const names = Object.keys(greens);
+  let [leaves, marks] = ['', ''];
+  for (let i = 0; i < n; i++) {
+    const [x, y, s] = [r() * W, r() * H, M * between(r, 0.016, 0.03)];
+    const lean = between(r, -0.35, 0.35);
+    if (covered(x, y)) continue;
+    if (i % 11 === 5) {
+      // clover: three leaves, each with its pale mark
+      const [q, turn] = [s * 0.42, r() * 120];
+      for (const a of [0, 120, 240]) {
+        const [lx, ly] = go(x, y, a + turn, q * 0.95);
+        leaves += oval(lx, ly, q * 0.78, q * 0.7, a + turn);
+        marks += `M${go(lx, ly, a + turn - 62, q * 0.5)
+          .map(fx)
+          .join(' ')}Q${go(lx, ly, a + turn, q * 0.42)
+          .map(fx)
+          .join(' ')} ${go(lx, ly, a + turn + 62, q * 0.5)
+          .map(fx)
+          .join(' ')}`;
+      }
+      continue;
+    }
+    for (const a of [-0.55, 0, 0.5]) {
+      const [dx, up] = [Math.sin(a + lean) * s, Math.cos(a + lean) * s * (a ? 0.8 : 1)];
+      greens[names[(i + (a ? 1 : 0)) % 3]] +=
+        `M${fx(x)} ${fx(y)}q${fx(dx * 0.15)} ${fx(-up * 0.6)} ${fx(dx)} ${fx(-up)}`;
+    }
+  }
+  return (
+    `<defs>${rad('be-sunny', [
+      [0, '#e8f7cd', 0.85],
+      [1, '#e8f7cd', 0],
+    ])}${rad('be-shady', [
+      [0, '#9ccb79', 0.6],
+      [1, '#9ccb79', 0],
+    ])}</defs>${patches}` +
+    names
+      .map(
+        (c) =>
+          `<path d="${greens[c]}" style="fill:none;stroke:${c};stroke-width:${fx(Math.max(1.3, M * 0.0036))};stroke-linecap:round"/>`
+      )
+      .join('') +
+    `<path d="${leaves}" style="fill:#7fbd62"/><path d="${marks}" style="fill:none;stroke:#b5dd9a;stroke-width:${fx(Math.max(0.6, M * 0.0018))}"/>`
+  );
 }
+
+// A ginger cat curled up asleep, from above, about (0, 0), 100 across: all of it but its head.
+const CAT_BODY =
+  '<path d="M-30-22C-14-44 22-44 38-22C52-2 46 30 22 40C2 48-24 44-36 28C-46 12-42-8-30-22Z" style="fill:#eda55a"/>' +
+  '<path d="M38-22C52-2 46 30 22 40C2 48-24 44-36 28C-20 36 6 38 20 26C36 12 40-6 38-22Z" style="fill:#dd8f45"/>' +
+  // the stripes across its back
+  '<path d="M-24-28Q-16-22-15-13M-10-36Q-4-28-5-18M5-38Q9-29 6-19M19-36Q20-26 15-17M31-28Q28-19 21-13M41-13Q35-8 27-6M44 2Q37 3 29 1" style="fill:none;stroke:#c97a37;stroke-width:4;stroke-linecap:round"/>' +
+  // its hind leg, its tail round it to its nose, and a paw
+  '<path d="M4 20C2 4 14-4 25 0C37 5 38 22 26 30C16 35 6 32 4 20Z" style="fill:#f2b26b"/><path d="M4 20C2 4 14-4 25 0" style="fill:none;stroke:#c97a37;stroke-width:1.600;stroke-linecap:round"/>' +
+  '<path d="M41 12C42 34 20 47-6 44C-18 42-27 38-31 32" style="fill:none;stroke:#e39a4d;stroke-width:11;stroke-linecap:round"/><path d="M-18 42.300C-24 40.500-28 37-31 32" style="fill:none;stroke:#fff3e2;stroke-width:11;stroke-linecap:round"/><path d="M36 21L42.500 24M27.500 32.500L32 38.500M13.500 39L15 46.500" style="stroke:#c97a37;stroke-width:3.400;stroke-linecap:round"/><ellipse cx="-3" cy="27" rx="9" ry="5.600" transform="rotate(-8 -3 27)" style="fill:#fff3e2"/>';
+/** Its head, asleep or awake. */
+const catHead = (awake) =>
+  '<path d="M-38 7L-37-10L-24-1ZM-6 6L-4-11L-18-2Z" style="fill:#eda55a;stroke:#eda55a;stroke-width:3;stroke-linejoin:round"/><path d="M-35.500 4L-35-6L-27.500-.5ZM-8.500 3L-7-7L-15-1Z" style="fill:#f7b9a8"/>' +
+  '<ellipse cx="-22" cy="13" rx="18.500" ry="16" style="fill:#f2b26b"/><path d="M-22-2.500V4M-27.500-1.500L-26 4.500M-16.500-1.500L-18 4.500M-40 11L-34.500 12.500M-4 11L-9.500 12.500" style="stroke:#c97a37;stroke-width:2.200;stroke-linecap:round"/><path d="M-22 14C-15 14-12.500 18-13 22C-14 27-18 28.500-22 28.500C-26 28.500-30 27-31 22C-31.500 18-29 14-22 14Z" style="fill:#fff3e2"/>' +
+  '<path d="M-24 17.500H-20L-22 20Z" style="fill:#e8788a;stroke:#e8788a;stroke-width:1;stroke-linejoin:round"/><path d="M-22 20.500V22M-22 22Q-24.500 25-27 22.500M-22 22Q-19.500 25-17 22.500" style="fill:none;stroke:#7a4524;stroke-width:1.100;stroke-linecap:round"/><path d="M-33 20L-43 18M-33 22.500L-42 24M-11 20L-1 18M-11 22.500L-2 24" style="stroke:#fff;stroke-width:.8;stroke-linecap:round"/>' +
+  (awake
+    ? '<ellipse cx="-29.500" cy="11" rx="4.200" ry="4.800" style="fill:#9cc24a"/><ellipse cx="-14.500" cy="11" rx="4.200" ry="4.800" style="fill:#9cc24a"/><ellipse cx="-28.900" cy="10" rx="2.500" ry="3.700" style="fill:#2a2020"/><ellipse cx="-13.900" cy="10" rx="2.500" ry="3.700" style="fill:#2a2020"/><circle cx="-27.800" cy="8.300" r="1.100" style="fill:#fff"/><circle cx="-12.800" cy="8.300" r="1.100" style="fill:#fff"/>'
+    : '<path d="M-33.500 11Q-29.500 15-25.500 11.500M-18.500 11.500Q-14.500 15-10.500 11" style="fill:none;stroke:#7a4524;stroke-width:1.600;stroke-linecap:round"/>');
+/** The cat's place: a picture with its middle at (x, y), `s` across and turned `turn` degrees, with the class `cls`. */
+const catAt = (cls, [x, y, s, turn], inner) =>
+  sprite(
+    cls,
+    x - s * 0.6,
+    y - s * 0.6,
+    s * 1.2,
+    s * 1.2,
+    '-60 -60 120 120',
+    `<g transform="rotate(${turn})">${inner}</g>`
+  );
 
 /** The shade of a leafy branch on whatever is under it, in a 100 x 70 box. */
 const BRANCH_SHADE = (() => {
@@ -381,7 +515,11 @@ function laid(thing, x, y, rot, u, w, h) {
   return `<g ${at(u * 0.035)} style="fill:#a8574f;fill-opacity:.2">${shape}</g><g ${at(0)}>${thing}</g>`;
 }
 
-/** Picnic: looking straight down on a gingham blanket in the grass: a spread of food, a jug of lemonade with its slices of lemon turning, butterflies and a bee. */
+/**
+ * Picnic: looking straight down on a gingham blanket in the grass: a spread of
+ * food, a jug of lemonade with its slices of lemon turning, a cat asleep at a
+ * corner, butterflies and a bee.
+ */
 function picnic(r) {
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -392,19 +530,29 @@ function picnic(r) {
   const bh = wide ? H * 0.82 : Math.min(H * 0.8, W * 1.9);
   const turn = wide ? -4 : -5;
   const mid = [W / 2, H * 0.52];
-  const rad = (turn * Math.PI) / 180;
+  const slant = (turn * Math.PI) / 180;
   // (a place on the blanket, as parts of its width and height from its middle, in screen px)
   const on = (u, v) => [
-    mid[0] + u * bw * Math.cos(rad) - v * bh * Math.sin(rad),
-    mid[1] + u * bw * Math.sin(rad) + v * bh * Math.cos(rad),
+    mid[0] + u * bw * Math.cos(slant) - v * bh * Math.sin(slant),
+    mid[1] + u * bw * Math.sin(slant) + v * bh * Math.cos(slant),
   ];
-  layout.picnic = { mid, bw, bh };
+  // where the cat lies: [x, y, how big, how far it's turned]
+  const cat = wide ? [W * 0.085, H * 0.8, M * 0.24, -12] : [W * 0.15, H * 0.945, M * 0.23, -6];
+  layout.picnic = { mid, bw, bh, cat };
 
   // ---- the grass ----
   let art = '';
   {
-    art += grassBlades(r, W, H, M, Math.round((W * H) / 2600));
-    // daisies and clover in it, away from the middle (which the blanket covers)
+    /** Is (x, y) well under the blanket? */
+    const covered = (x, y) => {
+      const [dx, dy] = [x - mid[0], y - mid[1]];
+      return (
+        Math.abs(dx * Math.cos(slant) + dy * Math.sin(slant)) < bw / 2 - M * 0.02 &&
+        Math.abs(dy * Math.cos(slant) - dx * Math.sin(slant)) < bh / 2 - M * 0.02
+      );
+    };
+    art += turf(r, W, H, M, Math.round((W * H) / (M * M * 0.0062)), covered);
+    // daisies in it, away from the middle (which the blanket covers)
     for (let i = 0; i < Math.round(10 + W / (M * 0.12)); i++) {
       const edge = r() < 0.5;
       const x = edge ? (r() < 0.5 ? between(r, 0, 0.07) : between(r, 0.93, 1)) * W : r() * W;
@@ -467,6 +615,11 @@ function picnic(r) {
   h += screen(art);
   const [jx, jy] = on(...layout.jug);
   h += jugLemons(jx, jy, M * 0.2);
+  h += catAt(
+    'be-asleep',
+    cat,
+    `<ellipse cx="5" cy="7" rx="46" ry="42" style="fill:#4f8040;fill-opacity:.3"/>${CAT_BODY}${catHead(false)}`
+  );
   // a ladybird wandering along the blanket's edge
   {
     const lw = M * 0.03;
@@ -521,7 +674,7 @@ function picnic(r) {
   return h;
 }
 
-/** Win: the picnic takes off: fruit, sandwiches and slices of lemon tossed up and tumbling, and petals after them. */
+/** Win: the picnic takes off: fruit, sandwiches and slices of lemon tossed up and tumbling, and petals and daisies after them. The cat wakes up to watch. */
 function picnicWin(r, W, H) {
   const M = Math.min(W, H);
   let h = '';
@@ -554,27 +707,42 @@ function picnicWin(r, W, H) {
       }
     );
   }
-  // petals: each puff of them is one piece
+  // petals and daisies: each puff of them is one piece
   for (let i = 0; i < 5; i++) {
-    const bits = [];
-    const reach = M * between(r, 0.2, 0.34);
-    for (let k = 0; k < 12; k++) {
-      const a = r() * Math.PI * 2;
-      const d = reach * Math.sqrt(between(r, 0.05, 1));
-      const c = pick(r, ['255, 255, 255', '255, 214, 222', '246, 195, 58', '232, 80, 91']);
-      bits.push([
-        Math.cos(a) * d,
-        Math.sin(a) * d,
-        M * between(r, 0.014, 0.03),
-        `radial-gradient(closest-side, rgb(${c}) 60%, rgba(${c}, .4) 80%, transparent)`,
-      ]);
+    const reach = M * between(r, 0.18, 0.28);
+    const petals = { '#ffffff': '', '#ffd0da': '', '#f6c33a': '', '#f28a92': '' };
+    const colours = Object.keys(petals);
+    let flowers = '';
+    for (let k = 0; k < 13; k++) {
+      const [x, y] = go(0, 0, k * 137.5 + between(r, -16, 16), reach * Math.sqrt(between(r, 0.06, 1)));
+      if (k % 4 === 0) flowers += put(daisy(M * between(r, 0.05, 0.07)), x, y, 1);
+      else
+        petals[colours[k % 4]] += oval(
+          x,
+          y,
+          M * between(r, 0.008, 0.012),
+          M * between(r, 0.013, 0.019),
+          r() * 180
+        );
     }
-    h += cluster('be-petals', W * (0.12 + i * 0.19), H * between(r, 0.3, 0.75), bits, {
-      '--turn': deg(between(r, -60, 60)),
-      '--d': `${fx(between(r, 2, 2.8))}s`,
-      '--t': `${fx(0.3 + i * 0.28)}s`,
-    });
+    const b = reach * 1.15;
+    h += sprite(
+      'be-petals',
+      W * (0.12 + i * 0.19) - b,
+      H * between(r, 0.3, 0.75) - b,
+      b * 2,
+      b * 2,
+      `${fx(-b)} ${fx(-b)} ${fx(b * 2)} ${fx(b * 2)}`,
+      colours.map((c) => `<path d="${petals[c]}" style="fill:${c}"/>`).join('') + flowers,
+      {
+        '--s': 1,
+        '--turn': deg(between(r, -60, 60)),
+        '--d': `${fx(between(r, 2, 2.8))}s`,
+        '--t': `${fx(0.3 + i * 0.28)}s`,
+      }
+    );
   }
+  h += catAt('be-awake', layout.picnic.cat, catHead(true));
   return h;
 }
 
