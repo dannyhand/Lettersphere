@@ -240,7 +240,9 @@ export default {
   'themes.mode.special': 'Especiales',
   // ---- Galería (gallery/; los nombres de lo que hay en ella están en gallery/themes/) ----
   'gallery.title': 'Galería',
+  'gallery.about': 'El arte de cada tema, de cerca',
   'gallery.intro': 'Elige un tema para ver su arte de cerca.',
+  'gallery.backToThemes': 'Volver a Temas y ventajas',
   'gallery.backToGallery': 'Volver a la galería',
   'gallery.whole': '{theme}: el fondo completo. Toca para ver su animación de victoria.',
   'gallery.previous': 'Anterior',
@@ -762,7 +764,7 @@ export default {
   'help.tokens.4':
     'Puedes probar un tema bloqueado antes de desbloquearlo. Las ventajas que tienes se pueden activar y desactivar.',
   'help.tokens.gallery':
-    'La <b>Galería</b> del menú muestra de cerca el arte de todos los temas, también de los bloqueados. Toca un fondo para ver su animación de victoria.',
+    'La <b>Galería</b>, en Temas y ventajas, muestra de cerca el arte de todos los temas, también de los bloqueados. Toca un fondo para ver su animación de victoria.',
   'help.tokens.5':
     '<b>Devolver todas las fichas</b> te las devuelve todas para usarlas otra vez. Los temas que te regaló un evento siguen siendo tuyos.',
   'help.tokens.6':

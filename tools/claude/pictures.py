@@ -24,9 +24,13 @@ import lib
 
 SCREENS = 'menu play levels scores daily-scores stats sky pets global achievements dictionary themes options name'.split()
 
-# Text that can't be read whole: outside the window, or cut off in its own box.
+# What's wrong with what's on screen: the game's page isn't where it belongs (or can't be seen at
+# all), or some text can't be read whole: outside the window, or cut off in its own box.
 LOOK = """() => {
   const found = [];
+  const up = document.querySelector('.screen.active');
+  const at = up?.getBoundingClientRect();
+  if (!at || Math.abs(at.top) > 1 || at.height < innerHeight - 1 || !up.checkVisibility({ visibilityProperty: true })) found.push(`THE PAGE ISN'T IN THE WINDOW: ${up?.dataset.screen} is at ${Math.round(at?.top)} px`);
   const over = document.documentElement.scrollWidth - innerWidth;
   if (over > 0) found.push(`the page scrolls sideways by ${over} px`);
   const slides = (e) => { for (; e && e !== document.body; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth) return true; };

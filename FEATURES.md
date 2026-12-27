@@ -108,10 +108,11 @@ goes away.
   behind the castle; the dragon wakes and breathes fire while coins rain down.
   The scenes are painted once, off the game's thread, and played on one small
   canvas (`js/backgrounds-retro.js`, `js/retro-scenes.js`, `js/lowpoly.js`).
-- The Gallery (a button on the main menu, in every version; `/gallery/` on the
-  website, kept out of search): a page to pick a theme, then the theme's whole moving
-  background (a tap plays its win; taps while it plays do nothing) over a grid
-  of everything in it. Each thing opens to fill the window, with arrows, swipes
+- The Gallery (a button at the top of the Themes card in Themes & Perks, in every
+  version; `/gallery/` on the website, kept out of search): a page to pick a
+  theme, then the theme's whole moving background (a tap plays its win; taps
+  while it plays do nothing) over a grid of everything in it. Each thing opens
+  to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 18 light,
   21 semi-dark, 18 dark and 11 special (all but High contrast, Monochrome and
   Color-safe). Cosmos and Rainy Window also have their older scene there, as

@@ -135,10 +135,14 @@ change, or a new one is added.
   `node tools/definitions-manifest.mjs` (`build-definitions.py` does it
   itself). The release fails while the manifest is out of date, which the
   website's Offline dictionary uses to offer an update.
-- **The Gallery** (`gallery/`) is a page of its own, opened from the main menu.
-  In the apps it's shown in a frame inside the game's page (`openGallery` in
-  `js/app.js`), and has no links to download a theme's files: Danny wants those
-  on the website only. `tools/claude/apps.py` tries it as the apps have it.
+- **The Gallery** (`gallery/`) is a page of its own, opened from the Themes card
+  in Themes & Perks. In the apps it's shown in a frame inside the game's page
+  (`openGallery` in `js/app.js`), and has no links to download a theme's files:
+  Danny wants those on the website only. `tools/claude/apps.py` tries it as the
+  apps have it.
+- **After adding a screen, or changing how screens are laid out**, look at every
+  page (`pictures.py --screens all --against main`), not only the new one: a rule
+  for one `.screen` once pushed all the others out of the window.
 - **The Gallery has a copy of its own of each theme's art**, in
   `gallery/themes/<id>.js` and `.css`. A change to a background or a win in
   `js/backgrounds-*.js` belongs there too, if the theme is in the Gallery: run

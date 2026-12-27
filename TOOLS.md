@@ -551,6 +551,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | After changing | Run |
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures |
+| How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it, and `clashes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | What the apps do differently, or which files they get | `apps.py` |
@@ -573,8 +574,8 @@ python3 tools/claude/pictures.py --themes all --scene --still --against main
 ```
 
 Puts every picture on one `sheet.png`, and prints what looks wrong: errors,
-files that are missing, sideways scrolling, text cut off or running off the
-screen. `--engine firefox` or `webkit` tries another browser. `--against` takes
+files that are missing, a page that isn't in the window, sideways scrolling, text
+cut off or running off the screen. `--engine firefox` or `webkit` tries another browser. `--against` takes
 the same pictures as things were on a branch, and says how much of each changed:
 0% shows that tidying up some code changed nothing to look at.
 
@@ -607,7 +608,7 @@ Repeats something round after round, and counts the memory, elements, listeners,
 timers and animations left after each. Names what goes on growing. `levels` also
 plays 42 levels through to the end, and `screens` opens every screen, so they
 find errors too. `gallery` is the Gallery as a page of its own; `apps` opens and
-closes it from the menu, as it is in the apps.
+closes it over the game, as it is in the apps.
 
 ### tiles.py: can the empty tiles be seen?
 

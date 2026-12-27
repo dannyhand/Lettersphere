@@ -134,7 +134,7 @@
   :is([data-theme='castle'], [data-theme='treasure']) .logo h1 {
     font-size: min(42px, calc((50vw - 38px) / 6.65));
   }
-  :is([data-theme='castle'], [data-theme='treasure']) .menu-pair .btn {
+  :is([data-theme='castle'], [data-theme='treasure']) .menu .btn:not(.btn-big) {
     font-size: clamp(12px, 2.45vw, 20px);
   }
 }

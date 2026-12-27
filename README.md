@@ -322,7 +322,7 @@ accessories and tricks; your own pets come back afterwards.
 - **Dictionary** page: look up any word, or list the words found so far.
 - **`/solutions/`:** every level shown solved, and a ranking of answer words by
   how many puzzles use them. Not linked from the game.
-- **Gallery** (from the menu, or `/gallery/`): the themes' art up close. Each
+- **Gallery** (in Themes & Perks, or `/gallery/`): the themes' art up close. Each
   theme there is one JS and one CSS file in `gallery/themes/` that work by
   themselves, free to use in your own project (how is at the top of each). The
   website has links to download them; the apps don't.

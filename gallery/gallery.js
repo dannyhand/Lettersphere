@@ -12,9 +12,9 @@
 // (So the art is there twice: the game has its own copy in js/backgrounds-*.js.
 // A change to one belongs in the other as well.)
 //
-// The menu's Gallery button opens this page. In the apps it's in a frame inside
-// the game's page, which stays loaded behind it (js/app.js openGallery), and the
-// links that download a theme's two files are left out.
+// The Gallery button in the game's Themes & Perks opens this page. In the apps
+// it's in a frame inside the game's page, which stays loaded behind it (js/app.js
+// openGallery), and the links that download a theme's two files are left out.
 //
 // Adding a theme: its two files (themes/daylight.js shows what they have to
 // give), its picture for the first page (tools/gallery-previews.py), and its id
@@ -105,12 +105,12 @@ const FORWARD = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>';
 
 // ---------------- the pages ----------------
 
-/** The first page's theme: the one that the game's menu had when it opened this page, else the player's own. */
-const menuTheme = () => Store.get('menuTheme') ?? Settings.get('theme');
+/** The first page's theme: the one that the game had when it opened this page, else the player's own. */
+const gameTheme = () => Store.get('galleryTheme') ?? Settings.get('theme');
 
 /** The first page: a picture of every theme, in the same groups as Themes & Perks. */
 function showThemes() {
-  applyTheme(menuTheme());
+  applyTheme(gameTheme());
   document.title = `${tr('gallery.title')} · Lettersphere`;
   const groups = MODES.map((mode) => {
     const cards = THEMES.filter((t) => t.mode === mode.id && READY.includes(t.id)).map(
@@ -123,7 +123,7 @@ function showThemes() {
       : '';
   });
   main.innerHTML =
-    `<header class="topbar g-top"><a class="back-btn g-menu" href="../" aria-label="${tr('common.backToMenu')}">${CHEVRON}<span>${tr('common.menu')}</span></a>` +
+    `<header class="topbar g-top"><a class="back-btn g-leave" href="../#/themes" aria-label="${tr('gallery.backToThemes')}">${CHEVRON}<span>${tr('themes.themes')}</span></a>` +
     `<h1>${tr('gallery.title')}</h1><span class="topbar-spacer"></span></header>` +
     `<div class="g-home"><p class="g-intro">${tr('gallery.intro')}</p><p class="g-problem" role="alert"></p>${groups.join('')}</div>`;
 }
@@ -497,9 +497,9 @@ function go(href, swap = false) {
 // history when that's where the page was opened from, so its Back button never
 // goes through the same pages twice.
 main.addEventListener('click', (e) => {
-  const link = e.target.closest('a[href^="#/"], .g-menu');
+  const link = e.target.closest('a[href^="#/"], .g-leave');
   if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  if (link.matches('.g-menu')) return toMenu(e);
+  if (link.matches('.g-leave')) return toGame(e);
   e.preventDefault();
   if (link.matches('.g-back')) back(link.getAttribute('href'));
   else go(link.getAttribute('href'), 'step' in link.dataset);
@@ -512,13 +512,14 @@ function back(href) {
 }
 
 /**
- * "Menu" was tapped (`e`). In the apps the game takes this page's frame away.
- * On the website the browser goes back, if the menu is where this page was
- * opened from: it has kept the game as it was. If it isn't, the link opens it.
+ * The way back to the game was tapped (`e`). In the apps the game takes this
+ * page's frame away. On the website the browser goes back, if the game is where
+ * this page was opened from: it has kept it as it was. If it isn't, the link
+ * opens it, at Themes & Perks.
  */
-function toMenu(e) {
+function toGame(e) {
   if (frame) frame.dispatchEvent(new Event('leave'));
-  else if (history.state?.menu) history.back();
+  else if (history.state?.game) history.back();
   else return;
   e.preventDefault();
 }
@@ -565,14 +566,14 @@ if (frame) {
   addEventListener('pagehide', () => watch.disconnect());
 }
 
-// Opened from the game's menu, in the same tab: noted with this place in the
-// browser's history, for toMenu (a tab of its own has nothing to go back to).
+// Opened from the game, in the same tab: noted with this place in the browser's
+// history, for toGame (a tab of its own has nothing to go back to).
 const from = document.referrer.split('?')[0].replace(/index\.html$/, '');
 if (!frame && !history.state && history.length > 1 && from === new URL('../', location).href)
-  history.replaceState({ menu: true }, '');
+  history.replaceState({ game: true }, '');
 
 history.scrollRestoration = 'manual'; // (the pages are put back where they were here)
-applyTheme(menuTheme()); // (before the text is here, so that the empty page has its colours already)
+applyTheme(gameTheme()); // (before the text is here, so that the empty page has its colours already)
 await loadLanguage(pickLanguage(Settings.get('language')));
 document.documentElement.lang = language();
 if (!parse().id) showThemes();

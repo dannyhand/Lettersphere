@@ -207,17 +207,7 @@
               <button class="btn" data-nav="scores" data-i18n="common.scores"></button>
               <button class="btn" data-nav="stats" data-i18n="common.stats"></button>
             </div>
-            <div class="menu-pair menu-themes">
-              <button class="btn btn-soft" data-nav="themes" data-i18n="common.themesPerks"></button>
-              <!-- (a page of its own: a plain link on the website; the apps open it in a frame, js/app.js openGallery) -->
-              <a
-                class="btn"
-                href="gallery/"
-                data-action="gallery"
-                id="menu-gallery"
-                data-i18n="gallery.title"
-              ></a>
-            </div>
+            <button class="btn btn-soft" data-nav="themes" data-i18n="common.themesPerks"></button>
             <div class="menu-pair">
               <button class="btn" data-nav="dictionary" data-i18n="common.dictionary"></button>
               <!-- the gear: the "settings" icon from Embiggen (Tabler Icons, MIT) -->
@@ -242,9 +232,6 @@
           </nav>
         </div>
       </section>
-
-      <!-- ============ GALLERY (in the apps: its page, gallery/, in a frame) ============ -->
-      <section class="screen" data-screen="gallery" id="gallery-page"></section>
 
       <!-- ============ PLAYER NAME ============ -->
       <section class="screen" data-screen="name">
@@ -766,6 +753,16 @@
           </div>
           <div class="card">
             <h3 data-i18n="themes.themes"></h3>
+            <!-- a page of its own: a plain link on the website; the apps open it in a frame (js/app.js openGallery) -->
+            <a class="btn gallery-link" href="gallery/" data-action="gallery" id="btn-gallery">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+                <circle cx="8.6" cy="9.6" r="1.7" />
+                <path d="M3.6 17l4.9-4.3 3.4 2.9 4.2-4.7 4.4 4.6" />
+              </svg>
+              <span><b data-i18n="gallery.title"></b><small data-i18n="gallery.about"></small></span>
+              <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </a>
             <!-- an event's free theme of the player's choice, not picked yet -->
             <p class="voucher-note" id="voucher-note" hidden></p>
             <!-- filled from js/themes.js, one group per mode -->
@@ -798,6 +795,9 @@
           </div>
         </div>
       </section>
+
+      <!-- ============ GALLERY (in the apps only: its page, gallery/, in a frame) ============ -->
+      <section class="screen" data-screen="gallery" id="gallery-page"></section>
 
       <!-- ============ OPTIONS ============ -->
       <section class="screen" data-screen="options">
