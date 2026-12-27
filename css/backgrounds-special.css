@@ -2,9 +2,6 @@
    js/backgrounds-special.js): Newspaper, Blueprint, Prism, Winter Lights and
    Night Red. As in css/backgrounds.css, only transform and opacity animate. */
 
-.bs-draw > svg,
-.bs-paper > svg,
-.bs-liftoff > svg,
 .bs-gem > svg,
 .bs-flurry > svg {
   display: block;
@@ -253,26 +250,200 @@
 }
 
 /* ---------- Blueprint ---------- */
+/* what moves is drawn in the same faint lines as the rest */
 .bs-draw {
-  opacity: 0.5;
+  opacity: 0.55;
 }
-/* the compasses go round their needle (30%, 90% of their box) */
-.bs-compasses {
-  transform-origin: 30% 90%;
-  animation: bg-spin var(--d) linear var(--delay, 0s) infinite;
+/* the compasses round their needle, and the moon round its planet */
+.bs-round {
+  will-change: transform;
+  animation: bg-spin var(--d) linear infinite;
 }
-/* the win: a rocket climbs off the top of the sheet */
-.bs-liftoff {
+/* the bulb, glowing now and then */
+.bs-glowing {
+  will-change: opacity;
+  animation: bs-glowing 9s ease-in-out infinite;
+}
+@keyframes bs-glowing {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  58%,
+  84% {
+    opacity: 0.8;
+  }
+}
+/* the flying machine's wings */
+.bs-flap {
+  will-change: transform;
+  animation: bs-flap 2.6s ease-in-out infinite alternate;
+}
+@keyframes bs-flap {
+  from {
+    transform: rotate(var(--turn));
+  }
+  to {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+}
+/* the pilot's eyes */
+.bs-blink {
+  will-change: transform;
+  animation: bs-blink 6.5s linear infinite;
+}
+@keyframes bs-blink {
+  0%,
+  93%,
+  97%,
+  100% {
+    transform: none;
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+/* the win: the rocket appears over its drawing, shakes as its engine lights,
+   and climbs faster and faster off the top */
+.bs-launch {
   opacity: 0;
-  animation: bs-liftoff var(--d) cubic-bezier(0.5, 0, 0.9, 0.6) var(--t) both;
+  will-change: transform, opacity;
+  animation: bs-launch 2.875s linear 0.125s both;
 }
-@keyframes bs-liftoff {
+.bs-launch > * {
+  position: absolute;
+}
+@keyframes bs-launch {
   0% {
-    transform: translate(0, var(--y0));
+    transform: none;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  20% {
+    transform: none;
+  }
+  23% {
+    transform: translateX(0.8%);
+  }
+  26% {
+    transform: translateX(-0.8%);
+  }
+  29% {
+    transform: translateX(0.8%);
+  }
+  32% {
+    transform: translateX(-0.8%);
+  }
+  35% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55);
+  }
+  100% {
+    transform: translateY(var(--up));
+    opacity: 1;
+  }
+}
+/* its fire: lit just before it goes, and flickering */
+.bs-fire {
+  transform-origin: 50% 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    bs-lit 0.25s linear 0.625s both,
+    bs-flicker 0.25s ease-in-out infinite alternate;
+}
+@keyframes bs-lit {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes bs-flicker {
+  from {
+    transform: scale(0.92, 0.82);
+  }
+  to {
+    transform: scale(1.06, 1.12);
+  }
+}
+/* the pilot's paw */
+.bs-wave-paw {
+  transform-origin: 50% 80%;
+  will-change: transform;
+  animation: bs-wave-paw 0.25s ease-in-out infinite alternate;
+}
+@keyframes bs-wave-paw {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+/* clouds rolling out from under it */
+.bs-smoke {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-smoke 2.5s cubic-bezier(0.1, 0.65, 0.35, 1) var(--t) both;
+}
+@keyframes bs-smoke {
+  0% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.35);
+    opacity: 0;
+  }
+}
+/* stars flying from where it went */
+.bs-burst {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-burst 1.125s cubic-bezier(0.1, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes bs-burst {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15%,
+  60% {
     opacity: 1;
   }
   100% {
-    transform: translate(var(--dx), var(--y1));
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+/* and the stamp comes down */
+.bs-stamp {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-stamp 0.375s ease-in 2.375s both;
+}
+@keyframes bs-stamp {
+  0% {
+    transform: scale(2.6) rotate(-14deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.94) rotate(-14deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-14deg);
     opacity: 1;
   }
 }

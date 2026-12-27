@@ -1,0 +1,343 @@
+/*! Blueprint, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for blueprint.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.blueprint {
+  position: relative;
+}
+.blueprint-scene,
+.blueprint-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.blueprint-scene {
+  background: #173f8a;
+}
+.blueprint > * {
+  position: absolute;
+}
+.blueprint svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.blueprint-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.blueprint-spin {
+  animation: blueprint-spin var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes blueprint-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.blueprint-spin-rev {
+  animation: blueprint-spin var(--d) linear var(--delay, 0s) infinite reverse;
+}
+
+.blueprint-glow {
+  inset: 0;
+}
+
+/* what moves is drawn in the same faint lines as the rest */
+.blueprint-draw {
+  opacity: 0.55;
+}
+
+/* the compasses round their needle, and the moon round its planet */
+.blueprint-round {
+  will-change: transform;
+  animation: blueprint-spin var(--d) linear infinite;
+}
+
+/* the bulb, glowing now and then */
+.blueprint-glowing {
+  will-change: opacity;
+  animation: blueprint-glowing 9s ease-in-out infinite;
+}
+@keyframes blueprint-glowing {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  58%,
+  84% {
+    opacity: 0.8;
+  }
+}
+
+/* the flying machine's wings */
+.blueprint-flap {
+  will-change: transform;
+  animation: blueprint-flap 2.6s ease-in-out infinite alternate;
+}
+@keyframes blueprint-flap {
+  from {
+    transform: rotate(var(--turn));
+  }
+  to {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+}
+
+/* the pilot's eyes */
+.blueprint-blink {
+  will-change: transform;
+  animation: blueprint-blink 6.5s linear infinite;
+}
+@keyframes blueprint-blink {
+  0%,
+  93%,
+  97%,
+  100% {
+    transform: none;
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.blueprint-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: blueprint-win 4s ease-in-out both;
+}
+@keyframes blueprint-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.blueprint-shape {
+  will-change: transform;
+}
+
+.blueprint-shape > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.blueprint-win > * {
+  position: absolute;
+}
+
+/* the win: the rocket appears over its drawing, shakes as its engine lights,
+   and climbs faster and faster off the top */
+.blueprint-launch {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: blueprint-launch 2.875s linear 0.125s both;
+}
+@keyframes blueprint-launch {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  20% {
+    transform: none;
+  }
+  23% {
+    transform: translateX(0.8%);
+  }
+  26% {
+    transform: translateX(-0.8%);
+  }
+  29% {
+    transform: translateX(0.8%);
+  }
+  32% {
+    transform: translateX(-0.8%);
+  }
+  35% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55);
+  }
+  100% {
+    transform: translateY(var(--up));
+    opacity: 1;
+  }
+}
+
+.blueprint-launch > * {
+  position: absolute;
+}
+
+/* its fire: lit just before it goes, and flickering */
+.blueprint-fire {
+  transform-origin: 50% 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    blueprint-lit 0.25s linear 0.625s both,
+    blueprint-flicker 0.25s ease-in-out infinite alternate;
+}
+@keyframes blueprint-lit {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes blueprint-flicker {
+  from {
+    transform: scale(0.92, 0.82);
+  }
+  to {
+    transform: scale(1.06, 1.12);
+  }
+}
+
+/* the pilot's paw */
+.blueprint-wave-paw {
+  transform-origin: 50% 80%;
+  will-change: transform;
+  animation: blueprint-wave-paw 0.25s ease-in-out infinite alternate;
+}
+@keyframes blueprint-wave-paw {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+
+/* clouds rolling out from under it */
+.blueprint-smoke {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: blueprint-smoke 2.5s cubic-bezier(0.1, 0.65, 0.35, 1) var(--t) both;
+}
+@keyframes blueprint-smoke {
+  0% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.35);
+    opacity: 0;
+  }
+}
+
+/* stars flying from where it went */
+.blueprint-burst {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: blueprint-burst 1.125s cubic-bezier(0.1, 0.6, 0.4, 1) var(--t) both;
+}
+@keyframes blueprint-burst {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* and the stamp comes down */
+.blueprint-stamp {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: blueprint-stamp 0.375s ease-in 2.375s both;
+}
+@keyframes blueprint-stamp {
+  0% {
+    transform: scale(2.6) rotate(-14deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.94) rotate(-14deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-14deg);
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* (a drawing on its own is in strong lines) */
+.blueprint-solid > .blueprint-draw {
+  opacity: 1;
+}
+/* (the bulb keeps its own: it glows and fades) */
+.blueprint-solid > .blueprint-glowing {
+  opacity: 0;
+}
+/* the rocket on its own, in the air, its engine lit */
+.blueprint-hover {
+  will-change: transform;
+  animation: blueprint-hover 2.6s ease-in-out infinite alternate;
+}
+.blueprint-hover > *,
+.blueprint-always > * {
+  position: absolute;
+}
+@keyframes blueprint-hover {
+  from {
+    transform: translateY(1.6%);
+  }
+  to {
+    transform: translateY(-1%);
+  }
+}
+.blueprint-flame {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: blueprint-flicker 0.25s ease-in-out infinite alternate;
+}
+/* the smoke on its own, for ever */
+.blueprint-always {
+  inset: 0;
+}
+.blueprint-always > .blueprint-smoke {
+  animation-duration: 4.8s;
+  animation-iteration-count: infinite;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .blueprint * {
+    animation: none !important;
+  }
+}
+.reduce-motion .blueprint * {
+  animation: none !important;
+}
