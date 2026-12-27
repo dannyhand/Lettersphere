@@ -653,6 +653,11 @@ Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
 end of both files. Seaside's umbrella and sandcastle are there.
 
+Castle's and Treasure's scenes aren't SVG: a script paints them on small
+canvases. Their recipes have a part `@@painted`, which lists what there is to
+show, and `tools/claude/gallery-painted.js` goes into both files to paint and play
+it. Change it there.
+
 Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 
 ### film.py: a short film of a theme
