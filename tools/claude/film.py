@@ -19,8 +19,14 @@ async def main(a):
     w, h = lib.sizes(a.size or ('360x360' if a.thing else '412x883'))[0]
     with tempfile.TemporaryDirectory() as folder:
         async with lib.browser(size=(w, h), scale=a.scale) as (page, problems):
-            # (the page's timers wait as much longer as its animations take)
-            await page.add_init_script(f'const wait = window.setTimeout; window.setTimeout = (f, ms = 0, ...a) => wait(f, ms * {a.slow}, ...a);')
+            # (the page's timers wait as much longer as its animations take, and its clock goes as slowly:
+            # what a script draws goes by that)
+            await page.add_init_script(
+                f'''const wait = window.setTimeout, now = performance.now.bind(performance), frame = window.requestAnimationFrame;
+                window.setTimeout = (f, ms = 0, ...a) => wait(f, ms * {a.slow}, ...a);
+                performance.now = () => now() / {a.slow};
+                window.requestAnimationFrame = (f) => frame(() => f(performance.now()));'''
+            )
             cdp = await page.context.new_cdp_session(page)
             await cdp.send('Animation.enable')
             if a.thing:
