@@ -76,6 +76,7 @@ export default {
   'play.restartText': 'Las palabras encontradas, las pistas y el reloj de este nivel empiezan de cero.',
   'play.restartYes': 'Reiniciar',
   'play.levelsLoadFailed': 'No se pudieron cargar los niveles. Revisa tu conexión.',
+  'storage.unsaved': 'Tu navegador no puede guardar tu progreso. Lo perderás al cerrar el juego.',
   'play.dailyToday': 'Crucigrama del día',
   'play.dailyOn': 'Crucigrama del {date}',
   'play.challenge': '¡Nivel desafío: {n} letras!',

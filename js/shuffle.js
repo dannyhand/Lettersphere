@@ -28,7 +28,8 @@
 // being played, otherwise the level Play continues from.
 
 import { THEMES } from './themes.js';
-import { Store, Settings } from './storage.js';
+import { Settings } from './storage.js';
+import { levelReached } from './progress.js';
 import { Unlocks } from './unlocks.js';
 import { tr } from './i18n.js';
 
@@ -214,9 +215,7 @@ export const Shuffle = {
   shuffled() {
     if (!this.on) return null;
     return (
-      (context?.daily
-        ? this.forDay(context.daily)
-        : this.forLevel(context?.level ?? Store.get('currentLevel', 1))) || null
+      (context?.daily ? this.forDay(context.daily) : this.forLevel(context?.level ?? levelReached())) || null
     );
   },
 };

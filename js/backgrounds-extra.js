@@ -1855,7 +1855,7 @@ export const EXTRA_DESIGNS = {
           swayX: between(r, 4, 9),
           turn: [t0, t0 + between(r, 30, 70)],
         },
-        `<img alt="" data-loose="${i % 3}">`
+        `<img alt="" data-loose="${i % 3}" hidden>` // (Safari draws a frame round a picture that isn't there yet)
       );
     }
     return {
@@ -1869,7 +1869,8 @@ export const EXTRA_DESIGNS = {
           ...box.querySelectorAll('.bx-frow > canvas'),
           ...[0, 1, 2].map((v) => (url) => {
             pics.loose[v] = url;
-            for (const img of box.querySelectorAll(`[data-loose="${v}"]`)) img.src = url;
+            for (const img of box.querySelectorAll(`[data-loose="${v}"]`))
+              Object.assign(img, { src: url, hidden: false });
           }),
           (url) => (pics.wing = url),
           (url) => (pics.body = url),

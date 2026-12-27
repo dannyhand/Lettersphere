@@ -350,11 +350,6 @@ export function bonusPoints(word, replay = false) {
   return replay ? CONFIG.BONUS_POINTS_REPLAY : 1;
 }
 
-/** Points shown to people: whole when whole, else as many decimals as needed (2.25, 0.5). */
-export function showPoints(n) {
-  return (Math.round(n * 100) / 100).toLocaleString();
-}
-
 /**
  * Points per free hint: on a level, by the furthest level the player has
  * reached (`currentLevel`), whichever level it is; on a Daily Puzzle (`daily`),

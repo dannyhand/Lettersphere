@@ -227,6 +227,13 @@ svg.star-solid {
   font-weight: 600;
   color: var(--muted);
 }
+/* a name of wide letters on a narrow phone is cut short: it would run out of its button */
+#menu-player-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .btn-primary {
   background: var(--accent);
   color: var(--accent-text);
@@ -1350,6 +1357,7 @@ svg {
   font-size: 14px;
 }
 .score-head .chev {
+  flex: none;
   width: 18px;
   height: 18px;
   color: var(--muted);
@@ -1801,6 +1809,12 @@ svg {
 .score-head .best {
   min-width: 44px;
   text-align: right;
+}
+/* (the Stars card has no time to show, and on the narrowest phones no room for a gap in its place) */
+@media (max-width: 300px) {
+  .score-head .best:empty {
+    display: none;
+  }
 }
 .score-table {
   font-size: 13px;
@@ -5025,10 +5039,12 @@ body.help-new .stat-help svg {
   align-items: center;
   padding-top: 26px;
 }
-/* the event's icon in the top-right corner (holly for Christmas) */
-.event-card:focus {
+/* (a card that takes the focus when it opens, for the keys: no ring round it) */
+.event-card:focus,
+#confirm-card:focus {
   outline: none;
 }
+/* the event's icon in the top-right corner (holly for Christmas) */
 .event-icon {
   position: absolute;
   top: 6px;

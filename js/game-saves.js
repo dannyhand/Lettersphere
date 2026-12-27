@@ -20,7 +20,7 @@
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
 import { Native } from './native.js';
-import { Backup, BACKUP_KEYS } from './progress.js';
+import { Backup, inBackup } from './progress.js';
 import { Cloud, CODE, pack, unpack, progress, summary } from './cloud.js';
 import { tr, countOf } from './i18n.js';
 
@@ -138,7 +138,7 @@ export const GameSaves = {
     if (watching) return;
     watching = true;
     Store.onChange((key) => {
-      if (BACKUP_KEYS.includes(key)) {
+      if (inBackup(key)) {
         changes++;
         // (noted once: finding a word changes several saved values in a row)
         if (Store.get('gameSavesDirty', false) !== true) Store.set('gameSavesDirty', true);

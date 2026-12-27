@@ -77,6 +77,8 @@ export default {
   'play.restartText': 'Your found words, hints and timer for this level start over.',
   'play.restartYes': 'Restart',
   'play.levelsLoadFailed': "Couldn't load the levels — check your connection",
+  // (the browser's storage is full, or switched off for this site)
+  'storage.unsaved': "Your browser can't save your progress. It will be lost when you close the game.",
   'play.dailyToday': 'Daily puzzle',
   'play.dailyOn': 'Daily {date}',
   'play.challenge': 'Challenge level — {n} letters!',

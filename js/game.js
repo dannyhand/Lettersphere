@@ -33,15 +33,7 @@
 // bonus points per free hint, shows no light bulbs, and pays its rockets at
 // the win, where each may be a dud. this.session is bumped on every start, so
 // delayed work can tell the level changed under it.
-import {
-  CONFIG,
-  minWordLength,
-  lockedLengths,
-  starsFor,
-  pointsPerFreeHint,
-  bonusPoints,
-  showPoints,
-} from './config.js';
+import { CONFIG, minWordLength, lockedLengths, starsFor, pointsPerFreeHint, bonusPoints } from './config.js';
 import { Store, Settings } from './storage.js';
 import { Motion } from './motion.js';
 import { Native } from './native.js';
@@ -52,12 +44,12 @@ import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
 import { Sound } from './audio.js';
 import { Trails } from './trails.js';
-import { Wallet, BonusSeen, Found, Stats, Bulbs, RocketLetters, Pace } from './progress.js';
+import { Wallet, BonusSeen, Found, Stats, Bulbs, RocketLetters, Pace, levelReached } from './progress.js';
 import { Unlocks } from './unlocks.js';
 import { Boosts } from './boosts.js';
 import { todayKey } from './daily.js';
 import { Achievements } from './achievements.js';
-import { tr, language } from './i18n.js';
+import { tr, language, showPoints } from './i18n.js';
 
 /** The element with this id (the play screen's parts, in index.html). */
 const $ = (id) => document.getElementById(id);
@@ -148,7 +140,7 @@ export class Game {
     this.session = 0;
 
     $('btn-shuffle').addEventListener('click', () => {
-      this.wheel.shuffle();
+      if (!this.wheel.shuffle()) return; // (another finger is in the middle of a word)
       restart($('btn-shuffle'), 'spin');
       Stats.bump('shuffles');
       Sound.play('shuffle');
@@ -217,9 +209,13 @@ export class Game {
     // Saves from before v0.2.1 have no letters; challenge levels were rebuilt then.
     if (saved && !saved.letters && level.challenge) saved = null;
     // ...and only if it looks right (not damaged, e.g. by a hand-edited backup)
-    const lists = (s) => ['found', 'hinted', 'bonus'].every((k) => Array.isArray(s[k] ?? []));
+    const lists = (s) => ['found', 'hinted', 'bonus'].every((k) => !(k in s) || Array.isArray(s[k]));
     if (saved && (typeof saved !== 'object' || !lists(saved))) saved = null;
-    if (saved && (saved.found || []).some((wi) => wi >= level.words.length)) saved = null;
+    // is this the place of a word that isn't in the list twice?
+    const isWord = (wi, i, all) => Number.isInteger(wi) && !!level.words[wi] && all.indexOf(wi) === i;
+    if (saved && !(saved.found || []).every(isWord)) saved = null;
+    // (with every word in, there'd be nothing left to do that could win it)
+    if (saved?.found?.length === level.words.length) saved = null;
     this.state = {
       found: [],
       hinted: [],
@@ -240,9 +236,11 @@ export class Game {
       letters: level.letters,
     };
     // (counts and lists that may be missing or damaged in an older or hand-edited save)
-    for (const k of ['freeHintsFound', 'rocketsFound', 'rocketsBought', 'rocketsUsed', 'megaRocketsUsed']) {
+    const counts = ['hints', 'freeHints', 'freeHintsFound', 'rocketsFound', 'rocketsBought'];
+    for (const k of [...counts, 'rocketsUsed', 'megaRocketsUsed']) {
       if (!Number.isInteger(this.state[k]) || this.state[k] < 0) this.state[k] = 0;
     }
+    if (!Number.isFinite(this.state.elapsedMs) || this.state.elapsedMs < 0) this.state.elapsedMs = 0;
     if (!Array.isArray(this.state.rocketsPending)) this.state.rocketsPending = [];
     const c = this.state.carry;
     if (c !== undefined && !(c && typeof c === 'object' && Number.isInteger(c.rockets) && c.rockets > 0)) {
@@ -271,7 +269,7 @@ export class Game {
     // any level; 25 on Daily Puzzles. A replay of a puzzle already won (which also shows no light
     // bulbs) pays half a point for longer bonus words instead (bonusPoints()).
     this.replay = Scores.forLevel(this.key).length > 0;
-    this.pointsNeed = pointsPerFreeHint(Store.get('currentLevel', 1), !!level.daily);
+    this.pointsNeed = pointsPerFreeHint(levelReached(), !!level.daily);
     const settled = Wallet.settle(this.pointsNeed, Unlocks.hintsPerEarn());
     this.state.freeHintsFound += settled;
 
@@ -357,6 +355,18 @@ export class Game {
     Object.assign(this.state, { rocketsFound, rocketsBought, rocketsUsed, megaRocketsUsed });
     if (this.state.freeHintsFound || rocketsFound || rocketsBought || rocketsUsed) this.save(); // (kept if they leave now)
     if (this.visible) this.resume();
+  }
+
+  /**
+   * Let go of the level without saving it: other progress has just been put in
+   * storage (a reset, an import, an online save loaded), and this attempt is
+   * from before it. Leaving the page would save it into the new progress.
+   */
+  drop() {
+    clearInterval(this.tick);
+    this.running = false;
+    this.session++; // (whatever was still on its way for this level has nowhere to go)
+    this.level = null;
   }
 
   /** Is the play screen the one showing? (the timer only runs then) */

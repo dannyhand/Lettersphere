@@ -210,6 +210,7 @@ Wiktionary, up to two short meanings a word, built by
 With a keyboard: type letters to pick them off the wheel, **Enter** submits,
 **Backspace** deletes, **Esc** clears, **Space** shuffles. **?** opens Help.
 **Enter** on the win card goes to the next level, and **Esc** closes pop-ups.
+**Tab** goes to a button, and **Enter** or **Space** then presses it.
 
 ## Themes, tokens and perks
 

@@ -20,6 +20,7 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 - **Python 3**: `pip install orjson` for the word list and definitions;
   `pip install playwright pillow && playwright install chromium` for the images
   and screenshots; `pip install numpy` as well for `tools/claude/`.
+- **PHP** with SQLite, only to try the server here (`tools/claude/server.py`).
 
 ## Common jobs
 
@@ -43,6 +44,7 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 | Add a theme to the Gallery, or change one there | see [The Gallery](#the-gallery) |
 | See the game in any theme, size, screen or language | `python3 tools/claude/pictures.py` (see [Tools for Claude](#tools-for-claude)) |
 | Measure how smoothly it runs on a slow phone | `python3 tools/claude/speed.py` (see [Tools for Claude](#tools-for-claude)) |
+| Look for bugs in the whole game | see [Tools for Claude](#tools-for-claude): `situations.py`, `monkey.py`, `fits.py` and `server.py` |
 
 After changing levels, always run `node tools/check-levels.mjs`. The release
 runs it too and stops if it finds a problem.
@@ -538,7 +540,8 @@ measuring it, and checking a change before a pull request. They were made by
 Claude for Claude, but they're ordinary commands, and anyone can run them.
 
 - They open the repo's own files, so no web server is needed, with a made-up
-  player's save. The game's server (`api/`) isn't there: that's the game offline.
+  player's save. The game's server (`api/`) isn't there: that's the game offline
+  (`server.py` tries the server).
 - Pictures go in a folder called `lettersphere` in the computer's temporary
   folder, or wherever `--out` says.
 - `--themes` takes ids (`reef,swamp`), groups (`light`, `semi-dark`, `dark`,
@@ -550,11 +553,13 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 
 | After changing | Run |
 |---|---|
-| Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures |
+| Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures; and `fits.py` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it, and `clashes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
-| What the apps do differently, or which files they get | `apps.py` |
+| How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
+| The server (`api/`) or the moderation page | `server.py` |
+| What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py` |
@@ -578,6 +583,62 @@ files that are missing, a page that isn't in the window, sideways scrolling, tex
 cut off or running off the screen. `--engine firefox` or `webkit` tries another browser. `--against` takes
 the same pictures as things were on a branch, and says how much of each changed:
 0% shows that tidying up some code changed nothing to look at.
+
+### fits.py: does everything fit?
+
+```
+python3 tools/claude/fits.py                                       Midnight, at eight sizes
+python3 tools/claude/fits.py --themes castle,newspaper --sizes 256x560
+python3 tools/claude/fits.py --only options --lang es
+```
+
+Opens every page and pop-up, for a player with a long name and long numbers, and
+measures: text that's cut off, sticks out of its button, leaves the window or lies
+over other text, and buttons over each other. Keeps a picture of each page where
+it finds something. Try Castle or Treasure and Newspaper too: they have fonts of
+their own.
+
+### situations.py: unusual situations
+
+```
+python3 tools/claude/situations.py                     every one of them
+python3 tools/claude/situations.py keys tabs           some
+python3 tools/claude/situations.py --engine webkit
+python3 tools/claude/situations.py damaged --tries 200 --first 40
+```
+
+Makes each one in a real browser, and prints a ✓ or ✗ for each thing that should
+come of it: the keyboard, other mouse buttons, a reset in the middle of a level,
+two tabs, a browser that saves nothing, a slow connection or none, midnight and
+New Year, several pop-ups at once, every level unlocked, the last level, leaving
+a level the moment it's won, what only the Android app has, a new release, and
+damaged saves. `--help` lists them. When a bug turns up that isn't covered, add
+it here: the check should fail before the fix and pass after.
+
+### monkey.py: a player who taps at random
+
+```
+python3 tools/claude/monkey.py                         four players of 250 steps
+python3 tools/claude/monkey.py --seeds 10-20 --engine webkit
+python3 tools/claude/monkey.py --app android
+```
+
+Taps on anything, swipes, types, goes back, changes the window's size and loads
+the page again, and looks after each step whether something is wrong. Finds what
+nobody thought of trying. The same seed does the same again, so
+`--seeds 7-7` shows whether a fix worked.
+
+### server.py: the server, tried on this computer
+
+```
+python3 tools/claude/server.py                         all of it
+python3 tools/claude/server.py requests                odd requests: no crash, and no complaint from PHP
+python3 tools/claude/server.py devices                 the game with it: the boards, and one cloud save on three devices
+python3 tools/claude/server.py moderation              the moderation page
+```
+
+Starts PHP's own web server with an empty database in a folder that's thrown
+away. The real server is never asked anything.
 
 ### speed.py: how smoothly it runs on a slow phone
 
@@ -718,8 +779,10 @@ over". `unused.py backgrounds` looks only at files with that in their name.
 ### lib.py: for writing another one
 
 What they share: `browser()` opens a page (`app='android'` or `'desktop'` for the
-game as it is in that app), `save()` makes a player's save,
-`open_game()` goes to a screen with it, `swipe()` plays a word, `slow_down()` and
+game as it is in that app; `now` and `zone` for another day, or another place in
+the world), `save()` makes a player's save,
+`open_game()` goes to a screen with it, `swipe()` or `typed()` plays a word (typing
+is surer: a straight swipe can pass over other letters), `slow_down()` and
 `frames()` measure, `old_copy()` gets an older version, and `sheet()` puts
 pictures together. The comment at its top has an example. A script worth keeping
 goes in this folder, with its lines here.

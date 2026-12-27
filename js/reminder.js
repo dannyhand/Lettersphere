@@ -8,7 +8,7 @@
 // tapping a reminder opens today's puzzle.
 import { Store, Settings } from './storage.js';
 import { Native } from './native.js';
-import { todayKey } from './daily.js';
+import { Daily, todayKey } from './daily.js';
 import { tr } from './i18n.js';
 
 const FIRST_ID = 4100; // notification ids 4100–4113
@@ -72,6 +72,8 @@ export const Reminder = {
     if (!this.on) return;
     const [h, m] = this.time.split(':').map(Number);
     const done = new Set(Store.get('dailyDone', []));
+    // the day whose puzzle carries the streak on, if there's one: today, or tomorrow once today's is done
+    const carriesOn = Daily.streak() ? Number(done.has(todayKey())) : -1;
     const now = Date.now();
     const list = [];
     for (let i = 0; i < DAYS; i++) {
@@ -83,7 +85,7 @@ export const Reminder = {
       list.push({
         id: FIRST_ID + i,
         title: 'Lettersphere',
-        body: i === 0 && done.size ? tr('reminder.streak') : tr('reminder.ready'),
+        body: tr(i === carriesOn ? 'reminder.streak' : 'reminder.ready'),
         schedule: { at, allowWhileIdle: true },
         extra: { daily: todayKey(at) },
       });

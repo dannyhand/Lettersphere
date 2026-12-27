@@ -921,10 +921,13 @@
         }
       }
 
-      /** Signed in: the tabs, starting on Players. */
+      /** Signed in: the tabs, starting on Players (after signing in again, too). */
       function start() {
         $('signin').hidden = true;
         $('app').hidden = false;
+        $('detail').hidden = true;
+        $('lists').hidden = false;
+        document.querySelector('[data-tab="players"]').click();
         loadPlayers(true);
       }
 
@@ -1720,9 +1723,10 @@
         $('detail-body').innerHTML = '<p class="muted">Loading…</p>';
         scrollTo(0, 0);
         try {
-          showPlayer(await call('player', { ref }));
+          const d = await call('player', { ref });
+          if (current === ref) showPlayer(d); // (not if another player was opened while it loaded)
         } catch (err) {
-          if (err.message !== 'signed out') $('detail-body').textContent = err.message;
+          if (err.message !== 'signed out' && current === ref) $('detail-body').textContent = err.message;
         }
       }
 
