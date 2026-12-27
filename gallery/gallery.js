@@ -558,8 +558,8 @@ addEventListener('gamepadconnected', async () => {
   startController({
     /** The big view, or the page. (Nothing yet while the frame is still hidden, in the apps.) */
     place: () => (frame && !frame.getClientRects().length ? null : (main.querySelector('.g-look') ?? main)),
-    /** The theme that's on, on the first page; a theme's background, on its own; the way on, in the big view. */
-    first: () => main.querySelector(`.g-look [data-step="1"], .g-scene, .g-theme[data-id="${gameTheme()}"]`),
+    /** A theme's background, on its page; the way on, in the big view. (On the first page: the first theme.) */
+    first: () => main.querySelector('.g-look [data-step="1"]') ?? main.querySelector('.g-scene'),
     /** The back button of what's on top. */
     back: () => [...main.querySelectorAll('.back-btn')].at(-1).click(),
     /** There's no letter wheel here. */

@@ -21,6 +21,7 @@
 //   game.js        one level being played (board, wheel, timer, hints, rockets,
 //                  bonus words, winning); talks back through the callbacks below
 //   board.js       the crossword grid      wheel.js   the circle of letters
+//   controller.js  playing with a controller (loaded when there is one)
 //   levels.js      loads data/levels/      daily.js   Daily Puzzles and streaks
 //   dictionary.js  the word lists (bonus words; the Dictionary screen)
 //   definitions.js word definitions         scores.js  best times and stars

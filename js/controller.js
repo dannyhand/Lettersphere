@@ -70,7 +70,7 @@ let here = null; // the place the highlight is in (host.place)
 let picked = null; // what's highlighted
 let round = []; // the parts of the page round it that scroll
 let away = false; // was the page scrolled on since? (else it's on its way to what's highlighted)
-let mark = null; // what it is, where it was, and on which letters: to find it again when the page is drawn afresh
+let mark = null; // what it is, where it was, on which letters, and what had the focus then: to find it again when the page is drawn afresh
 let wanted = false; // this place has no highlight yet, but wants one as soon as there's something
 let deaf = 0; // until this time the bottom button does nothing: a pop-up came up just as it was pressed
 let lane = null; // the column (or row) that moves up and down (or left and right) keep to: { x, y }
@@ -84,8 +84,17 @@ export function startController(theHost) {
   host = theHost;
   addEventListener('gamepadconnected', listen);
   addEventListener('pointerdown', rest, true);
-  // (a mouse that's lying still sends a move now and then as well)
-  addEventListener('mousemove', (e) => Math.abs(e.movementX) + Math.abs(e.movementY) > 3 && rest(), true);
+  // (a mouse that's lying still sends a move now and then as well: it has to go a few px)
+  let from = null;
+  addEventListener(
+    'mousemove',
+    (e) => {
+      if (!on) from = null;
+      else if (!from) from = e;
+      else if (Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 6) rest();
+    },
+    true
+  );
   listen();
 }
 
@@ -120,7 +129,10 @@ function frame(now) {
   listen();
   const ms = Math.min(50, now - last); // (after a pause of the page, only a little)
   last = now;
-  if (!attended()) return pads.clear(); // (a button that's still down when the player is back isn't a new press)
+  if (!attended()) {
+    pads.clear(); // (a button that's still down when the player is back isn't a new press)
+    return rest();
+  }
   look(now);
   for (const pad of all) read(pad, now, ms);
   follow(now, ms);
@@ -148,10 +160,11 @@ function wake() {
   document.documentElement.classList.add('controller'); // (css: no mouse pointer)
 }
 
-/** The player went back to a finger or the mouse: the highlight goes, until a button is pressed again. */
+/** The player went back to a finger or the mouse (or to another window): the highlight goes, until a button is pressed again. */
 function rest() {
   if (!on) return;
   on = false;
+  if (here && picked && !host.wheel()) before.set(here, mark); // (a level: back to the wheel)
   pick(null);
   scrolls.clear();
   document.documentElement.classList.remove('controller');
@@ -343,15 +356,33 @@ function canBeTapped(el) {
   return true;
 }
 
-/** Everything here that a tap does something to, as [element, its box]. (A switch's whole row counts, not the switch alone.) */
-function things() {
+/**
+ * Everything here that a tap does something to, as [element, its box]. (A
+ * switch's whole row counts, not the switch alone.) That is, all of it that's no
+ * further off the window than the window is tall: the lists of 2,000 levels are
+ * made of blocks, and looking into those far away as well would take a slow phone
+ * longer than a frame. (everywhere: do that all the same.)
+ */
+function things(everywhere = false) {
   const all = new Map();
-  for (const el of here.querySelectorAll(THINGS)) {
-    const it = el.closest('label') ?? el;
-    if (all.has(it)) continue;
-    const box = boxOf(it);
-    if (box.width > 1 && box.height > 1) all.set(it, box);
-  }
+  const [top, bottom] = everywhere ? [-Infinity, Infinity] : [-innerHeight, 2 * innerHeight];
+  /** Everything in one element. */
+  const lookInto = (parent) => {
+    for (const el of parent.children) {
+      if (el.hidden || el instanceof SVGElement) continue;
+      const box = boxOf(el);
+      if (box.height && (box.bottom < top || box.y > bottom)) continue;
+      if (!el.matches(THINGS)) {
+        lookInto(el);
+        continue;
+      }
+      const row = el.closest('label');
+      const its = row ? boxOf(row) : box;
+      if (its.width > 1 && its.height > 1) all.set(row ?? el, its);
+      if (!el.matches('button, a, input, select')) lookInto(el);
+    }
+  };
+  lookInto(here);
   return [...all];
 }
 
@@ -379,7 +410,7 @@ function pick(el, scroll = true) {
   for (let e = el.parentElement; e; e = e.parentElement)
     if (/auto|scroll/.test(getComputedStyle(e).overflow)) round.push(e);
   const box = boxOf(el);
-  mark = { name: nameOf(el), box, letters: host.wheel()?.letters };
+  mark = { name: nameOf(el), box, letters: host.wheel()?.letters, focus: document.activeElement };
   lane = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   showRing(from, box);
   if (scroll) reveal(el);
@@ -407,10 +438,10 @@ function look(now) {
 }
 
 /** The thing that was highlighted has gone: its double on the new page, or else what's nearest to where it was. */
-function again({ name, box }) {
+function again({ name, box, focus }) {
   pick(null);
-  const all = things().filter(([el]) => canBeTapped(el));
-  const same = all.find(([el]) => nameOf(el) === name);
+  const all = things();
+  const same = all.find(([el]) => nameOf(el) === name && canBeTapped(el)) ?? focused(all, focus);
   if (same) return pick(same[0], false);
   if (host.wheel()) return; // (back to the wheel)
   const near = closest(all, box);
@@ -418,44 +449,57 @@ function again({ name, box }) {
   else wanted = true;
 }
 
+/** Of [element, its box] pairs, the one that the page itself gave the focus since (`was`: what had it then). The Gallery does, on the way back. */
+function focused(all, was) {
+  const now = document.activeElement;
+  return now === was ? undefined : all.find(([el]) => el === now && canBeTapped(el));
+}
+
 /** It was scrolled out of sight: the highlight goes to what's nearest to it of all that can be seen. */
 function comeBack() {
   const page = scroller();
   const view = page ? boxOf(page) : windowBox();
   const near = closest(
-    things().filter(([el, box]) => inView(box, view) && page?.contains(el) && canBeTapped(el)),
+    things().filter(([el, box]) => inView(box, view) && page?.contains(el)),
     boxOf(picked)
   );
   if (near) pick(near);
   else reveal(picked);
 }
 
-/** Of [element, its box] pairs, the element that's closest to `box` (undefined: there are none). */
+/** Of [element, its box] pairs, the element closest to `box` that can be tapped (undefined: there's none). */
 function closest(all, box) {
   /** How far a box is from there. */
   const far = (b) =>
     Math.hypot(b.x + b.width / 2 - box.x - box.width / 2, b.y + b.height / 2 - box.y - box.height / 2);
-  return all.sort((a, b) => far(a[1]) - far(b[1]))[0]?.[0];
+  return all.sort((a, b) => far(a[1]) - far(b[1])).find(([el]) => canBeTapped(el))?.[0];
 }
 
 /** The first highlight in this place: what was highlighted here the last time, or what the host says, or the first thing. */
 function begin() {
-  const all = things().filter(([el]) => canBeTapped(el));
+  const all = things();
   const old = before.get(here);
   before.delete(here);
   // (on another level it would be a surprise: a press could take a hint)
-  const same = old?.letters === host.wheel()?.letters && all.find(([el]) => nameOf(el) === old?.name);
-  if (same) return pick(same[0], false);
+  const same =
+    old &&
+    old.letters === host.wheel()?.letters &&
+    (focused(all, old.focus) ?? all.find(([el]) => nameOf(el) === old.name && canBeTapped(el)));
+  if (same) {
+    pick(same[0], false);
+    return isOut() ? comeBack() : undefined;
+  }
   if (host.wheel()) return void (wanted = false); // (a level starts on the wheel)
   const first = host.first(here);
   if (first && canBeTapped(first)) return pick(first);
   // a pop-up's main button; a page's first thing in view under its top bar
   const under = (here.querySelector('.page') ?? here).getBoundingClientRect().y;
-  const main = here.classList.contains('overlay')
-    ? (all.find(([el]) => el.matches('.btn-primary')) ?? all.findLast(([el]) => el.matches('.btn')))
-    : all.find(([el, box]) => !el.closest('header') && box.y >= under && inView(box));
-  const start = main ?? all[0];
-  if (start) pick(start[0]);
+  /** The first of these that can be tapped, and that this is true of. */
+  const one = (test, from = all) => from.find(([el, box]) => test(el, box) && canBeTapped(el))?.[0];
+  const start = here.classList.contains('overlay')
+    ? (one((el) => el.matches('.btn-primary')) ?? one((el) => el.matches('.btn'), [...all].reverse()))
+    : one((el, box) => !el.closest('header') && box.y >= under && inView(box));
+  pick(start ?? one(() => true) ?? null);
 }
 
 /** Is this way sideways? */
@@ -536,7 +580,8 @@ function nearest(from, row, way, onWheel, all = things()) {
  * highlighted now.
  */
 export function map() {
-  const all = things().filter(([el]) => canBeTapped(el));
+  if (!here) return { picked, here, all: [], start: [], next: new Map() };
+  const all = things(true).filter(([el]) => canBeTapped(el));
   const ways = ['up', 'down', 'left', 'right'];
   /** What `way` leads to from the middle of a box. */
   const next = (box, way, onWheel) =>
@@ -685,9 +730,10 @@ function scroller() {
   for (let el = picked?.parentElement; el; el = el.parentElement)
     if (el.scrollHeight > el.clientHeight + 1 && canScroll(el)) return el;
   let best = null;
-  for (const el of here.querySelectorAll(
-    '.page, .card, .help-body, .def-list, .chip-list, .menu-wrap, #pad-rows'
-  ))
+  const those = here.classList.contains('overlay')
+    ? '.card, .help-body, .def-list, .chip-list, #pad-rows'
+    : '.page, .menu-wrap';
+  for (const el of here.querySelectorAll(those))
     if (el.scrollHeight > el.clientHeight + 1 && canScroll(el) && el.clientHeight > (best?.clientHeight ?? 0))
       best = el;
   return best ?? (canScroll(document.scrollingElement) ? document.scrollingElement : null);

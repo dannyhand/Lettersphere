@@ -129,9 +129,11 @@ async def tour(page, look):
     await click('#btn-bonus-close')
     for word in lib.level_words(LEVEL):
         await lib.typed(page, word)
-    await look('won', 2600)
+    await page.wait_for_selector('#win-overlay', state='visible')
+    await look('won', 1800)
     await click('#btn-win-view')
-    await look('view')
+    await page.wait_for_selector('#win-overlay', state='hidden')
+    await look('view', 500)
     await click('.cell.filled')
     await look('a definition', 500)
     await click('#btn-def-close')

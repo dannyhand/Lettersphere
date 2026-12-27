@@ -27,7 +27,7 @@ comes of it is checked: a list of ✓ and ✗.
 
 Needs what lib.py needs.
 """
-import argparse, asyncio, datetime, functools, http.server, json, random, re, threading
+import argparse, asyncio, contextlib, datetime, functools, http.server, json, random, re, threading
 from playwright.async_api import async_playwright
 import lib
 
@@ -301,7 +301,10 @@ async def controller(o, check):
         far = await page.evaluate("document.querySelector('[data-screen=options] .page').scrollTop")
         check('the left stick moves down a page, and goes on while it is held', far > 100, far)
         await pad.tilt(0, -1, stick=1)
-        await page.wait_for_timeout(900)
+        for _ in range(20):
+            await page.wait_for_timeout(200)
+            if await page.evaluate("document.querySelector('.pick-ring').classList.contains('gone')"):
+                break
         await pad.tilt(0, 0, stick=1)
         gone = "document.querySelector('.pick-ring').classList.contains('gone')"
         before, out = await page.evaluate('JSON.stringify(localStorage)'), await page.evaluate(gone)
@@ -327,8 +330,8 @@ async def controller(o, check):
         await page.wait_for_timeout(200)
         check('and then back', await page.evaluate(UP) == 'menu')
         await pad.press('start')
-        await page.mouse.move(100, 100)
-        await page.mouse.move(130, 130)
+        for at in (100, 115, 130):
+            await page.mouse.move(at, at)
         check('the mouse takes the highlight away', await pad.at() is None, await pad.at())
         await page.evaluate("document.hasFocus = () => false")
         await pad.press('down')
@@ -345,7 +348,8 @@ async def controller(o, check):
             await pad.plug_in()
             await pad.press('start')
             check(f'{where}: the Gallery button comes first in Themes & Perks', (seen := await pad.at()) == 'btn-gallery', seen)
-            await pad.press('bottom')
+            with contextlib.suppress(Exception):  # (the page may go while the button is let go of)
+                await pad.press('bottom')
             await page.wait_for_timeout(1500)
             if not app:  # (another page: the browser has to be told of the controller again)
                 await pad.plug_in()
@@ -356,7 +360,8 @@ async def controller(o, check):
             await pad.press('start')
             ring = "document.querySelector('.pick-ring:not([hidden])') && 'yes'"
             check('the Gallery has the highlight', await gallery.evaluate(ring) == 'yes' and (not app or not await page.evaluate(ring)))
-            await pad.press('bottom')
+            await page.wait_for_timeout(900)  # (it scrolls to the theme in use)
+            await pad.press('bottom', ms=200)
             await page.wait_for_timeout(1500)
             check('a theme opens', '/' in (seen := await gallery.evaluate('location.hash.slice(2) + "/"')) and len(seen) > 2, seen)
             await gallery.evaluate("document.querySelector('.g-grid a').click()")

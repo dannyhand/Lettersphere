@@ -82,8 +82,11 @@ change, or a new one is added.
 - **A new JS file** must be added to the list in `sw.js`, or it won't work
   offline.
 - **A new pop-up** (an `.overlay` in `index.html`) must be added in two places
-  in `js/app.js`: `POPUPS` (for the keyboard, and Android's Back button) and
+  in `js/app.js`: `POPUPS` (for the keyboard, controllers, and Android's Back button) and
   `noPopups()` (cards wait for it).
+- **Something new to tap** has to work with a controller too. A `button`, a link and
+  anything with `role="button"` do by themselves; anything else goes in `THINGS` in
+  `js/controller.js`. `tools/claude/reach.py` checks that the D-pad gets everywhere.
 - **After putting other progress in storage** (a reset, an import, a save that
   was loaded), call `startAgain()`, not `location.reload()`: the level on screen
   would be saved into it on the way out.
