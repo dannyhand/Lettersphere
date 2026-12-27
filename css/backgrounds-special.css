@@ -19,34 +19,200 @@
 }
 
 /* ---------- Newspaper ---------- */
-/* a line of text being set: it types in from the left, holds, then clears */
-.bs-type {
-  height: 2.5px;
-  background: color-mix(in srgb, #1c1b19 34%, transparent);
-  transform-origin: 0 50%;
-  animation: bs-type var(--d) steps(16, end) var(--delay, 0s) infinite;
+/* a line of text being set: the paper over it slides off, and later comes back */
+.bs-set {
+  height: 6px;
+  background: var(--bg);
+  transform-origin: 100% 50%;
+  will-change: transform;
+  animation: bs-set var(--d) steps(18, end) var(--delay, 0s) infinite;
 }
-@keyframes bs-type {
+@keyframes bs-set {
   0% {
-    transform: scaleX(0);
-    opacity: 1;
+    transform: scaleX(1);
   }
   5% {
-    transform: scaleX(1);
+    transform: scaleX(0);
   }
-  82% {
-    transform: scaleX(1);
-    opacity: 1;
+  92% {
+    transform: scaleX(0);
   }
-  90%,
+  92.1%,
   100% {
     transform: scaleX(1);
+  }
+}
+/* what moves in a picture, cut off at its frame */
+.bs-frame {
+  overflow: hidden;
+  opacity: 0.62; /* (as the rest of the picture) */
+}
+.bs-frame > * {
+  position: absolute;
+}
+/* wheels */
+.bs-roll {
+  will-change: transform;
+  animation: bg-spin var(--d, 2.4s) linear infinite;
+}
+/* the rod between the engine's wheels: round in a small circle with them */
+.bs-rod {
+  will-change: transform;
+  animation: bs-rod 2.4s linear infinite;
+}
+@keyframes bs-rod {
+  0% {
+    transform: translate(11.11%, 0%);
+  }
+  8.333% {
+    transform: translate(9.62%, 15%);
+  }
+  16.67% {
+    transform: translate(5.56%, 25.98%);
+  }
+  25% {
+    transform: translate(0%, 30%);
+  }
+  33.33% {
+    transform: translate(-5.56%, 25.98%);
+  }
+  41.67% {
+    transform: translate(-9.62%, 15%);
+  }
+  50% {
+    transform: translate(-11.11%, 0%);
+  }
+  58.33% {
+    transform: translate(-9.62%, -15%);
+  }
+  66.67% {
+    transform: translate(-5.56%, -25.98%);
+  }
+  75% {
+    transform: translate(-0%, -30%);
+  }
+  83.33% {
+    transform: translate(5.56%, -25.98%);
+  }
+  91.67% {
+    transform: translate(9.62%, -15%);
+  }
+  100% {
+    transform: translate(11.11%, -0%);
+  }
+}
+/* the sleepers under the rails, going by */
+.bs-ties {
+  will-change: transform;
+  animation: bs-slide 0.55s linear infinite;
+}
+/* waves: they move by one, then start again */
+.bs-wave {
+  will-change: transform;
+  animation: bs-slide var(--d) linear infinite;
+}
+@keyframes bs-slide {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+/* smoke from the engine's chimney, blown back as it goes */
+.bs-puff {
+  will-change: transform, opacity;
+  animation: bs-puff 4.8s linear var(--delay) infinite;
+}
+@keyframes bs-puff {
+  0% {
+    transform: translate(0, 40%) scale(0.25);
     opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-340%, -30%) scale(1.5);
+    opacity: 0;
+  }
+}
+/* the balloon, drifting */
+.bs-aloft {
+  will-change: transform;
+  animation: bs-aloft 11s ease-in-out infinite alternate;
+}
+@keyframes bs-aloft {
+  from {
+    transform: translate(-6%, 4%) rotate(-1.5deg);
+  }
+  to {
+    transform: translate(6%, -2%) rotate(1.5deg);
+  }
+}
+/* the ship, rolling */
+.bs-swell {
+  transform-origin: 50% 96%;
+  will-change: transform;
+  animation: bs-swell 6s ease-in-out infinite alternate;
+}
+@keyframes bs-swell {
+  from {
+    transform: rotate(-3.5deg) translateY(1%);
+  }
+  to {
+    transform: rotate(3.5deg) translateY(-1%);
+  }
+}
+/* the cat's tail */
+.bs-tail {
+  transform-origin: 12% 80%;
+  will-change: transform;
+  animation: bs-tail 2.6s ease-in-out infinite alternate;
+}
+@keyframes bs-tail {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+/* the watch's hands */
+.bs-hand {
+  transform: rotate(var(--from));
+  will-change: transform;
+  animation: bs-hand var(--d) linear infinite;
+}
+@keyframes bs-hand {
+  from {
+    transform: rotate(var(--from));
+  }
+  to {
+    transform: rotate(calc(var(--from) + 360deg));
+  }
+}
+/* the typewriter's carriage: along by letters, and back */
+.bs-carriage {
+  will-change: transform;
+  animation: bs-carriage 7s steps(14, end) infinite;
+}
+@keyframes bs-carriage {
+  0% {
+    transform: translateX(8%);
+  }
+  88% {
+    transform: translateX(-8%);
+  }
+  92%,
+  100% {
+    transform: translateX(8%);
   }
 }
 /* the win: a paper tumbles across, rising a little on the way */
 .bs-paper {
   opacity: 0;
+  will-change: transform, opacity;
   animation: bs-paper var(--d) linear var(--t) both;
 }
 @keyframes bs-paper {
@@ -60,7 +226,28 @@
     opacity: 1;
   }
   100% {
-    transform: translate(var(--x1), var(--y1)) rotate(var(--turn)) scale(0.8);
+    transform: translate(var(--x1), var(--y1)) rotate(var(--turn)) scale(0.6);
+    opacity: 1;
+  }
+}
+/* a front page spins out of the middle, bigger and bigger, and lands */
+.bs-spinin {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bs-spinin 1s linear var(--t) both;
+}
+@keyframes bs-spinin {
+  0% {
+    transform: translate(var(--x), var(--y)) scale(0.02) rotate(-1080deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0.2, 0.55, 1);
+  }
+  82% {
+    transform: scale(1.09) rotate(calc(var(--turn) + 3deg));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: scale(1) rotate(var(--turn));
     opacity: 1;
   }
 }

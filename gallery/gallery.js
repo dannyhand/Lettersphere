@@ -84,6 +84,7 @@ const READY = [
   'neon-blue',
   'neon-orange',
   'neon-yellow',
+  'newspaper',
 ];
 
 const main = document.getElementById('gallery');

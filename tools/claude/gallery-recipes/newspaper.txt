@@ -1,0 +1,130 @@
+@@about
+An old newspaper's page: columns of print that can't be read, a place at the top for a name, and engraved pictures that move a little: a steam engine, a balloon, a ship, a cat on a penny-farthing. It's all SVG, moved by CSS.
+@@one engraving
+@@call engraving(200, 200, 'balloon')
+@@win Extra, extra! Front pages spin out of nowhere and land with the news, and more papers go tumbling by.
+@@things
+/**
+ * One of the paper's pictures, as big as fits in a box of `w` x `h` px. name:
+ * 'train', 'balloon', 'ship', 'cycle', 'watch', 'typewriter', 'crossword' or
+ * 'comic'.
+ */
+export function engraving(w, h, name = 'balloon') {
+  const { w: pw, h: ph } = PICTURES[name]();
+  const wide = Math.min(w * 0.94, ((h * 0.94) / ph) * pw);
+  const [art, moves] = printed(name, (w - wide) / 2, (h - (wide * ph) / pw) / 2, wide);
+  return box(w, h, defs(inkPaint()) + `<div class="newspaper-ink">${screen(art)}</div>` + moves, 'newspaper-solid');
+}
+
+/** A front page with the day's news, `size` px tall. story: 0 (a trophy), 1 (a rocket) or 2 (a star). */
+export function front(size, story = 0) {
+  const w = (size * 0.94 * 108) / 142;
+  return box(
+    size,
+    size,
+    defs(inkPaint()) + sprite('newspaper-lying', (size - w) / 2, size * 0.03, w, size * 0.94, '0 0 108 142', frontPage(seeded(3 + story), story), { '--turn': deg([-4, 3, -2][story]) })
+  );
+}
+
+/** A folded paper, `size` px across. */
+export const folded = (size) =>
+  box(size, size, defs(inkPaint()) + sprite('newspaper-lying', size * 0.04, size * 0.18, size * 0.92, size * 0.644, '0 0 100 70', foldedPaper(seeded(4)), { '--turn': '-7deg' }));
+
+/** Columns of print, a paragraph in them being set line by line, filling a box of `w` x `h` px. */
+export function print(w, h) {
+  const r = seeded(14);
+  const n = Math.max(2, Math.round(w / 150));
+  const gut = 12;
+  const m = 14;
+  const cw = (w - 2 * m - gut * (n - 1)) / n;
+  const ink = { big: '', small: '' };
+  let rules = '';
+  const spots = [];
+  for (let c = 0; c < n; c++) {
+    const x = m + c * (cw + gut);
+    spots.push(...setType(r, x, cw, 12, h + 30, ink));
+    if (c) rules += `M${fx(x - gut / 2)} 12V${fx(h)}`;
+  }
+  let setting = '';
+  const [x, y, across, lines] = spots.find(([, sy, , k]) => k > 3 && sy > h * 0.3) ?? spots[0];
+  for (let j = 0; j < lines; j++)
+    setting += el('bs-set', { left: `${fx(x)}px`, top: `${fx(y + j * 7 - 1.5)}px`, width: `${fx(across + 1)}px`, '--d': '12s', '--delay': `${fx(j * 0.6 - 12)}s` });
+  return box(
+    w,
+    h,
+    el('bg-glow', { background: '#e9e5d9' }) +
+      screen(`<path d="${ink.small}" style="fill:none;stroke:${INK};stroke-opacity:.45;stroke-width:2.100"/><path d="${ink.big}" style="fill:${INK};fill-opacity:.7"/><path d="${rules}" style="fill:none;stroke:${INK};stroke-opacity:.3;stroke-width:1"/>`) +
+      setting,
+    'newspaper-cut'
+  );
+}
+
+/** Papers tumbling by, one after another, filling a box of `w` x `h` px. */
+export function flying(w, h) {
+  const r = seeded(7);
+  const M = Math.min(w, h);
+  let out = '';
+  for (let i = 0; i < 6; i++) {
+    const s = M * between(r, 0.34, 0.5);
+    const ltr = i % 2 === 0;
+    out += sprite('bs-paper', 0, 0, s, s * 0.7, '0 0 100 70', foldedPaper(r), {
+      '--x0': `${fx(ltr ? -s * 1.2 : w + s * 0.2)}px`,
+      '--x1': `${fx(ltr ? w + s * 0.2 : -s * 1.2)}px`,
+      '--y0': `${fx(h * between(r, 0.05, 0.7))}px`,
+      '--y1': `${fx(h * between(r, 0.05, 0.7))}px`,
+      '--lift': `${fx(-h * between(r, 0.08, 0.2))}px`,
+      '--turn': deg((ltr ? 1 : -1) * between(r, 360, 540)),
+      '--t': `${fx(-i * 1.1)}s`,
+      '--d': '6.6s',
+    });
+  }
+  return box(w, h, defs(inkPaint()) + el('bg-glow', { background: '#e9e5d9' }) + `<div class="newspaper-always">${out}</div>`, 'newspaper-cut');
+}
+
+/** A front page's own win: it spins in again. */
+function spinIn(scene) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scene.querySelector('.newspaper-lying')?.animate(
+    [
+      { transform: 'scale(.02) rotate(-1080deg)', easing: 'cubic-bezier(.3,.2,.55,1)' },
+      { transform: 'scale(1.09) rotate(3deg)', offset: 0.82, easing: 'ease-in' },
+      { transform: 'scale(1) rotate(var(--turn))' },
+    ],
+    1100
+  );
+}
+@@css
+/* (a picture on its own is in blacker ink than on the page) */
+.newspaper-ink {
+  inset: 0;
+}
+.newspaper-solid > .bs-frame {
+  opacity: 1;
+}
+.newspaper-lying {
+  transform: rotate(var(--turn));
+}
+/* the win's papers on their own: one after another, for ever */
+.newspaper-always {
+  inset: 0;
+}
+.newspaper-always > .bs-paper {
+  position: absolute;
+  animation-iteration-count: infinite;
+}
+@@paper #e9e5d9
+@@items
+{ id: 'cycle', name: { en: 'Cat on a penny-farthing', es: 'Gato en velocípedo' }, draw: (s) => engraving(s, s, 'cycle') },
+{ id: 'balloon', name: { en: 'Balloon', es: 'Globo aerostático' }, draw: (s) => engraving(s, s, 'balloon') },
+{ id: 'train', name: { en: 'Steam engine', es: 'Locomotora de vapor' }, fills: true, wide: true, draw: (w, h) => engraving(w, h, 'train') },
+{ id: 'star-page', name: { en: 'Star on the front page', es: 'Estrella en portada' }, draw: (s) => front(s, 2), win: spinIn },
+{ id: 'ship', name: { en: 'Ship under sail', es: 'Barco a toda vela' }, draw: (s) => engraving(s, s, 'ship') },
+{ id: 'comic', name: { en: 'Comic strip', es: 'Tira cómica' }, fills: true, wide: true, draw: (w, h) => engraving(w, h, 'comic') },
+{ id: 'typewriter', name: { en: 'Typewriter', es: 'Máquina de escribir' }, draw: (s) => engraving(s, s, 'typewriter') },
+{ id: 'rocket-page', name: { en: 'Rocket on the front page', es: 'Cohete en portada' }, draw: (s) => front(s, 1), win: spinIn },
+{ id: 'print', name: { en: 'Columns of print', es: 'Columnas de texto' }, fills: true, wide: true, draw: (w, h) => print(w, h) },
+{ id: 'watch', name: { en: 'Pocket watch', es: 'Reloj de bolsillo' }, draw: (s) => engraving(s, s, 'watch') },
+{ id: 'crossword', name: { en: 'Crossword', es: 'Crucigrama' }, draw: (s) => engraving(s, s, 'crossword') },
+{ id: 'flying', name: { en: 'Flying papers', es: 'Periódicos al vuelo' }, fills: true, wide: true, draw: (w, h) => flying(w, h) },
+{ id: 'trophy-page', name: { en: 'Trophy on the front page', es: 'Trofeo en portada' }, draw: (s) => front(s, 0), win: spinIn },
+{ id: 'folded', name: { en: 'Folded paper', es: 'Periódico doblado' }, draw: (s) => folded(s) },
