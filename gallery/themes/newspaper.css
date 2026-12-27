@@ -270,12 +270,6 @@
   position: absolute;
 }
 
-.newspaper-paper > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* the win: a paper tumbles across, rising a little on the way */
 .newspaper-paper {
   opacity: 0;

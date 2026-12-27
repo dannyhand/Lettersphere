@@ -1032,7 +1032,9 @@ const rules = JSON.parse(read('.prettierrc.json'));
 const files = { js, css };
 for (const kind of ['js', 'css'])
   try {
-    files[kind] = await prettier.format(files[kind], { ...rules, parser: kind === 'js' ? 'babel' : 'css' });
+    // (twice: now and then Prettier changes its mind about a line it has just broken)
+    for (let i = 0; i < 2; i++)
+      files[kind] = await prettier.format(files[kind], { ...rules, parser: kind === 'js' ? 'babel' : 'css' });
   } catch (e) {
     notes.push(`this .${kind} is broken: ${e.message.split('\n')[0]}`);
   }

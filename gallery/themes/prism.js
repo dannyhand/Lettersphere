@@ -364,12 +364,10 @@ export const plant = (size) => box(size, size, screen(roomPlant(size / 2, size *
 /** The rainbow's own win: it turns up from behind the floor again. */
 function rise(scene) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  scene
-    .querySelector('.prism-bow')
-    ?.animate([{ transform: 'rotate(-180deg)' }, { transform: 'none' }], {
-      duration: 1700,
-      easing: 'cubic-bezier(.3,.1,.3,1)',
-    });
+  scene.querySelector('.prism-bow')?.animate([{ transform: 'rotate(-180deg)' }, { transform: 'none' }], {
+    duration: 1700,
+    easing: 'cubic-bezier(.3,.1,.3,1)',
+  });
 }
 
 // ---------------- how they're drawn ----------------
