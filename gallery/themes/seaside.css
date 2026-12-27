@@ -432,3 +432,31 @@
 .reduce-motion .seaside .seaside-gull {
   opacity: 0;
 }
+
+/* ---------- extras: things that aren't in the scene (see the end of seaside.js) ---------- */
+/* the sunshade, stirring in the breeze */
+.seaside-stir {
+  will-change: transform;
+  animation: seaside-stir 7s ease-in-out infinite alternate;
+}
+@keyframes seaside-stir {
+  from {
+    transform: rotate(-1.6deg) scale(0.995);
+  }
+  to {
+    transform: rotate(1.6deg) scale(1.005);
+  }
+}
+/* the rubber ring, turning on the water */
+.seaside-bobbing {
+  will-change: transform;
+  animation: seaside-bobbing 4.5s ease-in-out infinite alternate;
+}
+@keyframes seaside-bobbing {
+  from {
+    transform: rotate(-12deg) translateY(2.5%);
+  }
+  to {
+    transform: rotate(12deg) translateY(-2.5%);
+  }
+}

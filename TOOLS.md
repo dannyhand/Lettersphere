@@ -652,6 +652,10 @@ script says what goes in a recipe. The notes it prints are worth a glance, but
 most are fine ("two names met" only means that one was changed; a class of the
 recipe's own that has the name of one of the game's isn't: call it something else).
 
+Things taken out of a scene that are still worth having go in its `@@extras`
+(and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
+end of both files. Seaside's umbrella and sandcastle are there.
+
 Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 
 ### film.py: a short film of a theme

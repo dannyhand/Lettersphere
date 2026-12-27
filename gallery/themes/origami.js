@@ -347,15 +347,15 @@ function drawWin(r, W, H) {
   let h = el(
     'origami-sheet',
     at,
-    quarter('origami-fold', left, top, mid) +
-      quarter('origami-fold origami-under', left, down, dk) +
-      quarter('origami-fold origami-across', top, right, lt) +
-      quarter('origami-fold origami-across', right, down, mid) +
+    quarter('origami-quarter', left, top, mid) +
+      quarter('origami-quarter origami-under', left, down, dk) +
+      quarter('origami-quarter origami-across', top, right, lt) +
+      quarter('origami-quarter origami-across', right, down, mid) +
       // (its other side is paler)
-      quarter('origami-fold origami-over', top, right, '#fbe3dd') +
-      quarter('origami-fold origami-over origami-under', right, down, '#f6d3cb') +
-      quarter('origami-fold origami-upward', left, down, '#f6d3cb') +
-      quarter('origami-fold origami-onto', left, down, lt)
+      quarter('origami-quarter origami-over', top, right, '#fbe3dd') +
+      quarter('origami-quarter origami-over origami-under', right, down, '#f6d3cb') +
+      quarter('origami-quarter origami-upward', left, down, '#f6d3cb') +
+      quarter('origami-quarter origami-onto', left, down, lt)
   );
   h += el(
     'origami-born',

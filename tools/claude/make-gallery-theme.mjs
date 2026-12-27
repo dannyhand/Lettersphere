@@ -35,6 +35,9 @@
 //   @@css        styles that only the things need
 // and only where they're needed:
 //   @@drawn      more drawings that the things share, put with the game's
+//   @@extras     things that aren't in the scene, with their drawings: they go in a part of their own
+//                at the end of the .js (they're in @@items too, last), so anyone can do without them
+//   @@extrascss  the styles that only those need, at the end of the .css
 //   @@helpers    more small helpers
 //   @@use        names to take from a file of the game's that nothing else here asks for:
 //                painting.js featherShape FEATHERS
@@ -333,7 +336,7 @@ const inLots = into.length > 0 && /\n\s*return \[[^;]*\];\s*\}\s*$/.test(winner?
 
 for (const name of ['seeded', 'fx']) take(kit, name); // (background() and box() use them)
 // (the game's helpers that the recipe uses)
-const byHand = ['things', 'drawn', 'items']
+const byHand = ['things', 'drawn', 'extras', 'items']
   .map((part) => recipe[part] ?? '')
   .join('')
   .replaceAll('...', ' ');
@@ -367,9 +370,9 @@ function rename(old) {
 const NAMES = /(?<![\w/-])b[a-z]-(?!kit)([A-Za-z][\w]*(?:-[\w]+)*)/g;
 // (the classes that the recipe has a style of its own for, by themselves: checked below against the game's)
 const ownClasses = new Set(
-  [...(recipe.css ?? '').matchAll(new RegExp(`^\\.(${id}-[\\w-]+)(?=\\s*[,{])`, 'gm'))].map((m) => m[1])
+  [...`${recipe.css ?? ''}\n${recipe.extrascss ?? ''}`.matchAll(new RegExp(`^\\.(${id}-[\\w-]+)(?=\\s*[,{])`, 'gm'))].map((m) => m[1])
 );
-for (const part of ['things', 'drawn', 'helpers', 'items', 'css'])
+for (const part of ['things', 'drawn', 'extras', 'helpers', 'items', 'css', 'extrascss'])
   if (recipe[part]) recipe[part] = recipe[part].replace(NAMES, rename);
 
 /** Is this statement a function? */
@@ -742,7 +745,17 @@ ${recipe.helpers ?? ''}
 const box = (w, h, inside, cls = '') =>
   own(\`<div class="${id} \${cls}" style="width:\${fx(w)}px;height:\${fx(h)}px">\${inside}</div>\`);
 
-// ---------------- for Lettersphere's Gallery page ----------------
+${
+  recipe.extras
+    ? `// ---------------- extras ----------------
+// (These aren't in the scene, and nothing above needs them. To do without them, delete this part, the
+// one at the end of ${id}.css, and their lines in the list of items below.)
+
+${recipe.extras}
+
+`
+    : ''
+}// ---------------- for Lettersphere's Gallery page ----------------
 // (not needed in a project of your own)
 
 /** The colours behind its things in the Gallery. */
@@ -911,7 +924,7 @@ const stillRules = reduced.map((rule) => ({
   selectors: rule.selectors.map(changeSelector),
   body: changeCss(rule.body),
 }));
-const hasBorders = /\bborder(-width)?:/.test(sceneCss + winCss + (recipe.css ?? ''));
+const hasBorders = /\bborder(-width)?:/.test(sceneCss + winCss + (recipe.css ?? '') + (recipe.extrascss ?? ''));
 
 let css = `${LICENSE}
 /* The styles for ${id}.js, which says how to use them. Only transform and
@@ -974,6 +987,11 @@ ${stillRules.map((rule) => `  ${rule.selectors.join(',\n  ')} {${rule.body}}`).j
   animation: none !important;
 }
 ${stillRules.map((rule) => `${rule.selectors.map((s) => `.reduce-motion ${s}`).join(',\n')} {${rule.body}}`).join('\n')}
+`;
+if (recipe.extrascss)
+  css += `
+/* ---------- extras: things that aren't in the scene (see the end of ${id}.js) ---------- */
+${recipe.extrascss}
 `;
 if (!/\bcq/.test(js + sceneCss + winCss)) css = css.replace(/\n  container-type: size;[^\n]*/, '');
 css = edited(css, 'css');

@@ -4659,15 +4659,15 @@ function origamiWin(r, W, H) {
   let h = el(
     'bn-sheet',
     at,
-    quarter('bn-fold', left, top, mid) +
-      quarter('bn-fold bn-under', left, down, dk) +
-      quarter('bn-fold bn-across', top, right, lt) +
-      quarter('bn-fold bn-across', right, down, mid) +
+    quarter('bn-quarter', left, top, mid) +
+      quarter('bn-quarter bn-under', left, down, dk) +
+      quarter('bn-quarter bn-across', top, right, lt) +
+      quarter('bn-quarter bn-across', right, down, mid) +
       // (its other side is paler)
-      quarter('bn-fold bn-over', top, right, '#fbe3dd') +
-      quarter('bn-fold bn-over bn-under', right, down, '#f6d3cb') +
-      quarter('bn-fold bn-upward', left, down, '#f6d3cb') +
-      quarter('bn-fold bn-onto', left, down, lt)
+      quarter('bn-quarter bn-over', top, right, '#fbe3dd') +
+      quarter('bn-quarter bn-over bn-under', right, down, '#f6d3cb') +
+      quarter('bn-quarter bn-upward', left, down, '#f6d3cb') +
+      quarter('bn-quarter bn-onto', left, down, lt)
   );
   h += el(
     'bn-born',
