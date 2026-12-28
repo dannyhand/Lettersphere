@@ -172,7 +172,8 @@ goes away.
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
   Trails (a swipe leaves little pieces on the wheel that suit the theme: 23 looks shared by the 74 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
-  skies, leaves, petals, snow, confetti, cogs, stitches that lie along the swipe; drawn on a canvas over the
+  skies, leaves, petals, snow, confetti, cogs, stitches that lie along the swipe, Morse code
+  printed on its line; drawn on a canvas over the
   wheel, thinner when frames come late, off with Reduce motion:
   `js/trails.js`), Golden
   Letters (the wheel's letters in glowing gold, in Art Deco lettering of fine

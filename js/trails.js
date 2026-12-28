@@ -6,6 +6,7 @@
 // letters, and js/game.js tells this file what the swipe does:
 //   Trails.pick(layer, spot, radius)   a letter was picked (swiped over, or typed)
 //   Trails.move(layer, spot)           the finger moved
+//   Trails.lift()                      the line is gone: the word was sent, or taken back
 // A spot is { x, y } in the wheel's own measure, 0-100 across and down (1 is
 // 1% of the wheel); a picked letter's radius is in the same measure, and so
 // are a piece's size and how far it travels ("em" below).
@@ -35,6 +36,7 @@ const ACCENT2 = 'var(--accent-2)';
 const TEXT = 'var(--text)';
 const PALE = 'color-mix(in srgb, var(--accent) 55%, #fff)'; // the theme's colour, paler
 const DEEP = 'color-mix(in srgb, var(--accent) 70%, #000)'; // ...and deeper
+const INK = 'var(--accent-text)'; // what's written on the theme's colour
 
 // How long a piece lasts: its family's number of ms times this. A piece left
 // along the swipe starts out under the finger, so it has to still be there
@@ -48,6 +50,10 @@ const LINGER = { pick: 1.4, move: 2 };
 // a long word's whole trail to be there at once, now that pieces linger.
 const MAX_PIECES = 44;
 const MAX_WITH_PICKS = 64;
+// What lies along the line (stitches, dashes) is counted by itself, or the bursts
+// would use up its share and leave the end of a long word's line bare. When
+// there are this many, the oldest goes.
+const MAX_ALONG = 64;
 // Every piece's size is its family's number times this (one place to make
 // them all bolder or finer).
 const SCALE = 1.3;
@@ -89,7 +95,10 @@ const piece = (shape, how, n, size, life, reach = 0, more = {}) => ({
 // ---------- the looks ----------
 // colours: one list, or { dark, light } where a look needs different ones on
 // a light wheel. pick: thrown out where a letter is picked. move: left behind
-// along a swipe, one (picked at random) every `step` em of the way.
+// along a swipe, one (picked at random) every `step` em of the way. ink: for a
+// look that writes on the line, the colours it writes in (the line's own wouldn't
+// show: with Neon Everywhere it's as bright as a picked letter). Once the line is
+// gone, what was written lights up, in one of `colours`.
 const FAMILIES = {
   // glints in the theme's own colours: the look for any theme without another
   sparkles: {
@@ -332,16 +341,17 @@ const FAMILIES = {
     oneColour: true,
     step: 5.6,
   },
-  // Morse code: dots and dashes along the swipe, and flying from each letter
+  // Morse code: dots and dashes printed along the swipe, and flying from each letter
   morse: {
     colours: [ACCENT, ACCENT2, PALE],
+    ink: [INK],
     pick: [
       piece('bar', 'burst', 3, [3.6, 5.2], [500, 780], [6, 11], { face: true, s: [0.5, 1] }),
       piece('dot', 'burst', 4, [1.2, 1.8], [480, 760], [7, 13], { s: [1, 0.7] }),
     ],
     move: [
-      piece('bar', 'twinkle', 1, [4, 4.6], [650, 900], 0, { along: true }),
-      piece('dot', 'twinkle', 1, [1.5, 1.7], [650, 900], 0, { along: true }),
+      piece('bar', 'twinkle', 1, [3.6, 3.8], [1000, 1250], 0, { along: true }),
+      piece('dot', 'twinkle', 1, [1.4, 1.5], [1000, 1250], 0, { along: true }),
     ],
     step: 5.8,
   },
@@ -460,7 +470,7 @@ function settle(colour) {
 }
 
 /**
- * The look for the theme showing now: { pick, move, step, colours, oneColour }
+ * The look for the theme showing now: { pick, move, step, colours, ink, oneColour }
  * with the colours settled for this theme (its own list, or the family's for
  * a light or a dark wheel). The shapes drawn for the last theme are dropped:
  * their colours were that theme's.
@@ -478,7 +488,7 @@ function currentLook() {
       ? family.colours
       : family.colours[root.dataset.scheme] || family.colours.dark);
   lookFor = key;
-  look = { ...family, colours: listed.map(settle) };
+  look = { ...family, colours: listed.map(settle), ink: family.ink?.map(settle) };
   stamps.clear();
   return look;
 }
@@ -665,23 +675,23 @@ const SHAPES = {
     c.fillStyle = g;
     SHAPES.drop(c);
   },
-  // a dash of Morse code
-  bar(c) {
-    c.lineWidth = 0.3;
+  // a dash of Morse code, as thick as its dots
+  bar(c, colour, thick = 0.36) {
+    c.lineWidth = thick;
     c.lineCap = 'round';
     c.beginPath();
     c.moveTo(0.18, 0.5);
     c.lineTo(0.82, 0.5);
     c.stroke();
   },
-  // a stitch: the same, with silk's shine along it, and a shadow on the cloth
+  // a stitch: thinner, with silk's shine along it, and a shadow on the cloth
   stitch(c, colour) {
     c.strokeStyle = 'rgba(0,0,0,0.4)';
     c.translate(0, 0.07);
-    SHAPES.bar(c);
+    SHAPES.bar(c, colour, 0.3);
     c.translate(0, -0.07);
     c.strokeStyle = colour;
-    SHAPES.bar(c);
+    SHAPES.bar(c, colour, 0.3);
     c.lineWidth = 0.08;
     c.strokeStyle = 'rgba(255,255,255,0.65)';
     c.beginPath();
@@ -966,6 +976,7 @@ function spawn(p, x, y, colour, i = 0, n = 1, radius = 0, stay = 1, way = 0) {
     jumpy: !!p.jumpy,
     colour,
     stamp: p.shape === 'ripple' ? null : stamp(p.shape, colour),
+    along: !!p.along, // (it lies on the line: see Trails.lift)
     x,
     y,
     dx,
@@ -994,6 +1005,9 @@ const ready = (layer) =>
   !document.documentElement.classList.contains('reduce-motion') &&
   setStage(layer);
 
+/** The pieces in flight that lie along the line (true), or all the others. */
+const lying = (along) => stage.pieces.filter((q) => q.along === along);
+
 // where the swipe last left a piece (pieces are spaced along the way, not timed)
 let last = null;
 
@@ -1004,7 +1018,7 @@ export const Trails = {
   /** A letter at `spot` was picked (its circle `radius` across the middle): its burst of pieces. */
   pick(layer, spot, radius = 0) {
     last = { ...spot };
-    if (!ready(layer) || stage.pieces.length >= MAX_WITH_PICKS) return;
+    if (!ready(layer) || lying(false).length >= MAX_WITH_PICKS) return;
     const { pick, colours, oneColour } = currentLook();
     const one = oneColour ? any(colours) : null;
     const share = richness();
@@ -1018,7 +1032,7 @@ export const Trails = {
   /** The finger is at `spot` now: a piece is left for every `step` of the way since the last one. */
   move(layer, spot) {
     if (!ready(layer)) return;
-    const { move, colours, step = 5.5 } = currentLook();
+    const { move, colours, ink = colours, step = 5.5 } = currentLook();
     if (!last) last = { ...spot };
     const far = Math.hypot(spot.x - last.x, spot.y - last.y);
     const share = richness();
@@ -1026,13 +1040,23 @@ export const Trails = {
     const from = last;
     last = { ...spot };
     // (off the wheel's square, where nothing shows; or too many already)
-    const full = stage.pieces.length >= MAX_PIECES * share;
-    if (spot.x < -4 || spot.x > 104 || spot.y < -4 || spot.y > 104 || full) return;
+    if (spot.x < -4 || spot.x > 104 || spot.y < -4 || spot.y > 104) return;
     const p = any(move);
+    const others = lying(!!p.along);
+    if (others.length >= (p.along ? MAX_ALONG : MAX_PIECES) * share) {
+      if (!p.along) return;
+      stage.pieces.splice(stage.pieces.indexOf(others[0]), 1);
+    }
     const way = Math.atan2(spot.y - from.y, spot.x - from.x);
     // (one that lies along the way goes half way back to the last one)
     const [x, y] = p.along ? [(spot.x + from.x) / 2, (spot.y + from.y) / 2] : [spot.x, spot.y];
-    spawn(p, x, y, any(colours), 0, 1, 0, lasting(LINGER.move, share), way);
+    spawn(p, x, y, any(ink), 0, 1, 0, lasting(LINGER.move, share), way);
+  },
+
+  /** The line is gone (the word was sent, or taken back): what was written on it lights up. */
+  lift() {
+    if (!look?.ink) return;
+    for (const q of stage.pieces) if (q.along) q.stamp = stamp(q.shape, any(look.colours));
   },
 
   /** Drop every piece in flight (a new level is put up). */
