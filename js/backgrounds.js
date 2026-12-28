@@ -397,6 +397,7 @@ function put(box, themeId) {
   box.innerHTML = typeof out === 'string' ? out : out.html;
   const stopPaint = out.paint?.(box);
   const stopAfter = out.after && !Motion.reduced ? out.after(box) : null;
+  // (what takeDown calls)
   stopScripts = () => {
     stopPaint?.();
     stopAfter?.();
@@ -511,7 +512,7 @@ export const Background = {
     return !!WINS[themeId] && showing && !Motion.reduced;
   },
 
-  /** Themes that have a background. */
+  /** Does this theme have a background? */
   has(themeId) {
     return !!DESIGNS[themeId] && !NONE.has(themeId);
   },

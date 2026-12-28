@@ -373,7 +373,7 @@ const COBALT = { deep: '#1b3a8a', mid: '#2f5bb5', light: '#7f9dd6', pale: '#c3d2
 
 const BRUSH = `stroke:${COBALT.deep};stroke-linecap:round;stroke-linejoin:round`;
 
-/** A shape painted in one of the blues (none: only its outline), with an outline this wide in deep blue. */
+/** A shape painted in one of the blues (c; none: only its outline), with an outline `w` wide in deep blue. */
 function paint(d, c, w = 1.4) {
   return `<path d="${d}" style="fill:${c ? COBALT[c] : 'none'};${BRUSH};stroke-width:${w}"/>`;
 }
@@ -735,7 +735,7 @@ const CANAL =
     .map(([x, y, k, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${TULIP}</g>`)
     .join('');
 
-/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. This solid (0 to 1) is how strong its paint is. */
+/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. solid (0 to 1): how strong its paint is. */
 function chinaPlate(cx, cy, R, solid) {
   const q = R / 100;
   /** A point so far out (100 is the rim) and `a` degrees round. */
@@ -788,7 +788,10 @@ const platePaint = () =>
   ) +
   '<clipPath id="porcelain-well"><circle r="68"/></clipPath>';
 
-/** The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. */
+/**
+ * The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. solid:
+ * how strong they are; cls: the class that turns them.
+ */
 const millSails = (cx, cy, R, solid, secs, cls = 'porcelain-sails') => {
   const k = (R / 100) * 0.68 * 1.15;
   const s = k * 84;
@@ -866,7 +869,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (porcelain.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -890,9 +897,9 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

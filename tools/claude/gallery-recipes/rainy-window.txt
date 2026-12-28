@@ -4,7 +4,10 @@ A street in the city by night, blurred beyond the wet glass of a window: lamps, 
 @@call mug(260)
 @@win The glass mists over, a finger draws a smiling sun in it with a heart and a star, and the sun lights up.
 @@things
-/** Something standing on a table, about (0, 0), with its shadow, in a box of `size` px: `wide` units across. */
+/**
+ * Something standing on a table, with its shadow, in a box of `size` px. art: its drawing, `wide` x
+ * `high` units, standing on (0, 0); more: what goes over it, such as steam.
+ */
 const standing = (size, wide, high, art, more = '') =>
   box(
     size,

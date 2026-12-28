@@ -44,7 +44,11 @@ export function oval(cx, cy, rx, ry, turn = 0) {
 /** A theme colour at some strength, for CSS backgrounds: tint('accent', 12) */
 export const tint = (name, pct) => `color-mix(in srgb, var(--${name}) ${pct}%, transparent)`;
 
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (css/backgrounds.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 export function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -52,7 +56,10 @@ export function el(cls, vars, inner = '') {
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
 
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 export function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -95,15 +102,14 @@ export function rings(list) {
   return `<svg class="bg-full bg-rings">${circles}</svg>`;
 }
 
-// random helpers (r: a seeded generator): a number between a and b; degrees
-// for CSS; one of a list
+// A number between a and b, from the seeded generator `r`.
 export const between = (r, a, b) => a + r() * (b - a);
 /** A number as a CSS angle: 12.3456 -> "12.35deg" (fx keeps it short). */
 export const deg = (d) => `${fx(d)}deg`;
 /** One item of `list`, chosen by the seeded generator `r` (so the same seed picks the same one). */
 export const pick = (r, list) => list[Math.floor(r() * list.length)];
 
-/** A full-screen SVG drawn in screen pixels. */
+/** A full-screen SVG drawn in screen pixels. cls: its class. */
 export const screen = (inner, cls = 'bg-full') =>
   `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
 
@@ -173,7 +179,10 @@ export function cluster(cls, cx, cy, bits, vars = {}) {
   );
 }
 
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 export const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 
@@ -207,9 +216,9 @@ export function pictureOf(url) {
 }
 
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 export const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -289,6 +298,8 @@ export const go = (x, y, a, d) => [
  * A picture that rocks about its foot (bv-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 export function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

@@ -52,10 +52,11 @@ const layout = {};
 // Mint
 // ======================================================================
 /**
- * A mint leaf growing up from (0, 0), `L` long: teeth along its edges, one
- * half in the light and one in the shade, and puckered between its veins, as
- * mint's are. c: [light half, dark half, veins, where it shines]. Without the
- * last it's smooth (for a small one), and with only two it's plain (far off).
+ * A mint leaf growing up from (0, 0), `L` long: teeth along its edges, one half
+ * in the light and one in the shade, and puckered between its veins, as mint's
+ * are. Its colours: the light half, the dark half, the veins, and where it
+ * shines. Without the last it's smooth (for a small one), and with only two
+ * it's plain (far off).
  */
 function mintLeaf(L, [light, dark, vein, shine]) {
   const TEETH = 8;
@@ -474,7 +475,8 @@ function around(pts) {
 /**
  * A branching coral growing up from (x, y), `size` tall, as rounded strokes:
  * one path for each thickness. light: the colour where light falls on it, and
- * of the polyps at its tips (none for one that's far off).
+ * of the polyps at its tips (none for one that's far off). spread: how many
+ * degrees to either side its branches fan out.
  */
 function branchCoral(r, x, y, size, colour, spread = 34, light = '') {
   const DEPTH = 5;
@@ -562,7 +564,10 @@ function seaFan(r, size, face, rib) {
   );
 }
 
-/** A clump of tube sponges standing on (x, y), the tallest `size` tall, lit from the left. */
+/**
+ * A clump of tube sponges standing on (x, y), the tallest `size` tall, lit from the left. side,
+ * mouth: the colours of their outside, and of the hollow at the top.
+ */
 function tubes(r, x, y, size, side, mouth) {
   const [lit, dim] = [mix(side, '#ffffff', 0.38), mix(side, mouth, 0.38)];
   let h = '';
@@ -577,7 +582,10 @@ function tubes(r, x, y, size, side, mouth) {
     const top = y - size * k * between(r, 0.92, 1.05);
     const [x0, x1] = [x + size * dx * 0.7, x + size * dx * 1.25]; // (its foot and its mouth)
     const my = (y + top) / 2;
-    /** A line up the tube, f of the way across it (-0.5 to 0.5), a little narrower at its foot. */
+    /**
+     * A line up the tube, f of the way across it (-0.5 to 0.5), a little narrower at its foot.
+     * from: 'M' to begin with it, 'L' to go on from another line.
+     */
     const up = (f, from = 'M') =>
       `${from}${fx(x0 + w * f * 0.8)} ${fx(y)}Q${fx((x0 + x1) / 2 + w * f * 1.1)} ${fx(my)} ${fx(x1 + w * f)} ${fx(top)}`;
     /** The same line back down, closing the shape. */
@@ -701,7 +709,10 @@ const PUFFER =
   '<path d="M-2-13q2-2 4 0q-1 3-4 0ZM7-11q2-2 4 0q-1 3-4 0ZM2-6q2-2 4 0q-1 3-4 0ZM12-5q2-2 4 0q-1 3-4 0ZM18-7q1.500-1.500 3 0q-1 2.500-3 0Z" style="fill:#d97b2a"/><path d="M2 2C7-1 12 1 13 5C10 8 5 7 2 2Z" style="fill:#f7c56f"/>' +
   `${PUFFER_FACE}<path d="M-27 0C-30 0-30 4-26.500 4" style="fill:none;stroke:#c96a2a;stroke-width:1.800;stroke-linecap:round"/>`;
 
-/** An angelfish swimming to the right, about (0, 0): about 44 x 58, in three colours (its body, its stripes, its fins). */
+/**
+ * An angelfish swimming to the right, about (0, 0): 41 x 64, in three colours (its body, its
+ * stripes, its fins).
+ */
 const angelfish = ([body, stripe, fin]) =>
   `<path d="M2-9C-2-22-10-30-20-32C-16-20-13-10-9-4ZM2 9C-2 22-10 30-20 32C-16 20-13 10-9 4Z" style="fill:${fin}"/><path d="M-13 0L-23-8C-21-3-21 3-23 8Z" style="fill:${fin}"/>` +
   `<path d="M-15 0C-9-14 6-16 18 0C6 16-9 14-15 0Z" style="fill:${body}"/><path d="M6-10.500C9-9 11-7.500 13-5.500C10-2 10 2 13 5.500C11 7.500 9 9 6 10.500C2 4 2-4 6-10.500ZM-4-10.800C-1-11.600 1-11.700 3-11.400C-2-4-2 4 3 11.400C1 11.700-1 11.600-4 10.800C-8 4-8-4-4-10.800Z" style="fill:${stripe}"/>` +
@@ -840,7 +851,11 @@ function coral(r) {
   h += screen(art);
 
   // ---- fish between the far coral and the garden ----
-  /** `n` fish in a box w x hh px, crossing at height y in `secs` (cls 'left': the other way); one: draws fish i of them, facing right. */
+  /**
+   * Fish that swim right across the screen, over and over: `inner`, drawn facing right in a box `w`
+   * x `hh` px, with its middle at height `y`. secs: how long it takes; delay: how far into it they
+   * already are (seconds); cls: 'left' to go the other way.
+   */
   const crossing = (inner, w, hh, y, secs, delay, cls = '') =>
     el(
       'bv-swim',
@@ -1291,6 +1306,7 @@ function lilac(r) {
   );
   // at the bottom the clusters stand up, as they do on the bush, in the shade
   // (which also keeps the buttons over them easy to see)
+  /** The clusters and leaves of one bottom corner. items: as for a branch. */
   const bunch = (items) =>
     items
       .map(
@@ -1552,7 +1568,8 @@ function lagoon(r) {
   // palms leaning in from the sides, and grasses at their feet
   const DARK = '#12333a';
   let trunks = '';
-  // a palm: its trunk from (x, y) up to (x1, y1), and there its crown, `Rp` across, rocking
+  // a palm: its trunk from (x, y) up to (x1, y1), and there its crown, rocking, with fronds about
+  // `Rp` long. lean: which way it leans (-1 or 1); secs: how long it takes to rock
   const palm = (x, y, x1, y1, Rp, lean, secs) => {
     const w = M * 0.021;
     trunks += `<path d="M${fx(x)} ${fx(y)}Q${fx(x + (x1 - x) * 0.12)} ${fx(y + (y1 - y) * 0.62)} ${fx(x1)} ${fx(y1)}" style="fill:none;stroke:${DARK};stroke-width:${fx(w)};stroke-linecap:round"/>`;
@@ -1574,7 +1591,8 @@ function lagoon(r) {
       palm(W * 1.02, H * 1.02, W * 0.9, H * 0.3, M * 0.3, -1, 8)
     : palm(-W * 0.06, H * 0.92, W * 0.07, H * 0.16, M * 0.4, 1, 7) +
       palm(W * 1.08, H * 0.98, W * 0.97, H * 0.4, M * 0.32, -1, 8);
-  // the bank: a dark hump in each bottom corner with grasses on it
+  // the bank: a dark hump from x0 to x1, `top` high, with grasses on it (there's one in each bottom
+  // corner)
   const bank = (x0, x1, top) => {
     const pts = [[x0, H + 6]];
     for (let i = 0; i <= 5; i++)
@@ -2259,7 +2277,10 @@ export const fireOf = (i, colours = FIRE_COLOURS) =>
         `<path d="${FIRES[i % 3]}" transform="translate(${fx(30 - 30 * x)} ${fx(60 - 60 * y)}) scale(${x} ${y})" style="fill:${colours[k]};fill-opacity:${o}"/>`
     )
     .join('');
-/** A flame, which of FIRES it is, `w` wide and `tall` high, standing at (x, y): it grows and sinks back as it flickers. */
+/**
+ * A flame standing at (x, y), `w` wide and `tall` high, that grows and sinks back as it flickers.
+ * i: which of FIRES it is; cls, vars: the class that makes it come and go, and its times.
+ */
 const lick = (i, x, y, w, tall, cls, vars) =>
   el(
     cls,
@@ -2595,6 +2616,10 @@ function whale(colour, lights = null) {
     `<circle cx="27" cy="2.4" r="1.15" style="fill:#07212d"/><circle cx="27.3" cy="2.1" r=".4" style="fill:#e0f5fa"/>` +
     `<path d="M18 9C17 18 10 27 0 31C-1 23 5 14 9 8.6Z" style="fill:#13404f"/>`;
   // rows of light: along its back, its side and its flipper
+  /**
+   * One spot of light about (x, y), in the colour c (a name in GLOW): R in
+   * radius, with a faint glow round it.
+   */
   const spot = (x, y, R, c) =>
     `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R * 3.2)}" style="fill:url(#bv-g-${c})"/>`;
   for (let i = 0; i < 15; i++) {
@@ -2664,7 +2689,7 @@ const DUMBO =
   '<path d="M-12 2C-14-12-8-20 0-20S14-12 12 2C12 8.500 7.500 12 0 12S-12 8.500-12 2Z" style="fill:url(#bv-dumbo)"/><path d="M-6.500-13.500C-4.500-16.500-1.500-17.800 1-17.800" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.600;stroke-linecap:round"/>' +
   '<circle cx="-5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="-6.500" cy="-.5" r="1" style="fill:#fff"/><circle cx="4.700" cy="-.5" r="1" style="fill:#fff"/>' +
   '<path d="M-1.600 4.600Q0 6 1.600 4.600" style="fill:none;stroke:#3a1026;stroke-width:.9;stroke-linecap:round"/><circle cx="-9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/><circle cx="9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/>';
-/** A dumbo octopus at (x, y), `s` across, hovering, flapping its ears. */
+/** A dumbo octopus at (x, y), `s` across, hovering (dx, dy: how far it drifts, in px) and flapping its ears. */
 const dumbo = (x, y, s, dx, dy) =>
   el(
     'bv-hover bv-idle',
@@ -2775,6 +2800,10 @@ function deepSea(r) {
   });
 
   // ---- the sea bed: far ridge, near ridge with vents and worms, rocks at the front
+  /**
+   * The points along a ridge: about `y` of the way down the screen, each up to
+   * `wob` (of M) higher or lower, and `step` (of M) apart.
+   */
   const ridge = (y, wob, step) => {
     const pts = [];
     const n = Math.max(6, Math.round(W / (M * step)));

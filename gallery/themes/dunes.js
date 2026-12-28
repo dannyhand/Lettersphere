@@ -118,7 +118,7 @@ function drawScene(r, W, H) {
       SOARER
     );
   }
-  /** Sand blowing off the crests of these rows of dunes. */
+  /** Sand blowing off the crests of the dunes in rows `from` to `to` (0: the farthest). */
   const plumes = (from, to) => {
     for (const [i, [x, y, row]] of peaks.entries()) {
       if (row < from || row > to || i % 2 || x < 0 || x > W) continue;
@@ -152,7 +152,10 @@ function drawScene(r, W, H) {
     front += trunk;
     crowns += crown;
   };
-  /** Put a tent there: how wide it is, in parts of the oasis's size. */
+  /**
+   * Put a tent up there (`what`, drawn `across` units wide), (dx, dy) from the oasis's middle and
+   * `size` wide, all three in parts of the oasis's own size.
+   */
   const pitch = (dx, dy, size, what, across) =>
     (front += put(what, oasis.x + oasis.s * dx, oasis.y + oasis.s * dy, (oasis.s * size) / across));
   palm(-0.42, -0.1, 0.82, -1, 6);
@@ -1014,7 +1017,7 @@ function water(x, y, w) {
   return `<path d="${shape(1.07, w * 0.012)}" style="fill:#cf9552"/><path d="${shape(1)}" style="fill:#3d9aa3"/><path d="${shape(0.93, w * 0.012)}" style="fill:#5fbcc0"/><path d="${shape(0.68, w * 0.022)}" style="fill:#93d6d3"/><path d="M${fx(x - w * 0.3)} ${fx(y + w * 0.03)}q${fx(w * 0.08)} ${fx(-w * 0.01)} ${fx(w * 0.16)} 0M${fx(x + w * 0.02)} ${fx(y + w * 0.062)}q${fx(w * 0.06)} ${fx(-w * 0.008)} ${fx(w * 0.12)} 0M${fx(x + w * 0.12)} ${fx(y - w * 0.01)}q${fx(w * 0.08)} ${fx(-w * 0.01)} ${fx(w * 0.17)} 0" style="fill:none;stroke:#fff;stroke-opacity:.85;stroke-width:${fx(w * 0.011)};stroke-linecap:round"/>`;
 }
 
-/** A tuft of grass growing at (0, 0), `size` px tall. */
+/** A tuft of grass growing at (0, 0), `size` px tall: n blades, by turns in two colours. */
 function grassTuft(r, size, [light, dark], n = 11) {
   const d = ['', ''];
   for (let i = 0; i < n; i++) {
@@ -1041,7 +1044,7 @@ const FENNEC =
   '<path d="M-20-47C-19-55-11-59-4-59C4-59 12-55 13-47C12-41 3-36-4-31.500C-10-36-19-41-20-47Z" style="fill:#f2c88f"/><path d="M-19.500-45C-14-46-8-42-4-36C0-42 7-46 12.500-45C9-39 2-35-4-31.500C-10-35-16-39-19.500-45Z" style="fill:#fff3df"/>' +
   '<ellipse cx="-11" cy="-47" rx="2.300" ry="2.800" style="fill:#2c1a12"/><ellipse cx="4" cy="-47" rx="2.300" ry="2.800" style="fill:#2c1a12"/><circle cx="-11.700" cy="-48" r=".8" style="fill:#fff"/><circle cx="3.300" cy="-48" r=".8" style="fill:#fff"/><path d="M-6.200-36.500Q-4-38-1.800-36.500Q-3-34-4-34Q-5-34-6.200-36.500Z" style="fill:#2c1a12"/>';
 
-/** One of its big ears: side -1 its left as we see it, 1 its right. */
+/** One of the fennec's big ears: side -1 its left as we see it, 1 its right. */
 const fennecEar = (side) =>
   `<g transform="translate(-3.500 0) scale(${side} 1)"><path d="M2-56C3-70 12-80 20-83C25-76 24-61 13.500-50Z" style="fill:#f2c88f"/><path d="M5-57C6.500-68 13-75 18.500-78C21.500-72 20-62 12-54Z" style="fill:#f7c4ab"/></g>`;
 
@@ -1185,14 +1188,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (dunes.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1259,6 +1269,8 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
  * A picture that rocks about its foot (dunes-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;
@@ -1272,7 +1284,10 @@ function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   });
 }
 
-/** Something growing in the sand, w x h px, in the middle of a square of `size` px, swaying a hair. */
+/**
+ * Something growing in the sand (`art`, seen through the viewBox `view`), w x h px, in the middle
+ * of a square of `size` px, swaying a hair.
+ */
 const leaning = (size, w, h, view, art) =>
   box(size, size, sprite('dunes-lean', (size - w) / 2, (size - h) / 2, w, h, view, art));
 

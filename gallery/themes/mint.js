@@ -466,11 +466,13 @@ export function fallingLeaves(w, h, seed = 5) {
 // ---------------- how they're drawn ----------------
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: mint-sway, or mint-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .mint-fall in mint.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: mint-sway, or mint-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .mint-fall
+ * in mint.css). --rs is where it rests when motion is reduced.
  */
 function drifter(
   r,
@@ -516,10 +518,11 @@ function butterflyWings(c, edge) {
 }
 
 /**
- * A mint leaf growing up from (0, 0), `L` long: teeth along its edges, one
- * half in the light and one in the shade, and puckered between its veins, as
- * mint's are. c: [light half, dark half, veins, where it shines]. Without the
- * last it's smooth (for a small one), and with only two it's plain (far off).
+ * A mint leaf growing up from (0, 0), `L` long: teeth along its edges, one half
+ * in the light and one in the shade, and puckered between its veins, as mint's
+ * are. Its colours: the light half, the dark half, the veins, and where it
+ * shines. Without the last it's smooth (for a small one), and with only two
+ * it's plain (far off).
  */
 function mintLeaf(L, [light, dark, vein, shine]) {
   const TEETH = 8;
@@ -730,14 +733,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (mint.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -792,6 +802,8 @@ function go(x, y, a, d) {
  * A picture that rocks about its foot (mint-vsway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

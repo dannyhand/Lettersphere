@@ -79,7 +79,10 @@ async def server(page, answer):
 
 
 async def keys(o, check):
-    """The keyboard."""
+    """The keyboard: typing and shuffling, a button that Tab led to, Enter and Space while a pop-up or the win
+    card is up, and "?" for Help. (`o`: the options; `check`: a lib.Checks, called with everything that's
+    looked at. The same for all the situations.)
+    """
     words = lib.level_words(4)
     async with lib.browser(o.engine, (1280, 800)) as (page, problems):
         await lib.open_game(page, lib.save(level=4), 'play')
@@ -170,7 +173,7 @@ async def keys(o, check):
 
 
 async def mouse(o, check):
-    """The other mouse buttons, and a second finger."""
+    """The other mouse buttons pick no letters, and a second finger does nothing during a swipe."""
     async with lib.browser(o.engine, (1280, 800)) as (page, problems):
         await lib.open_game(page, lib.save(level=4), 'play')
         wheel = await lib.wheel(page)
@@ -585,7 +588,9 @@ async def late(o, check):
 
 
 async def offline(o, check):
-    """Files that don't arrive."""
+    """Files that don't arrive (the levels, their packs, the Daily Puzzles): the game opens on the menu and says
+    so, and it has the levels once they come.
+    """
     async with lib.browser(o.engine) as (page, problems):
         lost = lambda route: route.abort()  # noqa: E731
         await page.context.route('**/data/levels/**', lost)
@@ -774,7 +779,9 @@ async def unlocked(o, check):
 
 
 async def end(o, check):
-    """The last level there is."""
+    """The last level there is: nothing comes after it, the menu says that all are done, Play leads to Level
+    Select, and the pages that count levels and stars still open.
+    """
     index = json.loads((lib.REPO / 'data/levels/index.json').read_text())
     last = max(p['last'] for p in index['packs'])
     async with lib.browser(o.engine) as (page, problems):
@@ -1040,7 +1047,9 @@ MORE = ['unlockAll', 'progress', 'bulbs', 'bonusSeen', 'found', 'dailyDone', 'da
 
 
 def spoil(value, dice, depth=0):
-    """The value with something wrong somewhere in it."""
+    """The value with something wrong somewhere in it, at most five levels down (`depth`: how far down this is).
+    dice: the random numbers.
+    """
     if depth < 5 and dice.random() < 0.75:
         if isinstance(value, dict) and value:
             key = dice.choice(list(value))

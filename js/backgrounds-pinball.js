@@ -144,7 +144,9 @@ function playBall(r, t) {
   let bounced = false;
   const low = Math.min(guides[0][1], ...slings.map((s) => s[0][1])) - ball * 2;
   // the ball touches something at (px, py): put it just outside (`reach` away)
-  // and bounce it off, keeping `keep` of its speed; `kick`: at least this fast
+  // and bounce it off, keeping `keep` of its speed; `kick`: at least this fast.
+  // Returns whether it did (it doesn't when the ball was already on its way
+  // out)
   const bounce = (px, py, reach, keep, kick = 0) => {
     const d = Math.hypot(x - px, y - py) || 1;
     const nx = (x - px) / d;
@@ -160,7 +162,8 @@ function playBall(r, t) {
     vy += (out - into) * ny;
     return true;
   };
-  // bounce off the line x1, y1, x2, y2 if the ball is touching it
+  // bounce off the line x1, y1, x2, y2 if the ball is touching it (keep, kick: as for bounce);
+  // returns whether it did
   const line = (x1, y1, x2, y2, keep, kick) => {
     const [px, py] = nearest(x, y, x1, y1, x2, y2);
     return Math.hypot(x - px, y - py) < ball && bounce(px, py, ball, keep, kick);
@@ -256,7 +259,10 @@ function goodGame(r, t) {
 
 // ---------------- drawing ----------------
 
-/** A neon tube along the path d: a wide soft glow, a tighter one, the tube, and its white-hot middle. */
+/**
+ * A neon tube along the path d: a wide soft glow, a tighter one, the tube, and its white-hot
+ * middle. fill: a colour inside it; glow, hot: how strong the glow and that middle are.
+ */
 function tube(d, colour, w, { fill = 'none', glow = 1, hot = 0.75 } = {}) {
   // one pass along the path: k times the tube's width, at opacity o
   const line = (k, o, c = colour, f = 'none') =>

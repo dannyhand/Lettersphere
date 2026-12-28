@@ -132,13 +132,13 @@ export class Board {
     }
   }
 
-  /** Rockets: squares (keys) that carry one, drawn like the light bulbs. */
+  /** Put a rocket on these squares (keys), and nowhere else. They're drawn like the light bulbs. */
   setRockets(keys) {
     this.el.querySelectorAll('.cell.rocket').forEach((c) => c.classList.remove('rocket'));
     for (const key of keys) this.cells.get(key)?.el.classList.add('rocket');
   }
 
-  /** Show word `wi`'s letters, one after another (45 ms apart) when animated. */
+  /** Show word `wi`'s letters: one after another (45 ms apart), or with `animate` false all at once. */
   showWord(wi, animate = true) {
     const pops = []; // the squares to animate, started together (see replay)
     Board.cellsOf(this.level.words[wi]).forEach((key, i) => {

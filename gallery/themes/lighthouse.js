@@ -788,7 +788,7 @@ export function rocks(w, h, seed = 9) {
 // the scene keeps them until its win is played.
 const layout = {};
 
-/** A row of small waves, w wide: little crests one after another. */
+/** A row of small waves, w wide: little crests about `amp` high, one after another, `step` or so apart. */
 function crests(r, w, step, amp) {
   let d = '';
   for (let x = 0; x < w; x += step * between(r, 0.8, 1.6)) {
@@ -1077,14 +1077,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (lighthouse.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1107,9 +1114,9 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -1127,7 +1134,7 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
-/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;

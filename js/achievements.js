@@ -29,7 +29,9 @@ function isChallenge(n) {
   return yes;
 }
 
-// what each one measures, worked out once per check
+// What the achievements go by, all worked out now from what the game keeps (scores, stats, words
+// found, themes...): { levels: 131, stars: 1204, ... }. The names are the ones LIST uses below
+// ("fact"). Worked out once per check, not once per achievement.
 function facts() {
   const all = Scores.all();
   let perfect = 0;

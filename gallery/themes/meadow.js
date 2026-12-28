@@ -107,7 +107,11 @@ function drawScene(r, W, H) {
     [0, '#a5d877'],
     [1, '#7fbf55'],
   ])}</defs><path d="${under(hazy)}" style="fill:url(#meadow-haze)"/>`;
-  /** Round bushes and trees along a ridge from x0 to x1, about `size` px each: their shade, themselves, and the light on them. */
+  /**
+   * Round bushes and trees along a ridge (`line(x)`: its height) from x0 to x1, about `size` px
+   * each: their shade, themselves, and the light on them. gap: how far apart they are (1: side by
+   * side).
+   */
   const hedge = (line, x0, x1, size, [shade, green, light], gap = 1) => {
     let [a, b, c] = ['', '', ''];
     for (let x = x0; x < x1; x += size * between(r, 0.6, 1.3) * gap) {
@@ -916,7 +920,7 @@ function meadowPaths(tufts, flowers, H) {
     const key = `${Math.floor(Math.min(y, H) / DEEP)} ${color}`;
     paths.set(key, (paths.get(key) ?? '') + d);
   };
-  /** Those paths as elements, the far ones first. */
+  /** Those paths as elements, the far ones first. look: more CSS for each of them. */
   const drawn = (paths, look = '') =>
     [...paths]
       .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
@@ -943,7 +947,10 @@ function tallGrass(r, gw, gh, n) {
   return blades;
 }
 
-/** A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. */
+/**
+ * A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. wide: the more,
+ * the broader it is.
+ */
 function blade(x, y, long, a, wide = 0.16) {
   const [ex, ey] = go(x, y, a, long);
   const [ax, ay] = go(x, y, a - 26, long * (0.5 + wide));
@@ -1196,7 +1203,7 @@ const RABBIT =
   '<path d="M-24-36C-25-45-16-51-6-50C4-49 8-41 5-34C1-28-10-25-17-28C-21-30-24-33-24-36Z" style="fill:#c4966c"/><path d="M-24-36C-22-39-17-38-14-34C-12-31-12-28-14-27.500C-19-28-24-32-24-36Z" style="fill:#f1ddc4"/>' +
   '<ellipse cx="-11.500" cy="-40" rx="2.500" ry="3" style="fill:#2c1a16"/><circle cx="-12.400" cy="-41.200" r=".9" style="fill:#fff"/><path d="M-25.500-37.500Q-23-39-21.500-37Q-22.500-35-24-35Q-25.800-35.500-25.500-37.500Z" style="fill:#e98a93"/><path d="M-23-34Q-21-32-18.500-32.500" style="fill:none;stroke:#8a5f45;stroke-width:.9;stroke-linecap:round"/><ellipse cx="-6" cy="-33.500" rx="3" ry="2" style="fill:#eda98f;fill-opacity:.6"/>';
 
-/** One of its ears; far: the one on its other side. */
+/** One of the rabbit's ears; far: the one on its other side. */
 const rabbitEar = (far) =>
   far
     ? '<path d="M-1-47C-1-60 6-72 13-73C17-66 13-52 5-45Z" style="fill:#a97a54"/>'
@@ -1342,14 +1349,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (meadow.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1376,9 +1390,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -1399,6 +1413,8 @@ function go(x, y, a, d) {
  * A picture that rocks about its foot (meadow-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

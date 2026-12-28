@@ -154,7 +154,9 @@ for lst in [*cands.values(), *outside.values()]:
 # Every meaning counts, including "plural of …" ones (not sexual by themselves):
 # "stones" = plural of stone + slang for testicles -> stays.
 def page_order(lst):
-    # Wiktionary's own order (rank[2]), so "plural of boy" counts as the main meaning of "boys"
+    """A word's meanings in the order they have on Wiktionary's page, so that "plural of boy" counts as the
+    main meaning of "boys". (`lst` has the candidates best first: rank[2] is where each was on the page.)
+    """
     return sorted(lst, key=lambda c: c[0][2])
 
 

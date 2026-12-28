@@ -112,7 +112,7 @@ const edits = { js: [], css: [] }; // [[the text that's there, the text to put i
   }
 }
 
-/** Text as comment lines that each start with `start`, 80 characters wide at most. */
+/** Text as comment lines that each start with `start`, `width` characters wide at most. */
 function wrap(text, start, width = 80) {
   const lines = [];
   let line = '';
@@ -510,7 +510,7 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return \`<svg style="position:absolute;left:0;top:\${y}px;width:100%;height:\${h}px" viewBox="0 \${y} \${fx(W)} \${h}" preserveAspectRatio="none">\${inner}</svg>\`;
 };`,
-  band: `/** A strip (as \`strip\`) that moves or fades: an element no bigger than the strip itself. */
+  band: `/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from \`top\` down to \`bottom\`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;
@@ -659,10 +659,13 @@ const WIN_MS = 4000;
 /** Does the device, or the page, ask for less motion? */
 const still = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.reduce-motion');`;
-/** Its text for a theme that a script paints, */
+/** The win's part of the .js for a theme that a script paints: the scene's own element plays it. */
 const paintedWin = () =>
   winHead.replace('@@BODY', `  return place.querySelector('${id}-view')?.celebrate() ?? false;`);
-/** and for any other: with what plays the win's pieces. */
+/**
+ * The win's part of the .js for any other theme: win(), which puts the win's pieces in the scene
+ * and takes them away again, and what makes them and the scene's own animations keep time.
+ */
 const winPart = () => `${winHead.replace(
   '@@BODY',
   () => `  const scene = place.querySelector('.${id}-scene');
@@ -820,7 +823,7 @@ js = edited(js, 'js');
 }
 js = js.replace(/\n{3,}/g, '\n\n');
 
-/** The finished text with the recipe's changes made to it. */
+/** The finished text of the theme's file (`kind`: 'js' or 'css') with the recipe's changes made to it. */
 function edited(code, kind) {
   for (const [from, to] of edits[kind]) {
     const times = code.split(from).length - 1;

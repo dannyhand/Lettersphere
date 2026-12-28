@@ -112,7 +112,7 @@ function drawScene(r, W, H) {
   // each grows from
   const ss = M * 0.78;
   const size = { width: `${fx(ss)}px`, height: `${fx(ss)}px` };
-  /** One of them. */
+  /** Spray number `i`, growing out of the top left corner of its box (the second one's box is turned round). */
   const spray = (i) =>
     `<svg viewBox="0 0 ${fx(ss)} ${fx(ss)}">${flowerSpray(r, `watercolor-y${i}`, ss)}</svg>`;
   return (
@@ -443,7 +443,7 @@ function wash(r, id, color, second, R = 38, lumps = 0.13) {
   const turn = r() * 7;
   /** The point `out` of the way from the middle to the edge, `a` radians round from where the second paint comes in. */
   const at = (a, out) => [50 + Math.cos(turn + a) * R * out, 50 + Math.sin(turn + a) * R * out];
-  /** A soft round spot, a gradient of these stops, `rad` across round a point. */
+  /** A soft round spot: a gradient of these stops, `rad` in radius about a point. */
   const spot = (name, [x, y], rad, stops) =>
     `<radialGradient id="${id}${name}" gradientUnits="userSpaceOnUse" cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad)}">${stops}</radialGradient>`;
   const shape = puddle(r, 50, 50, R * between(r, 0.96, 1.08), R * between(r, 0.8, 0.98), lumps, 0.012, 72);
@@ -718,7 +718,10 @@ const HUMMING_WING = (() => {
 /** The hummingbird, `size` px long, its bill's tip at (x, y), its wings beating. way: 1 to look left, -1 to look right. */
 function hummingbird(x, y, size, way = 1) {
   const k = size / 100;
-  /** A wing: how it lies when it's up, and which one it is (the far one is behind). */
+  /**
+   * One of its wings, beating. cls: which one it is ('watercolor-farwing' lies behind the body), and how it
+   * lies when it's up.
+   */
   const beating = (cls) =>
     sprite(cls, 53 * k, 48 * k, 60 * k, 70 * k, '-6 -62 60 70', HUMMING_WING, {
       'transform-origin': `${fx(6 * k)}px ${fx(62 * k)}px`,
@@ -788,7 +791,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (watercolor.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

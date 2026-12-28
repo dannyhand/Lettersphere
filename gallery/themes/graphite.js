@@ -634,6 +634,7 @@ function table(r, q, x, y, rx, ry) {
 // Studies of solids in pencil, about (0, 0) and roughly q from the middle to
 // an edge. `id` names their clip paths, so no two on screen share one.
 const SOLIDS = {
+  /** A ball: shaded with lines two ways. */
   ball(r, q, id) {
     /** The light on the ball at (x, y): most where it faces the lamp, and a little thrown back up by the table. */
     const tone = (x, y) => {
@@ -649,6 +650,7 @@ const SOLIDS = {
       sketch(ring(0, 0, q), 1.1, 0.5)
     );
   },
+  /** A box seen from above one corner: its top in the light, its right side in the shade. */
   box(r, q, id) {
     const [A, B, C, D] = [
       [-0.95, -0.42],
@@ -656,7 +658,7 @@ const SOLIDS = {
       [1.02, -0.55],
       [-0.05, -0.85],
     ].map(([x, y]) => [q * x, q * y]);
-    /** The corner under one of the top's corners. */
+    /** The corner under one of the top's corners, or a place `t` of the way down to it. */
     const down = ([x, y], t = 1) => [x, y + q * 1.12 * t];
     const sides = [
       [closed([A, B, C, D]), 74, () => 0.82],
@@ -675,6 +677,7 @@ const SOLIDS = {
       sketch(sides.map(([d]) => d).join(''), 1.2, 0.65)
     );
   },
+  /** A cone, darker round its right side. */
   cone(r, q, id) {
     const [w, top, foot] = [q * 0.8, -q * 1.35, q * 0.62];
     const d = `M0 ${fx(top)}L${fx(w)} ${fx(foot)}A${fx(w)} ${fx(w * 0.3)} 0 0 1 ${fx(-w)} ${fx(foot)}Z`;
@@ -692,7 +695,7 @@ const SOLIDS = {
       sketch(d, 1.1, 0.55)
     );
   },
-  /** Twenty triangles, each shaded its own way. */
+  /** A solid with twenty sides (an icosahedron), each a triangle shaded its own way. */
   gem(r, q, id) {
     const g = (1 + Math.sqrt(5)) / 2;
     const corners = [];
@@ -837,7 +840,11 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (graphite.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -901,9 +908,9 @@ function cluster(cls, cx, cy, bits, vars = {}) {
   );
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

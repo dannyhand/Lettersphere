@@ -75,7 +75,10 @@ function drawScene(r, W, H) {
     );
   }
   // the orchard, two rows of it
-  /** n trees along y, between s0 and s1 tall (of the screen's shorter side). */
+  /**
+   * n trees along y, between s0 and s1 tall (of the screen's shorter side), in `colours` ([dark,
+   * lit]); fruit: with plums on them.
+   */
   const row = (n, y, s0, s1, colours, fruit) =>
     Array.from({ length: n }, (_, i) => {
       const s = M * between(r, s0, s1);
@@ -484,7 +487,10 @@ const PLUM_EDGE = '#22132f';
 
 const PLUM_SHAPE = 'M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C-23 48 -47 32 -46 -3C-45 -46 -10 -50 0 -41Z';
 
-/** A plum in a 100-wide drawing about (0, 0), in flat colours: two lobes, a shine, a stalk (unless it hangs from one). */
+/**
+ * A plum in a 100-wide drawing about (0, 0), in flat colours (i: which of PLUMS): two lobes, a
+ * shine, and a `stalk`, unless it hangs from one.
+ */
 const plumFruit = (i = 0, stalk = true) => {
   const [lit, shade, shine] = PLUMS[i % PLUMS.length];
   return (
@@ -621,11 +627,13 @@ const PLUM_LANTERN =
   '<path d="M0-40V-16" style="stroke:#8a7a4a;stroke-width:1.2"/><path d="M-5-10Q-5-17 0-17T5-10" style="stroke:#e0b46a;stroke-width:1.4"/><path d="M-6-10H6L7-7H-7ZM-7 9H7L8 13H-8Z" style="fill:#b98044"/><path d="M-6-7H6V9H-6Z" style="fill:#ffd98a"/><path d="M0-4Q4 1 0 6Q-4 1 0-4Z" style="fill:#fff6dc"/><path d="M-6-7V9M6-7V9" style="stroke:#8f5f30;stroke-width:1.4"/>';
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: plum-sway, or plum-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .plum-fall in plum.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: plum-sway, or plum-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .plum-fall
+ * in plum.css). --rs is where it rests when motion is reduced.
  */
 function drifter(
   r,
@@ -676,14 +684,21 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (plum.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -740,6 +755,8 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
  * A picture that rocks about its foot (plum-vsway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

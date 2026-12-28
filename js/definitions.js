@@ -144,7 +144,10 @@ export const Definitions = {
   },
 };
 
-/** Kept for the Dictionary page: just the meaning strings. */
+/**
+ * A word's definitions as plain text, for the Dictionary page: ["(noun) A mammal…", …], or null if
+ * there are none.
+ */
 export async function getDefinitions(word) {
   const defs = await Definitions.get(word);
   return defs ? defs.map((d) => `(${d.pos}) ${d.text}`) : null;

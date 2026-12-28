@@ -98,8 +98,10 @@ function drawScene(r, W, H) {
       }
     );
   }
-  // hills: slabs of clay: [where their top is, how high its lumps are, how many, where they start, colour]
-  /** One of them. */
+  /**
+   * One of the hills, a slab of clay: where its top is (px), how high its lumps are (of M), how
+   * many, where in a wave they start, and its colour.
+   */
   const slab = (base, amp, n, ph, c) => claySlab(W, H, base, M * amp, n, ph, c, M * 0.012);
   h += strip(W, H, slab(H * 0.845, 0.055, 4, 0.6, C.teal), H * 0.845 - M * 0.08);
   // trees, rocking on the spot: [x (of M), y, size, colour]
@@ -458,7 +460,8 @@ const ball = (x, y, R, colour) => lump(`${ring(x, y, R)}Z`, colour, R * 0.16);
  * the light along its top, and the dents left by the fingers that rolled it.
  */
 function coil(d, w, colour) {
-  // the same line again: its colour, width, strength and how far it's shifted
+  // the same line again: its colour, width, strength, how far it's shifted, and its dashes (none: a
+  // whole line)
   const line = (c, k, o = 1, dx = 0, dy = 0, dash = '') =>
     `<path d="${d}" transform="translate(${fx(dx)} ${fx(dy)})" style="fill:none;stroke:${c};stroke-opacity:${o};stroke-width:${fx(k)};stroke-linecap:round;stroke-linejoin:round${dash && `;stroke-dasharray:${dash}`}"/>`;
   return (
@@ -615,14 +618,21 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (clay.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -665,9 +675,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

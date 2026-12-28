@@ -77,7 +77,11 @@ public class GameSavesPlugin extends Plugin {
             });
     }
 
-    /** Play Games signs players in by itself when the app starts; this is for someone who said no then. */
+    /**
+     * Show Play Games' own sign-in. (It signs players in by itself when the app starts; this is for
+     * someone who said no then.) Resolves { signedIn }, and when that's false, { error } with Play
+     * Games' reason. Never rejects.
+     */
     @PluginMethod
     public void signIn(PluginCall call) {
         JSObject out = new JSObject();

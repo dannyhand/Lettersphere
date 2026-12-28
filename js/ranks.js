@@ -196,8 +196,9 @@ function figure(id) {
 export const Ranks = {
   /**
    * Bring the saved record up to date with the stars held now: a higher total
-   * is noted, and each milestone it passes gets its date. Called when the game
-   * starts and after every win. Returns true if anything changed.
+   * is noted, and each milestone it passes gets its date. Called whenever the
+   * menu or the sky page comes up, and after every win. Returns true if
+   * anything changed.
    */
   update() {
     const s = saved();

@@ -23,7 +23,11 @@ async function getDaily(day) {
   return dailyPack.puzzles[day - 1];
 }
 
-/** n = level number, or "d12" for puzzle-of-the-day 12. */
+/**
+ * Show a puzzle solved: its crossword, its letters and its words. `n`: a level's number, or "d12"
+ * for Daily Puzzle number 12. It goes in the address too (#12, #d12), so the page can be linked to
+ * there.
+ */
 async function open(n) {
   const isDaily = typeof n === 'string';
   const level = isDaily ? await getDaily(Number(n.slice(1))) : await Levels.get(n);

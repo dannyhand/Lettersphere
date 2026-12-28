@@ -178,8 +178,8 @@ async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=No
 
 
 async def serve(route, root, app=None):
-    """Answer a request from the files in `root`: 404 for what isn't there, and "not available" for
-    the game's server. (empty.html is a page with nothing on it.)
+    """Answer a request from the files in `root`: 404 for what isn't there, and "not available" for the game's
+    server. app: 'android' answers as that app does. (empty.html is a page with nothing on it.)
     """
     path = route.request.url[len(SITE):].split('?')[0].split('#')[0]
     if app == 'android' and '.' not in path.rstrip('/').split('/')[-1]:
@@ -209,7 +209,9 @@ NOT_OURS = (
 
 
 def noted(kind, text, problems):
-    """Keep an error, unless it's one that says nothing about the game."""
+    """Add an error (`kind`: what sort it is, `text`: what it says) to `problems`, unless it's one that says
+    nothing about the game.
+    """
     if not any(words in text for words in NOT_OURS):
         problems.append(f'{kind}: {text[:300]}')
 
@@ -479,7 +481,7 @@ class Checks:
         self.wrong = 0
 
     def __call__(self, what, right, seen=''):
-        """Say whether something is as it should be (and what was there, if not)."""
+        """Say whether something (`what`) is as it should be (`right`), and what was `seen` instead, if not."""
         self.wrong += not right
         print(f'✓ {what}' if right else f'✗ {what}: {seen}')
 

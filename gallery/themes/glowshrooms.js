@@ -1051,7 +1051,10 @@ const CAP_SPOTS = [
   [0.19, 0.24, 0.6],
 ];
 
-/** A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. */
+/**
+ * A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. hue: the light it
+ * gives, one of GLOW; lean: how far it leans (degrees).
+ */
 function parasol(r, x, y, h, cw, hue, lean) {
   const c = GLOW[hue];
   const ch = cw * 0.44; // the cap's height
@@ -1095,7 +1098,10 @@ function parasol(r, x, y, h, cw, hue, lean) {
   );
 }
 
-/** A bell mushroom: a tall ribbed cap, cw wide, on a thin bent stem h high. */
+/**
+ * A bell mushroom standing at (x, y): a tall ribbed cap, cw wide, on a thin bent stem h high. hue,
+ * lean: as for a parasol.
+ */
 function bell(r, x, y, h, cw, hue, lean) {
   const c = GLOW[hue];
   const ch = cw * 1.12;
@@ -1117,7 +1123,7 @@ function bell(r, x, y, h, cw, hue, lean) {
   );
 }
 
-/** A little round mushroom, s across, standing at (x, y). */
+/** A little round mushroom, s across, standing at (x, y). hue, lean: as for a parasol. */
 function button(x, y, s, hue, lean = 0) {
   return (
     `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(lean)})">` +
@@ -1147,9 +1153,9 @@ function bracket(x, y, w, hue, dir) {
 }
 
 /**
- * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the
- * start and w1 at the end. Returns its outline and the points along its
- * upper side (where things can grow).
+ * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the start
+ * and w1 at the end. Returns its outline and the points along its upper side
+ * (where things can grow). n: how many steps the curve is drawn in.
  */
 function limb(p0, p1, p2, w0, w1, n = 14) {
   const up = [];
@@ -1469,7 +1475,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (glowshrooms.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -1506,9 +1516,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

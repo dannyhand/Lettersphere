@@ -136,7 +136,7 @@ function load() {
   return { earned, unlocked: bought, perks: [...new Set(perks)], free: [...new Set(free)], vouchers };
 }
 
-// tokens a list of perks cost; what debug mode unlocked (kept apart from the real ones)
+// How many tokens these perks (a list of ids) cost together.
 const cost = (perks) => perks.reduce((sum, id) => sum + PERKS[id].cost, 0);
 /** The themes unlocked with debug mode's test tokens (forgotten when debug mode is switched on or off). */
 const debugThemes = () => Store.get('themeDebugUnlocked', []);
@@ -232,9 +232,10 @@ export const Unlocks = {
   },
 
   /**
-   * Give back every token spent: all extra themes and perks lock again (in
-   * debug mode, what was bought there), except any perks in `keep` (e.g.
-   * ['streakShield']). Returns how many tokens came back.
+   * Give back every token spent: the themes and perks bought with them lock
+   * again (in debug mode, what was bought there), except any perks in `keep`
+   * (e.g. ['streakShield']). What an event gave stays the player's. Returns how
+   * many tokens came back.
    */
   refundAll(keep = []) {
     const before = this.used();
@@ -291,7 +292,7 @@ export const Unlocks = {
     return load().vouchers;
   },
 
-  /** An event's free theme of the player's choice (picked later, in Themes & Perks). */
+  /** An event's free theme of the player's choice, or `n` of them (picked later, in Themes & Perks). */
   addVoucher(n = 1) {
     const s = load();
     Store.set('themeTokens', { ...s, vouchers: s.vouchers + n });
@@ -357,7 +358,10 @@ export const Unlocks = {
     return true;
   },
 
-  /** Give one perk back (its tokens return), e.g. Theme Shuffle with no groups left. */
+  /**
+   * Give one perk back: it's locked again, and its tokens return. Returns how many (0 if it isn't
+   * the player's to give back: not bought, free, or part of Unlock Everything).
+   */
   refundPerk(id) {
     if (!this.ownsPerk(id) || this.packOwned() || PERKS[id].free) return 0;
     if (this.debug && debugPerks().includes(id)) {

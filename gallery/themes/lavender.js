@@ -601,7 +601,10 @@ function lavenderStalk(r, x, y, tall, lean, bud) {
     const t = k / (rings - 1);
     const [bx, by, a] = on(t ** 1.12 * spike);
     const s = bud * (0.5 + 0.62 * Math.sin((0.16 + t * 0.66) * Math.PI));
-    /** A floret of the ring: `side` across it (-1 to 1), `up` along the stem, turned `turn`, and how wide and long. */
+    /**
+     * A floret of the ring: `side` across it (-1 to 1), `up` along the stem, turned `turn` degrees;
+     * rx, ry: half its width and half its length.
+     */
     const floret = (side, up, turn, rx, ry) => {
       const [px, py] = go(...go(bx, by, a + 90, side * s), a, up * s);
       return oval(px, py, s * rx, s * ry, a + turn);
@@ -688,7 +691,7 @@ function farmhouse(x, y, w) {
   /** A box from (a, b) to (c, d), in parts of the house's width and height, from its bottom left. */
   const part = (a, b, c, d, fill) =>
     `<rect x="${fx(x + a * w)}" y="${fx(y - d * h)}" width="${fx((c - a) * w)}" height="${fx((d - b) * h)}" style="fill:${fill}"/>`;
-  /** A roof: four corners, the same way. */
+  /** A roof: its corners ([across, up] each, measured the same way), and its colour. */
   const roof = (points, fill) =>
     `<path d="M${points.map(([a, b]) => `${fx(x + a * w)} ${fx(y - b * h)}`).join('L')}Z" style="fill:${fill}"/>`;
   let windows = '';
@@ -966,7 +969,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (lavender.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

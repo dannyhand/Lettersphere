@@ -969,7 +969,10 @@ function crystal(r, w, h, gem, lit) {
   const ax = w * between(r, -0.1, 0.14);
   // where the point begins, on each edge of the column
   const [sl, s1, s2, sr] = [0.74, 0.7, 0.72, 0.78].map((f) => h * (f + between(r, -0.015, 0.015)));
-  /** One face of the column, from xa to xb in the colour `c`, and above it the slanting face that runs up to the point, in `top`. */
+  /**
+   * One face of the column, from xa (`ya` high) to xb (`yb` high) in the colour `c`, and above it
+   * the slanting face that runs up to the point, in `top`.
+   */
   const face = (xa, ya, xb, yb, c, top) =>
     `<path d="M${fx(xa)} 0V${fx(-ya)}L${fx(xb)} ${fx(-yb)}V0Z" style="fill:${c}"/><path d="M${fx(xa)} ${fx(-ya)}L${fx(ax)} ${fx(-h)}L${fx(xb)} ${fx(-yb)}Z" style="fill:${top}"/>`;
   // cracks inside it, catching the light
@@ -1058,8 +1061,8 @@ function boulder(r, x, y, w, h, gem) {
 
 /**
  * The edge of the cave's near rock, in faces: `edge` is a line of points along
- * it, and the rock goes back from there by `way` ([x, y] in px), darker and
- * darker, in `rows` rows of faces.
+ * it, and the rock goes back from there by (wx, wy) px, darker and darker, in
+ * `rows` rows of faces.
  */
 function rockEdge(r, edge, [wx, wy], rows) {
   const lots = ROCK.map(() => '');
@@ -1115,7 +1118,10 @@ function dripstone(r, x, y, w, h) {
 
 /** Several dripstones as an SVG, in three colours: the stone, its lit side, and the rings. */
 const dripstones = (list, [stone, side, rings]) => {
-  /** One of the three, from all of them. */
+  /**
+   * One of those three (k: 0 the stone, 1 its lit side, 2 the rings), of all the dripstones
+   * together, as one path.
+   */
   const all = (k) => list.map((d) => d[k]).join('');
   return `<path d="${all(0)}" style="fill:${stone}"/><path d="${all(1)}" style="fill:${side}"/><path d="${all(2)}" style="fill:none;stroke:${rings};stroke-width:1"/>`;
 };
@@ -1213,14 +1219,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (crystal-cave.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1280,7 +1293,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
@@ -1303,9 +1319,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -1316,7 +1332,7 @@ const gradientStops = (stops) =>
     .join('');
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
-/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;

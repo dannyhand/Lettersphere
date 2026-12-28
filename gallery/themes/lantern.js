@@ -529,11 +529,13 @@ export const poleLantern = (size) =>
 // ---------------- how they're drawn ----------------
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: lantern-sway, or lantern-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .lantern-fall in lantern.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: lantern-sway, or lantern-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .lantern-fall
+ * in lantern.css). --rs is where it rests when motion is reduced.
  */
 function drifter(
   r,
@@ -661,14 +663,21 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (lantern.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -700,9 +709,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -721,7 +730,7 @@ function gradientStops(stops) {
 function defs(inner) {
   return `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
 }
-/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;

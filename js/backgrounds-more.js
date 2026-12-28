@@ -796,7 +796,7 @@ function notebookWin(r, W, H) {
   );
   // the two pencils, each with its point where the line is
   const [long, w] = [M * 0.42, M * 0.042];
-  /** One of them, leaning to the right, its point at (0, 0). */
+  /** One of the two pencils (`drawing`), leaning to the right, its point at (0, 0). */
   const held = (drawing) =>
     `<svg viewBox="${fx(-w)} ${fx(-long)} ${fx(long)} ${fx(long + w)}"><g transform="rotate(126) translate(${fx(-long)} 0)">${drawing}</g></svg>`;
   const box = {
@@ -946,7 +946,7 @@ function wash(r, id, color, second, R = 38, lumps = 0.13) {
   const turn = r() * 7;
   /** The point `out` of the way from the middle to the edge, `a` radians round from where the second paint comes in. */
   const at = (a, out) => [50 + Math.cos(turn + a) * R * out, 50 + Math.sin(turn + a) * R * out];
-  /** A soft round spot, a gradient of these stops, `rad` across round a point. */
+  /** A soft round spot: a gradient of these stops, `rad` in radius about a point. */
   const spot = (name, [x, y], rad, stops) =>
     `<radialGradient id="${id}${name}" gradientUnits="userSpaceOnUse" cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad)}">${stops}</radialGradient>`;
   const shape = puddle(r, 50, 50, R * between(r, 0.96, 1.08), R * between(r, 0.8, 0.98), lumps, 0.012, 72);
@@ -1217,7 +1217,10 @@ const HUMMING_WING = (() => {
 /** The hummingbird, `size` px long, its bill's tip at (x, y), its wings beating. way: 1 to look left, -1 to look right. */
 function hummingbird(x, y, size, way = 1) {
   const k = size / 100;
-  /** A wing: how it lies when it's up, and which one it is (the far one is behind). */
+  /**
+   * One of its wings, beating. cls: which one it is ('bm-farwing' lies behind the body), and how it
+   * lies when it's up.
+   */
   const beating = (cls) =>
     sprite(cls, 53 * k, 48 * k, 60 * k, 70 * k, '-6 -62 60 70', HUMMING_WING, {
       'transform-origin': `${fx(6 * k)}px ${fx(62 * k)}px`,
@@ -1328,7 +1331,7 @@ function watercolor(r) {
   // each grows from
   const ss = M * 0.78;
   const size = { width: `${fx(ss)}px`, height: `${fx(ss)}px` };
-  /** One of them. */
+  /** Spray number `i`, growing out of the top left corner of its box (the second one's box is turned round). */
   const spray = (i) => `<svg viewBox="0 0 ${fx(ss)} ${fx(ss)}">${flowerSpray(r, `bm-y${i}`, ss)}</svg>`;
   return (
     h +
@@ -1435,7 +1438,7 @@ function watercolorWin(r, W, H) {
 
 const COBALT = { deep: '#1b3a8a', mid: '#2f5bb5', light: '#7f9dd6', pale: '#c3d2ee', wash: '#e3ebf8' };
 const BRUSH = `stroke:${COBALT.deep};stroke-linecap:round;stroke-linejoin:round`;
-/** A shape painted in one of the blues (none: only its outline), with an outline this wide in deep blue. */
+/** A shape painted in one of the blues (c; none: only its outline), with an outline `w` wide in deep blue. */
 const paint = (d, c, w = 1.4) =>
   `<path d="${d}" style="fill:${c ? COBALT[c] : 'none'};${BRUSH};stroke-width:${w}"/>`;
 /** Painted without an outline: a wash. */
@@ -1790,7 +1793,7 @@ const CANAL =
     .map(([x, y, k, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${TULIP}</g>`)
     .join('');
 
-/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. This solid (0 to 1) is how strong its paint is. */
+/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. solid (0 to 1): how strong its paint is. */
 function chinaPlate(cx, cy, R, solid) {
   const q = R / 100;
   /** A point so far out (100 is the rim) and `a` degrees round. */
@@ -1841,7 +1844,10 @@ const platePaint = () =>
     [0.2, 0, 0.8, 1]
   ) +
   '<clipPath id="bm-well"><circle r="68"/></clipPath>';
-/** The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. */
+/**
+ * The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. solid:
+ * how strong they are; cls: the class that turns them.
+ */
 const millSails = (cx, cy, R, solid, secs, cls = 'bm-sails') => {
   const k = (R / 100) * 0.68 * 1.15;
   const s = k * 84;
@@ -2047,7 +2053,7 @@ const SCALLOP = (() => {
     if (i) ribs += `M50 86L${at(i / n, 0.98)}`;
   }
   d += 'Z';
-  /** A band where it stopped growing for a while, k of the way out. */
+  /** A band across the fan, where the shell stopped growing for a while, k of the way out. */
   const growth = (k) => 'M' + Array.from({ length: 17 }, (_, i) => at(0.04 + (i / 16) * 0.92, k)).join('L');
   return {
     d,
@@ -2104,7 +2110,7 @@ const STARFISH = (() => {
   let d = '';
   let bumps = '';
   const bend = [3, -6, 5, -3, 6];
-  /** A point at `turn` arms round, `out` from the middle. */
+  /** A point at `turn` arms round (and `by` degrees more), `out` from the middle. */
   const at = (turn, out, by = 0) => {
     const a = -Math.PI / 2 + turn * Math.PI * 0.4 + (by * Math.PI) / 180;
     return [fx(50 + Math.cos(a) * out), fx(52 + Math.sin(a) * out)];
@@ -2147,7 +2153,7 @@ const GULL = (() => {
   const wing = 'M0-9C8-12 16-17 25-16 37-15 49-9 58 1 48-2 38-3 28-1 18 1 10 5 4 9L0 9Z';
   const body =
     'M0-24C4-24 5.4-21 5.2-18 6.6-13 7.4-6 6.6 1 6 8 4.4 12 3.4 15L6.6 25Q0 28-6.6 25L-3.4 15C-4.4 12-6 8-6.6 1-7.4-6-6.6-13-5.2-18-5.4-21-4-24 0-24Z';
-  /** Both wings. */
+  /** Both wings: the one that's drawn (`inner`), and the same one mirrored. */
   const both = (inner) => `${inner}<g transform="scale(-1 1)">${inner}</g>`;
   return (
     '<svg viewBox="-60 -40 120 80">' +
@@ -2535,7 +2541,7 @@ const FISH_ABOVE =
 /** A turtle swimming, seen from above: its front flippers row. */
 const swimmingTurtle = () => {
   const [back, front, top] = TURTLE;
-  /** One layer of it. */
+  /** One layer of the turtle; cls: the class that moves it, if it moves by itself. */
   const layer = (cls, inner) => `<svg class="${cls}" viewBox="-60 -56 120 112">${inner}</svg>`;
   return (
     layer('', `<ellipse cx="9" cy="11" rx="33" ry="40" style="fill:#0f5a70;fill-opacity:.25"/>${back}`) +
@@ -2644,8 +2650,9 @@ const bokeh = (x, y, q, c, o) =>
 /**
  * A street in the city by night, seen from a window over it and out of focus:
  * towers in the haze, houses on both sides with their windows lit, street lamps
- * and shops, and the wet road they shine on. It all runs to (vx, vy). Gives
- * [what's blurred, the round lights in front of it]; soft: how blurred.
+ * and shops, and the wet road they shine on. It all runs to (vx, vy). M: the
+ * screen's shorter side. Gives [what's blurred, the round lights in front of
+ * it].
  */
 function rainyStreet(r, W, H, M, [vx, vy]) {
   let far = '';
@@ -2684,7 +2691,10 @@ function rainyStreet(r, W, H, M, [vx, vy]) {
         const [top, low] = [vy - d * tall, foot(d)];
         return [vx + side * d, top + (low - top) * v];
       };
-      /** A part of the front, as a shape. */
+      /**
+       * A part of the front as a shape in the colour `c`: from u0 to u1 along it and from v0 to v1
+       * down it (see `at`); o: how solid it is.
+       */
       const piece = (u0, u1, v0, v1, c, o = 1) =>
         `<path d="M${[at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)].map((p) => p.map(fx).join(' ')).join('L')}Z" style="fill:${c}${o < 1 ? `;fill-opacity:${fx(o)}` : ''}"/>`;
       houses += piece(0, 1, 0, 1, mix(pick(r, ['#2b2f56', '#33305a', '#272d50']), '#0a0e1c', i / 6 + 0.1));
@@ -3107,7 +3117,10 @@ function rainyWindow(r) {
   // the frame and the sill, and what's on it
   const u = M * (wide ? 0.0012 : 0.00125); // (how big a unit of the drawings is)
   const base = sill + (H - sill) * 0.3;
-  /** Something on the sill at x, with its shadow. */
+  /**
+   * Something on the sill at x, `size` times as big as it's drawn, with its shadow. w: how far that
+   * reaches to either side, about.
+   */
   const stand = (art, x, size = 1, w = 40) =>
     `<ellipse cx="${fx(x + w * u * size * 0.25)}" cy="${fx(base)}" rx="${fx(w * u * size * 1.2)}" ry="${fx(w * u * size * 0.16)}" style="fill:#120a07;fill-opacity:.55"/>${put(art, x, base, u * size)}`;
   const mug = wide ? W * 0.085 : W * 0.135;
@@ -3291,7 +3304,10 @@ function lavenderStalk(r, x, y, tall, lean, bud) {
     const t = k / (rings - 1);
     const [bx, by, a] = on(t ** 1.12 * spike);
     const s = bud * (0.5 + 0.62 * Math.sin((0.16 + t * 0.66) * Math.PI));
-    /** A floret of the ring: `side` across it (-1 to 1), `up` along the stem, turned `turn`, and how wide and long. */
+    /**
+     * A floret of the ring: `side` across it (-1 to 1), `up` along the stem, turned `turn` degrees;
+     * rx, ry: half its width and half its length.
+     */
     const floret = (side, up, turn, rx, ry) => {
       const [px, py] = go(...go(bx, by, a + 90, side * s), a, up * s);
       return oval(px, py, s * rx, s * ry, a + turn);
@@ -3378,7 +3394,7 @@ function farmhouse(x, y, w) {
   /** A box from (a, b) to (c, d), in parts of the house's width and height, from its bottom left. */
   const part = (a, b, c, d, fill) =>
     `<rect x="${fx(x + a * w)}" y="${fx(y - d * h)}" width="${fx((c - a) * w)}" height="${fx((d - b) * h)}" style="fill:${fill}"/>`;
-  /** A roof: four corners, the same way. */
+  /** A roof: its corners ([across, up] each, measured the same way), and its colour. */
   const roof = (points, fill) =>
     `<path d="M${points.map(([a, b]) => `${fx(x + a * w)} ${fx(y - b * h)}`).join('L')}Z" style="fill:${fill}"/>`;
   let windows = '';

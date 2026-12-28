@@ -619,7 +619,8 @@ const CAME = '#0c0a1a';
 function glazing(r) {
   const levels = Array.from({ length: 5 }, () => new Map()); // each: colour -> its pieces, in one path
   return {
-    // add a piece
+    // Add a piece of glass, the path d, a little lighter or darker than its colour. level: which of
+    // the window's layers it goes in.
     piece(d, colour, level = 0) {
       const [to, k] = pick(r, [
         ['#ffffff', 0.34],
@@ -660,11 +661,18 @@ const wedge = (a0, a1, d0, d1) => {
   ]);
 };
 
-/** Four round petals about (x, y), q across each, as one shape. */
+/**
+ * Four round petals about (x, y), as one shape: each 0.62 q in radius, and that far out. turn: how
+ * far round they're turned (degrees).
+ */
 const quatrefoil = (x, y, q, turn = 0) =>
   [0, 90, 180, 270].map((a) => ring(...go(x, y, a + turn, q * 0.62), q * 0.62)).join('');
 
-/** A medallion of glass about (x, y), q from its middle to its edge, turned `a` degrees: a ring of small pieces, a ground, and a flower. */
+/**
+ * A medallion of glass about (x, y), q from its middle to its edge, turned `a` degrees: a ring of
+ * small pieces (`rim`: their colours, by turns), a ground (`field`: its colour), and a flower
+ * (`flower`: its colour). piece: from glazing().
+ */
 function medallion(piece, x, y, a, q, rim, field, flower) {
   /** A place on it: t degrees round, k (of q) from its middle. */
   const at = (t, k) => go(x, y, a + t, q * k);
@@ -702,8 +710,10 @@ function roseWindow(r) {
       piece(wedge(i * 45 + k * 22.5, i * 45 + k * 22.5 + 22.5, 9.4, 13.2), (i + k) % 2 ? G.gold : G.green);
   }
   piece(round(0, 0, 4.4), G.straw, 1);
-  // a light's glass: borders down its two sides in small pieces, a blue ground
-  // between them. mid: the angle of its middle; half: half its width (degrees)
+  // a light's glass, from d0 to d1 out: borders down its two sides in small
+  // pieces (`borders`: their colours, by turns), a blue ground between them. In
+  // degrees: mid, the angle of its middle; half, half its width; edge, half the
+  // width of the ground
   const ground = (mid, half, edge, d0, d1, borders) => {
     let k = 0;
     for (let d = d0; d < d1; d += 4.6, k++)
@@ -967,14 +977,21 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (temple.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1045,9 +1062,9 @@ function mix(a, b, t) {
   ).join('')}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -1078,7 +1095,7 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
-/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;

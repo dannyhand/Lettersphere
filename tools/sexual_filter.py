@@ -46,6 +46,8 @@ def is_sexual_text(gloss: str) -> bool:
 
 
 def word_is_sexual(flags):
-    """flags: is-sexual for each of a word's meanings, main meaning first."""
+    """Should the word go: are more than half of its meanings sexual, or half of them with its main meaning among
+    those? flags: for each meaning, the main one first, whether it's sexual.
+    """
     n = sum(flags)
     return bool(flags) and (n * 2 > len(flags) or (flags[0] and n * 2 >= len(flags)))

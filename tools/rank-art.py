@@ -41,7 +41,9 @@ def arc(cx, cy, r, n, start=0, sweep=360, ry=None, rot=0):
         out.append((cx + x * c - y * sn, cy + x * sn + y * c))
     return out
 def burst(cx, cy, radii, inner, start=-90):
-    """The outline of a star shape: a tip for each of `radii`, that far out, with a corner `inner` out between them."""
+    """The outline of a star shape about (cx, cy): a tip for each of `radii`, that far out, with a corner `inner`
+    out between them. start: the way the first one points (degrees; -90 is up).
+    """
     n = len(radii); out = []
     for k, R in enumerate(radii):
         a = math.radians(start + 360 * k / n); out.append((cx + R * math.cos(a), cy + R * math.sin(a)))

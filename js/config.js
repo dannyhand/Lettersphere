@@ -92,9 +92,9 @@ export const CONFIG = {
     LETTERS: 4, // drawn, but always at least one short of the whole word
   },
 
-  // ---- Bonus word points ----
-  // Each new bonus word = 1 point. This many points = 1 free hint
-  // (a free hint costs no stars).
+  // ---- Free hints, rockets and pets ----
+  // (A free hint costs no stars. Bonus words earn them as well, with points:
+  // POINTS_PER_FREE_HINT, further down.)
   // Puzzles with this many letters or more have one light-bulb word: finding it
   // gives a free hint (once per level).
   BULB_MIN_LETTERS: 6,
@@ -168,7 +168,7 @@ export const CONFIG = {
   // (docs/game-saves.md).
   PLAY_GAMES_PROJECT_ID: '198572105140',
 
-  // A brand-new player starts with these, to try them out (given once: js/app.js starterGift).
+  // A brand-new player starts with these, to try them out (given once: `starter` in js/app.js).
   STARTER_FREE_HINTS: 5,
   STARTER_ROCKETS: 2,
 
@@ -293,7 +293,7 @@ export function tierForLevel(level) {
 }
 
 /**
- * How many letters level n has: its tier's count, or for a mixed tier, one from
+ * How many letters a level has: its tier's count, or for a mixed tier, one from
  * the mix (shuffled per block, the same for everyone).
  */
 export function letterCountForLevel(level) {
@@ -352,8 +352,8 @@ export function bonusPoints(word, replay = false) {
 
 /**
  * Points per free hint: on a level, by the furthest level the player has
- * reached (`currentLevel`), whichever level it is; on a Daily Puzzle (`daily`),
- * always the later number.
+ * reached (levelReached() in js/progress.js), whichever level this is; on a
+ * Daily Puzzle (`daily`), always the later number.
  */
 export function pointsPerFreeHint(reached, daily = false) {
   return daily || reached >= CONFIG.POINTS_PER_FREE_HINT_FROM_LEVEL
@@ -396,7 +396,8 @@ export function challengeBump(level) {
   return Math.min(tier.letters + over, CONFIG.MAX_LEVEL_LETTERS) - n;
 }
 
-// Deterministic 0..1 number from a level number (no Math.random).
+// A number from 0 to 1 (never 1 itself) worked out from a level number, always the same one (no
+// Math.random). Another `salt` gives another, unrelated number for the same level.
 function hash01(n, salt) {
   let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(salt, 0xc2b2ae35);
   h ^= h >>> 13;
@@ -405,7 +406,11 @@ function hash01(n, salt) {
   return (h >>> 0) / 4294967296;
 }
 
-/** Is level n one of the rare challenge levels? (CONFIG.CHALLENGE.CHANCE of them, picked by a fixed hash) */
+/**
+ * Does this level's own draw (a fixed hash) make it a challenge? True for about
+ * CONFIG.CHALLENGE.CHANCE of them; challengeBump, which asks, has the other rules a challenge level
+ * must pass.
+ */
 function rollChallenge(level) {
   return hash01(level, CONFIG.CHALLENGE.SEED) < CONFIG.CHALLENGE.CHANCE;
 }

@@ -37,8 +37,8 @@ const rgb = (hex, k = 1) =>
   [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))));
 
 /**
- * A picture's colours: colour(x, y) gives each dot's [r, g, b, opacity (255 if
- * left out)], or null for nothing there.
+ * A PNG file, w x h dots: colour(x, y) gives each dot's [r, g, b, opacity (255
+ * if left out)], or null for nothing there.
  */
 function png(w, h, colour) {
   const palette = [[0, 0, 0, 0]]; // (colour 0: nothing there)
@@ -77,7 +77,7 @@ function png(w, h, colour) {
   ]);
 }
 
-/** Specks that repeat without a seam: soft patches, with a few chips on top. */
+/** Specks that repeat without a seam: soft patches, with a few chips on top. n: how many dots a side. */
 function grain(n = 32) {
   const r = seeded(4);
   const base = Array.from({ length: n * n }, r);
@@ -100,7 +100,10 @@ function fromMiddle(x, y, mid, sides) {
   return [a, dx * Math.cos(a) + dy * Math.sin(a)];
 }
 
-/** The wheel: a slab with a cut rim, lit from the top left. (Its grain is laid over it by the stylesheet.) */
+/**
+ * The wheel, `n` dots across: a slab with a cut rim (`sides` sides), lit from the top left. line,
+ * rim, face: its colours. (Its grain is laid over it by the stylesheet.)
+ */
 function wheel({ line, rim, face }, n = 96, sides = 24) {
   const mid = (n - 1) / 2;
   return png(n, n, (x, y) => {
@@ -114,7 +117,10 @@ function wheel({ line, rim, face }, n = 96, sides = 24) {
   });
 }
 
-/** A lit tube lying in the wheel's groove, and its light on the stone either side. */
+/**
+ * A lit tube lying in the wheel's groove, and its light on the stone either side. n: how many dots
+ * a side; sides: how many the wheel has.
+ */
 function ring(n = 96, sides = 24) {
   const mid = (n - 1) / 2;
   return png(n, n, (x, y) => {
@@ -126,7 +132,10 @@ function ring(n = 96, sides = 24) {
   });
 }
 
-/** A round button: a dark edge, and a rim lit from the top left. */
+/**
+ * A round button: a dark edge, and a rim lit from the top left. hex, edge: its colour and its
+ * edge's; n: how many dots a side.
+ */
 function disc(hex, edge, n = 24) {
   const mid = (n - 1) / 2;
   return png(n, n, (x, y) => {

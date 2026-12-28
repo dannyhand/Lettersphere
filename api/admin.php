@@ -44,6 +44,11 @@
 //        (one word, or an imported file's: added to that list, never replacing it)
 //        -> what happened to each. A word can be on both lists: Removed wins.
 //   { "action": "wordUndo", "change": "remove" | "add", "words": ["..."] }  take words off that list
+//   { "action": "wordDefine", "words"?: ["..."] }  look added words up on Wiktionary, a few at a
+//        time: the ones named, or else those not looked up yet
+//        -> { "defined": [{ "word", "definition", "source", "title" }], "left", "error" }
+//   { "action": "wordDefinition", "word": "...", "pos": "noun", "text": "..." }  a moderator's
+//        own definition for an added word ("clear": true instead: back to Wiktionary's)
 //   { "action": "saves", "q": "part of a name", "offset": 0 }  -> cloud saves, newest first:
 //        { "saves": [{ "ref", "kind": "online" | "kept", "name", "level", "stars", "levels",
 //          "dailies", "device", "saved", "removed"?, "until"? }], "more", "online", "kept" }
@@ -76,6 +81,7 @@ if (PHP_SAPI === 'cli') {
         fwrite(STDERR, "Usage: sudo -u www-data php admin.php set-password\n");
         exit(1);
     }
+    // Ask for a line of text; in a terminal, what's typed isn't shown.
     $ask = function (string $prompt): string {
         fwrite(STDOUT, $prompt);
         $tty = stream_isatty(STDIN);
@@ -135,7 +141,10 @@ function passwordHash(string $dir): string
     return trim((string) @file_get_contents("$dir/admin-password"));
 }
 
-/** The sign-in cookie's value for a time it runs out: changes if the password changes. */
+/**
+ * The sign-in cookie's value for a time it runs out ($until), signed with the server's own $secret.
+ * It changes if the password (its $hash) changes.
+ */
 function ticket(int $until, string $secret, string $hash): string
 {
     return $until . '.' . hash_hmac('sha256', "admin|$until|$hash", $secret);
@@ -443,6 +452,7 @@ try {
     if ($action === 'eventSave') {
         $e = $in['event'] ?? null;
         if (!is_array($e)) fail(400, 'Bad event.');
+        // a date from the form (YYYY-MM-DD), if it's a real one; else null
         $date = function ($v) {
             return is_string($v) && preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $v, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $v : null;
         };

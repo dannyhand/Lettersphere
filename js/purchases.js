@@ -54,7 +54,10 @@ function platform(P) {
  */
 const changed = () => listeners.forEach((fn) => fn());
 
-/** Give what a product gives (once per transaction). */
+/**
+ * Give what a product gives, once per transaction (`txId`, the store's own number for it). Returns
+ * true if something new was given, so the player can be told.
+ */
 function give(id, txId) {
   const given = Store.get(GIVEN, []);
   if (txId && given.includes(txId)) return false;

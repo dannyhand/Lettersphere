@@ -126,7 +126,8 @@ function drawScene(r, W, H) {
   // palms leaning in from the sides, and grasses at their feet
   const DARK = '#12333a';
   let trunks = '';
-  // a palm: its trunk from (x, y) up to (x1, y1), and there its crown, `Rp` across, rocking
+  // a palm: its trunk from (x, y) up to (x1, y1), and there its crown, rocking, with fronds about
+  // `Rp` long. lean: which way it leans (-1 or 1); secs: how long it takes to rock
   const palm = (x, y, x1, y1, Rp, lean, secs) => {
     const w = M * 0.021;
     trunks += `<path d="M${fx(x)} ${fx(y)}Q${fx(x + (x1 - x) * 0.12)} ${fx(y + (y1 - y) * 0.62)} ${fx(x1)} ${fx(y1)}" style="fill:none;stroke:${DARK};stroke-width:${fx(w)};stroke-linecap:round"/>`;
@@ -148,7 +149,8 @@ function drawScene(r, W, H) {
       palm(W * 1.02, H * 1.02, W * 0.9, H * 0.3, M * 0.3, -1, 8)
     : palm(-W * 0.06, H * 0.92, W * 0.07, H * 0.16, M * 0.4, 1, 7) +
       palm(W * 1.08, H * 0.98, W * 0.97, H * 0.4, M * 0.32, -1, 8);
-  // the bank: a dark hump in each bottom corner with grasses on it
+  // the bank: a dark hump from x0 to x1, `top` high, with grasses on it (there's one in each bottom
+  // corner)
   const bank = (x0, x1, top) => {
     const pts = [[x0, H + 6]];
     for (let i = 0; i <= 5; i++)
@@ -643,7 +645,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (lagoon.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -685,6 +691,8 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
  * A picture that rocks about its foot (lagoon-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;
@@ -711,7 +719,10 @@ const waterAndSky = (at) => {
   });
 };
 
-/** The sun's light on the water below it, glinting: two sets of dashes taking turns. */
+/**
+ * The sun's light on the water below it, glinting: two sets of dashes taking turns, about x, from
+ * the horizon (`sea`) down for `deep` px. R: the sun's radius; m: the box's shorter side.
+ */
 const glints = (r, x, sea, deep, R, m) =>
   [0, 1]
     .map((n) =>

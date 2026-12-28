@@ -69,7 +69,10 @@ function checkDrawings(id, what, sizes, draw, styled, taken) {
   }
 }
 
-/** Check one drawing: its numbers, its classes, and its ids. */
+/**
+ * Check one drawing (`html`): its numbers, its classes, and its ids. (what, styled, taken: see
+ * checkDrawings.)
+ */
 function checkDrawing(id, what, html, styled, taken) {
   if (typeof html !== 'string' || !html) return bad(id, `${what} drew nothing`);
   const broken = html.match(/.{0,40}(NaN|undefined|Infinity|null|\[object).{0,20}/);

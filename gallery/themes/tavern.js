@@ -508,17 +508,17 @@ function area(d, colour, o = 1) {
   return `<path d="${d}" style="fill:${colour}${see('fill', o)}"/>`;
 }
 
-/** A line `w` thick, round at its ends. */
+/** A line `w` thick, round at its ends. o: how strong. */
 function line(d, colour, w, o = 1) {
   return `<path d="${d}" style="stroke:${colour};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round${see('stroke', o)}"/>`;
 }
 
-/** A box, its corners rounded by `q`. */
+/** A box, its corners rounded by `q`. o: how strong. */
 function block(x, y, w, h, colour, q = 0, o = 1) {
   return `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${q ? ` rx="${fx(q)}"` : ''} style="fill:${colour}${see('fill', o)}"/>`;
 }
 
-/** An oval (a circle if `ry` is left out). */
+/** An oval (a circle if `ry` is left out). o: how strong. */
 function oval(x, y, rx, colour, ry = rx, o = 1) {
   return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}" style="fill:${colour}${see('fill', o)}"/>`;
 }
@@ -767,7 +767,10 @@ const LICK =
   area('M0-11C3.6-5 3.4 .6 0 1C-3.4 .6-3.6-5 0-11Z', '#ffe08a') +
   area('M0-6.5Q2.2-2 0 .5Q-2.2-2 0-6.5Z', '#fffbe6');
 
-/** A candle standing on (0, 0), `w` wide and `h` tall, wax run down its side. */
+/**
+ * A candle standing on (0, 0), `w` wide and `h` tall, wax run down its side. colour: its wax's,
+ * between a light side and a dark one.
+ */
 function wax(w, h, colour = '#f3e4c4') {
   return (
     area(`M${fx(-w / 2)} 0V${fx(-h)}Q0 ${fx(-h - w * 0.28)} ${fx(w / 2)} ${fx(-h)}V0Z`, colour) +
@@ -1101,7 +1104,10 @@ const SHIP =
 
 // The dartboard, 40 round about (0, 0), three darts in it.
 const DARTS = (() => {
-  /** The board's 20 slices between two circles, every other one, starting from slice `odd`. */
+  /**
+   * The board's 20 slices between two circles (q1 and q2 out from the middle), every other one,
+   * starting from slice `odd`.
+   */
   const slices = (q1, q2, odd) => {
     let d = '';
     for (let i = odd; i < 20; i += 2) {
@@ -1224,7 +1230,10 @@ const FLAMES = [
   'M25 0C24 9 38 21 36 40C35 52 28 60 19 60C10 60 3 52 4 41C5 31 11 28 9 17C15 21 17 25 17 29C22 22 22 10 25 0Z',
 ];
 
-/** One tongue of fire, `w` wide and `h` tall, its foot at (x, y), leaning `tilt` degrees. It flickers every `d` seconds, `delay` seconds into it. */
+/**
+ * One tongue of fire, `w` wide and `h` tall, its foot at (x, y), leaning `tilt` degrees. It
+ * flickers every `d` seconds, `delay` seconds into it. shape: which of FLAMES; cls: one more class.
+ */
 const tongue = (shape, x, y, w, h, tilt, fill, d, delay, cls = '') =>
   el(
     `tavern-tongue ${cls}`,
@@ -1280,7 +1289,10 @@ function tavernPlan(W, H) {
   };
 }
 
-/** The tavern's wall: old plaster, panelling along its foot, and the beam across the ceiling. */
+/**
+ * The tavern's wall: old plaster, panelling along its foot, and the beam across the ceiling. (Where
+ * everything goes: see tavernPlan.)
+ */
 function tavernWall(r, { W, M, cx, fy, beam, rail }) {
   // old strokes of the trowel, just showing
   let strokes = '';
@@ -1329,7 +1341,10 @@ function tavernWall(r, { W, M, cx, fy, beam, rail }) {
 
 const HEARTH_STONES = ['#75695f', '#857869', '#665b53', '#8f8070', '#7b6e69'];
 
-/** The stone hearth and its chimney, the arch over the fire and the mantel (the fire itself moves: it's put on later). */
+/**
+ * The stone hearth and its chimney, the arch over the fire and the mantel (see tavernPlan for where
+ * they go). The fire itself moves: it's put on later.
+ */
 function tavernHearth(r, { cx, hw, fy, ow, oh, rise, arch, under, mantel, beam, left, M }) {
   const bw = hw * 0.62; // the chimney, side to side
   let art =
@@ -1428,7 +1443,10 @@ function tavernHearth(r, { cx, hw, fy, ow, oh, rise, arch, under, mantel, beam, 
   );
 }
 
-/** The tavern's floor: boards running away from the player, the hearth's stone step and the rug. */
+/**
+ * The tavern's floor: boards running away from the player, the hearth's stone step and the rug.
+ * (Where everything goes: see tavernPlan.)
+ */
 function tavernFloor(r, { W, H, M, cx, hw, fy, table }) {
   const vy = fy - M * 0.55; // where the boards would meet if they ran on
   const b = M * 0.09; // a board's width at the wall
@@ -1665,8 +1683,9 @@ const ON_MANTEL = [
 ];
 
 /**
- * The long table in front, right across the screen, and what's on it: mugs at
- * both ends, dice, bread and cheese, a candle in a bottle.
+ * The long table in front, right across the screen (t0: its far edge, t1: its
+ * near one), and what's on it: mugs at both ends, dice, bread and cheese, a
+ * candle in a bottle.
  */
 function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
   const edge = M * 0.022;
@@ -1685,7 +1704,10 @@ function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
     line(`M0 ${fx(t0)}H${W}`, '#d09a5c', M * 0.003, 0.7) +
     block(0, t1, W, edge, '#6a4120') +
     block(0, t1, W, edge * 0.2, '#c98f52');
-  /** Something standing on the table, its foot at (x, y), `tall` px high (`units` in its own box), with its shadow. */
+  /**
+   * Something (`g`) standing on the table, its foot at (x, y), `tall` px high (`units` in its own
+   * box), with its shadow. wideness: how far the shadow goes to each side, in parts of its height.
+   */
   const stand = (g, x, y, tall, units, wideness = 0.4) =>
     oval(x + tall * 0.05, y, tall * wideness, '#2a1407', tall * 0.07, 0.5) + put(g, x, y, tall / units);
   const [far, near] = [t0 + (t1 - t0) * 0.36, t0 + (t1 - t0) * 0.86];
@@ -1766,6 +1788,7 @@ const CANDLE_BOTTLE =
 
 // The logs of the fire, 120 x 40, standing on y = 0: what's behind the flames
 // (a log, the bed of embers), and what's in front (two more, and the irons).
+/** The sawn end of a log, its middle at (x, y) and q from there to its edge, with its rings. */
 function LOG_END(x, y, q) {
   return (
     oval(x, y, q, '#a8703f', q * 1.05) +
@@ -1817,7 +1840,10 @@ const LOGS_FRONT =
 /** The hearth's fire, its foot at (x, y), `w` wide: flames from the back to the front, the logs, and sparks going up. */
 function hearthFire(r, x, y, w, M) {
   const u = w / 120;
-  /** One flame, sized and placed in parts of the fire's width (see `tongue`). */
+  /**
+   * One flame, `dx` to the side of the fire's middle, `fw` wide and `fh` tall, all in parts of the
+   * fire's width (for the rest see `tongue`).
+   */
   const f = (shape, dx, fw, fh, tilt, fill, d, delay) =>
     tongue(shape, x + dx * w, y - w * 0.03, fw * w, fh * w, tilt, fill, d, delay);
   let h =
@@ -1852,9 +1878,10 @@ function hearthFire(r, x, y, w, M) {
 }
 
 /**
- * Something hung from (x, y) that sways a little: `inner` is drawn about its
- * hook at (0, 0) and reaches [left, right, down] (units) from there, `k` px a
- * unit. `flames`: where its candles burn.
+ * Something hung from (x, y) that sways a little, `turn` degrees to each side
+ * (`secs`: how long it takes from one side to the other): `inner` is drawn
+ * about its hook at (0, 0) and reaches [left, right, down] (units) from there,
+ * `k` px a unit. `flames`: where its candles burn.
  */
 function hung(r, x, y, [l, rt, d], k, inner, flames, { turn = 0.7, secs = 7 } = {}) {
   const lit = flames.map(([a, b]) => candleLight(r, (l + a) * k, b * k, k)).join('');
@@ -2012,14 +2039,21 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (tavern.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -2082,13 +2116,16 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

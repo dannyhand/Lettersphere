@@ -550,7 +550,11 @@ export function cosmosClassic(w, h) {
       background: i % 3 ? '#eceaff' : '#ffcf6b',
       ...timing(r, 3, 7),
     });
-  /** A galaxy, its middle at (x, y) %, s hundredths of the box across, tilted. */
+  /**
+   * A galaxy turning, once round in `secs` seconds: its middle at (x, y) %, `s` hundredths of the
+   * box's shorter side across, `perArm` stars to an arm. tilt: the CSS transform that tilts it; o:
+   * how strong it is.
+   */
   const turning = (x, y, s, perArm, secs, tilt, o) =>
     el(
       'cosmos-old-galaxy',
@@ -645,7 +649,10 @@ const cosmosPaint = () =>
     ])
   ).join('');
 
-/** A soft patch of one of those lights. */
+/**
+ * A soft patch of one of those lights (`light`: its name) about (x, y), rx by ry from its middle to
+ * its edge and turned by `turn` degrees; o: how strong it is.
+ */
 const patch = (light, x, y, rx, ry = rx, turn = 0, o = 1) =>
   `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}"${turn ? ` transform="rotate(${fx(turn)} ${fx(x)} ${fx(y)})"` : ''} style="fill:url(#bx-${light})${o < 1 ? `;fill-opacity:${fx(o)}` : ''}"/>`;
 
@@ -708,7 +715,7 @@ function spiral(r, arms = 2, detail = 1) {
     const t = r() ** 0.8;
     return on(Math.floor(r() * arms), t, (r() + r() + r() - 1.5) * (7 + 17 * t));
   };
-  /** And one anywhere in the disc. */
+  /** A place anywhere in the disc. */
   const anywhere = () => go(0, 0, r() * 360, 96 * Math.sqrt(r()));
   return (
     h +
@@ -807,14 +814,21 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (cosmos.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

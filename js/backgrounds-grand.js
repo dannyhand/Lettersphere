@@ -77,7 +77,7 @@ const PENGUIN =
 // Its chick, in grey down, 21 tall.
 const CHICK =
   '<path d="M0 -21C6.500 -21 8.500 -16 7.800 -12C11 -7.500 10 -1 6 0H-6C-10 -1 -11 -7.500 -7.800 -12C-8.500 -16 -6.500 -21 0 -21Z" style="fill:#a9b7c8"/><ellipse cy="-6.200" rx="5.200" ry="5.600" style="fill:#d3dce6"/><path d="M-8.400 -10.500C-11.500 -8 -12 -4.500 -10.600 -2.500C-9 -4 -8 -7 -7.400 -9.500ZM8.400 -10.500C11.500 -8 12 -4.500 10.600 -2.500C9 -4 8 -7 7.400 -9.500Z" style="fill:#93a4b8"/><path d="M0 -21C6.500 -21 8.300 -16.500 7.600 -13C3 -11 -3 -11 -7.600 -13C-8.300 -16.500 -6.500 -21 0 -21Z" style="fill:#2b3b54"/><path d="M-3 -18.600C-5.500 -18.600 -6.300 -15.500 -5.600 -13.500C-4 -12.300 -1 -12 0 -12.200C1 -12 4 -12.300 5.600 -13.500C6.300 -15.500 5.500 -18.600 3 -18.600C1.500 -18.600 .6 -17.600 0 -16.600C-.6 -17.600 -1.500 -18.600 -3 -18.600Z" style="fill:#fff"/><circle cx="-2.800" cy="-15.600" r=".95" style="fill:#1a2a42"/><circle cx="2.800" cy="-15.600" r=".95" style="fill:#1a2a42"/><path d="M-1.200 -14.800H1.200L0 -12.600Z" style="fill:#3b4558"/><path d="M-6 0h5v1.800h-5.600ZM1 0h5l.6 1.800H1Z" style="fill:#5a667a"/>';
-// A penguin under water, "flying" to the right, 46 long.
+// A penguin under water, "flying" to the right, 55 long.
 const DIVER =
   '<path d="M-17 -1L-26 -5L-23 1L-26 5L-16 3Z" style="fill:#ffb020"/><path d="M23 -1C21 -5.500 15 -7.500 10 -6.500C0 -9.500 -12 -7 -20 0C-12 7.500 2 9 11 5C16 5.500 20 3.500 23 -1Z" style="fill:#22354f"/><path d="M12 5C2 9 -12 7.500 -19 .5C-10 3 2 2.500 11 -.5C13 1.500 13.500 3.500 12 5Z" style="fill:#fff"/><path d="M12 -2.500C15 -2 15.500 1 13.500 3.500C11.500 2.500 10.500 -.5 12 -2.500Z" style="fill:#ffb938"/><path d="M21.500 -2.800L29 -.6L21.500 .8Z" style="fill:#ffb020"/><circle cx="17.800" cy="-3" r="1.100" style="fill:#fff"/><path d="M5 -1C0 -2 -8 4 -12 13C-5 11 4 6 8 1Z" style="fill:#1a2a42"/>';
 // The bubbles behind it, back to -120.
@@ -1319,7 +1319,7 @@ function cloudBank(r, W, M, y, s, id) {
   }
   return lumps;
 }
-/** Poles with a wire along them, from the far one to the near one: [x, y, height] each. */
+/** Poles with two wires along them, from the far one to the near one: [x, y, height] each. */
 function powerLine(poles) {
   let h = '';
   let wires = '';
@@ -1884,7 +1884,8 @@ const CAME = '#0c0a1a'; // the lead between the pieces
 function glazing(r) {
   const levels = Array.from({ length: 5 }, () => new Map()); // each: colour -> its pieces, in one path
   return {
-    // add a piece
+    // Add a piece of glass, the path d, a little lighter or darker than its colour. level: which of
+    // the window's layers it goes in.
     piece(d, colour, level = 0) {
       const [to, k] = pick(r, [
         ['#ffffff', 0.34],
@@ -1921,11 +1922,18 @@ const wedge = (a0, a1, d0, d1) => {
     go(0, 0, mid, d0),
   ]);
 };
-/** Four round petals about (x, y), q across each, as one shape. */
+/**
+ * Four round petals about (x, y), as one shape: each 0.62 q in radius, and that far out. turn: how
+ * far round they're turned (degrees).
+ */
 const quatrefoil = (x, y, q, turn = 0) =>
   [0, 90, 180, 270].map((a) => ring(...go(x, y, a + turn, q * 0.62), q * 0.62)).join('');
 
-/** A medallion of glass about (x, y), q from its middle to its edge, turned `a` degrees: a ring of small pieces, a ground, and a flower. */
+/**
+ * A medallion of glass about (x, y), q from its middle to its edge, turned `a` degrees: a ring of
+ * small pieces (`rim`: their colours, by turns), a ground (`field`: its colour), and a flower
+ * (`flower`: its colour). piece: from glazing().
+ */
 function medallion(piece, x, y, a, q, rim, field, flower) {
   /** A place on it: t degrees round, k (of q) from its middle. */
   const at = (t, k) => go(x, y, a + t, q * k);
@@ -1962,8 +1970,10 @@ function roseWindow(r) {
       piece(wedge(i * 45 + k * 22.5, i * 45 + k * 22.5 + 22.5, 9.4, 13.2), (i + k) % 2 ? G.gold : G.green);
   }
   piece(round(0, 0, 4.4), G.straw, 1);
-  // a light's glass: borders down its two sides in small pieces, a blue ground
-  // between them. mid: the angle of its middle; half: half its width (degrees)
+  // a light's glass, from d0 to d1 out: borders down its two sides in small
+  // pieces (`borders`: their colours, by turns), a blue ground between them. In
+  // degrees: mid, the angle of its middle; half, half its width; edge, half the
+  // width of the ground
   const ground = (mid, half, edge, d0, d1, borders) => {
     let k = 0;
     for (let d = d0; d < d1; d += 4.6, k++)

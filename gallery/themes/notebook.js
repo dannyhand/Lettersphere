@@ -214,7 +214,7 @@ function drawWin(r, W, H) {
   );
   // the two pencils, each with its point where the line is
   const [long, w] = [M * 0.42, M * 0.042];
-  /** One of them, leaning to the right, its point at (0, 0). */
+  /** One of the two pencils (`drawing`), leaning to the right, its point at (0, 0). */
   const held = (drawing) =>
     `<svg viewBox="${fx(-w)} ${fx(-long)} ${fx(long)} ${fx(long + w)}"><g transform="rotate(126) translate(${fx(-long)} 0)">${drawing}</g></svg>`;
   const box = {
@@ -1065,7 +1065,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (notebook.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

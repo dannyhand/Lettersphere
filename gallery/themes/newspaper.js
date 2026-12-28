@@ -451,12 +451,15 @@ const BLACK = `fill:${INK}`;
 
 const SHADES = { fine: 'url(#newspaper-fine)', mid: 'url(#newspaper-mid)', dark: 'url(#newspaper-dark)' };
 
-/** A shape of paper with a black outline, shaded with 'fine', 'mid' or 'dark' lines (or not at all). */
+/**
+ * A shape of paper with a black outline `w` wide, shaded with 'fine', 'mid' or 'dark' lines (or not
+ * at all).
+ */
 function inked(d, shade, w = 1) {
   return `<path d="${d}" style="fill:#f4f1e7;stroke:${INK};stroke-width:${w};stroke-linejoin:round"/>${shade ? `<path d="${d}" style="fill:${SHADES[shade]}"/>` : ''}`;
 }
 
-/** A wheel about (x, y), q its radius, with n spokes. */
+/** A wheel about (x, y), q its radius, with n spokes and a rim `w` thick. */
 function spokedWheel(x, y, q, n, w = 1.6) {
   let d = '';
   for (let i = 0; i < n; i++)
@@ -567,7 +570,7 @@ const PICTURES = {
     ]
       .map((s) => sail(...s))
       .join('');
-    /** A row of waves along y, from x = 0 to 180, each `long` px. */
+    /** A row of waves along y, right across the picture and some way past it (it slides), each `long` px. */
     const waves = (y, long, high) => {
       let d = '';
       for (let x = 0; x < 200; x += long)
@@ -1010,7 +1013,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (newspaper.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

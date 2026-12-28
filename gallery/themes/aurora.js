@@ -114,7 +114,7 @@ function drawScene(r, W, H) {
         [0.7, 0.13, 0.22],
         [1.02, 0.16, 0.26],
       ];
-  /** Those, in pixels. */
+  /** Those peaks, in pixels. */
   const px = (list) => list.map(([x, t, w]) => [W * x, M * t, M * w]);
   // pines along the far shore, too far off to tell apart
   let wood = `M0 ${fx(hz + 1)}`;
@@ -157,6 +157,10 @@ function drawScene(r, W, H) {
   }
   h += '<div class="aurora-full aurora-lake"></div>'; // (and the light they throw on the lake here)
   // the snow on our side, with pines, the igloo and the huskies on it
+  /**
+   * The top edge of a bank of snow, as points right across the screen: about height `y`, its waves
+   * `amp` (of M) high; ph: where in a wave it starts.
+   */
   const bank = (y, amp, ph) =>
     Array.from({ length: 8 }, (_, i) => [(W * i) / 7, y + M * amp * Math.sin(i * 1.5 + ph)]);
   let front = '';
@@ -502,9 +506,10 @@ const GREEN = '#5cefbb';
 const VIOLET = '#c59cff';
 
 /**
- * One curtain of the northern lights, twice as wide as it's shown so that it can
- * slide by half and start again: rays side by side along a line that waves and
- * folds, bright at its lower edge and fading upward from `low` into `high`.
+ * One curtain of the northern lights, twice as wide as it's shown so that it
+ * can slide by half and start again: rays side by side along a line that waves
+ * and folds, bright at its lower edge and fading upward from `low` into `high`.
+ * glow: how strong its light is.
  */
 function auroraCurtain(r, id, low, high, glow = 1) {
   const [a, b, c, d] = [r() * 7, r() * 7, r() * 7, r() * 7]; // (where each wave starts)
@@ -545,7 +550,11 @@ function auroraCurtain(r, id, low, high, glow = 1) {
   ])}</defs>${rays}</svg>`;
 }
 
-/** Curtains one behind another: [where its lower edge hangs (px from the top), how tall (px), its colours, how strong] each, swaying and sliding along. */
+/**
+ * Curtains one behind another: [where its lower edge hangs (px from the top), how tall (px), its
+ * colours, how strong] each, swaying and sliding along. glow: how strong the light of all of them
+ * is.
+ */
 const auroraCurtains = (r, name, list, glow = 1) =>
   list
     .map(([foot, tall, low, high, o], i) =>
@@ -717,14 +726,21 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (aurora.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -759,9 +775,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

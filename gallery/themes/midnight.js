@@ -252,7 +252,10 @@ export function globe(size, seed = 8) {
   const r = seeded(seed);
   const R = size * 0.4;
   const c = size / 2;
-  /** A place `q` (radians) away from `u`, a point on a ball 1 across its middle, in direction t: where we see it, [x, y, how much it faces us]. */
+  /**
+   * A place on the planet, taken as a ball with a radius of 1: `q` (radians) away from the point
+   * `u` on it, in direction `t`. Gives where we see it, in px, and how much it faces us: [x, y, z].
+   */
   const spot = (u, t, q) => {
     const flat = Math.hypot(u[0], u[2]) || 1;
     const east = [u[2] / flat, 0, -u[0] / flat];
@@ -705,7 +708,10 @@ function milkyWay(r, W, H, lean, mx, my) {
   const long = Math.hypot(W, H) * 0.6;
   /** A point `k` (-1 to 1) of the way along it, and `off` px to its side. */
   const along = (k, off) => go(...go(mx, my, 90 + lean, k * long), lean, off);
-  /** A soft patch on it: where, how long and thick, and what it's painted with. */
+  /**
+   * A soft patch on it: where (`k`, `off`: see along), how far it reaches along it (`w`) and across
+   * it (`t`), and the gradient it's painted with.
+   */
   const patch = (k, off, w, t, paint) => {
     const [x, y] = along(k, off);
     return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(w)}" ry="${fx(t)}" transform="rotate(${fx(lean + between(r, -14, 14))} ${fx(x)} ${fx(y)})" style="fill:url(#${paint})"/>`;
@@ -831,14 +837,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
 }
 /** One of the theme's colours, this much of it (in %) and the rest see-through: tint('accent', 12) */
 const tint = (name, pct) => `color-mix(in srgb, var(--${name}) ${pct}%, transparent)`;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (midnight.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -864,9 +877,9 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

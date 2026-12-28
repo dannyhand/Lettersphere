@@ -85,7 +85,10 @@ const blink = move(260, {
     [1, 'none'],
   ],
 });
-/** A prop that floats up from its place and fades: notes, Zs, the heart. */
+/**
+ * A prop that floats up from its place and fades (notes, Zs, the heart): it appears at `a` and is
+ * gone at `b` (0 to 1), by then (dx, dy) further on.
+ */
 export const float = (a, b, dx = 6, dy = -26) => [
   [0, 'scale(.3)', 0],
   [a, 'scale(.3)', 0],

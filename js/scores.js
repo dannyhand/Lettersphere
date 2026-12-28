@@ -9,6 +9,8 @@ const MAX_PER_LEVEL = 25;
 // Most stars first, then fewest hints (free ones too), then fastest: the
 // online leaderboard's order (api/leaderboard.php ORDER). A dead heat goes to
 // the one with more bonus words here (the server takes the one sent first).
+
+/** All the hints that a score took, free ones too. */
 const allHints = (s) => (s.hints || 0) + (s.freeHints || 0);
 /**
  * Sort order for two scores of a level, best first (see the lines above). A

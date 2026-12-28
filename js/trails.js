@@ -499,6 +499,7 @@ const SHAPES = {
   square(c) {
     c.fillRect(0, 0, 1, 1);
   },
+  // a round speck: stardust, sand, snow, ink
   dot(c) {
     c.beginPath();
     c.arc(0.5, 0.5, 0.5, 0, TAU);
@@ -547,14 +548,17 @@ const SHAPES = {
       c.stroke();
     }
   },
+  // a glint with four points
   spark(c) {
     outline(c, SPARK);
     c.fill();
   },
+  // a star with five points
   star(c) {
     outline(c, STAR);
     c.fill();
   },
+  // a plus sign
   cross(c) {
     outline(c, CROSS);
     c.fill();

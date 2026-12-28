@@ -74,7 +74,7 @@ def crosswords():
 
 
 def some(names, most=40):
-    """A list as text, cut short."""
+    """A list as text, in order, cut short after `most` of them."""
     names = sorted(names)
     return ', '.join(names[:most]) + (f' and {len(names) - most} more' if len(names) > most else '')
 

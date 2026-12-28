@@ -124,7 +124,10 @@ function drawScene(r, W, H) {
   // the frame and the sill, and what's on it
   const u = M * (wide ? 0.0012 : 0.00125); // (how big a unit of the drawings is)
   const base = sill + (H - sill) * 0.3;
-  /** Something on the sill at x, with its shadow. */
+  /**
+   * Something on the sill at x, `size` times as big as it's drawn, with its shadow. w: how far that
+   * reaches to either side, about.
+   */
   const stand = (art, x, size = 1, w = 40) =>
     `<ellipse cx="${fx(x + w * u * size * 0.25)}" cy="${fx(base)}" rx="${fx(w * u * size * 1.2)}" ry="${fx(w * u * size * 0.16)}" style="fill:#120a07;fill-opacity:.55"/>${put(art, x, base, u * size)}`;
   const mug = wide ? W * 0.085 : W * 0.135;
@@ -351,7 +354,10 @@ function drawWin(r, W, H) {
 
 // ---------------- one thing at a time ----------------
 
-/** Something standing on a table, about (0, 0), with its shadow, in a box of `size` px: `wide` units across. */
+/**
+ * Something standing on a table, with its shadow, in a box of `size` px. art: its drawing, `wide` x
+ * `high` units, standing on (0, 0); more: what goes over it, such as steam.
+ */
 const standing = (size, wide, high, art, more = '') =>
   box(
     size,
@@ -817,8 +823,9 @@ const bokeh = (x, y, q, c, o) =>
 /**
  * A street in the city by night, seen from a window over it and out of focus:
  * towers in the haze, houses on both sides with their windows lit, street lamps
- * and shops, and the wet road they shine on. It all runs to (vx, vy). Gives
- * [what's blurred, the round lights in front of it]; soft: how blurred.
+ * and shops, and the wet road they shine on. It all runs to (vx, vy). M: the
+ * screen's shorter side. Gives [what's blurred, the round lights in front of
+ * it].
  */
 function rainyStreet(r, W, H, M, [vx, vy]) {
   let far = '';
@@ -857,7 +864,10 @@ function rainyStreet(r, W, H, M, [vx, vy]) {
         const [top, low] = [vy - d * tall, foot(d)];
         return [vx + side * d, top + (low - top) * v];
       };
-      /** A part of the front, as a shape. */
+      /**
+       * A part of the front as a shape in the colour `c`: from u0 to u1 along it and from v0 to v1
+       * down it (see `at`); o: how solid it is.
+       */
       const piece = (u0, u1, v0, v1, c, o = 1) =>
         `<path d="M${[at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)].map((p) => p.map(fx).join(' ')).join('L')}Z" style="fill:${c}${o < 1 ? `;fill-opacity:${fx(o)}` : ''}"/>`;
       houses += piece(0, 1, 0, 1, mix(pick(r, ['#2b2f56', '#33305a', '#272d50']), '#0a0e1c', i / 6 + 0.1));
@@ -1229,7 +1239,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (rainy-window.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -1264,9 +1278,9 @@ function mix(a, b, t) {
   ).join('')}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

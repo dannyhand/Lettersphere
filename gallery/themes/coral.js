@@ -102,7 +102,11 @@ function drawScene(r, W, H) {
   h += screen(art);
 
   // ---- fish between the far coral and the garden ----
-  /** `n` fish in a box w x hh px, crossing at height y in `secs` (cls 'left': the other way); one: draws fish i of them, facing right. */
+  /**
+   * Fish that swim right across the screen, over and over: `inner`, drawn facing right in a box `w`
+   * x `hh` px, with its middle at height `y`. secs: how long it takes; delay: how far into it they
+   * already are (seconds); cls: 'left' to go the other way.
+   */
   const crossing = (inner, w, hh, y, secs, delay, cls = '') =>
     el(
       'coral-swim',
@@ -608,7 +612,8 @@ function around(pts) {
 /**
  * A branching coral growing up from (x, y), `size` tall, as rounded strokes:
  * one path for each thickness. light: the colour where light falls on it, and
- * of the polyps at its tips (none for one that's far off).
+ * of the polyps at its tips (none for one that's far off). spread: how many
+ * degrees to either side its branches fan out.
  */
 function branches(r, x, y, size, colour, spread = 34, light = '') {
   const DEPTH = 5;
@@ -696,7 +701,10 @@ function fan(r, size, face, rib) {
   );
 }
 
-/** A clump of tube sponges standing on (x, y), the tallest `size` tall, lit from the left. */
+/**
+ * A clump of tube sponges standing on (x, y), the tallest `size` tall, lit from the left. side,
+ * mouth: the colours of their outside, and of the hollow at the top.
+ */
 function tubes(r, x, y, size, side, mouth) {
   const [lit, dim] = [mix(side, '#ffffff', 0.38), mix(side, mouth, 0.38)];
   let h = '';
@@ -711,7 +719,10 @@ function tubes(r, x, y, size, side, mouth) {
     const top = y - size * k * between(r, 0.92, 1.05);
     const [x0, x1] = [x + size * dx * 0.7, x + size * dx * 1.25]; // (its foot and its mouth)
     const my = (y + top) / 2;
-    /** A line up the tube, f of the way across it (-0.5 to 0.5), a little narrower at its foot. */
+    /**
+     * A line up the tube, f of the way across it (-0.5 to 0.5), a little narrower at its foot.
+     * from: 'M' to begin with it, 'L' to go on from another line.
+     */
     const up = (f, from = 'M') =>
       `${from}${fx(x0 + w * f * 0.8)} ${fx(y)}Q${fx((x0 + x1) / 2 + w * f * 1.1)} ${fx(my)} ${fx(x1 + w * f)} ${fx(top)}`;
     /** The same line back down, closing the shape. */
@@ -836,7 +847,10 @@ const PUFFER =
   '<path d="M-2-13q2-2 4 0q-1 3-4 0ZM7-11q2-2 4 0q-1 3-4 0ZM2-6q2-2 4 0q-1 3-4 0ZM12-5q2-2 4 0q-1 3-4 0ZM18-7q1.500-1.500 3 0q-1 2.500-3 0Z" style="fill:#d97b2a"/><path d="M2 2C7-1 12 1 13 5C10 8 5 7 2 2Z" style="fill:#f7c56f"/>' +
   `${PUFFER_FACE}<path d="M-27 0C-30 0-30 4-26.500 4" style="fill:none;stroke:#c96a2a;stroke-width:1.800;stroke-linecap:round"/>`;
 
-/** An angelfish swimming to the right, about (0, 0): about 44 x 58, in three colours (its body, its stripes, its fins). */
+/**
+ * An angelfish swimming to the right, about (0, 0): 41 x 64, in three colours (its body, its
+ * stripes, its fins).
+ */
 const angel = ([body, stripe, fin]) =>
   `<path d="M2-9C-2-22-10-30-20-32C-16-20-13-10-9-4ZM2 9C-2 22-10 30-20 32C-16 20-13 10-9 4Z" style="fill:${fin}"/><path d="M-13 0L-23-8C-21-3-21 3-23 8Z" style="fill:${fin}"/>` +
   `<path d="M-15 0C-9-14 6-16 18 0C6 16-9 14-15 0Z" style="fill:${body}"/><path d="M6-10.500C9-9 11-7.500 13-5.500C10-2 10 2 13 5.500C11 7.500 9 9 6 10.500C2 4 2-4 6-10.500ZM-4-10.800C-1-11.600 1-11.700 3-11.400C-2-4-2 4 3 11.400C1 11.700-1 11.600-4 10.800C-8 4-8-4-4-10.800Z" style="fill:${stripe}"/>` +
@@ -970,7 +984,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (coral.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -1064,6 +1082,8 @@ function go(x, y, a, d) {
  * A picture that rocks about its foot (coral-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

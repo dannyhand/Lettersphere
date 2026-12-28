@@ -19,9 +19,12 @@ import { Native } from './native.js';
 import { tr } from './i18n.js';
 
 // Short builder so each theme fits in a few lines. `name` is the English name:
-// the game shows theme.<id> from js/i18n/en-US.js (the same, or a
-// translation), and the server reads the English one from this file for the
-// moderation page (api/leaderboard.php premiumThemes), so keep it here too.
+// the game shows theme.<id> from js/i18n/en-US.js (the same, or a translation),
+// and the server reads the English one from this file for the moderation page
+// (api/leaderboard.php premiumThemes), so keep it here too. `mode`: its group
+// (MODES, below). `c`: its colours, by the names listed above (a few follow
+// from others when they're left out), `scheme` where it isn't what the group
+// says, and `premium` if it costs a token.
 function theme(id, name, mode, c) {
   return {
     id,
@@ -1127,7 +1130,11 @@ export function getTheme(id) {
   return THEMES.find((t) => t.id === id) || THEMES.find((t) => t.id === 'midnight');
 }
 
-/** Show a theme: its colours become CSS variables on <html> (--bg, --accent...), which the whole stylesheet uses. */
+/**
+ * Show a theme (an unknown one: Midnight): its colours become CSS variables on <html> (--bg,
+ * --accent...), which the whole stylesheet uses. The browser's own controls and, in the apps, the
+ * phone's bars are told as well. Returns the theme.
+ */
 export function applyTheme(id) {
   const theme = getTheme(id);
   const root = document.documentElement;

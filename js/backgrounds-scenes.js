@@ -379,7 +379,7 @@ function pool(x, y, w) {
   return `<path d="${shape(1.07, w * 0.012)}" style="fill:#cf9552"/><path d="${shape(1)}" style="fill:#3d9aa3"/><path d="${shape(0.93, w * 0.012)}" style="fill:#5fbcc0"/><path d="${shape(0.68, w * 0.022)}" style="fill:#93d6d3"/><path d="M${fx(x - w * 0.3)} ${fx(y + w * 0.03)}q${fx(w * 0.08)} ${fx(-w * 0.01)} ${fx(w * 0.16)} 0M${fx(x + w * 0.02)} ${fx(y + w * 0.062)}q${fx(w * 0.06)} ${fx(-w * 0.008)} ${fx(w * 0.12)} 0M${fx(x + w * 0.12)} ${fx(y - w * 0.01)}q${fx(w * 0.08)} ${fx(-w * 0.01)} ${fx(w * 0.17)} 0" style="fill:none;stroke:#fff;stroke-opacity:.85;stroke-width:${fx(w * 0.011)};stroke-linecap:round"/>`;
 }
 
-/** A tuft of grass growing at (0, 0), `size` px tall. */
+/** A tuft of grass growing at (0, 0), `size` px tall: n blades, by turns in two colours. */
 function tuft(r, size, [light, dark], n = 11) {
   const d = ['', ''];
   for (let i = 0; i < n; i++) {
@@ -403,7 +403,7 @@ const FENNEC =
   '<path d="M-11 0C-12-6-11-13-9-18M-2 0C-2-6-2-13-3-18" style="fill:none;stroke:#f2c88f;stroke-width:5;stroke-linecap:round"/><path d="M-14 0.500a2.800 2.200 0 0 1 5.600 0ZM-5 0.500a2.800 2.200 0 0 1 5.600 0Z" style="fill:#fff3df"/>' +
   '<path d="M-20-47C-19-55-11-59-4-59C4-59 12-55 13-47C12-41 3-36-4-31.500C-10-36-19-41-20-47Z" style="fill:#f2c88f"/><path d="M-19.500-45C-14-46-8-42-4-36C0-42 7-46 12.500-45C9-39 2-35-4-31.500C-10-35-16-39-19.500-45Z" style="fill:#fff3df"/>' +
   '<ellipse cx="-11" cy="-47" rx="2.300" ry="2.800" style="fill:#2c1a12"/><ellipse cx="4" cy="-47" rx="2.300" ry="2.800" style="fill:#2c1a12"/><circle cx="-11.700" cy="-48" r=".8" style="fill:#fff"/><circle cx="3.300" cy="-48" r=".8" style="fill:#fff"/><path d="M-6.200-36.500Q-4-38-1.800-36.500Q-3-34-4-34Q-5-34-6.200-36.500Z" style="fill:#2c1a12"/>';
-/** One of its big ears: side -1 its left as we see it, 1 its right. */
+/** One of the fennec's big ears: side -1 its left as we see it, 1 its right. */
 const fennecEar = (side) =>
   `<g transform="translate(-3.500 0) scale(${side} 1)"><path d="M2-56C3-70 12-80 20-83C25-76 24-61 13.500-50Z" style="fill:#f2c88f"/><path d="M5-57C6.500-68 13-75 18.500-78C21.500-72 20-62 12-54Z" style="fill:#f7c4ab"/></g>`;
 /** The fennec with its feet at (x, y), `tall` px high: it swishes its tail and turns an ear now and then. */
@@ -555,7 +555,7 @@ function dunes(r) {
       SOARER
     );
   }
-  /** Sand blowing off the crests of these rows of dunes. */
+  /** Sand blowing off the crests of the dunes in rows `from` to `to` (0: the farthest). */
   const plumes = (from, to) => {
     for (const [i, [x, y, row]] of peaks.entries()) {
       if (row < from || row > to || i % 2 || x < 0 || x > W) continue;
@@ -589,7 +589,10 @@ function dunes(r) {
     front += trunk;
     crowns += crown;
   };
-  /** Put a tent there: how wide it is, in parts of the oasis's size. */
+  /**
+   * Put a tent up there (`what`, drawn `across` units wide), (dx, dy) from the oasis's middle and
+   * `size` wide, all three in parts of the oasis's own size.
+   */
   const pitch = (dx, dy, size, what, across) =>
     (front += put(what, oasis.x + oasis.s * dx, oasis.y + oasis.s * dy, (oasis.s * size) / across));
   palm(-0.42, -0.1, 0.82, -1, 6);
@@ -862,7 +865,7 @@ function trunk(r, { x, w, foot, lean, fill, lit, side, bark = 0, spread = 1 }) {
 }
 /** Where the middle of a trunk (as given to `trunk`) is, y px down the screen. */
 function trunkAt({ x, w, foot, lean }, y) {
-  /** A point of a curve through these four, t of the way along. */
+  /** How far down (or across) a curve is, t of the way along: from a to d, bent towards b and c. */
   const on = (t, a, b, c, d) =>
     (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
   let [low, high] = [0, 1];
@@ -1225,7 +1228,7 @@ function autumnWin(r, W, H) {
 // Lighthouse
 // ======================================================================
 
-/** A row of small waves, w wide: little crests one after another. */
+/** A row of small waves, w wide: little crests about `amp` high, one after another, `step` or so apart. */
 function crests(r, w, step, amp) {
   let d = '';
   for (let x = 0; x < w; x += step * between(r, 0.8, 1.6)) {
@@ -3219,7 +3222,10 @@ const CAP_SPOTS = [
   [0.19, 0.24, 0.6],
 ];
 
-/** A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. */
+/**
+ * A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. hue: the light it
+ * gives, one of GLOW; lean: how far it leans (degrees).
+ */
 function parasol(r, x, y, h, cw, hue, lean) {
   const c = GLOW[hue];
   const ch = cw * 0.44; // the cap's height
@@ -3263,7 +3269,10 @@ function parasol(r, x, y, h, cw, hue, lean) {
   );
 }
 
-/** A bell mushroom: a tall ribbed cap, cw wide, on a thin bent stem h high. */
+/**
+ * A bell mushroom standing at (x, y): a tall ribbed cap, cw wide, on a thin bent stem h high. hue,
+ * lean: as for a parasol.
+ */
 function bell(r, x, y, h, cw, hue, lean) {
   const c = GLOW[hue];
   const ch = cw * 1.12;
@@ -3285,7 +3294,7 @@ function bell(r, x, y, h, cw, hue, lean) {
   );
 }
 
-/** A little round mushroom, s across, standing at (x, y). */
+/** A little round mushroom, s across, standing at (x, y). hue, lean: as for a parasol. */
 function button(x, y, s, hue, lean = 0) {
   return (
     `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(lean)})">` +
@@ -3315,9 +3324,9 @@ function bracket(x, y, w, hue, dir) {
 }
 
 /**
- * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the
- * start and w1 at the end. Returns its outline and the points along its
- * upper side (where things can grow).
+ * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the start
+ * and w1 at the end. Returns its outline and the points along its upper side
+ * (where things can grow). n: how many steps the curve is drawn in.
  */
 function limb(p0, p1, p2, w0, w1, n = 14) {
   const up = [];
@@ -5880,7 +5889,10 @@ const starLines = (fig, stars) =>
     .map(([i, j]) => `M${fx(stars[i][0])} ${fx(stars[i][1])}L${fx(stars[j][0])} ${fx(stars[j][1])}`)
     .join('');
 
-/** What a figure is, as an engraving: its lines `width` px thick, `at` its place on the chart. */
+/**
+ * What a figure is, as an engraving: its lines `width` px thick, `at` its place on the chart and
+ * `k` its size there (both: see charted), style: the rest of its look, as CSS.
+ */
 const engraving = (fig, at, k, width, style) =>
   `<path transform="${at}" d="${fig.art}" style="fill:none;stroke-width:${fx((width * 100) / k)};stroke-linejoin:round;stroke-linecap:round;${style}"/>`;
 

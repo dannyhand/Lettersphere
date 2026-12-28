@@ -55,12 +55,18 @@ import { tr, language, showPoints } from './i18n.js';
 const $ = (id) => document.getElementById(id);
 const RING = 2 * Math.PI * 24; // bonus ring circumference (r=24)
 
-/** The saved player name, unless it's blocked (e.g. came in through a backup). */
+/**
+ * The name to save scores under: the player's own, or 'Player' when there's none, or a blocked one
+ * (e.g. that came in through a backup).
+ */
 function safeName(name) {
   return name && !isNameBlocked(name) ? name : 'Player';
 }
 
-/** Vibrate for a game event, if the player has Vibration on (Options). */
+/**
+ * Vibrate for a game event, if the player has Vibration on (Options). `kind`: 'letter', 'word',
+ * 'bonus', 'bad', 'hint' or 'win' (js/native.js has how each feels).
+ */
 function buzz(kind) {
   if (Settings.get('vibration') !== false) Native.haptic(kind);
 }
@@ -101,7 +107,9 @@ export class Game {
    * screen's buttons are wired up here, once.
    */
   constructor(ui) {
-    this.ui = ui; // { toast, onWin, onComplete, onLevelChange, onFound(word), onDefine(words, glowOn, glowOff), onAchievement, onWallet, onPaidHint }
+    // { toast(text), onWin(result), onComplete(level, result), onLevelChange(level), onFound(word),
+    //   onDefine(words, glowOn, glowOff), onAchievement(), onWallet(wallet), onPaidHint(), onCarry(rockets) }
+    this.ui = ui;
     // nudges: time on the level without a board word (see idleTick)
     this.idleMs = 0;
     this.idleLast = 0;
@@ -187,7 +195,14 @@ export class Game {
 
   // ---------- lifecycle ----------
 
-  /** level: a level object; key: progress/score key (level number or e.g. "daily-2026-12-12") */
+  /**
+   * Put a level on the play screen, ready to play. `level`: a level object (see the top of this
+   * file); `key`: where its progress and scores are kept (the level's number, or e.g.
+   * "daily-2026-12-12").
+   * Picks up the saved attempt if there's one that fits this puzzle, else starts a fresh one; draws
+   * the board, the wheel and the counts, and picks the words with light bulbs and rockets. The
+   * timer isn't started: resume() does that, once the play screen is showing.
+   */
   async start(level, key = level.level) {
     this.pause();
     this.session++;
@@ -208,7 +223,8 @@ export class Game {
     if (saved && saved.letters && saved.letters !== level.letters) saved = null;
     // Saves from before v0.2.1 have no letters; challenge levels were rebuilt then.
     if (saved && !saved.letters && level.challenge) saved = null;
-    // ...and only if it looks right (not damaged, e.g. by a hand-edited backup)
+    // ...and only if it looks right (not damaged, e.g. by a hand-edited backup):
+    // are these three lists, where they're there at all?
     const lists = (s) => ['found', 'hinted', 'bonus'].every((k) => !(k in s) || Array.isArray(s[k]));
     if (saved && (typeof saved !== 'object' || !lists(saved))) saved = null;
     // is this the place of a word that isn't in the list twice?
@@ -339,8 +355,9 @@ export class Game {
   }
 
   /**
-   * Start this level over: empty grid, fresh timer, hints and bonus words reset.
-   * Bonus points and free hints already earned/spent stay as they are.
+   * Start this level over: empty grid, fresh timer, hints and bonus words
+   * reset. Bonus points and free hints already earned/spent stay as they are,
+   * and letters that rockets showed come back (see start).
    */
   async restart() {
     if (!this.level) return;
@@ -446,8 +463,8 @@ export class Game {
    * Draw the start of a word not found yet on the wheel: up to
    * CONFIG.NUDGE.LETTERS letters, but never the whole word, and never letters
    * that spell another word still to find (one fewer instead: "lied" draws LI,
-   * not LIE). Prefers a word whose start differs from the last nudge's, and
-   * at least two letters. Free (not a hint).
+   * not LIE). Prefers a word whose start differs from the last nudge's, and at
+   * least two letters. Free (not a hint). Returns whether it could be drawn.
    */
   nudge() {
     const left = this.words.filter((w, wi) => !this.state.found.includes(wi));
@@ -524,7 +541,10 @@ export class Game {
 
   // ---------- display ----------
 
-  /** Lock bubbles in the stats row: one per word length that doesn't count here. */
+  /**
+   * Lock bubbles in the stats row: one per word length that doesn't count here (`lengths`). Tapping
+   * one says so in words.
+   */
   renderLocks(lengths) {
     const box = $('stat-locks');
     box.innerHTML = '';
@@ -848,8 +868,8 @@ export class Game {
 
   /**
    * Put word `wi` on the board (found by the player, or completed by hints:
-   * `byHint`), collecting its light bulb and rockets. The caller then calls
-   * afterChange(), which may win the level.
+   * `byHint`), collecting its light bulb and rockets. `animate`: its letters
+   * pop in. The caller then calls afterChange(), which may win the level.
    */
   markFound(wi, animate = true, byHint = false) {
     if (this.state.found.includes(wi)) return;
@@ -991,7 +1011,10 @@ export class Game {
     return out;
   }
 
-  /** Why no rocket can be used here right now (a message), or null if one can. */
+  /**
+   * Why no rocket can be used here right now: a message for the player, or 'done' when there's no
+   * level being played. null if one can.
+   */
   rocketBlocked() {
     if (this.done || !this.level) return 'done';
     if (RocketLetters.get(this.key, this.level)?.mega) return tr('play.megaUsed');
@@ -1065,11 +1088,12 @@ export class Game {
 
   /**
    * Which words carry a light bulb (the same for everyone, picked from the level key):
-   *  - one in every puzzle with 6+ letters (CONFIG.BULB_MIN_LETTERS), and in
-   *    5-letter levels from level 15 on (BULB_5_FROM_LEVEL)
+   *  - one in every puzzle with 6+ letters (CONFIG.BULB_MIN_LETTERS), and in 5-letter levels from
+   *    level 15 on (BULB_5_FROM_LEVEL)
    *  - one more (a different word) in every puzzle with 9+ words (BULB2_MIN_WORDS)
-   * Each pays out once, ever; collected ones aren't shown again, and a level
-   * that's already been won shows none (all its words were found before).
+   *  - with the Lucky Bulbs perk on, one more in half of all levels
+   * Each pays out once, ever; collected ones aren't shown again, and a level that's already been
+   * won shows none (all its words were found before).
    * Returns [{ wi: word index, id: what's stored once it's collected }].
    */
   pickBulbs() {
@@ -1117,7 +1141,10 @@ export class Game {
     return bulbs.filter((b) => !Bulbs.claimed(b.id) && !this.state.found.includes(b.wi));
   }
 
-  /** A light-bulb word was found: a free hint, unless hints filled it in. */
+  /**
+   * A light-bulb word was found: a free hint (more with Double Hints or during an event), unless
+   * hints filled it in.
+   */
   collectBulb(bulb, byHint) {
     this.bulbs = this.bulbs.filter((b) => b !== bulb);
     this.board.setBulbs(this.bulbs.map((b) => b.wi));
@@ -1278,8 +1305,9 @@ export class Game {
   }
 
   /**
-   * Clean Sweep achievements: was a big enough share of this puzzle's bonus
-   * words found (CONFIG.SWEEP_SHARE)? Looked up while the win plays.
+   * Clean Sweep achievements: did `found` (the bonus words of the level just
+   * won) take in a big enough share of all that this puzzle has
+   * (CONFIG.SWEEP_SHARE)? Looked up while the win plays.
    */
   async checkSweep(found) {
     if (!found.length) return;
@@ -1296,7 +1324,10 @@ export class Game {
     if (this.cardShown === session || this.session !== session) this.ui.onAchievement?.();
   }
 
-  /** Bonus Word Finder perk: how many bonus words this level still hides. */
+  /**
+   * Bonus Word Finder perk: say in the bonus words list how many this level still hides (nothing
+   * without the perk).
+   */
   async showBonusLeft() {
     const box = $('bonus-left');
     box.hidden = !Unlocks.perkOn('bonusFinder');

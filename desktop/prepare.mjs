@@ -40,6 +40,7 @@ mkdirSync(dist);
 for (const name of readdirSync(root)) {
   // (dotfiles and the .md files are for the repo, not the game)
   if (name.startsWith('.') || name.endsWith('.md') || LEFT_OUT.has(name)) continue;
+  // (filter: everything in it but the website's own pictures)
   cpSync(join(root, name), join(dist, name), { recursive: true, filter: (from) => from !== WEBSITE_ONLY });
 }
 cpSync(join(here, 'shim.js'), join(dist, 'desktop.js'));

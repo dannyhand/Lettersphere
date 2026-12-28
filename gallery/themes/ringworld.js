@@ -580,7 +580,11 @@ export function shipsPassing(w, h, seed = 4) {
   const r = seeded(seed);
   const m = Math.min(w, h);
   let ships = '';
-  /** Something that crosses: its place down the box, width, seconds, and which part of the way it starts. */
+  /**
+   * Something that crosses the box over and over (`inside`: its drawing, seen through `view`),
+   * `wide` px wide. y: how far down the box; secs: how long it takes; start: how much of its way it
+   * has already gone at the beginning (0 to 1).
+   */
   const cross = (y, wide, secs, start, inside, view) =>
     sprite('ringworld-cross', 0, h * y, wide, wide * 0.4, view, inside, {
       '--d': `${secs}s`,
@@ -800,7 +804,7 @@ function ringLand(r, ribbon, M, busy = 1) {
   let ribs = '';
   for (let i = 0; i <= N; i += 20) ribs += `M${at(i, 0).map(fx).join(' ')}L${at(i, 1).map(fx).join(' ')}`;
   const shape = part(0, N, 0, 1);
-  /** A stroke along some path. */
+  /** A stroke along some path: its colour, its width and how strong it is. */
   const pen = (d, c, w, o = 1) =>
     `<path d="${d}" style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-opacity:${o};stroke-linejoin:round"/>`;
   const back =
@@ -985,7 +989,7 @@ const RING_SHIP =
   '<path d="M-12-3.600L2-3L9-1.400L18 0L9 1.400L2 3L-12 3.600L-9.500 0Z" style="fill:#7d95a6"/><path d="M-9.500 0L18 0L9 1.400L2 3L-12 3.600Z" style="fill:#46596a"/>' +
   '<path d="M-7-3.300L-3-9.400L1-8.600L3-2.900ZM-7 3.300L-3 9.400L1 8.600L3 2.900Z" style="fill:#5d7486"/><path d="M-3-9.400L1-8.600M-3 9.400L1 8.600" style="stroke:#ff9a3c;stroke-width:.9"/><path d="M5-1.100L11-.5L11 .5L5 1.100Z" style="fill:#9ff4fa"/><path d="M-6-1.200H2M-6 1.300H1" style="stroke:#2c3c4a;stroke-width:.6"/>';
 
-/** Three of them flying together, in a 126 x 56 box from (-104, -30). */
+/** Three ships flying together, in a 126 x 56 box from (-104, -30). */
 const ringShips = () =>
   put(RING_SHIP, 0, -10, 1) + put(RING_SHIP, -34, 9, 0.62) + put(RING_SHIP, -52, -22, 0.55);
 
@@ -1032,14 +1036,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (ringworld.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1081,9 +1092,9 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -1097,7 +1108,7 @@ const gradientStops = (stops) =>
     .join('');
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
-/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;

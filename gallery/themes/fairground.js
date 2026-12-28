@@ -667,7 +667,10 @@ const HAIR = [
   'M-3.400-4.300Q-3.400-7.900 0-7.900Q3.400-7.900 3.400-4.300L5.600-3.900Q5.200-3 3.400-3.500H-3.400Z',
 ];
 
-/** One of them (which: any whole number), their neck at (0, 0), about 11 units across. */
+/**
+ * One of the people at the fair (which: any whole number; they're in FOLK), their neck at (0, 0),
+ * about 11 units across.
+ */
 function person(which) {
   const [skin, hair, shirt, how] = FOLK[which % FOLK.length];
   return `<path d="M-5.500 6Q-5.500 0 0 0Q5.500 0 5.500 6Z" style="fill:${shirt}"/><circle cy="-3.400" r="3.300" style="fill:${skin}"/><path d="${HAIR[how]}" style="fill:${hair}"/><path d="M-1.300-3.200v.01M1.300-3.200v.01" style="stroke:#3a2430;stroke-width:1;stroke-linecap:round"/><path d="M-1.300-1.700q1.300 1.200 2.600 0" style="fill:none;stroke:#8f3a3a;stroke-width:.6;stroke-linecap:round"/>`;
@@ -764,7 +767,10 @@ function helterSkelter(th) {
   );
 }
 
-/** Someone going down that slide on a mat, over and over (which: one of FOLK), the tower standing on (x, y). */
+/**
+ * Someone going down that slide on a mat, over and over, once every `secs` seconds and already
+ * `delay` seconds into it (which: one of FOLK), the tower standing on (x, y), `th` px high.
+ */
 const slider = (x, y, th, which, secs, delay = 0) =>
   el(
     'fairground-slider',
@@ -878,7 +884,10 @@ function wheelLegs(x, y, R, ground) {
   );
 }
 
-/** A pennant `w` px long on its pole at (x, y), flying. */
+/**
+ * A pennant `w` px long on its pole at (x, y), in the colour c, flying: a flap every `secs`
+ * seconds. delay: when the first one starts, also in seconds (below 0: it's under way already).
+ */
 const pennant = (x, y, w, c, secs, delay = 0) =>
   sprite('fairground-flag', x, y, w, w * 0.6, '0 0 20 12', `<path d="M0 0L20 5L0 11Z" style="fill:${c}"/>`, {
     '--d': `${fx(secs)}s`,
@@ -903,7 +912,7 @@ const roofBulbs = (x, y, cw) =>
     .slice(1, -1)
     .map(([px, py]) => [x + px, y - cw * 0.527 + py, cw * 0.0115]);
 
-/** ...and round the big wheel's hub. */
+/** Where the bulbs go round the hub of the big wheel, whose middle is at (x, y) and whose radius is R. */
 const hubBulbs = (x, y, R) =>
   Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
@@ -1227,7 +1236,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (fairground.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -1291,7 +1304,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
@@ -1314,9 +1330,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -1350,6 +1366,8 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
  * A picture that rocks about its foot (fairground-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

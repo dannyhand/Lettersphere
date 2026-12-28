@@ -184,7 +184,10 @@ const paperMoonOnStrings = (x, y, k) =>
     { left: `${fx(x - 34 * k)}px`, top: '0px', width: `${fx(68 * k)}px`, height: `${fx(y + 34 * k)}px`, 'transform-origin': '50% 0', '--turn': '3deg', '--d': '2.2s', '--delay': '0s' },
     `<svg viewBox="0 0 68 ${fx(y / k + 34)}">${line(`M24 0V${fx(y / k - 26)}M42 0V${fx(y / k - 28)}`, '#c8d4f4', 0.9, 0.8)}${put(STAGE_MOON, 34, y / k, 1)}</svg>`
   );
-/** A glint of light about (x, y), `s` px across, coming and going every `secs` seconds. */
+/**
+ * A glint of light about (x, y), `s` px across, coming and going every `secs` seconds. late: when
+ * it begins (below 0: it's already under way).
+ */
 const glint = (x, y, s, late, secs = 3.2) =>
   sprite('bg-twinkle', x - s / 2, y - s / 2, s, s, '-10 -10 20 20', area('M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z', '#fffdf2'), { '--d': `${fx(secs)}s`, '--delay': `${fx(late)}s` });
 @@edit js

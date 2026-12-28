@@ -164,7 +164,10 @@ const HEART = prop(
   16,
   '<path d="M64 30C46 17 47 3 56.5 3c4 0 6.5 2.5 7.5 5 1-2.5 3.5-5 7.5-5C81 3 82 17 64 30z" fill="#ff5a7a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>'
 );
-/** Points of a star shape with `n` spikes, for the hedgehog rolled up. */
+/**
+ * Points of a star shape about (cx, cy) with `n` spikes, for the hedgehog rolled up: R out to their
+ * tips, r to the dips between them; turn: degrees.
+ */
 const spikes = (cx, cy, n, R, r, turn = 0) => {
   const out = [];
   for (let i = 0; i < n * 2; i++) {

@@ -101,7 +101,7 @@ export function language() {
 
 /**
  * Use a language's strings ({ key: text }, as in en-US.js) from now on, and
- * redo the page's own text. (For the language switch to come.)
+ * redo the page's own text. (loadLanguage calls it, once the file is there.)
  *
  * How the language is picked (built; js/app.js and Options):
  * - The saved choice is the `language` setting (js/storage.js Settings, so

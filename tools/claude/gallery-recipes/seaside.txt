@@ -167,7 +167,10 @@ export const flipFlops = (size) => box(size, size, `<svg viewBox="-38 -39 78 78"
 
 // How they're drawn.
 
-/** Where the sun throws the shadow of something lying on the sand: down and to the right, `by` px. */
+/**
+ * The shadow of something lying on the sand (`d`: its outline), thrown `by` units down and to the
+ * right by the sun.
+ */
 const shadowed = (d, by) =>
   `<path d="${d}" transform="translate(${fx(by)} ${fx(by)})" style="fill:#8a6a3c;fill-opacity:.2"/>`;
 
@@ -236,7 +239,7 @@ const BEACH_BALL = (() => {
   let panels = '';
   const colours = ['#e8604f', '#fffaf0', '#f6c955', '#fffaf0', '#1ba3b8', '#fffaf0'];
   for (let i = 0; i < 6; i++) {
-    /** The point the i-th seam reaches at the edge, and the one it bends towards. */
+    /** The point that the k-th seam reaches at the edge, and the one it bends towards. */
     const seam = (k) => [go(0, 0, k * 60 + 12, 50), go(px * 0.7, py * 0.7, k * 60 + 2, 34)];
     const [[a, ca], [b, cb]] = [seam(i), seam(i + 1)];
     panels += `<path d="M${px} ${py}Q${ca.map(fx).join(' ')} ${a.map(fx).join(' ')}A50 50 0 0 1 ${b.map(fx).join(' ')}Q${cb.map(fx).join(' ')} ${px} ${py}Z" style="fill:${colours[i]}"/>`;

@@ -39,7 +39,9 @@ def row(pictures, back='#dfe4ec'):
 
 
 async def drawn(page, svg, size, back=None):
-    """A drawing as this page's browser draws it, `size` px a side: on a colour, or see-through (which Firefox can't)."""
+    """A drawing as this page's browser draws it, `size` px a side: on the colour `back`, or see-through without
+    one (which Firefox can't).
+    """
     await page.set_viewport_size(dict(width=size, height=size))
     data = base64.b64encode(svg.encode()).decode()
     await page.set_content(
@@ -224,7 +226,9 @@ async def windows(p, check):
 
 
 async def main():
-    """All of it."""
+    """Make every check, and put the icon on one sheet: as each browser engine draws it, as phones cut it, at its
+    smallest, in the Android app, and in the tabs of real windows.
+    """
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument('--out', default=lib.OUT, help='the folder for the picture')
     out = lib.folder(args.parse_args().out)

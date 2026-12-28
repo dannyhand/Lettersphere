@@ -366,7 +366,10 @@ export class LetterWheel {
   // the game clears it (a word on the board). While the wheel is touched or
   // letters are typed it's hidden completely, and it fades back in over 3 s.
 
-  /** Draw `letters` (e.g. "PLAN") as a nudge, again and again. Returns false if the wheel can't spell them. */
+  /**
+   * Draw `letters` (e.g. "PLAN") as a nudge, again and again. Returns false if the wheel can't
+   * spell them. `reduced`: less motion, so the line is just there instead of being drawn.
+   */
   ghost(letters, { reduced = false } = {}) {
     this.cancelGhost();
     const picks = [];
@@ -381,11 +384,11 @@ export class LetterWheel {
     const HOLD = 1300; // ms the whole drawing stays before fading
     const FADE = 600; // (css: .ghost-out)
     const PAUSE = 5000; // ms with nothing shown before it's drawn again
-    // (helpers) still this nudge? (cancelGhost or a newer one stops it); a pause
+    // is this nudge still the one being drawn? (cancelGhost or a newer one stops it)
     const live = () => run === this.ghostRun;
     // a pause of ms milliseconds, to await
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    // light the first n picked letters; set the ghost line's points; the whole line
+    // light the first n of the picked letters, and no others
     const mark = (n) =>
       this.nodes.forEach((node, i) => node.classList.toggle('ghost', picks.slice(0, n).includes(i)));
     // set the ghost line's corners to these wheel positions ([{ x, y }, ...])
@@ -394,6 +397,7 @@ export class LetterWheel {
     // the whole line, through every picked letter (also how a finished line is
     // redrawn where the letters now are, after Shuffle: ghostRefresh)
     const whole = () => points(picks.map((i) => this.positions[i]));
+    // (after Shuffle: draw a finished line again, where its letters are now)
     this.ghostRefresh = () => live() && whole();
     // the line grows from letter to letter (all at once with reduced motion)
     const draw = () =>

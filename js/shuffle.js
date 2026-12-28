@@ -56,7 +56,10 @@ const HOLD = 10;
 /** The one free theme that Theme Shuffle shows: Neon, with the Neon group. */
 const FREE_NEON = 'neon';
 
-/** A theme's group for the shuffle (null: never shuffled in). */
+/**
+ * A theme's group for the shuffle, one of ALL: as in Themes & Perks, but with the neon themes apart
+ * from the other Special ones.
+ */
 const groupOf = (t) => (t.mode !== 'special' ? t.mode : t.id.startsWith('neon') ? 'neon' : 'special');
 
 /** Random numbers from a seed (the same seed, the same numbers, on every device). */
@@ -88,8 +91,9 @@ const isSpecial = (id) => groupOf(byId.get(id)) === 'special';
 const decks = new Map(); // worked-out rounds of a deck: "pool|kind|round" -> theme ids
 
 /**
- * Round `c` of a deck: the pool in a shuffled order. Its first theme is never
- * the one just before it (the last of the round before, or `before`).
+ * Round `c` (from 0) of a deck: the pool (`ids`) in a shuffled order. kind:
+ * which deck it is, 'levels' or 'daily'. Its first theme is never the one just
+ * before it (the last of the round before, or `before`).
  */
 function round(ids, kind, c, before) {
   const key = `${ids.join(',')}|${kind}|${c}|${before}`;
@@ -117,14 +121,14 @@ function round(ids, kind, c, before) {
   return order;
 }
 
-/** The i-th theme (from 0) of a deck that goes round and round. */
+/** The i-th theme (from 0) of a deck that goes round and round (ids, kind, before: see round). */
 const nth = (ids, kind, i, before = null) =>
   round(ids, kind, Math.floor(i / ids.length), before)[i % ids.length];
 
 let context = null; // { level: n } or { daily: 'YYYY-MM-DD' } while one is being played
 
 export const Shuffle = {
-  /** Bought and switched on? */
+  /** Is Theme Shuffle on? (Everyone has it, and it's on until it's turned off.) */
   get on() {
     return Unlocks.perkOn('themeShuffle');
   },
@@ -153,7 +157,7 @@ export const Shuffle = {
     return list;
   },
 
-  /** Every group again (when the perk is turned back on). */
+  /** Pick every group again (so that Theme Shuffle has them all when it's turned back on). */
   resetGroups() {
     Settings.set('shuffleGroups', [...ALL]);
     Settings.set('shuffleHasSpecial', true);
@@ -178,7 +182,7 @@ export const Shuffle = {
     return 'neon';
   },
 
-  /** The theme for level n (1, 2, 3...). */
+  /** The theme for level n (1, 2, 3...), or null with no group picked. */
   forLevel(n, groups = this.groups()) {
     const ids = this.pool(groups);
     if (!ids.length) return null;
@@ -187,7 +191,7 @@ export const Shuffle = {
     return block === 0 ? first : nth(ids, 'levels', block - 1, first);
   },
 
-  /** The theme for a day's Daily Puzzle ('YYYY-MM-DD'). */
+  /** The theme for a day's Daily Puzzle ('YYYY-MM-DD'), or null with no group picked. */
   forDay(key, groups = this.groups()) {
     const ids = this.pool(groups);
     if (!ids.length) return null;

@@ -389,11 +389,13 @@ export const down = (size) =>
 // ---------------- how they're drawn ----------------
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: plumage-sway, or plumage-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .plumage-fall in plumage.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: plumage-sway, or plumage-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .plumage-fall
+ * in plumage.css). --rs is where it rests when motion is reduced.
  */
 function drifter(
   r,
@@ -909,7 +911,10 @@ function blend(colours, a, b = a, share = 1, alpha = 1) {
   return `rgba(${A.map((x, i) => Math.round(x * share + B[i] * (1 - share))).join(',')},${alpha})`;
 }
 
-/** Draw a feather on canvas context c, from 0,0 down: the caller positions and turns it. */
+/**
+ * Draw a feather on canvas context c, from 0,0 down: the caller positions and turns it. kind, v:
+ * which one (see featherShape); colours: the theme's (see blend).
+ */
 function drawFeather(c, kind, v, colours) {
   const f = featherShape(kind, v);
   const small = kind === 'small';
@@ -996,7 +1001,8 @@ function paintBand({ w, h, rows, left, top }, sprites, colours, { W, H, dpr }) {
   // a warm glow from the top left, and darker edges
   ctx.globalCompositeOperation = 'source-atop';
   ctx.translate(-left, -top);
-  // CSS-style elliptical gradients reaching the farthest corner
+  // a CSS-style elliptical gradient with its middle at (fx0, fy0), in parts of the window, reaching
+  // the farthest corner; stops: [how far out (0 to 1), colour] each
   const glow = (fx0, fy0, stops) => {
     const cx = W * fx0;
     const cy = H * fy0;
@@ -1155,7 +1161,7 @@ const PAINTINGS = {
   /** A part of the bird, `size` px across: its 'wing' or its 'body'. */
   bird: ({ part, size }, colours, dpr) => paintBird(part, (size / 270) * dpr, colours),
 };
-/** An element that paints one of them. */
+/** An element that paints one of them (`what`) from this data. cls, style: its class and its CSS. */
 const painting = (what, data, cls = '', style = '') =>
   `<plumage-paint class="${cls}" style="${style}" data-what="${what}"${Object.entries(data)
     .map(([name, value]) => ` data-${name}="${typeof value === 'number' ? fx(value) : value}"`)
@@ -1284,7 +1290,10 @@ const copyOf = (kind, v, s = 1, small = false) =>
 /** A loose feather as a small picture (needs `feathers` on the page), v: which one, 0 to 2. */
 const looseFeather = (v) =>
   `<svg viewBox="-37 -9 74 124"><path d="${featherShape('loose', v).outline}" style="fill:none;stroke:#200c00;stroke-opacity:.3;stroke-width:7"/>${copyOf('loose', v, 1, true)}</svg>`;
-/** Feathers lying round a nest: n of them, along the back of it (way 1) or its front (-1). (rx, y): how far out and how low. */
+/**
+ * Feathers lying round a nest: n of one kind, `len` long, along the back of it (way 1) or its front
+ * (-1). (rx, y): how far out and how low.
+ */
 const nestRow = (kind, n, rx, y, len, way) =>
   Array.from({ length: n }, (_, i) => {
     const k = (i / (n - 1)) * 2 - 1;
@@ -1356,14 +1365,21 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (plumage.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

@@ -100,7 +100,10 @@ function drawScene(r, W, H) {
     }
   }
   // ---------- what stands along the wall, and hangs from the beam ----------
-  /** Something standing at x with its foot at y, `tall` px high (`units` in its own box), its shadow under it. */
+  /**
+   * Something (`g`) standing at x with its foot at y, `tall` px high (`units` in its own box), its
+   * shadow under it. reach: how far the shadow goes to each side, in parts of its height.
+   */
   const place = (g, x, y, tall, units, reach) =>
     oval(x, y, tall * reach, '#000', tall * 0.035, 0.35) + put(g, x, y, tall / units);
   let things = '';
@@ -630,7 +633,10 @@ export function potionShelves(w, h, seed = 1) {
   const curios = Object.keys(CURIOS);
   let [wood, glass] = ['', ''];
   for (let i = 0; i < n; i++) {
-    /** What goes on this shelf next: a potion, or now and then something else. */
+    /**
+     * What goes on this shelf next, as number `at` and no wider than `room`: a potion, or now and
+     * then something else.
+     */
     const next = (at, room) => {
       const odd = curios[(i * 3 + seed) % curios.length];
       if (at === (i % 2 ? 1 : 3) && CURIOS[odd][1] <= room) return odd;
@@ -845,17 +851,17 @@ function area(d, colour, o = 1) {
   return `<path d="${d}" style="fill:${colour}${see('fill', o)}"/>`;
 }
 
-/** A line `w` thick, round at its ends. */
+/** A line `w` thick, round at its ends. o: how strong. */
 function line(d, colour, w, o = 1) {
   return `<path d="${d}" style="stroke:${colour};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round${see('stroke', o)}"/>`;
 }
 
-/** A box, its corners rounded by `q`. */
+/** A box, its corners rounded by `q`. o: how strong. */
 function block(x, y, w, h, colour, q = 0, o = 1) {
   return `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${q ? ` rx="${fx(q)}"` : ''} style="fill:${colour}${see('fill', o)}"/>`;
 }
 
-/** An oval (a circle if `ry` is left out). */
+/** An oval (a circle if `ry` is left out). o: how strong. */
 function oval(x, y, rx, colour, ry = rx, o = 1) {
   return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}" style="fill:${colour}${see('fill', o)}"/>`;
 }
@@ -1018,7 +1024,10 @@ const FLAMES = [
   'M25 0C24 9 38 21 36 40C35 52 28 60 19 60C10 60 3 52 4 41C5 31 11 28 9 17C15 21 17 25 17 29C22 22 22 10 25 0Z',
 ];
 
-/** One tongue of fire, `w` wide and `h` tall, its foot at (x, y), leaning `tilt` degrees. It flickers every `d` seconds, `delay` seconds into it. */
+/**
+ * One tongue of fire, `w` wide and `h` tall, its foot at (x, y), leaning `tilt` degrees. It
+ * flickers every `d` seconds, `delay` seconds into it. shape: which of FLAMES; cls: one more class.
+ */
 const tongue = (shape, x, y, w, h, tilt, fill, d, delay, cls = '') =>
   el(
     `potion-shop-tongue ${cls}`,
@@ -1052,9 +1061,10 @@ function candleLight(r, x, y, k) {
 }
 
 /**
- * Something hung from (x, y) that sways a little: `inner` is drawn about its
- * hook at (0, 0) and reaches [left, right, down] (units) from there, `k` px a
- * unit. `flames`: where its candles burn.
+ * Something hung from (x, y) that sways a little, `turn` degrees to each side
+ * (`secs`: how long it takes from one side to the other): `inner` is drawn
+ * about its hook at (0, 0) and reaches [left, right, down] (units) from there,
+ * `k` px a unit. `flames`: where its candles burn.
  */
 function hung(r, x, y, [l, rt, d], k, inner, flames, { turn = 0.7, secs = 7 } = {}) {
   const lit = flames.map(([a, b]) => candleLight(r, (l + a) * k, b * k, k)).join('');
@@ -2375,14 +2385,21 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (potion-shop.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -2445,13 +2462,16 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

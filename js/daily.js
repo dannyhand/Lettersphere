@@ -70,10 +70,15 @@ export const Daily = {
   // ---------------- streaks ----------------
   // Store 'dailyDone' = sorted list of date keys whose daily puzzle was finished.
 
+  /**
+   * The days whose Daily Puzzle was finished on the day itself, as a sorted list of date keys
+   * (Store 'dailyDone'): what the streak is counted from.
+   */
   done() {
     return Store.get('dailyDone', []);
   },
 
+  /** Was this day's puzzle (today's by default) finished on the day itself? */
   isDone(key = todayKey()) {
     return this.done().includes(key);
   },
@@ -95,7 +100,8 @@ export const Daily = {
 
   /**
    * Days in a row finished, counting back from today. If today isn't done yet,
-   * the streak still counts from yesterday (it's only lost once a day is missed).
+   * the streak still counts from yesterday (it's only lost once a day is
+   * missed; with the Streak Shield perk, once a second one is, within a week).
    */
   streak() {
     const done = new Set(this.done());

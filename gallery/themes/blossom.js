@@ -401,7 +401,7 @@ function drawWin(r, W, H) {
   // cranes, one after another, their wings beating
   for (let i = 0; i < 3; i++) {
     const w = M * between(r, 0.2, 0.27);
-    /** One of its wings; far: the one on its other side. */
+    /** One of the crane's wings; far: the one on its other side. */
     const wing = (far) =>
       el(
         `blossom-beat${far ? ' blossom-beat-far' : ''}`,
@@ -702,11 +702,13 @@ export const crane = (size) =>
 // ---------------- how they're drawn ----------------
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: blossom-sway, or blossom-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .blossom-fall in blossom.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: blossom-sway, or blossom-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .blossom-fall
+ * in blossom.css). --rs is where it rests when motion is reduced.
  */
 function drifter(
   r,
@@ -904,8 +906,8 @@ const CHERRY_PETAL = `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fil
 
 /**
  * A cherry tree in full flower, its foot at (x, y) and `s` px tall: a forked
- * trunk, and a crown of rounded lumps in shade, in light and in full sun.
- * tones: those three pinks, and the wood.
+ * trunk, and a crown of rounded lumps in shade, in light and in full sun. In
+ * four colours: those three pinks, and the wood.
  */
 function blossomTree(r, x, y, s, [shade, body, sun, wood]) {
   const lean = between(r, -0.05, 0.05) * s;
@@ -1019,7 +1021,10 @@ function archBridge(x, y, w) {
   const rise = w * 0.2;
   /** How high the arch is, f of the way across (-1 to 1). */
   const up = (f) => rise * (1 - f * f);
-  /** A line over the bridge, `lift` px above its deck. */
+  /**
+   * A line over the bridge, `lift` px above its deck, between two places on the way across, `from`
+   * and `to` (-1: its left end, 1: its right one).
+   */
   const over = (lift, from = -1, to = 1) => {
     let d = '';
     for (let i = 0; i <= 20; i++) {
@@ -1148,14 +1153,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (blossom.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1190,9 +1202,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -1213,7 +1225,7 @@ const poly = (pts, style) =>
 /** A circle as path commands, so many can share one <path>. */
 const ring = (x, y, q) =>
   `M${fx(x - q)} ${fx(y)}a${fx(q)} ${fx(q)} 0 1 1 ${fx(q * 2)} 0a${fx(q)} ${fx(q)} 0 1 1 ${fx(-q * 2)} 0`;
-/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;

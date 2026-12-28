@@ -254,7 +254,7 @@ const PAINTINGS = {
   /** A part of the bird, `size` px across: its 'wing' or its 'body'. */
   bird: ({ part, size }, colours, dpr) => paintBird(part, (size / 270) * dpr, colours),
 };
-/** An element that paints one of them. */
+/** An element that paints one of them (`what`) from this data. cls, style: its class and its CSS. */
 const painting = (what, data, cls = '', style = '') =>
   `<plumage-paint class="${cls}" style="${style}" data-what="${what}"${Object.entries(data)
     .map(([name, value]) => ` data-${name}="${typeof value === 'number' ? fx(value) : value}"`)
@@ -374,7 +374,10 @@ const copyOf = (kind, v, s = 1, small = false) => `<use href="#plumage-${small ?
 /** A loose feather as a small picture (needs `feathers` on the page), v: which one, 0 to 2. */
 const looseFeather = (v) =>
   `<svg viewBox="-37 -9 74 124"><path d="${featherShape('loose', v).outline}" style="fill:none;stroke:#200c00;stroke-opacity:.3;stroke-width:7"/>${copyOf('loose', v, 1, true)}</svg>`;
-/** Feathers lying round a nest: n of them, along the back of it (way 1) or its front (-1). (rx, y): how far out and how low. */
+/**
+ * Feathers lying round a nest: n of one kind, `len` long, along the back of it (way 1) or its front
+ * (-1). (rx, y): how far out and how low.
+ */
 const nestRow = (kind, n, rx, y, len, way) =>
   Array.from({ length: n }, (_, i) => {
     const k = (i / (n - 1)) * 2 - 1;

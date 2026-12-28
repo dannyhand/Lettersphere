@@ -584,7 +584,8 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py` |
 | The icon, or the release's step for the Android one | `make-images.py icons`, then `icon.py` |
-| Any code | `uncommented.py`, and `unused.py` when something was taken out or drawn again |
+| Any code | `uncommented.py`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again |
+| Only comments | `comments.mjs only` |
 
 ### pictures.py: the game, in any theme, size, screen and language
 
@@ -818,6 +819,21 @@ as an answer that's no longer a word.
 
 `python3 tools/claude/uncommented.py` lists the functions in the repo that have
 no comment saying what they're for. It should end with "0 without a comment".
+
+### comments.mjs: comments that no longer fit
+
+```
+node tools/claude/comments.mjs names               names in the comments that the code doesn't have
+node tools/claude/comments.mjs names js/game.js    only in some files
+node tools/claude/comments.mjs only                has this branch changed nothing but comments?
+```
+
+`names` finds what was true once: a comment that explains a parameter by the name
+it had before, or a function that's gone. Not everything it lists is wrong, so
+look at each (35 or so in the whole repo are fine). `only` proves that a branch
+that's meant to change comments leaves the code as it was: it compares what the
+browser, PHP and Python make of each file, and names the ones where that differs.
+It needs PHP and Python if files of theirs were changed.
 
 ### clashes.py: names used twice in the styles
 

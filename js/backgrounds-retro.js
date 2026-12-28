@@ -51,7 +51,8 @@ function paintScene(scene, w, h, onReady) {
   const stop = paintPictures('retro', { scene, w, h }, (i, blob) => {
     const url = URL.createObjectURL(blob);
     const img = pictureOf(url);
-    // read, it no longer needs its address
+    // The picture has been read (or can't be), so its address isn't needed any more. Once all of
+    // them are here, they're kept, and given to onReady.
     const read = () => {
       URL.revokeObjectURL(url);
       if (stopped) return;
@@ -86,7 +87,7 @@ function sky(ctx, w, h, top, low, depth) {
   }
 }
 
-/** A plus-shaped sparkle, `t` (0-1) of the way through its life. */
+/** A plus-shaped sparkle, `t` (0-1) of the way through its life. c: its red, green and blue. */
 function sparkle(ctx, x, y, t, c = '255,255,255') {
   const big = t > 0.25 && t < 0.7;
   ctx.fillStyle = ink(c);
@@ -162,7 +163,10 @@ function fireworks(r, w, h) {
   }
   return bursts;
 }
-/** That show, t seconds into it. horizon: the height each comes up from. */
+/**
+ * Draw such a show (`bursts`, from fireworks()) as it is t seconds into it. horizon: the height
+ * that each rocket comes up from.
+ */
 function drawFireworks(ctx, bursts, h, horizon, t) {
   for (const b of bursts) {
     const age = t - b.at;
@@ -581,6 +585,7 @@ function retro(scene) {
         canvas.parentNode.classList.add('rt-on');
         if (Motion.reduced) return; // (it stays as it is)
         timer = setTimeout(tick, TICK);
+        /** A win: start it from now, and draw at once. */
         mine.celebrate = () => {
           won = performance.now();
           clearTimeout(timer);
@@ -597,11 +602,13 @@ function retro(scene) {
   };
 }
 
+// Each gives the theme's background, as { html, paint } (see retro).
 export const RETRO_DESIGNS = { castle: () => retro('castle'), treasure: () => retro('treasure') };
 
 // A win is drawn on the canvas with everything else (the fireworks go off
 // behind the castle), so there are no pieces to put on the page for it.
 const win = {
+  /** Start the win on the background that's playing. (Nothing goes on the page: '') */
   draw() {
     playing?.celebrate?.();
     return '';

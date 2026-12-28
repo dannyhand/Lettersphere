@@ -180,7 +180,10 @@ export function sandOnTheWind(w, h) {
   return box(w, h, grains, 'dunes-cut');
 }
 @@helpers
-/** Something growing in the sand, w x h px, in the middle of a square of `size` px, swaying a hair. */
+/**
+ * Something growing in the sand (`art`, seen through the viewBox `view`), w x h px, in the middle
+ * of a square of `size` px, swaying a hair.
+ */
 const leaning = (size, w, h, view, art) =>
   box(size, size, sprite('dunes-lean', (size - w) / 2, (size - h) / 2, w, h, view, art));
 @@css

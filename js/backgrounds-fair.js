@@ -119,7 +119,10 @@ const HAIR = [
   'M-3.500-4Q-4-7.700 0-7.700Q4-7.700 3.500-4L4.200 1.500H2.400Q3.400-2.500 2.600-4.500Q0-6-2.600-4.500Q-3.400-2.500-2.400 1.500H-4.200Z',
   'M-3.400-4.300Q-3.400-7.900 0-7.900Q3.400-7.900 3.400-4.300L5.600-3.900Q5.200-3 3.400-3.500H-3.400Z',
 ];
-/** One of them (which: any whole number), their neck at (0, 0), about 11 units across. */
+/**
+ * One of the people at the fair (which: any whole number; they're in FOLK), their neck at (0, 0),
+ * about 11 units across.
+ */
 function person(which) {
   const [skin, hair, shirt, how] = FOLK[which % FOLK.length];
   return `<path d="M-5.500 6Q-5.500 0 0 0Q5.500 0 5.500 6Z" style="fill:${shirt}"/><circle cy="-3.400" r="3.300" style="fill:${skin}"/><path d="${HAIR[how]}" style="fill:${hair}"/><path d="M-1.300-3.200v.01M1.300-3.200v.01" style="stroke:#3a2430;stroke-width:1;stroke-linecap:round"/><path d="M-1.300-1.700q1.300 1.200 2.600 0" style="fill:none;stroke:#8f3a3a;stroke-width:.6;stroke-linecap:round"/>`;
@@ -213,7 +216,10 @@ function helterSkelter(th) {
     `<path d="M0 ${px(-1.17)}V${px(-1.235)}" style="stroke:#b08a5a;stroke-width:${px(0.008)};stroke-linecap:round"/><path d="${oval(0, -th * 1.19, th * 0.011, th * 0.011)}" style="fill:${GOLD}"/>`
   );
 }
-/** Someone going down that slide on a mat, over and over (which: one of FOLK), the tower standing on (x, y). */
+/**
+ * Someone going down that slide on a mat, over and over, once every `secs` seconds and already
+ * `delay` seconds into it (which: one of FOLK), the tower standing on (x, y), `th` px high.
+ */
 const slider = (x, y, th, which, secs, delay = 0) =>
   el(
     'bf-slider',
@@ -327,7 +333,10 @@ function wheelLegs(x, y, R, ground) {
   );
 }
 
-/** A pennant `w` px long on its pole at (x, y), flying. */
+/**
+ * A pennant `w` px long on its pole at (x, y), in the colour c, flying: a flap every `secs`
+ * seconds. delay: when the first one starts, also in seconds (below 0: it's under way already).
+ */
 const pennant = (x, y, w, c, secs, delay = 0) =>
   sprite('bf-flag', x, y, w, w * 0.6, '0 0 20 12', `<path d="M0 0L20 5L0 11Z" style="fill:${c}"/>`, {
     '--d': `${fx(secs)}s`,
@@ -351,7 +360,7 @@ const roofBulbs = (x, y, cw) =>
   frontOf(15, cw * 0.545, cw * 0.049)
     .slice(1, -1)
     .map(([px, py]) => [x + px, y - cw * 0.527 + py, cw * 0.0115]);
-/** ...and round the big wheel's hub. */
+/** Where the bulbs go round the hub of the big wheel, whose middle is at (x, y) and whose radius is R. */
 const hubBulbs = (x, y, R) =>
   Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
@@ -951,12 +960,12 @@ function gear(n, pitch, tone) {
   return s;
 }
 
-/** A screw head, R across, centred on (x, y): blued steel with a slot. */
+/** A screw head about (x, y), R from its middle to its edge: blued steel with a slot, turned `turn` degrees. */
 const screw = (x, y, R, turn) =>
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#5f7fa8;stroke:#2c3f5c;stroke-width:${fx(Math.max(0.6, R * 0.14))}"/>` +
   `<path transform="rotate(${fx(turn)} ${fx(x)} ${fx(y)})" d="M${fx(x - R * 0.8)} ${fx(y)}h${fx(R * 1.6)}" style="stroke:#22314a;stroke-width:${fx(Math.max(0.8, R * 0.22))}"/>`;
 
-/** A jewel bearing, R across, centred on (x, y): a ruby in a gold setting. */
+/** A jewel bearing about (x, y), R from its middle to its edge: a ruby in a gold setting. */
 const jewel = (x, y, R) =>
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#e0b85a;stroke:#9c7526;stroke-width:${fx(Math.max(0.5, R * 0.12))}"/>` +
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R * 0.62)}" style="fill:#d2315a"/>` +
@@ -980,7 +989,7 @@ const DOORS_SHUT =
 const DOORS_OPEN =
   '<path d="M-16 30V2A16 16 0 0 1 16 2V30Z" style="fill:#12201e"/><path d="M-16 30V2Q-17 -4 -19 -8L-31 -4V35Z" style="fill:#cf8259"/><path d="M16 30V2Q17 -4 19 -8L31 -4V35Z" style="fill:#b56c47"/><path d="M-19 26V3L-28 4.6V30ZM19 26V3L28 4.6V30Z" style="fill:none;stroke:#7d4730;stroke-width:1.3;stroke-linejoin:round"/>';
 
-// The cuckoo, painted wood, perched on (0, 0) and looking right, 46 long; its
+// The cuckoo, painted wood, perched on (0, 0) and looking right, 53 long; its
 // wing is a piece of its own, which flaps about (-3, -12).
 const CUCKOO =
   '<path d="M-3 0L-5 6M4 0L2 6" style="stroke:#d6a84b;stroke-width:1.8;stroke-linecap:round"/>' +
@@ -1045,7 +1054,10 @@ function train(x, y, pitch, list) {
   return out;
 }
 
-/** One of those wheels, turning in its place. */
+/**
+ * One of those wheels (`g`: as train() gives it), turning in its place. pitch: from one tooth to
+ * the next, the same as for train().
+ */
 function turning(g, pitch) {
   const R = (g.n * pitch) / (Math.PI * 2) + pitch * 0.6;
   return sprite(

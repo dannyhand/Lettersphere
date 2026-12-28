@@ -41,13 +41,13 @@ const layout = {};
 const see = (name, o) => (o < 1 ? `;${name}-opacity:${o}` : '');
 /** A filled shape. `o`: how solid (0 to 1). */
 const area = (d, colour, o = 1) => `<path d="${d}" style="fill:${colour}${see('fill', o)}"/>`;
-/** A line `w` thick, round at its ends. */
+/** A line `w` thick, round at its ends. o: how strong. */
 const line = (d, colour, w, o = 1) =>
   `<path d="${d}" style="stroke:${colour};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round${see('stroke', o)}"/>`;
-/** A box, its corners rounded by `q`. */
+/** A box, its corners rounded by `q`. o: how strong. */
 const box = (x, y, w, h, colour, q = 0, o = 1) =>
   `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${q ? ` rx="${fx(q)}"` : ''} style="fill:${colour}${see('fill', o)}"/>`;
-/** An oval (a circle if `ry` is left out). */
+/** An oval (a circle if `ry` is left out). o: how strong. */
 const oval = (x, y, rx, colour, ry = rx, o = 1) =>
   `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}" style="fill:${colour}${see('fill', o)}"/>`;
 
@@ -354,7 +354,10 @@ const LICK =
   area('M0-11C3.6-5 3.4 .6 0 1C-3.4 .6-3.6-5 0-11Z', '#ffe08a') +
   area('M0-6.5Q2.2-2 0 .5Q-2.2-2 0-6.5Z', '#fffbe6');
 
-/** A candle standing on (0, 0), `w` wide and `h` tall, wax run down its side. */
+/**
+ * A candle standing on (0, 0), `w` wide and `h` tall, wax run down its side. colour: its wax's,
+ * between a light side and a dark one.
+ */
 const wax = (w, h, colour = '#f3e4c4') =>
   area(`M${fx(-w / 2)} 0V${fx(-h)}Q0 ${fx(-h - w * 0.28)} ${fx(w / 2)} ${fx(-h)}V0Z`, colour) +
   area(
@@ -685,7 +688,10 @@ const SHIP =
 
 // The dartboard, 40 round about (0, 0), three darts in it.
 const DARTS = (() => {
-  /** The board's 20 slices between two circles, every other one, starting from slice `odd`. */
+  /**
+   * The board's 20 slices between two circles (q1 and q2 out from the middle), every other one,
+   * starting from slice `odd`.
+   */
   const slices = (q1, q2, odd) => {
     let d = '';
     for (let i = odd; i < 20; i += 2) {
@@ -808,7 +814,10 @@ const FLAMES = [
   'M25 0C24 9 38 21 36 40C35 52 28 60 19 60C10 60 3 52 4 41C5 31 11 28 9 17C15 21 17 25 17 29C22 22 22 10 25 0Z',
 ];
 
-/** One tongue of fire, `w` wide and `h` tall, its foot at (x, y), leaning `tilt` degrees. It flickers every `d` seconds, `delay` seconds into it. */
+/**
+ * One tongue of fire, `w` wide and `h` tall, its foot at (x, y), leaning `tilt` degrees. It
+ * flickers every `d` seconds, `delay` seconds into it. shape: which of FLAMES; cls: one more class.
+ */
 const tongue = (shape, x, y, w, h, tilt, fill, d, delay, cls = '') =>
   el(
     `bw-tongue ${cls}`,
@@ -863,7 +872,10 @@ function tavernPlan() {
   };
 }
 
-/** The tavern's wall: old plaster, panelling along its foot, and the beam across the ceiling. */
+/**
+ * The tavern's wall: old plaster, panelling along its foot, and the beam across the ceiling. (Where
+ * everything goes: see tavernPlan.)
+ */
 function tavernWall(r, { W, M, cx, fy, beam, rail }) {
   // old strokes of the trowel, just showing
   let strokes = '';
@@ -912,7 +924,10 @@ function tavernWall(r, { W, M, cx, fy, beam, rail }) {
 
 const HEARTH_STONES = ['#75695f', '#857869', '#665b53', '#8f8070', '#7b6e69'];
 
-/** The stone hearth and its chimney, the arch over the fire and the mantel (the fire itself moves: it's put on later). */
+/**
+ * The stone hearth and its chimney, the arch over the fire and the mantel (see tavernPlan for where
+ * they go). The fire itself moves: it's put on later.
+ */
 function tavernHearth(r, { cx, hw, fy, ow, oh, rise, arch, under, mantel, beam, left, M }) {
   const bw = hw * 0.62; // the chimney, side to side
   let art =
@@ -1011,7 +1026,10 @@ function tavernHearth(r, { cx, hw, fy, ow, oh, rise, arch, under, mantel, beam, 
   );
 }
 
-/** The tavern's floor: boards running away from the player, the hearth's stone step and the rug. */
+/**
+ * The tavern's floor: boards running away from the player, the hearth's stone step and the rug.
+ * (Where everything goes: see tavernPlan.)
+ */
 function tavernFloor(r, { W, H, M, cx, hw, fy, table }) {
   const vy = fy - M * 0.55; // where the boards would meet if they ran on
   const b = M * 0.09; // a board's width at the wall
@@ -1246,8 +1264,9 @@ const ON_MANTEL = [
 ];
 
 /**
- * The long table in front, right across the screen, and what's on it: mugs at
- * both ends, dice, bread and cheese, a candle in a bottle.
+ * The long table in front, right across the screen (t0: its far edge, t1: its
+ * near one), and what's on it: mugs at both ends, dice, bread and cheese, a
+ * candle in a bottle.
  */
 function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
   const edge = M * 0.022;
@@ -1266,7 +1285,10 @@ function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
     line(`M0 ${fx(t0)}H${W}`, '#d09a5c', M * 0.003, 0.7) +
     box(0, t1, W, edge, '#6a4120') +
     box(0, t1, W, edge * 0.2, '#c98f52');
-  /** Something standing on the table, its foot at (x, y), `tall` px high (`units` in its own box), with its shadow. */
+  /**
+   * Something (`g`) standing on the table, its foot at (x, y), `tall` px high (`units` in its own
+   * box), with its shadow. wideness: how far the shadow goes to each side, in parts of its height.
+   */
   const stand = (g, x, y, tall, units, wideness = 0.4) =>
     oval(x + tall * 0.05, y, tall * wideness, '#2a1407', tall * 0.07, 0.5) + put(g, x, y, tall / units);
   const [far, near] = [t0 + (t1 - t0) * 0.36, t0 + (t1 - t0) * 0.86];
@@ -1347,6 +1369,7 @@ const CANDLE_BOTTLE =
 
 // The logs of the fire, 120 x 40, standing on y = 0: what's behind the flames
 // (a log, the bed of embers), and what's in front (two more, and the irons).
+/** The sawn end of a log, its middle at (x, y) and q from there to its edge, with its rings. */
 const LOG_END = (x, y, q) =>
   oval(x, y, q, '#a8703f', q * 1.05) + line(ring(x, y, q * 0.62) + ring(x, y, q * 0.28), '#6b4224', q * 0.14);
 const LOGS_BACK =
@@ -1392,7 +1415,10 @@ const LOGS_FRONT =
 /** The hearth's fire, its foot at (x, y), `w` wide: flames from the back to the front, the logs, and sparks going up. */
 function hearthFire(r, x, y, w, M) {
   const u = w / 120;
-  /** One flame, sized and placed in parts of the fire's width (see `tongue`). */
+  /**
+   * One flame, `dx` to the side of the fire's middle, `fw` wide and `fh` tall, all in parts of the
+   * fire's width (for the rest see `tongue`).
+   */
   const f = (shape, dx, fw, fh, tilt, fill, d, delay) =>
     tongue(shape, x + dx * w, y - w * 0.03, fw * w, fh * w, tilt, fill, d, delay);
   let h =
@@ -1427,9 +1453,10 @@ function hearthFire(r, x, y, w, M) {
 }
 
 /**
- * Something hung from (x, y) that sways a little: `inner` is drawn about its
- * hook at (0, 0) and reaches [left, right, down] (units) from there, `k` px a
- * unit. `flames`: where its candles burn.
+ * Something hung from (x, y) that sways a little, `turn` degrees to each side
+ * (`secs`: how long it takes from one side to the other): `inner` is drawn
+ * about its hook at (0, 0) and reaches [left, right, down] (units) from there,
+ * `k` px a unit. `flames`: where its candles burn.
  */
 function hung(r, x, y, [l, rt, d], k, inner, flames, { turn = 0.7, secs = 7 } = {}) {
   const lit = flames.map(([a, b]) => candleLight(r, (l + a) * k, b * k, k)).join('');
@@ -1850,7 +1877,7 @@ const LUSTRE = (() => {
 
 // The two masks of the theater, laughing and crying, on a gold cartouche: 150 x 84, its middle at (0, 0).
 const MASKS = (() => {
-  /** A mask 40 wide: its face and its shade; `mouth`: the way its mouth turns. */
+  /** A mask 40 wide, its face and its shade: laughing (`glad`) or crying. */
   const face = (glad) =>
     area('M-20-22Q0-29 20-22C23-6 19 12 8 21Q0 27-8 21C-19 12-23-6-20-22Z', '#fff1d2') +
     area('M6-26Q14-25 20-22C23-6 19 12 8 21Q4 24 0 25C12 12 14-8 6-26Z', '#d9b98a') +
@@ -2275,7 +2302,10 @@ const SPOTLIGHT =
   line('M-9-9V-22', '#2b2430', 2.6) +
   `<g transform="rotate(38)">${box(-23, -7.5, 20, 15, '#2b2430', 3) + box(-21, -5.5, 16, 3, '#564a60', 1.5) + area('M-4-8.5L2-10.5V10.5L-4 8.5Z', '#3d3344') + oval(2, 0, 2.4, '#fff6da', 9.5)}</g>`;
 
-/** A beam of light from a lamp at (x, y) to a spot at (tx, ty), `q` px round: it swings a little about the lamp. */
+/**
+ * A beam of light from a lamp at (x, y) to a spot at (tx, ty), `q` px round: it swings a little
+ * about the lamp. cls: the class that moves it.
+ */
 function beam(r, x, y, tx, ty, q, secs, cls = 'bv-sway') {
   const d = Math.hypot(tx - x, ty - y);
   const [ux, uy] = [(tx - x) / d, (ty - y) / d];
@@ -2526,7 +2556,10 @@ function theaterWin(r, W, H) {
   const { halves, swags } = theaterVelvet(p);
   const [w, h] = [ow, hem - top];
   // ---------- the set, behind the curtain ----------
-  /** One of the set's pieces: at (x, y) in the opening, w x h px, drawn in screen pixels. */
+  /**
+   * One of the set's pieces: at (x, y) in the opening, `pw` x `ph` px, drawn (`g`) in screen
+   * pixels. cls and vars: how it moves.
+   */
   const piece = (cls, x, y, pw, ph, g, vars) => sprite(cls, x, y, pw, ph, `0 0 ${fx(pw)} ${fx(ph)}`, g, vars);
   let set = '';
   // where the moon goes (beside the win card, on a wide screen), and how big
@@ -3950,7 +3983,10 @@ function potionShop(r) {
     }
   }
   // ---------- what stands along the wall, and hangs from the beam ----------
-  /** Something standing at x with its foot at y, `tall` px high (`units` in its own box), its shadow under it. */
+  /**
+   * Something (`g`) standing at x with its foot at y, `tall` px high (`units` in its own box), its
+   * shadow under it. reach: how far the shadow goes to each side, in parts of its height.
+   */
   const place = (g, x, y, tall, units, reach) =>
     oval(x, y, tall * reach, '#000', tall * 0.035, 0.35) + put(g, x, y, tall / units);
   let things = '';

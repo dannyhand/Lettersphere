@@ -486,7 +486,7 @@ function drawWin(r, W, H) {
 export const pottedOrchid = (size, petal = '#c2378f', lip = '#7d1f5d') =>
   box(size, size, screen(put(orchid(seeded(80), size, petal, lip, 1), size * 0.46, size * 0.985, 1)));
 
-/** One orchid flower, `size` px across. */
+/** One orchid flower, `size` px across. petal, lip: its colours. */
 export const orchidFlower = (size, petal = '#c2378f', lip = '#7d1f5d') =>
   box(size, size, screen(put(orchidBloom(size * 0.92, petal, lip), size / 2, size * 0.53, 1)));
 
@@ -793,7 +793,7 @@ function monstera(r, L, fill, vein) {
   );
 }
 
-/** One orchid flower, s across, centred on (0, 0). */
+/** One orchid flower, s across, centred on (0, 0). petal, lip: their colours. */
 function orchidBloom(s, petal, lip) {
   // an ellipse (a petal), its numbers all in parts of the flower's size `s`,
   // turned `rot` degrees about its own middle
@@ -811,7 +811,11 @@ function orchidBloom(s, petal, lip) {
   );
 }
 
-/** An orchid in its pot, h high in all, standing on (0, 0): strap leaves, and a stem that arches over with flowers along it. */
+/**
+ * An orchid in its pot, h high in all, standing on (0, 0): strap leaves, and a stem that arches
+ * over with flowers along it. petal, lip: the flowers' colours; lean: which way it arches (1 right,
+ * -1 left).
+ */
 function orchid(r, h, petal, lip, lean = 1) {
   const ph = h * 0.22;
   let s = '';
@@ -1307,7 +1311,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (greenhouse.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

@@ -373,10 +373,13 @@ const PEN = `fill:none;stroke:${INK};stroke-width:1;stroke-linejoin:round;stroke
 const HAIR = `fill:none;stroke:${INK};stroke-width:.6;stroke-linecap:round`;
 const BLACK = `fill:${INK}`;
 const SHADES = { fine: 'url(#bs-fine)', mid: 'url(#bs-mid)', dark: 'url(#bs-dark)' };
-/** A shape of paper with a black outline, shaded with 'fine', 'mid' or 'dark' lines (or not at all). */
+/**
+ * A shape of paper with a black outline `w` wide, shaded with 'fine', 'mid' or 'dark' lines (or not
+ * at all).
+ */
 const inked = (d, shade, w = 1) =>
   `<path d="${d}" style="fill:#f4f1e7;stroke:${INK};stroke-width:${w};stroke-linejoin:round"/>${shade ? `<path d="${d}" style="fill:${SHADES[shade]}"/>` : ''}`;
-/** A wheel about (x, y), q its radius, with n spokes. */
+/** A wheel about (x, y), q its radius, with n spokes and a rim `w` thick. */
 function spokedWheel(x, y, q, n, w = 1.6) {
   let d = '';
   for (let i = 0; i < n; i++)
@@ -485,7 +488,7 @@ const PICTURES = {
     ]
       .map((s) => sail(...s))
       .join('');
-    /** A row of waves along y, from x = 0 to 180, each `long` px. */
+    /** A row of waves along y, right across the picture and some way past it (it slides), each `long` px. */
     const waves = (y, long, high) => {
       let d = '';
       for (let x = 0; x < 200; x += long)
@@ -1793,7 +1796,10 @@ const CAT_REACH = `<path d="M0 0Q-13-1-20-13" style="fill:none;stroke:${FUR_LINE
 /** The white cat sitting on the floor at (x, y), s px across, batting at the light. */
 function lightCat(x, y, s) {
   const k = s / 100;
-  /** One of its parts, in the box it's in. */
+  /**
+   * One of its parts (`cls`: the class that moves it), in the box it's in: [left, top, width,
+   * height] in the drawing's units.
+   */
   const part = (cls, [bx, by, w, h], inner) =>
     sprite(cls, x + (bx - 60) * k, y + (by - 96) * k, w * k, h * k, `${bx} ${by} ${w} ${h}`, inner);
   return (
@@ -2044,7 +2050,10 @@ const alongString = ([x0, y0, x1, y1, sag, n]) =>
     return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + 4 * sag * t * (1 - t), i % 2 ? 7 : -7];
   });
 
-/** Its wire, and the caps that the bulbs (of size q) are screwed into. */
+/**
+ * The wire of a string of lights (string: as for alongString), and the caps that its bulbs (of size
+ * q) are screwed into.
+ */
 const stringWire = (string, q) => {
   const [x0, y0, x1, y1, sag] = string;
   let h = `<path d="M${fx(x0)} ${fx(y0)}Q${fx((x0 + x1) / 2)} ${fx((y0 + y1) / 2 + sag * 2)} ${fx(x1)} ${fx(y1)}" style="fill:none;stroke:#2c5e49;stroke-width:1.8"/>`;

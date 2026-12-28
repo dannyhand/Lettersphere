@@ -39,6 +39,7 @@ export function paintPictures(kind, job, onPicture) {
   };
   try {
     worker = new Worker(new URL('./paint-worker.js', import.meta.url), { type: 'module' });
+    // (a picture is ready; or the worker can't paint here; or that was the last one)
     worker.onmessage = ({ data }) => {
       if (stopped) return;
       if (data.blob) {

@@ -1,10 +1,11 @@
 <?php
 // Lettersphere online leaderboard.
 //
-// One small PHP file + one SQLite database. Both websites (dannyhand.us/lettersphere
-// and lettersphere.net) have their own copy of this file, and both copies use the
-// same database, so there is one shared leaderboard. The Android app calls the
-// lettersphere.net copy.
+// One small PHP file + one SQLite database. lettersphere.net, its beta
+// (lettersphere.net/beta) and the game's first address (dannyhand.us/lettersphere,
+// which redirects, apart from its api/) each have their own copy of this file, and
+// all copies use the same database, so there is one shared leaderboard. The apps
+// call the lettersphere.net copy.
 //
 // Server setup (once): see README.md, "Online leaderboard".
 //   sudo apt install php libapache2-mod-php php-sqlite3
@@ -16,11 +17,15 @@
 //     "stars": 11, "timeMs": 52340, "hints": 1, "bonus": 2, "theme": "10" }
 //   (theme: the player's theme as a two-digit code, kept with the score
 //   but never sent back; see THEME_CODES in js/themes.js. "shuffle": true when
-//   Theme Shuffle chose it, false when the player did; older apps leave it out)
+//   Theme Shuffle chose it, false when the player did; older apps leave it out.
+//   The game also sends how many seconds ago it was played ("playedAgo"), and the
+//   free hints and rockets found, bought and used: submit() in js/leaderboard.js)
 //   { "action": "top", "id": "1234567890", "level": "12" }
 //     -> { "top": [25 rows], "mine": [this player's row, if any], "players": 57 }
 //        (every row, here and under "stars", has "allStars": its player's star
-//        total, which the game draws their Star Rank's badge from: js/ranks.js)
+//        total, which the game draws their Star Rank's badge from: js/ranks.js.
+//        Both can be asked for a "period": "day" for Today's scores only, "week"
+//        for This week's, or "all")
 //   (a submit also carries "totalStars", "levelsDone" and "highestLevel": the
 //   player's stars, levels finished and highest level finished on the numbered
 //   levels, counted by the game)
@@ -36,8 +41,14 @@
 //        page), and what every event on today does to play (seconds left)
 //   { "action": "claim", "id": "1234567890", "event": 1 }  the game showed it
 //        (and gave the gift): it won't be sent to this player again
-//   { "action": "words", "id": "1234567890" } -> { "remove": [...], "add": [...] }
-//        the moderation page's changes to the word list (data/words/)
+//   { "action": "words", "id": "1234567890" }
+//     -> { "remove": [...], "add": [...], "defs": {...}, "titles": {...} }
+//        the moderation page's changes to the word list (data/words/), and what
+//        the added words mean
+//   { "action": "global", "id": "1234567890" }
+//     -> { "periods": { "day": {...}, "week": {...}, "month": {...}, "all": {...} },
+//          "themes": { "day": { "10": 57, ... }, ... }, "at": "..." }
+//        Global Stats: everyone's numbers for each period, and its scores per theme
 //
 // One score per player per level: the first time a level is beaten it's added,
 // and a later win replaces it only if it's better. Order: most stars, then
@@ -472,7 +483,7 @@ function setUp(PDO $pdo): void
                     SELECT t / 86400 * 86400, COALESCE(theme, ''), COUNT(*), SUM(first), SUM(hints), SUM(free_hints), SUM(token)
                     FROM plays GROUP BY 1, 2");
     }
-    // Indexes in ranking order, so a Top 10 or a page of the Stars board reads
+    // Indexes in ranking order, so a Top 25 or a page of the Stars board reads
     // just those rows, and a player's rank is a quick count, however many
     // players there are.
     $pdo->exec(
@@ -516,6 +527,8 @@ function betterScore(array $a, array $b): bool
 
 // ---------- player names: same filter as js/name-filter.js ----------
 // (Works without the mbstring and intl PHP extensions; uses them if installed.)
+
+/** Text in lower case (letters with accents too, if the server has mbstring). */
 function lower(string $s): string
 {
     return function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
@@ -678,7 +691,12 @@ const MIN_MS_PER_LETTER = 100;
 const MIN_MS_PER_WORD = 150; // (pressing Enter)
 const STAR_SLACK = 0.8; // stars are checked as if the time were 20% faster
 
-/** Answers and letters of a level ("12" or "daily-2026-12-13"); null if the game's data can't be read. */
+/**
+ * What the cheat check needs to know of a level ("12" or "daily-2026-12-13"): ['letters' => how
+ * many are on the wheel, 'words' => its answers, 'daily' => is it a Daily Puzzle?]. ['missing' =>
+ * true] for a level past the last one there is; null if the game's data can't be read (then the
+ * check is left out).
+ */
 function puzzle(string $level): ?array
 {
     $data = __DIR__ . '/../data';
@@ -727,7 +745,10 @@ function tokenLevels(): array
     return array_map('intval', $n[0]);
 }
 
-/** Global Stats: today, this week, this month (UTC) and all time, with scores per theme for each. */
+/**
+ * Global Stats: ['periods' => ..., 'themes' => ..., 'at' => when]. Both have a part for today, this
+ * week, this month (UTC) and all time: the numbers, and the scores per theme.
+ */
 function globalStats(PDO $pdo, int $now): array
 {
     $day = intdiv($now, 86400) * 86400;
@@ -1006,6 +1027,7 @@ function answerAt(string $word): ?string
     static $at = null;
     if ($at === null) {
         $at = [];
+        // note where these words are answers (of several places, the first)
         $add = function ($words, string $where) use (&$at) {
             foreach ((array) $words as $w) if (isset($w['word']) && !isset($at[$w['word']])) $at[$w['word']] = $where;
         };
@@ -1115,7 +1137,10 @@ function starRules(): ?array
     return $ok ? $rules : null;
 }
 
-/** Stars the time alone earns on this puzzle: starTiers() and timeStars() in js/config.js. */
+/**
+ * Stars the time alone earns on this puzzle: starTiers() and timeStars() in js/config.js. $rules:
+ * from starRules(); $p: from puzzle().
+ */
 function timeStars(array $rules, array $p, float $timeMs): int
 {
     $words = count($p['words']) ?: $rules['TIER_BASE_WORDS'];
@@ -1153,7 +1178,10 @@ function period(string $which, int $now): array
     return ['w' . gmdate('Y-m-d', $monday), $monday + 7 * 86400];
 }
 
-/** Keep the score as the player's best of the period; add any new stars to their period total. */
+/**
+ * Keep the score as the player's ($me) best of the period ($per: from period()); add any new stars
+ * to their period total, if it's a numbered level's ($numbered) and not a Daily Puzzle's.
+ */
 function savePeriodScore(PDO $pdo, array $per, string $level, string $me, int $stars, int $timeMs, int $hints,
                          int $bonus, int $now, bool $numbered): void
 {
@@ -1236,6 +1264,7 @@ try {
     // A level won: check the score (the cheat check), keep it if it's this player's best, update star totals and Global Stats.
     if ($action === 'submit') {
         $now = time();
+        // a whole number the game sent, if it's there and from $min to $max; else null
         $int = fn($k, $min, $max) => is_int($in[$k] ?? null) && $in[$k] >= $min && $in[$k] <= $max ? $in[$k] : null;
         $stars = $int('stars', 0, 12);
         $timeMs = $int('timeMs', 0, 30 * 24 * 3600 * 1000); // the game caps it at 30 days
@@ -1369,7 +1398,7 @@ try {
 
     // A level's leaderboard: the top 25 for the period, and this player's own place.
     if ($action === 'top') {
-        // The top 25, read straight from the scores_rank index (ties: the score
+        // The top 25, read straight from the scores_ranked index (ties: the score
         // sent first ranks higher: `created` in ORDER)
         // All time: scores; Today / This week: period_scores, same columns, one period
         [$table, $where, $args] = $which === 'all'
@@ -1382,6 +1411,7 @@ try {
              ORDER BY ' . ORDER . ' LIMIT 25'
         );
         $q->execute($args + [':level' => $level]);
+        // one score as the game gets it
         $row = fn($r, $rank) => [
             'rank' => $rank,
             'name' => $r['name'],
@@ -1450,6 +1480,7 @@ try {
         // Worked out at most once a minute, whoever asks, and by one request at
         // a time: while one works them out, the others get the last numbers.
         $file = "$DATA_DIR/global-stats.json";
+        // the numbers kept from the last time, with when that was; null if there are none
         $read = function () use ($file) {
             $c = json_decode((string) @file_get_contents($file), true);
             return is_array($c) && is_array($c['stats'] ?? null) && is_int($c['made'] ?? null) ? $c : null;
@@ -1492,6 +1523,7 @@ try {
         $q->bindValue(':o', $offset, PDO::PARAM_INT);
         if ($per !== null) $q->bindValue(':per', $per);
         $q->execute();
+        // one player as the game gets them
         $row = fn($r, $rank) => [
             'rank' => $rank,
             'name' => $r['name'],

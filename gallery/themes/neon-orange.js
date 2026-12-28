@@ -83,7 +83,7 @@ function drawScene(r, W, H) {
     );
   });
   const edge = R * 1.1;
-  /** A drawing about the record's middle. */
+  /** A drawing about the record's middle, `size` px from there to each side. */
   const onRecord = (cls, size, inner, vars) =>
     sprite(
       cls,
@@ -637,7 +637,7 @@ const RED = '#ff3b1f';
 function recordDisc(R) {
   let grooves = '';
   for (let k = 0.42; k < 0.97; k += 0.045) grooves += ring(0, 0, R * k);
-  /** A wedge of light across the grooves, `a` degrees round and `wide` across. */
+  /** A wedge of light across the grooves, `a` degrees round, and `wide` degrees to each side of that. */
   const shine = (a, wide) =>
     `M${go(0, 0, a - wide, R * 0.4)
       .map(fx)
@@ -735,7 +735,7 @@ const recordPaint = () =>
     [1, FLAME, 0],
   ]);
 
-/** A robot disc jockey with headphones on, from the waist up: its middle at (0, 0) at the bottom, 60 across and 66 high. (The head is HEAD, which nods.) */
+/** A robot disc jockey with headphones on, from the waist up: its middle at (0, 0) at the bottom, 60 across and 66 high. (The head is ROBOT_HEAD, which nods.) */
 const ROBOT_BODY =
   '<path d="M-22 0V-14Q-22-24-12-24H12Q22-24 22-14V0Z" style="fill:#2a0e02;stroke:#ff7a18;stroke-width:1.200"/><path d="M-10-17H10V-8H-10Z" style="fill:#120500;stroke:#ffd23f;stroke-opacity:.7;stroke-width:.8"/><path d="M-7-11v-3M-3.500-11v-4.500M0-11v-2M3.500-11v-4M7-11v-3" style="fill:none;stroke:#ffd23f;stroke-width:1.500"/>' +
   '<path d="M-21-17Q-33-14-31 0M21-17Q33-14 31 0" style="fill:none;stroke:#ff7a18;stroke-width:3.400;stroke-linecap:round"/><path d="M-21-17Q-33-14-31 0M21-17Q33-14 31 0" style="fill:none;stroke:#2a0e02;stroke-width:1.400;stroke-linecap:round"/>';
@@ -861,7 +861,11 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (neon-orange.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

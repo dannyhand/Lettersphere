@@ -10,9 +10,9 @@
 // - Scores belong to the player ID (Options), but only names are ever shown.
 //   The server never sends IDs back; the player's own rows come marked "me".
 // - The websites call their own copy of the script (api/leaderboard.php next
-//   to index.html), so dannyhand.us/lettersphere and lettersphere.net both work
-//   without any address in the code. The Android app has no server of its own,
-//   so it calls CONFIG.LEADERBOARD_APP_URL.
+//   to index.html), so the site and its beta both work without any address in
+//   the code. The apps have no server of their own, so they call
+//   CONFIG.LEADERBOARD_APP_URL.
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
 import { Native } from './native.js';
@@ -264,7 +264,8 @@ export const Leaderboard = {
   },
 
   /**
-   * The moderation page's changes to the word list: { remove: [...], add: [...] }.
+   * The moderation page's changes to the word list: { remove: [...], add: [...], defs, titles }:
+   * the words taken out, the words put in, and what those mean (js/dictionary.js: readChanges).
    * Rejects when offline or unreachable.
    */
   async wordChanges() {
@@ -285,11 +286,12 @@ export const Leaderboard = {
   },
 
   /**
-   * Global Stats: { periods: { day, week, month, all: { players, nameless, beaten,
-   * scores, perfect, hints, free_hints, tokens, theme } }, themes: { code:
-   * scores }, at }. Waits first for a score that's being sent (for one
-   * request's timeout at most), so a win a moment ago is counted. Rejects when
-   * offline or unreachable.
+   * Global Stats: { periods, themes, at }. periods: { day, week, month, all }, each with its
+   * players, nameless, beaten, scores, perfect, hints, free_hints, tokens and theme (the code of
+   * the most picked one), and the free hints and rockets found, bought and used. themes: the same
+   * four, each with its scores per theme: { code: scores, shuffle: scores }. Waits first for a
+   * score that's being sent (for one request's timeout at most), so a win a moment ago is counted.
+   * Rejects when offline or unreachable.
    */
   async global() {
     if (!this.enabled) throw new Error('off');

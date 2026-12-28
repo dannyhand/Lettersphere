@@ -605,7 +605,9 @@ function kiteTail([a, b, c], lean) {
 
 /**
  * A kite flying at (x, y), S across: it pulls about on its string while its
- * tail swings. `cls` and `vars`: how the whole of it moves.
+ * tail swings. tilt: how far it leans (degrees); kind: which of SAILS; cols:
+ * its three colours; lean: the side its tail blows to (1 right, -1 left); `cls`
+ * and `vars`: how the whole of it moves.
  */
 function flying(x, y, S, tilt, kind, cols, lean, cls, vars) {
   const k = S / 200;
@@ -722,7 +724,10 @@ const KITE_DOG =
 const DOG_TAIL =
   '<path d="M0 0C6-1 13-6 14-15C15-20 21-19 20-13C19-4 11 4 0 5Z" style="fill:#fff"/><path d="M14.200-15.500C15-20 21-19 20-13C19.600-11 18.500-9 17-7.500Q14-10 14.200-15.500Z" style="fill:#c98a4b"/>';
 
-/** One of them (`picture`, drawn standing on (0, 0) in 100 units a `size`), at (x, y), swaying and rocking on their feet. */
+/**
+ * One of the children on the hill (`picture`, drawn standing on (0, 0) in 100 units a `size`), at
+ * (x, y), swaying and rocking on their feet.
+ */
 const onHill = (picture, x, y, size, secs, delay) =>
   sprite('daylight-kid', x - size * 0.5, y - size * 1.12, size, size * 1.16, '-50 -112 100 116', picture, {
     '--d': `${secs}s`,
@@ -739,7 +744,7 @@ const kiteDog = (x, y, size) => {
   );
 };
 
-// A hill far off, 100 wide, its foot on (0, 0): two round trees and a cottage on it, pale with the distance.
+// A hill far off, 124 wide, its foot 40 below (0, 0): two round trees and a cottage on it, pale with the distance.
 const FAR_HILL =
   '<path d="M-62 40C-46 0-26-14-8-17C10-20 40-12 62 40Z" style="fill:#b2dfba"/><path d="M-62 40C-46 0-26-14-8-17C-22-6-30 14-30 40Z" style="fill:#7dbfa6;fill-opacity:.4"/>' +
   '<path d="M1-19.500H15V-11H1Z" style="fill:#f7f9ff"/><path d="M-2-19L4-26H13L18-19Z" style="fill:#e79a92"/><path d="M4-17h3v3.500h-3ZM9.500-17h3v3.500h-3Z" style="fill:#8fb0e6"/>' +
@@ -821,7 +826,7 @@ function sunAt(x, y, S) {
   );
 }
 
-// Its head, looking left, about (0, 0), 130 across.
+// Its head, looking left, about (0, 0), some 150 across with its whiskers and its mane.
 const DRAGON_HEAD =
   // the mane, the horns, a beard
   '<path d="M4-36C20-54 36-54 48-60C46-48 42-40 34-34C48-38 58-36 70-38C62-28 54-22 44-20C56-16 64-10 72-4C60-2 50-2 40-4C48 6 52 14 54 26C42 22 34 16 28 8C28 20 24 30 18 38C12 28 6 20 4 10Z" style="fill:#22b8a6"/><path d="M8-30C20-42 30-42 40-48C36-38 32-32 26-28C38-28 46-28 56-28C48-20 40-16 32-14C42-10 48-6 54-2C44 0 36-2 28-6C34 4 38 10 40 18C30 14 24 8 20 0L8 6Z" style="fill:#ffb020"/>' +
@@ -834,7 +839,10 @@ const DRAGON_HEAD =
   '<circle cx="-16" cy="-19" r="10" style="fill:#fff"/><circle cx="-18.500" cy="-18" r="5.600" style="fill:#1c2333"/><circle cx="-20.500" cy="-20.500" r="1.900" style="fill:#fff"/><path d="M-32-28C-26-36-12-38-2-28C-10-31-22-32-32-28Z" style="fill:#ffb020"/>' +
   '<path d="M-58-15C-72-22-80-14-76-6C-73 0-66-3-69-8M-50-18C-58-32-74-34-82-28" style="fill:none;stroke:#ffd25e;stroke-width:3;stroke-linecap:round"/>';
 
-/** One of the painted discs it's made of, about (0, 0), 48 across, on its cane with a feather at each end; `turn`: how the cane lies (degrees). */
+/**
+ * One of the painted discs a dragon kite is made of, about (0, 0), 48 across, on its cane with a
+ * feather at each end; `turn`: how the cane lies (degrees).
+ */
 const dragonDisc = ([a, b, c], turn) =>
   `<g transform="rotate(${turn})"><path d="M-36 0H36" style="stroke:#b98645;stroke-width:2.400;stroke-linecap:round"/><path d="M-33 0C-37-6-44-8-51-7L-48-3L-53 0L-48 3L-51 7C-44 8-37 6-33 0ZM33 0C37-6 44-8 51-7L48-3L53 0L48 3L51 7C44 8 37 6 33 0Z" style="fill:${c === '#ffffff' ? b : c}"/></g>` +
   `<circle r="24" style="fill:${a}"/><circle r="17.500" style="fill:${b}"/><path d="${starRays(8, 16)}" style="fill:${a}"/><circle r="7" style="fill:${c}"/>` +
@@ -858,7 +866,10 @@ function dragonKite(q, n, a, swing) {
     [blue, sun, white],
   ];
   const k = q / 48;
-  /** A piece `i` discs back from the head, with its drawing's box. */
+  /**
+   * A piece (`inner`) `i` discs back from the head, swinging; [l, u, w, h]: its drawing's box
+   * (left, top, width, height).
+   */
   const swinging = (i, [l, u, w, h], inner) =>
     sprite(
       'daylight-swing',
@@ -935,14 +946,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (daylight.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -971,9 +989,9 @@ function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -993,7 +1011,7 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
-/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;

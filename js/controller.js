@@ -144,7 +144,10 @@ function frame(now) {
   }
 }
 
-/** What was pressed since the last look, and the highlight's place on the screen. */
+/**
+ * One look at the controllers (`all`: the ones there are): do what was pressed since the last one,
+ * and keep the highlight where it belongs on the screen.
+ */
 function handle(all, now) {
   const ms = Math.max(0, Math.min(50, now - last)); // (after a pause of the page, only a little)
   last = now;

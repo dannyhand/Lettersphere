@@ -59,7 +59,7 @@ function drawScene(r, W, H) {
       .map(([pts]) => path(pts))
       .join('')
   );
-  /** Every trace, as a line `k` steps wide (the wide ones wider). */
+  /** Every trace, as a line `k` steps wide (the wide ones wider). more: more CSS for each. */
   const lines = (c, k, more = '') =>
     lots
       .map((d, i) => `<path d="${d}" style="stroke:${c};stroke-width:${fx(G * (k + i * 0.22))}${more}"/>`)
@@ -457,7 +457,7 @@ const layout = {};
 // The board's own colours come first.
 const COPPER = { gap: '#07120c', trace: '#24593b', shine: '#4a9466', gold: '#d3a047', silk: '#cfe6d6' };
 
-/** Small letters printed on a part. */
+/** Small letters printed on a part, about (x, y). */
 function print(text, size, x = 0, y = 0, colour = '#93a39a') {
   return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="fill:${colour};stroke:none;font:700 ${size}px ui-monospace,Menlo,Consolas,monospace">${text}</text>`;
 }
@@ -653,7 +653,10 @@ function layBoard(r, W, H, wide) {
   };
   const steps = new Int32Array(taken.length); // how far each place is from where a trace is going
   const traces = [];
-  /** Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's none, or only a long way round. */
+  /**
+   * Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's
+   * none, or only a long way round. width: 1, or 2 for one of the wide ones.
+   */
   const join = (a, b, width = 1) => {
     const [from, to] = [at(a.i, a.j), at(b.i, b.j)];
     const limit = 40 + 11 * Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j));
@@ -876,7 +879,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (circuit.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -891,9 +898,9 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

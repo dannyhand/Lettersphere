@@ -452,7 +452,7 @@ const CAT_BODY =
   // its hind leg, its tail round it to its nose, and a paw
   '<path d="M4 20C2 4 14-4 25 0C37 5 38 22 26 30C16 35 6 32 4 20Z" style="fill:#f2b26b"/><path d="M4 20C2 4 14-4 25 0" style="fill:none;stroke:#c97a37;stroke-width:1.600;stroke-linecap:round"/>' +
   '<path d="M41 12C42 34 20 47-6 44C-18 42-27 38-31 32" style="fill:none;stroke:#e39a4d;stroke-width:11;stroke-linecap:round"/><path d="M-18 42.300C-24 40.500-28 37-31 32" style="fill:none;stroke:#fff3e2;stroke-width:11;stroke-linecap:round"/><path d="M36 21L42.500 24M27.500 32.500L32 38.500M13.500 39L15 46.500" style="stroke:#c97a37;stroke-width:3.400;stroke-linecap:round"/><ellipse cx="-3" cy="27" rx="9" ry="5.600" transform="rotate(-8 -3 27)" style="fill:#fff3e2"/>';
-/** Its head, asleep or awake. */
+/** The cat's head, asleep or awake. */
 const catHead = (awake) =>
   '<path d="M-38 7L-37-10L-24-1ZM-6 6L-4-11L-18-2Z" style="fill:#eda55a;stroke:#eda55a;stroke-width:3;stroke-linejoin:round"/><path d="M-35.500 4L-35-6L-27.500-.5ZM-8.500 3L-7-7L-15-1Z" style="fill:#f7b9a8"/>' +
   '<ellipse cx="-22" cy="13" rx="18.500" ry="16" style="fill:#f2b26b"/><path d="M-22-2.500V4M-27.500-1.500L-26 4.500M-16.500-1.500L-18 4.500M-40 11L-34.500 12.500M-4 11L-9.500 12.500" style="stroke:#c97a37;stroke-width:2.200;stroke-linecap:round"/><path d="M-22 14C-15 14-12.500 18-13 22C-14 27-18 28.500-22 28.500C-26 28.500-30 27-31 22C-31.500 18-29 14-22 14Z" style="fill:#fff3e2"/>' +
@@ -495,7 +495,7 @@ const BRANCH_SHADE = (() => {
     [43, 52, 26, 15],
     [40, 50, 118, 14],
   ];
-  /** One leaf. */
+  /** One leaf: growing from (x, y), turned `a` degrees, `l` long. */
   const one = ([x, y, a, l]) =>
     `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C${fx(l * 0.25)} ${fx(-l * 0.34)} ${fx(l * 0.7)} ${fx(-l * 0.3)} ${l} 0 ${fx(l * 0.7)} ${fx(l * 0.3)} ${fx(l * 0.25)} ${fx(l * 0.34)} 0 0Z"/>`;
   return `<svg viewBox="0 0 100 70" style="width:100%;height:100%"><g style="fill:#3d7a35">${leaves.map(one).join('')}<path d="M0 42C24 38 56 30 88 24M34 34Q40 42 43 53" style="fill:none;stroke:#3d7a35;stroke-width:1.6;stroke-linecap:round"/></g></svg>`;
@@ -907,7 +907,10 @@ function mountain(r, peak, sea, half, M) {
   {
     let dark = '';
     let light = '';
-    /** One of them, from `u0` to `u1` of the way down, `w` wide at its foot. */
+    /**
+     * The outline of one of those: its left side runs down at `lean` (see `on`), from `u0` to `u1`
+     * of the way down, and it's `w` wide at its foot.
+     */
     const wedge = (lean, u0, u1, w) => {
       const a = [];
       const b = [];
@@ -1512,7 +1515,10 @@ function crystal(r, w, h, gem, lit) {
   const ax = w * between(r, -0.1, 0.14);
   // where the point begins, on each edge of the column
   const [sl, s1, s2, sr] = [0.74, 0.7, 0.72, 0.78].map((f) => h * (f + between(r, -0.015, 0.015)));
-  /** One face of the column, from xa to xb in the colour `c`, and above it the slanting face that runs up to the point, in `top`. */
+  /**
+   * One face of the column, from xa (`ya` high) to xb (`yb` high) in the colour `c`, and above it
+   * the slanting face that runs up to the point, in `top`.
+   */
   const face = (xa, ya, xb, yb, c, top) =>
     `<path d="M${fx(xa)} 0V${fx(-ya)}L${fx(xb)} ${fx(-yb)}V0Z" style="fill:${c}"/><path d="M${fx(xa)} ${fx(-ya)}L${fx(ax)} ${fx(-h)}L${fx(xb)} ${fx(-yb)}Z" style="fill:${top}"/>`;
   // cracks inside it, catching the light
@@ -1601,8 +1607,8 @@ function boulder(r, x, y, w, h, gem) {
 
 /**
  * The edge of the cave's near rock, in faces: `edge` is a line of points along
- * it, and the rock goes back from there by `way` ([x, y] in px), darker and
- * darker, in `rows` rows of faces.
+ * it, and the rock goes back from there by (wx, wy) px, darker and darker, in
+ * `rows` rows of faces.
  */
 function rockEdge(r, edge, [wx, wy], rows) {
   const lots = ROCK.map(() => '');
@@ -1658,7 +1664,10 @@ function dripstone(r, x, y, w, h) {
 
 /** Several dripstones as an SVG, in three colours: the stone, its lit side, and the rings. */
 const dripstones = (list, [stone, side, rings]) => {
-  /** One of the three, from all of them. */
+  /**
+   * One of those three (k: 0 the stone, 1 its lit side, 2 the rings), of all the dripstones
+   * together, as one path.
+   */
   const all = (k) => list.map((d) => d[k]).join('');
   return `<path d="${all(0)}" style="fill:${stone}"/><path d="${all(1)}" style="fill:${side}"/><path d="${all(2)}" style="fill:none;stroke:${rings};stroke-width:1"/>`;
 };

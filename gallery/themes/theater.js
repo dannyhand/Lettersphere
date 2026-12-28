@@ -258,7 +258,10 @@ function drawWin(r, W, H) {
   const { halves, swags } = theaterVelvet(p);
   const [w, h] = [ow, hem - top];
   // ---------- the set, behind the curtain ----------
-  /** One of the set's pieces: at (x, y) in the opening, w x h px, drawn in screen pixels. */
+  /**
+   * One of the set's pieces: at (x, y) in the opening, `pw` x `ph` px, drawn (`g`) in screen
+   * pixels. cls and vars: how it moves.
+   */
   const piece = (cls, x, y, pw, ph, g, vars) => sprite(cls, x, y, pw, ph, `0 0 ${fx(pw)} ${fx(ph)}`, g, vars);
   let set = '';
   // where the moon goes (beside the win card, on a wide screen), and how big
@@ -777,17 +780,17 @@ function area(d, colour, o = 1) {
   return `<path d="${d}" style="fill:${colour}${see('fill', o)}"/>`;
 }
 
-/** A line `w` thick, round at its ends. */
+/** A line `w` thick, round at its ends. o: how strong. */
 function line(d, colour, w, o = 1) {
   return `<path d="${d}" style="stroke:${colour};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round${see('stroke', o)}"/>`;
 }
 
-/** A box, its corners rounded by `q`. */
+/** A box, its corners rounded by `q`. o: how strong. */
 function block(x, y, w, h, colour, q = 0, o = 1) {
   return `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${q ? ` rx="${fx(q)}"` : ''} style="fill:${colour}${see('fill', o)}"/>`;
 }
 
-/** An oval (a circle if `ry` is left out). */
+/** An oval (a circle if `ry` is left out). o: how strong. */
 function oval(x, y, rx, colour, ry = rx, o = 1) {
   return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}" style="fill:${colour}${see('fill', o)}"/>`;
 }
@@ -926,7 +929,7 @@ const LUSTRE = (() => {
 
 // The two masks of the theater, laughing and crying, on a gold cartouche: 150 x 84, its middle at (0, 0).
 const MASKS = (() => {
-  /** A mask 40 wide: its face and its shade; `mouth`: the way its mouth turns. */
+  /** A mask 40 wide, its face and its shade: laughing (`glad`) or crying. */
   const face = (glad) =>
     area('M-20-22Q0-29 20-22C23-6 19 12 8 21Q0 27-8 21C-19 12-23-6-20-22Z', '#fff1d2') +
     area('M6-26Q14-25 20-22C23-6 19 12 8 21Q4 24 0 25C12 12 14-8 6-26Z', '#d9b98a') +
@@ -1356,7 +1359,10 @@ const SPOTLIGHT =
   line('M-9-9V-22', '#2b2430', 2.6) +
   `<g transform="rotate(38)">${block(-23, -7.5, 20, 15, '#2b2430', 3) + block(-21, -5.5, 16, 3, '#564a60', 1.5) + area('M-4-8.5L2-10.5V10.5L-4 8.5Z', '#3d3344') + oval(2, 0, 2.4, '#fff6da', 9.5)}</g>`;
 
-/** A beam of light from a lamp at (x, y) to a spot at (tx, ty), `q` px round: it swings a little about the lamp. */
+/**
+ * A beam of light from a lamp at (x, y) to a spot at (tx, ty), `q` px round: it swings a little
+ * about the lamp. cls: the class that moves it.
+ */
 function beam(r, x, y, tx, ty, q, secs, cls = 'theater-sway') {
   const d = Math.hypot(tx - x, ty - y);
   const [ux, uy] = [(tx - x) / d, (ty - y) / d];
@@ -1488,7 +1494,10 @@ const paperMoonOnStrings = (x, y, k) =>
     },
     `<svg viewBox="0 0 68 ${fx(y / k + 34)}">${line(`M24 0V${fx(y / k - 26)}M42 0V${fx(y / k - 28)}`, '#c8d4f4', 0.9, 0.8)}${put(STAGE_MOON, 34, y / k, 1)}</svg>`
   );
-/** A glint of light about (x, y), `s` px across, coming and going every `secs` seconds. */
+/**
+ * A glint of light about (x, y), `s` px across, coming and going every `secs` seconds. late: when
+ * it begins (below 0: it's already under way).
+ */
 const glint = (x, y, s, late, secs = 3.2) =>
   sprite(
     'theater-twinkle',
@@ -1524,14 +1533,21 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (theater.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1595,9 +1611,9 @@ function cluster(cls, cx, cy, bits, vars = {}) {
   );
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

@@ -199,6 +199,8 @@ jobs:
               // last colour is kept and painted again after those.
               private String windowColour = null;
 
+              // The app's screen is made: its own plugins are registered, and the
+              // page gets an object to name the window's colour with.
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   // saves through Google Play Games (native/android/, js/game-saves.js)
@@ -208,6 +210,7 @@ jobs:
                   super.onCreate(savedInstanceState);
                   if (bridge != null && bridge.getWebView() != null) {
                       bridge.getWebView().addJavascriptInterface(new Object() {
+                          // (the page calls this on a thread of its own, and only the screen's may paint)
                           @JavascriptInterface
                           public void setBackground(final String color) {
                               runOnUiThread(() -> paintWindow(color));
@@ -216,6 +219,8 @@ jobs:
                   }
               }
 
+              // Paint the window, and what's right behind the page, in a colour
+              // ("#rrggbb"; null: none was named yet), and remember it.
               private void paintWindow(String color) {
                   if (color == null) return;
                   try {
@@ -232,6 +237,8 @@ jobs:
                   }
               }
 
+              // The screen turned, or a setting of the phone changed: Capacitor
+              // paints the window its own colour then, so it gets the game's again.
               @Override
               public void onConfigurationChanged(Configuration newConfig) {
                   super.onConfigurationChanged(newConfig);
@@ -240,6 +247,8 @@ jobs:
                   getWindow().getDecorView().post(() -> paintWindow(windowColour));
               }
 
+              // Back in the app: text is kept at the size the game sets, whatever
+              // the phone's font size setting says (it can have changed meanwhile).
               @Override
               public void onResume() {
                   super.onResume();

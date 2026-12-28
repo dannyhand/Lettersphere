@@ -153,7 +153,11 @@ function drawScene(r, W, H) {
     // nothing is planted out of sight on a narrow one; the right-hand one is
     // mirrored)
     const [from, to] = [Math.max(crop.x - rw / 2, 0), Math.min(crop.x + rw / 2, W)];
-    /** Where a thing `w` px wide at its foot stands: low enough for all of its foot to be on the rock. */
+    /**
+     * Where a thing `w` px wide at its foot stands, `u` of the way inward along the outcrop (0 to
+     * 1) and `down` of its height below its top edge: low enough for all of its foot to be on the
+     * rock.
+     */
     const seat = (u, w, down) => {
       const x = ci === 1 ? to - u * (to - from) : from + u * (to - from);
       const up = Math.min(...[-0.5, 0, 0.5].map((k) => top(x + k * w - crop.x)));
@@ -235,7 +239,10 @@ function drawScene(r, W, H) {
   layout.clam = [W * (clear ?? 0.52), sandY(wide ? 0.68 : 0.58)];
   taken.push([...layout.clam, M * 0.1]);
   art += put(CLAM, ...layout.clam, M * 0.0015);
-  /** A free spot on the sand for something with `R` px round it: [x, y], or nothing if there's none left. */
+  /**
+   * A free spot on the sand for something with `R` px round it: [x, y], or nothing if there's none
+   * left. low, high: how far down the sand to look (see sandY).
+   */
   const spot = (R, low = 0.45, high = 0.92) => {
     for (let k = 0; k < 40; k++) {
       const [x, y] = [W * between(r, 0.05, 0.95), sandY(between(r, low, high))];
@@ -245,7 +252,10 @@ function drawScene(r, W, H) {
       return [x, y];
     }
   };
-  /** Put a thing on the sand, if there's a free spot. */
+  /**
+   * Put a thing (`inner`, drawn about (0, 0)) on the sand, if there's a free spot for it (R, low,
+   * high: see spot).
+   */
   const strew = (R, inner, low, high) => {
     const at = spot(R, low, high);
     if (at) art += put(inner, ...at, 1);
@@ -457,6 +467,13 @@ function drawScene(r, W, H) {
     }
   }
   // fish going about: a pair of butterflyfish, a parrotfish, and a shoal
+  /**
+   * Something that swims right across the screen, over and over: `inner`, an
+   * SVG with the viewBox `box`, shown w x ht px with its top at the height
+   * `top`. secs: how long it takes; delay: when it starts; bob: how long it
+   * takes to rise and sink a little on the way; rest: where it stays (0 to 1
+   * of the way across) if less motion is asked for.
+   */
   const swimmer = (cls, top, w, ht, box, inner, secs, delay, rest, bob) =>
     el(
       cls,
@@ -1052,7 +1069,10 @@ function rock(r, w, h, fill, light, shade) {
   };
 }
 
-/** A branching coral, h tall, growing from (0, 0): antlers that fork and fork again, paler at the tips. */
+/**
+ * A branching coral, h tall, growing from (0, 0): antlers that fork and fork again, paler at the
+ * tips. spread: more, and its branches grow further apart.
+ */
 function branchCoral(r, h, colour, spread = 1) {
   const WIDTHS = [0.085, 0.062, 0.045, 0.032];
   const d = ['', '', '', ''];
@@ -1202,7 +1222,10 @@ function tableCoral(r, w, colour) {
   );
 }
 
-/** Soft things that wave from a foot on (0, 0): n tapering arms, about h long, fanned over `fan` radians each way. */
+/**
+ * Soft things that wave, from a foot on (0, 0) that's `footW` wide: n tapering arms, about h long,
+ * fanned over `fan` radians each way. tip: the colour of a dot at the end of each (left out: none).
+ */
 function arms(r, n, h, fan, footW, colour, tip) {
   let s = '';
   let dots = '';
@@ -1223,7 +1246,7 @@ function arms(r, n, h, fan, footW, colour, tip) {
   return `<g style="fill:${colour}">${s}</g>${tip ? `<g style="fill:${tip}">${dots}</g>` : ''}`;
 }
 
-/** A small fish in a 20 x 10 box, facing right. */
+/** A small fish in a 20 x 10 box, facing right. body, belly, fin: its colours. */
 function minnow(body, belly, fin) {
   return (
     `<path d="M6 5L.5 1.3V8.7Z" style="fill:${fin}"/>` +
@@ -1420,14 +1443,21 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (reef.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1488,7 +1518,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */

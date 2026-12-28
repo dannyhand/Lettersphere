@@ -54,11 +54,13 @@ const between = (r, a, b) => a + r() * (b - a); // a random number from a to b
 const deg = (d) => `${fx(d)}deg`; // degrees for a CSS transform
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: bx-sway, or bx-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .bx-fall in css/backgrounds-extra.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: bx-sway, or bx-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .bx-fall
+ * in css/backgrounds-extra.css). --rs is where it rests when motion is reduced.
  */
 export function drifter(
   r,
@@ -88,7 +90,10 @@ export function drifter(
   );
 }
 
-/** A full-screen SVG drawn in screen pixels (for designs that must line up with win effects). */
+/**
+ * A full-screen SVG drawn in screen pixels (for designs that must line up with win effects). cls:
+ * its class.
+ */
 const screen = (inner, cls = 'bg-full') => `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
 
 // ---------------- shapes ----------------
@@ -260,8 +265,8 @@ const CHERRY_PETAL = `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fil
 
 /**
  * A cherry tree in full flower, its foot at (x, y) and `s` px tall: a forked
- * trunk, and a crown of rounded lumps in shade, in light and in full sun.
- * tones: those three pinks, and the wood.
+ * trunk, and a crown of rounded lumps in shade, in light and in full sun. In
+ * four colours: those three pinks, and the wood.
  */
 function blossomTree(r, x, y, s, [shade, body, sun, wood]) {
   const lean = between(r, -0.05, 0.05) * s;
@@ -375,7 +380,10 @@ function archBridge(x, y, w) {
   const rise = w * 0.2;
   /** How high the arch is, f of the way across (-1 to 1). */
   const up = (f) => rise * (1 - f * f);
-  /** A line over the bridge, `lift` px above its deck. */
+  /**
+   * A line over the bridge, `lift` px above its deck, between two places on the way across, `from`
+   * and `to` (-1: its left end, 1: its right one).
+   */
   const over = (lift, from = -1, to = 1) => {
     let d = '';
     for (let i = 0; i <= 20; i++) {
@@ -783,7 +791,10 @@ function cattails(r, rw, rh, side) {
   return reeds;
 }
 
-/** A soft irregular blob (for leaves and foliage), as a closed path. */
+/**
+ * A soft irregular blob about (cx, cy), for leaves and foliage, as a closed path through `n`
+ * points. rx, ry: from its middle to its edge; jitter: how uneven it is (0: not at all).
+ */
 function blob(r, cx, cy, rx, ry, n = 12, jitter = 0.25) {
   const pts = [];
   for (let k = 0; k < n; k++) {
@@ -921,7 +932,7 @@ function meadowPaths(tufts, flowers, H) {
     const key = `${Math.floor(Math.min(y, H) / DEEP)} ${color}`;
     paths.set(key, (paths.get(key) ?? '') + d);
   };
-  /** Those paths as elements, the far ones first. */
+  /** Those paths as elements, the far ones first. look: more CSS for each of them. */
   const drawn = (paths, look = '') =>
     [...paths]
       .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
@@ -951,7 +962,10 @@ function tallGrass(r, gw, gh, n) {
 // The meadow's tall flowers. Each grows up from (0, 0), h px tall, its head
 // leaning `lean` px to one side: [its stem and leaves as path data, its head].
 
-/** A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. */
+/**
+ * A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. wide: the more,
+ * the broader it is.
+ */
 function blade(x, y, long, a, wide = 0.16) {
   const [ex, ey] = go(x, y, a, long);
   const [ax, ay] = go(x, y, a - 26, long * (0.5 + wide));
@@ -1199,7 +1213,7 @@ const RABBIT =
   '<path d="M7 1C2-6 6-19 18-19C28-18 31-8 27 1Z" style="fill:#a97a54"/><path d="M4 1.500C6-3.500 17-4 25-1.500C27 0 26 2 24 2H6C4.500 2 3.700 2 4 1.500Z" style="fill:#c79a73"/><path d="M-6 1C-8-4-8-10-6-15M0 1.500C-2-4-2-9-1-13" style="fill:none;stroke:#c79a73;stroke-width:5;stroke-linecap:round"/>' +
   '<path d="M-24-36C-25-45-16-51-6-50C4-49 8-41 5-34C1-28-10-25-17-28C-21-30-24-33-24-36Z" style="fill:#c4966c"/><path d="M-24-36C-22-39-17-38-14-34C-12-31-12-28-14-27.500C-19-28-24-32-24-36Z" style="fill:#f1ddc4"/>' +
   '<ellipse cx="-11.500" cy="-40" rx="2.500" ry="3" style="fill:#2c1a16"/><circle cx="-12.400" cy="-41.200" r=".9" style="fill:#fff"/><path d="M-25.500-37.500Q-23-39-21.500-37Q-22.500-35-24-35Q-25.800-35.500-25.500-37.500Z" style="fill:#e98a93"/><path d="M-23-34Q-21-32-18.500-32.500" style="fill:none;stroke:#8a5f45;stroke-width:.9;stroke-linecap:round"/><ellipse cx="-6" cy="-33.500" rx="3" ry="2" style="fill:#eda98f;fill-opacity:.6"/>';
-/** One of its ears; far: the one on its other side. */
+/** One of the rabbit's ears; far: the one on its other side. */
 const rabbitEar = (far) =>
   far
     ? '<path d="M-1-47C-1-60 6-72 13-73C17-66 13-52 5-45Z" style="fill:#a97a54"/>'
@@ -1288,9 +1302,9 @@ const MEADOW_GREEN =
   '<linearGradient id="bx-meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e061"/><stop offset="1" stop-color="#6fb543"/></linearGradient>';
 
 /**
- * Pixel art: rows of characters drawn as p-sized squares, one colour per
- * character (`colors`), runs merged into single rects. Other characters are
- * left empty.
+ * Pixel art: rows of characters drawn as p-sized squares from (x0, y0), one
+ * colour per character (`colors`), runs merged into single rects. Other
+ * characters are left empty.
  */
 function pixels(rows, colors, p, x0 = 0, y0 = 0) {
   let out = '';
@@ -1742,7 +1756,7 @@ function blossomWin(r, W, H) {
   // cranes, one after another, their wings beating
   for (let i = 0; i < 3; i++) {
     const w = M * between(r, 0.2, 0.27);
-    /** One of its wings; far: the one on its other side. */
+    /** One of the crane's wings; far: the one on its other side. */
     const wing = (far) =>
       el(
         `bx-beat${far ? ' bx-beat-far' : ''}`,
@@ -1956,7 +1970,11 @@ export const EXTRA_DESIGNS = {
       [0, '#a5d877'],
       [1, '#7fbf55'],
     ])}</defs><path d="${under(hazy)}" style="fill:url(#bx-haze)"/>`;
-    /** Round bushes and trees along a ridge from x0 to x1, about `size` px each: their shade, themselves, and the light on them. */
+    /**
+     * Round bushes and trees along a ridge (`line(x)`: its height) from x0 to x1, about `size` px
+     * each: their shade, themselves, and the light on them. gap: how far apart they are (1: side by
+     * side).
+     */
     const hedge = (line, x0, x1, size, [shade, green, light], gap = 1) => {
       let [a, b, c] = ['', '', ''];
       for (let x = x0; x < x1; x += size * between(r, 0.6, 1.3) * gap) {
@@ -2397,9 +2415,10 @@ export const EXTRA_DESIGNS = {
 const GREEN = '#5cefbb'; // the lights
 const VIOLET = '#c59cff';
 /**
- * One curtain of the northern lights, twice as wide as it's shown so that it can
- * slide by half and start again: rays side by side along a line that waves and
- * folds, bright at its lower edge and fading upward from `low` into `high`.
+ * One curtain of the northern lights, twice as wide as it's shown so that it
+ * can slide by half and start again: rays side by side along a line that waves
+ * and folds, bright at its lower edge and fading upward from `low` into `high`.
+ * glow: how strong its light is.
  */
 function auroraCurtain(r, id, low, high, glow = 1) {
   const [a, b, c, d] = [r() * 7, r() * 7, r() * 7, r() * 7]; // (where each wave starts)
@@ -2439,7 +2458,11 @@ function auroraCurtain(r, id, low, high, glow = 1) {
     [1, low, 0],
   ])}</defs>${rays}</svg>`;
 }
-/** Curtains one behind another: [where its lower edge hangs (px from the top), how tall (px), its colours, how strong] each, swaying and sliding along. */
+/**
+ * Curtains one behind another: [where its lower edge hangs (px from the top), how tall (px), its
+ * colours, how strong] each, swaying and sliding along. glow: how strong the light of all of them
+ * is.
+ */
 const auroraCurtains = (r, name, list, glow = 1) =>
   list
     .map(([foot, tall, low, high, o], i) =>
@@ -2655,7 +2678,7 @@ function aurora(r) {
         [0.7, 0.13, 0.22],
         [1.02, 0.16, 0.26],
       ];
-  /** Those, in pixels. */
+  /** Those peaks, in pixels. */
   const px = (list) => list.map(([x, t, w]) => [W * x, M * t, M * w]);
   // pines along the far shore, too far off to tell apart
   let wood = `M0 ${fx(hz + 1)}`;
@@ -2694,6 +2717,10 @@ function aurora(r) {
   }
   h += '<div class="bg-full bx-lake"></div>'; // (and the light they throw on the lake here)
   // the snow on our side, with pines, the igloo and the huskies on it
+  /**
+   * The top edge of a bank of snow, as points right across the screen: about height `y`, its waves
+   * `amp` (of M) high; ph: where in a wave it starts.
+   */
   const bank = (y, amp, ph) =>
     Array.from({ length: 8 }, (_, i) => [(W * i) / 7, y + M * amp * Math.sin(i * 1.5 + ph)]);
   let front = '';
@@ -2797,7 +2824,10 @@ const cosmosPaint = () =>
       [1, c, 0],
     ])
   ).join('');
-/** A soft patch of one of those lights. */
+/**
+ * A soft patch of one of those lights (`light`: its name) about (x, y), rx by ry from its middle to
+ * its edge and turned by `turn` degrees; o: how strong it is.
+ */
 const patch = (light, x, y, rx, ry = rx, turn = 0, o = 1) =>
   `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}"${turn ? ` transform="rotate(${fx(turn)} ${fx(x)} ${fx(y)})"` : ''} style="fill:url(#bx-${light})${o < 1 ? `;fill-opacity:${fx(o)}` : ''}"/>`;
 
@@ -2860,7 +2890,7 @@ function spiral(r, arms = 2, detail = 1) {
     const t = r() ** 0.8;
     return on(Math.floor(r() * arms), t, (r() + r() + r() - 1.5) * (7 + 17 * t));
   };
-  /** And one anywhere in the disc. */
+  /** A place anywhere in the disc. */
   const anywhere = () => go(0, 0, r() * 360, 96 * Math.sqrt(r()));
   return (
     h +
@@ -3257,7 +3287,7 @@ function ringLand(r, ribbon, M, busy = 1) {
   let ribs = '';
   for (let i = 0; i <= N; i += 20) ribs += `M${at(i, 0).map(fx).join(' ')}L${at(i, 1).map(fx).join(' ')}`;
   const shape = part(0, N, 0, 1);
-  /** A stroke along some path. */
+  /** A stroke along some path: its colour, its width and how strong it is. */
   const pen = (d, c, w, o = 1) =>
     `<path d="${d}" style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-opacity:${o};stroke-linejoin:round"/>`;
   const back =
@@ -3440,7 +3470,7 @@ const RING_SHIP =
   '<path d="M-60-2.200H-11V-.6H-60ZM-60 .6H-11V2.200H-60Z" style="fill:url(#bx-trail)"/><circle cx="-11" cy="-1.400" r="2" style="fill:#d8ffff"/><circle cx="-11" cy="1.400" r="2" style="fill:#d8ffff"/>' +
   '<path d="M-12-3.600L2-3L9-1.400L18 0L9 1.400L2 3L-12 3.600L-9.500 0Z" style="fill:#7d95a6"/><path d="M-9.500 0L18 0L9 1.400L2 3L-12 3.600Z" style="fill:#46596a"/>' +
   '<path d="M-7-3.300L-3-9.400L1-8.600L3-2.900ZM-7 3.300L-3 9.400L1 8.600L3 2.900Z" style="fill:#5d7486"/><path d="M-3-9.400L1-8.600M-3 9.400L1 8.600" style="stroke:#ff9a3c;stroke-width:.9"/><path d="M5-1.100L11-.5L11 .5L5 1.100Z" style="fill:#9ff4fa"/><path d="M-6-1.200H2M-6 1.300H1" style="stroke:#2c3c4a;stroke-width:.6"/>';
-/** Three of them flying together, in a 126 x 56 box from (-104, -30). */
+/** Three ships flying together, in a 126 x 56 box from (-104, -30). */
 const ringShips = () =>
   put(RING_SHIP, 0, -10, 1) + put(RING_SHIP, -34, 9, 0.62) + put(RING_SHIP, -52, -22, 0.55);
 
@@ -3714,7 +3744,7 @@ function ringworldWin(r, W, H) {
  */
 function pixelGrid(w, h) {
   const cells = new Array(w * h).fill('');
-  /** Paint a block. */
+  /** Paint a block of `across` x `down` pixels, its top left corner at (x, y) (strength: see above). */
   const fill = (x, y, across, down, colour, strength = 1) => {
     for (let j = Math.max(y, 0); j < Math.min(y + down, h); j++)
       for (let i = Math.max(x, 0); i < Math.min(x + across, w); i++) {
@@ -3722,7 +3752,10 @@ function pixelGrid(w, h) {
         cells[k] = strength < 1 ? mix(cells[k] || colour, colour, strength) : colour;
       }
   };
-  /** Paint a small picture, its top left corner at (x, y). */
+  /**
+   * Paint a small picture, its top left corner at (x, y): `rows` of letters, each standing for one
+   * of `colours` (any other is see-through). flip: the other way round.
+   */
   const art = (rows, colours, x, y, flip = false) =>
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
@@ -3754,10 +3787,14 @@ function pixelGrid(w, h) {
     }
     return [...drawn].map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`).join('');
   };
+  // (at: the colour of the pixel there)
   return { w, h, fill, art, at: (x, y) => cells[y * w + x], paths };
 }
 
-/** Pixel art by itself, filling the element it's in: p px to a pixel, starting y0 px down. */
+/**
+ * Pixel art (`rows` of letters, each standing for one of `colours`) by itself, filling the element
+ * it's in: p px to a pixel, starting y0 px down.
+ */
 const pixelArt = (rows, colours, p, y0 = 0) =>
   `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colours, p, 0, y0)}</svg>`;
 
@@ -3925,7 +3962,10 @@ function paintFlats(r, { fill, art }, x0, x1, high, low, bottom) {
   return { roofs, windows };
 }
 
-/** A brick wall in a block of the grid; `right`: its corner is on its left-hand side. */
+/**
+ * A brick wall in a block of the grid, `across` x `down` pixels from (x, y); `right`: its corner is
+ * on its left-hand side.
+ */
 function paintBricks(r, { fill }, x, y, across, down, right) {
   fill(x, y, across, down, '#0c0d16');
   for (let j = 0; j < down; j += 3)
@@ -3982,7 +4022,7 @@ function paintLanding({ fill }, x, y, across, ladder, next) {
   fill(x, y + 2, across, 1, '#06070c');
 }
 
-/** An air conditioner on the wall, 12 x 9, its top left corner at (x, y). */
+/** An air conditioner on the wall, 12 x 10 with its two brackets, its top left corner at (x, y). */
 function paintCooler({ fill }, x, y) {
   fill(x, y, 12, 8, '#4a5268');
   fill(x, y, 12, 1, '#76809a');
@@ -4091,7 +4131,10 @@ const neonSign = (icons) => [
   'XXXXXXXXX',
 ];
 
-/** One frame of a cat's drawing, `p` px to a pixel. */
+/**
+ * The colours for the letters in a cat's drawing: its coat's own, and what every cat has: a pink
+ * nose and ears (P) and dark pupils (E).
+ */
 const catColours = (coat) => ({ ...coat, P: '#f29bb0', E: '#1a2412' });
 
 /** The cats' poses. */
@@ -4349,7 +4392,10 @@ function alleycat(r) {
   );
   layout.alley = { p, bulbs, windows, middle: GW / 2 };
   let h = screen(`<g style="shape-rendering:crispEdges">${grid.paths(p)}</g>`);
-  /** A block of light by itself, in pixels of the grid. */
+  /**
+   * A block of light by itself, in pixels of the grid: `across` x `down` of them from (x, y). more:
+   * the CSS variables that its class asks for.
+   */
   const block = (cls, x, y, across, down, more, inner = '') =>
     el(
       cls,
@@ -4582,7 +4628,7 @@ const neonCat = (q) =>
 //   draw   (r, n) => its picture; n: it's the n-th with its letter (R3, U2...)
 // The board's own colours come first.
 const COPPER = { gap: '#07120c', trace: '#24593b', shine: '#4a9466', gold: '#d3a047', silk: '#cfe6d6' };
-/** Small letters printed on a part. */
+/** Small letters printed on a part, about (x, y). */
 const print = (text, size, x = 0, y = 0, colour = '#93a39a') =>
   `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="fill:${colour};stroke:none;font:700 ${size}px ui-monospace,Menlo,Consolas,monospace">${text}</text>`;
 /** A chip's legs along two sides (or along all four): at each of `spots`, from `near` to `far` out. */
@@ -4770,7 +4816,10 @@ function layBoard(r, W, H, wide) {
   };
   const steps = new Int32Array(taken.length); // how far each place is from where a trace is going
   const traces = [];
-  /** Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's none, or only a long way round. */
+  /**
+   * Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's
+   * none, or only a long way round. width: 1, or 2 for one of the wide ones.
+   */
   const join = (a, b, width = 1) => {
     const [from, to] = [at(a.i, a.j), at(b.i, b.j)];
     const limit = 40 + 11 * Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j));
@@ -4974,7 +5023,7 @@ function circuit(r) {
       .map(([pts]) => path(pts))
       .join('')
   );
-  /** Every trace, as a line `k` steps wide (the wide ones wider). */
+  /** Every trace, as a line `k` steps wide (the wide ones wider). more: more CSS for each. */
   const lines = (c, k, more = '') =>
     lots
       .map((d, i) => `<path d="${d}" style="stroke:${c};stroke-width:${fx(G * (k + i * 0.22))}${more}"/>`)
@@ -5189,8 +5238,6 @@ export const EXTRA_WINS = {
   cosmos: { speed: 10, draw: cosmosWin },
 
   circuit: { speed: 4, draw: circuitWin },
-
-  // the city lights up window by window, left to right, with searchlights
 
   ringworld: { speed: 3, into: ['.bx-behind', null], draw: ringworldWin },
 

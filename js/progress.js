@@ -127,7 +127,7 @@ export const Wallet = {
     return per;
   },
 
-  /** Rockets: one more (won on the board or bought). */
+  /** Put `n` more rockets in the wallet (found on the board, or paid out when a replay is won). */
   addRocket(n = 1) {
     const w = this.get();
     w.rockets += n;
@@ -143,7 +143,10 @@ export const Wallet = {
     return true;
   },
 
-  /** Trade `price` free hints for a rocket (only when none are left). Returns false if not enough. */
+  /**
+   * Trade `price` free hints for a rocket, for a player who has none left. Returns false if there's
+   * still one, or there aren't enough hints.
+   */
   buyRocket(price) {
     const w = this.get();
     if (w.rockets > 0 || w.freeHints < price) return false;
@@ -318,7 +321,10 @@ export const RocketLetters = {
     }
     return { cells, used, mega: r.mega === true };
   },
-  /** A rocket launched on `level` (key `key`): the squares it showed are added, and one more rocket counted. */
+  /**
+   * A rocket launched on `level` (key `key`): the squares it showed (`cells`) are added, and one
+   * more rocket counted. mega: it was a mega rocket.
+   */
   add(key, cells, mega, level) {
     const all = this.all();
     const r = this.get(key, level) || { cells: [], used: 0, mega: false };
