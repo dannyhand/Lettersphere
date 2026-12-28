@@ -1347,6 +1347,7 @@ const CANDLE_BOTTLE =
 
 // The logs of the fire, 120 x 40, standing on y = 0: what's behind the flames
 // (a log, the bed of embers), and what's in front (two more, and the irons).
+/** The sawn end of a log, its middle at (x, y) and q from there to its edge, with its rings. */
 const LOG_END = (x, y, q) =>
   oval(x, y, q, '#a8703f', q * 1.05) + line(ring(x, y, q * 0.62) + ring(x, y, q * 0.28), '#6b4224', q * 0.14);
 const LOGS_BACK =

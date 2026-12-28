@@ -604,7 +604,9 @@ function kiteTail([a, b, c], lean) {
 }
 /**
  * A kite flying at (x, y), S across: it pulls about on its string while its
- * tail swings. `cls` and `vars`: how the whole of it moves.
+ * tail swings. tilt: how far it leans (degrees); kind: which of SAILS; cols:
+ * its three colours; lean: the side its tail blows to (1 right, -1 left); `cls`
+ * and `vars`: how the whole of it moves.
  */
 function flying(x, y, S, tilt, kind, cols, lean, cls, vars) {
   const k = S / 200;
@@ -721,7 +723,10 @@ const KITE_DOG =
 const DOG_TAIL =
   '<path d="M0 0C6-1 13-6 14-15C15-20 21-19 20-13C19-4 11 4 0 5Z" style="fill:#fff"/><path d="M14.200-15.500C15-20 21-19 20-13C19.600-11 18.500-9 17-7.500Q14-10 14.200-15.500Z" style="fill:#c98a4b"/>';
 
-/** One of them (`picture`, drawn standing on (0, 0) in 100 units a `size`), at (x, y), swaying and rocking on their feet. */
+/**
+ * One of the children on the hill (`picture`, drawn standing on (0, 0) in 100 units a `size`), at
+ * (x, y), swaying and rocking on their feet.
+ */
 const onHill = (picture, x, y, size, secs, delay) =>
   sprite('bc-kid', x - size * 0.5, y - size * 1.12, size, size * 1.16, '-50 -112 100 116', picture, {
     '--d': `${secs}s`,
@@ -961,7 +966,10 @@ const DRAGON_HEAD =
   // the eye, its brow and the whiskers
   '<circle cx="-16" cy="-19" r="10" style="fill:#fff"/><circle cx="-18.500" cy="-18" r="5.600" style="fill:#1c2333"/><circle cx="-20.500" cy="-20.500" r="1.900" style="fill:#fff"/><path d="M-32-28C-26-36-12-38-2-28C-10-31-22-32-32-28Z" style="fill:#ffb020"/>' +
   '<path d="M-58-15C-72-22-80-14-76-6C-73 0-66-3-69-8M-50-18C-58-32-74-34-82-28" style="fill:none;stroke:#ffd25e;stroke-width:3;stroke-linecap:round"/>';
-/** One of the painted discs it's made of, about (0, 0), 48 across, on its cane with a feather at each end; `turn`: how the cane lies (degrees). */
+/**
+ * One of the painted discs a dragon kite is made of, about (0, 0), 48 across, on its cane with a
+ * feather at each end; `turn`: how the cane lies (degrees).
+ */
 const dragonDisc = ([a, b, c], turn) =>
   `<g transform="rotate(${turn})"><path d="M-36 0H36" style="stroke:#b98645;stroke-width:2.400;stroke-linecap:round"/><path d="M-33 0C-37-6-44-8-51-7L-48-3L-53 0L-48 3L-51 7C-44 8-37 6-33 0ZM33 0C37-6 44-8 51-7L48-3L53 0L48 3L51 7C44 8 37 6 33 0Z" style="fill:${c === '#ffffff' ? b : c}"/></g>` +
   `<circle r="24" style="fill:${a}"/><circle r="17.500" style="fill:${b}"/><path d="${starRays(8, 16)}" style="fill:${a}"/><circle r="7" style="fill:${c}"/>` +
@@ -2410,6 +2418,7 @@ const table = (r, q, x, y, rx, ry) =>
 // Studies of solids in pencil, about (0, 0) and roughly q from the middle to
 // an edge. `id` names their clip paths, so no two on screen share one.
 const SOLIDS = {
+  /** A ball: shaded with lines two ways. */
   ball(r, q, id) {
     /** The light on the ball at (x, y): most where it faces the lamp, and a little thrown back up by the table. */
     const tone = (x, y) => {
@@ -2425,6 +2434,7 @@ const SOLIDS = {
       sketch(ring(0, 0, q), 1.1, 0.5)
     );
   },
+  /** A box seen from above one corner: its top in the light, its right side in the shade. */
   box(r, q, id) {
     const [A, B, C, D] = [
       [-0.95, -0.42],
@@ -2451,6 +2461,7 @@ const SOLIDS = {
       sketch(sides.map(([d]) => d).join(''), 1.2, 0.65)
     );
   },
+  /** A cone, darker round its right side. */
   cone(r, q, id) {
     const [w, top, foot] = [q * 0.8, -q * 1.35, q * 0.62];
     const d = `M0 ${fx(top)}L${fx(w)} ${fx(foot)}A${fx(w)} ${fx(w * 0.3)} 0 0 1 ${fx(-w)} ${fx(foot)}Z`;
@@ -2468,7 +2479,7 @@ const SOLIDS = {
       sketch(d, 1.1, 0.55)
     );
   },
-  /** Twenty triangles, each shaded its own way. */
+  /** A solid with twenty sides (an icosahedron), each a triangle shaded its own way. */
   gem(r, q, id) {
     const g = (1 + Math.sqrt(5)) / 2;
     const corners = [];

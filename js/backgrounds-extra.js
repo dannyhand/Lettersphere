@@ -1199,7 +1199,7 @@ const RABBIT =
   '<path d="M7 1C2-6 6-19 18-19C28-18 31-8 27 1Z" style="fill:#a97a54"/><path d="M4 1.500C6-3.500 17-4 25-1.500C27 0 26 2 24 2H6C4.500 2 3.700 2 4 1.500Z" style="fill:#c79a73"/><path d="M-6 1C-8-4-8-10-6-15M0 1.500C-2-4-2-9-1-13" style="fill:none;stroke:#c79a73;stroke-width:5;stroke-linecap:round"/>' +
   '<path d="M-24-36C-25-45-16-51-6-50C4-49 8-41 5-34C1-28-10-25-17-28C-21-30-24-33-24-36Z" style="fill:#c4966c"/><path d="M-24-36C-22-39-17-38-14-34C-12-31-12-28-14-27.500C-19-28-24-32-24-36Z" style="fill:#f1ddc4"/>' +
   '<ellipse cx="-11.500" cy="-40" rx="2.500" ry="3" style="fill:#2c1a16"/><circle cx="-12.400" cy="-41.200" r=".9" style="fill:#fff"/><path d="M-25.500-37.500Q-23-39-21.500-37Q-22.500-35-24-35Q-25.800-35.500-25.500-37.500Z" style="fill:#e98a93"/><path d="M-23-34Q-21-32-18.500-32.500" style="fill:none;stroke:#8a5f45;stroke-width:.9;stroke-linecap:round"/><ellipse cx="-6" cy="-33.500" rx="3" ry="2" style="fill:#eda98f;fill-opacity:.6"/>';
-/** One of its ears; far: the one on its other side. */
+/** One of the rabbit's ears; far: the one on its other side. */
 const rabbitEar = (far) =>
   far
     ? '<path d="M-1-47C-1-60 6-72 13-73C17-66 13-52 5-45Z" style="fill:#a97a54"/>'
@@ -1742,7 +1742,7 @@ function blossomWin(r, W, H) {
   // cranes, one after another, their wings beating
   for (let i = 0; i < 3; i++) {
     const w = M * between(r, 0.2, 0.27);
-    /** One of its wings; far: the one on its other side. */
+    /** One of the crane's wings; far: the one on its other side. */
     const wing = (far) =>
       el(
         `bx-beat${far ? ' bx-beat-far' : ''}`,
@@ -2655,7 +2655,7 @@ function aurora(r) {
         [0.7, 0.13, 0.22],
         [1.02, 0.16, 0.26],
       ];
-  /** Those, in pixels. */
+  /** Those peaks, in pixels. */
   const px = (list) => list.map(([x, t, w]) => [W * x, M * t, M * w]);
   // pines along the far shore, too far off to tell apart
   let wood = `M0 ${fx(hz + 1)}`;
@@ -2797,7 +2797,10 @@ const cosmosPaint = () =>
       [1, c, 0],
     ])
   ).join('');
-/** A soft patch of one of those lights. */
+/**
+ * A soft patch of one of those lights (`light`: its name) about (x, y), rx by ry from its middle to
+ * its edge and turned by `turn` degrees; o: how strong it is.
+ */
 const patch = (light, x, y, rx, ry = rx, turn = 0, o = 1) =>
   `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}"${turn ? ` transform="rotate(${fx(turn)} ${fx(x)} ${fx(y)})"` : ''} style="fill:url(#bx-${light})${o < 1 ? `;fill-opacity:${fx(o)}` : ''}"/>`;
 
@@ -3440,7 +3443,7 @@ const RING_SHIP =
   '<path d="M-60-2.200H-11V-.6H-60ZM-60 .6H-11V2.200H-60Z" style="fill:url(#bx-trail)"/><circle cx="-11" cy="-1.400" r="2" style="fill:#d8ffff"/><circle cx="-11" cy="1.400" r="2" style="fill:#d8ffff"/>' +
   '<path d="M-12-3.600L2-3L9-1.400L18 0L9 1.400L2 3L-12 3.600L-9.500 0Z" style="fill:#7d95a6"/><path d="M-9.500 0L18 0L9 1.400L2 3L-12 3.600Z" style="fill:#46596a"/>' +
   '<path d="M-7-3.300L-3-9.400L1-8.600L3-2.900ZM-7 3.300L-3 9.400L1 8.600L3 2.900Z" style="fill:#5d7486"/><path d="M-3-9.400L1-8.600M-3 9.400L1 8.600" style="stroke:#ff9a3c;stroke-width:.9"/><path d="M5-1.100L11-.5L11 .5L5 1.100Z" style="fill:#9ff4fa"/><path d="M-6-1.200H2M-6 1.300H1" style="stroke:#2c3c4a;stroke-width:.6"/>';
-/** Three of them flying together, in a 126 x 56 box from (-104, -30). */
+/** Three ships flying together, in a 126 x 56 box from (-104, -30). */
 const ringShips = () =>
   put(RING_SHIP, 0, -10, 1) + put(RING_SHIP, -34, 9, 0.62) + put(RING_SHIP, -52, -22, 0.55);
 
@@ -3754,6 +3757,7 @@ function pixelGrid(w, h) {
     }
     return [...drawn].map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`).join('');
   };
+  // (at: the colour of the pixel there)
   return { w, h, fill, art, at: (x, y) => cells[y * w + x], paths };
 }
 
@@ -5189,8 +5193,6 @@ export const EXTRA_WINS = {
   cosmos: { speed: 10, draw: cosmosWin },
 
   circuit: { speed: 4, draw: circuitWin },
-
-  // the city lights up window by window, left to right, with searchlights
 
   ringworld: { speed: 3, into: ['.bx-behind', null], draw: ringworldWin },
 

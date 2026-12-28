@@ -403,7 +403,7 @@ const FENNEC =
   '<path d="M-11 0C-12-6-11-13-9-18M-2 0C-2-6-2-13-3-18" style="fill:none;stroke:#f2c88f;stroke-width:5;stroke-linecap:round"/><path d="M-14 0.500a2.800 2.200 0 0 1 5.600 0ZM-5 0.500a2.800 2.200 0 0 1 5.600 0Z" style="fill:#fff3df"/>' +
   '<path d="M-20-47C-19-55-11-59-4-59C4-59 12-55 13-47C12-41 3-36-4-31.500C-10-36-19-41-20-47Z" style="fill:#f2c88f"/><path d="M-19.500-45C-14-46-8-42-4-36C0-42 7-46 12.500-45C9-39 2-35-4-31.500C-10-35-16-39-19.500-45Z" style="fill:#fff3df"/>' +
   '<ellipse cx="-11" cy="-47" rx="2.300" ry="2.800" style="fill:#2c1a12"/><ellipse cx="4" cy="-47" rx="2.300" ry="2.800" style="fill:#2c1a12"/><circle cx="-11.700" cy="-48" r=".8" style="fill:#fff"/><circle cx="3.300" cy="-48" r=".8" style="fill:#fff"/><path d="M-6.200-36.500Q-4-38-1.800-36.500Q-3-34-4-34Q-5-34-6.200-36.500Z" style="fill:#2c1a12"/>';
-/** One of its big ears: side -1 its left as we see it, 1 its right. */
+/** One of the fennec's big ears: side -1 its left as we see it, 1 its right. */
 const fennecEar = (side) =>
   `<g transform="translate(-3.500 0) scale(${side} 1)"><path d="M2-56C3-70 12-80 20-83C25-76 24-61 13.500-50Z" style="fill:#f2c88f"/><path d="M5-57C6.500-68 13-75 18.500-78C21.500-72 20-62 12-54Z" style="fill:#f7c4ab"/></g>`;
 /** The fennec with its feet at (x, y), `tall` px high: it swishes its tail and turns an ear now and then. */

@@ -397,6 +397,7 @@ function put(box, themeId) {
   box.innerHTML = typeof out === 'string' ? out : out.html;
   const stopPaint = out.paint?.(box);
   const stopAfter = out.after && !Motion.reduced ? out.after(box) : null;
+  // (what takeDown calls)
   stopScripts = () => {
     stopPaint?.();
     stopAfter?.();

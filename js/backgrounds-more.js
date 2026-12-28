@@ -796,7 +796,7 @@ function notebookWin(r, W, H) {
   );
   // the two pencils, each with its point where the line is
   const [long, w] = [M * 0.42, M * 0.042];
-  /** One of them, leaning to the right, its point at (0, 0). */
+  /** One of the two pencils (`drawing`), leaning to the right, its point at (0, 0). */
   const held = (drawing) =>
     `<svg viewBox="${fx(-w)} ${fx(-long)} ${fx(long)} ${fx(long + w)}"><g transform="rotate(126) translate(${fx(-long)} 0)">${drawing}</g></svg>`;
   const box = {
@@ -946,7 +946,7 @@ function wash(r, id, color, second, R = 38, lumps = 0.13) {
   const turn = r() * 7;
   /** The point `out` of the way from the middle to the edge, `a` radians round from where the second paint comes in. */
   const at = (a, out) => [50 + Math.cos(turn + a) * R * out, 50 + Math.sin(turn + a) * R * out];
-  /** A soft round spot, a gradient of these stops, `rad` across round a point. */
+  /** A soft round spot: a gradient of these stops, `rad` in radius about a point. */
   const spot = (name, [x, y], rad, stops) =>
     `<radialGradient id="${id}${name}" gradientUnits="userSpaceOnUse" cx="${fx(x)}" cy="${fx(y)}" r="${fx(rad)}">${stops}</radialGradient>`;
   const shape = puddle(r, 50, 50, R * between(r, 0.96, 1.08), R * between(r, 0.8, 0.98), lumps, 0.012, 72);
@@ -1217,7 +1217,10 @@ const HUMMING_WING = (() => {
 /** The hummingbird, `size` px long, its bill's tip at (x, y), its wings beating. way: 1 to look left, -1 to look right. */
 function hummingbird(x, y, size, way = 1) {
   const k = size / 100;
-  /** A wing: how it lies when it's up, and which one it is (the far one is behind). */
+  /**
+   * One of its wings, beating. cls: which one it is ('bm-farwing' lies behind the body), and how it
+   * lies when it's up.
+   */
   const beating = (cls) =>
     sprite(cls, 53 * k, 48 * k, 60 * k, 70 * k, '-6 -62 60 70', HUMMING_WING, {
       'transform-origin': `${fx(6 * k)}px ${fx(62 * k)}px`,
@@ -1328,7 +1331,7 @@ function watercolor(r) {
   // each grows from
   const ss = M * 0.78;
   const size = { width: `${fx(ss)}px`, height: `${fx(ss)}px` };
-  /** One of them. */
+  /** Spray number `i`, growing out of the top left corner of its box (the second one's box is turned round). */
   const spray = (i) => `<svg viewBox="0 0 ${fx(ss)} ${fx(ss)}">${flowerSpray(r, `bm-y${i}`, ss)}</svg>`;
   return (
     h +
@@ -1790,7 +1793,7 @@ const CANAL =
     .map(([x, y, k, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${TULIP}</g>`)
     .join('');
 
-/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. This solid (0 to 1) is how strong its paint is. */
+/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. solid (0 to 1): how strong its paint is. */
 function chinaPlate(cx, cy, R, solid) {
   const q = R / 100;
   /** A point so far out (100 is the rim) and `a` degrees round. */
@@ -2047,7 +2050,7 @@ const SCALLOP = (() => {
     if (i) ribs += `M50 86L${at(i / n, 0.98)}`;
   }
   d += 'Z';
-  /** A band where it stopped growing for a while, k of the way out. */
+  /** A band across the fan, where the shell stopped growing for a while, k of the way out. */
   const growth = (k) => 'M' + Array.from({ length: 17 }, (_, i) => at(0.04 + (i / 16) * 0.92, k)).join('L');
   return {
     d,
@@ -2104,7 +2107,7 @@ const STARFISH = (() => {
   let d = '';
   let bumps = '';
   const bend = [3, -6, 5, -3, 6];
-  /** A point at `turn` arms round, `out` from the middle. */
+  /** A point at `turn` arms round (and `by` degrees more), `out` from the middle. */
   const at = (turn, out, by = 0) => {
     const a = -Math.PI / 2 + turn * Math.PI * 0.4 + (by * Math.PI) / 180;
     return [fx(50 + Math.cos(a) * out), fx(52 + Math.sin(a) * out)];
@@ -2147,7 +2150,7 @@ const GULL = (() => {
   const wing = 'M0-9C8-12 16-17 25-16 37-15 49-9 58 1 48-2 38-3 28-1 18 1 10 5 4 9L0 9Z';
   const body =
     'M0-24C4-24 5.4-21 5.2-18 6.6-13 7.4-6 6.6 1 6 8 4.4 12 3.4 15L6.6 25Q0 28-6.6 25L-3.4 15C-4.4 12-6 8-6.6 1-7.4-6-6.6-13-5.2-18-5.4-21-4-24 0-24Z';
-  /** Both wings. */
+  /** Both wings: the one that's drawn (`inner`), and the same one mirrored. */
   const both = (inner) => `${inner}<g transform="scale(-1 1)">${inner}</g>`;
   return (
     '<svg viewBox="-60 -40 120 80">' +
@@ -2535,7 +2538,7 @@ const FISH_ABOVE =
 /** A turtle swimming, seen from above: its front flippers row. */
 const swimmingTurtle = () => {
   const [back, front, top] = TURTLE;
-  /** One layer of it. */
+  /** One layer of the turtle; cls: the class that moves it, if it moves by itself. */
   const layer = (cls, inner) => `<svg class="${cls}" viewBox="-60 -56 120 112">${inner}</svg>`;
   return (
     layer('', `<ellipse cx="9" cy="11" rx="33" ry="40" style="fill:#0f5a70;fill-opacity:.25"/>${back}`) +
