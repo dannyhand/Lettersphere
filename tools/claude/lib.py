@@ -138,8 +138,9 @@ def app_files(app):
     atexit.register(shutil.rmtree, folder, ignore_errors=True)
     shutil.copytree(REPO, folder, ignore=shutil.ignore_patterns(*left_out), dirs_exist_ok=True)
     for inside in left_out:
-        if '/' in inside:  # (a folder in another one: ignore_patterns knows only names)
-            shutil.rmtree(folder / inside)
+        if '/' in inside:  # (something in another folder: ignore_patterns knows only names)
+            for path in list(folder.glob(inside)):
+                shutil.rmtree(path) if path.is_dir() else path.unlink()
     return folder
 
 

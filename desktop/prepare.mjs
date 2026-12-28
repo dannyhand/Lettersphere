@@ -7,9 +7,10 @@
 // lists, definitions), so the app plays offline from its first launch. Left out:
 // server and developer files, the service worker (the files are already
 // local), solutions/ (so answers can't be pulled out of the app), and what's for
-// the website only: how-to-play/ and its pictures, img/website/.
+// the website only: how-to-play/, its pictures of the game (img/website/), and the
+// icon's large pictures, which only browsers ask for.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -33,7 +34,10 @@ const LEFT_OUT = new Set([
   'desktop',
 ]);
 
-const WEBSITE_ONLY = join(root, 'img', 'website');
+/** Is this (its path: `from`) one of the things in img/ that only the website uses? */
+const forWebsite = (from) =>
+  dirname(from) === join(root, 'img') &&
+  /^(website|icon-.+\.png|apple-touch-icon\.png)$/.test(basename(from));
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);
@@ -41,7 +45,7 @@ for (const name of readdirSync(root)) {
   // (dotfiles and the .md files are for the repo, not the game)
   if (name.startsWith('.') || name.endsWith('.md') || LEFT_OUT.has(name)) continue;
   // (filter: everything in it but the website's own pictures)
-  cpSync(join(root, name), join(dist, name), { recursive: true, filter: (from) => from !== WEBSITE_ONLY });
+  cpSync(join(root, name), join(dist, name), { recursive: true, filter: (from) => !forWebsite(from) });
 }
 cpSync(join(here, 'shim.js'), join(dist, 'desktop.js'));
 

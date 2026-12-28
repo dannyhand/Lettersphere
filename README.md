@@ -727,8 +727,9 @@ definitions are inside the app, so it works offline from the first launch.
   Google Play Games and Google Play's own update check, both for the Google
   Play build.
 - Left out of the app: the server and developer files (`api/`, `admin/`,
-  `tools/`, `docs/`, `solutions/`, `how-to-play/`, `img/website/`) and `sw.js`,
-  which isn't needed when the files are in the app.
+  `tools/`, `docs/`, `solutions/`), what only the website uses (`how-to-play/`,
+  `img/website/`, the icon's large pictures) and `sw.js`, which isn't needed
+  when the files are in the app.
 - `js/native.js` holds what only the app does. Export opens Android's share
   sheet, Back closes pop-ups, then goes back a screen, then exits, and the
   status bar icons follow the theme.

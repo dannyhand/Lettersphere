@@ -613,6 +613,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | `js/controller.js` | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller` |
 | The server (`api/`) or the moderation page | `server.py` |
 | What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
+| The release's steps for the Android app | `android.py --against main` |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py`, `crude-words.py` and `missing-words.py` after a rebuild, and `clues.mjs` for the meanings of answers |
@@ -793,6 +794,20 @@ Gallery in its frame, no files to download, Android's Back button, keeping clear
 of the notch, F11. Prints a ✓ or ✗ each. It isn't the real app, so try that too
 when you can.
 
+### android.py: the real Android app, built here
+
+```
+python3 tools/claude/android.py                    the app as the repo is now
+python3 tools/claude/android.py --against main     as it is on that branch too, and what got larger or smaller
+```
+
+Runs the release's own steps for the Android app (`release.yml`), so a change to
+them can be tried before a release: does it still build, and how large does it
+get, part by part? It isn't signed, so it can't be put on a phone. Each build takes
+2 or 3 minutes, and the first one longer, as Gradle has a lot to download. It needs
+Java 21, Node, rsync, PyYAML and two parts of Google's Android SDK: the top of the
+file says which, and where they come from.
+
 ### make-gallery-theme.mjs: a theme's Gallery files, from the game's code
 
 ```
@@ -841,7 +856,7 @@ splash screen, and in the tab of real Chromium and Firefox windows. Prints a ✓
 ✗ for the rest: whether the pictures were made from the drawings as they are now,
 whether every icon that a page asks for is there (and the link preview, and the
 install window's screenshots), and whether the release's step for the Android icon
-works. The windows need Xvfb and ffmpeg.
+works, without losing anything of the pictures. The windows need Xvfb and ffmpeg.
 
 ### store.py: the pictures for Google Play
 
