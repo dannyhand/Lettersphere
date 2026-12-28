@@ -1289,3 +1289,12 @@
 :root[data-theme='airmail'] body.neon-everywhere :is(.logo h1, .play-topbar h2) {
   --light: var(--accent-2);
 }
+/* Prehistoric's menu: on a phone the logo and the chips under the name are right
+   in front of the two long-necks' faces, so their backgrounds let them through.
+   (With less behind it, a chip's text would be hard to read over a dark eye.) */
+:root[data-theme='prehistoric'] body.bg-on .logo-ring {
+  fill-opacity: 0.45;
+}
+:root[data-theme='prehistoric'] body.bg-on .star-total {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
