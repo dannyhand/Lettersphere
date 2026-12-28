@@ -1291,6 +1291,7 @@ function lilac(r) {
   );
   // at the bottom the clusters stand up, as they do on the bush, in the shade
   // (which also keeps the buttons over them easy to see)
+  /** The clusters and leaves of one bottom corner. items: as for a branch. */
   const bunch = (items) =>
     items
       .map(
@@ -1552,7 +1553,8 @@ function lagoon(r) {
   // palms leaning in from the sides, and grasses at their feet
   const DARK = '#12333a';
   let trunks = '';
-  // a palm: its trunk from (x, y) up to (x1, y1), and there its crown, `Rp` across, rocking
+  // a palm: its trunk from (x, y) up to (x1, y1), and there its crown, rocking, with fronds about
+  // `Rp` long. lean: which way it leans (-1 or 1); secs: how long it takes to rock
   const palm = (x, y, x1, y1, Rp, lean, secs) => {
     const w = M * 0.021;
     trunks += `<path d="M${fx(x)} ${fx(y)}Q${fx(x + (x1 - x) * 0.12)} ${fx(y + (y1 - y) * 0.62)} ${fx(x1)} ${fx(y1)}" style="fill:none;stroke:${DARK};stroke-width:${fx(w)};stroke-linecap:round"/>`;
@@ -1574,7 +1576,8 @@ function lagoon(r) {
       palm(W * 1.02, H * 1.02, W * 0.9, H * 0.3, M * 0.3, -1, 8)
     : palm(-W * 0.06, H * 0.92, W * 0.07, H * 0.16, M * 0.4, 1, 7) +
       palm(W * 1.08, H * 0.98, W * 0.97, H * 0.4, M * 0.32, -1, 8);
-  // the bank: a dark hump in each bottom corner with grasses on it
+  // the bank: a dark hump from x0 to x1, `top` high, with grasses on it (there's one in each bottom
+  // corner)
   const bank = (x0, x1, top) => {
     const pts = [[x0, H + 6]];
     for (let i = 0; i <= 5; i++)
@@ -2259,7 +2262,10 @@ export const fireOf = (i, colours = FIRE_COLOURS) =>
         `<path d="${FIRES[i % 3]}" transform="translate(${fx(30 - 30 * x)} ${fx(60 - 60 * y)}) scale(${x} ${y})" style="fill:${colours[k]};fill-opacity:${o}"/>`
     )
     .join('');
-/** A flame, which of FIRES it is, `w` wide and `tall` high, standing at (x, y): it grows and sinks back as it flickers. */
+/**
+ * A flame standing at (x, y), `w` wide and `tall` high, that grows and sinks back as it flickers.
+ * i: which of FIRES it is; cls, vars: the class that makes it come and go, and its times.
+ */
 const lick = (i, x, y, w, tall, cls, vars) =>
   el(
     cls,
@@ -2595,6 +2601,10 @@ function whale(colour, lights = null) {
     `<circle cx="27" cy="2.4" r="1.15" style="fill:#07212d"/><circle cx="27.3" cy="2.1" r=".4" style="fill:#e0f5fa"/>` +
     `<path d="M18 9C17 18 10 27 0 31C-1 23 5 14 9 8.6Z" style="fill:#13404f"/>`;
   // rows of light: along its back, its side and its flipper
+  /**
+   * One spot of light about (x, y), in the colour c (a name in GLOW): R in
+   * radius, with a faint glow round it.
+   */
   const spot = (x, y, R, c) =>
     `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R * 3.2)}" style="fill:url(#bv-g-${c})"/>`;
   for (let i = 0; i < 15; i++) {
@@ -2775,6 +2785,10 @@ function deepSea(r) {
   });
 
   // ---- the sea bed: far ridge, near ridge with vents and worms, rocks at the front
+  /**
+   * The points along a ridge: about `y` of the way down the screen, each up to
+   * `wob` (of M) higher or lower, and `step` (of M) apart.
+   */
   const ridge = (y, wob, step) => {
     const pts = [];
     const n = Math.max(6, Math.round(W / (M * step)));

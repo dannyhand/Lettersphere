@@ -1056,7 +1056,7 @@ const RED = '#ff3b1f';
 function recordDisc(R) {
   let grooves = '';
   for (let k = 0.42; k < 0.97; k += 0.045) grooves += ring(0, 0, R * k);
-  /** A wedge of light across the grooves, `a` degrees round and `wide` across. */
+  /** A wedge of light across the grooves, `a` degrees round, and `wide` degrees to each side of that. */
   const shine = (a, wide) =>
     `M${go(0, 0, a - wide, R * 0.4)
       .map(fx)
@@ -1297,7 +1297,7 @@ function neonOrange(r) {
     );
   });
   const edge = R * 1.1;
-  /** A drawing about the record's middle. */
+  /** A drawing about the record's middle, `size` px from there to each side. */
   const onRecord = (cls, size, inner, vars) =>
     sprite(
       cls,

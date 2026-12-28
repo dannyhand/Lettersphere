@@ -1319,7 +1319,7 @@ function cloudBank(r, W, M, y, s, id) {
   }
   return lumps;
 }
-/** Poles with a wire along them, from the far one to the near one: [x, y, height] each. */
+/** Poles with two wires along them, from the far one to the near one: [x, y, height] each. */
 function powerLine(poles) {
   let h = '';
   let wires = '';
@@ -1921,7 +1921,10 @@ const wedge = (a0, a1, d0, d1) => {
     go(0, 0, mid, d0),
   ]);
 };
-/** Four round petals about (x, y), q across each, as one shape. */
+/**
+ * Four round petals about (x, y), as one shape: each 0.62 q in radius, and that far out. turn: how
+ * far round they're turned (degrees).
+ */
 const quatrefoil = (x, y, q, turn = 0) =>
   [0, 90, 180, 270].map((a) => ring(...go(x, y, a + turn, q * 0.62), q * 0.62)).join('');
 

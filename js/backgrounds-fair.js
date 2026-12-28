@@ -119,7 +119,10 @@ const HAIR = [
   'M-3.500-4Q-4-7.700 0-7.700Q4-7.700 3.500-4L4.200 1.500H2.400Q3.400-2.500 2.600-4.500Q0-6-2.600-4.500Q-3.400-2.500-2.400 1.500H-4.200Z',
   'M-3.400-4.300Q-3.400-7.900 0-7.900Q3.400-7.900 3.400-4.300L5.600-3.900Q5.200-3 3.400-3.500H-3.400Z',
 ];
-/** One of them (which: any whole number), their neck at (0, 0), about 11 units across. */
+/**
+ * One of the people at the fair (which: any whole number; they're in FOLK), their neck at (0, 0),
+ * about 11 units across.
+ */
 function person(which) {
   const [skin, hair, shirt, how] = FOLK[which % FOLK.length];
   return `<path d="M-5.500 6Q-5.500 0 0 0Q5.500 0 5.500 6Z" style="fill:${shirt}"/><circle cy="-3.400" r="3.300" style="fill:${skin}"/><path d="${HAIR[how]}" style="fill:${hair}"/><path d="M-1.300-3.200v.01M1.300-3.200v.01" style="stroke:#3a2430;stroke-width:1;stroke-linecap:round"/><path d="M-1.300-1.700q1.300 1.200 2.600 0" style="fill:none;stroke:#8f3a3a;stroke-width:.6;stroke-linecap:round"/>`;
@@ -951,12 +954,12 @@ function gear(n, pitch, tone) {
   return s;
 }
 
-/** A screw head, R across, centred on (x, y): blued steel with a slot. */
+/** A screw head about (x, y), R from its middle to its edge: blued steel with a slot, turned `turn` degrees. */
 const screw = (x, y, R, turn) =>
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#5f7fa8;stroke:#2c3f5c;stroke-width:${fx(Math.max(0.6, R * 0.14))}"/>` +
   `<path transform="rotate(${fx(turn)} ${fx(x)} ${fx(y)})" d="M${fx(x - R * 0.8)} ${fx(y)}h${fx(R * 1.6)}" style="stroke:#22314a;stroke-width:${fx(Math.max(0.8, R * 0.22))}"/>`;
 
-/** A jewel bearing, R across, centred on (x, y): a ruby in a gold setting. */
+/** A jewel bearing about (x, y), R from its middle to its edge: a ruby in a gold setting. */
 const jewel = (x, y, R) =>
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#e0b85a;stroke:#9c7526;stroke-width:${fx(Math.max(0.5, R * 0.12))}"/>` +
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R * 0.62)}" style="fill:#d2315a"/>` +
