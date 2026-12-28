@@ -724,8 +724,8 @@ definitions are inside the app, so it works offline from the first launch.
   Google Play Games and Google Play's own update check, both for the Google
   Play build.
 - Left out of the app: the server and developer files (`api/`, `admin/`,
-  `tools/`, `docs/`, `solutions/`, `how-to-play/`) and `sw.js`, which isn't
-  needed when the files are in the app.
+  `tools/`, `docs/`, `solutions/`, `how-to-play/`, `img/website/`) and `sw.js`,
+  which isn't needed when the files are in the app.
 - `js/native.js` holds what only the app does. Export opens Android's share
   sheet, Back closes pop-ups, then goes back a screen, then exits, and the
   status bar icons follow the theme.
@@ -759,10 +759,10 @@ leaderboard and cloud save use lettersphere.net, like the Android app.
 - **Images are in `img/`, not `icons/`:** Apache on Debian serves its own icons
   at `/icons/` on every site, which hid the game's.
 - **Link previews** use the Open Graph tags in `index.html` and
-  `img/og-image.png` (1200 × 630).
+  `img/website/link-preview.jpg` (1200 × 630).
 - **Icons** are drawn in `icon.svg`, and more plainly in `favicon.svg` for
   browser tabs. `python3 tools/make-images.py` makes every size of them, the
-  preview image and the install screenshots.
+  link preview and the install window's screenshots.
 - **Search:** `https://lettersphere.net/` is the main address: canonical links,
   previews, `robots.txt` and `sitemap.xml` all name it. The beta, `/solutions/`,
   `/gallery/` and `/admin/` are kept out of search. The old address,

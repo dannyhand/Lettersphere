@@ -6,8 +6,8 @@
 // "Prepare web files"): all of js/, css/, img/, gallery/ and data/ (levels, word
 // lists, definitions), so the app plays offline from its first launch. Left out:
 // server and developer files, the service worker (the files are already
-// local), solutions/ (so answers can't be pulled out of the app), and
-// how-to-play/, a page for the website only.
+// local), solutions/ (so answers can't be pulled out of the app), and what's for
+// the website only: how-to-play/ and its pictures, img/website/.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,12 +33,14 @@ const LEFT_OUT = new Set([
   'desktop',
 ]);
 
+const WEBSITE_ONLY = join(root, 'img', 'website');
+
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);
 for (const name of readdirSync(root)) {
   // (dotfiles and the .md files are for the repo, not the game)
   if (name.startsWith('.') || name.endsWith('.md') || LEFT_OUT.has(name)) continue;
-  cpSync(join(root, name), join(dist, name), { recursive: true });
+  cpSync(join(root, name), join(dist, name), { recursive: true, filter: (from) => from !== WEBSITE_ONLY });
 }
 cpSync(join(here, 'shim.js'), join(dist, 'desktop.js'));
 

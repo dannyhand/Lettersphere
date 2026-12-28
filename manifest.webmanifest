@@ -21,18 +21,60 @@
   ],
   "screenshots": [
     {
-      "src": "img/screenshot-narrow.png",
-      "sizes": "780x1688",
-      "type": "image/png",
+      "src": "img/website/phone-lantern.jpg",
+      "sizes": "824x1766",
+      "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Swipe letters to fill the crossword"
     },
     {
-      "src": "img/screenshot-wide.png",
-      "sizes": "1280x720",
-      "type": "image/png",
+      "src": "img/website/phone-cosmos.jpg",
+      "sizes": "824x1766",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Up to 12 stars on every level"
+    },
+    {
+      "src": "img/website/phone-seaside.jpg",
+      "sizes": "824x1766",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Many animated themes"
+    },
+    {
+      "src": "img/website/phone-pets.jpg",
+      "sizes": "824x1766",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Find pets as you play"
+    },
+    {
+      "src": "img/website/wide-blossom.jpg",
+      "sizes": "1920x1080",
+      "type": "image/jpeg",
       "form_factor": "wide",
       "label": "Lettersphere on a laptop"
+    },
+    {
+      "src": "img/website/wide-lantern.jpg",
+      "sizes": "1920x1080",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Swipe with a mouse, or type the words"
+    },
+    {
+      "src": "img/website/wide-seaside.jpg",
+      "sizes": "1920x1080",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Many animated themes"
+    },
+    {
+      "src": "img/website/wide-aurora.jpg",
+      "sizes": "1920x1080",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "The crossword, beside the wheel of letters"
     }
   ]
 }

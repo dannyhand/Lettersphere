@@ -137,6 +137,9 @@ def app_files(app):
     folder = pathlib.Path(tempfile.mkdtemp(prefix='lettersphere-android-'))
     atexit.register(shutil.rmtree, folder, ignore_errors=True)
     shutil.copytree(REPO, folder, ignore=shutil.ignore_patterns(*left_out), dirs_exist_ok=True)
+    for inside in left_out:
+        if '/' in inside:  # (a folder in another one: ignore_patterns knows only names)
+            shutil.rmtree(folder / inside)
     return folder
 
 

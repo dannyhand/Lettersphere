@@ -136,7 +136,7 @@ jobs:
       # Left out: dotfiles, dev folders and the .md files; sw.js (the files are
       # already local, and a cache-first service worker could serve old ones
       # after an app update); solutions/ (so answers can't be pulled out of the
-      # APK); and how-to-play/, a page for the website only.
+      # APK); and how-to-play/ and img/website/, which are for the website only.
       - name: Prepare web files
         run: |
           mkdir -p cap-build/www
@@ -144,7 +144,7 @@ jobs:
             --exclude '.*' --exclude 'cap-build' --exclude 'node_modules' \
             --exclude 'tools' --exclude 'docs' --exclude 'solutions' \
             --exclude 'sw.js' --exclude '*.md' --exclude 'LICENSE' --exclude 'api' --exclude 'admin' \
-            --exclude 'robots.txt' --exclude 'sitemap.xml' --exclude 'how-to-play' --exclude 'native' --exclude 'desktop' \
+            --exclude 'robots.txt' --exclude 'sitemap.xml' --exclude 'how-to-play' --exclude 'img/website' --exclude 'native' --exclude 'desktop' \
             ./ cap-build/www/
           du -sh cap-build/www
 
