@@ -1,11 +1,258 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- background: rounded square -->
-  <rect width="512" height="512" rx="112" fill="#3d6df2"/>
-  <!-- the letter wheel; content stays inside the 80% maskable safe zone -->
-  <circle cx="256" cy="256" r="150" fill="#ffffff"/>
-  <!-- a swipe path through three letters -->
-  <polyline points="256,166 334,301 178,301" fill="none" stroke="#3d6df2" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity="0.45"/>
-  <circle cx="256" cy="166" r="32" fill="#3d6df2"/>
-  <circle cx="334" cy="301" r="32" fill="#3d6df2"/>
-  <circle cx="178" cy="301" r="32" fill="#ffb020"/>
+  <title>Lettersphere</title>
+  <!-- The game's icon: its logo, a swipe through three letters of the wheel, in front of Midnight's Milky Way. It's
+       made like sheets of paper, one on the other: the night, the logo, a cream one with a round window cut out, and
+       a blue one with a larger window cut out, so that the cream shows all around. (Atmospheric Solitaire's icon is
+       made the same way.) The last letter of the swipe is gold: the menu's logo has the hint colour there.
+
+       After a change, run "python3 tools/make-images.py icons", which makes all the pictures from this: for phones,
+       installed copies of the website, the desktop apps and link previews. Phones cut theirs to a shape of their own.
+       So there the corners aren't round, and here only the blue sheet reaches into them, and all of the window is
+       within 204 of the middle, which no phone cuts off.
+       favicon.svg is a simpler one, for a browser's tab. -->
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x2="0" y1="80" y2="432">
+      <stop stop-color="#0a1130" />
+      <stop offset=".5" stop-color="#12225a" />
+      <stop offset="1" stop-color="#234a9e" />
+    </linearGradient>
+    <!-- three kinds of soft patches, which the Milky Way is made of -->
+    <radialGradient id="glow">
+      <stop stop-color="#6f98ff" stop-opacity=".34" />
+      <stop offset=".5" stop-color="#6f98ff" stop-opacity=".15" />
+      <stop offset="1" stop-color="#6f98ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cloud">
+      <stop stop-color="#a9c3ff" stop-opacity=".5" />
+      <stop offset=".5" stop-color="#a9c3ff" stop-opacity=".23" />
+      <stop offset="1" stop-color="#a9c3ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bright">
+      <stop stop-color="#e9eeff" stop-opacity=".7" />
+      <stop offset=".5" stop-color="#e9eeff" stop-opacity=".32" />
+      <stop offset="1" stop-color="#e9eeff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x2="0" y2="512">
+      <stop stop-color="#4f7efb" />
+      <stop offset="1" stop-color="#274bb8" />
+    </linearGradient>
+    <filter id="blurred" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+    <!-- the shadows of the logo, the cream sheet and the blue one -->
+    <filter id="of-logo" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#01030a" flood-opacity=".62" />
+    </filter>
+    <filter id="of-cream" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#01030a" flood-opacity=".7" />
+    </filter>
+    <filter id="of-blue" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0b1c52" flood-opacity=".42" />
+    </filter>
+    <clipPath id="window"><circle cx="256" cy="256" r="176" /></clipPath>
+    <clipPath id="corners"><rect width="512" height="512" rx="112" /></clipPath>
+  </defs>
+
+  <g clip-path="url(#window)">
+    <rect width="512" height="512" fill="url(#sky)" />
+
+    <!-- the Milky Way: a wide glow, clouds, the brightest of them, the dark lanes along its middle, and its stars -->
+    <g fill="url(#glow)">
+      <ellipse transform="translate(137.2 371.5) rotate(-47.5)" rx="92" ry="84" />
+      <ellipse transform="translate(197.9 315.1) rotate(-41.3)" rx="92" ry="84" />
+      <ellipse transform="translate(256.2 256.2) rotate(-50.2)" rx="92" ry="84" />
+      <ellipse transform="translate(315.7 198.6) rotate(-53.3)" rx="92" ry="84" />
+      <ellipse transform="translate(382.1 148.4) rotate(-50.1)" rx="92" ry="84" />
+    </g>
+    <g fill="url(#cloud)">
+      <ellipse transform="translate(253.2 230.1) rotate(-37.5)" rx="51.7" ry="18.8" opacity=".55" />
+      <ellipse transform="translate(335.1 202.9) rotate(-33)" rx="38.7" ry="22.2" opacity=".46" />
+      <ellipse transform="translate(351.5 178.3) rotate(-35.8)" rx="33.5" ry="20.6" opacity=".47" />
+      <ellipse transform="translate(200.1 255.3) rotate(-38.1)" rx="30.4" ry="21.8" opacity=".45" />
+      <ellipse transform="translate(113 368.7) rotate(-46.1)" rx="29.8" ry="19.7" opacity=".26" />
+      <ellipse transform="translate(368.1 162.4) rotate(-54.4)" rx="53.7" ry="25.5" opacity=".3" />
+      <ellipse transform="translate(236.3 301.4) rotate(-45.3)" rx="34.4" ry="14.8" opacity=".5" />
+      <ellipse transform="translate(329.8 208.1) rotate(-53.9)" rx="40.8" ry="17.2" opacity=".61" />
+      <ellipse transform="translate(174.4 325.4) rotate(-39.2)" rx="29.2" ry="13.9" opacity=".36" />
+      <ellipse transform="translate(110.5 361.1) rotate(-50.9)" rx="40" ry="16.8" opacity=".2" />
+      <ellipse transform="translate(195.3 306.4) rotate(-53.4)" rx="45.9" ry="25.3" opacity=".49" />
+      <ellipse transform="translate(297 219.9) rotate(-39.3)" rx="46.3" ry="13.1" opacity=".62" />
+      <ellipse transform="translate(395.2 162.4) rotate(-42.8)" rx="44.8" ry="26.4" opacity=".26" />
+      <ellipse transform="translate(134.3 362.1) rotate(-50.3)" rx="50.8" ry="22.2" opacity=".23" />
+      <ellipse transform="translate(262.6 250.3) rotate(-33.8)" rx="36.3" ry="20.2" opacity=".62" />
+      <ellipse transform="translate(309.7 192.1) rotate(-48.1)" rx="56.6" ry="22" opacity=".63" />
+      <ellipse transform="translate(245.7 242.4) rotate(-44)" rx="28" ry="24.9" opacity=".57" />
+      <ellipse transform="translate(381.1 158.1) rotate(-43.8)" rx="42.4" ry="25.2" opacity=".28" />
+      <ellipse transform="translate(219 281.5) rotate(-52.7)" rx="40.2" ry="24.8" opacity=".73" />
+      <ellipse transform="translate(310.6 224) rotate(-46.3)" rx="42.9" ry="18.8" opacity=".47" />
+      <ellipse transform="translate(198.2 292.7) rotate(-31.5)" rx="37.7" ry="17.1" opacity=".42" />
+      <ellipse transform="translate(238.2 295.3) rotate(-41.7)" rx="57.1" ry="15.3" opacity=".65" />
+      <ellipse transform="translate(289.1 178.3) rotate(-40.3)" rx="44.8" ry="13.7" opacity=".65" />
+      <ellipse transform="translate(188.5 321.1) rotate(-51.4)" rx="49.4" ry="24.7" opacity=".34" />
+      <ellipse transform="translate(191.2 300.3) rotate(-41.1)" rx="28.3" ry="19.3" opacity=".46" />
+      <ellipse transform="translate(210.9 286.5) rotate(-46.7)" rx="51.1" ry="22.5" opacity=".46" />
+      <ellipse transform="translate(376.4 155.6) rotate(-52)" rx="35.7" ry="21.2" opacity=".38" />
+      <ellipse transform="translate(187.3 349.5) rotate(-43.3)" rx="28" ry="14.8" opacity=".34" />
+      <ellipse transform="translate(367.8 135.5) rotate(-49.2)" rx="26.8" ry="16.2" opacity=".28" />
+      <ellipse transform="translate(336 186.3) rotate(-51.3)" rx="39.3" ry="14.9" opacity=".49" />
+    </g>
+    <g fill="url(#bright)">
+      <ellipse transform="translate(284.2 215.9) rotate(-31.2)" rx="28" ry="13.7" opacity=".63" />
+      <ellipse transform="translate(308.5 183.4) rotate(-43.3)" rx="36.8" ry="16.5" opacity=".51" />
+      <ellipse transform="translate(275.5 254.4) rotate(-54.5)" rx="20.4" ry="9.8" opacity=".57" />
+      <ellipse transform="translate(241.6 294.8) rotate(-53.3)" rx="39.7" ry="11" opacity=".47" />
+      <ellipse transform="translate(273 230.4) rotate(-31.8)" rx="35.5" ry="9.7" opacity=".58" />
+      <ellipse transform="translate(254.3 235) rotate(-48.3)" rx="33.8" ry="11.5" opacity=".79" />
+      <ellipse transform="translate(325.8 178.4) rotate(-46.6)" rx="38.6" ry="9.9" opacity=".53" />
+    </g>
+    <g fill="#0b1538" filter="url(#blurred)">
+      <path
+        opacity=".5"
+        d="M119 392.4L127.2 382.1L135.8 372.4L144.5 362.8L153.3 353.2L162.5 344.1L172.4 335.7L182 327.1
+           L190.6 317.3L198.3 306.6L206.2 296.1L214.7 286.2L223.5 276.6L232.8 267.6L242.8 259.3L253.8 252.2
+           L264.6 244.8L274 235.9L282.2 225.7L290.3 215.5L299.4 206.2L308.2 196.6L316.4 186.4L324.5 176.1
+           L333.4 166.7L344.2 159.4L356.4 153.4L369 147.9L381.7 142.6L381.7 142.6L371.6 150.7L360.4 157.7
+           L349.3 164.8L339.1 172.9L330.8 182.9L323.7 194.2L316.9 206L309.4 216.9L300.4 226.2L290.1 234.2
+           L279.8 242.1L270.7 251.3L262.7 261.8L254.8 272.2L245.3 281.1L235.1 289L225 297.2L215.7 306.3
+           L206.2 315.1L196.2 323.3L186.4 331.8L177 340.6L167.6 349.6L158.2 358.5L148.9 367.5L139.6 376.5
+           L129.8 385L119 392.4Z"
+      />
+      <path
+        opacity=".35"
+        d="M210.5 301.7L213.9 297.6L217.6 293.8L221.4 290.2L225.3 286.7L229.3 283.3L233.5 280L237.6 276.8
+           L241.8 273.6L246.1 270.5L250.6 267.6L255.2 264.8L259.9 262.2L264.7 259.5L269.4 256.8L273.9 254.1
+           L278.4 251.1L282.6 248L286.8 244.7L290.9 241.4L294.9 238L299 234.7L303.3 231.5L307.6 228.5
+           L312.1 225.6L316.6 222.7L320.9 219.6L325.1 216.4L329.5 213.4L329.5 213.4L326.6 218L323.4 222.3
+           L319.9 226.2L316.2 230L312.2 233.4L308.1 236.7L303.9 239.9L299.5 242.9L295 245.8L290.5 248.7
+           L286.1 251.7L281.8 254.8L277.7 258L273.6 261.4L269.7 264.9L265.7 268.3L261.7 271.7L257.5 274.9
+           L253 277.9L248.4 280.6L243.7 283.3L238.9 285.8L234 288.3L229.2 290.8L224.5 293.5L219.8 296.2
+           L215.3 299L210.5 301.7ZM138.7 346.1L141.4 343.2L144.4 340.6L147.4 338L150.5 335.6L153.8 333.3
+           L157.1 331.1L160.4 328.9L163.8 326.8L167.2 324.6L170.6 322.5L174 320.3L177.2 318L180.4 315.7
+           L183.6 313.2L186.6 310.7L189.7 308.2L192.7 305.7L195.7 303.1L198.8 300.7L201.9 298.2L205.1 295.9
+           L208.4 293.6L211.8 291.4L215.2 289.3L218.7 287.3L222.2 285.3L226 283.6L230.1 282.2L230.1 282.2
+           L227.3 285L224.3 287.6L221.3 290.1L218.3 292.7L215.3 295.3L212.4 297.9L209.4 300.5L206.4 303.1
+           L203.3 305.5L200.2 307.9L196.9 310.2L193.7 312.5L190.3 314.7L187 316.9L183.6 319L180.2 321.2
+           L176.9 323.4L173.5 325.6L170.1 327.7L166.8 329.9L163.4 332L159.9 334.1L156.5 336.2L153 338.3
+           L149.5 340.3L146 342.3L142.5 344.3L138.7 346.1Z"
+      />
+    </g>
+    <g fill="none" stroke="#f0f4ff" stroke-linecap="round">
+      <path
+        stroke-width="1.2"
+        opacity=".55"
+        d="M223.6 284.2h.1M186.1 315.3h.1M276.8 199h.1M281.8 234h.1M369.5 163.8h.1M353.2 139.2h.1M285.9 197h.1
+           M397 177.2h.1M261.6 234.6h.1M222.5 293.5h.1M301.2 213.1h.1M328.6 179.1h.1M161 326h.1M233.3 233.4h.1
+           M335 174.7h.1M226 259.8h.1M388.3 190.6h.1M364.7 180.7h.1M149.8 336.5h.1M338.4 157.7h.1M245.5 266h.1
+           M281 233.7h.1M343.5 204.2h.1M362.5 138.2h.1M352.7 161.6h.1M198.3 216.3h.1M267.3 248.4h.1
+           M345.7 208.6h.1M261.4 245.4h.1M239.5 330.3h.1M367 148.7h.1M185.7 346h.1M343.8 199.7h.1M365.5 220.8h.1
+           M352.2 175.7h.1M229.7 272.4h.1M224.8 296.8h.1M293 246.9h.1M166.8 372.3h.1M185.7 344.1h.1
+           M147.1 356.9h.1M339 187.4h.1M286.8 242.8h.1M166.1 357h.1M306.9 137.8h.1M283.3 238.6h.1M189.2 336.8h.1
+           M351.3 214.7h.1M319 227.1h.1M307.7 190.5h.1M304.8 240.2h.1M202 283.9h.1M377.1 156h.1M278.5 229.8h.1
+           M228.5 282.3h.1M331.8 196.6h.1M136.7 355.3h.1M209.9 366.7h.1M218.1 283.2h.1M246.5 277.7h.1
+           M336.5 190.1h.1M197.2 281.8h.1M298.9 185.7h.1M253.9 216.6h.1M370.9 187.1h.1M202.5 312.7h.1
+           M182.5 299.5h.1M232.4 323.3h.1M311.2 208.1h.1"
+      />
+      <path
+        stroke-width="1.2"
+        opacity=".85"
+        d="M308.8 210.6h.1M173.8 393.8h.1M150.4 326.8h.1M160.3 354.3h.1M337.8 165.2h.1M156.3 382.9h.1
+           M162.8 341.6h.1M255.4 322.1h.1M253 293h.1M368.5 142h.1M274 210.9h.1M185.2 282.3h.1M209.5 327.3h.1
+           M233.2 275.6h.1M173.8 324h.1M351.3 145h.1M199.4 276.1h.1M183.1 327.7h.1M194.6 299.6h.1M237.6 266.9h.1
+           M268.9 242.2h.1M166.2 352.2h.1M286.6 201.6h.1M160.7 346.3h.1M172.9 355.4h.1M212.6 311.6h.1
+           M315.4 240.5h.1M196.7 260.3h.1M377.4 153.4h.1M274.1 231.6h.1M350.5 151h.1M170.8 334.5h.1M333.5 159h.1
+           M197.7 367.3h.1M176.5 247.3h.1M336.1 189.1h.1M199.5 333.1h.1M355.8 150.1h.1M345 183h.1M292.9 196.6h.1
+           M293.8 190.9h.1"
+      />
+      <path
+        stroke-width="1.7"
+        opacity=".7"
+        d="M262.5 243.1h.1M257.6 243h.1M277.4 174.7h.1M306.4 276.3h.1M265.1 275.1h.1M305.9 200.6h.1
+           M262.3 254.5h.1M373.3 146.3h.1M213.7 296.1h.1M277.5 203.8h.1M138.9 318.6h.1M313.9 245.2h.1
+           M217.3 287h.1M329.2 178.1h.1M207.2 359.9h.1M228.6 259.3h.1M203.4 313.2h.1M316.6 220.8h.1
+           M311.4 251.6h.1M293.4 228.8h.1M212.9 309.6h.1M272.6 208.2h.1M315.7 212h.1M208.9 281.8h.1M351 174h.1
+           M251.5 280.1h.1M265.4 231.4h.1M342.4 191h.1M293.3 264.8h.1M237.3 244.8h.1M142.4 293h.1M227.1 304.5h.1
+           M284.6 306.3h.1M251.2 284.2h.1M183.6 342.7h.1M231.9 299h.1M373 163.3h.1M302.6 189.4h.1M320.2 242.7h.1
+           M274.8 255.1h.1M176.1 334.5h.1M320 146.7h.1M233.4 259.9h.1M227 290.2h.1M246.4 324.1h.1M182.6 329.7h.1
+           M309.6 209h.1M192.5 306.5h.1M233.8 237h.1M367.8 162.9h.1M330.3 215.1h.1M201.3 327.9h.1M307.6 289.4h.1
+           M246.7 292.5h.1M166.1 313.5h.1M254.1 277.1h.1M265.3 290h.1M167 303.9h.1M335.7 182.6h.1M329.4 219h.1
+           M210.9 293.2h.1M333.3 153.5h.1M152.8 340.3h.1M313.2 188.3h.1M207.2 312.4h.1M223 293.1h.1"
+      />
+      <path
+        stroke-width="2.4"
+        opacity=".85"
+        d="M208.3 374.7h.1M174.1 356h.1M338.2 159.8h.1M308.8 247.9h.1M240.8 268.5h.1M284 234.7h.1M335.5 209.7h.1
+           M351.3 184.4h.1M341.8 176.7h.1M275.1 231.9h.1M191.2 259.6h.1M185.8 308.7h.1M287.9 226.2h.1
+           M204.7 339.2h.1M148.1 360.1h.1M125 337.9h.1M332.7 172.7h.1M268.2 216.5h.1M382.8 216.6h.1
+           M331.8 221.8h.1M235.2 296.1h.1M364.6 139.5h.1M308.4 160.6h.1M189 328h.1M247.8 213.4h.1M209 285.7h.1
+           M251.3 228.9h.1M183.1 329.3h.1M275.4 218.7h.1M373.9 181.7h.1M286.2 220.8h.1M123.3 325.2h.1
+           M139.8 364.9h.1M379.1 170.9h.1"
+      />
+    </g>
+
+    <!-- single stars in the rest of the sky, and two that sparkle -->
+    <g fill="#e6edff">
+      <circle cx="224.6" cy="392.7" r="1.5" opacity=".55" />
+      <circle cx="311.4" cy="119" r="2" opacity=".75" />
+      <circle cx="407.7" cy="282.8" r="1.9" opacity=".75" />
+      <circle cx="183.1" cy="207.3" r="2.1" opacity=".55" />
+      <circle cx="360.8" cy="377.3" r="2.1" opacity=".95" />
+      <circle cx="176.7" cy="230" r="1.5" opacity=".95" />
+      <circle cx="143.9" cy="234.1" r="1.3" opacity=".75" />
+      <circle cx="404.4" cy="252" r="1.2" opacity=".95" />
+      <circle cx="133.7" cy="217.4" r="1.7" opacity=".95" />
+      <circle cx="200.8" cy="232.6" r="1.1" opacity=".55" />
+      <circle cx="219.9" cy="208.7" r="1.3" opacity=".55" />
+      <circle cx="290.2" cy="394.2" r="1.8" opacity=".75" />
+      <circle cx="186.8" cy="113.2" r="1.4" opacity=".75" />
+      <circle cx="211.5" cy="406.1" r="2" opacity=".95" />
+      <circle cx="155.8" cy="221" r="1.5" opacity=".95" />
+      <circle cx="264" cy="320.8" r="1.4" opacity=".95" />
+      <circle cx="265.8" cy="371" r="1.3" opacity=".55" />
+      <circle cx="108.1" cy="267.7" r="1.1" opacity=".55" />
+      <circle cx="186.4" cy="168.4" r="1.6" opacity=".55" />
+      <circle cx="131.1" cy="197.1" r="1.5" opacity=".55" />
+      <circle cx="362.9" cy="234.4" r="1.8" opacity=".95" />
+      <circle cx="210.6" cy="373" r="1.6" opacity=".75" />
+      <circle cx="258.2" cy="354.2" r="1.6" opacity=".55" />
+      <circle cx="131.8" cy="252.2" r="1.6" opacity=".75" />
+      <circle cx="407.9" cy="307.1" r="1.6" opacity=".55" />
+      <circle cx="133.4" cy="176.6" r="1" opacity=".75" />
+    </g>
+    <g fill="#fff">
+      <path transform="translate(163 187) scale(18)" d="M0-1Q.15-.15 1 0Q.15 .15 0 1Q-.15 .15-1 0Q-.15-.15 0-1Z" />
+      <path transform="translate(305 376) scale(13)" d="M0-1Q.15-.15 1 0Q.15 .15 0 1Q-.15 .15-1 0Q-.15-.15 0-1Z" />
+    </g>
+  </g>
+
+  <!-- the logo -->
+  <path
+    fill="none"
+    stroke="#c9d8ff"
+    stroke-width="22"
+    stroke-linejoin="round"
+    d="M256 153L345.2 307.5H166.8"
+    filter="url(#of-logo)"
+  />
+  <circle cx="256" cy="153" r="39" fill="#5d8bff" filter="url(#of-logo)" />
+  <circle cx="345.2" cy="307.5" r="39" fill="#5d8bff" filter="url(#of-logo)" />
+  <circle cx="166.8" cy="307.5" r="39" fill="#ffc145" filter="url(#of-logo)" />
+
+  <!-- the cream sheet: only a ring of it, as the blue one hides the rest -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="#fff3dd" stroke-width="100" filter="url(#of-cream)" />
+
+  <!-- the blue sheet, with constellations on it that are small swipes too -->
+  <g clip-path="url(#corners)">
+    <path
+      fill="url(#blue)"
+      fill-rule="evenodd"
+      d="M0 0H512V512H0ZM68 256A188 188 0 0 0 444 256A188 188 0 0 0 68 256Z"
+      filter="url(#of-blue)"
+    />
+    <g fill="none" stroke="#fff" stroke-linecap="round" opacity=".17">
+      <path stroke-width="3" d="M44 118L72 62L132 42M380 40L436 66L474 122M30 188L46 240L24 294M486 196L468 252L490 304M40 380L72 440L128 470M388 474L444 446L472 392M212 28L270 40M222 484L290 476" />
+      <path stroke-width="16" d="M24 294h.1M40 380h.1M44 118h.1M290 476h.1M468 252h.1" />
+      <path stroke-width="13" d="M30 188h.1M128 470h.1M132 42h.1M212 28h.1M436 66h.1M444 446h.1" />
+      <path stroke-width="10" d="M46 240h.1M72 62h.1M72 440h.1M222 484h.1M270 40h.1M380 40h.1M388 474h.1M472 392h.1M474 122h.1M486 196h.1M490 304h.1" />
+    </g>
+  </g>
 </svg>

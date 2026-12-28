@@ -158,6 +158,10 @@ change, or a new one is added.
   recipe, not the files. Those two files must work by themselves in anyone's
   project: they import nothing, and their class names start with the theme's id.
   `TOOLS.md` says how to add a theme.
+- **The icon** is drawn in `icon.svg`, and more plainly in `favicon.svg` for
+  browser tabs. After changing one: `python3 tools/make-images.py icons`, and a
+  higher number after the `?` on the icons in `manifest.webmanifest` and `sw.js`,
+  as browsers give an installed copy a new icon only when its address is new.
 - **`how-to-play/`** repeats a few facts from the game (level count, letters
   per level, stars, the Daily Puzzle's rules): update it when they change.
 - **The moderation page** (`admin/index.html`) puts some content in as HTML:

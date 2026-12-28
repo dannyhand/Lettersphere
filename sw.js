@@ -56,7 +56,7 @@ const SHELL = [
   'css/pets.css',
   'css/fonts/zen-tokyo-zoo-caps.woff2', // Golden Letters' lettering
   'css/fonts/retro-chat.ttf', // Castle's and Treasure's
-  'icon.svg',
+  'favicon.svg',
   'favicon.ico',
   ...[
     'app',
@@ -138,6 +138,9 @@ const SHELL = [
 ];
 // Nice to have offline, but a missing one mustn't stop the game being cached
 // (images live in img/, not icons/: Apache serves its own icons at /icons/).
+// The app's icons have the same "?2" here as in manifest.webmanifest. It goes up
+// when the icon changes: browsers give an installed copy its new icon only when
+// the address is new too.
 const EXTRAS = [
   'gallery/', // (the page; each theme's art is saved when it's looked at)
   'gallery/gallery.css',
@@ -145,10 +148,11 @@ const EXTRAS = [
   'privacy/',
   'img/favicon-32.png',
   'img/apple-touch-icon.png',
-  'img/icon-192.png',
-  'img/icon-512.png',
-  'img/icon-maskable-192.png',
-  'img/icon-maskable-512.png',
+  'img/icon-192.png?2',
+  'img/icon-512.png?2',
+  'img/icon-maskable-192.png?2',
+  'img/icon-maskable-512.png?2',
+  'icon.svg?2',
 ];
 const SMALL_WORDS = [3, 4, 5, 6, 7].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
 const BIG_WORDS = [8, 9, 10, 11, 12].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));

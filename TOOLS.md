@@ -38,6 +38,7 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 | Check the levels | `node tools/check-levels.mjs` |
 | Check the game's text and translations | `node tools/check-translations.mjs` |
 | Format the code | see [Formatting](#formatting) |
+| Change the app's icon | `python3 tools/make-images.py icons` (see [Images](#images)) |
 | Change a Star Rank's badge or constellation | `python3 tools/rank-art.py` (see [Images](#images)) |
 | Change how a pet is drawn, or add one | `node tools/pet-art.mjs` (see [Images](#images)) |
 | Change the stone of Castle's and Treasure's wheel and buttons | `node tools/retro-art.mjs` (see [Images](#images)) |
@@ -385,15 +386,25 @@ Don't run it on `README.md`: it's edited by hand.
 
 | Script | What it makes |
 |---|---|
-| `make-images.py` | The app icons, favicons, link-preview image and install screenshots, from `tools/brand/` (icon SVGs and `og.html`, the link-preview page). No web server needed. |
+| `make-images.py` | Every size of the app's icon, for the website, phones and the desktop apps, from `icon.svg` and `favicon.svg`; the link-preview image, from `tools/brand/og.html`; and the install screenshots. No web server needed. |
 | `make-screenshots.py` | The README screenshots, in `docs/screenshots/`. |
 
 Both need Playwright and Chromium (see [Setup](#setup)):
 
 ```
-python3 tools/make-images.py
+python3 tools/make-images.py                all of it
+python3 tools/make-images.py icons          only the icons and the link preview
+python3 tools/make-images.py screenshots    only the install screenshots
 python3 tools/make-screenshots.py
 ```
+
+**To change the icon:** edit `icon.svg`, and `favicon.svg` (a plainer one for
+browser tabs, used up to 48 px), and run `make-images.py icons`. Then raise the
+number after the `?` on the icons in `manifest.webmanifest` and `sw.js`, or
+people who installed the website keep the old one. The Android app's icon and
+splash screen are made from the pictures by the release. Look at it all with
+`python3 tools/claude/icon.py`. The icon on Google Play is changed by hand, in
+Play Console: `img/icon-maskable-512.png`.
 
 ### rank-art.py: the Star Ranks' pictures
 
@@ -565,6 +576,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py` |
+| The icon, or the release's step for the Android one | `make-images.py icons`, then `icon.py` |
 | Any code | `uncommented.py`, and `unused.py` when something was taken out or drawn again |
 
 ### pictures.py: the game, in any theme, size, screen and language
@@ -762,6 +774,16 @@ python3 tools/claude/film.py reef --thing crab          one of its things in the
 
 To show someone how something moves. It's smooth however slow the computer is.
 Needs `ffmpeg`.
+
+### icon.py: the app's icon, as players see it
+
+`python3 tools/claude/icon.py`, after `make-images.py icons`. Puts the icon on
+one picture: as three browser engines draw it, in the shapes phones cut it to, at
+its smallest, in the Android app (still, and while a launcher moves it) with its
+splash screen, and in the tab of real Chromium and Firefox windows. Prints a ✓ or
+✗ for the rest: whether the pictures were made from the drawings as they are now,
+whether every icon that a page asks for is there, and whether the release's step
+for the Android icon works. The windows need Xvfb and ffmpeg.
 
 ### dictionary-changes.py: what a change to the dictionary really changed
 
