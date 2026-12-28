@@ -132,6 +132,7 @@ beside | preposition | Next to someone or something.
 better | adjective | comparative form of good
 bid | verb | To offer an amount of money for something, as at an auction.
 bill | noun | A piece of paper that says how much you have to pay.
+biologist | noun | A scientist who studies living things.
 bites | verb | third-person singular simple present indicative of bite
 biting | verb | present participle and gerund of bite
 bits | noun | plural of bit
@@ -434,6 +435,7 @@ ever | adverb | At any time.
 everybody | pronoun | All the people; nobody is left out.
 everyone | pronoun | All the people.
 everything | pronoun | All that there is, with nothing left out.
+evolutionary | adjective | About how living things slowly change over millions of years.
 exam | noun | A big test at a school or a college.
 examines | verb | third-person singular simple present indicative of examine
 excellent | adjective | Very, very good.
@@ -894,6 +896,7 @@ persons | noun | plural of person
 perspective | noun | A way of thinking about something.
 petty | adjective | Small and not important.
 photo | noun | A picture taken with a camera.
+physicist | noun | A scientist who studies matter, energy, light and forces.
 pick | verb | To choose; also, to take fruit or flowers from a plant.
 pilot | noun | A person who flies a plane.
 pipe | noun | A long tube that water or gas flows through.
@@ -1261,6 +1264,7 @@ suggest | verb | To tell someone an idea, for them to think about.
 suggestion | noun | An idea that you tell someone, for them to think about.
 suite | noun | A set of rooms in a hotel; also, furniture or computer programs that belong together.
 suited | adjective | Right for a certain person or purpose.
+sum | noun | What you get when you add numbers together.
 summary | noun | A short text that tells only the main points of something.
 super | adjective | Very good; great.
 supervision | noun | Watching over people or work, to be sure that all goes well.
