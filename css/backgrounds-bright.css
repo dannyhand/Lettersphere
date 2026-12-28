@@ -1275,3 +1275,17 @@
   --v: color-mix(in srgb, var(--bg) 82%, transparent);
   background: radial-gradient(closest-side, var(--v), var(--v) 50%, transparent);
 }
+/* ...and with Neon Everywhere, the light round that name and the level's title
+   starts with a thin white edge in two of them: it's nearly as dark as the
+   letters, which would run into it. Airmail's is its red, as its blue looks like
+   a smudge on brown paper. */
+:root:is([data-theme='airmail'], [data-theme='sonata']) body.neon-everywhere :is(.logo h1, .play-topbar h2) {
+  --light: var(--accent);
+  text-shadow:
+    0 0 4px #fff,
+    0 0 13px var(--light),
+    0 0 26px color-mix(in srgb, var(--accent-2) 70%, transparent);
+}
+:root[data-theme='airmail'] body.neon-everywhere :is(.logo h1, .play-topbar h2) {
+  --light: var(--accent-2);
+}
