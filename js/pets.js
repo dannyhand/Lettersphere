@@ -86,9 +86,9 @@ export const PETS = {
     'citrus',
   ],
   // ponds
-  turtle: ['lagoon', 'swamp'],
-  // rainy days
-  snail: ['storm', 'rainy-window', 'watercolor'],
+  turtle: ['lagoon', 'swamp', 'prehistoric'],
+  // rainy days (and Airmail: snail mail)
+  snail: ['storm', 'rainy-window', 'watercolor', 'airmail'],
   // the desert
   snake: ['clay', 'dunes', 'canyon'],
   // fire (a hearth will do), castles and caves of gold
@@ -109,6 +109,7 @@ export const PETS = {
     'temple',
     'origami',
     'porcelain',
+    'sonata',
     'codebreaker',
   ],
   // bright lights and colours

@@ -291,6 +291,41 @@ const FAMILIES = {
     ],
     step: 7,
   },
+  // the post: little envelopes flying off, and scraps of their striped edges
+  post: {
+    colours: [ACCENT, ACCENT2, '#b98a52'],
+    pick: [
+      piece('envelope', 'burst', 3, [4.2, 6.2], [700, 1000], [8, 14], { spin: [20, 80], s: [0.5, 1] }),
+      piece('strip', 'burst', 3, [1.8, 2.8], [520, 820], [7, 13], { spin: [120, 360], s: [1, 1] }),
+    ],
+    move: [
+      piece('envelope', 'down', 1, [3, 4.2], [750, 1100], [5, 10], {
+        spread: 3,
+        sway: [1, 3],
+        spin: [20, 90],
+      }),
+    ],
+    step: 8,
+  },
+  // music: notes floating up
+  notes: {
+    colours: [ACCENT, ACCENT2, DEEP],
+    pick: [
+      piece('note', 'up', 4, [4.6, 6.8], [850, 1300], [9, 18], {
+        spread: 7,
+        sway: [1.5, 3.5],
+        spin: [8, 30],
+      }),
+    ],
+    move: [
+      piece('note', 'up', 1, [3.4, 4.8], [700, 1050], [6, 11], {
+        spread: 2.5,
+        sway: [1, 2.5],
+        spin: [6, 24],
+      }),
+    ],
+    step: 8,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -379,6 +414,9 @@ const THEMES = {
   greenhouse: 'leaves',
   fairground: 'confetti',
   picnic: ['confetti', ['#d9434e', '#f4a23a', '#3f9a4a', '#e9c46a']],
+  airmail: 'post',
+  prehistoric: ['leaves', ['#8fb23c', '#cdb62e', '#5b8f2f', '#a9c84e']], // (off its ginkgos)
+  sonata: 'notes',
   // semi-dark
   dusk: 'stars',
   sage: ['petals', ['#b9adff', '#f6c26b', '#8fdcb4']], // (sage flowers and honey)
@@ -649,6 +687,30 @@ const SHAPES = {
     c.fill();
     c.fillStyle = 'rgba(255,255,255,0.4)';
     outline(c, SHARD_LIT);
+    c.fill();
+  },
+  // an envelope, its flap closed
+  envelope(c) {
+    c.fillRect(0.02, 0.19, 0.96, 0.64);
+    c.strokeStyle = 'rgba(255,255,255,0.85)';
+    c.lineWidth = 0.075;
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(0.06, 0.24);
+    c.lineTo(0.5, 0.57);
+    c.lineTo(0.94, 0.24);
+    c.stroke();
+  },
+  // a note of music: its head, its stem and its tail
+  note(c) {
+    c.beginPath();
+    c.ellipse(0.32, 0.81, 0.23, 0.165, -0.35, 0, TAU);
+    c.fill();
+    c.fillRect(0.46, 0.04, 0.085, 0.74);
+    c.beginPath();
+    c.moveTo(0.5, 0.03);
+    c.bezierCurveTo(0.54, 0.24, 0.96, 0.27, 0.77, 0.63);
+    c.bezierCurveTo(0.82, 0.42, 0.66, 0.35, 0.5, 0.32);
     c.fill();
   },
   // a cog: eight teeth round a hub with a hole

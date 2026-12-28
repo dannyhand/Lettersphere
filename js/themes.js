@@ -315,6 +315,48 @@ export const THEMES = [
     cellEmpty: '#f7ddd6',
     shadow: '90, 40, 40',
   }),
+  // a parcel's brown paper with the post spread out on it: striped envelopes, stamps whose pictures move, a pigeon
+  theme('airmail', 'Airmail', 'light', {
+    premium: true,
+    bg: '#f3e6cd',
+    surface: '#fffaf0',
+    surface2: '#ecdabb',
+    text: '#33271a',
+    muted: '#7d6a50',
+    accent: '#27457c',
+    accentText: '#ffffff',
+    accent2: '#d2383f',
+    cellEmpty: '#dcc398',
+    shadow: '84, 58, 24',
+  }),
+  // a misty valley of ferns: two great long-necks, a nest of eggs, flying reptiles going over
+  theme('prehistoric', 'Prehistoric', 'light', {
+    premium: true,
+    bg: '#f4f6e1',
+    surface: '#fffff8',
+    surface2: '#e2ebc6',
+    text: '#26301a',
+    muted: '#6a7755',
+    accent: '#5b8118',
+    accentText: '#ffffff',
+    accent2: '#df8423',
+    cellEmpty: '#cbdba6',
+    shadow: '44, 62, 24',
+  }),
+  // a grand piano from above, playing by itself: keys, felt hammers, long strings, a mouse asleep on it
+  theme('sonata', 'Sonata', 'light', {
+    premium: true,
+    bg: '#fbf3e3',
+    surface: '#fffdf7',
+    surface2: '#f0e0c4',
+    text: '#381a20',
+    muted: '#86686a',
+    accent: '#8c2038',
+    accentText: '#ffffff',
+    accent2: '#c78f26',
+    cellEmpty: '#dfc39a',
+    shadow: '74, 34, 26',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -1152,7 +1194,10 @@ const THEME_CODES = {
   tavern: '69',
   theater: '70',
   'potion-shop': '71',
-  // (72 to 77 are left for themes being made on other branches at the same time)
+  // (72 to 74 are left for themes being made on another branch at the same time)
+  airmail: '75',
+  prehistoric: '76',
+  sonata: '77',
   museum: '78',
   codebreaker: '79',
   embroidery: '80',
