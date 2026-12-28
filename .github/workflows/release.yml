@@ -136,7 +136,8 @@ jobs:
       # Left out: dotfiles, dev folders and the .md files; sw.js (the files are
       # already local, and a cache-first service worker could serve old ones
       # after an app update); solutions/ (so answers can't be pulled out of the
-      # APK); and how-to-play/ and img/website/, which are for the website only.
+      # APK); and what's for the website only: how-to-play/, img/website/, and the
+      # icon's large pictures, which only browsers ask for.
       - name: Prepare web files
         run: |
           mkdir -p cap-build/www
@@ -145,6 +146,7 @@ jobs:
             --exclude 'tools' --exclude 'docs' --exclude 'solutions' \
             --exclude 'sw.js' --exclude '*.md' --exclude 'LICENSE' --exclude 'api' --exclude 'admin' \
             --exclude 'robots.txt' --exclude 'sitemap.xml' --exclude 'how-to-play' --exclude 'img/website' --exclude 'native' --exclude 'desktop' \
+            --exclude 'img/icon-*.png' --exclude 'img/apple-touch-icon.png' \
             ./ cap-build/www/
           du -sh cap-build/www
 
@@ -295,17 +297,28 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Every launcher icon (legacy + adaptive) and the splash images, from the
-      # pictures of the icon in img/ (tools/make-images.py makes those).
+      # Every launcher icon (legacy + adaptive) and the splash screen, from the
+      # pictures of the icon in img/ (tools/make-images.py makes those). They're
+      # lossless WebP: the same as a PNG, dot for dot, and about a third smaller.
       - name: Generate app icons
         working-directory: cap-build/android/app/src/main/res
         run: |
           pip install --quiet pillow
           python3 - <<'EOF'
-          import os
+          import glob, os
           from PIL import Image, ImageDraw
 
-          IMG = "../../../../../www/img/"
+          # Capacitor's own icons and splash pictures go. (One left beside ours, as a
+          # .png of the same name, would stop the build.)
+          for old in glob.glob("mipmap-*/ic_launcher*.png") + glob.glob("drawable*/splash.png"):
+              os.remove(old)
+
+          def save(picture, name):
+              """Save a picture for the app without losing anything of it."""
+              os.makedirs(os.path.dirname(name), exist_ok=True)
+              picture.save(f"{name}.webp", lossless=True, quality=100, method=6)
+
+          IMG = "../../../../../../img/"
           square = Image.open(IMG + "icon-maskable-512.png").convert("RGBA")  # (its blue fills the whole square)
           rounded = Image.open(IMG + "icon-512.png").convert("RGBA")
           SPLASH = "#0F1626"  # Midnight's background, which the game starts with (index.html, theme-color)
@@ -318,11 +331,9 @@ jobs:
 
           sizes = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
           for dpi, s in sizes.items():
-              d = f"mipmap-{dpi}"
-              os.makedirs(d, exist_ok=True)
               # legacy icons (Android 7)
               for name, icon in (("ic_launcher", rounded), ("ic_launcher_round", circle)):
-                  icon.resize((int(48 * s),) * 2, Image.LANCZOS).save(f"{d}/{name}.png")
+                  save(icon.resize((int(48 * s),) * 2, Image.LANCZOS), f"mipmap-{dpi}/{name}")
               # Adaptive icons: a 108dp canvas, of which the 72dp in the middle are
               # seen, cut to the phone's shape. The rest can come into view while an
               # icon moves, so the colour at the icon's edge, which gets darker
@@ -335,7 +346,9 @@ jobs:
               edge.paste(icon.crop((0, 0, 1, inner)), (0, off))
               fg = edge.resize((canvas, canvas), Image.NEAREST)
               fg.paste(icon, (off, off))
-              fg.save(f"{d}/ic_launcher_foreground.png")
+              save(fg, f"mipmap-{dpi}/ic_launcher_foreground")
+              # the splash screen's icon: a third as wide as most phones
+              save(rounded.resize((int(128 * s),) * 2, Image.LANCZOS), f"drawable-{dpi}/splash_icon")
 
           adaptive = """<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -354,17 +367,14 @@ jobs:
               '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
               f'    <color name="ic_launcher_background">{bg}</color>\n</resources>\n')
 
-          # splash: the icon in the middle of the game's first colour
-          for root, _, files in os.walk("."):
-              for fn in files:
-                  if fn == "splash.png":
-                      p = os.path.join(root, fn)
-                      w, h = Image.open(p).size
-                      splash = Image.new("RGBA", (w, h), SPLASH)
-                      size = min(w, h) // 3
-                      ic = rounded.resize((size, size), Image.LANCZOS)
-                      splash.paste(ic, ((w - size) // 2, (h - size) // 2), ic)
-                      splash.save(p)
+          # splash: the icon in the middle of the game's first colour, for any screen
+          # (seen on Android 7 to 11: later ones show the launcher icon by themselves)
+          open("drawable/splash.xml", "w").write(f"""<?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item><color android:color="{SPLASH}"/></item>
+              <item><bitmap android:src="@drawable/splash_icon" android:gravity="center"/></item>
+          </layer-list>
+          """)
           print("Icons written, background", bg)
           EOF
 

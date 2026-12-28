@@ -21,9 +21,9 @@ change, or a new one is added.
   `.github/workflows/release.yml`. It copies the whole game folder into the
   APK (all of `js/`, every language in `js/i18n/`, `gallery/`, and `data/` with
   the dictionary's definitions), leaving out only server and developer files and
-  `how-to-play/`, a page for the website only, so the app works offline from its
-  first launch, definitions and languages included. A future iOS build should
-  bundle the same way.
+  what's for the website only (`how-to-play/`, and most of the pictures in
+  `img/`), so the app works offline from its first launch, definitions and
+  languages included. A future iOS build should bundle the same way.
 - The desktop apps (Windows, macOS, Linux) are the same files in a Tauri
   window (`desktop/`, Rust), built by the same workflow.
   `desktop/prepare.mjs` copies in everything except its left-out list: **a new

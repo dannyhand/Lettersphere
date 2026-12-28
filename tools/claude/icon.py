@@ -131,25 +131,38 @@ def android(check):
     code = textwrap.dedent(re.search(r"- name: Generate app icons\n.*?python3 - <<'EOF'\n(.*?)\n +EOF\n", release, re.S).group(1))
     with tempfile.TemporaryDirectory(prefix='lettersphere-icon-') as temporary:
         project = pathlib.Path(temporary)
-        res = project / 'android' / 'app' / 'src' / 'main' / 'res'
-        shutil.copytree(IMG, project / 'www' / 'img')
-        for name, size in (('drawable-port-xhdpi', (720, 1280)), ('drawable-land-xhdpi', (1280, 720))):
-            (res / name).mkdir(parents=True)
-            Image.new('RGB', size, '#ffffff').save(res / name / 'splash.png')
+        res = project / 'cap-build' / 'android' / 'app' / 'src' / 'main' / 'res'
+        shutil.copytree(IMG, project / 'img')
+        for name in ('drawable/splash', 'drawable-port-xhdpi/splash', 'mipmap-xhdpi/ic_launcher', 'mipmap-xhdpi/ic_launcher_foreground'):
+            (res / name).parent.mkdir(parents=True, exist_ok=True)
+            Image.new('RGB', (8, 8), '#ffffff').save(res / f'{name}.png')  # (stand-ins for Capacitor's own)
         done = subprocess.run([sys.executable, '-c', code], cwd=res, capture_output=True, text=True)
         check("the release's step for the Android icon works", done.returncode == 0, done.stderr[-400:])
         if done.returncode:
             return None
-        canvas = Image.open(res / 'mipmap-xxxhdpi' / 'ic_launcher_foreground.png').convert('RGBA')
-        splash = [Image.open(res / name / 'splash.png').convert('RGB') for name in ('drawable-port-xhdpi', 'drawable-land-xhdpi')]
+        left = [str(file.relative_to(res)) for file in res.rglob('*.png')]
+        check("Capacitor's own pictures are gone", not left, ', '.join(left))
+        canvas, icon, largest = (Image.open(res / f'{name}.webp').convert('RGBA') for name in (
+            'mipmap-xxxhdpi/ic_launcher_foreground', 'drawable-xhdpi/splash_icon', 'drawable-xxxhdpi/splash_icon'))
+        back = re.search(r'<color android:color="(#\w+)"/>', (res / 'drawable' / 'splash.xml').read_text())[1]
     check('the Android icon fills its whole canvas', canvas.getchannel('A').getextrema() == (255, 255), 'parts of it are see-through')
+    ours = Image.open(IMG / 'icon-512.png').convert('RGBA')  # (as large as the largest one in the app)
+    same = all(ImageChops.difference(*(Image.alpha_composite(Image.new('RGBA', i.size, on), i) for i in (ours, largest))).getbbox(alpha_only=False) is None
+               for on in ('#000000', '#ffffff'))
+    check('its pictures lose nothing: the largest is img/icon-512.png, dot for dot', same, 'some dots are different')
+
+    def splash(width, height):
+        """The splash screen of a phone this large (in dots, 2 to a dp), as Android puts it together."""
+        screen = Image.new('RGB', (width, height), back)
+        screen.paste(icon, ((width - icon.width) // 2, (height - icon.height) // 2), icon)
+        return screen
 
     def seen(dx=0, dy=0):
         """The 72 of its 108dp that are seen, moved this far."""
         return canvas.crop((72 + dx, 72 + dy, 360 + dx, 360 + dy))
 
     return row([cut(seen(), 'circle'), cut(seen(), 0.3), cut(seen(60, 60), 'circle'), cut(seen(-60, -60), 0.3),
-                splash[0].resize((162, 288), Image.LANCZOS), splash[1].resize((288, 162), Image.LANCZOS)])
+                splash(720, 1280).resize((162, 288), Image.LANCZOS), splash(1280, 720).resize((288, 162), Image.LANCZOS)])
 
 
 def smallest():
