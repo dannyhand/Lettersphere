@@ -71,7 +71,9 @@ async def round_and_round(page, seconds):
 
 
 async def game(a, copies):
-    """Each theme with three pets out and every perk on: the most there can be on the screen."""
+    """Each theme while a finger goes round and round on the wheel, and then while its win plays, with three pets
+    out and every perk on: the most there can be on the screen.
+    """
     async for theme, name, page in each(a, copies):
         data = lib.save(theme, level=300, stars=2500, pets=lib.PETS, out=['octopus', 'mouse', 'dragon'], perks=lib.PERKS)
         await lib.open_game(page, data, 'play')
@@ -93,7 +95,9 @@ SCROLL = """() => new Promise((done) => {
 
 
 async def gallery(a, copies):
-    """Each theme's page, used as people do."""
+    """Each theme's page in the Gallery, used as people do: opened, its win played, scrolled down, two of its
+    things opened and closed, and back to the first page.
+    """
     async for theme, name, page in each(a, copies):
         await page.goto(lib.SITE + 'gallery/')
         await page.wait_for_timeout(900)

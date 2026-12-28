@@ -10,6 +10,9 @@
  *   node generate-levels.mjs --remix          (after changing LETTER_SCHEDULE or CHALLENGE:
  *                                              rebuild only the levels whose letter count is now wrong)
  *   node generate-levels.mjs --challenges     (the same; its older name)
+ *   node generate-levels.mjs --daily          (the 366 Daily Puzzles, all of them afresh)
+ *   node generate-levels.mjs --daily-fix      (only the Daily Puzzles with an answer that's on a
+ *                                              keep-out list or not in the dictionary any more)
  *
  * Limiting how many levels share an answer (so words like "gin" don't keep
  * coming back):
@@ -161,8 +164,8 @@ function canMake(word, pool) {
  */
 const sortKey = (w) => [...w].sort().join('');
 
-// ---------- difficulty ----------
-// How many words each level's crossword should hold.
+// How many words the crossword of a level with n letters should hold: [at
+// least, at most].
 function targetWords(level, n) {
   if (n === 4) return [3, 4];
   if (n === 5) return level < 10 ? [4, 5] : [5, 6];
@@ -174,7 +177,8 @@ function targetWords(level, n) {
   if (n === 11) return [10, 13];
   return [11, 14];
 }
-// Largest grid side, so big levels still fit a phone screen.
+// The most squares a side of the grid may have, for n letters: big levels have to fit a phone's
+// screen too.
 const maxDim = (n) => (n <= 6 ? 8 : n <= 8 ? n + 2 : Math.max(n, 11));
 
 // ---------- crossword layout ----------
@@ -373,7 +377,8 @@ const index = fs.existsSync(indexPath)
 /** One pack file of levels (data/levels/pack-001.json...), read and parsed. */
 const readPack = (file) => JSON.parse(fs.readFileSync(path.join(LEVEL_DIR, file), 'utf8'));
 
-// One level per line keeps the pack readable and easy to hand-edit.
+// Write a pack file (data/levels/<file>) with levels `first` to `last`. One level per line keeps it
+// readable and easy to edit by hand.
 function writePack(file, first, last, levels) {
   fs.writeFileSync(
     path.join(LEVEL_DIR, file),
@@ -396,7 +401,8 @@ function logLevel(lvl) {
   );
 }
 
-// Base words by how common they are (SCOWL size 10 = most common).
+// Base words by how common they are: the ones that SCOWL has in its list of this size ('10': the
+// most common).
 const byTier = (t) => clean(wordlist['english/' + t]);
 const COMMON_TIERS = [byTier('10'), byTier('20'), byTier('35')];
 
@@ -408,8 +414,9 @@ function makeLevel(level, usedKeys, extra = {}) {
   rand = mulberry32(SEED * 31 + level);
   const bump = challengeBump(level);
   const n = letterCountForLevel(level) + bump;
-  // In the mixed tier (401+), take the most common base words first: every
-  // size-10 word, then size 20, then size 35 (shuffled within each group).
+  // In the ranges with a mix of letter counts (from level 15 on), take the most
+  // common base words first: every size-10 word, then size 20, then size 35
+  // (shuffled within each group).
   const opts = tierForLevel(level).mix
     ? { bases: COMMON_TIERS.flatMap((tier) => shuffle(tier.filter((w) => w.length === n))) }
     : {};

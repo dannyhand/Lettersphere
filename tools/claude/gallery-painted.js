@@ -140,7 +140,7 @@ function paintNext() {
   if (!worker && !alone)
     try {
       worker = new Worker(import.meta.url, { type: 'module' });
-      worker.onmessage = ({ data }) => painted(data.n, data.pics);
+      worker.onmessage = ({ data }) => painted(data.n, data.pics); // (it has painted something)
       worker.onerror = noWorker; // (it couldn't be loaded, or doesn't know modules)
     } catch {
       alone = true; // (no workers here, or this file is from another site)

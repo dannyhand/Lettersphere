@@ -142,7 +142,8 @@ const cut = (list) => (TOP > 0 ? list.slice(0, TOP) : list);
 /** The line that says how many entries were left out ("" when none were). */
 const more = (list) =>
   TOP > 0 && list.length > TOP ? `  …and ${list.length - TOP} more (--top 0 for all)\n` : '';
-// the one letter each has that the other doesn't
+// The letters that make the difference between two puzzles' letters, for the report: "I→O" for TINE
+// and TONE.
 function swap(a, b) {
   const left = [...sorted(b)];
   const onlyA = [];

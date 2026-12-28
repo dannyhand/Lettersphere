@@ -659,10 +659,13 @@ const WIN_MS = 4000;
 /** Does the device, or the page, ask for less motion? */
 const still = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.reduce-motion');`;
-/** Its text for a theme that a script paints, */
+/** The win's part of the .js for a theme that a script paints: the scene's own element plays it. */
 const paintedWin = () =>
   winHead.replace('@@BODY', `  return place.querySelector('${id}-view')?.celebrate() ?? false;`);
-/** and for any other: with what plays the win's pieces. */
+/**
+ * The win's part of the .js for any other theme: win(), which puts the win's pieces in the scene
+ * and takes them away again, and what makes them and the scene's own animations keep time.
+ */
 const winPart = () => `${winHead.replace(
   '@@BODY',
   () => `  const scene = place.querySelector('.${id}-scene');

@@ -224,7 +224,9 @@ async def windows(p, check):
 
 
 async def main():
-    """All of it."""
+    """Make every check, and put the icon on one sheet: as each browser engine draws it, as phones cut it, at its
+    smallest, in the Android app, and in the tabs of real windows.
+    """
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument('--out', default=lib.OUT, help='the folder for the picture')
     out = lib.folder(args.parse_args().out)

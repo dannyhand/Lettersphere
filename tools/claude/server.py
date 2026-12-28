@@ -90,7 +90,9 @@ def odd(request, dice, actions):
 
 
 async def requests(check):
-    """Odd requests."""
+    """Odd requests (odd() and BROKEN), over a thousand, to the leaderboard and to cloud saves: every one gets an
+    answer in JSON, and PHP has nothing to complain about.
+    """
     dice = random.Random(5)
     board = {**SUBMIT, 'offset': 25, 'period': 'week', 'event': 1}
     asked = [(file, raw) for raw in BROKEN for file in ('leaderboard.php', 'cloud.php')]
@@ -238,7 +240,9 @@ async def devices(check):
 
 
 async def moderation(check):
-    """The moderation page."""
+    """The moderation page, with names made to cause trouble: signing in, every tab at two sizes, and everything
+    that can be done to a player, a save, a word and an event.
+    """
     names = ['<b>x</b>', 'o\'Neil "q"', '&lt;i&gt;', '😀😀😀', 'Ana', 'Jose']
     save = {**PUT, 'data': base64.b64encode(gzip.compress(json.dumps({'app': 'lettersphere', 'version': 1, 'data': {'currentLevel': 5}}).encode())).decode()}
     with server() as (address, complaints):
