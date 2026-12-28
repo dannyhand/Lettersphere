@@ -76,6 +76,14 @@
   padding: 2px;
   background: var(--ink);
 }
+/* (a clue's squares too) */
+[data-theme='newspaper'] .clue-word {
+  --gap: 1.5px;
+  align-self: start;
+  width: max-content;
+  padding: 2px;
+  background: var(--ink);
+}
 [data-theme='newspaper'] .cell {
   border-radius: 0;
   box-shadow: none;

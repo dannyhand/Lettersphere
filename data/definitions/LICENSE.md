@@ -7,7 +7,7 @@ The definitions in this folder come from [English Wiktionary](https://en.wiktion
 shortened (at most two senses, 120 characters each) by `tools/build-definitions.py`.
 
 The meanings of the words in `tools/dictionary-add.txt` (the ones `titles.json`
-lists with `null`), and a few plain ones in `tools/build-definitions.py`, were
-written for Lettersphere and are MIT licensed like its code.
+lists with `null`) and in `tools/plain-meanings.txt` were written for
+Lettersphere and are MIT licensed like its code.
 
 The rest of Lettersphere's code is MIT licensed (see `/LICENSE`).

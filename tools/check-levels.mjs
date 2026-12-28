@@ -3,8 +3,9 @@
 // Fails (exit 1) on: duplicate letter sets or word lists, answers that can't be
 // made from the letters, grid clashes/out-of-bounds, gaps in numbering, missing
 // full-length word, challenge flags that don't match js/config.js, or answers
-// that aren't in the dictionary or are on a keep-out list (bonus-only words,
-// proper words, words added by hand, tools/answer-blocklist.txt).
+// that aren't in the dictionary, have no definition (there'd be no clue), or are
+// on a keep-out list (bonus-only words, proper words, words added by hand,
+// tools/answer-blocklist.txt).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +20,16 @@ for (const f of fs.readdirSync(path.join(ROOT, 'data', 'words'))) {
   for (const w of fs.readFileSync(path.join(ROOT, 'data', 'words', f), 'utf8').split('\n'))
     if (w) dict.add(w);
 }
+
+const definitions = {}; // "ca" -> data/definitions/ca.json
+/** Has this word a definition? It's shown on a tap, and makes the clue (js/clues.js) while the word isn't found. */
+const isDefined = (word) => {
+  const key = word.slice(0, 2);
+  definitions[key] ??= JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'data', 'definitions', `${key}.json`), 'utf8')
+  );
+  return Object.hasOwn(definitions[key], word);
+};
 
 // Bonus words that are never answers: slang, jargon, countries and peoples, words added by hand.
 const BONUS_ONLY = new Set(BONUS_ONLY_LISTS.flatMap((name) => wordList(name)));
@@ -64,6 +75,7 @@ levels.forEach((lvl, i) => {
   const grid = {};
   for (const w of lvl.words) {
     if (!dict.has(w.word)) bad(lvl, `"${w.word}" not in dictionary`);
+    else if (!isDefined(w.word)) bad(lvl, `"${w.word}" has no definition, so no clue`);
     if (BONUS_ONLY.has(w.word))
       bad(lvl, `"${w.word}" is bonus-only (slang, jargon, a proper noun or added by hand), not an answer`);
     if (BLOCKED.has(w.word))
@@ -103,6 +115,7 @@ if (fs.existsSync(dailyPath)) {
     for (const w of p.words) {
       if (w.word.length < daily.minWordLength) bad2(p, `"${w.word}" is shorter than ${daily.minWordLength}`);
       if (!dict.has(w.word)) bad2(p, `"${w.word}" not in dictionary`);
+      else if (!isDefined(w.word)) bad2(p, `"${w.word}" has no definition, so no clue`);
       if (BONUS_ONLY.has(w.word))
         bad2(p, `"${w.word}" is bonus-only (slang, jargon, a proper noun or added by hand), not an answer`);
       if (BLOCKED.has(w.word))

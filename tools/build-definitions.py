@@ -8,7 +8,8 @@ the first two letters (data/definitions/ca.json holds "cat", "cave"...), so
 the game only downloads a small file when a word is tapped.
 
 Definitions are from Wiktionary, licensed CC BY-SA 4.0 (see data/definitions/LICENSE.md),
-except those of the words added by hand, which are in tools/dictionary-add.txt.
+except those of the words added by hand, which are in tools/dictionary-add.txt,
+and the ones in tools/plain-meanings.txt.
 
 Run:  pip install orjson && python3 tools/build-definitions.py   (about a minute)
 then: python3 tools/filter.py <wiktionary-words.tsv> data/words   (drops tools/sexual-words.txt)
@@ -21,7 +22,7 @@ from technical_filter import is_technical, is_regional, is_foreign_symbol, is_fa
 from usage_filter import is_removable_usage, is_archaic_verb_form, is_bonus_only, ARCHAIC_KEEP
 # which senses count, and how a meaning is shortened (shared with build-server-definitions.py)
 from definition_rules import URL, MAX_LEN, SKIP_TAGS, POS, short, sense_gloss, etymology, points_to, file_of
-from dictionary_lists import read_added, read_words
+from dictionary_lists import read_added, read_plain, read_words
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -304,6 +305,9 @@ for w, lst in cands.items():
 for w, meaning in ADDED.items():
     if meaning:
         defs[w] = [meaning]  # (our own meaning, whatever Wiktionary has)
+# Everyday words whose first meanings on Wiktionary aren't the ones people know, in plain words of our own.
+PLAIN = read_plain()
+defs.update({w: meanings for w, meanings in PLAIN.items() if w in defs})
 forms = {}
 
 shards = collections.defaultdict(dict)
@@ -329,32 +333,6 @@ CRUDE = re.compile(
     r"|take drugs|drug (?:addict|abuse)|inject \(a drug|stoned|buttock|\banus|female\) breast|shitpost|bullshit|\bfuck"
     r"|precum|hate sex|partner in sex|woman's breasts?\b|\bbong\b|drug dealer|recreationally|^\w+\|Used other than",
     re.I)
-# Everyday words whose first meaning on Wiktionary isn't the one people know, in plain words of our own.
-PLAIN = {
-    'add noun': 'The act of adding something, or a thing that is added.',
-    'back verb': 'To move backward, or to support someone or something.',
-    'be verb': 'To exist, or to have a certain quality, state or place.',
-    'bear verb': 'To carry or hold something, to put up with it, or to give birth.',
-    'concert noun': 'A show where music is played for an audience.',
-    'do verb': 'To perform an action, or to carry out a task.',
-    'fine noun': 'Money that must be paid as a punishment.',
-    'form verb': 'To make something, or to take shape.',
-    'go verb': 'To move from one place to another.',
-    'issue verb': 'To give out or publish something.',
-    'lead verb': 'To guide others, to be in charge of them, or to be in front.',
-    'mess verb': 'To make something dirty or untidy, or to spoil it.',
-    'Oriental adjective': 'From or about the East, especially Asia. It is an old-fashioned word.',
-    'plan verb': 'To decide in advance what to do.',
-    'present verb': 'To show or give something to someone.',
-    'prime noun': 'A prime number.',
-    'ring verb': 'To make the sound of a bell, or to phone someone.',
-    'score verb': 'To win points in a game.',
-    'seal verb': 'To close something tightly.',
-    'speed verb': 'To go fast.',
-    'stick verb': 'To be fixed to something, or to push something pointed into it.',
-    'tear noun': 'A drop of water from the eye; also, a rip in something.',
-    'test verb': 'To check how well something works, or what someone knows.',
-}
 bases = {}
 queue = [item for table in shards.values() for senses in table.values() for item in senses]
 while queue:
@@ -374,7 +352,7 @@ while queue:
     lst = [c for c in right or (lst if base not in shards.get(base[:2], {}) else [])
            if not c[3] and not form_is_sexual(c) and not CRUDE.search(c[1])]
     if key in PLAIN:
-        bases[key] = [f'{pos}|{PLAIN[key]}']
+        bases[key] = PLAIN[key]
     elif lst and not (same and lst[0][2]):  # ("founding" is from the verb "found", not the past of "find")
         bases[key] = [lst[0][1]]
         queue.append(lst[0][1])  # (it may point to another word itself)

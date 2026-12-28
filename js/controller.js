@@ -65,7 +65,7 @@ const CALM_AFTER = 1000;
 
 /** What can be highlighted: everything that a tap does something to. */
 const THINGS =
-  'button, a[href], select, textarea, input:not([type=file], [type=hidden]), [role=button], .cell.filled, .pet, .has-pace, #bonus-list .chip';
+  'button, a[href], select, textarea, input:not([type=file], [type=hidden]), [role=button], #board .cell:not(.void), .pet, .has-pace, #bonus-list .chip';
 
 let host = null;
 const pads = new Map(); // a controller's place in the browser's list -> what it did last (see read)

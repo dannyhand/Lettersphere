@@ -98,6 +98,7 @@ const SHELL = [
     'controller',
     'daily',
     'definitions',
+    'clues',
     'offline-dictionary',
     'i18n',
     'i18n/en-US', // the game's text, in each language (js/i18n.js LANGUAGES)

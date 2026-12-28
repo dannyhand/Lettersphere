@@ -112,7 +112,7 @@ Daily Puzzles use a factor of their own (`STARS.DAILY_TIME`). The Scores page
 shows the star times of every level.
 
 **The timer** starts with the first try of 2 or more letters (a word or not), or
-the first hint or rocket, so looking at a new puzzle is free. It stops whenever
+the first hint, rocket or clue, so looking at a new puzzle is free. It stops whenever
 the level isn't being played: leaving it, switching apps, opening Help.
 
 ### Hints, free hints and bonus points
@@ -198,7 +198,8 @@ shows too, and so on.
 
 ### Definitions
 
-Tap a solved square to see what its word means (both words, where two cross).
+Tap a solved square to see what its word means (both words, where two cross). On
+a square that isn't solved, it's a free clue: the word itself is left out.
 Bonus words and Dictionary entries have definitions too. They come from
 Wiktionary, up to two short meanings a word, built by
 `python3 tools/build-definitions.py`, and are **CC BY-SA 4.0**

@@ -30,12 +30,16 @@ goes away.
 - Stats row: timer, hints used, bonus words, stars if finished now, locked lengths.
   A star lost (to the clock, a hint or a rocket) falls away from the pill as a
   fading ghost; several lost together fall one after another.
-- Timer starts at the first word or hint, and pauses when leaving the level,
+- Timer starts at the first word, hint or clue, and pauses when leaving the level,
   switching apps or opening Help, and while the game asks something by itself
   (about an update, say).
 - Nudges (on by default): after a while with no word, the wheel draws how an
   unfound word starts, as a see-through line.
 - Tap a solved square for its word's meaning.
+- Tap a square that isn't solved for a clue: the same meaning without the word
+  itself, the word it's a form of ("plural of ___"), or their relatives, under the
+  word's squares with the letters known so far. Where two words cross, both. Free:
+  no stars, no hints.
 - Prev/Next level arrows, Restart, and a prompt before leaving a started level
   (its progress is kept).
 - Win card: stars, time, hints, new best, rank on the level, streak, tokens,

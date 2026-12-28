@@ -138,10 +138,15 @@ change, or a new one is added.
   our own (with their meanings) in `tools/dictionary-add.txt`. After changing
   either, run `python3 tools/update-dictionary.py`. A word that's an answer on a
   level or Daily Puzzle can't be removed.
-- **Definitions changed by hand** (`data/definitions/`): run
-  `node tools/definitions-manifest.mjs` (`build-definitions.py` does it
-  itself). The release fails while the manifest is out of date, which the
-  website's Offline dictionary uses to offer an update.
+- **Definitions changed by hand** go in `tools/plain-meanings.txt` (then
+  `update-dictionary.py`, as above), not in `data/definitions/`, where a rebuild
+  would lose them. After editing that folder all the same, run
+  `node tools/definitions-manifest.mjs`: the release fails while the manifest is out
+  of date, which the website's Offline dictionary uses to offer an update.
+- **A word's definition is also its clue** while it isn't found (`js/clues.js`), so
+  one that's shown for an answer must be right for the everyday word, suit players
+  of 13, and say something once the word is left out. `node tools/claude/clues.mjs`
+  shows clues.
 - **The Gallery** (`gallery/`) is a page of its own, opened from the Themes card
   in Themes & Perks. In the apps it's shown in a frame inside the game's page
   (`openGallery` in `js/app.js`), and has no links to download a theme's files:
