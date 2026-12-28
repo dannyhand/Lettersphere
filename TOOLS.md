@@ -45,6 +45,7 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 | Change how a pet is drawn, or add one | `node tools/pet-art.mjs` (see [Images](#images)) |
 | Change the stone of Castle's and Treasure's wheel and buttons | `node tools/retro-art.mjs` (see [Images](#images)) |
 | Add a theme to the Gallery, or change one there | see [The Gallery](#the-gallery) |
+| Take a theme out of the game, but keep it in the Gallery | see [Extras](#taking-a-theme-out-of-the-game-but-not-out-of-the-gallery) |
 | See the game in any theme, size, screen or language | `python3 tools/claude/pictures.py` (see [Tools for Claude](#tools-for-claude)) |
 | Measure how smoothly it runs on a slow phone | `python3 tools/claude/speed.py` (see [Tools for Claude](#tools-for-claude)) |
 | Look for bugs in the whole game | see [Tools for Claude](#tools-for-claude): `situations.py`, `monkey.py`, `fits.py` and `server.py` |
@@ -520,6 +521,26 @@ node tools/check-gallery.mjs coral          the check (all of them with no name)
 - each thing has an address of its own, and a name in every language.
 
 [gallery.py](#gallerypy-the-gallerys-themes) looks closer, in a browser.
+
+### Taking a theme out of the game, but not out of the Gallery
+
+The Gallery's last section, Extras, is for these. Codebreaker went there like this:
+
+1. In `js/themes.js`, move its entry from `THEMES` to `EXTRAS`, with `'extra'` for
+   its group and no `premium`. That takes it off the theme selector and out of
+   Theme Shuffle. Its number in `THEME_CODES` stays, as numbers are never used
+   again, and so do its names in `js/i18n/`.
+2. In `gallery/gallery.js`, move its id to the end of `READY`.
+3. Take the rest of it out of the game: its background, win and styles
+   (`js/backgrounds-*.js` and `.css`; files of its own are listed in `index.html` and
+   `sw.js` too), its line in `js/trails.js` (and that look, if no other theme has
+   it), and its pet's home in `js/pets.js`. Then delete its recipe. From then on
+   its two files in `gallery/themes/` are the only copy, and are changed by hand.
+4. Change the numbers of themes and tokens in `README.md`, `FEATURES.md`,
+   `js/config.js`, `js/unlocks.js` and `desktop/src-tauri/tauri.conf.json`.
+
+Players who had it on get Midnight, and a token spent on it comes back by itself
+(`load()` in `js/unlocks.js`). A free theme that an event gave them doesn't.
 
 ---
 

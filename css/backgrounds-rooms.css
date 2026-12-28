@@ -718,7 +718,7 @@
   height: 100%;
 }
 
-/* ---------- all three, Museum, Codebreaker and Embroidery ---------- */
+/* ---------- all three, Museum and Embroidery ---------- */
 /* rooms full of things, right behind the letters: the veil behind the
    crossword is firmer, its empty squares have an edge, and so do the menu's
    buttons and the shuffle button (they're nearly the room's own colour), and the
@@ -727,7 +727,6 @@
 :root[data-theme='theater'],
 :root[data-theme='potion-shop'],
 :root[data-theme='museum'],
-:root[data-theme='codebreaker'],
 :root[data-theme='embroidery'] {
   --veil: 68%;
 }
@@ -736,7 +735,6 @@
     [data-theme='theater'],
     [data-theme='potion-shop'],
     [data-theme='museum'],
-    [data-theme='codebreaker'],
     [data-theme='embroidery']
   )
   .cell:not(.void):not(.filled):not(.hinted) {
@@ -750,7 +748,6 @@
     [data-theme='theater'],
     [data-theme='potion-shop'],
     [data-theme='museum'],
-    [data-theme='codebreaker'],
     [data-theme='embroidery']
   )
   :is(#btn-shuffle, .menu-wrap .btn:not(.btn-primary, .btn-soft)) {
@@ -774,10 +771,6 @@
   --room-cell: #552c2b;
   --room-edge: rgba(255, 196, 170, 0.28);
 }
-:root[data-theme='codebreaker'] {
-  --room-cell: #3f472d;
-  --room-edge: rgba(238, 240, 180, 0.26);
-}
 :root[data-theme='embroidery'] {
   --room-cell: #453839;
   --room-edge: rgba(255, 210, 190, 0.24);
@@ -787,7 +780,6 @@
     [data-theme='theater'],
     [data-theme='potion-shop'],
     [data-theme='museum'],
-    [data-theme='codebreaker'],
     [data-theme='embroidery']
   )
   body.bg-on
@@ -800,7 +792,6 @@
     [data-theme='theater'],
     [data-theme='potion-shop'],
     [data-theme='museum'],
-    [data-theme='codebreaker'],
     [data-theme='embroidery']
   )
   body.bg-on
@@ -819,10 +810,10 @@
   background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
 }
 
-/* With Neon Everywhere (css/style.css) the names on Museum, Codebreaker and
-   Embroidery glow in front of gold frames, pale papers and flowers. So the glow
-   gets some dark of its own to show on, in the letters' shape and wider than it. */
-:root:is([data-theme='museum'], [data-theme='codebreaker'], [data-theme='embroidery'])
+/* With Neon Everywhere (css/style.css) the names on Museum and Embroidery glow in
+   front of gold frames and flowers. So the glow gets some dark of its own to show
+   on, in the letters' shape and wider than it. */
+:root:is([data-theme='museum'], [data-theme='embroidery'])
   body.bg-on.neon-everywhere
   :is(.logo h1, .play-topbar h2) {
   --dark: color-mix(in srgb, var(--bg) 80%, #000);
@@ -836,10 +827,7 @@
     0 0 22px var(--dark); /* (twice, as one alone is faint round letters so thin) */
 }
 /* (so the oval behind the game's name can be fainter) */
-:root:is([data-theme='museum'], [data-theme='codebreaker'], [data-theme='embroidery'])
-  body.bg-on.neon-everywhere
-  .logo
-  h1::before {
+:root:is([data-theme='museum'], [data-theme='embroidery']) body.bg-on.neon-everywhere .logo h1::before {
   --v: color-mix(in srgb, var(--bg) 55%, transparent);
 }
 /* ...and Museum's light bulbs a deeper light: their own, over red, turns grey */
@@ -854,9 +842,7 @@
 
 /* While a win plays, the Level Complete card is see-through. Where the win is as
    bright as the card's stars, they get some of the dark to stand on. */
-:root:is([data-theme='museum'], [data-theme='codebreaker'], [data-theme='embroidery'])
-  #win-overlay.see-through
-  .win-card {
+:root:is([data-theme='museum'], [data-theme='embroidery']) #win-overlay.see-through .win-card {
   --shade: color-mix(in srgb, var(--bg) var(--shaded, 72%), transparent);
   background-image: radial-gradient(ellipse 50% 21% at 50% 21%, var(--shade), var(--shade) 62%, transparent);
 }

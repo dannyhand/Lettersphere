@@ -245,6 +245,8 @@ export default {
   'gallery.title': 'Gallery',
   'gallery.about': 'Every theme’s art, up close',
   'gallery.intro': 'Pick a theme to see its art up close.',
+  'gallery.extras': 'Extras',
+  'gallery.extrasAbout': 'These themes are only in the Gallery.',
   'gallery.backToThemes': 'Back to Themes & Perks',
   'gallery.backToGallery': 'Back to the Gallery',
   'gallery.whole': '{theme}: the whole background. Tap to play its win animation.',

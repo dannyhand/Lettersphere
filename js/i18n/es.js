@@ -247,6 +247,8 @@ export default {
   'gallery.title': 'Galería',
   'gallery.about': 'El arte de cada tema, de cerca',
   'gallery.intro': 'Elige un tema para ver su arte de cerca.',
+  'gallery.extras': 'Extras',
+  'gallery.extrasAbout': 'Estos temas solo están en la galería.',
   'gallery.backToThemes': 'Volver a Temas y ventajas',
   'gallery.backToGallery': 'Volver a la galería',
   'gallery.whole': '{theme}: el fondo completo. Toca para ver su animación de victoria.',
