@@ -802,6 +802,45 @@ export const THEMES = [
     accent2: '#c79bff',
     cellEmpty: '#2c3a78',
   }),
+  // a museum after closing: a T. rex's skeleton, portraits, a night guard and his flashlight
+  theme('museum', 'Museum', 'dark', {
+    premium: true,
+    bg: '#1c0b0c',
+    surface: '#2c1415',
+    surface2: '#432121',
+    text: '#fbeee2',
+    muted: '#c4a496',
+    accent: '#e9ba5e',
+    accentText: '#2a1603',
+    accent2: '#7fd0b5',
+    cellEmpty: '#4c2627',
+  }),
+  // a codebreaker's desk at night: a cipher machine, its wheels clicking round, dots and dashes on tape
+  theme('codebreaker', 'Codebreaker', 'dark', {
+    premium: true,
+    bg: '#13150c',
+    surface: '#1f2315',
+    surface2: '#303623',
+    text: '#f4f3df',
+    muted: '#abaf8f',
+    accent: '#ffe07a',
+    accentText: '#262002',
+    accent2: '#ff8a5c',
+    cellEmpty: '#363d27',
+  }),
+  // bright flowers and birds sewn on black cloth, and a needle adding stitches
+  theme('embroidery', 'Embroidery', 'dark', {
+    premium: true,
+    bg: '#131011',
+    surface: '#221c1d',
+    surface2: '#362d2e',
+    text: '#fbf3ea',
+    muted: '#b8a8a1',
+    accent: '#ff5a4d',
+    accentText: '#2b0503',
+    accent2: '#3fd0bf',
+    cellEmpty: '#3a3031',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -1113,6 +1152,10 @@ const THEME_CODES = {
   tavern: '69',
   theater: '70',
   'potion-shop': '71',
+  // (72 to 77 are left for themes being made on other branches at the same time)
+  museum: '78',
+  codebreaker: '79',
+  embroidery: '80',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

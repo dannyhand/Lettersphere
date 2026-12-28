@@ -40,15 +40,15 @@ const layout = {};
 /** How solid a shape is, as a bit of CSS (nothing when it's fully solid). */
 const see = (name, o) => (o < 1 ? `;${name}-opacity:${o}` : '');
 /** A filled shape. `o`: how solid (0 to 1). */
-const area = (d, colour, o = 1) => `<path d="${d}" style="fill:${colour}${see('fill', o)}"/>`;
+export const area = (d, colour, o = 1) => `<path d="${d}" style="fill:${colour}${see('fill', o)}"/>`;
 /** A line `w` thick, round at its ends. o: how strong. */
-const line = (d, colour, w, o = 1) =>
+export const line = (d, colour, w, o = 1) =>
   `<path d="${d}" style="stroke:${colour};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round${see('stroke', o)}"/>`;
 /** A box, its corners rounded by `q`. o: how strong. */
-const box = (x, y, w, h, colour, q = 0, o = 1) =>
+export const box = (x, y, w, h, colour, q = 0, o = 1) =>
   `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${q ? ` rx="${fx(q)}"` : ''} style="fill:${colour}${see('fill', o)}"/>`;
 /** An oval (a circle if `ry` is left out). o: how strong. */
-const oval = (x, y, rx, colour, ry = rx, o = 1) =>
+export const oval = (x, y, rx, colour, ry = rx, o = 1) =>
   `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}" style="fill:${colour}${see('fill', o)}"/>`;
 
 // Gradients the rooms' things share. br-round makes a thing look round: laid

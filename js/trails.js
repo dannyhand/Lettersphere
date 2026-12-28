@@ -73,6 +73,8 @@ const SCALE = 1.3;
  *   wide    for a piece that spreads round a picked letter: how big it ends,
  *           as a share of the letter's circle (in place of `size`)
  *   jumpy   true: it moves in jumps, like old game graphics
+ *   along   true: left along a swipe, it lies the way the finger went, in the
+ *           space it has just crossed (a stitch, a dash)
  */
 const piece = (shape, how, n, size, life, reach = 0, more = {}) => ({
   shape,
@@ -320,6 +322,29 @@ const FAMILIES = {
     move: [piece('blot', 'spread', 1, [4.5, 7.5], [650, 950], 0, { s: [0.3, 1], o: 0.85 })],
     step: 6.5,
   },
+  // needle and thread: a running stitch along the swipe, a flower sewn round each letter
+  stitches: {
+    colours: ['#fff4dc', '#ffcd55', '#46d6c6', '#ff86b0'],
+    pick: [
+      piece('stitch', 'burst', 9, [3.6, 4.6], [700, 950], [3, 4.5], { ring: true, face: true, s: [0.4, 1] }),
+    ],
+    move: [piece('stitch', 'twinkle', 1, [4.2, 4.6], [1000, 1250], 0, { along: true })],
+    oneColour: true,
+    step: 5.6,
+  },
+  // Morse code: dots and dashes along the swipe, and flying from each letter
+  morse: {
+    colours: [ACCENT, ACCENT2, PALE],
+    pick: [
+      piece('bar', 'burst', 3, [3.6, 5.2], [500, 780], [6, 11], { face: true, s: [0.5, 1] }),
+      piece('dot', 'burst', 4, [1.2, 1.8], [480, 760], [7, 13], { s: [1, 0.7] }),
+    ],
+    move: [
+      piece('bar', 'twinkle', 1, [4, 4.6], [650, 900], 0, { along: true }),
+      piece('dot', 'twinkle', 1, [1.5, 1.7], [650, 900], 0, { along: true }),
+    ],
+    step: 5.8,
+  },
 };
 
 // ---------- which theme gets which look ----------
@@ -385,6 +410,9 @@ const THEMES = {
   campfire: 'embers',
   fireworks: 'fireworks',
   'crystal-cave': 'crystals',
+  museum: ['glow', ['#fff1cf', '#ffd98a', '#e9ba5e']], // (dust in the flashlight's beam)
+  codebreaker: 'morse',
+  embroidery: 'stitches',
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)
   treasure: ['pixels', ['#ffd84a', '#ffb52e', '#fff0a8']], // (coins)
@@ -637,6 +665,30 @@ const SHAPES = {
     c.fillStyle = g;
     SHAPES.drop(c);
   },
+  // a dash of Morse code
+  bar(c) {
+    c.lineWidth = 0.3;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(0.18, 0.5);
+    c.lineTo(0.82, 0.5);
+    c.stroke();
+  },
+  // a stitch: the same, with silk's shine along it, and a shadow on the cloth
+  stitch(c, colour) {
+    c.strokeStyle = 'rgba(0,0,0,0.4)';
+    c.translate(0, 0.07);
+    SHAPES.bar(c);
+    c.translate(0, -0.07);
+    c.strokeStyle = colour;
+    SHAPES.bar(c);
+    c.lineWidth = 0.08;
+    c.strokeStyle = 'rgba(255,255,255,0.65)';
+    c.beginPath();
+    c.moveTo(0.28, 0.43);
+    c.lineTo(0.68, 0.43);
+    c.stroke();
+  },
   // a streak of light (the neon themes), glowing: it lies along the way it flies
   dash(c, colour) {
     c.shadowColor = colour;
@@ -845,11 +897,12 @@ function frame(now) {
  * among the pieces thrown out together (for a firework's even ring; 0 of 1
  * otherwise). `radius`: of the picked letter it comes from (0 for a piece
  * left along the swipe): it starts on that circle's edge. `stay`: how many
- * times its family's life it lasts (see LINGER and lasting()).
+ * times its family's life it lasts (see LINGER and lasting()). `way`: the way
+ * the swipe is going (an angle, as `edge` below), for a piece that lies along it.
  * Its whole journey is settled here: where it flies to (dx, dy), how it turns
  * (r0 to r1), how it grows (s0 to s1), how long it lives.
  */
-function spawn(p, x, y, colour, i = 0, n = 1, radius = 0, stay = 1) {
+function spawn(p, x, y, colour, i = 0, n = 1, radius = 0, stay = 1, way = 0) {
   const reach = within(p.reach);
   const wander = (p.spread || 0) * (Math.random() * 2 - 1);
   // any direction at all
@@ -902,6 +955,7 @@ function spawn(p, x, y, colour, i = 0, n = 1, radius = 0, stay = 1) {
   let r1 = r0;
   if (p.face)
     r0 = r1 = (angle * 180) / Math.PI - (p.shape === 'drop' ? 225 : 0); // (a drop's point is its top-left corner)
+  else if (p.along) r0 = r1 = (way * 180) / Math.PI;
   else if (p.spin) r1 = r0 + within(p.spin) * eitherWay();
   else if (p.shape === 'spark' || p.shape === 'shard' || p.shape === 'star')
     r0 = r1 = Math.random() * 40 - 20;
@@ -969,11 +1023,16 @@ export const Trails = {
     const far = Math.hypot(spot.x - last.x, spot.y - last.y);
     const share = richness();
     if (far < step / share) return;
+    const from = last;
     last = { ...spot };
     // (off the wheel's square, where nothing shows; or too many already)
     const full = stage.pieces.length >= MAX_PIECES * share;
     if (spot.x < -4 || spot.x > 104 || spot.y < -4 || spot.y > 104 || full) return;
-    spawn(any(move), spot.x, spot.y, any(colours), 0, 1, 0, lasting(LINGER.move, share));
+    const p = any(move);
+    const way = Math.atan2(spot.y - from.y, spot.x - from.x);
+    // (one that lies along the way goes half way back to the last one)
+    const [x, y] = p.along ? [(spot.x + from.x) / 2, (spot.y + from.y) / 2] : [spot.x, spot.y];
+    spawn(p, x, y, any(colours), 0, 1, 0, lasting(LINGER.move, share), way);
   },
 
   /** Drop every piece in flight (a new level is put up). */

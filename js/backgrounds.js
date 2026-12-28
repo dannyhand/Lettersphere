@@ -23,7 +23,8 @@
 //      js/backgrounds-pinball.js, CLASSIC_DESIGNS in
 //      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js,
 //      RETRO_DESIGNS in js/backgrounds-retro.js, ROOM_DESIGNS in
-//      js/backgrounds-rooms.js) that
+//      js/backgrounds-rooms.js, and those of js/backgrounds-museum.js,
+//      js/backgrounds-codebreaker.js and js/backgrounds-embroidery.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
@@ -55,6 +56,9 @@ import { RETRO_DESIGNS, RETRO_WINS } from './backgrounds-retro.js';
 import { NEON_DESIGNS, NEON_WINS, NEON_SEEDS } from './backgrounds-neon.js';
 import { PINBALL_DESIGNS, PINBALL_WINS } from './backgrounds-pinball.js';
 import { ROOM_DESIGNS, ROOM_WINS, ROOM_SEEDS } from './backgrounds-rooms.js';
+import { MUSEUM_DESIGNS, MUSEUM_WINS, MUSEUM_SEEDS } from './backgrounds-museum.js';
+import { CODE_DESIGNS, CODE_WINS, CODE_SEEDS } from './backgrounds-codebreaker.js';
+import { THREAD_DESIGNS, THREAD_WINS, THREAD_SEEDS } from './backgrounds-embroidery.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -75,6 +79,9 @@ const DESIGNS = {
   ...GRAND_DESIGNS,
   ...RETRO_DESIGNS,
   ...ROOM_DESIGNS,
+  ...MUSEUM_DESIGNS,
+  ...CODE_DESIGNS,
+  ...THREAD_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -89,6 +96,9 @@ const SEEDS = {
   ...CLASSIC_SEEDS,
   ...GRAND_SEEDS,
   ...ROOM_SEEDS,
+  ...MUSEUM_SEEDS,
+  ...CODE_SEEDS,
+  ...THREAD_SEEDS,
 };
 
 // ---------------- win effects ----------------
@@ -129,6 +139,9 @@ const WINS = {
   ...GRAND_WINS,
   ...RETRO_WINS,
   ...ROOM_WINS,
+  ...MUSEUM_WINS,
+  ...CODE_WINS,
+  ...THREAD_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -328,6 +341,9 @@ const PIXEL_DESIGNS = new Set([
   'tavern',
   'theater',
   'potion-shop',
+  'museum',
+  'codebreaker',
+  'embroidery',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
