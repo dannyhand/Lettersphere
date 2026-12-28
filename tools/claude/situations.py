@@ -8,6 +8,7 @@ comes of it is checked: a list of ✓ and ✗.
 
   keys       the keyboard: typing, Tab, and Enter and Space while a pop-up is up
   mouse      the other mouse buttons, a second finger
+  glow       the light round a swipe's line, with Neon Everywhere and on a Neon theme
   controller an Xbox controller, or a handheld's own buttons (a stand-in for one)
   again      a reset, an import and an online save loaded in the middle of a level
   backup     a backup file: everything comes back from it, and other files are refused
@@ -195,6 +196,67 @@ async def mouse(o, check):
         before, count = await letters(page), (await lib.saved(page, 'stats'))['shuffles']
         await page.evaluate("document.getElementById('btn-shuffle').click()")
         check('nor does Shuffle, during a swipe', await letters(page) == before and (await lib.saved(page, 'stats'))['shuffles'] == count)
+        check('no errors', not problems, problems)
+
+
+async def glow(o, check):
+    """The light round the line, with Neon Everywhere and on the Neon themes: it follows the line, goes
+    when the line goes, and nothing is seen of the stroke it's made from (js/wheel.js: drawGlow).
+    """
+    # lit: how many of its pixels are; other: how many of those aren't in its colour; along: it's
+    # lit in the middle of each piece of the line; line: how many corners the line has
+    look = """() => {
+      const canvas = document.querySelector('#wheel .glow-layer'), size = canvas.width;
+      const d = canvas.getContext('2d').getImageData(0, 0, size, size).data;
+      const colour = getComputedStyle(canvas).color.match(/[\\d.]+/g).map(Number);
+      const lit = [...Array(size * size).keys()].filter((i) => d[i * 4 + 3] > 100);
+      const other = lit.filter((i) => [0, 1, 2].some((n) => Math.abs(d[i * 4 + n] - colour[n]) > 8));
+      const line = (document.querySelector('#wheel svg.lines > polyline').getAttribute('points') || '').split(' ').filter(Boolean).map((p) => p.split(',').map(Number));
+      const inside = ([x, y]) => x > 0 && y > 0 && x < 100 && y < 100;
+      const middles = line.slice(1).map(([x, y], i) => [(x + line[i][0]) / 2, (y + line[i][1]) / 2]).filter(inside);
+      const along = middles.every(([x, y]) => d[(Math.floor((y / 100) * size) * size + Math.floor((x / 100) * size)) * 4 + 3] > 150);
+      return { lit: lit.length, other: other.length, along, line: line.length };
+    }"""
+    finger = """([type, x, y]) => {
+      const box = document.getElementById('wheel').getBoundingClientRect();
+      const more = { pointerId: 11, clientX: box.left + (box.width * x) / 100, clientY: box.top + (box.height * y) / 100 };
+      document.getElementById('wheel').dispatchEvent(new PointerEvent(type, { ...more, bubbles: true, cancelable: true }));
+    }"""
+
+    async def swiping(page):
+        """Put a finger on the top letter and move it to the middle of the wheel."""
+        await page.evaluate(finger, ['pointerdown', 50, 18])
+        await page.evaluate(finger, ['pointermove', 48, 55])
+        await page.wait_for_timeout(100)
+        return await page.evaluate(look)
+
+    for theme, perks in (('reef', ['neonEverywhere']), ('notebook', ['neonEverywhere']), ('neon-blue', [])):
+        async with lib.browser(o.engine) as (page, problems):
+            await lib.open_game(page, lib.save(theme, level=30, perks=perks), 'play')
+            got = await swiping(page)
+            check(f'{theme}: a swipe\'s line has light round it, in its own colour', got['lit'] > 500 and got['along'] and not got['other'], got)
+            for x, y in ((700, 90), (-900, 400), (1500, -300)):
+                await page.evaluate(finger, ['pointermove', x, y])
+                await page.wait_for_timeout(60)
+                got = await page.evaluate(look)
+                check(f'{theme}: also with the finger far away ({x}, {y})', got['lit'] > 300 and not got['other'], got)
+            await page.evaluate(finger, ['pointercancel', 50, 50])
+            got = await page.evaluate(look)
+            check(f'{theme}: the finger lifted: no line, and no light', not got['lit'] and not got['line'], got)
+            for letter, _, _ in (await lib.wheel(page))[:3]:
+                await page.keyboard.press(letter)
+            await page.evaluate("document.getElementById('btn-shuffle').click()")
+            await page.wait_for_timeout(500)
+            got = await page.evaluate(look)
+            check(f'{theme}: letters typed, then shuffled: the light goes with the line', got['line'] == 3 and got['along'], got)
+            await page.keyboard.press('Escape')
+            got = await page.evaluate(look)
+            check(f'{theme}: let go with Escape: no light', not got['lit'] and not got['line'], got)
+            check('no errors', not problems, problems)
+    async with lib.browser(o.engine) as (page, problems):
+        await lib.open_game(page, lib.save('reef', level=30), 'play')
+        got = await swiping(page)
+        check('without the perk: a line, and no light', got['line'] == 2 and not got['lit'], got)
         check('no errors', not problems, problems)
 
 
@@ -1093,7 +1155,7 @@ async def damaged(o, check):
             check(f'{n}: {what}', not wrong and not problems, f'{wrong} {problems[:3]}')
 
 
-SITUATIONS = [keys, mouse, controller, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, end, leaving, android, release, damaged]
+SITUATIONS = [keys, mouse, glow, controller, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, end, leaving, android, release, damaged]
 
 
 async def main(o):

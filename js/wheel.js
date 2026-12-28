@@ -25,6 +25,12 @@ function geometry(n) {
   return { size, radius };
 }
 
+/** Places in the wheel ([{ x, y }, ...]) as an SVG line's corners: "50.00,19.00 74.24,32.67". */
+const asPoints = (places) => places.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
+
+// The light round the line is a picture this many pixels across, stretched over the wheel (drawGlow).
+const GLOW = 200;
+
 export class LetterWheel {
   /** `el`: the #wheel element (emptied and filled here). The callbacks are described at the top. */
   constructor(el, { onChange, onSubmit, onLetter, onPick, onMove } = {}) {
@@ -48,27 +54,24 @@ export class LetterWheel {
     this.svg.setAttribute('viewBox', '0 0 100 100');
     this.svg.classList.add('lines');
     this.line = document.createElementNS(SVG_NS, 'polyline');
-    // its glow, on the Neon themes and with Neon Everywhere (hidden otherwise):
-    // faint lines under it, each narrower than the last, which together fade
-    // out at the edges (css: polyline.glow; --k: how wide, from 0 to 1)
-    this.glow = [1, 0.74, 0.5, 0.28].map((k) => {
-      const line = document.createElementNS(SVG_NS, 'polyline');
-      line.classList.add('glow');
-      line.style.setProperty('--k', k);
-      return line;
-    });
     // a nudge's see-through line (ghost), under the player's own
     this.ghostLine = document.createElementNS(SVG_NS, 'polyline');
     this.ghostLine.classList.add('ghost');
     this.ghostLayer = document.createElementNS(SVG_NS, 'g');
     this.ghostLayer.classList.add('ghost-layer');
     this.ghostLayer.appendChild(this.ghostLine);
-    this.svg.append(this.ghostLayer, ...this.glow, this.line);
+    this.svg.append(this.ghostLayer, this.line);
     this.ghostPhase = 'off'; // draw, hold (all drawn) or off (fading, or the pause between)
     this.ghostRefresh = null; // redraws a finished line where the letters now are (after Shuffle)
     this.ghostReturn = 0; // timer: the 3 s fade back in after a touch
     this.ghostSeq = 0; // every nudge drawn gets a new number...
     this.ghostRun = 0; // ...and this is the one being drawn now (0: none)
+    // The light round the line, on the Neon themes and with Neon Everywhere: a
+    // canvas under it (css: .glow-layer).
+    this.glow = document.createElement('canvas');
+    this.glow.className = 'glow-layer';
+    this.glow.width = this.glow.height = GLOW;
+    this.light = null; // its colour and size, read from the styles as a line starts (false: no light)
     // Swipe Trails' layer: a canvas over the wheel that js/trails.js draws its
     // pieces on (css: .trail-layer).
     this.trail = document.createElement('canvas');
@@ -120,8 +123,7 @@ export class LetterWheel {
   render() {
     this.el.innerHTML = '';
     this.el.dataset.n = this.letters.length; // (Big letters grow less on crowded wheels)
-    this.el.appendChild(this.svg);
-    this.el.appendChild(this.trail);
+    this.el.append(this.glow, this.svg, this.trail);
     const { size } = geometry(this.letters.length);
     this.nodes = this.letters.map((ch) => {
       const d = document.createElement('div');
@@ -351,12 +353,51 @@ export class LetterWheel {
     const pts = this.path.map((i) => this.positions[i]);
     const end = this.activeId !== null ? this.pointer : this.loose;
     if (end && pts.length) pts.push(end);
-    this.drawLine(pts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
+    this.drawLine(pts);
   }
 
-  /** Put the player's line, and its glow, through `points` ("x,y x,y ..."; '' for no line). */
-  drawLine(points) {
-    for (const line of [...this.glow, this.line]) line.setAttribute('points', points);
+  /** Put the player's line, and the light round it, through `places` ([{ x, y }, ...]; none for no line). */
+  drawLine(places) {
+    this.line.setAttribute('points', asPoints(places));
+    this.drawGlow(places);
+  }
+
+  /**
+   * The light round the line, on the Neon themes and with Neon Everywhere: the same line, but wide
+   * and blurred. It's one stroke, so its light is as even where the line turns or crosses itself.
+   * Blurring a picture as small as this canvas takes next to no time, and stretched over the wheel
+   * something so soft looks no different.
+   */
+  drawGlow(places) {
+    if (places.length < 2) {
+      if (this.light) this.glow.getContext('2d').clearRect(0, 0, GLOW, GLOW);
+      this.light = null;
+      return;
+    }
+    const unit = GLOW / 100; // pixels in one hundredth of the wheel
+    if (this.light === null) {
+      const css = getComputedStyle(this.glow);
+      this.light = css.display !== 'none' && {
+        colour: css.color,
+        wide: css.getPropertyValue('--wide') * unit,
+        soft: css.getPropertyValue('--soft') * unit,
+      };
+    }
+    if (!this.light) return;
+    const pen = this.glow.getContext('2d');
+    pen.clearRect(0, 0, GLOW, GLOW);
+    // Not every browser can blur a stroke, but they can all blur its shadow. So
+    // the stroke is drawn off the canvas, further to the left than a finger gets
+    // to the right of the wheel, and only its shadow falls on it.
+    const away = 40 * GLOW;
+    pen.lineCap = pen.lineJoin = 'round';
+    pen.lineWidth = this.light.wide;
+    pen.shadowColor = this.light.colour;
+    pen.shadowBlur = 2 * this.light.soft; // (what a canvas calls a blur of 2 is a filter's 1)
+    pen.shadowOffsetX = away;
+    pen.beginPath();
+    for (const { x, y } of places) pen.lineTo(x * unit - away, y * unit);
+    pen.stroke();
   }
 
   // ---------- nudges ----------
@@ -392,8 +433,7 @@ export class LetterWheel {
     const mark = (n) =>
       this.nodes.forEach((node, i) => node.classList.toggle('ghost', picks.slice(0, n).includes(i)));
     // set the ghost line's corners to these wheel positions ([{ x, y }, ...])
-    const points = (pts) =>
-      this.ghostLine.setAttribute('points', pts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
+    const points = (places) => this.ghostLine.setAttribute('points', asPoints(places));
     // the whole line, through every picked letter (also how a finished line is
     // redrawn where the letters now are, after Shuffle: ghostRefresh)
     const whole = () => points(picks.map((i) => this.positions[i]));
@@ -505,7 +545,7 @@ export class LetterWheel {
     this.nodes?.forEach((n) => n.classList.remove('sel'));
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this.drawLine('');
+    this.drawLine([]);
     this.onChange('');
   }
 }
