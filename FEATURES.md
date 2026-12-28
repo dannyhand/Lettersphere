@@ -249,8 +249,8 @@ goes away.
     again. What a pet earns: its hat at 5, a trick at 15, its glasses at 30, a
     trick at 45, its scarf at 60, its best trick at 85 and a special item to ride
     at 100 (`CONFIG.PET_REWARDS`). It puts a new thing straight on if it has
-    nothing of that kind, the win card shows it, and a dot on the menu's Pets
-    button and "New" on the pages lead to it.
+    nothing of that kind. The win card shows the pet with its new thing on either
+    way, and a dot on the menu's Pets button and "New" on the pages lead to it.
   - Hats, glasses, scarves and special items (12 of each: `js/pet-wear.js`,
     `js/pet-rides.js`) can be used by every pet once one has earned them. The 36
     tricks (`js/pet-tricks.js`) are each pet's own: the parrot says the last word
