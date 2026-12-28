@@ -1558,32 +1558,27 @@ function museum(r) {
   const [wx, wy, wh] = p.window;
   const paintings = hangings(p);
   const things = standing(p);
-  // the brass lamp over each painting, the cords it hangs by
+  // the cords that the paintings hang by (behind them all: a lower one's go up past the one above it)
   const rail = cornice + M * 0.026;
-  const hung = paintings
-    .map(([who, x, y, q]) => {
+  const cords = paintings
+    .map(([, x, y, q]) => {
       const top = y - 13 * q;
-      return (
-        line(
-          `M${fx(x)} ${fx(Math.min(rail, top - 8 * q))}L${fx(x - 34 * q)} ${fx(top)}M${fx(x)} ${fx(Math.min(rail, top - 8 * q))}L${fx(x + 34 * q)} ${fx(top)}`,
-          '#d8a948',
-          Math.max(0.8, q * 1.2)
-        ) +
-        put(painting(who), x - 50 * q, y, q) +
-        // (its glow on the canvas, then the lamp)
-        put(
-          area('M12 0H88L104 124H-4Z', 'url(#bu-lampfall)') +
-            line('M50-14V-23Q50-27 55-27', '#8a6224', 2.4) +
-            box(26, -20, 48, 7, '#8a6224', 3.5) +
-            box(26, -20, 48, 3, '#edc566', 1.5) +
-            box(30, -14, 40, 2, '#fff3cf', 1),
-          x - 50 * q,
-          y,
-          q
-        )
+      const from = `M${fx(x)} ${fx(Math.min(rail, top - 8 * q))}`;
+      return line(
+        `${from}L${fx(x - 34 * q)} ${fx(top)}${from}L${fx(x + 34 * q)} ${fx(top)}`,
+        '#d8a948',
+        Math.max(0.8, q * 1.2)
       );
     })
     .join('');
+  // the paintings, a brass lamp over each: its glow on the canvas, then the lamp
+  const lit =
+    area('M12 0H88L104 124H-4Z', 'url(#bu-lampfall)') +
+    line('M50-14V-23Q50-27 55-27', '#8a6224', 2.4) +
+    box(26, -20, 48, 7, '#8a6224', 3.5) +
+    box(26, -20, 48, 3, '#edc566', 1.5) +
+    box(30, -14, 40, 2, '#fff3cf', 1);
+  const hung = cords + paintings.map(([who, x, y, q]) => put(painting(who) + lit, x - 50 * q, y, q)).join('');
   /** Something (`art`) standing by the wall, its foot at [x, y] px and `q` px a unit, with its shadow on the floor, `half` units to each side. */
   const stand = (art, [x, y, q], half) =>
     oval(x + half * q * 0.2, y, half * q, '#000', half * q * 0.14, 0.45) + put(art, x, y, q);

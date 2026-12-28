@@ -825,7 +825,7 @@
   #win-overlay.see-through
   .win-card {
   --shade: color-mix(in srgb, var(--bg) var(--shaded, 72%), transparent);
-  background-image: radial-gradient(ellipse 56% 27% at 50% 21%, var(--shade), var(--shade) 48%, transparent);
+  background-image: radial-gradient(ellipse 50% 21% at 50% 21%, var(--shade), var(--shade) 62%, transparent);
 }
 /* (a peacock's tail is all behind it) */
 :root[data-theme='embroidery'] {
