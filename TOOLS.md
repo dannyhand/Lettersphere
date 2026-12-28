@@ -182,7 +182,7 @@ To fix a pair, rebuild the later level:
 | `answer-blocklist.txt` | Never a crossword answer (still a bonus word if it's in the dictionary). Then run `--remix` and `--daily-fix`. |
 | `bonus-only.txt` | Slang and trade jargon: bonus words, never answers. Made by `build-definitions.py`; don't edit by hand. |
 | `proper-words.txt` | Countries, their adjectives and peoples: bonus words, never answers. Edit by hand. |
-| `dictionary-add.txt` | Words added by hand, like fantasy and sci-fi names: bonus words, never answers. |
+| `dictionary-add.txt` | Words added by hand, like fantasy and sci-fi names, and any that should have only our own meaning, with no link to Wiktionary: bonus words, never answers. |
 
 ### Pages on the website
 
@@ -293,7 +293,8 @@ Add the word and its new meaning to `plain-meanings.txt`, then run
 how to write one. It's for answers first of all: Wiktionary's first meanings can be
 rare or hard to read, and they're also the clue while a word hasn't been found
 (`js/clues.js`; `node tools/claude/clues.mjs WORD` shows it). The game still links
-to the word's Wiktionary page.
+to the word's Wiktionary page. If it shouldn't, put the word in `dictionary-add.txt`
+instead, which makes it a bonus word only (see [Putting words in](#putting-words-in)).
 
 The files in `data/definitions/` can be edited too (`ca.json` holds words starting
 "ca"), but the next full rebuild loses that. Then run:
