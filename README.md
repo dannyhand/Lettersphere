@@ -718,7 +718,8 @@ definitions are inside the app, so it works offline from the first launch.
   (`0.2.5` → `205`, `1.10.3` → `11003`), so it always goes up.
 - Needs the repo secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and
   `KEY_PASSWORD` (upload keystore, key alias `android`).
-- The icon and splash come from `img/icon-maskable-512.png`.
+- The icon comes from `img/icon-maskable-512.png`, and the splash from
+  `img/icon-512.png`.
 - `native/android/` holds the Java the workflow copies in: saves through
   Google Play Games and Google Play's own update check, both for the Google
   Play build.
@@ -758,8 +759,10 @@ leaderboard and cloud save use lettersphere.net, like the Android app.
 - **Images are in `img/`, not `icons/`:** Apache on Debian serves its own icons
   at `/icons/` on every site, which hid the game's.
 - **Link previews** use the Open Graph tags in `index.html` and
-  `img/og-image.png` (1200 × 630). Icons, the preview image and the install
-  screenshots are made by `python3 tools/make-images.py`.
+  `img/og-image.png` (1200 × 630).
+- **Icons** are drawn in `icon.svg`, and more plainly in `favicon.svg` for
+  browser tabs. `python3 tools/make-images.py` makes every size of them, the
+  preview image and the install screenshots.
 - **Search:** `https://lettersphere.net/` is the main address: canonical links,
   previews, `robots.txt` and `sitemap.xml` all name it. The beta, `/solutions/`,
   `/gallery/` and `/admin/` are kept out of search. The old address,

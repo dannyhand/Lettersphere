@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Lettersphere</title>
+  <!-- The icon for a browser's tab: icon.svg without the Milky Way, the stars and the shadows, and with a larger
+       window, and a larger and brighter logo, because at 16 px there's only room for those.
+       After a change, run "python3 tools/make-images.py icons", which makes favicon.ico, img/favicon-32.png and the
+       desktop apps' smallest icons from this. -->
+  <defs>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#4f7efb" />
+      <stop offset="1" stop-color="#274bb8" />
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0a1130" />
+      <stop offset="1" stop-color="#1d3c86" />
+    </linearGradient>
+  </defs>
+
+  <!-- the blue sheet, the cream one's edge, and the night -->
+  <rect width="32" height="32" rx="7" fill="url(#blue)" />
+  <circle cx="16" cy="16" r="13.8" fill="#fff3dd" />
+  <circle cx="16" cy="16" r="12.4" fill="url(#sky)" />
+
+  <!-- the logo -->
+  <path fill="none" stroke="#c9d8ff" stroke-width="2.2" d="M16 8.7L22.32 19.65H9.68" />
+  <circle cx="16" cy="8.7" r="3.7" fill="#86abff" />
+  <circle cx="22.32" cy="19.65" r="3.7" fill="#86abff" />
+  <circle cx="9.68" cy="19.65" r="3.7" fill="#ffc145" />
+</svg>
