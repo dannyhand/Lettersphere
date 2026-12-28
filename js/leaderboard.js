@@ -264,7 +264,8 @@ export const Leaderboard = {
   },
 
   /**
-   * The moderation page's changes to the word list: { remove: [...], add: [...] }.
+   * The moderation page's changes to the word list: { remove: [...], add: [...], defs, titles }:
+   * the words taken out, the words put in, and what those mean (js/dictionary.js: readChanges).
    * Rejects when offline or unreachable.
    */
   async wordChanges() {
@@ -285,11 +286,12 @@ export const Leaderboard = {
   },
 
   /**
-   * Global Stats: { periods: { day, week, month, all: { players, nameless, beaten,
-   * scores, perfect, hints, free_hints, tokens, theme } }, themes: { code:
-   * scores }, at }. Waits first for a score that's being sent (for one
-   * request's timeout at most), so a win a moment ago is counted. Rejects when
-   * offline or unreachable.
+   * Global Stats: { periods, themes, at }. periods: { day, week, month, all }, each with its
+   * players, nameless, beaten, scores, perfect, hints, free_hints, tokens and theme (the code of
+   * the most picked one), and the free hints and rockets found, bought and used. themes: the same
+   * four, each with its scores per theme: { code: scores, shuffle: scores }. Waits first for a
+   * score that's being sent (for one request's timeout at most), so a win a moment ago is counted.
+   * Rejects when offline or unreachable.
    */
   async global() {
     if (!this.enabled) throw new Error('off');

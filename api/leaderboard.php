@@ -17,11 +17,15 @@
 //     "stars": 11, "timeMs": 52340, "hints": 1, "bonus": 2, "theme": "10" }
 //   (theme: the player's theme as a two-digit code, kept with the score
 //   but never sent back; see THEME_CODES in js/themes.js. "shuffle": true when
-//   Theme Shuffle chose it, false when the player did; older apps leave it out)
+//   Theme Shuffle chose it, false when the player did; older apps leave it out.
+//   The game also sends how many seconds ago it was played ("playedAgo"), and the
+//   free hints and rockets found, bought and used: submit() in js/leaderboard.js)
 //   { "action": "top", "id": "1234567890", "level": "12" }
 //     -> { "top": [25 rows], "mine": [this player's row, if any], "players": 57 }
 //        (every row, here and under "stars", has "allStars": its player's star
-//        total, which the game draws their Star Rank's badge from: js/ranks.js)
+//        total, which the game draws their Star Rank's badge from: js/ranks.js.
+//        Both can be asked for a "period": "day" for Today's scores only, "week"
+//        for This week's, or "all")
 //   (a submit also carries "totalStars", "levelsDone" and "highestLevel": the
 //   player's stars, levels finished and highest level finished on the numbered
 //   levels, counted by the game)
@@ -37,8 +41,14 @@
 //        page), and what every event on today does to play (seconds left)
 //   { "action": "claim", "id": "1234567890", "event": 1 }  the game showed it
 //        (and gave the gift): it won't be sent to this player again
-//   { "action": "words", "id": "1234567890" } -> { "remove": [...], "add": [...] }
-//        the moderation page's changes to the word list (data/words/)
+//   { "action": "words", "id": "1234567890" }
+//     -> { "remove": [...], "add": [...], "defs": {...}, "titles": {...} }
+//        the moderation page's changes to the word list (data/words/), and what
+//        the added words mean
+//   { "action": "global", "id": "1234567890" }
+//     -> { "periods": { "day": {...}, "week": {...}, "month": {...}, "all": {...} },
+//          "themes": { "day": { "10": 57, ... }, ... }, "at": "..." }
+//        Global Stats: everyone's numbers for each period, and its scores per theme
 //
 // One score per player per level: the first time a level is beaten it's added,
 // and a later win replaces it only if it's better. Order: most stars, then
@@ -735,7 +745,10 @@ function tokenLevels(): array
     return array_map('intval', $n[0]);
 }
 
-/** Global Stats: today, this week, this month (UTC) and all time, with scores per theme for each. */
+/**
+ * Global Stats: ['periods' => ..., 'themes' => ..., 'at' => when]. Both have a part for today, this
+ * week, this month (UTC) and all time: the numbers, and the scores per theme.
+ */
 function globalStats(PDO $pdo, int $now): array
 {
     $day = intdiv($now, 86400) * 86400;
