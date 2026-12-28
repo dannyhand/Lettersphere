@@ -1,6 +1,7 @@
 # Meanings in plain words, for answers of the puzzles whose first ones on Wiktionary are rare, old,
 # hard to read or not for every age: "lied" had only a kind of German song. They're shown when a word
-# is tapped on the crossword, and make its clue while it hasn't been found (js/clues.js).
+# is tapped on the crossword, and make its clue while it hasn't been found (js/clues.js). A few other
+# words are here too, if what the game would show for them has a swear word in it or is unkind.
 #
 #   word | part of speech | meaning
 #
@@ -88,12 +89,14 @@ array | noun | A large group of things, often set out in order.
 arrest | verb | To catch someone and take them to a police station.
 arrests | verb | third-person singular simple present indicative of arrest
 arts | noun | Painting, music, dance, theater and writing, all together.
+asked | verb | simple past and past participle of ask
 assembly | noun | A meeting of many people, as of a whole school; also, putting parts together.
 assign | verb | To give someone a job or a task to do.
 assigned | verb | simple past and past participle of assign
 assignment | noun | Work that a teacher or a boss gives you to do.
 assigns | verb | third-person singular simple present indicative of assign
 assistant | noun | A person who helps someone with their work.
+assling | noun | A young donkey.
 associate | verb | To connect two things in your mind.
 associate | noun | A person that you work or do business with.
 association | noun | A group of people who work together for something, such as a sport.
@@ -121,6 +124,7 @@ barbiturate | noun | A strong drug that makes people calm or sleepy.
 bargain | noun | Something that costs much less than usual.
 barring | preposition | Unless there is; except for.
 bars | noun | plural of bar
+bassackwards | adjective | In the wrong order, or the wrong way round: a joke word.
 baths | noun | plural of bath
 battle | noun | A fight between two armies.
 beat | verb | To hit again and again, or to win against someone.
@@ -129,6 +133,7 @@ beaten | verb | past participle of beat
 beats | verb | third-person singular simple present indicative of beat
 becoming | verb | present participle and gerund of become
 been | verb | past participle of be
+bejesus | noun | Used to make something sound stronger, as in "It scared the bejesus out of me."
 bells | noun | plural of bell
 belong | verb | To be owned by someone; also, to be in the right place.
 bends | noun | plural of bend
@@ -144,12 +149,18 @@ blue | adjective | The color of the sky on a clear day; also, sad.
 boil | verb | To heat a liquid until it bubbles and turns to steam.
 boils | verb | third-person singular simple present indicative of boil
 bones | noun | plural of bone
+boobies | noun | plural of booby
+booby | noun | A large seabird; some kinds have bright blue feet.
+booby | noun | A silly person.
+boogie | verb | To dance to lively music.
+boogie | noun | A lively kind of blues music.
 bore | verb | To make someone tired by being dull; also, to make a deep round hole.
 bores | verb | third-person singular simple present indicative of bore
 boring | adjective | Not interesting at all.
 born | adjective | Brought into the world, as a baby is.
 borrow | verb | To use something of someone else's for a while, and then give it back.
 borrowed | verb | simple past and past participle of borrow
+bot | noun | A computer program that does a job by itself; also, short for robot.
 bothers | verb | third-person singular simple present indicative of bother
 bracket | noun | One of the two signs put around words, [like this]; also, a metal support for a shelf.
 brass | noun | A yellow metal made of copper and zinc, used for trumpets and door handles.
@@ -161,10 +172,14 @@ bug | noun | An insect, or a mistake in a computer program.
 building | noun | A place with walls and a roof, such as a house or a school.
 bulb | noun | The glass part of a lamp that lights up, or the round root that a tulip grows from.
 bull | noun | A male of cattle, often with horns.
+bum | noun | The part of your body that you sit on: a British word.
+bum | noun | A person who is lazy and doesn't work: an American word.
 burning | adjective | On fire.
 bursting | verb | present participle and gerund of burst
 bury | verb | To put something in the ground and cover it with earth.
+busted | adjective | Broken; also, caught while doing something wrong.
 but | conjunction | Used to add something that is different from what was just said.
+butt | noun | The part of your body that you sit on; also, the thick end of something.
 buys | verb | third-person singular simple present indicative of buy
 bye | interjection | What people say when they leave.
 calculation | noun | Working out an answer with numbers.
@@ -196,6 +211,7 @@ chaos | noun | Total disorder.
 chart | noun | A drawing that shows information, such as a graph or a map.
 cheats | verb | third-person singular simple present indicative of cheat
 cheer | verb | To shout because you are happy, as for a team that is winning.
+cheeseparing | adjective | Not wanting to spend even a little money.
 chemist | noun | A scientist who studies what things are made of.
 chest | noun | The front of the body between the neck and the stomach; also, a large, strong box.
 chicken | noun | A farm bird that lays eggs.
@@ -217,6 +233,7 @@ clear | adjective | Easy to see through, or easy to understand.
 clear | verb | To take away what is in the way, as from a table or a road.
 clearer | adjective | comparative form of clear
 clearing | noun | An open space in a forest, without trees.
+cleavage | noun | The way that a mineral, a rock or a cell splits.
 clever | adjective | Quick to learn and understand; smart.
 close | adjective | Near; not far away.
 close | verb | To shut something, such as a door or a book.
@@ -229,6 +246,7 @@ coding | noun | Writing instructions for a computer.
 coincide | verb | To happen at the same time.
 coincidence | noun | Two things happening at the same time, only by chance.
 collects | verb | third-person singular simple present indicative of collect
+combava | noun | A small, bumpy green fruit, like a lime, that's used in Asian cooking.
 combination | noun | Two or more things put together.
 combinations | noun | plural of combination
 comes | verb | third-person singular simple present indicative of come
@@ -292,12 +310,14 @@ control | verb | To decide what someone or something does.
 control | noun | The power to decide what happens.
 controlling | verb | present participle and gerund of control
 converts | verb | third-person singular simple present indicative of convert
+coolitude | noun | The shared culture of people whose families were sent from India or China to work far away.
 coordinate | verb | To make people or things work well together.
 coordinate | noun | One of the numbers that tell where a point is on a map.
 coped | verb | simple past and past participle of cope
 copes | verb | third-person singular simple present indicative of cope
 coping | verb | present participle and gerund of cope
 corporate | adjective | Of or for a large company.
+cottontail | noun | An American rabbit with a short, white, fluffy tail.
 cough | verb | To push air out of the lungs suddenly and loudly, as when you have a cold.
 could | verb | simple past of can
 counter | noun | The long, flat surface in a shop or a kitchen.
@@ -308,7 +328,9 @@ court | noun | The place where a judge hears cases; also, the area where tennis 
 cousin | noun | A child of your aunt or uncle.
 covers | verb | third-person singular simple present indicative of cover
 cow | noun | A large farm animal that gives milk.
+cowpie | noun | A round, flat piece of cow dung.
 craft | noun | Something made by hand with skill; also, a boat, plane or spaceship.
+crapo | noun | A toad: a word from Trinidad and other islands in the Caribbean.
 creator | noun | A person who makes something new.
 credit | noun | Praise for something that you did; also, buying now and paying later.
 crisp | adjective | Firm, dry and easy to break, like a fresh cracker.
@@ -316,6 +338,7 @@ critical | adjective | Very important; also, saying what is wrong with something
 cross | noun | A shape made of two lines that go over each other, such as a plus sign.
 crossing | noun | A place to go over a road, a river or a railroad.
 crossroad | noun | A place where two streets meet and go on.
+crudware | noun | Computer programs that are bad, or that nobody asked for.
 crush | verb | To press something so hard that it breaks or goes flat.
 crying | verb | present participle and gerund of cry
 cue | noun | A signal to start doing something; also, the long stick used to play pool.
@@ -329,6 +352,7 @@ cutting | verb | present participle and gerund of cut
 cycling | noun | Riding a bike, as a sport or to get around.
 cylinder | noun | A shape like a can or a tube.
 dares | verb | third-person singular simple present indicative of dare
+darn | verb | To mend a hole in clothes with thread.
 dash | verb | To run somewhere in a hurry.
 dash | noun | A short line used in writing; also, a small amount of something, such as salt.
 date | noun | A day, such as June 5; also, a time when two people go out together, or a sweet brown fruit.
@@ -368,6 +392,7 @@ digest | verb | To turn food in your stomach into something that your body can u
 digit | noun | One of the numbers from 0 to 9; also, a finger or a toe.
 digital | adjective | Stored or shown as numbers, as in computers and modern clocks.
 digs | verb | third-person singular simple present indicative of dig
+dike | noun | A long wall that keeps water from the sea or a river off the land; also, a ditch.
 dip | verb | To put something into a liquid for a moment, such as a chip into sauce.
 directed | verb | simple past and past participle of direct
 direction | noun | The way that something goes or points, such as north.
@@ -388,8 +413,10 @@ documentary | noun | A film or a TV program about real people and events.
 dominant | adjective | Stronger or more important than the others.
 done | verb | past participle of do
 dons | verb | third-person singular simple present indicative of don
+doodah | noun | A small thing whose name you can't remember.
 doors | noun | plural of door
 dots | noun | plural of dot
+draggletail | noun | An untidy woman whose skirt drags in the dirt.
 drains | verb | third-person singular simple present indicative of drain
 dramatic | adjective | Exciting and full of strong feelings; also, sudden and big.
 draw | verb | To make a picture with a pencil or a pen.
@@ -401,6 +428,7 @@ dripping | verb | present participle and gerund of drip
 drips | verb | third-person singular simple present indicative of drip
 driving | verb | present participle and gerund of drive
 drove | verb | simple past of drive
+drug | noun | A medicine; also, something that people take because of what it does to their mind.
 dug | verb | simple past and past participle of dig
 earth | noun | The planet we live on; also, soil.
 easy | adjective | Not hard to do.
@@ -439,6 +467,7 @@ esoteric | adjective | Understood by only a few people with special knowledge.
 establish | verb | To start something that is meant to last, such as a company.
 estate | noun | A large house with a lot of land around it; also, all that someone owns when they die.
 estimated | verb | simple past and past participle of estimate
+euthanasia | noun | Ending the life of a very sick person or animal without pain, so that they don't suffer.
 evenly | adverb | In equal parts, or with the same amount everywhere.
 ever | adverb | At any time.
 everybody | pronoun | All the people; nobody is left out.
@@ -495,6 +524,7 @@ faster | adjective | comparative form of fast
 fatal | adjective | Causing death.
 feasible | adjective | That can be done without too much trouble or money.
 federal | adjective | About the government of a whole country, and not of one state.
+feeder | noun | A thing that gives out food, such as a box of seeds for birds; also, someone who feeds.
 feeds | verb | third-person singular simple present indicative of feed
 feeling | noun | Something that you notice inside yourself, such as joy or fear.
 fell | verb | simple past of fall
@@ -511,6 +541,7 @@ financially | adverb | In a way that has to do with money.
 finding | verb | present participle and gerund of find
 fines | noun | plural of fine
 finished | verb | simple past and past participle of finish
+firetruck | noun | A large vehicle that takes firefighters and water to a fire.
 firing | verb | present participle and gerund of fire
 fit | verb | To be the right size and shape for someone or something.
 fit | adjective | Healthy and strong, as someone who does sports is.
@@ -520,7 +551,9 @@ flaw | noun | Something wrong that keeps a thing from being perfect.
 flied | verb | simple past and past participle of fly
 flies | verb | third-person singular simple present indicative of fly
 flight | noun | A trip in an airplane.
+flipping | verb | present participle and gerund of flip
 floats | verb | third-person singular simple present indicative of float
+flogging | noun | Beating someone with a whip or a stick, as a punishment.
 flower | noun | The colorful part of a plant, often with a sweet smell.
 flowing | verb | present participle and gerund of flow
 flown | verb | past participle of fly
@@ -533,6 +566,7 @@ for | preposition | Meant to be given to, or used by.
 forced | verb | simple past and past participle of force
 forcing | verb | present participle and gerund of force
 forgotten | verb | past participle of forget
+forking | adjective | Splitting into two or more parts, like a road or a branch.
 fortunate | adjective | Lucky.
 fortune | noun | A very large amount of money; also, luck.
 found | verb | simple past and past participle of find
@@ -544,6 +578,7 @@ frantic | adjective | Very hurried, worried and excited.
 freely | adverb | Without being stopped or held back.
 french | adjective | From or about France, its people or their language.
 friend | noun | Someone you know well and like a lot.
+frigging | verb | present participle and gerund of frig
 frowns | verb | third-person singular simple present indicative of frown
 frying | verb | present participle and gerund of fry
 fuller | adjective | comparative form of full
@@ -557,6 +592,9 @@ gathers | verb | third-person singular simple present indicative of gather
 generally | adverb | In most cases; usually.
 generation | noun | All the people who were born at about the same time.
 generator | noun | A machine that makes electricity.
+girlie | adjective | Like a girl, or made for girls.
+girlie | noun | A young girl.
+girly | adjective | Like a girl, or made for girls.
 given | verb | past participle of give
 giving | verb | present participle and gerund of give
 glass | noun | The hard, clear material that windows are made of; also, something to drink from.
@@ -564,8 +602,11 @@ glue | noun | Something sticky used to join things together.
 gods | noun | plural of god
 going | verb | present participle and gerund of go
 good | adjective | Nice, kind or of high quality.
+goomba | noun | A close friend, above all among Italian Americans.
+goombah | noun | A close friend, above all among Italian Americans.
 got | verb | simple past and past participle of get
 gotten | verb | past participle of get
+goulash | noun | A stew from Hungary, with meat, vegetables and a red spice called paprika.
 gown | noun | A long, formal dress.
 grand | adjective | Large, beautiful and important.
 graphics | noun | The pictures in a video game or on a screen.
@@ -607,10 +648,15 @@ hopefully | adverb | If all goes well.
 hopes | verb | third-person singular simple present indicative of hope
 horizontal | adjective | Flat and level, like the line where the sky meets the sea.
 horizontally | adverb | From side to side, like the line where the sky meets the sea.
+horlicks | noun | A hot drink made from malted milk; also, a mess.
 horrible | adjective | Very bad; awful; frightening.
 hotel | noun | A building where travelers pay to stay in a room.
+hug | noun | What you give when you put your arms around someone to show love or friendship.
+hug | verb | To put your arms around someone to show love or friendship.
+hun | noun | Short for honey: a friendly word for someone you like.
 hunts | verb | third-person singular simple present indicative of hunt
 hurry | verb | To move or do something fast, because there isn't much time.
+hyper | adjective | Very excited and full of energy, like a child who has had too much sugar.
 hysterical | adjective | Laughing or crying wildly, with no control; also, very funny.
 icon | noun | A small picture on a screen that you tap or click to open something.
 idea | noun | A thought or a plan that comes into your mind.
@@ -638,6 +684,7 @@ infallible | adjective | Never wrong.
 inflation | noun | A rise in prices over time.
 inform | verb | To tell someone about something.
 information | noun | Facts about someone or something.
+ingle | noun | A fire burning in a fireplace.
 input | noun | What is typed or sent into a computer; also, an idea or opinion that someone gives.
 insert | verb | To put something into something else.
 inserts | verb | third-person singular simple present indicative of insert
@@ -667,18 +714,24 @@ isolates | verb | third-person singular simple present indicative of isolate
 issue | noun | A problem or a subject that people talk about; also, one number of a magazine.
 issuing | verb | present participle and gerund of issue
 itself | pronoun | Used when an animal or a thing does something to that same animal or thing.
+jinnet | noun | A female donkey; also, a small horse from Spain.
 joint | noun | A place where two bones meet, such as the knee.
 joint | adjective | Shared or done by two or more people.
 journalist | noun | A person who writes news for papers, websites or TV.
+jugged | adjective | Cooked slowly in a covered pot, as rabbit often is.
 junction | noun | A place where roads or railroad lines meet.
+jungalist | noun | A fan of jungle, a fast kind of dance music.
 justifiable | adjective | That can be explained with a good reason.
 justified | verb | simple past and past participle of justify
 justify | verb | To give a good reason for something.
+kaferita | noun | A kind of sorghum, a tall grass that's grown for its grain.
 keen | adjective | Very interested and eager.
 keeping | verb | present participle and gerund of keep
 kind | adjective | Friendly, gentle and helpful to others.
 kind | noun | A type.
 king | noun | A man who rules a country and wears a crown.
+kink | noun | A sharp bend in something that should be straight, like a hose or a wire.
+kink | verb | To bend sharply, the way a hose does when no water can get through.
 kit | noun | A set of tools or parts for a job.
 knight | noun | A soldier in armor on a horse, long ago.
 lab | noun | A room where scientists do experiments.
@@ -689,6 +742,7 @@ largely | adverb | Mostly.
 lasts | verb | third-person singular simple present indicative of last
 latter | adjective | The second of two things just named.
 laughs | verb | third-person singular simple present indicative of laugh
+lavaliere | noun | A piece of jewelry that hangs from a chain around the neck.
 laying | verb | present participle and gerund of lay
 lays | verb | third-person singular simple present indicative of lay
 leach | verb | To be carried out of the soil or a material by water passing through it.
@@ -752,6 +806,7 @@ lying | verb | present participle and gerund of lie
 lyric | noun | Some of the words of a song.
 magic | noun | Tricks that look impossible, or strange powers in stories.
 magical | adjective | Done with spells and secret powers; also, wonderful.
+maidenhair | noun | A fern with thin black stems and small, delicate leaves.
 mail | noun | Letters and packages that are sent and delivered.
 mailed | verb | simple past and past participle of mail
 mails | verb | third-person singular simple present indicative of mail
@@ -768,6 +823,7 @@ match | noun | A small stick that makes a flame when you strike it; also, a game
 material | noun | What something is made of, such as wood or cotton.
 matter | verb | To be important.
 matter | noun | What everything around us is made of: solids, liquids and gases.
+mattery | adjective | Full of pus, the thick yellow liquid in an infected cut.
 mean | adjective | Not kind.
 mean | verb | To stand for something, as a word or a sign does; also, to do something on purpose.
 meaning | noun | What a word says, or what a sign stands for.
@@ -782,6 +838,7 @@ mention | verb | To say something about a thing or a person, without going into 
 mice | noun | plural of mouse
 might | verb | Used for something that is possible but not sure.
 might | noun | Power or strength.
+milkman | noun | A person who brings milk to people's homes.
 minding | verb | present participle and gerund of mind
 mine | pronoun | Belonging to me.
 mine | noun | A deep hole where coal or gold is dug.
@@ -880,6 +937,7 @@ parts | noun | plural of part
 party | noun | A gathering where people eat, dance and have fun; also, a political group.
 passes | verb | third-person singular simple present indicative of pass
 paste | noun | A soft, sticky mixture; also, glue for paper.
+pastie | noun | A small pie filled with meat and vegetables that you can hold in your hand.
 patient | adjective | Willing to wait, or to go on trying, without getting angry.
 patient | noun | A person who is being treated by a doctor.
 pattern | noun | Lines, shapes or colors that repeat.
@@ -908,6 +966,9 @@ petty | adjective | Small and not important.
 photo | noun | A picture taken with a camera.
 physicist | noun | A scientist who studies matter, energy, light and forces.
 pick | verb | To choose; also, to take fruit or flowers from a plant.
+piddle | verb | To waste time; also, a child's word for "to pee".
+piddle | noun | Something small that doesn't matter; also, a child's word for pee.
+piled | verb | simple past and past participle of pile
 pilot | noun | A person who flies a plane.
 pipe | noun | A long tube that water or gas flows through.
 pipes | noun | plural of pipe
@@ -928,7 +989,10 @@ pointless | adjective | With no purpose; not worth doing.
 polish | verb | To rub something until it shines.
 polishes | verb | third-person singular simple present indicative of polish
 politically | adverb | In a way that has to do with the government and elections.
+pooey | adjective | Like poo, or smelling like it: a child's word.
+poofteenth | noun | A tiny amount: an Australian word.
 pool | noun | A place filled with water for swimming; also, a table game with balls and long sticks.
+poopy | adjective | Dirty with poop, or like it: a child's word.
 pops | verb | third-person singular simple present indicative of pop
 pose | verb | To stay still while someone takes your photo or paints you.
 posed | verb | simple past and past participle of pose
@@ -937,6 +1001,7 @@ positioned | verb | simple past and past participle of position
 positive | adjective | Good or hopeful; also, more than zero.
 possession | noun | Something that you own.
 post | noun | A strong piece of wood or metal that stands in the ground; also, a message put online.
+powder | noun | A dry material made of very tiny grains, like flour.
 praying | verb | present participle and gerund of pray
 precaution | noun | Something that you do to keep bad things from happening.
 precedence | noun | Being more important than something else, and so coming first.
@@ -976,6 +1041,8 @@ pumps | verb | third-person singular simple present indicative of pump
 punt | verb | To drop a ball from your hands and kick it before it hits the ground.
 pushes | verb | third-person singular simple present indicative of push
 pushing | verb | present participle and gerund of push
+pusscat | noun | A cat: a child's word.
+pussycat | noun | A cat: a child's word; also, a gentle person.
 putting | verb | present participle and gerund of put
 qualify | verb | To be good enough, or to pass a test, to do something.
 qualifying | verb | present participle and gerund of qualify
@@ -1005,6 +1072,7 @@ rants | verb | third-person singular simple present indicative of rant
 rash | noun | Red, itchy spots on the skin.
 rash | adjective | Acting too quickly, without thinking about what may happen.
 rates | noun | plural of rate
+ratfaced | adjective | Having a face that looks like a rat's.
 reaches | verb | third-person singular simple present indicative of reach
 reactor | noun | The part of a nuclear power plant where the heat is made.
 reader | noun | A person who enjoys books, or who is looking at a text.
@@ -1027,6 +1095,8 @@ redistribute | verb | To share something out again, in a different way.
 reference | noun | A book or a page where you look for facts; also, a letter that says how well someone works.
 reflect | verb | To throw back light, as a mirror does; also, to think about something for a long time.
 refreshment | noun | A cool drink or a small snack.
+reft | verb | simple past and past participle of reave
+reft | noun | A crack or a split in something.
 refuse | verb | To say no to something.
 regard | verb | To think of someone or something in a certain way.
 register | verb | To put your name on an official list.
@@ -1101,6 +1171,7 @@ roads | noun | plural of road
 robot | noun | A machine that can move and do jobs by itself.
 rode | verb | simple past of ride
 rolled | verb | simple past and past participle of roll
+rollicking | adjective | Noisy, lively and full of fun.
 rolls | verb | third-person singular simple present indicative of roll
 roman | adjective | Of the ancient people from Italy who ruled a large part of Europe.
 room | noun | A part of a building with walls and a door of its own; also, empty space.
@@ -1115,10 +1186,13 @@ rub | verb | To move your hand back and forth over something while you press on 
 ruled | verb | simple past and past participle of rule
 runs | verb | third-person singular simple present indicative of run
 rushes | verb | third-person singular simple present indicative of rush
+rut | noun | A deep track that wheels leave in soft ground.
+rut | noun | The time of year when male deer fight over the females.
 sacrifice | noun | Giving up something important, to help someone or to get something better.
 sadden | verb | To make someone unhappy.
 said | verb | simple past and past participle of say
 sales | noun | plural of sale
+sandhiller | noun | A sandhill crane: a tall gray bird with a red forehead.
 sat | verb | simple past and past participle of sit
 satellite | noun | A machine in space that travels around Earth; also, a moon.
 saved | verb | simple past and past participle of save
@@ -1129,11 +1203,17 @@ say | verb | To speak words.
 scale | noun | A machine that shows how heavy something is; also, one of the small, hard plates on a fish.
 scanner | noun | A machine that makes a digital copy of a page or a photo.
 scans | verb | third-person singular simple present indicative of scan
+scanty | adjective | Less than you need, or very small.
 scares | verb | third-person singular simple present indicative of scare
+scatophagous | adjective | Eating dung, as some beetles and flies do.
 scene | noun | A part of a play or a film that happens in one place.
 screen | noun | The flat part of a TV, a phone or a computer that shows the pictures.
 screwing | noun | Fastening something with a small metal pin that you turn.
+scrimp | verb | To spend as little money as you can.
+scrimps | verb | third-person singular simple present indicative of scrimp
 script | noun | The words of a film or a play.
+scud | verb | To move along fast and smoothly, like clouds in a strong wind.
+scuzzbag | noun | A dirty or unpleasant person.
 seal | noun | An animal with a smooth coat that swims well and eats fish.
 seal | verb | To close something tightly.
 sealing | verb | present participle and gerund of seal
@@ -1169,6 +1249,7 @@ shares | verb | third-person singular simple present indicative of share
 sharing | verb | present participle and gerund of share
 shed | noun | A small building for tools or bikes, often in a back yard.
 shed | verb | To lose hair, skin or leaves.
+shedload | noun | A very large amount: a British word.
 shoots | verb | third-person singular simple present indicative of shoot
 shortening | verb | present participle and gerund of shorten
 shortest | adjective | superlative form of short
@@ -1180,10 +1261,12 @@ sigh | verb | To let out a long, deep breath because you are sad, tired or bored
 sighting | noun | Seeing something that many people look for, such as a whale.
 sign | noun | A board with words or a picture that tells people something.
 signal | noun | A sign, a sound or a light that tells people something.
+signare | noun | In old Senegal, a rich woman of a mixed African and French family.
 significant | adjective | Large or important enough to be noticed.
 singers | noun | plural of singer
 singles | noun | A tennis match between two players; also, people who aren't married.
 sinister | adjective | That seems evil or dangerous.
+sissy | noun | A pet name for a sister.
 sit | verb | To rest on a chair or on the ground, with your back up.
 site | noun | A place where something is or was built; also, a group of pages on the internet.
 sits | verb | third-person singular simple present indicative of sit
@@ -1193,6 +1276,7 @@ slice | noun | A thin, flat piece cut from something, such as bread or cake.
 slightly | adverb | A little; only by a small amount.
 slips | verb | third-person singular simple present indicative of slip
 sloppy | adjective | Done without care; messy.
+sloven | noun | A person who is always dirty or untidy.
 smart | adjective | Clever; quick to learn.
 smash | verb | To break something into many pieces with a loud noise.
 smile | verb | To turn up the corners of your mouth because you are happy.
@@ -1200,6 +1284,7 @@ smiles | verb | third-person singular simple present indicative of smile
 smiling | verb | present participle and gerund of smile
 snag | noun | A small problem that nobody expected.
 sneaks | verb | third-person singular simple present indicative of sneak
+snows | noun | plural of snow
 soap | noun | What you use with water to wash your hands.
 social | adjective | About people living and doing things together; also, friendly and outgoing.
 solution | noun | The answer to a problem.
@@ -1233,6 +1318,7 @@ spring | noun | The season after winter, when flowers start to grow.
 springs | noun | plural of spring
 stable | noun | A building where horses are kept.
 stable | adjective | Steady; not likely to fall, move or change.
+stacked | adjective | Put in a pile, one on top of another.
 stage | noun | The place in a theater where the actors stand; also, one step of something longer.
 stale | adjective | Old and no longer fresh, as hard bread is.
 stall | noun | A small shop with an open front, as at a market; also, a place for one animal in a barn.
@@ -1258,6 +1344,9 @@ stops | verb | third-person singular simple present indicative of stop
 store | noun | A place where you buy things.
 strain | verb | To hurt a muscle by using it too much.
 strain | noun | Pressure or worry from having too much to do.
+straithanded | adjective | Not willing to spend or give much; stingy.
+streel | verb | To walk along slowly, with something trailing on the ground.
+streels | verb | third-person singular simple present indicative of streel
 stress | noun | The worried feeling of having too much to do.
 strict | adjective | Making sure that rules are always followed.
 strictly | adverb | In a way that follows every rule.
@@ -1335,6 +1424,7 @@ terminally | adverb | In a way that ends in death, as some illnesses do.
 terminology | noun | The special words that are used in a subject.
 terrible | adjective | Very, very bad.
 text | noun | Written words; also, a short message sent by phone.
+thang | noun | A thing, written the way some people say it.
 theirs | pronoun | The one or ones that belong to them.
 theology | noun | The study of God and religion.
 theoretical | adjective | Based on ideas, not on tests or real life.
@@ -1436,6 +1526,7 @@ variable | noun | Something that can change; in math, a letter that stands for a
 variety | noun | Many different kinds of things together.
 vegetable | noun | A plant that you eat, such as a carrot or a potato.
 velocity | noun | Speed in a certain direction.
+verkakte | adjective | In a very bad state, or not working: a word from Yiddish.
 vertically | adverb | Straight up and down.
 via | preposition | By way of; passing through.
 viable | adjective | That can work or succeed, as a plan can.
@@ -1505,6 +1596,7 @@ approximate (for its forms) | verb | To work out a number that is close to the r
 back (for its forms) | verb | To move backward, or to support someone or something.
 be (for its forms) | verb | To exist, or to have a certain quality, state or place.
 bear (for its forms) | verb | To carry or hold something, to put up with it, or to give birth.
+bot (for its forms) | verb | To use a computer program to play a game or do a job for you.
 campaign (for its forms) | verb | To try hard, over some time, to win votes or to change something.
 class (for its forms) | verb | To put something in a group with others like it.
 constant (for its forms) | noun | Something that never changes; in math, a number that stays the same.
@@ -1520,6 +1612,7 @@ forward (for its forms) | verb | To send a letter or an email that you got on to
 function (for its forms) | verb | To work the way it should.
 go (for its forms) | verb | To move from one place to another.
 he (for its forms) | noun | A male animal or person.
+horlicks (for its forms) | verb | To make a mess of something.
 input (for its forms) | verb | To type facts or numbers into a computer.
 interface (for its forms) | verb | To connect two computers or machines, so that they work together.
 issue (for its forms) | verb | To give out or publish something.
@@ -1542,6 +1635,7 @@ rout (for its forms) | verb | To beat an army or a team completely.
 schedule (for its forms) | verb | To plan something for a certain time.
 score (for its forms) | verb | To win points in a game.
 share (for its forms) | verb | To let others use or have some of what you have.
+sissy (for its forms) | adjective | Not brave, or easily scared.
 sound (for its forms) | verb | To make a noise; also, to seem.
 spare (for its forms) | verb | To give something that you can do without; also, to not hurt someone.
 speed (for its forms) | verb | To go fast.

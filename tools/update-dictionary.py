@@ -129,6 +129,28 @@ for table in tables.values():
             old = [item for item in before[file_of(base)].get(base, []) if item.startswith(f'{pos}|')]
             if old:
                 tables[file_of(base)].setdefault(f'{base} {pos}', old)
+
+
+def pointed_to():
+    """The entries like "desert verb" that the game can still show: those that a word there points to, itself or
+    through another one (as meaningBehind() in js/definitions.js looks for them)."""
+    seen = set()
+    queue = [item for table in tables.values() for key, meanings in table.items() if ' ' not in key for item in meanings]
+    while queue:
+        pos, meaning = queue.pop().split('|', 1)
+        base = points_to(meaning)
+        key = f'{base} {pos}'
+        if base and key not in seen and not means(base, pos):
+            seen.add(key)
+            queue += tables.get(file_of(base), {}).get(key, [])
+    return seen
+
+
+# The rest were for words that have left the dictionary, or have another meaning now
+wanted = pointed_to()
+for table in tables.values():
+    for key in [key for key in table if ' ' in key and key not in wanted]:
+        del table[key]
 for name, table in tables.items():
     if table != before[name]:
         write_table(name, table)

@@ -10,7 +10,7 @@
 // some letters are found by reading along it (formable), and the Dictionary
 // page takes the words it shows, a page at a time, from where they are
 // (range). Before, every file was split into a list and copied into a Set:
-// 459,000 strings twice over for a 12-letter level. That took a slow phone
+// over 450,000 strings twice over for a 12-letter level. That took a slow phone
 // most of a second, in several long stops, just as a level started.
 //
 // The moderation page's Words tab can take words out or add new ones; those
@@ -330,8 +330,8 @@ export const Dictionary = {
    * are: { total: how many, next(count): the next `count` of them (fewer at
    * the end) }. Only the lengths already loaded are looked at (loadAll first).
    * Each file's matches are one run, found by binary search; next() takes the
-   * smallest word at the front of those runs each time, so a 459,000-word
-   * list in one order never has to be built.
+   * smallest word at the front of those runs each time, so a list of all the
+   * words in one order (over 450,000) never has to be built.
    */
   range(prefix = '', length = 0) {
     // is this word of the length asked for? (every word is, when no length was
