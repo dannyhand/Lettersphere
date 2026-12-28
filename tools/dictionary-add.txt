@@ -1,6 +1,6 @@
 # Words added to the dictionary by hand, with the meaning the game shows for each:
-# names from fantasy and sci-fi stories and games, a few short everyday words, and
-# any word that should have only our meaning.
+# names from fantasy and sci-fi stories and games, everyday words that a full
+# rebuild leaves out, and any word that should have only our meaning.
 #
 #   word, plural | part of speech | meaning
 #
@@ -22,6 +22,223 @@ nerd | noun | Someone deeply interested in a subject or hobby.
 noice | adjective | Nice.
 org, orgs | noun | Short for organization.
 rom, roms | noun | Read-only memory, an electronics component.
+
+# ---- Everyday words that Wiktionary's labels keep out ----
+# (It marks every meaning they have as unkind, old, or short for something, or has them only with a capital
+# letter. The plurals of many were in all along: "corgis", but not "corgi".)
+adonis, adonises | noun | A very handsome young man.
+aesthete | noun | A person who loves beautiful things, such as art and music.
+akita, akitas | noun | A large, strong dog from Japan with a curled tail.
+alimony, alimonies | noun | Money that someone has to pay to a former husband or wife.
+amateurish | adjective | Not done well, as if by someone with little training.
+amateurism | noun | Doing something for the love of it, not for money.
+arriviste, arrivistes | noun | Someone who has just become rich or important, and is pushy about it.
+asdic, asdics | noun | An early kind of sonar, which found submarines by sound.
+azalea | noun | A garden bush with many bright flowers, often pink, red or white.
+barfly | noun | A person who spends a lot of time in bars.
+belle, belles | noun | A beautiful girl or woman; the belle of the ball is the most beautiful one there.
+benedictine, benedictines | noun | A monk or a nun who lives by the rules of Saint Benedict.
+betcha | contraction | Short for bet you.
+bidet, bidets | noun | A low basin in some bathrooms, to wash in after using the toilet.
+blather | verb | To talk for a long time without saying anything that matters.
+bootlick | verb | To flatter powerful people, to get something from them.
+bootlicker, bootlickers | noun | A person who flatters powerful people, to get something from them.
+bucktooth | noun | An upper front tooth that sticks out.
+bucktoothed | adjective | With upper front teeth that stick out.
+cakehole | noun | A slang word for the mouth.
+caoutchouc, caoutchoucs | noun | Natural rubber, made from the milky juice of some trees.
+carb | noun | Short for carbohydrate: bread, rice and potatoes are full of them.
+carpetbagger | noun | Someone who comes to a place only to get power or money there.
+cauli | noun | Short for cauliflower.
+chauvinism | noun | The belief that your own country, group or sex is better than all others.
+chauvinistic | adjective | Sure that your own country, group or sex is better than all others.
+chimp | noun | Short for chimpanzee.
+choc | noun | Short for chocolate.
+chowderhead | noun | A silly or stupid person.
+cockateel, cockateels | noun | Another way to spell cockatiel, a small parrot with a crest.
+communiques | noun | plural of communique
+condo | noun | An apartment that belongs to the person who lives there. Short for condominium.
+confab | noun | A friendly chat.
+corgi | noun | A small dog from Wales, with short legs and big ears.
+coulda | contraction | Short for could have.
+cronyism | noun | Giving good jobs to friends instead of to the best people.
+cultish | adjective | Like a cult, whose members do whatever their leader says.
+deutschemark | noun | The money that Germany used before the euro.
+diminuendi | noun | plural of diminuendo
+dimwit | noun | A stupid person.
+ditz | noun | A silly, forgetful person.
+dixieland | noun | A lively kind of jazz that began in New Orleans.
+doberman, dobermans | noun | A large, slim dog, usually black and brown, often kept as a guard.
+domesday | noun | An old way to spell doomsday, the day when the world ends.
+dracaena, dracaenas | noun | A plant with long, thin leaves that many people keep indoors.
+dracena, dracenas | noun | Another way to spell dracaena, a plant that many people keep indoors.
+dreamboat, dreamboats | noun | A very attractive person, usually a man.
+drunkard | noun | A person who often drinks too much alcohol.
+durum | noun | A hard kind of wheat that pasta is made from.
+dweeb | noun | A dull person who is awkward with others.
+dysfunction, dysfunctions | noun | When something, such as a part of the body, doesn't work as it should.
+emfs | noun | plural of emf
+esports | noun | Video games played as a sport, by teams and in front of a crowd.
+essayer | noun | Someone who tries something.
+eulogiser, eulogisers | noun | Another way to spell eulogizer, someone who gives a speech full of praise.
+eurozone | noun | All of the countries that use the euro as their money.
+extenuate | verb | To give a reason that makes something wrong seem less bad.
+fermi, fermis | noun | A tiny unit of length, for measuring the middle of atoms.
+fluxmeter, fluxmeters | noun | A tool that measures how much magnetism goes through something.
+fraught | adjective | Full of problems, danger or worry.
+freeload | verb | To let other people pay for you, again and again.
+fussbudget | noun | A person who worries and complains about small things.
+galoot | noun | A big, clumsy person.
+gangsta | noun | A member of a gang; also, a kind of rap music about life in gangs.
+geeky | adjective | Very interested in computers, science or games.
+gerrymander | verb | To draw the borders of voting areas so that one party wins more easily.
+ginseng, ginsengs | noun | A plant whose thick root is used in teas and medicines, above all in Asia.
+gladstone, gladstones | noun | A travel bag that opens into two halves.
+goodlier | adjective | comparative form of goodly: more goodly
+goodliest | adjective | superlative form of goodly: most goodly
+grandstander | noun | A person who shows off to win the praise of a crowd.
+guerilla, guerillas | noun | Another way to spell guerrilla, a fighter in a small, hidden army.
+gussied | verb | simple past and past participle of gussy
+hafta | contraction | Short for have to.
+hansom | noun | A light carriage with two wheels, used as a taxi in the days of horses.
+hellhole | noun | A very unpleasant place.
+highbrow | adjective | Serious, and made for people who know a lot about art or books.
+hipbath, hipbaths | noun | A small bath to sit in, with water up to the hips.
+hollandaise, hollandaises | noun | A yellow sauce made of egg yolks, butter and lemon.
+hothead | noun | A person who gets angry fast, or acts without thinking.
+illuminati | noun | People who claim to have special knowledge; also, a secret group in many stories.
+ionisable | adjective | Another way to spell ionizable: able to get an electric charge, as atoms can.
+jobsworth | noun | Someone at work who sticks to every small rule, even when that helps nobody.
+killjoy | noun | A person who spoils the fun of others.
+klutz | noun | A clumsy person.
+klutzy | adjective | Clumsy; always dropping things or bumping into them.
+knucklehead | noun | A silly or stupid person.
+lambada, lambadas | noun | A fast dance from Brazil, danced close together.
+landlubber | noun | A sailor's word for someone who knows nothing about the sea.
+lanky | adjective | Tall and thin, with long arms and legs.
+lapis, lapises | noun | A bright blue stone used in jewelry. Short for lapis lazuli.
+lav | noun | Short for lavatory.
+lazuli, lazulis | noun | A bright blue stone used in jewelry, also called lapis lazuli.
+legalese | noun | The long, difficult words that lawyers write.
+limier | adjective | comparative form of limy: more limy
+limo | noun | A long, expensive car with a driver. Short for limousine.
+lino | noun | A smooth, hard covering for floors. Short for linoleum.
+loadstar | noun | Another way to spell lodestar, a star that sailors steer by.
+loony | adjective | Very silly or strange.
+loran, lorans | noun | An old system that let ships and planes find where they were, by radio.
+lotsa | contraction | Short for lots of.
+lotta | contraction | Short for lot of, as in "a lotta fun".
+loudmouth | noun | A person who talks too much and too loudly, often to boast.
+lunkhead | noun | A slow or stupid person.
+mac | noun | A raincoat. Short for mackintosh.
+magnifico, magnificos, magnificoes | noun | A very important person.
+mako, makos | noun | A large shark, and the fastest one.
+mammon | noun | Money and riches, when people love them too much.
+marchpane | noun | An old word for marzipan, a sweet paste made of almonds.
+megamouth | noun | A rare shark of the deep sea, with a huge mouth.
+milquetoast | noun | A shy person who never dares to say no.
+minke | noun | One of the smallest of the big whales.
+montgolfier, montgolfiers | noun | An early hot-air balloon, named after the two brothers who made it.
+nanotech | noun | Making things from parts that are far too small to see. Short for nanotechnology.
+neoliberal, neoliberals | noun | Someone who thinks that free trade and few rules for business are best.
+nerdy | adjective | Very interested in things like computers or science, and proud of it.
+nimrod | noun | A silly or stupid person; also, a good hunter.
+nincompoop | noun | A silly or stupid person.
+ninepence, ninepences | noun | Nine pennies, a small amount of old British money.
+numbskull | noun | A stupid person.
+numskull, numskulls | noun | Another way to spell numbskull, a stupid person.
+oaf | noun | A big, clumsy person who is often rude.
+obsolescent | adjective | Going out of use, because something newer is better.
+orang | noun | Short for orangutan.
+oughta | contraction | Short for ought to.
+panto | noun | A funny Christmas show for children in Britain. Short for pantomime.
+paraboloid, paraboloids | noun | The shape of a satellite dish, which brings waves together at one point.
+pekinese, pekineses | noun | Another way to spell pekingese, a very small dog with long hair and a flat face.
+pekingese, pekingeses | noun | A very small dog with long hair and a flat face, first kept in China.
+philistine | noun | A person who doesn't care about art, music or books.
+physio | noun | Someone who helps people to move well again after an injury. Short for physiotherapist.
+picante | adjective | Hot and spicy, like some sauces.
+pigheaded | adjective | Very stubborn, and never willing to change your mind.
+platonic | adjective | Of love, warm and close but only as friends.
+plumier | adjective | comparative form of plumy: more plumy
+plumiest | adjective | superlative form of plumy: most plumy
+pointblank | adjective | From very close; also, very direct: a pointblank refusal is a clear no.
+politico | noun | A politician, or someone else who works in politics.
+postgrad | noun | A student who already has a degree. Short for postgraduate.
+preciosity, preciosities | noun | Speaking or writing with too much care, so that it doesn't sound natural.
+prentice, prentices | noun | An old word for apprentice, someone who learns a trade by working in it.
+pressuriser, pressurisers | noun | Another way to spell pressurizer, a machine that keeps up the pressure.
+prob | noun | Short for problem.
+prof | noun | Short for professor.
+puritan | noun | A person with very strict ideas, who thinks that too much fun is wrong.
+quango | noun | In Britain, a group that the government pays for but doesn't run itself.
+queso, quesos | noun | A warm dip of melted cheese, often with chili peppers in it.
+reexplained | verb | simple past and past participle of reexplain
+reexplains | verb | third-person singular simple present indicative of reexplain
+regex | noun | A pattern that finds text, for programmers. Short for regular expression.
+robocaller | noun | Someone who uses a machine to phone many people with a recorded message.
+romaine | noun | A kind of lettuce with long, crisp leaves.
+romeos | noun | plural of romeo
+rugrat | noun | A small child.
+savescum | verb | To load an old save of a game again and again, until it goes well.
+schnozes | noun | plural of schnoz
+seltzer | noun | Water with bubbles in it.
+sennight, sennights | noun | An old word for a week: seven nights.
+setsquare, setsquares | noun | A flat triangle for drawing straight lines and corners.
+sevenpence, sevenpences | noun | Seven pennies, a small amount of old British money.
+shiba, shibas | noun | A small dog from Japan that looks a bit like a fox.
+shoulda | contraction | Short for should have.
+showbiz | noun | The business of making films, music and shows. Short for show business.
+sidestroked | verb | simple past and past participle of sidestroke
+sidestroking | verb | present participle and gerund of sidestroke
+simpleton | noun | A person who isn't clever and is easy to fool.
+sirrah | noun | An old name for a servant, or for a man whom the speaker looked down on.
+slenderise | verb | Another way to spell slenderize, to make something thinner.
+slenderised | verb | simple past and past participle of slenderise
+slenderises | verb | third-person singular simple present indicative of slenderise
+slenderising | verb | present participle and gerund of slenderise
+slowpoke | noun | A person who moves or works too slowly.
+slumlord | noun | Someone who rents out bad homes and never repairs them.
+snoozefest | noun | Something very boring.
+statelet | noun | A very small country.
+stere, steres | noun | A cubic meter, for measuring firewood.
+suasive | adjective | Able to make people agree with you.
+sufferable | adjective | Bad, but not too bad to put up with.
+sulphate | noun | Another way to spell sulfate, a kind of salt.
+taxman | noun | A person who collects taxes.
+tearaway | noun | A wild young person who is often in trouble.
+teletexts | noun | plural of teletext
+thuggish | adjective | Violent, or looking as if about to be.
+thymus, thymi | noun | A small organ in the chest that helps the body to fight illness.
+tiddlywink | noun | A small, flat disc that you flick into a cup, in a game for children.
+tightwad | noun | A person who hates to spend money.
+toff | noun | In Britain, a rich person from an old, important family.
+touristier | adjective | comparative form of touristy: more touristy
+touristiest | adjective | superlative form of touristy: most touristy
+touristy | adjective | Full of visitors, or made only for them.
+trafficker | noun | A person who buys and sells things against the law.
+trucker | noun | A person whose job is to drive a truck.
+tux | noun | A man's black suit for very special evenings. Short for tuxedo.
+twas | contraction | An old, short way to say "it was".
+twee | adjective | So sweet or pretty that it's annoying.
+tweest | adjective | superlative form of twee: most twee
+unapt | adjective | Not right for something; not suitable.
+unsightlier | adjective | comparative form of unsightly: more unsightly
+unsightliest | adjective | superlative form of unsightly: most unsightly
+veep | noun | Short for vice president.
+versicolor | adjective | With many colors, or with colors that change.
+wannabe | noun | Someone who tries hard to be like somebody famous.
+waterloo, waterloos | noun | A defeat that ends everything, like Napoleon's last battle.
+whatcha | contraction | Short for what are you, or what do you.
+whiner | noun | A person who complains all the time.
+wimpy | adjective | Weak and easily scared.
+woodpusher | noun | Someone who isn't very good at chess.
+woulda | contraction | Short for would have.
+yob | noun | In Britain, a rude and noisy young man.
+yobbo | noun | Another word for yob, a rude and noisy young man.
+yokel | noun | An unkind word for a person from the countryside.
+yuppie | noun | A young person with a good job in the city, who likes to spend money.
+yuppify | verb | To change a part of a city so that it suits rich young people.
 
 # ---- Words that Wiktionary's page gives another meaning first ----
 # (only ours is shown, with no link to that page)

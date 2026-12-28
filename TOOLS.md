@@ -231,7 +231,8 @@ runs these steps in order:
 
 After rebuilding, run `check-levels.mjs`: a level whose answer has left the
 dictionary needs `--remix` (or `--daily-fix`). And look through what
-[`crude-words.py`](#crude-wordspy-slurs-and-crude-words-that-are-still-in) finds.
+[`crude-words.py`](#crude-wordspy-slurs-and-crude-words-that-are-still-in) and
+[`missing-words.py`](#missing-wordspy-everyday-words-that-arent-in) find.
 
 ### Lists that decide the dictionary
 
@@ -614,7 +615,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
-| The dictionary | `dictionary-changes.py`, `crude-words.py` after a rebuild, and `clues.mjs` for the meanings of answers |
+| The dictionary | `dictionary-changes.py`, `crude-words.py` and `missing-words.py` after a rebuild, and `clues.mjs` for the meanings of answers |
 | The icon, or the release's step for the Android one | `make-images.py icons`, then `icon.py` |
 | Any code | `uncommented.py` and `comments.mjs missing`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again |
 | Only comments | `comments.mjs only` |
@@ -875,6 +876,18 @@ whose meaning has a word in it that's out of the dictionary already, words made 
 one, and with a copy of Wiktionary the ones that only have crude or offensive
 meanings there. Most of the first two kinds are fine. Run it again after taking words
 out, until nothing new turns up.
+
+### missing-words.py: everyday words that aren't in
+
+```
+python3 tools/claude/missing-words.py            the words that most people know
+python3 tools/claude/missing-words.py --rare     and less common ones
+```
+
+Lists them by what keeps them out, and the ones that a form is in of ("corgis", but not
+"corgi"). Wiktionary labels every meaning of some ordinary words as unkind, old, or short
+for something, and a rebuild leaves those out. The ones to put in go in
+`dictionary-add.txt`.
 
 ### clues.mjs: the clues, as text
 

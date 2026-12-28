@@ -338,6 +338,7 @@ akill
 akims
 aking
 akins
+akita
 akkum
 aknee
 akori
@@ -751,6 +752,7 @@ asbos
 ascal
 ascar
 ascot
+asdic
 ashed
 ashen
 ashes
@@ -1270,6 +1272,7 @@ belch
 belid
 belie
 belis
+belle
 bello
 bells
 belly
@@ -1383,6 +1386,7 @@ biddy
 bided
 bider
 bides
+bidet
 bidis
 bidon
 bidos
@@ -2273,6 +2277,7 @@ catte
 catto
 catty
 catur
+cauli
 caulk
 cauls
 cauma
@@ -2444,6 +2449,7 @@ chill
 chimb
 chime
 chimo
+chimp
 china
 chine
 ching
@@ -2754,6 +2760,7 @@ conal
 conch
 conda
 conde
+condo
 condy
 coned
 cones
@@ -2815,6 +2822,7 @@ coreq
 corer
 cores
 corfs
+corgi
 coria
 corks
 corky
@@ -3939,6 +3947,7 @@ durra
 durry
 durst
 durty
+durum
 durva
 dusks
 dusky
@@ -3954,6 +3963,7 @@ dvija
 dwale
 dwang
 dwarf
+dweeb
 dweet
 dwelf
 dwell
@@ -4024,6 +4034,7 @@ edder
 eddic
 eddoe
 eddys
+edema
 edged
 edgel
 edger
@@ -4551,6 +4562,7 @@ ferda
 feres
 feria
 ferks
+fermi
 ferns
 ferny
 ferry
@@ -5228,6 +5240,7 @@ gecks
 gedup
 geeds
 geeks
+geeky
 geeps
 geese
 geesh
@@ -5869,8 +5882,10 @@ hadal
 hadje
 hadji
 hadst
+haeme
 haems
 hafod
+hafta
 hafts
 hafus
 haggy
@@ -6085,6 +6100,7 @@ helpt
 helpy
 helve
 hemal
+hemes
 hemic
 hemin
 hemis
@@ -7394,6 +7410,7 @@ kludd
 kluge
 klugy
 klunk
+klutz
 kmets
 knabs
 knack
@@ -7712,10 +7729,12 @@ laned
 laner
 lanes
 lanks
+lanky
 lants
 lapas
 lapel
 lapin
+lapis
 lappa
 lappy
 lapse
@@ -8121,6 +8140,7 @@ looky
 looms
 loong
 loons
+loony
 loops
 loopy
 loose
@@ -8131,6 +8151,7 @@ lopen
 loper
 lopes
 loppy
+loran
 lords
 lordy
 lored
@@ -8151,6 +8172,8 @@ lotes
 loths
 lotic
 lotis
+lotsa
+lotta
 lotte
 lotto
 lotus
@@ -8376,6 +8399,7 @@ maked
 maker
 makes
 makis
+makos
 makuk
 makwa
 malae
@@ -8795,6 +8819,7 @@ mingy
 minie
 minim
 minis
+minke
 minks
 minky
 minla
@@ -9380,6 +9405,7 @@ nepal
 nepit
 neppy
 nerds
+nerdy
 nerfs
 nerka
 neroi
@@ -9479,6 +9505,7 @@ nisbe
 nisei
 nishi
 nisus
+niter
 nites
 nitid
 nitre
@@ -9920,6 +9947,7 @@ orach
 oracy
 orale
 orals
+orang
 orans
 orant
 orate
@@ -10167,6 +10195,7 @@ panni
 panos
 pansy
 panth
+panto
 pants
 panty
 paoli
@@ -11164,6 +11193,7 @@ querl
 quern
 quero
 query
+queso
 quest
 queue
 queyu
@@ -11469,6 +11499,7 @@ regal
 regas
 regen
 reget
+regex
 reggo
 regie
 regio
@@ -12481,6 +12512,7 @@ shhes
 shiai
 shian
 shiar
+shiba
 shibe
 shido
 shied
@@ -13346,6 +13378,7 @@ steno
 stens
 stent
 steps
+stere
 stern
 steth
 stets
@@ -14118,6 +14151,7 @@ thwok
 thwop
 thyle
 thyme
+thymi
 thymy
 tiang
 tians
@@ -14582,6 +14616,7 @@ tumen
 tumid
 tumis
 tummy
+tumor
 tumps
 tumpy
 tunas
@@ -14784,6 +14819,7 @@ unagi
 unais
 unamo
 unamu
+unapt
 unarc
 unarm
 unary
@@ -15666,6 +15702,7 @@ wimen
 wimin
 wimme
 wimps
+wimpy
 winal
 wince
 winch
@@ -16032,6 +16069,7 @@ yiros
 yknow
 ykwim
 yoals
+yobbo
 yobby
 yocco
 yocks
@@ -16052,6 +16090,7 @@ yojan
 yokai
 yokan
 yoked
+yokel
 yoker
 yokes
 yokul

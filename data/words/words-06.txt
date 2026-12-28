@@ -293,6 +293,7 @@ adnorm
 adnoun
 adobes
 adobos
+adonis
 adopts
 adoral
 adorbs
@@ -584,6 +585,7 @@ akhara
 akhund
 akills
 akimbo
+akitas
 akkawi
 akoasm
 akumas
@@ -901,6 +903,7 @@ anears
 anecic
 anegre
 anelli
+anemia
 anemic
 anesis
 anexes
@@ -1307,6 +1310,7 @@ ascian
 ascoid
 ascoma
 ascots
+asdics
 aseity
 asemic
 asetra
@@ -1650,6 +1654,8 @@ ayoayo
 azabon
 azalai
 azalay
+azalea
+azalia
 azbuka
 azerty
 azinic
@@ -1958,6 +1964,7 @@ barest
 barfed
 barfer
 barfis
+barfly
 barful
 barged
 bargee
@@ -2362,6 +2369,7 @@ belive
 belize
 belled
 beller
+belles
 bellos
 bellow
 beload
@@ -2509,7 +2517,9 @@ betagh
 betags
 betail
 betake
+betcha
 betcho
+betchu
 betear
 betell
 betels
@@ -2633,6 +2643,7 @@ bidder
 bidelt
 bident
 biders
+bidets
 biding
 bidisc
 bidisk
@@ -5474,6 +5485,7 @@ condop
 condor
 condos
 coneys
+confab
 confer
 config
 confit
@@ -5699,6 +5711,7 @@ coucou
 cougar
 coughs
 coughy
+coulda
 coulds
 coulee
 coulis
@@ -7082,6 +7095,7 @@ dimmer
 dimout
 dimple
 dimply
+dimwit
 dinali
 dinars
 dindle
@@ -7994,6 +8008,7 @@ eddied
 eddies
 eddish
 eddoes
+edemas
 edemic
 edenic
 edetic
@@ -9106,6 +9121,7 @@ ferias
 ferine
 ferity
 ferked
+fermis
 ferned
 fernet
 ferous
@@ -10117,6 +10133,7 @@ gallon
 gallop
 gallus
 galons
+galoot
 galops
 galore
 galosh
@@ -10819,6 +10836,8 @@ goggle
 goggly
 goglet
 goings
+goiter
+goitre
 gokhru
 golazo
 golded
@@ -11433,6 +11452,7 @@ hadjes
 hadjis
 hadtal
 haemal
+haemes
 haemic
 haemin
 haemol
@@ -11591,6 +11611,7 @@ hanmun
 hanoks
 hansel
 hanses
+hansom
 hanted
 haomas
 haplic
@@ -13029,10 +13050,13 @@ iodate
 iodide
 iodids
 iodine
+iodise
 iodize
 iodous
 ionics
+ionise
 ionist
+ionize
 ioquas
 iotate
 iotize
@@ -14357,6 +14381,7 @@ kluggy
 klunks
 klunky
 kluski
+klutzy
 knacks
 knadel
 knafah
@@ -15069,6 +15094,7 @@ lazily
 lazing
 lazoed
 lazoes
+lazuli
 leaded
 leaden
 leader
@@ -15361,6 +15387,7 @@ limbos
 limens
 limers
 limeys
+limier
 limina
 liming
 limits
@@ -15640,6 +15667,7 @@ lopper
 loppet
 loquat
 loquot
+lorans
 lorcha
 lorded
 lordie
@@ -16082,6 +16110,7 @@ mammee
 mammet
 mammey
 mammie
+mammon
 mamsie
 mamudi
 manaca
@@ -18116,6 +18145,7 @@ nimmed
 nimmer
 nimona
 nimono
+nimrod
 nimshi
 nimshy
 nincom
@@ -18142,6 +18172,7 @@ niseis
 nisnas
 nissei
 nisses
+niters
 nitery
 nither
 nitres
@@ -19070,6 +19101,7 @@ ouches
 ouchie
 oudist
 oudler
+oughta
 oughts
 ougiya
 ouijas
@@ -20063,6 +20095,7 @@ phyric
 physed
 physes
 physic
+physio
 physis
 phytal
 phytic
@@ -21389,6 +21422,7 @@ qualia
 qualms
 qualmy
 quanfa
+quango
 quanta
 quants
 quapas
@@ -21446,6 +21480,7 @@ querls
 querns
 queros
 quesal
+quesos
 quests
 quetch
 queued
@@ -22955,6 +22990,7 @@ romans
 romaul
 romcom
 romedy
+romeos
 romero
 romney
 romped
@@ -23146,6 +23182,7 @@ rugger
 rugosa
 rugose
 rugous
+rugrat
 ruined
 ruiner
 rulees
@@ -24389,6 +24426,7 @@ shhing
 shiais
 shians
 shibah
+shibas
 shibes
 shidos
 shield
@@ -24787,6 +24825,7 @@ sirnal
 sirocs
 siropa
 sirops
+sirrah
 sirred
 sirree
 sirups
@@ -25668,6 +25707,7 @@ spinor
 spinto
 spinup
 spiral
+spirea
 spired
 spires
 spiric
@@ -25967,6 +26007,7 @@ stents
 steply
 steppe
 stereo
+steres
 steric
 sterna
 sterns
@@ -26308,6 +26349,7 @@ sukkos
 sukkot
 sulcal
 sulfas
+sulfid
 sulfur
 suling
 sulked
@@ -26981,6 +27023,7 @@ taxers
 taxied
 taxies
 taxing
+taxman
 taxmen
 taxoid
 taxons
@@ -27443,6 +27486,7 @@ thymey
 thymic
 thymoi
 thymos
+thymus
 thyrse
 thyrsi
 tiaong
@@ -28293,6 +28337,8 @@ tumblr
 tumbly
 tumefy
 tumens
+tumors
+tumour
 tumped
 tumtum
 tumuli
@@ -28422,6 +28468,7 @@ tweens
 tweeny
 tweeps
 tweers
+tweest
 tweets
 tweety
 tweeze
@@ -29474,6 +29521,8 @@ urceus
 urchin
 urdoxa
 uredia
+uremia
+uremic
 ureter
 uretic
 urform
@@ -30499,6 +30548,7 @@ whilst
 whimmy
 whimsy
 whined
+whiner
 whines
 whiney
 whinge
@@ -30856,6 +30906,7 @@ wotsit
 wotted
 wottes
 woughs
+woulda
 woulds
 wounds
 woundy
@@ -31308,6 +31359,7 @@ yumpie
 yungas
 yunluo
 yupons
+yuppie
 yurlas
 yurtas
 yutzes

@@ -724,6 +724,7 @@ aerotows
 aerovacs
 aerovane
 aerugine
+aesthete
 aestival
 aestuous
 aethalia
@@ -1450,6 +1451,7 @@ aluminas
 alumings
 aluminia
 aluminon
+aluminum
 alumroot
 alunquas
 alveated
@@ -1646,6 +1648,7 @@ anacidic
 anaconda
 anadrome
 anadromy
+anaemias
 anaemics
 anaerobe
 anafront
@@ -7036,6 +7039,7 @@ bootlace
 bootlast
 bootlegs
 bootless
+bootlick
 bootlids
 bootlike
 bootload
@@ -8537,6 +8541,7 @@ cajoling
 cajonist
 cajuelas
 cakefuls
+cakehole
 cakeists
 cakeless
 cakelets
@@ -10777,6 +10782,7 @@ cibarium
 cibolero
 ciborium
 cicadoid
+cicatrix
 cicerone
 ciceroni
 cichlids
@@ -13378,6 +13384,7 @@ cronnell
 crontabs
 cronydom
 cronyish
+cronyism
 cronyist
 croobeen
 croodled
@@ -16472,6 +16479,7 @@ djinnies
 djounoud
 dobchick
 doberges
+doberman
 dobroist
 docblock
 docetism
@@ -16667,6 +16675,7 @@ domatial
 domeless
 domelike
 domepits
+domesday
 domesiah
 domestic
 domicide
@@ -17015,7 +17024,9 @@ drabbles
 drablers
 drabness
 drabware
+dracaena
 dracarys
+dracenas
 drachmae
 drachmai
 drachmal
@@ -17374,6 +17385,7 @@ drumstep
 drumwork
 drungars
 drungary
+drunkard
 drunkens
 drunkery
 drunkest
@@ -19421,6 +19433,7 @@ eseptate
 eskistas
 esocoids
 esogetic
+esophagi
 esoteric
 esotrope
 esotropy
@@ -19493,6 +19506,7 @@ estreped
 estrepes
 estriate
 estrobin
+estrogen
 estruses
 esurient
 eswatini
@@ -19641,6 +19655,7 @@ eurokous
 europate
 europium
 europoor
+eurozone
 eurybath
 euryoecy
 eurysome
@@ -20811,6 +20826,7 @@ feminars
 feminerd
 feminile
 feminine
+feminise
 feminism
 feminist
 feminity
@@ -22829,6 +22845,7 @@ freeings
 freekick
 freeline
 freelist
+freeload
 freelook
 freemail
 freemium
@@ -23647,6 +23664,7 @@ gangsaws
 gangsman
 gangsmen
 gangsome
+gangstah
 gangstas
 gangster
 gangwars
@@ -24328,6 +24346,7 @@ ginhouse
 ginkgoes
 ginmills
 ginnings
+ginsengs
 ginshops
 gintinis
 giornata
@@ -24855,6 +24874,7 @@ goodened
 goodiest
 goodists
 goodless
+goodlier
 goodlike
 goodness
 goodnite
@@ -25608,6 +25628,7 @@ gueparde
 guepards
 guerdons
 gueridon
+guerilla
 guerites
 guernsey
 guessers
@@ -26948,6 +26969,7 @@ hellcats
 helldogs
 hellfare
 hellfire
+hellhole
 hellions
 hellkite
 helloing
@@ -26985,6 +27007,7 @@ hemacite
 hematics
 hematids
 hematine
+hematite
 hemelike
 hemiarch
 hemicord
@@ -27253,6 +27276,7 @@ highbies
 highborn
 highboys
 highbred
+highbrow
 highbush
 highdays
 highered
@@ -27348,6 +27372,7 @@ hintedly
 hintends
 hintings
 hintline
+hipbaths
 hipberry
 hipbones
 hipflask
@@ -29559,6 +29584,7 @@ iodinate
 iodining
 iodinous
 iodisers
+iodising
 iodizers
 iodizing
 iodobead
@@ -29644,6 +29670,8 @@ isangoma
 isanomal
 isarithm
 isatinic
+ischemia
+ischemic
 isegoria
 isegoric
 isekaied
@@ -31940,6 +31968,7 @@ lamantin
 lamasary
 lamasery
 lamassus
+lambadas
 lambaste
 lambasts
 lambchop
@@ -32529,6 +32558,7 @@ leftward
 leftwing
 leftwise
 legacies
+legalese
 legalise
 legalism
 legalist
@@ -32679,6 +32709,7 @@ lettings
 lettrist
 lettuces
 lettucey
+leucemia
 leucemic
 leucinal
 leucines
@@ -32688,6 +32719,7 @@ leucoses
 leucosis
 leucotic
 leucrota
+leukemia
 leukemic
 leukotic
 levanted
@@ -33265,6 +33297,7 @@ loadline
 loadlock
 loadouts
 loadsome
+loadstar
 loadwise
 loafered
 loafings
@@ -33850,6 +33883,7 @@ lungsick
 lungworm
 lungwort
 luniform
+lunkhead
 lunkiest
 lunokhod
 lunulite
@@ -37122,6 +37156,7 @@ mondongo
 monecian
 monergol
 monetary
+monetise
 monetize
 moneybag
 moneybox
@@ -38333,6 +38368,7 @@ nanosome
 nanostar
 nanotags
 nanotank
+nanotech
 nanothin
 nanotips
 nanotize
@@ -39970,6 +40006,7 @@ numinism
 numinous
 numismat
 nummiest
+numskull
 nunataks
 nunataqs
 nunating
@@ -40713,6 +40750,7 @@ opticity
 optimacy
 optimals
 optimate
+optimise
 optimism
 optimist
 optimity
@@ -42172,8 +42210,10 @@ oxidants
 oxidases
 oxidasic
 oxidised
+oxidiser
 oxidises
 oxidized
+oxidizer
 oxidizes
 oximated
 oximetry
@@ -42756,6 +42796,7 @@ parallax
 parallel
 paralogy
 paralyse
+paralyze
 parameds
 parament
 paramere
@@ -43448,6 +43489,7 @@ pejority
 pekapoos
 pekeapoo
 pekepoos
+pekinese
 pelagial
 pelagian
 pelagics
@@ -43807,6 +43849,7 @@ petahash
 petalias
 petaling
 petalism
+petalled
 petalous
 petanque
 petarded
@@ -44698,6 +44741,7 @@ platiest
 platings
 platinum
 platness
+platonic
 platoons
 platters
 platting
@@ -44924,6 +44968,7 @@ plumelet
 plumeous
 plumeria
 plumetty
+plumiest
 plumings
 plumiped
 plumists
@@ -45134,6 +45179,7 @@ politeia
 politely
 politest
 politick
+politico
 politics
 polities
 politing
@@ -45657,6 +45703,7 @@ postgame
 postgirl
 postgiro
 postgolf
+postgrad
 postheat
 posthole
 posthorn
@@ -46223,6 +46270,7 @@ prenomen
 prenoted
 prenotes
 prenouns
+prentice
 preobese
 preonset
 preoptic
@@ -49850,6 +49898,7 @@ reprised
 reprises
 reprived
 reprives
+reprized
 reprizes
 reproach
 reprobed
@@ -52146,6 +52195,7 @@ sanifies
 sanitary
 sanitate
 sanities
+sanitise
 sanitist
 sanitize
 sannakji
@@ -52338,6 +52388,7 @@ savealls
 savefile
 savegame
 saveloys
+savescum
 savingly
 saviours
 savoloys
@@ -52647,6 +52698,7 @@ schneids
 schnooks
 schnorer
 schnorrs
+schnozes
 schobers
 schochat
 schochet
@@ -53526,6 +53578,7 @@ senilise
 senility
 senilize
 seniorly
+sennight
 senorita
 sensable
 sensated
@@ -55669,6 +55722,7 @@ slowings
 slowlily
 slowness
 slowplay
+slowpoke
 slowsome
 slowworm
 slubbers
@@ -55703,6 +55757,7 @@ slumgums
 slumhood
 slumland
 slumlike
+slumlord
 slummers
 slummier
 slumming
@@ -57040,6 +57095,7 @@ spinules
 spinward
 spinwave
 spiracle
+spiraeas
 spiraled
 spiraler
 spirally
@@ -57698,6 +57754,7 @@ statedly
 statedom
 stateful
 stateism
+statelet
 stateman
 statemen
 stathead
@@ -58910,6 +58967,7 @@ sulfamic
 sulfated
 sulfates
 sulfided
+sulfides
 sulfidic
 sulfinic
 sulfiram
@@ -58917,6 +58975,7 @@ sulfitic
 sulfonio
 sulfoxyl
 sulfured
+sulfuric
 sulibaos
 sulkiest
 sulkings
@@ -58926,6 +58985,7 @@ sullener
 sullenly
 sullowed
 sullying
+sulphate
 sulphide
 sulphids
 sulphurs
@@ -60397,6 +60457,7 @@ teamwise
 teamwork
 tearable
 tearably
+tearaway
 teardown
 teardrop
 teariest
@@ -61168,6 +61229,7 @@ thuggery
 thuggess
 thuggier
 thugging
+thuggish
 thuggism
 thuglets
 thuglike
@@ -61313,6 +61375,7 @@ tighties
 tighting
 tightish
 tightner
+tightwad
 tigrillo
 tikangas
 tikitaka
@@ -62015,6 +62078,7 @@ tourings
 tourisms
 tourista
 tourists
+touristy
 tourized
 tourizes
 tourmate
@@ -66178,6 +66242,7 @@ upwreath
 upwrench
 upyields
 upzoning
+uraemias
 uraeuses
 uralitic
 uranious
@@ -66219,6 +66284,7 @@ urinated
 urinater
 urinates
 urinator
+urinemia
 urinemic
 urinomas
 urinomic
@@ -66481,6 +66547,7 @@ vapidity
 vaporeon
 vaporers
 vaporing
+vaporise
 vaporish
 vaporium
 vaporize
@@ -67759,6 +67826,7 @@ waterish
 waterjet
 waterjug
 waterlog
+waterloo
 waterman
 watermen
 waternut

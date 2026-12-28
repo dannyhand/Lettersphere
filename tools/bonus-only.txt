@@ -215,7 +215,6 @@ ahura
 aight
 ailevator
 ainoi
-aintcha
 airball
 aircoach
 airframer
@@ -229,7 +228,6 @@ airprox
 airstop
 airwall
 airwar
-aish
 aition
 ajaraca
 ajimez
@@ -241,7 +239,6 @@ akathist
 akeni
 akhirah
 akill
-akiosexual
 akousma
 akrasia
 aktionsart
@@ -323,12 +320,10 @@ amicus
 amigurumi
 amillennial
 amiuchi
-ammie
 amober
 amogus
 amoralism
 amortisement
-amortized
 amove
 amparo
 amphibolgia
@@ -604,9 +599,7 @@ arraylet
 arrentation
 arrha
 arrhizotonic
-arseache
 arsech
-arseful
 arsinh
 artanh
 artboard
@@ -633,13 +626,10 @@ aspergillum
 aspersed
 asplode
 asportation
-assache
-assage
 assai
 assertoric
 assibilate
 assibilation
-assicon
 assrun
 assumpsit
 assur
@@ -754,15 +744,9 @@ backoff
 backtab
 bacn
 bacover
-badass
-badassery
-badassitude
-badassness
-badassy
 badfic
 baditude
 badmin
-badonker
 badware
 badwill
 badwrongfun
@@ -873,7 +857,6 @@ batmobile
 batonic
 batpoop
 batriarchy
-batshit
 batsicle
 batsona
 battelly
@@ -883,10 +866,6 @@ battuta
 batwoman
 bawley
 baz
-bazonker
-bazonkers
-bazoom
-bazoomba
 bbiab
 beadies
 beardage
@@ -894,7 +873,6 @@ bearsona
 beatbox
 beatus
 beaty
-beavage
 bebization
 bebugging
 bebung
@@ -903,7 +881,6 @@ becroggled
 becue
 bedpiece
 bedplate
-beej
 beemer
 beersie
 beesona
@@ -939,7 +916,6 @@ betrousered
 bettererer
 bevilled
 bevvied
-bewb
 bezanted
 bezanty
 bezier
@@ -1049,7 +1025,6 @@ bimagic
 bimap
 bimaterial
 bimaximal
-bimboy
 bimedial
 bimedian
 bimembral
@@ -1137,8 +1112,6 @@ bisymmetry
 bitangent
 bitarray
 bitboard
-bitchassness
-bitchboy
 bitcom
 bitcrush
 bitensor
@@ -1185,7 +1158,6 @@ bivariate
 bivector
 bivirga
 biweight
-bizatch
 bizbabble
 blackdar
 blacktag
@@ -1239,7 +1211,6 @@ blox
 blucket
 bluenette
 bluesify
-bluetoothing
 blurse
 bnat
 boardie
@@ -1269,17 +1240,13 @@ bolection
 bolectioned
 bomba
 bonang
-bonch
 bonespo
 bonism
 bonitary
 bonkered
 bonnacon
-boobage
 boobied
 boobird
-boobsicle
-boobular
 booder
 boodlerism
 boodlery
@@ -1290,7 +1257,6 @@ bookmarklet
 booksona
 booktivist
 bool
-boombayah
 boomburb
 boomerask
 boomie
@@ -1361,7 +1327,6 @@ boyproof
 boysmell
 boysober
 boywife
-boyzilian
 bozon
 bozone
 bozosity
@@ -1374,7 +1339,6 @@ brassie
 brattitude
 brazillion
 breadbag
-breasticle
 brekker
 brelfie
 bressummer
@@ -1444,7 +1408,6 @@ buccina
 buchikamashi
 buckaroonie
 buckaroonies
-buddha
 buddyroo
 buffa
 bufferful
@@ -1466,12 +1429,9 @@ bulvan
 bumbershoot
 bumboat
 bumfreezer
-bumhole
 bumkin
 bummage
 bumpoff
-bumshoving
-bunda
 bundleman
 bunkerage
 bunnyboy
@@ -1487,7 +1447,6 @@ busification
 butlerage
 butteris
 buttinsky
-buttlicker
 buzkashi
 buzuq
 bwana
@@ -1525,18 +1484,14 @@ camouflet
 camout
 campaned
 camwheel
-camwhoring
 cancelbot
 cancellative
 cancerfic
 cancrizans
 candlepin
 candombe
-candyboy
 candylicious
 canephora
-cannabutter
-cannamom
 cannellated
 cannelure
 cannoneer
@@ -1653,7 +1608,6 @@ centerfield
 centerplane
 centipawn
 centonate
-centreboard
 centreman
 centroaffine
 cephalophore
@@ -1669,7 +1623,6 @@ cessor
 cevian
 cewebrity
 chaabi
-chabob
 chabrette
 chaffle
 chaffwax
@@ -1714,7 +1667,6 @@ cheapernet
 cheapflation
 cheapies
 chebacco
-cheeba
 cheevo
 chelandion
 chengyu
@@ -1723,7 +1675,6 @@ chequy
 cherch
 chesney
 chespaling
-chesticle
 chete
 cheug
 cheuginess
@@ -1746,7 +1697,6 @@ chilihead
 chiliocosm
 chillax
 chimere
-chinaman
 chindi
 chinging
 chingon
@@ -1761,7 +1711,6 @@ chirotony
 chirotope
 chirpse
 chitarronist
-chiva
 chmod
 chocalho
 chocogasm
@@ -2011,7 +1960,6 @@ coloristic
 colormap
 colorpuke
 colotomic
-colours
 columbiad
 columel
 columnated
@@ -2074,7 +2022,6 @@ compresent
 compurgator
 computad
 computeritis
-comshipper
 comtrace
 conation
 conativism
@@ -2210,7 +2157,6 @@ corelet
 coreset
 coresidual
 corflu
-corinne
 cornetcy
 cornett
 cornettino
@@ -2307,11 +2253,6 @@ crancelin
 crankweb
 cranse
 cranze
-crapfic
-craphat
-crapola
-crapology
-craptop
 crashmat
 crashy
 crayer
@@ -2329,7 +2270,6 @@ crep
 crepidoma
 cricketana
 crifanac
-crillz
 crimen
 crimie
 crimpage
@@ -2393,19 +2333,13 @@ cubinvariant
 cubization
 cubulate
 cubulation
-cuck
-cuckcel
-cucky
 cuemaker
 cuh
 cuirassier
 cullis
-culo
 culpa
 culvertail
 cumbia
-cumhole
-cumrade
 cumulant
 cunette
 cunningham
@@ -2436,7 +2370,6 @@ cybercommand
 cybercrook
 cyberethical
 cyberflaneur
-cyberflasher
 cyberlaw
 cyberlocker
 cybermall
@@ -2533,7 +2466,6 @@ dealy
 dearm
 deashi
 deaspirate
-deass
 deathfat
 deathfic
 deathism
@@ -2601,7 +2533,6 @@ deets
 def
 defeasanced
 defeasible
-defenced
 defiddle
 definee
 definiendum
@@ -2802,7 +2733,6 @@ devaloka
 devastavit
 deverbal
 deviatoric
-devilling
 devirtualize
 devisee
 devisen
@@ -2884,7 +2814,6 @@ digonal
 digraphoid
 digraphon
 dihedron
-dike
 dikka
 dillio
 dillion
@@ -2933,7 +2862,6 @@ dismast
 disocclusion
 disordinal
 dispauper
-dispo
 dispondee
 dispone
 disponent
@@ -2979,7 +2907,6 @@ dixie
 diyingehu
 diyinruan
 diyya
-dizz
 djembe
 djent
 dle
@@ -3022,10 +2949,7 @@ dogtor
 dogvane
 doh
 dohyo
-doinker
-doja
 doki
-dokshit
 dolce
 dolcissimo
 dolente
@@ -3038,7 +2962,6 @@ domra
 donesies
 donniker
 dono
-doobage
 doober
 dooblydoo
 doomerism
@@ -3055,8 +2978,6 @@ dorsed
 dossbag
 dotfile
 doublette
-douchetastic
-douchewad
 doucine
 dougong
 downage
@@ -3086,7 +3007,6 @@ drinkie
 drinky
 drinkypoo
 dripology
-dro
 drogulus
 droit
 dromion
@@ -3125,7 +3045,6 @@ duettist
 duffo
 dufoil
 dugazon
-dugee
 duilian
 dukkha
 dulcian
@@ -3134,7 +3053,6 @@ dulcijo
 duledge
 dulic
 dullahan
-dumbahh
 dumbitude
 dunnite
 dunsel
@@ -3319,7 +3237,6 @@ emosh
 emotag
 emotivism
 emotronic
-empanel
 empanoply
 emphyteusis
 emphyteutic
@@ -3386,7 +3303,6 @@ enregistered
 enrichee
 ensalada
 ensansi
-enshittify
 ensmallen
 ensoulment
 enstasis
@@ -3410,7 +3326,6 @@ epee
 epeeist
 epenthesis
 epenthetic
-ephebo
 ephectic
 ephelcystic
 ephod
@@ -3604,7 +3519,6 @@ extremality
 extremizer
 extremum
 eyebar
-eyerape
 eyetracks
 eyre
 fabbo
@@ -3629,7 +3543,6 @@ factorizable
 factum
 fafiate
 fafiation
-fagotto
 failtastic
 faintified
 faitheism
@@ -3675,13 +3588,9 @@ fantabulous
 fantastico
 fanventure
 fanvid
-fanwank
 fanwar
-fappy
 fardage
-fark
 farkled
-fartbag
 fartometer
 fashitsho
 fashjacket
@@ -3703,7 +3612,6 @@ fauxtography
 fauxtomation
 favelet
 favicon
-favoring
 fawad
 feasance
 featureful
@@ -3715,11 +3623,8 @@ felfie
 fellermelad
 fellowess
 femanon
-femcelcore
-femceldom
 feme
 feminerd
-femosphere
 femslasher
 femtech
 femtocaching
@@ -3774,7 +3679,6 @@ fimbriation
 finalis
 finalizer
 finfluencer
-fingy
 finif
 finitary
 finitesimal
@@ -3812,7 +3716,6 @@ flasque
 flatbow
 flautando
 flautino
-flautist
 flava
 flecnodal
 flecnode
@@ -3852,7 +3755,6 @@ fmz
 focalizer
 focaloid
 foenem
-fogy
 foi
 foilist
 folfsky
@@ -3924,8 +3826,6 @@ frammis
 frankendoll
 frankenstein
 frankenword
-frape
-frapist
 frapping
 frasmotic
 fratter
@@ -3970,7 +3870,6 @@ fructus
 fruitie
 fsck
 fudadome
-fudanshi
 fuelie
 fufufu
 fuga
@@ -3978,16 +3877,12 @@ fugato
 fugazi
 fughetta
 fugit
-fugliness
-fugma
-fujobait
 fulltrui
 fullz
 fumblerooski
 fumidashi
 fumidawara
 funalicious
-funbag
 funboard
 funbox
 functive
@@ -4030,15 +3925,12 @@ fusilly
 fusionality
 fusker
 fusking
-fustercluck
 futex
-futhermucker
 futtock
 futurate
 futurefic
 futurepop
 futuritive
-fuxache
 fuze
 fuzzify
 gabbart
@@ -4077,8 +3969,6 @@ gandingan
 gangan
 gangstafied
 gangy
-ganjaism
-ganjaphile
 gank
 gankable
 ganker
@@ -4088,7 +3978,6 @@ ganzy
 gaoyinruan
 garava
 garboard
-garbonzas
 garnishor
 garvey
 gasface
@@ -4102,8 +3991,6 @@ gavit
 gayageum
 gaycist
 gayge
-gayslop
-gaytheist
 gazar
 gazook
 gazookus
@@ -4116,7 +4003,6 @@ geekgasm
 geeksta
 geezerdom
 gegenpress
-geish
 geison
 gejje
 gelande
@@ -4151,7 +4037,6 @@ georedundant
 georemote
 geotag
 geotarget
-gerbilectomy
 gersum
 gerundially
 gerundival
@@ -4281,7 +4166,6 @@ gonality
 gonch
 gonfanon
 gonihedric
-gooch
 goodfic
 goodput
 goodt
@@ -4290,13 +4174,10 @@ googolbyte
 googolgon
 goombah
 goona
-goonerbait
 goosebumples
 gopping
 gopuz
 gorillion
-gork
-gorked
 gormful
 goropism
 goroutine
@@ -4307,10 +4188,6 @@ gotrocks
 gottan
 goutte
 governee
-goy
-goybeam
-goysplain
-goysplaining
 gqom
 grabowski
 gracism
@@ -4356,7 +4233,6 @@ greyfriar
 greymuzzle
 grieced
 grievor
-grifo
 grift
 grigri
 grilf
@@ -4366,7 +4242,6 @@ grimoire
 grindage
 grindset
 grindylow
-grogan
 groggified
 grok
 grokkable
@@ -4409,7 +4284,6 @@ guardant
 gucky
 guembri
 guidably
-guido
 guildie
 guitalele
 guitalin
@@ -4441,14 +4315,12 @@ gusli
 gustoso
 gutbomb
 guttie
-guttocks
 gutturonasal
 guze
 guzzinta
 gvir
 gweep
 gwop
-gyatt
 gyil
 gymflation
 gymfluencer
@@ -4554,7 +4426,6 @@ hawsepiper
 hayburner
 hayz
 hazuoshi
-headies
 headmold
 headsit
 healthmaxxer
@@ -4638,7 +4509,6 @@ heteromecic
 heteroousia
 heterophony
 heterorganic
-hetpeak
 heutagogy
 hexachiral
 hexachord
@@ -4683,9 +4553,6 @@ hikiotoshi
 hikkake
 hikki
 hikmah
-himedanshi
-himejin
-himejoshi
 himness
 hindcasted
 hipe
@@ -4768,10 +4635,8 @@ honeynet
 honorware
 honyock
 hooah
-hoochie
 hoodmould
 hoodology
-hoofjob
 hoofology
 hooktop
 hooman
@@ -4784,8 +4649,6 @@ hopset
 horarium
 horicyclic
 hork
-horndog
-horndoggery
 horngry
 hornswoggle
 horoball
@@ -5011,8 +4874,6 @@ inashi
 inband
 incap
 incar
-incelcore
-incelosphere
 incendigel
 incensation
 incenter
@@ -5265,7 +5126,6 @@ jabo
 jackalope
 jadrool
 jaggies
-jahoobies
 jajillion
 jaked
 jali
@@ -5294,7 +5154,6 @@ jear
 jears
 jects
 jeej
-jeet
 jeff
 jeffing
 jeggings
@@ -5313,14 +5172,12 @@ jharokha
 jiari
 jibsheet
 jibstay
-jigglies
 jihadic
 jillion
 jimpsecute
 jineology
 jinja
 jiraimaxxer
-jism
 joblist
 jobname
 jockocracy
@@ -5328,7 +5185,6 @@ joinant
 jointery
 jokefic
 jone
-jones
 jonger
 jonidan
 joning
@@ -5342,7 +5198,6 @@ joypop
 joypopper
 joyport
 jth
-jubbly
 jubilatio
 jubilus
 judicable
@@ -5360,7 +5215,6 @@ junglist
 jungyo
 juniorate
 junkballer
-junkyism
 junzi
 jural
 jurat
@@ -5381,7 +5235,6 @@ kadans
 kadoban
 kaep
 kaffara
-kaffir
 kainahineri
 kaisa
 kaj
@@ -5421,7 +5274,6 @@ kawazugake
 kayfabed
 kayles
 kazillion
-kazonga
 kecak
 keckle
 kedger
@@ -5448,7 +5300,6 @@ kerflooey
 kerning
 kerolox
 ketaguri
-kevork
 kext
 keybedding
 keybit
@@ -5544,7 +5395,6 @@ kliros
 klister
 klyukva
 knitfluencer
-knocko
 knowbie
 knowbot
 knuck
@@ -5841,9 +5691,6 @@ logotypy
 logrank
 loicense
 lolfan
-lolibaba
-lolibait
-lolicore
 lollerskates
 lolmao
 lolsob
@@ -5878,7 +5725,6 @@ lth
 lucarne
 luchador
 luckbox
-lude
 ludling
 ludolect
 luftmensch
@@ -5887,7 +5733,6 @@ lukeme
 lulz
 lulzcow
 lulzers
-lulzfag
 lulziness
 lulztastic
 lulzy
@@ -6002,7 +5847,6 @@ manuductor
 manusya
 manuterge
 manzello
-manzilian
 mapa
 maphrian
 maphrodite
@@ -6016,7 +5860,6 @@ marcato
 marcella
 marchy
 mardana
-marihoochie
 maritage
 marjaiya
 marovany
@@ -6070,7 +5913,6 @@ maxipok
 maxitive
 maxplane
 maxterm
-mayocide
 mazoola
 mazuma
 mazumas
@@ -6155,7 +5997,6 @@ meronymous
 meronymy
 merotopy
 merrow
-mersh
 meshlet
 meshrabiyeh
 mesnalty
@@ -6241,7 +6082,6 @@ metrization
 metrize
 metta
 mex
-mezz
 microapp
 microcap
 microergodic
@@ -6351,7 +6191,6 @@ mizmar
 mlem
 mobo
 mochila
-mockie
 modalism
 modbot
 modelessness
@@ -6363,10 +6202,8 @@ moe
 moeblob
 moege
 mogas
-moggie
 mogulist
 mogwai
-mohasky
 mohatra
 moineau
 mojibake
@@ -6419,15 +6256,11 @@ monotonicity
 monotriglyph
 montuno
 monzo
-moob
-moobies
-moocah
 moof
 moombahcore
 moombahton
 mooncusser
 moonsault
-mootah
 mootie
 mopery
 mophrodite
@@ -6439,13 +6272,11 @@ morbillion
 mordent
 mordente
 morendo
-morphodite
 morphogram
 morphosyntax
 morsing
 motarded
 motate
-motherferyer
 motivic
 motivically
 motivo
@@ -6528,7 +6359,6 @@ muqti
 murdelize
 murderate
 murr
-murrsuiter
 murse
 musahharati
 musalla
@@ -6581,7 +6411,6 @@ nahualism
 naiant
 naissant
 naker
-nakie
 namazlik
 namenesia
 nanga
@@ -6603,7 +6432,6 @@ nanosyntax
 naos
 nappuccino
 napsack
-narcocorrido
 narg
 narishkeit
 narm
@@ -6611,7 +6439,6 @@ nart
 narthex
 nasard
 nasnas
-nastyass
 nationism
 nationist
 nationistic
@@ -6620,7 +6447,6 @@ navaid
 navamsa
 navbar
 navicula
-nawks
 nawm
 naycation
 nazard
@@ -6639,7 +6465,6 @@ necropost
 necroposter
 neener
 neepery
-neezy
 nefness
 negabent
 negabinary
@@ -6735,7 +6560,6 @@ newstalgia
 nextish
 ney
 nianfo
-nibba
 nibbana
 nibi
 niblick
@@ -6746,13 +6570,11 @@ nickelling
 nicor
 niebloid
 niente
-nifkin
 nihil
 nihilate
 nihilation
 nihilator
 nihilianism
-nikka
 nilable
 niladic
 nilmanifold
@@ -6770,7 +6592,6 @@ ninjette
 ninjutsu
 ninpo
 nipbacker
-nippage
 nippitate
 nipply
 nipter
@@ -6782,7 +6603,6 @@ nishi
 nitrox
 nize
 nizz
-nizzle
 nkisi
 noarch
 nocturn
@@ -6852,14 +6672,12 @@ noogenesis
 noogie
 nop
 nophono
-nork
 normaloid
 norman
 normie
 nostepinne
 nostrovia
 notaire
-notcha
 nothingology
 notness
 notsee
@@ -6873,7 +6691,6 @@ nouse
 nouthetic
 novation
 novative
-novene
 novi
 novid
 nowdoc
@@ -6885,7 +6702,6 @@ noxally
 nroff
 ntamani
 nubber
-nucca
 nuch
 nudifidian
 nudzh
@@ -7061,7 +6877,6 @@ opless
 oplock
 opmask
 opmonoidal
-oppai
 opping
 oppy
 opticalman
@@ -7158,7 +6973,6 @@ ottersona
 ottertaur
 ottsuke
 oubliation
-ouid
 ousia
 outasight
 outjuke
@@ -7252,7 +7066,6 @@ pantonal
 pantonalism
 pantonality
 pantsu
-pantyshot
 panvasive
 papyrophilia
 parabelt
@@ -7492,8 +7305,6 @@ persymmetry
 pertainym
 pertingent
 perverty
-pervette
-pervo
 pesante
 petabit
 petaflop
@@ -7569,7 +7380,6 @@ pietism
 piffero
 pigboat
 pigeonsona
-pigfuck
 pignapper
 pigsicle
 pigsona
@@ -7577,7 +7387,6 @@ pilastrade
 pilau
 pillarist
 piloti
-pimpify
 pinblock
 pinboy
 pincite
@@ -7598,8 +7407,6 @@ pirot
 pisalis
 pishtaco
 pishtaq
-pissah
-pissboy
 pitboard
 pitchometer
 pitchout
@@ -7737,7 +7544,6 @@ pondian
 ponify
 ponticello
 pooltoy
-poonts
 poopetrator
 poorism
 pooron
@@ -7753,7 +7559,6 @@ poppiness
 popskull
 popstrel
 popufur
-pornstache
 porrectus
 portamento
 portamentoed
@@ -7786,7 +7591,6 @@ postpausally
 postpend
 postquel
 posynomial
-potaholic
 potench
 potenty
 potestative
@@ -7850,8 +7654,6 @@ prevenge
 prevert
 prexy
 preyant
-prickery
-prickishness
 primatial
 primatical
 primorial
@@ -7969,8 +7771,6 @@ psychologism
 psychostasia
 pteron
 pterror
-pube
-pubed
 pubicide
 pubkey
 pubstomp
@@ -7998,7 +7798,6 @@ pupperino
 puppyboy
 purell
 purfling
-purp
 purparty
 purposivism
 purpure
@@ -8006,7 +7805,6 @@ purrfect
 purrfectly
 purrito
 pushrod
-pussyology
 putback
 puteal
 putlog
@@ -8152,8 +7950,6 @@ racelessness
 rackett
 rackie
 rackoid
-racktacular
-racktastic
 radicand
 radiclib
 radicool
@@ -8187,7 +7983,6 @@ rantsona
 raphead
 raplike
 rapmeister
-rapophile
 raptivist
 rapturist
 raqi
@@ -8276,7 +8071,6 @@ refranation
 refsheet
 refuze
 reggaeish
-reggie
 regionarius
 reglet
 regressand
@@ -8343,7 +8137,6 @@ restitutor
 resultative
 resultset
 resumptively
-retardate
 retection
 retiracy
 retokenize
@@ -8463,9 +8256,7 @@ rondino
 rondoletto
 ronnabit
 ronnabyte
-roofied
 roomf
-ropemaxxing
 rosalia
 rosbif
 roscoe
@@ -8507,7 +8298,6 @@ rumhound
 rumoritis
 rumortism
 rumortrage
-rumpalicious
 rumpot
 runahead
 runcible
@@ -8526,7 +8316,6 @@ rux
 rvalue
 rybat
 ryo
-saar
 sabat
 sabbeka
 sabreur
@@ -8614,7 +8403,6 @@ saxhorn
 saxomaphone
 saxonette
 scabellum
-scag
 scagnostic
 scaleout
 scalogram
@@ -8627,7 +8415,6 @@ scandicus
 scanout
 scap
 scaption
-scaroused
 scarsella
 scavvy
 scedastic
@@ -8662,7 +8449,6 @@ schober
 schoolitis
 schroedinbug
 schtick
-schwag
 schwar
 schwerpunkt
 schwi
@@ -8708,7 +8494,6 @@ scruffbag
 scrummer
 scrunkly
 scudetto
-scumbaggery
 scuncheon
 scundered
 scungies
@@ -8832,7 +8617,6 @@ sesquilinear
 sesquisharp
 sesquisquare
 sesquitone
-sess
 sestetto
 sestole
 sestolet
@@ -8844,12 +8628,9 @@ setoid
 setwise
 sevenk
 sewanin
-sewerslidal
 sexagesimal
 sexagon
 sexangle
-sexpat
-sexship
 sextal
 sextetto
 sextic
@@ -8878,13 +8659,11 @@ shariatic
 sharkette
 sharknado
 sharksona
-sharm
 shashmaqam
 shastrik
 shawty
 shazbot
 shearlet
-shedtwt
 sheetfed
 sheetsman
 shehnai
@@ -8894,7 +8673,6 @@ shellbag
 sheltron
 shelveset
 shemozzle
-sherm
 shero
 sheroic
 shevelled
@@ -8923,11 +8701,8 @@ shipperdom
 shippery
 shiroboshi
 shitatenage
-shitter
 shiznit
-shizzit
 shlitty
-shmex
 shmup
 shnart
 shneid
@@ -8944,7 +8719,6 @@ shortfic
 shortgevity
 shorth
 shortlex
-shotabait
 shoutbox
 shovelbum
 shozoku
@@ -8954,12 +8728,10 @@ shrewdie
 shrimple
 shrinkee
 shrinkette
-shroomhead
 shruggie
 shruti
 shtuck
 shtuka
-shtup
 shtus
 shumokuzori
 shura
@@ -8968,7 +8740,6 @@ shuttleman
 shviger
 shvitzer
 shwasted
-shyt
 sice
 siciliana
 sickfic
@@ -8990,8 +8761,6 @@ significate
 significavit
 sileni
 sillon
-sillycidal
-sillycide
 sillyfic
 siloism
 similativity
@@ -9026,7 +8795,6 @@ sixte
 sjark
 skacore
 skaffie
-skag
 skandha
 skeeto
 skeeve
@@ -9092,7 +8860,6 @@ slendro
 slidebar
 slift
 slifting
-slimebaggery
 slimplectic
 slingy
 sliving
@@ -9119,7 +8886,6 @@ smof
 smokum
 smol
 smombie
-smonk
 smort
 smorzando
 smugnorant
@@ -9249,8 +9015,6 @@ sparsifier
 sparsify
 sparsistency
 sparsistent
-spazzy
-spearchucker
 speciman
 spectabulous
 spectant
@@ -9294,10 +9058,8 @@ spirketing
 spiroid
 spitcher
 spitkit
-spivias
 splanch
 splatterday
-splib
 spliffy
 splittercore
 splittie
@@ -9316,7 +9078,6 @@ spomenik
 sponcon
 sponson
 spoo
-spoodge
 spookdom
 spooktastic
 spoolup
@@ -9457,7 +9218,6 @@ stylite
 styll
 stylobate
 stylophone
-styro
 suability
 suavo
 subaccount
@@ -9714,7 +9474,6 @@ sudo
 sudoed
 sudoer
 sudrophone
-suey
 suffixative
 suffixive
 suffixoid
@@ -9725,7 +9484,6 @@ suffragial
 sugma
 sugoi
 suhur
-suibait
 suitheistic
 sujud
 sukuinage
@@ -9987,7 +9745,6 @@ taxogram
 tayammum
 tbyte
 teacherese
-teahead
 teameo
 teatox
 tebam
@@ -10005,7 +9762,6 @@ teenie
 teenth
 teesra
 tegatana
-tek
 telamon
 teledensity
 telehaptics
@@ -10168,7 +9924,6 @@ timps
 tinchy
 tinhatting
 tintinnabuli
-tinysex
 tiorbino
 tipflation
 tiple
@@ -10407,7 +10162,6 @@ trivela
 trivirga
 trixel
 trocha
-troid
 trold
 trollage
 trolldar
@@ -10502,7 +10256,6 @@ tutela
 tutrix
 twakow
 twangster
-tweakified
 tweeb
 tweendecker
 tweeps
@@ -10524,7 +10277,6 @@ twistorian
 twitfic
 twizzy
 twok
-twomp
 twonager
 twoosh
 twovel
@@ -10869,7 +10621,6 @@ vibepression
 vibist
 vic
 vicara
-victualling
 vidblog
 vidblogging
 videoholic
@@ -10928,9 +10679,6 @@ volzing
 vomitrocious
 vonu
 vorant
-vore
-vorish
-vorniness
 vorspiel
 vortal
 vouchee
@@ -10969,7 +10717,6 @@ walty
 wambulance
 wampus
 wandsman
-wanky
 wapp
 waqfed
 warblog
@@ -11033,7 +10780,6 @@ wedeln
 wedtro
 weeaboo
 weeby
-weedaholic
 weepathon
 wefie
 weightman
@@ -11071,12 +10817,10 @@ whiddle
 whimperative
 whimsigoth
 whimsigothic
-whities
 whitino
 whois
 wholecar
 whomp
-whooty
 whuddup
 whuffie
 whuffo
@@ -11135,7 +10879,6 @@ worserer
 woso
 wowsie
 wowsies
-wozzles
 writeblr
 wrock
 wrongamundo
@@ -11173,7 +10916,6 @@ xvalue
 xyloplastic
 xylorimba
 xystus
-yabos
 yadadamean
 yagura
 yaguranage
@@ -11185,7 +10927,6 @@ yallahball
 yandere
 yankee
 yannigan
-yaoiful
 yapfest
 yappie
 yappism
@@ -11199,7 +10940,6 @@ yassify
 yatta
 yawless
 yayness
-yayo
 yayue
 yazata
 yazh
@@ -11222,7 +10962,6 @@ yodization
 yodless
 yokai
 yokozuna
-yola
 yole
 yomper
 yoogle
@@ -11248,8 +10987,6 @@ yumptious
 yumtastic
 yunc
 yuppiedom
-yuribait
-yuriful
 yusho
 yutz
 zabiba
@@ -11270,7 +11007,6 @@ zark
 zarking
 zatsudan
 zawg
-zaza
 zazzy
 zebibyte
 zelatrice
@@ -11322,15 +11058,12 @@ zonoid
 zonotope
 zonotopic
 zoobait
-zoobie
 zoomburb
 zoomie
 zoophoric
 zoophorus
 zoosemy
-zooted
 zooter
-zootie
 zoppo
 zorb
 zorbonaut

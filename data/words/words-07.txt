@@ -990,6 +990,7 @@ aligned
 aligner
 aliipoe
 aliment
+alimony
 aliners
 alining
 alinota
@@ -1309,6 +1310,7 @@ amyroot
 amysses
 amytals
 anadems
+anaemia
 anaemic
 anagoge
 anagogy
@@ -1364,6 +1366,8 @@ aneared
 anectic
 anegoic
 anelace
+anemiae
+anemias
 anemics
 anemoia
 anemone
@@ -2564,6 +2568,7 @@ ayocote
 azalais
 azalays
 azaleas
+azalias
 azalide
 azanium
 azarole
@@ -4013,6 +4018,7 @@ betaken
 betakes
 betamax
 betaxed
+betchya
 betells
 bethaks
 bethels
@@ -4618,6 +4624,7 @@ blastic
 blastor
 blatant
 blatest
+blather
 blating
 blatino
 blatted
@@ -9933,6 +9940,7 @@ culprit
 culrage
 cultdom
 culters
+cultish
 cultism
 cultist
 culture
@@ -12364,6 +12372,7 @@ drabben
 drabber
 drabble
 drabler
+dracena
 drachma
 drachme
 drachms
@@ -13115,6 +13124,7 @@ edaphic
 eddered
 eddress
 eddying
+edemata
 edenics
 edgelet
 edgeway
@@ -14089,12 +14099,14 @@ espadon
 esparto
 espials
 espiers
+esports
 espouse
 espying
 esquire
 esrajes
 esrogim
 essayed
+essayer
 essayic
 essedum
 essence
@@ -16199,6 +16211,7 @@ fratmen
 fratted
 fratter
 frauded
+fraught
 fraying
 frazils
 frazzle
@@ -16826,6 +16839,7 @@ gangles
 ganglia
 gangrel
 gangsaw
+gangsta
 gangues
 ganguro
 gangwar
@@ -17431,6 +17445,7 @@ ginneys
 ginnies
 ginning
 ginnips
+ginseng
 ginshop
 gintini
 giocoso
@@ -17787,8 +17802,10 @@ goggles
 gogglet
 goglets
 gohanna
+goiters
 goitral
 goitred
+goitres
 gokenin
 golabki
 golazos
@@ -18603,6 +18620,7 @@ gushily
 gushing
 guslars
 gussets
+gussied
 gussies
 gustful
 gustier
@@ -19736,6 +19754,7 @@ hinokis
 hinters
 hinting
 hipball
+hipbath
 hipbone
 hipfire
 hipless
@@ -20186,6 +20205,7 @@ hotelys
 hotends
 hotfoot
 hotguns
+hothead
 hotkeys
 hotline
 hotlink
@@ -21338,12 +21358,17 @@ iodines
 iodipin
 iodised
 iodiser
+iodises
 iodized
 iodizer
 iodizes
+ionised
 ioniser
+ionises
 ionists
+ionized
 ionizer
+ionizes
 ionomic
 iotated
 iotates
@@ -22932,6 +22957,7 @@ killick
 killier
 killing
 killion
+killjoy
 killock
 killoff
 killows
@@ -23737,6 +23763,7 @@ lamaist
 lamaite
 lamajun
 lamassu
+lambada
 lambars
 lambast
 lambdas
@@ -23859,6 +23886,7 @@ lapeled
 lapfuls
 lapilli
 lapillo
+lapises
 lapkins
 lapless
 laplets
@@ -24047,6 +24075,7 @@ laytime
 lazaret
 laziest
 lazoing
+lazulis
 lazybed
 lazyboy
 lazying
@@ -25727,6 +25756,7 @@ mantini
 mantled
 mantles
 mantlet
+mantoes
 mantoid
 mantons
 mantous
@@ -32294,6 +32324,7 @@ pibgorn
 pibroch
 picador
 picanha
+picante
 picaras
 picards
 picarel
@@ -32952,6 +32983,7 @@ plumbum
 plumcot
 plumers
 plumery
+plumier
 pluming
 plumist
 plummed
@@ -34418,6 +34450,7 @@ purinic
 puriris
 purisms
 purists
+puritan
 purlers
 purlieu
 purline
@@ -37209,6 +37242,7 @@ rolltop
 rollups
 rollway
 rolodex
+romaine
 romajis
 romalls
 romance
@@ -38848,6 +38882,7 @@ selling
 selloff
 sellout
 sellups
+seltzer
 selvage
 selving
 sembled
@@ -39577,6 +39612,7 @@ shotski
 shotted
 shotten
 shottie
+shoulda
 shoulds
 shounen
 shouted
@@ -39587,6 +39623,7 @@ shovers
 shoving
 showbag
 showbar
+showbiz
 showbox
 showdom
 showees
@@ -41313,9 +41350,11 @@ spintos
 spinula
 spinule
 spinups
+spiraea
 spirali
 spirals
 spirant
+spireas
 spirics
 spiring
 spirits
@@ -42165,6 +42204,7 @@ styptic
 suaasat
 suanpan
 suasion
+suasive
 suasory
 suavely
 suavest
@@ -42448,6 +42488,8 @@ sukkahs
 sukkoth
 sulcate
 sulfate
+sulfide
+sulfids
 sulfurs
 sulfury
 sulguni
@@ -45258,6 +45300,7 @@ trucers
 trucial
 trucing
 trucked
+trucker
 truckie
 truckle
 trudged
@@ -45446,6 +45489,7 @@ tummied
 tummies
 tummler
 tummock
+tumours
 tumpang
 tumpeng
 tumping
@@ -47491,6 +47535,8 @@ upzoned
 upzones
 urachal
 uracils
+uraemia
+uraemic
 uramaki
 uranian
 uranium
@@ -47504,6 +47550,7 @@ urchins
 urechid
 uredial
 uredium
+uremias
 ureters
 urethan
 urforms
@@ -48502,6 +48549,7 @@ wanhorn
 wanigan
 wanings
 wanions
+wannabe
 wanness
 wannest
 wannion
@@ -48975,6 +49023,7 @@ wharves
 whasian
 whassat
 whassup
+whatcha
 whatchu
 whatevs
 whatevz
@@ -50107,6 +50156,7 @@ yunluos
 yunnori
 yuppers
 yuppies
+yuppify
 yuppism
 yuppity
 yurting

@@ -762,6 +762,7 @@ lap
 lar
 lat
 lau
+lav
 law
 lax
 lay
@@ -817,6 +818,7 @@ lwa
 lxd
 lye
 maa
+mac
 mad
 mag
 mah
@@ -961,6 +963,7 @@ nya
 nye
 nym
 nyo
+oaf
 oak
 oar
 oat
@@ -1398,6 +1401,7 @@ tun
 tup
 tur
 tut
+tux
 two
 twp
 txt
@@ -1566,6 +1570,7 @@ yin
 yip
 yis
 yiz
+yob
 yod
 yoi
 yok
