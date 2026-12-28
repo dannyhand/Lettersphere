@@ -1,0 +1,485 @@
+/* Background of Museum (built by js/backgrounds-museum.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. */
+
+/* ---------- the skeleton ---------- */
+/* a joint: a point that its bone, and the bones after it, turn on */
+.bu-joint,
+.bu-hung,
+.bu-wing,
+.bu-guard,
+.bu-arm {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.bu-joint {
+  transform: rotate(var(--r));
+}
+.bu-joint > svg,
+.bu-hung > svg,
+.bu-wing > svg,
+.bu-guard > svg,
+.bu-arm > svg {
+  position: absolute;
+}
+.bu-shadow > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The light goes round in 13 seconds: on the skeleton, up to the paintings, a
+   while there, and back. The tail, the head and the eye go by the same clock:
+   they only move while it's away. */
+.bu-arm {
+  transform: rotate(var(--on));
+  will-change: transform;
+  animation: bu-light 13s ease-in-out infinite;
+}
+@keyframes bu-light {
+  0%,
+  26% {
+    transform: rotate(var(--on));
+  }
+  13% {
+    transform: rotate(calc(var(--on) + 3deg));
+  }
+  38% {
+    transform: rotate(var(--off));
+  }
+  52% {
+    transform: rotate(var(--mid));
+  }
+  66%,
+  72% {
+    transform: rotate(var(--off));
+  }
+  84%,
+  100% {
+    transform: rotate(var(--on));
+  }
+}
+.bu-tail {
+  will-change: transform;
+  animation: bu-wag 13s ease-in-out infinite;
+}
+@keyframes bu-wag {
+  0%,
+  36%,
+  78%,
+  100% {
+    transform: rotate(var(--r));
+  }
+  40%,
+  48%,
+  56%,
+  64%,
+  72% {
+    transform: rotate(calc(var(--r) - 9deg));
+  }
+  44%,
+  52%,
+  60%,
+  68%,
+  75% {
+    transform: rotate(calc(var(--r) + 7deg));
+  }
+}
+.bu-skull {
+  will-change: transform;
+  animation: bu-peek 13s ease-in-out infinite;
+}
+@keyframes bu-peek {
+  0%,
+  38%,
+  78%,
+  100% {
+    transform: rotate(var(--r));
+  }
+  43%,
+  52% {
+    transform: rotate(calc(var(--r) + 9deg));
+  }
+  58%,
+  70% {
+    transform: rotate(calc(var(--r) - 5deg));
+  }
+}
+.bu-jaw {
+  will-change: transform;
+  animation: bu-chatter 13s ease-in-out infinite;
+}
+@keyframes bu-chatter {
+  0%,
+  44%,
+  50%,
+  60%,
+  78%,
+  100% {
+    transform: rotate(var(--r));
+  }
+  47%,
+  55% {
+    transform: rotate(calc(var(--r) - 9deg));
+  }
+}
+.bu-eye {
+  opacity: 0;
+  animation: bu-eye 13s linear infinite;
+}
+@keyframes bu-eye {
+  0%,
+  37%,
+  56%,
+  58%,
+  76%,
+  100% {
+    opacity: 0;
+  }
+  39%,
+  55%,
+  59%,
+  74% {
+    opacity: 1;
+  }
+}
+
+/* ---------- the rest of the hall ---------- */
+.bu-hung {
+  will-change: transform;
+  animation: bu-rock 7s ease-in-out infinite alternate;
+}
+@keyframes bu-rock {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+.bu-dust {
+  border-radius: 50%;
+  background: #e6f5e6;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bu-dust var(--d) linear var(--delay) infinite;
+}
+@keyframes bu-dust {
+  25%,
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+.bu-behind {
+  inset: 0;
+}
+.bu-glad {
+  opacity: 0;
+}
+
+/* ---------- the win ---------- */
+/* While the win has pieces in .bu-behind, what comes after it moves to the
+   music (120 beats a minute). The skeleton dances: eight poses of each joint
+   (--k0 to --k7), twice through. */
+.bu-behind:not(:empty) ~ .bu-hips,
+.bu-behind:not(:empty) ~ .bu-hips .bu-joint {
+  animation: bu-dance 2s ease-in-out infinite;
+}
+@keyframes bu-dance {
+  0%,
+  100% {
+    transform: var(--k0);
+  }
+  12.5% {
+    transform: var(--k1);
+  }
+  25% {
+    transform: var(--k2);
+  }
+  37.5% {
+    transform: var(--k3);
+  }
+  50% {
+    transform: var(--k4);
+  }
+  62.5% {
+    transform: var(--k5);
+  }
+  75% {
+    transform: var(--k6);
+  }
+  87.5% {
+    transform: var(--k7);
+  }
+}
+.bu-behind:not(:empty) ~ .bu-hips .bu-eye {
+  opacity: 1;
+  animation: none;
+}
+/* the pterosaur beats its wings (--m: which side one is on, 1 or -1) */
+.bu-behind:not(:empty) ~ .bu-hung {
+  animation: bu-hover 1s ease-in-out infinite;
+}
+@keyframes bu-hover {
+  50% {
+    transform: translateY(-1.6vmin) rotate(1.5deg);
+  }
+}
+.bu-behind:not(:empty) ~ .bu-hung .bu-wing {
+  animation: bu-flap 0.5s ease-in-out infinite alternate;
+}
+@keyframes bu-flap {
+  from {
+    transform: rotate(calc(var(--m) * 14deg));
+  }
+  to {
+    transform: rotate(calc(var(--m) * -17deg));
+  }
+}
+/* the guard laughs, bobs up and down, and his cap flies up; his light goes all over the place */
+.bu-behind:not(:empty) ~ .bu-guard {
+  animation: bu-bob 0.5s ease-in-out infinite alternate;
+}
+@keyframes bu-bob {
+  to {
+    transform: scale(1.03, 0.955);
+  }
+}
+.bu-behind:not(:empty) ~ .bu-guard .bu-calm {
+  opacity: 0;
+}
+.bu-behind:not(:empty) ~ .bu-guard .bu-glad {
+  opacity: 1;
+}
+.bu-behind:not(:empty) ~ .bu-guard .bu-cap {
+  transform-origin: 50% 20%;
+  animation: bu-cap 1s linear infinite;
+}
+@keyframes bu-cap {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  50% {
+    transform: translateY(-9%) rotate(-9deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+}
+.bu-behind:not(:empty) ~ .bu-arm {
+  animation: bu-disco 2s ease-in-out infinite;
+}
+@keyframes bu-disco {
+  0%,
+  100% {
+    transform: rotate(var(--on));
+  }
+  30% {
+    transform: rotate(var(--off));
+  }
+  50% {
+    transform: rotate(var(--mid));
+  }
+  70% {
+    transform: rotate(calc(var(--off) + 24deg));
+  }
+}
+
+/* the lamps come up over the whole hall */
+.bu-lamps {
+  background: linear-gradient(
+    rgba(255, 196, 110, 0.24),
+    rgba(255, 160, 84, 0.07) 55%,
+    rgba(255, 160, 84, 0.13)
+  );
+}
+/* a spotlight hung from the ceiling, swinging to and fro */
+.bu-ray {
+  transform-origin: 50% 0;
+  background: linear-gradient(rgba(var(--c), 0.42), rgba(var(--c), 0.13) 55%, transparent);
+  clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%);
+  will-change: transform;
+  animation: bu-swing 1s ease-in-out var(--t) infinite alternate;
+}
+@keyframes bu-swing {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(var(--b));
+  }
+}
+/* a painting that has come to life, cut off at its frame: the sitter nods, the hands clap */
+.bu-canvas {
+  overflow: hidden;
+}
+.bu-canvas > * {
+  position: absolute;
+}
+.bu-nod > svg,
+.bu-palm > svg,
+.bu-snap > svg,
+.bu-throb > svg,
+.bu-shades > svg,
+.bu-note > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bu-nod {
+  transform-origin: 50% 80%;
+  will-change: transform;
+  animation: bu-nod 0.5s ease-in-out var(--t) infinite alternate;
+}
+@keyframes bu-nod {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: translateY(1.5%) rotate(1.4deg);
+  }
+}
+.bu-palm {
+  transform-origin: 50% 90%;
+  will-change: transform;
+  animation: bu-palm 0.5s ease-in var(--t) infinite;
+}
+@keyframes bu-palm {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  55% {
+    transform: translateX(var(--dx)) rotate(var(--a));
+  }
+}
+.bu-snap {
+  opacity: 0;
+  animation: bu-snap 0.5s linear var(--t) infinite;
+}
+@keyframes bu-snap {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+  90% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+/* the armour rocks on its feet, its visor going up and down */
+.bu-sway {
+  width: 0;
+  height: 0;
+  animation: bu-swayer 1s ease-in-out infinite alternate;
+}
+.bu-sway > svg {
+  position: absolute;
+}
+@keyframes bu-swayer {
+  from {
+    transform: rotate(-3.2deg);
+  }
+  to {
+    transform: rotate(3.2deg);
+  }
+}
+.bu-visor {
+  transform-origin: 50% 12%;
+  animation: bu-visor 0.5s ease-in-out infinite alternate;
+}
+@keyframes bu-visor {
+  0%,
+  25% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-14%) scaleY(0.36);
+  }
+}
+.bu-throb {
+  animation: bu-throb 0.5s ease-out infinite;
+}
+@keyframes bu-throb {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.14) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* sunglasses drop onto the bust's nose */
+.bu-shades {
+  animation: bu-shades 0.9s 0.5s both;
+}
+@keyframes bu-shades {
+  0% {
+    transform: translateY(-420%) rotate(-14deg);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  20% {
+    opacity: 1;
+  }
+  62% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  78% {
+    transform: translateY(-26%) rotate(5deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+/* a note floats off, swaying */
+.bu-note {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bu-note 1.7s linear var(--t) both;
+}
+@keyframes bu-note {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.3 + var(--sway)), calc(var(--dy) * 0.38)) rotate(var(--a))
+      scale(1);
+  }
+  70% {
+    transform: translate(calc(var(--dx) * 0.68 - var(--sway)), calc(var(--dy) * 0.72))
+      rotate(calc(var(--a) * -1)) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* With motion reduced nothing runs: the dust hangs in the moonlight. */
+:root.reduce-motion #bg .bu-dust {
+  opacity: 0.6;
+}

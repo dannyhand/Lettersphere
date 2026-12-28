@@ -1,0 +1,545 @@
+/*! Embroidery, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for embroidery.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.embroidery {
+  position: relative;
+}
+.embroidery-scene,
+.embroidery-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.embroidery-scene {
+  background: #131011;
+}
+.embroidery > * {
+  position: absolute;
+}
+.embroidery svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.embroidery-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.embroidery-twinkle {
+  animation: embroidery-twinkle var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes embroidery-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.embroidery-row-in > svg,
+.embroidery-needle > svg,
+.embroidery-still > svg,
+.embroidery-wing > svg,
+.embroidery-head > svg,
+.embroidery-ring > svg,
+.embroidery-heart > svg,
+.embroidery-tulip > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.embroidery-row-in,
+.embroidery-needle,
+.embroidery-bird,
+.embroidery-bird > * {
+  position: absolute;
+}
+
+/* black linen: threads across and down, and a little light on the middle of it */
+.embroidery-cloth {
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 236, 220, 0.034) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 236, 220, 0.028) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 85% 62% at 50% 42%, #241c1c, #151012 62%, #0b0809);
+}
+
+.embroidery-behind {
+  inset: 0;
+}
+
+/* it's sewn from left to right in 68% of the time, stays a while, and then is
+   unpicked from the same end; then the needle comes round again */
+.embroidery-row {
+  overflow: hidden;
+  animation: embroidery-row calc(var(--d) / 0.68) calc(var(--d) * -0.45) infinite;
+}
+@keyframes embroidery-row {
+  0% {
+    transform: translateX(-100%);
+  }
+  68%,
+  85% {
+    transform: none;
+  }
+  92%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.embroidery-row-in {
+  animation: embroidery-row-in calc(var(--d) / 0.68) calc(var(--d) * -0.45) infinite;
+}
+@keyframes embroidery-row-in {
+  0% {
+    transform: translateX(100%);
+  }
+  68%,
+  85% {
+    transform: none;
+  }
+  92%,
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.embroidery-hand {
+  width: 0;
+  height: 0;
+  animation: embroidery-hand calc(var(--d) / 0.68) linear calc(var(--d) * -0.45) infinite;
+}
+@keyframes embroidery-hand {
+  0% {
+    transform: none;
+  }
+  68% {
+    transform: translateX(var(--w));
+  }
+  72%,
+  88% {
+    transform: translateX(calc(var(--w) * 1.35));
+  }
+  88.01%,
+  90% {
+    transform: translateX(calc(var(--w) * -0.1));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* in goes the point, and out again further on: once a stitch */
+.embroidery-needle {
+  transform-origin: 93.3% 89.2%;
+  animation: embroidery-needle 0.7s ease-in-out infinite;
+}
+@keyframes embroidery-needle {
+  0%,
+  100% {
+    transform: translate(4%, -7%) rotate(-7deg);
+  }
+  45% {
+    transform: translate(-3%, 5%) rotate(13deg);
+  }
+}
+
+.embroidery-ring {
+  animation: embroidery-turn 11s ease-in-out infinite alternate;
+}
+@keyframes embroidery-turn {
+  0% {
+    transform: rotate(-11deg);
+  }
+  100% {
+    transform: rotate(11deg);
+  }
+}
+
+.embroidery-eye {
+  animation-direction: alternate-reverse;
+}
+
+.embroidery-heart {
+  transform-origin: 50% 80%;
+  animation: embroidery-beat 5s ease-in-out infinite;
+}
+@keyframes embroidery-beat {
+  0%,
+  8%,
+  16%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12% {
+    transform: scale(1.06);
+  }
+}
+
+.embroidery-tulip {
+  transform-origin: 50% 100%;
+  animation: embroidery-nod 6s ease-in-out infinite alternate;
+}
+@keyframes embroidery-nod {
+  0% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+
+.embroidery-bird {
+  inset: 0;
+}
+
+/* a peck at the tulip, a look round; and the wings are stretched now and then */
+.embroidery-head {
+  animation: embroidery-peck 9s ease-in-out var(--delay) infinite;
+}
+@keyframes embroidery-peck {
+  0%,
+  30%,
+  37%,
+  60%,
+  78%,
+  100% {
+    transform: none;
+  }
+  33%,
+  40% {
+    transform: rotate(20deg);
+  }
+  64%,
+  74% {
+    transform: rotate(-13deg);
+  }
+}
+
+.embroidery-wing {
+  animation: embroidery-flap 9s ease-in-out var(--delay) infinite;
+}
+@keyframes embroidery-flap {
+  0%,
+  6%,
+  12%,
+  62%,
+  100% {
+    transform: none;
+  }
+  3%,
+  9% {
+    transform: rotate(34deg);
+  }
+  68%,
+  72% {
+    transform: rotate(16deg);
+  }
+}
+
+/* While the win has pieces in .embroidery-behind, what comes after it joins in: the
+   birds hop and sing, the heart beats, and a tulip that's in the peacock's
+   place folds away. */
+.embroidery-behind:not(:empty) ~ .embroidery-gives-way {
+  animation: embroidery-fold 4s ease-in-out both;
+}
+@keyframes embroidery-fold {
+  0%,
+  100% {
+    transform: none;
+  }
+  7%,
+  92% {
+    transform: scale(0.01);
+  }
+}
+
+.embroidery-behind:not(:empty) ~ .embroidery-heart {
+  animation: embroidery-throb 0.5s ease-in-out 8;
+}
+@keyframes embroidery-throb {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.embroidery-behind:not(:empty) ~ .embroidery-perch .embroidery-bird {
+  animation: embroidery-hop 0.5s ease-out calc(var(--delay) * 0.06) 8;
+}
+@keyframes embroidery-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-9%) rotate(-3deg);
+  }
+}
+
+.embroidery-behind:not(:empty) ~ .embroidery-perch .embroidery-wing {
+  animation: embroidery-beat-wing 0.125s ease-in-out 32 alternate;
+}
+@keyframes embroidery-beat-wing {
+  0% {
+    transform: rotate(-14deg);
+  }
+  100% {
+    transform: rotate(38deg);
+  }
+}
+
+.embroidery-behind:not(:empty) ~ .embroidery-perch .embroidery-head {
+  animation: embroidery-sing 1s ease-in-out 4;
+}
+@keyframes embroidery-sing {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  70% {
+    transform: rotate(-20deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+/* the peacock appears from its feet up, a row of stitches at a time */
+.embroidery-made {
+  overflow: hidden;
+  animation: embroidery-made 0.85s steps(17, end) 0.15s both;
+}
+@keyframes embroidery-made {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.embroidery-made-in {
+  position: absolute;
+  animation: embroidery-made-in 0.85s steps(17, end) 0.15s both;
+}
+@keyframes embroidery-made-in {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.embroidery-peacock,
+.embroidery-peacock > *,
+.embroidery-to-and-fro,
+.embroidery-dart-in {
+  position: absolute;
+}
+
+.embroidery-peacock > * > svg,
+.embroidery-feather > svg,
+.embroidery-dart-in > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* it looks up, and round, as its tail opens */
+.embroidery-crown {
+  transform-origin: 40% 88%;
+  animation: embroidery-crown 2.4s ease-in-out 1s both;
+}
+@keyframes embroidery-crown {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(-16deg) translateY(-5%);
+  }
+  34% {
+    transform: rotate(7deg);
+  }
+  52%,
+  64% {
+    transform: rotate(-12deg) translateY(-3%);
+  }
+  80% {
+    transform: rotate(5deg);
+  }
+}
+
+.embroidery-dart {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: embroidery-dart 1s linear 0.1s both;
+}
+@keyframes embroidery-dart {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  88% {
+    transform: translateY(var(--up));
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(var(--up) * 1.7));
+    opacity: 0;
+  }
+}
+
+.embroidery-to-and-fro {
+  animation: embroidery-to-and-fro 0.13s ease-in-out infinite alternate;
+}
+@keyframes embroidery-to-and-fro {
+  0% {
+    transform: translateX(calc(var(--x) * -1));
+  }
+  100% {
+    transform: translateX(var(--x));
+  }
+}
+
+/* the tail: each feather swings out to its own place, and they all quiver */
+.embroidery-feather {
+  transform: rotate(var(--a));
+  transform-origin: 50% 100%;
+  animation:
+    embroidery-fan 0.95s cubic-bezier(0.3, 0.9, 0.4, 1) var(--t) both,
+    embroidery-quiver 0.09s ease-in-out 1.95s 22 alternate;
+}
+@keyframes embroidery-fan {
+  0% {
+    transform: rotate(calc(var(--a) * 0.05)) scaleY(0.2);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  70% {
+    transform: rotate(calc(var(--a) * 1.05));
+  }
+  100% {
+    transform: rotate(var(--a));
+  }
+}
+@keyframes embroidery-quiver {
+  0% {
+    rotate: -0.55deg;
+  }
+  100% {
+    rotate: 0.55deg;
+  }
+}
+
+.embroidery-glint {
+  opacity: 0;
+  animation: embroidery-glint 0.7s ease-out var(--t) both;
+}
+@keyframes embroidery-glint {
+  0%,
+  100% {
+    transform: scale(0.1) rotate(-30deg);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.15) rotate(10deg);
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.embroidery-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: embroidery-win 4s ease-in-out both;
+}
+@keyframes embroidery-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.embroidery-win > * {
+  position: absolute;
+}
+
+.embroidery-dusk {
+  background: #100b0c;
+  animation: embroidery-dusk 1s ease-out both;
+}
+@keyframes embroidery-dusk {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.88;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.embroidery-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.embroidery-cut {
+  overflow: hidden;
+}
+/* a peacock, which its win can sew again */
+.embroidery-show {
+  overflow: hidden;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .embroidery * {
+    animation: none !important;
+  }
+  .embroidery .embroidery-twinkle {
+    opacity: 0.45;
+  }
+  .embroidery .embroidery-hand {
+    transform: translateX(calc(var(--w) * 0.68));
+  }
+}
+.reduce-motion .embroidery * {
+  animation: none !important;
+}
+.reduce-motion .embroidery .embroidery-twinkle {
+  opacity: 0.45;
+}
+.reduce-motion .embroidery .embroidery-hand {
+  transform: translateX(calc(var(--w) * 0.68));
+}

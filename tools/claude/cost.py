@@ -17,9 +17,10 @@ Then come the animations that the browser can't run by itself, if there are any:
 thread has to work in every frame. What was wrong when there were:
   - "changes nothing": an animation from a value to the same one (opacity 1 to 1, to make something
     appear at once). Go from 0 to 1 in the first hundredth of it instead.
-  - two animations of `transform` at once on one element. It then works out its layers again in every
-    frame, which this doesn't list (trace in speed.py does: "layers" over 1 ms). Animate `rotate`,
-    `translate` or `scale` with the second one.
+  - "two on one property": two animations of `transform`, say, on one element, even when the second
+    only starts as the first ends. It works out its layers again in every frame then, too (trace in
+    speed.py shows it: "layers" or "commit" over 1 ms). Animate `rotate`, `translate` or `scale` with
+    the second one.
 Needs what lib.py needs (Chromium only).
 """
 import argparse, asyncio, collections
@@ -27,7 +28,7 @@ import lib
 
 THREADS = {'CrRendererMain': 'main', 'Compositor': 'moving layers', 'VizCompositorThread': 'drawing'}
 # Why the browser says it can't run an animation by itself: only the reasons met so far.
-REASONS = {64: 'its element had no layer of its own yet', 1 << 17: 'it changes nothing'}
+REASONS = {64: 'two on one property', 1 << 17: 'it changes nothing'}
 
 
 async def win(theme, css, seconds):

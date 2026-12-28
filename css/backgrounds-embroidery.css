@@ -1,0 +1,420 @@
+/* Background of Embroidery (built by js/backgrounds-embroidery.js). Same rule
+   as css/backgrounds.css: only transform and opacity animate. */
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.bt-row-in > svg,
+.bt-needle > svg,
+.bt-still > svg,
+.bt-wing > svg,
+.bt-head > svg,
+.bt-ring > svg,
+.bt-heart > svg,
+.bt-tulip > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bt-row-in,
+.bt-needle,
+.bt-bird,
+.bt-bird > * {
+  position: absolute;
+}
+
+/* ---------- the cloth ---------- */
+/* black linen: threads across and down, and a little light on the middle of it */
+.bt-cloth {
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 236, 220, 0.034) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 236, 220, 0.028) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 85% 62% at 50% 42%, #241c1c, #151012 62%, #0b0809);
+}
+.bt-behind {
+  inset: 0;
+}
+
+/* ---------- the needle's border ---------- */
+/* it's sewn from left to right in 68% of the time, stays a while, and then is
+   unpicked from the same end; then the needle comes round again */
+.bt-row {
+  overflow: hidden;
+  animation: bt-row calc(var(--d) / 0.68) calc(var(--d) * -0.45) infinite;
+}
+.bt-row-in {
+  animation: bt-row-in calc(var(--d) / 0.68) calc(var(--d) * -0.45) infinite;
+}
+@keyframes bt-row {
+  0% {
+    transform: translateX(-100%);
+  }
+  68%,
+  85% {
+    transform: none;
+  }
+  92%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes bt-row-in {
+  0% {
+    transform: translateX(100%);
+  }
+  68%,
+  85% {
+    transform: none;
+  }
+  92%,
+  100% {
+    transform: translateX(-100%);
+  }
+}
+.bt-hand {
+  width: 0;
+  height: 0;
+  animation: bt-hand calc(var(--d) / 0.68) linear calc(var(--d) * -0.45) infinite;
+}
+@keyframes bt-hand {
+  0% {
+    transform: none;
+  }
+  68% {
+    transform: translateX(var(--w));
+  }
+  72%,
+  88% {
+    transform: translateX(calc(var(--w) * 1.35));
+  }
+  88.01%,
+  90% {
+    transform: translateX(calc(var(--w) * -0.1));
+  }
+  100% {
+    transform: none;
+  }
+}
+/* in goes the point, and out again further on: once a stitch */
+.bt-needle {
+  transform-origin: 93.3% 89.2%;
+  animation: bt-needle 0.7s ease-in-out infinite;
+}
+@keyframes bt-needle {
+  0%,
+  100% {
+    transform: translate(4%, -7%) rotate(-7deg);
+  }
+  45% {
+    transform: translate(-3%, 5%) rotate(13deg);
+  }
+}
+
+/* ---------- the birds and flowers ---------- */
+.bt-ring {
+  animation: bt-turn 11s ease-in-out infinite alternate;
+}
+.bt-eye {
+  animation-direction: alternate-reverse;
+}
+@keyframes bt-turn {
+  0% {
+    transform: rotate(-11deg);
+  }
+  100% {
+    transform: rotate(11deg);
+  }
+}
+.bt-heart {
+  transform-origin: 50% 80%;
+  animation: bt-beat 5s ease-in-out infinite;
+}
+@keyframes bt-beat {
+  0%,
+  8%,
+  16%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12% {
+    transform: scale(1.06);
+  }
+}
+.bt-tulip {
+  transform-origin: 50% 100%;
+  animation: bt-nod 6s ease-in-out infinite alternate;
+}
+@keyframes bt-nod {
+  0% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+.bt-bird {
+  inset: 0;
+}
+/* a peck at the tulip, a look round; and the wings are stretched now and then */
+.bt-head {
+  animation: bt-peck 9s ease-in-out var(--delay) infinite;
+}
+@keyframes bt-peck {
+  0%,
+  30%,
+  37%,
+  60%,
+  78%,
+  100% {
+    transform: none;
+  }
+  33%,
+  40% {
+    transform: rotate(20deg);
+  }
+  64%,
+  74% {
+    transform: rotate(-13deg);
+  }
+}
+.bt-wing {
+  animation: bt-flap 9s ease-in-out var(--delay) infinite;
+}
+@keyframes bt-flap {
+  0%,
+  6%,
+  12%,
+  62%,
+  100% {
+    transform: none;
+  }
+  3%,
+  9% {
+    transform: rotate(34deg);
+  }
+  68%,
+  72% {
+    transform: rotate(16deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* While the win has pieces in .bt-behind, what comes after it joins in: the
+   birds hop and sing, the heart beats, and a tulip that's in the peacock's
+   place folds away. */
+.bt-behind:not(:empty) ~ .bt-gives-way {
+  animation: bt-fold 4s ease-in-out both;
+}
+@keyframes bt-fold {
+  0%,
+  100% {
+    transform: none;
+  }
+  7%,
+  92% {
+    transform: scale(0.01);
+  }
+}
+.bt-behind:not(:empty) ~ .bt-heart {
+  animation: bt-throb 0.5s ease-in-out 8;
+}
+@keyframes bt-throb {
+  50% {
+    transform: scale(1.12);
+  }
+}
+.bt-behind:not(:empty) ~ .bt-perch .bt-bird {
+  animation: bt-hop 0.5s ease-out calc(var(--delay) * 0.06) 8;
+}
+@keyframes bt-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-9%) rotate(-3deg);
+  }
+}
+.bt-behind:not(:empty) ~ .bt-perch .bt-wing {
+  animation: bt-beat-wing 0.125s ease-in-out 32 alternate;
+}
+@keyframes bt-beat-wing {
+  0% {
+    transform: rotate(-14deg);
+  }
+  100% {
+    transform: rotate(38deg);
+  }
+}
+.bt-behind:not(:empty) ~ .bt-perch .bt-head {
+  animation: bt-sing 1s ease-in-out 4;
+}
+@keyframes bt-sing {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  70% {
+    transform: rotate(-20deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+.bt-dusk {
+  background: #100b0c;
+  animation: bt-dusk 1s ease-out both;
+}
+@keyframes bt-dusk {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.88;
+  }
+}
+/* the peacock appears from its feet up, a row of stitches at a time */
+.bt-made {
+  overflow: hidden;
+  animation: bt-made 0.85s steps(17, end) 0.15s both;
+}
+.bt-made-in {
+  position: absolute;
+  animation: bt-made-in 0.85s steps(17, end) 0.15s both;
+}
+@keyframes bt-made {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes bt-made-in {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: none;
+  }
+}
+.bt-peacock,
+.bt-peacock > *,
+.bt-to-and-fro,
+.bt-dart-in {
+  position: absolute;
+}
+.bt-peacock > * > svg,
+.bt-feather > svg,
+.bt-dart-in > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* it looks up, and round, as its tail opens */
+.bt-crown {
+  transform-origin: 40% 88%;
+  animation: bt-crown 2.4s ease-in-out 1s both;
+}
+@keyframes bt-crown {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(-16deg) translateY(-5%);
+  }
+  34% {
+    transform: rotate(7deg);
+  }
+  52%,
+  64% {
+    transform: rotate(-12deg) translateY(-3%);
+  }
+  80% {
+    transform: rotate(5deg);
+  }
+}
+.bt-dart {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: bt-dart 1s linear 0.1s both;
+}
+@keyframes bt-dart {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  88% {
+    transform: translateY(var(--up));
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(var(--up) * 1.7));
+    opacity: 0;
+  }
+}
+.bt-to-and-fro {
+  animation: bt-to-and-fro 0.13s ease-in-out infinite alternate;
+}
+@keyframes bt-to-and-fro {
+  0% {
+    transform: translateX(calc(var(--x) * -1));
+  }
+  100% {
+    transform: translateX(var(--x));
+  }
+}
+/* the tail: each feather swings out to its own place, and they all quiver */
+.bt-feather {
+  transform: rotate(var(--a));
+  transform-origin: 50% 100%;
+  animation:
+    bt-fan 0.95s cubic-bezier(0.3, 0.9, 0.4, 1) var(--t) both,
+    bt-quiver 0.09s ease-in-out 1.95s 22 alternate;
+}
+@keyframes bt-fan {
+  0% {
+    transform: rotate(calc(var(--a) * 0.05)) scaleY(0.2);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  70% {
+    transform: rotate(calc(var(--a) * 1.05));
+  }
+  100% {
+    transform: rotate(var(--a));
+  }
+}
+@keyframes bt-quiver {
+  0% {
+    rotate: -0.55deg;
+  }
+  100% {
+    rotate: 0.55deg;
+  }
+}
+.bt-glint {
+  opacity: 0;
+  animation: bt-glint 0.7s ease-out var(--t) both;
+}
+@keyframes bt-glint {
+  0%,
+  100% {
+    transform: scale(0.1) rotate(-30deg);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.15) rotate(10deg);
+    opacity: 1;
+  }
+}
+
+/* With motion reduced: the border is finished, the needle resting on it. */
+:root.reduce-motion #bg .bt-hand {
+  transform: translateX(calc(var(--w) * 0.68));
+}

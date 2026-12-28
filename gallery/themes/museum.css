@@ -1,0 +1,646 @@
+/*! Museum, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for museum.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.museum {
+  position: relative;
+}
+.museum-scene,
+.museum-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.museum-scene {
+  background: #1c0b0c;
+}
+.museum > * {
+  position: absolute;
+}
+.museum svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.museum-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a joint: a point that its bone, and the bones after it, turn on */
+.museum-joint,
+.museum-hung,
+.museum-wing,
+.museum-guard,
+.museum-arm {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.museum-joint {
+  transform: rotate(var(--r));
+}
+
+.museum-joint > svg,
+.museum-hung > svg,
+.museum-wing > svg,
+.museum-guard > svg,
+.museum-arm > svg {
+  position: absolute;
+}
+
+.museum-shadow > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The light goes round in 13 seconds: on the skeleton, up to the paintings, a
+   while there, and back. The tail, the head and the eye go by the same clock:
+   they only move while it's away. */
+.museum-arm {
+  transform: rotate(var(--on));
+  will-change: transform;
+  animation: museum-light 13s ease-in-out infinite;
+}
+@keyframes museum-light {
+  0%,
+  26% {
+    transform: rotate(var(--on));
+  }
+  13% {
+    transform: rotate(calc(var(--on) + 3deg));
+  }
+  38% {
+    transform: rotate(var(--off));
+  }
+  52% {
+    transform: rotate(var(--mid));
+  }
+  66%,
+  72% {
+    transform: rotate(var(--off));
+  }
+  84%,
+  100% {
+    transform: rotate(var(--on));
+  }
+}
+
+.museum-tail {
+  will-change: transform;
+  animation: museum-wag 13s ease-in-out infinite;
+}
+@keyframes museum-wag {
+  0%,
+  36%,
+  78%,
+  100% {
+    transform: rotate(var(--r));
+  }
+  40%,
+  48%,
+  56%,
+  64%,
+  72% {
+    transform: rotate(calc(var(--r) - 9deg));
+  }
+  44%,
+  52%,
+  60%,
+  68%,
+  75% {
+    transform: rotate(calc(var(--r) + 7deg));
+  }
+}
+
+.museum-skull {
+  will-change: transform;
+  animation: museum-peek 13s ease-in-out infinite;
+}
+@keyframes museum-peek {
+  0%,
+  38%,
+  78%,
+  100% {
+    transform: rotate(var(--r));
+  }
+  43%,
+  52% {
+    transform: rotate(calc(var(--r) + 9deg));
+  }
+  58%,
+  70% {
+    transform: rotate(calc(var(--r) - 5deg));
+  }
+}
+
+.museum-jaw {
+  will-change: transform;
+  animation: museum-chatter 13s ease-in-out infinite;
+}
+@keyframes museum-chatter {
+  0%,
+  44%,
+  50%,
+  60%,
+  78%,
+  100% {
+    transform: rotate(var(--r));
+  }
+  47%,
+  55% {
+    transform: rotate(calc(var(--r) - 9deg));
+  }
+}
+
+.museum-eye {
+  opacity: 0;
+  animation: museum-eye 13s linear infinite;
+}
+@keyframes museum-eye {
+  0%,
+  37%,
+  56%,
+  58%,
+  76%,
+  100% {
+    opacity: 0;
+  }
+  39%,
+  55%,
+  59%,
+  74% {
+    opacity: 1;
+  }
+}
+
+.museum-hung {
+  will-change: transform;
+  animation: museum-rock 7s ease-in-out infinite alternate;
+}
+@keyframes museum-rock {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+.museum-dust {
+  border-radius: 50%;
+  background: #e6f5e6;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: museum-dust var(--d) linear var(--delay) infinite;
+}
+@keyframes museum-dust {
+  25%,
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+.museum-behind {
+  inset: 0;
+}
+
+.museum-glad {
+  opacity: 0;
+}
+
+/* While the win has pieces in .museum-behind, what comes after it moves to the
+   music (120 beats a minute). The skeleton dances: eight poses of each joint
+   (--k0 to --k7), twice through. */
+.museum-behind:not(:empty) ~ .museum-hips,
+.museum-behind:not(:empty) ~ .museum-hips .museum-joint {
+  animation: museum-dance 2s ease-in-out infinite;
+}
+@keyframes museum-dance {
+  0%,
+  100% {
+    transform: var(--k0);
+  }
+  12.5% {
+    transform: var(--k1);
+  }
+  25% {
+    transform: var(--k2);
+  }
+  37.5% {
+    transform: var(--k3);
+  }
+  50% {
+    transform: var(--k4);
+  }
+  62.5% {
+    transform: var(--k5);
+  }
+  75% {
+    transform: var(--k6);
+  }
+  87.5% {
+    transform: var(--k7);
+  }
+}
+
+.museum-behind:not(:empty) ~ .museum-hips .museum-eye {
+  opacity: 1;
+  animation: none;
+}
+
+/* the pterosaur beats its wings (--m: which side one is on, 1 or -1) */
+.museum-behind:not(:empty) ~ .museum-hung {
+  animation: museum-hover 1s ease-in-out infinite;
+}
+@keyframes museum-hover {
+  50% {
+    transform: translateY(-1.6cqmin) rotate(1.5deg);
+  }
+}
+
+.museum-behind:not(:empty) ~ .museum-hung .museum-wing {
+  animation: museum-flap 0.5s ease-in-out infinite alternate;
+}
+@keyframes museum-flap {
+  from {
+    transform: rotate(calc(var(--m) * 14deg));
+  }
+  to {
+    transform: rotate(calc(var(--m) * -17deg));
+  }
+}
+
+/* the guard laughs, bobs up and down, and his cap flies up; his light goes all over the place */
+.museum-behind:not(:empty) ~ .museum-guard {
+  animation: museum-bob 0.5s ease-in-out infinite alternate;
+}
+@keyframes museum-bob {
+  to {
+    transform: scale(1.03, 0.955);
+  }
+}
+
+.museum-behind:not(:empty) ~ .museum-guard .museum-calm {
+  opacity: 0;
+}
+
+.museum-behind:not(:empty) ~ .museum-guard .museum-glad {
+  opacity: 1;
+}
+
+.museum-behind:not(:empty) ~ .museum-guard .museum-cap {
+  transform-origin: 50% 20%;
+  animation: museum-cap 1s linear infinite;
+}
+@keyframes museum-cap {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  50% {
+    transform: translateY(-9%) rotate(-9deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+}
+
+.museum-behind:not(:empty) ~ .museum-arm {
+  animation: museum-disco 2s ease-in-out infinite;
+}
+@keyframes museum-disco {
+  0%,
+  100% {
+    transform: rotate(var(--on));
+  }
+  30% {
+    transform: rotate(var(--off));
+  }
+  50% {
+    transform: rotate(var(--mid));
+  }
+  70% {
+    transform: rotate(calc(var(--off) + 24deg));
+  }
+}
+
+/* a spotlight hung from the ceiling, swinging to and fro */
+.museum-ray {
+  transform-origin: 50% 0;
+  background: linear-gradient(rgba(var(--c), 0.42), rgba(var(--c), 0.13) 55%, transparent);
+  clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%);
+  will-change: transform;
+  animation: museum-swing 1s ease-in-out var(--t) infinite alternate;
+}
+@keyframes museum-swing {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(var(--b));
+  }
+}
+
+/* a painting that has come to life, cut off at its frame: the sitter nods, the hands clap */
+.museum-canvas {
+  overflow: hidden;
+}
+
+.museum-canvas > * {
+  position: absolute;
+}
+
+.museum-nod > svg,
+.museum-palm > svg,
+.museum-snap > svg,
+.museum-throb > svg,
+.museum-shades > svg,
+.museum-note > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.museum-nod {
+  transform-origin: 50% 80%;
+  will-change: transform;
+  animation: museum-nod 0.5s ease-in-out var(--t) infinite alternate;
+}
+@keyframes museum-nod {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: translateY(1.5%) rotate(1.4deg);
+  }
+}
+
+.museum-palm {
+  transform-origin: 50% 90%;
+  will-change: transform;
+  animation: museum-palm 0.5s ease-in var(--t) infinite;
+}
+@keyframes museum-palm {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  55% {
+    transform: translateX(var(--dx)) rotate(var(--a));
+  }
+}
+
+.museum-snap {
+  opacity: 0;
+  animation: museum-snap 0.5s linear var(--t) infinite;
+}
+@keyframes museum-snap {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+  90% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.museum-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: museum-win 4s ease-in-out both;
+}
+@keyframes museum-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.museum-win > * {
+  position: absolute;
+}
+
+/* the lamps come up over the whole hall */
+.museum-lamps {
+  background: linear-gradient(
+    rgba(255, 196, 110, 0.24),
+    rgba(255, 160, 84, 0.07) 55%,
+    rgba(255, 160, 84, 0.13)
+  );
+}
+
+/* the armour rocks on its feet, its visor going up and down */
+.museum-sway {
+  width: 0;
+  height: 0;
+  animation: museum-swayer 1s ease-in-out infinite alternate;
+}
+@keyframes museum-swayer {
+  from {
+    transform: rotate(-3.2deg);
+  }
+  to {
+    transform: rotate(3.2deg);
+  }
+}
+
+.museum-sway > svg {
+  position: absolute;
+}
+
+.museum-visor {
+  transform-origin: 50% 12%;
+  animation: museum-visor 0.5s ease-in-out infinite alternate;
+}
+@keyframes museum-visor {
+  0%,
+  25% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-14%) scaleY(0.36);
+  }
+}
+
+.museum-throb {
+  animation: museum-throb 0.5s ease-out infinite;
+}
+@keyframes museum-throb {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.14) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* sunglasses drop onto the bust's nose */
+.museum-shades {
+  animation: museum-shades 0.9s 0.5s both;
+}
+@keyframes museum-shades {
+  0% {
+    transform: translateY(-420%) rotate(-14deg);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  20% {
+    opacity: 1;
+  }
+  62% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  78% {
+    transform: translateY(-26%) rotate(5deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* a note floats off, swaying */
+.museum-note {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: museum-note 1.7s linear var(--t) both;
+}
+@keyframes museum-note {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.3 + var(--sway)), calc(var(--dy) * 0.38)) rotate(var(--a))
+      scale(1);
+  }
+  70% {
+    transform: translate(calc(var(--dx) * 0.68 - var(--sway)), calc(var(--dy) * 0.72))
+      rotate(calc(var(--a) * -1)) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.museum-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.museum-cut {
+  overflow: hidden;
+}
+/* somebody in a painting, awake: there all the time, and shown while they clap */
+.museum-alive {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.museum-alive > * {
+  position: absolute;
+}
+.museum-awake {
+  visibility: visible;
+}
+/* where a bust's sunglasses go */
+.museum-nose {
+  position: absolute;
+}
+/* a visor that lifts by itself, and falls shut again */
+.museum-lift {
+  position: absolute;
+  transform-origin: 50% 12%;
+  animation: museum-lift 6s ease-in-out infinite;
+}
+.museum-lift > svg {
+  display: block;
+}
+@keyframes museum-lift {
+  0%,
+  46%,
+  84%,
+  100% {
+    transform: none;
+  }
+  54%,
+  78% {
+    transform: translateY(-14%) scaleY(0.36);
+  }
+}
+/* a gramophone's horn, and its notes, over and over */
+.museum-softly {
+  animation-duration: 1s;
+}
+.museum-tune {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: museum-note 2.4s linear var(--t) infinite;
+}
+.museum-tune > svg {
+  display: block;
+}
+/* wings that beat slowly */
+.museum-glide {
+  animation: museum-flap 1.9s ease-in-out infinite alternate;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .museum * {
+    animation: none !important;
+  }
+  .museum .museum-dust {
+    opacity: 0.6;
+  }
+}
+.reduce-motion .museum * {
+  animation: none !important;
+}
+.reduce-motion .museum .museum-dust {
+  opacity: 0.6;
+}

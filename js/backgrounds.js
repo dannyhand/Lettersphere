@@ -24,7 +24,9 @@
 //      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js,
 //      RETRO_DESIGNS in js/backgrounds-retro.js, ROOM_DESIGNS in
 //      js/backgrounds-rooms.js, BRIGHT_DESIGNS in js/backgrounds-bright.js,
-//      COZY_DESIGNS in js/backgrounds-cozy.js) that
+//      COZY_DESIGNS in js/backgrounds-cozy.js, and those of
+//      js/backgrounds-museum.js, js/backgrounds-codebreaker.js and
+//      js/backgrounds-embroidery.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
@@ -60,6 +62,9 @@ import { PINBALL_DESIGNS, PINBALL_WINS } from './backgrounds-pinball.js';
 import { ROOM_DESIGNS, ROOM_WINS, ROOM_SEEDS } from './backgrounds-rooms.js';
 import { BRIGHT_DESIGNS, BRIGHT_WINS, BRIGHT_SEEDS } from './backgrounds-bright.js';
 import { COZY_DESIGNS, COZY_WINS, COZY_SEEDS } from './backgrounds-cozy.js';
+import { MUSEUM_DESIGNS, MUSEUM_WINS, MUSEUM_SEEDS } from './backgrounds-museum.js';
+import { CODE_DESIGNS, CODE_WINS, CODE_SEEDS } from './backgrounds-codebreaker.js';
+import { THREAD_DESIGNS, THREAD_WINS, THREAD_SEEDS } from './backgrounds-embroidery.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -82,6 +87,9 @@ const DESIGNS = {
   ...ROOM_DESIGNS,
   ...BRIGHT_DESIGNS,
   ...COZY_DESIGNS,
+  ...MUSEUM_DESIGNS,
+  ...CODE_DESIGNS,
+  ...THREAD_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -98,6 +106,9 @@ const SEEDS = {
   ...ROOM_SEEDS,
   ...BRIGHT_SEEDS,
   ...COZY_SEEDS,
+  ...MUSEUM_SEEDS,
+  ...CODE_SEEDS,
+  ...THREAD_SEEDS,
 };
 
 // ---------------- win effects ----------------
@@ -140,6 +151,9 @@ const WINS = {
   ...ROOM_WINS,
   ...BRIGHT_WINS,
   ...COZY_WINS,
+  ...MUSEUM_WINS,
+  ...CODE_WINS,
+  ...THREAD_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -345,6 +359,9 @@ const PIXEL_DESIGNS = new Set([
   'burrow',
   'needlework',
   'shortwave',
+  'museum',
+  'codebreaker',
+  'embroidery',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

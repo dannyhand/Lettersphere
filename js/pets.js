@@ -95,8 +95,8 @@ export const PETS = {
   dragon: ['ember', 'lantern', 'volcano', 'castle', 'treasure', 'tavern'],
   // caves, and a shop with a cauldron
   bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop'],
-  // the night sky
-  owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations'],
+  // the night sky, and a museum at night
+  owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations', 'museum'],
   // the town, and things people made
   mouse: [
     'graphite',
@@ -111,6 +111,7 @@ export const PETS = {
     'porcelain',
     'sonata',
     'needlework',
+    'codebreaker',
   ],
   // bright lights and colours
   parrot: [
@@ -125,6 +126,7 @@ export const PETS = {
     'plumage',
     'theater',
     'shortwave',
+    'embroidery',
   ],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and

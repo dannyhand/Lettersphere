@@ -1,0 +1,241 @@
+@@about
+A museum's great hall after closing: a T. rex's skeleton on its stage, portraits in gold frames, a suit of armor, a gramophone, moonlight through a tall window, and a guard whose flashlight goes round. The skeleton only moves while nobody's looking. It's all SVG, moved by CSS.
+@@one portrait
+@@call portrait(240, 'hound')
+@@win The skeleton dances to the gramophone, the people in the paintings laugh and clap along, colored spotlights swing, and the guard's cap flies up.
+@@rename
+box block
+@@things
+/** The T. rex's skeleton, across a box of `w` x `h` px, wagging its tail now and then. (`dance` makes it dance.) */
+export function skeleton(w, h) {
+  const k = Math.min(w / 700, h / 400);
+  const [x, ground] = [w / 2 + 20 * k, h / 2 + 184 * k];
+  return painted(
+    w,
+    h,
+    '<div class="bu-behind"></div>' +
+      sprite('bu-shadow', x - 105 * k, ground - 7 * k, 190 * k, 15 * k, '-100 -10 200 20', oval(0, 0, 98, '#000', 9, 0.4)) +
+      rex(x, ground - HIP * k, k),
+    'museum-cut'
+  );
+}
+/** Make a skeleton dance for four seconds: place is the element it was put in. */
+export function dance(place) {
+  const music = place.querySelector('.bu-behind');
+  if (!music || music.firstChild || still()) return;
+  music.innerHTML = '<i></i>'; // (the skeleton dances while there's anything in it)
+  setTimeout(() => (music.innerHTML = ''), 4000);
+}
+
+/** The night guard, `size` px tall, his flashlight going round. */
+export function nightGuard(size) {
+  const k = (size * 0.94) / 176;
+  const [x, foot] = [size * 0.66, size * 0.98];
+  const frame = [-34, -170, 68, 174];
+  const [reach, q] = [size * 0.62, size * 0.13];
+  const lens = 58 * k;
+  return painted(
+    size,
+    size,
+    el(
+      'bu-guard',
+      { left: `${fx(x)}px`, top: `${fx(foot)}px` },
+      drawn(oval(0, 0, 26, '#000', 3, 0.45) + GUARD, frame, k) + drawn(GUARD_EYES, frame, k) + drawn(MOUSTACHE, frame, k) + drawn(CAP, frame, k)
+    ) +
+      el(
+        'bu-arm',
+        { left: `${fx(x - 15 * k)}px`, top: `${fx(foot - 98 * k)}px`, '--on': '-14deg', '--off': '44deg', '--mid': '26deg' },
+        `<svg viewBox="${fx(-reach - q)} ${fx(-q)} ${fx(reach + q + lens * 0.2)} ${fx(q * 2)}" style="left:${fx(-reach - q)}px;top:${fx(-q)}px;width:${fx(reach + q + lens * 0.2)}px;height:${fx(q * 2)}px">` +
+          `<defs><linearGradient id="bu-beam" gradientUnits="userSpaceOnUse" x1="${fx(-lens)}" y1="0" x2="${fx(-reach)}" y2="0"><stop offset="0" stop-color="#fff6d2" stop-opacity=".62"/><stop offset="1" stop-color="#ffecb4" stop-opacity=".06"/></linearGradient></defs>` +
+          area(`M${fx(-lens)} ${fx(-8 * k)}L${fx(-reach)} ${fx(-q * 0.96)}V${fx(q * 0.96)}L${fx(-lens)} ${fx(8 * k)}Z`, 'url(#bu-beam)') +
+          oval(-reach, 0, q * 0.8, 'url(#bu-spot)', q) +
+          put(GUARD_ARM, 0, 0, k) +
+          '</svg>'
+      )
+  );
+}
+
+/** A portrait in a gold frame, `size` px tall: 'lady', 'captain', 'scholar', 'hound' or 'duchess'. (`applaud` brings it to life.) */
+export function portrait(size, who = 'lady') {
+  const q = (size * 0.97) / 164;
+  const [x, y] = [size / 2, size * 0.485 - 62 * q];
+  return painted(
+    size,
+    size,
+    screen(put(painting(who), x - 50 * q, y, q)) + `<div class="museum-alive">${clapper([who, x, y, q], 0)}</div>`
+  );
+}
+/** Somebody in a painting laughs and claps for four seconds: place is the element the portrait was put in. */
+export function applaud(place) {
+  const alive = place.querySelector('.museum-alive');
+  if (!alive || alive.classList.contains('museum-awake') || still()) return;
+  alive.classList.add('museum-awake');
+  setTimeout(() => alive.classList.remove('museum-awake'), 4000);
+}
+
+/** A suit of armor with a halberd, `size` px tall. Every so often its visor lifts by itself. */
+export function armor(size) {
+  const k = (size * 0.97) / 226;
+  return painted(
+    size,
+    size,
+    screen(put(oval(4, 2, 44, '#000', 6, 0.35) + ARMOUR + PLUME + HELM + oval(-5, -170, 2.6, '#fff6d8') + oval(5, -170, 2.6, '#fff6d8'), size / 2, size * 0.98, k)) +
+      sprite('museum-lift', size / 2 - 20 * k, size * 0.98 - 190 * k, 40 * k, 40 * k, '-20 -190 40 40', VISOR)
+  );
+}
+
+/** A gramophone on a pillar, `size` px tall, playing: notes come out of its horn. */
+export function gramophone(size) {
+  const k = (size * 0.95) / 208;
+  const [x, foot] = [size * 0.47, size * 0.98];
+  let out =
+    screen(put(oval(6, 0, 36, '#000', 5, 0.35) + PILLAR + put(GRAMOPHONE, 0, -74, 1), x, foot, k)) +
+    sprite('bu-throb museum-softly', x - 46 * k, foot - 206 * k, 100 * k, 94 * k, '-46 -206 100 94', put(HORN, 0, -74, 1), { 'transform-origin': '62% 98%' });
+  const colors = ['#ffd77a', '#8fe0c4', '#fff3dc', '#ff9a8c'];
+  for (let i = 0; i < 4; i++) {
+    const s = size * 0.12;
+    out += sprite('museum-tune', x + 4 * k - s / 2, foot - 158 * k - s / 2, s, s, '-16 -16 32 32', NOTES[i % 2](colors[i]), {
+      '--dx': `${fx(size * [0.4, -0.34, 0.3, -0.42][i])}px`,
+      '--dy': `${fx(-size * [0.16, 0.12, 0.2, 0.05][i])}px`,
+      '--sway': `${fx(size * (i % 2 ? -0.03 : 0.03))}px`,
+      '--a': deg(i % 2 ? -16 : 16),
+      '--t': `${fx(i * 0.6)}s`,
+    });
+  }
+  return painted(size, size, out);
+}
+
+/** A pterosaur's skeleton hung on wires, `size` px across, gliding. */
+export function pterosaur(size) {
+  const k = (size * 0.98) / 304;
+  const up = (size * 0.5) / k;
+  /** One of its wings: `s` = -1 the left one, 1 the right. */
+  const wing = (s) =>
+    el(
+      'bu-wing museum-glide',
+      { left: `${fx(s * WING_AT[0] * k)}px`, top: `${fx((up + WING_AT[1]) * k)}px`, '--m': s },
+      drawn(s > 0 ? WING : put(WING, 0, 0, -1, 1), [s > 0 ? -8 : -152, -26, 160, 70], k)
+    );
+  return painted(
+    size,
+    size,
+    el(
+      'bu-hung',
+      { left: `${fx(size / 2)}px`, top: '0' },
+      drawn(line(`M-34 ${fx(up + 10)}L-60 0M34 ${fx(up + 10)}L60 0`, '#d9c59c', 0.8, 0.6), [-62, 0, 124, up + 14], k) + wing(-1) + wing(1) + drawn(put(PTERO, 0, up, 1), [-80, up - 58, 116, 142], k)
+    )
+  );
+}
+
+/** A marble bust on its pillar, `size` px tall. (`coolDown` gives it sunglasses.) */
+export function bust(size) {
+  const k = (size * 0.96) / 154;
+  const [x, foot] = [size / 2, size * 0.98];
+  return painted(size, size, screen(put(oval(6, 0, 36, '#000', 5, 0.35) + PILLAR + put(BUST, 0, -74, 1), x, foot, k)) + `<div class="museum-nose" style="left:${fx(x - 16 * k)}px;top:${fx(foot - 134 * k)}px;width:${fx(32 * k)}px;height:${fx(18 * k)}px"></div>`);
+}
+/** Sunglasses drop onto a bust's nose, for four seconds: place is the element it was put in. */
+export function coolDown(place) {
+  const nose = place.querySelector('.museum-nose');
+  if (!nose || nose.firstChild || still()) return;
+  nose.innerHTML = `<div class="bu-shades museum-whole"><svg viewBox="-16 -134 32 18">${put(SHADES, 0, -127, 1)}</svg></div>`;
+  setTimeout(() => (nose.innerHTML = ''), 4000);
+}
+
+/** A slab of fossils in a frame, `size` px across: a trilobite, an ammonite, a fish and a fern. */
+export const fossils = (size) => painted(size, size, `<svg class="museum-whole" viewBox="-13 -53 176 176">${FOSSILS}</svg>`);
+
+/** A tall window with the moon outside, `size` px tall. */
+export const moonlitWindow = (size) => painted(size, size, screen(moonWindow(seeded(7), size * 0.24, size * 0.03, size * 0.52, size * 0.92)));
+
+/** A velvet rope from post to post, across a box of `w` x `h` px. */
+export function velvetRope(w, h) {
+  const n = Math.max(1, Math.round((w / h) * 0.9));
+  const u = w / n / 100;
+  let out = '';
+  for (const part of [ROPE, POST]) for (let i = -1; i <= n; i++) out += put(part, ((i + 0.5) * w) / n, h / 2 - 16 * u, u);
+  return painted(w, h, screen(out), 'museum-cut');
+}
+@@helpers
+/** A box with the colors that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
+@@css
+/* a picture filling its place */
+.museum-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.museum-cut {
+  overflow: hidden;
+}
+/* somebody in a painting, awake: there all the time, and shown while they clap */
+.museum-alive {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.museum-alive > * {
+  position: absolute;
+}
+.museum-awake {
+  visibility: visible;
+}
+/* where a bust's sunglasses go */
+.museum-nose {
+  position: absolute;
+}
+/* a visor that lifts by itself, and falls shut again */
+.museum-lift {
+  position: absolute;
+  transform-origin: 50% 12%;
+  animation: museum-lift 6s ease-in-out infinite;
+}
+.museum-lift > svg {
+  display: block;
+}
+@keyframes museum-lift {
+  0%,
+  46%,
+  84%,
+  100% {
+    transform: none;
+  }
+  54%,
+  78% {
+    transform: translateY(-14%) scaleY(0.36);
+  }
+}
+/* a gramophone's horn, and its notes, over and over */
+.museum-softly {
+  animation-duration: 1s;
+}
+.museum-tune {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: museum-note 2.4s linear var(--t) infinite;
+}
+.museum-tune > svg {
+  display: block;
+}
+/* wings that beat slowly */
+.museum-glide {
+  animation: museum-flap 1.9s ease-in-out infinite alternate;
+}
+@@paper linear-gradient(#84393a, #4d1d1f)
+@@items
+{ id: 'rex', name: { en: 'T. rex skeleton', es: 'Esqueleto de T. rex' }, fills: true, wide: true, draw: (w, h) => skeleton(w, h), win: dance },
+{ id: 'guard', name: { en: 'Night guard', es: 'Guardia nocturno' }, draw: (s) => nightGuard(s) },
+{ id: 'hound', name: { en: 'Noble hound', es: 'Perro noble' }, draw: (s) => portrait(s, 'hound'), win: applaud },
+{ id: 'lady', name: { en: 'Lady', es: 'Dama' }, draw: (s) => portrait(s, 'lady'), win: applaud },
+{ id: 'captain', name: { en: 'Captain', es: 'Capitán' }, draw: (s) => portrait(s, 'captain'), win: applaud },
+{ id: 'armor', name: { en: 'Suit of armor', es: 'Armadura' }, draw: (s) => armor(s) },
+{ id: 'gramophone', name: { en: 'Gramophone', es: 'Gramófono' }, draw: (s) => gramophone(s) },
+{ id: 'pterosaur', name: { en: 'Pterosaur', es: 'Pterosaurio' }, draw: (s) => pterosaur(s) },
+{ id: 'scholar', name: { en: 'Scholar', es: 'Sabio' }, draw: (s) => portrait(s, 'scholar'), win: applaud },
+{ id: 'duchess', name: { en: 'Duchess', es: 'Duquesa' }, draw: (s) => portrait(s, 'duchess'), win: applaud },
+{ id: 'window', name: { en: 'Moonlit window', es: 'Ventana con luna' }, draw: (s) => moonlitWindow(s) },
+{ id: 'bust', name: { en: 'Marble bust', es: 'Busto de mármol' }, draw: (s) => bust(s), win: coolDown },
+{ id: 'fossils', name: { en: 'Fossils', es: 'Fósiles' }, draw: (s) => fossils(s) },
+{ id: 'rope', name: { en: 'Velvet rope', es: 'Cordón de terciopelo' }, fills: true, wide: true, draw: (w, h) => velvetRope(w, h) },

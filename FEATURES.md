@@ -86,7 +86,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 77 themes: 21 light, 24 semi-dark, 18 dark and 14 special, with their own
+- 80 themes: 21 light, 24 semi-dark, 21 dark and 14 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: children flying kites above the clouds;
@@ -107,7 +107,12 @@ goes away.
   Shortwave (an old radio with glowing valves and a cat asleep on it, tuning
   from station to station, a lamp that says LETTERSPHERE in Morse code; win: it
   finds our station, and signals leap from city to city on a map of the world).
-  A new background fades in a moment after the theme changes.
+  Museum (a T. rex skeleton that only moves while the guard's
+  flashlight is off it; win: it dances and the portraits clap), Codebreaker (a cipher
+  machine at work; win: its wheels stop at stars and tape flies out) and Embroidery (silk
+  flowers and birds on black cloth, and a needle that sews; win: a peacock is
+  sewn and fans its tail) have files of their own (`js/backgrounds-museum.js`...). A new
+  background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
   (`css/themes-special.css`). Free: High contrast, Monochrome, Color-safe
@@ -135,7 +140,7 @@ goes away.
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 21 light,
-  24 semi-dark, 18 dark and 11 special (all but High contrast, Monochrome and
+  24 semi-dark, 21 dark and 11 special (all but High contrast, Monochrome and
   Color-safe). Cosmos and Rainy Window also have their older scene there, as
   "Classic", and Seaside the beach things that aren't in its scene. Castle's and
   Treasure's things are 3D models that turn round.
@@ -165,7 +170,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 93 earned at level milestones up to 2000, quickest up to
   level 50 (`TOKEN_LEVELS`).
-  55 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  58 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -177,10 +182,11 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 26 looks shared by the 77 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 27 looks shared by the 80 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
-  music, stitches; drawn on a canvas over the wheel, thinner when frames come late, off with Reduce motion:
+  music, stitches that lie along the swipe, Morse code printed on its line;
+  drawn on a canvas over the wheel, thinner when frames come late, off with Reduce motion:
   `js/trails.js`), Golden
   Letters (the wheel's letters in glowing gold, in Art Deco lettering of fine
   parallel lines: `css/fonts/`), Neon Everywhere (the Neon themes' glow in any
