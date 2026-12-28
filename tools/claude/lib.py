@@ -297,10 +297,10 @@ async def typed(page, word):
 
 # A stand-in for a controller: navigator.getGamepads() gives this one once it's plugged in.
 PAD = """(() => {
-  const pad = { id: 'Test pad (Vendor: 0000 Product: 0000)', index: 0, connected: true, mapping: 'standard', timestamp: 0,
+  const pad = { id: 'Test pad (Vendor: 0000 Product: 0000)', index: 0, connected: true, mapping: 'standard', timestamp: 0, looks: 0,
     axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
   window.__pad = pad;
-  navigator.getGamepads = () => (pad.here ? [pad, null, null, null] : [null, null, null, null]);
+  navigator.getGamepads = () => { pad.looks++; return pad.here ? [pad, null, null, null] : [null, null, null, null]; };
 })();"""
 
 
@@ -331,15 +331,27 @@ class Pad:
 
     async def hold(self, button, down=True):
         """Press a button and keep it down, or let it go."""
-        # (after a link to another page, there's nothing to let go of there)
-        await self.page.evaluate('([n, down]) => window.__pad && Object.assign(__pad.buttons[n], { pressed: down, value: +down })', [self.BUTTONS[button], down])
+        try:
+            await self.page.evaluate('([n, down]) => window.__pad && Object.assign(__pad.buttons[n], { pressed: down, value: +down })', [self.BUTTONS[button], down])
+        except Exception:
+            if down:  # (it can lead to another page: then there's nothing to let go of any more)
+                raise
 
     async def press(self, button, ms=60, wait=120):
         """Press a button for a moment, then wait a little."""
         await self.hold(button)
         await self.page.wait_for_timeout(ms)
+        await self.looked()
         await self.hold(button, False)
         await self.page.wait_for_timeout(wait)
+
+    async def looked(self):
+        """Wait until the page has looked at the controller a few more times: a busy computer can take longer over it than a press lasts."""
+        try:
+            looks = await self.page.evaluate('window.__pad?.looks ?? -9')
+            await self.page.wait_for_function('(n) => !window.__pad || __pad.looks >= n', arg=looks + 3, timeout=3000)
+        except Exception:
+            pass  # (another page has come up, or the window isn't in front)
 
     async def tilt(self, x, y, stick=0):
         """Put a stick (0: the left one) somewhere, from -1 to 1 each way."""

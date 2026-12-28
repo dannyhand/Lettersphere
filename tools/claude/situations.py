@@ -27,7 +27,7 @@ comes of it is checked: a list of ✓ and ✗.
 
 Needs what lib.py needs.
 """
-import argparse, asyncio, contextlib, datetime, functools, http.server, json, random, re, threading
+import argparse, asyncio, datetime, functools, http.server, json, random, re, threading
 from playwright.async_api import async_playwright
 import lib
 
@@ -277,7 +277,7 @@ async def controller(o, check):
         await pad.press('bottom', 40, 40)
         await page.wait_for_timeout(1000)
         check("pressing on after the last word doesn't skip the win card", await shown(page, 'win-overlay') and await text(page, 'play-level-label') == 'Level 4', await text(page, 'play-level-label'))
-        await page.wait_for_timeout(500)
+        await page.wait_for_timeout(900)  # (for half a second it doesn't listen: whoever was still pressing doesn't miss it)
         check('Next level is highlighted on it', (seen := await pad.at()) == 'btn-next', seen)
         await pad.press('bottom')
         await page.wait_for_timeout(700)
@@ -348,8 +348,7 @@ async def controller(o, check):
             await pad.plug_in()
             await pad.press('start')
             check(f'{where}: the Gallery button comes first in Themes & Perks', (seen := await pad.at()) == 'btn-gallery', seen)
-            with contextlib.suppress(Exception):  # (the page may go while the button is let go of)
-                await pad.press('bottom')
+            await pad.press('bottom')
             await page.wait_for_timeout(1500)
             if not app:  # (another page: the browser has to be told of the controller again)
                 await pad.plug_in()

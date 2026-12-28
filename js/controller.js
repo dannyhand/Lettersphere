@@ -57,14 +57,21 @@ const CALM = 600; // ms after the last letter was taken back in which another pr
 // The D-pad held down: ms before it moves again, then between moves, and between them once it's been a while.
 const REPEAT = { first: 380, then: 100, fast: 48, after: 1400 };
 
+// ms without a button or a stick after which it takes things easy: a handheld's
+// controller is always there, and every frame that's asked for, and every look at
+// where things are, has the browser work out the whole page with all that moves on it.
+const CALM_AFTER = 1000;
+
 /** What can be highlighted: everything that a tap does something to. */
 const THINGS =
   'button, a[href], select, textarea, input:not([type=file], [type=hidden]), [role=button], .cell.filled, .pet, .has-pace, #bonus-list .chip';
 
 let host = null;
 const pads = new Map(); // a controller's place in the browser's list -> what it did last (see read)
-let asked = 0; // the next frame, once it's asked for
+let asked = false; // is there another frame to come?
 let last = 0; // the time of the last one
+let busy = 0; // the last time that a button was down, a stick was pushed or the ring moved
+let seen = 0; // the last time that the page was looked at
 let on = false; // is the controller what the player is using? (not a finger, or the mouse)
 let here = null; // the place the highlight is in (host.place)
 let picked = null; // what's highlighted
@@ -72,7 +79,7 @@ let round = []; // the parts of the page round it that scroll
 let away = false; // was the page scrolled on since? (else it's on its way to what's highlighted)
 let mark = null; // what it is, where it was, on which letters, and what had the focus then: to find it again when the page is drawn afresh
 let wanted = false; // this place has no highlight yet, but wants one as soon as there's something
-let deaf = 0; // until this time the bottom button does nothing: a pop-up came up just as it was pressed
+let deaf = 0; // until this time the bottom and the right button do nothing: a pop-up came up just as they were pressed
 let lane = null; // the column (or row) that moves up and down (or left and right) keep to: { x, y }
 const before = new WeakMap(); // place -> the mark of what was highlighted there
 let looked = 0; // when it was last checked that what's highlighted is still there
@@ -113,31 +120,51 @@ export function setSwapped(id, swapped) {
   Settings.set('controllers', swaps);
 }
 
-/** Look at the controllers once a frame, for as long as there are any. */
+/** Ask for the next look at the controllers: with the next frame while one is used, else by the clock. */
 function listen() {
-  if (!asked) asked = requestAnimationFrame(frame);
+  if (asked) return;
+  asked = true;
+  if (last - busy < CALM_AFTER) requestAnimationFrame(frame);
+  else setTimeout(() => frame(performance.now()), 25);
 }
 
-/** One frame: what was pressed since the last one, and the highlight's place on the screen. */
+/** One look, and another one after it for as long as there are any controllers. */
 function frame(now) {
-  asked = 0;
+  asked = false;
   const all = [...navigator.getGamepads()].filter((pad) => pad?.connected);
   if (!all.length) {
     pads.clear();
     return rest();
   }
+  handle(all, now);
   listen();
-  const ms = Math.min(50, now - last); // (after a pause of the page, only a little)
+}
+
+/** What was pressed since the last look, and the highlight's place on the screen. */
+function handle(all, now) {
+  const ms = Math.max(0, Math.min(50, now - last)); // (after a pause of the page, only a little)
   last = now;
   if (!attended()) {
-    // (a button that's still down when the player is back isn't a new press)
-    for (const pad of all) if (pads.has(pad.index)) pads.get(pad.index).down = buttonsOf(pad);
+    noteDown(all); // (one that's still down when the player is back isn't a new press)
     return rest();
   }
-  look(now);
+  if (all.some(inUse)) busy = now;
+  if (now - busy > CALM_AFTER && now - seen < 250) return;
+  seen = now;
+  // (a button that went down as another page came up wasn't meant for that one: the
+  // Gallery's back button, say, for the game that's behind it)
+  if (look(now)) noteDown(all);
   for (const pad of all) read(pad, now, ms);
   follow(now, ms);
 }
+
+/** Take the buttons that are down now for ones that were down already. */
+function noteDown(all) {
+  for (const pad of all) if (pads.has(pad.index)) pads.get(pad.index).down = buttonsOf(pad);
+}
+
+/** Is a button down, or a stick pushed? */
+const inUse = (pad) => buttonsOf(pad).some(Boolean) || sticksOf(pad).some((x) => Math.abs(x) > 0.2);
 
 /**
  * Is the player in this window? Browsers give a page the controller whenever it
@@ -183,6 +210,7 @@ function read(pad, now, ms) {
   const isNew = was?.id !== pad.id;
   if (isNew) pads.set(pad.index, (was = { id: pad.id, down: [], sticks: [still(), still()], pad: still() }));
   const down = buttonsOf(pad);
+  const axes = sticksOf(pad);
   // (swapped: 0 and 1 for each other, and 2 and 3)
   const swap = isSwapped(pad.id) ? 1 : 0;
   /** Is it down? */
@@ -193,7 +221,7 @@ function read(pad, now, ms) {
   const letGo = (button) => !held(button) && was.down[button ^ swap];
   const any = down.some((is, n) => is && !was.down[n]);
   const { sticks } = was;
-  if (any || pushOf(pad.axes, 0) > PUSHED || pushOf(pad.axes, 1) > PUSHED) usedId = pad.id;
+  if (any || pushOf(axes, 0) > PUSHED || pushOf(axes, 1) > PUSHED) usedId = pad.id;
 
   if (any && isSwapped(pad.id) === undefined && host.meet && here) {
     // one that isn't known: the page says hello first, and asks which button is which
@@ -209,16 +237,16 @@ function read(pad, now, ms) {
 
   const wheel = here && host.wheel();
   if (wheel) {
-    if (spell(wheel, sticks, pad.axes, now)) wake();
+    if (spell(wheel, sticks, axes, now)) wake();
   } else {
     // (a stick that's still pushed when a level opens has to be let go first)
     for (const s of sticks) Object.assign(s, { slot: -1, done: true });
-    scrollBy(pad.axes[3] ?? 0, ms);
+    scrollBy(axes[3] ?? 0, ms);
   }
   if (!here) return void (was.down = down);
   // the D-pad, and off the wheel the left stick as well
   const way = Object.keys(WAYS).find((n) => down[n]);
-  hold(was.pad, WAYS[way] ?? (wheel ? null : leaning(pad.axes, was.pad.way)), now);
+  hold(was.pad, WAYS[way] ?? (wheel ? null : leaning(axes, was.pad.way)), now);
 
   if (pressed(TOP) && wheel) {
     host.shuffle();
@@ -242,6 +270,14 @@ function read(pad, now, ms) {
 
 /** Which buttons are down, by their numbers. */
 const buttonsOf = (pad) => pad.buttons.map((b) => b.pressed || b.value > 0.5);
+
+/**
+ * Where its sticks are, from -1 to 1: the left one across and down, then the
+ * right one. (Of a controller that the browser has no usual order for, only the
+ * left one is sure to be a stick. Android puts them in order without saying so.)
+ */
+const sticksOf = ({ axes, mapping }) =>
+  mapping === 'standard' || /Android/.test(navigator.userAgent) ? axes.slice(0, 4) : axes.slice(0, 2);
 
 /** How far a stick is pushed (0 to 1): n is 0 for the left one, 1 for the right. */
 const pushOf = (axes, n) => Math.min(1, Math.hypot(axes[2 * n] ?? 0, axes[2 * n + 1] ?? 0));
@@ -329,6 +365,7 @@ function enter(wheel) {
 
 /** The right button: a letter back, the highlight off, or a page back, whichever comes first. */
 function goBack(wheel, now) {
+  if (now < deaf - 250) return; // (half as long: a card that was opened by mistake is soon closed)
   const typing = document.activeElement;
   if (typing?.matches('input:not([type=checkbox]), textarea')) return typing.blur();
   if (wheel && picked) return pick(null);
@@ -420,10 +457,11 @@ function pick(el, scroll = true) {
   if (scroll) reveal(el);
 }
 
-/** Keep up with the page: another place is up, or it was drawn afresh. */
+/** Keep up with the page: another place is up (then this returns true), or it was drawn afresh. */
 function look(now) {
   const place = host.place();
-  if (place !== here) {
+  const isNew = place !== here;
+  if (isNew) {
     if (here && picked) before.set(here, mark);
     pick(null);
     scrolls.clear();
@@ -432,13 +470,14 @@ function look(now) {
     if (place?.classList.contains('overlay')) deaf = now + 500;
     armed = false;
   }
-  if (!on || !here) return;
+  if (!on || !here) return isNew;
   if (picked && now - looked > 100) {
     looked = now;
-    ringBox = null; // (the ring is drawn again: the number on a button may have grown)
+    redraw = true; // (the number on a button may have grown)
     if (!(here.contains(picked) && canBeTapped(picked) && boxOf(picked).width > 1)) again(mark);
   }
   if (!picked && wanted && here.dataset.pick !== 'none') begin();
+  return isNew;
 }
 
 /** The thing that was highlighted has gone: its double on the new page, or else what's nearest to where it was. */
@@ -651,6 +690,7 @@ const GAP = 6; // px from a thing to the outside of its ring
 const GLIDE = 110; // ms the ring takes to the next thing
 let ring = null; // the ring's element, once there is one
 let ringBox = null; // where it is now
+let redraw = false; // is it to be drawn again, though it hasn't moved?
 let glide = null; // on its way: { from: the box it left, to: the first box of the thing it goes to, start }
 
 /** Put the ring round `box`, coming from another one (`from`; null: it's just there). */
@@ -694,8 +734,12 @@ function follow(now, ms) {
   const side = (key) => to[key] + (left ? (glide.from[key] - glide.to[key]) * left : 0);
   const next = new DOMRect(side('x'), side('y'), Math.max(0, side('width')), Math.max(0, side('height')));
   if (!left) glide = null;
-  if (ringBox && ['x', 'y', 'width', 'height'].every((key) => Math.abs(next[key] - ringBox[key]) < 0.2))
-    return;
+  const stays =
+    ringBox && ['x', 'y', 'width', 'height'].every((key) => Math.abs(next[key] - ringBox[key]) < 0.2);
+  if (!stays)
+    busy = now; // (it moves: every frame of that counts)
+  else if (!redraw) return;
+  redraw = false;
   ringBox = next;
   ring.style.translate = `${next.x.toFixed(1)}px ${next.y.toFixed(1)}px`; // (not transform: dip() scales it where it is)
   ring.style.width = `${next.width.toFixed(1)}px`;
