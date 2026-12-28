@@ -176,7 +176,8 @@ goes away.
   wheel, thinner when frames come late, off with Reduce motion:
   `js/trails.js`), Golden
   Letters (the wheel's letters in glowing gold, in Art Deco lettering of fine
-  parallel lines: `css/fonts/`), Neon Everywhere.
+  parallel lines: `css/fonts/`), Neon Everywhere (the Neon themes' glow in any
+  theme's own colours, round the line of a swipe too).
 - Menu pills: total stars (opens Scores), tokens (opens Themes & Perks) and
   the Star Rank (opens Your Sky; just its badge where the name wouldn't fit).
 - Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In

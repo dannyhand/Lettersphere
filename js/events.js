@@ -229,11 +229,6 @@ export const Events = {
     });
   },
 
-  /** Is an event's popup on screen? */
-  get isOpen() {
-    return !$('event-overlay').hidden;
-  },
-
   /** Ask the server what's on; give and show anything new. Quiet when offline. */
   async check() {
     if (checking || !Leaderboard.enabled) return;

@@ -23,7 +23,7 @@ from playwright.async_api import async_playwright
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SITE = 'https://lettersphere.test/'  # (made up: nothing is ever asked of the real web)
 PETS = 'octopus penguin hedgehog rabbit turtle snail snake dragon bat owl mouse parrot'.split()
-PERKS = ['swipeTrails', 'bestTimePacer', 'secondPet', 'thirdPet']
+PERKS = ['swipeTrails', 'bestTimePacer', 'secondPet', 'thirdPet', 'neonEverywhere']
 
 # Star totals that earn a Star Rank (js/ranks.js): a save says they were all shown already, so that
 # no card about one comes up in the middle of a test.
