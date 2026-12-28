@@ -842,6 +842,14 @@
               ></span>
               <input type="checkbox" id="opt-nudges" class="switch" />
             </label>
+            <!-- once a controller has been used (js/controller.js) -->
+            <label class="switch-row" id="opt-swap-row" hidden>
+              <span
+                ><span data-i18n="options.swapButtons"></span>
+                <small class="switch-note" data-i18n="options.swapButtonsNote"></small
+              ></span>
+              <input type="checkbox" id="opt-swap" class="switch" />
+            </label>
             <div id="opt-reminder-block" hidden>
               <label class="switch-row">
                 <span
@@ -1077,6 +1085,25 @@
           <div class="btn-pair">
             <button class="btn btn-primary" id="pet-card-page" data-i18n="pets.cardPage"></button>
             <button class="btn" id="pet-card-close" data-i18n="common.close"></button>
+          </div>
+        </div>
+      </div>
+      <!-- the first time a controller is used (js/app.js meetController) -->
+      <div
+        class="overlay pad-overlay"
+        id="pad-overlay"
+        data-pick="none"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pad-title"
+        hidden
+      >
+        <div class="card pad-card" id="pad-card" tabindex="-1">
+          <h2 id="pad-title" data-i18n="pad.title"></h2>
+          <div id="pad-rows"></div>
+          <div class="pad-foot">
+            <p class="pad-ask"><span id="pad-ask-icon"></span><b data-i18n="pad.ask"></b></p>
+            <button class="btn" id="pad-close" data-i18n="common.close"></button>
           </div>
         </div>
       </div>

@@ -13,7 +13,8 @@
 // onPick(spot, the letter's radius) as a letter is picked, onMove(spot) as
 // the finger moves (both in the wheel's percent); its
 // pieces are drawn on this.trail, a layer between the line and the letters.
-// Pointer events cover touch, mouse and pen alike.
+// Pointer events cover touch, mouse and pen alike. A keyboard's letters and a
+// controller's stick pick letters too, further down.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -38,6 +39,7 @@ export class LetterWheel {
     this.positions = []; // letter index -> {x, y} in %
     this.path = []; // selected letter indexes, in swipe order
     this.pointer = null; // current pointer {x, y} in %
+    this.loose = null; // where a controller's stick points, {x, y} in % (null: nowhere)
     this.activeId = null; // pointerId of the finger/mouse doing the swipe
     this.rect = null; // wheel's screen rectangle, measured once per swipe
     this.frame = 0; // pending requestAnimationFrame for the line
@@ -87,6 +89,7 @@ export class LetterWheel {
   setLetters(letters) {
     this.cancelGhost();
     this.activeId = null; // drop any swipe that was in progress
+    this.loose = null;
     this.letters = [...letters.toUpperCase()];
     this.order = this.letters.map((_, i) => i);
     this.positions = []; // must be cleared: the last level may have had more letters
@@ -300,9 +303,38 @@ export class LetterWheel {
     this.dimGhost(false);
   }
 
-  /** Letters picked with the keyboard and not yet submitted? (Space then types nothing instead of shuffling) */
+  /** Letters picked with the keyboard or a stick and not yet submitted? (Space then does nothing instead of shuffling) */
   get typing() {
     return this.activeId === null && this.path.length > 0;
+  }
+
+  // ---------- a controller's stick ----------
+  // (js/controller.js) A stick pushed toward a letter picks it. From there it's
+  // like a typed one: the word is entered, or taken back, in the same way.
+
+  /**
+   * The stick points at a place round the ring (0: the letter at the top):
+   * pick the letter there, or drop the last one, going back to the one before.
+   */
+  reach(slot) {
+    if (this.activeId !== null) return; // a swipe is in progress
+    this.dimGhost(true);
+    this.visit(this.order[slot]);
+    this.queueDraw();
+  }
+
+  /**
+   * The line's loose end, where the stick points: from -1 to 1 across and
+   * down, with the letters at 1. Null: the line ends at its last letter.
+   */
+  point(spot) {
+    if (!spot && !this.loose) return;
+    const { radius } = geometry(this.letters.length);
+    const was = this.loose;
+    this.loose = spot && { x: 50 + spot.x * radius, y: 50 + spot.y * radius };
+    if (!this.path.length || this.activeId !== null) return;
+    this.queueDraw();
+    if (spot && was && Math.hypot(this.loose.x - was.x, this.loose.y - was.y) > 0.5) this.onMove(this.loose);
   }
 
   /** Redraw the line at most once per screen frame. */
@@ -314,10 +346,11 @@ export class LetterWheel {
     });
   }
 
-  /** The player's line: through each picked letter, then to the finger while swiping. */
+  /** The player's line: through each picked letter, then to the finger while swiping (or to where a stick points). */
   draw() {
     const pts = this.path.map((i) => this.positions[i]);
-    if (this.pointer && this.activeId !== null) pts.push(this.pointer);
+    const end = this.activeId !== null ? this.pointer : this.loose;
+    if (end && pts.length) pts.push(end);
     this.drawLine(pts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
   }
 

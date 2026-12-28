@@ -295,6 +295,108 @@ async def typed(page, word):
     await page.wait_for_timeout(120)
 
 
+# A stand-in for a controller: navigator.getGamepads() gives this one once it's plugged in.
+PAD = """(() => {
+  const pad = { id: 'Test pad (Vendor: 0000 Product: 0000)', index: 0, connected: true, mapping: 'standard', timestamp: 0, looks: 0,
+    axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
+  window.__pad = pad;
+  navigator.getGamepads = () => { pad.looks++; return pad.here ? [pad, null, null, null] : [null, null, null, null]; };
+})();"""
+
+
+class Pad:
+    """A controller for a page (after open_game): `pad = Pad(page)`, `await pad.plug_in()`, then
+    `await pad.press('bottom')`, `await pad.push(angle)`. The page's own clock runs on meanwhile.
+    """
+
+    BUTTONS = dict(bottom=0, right=1, left=2, top=3, start=9, up=12, down=13, west=14, east=15)
+
+    def __init__(self, page):
+        """The controller of this page."""
+        self.page = page
+
+    async def plug_in(self, known=True, id=None):
+        """The browser says that it's there. known: it has been used before, so no card comes up."""
+        await self.page.evaluate(PAD)
+        await self.page.evaluate(
+            """async ([known, id]) => {
+              if (id) __pad.id = id;
+              const { Settings } = await import('/js/storage.js');
+              if (known) Settings.set('controllers', { ...Settings.get('controllers'), [__pad.id]: false });
+              __pad.here = true;
+              dispatchEvent(new Event('gamepadconnected'));
+            }""", [known, id]
+        )
+        await self.page.wait_for_timeout(300)
+
+    async def hold(self, button, down=True):
+        """Press a button and keep it down, or let it go."""
+        try:
+            await self.page.evaluate('([n, down]) => window.__pad && Object.assign(__pad.buttons[n], { pressed: down, value: +down })', [self.BUTTONS[button], down])
+        except Exception:
+            if down:  # (it can lead to another page: then there's nothing to let go of any more)
+                raise
+
+    async def press(self, button, ms=60, wait=120):
+        """Press a button for a moment, then wait a little."""
+        await self.hold(button)
+        await self.page.wait_for_timeout(ms)
+        await self.looked()
+        await self.hold(button, False)
+        await self.page.wait_for_timeout(wait)
+
+    async def looked(self):
+        """Wait until the page has looked at the controller a few more times: a busy computer can take longer over it than a press lasts."""
+        try:
+            looks = await self.page.evaluate('window.__pad?.looks ?? -9')
+            await self.page.wait_for_function('(n) => !window.__pad || __pad.looks >= n', arg=looks + 3, timeout=3000)
+        except Exception:
+            pass  # (another page has come up, or the window isn't in front)
+
+    async def tilt(self, x, y, stick=0):
+        """Put a stick (0: the left one) somewhere, from -1 to 1 each way."""
+        await self.page.evaluate('([x, y, n]) => { __pad.axes[2 * n] = x; __pad.axes[2 * n + 1] = y; }', [x, y, stick])
+
+    async def flick(self, x, y, stick=0, ms=130):
+        """Push a stick somewhere and let it spring back, as a thumb does."""
+        for part in (0.4, 0.8, 1):
+            await self.tilt(x * part, y * part, stick)
+            await self.page.wait_for_timeout(14)
+        await self.page.wait_for_timeout(ms)
+        for part in (0.5, 0):
+            await self.tilt(x * part, y * part, stick)
+            await self.page.wait_for_timeout(18)
+
+    async def spell(self, word, stick=0, ms=130):
+        """Spell a word with a stick, a push to each letter (it isn't entered yet)."""
+        letters = await self.page.evaluate(
+            """(word) => {
+              const nodes = [...document.querySelectorAll('#wheel .letter')], used = [];
+              return [...word.toUpperCase()].map((c) => {
+                const n = nodes.findIndex((node, i) => node.textContent === c && !used.includes(i));
+                used.push(n);
+                const [x, y] = [parseFloat(nodes[n].style.left) - 50, parseFloat(nodes[n].style.top) - 50], far = Math.hypot(x, y);
+                return [x / far, y / far];
+              });
+            }""", word
+        )
+        for x, y in letters:
+            await self.flick(x, y, stick, ms)
+
+    async def at(self):
+        """What the highlight is on, in short: its id, or what it says ('square A' on the board; None: nothing)."""
+        return await self.page.evaluate(
+            """() => {
+              const ring = document.querySelector('.pick-ring');
+              if (!ring || ring.hidden) return null;
+              const r = ring.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+              const el = document.elementFromPoint(x, y)?.closest('button, a, label, input, select, [role=button], .cell, .pet, .chip');
+              if (el?.matches('.cell')) return `square ${el.textContent}`;
+              return el && (el.id || el.querySelector('input, select')?.id || el.dataset.nav || el.dataset.action || el.dataset.level || el.dataset.key || el.textContent.trim().slice(0, 30));
+            }"""
+        )
+
+
 async def saved(page, key):
     """What the game has saved under this key (as js/storage.js names it), or None."""
     return await page.evaluate("(k) => JSON.parse(localStorage.getItem('lettersphere:' + k))", key)

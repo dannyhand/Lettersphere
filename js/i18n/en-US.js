@@ -290,6 +290,8 @@ export default {
   'options.leftHanded': 'Left-handed layout',
   'options.bigLetters': 'Big letters',
   'options.nudges': 'Nudges',
+  'options.swapButtons': 'Swap controller buttons',
+  'options.swapButtonsNote': 'If the right button taps and the bottom one goes back',
   'options.dailyReminder': 'Daily Puzzle reminder',
   'options.cloudSaveSwitch': 'Save my progress online',
   'options.updateOnStart': 'Check when the app starts',
@@ -649,6 +651,12 @@ export default {
     'With hearts, a pet earns a hat, glasses, a scarf, new tricks and, at {n} hearts, a special item to ride. Tap a pet on the Pets page to dress it up: what one pet earns, all your pets can use.',
   'help.pets.5':
     'One pet is with you on the main menu and in your puzzles, or up to three with the {second} and {third} perks. Tap a pet to see a trick.',
+  'help.controller.chip': 'Controller',
+  'help.controller.title': 'Playing with a controller',
+  'help.controller.menus':
+    'In menus and lists, the left stick moves the highlight too, and the right stick scrolls.',
+  'help.controller.swap':
+    'If the bottom and right buttons are the wrong way round, turn on <b>Swap controller buttons</b> in Options.',
   'help.more.chip': 'More',
   'help.more.title': 'Scores, stats and your progress',
   'help.everyWord': 'every word',
@@ -775,6 +783,21 @@ export default {
   'help.more.offlineDict':
     '<b>Options</b> → Offline dictionary saves every word’s meaning on this device, so definitions work without a connection.',
   'help.footer': 'Lettersphere is a game by {site}<br>Danny sincerely hopes you enjoy it.',
+  // ---- Controller (js/controller.js: the card for the first time, and Help) ----
+  'pad.title': 'Play with a controller',
+  'pad.sticks': 'Sticks',
+  'pad.sticksText': 'Push one toward a letter to pick it. The line follows.',
+  'pad.bottom': 'Bottom button',
+  'pad.bottomText': 'Enter the word, or tap what’s highlighted.',
+  'pad.right': 'Right button',
+  'pad.rightText': 'Take back a letter (hold it for all of them), or go back.',
+  'pad.top': 'Top button',
+  'pad.topText': 'Shuffle the letters.',
+  'pad.left': 'Left button',
+  'pad.leftText': 'Highlight the hint button.',
+  'pad.dpad': 'D-pad',
+  'pad.dpadText': 'Highlight anything else.',
+  'pad.ask': 'Press the bottom button to start',
   // ---- Events (holiday pop-ups) ----
   'event.eventGift': 'Open your gift',
   'event.eventThemes': 'Pick your free theme',

@@ -2656,6 +2656,32 @@ body.big-letters .preview {
 [data-theme='contrast'] .ring-bg {
   stroke: #555;
 }
+/* (its second card colour is white, like its words: what would have it as a
+   background is black with a white line round it) */
+[data-theme='contrast']
+  :is(
+    .time-row .text-input,
+    .cloud-code,
+    .cloud-load .text-input,
+    .player-id .text-input,
+    .cal-day:not(:disabled, .current),
+    .global-seg button:not(.on),
+    .global-row,
+    .chip-check
+  ) {
+  background: #000000;
+  border: 2px solid #ffffff;
+}
+[data-theme='contrast'] .global-seg button:not(.on) {
+  padding: 5px 2px; /* (the line takes the room of the rest) */
+}
+[data-theme='contrast'] .switch:not(:checked) {
+  background: #000000;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+[data-theme='contrast'] :is(.icon-btn, .back-btn):active {
+  background: #444444;
+}
 
 /* ---------- Neon theme: glow ---------- */
 [data-theme='neon'] .cell.filled,
@@ -3173,10 +3199,6 @@ svg.flame {
 }
 #player-id-note {
   font-size: 11px;
-}
-[data-theme='contrast'] .player-id .text-input {
-  background: #000000;
-  border-color: #ffffff;
 }
 
 /* Scores page: online leaderboard in each level's card */
@@ -5814,4 +5836,105 @@ body.help-new .stat-help svg {
   .score-table td:nth-child(5) {
     display: none;
   }
+}
+
+/* ---------- a controller (js/controller.js; the Gallery has it too) ---------- */
+/* (the mouse pointer would only be in the way) */
+.controller,
+.controller * {
+  cursor: none !important;
+}
+/* (nor two rings at a time: a text box has a look of its own for the focus) */
+.controller :focus-visible {
+  outline: none !important;
+}
+/* Round what's highlighted: a line in the theme's text colour, which stands out
+   on everything in it, between two thin ones in its background colour. */
+.pick-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  /* --round: the corners of what it goes round. A little rounder, as it's a little
+     outside of it (--out; none for a part of its size), and never quite square. */
+  border-radius: max(var(--round) + var(--out), min(14px, 26%));
+  border: 1.5px solid var(--bg);
+  box-shadow:
+    inset 0 0 0 3px var(--text),
+    inset 0 0 0 4.5px var(--bg),
+    0 0 16px 1px color-mix(in srgb, var(--text) 45%, transparent);
+  pointer-events: none;
+  will-change: translate;
+}
+/* (round a round button it stands apart, which is as easy to see as a glow; and
+   where the number in a button's corner cuts it, a glow would be cut too) */
+.pick-ring.apart {
+  box-shadow:
+    inset 0 0 0 3px var(--text),
+    inset 0 0 0 4.5px var(--bg);
+}
+.pick-ring.gone {
+  visibility: hidden;
+}
+
+/* the card for the first time one is used */
+.pad-overlay {
+  z-index: 29; /* over Help, under "Are you sure?" boxes */
+}
+.overlay .pad-card {
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  overflow: hidden; /* (where it doesn't fit, only the list scrolls: what to press stays in sight) */
+  text-align: left;
+}
+.pad-card h2 {
+  margin-bottom: 8px;
+  text-align: center;
+}
+#pad-rows {
+  min-height: 0;
+  overflow-y: auto;
+}
+.pad-ask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0;
+  color: var(--accent);
+}
+.pad-ask span {
+  display: grid;
+  animation: pad-ask 1.4s ease-in-out infinite;
+}
+@keyframes pad-ask {
+  50% {
+    transform: translateY(3px) scale(1.12);
+  }
+}
+/* a phone on its side: two columns */
+@media (max-height: 600px) and (min-width: 560px) {
+  .overlay .pad-card {
+    max-width: 660px;
+  }
+  #pad-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+  }
+  .pad-foot {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    align-items: center;
+  }
+}
+/* a part of a controller, with the button in question filled in */
+.pad-icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.6;
+}
+.pad-icon .on {
+  fill: currentColor;
 }

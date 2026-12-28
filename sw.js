@@ -85,6 +85,7 @@ const SHELL = [
     'board',
     'boosts',
     'config',
+    'controller',
     'daily',
     'definitions',
     'offline-dictionary',

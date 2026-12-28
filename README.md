@@ -212,6 +212,15 @@ With a keyboard: type letters to pick them off the wheel, **Enter** submits,
 **Enter** on the win card goes to the next level, and **Esc** closes pop-ups.
 **Tab** goes to a button, and **Enter** or **Space** then presses it.
 
+### Controller
+
+An Xbox controller or a handheld's own buttons work on the website and in the
+apps. Push a **stick** toward a letter to pick it. The **bottom** button enters
+the word, the **right** one takes a letter back or goes back, the **top** one
+shuffles, and the **left** one highlights the hint button. The **D-pad**
+highlights everything else, menus and pop-ups too. If the buttons are the wrong
+way round, there's a switch in Options.
+
 ## Themes, tokens and perks
 
 **71 themes** (`js/themes.js`), all original designs. All but three have their
@@ -506,6 +515,7 @@ js/
   game.js               one level in play: timer, hints, rockets, bonus words, stars, saving progress
   board.js              the crossword grid
   wheel.js              the circle of letters and swiping
+  controller.js         playing with a controller, and the highlight it moves
   trails.js             Swipe Trails: what a swipe leaves on the wheel, a look for each family of themes
   ranks.js              Star Ranks: the 13 ranks, their badges and constellations, what's saved
   sky.js                the Your Sky page

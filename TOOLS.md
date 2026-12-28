@@ -558,6 +558,8 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it, and `clashes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
+| Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
+| `js/controller.js` | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller` |
 | The server (`api/`) or the moderation page | `server.py` |
 | What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
@@ -598,6 +600,17 @@ over other text, and buttons over each other. Keeps a picture of each page where
 it finds something. Try Castle or Treasure and Newspaper too: they have fonts of
 their own.
 
+### reach.py: can a controller get everywhere?
+
+```
+python3 tools/claude/reach.py                              Midnight, at eight sizes, in English and Spanish
+python3 tools/claude/reach.py --sizes 412x883 --only options
+python3 tools/claude/reach.py --app android
+```
+
+Opens the same pages and pop-ups, looks at where the D-pad leads from each thing
+that can be highlighted, and names whatever nothing leads to.
+
 ### situations.py: unusual situations
 
 ```
@@ -608,8 +621,8 @@ python3 tools/claude/situations.py damaged --tries 200 --first 40
 ```
 
 Makes each one in a real browser, and prints a ✓ or ✗ for each thing that should
-come of it: the keyboard, other mouse buttons, a reset in the middle of a level,
-two tabs, a browser that saves nothing, a slow connection or none, midnight and
+come of it: the keyboard, a controller, other mouse buttons, a reset in the middle
+of a level, two tabs, a browser that saves nothing, a slow connection or none, midnight and
 New Year, several pop-ups at once, every level unlocked, the last level, leaving
 a level the moment it's won, what only the Android app has, a new release, and
 damaged saves. `--help` lists them. When a bug turns up that isn't covered, add
@@ -621,6 +634,7 @@ it here: the check should fail before the fix and pass after.
 python3 tools/claude/monkey.py                         four players of 250 steps
 python3 tools/claude/monkey.py --seeds 10-20 --engine webkit
 python3 tools/claude/monkey.py --app android
+python3 tools/claude/monkey.py --controller            most of the steps with a controller
 ```
 
 Taps on anything, swipes, types, goes back, changes the window's size and loads
@@ -661,7 +675,7 @@ between them, and run nothing else at the time.
 ### leaks.py: does anything keep growing?
 
 ```
-python3 tools/claude/leaks.py                         all of: levels screens themes swiping gallery apps
+python3 tools/claude/leaks.py                         all of: levels screens themes swiping controller gallery apps
 python3 tools/claude/leaks.py themes --themes dark
 ```
 
@@ -782,7 +796,8 @@ What they share: `browser()` opens a page (`app='android'` or `'desktop'` for th
 game as it is in that app; `now` and `zone` for another day, or another place in
 the world), `save()` makes a player's save,
 `open_game()` goes to a screen with it, `swipe()` or `typed()` plays a word (typing
-is surer: a straight swipe can pass over other letters), `slow_down()` and
+is surer: a straight swipe can pass over other letters), `Pad` is a stand-in for a
+controller (nothing here can press a real one's buttons), `slow_down()` and
 `frames()` measure, `old_copy()` gets an older version, and `sheet()` puts
 pictures together. The comment at its top has an example. A script worth keeping
 goes in this folder, with its lines here.

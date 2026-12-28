@@ -293,6 +293,8 @@ export default {
   'options.leftHanded': 'Modo zurdo',
   'options.bigLetters': 'Letras grandes',
   'options.nudges': 'Sugerencias',
+  'options.swapButtons': 'Intercambiar botones del control',
+  'options.swapButtonsNote': 'Si el botón derecho pulsa y el de abajo vuelve atrás',
   'options.dailyReminder': 'Recordatorio del crucigrama del día',
   'options.cloudSaveSwitch': 'Guardar mi avance en línea',
   'options.updateOnStart': 'Buscar al abrir la app',
@@ -652,6 +654,12 @@ export default {
     'Con corazones, una mascota gana un sombrero, unas gafas, una bufanda, trucos nuevos y, con {n} corazones, un objeto especial para montar. Toca una mascota en la página Mascotas para vestirla: lo que gana una lo pueden usar todas.',
   'help.pets.5':
     'Una mascota va contigo en el menú principal y en tus puzles, o hasta tres con las ventajas {second} y {third}. Tócala para ver un truco.',
+  'help.controller.chip': 'Control',
+  'help.controller.title': 'Jugar con un control',
+  'help.controller.menus':
+    'En los menús y las listas, la palanca izquierda también mueve la selección, y la derecha desplaza la página.',
+  'help.controller.swap':
+    'Si los botones de abajo y de la derecha están al revés, activa <b>Intercambiar botones del control</b> en Opciones.',
   'help.more.chip': 'Más',
   'help.more.title': 'Puntuaciones, estadísticas y tu avance',
   'help.everyWord': 'todas las palabras',
@@ -783,6 +791,21 @@ export default {
   'help.more.offlineDict':
     '<b>Opciones</b> → Diccionario sin conexión guarda el significado de todas las palabras en este dispositivo, para ver las definiciones sin conexión.',
   'help.footer': 'Lettersphere es un juego de {site}<br>Danny espera de corazón que lo disfrutes.',
+  // ---- Control (js/controller.js: la tarjeta de la primera vez, y la Ayuda) ----
+  'pad.title': 'Juega con un control',
+  'pad.sticks': 'Palancas',
+  'pad.sticksText': 'Empuja una hacia una letra para elegirla. La línea la sigue.',
+  'pad.bottom': 'Botón de abajo',
+  'pad.bottomText': 'Envía la palabra, o pulsa lo que está seleccionado.',
+  'pad.right': 'Botón derecho',
+  'pad.rightText': 'Quita una letra (mantenlo pulsado para quitarlas todas) o vuelve atrás.',
+  'pad.top': 'Botón de arriba',
+  'pad.topText': 'Mezcla las letras.',
+  'pad.left': 'Botón izquierdo',
+  'pad.leftText': 'Selecciona el botón de pista.',
+  'pad.dpad': 'Cruceta',
+  'pad.dpadText': 'Selecciona todo lo demás.',
+  'pad.ask': 'Pulsa el botón de abajo para empezar',
   // ---- Eventos (avisos de fiestas) ----
   'event.eventGift': 'Abre tu regalo',
   'event.eventThemes': 'Elige tu tema gratis',

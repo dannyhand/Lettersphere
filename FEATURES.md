@@ -13,6 +13,13 @@ goes away.
   and finding them all wins the level. Keyboard play: type, Enter, Backspace,
   Esc clears, Space shuffles, ? opens Help; Tab goes to a button, and Enter or
   Space then presses it (`js/game.js`, `js/wheel.js`, `js/app.js`).
+- Controllers: an Xbox one or a handheld's own buttons (Retroid), on the website
+  and in the apps. A stick spells on the wheel; the bottom button enters the word,
+  the right one takes a letter back or goes back, the top one shuffles, and the left
+  one highlights Hint. The D-pad highlights everything else that can be tapped, on
+  every page and pop-up and in the Gallery; the right stick scrolls. The first time,
+  a card says what the buttons do and asks for the bottom one, so it knows if they're
+  the other way round (a switch in Options turns them too) (`js/controller.js`).
 - Shuffle button; word preview while spelling; "Already found" notice.
 - Bonus words: real words not in the crossword. They earn points toward free
   hints (¼ point for 3-letter words). Bonus words list per level, with

@@ -27,6 +27,7 @@ export const HELP_SECTIONS = [
   'daily',
   'tokens',
   'pets',
+  'controller',
   'more',
 ];
 
@@ -55,6 +56,26 @@ const square = (cls, letter = '') => `<span class="help-sq ${cls}" aria-hidden="
  */
 const row = (icon, title, text) =>
   `<div class="help-row">${icon}<div><b>${title}</b><p>${text}</p></div></div>`;
+/**
+ * A part of a controller as a small picture: 'sticks', 'dpad', or one of the four
+ * round buttons ('bottom', 'right', 'top', 'left': the one that's filled in).
+ */
+export const padIcon = (part) => {
+  const spots = { top: '12" cy="5', right: '19" cy="12', bottom: '12" cy="19', left: '5" cy="12' };
+  const shapes = {
+    sticks: '<circle cx="12" cy="12" r="10"/><circle class="on" cx="14.2" cy="9.8" r="3.7"/>',
+    dpad: '<path class="on" d="M9.2 3h5.6v6.2H21v5.6h-6.2V21H9.2v-6.2H3V9.2h6.2z"/>',
+  };
+  const dots = Object.entries(spots).map(
+    ([spot, at]) => `<circle${spot === part ? ' class="on"' : ''} cx="${at}" r="3.7"/>`
+  );
+  return `<svg class="pad-icon" viewBox="0 0 24 24" aria-hidden="true">${shapes[part] ?? dots.join('')}</svg>`;
+};
+/** What each part of a controller does, a line each (js/controller.js; for Help, and the card for the first time). */
+export const padRows = () =>
+  ['sticks', 'bottom', 'right', 'top', 'left', 'dpad']
+    .map((part) => row(padIcon(part), tr(`pad.${part}`), tr(`pad.${part}Text`)))
+    .join('');
 /** A bullet list of sentences. */
 const list = (items) => `<ul class="help-list">${items.map((t) => `<li>${t}</li>`).join('')}</ul>`;
 // the lock bubble a puzzle shows when short words don't count there (with a 3 in it, as for 3-letter words)
@@ -200,6 +221,8 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       tr('help.pets.6', { n: C.PET_REWARDS.at(-1)[0] }),
       tr('help.pets.5', { second: PERKS.secondPet.name, third: PERKS.thirdPet.name }),
     ]),
+
+    controller: padRows() + list([tr('help.controller.menus'), tr('help.controller.swap')]),
 
     more: list([
       tr('help.more.1'),

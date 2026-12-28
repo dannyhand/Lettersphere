@@ -21,6 +21,7 @@
 //   game.js        one level being played (board, wheel, timer, hints, rockets,
 //                  bonus words, winning); talks back through the callbacks below
 //   board.js       the crossword grid      wheel.js   the circle of letters
+//   controller.js  playing with a controller (loaded when there is one)
 //   levels.js      loads data/levels/      daily.js   Daily Puzzles and streaks
 //   dictionary.js  the word lists (bonus words; the Dictionary screen)
 //   definitions.js word definitions         scores.js  best times and stars
@@ -78,7 +79,7 @@ import { Cloud } from './cloud.js';
 import { GameSaves } from './game-saves.js';
 import { Reminder } from './reminder.js';
 import { Achievements, ACHIEVEMENTS } from './achievements.js';
-import { helpHtml } from './help.js';
+import { helpHtml, padIcon, padRows } from './help.js';
 import { Events } from './events.js';
 import { Boosts } from './boosts.js';
 import { Trails } from './trails.js';
@@ -1010,6 +1011,7 @@ $('def-overlay').addEventListener('click', (e) => {
 // win card: what comes after it is the player's choice.
 const POPUPS = {
   'confirm-overlay': () => $('confirm-no').click(),
+  'pad-overlay': () => closePadCard(),
   'event-overlay': () => Events.close(),
   'rank-overlay': () => ($('rank-overlay').hidden = true),
   'pet-overlay': () => closePetCard(),
@@ -1070,7 +1072,7 @@ document.addEventListener('keydown', (e) => {
   // Looking at a solved level (after "View"): Enter goes on to the next one.
   if (game.done && e.key === 'Enter' && !$('btn-nextlvl').disabled) {
     e.preventDefault();
-    $('btn-nextlvl').click();
+    if (!game.winning) $('btn-nextlvl').click();
     return;
   }
   if (game.handleKey(e.key)) {
@@ -1086,9 +1088,9 @@ document.addEventListener('keyup', (e) => {
 
 // ---------------- pop-ups over a level ----------------
 let questionHolds = false; // the question that's up keeps the timer stopped too (confirmBox's `hold`)
-/** Help, an event's popup or a question over a level keeps its timer stopped until they're all closed. */
+/** Help, an event's popup, the controller's card or a question over a level keeps its timer stopped until they're all closed. */
 function holdForPopups() {
-  const open = questionHolds || !$('help-overlay').hidden || !$('event-overlay').hidden;
+  const open = questionHolds || ['help-overlay', 'event-overlay', 'pad-overlay'].some((id) => !$(id).hidden);
   if (!open) game.hold(false);
   else if (document.querySelector('[data-screen="play"].active')) game.hold(true);
 }
@@ -1419,6 +1421,7 @@ window.addEventListener('hashchange', () => {
   closePetCard();
   closeDefinitions();
   $('bonus-overlay').hidden = true;
+  closePadCard();
   show(name);
 });
 
@@ -1491,6 +1494,11 @@ function renderGallery() {
 function closeGallery() {
   if (!galleryFrame()) return;
   galleryFrame().remove();
+  // The frame had the focus, and nothing would have it now: a controller would do
+  // nothing, and Tab would leave the window. So it goes back to the button that
+  // opened the Gallery, once that shows.
+  window.focus();
+  requestAnimationFrame(() => $('btn-gallery').focus({ preventScroll: true }));
   $('btn-gallery').classList.remove('opening'); // (it may not have been ready yet)
   applyTheme(shownTheme()); // (the Gallery's themes had given the phone's bars their colours)
   drawBackground();
@@ -3177,6 +3185,7 @@ function renderOptions() {
   $('opt-motion').checked = Motion.reduced;
   $('opt-motion').disabled = Motion.system;
   $('opt-motion-note').textContent = Motion.system ? tr('options.motionSystem') : tr('options.motionNote');
+  renderSwap();
   $('opt-lefty').checked = Settings.get('leftHanded') === true;
   $('opt-big').checked = Settings.get('bigLetters') === true;
   $('opt-nudges').checked = Settings.get('nudges') !== false;
@@ -3689,7 +3698,7 @@ function openLink(url) {
 function noPopups() {
   // is one of them open right now?
   const open = () =>
-    ['confirm-overlay', 'help-overlay', 'event-overlay', 'rank-overlay', 'pet-overlay'].some(
+    ['confirm-overlay', 'pad-overlay', 'help-overlay', 'event-overlay', 'rank-overlay', 'pet-overlay'].some(
       (id) => !$(id).hidden
     );
   return new Promise((done) => {
@@ -4209,13 +4218,16 @@ Levels.init()
     show('menu');
     toast(tr('play.levelsLoadFailed'));
   });
-// ---------------- Android Back button (app only) ----------------
-// Close an open pop-up first, then go where the screen's own back button goes
-// (the menu, for most), then, from the menu, leave the app after asking.
-Native.onBack(async () => {
+// ---------------- back (Android's Back button, and a controller's) ----------------
+/**
+ * Close an open pop-up first, then go where the screen's own back button goes
+ * (the menu, for most), then, from the menu, leave the Android app after asking.
+ */
+async function goBack() {
   const close = POPUPS[topPopup()];
   if (close) return close();
   if (document.querySelector('[data-screen="menu"].active')) {
+    if (!Native.isApp || Native.isDesktop) return; // (a website or a window is closed in other ways)
     if (await confirmBox(tr('exit.title'), tr('exit.text'), tr('exit.yes'))) Native.exit();
     return;
   }
@@ -4225,6 +4237,100 @@ Native.onBack(async () => {
   // (Daily Scores is opened from Scores, though its button goes to the menu)
   if (document.querySelector('[data-screen="daily-scores"].active')) return go('scores');
   go(document.querySelector('.screen.active .back-btn')?.dataset.nav || 'menu');
+}
+Native.onBack(goBack);
+
+// ---------------- controller ----------------
+// An Xbox controller, or a handheld's own buttons. js/controller.js reads it, and
+// says what each button does. It's loaded once the browser says that there is
+// one, which is when a button is pressed on it for the first time.
+let controls = null; // js/controller.js, once it's here
+let loadingControls = false;
+addEventListener('gamepadconnected', async () => {
+  if (loadingControls) return;
+  loadingControls = true;
+  try {
+    controls = await import('./controller.js');
+  } catch {
+    loadingControls = false; // (no connection: the next time)
+    return;
+  }
+  controls.startController({
+    /**
+     * The pop-up on top, else the page that's up. Nothing while the Level
+     * Complete card is on its way, nor with the Gallery open in the apps (its own
+     * page has the controller then).
+     */
+    place: () => {
+      const top = topPopup();
+      if (top) return $(top);
+      const page = document.querySelector('.screen.active');
+      const name = page?.dataset.screen;
+      return name === 'gallery' || (name === 'play' && game.winning) ? null : page;
+    },
+    /** What's highlighted first, where that isn't simply the first thing or the main button. */
+    first: (place) => {
+      // (a question that warns: No)
+      if (place.id === 'confirm-overlay')
+        return $($('confirm-yes').classList.contains('btn-danger') ? 'confirm-no' : 'confirm-yes');
+      if (place.dataset.screen === 'play') return $('btn-nextlvl'); // (looking at a solved level)
+      return place.querySelector('[data-action="play"], .lvl-tile.current, .cal-day.current, .help-chip.on');
+    },
+    /** The way back that the page and its pop-ups have. */
+    back: goBack,
+    /** The letters, while the level can be played. */
+    wheel: () => {
+      const up = !topPopup() && document.querySelector('[data-screen="play"].active');
+      return up && game.level && !game.done ? game.wheel : null;
+    },
+    /** The button that the left one jumps to. */
+    hint: () => $('btn-hint'),
+    /** The top button's. */
+    shuffle: () => $('btn-shuffle').click(),
+    meet: meetController,
+  });
+});
+
+let meeting = null; // the id of the controller that the card is for, while it's up
+/**
+ * A button was pressed on a controller that hasn't been used here before: a card
+ * says what the buttons do, and asks for the bottom one. On some controllers the
+ * browser takes that for the right one, and the other two the other way round as
+ * well: then all four are swapped. (button: which one the browser says it was.)
+ */
+function meetController(id, button) {
+  if (meeting === id && !$('pad-overlay').hidden) {
+    if (button > 1) return;
+    controls.setSwapped(id, button === 1);
+    return closePadCard();
+  }
+  meeting = id;
+  $('pad-rows').innerHTML = padRows();
+  $('pad-ask-icon').innerHTML = padIcon('bottom');
+  $('pad-overlay').hidden = false;
+  $('pad-rows').scrollTop = 0;
+  holdForPopups();
+}
+
+/** Take the card away. (By a tap, or the browser's Back: then the buttons are taken to be the right way round.) */
+function closePadCard() {
+  if ($('pad-overlay').hidden) return;
+  $('pad-overlay').hidden = true;
+  if (controls.isSwapped(meeting) === undefined) controls.setSwapped(meeting, false);
+  holdForPopups();
+}
+$('pad-close').addEventListener('click', closePadCard);
+
+/** Options: the switch that swaps the buttons of the controller that was used last, if there's been one. */
+function renderSwap() {
+  const known = Object.keys(Settings.get('controllers') ?? {});
+  const id = controls?.usedId ?? known.at(-1);
+  $('opt-swap-row').hidden = !known.length;
+  $('opt-swap').checked = Settings.get('controllers')?.[id] === true;
+  $('opt-swap').dataset.pad = id ?? '';
+}
+$('opt-swap').addEventListener('change', async (e) => {
+  (controls ?? (await import('./controller.js'))).setSwapped(e.target.dataset.pad, e.target.checked);
 });
 
 // ---------------- offline / install (PWA) ----------------

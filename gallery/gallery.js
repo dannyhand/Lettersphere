@@ -546,6 +546,34 @@ main.addEventListener('pointerup', (e) => {
     main.querySelector(`.g-look [data-step="${dx < 0 ? 1 : -1}"]`)?.click();
 });
 
+// ---------------- a controller ----------------
+// (js/controller.js says what its buttons do. In the apps the game's page leaves it
+// to this one while the Gallery is open.)
+let controlled = false; // is js/controller.js here, or on its way?
+addEventListener('gamepadconnected', async () => {
+  if (controlled) return;
+  controlled = true;
+  const { startController } = await import('../js/controller.js').catch(() => ({}));
+  if (!startController) return void (controlled = false); // (no connection: the next time)
+  startController({
+    /** The big view, or the page. (Nothing yet while the frame is still hidden, in the apps.) */
+    place: () => (frame && !frame.getClientRects().length ? null : (main.querySelector('.g-look') ?? main)),
+    /** A theme's background, on its page; the way on, in the big view. (On the first page: the first theme.) */
+    first: () => main.querySelector('.g-look [data-step="1"]') ?? main.querySelector('.g-scene'),
+    /** The back button of what's on top. */
+    back: () => [...main.querySelectorAll('.back-btn')].at(-1).click(),
+    /** There's no letter wheel here. */
+    wheel: () => null,
+    /** In the big view, left and right go to the next thing, as the arrow keys do. */
+    turn(way) {
+      const step = { left: -1, right: 1 }[way];
+      const arrow = step && main.querySelector(`.g-look [data-step="${step}"]`);
+      arrow?.click();
+      return !!arrow;
+    },
+  });
+});
+
 // ---------------- start ----------------
 
 /**
