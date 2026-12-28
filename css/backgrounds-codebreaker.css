@@ -162,12 +162,11 @@
     transform: translateY(calc(var(--c) * var(--star) * -1));
   }
 }
+/* (translate, not transform: with two animations of the same one, the page would have
+   to work them out itself in every frame) */
 @keyframes bk-away {
-  0% {
-    transform: translateY(calc(var(--c) * var(--star) * -1));
-  }
-  100% {
-    transform: translateY(calc(var(--c) * (var(--star) + 3) * -1));
+  to {
+    translate: 0 calc(var(--c) * -3);
   }
 }
 .bk-behind:not(:empty) ~ .bk-machine .bk-run {
