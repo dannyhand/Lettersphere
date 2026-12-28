@@ -366,7 +366,10 @@ export class LetterWheel {
   // the game clears it (a word on the board). While the wheel is touched or
   // letters are typed it's hidden completely, and it fades back in over 3 s.
 
-  /** Draw `letters` (e.g. "PLAN") as a nudge, again and again. Returns false if the wheel can't spell them. */
+  /**
+   * Draw `letters` (e.g. "PLAN") as a nudge, again and again. Returns false if the wheel can't
+   * spell them. `reduced`: less motion, so the line is just there instead of being drawn.
+   */
   ghost(letters, { reduced = false } = {}) {
     this.cancelGhost();
     const picks = [];

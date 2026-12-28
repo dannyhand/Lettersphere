@@ -1069,7 +1069,10 @@ function rock(r, w, h, fill, light, shade) {
   };
 }
 
-/** A branching coral, h tall, growing from (0, 0): antlers that fork and fork again, paler at the tips. */
+/**
+ * A branching coral, h tall, growing from (0, 0): antlers that fork and fork again, paler at the
+ * tips. spread: more, and its branches grow further apart.
+ */
 function branchCoral(r, h, colour, spread = 1) {
   const WIDTHS = [0.085, 0.062, 0.045, 0.032];
   const d = ['', '', '', ''];

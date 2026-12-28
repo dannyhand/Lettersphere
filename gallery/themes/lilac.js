@@ -820,6 +820,8 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
  * A picture that rocks about its foot (lilac-vsway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

@@ -506,9 +506,10 @@ const GREEN = '#5cefbb';
 const VIOLET = '#c59cff';
 
 /**
- * One curtain of the northern lights, twice as wide as it's shown so that it can
- * slide by half and start again: rays side by side along a line that waves and
- * folds, bright at its lower edge and fading upward from `low` into `high`.
+ * One curtain of the northern lights, twice as wide as it's shown so that it
+ * can slide by half and start again: rays side by side along a line that waves
+ * and folds, bright at its lower edge and fading upward from `low` into `high`.
+ * glow: how strong its light is.
  */
 function auroraCurtain(r, id, low, high, glow = 1) {
   const [a, b, c, d] = [r() * 7, r() * 7, r() * 7, r() * 7]; // (where each wave starts)
@@ -549,7 +550,11 @@ function auroraCurtain(r, id, low, high, glow = 1) {
   ])}</defs>${rays}</svg>`;
 }
 
-/** Curtains one behind another: [where its lower edge hangs (px from the top), how tall (px), its colours, how strong] each, swaying and sliding along. */
+/**
+ * Curtains one behind another: [where its lower edge hangs (px from the top), how tall (px), its
+ * colours, how strong] each, swaying and sliding along. glow: how strong the light of all of them
+ * is.
+ */
 const auroraCurtains = (r, name, list, glow = 1) =>
   list
     .map(([foot, tall, low, high, o], i) =>

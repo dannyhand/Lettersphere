@@ -77,7 +77,7 @@ function png(w, h, colour) {
   ]);
 }
 
-/** Specks that repeat without a seam: soft patches, with a few chips on top. */
+/** Specks that repeat without a seam: soft patches, with a few chips on top. n: how many dots a side. */
 function grain(n = 32) {
   const r = seeded(4);
   const base = Array.from({ length: n * n }, r);
@@ -117,7 +117,10 @@ function wheel({ line, rim, face }, n = 96, sides = 24) {
   });
 }
 
-/** A lit tube lying in the wheel's groove, and its light on the stone either side. */
+/**
+ * A lit tube lying in the wheel's groove, and its light on the stone either side. n: how many dots
+ * a side; sides: how many the wheel has.
+ */
 function ring(n = 96, sides = 24) {
   const mid = (n - 1) / 2;
   return png(n, n, (x, y) => {
@@ -129,7 +132,10 @@ function ring(n = 96, sides = 24) {
   });
 }
 
-/** A round button: a dark edge, and a rim lit from the top left. */
+/**
+ * A round button: a dark edge, and a rim lit from the top left. hex, edge: its colour and its
+ * edge's; n: how many dots a side.
+ */
 function disc(hex, edge, n = 24) {
   const mid = (n - 1) / 2;
   return png(n, n, (x, y) => {

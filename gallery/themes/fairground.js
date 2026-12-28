@@ -767,7 +767,10 @@ function helterSkelter(th) {
   );
 }
 
-/** Someone going down that slide on a mat, over and over (which: one of FOLK), the tower standing on (x, y). */
+/**
+ * Someone going down that slide on a mat, over and over, once every `secs` seconds and already
+ * `delay` seconds into it (which: one of FOLK), the tower standing on (x, y), `th` px high.
+ */
 const slider = (x, y, th, which, secs, delay = 0) =>
   el(
     'fairground-slider',
@@ -881,7 +884,10 @@ function wheelLegs(x, y, R, ground) {
   );
 }
 
-/** A pennant `w` px long on its pole at (x, y), flying. */
+/**
+ * A pennant `w` px long on its pole at (x, y), in the colour c, flying: a flap every `secs`
+ * seconds. delay: when the first one starts, also in seconds (below 0: it's under way already).
+ */
 const pennant = (x, y, w, c, secs, delay = 0) =>
   sprite('fairground-flag', x, y, w, w * 0.6, '0 0 20 12', `<path d="M0 0L20 5L0 11Z" style="fill:${c}"/>`, {
     '--d': `${fx(secs)}s`,
@@ -1360,6 +1366,8 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
  * A picture that rocks about its foot (fairground-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

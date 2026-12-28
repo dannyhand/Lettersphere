@@ -475,7 +475,8 @@ function around(pts) {
 /**
  * A branching coral growing up from (x, y), `size` tall, as rounded strokes:
  * one path for each thickness. light: the colour where light falls on it, and
- * of the polyps at its tips (none for one that's far off).
+ * of the polyps at its tips (none for one that's far off). spread: how many
+ * degrees to either side its branches fan out.
  */
 function branchCoral(r, x, y, size, colour, spread = 34, light = '') {
   const DEPTH = 5;
@@ -581,7 +582,10 @@ function tubes(r, x, y, size, side, mouth) {
     const top = y - size * k * between(r, 0.92, 1.05);
     const [x0, x1] = [x + size * dx * 0.7, x + size * dx * 1.25]; // (its foot and its mouth)
     const my = (y + top) / 2;
-    /** A line up the tube, f of the way across it (-0.5 to 0.5), a little narrower at its foot. */
+    /**
+     * A line up the tube, f of the way across it (-0.5 to 0.5), a little narrower at its foot.
+     * from: 'M' to begin with it, 'L' to go on from another line.
+     */
     const up = (f, from = 'M') =>
       `${from}${fx(x0 + w * f * 0.8)} ${fx(y)}Q${fx((x0 + x1) / 2 + w * f * 1.1)} ${fx(my)} ${fx(x1 + w * f)} ${fx(top)}`;
     /** The same line back down, closing the shape. */

@@ -373,7 +373,7 @@ const COBALT = { deep: '#1b3a8a', mid: '#2f5bb5', light: '#7f9dd6', pale: '#c3d2
 
 const BRUSH = `stroke:${COBALT.deep};stroke-linecap:round;stroke-linejoin:round`;
 
-/** A shape painted in one of the blues (none: only its outline), with an outline this wide in deep blue. */
+/** A shape painted in one of the blues (c; none: only its outline), with an outline `w` wide in deep blue. */
 function paint(d, c, w = 1.4) {
   return `<path d="${d}" style="fill:${c ? COBALT[c] : 'none'};${BRUSH};stroke-width:${w}"/>`;
 }
@@ -788,7 +788,10 @@ const platePaint = () =>
   ) +
   '<clipPath id="porcelain-well"><circle r="68"/></clipPath>';
 
-/** The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. */
+/**
+ * The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. solid:
+ * how strong they are; cls: the class that turns them.
+ */
 const millSails = (cx, cy, R, solid, secs, cls = 'porcelain-sails') => {
   const k = (R / 100) * 0.68 * 1.15;
   const s = k * 84;

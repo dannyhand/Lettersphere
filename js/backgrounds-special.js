@@ -373,10 +373,13 @@ const PEN = `fill:none;stroke:${INK};stroke-width:1;stroke-linejoin:round;stroke
 const HAIR = `fill:none;stroke:${INK};stroke-width:.6;stroke-linecap:round`;
 const BLACK = `fill:${INK}`;
 const SHADES = { fine: 'url(#bs-fine)', mid: 'url(#bs-mid)', dark: 'url(#bs-dark)' };
-/** A shape of paper with a black outline, shaded with 'fine', 'mid' or 'dark' lines (or not at all). */
+/**
+ * A shape of paper with a black outline `w` wide, shaded with 'fine', 'mid' or 'dark' lines (or not
+ * at all).
+ */
 const inked = (d, shade, w = 1) =>
   `<path d="${d}" style="fill:#f4f1e7;stroke:${INK};stroke-width:${w};stroke-linejoin:round"/>${shade ? `<path d="${d}" style="fill:${SHADES[shade]}"/>` : ''}`;
-/** A wheel about (x, y), q its radius, with n spokes. */
+/** A wheel about (x, y), q its radius, with n spokes and a rim `w` thick. */
 function spokedWheel(x, y, q, n, w = 1.6) {
   let d = '';
   for (let i = 0; i < n; i++)

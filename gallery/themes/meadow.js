@@ -920,7 +920,7 @@ function meadowPaths(tufts, flowers, H) {
     const key = `${Math.floor(Math.min(y, H) / DEEP)} ${color}`;
     paths.set(key, (paths.get(key) ?? '') + d);
   };
-  /** Those paths as elements, the far ones first. */
+  /** Those paths as elements, the far ones first. look: more CSS for each of them. */
   const drawn = (paths, look = '') =>
     [...paths]
       .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
@@ -947,7 +947,10 @@ function tallGrass(r, gw, gh, n) {
   return blades;
 }
 
-/** A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. */
+/**
+ * A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. wide: the more,
+ * the broader it is.
+ */
 function blade(x, y, long, a, wide = 0.16) {
   const [ex, ey] = go(x, y, a, long);
   const [ax, ay] = go(x, y, a - 26, long * (0.5 + wide));
@@ -1410,6 +1413,8 @@ function go(x, y, a, d) {
  * A picture that rocks about its foot (meadow-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

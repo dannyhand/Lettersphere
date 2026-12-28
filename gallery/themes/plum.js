@@ -487,7 +487,10 @@ const PLUM_EDGE = '#22132f';
 
 const PLUM_SHAPE = 'M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C-23 48 -47 32 -46 -3C-45 -46 -10 -50 0 -41Z';
 
-/** A plum in a 100-wide drawing about (0, 0), in flat colours: two lobes, a shine, a stalk (unless it hangs from one). */
+/**
+ * A plum in a 100-wide drawing about (0, 0), in flat colours (i: which of PLUMS): two lobes, a
+ * shine, and a `stalk`, unless it hangs from one.
+ */
 const plumFruit = (i = 0, stalk = true) => {
   const [lit, shade, shine] = PLUMS[i % PLUMS.length];
   return (
@@ -752,6 +755,8 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
  * A picture that rocks about its foot (plum-vsway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;

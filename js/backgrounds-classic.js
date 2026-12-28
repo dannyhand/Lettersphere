@@ -2456,7 +2456,7 @@ const SOLIDS = {
       [1.02, -0.55],
       [-0.05, -0.85],
     ].map(([x, y]) => [q * x, q * y]);
-    /** The corner under one of the top's corners. */
+    /** The corner under one of the top's corners, or a place `t` of the way down to it. */
     const down = ([x, y], t = 1) => [x, y + q * 1.12 * t];
     const sides = [
       [closed([A, B, C, D]), 74, () => 0.82],
@@ -2856,7 +2856,10 @@ const PLUMS = [
 ];
 const PLUM_EDGE = '#22132f'; // the dark line round each fruit, so a heap of them reads as fruit
 const PLUM_SHAPE = 'M0 -41C10 -50 45 -46 46 -3C47 32 23 48 0 48C-23 48 -47 32 -46 -3C-45 -46 -10 -50 0 -41Z';
-/** A plum in a 100-wide drawing about (0, 0), in flat colours: two lobes, a shine, a stalk (unless it hangs from one). */
+/**
+ * A plum in a 100-wide drawing about (0, 0), in flat colours (i: which of PLUMS): two lobes, a
+ * shine, and a `stalk`, unless it hangs from one.
+ */
 const plumFruit = (i = 0, stalk = true) => {
   const [lit, shade, shine] = PLUMS[i % PLUMS.length];
   return (

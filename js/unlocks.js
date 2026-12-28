@@ -292,7 +292,7 @@ export const Unlocks = {
     return load().vouchers;
   },
 
-  /** An event's free theme of the player's choice (picked later, in Themes & Perks). */
+  /** An event's free theme of the player's choice, or `n` of them (picked later, in Themes & Perks). */
   addVoucher(n = 1) {
     const s = load();
     Store.set('themeTokens', { ...s, vouchers: s.vouchers + n });

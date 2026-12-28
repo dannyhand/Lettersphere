@@ -1438,7 +1438,7 @@ function watercolorWin(r, W, H) {
 
 const COBALT = { deep: '#1b3a8a', mid: '#2f5bb5', light: '#7f9dd6', pale: '#c3d2ee', wash: '#e3ebf8' };
 const BRUSH = `stroke:${COBALT.deep};stroke-linecap:round;stroke-linejoin:round`;
-/** A shape painted in one of the blues (none: only its outline), with an outline this wide in deep blue. */
+/** A shape painted in one of the blues (c; none: only its outline), with an outline `w` wide in deep blue. */
 const paint = (d, c, w = 1.4) =>
   `<path d="${d}" style="fill:${c ? COBALT[c] : 'none'};${BRUSH};stroke-width:${w}"/>`;
 /** Painted without an outline: a wash. */
@@ -1844,7 +1844,10 @@ const platePaint = () =>
     [0.2, 0, 0.8, 1]
   ) +
   '<clipPath id="bm-well"><circle r="68"/></clipPath>';
-/** The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. */
+/**
+ * The sails of the mill on a plate whose rim is R from (cx, cy), going round once in `secs`. solid:
+ * how strong they are; cls: the class that turns them.
+ */
 const millSails = (cx, cy, R, solid, secs, cls = 'bm-sails') => {
   const k = (R / 100) * 0.68 * 1.15;
   const s = k * 84;
@@ -3114,7 +3117,10 @@ function rainyWindow(r) {
   // the frame and the sill, and what's on it
   const u = M * (wide ? 0.0012 : 0.00125); // (how big a unit of the drawings is)
   const base = sill + (H - sill) * 0.3;
-  /** Something on the sill at x, with its shadow. */
+  /**
+   * Something on the sill at x, `size` times as big as it's drawn, with its shadow. w: how far that
+   * reaches to either side, about.
+   */
   const stand = (art, x, size = 1, w = 40) =>
     `<ellipse cx="${fx(x + w * u * size * 0.25)}" cy="${fx(base)}" rx="${fx(w * u * size * 1.2)}" ry="${fx(w * u * size * 0.16)}" style="fill:#120a07;fill-opacity:.55"/>${put(art, x, base, u * size)}`;
   const mug = wide ? W * 0.085 : W * 0.135;

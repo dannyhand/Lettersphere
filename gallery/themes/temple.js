@@ -619,7 +619,8 @@ const CAME = '#0c0a1a';
 function glazing(r) {
   const levels = Array.from({ length: 5 }, () => new Map()); // each: colour -> its pieces, in one path
   return {
-    // add a piece
+    // Add a piece of glass, the path d, a little lighter or darker than its colour. level: which of
+    // the window's layers it goes in.
     piece(d, colour, level = 0) {
       const [to, k] = pick(r, [
         ['#ffffff', 0.34],

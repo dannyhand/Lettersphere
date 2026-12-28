@@ -87,7 +87,7 @@ function sky(ctx, w, h, top, low, depth) {
   }
 }
 
-/** A plus-shaped sparkle, `t` (0-1) of the way through its life. */
+/** A plus-shaped sparkle, `t` (0-1) of the way through its life. c: its red, green and blue. */
 function sparkle(ctx, x, y, t, c = '255,255,255') {
   const big = t > 0.25 && t < 0.7;
   ctx.fillStyle = ink(c);

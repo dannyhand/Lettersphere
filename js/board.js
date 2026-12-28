@@ -138,7 +138,7 @@ export class Board {
     for (const key of keys) this.cells.get(key)?.el.classList.add('rocket');
   }
 
-  /** Show word `wi`'s letters, one after another (45 ms apart) when animated. */
+  /** Show word `wi`'s letters: one after another (45 ms apart), or with `animate` false all at once. */
   showWord(wi, animate = true) {
     const pops = []; // the squares to animate, started together (see replay)
     Board.cellsOf(this.level.words[wi]).forEach((key, i) => {

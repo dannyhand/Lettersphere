@@ -1163,7 +1163,10 @@ function closeHelp() {
   helpFrom?.focus?.({ preventScroll: true });
   helpFrom = null;
 }
-/** Scroll the page to a section (null: the top) and mark its jump chip. */
+/**
+ * Scroll the page to a section (null: the top) and mark its jump chip. `smooth`: glide there, where
+ * the player hasn't asked for less motion.
+ */
 function helpScroll(section, smooth = true) {
   const body = $('help-body');
   const target = section ? $(`help-${section}`) : null;

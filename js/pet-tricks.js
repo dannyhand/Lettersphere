@@ -27,7 +27,7 @@ const shown = (steps, fade = 0.03) => {
     [1, last[1], 0],
   ];
 };
-/** Pops up at `a`, stays, and is gone at `b`. */
+/** Pops up at `a`, stays, and is gone at `b`. big: how big it is once it's up. */
 const popUp = (a, b, big = 1) => [
   [0, 'scale(.1)', 0],
   [a, 'scale(.1)', 0],
@@ -37,7 +37,10 @@ const popUp = (a, b, big = 1) => [
   [b, 'scale(.1)', 0],
   [1, 'scale(.1)', 0],
 ];
-/** Fades in at `a` and out at `b`, where it is. */
+/**
+ * Fades in at `a` and out at `b`, where it is. over: how long the fading takes (all as parts of the
+ * trick, 0 to 1).
+ */
 const fade = (a, b, over = 0.03) => [
   [0, 'none', 0],
   [a, 'none', 0],
@@ -89,7 +92,10 @@ const juggled = (k, n, [x1, y1], [x2, y2], high, flights, a, b) =>
 /** The whole pet turned about its middle (`mid` above its feet), `up` in the air. */
 const turned = (up, deg, mid) =>
   `translateY(${n2(-up)}px) translateY(${-mid}px) rotate(${n2(deg)}deg) translateY(${mid}px)`;
-/** Going out of sight and back: the pet is hidden from `a` to `b`, squeezed small as it goes. */
+/**
+ * Going out of sight and back: the pet is hidden from `a` to `b`, squeezed small as it goes. ease:
+ * how long it takes to go, and to come back.
+ */
 const away = (a, b, ease = 0.04) => [
   [0, 'none', 1],
   [a - ease, 'none', 1],
@@ -131,7 +137,10 @@ const cloud = (x, y, r, light = '#ffffff', dark = '#dfe6f2') =>
   ]
     .map(([dx, dy, s]) => dot(x + dx * r, y + dy * r, s * r, light))
     .join('');
-/** Rays with a dot at the end of each, for a firework or a pop. */
+/**
+ * Rays with a dot at the end of each, for a firework or a pop. from: how far out they begin (1: at
+ * the dots).
+ */
 const rays = (x, y, r, n, colour, from = 0.35) =>
   Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2 + 0.2;
@@ -235,7 +244,7 @@ const MIRRORS = () => {
 };
 
 const SNAKE = { edge: '#7f9423', skin: '#bed04a', belly: '#e4dda2' };
-/** A snake along a path, seen from above: an edge, the skin, and pale marks. */
+/** A snake along the path d, `w` thick, seen from above: an edge, the skin, and pale marks. */
 const snakeAlong = (d, w = 15) =>
   line(d, SNAKE.edge, w + 4) +
   line(d, SNAKE.skin, w) +

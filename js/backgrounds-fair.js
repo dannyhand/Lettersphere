@@ -216,7 +216,10 @@ function helterSkelter(th) {
     `<path d="M0 ${px(-1.17)}V${px(-1.235)}" style="stroke:#b08a5a;stroke-width:${px(0.008)};stroke-linecap:round"/><path d="${oval(0, -th * 1.19, th * 0.011, th * 0.011)}" style="fill:${GOLD}"/>`
   );
 }
-/** Someone going down that slide on a mat, over and over (which: one of FOLK), the tower standing on (x, y). */
+/**
+ * Someone going down that slide on a mat, over and over, once every `secs` seconds and already
+ * `delay` seconds into it (which: one of FOLK), the tower standing on (x, y), `th` px high.
+ */
 const slider = (x, y, th, which, secs, delay = 0) =>
   el(
     'bf-slider',
@@ -330,7 +333,10 @@ function wheelLegs(x, y, R, ground) {
   );
 }
 
-/** A pennant `w` px long on its pole at (x, y), flying. */
+/**
+ * A pennant `w` px long on its pole at (x, y), in the colour c, flying: a flap every `secs`
+ * seconds. delay: when the first one starts, also in seconds (below 0: it's under way already).
+ */
 const pennant = (x, y, w, c, secs, delay = 0) =>
   sprite('bf-flag', x, y, w, w * 0.6, '0 0 20 12', `<path d="M0 0L20 5L0 11Z" style="fill:${c}"/>`, {
     '--d': `${fx(secs)}s`,

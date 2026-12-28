@@ -16,15 +16,15 @@ export const shape = (d, fill, more = '') => `<path d="${d}" fill="${fill}" ${mo
 export const line = (d, colour, width, more = '') =>
   `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${n2(width)}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
 
-/** An oval: its middle, and half its width and height. */
+/** An oval: its middle, and half its width and height. more: more attributes for it. */
 export const oval = (x, y, rx, ry, fill, more = '') =>
   `<ellipse cx="${n2(x)}" cy="${n2(y)}" rx="${n2(rx)}" ry="${n2(ry)}" fill="${fill}" ${more}/>`;
 
-/** A circle. */
+/** A circle. more: more attributes for it. */
 export const dot = (x, y, r, fill, more = '') =>
   `<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${fill}" ${more}/>`;
 
-/** A rectangle with corners rounded by `r`. */
+/** A rectangle with corners rounded by `r`. more: more attributes for it. */
 export const box = (x, y, w, h, r, fill, more = '') =>
   `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" rx="${n2(r)}" fill="${fill}" ${more}/>`;
 

@@ -804,7 +804,7 @@ function ringLand(r, ribbon, M, busy = 1) {
   let ribs = '';
   for (let i = 0; i <= N; i += 20) ribs += `M${at(i, 0).map(fx).join(' ')}L${at(i, 1).map(fx).join(' ')}`;
   const shape = part(0, N, 0, 1);
-  /** A stroke along some path. */
+  /** A stroke along some path: its colour, its width and how strong it is. */
   const pen = (d, c, w, o = 1) =>
     `<path d="${d}" style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-opacity:${o};stroke-linejoin:round"/>`;
   const back =

@@ -508,17 +508,17 @@ function area(d, colour, o = 1) {
   return `<path d="${d}" style="fill:${colour}${see('fill', o)}"/>`;
 }
 
-/** A line `w` thick, round at its ends. */
+/** A line `w` thick, round at its ends. o: how strong. */
 function line(d, colour, w, o = 1) {
   return `<path d="${d}" style="stroke:${colour};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round${see('stroke', o)}"/>`;
 }
 
-/** A box, its corners rounded by `q`. */
+/** A box, its corners rounded by `q`. o: how strong. */
 function block(x, y, w, h, colour, q = 0, o = 1) {
   return `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${q ? ` rx="${fx(q)}"` : ''} style="fill:${colour}${see('fill', o)}"/>`;
 }
 
-/** An oval (a circle if `ry` is left out). */
+/** An oval (a circle if `ry` is left out). o: how strong. */
 function oval(x, y, rx, colour, ry = rx, o = 1) {
   return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(rx)}" ry="${fx(ry)}" style="fill:${colour}${see('fill', o)}"/>`;
 }
@@ -767,7 +767,10 @@ const LICK =
   area('M0-11C3.6-5 3.4 .6 0 1C-3.4 .6-3.6-5 0-11Z', '#ffe08a') +
   area('M0-6.5Q2.2-2 0 .5Q-2.2-2 0-6.5Z', '#fffbe6');
 
-/** A candle standing on (0, 0), `w` wide and `h` tall, wax run down its side. */
+/**
+ * A candle standing on (0, 0), `w` wide and `h` tall, wax run down its side. colour: its wax's,
+ * between a light side and a dark one.
+ */
 function wax(w, h, colour = '#f3e4c4') {
   return (
     area(`M${fx(-w / 2)} 0V${fx(-h)}Q0 ${fx(-h - w * 0.28)} ${fx(w / 2)} ${fx(-h)}V0Z`, colour) +
@@ -1227,7 +1230,10 @@ const FLAMES = [
   'M25 0C24 9 38 21 36 40C35 52 28 60 19 60C10 60 3 52 4 41C5 31 11 28 9 17C15 21 17 25 17 29C22 22 22 10 25 0Z',
 ];
 
-/** One tongue of fire, `w` wide and `h` tall, its foot at (x, y), leaning `tilt` degrees. It flickers every `d` seconds, `delay` seconds into it. */
+/**
+ * One tongue of fire, `w` wide and `h` tall, its foot at (x, y), leaning `tilt` degrees. It
+ * flickers every `d` seconds, `delay` seconds into it. shape: which of FLAMES; cls: one more class.
+ */
 const tongue = (shape, x, y, w, h, tilt, fill, d, delay, cls = '') =>
   el(
     `tavern-tongue ${cls}`,

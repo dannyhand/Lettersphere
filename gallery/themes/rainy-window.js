@@ -124,7 +124,10 @@ function drawScene(r, W, H) {
   // the frame and the sill, and what's on it
   const u = M * (wide ? 0.0012 : 0.00125); // (how big a unit of the drawings is)
   const base = sill + (H - sill) * 0.3;
-  /** Something on the sill at x, with its shadow. */
+  /**
+   * Something on the sill at x, `size` times as big as it's drawn, with its shadow. w: how far that
+   * reaches to either side, about.
+   */
   const stand = (art, x, size = 1, w = 40) =>
     `<ellipse cx="${fx(x + w * u * size * 0.25)}" cy="${fx(base)}" rx="${fx(w * u * size * 1.2)}" ry="${fx(w * u * size * 0.16)}" style="fill:#120a07;fill-opacity:.55"/>${put(art, x, base, u * size)}`;
   const mug = wide ? W * 0.085 : W * 0.135;

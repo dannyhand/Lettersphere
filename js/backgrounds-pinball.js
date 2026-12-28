@@ -259,7 +259,10 @@ function goodGame(r, t) {
 
 // ---------------- drawing ----------------
 
-/** A neon tube along the path d: a wide soft glow, a tighter one, the tube, and its white-hot middle. */
+/**
+ * A neon tube along the path d: a wide soft glow, a tighter one, the tube, and its white-hot
+ * middle. fill: a colour inside it; glow, hot: how strong the glow and that middle are.
+ */
 function tube(d, colour, w, { fill = 'none', glow = 1, hot = 0.75 } = {}) {
   // one pass along the path: k times the tube's width, at opacity o
   const line = (k, o, c = colour, f = 'none') =>

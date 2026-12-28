@@ -709,9 +709,9 @@ export function pawPrints(w, h) {
 const layout = {};
 
 /**
- * Pixel art: rows of characters drawn as p-sized squares, one colour per
- * character (`colors`), runs merged into single rects. Other characters are
- * left empty.
+ * Pixel art: rows of characters drawn as p-sized squares from (x0, y0), one
+ * colour per character (`colors`), runs merged into single rects. Other
+ * characters are left empty.
  */
 function pixels(rows, colors, p, x0 = 0, y0 = 0) {
   let out = '';

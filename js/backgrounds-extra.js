@@ -90,7 +90,10 @@ export function drifter(
   );
 }
 
-/** A full-screen SVG drawn in screen pixels (for designs that must line up with win effects). */
+/**
+ * A full-screen SVG drawn in screen pixels (for designs that must line up with win effects). cls:
+ * its class.
+ */
 const screen = (inner, cls = 'bg-full') => `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
 
 // ---------------- shapes ----------------
@@ -378,8 +381,8 @@ function archBridge(x, y, w) {
   /** How high the arch is, f of the way across (-1 to 1). */
   const up = (f) => rise * (1 - f * f);
   /**
-   * A line over the bridge, `lift` px above its deck, between two places on the way across (-1: its
-   * left end, 1: its right one).
+   * A line over the bridge, `lift` px above its deck, between two places on the way across, `from`
+   * and `to` (-1: its left end, 1: its right one).
    */
   const over = (lift, from = -1, to = 1) => {
     let d = '';
@@ -929,7 +932,7 @@ function meadowPaths(tufts, flowers, H) {
     const key = `${Math.floor(Math.min(y, H) / DEEP)} ${color}`;
     paths.set(key, (paths.get(key) ?? '') + d);
   };
-  /** Those paths as elements, the far ones first. */
+  /** Those paths as elements, the far ones first. look: more CSS for each of them. */
   const drawn = (paths, look = '') =>
     [...paths]
       .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
@@ -959,7 +962,10 @@ function tallGrass(r, gw, gh, n) {
 // The meadow's tall flowers. Each grows up from (0, 0), h px tall, its head
 // leaning `lean` px to one side: [its stem and leaves as path data, its head].
 
-/** A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. */
+/**
+ * A leaf from (x, y), long px long, pointing the way `a` (degrees), as path data. wide: the more,
+ * the broader it is.
+ */
 function blade(x, y, long, a, wide = 0.16) {
   const [ex, ey] = go(x, y, a, long);
   const [ax, ay] = go(x, y, a - 26, long * (0.5 + wide));
@@ -1296,9 +1302,9 @@ const MEADOW_GREEN =
   '<linearGradient id="bx-meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e061"/><stop offset="1" stop-color="#6fb543"/></linearGradient>';
 
 /**
- * Pixel art: rows of characters drawn as p-sized squares, one colour per
- * character (`colors`), runs merged into single rects. Other characters are
- * left empty.
+ * Pixel art: rows of characters drawn as p-sized squares from (x0, y0), one
+ * colour per character (`colors`), runs merged into single rects. Other
+ * characters are left empty.
  */
 function pixels(rows, colors, p, x0 = 0, y0 = 0) {
   let out = '';
@@ -2409,9 +2415,10 @@ export const EXTRA_DESIGNS = {
 const GREEN = '#5cefbb'; // the lights
 const VIOLET = '#c59cff';
 /**
- * One curtain of the northern lights, twice as wide as it's shown so that it can
- * slide by half and start again: rays side by side along a line that waves and
- * folds, bright at its lower edge and fading upward from `low` into `high`.
+ * One curtain of the northern lights, twice as wide as it's shown so that it
+ * can slide by half and start again: rays side by side along a line that waves
+ * and folds, bright at its lower edge and fading upward from `low` into `high`.
+ * glow: how strong its light is.
  */
 function auroraCurtain(r, id, low, high, glow = 1) {
   const [a, b, c, d] = [r() * 7, r() * 7, r() * 7, r() * 7]; // (where each wave starts)
@@ -2451,7 +2458,11 @@ function auroraCurtain(r, id, low, high, glow = 1) {
     [1, low, 0],
   ])}</defs>${rays}</svg>`;
 }
-/** Curtains one behind another: [where its lower edge hangs (px from the top), how tall (px), its colours, how strong] each, swaying and sliding along. */
+/**
+ * Curtains one behind another: [where its lower edge hangs (px from the top), how tall (px), its
+ * colours, how strong] each, swaying and sliding along. glow: how strong the light of all of them
+ * is.
+ */
 const auroraCurtains = (r, name, list, glow = 1) =>
   list
     .map(([foot, tall, low, high, o], i) =>
@@ -3276,7 +3287,7 @@ function ringLand(r, ribbon, M, busy = 1) {
   let ribs = '';
   for (let i = 0; i <= N; i += 20) ribs += `M${at(i, 0).map(fx).join(' ')}L${at(i, 1).map(fx).join(' ')}`;
   const shape = part(0, N, 0, 1);
-  /** A stroke along some path. */
+  /** A stroke along some path: its colour, its width and how strong it is. */
   const pen = (d, c, w, o = 1) =>
     `<path d="${d}" style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-opacity:${o};stroke-linejoin:round"/>`;
   const back =
@@ -4617,7 +4628,7 @@ const neonCat = (q) =>
 //   draw   (r, n) => its picture; n: it's the n-th with its letter (R3, U2...)
 // The board's own colours come first.
 const COPPER = { gap: '#07120c', trace: '#24593b', shine: '#4a9466', gold: '#d3a047', silk: '#cfe6d6' };
-/** Small letters printed on a part. */
+/** Small letters printed on a part, about (x, y). */
 const print = (text, size, x = 0, y = 0, colour = '#93a39a') =>
   `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="fill:${colour};stroke:none;font:700 ${size}px ui-monospace,Menlo,Consolas,monospace">${text}</text>`;
 /** A chip's legs along two sides (or along all four): at each of `spots`, from `near` to `far` out. */
@@ -4805,7 +4816,10 @@ function layBoard(r, W, H, wide) {
   };
   const steps = new Int32Array(taken.length); // how far each place is from where a trace is going
   const traces = [];
-  /** Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's none, or only a long way round. */
+  /**
+   * Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's
+   * none, or only a long way round. width: 1, or 2 for one of the wide ones.
+   */
   const join = (a, b, width = 1) => {
     const [from, to] = [at(a.i, a.j), at(b.i, b.j)];
     const limit = 40 + 11 * Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j));
@@ -5009,7 +5023,7 @@ function circuit(r) {
       .map(([pts]) => path(pts))
       .join('')
   );
-  /** Every trace, as a line `k` steps wide (the wide ones wider). */
+  /** Every trace, as a line `k` steps wide (the wide ones wider). more: more CSS for each. */
   const lines = (c, k, more = '') =>
     lots
       .map((d, i) => `<path d="${d}" style="stroke:${c};stroke-width:${fx(G * (k + i * 0.22))}${more}"/>`)

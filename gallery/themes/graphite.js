@@ -658,7 +658,7 @@ const SOLIDS = {
       [1.02, -0.55],
       [-0.05, -0.85],
     ].map(([x, y]) => [q * x, q * y]);
-    /** The corner under one of the top's corners. */
+    /** The corner under one of the top's corners, or a place `t` of the way down to it. */
     const down = ([x, y], t = 1) => [x, y + q * 1.12 * t];
     const sides = [
       [closed([A, B, C, D]), 74, () => 0.82],

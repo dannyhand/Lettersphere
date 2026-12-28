@@ -379,7 +379,7 @@ function pool(x, y, w) {
   return `<path d="${shape(1.07, w * 0.012)}" style="fill:#cf9552"/><path d="${shape(1)}" style="fill:#3d9aa3"/><path d="${shape(0.93, w * 0.012)}" style="fill:#5fbcc0"/><path d="${shape(0.68, w * 0.022)}" style="fill:#93d6d3"/><path d="M${fx(x - w * 0.3)} ${fx(y + w * 0.03)}q${fx(w * 0.08)} ${fx(-w * 0.01)} ${fx(w * 0.16)} 0M${fx(x + w * 0.02)} ${fx(y + w * 0.062)}q${fx(w * 0.06)} ${fx(-w * 0.008)} ${fx(w * 0.12)} 0M${fx(x + w * 0.12)} ${fx(y - w * 0.01)}q${fx(w * 0.08)} ${fx(-w * 0.01)} ${fx(w * 0.17)} 0" style="fill:none;stroke:#fff;stroke-opacity:.85;stroke-width:${fx(w * 0.011)};stroke-linecap:round"/>`;
 }
 
-/** A tuft of grass growing at (0, 0), `size` px tall. */
+/** A tuft of grass growing at (0, 0), `size` px tall: n blades, by turns in two colours. */
 function tuft(r, size, [light, dark], n = 11) {
   const d = ['', ''];
   for (let i = 0; i < n; i++) {
@@ -3324,9 +3324,9 @@ function bracket(x, y, w, hue, dir) {
 }
 
 /**
- * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the
- * start and w1 at the end. Returns its outline and the points along its
- * upper side (where things can grow).
+ * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the start
+ * and w1 at the end. Returns its outline and the points along its upper side
+ * (where things can grow). n: how many steps the curve is drawn in.
  */
 function limb(p0, p1, p2, w0, w1, n = 14) {
   const up = [];

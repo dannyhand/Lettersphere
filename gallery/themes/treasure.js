@@ -110,7 +110,7 @@ function sky(ctx, w, h, top, low, depth) {
   }
 }
 
-/** A plus-shaped sparkle, `t` (0-1) of the way through its life. */
+/** A plus-shaped sparkle, `t` (0-1) of the way through its life. c: its red, green and blue. */
 function sparkle(ctx, x, y, t, c = '255,255,255') {
   const big = t > 0.25 && t < 0.7;
   ctx.fillStyle = ink(c);
@@ -514,7 +514,10 @@ class Shapes {
     ];
   }
 
-  /** A triangle. col: one colour, or a list of three, one for each corner (they run into each other). */
+  /**
+   * A triangle. col: one colour, or a list of three, one for each corner (they run into each
+   * other). lit: it shines by itself, this brightly, instead of being lit by the scene.
+   */
   tri(a, b, c, col, { lit = 0 } = {}) {
     const three = Array.isArray(col) && Array.isArray(col[0]);
     this.list.push({ v: [this.place(a), this.place(b), this.place(c)], c: three ? col : [rgb(col)], lit });

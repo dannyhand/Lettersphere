@@ -1022,8 +1022,8 @@ function archBridge(x, y, w) {
   /** How high the arch is, f of the way across (-1 to 1). */
   const up = (f) => rise * (1 - f * f);
   /**
-   * A line over the bridge, `lift` px above its deck, between two places on the way across (-1: its
-   * left end, 1: its right one).
+   * A line over the bridge, `lift` px above its deck, between two places on the way across, `from`
+   * and `to` (-1: its left end, 1: its right one).
    */
   const over = (lift, from = -1, to = 1) => {
     let d = '';

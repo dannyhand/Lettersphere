@@ -1153,9 +1153,9 @@ function bracket(x, y, w, hue, dir) {
 }
 
 /**
- * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the
- * start and w1 at the end. Returns its outline and the points along its
- * upper side (where things can grow).
+ * A branch along a curve from p0 to p2 (bent towards p1), w0 thick at the start
+ * and w1 at the end. Returns its outline and the points along its upper side
+ * (where things can grow). n: how many steps the curve is drawn in.
  */
 function limb(p0, p1, p2, w0, w1, n = 14) {
   const up = [];

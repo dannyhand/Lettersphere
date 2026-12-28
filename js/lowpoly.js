@@ -125,7 +125,10 @@ export class Shapes {
     ];
   }
 
-  /** A triangle. col: one colour, or a list of three, one for each corner (they run into each other). */
+  /**
+   * A triangle. col: one colour, or a list of three, one for each corner (they run into each
+   * other). lit: it shines by itself, this brightly, instead of being lit by the scene.
+   */
   tri(a, b, c, col, { lit = 0 } = {}) {
     const three = Array.isArray(col) && Array.isArray(col[0]);
     this.list.push({ v: [this.place(a), this.place(b), this.place(c)], c: three ? col : [rgb(col)], lit });

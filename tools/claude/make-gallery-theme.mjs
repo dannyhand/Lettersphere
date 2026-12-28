@@ -112,7 +112,7 @@ const edits = { js: [], css: [] }; // [[the text that's there, the text to put i
   }
 }
 
-/** Text as comment lines that each start with `start`, 80 characters wide at most. */
+/** Text as comment lines that each start with `start`, `width` characters wide at most. */
 function wrap(text, start, width = 80) {
   const lines = [];
   let line = '';

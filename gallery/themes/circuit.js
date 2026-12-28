@@ -59,7 +59,7 @@ function drawScene(r, W, H) {
       .map(([pts]) => path(pts))
       .join('')
   );
-  /** Every trace, as a line `k` steps wide (the wide ones wider). */
+  /** Every trace, as a line `k` steps wide (the wide ones wider). more: more CSS for each. */
   const lines = (c, k, more = '') =>
     lots
       .map((d, i) => `<path d="${d}" style="stroke:${c};stroke-width:${fx(G * (k + i * 0.22))}${more}"/>`)
@@ -457,7 +457,7 @@ const layout = {};
 // The board's own colours come first.
 const COPPER = { gap: '#07120c', trace: '#24593b', shine: '#4a9466', gold: '#d3a047', silk: '#cfe6d6' };
 
-/** Small letters printed on a part. */
+/** Small letters printed on a part, about (x, y). */
 function print(text, size, x = 0, y = 0, colour = '#93a39a') {
   return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="fill:${colour};stroke:none;font:700 ${size}px ui-monospace,Menlo,Consolas,monospace">${text}</text>`;
 }
@@ -653,7 +653,10 @@ function layBoard(r, W, H, wide) {
   };
   const steps = new Int32Array(taken.length); // how far each place is from where a trace is going
   const traces = [];
-  /** Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's none, or only a long way round. */
+  /**
+   * Lay a trace from a to b ({ i, j }) by the shortest way with the fewest bends. False if there's
+   * none, or only a long way round. width: 1, or 2 for one of the wide ones.
+   */
   const join = (a, b, width = 1) => {
     const [from, to] = [at(a.i, a.j), at(b.i, b.j)];
     const limit = 40 + 11 * Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j));

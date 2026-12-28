@@ -109,7 +109,7 @@ export const deg = (d) => `${fx(d)}deg`;
 /** One item of `list`, chosen by the seeded generator `r` (so the same seed picks the same one). */
 export const pick = (r, list) => list[Math.floor(r() * list.length)];
 
-/** A full-screen SVG drawn in screen pixels. */
+/** A full-screen SVG drawn in screen pixels. cls: its class. */
 export const screen = (inner, cls = 'bg-full') =>
   `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
 
@@ -298,6 +298,8 @@ export const go = (x, y, a, d) => [
  * A picture that rocks about its foot (bv-sway): `inner` is drawn about (0, 0),
  * the foot, which goes at (x, y); `box` is how far the drawing reaches from
  * there: [left, up, right, down] in px. `turn`: how many degrees it rocks.
+ * `secs`: how long one swing takes; `delay`: how many seconds into it this one
+ * is.
  */
 export function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   const [l, u, rt, d] = box;
