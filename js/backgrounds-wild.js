@@ -1205,7 +1205,11 @@ function reef(r) {
     // nothing is planted out of sight on a narrow one; the right-hand one is
     // mirrored)
     const [from, to] = [Math.max(crop.x - rw / 2, 0), Math.min(crop.x + rw / 2, W)];
-    /** Where a thing `w` px wide at its foot stands: low enough for all of its foot to be on the rock. */
+    /**
+     * Where a thing `w` px wide at its foot stands, `u` of the way inward along the outcrop (0 to
+     * 1) and `down` of its height below its top edge: low enough for all of its foot to be on the
+     * rock.
+     */
     const seat = (u, w, down) => {
       const x = ci === 1 ? to - u * (to - from) : from + u * (to - from);
       const up = Math.min(...[-0.5, 0, 0.5].map((k) => top(x + k * w - crop.x)));

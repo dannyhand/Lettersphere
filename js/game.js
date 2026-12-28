@@ -223,7 +223,8 @@ export class Game {
     if (saved && saved.letters && saved.letters !== level.letters) saved = null;
     // Saves from before v0.2.1 have no letters; challenge levels were rebuilt then.
     if (saved && !saved.letters && level.challenge) saved = null;
-    // ...and only if it looks right (not damaged, e.g. by a hand-edited backup)
+    // ...and only if it looks right (not damaged, e.g. by a hand-edited backup):
+    // are these three lists, where they're there at all?
     const lists = (s) => ['found', 'hinted', 'bonus'].every((k) => !(k in s) || Array.isArray(s[k]));
     if (saved && (typeof saved !== 'object' || !lists(saved))) saved = null;
     // is this the place of a word that isn't in the list twice?

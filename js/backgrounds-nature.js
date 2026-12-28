@@ -840,7 +840,11 @@ function coral(r) {
   h += screen(art);
 
   // ---- fish between the far coral and the garden ----
-  /** `n` fish in a box w x hh px, crossing at height y in `secs` (cls 'left': the other way); one: draws fish i of them, facing right. */
+  /**
+   * Fish that swim right across the screen, over and over: `inner`, drawn facing right in a box `w`
+   * x `hh` px, with its middle at height `y`. secs: how long it takes; delay: how far into it they
+   * already are (seconds); cls: 'left' to go the other way.
+   */
   const crossing = (inner, w, hh, y, secs, delay, cls = '') =>
     el(
       'bv-swim',

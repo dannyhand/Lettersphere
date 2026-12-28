@@ -354,7 +354,7 @@ const roofBulbs = (x, y, cw) =>
   frontOf(15, cw * 0.545, cw * 0.049)
     .slice(1, -1)
     .map(([px, py]) => [x + px, y - cw * 0.527 + py, cw * 0.0115]);
-/** ...and round the big wheel's hub. */
+/** Where the bulbs go round the hub of the big wheel, whose middle is at (x, y) and whose radius is R. */
 const hubBulbs = (x, y, R) =>
   Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;

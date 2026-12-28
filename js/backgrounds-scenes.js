@@ -589,7 +589,10 @@ function dunes(r) {
     front += trunk;
     crowns += crown;
   };
-  /** Put a tent there: how wide it is, in parts of the oasis's size. */
+  /**
+   * Put a tent up there (`what`, drawn `across` units wide), (dx, dy) from the oasis's middle and
+   * `size` wide, all three in parts of the oasis's own size.
+   */
   const pitch = (dx, dy, size, what, across) =>
     (front += put(what, oasis.x + oasis.s * dx, oasis.y + oasis.s * dy, (oasis.s * size) / across));
   palm(-0.42, -0.1, 0.82, -1, 6);
@@ -862,7 +865,7 @@ function trunk(r, { x, w, foot, lean, fill, lit, side, bark = 0, spread = 1 }) {
 }
 /** Where the middle of a trunk (as given to `trunk`) is, y px down the screen. */
 function trunkAt({ x, w, foot, lean }, y) {
-  /** A point of a curve through these four, t of the way along. */
+  /** How far down (or across) a curve is, t of the way along: from a to d, bent towards b and c. */
   const on = (t, a, b, c, d) =>
     (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
   let [low, high] = [0, 1];

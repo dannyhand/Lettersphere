@@ -163,7 +163,10 @@ function fireworks(r, w, h) {
   }
   return bursts;
 }
-/** That show, t seconds into it. horizon: the height each comes up from. */
+/**
+ * Draw such a show (`bursts`, from fireworks()) as it is t seconds into it. horizon: the height
+ * that each rocket comes up from.
+ */
 function drawFireworks(ctx, bursts, h, horizon, t) {
   for (const b of bursts) {
     const age = t - b.at;

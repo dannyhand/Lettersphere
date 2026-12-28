@@ -1900,8 +1900,10 @@ function clay(r) {
       }
     );
   }
-  // hills: slabs of clay: [where their top is, how high its lumps are, how many, where they start, colour]
-  /** One of them. */
+  /**
+   * One of the hills, a slab of clay: where its top is (px), how high its lumps are (of M), how
+   * many, where in a wave they start, and its colour.
+   */
   const slab = (base, amp, n, ph, c) => claySlab(W, H, base, M * amp, n, ph, c, M * 0.012);
   h += strip(slab(H * 0.845, 0.055, 4, 0.6, C.teal), H * 0.845 - M * 0.08);
   // trees, rocking on the spot: [x (of M), y, size, colour]

@@ -553,7 +553,7 @@ const SHAPES = {
     outline(c, SPARK);
     c.fill();
   },
-  // a star with five
+  // a star with five points
   star(c) {
     outline(c, STAR);
     c.fill();

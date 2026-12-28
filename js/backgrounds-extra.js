@@ -2694,6 +2694,10 @@ function aurora(r) {
   }
   h += '<div class="bg-full bx-lake"></div>'; // (and the light they throw on the lake here)
   // the snow on our side, with pines, the igloo and the huskies on it
+  /**
+   * The top edge of a bank of snow, as points right across the screen: about height `y`, its waves
+   * `amp` (of M) high; ph: where in a wave it starts.
+   */
   const bank = (y, amp, ph) =>
     Array.from({ length: 8 }, (_, i) => [(W * i) / 7, y + M * amp * Math.sin(i * 1.5 + ph)]);
   let front = '';
@@ -2863,7 +2867,7 @@ function spiral(r, arms = 2, detail = 1) {
     const t = r() ** 0.8;
     return on(Math.floor(r() * arms), t, (r() + r() + r() - 1.5) * (7 + 17 * t));
   };
-  /** And one anywhere in the disc. */
+  /** A place anywhere in the disc. */
   const anywhere = () => go(0, 0, r() * 360, 96 * Math.sqrt(r()));
   return (
     h +
@@ -4095,7 +4099,10 @@ const neonSign = (icons) => [
   'XXXXXXXXX',
 ];
 
-/** One frame of a cat's drawing, `p` px to a pixel. */
+/**
+ * The colours for the letters in a cat's drawing: its coat's own, and what every cat has: a pink
+ * nose and ears (P) and dark pupils (E).
+ */
 const catColours = (coat) => ({ ...coat, P: '#f29bb0', E: '#1a2412' });
 
 /** The cats' poses. */

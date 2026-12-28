@@ -907,7 +907,10 @@ function mountain(r, peak, sea, half, M) {
   {
     let dark = '';
     let light = '';
-    /** One of them, from `u0` to `u1` of the way down, `w` wide at its foot. */
+    /**
+     * The outline of one of those: its left side runs down at `lean` (see `on`), from `u0` to `u1`
+     * of the way down, and it's `w` wide at its foot.
+     */
     const wedge = (lean, u0, u1, w) => {
       const a = [];
       const b = [];
@@ -1658,7 +1661,10 @@ function dripstone(r, x, y, w, h) {
 
 /** Several dripstones as an SVG, in three colours: the stone, its lit side, and the rings. */
 const dripstones = (list, [stone, side, rings]) => {
-  /** One of the three, from all of them. */
+  /**
+   * One of those three (k: 0 the stone, 1 its lit side, 2 the rings), of all the dripstones
+   * together, as one path.
+   */
   const all = (k) => list.map((d) => d[k]).join('');
   return `<path d="${all(0)}" style="fill:${stone}"/><path d="${all(1)}" style="fill:${side}"/><path d="${all(2)}" style="fill:none;stroke:${rings};stroke-width:1"/>`;
 };

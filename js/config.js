@@ -293,7 +293,7 @@ export function tierForLevel(level) {
 }
 
 /**
- * How many letters level n has: its tier's count, or for a mixed tier, one from
+ * How many letters a level has: its tier's count, or for a mixed tier, one from
  * the mix (shuffled per block, the same for everyone).
  */
 export function letterCountForLevel(level) {

@@ -1971,7 +1971,7 @@ async function showLeaderboard(box, key, allLocal, period = 'all') {
   const local = inPeriod(allLocal, period);
   // (sentences that change with the period have a key per period: lb.notPlayed.week, ...)
   const per = (key, vars) => tr(`${key}.${period}`, vars);
-  // small builders: a heading line and a grey note
+  /** The small heading over one of the card's lists ("Top 25", "Your score"). */
   const label = (text) => {
     const p = document.createElement('p');
     p.className = 'label lb-label';
@@ -2076,7 +2076,7 @@ function starsCard(chevron) {
   box.className = 'lb';
   body.appendChild(box);
 
-  // small builders: a heading line and a grey note
+  /** The small heading over one of the card's lists. */
   const label = (text) => {
     const p = document.createElement('p');
     p.className = 'label lb-label';

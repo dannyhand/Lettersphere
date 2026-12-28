@@ -3381,7 +3381,7 @@ function farmhouse(x, y, w) {
   /** A box from (a, b) to (c, d), in parts of the house's width and height, from its bottom left. */
   const part = (a, b, c, d, fill) =>
     `<rect x="${fx(x + a * w)}" y="${fx(y - d * h)}" width="${fx((c - a) * w)}" height="${fx((d - b) * h)}" style="fill:${fill}"/>`;
-  /** A roof: four corners, the same way. */
+  /** A roof: its corners ([across, up] each, measured the same way), and its colour. */
   const roof = (points, fill) =>
     `<path d="M${points.map(([a, b]) => `${fx(x + a * w)} ${fx(y - b * h)}`).join('L')}Z" style="fill:${fill}"/>`;
   let windows = '';

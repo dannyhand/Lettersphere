@@ -2527,7 +2527,10 @@ function theaterWin(r, W, H) {
   const { halves, swags } = theaterVelvet(p);
   const [w, h] = [ow, hem - top];
   // ---------- the set, behind the curtain ----------
-  /** One of the set's pieces: at (x, y) in the opening, w x h px, drawn in screen pixels. */
+  /**
+   * One of the set's pieces: at (x, y) in the opening, `pw` x `ph` px, drawn (`g`) in screen
+   * pixels. cls and vars: how it moves.
+   */
   const piece = (cls, x, y, pw, ph, g, vars) => sprite(cls, x, y, pw, ph, `0 0 ${fx(pw)} ${fx(ph)}`, g, vars);
   let set = '';
   // where the moon goes (beside the win card, on a wide screen), and how big
