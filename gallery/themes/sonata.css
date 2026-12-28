@@ -1,0 +1,459 @@
+/*! Sonata, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for sonata.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.sonata {
+  position: relative;
+}
+.sonata-scene,
+.sonata-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.sonata-scene {
+  background: #fbf3e3;
+}
+.sonata > * {
+  position: absolute;
+}
+.sonata svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sonata-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sonata-glow {
+  inset: 0;
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.sonata-bed > svg,
+.sonata-mouse > svg,
+.sonata-hopdown > svg,
+.sonata-bound > svg,
+.sonata-note > svg,
+.sonata-glint > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sonata-piano > *,
+.sonata-strings > *,
+.sonata-whites > *,
+.sonata-hammers > * {
+  position: absolute;
+}
+
+/* the soundboard: spruce, its grain running across the strings */
+.sonata-spruce {
+  background:
+    repeating-linear-gradient(
+      58deg,
+      rgba(176, 122, 58, 0.11) 0 1px,
+      transparent 1px 5px,
+      rgba(176, 122, 58, 0.06) 5px 6px,
+      transparent 6px 13px
+    ),
+    linear-gradient(160deg, #fbeccb, #f4dcab 55%, #ecce95);
+}
+
+/* a string shining after its hammer struck it (js: playTune) */
+.sonata-ringing {
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* a hammer: the inner part hops for the tune (js: playTune), the outer for the win */
+.sonata-strike {
+  width: 100%;
+  height: 100%;
+}
+
+/* a white key held down */
+.sonata-down,
+.sonata-press {
+  opacity: 0;
+  background:
+    linear-gradient(90deg, rgba(84, 44, 28, 0.42), transparent 16%, transparent 88%, rgba(84, 44, 28, 0.2)),
+    linear-gradient(rgba(84, 44, 28, 0.32), transparent 22%),
+    linear-gradient(#ecdcbf, #f3e6cc 88%, #cdb48c 95%, #a98a60);
+}
+
+/* the mouse, asleep: its side rises and falls */
+.sonata-mouse {
+  transform-origin: 40% 55%;
+  will-change: transform;
+  animation: sonata-mouse 3.4s ease-in-out infinite;
+}
+@keyframes sonata-mouse {
+  50% {
+    transform: scale(1.03, 1.05);
+  }
+}
+
+/* ...the hammers hop, one after another as it passes, and then all together */
+.sonata-piano:has(.sonata-win) .sonata-hammer {
+  animation:
+    sonata-hop 0.45s var(--t),
+    sonata-hop 0.5s 2.75s;
+}
+@keyframes sonata-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  26% {
+    transform: translateY(calc(var(--up) * 1.7));
+  }
+  60% {
+    transform: translateY(calc(var(--up) * -0.12));
+  }
+}
+
+/* ...the mouse leaves its bed (and is back at the end) */
+.sonata-piano:has(.sonata-win) .sonata-mouse {
+  animation: sonata-out 4s both;
+}
+@keyframes sonata-out {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  6.1%,
+  86% {
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.sonata-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: sonata-win 4s ease-in-out both;
+}
+@keyframes sonata-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.sonata-win > * {
+  position: absolute;
+}
+
+/* the win: a band of light goes over the soundboard with the mouse */
+.sonata-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 252, 232, 0.85) 60%,
+    rgba(255, 226, 150, 0.5) 82%,
+    transparent
+  );
+  animation: sonata-sweep var(--d) linear 0.75s both;
+}
+@keyframes sonata-sweep {
+  to {
+    transform: translateX(var(--far));
+  }
+}
+
+/* ...a string rings */
+.sonata-rung {
+  position: absolute;
+  opacity: 0;
+  animation: sonata-rung 1.5s ease-out var(--t) both;
+}
+@keyframes sonata-rung {
+  0% {
+    transform: scaleX(1.7);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.7);
+    opacity: 0;
+  }
+}
+
+/* ...all of them ring at once */
+.sonata-chorus {
+  opacity: 0;
+  animation: sonata-chorus 1.25s ease-out 2.75s both;
+}
+@keyframes sonata-chorus {
+  14% {
+    opacity: 1;
+  }
+}
+
+.sonata-still {
+  position: absolute;
+}
+
+/* ...a key goes down */
+.sonata-press {
+  position: absolute;
+  animation: sonata-press 0.5s ease-out var(--t) both;
+}
+@keyframes sonata-press {
+  12%,
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ...hops down onto the first key */
+.sonata-hopdown {
+  opacity: 0;
+  animation: sonata-hopdown 0.5s 0.25s both;
+}
+@keyframes sonata-hopdown {
+  0% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.4), -40%) scale(1.12);
+    animation-timing-function: ease-in;
+  }
+  99% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+/* ...and runs, bounding from key to key */
+.sonata-scamper {
+  animation: sonata-scamper var(--d) linear 0.75s both;
+}
+@keyframes sonata-scamper {
+  0% {
+    opacity: 0;
+  }
+  0.1% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--far));
+  }
+}
+
+.sonata-bound {
+  position: absolute;
+  animation: sonata-bound 0.125s ease-out infinite alternate;
+}
+@keyframes sonata-bound {
+  from {
+    transform: translateY(3%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-13%) rotate(4deg) scale(1.05, 0.97);
+  }
+}
+
+/* ...and notes fly up */
+.sonata-note {
+  opacity: 0;
+  animation: sonata-note var(--d) cubic-bezier(0.2, 0.6, 0.5, 1) var(--t) both;
+}
+@keyframes sonata-note {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  14%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+    opacity: 0;
+  }
+}
+
+/* ...and the gold glints */
+.sonata-glint {
+  opacity: 0;
+  animation: sonata-glint 0.75s ease-in-out var(--t) both;
+}
+@keyframes sonata-glint {
+  0%,
+  100% {
+    transform: scale(0.2) rotate(-30deg);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* the mouse's bed, and the mouse up and running, for when it's awake */
+.sonata-nap,
+.sonata-hopping {
+  inset: 0;
+}
+.sonata-nap > div {
+  position: absolute;
+}
+.sonata-dash {
+  opacity: 0;
+}
+.sonata-dash > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sonata-nap[data-awake] .sonata-mouse {
+  animation: sonata-gone 2.4s;
+}
+@keyframes sonata-gone {
+  0%,
+  90% {
+    opacity: 0;
+  }
+}
+.sonata-nap[data-awake] .sonata-dash {
+  animation: sonata-dash 2.4s;
+}
+@keyframes sonata-dash {
+  0% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  12% {
+    transform: translateY(-14%) rotate(-6deg);
+    animation-timing-function: ease-in;
+  }
+  22% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+  46% {
+    transform: translateX(115%);
+  }
+  46.1% {
+    transform: translateX(-115%);
+    animation-timing-function: cubic-bezier(0.1, 0.4, 0.5, 1);
+  }
+  84% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+/* keys, hammers and strings played one after another */
+.sonata-played {
+  will-change: opacity;
+  animation: sonata-played var(--d) var(--delay) infinite;
+}
+@keyframes sonata-played {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  14% {
+    opacity: 1;
+  }
+  19%,
+  100% {
+    opacity: 0;
+  }
+}
+.sonata-hopping .sonata-hammer {
+  will-change: transform;
+  animation: sonata-knock 2.4s var(--t) infinite;
+}
+.sonata-knock {
+  will-change: transform;
+  --up: -10%;
+  animation: sonata-knock 1.6s infinite;
+}
+@keyframes sonata-knock {
+  0%,
+  32%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    transform: translateY(calc(var(--up) * 1.7));
+    animation-timing-function: ease-in-out;
+  }
+  20% {
+    transform: translateY(calc(var(--up) * -0.12));
+    animation-timing-function: ease-in-out;
+  }
+}
+.sonata-struck {
+  animation: sonata-struck var(--d) var(--delay) infinite;
+}
+@keyframes sonata-struck {
+  0% {
+    opacity: 0;
+  }
+  1.5% {
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+/* notes, up and down */
+.sonata-bob {
+  will-change: transform;
+  animation: sonata-bob 1.4s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes sonata-bob {
+  from {
+    transform: translateY(6%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-6%) rotate(6deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .sonata * {
+    animation: none !important;
+  }
+}
+.reduce-motion .sonata * {
+  animation: none !important;
+}
