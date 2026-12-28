@@ -39,6 +39,7 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 | Check the game's text and translations | `node tools/check-translations.mjs` |
 | Format the code | see [Formatting](#formatting) |
 | Change the app's icon | `python3 tools/make-images.py icons` (see [Images](#images)) |
+| Make the pictures for the game's page on Google Play | `python3 tools/claude/store.py` (see [Tools for Claude](#tools-for-claude)) |
 | Change a Star Rank's badge or constellation | `python3 tools/rank-art.py` (see [Images](#images)) |
 | Change how a pet is drawn, or add one | `node tools/pet-art.mjs` (see [Images](#images)) |
 | Change the stone of Castle's and Treasure's wheel and buttons | `node tools/retro-art.mjs` (see [Images](#images)) |
@@ -784,6 +785,19 @@ splash screen, and in the tab of real Chromium and Firefox windows. Prints a ✓
 ✗ for the rest: whether the pictures were made from the drawings as they are now,
 whether every icon that a page asks for is there, and whether the release's step
 for the Android icon works. The windows need Xvfb and ffmpeg.
+
+### store.py: the pictures for Google Play
+
+```
+python3 tools/claude/store.py                 all of them
+python3 tools/claude/store.py graphic         only the feature graphic (1024 x 500)
+python3 tools/claude/store.py screenshots     only the phone screenshots (1080 x 1920)
+```
+
+Makes them from the game as it is now, so run it again when the themes in them,
+the icon or the main menu have changed. The top of the file says what they show:
+the themes, the levels, the words found and the word being swiped. Upload them in
+Play Console by hand.
 
 ### dictionary-changes.py: what a change to the dictionary really changed
 
