@@ -382,13 +382,14 @@ English text instead. Anything else is an error. The release runs it.
 
 ## Formatting
 
-JS, CSS and HTML are formatted with Prettier (after `cd tools && npm install`):
+All of the code is formatted with Prettier (after `cd tools && npm install`):
 
 ```
-tools/node_modules/.bin/prettier --write js css gallery index.html admin/index.html sw.js solutions
+tools/node_modules/.bin/prettier --write "**/*.{js,mjs,css,html,json,yml}"
 ```
 
-Don't run it on `README.md`: it's edited by hand.
+Don't run it on `README.md`: it's edited by hand. (`.prettierignore` leaves out
+`data/`, where a tool writes a level to each line.)
 
 ---
 
