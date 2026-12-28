@@ -1,0 +1,253 @@
+@@about
+A parcel's brown paper, tied up with twine, with the post spread out on it: envelopes with striped edges, a letter sealed with wax, a postcard, and seven stamps whose pictures move (one was printed upside down). A pigeon goes over with a letter. It's all SVG, moved by CSS.
+@@one stamp
+@@call stamp(160, 'rocket')
+@@win The pictures leave their stamps: the plane rolls the right way up and flies across, dropping letters, the rocket goes up, the whale leaps, and postmarks come thumping down.
+@@things
+/**
+ * A stamp, `size` px at its longest, its picture moving. which: 'rocket',
+ * 'toucan', 'plane' (printed upside down), 'giraffe', 'boat', 'whale' or
+ * 'kangaroo'. leap() makes its picture jump out.
+ */
+export function stamp(size, which = 'rocket') {
+  const [bw, bh] = STAMPS[which].wide ? [126, 100] : [100, 122];
+  const k = (size * 0.86) / Math.max(bw, bh);
+  return painted(size, size, stampAt({ id: which, x: size / 2, y: size / 2, turn: -5, k, bw, bh }, 1));
+}
+
+/** The picture of the stamp in `place` (the element stamp() was put in) leaps out of it for a moment. Returns whether it did. */
+export const leap = (place) => play(place, 'bb-stamp', 1500);
+
+/** An airmail envelope, `size` px across, with an address that nobody can read. */
+export const envelope = (size) => middle(size, envelopeFront(seeded(4), size * 0.9, size * 0.56, 0), -7);
+
+/** A letter sealed with wax, `size` px across. */
+export const sealedLetter = (size) =>
+  middle(size, envelopeBack(size * 0.9, size * 0.58, ['#e4eef4', '#f3f8fa', '#b7c9d6']), 6);
+
+/** A picture postcard of a bay at sundown, `size` px across. */
+export const bayPostcard = (size) => middle(size, postcard(size * 0.92, size * 0.63), -6);
+
+/** A pigeon from above with a letter in its beak, `size` px across, flying where it is. */
+export const carrierPigeon = (size) =>
+  painted(size, size, `<div class="airmail-aloft">${pigeon('bb-birdshade') + pigeon('bb-bird')}</div>`);
+
+/** The plane flying where it is, `size` px across. */
+export const biplane = (size) =>
+  painted(size, size, `<div class="airmail-aloft">${whole('-56 -52 100 100', BIPLANE)}</div>`);
+
+/** The rocket on its way up, `size` px tall. */
+export const rocketFlying = (size) =>
+  painted(
+    size,
+    size,
+    `<div class="airmail-aloft"><div class="airmail-tilted"><div class="bb-roars airmail-fills">${whole('-52 -48 104 104', ROCKET_FLAME)}</div>${whole('-52 -48 104 104', ROCKET)}</div></div>`
+  );
+
+/** The toucan flying where it is, `size` px across. */
+export function flyingToucan(size) {
+  const box = '-58 -62 124 124';
+  const wing = `<div class="bb-beats">${whole(box, `<g transform="translate(-4 -4)">${TOUCAN_WING}</g>`)}</div>`;
+  return painted(
+    size,
+    size,
+    `<div class="airmail-aloft"><div class="bb-farwing">${wing}</div>${whole(box, TOUCAN_FLYING)}${wing}</div>`
+  );
+}
+
+/** Brown paper tied up with twine, a tag on it, over a box of `w` x `h` px. */
+export function parcel(w, h) {
+  const q = Math.min(w, h);
+  const [x, y] = [w * 0.42, h * 0.46];
+  const [tx, ty] = [x + q * 0.2, y + q * 0.14];
+  return painted(
+    w,
+    h,
+    el('bg-glow bb-kraft', {}) +
+      screen(
+        brownPaper(seeded(7), w, h, q * 1.5) +
+          twine([x, -9], [x, h + 9], q * 0.032) +
+          twine([-9, y], [w + 9, y], q * 0.032) +
+          line(`M${fx(x)} ${fx(y)}Q${fx(x + q * 0.05)} ${fx(y + q * 0.13)} ${fx(tx)} ${fx(ty)}`, '#a07a42', q * 0.011) +
+          `<g transform="translate(${fx(tx)} ${fx(ty)}) rotate(-42) scale(${fx(q * 0.0048)})">${TAG}</g>` +
+          put(BOW, x, y, q * 0.0056)
+      ),
+    'airmail-cut'
+  );
+}
+
+/** The red and blue stripes of an airmail envelope's edge, over a box of `w` x `h` px. */
+export function stripes(w, h) {
+  const b = Math.min(w, h) * 0.2;
+  let [red, blue] = ['', ''];
+  for (let x = 0, i = 0; x < w + h; x += b, i++) {
+    const d = `M${fx(x)} 0l${fx(-h)} ${fx(h)}h${fx(b * 0.56)}l${fx(h)} ${fx(-h)}Z`;
+    if (i % 2) red += d;
+    else blue += d;
+  }
+  return painted(w, h, screen(slab(0, 0, w, h, '#fffdf7') + area(red, POST_RED) + area(blue, POST_BLUE)), 'airmail-cut');
+}
+
+/** A manila tag swinging on its thread, `size` px tall. */
+export const tag = (size) =>
+  painted(
+    size,
+    size,
+    sprite('airmail-swing', 0, 0, size, size, '-62 -30 124 124', line('M0 0L-4-32M0 0L4-32', '#a07a42', 1.8) + TAG)
+  );
+
+/** A blob of sealing wax, `size` px across, a star pressed into it. */
+export const waxSeal = (size) => middle(size, put(WAX, 0, 0, size * 0.018), -8);
+
+/** The bow of twine, `size` px across. */
+export const bow = (size) => middle(size, put(BOW, 0, -size * 0.02, size * 0.0088));
+
+/** A postmark, `size` px across. thump() brings it down again. */
+export const mark = (size) =>
+  painted(size, size, sprite('airmail-mark', 0, 0, size, size, '-29 -58 122 122', postmark('#3b3f66', 0.85)));
+
+/** Bring down the postmark in `place` (the element mark() was put in) again. Returns whether it did. */
+export const thump = (place) => play(place, 'airmail-mark', 500);
+
+/** A little letter with a heart on it, `size` px across, fluttering. */
+export const note = (size) =>
+  painted(size, size, sprite('airmail-sway', 0, 0, size, size, '-14 -14 28 28', NOTELET));
+@@helpers
+/** A box with the colors that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(MAIL_PAINT) + inside, cls);
+/** A drawing made about (0, 0), turned `a` degrees, in the middle of a box `size` px across. */
+const middle = (size, drawing, a = 0) =>
+  painted(
+    size,
+    size,
+    screen(`<g transform="translate(${fx(size / 2)} ${fx(size / 2)}) rotate(${a})">${drawing}</g>`)
+  );
+/** A picture that fills its place. */
+const whole = (view, drawing) => `<svg class="airmail-fills" viewBox="${view}">${drawing}</svg>`;
+
+/** Have the stylesheet play something: mark the first `cls` in `place` for `ms`. Returns whether it did (not while it's still playing). */
+function play(place, cls, ms) {
+  const it = place.querySelector(`.${cls}`);
+  if (!it || 'playing' in it.dataset) return false;
+  it.dataset.playing = '';
+  setTimeout(() => delete it.dataset.playing, ms);
+  return true;
+}
+@@css
+/* what fills its place */
+.airmail-fills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* what flies, holding its place in the air */
+.airmail-aloft {
+  inset: 5%;
+  will-change: transform;
+  animation: airmail-aloft 3.2s ease-in-out infinite alternate;
+}
+@keyframes airmail-aloft {
+  from {
+    transform: translate(-2%, 3%) rotate(-3deg);
+  }
+  to {
+    transform: translate(2%, -3%) rotate(3deg);
+  }
+}
+.airmail-tilted {
+  position: absolute;
+  inset: 0;
+  transform: rotate(20deg);
+}
+/* the tag on its thread, and the little letter */
+.airmail-swing {
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: airmail-sway 2.8s ease-in-out infinite alternate;
+}
+.airmail-sway {
+  will-change: transform;
+  animation: airmail-sway 1.9s ease-in-out infinite alternate;
+}
+@keyframes airmail-sway {
+  from {
+    transform: rotate(-11deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+/* a stamp's picture leaping out of it */
+.bb-stamp[data-playing] {
+  animation: bb-jiggle 0.125s 4;
+}
+.bb-stamp[data-playing] .bb-window {
+  overflow: visible;
+}
+.bb-stamp[data-playing] .bb-clouds {
+  opacity: 0;
+}
+.bb-stamp[data-playing] .bb-star {
+  animation: airmail-leap 1.4s;
+}
+@keyframes airmail-leap {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  14% {
+    transform: translateY(5%) scale(0.92);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  44% {
+    transform: translateY(-20%) rotate(-7deg) scale(1.5);
+    animation-timing-function: ease-in-out;
+  }
+  62% {
+    transform: translateY(-17%) rotate(6deg) scale(1.5);
+    animation-timing-function: ease-in-out;
+  }
+}
+/* a postmark coming down */
+.airmail-mark {
+  transform: rotate(-9deg);
+}
+.airmail-mark[data-playing] {
+  animation: airmail-stamped 0.5s;
+}
+@keyframes airmail-stamped {
+  0% {
+    transform: rotate(-18deg) scale(2);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  40% {
+    transform: rotate(-9deg) scale(0.93);
+    opacity: 1;
+  }
+}
+@@paper repeating-linear-gradient(90deg, rgba(122, 82, 34, 0.055) 0 1px, transparent 1px 4px), linear-gradient(150deg, #f0dcb9, #e4c99d)
+@@items
+{ id: 'rocket', name: { en: 'Rocket stamp', es: 'Sello del cohete' }, draw: (s) => stamp(s, 'rocket'), win: leap },
+{ id: 'envelope', name: { en: 'Airmail envelope', es: 'Sobre de correo aéreo' }, draw: (s) => envelope(s) },
+{ id: 'parcel', name: { en: 'Parcel', es: 'Paquete' }, fills: true, wide: true, draw: (w, h) => parcel(w, h) },
+{ id: 'pigeon', name: { en: 'Carrier pigeon', es: 'Paloma mensajera' }, draw: (s) => carrierPigeon(s) },
+{ id: 'plane', name: { en: 'Upside-down stamp', es: 'Sello al revés' }, draw: (s) => stamp(s, 'plane'), win: leap },
+{ id: 'letter', name: { en: 'Sealed letter', es: 'Carta lacrada' }, draw: (s) => sealedLetter(s) },
+{ id: 'toucan', name: { en: 'Toucan stamp', es: 'Sello del tucán' }, draw: (s) => stamp(s, 'toucan'), win: leap },
+{ id: 'biplane', name: { en: 'Biplane', es: 'Biplano' }, draw: (s) => biplane(s) },
+{ id: 'giraffe', name: { en: 'Giraffe stamp', es: 'Sello de la jirafa' }, draw: (s) => stamp(s, 'giraffe'), win: leap },
+{ id: 'postcard', name: { en: 'Postcard', es: 'Tarjeta postal' }, draw: (s) => bayPostcard(s) },
+{ id: 'stripes', name: { en: 'Airmail stripes', es: 'Rayas de correo aéreo' }, fills: true, draw: (w, h) => stripes(w, h) },
+{ id: 'whale', name: { en: 'Whale stamp', es: 'Sello de la ballena' }, draw: (s) => stamp(s, 'whale'), win: leap },
+{ id: 'tag', name: { en: 'Tag', es: 'Etiqueta' }, draw: (s) => tag(s) },
+{ id: 'flying-toucan', name: { en: 'Flying toucan', es: 'Tucán volando' }, draw: (s) => flyingToucan(s) },
+{ id: 'kangaroo', name: { en: 'Kangaroo stamp', es: 'Sello del canguro' }, draw: (s) => stamp(s, 'kangaroo'), win: leap },
+{ id: 'seal', name: { en: 'Wax seal', es: 'Sello de lacre' }, draw: (s) => waxSeal(s) },
+{ id: 'boat', name: { en: 'Sailboat stamp', es: 'Sello del velero' }, draw: (s) => stamp(s, 'boat'), win: leap },
+{ id: 'postmark', name: { en: 'Postmark', es: 'Matasellos' }, draw: (s) => mark(s), win: thump },
+{ id: 'rocket-up', name: { en: 'Rocket', es: 'Cohete' }, draw: (s) => rocketFlying(s) },
+{ id: 'bow', name: { en: 'Bow of twine', es: 'Lazo de cordel' }, draw: (s) => bow(s) },
+{ id: 'note', name: { en: 'Love letter', es: 'Carta de amor' }, draw: (s) => note(s) },

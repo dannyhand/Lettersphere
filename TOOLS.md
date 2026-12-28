@@ -573,7 +573,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures; and `fits.py` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` and `tiles.py` for it, and `clashes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` (and `cost.py` where that's slow) and `tiles.py` for it, and `clashes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
@@ -693,6 +693,19 @@ Slows the browser's processor down 4 times, about a mid-range Android phone of
 2020. Swiping should stay near 60 frames per second, and a win over 55. Two runs
 can differ by several, so compare versions with `--against`, which takes turns
 between them, and run nothing else at the time.
+
+### cost.py: what a win costs, and which part of it
+
+```
+python3 tools/claude/cost.py reef                      its win, beside Picnic's
+python3 tools/claude/cost.py reef --beside volcano,mint
+python3 tools/claude/cost.py reef --without .bn-crab   and with that left out
+python3 tools/claude/cost.py reef --css 'name=some CSS'
+```
+
+The processor time of a win: a steadier number than frames per second, so it
+shows what a change to it saves. It also names the animations that the browser
+can't run by itself; the top of the file says what was wrong each time.
 
 ### leaks.py: does anything keep growing?
 
