@@ -1,0 +1,147 @@
+@@about
+Folk-art flowers and birds sewn in silk on black cloth, and a needle that sews a border across it, a stitch at a time. Nothing in it is a flat shape: each is filled with rows of stitches in four tones of its silk. It's all SVG, moved by CSS.
+@@one flower
+@@call flower(240, 'rose')
+@@win A peacock is sewn in a second (two, on a wide screen) and fans out its tail, while the birds sing.
+@@rename
+box block
+@@things
+/** A peacock, `size` px across: it's sewn in a second, and fans out its tail. (`sewAgain` does it once more.) */
+export function peacockShow(size) {
+  const show = showOff({ x: 190, y: 366, k: 1.12, a: 186, b: 312, to: 92, eyes: 0.94, inner: 0.64, fewer: 4 }, size / 380);
+  return cloth(size, size, ['eye'], show.join(''), 'embroidery-show');
+}
+/** Sew a peacock again from the start: place is the element it was put in. */
+export function sewAgain(place) {
+  const show = place.querySelector('.embroidery-show');
+  if (!show || still()) return;
+  const copy = show.cloneNode(true); // (a copy starts from the beginning)
+  copy.dataset.times = 1 + Number(show.dataset.times ?? 1);
+  show.replaceWith(copy);
+}
+
+/** A folk-art bird, `size` px across, that looks round and stretches its wing now and then. (`sing` makes it sing.) */
+export function folkBird(size) {
+  const k = (size * 0.94) / 178;
+  const silks = [SILK.red, SILK.orange, SILK.teal, SILK.blue, SILK.teal, SILK.green];
+  return cloth(size, size, [], '<div class="bt-behind"></div>' + perched(bird(silks), size * 0.57, size * 0.82, k, 1, 0));
+}
+/** A bird hops and sings for four seconds: place is the element it was put in. */
+export function sing(place) {
+  const behind = place.querySelector('.bt-behind');
+  if (!behind || behind.firstChild || still()) return;
+  behind.innerHTML = '<i></i>'; // (it sings while there's anything in it)
+  setTimeout(() => (behind.innerHTML = ''), 4000);
+}
+
+/** A big round flower, `size` px across, its rings turning a little: 'rose', 'sea' or 'pink'. */
+export const flower = (size, name = 'rose') =>
+  cloth(size, size, [`${name}-ring`, `${name}-heart`], rosette(name, size / 2, size / 2, size / 114));
+
+/** One of the smaller patterns, `size` px across: 'daisy', 'daisy-blue', 'tulip', 'tulip-teal', 'carnation' or 'carnation-red'. */
+export function small(size, name = 'daisy') {
+  const [x, y, k] = name.startsWith('daisy') ? [0, 0, 1.36] : name.startsWith('tulip') ? [0, 44, 1.5] : [0, 40, 1.24];
+  return cloth(size, size, [name], whole('-50 -50 100 100', sewn(name, x, y, 0, k)));
+}
+
+/** Berries and leaves on a stem, `size` px across. */
+export const sprig = (size) =>
+  cloth(
+    size,
+    size,
+    ['leaf', 'leaf-teal', 'frond', 'berries', 'berries-gold'],
+    whole(
+      '-52 -98 104 104',
+      stem('M0 2C-8-20 8-40 0-60', SILK.green, 3.4) +
+        sewn('leaf', -2, -14, -58, 1) +
+        sewn('leaf-teal', 1, -22, 52, 1) +
+        sewn('frond', 3, -42, 64, 1) +
+        sewn('berries-gold', -2, -38, -46, 1) +
+        sewn('berries', 0, -58, 0, 1.24)
+    )
+  );
+
+/** A heart with a smaller one in it, `size` px across, beating. */
+export function sewnHeart(size) {
+  const k = (size * 0.9) / 88;
+  return cloth(size, size, [], sprite('bt-heart', size / 2 - 44 * k, size * 0.06, 88 * k, 79 * k, '-44 -75 88 79', heart(SILK.red, SILK.gold, SILK.teal)));
+}
+
+/** A needle sewing a border across a box of `w` x `h` px, a stitch at a time. */
+export function sewing(w, h) {
+  const u = Math.min(h / 96, w / 150);
+  return cloth(w, h, ['daisy', 'daisy-blue', 'berries', 'berries-gold', 'frond'], needlework({ W: w, u, U: w / u, row: h / 2 / u + 3 }), 'embroidery-cut');
+}
+
+/** A tree of flowers, `size` px tall. */
+export const flowerTree = (size) =>
+  cloth(
+    size,
+    size,
+    ['rose-ring', 'rose-heart', 'sea-ring', 'sea-heart', 'pink-ring', 'pink-heart', 'daisy', 'daisy-blue', 'tulip', 'carnation', 'leaf', 'leaf-teal', 'berries', 'berries-gold'],
+    whole('-255 -503 510 510', tree() + bloom('rose', 0, -432, 1.12))
+  );
+
+/** A garland of flowers, across a box of `w` x `h` px. */
+export function flowerGarland(w, h) {
+  const k = Math.min(w / 412, h / 116);
+  return cloth(
+    w,
+    h,
+    ['rose-ring', 'rose-heart', 'sea-ring', 'sea-heart', 'daisy', 'carnation', 'leaf', 'leaf-teal', 'frond', 'berries', 'berries-gold'],
+    screen(put(garland(), w / 2, h / 2 - 50 * k, k)),
+    'embroidery-cut'
+  );
+}
+
+/** One of a peacock's feathers, `size` px across. */
+export const peacockFeather = (size) =>
+  cloth(size, size, ['eye'], whole('-16 -270 282 282', `<g transform="translate(6 2) rotate(42)">${feather(330, 1.12)}</g>`));
+@@helpers
+/** A box with the patterns that the drawing in it is made of. */
+const cloth = (w, h, names, inside, cls) => box(w, h, defs(patterns(names)) + inside, cls);
+/** A drawing that fills its box: `frame` is the part of it to show. */
+const whole = (frame, inner) => `<svg class="embroidery-whole" viewBox="${frame}">${inner}</svg>`;
+@@edit js
+<<<
+`<g id="bt-${name}">
+===
+`<g id="embroidery-${name}">
+>>>
+<<<
+`<use href="#bt-${name}"
+===
+`<use href="#embroidery-${name}"
+>>>
+@@css
+/* a picture filling its place */
+.embroidery-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.embroidery-cut {
+  overflow: hidden;
+}
+/* a peacock, which its win can sew again */
+.embroidery-show {
+  overflow: hidden;
+}
+@@paper linear-gradient(#332627, #191213)
+@@items
+{ id: 'peacock', name: { en: 'Peacock', es: 'Pavo real' }, draw: (s) => peacockShow(s), win: sewAgain },
+{ id: 'bird', name: { en: 'Folk bird', es: 'Pájaro folclórico' }, draw: (s) => folkBird(s), win: sing },
+{ id: 'needle', name: { en: 'Needle at work', es: 'Aguja cosiendo' }, fills: true, wide: true, draw: (w, h) => sewing(w, h) },
+{ id: 'poppy', name: { en: 'Red flower', es: 'Flor roja' }, draw: (s) => flower(s, 'rose') },
+{ id: 'blue-flower', name: { en: 'Blue flower', es: 'Flor azul' }, draw: (s) => flower(s, 'sea') },
+{ id: 'pink-flower', name: { en: 'Pink flower', es: 'Flor rosa' }, draw: (s) => flower(s, 'pink') },
+{ id: 'garland', name: { en: 'Garland', es: 'Guirnalda' }, fills: true, wide: true, draw: (w, h) => flowerGarland(w, h) },
+{ id: 'tree', name: { en: 'Tree of flowers', es: 'Árbol de flores' }, draw: (s) => flowerTree(s) },
+{ id: 'heart', name: { en: 'Heart', es: 'Corazón' }, draw: (s) => sewnHeart(s) },
+{ id: 'daisy', name: { en: 'Daisy', es: 'Margarita' }, draw: (s) => small(s, 'daisy') },
+{ id: 'cornflower', name: { en: 'Cornflower', es: 'Aciano' }, draw: (s) => small(s, 'daisy-blue') },
+{ id: 'tulip', name: { en: 'Tulip', es: 'Tulipán' }, draw: (s) => small(s, 'tulip') },
+{ id: 'carnation', name: { en: 'Carnation', es: 'Clavel' }, draw: (s) => small(s, 'carnation') },
+{ id: 'feather', name: { en: 'Peacock feather', es: 'Pluma de pavo real' }, draw: (s) => peacockFeather(s) },
+{ id: 'berries', name: { en: 'Berries', es: 'Bayas' }, draw: (s) => sprig(s) },

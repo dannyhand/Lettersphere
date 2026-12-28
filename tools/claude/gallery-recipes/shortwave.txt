@@ -1,0 +1,203 @@
+@@about
+An old radio set from close by: glowing valves (vacuum tubes) and a cat asleep in their warmth on top, an amber dial whose needle goes from station to station, with the knob turning, the magic eye closing and the meter rising as it finds each, a lamp that says LETTERSPHERE in Morse code, and a dark map of the world. It's all SVG, moved by CSS and a little JavaScript (the lamp: see begin()).
+@@one vacuumTube
+@@call vacuumTube(240)
+@@win The needle flies along the dial and finds our own station: LETTERSPHERE lights up, the magic eye closes, the valves flare and the cat wakes; then the map lights up, and signals leap from city to city right round the world.
+@@things
+/** A glowing vacuum tube, `size` px tall: 'bottle' (the one with a waist), 'tall', 'small' or 'mercury' (which glows blue). */
+export function vacuumTube(size, kind = 'bottle') {
+  const it = VALVES[kind];
+  const k = (size * 0.94) / (kind === 'small' ? 64 : 112);
+  const [x, y] = [size / 2, size * 0.96];
+  const [gx, gy, q] = it.glow;
+  return painted(
+    size,
+    size,
+    screen(pool(it.light ?? 'bz-ember', x, y + gy * k, 62 * k, 0.45) + put(disc(0, 0.5, 21, '#0c0b05', 2.6, 0.6) + valve(it), x, y, k)) +
+      sprite('bz-ember', x + (gx - q) * k, y + (gy - q * 1.3) * k, q * 2 * k, q * 2.6 * k, `${-q} ${-q * 1.3} ${q * 2} ${q * 2.6}`, pool(it.light ?? 'bz-ember', 0, 0, q, 0.85, q * 1.3), { '--d': '3.4s', '--delay': '0s' })
+  );
+}
+
+/** A cat asleep, `size` px across, its tail hanging down. */
+export function cat(size) {
+  const k = (size * 0.96) / 134;
+  const [x, y] = [size / 2 - 2 * k, size * 0.56];
+  return painted(
+    size,
+    size,
+    screen(`<path d="M0 ${fx(y - k)}H${fx(size)}V${fx(y + 5 * k)}H0Z" style="fill:url(#bz-drab)"/><path d="M0 ${fx(y - k)}H${fx(size)}" style="stroke:#c4c49a;stroke-width:${fx(k)}"/>`) +
+      turning('bz-tail', x - 50 * k, y, k, [-22, -12, 34, 76], [2, -6], CAT_TAIL) +
+      turning('bz-doze', x, y, k, [-70, -52, 124, 53], [0, 0], CAT) +
+      sprite('bz-cathead', x + 20 * k, y - 42 * k, 50 * k, 46 * k, '-25 -30 50 46', CAT_ASLEEP) +
+      sprite('bz-still', x, y - 12 * k, 70 * k, 18 * k, '0 -12 70 18', CAT_PAWS)
+  );
+}
+
+/** The dial, lit from behind, filling a box of `w` x `h` px, its needle going from station to station. */
+export function tuningDial(w, h) {
+  const k = Math.min(w / 270, h / 118);
+  const [gw, gh] = [w / k - 20, h / k - 20];
+  const { art, run } = dial(seeded(5), gw, gh);
+  return painted(
+    w,
+    h,
+    screen(put(art, 10 * k, 10 * k, k)) + sprite('bz-tuned', (10 + run[0] - 7) * k, 10 * k, 14 * k, gh * k, `-7 0 14 ${fx(gh)}`, dialNeedle(gh), { '--run': `${fx((run[1] - run[0]) * k)}px` }),
+    'shortwave-cut shortwave-panel'
+  );
+}
+
+/**
+ * One of the set's instruments, `size` px across: 'strength', 'output' or 'current' (meters), 'signal' (the magic eye
+ * and the Morse lamp), 'scope' (a round screen), 'tuning' (the big knob), 'speaker', 'knobs', 'switches' or 'jacks'.
+ */
+export function instrument(size, which = 'strength') {
+  const it = INSTRUMENTS[which];
+  const k = (size * 0.96) / 112;
+  return painted(size, size, screen(put(it.still, size / 2, size / 2, k)) + (it.moves?.(size / 2, size / 2, k) ?? ''));
+}
+/** Set the lamp of the 'signal' instrument sending LETTERSPHERE, over and over, in the element it's in. */
+function sendMorse(scene) {
+  if (scene.dataset.sending || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scene.dataset.sending = 1;
+  transmit(scene);
+}
+
+/** The world in dots of light, filling a box of `w` x `h` px, its cities answering one another now and then. */
+export function worldMap(w, h) {
+  const s = Math.min(w / (ACROSS + 5), h / (DOWN + 3));
+  const [x, y] = [(w - s * ACROSS) / 2, (h - s * DOWN) / 2];
+  const cities = Object.values(CITIES).map(([cx, cy]) => `M${tenth(x + cx * s)} ${tenth(y + cy * s)}h.01`);
+  let out = screen(line(lands(x, y, s), '#578553', s * 0.62) + line(cities.join(''), '#d9a441', s * 0.8, 0.9));
+  Object.values(CITIES)
+    .slice(0, 12)
+    .forEach(([cx, cy], i) => {
+      const q = s * 2.4;
+      out += sprite('bz-answer', x + cx * s - q, y + cy * s - q, q * 2, q * 2, '-10 -10 20 20', pool('bz-gleam', 0, 0, 10) + disc(0, 0, 2.2, '#e6ffe8'), { '--delay': `${fx(i * -1.15)}s` });
+    });
+  return painted(w, h, out, 'shortwave-cut shortwave-dusk').replace('<div ', `<div data-map="${fx(x)},${fx(y)},${fx(s)}" `);
+}
+/** The map's own win: signals go round the world. */
+function goRound(scene) {
+  const map = scene.querySelector('[data-map]');
+  if (!map || scene.querySelector('.shortwave-round') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const [x, y, s] = map.dataset.map.split(',').map(Number);
+  const layer = document.createElement('div');
+  layer.className = 'shortwave-round';
+  layer.innerHTML = roundTheWorld({ x, y, s }, 0.1);
+  map.append(layer);
+  setTimeout(() => layer.remove(), 3700);
+}
+
+/** A telegraph key, `size` px across, tapping. */
+export function morseKey(size) {
+  const k = (size * 0.94) / 118;
+  const [x, y] = [size / 2 - 9 * k, size * 0.62];
+  return painted(size, size, screen(put(disc(6, 1, 56, '#0c0b05', 3, 0.5) + KEY, x, y, k)) + turning('shortwave-tapping', x, y, k, [-46, -34, 92, 34], [14, -13], KEY_ARM));
+}
+
+/** A pair of headphones, `size` px across. */
+export const headphones = (size) => painted(size, size, `<svg class="shortwave-whole" viewBox="-42 -66 84 84">${disc(0, 0, 38, '#0c0b05', 3, 0.45)}${EARPHONES}</svg>`);
+
+/** A card from someone far away, pinned up, `size` px across: a palm (0), mountains (1), a boat (2), a lighthouse (3) or a cactus (4). */
+export const postcard = (size, which = 0) => painted(size, size, `<svg class="shortwave-whole shortwave-pinned" viewBox="-28 -28 56 56">${pinned(which, 0, 0, -4)}</svg>`);
+
+/** Words engraved on a panel of the set, over a box of `w` x `h` px: capital letters, numbers, '.' and '+'. */
+export function engraved(w, h, words = 'CQ CQ CQ') {
+  const k = Math.min(w, h) / 130;
+  const [pw, ph] = [w / k, h / k];
+  const q = Math.min(30, (18 * (pw - 60)) / wordsWide(words, 18));
+  const at = [pw / 2, ph / 2 + q / 2, q, 0.5];
+  return painted(
+    w,
+    h,
+    screen(put(plate(seeded(8), 4, 4, pw - 8, ph - 9) + `<path transform="translate(.6 .9)" d="${lettered(words, ...at)}" style="stroke:#1f200f;stroke-width:${fx(q * 0.17)}"/>` + line(lettered(words, ...at), CREAM, q * 0.15) + lamp(24, 25, 6, '#e8452e', '#ffd2b8') + lamp(pw - 24, 25, 6, '#4fbf5e', '#dcffd6'), 0, 0, k)),
+    'shortwave-cut shortwave-panel'
+  );
+}
+@@helpers
+/** A box with the paints, lights, valves and screws that the drawings in it use. */
+const painted = (w, h, inside, cls) => box(w, h, defs(SET_PAINT + setPieces(seeded(103))) + inside, cls);
+@@css
+/* a picture filling its place */
+.shortwave-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shortwave-panel {
+  background: #2a2b17;
+}
+.shortwave-dusk {
+  background: radial-gradient(#23371f, #0d160c);
+}
+/* the signals, over the map */
+.shortwave-round {
+  position: absolute;
+  inset: 0;
+  animation: shortwave-round 3.6s linear both;
+}
+.shortwave-round > * {
+  position: absolute;
+}
+@keyframes shortwave-round {
+  0%,
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* a key being tapped: dash, dot, dash, dot */
+.shortwave-tapping {
+  will-change: transform;
+  animation: shortwave-tapping 2.6s steps(1, end) infinite;
+}
+@keyframes shortwave-tapping {
+  0%,
+  31%,
+  54%,
+  85% {
+    transform: rotate(-4deg);
+  }
+  23%,
+  46%,
+  77%,
+  93% {
+    transform: none;
+  }
+}
+/* a card stirring on its pin */
+.shortwave-pinned {
+  transform-origin: 50% 24%;
+  will-change: transform;
+  animation: shortwave-pinned 4.6s ease-in-out infinite alternate;
+}
+@keyframes shortwave-pinned {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@@paper linear-gradient(#4d4f31, #2e2f1a)
+@@items
+{ id: 'tube', name: { en: 'Vacuum tube', es: 'Válvula' }, draw: (s) => vacuumTube(s) },
+{ id: 'cat', name: { en: 'Sleeping cat', es: 'Gato dormido' }, draw: (s) => cat(s) },
+{ id: 'dial', name: { en: 'Dial', es: 'Dial' }, fills: true, wide: true, draw: (w, h) => tuningDial(w, h) },
+{ id: 'eye', name: { en: 'Magic eye and Morse lamp', es: 'Ojo mágico y luz de morse' }, draw: (s) => instrument(s, 'signal'), win: sendMorse },
+{ id: 'mercury', name: { en: 'Mercury tube', es: 'Válvula de mercurio' }, draw: (s) => vacuumTube(s, 'mercury') },
+{ id: 'map', name: { en: 'World map', es: 'Mapamundi' }, fills: true, wide: true, draw: (w, h) => worldMap(w, h), win: goRound },
+{ id: 'meter', name: { en: 'Signal meter', es: 'Medidor de señal' }, draw: (s) => instrument(s, 'strength') },
+{ id: 'scope', name: { en: 'Oscilloscope', es: 'Osciloscopio' }, draw: (s) => instrument(s, 'scope') },
+{ id: 'key', name: { en: 'Telegraph key', es: 'Manipulador telegráfico' }, draw: (s) => morseKey(s) },
+{ id: 'headphones', name: { en: 'Headphones', es: 'Auriculares' }, draw: (s) => headphones(s) },
+{ id: 'tuning', name: { en: 'Tuning knob', es: 'Perilla de sintonía' }, draw: (s) => instrument(s, 'tuning') },
+{ id: 'speaker', name: { en: 'Speaker', es: 'Altavoz' }, draw: (s) => instrument(s, 'speaker') },
+{ id: 'words', name: { en: 'Engraved words', es: 'Letras grabadas' }, fills: true, wide: true, draw: (w, h) => engraved(w, h) },
+{ id: 'switches', name: { en: 'Switches', es: 'Interruptores' }, draw: (s) => instrument(s, 'switches') },
+{ id: 'jacks', name: { en: 'Patch cords', es: 'Cables' }, draw: (s) => instrument(s, 'jacks') },
+{ id: 'postcard', name: { en: 'Postcard', es: 'Postal' }, draw: (s) => postcard(s) },
+{ id: 'lighthouse', name: { en: 'Lighthouse card', es: 'Postal del faro' }, draw: (s) => postcard(s, 3) },

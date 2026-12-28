@@ -718,24 +718,41 @@
   height: 100%;
 }
 
-/* ---------- all three ---------- */
+/* ---------- all three, Museum, Codebreaker and Embroidery ---------- */
 /* rooms full of things, right behind the letters: the veil behind the
    crossword is firmer, its empty squares have an edge, and so do the menu's
    buttons and the shuffle button (they're nearly the room's own colour), and the
    game's name gets a veil of its own (as Temple's does) */
 :root[data-theme='tavern'],
 :root[data-theme='theater'],
-:root[data-theme='potion-shop'] {
+:root[data-theme='potion-shop'],
+:root[data-theme='museum'],
+:root[data-theme='codebreaker'],
+:root[data-theme='embroidery'] {
   --veil: 68%;
 }
-:root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
+:root:is(
+    [data-theme='tavern'],
+    [data-theme='theater'],
+    [data-theme='potion-shop'],
+    [data-theme='museum'],
+    [data-theme='codebreaker'],
+    [data-theme='embroidery']
+  )
   .cell:not(.void):not(.filled):not(.hinted) {
   background: var(--room-cell);
   box-shadow:
     inset 0 0 0 1px var(--room-edge),
     0 2px 4px rgba(0, 0, 0, 0.35);
 }
-:root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
+:root:is(
+    [data-theme='tavern'],
+    [data-theme='theater'],
+    [data-theme='potion-shop'],
+    [data-theme='museum'],
+    [data-theme='codebreaker'],
+    [data-theme='embroidery']
+  )
   :is(#btn-shuffle, .menu-wrap .btn:not(.btn-primary, .btn-soft)) {
   box-shadow:
     inset 0 0 0 1px var(--room-edge),
@@ -753,10 +770,39 @@
   --room-cell: #2e514b;
   --room-edge: rgba(160, 236, 210, 0.26);
 }
-:root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop']) body.bg-on .logo h1 {
+:root[data-theme='museum'] {
+  --room-cell: #552c2b;
+  --room-edge: rgba(255, 196, 170, 0.28);
+}
+:root[data-theme='codebreaker'] {
+  --room-cell: #3f472d;
+  --room-edge: rgba(238, 240, 180, 0.26);
+}
+:root[data-theme='embroidery'] {
+  --room-cell: #453839;
+  --room-edge: rgba(255, 210, 190, 0.24);
+}
+:root:is(
+    [data-theme='tavern'],
+    [data-theme='theater'],
+    [data-theme='potion-shop'],
+    [data-theme='museum'],
+    [data-theme='codebreaker'],
+    [data-theme='embroidery']
+  )
+  body.bg-on
+  .logo
+  h1 {
   position: relative;
 }
-:root:is([data-theme='tavern'], [data-theme='theater'], [data-theme='potion-shop'])
+:root:is(
+    [data-theme='tavern'],
+    [data-theme='theater'],
+    [data-theme='potion-shop'],
+    [data-theme='museum'],
+    [data-theme='codebreaker'],
+    [data-theme='embroidery']
+  )
   body.bg-on
   .logo
   h1::before {
@@ -771,6 +817,52 @@
   pointer-events: none;
   --v: color-mix(in srgb, var(--bg) 80%, transparent);
   background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
+}
+
+/* With Neon Everywhere (css/style.css) the names on Museum, Codebreaker and
+   Embroidery glow in front of gold frames, pale papers and flowers. So the glow
+   gets some dark of its own to show on, in the letters' shape and wider than it. */
+:root:is([data-theme='museum'], [data-theme='codebreaker'], [data-theme='embroidery'])
+  body.bg-on.neon-everywhere
+  :is(.logo h1, .play-topbar h2) {
+  --dark: color-mix(in srgb, var(--bg) 80%, #000);
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--accent) 80%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent-2) 40%, transparent),
+    0 0 6px var(--dark),
+    0 0 12px var(--dark),
+    0 0 12px var(--dark),
+    0 0 22px var(--dark),
+    0 0 22px var(--dark); /* (twice, as one alone is faint round letters so thin) */
+}
+/* (so the oval behind the game's name can be fainter) */
+:root:is([data-theme='museum'], [data-theme='codebreaker'], [data-theme='embroidery'])
+  body.bg-on.neon-everywhere
+  .logo
+  h1::before {
+  --v: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+/* ...and Museum's light bulbs a deeper light: their own, over red, turns grey */
+:root[data-theme='museum'] body.neon-everywhere .cell.bulb:not(.filled):not(.hinted)::before {
+  background: radial-gradient(
+    circle,
+    rgba(28, 200, 152, 0.55) 0%,
+    rgba(28, 200, 152, 0.24) 45%,
+    transparent 70%
+  );
+}
+
+/* While a win plays, the Level Complete card is see-through. Where the win is as
+   bright as the card's stars, they get some of the dark to stand on. */
+:root:is([data-theme='museum'], [data-theme='codebreaker'], [data-theme='embroidery'])
+  #win-overlay.see-through
+  .win-card {
+  --shade: color-mix(in srgb, var(--bg) var(--shaded, 72%), transparent);
+  background-image: radial-gradient(ellipse 50% 21% at 50% 21%, var(--shade), var(--shade) 62%, transparent);
+}
+/* (a peacock's tail is all behind it) */
+:root[data-theme='embroidery'] {
+  --shaded: 88%;
 }
 
 /* With motion reduced nothing runs: the things that only show while moving

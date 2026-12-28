@@ -362,7 +362,8 @@ const byHand = ['things', 'drawn', 'painted', 'extras', 'items']
   .replaceAll('...', ' ');
 for (const name of kit.tops.keys())
   if (new RegExp(`(?<![-.\\w'])${name}\\(`).test(byHand))
-    take(design.module.tops.has(name) ? design.module : kit, name);
+    // (the one that the theme's own file means by that name, if it has one)
+    take(design.module.tops.has(name) || design.module.imports.has(name) ? design.module : kit, name);
 for (const key of [...pieces.keys()]) if (key.endsWith(':view')) pieces.delete(key); // (the window's size: not asked for here)
 for (const line of (recipe.use ?? '').split('\n').filter(Boolean)) {
   const [file, ...names] = line.split(/\s+/);

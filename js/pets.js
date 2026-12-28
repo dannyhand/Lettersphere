@@ -71,7 +71,7 @@ export const PETS = {
   // ice and snow
   penguin: ['glacier', 'aurora', 'winter-lights'],
   // the woods
-  hedgehog: ['sage', 'forest', 'autumn', 'campfire'],
+  hedgehog: ['sage', 'forest', 'autumn', 'campfire', 'burrow'],
   // gardens and fields
   rabbit: [
     'daylight',
@@ -95,8 +95,8 @@ export const PETS = {
   dragon: ['ember', 'lantern', 'volcano', 'castle', 'treasure', 'tavern'],
   // caves, and a shop with a cauldron
   bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop'],
-  // the night sky
-  owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations'],
+  // the night sky, and a museum at night
+  owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations', 'museum'],
   // the town, and things people made
   mouse: [
     'graphite',
@@ -110,6 +110,8 @@ export const PETS = {
     'origami',
     'porcelain',
     'sonata',
+    'needlework',
+    'codebreaker',
   ],
   // bright lights and colours
   parrot: [
@@ -123,6 +125,8 @@ export const PETS = {
     'prism',
     'plumage',
     'theater',
+    'shortwave',
+    'embroidery',
   ],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and

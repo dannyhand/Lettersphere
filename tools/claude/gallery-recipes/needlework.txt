@@ -1,0 +1,282 @@
+@@about
+A mulberry cloth sewn all round with flowers, birds and hares in bright thread, satin stitch and knots, and a needle that's always sewing in one flower more. It's all SVG, moved by CSS and a little JavaScript (the needle: see begin()).
+@@one bird
+@@call bird(240)
+@@win Reels of thread roll across from both sides, coming undone in loops behind them, the sewn birds take off with a thread still trailing, and the hares hop.
+@@things
+/** A sewn bird on its branch, `size` px across, looking to the right (or the left: `way` -1). */
+export function bird(size, way = 1) {
+  const k = (size * 0.94) / 128;
+  const [x, y] = [size / 2 + 6 * k * way, size * 0.66];
+  /** One of its layers. */
+  const layer = (cls, art) => `<div class="${cls}"><svg viewBox="-70 -74 140 80">${put(art, 0, 0, way, 1)}</svg></div>`;
+  const branch = cord(winding(-58, 14, 52, 2, 3, 1), 'brown', THREAD * 1.8) + stamp('leaf', -30, 12, 0.9, 150) + stamp('moss', 26, 4, 0.8, 30) + stamp('leaf', 50, 2, 0.8, 75);
+  return painted(
+    size,
+    size,
+    `<svg class="needlework-whole" viewBox="${fx(-x / k)} ${fx(-y / k)} ${fx(size / k)} ${fx(size / k)}">${put(branch, 0, 0, way, 1)}</svg>` +
+      el('bz-bird', { left: `${fx(x - 70 * k)}px`, top: `${fx(y - 74 * k)}px`, width: `${fx(140 * k)}px`, height: `${fx(80 * k)}px`, '--m': way }, layer('bz-still', BIRD) + layer('needlework-lifting', BIRD_WING))
+  );
+}
+
+/** A sewn hare, `size` px tall, twitching its ears; `way`: 1 looks to the right, -1 to the left. */
+export function hare(size, way = 1) {
+  const k = (size * 0.94) / 118;
+  return painted(
+    size,
+    size,
+    el(
+      'bz-hare',
+      { left: `${fx(size / 2 - 54 * k)}px`, top: `${fx(size * 0.03)}px`, width: `${fx(108 * k)}px`, height: `${fx(118 * k)}px`, '--m': way, '--delay': '-3s' },
+      `<div class="bz-ears" style="transform-origin:${way > 0 ? 64 : 36}% 45%"><svg viewBox="-54 -112 108 118">${put(HARE_EARS, 0, 0, way, 1)}</svg></div><svg viewBox="-54 -112 108 118">${put(HARE, 0, 0, way, 1)}</svg>`
+    )
+  );
+}
+
+/** One of the flowers, `size` px across: 'rose', 'pinks', 'blue', 'daisy', 'violet', 'golden', 'tulip', 'bell' or 'bud'. */
+export function flower(size, kind = 'rose') {
+  const [x, y, w] = FLOWER_ROOM[kind];
+  return painted(size, size, `<svg class="needlework-whole" viewBox="${x} ${y} ${w} ${w}"><use href="#needlework-motif-${kind}"/></svg>`);
+}
+
+/** A needle and a flower, `size` px across. Tap it on the Gallery's page (or call sewIt) and it's sewn again, petal by petal. */
+export function needleAtWork(size) {
+  const k = size / 114;
+  const [x, y] = [size * 0.35, size * 0.7];
+  const steps = sewingOrder(26, 8, 'gold', 'coral', 'cream');
+  const q = 30 * k;
+  const flower = steps
+    .map(([art, [ax, ay]]) => sprite('bz-sewn bz-done', x - q, y - q, q * 2, q * 2, '-30 -30 60 60', art).replace('<div ', `<div data-at="${fx(x + ax * k)}px,${fx(y + ay * k)}px" data-of="0" data-yarn="${SKEINS.gold[1]}" `))
+    .join('');
+  const [ax, ay] = steps[1][1];
+  return painted(
+    size,
+    size,
+    flower +
+      el(
+        'bz-needle',
+        { '--yarn': SKEINS.gold[1], transform: `translate(${fx(x + ax * k)}px,${fx(y + ay * k)}px) rotate(24deg)` },
+        el('bz-pierced', { left: `${fx(-32 * k)}px`, top: `${fx(-80 * k)}px`, width: `${fx(64 * k)}px`, height: `${fx(80 * k)}px` }, sprite('bz-shuttle', 0, 0, 64 * k, 80 * k, '-32 -80 64 80', NEEDLE))
+      )
+  );
+}
+/** Sew the flower of needleAtWork() again, in the element it's in; it goes on doing it, over and over. */
+function sewIt(scene) {
+  if (scene.dataset.sewing || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scene.dataset.sewing = 1;
+  keepSewing(scene);
+}
+
+/** A heart in satin stitch, `size` px across. */
+export const heart = (size) => painted(size, size, `<svg class="needlework-whole needlework-beating" viewBox="-21 -22 42 42">${HEART.map(([art]) => art).join('')}</svg>`);
+
+/** A sewn butterfly, `size` px across, beating its wings. */
+export function butterfly(size) {
+  const q = (size * 0.94) / 47;
+  return painted(
+    size,
+    size,
+    `<div class="needlework-hovering">${[1, -1].map((s) => sprite('needlework-beat', size / 2 + (s > 0 ? 0 : -29 * q), size / 2 - 19 * q, 29 * q, 38 * q, `${s > 0 ? 0 : -29} -20 29 38`, put(FLUTTER_WING, 0, 0, s, 1), { 'transform-origin': s > 0 ? '0 50%' : '100% 50%' })).join('')}${sprite('bz-still', size / 2 - 10 * q, size / 2 - 18 * q, 20 * q, 33 * q, '-10 -19 20 33', FLUTTER_BODY)}</div>`
+  );
+}
+
+/** A reel of thread, `size` px across, its end hanging down. `color`: 'gold', 'coral', 'pink', 'sky', 'cream'... (see SKEINS). */
+export const spool = (size, color = 'coral') => {
+  const [dark, thread, light] = SKEINS[color];
+  const end = 'M-8 14C-14 22-4 25-10 31C-15 36-24 30-26 36';
+  return painted(size, size, `<svg class="needlework-whole" viewBox="-36 -27 64 64">${line(end, dark, 3)}${line(end, thread, 2)}<path d="${end}" style="stroke:${light};stroke-width:.8;stroke-dasharray:3 4"/>${reel(color)}${REEL_END(color)}</svg>`);
+};
+
+/** Reels of thread rolling to and fro across a box of `w` x `h` px, winding up and coming undone. */
+export function rollingReels(w, h) {
+  const r = seeded(3);
+  const m = Math.min(w, h);
+  const n = Math.max(2, Math.round(h / (m * 0.36)));
+  const q = m / n / 46 * (h / m) * 0.86;
+  const edge = 34 * q;
+  const run = w + edge * 2;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const color = ['gold', 'sky', 'coral', 'cream', 'pink', 'leaf'][i % 6];
+    const vars = { '--t': '0s', '--d': `${fx(3.4 + (run / m) * 0.9)}s`, '--delay': `${fx(-1.2 - i * 1.3)}s` };
+    const block = 46 * q;
+    out += el(
+      'bz-run needlework-reels',
+      { left: `${fx(-edge)}px`, top: `${fx((h * (i + 0.5)) / n - block / 2)}px`, width: `${fx(run)}px`, height: `${fx(block)}px`, ...(i % 2 && { transform: 'scaleX(-1)' }) },
+      el('bz-undone', vars, sprite('bz-undoing', 0, 0, run, block, `0 -30 ${tenth(run / q)} 46`, loops(r, run / q, color), vars)) +
+        el(
+          'bz-reel',
+          { left: `${fx(-block / 2)}px`, width: `${fx(block)}px`, height: `${fx(block)}px`, '--far': `${fx(run)}px`, ...vars },
+          sprite('bz-still', 0, 0, block, block, '-30 -23 46 46', reel(color)) + sprite('bz-wheel', 0, 0, block, block, '-30 -23 46 46', REEL_END(color), { 'transform-origin': `${fx((30 / 46) * 100)}% 50%`, '--a': deg((run / q / (Math.PI * 2 * 19)) * 360), ...vars })
+        )
+    );
+  }
+  return clothed(w, h, out);
+}
+
+/** A garland across a box of `w` x `h` px: a stalk that winds along, its leaves, and flowers in turn. */
+export function garland(w, h) {
+  const r = seeded(9);
+  const n = Math.max(1, Math.round(h / (Math.min(w, h) * 0.8)));
+  const u = Math.min(h / n / 88, w / 150);
+  const [wide, tall] = [w / u, h / u];
+  let art = '';
+  for (let i = 0; i < n; i++) {
+    const y = (tall * (i + 0.5)) / n;
+    const pts = winding(-10, y, wide + 10, y, 9, wide / 96);
+    art += cord(pts, 'moss', THREAD * 1.7) + leaves(pts, 17, 8, 1, r);
+    const kinds = ['rose', 'daisy', 'blue', 'pinks', 'golden'];
+    const count = Math.max(2, Math.round(wide / 56));
+    for (let j = 0; j < count; j++) {
+      const at = pts[Math.round(((j + 0.6) / (count + 0.2)) * (pts.length - 1))];
+      art += stamp(kinds[(j + i * 2) % kinds.length], at[0], at[1], 0.8, j * 40);
+    }
+  }
+  return clothed(w, h, `<svg class="needlework-whole" viewBox="0 0 ${fx(wide)} ${fx(tall)}">${art}</svg>`);
+}
+
+/** The cloth itself, filling a box of `w` x `h` px, with its hem of running stitches. */
+export function cloth(w, h) {
+  const u = Math.min(w, h) / 150;
+  const [x, y] = [w / u, h / u];
+  const hem = `M9 6H${tenth(x - 9)}Q${tenth(x - 6)} 6 ${tenth(x - 6)} 9V${tenth(y - 9)}Q${tenth(x - 6)} ${tenth(y - 6)} ${tenth(x - 9)} ${tenth(y - 6)}H9Q6 ${tenth(y - 6)} 6 ${tenth(y - 9)}V9Q6 6 9 6Z`;
+  const sprig = [0, 90, 180, 270].map((a) => satin(placed(petal(7, 5.5, 0.5), a + 45, 0, 0), a + 45, 'mulberry', { shine: 0 })).join('') + knots([[0, 0]], 'mulberry', 1.5);
+  return clothed(
+    w,
+    h,
+    `<svg class="needlework-whole" viewBox="0 0 ${tenth(x)} ${tenth(y)}"><defs><pattern id="needlework-tiles" width="64" height="84" patternUnits="userSpaceOnUse"><g transform="translate(16 21)">${sprig}</g><g transform="translate(48 63)">${sprig}</g></pattern></defs><rect width="${tenth(x)}" height="${tenth(y)}" style="fill:url(#needlework-tiles)"/><path transform="translate(.8 1.4)" d="${hem}" style="stroke:#2a0a24;stroke-opacity:.45;stroke-width:2.4;stroke-dasharray:7 5.5"/><path d="${hem}" style="stroke:${SKEINS.cream[1]};stroke-width:2;stroke-dasharray:7 5.5"/></svg>`
+  );
+}
+@@drawn
+// The square each flower fits in: its left, its top, and how wide.
+const FLOWER_ROOM = {
+  rose: [-37, -37, 74],
+  pinks: [-29, -29, 58],
+  blue: [-25, -25, 50],
+  daisy: [-22, -22, 44],
+  violet: [-29, -55, 58],
+  golden: [-15, -24, 30],
+  tulip: [-29, -55, 58],
+  bell: [-20, -8, 40],
+  bud: [-15, -24, 30],
+};
+@@helpers
+/** A box with the sewn flowers and leaves in it, for its drawing to use. */
+const painted = (w, h, inside, cls) =>
+  box(
+    w,
+    h,
+    defs(
+      Object.entries(SEWN)
+        .filter(([name]) => inside.includes(`#needlework-motif-${name}"`))
+        .map(([name, sewn]) => `<g id="needlework-motif-${name}">${sewn()}</g>`)
+        .join('')
+    ) + inside,
+    cls
+  );
+/** The same with the cloth behind it, cut off at its edges. */
+const clothed = (w, h, inside) => painted(w, h, el('bz-cloth', { inset: 0, '--thread': `${fx(Math.max(2, Math.min(w, h) / 90))}px` }) + inside, 'needlework-cut');
+@@css
+/* a picture filling its place */
+.needlework-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a bird's wing, lifting a little */
+.needlework-lifting {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 57%;
+  will-change: transform;
+  animation: needlework-lifting 3.2s ease-in-out infinite;
+}
+@keyframes needlework-lifting {
+  0%,
+  64%,
+  100% {
+    transform: none;
+  }
+  72%,
+  84% {
+    transform: scaleY(0.55) rotate(-6deg);
+  }
+  78%,
+  90% {
+    transform: scaleY(1.06);
+  }
+}
+/* a heart, beating */
+.needlework-beating {
+  will-change: transform;
+  animation: needlework-beating 1.7s ease-in-out infinite;
+}
+@keyframes needlework-beating {
+  0%,
+  50%,
+  100% {
+    transform: scale(0.92);
+  }
+  14% {
+    transform: none;
+  }
+  26% {
+    transform: scale(0.94);
+  }
+  36% {
+    transform: scale(0.98);
+  }
+}
+/* a butterfly on the spot */
+.needlework-hovering {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: needlework-hovering 4.4s ease-in-out infinite;
+}
+.needlework-hovering > * {
+  position: absolute;
+}
+@keyframes needlework-hovering {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-3%) rotate(6deg);
+  }
+}
+.needlework-beat {
+  will-change: transform;
+  animation: needlework-beat 0.9s ease-in-out infinite alternate;
+}
+@keyframes needlework-beat {
+  to {
+    transform: scaleX(0.42);
+  }
+}
+/* reels that roll to the other side, and back, winding their thread up again */
+.needlework-reels :is(.needlework-undone, .needlework-undoing, .needlework-reel, .needlework-wheel) {
+  animation-timing-function: ease-in-out;
+  animation-delay: var(--delay);
+  animation-direction: alternate;
+  animation-iteration-count: infinite;
+}
+@@paper radial-gradient(circle at 50% 40%, #7a3068, #561c4b)
+@@items
+{ id: 'bird', name: { en: 'Bird', es: 'Pájaro' }, draw: (s) => bird(s) },
+{ id: 'rose', name: { en: 'Rose', es: 'Rosa' }, draw: (s) => flower(s, 'rose') },
+{ id: 'garland', name: { en: 'Garland', es: 'Guirnalda' }, fills: true, wide: true, draw: (w, h) => garland(w, h) },
+{ id: 'needle', name: { en: 'Needle at work', es: 'Aguja cosiendo' }, draw: (s) => needleAtWork(s), win: sewIt },
+{ id: 'hare', name: { en: 'Hare', es: 'Liebre' }, draw: (s) => hare(s) },
+{ id: 'heart', name: { en: 'Heart', es: 'Corazón' }, draw: (s) => heart(s) },
+{ id: 'tulip', name: { en: 'Tulip', es: 'Tulipán' }, draw: (s) => flower(s, 'tulip') },
+{ id: 'reels', name: { en: 'Rolling reels', es: 'Carretes rodando' }, fills: true, wide: true, draw: (w, h) => rollingReels(w, h) },
+{ id: 'butterfly', name: { en: 'Butterfly', es: 'Mariposa' }, draw: (s) => butterfly(s) },
+{ id: 'daisy', name: { en: 'Daisy', es: 'Margarita' }, draw: (s) => flower(s, 'daisy') },
+{ id: 'spool', name: { en: 'Reel of thread', es: 'Carrete de hilo' }, draw: (s) => spool(s) },
+{ id: 'bell', name: { en: 'Bluebell', es: 'Campanilla' }, draw: (s) => flower(s, 'bell') },
+{ id: 'cloth', name: { en: 'Cloth', es: 'Tela' }, fills: true, wide: true, draw: (w, h) => cloth(w, h) },
+{ id: 'blue', name: { en: 'Blue flower', es: 'Flor azul' }, draw: (s) => flower(s, 'blue') },
+{ id: 'violet', name: { en: 'Violet', es: 'Violeta' }, draw: (s) => flower(s, 'violet') },

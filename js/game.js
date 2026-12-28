@@ -120,7 +120,10 @@ export class Game {
     this.board = new Board($('board'), document.querySelector('.board-area'));
     this.wheel = new LetterWheel($('wheel'), {
       // the letters picked so far changed: show them above the wheel
-      onChange: (w) => this.preview(w),
+      onChange: (w) => {
+        if (!w) Trails.lift(); // (no letters: no line either)
+        this.preview(w);
+      },
       // the finger lifted (or Enter was pressed): try the word
       onSubmit: (w) => this.submit(w),
       // the n-th letter was just picked: a click that rises in pitch with each

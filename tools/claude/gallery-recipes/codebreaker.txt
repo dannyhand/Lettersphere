@@ -1,0 +1,155 @@
+@@about
+A desk late at night where a cipher machine is at work: its wheels click round, one lamp after another lights up, and a paper tape of Morse code runs from reel to reel. A board of clues hangs over it, and there's always tea. It's all SVG, moved by CSS.
+@@one cipher
+@@call cipher(240)
+@@win The machine's wheels spin and stop at a star one after another, its lamps all light, curls and scraps of tape fly out of it, and the telephone rings with the news.
+@@rename
+box block
+@@things
+/** The cipher machine, `size` px across, at work. (`solve` makes it find the answer.) */
+export function cipher(size) {
+  const k = size / 340;
+  return painted(size, size, '<div class="bk-behind"></div>' + cipherMachine(seeded(3), 20 * k, size / 2 - 92 * k, k));
+}
+/** The machine finds the answer, in four seconds: place is the element it was put in. */
+export function solve(place) {
+  const behind = place.querySelector('.bk-behind');
+  const machine = place.querySelector('.bk-machine');
+  if (!machine || behind.firstChild || still()) return;
+  const lights = machine.querySelector('.bk-lights');
+  behind.innerHTML = '<i></i>'; // (its wheels spin while there's anything in it)
+  lights.innerHTML = own(solving(machine.offsetWidth / 340), place.querySelector('.codebreaker').dataset.n);
+  setTimeout(() => (behind.innerHTML = lights.innerHTML = ''), 4000);
+}
+
+/** A telephone, `size` px across. (`ring` makes it ring.) */
+export function telephone(size) {
+  const k = (size * 0.94) / 104;
+  const [x, foot] = [size / 2, size * 0.5 + 32 * k];
+  return painted(
+    size,
+    size,
+    '<div class="bk-behind"></div>' +
+      screen(put(TELEPHONE, x, foot, k)) +
+      sprite('bk-receiver', x - 46 * k, foot - 68 * k, 92 * k, 26 * k, '-46 -68 92 26', RECEIVER)
+  );
+}
+/** A telephone rings, for four seconds: place is the element it was put in. */
+export function ringRing(place) {
+  const behind = place.querySelector('.bk-behind');
+  if (!behind || behind.firstChild || still()) return;
+  behind.innerHTML = '<i></i>';
+  setTimeout(() => (behind.innerHTML = ''), 4000);
+}
+
+/** A tin lamp hung from the ceiling, `size` px across, lit. */
+export function hangingLamp(size) {
+  const k = (size * 0.86) / 120;
+  const [x, y] = [size / 2, size * 0.26];
+  return painted(
+    size,
+    size,
+    screen(
+      area(`M${fx(x - 50 * k)} ${fx(y + 46 * k)}H${fx(x + 50 * k)}L${fx(size * 1.02)} ${fx(size)}H${fx(-size * 0.02)}Z`, 'url(#bk-cone)') +
+        line(`M${fx(x)} 0V${fx(y)}`, '#12130c', size * 0.02) +
+        put(HANGING_LAMP, x, y, k) +
+        oval(x, y + 46 * k, 95 * k, 'url(#bk-bulb)', 42 * k)
+    )
+  );
+}
+
+/** A green glass lamp for a desk, `size` px tall, lit. */
+export function deskLamp(size) {
+  const k = (size * 0.94) / 126;
+  return painted(size, size, screen(put(DESK_LAMP, size / 2, size * 0.98, k) + oval(size / 2, size * 0.98 - 66 * k, 86 * k, 'url(#bk-bulb)', 54 * k)));
+}
+
+/** Tea in a pot with a knitted cosy, `size` px across, steaming. */
+export function teapot(size) {
+  const k = (size * 0.9) / 90;
+  const [x, foot] = [size * 0.51, size * 0.88];
+  return painted(size, size, steaming(seeded(4), [x + 42 * k, foot - 42 * k, size * 0.2]) + screen(put(TEAPOT, x, foot, k)));
+}
+
+/** A cup of tea on its saucer, `size` px across, steaming. */
+export function teacup(size) {
+  const k = (size * 0.9) / 48;
+  const [x, foot] = [size / 2, size * 0.9];
+  return painted(size, size, steaming(seeded(5), [x, foot - 26 * k, size * 0.3]) + screen(put(TEACUP, x, foot, k)));
+}
+
+/** A board of cork with clues pinned to it, joined up with red string, filling a box of `w` x `h` px. `seed` is which clues. */
+export function clueBoard(w, h, seed = 5) {
+  const k = Math.min(h / 146, w / 134);
+  return painted(w, h, screen(put(pinboard(seeded(seed), (w - 24 * k) / k, (h - 24 * k) / k), 12 * k, 12 * k, k)));
+}
+
+/** A reel of paper tape, `size` px across, turning. */
+export const tapeReel = (size) => painted(size, size, sprite('bk-spool', size * 0.03, size * 0.03, size * 0.94, size * 0.94, '-46 -46 92 92', REEL));
+
+/** Paper tape running by, across a box of `w` x `h` px. What it says in Morse code: "Letters make words". */
+export function morseTape(w, h) {
+  const tall = Math.min(h * 0.3, w * 0.2);
+  const k = tall / 16;
+  const [, long] = tape(1);
+  const times = Math.ceil(w / k / long) + 1;
+  return painted(
+    w,
+    h,
+    el('bk-tape', { left: '0', top: `${fx((h - tall) / 2)}px`, width: `${fx(w)}px`, height: `${fx(tall)}px` }, sprite('bk-run', -long * k, 0, long * times * k, 16 * k, `0 -8 ${fx(long * times)} 16`, tape(times)[0], { '--l': `${fx(long * k)}px` })),
+    'codebreaker-cut'
+  );
+}
+
+/** The twelve signs of the machine's secret alphabet on a sheet of paper, `size` px across. */
+export const secretAlphabet = (size) =>
+  painted(
+    size,
+    size,
+    `<svg class="codebreaker-whole" viewBox="-4 -12 116 116"><g transform="rotate(-3 54 46)">${area('M2 3H110V95H2Z', '#000', 0.35)}${block(0, 0, 108, 92, '#ece2c0')}${SIGNS.map((_, i) => put(sign(i, i % 5 === 2 ? '#c2452f' : '#3a3a26', 2.8), 18 + (i % 4) * 24, 20 + Math.floor(i / 4) * 26, 0.92)).join('')}${oval(54.8, 4.4, 3.4, '#000', 3.4, 0.4)}${oval(54, 3, 3.6, '#d8412c')}${oval(52.9, 1.8, 1.2, '#fff', 1.2, 0.85)}</g></svg>`
+  );
+
+/** A chest of little drawers for index cards, `size` px across. */
+export const cardDrawers = (size) => painted(size, size, `<svg class="codebreaker-whole" viewBox="-6 -72 90 90">${oval(39, 0.5, 42, '#000', 3.5, 0.4)}${cardBox(3, 3, 4)}</svg>`);
+
+/** A pile of files tied up with tape, `size` px across. */
+export const files = (size) => painted(size, size, `<svg class="codebreaker-whole" viewBox="-37 -64 74 74">${oval(0, 0.5, 34, '#000', 3, 0.4)}${folders(6)}</svg>`);
+
+/** Pencils in a tin, `size` px tall. */
+export const pencils = (size) => painted(size, size, `<svg class="codebreaker-whole" viewBox="-39 -73 78 78">${oval(1, 0, 14, '#000', 2.4, 0.4)}${PENCILS}</svg>`);
+
+/** A wooden clock, `size` px across. */
+export const clock = (size) => painted(size, size, `<svg class="codebreaker-whole" viewBox="-30 -30 60 60">${CLOCK}</svg>`);
+@@helpers
+/** A box with the colors that shade the drawings in it. (It keeps its number, for what `solve` puts in it later.) */
+function painted(w, h, inside, cls) {
+  const drawn = box(w, h, defs(PAINT) + inside, cls);
+  return drawn.replace('<div ', `<div data-n="${drawings}" `);
+}
+@@css
+/* a picture filling its place */
+.codebreaker-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.codebreaker-cut {
+  overflow: hidden;
+}
+@@paper linear-gradient(#5d6440, #343a24)
+@@items
+{ id: 'machine', name: { en: 'Cipher machine', es: 'Máquina de cifrado' }, draw: (s) => cipher(s), win: solve },
+{ id: 'phone', name: { en: 'Telephone', es: 'Teléfono' }, draw: (s) => telephone(s), win: ringRing },
+{ id: 'board', name: { en: 'Clue board', es: 'Tablero de pistas' }, fills: true, wide: true, draw: (w, h) => clueBoard(w, h) },
+{ id: 'teapot', name: { en: 'Teapot', es: 'Tetera' }, draw: (s) => teapot(s) },
+{ id: 'desk-lamp', name: { en: 'Desk lamp', es: 'Lámpara de escritorio' }, draw: (s) => deskLamp(s) },
+{ id: 'reel', name: { en: 'Tape reel', es: 'Carrete de cinta' }, draw: (s) => tapeReel(s) },
+{ id: 'tape', name: { en: 'Morse code tape', es: 'Cinta de código Morse' }, fills: true, wide: true, draw: (w, h) => morseTape(w, h) },
+{ id: 'signs', name: { en: 'Secret alphabet', es: 'Alfabeto secreto' }, draw: (s) => secretAlphabet(s) },
+{ id: 'lamp', name: { en: 'Hanging lamp', es: 'Lámpara colgante' }, draw: (s) => hangingLamp(s) },
+{ id: 'cup', name: { en: 'Cup of tea', es: 'Taza de té' }, draw: (s) => teacup(s) },
+{ id: 'drawers', name: { en: 'Card drawers', es: 'Fichero' }, draw: (s) => cardDrawers(s) },
+{ id: 'files', name: { en: 'Files', es: 'Expedientes' }, draw: (s) => files(s) },
+{ id: 'pencils', name: { en: 'Pencils', es: 'Lápices' }, draw: (s) => pencils(s) },
+{ id: 'clock', name: { en: 'Clock', es: 'Reloj' }, draw: (s) => clock(s) },

@@ -1,0 +1,1227 @@
+// Background and win effect for Embroidery: flowers and birds sewn in silk on
+// black cloth, as on a folk costume, with a needle that sews a border while you
+// play. Same rules as the other background files (js/backgrounds.js explains
+// them): only transform and opacity animate, and positions come from the
+// seeded r(). Styles: css/backgrounds-embroidery.css (classes start with bt-).
+
+import {
+  GLINT,
+  between,
+  defs,
+  deg,
+  el,
+  fx,
+  go,
+  put,
+  ring,
+  screen,
+  shuffled,
+  sprite,
+  view,
+} from './bg-kit.js';
+import { area, line, oval } from './backgrounds-rooms.js';
+
+// where the design put things, for its win to line up with
+const layout = {};
+
+// ---------- the sewing ----------
+// Nothing here is a flat shape: each is filled with stitches, side by side, as
+// silk would be. A stitch is [x0, y0, x1, y1]. A shape's are drawn in four
+// tones of its silk, so that they can be told apart and shine across the middle.
+
+// The silks: in shade, as it is, in the light, and its shine.
+const SILK = {
+  red: ['#9c0f1b', '#d4242a', '#f94f41', '#ffb4a0'],
+  pink: ['#a01f58', '#e24584', '#ff86b0', '#ffd6e4'],
+  orange: ['#b04610', '#ec7322', '#ffa14c', '#ffdfb4'],
+  gold: ['#a5660f', '#e6a126', '#ffcd55', '#fff3c4'],
+  cream: ['#ab9a7c', '#e2d3b2', '#fff4dc', '#ffffff'],
+  green: ['#145a2c', '#2b9447', '#66c465', '#c9f5b4'],
+  moss: ['#405c18', '#708f28', '#a4c34c', '#e6f5ac'],
+  teal: ['#0a686e', '#149f9b', '#46d6c6', '#c2fff4'],
+  blue: ['#1c3088', '#3458cd', '#6f92ff', '#d2deff'],
+  plum: ['#4c1b6d', '#7c39ab', '#b073db', '#ecd4fb'],
+};
+
+const CLOTH = '#120d0e'; // the black cloth, where it shows between things
+
+/** A little more or less (-1 to 1), always the same for the same `i`: nobody sews quite evenly. */
+const uneven = (i) => Math.sin(i * 12.9 + 1.3) * Math.cos(i * 4.7);
+/** `stitches` turned by `a` degrees about (0, 0), made `k` times as big, and moved to (x, y). */
+function turned(stitches, a, x = 0, y = 0, k = 1) {
+  const [c, s] = [Math.cos((a * Math.PI) / 180) * k, Math.sin((a * Math.PI) / 180) * k];
+  return stitches.map(([x0, y0, x1, y1]) => [
+    x0 * c - y0 * s + x,
+    x0 * s + y0 * c + y,
+    x1 * c - y1 * s + x,
+    x1 * s + y1 * c + y,
+  ]);
+}
+/** `stitches` the other way round, left for right. */
+const mirrored = (stitches) => stitches.map(([x0, y0, x1, y1]) => [-x0, y0, -x1, y1]);
+/** A number cut to 1 decimal: there are thousands of stitches, and that's near enough for one. */
+const f1 = (n) => Math.round(n * 10) / 10;
+// Which tone each stitch of a shape is in, by turns: 0 in shade, 1 as it is, 2 in the light.
+const TONES = [1, 2, 1, 0, 2, 1, 1, 0];
+/** `stitches` drawn, `w` thick, in a silk (one of SILK); the shine is between `from` and `to` (parts of a stitch's length). */
+function sew(stitches, silk, w = 2.4, from = 0.36, to = 0.66) {
+  const d = ['', '', '', ''];
+  stitches.forEach(([x0, y0, x1, y1], i) => {
+    const [dx, dy] = [x1 - x0, y1 - y0];
+    d[TONES[i % 8]] += `M${f1(x0)} ${f1(y0)}l${f1(dx)} ${f1(dy)}`;
+    const [p, q] = [from + uneven(i) * 0.06, to + uneven(i + 3) * 0.06];
+    d[3] += `M${f1(x0 + dx * p)} ${f1(y0 + dy * p)}l${f1(dx * (q - p))} ${f1(dy * (q - p))}`;
+  });
+  return inTones(d, silk, w);
+}
+/** Something sewn, `w` thick: `d` is four paths, one for each tone of its silk, the shine last. */
+const inTones = (d, silk, w) =>
+  line(d[0], silk[0], w) +
+  line(d[1], silk[1], w) +
+  line(d[2], silk[2], w) +
+  line(d[3], silk[3], w * 0.36, 0.72);
+/** The outline of a smooth closed shape through `pts` ([x, y] each; one given twice is a corner), as many short sides. */
+function smooth(pts, sides = 6) {
+  const n = pts.length;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, d] = [pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]];
+    for (let j = 0; j < sides; j++) {
+      const t = j / sides;
+      out.push(
+        [0, 1].map(
+          (k) =>
+            0.5 *
+            (2 * b[k] +
+              (c[k] - a[k]) * t +
+              (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
+              (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)
+        )
+      );
+    }
+  }
+  return out;
+}
+/** The stitches that fill an outline: side by side, `gap` apart, running towards `a` (degrees, 0 is up). */
+function filled(outline, a, gap = 2) {
+  // (the outline is turned so that the stitches lie level, which makes them easy to find, and they're turned back)
+  const [c, s] = [Math.sin((a * Math.PI) / 180), -Math.cos((a * Math.PI) / 180)];
+  const pts = outline.map(([x, y]) => [x * c + y * s, y * c - x * s]);
+  const ys = pts.map(([, y]) => y);
+  const out = [];
+  for (let y = Math.min(...ys) + gap * 0.6, i = 0; y < Math.max(...ys) - gap * 0.3; y += gap, i++) {
+    const xs = [];
+    pts.forEach(([x0, y0], j) => {
+      const [x1, y1] = pts[(j + 1) % pts.length];
+      if (y0 <= y !== y1 <= y) xs.push(x0 + ((y - y0) * (x1 - x0)) / (y1 - y0));
+    });
+    xs.sort((m, n) => m - n);
+    for (let j = 0; j + 1 < xs.length; j += 2) {
+      const [m, n] = [xs[j] + uneven(i) * gap * 0.22, xs[j + 1] + uneven(i + 5) * gap * 0.22];
+      if (n - m > gap * 0.4) out.push([m * c - y * s, m * s + y * c, n * c - y * s, n * s + y * c]);
+    }
+  }
+  return out;
+}
+/** A petal that points up from (0, 0): `n` stitches that fan out from `foot` wide, `from` away, to `wide` wide, `to` away. Its end is round by `dome`; every other stitch stops short of it by `nick`, so that two colours run into each other. */
+const petal = (n, from, to, foot, wide, dome = 0, nick = 0) =>
+  Array.from({ length: n }, (_, i) => {
+    const t = ((i + 0.5) / n) * 2 - 1;
+    const end = to - dome * t * t - (i % 2 ? nick : 0) + uneven(i) * 0.7;
+    return [(t * foot) / 2, -from, (t * wide) / 2, -end];
+  });
+/** The same stitches `m` times, all the way round (0, 0). */
+const around = (m, stitches, turn = 0) =>
+  Array.from({ length: m }, (_, i) => turned(stitches, (360 / m) * i + turn)).flat();
+/** A knot of silk, or many: little round ones, `q` across to each side, at each of `spots` ([x, y]). */
+const knots = (spots, q, silk) =>
+  area(spots.map(([x, y]) => ring(x, y, q)).join(''), silk[1]) +
+  area(spots.map(([x, y]) => ring(x - q * 0.14, y - q * 0.18, q * 0.68)).join(''), silk[2]) +
+  area(spots.map(([x, y]) => ring(x - q * 0.3, y - q * 0.36, q * 0.26)).join(''), silk[3]);
+/** Where `m` things go, evenly, `q` from (x, y). */
+const circle = (m, q, x = 0, y = 0, turn = 0) =>
+  Array.from({ length: m }, (_, i) => go(x, y, (360 / m) * i + turn, q));
+/** A stem along the path `d`, `w` thick, in stem stitch: a cord of short stitches in a silk. */
+const stem = (d, silk, w = 3.6) =>
+  line(d, silk[0], w) +
+  `<path d="${d}" style="stroke:${silk[2]};stroke-width:${fx(w * 0.62)};stroke-dasharray:${fx(w * 1.15)} ${fx(w * 0.62)};stroke-linecap:butt"/>`;
+
+// ---------- the flowers ----------
+// Each is drawn about (0, 0); the sizes are in the design's own units, and a stitch is about 2 wide.
+
+/** A big round flower, 104 across, sewn in rings: its outer petals in `a`, darker inside in `b`; a ring of little ones in `c`; its heart in `d`. */
+const ROSE = {
+  /** Its outer ring: `m` petals, in the silks `a` and `b`. */
+  outside: (a, b, m = 8) => {
+    const at = (q) => 2 * q * Math.tan(Math.PI / m); // how wide a petal can be, `q` from the middle
+    return (
+      sew(around(m, petal(11, 30, 54, at(30) - 2.5, at(43) - 2.5, 11)), a) +
+      sew(around(m, petal(9, 23, 39, at(23) - 2.5, at(36) - 3, 4, 5)), b, 2.4, 0.2, 0.5)
+    );
+  },
+  /** What's inside a ring of `m`: little petals in the silk `c`, a heart in `d`. */
+  inside: (c, d, m = 8) =>
+    sew(around(m, petal(5, 12.5, 21, 6, 12, 3), 180 / m), c) +
+    sew(filled(smooth(circle(8, 8)), 60, 1.9), d) +
+    knots(circle(m, 12.5), 1.7, SILK.cream),
+};
+/** A daisy, 66 across: `m` narrow petals in the silk `a` and a round heart in `b`. */
+const daisy = (a, b, m = 12) =>
+  sew(around(m, petal(4, 11, 33, 4, 10.5, 4)), a) +
+  sew(filled(smooth(circle(8, 8.5)), 30, 1.9), b) +
+  knots(circle(9, 5.6), 1.1, SILK.orange);
+/** A tulip from the side, 48 wide and 60 tall, its foot at (0, 0): two outer petals in the silk `a`, one between them in `b`, and a little of `c`. */
+function tulip(a, b, c = SILK.gold) {
+  const side = filled(
+    smooth([
+      [0, 0],
+      [0, 0],
+      [-15, -7],
+      [-23, -26],
+      [-21, -50],
+      [-21, -50],
+      [-11, -36],
+      [-5, -20],
+    ]),
+    8,
+    2
+  );
+  const middle = filled(
+    smooth([
+      [0, -8],
+      [0, -8],
+      [-8, -24],
+      [-8, -38],
+      [0, -56],
+      [0, -56],
+      [8, -38],
+      [8, -24],
+    ]),
+    0,
+    2
+  );
+  return (
+    sew(middle, b) +
+    sew([...side, ...mirrored(side)], a) +
+    sew(
+      filled(
+        smooth([
+          [0, -18],
+          [0, -18],
+          [-3.6, -28],
+          [0, -40],
+          [0, -40],
+          [3.6, -28],
+        ]),
+        90,
+        1.9
+      ),
+      c
+    )
+  );
+}
+/** A carnation from the side, 70 wide and 58 tall, its foot at (0, 0): a cup, and a fan of toothed petals in the silk `a`, the inner ones in `b`. */
+function carnation(a, b, cup = SILK.green) {
+  /** `m` petals in a fan `spread` degrees wide, from `from` to `to` away; `n` stitches each. */
+  const fan = (m, from, to, spread, n) =>
+    Array.from({ length: m }, (_, i) =>
+      turned(
+        petal(
+          n,
+          from,
+          to,
+          (from * spread * Math.PI) / 180 / m - 1,
+          (to * spread * Math.PI) / 180 / m - 1.8,
+          3
+        ),
+        ((i + 0.5) / m - 0.5) * spread,
+        0,
+        -6
+      )
+    ).flat();
+  return (
+    sew(fan(7, 27, 48, 136, 7), a) +
+    sew(fan(5, 15, 31, 112, 7), b, 2.4, 0.2, 0.5) +
+    sew(
+      filled(
+        smooth([
+          [0, 2],
+          [0, 2],
+          [-9, -8],
+          [-11, -21],
+          [-11, -21],
+          [0, -17],
+          [11, -21],
+          [11, -21],
+          [9, -8],
+        ]),
+        0,
+        2
+      ),
+      cup
+    )
+  );
+}
+/** A leaf, `l` long and `w` wide, pointing up from (0, 0): sewn from its middle out, its left side in the silk `a` and its right in `b`. */
+function leaf(l, w, a, b = a) {
+  const n = Math.max(5, Math.round(l / 2.5));
+  const half = Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.3) / n;
+    const out = Math.sin(Math.PI * Math.min(1, t * 1.04) ** 0.8) * (w / 2);
+    return [-0.7, -t * l * 0.94, -out - 0.8, -t * l * 0.94 - Math.min(out * 0.85, l * 0.2 + 1)];
+  });
+  return sew(half, a, 2.3) + sew(mirrored(half), b, 2.3, 0.2, 0.5);
+}
+/** Stitches from `q0` to `q1` away from (0, 0), all the way round: `n` of them. */
+const rays = (n, q0, q1) =>
+  Array.from({ length: n }, (_, i) => [
+    ...go(0, 0, (360 / n) * i, q0),
+    ...go(0, 0, (360 / n) * i, q1 + uneven(i) * 0.7),
+  ]);
+/** Berries in a silk, on little stalks of another, from (0, 0) up: `spots` are where ([x, y]). */
+const berries = (spots, silk, stalk = SILK.moss) =>
+  line(
+    spots.map(([x, y]) => `M0 0Q${fx(x * 0.2)} ${fx(y * 0.7)} ${fx(x)} ${fx(y)}`).join(''),
+    stalk[1],
+    1.8
+  ) +
+  spots.map(([x, y]) => put(sew(rays(12, 0.6, 5), silk, 2.5) + knots([[0, 0]], 1.2, silk), x, y, 1)).join('');
+/** A heart in the silk `a`, 80 wide and 74 tall, its point at (0, 0), with a smaller one inside it in `b`, and knots in `c`. */
+function heart(a, b, c) {
+  /** Its outline, `k` times as big and moved down by `y`. */
+  const at = (k, y) =>
+    smooth(
+      [
+        [0, 0],
+        [0, 0],
+        [-18, -17],
+        [-37, -40],
+        [-34, -62],
+        [-18, -69],
+        [0, -54],
+        [0, -54],
+        [18, -69],
+        [34, -62],
+        [37, -40],
+        [18, -17],
+      ].map(([x, v]) => [x * k, v * k + y])
+    );
+  /** The left half of an outline (`o`). */
+  const half = (o) => o.map(([x, y]) => [Math.min(x, 0), y]);
+  const big = filled(half(at(1, 0)), 62, 2.1);
+  const small = filled(half(at(0.52, -16)), 62, 2.1);
+  return (
+    sew([...big, ...mirrored(big)], a) +
+    area(
+      `M${at(0.6, -13.2)
+        .map(([x, y]) => `${fx(x)} ${fx(y)}`)
+        .join('L')}Z`,
+      CLOTH
+    ) +
+    sew([...small, ...mirrored(small)], b) +
+    knots(circle(6, 5.2, 0, -36), 1.7, c) +
+    knots([[0, -36]], 2.4, c)
+  );
+}
+
+// ---------- the birds ----------
+
+/** The eye of a bird, `q` across to each side, at (x, y): a cream ring round a black knot. */
+const eye = (x, y, q) =>
+  oval(x, y, q, SILK.cream[2]) +
+  oval(x, y, q * 0.62, '#16100f') +
+  oval(x - q * 0.2, y - q * 0.24, q * 0.2, '#fff');
+/** Little stitches scattered in rows, like a bird's small feathers: at each of `spots` ([x, y]), a V, `q` big, in a colour. */
+const ticks = (spots, q, colour) =>
+  line(
+    spots
+      .map(([x, y]) => `M${fx(x - q)} ${fx(y - q * 0.8)}L${fx(x)} ${fx(y)}L${fx(x + q)} ${fx(y - q * 0.8)}`)
+      .join(''),
+    colour,
+    1.5
+  );
+
+/**
+ * A folk-art bird that looks to the right, about 130 wide and 100 tall,
+ * standing on (0, 0). In three parts, so that they can move: { body, wing,
+ * head }. The wing turns about (12, -56), the head about (30, -62). Its
+ * silks: body, breast, wing, wing tips, tail, the tail's other side.
+ */
+function bird([a, b, c, d, e, f]) {
+  const outline = smooth([
+    [-36, -36],
+    [-36, -36],
+    [-14, -22],
+    [10, -18],
+    [29, -30],
+    [37, -50],
+    [40, -70],
+    [28, -76],
+    [18, -64],
+    [2, -58],
+    [-18, -50],
+  ]);
+  const breast = smooth([
+    [8, -21],
+    [24, -28],
+    [33, -46],
+    [36, -62],
+    [28, -60],
+    [22, -44],
+    [10, -32],
+  ]);
+  // the tail: long feathers, each with a berry at its end
+  const tail = [-104, -88, -72, -56, -40]
+    .map((t, i) => {
+      const l = [46, 58, 64, 60, 50][i];
+      const [x, y] = go(-30, -36, t, l + 2.5);
+      return (
+        `<g transform="translate(-30 -36) rotate(${t})">${leaf(l, 17, i % 2 ? e : f, i % 2 ? f : e)}</g>` +
+        knots([[x, y]], 4.4, i % 2 ? c : a)
+      );
+    })
+    .join('');
+  const body =
+    line('M2-20L-1-3M14-20L15-3M-9-1L-1-3L4 0M7-1L15-3L20 0', SILK.gold[1], 2.6) +
+    tail +
+    sew(filled(outline, 68, 2), a) +
+    sew(filled(breast, 20, 2), b) +
+    ticks(
+      [
+        [-20, -38],
+        [-8, -32],
+        [-6, -44],
+        [6, -28],
+      ],
+      3.4,
+      SILK.cream[2]
+    );
+  // the wing: its top, a row of dots, and long feathers
+  const top = smooth([
+    [16, -56],
+    [10, -65],
+    [-4, -64],
+    [-14, -54],
+    [-8, -45],
+    [6, -44],
+  ]);
+  const feathers = [-66, -80, -94, -108]
+    .map((t, i) => turned(petal(6, 0, [38, 45, 46, 38][i], 6, 12.5, 5), t, -4 + i * 2.4, -61 + i * 4.6))
+    .flat();
+  const wing =
+    sew(feathers, d) +
+    sew(filled(top, 40, 2), c) +
+    knots(
+      [
+        [-9, -58],
+        [-13, -52],
+        [-8, -47],
+        [-1, -46],
+      ],
+      1.8,
+      SILK.cream
+    );
+  const head =
+    // a crest, the head, a beak, the eye
+    line('M34-86Q32-96 26-100M38-87Q39-98 37-104M42-86Q47-95 49-100', SILK.gold[1], 1.8) +
+    knots(
+      [
+        [26, -101],
+        [37, -105],
+        [49, -101],
+      ],
+      2.8,
+      b
+    ) +
+    sew(
+      filled(
+        smooth([
+          [50, -81],
+          [50, -69],
+          [68, -72],
+          [68, -72],
+        ]),
+        90,
+        1.5
+      ),
+      SILK.gold,
+      2
+    ) +
+    sew(
+      filled(
+        smooth([
+          [24, -72],
+          [28, -85],
+          [40, -89],
+          [52, -82],
+          [54, -72],
+          [44, -62],
+          [30, -60],
+        ]),
+        30,
+        2
+      ),
+      a
+    ) +
+    eye(42, -76, 5);
+  return { body, wing, head };
+}
+
+/** A peacock from the front, its head turned to the right, 100 wide and 188 tall, standing on (0, 0): { body, head }. The head turns about (0, -132). */
+function peacock() {
+  const S = SILK;
+  /** Both halves of something, sewn from the middle out: `half` is its left one (as for `smooth`), `a` and `gap` as for `filled`. */
+  const both = (half, a, gap = 2) => {
+    const list = filled(smooth(half), a, gap);
+    return [...list, ...mirrored(list)];
+  };
+  /** Cloth left bare round something (given as half its outline), `w` / 2 wide, so that it stands out from its tail. */
+  const bare = (half, w = 9) => {
+    const pts = smooth(half);
+    /** The half as it is (`s` = 1), or the other one (-1). */
+    const d = (s) => `M${pts.map(([x, y]) => `${fx(x * s)} ${fx(y)}`).join('L')}Z`;
+    return `<path d="${d(1)}${d(-1)}" style="fill:${CLOTH};stroke:${CLOTH};stroke-width:${w};stroke-linejoin:round"/>`;
+  };
+  const wing = [
+    [-20, -92],
+    [-34, -84],
+    [-42, -62],
+    [-38, -38],
+    [-26, -20],
+    [-26, -20],
+    [-24, -50],
+  ];
+  const neck = [
+    [0, -140],
+    [-8, -139],
+    [-10, -122],
+    [-15, -104],
+    [-26, -84],
+    [-29, -62],
+    [-20, -44],
+    [0, -36],
+  ];
+  const stalks = [-34, -17, 0, 17, 34];
+  const skull = [
+    [-9, -132],
+    [-13, -146],
+    [-7, -158],
+    [5, -160],
+    [14, -152],
+    [14, -142],
+    [8, -132],
+  ];
+  const body =
+    bare(wing) +
+    bare(neck, 10) +
+    line('M-13-26L-15-4M13-26L15-4M-25-1L-15-4L-15 0L-15-4L-7-1M7-1L15-4L15 0L15-4L25-1', S.gold[1], 3) +
+    // folded wings at its sides
+    sew(both(wing, 12), S.orange) +
+    sew(
+      both(
+        [
+          [-34, -76],
+          [-41, -60],
+          [-37, -40],
+          [-30, -30],
+          [-32, -54],
+        ],
+        12
+      ),
+      S.gold
+    ) +
+    // the neck and breast, then the belly
+    sew(both(neck, 58), S.blue) +
+    sew(
+      both(
+        [
+          [0, -62],
+          [-26, -66],
+          [-26, -46],
+          [-15, -27],
+          [0, -20],
+        ],
+        60
+      ),
+      S.teal
+    ) +
+    // its small feathers, in rows, and a necklace
+    ticks(
+      [
+        [-9, -88],
+        [9, -88],
+        [0, -80],
+        [-17, -79],
+        [17, -79],
+        [-9, -71],
+        [9, -71],
+        [0, -96],
+        [0, -63],
+      ],
+      4.6,
+      S.gold[2]
+    ) +
+    ticks(
+      [
+        [-9, -52],
+        [9, -52],
+        [0, -44],
+        [-9, -36],
+        [9, -36],
+        [0, -28],
+      ],
+      4.2,
+      S.cream[2]
+    ) +
+    knots(
+      [
+        [-13, -108],
+        [-8, -104],
+        [0, -102.5],
+        [8, -104],
+        [13, -108],
+      ],
+      2.4,
+      S.gold
+    );
+  const head =
+    line(stalks.map((a) => `M0-150L${go(0, -152, a, 32).map(fx).join(' ')}`).join(''), CLOTH, 12) +
+    `<path d="M${smooth(skull)
+      .map(([x, y]) => `${fx(x)} ${fx(y)}`)
+      .join('L')}Z" style="fill:${CLOTH};stroke:${CLOTH};stroke-width:9"/>` +
+    line('M14-148L30-145', CLOTH, 16) +
+    // its crest: stalks with a knot on each
+    line(stalks.map((a) => `M0-156L${go(0, -152, a, 30).map(fx).join(' ')}`).join(''), S.gold[1], 1.9) +
+    knots(
+      stalks.map((a) => go(0, -152, a, 32)),
+      3.8,
+      S.pink
+    ) +
+    sew(
+      filled(
+        smooth([
+          [12, -153],
+          [12, -143],
+          [29, -145],
+          [29, -145],
+        ]),
+        90,
+        1.8
+      ),
+      S.gold,
+      2
+    ) +
+    sew(filled(smooth(skull), 30, 2), S.blue) +
+    line('M-4-153Q4-158 11-152M-3-140Q5-135 11-141', S.cream[2], 2.4) +
+    eye(4, -147, 4.4);
+  return { body, head };
+}
+
+/** The eye of a peacock's feather, 72 wide and 84 tall about (0, 0). */
+const featherEye = () => {
+  const S = SILK;
+  // fronds, and rings inside them, each a colour of its own
+  const list =
+    sew(rays(36, 25, 35), S.moss, 2.6) +
+    sew(rays(44, 17, 27), S.gold, 2.6) +
+    sew(rays(30, 9, 18), S.teal, 2.6) +
+    sew(
+      filled(
+        smooth([
+          [0, 9],
+          [-8, 4],
+          [-9, -4],
+          [-4, -8],
+          [0, -5],
+          [4, -8],
+          [9, -4],
+          [8, 4],
+        ]),
+        40,
+        1.8
+      ),
+      S.plum,
+      2.2
+    );
+  return put(list, 0, 0, 1, 1.17);
+};
+/**
+ * A feather `l` long that points up from (0, 0), its eye `k` times its usual
+ * size: a shaft, with fronds down both sides, and the eye at its end. (Its
+ * fronds aren't drawn with `sew`: a tail has thousands of them. They're nearly
+ * all alike, and both sides are the same but for the silk.)
+ */
+function feather(l, k) {
+  const end = l - 46 * k; // the middle of the eye
+  const d = ['', '', '', ''];
+  let [frond, shine, x, up] = ['', '', 0, 0];
+  for (let y = 34, i = 0; y < end - 34 * k; y += 6, i++) {
+    if (y < 206) {
+      // (they get longer, up to here)
+      const w = (5 + 14 * Math.min(1, (y - 30) / 170)) * k;
+      frond = `l-${f1(w)}-${f1(w * 0.95)}`;
+      shine = `l-${f1(w * 0.3)}-${f1(w * 0.28)}`;
+      [x, up] = [f1(w * 0.36), w * 0.34];
+    }
+    d[TONES[i % 8]] += `M0-${y}${frond}`;
+    d[3] += `M-${x}-${f1(y + up)}${shine}`;
+  }
+  return (
+    inTones(d, SILK.green, 2.7) +
+    `<g transform="scale(-1 1)">${inTones(d, SILK.teal, 2.7)}</g>` +
+    line(`M0-4V${fx(-end)}`, SILK.gold[1], 2.6) +
+    sewn('eye', 0, -end, 0, k)
+  );
+}
+
+// The way a loop of thread hangs from the needle's eye, to the last stitch.
+const THREAD = 'M-20 3C-40 26-104 6-102-28S-84-52-75-36';
+// The needle, 92 long, lying along the x axis with its point at (0, 0); its eye is at (-84, 0).
+const NEEDLE =
+  area('M0 0Q-10-2.6-30-3H-82Q-92-3-92 0Q-92 3-82 3H-30Q-10 2.6 0 0Z', '#9aa6b4') +
+  area('M0 0Q-10-2.6-30-3H-82Q-92-3-92 0Q-60-.8 0 0Z', '#f4f8ff') +
+  area('M-87 0Q-87-1.5-84-1.5H-75Q-73-1.5-73 0Q-73 1.5-75 1.5H-84Q-87 1.5-87 0Z', '#17110f');
+
+// ---------- the cloth ----------
+
+// Every flower and leaf the design has, and how it's sewn.
+const PATTERNS = {
+  'rose-ring': () => ROSE.outside(SILK.red, SILK.orange),
+  'rose-heart': () => ROSE.inside(SILK.cream, SILK.gold),
+  'sea-ring': () => ROSE.outside(SILK.teal, SILK.blue, 7),
+  'sea-heart': () => ROSE.inside(SILK.gold, SILK.red, 7),
+  'pink-ring': () => ROSE.outside(SILK.pink, SILK.red, 7),
+  'pink-heart': () => ROSE.inside(SILK.cream, SILK.teal, 7),
+  daisy: () => daisy(SILK.cream, SILK.gold),
+  'daisy-blue': () => daisy(SILK.blue, SILK.gold, 10),
+  tulip: () => tulip(SILK.orange, SILK.red),
+  'tulip-teal': () => tulip(SILK.teal, SILK.cream, SILK.red),
+  carnation: () => carnation(SILK.pink, SILK.red),
+  'carnation-red': () => carnation(SILK.red, SILK.gold),
+  leaf: () => leaf(40, 17, SILK.green, SILK.moss),
+  'leaf-teal': () => leaf(40, 15, SILK.teal, SILK.green),
+  frond: () => leaf(28, 10, SILK.moss),
+  berries: () =>
+    berries(
+      [
+        [-13, -17],
+        [0, -28],
+        [13, -17],
+      ],
+      SILK.red
+    ),
+  'berries-gold': () =>
+    berries(
+      [
+        [-12, -16],
+        [0, -26],
+        [12, -16],
+      ],
+      SILK.gold
+    ),
+  eye: () => featherEye(),
+};
+/** The patterns, or some of them, for a drawing's <defs>: each is sewn once there, and `sewn` puts it wherever it's wanted. */
+const patterns = (names = Object.keys(PATTERNS)) =>
+  names.map((name) => `<g id="bt-${name}">${PATTERNS[name]()}</g>`).join('');
+/** One of the patterns, its foot (or its middle) at (x, y), turned by `a` degrees, `k` times its size. */
+const sewn = (name, x, y, a = 0, k = 1) =>
+  `<use href="#bt-${name}" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${+k.toFixed(3)})"/>`;
+/** A whole big flower ('rose', 'sea' or 'pink'), `k` times its size, its middle at (x, y): its ring of petals and its heart. */
+const bloom = (name, x, y, k = 1) => sewn(`${name}-ring`, x, y, 0, k) + sewn(`${name}-heart`, x, y, 0, k);
+/** `half` a design and the same again the other way round, either side of x = 0. */
+const twice = (half) => half + `<g transform="scale(-1 1)">${half}</g>`;
+
+/** Where the parts of the design go, in a window of this shape. All in units, `u` px each: { U, V: the window in units, wide, u, row: the needle's border }. */
+function clothPlan() {
+  const { W, H, wide } = view();
+  const u = wide ? H / 620 : W / 412;
+  const [U, V] = [W / u, H / u];
+  return {
+    W,
+    H,
+    wide,
+    u,
+    U,
+    V,
+    row: wide ? V - 25 : V * 0.565, // the middle of the border
+    foot: wide ? V - 52 : V - 5, // where the birds' heart stands
+    // a tree of flowers either side of a wide screen: how far from the middle, and how big
+    tree: wide && { x: Math.max(U * 0.315, U / 2 - 235), k: Math.min(1.12, (U / 2 - 142) / 330) },
+  };
+}
+
+/** The top of a phone's design: a garland from corner to corner, about x = 0. */
+const garland = () =>
+  twice(
+    stem('M30 60C62 88 88 74 112 48S160 10 214 34', SILK.green) +
+      stem('M112 48C122 74 140 82 158 76', SILK.green, 2.8) +
+      sewn('leaf', 40, 68, 150, 0.8) +
+      sewn('leaf-teal', 52, 72, 40, 0.72) +
+      sewn('leaf', 92, 68, 170, 0.72) +
+      sewn('leaf-teal', 150, 22, 10, 0.62) +
+      sewn('frond', 172, 18, 150, 0.8) +
+      sewn('berries', 158, 76, 128, 0.7) +
+      sewn('berries-gold', 66, 80, 176, 0.72) +
+      sewn('daisy', 76, 52, 0, 0.74) +
+      bloom('sea', 122, 40, 0.62) +
+      sewn('carnation', 194, 32, 222, 0.78)
+  ) + bloom('rose', 0, 46, 0.84);
+
+/** A vine down each side of a phone, from `y0` to `y1`, `x` from the middle. */
+function vines(x, y0, y1) {
+  const n = Math.max(1, Math.round((y1 - y0) / 78));
+  const l = (y1 - y0) / n;
+  let d = `M${fx(x)} ${fx(y0)}`;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const y = y0 + i * l;
+    d += `q${fx(-9)} ${fx(l * 0.25)} 0 ${fx(l * 0.5)}t0 ${fx(l * 0.5)}`;
+    out += sewn('frond', x - 4, y + l * 0.2, -62, 0.8) + sewn('frond', x + 4, y + l * 0.7, 62, 0.8);
+    out += [
+      sewn('daisy', x + 2, y + l * 0.46, 0, 0.42),
+      sewn('berries', x - 2, y + l * 0.62, -40, 0.62),
+      sewn('daisy-blue', x - 2, y + l * 0.46, 0, 0.44),
+      sewn('berries-gold', x - 2, y + l * 0.62, -40, 0.62),
+    ][i % 4];
+  }
+  return twice(stem(d, SILK.green, 2.8) + out);
+}
+
+/** The flowers round the birds' feet, about x = 0 and up from y = 0. `wide`: for a wide screen, where it's a bit narrower. */
+const bouquet = (wide) =>
+  twice(
+    stem('M14-16C36-4 50-14 66-26', SILK.green, 3.2) +
+      stem('M120-20C150-12 168-22 180-44', SILK.green, 3.2) +
+      sewn('leaf', 40, -12, 28, 0.8) +
+      sewn('leaf-teal', 76, -34, -12, 0.72) +
+      sewn('leaf', 150, -34, 14, 0.84) +
+      sewn('leaf-teal', 156, -18, 118, 0.7) +
+      sewn('frond', 88, -14, 140, 0.8) +
+      sewn('daisy', 62, -22, 0, 0.62) +
+      sewn('berries-gold', 146, -20, 160, 0.66) +
+      (wide
+        ? sewn('daisy-blue', 152, -22, 0, 0.62)
+        : sewn('carnation-red', 178, -36, 14, 0.74) + sewn('daisy-blue', 168, -14, 0, 0.52))
+  );
+
+/** A tree of flowers for the side of a wide screen, about x = 0 and up from y = 0: 330 wide and 520 tall. */
+const tree = () =>
+  // the trunk, then its branches: each half the same
+  stem('M0 0C-14-70 12-130 0-200S-10-330 0-410', SILK.green, 4.4) +
+  twice(
+    stem('M-2-44C40-60 74-44 104-92', SILK.green) +
+      stem('M4-160C48-168 92-176 116-232', SILK.green) +
+      stem('M0-300C34-306 70-318 84-356', SILK.green) +
+      stem('M60-172C64-196 58-208 44-222', SILK.green, 2.8) +
+      stem('M62-326C92-322 112-318 124-334', SILK.green, 2.6) +
+      stem('M70-52C94-34 112-38 128-28', SILK.green, 2.6) +
+      sewn('leaf', 26, -54, 20, 0.95) +
+      sewn('leaf-teal', 56, -58, 128, 0.9) +
+      sewn('leaf', 30, -166, 128, 0.95) +
+      sewn('leaf-teal', 88, -184, 142, 0.95) +
+      sewn('leaf', 98, -192, -22, 0.8) +
+      sewn('leaf-teal', 26, -304, 134, 0.9) +
+      sewn('leaf', 48, -312, -4, 0.85) +
+      sewn('leaf', 14, -372, 48, 0.9) +
+      sewn('leaf-teal', 10, -248, 58, 0.8) +
+      sewn('berries', 44, -222, -24, 0.9) +
+      sewn('berries-gold', 128, -28, 76, 0.9) +
+      sewn('daisy', 36, -108, 0, 0.7) +
+      bloom('sea', 116, -112, 0.82) +
+      sewn('carnation', 116, -230, 24, 1.05) +
+      sewn('tulip', 86, -352, 22, 0.98) +
+      sewn('daisy-blue', 66, -272, 0, 0.62) +
+      sewn('berries', 124, -333, 26, 0.86)
+  ) +
+  sewn('daisy', 0, -196, 0, 0.86) +
+  bloom('pink', 0, -298, 0.66);
+
+/** Little stitches all over the cloth, `U` x `V` units, very faint: lines of running stitch that cross, and a small flower where they do. Not where `taken` ([x, y, [how far across, how far down]] each) says there's something. */
+function quilting(U, V, taken) {
+  const step = 62;
+  /** Is there nothing at (x, y), nor within `q` more of it? */
+  const free = (x, y, q = 0) =>
+    !taken.some(([a, b, far]) => Math.hypot((x - a) / far[0], (y - b) / far[1]) < 1 + q);
+  let [lines, flowers, hearts] = ['', '', ''];
+  for (let j = 0; j * step * 0.75 < V + step; j++)
+    for (let i = -1; i * step < U + step; i++) {
+      const [x, y] = [(i + (j % 2) / 2) * step + ((U / 2) % step), j * step * 0.75];
+      // (each line from one flower to the next down on each side is in two halves, so that it can stop half way)
+      for (const side of [-1, 1])
+        for (const t of [0.17, 0.52]) {
+          const [a, b] = [x + (side * step * t) / 2, y + step * 0.75 * t];
+          const [dx, dy] = [side * step * 0.155, step * 0.2325];
+          if (free(a, b) && free(a + dx, b + dy)) lines += `M${f1(a)} ${f1(b)}l${f1(dx)} ${f1(dy)}`;
+        }
+      if (!free(x, y, 0.06)) continue;
+      flowers += circle(4, 4.6, x, y)
+        .map(([a, b]) => `M${f1(x + (a - x) * 0.45)} ${f1(y + (b - y) * 0.45)}L${f1(a)} ${f1(b)}`)
+        .join('');
+      hearts += ring(x, y, 1.1);
+    }
+  return (
+    `<path d="${lines}" style="stroke:#8d5a48;stroke-width:1.5;stroke-opacity:.5;stroke-dasharray:4.4 4.6"/>` +
+    line(flowers, '#a8453a', 2.8, 0.62) +
+    area(hearts, '#d9a64a', 0.8)
+  );
+}
+
+const REPEAT = 64; // how long the border's pattern is before it comes round again
+/** The border the needle sews, `n` patterns long about y = 0: a stem in waves, with a flower or berries in every bend, between two gold lines. */
+function border(n) {
+  let d = 'M-64 0';
+  let out = '';
+  for (let i = -1; i <= n; i++) {
+    const x = i * REPEAT;
+    d += `q16-19 32 0t32 0`;
+    out +=
+      sewn('frond', x + 6, 1, 118, 0.5) +
+      sewn('frond', x + 27, -1, 62, 0.46) +
+      sewn('frond', x + 38, -1, 62, 0.5) +
+      sewn('frond', x + 59, 1, 118, 0.46) +
+      sewn(i % 2 ? 'daisy' : 'daisy-blue', x + 16, 5, 0, 0.36) +
+      (i % 2 ? sewn('berries-gold', x + 48, 8, 0, 0.62) : sewn('berries', x + 48, 8, 0, 0.62));
+  }
+  const l = (n + 2) * REPEAT;
+  return (
+    line(`M${-REPEAT} -21.5h${l}M${-REPEAT} 21.5h${l}`, CLOTH, 5) +
+    `<path d="M${-REPEAT} -21.5h${l}M${-REPEAT} 21.5h${l}" style="stroke:${SILK.gold[1]};stroke-width:2.4;stroke-dasharray:5.5 2.5;stroke-linecap:butt"/>` +
+    `<path d="M${-REPEAT} -22h${l}M${-REPEAT} 21h${l}" style="stroke:${SILK.gold[2]};stroke-width:.9;stroke-dasharray:3 5;stroke-dashoffset:-1.2"/>` +
+    stem(d, SILK.red, 3) +
+    out
+  );
+}
+
+/** The border being sewn, and the needle that sews it: across `W` px, which are `U` units of `u` px, its middle `row` units down. */
+function needlework({ W, u, U, row }) {
+  // the border: a window that slides open over it, a stitch at a time, and
+  // the border sliding the other way, so that it stays where it is
+  const stitch = 16; // units
+  const n = Math.ceil(U / stitch);
+  const [top, tall] = [(row - 26) * u, 52 * u];
+  const secs = { '--d': `${fx(n * 0.7)}s`, 'animation-timing-function': `steps(${n}, end)` }; // (--d: how long it takes to sew)
+  const sewnRow = el(
+    'bt-row',
+    { left: '0', top: `${fx(top)}px`, width: '100%', height: `${fx(tall)}px`, ...secs },
+    sprite('bt-row-in', 0, 0, W, tall, `0 -26 ${fx(U)} 52`, border(Math.ceil(U / REPEAT)), secs)
+  );
+  // the needle, its point where the next stitch goes in
+  return (
+    sewnRow +
+    el(
+      'bt-hand',
+      { left: '0', top: `${fx(row * u)}px`, '--w': `${fx(W)}px`, '--d': secs['--d'] },
+      threaded('bt-needle', 0.72 * u, SILK.red)
+    )
+  );
+}
+/** A needle with a loop of thread (a silk) in its eye, its point at (0, 0), `k` px a unit. `cls`: the class that moves it. */
+const threaded = (cls, k, silk) =>
+  sprite(
+    cls,
+    -112 * k,
+    -66 * k,
+    120 * k,
+    74 * k,
+    '-112 -66 120 74',
+    line(THREAD, silk[0], 3.4) + line(THREAD, silk[2], 1.6) + `<g transform="rotate(26)">${NEEDLE}</g>`
+  );
+
+/** One of the pair of birds, looking to the right (or the left: `way` = -1), standing at (x, y) px; `k` px a unit. `parts`: what `bird` gives; `delay`: when it starts to look round, in s (less than 0: it's part way through already). */
+function perched(parts, x, y, k, way, delay) {
+  /** One of its parts (`art`), with a class: cut out of the drawing at [a, b], `w` x `h`, turning about (px, py). */
+  const part = (cls, art, [a, b, w, h], [px, py] = [0, 0]) =>
+    sprite(cls, (a + 100) * k, (b + 114) * k, w * k, h * k, `${a} ${b} ${w} ${h}`, art, {
+      'transform-origin': `${fx((px - a) * k)}px ${fx((py - b) * k)}px`,
+      '--delay': `${delay}s`,
+    });
+  return el(
+    'bt-perch',
+    {
+      left: `${fx(x - 100 * k)}px`,
+      top: `${fx(y - 114 * k)}px`,
+      width: `${fx(200 * k)}px`,
+      height: `${fx(118 * k)}px`,
+      transform: `scaleX(${way})`,
+    },
+    el(
+      'bt-bird',
+      { '--delay': `${delay}s` },
+      part('bt-still', parts.body, [-100, -92, 146, 96]) +
+        part('bt-wing', parts.wing, [-58, -72, 80, 44], [12, -56]) +
+        part('bt-head', parts.head, [18, -112, 56, 58], [30, -62])
+    )
+  );
+}
+
+/** Folk-art flowers and birds in silk on black cloth, and a needle that sews a border across it. */
+function embroidery(r) {
+  const p = clothPlan();
+  layout.thread = p;
+  const { W, H, wide, u, U, V, row, foot } = p;
+  const mid = U / 2;
+  /** `inner` drawn in units, `k` times its size, measured from (x, y). */
+  const at = (x, y, inner, k = 1) => put(inner, x * u, y * u, u * k);
+  // where the quilting has to leave room: [x, y, [how far across, how far down]]
+  const taken = [[mid, row, [U, 34]]];
+  let art = '';
+  if (wide) {
+    const { x, k } = p.tree;
+    for (const s of [-1, 1]) {
+      art += at(mid + s * x, row - 26, tree(), k);
+      taken.push([mid + s * x, row - 26 - 250 * k, [172 * k, 290 * k]]);
+    }
+    taken.push([mid, foot - 50, [190, 110]]);
+  } else {
+    art += at(mid, 0, garland()) + at(mid, 0, vines(mid - 15, 96, row - 40));
+    taken.push(
+      [mid, 0, [mid * 1.3, 112]],
+      [mid, foot, [mid * 1.4, 205]],
+      [0, V * 0.3, [36, V]],
+      [U, V * 0.3, [36, V]]
+    );
+  }
+  let h =
+    defs(patterns()) + '<div class="bt-cloth"></div>' + screen(put(quilting(U, V, taken), 0, 0, u) + art);
+  // the big flowers turn a little, their hearts the other way
+  const turning = wide
+    ? [-1, 1].map((s) => ['rose', mid + s * p.tree.x, row - 26 - 432 * p.tree.k, 1.12 * p.tree.k])
+    : [['rose', mid, 46, 0.84]];
+  h += turning.map(([name, x, y, k]) => rosette(name, x * u, y * u, k * u)).join('');
+  h += needlework(p);
+  // the silk catches the light here and there: [x, y] each
+  const spots = wide
+    ? [-1, 1].flatMap((s) =>
+        [
+          [0, -432],
+          [116 * s, -270],
+          [-116 * s, -112],
+          [86 * s, -390],
+          [0, -298],
+        ].map(([x, y]) => [mid + s * p.tree.x + x * p.tree.k, row - 26 + y * p.tree.k])
+      )
+    : [
+        [mid - 14, 34],
+        [mid - 128, 34],
+        [mid + 116, 46],
+        [mid + 74, 56],
+        [mid - 196, 22],
+        [mid + 192, 26],
+        [mid - 191, V * 0.31],
+        [mid + 191, V * 0.47],
+      ];
+  shuffled(r, spots).forEach(([x, y], i) => {
+    const s = (wide ? 30 : 24) * u * between(r, 0.8, 1.2);
+    h += sprite('bg-twinkle', x * u - s / 2, y * u - s / 2, s, s, '-20 -20 40 40', GLINT, {
+      '--d': '7s',
+      '--delay': `${fx(-i * 1.7)}s`,
+    });
+  });
+  // (the win's first pieces go here, over all of that: while there are any, the birds sing)
+  h += '<div class="bt-behind"></div>';
+  // the flowers in front
+  const [bw, bh] = [Math.min(U, 440), 100];
+  h += sprite(
+    'bt-still',
+    (mid - bw / 2) * u,
+    (foot - bh + 5) * u,
+    bw * u,
+    bh * u,
+    `${fx(-bw / 2)} ${5 - bh} ${fx(bw)} ${bh}`,
+    bouquet(wide)
+  );
+  // the pair of birds, on a rose each, a heart and a tulip between them
+  const pair = wide ? { x: 106, y: 0, k: 0.82 } : { x: 110, y: 84, k: 0.72 };
+  if (!wide)
+    h += [-1, 1].map((s) => rosette('pink', (mid + s * pair.x) * u, (foot - 45) * u, 0.8 * u)).join('');
+  const parts = bird([SILK.red, SILK.orange, SILK.teal, SILK.blue, SILK.teal, SILK.green]);
+  h +=
+    perched(parts, (mid - pair.x) * u, (foot - pair.y) * u, pair.k * u, 1, 0) +
+    perched(parts, (mid + pair.x) * u, (foot - pair.y) * u, pair.k * u, -1, -4.3);
+  const hk = (wide ? 0.72 : 0.8) * u;
+  h += sprite(
+    wide ? 'bt-tulip' : 'bt-tulip bt-gives-way', // (on a phone the win's peacock stands there)
+    mid * u - 40 * u,
+    (foot - 136) * u,
+    80 * u,
+    82 * u,
+    '-40 -84 80 82',
+    sewn('leaf', -2, -4, -52, 0.8) +
+      sewn('leaf', 2, -4, 52, 0.8) +
+      stem('M0 0V-22', SILK.green, 3.2) +
+      sewn('tulip-teal', 0, -18, 0, 1)
+  );
+  h += sprite(
+    'bt-heart',
+    mid * u - 44 * hk,
+    foot * u - 75 * hk,
+    88 * hk,
+    79 * hk,
+    '-44 -75 88 79',
+    heart(SILK.red, SILK.gold, SILK.teal)
+  );
+  return h;
+}
+/** A big flower that turns, its middle at (x, y) px and `k` px a unit: its ring one way and its heart the other. */
+const rosette = (name, x, y, k) =>
+  sprite('bt-ring', x - 56 * k, y - 56 * k, 112 * k, 112 * k, '-56 -56 112 112', sewn(`${name}-ring`, 0, 0)) +
+  sprite(
+    'bt-ring bt-eye',
+    x - 23 * k,
+    y - 23 * k,
+    46 * k,
+    46 * k,
+    '-23 -23 46 46',
+    sewn(`${name}-heart`, 0, 0)
+  );
+
+// ---------- the win ----------
+
+/** `m` places along an oval's edge, evenly: `a` across and `b` up from (0, 0), from `-to` round over the top to `to` (degrees, 0 is up). [x, y] each. */
+function alongOval(m, a, b, to) {
+  const pts = [];
+  let far = 0;
+  for (let i = 0; i <= 240; i++) {
+    const t = (((i / 240) * 2 - 1) * to * Math.PI) / 180;
+    const [x, y] = [a * Math.sin(t), -b * Math.cos(t)];
+    if (i) far += Math.hypot(x - pts[i - 1][0], y - pts[i - 1][1]);
+    pts.push([x, y, far]);
+  }
+  return Array.from({ length: m }, (_, i) => pts.find((p) => p[2] >= (far * i) / (m - 1) - 0.001));
+}
+
+/**
+ * A peacock that's sewn in a second and then fans out its tail. It stands at
+ * (x, y) and is `k` times its usual size; its tail reaches `a` to each side
+ * and `b` up, round to `to` degrees; its feathers' eyes are `eyes` times
+ * their usual size, and there's a shorter row of them, `inner` times as long
+ * and with `fewer` in it. `way`: -1 if it looks to the left. All in units, `u`
+ * px each. Returns [the peacock, the glints on its feathers].
+ */
+function showOff({ x, y, k, a, b, to, eyes, inner, fewer, way = 1 }, u) {
+  const [ox, oy] = [x * u, (y - 44 * k) * u]; // where its tail grows from
+  let [out, glints] = ['', ''];
+  // the tail: long feathers whose eyes are on an oval, and shorter ones between them
+  const round = Math.PI * Math.sqrt((a * a + b * b) / 2) * (to / 90); // (how long that oval's edge is, about)
+  const most = Math.round(round / (88 * eyes) / 2) * 2 + 1;
+  const rows = [
+    [most, 1, eyes],
+    [most - fewer, inner, eyes * 0.86],
+  ];
+  rows.forEach(([count, part, q], tier) => {
+    /** How far feather number `i` is from the middle one. */
+    const aside = (i) => Math.abs(i - (count - 1) / 2);
+    alongOval(count, a * part, b * part, to)
+      .map(([fxx, fy], i) => [fxx, fy, i])
+      // (the ones at the sides first, so that those in the middle are on top)
+      .sort((m, n) => aside(n[2]) - aside(m[2]))
+      .forEach(([fxx, fy, i]) => {
+        const l = Math.hypot(fxx, fy) + 5;
+        const w = 78 * q;
+        out += sprite(
+          'bt-feather',
+          ox - (w / 2) * u,
+          oy - l * u,
+          w * u,
+          l * u,
+          `${fx(-w / 2)} ${fx(-l)} ${fx(w)} ${fx(l)}`,
+          feather(l, q),
+          {
+            '--a': deg((Math.atan2(fxx, -fy) * 180) / Math.PI),
+            '--t': `${fx(1 + tier * 0.16 + aside(i) * 0.012)}s`,
+          }
+        );
+        if (tier) return;
+        // a glint on every eye, one after another
+        const s = 34 * u;
+        const at = 1 - 41 / l;
+        glints += sprite(
+          'bt-glint',
+          ox + fxx * at * u - s / 2,
+          oy + fy * at * u - s / 2,
+          s,
+          s,
+          '-20 -20 40 40',
+          GLINT,
+          { '--t': `${fx(1.95 + ((i * 7) % count) * (0.9 / count))}s` }
+        );
+      });
+  });
+  // the bird, sewn from its feet up: a window that slides up over it, and it the other way, so that it stays where it is
+  const { body, head } = peacock();
+  const [bw, bh] = [120 * k * u, 192 * k * u];
+  /** A part of it (`art`), with a class: cut out of the drawing at [l, t], `w` x `h`. */
+  const part = (cls, art, [l, t, w, h]) =>
+    sprite(cls, (l + 60) * k * u, (t + 190) * k * u, w * k * u, h * k * u, `${l} ${t} ${w} ${h}`, art);
+  out += el(
+    'bt-made',
+    {
+      left: `${fx(ox - bw / 2)}px`,
+      top: `${fx(y * u - bh + 2 * k * u)}px`,
+      width: `${fx(bw)}px`,
+      height: `${fx(bh)}px`,
+    },
+    el(
+      'bt-made-in',
+      { inset: 0 },
+      el(
+        'bt-peacock',
+        { inset: 0, transform: `scaleX(${way})` },
+        part('bt-still', body, [-60, -146, 120, 148]) + part('bt-crown', head, [-24, -190, 60, 66])
+      )
+    )
+  );
+  // and the needle that sews it, to and fro, up and up
+  const n = 0.62 * k * u;
+  out += el(
+    'bt-dart',
+    { left: `${fx(ox)}px`, top: `${fx(y * u)}px`, '--up': `${fx(-bh)}px` },
+    el('bt-to-and-fro', { '--x': `${fx(40 * k * u)}px` }, threaded('bt-dart-in', n, SILK.gold))
+  );
+  return [out, glints];
+}
+
+/** The win: a peacock is sewn in a second (two, on a wide screen: one either side of the Level Complete card) and fans out its tail. */
+function embroideryWin(r, W, H) {
+  const p = layout.thread;
+  if (!p) return '';
+  const { u, U, V, wide, row, foot, tree: side } = p;
+  // (how far a tail can reach to the side, on a wide screen)
+  const reach = wide && Math.min(U / 2 - side.x - 5, 230);
+  const stages = wide
+    ? [-1, 1].map((s) => ({
+        x: U / 2 + s * side.x,
+        y: row - 24,
+        k: 0.92,
+        a: reach,
+        b: Math.min(V * 0.8, reach * 2.4),
+        to: 92,
+        eyes: 0.95,
+        inner: 0.66,
+        fewer: 5,
+        way: -s,
+      }))
+    : [
+        {
+          x: U / 2,
+          y: foot - 52,
+          k: 0.86,
+          a: U / 2 - 8,
+          b: foot - 90 - V * 0.055,
+          to: 79,
+          eyes: 1.12,
+          inner: 0.52,
+          fewer: 9,
+        },
+      ];
+  const shows = stages.map((stage) => showOff(stage, u));
+  // the other flowers go dark, so that the tail stands out
+  const behind = el('bt-dusk', { inset: 0 }) + shows.map(([bird]) => bird).join('');
+  const front = shows.map(([, glints]) => glints).join('');
+  return [behind, front];
+}
+
+export const THREAD_DESIGNS = { embroidery };
+export const THREAD_WINS = { embroidery: { speed: 1, into: ['.bt-behind'], draw: embroideryWin } };
+export const THREAD_SEEDS = { embroidery: 97 };
