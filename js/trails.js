@@ -90,7 +90,10 @@ const piece = (shape, how, n, size, life, reach = 0, more = {}) => ({
 // a light wheel. pick: thrown out where a letter is picked. move: left behind
 // along a swipe, one (picked at random) every `step` em of the way.
 // oneColour: a pick's pieces are all the same colour. thread: and so is what
-// the swipe leaves behind, until the next letter.
+// the swipe leaves behind, until the next letter. overLine: other colours for
+// what a swipe leaves behind, where that lies right on the wheel's line. The
+// line's own (ACCENT) isn't one: with Neon Everywhere the line is nearly solid,
+// and nothing in its colour shows on it.
 const FAMILIES = {
   // glints in the theme's own colours: the look for any theme without another
   sparkles: {
@@ -343,7 +346,8 @@ const FAMILIES = {
   },
   // the radio: a wave from each letter, and dots and dashes along the swipe
   signals: {
-    colours: [ACCENT, ACCENT2, PALE],
+    colours: [ACCENT, ACCENT2, TEXT],
+    overLine: [ACCENT2, TEXT],
     pick: [
       piece('ripple', 'spread', 1, [9, 12], [480, 640], 0, { wide: [1.3, 1.45], s: [0.6, 1], o: 0.95 }),
       piece('ripple', 'spread', 1, [12, 16], [800, 1000], 0, { wide: [1.7, 1.95], s: [0.5, 1], o: 0.7 }),
@@ -469,10 +473,11 @@ function settle(colour) {
 }
 
 /**
- * The look for the theme showing now: { pick, move, step, colours, oneColour }
+ * The look for the theme showing now: { pick, move, step, colours, overLine, oneColour }
  * with the colours settled for this theme (its own list, or the family's for
- * a light or a dark wheel). The shapes drawn for the last theme are dropped:
- * their colours were that theme's.
+ * a light or a dark wheel), and overLine the same as colours where the family has
+ * none. The shapes drawn for the last theme are dropped: their colours were that
+ * theme's.
  */
 function currentLook() {
   const root = document.documentElement;
@@ -487,7 +492,8 @@ function currentLook() {
       ? family.colours
       : family.colours[root.dataset.scheme] || family.colours.dark);
   lookFor = key;
-  look = { ...family, colours: listed.map(settle) };
+  const colours = listed.map(settle);
+  look = { ...family, colours, overLine: family.overLine?.map(settle) || colours };
   stamps.clear();
   return look;
 }
@@ -674,20 +680,22 @@ const SHAPES = {
     c.fillStyle = g;
     SHAPES.drop(c);
   },
-  // a stitch of thread: a bar with round ends, paler along its top
-  stitch(c) {
+  // a stitch of thread: a bar with round ends, paler along its top. Its dark edge
+  // is what shows a gold one on the wheel's gold line (nearly solid with Neon Everywhere)
+  stitch(c, colour) {
     c.lineCap = 'round';
-    c.lineWidth = 0.3;
-    c.beginPath();
-    c.moveTo(0.17, 0.5);
-    c.lineTo(0.83, 0.5);
-    c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,0.45)';
-    c.lineWidth = 0.07;
-    c.beginPath();
-    c.moveTo(0.2, 0.43);
-    c.lineTo(0.8, 0.43);
-    c.stroke();
+    for (const [wide, from, y, shade] of [
+      [0.42, 0.21, 0.5, 'rgba(0,0,0,0.42)'],
+      [0.27, 0.17, 0.5, colour],
+      [0.07, 0.2, 0.43, 'rgba(255,255,255,0.45)'],
+    ]) {
+      c.lineWidth = wide;
+      c.strokeStyle = shade;
+      c.beginPath();
+      c.moveTo(from, y);
+      c.lineTo(1 - from, y);
+      c.stroke();
+    }
   },
   // a streak of light (the neon themes, Shortwave), glowing: it lies along the way it flies
   dash(c, colour) {
@@ -1021,7 +1029,7 @@ export const Trails = {
   /** The finger is at `spot` now: a piece is left for every `step` of the way since the last one. */
   move(layer, spot) {
     if (!ready(layer)) return;
-    const { move, colours, step = 5.5, thread } = currentLook();
+    const { move, overLine, step = 5.5, thread } = currentLook();
     if (!last) last = { ...spot };
     const far = Math.hypot(spot.x - last.x, spot.y - last.y);
     const share = richness();
@@ -1032,7 +1040,7 @@ export const Trails = {
     const full = stage.pieces.length >= MAX_PIECES * share;
     if (spot.x < -4 || spot.x > 104 || spot.y < -4 || spot.y > 104 || full) return;
     // (a colour kept from another theme's look isn't one of these: then any will do)
-    const colour = thread && colours.includes(threadColour) ? threadColour : any(colours);
+    const colour = thread && overLine.includes(threadColour) ? threadColour : any(overLine);
     spawn(any(move), spot.x, spot.y, colour, 0, 1, 0, lasting(LINGER.move, share), way);
   },
 
