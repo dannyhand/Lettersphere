@@ -401,7 +401,7 @@ function drawWin(r, W, H) {
   // cranes, one after another, their wings beating
   for (let i = 0; i < 3; i++) {
     const w = M * between(r, 0.2, 0.27);
-    /** One of its wings; far: the one on its other side. */
+    /** One of the crane's wings; far: the one on its other side. */
     const wing = (far) =>
       el(
         `blossom-beat${far ? ' blossom-beat-far' : ''}`,
@@ -1148,7 +1148,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (blossom.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

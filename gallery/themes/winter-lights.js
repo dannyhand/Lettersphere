@@ -616,7 +616,10 @@ const alongString = ([x0, y0, x1, y1, sag, n]) =>
     return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + 4 * sag * t * (1 - t), i % 2 ? 7 : -7];
   });
 
-/** Its wire, and the caps that the bulbs (of size q) are screwed into. */
+/**
+ * The wire of a string of lights (string: as for alongString), and the caps that its bulbs (of size
+ * q) are screwed into.
+ */
 const stringWire = (string, q) => {
   const [x0, y0, x1, y1, sag] = string;
   let h = `<path d="M${fx(x0)} ${fx(y0)}Q${fx((x0 + x1) / 2)} ${fx((y0 + y1) / 2 + sag * 2)} ${fx(x1)} ${fx(y1)}" style="fill:none;stroke:#2c5e49;stroke-width:1.8"/>`;
@@ -1018,7 +1021,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (winter-lights.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

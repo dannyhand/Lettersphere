@@ -580,7 +580,9 @@ function playBall(r, t) {
   let bounced = false;
   const low = Math.min(guides[0][1], ...slings.map((s) => s[0][1])) - ball * 2;
   // the ball touches something at (px, py): put it just outside (`reach` away)
-  // and bounce it off, keeping `keep` of its speed; `kick`: at least this fast
+  // and bounce it off, keeping `keep` of its speed; `kick`: at least this fast.
+  // Returns whether it did (it doesn't when the ball was already on its way
+  // out)
   const bounce = (px, py, reach, keep, kick = 0) => {
     const d = Math.hypot(x - px, y - py) || 1;
     const nx = (x - px) / d;
@@ -596,7 +598,7 @@ function playBall(r, t) {
     vy += (out - into) * ny;
     return true;
   };
-  // bounce off the line x1, y1, x2, y2 if the ball is touching it
+  // bounce off the line x1, y1, x2, y2 if the ball is touching it; returns whether it did
   const line = (x1, y1, x2, y2, keep, kick) => {
     const [px, py] = nearest(x, y, x1, y1, x2, y2);
     return Math.hypot(x - px, y - py) < ball && bounce(px, py, ball, keep, kick);
@@ -940,7 +942,11 @@ function seeded(seed) {
 const fx = (n) => Math.round(n * 100) / 100;
 /** One of the theme's colours, this much of it (in %) and the rest see-through: tint('accent', 12) */
 const tint = (name, pct) => `color-mix(in srgb, var(--${name}) ${pct}%, transparent)`;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (neon-yellow.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

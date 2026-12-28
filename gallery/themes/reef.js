@@ -235,7 +235,10 @@ function drawScene(r, W, H) {
   layout.clam = [W * (clear ?? 0.52), sandY(wide ? 0.68 : 0.58)];
   taken.push([...layout.clam, M * 0.1]);
   art += put(CLAM, ...layout.clam, M * 0.0015);
-  /** A free spot on the sand for something with `R` px round it: [x, y], or nothing if there's none left. */
+  /**
+   * A free spot on the sand for something with `R` px round it: [x, y], or nothing if there's none
+   * left. low, high: how far down the sand to look (see sandY).
+   */
   const spot = (R, low = 0.45, high = 0.92) => {
     for (let k = 0; k < 40; k++) {
       const [x, y] = [W * between(r, 0.05, 0.95), sandY(between(r, low, high))];
@@ -245,7 +248,7 @@ function drawScene(r, W, H) {
       return [x, y];
     }
   };
-  /** Put a thing on the sand, if there's a free spot. */
+  /** Put a thing (`inner`, drawn about (0, 0)) on the sand, if there's a free spot for it (see spot). */
   const strew = (R, inner, low, high) => {
     const at = spot(R, low, high);
     if (at) art += put(inner, ...at, 1);
@@ -457,6 +460,13 @@ function drawScene(r, W, H) {
     }
   }
   // fish going about: a pair of butterflyfish, a parrotfish, and a shoal
+  /**
+   * Something that swims right across the screen, over and over: `inner`, an
+   * SVG with the viewBox `box`, shown w x ht px with its top at the height
+   * `top`. secs: how long it takes; delay: when it starts; bob: how long it
+   * takes to rise and sink a little on the way; rest: where it stays (0 to 1
+   * of the way across) if less motion is asked for.
+   */
   const swimmer = (cls, top, w, ht, box, inner, secs, delay, rest, bob) =>
     el(
       cls,
@@ -1202,7 +1212,10 @@ function tableCoral(r, w, colour) {
   );
 }
 
-/** Soft things that wave from a foot on (0, 0): n tapering arms, about h long, fanned over `fan` radians each way. */
+/**
+ * Soft things that wave, from a foot on (0, 0) that's `footW` wide: n tapering arms, about h long,
+ * fanned over `fan` radians each way. tip: the colour of a dot at the end of each (left out: none).
+ */
 function arms(r, n, h, fan, footW, colour, tip) {
   let s = '';
   let dots = '';
@@ -1420,7 +1433,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (reef.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

@@ -660,7 +660,10 @@ const wedge = (a0, a1, d0, d1) => {
   ]);
 };
 
-/** Four round petals about (x, y), q across each, as one shape. */
+/**
+ * Four round petals about (x, y), as one shape: each 0.62 q in radius, and that far out. turn: how
+ * far round they're turned (degrees).
+ */
 const quatrefoil = (x, y, q, turn = 0) =>
   [0, 90, 180, 270].map((a) => ring(...go(x, y, a + turn, q * 0.62), q * 0.62)).join('');
 
@@ -967,7 +970,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (temple.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

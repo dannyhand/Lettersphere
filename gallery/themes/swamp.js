@@ -796,7 +796,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
 }
 /** One of the theme's colours, this much of it (in %) and the rest see-through: tint('accent', 12) */
 const tint = (name, pct) => `color-mix(in srgb, var(--${name}) ${pct}%, transparent)`;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (swamp.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

@@ -1488,7 +1488,10 @@ const paperMoonOnStrings = (x, y, k) =>
     },
     `<svg viewBox="0 0 68 ${fx(y / k + 34)}">${line(`M24 0V${fx(y / k - 26)}M42 0V${fx(y / k - 28)}`, '#c8d4f4', 0.9, 0.8)}${put(STAGE_MOON, 34, y / k, 1)}</svg>`
   );
-/** A glint of light about (x, y), `s` px across, coming and going every `secs` seconds. */
+/**
+ * A glint of light about (x, y), `s` px across, coming and going every `secs` seconds. late: when
+ * it begins (below 0: it's already under way).
+ */
 const glint = (x, y, s, late, secs = 3.2) =>
   sprite(
     'theater-twinkle',
@@ -1524,7 +1527,11 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (theater.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

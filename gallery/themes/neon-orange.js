@@ -83,7 +83,7 @@ function drawScene(r, W, H) {
     );
   });
   const edge = R * 1.1;
-  /** A drawing about the record's middle. */
+  /** A drawing about the record's middle, `size` px from there to each side. */
   const onRecord = (cls, size, inner, vars) =>
     sprite(
       cls,
@@ -637,7 +637,7 @@ const RED = '#ff3b1f';
 function recordDisc(R) {
   let grooves = '';
   for (let k = 0.42; k < 0.97; k += 0.045) grooves += ring(0, 0, R * k);
-  /** A wedge of light across the grooves, `a` degrees round and `wide` across. */
+  /** A wedge of light across the grooves, `a` degrees round, and `wide` degrees to each side of that. */
   const shine = (a, wide) =>
     `M${go(0, 0, a - wide, R * 0.4)
       .map(fx)
@@ -861,7 +861,11 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (neon-orange.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

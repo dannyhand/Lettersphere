@@ -1196,7 +1196,7 @@ const RABBIT =
   '<path d="M-24-36C-25-45-16-51-6-50C4-49 8-41 5-34C1-28-10-25-17-28C-21-30-24-33-24-36Z" style="fill:#c4966c"/><path d="M-24-36C-22-39-17-38-14-34C-12-31-12-28-14-27.500C-19-28-24-32-24-36Z" style="fill:#f1ddc4"/>' +
   '<ellipse cx="-11.500" cy="-40" rx="2.500" ry="3" style="fill:#2c1a16"/><circle cx="-12.400" cy="-41.200" r=".9" style="fill:#fff"/><path d="M-25.500-37.500Q-23-39-21.500-37Q-22.500-35-24-35Q-25.800-35.500-25.500-37.500Z" style="fill:#e98a93"/><path d="M-23-34Q-21-32-18.500-32.500" style="fill:none;stroke:#8a5f45;stroke-width:.9;stroke-linecap:round"/><ellipse cx="-6" cy="-33.500" rx="3" ry="2" style="fill:#eda98f;fill-opacity:.6"/>';
 
-/** One of its ears; far: the one on its other side. */
+/** One of the rabbit's ears; far: the one on its other side. */
 const rabbitEar = (far) =>
   far
     ? '<path d="M-1-47C-1-60 6-72 13-73C17-66 13-52 5-45Z" style="fill:#a97a54"/>'
@@ -1342,7 +1342,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (meadow.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

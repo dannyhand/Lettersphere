@@ -919,7 +919,7 @@ const CAT_BODY =
   '<path d="M4 20C2 4 14-4 25 0C37 5 38 22 26 30C16 35 6 32 4 20Z" style="fill:#f2b26b"/><path d="M4 20C2 4 14-4 25 0" style="fill:none;stroke:#c97a37;stroke-width:1.600;stroke-linecap:round"/>' +
   '<path d="M41 12C42 34 20 47-6 44C-18 42-27 38-31 32" style="fill:none;stroke:#e39a4d;stroke-width:11;stroke-linecap:round"/><path d="M-18 42.300C-24 40.500-28 37-31 32" style="fill:none;stroke:#fff3e2;stroke-width:11;stroke-linecap:round"/><path d="M36 21L42.500 24M27.500 32.500L32 38.500M13.500 39L15 46.500" style="stroke:#c97a37;stroke-width:3.400;stroke-linecap:round"/><ellipse cx="-3" cy="27" rx="9" ry="5.600" transform="rotate(-8 -3 27)" style="fill:#fff3e2"/>';
 
-/** Its head, asleep or awake. */
+/** The cat's head, asleep or awake. */
 const catHead = (awake) =>
   '<path d="M-38 7L-37-10L-24-1ZM-6 6L-4-11L-18-2Z" style="fill:#eda55a;stroke:#eda55a;stroke-width:3;stroke-linejoin:round"/><path d="M-35.500 4L-35-6L-27.500-.5ZM-8.500 3L-7-7L-15-1Z" style="fill:#f7b9a8"/>' +
   '<ellipse cx="-22" cy="13" rx="18.500" ry="16" style="fill:#f2b26b"/><path d="M-22-2.500V4M-27.500-1.500L-26 4.500M-16.500-1.500L-18 4.500M-40 11L-34.500 12.500M-4 11L-9.500 12.500" style="stroke:#c97a37;stroke-width:2.200;stroke-linecap:round"/><path d="M-22 14C-15 14-12.500 18-13 22C-14 27-18 28.500-22 28.500C-26 28.500-30 27-31 22C-31.500 18-29 14-22 14Z" style="fill:#fff3e2"/>' +
@@ -963,7 +963,7 @@ const BRANCH_SHADE = (() => {
     [43, 52, 26, 15],
     [40, 50, 118, 14],
   ];
-  /** One leaf. */
+  /** One leaf: growing from (x, y), turned `a` degrees, `l` long. */
   const one = ([x, y, a, l]) =>
     `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C${fx(l * 0.25)} ${fx(-l * 0.34)} ${fx(l * 0.7)} ${fx(-l * 0.3)} ${l} 0 ${fx(l * 0.7)} ${fx(l * 0.3)} ${fx(l * 0.25)} ${fx(l * 0.34)} 0 0Z"/>`;
   return `<svg viewBox="0 0 100 70" style="width:100%;height:100%"><g style="fill:#3d7a35">${leaves.map(one).join('')}<path d="M0 42C24 38 56 30 88 24M34 34Q40 42 43 53" style="fill:none;stroke:#3d7a35;stroke-width:1.6;stroke-linecap:round"/></g></svg>`;
@@ -1065,7 +1065,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (picnic.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

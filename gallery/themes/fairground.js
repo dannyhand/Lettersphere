@@ -667,7 +667,10 @@ const HAIR = [
   'M-3.400-4.300Q-3.400-7.900 0-7.900Q3.400-7.900 3.400-4.300L5.600-3.900Q5.200-3 3.400-3.500H-3.400Z',
 ];
 
-/** One of them (which: any whole number), their neck at (0, 0), about 11 units across. */
+/**
+ * One of the people at the fair (which: any whole number; they're in FOLK), their neck at (0, 0),
+ * about 11 units across.
+ */
 function person(which) {
   const [skin, hair, shirt, how] = FOLK[which % FOLK.length];
   return `<path d="M-5.500 6Q-5.500 0 0 0Q5.500 0 5.500 6Z" style="fill:${shirt}"/><circle cy="-3.400" r="3.300" style="fill:${skin}"/><path d="${HAIR[how]}" style="fill:${hair}"/><path d="M-1.300-3.200v.01M1.300-3.200v.01" style="stroke:#3a2430;stroke-width:1;stroke-linecap:round"/><path d="M-1.300-1.700q1.300 1.200 2.600 0" style="fill:none;stroke:#8f3a3a;stroke-width:.6;stroke-linecap:round"/>`;
@@ -1227,7 +1230,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (fairground.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

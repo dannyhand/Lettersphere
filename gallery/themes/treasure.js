@@ -838,9 +838,9 @@ const BREATHS = 8;
 const WAKES = 7;
 
 /**
- * One of its wings, from its root through its tips ([x, y, z] each): skin
- * between long bones, its edge curving in from each to the next. k: how light
- * it is (the far one is darker).
+ * One of the dragon's wings, from its root through its tips ([x, y, z] each):
+ * skin between long bones, its edge curving in from each to the next. k: how
+ * light it is (the far one is darker).
  */
 function dragonWing(s, root, tips, k) {
   const [light, deep] = DRAGON.wing.map((c) => shade(c, k));
@@ -1059,7 +1059,7 @@ function brazier(s) {
   s.drum(0, 2, 0, 0.4, 0.75, 0.5, 8, '#5d5563', { top: '#c9601c' });
 }
 
-/** Its flames, frame k of 6 (i: which brazier it is, as no two burn alike). */
+/** The flames of a brazier, frame k of 6 (i: which brazier it is, as no two burn alike). */
 function flames(s, i, k) {
   const flick = seeded(400 + i * 40 + k);
   for (const [dx, tall, c, near] of [
@@ -1209,7 +1209,7 @@ function treasure(wide) {
         n: 6,
         from: [x - 0.9, y + 2.3, z - 0.6],
         to: [x + 0.9, y + 4.6, z + 0.1],
-        /** Frame k. */
+        /** The flames at frame k. */
         draw(s, k) {
           s.push(x, y, z);
           flames(s, i, k);
@@ -1221,7 +1221,7 @@ function treasure(wide) {
         n: BREATHS + WAKES,
         from: [-5, 1.6, 8.4],
         to: [5.6, 9.2, 16],
-        /** Frame k: breathing, then waking. */
+        /** The dragon at frame k: breathing, then waking. */
         draw(s, k) {
           if (k < BREATHS) dragon(s, k / (BREATHS - 1), 0);
           else dragon(s, 0, (k - BREATHS + 1) / WAKES);
@@ -1234,7 +1234,7 @@ function treasure(wide) {
         free: true, // (nothing stands in front of it)
         from: [run(0.5)[0] - 0.7, run(0.5)[1], 2.2],
         to: [run(0.5)[0] + 1, run(0.5)[1] + 0.8, 3],
-        /** Frame k. */
+        /** The mouse at frame k. */
         draw(s, k) {
           s.push(...run(0.5));
           mouse(s, k);
@@ -1464,7 +1464,7 @@ const SHOWS = {
     // a star on each side
     for (const side of [-1, 1])
       for (let i = 0; i < 5; i++) {
-        /** A point of it, q from its middle, i fifths of the way round. */
+        /** A point of it, q from its middle, `a` fifths of the way round. */
         const at = (q, a) => [Math.sin((a / 5) * TAU) * q, Math.cos((a / 5) * TAU) * q, side * 0.06];
         s.tri(at(0.17, i), at(0.07, i + 0.5), at(0.07, i - 0.5), '#fff0a8');
         s.tri(at(0, 0), at(0.07, i + 0.5), at(0.07, i - 0.5), '#ffe27a');
@@ -1687,7 +1687,7 @@ function paintNext() {
   if (!worker && !alone)
     try {
       worker = new Worker(import.meta.url, { type: 'module' });
-      worker.onmessage = ({ data }) => painted(data.n, data.pics);
+      worker.onmessage = ({ data }) => painted(data.n, data.pics); // (it has painted something)
       worker.onerror = noWorker; // (it couldn't be loaded, or doesn't know modules)
     } catch {
       alone = true; // (no workers here, or this file is from another site)

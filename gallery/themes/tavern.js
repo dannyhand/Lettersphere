@@ -1766,6 +1766,7 @@ const CANDLE_BOTTLE =
 
 // The logs of the fire, 120 x 40, standing on y = 0: what's behind the flames
 // (a log, the bed of embers), and what's in front (two more, and the irons).
+/** The sawn end of a log, its middle at (x, y) and q from there to its edge, with its rings. */
 function LOG_END(x, y, q) {
   return (
     oval(x, y, q, '#a8703f', q * 1.05) +
@@ -2012,7 +2013,11 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (tavern.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

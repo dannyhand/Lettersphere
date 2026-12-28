@@ -167,7 +167,11 @@ export function shipsPassing(w, h, seed = 4) {
   const r = seeded(seed);
   const m = Math.min(w, h);
   let ships = '';
-  /** Something that crosses: its place down the box, width, seconds, and which part of the way it starts. */
+  /**
+   * Something that crosses the box over and over (`inside`: its drawing, seen through `view`),
+   * `wide` px wide. y: how far down the box; secs: how long it takes; start: how much of its way it
+   * has already gone at the beginning (0 to 1).
+   */
   const cross = (y, wide, secs, start, inside, view) =>
     sprite('ringworld-cross', 0, h * y, wide, wide * 0.4, view, inside, { '--d': `${secs}s`, '--delay': `${fx(-secs * start)}s`, '--from': `${fx(-wide * 1.1)}px`, '--to': `${fx(w + wide * 0.1)}px` });
   ships += cross(0.08, m * 0.28, 9, 0.35, RING_SHIP, '-64 -17 86 34');

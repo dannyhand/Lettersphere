@@ -571,12 +571,12 @@ function gear(n, pitch, tone) {
   return s;
 }
 
-/** A screw head, R across, centred on (x, y): blued steel with a slot. */
+/** A screw head about (x, y), R from its middle to its edge: blued steel with a slot, turned `turn` degrees. */
 const screw = (x, y, R, turn) =>
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#5f7fa8;stroke:#2c3f5c;stroke-width:${fx(Math.max(0.6, R * 0.14))}"/>` +
   `<path transform="rotate(${fx(turn)} ${fx(x)} ${fx(y)})" d="M${fx(x - R * 0.8)} ${fx(y)}h${fx(R * 1.6)}" style="stroke:#22314a;stroke-width:${fx(Math.max(0.8, R * 0.22))}"/>`;
 
-/** A jewel bearing, R across, centred on (x, y): a ruby in a gold setting. */
+/** A jewel bearing about (x, y), R from its middle to its edge: a ruby in a gold setting. */
 const jewel = (x, y, R) =>
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#e0b85a;stroke:#9c7526;stroke-width:${fx(Math.max(0.5, R * 0.12))}"/>` +
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R * 0.62)}" style="fill:#d2315a"/>` +
@@ -866,7 +866,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (clockwork.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

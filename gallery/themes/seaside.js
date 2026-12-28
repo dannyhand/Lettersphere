@@ -474,7 +474,7 @@ const SCALLOP = (() => {
     if (i) ribs += `M50 86L${at(i / n, 0.98)}`;
   }
   d += 'Z';
-  /** A band where it stopped growing for a while, k of the way out. */
+  /** A band across the fan, where the shell stopped growing for a while, k of the way out. */
   const growth = (k) => 'M' + Array.from({ length: 17 }, (_, i) => at(0.04 + (i / 16) * 0.92, k)).join('L');
   return {
     d,
@@ -534,7 +534,7 @@ const STARFISH = (() => {
   let d = '';
   let bumps = '';
   const bend = [3, -6, 5, -3, 6];
-  /** A point at `turn` arms round, `out` from the middle. */
+  /** A point at `turn` arms round (and `by` degrees more), `out` from the middle. */
   const at = (turn, out, by = 0) => {
     const a = -Math.PI / 2 + turn * Math.PI * 0.4 + (by * Math.PI) / 180;
     return [fx(50 + Math.cos(a) * out), fx(52 + Math.sin(a) * out)];
@@ -578,7 +578,7 @@ const GULL = (() => {
   const wing = 'M0-9C8-12 16-17 25-16 37-15 49-9 58 1 48-2 38-3 28-1 18 1 10 5 4 9L0 9Z';
   const body =
     'M0-24C4-24 5.4-21 5.2-18 6.6-13 7.4-6 6.6 1 6 8 4.4 12 3.4 15L6.6 25Q0 28-6.6 25L-3.4 15C-4.4 12-6 8-6.6 1-7.4-6-6.6-13-5.2-18-5.4-21-4-24 0-24Z';
-  /** Both wings. */
+  /** Both wings: the one that's drawn (`inner`), and the same one mirrored. */
   const both = (inner) => `${inner}<g transform="scale(-1 1)">${inner}</g>`;
   return (
     '<svg viewBox="-60 -40 120 80">' +
@@ -860,7 +860,7 @@ const FISH_ABOVE =
 /** A turtle swimming, seen from above: its front flippers row. */
 const swimmingTurtle = () => {
   const [back, front, top] = TURTLE;
-  /** One layer of it. */
+  /** One layer of the turtle; cls: the class that moves it, if it moves by itself. */
   const layer = (cls, inner) => `<svg class="${cls}" viewBox="-60 -56 120 112">${inner}</svg>`;
   return (
     layer('', `<ellipse cx="9" cy="11" rx="33" ry="40" style="fill:#0f5a70;fill-opacity:.25"/>${back}`) +
@@ -903,7 +903,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (seaside.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -1015,7 +1019,10 @@ export const flipFlops = (size) => box(size, size, `<svg viewBox="-38 -39 78 78"
 
 // How they're drawn.
 
-/** Where the sun throws the shadow of something lying on the sand: down and to the right, `by` px. */
+/**
+ * The shadow of something lying on the sand (`d`: its outline), thrown `by` units down and to the
+ * right by the sun.
+ */
 const shadowed = (d, by) =>
   `<path d="${d}" transform="translate(${fx(by)} ${fx(by)})" style="fill:#8a6a3c;fill-opacity:.2"/>`;
 
@@ -1084,7 +1091,7 @@ const BEACH_BALL = (() => {
   let panels = '';
   const colours = ['#e8604f', '#fffaf0', '#f6c955', '#fffaf0', '#1ba3b8', '#fffaf0'];
   for (let i = 0; i < 6; i++) {
-    /** The point the i-th seam reaches at the edge, and the one it bends towards. */
+    /** The point that the k-th seam reaches at the edge, and the one it bends towards. */
     const seam = (k) => [go(0, 0, k * 60 + 12, 50), go(px * 0.7, py * 0.7, k * 60 + 2, 34)];
     const [[a, ca], [b, cb]] = [seam(i), seam(i + 1)];
     panels += `<path d="M${px} ${py}Q${ca.map(fx).join(' ')} ${a.map(fx).join(' ')}A50 50 0 0 1 ${b.map(fx).join(' ')}Q${cb.map(fx).join(' ')} ${px} ${py}Z" style="fill:${colours[i]}"/>`;

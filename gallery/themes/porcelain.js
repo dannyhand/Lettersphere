@@ -735,7 +735,7 @@ const CANAL =
     .map(([x, y, k, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${TULIP}</g>`)
     .join('');
 
-/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. This solid (0 to 1) is how strong its paint is. */
+/** A plate, its rim R from (cx, cy): a band of lattice with a peony in each of six panels, and the canal in the middle. solid (0 to 1): how strong its paint is. */
 function chinaPlate(cx, cy, R, solid) {
   const q = R / 100;
   /** A point so far out (100 is the rim) and `a` degrees round. */
@@ -866,7 +866,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (porcelain.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

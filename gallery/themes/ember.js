@@ -682,7 +682,10 @@ const fireOf = (i, colours = FIRE_COLOURS) =>
     )
     .join('');
 
-/** A flame, which of FIRES it is, `w` wide and `tall` high, standing at (x, y): it grows and sinks back as it flickers. */
+/**
+ * A flame standing at (x, y), `w` wide and `tall` high, that grows and sinks back as it flickers.
+ * i: which of FIRES it is; cls, vars: the class that makes it come and go, and its times.
+ */
 const lick = (i, x, y, w, tall, cls, vars) =>
   el(
     cls,
@@ -717,7 +720,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (ember.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

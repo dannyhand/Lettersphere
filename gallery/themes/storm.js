@@ -661,7 +661,7 @@ function cloudBank(r, W, M, y, s, id) {
   return lumps;
 }
 
-/** Poles with a wire along them, from the far one to the near one: [x, y, height] each. */
+/** Poles with two wires along them, from the far one to the near one: [x, y, height] each. */
 function powerLine(poles) {
   let h = '';
   let wires = '';
@@ -744,7 +744,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (storm.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -865,7 +869,10 @@ const cloudLayers = (r, w, M, list) =>
     })
     .join('');
 
-/** Rain coming in on the wind over a box of `w` x `h` px: a sheet of it, turned, big enough to cover the corners. */
+/**
+ * Rain coming in on the wind over a box of `w` x `h` px: a sheet of it, turned, big enough to cover
+ * the corners. long: how long its streaks are (px); strong: how well they show (0 to 1).
+ */
 function slantedRain(r, w, h, long, strong = 0.4) {
   const [rw, rh] = [w + h * 0.24, h + w * 0.24];
   return `<div class="storm-squall" style="left:${fx((w - rw) / 2)}px;top:${fx((h - rh) / 2)}px;width:${fx(rw)}px;height:${fx(rh)}px">${rainSheet(r, rw, rh, long, 1500, `stroke:#dfe9f7;stroke-opacity:${strong};stroke-width:1.4`, 0.42)}</div>`;

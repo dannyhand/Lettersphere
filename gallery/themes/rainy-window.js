@@ -351,7 +351,10 @@ function drawWin(r, W, H) {
 
 // ---------------- one thing at a time ----------------
 
-/** Something standing on a table, about (0, 0), with its shadow, in a box of `size` px: `wide` units across. */
+/**
+ * Something standing on a table, with its shadow, in a box of `size` px. art: its drawing, `wide` x
+ * `high` units, standing on (0, 0); more: what goes over it, such as steam.
+ */
 const standing = (size, wide, high, art, more = '') =>
   box(
     size,
@@ -1229,7 +1232,11 @@ function oval(cx, cy, rx, ry, turn = 0) {
   const arc = `A${fx(rx)} ${fx(ry)} ${fx(turn)} 1 1 `;
   return `M${fx(cx - x)} ${fx(cy - y)}${arc}${fx(cx + x)} ${fx(cy + y)}${arc}${fx(cx - x)} ${fx(cy - y)}Z`;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (rainy-window.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

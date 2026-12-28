@@ -905,7 +905,7 @@ function mill(s) {
   s.drum(0, 3.6, 0, 1, 0, 1.1, 6, '#7a4a32', { cols: ['#7a4a32', '#6b3f2b'] });
 }
 
-/** Its four sails, turned by `a` (they're 3.7 up, and 1.1 in front of its middle). */
+/** The windmill's four sails, turned by `a` (they're 3.7 up, and 1.1 in front of its middle). */
 function millSails(s, a) {
   s.push(0, 3.7, -1.1, { roll: -a });
   for (let q = 0; q < 4; q++) {
@@ -923,7 +923,7 @@ function sheep(s, r) {
   for (const x of [-0.32, 0.32]) for (const z of [-0.2, 0.2]) s.box(x, 0, z, 0.12, 0.35, 0.12, '#3b332c');
 }
 
-/** Its head: up (k = 0), halfway (1) or down in the grass (2). */
+/** A sheep's head: up (k = 0), halfway (1) or down in the grass (2). */
 function sheepHead(s, k) {
   s.push(0.55, 0.78, 0, { roll: -0.15 - k * 0.5 });
   s.box(0.22, -0.14, 0, 0.44, 0.28, 0.26, '#3f362e');
@@ -1145,7 +1145,7 @@ function castle(wide) {
         n: 8,
         from: [-60, -0.7, 9],
         to: [60, -0.4, 18],
-        /** Frame k. */
+        /** The water at frame k. */
         draw(s, k) {
           for (let x = -42; x < 42; x++)
             for (let z = 9; z < 18; z += 0.5) {
@@ -1165,7 +1165,7 @@ function castle(wide) {
           free: true, // (nothing ever stands in front of them)
           from: [x - 1.1, y, z - 0.45],
           to: [x + 1.1, y + 0.9, z + 0.45],
-          /** Frame k: 4 of it going right, then 4 going left. */
+          /** The duck at frame k: 4 of it going right, then 4 going left. */
           draw(s, k) {
             s.push(x, y, z, { turn: k < 4 ? -0.1 : Math.PI + 0.1 });
             duck(s, k % 4, i > 0);
@@ -1179,7 +1179,7 @@ function castle(wide) {
         n: 6,
         from: [CASTLE_AT[0] + x - 0.1, CASTLE_AT[1] + y - 1.1, CASTLE_AT[2] + z - 0.4],
         to: [CASTLE_AT[0] + x + long, CASTLE_AT[1] + y + 0.3, CASTLE_AT[2] + z + 0.4],
-        /** Frame k. */
+        /** The flag at frame k of its waving. */
         draw: (s, k) => atCastle(s, () => castleFlag(s, i, k)),
       })),
       // the windmill's sails: a quarter turn, and it's as it was
@@ -1188,7 +1188,7 @@ function castle(wide) {
         n: 8,
         from: [MILL[0] - 5, 0, MILL[1] - 3],
         to: [MILL[0] + 5, 14, MILL[1] - 1],
-        /** Frame k. */
+        /** The sails at frame k. */
         draw(s, k) {
           s.push(MILL[0], height(...MILL) - 0.4, MILL[1], { s: MILL_SIZE });
           millSails(s, (k / 8) * (Math.PI / 2));
@@ -1201,7 +1201,7 @@ function castle(wide) {
         n: 3,
         from: [x - 1.1, height(x, z) - 0.1, z - 1.1],
         to: [x + 1.1, height(x, z) + 1.3, z + 1.1],
-        /** Frame k. */
+        /** The sheep's head at frame k. */
         draw: (s, k) => atSheep(s, i, () => sheepHead(s, k)),
       })),
       // the gate: its bars go up (only for a win; the page draws the light inside)
@@ -1210,7 +1210,7 @@ function castle(wide) {
         n: 7,
         from: [CASTLE_AT[0] - 0.9, CASTLE_AT[1], CASTLE_AT[2] - 4.4],
         to: [CASTLE_AT[0] + 0.9, CASTLE_AT[1] + 3.1, CASTLE_AT[2] - 3.5],
-        /** Frame k. */
+        /** The gate at frame k: shut at 0, open at 6. */
         draw: (s, k) => atCastle(s, () => gateBars(s, (k / 6) * 2.5)),
       },
     ],
@@ -1679,7 +1679,7 @@ function paintNext() {
   if (!worker && !alone)
     try {
       worker = new Worker(import.meta.url, { type: 'module' });
-      worker.onmessage = ({ data }) => painted(data.n, data.pics);
+      worker.onmessage = ({ data }) => painted(data.n, data.pics); // (it has painted something)
       worker.onerror = noWorker; // (it couldn't be loaded, or doesn't know modules)
     } catch {
       alone = true; // (no workers here, or this file is from another site)

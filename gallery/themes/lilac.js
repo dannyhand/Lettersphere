@@ -131,6 +131,7 @@ function drawScene(r, W, H) {
   );
   // at the bottom the clusters stand up, as they do on the bush, in the shade
   // (which also keeps the buttons over them easy to see)
+  /** The clusters and leaves of one bottom corner. items: as for a branch. */
   const bunch = (items) =>
     items
       .map(
@@ -694,7 +695,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (lilac.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

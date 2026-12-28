@@ -72,6 +72,10 @@ function drawScene(r, W, H) {
   });
 
   // ---- the sea bed: far ridge, near ridge with vents and worms, rocks at the front
+  /**
+   * The points along a ridge: about `y` of the way down the screen, each up to
+   * `wob` (of M) higher or lower, and `step` (of M) apart.
+   */
   const ridge = (y, wob, step) => {
     const pts = [];
     const n = Math.max(6, Math.round(W / (M * step)));
@@ -832,6 +836,10 @@ function whale(colour, lights = null) {
     `<circle cx="27" cy="2.4" r="1.15" style="fill:#07212d"/><circle cx="27.3" cy="2.1" r=".4" style="fill:#e0f5fa"/>` +
     `<path d="M18 9C17 18 10 27 0 31C-1 23 5 14 9 8.6Z" style="fill:#13404f"/>`;
   // rows of light: along its back, its side and its flipper
+  /**
+   * One spot of light about (x, y), in the colour c (a name in GLOW): R in
+   * radius, with a faint glow round it.
+   */
   const spot = (x, y, R, c) =>
     `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R * 3.2)}" style="fill:url(#deep-sea-g-${c})"/>`;
   for (let i = 0; i < 15; i++) {
@@ -1006,7 +1014,11 @@ function seeded(seed) {
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
 const fx = (n) => Math.round(n * 100) / 100;
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (deep-sea.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

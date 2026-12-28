@@ -114,7 +114,7 @@ function drawScene(r, W, H) {
         [0.7, 0.13, 0.22],
         [1.02, 0.16, 0.26],
       ];
-  /** Those, in pixels. */
+  /** Those peaks, in pixels. */
   const px = (list) => list.map(([x, t, w]) => [W * x, M * t, M * w]);
   // pines along the far shore, too far off to tell apart
   let wood = `M0 ${fx(hz + 1)}`;
@@ -717,7 +717,11 @@ function seeded(seed) {
 function fx(n) {
   return Math.round(n * 100) / 100;
 }
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (aurora.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

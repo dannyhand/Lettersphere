@@ -176,7 +176,7 @@ const SHOWS = {
     // a star on each side
     for (const side of [-1, 1])
       for (let i = 0; i < 5; i++) {
-        /** A point of it, q from its middle, i fifths of the way round. */
+        /** A point of it, q from its middle, `a` fifths of the way round. */
         const at = (q, a) => [Math.sin((a / 5) * TAU) * q, Math.cos((a / 5) * TAU) * q, side * 0.06];
         s.tri(at(0.17, i), at(0.07, i + 0.5), at(0.07, i - 0.5), '#fff0a8');
         s.tri(at(0, 0), at(0.07, i + 0.5), at(0.07, i - 0.5), '#ffe27a');
