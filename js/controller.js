@@ -52,7 +52,7 @@ const LET_GO = 0.4; // and it goes on until it's back here
 const SETTLE = 45; // ms it points at a letter before that's picked: the start of a push isn't always straight
 const PASSING = 80; // ms, when it came round from another letter: it may be on its way past this one
 const HELD = 450; // ms the right button is held to take all the letters back
-const CALM = 600; // ms after the last letter was taken back in which another press doesn't leave the level
+const NOT_YET = 600; // ms after the last letter was taken back in which another press doesn't leave the level
 
 // The D-pad held down: ms before it moves again, then between moves, and between them once it's been a while.
 const REPEAT = { first: 380, then: 100, fast: 48, after: 1400 };
@@ -68,7 +68,7 @@ const THINGS =
 
 let host = null;
 const pads = new Map(); // a controller's place in the browser's list -> what it did last (see read)
-let asked = false; // is there another frame to come?
+let asked = false; // is there another look at the controllers to come?
 let last = 0; // the time of the last one
 let busy = 0; // the last time that a button was down, a stick was pushed or the ring moved
 let seen = 0; // the last time that the page was looked at
@@ -136,8 +136,11 @@ function frame(now) {
     pads.clear();
     return rest();
   }
-  handle(all, now);
-  listen();
+  try {
+    handle(all, now);
+  } finally {
+    listen(); // (whatever went wrong: a controller that does nothing any more would be worse)
+  }
 }
 
 /** What was pressed since the last look, and the highlight's place on the screen. */
@@ -374,7 +377,7 @@ function goBack(wheel, now) {
     if (!wheel.typing) emptied = now;
     return;
   }
-  if (wheel && now - emptied < CALM) return; // (one press too many while taking letters back)
+  if (wheel && now - emptied < NOT_YET) return; // (one press too many while taking letters back)
   host.back();
 }
 
@@ -686,7 +689,9 @@ function tap(el) {
 
 // ---------------- the ring round what's highlighted ----------------
 
-const GAP = 6; // px from a thing to the outside of its ring
+const GAP = 6; // px from a thing to the outside of its ring...
+const ROUND_GAP = 10; // ...and from a round button, which may have a ring of its own (Hint does, with free hints left)
+let gap = GAP; // the one of the two that what's highlighted now has
 const GLIDE = 110; // ms the ring takes to the next thing
 let ring = null; // the ring's element, once there is one
 let ringBox = null; // where it is now
@@ -702,23 +707,26 @@ function showRing(from, box) {
     document.body.append(ring);
   }
   ring.hidden = false;
-  glide = from && !Motion.reduced ? { from, to: around(box), start: performance.now() } : null;
   // (its corners go with those of the thing it goes round: css, .pick-ring)
   const [, round, unit] = getComputedStyle(picked).borderRadius.match(/^([\d.]+)(px|%)$/) ?? [0, 0, 'px'];
+  const button = picked.matches('.round-btn');
+  gap = button ? ROUND_GAP : GAP;
+  ring.classList.toggle('apart', button);
   ring.style.setProperty('--round', round + unit);
-  ring.style.setProperty('--out', unit === '%' ? '0px' : `${GAP}px`);
+  ring.style.setProperty('--out', unit === '%' ? '0px' : `${gap}px`);
+  glide = from && !Motion.reduced ? { from, to: around(box), start: performance.now() } : null;
   ringBox = null; // (placed by the next frame, at the latest)
 }
 
 /** The ring's box round a thing's: a little outside it, but in the window. */
 function around(box) {
-  const x = Math.max(2, box.x - GAP);
-  const y = Math.max(2, box.y - GAP);
+  const x = Math.max(2, box.x - gap);
+  const y = Math.max(2, box.y - gap);
   return new DOMRect(
     x,
     y,
-    Math.min(innerWidth - 2, box.right + GAP) - x,
-    Math.min(innerHeight - 2, box.bottom + GAP) - y
+    Math.min(innerWidth - 2, box.right + gap) - x,
+    Math.min(innerHeight - 2, box.bottom + gap) - y
   );
 }
 
@@ -748,7 +756,7 @@ function follow(now, ms) {
   ring.classList.toggle('gone', !inView(box, view));
   // (scrolled halfway under the top bar: that much of the ring is cut off as well)
   const cut = [view.y - next.y, next.right - view.right, next.bottom - view.bottom, view.x - next.x].map(
-    (d) => Math.max(0, d - GAP - 2)
+    (d) => Math.max(0, d - gap - 2)
   );
   ring.style.clipPath = cut.some(Boolean) ? `inset(${cut.map((d) => `${d.toFixed(1)}px`).join(' ')})` : '';
   // (a number in the corner of a round button stays readable: the ring goes behind it)

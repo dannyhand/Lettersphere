@@ -5861,9 +5861,17 @@ body.help-new .stat-help svg {
   border: 1.5px solid var(--bg);
   box-shadow:
     inset 0 0 0 3px var(--text),
-    inset 0 0 0 4.5px var(--bg);
+    inset 0 0 0 4.5px var(--bg),
+    0 0 16px 1px color-mix(in srgb, var(--text) 45%, transparent);
   pointer-events: none;
   will-change: translate;
+}
+/* (round a round button it stands apart, which is as easy to see as a glow; and
+   where the number in a button's corner cuts it, a glow would be cut too) */
+.pick-ring.apart {
+  box-shadow:
+    inset 0 0 0 3px var(--text),
+    inset 0 0 0 4.5px var(--bg);
 }
 .pick-ring.gone {
   visibility: hidden;
