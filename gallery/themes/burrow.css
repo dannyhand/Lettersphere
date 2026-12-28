@@ -1,0 +1,722 @@
+/*! Burrow, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for burrow.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.burrow {
+  position: relative;
+}
+.burrow-scene,
+.burrow-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.burrow-scene {
+  background: #4b3714;
+}
+.burrow > * {
+  position: absolute;
+}
+.burrow svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.burrow [class*='burrow-'] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.burrow-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in burrow.js) */
+.burrow-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+/* a part of something that doesn't move by itself */
+.burrow-still {
+  position: absolute;
+}
+
+/* What some pieces do in a win starts from :has(~ .burrow-win), as the win's layer
+   is put in after them. Where that's for something inside a piece, the piece
+   needs a rule of its own too, whatever it says: Firefox misses it otherwise. */
+.burrow-way:has(~ .burrow-win) {
+  --winning: 1;
+}
+
+/* somebody reading, or playing, their head going down a little and up again */
+.burrow-nod {
+  will-change: transform;
+  animation: burrow-nod var(--d) ease-in-out infinite;
+}
+@keyframes burrow-nod {
+  40% {
+    transform: rotate(var(--turn));
+  }
+  55% {
+    transform: rotate(var(--turn)) translateY(1.5%);
+  }
+}
+
+/* somebody asleep: up and down as they breathe */
+.burrow-doze {
+  will-change: transform;
+  animation: burrow-doze 4.4s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes burrow-doze {
+  45% {
+    transform: translateY(-1.5%) scale(1.012, 1.03);
+  }
+}
+
+/* a lamp, a mobile, washing on the line: it swings from where it hangs */
+.burrow-lamp,
+.burrow-swing {
+  will-change: transform;
+  animation: burrow-swing var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes burrow-swing {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* the cook's spoon going round the pot, and her tail */
+.burrow-stir {
+  will-change: transform;
+  animation: burrow-stir var(--d) ease-in-out infinite;
+}
+@keyframes burrow-stir {
+  25% {
+    transform: translate(3%, 3%) rotate(5deg);
+  }
+  50% {
+    transform: translate(7%, 0) rotate(-2deg);
+  }
+  75% {
+    transform: translate(2%, -4%) rotate(-7deg);
+  }
+}
+
+.burrow-swish {
+  will-change: transform;
+  animation: burrow-swish var(--d) ease-in-out infinite alternate;
+}
+@keyframes burrow-swish {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(11deg);
+  }
+}
+
+.burrow-steam {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: burrow-steam 3.4s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes burrow-steam {
+  0% {
+    transform: translateY(28%) scale(0.7, 0.5);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-42%) scale(1.15, 1.2);
+    opacity: 0;
+  }
+}
+
+/* glow-worms in a jar, brightening and dimming */
+.burrow-glimmer {
+  will-change: opacity;
+  animation: burrow-glimmer var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes burrow-glimmer {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* up and down on the spot: singing, floating in the bath */
+.burrow-bob {
+  will-change: transform;
+  animation: burrow-bob var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes burrow-bob {
+  50% {
+    transform: translateY(-3%) scale(0.985, 1.025);
+  }
+}
+
+.burrow-bubble {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: burrow-bubble var(--d) ease-in var(--delay, 0s) infinite;
+}
+@keyframes burrow-bubble {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    transform: translateY(-30%);
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), -420%) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* the pianist's hand on the keys, the notes going up */
+.burrow-tap {
+  will-change: transform;
+  animation: burrow-tap var(--d) ease-in-out infinite alternate;
+}
+@keyframes burrow-tap {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.burrow-note {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: burrow-note var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes burrow-note {
+  0% {
+    transform: translateY(55%) rotate(-14deg) scale(0.5);
+    opacity: 0;
+  }
+  22%,
+  60% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(-20%) rotate(10deg);
+  }
+  100% {
+    transform: translateY(-95%) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+/* the miner's pick: drawn back slowly, and down */
+.burrow-dig {
+  will-change: transform;
+  animation: burrow-dig var(--d) infinite;
+}
+@keyframes burrow-dig {
+  0% {
+    transform: rotate(16deg);
+    animation-timing-function: ease-in-out;
+  }
+  62% {
+    transform: rotate(-42deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+  88%,
+  100% {
+    transform: rotate(16deg);
+  }
+}
+
+/* ...and what flies off the rock when it lands (just as it does: 88% of the way) */
+.burrow-crumb {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: burrow-crumb var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes burrow-crumb {
+  0%,
+  86% {
+    transform: none;
+    opacity: 0;
+  }
+  87% {
+    opacity: 1;
+  }
+  93% {
+    transform: translate(calc(var(--dx) * 0.6), var(--dy)) rotate(120deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) * 0.2)) rotate(240deg);
+    opacity: 0;
+  }
+}
+
+/* the postman's arm: up to a pigeonhole, and back */
+.burrow-sort {
+  will-change: transform;
+  animation: burrow-sort var(--d) ease-in-out infinite;
+}
+@keyframes burrow-sort {
+  0%,
+  20% {
+    transform: rotate(-6deg);
+  }
+  50%,
+  72% {
+    transform: rotate(26deg);
+  }
+  100% {
+    transform: rotate(-6deg);
+  }
+}
+
+/* the can tipped, and the drops that fall while it is */
+.burrow-pour {
+  will-change: transform;
+  animation: burrow-pour var(--d) ease-in-out infinite;
+}
+@keyframes burrow-pour {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  22%,
+  72% {
+    transform: rotate(5deg);
+  }
+}
+
+.burrow-drop {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: burrow-drop var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes burrow-drop {
+  0%,
+  20% {
+    transform: none;
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  38% {
+    transform: translate(30%, 260%);
+    opacity: 0.9;
+  }
+  39%,
+  43% {
+    transform: none;
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    transform: translate(30%, 260%);
+    opacity: 0;
+  }
+}
+
+/* an ant across its larder: out of the dark at one side, and into it at the other */
+.burrow-pace {
+  will-change: transform, opacity;
+  animation: burrow-pace var(--d) linear infinite;
+}
+@keyframes burrow-pace {
+  0% {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--dx));
+    opacity: 0;
+  }
+}
+
+/* the ants in the tunnels: cut off at the tunnel's ends, going on by one lot of them and starting again */
+.burrow-way {
+  overflow: hidden;
+}
+
+.burrow-way > * {
+  position: absolute;
+}
+
+.burrow-march {
+  will-change: transform;
+  animation: burrow-march var(--d) linear infinite;
+}
+@keyframes burrow-march {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* a mole who puts his head out of his hill now and then, and has a look round */
+.burrow-peek {
+  will-change: transform;
+  animation: burrow-peek var(--d) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes burrow-peek {
+  0%,
+  68% {
+    transform: translateY(100%);
+  }
+  73% {
+    transform: translateY(38%);
+  }
+  77% {
+    transform: translateY(42%);
+  }
+  81% {
+    transform: none;
+  }
+  85% {
+    transform: rotate(-4deg);
+  }
+  90% {
+    transform: rotate(4deg);
+  }
+  93% {
+    transform: none;
+  }
+  97%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* the win: acorns down the tunnels. The row comes in from the top end, and from
+   then on moves by one pair and starts again; each acorn turns as it goes. */
+.burrow-rollin {
+  left: 0;
+  animation: burrow-rollin var(--d) linear var(--t) both;
+}
+@keyframes burrow-rollin {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+  to {
+    transform: none;
+  }
+}
+
+.burrow-rollin > *,
+.burrow-roll > * {
+  position: absolute;
+}
+
+.burrow-roll {
+  animation: burrow-march var(--d) linear var(--t) infinite;
+}
+
+.burrow-tumble {
+  animation: burrow-spin var(--d) linear infinite;
+}
+@keyframes burrow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.burrow-tumble > svg {
+  display: block;
+}
+
+/* ...dropping down the shafts */
+.burrow-fall {
+  animation: burrow-fall 0.24s linear infinite;
+}
+@keyframes burrow-fall {
+  to {
+    transform: translateY(var(--dy));
+  }
+}
+
+.burrow-keeper:has(~ .burrow-win) {
+  animation: burrow-away 4.1s linear both;
+}
+@keyframes burrow-away {
+  0% {
+    opacity: 1;
+  }
+  8%,
+  84% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ...and the one that was looking out already */
+.burrow-way:has(~ .burrow-win) > .burrow-peek {
+  transform-origin: 50% 100%;
+  animation: burrow-popup 3.6s ease-in-out both;
+}
+@keyframes burrow-popup {
+  0%,
+  5% {
+    transform: translateY(100%);
+  }
+  13% {
+    transform: translateY(-7.5%);
+  }
+  18% {
+    transform: none;
+  }
+  28% {
+    transform: rotate(-6deg);
+  }
+  40% {
+    transform: translateY(-4%) rotate(6deg);
+  }
+  52% {
+    transform: rotate(-6deg);
+  }
+  64% {
+    transform: translateY(-4%) rotate(6deg);
+  }
+  76% {
+    transform: none;
+  }
+  88%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.burrow-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: burrow-win 4s ease-in-out both;
+}
+@keyframes burrow-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.burrow-win > * {
+  position: absolute;
+}
+
+/* ...and the heap they make, with the chipmunk going up on it (the one who's
+   there all the time steps out while he does) */
+.burrow-heap {
+  animation: burrow-heap 3.9s 0.1s both;
+}
+@keyframes burrow-heap {
+  0%,
+  8% {
+    transform: translateY(54%);
+    animation-timing-function: ease-out;
+  }
+  66%,
+  100% {
+    transform: none;
+  }
+}
+
+.burrow-lifted {
+  animation: burrow-lifted 3.9s 0.1s both;
+}
+@keyframes burrow-lifted {
+  0%,
+  8% {
+    transform: translateY(88%);
+    animation-timing-function: ease-out;
+  }
+  24% {
+    transform: translateY(38%) rotate(-5deg);
+  }
+  38% {
+    transform: translateY(24%) rotate(5deg);
+  }
+  52% {
+    transform: translateY(8%) rotate(-4deg);
+  }
+  66% {
+    transform: none;
+  }
+  74% {
+    transform: translateY(-14%) rotate(4deg);
+  }
+  82% {
+    transform: none;
+  }
+  90% {
+    transform: translateY(-12%) rotate(-4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ...a molehill thrown up out of the grass, and gone again */
+.burrow-heave {
+  transform-origin: 50% 100%;
+  animation: burrow-heave 3.6s ease-out var(--t) both;
+}
+@keyframes burrow-heave {
+  0% {
+    transform: scale(0.5, 0);
+  }
+  7% {
+    transform: scale(1.08, 1.2);
+  }
+  12%,
+  86% {
+    transform: none;
+  }
+  97%,
+  100% {
+    transform: scale(0.6, 0);
+  }
+}
+
+/* ...the mole that comes up through it */
+.burrow-popup {
+  transform-origin: 50% 100%;
+  animation: burrow-popup 3.6s ease-in-out var(--t) both;
+}
+
+/* ...and the earth that flies up with him */
+.burrow-clods {
+  opacity: 0;
+  animation: burrow-clods 1s ease-out var(--t) both;
+}
+@keyframes burrow-clods {
+  0% {
+    transform: scale(calc(var(--s) * 0.2));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  48% {
+    transform: scale(var(--s));
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--fall)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a picture filling its place */
+.burrow-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* what's behind a room, and above the grass */
+.burrow-earth {
+  background: #664a1f;
+}
+.burrow-dusk {
+  background: linear-gradient(#2c4a5e, #6b7d6a 55%, #d9a659 95%);
+}
+.burrow-round {
+  border-radius: 14%;
+}
+/* a mole that's up most of the time, going down for a moment now and then */
+.burrow-lookout {
+  will-change: transform;
+  animation: burrow-lookout 6s ease-in-out infinite;
+}
+@keyframes burrow-lookout {
+  0%,
+  56% {
+    transform: none;
+  }
+  28% {
+    transform: translateY(3%) rotate(3deg);
+  }
+  66%,
+  72% {
+    transform: translateY(60%);
+  }
+  80% {
+    transform: translateY(-3%) rotate(-3deg);
+  }
+  88%,
+  100% {
+    transform: none;
+  }
+}
+/* an acorn falling, and turning as it does */
+.burrow-dropping {
+  position: absolute;
+  will-change: transform;
+  animation: burrow-dropping var(--d) linear var(--delay) infinite;
+}
+@keyframes burrow-dropping {
+  to {
+    transform: translateY(var(--dy));
+  }
+}
+.burrow-spinning {
+  position: absolute;
+  animation: burrow-spinning var(--d) linear infinite;
+}
+@keyframes burrow-spinning {
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .burrow * {
+    animation: none !important;
+  }
+}
+.reduce-motion .burrow * {
+  animation: none !important;
+}
