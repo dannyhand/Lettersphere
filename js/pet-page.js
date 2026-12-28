@@ -359,7 +359,9 @@ function homeCard(id) {
 // ---------- the win card, and the card for a new pet ----------
 /**
  * On the win card: what the pets earned with this win (Pets.win), one line
- * each, with the pet wearing or doing it. `open(id)`: a line was tapped.
+ * each, with the pet wearing or doing it. Its new hat, glasses, scarf or special
+ * item is on it there even if the player has it in another pet's, which it keeps
+ * everywhere else. `open(id)`: a line was tapped.
  */
 export async function fillPetGifts(box, earned, open) {
   const lines = earned.map(({ id, kind }) => {
@@ -380,7 +382,8 @@ export async function fillPetGifts(box, earned, open) {
   if (!lines[0].isConnected) return; // (another win since)
   earned.forEach(({ id, kind, trick }, i) => {
     const b = lines[i];
-    const pet = new Pet(id, petLook(id));
+    const look = petLook(id);
+    const pet = new Pet(id, kind === 'trick' ? look : { ...look, [kind]: id });
     const name =
       kind === 'trick' ? tricksOf(id).at(trick - 1 - REWARDS.filter(([, k]) => k === 'trick').length) : '';
     if (name) b.querySelector('small').textContent = tr(`trick.${id}.${name}`);
