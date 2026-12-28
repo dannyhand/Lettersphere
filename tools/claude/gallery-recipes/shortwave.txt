@@ -71,6 +71,7 @@ export function worldMap(w, h) {
   Object.values(CITIES)
     .slice(0, 12)
     .forEach(([cx, cy], i) => {
+      // a light at this city that comes and goes, each at another time
       const q = s * 2.4;
       out += sprite('bz-answer', x + cx * s - q, y + cy * s - q, q * 2, q * 2, '-10 -10 20 20', pool('bz-gleam', 0, 0, 10) + disc(0, 0, 2.2, '#e6ffe8'), { '--delay': `${fx(i * -1.15)}s` });
     });

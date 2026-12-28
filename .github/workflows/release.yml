@@ -450,7 +450,7 @@ jobs:
       matrix:
         include:
           - platform: linux
-            os: ubuntu-22.04        # older glibc, so the Linux build runs on more distros
+            os: ubuntu-22.04 # older glibc, so the Linux build runs on more distros
             args: ''
             target: release
           - platform: windows
@@ -459,7 +459,7 @@ jobs:
             target: release
           - platform: macos
             os: macos-latest
-            args: --target universal-apple-darwin   # one app for Intel and Apple Silicon
+            args: --target universal-apple-darwin # one app for Intel and Apple Silicon
             target: universal-apple-darwin/release
     env:
       VERSION: ${{ needs.version.outputs.version }}

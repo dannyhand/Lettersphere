@@ -90,6 +90,7 @@ function drawScene(r, W, H) {
       twigs(r, w, false) +
       disc(0, 0, w * 0.42, '#5e4023', w * 0.105)
   );
+  // the eggs, each at its place in the nest; in the win one after another pops open
   const eggs = EGGS.map(([x, y, s, lean, whose], i) =>
     eggAt(nest.x + x * w, nest.y + y * w, (w / 100) * s, whose, {
       '--turn': deg(lean),
@@ -165,6 +166,7 @@ export function win(place) {
   // are the places of the first ones; what's left goes on top of it all.
   const places = ['.prehistoric-nest', '.prehistoric-valley'];
   const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    // (one lot, in a layer of its own at its place)
     const layer = document.createElement('div');
     layer.className = 'prehistoric-win';
     layer.innerHTML = own(lot, scene.dataset.n);
@@ -173,6 +175,7 @@ export function win(place) {
     return layer;
   });
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layers.forEach((layer) => layer.remove());
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -225,6 +228,7 @@ function drawWin(r, W, H) {
   let babies = '';
   let aloft = '';
   EGGS.forEach(([x, y, s, lean, whose], i) => {
+    // an egg hatches: its baby comes up, and the top of the shell and some bits of it fly off
     const k = (nest.w / 100) * s;
     const [ex, ey] = [nest.x + x * nest.w, nest.y + y * nest.w];
     const marks = HIDES[whose][3];
@@ -354,6 +358,7 @@ export function nest(size) {
     );
   let [eggs, babies] = ['', ''];
   EGGS.forEach(([dx, dy, s, lean, whose], i) => {
+    // an egg at its place in the nest, and the baby that comes out of it in hatch()
     const at = [x + dx * w, y + dy * w, (w / 100) * s];
     eggs += eggAt(...at, whose, {
       '--turn': deg(lean),
@@ -565,6 +570,7 @@ function frond(long, bend, [light, dark], { leaf = 0.24, n = 17, stem = 0.012 } 
     way += `L${fx(x)} ${fx(y)}`;
     const l = long * leaf * Math.sin(Math.PI * (0.1 + t * 0.86)) ** 0.8 * (1 - t * 0.25);
     [-1, 1].forEach((side, k) => {
+      // the leaflet on this side of the stem; they lean forward more the nearer they are to the tip
       const lean = a + side * (66 - t * 26);
       const [tx, ty] = go(x, y, lean, l);
       const [ax, ay] = go(x, y, lean - side * 21, l * 0.52);
@@ -907,6 +913,7 @@ function footprint(x, y, q) {
  */
 function nearBank(r, { W, H, M, wide, bank, nest }) {
   const pts = Array.from({ length: 11 }, (_, i) => {
+    // the edge of the bank from left to right: lowest in the middle, and a little uneven
     const t = i / 10;
     return [W * t, bank + M * (0.055 * Math.cos((t - 0.5) * 5.6) - 0.025) + M * between(r, -0.01, 0.01)];
   });
@@ -1471,6 +1478,7 @@ function own(html, n = ++drawings) {
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

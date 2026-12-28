@@ -50,6 +50,7 @@ const uneven = (i) => Math.sin(i * 12.9 + 1.3) * Math.cos(i * 4.7);
 /** `stitches` turned by `a` degrees about (0, 0), made `k` times as big, and moved to (x, y). */
 function turned(stitches, a, x = 0, y = 0, k = 1) {
   const [c, s] = [Math.cos((a * Math.PI) / 180) * k, Math.sin((a * Math.PI) / 180) * k];
+  // both ends of each stitch, turned and moved
   return stitches.map(([x0, y0, x1, y1]) => [
     x0 * c - y0 * s + x,
     x0 * s + y0 * c + y,
@@ -67,6 +68,8 @@ const TONES = [1, 2, 1, 0, 2, 1, 1, 0];
 function sew(stitches, silk, w = 2.4, from = 0.36, to = 0.66) {
   const d = ['', '', '', ''];
   stitches.forEach(([x0, y0, x1, y1], i) => {
+    // a stitch goes with the others of its tone, and its shine (the last of `d`) with the other
+    // shines
     const [dx, dy] = [x1 - x0, y1 - y0];
     d[TONES[i % 8]] += `M${f1(x0)} ${f1(y0)}l${f1(dx)} ${f1(dy)}`;
     const [p, q] = [from + uneven(i) * 0.06, to + uneven(i + 3) * 0.06];
@@ -90,6 +93,8 @@ function smooth(pts, sides = 6) {
       const t = j / sides;
       out.push(
         [0, 1].map(
+          // (k: 0 for x, 1 for y. This is the curve that goes through all the points, a Catmull-Rom
+          // spline)
           (k) =>
             0.5 *
             (2 * b[k] +
@@ -112,6 +117,7 @@ function filled(outline, a, gap = 2) {
   for (let y = Math.min(...ys) + gap * 0.6, i = 0; y < Math.max(...ys) - gap * 0.3; y += gap, i++) {
     const xs = [];
     pts.forEach(([x0, y0], j) => {
+      // where the edge from this corner to the next one crosses the line at y
       const [x1, y1] = pts[(j + 1) % pts.length];
       if (y0 <= y !== y1 <= y) xs.push(x0 + ((y - y0) * (x1 - x0)) / (y1 - y0));
     });
@@ -126,6 +132,7 @@ function filled(outline, a, gap = 2) {
 /** A petal that points up from (0, 0): `n` stitches that fan out from `foot` wide, `from` away, to `wide` wide, `to` away. Its end is round by `dome`; every other stitch stops short of it by `nick`, so that two colours run into each other. */
 const petal = (n, from, to, foot, wide, dome = 0, nick = 0) =>
   Array.from({ length: n }, (_, i) => {
+    // one stitch: it leans out more, the further it is from the petal's middle
     const t = ((i + 0.5) / n) * 2 - 1;
     const end = to - dome * t * t - (i % 2 ? nick : 0) + uneven(i) * 0.7;
     return [(t * foot) / 2, -from, (t * wide) / 2, -end];
@@ -224,6 +231,7 @@ function tulip(a, b, c = SILK.gold) {
 function carnation(a, b, cup = SILK.green) {
   /** `m` petals in a fan `spread` degrees wide, from `from` to `to` away; `n` stitches each. */
   const fan = (m, from, to, spread, n) =>
+    // petal number `i`, turned to its place in the fan
     Array.from({ length: m }, (_, i) =>
       turned(
         petal(
@@ -266,6 +274,7 @@ function carnation(a, b, cup = SILK.green) {
 function leaf(l, w, a, b = a) {
   const n = Math.max(5, Math.round(l / 2.5));
   const half = Array.from({ length: n }, (_, i) => {
+    // a stitch from the leaf's middle up and out to its edge, which is widest near its foot
     const t = (i + 0.3) / n;
     const out = Math.sin(Math.PI * Math.min(1, t * 1.04) ** 0.8) * (w / 2);
     return [-0.7, -t * l * 0.94, -out - 0.8, -t * l * 0.94 - Math.min(out * 0.85, l * 0.2 + 1)];
@@ -274,6 +283,7 @@ function leaf(l, w, a, b = a) {
 }
 /** Stitches from `q0` to `q1` away from (0, 0), all the way round: `n` of them. */
 const rays = (n, q0, q1) =>
+  // ray number `i`: where it starts, and where it ends
   Array.from({ length: n }, (_, i) => [
     ...go(0, 0, (360 / n) * i, q0),
     ...go(0, 0, (360 / n) * i, q1 + uneven(i) * 0.7),
@@ -373,6 +383,7 @@ function bird([a, b, c, d, e, f]) {
   // the tail: long feathers, each with a berry at its end
   const tail = [-104, -88, -72, -56, -40]
     .map((t, i) => {
+      // a feather, its two colours changing sides from one to the next, and the berry at its tip
       const l = [46, 58, 64, 60, 50][i];
       const [x, y] = go(-30, -36, t, l + 2.5);
       return (
@@ -686,21 +697,22 @@ const NEEDLE =
 
 // Every flower and leaf the design has, and how it's sewn.
 const PATTERNS = {
-  'rose-ring': () => ROSE.outside(SILK.red, SILK.orange),
-  'rose-heart': () => ROSE.inside(SILK.cream, SILK.gold),
-  'sea-ring': () => ROSE.outside(SILK.teal, SILK.blue, 7),
-  'sea-heart': () => ROSE.inside(SILK.gold, SILK.red, 7),
-  'pink-ring': () => ROSE.outside(SILK.pink, SILK.red, 7),
-  'pink-heart': () => ROSE.inside(SILK.cream, SILK.teal, 7),
-  daisy: () => daisy(SILK.cream, SILK.gold),
-  'daisy-blue': () => daisy(SILK.blue, SILK.gold, 10),
-  tulip: () => tulip(SILK.orange, SILK.red),
-  'tulip-teal': () => tulip(SILK.teal, SILK.cream, SILK.red),
-  carnation: () => carnation(SILK.pink, SILK.red),
-  'carnation-red': () => carnation(SILK.red, SILK.gold),
-  leaf: () => leaf(40, 17, SILK.green, SILK.moss),
-  'leaf-teal': () => leaf(40, 15, SILK.teal, SILK.green),
-  frond: () => leaf(28, 10, SILK.moss),
+  'rose-ring': () => ROSE.outside(SILK.red, SILK.orange), // the red rose: its outer petals
+  'rose-heart': () => ROSE.inside(SILK.cream, SILK.gold), // the red rose: what's inside them
+  'sea-ring': () => ROSE.outside(SILK.teal, SILK.blue, 7), // the teal rose, with seven petals
+  'sea-heart': () => ROSE.inside(SILK.gold, SILK.red, 7), // the teal rose: what's inside them
+  'pink-ring': () => ROSE.outside(SILK.pink, SILK.red, 7), // the pink rose, with seven petals too
+  'pink-heart': () => ROSE.inside(SILK.cream, SILK.teal, 7), // the pink rose: what's inside them
+  daisy: () => daisy(SILK.cream, SILK.gold), // a white daisy
+  'daisy-blue': () => daisy(SILK.blue, SILK.gold, 10), // a blue daisy, with ten petals
+  tulip: () => tulip(SILK.orange, SILK.red), // an orange tulip
+  'tulip-teal': () => tulip(SILK.teal, SILK.cream, SILK.red), // a teal tulip
+  carnation: () => carnation(SILK.pink, SILK.red), // a pink carnation
+  'carnation-red': () => carnation(SILK.red, SILK.gold), // a red carnation
+  leaf: () => leaf(40, 17, SILK.green, SILK.moss), // a green leaf
+  'leaf-teal': () => leaf(40, 15, SILK.teal, SILK.green), // a slimmer leaf, in teal
+  frond: () => leaf(28, 10, SILK.moss), // one of the small leaves along a frond
+  // three red berries on a sprig
   berries: () =>
     berries(
       [
@@ -710,6 +722,7 @@ const PATTERNS = {
       ],
       SILK.red
     ),
+  // three gold berries, a little closer together
   'berries-gold': () =>
     berries(
       [
@@ -719,7 +732,7 @@ const PATTERNS = {
       ],
       SILK.gold
     ),
-  eye: () => featherEye(),
+  eye: () => featherEye(), // the eye at the end of a peacock's feather
 };
 /** The patterns, or some of them, for a drawing's <defs>: each is sewn once there, and `sewn` puts it wherever it's wanted. */
 const patterns = (names = Object.keys(PATTERNS)) =>
@@ -992,7 +1005,8 @@ function embroidery(r) {
   h += needlework(p);
   // the silk catches the light here and there: [x, y] each
   const spots = wide
-    ? [-1, 1].flatMap((s) =>
+    ? // (the same five in the tree on the left and in the one on the right, mirrored)
+      [-1, 1].flatMap((s) =>
         [
           [0, -432],
           [116 * s, -270],
@@ -1012,6 +1026,7 @@ function embroidery(r) {
         [mid + 191, V * 0.47],
       ];
   shuffled(r, spots).forEach(([x, y], i) => {
+    // a glint that comes and goes, each at another time
     const s = (wide ? 30 : 24) * u * between(r, 0.8, 1.2);
     h += sprite('bg-twinkle', x * u - s / 2, y * u - s / 2, s, s, '-20 -20 40 40', GLINT, {
       '--d': '7s',
@@ -1117,6 +1132,7 @@ function showOff({ x, y, k, a, b, to, eyes, inner, fewer, way = 1 }, u) {
       // (the ones at the sides first, so that those in the middle are on top)
       .sort((m, n) => aside(n[2]) - aside(m[2]))
       .forEach(([fxx, fy, i]) => {
+        // one feather: it opens out to its place, the middle ones first
         const l = Math.hypot(fxx, fy) + 5;
         const w = 78 * q;
         out += sprite(
@@ -1190,7 +1206,8 @@ function embroideryWin(r, W, H) {
   // (how far a tail can reach to the side, on a wide screen)
   const reach = wide && Math.min(U / 2 - side.x - 5, 230);
   const stages = wide
-    ? [-1, 1].map((s) => ({
+    ? // a peacock at the foot of each tree, looking to the middle
+      [-1, 1].map((s) => ({
         x: U / 2 + s * side.x,
         y: row - 24,
         k: 0.92,

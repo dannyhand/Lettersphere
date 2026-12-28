@@ -169,6 +169,7 @@ export function win(place) {
   scene.append(layer);
   onTheBeat(layer.getAnimations({ subtree: true }));
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layer.remove();
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -223,6 +224,7 @@ function drawWin(r, W, H) {
   // waves going out from the first city, over everything
   const [hx, hy] = CITIES[ROUTES[0][0]];
   const waves = rings(
+    // three waves: where they start, when, their colour, and how thick they are
     [0, 0.4, 0.8].map((late, i) => [
       fx(map.x + hx * map.s),
       fx(map.y + hy * map.s),
@@ -346,6 +348,7 @@ export function worldMap(w, h) {
   Object.values(CITIES)
     .slice(0, 12)
     .forEach(([cx, cy], i) => {
+      // a light at this city that comes and goes, each at another time
       const q = s * 2.4;
       out += sprite(
         'shortwave-answer',
@@ -637,6 +640,7 @@ function lettered(text, x, y, q, to = 0) {
   let at = x - wordsWide(text, q) * to;
   return [...text]
     .map((c) => {
+      // one letter, at its place; the next one starts where it ends
       const [w, d] = STROKES[c] ?? [2, ''];
       const letter = moved(d, at, y - q, q / 6);
       at += ((w + LETTER_GAP) * q) / 6;
@@ -811,6 +815,7 @@ const CAT_AWAKE = catHead(
 
 const CAT_PAWS = [34, 53]
   .map(
+    // one of the two front paws
     (x) =>
       disc(x, -1.5, 8, CAT_FUR[1], 4.8) +
       disc(x, -2.2, 7.6, CAT_FUR[3], 4.3) +
@@ -1215,6 +1220,7 @@ function morseWritten(x, y, q) {
   const signs = MORSE.split(' ');
   return [signs.slice(0, 6), signs.slice(6)]
     .map((row, i) => {
+      // one of the two rows, with its middle at x
       let [d, at] = ['', 0];
       for (const c of row.join(' ')) {
         if (c !== ' ') d += `M${tenth(at)} 0h${c === '-' ? tenth(q * 2.2) : 0.01}`;
@@ -1247,6 +1253,7 @@ const INSTRUMENTS = {
       line('M-43 26H43', '#0a0a06', 1) +
       line('M-43 45.5H43', '#7d7e58', 0.8, 0.8) +
       morseWritten(0, 35.5, 1.8),
+    // the eye's two lids, which open and close over its light, and the lamp while it's sending
     moves: (x, y, k) => {
       const q = 21 * k;
       const half = '<path d="M-1-19.5H0A19.5 19.5 0 0 1 0 19.5H-1Z" style="fill:url(#shortwave-target)"/>';
@@ -1297,6 +1304,7 @@ const INSTRUMENTS = {
       line(
         [-26, -13, 0, 13, 26]
           .map((v) => {
+            // a line down and a line across, as long as the round glass has room for
             const c = Math.sqrt(38 * 38 - v * v);
             return `M${v} ${fx(-c)}V${fx(c)}M${fx(-c)} ${v}H${fx(c)}`;
           })
@@ -1305,6 +1313,7 @@ const INSTRUMENTS = {
         0.7,
         0.28
       ),
+    // the wave, on its way across the glass
     moves: (x, y, k) => {
       const q = 39 * k;
       // a wave that swells and shrinks: it's the same again after one width of the screen
@@ -1327,6 +1336,7 @@ const INSTRUMENTS = {
       line(marks(0, 0, evenly(0, 354, 60), 47, 50.5), CREAM, 0.9, 0.7) +
       line(marks(0, 0, evenly(0, 330, 12), 47, 53), CREAM, 1.5, 0.9) +
       disc(3, 7, 42, '#0c0d05', 42, 0.55),
+    // the knob, and its shine, which stays where it is while the knob turns
     moves: (x, y, k) => {
       // (its edge has scallops for the fingers, and there's a dimple to spin it by)
       const rim = `M${Array.from(
@@ -1451,6 +1461,7 @@ const CITIES = {
 function lands(x, y, s, from = 0, to = ACROSS) {
   let d = '';
   LANDS.forEach((row, j) => {
+    // one row of the map: a hex digit for every four bits of it, each land (1) or sea (0)
     for (let i = from; i < to; i++)
       if ((parseInt(row[i >> 2], 16) >> (3 - (i & 3))) & 1)
         d += `M${tenth(x + (i + 0.5) * s)} ${tenth(y + (j + 0.5) * s)}h.01`;
@@ -1708,6 +1719,7 @@ const EARPHONES =
   line('M-17.5-44C-10-54 10-54 17.5-44', '#8a7350', 1.2) +
   [-1, 1]
     .map(
+      // one of the two earphones
       (s) =>
         slab(s * 22 - 3, -34, 6, 14, 'url(#shortwave-chrome)', 1.5) +
         disc(s * 23, -14, 13, '#15140f') +
@@ -1761,6 +1773,7 @@ function transmit(box) {
   const frames = (on, off) => {
     let at = 0;
     const list = signs.map(([n, lit]) => {
+      // the lamp is on or off from here on, for as long as this sign takes
       const frame = { ...(lit ? on : off), offset: at / total, easing: 'steps(1, end)' };
       at += n;
       return frame;
@@ -1778,6 +1791,7 @@ function transmit(box) {
         iterations: Infinity,
       })
     );
+  // (what stops it)
   return () => sending.forEach((animation) => animation.cancel());
 }
 
@@ -1859,6 +1873,7 @@ function roundTheWorld(map, t) {
   // the signals, and a ring wherever one lands
   const [q, secs] = [Math.max(7, map.s * 2.1), 0.42];
   ROUTES.forEach((route, i) => {
+    // a signal goes from city to city along this route, in a colour of its own
     const colour = ['#7dffa0', '#ffc65c', '#8fe6ff', '#ff9a6b', '#d6ff7a'][i];
     for (let j = 1; j < route.length; j++) {
       const off = t + 0.15 + (j - 1) * secs + i * 0.04;
@@ -1890,6 +1905,7 @@ function own(html, n = ++drawings) {
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -1968,6 +1984,7 @@ function mix(a, b, t) {
   const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
   const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
   return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
     Math.round(v + (B[i] - v) * t)
       .toString(16)
       .padStart(2, '0')

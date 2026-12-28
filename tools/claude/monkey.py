@@ -187,6 +187,8 @@ async def player(a, seed):
                 wrong = await page.evaluate(LOOK)
                 if wrong:  # (a page can be on its way: once more, a moment later)
                     await page.wait_for_timeout(600)
+                    if '/index.html' not in page.url:  # (it was on its way out of the game: the next step comes back)
+                        continue
                     wrong = await page.evaluate(LOOK)
             except Exception as e:  # the page went while it was being looked at
                 if 'closed' in str(e) or 'crashed' in str(e):

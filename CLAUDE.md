@@ -60,8 +60,9 @@ change, or a new one is added.
 
 ## Style
 
-- Format JS, CSS and HTML with Prettier: `cd tools && npm install` once, then
-  `tools/node_modules/.bin/prettier --write js css gallery index.html admin/index.html sw.js`.
+- Format all of the code with Prettier: `cd tools && npm install` once, then
+  `tools/node_modules/.bin/prettier --write "**/*.{js,mjs,css,html,json,yml}"`.
+  Do that before the last tests, so that what's tested is what goes in.
   **Don't run Prettier on README.md**: Danny edits it by hand.
 - **README updates stay short**: a brief entry saying what a feature does, not
   every detail. Danny trimmed it once because it said far too much.
@@ -76,6 +77,9 @@ change, or a new one is added.
   places: the server reads the English ones from `js/themes.js`.
 - Comments in plain English, saying why, not just what. Keep them true: fix a
   comment when the code it describes changes.
+- **Every function gets a comment**, and so do the longer ones without a name (in
+  a `.map()`, say). `node tools/claude/comments.mjs missing` lists the ones a
+  branch has left out.
 
 ## Things that are easy to miss
 

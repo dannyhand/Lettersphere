@@ -235,6 +235,7 @@ export function win(place) {
   // are the places of the first ones; what's left goes on top of it all.
   const places = ['.lantern-nightfall', '.lantern-onlake'];
   const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    // (one lot, in a layer of its own at its place)
     const layer = document.createElement('div');
     layer.className = 'lantern-win';
     layer.innerHTML = own(lot, scene.dataset.n);
@@ -243,6 +244,7 @@ export function win(place) {
     return layer;
   });
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layers.forEach((layer) => layer.remove());
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -654,6 +656,7 @@ const deg = (d) => `${fx(d)}deg`;
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

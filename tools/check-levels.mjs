@@ -46,6 +46,8 @@ const letterKeys = new Map();
 const wordKeys = new Map();
 
 levels.forEach((lvl, i) => {
+  // a level: is it in its place, is it like no other, and does it keep the rules for its number? Then
+  // each of its words: can it be an answer, can it be spelled, and does it fit in the crossword?
   if (lvl.level !== i + 1) bad(lvl, `expected level number ${i + 1}`);
   const key = [...lvl.letters].sort().join('');
   if (letterKeys.has(key)) bad(lvl, `same letters as level ${letterKeys.get(key)}`);
@@ -103,6 +105,7 @@ if (fs.existsSync(dailyPath)) {
   // Help: Daily Puzzles have light bulbs too
   if (!hasBulb(daily.letters, 0)) problems.push('daily: no light bulbs, but Help says they have them');
   daily.puzzles.forEach((p, i) => {
+    // the same questions for a Daily Puzzle, and are its words long enough?
     dailyCount++;
     if (p.day !== i + 1) bad2(p, `expected day ${i + 1}`);
     if (p.letters.length !== daily.letters) bad2(p, `${p.letters.length} letters, expected ${daily.letters}`);

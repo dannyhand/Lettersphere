@@ -150,9 +150,13 @@ async def devices(check):
         await page.wait_for_timeout(1500)
 
     async def saves(page):
-        """Wait until it has saved online."""
+        """Wait until it has saved online, or been told that it's behind."""
         await page.clock.fast_forward(16500)
-        await page.wait_for_timeout(1500)
+        for _ in range(40):  # (10 s at most: on a busy computer it can take a while)
+            await page.wait_for_timeout(250)
+            if not await lib.saved(page, 'cloudDirty') or (await lib.saved(page, 'cloudStatus') or {}).get('behind'):
+                break
+        await page.wait_for_timeout(300)
 
     async def load(page, code):
         """Load the save with this code, in Options."""

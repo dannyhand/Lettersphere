@@ -46,6 +46,7 @@ export function needleAtWork(size) {
   const steps = sewingOrder(26, 8, 'gold', 'coral', 'cream');
   const q = 30 * k;
   const flower = steps
+    // (a piece of the flower, sewn already, with what keepSewing needs to know about it)
     .map(([art, [ax, ay]]) => sprite('bz-sewn bz-done', x - q, y - q, q * 2, q * 2, '-30 -30 60 60', art).replace('<div ', `<div data-at="${fx(x + ax * k)}px,${fx(y + ay * k)}px" data-of="0" data-yarn="${SKEINS.gold[1]}" `))
     .join('');
   const [ax, ay] = steps[1][1];

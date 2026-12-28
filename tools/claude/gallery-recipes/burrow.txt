@@ -104,6 +104,7 @@ export function washingLine(size) {
     size,
     size,
     screen(put(posts, x, y, k)) +
+      // (each piece where it hangs on the line, which is lowest in its middle, and swinging by it)
       WASHING.map(([dx, art], i) => sprite('bz-swing', x + (dx - 14) * k, y + (2.5 * (1 - (dx / 48) ** 2)) * k, 28 * k, 24 * k, '-14 -1 28 24', art, { '--turn': '4deg', '--d': `${3 + (i % 3) * 0.6}s`, '--delay': `${-i * 0.7}s`, 'transform-origin': `50% ${fx(k)}px` })).join('')
   );
 }

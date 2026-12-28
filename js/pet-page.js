@@ -381,6 +381,7 @@ export async function fillPetGifts(box, earned, open) {
   const { Pet, tricksOf } = await petKit();
   if (!lines[0].isConnected) return; // (another win since)
   earned.forEach(({ id, kind, trick }, i) => {
+    // this line's pet, moving: it does its new trick, rides its new ride, or cheers for its new clothes
     const b = lines[i];
     const look = petLook(id);
     const pet = new Pet(id, kind === 'trick' ? look : { ...look, [kind]: id });

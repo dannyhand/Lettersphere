@@ -303,12 +303,16 @@ async def glow(o, check):
       document.getElementById('wheel').dispatchEvent(new PointerEvent(type, { ...more, bubbles: true, cancelable: true }));
     }"""
 
+    async def drawn(page):
+        """Wait until the line is drawn where the finger is now (it's drawn once a frame), and look at its light."""
+        await page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))')
+        return await page.evaluate(look)
+
     async def swiping(page):
         """Put a finger on the top letter and move it to the middle of the wheel."""
         await page.evaluate(finger, ['pointerdown', 50, 18])
         await page.evaluate(finger, ['pointermove', 48, 55])
-        await page.wait_for_timeout(100)
-        return await page.evaluate(look)
+        return await drawn(page)
 
     for theme, perks in (('reef', ['neonEverywhere']), ('notebook', ['neonEverywhere']), ('neon-blue', [])):
         async with lib.browser(o.engine) as (page, problems):
@@ -317,8 +321,7 @@ async def glow(o, check):
             check(f'{theme}: a swipe\'s line has light round it, in its own colour', got['lit'] > 500 and got['along'] and not got['other'], got)
             for x, y in ((700, 90), (-900, 400), (1500, -300)):
                 await page.evaluate(finger, ['pointermove', x, y])
-                await page.wait_for_timeout(60)
-                got = await page.evaluate(look)
+                got = await drawn(page)
                 check(f'{theme}: also with the finger far away ({x}, {y})', got['lit'] > 300 and not got['other'], got)
             await page.evaluate(finger, ['pointercancel', 50, 50])
             got = await page.evaluate(look)

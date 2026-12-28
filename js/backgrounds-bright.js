@@ -103,6 +103,7 @@ const MAIL_PAINT =
 function scrawl(r, x, y, w, size, rows) {
   let d = '';
   rows.forEach((far, row) => {
+    // one line of writing: up and down for every letter
     let px = x;
     const py = y + row * size * 2.3;
     d += `M${fx(px)} ${fx(py)}`;
@@ -235,6 +236,7 @@ const postcard = (w, h) =>
     [14, 44, 1],
     [44, 62, 0.72],
   ]
+    // the leaves of each palm, spread out round the top of its trunk
     .map(([x, y, s]) =>
       put(
         [-160, -118, -74, -30, 8, 40]
@@ -692,6 +694,8 @@ function mailPlan() {
     envelopes: envelopes.map(([kind, x, y, w, turn]) => ({ kind, x: x * W, y: y * H, w: w * M, turn })),
     card: { x: card[0] * W, y: card[1] * H, w: card[2] * M, turn: card[3] },
     stamps: stamps.map(([id, x, y, w, turn]) => {
+      // where a stamp goes, how it's turned, and k: how big its drawing comes out (some lie on
+      // their side)
       const it = STAMPS[id];
       const [bw, bh] = it.wide ? [126, 100] : [100, 122];
       const k = (w * M) / bw;
@@ -786,6 +790,8 @@ function airmail(r) {
   still += put(BOW, ...knot, M * 0.0021);
   still += `<g transform="translate(${fx(card.x)} ${fx(card.y)}) rotate(${card.turn})">${postcard(card.w, card.w * 0.68)}</g>`;
   p.envelopes.forEach(({ kind, x, y, w: ew, turn }, i) => {
+    // an envelope: from the back, with its seal (kind 2), or from the front, on white paper (0) or
+    // bluish (1)
     const eh = ew * 0.6;
     still += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${turn})">${
       kind === 2
@@ -902,6 +908,7 @@ function airmailWin(r, W, H) {
         [0.12, 0.2],
       ];
   places.forEach(([x, y], i) => {
+    // a postmark comes down here, in one of three inks, a quarter of a second after the one before
     const s = M * (wide ? 0.0031 : 0.0042) * between(r, 0.9, 1.15);
     h += sprite(
       'bb-thump',
@@ -1136,6 +1143,7 @@ function frond(long, bend, [light, dark], { leaf = 0.24, n = 17, stem = 0.012 } 
     way += `L${fx(x)} ${fx(y)}`;
     const l = long * leaf * Math.sin(Math.PI * (0.1 + t * 0.86)) ** 0.8 * (1 - t * 0.25);
     [-1, 1].forEach((side, k) => {
+      // the leaflet on this side of the stem; they lean forward more the nearer they are to the tip
       const lean = a + side * (66 - t * 26);
       const [tx, ty] = go(x, y, lean, l);
       const [ax, ay] = go(x, y, lean - side * 21, l * 0.52);
@@ -1476,6 +1484,7 @@ function footprint(x, y, q) {
  */
 function nearBank(r, { W, H, M, wide, bank, nest }) {
   const pts = Array.from({ length: 11 }, (_, i) => {
+    // the edge of the bank from left to right: lowest in the middle, and a little uneven
     const t = i / 10;
     return [W * t, bank + M * (0.055 * Math.cos((t - 0.5) * 5.6) - 0.025) + M * between(r, -0.01, 0.01)];
   });
@@ -1990,6 +1999,7 @@ function prehistoric(r) {
       twigs(r, w, false) +
       disc(0, 0, w * 0.42, '#5e4023', w * 0.105)
   );
+  // the eggs, each at its place in the nest; in the win one after another pops open
   const eggs = EGGS.map(([x, y, s, lean, whose], i) =>
     eggAt(nest.x + x * w, nest.y + y * w, (w / 100) * s, whose, {
       '--turn': deg(lean),
@@ -2130,6 +2140,7 @@ function prehistoricWin(r, W, H) {
   let babies = '';
   let aloft = '';
   EGGS.forEach(([x, y, s, lean, whose], i) => {
+    // an egg hatches: its baby comes up, and the top of the shell and some bits of it fly off
     const k = (nest.w / 100) * s;
     const [ex, ey] = [nest.x + x * nest.w, nest.y + y * nest.w];
     const marks = HIDES[whose][3];
@@ -2275,6 +2286,7 @@ const PIANO_PAINT =
  */
 const bend = ([a, b, c, d], n = 48) =>
   Array.from({ length: n + 1 }, (_, i) => {
+    // the point a part `t` of the way along the curve
     const t = i / n;
     const u = 1 - t;
     return [0, 1].map(
@@ -2285,6 +2297,7 @@ const bend = ([a, b, c, d], n = 48) =>
 /** The same line of points moved `far` px to its right-hand side (as you go along it). */
 const beside = (pts, far) =>
   pts.map(([x, y], i) => {
+    // square to the way the line goes here, which is from the point before to the one after
     const [ax, ay] = pts[Math.max(0, i - 1)];
     const [bx, by] = pts[Math.min(pts.length - 1, i + 1)];
     const long = Math.hypot(bx - ax, by - ay) || 1;
@@ -2528,9 +2541,11 @@ const LYRE =
   line('M-15-19H15M-10 17H10M-8 22H8', '#b37a35', 3) +
   line('M-6-18V16M-2-18V16M2-18V16M6-18V16', '#b37a35', 1) +
   Array.from({ length: 7 }, (_, i) => {
+    // a pair of leaves of the laurel, seven times on the way up
     const a = 28 + i * 21;
     return [-1, 1]
       .map((side) => {
+        // the leaf on the left (-1) or the right (1)
         const [x, y] = go(0, 0, 180 + side * -a, 40);
         return `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(180 + side * -a + side * 62)})">${area('M0 5C-4.500 1-4-6 0-10C4-6 4.500 1 0 5Z', '#b37a35')}</g>`;
       })
@@ -2773,8 +2788,10 @@ const BEAT = 0.28; // seconds from one note to the next
 /** The tune key by key: key -> [[when it's struck, how long it's held], ...] in seconds. */
 function tuneByKey() {
   const notes = new Map();
+  // every bar's pattern is played twice, so this goes half a bar at a time
   BARS.flatMap((bar) => [bar, bar]).forEach((bar, half) =>
     PATTERN.forEach((note, i) => {
+      // one note: when its key is struck, and how long it's held
       const t = (half * PATTERN.length + i) * BEAT;
       // (the first two of each half are held on under the others)
       const hold = i < 2 ? (PATTERN.length - i) * BEAT - 0.12 : BEAT * 0.8;
@@ -2806,6 +2823,8 @@ function playTune(box) {
   for (const [key, strikes] of tuneByKey()) {
     const [down, hop, ring] = [[], [], []];
     strikes.forEach(([t, hold], i) => {
+      // a strike: the key goes down until it's let go, its hammer hops, and the string rings until
+      // it has died away
       const next = strikes[i + 1]?.[0] ?? secs;
       down.push(
         [t, { opacity: 0 }],
@@ -2830,6 +2849,7 @@ function playTune(box) {
     play('bb-strike', key, whole(hop, { transform: 'none' }));
     play('bb-ringing', key, whole(ring, { opacity: 0 }));
   }
+  // (what stops it)
   return () => playing.forEach((a) => a.cancel());
 }
 
@@ -2912,8 +2932,9 @@ function sonata(r) {
 
 // notes to fly up, about their heads: a quaver, a crotchet and two quavers joined, in a 40 x 60 box from (-14, -48)
 const NOTES = [
-  (c) => `${disc(0, 0, 9, c, 6.6)}${line('M8-1.500V-38C9-28 22-26 19-12C19-20 13-24 8-25', c, 2.6)}`,
-  (c) => `${disc(0, 0, 9, c, 6.6)}${line('M8-1.500V-40', c, 2.8)}`,
+  (c) => `${disc(0, 0, 9, c, 6.6)}${line('M8-1.500V-38C9-28 22-26 19-12C19-20 13-24 8-25', c, 2.6)}`, // a quaver
+  (c) => `${disc(0, 0, 9, c, 6.6)}${line('M8-1.500V-40', c, 2.8)}`, // a crotchet
+  // two quavers joined
   (c) =>
     `${disc(-4, 2, 8, c, 6)}${disc(17, -2, 8, c, 6)}${line('M3.200 0V-34M24.200-4V-38', c, 2.4)}${area('M2-36L25.400-40.500V-33L2-28.500Z', c)}`,
 ];
@@ -2980,6 +3001,7 @@ function sonataWin(r, W, H) {
   const spots = beside(p.side, M * 0.15).filter(([x, y], i) => i % 5 === 2 && x < W && y > 0);
   for (const s of strings) if (s.at % 6 === 3) spots.push([s.x, p.name - k * 0.5]);
   spots.forEach(([x, y], i) => {
+    // a glint here, a moment after the one before
     const s = M * between(r, 0.05, 0.09);
     onTop += sprite('bb-glint', x - s / 2, y - s / 2, s, s, '-20 -20 40 40', GLINT, {
       '--t': `${fx(2.625 + (i % 4) * 0.125)}s`,

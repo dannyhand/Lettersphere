@@ -339,6 +339,7 @@ export function win(place) {
   // are the places of the first ones; what's left goes on top of it all.
   const places = ['.alleycat-lights'];
   const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    // (one lot, in a layer of its own at its place)
     const layer = document.createElement('div');
     layer.className = 'alleycat-win';
     layer.innerHTML = own(lot, scene.dataset.n);
@@ -347,6 +348,7 @@ export function win(place) {
     return layer;
   });
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layers.forEach((layer) => layer.remove());
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -1428,6 +1430,7 @@ const screen = (inner, cls = 'alleycat-full') =>
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -1485,6 +1488,7 @@ function mix(a, b, t) {
   const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
   const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
   return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
     Math.round(v + (B[i] - v) * t)
       .toString(16)
       .padStart(2, '0')

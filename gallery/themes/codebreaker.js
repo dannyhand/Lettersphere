@@ -122,6 +122,7 @@ export function win(place) {
   // are the places of the first ones; what's left goes on top of it all.
   const places = ['.codebreaker-behind', '.codebreaker-lights'];
   const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    // (one lot, in a layer of its own at its place)
     const layer = document.createElement('div');
     layer.className = 'codebreaker-win';
     layer.innerHTML = own(lot, scene.dataset.n);
@@ -130,6 +131,7 @@ export function win(place) {
     return layer;
   });
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layers.forEach((layer) => layer.remove());
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -206,6 +208,7 @@ function drawWin(r, W, H) {
   // straight up: the stars on the Level Complete card are there)
   const reach = wide ? [0.62, 0.8] : [0.44, 0.56];
   LOCKS.forEach((t, i) => {
+    // wheel number `i` locks at `t` seconds
     const side = i % 2 ? 1 : -1;
     for (let j = 0; j < 2; j++) {
       const a =
@@ -565,6 +568,7 @@ const MACHINE = (() => {
   // the windows: a brass frame, and a little pilot lamp above each
   const { y, w, h } = WINDOW;
   const windows = WHEELS.map(
+    // (the one for the wheel at x)
     (x) =>
       block(x - w / 2 - 6, y - h / 2 - 6, w + 12, h + 12, '#14160b', 5) +
       block(x - w / 2 - 5, y - h / 2 - 5, w + 10, h + 10, BRASS[1], 4.5) +
@@ -710,6 +714,7 @@ const TELEPHONE =
   oval(0, -19.5, 15.5, 'url(#codebreaker-ball)', 14, 0.5) +
   area(
     Array.from({ length: 10 }, (_, i) => {
+      // one of the holes in its dial
       const [x, y] = go(0, -19.5, -140 + i * 28, 10.8);
       return ring(x, y * 0.92 - 1.5, 2.2);
     }).join(''),
@@ -874,10 +879,10 @@ function pinboard(r, w, h) {
       const kind = (i * 2 + j * 3) % 5;
       const [x, y] = [(i + 0.5) * cw + between(r, -4, 4), (j + 0.5) * ch + between(r, -4, 4)];
       const [sw, sh, art] = [
-        [50, 50, () => squares(r, 7, 7, '#33402a', 0.3)],
-        [42, 52, () => writing(r, 42, 52)],
-        [56, 38, () => squares(r, 8, 5, '#b0503a', 0.24)],
-        // signs, and what they stand for: an arrow, and a line for each
+        [50, 50, () => squares(r, 7, 7, '#33402a', 0.3)], // a sheet of squares,
+        [42, 52, () => writing(r, 42, 52)], // one full of writing,
+        [56, 38, () => squares(r, 8, 5, '#b0503a', 0.24)], // more squares, in red,
+        // signs with what they stand for (an arrow, and a line for each),
         [
           52,
           42,
@@ -892,7 +897,7 @@ function pinboard(r, w, h) {
             ) +
             line('M5.5 33H12.5M17 33H24M28.5 33H35.5M40 33H47', '#3a3a26', 2),
         ],
-        [44, 48, () => writing(r, 44, 48, '#dfe4c2')],
+        [44, 48, () => writing(r, 44, 48, '#dfe4c2')], // and writing on greenish paper
       ][kind];
       sheets += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(between(r, -6, 6))}) translate(${-sw / 2} ${-sh / 2})">${art()}</g>`;
       pins.push([x + between(r, -4, 4), y - sh / 2 + 5]);
@@ -909,6 +914,7 @@ function pinboard(r, w, h) {
     line(`M${path.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L')}`, '#d8412c', 1.3) +
     pins
       .map(
+        // (a pin, its shadow first and a glint on it last)
         ([x, y], i) =>
           oval(x + 0.8, y + 1.2, 2.4, '#000', 2.4, 0.4) +
           oval(x, y, 2.6, ['#d8412c', '#e6c04a', '#4f9a72'][i % 3]) +
@@ -990,6 +996,7 @@ function deskRoom(r, { W, H, M, back, lip, wide }) {
 function shelf(x, y, w, t, things) {
   return (
     block(x, y + t, w, t * 1.2, '#000', 0, 0.3) +
+    // (a bracket near each end)
     [0.12, 0.88]
       .map((at) =>
         area(
@@ -1200,6 +1207,7 @@ function cipherMachine(r, x, y, k) {
   // a lamp lights up every second, never the same one twice running
   const some = shuffled(r, [...LAMPS.keys()]).slice(0, 12);
   some.forEach((i, n) => {
+    // lamp number `i`, lit when it's its turn
     const [left, top] = [ox + (LAMPS[i][0] - 20) * k, oy + (LAMPS[i][1] - 20) * k];
     m += sprite('codebreaker-lamp', left, top, 40 * k, 40 * k, '-20 -20 40 40', litLamp(i), {
       '--delay': `${-n}s`,
@@ -1337,14 +1345,17 @@ const TAPES = [
 
 // Scraps of tape, about 30 x 20, each about (0, 0): [paper, its shade] -> drawing.
 const SCRAPS = [
+  // a flat piece,
   ([c, d]) =>
     area('M-13-7L12-9L14 6L-12 8Z', c) +
     area('M-12 5L14 3L14 6L-12 8Z', d) +
     line('M-8-.5L-1-1M4-1.5H4.5M9-2H9.5', '#33301f', 3),
+  // one that's curling up,
   ([c, d]) =>
     area('M-14 5Q-8-12 6-8L8 5Q-4 0-8 9Z', c) +
     area('M6-8Q15-4 13 6L8 5Q10-1 6-8Z', d) +
     line('M-6-1L2-4', '#33301f', 3),
+  // and a shorter flat one
   ([c, d]) =>
     area('M-10-9L10-6L8 8L-11 5Z', c) +
     area('M-10.7 2L8.4 5L8 8L-11 5Z', d) +
@@ -1374,6 +1385,7 @@ function solving(k) {
   }
   const { y, w, h } = WINDOW;
   WHEELS.forEach((x, i) => {
+    // the wheel at x has locked: its window's frame lights up in gold, and the lamp above it in green
     lights += sprite(
       'codebreaker-locked',
       ox + (x - 32) * k,
@@ -1429,6 +1441,7 @@ function own(html, n = ++drawings) {
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

@@ -1002,6 +1002,7 @@ function defBase(...lines) {
  */
 function showDefinitions(words, onOpen, onClose) {
   const items = words.map((word) => {
+    // a word's part of the popup: the word, its meanings (once they're here), and the link
     const h = document.createElement('h3');
     h.textContent = word;
     const { item, body } = defItem(h);
@@ -1020,6 +1021,8 @@ function showDefinitions(words, onOpen, onClose) {
     more.textContent = tr('def.more');
     item.append(more);
     Definitions.get(word).then(async (defs) => {
+      // they're here: a line for each, and then, under any that only points to another word, what
+      // that word means
       body.textContent = '';
       if (!defs) {
         body.textContent = tr('def.none');
@@ -1053,6 +1056,8 @@ function showDefinitions(words, onOpen, onClose) {
  */
 function showClues(clues, onOpen, onClose) {
   const items = clues.map(({ word, dir, squares }) => {
+    // a word's part of the popup: which way it goes (if there are two), its squares, and its clue
+    // (once that's here)
     const row = document.createElement('div');
     row.className = 'clue-word';
     row.setAttribute('role', 'img');
@@ -1068,6 +1073,7 @@ function showClues(clues, onOpen, onClose) {
       item.prepend(way);
     }
     clueTo(word).then((lines) => {
+      // it's here, or it couldn't be had (without a connection, on the website)
       if (!lines) {
         body.textContent = tr('clue.none');
         return;
