@@ -1,0 +1,657 @@
+/*! Prehistoric, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for prehistoric.js, which says how to use them. Only transform,
+   rotate and opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.prehistoric {
+  position: relative;
+}
+.prehistoric-scene,
+.prehistoric-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.prehistoric-scene {
+  background: #f4f6e1;
+}
+.prehistoric > * {
+  position: absolute;
+}
+.prehistoric svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.prehistoric-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.prehistoric-glow {
+  inset: 0;
+}
+
+/* pictures that are the inside of a piece that moves */
+.prehistoric-sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.prehistoric-sway {
+  will-change: transform;
+  animation: prehistoric-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes prehistoric-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* pictures that sit still, or are the inside of a piece that moves */
+.prehistoric-wood > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.prehistoric-valley > *,
+.prehistoric-nest > * {
+  position: absolute;
+}
+
+.prehistoric-morning {
+  background: linear-gradient(#fdeecb, #faf3d6 24%, #e9f3d3 42%, #d5ebd2 56%, #c4e2c2);
+}
+
+/* mist lying over the lake, sliding to and fro */
+.prehistoric-haze {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 246, 0.95),
+    rgba(255, 255, 246, 0.6) 55%,
+    transparent
+  );
+  will-change: transform;
+  animation: prehistoric-haze var(--d) ease-in-out infinite alternate;
+}
+@keyframes prehistoric-haze {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* the waterfall, cut off at the sides, its streaks sliding down; and the spray where it lands */
+.prehistoric-falls {
+  overflow: hidden;
+  background: rgba(240, 250, 246, 0.75);
+}
+
+.prehistoric-falling {
+  position: absolute;
+  left: 0;
+  top: -100%;
+  width: 100%;
+  height: 200%;
+  will-change: transform;
+  animation: prehistoric-falling 2.6s linear infinite;
+}
+@keyframes prehistoric-falling {
+  to {
+    transform: translateY(50%);
+  }
+}
+
+.prehistoric-falling > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.prehistoric-spray {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.4) 60%,
+    transparent
+  );
+  will-change: transform, opacity;
+  animation: prehistoric-spray 2.2s ease-in-out infinite alternate;
+}
+@keyframes prehistoric-spray {
+  to {
+    transform: scale(1.25, 1.12);
+    opacity: 0.75;
+  }
+}
+
+/* a joint of a long-neck's neck: it turns about its lower end, some of them to and fro */
+.prehistoric-joint {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--a));
+  will-change: transform;
+}
+
+.prehistoric-swaying {
+  animation: prehistoric-swaying 7s ease-in-out var(--delay) infinite;
+}
+@keyframes prehistoric-swaying {
+  0%,
+  100% {
+    transform: rotate(calc(var(--a) - var(--w)));
+  }
+  50% {
+    transform: rotate(calc(var(--a) + var(--w)));
+  }
+}
+
+.prehistoric-joint svg {
+  position: absolute;
+}
+
+/* ...it chews for a while, and stops */
+.prehistoric-chew {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+  animation: prehistoric-chew 6.4s ease-in-out var(--delay) infinite;
+}
+@keyframes prehistoric-chew {
+  0%,
+  12%,
+  24%,
+  36%,
+  48%,
+  100% {
+    transform: none;
+  }
+  6%,
+  18%,
+  30%,
+  42% {
+    transform: rotate(9deg);
+  }
+}
+
+/* ...and blinks */
+.prehistoric-lid {
+  opacity: 0;
+  will-change: opacity;
+  animation: prehistoric-lid 4.7s step-end var(--delay) infinite;
+}
+@keyframes prehistoric-lid {
+  0%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 1;
+  }
+}
+
+/* an egg: still, and then it stirs */
+.prehistoric-egg {
+  transform-origin: 50% 94%;
+  transform: rotate(var(--turn));
+  will-change: transform;
+  animation: prehistoric-egg var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes prehistoric-egg {
+  0%,
+  76%,
+  100% {
+    transform: rotate(var(--turn));
+  }
+  79%,
+  87% {
+    transform: rotate(calc(var(--turn) - 7deg));
+  }
+  83%,
+  91% {
+    transform: rotate(calc(var(--turn) + 7deg));
+  }
+  95% {
+    transform: rotate(calc(var(--turn) - 3deg));
+  }
+}
+
+.prehistoric-egg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a flying reptile going over, a few slow beats of its wings and then a glide */
+.prehistoric-soar {
+  will-change: transform;
+  animation: prehistoric-soar var(--d) linear var(--delay) infinite;
+}
+@keyframes prehistoric-soar {
+  50% {
+    transform: translate(calc(var(--dx) * 0.38), var(--dy)) rotate(-3deg);
+  }
+  76%,
+  100% {
+    transform: translate(var(--dx), 0);
+  }
+}
+
+.prehistoric-soar svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.prehistoric-wingbeat {
+  position: absolute;
+  inset: 0;
+  transform-origin: 56% 50%;
+  will-change: transform;
+  animation: prehistoric-wingbeat 5s ease-in-out infinite;
+}
+@keyframes prehistoric-wingbeat {
+  0%,
+  16%,
+  32%,
+  100% {
+    transform: scaleY(0.8);
+  }
+  8%,
+  24%,
+  40% {
+    transform: scaleY(-0.35);
+  }
+  50% {
+    transform: scaleY(0.62);
+  }
+}
+
+/* the win: the eggs shake, and are gone while the ones that hatch are there
+   (they come back as those fade) */
+.prehistoric-valley:has(.prehistoric-win) .prehistoric-egg {
+  animation:
+    prehistoric-shake 0.25s ease-in-out 0.125s 4,
+    prehistoric-gone 3.25s linear var(--pop) both;
+}
+@keyframes prehistoric-shake {
+  25% {
+    rotate: -9deg;
+  }
+  75% {
+    rotate: 9deg;
+  }
+}
+@keyframes prehistoric-gone {
+  0% {
+    opacity: 1;
+  }
+  0.1%,
+  72% {
+    opacity: 0;
+  }
+  90%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ...the long-necks bend down to look, nuzzle, and stand up again: every joint
+   turns further, on top of the swaying it goes on with */
+.prehistoric-valley:has(.prehistoric-win) .prehistoric-joint {
+  will-change: transform, rotate;
+  animation: prehistoric-bow 4s 0.0625s both;
+}
+@keyframes prehistoric-bow {
+  0%,
+  11% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  46% {
+    rotate: var(--b);
+    animation-timing-function: ease-in-out;
+  }
+  53%,
+  65% {
+    rotate: calc(var(--b) * 0.965);
+    animation-timing-function: ease-in-out;
+  }
+  59%,
+  71% {
+    rotate: var(--b);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1);
+  }
+  98%,
+  100% {
+    rotate: 0deg;
+  }
+}
+
+.prehistoric-valley:has(.prehistoric-win) .prehistoric-swaying {
+  animation:
+    prehistoric-swaying 7s ease-in-out var(--delay) infinite,
+    prehistoric-bow 4s 0.0625s both;
+}
+
+/* ...with their eyes shut for a moment, happy */
+.prehistoric-valley:has(.prehistoric-win) .prehistoric-lid {
+  animation: prehistoric-happy 4s step-end both;
+}
+@keyframes prehistoric-happy {
+  0%,
+  72%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ...an egg that has hatched: the bottom of its shell, and a baby popping up in
+   it, which looks about */
+.prehistoric-hatch,
+.prehistoric-hatch > *,
+.prehistoric-popup > svg {
+  position: absolute;
+}
+
+.prehistoric-hatch {
+  opacity: 0;
+  animation: prehistoric-there 0.25s linear var(--t) forwards;
+}
+@keyframes prehistoric-there {
+  1%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.prehistoric-popup {
+  inset: 0;
+  transform-origin: 50% 92%;
+  animation: prehistoric-popup 0.5s var(--t) both;
+}
+@keyframes prehistoric-popup {
+  0% {
+    transform: translateY(2%) scale(0.3);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  45% {
+    transform: translateY(-5%) scale(0.97, 1.1);
+    animation-timing-function: ease-in-out;
+  }
+  72% {
+    transform: scale(1.04, 0.95);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.prehistoric-looks {
+  animation:
+    prehistoric-popup 0.5s var(--t) both,
+    prehistoric-look 0.5s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes prehistoric-look {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.prehistoric-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: prehistoric-win 4s ease-in-out both;
+}
+@keyframes prehistoric-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.prehistoric-win > * {
+  position: absolute;
+}
+
+/* ...the top of its shell flying off, and bits of it */
+.prehistoric-shelltop {
+  opacity: 0;
+  animation: prehistoric-shelltop 0.75s var(--t) forwards;
+}
+@keyframes prehistoric-shelltop {
+  0% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.6), var(--up)) rotate(calc(var(--spin) * 0.5));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--up) * -0.2)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+.prehistoric-shards {
+  opacity: 0;
+  animation: prehistoric-shards 0.625s cubic-bezier(0.1, 0.7, 0.4, 1) var(--t) forwards;
+}
+@keyframes prehistoric-shards {
+  0% {
+    transform: scale(0.25);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14%) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* ...hearts, and leaves shaken down */
+.prehistoric-heart {
+  opacity: 0;
+  animation: prehistoric-heart 1.25s cubic-bezier(0.2, 0.6, 0.5, 1) var(--t) both;
+}
+@keyframes prehistoric-heart {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  16%,
+  62% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+    opacity: 0;
+  }
+}
+
+.prehistoric-leaffall {
+  opacity: 0;
+  animation: prehistoric-leaffall var(--d) cubic-bezier(0.4, 0.2, 0.7, 0.9) var(--t) both;
+}
+@keyframes prehistoric-leaffall {
+  0% {
+    transform: rotate(calc(var(--a) * -0.5));
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * -0.4), calc(var(--dy) * 0.46)) rotate(calc(var(--a) * 0.6));
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--a) * -0.2));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* a long-neck bending down, and up again (on top of its swaying) */
+.prehistoric-giant[data-playing] .prehistoric-joint {
+  animation: prehistoric-bowing 2.9s;
+}
+.prehistoric-giant[data-playing] .prehistoric-swaying {
+  animation:
+    prehistoric-swaying 7s ease-in-out var(--delay) infinite,
+    prehistoric-bowing 2.9s;
+}
+@keyframes prehistoric-bowing {
+  0%,
+  100% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  40%,
+  62% {
+    rotate: var(--b);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+}
+/* the eggs in the nest, and the babies in their places while they're hatched */
+.prehistoric-clutch,
+.prehistoric-eggs,
+.prehistoric-brood {
+  inset: 0;
+}
+.prehistoric-clutch div {
+  position: absolute;
+}
+.prehistoric-brood {
+  display: none;
+}
+.prehistoric-clutch[data-playing] .prehistoric-brood {
+  display: block;
+  animation: prehistoric-leaving 3.6s both;
+}
+@keyframes prehistoric-leaving {
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.prehistoric-clutch[data-playing] .prehistoric-eggs {
+  animation: prehistoric-back 3.6s both;
+}
+@keyframes prehistoric-back {
+  0%,
+  84% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* a baby ducking into its shell (it pops up again when this is over) */
+.prehistoric-hatch[data-playing] .prehistoric-popup {
+  animation: prehistoric-duck 0.3s ease-in forwards;
+}
+@keyframes prehistoric-duck {
+  to {
+    transform: translateY(2%) scale(0.3);
+  }
+}
+/* the flying reptile, holding its place in the air */
+.prehistoric-aloft {
+  inset: 14% 3% 11% -1%;
+  will-change: transform;
+  animation: prehistoric-aloft 2.5s ease-in-out infinite alternate;
+}
+.prehistoric-aloft svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes prehistoric-aloft {
+  from {
+    transform: translate(-1%, 5%) rotate(-3deg);
+  }
+  to {
+    transform: translate(1%, -5%) rotate(2deg);
+  }
+}
+/* the leaf */
+.prehistoric-turning {
+  will-change: transform;
+  animation: prehistoric-turning 2.6s ease-in-out infinite alternate;
+}
+@keyframes prehistoric-turning {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .prehistoric * {
+    animation: none !important;
+  }
+  .prehistoric .prehistoric-soar {
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+  }
+  .prehistoric .prehistoric-wingbeat {
+    transform: scaleY(0.75);
+  }
+}
+.reduce-motion .prehistoric * {
+  animation: none !important;
+}
+.reduce-motion .prehistoric .prehistoric-soar {
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+}
+.reduce-motion .prehistoric .prehistoric-wingbeat {
+  transform: scaleY(0.75);
+}

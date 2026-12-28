@@ -1,0 +1,275 @@
+@@about
+A grand piano from straight above with its lid off: keys, felt hammers, strings running away over the soundboard, and a mouse asleep on a cloth. It plays the start of the Prelude in C major by J. S. Bach by itself (you see it played: there's no sound): each key goes down, its hammer hops and its string shines. It's all SVG, moved by CSS, and the tune by a little script.
+@@one mouse
+@@call mouse(200)
+@@win The mouse wakes up and races along the keys: each one goes down, its string rings, and notes fly up. Then every string shines at once.
+@@things
+/** The mouse asleep on its cloth, `size` px across. wake() wakes it. */
+export function mouse(size) {
+  const at = [size / 2, size * 0.51, size * 0.94];
+  return box(
+    size,
+    size,
+    `<div class="sonata-nap">${mouseAt('bb-bed', ...at, MOUSE_BED)}${mouseAt('bb-mouse', ...at, MOUSE_ASLEEP)}${mouseAt('sonata-dash', ...at, MOUSE_RUNNING)}</div>`,
+    'sonata-cut'
+  );
+}
+
+/** The mouse in `place` (the element mouse() was put in) runs off, comes back round and goes to sleep again. Returns whether it woke. */
+export function wake(place) {
+  const it = place.querySelector('.sonata-nap');
+  if (!it || 'awake' in it.dataset) return false;
+  it.dataset.awake = '';
+  setTimeout(() => delete it.dataset.awake, 2400);
+  return true;
+}
+
+/** The mouse running where it is, `size` px across. */
+export const runningMouse = (size) =>
+  box(size, size, mouseAt('bb-bound', size / 2, size * 0.54, size * 0.94, MOUSE_RUNNING));
+
+/** Piano keys going down one after another, over a box of `w` x `h` px. */
+export function keyboard(w, h) {
+  const n = Math.max(5, Math.round(w / (h * 0.235)));
+  const k = h / 4.7;
+  const slip = h - k * 0.34;
+  const p = { W: w, H: h, n, kw: w / n, k, first: 0, keys: slip - k * 4.15, slip };
+  let down = '';
+  for (let c = 0; c < n; c++)
+    down += keyDown(p, c, 'bb-down sonata-played', { '--d': `${fx(n * 0.18 + 0.6)}s`, '--delay': `${fx(c * 0.18)}s` });
+  return painted(
+    w,
+    h,
+    screen(whiteKeys(p) + slab(0, 0, w, p.keys, '#b32b47')) + down + screen(blackKeys(p)),
+    'sonata-cut'
+  );
+}
+
+/** A row of felt hammers hopping one after another, over a box of `w` x `h` px. */
+export function hammerRow(w, h) {
+  const n = Math.max(3, Math.round(w / (h * 0.34)));
+  const kw = w / n;
+  const strings = Array.from({ length: n }, (_, c) => ({ x: (c + 0.5) * kw, lean: 0, foot: h, black: true }));
+  const p = { W: w, H: h, n, kw, k: h * 0.38, pins: h * 0.88, strings };
+  const wires = strings.map(({ x }) => `M${fx(x)} 0V${fx(h)}`).join('');
+  return painted(
+    w,
+    h,
+    screen(slab(0, 0, w, h, 'url(#bb-well)') + line(wires, '#d9c69c', Math.max(1, h * 0.012), 0.7)) +
+      `<div class="sonata-hopping">${hammers(p)}</div>`,
+    'sonata-cut'
+  );
+}
+
+/** One felt hammer, `size` px tall, hopping. */
+export const hammer = (size) =>
+  painted(size, size, sprite('sonata-knock', 0, 0, size, size, '-19 -21 38 38', HAMMER));
+
+/** Looking into the piano: its strings, struck one after another, over a box of `w` x `h` px. */
+export function insidePiano(w, h) {
+  const r = seeded(97);
+  const p = pianoPlan(w, h * 1.62); // (what's in front of the strings is cut off)
+  const struck = p.strings.filter((s, i) => i % 3 === 1 && s.top < p.well - p.M * 0.1);
+  const rings = struck.map((s, i) =>
+    shaking(p, s, 'bb-ringing sonata-struck', {
+      '--d': `${fx(struck.length * 0.3)}s`,
+      '--delay': `${fx((((i * 5) % struck.length) - struck.length) * 0.3)}s`,
+    })
+  );
+  return painted(
+    w,
+    h,
+    el('bg-glow bb-spruce', {}) + screen(floorBeyond(r, p) + stringsAndPlate(r, p)) + rings.join(''),
+    'sonata-cut'
+  );
+}
+
+/** Notes of music, `size` px across, bobbing up and down. */
+export const notes = (size) =>
+  box(
+    size,
+    size,
+    [
+      [0.02, 0.34, '#8c2038'],
+      [0.64, 0.4, '#8c2038'],
+      [0.28, 0.02, '#c78f26'],
+    ]
+      .map(([x, y, colour], i) =>
+        sprite('sonata-bob', size * x, size * y, size * 0.38, size * 0.57, '-14 -48 40 60', NOTES[i](colour), {
+          '--delay': `${fx(-i * 0.7)}s`,
+        })
+      )
+      .join('')
+  );
+
+/** A sheet of music, `size` px tall. Another `seed` writes another tune. */
+export const sheet = (size, seed = 5) =>
+  box(
+    size,
+    size,
+    screen(
+      `<g transform="translate(${fx(size / 2)} ${fx(size / 2)}) rotate(6)">${sheetOfMusic(seeded(seed), size * 0.9)}</g>`
+    )
+  );
+
+/** The floor the piano stands on, some music lying on it, over a box of `w` x `h` px. */
+export function floor(w, h) {
+  const M = Math.min(w, h) * 1.7;
+  // (the piano's side, whose shadow falls on it, is out of sight)
+  const far = M * 0.06;
+  const side = [
+    [-far, -far],
+    [-far, h + far],
+    [w + far, h + far],
+  ];
+  return box(w, h, screen(floorBeyond(seeded(4), { W: w, H: h, M, wide: w > h * 1.15, side })), 'sonata-cut');
+}
+
+/** The maker's mark from the soundboard, a lyre in two sprays of laurel, `size` px across. */
+export const lyre = (size) => box(size, size, screen(put(LYRE, size / 2, size / 2, size * 0.0104)));
+@@helpers
+/** A box with the colors that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PIANO_PAINT) + inside, cls);
+@@css
+/* the mouse's bed, and the mouse up and running, for when it's awake */
+.sonata-nap,
+.sonata-hopping {
+  inset: 0;
+}
+.sonata-nap > div {
+  position: absolute;
+}
+.sonata-dash {
+  opacity: 0;
+}
+.sonata-dash > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sonata-nap[data-awake] .bb-mouse {
+  animation: sonata-gone 2.4s;
+}
+@keyframes sonata-gone {
+  0%,
+  90% {
+    opacity: 0;
+  }
+}
+.sonata-nap[data-awake] .sonata-dash {
+  animation: sonata-dash 2.4s;
+}
+@keyframes sonata-dash {
+  0% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  12% {
+    transform: translateY(-14%) rotate(-6deg);
+    animation-timing-function: ease-in;
+  }
+  22% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+  46% {
+    transform: translateX(115%);
+  }
+  46.1% {
+    transform: translateX(-115%);
+    animation-timing-function: cubic-bezier(0.1, 0.4, 0.5, 1);
+  }
+  84% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+/* keys, hammers and strings played one after another */
+.sonata-played {
+  will-change: opacity;
+  animation: sonata-played var(--d) var(--delay) infinite;
+}
+@keyframes sonata-played {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  14% {
+    opacity: 1;
+  }
+  19%,
+  100% {
+    opacity: 0;
+  }
+}
+.sonata-hopping .bb-hammer {
+  will-change: transform;
+  animation: sonata-knock 2.4s var(--t) infinite;
+}
+.sonata-knock {
+  will-change: transform;
+  --up: -10%;
+  animation: sonata-knock 1.6s infinite;
+}
+@keyframes sonata-knock {
+  0%,
+  32%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    transform: translateY(calc(var(--up) * 1.7));
+    animation-timing-function: ease-in-out;
+  }
+  20% {
+    transform: translateY(calc(var(--up) * -0.12));
+    animation-timing-function: ease-in-out;
+  }
+}
+.sonata-struck {
+  animation: sonata-struck var(--d) var(--delay) infinite;
+}
+@keyframes sonata-struck {
+  0% {
+    opacity: 0;
+  }
+  1.5% {
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+/* notes, up and down */
+.sonata-bob {
+  will-change: transform;
+  animation: sonata-bob 1.4s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes sonata-bob {
+  from {
+    transform: translateY(6%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-6%) rotate(6deg);
+  }
+}
+@@paper linear-gradient(160deg, #fdf1d6, #f3dba8)
+@@items
+{ id: 'keys', name: { en: 'Piano keys', es: 'Teclas de piano' }, fills: true, wide: true, draw: (w, h) => keyboard(w, h) },
+{ id: 'mouse', name: { en: 'Sleeping mouse', es: 'Ratón dormido' }, draw: (s) => mouse(s), win: wake },
+{ id: 'notes', name: { en: 'Music notes', es: 'Notas musicales' }, draw: (s) => notes(s) },
+{ id: 'strings', name: { en: 'Inside the piano', es: 'Dentro del piano' }, fills: true, wide: true, draw: (w, h) => insidePiano(w, h) },
+{ id: 'sheet', name: { en: 'Sheet music', es: 'Partitura' }, draw: (s) => sheet(s) },
+{ id: 'hammer', name: { en: 'Felt hammer', es: 'Martillo de fieltro' }, draw: (s) => hammer(s) },
+{ id: 'hammers', name: { en: 'Row of hammers', es: 'Fila de martillos' }, fills: true, wide: true, draw: (w, h) => hammerRow(w, h) },
+{ id: 'running', name: { en: 'Running mouse', es: 'Ratón corriendo' }, draw: (s) => runningMouse(s) },
+{ id: 'lyre', name: { en: 'Lyre', es: 'Lira' }, draw: (s) => lyre(s) },
+{ id: 'floor', name: { en: 'Wooden floor', es: 'Suelo de madera' }, fills: true, draw: (w, h) => floor(w, h) },

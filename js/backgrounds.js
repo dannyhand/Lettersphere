@@ -23,7 +23,7 @@
 //      js/backgrounds-pinball.js, CLASSIC_DESIGNS in
 //      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js,
 //      RETRO_DESIGNS in js/backgrounds-retro.js, ROOM_DESIGNS in
-//      js/backgrounds-rooms.js) that
+//      js/backgrounds-rooms.js, BRIGHT_DESIGNS in js/backgrounds-bright.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
@@ -55,6 +55,7 @@ import { RETRO_DESIGNS, RETRO_WINS } from './backgrounds-retro.js';
 import { NEON_DESIGNS, NEON_WINS, NEON_SEEDS } from './backgrounds-neon.js';
 import { PINBALL_DESIGNS, PINBALL_WINS } from './backgrounds-pinball.js';
 import { ROOM_DESIGNS, ROOM_WINS, ROOM_SEEDS } from './backgrounds-rooms.js';
+import { BRIGHT_DESIGNS, BRIGHT_WINS, BRIGHT_SEEDS } from './backgrounds-bright.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -75,6 +76,7 @@ const DESIGNS = {
   ...GRAND_DESIGNS,
   ...RETRO_DESIGNS,
   ...ROOM_DESIGNS,
+  ...BRIGHT_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -89,6 +91,7 @@ const SEEDS = {
   ...CLASSIC_SEEDS,
   ...GRAND_SEEDS,
   ...ROOM_SEEDS,
+  ...BRIGHT_SEEDS,
 };
 
 // ---------------- win effects ----------------
@@ -129,6 +132,7 @@ const WINS = {
   ...GRAND_WINS,
   ...RETRO_WINS,
   ...ROOM_WINS,
+  ...BRIGHT_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -328,6 +332,9 @@ const PIXEL_DESIGNS = new Set([
   'tavern',
   'theater',
   'potion-shop',
+  'airmail',
+  'prehistoric',
+  'sonata',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
