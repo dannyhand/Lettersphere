@@ -788,7 +788,7 @@ export function rocks(w, h, seed = 9) {
 // the scene keeps them until its win is played.
 const layout = {};
 
-/** A row of small waves, w wide: little crests one after another. */
+/** A row of small waves, w wide: little crests about `amp` high, one after another, `step` or so apart. */
 function crests(r, w, step, amp) {
   let d = '';
   for (let x = 0; x < w; x += step * between(r, 0.8, 1.6)) {
@@ -1088,7 +1088,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

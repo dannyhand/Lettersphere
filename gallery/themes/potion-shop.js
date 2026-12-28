@@ -100,7 +100,10 @@ function drawScene(r, W, H) {
     }
   }
   // ---------- what stands along the wall, and hangs from the beam ----------
-  /** Something standing at x with its foot at y, `tall` px high (`units` in its own box), its shadow under it. */
+  /**
+   * Something (`g`) standing at x with its foot at y, `tall` px high (`units` in its own box), its
+   * shadow under it. reach: how far the shadow goes to each side, in parts of its height.
+   */
   const place = (g, x, y, tall, units, reach) =>
     oval(x, y, tall * reach, '#000', tall * 0.035, 0.35) + put(g, x, y, tall / units);
   let things = '';
@@ -1052,9 +1055,10 @@ function candleLight(r, x, y, k) {
 }
 
 /**
- * Something hung from (x, y) that sways a little: `inner` is drawn about its
- * hook at (0, 0) and reaches [left, right, down] (units) from there, `k` px a
- * unit. `flames`: where its candles burn.
+ * Something hung from (x, y) that sways a little, `turn` degrees to each side
+ * (`secs`: how long it takes from one side to the other): `inner` is drawn
+ * about its hook at (0, 0) and reaches [left, right, down] (units) from there,
+ * `k` px a unit. `flames`: where its candles burn.
  */
 function hung(r, x, y, [l, rt, d], k, inner, flames, { turn = 0.7, secs = 7 } = {}) {
   const lit = flames.map(([a, b]) => candleLight(r, (l + a) * k, b * k, k)).join('');
@@ -2386,7 +2390,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -2449,7 +2456,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /**

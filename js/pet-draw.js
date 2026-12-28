@@ -12,7 +12,7 @@ export const n2 = (v) => String(Math.round(v * 100) / 100);
 /** A filled shape from a path. `more`: extra attributes, as text (all of these take it). */
 export const shape = (d, fill, more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
 
-/** A line along a path, with round ends and corners. */
+/** A line along a path, with round ends and corners. `more`: any other attributes (as in the shapes below). */
 export const line = (d, colour, width, more = '') =>
   `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${n2(width)}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
 

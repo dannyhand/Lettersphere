@@ -928,7 +928,10 @@ const starLines = (fig, stars) =>
     .map(([i, j]) => `M${fx(stars[i][0])} ${fx(stars[i][1])}L${fx(stars[j][0])} ${fx(stars[j][1])}`)
     .join('');
 
-/** What a figure is, as an engraving: its lines `width` px thick, `at` its place on the chart. */
+/**
+ * What a figure is, as an engraving: its lines `width` px thick, `at` its place on the chart and
+ * `k` its size there (both: see charted), style: the rest of its look, as CSS.
+ */
 const engraving = (fig, at, k, width, style) =>
   `<path transform="${at}" d="${fig.art}" style="fill:none;stroke-width:${fx((width * 100) / k)};stroke-linejoin:round;stroke-linecap:round;${style}"/>`;
 
@@ -1205,7 +1208,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

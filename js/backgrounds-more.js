@@ -2687,7 +2687,10 @@ function rainyStreet(r, W, H, M, [vx, vy]) {
         const [top, low] = [vy - d * tall, foot(d)];
         return [vx + side * d, top + (low - top) * v];
       };
-      /** A part of the front, as a shape. */
+      /**
+       * A part of the front as a shape in the colour `c`: from u0 to u1 along it and from v0 to v1
+       * down it (see `at`); o: how solid it is.
+       */
       const piece = (u0, u1, v0, v1, c, o = 1) =>
         `<path d="M${[at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)].map((p) => p.map(fx).join(' ')).join('L')}Z" style="fill:${c}${o < 1 ? `;fill-opacity:${fx(o)}` : ''}"/>`;
       houses += piece(0, 1, 0, 1, mix(pick(r, ['#2b2f56', '#33305a', '#272d50']), '#0a0e1c', i / 6 + 0.1));
@@ -3294,7 +3297,10 @@ function lavenderStalk(r, x, y, tall, lean, bud) {
     const t = k / (rings - 1);
     const [bx, by, a] = on(t ** 1.12 * spike);
     const s = bud * (0.5 + 0.62 * Math.sin((0.16 + t * 0.66) * Math.PI));
-    /** A floret of the ring: `side` across it (-1 to 1), `up` along the stem, turned `turn`, and how wide and long. */
+    /**
+     * A floret of the ring: `side` across it (-1 to 1), `up` along the stem, turned `turn` degrees;
+     * rx, ry: half its width and half its length.
+     */
     const floret = (side, up, turn, rx, ry) => {
       const [px, py] = go(...go(bx, by, a + 90, side * s), a, up * s);
       return oval(px, py, s * rx, s * ry, a + turn);

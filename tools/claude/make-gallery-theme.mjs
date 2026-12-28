@@ -823,7 +823,7 @@ js = edited(js, 'js');
 }
 js = js.replace(/\n{3,}/g, '\n\n');
 
-/** The finished text with the recipe's changes made to it. */
+/** The finished text of the theme's file (`kind`: 'js' or 'css') with the recipe's changes made to it. */
 function edited(code, kind) {
   for (const [from, to] of edits[kind]) {
     const times = code.split(from).length - 1;

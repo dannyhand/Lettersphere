@@ -351,7 +351,10 @@ const stripes =
       : [-20, -13, -6, 1, 8, 15]
           .map((x, i) => line(`M${x}-8L${x + 3} 16`, colours[i % colours.length], 3.2))
           .join('');
-/** Pattern: something small, drawn by one(x, y) at each of a few places. */
+/**
+ * Pattern: something small, drawn by one(x, y) at each of a few places: `endAt` on the scarf's
+ * hanging end, `wrapAt` on the part round the neck.
+ */
 const scatter = (one, endAt, wrapAt) => (end) => (end ? endAt : wrapAt).map(([x, y]) => one(x, y)).join('');
 /** Pattern: dots. */
 const dots = (colour, r) =>

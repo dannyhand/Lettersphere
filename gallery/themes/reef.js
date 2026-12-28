@@ -153,7 +153,11 @@ function drawScene(r, W, H) {
     // nothing is planted out of sight on a narrow one; the right-hand one is
     // mirrored)
     const [from, to] = [Math.max(crop.x - rw / 2, 0), Math.min(crop.x + rw / 2, W)];
-    /** Where a thing `w` px wide at its foot stands: low enough for all of its foot to be on the rock. */
+    /**
+     * Where a thing `w` px wide at its foot stands, `u` of the way inward along the outcrop (0 to
+     * 1) and `down` of its height below its top edge: low enough for all of its foot to be on the
+     * rock.
+     */
     const seat = (u, w, down) => {
       const x = ci === 1 ? to - u * (to - from) : from + u * (to - from);
       const up = Math.min(...[-0.5, 0, 0.5].map((k) => top(x + k * w - crop.x)));
@@ -248,7 +252,10 @@ function drawScene(r, W, H) {
       return [x, y];
     }
   };
-  /** Put a thing (`inner`, drawn about (0, 0)) on the sand, if there's a free spot for it (see spot). */
+  /**
+   * Put a thing (`inner`, drawn about (0, 0)) on the sand, if there's a free spot for it (R, low,
+   * high: see spot).
+   */
   const strew = (R, inner, low, high) => {
     const at = spot(R, low, high);
     if (at) art += put(inner, ...at, 1);
@@ -1236,7 +1243,7 @@ function arms(r, n, h, fan, footW, colour, tip) {
   return `<g style="fill:${colour}">${s}</g>${tip ? `<g style="fill:${tip}">${dots}</g>` : ''}`;
 }
 
-/** A small fish in a 20 x 10 box, facing right. */
+/** A small fish in a 20 x 10 box, facing right. body, belly, fin: its colours. */
 function minnow(body, belly, fin) {
   return (
     `<path d="M6 5L.5 1.3V8.7Z" style="fill:${fin}"/>` +
@@ -1444,7 +1451,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1505,7 +1515,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */

@@ -708,7 +708,10 @@ function milkyWay(r, W, H, lean, mx, my) {
   const long = Math.hypot(W, H) * 0.6;
   /** A point `k` (-1 to 1) of the way along it, and `off` px to its side. */
   const along = (k, off) => go(...go(mx, my, 90 + lean, k * long), lean, off);
-  /** A soft patch on it: where, how long and thick, and what it's painted with. */
+  /**
+   * A soft patch on it: where (`k`, `off`: see along), how far it reaches along it (`w`) and across
+   * it (`t`), and the gradient it's painted with.
+   */
   const patch = (k, off, w, t, paint) => {
     const [x, y] = along(k, off);
     return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(w)}" ry="${fx(t)}" transform="rotate(${fx(lean + between(r, -14, 14))} ${fx(x)} ${fx(y)})" style="fill:url(#${paint})"/>`;
@@ -845,7 +848,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

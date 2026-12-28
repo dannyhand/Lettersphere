@@ -911,7 +911,7 @@ const DUMBO =
   '<circle cx="-5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="-6.500" cy="-.5" r="1" style="fill:#fff"/><circle cx="4.700" cy="-.5" r="1" style="fill:#fff"/>' +
   '<path d="M-1.600 4.600Q0 6 1.600 4.600" style="fill:none;stroke:#3a1026;stroke-width:.9;stroke-linecap:round"/><circle cx="-9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/><circle cx="9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/>';
 
-/** A dumbo octopus at (x, y), `s` across, hovering, flapping its ears. */
+/** A dumbo octopus at (x, y), `s` across, hovering (dx, dy: how far it drifts, in px) and flapping its ears. */
 const dumbo = (x, y, s, dx, dy) =>
   el(
     'deep-sea-hover deep-sea-idle',
@@ -1082,7 +1082,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */

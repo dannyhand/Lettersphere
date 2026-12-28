@@ -793,7 +793,7 @@ function monstera(r, L, fill, vein) {
   );
 }
 
-/** One orchid flower, s across, centred on (0, 0). */
+/** One orchid flower, s across, centred on (0, 0). petal, lip: their colours. */
 function orchidBloom(s, petal, lip) {
   // an ellipse (a petal), its numbers all in parts of the flower's size `s`,
   // turned `rot` degrees about its own middle
@@ -811,7 +811,11 @@ function orchidBloom(s, petal, lip) {
   );
 }
 
-/** An orchid in its pot, h high in all, standing on (0, 0): strap leaves, and a stem that arches over with flowers along it. */
+/**
+ * An orchid in its pot, h high in all, standing on (0, 0): strap leaves, and a stem that arches
+ * over with flowers along it. petal, lip: the flowers' colours; lean: which way it arches (1 right,
+ * -1 left).
+ */
 function orchid(r, h, petal, lip, lean = 1) {
   const ph = h * 0.22;
   let s = '';

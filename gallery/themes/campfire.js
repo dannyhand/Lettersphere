@@ -1115,7 +1115,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1177,7 +1180,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /**

@@ -562,7 +562,10 @@ function seaFan(r, size, face, rib) {
   );
 }
 
-/** A clump of tube sponges standing on (x, y), the tallest `size` tall, lit from the left. */
+/**
+ * A clump of tube sponges standing on (x, y), the tallest `size` tall, lit from the left. side,
+ * mouth: the colours of their outside, and of the hollow at the top.
+ */
 function tubes(r, x, y, size, side, mouth) {
   const [lit, dim] = [mix(side, '#ffffff', 0.38), mix(side, mouth, 0.38)];
   let h = '';
@@ -701,7 +704,10 @@ const PUFFER =
   '<path d="M-2-13q2-2 4 0q-1 3-4 0ZM7-11q2-2 4 0q-1 3-4 0ZM2-6q2-2 4 0q-1 3-4 0ZM12-5q2-2 4 0q-1 3-4 0ZM18-7q1.500-1.500 3 0q-1 2.500-3 0Z" style="fill:#d97b2a"/><path d="M2 2C7-1 12 1 13 5C10 8 5 7 2 2Z" style="fill:#f7c56f"/>' +
   `${PUFFER_FACE}<path d="M-27 0C-30 0-30 4-26.500 4" style="fill:none;stroke:#c96a2a;stroke-width:1.800;stroke-linecap:round"/>`;
 
-/** An angelfish swimming to the right, about (0, 0): about 44 x 58, in three colours (its body, its stripes, its fins). */
+/**
+ * An angelfish swimming to the right, about (0, 0): 41 x 64, in three colours (its body, its
+ * stripes, its fins).
+ */
 const angelfish = ([body, stripe, fin]) =>
   `<path d="M2-9C-2-22-10-30-20-32C-16-20-13-10-9-4ZM2 9C-2 22-10 30-20 32C-16 20-13 10-9 4Z" style="fill:${fin}"/><path d="M-13 0L-23-8C-21-3-21 3-23 8Z" style="fill:${fin}"/>` +
   `<path d="M-15 0C-9-14 6-16 18 0C6 16-9 14-15 0Z" style="fill:${body}"/><path d="M6-10.500C9-9 11-7.500 13-5.500C10-2 10 2 13 5.500C11 7.500 9 9 6 10.500C2 4 2-4 6-10.500ZM-4-10.800C-1-11.600 1-11.700 3-11.400C-2-4-2 4 3 11.400C1 11.700-1 11.600-4 10.800C-8 4-8-4-4-10.800Z" style="fill:${stripe}"/>` +
@@ -2678,7 +2684,7 @@ const DUMBO =
   '<path d="M-12 2C-14-12-8-20 0-20S14-12 12 2C12 8.500 7.500 12 0 12S-12 8.500-12 2Z" style="fill:url(#bv-dumbo)"/><path d="M-6.500-13.500C-4.500-16.500-1.500-17.800 1-17.800" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.600;stroke-linecap:round"/>' +
   '<circle cx="-5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="-6.500" cy="-.5" r="1" style="fill:#fff"/><circle cx="4.700" cy="-.5" r="1" style="fill:#fff"/>' +
   '<path d="M-1.600 4.600Q0 6 1.600 4.600" style="fill:none;stroke:#3a1026;stroke-width:.9;stroke-linecap:round"/><circle cx="-9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/><circle cx="9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/>';
-/** A dumbo octopus at (x, y), `s` across, hovering, flapping its ears. */
+/** A dumbo octopus at (x, y), `s` across, hovering (dx, dy: how far it drifts, in px) and flapping its ears. */
 const dumbo = (x, y, s, dx, dy) =>
   el(
     'bv-hover bv-idle',

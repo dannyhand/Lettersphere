@@ -667,7 +667,11 @@ const wedge = (a0, a1, d0, d1) => {
 const quatrefoil = (x, y, q, turn = 0) =>
   [0, 90, 180, 270].map((a) => ring(...go(x, y, a + turn, q * 0.62), q * 0.62)).join('');
 
-/** A medallion of glass about (x, y), q from its middle to its edge, turned `a` degrees: a ring of small pieces, a ground, and a flower. */
+/**
+ * A medallion of glass about (x, y), q from its middle to its edge, turned `a` degrees: a ring of
+ * small pieces (`rim`: their colours, by turns), a ground (`field`: its colour), and a flower
+ * (`flower`: its colour). piece: from glazing().
+ */
 function medallion(piece, x, y, a, q, rim, field, flower) {
   /** A place on it: t degrees round, k (of q) from its middle. */
   const at = (t, k) => go(x, y, a + t, q * k);
@@ -705,8 +709,10 @@ function roseWindow(r) {
       piece(wedge(i * 45 + k * 22.5, i * 45 + k * 22.5 + 22.5, 9.4, 13.2), (i + k) % 2 ? G.gold : G.green);
   }
   piece(round(0, 0, 4.4), G.straw, 1);
-  // a light's glass: borders down its two sides in small pieces, a blue ground
-  // between them. mid: the angle of its middle; half: half its width (degrees)
+  // a light's glass, from d0 to d1 out: borders down its two sides in small
+  // pieces (`borders`: their colours, by turns), a blue ground between them. In
+  // degrees: mid, the angle of its middle; half, half its width; edge, half the
+  // width of the ground
   const ground = (mid, half, edge, d0, d1, borders) => {
     let k = 0;
     for (let d = d0; d < d1; d += 4.6, k++)
@@ -981,7 +987,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

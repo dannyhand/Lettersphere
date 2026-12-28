@@ -564,11 +564,13 @@ export function petals(w, h, seed = 3) {
 // ---------------- how they're drawn ----------------
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: sunflower-xsway, or sunflower-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .sunflower-fall in sunflower.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: sunflower-xsway, or sunflower-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .sunflower-fall
+ * in sunflower.css). --rs is where it rests when motion is reduced.
  */
 function drifter(
   r,
@@ -927,7 +929,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

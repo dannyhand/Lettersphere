@@ -227,7 +227,10 @@ function milkyWay(r, W, H, lean, mx, my) {
   const long = Math.hypot(W, H) * 0.6;
   /** A point `k` (-1 to 1) of the way along it, and `off` px to its side. */
   const along = (k, off) => go(...go(mx, my, 90 + lean, k * long), lean, off);
-  /** A soft patch on it: where, how long and thick, and what it's painted with. */
+  /**
+   * A soft patch on it: where (`k`, `off`: see along), how far it reaches along it (`w`) and across
+   * it (`t`), and the gradient it's painted with.
+   */
   const patch = (k, off, w, t, paint) => {
     const [x, y] = along(k, off);
     return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(w)}" ry="${fx(t)}" transform="rotate(${fx(lean + between(r, -14, 14))} ${fx(x)} ${fx(y)})" style="fill:url(#${paint})"/>`;
@@ -743,7 +746,7 @@ const kiteDog = (x, y, size) => {
   );
 };
 
-// A hill far off, 100 wide, its foot on (0, 0): two round trees and a cottage on it, pale with the distance.
+// A hill far off, 124 wide, its foot 40 below (0, 0): two round trees and a cottage on it, pale with the distance.
 const FAR_HILL =
   '<path d="M-62 40C-46 0-26-14-8-17C10-20 40-12 62 40Z" style="fill:#b2dfba"/><path d="M-62 40C-46 0-26-14-8-17C-22-6-30 14-30 40Z" style="fill:#7dbfa6;fill-opacity:.4"/>' +
   '<path d="M1-19.500H15V-11H1Z" style="fill:#f7f9ff"/><path d="M-2-19L4-26H13L18-19Z" style="fill:#e79a92"/><path d="M4-17h3v3.500h-3ZM9.500-17h3v3.500h-3Z" style="fill:#8fb0e6"/>' +
@@ -954,7 +957,7 @@ function daylight(r) {
 
 // ---------------- the dragon kite of its win ----------------
 
-// Its head, looking left, about (0, 0), 130 across.
+// Its head, looking left, about (0, 0), some 150 across with its whiskers and its mane.
 const DRAGON_HEAD =
   // the mane, the horns, a beard
   '<path d="M4-36C20-54 36-54 48-60C46-48 42-40 34-34C48-38 58-36 70-38C62-28 54-22 44-20C56-16 64-10 72-4C60-2 50-2 40-4C48 6 52 14 54 26C42 22 34 16 28 8C28 20 24 30 18 38C12 28 6 20 4 10Z" style="fill:#22b8a6"/><path d="M8-30C20-42 30-42 40-48C36-38 32-32 26-28C38-28 46-28 56-28C48-20 40-16 32-14C42-10 48-6 54-2C44 0 36-2 28-6C34 4 38 10 40 18C30 14 24 8 20 0L8 6Z" style="fill:#ffb020"/>' +
@@ -993,7 +996,10 @@ function dragonKite(q, n, a, swing) {
     [blue, sun, white],
   ];
   const k = q / 48;
-  /** A piece `i` discs back from the head, with its drawing's box. */
+  /**
+   * A piece (`inner`) `i` discs back from the head, swinging; [l, u, w, h]: its drawing's box
+   * (left, top, width, height).
+   */
   const swinging = (i, [l, u, w, h], inner) =>
     sprite(
       'bc-swing',
@@ -1105,7 +1111,7 @@ const OBSERVATORY =
   `<path d="M16 -88A50 50 0 0 1 34 -41M30 -81A50 50 0 0 1 44 -41" style="fill:none;stroke:#7683a8;stroke-width:1.4"/>` +
   `<path d="M-8 1V-20A8 8 0 0 1 8 -20V1Z" style="fill:#ffd98a"/><path d="M0 1V-28" style="stroke:#6b5a4a;stroke-width:1.6"/>` +
   `<path d="M-35 -24h11v12h-11ZM24 -24h11v12h-11Z" style="fill:#ffdf9a"/>`;
-/** A cottage standing on (0, 0), about 40 wide, with a chimney. */
+/** A cottage standing on (0, 0), about 40 wide, with a chimney. wall, roof: their colours. */
 const cottage = (wall, roof) =>
   `<path d="M-16 0V-15H16V0Z" style="fill:${wall}"/><path d="M8 -20V-31H13V-17ZM-20 -14L0 -30L20 -14Z" style="fill:${roof}"/>`;
 /** That cottage's windows (one or two), lit. */
@@ -1239,7 +1245,8 @@ function dusk(r) {
     );
   });
   h += '<div class="bg-full bc-heavens"></div>'; // (the win's meteors go here: behind the hills)
-  // hills behind hills: a line of them about `base`
+  // hills behind hills: the tops of a row of them, as points across the screen: about `base` (px
+  // down), `amp` (of M) high, in `n` steps; ph: where in a wave they start
   const line = (base, amp, n, ph) =>
     Array.from({ length: n + 1 }, (_, i) => [
       (W * i) / n,
@@ -1545,7 +1552,8 @@ function sage(r) {
     if (r() < 0.12) spots.push([x, y]);
   });
   h += screen(`<path d="${faint}" style="fill:none;stroke:#dff0e4;stroke-opacity:.1;stroke-width:1.2"/>`);
-  // a cell lit up: honey-coloured light in the shape of it
+  // a cell lit up: honey-coloured light in the shape of it, which swells to the opacity `o` and
+  // fades again, once in `min` to `max` seconds
   const lit = ([x, y], size, o, colour, min, max) =>
     sprite(
       'bg-pulse',
@@ -1713,7 +1721,8 @@ const ball = (x, y, R, colour) => lump(`${ring(x, y, R)}Z`, colour, R * 0.16);
  * the light along its top, and the dents left by the fingers that rolled it.
  */
 function coil(d, w, colour) {
-  // the same line again: its colour, width, strength and how far it's shifted
+  // the same line again: its colour, width, strength, how far it's shifted, and its dashes (none: a
+  // whole line)
   const line = (c, k, o = 1, dx = 0, dy = 0, dash = '') =>
     `<path d="${d}" transform="translate(${fx(dx)} ${fx(dy)})" style="fill:none;stroke:${c};stroke-opacity:${o};stroke-width:${fx(k)};stroke-linecap:round;stroke-linejoin:round${dash && `;stroke-dasharray:${dash}`}"/>`;
   return (
@@ -3008,7 +3017,10 @@ function plum(r) {
     );
   }
   // the orchard, two rows of it
-  /** n trees along y, between s0 and s1 tall (of the screen's shorter side). */
+  /**
+   * n trees along y, between s0 and s1 tall (of the screen's shorter side), in `colours` ([dark,
+   * lit]); fruit: with plums on them.
+   */
   const row = (n, y, s0, s1, colours, fruit) =>
     Array.from({ length: n }, (_, i) => {
       const s = M * between(r, s0, s1);

@@ -567,7 +567,7 @@ const PICTURES = {
     ]
       .map((s) => sail(...s))
       .join('');
-    /** A row of waves along y, from x = 0 to 180, each `long` px. */
+    /** A row of waves along y, right across the picture and some way past it (it slides), each `long` px. */
     const waves = (y, long, high) => {
       let d = '';
       for (let x = 0; x < 200; x += long)

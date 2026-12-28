@@ -516,9 +516,12 @@ const RIDES = {
 };
 
 /**
- * Where the pet is while it rides: `up` above the seat, turned by `turn` degrees
- * about its middle. Every step is written the same way, so the browser can go
- * evenly from one to the next.
+ * Where the pet is while it rides: the function this gives says it for each
+ * moment, as a CSS transform: `up` above the seat, turned by `turn` degrees
+ * about its middle, `wide` times as wide as usual (and as much lower). Every
+ * step is written the same way, so the browser can go evenly from one to the
+ * next. [fx, fy]: the pet's middle and the bottom of its feet (see FEET); foot,
+ * seat: how far down its square its feet and the seat are.
  */
 const seated = ([fx, fy], foot, seat) => {
   const x = -(fx - 64) * SMALL;

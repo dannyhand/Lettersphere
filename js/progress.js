@@ -318,7 +318,10 @@ export const RocketLetters = {
     }
     return { cells, used, mega: r.mega === true };
   },
-  /** A rocket launched on `level` (key `key`): the squares it showed are added, and one more rocket counted. */
+  /**
+   * A rocket launched on `level` (key `key`): the squares it showed (`cells`) are added, and one
+   * more rocket counted. mega: it was a mega rocket.
+   */
   add(key, cells, mega, level) {
     const all = this.all();
     const r = this.get(key, level) || { cells: [], used: 0, mega: false };

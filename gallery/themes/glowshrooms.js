@@ -1051,7 +1051,10 @@ const CAP_SPOTS = [
   [0.19, 0.24, 0.6],
 ];
 
-/** A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. */
+/**
+ * A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. hue: the light it
+ * gives, one of GLOW; lean: how far it leans (degrees).
+ */
 function parasol(r, x, y, h, cw, hue, lean) {
   const c = GLOW[hue];
   const ch = cw * 0.44; // the cap's height
@@ -1095,7 +1098,10 @@ function parasol(r, x, y, h, cw, hue, lean) {
   );
 }
 
-/** A bell mushroom: a tall ribbed cap, cw wide, on a thin bent stem h high. */
+/**
+ * A bell mushroom standing at (x, y): a tall ribbed cap, cw wide, on a thin bent stem h high. hue,
+ * lean: as for a parasol.
+ */
 function bell(r, x, y, h, cw, hue, lean) {
   const c = GLOW[hue];
   const ch = cw * 1.12;
@@ -1117,7 +1123,7 @@ function bell(r, x, y, h, cw, hue, lean) {
   );
 }
 
-/** A little round mushroom, s across, standing at (x, y). */
+/** A little round mushroom, s across, standing at (x, y). hue, lean: as for a parasol. */
 function button(x, y, s, hue, lean = 0) {
   return (
     `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(lean)})">` +

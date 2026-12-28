@@ -100,7 +100,10 @@ function fromMiddle(x, y, mid, sides) {
   return [a, dx * Math.cos(a) + dy * Math.sin(a)];
 }
 
-/** The wheel: a slab with a cut rim, lit from the top left. (Its grain is laid over it by the stylesheet.) */
+/**
+ * The wheel, `n` dots across: a slab with a cut rim (`sides` sides), lit from the top left. line,
+ * rim, face: its colours. (Its grain is laid over it by the stylesheet.)
+ */
 function wheel({ line, rim, face }, n = 96, sides = 24) {
   const mid = (n - 1) / 2;
   return png(n, n, (x, y) => {

@@ -744,7 +744,7 @@ const kiteDog = (x, y, size) => {
   );
 };
 
-// A hill far off, 100 wide, its foot on (0, 0): two round trees and a cottage on it, pale with the distance.
+// A hill far off, 124 wide, its foot 40 below (0, 0): two round trees and a cottage on it, pale with the distance.
 const FAR_HILL =
   '<path d="M-62 40C-46 0-26-14-8-17C10-20 40-12 62 40Z" style="fill:#b2dfba"/><path d="M-62 40C-46 0-26-14-8-17C-22-6-30 14-30 40Z" style="fill:#7dbfa6;fill-opacity:.4"/>' +
   '<path d="M1-19.500H15V-11H1Z" style="fill:#f7f9ff"/><path d="M-2-19L4-26H13L18-19Z" style="fill:#e79a92"/><path d="M4-17h3v3.500h-3ZM9.500-17h3v3.500h-3Z" style="fill:#8fb0e6"/>' +
@@ -826,7 +826,7 @@ function sunAt(x, y, S) {
   );
 }
 
-// Its head, looking left, about (0, 0), 130 across.
+// Its head, looking left, about (0, 0), some 150 across with its whiskers and its mane.
 const DRAGON_HEAD =
   // the mane, the horns, a beard
   '<path d="M4-36C20-54 36-54 48-60C46-48 42-40 34-34C48-38 58-36 70-38C62-28 54-22 44-20C56-16 64-10 72-4C60-2 50-2 40-4C48 6 52 14 54 26C42 22 34 16 28 8C28 20 24 30 18 38C12 28 6 20 4 10Z" style="fill:#22b8a6"/><path d="M8-30C20-42 30-42 40-48C36-38 32-32 26-28C38-28 46-28 56-28C48-20 40-16 32-14C42-10 48-6 54-2C44 0 36-2 28-6C34 4 38 10 40 18C30 14 24 8 20 0L8 6Z" style="fill:#ffb020"/>' +
@@ -866,7 +866,10 @@ function dragonKite(q, n, a, swing) {
     [blue, sun, white],
   ];
   const k = q / 48;
-  /** A piece `i` discs back from the head, with its drawing's box. */
+  /**
+   * A piece (`inner`) `i` discs back from the head, swinging; [l, u, w, h]: its drawing's box
+   * (left, top, width, height).
+   */
   const swinging = (i, [l, u, w, h], inner) =>
     sprite(
       'daylight-swing',
@@ -954,7 +957,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

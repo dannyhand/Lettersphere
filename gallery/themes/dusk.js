@@ -104,7 +104,8 @@ function drawScene(r, W, H) {
     );
   });
   h += '<div class="dusk-full dusk-heavens"></div>'; // (the win's meteors go here: behind the hills)
-  // hills behind hills: a line of them about `base`
+  // hills behind hills: the tops of a row of them, as points across the screen: about `base` (px
+  // down), `amp` (of M) high, in `n` steps; ph: where in a wave they start
   const line = (base, amp, n, ph) =>
     Array.from({ length: n + 1 }, (_, i) => [
       (W * i) / n,
@@ -592,7 +593,7 @@ const OBSERVATORY =
   `<path d="M-8 1V-20A8 8 0 0 1 8 -20V1Z" style="fill:#ffd98a"/><path d="M0 1V-28" style="stroke:#6b5a4a;stroke-width:1.6"/>` +
   `<path d="M-35 -24h11v12h-11ZM24 -24h11v12h-11Z" style="fill:#ffdf9a"/>`;
 
-/** A cottage standing on (0, 0), about 40 wide, with a chimney. */
+/** A cottage standing on (0, 0), about 40 wide, with a chimney. wall, roof: their colours. */
 const cottage = (wall, roof) =>
   `<path d="M-16 0V-15H16V0Z" style="fill:${wall}"/><path d="M8 -20V-31H13V-17ZM-20 -14L0 -30L20 -14Z" style="fill:${roof}"/>`;
 

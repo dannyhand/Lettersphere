@@ -54,11 +54,13 @@ const between = (r, a, b) => a + r() * (b - a); // a random number from a to b
 const deg = (d) => `${fx(d)}deg`; // degrees for a CSS transform
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: bx-sway, or bx-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .bx-fall in css/backgrounds-extra.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: bx-sway, or bx-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .bx-fall
+ * in css/backgrounds-extra.css). --rs is where it rests when motion is reduced.
  */
 export function drifter(
   r,
@@ -375,7 +377,10 @@ function archBridge(x, y, w) {
   const rise = w * 0.2;
   /** How high the arch is, f of the way across (-1 to 1). */
   const up = (f) => rise * (1 - f * f);
-  /** A line over the bridge, `lift` px above its deck. */
+  /**
+   * A line over the bridge, `lift` px above its deck, between two places on the way across (-1: its
+   * left end, 1: its right one).
+   */
   const over = (lift, from = -1, to = 1) => {
     let d = '';
     for (let i = 0; i <= 20; i++) {
@@ -783,7 +788,10 @@ function cattails(r, rw, rh, side) {
   return reeds;
 }
 
-/** A soft irregular blob (for leaves and foliage), as a closed path. */
+/**
+ * A soft irregular blob about (cx, cy), for leaves and foliage, as a closed path through `n`
+ * points. rx, ry: from its middle to its edge; jitter: how uneven it is (0: not at all).
+ */
 function blob(r, cx, cy, rx, ry, n = 12, jitter = 0.25) {
   const pts = [];
   for (let k = 0; k < n; k++) {
@@ -1956,7 +1964,11 @@ export const EXTRA_DESIGNS = {
       [0, '#a5d877'],
       [1, '#7fbf55'],
     ])}</defs><path d="${under(hazy)}" style="fill:url(#bx-haze)"/>`;
-    /** Round bushes and trees along a ridge from x0 to x1, about `size` px each: their shade, themselves, and the light on them. */
+    /**
+     * Round bushes and trees along a ridge (`line(x)`: its height) from x0 to x1, about `size` px
+     * each: their shade, themselves, and the light on them. gap: how far apart they are (1: side by
+     * side).
+     */
     const hedge = (line, x0, x1, size, [shade, green, light], gap = 1) => {
       let [a, b, c] = ['', '', ''];
       for (let x = x0; x < x1; x += size * between(r, 0.6, 1.3) * gap) {
@@ -3721,7 +3733,7 @@ function ringworldWin(r, W, H) {
  */
 function pixelGrid(w, h) {
   const cells = new Array(w * h).fill('');
-  /** Paint a block. */
+  /** Paint a block of `across` x `down` pixels, its top left corner at (x, y) (strength: see above). */
   const fill = (x, y, across, down, colour, strength = 1) => {
     for (let j = Math.max(y, 0); j < Math.min(y + down, h); j++)
       for (let i = Math.max(x, 0); i < Math.min(x + across, w); i++) {
@@ -3729,7 +3741,10 @@ function pixelGrid(w, h) {
         cells[k] = strength < 1 ? mix(cells[k] || colour, colour, strength) : colour;
       }
   };
-  /** Paint a small picture, its top left corner at (x, y). */
+  /**
+   * Paint a small picture, its top left corner at (x, y): `rows` of letters, each standing for one
+   * of `colours` (any other is see-through). flip: the other way round.
+   */
   const art = (rows, colours, x, y, flip = false) =>
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
@@ -3765,7 +3780,10 @@ function pixelGrid(w, h) {
   return { w, h, fill, art, at: (x, y) => cells[y * w + x], paths };
 }
 
-/** Pixel art by itself, filling the element it's in: p px to a pixel, starting y0 px down. */
+/**
+ * Pixel art (`rows` of letters, each standing for one of `colours`) by itself, filling the element
+ * it's in: p px to a pixel, starting y0 px down.
+ */
 const pixelArt = (rows, colours, p, y0 = 0) =>
   `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colours, p, 0, y0)}</svg>`;
 
@@ -3933,7 +3951,10 @@ function paintFlats(r, { fill, art }, x0, x1, high, low, bottom) {
   return { roofs, windows };
 }
 
-/** A brick wall in a block of the grid; `right`: its corner is on its left-hand side. */
+/**
+ * A brick wall in a block of the grid, `across` x `down` pixels from (x, y); `right`: its corner is
+ * on its left-hand side.
+ */
 function paintBricks(r, { fill }, x, y, across, down, right) {
   fill(x, y, across, down, '#0c0d16');
   for (let j = 0; j < down; j += 3)
@@ -3990,7 +4011,7 @@ function paintLanding({ fill }, x, y, across, ladder, next) {
   fill(x, y + 2, across, 1, '#06070c');
 }
 
-/** An air conditioner on the wall, 12 x 9, its top left corner at (x, y). */
+/** An air conditioner on the wall, 12 x 10 with its two brackets, its top left corner at (x, y). */
 function paintCooler({ fill }, x, y) {
   fill(x, y, 12, 8, '#4a5268');
   fill(x, y, 12, 1, '#76809a');
@@ -4360,7 +4381,10 @@ function alleycat(r) {
   );
   layout.alley = { p, bulbs, windows, middle: GW / 2 };
   let h = screen(`<g style="shape-rendering:crispEdges">${grid.paths(p)}</g>`);
-  /** A block of light by itself, in pixels of the grid. */
+  /**
+   * A block of light by itself, in pixels of the grid: `across` x `down` of them from (x, y). more:
+   * the CSS variables that its class asks for.
+   */
   const block = (cls, x, y, across, down, more, inner = '') =>
     el(
       cls,

@@ -258,7 +258,10 @@ function drawWin(r, W, H) {
   const { halves, swags } = theaterVelvet(p);
   const [w, h] = [ow, hem - top];
   // ---------- the set, behind the curtain ----------
-  /** One of the set's pieces: at (x, y) in the opening, w x h px, drawn in screen pixels. */
+  /**
+   * One of the set's pieces: at (x, y) in the opening, `pw` x `ph` px, drawn (`g`) in screen
+   * pixels. cls and vars: how it moves.
+   */
   const piece = (cls, x, y, pw, ph, g, vars) => sprite(cls, x, y, pw, ph, `0 0 ${fx(pw)} ${fx(ph)}`, g, vars);
   let set = '';
   // where the moon goes (beside the win card, on a wide screen), and how big
@@ -1538,7 +1541,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

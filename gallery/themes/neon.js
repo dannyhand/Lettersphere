@@ -623,7 +623,10 @@ function duskPalm(r, x, y, tall, lean, from) {
   }
   const R = tall * 0.4;
   const seeds = r();
-  /** The crown, the same one each time it's asked for. */
+  /**
+   * The crown, the same one each time it's asked for, its near fronds in the colour `front` and its
+   * far ones in `back`.
+   */
   const crown = (front, back) => {
     let n = 0;
     return palmCrown(() => (seeds + n++ * 0.618034) % 1, R, lean, front, back);
@@ -764,7 +767,8 @@ function flyingGate(W, H, hz, gap, colour, t) {
 /**
  * A car overtaking us t seconds from now, on the left (side -1) or the right
  * (1): it goes off along the grid leaving light behind its wheels, and vanishes
- * at the horizon with a flash.
+ * at the horizon with a flash. hz: the horizon's height; gap: between the
+ * grid's lines (see sunsetPlan); paint: the colour of its edges.
  */
 function overtaking(W, H, hz, gap, side, paint, t) {
   const sx = W / 2;

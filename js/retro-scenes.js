@@ -28,8 +28,9 @@ import { seeded, between, pick } from './bg-kit.js';
 const wave = (t) => Math.sin(t * Math.PI * 2);
 
 /**
- * The ground as square tiles, each corner at height(x, z) in colour(x, z).
- * Only as wide at each distance as the camera can see.
+ * The ground as square tiles, `step` wide, from z0 (near) to z1 (far off), each
+ * corner at height(x, z) in colour(x, z). Only as wide at each distance as the
+ * camera can see.
  */
 function ground(s, cam, z0, z1, step, height, colour) {
   for (let z = z0; z < z1; z += step) {

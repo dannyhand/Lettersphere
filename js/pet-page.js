@@ -232,8 +232,9 @@ export async function renderPet(page, title) {
 
 /**
  * Everything to wear and ride, a kind at a time: the player taps a thing and
- * the pet has it on. What nobody has earned yet is a shadow, and says who
- * earns it.
+ * the pet (`pet`: the one on the page) has it on. What nobody has earned yet is
+ * a shadow, and says who earns it. itemSvg: draws a thing (js/pet-show.js);
+ * fresh: the hearts at which this pet earned what's new.
  */
 function closet(id, pet, itemSvg, fresh) {
   const card = make('section', 'card pet-closet');
@@ -316,7 +317,10 @@ function closet(id, pet, itemSvg, fresh) {
   return card;
 }
 
-/** Its tricks: a tap shows one. Those still to be learned say when. */
+/**
+ * Its tricks (`names`: all of them, in the order they're learned): a tap shows one. Those still to
+ * be learned say when. fresh: as for closet.
+ */
 function trickCard(id, pet, names, fresh) {
   const card = make('section', 'card pet-tricks');
   const row = make('div', 'pet-trick-row');

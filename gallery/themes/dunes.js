@@ -118,7 +118,7 @@ function drawScene(r, W, H) {
       SOARER
     );
   }
-  /** Sand blowing off the crests of these rows of dunes. */
+  /** Sand blowing off the crests of the dunes in rows `from` to `to` (0: the farthest). */
   const plumes = (from, to) => {
     for (const [i, [x, y, row]] of peaks.entries()) {
       if (row < from || row > to || i % 2 || x < 0 || x > W) continue;
@@ -152,7 +152,10 @@ function drawScene(r, W, H) {
     front += trunk;
     crowns += crown;
   };
-  /** Put a tent there: how wide it is, in parts of the oasis's size. */
+  /**
+   * Put a tent up there (`what`, drawn `across` units wide), (dx, dy) from the oasis's middle and
+   * `size` wide, all three in parts of the oasis's own size.
+   */
   const pitch = (dx, dy, size, what, across) =>
     (front += put(what, oasis.x + oasis.s * dx, oasis.y + oasis.s * dy, (oasis.s * size) / across));
   palm(-0.42, -0.1, 0.82, -1, 6);
@@ -1196,7 +1199,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

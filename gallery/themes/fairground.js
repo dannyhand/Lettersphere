@@ -906,7 +906,7 @@ const roofBulbs = (x, y, cw) =>
     .slice(1, -1)
     .map(([px, py]) => [x + px, y - cw * 0.527 + py, cw * 0.0115]);
 
-/** ...and round the big wheel's hub. */
+/** Where the bulbs go round the hub of the big wheel, whose middle is at (x, y) and whose radius is R. */
 const hubBulbs = (x, y, R) =>
   Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
@@ -1298,7 +1298,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */

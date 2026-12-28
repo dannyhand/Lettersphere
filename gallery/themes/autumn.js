@@ -764,7 +764,7 @@ function trunk(r, { x, w, foot, lean, fill, lit, side, bark = 0, spread = 1 }) {
 
 /** Where the middle of a trunk (as given to `trunk`) is, y px down the screen. */
 function trunkAt({ x, w, foot, lean }, y) {
-  /** A point of a curve through these four, t of the way along. */
+  /** How far down (or across) a curve is, t of the way along: from a to d, bent towards b and c. */
   const on = (t, a, b, c, d) =>
     (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
   let [low, high] = [0, 1];
@@ -942,7 +942,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

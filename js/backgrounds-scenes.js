@@ -555,7 +555,7 @@ function dunes(r) {
       SOARER
     );
   }
-  /** Sand blowing off the crests of these rows of dunes. */
+  /** Sand blowing off the crests of the dunes in rows `from` to `to` (0: the farthest). */
   const plumes = (from, to) => {
     for (const [i, [x, y, row]] of peaks.entries()) {
       if (row < from || row > to || i % 2 || x < 0 || x > W) continue;
@@ -1228,7 +1228,7 @@ function autumnWin(r, W, H) {
 // Lighthouse
 // ======================================================================
 
-/** A row of small waves, w wide: little crests one after another. */
+/** A row of small waves, w wide: little crests about `amp` high, one after another, `step` or so apart. */
 function crests(r, w, step, amp) {
   let d = '';
   for (let x = 0; x < w; x += step * between(r, 0.8, 1.6)) {
@@ -3222,7 +3222,10 @@ const CAP_SPOTS = [
   [0.19, 0.24, 0.6],
 ];
 
-/** A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. */
+/**
+ * A parasol mushroom standing at (x, y): h to the cap's rim, the cap cw wide. hue: the light it
+ * gives, one of GLOW; lean: how far it leans (degrees).
+ */
 function parasol(r, x, y, h, cw, hue, lean) {
   const c = GLOW[hue];
   const ch = cw * 0.44; // the cap's height
@@ -3266,7 +3269,10 @@ function parasol(r, x, y, h, cw, hue, lean) {
   );
 }
 
-/** A bell mushroom: a tall ribbed cap, cw wide, on a thin bent stem h high. */
+/**
+ * A bell mushroom standing at (x, y): a tall ribbed cap, cw wide, on a thin bent stem h high. hue,
+ * lean: as for a parasol.
+ */
 function bell(r, x, y, h, cw, hue, lean) {
   const c = GLOW[hue];
   const ch = cw * 1.12;
@@ -3288,7 +3294,7 @@ function bell(r, x, y, h, cw, hue, lean) {
   );
 }
 
-/** A little round mushroom, s across, standing at (x, y). */
+/** A little round mushroom, s across, standing at (x, y). hue, lean: as for a parasol. */
 function button(x, y, s, hue, lean = 0) {
   return (
     `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(lean)})">` +
@@ -5883,7 +5889,10 @@ const starLines = (fig, stars) =>
     .map(([i, j]) => `M${fx(stars[i][0])} ${fx(stars[i][1])}L${fx(stars[j][0])} ${fx(stars[j][1])}`)
     .join('');
 
-/** What a figure is, as an engraving: its lines `width` px thick, `at` its place on the chart. */
+/**
+ * What a figure is, as an engraving: its lines `width` px thick, `at` its place on the chart and
+ * `k` its size there (both: see charted), style: the rest of its look, as CSS.
+ */
 const engraving = (fig, at, k, width, style) =>
   `<path transform="${at}" d="${fig.art}" style="fill:none;stroke-width:${fx((width * 100) / k)};stroke-linejoin:round;stroke-linecap:round;${style}"/>`;
 

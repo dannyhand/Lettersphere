@@ -284,7 +284,10 @@ function blend(colours, a, b = a, share = 1, alpha = 1) {
   return `rgba(${A.map((x, i) => Math.round(x * share + B[i] * (1 - share))).join(',')},${alpha})`;
 }
 
-/** Draw a feather on canvas context c, from 0,0 down: the caller positions and turns it. */
+/**
+ * Draw a feather on canvas context c, from 0,0 down: the caller positions and turns it. kind, v:
+ * which one (see featherShape); colours: the theme's (see blend).
+ */
 function drawFeather(c, kind, v, colours) {
   const f = featherShape(kind, v);
   const small = kind === 'small';
@@ -369,7 +372,8 @@ function paintBand({ w, h, rows, left, top }, sprites, colours, { W, H, dpr }) {
   // a warm glow from the top left, and darker edges
   ctx.globalCompositeOperation = 'source-atop';
   ctx.translate(-left, -top);
-  // CSS-style elliptical gradients reaching the farthest corner
+  // a CSS-style elliptical gradient with its middle at (fx0, fy0), in parts of the window, reaching
+  // the farthest corner; stops: [how far out (0 to 1), colour] each
   const glow = (fx0, fy0, stops) => {
     const cx = W * fx0;
     const cy = H * fy0;

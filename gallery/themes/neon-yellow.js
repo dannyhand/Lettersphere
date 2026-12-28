@@ -598,7 +598,8 @@ function playBall(r, t) {
     vy += (out - into) * ny;
     return true;
   };
-  // bounce off the line x1, y1, x2, y2 if the ball is touching it; returns whether it did
+  // bounce off the line x1, y1, x2, y2 if the ball is touching it (keep, kick: as for bounce);
+  // returns whether it did
   const line = (x1, y1, x2, y2, keep, kick) => {
     const [px, py] = nearest(x, y, x1, y1, x2, y2);
     return Math.hypot(x - px, y - py) < ball && bounce(px, py, ball, keep, kick);
@@ -1013,7 +1014,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 

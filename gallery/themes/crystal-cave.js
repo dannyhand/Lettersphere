@@ -969,7 +969,10 @@ function crystal(r, w, h, gem, lit) {
   const ax = w * between(r, -0.1, 0.14);
   // where the point begins, on each edge of the column
   const [sl, s1, s2, sr] = [0.74, 0.7, 0.72, 0.78].map((f) => h * (f + between(r, -0.015, 0.015)));
-  /** One face of the column, from xa to xb in the colour `c`, and above it the slanting face that runs up to the point, in `top`. */
+  /**
+   * One face of the column, from xa (`ya` high) to xb (`yb` high) in the colour `c`, and above it
+   * the slanting face that runs up to the point, in `top`.
+   */
   const face = (xa, ya, xb, yb, c, top) =>
     `<path d="M${fx(xa)} 0V${fx(-ya)}L${fx(xb)} ${fx(-yb)}V0Z" style="fill:${c}"/><path d="M${fx(xa)} ${fx(-ya)}L${fx(ax)} ${fx(-h)}L${fx(xb)} ${fx(-yb)}Z" style="fill:${top}"/>`;
   // cracks inside it, catching the light
@@ -1115,7 +1118,10 @@ function dripstone(r, x, y, w, h) {
 
 /** Several dripstones as an SVG, in three colours: the stone, its lit side, and the rings. */
 const dripstones = (list, [stone, side, rings]) => {
-  /** One of the three, from all of them. */
+  /**
+   * One of those three (k: 0 the stone, 1 its lit side, 2 the rings), of all the dripstones
+   * together, as one path.
+   */
   const all = (k) => list.map((d) => d[k]).join('');
   return `<path d="${all(0)}" style="fill:${stone}"/><path d="${all(1)}" style="fill:${side}"/><path d="${all(2)}" style="fill:none;stroke:${rings};stroke-width:1"/>`;
 };
@@ -1224,7 +1230,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
@@ -1284,7 +1293,10 @@ function cluster(cls, cx, cy, bits, vars = {}) {
     `<i style="background:${sheet}"></i>`
   );
 }
-/** A soft round dot of colour, for `cluster`: bright in the middle, gone at the edge. */
+/**
+ * A soft round dot of colour, for `cluster`: `core` (any CSS colour) in the middle, `rgb` ('r, g,
+ * b') at the opacity `a` round that, gone at the edge.
+ */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
 /** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */

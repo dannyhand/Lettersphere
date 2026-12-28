@@ -107,7 +107,11 @@ function drawScene(r, W, H) {
     [0, '#a5d877'],
     [1, '#7fbf55'],
   ])}</defs><path d="${under(hazy)}" style="fill:url(#meadow-haze)"/>`;
-  /** Round bushes and trees along a ridge from x0 to x1, about `size` px each: their shade, themselves, and the light on them. */
+  /**
+   * Round bushes and trees along a ridge (`line(x)`: its height) from x0 to x1, about `size` px
+   * each: their shade, themselves, and the light on them. gap: how far apart they are (1: side by
+   * side).
+   */
   const hedge = (line, x0, x1, size, [shade, green, light], gap = 1) => {
     let [a, b, c] = ['', '', ''];
     for (let x = x0; x < x1; x += size * between(r, 0.6, 1.3) * gap) {
@@ -1353,7 +1357,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

@@ -485,7 +485,7 @@ const PICTURES = {
     ]
       .map((s) => sail(...s))
       .join('');
-    /** A row of waves along y, from x = 0 to 180, each `long` px. */
+    /** A row of waves along y, right across the picture and some way past it (it slides), each `long` px. */
     const waves = (y, long, high) => {
       let d = '';
       for (let x = 0; x < 200; x += long)
@@ -1793,7 +1793,10 @@ const CAT_REACH = `<path d="M0 0Q-13-1-20-13" style="fill:none;stroke:${FUR_LINE
 /** The white cat sitting on the floor at (x, y), s px across, batting at the light. */
 function lightCat(x, y, s) {
   const k = s / 100;
-  /** One of its parts, in the box it's in. */
+  /**
+   * One of its parts (`cls`: the class that moves it), in the box it's in: [left, top, width,
+   * height] in the drawing's units.
+   */
   const part = (cls, [bx, by, w, h], inner) =>
     sprite(cls, x + (bx - 60) * k, y + (by - 96) * k, w * k, h * k, `${bx} ${by} ${w} ${h}`, inner);
   return (

@@ -702,11 +702,13 @@ export const crane = (size) =>
 // ---------------- how they're drawn ----------------
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: blossom-sway, or blossom-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .blossom-fall in blossom.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: blossom-sway, or blossom-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .blossom-fall
+ * in blossom.css). --rs is where it rests when motion is reduced.
  */
 function drifter(
   r,
@@ -1019,7 +1021,10 @@ function archBridge(x, y, w) {
   const rise = w * 0.2;
   /** How high the arch is, f of the way across (-1 to 1). */
   const up = (f) => rise * (1 - f * f);
-  /** A line over the bridge, `lift` px above its deck. */
+  /**
+   * A line over the bridge, `lift` px above its deck, between two places on the way across (-1: its
+   * left end, 1: its right one).
+   */
   const over = (lift, from = -1, to = 1) => {
     let d = '';
     for (let i = 0; i <= 20; i++) {
@@ -1159,7 +1164,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

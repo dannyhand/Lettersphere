@@ -157,6 +157,10 @@ function drawScene(r, W, H) {
   }
   h += '<div class="aurora-full aurora-lake"></div>'; // (and the light they throw on the lake here)
   // the snow on our side, with pines, the igloo and the huskies on it
+  /**
+   * The top edge of a bank of snow, as points right across the screen: about height `y`, its waves
+   * `amp` (of M) high; ph: where in a wave it starts.
+   */
   const bank = (y, amp, ph) =>
     Array.from({ length: 8 }, (_, i) => [(W * i) / 7, y + M * amp * Math.sin(i * 1.5 + ph)]);
   let front = '';
@@ -728,7 +732,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

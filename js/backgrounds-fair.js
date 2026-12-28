@@ -983,7 +983,7 @@ const DOORS_SHUT =
 const DOORS_OPEN =
   '<path d="M-16 30V2A16 16 0 0 1 16 2V30Z" style="fill:#12201e"/><path d="M-16 30V2Q-17 -4 -19 -8L-31 -4V35Z" style="fill:#cf8259"/><path d="M16 30V2Q17 -4 19 -8L31 -4V35Z" style="fill:#b56c47"/><path d="M-19 26V3L-28 4.6V30ZM19 26V3L28 4.6V30Z" style="fill:none;stroke:#7d4730;stroke-width:1.3;stroke-linejoin:round"/>';
 
-// The cuckoo, painted wood, perched on (0, 0) and looking right, 46 long; its
+// The cuckoo, painted wood, perched on (0, 0) and looking right, 53 long; its
 // wing is a piece of its own, which flaps about (-3, -12).
 const CUCKOO =
   '<path d="M-3 0L-5 6M4 0L2 6" style="stroke:#d6a84b;stroke-width:1.8;stroke-linecap:round"/>' +
@@ -1048,7 +1048,10 @@ function train(x, y, pitch, list) {
   return out;
 }
 
-/** One of those wheels, turning in its place. */
+/**
+ * One of those wheels (`g`: as train() gives it), turning in its place. pitch: from one tooth to
+ * the next, the same as for train().
+ */
 function turning(g, pitch) {
   const R = (g.n * pitch) / (Math.PI * 2) + pitch * 0.6;
   return sprite(

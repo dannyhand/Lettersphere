@@ -162,7 +162,8 @@ function playBall(r, t) {
     vy += (out - into) * ny;
     return true;
   };
-  // bounce off the line x1, y1, x2, y2 if the ball is touching it; returns whether it did
+  // bounce off the line x1, y1, x2, y2 if the ball is touching it (keep, kick: as for bounce);
+  // returns whether it did
   const line = (x1, y1, x2, y2, keep, kick) => {
     const [px, py] = nearest(x, y, x1, y1, x2, y2);
     return Math.hypot(x - px, y - py) < ball && bounce(px, py, ball, keep, kick);

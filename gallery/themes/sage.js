@@ -61,7 +61,8 @@ function drawScene(r, W, H) {
     if (r() < 0.12) spots.push([x, y]);
   });
   h += screen(`<path d="${faint}" style="fill:none;stroke:#dff0e4;stroke-opacity:.1;stroke-width:1.2"/>`);
-  // a cell lit up: honey-coloured light in the shape of it
+  // a cell lit up: honey-coloured light in the shape of it, which swells to the opacity `o` and
+  // fades again, once in `min` to `max` seconds
   const lit = ([x, y], size, o, colour, min, max) =>
     sprite(
       'sage-pulse',
@@ -598,7 +599,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

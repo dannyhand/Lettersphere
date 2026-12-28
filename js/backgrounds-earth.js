@@ -1515,7 +1515,10 @@ function crystal(r, w, h, gem, lit) {
   const ax = w * between(r, -0.1, 0.14);
   // where the point begins, on each edge of the column
   const [sl, s1, s2, sr] = [0.74, 0.7, 0.72, 0.78].map((f) => h * (f + between(r, -0.015, 0.015)));
-  /** One face of the column, from xa to xb in the colour `c`, and above it the slanting face that runs up to the point, in `top`. */
+  /**
+   * One face of the column, from xa (`ya` high) to xb (`yb` high) in the colour `c`, and above it
+   * the slanting face that runs up to the point, in `top`.
+   */
   const face = (xa, ya, xb, yb, c, top) =>
     `<path d="M${fx(xa)} 0V${fx(-ya)}L${fx(xb)} ${fx(-yb)}V0Z" style="fill:${c}"/><path d="M${fx(xa)} ${fx(-ya)}L${fx(ax)} ${fx(-h)}L${fx(xb)} ${fx(-yb)}Z" style="fill:${top}"/>`;
   // cracks inside it, catching the light

@@ -187,7 +187,10 @@ function drawScene(r, W, H) {
   );
   layout.alley = { p, bulbs, windows, middle: GW / 2 };
   let h = screen(`<g style="shape-rendering:crispEdges">${grid.paths(p)}</g>`);
-  /** A block of light by itself, in pixels of the grid. */
+  /**
+   * A block of light by itself, in pixels of the grid: `across` x `down` of them from (x, y). more:
+   * the CSS variables that its class asks for.
+   */
   const block = (cls, x, y, across, down, more, inner = '') =>
     el(
       cls,
@@ -884,7 +887,7 @@ const ZED = ['XXX', '..X', '.X.', 'X..', 'XXX'];
  */
 function pixelGrid(w, h) {
   const cells = new Array(w * h).fill('');
-  /** Paint a block. */
+  /** Paint a block of `across` x `down` pixels, its top left corner at (x, y) (strength: see above). */
   const fill = (x, y, across, down, colour, strength = 1) => {
     for (let j = Math.max(y, 0); j < Math.min(y + down, h); j++)
       for (let i = Math.max(x, 0); i < Math.min(x + across, w); i++) {
@@ -892,7 +895,10 @@ function pixelGrid(w, h) {
         cells[k] = strength < 1 ? mix(cells[k] || colour, colour, strength) : colour;
       }
   };
-  /** Paint a small picture, its top left corner at (x, y). */
+  /**
+   * Paint a small picture, its top left corner at (x, y): `rows` of letters, each standing for one
+   * of `colours` (any other is see-through). flip: the other way round.
+   */
   const art = (rows, colours, x, y, flip = false) =>
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
@@ -928,7 +934,10 @@ function pixelGrid(w, h) {
   return { w, h, fill, art, at: (x, y) => cells[y * w + x], paths };
 }
 
-/** Pixel art by itself, filling the element it's in: p px to a pixel, starting y0 px down. */
+/**
+ * Pixel art (`rows` of letters, each standing for one of `colours`) by itself, filling the element
+ * it's in: p px to a pixel, starting y0 px down.
+ */
 const pixelArt = (rows, colours, p, y0 = 0) =>
   `<svg width="100%" height="100%" style="shape-rendering:crispEdges">${pixels(rows, colours, p, 0, y0)}</svg>`;
 
@@ -1096,7 +1105,10 @@ function paintFlats(r, { fill, art }, x0, x1, high, low, bottom) {
   return { roofs, windows };
 }
 
-/** A brick wall in a block of the grid; `right`: its corner is on its left-hand side. */
+/**
+ * A brick wall in a block of the grid, `across` x `down` pixels from (x, y); `right`: its corner is
+ * on its left-hand side.
+ */
 function paintBricks(r, { fill }, x, y, across, down, right) {
   fill(x, y, across, down, '#0c0d16');
   for (let j = 0; j < down; j += 3)
@@ -1153,7 +1165,7 @@ function paintLanding({ fill }, x, y, across, ladder, next) {
   fill(x, y + 2, across, 1, '#06070c');
 }
 
-/** An air conditioner on the wall, 12 x 9, its top left corner at (x, y). */
+/** An air conditioner on the wall, 12 x 10 with its two brackets, its top left corner at (x, y). */
 function paintCooler({ fill }, x, y) {
   fill(x, y, 12, 8, '#4a5268');
   fill(x, y, 12, 1, '#76809a');
@@ -1271,7 +1283,10 @@ const neonSign = (icons) => [
   'XXXXXXXXX',
 ];
 
-/** One frame of a cat's drawing, `p` px to a pixel. */
+/**
+ * The colours for the letters in a cat's drawing: its coat's own, and what every cat has: a pink
+ * nose and ears (P) and dark pupils (E).
+ */
 const catColours = (coat) => ({ ...coat, P: '#f29bb0', E: '#1a2412' });
 
 /** The cats' poses. */
@@ -1430,7 +1445,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

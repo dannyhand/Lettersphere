@@ -53,7 +53,10 @@ const appear = (a) => [
   [a + 0.015, 'none', 1],
   [1, 'none', 1],
 ];
-/** A burst at `a`: out fast from its middle, then gone. */
+/**
+ * A burst at `a`: out fast from its middle to `big` times its size, then gone, all in `long` (a
+ * share of the trick's time).
+ */
 const burst = (a, long = 0.16, big = 1) => [
   [0, 'scale(.1)', 0],
   [a, 'scale(.1)', 0],

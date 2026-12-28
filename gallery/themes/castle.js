@@ -174,7 +174,10 @@ function fireworks(r, w, h) {
   return bursts;
 }
 
-/** That show, t seconds into it. horizon: the height each comes up from. */
+/**
+ * Draw such a show (`bursts`, from fireworks()) as it is t seconds into it. horizon: the height
+ * that each rocket comes up from.
+ */
 function drawFireworks(ctx, bursts, h, horizon, t) {
   for (const b of bursts) {
     const age = t - b.at;
@@ -756,8 +759,9 @@ function paint(shapes, cam, light, pic, onto = null, left = 0, top = 0) {
 const wave = (t) => Math.sin(t * Math.PI * 2);
 
 /**
- * The ground as square tiles, each corner at height(x, z) in colour(x, z).
- * Only as wide at each distance as the camera can see.
+ * The ground as square tiles, `step` wide, from z0 (near) to z1 (far off), each
+ * corner at height(x, z) in colour(x, z). Only as wide at each distance as the
+ * camera can see.
  */
 function ground(s, cam, z0, z1, step, height, colour) {
   for (let z = z0; z < z1; z += step) {

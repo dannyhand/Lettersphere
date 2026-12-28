@@ -648,7 +648,10 @@ function cattails(r, rw, rh, side) {
   return reeds;
 }
 
-/** A soft irregular blob (for leaves and foliage), as a closed path. */
+/**
+ * A soft irregular blob about (cx, cy), for leaves and foliage, as a closed path through `n`
+ * points. rx, ry: from its middle to its edge; jitter: how uneven it is (0: not at all).
+ */
 function blob(r, cx, cy, rx, ry, n = 12, jitter = 0.25) {
   const pts = [];
   for (let k = 0; k < n; k++) {
@@ -807,7 +810,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

@@ -389,11 +389,13 @@ export const down = (size) =>
 // ---------------- how they're drawn ----------------
 
 /**
- * Something drifting across the screen: it travels from --y0 to --y1 (falling
- * or rising) while it sways and turns (`inner`: plumage-sway, or plumage-tumble for
- * something that flips over as it goes). One element, two animations (see
- * .plumage-fall in plumage.css). --rs is where it rests when motion
- * is reduced.
+ * Something (`svg`, `size` vmin across, `x` % from the left) drifting across
+ * the screen: it travels from --y0 to --y1 (falling or rising) in `fall`
+ * seconds ([least, most]) while it sways, `swayX` vmin each way in `sway`
+ * seconds ([least, most]), and turns from one to the other of the two angles in
+ * `turn` (degrees). `inner`: plumage-sway, or plumage-tumble for something that flips
+ * over as it goes; `op`: its opacity. One element, two animations (see .plumage-fall
+ * in plumage.css). --rs is where it rests when motion is reduced.
  */
 function drifter(
   r,
@@ -909,7 +911,10 @@ function blend(colours, a, b = a, share = 1, alpha = 1) {
   return `rgba(${A.map((x, i) => Math.round(x * share + B[i] * (1 - share))).join(',')},${alpha})`;
 }
 
-/** Draw a feather on canvas context c, from 0,0 down: the caller positions and turns it. */
+/**
+ * Draw a feather on canvas context c, from 0,0 down: the caller positions and turns it. kind, v:
+ * which one (see featherShape); colours: the theme's (see blend).
+ */
 function drawFeather(c, kind, v, colours) {
   const f = featherShape(kind, v);
   const small = kind === 'small';
@@ -996,7 +1001,8 @@ function paintBand({ w, h, rows, left, top }, sprites, colours, { W, H, dpr }) {
   // a warm glow from the top left, and darker edges
   ctx.globalCompositeOperation = 'source-atop';
   ctx.translate(-left, -top);
-  // CSS-style elliptical gradients reaching the farthest corner
+  // a CSS-style elliptical gradient with its middle at (fx0, fy0), in parts of the window, reaching
+  // the farthest corner; stops: [how far out (0 to 1), colour] each
   const glow = (fx0, fy0, stops) => {
     const cx = W * fx0;
     const cy = H * fy0;
@@ -1367,7 +1373,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };

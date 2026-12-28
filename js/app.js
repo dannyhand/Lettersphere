@@ -399,8 +399,9 @@ const game = new Game({
   toast,
   onWin: showWin,
   onAchievement: announceAchievements,
-  // A level was just solved: settle what the win gives (pets, tokens, the next
-  // level), and put "More free hints" away. The win card comes later: showWin.
+  // A level was just solved: settle what the win gives (pets, tokens, the next level), and put
+  // "More free hints" away. The win card comes later: showWin. entry: the win's score; prevBest:
+  // the best stars on this level before it (null: it's the first win).
   onComplete: (level, { entry, prevBest }) => {
     // Did the win find a pet? Settled now, not with the win card, which is
     // skipped when the player is quick to the next level: the win still counts

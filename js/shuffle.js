@@ -88,8 +88,9 @@ const isSpecial = (id) => groupOf(byId.get(id)) === 'special';
 const decks = new Map(); // worked-out rounds of a deck: "pool|kind|round" -> theme ids
 
 /**
- * Round `c` of a deck: the pool in a shuffled order. Its first theme is never
- * the one just before it (the last of the round before, or `before`).
+ * Round `c` (from 0) of a deck: the pool (`ids`) in a shuffled order. kind:
+ * which deck it is, 'levels' or 'daily'. Its first theme is never the one just
+ * before it (the last of the round before, or `before`).
  */
 function round(ids, kind, c, before) {
   const key = `${ids.join(',')}|${kind}|${c}|${before}`;
@@ -117,7 +118,7 @@ function round(ids, kind, c, before) {
   return order;
 }
 
-/** The i-th theme (from 0) of a deck that goes round and round. */
+/** The i-th theme (from 0) of a deck that goes round and round (ids, kind, before: see round). */
 const nth = (ids, kind, i, before = null) =>
   round(ids, kind, Math.floor(i / ids.length), before)[i % ids.length];
 

@@ -932,7 +932,7 @@ function arms(r, n, h, fan, footW, colour, tip) {
   return `<g style="fill:${colour}">${s}</g>${tip ? `<g style="fill:${tip}">${dots}</g>` : ''}`;
 }
 
-/** A small fish in a 20 x 10 box, facing right. */
+/** A small fish in a 20 x 10 box, facing right. body, belly, fin: its colours. */
 const minnow = (body, belly, fin) =>
   `<path d="M6 5L.5 1.3V8.7Z" style="fill:${fin}"/>` +
   `<ellipse cx="11.5" cy="5" rx="7.5" ry="3.7" style="fill:${body}"/>` +
@@ -1304,7 +1304,10 @@ function reef(r) {
       return [x, y];
     }
   };
-  /** Put a thing (`inner`, drawn about (0, 0)) on the sand, if there's a free spot for it (see spot). */
+  /**
+   * Put a thing (`inner`, drawn about (0, 0)) on the sand, if there's a free spot for it (R, low,
+   * high: see spot).
+   */
   const strew = (R, inner, low, high) => {
     const at = spot(R, low, high);
     if (at) art += put(inner, ...at, 1);
@@ -1825,7 +1828,7 @@ function monstera(r, L, fill, vein) {
   );
 }
 
-/** One orchid flower, s across, centred on (0, 0). */
+/** One orchid flower, s across, centred on (0, 0). petal, lip: their colours. */
 function orchidBloom(s, petal, lip) {
   // an ellipse (a petal), its numbers all in parts of the flower's size `s`,
   // turned `rot` degrees about its own middle
@@ -1843,7 +1846,11 @@ function orchidBloom(s, petal, lip) {
   );
 }
 
-/** An orchid in its pot, h high in all, standing on (0, 0): strap leaves, and a stem that arches over with flowers along it. */
+/**
+ * An orchid in its pot, h high in all, standing on (0, 0): strap leaves, and a stem that arches
+ * over with flowers along it. petal, lip: the flowers' colours; lean: which way it arches (1 right,
+ * -1 left).
+ */
 function orchid(r, h, petal, lip, lean = 1) {
   const ph = h * 0.22;
   let s = '';

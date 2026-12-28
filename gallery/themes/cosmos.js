@@ -711,7 +711,7 @@ function spiral(r, arms = 2, detail = 1) {
     const t = r() ** 0.8;
     return on(Math.floor(r() * arms), t, (r() + r() + r() - 1.5) * (7 + 17 * t));
   };
-  /** And one anywhere in the disc. */
+  /** A place anywhere in the disc. */
   const anywhere = () => go(0, 0, r() * 360, 96 * Math.sqrt(r()));
   return (
     h +
@@ -821,7 +821,10 @@ function el(cls, vars, inner = '') {
     .join(';');
   return `<div class="${cls}" style="${style}">${inner}</div>`;
 }
-/** Timing variables: duration (s) and a negative delay so elements start out of step. */
+/**
+ * Timing variables: a duration of `min` to `max` seconds, and a negative delay so elements start
+ * out of step.
+ */
 function timing(rand, min, max) {
   const d = min + rand() * (max - min);
   return { '--d': `${fx(d)}s`, '--delay': `${fx(-rand() * d)}s` };
