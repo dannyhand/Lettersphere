@@ -594,6 +594,8 @@ python3 tools/claude/pictures.py --themes reef,swamp                        bein
 python3 tools/claude/pictures.py --themes mint --screens all --lang es --sizes 256x560
 python3 tools/claude/pictures.py --themes mint --screens won                the Level Complete card
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
+python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
+                                                                            the wheel's line, the finger still on its way
 python3 tools/claude/pictures.py --themes volcano --scene                   its background alone
 python3 tools/claude/pictures.py --themes volcano --win 1500,2300           moments of its win
 python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'         something tapped first
@@ -641,8 +643,8 @@ python3 tools/claude/situations.py damaged --tries 200 --first 40
 ```
 
 Makes each one in a real browser, and prints a ✓ or ✗ for each thing that should
-come of it: the keyboard, a controller, other mouse buttons, a reset in the middle
-of a level, two tabs, a browser that saves nothing, a slow connection or none, midnight and
+come of it: the keyboard, a controller, other mouse buttons, the light round a
+swipe's line, a reset in the middle of a level, two tabs, a browser that saves nothing, a slow connection or none, midnight and
 New Year, several pop-ups at once, every level unlocked, the last level, leaving
 a level the moment it's won, what only the Android app has, a new release, and
 damaged saves. `--help` lists them. When a bug turns up that isn't covered, add

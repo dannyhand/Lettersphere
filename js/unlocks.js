@@ -358,25 +358,6 @@ export const Unlocks = {
     return true;
   },
 
-  /**
-   * Give one perk back: it's locked again, and its tokens return. Returns how many (0 if it isn't
-   * the player's to give back: not bought, free, or part of Unlock Everything).
-   */
-  refundPerk(id) {
-    if (!this.ownsPerk(id) || this.packOwned() || PERKS[id].free) return 0;
-    if (this.debug && debugPerks().includes(id)) {
-      Store.set(
-        'themeDebugPerks',
-        debugPerks().filter((p) => p !== id)
-      );
-    } else {
-      const s = load();
-      Store.set('themeTokens', { ...s, perks: s.perks.filter((p) => p !== id) });
-    }
-    Settings.set(PERKS[id].setting, false);
-    return PERKS[id].cost;
-  },
-
   /** Owned and switched on? (on unless the player turned it off) */
   perkOn(id) {
     if (!this.ownsPerk(id)) return false;

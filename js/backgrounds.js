@@ -520,9 +520,4 @@ export const Background = {
     const showing = box?.dataset.bg === themeId || pendingDraw?.themeId === themeId;
     return !!WINS[themeId] && showing && !Motion.reduced;
   },
-
-  /** Does this theme have a background? */
-  has(themeId) {
-    return !!DESIGNS[themeId] && !NONE.has(themeId);
-  },
 };
