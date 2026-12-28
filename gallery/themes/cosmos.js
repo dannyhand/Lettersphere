@@ -550,7 +550,11 @@ export function cosmosClassic(w, h) {
       background: i % 3 ? '#eceaff' : '#ffcf6b',
       ...timing(r, 3, 7),
     });
-  /** A galaxy, its middle at (x, y) %, s hundredths of the box across, tilted. */
+  /**
+   * A galaxy turning, once round in `secs` seconds: its middle at (x, y) %, `s` hundredths of the
+   * box's shorter side across, `perArm` stars to an arm. tilt: the CSS transform that tilts it; o:
+   * how strong it is.
+   */
   const turning = (x, y, s, perArm, secs, tilt, o) =>
     el(
       'cosmos-old-galaxy',

@@ -717,7 +717,10 @@ const waterAndSky = (at) => {
   });
 };
 
-/** The sun's light on the water below it, glinting: two sets of dashes taking turns. */
+/**
+ * The sun's light on the water below it, glinting: two sets of dashes taking turns, about x, from
+ * the horizon (`sea`) down for `deep` px. R: the sun's radius; m: the box's shorter side.
+ */
 const glints = (r, x, sea, deep, R, m) =>
   [0, 1]
     .map((n) =>

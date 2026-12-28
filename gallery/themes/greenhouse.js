@@ -486,7 +486,7 @@ function drawWin(r, W, H) {
 export const pottedOrchid = (size, petal = '#c2378f', lip = '#7d1f5d') =>
   box(size, size, screen(put(orchid(seeded(80), size, petal, lip, 1), size * 0.46, size * 0.985, 1)));
 
-/** One orchid flower, `size` px across. */
+/** One orchid flower, `size` px across. petal, lip: its colours. */
 export const orchidFlower = (size, petal = '#c2378f', lip = '#7d1f5d') =>
   box(size, size, screen(put(orchidBloom(size * 0.92, petal, lip), size / 2, size * 0.53, 1)));
 

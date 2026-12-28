@@ -180,7 +180,11 @@ export function cosmosClassic(w, h) {
   out += cloud(-20, 50, 110, violet, 0.3) + cloud(40, -10, 90, gold, 0.17) + cloud(20, 20, 70, violet, 0.18);
   for (let i = 0; i < 14; i++)
     out += el('cosmos-ball bg-twinkle', { left: `${fx(r() * 100)}%`, top: `${fx(r() * 100)}%`, width: `${fx(0.8 * m)}px`, height: `${fx(0.8 * m)}px`, background: i % 3 ? '#eceaff' : '#ffcf6b', ...timing(r, 3, 7) });
-  /** A galaxy, its middle at (x, y) %, s hundredths of the box across, tilted. */
+  /**
+   * A galaxy turning, once round in `secs` seconds: its middle at (x, y) %, `s` hundredths of the
+   * box's shorter side across, `perArm` stars to an arm. tilt: the CSS transform that tilts it; o:
+   * how strong it is.
+   */
   const turning = (x, y, s, perArm, secs, tilt, o) =>
     el(
       'cosmos-old-galaxy',

@@ -1047,7 +1047,9 @@ MORE = ['unlockAll', 'progress', 'bulbs', 'bonusSeen', 'found', 'dailyDone', 'da
 
 
 def spoil(value, dice, depth=0):
-    """The value with something wrong somewhere in it."""
+    """The value with something wrong somewhere in it, at most five levels down (`depth`: how far down this is).
+    dice: the random numbers.
+    """
     if depth < 5 and dice.random() < 0.75:
         if isinstance(value, dict) and value:
             key = dice.choice(list(value))

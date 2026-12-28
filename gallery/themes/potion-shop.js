@@ -633,7 +633,10 @@ export function potionShelves(w, h, seed = 1) {
   const curios = Object.keys(CURIOS);
   let [wood, glass] = ['', ''];
   for (let i = 0; i < n; i++) {
-    /** What goes on this shelf next: a potion, or now and then something else. */
+    /**
+     * What goes on this shelf next, as number `at` and no wider than `room`: a potion, or now and
+     * then something else.
+     */
     const next = (at, room) => {
       const odd = curios[(i * 3 + seed) % curios.length];
       if (at === (i % 2 ? 1 : 3) && CURIOS[odd][1] <= room) return odd;

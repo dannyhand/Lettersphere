@@ -185,7 +185,9 @@ def banner(screens, width=W, height=H, small=''):
 
 
 async def taken(show, size, scale=1, app=None):
-    """A picture of the game: `show` is given the page, and opens on it what the picture is of."""
+    """A picture of the game: `show` is given the page, and opens on it what the picture is of. (size, scale,
+    app: as for lib.browser.)
+    """
     async with lib.browser(size=size, scale=scale, app=app) as (page, problems):
         await show(page)
         picture = Image.open(io.BytesIO(await page.screenshot())).convert('RGB')  # (Google takes none that are see-through)

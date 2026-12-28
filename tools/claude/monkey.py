@@ -85,7 +85,9 @@ def someone(dice):
 
 
 async def step(page, dice, app):
-    """One thing done at random. Returns it in words ('' if there was nothing to do)."""
+    """One thing done at random. Returns it in words ('' if there was nothing to do). dice: the random numbers;
+    app: the app that the game is pretending to be in, if any.
+    """
     what = dice.random()
     if what < 0.62:
         things = [t for t in await page.evaluate(THINGS) if t[0] not in NOT_THESE]
@@ -125,7 +127,7 @@ async def step(page, dice, app):
 
 
 async def with_controller(page, dice, pad):
-    """One thing done at random with a controller. Returns it in words."""
+    """One thing done at random with a controller (`pad`: a pretend one). Returns it in words. dice: the random numbers."""
     what = dice.random()
     if what < 0.25 and await page.evaluate("!!__game.level && !__game.done && !!document.querySelector('[data-screen=play].active')"):
         left = await page.evaluate('__game.words.filter((w, i) => !__game.state.found.includes(i))')

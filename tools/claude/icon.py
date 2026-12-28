@@ -39,7 +39,9 @@ def row(pictures, back='#dfe4ec'):
 
 
 async def drawn(page, svg, size, back=None):
-    """A drawing as this page's browser draws it, `size` px a side: on a colour, or see-through (which Firefox can't)."""
+    """A drawing as this page's browser draws it, `size` px a side: on the colour `back`, or see-through without
+    one (which Firefox can't).
+    """
     await page.set_viewport_size(dict(width=size, height=size))
     data = base64.b64encode(svg.encode()).decode()
     await page.set_content(

@@ -141,7 +141,10 @@ function passwordHash(string $dir): string
     return trim((string) @file_get_contents("$dir/admin-password"));
 }
 
-/** The sign-in cookie's value for a time it runs out: changes if the password changes. */
+/**
+ * The sign-in cookie's value for a time it runs out ($until), signed with the server's own $secret.
+ * It changes if the password (its $hash) changes.
+ */
 function ticket(int $until, string $secret, string $hash): string
 {
     return $until . '.' . hash_hmac('sha256', "admin|$until|$hash", $secret);

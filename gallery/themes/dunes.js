@@ -1282,7 +1282,10 @@ function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
   });
 }
 
-/** Something growing in the sand, w x h px, in the middle of a square of `size` px, swaying a hair. */
+/**
+ * Something growing in the sand (`art`, seen through the viewBox `view`), w x h px, in the middle
+ * of a square of `size` px, swaying a hair.
+ */
 const leaning = (size, w, h, view, art) =>
   box(size, size, sprite('dunes-lean', (size - w) / 2, (size - h) / 2, w, h, view, art));
 

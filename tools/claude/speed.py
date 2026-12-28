@@ -109,7 +109,7 @@ async def gallery(a, copies):
         print(f'{theme} {name}')
 
         async def step(what, ms, during=None):
-            """Measure one step, and print it."""
+            """Measure the `ms` milliseconds of one step (`what`: its name; `during`: what's done meanwhile), and print it."""
             print(f'  {what:26s}{told(await lib.frames(page, ms, during))}', flush=True)
 
         async def tap(selector):

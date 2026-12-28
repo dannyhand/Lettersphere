@@ -1124,7 +1124,10 @@ function starRules(): ?array
     return $ok ? $rules : null;
 }
 
-/** Stars the time alone earns on this puzzle: starTiers() and timeStars() in js/config.js. */
+/**
+ * Stars the time alone earns on this puzzle: starTiers() and timeStars() in js/config.js. $rules:
+ * from starRules(); $p: from puzzle().
+ */
 function timeStars(array $rules, array $p, float $timeMs): int
 {
     $words = count($p['words']) ?: $rules['TIER_BASE_WORDS'];
@@ -1162,7 +1165,10 @@ function period(string $which, int $now): array
     return ['w' . gmdate('Y-m-d', $monday), $monday + 7 * 86400];
 }
 
-/** Keep the score as the player's best of the period; add any new stars to their period total. */
+/**
+ * Keep the score as the player's ($me) best of the period ($per: from period()); add any new stars
+ * to their period total, if it's a numbered level's ($numbered) and not a Daily Puzzle's.
+ */
 function savePeriodScore(PDO $pdo, array $per, string $level, string $me, int $stars, int $timeMs, int $hints,
                          int $bonus, int $now, bool $numbered): void
 {

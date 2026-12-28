@@ -77,7 +77,9 @@ BROKEN = [b'', b'null', b'[]', b'{}', b'"x"', b'{', b'\xff\xfe', b'{"id":"123456
 
 
 def odd(request, dice, actions):
-    """The request with up to three of its fields changed to something odd, or left out."""
+    """The request, for any one of `actions`, with up to three of its fields changed to something odd, or left
+    out. dice: the random numbers.
+    """
     request = {**json.loads(json.dumps(request)), 'action': dice.choice(actions)}
     for key in dice.sample(list(request), dice.choice([0, 1, 1, 2, 3])):
         if isinstance(request[key], dict) and dice.random() < 0.7:

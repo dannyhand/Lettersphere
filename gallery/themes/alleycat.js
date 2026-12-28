@@ -583,7 +583,10 @@ export function rooftops(w, h, seed = 6) {
     grid.art(stillCat('sit'), catColours(CAT_COATS[0]), x, y - 19);
     out += alleyCat(r, 'sit', CAT_COATS[0], p, x * p, y * p);
   }
-  /** One block of light. */
+  /**
+   * One block of light, `across` x `down` of the grid's pixels, from (x, y). more: the CSS
+   * variables that its class asks for.
+   */
   const block = (cls, x, y, across, down, more = {}) =>
     el(cls, {
       left: `${x * p}px`,
