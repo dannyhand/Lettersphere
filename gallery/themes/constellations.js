@@ -1233,9 +1233,9 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

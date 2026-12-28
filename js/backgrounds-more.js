@@ -2647,8 +2647,9 @@ const bokeh = (x, y, q, c, o) =>
 /**
  * A street in the city by night, seen from a window over it and out of focus:
  * towers in the haze, houses on both sides with their windows lit, street lamps
- * and shops, and the wet road they shine on. It all runs to (vx, vy). Gives
- * [what's blurred, the round lights in front of it]; soft: how blurred.
+ * and shops, and the wet road they shine on. It all runs to (vx, vy). M: the
+ * screen's shorter side. Gives [what's blurred, the round lights in front of
+ * it].
  */
 function rainyStreet(r, W, H, M, [vx, vy]) {
   let far = '';

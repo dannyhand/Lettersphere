@@ -1871,7 +1871,7 @@ const LUSTRE = (() => {
 
 // The two masks of the theater, laughing and crying, on a gold cartouche: 150 x 84, its middle at (0, 0).
 const MASKS = (() => {
-  /** A mask 40 wide: its face and its shade; `mouth`: the way its mouth turns. */
+  /** A mask 40 wide, its face and its shade: laughing (`glad`) or crying. */
   const face = (glad) =>
     area('M-20-22Q0-29 20-22C23-6 19 12 8 21Q0 27-8 21C-19 12-23-6-20-22Z', '#fff1d2') +
     area('M6-26Q14-25 20-22C23-6 19 12 8 21Q4 24 0 25C12 12 14-8 6-26Z', '#d9b98a') +

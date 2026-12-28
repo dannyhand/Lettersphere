@@ -505,7 +505,10 @@ function comb(r, W, y0, y1, cs, depth, full = []) {
 const HONEY_DROP =
   '<path d="M0 -19C2 -10 9 -4 9 3A9 9 0 0 1 -9 3C-9 -4 -2 -10 0 -19Z" style="fill:#f3b144"/><path d="M0 -19C2 -10 9 -4 9 3A9 9 0 0 1 -1 11.9C6 8 6.5 0 3.5 -6C1.6 -10 .4 -14 0 -19Z" style="fill:#d98a1f"/><path d="M-5.4 2.4A5.4 5.4 0 0 0 -1.4 8" style="fill:none;stroke:#fff3cf;stroke-width:2;stroke-linecap:round"/>';
 
-/** A long soft sage leaf growing up from (0, 0), L long. c: [its light half, its dark half, its veins]. */
+/**
+ * A long soft sage leaf growing up from (0, 0), L long, in three colours: its light half, its dark
+ * half, its veins.
+ */
 function sageLeaf(L, [light, dark, vein]) {
   let veins = `M0 0V${fx(-L * 0.93)}`;
   for (const t of [0.2, 0.36, 0.52, 0.68])
@@ -623,9 +626,9 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

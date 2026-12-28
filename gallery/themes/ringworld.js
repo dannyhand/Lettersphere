@@ -1092,9 +1092,9 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
@@ -1108,7 +1108,7 @@ const gradientStops = (stops) =>
     .join('');
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
-/** A strip (as `strip`) that moves or fades: an element no bigger than the strip itself. */
+/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;

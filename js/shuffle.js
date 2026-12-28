@@ -56,7 +56,10 @@ const HOLD = 10;
 /** The one free theme that Theme Shuffle shows: Neon, with the Neon group. */
 const FREE_NEON = 'neon';
 
-/** A theme's group for the shuffle (null: never shuffled in). */
+/**
+ * A theme's group for the shuffle, one of ALL: as in Themes & Perks, but with the neon themes apart
+ * from the other Special ones.
+ */
 const groupOf = (t) => (t.mode !== 'special' ? t.mode : t.id.startsWith('neon') ? 'neon' : 'special');
 
 /** Random numbers from a seed (the same seed, the same numbers, on every device). */

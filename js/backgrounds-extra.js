@@ -262,8 +262,8 @@ const CHERRY_PETAL = `<svg viewBox="-10 -10 20 20"><path d="${PETAL}" style="fil
 
 /**
  * A cherry tree in full flower, its foot at (x, y) and `s` px tall: a forked
- * trunk, and a crown of rounded lumps in shade, in light and in full sun.
- * tones: those three pinks, and the wood.
+ * trunk, and a crown of rounded lumps in shade, in light and in full sun. In
+ * four colours: those three pinks, and the wood.
  */
 function blossomTree(r, x, y, s, [shade, body, sun, wood]) {
   const lean = between(r, -0.05, 0.05) * s;

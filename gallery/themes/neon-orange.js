@@ -735,7 +735,7 @@ const recordPaint = () =>
     [1, FLAME, 0],
   ]);
 
-/** A robot disc jockey with headphones on, from the waist up: its middle at (0, 0) at the bottom, 60 across and 66 high. (The head is HEAD, which nods.) */
+/** A robot disc jockey with headphones on, from the waist up: its middle at (0, 0) at the bottom, 60 across and 66 high. (The head is ROBOT_HEAD, which nods.) */
 const ROBOT_BODY =
   '<path d="M-22 0V-14Q-22-24-12-24H12Q22-24 22-14V0Z" style="fill:#2a0e02;stroke:#ff7a18;stroke-width:1.200"/><path d="M-10-17H10V-8H-10Z" style="fill:#120500;stroke:#ffd23f;stroke-opacity:.7;stroke-width:.8"/><path d="M-7-11v-3M-3.500-11v-4.500M0-11v-2M3.500-11v-4M7-11v-3" style="fill:none;stroke:#ffd23f;stroke-width:1.500"/>' +
   '<path d="M-21-17Q-33-14-31 0M21-17Q33-14 31 0" style="fill:none;stroke:#ff7a18;stroke-width:3.400;stroke-linecap:round"/><path d="M-21-17Q-33-14-31 0M21-17Q33-14 31 0" style="fill:none;stroke:#2a0e02;stroke-width:1.400;stroke-linecap:round"/>';

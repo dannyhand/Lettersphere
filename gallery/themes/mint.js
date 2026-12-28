@@ -518,10 +518,11 @@ function butterflyWings(c, edge) {
 }
 
 /**
- * A mint leaf growing up from (0, 0), `L` long: teeth along its edges, one
- * half in the light and one in the shade, and puckered between its veins, as
- * mint's are. c: [light half, dark half, veins, where it shines]. Without the
- * last it's smooth (for a small one), and with only two it's plain (far off).
+ * A mint leaf growing up from (0, 0), `L` long: teeth along its edges, one half
+ * in the light and one in the shade, and puckered between its veins, as mint's
+ * are. Its colours: the light half, the dark half, the veins, and where it
+ * shines. Without the last it's smooth (for a small one), and with only two
+ * it's plain (far off).
  */
 function mintLeaf(L, [light, dark, vein, shine]) {
   const TEETH = 8;

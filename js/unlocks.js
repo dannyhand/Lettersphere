@@ -232,9 +232,10 @@ export const Unlocks = {
   },
 
   /**
-   * Give back every token spent: all extra themes and perks lock again (in
-   * debug mode, what was bought there), except any perks in `keep` (e.g.
-   * ['streakShield']). Returns how many tokens came back.
+   * Give back every token spent: the themes and perks bought with them lock
+   * again (in debug mode, what was bought there), except any perks in `keep`
+   * (e.g. ['streakShield']). What an event gave stays the player's. Returns how
+   * many tokens came back.
    */
   refundAll(keep = []) {
     const before = this.used();

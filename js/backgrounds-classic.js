@@ -1469,7 +1469,10 @@ function comb(r, W, y0, y1, cs, depth, full = []) {
 // A drop of honey, in a 20 x 32 box about (0, 0): its darker side, and a shine.
 const HONEY_DROP =
   '<path d="M0 -19C2 -10 9 -4 9 3A9 9 0 0 1 -9 3C-9 -4 -2 -10 0 -19Z" style="fill:#f3b144"/><path d="M0 -19C2 -10 9 -4 9 3A9 9 0 0 1 -1 11.9C6 8 6.5 0 3.5 -6C1.6 -10 .4 -14 0 -19Z" style="fill:#d98a1f"/><path d="M-5.4 2.4A5.4 5.4 0 0 0 -1.4 8" style="fill:none;stroke:#fff3cf;stroke-width:2;stroke-linecap:round"/>';
-/** A long soft sage leaf growing up from (0, 0), L long. c: [its light half, its dark half, its veins]. */
+/**
+ * A long soft sage leaf growing up from (0, 0), L long, in three colours: its light half, its dark
+ * half, its veins.
+ */
 function sageLeaf(L, [light, dark, vein]) {
   let veins = `M0 0V${fx(-L * 0.93)}`;
   for (const t of [0.2, 0.36, 0.52, 0.68])

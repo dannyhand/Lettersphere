@@ -1607,8 +1607,8 @@ function boulder(r, x, y, w, h, gem) {
 
 /**
  * The edge of the cave's near rock, in faces: `edge` is a line of points along
- * it, and the rock goes back from there by `way` ([x, y] in px), darker and
- * darker, in `rows` rows of faces.
+ * it, and the rock goes back from there by (wx, wy) px, darker and darker, in
+ * `rows` rows of faces.
  */
 function rockEdge(r, edge, [wx, wy], rows) {
   const lots = ROCK.map(() => '');

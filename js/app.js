@@ -3016,12 +3016,12 @@ function bestValuePack() {
   return packs[0].each < packs[1].each ? packs[0].id : null;
 }
 /**
- * How much more a bigger hint pack gives than buying the smallest pack over
- * and over for the same money, going by the store's own prices:
- * { times, percent }, "`percent`% more than `times` of the small pack". Null
- * for the smallest pack, when the prices aren't known, or when there's no
- * bonus to speak of (under 5%). Rounded down, and never kind to itself: a
- * price between two and three small packs is compared with three.
+ * How much more a bigger hint pack gives than buying the smallest pack over and
+ * over for the same money, going by the store's own prices: { times, percent },
+ * "`percent`% more than `times` of the small pack". Null for the smallest pack
+ * and for Unlock Everything, when the prices aren't known, or when there's no
+ * bonus to speak of (under 5%). Rounded down, and never kind to itself: a price
+ * between two and three small packs is compared with three.
  */
 function packBonus(id) {
   const packs = Object.entries(CONFIG.STORE_PRODUCTS).filter(([, p]) => !p.pack);
@@ -3744,7 +3744,10 @@ function openLink(url) {
   a.click();
 }
 
-/** Resolves once no other popup (an "Are you sure?", Help, an event, a new Star Rank or pet) is open. */
+/**
+ * Resolves once no other popup (an "Are you sure?", Help, an event, a new Star Rank or pet, or what
+ * a new controller's buttons do) is open.
+ */
 function noPopups() {
   // is one of them open right now?
   const open = () =>

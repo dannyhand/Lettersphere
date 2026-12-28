@@ -820,8 +820,9 @@ const bokeh = (x, y, q, c, o) =>
 /**
  * A street in the city by night, seen from a window over it and out of focus:
  * towers in the haze, houses on both sides with their windows lit, street lamps
- * and shops, and the wet road they shine on. It all runs to (vx, vy). Gives
- * [what's blurred, the round lights in front of it]; soft: how blurred.
+ * and shops, and the wet road they shine on. It all runs to (vx, vy). M: the
+ * screen's shorter side. Gives [what's blurred, the round lights in front of
+ * it].
  */
 function rainyStreet(r, W, H, M, [vx, vy]) {
   let far = '';
@@ -1274,9 +1275,9 @@ function mix(a, b, t) {
   ).join('')}`;
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
   `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

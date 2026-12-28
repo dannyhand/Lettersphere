@@ -143,7 +143,10 @@ export const Wallet = {
     return true;
   },
 
-  /** Trade `price` free hints for a rocket (only when none are left). Returns false if not enough. */
+  /**
+   * Trade `price` free hints for a rocket, for a player who has none left. Returns false if there's
+   * still one, or there aren't enough hints.
+   */
   buyRocket(price) {
     const w = this.get();
     if (w.rockets > 0 || w.freeHints < price) return false;

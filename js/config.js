@@ -352,8 +352,8 @@ export function bonusPoints(word, replay = false) {
 
 /**
  * Points per free hint: on a level, by the furthest level the player has
- * reached (`currentLevel`), whichever level it is; on a Daily Puzzle (`daily`),
- * always the later number.
+ * reached (levelReached() in js/progress.js), whichever level this is; on a
+ * Daily Puzzle (`daily`), always the later number.
  */
 export function pointsPerFreeHint(reached, daily = false) {
   return daily || reached >= CONFIG.POINTS_PER_FREE_HINT_FROM_LEVEL

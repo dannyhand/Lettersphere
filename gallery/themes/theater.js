@@ -929,7 +929,7 @@ const LUSTRE = (() => {
 
 // The two masks of the theater, laughing and crying, on a gold cartouche: 150 x 84, its middle at (0, 0).
 const MASKS = (() => {
-  /** A mask 40 wide: its face and its shade; `mouth`: the way its mouth turns. */
+  /** A mask 40 wide, its face and its shade: laughing (`glad`) or crying. */
   const face = (glad) =>
     area('M-20-22Q0-29 20-22C23-6 19 12 8 21Q0 27-8 21C-19 12-23-6-20-22Z', '#fff1d2') +
     area('M6-26Q14-25 20-22C23-6 19 12 8 21Q4 24 0 25C12 12 14-8 6-26Z', '#d9b98a') +
@@ -1608,9 +1608,9 @@ function cluster(cls, cx, cy, bits, vars = {}) {
   );
 }
 /**
- * A colour gradient for <defs>, down the shape unless `way` says otherwise
- * ([x1, y1, x2, y2] in parts of the shape). stops: [offset 0-1, colour,
- * opacity (1 if left out)].
+ * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
+ * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
+ * opacity (1 if left out)] each.
  */
 function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
   return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;

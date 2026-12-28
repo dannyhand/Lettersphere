@@ -100,7 +100,8 @@ export const Daily = {
 
   /**
    * Days in a row finished, counting back from today. If today isn't done yet,
-   * the streak still counts from yesterday (it's only lost once a day is missed).
+   * the streak still counts from yesterday (it's only lost once a day is
+   * missed; with the Streak Shield perk, once a second one is, within a week).
    */
   streak() {
     const done = new Set(this.done());

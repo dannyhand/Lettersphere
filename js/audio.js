@@ -38,7 +38,10 @@ export const Sound = {
     }
   },
 
-  /** Play a sound by its SOUND_FILES name, if sound is on. */
+  /**
+   * Play a sound by its SOUND_FILES name, if sound is on. `pitch`: how many steps higher than it
+   * was recorded.
+   */
   play(name, { pitch = 0 } = {}) {
     if (!this.enabled) return;
     const base = cache.get(name);

@@ -510,7 +510,7 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return \`<svg style="position:absolute;left:0;top:\${y}px;width:100%;height:\${h}px" viewBox="0 \${y} \${fx(W)} \${h}" preserveAspectRatio="none">\${inner}</svg>\`;
 };`,
-  band: `/** A strip (as \`strip\`) that moves or fades: an element no bigger than the strip itself. */
+  band: `/** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from \`top\` down to \`bottom\`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));
   const h = Math.ceil(bottom) - y;
