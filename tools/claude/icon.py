@@ -6,7 +6,7 @@ use, at its smallest, in the Android app, and in the tab of real browser windows
 
 For after a change to icon.svg or favicon.svg: first run `python3 tools/make-images.py icons`. It also checks that
 the pictures were made from the drawings as they are now, that every icon the pages, the manifest and the service
-worker ask for is there, and that the release's step for the Android icon still works (it runs that step's own code,
+worker ask for is there (and the link preview, and the install window's screenshots), and that the release's step for the Android icon still works (it runs that step's own code,
 from .github/workflows/release.yml, on a pretend project). Prints a ✓ or ✗ each, and where the picture is.
 
 The real windows need Xvfb and ffmpeg, and are left out without them. Needs what lib.py needs.
@@ -78,17 +78,30 @@ async def up_to_date(p, check):
 
 
 def asked_for(check):
-    """Every icon that the pages, the manifest and the service worker name: is it there, and do the two last agree?"""
+    """Every icon that the pages, the manifest and the service worker name: is it there, and do the two last agree?
+    And the website's pictures of the game: are they there, as large as it's said?
+    """
     pages = [lib.REPO / 'index.html', *lib.REPO.glob('*/index.html'), lib.REPO / 'solutions' / 'words.html']
     missing = [f'{page.relative_to(lib.REPO)}: {link}' for page in pages
                for link in re.findall(r'<link rel="(?:apple-touch-)?icon" href="([^"]+)"', page.read_text())
                if not (page.parent / link).is_file()]
-    icons = [i['src'] for i in json.loads((lib.REPO / 'manifest.webmanifest').read_text())['icons']]
+    manifest = json.loads((lib.REPO / 'manifest.webmanifest').read_text())
+    icons = [i['src'] for i in manifest['icons']]
     missing += [f'manifest.webmanifest: {src}' for src in icons if not (lib.REPO / src.split('?')[0]).is_file()]
     check('every icon that a page or the manifest names is there', not missing, ', '.join(missing))
     worker = (lib.REPO / 'sw.js').read_text()
     unsaved = [src for src in icons if f"'{src}'" not in worker]
     check("sw.js saves the manifest's icons, with the same number after the ?", not unsaved, ', '.join(unsaved))
+
+    def size(file):
+        """How large a picture is, as the manifest writes it ('' if it isn't there)."""
+        return 'x'.join(map(str, Image.open(lib.REPO / file).size)) if (lib.REPO / file).is_file() else ''
+
+    wrong = [f"{s['src']} is {size(s['src']) or 'not there'}" for s in manifest['screenshots'] if size(s['src']) != s['sizes']]
+    check("the install window's screenshots are there, as large as the manifest says", not wrong, ', '.join(wrong))
+    preview = {file for page in pages for file in re.findall(r'<meta property="og:image" content="https://lettersphere\.net/([^"]+)"', page.read_text())}
+    gone = [f'{file}: {size(file) or "not there"}' for file in preview if size(file) != '1200x630']
+    check('the picture for link previews is there, 1200 x 630', bool(preview) and not gone, ', '.join(gone) or 'no page names one')
 
 
 def cut(picture, shape, size=200):
