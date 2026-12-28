@@ -274,6 +274,29 @@ async def wheel(page):
     )
 
 
+async def open_clue(page, words=2):
+    """Tap a square that isn't solved, for its clue: one that this many words share (1 or 2). Of those, the
+    one with the longest word. Gives the square's key ("row,col"), or None if there's no such square.
+    """
+    key = await page.evaluate(
+        """(words) => {
+            const at = (r, c) => document.querySelector(`#board .cell[data-key="${r},${c}"]`);
+            /** How long the word is that goes through here, down (1, 0) or across (0, 1). */
+            const long = (r, c, dr, dc) => { let n = 1; for (const way of [1, -1]) for (let i = way; at(r + i * dr, c + i * dc); i += way) n++; return n; };
+            const spots = [...document.querySelectorAll('#board .cell:not(.void, .filled)')].flatMap((cell) => {
+                const [r, c] = cell.dataset.key.split(',').map(Number);
+                const runs = [long(r, c, 1, 0), long(r, c, 0, 1)].filter((n) => n > 1);
+                return runs.length === words ? [{ key: cell.dataset.key, n: Math.max(...runs) }] : [];
+            });
+            return spots.sort((a, b) => b.n - a.n)[0]?.key ?? null; }""",
+        words,
+    )
+    if key:
+        await page.click(f'#board .cell[data-key="{key}"]')
+        await page.wait_for_function("[...document.querySelectorAll('#def-list .def-body')].every((body) => body.querySelector('p'))")
+    return key
+
+
 async def swipe(page, word):
     """Swipe a word on the wheel."""
     left = await wheel(page)

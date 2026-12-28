@@ -142,6 +142,11 @@ export default {
   'def.lookingUp': 'Looking up…',
   'def.more': 'More on Wiktionary ↗',
   'def.none': 'No definition here yet.',
+  // a clue: the definition of a word that isn't found yet, with that word left out
+  'clue.across': 'Across',
+  'clue.down': 'Down',
+  'clue.gap': 'hidden word', // (read out by screen readers)
+  'clue.none': 'This clue can’t be shown right now. You may be offline.',
   // ---- Scores ----
   'scores.dailyPuzzleScores': 'Daily Puzzle scores',
   'scores.dailyPuzzleScoresTitle': 'Daily Puzzle scores',
@@ -670,7 +675,8 @@ export default {
     'Words need at least {n} letters. A {lock} lock in the stats row means words that short don’t count in this puzzle.',
   'help.basics.5':
     'A small <b>◆</b> by the level number marks a <b>challenge level</b>, with more letters than usual.',
-  'help.basics.6': '<b>Tap a solved square</b> to see what its word means.',
+  'help.basics.6':
+    '<b>Tap a square</b> to see what its word means. If you haven’t found the word yet, it stays hidden: a free clue.',
   'help.basics.7':
     '<b>Stuck?</b> After a while without finding a word, the wheel draws how one starts, in a see-through line. It repeats until you find a word on the board (Options → Nudges).',
   'help.basics.8':
@@ -685,7 +691,7 @@ export default {
   'help.statsRow': 'Stats row',
   'help.row.timer': 'Timer',
   'help.row.timerText':
-    'Starts with your first word or hint, so looking at a new puzzle is free. It pauses when you leave the level, or while this help is open.',
+    'Starts with your first word, hint or clue, so looking at a new puzzle is free. It pauses when you leave the level, or while this help is open.',
   'help.row.hintsUsed': 'Hints used',
   'help.row.hintsUsedText': 'Hints that cost a star (rockets too). Free hints aren’t counted here.',
   'help.row.bonus': 'Bonus words',
@@ -712,6 +718,8 @@ export default {
   'help.row.rocketSquareText': 'Find this word yourself to win a rocket.',
   'help.row.hinted': 'Hinted letter',
   'help.row.hintedText': 'A letter a hint or rocket showed you.',
+  'help.row.empty': 'Empty',
+  'help.row.emptyText': 'Part of a word still to find. Tap it for a clue: what the word means.',
   'help.row.found': 'Found',
   'help.row.foundText': 'Part of a word you’ve found. Tap it for the meaning.',
   'help.stars.1':

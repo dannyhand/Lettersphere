@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Put dictionary-add.txt and dictionary-remove.txt into the game.
+"""Put dictionary-add.txt, dictionary-remove.txt and plain-meanings.txt into the game.
 
     python3 tools/update-dictionary.py
 
-Run it after changing either list. It changes data/words/ and
+Run it after changing one of these lists. It changes data/words/ and
 data/definitions/ to match them, and says what it changed:
 - the words in dictionary-add.txt go in, with the meanings given there;
 - the words in dictionary-remove.txt come out;
-- a word that was added this way comes out once its line is gone.
+- a word that was added this way comes out once its line is gone;
+- the words in plain-meanings.txt get the meanings given there. (One that has
+  left that list keeps the meaning it had until the next full rebuild.)
 Every other word stays exactly as it is. build-wordlist.sh does the same as
 part of a full rebuild, but that downloads all of Wiktionary (2.5 GB) and can
 change any word, so this is the one to use for a few words.
@@ -16,8 +18,8 @@ import json
 import os
 import subprocess
 
-from definition_rules import POS
-from dictionary_lists import read_added, read_words
+from definition_rules import POS, file_of, points_to
+from dictionary_lists import read_added, read_plain, read_words
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORDS = os.path.join(HERE, '..', 'data', 'words')
@@ -55,6 +57,7 @@ both = sorted(keep_out & set(added))
 if both:
     raise SystemExit(f'in dictionary-add.txt and dictionary-remove.txt at once: {", ".join(both)}')
 ours = {w: meaning for w, meaning in added.items() if meaning}
+plain = read_plain()
 
 # titles.json gives null for a word whose meaning is our own: that's how the
 # ones that were added before, and have since left the list, are known
@@ -96,6 +99,42 @@ for name, words in files.items():
         write_table(name, after)
         changed_files += 1
 
+# ---- the meanings in plain words, for words that are there already ----
+tables = {name[:-5]: read_table(name[:-5]) for name in os.listdir(DEFINITIONS) if len(name) == 7}
+before = {name: dict(table) for name, table in tables.items()}
+unknown = set()
+for word, meanings in plain.items():
+    table = tables[file_of(word)]
+    if ' ' in word or word in table:
+        table[word] = meanings
+    else:
+        unknown.add(word)
+
+
+def means(word, pos):
+    """Does a word have a meaning of its own as this part of speech? ("found" the verb, not the past of "find")"""
+    there = tables[file_of(word)].get(word, [])
+    return any(item.startswith(f'{pos}|') and not points_to(item.split('|', 1)[1]) for item in there)
+
+
+unused = {key for key in plain if ' ' in key and means(*key.split(' ', 1))}
+# What a word meant as another part of speech is kept for the words that are a form of it: "post" is a
+# noun there now, and "posted" still needs the verb (see build-definitions.py: "desert verb").
+for table in tables.values():
+    for meanings in list(table.values()):
+        for pos, meaning in (item.split('|', 1) for item in meanings):
+            base = points_to(meaning)
+            if base not in plain or f'{base} {pos}' in plain or means(base, pos):
+                continue
+            old = [item for item in before[file_of(base)].get(base, []) if item.startswith(f'{pos}|')]
+            if old:
+                tables[file_of(base)].setdefault(f'{base} {pos}', old)
+for name, table in tables.items():
+    if table != before[name]:
+        write_table(name, table)
+        new_meaning |= {w for w in table if ' ' not in w and table[w] != before[name].get(w)}
+        changed_files += 1
+
 # ---- titles.json: our own meanings have no page on Wiktionary to link to ----
 pages = {w: page for w, page in titles.items() if page is not None and w not in keep_out}
 pages.update({w: None for w in ours})
@@ -106,6 +145,10 @@ subprocess.run(['node', os.path.join(HERE, 'definitions-manifest.mjs')], check=T
 print(f'words put in: {some(went_in)}')
 print(f'words taken out: {some(came_out)}')
 print(f'words that were there already, with a new meaning: {some(new_meaning)}')
+if unknown:
+    print(f"words in plain-meanings.txt that aren't in the dictionary: {some(unknown)}")
+if unused:
+    print(f"lines in plain-meanings.txt for a word's forms, which show its own meaning instead: {some(unused)}")
 bare = {w for w, meaning in added.items() if not meaning and w not in read_table(w[:2])}
 if bare:
     print(f'words with no meaning until the next build-wordlist.sh: {some(bare)}')

@@ -48,7 +48,7 @@ const svgOf = (id) => document.querySelector(`#${id} svg:not(.ring)`)?.outerHTML
 const roundIcon = (id, cls = '') => `<span class="help-btn ${cls}" aria-hidden="true">${svgOf(id)}</span>`;
 /** That icon on its own, as the top bar's buttons look (the arrows, Restart, the calendar). */
 const iconIcon = (id) => `<span class="help-icon" aria-hidden="true">${svgOf(id)}</span>`;
-/** A square of the board: `cls` is its kind ('bulb', 'rocket', 'hinted', 'filled'), `letter` what it shows. */
+/** A square of the board: `cls` is its kind ('bulb', 'rocket', 'hinted', 'filled', or '' for an empty one), `letter` what it shows. */
 const square = (cls, letter = '') => `<span class="help-sq ${cls}" aria-hidden="true">${letter}</span>`;
 /**
  * One line of the "Game Board" section: a picture (`icon`, markup from the
@@ -139,6 +139,7 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       `<h4>${tr('help.onBoard')}</h4>` +
       row(square('bulb'), tr('help.row.bulb'), tr('help.row.bulbText')) +
       row(square('rocket'), tr('help.row.rocket'), tr('help.row.rocketSquareText')) +
+      row(square(''), tr('help.row.empty'), tr('help.row.emptyText')) +
       row(square('hinted', 'A'), tr('help.row.hinted'), tr('help.row.hintedText')) +
       row(square('filled', 'A'), tr('help.row.found'), tr('help.row.foundText')),
 

@@ -143,6 +143,10 @@ export default {
   'def.lookingUp': 'Buscando…',
   'def.more': 'Más en Wiktionary ↗',
   'def.none': 'Todavía no hay definición.',
+  'clue.across': 'Horizontal',
+  'clue.down': 'Vertical',
+  'clue.gap': 'palabra oculta',
+  'clue.none': 'Ahora no se puede mostrar el significado. Puede que no tengas conexión.',
   // ---- Puntuaciones ----
   'scores.dailyPuzzleScores': 'Puntuaciones del Crucigrama del día',
   'scores.dailyPuzzleScoresTitle': 'Puntuaciones del Crucigrama del día',
@@ -674,7 +678,8 @@ export default {
     'Las palabras necesitan al menos {n} letras. Un candado {lock} en la fila de datos indica que las palabras así de cortas no cuentan en este crucigrama.',
   'help.basics.5':
     'Un pequeño <b>◆</b> junto al número de nivel marca un <b>nivel desafío</b>, con más letras de lo normal.',
-  'help.basics.6': '<b>Toca una casilla resuelta</b> para ver qué significa su palabra.',
+  'help.basics.6':
+    '<b>Toca una casilla</b> para ver qué significa su palabra. Si aún no la encontraste, la palabra queda oculta: una ayuda gratis.',
   'help.basics.7':
     '<b>¿Te atascaste?</b> Si pasas un rato sin encontrar palabras, la rueda dibuja cómo empieza una, con una línea transparente. Se repite hasta que encuentres una palabra del tablero (Opciones → Sugerencias).',
   'help.basics.8':
@@ -689,7 +694,7 @@ export default {
   'help.statsRow': 'Fila de datos',
   'help.row.timer': 'Reloj',
   'help.row.timerText':
-    'Empieza con tu primera palabra o pista, así que mirar un crucigrama nuevo es gratis. Se pausa al salir del nivel o mientras esta ayuda está abierta.',
+    'Empieza con tu primera palabra o pista, o al abrir un significado, así que mirar un crucigrama nuevo es gratis. Se pausa al salir del nivel o mientras esta ayuda está abierta.',
   'help.row.hintsUsed': 'Pistas usadas',
   'help.row.hintsUsedText':
     'Pistas que cuestan una estrella (los cohetes también). Las pistas gratis no cuentan aquí.',
@@ -718,6 +723,8 @@ export default {
   'help.row.rocketSquareText': 'Encuentra esta palabra por tu cuenta y gana un cohete.',
   'help.row.hinted': 'Letra de pista',
   'help.row.hintedText': 'Una letra que te mostró una pista o un cohete.',
+  'help.row.empty': 'Vacía',
+  'help.row.emptyText': 'Parte de una palabra por encontrar. Tócala para ver qué significa la palabra.',
   'help.row.found': 'Encontrada',
   'help.row.foundText': 'Parte de una palabra que encontraste. Tócala para ver el significado.',
   'help.stars.1':

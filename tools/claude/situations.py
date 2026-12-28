@@ -8,6 +8,7 @@ comes of it is checked: a list of ✓ and ✗.
 
   keys       the keyboard: typing, Tab, and Enter and Space while a pop-up is up
   mouse      the other mouse buttons, a second finger
+  clues      a tap on a square that isn't solved: its word's meaning, without the word
   glow       the light round a swipe's line, with Neon Everywhere and on a Neon theme
   controller an Xbox controller, or a handheld's own buttons (a stand-in for one)
   again      a reset, an import and an online save loaded in the middle of a level
@@ -197,6 +198,85 @@ async def mouse(o, check):
         await page.evaluate("document.getElementById('btn-shuffle').click()")
         check('nor does Shuffle, during a swipe', await letters(page) == before and (await lib.saved(page, 'stats'))['shuffles'] == count)
         check('no errors', not problems, problems)
+
+
+def crossword(number):
+    """Where a level's words are: { word: [its squares, "row,col"] }, and { "row,col": [its words, across first] }."""
+    level = next(level for pack in sorted((lib.REPO / 'data/levels').glob('pack-*.json')) for level in json.loads(pack.read_text())['levels'] if level['level'] == number)
+    words, squares = {}, {}
+    for word in sorted(level['words'], key=lambda w: w['dir']):
+        across = word['dir'] == 'across'
+        words[word['word']] = [f"{word['row'] + (not across) * i},{word['col'] + across * i}" for i in range(len(word['word']))]
+        for key in words[word['word']]:
+            squares.setdefault(key, []).append(word['word'])
+    return words, squares
+
+
+async def clues(o, check):
+    """A tap on a square that isn't solved: its clue has the letters known so far and never the word, costs nothing, and starts the clock."""
+    look = """() => ({
+      ways: [...document.querySelectorAll('#def-list .clue-way')].map((e) => e.textContent),
+      squares: [...document.querySelectorAll('#def-list .clue-word')].map((row) => [...row.children].map((sq) => sq.textContent || '_').join('').toLowerCase()),
+      text: [...document.querySelectorAll('#def-list .def-body')].map((e) => e.textContent.toLowerCase()),
+      names: [...document.querySelectorAll('#def-list h3:not(.clue-way)')].map((e) => e.textContent),
+      link: !!document.querySelector('#def-list .dict-link'),
+      glow: [...document.querySelectorAll('#board .cell.glow')].map((sq) => sq.dataset.key).join(' '),
+    })"""
+
+    async def tap(page, key):
+        """Tap this square, and give what's in the pop-up."""
+        await page.click(f'#board .cell[data-key="{key}"]')
+        await page.wait_for_timeout(400)
+        return await page.evaluate(look)
+
+    for number in (9, 188):
+        cells, squares = crossword(number)
+        single = next(key for key, words in squares.items() if len(words) == 1)
+        double = next(key for key, words in squares.items() if len(words) == 2)
+        async with lib.browser(o.engine) as (page, problems):
+            await lib.open_game(page, lib.save(level=number), 'play', 2500)
+            check(f"level {number}: the clock waits", await text(page, 'stat-time') == '0:00', await text(page, 'stat-time'))
+            [word] = squares[single]
+            got = await tap(page, single)
+            check(f'"{word}": empty squares and a meaning', got['squares'] == ['_' * len(word)] and len(got['text'][0]) > 5 and not got['ways'], got)
+            check('without the word itself, or a link that has it', word not in got['text'][0] and not got['link'] and not got['names'], got)
+            check('its squares glow', sorted(got['glow'].split()) == sorted(cells[word]), got['glow'])
+            await page.wait_for_timeout(1000)
+            wallet = (await lib.saved(page, 'wallet'))['freeHints']
+            check('the clock has started', await text(page, 'stat-time') != '0:00')
+            check('and it costs nothing', [await text(page, id) for id in ('stat-hints', 'stat-stars')] == ['0', '12'] and wallet == 40, (await text(page, 'stat-hints'), await text(page, 'stat-stars'), wallet))
+            await page.keyboard.press('Escape')
+            await page.wait_for_timeout(2300)
+            check('closed: the squares stop glowing', not await shown(page, 'def-overlay') and not (await page.evaluate(look))['glow'])
+            across, down = squares[double]
+            got = await tap(page, double)
+            check(f'a square of "{across}" and "{down}" has both their clues', got['squares'] == ['_' * len(across), '_' * len(down)] and got['ways'] == ['Across', 'Down'], got)
+            await page.keyboard.press('Escape')
+            await lib.typed(page, across)
+            await page.wait_for_timeout(300)
+            got = await tap(page, double)
+            check(f'"{across}" found: that square has its meaning now', got['names'] == [across] and got['link'], got)
+            await page.keyboard.press('Escape')
+            got = await tap(page, next(key for key in cells[down] if across not in squares[key]))
+            known = ''.join(letter if across in squares[key] else '_' for letter, key in zip(down, cells[down]))
+            check(f'and the clue to "{down}" shows the letter they share', known in got['squares'] and known != '_' * len(down), (known, got))
+            await page.keyboard.press('Escape')
+            await page.evaluate("document.getElementById('btn-hint').click()")
+            await page.wait_for_timeout(300)
+            key = await page.evaluate("document.querySelector('#board .cell.hinted').dataset.key")
+            got = await tap(page, key)
+            [word, *_] = squares[key]
+            check('a letter that a hint showed is in the clue', got['squares'][0][cells[word].index(key)] == word[cells[word].index(key)], (word, got))
+            check('no errors', not problems, problems)
+    async with lib.browser(o.engine) as (page, problems):
+        await lib.open_game(page, lib.save(level=188, lang='es'), 'play', 2500)
+        await page.route('**/data/definitions/**', lambda route: route.abort())
+        got = await tap(page, double)
+        check('in Spanish, and with no connection', got['ways'] == ['Horizontal', 'Vertical'] and all('conexión' in line for line in got['text']), got)
+        await page.unroute('**/data/definitions/**')
+        await page.keyboard.press('Escape')
+        got = await tap(page, double)
+        check('there it is once the connection is back', all('conexión' not in line for line in got['text']), got)
 
 
 async def glow(o, check):
@@ -1155,7 +1235,7 @@ async def damaged(o, check):
             check(f'{n}: {what}', not wrong and not problems, f'{wrong} {problems[:3]}')
 
 
-SITUATIONS = [keys, mouse, glow, controller, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, end, leaving, android, release, damaged]
+SITUATIONS = [keys, mouse, clues, glow, controller, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, end, leaving, android, release, damaged]
 
 
 async def main(o):

@@ -127,6 +127,10 @@ async def tour(page, look):
     await click('#btn-bonus')
     await look('bonus words')
     await click('#btn-bonus-close')
+    for words in (1, 2):
+        await lib.open_clue(page, words)
+        await look(f'a clue to {words}')
+        await click('#btn-def-close')
     for word in lib.level_words(LEVEL):
         await lib.typed(page, word)
     await page.wait_for_selector('#win-overlay', state='visible')

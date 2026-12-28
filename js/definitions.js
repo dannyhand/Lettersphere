@@ -1,5 +1,6 @@
 // Word definitions from Wiktionary (CC BY-SA 4.0), built by tools/build-definitions.py,
-// and the game's own for the words added by hand (tools/dictionary-add.txt).
+// and the game's own for the words added by hand (tools/dictionary-add.txt) and
+// for everyday words that Wiktionary's don't suit (tools/plain-meanings.txt).
 //
 // data/definitions/<first two letters>.json, e.g. ca.json:
 //   { "cat": ["noun|A mammal of the family Felidae.", "noun|A carnivorous, …"] }
@@ -88,8 +89,9 @@ async function meaningBehind(to, pos) {
   const page = await Definitions.title(w);
   const all = page === null || page === to ? (await Definitions.get(w)) || [] : [];
   const same = all.filter((d) => d.pos === pos);
-  // ("found" itself is first the past of "find": "founding" needs its other meaning)
-  if (same.some((d) => !POINTS.test(d.text))) return same;
+  // ("found" is first the past of "find": "founding" is from its other meaning)
+  const own = same.filter((d) => !POINTS.test(d.text));
+  if (own.length) return own;
   const kept = await lookUp(fileOf(to), `${to} ${pos}`);
   if (kept) return kept.map(split);
   return same.length ? same : all.length ? all : null;

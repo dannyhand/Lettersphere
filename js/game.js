@@ -16,7 +16,7 @@
 //   found: [wi]        words on the board        bonus: ['word'] bonus words
 //   hinted: ['r,c']    squares shown by hints and rockets
 //   hints              hints that cost a star    freeHints  free hints used
-//   elapsedMs, clock   time so far; the clock starts with the first word or hint
+//   elapsedMs, clock   time so far; the clock starts with the first word, hint or clue
 //   splits: [ms]       the time on the clock when each word in `found` went in,
 //                      or null when that isn't known for all of them (see start)
 //   freeHintsFound, rocketsFound/Bought/Used, megaRocketsUsed   (Global Stats)
@@ -108,7 +108,8 @@ export class Game {
    */
   constructor(ui) {
     // { toast(text), onWin(result), onComplete(level, result), onLevelChange(level), onFound(word),
-    //   onDefine(words, glowOn, glowOff), onAchievement(), onWallet(wallet), onPaidHint(), onCarry(rockets) }
+    //   onDefine(words, glowOn, glowOff), onClue([{ word, dir, squares }], glowOn, glowOff), onAchievement(),
+    //   onWallet(wallet), onPaidHint(), onCarry(rockets) }
     this.ui = ui;
     // nudges: time on the level without a board word (see idleTick)
     this.idleMs = 0;
@@ -163,17 +164,30 @@ export class Game {
       });
     // the Rocket button is handled in js/app.js (it may ask to buy one first)
     $('btn-bonus').addEventListener('click', () => this.showBonus());
-    // Tap a solved square to see the meaning of its word(s).
+    // Tap a square to see the meaning of its word(s). If none of them is found yet, it's a clue:
+    // the same, without the word itself.
     $('board').addEventListener('click', (e) => {
       const key = e.target.closest('.cell')?.dataset.key;
       if (!key || !this.level) return;
-      const found = this.board.wordsAt(key).filter((wi) => this.state.found.includes(wi));
+      const words = this.board.wordsAt(key);
+      const found = words.filter((wi) => this.state.found.includes(wi));
+      const shown = found.length ? found : words;
+      const glow = [() => this.board.glow(shown), () => this.board.clearGlow()];
       if (found.length)
         this.ui.onDefine?.(
           found.map((wi) => this.words[wi]),
-          () => this.board.glow(found),
-          () => this.board.clearGlow()
+          ...glow
         );
+      else {
+        this.startClock(); // (reading the clues is playing: times are compared)
+        const clues = words.map((wi) => ({
+          word: this.words[wi],
+          dir: this.level.words[wi].dir,
+          squares: this.board.copies(wi),
+        }));
+        clues.sort((a, b) => a.dir.localeCompare(b.dir)); // (across before down, as in any crossword)
+        this.ui.onClue?.(clues, ...glow);
+      }
     });
     // Tap a bonus word in the list for its meaning too.
     $('bonus-list').addEventListener('click', (e) => {
@@ -239,7 +253,7 @@ export class Game {
       hints: 0,
       freeHints: 0,
       elapsedMs: 0,
-      clock: false, // the timer waits for the first word (or hint)
+      clock: false, // the timer waits for the first word (or hint, or clue)
       // free hints found (bulbs, bonus points) and rockets found, bought and
       // used on this play (sent with the score, for Global Stats)
       freeHintsFound: 0,
@@ -396,7 +410,7 @@ export class Game {
     return document.querySelector('[data-screen="play"]').classList.contains('active');
   }
 
-  /** Start the clock (first word swiped or typed, good or not, or first hint). */
+  /** Start the clock (first word swiped or typed, good or not, or first hint or clue). */
   startClock() {
     if (this.state.clock || this.done) return;
     this.state.clock = true;

@@ -9,6 +9,7 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes mint --screens winning  the same, while the win plays behind it
     python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                             the wheel's line, with the finger still on its way
+    python3 tools/claude/pictures.py --themes mint --screens clue     a clue (a tap on an empty square)
     python3 tools/claude/pictures.py --themes volcano --scene         its background with nothing on top
     python3 tools/claude/pictures.py --themes volcano --win 1500,2300 moments of its win (ms after it starts)
     python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'     something tapped first
@@ -91,11 +92,13 @@ async def take(a, out, root=lib.REPO, more=''):
                     ends = screen in ('won', 'winning')
                     if ends:
                         data['scores'].pop(str(a.level), None)  # (as a first win)
-                    await lib.open_game(page, data, 'play' if ends or screen == 'swiping' else screen, a.wait)
+                    await lib.open_game(page, data, 'play' if ends or screen in ('swiping', 'clue') else screen, a.wait)
                     if ends:
                         await finish(page, a.level, screen == 'winning')
                     if screen == 'swiping':
                         await start_swipe(page)
+                    if screen == 'clue':
+                        await lib.open_clue(page)
                     if bare:
                         await lib.only_scene(page)
                     for selector in a.click:
@@ -136,7 +139,7 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help='windows, in CSS pixels')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} swiping won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} swiping clue won winning, or all')
 options.add_argument('--lang', default='en-US', help='en-US or es')
 options.add_argument('--level', type=int, default=188, help='the level being played')
 options.add_argument('--perks', default='', help='perks switched on, such as neonEverywhere,swipeTrails (js/unlocks.js)')

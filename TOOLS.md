@@ -130,8 +130,8 @@ node tools/check-levels.mjs
 Fails if it finds:
 - repeated letter sets or word lists, including a level and a Daily Puzzle
   with the same letters;
-- an answer that can't be made from the letters, isn't in the dictionary, is
-  bonus-only, or is on `answer-blocklist.txt`;
+- an answer that can't be made from the letters, isn't in the dictionary, has no
+  definition (its clue), is bonus-only, or is on `answer-blocklist.txt`;
 - clashing or out-of-bounds words, or a level without a full-length word;
 - gaps in the level numbers, challenge flags that don't match `js/config.js`, or a
   challenge level with no more letters than the rest of its range;
@@ -236,6 +236,7 @@ dictionary needs `--remix` (or `--daily-fix`).
 |---|---|---|
 | `dictionary-remove.txt` | yes | Words kept out of the game for good. Then run `update-dictionary.py`. |
 | `dictionary-add.txt` | yes | Words put in the game, with our own meanings. Then run `update-dictionary.py`. |
+| `plain-meanings.txt` | yes | Better meanings for words that are in the game already: see [Changing a definition by hand](#changing-a-definition-by-hand). Then run `update-dictionary.py`. |
 | `sexual-keep.txt` | yes | Words the sexual-content filter must not remove. Their sexual meanings are still left out of the definitions. |
 | `sexual-words.txt` | no (generated) | Words removed for sexual content. |
 | `technical-words.txt` | no (generated) | Research-paper and obscure regional words removed. |
@@ -252,10 +253,10 @@ The rules behind the generated lists are in `definition_rules.py`,
 python3 tools/update-dictionary.py
 ```
 
-Puts `dictionary-add.txt` and `dictionary-remove.txt` into `data/words/` and
-`data/definitions/`, updates the manifest and says what changed. It takes a
-second and leaves every other word as it is, so there's no need for the big
-rebuild (which follows both lists too).
+Puts `dictionary-add.txt`, `dictionary-remove.txt` and `plain-meanings.txt` into
+`data/words/` and `data/definitions/`, updates the manifest and says what
+changed. It takes a second and leaves every other word as it is, so there's no
+need for the big rebuild (which follows these lists too).
 
 ### Putting words in
 
@@ -287,10 +288,15 @@ script again.
 
 ### Changing a definition by hand
 
-Add the word and its new meaning to `dictionary-add.txt` (see [Putting words
-in](#putting-words-in)); a rebuild keeps it. It then counts as a bonus word
-only, so for a word that's an answer, edit the file in `data/definitions/`
-instead (`ca.json` holds words starting "ca"), then run:
+Add the word and its new meaning to `plain-meanings.txt`, then run
+`python3 tools/update-dictionary.py`; a rebuild keeps it. The top of that list says
+how to write one. It's for answers first of all: Wiktionary's first meanings can be
+rare or hard to read, and they're also the clue while a word hasn't been found
+(`js/clues.js`; `node tools/claude/clues.mjs WORD` shows it). The game still links
+to the word's Wiktionary page.
+
+The files in `data/definitions/` can be edited too (`ca.json` holds words starting
+"ca"), but the next full rebuild loses that. Then run:
 
 ```
 node tools/definitions-manifest.mjs
@@ -582,7 +588,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
-| The dictionary | `dictionary-changes.py` |
+| The dictionary | `dictionary-changes.py`, and `clues.mjs` for the meanings of answers |
 | The icon, or the release's step for the Android one | `make-images.py icons`, then `icon.py` |
 | Any code | `uncommented.py`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again |
 | Only comments | `comments.mjs only` |
@@ -596,6 +602,7 @@ python3 tools/claude/pictures.py --themes mint --screens won                the 
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                                                             the wheel's line, the finger still on its way
+python3 tools/claude/pictures.py --themes mint --screens clue               a clue (a tap on an empty square)
 python3 tools/claude/pictures.py --themes volcano --scene                   its background alone
 python3 tools/claude/pictures.py --themes volcano --win 1500,2300           moments of its win
 python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'         something tapped first
@@ -643,7 +650,7 @@ python3 tools/claude/situations.py damaged --tries 200 --first 40
 ```
 
 Makes each one in a real browser, and prints a ✓ or ✗ for each thing that should
-come of it: the keyboard, a controller, other mouse buttons, the light round a
+come of it: the keyboard, a controller, other mouse buttons, clues, the light round a
 swipe's line, a reset in the middle of a level, two tabs, a browser that saves nothing, a slow connection or none, midnight and
 New Year, several pop-ups at once, every level unlocked, the last level, leaving
 a level the moment it's won, what only the Android app has, a new release, and
@@ -829,6 +836,19 @@ definitions with `origin/main` (or `--since` a tag or commit), without using the
 scripts that made the change: the words in and out, the meanings that changed,
 how many levels the new words can be found on, and anything that's wrong, such
 as an answer that's no longer a word.
+
+### clues.mjs: the clues, as text
+
+```
+node tools/claude/clues.mjs teacher paper     the clues to these words
+node tools/claude/clues.mjs --level 188       to a level's words (--day 12: a Daily Puzzle's)
+node tools/claude/clues.mjs --weak 1          the ones that say least
+node tools/claude/clues.mjs --all clues.txt   every one, in a file
+```
+
+What a tap on an empty square says, with `___` for each word that `js/clues.js`
+leaves out. Use it after changing that file or the definitions: is the word given
+away, or a clue misleading? Better meanings go in `tools/plain-meanings.txt`.
 
 ### uncommented.py: functions without a comment
 

@@ -183,6 +183,17 @@ export class Board {
     return this.cells.get(key)?.words || [];
   }
 
+  /** Copies of word `wi`'s squares as they look now, side by side in its clue's popup. */
+  copies(wi) {
+    return Board.cellsOf(this.level.words[wi]).map((key) => {
+      const copy = this.cells.get(key).el.cloneNode(true);
+      copy.classList.remove('pop', 'flash', 'wave', 'glow');
+      copy.removeAttribute('style'); // (an animation's delay)
+      delete copy.dataset.key;
+      return copy;
+    });
+  }
+
   /** Softly highlight words (definition popup); clearGlow() removes it. */
   glow(wordIndexes) {
     this.clearGlow();

@@ -62,6 +62,7 @@ import { Shuffle, SHUFFLE_GROUPS } from './shuffle.js';
 import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
+import { clueTo } from './clues.js';
 import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
 import { Daily, todayKey, daysBefore, firstDay, isPlayable } from './daily.js';
@@ -230,7 +231,8 @@ const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : le
 // ...) settles a win the moment it happens (tokens, pets, the next level);
 // onWin(...) shows the win card; onAchievement() announces new achievements;
 // onLevelChange(level) updates the arrows and title; onFound(word) lets the
-// parrot hear it; onDefine(words) opens definitions; onWallet(wallet) and
+// parrot hear it; onDefine(words) opens definitions, and onClue([{ word, dir,
+// squares }]) clues to words not found yet; onWallet(wallet) and
 // onPaidHint() are for the store apps' Shop button and question; onCarry(rockets)
 // asks about rocket letters carried into a new attempt.
 /**
@@ -422,6 +424,7 @@ const game = new Game({
     PetPlaces.refresh(); // (the pets find squares to stand on)
   },
   onDefine: showDefinitions,
+  onClue: showClues,
   onCarry: askCarry,
   onWallet: showShopButton,
   onPaidHint: askPaidHint,
@@ -926,10 +929,69 @@ $('btn-win-view').addEventListener('click', () => {
 });
 
 // ---------------- definitions popup ----------------
-// Opened by tapping a solved square (one or two words) or a bonus word.
+// Opened by tapping a square of the crossword (one or two words) or a bonus word.
 // The tapped word glows while the popup is open and for 2 seconds after.
 let glowOff = null;
 let glowTimer = null;
+/**
+ * Open the popup with these items in it, one for each word. onOpen/onClose
+ * start and stop the tapped word's glow on the board.
+ */
+function openDefinitions(items, onOpen, onClose) {
+  clearTimeout(glowTimer);
+  glowOff?.();
+  glowOff = onClose || null;
+  onOpen?.();
+  $('def-list').replaceChildren(...items);
+  creditWiktionary();
+  $('def-overlay').hidden = false;
+}
+/** Credit Wiktionary under the definitions while there's a link to it, or a clue made from it. */
+function creditWiktionary() {
+  const from = $('def-list').querySelector('.clue, .dict-link:not([hidden])');
+  document.querySelector('#def-overlay .def-credit').hidden = !from;
+}
+/**
+ * A word's part of the popup, with `head` on top (the word, or a clue's squares):
+ * { item, body }. Its definitions go in `body`, which says "Looking up…" until then.
+ */
+function defItem(head) {
+  const item = document.createElement('div');
+  item.className = 'def-item';
+  const body = document.createElement('div');
+  body.className = 'def-body muted';
+  body.textContent = tr('def.lookingUp');
+  item.append(head, body);
+  return { item, body };
+}
+/** A definition as a line, its part of speech first. In a clue, the text comes in `parts`, with null for a word left out. */
+function defLine({ pos, text, parts = [text] }) {
+  const p = document.createElement('p');
+  const em = document.createElement('em');
+  em.textContent = pos + ' ';
+  p.append(em);
+  for (const [i, part] of parts.entries()) {
+    if (part !== null) {
+      // (with a space that no line ends at before a gap: "plural of ___" stays together)
+      p.append(parts[i + 1] === null ? part.replace(/ $/, '\u00a0') : part);
+      continue;
+    }
+    const gap = document.createElement('span');
+    gap.className = 'clue-gap';
+    gap.textContent = '\u00a0'.repeat(9); // (underlined)
+    gap.setAttribute('role', 'img');
+    gap.setAttribute('aria-label', tr('clue.gap'));
+    p.append(gap);
+  }
+  return p;
+}
+/** A box under a definition, with what the word that it points to means (these lines). */
+function defBase(...lines) {
+  const box = document.createElement('div');
+  box.className = 'def-base';
+  box.append(...lines);
+  return box;
+}
 /**
  * The game's onDefine: a popup with each word's definitions (loaded as it
  * opens: js/definitions.js) and a Wiktionary link, with the credit to
@@ -937,66 +999,41 @@ let glowTimer = null;
  * page to link to; when they all are, the credit isn't shown either. Under a
  * definition that only points to another word ("plural of dog") comes what
  * that word means.
- * onOpen/onClose start and stop the tapped word's glow on the board.
  */
-async function showDefinitions(words, onOpen, onClose) {
-  clearTimeout(glowTimer);
-  glowOff?.();
-  glowOff = onClose || null;
-  onOpen?.();
-  const list = $('def-list');
-  const credit = document.querySelector('#def-overlay .def-credit');
-  list.innerHTML = '';
-  credit.hidden = true;
-  for (const word of words) {
-    const item = document.createElement('div');
-    item.className = 'def-item';
+function showDefinitions(words, onOpen, onClose) {
+  const items = words.map((word) => {
     const h = document.createElement('h3');
     h.textContent = word;
-    const body = document.createElement('div');
-    body.className = 'def-body muted';
-    body.textContent = tr('def.lookingUp');
+    const { item, body } = defItem(h);
     const more = document.createElement('a');
     more.hidden = true; // until its page is known
-    /** Link to a Wiktionary page (none: no link), and credit Wiktionary while any link is shown. */
+    /** Link to a Wiktionary page (none: no link). */
     const linkTo = (page) => {
       if (page) more.href = CONFIG.WIKTIONARY_URL(page);
       more.hidden = !page;
-      credit.hidden = !list.querySelector('.dict-link:not([hidden])');
+      creditWiktionary();
     };
     Definitions.title(word).then(linkTo); // ("Afghanistan" for "afghanistan")
     more.target = '_blank';
     more.rel = 'noopener';
     more.className = 'dict-link';
     more.textContent = tr('def.more');
-    item.append(h, body, more);
-    list.appendChild(item);
-    /** Definitions as lines, each with its part of speech first. */
-    const lines = (defs) =>
-      defs.map((d) => {
-        const p = document.createElement('p');
-        const pos = document.createElement('em');
-        pos.textContent = d.pos + ' ';
-        p.append(pos, d.text);
-        return p;
-      });
+    item.append(more);
     Definitions.get(word).then(async (defs) => {
       body.textContent = '';
       if (!defs) {
         body.textContent = tr('def.none');
         return;
       }
-      const shown = lines(defs);
+      const shown = defs.map(defLine);
       body.append(...shown);
       const seen = new Set([word.toLowerCase()]);
       for (const [i, line] of shown.entries()) {
         let last = line; // each goes right under the definition that points to it
         for (const base of await Definitions.behind([defs[i]], seen)) {
-          const box = document.createElement('div');
-          box.className = 'def-base';
           const name = document.createElement('h4');
           name.textContent = base.word;
-          box.append(name, ...lines(base.defs));
+          const box = defBase(name, ...base.defs.map(defLine));
           last.after(box);
           last = box;
           // a word of the game's own can lead to one from Wiktionary ("psykers"): link to that page
@@ -1004,12 +1041,52 @@ async function showDefinitions(words, onOpen, onClose) {
         }
       }
     });
-  }
-  $('def-overlay').hidden = false;
+    return item;
+  });
+  openDefinitions(items, onOpen, onClose);
+}
+/**
+ * The game's onClue: the popup for words that aren't found yet. Each has its
+ * squares on top, with the letters known so far, and under them what it means,
+ * without the words that would give it away (js/clues.js). No link to
+ * Wiktionary: its address is the word.
+ */
+function showClues(clues, onOpen, onClose) {
+  const items = clues.map(({ word, dir, squares }) => {
+    const row = document.createElement('div');
+    row.className = 'clue-word';
+    row.setAttribute('role', 'img');
+    row.setAttribute('aria-label', tr('levels.letters', { n: num(word.length) }));
+    row.style.setProperty('--n', word.length);
+    row.append(...squares);
+    const { item, body } = defItem(row);
+    item.classList.add('clue');
+    if (clues.length > 1) {
+      const way = document.createElement('h3');
+      way.className = 'clue-way';
+      way.textContent = tr(`clue.${dir}`);
+      item.prepend(way);
+    }
+    clueTo(word).then((lines) => {
+      if (!lines) {
+        body.textContent = tr('clue.none');
+        return;
+      }
+      /** A line, with what the word left out of it means under it. */
+      const withBase = (line) => [
+        defLine(line),
+        ...(line.below.length ? [defBase(...line.below.flatMap(withBase))] : []),
+      ];
+      body.replaceChildren(...lines.flatMap(withBase));
+    });
+    return item;
+  });
+  openDefinitions(items, onOpen, onClose);
 }
 /** Close the definitions popup; the word's glow stops 2 s later. */
 function closeDefinitions() {
   $('def-overlay').hidden = true;
+  $('def-list').replaceChildren(); // (no copies of the board's squares stay behind)
   const off = glowOff;
   glowOff = null;
   if (off) glowTimer = setTimeout(off, 2000); // glow fades a couple of seconds after closing
