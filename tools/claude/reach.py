@@ -15,9 +15,11 @@ import fits, lib
 
 # Everything that can be highlighted, and what can't be reached from where the highlight starts. The
 # page is looked at from its top and from its end: what stays in place while the rest scrolls (the
-# top bar, a line of links at the bottom) is next to another part of it then.
+# top bar, a line of links at the bottom) is next to another part of it then. (The "Next level" bubble
+# on a solved level may lie over a button, but goes away by itself after a while: it's taken away.)
 LOST = """async () => {
   const { map } = await import('/js/controller.js');
+  document.getElementById('next-hint').hidden = true;
   const name = (el) => el.id || el.querySelector?.('input, select')?.id || el.dataset?.nav || el.dataset?.key || `${el.className} "${el.textContent.trim().slice(0, 24)}"`;
   const { start } = map();
   const place = [...document.querySelectorAll('.overlay')].filter((o) => !o.hidden && o.getClientRects().length).at(-1) ?? document.querySelector('.screen.active');

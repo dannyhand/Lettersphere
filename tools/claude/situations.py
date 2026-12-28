@@ -222,6 +222,19 @@ async def controller(o, check):
         await pad.hold('bottom', False)
         await page.wait_for_timeout(150)
         check('so does letting go of it, held down all the while, and the other stick spells too', await page.locator('.cell.filled').count() > len(words[0]) and await page.evaluate(picked) == 0)
+        push = """async (steps) => {
+          for (const [x, y, frames] of steps) {
+            [__pad.axes[0], __pad.axes[1]] = [x, y];
+            for (let i = 0; i < frames; i++) await new Promise((r) => requestAnimationFrame(r));
+          }
+        }"""
+        await pad.press('start')
+        await page.evaluate(push, [[0, -1, 2], [0, 0, 4]])
+        check('a quick flick is enough', await page.evaluate(picked) == 1, await page.evaluate(picked))
+        await page.evaluate(push, [[1, 0, 8], [-0.7, 0, 1], [0, 0, 4]])
+        check('and a stick that springs back past the middle picks nothing there', await page.evaluate(picked) == 2, await page.evaluate(picked))
+        await pad.press('right', ms=600)
+        await page.wait_for_timeout(700)
         await pad.flick(0, -1)
         await pad.tilt(1, 0)
         await page.wait_for_timeout(150)

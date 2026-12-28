@@ -49,6 +49,7 @@ const WAYS = { 12: 'up', 13: 'down', 14: 'left', 15: 'right' }; // the D-pad's
 // A stick's push goes from 0 to 1.
 const PUSHED = 0.6; // from here on it points at something
 const LET_GO = 0.4; // and it goes on until it's back here
+const FLICK = 0.85; // a push that's over before SETTLE counts too if it went this far (a stick that springs back past the middle doesn't)
 const SETTLE = 45; // ms it points at a letter before that's picked: the start of a push isn't always straight
 const PASSING = 80; // ms, when it came round from another letter: it may be on its way past this one
 const HELD = 450; // ms the right button is held to take all the letters back
@@ -204,8 +205,19 @@ function rest() {
 
 // ---------------- reading a controller ----------------
 
-/** What a stick points at on the wheel, and since when. */
-const still = () => ({ slot: -1, since: 0, from: -1, done: false, way: null, next: 0, start: 0 });
+/** What's known of a stick (or the D-pad, which has only the last three): this is one at rest. */
+const still = () => ({
+  slot: -1, // the letter it points at (-1: none)
+  since: 0, // since when
+  from: -1, // the one that it came round from (-1: it came from the middle)
+  done: false, // was that letter picked, or isn't it to be?
+  got: false, // any letter of this push?
+  far: 0, // how far the push went at most...
+  best: -1, // ...and at which letter that was
+  way: null, // the way it's held (hold)
+  start: 0, // since when
+  next: 0, // when it moves the highlight again
+});
 
 /** See what changed on one controller since the last frame, and do it. */
 function read(pad, now, ms) {
@@ -243,7 +255,7 @@ function read(pad, now, ms) {
     if (spell(wheel, sticks, axes, now)) wake();
   } else {
     // (a stick that's still pushed when a level opens has to be let go first)
-    for (const s of sticks) Object.assign(s, { slot: -1, done: true });
+    for (const s of sticks) Object.assign(s, { slot: -1, done: true, got: true });
     scrollBy(axes[3] ?? 0, ms);
   }
   if (!here) return void (was.down = down);
@@ -253,7 +265,7 @@ function read(pad, now, ms) {
 
   if (pressed(TOP) && wheel) {
     host.shuffle();
-    for (const s of sticks) s.done = true; // (another letter is there now: it wasn't asked for)
+    for (const s of sticks) s.done = s.got = true; // (another letter is there now: it wasn't asked for)
   }
   if (pressed(LEFT) && wheel) pick(host.hint());
   if (pressed(BOTTOM)) press(wheel, now);
@@ -323,8 +335,15 @@ function spell(wheel, sticks, axes, now) {
       // (the ring of letters is a little short of a full push)
       wheel.point(push > 0.2 ? { x: axes[2 * n] / 0.92, y: axes[2 * n + 1] / 0.92 } : null);
     }
+    /** Pick a letter: the highlight, if it was anywhere, is back on the wheel. */
+    const choose = (slot) => {
+      s.done = s.got = true;
+      if (picked) pick(null);
+      wheel.reach(slot);
+    };
     if (push < (s.slot < 0 ? PUSHED : LET_GO)) {
-      Object.assign(s, { slot: -1, done: false });
+      if (s.slot >= 0 && !s.got && s.far > FLICK) choose(s.best);
+      Object.assign(s, { slot: -1, done: false, got: false, far: 0 });
       return;
     }
     // where round the ring it points, in letters: 0 is the one at the top
@@ -335,10 +354,8 @@ function spell(wheel, sticks, axes, now) {
       const slot = Math.round(at) % count;
       Object.assign(s, { slot, from: s.slot, since: now, done: s.slot < 0 && s.done });
     }
-    if (s.done || now - s.since < (s.from < 0 ? SETTLE : PASSING)) return;
-    s.done = true;
-    if (picked) pick(null);
-    wheel.reach(s.slot);
+    if (push > s.far) Object.assign(s, { far: push, best: s.slot });
+    if (!s.done && now - s.since >= (s.from < 0 ? SETTLE : PASSING)) choose(s.slot);
   });
   if (!far) wheel.point(null);
   return far > PUSHED;
@@ -363,7 +380,7 @@ function lift(wheel) {
 /** Enter the word. (A stick that still points at its last letter picks nothing until it moves on.) */
 function enter(wheel) {
   wheel.submitTyped();
-  for (const { sticks } of pads.values()) for (const s of sticks) s.done = s.slot >= 0;
+  for (const { sticks } of pads.values()) for (const s of sticks) s.done = s.got = s.slot >= 0;
 }
 
 /** The right button: a letter back, the highlight off, or a page back, whichever comes first. */
