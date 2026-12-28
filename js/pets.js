@@ -71,7 +71,7 @@ export const PETS = {
   // ice and snow
   penguin: ['glacier', 'aurora', 'winter-lights'],
   // the woods
-  hedgehog: ['sage', 'forest', 'autumn', 'campfire'],
+  hedgehog: ['sage', 'forest', 'autumn', 'campfire', 'burrow'],
   // gardens and fields
   rabbit: [
     'daylight',
@@ -110,6 +110,7 @@ export const PETS = {
     'origami',
     'porcelain',
     'sonata',
+    'needlework',
     'codebreaker',
   ],
   // bright lights and colours
@@ -124,6 +125,7 @@ export const PETS = {
     'prism',
     'plumage',
     'theater',
+    'shortwave',
     'embroidery',
   ],
 };

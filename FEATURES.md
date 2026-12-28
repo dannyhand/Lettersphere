@@ -86,7 +86,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 77 themes: 21 light, 21 semi-dark, 21 dark and 14 special, with their own
+- 80 themes: 21 light, 24 semi-dark, 21 dark and 14 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: children flying kites above the clouds;
@@ -99,7 +99,15 @@ goes away.
   rooms (`js/backgrounds-rooms.js`): Tavern (a hearth, a sleeping cat; win: mugs
   clink), Theater (velvet, gold boxes; win: the curtain opens on a painted sea
   and roses fall) and Potion Shop (glowing bottles, a cauldron; win: it boils
-  over and corks pop). Museum (a T. rex skeleton that only moves while the guard's
+  over and corks pop). Three more are seen close to (`js/backgrounds-cozy.js`):
+  Burrow (a hillside cut open, animals at home in lamplit rooms, ants in the
+  tunnels; win: acorns roll down to the store and moles pop up), Needlework
+  (flowers, birds and hares sewn on cloth, and a needle that sews in one flower
+  after another; win: reels of thread roll across and the birds fly off) and
+  Shortwave (an old radio with glowing valves and a cat asleep on it, tuning
+  from station to station, a lamp that says LETTERSPHERE in Morse code; win: it
+  finds our station, and signals leap from city to city on a map of the world).
+  Museum (a T. rex skeleton that only moves while the guard's
   flashlight is off it; win: it dances and the portraits clap), Codebreaker (a cipher
   machine at work; win: its wheels stop at stars and tape flies out) and Embroidery (silk
   flowers and birds on black cloth, and a needle that sews; win: a peacock is
@@ -132,7 +140,7 @@ goes away.
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 21 light,
-  21 semi-dark, 21 dark and 11 special (all but High contrast, Monochrome and
+  24 semi-dark, 21 dark and 11 special (all but High contrast, Monochrome and
   Color-safe). Cosmos and Rainy Window also have their older scene there, as
   "Classic", and Seaside the beach things that aren't in its scene. Castle's and
   Treasure's things are 3D models that turn round.
@@ -162,7 +170,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 93 earned at level milestones up to 2000, quickest up to
   level 50 (`TOKEN_LEVELS`).
-  55 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  58 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -174,7 +182,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 25 looks shared by the 77 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 27 looks shared by the 80 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, Morse code printed on its line;
@@ -414,6 +422,10 @@ goes away.
   iOS app.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
-- One more theme Danny liked the idea of: Balloons (light).
+- Two more themes Danny liked the idea of: Balloons (light) and Mardi Gras
+  (special). Mardi Gras: purple, green and gold, a night parade under wrought-iron
+  balconies, with a brass band and a float rolling by; win: the band strikes up
+  and strings of beads come flying down. (Mardi Gras is February 9 in 2027: it
+  could be an event's gift then.)
 - 12 rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
   crocodile, duck, camel, phoenix, spider, alien, black cat, peacock).

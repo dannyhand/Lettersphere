@@ -223,7 +223,7 @@ way round, there's a switch in Options.
 
 ## Themes, tokens and perks
 
-**77 themes** (`js/themes.js`), all original designs. All but three have their
+**80 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
 small 3D scenes in big pixels), with no image files. The three without are High
@@ -234,10 +234,10 @@ or the device's own setting) holds every background still.
 | Group     | Themes | Free | Unlocked with a token |
 | --------- | ------ | ---- | --------------------- |
 | Light     | 21     | 3    | 18                    |
-| Semi-dark | 21     | 6    | 15                    |
+| Semi-dark | 24     | 6    | 18                    |
 | Dark      | 21     | 6    | 15                    |
 | Special   | 14     | 7    | 7                     |
-| **All**   | **77** | **22** | **55**              |
+| **All**   | **80** | **22** | **58**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
@@ -270,7 +270,7 @@ kept through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-55 themes + 18 for the perks = **73 tokens**, so earning all 93 leaves 20 spare
+58 themes + 18 for the perks = **76 tokens**, so earning all 93 leaves 17 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -530,7 +530,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 77 themes
+  themes.js             the 80 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements
@@ -965,6 +965,8 @@ when something has gone wrong.
 - Golden Letters' lettering: [Zen Tokyo Zoo](https://github.com/googlefonts/zen-tokyo-zoo),
   © 2021 The Zen Tokyo Zoo Project Authors (SIL Open Font License 1.1,
   `css/fonts/OFL.txt`); only its 26 capitals are in the game.
+- Shortwave's world map: made from [Natural Earth](https://www.naturalearthdata.com/)
+  (public domain).
 - Castle's and Treasure's lettering: font is from
   [InteractiveRune](https://sites.google.com/site/interactiverune/kits/fonts?pli=1&authuser=0),
   by WolfieMario (CC BY-SA, `css/fonts/retro-chat-LICENSE.txt`), unchanged.

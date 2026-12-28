@@ -618,6 +618,48 @@ export const THEMES = [
     cellEmpty: '#2a4b45',
     shadow: '5, 20, 18',
   }),
+  // a hillside cut open: lamplit rooms among the roots, the animals at home in them, ants in the tunnels
+  theme('burrow', 'Burrow', 'semi', {
+    premium: true,
+    bg: '#4b3714',
+    surface: '#5e471e',
+    surface2: '#77602f',
+    text: '#fdf5e0',
+    muted: '#dcc89c',
+    accent: '#b8de5a',
+    accentText: '#1f2a06',
+    accent2: '#ffa552',
+    cellEmpty: '#806530',
+    shadow: '24, 15, 3',
+  }),
+  // flowers, birds and hares sewn on a mulberry cloth, and a needle always sewing in one more
+  theme('needlework', 'Needlework', 'semi', {
+    premium: true,
+    bg: '#561c4b',
+    surface: '#6b2a5e',
+    surface2: '#833c74',
+    text: '#fff3f6',
+    muted: '#e3b9d6',
+    accent: '#ffc64a',
+    accentText: '#3a0f30',
+    accent2: '#8fe08a',
+    cellEmpty: '#8d457e',
+    shadow: '32, 4, 26',
+  }),
+  // an old radio set: glowing valves, an amber dial, and a lamp that says LETTERSPHERE in Morse code
+  theme('shortwave', 'Shortwave', 'semi', {
+    premium: true,
+    bg: '#3f4128',
+    surface: '#4f5235',
+    surface2: '#646846',
+    text: '#f8f4de',
+    muted: '#cfcba2',
+    accent: '#ffae42',
+    accentText: '#2c1903',
+    accent2: '#8df0a8',
+    cellEmpty: '#6d714c',
+    shadow: '17, 18, 6',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -1194,7 +1236,9 @@ const THEME_CODES = {
   tavern: '69',
   theater: '70',
   'potion-shop': '71',
-  // (72 to 74 are left for themes being made on another branch at the same time)
+  burrow: '72',
+  needlework: '73',
+  shortwave: '74',
   airmail: '75',
   prehistoric: '76',
   sonata: '77',
