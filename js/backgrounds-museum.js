@@ -159,6 +159,7 @@ const NECK = backbone(NECK_LIST);
 // The body: backbone, ribs and hips, its joint at the hip; the neck starts at SHOULDER.
 const SHOULDER = [-164, -14];
 const BACK_LIST = Array.from({ length: 12 }, (_, i) => {
+  // a bone of the back (backbone() says what its numbers are): they arch up in the middle
   const t = i / 11; // 0 at the hips, 1 at the shoulders
   const x = -2 - i * 14.2;
   return [x, -11 - Math.sin(t * Math.PI * 0.9) * 11 + t * 6, (t - 0.42) * -26, 14.6, 17, 19 - t * 3, 5, 0];
@@ -170,6 +171,7 @@ const RIBS = [58, 76, 90, 98, 100, 95, 84, 68, 48]; // from the shoulders back
 /** All the ribs of one side, moved by `dx`. */
 const ribs = (dx) =>
   RIBS.map((l, i) => {
+    // rib number `i`, counted from the shoulders, hangs from its bone of the back
     const [x, y] = BACK_LIST[11 - i];
     return rib(x + dx, y + 5, l, 15 - i * 0.5);
   }).join('');
@@ -524,6 +526,7 @@ function features(y, w, { ink, shade, lip, iris = '#4a3020', brow = ink, chin = 
         1.7
       )
     : both(
+        // (one eye: its white, its iris, and the lid over it)
         (s) =>
           area(`M${50 + s * w - 3.8} ${y}q3.8-3 7.6 0q-3.8 3.4-7.6 0Z`, '#fbf6ea') +
           oval(50 + s * w + 0.6, y - 0.1, 1.55, iris) +
@@ -579,6 +582,7 @@ const SITTERS = {
     skin: ['#f3cdac', '#d9a27e'],
     sleeve: '#2f6f68',
     cuff: '#f6f0e2',
+    // her portrait (glad: does she smile, as in the win?)
     art: (glad) =>
       canvas('#2a2118') +
       // the gown: puffed sleeves, slashed with cream, and a jewelled front
@@ -601,6 +605,7 @@ const SITTERS = {
       oval(50, 80.5, 35, '#fbf7ec', 14) +
       line(
         Array.from({ length: 22 }, (_, i) => {
+          // one fold of the ruff, from her neck out to its edge
           const a = (i / 22) * Math.PI * 2;
           return `M${fx(50 + Math.cos(a) * 15)} ${fx(80 + Math.sin(a) * 5)}L${fx(50 + Math.cos(a) * 33)} ${fx(80.5 + Math.sin(a) * 13)}`;
         }).join(''),
@@ -637,6 +642,7 @@ const SITTERS = {
     skin: ['#80533a', '#5d3826'],
     sleeve: '#234a5c',
     cuff: '#e6b751',
+    // his portrait (glad: does he smile, as in the win?)
     art: (glad) =>
       canvas('#221f18') +
       area('M4 124C4 104 20 94 36 90H64C80 94 96 104 96 124Z', '#234a5c') +
@@ -665,6 +671,7 @@ const SITTERS = {
       area('M32 40H68V64H32Z', '#d8d2c4') +
       headOf(56, 15, 21, '#80533a', '#5d3826') +
       [-1, 1]
+        // the three curls on this side of his head
         .map((s) =>
           [50, 58, 66]
             .map(
@@ -705,6 +712,7 @@ const SITTERS = {
     skin: ['#ecbf98', '#cd9268'],
     sleeve: '#38543a',
     cuff: '#b48a56',
+    // his portrait (glad: does he smile, as in the win?)
     art: (glad) =>
       canvas('#2b1c14') +
       area('M4 124C4 104 18 95 34 90H66C82 95 96 104 96 124Z', '#38543a') +
@@ -762,6 +770,7 @@ const SITTERS = {
     paws: true,
     sleeve: '#8d2430',
     cuff: '#fbf7ec',
+    // its portrait (glad: is it happy, as in the win?)
     art: (glad) =>
       canvas('#1f2a24') +
       area('M6 124C6 104 20 95 34 91H66C80 95 94 104 94 124Z', '#8d2430') +
@@ -817,6 +826,7 @@ const SITTERS = {
     skin: ['#c98a62', '#a3673f'],
     sleeve: '#b8586e',
     cuff: '#fbf7ec',
+    // her portrait (glad: does she smile, as in the win?)
     art: (glad) =>
       canvas('#232a30') +
       area('M8 124C8 106 22 98 38 94H62C78 98 92 106 92 124Z', '#b8586e') +
@@ -1103,6 +1113,7 @@ const HORN =
   `<g transform="translate(2 -86) rotate(-34)">` +
   area(
     Array.from({ length: 9 }, (_, i) => {
+      // one petal of the horn's edge, bulging out between two points of an oval
       const [a, b] = [i * 40, i * 40 + 40].map((t) => (t * Math.PI) / 180);
       const m = (a + b) / 2;
       return `${i ? '' : `M${fx(Math.cos(a) * 37)} ${fx(Math.sin(a) * 27)}`}Q${fx(Math.cos(m) * 44)} ${fx(Math.sin(m) * 33)} ${fx(Math.cos(b) * 37)} ${fx(Math.sin(b) * 27)}`;
@@ -1112,6 +1123,7 @@ const HORN =
   oval(0, 0, 34, '#c9973f', 24.5) +
   line(
     Array.from({ length: 9 }, (_, i) => {
+      // a crease from the edge down into the throat
       const a = (i * 40 * Math.PI) / 180;
       return `M${fx(Math.cos(a) * 36)} ${fx(Math.sin(a) * 26)}Q${fx(Math.cos(a) * 20)} ${fx(Math.sin(a) * 14)} ${fx(Math.cos(a) * 8 + 3)} ${fx(Math.sin(a) * 6 + 2)}`;
     }).join(''),
@@ -1314,6 +1326,7 @@ function hallRoom({ W, H, M, cx, cornice, fy, dado, ground }) {
   /** How much wider a tile is at height y than at the wall. */
   const grow = (y) => (y - vy) / (fy - vy);
   rows.slice(0, -1).forEach((y, j) => {
+    // one row of tiles, light and dark by turns, wider at the front than at the back
     const [g0, g1] = [grow(y), grow(rows[j + 1])];
     for (let i = -n; i < n; i++)
       tiles[(i + j + 100) % 2] +=
@@ -1562,6 +1575,7 @@ function museum(r) {
   const rail = cornice + M * 0.026;
   const cords = paintings
     .map(([, x, y, q]) => {
+      // the cord of one painting: from the rail down to both of its top corners
       const top = y - 13 * q;
       const from = `M${fx(x)} ${fx(Math.min(rail, top - 8 * q))}`;
       return line(
@@ -1793,7 +1807,8 @@ const PAINT =
 
 // Notes of music, about 24 tall, each about (0, 0): one, and a pair.
 const NOTES = [
-  (c) => oval(-4, 9, 5.4, c, 4.2) + line('M1 8V-12Q3-6 9-3Q11 0 8 5', c, 2.4),
+  (c) => oval(-4, 9, 5.4, c, 4.2) + line('M1 8V-12Q3-6 9-3Q11 0 8 5', c, 2.4), // a quaver
+  // two quavers joined
   (c) =>
     oval(-9, 9, 5, c, 3.9) +
     oval(7, 6, 5, c, 3.9) +

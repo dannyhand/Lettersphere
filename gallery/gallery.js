@@ -140,6 +140,7 @@ function groupOf(themes, heading, about = '') {
 function showThemes() {
   applyTheme(gameTheme());
   document.title = `${tr('gallery.title')} · Lettersphere`;
+  // (light, semi-dark, …: each with its themes)
   const groups = MODES.map((mode) =>
     groupOf(
       THEMES.filter((t) => t.mode === mode.id),
@@ -238,6 +239,7 @@ function watch(art) {
   playOnTap(scene, art.win);
   const tiles = new IntersectionObserver(
     (seen) => {
+      // a tile is drawn when it first comes near the window, and stands still while it's away from it
       for (const { target, isIntersecting } of seen) {
         if (isIntersecting && !target.firstChild) drawTile(target, art);
         target.classList.toggle('g-asleep', !isIntersecting);
@@ -271,6 +273,7 @@ function watch(art) {
 function playOnTap(place, win) {
   place.addEventListener('click', () => win(place));
   place.addEventListener('keydown', (e) => {
+    // (these two do what a tap does)
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault(); // (the space bar would scroll the page)
     win(place);
@@ -334,8 +337,10 @@ function drawItem() {
 let sized = [innerWidth, innerHeight];
 let waiting = 0;
 addEventListener('resize', () => {
+  // (not at every step of the way: once the size has stayed the same for a moment)
   clearTimeout(waiting);
   waiting = setTimeout(() => {
+    // the scene, the tiles that were drawn already, and the big view
     if (!open || (innerWidth === sized[0] && innerHeight === sized[1])) return;
     sized = [innerWidth, innerHeight];
     drawScene(main.querySelector('.g-scene'), open.art);
@@ -362,6 +367,7 @@ function load(id) {
       ([art]) => (entry.art = art)
     );
     entry.wait.catch(() => {
+      // (it didn't come: forget it, so that it's asked for again next time)
       files.delete(id);
       tries++;
       document.querySelector(`link[href="${css}"]`)?.remove(); // (the next try brings it again)
@@ -374,6 +380,7 @@ function load(id) {
 /** Add a stylesheet to the page. Resolves when it's ready. */
 function addStyles(href) {
   return new Promise((done, failed) => {
+    // (the browser calls one of the two: when the styles are here, or when they can't be had)
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
@@ -470,6 +477,7 @@ async function turn(change) {
   let twin = picture(...ways);
   twin?.classList.add('g-twin');
   const move = document.startViewTransition(() => {
+    // (the browser has its picture of the page as it was) the new page, with the same thing marked on it
     twin?.classList.remove('g-twin');
     change();
     twin = picture(...ways);
@@ -564,6 +572,7 @@ main.addEventListener('pointerdown', (e) => {
   touch = e.isPrimary && e.target.closest('.g-look') ? [e.clientX, e.clientY] : null;
 });
 main.addEventListener('pointerup', (e) => {
+  // a swipe to the left goes to the next thing, one to the right to the thing before
   if (!touch) return;
   const [dx, dy] = [e.clientX - touch[0], e.clientY - touch[1]];
   touch = null;
@@ -576,6 +585,7 @@ main.addEventListener('pointerup', (e) => {
 // to this one while the Gallery is open.)
 let controlled = false; // is js/controller.js here, or on its way?
 addEventListener('gamepadconnected', async () => {
+  // the first controller: get what reads it, and tell it what its buttons do here
   if (controlled) return;
   controlled = true;
   const { startController } = await import('../js/controller.js').catch(() => ({}));

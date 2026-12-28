@@ -186,6 +186,8 @@ export class Board {
   /** Copies of word `wi`'s squares as they look now, side by side in its clue's popup. */
   copies(wi) {
     return Board.cellsOf(this.level.words[wi]).map((key) => {
+      // a square's copy: without the animation it may be in the middle of, and without its key, so
+      // that nothing takes it for the board's own
       const copy = this.cells.get(key).el.cloneNode(true);
       copy.classList.remove('pop', 'flash', 'wave', 'glow');
       copy.removeAttribute('style'); // (an animation's delay)

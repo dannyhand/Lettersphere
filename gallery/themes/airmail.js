@@ -70,6 +70,8 @@ function drawScene(r, W, H) {
   still += put(BOW, ...knot, M * 0.0021);
   still += `<g transform="translate(${fx(card.x)} ${fx(card.y)}) rotate(${card.turn})">${postcard(card.w, card.w * 0.68)}</g>`;
   p.envelopes.forEach(({ kind, x, y, w: ew, turn }, i) => {
+    // an envelope: from the back, with its seal (kind 2), or from the front, on white paper (0) or
+    // bluish (1)
     const eh = ew * 0.6;
     still += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${turn})">${
       kind === 2
@@ -131,6 +133,7 @@ export function win(place) {
   scene.querySelector('.airmail-desk').append(layer);
   onTheBeat(layer.getAnimations({ subtree: true }));
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layer.remove();
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -204,6 +207,7 @@ function drawWin(r, W, H) {
         [0.12, 0.2],
       ];
   places.forEach(([x, y], i) => {
+    // a postmark comes down here, in one of three inks, a quarter of a second after the one before
     const s = M * (wide ? 0.0031 : 0.0042) * between(r, 0.9, 1.15);
     h += sprite(
       'airmail-thump',
@@ -632,6 +636,7 @@ const MAIL_PAINT =
 function scrawl(r, x, y, w, size, rows) {
   let d = '';
   rows.forEach((far, row) => {
+    // one line of writing: up and down for every letter
     let px = x;
     const py = y + row * size * 2.3;
     d += `M${fx(px)} ${fx(py)}`;
@@ -766,6 +771,7 @@ const postcard = (w, h) =>
     [14, 44, 1],
     [44, 62, 0.72],
   ]
+    // the leaves of each palm, spread out round the top of its trunk
     .map(([x, y, s]) =>
       put(
         [-160, -118, -74, -30, 8, 40]
@@ -1228,6 +1234,8 @@ function mailPlan(W, H) {
     envelopes: envelopes.map(([kind, x, y, w, turn]) => ({ kind, x: x * W, y: y * H, w: w * M, turn })),
     card: { x: card[0] * W, y: card[1] * H, w: card[2] * M, turn: card[3] },
     stamps: stamps.map(([id, x, y, w, turn]) => {
+      // where a stamp goes, how it's turned, and k: how big its drawing comes out (some lie on
+      // their side)
       const it = STAMPS[id];
       const [bw, bh] = it.wide ? [126, 100] : [100, 122];
       const k = (w * M) / bw;
@@ -1355,6 +1363,7 @@ function own(html, n = ++drawings) {
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

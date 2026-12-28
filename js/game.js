@@ -172,6 +172,7 @@ export class Game {
       const words = this.board.wordsAt(key);
       const found = words.filter((wi) => this.state.found.includes(wi));
       const shown = found.length ? found : words;
+      // what the popup does as it opens, and once it has closed: the words glow on the board
       const glow = [() => this.board.glow(shown), () => this.board.clearGlow()];
       if (found.length)
         this.ui.onDefine?.(
@@ -180,6 +181,7 @@ export class Game {
         );
       else {
         this.startClock(); // (reading the clues is playing: times are compared)
+        // (each word, whether it goes across or down, and its squares)
         const clues = words.map((wi) => ({
           word: this.words[wi],
           dir: this.level.words[wi].dir,

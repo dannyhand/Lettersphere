@@ -191,6 +191,7 @@ export function mix(a, b, t) {
   const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
   const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
   return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
     Math.round(v + (B[i] - v) * t)
       .toString(16)
       .padStart(2, '0')

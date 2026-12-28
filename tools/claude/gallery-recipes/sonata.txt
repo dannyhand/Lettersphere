@@ -70,6 +70,7 @@ export function insidePiano(w, h) {
   const r = seeded(97);
   const p = pianoPlan(w, h * 1.62); // (what's in front of the strings is cut off)
   const struck = p.strings.filter((s, i) => i % 3 === 1 && s.top < p.well - p.M * 0.1);
+  // (these take turns, but not from left to right: every fifth one is next)
   const rings = struck.map((s, i) =>
     shaking(p, s, 'bb-ringing sonata-struck', {
       '--d': `${fx(struck.length * 0.3)}s`,
@@ -94,6 +95,7 @@ export const notes = (size) =>
       [0.64, 0.4, '#8c2038'],
       [0.28, 0.02, '#c78f26'],
     ]
+      // (a note: where it is, in parts of the size, and its colour)
       .map(([x, y, colour], i) =>
         sprite('sonata-bob', size * x, size * y, size * 0.38, size * 0.57, '-14 -48 40 60', NOTES[i](colour), {
           '--delay': `${fx(-i * 0.7)}s`,

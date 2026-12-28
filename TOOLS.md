@@ -612,7 +612,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py`, and `clues.mjs` for the meanings of answers |
 | The icon, or the release's step for the Android one | `make-images.py icons`, then `icon.py` |
-| Any code | `uncommented.py`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again |
+| Any code | `uncommented.py` and `comments.mjs missing`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again |
 | Only comments | `comments.mjs only` |
 
 ### pictures.py: the game, in any theme, size, screen and language
@@ -876,14 +876,24 @@ away, or a clue misleading? Better meanings go in `tools/plain-meanings.txt`.
 
 `python3 tools/claude/uncommented.py` lists the functions in the repo that have
 no comment saying what they're for. It should end with "0 without a comment".
+It looks at every language, but only for functions with a name:
+`comments.mjs missing` is stricter.
 
-### comments.mjs: comments that no longer fit
+### comments.mjs: comments that are missing, or no longer fit
 
 ```
-node tools/claude/comments.mjs names               names in the comments that the code doesn't have
-node tools/claude/comments.mjs names js/game.js    only in some files
-node tools/claude/comments.mjs only                has this branch changed nothing but comments?
+node tools/claude/comments.mjs missing                 functions that this branch added or changed, without one
+node tools/claude/comments.mjs missing js/clues.js     all of them in some files
+node tools/claude/comments.mjs names                   names in the comments that the code doesn't have
+node tools/claude/comments.mjs names js/game.js        only in some files
+node tools/claude/comments.mjs only                    has this branch changed nothing but comments?
 ```
+
+`missing` lists the functions in the scripts that nothing is said about, also
+those that are returned, are in a list, or are handed to another function
+(`list.map(...)`) and longer than three lines. **Run it before opening a pull
+request**: it should end with "0 without a comment". The comment can be above the
+function or its statement, at the end of its first line, or the first thing in it.
 
 `names` finds what was true once: a comment that explains a parameter by the name
 it had before, or a function that's gone. Not everything it lists is wrong, so

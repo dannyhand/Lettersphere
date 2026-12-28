@@ -1541,6 +1541,7 @@ function own(html, n = ++drawings) {
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

@@ -17,11 +17,13 @@ const data = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', file),
 
 // The game's own code gets the definitions with fetch(), and expects a page round it: just enough of one.
 globalThis.window = globalThis;
-globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-globalThis.document = { documentElement: { dataset: {} }, addEventListener() {} };
-globalThis.addEventListener = () => {};
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; // (nothing is saved)
+globalThis.document = { documentElement: { dataset: {} }, addEventListener() {} }; // (an empty page)
+globalThis.addEventListener = () => {}; // (a window where nothing happens)
 globalThis.fetch = async (url) => {
+  // (its address on the website is its place in the folder)
   const file = path.join(ROOT, url.split('?')[0]);
+  // as much of an answer as the game asks for: is it there, and what's in it?
   return { ok: fs.existsSync(file), json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) };
 };
 const { clueTo, weight } = await import('../../js/clues.js');

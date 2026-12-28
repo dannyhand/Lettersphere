@@ -69,6 +69,7 @@ function root(word) {
   let w = word;
   for (let i = 0; i < 2; i++) {
     const end = ENDINGS.find((e) => {
+      // does it end like this, with enough of a word left without it: a few letters, and a vowel?
       const rest = w.slice(0, -e.length);
       return w.endsWith(e) && rest.length >= (e.length === 1 ? 2 : 3) && /[aeiouy]/.test(rest);
     });
@@ -179,6 +180,7 @@ export async function clueTo(word) {
       const forms = [own, ...verbs(name).map((verb) => [{ pos: 'verb', text: `past of ${verb}` }])];
       for (const form of forms) {
         const behind = await Definitions.behind(form, new Set([name]));
+        // (behind what's only a guess at its verb, only verbs count)
         const found = behind.at(-1)?.defs.filter((def) => form === own || def.pos === 'verb') ?? own;
         const known = secrets.length;
         hide([name, ...behind.map((base) => base.word)]);

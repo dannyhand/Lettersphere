@@ -113,6 +113,7 @@ export function win(place) {
   // are the places of the first ones; what's left goes on top of it all.
   const places = ['.sonata-strings', '.sonata-whites', '.sonata-piano'];
   const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    // (one lot, in a layer of its own at its place)
     const layer = document.createElement('div');
     layer.className = 'sonata-win';
     layer.innerHTML = own(lot, scene.dataset.n);
@@ -121,6 +122,7 @@ export function win(place) {
     return layer;
   });
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layers.forEach((layer) => layer.remove());
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -224,6 +226,7 @@ function drawWin(r, W, H) {
   const spots = beside(p.side, M * 0.15).filter(([x, y], i) => i % 5 === 2 && x < W && y > 0);
   for (const s of strings) if (s.at % 6 === 3) spots.push([s.x, p.name - k * 0.5]);
   spots.forEach(([x, y], i) => {
+    // a glint here, a moment after the one before
     const s = M * between(r, 0.05, 0.09);
     onTop += sprite('sonata-glint', x - s / 2, y - s / 2, s, s, '-20 -20 40 40', GLINT, {
       '--t': `${fx(2.625 + (i % 4) * 0.125)}s`,
@@ -303,6 +306,7 @@ export function insidePiano(w, h) {
   const r = seeded(97);
   const p = pianoPlan(w, h * 1.62); // (what's in front of the strings is cut off)
   const struck = p.strings.filter((s, i) => i % 3 === 1 && s.top < p.well - p.M * 0.1);
+  // (these take turns, but not from left to right: every fifth one is next)
   const rings = struck.map((s, i) =>
     shaking(p, s, 'sonata-ringing sonata-struck', {
       '--d': `${fx(struck.length * 0.3)}s`,
@@ -327,6 +331,7 @@ export const notes = (size) =>
       [0.64, 0.4, '#8c2038'],
       [0.28, 0.02, '#c78f26'],
     ]
+      // (a note: where it is, in parts of the size, and its colour)
       .map(([x, y, colour], i) =>
         sprite(
           'sonata-bob',
@@ -448,6 +453,7 @@ const PIANO_PAINT =
  */
 const bend = ([a, b, c, d], n = 48) =>
   Array.from({ length: n + 1 }, (_, i) => {
+    // the point a part `t` of the way along the curve
     const t = i / n;
     const u = 1 - t;
     return [0, 1].map(
@@ -458,6 +464,7 @@ const bend = ([a, b, c, d], n = 48) =>
 /** The same line of points moved `far` px to its right-hand side (as you go along it). */
 const beside = (pts, far) =>
   pts.map(([x, y], i) => {
+    // square to the way the line goes here, which is from the point before to the one after
     const [ax, ay] = pts[Math.max(0, i - 1)];
     const [bx, by] = pts[Math.min(pts.length - 1, i + 1)];
     const long = Math.hypot(bx - ax, by - ay) || 1;
@@ -704,9 +711,11 @@ const LYRE =
   line('M-15-19H15M-10 17H10M-8 22H8', '#b37a35', 3) +
   line('M-6-18V16M-2-18V16M2-18V16M6-18V16', '#b37a35', 1) +
   Array.from({ length: 7 }, (_, i) => {
+    // a pair of leaves of the laurel, seven times on the way up
     const a = 28 + i * 21;
     return [-1, 1]
       .map((side) => {
+        // the leaf on the left (-1) or the right (1)
         const [x, y] = go(0, 0, 180 + side * -a, 40);
         return `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(180 + side * -a + side * 62)})">${area('M0 5C-4.500 1-4-6 0-10C4-6 4.500 1 0 5Z', '#b37a35')}</g>`;
       })
@@ -954,8 +963,10 @@ const BEAT = 0.28;
 /** The tune key by key: key -> [[when it's struck, how long it's held], ...] in seconds. */
 function tuneByKey() {
   const notes = new Map();
+  // every bar's pattern is played twice, so this goes half a bar at a time
   BARS.flatMap((bar) => [bar, bar]).forEach((bar, half) =>
     PATTERN.forEach((note, i) => {
+      // one note: when its key is struck, and how long it's held
       const t = (half * PATTERN.length + i) * BEAT;
       // (the first two of each half are held on under the others)
       const hold = i < 2 ? (PATTERN.length - i) * BEAT - 0.12 : BEAT * 0.8;
@@ -987,6 +998,8 @@ function playTune(box) {
   for (const [key, strikes] of tuneByKey()) {
     const [down, hop, ring] = [[], [], []];
     strikes.forEach(([t, hold], i) => {
+      // a strike: the key goes down until it's let go, its hammer hops, and the string rings until
+      // it has died away
       const next = strikes[i + 1]?.[0] ?? secs;
       down.push(
         [t, { opacity: 0 }],
@@ -1011,6 +1024,7 @@ function playTune(box) {
     play('sonata-strike', key, whole(hop, { transform: 'none' }));
     play('sonata-ringing', key, whole(ring, { opacity: 0 }));
   }
+  // (what stops it)
   return () => playing.forEach((a) => a.cancel());
 }
 
@@ -1049,8 +1063,9 @@ function shaking({ M, well }, s, cls, vars = {}) {
 
 // notes to fly up, about their heads: a quaver, a crotchet and two quavers joined, in a 40 x 60 box from (-14, -48)
 const NOTES = [
-  (c) => `${disc(0, 0, 9, c, 6.6)}${line('M8-1.500V-38C9-28 22-26 19-12C19-20 13-24 8-25', c, 2.6)}`,
-  (c) => `${disc(0, 0, 9, c, 6.6)}${line('M8-1.500V-40', c, 2.8)}`,
+  (c) => `${disc(0, 0, 9, c, 6.6)}${line('M8-1.500V-38C9-28 22-26 19-12C19-20 13-24 8-25', c, 2.6)}`, // a quaver
+  (c) => `${disc(0, 0, 9, c, 6.6)}${line('M8-1.500V-40', c, 2.8)}`, // a crotchet
+  // two quavers joined
   (c) =>
     `${disc(-4, 2, 8, c, 6)}${disc(17, -2, 8, c, 6)}${line('M3.200 0V-34M24.200-4V-38', c, 2.4)}${area('M2-36L25.400-40.500V-33L2-28.500Z', c)}`,
 ];
@@ -1067,6 +1082,7 @@ function own(html, n = ++drawings) {
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

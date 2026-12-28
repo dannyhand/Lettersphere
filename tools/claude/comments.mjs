@@ -1,11 +1,19 @@
 #!/usr/bin/env node
-// Two things about the code's comments that a computer can tell. (Whether they're clear, and all
-// true, only reading them says; and uncommented.py finds the functions that have none.)
+// Three things about the code's comments that a computer can tell. (Whether they're clear, and all
+// true, only reading them says.)
 //
+//   node tools/claude/comments.mjs missing              functions that this branch added or changed, without one
+//   node tools/claude/comments.mjs missing js/clues.js  all of them in these files (scripts, or pages with a script)
 //   node tools/claude/comments.mjs names                names in the comments that the code doesn't have
-//   node tools/claude/comments.mjs names js/game.js     only in these files (scripts, or pages with a script)
+//   node tools/claude/comments.mjs names js/game.js     only in these files
 //   node tools/claude/comments.mjs only                 has this branch changed nothing but comments?
-//   node tools/claude/comments.mjs only --since REF     since another branch, a tag or a commit, not main
+//   (--since REF, after `missing` or `only`: since another branch, a tag or a commit, not main)
+//
+// `missing` is stricter than uncommented.py, which only asks for one above a function with a name.
+// This also lists those that are returned, are in a list, or are handed to another function
+// (list.map(...)) and longer than three lines. Their comment can be above them or the statement
+// they're in, at the end of their first line, or the first thing in them. One in a table's entry
+// needs none if the table's own comment says what it does ("draw: ..."). Scripts only.
 //
 // `names` finds what was true once: a parameter that has another name now, or was taken out, while the
 // comment above still explains it. It lists what a function's comment puts in `backticks`, explains
@@ -167,6 +175,115 @@ function names(files) {
   console.log(`${told} to look at, among the comments of ${looked} functions and the rest`);
 }
 
+// ---------------- what the branch has changed ----------------
+
+/** Where this branch left `since` (a branch, a tag or a commit), and the files that are different now. fresh: the ones git doesn't know yet. */
+function sinceThen(since) {
+  // (a branch as it is on GitHub, if it's there: main is merged there, and the one here is often behind)
+  const known = git('for-each-ref', '--format=%(refname:short)');
+  const [from] = git('merge-base', 'HEAD', known.includes(`origin/${since}`) ? `origin/${since}` : since);
+  const fresh = git('ls-files', '--others', '--exclude-standard');
+  return { from, files: [...git('diff', '--name-only', from), ...fresh], fresh };
+}
+
+// ---------------- missing ----------------
+
+/** Go through the functions in a part of a tree: look(the function, the pieces it's in, the nearest first). */
+function eachFunction(node, look, around = []) {
+  if (FUNCTION.test(node.type)) look(node, around);
+  for (const piece of under(node)) eachFunction(piece, look, [node, ...around]);
+}
+
+// What a function is only a part of: a call it's handed to, or a choice (a || b, a ? b : c)
+const HANDED = /CallExpression$|^(New|Logical|Conditional)Expression$/;
+const WRAPS = /^(Variable|Export|(Object|Class)Property|Assignment|Return|ExpressionS|Spread|Await)/;
+/**
+ * The lines that a comment about a function can be above: its own, and those where the things begin
+ * that it's most of. That's the constant, the table's entry or the row of a list it is, or the
+ * `return`; or, if it's handed to something, the statement: "// the flags" above
+ * flags.filter(...).map(...).
+ * around: the pieces of the tree it's in, the nearest first.
+ */
+function linesFor(node, around) {
+  const lines = [node.loc.start.line];
+  let inner = node;
+  for (const [i, piece] of around.entries()) {
+    const handed = inner === node && HANDED.test(piece.type);
+    const row = inner === node && /^Array/.test(piece.type) && /^Array/.test(around[i + 1].type); // ([40, 30, () => ...] in a list)
+    if (!handed && !row && piece.start !== inner.start && !WRAPS.test(piece.type)) break;
+    lines.push(piece.loc.start.line);
+    inner = piece;
+  }
+  return lines;
+}
+
+/** The functions of a script: [{ name, from and to: its lines, silent: it needs a comment and has none }, ...]. */
+function heard(text) {
+  const tree = parse(text);
+  const rows = text.split('\n');
+  const endsOn = new Map(tree.comments.map((note) => [note.loc.end.line, note]));
+  /** The comment right above a line, if there's one. (One behind code only if that goes on below it.) */
+  const above = (line) => {
+    const note = endsOn.get(line - 1);
+    if (!note) return null;
+    const before = rows[note.loc.start.line - 1].slice(0, note.loc.start.column).trim();
+    return /(^|[?:([=>+&|])$/.test(before) ? note : null;
+  };
+  const list = [];
+  eachFunction(tree.program, (node, around) => {
+    // one function: its name, if it has one, and has anything been said about it?
+    const [parent] = around;
+    const [from, to] = [node.loc.start.line, node.loc.end.line];
+    const key = node.id ?? node.key ?? parent.id ?? parent.key ?? parent.left;
+    const name = key ? text.slice(key.start, key.end) : '';
+    /** Does it have a comment, in any of the places where one can be? */
+    const said = () => {
+      if (linesFor(node, around).some(above)) return true;
+      // at the end of its first line, or the first thing in it
+      const block = node.body.type === 'BlockStatement';
+      const begins = block ? (node.body.body[0]?.start ?? node.body.end) : node.body.start;
+      if (tree.comments.some((n) => n.start > node.start && (n.loc.start.line === from || n.end <= begins)))
+        return true;
+      // or above the table that it's in, which says it for every entry
+      const outer = around.findIndex((piece) => FUNCTION.test(piece.type));
+      const table = around
+        .slice(0, outer < 0 ? around.length : outer)
+        .find((p) => /^Variable\w+on$/.test(p.type));
+      return !!name && !!table && new RegExp(`\\b${name}`).test(above(table.loc.start.line)?.value ?? '');
+    };
+    const short = HANDED.test(parent.type) && to - from < 3;
+    list.push({ name, from, to, silent: !short && !said() });
+  });
+  return list;
+}
+
+/** List the functions without a comment: in these files, or (none given) those that the branch has added or changed since it left `since`. */
+function missing(files, since) {
+  const branch = files.length ? null : sinceThen(since);
+  const scripts = (branch?.files ?? files).filter(
+    (f) => /\.(m?js|html)$/.test(f) && f !== 'js/name-filter-data.js' && fs.existsSync(path.join(REPO, f))
+  );
+  let [looked, told] = [0, 0];
+  for (const file of scripts) {
+    // the parts that are new: [first line, last line] of each
+    let parts = [[1, Infinity]];
+    if (branch && !branch.fresh.includes(file))
+      parts = [
+        ...ask('git', ['diff', '-U0', branch.from, '--', file]).matchAll(/^@@ -\S+ \+(\d+),?(\d*) @@/gm),
+      ].map(([, first, many]) => [+first, +first + (many === '' ? 1 : +many) - 1]);
+    const text = read(file);
+    for (const f of scriptsOf(file, text).flatMap(heard)) {
+      if (!parts.some(([first, last]) => f.from <= last && f.to >= first)) continue;
+      looked++;
+      if (!f.silent) continue;
+      told++;
+      console.log(`${file}:${f.from} ${text.split('\n')[f.from - 1].trim().slice(0, 110)}`);
+    }
+  }
+  console.log(`${told} without a comment, of ${looked} functions`);
+  process.exitCode = told ? 1 : 0;
+}
+
 // ---------------- only ----------------
 
 /** A piece of a tree without the places and the comments: what the code is. */
@@ -199,10 +316,11 @@ print(ast.dump(tree))`;
 // What's left of a file without its comments, for each kind of file: the first line that fits its name
 const ALONE = [
   [/\.m?js$/, scriptAlone],
-  [/\.php$/, (text) => ask('php', ['-r', PHP_ALONE], text)],
-  [/\.py$/, (text) => ask('python3', ['-c', PYTHON_ALONE], text)],
+  [/\.php$/, (text) => ask('php', ['-r', PHP_ALONE], text)], // (what PHP reads in it)
+  [/\.py$/, (text) => ask('python3', ['-c', PYTHON_ALONE], text)], // (what Python does)
   [
     /\.html$/,
+    // (the page itself, and then its scripts)
     (text) =>
       codeAlone(text.replace(SCRIPT, '$1').replace(/<!--[\s\S]*?-->/g, ' ')) +
       scriptsOf('a.html', text).map(scriptAlone).join('\n'),
@@ -214,10 +332,7 @@ const ALONE = [
 
 /** Say which files have changed in more than their comments since the branch left `since`. */
 function only(since) {
-  // (a branch as it is on GitHub, if it's there: main is merged there, and the one here is often behind)
-  const known = git('for-each-ref', '--format=%(refname:short)');
-  const [from] = git('merge-base', 'HEAD', known.includes(`origin/${since}`) ? `origin/${since}` : since);
-  const files = [...git('diff', '--name-only', from), ...git('ls-files', '--others', '--exclude-standard')];
+  const { from, files } = sinceThen(since);
   const before = new Set(git('ls-tree', '-r', '--name-only', from));
   let more = 0;
   for (const file of files) {
@@ -238,6 +353,8 @@ function only(since) {
 }
 
 const [job, ...rest] = process.argv.slice(2);
-if (job === 'names') names(rest);
-else if (job === 'only') only(rest[0] === '--since' ? rest[1] : 'main');
-else console.log('comments.mjs names [files], or comments.mjs only [--since REF]: see the top of this file');
+const since = rest[0] === '--since' ? rest.splice(0, 2)[1] : 'main';
+if (job === 'missing') missing(rest, since);
+else if (job === 'names') names(rest);
+else if (job === 'only') only(since);
+else console.log('comments.mjs missing, names or only: see the top of this file');

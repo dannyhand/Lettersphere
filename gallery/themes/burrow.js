@@ -63,6 +63,7 @@ function drawScene(r, W, H) {
   still += lawn.art;
   p.hills = lawn.hills;
   let moves = lawn.washing
+    // a piece of washing, swinging on its line
     .map(([x, y, k, art], i) =>
       sprite('burrow-swing', x - 14 * k, y - k, 28 * k, 24 * k, '-14 -1 28 24', art, {
         '--turn': '4deg',
@@ -74,6 +75,7 @@ function drawScene(r, W, H) {
     .join('');
   moves += tunnels.map((t) => antTrail(t, u)).join('');
   p.hills.slice(0, p.looking).forEach(
+    // a mole that looks out of its hole now and then
     ([x, y], i) =>
       (moves += moleHole(x, y, u, 'burrow-peek', MOLE_HATS[i ? 0 : 4], {
         '--d': `${15 + i * 4}s`,
@@ -127,6 +129,7 @@ export function win(place) {
   scene.append(layer);
   onTheBeat(layer.getAnimations({ subtree: true }));
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layer.remove();
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -199,6 +202,7 @@ function drawWin(r, W, H) {
   hills.slice(looking).forEach(([x, y], i) => {
     const t = 0.15 + ((i * 2) % 5) * 0.16;
     const bits = Array.from({ length: 9 }, () => {
+      // a bit of the earth it throws up: how far that flies, how big it is, and its look
       const [bx, by] = go(0, 0, between(r, -62, 62), u * between(r, 10, 34));
       return [bx, by, u * between(r, 3, 6.5), dot('#a87f42', '122, 88, 38', 1)];
     });
@@ -361,6 +365,7 @@ export function washingLine(size) {
     size,
     size,
     screen(put(posts, x, y, k)) +
+      // (each piece where it hangs on the line, which is lowest in its middle, and swinging by it)
       WASHING.map(([dx, art], i) =>
         sprite(
           'burrow-swing',
@@ -965,6 +970,7 @@ function acornHeap(r, x, y, w, h) {
     const count = Math.max(1, Math.round((half * 2) / 10.5));
     heap += copies(
       ACORNS,
+      // an acorn of this row: where it lies, how big it is, and how it's turned
       Array.from({ length: count }, (_, i) => [
         x - half + ((i + 0.5) / count) * half * 2 + between(r, -1.5, 1.5),
         y - 4 - up + between(r, -1.5, 1.5),
@@ -1183,6 +1189,7 @@ const ROOMS = {
       slab(0, 0, 200, 124, '#40604c') +
       area(
         Array.from({ length: 60 }, (_, i) => {
+          // a sprig of the wallpaper: two little leaves (every other row is half a step along)
           const [x, y] = [8 + (i % 12) * 17 + (Math.floor(i / 12) % 2) * 8.5, 14 + Math.floor(i / 12) * 15];
           return `M${x} ${y}Q${x - 4} ${y - 3} ${x - 3} ${y - 7}Q${x} ${y - 5} ${x} ${y}ZM${x} ${y}Q${x + 4} ${y - 3} ${x + 3} ${y - 7}Q${x} ${y - 5} ${x} ${y}Z`;
         }).join(''),
@@ -1272,6 +1279,7 @@ const ROOMS = {
         [47, 99, COATS.grey, 1.6],
         [78, 99, COATS.cream, 2.9],
       ].map(([x, y, coat, d]) =>
+        // (one of them, breathing; `d`: how many seconds ahead of the others)
         part('burrow-doze', [x - 24, y - 40, 48, 44], put(kit(coat), x, y, 0.86), { '--delay': `${-d}s` }, [
           x,
           y,
@@ -1386,6 +1394,7 @@ const ROOMS = {
       // garlic and mushrooms on strings
       line('M92 4V30M104 4V24', '#d9c48f', 0.7) +
       [12, 19, 26]
+        // one of the mushrooms on the string
         .map((y) =>
           area(
             `M88 ${y + 3}Q88 ${y - 1} 92 ${y - 3}Q96 ${y - 1} 96 ${y + 3}Q92 ${y + 6} 88 ${y + 3}Z`,
@@ -1438,6 +1447,7 @@ const ROOMS = {
           area('M135 74Q136 82 140 84H144Q139 80 138 74.5Z', '#8a94a2', 0.7) +
           line('M131 73Q128 74 129 77M159 73Q162 74 161 77', '#4a515c', 1.6)
       ),
+      // three wisps of steam, one after another
       ...[0, 1, 2].map((i) =>
         part(
           'burrow-steam',
@@ -1578,6 +1588,7 @@ const ROOMS = {
             '#d9b25a'
           )
       ),
+      // soap bubbles: where each comes up, when, how big it is, and how long it takes
       ...[
         [76, 0, 1, 5],
         [120, -2.2, 0.7, 4.4],
@@ -1612,6 +1623,7 @@ const ROOMS = {
         [153, 41.5, -2],
         [170, 39, -6],
       ]
+        // a little flag of the bunting
         .map(([x, y, a], i) =>
           turned(
             area(
@@ -1660,6 +1672,7 @@ const ROOMS = {
         [42, 45],
       ]
         .map(
+          // a candle's flame, and the lighter part inside it
           ([x, y]) =>
             area(
               `M${x} ${y - 9}C${x + 3} ${y - 5} ${x + 2.6} ${y} ${x} ${y}C${x - 2.6} ${y} ${x - 3} ${y - 5} ${x} ${y - 9}Z`,
@@ -1754,6 +1767,7 @@ const ROOMS = {
       ),
       part('', [106, 54, 48, 62], put(MINER, 126, 115, 1.08)),
       part('burrow-dig', [120, 52, 48, 50], put(MINER_ARM, 128, 90, 1.08), { '--d': '1.8s' }, [128, 90]),
+      // crumbs of earth that fly off at every stroke of the pickaxe
       ...[
         ['M0-1.5L1.6 0L0 1.7L-1.5 .2Z', 9, -14, 0],
         ['M0-1.2L1.3 .3L-.3 1.3L-1.4 0Z', -4, -19, 0.06],
@@ -1784,6 +1798,7 @@ const ROOMS = {
       // the pigeonholes
       slab(12, 18, 78, 78, '#7a4f29', 2) +
       Array.from({ length: 20 }, (_, i) => {
+        // one pigeonhole: empty, or with a letter in it that has its stamp on
         const [x, y] = [15 + (i % 5) * 14.7, 21 + Math.floor(i / 5) * 18.5];
         const full = [1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1][i];
         return (
@@ -1879,6 +1894,7 @@ const ROOMS = {
       ),
       part('', [40, 48, 48, 68], put(GARDENER, 64, 114, 1.04)),
       part('burrow-pour', [68, 62, 46, 38], put(WATERING, 74, 84, 0.86), { '--d': '3.4s' }, [74, 84]),
+      // drops from the watering can, one after another
       ...[0, 1, 2, 3].map((i) =>
         part(
           'burrow-drop',
@@ -2198,6 +2214,7 @@ const ROOM_CLIPS = `<clipPath id="burrow-room"><path d="${ROOM}"/></clipPath><cl
 /** Everything that moves in a room (or nook) whose corner is at (x, y), `k` px to its unit; `flip`: a room turned round, left for right. */
 const movesOf = ({ moves }, x, y, k, flip = false) =>
   moves
+    // one moving part, at its place on the screen (mirrored, in a room that's turned round)
     .map(({ cls, box: [a, b, w, h], inner, vars, about }) =>
       sprite(
         cls || 'burrow-still',
@@ -2270,6 +2287,8 @@ function burrowPlan(W, H) {
     const gap = 9 + Math.max(0, left) / list.length;
     let x = SHAFT + gap * 0.7;
     list.forEach((w, j) => {
+      // what goes here: a room (each in its turn, and the store where the tunnels end), a nook, or,
+      // once those have run out, something to find
       const at = side < 0 ? x : wideness - x - w;
       let kind = 'room';
       let name;
@@ -2350,6 +2369,7 @@ function burrowEarth(r, p) {
   /** The hill from `depth` px under the grass down, its top edge wavering by `q`. */
   const layer = (depth, q, colour) => {
     const pts = Array.from({ length: across + 1 }, (_, i) => {
+      // a point of its top edge: as far under the grass as the layer is, and a little uneven
       const x = (i / across) * W;
       return `${fx(x)} ${fx(sodAt(p, x) + depth + between(r, -q, q))}`;
     });
@@ -2540,6 +2560,7 @@ const LAWN_FLOWERS = [
     line(
       Array.from(
         { length: 12 },
+        // one of the clock's twelve hairs
         (_, i) =>
           `M0-19L${go(0, -19, i * 30, 4.2)
             .map(fx)
@@ -2589,6 +2610,7 @@ function oak(r, x, y, u, W) {
     [140, 0.22],
     [156, 0.27],
   ].forEach(
+    // an acorn, hanging from a bough by its stalk
     ([ax, ay], i) =>
       (hanging +=
         line(`M${ax} ${fx(-up + up * ay - 14)}v8`, '#4a3115', 0.8) +
@@ -2649,6 +2671,8 @@ function burrowLawn(r, p) {
       '#efe0c0',
       0.9 * k
     );
+  // each piece of washing: where it hangs on the line (which is lowest in its middle), and its
+  // drawing
   const washing = WASHING.map(([dx, art]) => [
     lx + dx * k,
     (ya + yb) / 2 - post + (2 + 3.5 * (1 - (dx / 48) ** 2)) * k,
@@ -2719,6 +2743,7 @@ function burrowTunnels(p) {
     }
   }
   shafts.forEach(({ x, y0, y1 }, i) => {
+    // a shaft's ladder: its two poles, and the rungs between them
     const [top, foot] = [
       (i ? y0 : sod - 2) - (i ? q * 0.2 : 0),
       y1 + (i === shafts.length - 1 ? 0 : q * 0.9),
@@ -2779,6 +2804,7 @@ function antTrail({ x0, x1, y0, y1 }, u) {
   const spots = LOADS.map(() => []);
   for (let at = -lot; at < long / u + lot; at += lot)
     LOADS.forEach((_, i) => {
+      // the ant with this load, at its place in the lot and on the slope
       const x = (at + i * 17 + (i % 2) * 3) * u;
       spots[i].push([x, slope * x, u * 0.95, (Math.atan(slope) * 180) / Math.PI]);
     });
@@ -2929,6 +2955,7 @@ function own(html, n = ++drawings) {
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

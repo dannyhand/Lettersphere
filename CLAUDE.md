@@ -76,6 +76,9 @@ change, or a new one is added.
   places: the server reads the English ones from `js/themes.js`.
 - Comments in plain English, saying why, not just what. Keep them true: fix a
   comment when the code it describes changes.
+- **Every function gets a comment**, and so do the longer ones without a name (in
+  a `.map()`, say). `node tools/claude/comments.mjs missing` lists the ones a
+  branch has left out.
 
 ## Things that are easy to miss
 

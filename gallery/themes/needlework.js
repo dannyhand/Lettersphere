@@ -76,6 +76,8 @@ function drawScene(r, W, H) {
   // what the needle sews, a piece for each stitch
   const work = samplers(p);
   work.forEach(({ x, y, skein, steps }, i) => {
+    // all the pieces of one flower, with what keepSewing needs to know about each: where the needle
+    // goes in for it, which flower it's of, and the colour of its thread
     const q = 26;
     for (const [art, [ax, ay], thread = skein] of steps)
       moves += sprite(
@@ -196,6 +198,7 @@ export function win(place) {
   scene.append(layer);
   onTheBeat(layer.getAnimations({ subtree: true }));
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layer.remove();
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -266,6 +269,9 @@ function drawWin(r, W, H) {
         ]
   )
     .map(([t, s, skein, wait]) => {
+      // a row that comes undone: its loops go, and a reel rolls along it and winds up the thread.
+      // t: how far down the screen it is; s: does the reel come from the left (1) or the right
+      // (-1)?
       const secs = 2.3;
       const vars = { '--t': `${wait}s`, '--d': `${secs}s` };
       const box = 46 * q;
@@ -383,6 +389,7 @@ export function needleAtWork(size) {
   const steps = sewingOrder(26, 8, 'gold', 'coral', 'cream');
   const q = 30 * k;
   const flower = steps
+    // (a piece of the flower, sewn already, with what keepSewing needs to know about it)
     .map(([art, [ax, ay]]) =>
       sprite('needlework-sewn needlework-done', x - q, y - q, q * 2, q * 2, '-30 -30 60 60', art).replace(
         '<div ',
@@ -636,6 +643,7 @@ function laid(pts, a, gap) {
   for (let x = Math.min(...xs) + gap * 0.5; x < Math.max(...xs); x += gap) {
     const cuts = [];
     turnedPts.forEach(([x0, y0], i) => {
+      // where the edge from this corner to the next one crosses the thread at x
       const [x1, y1] = turnedPts[(i + 1) % turnedPts.length];
       if (x0 <= x !== x1 <= x) cuts.push(y0 + ((x - x0) / (x1 - x0)) * (y1 - y0));
     });
@@ -989,6 +997,7 @@ const HARE = [
   knots([[-34, -11]], 'cream', 6.5) +
     line(
       Array.from({ length: 22 }, (_, i) => {
+        // one stitch of the tail, from near its middle out
         const [x, y] = go(-35, -11, i * 16.4, 8.5 + (i % 3));
         const [p, q] = go(-35, -11, i * 16.4, 2.5);
         return `M${tenth(p)} ${tenth(q)}L${tenth(x)} ${tenth(y)}`;
@@ -1075,17 +1084,17 @@ const stamp = (name, x, y, q = 1, a = 0, flip = 1) =>
 
 // What's sewn more than once: drawn here, and stamped where it's wanted.
 const SEWN = {
-  leaf: () => leaf(34, 19, 'leaf'),
-  moss: () => leaf(34, 19, 'moss'),
-  rose: () => rosette(34, 8, 'coral', 'gold', 'cream'),
-  blue: () => rosette(22, 6, 'sky', 'cream', 'gold'),
-  pinks: () => rosette(26, 7, 'pink', 'coral', 'gold'),
-  daisy: () => daisy(19, 12, 'cream', 'gold'),
-  tulip: () => tulip('coral', 'orange', 'gold'),
-  violet: () => tulip('blue', 'sky', 'cream'),
-  bud: () => bud('pink', 'leaf'),
-  golden: () => bud('gold', 'moss'),
-  bell: () => bell('sky', 'gold'),
+  leaf: () => leaf(34, 19, 'leaf'), // a leaf
+  moss: () => leaf(34, 19, 'moss'), // the same leaf in moss green
+  rose: () => rosette(34, 8, 'coral', 'gold', 'cream'), // a big coral rose
+  blue: () => rosette(22, 6, 'sky', 'cream', 'gold'), // a small sky-blue flower
+  pinks: () => rosette(26, 7, 'pink', 'coral', 'gold'), // a pink one, a little bigger
+  daisy: () => daisy(19, 12, 'cream', 'gold'), // a daisy
+  tulip: () => tulip('coral', 'orange', 'gold'), // a coral tulip
+  violet: () => tulip('blue', 'sky', 'cream'), // the same tulip in blue
+  bud: () => bud('pink', 'leaf'), // a pink bud
+  golden: () => bud('gold', 'moss'), // a golden bud
+  bell: () => bell('sky', 'gold'), // a bellflower
 };
 
 /** Points along a stem that winds from (x0, y0) to (x1, y1), `q` to each side, `n` bends. */
@@ -1094,6 +1103,7 @@ function winding(x0, y0, x1, y1, q, n) {
   const [dx, dy] = [x1 - x0, y1 - y0];
   const far = Math.hypot(dx, dy);
   return Array.from({ length: steps + 1 }, (_, i) => {
+    // the point a part `t` of the way along: on the straight line, moved to one side of it
     const t = i / steps;
     const off = Math.sin(t * Math.PI * n) * q;
     return [x0 + dx * t - (dy / far) * off, y0 + dy * t + (dx / far) * off];
@@ -1240,6 +1250,8 @@ const HEART = (() => {
   /** The part of the heart between x0 and x1. */
   const slice = (x0, x1) => laid(whole, 0, THREAD * 0.92).filter(([x]) => x >= x0 && x < x1);
   return [-18, -10.5, -3.6, 3.6, 10.5].map((x0, i) => {
+    // one band from x0 on, in pink or coral by turns: its stitches, and where the needle goes in
+    // for it
     const list = slice(x0, x0 + 7.3);
     const [dark, thread, light] = SKEINS[i % 2 ? 'coral' : 'pink'];
     const mid = list[Math.floor(list.length / 2)];
@@ -1348,8 +1360,10 @@ function keepSewing(box) {
       { duration: STITCH }
     );
     wait(STITCH * 0.42, () => {
+      // (the needle is under the cloth now) out at the piece's place
       goTo(pieces[i]);
       wait(STITCH * 0.2, () => {
+        // up again: what it has sewn is there
         pieces[i].classList.add('needlework-done');
         wait(STITCH * 0.38, () => next(i + 1));
       });
@@ -1374,6 +1388,7 @@ function keepSewing(box) {
     wait(1600, () => next(0));
   };
   unpick();
+  // (what stops it)
   return () => {
     clearTimeout(timer);
     moving?.cancel();
@@ -1396,6 +1411,7 @@ const flutterer = (x, y, q, far, secs, delay) =>
       '--delay': `${delay}s`,
     },
     [1, -1]
+      // the wing on the right (1) and the one on the left (-1)
       .map((s) =>
         sprite(
           'needlework-wingbeat',
@@ -1497,6 +1513,7 @@ function own(html, n = ++drawings) {
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -1552,6 +1569,7 @@ function mix(a, b, t) {
   const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
   const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
   return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
     Math.round(v + (B[i] - v) * t)
       .toString(16)
       .padStart(2, '0')

@@ -248,6 +248,13 @@ backgroundFiles.forEach(load);
 
 /** A piece of a module's text. */
 const textIn = (module, node) => module.src.slice(node.start, node.end);
+/** A function's body as a block: `{ return ...; }` for one that's `=> ...`, with the comment before that. */
+function blockOf(module, fn) {
+  if (fn.body.type === 'BlockStatement') return textIn(module, fn.body);
+  const after = fn.params.at(-1)?.end ?? fn.start;
+  const said = module.comments.filter((c) => c.start >= after && c.end <= fn.body.start);
+  return `{\n${said.map((c) => `  ${textIn(module, c)}\n`).join('')}  return ${textIn(module, fn.body)};\n}`;
+}
 /** The name of an entry in a table. */
 const keyOf = (p) => p.key?.name ?? p.key?.value;
 /** This theme's entry in any of the tables whose names end so (…DESIGNS, …WINS, …SEEDS). */
@@ -296,12 +303,7 @@ function functionOf(p, module) {
   const fn = node.type === 'VariableDeclaration' ? node.declarations[0].init : node;
   uses(node).forEach((n) => take(module, n));
   const params = fn.params.map((q) => textIn(module, q)).join(', ');
-  const whole = fn.body.type === 'BlockStatement';
-  return {
-    params,
-    comment,
-    body: whole ? textIn(module, fn.body) : `{\n  return ${textIn(module, fn.body)};\n}`,
-  };
+  return { params, comment, body: blockOf(module, fn) };
 }
 
 /** The same, for a scene or a win in the recipe: its comment, and then the body in { }. */
@@ -320,6 +322,7 @@ const scene = painted
 // scene is on the page. Here background() gives the html, and begin() does what `after` does.
 let starter = null;
 scene.body = scene.body.replace(/return \{ html: (\w+), after: (\w+) \};/, (_, html, after) => {
+  // (only the html is left here to return)
   starter = after;
   return `return ${html};`;
 });
@@ -439,6 +442,7 @@ function change(code) {
 /** `const { W, H, M, wide } = view();` without W and H, which are given: only the two worked out from them. */
 const measured = (code) =>
   code.replace(/\n(\s*)const \{ ([^}]*) \} = view\(\);/, (_, indent, list) => {
+    // (and only if the code asked for them)
     const names = list.split(',').map((name) => name.trim());
     return (
       (names.includes('M') ? `\n${indent}const M = Math.min(W, H);` : '') +
@@ -498,6 +502,7 @@ const tint = (name, pct) => \`color-mix(in srgb, var(--\${name}) \${pct}%, trans
 function seeded(seed) {
   let a = seed;
   return () => {
+    // the next number (this way of making them is called mulberry32)
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -558,8 +563,7 @@ function plain(top) {
   if (!early.has(top.name) || arrow?.type !== 'ArrowFunctionExpression')
     return change(src.slice(top.start, top.end));
   const params = arrow.params.map((p) => src.slice(p.start, p.end)).join(', ');
-  const body = src.slice(arrow.body.start, arrow.body.end);
-  const block = arrow.body.type === 'BlockStatement' ? body : `{\n  return ${body};\n}`;
+  const block = blockOf(load(top.file), arrow);
   return change(`${src.slice(top.start, top.outer.start)}function ${top.name}(${params}) ${block}`);
 }
 /** A helper from HELPERS, also as a function declaration where it's needed early. */
@@ -620,6 +624,7 @@ const playInLots = `${readLayout}  // The win's pieces come in lots, as some go 
   // are the places of the first ones; what's left goes on top of it all.
   const places = [${inHere.map((place) => `'${place}'`).join(', ')}];
   const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    // (one lot, in a layer of its own at its place)
     const layer = document.createElement('div');
     layer.className = '${id}-win';
     layer.innerHTML = own(lot, scene.dataset.n);
@@ -628,6 +633,7 @@ const playInLots = `${readLayout}  // The win's pieces come in lots, as some go 
     return layer;
   });
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layers.forEach((layer) => layer.remove());
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -638,6 +644,7 @@ ${readLayout}  layer.innerHTML = own(drawWin(seeded(Math.random() * 1e9), scene.
   ${inHere.length ? `scene.querySelector('${inHere[0]}').append(layer);` : 'scene.append(layer);'}
   onTheBeat(layer.getAnimations({ subtree: true }));
   setTimeout(() => {
+    // (over: the pieces come off, and the scene can play its win again)
     layer.remove();
     delete scene.dataset.win;
   }, WIN_MS + 100);
@@ -904,6 +911,7 @@ for (const rule of sheets) {
   }
   const selectors = rule.head.split(/,(?![^()]*\))/).map((s) => s.trim());
   const kept = selectors.filter((s) => {
+    // (all of its classes are used here)
     const classes = classesIn(s).filter((c) => c !== 'reduce-motion');
     return classes.length && classes.every((c) => used.has(c));
   });
@@ -970,6 +978,7 @@ const usesColour = (name) =>
 const colourLines = Object.keys(VARIABLES)
   .filter(usesColour)
   .map((name) => `  --${name}: ${VARIABLES[name]};`);
+// (the rules for less motion, changed like the rest)
 const stillRules = reduced.map((rule) => ({
   selectors: rule.selectors.map(changeSelector),
   body: changeCss(rule.body),
@@ -1083,6 +1092,7 @@ const SIGNS = {
   'reads colours off the page': /getComputedStyle/,
 };
 js.split('\n').forEach((line, i) => {
+  // a line of the finished script: does it name one of the game's files, or show one of these signs?
   if (i > 30 && /\bjs\/|css\//.test(line))
     notes.push(`names a file of the game's: ${line.trim().slice(0, 110)}`);
   if (/matchMedia|^\/\//.test(line)) return;
@@ -1114,6 +1124,7 @@ for (const kind of ['js', 'css'])
 
 if (checking) {
   const old = ['js', 'css'].filter((kind) => {
+    // (a file that isn't there, or isn't what's made now)
     const file = path.join(THEMES, `${id}.${kind}`);
     return !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== files[kind];
   });

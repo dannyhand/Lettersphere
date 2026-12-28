@@ -34,6 +34,7 @@ export function nest(size) {
     );
   let [eggs, babies] = ['', ''];
   EGGS.forEach(([dx, dy, s, lean, whose], i) => {
+    // an egg at its place in the nest, and the baby that comes out of it in hatch()
     const at = [x + dx * w, y + dy * w, (w / 100) * s];
     eggs += eggAt(...at, whose, {
       '--turn': deg(lean),

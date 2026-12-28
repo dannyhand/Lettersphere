@@ -551,6 +551,7 @@ function acornHeap(r, x, y, w, h) {
     const count = Math.max(1, Math.round((half * 2) / 10.5));
     heap += copies(
       ACORNS,
+      // an acorn of this row: where it lies, how big it is, and how it's turned
       Array.from({ length: count }, (_, i) => [
         x - half + ((i + 0.5) / count) * half * 2 + between(r, -1.5, 1.5),
         y - 4 - up + between(r, -1.5, 1.5),
@@ -751,6 +752,7 @@ const ROOMS = {
       slab(0, 0, 200, 124, '#40604c') +
       area(
         Array.from({ length: 60 }, (_, i) => {
+          // a sprig of the wallpaper: two little leaves (every other row is half a step along)
           const [x, y] = [8 + (i % 12) * 17 + (Math.floor(i / 12) % 2) * 8.5, 14 + Math.floor(i / 12) * 15];
           return `M${x} ${y}Q${x - 4} ${y - 3} ${x - 3} ${y - 7}Q${x} ${y - 5} ${x} ${y}ZM${x} ${y}Q${x + 4} ${y - 3} ${x + 3} ${y - 7}Q${x} ${y - 5} ${x} ${y}Z`;
         }).join(''),
@@ -840,6 +842,7 @@ const ROOMS = {
         [47, 99, COATS.grey, 1.6],
         [78, 99, COATS.cream, 2.9],
       ].map(([x, y, coat, d]) =>
+        // (one of them, breathing; `d`: how many seconds ahead of the others)
         part('bz-doze', [x - 24, y - 40, 48, 44], put(kit(coat), x, y, 0.86), { '--delay': `${-d}s` }, [x, y])
       ),
       // the quilts over them, with the near side of the bunk
@@ -951,6 +954,7 @@ const ROOMS = {
       // garlic and mushrooms on strings
       line('M92 4V30M104 4V24', '#d9c48f', 0.7) +
       [12, 19, 26]
+        // one of the mushrooms on the string
         .map((y) =>
           area(
             `M88 ${y + 3}Q88 ${y - 1} 92 ${y - 3}Q96 ${y - 1} 96 ${y + 3}Q92 ${y + 6} 88 ${y + 3}Z`,
@@ -1003,6 +1007,7 @@ const ROOMS = {
           area('M135 74Q136 82 140 84H144Q139 80 138 74.5Z', '#8a94a2', 0.7) +
           line('M131 73Q128 74 129 77M159 73Q162 74 161 77', '#4a515c', 1.6)
       ),
+      // three wisps of steam, one after another
       ...[0, 1, 2].map((i) =>
         part(
           'bz-steam',
@@ -1137,6 +1142,7 @@ const ROOMS = {
             '#d9b25a'
           )
       ),
+      // soap bubbles: where each comes up, when, how big it is, and how long it takes
       ...[
         [76, 0, 1, 5],
         [120, -2.2, 0.7, 4.4],
@@ -1171,6 +1177,7 @@ const ROOMS = {
         [153, 41.5, -2],
         [170, 39, -6],
       ]
+        // a little flag of the bunting
         .map(([x, y, a], i) =>
           turned(
             area(
@@ -1219,6 +1226,7 @@ const ROOMS = {
         [42, 45],
       ]
         .map(
+          // a candle's flame, and the lighter part inside it
           ([x, y]) =>
             area(
               `M${x} ${y - 9}C${x + 3} ${y - 5} ${x + 2.6} ${y} ${x} ${y}C${x - 2.6} ${y} ${x - 3} ${y - 5} ${x} ${y - 9}Z`,
@@ -1313,6 +1321,7 @@ const ROOMS = {
       ),
       part('', [106, 54, 48, 62], put(MINER, 126, 115, 1.08)),
       part('bz-dig', [120, 52, 48, 50], put(MINER_ARM, 128, 90, 1.08), { '--d': '1.8s' }, [128, 90]),
+      // crumbs of earth that fly off at every stroke of the pickaxe
       ...[
         ['M0-1.5L1.6 0L0 1.7L-1.5 .2Z', 9, -14, 0],
         ['M0-1.2L1.3 .3L-.3 1.3L-1.4 0Z', -4, -19, 0.06],
@@ -1343,6 +1352,7 @@ const ROOMS = {
       // the pigeonholes
       slab(12, 18, 78, 78, '#7a4f29', 2) +
       Array.from({ length: 20 }, (_, i) => {
+        // one pigeonhole: empty, or with a letter in it that has its stamp on
         const [x, y] = [15 + (i % 5) * 14.7, 21 + Math.floor(i / 5) * 18.5];
         const full = [1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1][i];
         return (
@@ -1432,6 +1442,7 @@ const ROOMS = {
       ),
       part('', [40, 48, 48, 68], put(GARDENER, 64, 114, 1.04)),
       part('bz-pour', [68, 62, 46, 38], put(WATERING, 74, 84, 0.86), { '--d': '3.4s' }, [74, 84]),
+      // drops from the watering can, one after another
       ...[0, 1, 2, 3].map((i) =>
         part(
           'bz-drop',
@@ -1749,6 +1760,7 @@ const ROOM_CLIPS = `<clipPath id="bz-room"><path d="${ROOM}"/></clipPath><clipPa
 /** Everything that moves in a room (or nook) whose corner is at (x, y), `k` px to its unit; `flip`: a room turned round, left for right. */
 const movesOf = ({ moves }, x, y, k, flip = false) =>
   moves
+    // one moving part, at its place on the screen (mirrored, in a room that's turned round)
     .map(({ cls, box: [a, b, w, h], inner, vars, about }) =>
       sprite(
         cls || 'bz-still',
@@ -1819,6 +1831,8 @@ function burrowPlan() {
     const gap = 9 + Math.max(0, left) / list.length;
     let x = SHAFT + gap * 0.7;
     list.forEach((w, j) => {
+      // what goes here: a room (each in its turn, and the store where the tunnels end), a nook, or,
+      // once those have run out, something to find
       const at = side < 0 ? x : wideness - x - w;
       let kind = 'room';
       let name;
@@ -1899,6 +1913,7 @@ function burrowEarth(r, p) {
   /** The hill from `depth` px under the grass down, its top edge wavering by `q`. */
   const layer = (depth, q, colour) => {
     const pts = Array.from({ length: across + 1 }, (_, i) => {
+      // a point of its top edge: as far under the grass as the layer is, and a little uneven
       const x = (i / across) * W;
       return `${fx(x)} ${fx(sodAt(p, x) + depth + between(r, -q, q))}`;
     });
@@ -2086,6 +2101,7 @@ const LAWN_FLOWERS = [
     line(
       Array.from(
         { length: 12 },
+        // one of the clock's twelve hairs
         (_, i) =>
           `M0-19L${go(0, -19, i * 30, 4.2)
             .map(fx)
@@ -2135,6 +2151,7 @@ function oak(r, x, y, u, W) {
     [140, 0.22],
     [156, 0.27],
   ].forEach(
+    // an acorn, hanging from a bough by its stalk
     ([ax, ay], i) =>
       (hanging +=
         line(`M${ax} ${fx(-up + up * ay - 14)}v8`, '#4a3115', 0.8) +
@@ -2195,6 +2212,8 @@ function burrowLawn(r, p) {
       '#efe0c0',
       0.9 * k
     );
+  // each piece of washing: where it hangs on the line (which is lowest in its middle), and its
+  // drawing
   const washing = WASHING.map(([dx, art]) => [
     lx + dx * k,
     (ya + yb) / 2 - post + (2 + 3.5 * (1 - (dx / 48) ** 2)) * k,
@@ -2265,6 +2284,7 @@ function burrowTunnels(p) {
     }
   }
   shafts.forEach(({ x, y0, y1 }, i) => {
+    // a shaft's ladder: its two poles, and the rungs between them
     const [top, foot] = [
       (i ? y0 : sod - 2) - (i ? q * 0.2 : 0),
       y1 + (i === shafts.length - 1 ? 0 : q * 0.9),
@@ -2324,6 +2344,7 @@ function antTrail({ x0, x1, y0, y1 }, u) {
   const spots = LOADS.map(() => []);
   for (let at = -lot; at < long / u + lot; at += lot)
     LOADS.forEach((_, i) => {
+      // the ant with this load, at its place in the lot and on the slope
       const x = (at + i * 17 + (i % 2) * 3) * u;
       spots[i].push([x, slope * x, u * 0.95, (Math.atan(slope) * 180) / Math.PI]);
     });
@@ -2393,6 +2414,7 @@ function burrow(r) {
   still += lawn.art;
   p.hills = lawn.hills;
   let moves = lawn.washing
+    // a piece of washing, swinging on its line
     .map(([x, y, k, art], i) =>
       sprite('bz-swing', x - 14 * k, y - k, 28 * k, 24 * k, '-14 -1 28 24', art, {
         '--turn': '4deg',
@@ -2404,6 +2426,7 @@ function burrow(r) {
     .join('');
   moves += tunnels.map((t) => antTrail(t, u)).join('');
   p.hills.slice(0, p.looking).forEach(
+    // a mole that looks out of its hole now and then
     ([x, y], i) =>
       (moves += moleHole(x, y, u, 'bz-peek', MOLE_HATS[i ? 0 : 4], {
         '--d': `${15 + i * 4}s`,
@@ -2536,6 +2559,7 @@ function burrowWin(r) {
   hills.slice(looking).forEach(([x, y], i) => {
     const t = 0.15 + ((i * 2) % 5) * 0.16;
     const bits = Array.from({ length: 9 }, () => {
+      // a bit of the earth it throws up: how far that flies, how big it is, and its look
       const [bx, by] = go(0, 0, between(r, -62, 62), u * between(r, 10, 34));
       return [bx, by, u * between(r, 3, 6.5), dot('#a87f42', '122, 88, 38', 1)];
     });
@@ -2593,6 +2617,7 @@ function laid(pts, a, gap) {
   for (let x = Math.min(...xs) + gap * 0.5; x < Math.max(...xs); x += gap) {
     const cuts = [];
     turnedPts.forEach(([x0, y0], i) => {
+      // where the edge from this corner to the next one crosses the thread at x
       const [x1, y1] = turnedPts[(i + 1) % turnedPts.length];
       if (x0 <= x !== x1 <= x) cuts.push(y0 + ((x - x0) / (x1 - x0)) * (y1 - y0));
     });
@@ -2918,6 +2943,7 @@ const HARE = [
   knots([[-34, -11]], 'cream', 6.5) +
     line(
       Array.from({ length: 22 }, (_, i) => {
+        // one stitch of the tail, from near its middle out
         const [x, y] = go(-35, -11, i * 16.4, 8.5 + (i % 3));
         const [p, q] = go(-35, -11, i * 16.4, 2.5);
         return `M${tenth(p)} ${tenth(q)}L${tenth(x)} ${tenth(y)}`;
@@ -3002,17 +3028,17 @@ const stamp = (name, x, y, q = 1, a = 0, flip = 1) =>
 
 // What's sewn more than once: drawn here, and stamped where it's wanted.
 const SEWN = {
-  leaf: () => leaf(34, 19, 'leaf'),
-  moss: () => leaf(34, 19, 'moss'),
-  rose: () => rosette(34, 8, 'coral', 'gold', 'cream'),
-  blue: () => rosette(22, 6, 'sky', 'cream', 'gold'),
-  pinks: () => rosette(26, 7, 'pink', 'coral', 'gold'),
-  daisy: () => daisy(19, 12, 'cream', 'gold'),
-  tulip: () => tulip('coral', 'orange', 'gold'),
-  violet: () => tulip('blue', 'sky', 'cream'),
-  bud: () => bud('pink', 'leaf'),
-  golden: () => bud('gold', 'moss'),
-  bell: () => bell('sky', 'gold'),
+  leaf: () => leaf(34, 19, 'leaf'), // a leaf
+  moss: () => leaf(34, 19, 'moss'), // the same leaf in moss green
+  rose: () => rosette(34, 8, 'coral', 'gold', 'cream'), // a big coral rose
+  blue: () => rosette(22, 6, 'sky', 'cream', 'gold'), // a small sky-blue flower
+  pinks: () => rosette(26, 7, 'pink', 'coral', 'gold'), // a pink one, a little bigger
+  daisy: () => daisy(19, 12, 'cream', 'gold'), // a daisy
+  tulip: () => tulip('coral', 'orange', 'gold'), // a coral tulip
+  violet: () => tulip('blue', 'sky', 'cream'), // the same tulip in blue
+  bud: () => bud('pink', 'leaf'), // a pink bud
+  golden: () => bud('gold', 'moss'), // a golden bud
+  bell: () => bell('sky', 'gold'), // a bellflower
 };
 
 /** Points along a stem that winds from (x0, y0) to (x1, y1), `q` to each side, `n` bends. */
@@ -3021,6 +3047,7 @@ function winding(x0, y0, x1, y1, q, n) {
   const [dx, dy] = [x1 - x0, y1 - y0];
   const far = Math.hypot(dx, dy);
   return Array.from({ length: steps + 1 }, (_, i) => {
+    // the point a part `t` of the way along: on the straight line, moved to one side of it
     const t = i / steps;
     const off = Math.sin(t * Math.PI * n) * q;
     return [x0 + dx * t - (dy / far) * off, y0 + dy * t + (dx / far) * off];
@@ -3166,6 +3193,8 @@ const HEART = (() => {
   /** The part of the heart between x0 and x1. */
   const slice = (x0, x1) => laid(whole, 0, THREAD * 0.92).filter(([x]) => x >= x0 && x < x1);
   return [-18, -10.5, -3.6, 3.6, 10.5].map((x0, i) => {
+    // one band from x0 on, in pink or coral by turns: its stitches, and where the needle goes in
+    // for it
     const list = slice(x0, x0 + 7.3);
     const [dark, thread, light] = SKEINS[i % 2 ? 'coral' : 'pink'];
     const mid = list[Math.floor(list.length / 2)];
@@ -3274,8 +3303,10 @@ function keepSewing(box) {
       { duration: STITCH }
     );
     wait(STITCH * 0.42, () => {
+      // (the needle is under the cloth now) out at the piece's place
       goTo(pieces[i]);
       wait(STITCH * 0.2, () => {
+        // up again: what it has sewn is there
         pieces[i].classList.add('bz-done');
         wait(STITCH * 0.38, () => next(i + 1));
       });
@@ -3300,6 +3331,7 @@ function keepSewing(box) {
     wait(1600, () => next(0));
   };
   unpick();
+  // (what stops it)
   return () => {
     clearTimeout(timer);
     moving?.cancel();
@@ -3322,6 +3354,7 @@ const flutterer = (x, y, q, far, secs, delay) =>
       '--delay': `${delay}s`,
     },
     [1, -1]
+      // the wing on the right (1) and the one on the left (-1)
       .map((s) =>
         sprite(
           'bz-wingbeat',
@@ -3365,6 +3398,8 @@ function needlework(r) {
   // what the needle sews, a piece for each stitch
   const work = samplers(p);
   work.forEach(({ x, y, skein, steps }, i) => {
+    // all the pieces of one flower, with what keepSewing needs to know about each: where the needle
+    // goes in for it, which flower it's of, and the colour of its thread
     const q = 26;
     for (const [art, [ax, ay], thread = skein] of steps)
       moves += sprite(
@@ -3550,6 +3585,9 @@ function needleworkWin(r) {
         ]
   )
     .map(([t, s, skein, wait]) => {
+      // a row that comes undone: its loops go, and a reel rolls along it and winds up the thread.
+      // t: how far down the screen it is; s: does the reel come from the left (1) or the right
+      // (-1)?
       const secs = 2.3;
       const vars = { '--t': `${wait}s`, '--d': `${secs}s` };
       const box = 46 * q;
@@ -3722,6 +3760,7 @@ function lettered(text, x, y, q, to = 0) {
   let at = x - wordsWide(text, q) * to;
   return [...text]
     .map((c) => {
+      // one letter, at its place; the next one starts where it ends
       const [w, d] = STROKES[c] ?? [2, ''];
       const letter = moved(d, at, y - q, q / 6);
       at += ((w + LETTER_GAP) * q) / 6;
@@ -3877,6 +3916,7 @@ const CAT_AWAKE = catHead(
 );
 const CAT_PAWS = [34, 53]
   .map(
+    // one of the two front paws
     (x) =>
       disc(x, -1.5, 8, CAT_FUR[1], 4.8) +
       disc(x, -2.2, 7.6, CAT_FUR[3], 4.3) +
@@ -4257,6 +4297,7 @@ function morseWritten(x, y, q) {
   const signs = MORSE.split(' ');
   return [signs.slice(0, 6), signs.slice(6)]
     .map((row, i) => {
+      // one of the two rows, with its middle at x
       let [d, at] = ['', 0];
       for (const c of row.join(' ')) {
         if (c !== ' ') d += `M${tenth(at)} 0h${c === '-' ? tenth(q * 2.2) : 0.01}`;
@@ -4289,6 +4330,7 @@ const INSTRUMENTS = {
       line('M-43 26H43', '#0a0a06', 1) +
       line('M-43 45.5H43', '#7d7e58', 0.8, 0.8) +
       morseWritten(0, 35.5, 1.8),
+    // the eye's two lids, which open and close over its light, and the lamp while it's sending
     moves: (x, y, k) => {
       const q = 21 * k;
       const half = '<path d="M-1-19.5H0A19.5 19.5 0 0 1 0 19.5H-1Z" style="fill:url(#bz-target)"/>';
@@ -4337,6 +4379,7 @@ const INSTRUMENTS = {
       line(
         [-26, -13, 0, 13, 26]
           .map((v) => {
+            // a line down and a line across, as long as the round glass has room for
             const c = Math.sqrt(38 * 38 - v * v);
             return `M${v} ${fx(-c)}V${fx(c)}M${fx(-c)} ${v}H${fx(c)}`;
           })
@@ -4345,6 +4388,7 @@ const INSTRUMENTS = {
         0.7,
         0.28
       ),
+    // the wave, on its way across the glass
     moves: (x, y, k) => {
       const q = 39 * k;
       // a wave that swells and shrinks: it's the same again after one width of the screen
@@ -4367,6 +4411,7 @@ const INSTRUMENTS = {
       line(marks(0, 0, evenly(0, 354, 60), 47, 50.5), CREAM, 0.9, 0.7) +
       line(marks(0, 0, evenly(0, 330, 12), 47, 53), CREAM, 1.5, 0.9) +
       disc(3, 7, 42, '#0c0d05', 42, 0.55),
+    // the knob, and its shine, which stays where it is while the knob turns
     moves: (x, y, k) => {
       // (its edge has scallops for the fingers, and there's a dimple to spin it by)
       const rim = `M${Array.from(
@@ -4488,6 +4533,7 @@ const CITIES = {
 function lands(x, y, s, from = 0, to = ACROSS) {
   let d = '';
   LANDS.forEach((row, j) => {
+    // one row of the map: a hex digit for every four bits of it, each land (1) or sea (0)
     for (let i = from; i < to; i++)
       if ((parseInt(row[i >> 2], 16) >> (3 - (i & 3))) & 1)
         d += `M${tenth(x + (i + 0.5) * s)} ${tenth(y + (j + 0.5) * s)}h.01`;
@@ -4734,6 +4780,7 @@ const EARPHONES =
   line('M-17.5-44C-10-54 10-54 17.5-44', '#8a7350', 1.2) +
   [-1, 1]
     .map(
+      // one of the two earphones
       (s) =>
         slab(s * 22 - 3, -34, 6, 14, 'url(#bz-chrome)', 1.5) +
         disc(s * 23, -14, 13, '#15140f') +
@@ -4879,6 +4926,7 @@ function transmit(box) {
   const frames = (on, off) => {
     let at = 0;
     const list = signs.map(([n, lit]) => {
+      // the lamp is on or off from here on, for as long as this sign takes
       const frame = { ...(lit ? on : off), offset: at / total, easing: 'steps(1, end)' };
       at += n;
       return frame;
@@ -4896,6 +4944,7 @@ function transmit(box) {
         iterations: Infinity,
       })
     );
+  // (what stops it)
   return () => sending.forEach((animation) => animation.cancel());
 }
 
@@ -4977,6 +5026,7 @@ function roundTheWorld(map, t) {
   // the signals, and a ring wherever one lands
   const [q, secs] = [Math.max(7, map.s * 2.1), 0.42];
   ROUTES.forEach((route, i) => {
+    // a signal goes from city to city along this route, in a colour of its own
     const colour = ['#7dffa0', '#ffc65c', '#8fe6ff', '#ff9a6b', '#d6ff7a'][i];
     for (let j = 1; j < route.length; j++) {
       const off = t + 0.15 + (j - 1) * secs + i * 0.04;
@@ -5009,6 +5059,7 @@ function shortwaveWin() {
   // waves going out from the first city, over everything
   const [hx, hy] = CITIES[ROUTES[0][0]];
   const waves = rings(
+    // three waves: where they start, when, their colour, and how thick they are
     [0, 0.4, 0.8].map((late, i) => [
       fx(map.x + hx * map.s),
       fx(map.y + hy * map.s),
