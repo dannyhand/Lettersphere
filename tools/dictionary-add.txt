@@ -1,5 +1,6 @@
 # Words added to the dictionary by hand, with the meaning the game shows for each:
-# names from fantasy and sci-fi stories and games, and a few short everyday words.
+# names from fantasy and sci-fi stories and games, a few short everyday words, and
+# any word that should have only our meaning.
 #
 #   word, plural | part of speech | meaning
 #
@@ -21,6 +22,10 @@ nerd | noun | Someone deeply interested in a subject or hobby.
 noice | adjective | Nice.
 org, orgs | noun | Short for organization.
 rom, roms | noun | Read-only memory, an electronics component.
+
+# ---- Words that Wiktionary's page gives another meaning first ----
+# (only ours is shown, with no link to that page)
+intercourse | noun | Communication or dealings between people, groups or countries.
 
 # ---- Dungeons & Dragons ----
 aarakocra | noun | A bird person who can fly, in Dungeons & Dragons.

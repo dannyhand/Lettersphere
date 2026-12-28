@@ -22,6 +22,8 @@ accompanied | verb | simple past and past participle of accompany
 accompany | verb | To go somewhere together with someone.
 accompanying | verb | present participle and gerund of accompany
 accomplished | adjective | Very good at something, after a lot of practice.
+according | preposition | With "to" after it: as someone says, or as something shows.
+accordingly | adverb | In a way that fits what has just happened or been said.
 account | noun | Money that you keep at a bank; also, what you sign in with on a website.
 accountant | noun | A person whose job is to keep a company's money records in order.
 acoustic | adjective | Of a guitar, played without electricity; also, having to do with sound.
@@ -30,6 +32,7 @@ acronym | noun | A word made from the first letters of other words, such as NASA
 act | verb | To do something; also, to play a part in a film or a play.
 acting | noun | Playing a part in a film or on a stage.
 activate | verb | To switch something on, or to make it start working.
+actor | noun | A person who plays a part in a film or on a stage.
 actual | adjective | Real; that exists and is not just an idea.
 acute | adjective | Sharp or severe; of an angle, smaller than a right angle.
 addition | noun | Something extra that is put with the rest; also, finding what numbers make together.
@@ -40,6 +43,7 @@ advance | verb | To move forward.
 adventure | noun | An exciting trip or experience, often with some danger.
 advert | noun | A short film, a picture or a notice that tries to sell you something.
 aerial | adjective | From or in the air, such as a photo taken from a plane.
+agony | noun | Very great pain.
 agricultural | adjective | Of or for farming.
 aids | verb | third-person singular simple present indicative of aid
 alarmed | adjective | Suddenly afraid or worried.
@@ -297,6 +301,7 @@ corporate | adjective | Of or for a large company.
 cough | verb | To push air out of the lungs suddenly and loudly, as when you have a cold.
 could | verb | simple past of can
 counter | noun | The long, flat surface in a shop or a kitchen.
+country | noun | A land with its own government, such as Mexico or Japan.
 county | noun | A part of a state, with its own local government.
 course | noun | A set of lessons about a subject; also, one part of a meal.
 court | noun | The place where a judge hears cases; also, the area where tennis is played.
@@ -308,6 +313,7 @@ creator | noun | A person who makes something new.
 credit | noun | Praise for something that you did; also, buying now and paying later.
 crisp | adjective | Firm, dry and easy to break, like a fresh cracker.
 critical | adjective | Very important; also, saying what is wrong with something.
+cross | noun | A shape made of two lines that go over each other, such as a plus sign.
 crossing | noun | A place to go over a road, a river or a railroad.
 crossroad | noun | A place where two streets meet and go on.
 crush | verb | To press something so hard that it breaks or goes flat.
@@ -320,6 +326,7 @@ current | noun | The flow of water in a river, or of electricity in a wire.
 cursor | noun | The small sign on a computer screen that shows where you are typing or pointing.
 cuts | verb | third-person singular simple present indicative of cut
 cutting | verb | present participle and gerund of cut
+cycling | noun | Riding a bike, as a sport or to get around.
 cylinder | noun | A shape like a can or a tube.
 dares | verb | third-person singular simple present indicative of dare
 dash | verb | To run somewhere in a hurry.
@@ -356,6 +363,7 @@ devises | verb | third-person singular simple present indicative of devise
 diagnostic | adjective | Used to find out what illness someone has, or what is wrong with a machine.
 dialect | noun | A way of speaking a language that is used in one area.
 dice | noun | Small cubes with dots on their sides, thrown in games.
+dig | verb | To make a hole in the ground, for example with a shovel.
 digest | verb | To turn food in your stomach into something that your body can use.
 digit | noun | One of the numbers from 0 to 9; also, a finger or a toe.
 digital | adjective | Stored or shown as numbers, as in computers and modern clocks.
@@ -427,6 +435,7 @@ equality | noun | Having the same rights and being treated the same way.
 equals | verb | third-person singular simple present indicative of equal
 equipment | noun | The tools and other things that you need for a job or a sport.
 eraser | noun | A piece of rubber for taking out pencil marks.
+esoteric | adjective | Understood by only a few people with special knowledge.
 establish | verb | To start something that is meant to last, such as a company.
 estate | noun | A large house with a lot of land around it; also, all that someone owns when they die.
 estimated | verb | simple past and past participle of estimate
@@ -566,6 +575,7 @@ greater | adjective | comparative form of great
 greatly | adverb | Very much.
 grief | noun | Deep sadness, above all after someone dies.
 grips | verb | third-person singular simple present indicative of grip
+groan | noun | A long, low sound that you make when something hurts or annoys you.
 gross | adjective | Disgusting.
 gross | adjective | Before anything is taken off, as with pay before taxes.
 grown | verb | past participle of grow
@@ -1012,6 +1022,7 @@ recommended | verb | simple past and past participle of recommend
 recommends | verb | third-person singular simple present indicative of recommend
 recruit | verb | To find new people for a company, a team or an army.
 recruits | verb | third-person singular simple present indicative of recruit
+recursion | noun | When something uses itself again, such as a computer program that runs itself inside itself.
 redistribute | verb | To share something out again, in a different way.
 reference | noun | A book or a page where you look for facts; also, a letter that says how well someone works.
 reflect | verb | To throw back light, as a mirror does; also, to think about something for a long time.
@@ -1085,6 +1096,7 @@ rings | noun | plural of ring
 rips | verb | third-person singular simple present indicative of rip
 risen | verb | past participle of rise
 rising | verb | present participle and gerund of rise
+road | noun | A long, hard surface that cars drive on.
 roads | noun | plural of road
 robot | noun | A machine that can move and do jobs by itself.
 rode | verb | simple past of ride
@@ -1148,6 +1160,9 @@ set | verb | To put something in a place.
 set | noun | A group of things that belong together.
 sets | verb | third-person singular simple present indicative of set
 settle | verb | To go and live in a place for good; also, to end an argument.
+sexism | noun | Unfair treatment of people because they are women, or because they are men.
+sexist | adjective | Treating people unfairly because they are women, or because they are men.
+sexist | noun | A person who thinks that women are worth less than men, or men less than women.
 shape | noun | The form of something, such as a circle or a square.
 shared | verb | simple past and past participle of share
 shares | verb | third-person singular simple present indicative of share
@@ -1266,6 +1281,7 @@ suite | noun | A set of rooms in a hotel; also, furniture or computer programs t
 suited | adjective | Right for a certain person or purpose.
 sum | noun | What you get when you add numbers together.
 summary | noun | A short text that tells only the main points of something.
+sun | noun | The star that gives us light and heat.
 super | adjective | Very good; great.
 supervision | noun | Watching over people or work, to be sure that all goes well.
 support | verb | To help someone, or to agree with them; also, to hold something up.
