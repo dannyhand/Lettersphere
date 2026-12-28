@@ -155,7 +155,11 @@ async def repaints(a):
 async def compare(a):
     """compare: the scene held still in the game, and then drawn by the Gallery's copy."""
     async with lib.browser() as (page, problems):
+        in_game = await lib.theme_ids(page, 'all')
         for theme in a.themes:
+            if theme not in in_game:
+                print(f'{theme} is only in the Gallery (an extra)')
+                continue
             for w, h in lib.sizes(a.sizes):
                 await page.set_viewport_size(dict(width=w, height=h))
                 await lib.open_game(page, lib.save(theme, settings={'reduceMotion': True}), 'play')

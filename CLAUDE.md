@@ -162,7 +162,8 @@ change, or a new one is added.
   game's code and a recipe (`tools/claude/gallery-recipes/<id>.txt`). Change the
   recipe, not the files. Those two files must work by themselves in anyone's
   project: they import nothing, and their class names start with the theme's id.
-  `TOOLS.md` says how to add a theme.
+  `TOOLS.md` says how to add a theme. (An Extra, like Codebreaker, is only in the
+  Gallery: its two files there are the only copy, with no recipe.)
 - **The icon** is drawn in `icon.svg`, and more plainly in `favicon.svg` for
   browser tabs. After changing one: `python3 tools/make-images.py icons`, and a
   higher number after the `?` on the icons in `manifest.webmanifest` and `sw.js`,

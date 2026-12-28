@@ -1,7 +1,8 @@
 // The Gallery: each theme's art by itself, to look at up close.
 //
 // Three kinds of page, all drawn here in <main>, each with an address of its own:
-//   #/               every theme, to pick one from
+//   #/               every theme, to pick one from (the game's, then the extras, which only
+//                    this page has: EXTRAS in js/themes.js)
 //   #/daylight       a theme: its whole background (tapping it plays its win), then a grid
 //                    of the things in it
 //   #/daylight/sun   one of those things, filling the window
@@ -10,7 +11,7 @@
 // loaded when the theme is opened, not before, and they use nothing from the
 // game or from this page, so anyone can copy the two into a project of theirs.
 // (So the art is there twice: the game has its own copy in js/backgrounds-*.js.
-// A change to one belongs in the other as well.)
+// A change to one belongs in the other as well. An extra's is only here.)
 //
 // The Gallery button in the game's Themes & Perks opens this page. In the apps
 // it's in a frame inside the game's page, which stays loaded behind it (js/app.js
@@ -21,7 +22,7 @@
 // in READY below. node tools/check-gallery.mjs checks them.
 
 import { Settings, Store } from '../js/storage.js';
-import { applyTheme, getTheme, THEMES, MODES } from '../js/themes.js';
+import { applyTheme, getTheme, THEMES, EXTRAS, MODES } from '../js/themes.js';
 import { tr, language, loadLanguage, pickLanguage } from '../js/i18n.js';
 import { Motion } from '../js/motion.js';
 import { Native } from '../js/native.js';
@@ -92,7 +93,6 @@ const READY = [
   'fireworks',
   'crystal-cave',
   'museum',
-  'codebreaker',
   'embroidery',
   'neon',
   'neon-blue',
@@ -105,6 +105,8 @@ const READY = [
   'night-red',
   'castle',
   'treasure',
+  // extras
+  'codebreaker',
 ];
 
 const main = document.getElementById('gallery');
@@ -117,20 +119,34 @@ const FORWARD = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>';
 /** The first page's theme: the one that the game had when it opened this page, else the player's own. */
 const gameTheme = () => Store.get('galleryTheme') ?? Settings.get('theme');
 
-/** The first page: a picture of every theme, in the same groups as Themes & Perks. */
-function showThemes() {
-  applyTheme(gameTheme());
-  document.title = `${tr('gallery.title')} · Lettersphere`;
-  const groups = MODES.map((mode) => {
-    const cards = THEMES.filter((t) => t.mode === mode.id && READY.includes(t.id)).map(
+/** A theme by id: one of the game's, or an extra. */
+const themeOf = (id) => EXTRAS.find((t) => t.id === id) ?? getTheme(id);
+
+/** Some themes on the first page: a heading, a line about them if there's one, and a picture of each. (Nothing if there are none.) */
+function groupOf(themes, heading, about = '') {
+  const cards = themes
+    .filter((t) => READY.includes(t.id))
+    .map(
       ({ id, name, vars }) =>
         `<a class="g-theme" data-id="${id}" href="#/${id}" style="background:${vars.bg};color:${vars.text}">` +
         `<img src="themes/${id}.webp" width="640" height="480" alt="" loading="lazy" /><span>${name}</span></a>`
     );
-    return cards.length
-      ? `<h2 class="label">${mode.label}</h2><div class="g-themes">${cards.join('')}</div>`
-      : '';
-  });
+  if (!cards.length) return '';
+  const note = about && `<p class="g-note">${about}</p>`;
+  return `<h2 class="label">${heading}</h2>${note}<div class="g-themes">${cards.join('')}</div>`;
+}
+
+/** The first page: a picture of every theme, in the same groups as Themes & Perks, and then the extras. */
+function showThemes() {
+  applyTheme(gameTheme());
+  document.title = `${tr('gallery.title')} · Lettersphere`;
+  const groups = MODES.map((mode) =>
+    groupOf(
+      THEMES.filter((t) => t.mode === mode.id),
+      mode.label
+    )
+  );
+  groups.push(groupOf(EXTRAS, tr('gallery.extras'), tr('gallery.extrasAbout')));
   main.innerHTML =
     `<header class="topbar g-top"><a class="back-btn g-leave" href="../#/themes" aria-label="${tr('gallery.backToThemes')}">${CHEVRON}<span>${tr('themes.themes')}</span></a>` +
     `<h1>${tr('gallery.title')}</h1><span class="topbar-spacer"></span></header>` +
@@ -150,8 +166,7 @@ addEventListener('scroll', colorTop, { passive: true });
 
 /** A theme's page: its whole background with nothing on it but the way back, and below it a grid of the things in it. */
 function showTheme(id, art) {
-  applyTheme(id); // (the page takes the theme's colours)
-  const { name } = getTheme(id);
+  const { name } = applyTheme(themeOf(id)); // (the page takes the theme's colours)
   document.title = `${name} · ${tr('gallery.title')}`;
   const tiles = art.items.map(
     (it) =>
@@ -173,7 +188,7 @@ function showTheme(id, art) {
 function showItem(id, art, item) {
   const { items } = art;
   const at = items.indexOf(item);
-  const { name } = getTheme(id);
+  const { name } = themeOf(id);
   // (a thing can have a win of its own, played with a tap as the whole background's is)
   const tap = item.win
     ? ` role="button" tabindex="0" aria-label="${tr('gallery.whole', { theme: nameOf(item) })}"`
@@ -431,7 +446,7 @@ function change() {
     const tile = main.querySelector(`[data-item="${was.item.id}"]`);
     tile?.focus({ preventScroll: true });
     tile?.scrollIntoView({ block: 'nearest' });
-    document.title = `${getTheme(id).name} · ${tr('gallery.title')}`;
+    document.title = `${themeOf(id).name} · ${tr('gallery.title')}`;
   }
 }
 
@@ -492,7 +507,7 @@ function failed(id) {
     showThemes();
   }
   const problem = main.querySelector('.g-problem');
-  problem.textContent = tr('gallery.failed', { theme: getTheme(id).name });
+  problem.textContent = tr('gallery.failed', { theme: themeOf(id).name });
   problem.scrollIntoView({ block: 'center' }); // (the card that was tapped may be far down the page)
 }
 

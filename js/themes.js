@@ -22,9 +22,9 @@ import { tr } from './i18n.js';
 // the game shows theme.<id> from js/i18n/en-US.js (the same, or a translation),
 // and the server reads the English one from this file for the moderation page
 // (api/leaderboard.php premiumThemes), so keep it here too. `mode`: its group
-// (MODES, below). `c`: its colours, by the names listed above (a few follow
-// from others when they're left out), `scheme` where it isn't what the group
-// says, and `premium` if it costs a token.
+// (MODES, below; 'extra' for EXTRAS). `c`: its colours, by the names listed above
+// (a few follow from others when they're left out), `scheme` where it isn't what
+// the group says, and `premium` if it costs a token.
 function theme(id, name, mode, c) {
   return {
     id,
@@ -899,19 +899,6 @@ export const THEMES = [
     accent2: '#7fd0b5',
     cellEmpty: '#4c2627',
   }),
-  // a codebreaker's desk at night: a cipher machine, its wheels clicking round, dots and dashes on tape
-  theme('codebreaker', 'Codebreaker', 'dark', {
-    premium: true,
-    bg: '#13150c',
-    surface: '#1f2315',
-    surface2: '#303623',
-    text: '#f4f3df',
-    muted: '#abaf8f',
-    accent: '#ffe07a',
-    accentText: '#262002',
-    accent2: '#ff8a5c',
-    cellEmpty: '#363d27',
-  }),
   // bright flowers and birds sewn on black cloth, and a needle adding stitches
   theme('embroidery', 'Embroidery', 'dark', {
     premium: true,
@@ -1159,6 +1146,26 @@ export const THEMES = [
   }),
 ];
 
+/**
+ * Themes that aren't in the game: only the Gallery has them, under Extras
+ * (gallery/gallery.js). So nobody can pick one, spend a token on it or get it from
+ * Theme Shuffle. TOOLS.md ("The Gallery") says how to move a theme here.
+ */
+export const EXTRAS = [
+  // a codebreaker's desk at night: a cipher machine, its wheels clicking round, dots and dashes on tape
+  theme('codebreaker', 'Codebreaker', 'extra', {
+    bg: '#13150c',
+    surface: '#1f2315',
+    surface2: '#303623',
+    text: '#f4f3df',
+    muted: '#abaf8f',
+    accent: '#ffe07a',
+    accentText: '#262002',
+    accent2: '#ff8a5c',
+    cellEmpty: '#363d27',
+  }),
+];
+
 /** The themes unlocked with theme tokens (see js/unlocks.js). */
 export const PREMIUM = THEMES.filter((t) => t.premium).map((t) => t.id);
 
@@ -1243,7 +1250,7 @@ const THEME_CODES = {
   prehistoric: '76',
   sonata: '77',
   museum: '78',
-  codebreaker: '79',
+  codebreaker: '79', // (one of EXTRAS now)
   embroidery: '80',
 };
 /** The theme with this two-digit code (null if none has it). */
@@ -1263,12 +1270,12 @@ export function getTheme(id) {
 }
 
 /**
- * Show a theme (an unknown one: Midnight): its colours become CSS variables on <html> (--bg,
- * --accent...), which the whole stylesheet uses. The browser's own controls and, in the apps, the
- * phone's bars are told as well. Returns the theme.
+ * Show a theme, given its id (an unknown one: Midnight) or, for one of EXTRAS, the theme itself: its
+ * colours become CSS variables on <html> (--bg, --accent...), which the whole stylesheet uses. The
+ * browser's own controls and, in the apps, the phone's bars are told as well. Returns the theme.
  */
-export function applyTheme(id) {
-  const theme = getTheme(id);
+export function applyTheme(which) {
+  const theme = which?.vars ? which : getTheme(which);
   const root = document.documentElement;
   for (const [k, v] of Object.entries(theme.vars)) root.style.setProperty('--' + k, v);
   root.style.colorScheme = theme.scheme; // browser widgets (scrollbars, inputs) match

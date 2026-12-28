@@ -224,7 +224,7 @@ way round, there's a switch in Options.
 
 ## Themes, tokens and perks
 
-**80 themes** (`js/themes.js`), all original designs. All but three have their
+**79 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
 small 3D scenes in big pixels), with no image files. The three without are High
@@ -236,9 +236,9 @@ or the device's own setting) holds every background still.
 | --------- | ------ | ---- | --------------------- |
 | Light     | 21     | 3    | 18                    |
 | Semi-dark | 24     | 6    | 18                    |
-| Dark      | 21     | 6    | 15                    |
+| Dark      | 20     | 6    | 14                    |
 | Special   | 14     | 7    | 7                     |
-| **All**   | **80** | **22** | **58**              |
+| **All**   | **79** | **22** | **57**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
@@ -271,7 +271,7 @@ kept through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-58 themes + 18 for the perks = **76 tokens**, so earning all 93 leaves 17 spare
+57 themes + 18 for the perks = **75 tokens**, so earning all 93 leaves 18 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -336,7 +336,8 @@ accessories and tricks; your own pets come back afterwards.
 - **Gallery** (in Themes & Perks, or `/gallery/`): the themes' art up close. Each
   theme there is one JS and one CSS file in `gallery/themes/` that work by
   themselves, free to use in your own project (how is at the top of each). The
-  website has links to download them; the apps don't.
+  website has links to download them; the apps don't. Codebreaker, under Extras,
+  is only there, not in the game.
 - **Sound** isn't in yet: `FEATURES.audio` in `js/config.js` is off (see
   `audio/README.md`).
 
@@ -531,7 +532,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 80 themes
+  themes.js             the 79 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements
