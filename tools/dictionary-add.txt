@@ -25,6 +25,7 @@ rom, roms | noun | Read-only memory, an electronics component.
 
 # ---- Words that Wiktionary's page gives another meaning first ----
 # (only ours is shown, with no link to that page)
+cum | preposition | Also used as: a kitchen-cum-dining room is a kitchen and a dining room in one.
 intercourse | noun | Communication or dealings between people, groups or countries.
 
 # ---- Dungeons & Dragons ----
