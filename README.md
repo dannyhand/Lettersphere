@@ -655,7 +655,7 @@ spaces, hyphens, apostrophes or capitals.
 | **Dropped** | rare and one-off words, dialect spellings, nonstandard forms, and old "-est" and "-eth" verb forms | about 23,000 | `tools/usage-words.txt` |
 | **Bonus only** | slang, joke words and trade jargon: never crossword answers | about 11,000 | `tools/bonus-only.txt` |
 | **Bonus only** | countries, their adjectives and peoples, kept by hand | about 400 | `tools/proper-words.txt` |
-| **Bonus only** | names from fantasy and sci-fi, and a few other words, with our own meanings | about 1,350 | `tools/dictionary-add.txt` |
+| **Bonus only** | names from fantasy and sci-fi, and everyday words that would be dropped (lanky, corgi), with our own meanings | about 1,600 | `tools/dictionary-add.txt` |
 
 - Familiar words are never dropped (anything in SCOWL sizes 10 to 60: aspirin,
   virus, karma), nor core old words like thou, hath and doth.

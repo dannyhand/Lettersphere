@@ -53,12 +53,26 @@ except Exception:
     pass
 print(len(COMMON), 'common words get 2 meanings', file=sys.stderr)
 
-# Familiar words (SCOWL sizes 10-60) are never removed as technical/regional.
-FAMILIAR = set()
-_out = sp.run(['node', '-e', "const w=require('wordlist-english');"
-               "console.log(['10','20','35','40','50','55','60'].flatMap(k=>w['english/'+k]).join('\\n'))"],
-              cwd=HERE, capture_output=True, text=True)
-FAMILIAR = {x.lower() for x in _out.stdout.split()}
+
+def scowl(*lands):
+    """The words in SCOWL's lists for everyone ('') or for one country ('american/'), sizes 10-60."""
+    names = [f'english/{land}{size}' for land in lands for size in (10, 20, 35, 40, 50, 55, 60)]
+    out = sp.run(['node', '-e', "const w=require('wordlist-english');"
+                  f"console.log({json.dumps(names)}.flatMap(name=>w[name]).join('\\n'))"],
+                 cwd=HERE, capture_output=True, text=True)
+    return {x.lower() for x in out.stdout.split()}
+
+
+# Familiar words (SCOWL sizes 10-60) are never removed as technical/regional, nor are words made of
+# them. Those that aren't spelled the same everywhere ("aluminum", "recognise") have lists of their own.
+FAMILIAR = scowl('')
+SPELLED = scowl('american/', 'british/', 'canadian/')
+
+
+def familiar(w):
+    """Is this a word that people know, or one made of such words?"""
+    return w in SPELLED or is_familiar(w, FAMILIAR)
+
 
 # Which sense to show first: real meanings before "plural of …" style ones,
 # then Wiktionary's own order (main etymology first, senses as listed).
@@ -194,7 +208,7 @@ print(len(removed), 'words removed for sexual content (tools/sexual-words.txt)',
 technical = set()
 for _ in range(3):
     for w, lst in cands.items():
-        if w in technical or w in removed or not lst or is_familiar(w, FAMILIAR):
+        if w in technical or w in removed or not lst or familiar(w):
             continue
         # a form of a plain a-z word the game doesn't have (usually obsolete) doesn't keep a word;
         # a form of an accented spelling ("consomme" -> "consommé") does
@@ -217,7 +231,7 @@ removed |= technical
 usage_removed = set()
 for _ in range(3):
     for w, lst in cands.items():
-        if w in removed or w in usage_removed or not lst or w in ARCHAIC_KEEP or is_familiar(w, FAMILIAR):
+        if w in removed or w in usage_removed or not lst or w in ARCHAIC_KEEP or familiar(w):
             continue
 
         def drop(c):
@@ -245,7 +259,7 @@ removed -= PROPER | set(ADDED)  # (proper words and the ones added by hand stay,
 bonus_only = sorted(
     w for w, lst in cands.items()
     if w not in removed
-    and not is_familiar(w, FAMILIAR)  # familiar words (chord, tempo, ...) can still be answers
+    and not familiar(w)  # familiar words (chord, tempo, ...) can still be answers
     and any(not c[2] for c in lst)
     and all(c[6] == 'bonus' for c in lst if not c[2])
 )

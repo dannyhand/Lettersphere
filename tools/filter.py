@@ -24,16 +24,18 @@ for line in open(src, encoding='utf8'):
     if int(clean) > 0 and re.fullmatch('[a-z]{3,12}', w): good.add(w)
 # Extra removals/additions you want to force live in these files (tools/).
 out = read_words('dictionary-remove.txt')
-# Crude words, and the ones that only point to a word that's out
-out |= {w for w in crude if not points[w]}
-while more := {w for w, to in points.items() if to and to <= out and w not in out}: out |= more
+added = set(read_added())
+# Crude words, and the ones that only point to a word that's out (one that was added by hand isn't:
+# "loonier" stays with "loony")
+out |= {w for w in crude if not points[w]} - added
+while more := {w for w, to in points.items() if to and to <= out and w not in out and w not in added}: out |= more
 good -= out
 good -= read_words('sexual-words.txt')  # built by build-definitions.py
 good -= read_words('technical-words.txt')  # built by build-definitions.py
 good -= read_words('usage-words.txt')  # built by build-definitions.py
 # Words added by hand, and proper nouns and adjectives (countries, peoples):
 # always in, whatever the lists above say
-good |= set(read_added())
+good |= added
 good |= read_words('proper-words.txt')
 by = collections.defaultdict(list)
 for w in sorted(good): by[len(w)].append(w)

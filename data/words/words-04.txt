@@ -830,6 +830,7 @@ capo
 caps
 capt
 capy
+carb
 card
 care
 carf
@@ -913,6 +914,7 @@ chir
 chis
 chit
 chiv
+choc
 chok
 chon
 choo
@@ -1306,6 +1308,7 @@ disk
 diss
 dite
 dits
+ditz
 diva
 dive
 divo
@@ -1572,6 +1575,7 @@ elon
 elos
 else
 emes
+emfs
 emic
 emir
 emit
@@ -2392,6 +2396,7 @@ hell
 helm
 helo
 help
+heme
 hemi
 hemp
 hems
@@ -3258,11 +3263,13 @@ lima
 limb
 lime
 limn
+limo
 limp
 limy
 line
 ling
 link
+lino
 lint
 liny
 lion
@@ -3422,6 +3429,7 @@ maim
 main
 make
 maki
+mako
 mala
 mald
 male
@@ -4541,8 +4549,10 @@ prim
 priv
 prix
 proa
+prob
 proc
 prod
+prof
 prog
 prom
 prop
@@ -5721,6 +5731,7 @@ toea
 toed
 toer
 toes
+toff
 toft
 tofu
 toga
@@ -5864,6 +5875,8 @@ tute
 tuts
 tutu
 tuxy
+twas
+twee
 twen
 twey
 twig
@@ -6034,6 +6047,7 @@ vaxx
 veal
 veda
 veed
+veep
 veer
 vees
 vega

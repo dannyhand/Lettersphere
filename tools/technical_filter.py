@@ -17,7 +17,8 @@ koppa, hwair) or a number from another counting system (Cumbrian sheep
 counting, duodecimal "dek").
 
 A word is removed only when ALL its meanings are like that (a "plural of …"
-counts as its base word), and never when it's familiar: in SCOWL sizes 10-60
+counts as its base word), and never when it's familiar: in SCOWL sizes 10-60,
+which have lists of their own for American, British and Canadian spellings
 (so aspirin, virus, penguin, kimono stay), or made of familiar parts
 (rock+slide, re+operation, aerosol+ize).
 """

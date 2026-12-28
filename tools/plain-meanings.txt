@@ -1,7 +1,8 @@
 # Meanings in plain words, for answers of the puzzles whose first ones on Wiktionary are rare, old,
 # hard to read or not for every age: "lied" had only a kind of German song. They're shown when a word
 # is tapped on the crossword, and make its clue while it hasn't been found (js/clues.js). A few other
-# words are here too, if what the game would show for them has a swear word in it or is unkind.
+# words are here too, if what the game would show for them has a swear word in it, is unkind, or is
+# much too hard to read for a word that everyone knows ("tumor").
 #
 #   word | part of speech | meaning
 #
@@ -56,10 +57,15 @@ allow | verb | To let someone do something.
 ally | noun | A person or country that helps another.
 altered | verb | simple past and past participle of alter
 alternative | noun | Another thing that you can choose instead.
+aluminum | noun | A light, silver-colored metal used for cans, foil and planes.
 amateur | noun | A person who does something for fun, and not as a job.
 amended | verb | simple past and past participle of amend
 amends | verb | third-person singular simple present indicative of amend
 amp | noun | A box that makes an electric guitar louder.
+anaesthetist | noun | British spelling of anesthetist
+anemia | noun | An illness in which the blood carries too little oxygen, so that you feel weak.
+anesthesia | noun | What stops you from feeling pain in an operation.
+anesthetist | noun | Someone who stops patients from feeling pain in an operation.
 animal | noun | A living thing that can move and feel, such as a dog, a bird or a fish.
 annihilate | verb | To destroy something completely.
 annihilating | verb | present participle and gerund of annihilate
@@ -201,6 +207,7 @@ casts | verb | third-person singular simple present indicative of cast
 casual | adjective | Relaxed and not formal, such as jeans and a T-shirt.
 cater | verb | To provide the food and drinks for a party or an event.
 catholic | adjective | Belonging to the Christian church that is led by the Pope.
+cauterize | verb | To burn a wound closed, so that it stops bleeding.
 celebration | noun | A party or another happy event for a special day.
 cell | noun | The smallest living part of a plant or animal; also, a small room in a prison.
 censor | noun | A person who takes out the parts of a book or a film that aren't allowed.
@@ -435,6 +442,7 @@ easy | adjective | Not hard to do.
 eaten | verb | past participle of eat
 eating | verb | present participle and gerund of eat
 economy | noun | All the buying, selling and work that goes on in a country.
+edema | noun | A swelling in the body, caused by too much water in it.
 edges | noun | plural of edge
 educate | verb | To teach someone, often at a school.
 educational | adjective | That teaches you something.
@@ -442,6 +450,7 @@ elect | verb | To choose someone by voting.
 elected | verb | simple past and past participle of elect
 electricity | noun | The power that makes lamps, computers and other machines work.
 elevator | noun | A small room that carries people up and down in a building.
+emf | noun | The push that makes electricity flow, measured in volts. Short for electromotive force.
 emotion | noun | A strong feeling, such as joy, anger or fear.
 employ | verb | To pay someone to work for you.
 encounters | verb | third-person singular simple present indicative of encounter
@@ -463,10 +472,12 @@ equality | noun | Having the same rights and being treated the same way.
 equals | verb | third-person singular simple present indicative of equal
 equipment | noun | The tools and other things that you need for a job or a sport.
 eraser | noun | A piece of rubber for taking out pencil marks.
+esophagus | noun | The tube that takes food from the mouth to the stomach.
 esoteric | adjective | Understood by only a few people with special knowledge.
 establish | verb | To start something that is meant to last, such as a company.
 estate | noun | A large house with a lot of land around it; also, all that someone owns when they die.
 estimated | verb | simple past and past participle of estimate
+estrogen | noun | A hormone that everyone has, but that women have more of.
 euthanasia | noun | Ending the life of a very sick person or animal without pain, so that they don't suffer.
 evenly | adverb | In equal parts, or with the same amount everywhere.
 ever | adverb | At any time.
@@ -601,6 +612,7 @@ glass | noun | The hard, clear material that windows are made of; also, somethin
 glue | noun | Something sticky used to join things together.
 gods | noun | plural of god
 going | verb | present participle and gerund of go
+goiter | noun | A swelling at the front of the neck.
 good | adjective | Nice, kind or of high quality.
 goomba | noun | A close friend, above all among Italian Americans.
 goombah | noun | A close friend, above all among Italian Americans.
@@ -634,6 +646,8 @@ heads | noun | plural of head
 heard | verb | simple past and past participle of hear
 heels | noun | plural of heel
 heights | noun | plural of height
+hemoglobin | noun | What makes blood red, and carries oxygen through the body.
+hemorrhoid | noun | A sore, swollen vein in the bottom.
 hence | adverb | For this reason; therefore.
 hides | verb | third-person singular simple present indicative of hide
 higher | adjective | comparative form of high
@@ -710,6 +724,8 @@ invention | noun | Something new that someone thought of and made first, such as
 inventor | noun | A person who thinks of something new and makes it first.
 inverts | verb | third-person singular simple present indicative of invert
 invites | verb | third-person singular simple present indicative of invite
+ionise | verb | British spelling of ionize
+ionize | verb | To give an atom an electric charge, by adding or taking away electrons.
 isolates | verb | third-person singular simple present indicative of isolate
 issue | noun | A problem or a subject that people talk about; also, one number of a magazine.
 issuing | verb | present participle and gerund of issue
@@ -767,6 +783,7 @@ lesson | noun | A time when you are taught something, as at school.
 lets | verb | third-person singular simple present indicative of let
 letters | noun | plural of letter
 letting | verb | present participle and gerund of let
+leukemia | noun | A cancer of the blood.
 liaison | noun | A person who helps two groups work together.
 lie | verb | To say something that isn't true.
 lie | verb | To be in a flat position, as on a bed.
@@ -835,6 +852,7 @@ medical | adjective | About doctors, hospitals and making sick people better.
 medium | adjective | In the middle, between small and large.
 meets | verb | third-person singular simple present indicative of meet
 mention | verb | To say something about a thing or a person, without going into detail.
+metabolize | verb | To break down food in the body and turn it into energy.
 mice | noun | plural of mouse
 might | verb | Used for something that is possible but not sure.
 might | noun | Power or strength.
@@ -914,6 +932,7 @@ organic | adjective | Grown without artificial chemicals, as food can be.
 orient | verb | To find out where you are, or to turn to face a certain way.
 original | adjective | First, before any others; also, new and not copied from anything.
 orthodontist | noun | A dentist who makes crooked teeth straight.
+orthopedics | noun | The part of medicine that is about bones and muscles.
 other | determiner | Not this one; different.
 others | pronoun | The rest of the people or things.
 ours | pronoun | The one or ones that belong to us.
@@ -932,11 +951,14 @@ pairs | noun | plural of pair
 panic | noun | Sudden, strong fear that stops you from thinking clearly.
 par | noun | The number of strokes that a good golfer needs for a hole.
 parade | noun | A march through the streets with music and decorated cars.
+paralyze | verb | To make someone unable to move.
 parochial | adjective | Only interested in what happens in your own small area.
 parts | noun | plural of part
 party | noun | A gathering where people eat, dance and have fun; also, a political group.
 passes | verb | third-person singular simple present indicative of pass
 paste | noun | A soft, sticky mixture; also, glue for paper.
+pasteurise | verb | To heat milk or other food, so that the germs in it die.
+pasteurize | verb | To heat milk or other food, so that the germs in it die.
 pastie | noun | A small pie filled with meat and vegetables that you can hold in your hand.
 patient | adjective | Willing to wait, or to go on trying, without getting angry.
 patient | noun | A person who is being treated by a doctor.
@@ -946,6 +968,7 @@ paying | verb | present participle and gerund of pay
 payment | noun | Money that you give for something, such as a new phone.
 peanut | noun | A small brown seed that grows in a shell underground, often made into butter.
 pedestrian | noun | A person who is walking on the street.
+pediatrics | noun | The part of medicine that is about children.
 peer | verb | To look closely, as when something is hard to see.
 peer | noun | A person of your own age, or with the same rank.
 peers | noun | plural of peer
@@ -1174,6 +1197,7 @@ rolled | verb | simple past and past participle of roll
 rollicking | adjective | Noisy, lively and full of fun.
 rolls | verb | third-person singular simple present indicative of roll
 roman | adjective | Of the ancient people from Italy who ruled a large part of Europe.
+romeo | noun | A man who is always in love, or who tries to charm every woman.
 room | noun | A part of a building with walls and a door of its own; also, empty space.
 roots | noun | plural of root
 rotate | verb | To turn around in a circle, as a wheel does.
@@ -1368,6 +1392,7 @@ suggest | verb | To tell someone an idea, for them to think about.
 suggestion | noun | An idea that you tell someone, for them to think about.
 suite | noun | A set of rooms in a hotel; also, furniture or computer programs that belong together.
 suited | adjective | Right for a certain person or purpose.
+sulfuric | adjective | Made with sulfur, like the strong acid in car batteries.
 sum | noun | What you get when you add numbers together.
 summary | noun | A short text that tells only the main points of something.
 sun | noun | The star that gives us light and heat.
@@ -1467,6 +1492,7 @@ transmit | verb | To send something from one place to another, such as a radio s
 transmitted | verb | simple past and past participle of transmit
 transports | verb | third-person singular simple present indicative of transport
 traps | noun | plural of trap
+traumatize | verb | To hurt or shock someone so badly that it troubles them for a long time.
 travels | verb | third-person singular simple present indicative of travel
 treat | noun | Something special and nice, such as candy.
 treat | verb | To act toward someone in a certain way; also, to give a sick person care.
@@ -1477,6 +1503,7 @@ tried | verb | simple past and past participle of try
 tries | verb | third-person singular simple present indicative of try
 trusts | verb | third-person singular simple present indicative of trust
 trying | verb | present participle and gerund of try
+tumor | noun | A lump in the body that shouldn't be there, and can be dangerous.
 turned | verb | simple past and past participle of turn
 turning | verb | present participle and gerund of turn
 tutorial | noun | A lesson or a video that shows you how to do something, step by step.
@@ -1598,7 +1625,9 @@ be (for its forms) | verb | To exist, or to have a certain quality, state or pla
 bear (for its forms) | verb | To carry or hold something, to put up with it, or to give birth.
 bot (for its forms) | verb | To use a computer program to play a game or do a job for you.
 campaign (for its forms) | verb | To try hard, over some time, to win votes or to change something.
+chimp (for its forms) | verb | To look at every photo on a camera right after taking it.
 class (for its forms) | verb | To put something in a group with others like it.
+confab (for its forms) | verb | To have a friendly chat.
 constant (for its forms) | noun | Something that never changes; in math, a number that stays the same.
 do (for its forms) | verb | To perform an action, or to carry out a task.
 document (for its forms) | verb | To write down or record facts about something.
