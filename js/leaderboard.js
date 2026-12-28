@@ -10,9 +10,9 @@
 // - Scores belong to the player ID (Options), but only names are ever shown.
 //   The server never sends IDs back; the player's own rows come marked "me".
 // - The websites call their own copy of the script (api/leaderboard.php next
-//   to index.html), so dannyhand.us/lettersphere and lettersphere.net both work
-//   without any address in the code. The Android app has no server of its own,
-//   so it calls CONFIG.LEADERBOARD_APP_URL.
+//   to index.html), so the site and its beta both work without any address in
+//   the code. The apps have no server of their own, so they call
+//   CONFIG.LEADERBOARD_APP_URL.
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
 import { Native } from './native.js';

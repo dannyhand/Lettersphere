@@ -4,8 +4,9 @@
 // Keeps a copy of a player's progress (the same data as a backup file) under a
 // private 12-character code, so they can carry on on another device by typing
 // the code in there. One small PHP file + one SQLite database (cloud.sqlite,
-// next to the leaderboard's). Both websites have their own copy of this file,
-// sharing the database; the Android app calls the lettersphere.net copy.
+// next to the leaderboard's). Each copy of the site (lettersphere.net and its
+// beta) has its own copy of this file, sharing the database; the apps call the
+// lettersphere.net one.
 //
 // Requests are POST with a JSON body, sent as text/plain (no CORS preflight):
 //   { "action": "put", "code": "7K2QX9MBRT4H", "data": "<base64>", "enc": "gzip",
@@ -106,7 +107,11 @@ function secret(string $dir): string
     return $key;
 }
 
-/** So many requests of a kind per address per 10 minutes ("new": per day). Call inside a transaction. */
+/**
+ * The guard against floods and guessing: counts this request, of a `$kind` ("put", "get" or "new"),
+ * against its address, and stops with an error if there have been $max of them already in the last
+ * 10 minutes ("new": in the last day). Call inside a transaction.
+ */
 function limit(PDO $pdo, string $ip, string $kind, int $max): void
 {
     $now = time();
@@ -159,7 +164,7 @@ try {
     $pdo = cloudDb($DATA_DIR);
     $key = hash_hmac('sha256', "cloud:$code", $secret);
     $ip = hash_hmac('sha256', 'ip:' . clientAddress(), $secret);
-    $saved = fn(int $t) => gmdate('c', $t);
+    $saved = fn(int $t) => gmdate('c', $t); // a time as the game gets it
 
     // Save: store the game's backup under this code (only if it has at least as much progress, unless forced).
     if ($action === 'put') {

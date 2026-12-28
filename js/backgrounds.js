@@ -511,7 +511,7 @@ export const Background = {
     return !!WINS[themeId] && showing && !Motion.reduced;
   },
 
-  /** Themes that have a background. */
+  /** Does this theme have a background? */
   has(themeId) {
     return !!DESIGNS[themeId] && !NONE.has(themeId);
   },

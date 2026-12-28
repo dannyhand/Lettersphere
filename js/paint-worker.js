@@ -5,6 +5,7 @@
 // then { done: true }; or { failed: true }, and the page paints them itself.
 import { PICTURES } from './painting.js';
 
+/** The job: paint its pictures one after another, and send each one off as soon as it's there. */
 self.onmessage = async ({ data: { kind, job } }) => {
   try {
     let i = 0;

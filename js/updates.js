@@ -72,6 +72,7 @@ async function checkPlay() {
   const out = { status: 'update', tag: '', url: CONFIG.PLAY_STORE_URL, label: tr('update.openPlay') };
   if (r.canInstall) {
     out.label = tr('update.install');
+    // (Play's own update screen; false if it couldn't be opened)
     out.install = async () => {
       try {
         return !!(await p.start())?.started;

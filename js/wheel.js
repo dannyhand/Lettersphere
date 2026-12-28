@@ -394,6 +394,7 @@ export class LetterWheel {
     // the whole line, through every picked letter (also how a finished line is
     // redrawn where the letters now are, after Shuffle: ghostRefresh)
     const whole = () => points(picks.map((i) => this.positions[i]));
+    // (after Shuffle: draw a finished line again, where its letters are now)
     this.ghostRefresh = () => live() && whole();
     // the line grows from letter to letter (all at once with reduced motion)
     const draw = () =>

@@ -1,6 +1,7 @@
 // Lettersphere's GameSaves plugin for iOS: saves through Game Center, which
-// keeps them in the player's iCloud (iCloud Drive). It has the same three
-// methods as the Android plugin will, called by js/game-saves.js:
+// keeps them in the player's iCloud (iCloud Drive). It has three of the Android
+// plugin's methods (GameSavesPlugin.java), called by js/game-saves.js. (Not
+// signIn() and diagnose(): Game Center signs players in by itself.)
 //
 //   status()  -> { available, signedIn, service: "game-center" }
 //   read({ name })  -> { saves: [{ data, modified }] }  (2+ copies = a conflict)

@@ -798,7 +798,8 @@
       /** The element with this id. */
       const $ = (id) => document.getElementById(id);
 
-      // Names come from players: always put in as text, never as HTML.
+      // Text made safe to put into HTML. (Names come from players: they must never be taken for
+      // HTML.)
       const esc = (s) =>
         String(s ?? '').replace(
           /[&<>"']/g,
@@ -869,7 +870,7 @@
           ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
           : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       }
-      // "Level 12" / "Daily 2026-12-18"; 1,234; "3 players"
+      // What a level is called, by its key: "Level 12", or "Daily 2026-12-18".
       const levelName = (l) => (l.startsWith('daily-') ? `Daily ${l.slice(6)}` : `Level ${l}`);
       /** A number with its thousands separated: 1,234. */
       const n = (x) => Number(x).toLocaleString();
@@ -1557,7 +1558,11 @@
       });
       $('filter-words').addEventListener('input', showWords);
 
-      /** Send words to a list; says what happened in the result line. */
+      /**
+       * Send words to a list (`change`: 'remove' or 'add'), and say what happened to them in the
+       * result line. `from`: the name of the file they came from, if they did. Resolves to what
+       * happened to each, as the server puts it (nothing if it couldn't be asked).
+       */
       async function changeWords(change, words, from) {
         const out = $('word-result');
         out.className = 'word-result';

@@ -60,7 +60,10 @@ const thereAndBack = (far, tilt = 0) => [
   [0.91, at(far * 0.8)],
   [1, at(0)],
 ];
-/** A loop the loop: up and over to the left, `r` across half of it. */
+/**
+ * A loop the loop: up and over to the left, `r` across half of it, between moments `a` and `b` of
+ * the ride (0 to 1).
+ */
 const loop = (r, a, b) =>
   along(
     (u) => {
@@ -83,7 +86,10 @@ const drift = (wide, high, times, tilt) =>
     1,
     18
   );
-/** Something small that comes and goes `times` times: a puff, a sparkle. */
+/**
+ * Something small that comes and goes `times` times: a puff, a sparkle. Each time it grows, drifts
+ * by (x, y) and fades. `first`: the moment of the ride the first one comes at (0 to 1).
+ */
 const puffs = (times, x, y, first = 0) => {
   const out = [];
   for (let i = 0; i < times; i++) {
@@ -521,7 +527,10 @@ const seated = ([fx, fy], foot, seat) => {
     `translate(${n2(x)}px,${n2(y - up)}px) scale(${n2(SMALL * wide)},${n2(SMALL / wide)}) translateY(-46px) rotate(${turn}deg) translateY(46px)`;
 };
 
-/** The whole ride for pet `id`, whose feet are `foot` down its square. */
+/**
+ * The whole ride as a move (see js/pet-moves.js) for pet `id`, whose feet are `foot` down its
+ * square. `ride`: which one, by the pet it's earned from.
+ */
 export function rideMove(id, foot, ride) {
   const r = RIDES[ride];
   const low = foot - r.base; // (so the ride, not the pet, stands on the square)

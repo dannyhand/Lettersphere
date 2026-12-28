@@ -161,6 +161,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
+      // Fetch these files and keep them: every one, or it throws.
       // cache: 'reload' skips the browser's HTTP cache so a new release never
       // stores an old copy of a file.
       const add = (urls) =>

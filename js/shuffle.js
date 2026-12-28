@@ -124,7 +124,7 @@ const nth = (ids, kind, i, before = null) =>
 let context = null; // { level: n } or { daily: 'YYYY-MM-DD' } while one is being played
 
 export const Shuffle = {
-  /** Bought and switched on? */
+  /** Is Theme Shuffle on? (Everyone has it, and it's on until it's turned off.) */
   get on() {
     return Unlocks.perkOn('themeShuffle');
   },
@@ -153,7 +153,7 @@ export const Shuffle = {
     return list;
   },
 
-  /** Every group again (when the perk is turned back on). */
+  /** Pick every group again (so that Theme Shuffle has them all when it's turned back on). */
   resetGroups() {
     Settings.set('shuffleGroups', [...ALL]);
     Settings.set('shuffleHasSpecial', true);
@@ -178,7 +178,7 @@ export const Shuffle = {
     return 'neon';
   },
 
-  /** The theme for level n (1, 2, 3...). */
+  /** The theme for level n (1, 2, 3...), or null with no group picked. */
   forLevel(n, groups = this.groups()) {
     const ids = this.pool(groups);
     if (!ids.length) return null;
@@ -187,7 +187,7 @@ export const Shuffle = {
     return block === 0 ? first : nth(ids, 'levels', block - 1, first);
   },
 
-  /** The theme for a day's Daily Puzzle ('YYYY-MM-DD'). */
+  /** The theme for a day's Daily Puzzle ('YYYY-MM-DD'), or null with no group picked. */
   forDay(key, groups = this.groups()) {
     const ids = this.pool(groups);
     if (!ids.length) return null;

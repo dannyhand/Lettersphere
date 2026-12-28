@@ -70,10 +70,15 @@ export const Daily = {
   // ---------------- streaks ----------------
   // Store 'dailyDone' = sorted list of date keys whose daily puzzle was finished.
 
+  /**
+   * The days whose Daily Puzzle was finished on the day itself, as a sorted list of date keys
+   * (Store 'dailyDone'): what the streak is counted from.
+   */
   done() {
     return Store.get('dailyDone', []);
   },
 
+  /** Was this day's puzzle (today's by default) finished on the day itself? */
   isDone(key = todayKey()) {
     return this.done().includes(key);
   },

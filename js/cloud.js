@@ -222,7 +222,11 @@ export const Cloud = {
     return this.save();
   },
 
-  /** Send this device's progress. `force` overwrites an online copy that has more. */
+  /**
+   * Send this device's progress. `force` overwrites an online copy that has more. Resolves true
+   * once it's saved; false if it couldn't be sent (offline, or an error, which status() then has),
+   * or if the online copy has more (status().behind says what it is: Options asks which to keep).
+   */
   async save({ force = false } = {}) {
     if (!this.available || navigator.onLine === false) return false;
     if (saving) await saving.catch(() => {});

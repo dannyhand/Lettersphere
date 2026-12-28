@@ -136,7 +136,7 @@ function load() {
   return { earned, unlocked: bought, perks: [...new Set(perks)], free: [...new Set(free)], vouchers };
 }
 
-// tokens a list of perks cost; what debug mode unlocked (kept apart from the real ones)
+// How many tokens these perks (a list of ids) cost together.
 const cost = (perks) => perks.reduce((sum, id) => sum + PERKS[id].cost, 0);
 /** The themes unlocked with debug mode's test tokens (forgotten when debug mode is switched on or off). */
 const debugThemes = () => Store.get('themeDebugUnlocked', []);
@@ -357,7 +357,10 @@ export const Unlocks = {
     return true;
   },
 
-  /** Give one perk back (its tokens return), e.g. Theme Shuffle with no groups left. */
+  /**
+   * Give one perk back: it's locked again, and its tokens return. Returns how many (0 if it isn't
+   * the player's to give back: not bought, free, or part of Unlock Everything).
+   */
   refundPerk(id) {
     if (!this.ownsPerk(id) || this.packOwned() || PERKS[id].free) return 0;
     if (this.debug && debugPerks().includes(id)) {

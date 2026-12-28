@@ -127,7 +127,7 @@ export const Wallet = {
     return per;
   },
 
-  /** Rockets: one more (won on the board or bought). */
+  /** Put `n` more rockets in the wallet (found on the board, or paid out when a replay is won). */
   addRocket(n = 1) {
     const w = this.get();
     w.rockets += n;

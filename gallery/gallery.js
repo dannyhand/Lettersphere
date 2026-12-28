@@ -354,6 +354,7 @@ function addStyles(href) {
     link.rel = 'stylesheet';
     link.href = href;
     link.onload = done;
+    // (it didn't come: this link goes, and the caller hears of it)
     link.onerror = () => {
       link.remove();
       failed(new Error(`${href} didn't load`));

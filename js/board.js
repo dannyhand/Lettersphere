@@ -132,7 +132,7 @@ export class Board {
     }
   }
 
-  /** Rockets: squares (keys) that carry one, drawn like the light bulbs. */
+  /** Put a rocket on these squares (keys), and nowhere else. They're drawn like the light bulbs. */
   setRockets(keys) {
     this.el.querySelectorAll('.cell.rocket').forEach((c) => c.classList.remove('rocket'));
     for (const key of keys) this.cells.get(key)?.el.classList.add('rocket');

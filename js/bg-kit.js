@@ -44,7 +44,11 @@ export function oval(cx, cy, rx, ry, turn = 0) {
 /** A theme colour at some strength, for CSS backgrounds: tint('accent', 12) */
 export const tint = (name, pct) => `color-mix(in srgb, var(--${name}) ${pct}%, transparent)`;
 
-/** An absolutely positioned element with CSS variables for its animation. */
+/**
+ * A <div> of a scene, as HTML (css/backgrounds.css places it absolutely). `cls`: its classes;
+ * `vars`: what goes in its style attribute, CSS properties (left, width...) and the variables its
+ * animation reads (--d, --delay...); `inner`: what's in it.
+ */
 export function el(cls, vars, inner = '') {
   const style = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
@@ -95,8 +99,7 @@ export function rings(list) {
   return `<svg class="bg-full bg-rings">${circles}</svg>`;
 }
 
-// random helpers (r: a seeded generator): a number between a and b; degrees
-// for CSS; one of a list
+// A number between a and b, from the seeded generator `r`.
 export const between = (r, a, b) => a + r() * (b - a);
 /** A number as a CSS angle: 12.3456 -> "12.35deg" (fx keeps it short). */
 export const deg = (d) => `${fx(d)}deg`;

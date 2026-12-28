@@ -226,11 +226,13 @@ const unlockedLevel = () => (Store.get('unlockAll', false) ? Levels.total() : le
 // ---------------- game ----------------
 // The one Game (js/game.js) for the whole app: it plays whichever level or
 // Daily Puzzle is loaded (game.level, null before the first) and calls back
-// here for everything outside the play screen: toast(text); onWin(...) shows
-// the win card; onAchievement() announces new achievements; onComplete(n)
-// unlocks the next level; onLevelChange(level) updates the arrows and title;
-// onDefine(words) opens definitions; onCarry(rockets) asks about rocket
-// letters carried into a new attempt.
+// here for everything outside the play screen: toast(text); onComplete(level,
+// ...) settles a win the moment it happens (tokens, pets, the next level);
+// onWin(...) shows the win card; onAchievement() announces new achievements;
+// onLevelChange(level) updates the arrows and title; onFound(word) lets the
+// parrot hear it; onDefine(words) opens definitions; onWallet(wallet) and
+// onPaidHint() are for the store apps' Shop button and question; onCarry(rockets)
+// asks about rocket letters carried into a new attempt.
 /**
  * The Shop button among a level's stats (the store apps only). It's always
  * there; with no free hints left it grows a little and glows, and "More free
@@ -397,7 +399,8 @@ const game = new Game({
   toast,
   onWin: showWin,
   onAchievement: announceAchievements,
-  // (solved: "More free hints" goes)
+  // A level was just solved: settle what the win gives (pets, tokens, the next
+  // level), and put "More free hints" away. The win card comes later: showWin.
   onComplete: (level, { entry, prevBest }) => {
     // Did the win find a pet? Settled now, not with the win card, which is
     // skipped when the player is quick to the next level: the win still counts
@@ -433,6 +436,8 @@ let playTicket = 0;
 /**
  * Ask before leaving a level the player has started. Progress is kept either
  * way (coming back resumes it), but this stops accidental taps from moving on.
+ * `n`: the level they're going to, null for a Daily Puzzle (going to the level
+ * they're on needs no question). Resolves true if it's fine to go.
  */
 async function okToLeave(n) {
   if (!game.isStarted() || game.level?.level === n) return true;
@@ -497,7 +502,9 @@ async function playDaily(key = todayKey()) {
   }
 }
 
-// Previous / Next level buttons on the play screen
+// The play screen's top bar for `level`: whether the Previous and Next arrows can be used (levels,
+// or days for a Daily Puzzle) and what they're called, and, for a Daily Puzzle only, the calendar
+// button and a title that can be tapped.
 function updateNav(level = game.level) {
   const n = level?.level;
   const isNum = typeof n === 'number';
@@ -667,9 +674,11 @@ let nextThemeTimer = 0; // (makes the next level's background ahead of time: unl
 let tokenNote = 0; // theme tokens just earned, for the win card
 let petWin = { found: null, earned: [] }; // the pet this win found, and what the pets earned (Pets.win)
 /**
- * The game's onComplete: called the moment a level is solved (before the win
- * card animates in). Credits tokens, starts the theme's win effect, marks the
- * Daily Puzzle done for the streak, and moves Play on to the next level.
+ * What a win does outside the level itself, called by the game's onComplete the
+ * moment `level` is solved (before the win card animates in): credits tokens,
+ * starts the theme's win effect, marks the Daily Puzzle done for the streak,
+ * moves Play on to the next level, and makes the next level's background ahead
+ * of time if Theme Shuffle is going to change it.
  */
 function unlockAfter(level) {
   tokenNote = Unlocks.sync();
@@ -844,7 +853,11 @@ function showWin({ level, entry, rank, prevBest, prevFastest = null, rocketsWon 
 let lastShare = '';
 const SITE = 'https://lettersphere.net/';
 
-/** "Lettersphere #212 · ★11 · 1:43 · ☄️ Comet" (or "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4 · ☄️ Comet") */
+/**
+ * The text that shares a result, with the game's address under it: "Lettersphere #212 · ★11 · 1:43
+ * · ☄️ Comet" (or "Lettersphere Daily 12/12 · ★10 · 3:02 · 🔥4 · ☄️ Comet"). `key`: the level's
+ * number as text, or "daily-2026-12-12"; `entry`: its score (stars, timeMs).
+ */
 function shareText(key, entry) {
   let title;
   if (key.startsWith('daily-')) {
@@ -1289,7 +1302,9 @@ $('btn-rocket').addEventListener('click', async () => {
 /**
  * A fresh attempt at a level that brought back the letters rockets showed
  * before (js/game.js start): each rocket counts as a hint again (a star), or
- * trade CONFIG.ROCKET_CARRY_PRICE free hints per rocket to keep the stars.
+ * trade CONFIG.ROCKET_CARRY_PRICE free hints per rocket to keep the stars. With
+ * too few free hints there's nothing to choose: a message says that they count
+ * as hints.
  */
 async function askCarry(rockets) {
   const price = CONFIG.ROCKET_CARRY_PRICE * rockets;
@@ -1661,7 +1676,11 @@ $('pet-card-page').addEventListener('click', () => {
 });
 
 // ---------------- menu ----------------
-/** The main menu: level to play, name, stars, tokens, the Daily Puzzle button and streak. */
+/**
+ * The main menu: level to play, name, stars, rank, tokens, pets, the Daily Puzzle button and
+ * streak. It's also where a new version that was installed while playing takes over, and where the
+ * card for a new pet or rank can come up.
+ */
 function renderMenu() {
   if (updateReady) startNewVersion(); // (it was installed while playing)
   const n = levelReached();
@@ -1875,7 +1894,11 @@ function tierChips(level) {
   );
 }
 
-/** One leaderboard table: rank, name, stars, time, hints, date. */
+/**
+ * One leaderboard table: rank, name (with the player's rank badge), stars, time, hints, date.
+ * `rows`: best first, as the server gives them ({ rank, name, stars, timeMs, hints, date, me: is it
+ * this player's? }).
+ */
 function lbTable(rows) {
   const table = document.createElement('table');
   table.className = 'score-table';
@@ -2001,7 +2024,10 @@ async function showLeaderboard(box, key, allLocal, period = 'all') {
 
 const STARS_MAX = 500; // places the star totals go down to
 
-/** Rows for the star totals table: rank, name, stars, highest level. */
+/**
+ * Add rows to the star totals table: rank, name, stars, highest level. `rows` as the server gives
+ * them; the player's own are marked (me).
+ */
 function starRows(tbody, rows) {
   for (const r of rows) {
     const row = document.createElement('tr');
@@ -2032,9 +2058,10 @@ function starTable(rows) {
 }
 
 /**
- * The "Stars" card at the top of the Scores page: everyone's total stars on
- * the numbered levels, 25 at a time ("Show more", down to 500th place), and
- * this player's own place always shown.
+ * The "Stars" card at the top of the Scores page: everyone's total stars on the
+ * numbered levels, 25 at a time ("Show more", down to 500th place), and this
+ * player's own place always shown. `chevron`: the arrow that says it opens
+ * (HTML).
  */
 function starsCard(chevron) {
   const card = document.createElement('div');
@@ -2148,7 +2175,11 @@ const CHEVRON = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/><
 // one of 2,000 cards was a third of the time the Scores page took to build.
 let scoreHead = null;
 
-/** A level's or Daily Puzzle's card on the Scores pages (collapsed until tapped). */
+/**
+ * A level's or Daily Puzzle's card on the Scores pages (collapsed until tapped: then it fetches the
+ * leaderboard). `key`: "12" or "daily-2026-12-12"; `title`: its name; `period()`: which scores the
+ * leaderboard shows (the period picked at the top of Scores; Daily Scores always shows them all).
+ */
 function scoreCard(key, title, period = () => scoresPeriod) {
   const list = Scores.forLevel(key);
   const isDaily = key.startsWith('daily-');
@@ -2528,7 +2559,10 @@ const ACHIEVE_ICONS = {
   sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
 };
 
-/** The Achievements screen: every achievement, earned ones first with when, the rest with how far along. */
+/**
+ * The Achievements screen: every achievement, in the order of js/achievements.js. An earned one
+ * says when; the others say how far along they are.
+ */
 function renderAchievements() {
   Achievements.check(); // (anything reached outside a win, e.g. a theme just unlocked)
   const earned = Achievements.earned();
@@ -2578,7 +2612,11 @@ const GLOBAL_PERIODS = ['day', 'week', 'month', 'all']; // (labels: global.perio
 const globalView = { data: null, stats: 'all', themes: 'all' }; // the reply, and each card's period
 let globalLoad = 0; // the newest request (an older one answering late is ignored)
 
-/** A Today / This week / This month / All time switcher, like the Scores page's. */
+/**
+ * A Today / This week / This month / All time switcher, like the Scores page's. `card`: which card
+ * of Global Stats it's for ('stats' or 'themes'; its choice is kept in globalView); `onPick()` is
+ * called once another period is picked.
+ */
 function periodSwitch(card, onPick) {
   const seg = document.createElement('div');
   seg.className = 'seg period-seg global-seg';
@@ -3111,7 +3149,10 @@ $('btn-refund').addEventListener('click', async () => {
   toast(tr('refund.done', { n: back }));
 });
 
-/** Turn on/off whatever the perks change straight away (Golden Letters, Neon Everywhere). */
+/**
+ * Turn on/off whatever the perks change straight away: Swipe Trails, Golden Letters, Neon
+ * Everywhere, and how many pets are out.
+ */
 function applyPerks() {
   Trails.on = Unlocks.perkOn('swipeTrails'); // (js/trails.js)
   const golden = Unlocks.perkOn('goldenLetters');
@@ -3166,10 +3207,11 @@ function renderThemes() {
 }
 
 /**
- * The Options screen: every switch set from its setting (each switch's
- * change handler, further down, saves it), the parts only the Android app
- * has (vibration, reminders), version, cloud save, and the share button where
- * the browser can share files.
+ * The Options screen: every switch set from its setting (each switch's change
+ * handler, further down, saves it), the parts that only some devices or
+ * versions of the game have (vibration, the reminder, checking for updates),
+ * the version, cloud save, and the share button where the browser can share
+ * files.
  */
 function renderOptions() {
   $('opt-vibration-row').hidden = !Native.canVibrate;
@@ -3369,7 +3411,10 @@ function shuffleGroups() {
 // bar under its group unlocks it with a token or goes back. Leaving Themes & Perks,
 // or picking another theme, ends the preview.
 let previewing = null;
-/** The theme on screen: the one being tried, else the chosen one. */
+/**
+ * The theme on screen: the locked one being tried, else Theme Shuffle's for this level or day, else
+ * the chosen one.
+ */
 const shownTheme = () => previewing || Shuffle.active();
 
 /** Show the theme that belongs on screen now (Theme Shuffle), if it isn't already. */
@@ -3561,7 +3606,10 @@ $('opt-lefty').addEventListener('change', (e) => {
   Settings.set('leftHanded', e.target.checked);
   applyLayout();
 });
-/** Left-handed layout: mirrors the round buttons around the wheel (CSS). Big letters: CSS too. */
+/**
+ * Put the layout options on the page as classes, for the CSS to follow: left-handed (mirrors the
+ * round buttons around the wheel), big letters, and the Help buttons that pulse for a new player.
+ */
 function applyLayout() {
   document.body.classList.toggle('left-handed', Settings.get('leftHanded') === true);
   document.body.classList.toggle('big-letters', Settings.get('bigLetters') === true);
@@ -3609,7 +3657,8 @@ for (const { label, url } of CONFIG.DONATE_LINKS) {
   $('donate-buttons').appendChild(a);
 }
 
-// Unlock all levels (or lock them again). Progress, stars and where Play continues don't change.
+// What the "Unlock all levels" button in Options says: that, or that it locks them again once
+// they're unlocked. (Progress, stars and where Play continues don't change either way.)
 function renderUnlock() {
   $('btn-unlock').textContent = Store.get('unlockAll', false)
     ? tr('options.lockAgain')
@@ -3708,7 +3757,10 @@ function noPopups() {
   });
 }
 
-/** Get the update found: Google Play's own update screen if it can, else the page to get it from. */
+/**
+ * Get the update that was found (`r`: checkForUpdate's answer): with Google Play's own update
+ * screen if it can, else by opening the page to get it from.
+ */
 async function getUpdate(r) {
   if (r.install && (await r.install())) return;
   openLink(r.url);
@@ -3855,7 +3907,10 @@ function downloadBackup() {
 }
 
 // ---------------- Cloud save (js/cloud.js) ----------------
-/** "just now", "5 minutes ago", "3 hours ago", "2 days ago" */
+/**
+ * How long ago a time was (as an ISO date), in the game's language: "just now", "5 minutes ago", "3
+ * hours ago", "2 days ago".
+ */
 function ago(iso) {
   const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
   if (!Number.isFinite(s)) return '';
@@ -3864,7 +3919,10 @@ function ago(iso) {
   // "5 minutes ago" in the game's language, worded by the browser
   return new Intl.RelativeTimeFormat(language(), { numeric: 'always' }).format(-Math.floor(n), unit);
 }
-/** "Danny · level 131 · 1,204 stars · saved 2 hours ago (lettersphere.net)" */
+/**
+ * An online save in a line, to choose by: "Danny · level 131 · 1,204 stars · saved 2 hours ago
+ * (lettersphere.net)". `sum`: its summary (js/cloud.js); `saved`: when it was saved.
+ */
 function describeSave(sum, saved) {
   const bits = [sum.name || tr('common.player')];
   if (sum.level) bits.push(tr('stats.levelN', { n: sum.level }));
@@ -3956,9 +4014,10 @@ $('btn-cloud-copy').addEventListener('click', async () => {
 });
 /**
  * In the app, with Google Play Games / Game Center saves (js/game-saves.js):
- * start them, and if the account's save has more progress than this device
- * (a new phone, say), offer to load it, worded like loading a cloud save.
- * Does nothing until CONFIG.FEATURES.gameSaves is on and the plugin exists.
+ * start them (unless `start` is false: just signed in, so they're running), and
+ * if the account's save has more progress than this device (a new phone, say),
+ * offer to load it, worded like loading a cloud save. Does nothing until
+ * CONFIG.FEATURES.gameSaves is on and the plugin exists.
  */
 async function offerGameSave(start = true) {
   if (start) await GameSaves.start();
@@ -4283,9 +4342,9 @@ addEventListener('gamepadconnected', async () => {
       const up = !topPopup() && document.querySelector('[data-screen="play"].active');
       return up && game.level && !game.done ? game.wheel : null;
     },
-    /** The button that the left one jumps to. */
+    /** The Hint button: the controller's left button jumps to it. */
     hint: () => $('btn-hint'),
-    /** The top button's. */
+    /** What the top button does: shuffle the letters. */
     shuffle: () => $('btn-shuffle').click(),
     meet: meetController,
   });
