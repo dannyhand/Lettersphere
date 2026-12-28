@@ -2503,6 +2503,20 @@ body.big-letters .preview {
   margin-bottom: 8px;
   padding: 3px; /* (room for the squares' shadows: the list cuts off what's outside it) */
 }
+/* a thin line round the empty ones, here and in Help: in some themes they're nearly the colour of a card
+   (not in the themes that draw their squares in a way of their own) */
+:root:not(
+    [data-theme='castle'],
+    [data-theme='treasure'],
+    [data-theme='newspaper'],
+    [data-theme='blueprint'],
+    [data-theme='contrast'],
+    [data-theme='color-safe']
+  )
+  :is(.clue-word .cell, .help-sq):not(.filled, .hinted) {
+  outline: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
+  outline-offset: -1px;
+}
 /* a word left out of the clue */
 .clue-gap {
   text-decoration: underline 2px var(--accent);
