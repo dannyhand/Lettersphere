@@ -71,7 +71,7 @@ export const PETS = {
   // ice and snow
   penguin: ['glacier', 'aurora', 'winter-lights'],
   // the woods
-  hedgehog: ['sage', 'forest', 'autumn', 'campfire'],
+  hedgehog: ['sage', 'forest', 'autumn', 'campfire', 'burrow'],
   // gardens and fields
   rabbit: [
     'daylight',
@@ -110,6 +110,7 @@ export const PETS = {
     'origami',
     'porcelain',
     'sonata',
+    'needlework',
   ],
   // bright lights and colours
   parrot: [
@@ -123,6 +124,7 @@ export const PETS = {
     'prism',
     'plumage',
     'theater',
+    'shortwave',
   ],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and

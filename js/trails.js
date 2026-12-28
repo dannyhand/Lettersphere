@@ -69,6 +69,7 @@ const SCALE = 1.3;
  *   s       its size at the start and at the end, as a share of `size`
  *   o       how solid it is              face   true: it points the way it flies
  *   turn    degrees it's turned from the start (a flame's point up)
+ *   along   true: it lies along the way the finger is going (a stitch)
  *   ring    true: a pick's pieces fly out evenly all round, like a firework
  *   wide    for a piece that spreads round a picked letter: how big it ends,
  *           as a share of the letter's circle (in place of `size`)
@@ -88,6 +89,11 @@ const piece = (shape, how, n, size, life, reach = 0, more = {}) => ({
 // colours: one list, or { dark, light } where a look needs different ones on
 // a light wheel. pick: thrown out where a letter is picked. move: left behind
 // along a swipe, one (picked at random) every `step` em of the way.
+// oneColour: a pick's pieces are all the same colour. thread: and so is what
+// the swipe leaves behind, until the next letter. overLine: other colours for
+// what a swipe leaves behind, where that lies right on the wheel's line. The
+// line's own (ACCENT) isn't one: with Neon Everywhere the line is nearly solid,
+// and nothing in its colour shows on it.
 const FAMILIES = {
   // glints in the theme's own colours: the look for any theme without another
   sparkles: {
@@ -355,6 +361,38 @@ const FAMILIES = {
     move: [piece('blot', 'spread', 1, [4.5, 7.5], [650, 950], 0, { s: [0.3, 1], o: 0.85 })],
     step: 6.5,
   },
+  // digging: crumbs of earth flying out
+  crumbs: {
+    colours: ['#d9ab64', '#a87b3d', '#7d5a28', ACCENT],
+    pick: [piece('dot', 'burst', 9, [1, 2.8], [480, 820], [5, 13], { s: [1, 0.7] })],
+    move: [piece('dot', 'fall', 1, [1.2, 2.8], [520, 820], [4, 9], { spread: 3.5, s: [1, 0.7] })],
+    step: 3.2,
+  },
+  // sewing: a running stitch along the swipe, and a flower of stitches round each letter
+  stitches: {
+    colours: [ACCENT, ACCENT2, PALE],
+    pick: [
+      piece('stitch', 'burst', 9, [3.4, 3.4], [620, 780], [3.4, 3.4], { ring: true, face: true, s: [1, 1] }),
+    ],
+    move: [piece('stitch', 'down', 1, [4.4, 4.4], [850, 850], 0, { along: true, s: [1, 1] })],
+    step: 7,
+    oneColour: true,
+    thread: true,
+  },
+  // the radio: a wave from each letter, and dots and dashes along the swipe
+  signals: {
+    colours: [ACCENT, ACCENT2, TEXT],
+    overLine: [ACCENT2, TEXT],
+    pick: [
+      piece('ripple', 'spread', 1, [9, 12], [480, 640], 0, { wide: [1.3, 1.45], s: [0.6, 1], o: 0.95 }),
+      piece('ripple', 'spread', 1, [12, 16], [800, 1000], 0, { wide: [1.7, 1.95], s: [0.5, 1], o: 0.7 }),
+    ],
+    move: [
+      piece('dash', 'down', 1, [5, 5], [800, 1000], 0, { along: true, s: [1, 1] }),
+      piece('dot', 'down', 1, [1.2, 1.2], [800, 1000], 0, { s: [1, 1] }),
+    ],
+    step: 6,
+  },
 };
 
 // ---------- which theme gets which look ----------
@@ -404,6 +442,9 @@ const THEMES = {
   tavern: ['bubbles', ['#fff0d2', '#f7c878', '#f0a040']], // (foam off the mugs)
   theater: ['petals', ['#ff8395', '#d3263d', '#f7d98b']], // (roses thrown onto the stage)
   'potion-shop': ['bubbles', ['#8df0a0', '#f58be0', '#a98bff']], // (the cauldron's)
+  burrow: 'crumbs',
+  needlework: ['stitches', ['#ffc64a', '#ff8d9c', '#7cc6f5', '#8fe08a', '#fff0da']], // (its threads)
+  shortwave: 'signals',
   // dark
   midnight: 'stars',
   graphite: 'drafting',
@@ -470,10 +511,11 @@ function settle(colour) {
 }
 
 /**
- * The look for the theme showing now: { pick, move, step, colours, oneColour }
+ * The look for the theme showing now: { pick, move, step, colours, overLine, oneColour }
  * with the colours settled for this theme (its own list, or the family's for
- * a light or a dark wheel). The shapes drawn for the last theme are dropped:
- * their colours were that theme's.
+ * a light or a dark wheel), and overLine the same as colours where the family has
+ * none. The shapes drawn for the last theme are dropped: their colours were that
+ * theme's.
  */
 function currentLook() {
   const root = document.documentElement;
@@ -488,7 +530,8 @@ function currentLook() {
       ? family.colours
       : family.colours[root.dataset.scheme] || family.colours.dark);
   lookFor = key;
-  look = { ...family, colours: listed.map(settle) };
+  const colours = listed.map(settle);
+  look = { ...family, colours, overLine: family.overLine?.map(settle) || colours };
   stamps.clear();
   return look;
 }
@@ -699,7 +742,24 @@ const SHAPES = {
     c.fillStyle = g;
     SHAPES.drop(c);
   },
-  // a streak of light (the neon themes), glowing: it lies along the way it flies
+  // a stitch of thread: a bar with round ends, paler along its top. Its dark edge
+  // is what shows a gold one on the wheel's gold line (nearly solid with Neon Everywhere)
+  stitch(c, colour) {
+    c.lineCap = 'round';
+    for (const [wide, from, y, shade] of [
+      [0.42, 0.21, 0.5, 'rgba(0,0,0,0.42)'],
+      [0.27, 0.17, 0.5, colour],
+      [0.07, 0.2, 0.43, 'rgba(255,255,255,0.45)'],
+    ]) {
+      c.lineWidth = wide;
+      c.strokeStyle = shade;
+      c.beginPath();
+      c.moveTo(from, y);
+      c.lineTo(1 - from, y);
+      c.stroke();
+    }
+  },
+  // a streak of light (the neon themes, Shortwave), glowing: it lies along the way it flies
   dash(c, colour) {
     c.shadowColor = colour;
     c.shadowBlur = STAMP * 0.12;
@@ -907,11 +967,12 @@ function frame(now) {
  * among the pieces thrown out together (for a firework's even ring; 0 of 1
  * otherwise). `radius`: of the picked letter it comes from (0 for a piece
  * left along the swipe): it starts on that circle's edge. `stay`: how many
- * times its family's life it lasts (see LINGER and lasting()).
+ * times its family's life it lasts (see LINGER and lasting()). `way`: which way
+ * the finger is going (degrees, 0 is right), for pieces that lie along it.
  * Its whole journey is settled here: where it flies to (dx, dy), how it turns
  * (r0 to r1), how it grows (s0 to s1), how long it lives.
  */
-function spawn(p, x, y, colour, i = 0, n = 1, radius = 0, stay = 1) {
+function spawn(p, x, y, colour, i = 0, n = 1, radius = 0, stay = 1, way = 0) {
   const reach = within(p.reach);
   const wander = (p.spread || 0) * (Math.random() * 2 - 1);
   // any direction at all
@@ -964,6 +1025,7 @@ function spawn(p, x, y, colour, i = 0, n = 1, radius = 0, stay = 1) {
   let r1 = r0;
   if (p.face)
     r0 = r1 = (angle * 180) / Math.PI - (p.shape === 'drop' ? 225 : 0); // (a drop's point is its top-left corner)
+  else if (p.along) r0 = r1 = way;
   else if (p.spin) r1 = r0 + within(p.spin) * eitherWay();
   else if (p.shape === 'spark' || p.shape === 'shard' || p.shape === 'star')
     r0 = r1 = Math.random() * 40 - 20;
@@ -1004,6 +1066,8 @@ const ready = (layer) =>
 
 // where the swipe last left a piece (pieces are spaced along the way, not timed)
 let last = null;
+// the colour of the last letter's pieces, for a family whose trail keeps to it (`thread`)
+let threadColour = null;
 
 export const Trails = {
   /** The Swipe Trails perk is owned and switched on (set by js/app.js applyPerks). */
@@ -1015,6 +1079,7 @@ export const Trails = {
     if (!ready(layer) || stage.pieces.length >= MAX_WITH_PICKS) return;
     const { pick, colours, oneColour } = currentLook();
     const one = oneColour ? any(colours) : null;
+    threadColour = one;
     const share = richness();
     const stay = lasting(LINGER.pick, share);
     for (const p of pick) {
@@ -1026,16 +1091,19 @@ export const Trails = {
   /** The finger is at `spot` now: a piece is left for every `step` of the way since the last one. */
   move(layer, spot) {
     if (!ready(layer)) return;
-    const { move, colours, step = 5.5 } = currentLook();
+    const { move, overLine, step = 5.5, thread } = currentLook();
     if (!last) last = { ...spot };
     const far = Math.hypot(spot.x - last.x, spot.y - last.y);
     const share = richness();
     if (far < step / share) return;
+    const way = (Math.atan2(spot.y - last.y, spot.x - last.x) * 180) / Math.PI;
     last = { ...spot };
     // (off the wheel's square, where nothing shows; or too many already)
     const full = stage.pieces.length >= MAX_PIECES * share;
     if (spot.x < -4 || spot.x > 104 || spot.y < -4 || spot.y > 104 || full) return;
-    spawn(any(move), spot.x, spot.y, any(colours), 0, 1, 0, lasting(LINGER.move, share));
+    // (a colour kept from another theme's look isn't one of these: then any will do)
+    const colour = thread && overLine.includes(threadColour) ? threadColour : any(overLine);
+    spawn(any(move), spot.x, spot.y, colour, 0, 1, 0, lasting(LINGER.move, share), way);
   },
 
   /** Drop every piece in flight (a new level is put up). */

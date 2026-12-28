@@ -23,7 +23,8 @@
 //      js/backgrounds-pinball.js, CLASSIC_DESIGNS in
 //      js/backgrounds-classic.js, GRAND_DESIGNS in js/backgrounds-grand.js,
 //      RETRO_DESIGNS in js/backgrounds-retro.js, ROOM_DESIGNS in
-//      js/backgrounds-rooms.js, BRIGHT_DESIGNS in js/backgrounds-bright.js) that
+//      js/backgrounds-rooms.js, BRIGHT_DESIGNS in js/backgrounds-bright.js,
+//      COZY_DESIGNS in js/backgrounds-cozy.js) that
 //      takes r (seeded random numbers, 0-1) and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
@@ -31,6 +32,8 @@
 //      bx- classes; -more.css, bm-), using the shared ones there where they fit
 //   4. optionally a win effect in that file's wins (EXTRA_WINS...), and, if
 //      the design is laid out in screen pixels, its id in PIXEL_DESIGNS
+//      (a thing in the scene can do something else during its win, too:
+//      .bz-bird:has(~ .bg-win) in css/backgrounds-cozy.css, for one)
 // Shared helpers (el, tint, timing, rings, litWave...) are in js/bg-kit.js.
 // The app calls Background.render(theme) when the theme changes and
 // Background.celebrate(theme) when a level is won.
@@ -56,6 +59,7 @@ import { NEON_DESIGNS, NEON_WINS, NEON_SEEDS } from './backgrounds-neon.js';
 import { PINBALL_DESIGNS, PINBALL_WINS } from './backgrounds-pinball.js';
 import { ROOM_DESIGNS, ROOM_WINS, ROOM_SEEDS } from './backgrounds-rooms.js';
 import { BRIGHT_DESIGNS, BRIGHT_WINS, BRIGHT_SEEDS } from './backgrounds-bright.js';
+import { COZY_DESIGNS, COZY_WINS, COZY_SEEDS } from './backgrounds-cozy.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -77,6 +81,7 @@ const DESIGNS = {
   ...RETRO_DESIGNS,
   ...ROOM_DESIGNS,
   ...BRIGHT_DESIGNS,
+  ...COZY_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -92,6 +97,7 @@ const SEEDS = {
   ...GRAND_SEEDS,
   ...ROOM_SEEDS,
   ...BRIGHT_SEEDS,
+  ...COZY_SEEDS,
 };
 
 // ---------------- win effects ----------------
@@ -133,6 +139,7 @@ const WINS = {
   ...RETRO_WINS,
   ...ROOM_WINS,
   ...BRIGHT_WINS,
+  ...COZY_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -217,6 +224,10 @@ function playWin(box, spec) {
   }
   const W = box.clientWidth;
   const H = box.clientHeight;
+  // the theme's own animations: asked for before the extra pieces are there, as
+  // some scenes have things of their own that do something else during a win
+  // (Needlework's birds fly off), and those must keep their own time
+  const anims = box.getAnimations ? box.getAnimations({ subtree: true }) : [];
   // the extra pieces: one lot, or more (see WINS), each in a layer of its own
   const drawn = spec.draw ? [spec.draw(seeded((Math.random() * 1e9) | 0), W, H)].flat() : [];
   const places = [spec.into].flat();
@@ -227,12 +238,8 @@ function playWin(box, spec) {
     ((places[i] && box.querySelector(places[i])) || box).appendChild(layer);
     return layer;
   });
-  // the theme's own animations (not the new layers', which are put on the beat)
-  const all = box.getAnimations ? box.getAnimations({ subtree: true }) : [];
-  /** Is this animation one of the extra pieces'? */
-  const added = (a) => layers.some((layer) => layer.contains(a.effect?.target));
-  const anims = all.filter((a) => !added(a));
-  onTheBeat(all.filter(added));
+  // (the extra pieces' animations are put on the beat)
+  for (const layer of layers) if (layer.getAnimations) onTheBeat(layer.getAnimations({ subtree: true }));
   const peak = spec.speed ?? 1; // (0 is allowed: things ease to a stop)
   // The theme's animations speed up (or slow down) to `peak` and back: in
   // RAMP_STEPS steps over the first quarter, and as many over the last 30%.
@@ -335,6 +342,9 @@ const PIXEL_DESIGNS = new Set([
   'airmail',
   'prehistoric',
   'sonata',
+  'burrow',
+  'needlework',
+  'shortwave',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
