@@ -7,6 +7,8 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes mint --screens all      every screen (see SCREENS)
     python3 tools/claude/pictures.py --themes mint --screens won      the Level Complete card
     python3 tools/claude/pictures.py --themes mint --screens winning  the same, while the win plays behind it
+    python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
+                                            the wheel's line, with the finger still on its way
     python3 tools/claude/pictures.py --themes volcano --scene         its background with nothing on top
     python3 tools/claude/pictures.py --themes volcano --win 1500,2300 moments of its win (ms after it starts)
     python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'     something tapped first
@@ -56,6 +58,21 @@ async def finish(page, level, winning=False):
     await page.wait_for_timeout(1000 if winning else 5000)  # (5000: the win is over, the card solid)
 
 
+async def start_swipe(page):
+    """A swipe under way, with the finger still on the wheel: to and fro between opposite letters, so
+    that the line crosses itself, and then toward the last letter.
+    """
+    at = [(x, y) for _, x, y in await lib.wheel(page)]
+    far = len(at) // 2
+    middle = [sum(spot[n] for spot in at) / len(at) for n in (0, 1)]
+    halfway = [(a + b) / 2 for a, b in zip(middle, at[-1])]
+    await page.mouse.move(*at[0])
+    await page.mouse.down()
+    for spot in (at[far], at[1], at[far + 1], halfway):
+        await page.mouse.move(*spot, steps=8)
+    await page.wait_for_timeout(700)
+
+
 async def take(a, out, root=lib.REPO, more=''):
     """Take the pictures asked for, in the repo or another copy of it, and print what's wrong in each.
     Gives the files' names, which end with `more`.
@@ -69,13 +86,16 @@ async def take(a, out, root=lib.REPO, more=''):
             for w, h in lib.sizes(a.sizes):
                 await page.set_viewport_size(dict(width=w, height=h))
                 for screen in ['play'] if bare else screens:
-                    data = lib.save(theme, a.lang, a.level, pets=lib.PETS[:5], settings={'reduceMotion': a.still})
+                    perks = [perk for perk in a.perks.split(',') if perk]
+                    data = lib.save(theme, a.lang, a.level, pets=lib.PETS[:5], perks=perks, settings={'reduceMotion': a.still})
                     ends = screen in ('won', 'winning')
                     if ends:
                         data['scores'].pop(str(a.level), None)  # (as a first win)
-                    await lib.open_game(page, data, 'play' if ends else screen, a.wait)
+                    await lib.open_game(page, data, 'play' if ends or screen == 'swiping' else screen, a.wait)
                     if ends:
                         await finish(page, a.level, screen == 'winning')
+                    if screen == 'swiping':
+                        await start_swipe(page)
                     if bare:
                         await lib.only_scene(page)
                     for selector in a.click:
@@ -94,6 +114,8 @@ async def take(a, out, root=lib.REPO, more=''):
                         problems.clear()
                         if ms is not None:
                             await page.wait_for_timeout(4300 - ms)  # (to its end, before the next one)
+                    if screen == 'swiping':
+                        await page.mouse.up()
     return files
 
 
@@ -114,9 +136,10 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help='windows, in CSS pixels')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} swiping won winning, or all')
 options.add_argument('--lang', default='en-US', help='en-US or es')
 options.add_argument('--level', type=int, default=188, help='the level being played')
+options.add_argument('--perks', default='', help='perks switched on, such as neonEverywhere,swipeTrails (js/unlocks.js)')
 options.add_argument('--scene', action='store_true', help='only the background')
 options.add_argument('--win', help='only the background, this many ms into its win (or several: 700,1500)')
 options.add_argument('--still', action='store_true', help='with Reduce Motion on')
