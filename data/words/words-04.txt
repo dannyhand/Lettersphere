@@ -116,7 +116,6 @@ ails
 aims
 airs
 airy
-aish
 aite
 aits
 aitu
@@ -296,7 +295,6 @@ asks
 askt
 asps
 aspy
-assy
 asur
 asym
 atam
@@ -477,7 +475,6 @@ beck
 bede
 beds
 beef
-beej
 been
 beep
 beer
@@ -508,7 +505,6 @@ best
 beta
 bets
 bevy
-bewb
 beya
 beys
 bffs
@@ -534,7 +530,6 @@ biff
 biga
 bigs
 bigu
-bihs
 bija
 bike
 bikh
@@ -993,7 +988,6 @@ coif
 coil
 coin
 coir
-coit
 coix
 cokc
 coke
@@ -1075,7 +1069,6 @@ crew
 cria
 crib
 crin
-crip
 cris
 crit
 croc
@@ -1091,12 +1084,10 @@ crut
 crux
 cryo
 crys
-ctfu
 cuba
 cube
 cubs
 cuca
-cuck
 cucs
 cuda
 cuds
@@ -1109,7 +1100,6 @@ cuju
 cuke
 cull
 culm
-culo
 cult
 cume
 cuns
@@ -1701,7 +1691,6 @@ ezes
 fabe
 fabs
 face
-fack
 facs
 fact
 fada
@@ -1737,7 +1726,6 @@ faqs
 farb
 fard
 fare
-fark
 farl
 farm
 faro
@@ -1970,7 +1958,6 @@ fund
 funk
 funs
 funt
-fupa
 furl
 furo
 furs
@@ -2023,7 +2010,6 @@ gams
 gamy
 gane
 gang
-ganj
 gank
 gaol
 gaon
@@ -2115,7 +2101,6 @@ ging
 gink
 ginn
 gins
-gips
 gird
 girk
 girl
@@ -2124,7 +2109,6 @@ giro
 girt
 gise
 gish
-gism
 gist
 gite
 gith
@@ -2198,7 +2182,6 @@ goot
 gora
 gord
 gore
-gork
 gorl
 gorm
 gorn
@@ -2220,7 +2203,6 @@ gowk
 gown
 gowt
 goya
-goys
 gozz
 gqom
 grab
@@ -2261,7 +2243,6 @@ grub
 grue
 grum
 gsoh
-gtfo
 guac
 guap
 guar
@@ -2299,7 +2280,6 @@ gvir
 gwap
 gwop
 gyan
-gyat
 gybe
 gyil
 gyle
@@ -2697,7 +2677,6 @@ irls
 iron
 irul
 isba
-isht
 isle
 isms
 ison
@@ -2772,7 +2751,6 @@ jeel
 jeep
 jeer
 jees
-jeet
 jeez
 jefe
 jeff
@@ -2810,7 +2788,6 @@ jink
 jinn
 jins
 jinx
-jism
 jiti
 jito
 jits
@@ -2892,7 +2869,6 @@ jynx
 kaak
 kaas
 kabs
-kack
 kade
 kady
 kaen
@@ -3116,7 +3092,6 @@ kuia
 kuih
 kuku
 kula
-kuli
 kuna
 kune
 kupo
@@ -3333,7 +3308,6 @@ loid
 loin
 loir
 lold
-loli
 loll
 lols
 lolz
@@ -3586,7 +3560,6 @@ mica
 mice
 mich
 mici
-mick
 mico
 mics
 midi
@@ -3603,7 +3576,6 @@ mike
 miko
 mild
 mile
-milf
 milk
 mill
 milo
@@ -3697,11 +3669,9 @@ momo
 moms
 mona
 mone
-mong
 monk
 mono
 mont
-moob
 mood
 moof
 mook
@@ -3771,7 +3741,6 @@ mung
 muni
 munj
 muns
-munt
 mura
 mure
 murg
@@ -3960,7 +3929,6 @@ nope
 nops
 nord
 nori
-nork
 norm
 nors
 nose
@@ -4000,7 +3968,6 @@ nuna
 nuns
 nurl
 nurr
-nuru
 nuth
 nuts
 nyaa
@@ -4119,7 +4086,6 @@ omda
 omee
 omen
 omer
-omfg
 omis
 omit
 omni
@@ -4214,7 +4180,6 @@ ough
 ouji
 ours
 oust
-outa
 outs
 outy
 ouzo
@@ -4368,7 +4333,6 @@ perp
 perq
 pert
 peru
-perv
 peso
 pest
 pete
@@ -4426,7 +4390,6 @@ pill
 pils
 pily
 pima
-pimp
 pina
 pine
 ping
@@ -4523,7 +4486,6 @@ pood
 poof
 pooh
 pool
-poon
 poop
 poor
 poos
@@ -4599,7 +4561,6 @@ psst
 ptew
 ptui
 puas
-pube
 pubs
 puce
 puck
@@ -4646,8 +4607,6 @@ purr
 purs
 push
 puss
-pusy
-puta
 puti
 puts
 putt
@@ -4701,7 +4660,6 @@ quin
 quip
 quit
 quiz
-quli
 quod
 quos
 qutb
@@ -5006,7 +4964,6 @@ rynt
 rype
 ryus
 saag
-saar
 saba
 sabe
 sabo
@@ -5250,7 +5207,6 @@ sitz
 sixk
 size
 sizy
-skag
 skar
 skat
 skaw
@@ -6048,7 +6004,6 @@ vada
 vadi
 vaes
 vagi
-vags
 vail
 vain
 vair
@@ -6346,7 +6301,6 @@ wizz
 woad
 woat
 woes
-wogs
 woke
 woks
 woku
@@ -6385,7 +6339,6 @@ wrap
 wren
 writ
 wroo
-wtaf
 wubs
 wudu
 wuff
@@ -6423,8 +6376,6 @@ xors
 xray
 xuns
 xuxo
-xvid
-xxxx
 xyla
 xyst
 yabu
@@ -6434,10 +6385,8 @@ yadi
 yads
 yadu
 yaff
-yage
 yagi
 yahs
-yaje
 yaki
 yakk
 yaks
@@ -6511,8 +6460,6 @@ yews
 yewy
 ygmi
 yick
-yids
-yiff
 yiga
 yike
 yilt
@@ -6522,7 +6469,6 @@ yipe
 yips
 yirk
 yoal
-yobo
 yobs
 yock
 yodh
@@ -6636,7 +6582,6 @@ zine
 zing
 zink
 zins
-zios
 zipa
 zips
 zirp

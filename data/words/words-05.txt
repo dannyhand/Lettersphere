@@ -277,10 +277,8 @@ aheap
 ahems
 ahhed
 ahlie
-ahneh
 ahoge
 ahold
-ahole
 ahool
 ahoys
 ahull
@@ -515,7 +513,6 @@ amuse
 amyle
 amyls
 amyss
-anals
 anamu
 anana
 anata
@@ -556,7 +553,6 @@ anlas
 annal
 annas
 annat
-anneh
 annex
 annoy
 annul
@@ -727,11 +723,8 @@ arrie
 arris
 arrow
 arroz
-arsed
-arses
 arsic
 arsis
-arsle
 arson
 artab
 artal
@@ -792,7 +785,6 @@ assai
 assay
 asses
 asset
-assle
 assur
 astar
 astay
@@ -1043,7 +1035,6 @@ baked
 baker
 bakes
 bakmi
-bakra
 bakso
 balao
 balds
@@ -1318,7 +1309,6 @@ beret
 bergs
 bergy
 berko
-berks
 berme
 berms
 berra
@@ -1354,7 +1344,6 @@ bevil
 bevor
 bevvy
 bewag
-bewbs
 bewed
 bewet
 bewig
@@ -1499,7 +1488,6 @@ blady
 blags
 blahs
 blain
-blaks
 blame
 blams
 blanc
@@ -1620,7 +1608,6 @@ bocal
 bocca
 bocce
 bocci
-boche
 bocks
 bocky
 bocor
@@ -1689,7 +1676,6 @@ bommy
 bomoh
 bonar
 bonce
-bonch
 bonds
 boned
 bones
@@ -2009,7 +1995,6 @@ bumpy
 bunce
 bunch
 bunco
-bunda
 bundh
 bunds
 bundt
@@ -2069,7 +2054,6 @@ bushy
 busks
 busky
 bussu
-bussy
 busto
 busts
 busty
@@ -2112,7 +2096,6 @@ caber
 cabin
 cable
 caboc
-cabre
 cabri
 cacao
 cacas
@@ -2482,7 +2465,6 @@ chivy
 chmod
 chock
 chocs
-chode
 choes
 choga
 choil
@@ -2623,7 +2605,6 @@ cling
 clink
 clips
 clipt
-clits
 clive
 clivi
 cloak
@@ -2728,7 +2709,6 @@ coins
 coiny
 coipu
 coirs
-coits
 cokcs
 coker
 cokes
@@ -2795,7 +2775,6 @@ cooer
 coofs
 cooks
 cooky
-cooli
 cools
 cooly
 coomb
@@ -2968,7 +2947,6 @@ crime
 crimp
 crims
 crins
-crips
 crisp
 criss
 crits
@@ -3031,14 +3009,11 @@ cubic
 cubie
 cubit
 cucco
-cucks
-cucky
 cudas
 cuddy
 cueca
 cuers
 cuffs
-cuffy
 cuica
 cuing
 cuish
@@ -3157,7 +3132,6 @@ daffs
 daffy
 dagen
 dages
-dagos
 dahls
 dahus
 daiji
@@ -3269,7 +3243,6 @@ dearn
 dears
 deary
 deash
-deass
 death
 debaa
 debag
@@ -3477,7 +3450,6 @@ diced
 dicer
 dices
 dicey
-dicks
 dicky
 dicta
 dicty
@@ -3670,7 +3642,6 @@ domes
 domet
 domey
 domic
-dommy
 domra
 domus
 donas
@@ -4315,7 +4286,6 @@ ethic
 ethne
 ethoi
 ethos
-ethot
 ethyl
 ethyr
 etics
@@ -4408,7 +4378,6 @@ facer
 faces
 facet
 facia
-facks
 facon
 facta
 facts
@@ -4466,7 +4435,6 @@ fanon
 fanos
 fanta
 fanum
-fappy
 faqir
 farad
 farbs
@@ -4480,7 +4448,6 @@ farer
 fares
 farik
 fario
-farks
 farls
 farms
 farmy
@@ -4539,7 +4506,6 @@ feaze
 fecal
 feces
 fecks
-fecky
 fedai
 fedan
 fedex
@@ -4675,7 +4641,6 @@ finer
 fines
 finew
 fingo
-fingy
 finif
 finis
 finks
@@ -4940,7 +4905,6 @@ fraks
 frame
 franc
 frank
-frape
 frapp
 fraps
 frass
@@ -4975,7 +4939,6 @@ fricy
 fried
 frier
 fries
-frigg
 frigs
 frill
 frisk
@@ -5033,7 +4996,6 @@ fuggs
 fuggy
 fugit
 fugle
-fugma
 fugue
 fujis
 fukus
@@ -5060,8 +5022,6 @@ funks
 funky
 funny
 funts
-fupas
-fuppa
 furls
 furni
 furol
@@ -5173,12 +5133,10 @@ gamps
 gamut
 ganam
 ganch
-gandu
 ganga
 gange
 gangs
 gangy
-ganjs
 ganks
 ganpi
 gansa
@@ -5279,7 +5237,6 @@ gehus
 geiko
 geire
 geisa
-geish
 geist
 gejje
 gekko
@@ -5544,7 +5501,6 @@ goges
 gogos
 gohei
 gohma
-goiim
 going
 goita
 goits
@@ -5556,7 +5512,6 @@ golem
 golfs
 golfy
 golis
-golli
 golly
 golok
 golpe
@@ -5586,7 +5541,6 @@ gooey
 goofs
 goofy
 googa
-gooky
 gooms
 goona
 goons
@@ -5606,7 +5560,6 @@ gored
 gorer
 gores
 gorge
-gorks
 gorky
 gorli
 gorls
@@ -5645,9 +5598,6 @@ gowks
 gownd
 gowns
 goyal
-goyem
-goyim
-goyin
 goyle
 graaf
 grabs
@@ -5785,7 +5735,6 @@ guard
 guars
 guasa
 guava
-gubba
 gucci
 gucks
 gucky
@@ -5798,7 +5747,6 @@ gugel
 guiac
 guibs
 guide
-guido
 guids
 guige
 guild
@@ -5884,8 +5832,6 @@ gwuap
 gyaho
 gyani
 gyaru
-gyats
-gyatt
 gybed
 gybes
 gyger
@@ -5908,7 +5854,6 @@ gyron
 gyros
 gyved
 gyves
-gyzym
 gzips
 haafu
 haary
@@ -6172,7 +6117,6 @@ herse
 hertz
 herye
 hesed
-heshe
 heter
 heuke
 hevva
@@ -6356,7 +6300,6 @@ horah
 horal
 horas
 horde
-horim
 horks
 horns
 horny
@@ -6546,7 +6489,6 @@ ideas
 ideat
 idele
 ident
-idgaf
 idgah
 idget
 idiom
@@ -6857,7 +6799,6 @@ jeeps
 jeers
 jeery
 jeesh
-jeets
 jeeze
 jefes
 jeffs
@@ -6888,7 +6829,6 @@ jesty
 jetes
 jeton
 jetty
-jewed
 jewel
 jewie
 jezve
@@ -6932,7 +6872,6 @@ jinny
 jinyu
 jiqui
 jisei
-jisms
 jitos
 jitty
 jived
@@ -7079,7 +7018,6 @@ kabok
 kabsa
 kacau
 kacha
-kacks
 kadai
 kadam
 kades
@@ -7358,8 +7296,6 @@ kigos
 kigus
 kikar
 kikau
-kiked
-kikes
 kikis
 kikoi
 kikyo
@@ -7647,7 +7583,6 @@ kulak
 kulan
 kulas
 kulfi
-kulis
 kumbi
 kumdo
 kummi
@@ -8157,7 +8092,6 @@ lokie
 lokma
 lokum
 loled
-lolis
 lolls
 lolly
 lolog
@@ -8408,7 +8342,6 @@ mafic
 mafoo
 magar
 magas
-magat
 mages
 maggy
 magic
@@ -8790,7 +8723,6 @@ micas
 miced
 mices
 micin
-micks
 micky
 micos
 micro
@@ -8824,8 +8756,6 @@ milch
 milds
 miler
 miles
-milfs
-milfy
 milha
 milks
 milkt
@@ -8946,7 +8876,6 @@ mocha
 moche
 mochi
 mocks
-mocky
 mocos
 modak
 modal
@@ -8993,7 +8922,6 @@ moled
 moler
 moles
 moley
-molka
 molla
 molls
 moloi
@@ -9014,7 +8942,6 @@ moned
 mones
 money
 mongo
-mongs
 monic
 monie
 monke
@@ -9027,7 +8954,6 @@ monte
 month
 monts
 monzo
-moobs
 mooch
 moods
 moody
@@ -9213,8 +9139,6 @@ munis
 munja
 munny
 munro
-munts
-muntu
 munya
 muqam
 muqta
@@ -9336,7 +9260,6 @@ naked
 naker
 nakey
 nakfa
-nakie
 nakir
 nalas
 naled
@@ -9348,7 +9271,6 @@ names
 namul
 namus
 nanas
-nance
 nandu
 nanea
 nanga
@@ -9407,7 +9329,6 @@ naves
 navew
 navvy
 nawab
-nawks
 naxar
 nayak
 nayed
@@ -9438,9 +9359,7 @@ needy
 neemb
 neems
 neets
-neezy
 negid
-negro
 negus
 neife
 neifs
@@ -9500,9 +9419,7 @@ ngoni
 ngram
 ngulu
 ngwee
-nibba
 nibby
-nicca
 niced
 nicen
 nicer
@@ -9533,7 +9450,6 @@ nihil
 niiko
 nikab
 nikau
-nikka
 nikko
 nikto
 nilas
@@ -9638,7 +9554,6 @@ nopon
 nords
 noria
 noris
-norks
 norma
 norms
 norra
@@ -9687,12 +9602,10 @@ ntama
 nubby
 nubia
 nubks
-nucca
 nuddy
 nuder
 nudes
 nudey
-nudez
 nudge
 nudgy
 nudie
@@ -9996,7 +9909,6 @@ oping
 opium
 oplax
 oppah
-oppai
 oppas
 oppos
 opsec
@@ -10091,7 +10003,6 @@ ounsi
 ousel
 ousia
 ousts
-outas
 outby
 outdo
 outed
@@ -10482,9 +10393,6 @@ perqs
 perse
 perst
 perts
-perve
-pervo
-pervs
 pesak
 pesky
 pesos
@@ -10587,7 +10495,6 @@ pikau
 piked
 piker
 pikes
-pikey
 pikie
 pikis
 pikol
@@ -10770,7 +10677,6 @@ poast
 pobby
 poboy
 pocan
-pocho
 pocks
 pocky
 podal
@@ -10848,7 +10754,6 @@ poohs
 pooie
 pooka
 pools
-poons
 poops
 poopy
 poori
@@ -11037,10 +10942,8 @@ ptdna
 ptrna
 pubby
 pubco
-pubed
 puber
 pubes
-pubey
 pubic
 pubis
 pucan
@@ -11136,7 +11039,6 @@ purry
 purse
 pursy
 pushy
-pussy
 pusta
 putat
 putid
@@ -11294,7 +11196,6 @@ quite
 quits
 quizz
 qulfi
-qulis
 qumix
 quoad
 quods
@@ -12051,7 +11952,6 @@ rypes
 ryuha
 saafa
 saags
-saars
 sabar
 sabat
 sabed
@@ -12149,7 +12049,6 @@ salve
 salvo
 saman
 samba
-sambo
 samel
 samey
 samfu
@@ -12563,7 +12462,6 @@ sheen
 sheep
 sheer
 sheet
-shehe
 sheik
 shelf
 shell
@@ -12618,10 +12516,8 @@ shiur
 shiva
 shive
 shivs
-shlck
 shlep
 shmek
-shmex
 shmir
 shmoo
 shmup
@@ -12680,11 +12576,9 @@ shtam
 shtik
 shtof
 shtum
-shtup
 shtus
 shuck
 shude
-shudo
 shugs
 shuka
 shule
@@ -12818,7 +12712,6 @@ sizes
 sizey
 sizhu
 sjark
-skags
 skald
 skank
 skars
@@ -13275,7 +13168,6 @@ speat
 speck
 specs
 spect
-speds
 speed
 speel
 spelk
@@ -13295,8 +13187,6 @@ spewy
 sphyg
 spica
 spice
-spick
-spics
 spicy
 spide
 spied
@@ -13305,7 +13195,6 @@ spies
 spife
 spiff
 spike
-spiks
 spiky
 spile
 spill
@@ -13328,7 +13217,6 @@ spitz
 spivs
 splat
 splay
-splib
 split
 splog
 splop
@@ -13752,11 +13640,9 @@ swung
 swunk
 swyve
 syair
-sybau
 sybil
 sycee
 syces
-sygau
 syght
 sying
 sykes
@@ -14015,7 +13901,6 @@ tboys
 tbyte
 tchah
 tchai
-tdick
 tdnas
 teach
 teads
@@ -14141,7 +14026,6 @@ texel
 texes
 texta
 texts
-tgirl
 thaba
 thack
 thagi
@@ -14597,7 +14481,6 @@ troco
 trods
 trogg
 trogs
-troid
 trold
 troll
 tromp
@@ -14721,8 +14604,6 @@ tupos
 tuque
 turbo
 turca
-turds
-turdy
 turfs
 turfy
 turgs
@@ -14907,7 +14788,6 @@ unarc
 unarm
 unary
 unask
-unass
 unate
 unaus
 unbag
@@ -15766,7 +15646,6 @@ wifie
 wifis
 wifty
 wigan
-wigga
 wiggs
 wiggy
 wight
@@ -16000,7 +15879,6 @@ xorns
 xrays
 xuixo
 xuxos
-xvids
 xwing
 xword
 xylem
@@ -16016,7 +15894,6 @@ yaara
 yabba
 yabby
 yaboo
-yabos
 yabus
 yacal
 yacca
@@ -16140,9 +16017,7 @@ yexed
 yexes
 ygapo
 yibum
-yiddo
 yield
-yiffs
 yiish
 yiked
 yikes
@@ -16158,7 +16033,6 @@ yknow
 ykwim
 yoals
 yobby
-yobos
 yocco
 yocks
 yodel

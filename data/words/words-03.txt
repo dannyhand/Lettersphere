@@ -155,7 +155,6 @@ bic
 bid
 bif
 big
-bih
 bim
 bin
 bio
@@ -212,7 +211,6 @@ car
 cat
 caw
 cay
-cba
 cdr
 cee
 cel
@@ -331,7 +329,6 @@ dox
 doy
 dry
 dso
-dtf
 dtn
 dua
 dub
@@ -480,7 +477,6 @@ fur
 fut
 fwb
 fye
-fym
 fyp
 gab
 gac
@@ -501,7 +497,6 @@ gat
 gau
 gaw
 gbo
-gdi
 gee
 geg
 gel
@@ -520,7 +515,6 @@ gig
 gil
 gim
 gin
-gip
 git
 glp
 gmi
@@ -528,7 +522,6 @@ gnu
 goa
 gob
 god
-goi
 gol
 gom
 gon
@@ -536,7 +529,6 @@ goo
 gos
 got
 gox
-goy
 gro
 grr
 grv
@@ -684,7 +676,6 @@ jee
 jeg
 jet
 jew
-jfc
 jib
 jif
 jig
@@ -954,7 +945,6 @@ now
 nox
 nrg
 nth
-ntr
 nty
 nub
 nuc
@@ -1305,7 +1295,6 @@ sox
 soy
 spa
 spy
-ssa
 ssh
 ssk
 sss
@@ -1462,7 +1451,6 @@ uwu
 uzi
 vac
 vae
-vag
 vai
 van
 vao
@@ -1528,7 +1516,6 @@ wit
 wiz
 wnt
 woe
-wog
 wok
 won
 woo
@@ -1550,7 +1537,6 @@ xit
 xor
 xuc
 xun
-xxx
 yad
 yah
 yak
@@ -1576,7 +1562,6 @@ yet
 yew
 yex
 yey
-yid
 yin
 yip
 yis
@@ -1618,7 +1603,6 @@ zhu
 zig
 zil
 zin
-zio
 zip
 zir
 zit

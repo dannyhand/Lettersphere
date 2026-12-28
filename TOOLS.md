@@ -218,7 +218,8 @@ runs these steps in order:
 1. `extract.py` turns each Wiktionary entry into one line, counting what kinds
    of meanings it has (obsolete, offensive, abbreviation…).
 2. `filter.py` keeps words of 3–12 letters, a–z, with at least one ordinary
-   meaning, and writes `data/words/`.
+   meaning, and writes `data/words/`. A form or another spelling of a crude word
+   has no label of its own, so it goes out with the word it points to.
 3. `build-definitions.py` picks up to two short meanings per word, writes
    `data/definitions/` and the generated lists, and updates the manifest. For
    words that others only point to ("deserting" is a form of "desert"), it also
@@ -229,7 +230,8 @@ runs these steps in order:
 4. `filter.py` runs again, now leaving out the words those lists name.
 
 After rebuilding, run `check-levels.mjs`: a level whose answer has left the
-dictionary needs `--remix` (or `--daily-fix`).
+dictionary needs `--remix` (or `--daily-fix`). And look through what
+[`crude-words.py`](#crude-wordspy-slurs-and-crude-words-that-are-still-in) finds.
 
 ### Lists that decide the dictionary
 
@@ -256,7 +258,7 @@ python3 tools/update-dictionary.py
 
 Puts `dictionary-add.txt`, `dictionary-remove.txt` and `plain-meanings.txt` into
 `data/words/` and `data/definitions/`, updates the manifest and says what
-changed. It takes a second and leaves every other word as it is, so there's no
+changed. It takes a few seconds and leaves every other word as it is, so there's no
 need for the big rebuild (which follows these lists too).
 
 ### Putting words in
@@ -281,11 +283,12 @@ script again.
 1. If the word is an answer anywhere (`node tools/answer-words.mjs --where WORD
    --scope all`), add it to `answer-blocklist.txt`, then run `--remix` and
    `--daily-fix`. An answer can't be removed from the dictionary.
-2. Add it (and its plural) to `dictionary-remove.txt` and run
+2. Add it, its plural and its other forms to `dictionary-remove.txt` and run
    `python3 tools/update-dictionary.py`.
 3. If it's offensive, also add it to `name-blocklist-extra.txt` and run
    `build-name-filter.mjs`, so it can't be used in player names either.
-4. Run `check-levels.mjs`.
+4. Run `check-levels.mjs`, and `python3 tools/claude/crude-words.py` for words
+   made from it, or whose meaning has it in it.
 
 ### Changing a definition by hand
 
@@ -610,7 +613,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
 | Anything that adds elements, timers or listeners | `leaks.py` |
-| The dictionary | `dictionary-changes.py`, and `clues.mjs` for the meanings of answers |
+| The dictionary | `dictionary-changes.py`, `crude-words.py` after a rebuild, and `clues.mjs` for the meanings of answers |
 | The icon, or the release's step for the Android one | `make-images.py icons`, then `icon.py` |
 | Any code | `uncommented.py`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again |
 | Only comments | `comments.mjs only` |
@@ -858,6 +861,19 @@ definitions with `origin/main` (or `--since` a tag or commit), without using the
 scripts that made the change: the words in and out, the meanings that changed,
 how many levels the new words can be found on, and anything that's wrong, such
 as an answer that's no longer a word.
+
+### crude-words.py: slurs and crude words that are still in
+
+```
+python3 tools/claude/crude-words.py                     from the game's own files
+python3 tools/claude/crude-words.py --wiktionary FILE   and by Wiktionary's labels (FILE: a downloaded copy)
+```
+
+Lists what may have to go, or needs a better meaning, to look through by hand: words
+whose meaning has a word in it that's out of the dictionary already, words made from
+one, and with a copy of Wiktionary the ones that only have crude or offensive
+meanings there. Most of the first two kinds are fine. Run it again after taking words
+out, until nothing new turns up.
 
 ### clues.mjs: the clues, as text
 

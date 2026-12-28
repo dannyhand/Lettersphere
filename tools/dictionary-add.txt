@@ -25,8 +25,74 @@ rom, roms | noun | Read-only memory, an electronics component.
 
 # ---- Words that Wiktionary's page gives another meaning first ----
 # (only ours is shown, with no link to that page)
+baglet, baglets | noun | A small bag.
+boogy | noun | Another way to spell boogie, a lively kind of blues music.
+bussdown, bussdowns | noun | Another way to write bustdown: a watch covered all over in diamonds.
+bustdown, bustdowns | noun | A watch covered all over in diamonds.
+cooly | adverb | In a cool way. (Most people write it with a double L.)
+cornhole | noun | A game in which players throw small bags at a hole in a board.
 cum | preposition | Also used as: a kitchen-cum-dining room is a kitchen and a dining room in one.
+eff, effs | noun | The name of the letter F.
+fugazi, fugazis | noun | Something that isn't real; a fake.
 intercourse | noun | Communication or dealings between people, groups or countries.
+jew, jews | noun | A person whose religion is Judaism, or whose family is Jewish.
+jill, jills | noun | A female ferret.
+mongolian | adjective | From Mongolia, a country between Russia and China.
+nikkah, nikkahs | noun | A Muslim marriage, or the agreement that the couple signs for it.
+powerball, powerballs | noun | An American lottery, in which people pick numbers and hope that theirs are drawn.
+skank, skanks | noun | A dance to reggae or ska music.
+
+# ---- Mild words that Wiktionary explains with a swear word ----
+# (no link to those pages either, so that it's not one tap away)
+bullbleep | noun | Nonsense.
+bullcorn | noun | Nonsense.
+bullcrud | noun | Nonsense.
+bulldink | noun | Nonsense.
+bulldung | noun | Nonsense; also, the dung of a bull.
+bullplop | noun | Nonsense.
+bullpoo | noun | Nonsense.
+bullpoop | noun | Nonsense.
+bullpucky | noun | Nonsense.
+bullsheet | noun | Nonsense.
+bullshoot | noun | Nonsense.
+bullsnot | noun | Nonsense.
+bullspit | noun | Nonsense.
+bullswool | noun | Nonsense.
+bushwah | noun | Nonsense.
+dadblame | adjective | A mild word for something annoying.
+dadblamed | adjective | A mild word for something annoying.
+dadblast | interjection | Something mild to say when you're annoyed.
+dadblasted | adjective | A mild word for something annoying.
+dadblastit | interjection | Something mild to say when you're annoyed.
+dadburn | adjective | A mild word for something annoying.
+dadgummed | adjective | A mild word for something annoying.
+dadgummit | interjection | Something mild to say when you're annoyed.
+daggummit | interjection | Something mild to say when you're annoyed.
+dagnab | verb | A mild word to say when you're annoyed with something.
+dagnammit | interjection | Something mild to say when you're annoyed.
+dang | interjection | Something mild to say when you're annoyed or surprised.
+dangnabbit | interjection | Something mild to say when you're annoyed.
+dodgast | interjection | Something mild to say when you're annoyed.
+dodgasted | adjective | A mild word for something annoying.
+doggone | adjective | A mild word for something annoying.
+effing | adjective | A milder word that some people use in place of a swear word.
+fricking | adjective | A milder word that some people use in place of a swear word.
+galldang | adjective | A mild word for something annoying.
+goddarned | adjective | A mild word for something annoying.
+goldamned | adjective | A mild word for something annoying.
+goldang | adjective | A mild word for something annoying.
+goldarn | adjective | A mild word for something annoying.
+goldarnit | interjection | Something mild to say when you're annoyed.
+goldern | interjection | Something mild to say when you're annoyed.
+goldurn | adjective | A mild word for something annoying.
+goshdang | adjective | A mild word for something annoying.
+goshdanged | adjective | A mild word for something annoying.
+goshdarn | adjective | A mild word for something annoying.
+goshdarned | adjective | A mild word for something annoying.
+goshdarnit | interjection | Something mild to say when you're annoyed.
+goshdurn | adjective | A mild word for something annoying.
+heck | interjection | Something mild to say when you're annoyed or surprised.
+horsepucky | noun | Nonsense.
 
 # ---- Dungeons & Dragons ----
 aarakocra | noun | A bird person who can fly, in Dungeons & Dragons.
@@ -838,6 +904,7 @@ spren | noun | A spirit that appears near feelings or natural things, in The Sto
 # ---- Stargate, Battlestar Galactica and Babylon 5 ----
 centauri | noun | A proud people from an old empire, in Babylon 5.
 cylon, cylons | noun | A robot that fights humans, in Battlestar Galactica.
+frak | verb | A made-up swear word, in Battlestar Galactica.
 goauld | noun | A snake-like creature that takes over people's bodies, in Stargate (written Goa'uld).
 minbari | noun | A wise people with a crest of bone on their heads, in Babylon 5.
 naquadah | noun | A metal that holds huge power, in Stargate.
@@ -916,7 +983,9 @@ eloi | noun | A small, gentle people of the far future, in The Time Machine.
 facehugger, facehuggers | noun | A creature that grabs onto a person's face, in the Alien films.
 feegle, feegles | noun | A tiny, blue, very brave fighter, in the Discworld books.
 fraggle, fraggles | noun | A furry, singing creature who lives in caves, in Fraggle Rock.
+frell | verb | A made-up swear word, in Farscape.
 gelfling, gelflings | noun | A small, elf-like person, in The Dark Crystal.
+gorram | adjective | A made-up swear word, in Firefly.
 graboid, graboids | noun | A giant worm that hunts from under the ground, in the Tremors films.
 gundams | noun | plural of gundam
 hashira | noun | One of the strongest demon hunters, in Demon Slayer.
@@ -947,8 +1016,10 @@ rockbiter, rockbiters | noun | A giant made of stone who eats rocks, in The Neve
 saiyan, saiyans | noun | A person from a race of warriors, such as Goku, in Dragon Ball.
 senzu | noun | A bean that heals you completely, in Dragon Ball.
 sharingan | noun | Special red eyes that can copy other people's moves, in Naruto.
+shazbot | interjection | Something to say when things go wrong, in Mork & Mindy.
 skeksis | noun | A cruel creature like a vulture in fine clothes, in The Dark Crystal.
 skynet | proper noun | The computer that fights all humans, in the Terminator films.
+smeg | interjection | A made-up swear word, in Red Dwarf.
 thundercat, thundercats | noun | A cat-like hero from another planet, in the ThunderCats cartoons.
 totoro | noun | A big, furry forest spirit, in My Neighbor Totoro.
 urgal, urgals | noun | A tall, horned warrior, in Eragon.
@@ -956,4 +1027,6 @@ vogon, vogons | noun | A rude, green person who writes terrible poetry, in The H
 woozle, woozles | noun | A made-up animal that Pooh and Piglet hunt for, in Winnie-the-Pooh.
 yautja | noun | A Predator: a hunter from space, in the Predator films.
 zaku | noun | A green robot soldier, in the Gundam series.
+zark | interjection | A made-up swear word, in The Hitchhiker's Guide to the Galaxy.
+zarking | adjective | A made-up swear word, in The Hitchhiker's Guide to the Galaxy.
 zord, zords | noun | A robot animal or vehicle that joins others to make a Megazord, in Power Rangers.

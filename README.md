@@ -640,7 +640,7 @@ node_modules/.bin/prettier --write ../js ../css ../index.html ../admin/index.htm
 
 ### Dictionary
 
-`data/words/` holds about 459,000 words of 3 to 12 letters from English
+`data/words/` holds about 457,000 words of 3 to 12 letters from English
 Wiktionary (through the [wiktextract](https://github.com/tatuylonen/wiktextract)
 extract on [kaikki.org](https://kaikki.org/)). Single lower-case words only: no
 spaces, hyphens, apostrophes or capitals.
@@ -649,12 +649,13 @@ spaces, hyphens, apostrophes or capitals.
 | --- | --- | --- | --- |
 | **Kept** | words tagged _archaic_ or _dated_ (thou, hath, forsooth) | | |
 | **Dropped** | words whose only meanings are _obsolete_; abbreviations, misspellings, offensive-only words, proper nouns, prefixes and suffixes | | |
+| **Dropped** | slurs and crude words, kept by hand | about 3,700 | `tools/dictionary-remove.txt` |
 | **Dropped** | sex and sexuality: words whose meanings are mostly sexual, and their forms | about 5,000 | `tools/sexual-words.txt` |
 | **Dropped** | specialist vocabulary (chemistry, medicine, taxonomy and the like), obscure regional and cultural terms, and names of letters and numbers from other writing systems | about 127,000 | `tools/technical-words.txt` |
 | **Dropped** | rare and one-off words, dialect spellings, nonstandard forms, and old "-est" and "-eth" verb forms | about 23,000 | `tools/usage-words.txt` |
 | **Bonus only** | slang, joke words and trade jargon: never crossword answers | about 11,000 | `tools/bonus-only.txt` |
 | **Bonus only** | countries, their adjectives and peoples, kept by hand | about 400 | `tools/proper-words.txt` |
-| **Bonus only** | names from fantasy and sci-fi, and a few short forms, with our own meanings | about 1,300 | `tools/dictionary-add.txt` |
+| **Bonus only** | names from fantasy and sci-fi, and a few other words, with our own meanings | about 1,350 | `tools/dictionary-add.txt` |
 
 - Familiar words are never dropped (anything in SCOWL sizes 10 to 60: aspirin,
   virus, karma), nor core old words like thou, hath and doth.
