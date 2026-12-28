@@ -47,7 +47,7 @@ async def main(a):
                 async def look(name, wait=350):
                     """Look at the page or pop-up that's up now."""
                     nonlocal lost
-                    if a.only and a.only not in name:
+                    if a.only and a.only not in name or name == "a controller's first time":  # (nothing to highlight there)
                         return
                     await page.wait_for_timeout(wait)
                     await lib.Pad(page).press('start', 40, 120)  # (a button that does nothing: the highlight shows)

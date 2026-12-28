@@ -143,6 +143,12 @@ async def tour(page, look):
     await look('a Daily Puzzle', 800)
     await click('#btn-calendar')
     await look('the calendar')
+    await click('#cal-close')
+    pad = lib.Pad(page)
+    await pad.plug_in(known=False, id='One that is new')
+    await pad.press('start')
+    await look("a controller's first time")
+    await pad.press('bottom')
 
 
 async def main(a):

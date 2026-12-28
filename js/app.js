@@ -1494,6 +1494,11 @@ function renderGallery() {
 function closeGallery() {
   if (!galleryFrame()) return;
   galleryFrame().remove();
+  // The frame had the focus, and nothing would have it now: a controller would do
+  // nothing, and Tab would leave the window. So it goes back to the button that
+  // opened the Gallery, once that shows.
+  window.focus();
+  requestAnimationFrame(() => $('btn-gallery').focus({ preventScroll: true }));
   $('btn-gallery').classList.remove('opening'); // (it may not have been ready yet)
   applyTheme(shownTheme()); // (the Gallery's themes had given the phone's bars their colours)
   drawBackground();
