@@ -17,8 +17,17 @@
 // the square the animal's feet are: that line stands on the letter block.
 //
 // Adding a pet: a new entry in PETS. Look at the emoji's shapes first (they're
-// numbered in drawing order), then give it its moves in js/pet-moves.js.
-import { readFileSync, writeFileSync } from 'node:fs';
+// numbered in drawing order), then give it its moves in js/pet-moves.js. TOOLS.md
+// has the whole list of what a pet needs.
+//
+//   node tools/pet-art.mjs shapes otter          the emoji on a numbered grid and each of its
+//                                                shapes by itself, in a page to open
+//                                                (python3 tools/claude/pets.py shapes otter
+//                                                makes a picture of it), and where each of the
+//                                                separate outlines in a shape is
+//   node tools/pet-art.mjs shapes otter --points and their corners, for cutting along them
+//   node tools/pet-art.mjs shapes find goat      the names there are with "goat" in them
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -700,7 +709,289 @@ const PETS = {
       );
     },
   },
+  otter: {
+    foot: 118, // (it lies on its back, and rocks on that)
+    /** Its tail, feet, head, paws and the shell it holds, a pebble to open that with, and Zs. */
+    draw(s, c) {
+      const body = c.keep(s.shape(2));
+      const paws = c.keep(s.shape(7), s.shape(8));
+      return (
+        part(
+          'tail',
+          114,
+          64,
+          c.cut(
+            [
+              88, 0, 150, 0, 150, 63, 126, 63, 124, 68, 119, 71.5, 114, 72, 109, 71.5, 104, 68, 102, 63, 88,
+              63,
+            ],
+            body
+          )
+        ) +
+        part('footB', 87, 77, s.shape(0), s.shape(1)) +
+        c.cut([-40, 0, 88, 0, 88, 80, -40, 80], body) +
+        c.cut(
+          [
+            -40, 63, 102, 63, 104, 58, 109, 54.6, 114, 54, 119, 54.6, 124, 58, 126, 63, 150, 63, 150, 140,
+            -40, 140,
+          ],
+          body
+        ) +
+        s.shape(3) +
+        // (behind its head: the end of its body, rounded, so it shows no corner when the head turns)
+        `<circle cx="32" cy="62" r="15" fill="#875b4e"/>` +
+        part(
+          'head',
+          40,
+          62,
+          s.shape(4),
+          // (its head is tilted: its eyes shut along the tilt)
+          `<g transform="rotate(-24 28.9 45.4)">${part('eyes', 28.9, 45.4, `<g transform="rotate(24 28.9 45.4)">${s.shape(9, [0, 1])}</g>`)}</g>`,
+          part('nose', 31, 49, s.shape(9, [2])),
+          part('whiskers', 31, 50, s.shape(10)),
+          place('eyes', 'hat')
+        ) +
+        place('scarf') +
+        part('shell', 40, 63, s.shape(5), s.shape(6)) +
+        part('pawB', 65, 64, c.cut([45.5, 40, 90, 40, 90, 90, 45.5, 90], paws)) +
+        part('pawA', 34, 92, c.cut([0, 50, 45.7, 50, 45.7, 110, 0, 110], paws)) +
+        part('footA', 90, 98, s.shape(11), s.shape(12)) +
+        prop(
+          'pebble',
+          54,
+          56,
+          '<ellipse cx="54" cy="56" rx="9" ry="7" fill="#8b93a1"/><path d="M47 54c2-4 7-5 11-3" fill="none" stroke="#c3c9d3" stroke-width="2" stroke-linecap="round"/>'
+        ) +
+        zeds(58, 18)
+      );
+    },
+  },
+  skunk: {
+    foot: 122,
+    /** Its tail, legs, head, ear and nose, a flower to sniff, and what skunks are known for. */
+    draw(s, c) {
+      const body = c.keep(s.shape(0));
+      const stripe = c.keep(s.shape(1));
+      const dark = s.shapes[0].at.fill;
+      const light = s.shapes[1].at.fill;
+      return (
+        // (the hind leg a little longer than the emoji's, so it stands on the same letter as the others)
+        part(
+          'legC',
+          76,
+          90,
+          `<g transform="translate(0 8)">${c.cut([64, 78, 92, 78, 92, 110, 64, 110], body)}</g>`
+        ) +
+        part('legA', 32, 102, c.cut([27, 98, 39.6, 98, 39.6, 128, 20, 128, 20, 108, 26, 108], body)) +
+        part('legB', 49, 104, c.cut([39.4, 98, 44, 94, 54, 94, 60, 99, 60, 128, 39.4, 128], body)) +
+        c.cut(
+          [
+            37, 62, 50, 47, 57, 51.6, 62, 47, 70, 47, 77, 52, 80, 61, 92, 62, 92, 98, 66, 98, 58, 107, 26,
+            107, 26, 100, 36, 84,
+          ],
+          body
+        ) +
+        part(
+          'tail',
+          69,
+          57,
+          c.cut(
+            [0, 0, 128, 0, 128, 62, 80, 61.5, 79, 63, 73, 66, 66, 65, 60, 60, 57, 51.6, 50, 49, 0, 49],
+            body
+          ),
+          s.shape(2)
+        ) +
+        // its stripes: the back's, carried on under the ear, and the head's, which goes with the head
+        c.cut([32, 40, 100, 40, 100, 100, 32, 100], stripe) +
+        `<path d="M33 73L35 84L43 89L46.7 87.9L53 79L46 67Z" fill="${light}"/>` +
+        place('scarf') +
+        part(
+          'head',
+          41,
+          93,
+          c.cut([0, 60, 26, 60, 35, 72, 36.5, 80, 40, 84, 47, 88, 47, 94, 43, 100, 36, 105, 0, 106], body),
+          c.cut([0, 60, 35.8, 60, 38, 100, 0, 100], stripe),
+          part(
+            'ear',
+            40,
+            90,
+            `<path d="M36.2 83C37.2 79.4 41.9 78.6 44.8 80.5C47.6 82.4 47.6 86 46.7 88.5L42 93L35 89Z" fill="${dark}"/>`,
+            s.shape(4, [3])
+          ),
+          s.shape(4, [2]),
+          // (a glint in its eyes, or black on dark grey would hardly show)
+          part(
+            'eyes',
+            23.8,
+            87.2,
+            s.shape(4, [0, 1]),
+            '<circle cx="29.6" cy="88.8" r="1.1" fill="#ffffff"/><circle cx="16.2" cy="82.9" r="1" fill="#ffffff"/>'
+          ),
+          part('nose', 17, 97, s.shape(3)),
+          place('eyes', 'hat')
+        ) +
+        prop(
+          'flower',
+          2,
+          122,
+          '<path d="M2 122C1 114 3 108 0 101M2 116C-4 116-8 112-9 108C-4 107 0 110 2 116Z" fill="none" stroke="#4f9d42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><g fill="#ffffff" stroke="#c9d3e6" stroke-width=".8"><circle cx="0" cy="91" r="4.4"/><circle cx="6" cy="95" r="4.4"/><circle cx="4" cy="102" r="4.4"/><circle cx="-4" cy="102" r="4.4"/><circle cx="-6" cy="95" r="4.4"/></g><circle cx="0" cy="97" r="4.2" fill="#ffcf3f"/>'
+        ) +
+        prop(
+          'whiff',
+          112,
+          62,
+          '<g fill="#93c644"><circle cx="108.5" cy="66" r="9"/><circle cx="136.4" cy="67" r="8"/><circle cx="118.4" cy="70.5" r="10"/><circle cx="128.3" cy="70.5" r="9"/></g><g fill="#cbe78a"><circle cx="109.4" cy="62" r="9"/><circle cx="119.3" cy="56.6" r="10.8"/><circle cx="130" cy="59.3" r="9.4"/><circle cx="136.4" cy="63.8" r="7.2"/><circle cx="122" cy="65.6" r="10"/></g><path fill="none" stroke="#93c644" stroke-width="2.6" stroke-linecap="round" d="M112 43c-5-5 5-9 0-15M125 39c-5-5 5-9 0-15M138 44c-5-5 5-9 0-15"/>'
+        )
+      );
+    },
+  },
+  goat: {
+    foot: 123,
+    /** Its tail, legs, head with its horns, ears, beard and mouth, a tin can to eat, and the sound of its voice. */
+    draw(s, c) {
+      const body = c.keep(s.shape(0));
+      const face = c.keep(s.shape(4));
+      const cheek = c.keep(s.shape(1, [0]));
+      const ear = [60.5, 26, 90, 26, 90, 50, 60.5, 50]; // (the near one's part of the face and the cheek)
+      return (
+        part(
+          'tail',
+          91,
+          50,
+          c.cut([78, 20, 112, 20, 112, 45, 97, 50, 95, 55, 89, 57, 84, 53, 83, 46, 78, 44], body)
+        ) +
+        // (the hind leg a little longer than the emoji's, as the skunk's)
+        part(
+          'legC',
+          96,
+          80,
+          `<g transform="translate(0 8)">${c.cut([85, 68, 112, 68, 112, 110, 85, 110], body)}${s.shape(2, [2])}${s.shape(3, [1])}</g>`
+        ) +
+        part(
+          'legA',
+          56,
+          88,
+          c.cut([44, 78, 65, 78, 65, 110, 44, 110], body),
+          s.shape(2, [1]),
+          s.shape(3, [2])
+        ) +
+        part(
+          'legB',
+          73,
+          88,
+          c.cut([64, 76, 85, 76, 85, 110, 64, 110], body),
+          s.shape(2, [0]),
+          s.shape(3, [0])
+        ) +
+        c.cut(
+          [
+            42, 64, 50, 54, 58, 45, 66, 42, 83.5, 45, 95.5, 50.3, 112, 60, 112, 87, 84, 87, 82, 92, 44, 92,
+            40, 80,
+          ],
+          body
+        ) +
+        place('scarf') +
+        part(
+          'head',
+          57,
+          64,
+          c.cut(
+            [20, 0, 84, 0, 84, 22, 71, 30, 68, 44, 66, 54, 62, 63, 55, 71, 48, 75, 43, 73, 30, 60, 20, 30],
+            body
+          ),
+          part('earB', 31, 35, s.shape(1, [1]), c.cut([10, 20, 32, 20, 32, 42, 10, 42], face)),
+          c.cut([0, 0, 63, 0, 63, 47, 90, 47, 90, 90, 0, 90], cheek),
+          c.cut([30.5, 0, 64, 0, 64, 90, 0, 90, 0, 40, 30.5, 40], face),
+          part('earA', 61, 38, c.cut(ear, cheek), c.cut(ear, face)),
+          part('beard', 33, 65, s.shape(5)),
+          s.shape(6),
+          part('eyes', 51.7, 47.6, s.shape(7, [0])),
+          part('mouth', 27, 56, s.shape(7, [1])),
+          place('eyes', 'hat')
+        ) +
+        prop(
+          'can',
+          12,
+          66,
+          '<path d="M1 56H25V78C20 81.5 6 81.5 1 78Z" fill="#c3ccd8"/><path d="M1 61C7 64 19 64 25 61V73C19 76 7 76 1 73Z" fill="#e4574b"/><path d="M8 65.5h10v5H8z" fill="#fff3dd"/><ellipse cx="13" cy="56" rx="12" ry="3.4" fill="#e9eef5"/><ellipse cx="13" cy="56" rx="9" ry="2.2" fill="#8b97a8"/>'
+        ) +
+        prop(
+          'baa',
+          18,
+          56,
+          '<g fill="none" stroke="#24304a" stroke-width="5.4" stroke-linecap="round" opacity=".45"><path d="M10 44L-4 34M7 56H-11M10 68L-4 78"/></g><g fill="none" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"><path d="M10 44L-4 34M7 56H-11M10 68L-4 78"/></g>'
+        )
+      );
+    },
+  },
 };
+
+/**
+ * Shows the shapes of emoji `names`, numbered as Source has them: a page with each one big on a
+ * grid and shape by shape (written to `file`), and a list of where every outline is. points: with
+ * its corners too.
+ */
+function showShapes(names, points, file) {
+  let grid = '';
+  for (let i = 0; i <= 128; i += 8)
+    grid += `<path d="M${i} 0V128M0 ${i}H128" stroke="${i % 32 ? '#0002' : '#0006'}" stroke-width=".25"/>`;
+  for (let i = 0; i < 128; i += 16)
+    grid += `<text x="${i}" y="4" font-size="4" fill="#d00">${i}</text><text y="${i + 4}" font-size="4" fill="#00d">${i}</text>`;
+  /** An <svg> of `inside`, `size` pixels wide. */
+  const svg = (size, inside) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 128 128">${inside}</svg>`.replaceAll('~', '');
+  let page =
+    '<style>body{margin:0;background:#cfe3ea;font:12px sans-serif}body>div{display:flex;gap:8px;padding:8px}' +
+    'svg{background:#e9f2f5}section{display:flex;flex-wrap:wrap;gap:8px;width:650px;align-content:start}</style>';
+  for (const name of names) {
+    const s = new Source(name);
+    const all = s.shapes.map((_, i) => s.shape(i));
+    console.log(`${name}: ${all.length} shapes`);
+    page += `<div>${svg(640, `<defs>${s.defs}</defs>${all.join('')}${grid}`)}<section>`;
+    // (a shape: its number and colour, and each of the outlines it's made of)
+    s.shapes.forEach(({ tag, at }, i) => {
+      const paint = [at.fill, at.stroke && `line ${at.stroke}`].filter(Boolean).join(' ').replace('~', '');
+      const outlines = [];
+      if (tag === 'path')
+        svgpath(at.d)
+          .abs()
+          .unshort()
+          .unarc()
+          // (where each piece of the line ends)
+          .iterate((seg, _, x, y) => {
+            if (seg[0] === 'M') outlines.push([]);
+            if (seg[0] === 'Z') return;
+            const end = { H: [seg[1], y], V: [x, seg[1]] }[seg[0]] || seg.slice(-2);
+            outlines.at(-1).push(end);
+          });
+      page += `<div>${svg(152, all[i])}<br>${i}: ${paint}${outlines.length > 1 ? `, ${outlines.length} outlines` : ''}</div>`;
+      console.log(`  ${i} ${tag} ${paint}`, tag === 'path' ? '' : JSON.stringify(at));
+      outlines.forEach((ends, k) => {
+        /** The least and the most of all its corners' x (`j` 0) or y (1). */
+        const range = (j) => [Math.min, Math.max].map((f) => n2(f(...ends.map((e) => e[j])))).join('..');
+        console.log(
+          `     [${k}] x ${range(0)}  y ${range(1)}` +
+            (points ? '  ' + ends.map((e) => e.map(n2).join(',')).join(' ') : '')
+        );
+      });
+    });
+    page += '</section></div>';
+  }
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, page);
+  console.log(file);
+}
+if (process.argv[2] === 'shapes') {
+  const names = process.argv.slice(3).filter((a) => !a.startsWith('--'));
+  if (names[0] === 'find')
+    console.log(
+      Object.keys(noto.icons)
+        .filter((name) => name.includes(names[1]))
+        .join(' ')
+    );
+  else showShapes(names, process.argv.includes('--points'), '/tmp/lettersphere/shapes.html');
+  process.exit();
+}
 
 const lines = [];
 for (const [id, pet] of Object.entries(PETS)) {

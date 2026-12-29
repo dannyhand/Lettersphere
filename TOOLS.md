@@ -42,14 +42,17 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 | Make the website's pictures of the game again (link preview, install window) | `python3 tools/make-images.py website` (see [Images](#images)) |
 | Make the pictures for the game's page on Google Play | `python3 tools/claude/store.py` (see [Tools for Claude](#tools-for-claude)) |
 | Change a Star Rank's badge or constellation | `python3 tools/rank-art.py` (see [Images](#images)) |
-| Change how a pet is drawn, or add one | `node tools/pet-art.mjs` (see [Images](#images)) |
+| Change how a pet is drawn | `node tools/pet-art.mjs` (see [Images](#images)) |
+| Add a pet | see [Adding a pet](#adding-a-pet) |
+| Check that every pet is complete | `node tools/check-pets.mjs` |
 | Change the stone of Castle's and Treasure's wheel and buttons | `node tools/retro-art.mjs` (see [Images](#images)) |
 | Add a theme to the Gallery, or change one there | see [The Gallery](#the-gallery) |
 | Take a theme out of the game, but keep it in the Gallery | see [Extras](#taking-a-theme-out-of-the-game-but-not-out-of-the-gallery) |
 | See the game in any theme, size, screen or language | `python3 tools/claude/pictures.py` (see [Tools for Claude](#tools-for-claude)) |
 | Find text that's hard to read, in any theme | `python3 tools/claude/readable.py` (see [Tools for Claude](#tools-for-claude)) |
-| Correct the numbers of themes and tokens in the docs | `node tools/claude/counts.mjs --fix` (see [Tools for Claude](#tools-for-claude)) |
+| Correct the numbers of themes, tokens and pets in the docs | `node tools/claude/counts.mjs --fix` (see [Tools for Claude](#tools-for-claude)) |
 | Measure how smoothly it runs on a slow phone | `python3 tools/claude/speed.py` (see [Tools for Claude](#tools-for-claude)) |
+| Make pictures and a video of a theme or a pet, to show someone | `python3 tools/claude/present.py` (see [Tools for Claude](#tools-for-claude)) |
 | Look for bugs in the whole game | see [Tools for Claude](#tools-for-claude): `situations.py`, `monkey.py`, `fits.py` and `server.py` |
 
 After changing levels, always run `node tools/check-levels.mjs`. The release
@@ -447,8 +450,8 @@ A new rank also needs a line in `RANKS` in `js/ranks.js` and its name in
 
 ### pet-art.mjs: the pets' drawings
 
-Makes `js/pet-art.js`: the 12 pets (`js/pets.js`), each a Noto Emoji animal
-taken apart into named parts that `js/pet-moves.js` can move. It needs two npm
+Makes `js/pet-art.js`: the pets (`js/pets.js`), each a Noto Emoji animal taken
+apart into named parts that `js/pet-moves.js` can move. It needs two npm
 packages that aren't in `tools/package.json` (one is large and only this uses
 it), so install them first; `--no-save` keeps `package.json` as it is:
 
@@ -458,17 +461,54 @@ npm install --no-save svgpath@2.6.0 @iconify-json/noto@1.2.10
 node pet-art.mjs
 ```
 
-It prints each pet's size and its parts. To add a pet: an entry in `PETS` in the
-script (its top comment says how), then its moves in `js/pet-moves.js`, its
-themes in `js/pets.js` and its words in `js/i18n/` (`pet.<id>`,
-`pet.<id>.home`). `place('hat')`, `'eyes'` and `'scarf'` leave the empty places
-its clothes go in: every pet needs all three, and a line in `FIT` in
-`js/pet-wear.js` and `FEET` in `js/pet-rides.js`. It also earns things of its own:
-one of each in those two files, and three tricks in `js/pet-tricks.js`. Then run
-Prettier on `js/pet-art.js`, and look at the pet in
-High contrast, Monochrome, Color-safe, Night Red and Newspaper, which have
-colours of their own for it (`js/pet-colours.js`). The emoji are under the Apache
-License 2.0: keep `js/pet-art-LICENSE.txt` with them.
+It prints each pet's size and its parts. Then run Prettier on `js/pet-art.js`.
+The emoji are under the Apache License 2.0: keep `js/pet-art-LICENSE.txt` with
+them.
+
+To see what an emoji is made of, before taking it apart:
+
+```
+node tools/pet-art.mjs shapes find goat          the emoji there are with "goat" in their name
+node tools/pet-art.mjs shapes goat               its shapes, numbered as the script has them, and
+                                                 where each of the separate outlines in them is
+node tools/pet-art.mjs shapes goat --points      and the outlines' corners, for cutting along them
+python3 tools/claude/pets.py shapes goat         the same, with a picture: the emoji on a numbered
+                                                 grid, and its shapes one by one
+```
+
+### Adding a pet
+
+1. Look at its emoji's shapes (above), and give it an entry in `PETS` in
+   `tools/pet-art.mjs`: its parts, and `place('hat')`, `'eyes'` and `'scarf'`,
+   the empty places its clothes go in. It faces left. Run it, then
+   `pets.py parts <id>`: no gap may open where a part turns.
+2. Its fidgets and the four tricks it's found with, in `js/pet-moves.js`.
+3. Its own hat, glasses and scarf, and how everyone's fit it (`FIT`), in
+   `js/pet-wear.js`; its ride, and where its feet are (`FEET`), in
+   `js/pet-rides.js`. Look at them with `pets.py clothes <id>` (everything, on
+   it), `pets.py clothes all --items <id>` (its things, on everyone) and
+   `pets.py moves all --only ride --ride <id>`.
+4. The three tricks it learns, in `js/pet-tricks.js`. `pets.py reach <id>` says
+   whether any of its moves are cut off on its page.
+5. Its home in `js/pets.js`: a theme can be home to only one pet, so its themes
+   come off the others' lists.
+6. Its words in `js/i18n/`: `pet.<id>`, `pet.<id>.home`, `item.<kind>.<id>` for
+   its four things, and `trick.<id>.<name>` for its seven tricks.
+7. `node tools/check-pets.mjs` until it's OK. It names what's missing.
+8. Look at it in High contrast, Monochrome, Color-safe, Night Red and Newspaper
+   (`pets.py … --theme contrast`), which have colours of their own for it
+   (`js/pet-colours.js`; `BY_HAND` there is for two parts that turn out the same),
+   facing right (`--right`), and in the other browsers (`--engine webkit`).
+9. Its id in `PETS` in `tools/claude/lib.py`, for the tests; and the numbers in
+   the docs (`node tools/claude/counts.mjs --fix`).
+
+### check-pets.mjs: is every pet complete?
+
+`node tools/check-pets.mjs` checks that each pet has a drawing with all its places
+for clothes, its moves, its tricks, its things, and words for them in every
+language; that everything there is to wear and ride can be put on everyone; that
+the steps of every move are in order, begin and end at rest, and move only parts
+that exist; and that no theme is home to two pets. The release runs it.
 
 ### retro-art.mjs: Castle's and Treasure's stone
 
@@ -613,6 +653,9 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A new theme, or its colours | `readable.py` for it, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
+| The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
+| The swipe's line, trails or light (`js/trails.js`, Neon Everywhere), or a new theme's | `swipes.py` |
+| A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`; `counts.mjs --fix` for a new one |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
@@ -637,6 +680,8 @@ python3 tools/claude/pictures.py --themes mint --screens winning            the 
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                                                             the wheel's line, the finger still on its way
 python3 tools/claude/pictures.py --themes mint --screens clue               a clue (a tap on an empty square)
+python3 tools/claude/pictures.py --themes mint --screens pet,menu,play --pets otter,owl
+                                                                            the otter's page, then both with the player
 python3 tools/claude/pictures.py --themes volcano --scene                   its background alone
 python3 tools/claude/pictures.py --themes volcano --win 1500,2300           moments of its win
 python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'         something tapped first
@@ -683,7 +728,8 @@ Opens every page and pop-up, for a player with a long name and long numbers, and
 measures: text that's cut off, sticks out of its button, leaves the window or lies
 over other text, and buttons over each other. Keeps a picture of each page where
 it finds something. Try Castle or Treasure and Newspaper too: they have fonts of
-their own.
+their own. A theme's name should take one line: a new one with a long name is worth
+a look at more widths (`--only themes --sizes 280x653,320x568,344x882,600x960`).
 
 ### readable.py: can everything be read?
 
@@ -857,6 +903,61 @@ moment. For what's drawn as SVG and moved by CSS (but not with `<use>`).
 tile's colour is from the background just around it. If many are hard to see,
 give the theme a `cellEmpty` of its own in `js/themes.js`.
 
+### swipes.py: does the light round a swipe show, and do its pieces fly?
+
+```
+python3 tools/claude/swipes.py                              every theme (about three minutes)
+python3 tools/claude/swipes.py --themes burrow,needlework
+```
+
+Swipes in each theme with Swipe Trails and Neon Everywhere on, counts the pieces
+in the air, and measures how different the wheel looks beside the line with its
+light and without. A ✗ where either is hard to see.
+
+### wins.py: is every win still the same?
+
+```
+python3 tools/claude/wins.py                                every theme, against main (about eight minutes)
+python3 tools/claude/wins.py --themes volcano,reef --against HEAD~1
+```
+
+For a change to the code that the wins share. It plays each win here and as it was
+there, with the same "random" numbers, and compares every animation: what moves,
+how, and how fast. It also sees whether anything stays behind afterwards.
+
+### pets.py: the pets, move by move
+
+```
+python3 tools/claude/pets.py moves goat                     everything it does, a row each, moment by moment
+python3 tools/claude/pets.py moves goat --only faint,ride --frames 18 --across 9
+python3 tools/claude/pets.py moves all --only ride --ride otter      everyone on the otter's ride
+python3 tools/claude/pets.py clothes all --items otter,skunk         their things, on every pet
+python3 tools/claude/pets.py clothes goat                   everything there is to wear, on the goat
+python3 tools/claude/pets.py parts goat                     each part turned both ways: is there a gap?
+python3 tools/claude/pets.py items all                      every thing by itself
+python3 tools/claude/pets.py reach all                      how far each move goes, and is it cut off?
+python3 tools/claude/pets.py shapes goat                    an emoji's shapes, for a new pet
+```
+
+Puts them on one picture. `--theme contrast` shows them in that theme's colours,
+`--right` facing right, `--wear owl` dressed, `--word` with another word for the
+parrot and the goat, and `--engine firefox` or `webkit` in another browser. `reach`
+gives numbers instead: how far beyond the pet's own square each move goes, in
+units of the drawing (128 across), with a ✗ where that's more than its page has
+room for (a firework or an umbrella that comes from above may be). For how smooth
+a move is, watch it in the game: 937 in the Player ID box has every pet and trick.
+
+### drawings.py: one thing of a scene, up close
+
+```
+python3 tools/claude/drawings.py js/backgrounds-mardi-gras.js "gator()" "heron()" --on "#3b2a5c"
+python3 tools/claude/drawings.py js/backgrounds-cozy.js "0 0 60 80 | jar(30, 70, 20, 30, '#c33', '#fff')"
+```
+
+For drawing a new scene: each drawing is a bit of JavaScript that can use any name
+in the file, exported or not. It prints where each one begins and ends, which helps
+to put it in its place.
+
 ### gallery.py: the Gallery's themes
 
 ```
@@ -941,6 +1042,8 @@ python3 tools/claude/film.py reef --thing crab          one of its things in the
 python3 tools/claude/film.py reef --before 6 --seconds 6 --part 40%,50%,85%,70% --scale 4
                                                         a part of its scene, close up, without the win
 python3 tools/claude/film.py tavern --thing dice --tap  what it does when it's tapped
+python3 tools/claude/film.py meadow --pet goat          a pet there: the tricks it learns, and its ride
+python3 tools/claude/film.py meadow --pet goat --moves bleat,words --wear otter
 python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --from 1000 --seconds 2.2 --part 0,660,200,870
                                                         a movement, step by step
 ```
@@ -975,6 +1078,17 @@ be in the game: a drawing has to read well at both. The top of the script says h
 the file. To see it in its scene next, without touching the repo, unpack a copy
 (`mkdir /tmp/idea && git archive HEAD | tar x -C /tmp/idea`), put the drawing in that one, and use
 `pictures.py --copy /tmp/idea`. Several copies make several ideas, for `show.py --numbers`.
+
+### present.py: what to send someone who wants to see it
+
+```
+python3 tools/claude/present.py pharaoh                 a theme: on a phone, on a computer, and its win
+python3 tools/claude/present.py goat --on meadow        a pet: with the player, and a video of its tricks
+python3 tools/claude/present.py otter,skunk,goat --on blossom,lavender,meadow
+```
+
+Makes the pictures (with `pictures.py`) and the video (with `film.py`), and puts
+them together. `--win 2300` picks another moment of the win.
 
 ### icon.py: the app's icon, as players see it
 
@@ -1083,7 +1197,7 @@ animated classes that have the same name in two places in `css/`. All of the
 game's styles are on the page together, so the last one would be used for both.
 It should end with "no names used twice".
 
-### counts.mjs: the numbers of themes and tokens in the docs
+### counts.mjs: the numbers of themes, tokens and pets in the docs
 
 ```
 node tools/claude/counts.mjs           what the code says, and each line that says otherwise
@@ -1091,8 +1205,9 @@ node tools/claude/counts.mjs --fix     and puts the right numbers there
 ```
 
 `README.md`, `FEATURES.md`, two comments and the desktop apps' description say how
-many themes there are, what they cost, and how many tokens that leaves. Every new
-theme changes them all. Run it after adding a theme or a perk, or merging one.
+many themes there are, what they cost, how many tokens that leaves, and how many
+pets and tricks. Every new theme or pet changes them. Run it after adding a theme,
+a perk or a pet, or merging one.
 
 ### unused.py: what a change left behind
 
@@ -1128,8 +1243,9 @@ in this file.
 node tools/check-levels.mjs
 node tools/check-translations.mjs
 node tools/check-gallery.mjs
+node tools/check-pets.mjs
 node tools/definitions-manifest.mjs --check
 ```
 
-Run them before opening a pull request that touches levels, text, the Gallery
-or definitions.
+Run them before opening a pull request that touches levels, text, the Gallery,
+the pets or definitions.

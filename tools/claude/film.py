@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""A short film of a theme, to show someone how it moves: its scene and then its win, or one of its
-things from the Gallery.
+"""A short film of a theme, to show someone how it moves: its scene and then its win, one of its
+things from the Gallery, or a pet doing its tricks there.
 
     python3 tools/claude/film.py volcano                       two seconds of its scene, then its win
     python3 tools/claude/film.py volcano --out volcano.mp4     as a video (a .gif when nothing's said)
@@ -9,6 +9,8 @@ things from the Gallery.
     python3 tools/claude/film.py reef --before 6 --seconds 6 --part 40%,50%,85%,70% --scale 4
                                                                six seconds of a part of its scene, close up, without
                                                                the win
+    python3 tools/claude/film.py meadow --pet goat             a pet: the tricks it learns, and its ride
+    python3 tools/claude/film.py meadow --pet goat --moves bleat,words,ride --wear otter
     python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --part 0,660,200,870
                                                                every picture of a part of it, on one sheet
 
@@ -22,6 +24,36 @@ import argparse, asyncio, pathlib, subprocess, tempfile, time
 from PIL import Image, ImageDraw
 import lib
 
+GAP = 0.45  # seconds between a pet's moves
+
+# A pet on a row of letters that say its name, over the theme's scene, ready to go (START). Gives how
+# long all of its moves take, in ms.
+STAGE = """async ({ id, moves, wear, word, w, h, gap }) => {
+  const { Pet, petFoot, tricksOf } = await import('/js/pet-show.js');
+  const { Pets } = await import('/js/pets.js');
+  const clothes = wear ? { hat: wear, eyes: wear, scarf: wear } : {};
+  const pet = new Pet(id, { word: () => word, tricks: 3, ride: id, ...clothes });
+  const list = moves || [...tricksOf(id).slice(4), 'ride'];
+  const name = [...Pets.name(id)];
+  const size = Math.min(w, h) * 0.38;
+  const floor = h * 0.68; // (where it stands)
+  const stage = document.createElement('div');
+  stage.style.cssText = `position:fixed;inset:0;z-index:9;--cell:${Math.min(size * 0.36, (w * 0.86) / name.length)}px`;
+  stage.innerHTML = `<div style="position:absolute;inset:${floor}px 0 auto;display:flex;justify-content:center;gap:4px">${name.map((c) => `<div class="cell filled">${c}</div>`).join('')}</div>`;
+  pet.el.style.cssText += `;position:absolute;left:${(w - size) / 2}px;top:${floor - size * petFoot(id) + 2}px;width:${size}px;height:${size}px`;
+  pet.el.classList.add('live');
+  stage.append(pet.el);
+  document.body.append(stage);
+  let at = gap;
+  const plan = list.map((name) => {
+    const when = at;
+    at += pet.find(name).ms + gap;
+    return [when, name];
+  });
+  window.startMoves = () => { for (const [when, name] of plan) setTimeout(() => pet.play(name), when); };
+  return at;
+}"""
+
 
 def sheet(files, out, a):
     """All the pictures on one, each with its moment."""
@@ -32,7 +64,7 @@ def sheet(files, out, a):
     for n, picture in enumerate(pictures):
         x, y = n % a.columns * w, n // a.columns * h
         whole.paste(picture, (x, y))
-        when = a.skip + (n / a.fps - (0 if a.thing else a.before)) * 1000
+        when = a.skip + (n / a.fps - (0 if a.thing or a.pet else a.before)) * 1000
         draw.text((x + 4, y + 3), f'{when:.0f}', fill='white', stroke_width=2, stroke_fill='black')
     whole.save(out)
     print(f'{out}: {len(pictures)} pictures, {whole.width} x {whole.height}')
@@ -40,7 +72,7 @@ def sheet(files, out, a):
 
 async def main(a):
     """Take the pictures one by one, and put them together."""
-    w, h = lib.sizes(a.size or ('360x360' if a.thing else '412x883'))[0]
+    w, h = lib.sizes(a.size or ('360x360' if a.thing else '412x480' if a.pet else '412x883'))[0]
     part = lib.part(a.part, (w, h))
     first = round(a.skip / 1000 * a.fps)
     with tempfile.TemporaryDirectory() as folder:
@@ -71,12 +103,18 @@ async def main(a):
             else:
                 await lib.open_game(page, lib.save(a.theme), 'play', 1500 * a.slow)
                 await lib.only_scene(page)
+            if a.pet:
+                moves = a.moves and a.moves.split(',')
+                want = dict(id=a.pet, moves=moves, wear=a.wear, word=a.word.upper(), w=w, h=h, gap=GAP * 1000)
+                a.seconds = a.seconds or await page.evaluate(STAGE, want) / 1000
             await cdp.send('Animation.setPlaybackRate', {'playbackRate': 1 / a.slow})
             await page.wait_for_timeout(500)
+            if a.pet:
+                await page.evaluate('startMoves()')
             due = time.monotonic()
             late = 0
             for n in range(round(a.seconds * a.fps)):
-                if not a.thing and n == round(a.before * a.fps):
+                if not a.thing and not a.pet and n == round(a.before * a.fps):
                     await lib.play_win(page, a.theme)
                 if a.tap and n == 0:
                     await page.evaluate('__tap()')
@@ -87,7 +125,7 @@ async def main(a):
                     await page.screenshot(path=f'{folder}/{n - first:04d}.png', clip=part)
             for problem in problems + ([f'fell {late:.1f} s behind: ask for a bigger --slow'] if late > a.slow / a.fps else []):
                 print(problem)
-        out = pathlib.Path(a.out or lib.folder(lib.OUT) / f'{a.theme}{"-" + a.thing if a.thing else ""}.gif')
+        out = pathlib.Path(a.out or lib.folder(lib.OUT) / f'{"-".join(filter(None, [a.theme, a.thing or a.pet]))}.gif')
         if out.suffix == '.png':
             return sheet(sorted(pathlib.Path(folder).iterdir()), out, a)
         colours = 'split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4'
@@ -100,9 +138,13 @@ options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.
 options.add_argument('theme')
 options.add_argument('--thing', help='one of its things (their ids: gallery.py things <theme>)')
 options.add_argument('--tap', action='store_true', help='tap the thing first, if it does something then')
-options.add_argument('--seconds', type=float, help='how long the film is (6.4, or 4 for a thing)')
+options.add_argument('--pet', help='a pet on a row of letters, doing its tricks')
+options.add_argument('--moves', help='its moves, with commas between (the tricks it learns, and ride)')
+options.add_argument('--wear', help="that pet's hat, glasses and scarf on it")
+options.add_argument('--word', default='hello', help='the word that the parrot says and the goat eats')
+options.add_argument('--seconds', type=float, help="how long the film is (6.4, 4 for a thing, or a pet's moves)")
 options.add_argument('--before', type=float, default=2, help='seconds of the scene before its win')
-options.add_argument('--size', help='the window, in CSS pixels (412x883, or 360x360 for a thing)')
+options.add_argument('--size', help='the window, in CSS pixels (412x883, 360x360 for a thing, 412x480 for a pet)')
 options.add_argument('--scale', type=float, default=1, help='pixels to a CSS pixel')
 options.add_argument('--fps', type=int, default=20, help='pictures a second')
 options.add_argument('--slow', type=float, default=6, help='how many times slower than life the page runs')
@@ -111,5 +153,5 @@ options.add_argument('--from', dest='skip', type=float, default=0, metavar='MS',
 options.add_argument('--columns', type=int, default=8, help='for a .png: pictures in a row')
 options.add_argument('--out', help='the .gif or .mp4 to write, or a .png with every picture on it')
 asked = options.parse_args()
-asked.seconds = asked.seconds or (4 if asked.thing else asked.before + 4.4)
+asked.seconds = asked.seconds or (4 if asked.thing else None if asked.pet else asked.before + 4.4)
 asyncio.run(main(asked))

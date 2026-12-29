@@ -10,6 +10,8 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                             the wheel's line, with the finger still on its way
     python3 tools/claude/pictures.py --themes mint --screens clue     a clue (a tap on an empty square)
+    python3 tools/claude/pictures.py --themes mint --screens pet,menu,play --pets otter,owl
+                                            the otter's own page, then the menu and a puzzle with both out
     python3 tools/claude/pictures.py --themes volcano --scene         its background with nothing on top
     python3 tools/claude/pictures.py --themes volcano --win 1500,2300 moments of its win (ms after it starts)
     python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'     something tapped first
@@ -151,6 +153,11 @@ async def take(a, out, root=lib.REPO, more=''):
     screens = SCREENS if a.screens == 'all' else a.screens.split(',')
     bare = a.scene or a.win or a.at
     player = {**PLAYERS[a.player], **({'level': a.level} if a.level else {})}
+    perks = [perk for perk in a.perks.split(',') if perk]
+    if a.pets:
+        pets = lib.PETS if a.pets == 'all' else a.pets.split(',')
+        player.update(pets=pets, out=pets[:3])
+        perks += [perk for perk in ['secondPet', 'thirdPet'][: len(pets[:3]) - 1] if perk not in perks]
     changes = {}
     async with lib.browser(a.engine, scale=a.scale, root=root, changes=changes) as (page, problems):
         for theme in await lib.theme_ids(page, a.themes):
@@ -159,15 +166,17 @@ async def take(a, out, root=lib.REPO, more=''):
                 for screen, (way, css, changed) in itertools.product(['play'] if bare else screens, ways(a, root)):
                     changes.clear()
                     changes.update(changed)
-                    perks = [perk for perk in a.perks.split(',') if perk]
                     data = lib.save(theme, a.lang, perks=perks, settings={'reduceMotion': a.still}, **player)
                     ends = screen in ('won', 'winning')
                     if ends:
                         data['scores'].pop(str(data['currentLevel']), None)  # (as a first win)
-                    await lib.open_game(page, data, 'play' if ends or screen in ('swiping', 'clue') else screen, 100 if css else a.wait)
+                    shown = 'play' if ends or screen in ('swiping', 'clue') else 'pets' if screen == 'pet' else screen
+                    await lib.open_game(page, data, shown, 100 if css else a.wait)
                     if css:
                         await page.add_style_tag(content=css)
                         await page.wait_for_timeout(a.wait)
+                    if screen == 'pet':
+                        await lib.open_pet(page, player['pets'][0])
                     if ends:
                         await finish(page, data['currentLevel'], screen == 'winning')
                     if screen == 'swiping':
@@ -218,10 +227,11 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} swiping clue won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue won winning, or all')
 options.add_argument('--lang', default='en-US', help='en-US or es')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')
+options.add_argument('--pets', help='the pets found, or all: the first three are out, and `pet` is the page of the first')
 options.add_argument('--perks', default='', help='perks switched on, such as neonEverywhere,swipeTrails (js/unlocks.js)')
 options.add_argument('--scene', action='store_true', help='only the background')
 options.add_argument('--win', help='only the background, this many ms into its win (or several: 700,1500)')
