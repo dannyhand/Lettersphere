@@ -110,9 +110,17 @@ function drawScene(r, W, H) {
     cypress(x + w * 1.36, y, w * 0.68) +
     farmhouse(x, y, w);
   const vx = W * (wide ? 0.47 : 0.45); // the point the rows run to
-  art += lavenderField(r, W, H, hz, M, vx);
-  const bike = [W * (wide ? 0.76 : 0.74), H - M * (wide ? 0.085 : 0.13), M * (wide ? 0.36 : 0.44)];
-  art += put(BICYCLE, bike[0], bike[1], bike[2] / 124);
+  // the bicycle: across the bare earth between two rows, with a wheel in each. (It's the gap
+  // nearest to where it looks best, or the last one with room for all of it.)
+  const k = (M * (wide ? 0.36 : 0.44)) / 124;
+  const foot = H - M * (wide ? 0.085 : 0.13);
+  const gap = (rowGap(H, hz, M) * (foot - hz)) / (H - hz);
+  const right = Math.min(
+    Math.round((W * (wide ? 0.76 : 0.74) - vx) / gap),
+    Math.floor((W * 0.98 - 60 * k - vx) / gap)
+  );
+  const bicycle = { x: vx + right * gap, y: foot, k, gap, right };
+  art += lavenderField(r, W, H, hz, M, vx, bicycle);
   let h =
     el('lavender-glow', { background: 'linear-gradient(#a9c4f0, #cdd2f6 18%, #f1dfee 33%, #fde8d6 44%)' }) +
     screen(art);
@@ -139,20 +147,21 @@ function drawScene(r, W, H) {
       },
       SWALLOW
     );
-  // tall lavender along the bottom, swaying: [from, to, how high], with room left for the bicycle
+  // tall lavender along the bottom, swaying: [from, to, how high], up to the bicycle and on from it
+  const [before, after] = [(bicycle.x - 62 * k) / W, (bicycle.x + 62 * k) / W];
   for (const [a, b, tall] of wide
     ? [
         [-0.03, 0.2, 0.36],
         [0.15, 0.38, 0.27],
-        [0.33, 0.56, 0.2],
-        [0.52, 0.74, 0.12],
-        [0.9, 1.03, 0.33],
+        [0.33, Math.min(0.56, before), 0.2],
+        [before - 0.22, before, 0.12],
+        [Math.max(0.88, after + (M * 0.035) / W), 1.02, 0.33],
       ]
     : [
         [-0.06, 0.24, 0.42],
         [0.17, 0.45, 0.27],
-        [0.4, 0.68, 0.15],
-        [0.86, 1.06, 0.24],
+        [before - 0.22, before + 0.02, 0.15],
+        [Math.max(0.95, after), 1.15, 0.24],
       ]) {
     const gw = W * (b - a);
     const gh = M * tall;
@@ -452,7 +461,8 @@ export const oliveTree = (size) =>
   );
 
 /** A bicycle with its basket full of lavender, `size` px across. */
-export const bicycle = (size) => box(size, size, `<svg viewBox="-68 -106 138 138">${BICYCLE}</svg>`);
+export const bicycle = (size) =>
+  box(size, size, `<svg viewBox="-74 -92 144 144">${BICYCLE_SHADOW}${BICYCLE}</svg>`);
 
 /** A village on its hill, `size` px across. */
 export const village = (size, seed = 2) =>
@@ -803,7 +813,7 @@ function lavenderBush(r) {
     tones[names[lit]] += `M${fx(x1)} ${fx(y1)}L${fx(x2)} ${fx(y2)}`;
   }
   return (
-    `<ellipse cx="-2" cy=".600" rx="11.500" ry="3" style="fill:#4a3a72;fill-opacity:.35"/><path d="M-10 .8C-12-5-8-11.500 0-11.500C8-11.500 12-5 10 .8Z" style="fill:#6e55b3"/><path d="M1-11.500C8-11.500 12-5 10 .8H4C7-4 6-9 1-11.500Z" style="fill:#8468c8"/><path d="M-8.500 1C-9-2.500-6-4.500 0-4.500C6-4.500 9-2.500 8.500 1Z" style="fill:#7d8f6e"/>` +
+    `<ellipse cx="-2" cy=".600" rx="11.500" ry="3" style="fill:#4a3a72;fill-opacity:.35"/><path d="M-8.500 1C-12.500-4-8-11.500 0-11.500C8-11.500 12.500-4 8.500 1Q0 3-8.500 1Z" style="fill:#6e55b3"/><path d="M1-11.500C8-11.500 12.500-4 8.500 1Q6 1.600 3.500 1.900C7-4 6-9 1-11.500Z" style="fill:#8468c8"/><path d="M-7.500 1.200C-9-2.500-6-4.500 0-4.500C6-4.500 9-2.500 7.500 1.200Q0 2.900-7.500 1.200Z" style="fill:#7d8f6e"/>` +
     `<g style="fill:none;stroke-linecap:round"><path d="${stems}" style="stroke:#8b9f79;stroke-width:.35"/>${Object.entries(
       tones
     )
@@ -812,14 +822,135 @@ function lavenderBush(r) {
   );
 }
 
+// The bicycle's shadow on flat ground, laid down towards us and to the left, as the evening
+// sun is behind it on the right. (Light comes through the weave of its basket.)
+const BICYCLE_SHADOW =
+  '<g transform="matrix(1 0 .34 -.5 0 0)" style="opacity:.45;fill:none;stroke:#4a3a72;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"><path d="M-57-22A21 21 0 1 1-15-22A21 21 0 1 1-57-22M16-22A21 21 0 1 1 58-22A21 21 0 1 1 16-22M-36-22L-4-22L-15-56M-58-49H-26M-54-49L-38-24M-36-22L-13-49M-4-22L27-52M-13-46C2-44 15-46 28-55M37-22L27-60C26-66 28-69 24-70L12-66M-10-32L2-12M-1-12H6M-14-32H-7M-22-60H-6M45-56L27-70M45-56L35-77M45-56V-79M45-56L55-77M45-56L62-69"/><path d="M30-57H60L55-38H35ZM32-50.500H58M34-44H56M37.500-57L40-38M45-57V-38M52.500-57L50-38" style="stroke-width:2.200"/></g>';
+
+/**
+ * Some stalks of lavender that something has bent, in a bush's units (lavenderBush). list:
+ * [x, y, long, a, b, u] each: where it grows from, how long it is, the direction it sets off
+ * in and the one it ends up in, and how far along it its flowers begin (0 to 1).
+ */
+function bentStalks(r, list) {
+  const tones = { '#5f45a8': '', '#7455bd': '', '#8b6dd0': '', '#a68be2': '', '#c0aaf0': '' };
+  const names = Object.keys(tones);
+  let stems = '';
+  for (const [x, y, long, a, b, u] of list) {
+    const [mx, my] = go(x, y, a, long / 2);
+    const [ex, ey] = go(mx, my, b, long / 2);
+    // (the curve, cut in two where its flowers begin)
+    const cut = (p, q) => p + (q - p) * u;
+    const [ax, ay, bx, by] = [cut(x, mx), cut(y, my), cut(mx, ex), cut(my, ey)];
+    const [cx, cy] = [cut(ax, bx), cut(ay, by)];
+    stems += `M${fx(x)} ${fx(y)}Q${fx(ax)} ${fx(ay)} ${fx(cx)} ${fx(cy)}`;
+    const lit = Math.min(4, Math.max(0, Math.round(2 + (b / 90) * 1.5 + between(r, -0.9, 0.9))));
+    tones[names[lit]] += `M${fx(cx)} ${fx(cy)}Q${fx(bx)} ${fx(by)} ${fx(ex)} ${fx(ey)}`;
+  }
+  return (
+    `<path d="${stems}" style="stroke:#8b9f79;stroke-width:.42"/>` +
+    Object.entries(tones)
+      .map(([c, d]) => (d ? `<path d="${d}" style="stroke:${c};stroke-width:1.050"/>` : ''))
+      .join('')
+  );
+}
+
+/**
+ * The lavender that a wheel standing in it has pushed down and aside, for in front of the
+ * wheel, about its foot (0, 0), in a bush's units. R: the wheel's radius; out: the side with
+ * room for long stalks (-1 or 1), as on the other one they'd be in front of the pedals.
+ */
+function bentLavender(r, R, out) {
+  const low = [];
+  const long = [];
+  for (const side of [-1, 1]) {
+    // beside the tyre, from where it stands (u = 0) out to the sides of the wheel (1): the
+    // nearer to it, the flatter
+    for (let i = 12; i >= 0; i--) {
+      const u = i / 12;
+      low.push([
+        side * R * (0.05 + (side === out ? 0.95 : 0.8) * u),
+        between(r, -0.2, 1),
+        R * (1.3 + 0.5 * u) * between(r, 0.84, 1.12) * (side === out ? 1 : 0.68),
+        side * (40 - 36 * u + between(r, -7, 7)),
+        side * (112 - 52 * u + between(r, -14, 12)),
+        0.7,
+      ]);
+    }
+    // longer ones that arch right over, their tips hanging
+    const n = side === out ? 7 : 3;
+    for (let i = 0; i < n; i++) {
+      const u = (i + between(r, 0.1, 0.9)) / n;
+      long.push([
+        side * R * (0.25 + 0.8 * u),
+        between(r, 0, 1),
+        R * (side === out ? 1.9 + 0.75 * u : 1.35 + 0.25 * u) * between(r, 0.92, 1.08),
+        side * (24 - 20 * u),
+        side * between(r, 100, 134),
+        0.76,
+      ]);
+    }
+  }
+  // in front of it, parted: the ones in the middle are the shortest
+  for (let i = 0; i < 12; i++) {
+    const u = ((i * 0.618) % 1) * 2 - 1;
+    low.push([
+      u * R * 0.85,
+      between(r, 0.6, 1.1) + 0.6 * (1 - u * u),
+      R * (0.55 + 0.5 * Math.abs(u)) * between(r, 0.8, 1.25),
+      u * 26 + between(r, -14, 14),
+      u * 74 + between(r, -20, 20),
+      0.66,
+    ]);
+  }
+  // the leaves about its foot
+  let leaves = '';
+  for (let i = 0; i < 26; i++) {
+    const u = (i / 25) * 2 - 1;
+    const x = u * R * 0.85;
+    const a = u * 72 + between(r, -14, 14);
+    const points = [go(x, 1, a - 90, 0.32), go(x, 1, a, R * between(r, 0.5, 0.95)), go(x, 1, a + 90, 0.32)];
+    leaves += `M${points.map((p) => p.map(fx).join(' ')).join('L')}Z`;
+  }
+  return (
+    `<ellipse cx="-1.500" cy="1.200" rx="${fx(R * 1.35)}" ry="1.700" style="fill:#4a3a72;fill-opacity:.35"/>` +
+    `<path d="M${fx(-R)} 1C${fx(-R * 0.75)} 0 ${fx(-R * 0.55)} ${fx(-R * 0.5)} 0 ${fx(-R * 0.5)}C${fx(R * 0.55)} ${fx(-R * 0.5)} ${fx(R * 0.75)} 0 ${fx(R)} 1Q0 2.800 ${fx(-R)} 1Z" style="fill:#7d8f6e"/>` +
+    `<g style="fill:none;stroke-linecap:round"><path d="${leaves}" style="fill:#8b9f79"/>${bentStalks(r, low)}${bentStalks(r, long)}</g>`
+  );
+}
+
+/**
+ * The bicycle where it stands in the field (as lavenderField has it): a bush behind each
+ * wheel, and in front of it the lavender that it has bent.
+ */
+function bicycleAmongLavender({ x, y, k, gap }) {
+  const r = seeded(21);
+  const s = (gap * 0.8) / 20; // (a bush's scale there)
+  const wheels = [
+    [x - 36 * k, -1],
+    [x + 37 * k, 1],
+  ];
+  const behind = wheels.map(
+    ([wx, out], i) =>
+      `<use href="#lav-bush${i}" transform="translate(${fx(wx + out * s)} ${fx(y - s * 0.4)}) scale(${fx(s * 0.9)} ${fx(s * 0.94)})"/>`
+  );
+  const front = wheels.map(([wx, out]) => put(bentLavender(r, (21 * k) / s, out), wx, y, s));
+  return behind.join('') + put(BICYCLE, x, y, k) + front.join('');
+}
+
+/** How far apart the rows of a field are at its front edge (H, hz and M as lavenderField has them). */
+const rowGap = (H, hz, M) => Math.min(M * 0.34, (H - hz) * 0.44);
+
 /**
  * A field of lavender from the horizon (hz) down to H: rows of bushes running
  * to a point on it (vx), smaller and smaller, with bare earth between them. M
- * sets how far apart they are.
+ * sets how far apart they are. bicycle: one standing in it, if there is one:
+ * { x, y, k: its scale, gap: how far apart the rows are there, right: the row
+ * that its front wheel is in (its other one is in the row before) }.
  */
-function lavenderField(r, W, H, hz, M, vx) {
+function lavenderField(r, W, H, hz, M, vx, bicycle) {
   const deep = H - hz;
-  const row = Math.min(M * 0.34, deep * 0.44); // how far apart the rows are at the bottom of the window
+  const row = rowGap(H, hz, M);
   /** A row's middle, or a place beside it, t of the way down the field. */
   const at = (i, t) => vx + (i + 0.5) * row * t;
   // far off: each row a strip of colour with a side in the light and one in the shade
@@ -840,13 +971,35 @@ function lavenderField(r, W, H, hz, M, vx) {
   let kinds = '';
   for (let k = 0; k < looks; k++) kinds += `<g id="lav-bush${k}">${lavenderBush(r)}</g>`;
   let bushes = '';
-  for (let t = BUSHES_FROM; t < 1.12; t *= 1 + (0.24 * row) / deep) {
+  let stood = !bicycle;
+  const step = 1 + (0.24 * row) / deep; // (from one bush to the next)
+  for (let t = BUSHES_FROM; t < 1.12; t *= step) {
     const s = (row * t * 0.8) / 20;
     const y = hz + deep * t;
+    if (!stood && y > bicycle.y) {
+      bushes += bicycleAmongLavender(bicycle);
+      stood = true;
+    }
     for (let i = Math.floor(-vx / (row * t)) - 1; i <= (W - vx) / (row * t) + 1; i++) {
       const x = at(i, t);
       const k = s * between(r, 0.92, 1.1);
-      bushes += `<use href="#lav-bush${Math.floor(r() * looks)}" transform="translate(${fx(x + row * t * between(r, -0.03, 0.03))} ${fx(y)}) scale(${(k * (r() < 0.5 ? 1 : 0.94)).toFixed(3)} ${k.toFixed(3)})"/>`;
+      const [look, dx, narrow] = [
+        Math.floor(r() * looks),
+        row * t * between(r, -0.03, 0.03),
+        r() < 0.5 ? 1 : 0.94,
+      ];
+      let [aside, press] = [0, 1]; // (how far it stands to the side, and how much of its height it keeps)
+      if (bicycle && (i === bicycle.right || i === bicycle.right - 1)) {
+        const near = (y - bicycle.y) / bicycle.gap; // (how far in front of the bicycle it is)
+        // beside the bicycle the rows stand back a little
+        if (near > -0.5) aside = (i === bicycle.right ? 1 : -1) * row * t * 0.08 * Math.min(1, 1 + near * 2);
+        // and the lavender in front of its wheels is lower, so that it hides only their bottom quarter
+        if (near > 0) press = Math.min(1, (y - bicycle.y + bicycle.k * 11) / (k * 16));
+        // (The first bush at the window's edge is the last one: only the top of another would show, a flat patch of flowers.)
+        if (near > 0 && hz + (deep * t) / step >= H) press = 0;
+      }
+      if (press > 0.5)
+        bushes += `<use href="#lav-bush${look}" transform="translate(${fx(x + dx + aside)} ${fx(y)}) scale(${(k * narrow).toFixed(3)} ${(k * press).toFixed(3)})"/>`;
     }
   }
   // stones in the earth
@@ -864,6 +1017,7 @@ function lavenderField(r, W, H, hz, M, vx) {
     `<defs><linearGradient id="lavender-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7a3dc"/><stop offset=".12" stop-color="#b9a4c4"/><stop offset=".5" stop-color="#c9b2a6"/><stop offset="1" stop-color="#c2a690"/></linearGradient>` +
     `<linearGradient id="lavender-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb9ee" stop-opacity=".9"/><stop offset="1" stop-color="#cdb9ee" stop-opacity="0"/></linearGradient>${kinds}</defs>` +
     `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(deep)}" style="fill:url(#lavender-soil)"/><path d="${stones}" style="fill:#e6d6c4"/>` +
+    (bicycle ? put(BICYCLE_SHADOW, bicycle.x, bicycle.y, bicycle.k) : '') +
     Object.entries(strips)
       .map(([c, d]) => `<path d="${d}" style="fill:${c}"/>`)
       .join('') +
@@ -898,7 +1052,6 @@ const BICYCLE = (() => {
   for (let k = 0; k < 4; k++) weave += `M${31 + k * 0.9} ${-54 + k * 4}H${59 - k * 0.9}`;
   for (let k = 0; k < 7; k++) weave += `M${32 + k * 4.3}-56L${35 + k * 3.35}-40`;
   return (
-    '<ellipse cx="2" cy="0" rx="62" ry="4" style="fill:#4a3a72;fill-opacity:.3"/>' +
     `${wheel(-36)}${wheel(37)}` +
     // mudguards, rack, frame, fork, chain and pedals
     '<path d="M-60-26A24 24 0 0 1-17-38M20-40A24 24 0 0 1 59-33" style="fill:none;stroke:#5fa8a0;stroke-width:2.600;stroke-linecap:round"/><path d="M-58-49H-26M-54-49L-38-24M-36-49V-24" style="fill:none;stroke:#8a8496;stroke-width:1.700;stroke-linecap:round"/>' +
