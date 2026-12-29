@@ -504,7 +504,15 @@
   .fairground * {
     animation: none !important;
   }
+  .fairground .fairground-slider {
+    transform: translateY(47.57%);
+    opacity: 1;
+  }
 }
 .reduce-motion .fairground * {
   animation: none !important;
+}
+.reduce-motion .fairground .fairground-slider {
+  transform: translateY(47.57%);
+  opacity: 1;
 }

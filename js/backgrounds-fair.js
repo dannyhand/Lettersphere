@@ -34,6 +34,7 @@ import {
   ring,
   rocker,
 } from './bg-kit.js';
+import { area, line } from './backgrounds-rooms.js';
 
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
@@ -103,30 +104,294 @@ function tent(w, h, c) {
   );
 }
 
-// People at the fair, a head and shoulders each: [skin, hair, shirt, how their hair is: 0 short, 1 long, 2 a cap].
-const FOLK = [
-  ['#f2c9a4', '#6b4329', '#5aa9d6', 0],
-  ['#c98d62', '#2f1f1a', '#f6c955', 1],
-  ['#8f5a3c', '#22161a', '#ec6a5e', 0],
-  ['#f6d7b8', '#d9a04e', '#ab93e8', 1],
-  ['#e9b98f', '#3bb8b6', '#fff3dc', 2],
-  ['#a86f49', '#2c1c18', '#7cc47f', 1],
-  ['#f2c9a4', '#b5532e', '#f48aa6', 0],
-  ['#8f5a3c', '#ec6a5e', '#8fd0ea', 2],
+// ---------- who's at the fair ----------
+// Animals, all of them. Each is drawn from the front as a head about 8 units across (its ears
+// stick out from that), with its chin at about (0, 0).
+const DARK = '#3a2430'; // the colour of their eyes and most of their noses
+/** Half of something, and its mirror image: an ear, a cheek or a paw on each side. */
+const both = (half) => `${half}<g transform="scale(-1 1)">${half}</g>`;
+/** Two eyes with a glint in each, at the height `y` and `x` out from the middle. q: how big. */
+const eyes = (x, y, q = 0.62) =>
+  area(oval(-x, y, q, q * 1.15) + oval(x, y, q, q * 1.15), DARK) +
+  area([-x, x].map((at) => oval(at - q * 0.25, y - q * 0.4, q * 0.32, q * 0.32)).join(''), '#fff');
+/** A nose at the height `y`, `w` from its middle to its side, with a smile under it. */
+const nose = (y, w, colour = DARK) =>
+  line(
+    `M0 ${fx(y)}V${fx(y + 1)}M-1.2 ${fx(y + 0.9)}Q-.6 ${fx(y + 1.6)} 0 ${fx(y + 1)}Q.6 ${fx(y + 1.6)} 1.2 ${fx(y + 0.9)}`,
+    DARK,
+    0.36
+  ) + area(oval(0, y, w, w * 0.72), colour);
+/** Whiskers on both sides of a nose at the height `y`. */
+const whiskers = (y, colour) =>
+  both(line(`M-2 ${fx(y + 0.2)}L-5 ${fx(y - 0.4)}M-2 ${fx(y + 0.7)}L-4.900 ${fx(y + 1)}`, colour, 0.26));
+/** Eyes with some white round them, for a face so dark that eyes alone wouldn't show. */
+const brightEyes = (x, y) =>
+  area(oval(-x, y, 0.62, 0.7) + oval(x, y, 0.62, 0.7), '#fff') +
+  area(oval(0.1 - x, y, 0.36, 0.44) + oval(x - 0.1, y, 0.36, 0.44), DARK);
+
+// a lion's mane: a ring of tufts
+const MANE = Array.from({ length: 11 }, (_, i) => {
+  // (a tuft)
+  const a = (i / 11) * Math.PI * 2;
+  return oval(Math.sin(a) * 3.9, -3.7 - Math.cos(a) * 3.8, 1.9, 1.9);
+}).join('');
+// a sheep's wool: a heap of puffs, as candy floss is
+const WOOL = [
+  [-3.6, -5.6],
+  [-1.9, -7.3],
+  [0.3, -7.9],
+  [2.4, -7],
+  [3.8, -5.2],
+  [4.3, -3],
+  [-4.2, -3.3],
+  [-3.5, -1.2],
+  [3.5, -1],
+]
+  .map(([x, y]) => oval(x, y, 1.9, 1.8))
+  .join('');
+
+const HEADS = {
+  lion:
+    area(MANE + oval(0, -3.7, 4.4, 4.3), '#b9662c') +
+    both(area(oval(-2.9, -6.6, 1.15, 1.1), '#f3bd5f')) +
+    area(oval(0, -3.4, 3.7, 3.5), '#f8cb74') +
+    area(oval(-0.95, -1.8, 1.15, 1) + oval(0.95, -1.8, 1.15, 1), '#fff1d2') +
+    eyes(1.6, -4) +
+    nose(-2.6, 0.85, '#8a4030'),
+  cat:
+    both(area('M-4.1-4.4L-4-9.8L-.6-7Z', '#f0a04d') + area('M-3.5-5.9L-3.5-8.4L-1.6-6.9Z', '#f8b9b0')) +
+    area(oval(0, -3.4, 4.2, 3.6), '#f0a04d') +
+    line('M0-6.8V-5.5M-1.4-6.6L-1.1-5.5M1.4-6.6L1.1-5.5M-4-3.7L-3-3.5M4-3.7L3-3.5', '#c86d2a', 0.55) +
+    area(oval(-0.9, -1.7, 1.2, 1) + oval(0.9, -1.7, 1.2, 1), '#fff6e8') +
+    whiskers(-1.9, '#9a5a2c') +
+    eyes(1.8, -3.9, 0.66) +
+    nose(-2.3, 0.55, '#e0697a'),
+  mouse:
+    both(area(oval(-3.6, -6.7, 2.7, 2.7), '#a3a8bb') + area(oval(-3.6, -6.6, 1.8, 1.8), '#f6b6c0')) +
+    area('M-3.7-3.6C-3.7-6-2-6.9 0-6.9S3.7-6 3.7-3.6C3.7-1.4 1.5 .3 0 .3S-3.7-1.4-3.7-3.6Z', '#b9bdcd') +
+    whiskers(-1.6, '#7d8398') +
+    eyes(1.45, -3.7, 0.6) +
+    nose(-1.5, 0.65, '#ea7f93'),
+  panda:
+    both(area(oval(-3.2, -6.6, 1.6, 1.6), '#43394a')) +
+    area(oval(0, -3.5, 4.2, 3.7), '#fffaf2') +
+    area(oval(-1.8, -3.7, 1.15, 1.45, 24) + oval(1.8, -3.7, 1.15, 1.45, -24), '#43394a') +
+    area(oval(-1.65, -3.8, 0.5, 0.55) + oval(1.65, -3.8, 0.5, 0.55), '#fff') +
+    nose(-2, 0.75),
+  koala:
+    both(area(oval(-4.3, -5.6, 2.5, 2.3), '#94a1b6') + area(oval(-4.2, -5.4, 1.5, 1.35), '#f1e4ea')) +
+    area(oval(0, -3.4, 3.9, 3.7), '#a9b5c8') +
+    eyes(1.95, -3.9, 0.55) +
+    line('M-1-.6Q0 0 1-.6', DARK, 0.36) +
+    area(oval(0, -2.7, 0.95, 1.5), '#4a3f50'),
+  bear:
+    both(area(oval(-3.1, -6.7, 1.7, 1.7), '#9a6540') + area(oval(-3.1, -6.6, 0.95, 0.95), '#d9a27a')) +
+    area(oval(0, -3.5, 4.2, 3.8), '#a8714a') +
+    area(oval(0, -1.8, 2.15, 1.55), '#efcfa6') +
+    eyes(1.8, -4.1) +
+    nose(-2.5, 0.9),
+  fox:
+    both(
+      area('M-4.4-4.2L-4.7-10L-.7-7Z', '#e06a38') +
+        area('M-4.6-8.2L-4.7-10L-3.3-9Z', '#4a3038') +
+        area('M-3.9-5.7L-4.1-8L-1.8-6.6Z', '#ffd9c2')
+    ) +
+    area(
+      'M-4.5-4.5C-4.5-6.9-2.3-7.5 0-7.5S4.5-6.9 4.5-4.5C4.5-2.4 1.6 .4 0 .4S-4.5-2.4-4.5-4.5Z',
+      '#e9753f'
+    ) +
+    area(
+      'M-4.4-3.9C-2.7-4.3-.9-3.3 0-1.7C.9-3.3 2.7-4.3 4.4-3.9C3.8-1.8 1.4 .4 0 .4S-3.8-1.8-4.4-3.9Z',
+      '#fff6ea'
+    ) +
+    eyes(1.85, -4.1) +
+    area(oval(0, -0.9, 0.85, 0.65), DARK),
+  // (one ear up, and one folded over)
+  rabbit:
+    area('M-2.9-5.8C-4.3-8.2-3.8-11.8-2.4-11.8S-.4-8.4-.9-6Z', '#c39a7a') +
+    area('M-2.5-6.6C-3.3-8.4-3-10.7-2.3-10.7S-1.2-8.4-1.5-6.6Z', '#f7c3c4') +
+    area(
+      'M.9-6C.7-8 1.5-10 3-10.3C4.7-10.5 6.4-8.7 6.7-6.7C5.3-7 4.3-7.6 3.5-7.5C3-6.9 2.9-6.2 2.7-5.7Z',
+      '#c39a7a'
+    ) +
+    area('M3.5-7.5C3.9-8.6 5.6-8.1 6.7-6.7C5.3-7 4.3-7.6 3.5-7.5Z', '#9f785a') +
+    area(oval(0, -3.2, 3.9, 3.6), '#d2ab8b') +
+    area(oval(-0.95, -1.6, 1.25, 1.05) + oval(0.95, -1.6, 1.25, 1.05), '#fff4e6') +
+    line('M0-1.1V-.2M-.7-.9V0Q0 .3 .7 0V-.9', '#fff', 0.5) +
+    eyes(1.65, -3.7) +
+    nose(-2.1, 0.55, '#e97f8f'),
+  pig:
+    both(area('M-4-4.9C-4.9-6.9-4.6-8.5-4.3-9.2C-2.7-8.9-1.4-8-.9-6.8Z', '#f08ba2')) +
+    area(oval(0, -3.4, 4.2, 3.7), '#fbb8c5') +
+    line('M-1.3-.7Q0 .2 1.3-.7', '#a34a60', 0.4) +
+    area(oval(-3, -2, 0.8, 0.55) + oval(3, -2, 0.8, 0.55), '#f59bb0') +
+    area(oval(0, -2.3, 1.75, 1.25), '#ef8ba3') +
+    area(oval(-0.65, -2.3, 0.35, 0.5) + oval(0.65, -2.3, 0.35, 0.5), '#a34a60') +
+    eyes(1.95, -4.4, 0.58),
+  frog:
+    area(oval(-2.5, -6.3, 1.9, 1.8) + oval(2.5, -6.3, 1.9, 1.8), '#6db552') +
+    area('M-4.8-2.7C-4.8-5.5-2.6-6.6 0-6.6S4.8-5.5 4.8-2.7C4.8-.6 2.7 .4 0 .4S-4.8-.6-4.8-2.7Z', '#7fc65f') +
+    area(oval(0, -0.6, 3, 0.95), '#c9e8a0') +
+    area(oval(-2.5, -6.4, 1.3, 1.3) + oval(2.5, -6.4, 1.3, 1.3), '#fff') +
+    area(oval(-2.3, -6.3, 0.65, 0.75) + oval(2.3, -6.3, 0.65, 0.75), DARK) +
+    line('M-3.3-2.8Q0-.1 3.3-2.8', '#3f7a35', 0.5) +
+    area(oval(-3.7, -2.9, 0.65, 0.45) + oval(3.7, -2.9, 0.65, 0.45), '#f6a08c'),
+  dog:
+    area(oval(0, -3.5, 4, 3.7), '#f5e0c0') +
+    area('M.5-7.1C2.8-7.1 4-5.5 4-3.7C4-2.6 2.9-2.3 2-2.6C.8-3 .3-4.5 .5-7.1Z', '#b5743f') +
+    both(area('M-3-6.6C-5-7-5.9-4.8-5.6-2.4C-5.4-.9-4.2-.6-3.7-1.7C-3.2-3-3.3-5-3-6.6Z', '#93582f')) +
+    area(oval(0, -1.7, 1.9, 1.3), '#fff8ec') +
+    area('M-.75-.9H.75V.2A.75 .75 0 0 1 -.75 .2Z', '#ee7a8c') +
+    eyes(1.65, -4) +
+    nose(-2.4, 0.95),
+  raccoon:
+    both(
+      area('M-4.3-4.6C-4.7-7.2-4-9-3.3-9S-1.2-7.9-.7-6.7Z', '#8f8a99') +
+        area('M-3.7-5.6C-3.9-7.2-3.6-8-3.2-8S-2-7.3-1.7-6.5Z', '#e9e4ea')
+    ) +
+    area('M-4.5-3.9C-4.5-6.5-2.4-7.2 0-7.2S4.5-6.5 4.5-3.9C4.5-2 1.8 .3 0 .3S-4.5-2-4.5-3.9Z', '#a39eac') +
+    area(
+      'M-4.5-4.2C-3-5.7-1.1-5.3 0-4C1.1-5.3 3-5.7 4.5-4.2C4.5-2.4 3.1-1.5 1.9-1.9C1-2.2 .5-2.7 0-3.2C-.5-2.7-1-2.2-1.9-1.9C-3.1-1.5-4.5-2.4-4.5-4.2Z',
+      '#4c4353'
+    ) +
+    both(line('M-4-5C-2.9-6.1-1.5-5.9-.6-5', '#f7f2ee', 0.7)) +
+    area(oval(0, -1.2, 1.7, 1.25), '#f7f2ee') +
+    brightEyes(1.9, -3.5) +
+    nose(-1.9, 0.75),
+  wolf:
+    both(area('M-4.2-4.4L-4.3-10L-.8-7Z', '#6b7690') + area('M-3.6-6L-3.7-8.3L-1.8-6.8Z', '#c9cfdd')) +
+    area('M-4.5-4.2C-4.5-6.7-2.3-7.4 0-7.4S4.5-6.7 4.5-4.2C4.5-2 1.6 .4 0 .4S-4.5-2-4.5-4.2Z', '#7f8aa6') +
+    area(
+      'M-4.3-3.2C-2.9-3.5-1.5-3.5-.7-5.2H.7C1.5-3.5 2.9-3.5 4.3-3.2C3.6-1.3 1.3 .4 0 .4S-3.6-1.3-4.3-3.2Z',
+      '#e6e9f1'
+    ) +
+    eyes(1.8, -4.1) +
+    nose(-1.9, 0.9),
+  sheep:
+    area(WOOL + oval(0, -4, 4, 3.8), '#f3dfc0') +
+    both(area('M-2.7-3.9C-4.2-4.9-5.9-4.4-6.2-3.4C-5.3-2.3-3.7-2.3-2.6-2.9Z', '#7d6273')) +
+    area(
+      'M-2.9-3.7C-2.9-5.2-1.6-5.6 0-5.6S2.9-5.2 2.9-3.7C2.9-1.3 1.5 .5 0 .5S-2.9-1.3-2.9-3.7Z',
+      '#8d7182'
+    ) +
+    area(oval(-1.3, -6, 1.3, 1.1) + oval(0.6, -6.3, 1.5, 1.2) + oval(1.9, -5.6, 1, 0.9), '#fbf0dc') +
+    brightEyes(1.25, -3.4) +
+    nose(-1.5, 0.6, '#4a3444'),
+  cow:
+    both(
+      area('M-2.3-6.6C-3-7.7-3-8.9-2.7-9.7C-1.9-9.3-1.3-8.2-1.3-7Z', '#e8d3a8') +
+        area('M-3.4-5.2C-5.2-6.4-6.7-5.9-7-4.9C-6-3.6-4.3-3.7-3.3-4.2Z', '#8a5a44')
+    ) +
+    area(
+      'M-3.9-4.2C-3.9-6.6-2.2-7.4 0-7.4S3.9-6.6 3.9-4.2C3.9-1.6 2.6 .3 0 .3S-3.9-1.6-3.9-4.2Z',
+      '#fff8ee'
+    ) +
+    area('M.8-7.3C2.8-7 3.9-6 3.9-4.2C3.9-3.3 3.7-2.7 2.9-2.7C1.3-2.7 .2-4.6 .8-7.3Z', '#8a5a44') +
+    area(oval(0, -1.2, 2.7, 1.6), '#f7b3ba') +
+    area(oval(-1, -1.5, 0.4, 0.5) + oval(1, -1.5, 0.4, 0.5), '#a3525e') +
+    line('M-1.1-.4Q0 .2 1.1-.4', '#a3525e', 0.36) +
+    eyes(1.7, -4.3, 0.6),
+  // (in the paper cap of someone who sells popcorn)
+  elephant:
+    both(
+      area('M-3-6.7C-5.2-9-9-7.9-9.1-4.3C-9.2-1.3-7 .6-5.2-.3C-4.2-.8-3.6-1.7-3-2.5Z', '#8e9db6') +
+        area('M-3.4-5.7C-5-7.3-7.9-6.6-8-4.1C-8.1-1.9-6.5-.6-5.3-1.2C-4.4-1.7-3.9-2.4-3.4-3.1Z', '#e6b7c2')
+    ) +
+    area(oval(0, -4.3, 4, 3.9), '#a6b4cb') +
+    area('M-2.900-7.300L-2.500-9.800Q0-10.900 2.500-9.800L2.900-7.300Q0-8.400-2.900-7.300Z', CREAM) +
+    line('M-2.800-7.700Q0-8.800 2.800-7.700', FAIR[0], 0.8) +
+    eyes(1.9, -4.6, 0.6) +
+    both(area('M-1.5-1.7C-2.2-.9-2.4 .3-2.3 1.1C-1.5 .8-.9-.2-.8-1.3Z', '#fff6e6')) +
+    line('M0-3.3C-.1-.8-.6 1.6 1 2.6C2.3 3.4 3.9 2.6 3.7 1', '#a6b4cb', 2.3) +
+    line('M-.9-2H.9M-1-.6H.8M-.9 .9H.7M.3 2.3L1.6 1.5', '#8595b0', 0.3),
+  giraffe: '', // (its head isn't in the car: see TALL)
+};
+// What each of them wears, and the colour of their paws.
+const CLOTHES = {
+  lion: ['#5aa9d6', '#f3bd5f'],
+  cat: ['#ab93e8', '#f0a04d'],
+  mouse: ['#ec6a5e', '#b9bdcd'],
+  panda: ['#7cc47f', '#43394a'],
+  koala: ['#f6c955', '#94a1b6'],
+  bear: ['#8fd0ea', '#9a6540'],
+  fox: ['#5aa9d6', '#4a3038'],
+  rabbit: ['#f48aa6', '#d2ab8b'],
+  pig: ['#8fd0ea', '#f08ba2'],
+  frog: ['#f6c955', '#7fc65f'],
+  dog: ['#7cc47f', '#f5e0c0'],
+  raccoon: ['#ec6a5e', '#4c4353'],
+  wolf: ['#f6c955', '#7f8aa6'],
+  sheep: ['#ab93e8', '#7d6273'],
+  cow: ['#7cc47f', '#fff8ee'],
+  elephant: ['#5aa9d6', '#a6b4cb'],
+  giraffe: ['#ab93e8', '#f6cb63'],
+};
+/** One of the animals at the fair (a name in HEADS), head and shoulders, its neck at (0, 0). */
+const guest = (who) => area('M-5.5 6Q-5.5 0 0 0Q5.5 0 5.5 6Z', CLOTHES[who][0]) + HEADS[who];
+
+// Who's in each of the big wheel's cars, one or two together. Some of them don't get on as well
+// anywhere else.
+const RIDERS = [
+  ['panda', 'koala'],
+  ['frog', 'pig'],
+  ['bear'],
+  ['raccoon', 'dog'],
+  ['wolf', 'sheep'],
+  ['cow'],
+  ['fox', 'rabbit'],
+  ['giraffe'],
+  ['cat', 'mouse'],
+  ['lion'],
 ];
-const HAIR = [
-  'M-3.300-3.400Q-3.800-7.500 0-7.500Q3.800-7.500 3.300-3.400Q2.400-5.400 0-5.300Q-2.400-5.400-3.300-3.400Z',
-  'M-3.500-4Q-4-7.700 0-7.700Q4-7.700 3.500-4L4.200 1.500H2.400Q3.400-2.500 2.600-4.500Q0-6-2.600-4.500Q-3.400-2.500-2.400 1.500H-4.200Z',
-  'M-3.400-4.300Q-3.400-7.900 0-7.900Q3.400-7.900 3.400-4.300L5.600-3.900Q5.200-3 3.400-3.500H-3.400Z',
-];
-/**
- * One of the people at the fair (which: any whole number; they're in FOLK), their neck at (0, 0),
- * about 11 units across.
- */
-function person(which) {
-  const [skin, hair, shirt, how] = FOLK[which % FOLK.length];
-  return `<path d="M-5.500 6Q-5.500 0 0 0Q5.500 0 5.500 6Z" style="fill:${shirt}"/><circle cy="-3.400" r="3.300" style="fill:${skin}"/><path d="${HAIR[how]}" style="fill:${hair}"/><path d="M-1.300-3.200v.01M1.300-3.200v.01" style="stroke:#3a2430;stroke-width:1;stroke-linecap:round"/><path d="M-1.300-1.700q1.300 1.200 2.600 0" style="fill:none;stroke:#8f3a3a;stroke-width:.6;stroke-linecap:round"/>`;
-}
+// The giraffe's neck, which goes out of its car and up past the roof (see wheelCar for the units),
+// and its head up there.
+const TALL =
+  line('M13.4 21.6C15 16.6 22.4 19 24.8 14.6C26.8 11 26.2 7.600 26.8 3.400', '#e0aa45', 4.4) +
+  line('M13.4 21.6C15 16.6 22.4 19 24.8 14.6C26.8 11 26.2 7.600 26.8 3.400', '#f6cb63', 3.7) +
+  area(
+    oval(15.6, 18.6, 1, 0.8) +
+      oval(18.8, 17.5, 1.1, 0.9) +
+      oval(22, 16.7, 1, 1.1, 30) +
+      oval(25.3, 14.3, 0.9, 1.1, -20) +
+      oval(25.6, 11, 0.8, 1.1) +
+      oval(27, 8.8, 0.7, 0.9) +
+      oval(26, 6.3, 0.7, 0.9),
+    '#b9732f'
+  ) +
+  put(
+    line('M-1-1.6L-1.5-4M.5-1.8L.5-4.1', '#e0aa45', 0.8) +
+      area(oval(-1.5, -4.2, 0.75, 0.65) + oval(0.5, -4.3, 0.75, 0.65), '#8a4f28') +
+      area('M-2-.9C-3.4-2.3-5.2-2.3-5.8-1.5C-4.8 0-3.2 .6-1.8 .2Z', '#e0aa45') +
+      area(
+        'M-2.6 .4C-2.7-1.6-1.2-2.3 .4-2.1C2.4-1.9 4-.6 5.6 .2C7 .9 6.9 2.9 5.4 3C3 3.2 .8 3-.6 2.4C-1.8 1.9-2.5 1.4-2.6 .4Z',
+        '#f6cb63'
+      ) +
+      area(oval(5, 1.6, 1.8, 1.45, 14), '#fff0cf') +
+      line('M6.4 2.2Q5.2 2.9 3.8 2.2', '#9a6238', 0.36) +
+      area(oval(5.7, 0.9, 0.28, 0.28), '#9a6238') +
+      area(oval(1.2, -0.4, 0.62, 0.72), DARK) +
+      area(oval(1.05, -0.7, 0.2, 0.2), '#fff'),
+    27.2,
+    1.6,
+    1
+  );
+
+// The penguin that never gets tired of the slide tower: sitting on its mat with its feet and its
+// flippers in the air, about (0, 0), where the slide is.
+const PENGUIN =
+  area('M-8 2.5Q0 5.5 8 1.5L7 .2Q0 3-7 1.2Z', FAIR[1]) +
+  area(
+    'M-4.2-3.7C-6.4-5-8-7.2-8.3-9.6C-6.4-9.3-3.9-7.2-2.8-4.9ZM1.8-3.7C4-5 5.6-7.2 5.9-9.6C4-9.3 1.5-7.2 .4-4.9Z',
+    '#34435f'
+  ) +
+  area('M-5.2 1.4C-5.8-2.8-4.1-5.8-1.2-5.8S3.4-2.8 2.8 1.4C2.6 3.4-5 3.4-5.2 1.4Z', '#3f4f6e') +
+  area('M-3.700 1.5C-4.1-2-2.9-4.4-1.2-4.4S1.700-2 1.300 1.5C1.1 2.900-3.5 2.900-3.700 1.5Z', '#fffaf0') +
+  area(oval(-1.2, -7.6, 3.6, 3.3), '#3f4f6e') +
+  area(oval(-2.5, -7.2, 1.55, 1.75) + oval(0.1, -7.2, 1.55, 1.75) + oval(-1.2, -6, 2.1, 1.3), '#fffaf0') +
+  area(oval(-2.4, -7.6, 0.55, 0.65) + oval(0, -7.6, 0.55, 0.65), DARK) +
+  area('M-2.300-6.700Q-1.2-7.300-.1-6.700L-1.2-4.600Z', '#f2963a') +
+  area('M-1.700-6.100Q-1.2-6.300-.7-6.100L-1.2-5.100Z', '#a3414a') +
+  area(oval(3.4, 0.9, 1.15, 1.55, 24) + oval(5.7, 0.2, 1.15, 1.55, 24), '#f2963a');
 
 /** A roundabout horse in a 40 x 30 box, leaping to the right: cream, with a tan mane and tail, gold hooves, and a saddle on a cloth. */
 const horse = (cloth) => {
@@ -217,10 +482,10 @@ function helterSkelter(th) {
   );
 }
 /**
- * Someone going down that slide on a mat, over and over, once every `secs` seconds and already
- * `delay` seconds into it (which: one of FOLK), the tower standing on (x, y), `th` px high.
+ * A penguin going down that slide on a mat, over and over, once every `secs` seconds and already
+ * `delay` seconds into it, the tower standing on (x, y), `th` px high.
  */
-const slider = (x, y, th, which, secs, delay = 0) =>
+const slider = (x, y, th, secs, delay = 0) =>
   el(
     'bf-slider',
     {
@@ -231,23 +496,31 @@ const slider = (x, y, th, which, secs, delay = 0) =>
       '--d': `${secs}s`,
       '--delay': `${-delay}s`,
     },
-    `<svg viewBox="-9 -13 18 18" style="position:absolute;left:-4.500%;top:-7%;width:9%;height:9%"><path d="M-8 2.500Q0 5.500 8 1.500L7 .2Q0 3-7 1.200Z" style="fill:${FAIR[1]}"/><path d="M-1 1.500Q4 3 7.500-1" style="fill:none;stroke:#4a6fa5;stroke-width:2.600;stroke-linecap:round"/><g transform="translate(-1.500-3)">${person(which)}</g></svg>`
+    `<svg viewBox="-9 -13 18 18" style="position:absolute;left:-5.500%;top:-8.400%;width:11%;height:11%">${PENGUIN}</svg>`
   );
 
-/** One of the big wheel's cars, in the colour c, in a 28 x 34 box, hanging from the middle of its top, with one or two people in it (who: a whole number). */
-function wheelCar(c, who = 0) {
+/** One of the big wheel's cars, in the colour c, in a 28 x 34 box, hanging from the middle of its top, with the animals in it that hold on to its edge. (which: a whole number; they're in RIDERS) */
+function wheelCar(c, which = 0) {
   const [dark, light] = [mix(c, '#4a2f4a', 0.3), mix(c, '#ffffff', 0.35)];
   let hem = '';
   for (let i = 0; i < 6; i++)
-    hem += `<path d="M${fx(2.4 + i * 3.87)} 12h3.870v1Q${fx(4.33 + i * 3.87)} 16 ${fx(2.4 + i * 3.87)} 13Z" style="fill:${i % 2 ? c : CREAM}"/>`;
+    hem += `<path d="M${fx(2.4 + i * 3.87)} 9.800h3.870v1Q${fx(4.33 + i * 3.87)} 13.600 ${fx(2.4 + i * 3.87)} 10.800Z" style="fill:${i % 2 ? c : CREAM}"/>`;
+  let [riders, paws] = ['', ''];
+  RIDERS[which % RIDERS.length].forEach((who, i, all) => {
+    // (alone in the middle, or side by side and a little smaller)
+    const [x, k] = all.length < 2 ? [14, 1.05] : [i ? 18.9 : 9.1, 0.9];
+    riders += put(guest(who), x, 22.6, k);
+    paws += area(oval(x - 2.8 * k, 22.8, 1.05, 0.9) + oval(x + 2.8 * k, 22.8, 1.05, 0.9), CLOTHES[who][1]);
+  });
+  const tall = RIDERS[which % RIDERS.length].includes('giraffe') ? TALL : '';
   return (
-    '<svg viewBox="0 0 28 34" style="width:100%;height:100%"><path d="M14 0V5" style="stroke:#a88a96;stroke-width:1.800"/>' +
-    `<path d="M4.500 15V24M23.500 15V24" style="stroke:#d9b8c0;stroke-width:1.400"/><path d="M4.500 18.500H23.500V25H4.500Z" style="fill:${dark}"/>` +
-    put(person(who), who % 3 ? 9.4 : 14, 21, 0.82) +
-    (who % 3 ? put(person(who + 3), 18.4, 21.6, 0.76) : '') +
-    `<path d="M2.800 22.500H25.200C25.200 29.500 21.500 33.400 17 33.400H11C6.500 33.400 2.800 29.500 2.800 22.500Z" style="fill:${c}"/><path d="M16 33.400H17C21.500 33.400 25.200 29.500 25.200 22.500H20.800C20.800 28.500 19 32 16 33.400Z" style="fill:${dark};fill-opacity:.5"/><path d="M2.300 21.600H25.700V24H2.300Z" style="fill:${CREAM}"/>` +
-    '<path d="M14 25.400L14.900 27.600L17.200 27.700L15.400 29.200L16 31.400L14 30.200L12 31.400L12.600 29.200L10.800 27.700L13.100 27.600Z" style="fill:#ffe08a"/>' +
-    `<path d="M2.400 12.400C3 7 8 4 14 4C20 4 25 7 25.600 12.400Z" style="fill:${c}"/><path d="M10 12.400C10.200 8 11.800 5 14 4C16.200 5 17.800 8 18 12.400Z" style="fill:${light}"/>${hem}</svg>`
+    // (only the giraffe's car has something that sticks out of its box)
+    `<svg viewBox="0 0 28 34" style="width:100%;height:100%${tall && ';overflow:visible'}"><path d="M14 0V4" style="stroke:#a88a96;stroke-width:1.800"/>` +
+    `<path d="M4.500 12V24M23.500 12V24" style="stroke:#d9b8c0;stroke-width:1.400"/><path d="M4.500 19.500H23.500V25H4.500Z" style="fill:${dark}"/>` +
+    riders +
+    `<path d="M2.800 23H25.200C25.200 29.800 21.500 33.400 17 33.400H11C6.500 33.400 2.800 29.800 2.800 23Z" style="fill:${c}"/><path d="M16 33.400H17C21.500 33.400 25.200 29.800 25.200 23H20.800C20.800 28.800 19 32 16 33.400Z" style="fill:${dark};fill-opacity:.5"/><path d="M2.300 22.300H25.700V24.700H2.300Z" style="fill:${CREAM}"/>` +
+    '<path d="M14 25.900L14.900 28.100L17.200 28.200L15.400 29.700L16 31.900L14 30.700L12 31.900L12.600 29.700L10.800 28.200L13.100 28.100Z" style="fill:#ffe08a"/>' +
+    `<path d="M2.400 10.200C3 5.400 8 3 14 3C20 3 25 5.400 25.600 10.200Z" style="fill:${c}"/><path d="M10 10.200C10.200 6.600 11.800 3.900 14 3C16.200 3.900 17.800 6.600 18 10.200Z" style="fill:${light}"/>${hem}${paws}${tall}</svg>`
   );
 }
 
@@ -450,8 +723,8 @@ function roundabout(x, y, cw) {
   );
 }
 
-/** A stall standing on (0, 0), w wide: a striped awning of the colour c over a counter with someone behind it (who: one of FOLK). kind: 'popcorn' or 'floss' (candy floss on sticks). */
-function stall(r, w, c, kind, who) {
+/** A stall standing on (0, 0), w wide: a striped awning of the colour c over a counter. kind: 'popcorn', which an elephant sells, or 'floss' (candy floss on sticks), which a sheep does. */
+function stall(r, w, c, kind) {
   /** So much of its width, in px. */
   const px = (v) => fx(w * v);
   let front = '';
@@ -495,7 +768,7 @@ function stall(r, w, c, kind, who) {
   return (
     `<path d="${oval(w * 0.03, w * 0.008, w * 0.56, w * 0.05)}" style="fill:#6f9a5e;fill-opacity:.35"/>` +
     `<rect x="${px(-0.44)}" y="${px(-0.9)}" width="${px(0.88)}" height="${px(0.6)}" style="fill:${mix(c, '#4a2f4a', 0.55)}"/><rect x="${px(-0.44)}" y="${px(-0.8)}" width="${px(0.88)}" height="${px(0.14)}" style="fill:#3a2430;fill-opacity:.25"/>` +
-    `${put(person(who), 0, -w * 0.48, w * 0.02)}${front}<rect x="${px(-0.49)}" y="${px(-0.4)}" width="${px(0.98)}" height="${px(0.055)}" rx="${px(0.012)}" style="fill:#d9a25f"/><rect x="${px(-0.49)}" y="${px(-0.4)}" width="${px(0.98)}" height="${px(0.018)}" rx="${px(0.009)}" style="fill:#f0c48a"/>` +
+    `${put(guest(kind === 'popcorn' ? 'elephant' : 'sheep'), 0, -w * 0.455, w * 0.024)}${front}<rect x="${px(-0.49)}" y="${px(-0.4)}" width="${px(0.98)}" height="${px(0.055)}" rx="${px(0.012)}" style="fill:#d9a25f"/><rect x="${px(-0.49)}" y="${px(-0.4)}" width="${px(0.98)}" height="${px(0.018)}" rx="${px(0.009)}" style="fill:#f0c48a"/>` +
     `${goods}<path d="M${px(-0.45)} ${px(-0.38)}V${px(-0.9)}M${px(0.45)} ${px(-0.38)}V${px(-0.9)}" style="stroke:${CREAM};stroke-width:${px(0.03)}"/>${sign}${awning}${hem}<path d="M${px(0.06)} ${px(-0.98)}H${px(0.4)}L${px(0.54)} ${px(-0.75)}H${px(0.1)}Z" style="fill:#5b3f63;fill-opacity:.1"/>`
   );
 }
@@ -651,10 +924,10 @@ function picketFence(W, H, M) {
 }
 
 /**
- * Fairground: a fair on a summer afternoon: a big wheel turning, a roundabout
- * with its horses rising and falling, a slide tower with someone always on
- * their way down, striped tents, stalls, toy ducks to hook, and hot-air
- * balloons over it all.
+ * Fairground: the animals' day out on a summer afternoon: a big wheel turning
+ * with a car for each few of them, a roundabout with its horses rising and
+ * falling, a slide tower with a penguin always on its way down, striped tents,
+ * stalls, toy ducks to hook, and hot-air balloons over it all.
  */
 function fairground(r) {
   const { W, H, M, wide } = view();
@@ -767,7 +1040,7 @@ function fairground(r) {
     );
   });
   h += screen(art);
-  h += slider(tower[0], foot + G * 0.04, tower[1], 5, 9, 2.6);
+  h += slider(tower[0], foot + G * 0.04, tower[1], 9, 2.6);
   h += bigWheel(hub[0], hub[1], R, 90);
   let front = wheelLegs(hub[0], hub[1], R, foot + G * 0.1);
   // grass and daisies at the edge of the path, and the stalls
@@ -783,12 +1056,12 @@ function fairground(r) {
   front += `<path d="${blades}" style="fill:none;stroke:#8cc270;stroke-width:${fx(Math.max(0.8, M * 0.0022))};stroke-linecap:round"/><path d="${petals}" style="fill:#fff"/><path d="${hearts}" style="fill:${FAIR[3]}"/>`;
   const stalls = wide
     ? [
-        [W * 0.415, M * 0.17, FAIR[0], 'popcorn', 4],
-        [W * 0.93, M * 0.17, FAIR[2], 'floss', 1],
+        [W * 0.415, M * 0.17, FAIR[0], 'popcorn'],
+        [W * 0.93, M * 0.17, FAIR[2], 'floss'],
       ]
-    : [[W * 0.42, M * 0.19, FAIR[2], 'floss', 1]];
-  for (const [x, s, c, kind, who] of stalls)
-    front += put(stall(r, s, c, kind, who), x, gy + G * (wide ? 0.42 : 0.4), 1);
+    : [[W * 0.42, M * 0.19, FAIR[2], 'floss']];
+  for (const [x, s, c, kind] of stalls)
+    front += put(stall(r, s, c, kind), x, gy + G * (wide ? 0.42 : 0.4), 1);
   h += strip(front, hub[1] - R * 0.12);
   // the pennants on the tents, flying
   flags.forEach(([x, y, c], i) => {
