@@ -1,0 +1,197 @@
+@@about
+A painted tomb by torchlight, and its paintings move: boats are rowed along the river, people and animals bring gifts to the king, a lion and a gazelle play a board game. A golden coffin and a jackal keep watch, and a beetle rolls a little sun across the floor. It's all SVG, moved by CSS.
+@@one scarab
+@@call scarab(480, 260)
+@@win The dark lifts, the hieroglyphs turn to gold, and a winged scarab rises with the sun, whose rays end in little hands.
+@@rename
+box block
+@@things
+/** A winged scarab that holds up the sun, across a box of `w` x `h` px, beating its wings slowly. (`spread` makes it open them.) */
+export function scarab(w, h) {
+  const q = Math.min(w / 800, h / 436);
+  /** Part of it, in the box [left, top, wide, tall] of its own units, about its middle. */
+  const part = (cls, art, [bx, by, bw, bh], vars = {}) =>
+    sprite(cls, bx * q, by * q, bw * q, bh * q, `${bx} ${by} ${bw} ${bh}`, art, { 'transform-origin': `${fx(-bx * q)}px ${fx(-by * q)}px`, ...vars });
+  /** Its wing at one side: `s` = -1 left, 1 right. */
+  const wing = (s) =>
+    el(
+      'bh-side',
+      { transform: `scaleX(${s})` },
+      el(
+        'pharaoh-flap',
+        {},
+        // (a row of feathers)
+        WINGS.map((row, i) =>
+          part('pharaoh-feathers', row, WING_BOXES[i], {
+            'transform-origin': `${fx(16 * q)}px ${fx((-20 - WING_BOXES[i][1]) * q)}px`,
+            '--t': `${fx(i * 0.09)}s`,
+            '--from': deg(104 - i * 16),
+          })
+        ).join('')
+      )
+    );
+  return painted(
+    w,
+    h,
+    el('pharaoh-at', { left: `${fx(w / 2)}px`, top: `${fx(h / 2 + 62 * q)}px` }, wing(1) + wing(-1) + part('', SCARAB, [-78, -184, 156, 332])),
+    'pharaoh-jewel'
+  );
+}
+/** Make a scarab open its wings again: place is the element it was put in. */
+export function spread(place) {
+  const jewel = place.querySelector('.pharaoh-jewel');
+  if (!jewel || jewel.classList.contains('pharaoh-opening') || still()) return;
+  jewel.classList.add('pharaoh-opening');
+  setTimeout(() => jewel.classList.remove('pharaoh-opening'), 1300);
+}
+
+/** A pharaoh's golden coffin, `size` px tall. Its eyes look about. */
+export function coffin(size) {
+  const k = (size * 0.96) / 306;
+  const [x, foot] = [size / 2, size * 0.98];
+  return painted(size, size, screen(oval(x, foot, 52 * k, '#1a0f06', 7 * k, 0.5) + put(COFFIN, x, foot, k)) + standing(COFFIN_EYES, x, foot, k, [-20, -272, 40, 20], 'bh-glance', { '--by': `${fx(2.6 * k)}px` }));
+}
+
+/** The jackal on its shrine, `size` px across, moving the tip of its tail. */
+export function jackal(size) {
+  const k = (size * 0.95) / 212;
+  const [x, y] = [size * 0.52, size * 0.02 + 136 * k];
+  return painted(size, size, screen(oval(x, y + 68 * k, 92 * k, '#1a0f06', 9 * k, 0.5) + put(SHRINE + JACKAL, x, y, k)) + standing(JACKAL_TAIL, x - 72 * k, y - 8 * k, k, [-20, -4, 32, 72], 'bh-tail', { 'transform-origin': '62% 6%' }));
+}
+
+/** The procession, walking right across a box of `w` x `h` px: a cat with a stick, geese, a harpist, the king in his chair, a bull. */
+export const parade = (w, h) => painted(w, h, `<div class="pharaoh-strip" style="height:${fx(Math.min(h, w * 0.6))}px">${procession(w, Math.min(h, w * 0.6), Math.min(h, w * 0.6) / 150)}</div>`);
+
+/** A boat rowed along the river, across a box of `w` x `h` px, a cat asleep on its cabin. */
+export const riverBoat = (w, h) => painted(w, h, boating(seeded(5), w, h, Math.min(h / 128, w / 210), 1), 'pharaoh-cut');
+
+/** A marsh across a box of `w` x `h` px: papyrus, ducks taking off, a crocodile and fish. */
+export const papyrusMarsh = (w, h) => painted(w, h, marsh(seeded(8), w, h, Math.min(h / 128, w / 210)), 'pharaoh-cut');
+
+/** A lion and a gazelle at a board game, `size` px across. The lion picks up a piece, thinks, and puts it down again. */
+export function boardGame(size) {
+  const k = (size * 0.95) / 132;
+  const [x, foot] = [size / 2, size * 0.86];
+  return painted(size, size, screen(put(LION + GAZELLE + GAME_TABLE, x, foot, k)) + standing(LION_ARM, x - 30 * k, foot - 48 * k, k, [-4, -8, 34, 22], 'bh-move', { 'transform-origin': `${fx(4 * k)}px ${fx(8 * k)}px` }));
+}
+
+/** The queen of the mice, `size` px across, fanned by a cat. */
+export function mouseQueen(size) {
+  const k = (size * 0.94) / 120;
+  const [x, foot] = [size * 0.6, size * 0.94];
+  return painted(size, size, screen(put(MOUSE_QUEEN, x, foot, k)) + standing(QUEENS_FAN, x - 29 * k, foot - 44 * k, k, [-14, -54, 28, 60], 'bh-fan', { 'transform-origin': '50% 92%' }));
+}
+
+/** A little hippo of blue pottery, `size` px across. It twitches its ears. */
+export function hippo(size) {
+  const k = (size * 0.92) / 104;
+  const [x, foot] = [size / 2, size * 0.76];
+  const ear = [-6, -10, 12, 12];
+  return painted(
+    size,
+    size,
+    screen(oval(x, foot, 48 * k, '#1a0f06', 5 * k, 0.45) + put(HIPPO, x, foot, k)) +
+      standing(HIPPO_EAR, x - 24 * k, foot - 52 * k, k, ear, 'bh-ear', { 'transform-origin': '50% 90%' }) +
+      standing(HIPPO_EAR, x - 35 * k, foot - 50 * k, k * 0.9, ear, 'bh-ear', { 'transform-origin': '50% 90%', '--delay': '.12s' })
+  );
+}
+
+/** A torch on the wall, `size` px tall, burning. */
+export function torch(size) {
+  const k = (size * 0.94) / 118;
+  const [x, y] = [size / 2, size * 0.46];
+  let out = el('bh-halo', { left: 0, top: `${fx(size * -0.14)}px`, width: `${fx(size)}px`, height: `${fx(size)}px` }) + standing(TORCH, x, y, k, [-20, -8, 40, 72]);
+  FLAMES.forEach((flame, j) => {
+    // (each flame flickers in its own time)
+    out += standing(flame, x, y, k, [-20, -50, 40, 56], 'bh-flame', { 'transform-origin': '50% 94%', '--d': `${fx(0.9 + j * 0.23)}s`, '--delay': `${fx(-0.31 * j)}s`, '--lean': deg([5, -6, 4][j]) });
+  });
+  return painted(size, size, out);
+}
+
+/** A beetle, `size` px across, rolling a little sun along. */
+export function sunRoller(size) {
+  const k = (size * 0.94) / 76;
+  const [x, foot] = [size * 0.28, size * 0.66];
+  return painted(
+    size,
+    size,
+    standing(oval(4, 0, 34, '#1a0f06', 3.4, 0.45), x, foot, k, [-32, -5, 72, 10]) +
+      BEETLE_LEGS.map((legs, i) => standing(legs, x, foot, k, [-14, -7, 30, 8], 'bh-scuttle', { '--delay': `${-0.16 * i}s` })).join('') +
+      standing(BEETLE, x, foot, k, [-18, -21, 46, 22]) +
+      standing(SUNBALL, x + 37 * k, foot - 15 * k, k, [-16, -16, 32, 32], 'bh-sun', { '--d': '7.2s' })
+  );
+}
+
+/** One of the jars that stand in tombs, `size` px tall. `lid`: whose head is on it, 'falcon', 'jackal' or 'man'. */
+export function lidJar(size, lid = 'falcon') {
+  const k = (size * 0.94) / 94;
+  return painted(size, size, screen(oval(size / 2, size * 0.97, 25 * k, '#1a0f06', 3.6 * k, 0.45) + put(canopic(lid), size / 2, size * 0.97, k)));
+}
+
+/** LETTERSPHERE in hieroglyphs, in the ring that goes round a royal name, `size` px tall. */
+export function royalName(size) {
+  const k = (size * 0.95) / (NAME_TALL + 46);
+  let y = 0;
+  let signs = '';
+  for (const [row, h] of NAME) {
+    signs += row.map(([what, x, dy]) => put(sign(what, SIGNS[what].colour === OCHRE ? '#8f5a16' : undefined, '#e6cb98'), x, y + dy, 1)).join('');
+    y += h + ROW_GAP;
+  }
+  return painted(size, size, screen(put(nameRing(NAME_TALL, '#8f3f22', '#d9b880') + signs, size / 2, size * 0.5 - (NAME_TALL / 2 + 3) * k, k)));
+}
+
+/** A table heaped with bread, a goose, figs and lilies, `size` px across. */
+export const feast = (size) => painted(size, size, screen(put(OFFERINGS, size / 2, size * 0.9, (size * 0.95) / 92)));
+@@helpers
+/** A box with the colors that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
+@@css
+.pharaoh-cut {
+  overflow: hidden;
+}
+/* the wall that the procession walks along, across the middle of its box */
+.pharaoh-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+.pharaoh-strip > * {
+  position: absolute;
+}
+/* a scarab by itself: its wings beat slowly, and open again when it's asked */
+.pharaoh-at,
+.pharaoh-flap {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pharaoh-at > *,
+.pharaoh-flap > * {
+  position: absolute;
+}
+.pharaoh-flap {
+  animation: bh-wingbeat 1.6s ease-in-out infinite alternate;
+}
+.pharaoh-opening .pharaoh-feathers {
+  animation: bh-unfold 0.95s cubic-bezier(0.25, 0.9, 0.35, 1.12) var(--t) both;
+}
+@@paper linear-gradient(#b98a52, #7c5530)
+@@items
+{ id: 'scarab', name: { en: 'Winged scarab', es: 'Escarabajo alado' }, fills: true, wide: true, draw: (w, h) => scarab(w, h), win: spread },
+{ id: 'coffin', name: { en: 'Golden coffin', es: 'Sarcófago de oro' }, draw: (s) => coffin(s) },
+{ id: 'jackal', name: { en: 'Jackal', es: 'Chacal' }, draw: (s) => jackal(s) },
+{ id: 'procession', name: { en: 'Procession', es: 'Procesión' }, fills: true, wide: true, draw: (w, h) => parade(w, h) },
+{ id: 'game', name: { en: 'Board game', es: 'Juego de mesa' }, draw: (s) => boardGame(s) },
+{ id: 'mouse-queen', name: { en: 'Mouse queen', es: 'Reina ratona' }, draw: (s) => mouseQueen(s) },
+{ id: 'boat', name: { en: 'River boat', es: 'Barca del río' }, fills: true, wide: true, draw: (w, h) => riverBoat(w, h) },
+{ id: 'name', name: { en: 'Royal name', es: 'Nombre real' }, draw: (s) => royalName(s) },
+{ id: 'hippo', name: { en: 'Blue hippo', es: 'Hipopótamo azul' }, draw: (s) => hippo(s) },
+{ id: 'marsh', name: { en: 'Papyrus marsh', es: 'Pantano de papiros' }, fills: true, wide: true, draw: (w, h) => papyrusMarsh(w, h) },
+{ id: 'torch', name: { en: 'Torch', es: 'Antorcha' }, draw: (s) => torch(s) },
+{ id: 'beetle', name: { en: 'Beetle', es: 'Escarabajo' }, draw: (s) => sunRoller(s) },
+{ id: 'falcon-jar', name: { en: 'Falcon jar', es: 'Vaso con halcón' }, draw: (s) => lidJar(s, 'falcon') },
+{ id: 'jackal-jar', name: { en: 'Jackal jar', es: 'Vaso con chacal' }, draw: (s) => lidJar(s, 'jackal') },
+{ id: 'offerings', name: { en: 'Offerings', es: 'Ofrendas' }, draw: (s) => feast(s) },

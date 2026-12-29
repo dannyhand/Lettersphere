@@ -1,0 +1,604 @@
+/*! Blanket Fort, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for blanket-fort.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.blanket-fort {
+  position: relative;
+}
+.blanket-fort-scene,
+.blanket-fort-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.blanket-fort-scene {
+  background: #240c19;
+}
+.blanket-fort > * {
+  position: absolute;
+}
+.blanket-fort svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.blanket-fort-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* one after another, they come up from below into the light, and go again */
+.blanket-fort-spot {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.blanket-fort-hands {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: blanket-fort-hands var(--d) linear var(--delay) infinite;
+}
+@keyframes blanket-fort-hands {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--by));
+    animation-timing-function: ease-out;
+  }
+  0.8% {
+    opacity: 1;
+  }
+  2.6%,
+  17.4% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  19.2% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: translateY(var(--by));
+  }
+}
+
+.blanket-fort-hands > * {
+  position: absolute;
+}
+
+/* an ear twitches, twice, and the other one does it a bit later */
+.blanket-fort-ear,
+.blanket-fort-ear2 {
+  animation: blanket-fort-ear 2.6s ease-in-out infinite;
+}
+@keyframes blanket-fort-ear {
+  0%,
+  46%,
+  64%,
+  82%,
+  100% {
+    transform: none;
+  }
+  55%,
+  73% {
+    transform: rotate(-13deg);
+  }
+}
+
+.blanket-fort-ear2 {
+  animation-delay: -1.1s;
+}
+
+.blanket-fort-paw {
+  animation: blanket-fort-paw 0.5s ease-in-out infinite alternate;
+}
+@keyframes blanket-fort-paw {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* the dog barks, the swan calls */
+.blanket-fort-jaw,
+.blanket-fort-beak {
+  animation: blanket-fort-jaw 1.9s ease-in-out infinite;
+}
+@keyframes blanket-fort-jaw {
+  0%,
+  24%,
+  48%,
+  100% {
+    transform: rotate(9deg);
+  }
+  12%,
+  36% {
+    transform: rotate(-9deg);
+  }
+}
+
+.blanket-fort-wing,
+.blanket-fort-wing2 {
+  animation: blanket-fort-wing 0.62s ease-in-out infinite alternate;
+}
+@keyframes blanket-fort-wing {
+  from {
+    transform: rotate(-34deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+.blanket-fort-wing2 {
+  animation-name: blanket-fort-wing2;
+}
+@keyframes blanket-fort-wing2 {
+  from {
+    transform: rotate(34deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+
+.blanket-fort-tail {
+  animation: blanket-fort-tail 1.6s ease-in-out infinite alternate;
+}
+@keyframes blanket-fort-tail {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+/* the crocodile opens wide, waits, and snaps */
+.blanket-fort-upper,
+.blanket-fort-lower {
+  animation: blanket-fort-snap 2.4s ease-in-out infinite;
+  --open: 13deg;
+}
+@keyframes blanket-fort-snap {
+  0%,
+  8%,
+  100% {
+    transform: none;
+  }
+  46%,
+  78% {
+    transform: rotate(var(--open));
+  }
+  84%,
+  92% {
+    transform: none;
+  }
+}
+
+.blanket-fort-lower {
+  --open: -9deg;
+}
+
+/* the mouse looks over the edge of the bowl, and is gone again */
+.blanket-fort-mouse {
+  animation: blanket-fort-mouse 11s ease-in-out infinite;
+}
+@keyframes blanket-fort-mouse {
+  0%,
+  38%,
+  100% {
+    transform: translateY(var(--by));
+  }
+  43%,
+  58% {
+    transform: none;
+  }
+  49%,
+  53% {
+    transform: translateY(6%) rotate(4deg);
+  }
+  62% {
+    transform: translateY(var(--by));
+  }
+}
+
+/* toes that wiggle */
+.blanket-fort-foot {
+  transform: rotate(var(--a));
+  transform-origin: 50% 94%;
+  animation: blanket-fort-foot 5.2s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes blanket-fort-foot {
+  0%,
+  44%,
+  100% {
+    transform: rotate(var(--a));
+  }
+  50%,
+  62%,
+  74% {
+    transform: rotate(calc(var(--a) + 7deg));
+  }
+  56%,
+  68%,
+  80% {
+    transform: rotate(calc(var(--a) - 7deg));
+  }
+}
+
+.blanket-fort-steam {
+  opacity: 0;
+  animation: blanket-fort-steam 4.5s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes blanket-fort-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(26%) scaleY(0.6);
+  }
+  35% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34%) scaleY(1.15);
+  }
+}
+
+.blanket-fort-gloom {
+  position: absolute;
+  inset: 0;
+}
+
+.blanket-fort-shine {
+  animation: blanket-fort-shine var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes blanket-fort-shine {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.12;
+  }
+}
+
+.blanket-fort-gloom:has(~ .blanket-fort-win) {
+  animation: blanket-fort-lift 4s ease-in-out;
+}
+@keyframes blanket-fort-lift {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  14%,
+  80% {
+    opacity: 0.16;
+  }
+}
+
+/* (the hands are empty: what they made has gone) */
+.blanket-fort-spot:has(~ .blanket-fort-win) {
+  animation: blanket-fort-gone 4s linear;
+}
+@keyframes blanket-fort-gone {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  5%,
+  92% {
+    opacity: 0;
+  }
+}
+
+/* the toys jump for joy */
+.blanket-fort-toy:has(~ .blanket-fort-win) {
+  animation: blanket-fort-joy 0.29s cubic-bezier(0.3, 0, 0.5, 1) var(--t) 12 alternate;
+}
+@keyframes blanket-fort-joy {
+  from {
+    transform: scale(1.03, 0.96) translateY(2%);
+  }
+  to {
+    transform: translateY(-17%);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.blanket-fort-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: blanket-fort-win 4s ease-in-out both;
+}
+@keyframes blanket-fort-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.blanket-fort-win > * {
+  position: absolute;
+}
+
+.blanket-fort-run,
+.blanket-fort-fly,
+.blanket-fort-hop {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.blanket-fort-run > *,
+.blanket-fort-fly > *,
+.blanket-fort-hop > * {
+  position: absolute;
+}
+
+/* Out of the light and off to the right; back along the front of the floor, to the
+   left, bigger; and right again, up under the lights. (They turn round where nobody
+   sees them.) */
+.blanket-fort-run {
+  animation: blanket-fort-run 2.75s linear var(--t) both;
+}
+@keyframes blanket-fort-run {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  4% {
+    opacity: 1;
+    transform: none;
+  }
+  20% {
+    transform: translate(var(--by), 0);
+  }
+  20.01% {
+    transform: translate(var(--by), var(--low)) scale(-1.3, 1.3);
+  }
+  60% {
+    transform: translate(calc(var(--by) * -1), var(--low)) scale(-1.3, 1.3);
+  }
+  60.01% {
+    transform: translate(calc(var(--by) * -1), var(--high)) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--by), var(--high)) scale(0.9);
+  }
+}
+
+/* (a wide window is a longer way: they leave out the last part) */
+.blanket-fort-short {
+  animation-name: blanket-fort-run-short;
+}
+@keyframes blanket-fort-run-short {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  5% {
+    opacity: 1;
+    transform: none;
+  }
+  34% {
+    transform: translate(var(--by), 0);
+  }
+  34.01% {
+    transform: translate(var(--by), var(--low)) scale(-1.3, 1.3);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(var(--by) * -1), var(--low)) scale(-1.3, 1.3);
+  }
+}
+
+.blanket-fort-hop {
+  animation: blanket-fort-hop var(--d) infinite;
+}
+@keyframes blanket-fort-hop {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  50% {
+    transform: translateY(var(--h)) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+}
+
+/* two pictures of a run, in turn: stretched out in the air, gathered up on the ground */
+.blanket-fort-frame,
+.blanket-fort-frame2 {
+  animation: blanket-fort-frame var(--d) step-end infinite;
+}
+@keyframes blanket-fort-frame {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.blanket-fort-frame2 {
+  animation-name: blanket-fort-frame2;
+}
+@keyframes blanket-fort-frame2 {
+  0% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0;
+  }
+  72%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.blanket-fort-fly {
+  animation: blanket-fort-fly 2.6s ease-in-out var(--t) both;
+}
+@keyframes blanket-fort-fly {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  6% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(var(--x1), var(--y1)) rotate(-7deg) scale(var(--q));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--x2), var(--y2)) rotate(9deg) scale(var(--q));
+  }
+}
+
+.blanket-fort-blaze {
+  animation: blanket-fort-blaze 3.5s ease-in-out var(--t, 0.15s) both;
+}
+@keyframes blanket-fort-blaze {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  16%,
+  42%,
+  68% {
+    opacity: 1;
+  }
+  29%,
+  55%,
+  80% {
+    opacity: 0.55;
+  }
+}
+
+.blanket-fort-pop {
+  opacity: 0;
+  animation: blanket-fort-pop 1.35s var(--t) both;
+}
+@keyframes blanket-fort-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.5, 1);
+  }
+  4% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(calc(var(--a) * 0.5));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5);
+  }
+  98% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--down)) rotate(var(--a));
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.blanket-fort-cut {
+  overflow: hidden;
+}
+.blanket-fort-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a hand shadow stops at the edge of its circle of light */
+.blanket-fort-circle {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.blanket-fort-shade {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.blanket-fort-shade > * {
+  position: absolute;
+}
+.blanket-fort-glad {
+  animation: blanket-fort-joy 0.29s cubic-bezier(0.3, 0, 0.5, 1) 7 alternate;
+}
+/* where popcorn pops from */
+.blanket-fort-pan {
+  position: absolute;
+}
+.blanket-fort-pan > * {
+  position: absolute;
+}
+/* a shadow that runs by, over and over */
+.blanket-fort-by {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: blanket-fort-by var(--d) linear var(--delay) infinite;
+}
+.blanket-fort-by > * {
+  position: absolute;
+}
+@keyframes blanket-fort-by {
+  to {
+    transform: translateX(var(--by));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .blanket-fort * {
+    animation: none !important;
+  }
+  .blanket-fort .blanket-fort-hands,
+  .blanket-fort .blanket-fort-steam {
+    opacity: var(--rest);
+  }
+  .blanket-fort .blanket-fort-shine {
+    opacity: 0.6;
+  }
+}
+.reduce-motion .blanket-fort * {
+  animation: none !important;
+}
+.reduce-motion .blanket-fort .blanket-fort-hands,
+.reduce-motion .blanket-fort .blanket-fort-steam {
+  opacity: var(--rest);
+}
+.reduce-motion .blanket-fort .blanket-fort-shine {
+  opacity: 0.6;
+}

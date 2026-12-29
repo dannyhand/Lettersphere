@@ -1275,7 +1275,7 @@ function haunted(r) {
     h += el(
       'bo-float',
       { left: `${fx(W * x)}px`, top: `${fx(H * y)}px`, '--up': `${fx(M * -0.03)}px`, ...timing(r, 3.4, 5.2) },
-      sprite('bo-still', -36 * u * q, -62 * u * q, 72 * u * q, 102 * u * q, '-36 -62 72 102', CANDLE) +
+      sprite('', -36 * u * q, -62 * u * q, 72 * u * q, 102 * u * q, '-36 -62 72 102', CANDLE) +
         sprite('bo-flame', -9 * u * q, -50 * u * q, 18 * u * q, 32 * u * q, '-9 -31 18 32', FLAME, {
           '--delay': `${-0.23 * i}s`,
         })
@@ -1322,15 +1322,7 @@ function haunted(r) {
   // and nearer fog, and the fence and its gate in front of everything
   h += fog(r, p, 1);
   const top = gateFoot - 176 * gu;
-  h += sprite(
-    'bo-still',
-    0,
-    top,
-    W,
-    H - top,
-    `0 ${fx(top)} ${fx(W)} ${fx(H - top)}`,
-    fence(W, W / 2, gateFoot, gu)
-  );
+  h += sprite('', 0, top, W, H - top, `0 ${fx(top)} ${fx(W)} ${fx(H - top)}`, fence(W, W / 2, gateFoot, gu));
   return h;
 }
 
@@ -1467,7 +1459,7 @@ function hauntedWin(r, W, H) {
           'bo-updown',
           { '--by': `${fx(ry)}px`, '--d': `${round / 2}s`, '--delay': `${fx(-round * (from + 0.27))}s` },
           // (one of the two is there twice, behind the other and in front, and seen where it should be)
-          dancer('bo-behind', other, 0) + dancer('bo-still', one, spin / 2) + dancer('bo-before', other, 0)
+          dancer('bo-behind', other, 0) + dancer('', one, spin / 2) + dancer('bo-before', other, 0)
         )
       )
     );

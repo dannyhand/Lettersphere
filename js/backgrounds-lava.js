@@ -12,7 +12,7 @@
 //
 // Laid out in screen pixels, so it's in PIXEL_DESIGNS (js/backgrounds.js). Its
 // styles are in css/backgrounds-lava.css: only transform and opacity animate.
-import { between, cluster, defs, el, fx, LETTERS, lin, put, rad, screen, sprite, view } from './bg-kit.js';
+import { between, cluster, defs, el, fx, LETTERS, lin, put, rad, sprite, view } from './bg-kit.js';
 import { area, box, line, oval } from './backgrounds-rooms.js';
 
 // where the scene put things, for its win to line up with them
@@ -290,8 +290,9 @@ const PHONE =
     return oval(Math.sin(a) * 12.6, -22 - Math.cos(a) * 12.6, 2.7, '#8a3420');
   }).join('');
 
+/** The wallpaper, as a pattern to paint with. */
+const PAPERED = `<pattern id="ba-paper" width="120" height="120" patternUnits="userSpaceOnUse">${PAPER}</pattern>`;
 const PAINT =
-  `<pattern id="ba-paper" width="120" height="120" patternUnits="userSpaceOnUse">${PAPER}</pattern>` +
   // light on the wallpaper, and where the glass stands in its foot
   rad('ba-lit', [
     [0, '#ffd98a', 0.9],
@@ -368,11 +369,11 @@ function room({ W, H, M, wide, shelf, lamps }) {
     `<g transform="scale(${fx(k)})"><path d="${wall.replace(/-?[\d.]+/g, (n) => fx(n / k))}" style="fill:url(#ba-paper);fill-rule:evenodd"/></g>` +
     `<path d="${wall}" style="fill:url(#ba-dusk);fill-rule:evenodd"/>`;
   // the lamps light up the wall round them (but not their own glass)
-  for (const { cx, y0, y1, hw } of lamps) {
+  for (const [i, { cx, y0, y1, hw }] of lamps.entries()) {
     const d = `M${-past} ${-past}H${fx(W + past)}V${fx(H + past)}H${-past}Z${holes}`;
     h +=
-      `<clipPath id="ba-wall${fx(cx)}"><path d="${d}" clip-rule="evenodd"/></clipPath>` +
-      `<g clip-path="url(#ba-wall${fx(cx)})">${oval(cx, y0 + (y1 - y0) * 0.62, hw * (wide ? 1.9 : 1.7), 'url(#ba-room)', (y1 - y0) * 0.78)}</g>`;
+      `<clipPath id="ba-wall${i}"><path d="${d}" clip-rule="evenodd"/></clipPath>` +
+      `<g clip-path="url(#ba-wall${i})">${oval(cx, y0 + (y1 - y0) * 0.62, hw * (wide ? 1.9 : 1.7), 'url(#ba-room)', (y1 - y0) * 0.78)}</g>`;
   }
   // the shelf, with the light of the lamps on it
   h += box(-past, shelf, W + past * 2, H - shelf + past, 'url(#ba-wood)');
@@ -471,29 +472,20 @@ function lava(r) {
       lamps.map((one, i) => waxOf(r, one, i, wide)).join('')
     )
   );
-  return {
-    html: defs(PAINT) + goo + room(p),
-    /** Remember the box, so the win can see where the blobs are; and forget it when it goes. */
-    after(place) {
-      p.place = place;
-      /** (the scene goes) */
-      const gone = () => (p.place = null);
-      return gone;
-    },
-  };
+  return defs(PAINT + PAPERED) + goo + room(p);
 }
 
 // ---------- the win ----------
 
 /** The win: the lamps overheat. They glow and rattle, each big blob bursts where it is into dozens of little ones, and the pool below boils. (The blobs come back at the end: see .ba-blob in the stylesheet.) */
 function lavaWin(r, W, H) {
-  const p = layout.lava;
-  if (!p?.place) return '';
-  const { M, wide, lamps } = p;
+  const inside = document.querySelector('.ba-inside');
+  if (!layout.lava || !inside) return '';
+  const { M, wide, lamps } = layout.lava;
   let drops = '';
   // the big blobs, where they are right now
-  const from = p.place.getBoundingClientRect();
-  for (const one of p.place.querySelectorAll('.ba-blob')) {
+  const from = inside.getBoundingClientRect();
+  for (const one of inside.querySelectorAll('.ba-blob')) {
     const at = one.getBoundingClientRect();
     const [x, y] = [at.left + at.width / 2 - from.left, at.top + at.height / 2 - from.top];
     const R = (at.height * 0.74) / 2;
@@ -503,7 +495,7 @@ function lavaWin(r, W, H) {
     const cy = Math.min(lamp.y1 - tall * 0.09, Math.max(lamp.y0 + tall * 0.07, y));
     const t = 0.36 + between(r, 0, 0.06);
     /** A ring of `n` drops: `far` they get and their `size`, in blobs. */
-    const ring = (n, far, size) =>
+    const scatter = (n, far, size) =>
       Array.from({ length: n }, (_, i) => {
         // (a drop)
         const a = ((i + between(r, -0.3, 0.3)) / n) * Math.PI * 2 + far;
@@ -517,8 +509,8 @@ function lavaWin(r, W, H) {
       });
     // the outer drops are smaller, get further, and are a piece of their own
     [
-      [...ring(wide ? 5 : 6, 0.9, 0.36), ...ring(wide ? 8 : 11, 1.55, 0.27)],
-      ring(wide ? 11 : 17, 2.25, 0.2),
+      [...scatter(wide ? 5 : 6, 0.9, 0.36), ...scatter(wide ? 8 : 11, 1.55, 0.27)],
+      scatter(wide ? 11 : 17, 2.25, 0.2),
     ].forEach((bits, j) => {
       drops += cluster('ba-spray', x, cy, bits, {
         '--t': `${fx(t + j * 0.05)}s`,

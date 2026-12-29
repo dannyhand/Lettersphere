@@ -54,60 +54,52 @@ const flowerAt = (x, y, q, petals, heart) =>
     return oval(x + Math.sin(a) * q, y - Math.cos(a) * q, q * 0.78, petals);
   }).join('') + oval(x, y, q * 0.62, heart);
 
-// The cloths the patches are cut from. A patch is 40 units wide.
-// each: [how wide and tall before the print starts again, the cloth's colour, the print]
-const CLOTHS = {
-  dots: [10, 10, BERRY, oval(2.5, 2.5, 1.5, CREAM) + oval(7.5, 7.5, 1.5, CREAM)],
-  gingham: [9, 9, CREAM, box(0, 0, 4.5, 9, '#c8466d', 0, 0.5) + box(0, 0, 9, 4.5, '#c8466d', 0, 0.5)],
-  stars: [
-    18,
-    18,
-    PLUM,
-    area(starAt(5, 5, 3.4) + starAt(14, 14, 2.6), GOLD) + oval(14, 4, 0.7, GOLD) + oval(5, 14, 0.7, GOLD),
-  ],
-  stripes: [7, 7, '#eab0b3', box(0, 0, 3.2, 7, '#c2496b')],
-  flowers: [16, 16, '#d6953c', flowerAt(4, 4, 2, '#fff0d8', BERRY) + flowerAt(12, 12, 2, '#fff0d8', BERRY)],
-  hearts: [14, 14, CREAM, area(heartAt(3.5, 3.5, 2.7) + heartAt(10.5, 10.5, 2.7), '#c43f68')],
-  plaid: [
+/** A cloth as a pattern: `w` x `h` units of it, and then its print starts again. */
+const cloth = (w, h, colour, print = '') =>
+  `width="${w}" height="${h}" patternUnits="userSpaceOnUse">${box(0, 0, w, h, colour)}${print}</pattern>`;
+
+// the shape of a sock with a foot in it (see sock())
+const SOCK = 'M-20 6V-34C-25-52-27-74-19-88C-12-100 10-102 19-92C30-79 28-56 22-36L21 6Z';
+
+// The cloths the patches are cut from, as patterns to paint with (a patch is 40
+// units wide), and the shape a sock's stripes stay in.
+const WOVEN =
+  `<pattern id="bk-dots" ${cloth(10, 10, BERRY, oval(2.5, 2.5, 1.5, CREAM) + oval(7.5, 7.5, 1.5, CREAM))}` +
+  `<pattern id="bk-gingham" ${cloth(9, 9, CREAM, box(0, 0, 4.5, 9, '#c8466d', 0, 0.5) + box(0, 0, 9, 4.5, '#c8466d', 0, 0.5))}` +
+  `<pattern id="bk-stars" ${cloth(18, 18, PLUM, area(starAt(5, 5, 3.4) + starAt(14, 14, 2.6), GOLD) + oval(14, 4, 0.7, GOLD) + oval(5, 14, 0.7, GOLD))}` +
+  `<pattern id="bk-stripes" ${cloth(7, 7, '#eab0b3', box(0, 0, 3.2, 7, '#c2496b'))}` +
+  `<pattern id="bk-flowers" ${cloth(16, 16, '#d6953c', flowerAt(4, 4, 2, '#fff0d8', BERRY) + flowerAt(12, 12, 2, '#fff0d8', BERRY))}` +
+  `<pattern id="bk-hearts" ${cloth(14, 14, CREAM, area(heartAt(3.5, 3.5, 2.7) + heartAt(10.5, 10.5, 2.7), '#c43f68'))}` +
+  `<pattern id="bk-plaid" ${cloth(
     18,
     18,
     '#3c6c78',
     box(0, 0, 6, 18, '#a9c8c2', 0, 0.32) +
       box(0, 0, 18, 6, '#a9c8c2', 0, 0.32) +
       box(11, 0, 1.4, 18, '#f0b0ae', 0, 0.75) +
-      box(0, 11, 18, 1.4, '#f0b0ae', 0, 0.75),
-  ],
-  waves: [12, 8, '#bf5745', line('M-1 5.7L3 2L6 5L9 2L13 5.7', CREAM, 1.3)],
-  leaves: [
+      box(0, 11, 18, 1.4, '#f0b0ae', 0, 0.75)
+  )}` +
+  `<pattern id="bk-waves" ${cloth(12, 8, '#bf5745', line('M-1 5.7L3 2L6 5L9 2L13 5.7', CREAM, 1.3))}` +
+  `<pattern id="bk-leaves" ${cloth(
     14,
     14,
     '#6d8a63',
     area('M2 6Q2 1 7 1Q7 6 2 6ZM9 13Q9 8 14 8Q14 13 9 13Z', '#c9d8a4') +
-      line('M2 6L6 2M9 13L13 9', '#6d8a63', 0.6),
-  ],
-  moons: [
+      line('M2 6L6 2M9 13L13 9', '#6d8a63', 0.6)
+  )}` +
+  `<pattern id="bk-moons" ${cloth(
     20,
     20,
     '#3f3766',
     area('M7 2.4A4.4 4.4 0 1 0 9.6 9A3.8 3.8 0 0 1 7 2.4Z', '#f1d08a') +
       oval(15.4, 5, 0.8, '#f1d08a') +
       oval(4, 15.6, 0.8, '#f1d08a') +
-      oval(14.6, 14.4, 1.1, '#f1d08a'),
-  ],
-  cream: [40, 40, '#efd8bd', ''],
-  berry: [40, 40, '#a22d55', ''],
-};
-
-// the shape of a sock with a foot in it (see sock())
-const SOCK = 'M-20 6V-34C-25-52-27-74-19-88C-12-100 10-102 19-92C30-79 28-56 22-36L21 6Z';
-
+      oval(14.6, 14.4, 1.1, '#f1d08a')
+  )}` +
+  `<pattern id="bk-cream" ${cloth(40, 40, '#efd8bd')}` +
+  `<pattern id="bk-berry" ${cloth(40, 40, '#a22d55')}` +
+  `<clipPath id="bk-sock"><path d="${SOCK}"/></clipPath>`;
 const PAINT =
-  Object.entries(CLOTHS)
-    .map(
-      ([id, [w, h, colour, print]]) =>
-        `<pattern id="bk-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${box(0, 0, w, h, colour)}${print}</pattern>`
-    )
-    .join('') +
   // a patch is stuffed: light on top, dark in its seams
   rad(
     'bk-puff',
@@ -185,7 +177,6 @@ const PAINT =
     [0.955, '#ffeab8'],
     [1, '#ffd894', 0],
   ]) +
-  `<clipPath id="bk-sock"><path d="${SOCK}"/></clipPath>` +
   rad('bk-glow', [
     [0, '#ffe2a0', 0.95],
     [0.22, '#ffd080', 0.5],
@@ -194,7 +185,7 @@ const PAINT =
   ]);
 
 // The letters on the quilts, cut from felt: each a line, about the middle of its patch.
-const LETTERS = {
+const FELT = {
   L: 'M-7-12.5V12.5H9',
   E: 'M8.5-12.5H-7.5V12.5H8.5M-7.5 0H6',
   T: 'M-11-12.5H11M0-12.5V12.5',
@@ -621,7 +612,7 @@ const cushion = (cloth, w, h, trim) => {
   const [a, b] = [w / 2, h];
   const d = `M${-a + 4}-5C${-a - 5}${-b * 0.34} ${-a - 5}${-b * 0.68} ${-a + 5}${-b + 4}C${-a * 0.4}${-b - 5} ${a * 0.4}${-b - 5} ${a - 5}${-b + 4}C${a + 5}${-b * 0.68} ${a + 5}${-b * 0.34} ${a - 4}-5C${a * 0.4} 5 ${-a * 0.4} 5 ${-a + 4}-5Z`;
   return (
-    area(d, `url(#bk-${cloth})`) +
+    area(d, `url(#${cloth})`) +
     area(d, 'url(#bk-ball)') +
     `<path d="${d}" style="stroke:${trim};stroke-width:3"/>` +
     line(
@@ -695,16 +686,16 @@ const dip = (x) => 2.6 * Math.sin(x * 0.075 + 0.9) + 1.3 * Math.sin(x * 0.17 + 2
  */
 function quilt(cols, rows, word, from, first, flip) {
   const kinds = [
-    'dots',
-    'moons',
-    'gingham',
-    'stars',
-    'waves',
-    'hearts',
-    'plaid',
-    'flowers',
-    'stripes',
-    'leaves',
+    'bk-dots',
+    'bk-moons',
+    'bk-gingham',
+    'bk-stars',
+    'bk-waves',
+    'bk-hearts',
+    'bk-plaid',
+    'bk-flowers',
+    'bk-stripes',
+    'bk-leaves',
   ];
   let patches = '';
   let puffs = '';
@@ -723,15 +714,15 @@ function quilt(cols, rows, word, from, first, flip) {
       const letter = c === 0 && word[row - from];
       const kind = letter
         ? (row - from) % 2
-          ? 'berry'
-          : 'cream'
+          ? 'bk-berry'
+          : 'bk-cream'
         : kinds[(first + row * 3 + c * 4 + ((row * c) % 3)) % kinds.length];
-      patches += area(d, `url(#bk-${kind})`);
+      patches += area(d, `url(#${kind})`);
       puffs += area(d, 'url(#bk-puff)');
       seams += `M${seam(x0 + 3.4, x1 - 3.4, y + 3.4)}L${seam(x1 - 3.4, x0 + 3.4, y + 36.6)}Z`;
       if (letter) {
         const [felt1, thread] = (row - from) % 2 ? [CREAM, BERRY] : ['#b12c59', CREAM];
-        const at = LETTERS[letter];
+        const at = FELT[letter];
         felt += put(
           line(at, '#2a0716', 9.6, 0.3) + put(line(at, felt1, 8.2) + stitches(at, thread, 1), 0, -0.9, 1),
           mid,
@@ -876,7 +867,6 @@ function fort(r) {
   const top = p.word - from * size;
   const rows = Math.ceil((fy + M * 0.03 - top) / size);
   const cols = Math.ceil(side / size) + 1;
-  layout.fort = { ...p };
 
   // the sheet at the back, with the light on it, the quilts at both sides, and the roof
   let folds = '';
@@ -893,7 +883,7 @@ function fort(r) {
     );
   const word = [...'LETTERSPHERE'];
   let h =
-    defs(PAINT) +
+    defs(PAINT + WOVEN) +
     screen(
       box(0, 0, W, fy + 4, 'url(#bk-sheet)') +
         folds +
@@ -917,7 +907,7 @@ function fort(r) {
         '--rest': i ? 0 : 1,
       },
       parts
-        .map(({ box: [x, y, w, tall], art, at, cls = 'bk-still' }) =>
+        .map(({ box: [x, y, w, tall], art, at, cls = '' }) =>
           // (a part of it)
           sprite(cls, x * q, y * q, w * q, tall * q, `${x} ${y} ${w} ${tall}`, art, {
             ...(at && { 'transform-origin': `${fx((at[0] - x) * q)}px ${fx((at[1] - y) * q)}px` }),
@@ -965,8 +955,8 @@ function fort(r) {
     duvet(p) +
       under(...at.bear, 62) +
       under(...at.dino, 74) +
-      put(cushion('stars', 124, 84, GOLD), at.bear[0] - 22 * u, at.bear[1] - 8 * u, u) +
-      put(cushion('gingham', 128, 80, BERRY), at.dino[0] + 26 * u, at.dino[1] - 6 * u, u) +
+      put(cushion('bk-stars', 124, 84, GOLD), at.bear[0] - 22 * u, at.bear[1] - 8 * u, u) +
+      put(cushion('bk-gingham', 128, 80, BERRY), at.dino[0] + 26 * u, at.dino[1] - 6 * u, u) +
       under(...at.mug, 30) +
       under(...at.bowl, 48)
   );
@@ -975,8 +965,8 @@ function fort(r) {
   h += thing('bk-mouse', MOUSE, at.bowl[0] + 28 * u, at.bowl[1] - 38 * u, 0.86, [-26, -54, 52, 62], {
     '--by': `${fx(31 * u)}px`,
   });
-  h += thing('bk-still', BOWL, ...at.bowl, 0.94, [-60, -87, 120, 90]);
-  h += thing('bk-still', MUG, ...at.mug, 0.92, [-27, -55, 65, 58]);
+  h += thing('', BOWL, ...at.bowl, 0.94, [-60, -87, 120, 90]);
+  h += thing('', MUG, ...at.mug, 0.92, [-27, -55, 65, 58]);
   // whose feet are these? They wiggle, first one and then the other
   for (const s of [-1, 1])
     h += thing(
@@ -991,10 +981,10 @@ function fort(r) {
         '--delay': `${s > 0 ? -1.3 : 0}s`,
       }
     );
-  Object.assign(layout.fort, { u, bowl: at.bowl });
+  layout.fort = { u, bowl: at.bowl };
   const [tx, ty] = at.torch;
   const lean = (Math.atan2(cx - tx, ty - cy) * 180) / Math.PI;
-  h += thing('bk-still', FLASHLIGHT, tx, ty, 1, [-26, -109, 52, 112], {
+  h += thing('', FLASHLIGHT, tx, ty, 1, [-26, -109, 52, 112], {
     'transform-origin': '50% 97.3%',
     transform: `rotate(${deg(lean)})`,
   });
@@ -1101,9 +1091,10 @@ const flying = (a) =>
 
 /** The win: the shadows run out of the light and chase each other all over the quilts, birds fly up, the lights blaze and the popcorn pops. */
 function fortWin(r, W, H) {
-  const p = layout.fort;
-  if (!p) return '';
-  const { M, wide, spot, u, bowl } = p;
+  if (!layout.fort) return '';
+  const p = fortPlan();
+  const { M, wide, spot } = p;
+  const { u, bowl } = layout.fort;
   const [cx, cy, R] = spot;
   const s = M * (wide ? 0.0017 : 0.00185); // px a unit of a shadow
   /** A shadow in two pictures that take turns, in the box [left, top, wide, tall] round where it stands. */

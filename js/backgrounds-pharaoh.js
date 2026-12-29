@@ -1548,7 +1548,7 @@ function procession(w, h, k) {
   return el(
     'bh-march',
     { '--by': `${fx(-long * k)}px`, '--d': `${fx((long / STRIDE) * STEP)}s`, '--step': `${STEP}s` },
-    legs(HIP, 0) + legs(LOW, 0) + legs(HIP, 1) + legs(LOW, 1) + row('bh-row', 132, (one) => one.body)
+    legs(HIP, 0) + legs(LOW, 0) + legs(HIP, 1) + legs(LOW, 1) + row('', 132, (one) => one.body)
   );
 }
 
@@ -1576,7 +1576,7 @@ const duck = (from, to, k, vars) =>
       ...vars,
     },
     sprite('bh-beat', -10 * k, -32 * k, 16 * k, 30 * k, '-10 -32 16 30', DUCK_WINGS) +
-      sprite('bh-row', -23 * k, -10 * k, 50 * k, 18 * k, '-23 -10 50 18', DUCK)
+      sprite('', -23 * k, -10 * k, 50 * k, 18 * k, '-23 -10 50 18', DUCK)
   );
 
 /** A row of the wall where a boat is rowed along the river (`boats`: how many), in a window `w` x `h` px. */
@@ -1617,10 +1617,10 @@ function boating(r, w, h, k, boats) {
         '--delay': `${fx(-secs * (0.36 + i / boats))}s`,
         '--rest': fx((0.36 + i / boats) % 1),
       },
-      part('bh-row', CABIN, [-28, -82, 56, 66]) +
+      part('', CABIN, [-28, -82, 56, 66]) +
         part('bh-oars', OARS, [-96, -36, 200, 50]) +
         part('bh-crew', CREW, [-96, -52, 200, 34]) +
-        part('bh-row', HULL, [-118, -82, 236, 78])
+        part('', HULL, [-118, -82, 236, 78])
     );
   }
   return out;
@@ -1732,7 +1732,7 @@ function marsh(r, w, h, k) {
         '--delay': `${-9 - i * 13}s`,
         '--rest': 0.35 + i * 0.3,
       },
-      sprite('bh-row', -17 * k, -12 * k, 34 * k, 24 * k, '-17 -12 34 24', FISH)
+      sprite('', -17 * k, -12 * k, 34 * k, 24 * k, '-17 -12 34 24', FISH)
     );
   out += el(
     'bh-swim',
@@ -1744,13 +1744,13 @@ function marsh(r, w, h, k) {
       '--delay': '-22s',
       '--rest': 0.34,
     },
-    sprite('bh-row', -52 * k, -20 * k, 106 * k, 28 * k, '-52 -20 106 28', CROC)
+    sprite('', -52 * k, -20 * k, 106 * k, 28 * k, '-52 -20 106 28', CROC)
   );
   return out;
 }
 
 /** Something that stands on the floor or hangs on the wall: `art` at (x, y) px, `q` px a unit, in the box [left, top, wide, tall] it's drawn in. `cls`: how it moves, if it does. */
-const standing = (art, x, y, q, [bx, by, bw, bh], cls = 'bh-row', vars = {}) =>
+const standing = (art, x, y, q, [bx, by, bw, bh], cls = '', vars = {}) =>
   sprite(cls, x + bx * q, y + by * q, bw * q, bh * q, `${bx} ${by} ${bw} ${bh}`, art, vars);
 
 /** A painted tomb by torchlight: the friezes that move, the jackal and the golden coffin keeping watch, and a beetle rolling a little sun along the floor. */
@@ -2022,7 +2022,7 @@ function pharaohWin(r, W, H) {
       el('bh-rays', { left: 0, top: `${fx(-142 * q)}px` }, rays) +
       wing(1) +
       wing(-1) +
-      part('bh-row', SCARAB, [-78, -184, 156, 332])
+      part('', SCARAB, [-78, -184, 156, 332])
   );
   // gold leaf drifting down
   const flakes = wide ? 26 : 20;
