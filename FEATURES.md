@@ -168,9 +168,12 @@ goes away.
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
   "Classic", and Seaside the beach things that aren't in its scene. Castle's and
-  Treasure's things are 3D models that turn round.
-  Each theme is a JS and a CSS file of its own (`gallery/themes/`), loaded when
-  it's opened, that anyone can copy into a project of theirs; links at the bottom
+  Treasure's things are 3D models that turn round. Below the things are the
+  theme's cards from Atmospheric Solitaire (every theme but Codebreaker): the back,
+  the ace, the jack, the queen and the king. In the big view, a tap or the four
+  buttons change the suit, and all of that theme's cards follow.
+  Each theme is a JS and a CSS file of its own (`gallery/themes/`), and one for its
+  cards (`gallery/cards/`), loaded when it's opened, that anyone can copy into a project of theirs; links at the bottom
   of its page download them, on the website only. In the apps it opens in a frame
   over the game, which is still there on the way back.
 - In-app purchases in the store apps only (`js/purchases.js`,

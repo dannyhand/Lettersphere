@@ -552,7 +552,7 @@ To add a theme:
    list the page shows. If a script has to move something in it, `begin(place)`
    starts that and gives back a function that stops it (`constellations.js`); an
    item's `win` plays when it's tapped in the big view.
-2. Add its id to `READY` in `gallery/gallery.js`.
+2. Add its id to `READY` in `gallery/gallery.js`, and to `WITHOUT_CARDS` until it has [cards](#the-themes-cards).
 3. Make its picture, and check it:
 
 ```
@@ -571,9 +571,25 @@ node tools/check-gallery.mjs coral          the check (all of them with no name)
   its `.css`, and no two animations share a name (the later one would win);
 - everything draws with no broken numbers at several sizes, and two drawings on
   one page don't share an `id`;
-- each thing has an address of its own, and a name in every language.
+- each thing has an address of its own, and a name in every language;
+- its cards are there, and work by themselves too.
 
 [gallery.py](#gallerypy-the-gallerys-themes) looks closer, in a browser.
+
+### The themes' cards
+
+Below a theme's things are its cards from
+[Atmospheric Solitaire](https://github.com/dannyhand/AtmosphericSolitaire), Danny's other game
+with these themes: `gallery/cards/<id>-cards.js`. That game's repository has the tool that makes
+them. With the two side by side, run this there, and never change the files by hand:
+
+```
+node tools/export-cards.mjs ../Lettersphere           make them again, after a deck changed
+node tools/export-cards.mjs ../Lettersphere --check   is any of them out of date?
+```
+
+A new theme has no cards until that game has a deck for it. Then make its file, and take its id
+out of `WITHOUT_CARDS`.
 
 ### Taking a theme out of the game, but not out of the Gallery
 
@@ -995,6 +1011,7 @@ where each one begins and ends, which helps to put it in its place.
 python3 tools/claude/gallery.py things reef             everything in it, on one sheet
 python3 tools/claude/gallery.py big reef crab clam      some of its things, big
 python3 tools/claude/gallery.py pages reef              the page, its win, and each thing opened
+python3 tools/claude/gallery.py pages reef --cards      only its cards on the page, and each one opened
 python3 tools/claude/gallery.py grid reef --sizes all   its things as they lie on its page, and whether the rows are full
 python3 tools/claude/gallery.py wins all                does every win play?
 python3 tools/claude/gallery.py repaints reef           is anything in it painted again every frame?

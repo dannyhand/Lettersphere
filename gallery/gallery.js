@@ -4,8 +4,8 @@
 //   #/               every theme, to pick one from (the game's, then the extras, which only
 //                    this page has: EXTRAS in js/themes.js)
 //   #/daylight       a theme: its whole background (tapping it plays its win), then a grid
-//                    of the things in it
-//   #/daylight/sun   one of those things, filling the window
+//                    of the things in it, and one of its playing cards
+//   #/daylight/sun   one of those things, filling the window (a card can change its suit there)
 //
 // A theme's art is in two files of its own, themes/<id>.js and .css. They're
 // loaded when the theme is opened, not before, and they use nothing from the
@@ -13,13 +13,18 @@
 // (So the art is there twice: the game has its own copy in js/backgrounds-*.js.
 // A change to one belongs in the other as well. An extra's is only here.)
 //
+// A theme's cards are those of Atmospheric Solitaire, Danny's other game with these
+// themes, and are in a file of their own, cards/<id>-cards.js. A tool in that game's
+// repository makes them (tools/export-cards.mjs): they aren't changed here.
+//
 // The Gallery button in the game's Themes & Perks opens this page. In the apps
 // it's in a frame inside the game's page, which stays loaded behind it (js/app.js
 // openGallery), and the links that download a theme's two files are left out.
 //
 // Adding a theme: its two files (themes/daylight.js shows what they have to
 // give), its picture for the first page (tools/gallery-previews.py), and its id
-// in READY below. node tools/check-gallery.mjs checks them.
+// in READY below. node tools/check-gallery.mjs checks them. (Until it has cards, its
+// id goes in WITHOUT_CARDS too.)
 
 import { Settings, Store } from '../js/storage.js';
 import { applyTheme, getTheme, THEMES, EXTRAS, MODES } from '../js/themes.js';
@@ -114,10 +119,25 @@ const READY = [
   'codebreaker',
 ];
 
+/** Those of them that have no cards. */
+const WITHOUT_CARDS = ['codebreaker'];
+
 const main = document.getElementById('gallery');
 const frame = window.frameElement; // the frame this page is in, in the apps; else null
 const CHEVRON = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>';
 const FORWARD = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>';
+
+// the suits, in the order of their buttons, each with its symbol, 32 x 32
+const SUITS = {
+  spades:
+    'M16 2C19 8 29 13 29 20.5C29 25 26 27 23 27C21 27 19 26 17.7 24.2C18 27 19 29 21 30H11C13 29 14 27 14.3 24.2C13 26 11 27 9 27C6 27 3 25 3 20.5C3 13 13 8 16 2Z',
+  hearts:
+    'M16 29.5C12 25 2.5 19 2.5 11C2.5 6 6 3 9.5 3C12.6 3 14.8 5 16 7.6C17.2 5 19.4 3 22.5 3C26 3 29.5 6 29.5 11C29.5 19 20 25 16 29.5Z',
+  clubs:
+    'M16 2A6.6 6.6 0 0 1 21.2 12.7A6.6 6.6 0 1 1 17.7 22.3C18 26 19 28.6 21.2 30H10.8C13 28.6 14 26 14.3 22.3A6.6 6.6 0 1 1 10.8 12.7A6.6 6.6 0 0 1 16 2Z',
+  diamonds: 'M16 1.5C19 7 23 12 27.5 16C23 20 19 25 16 30.5C13 25 9 20 4.5 16C9 12 13 7 16 1.5Z',
+};
+const CARD = 88 / 128; // how wide a card is, for its height
 
 // ---------------- the pages ----------------
 
@@ -170,35 +190,51 @@ main.addEventListener(
 const colorTop = () => main.querySelector('.g-top')?.classList.toggle('g-solid', scrollY > 6);
 addEventListener('scroll', colorTop, { passive: true });
 
-/** A theme's page: its whole background with nothing on it but the way back, and below it a grid of the things in it. */
+/** A theme's page: its whole background with nothing on it but the way back, and below it a grid of the things in it, and its cards. */
 function showTheme(id, art) {
   const { name } = applyTheme(themeOf(id)); // (the page takes the theme's colours)
   document.title = `${name} · ${tr('gallery.title')}`;
-  const tiles = art.items.map(
-    (it) =>
-      `<li${it.wide ? ' class="g-wide"' : ''}><a href="#/${id}/${it.id}" data-item="${it.id}">` +
-      `<span class="g-art" style="background:${art.paper}"></span><span class="g-name">${nameOf(it)}</span></a></li>`
-  );
+  /** A thing or a card, as a tile that leads to the big view of it. */
+  const tile = (it) =>
+    `<li${it.wide ? ' class="g-wide"' : ''}><a href="#/${id}/${it.id}" data-item="${it.id}">` +
+    `<span class="g-art" style="background:${art.paper}"></span><span class="g-name">${nameOf(it)}</span></a></li>`;
+  // (the other game's name leads there, but not in the apps: this page is in a frame there)
+  const solitaire = Native.isApp
+    ? 'Atmospheric Solitaire'
+    : '<a href="https://atmosolitaire.com" target="_blank" rel="noopener">Atmospheric Solitaire</a>';
+  const cards = art.cards.length
+    ? `<h2 class="label">${tr('gallery.cards')}</h2><p class="g-note">${tr('gallery.cardsAbout', { game: solitaire })}</p>` +
+      `<ul class="g-grid g-cards">${art.cards.map(tile).join('')}</ul>`
+    : '';
   // (the files to download are for people who make websites: the apps' players would only wonder what they are)
-  const files = Native.isApp
-    ? ''
-    : `<p class="g-use">${tr('gallery.use')} <a href="themes/${id}.js" download>${id}.js</a> <a href="themes/${id}.css" download>${id}.css</a></p>`;
+  const files = [
+    `themes/${id}.js`,
+    `themes/${id}.css`,
+    ...(art.cards.length ? [`cards/${id}-cards.js`] : []),
+  ];
+  const links = files.map((file) => `<a href="${file}" download>${file.split('/')[1]}</a>`).join(' ');
+  const use = Native.isApp ? '' : `<p class="g-use">${tr('gallery.use')} ${links}</p>`;
   main.innerHTML =
     `<header class="g-bar"><a class="back-btn g-back" href="#/" aria-label="${tr('gallery.backToGallery')}">${CHEVRON}<span>${tr('gallery.title')}</span></a><h1>${name}</h1></header>` +
     `<div class="g-scene" role="button" tabindex="0" aria-label="${tr('gallery.whole', { theme: name })}"></div>` +
-    `<section class="g-sheet"><ul class="g-grid">${tiles.join('')}</ul>${files}</section>`;
+    `<section class="g-sheet"><ul class="g-grid">${art.items.map(tile).join('')}</ul>${cards}${use}</section>`;
+  chosen = null;
   watch(art);
 }
 
 /** One thing from a theme, filling the window, over the theme's page; the arrows go to the next one. */
 function showItem(id, art, item) {
-  const { items } = art;
+  const items = [...art.items, ...art.cards];
   const at = items.indexOf(item);
   const { name } = themeOf(id);
-  // (a thing can have a win of its own, played with a tap as the whole background's is)
-  const tap = item.win
-    ? ` role="button" tabindex="0" aria-label="${tr('gallery.whole', { theme: nameOf(item) })}"`
-    : '';
+  // (a thing can have a win of its own, played with a tap as the whole background's is; a card changes its suit)
+  const does = item.win ? 'gallery.whole' : item.suit ? 'gallery.nextSuit' : null;
+  const tap = does ? ` role="button" tabindex="0" aria-label="${tr(does, { theme: nameOf(item) })}"` : '';
+  const suits = Object.entries(SUITS).map(
+    ([suit, d]) =>
+      `<button class="icon-btn" data-suit="${suit}" aria-label="${tr(`gallery.${suit}`)}"><svg viewBox="0 0 32 32"><path d="${d}" /></svg></button>`
+  );
+  const choice = item.suit ? `<div class="g-suits">${suits.join('')}</div>` : '';
   document.title = `${nameOf(item)} · ${name}`;
   // the way to the thing `step` places on, round and round
   const arrow = (step, label, icon) =>
@@ -208,12 +244,44 @@ function showItem(id, art, item) {
   for (const el of main.children) el.inert = true;
   main.insertAdjacentHTML(
     'beforeend',
-    `<section class="g-look" style="background:${art.paper}"><div class="g-one"${tap}></div>` +
+    `<section class="g-look${item.suit ? ' g-suited' : ''}" style="background:${art.paper}"><div class="g-one"${tap}></div>` +
       `<header class="g-bar"><a class="back-btn g-back" href="#/${id}">${CHEVRON}<span>${name}</span></a></header>` +
-      `<div class="g-caption">${arrow(-1, tr('gallery.previous'), CHEVRON)}<h1>${nameOf(item)}</h1>${arrow(1, tr('gallery.next'), FORWARD)}</div></section>`
+      `<div class="g-caption">${arrow(-1, tr('gallery.previous'), CHEVRON)}<h1>${nameOf(item)}</h1>${arrow(1, tr('gallery.next'), FORWARD)}</div>${choice}</section>`
   );
   drawItem();
-  if (item.win) playOnTap(main.querySelector('.g-one'), item.win);
+  const place = main.querySelector('.g-one');
+  if (item.win) playOnTap(place, item.win);
+  if (!item.suit) return;
+  const all = Object.keys(SUITS);
+  playOnTap(place, () => changeSuit(item, all[(all.indexOf(chosen ?? item.suit) + 1) % all.length]));
+  for (const button of main.querySelectorAll('.g-suits button'))
+    button.addEventListener('click', () => changeSuit(item, button.dataset.suit));
+}
+
+// The suit that was chosen for the open theme's cards, or null: then each has the one it began with.
+let chosen = null;
+
+/** Show the card in the big view in another suit, and the theme's other cards with it. */
+function changeSuit(item, suit) {
+  // (a swipe with a mouse ends in a click as well, when the next thing is on its way already)
+  if (suit === (chosen ?? item.suit) || parse().item !== item) return;
+  chosen = suit;
+  drawItem();
+  for (const tile of main.querySelectorAll('.g-cards .g-art')) if (tile.firstChild) drawTile(tile, open.art);
+  if (Motion.reduced) return;
+  // (it turns over: the new one comes round from its edge)
+  main
+    .querySelector('.g-one svg')
+    .animate(
+      [
+        { transform: 'perspective(1200px) rotateY(-90deg)' },
+        { transform: 'perspective(1200px) rotateY(0deg)' },
+      ],
+      {
+        duration: 260,
+        easing: 'ease-out',
+      }
+    );
 }
 
 /** Take the big view of a thing away, back to the theme's page behind it. */
@@ -321,9 +389,18 @@ function setColumns({ items }) {
 
 /** A thing in its tile. */
 function drawTile(tile, art) {
-  const item = art.items.find((it) => it.id === tile.parentElement.dataset.item);
+  const item = find(art, tile.parentElement.dataset.item);
   const [w, h] = sizeOf(tile);
-  tile.innerHTML = item.fills ? item.draw(w, h) : item.draw(Math.min(w, h) * 0.9);
+  tile.innerHTML = item.fills ? item.draw(w, h) : drawOne(art, item, w * 0.9, h * 0.9);
+}
+
+/** A thing or a card of a theme, by its id. */
+const find = (art, id) => [...art.items, ...art.cards].find((it) => it.id === id);
+
+/** A thing that has no size of its own, as big as fits: things are as wide as they're high, but not cards. */
+function drawOne(art, item, w, h) {
+  if (!art.cards.includes(item)) return item.draw(Math.min(w, h));
+  return item.draw(Math.floor(Math.min(w / CARD, h)), item.suit && (chosen ?? item.suit));
 }
 
 /** The thing in the big view, as big as fits between the bar and its name (or edge to edge). */
@@ -334,8 +411,10 @@ function drawItem() {
   const [w, h] = [place.clientWidth, place.clientHeight];
   place.innerHTML = item.fills
     ? item.draw(innerWidth, innerHeight)
-    : item.draw(Math.min(w * 0.94, h * 0.94, 760));
+    : drawOne(art, item, Math.min(w * 0.94, 760), Math.min(h * 0.94, 760));
   place.classList.toggle('g-edges', !!item.fills);
+  for (const button of main.querySelectorAll('.g-suits button'))
+    button.setAttribute('aria-pressed', button.dataset.suit === (chosen ?? item.suit));
 }
 
 // Turning a phone, or changing the window's size: everything is drawn again to fit.
@@ -360,7 +439,7 @@ addEventListener('resize', () => {
 const files = new Map(); // theme id -> { art: its module once it's here, wait: the promise of it }
 let tries = 0;
 
-/** Load a theme's two files (once). Resolves to its module: { background, win, items, paper... }. */
+/** Load a theme's two files, and its cards (once). Resolves to what they give: { background, win, items, paper..., cards }. */
 function load(id) {
   if (!files.has(id)) {
     // (a file that failed is asked for by another address next time: some
@@ -368,8 +447,12 @@ function load(id) {
     const again = tries ? `?try=${tries}` : '';
     const css = `themes/${id}.css${again}`;
     const entry = {};
-    entry.wait = Promise.all([import(`./themes/${id}.js${again}`), addStyles(css)]).then(
-      ([art]) => (entry.art = art)
+    // (a theme can do without its cards, if only they don't come)
+    const cards = WITHOUT_CARDS.includes(id)
+      ? null
+      : import(`./cards/${id}-cards.js${again}`).catch(() => null);
+    entry.wait = Promise.all([import(`./themes/${id}.js${again}`), cards, addStyles(css)]).then(
+      ([art, cards]) => (entry.art = { ...art, cards: cards?.items ?? [] })
     );
     entry.wait.catch(() => {
       // (it didn't come: forget it, so that it's asked for again next time)
@@ -406,7 +489,7 @@ function parse() {
   const [id, thing] = location.hash.replace(/^#\/?/, '').split('/');
   if (!READY.includes(id)) return {};
   const art = files.get(id)?.art;
-  return { id, thing, art, item: art?.items.find((it) => it.id === thing) };
+  return { id, thing, art, item: art && find(art, thing) };
 }
 
 let shown = {}; // what's on the page now: { id, item }

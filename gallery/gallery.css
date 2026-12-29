@@ -245,6 +245,53 @@ body:has(.g-home) {
   line-height: 1.2;
   text-align: center;
 }
+/* its cards, after the things: the back and the ace, then the jack, queen and king; or all five in a row */
+.g-sheet .label,
+.g-sheet .g-note {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+.g-sheet .label {
+  margin-block: 30px 10px;
+}
+.g-note a {
+  font-weight: 700;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+.g-cards {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.g-cards li {
+  grid-column: span 2;
+}
+.g-cards li:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.g-cards .g-art {
+  aspect-ratio: 0.74;
+  content-visibility: auto; /* (below the window they aren't painted: closing the big view would wait for that) */
+}
+.g-cards li:nth-child(-n + 2) .g-art {
+  aspect-ratio: 1;
+}
+@media (min-width: 640px) {
+  .g-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .g-cards li:nth-child(n) {
+    grid-column: auto;
+  }
+  .g-cards li:nth-child(n) .g-art {
+    aspect-ratio: 0.8;
+  }
+}
+/* (a card lies on what's behind it; its corners are as round as its drawing's) */
+.g-cards svg,
+.g-one svg[viewBox='0 0 88 128'] {
+  border-radius: 8% / 5.5%;
+  box-shadow: 0 2px 9px rgba(0, 0, 0, 0.32);
+}
 .g-use {
   max-width: 1160px;
   margin: 26px auto 0;
@@ -319,12 +366,55 @@ html:has(.g-look) {
   flex: none;
   border-radius: 50%;
 }
+/* a card's suits, above its name */
+.g-suits {
+  position: absolute;
+  inset: auto 10px calc(56px + max(18px, var(--clear-bottom)));
+  width: fit-content;
+  margin: 0 auto;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  box-shadow: 0 1px 6px rgba(var(--shadow-color), 0.22);
+}
+.g-suits .icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+}
+.g-suits svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  stroke: none;
+}
+.g-suits [aria-pressed='true'] {
+  background: var(--text);
+  color: var(--surface);
+}
+.g-suited .g-one {
+  bottom: calc(124px + max(18px, var(--clear-bottom)));
+}
+/* (in a low window they go beside the card) */
+@media (max-height: 480px) and (min-width: 480px) {
+  .g-suited .g-one {
+    bottom: calc(66px + max(18px, var(--clear-bottom)));
+  }
+  .g-suits {
+    inset: auto max(14px, var(--clear-right)) max(10px, var(--clear-bottom)) auto;
+    flex-direction: column;
+  }
+}
 /* (a phone on its side: the name goes up beside the way back, to leave the height for the thing) */
 @media (max-height: 480px) and (min-width: 640px) {
   .g-themes {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
-  .g-one {
+  .g-one,
+  .g-suited .g-one {
     inset: calc(60px + max(8px, var(--clear-top))) 12px max(10px, var(--clear-bottom));
   }
   .g-caption {
