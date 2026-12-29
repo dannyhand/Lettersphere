@@ -458,19 +458,6 @@ export const THEMES = [
     accent2: '#ffe08a',
     cellEmpty: '#54476a',
   }),
-  // a great hall at twilight: stained glass, its colours on the floor, candles
-  theme('temple', 'Temple', 'semi', {
-    premium: true,
-    bg: '#1a1735',
-    surface: '#252046',
-    surface2: '#332c5b',
-    text: '#f1edff',
-    muted: '#a9a2d1',
-    accent: '#7fd8ff',
-    accentText: '#06202c',
-    accent2: '#ff9ee0',
-    cellEmpty: '#2a2450',
-  }),
   // a swamp at dusk: lily pads, bubbles, mist and fireflies
   theme('swamp', 'Swamp', 'semi', {
     premium: true,
@@ -885,6 +872,19 @@ export const THEMES = [
     accentText: '#06263a',
     accent2: '#c79bff',
     cellEmpty: '#2c3a78',
+  }),
+  // a great hall at twilight: stained glass, its colours on the floor, candles
+  theme('temple', 'Temple', 'dark', {
+    premium: true,
+    bg: '#1a1735',
+    surface: '#252046',
+    surface2: '#332c5b',
+    text: '#f1edff',
+    muted: '#a9a2d1',
+    accent: '#7fd8ff',
+    accentText: '#06202c',
+    accent2: '#ff9ee0',
+    cellEmpty: '#2a2450',
   }),
   // a museum after closing: a T. rex's skeleton, portraits, a night guard and his flashlight
   theme('museum', 'Museum', 'dark', {

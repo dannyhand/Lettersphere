@@ -435,7 +435,6 @@ const THEMES = {
   aurora: ['stars', ['#7dffb2', '#c9a8ff', '#ffffff']],
   storm: 'ripples',
   lantern: ['glow', ['#ffd27a', '#ffae5c', '#ff8c5a']],
-  temple: ['crystals', ['#ff7b7b', '#ffd166', '#6cbcff', '#c3a6ff', '#7be08c']], // (stained glass)
   swamp: ['bubbles', ['#d6f7b0', '#a5e284', '#f1ffd9']],
   plumage: ['leaves', ['#ffd24a', '#ffb000', '#ffe9a0']], // (feathers)
   autumn: ['leaves', ['#f5a742', '#f2c14e', '#e2603a', '#d98b3a']],
@@ -469,6 +468,7 @@ const THEMES = {
   campfire: 'embers',
   fireworks: 'fireworks',
   'crystal-cave': 'crystals',
+  temple: ['crystals', ['#ff7b7b', '#ffd166', '#6cbcff', '#c3a6ff', '#7be08c']], // (stained glass)
   museum: ['glow', ['#fff1cf', '#ffd98a', '#e9ba5e']], // (dust in the flashlight's beam)
   embroidery: ['stitches', ['#fff4dc', '#ffcd55', '#46d6c6', '#ff86b0']], // (its silks)
   // special
