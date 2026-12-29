@@ -6,6 +6,8 @@ the quick check, which the release runs; this one opens them in a browser.
     python3 tools/claude/gallery.py big reef crab clam    some of its things, 620 px each
     python3 tools/claude/gallery.py pages reef,swamp      the page itself: the scene, the win, all of
                                                           it, and each thing opened big
+    python3 tools/claude/gallery.py grid reef --sizes 412x883,wide     its things as they lie on its page:
+                                                          are the rows full, and is it a good order?
     python3 tools/claude/gallery.py wins all              does every win play? (each theme's, and those
                                                           that a thing has of its own)
     python3 tools/claude/gallery.py repaints reef         is anything painted again every frame? (only
@@ -15,7 +17,7 @@ the quick check, which the release runs; this one opens them in a browser.
     python3 tools/claude/gallery.py behaves reef          does the page do what it should? (a list of
                                                           ✓ and ✗, tried on that theme)
 
-pages: --sizes, --lang es, --engine firefox. It says when a name is cut off, a page scrolls
+pages and grid: --sizes, --lang es, --engine firefox. pages says when a name is cut off, a page scrolls
 sideways or the bars run into each other. compare: the two should match to a few hundredths of
 a percent; where they don't, it saves both pictures and a third with the differences lit up.
 "all" is every theme in the Gallery. Pictures go in --out. Needs what lib.py needs.
@@ -83,16 +85,52 @@ LOOK = """() => {
 }"""
 
 
+async def to_page(page, theme, lang):
+    """Open a theme's own page in the Gallery, in this language."""
+    await page.goto(lib.SITE + 'empty.html')
+    await page.evaluate("(language) => localStorage.setItem('lettersphere:settings', JSON.stringify({ language }))", lang)
+    await page.goto(f'{lib.SITE}gallery/#/{theme}')
+    await page.wait_for_timeout(1300)
+
+
+# How many columns the grid of a theme's things has, and how many places in its rows are empty.
+PLACES = """() => {
+  const grid = document.querySelector('.g-grid'), tiles = [...grid.children];
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const one = Math.min(...tiles.map((e) => e.offsetWidth)); // (a wide one takes two places)
+  const rows = new Set(tiles.map((e) => e.offsetTop)).size;
+  return [columns, rows * columns - tiles.reduce((n, e) => n + Math.round(e.offsetWidth / one), 0)];
+}"""
+
+
+async def grid(a):
+    """grid: all of each theme's things as they lie on its page, in each size of window."""
+    async with lib.browser(a.engine) as (page, problems):
+        for theme in a.themes:
+            shots = []
+            for w, h in lib.sizes(a.sizes):
+                await page.set_viewport_size(dict(width=w, height=h))
+                await to_page(page, theme, a.lang)
+                # (the bar would stay at the top of the window, in the middle of a long grid)
+                await page.add_style_tag(content='.g-bar { visibility: hidden }')
+                for y in range(0, await page.evaluate('document.documentElement.scrollHeight'), h // 2):
+                    await page.evaluate(f'scrollTo(0, {y})')  # (a thing is drawn when it comes near the window)
+                    await page.wait_for_timeout(120)
+                shots.append(a.out / f'{theme}-grid-{w}x{h}.png')
+                await page.locator('.g-grid').screenshot(path=shots[-1])
+                columns, empty = await page.evaluate(PLACES)
+                print(f'{theme} {w}x{h}: {columns} columns, {f"{empty} EMPTY" if empty else "all full"}')
+                report(theme, problems)
+            print(lib.sheet(shots, a.out / f'{theme}-grid.png', len(shots), 0.7, names=True))
+
+
 async def pages(a):
     """pages: each theme's page as people see it."""
     async with lib.browser(a.engine) as (page, problems):
         for theme in a.themes:
             for w, h in lib.sizes(a.sizes):
                 await page.set_viewport_size(dict(width=w, height=h))
-                await page.goto(lib.SITE + 'empty.html')
-                await page.evaluate("(language) => localStorage.setItem('lettersphere:settings', JSON.stringify({ language }))", a.lang)
-                await page.goto(f'{lib.SITE}gallery/#/{theme}')
-                await page.wait_for_timeout(1300)
+                await to_page(page, theme, a.lang)
                 shots = []
 
                 async def shot(name, whole=False):
@@ -434,14 +472,14 @@ async def main(a):
     elif a.what == 'big':
         await tiles(a, a.ids, 620)
     else:
-        await dict(pages=pages, wins=wins, repaints=repaints, compare=compare, example=example, behaves=behaves)[a.what](a)
+        await dict(pages=pages, grid=grid, wins=wins, repaints=repaints, compare=compare, example=example, behaves=behaves)[a.what](a)
 
 
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-options.add_argument('what', choices=['things', 'big', 'pages', 'wins', 'repaints', 'compare', 'example', 'behaves'])
+options.add_argument('what', choices=['things', 'big', 'pages', 'grid', 'wins', 'repaints', 'compare', 'example', 'behaves'])
 options.add_argument('themes', help='one or more ids, with commas between, or all')
 options.add_argument('ids', nargs='*', help='big: which things')
-options.add_argument('--sizes', help='windows, in CSS pixels (pages: 412x883; compare: 412x883,1280x800,256x560)')
+options.add_argument('--sizes', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all (pages: 412x883; compare: 412x883,1280x800,256x560)')
 options.add_argument('--lang', default='en-US', help='en-US or es')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')
 options.add_argument('--out', default=lib.OUT, help='the folder for the pictures')
