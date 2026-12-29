@@ -841,17 +841,18 @@ between them, and run nothing else at the time.
 settles which way to draw a scene is the cheapest: a big blur or gradient that
 moves can cost more than all the rest.
 
-### cost.py: what a win costs, and which part of it
+### cost.py: what a win or a swipe costs, and which part of it
 
 ```
 python3 tools/claude/cost.py reef                      its win, beside Picnic's
 python3 tools/claude/cost.py reef --beside volcano,mint
 python3 tools/claude/cost.py reef --without .bn-crab   and with that left out
 python3 tools/claude/cost.py reef --css 'name=some CSS'
+python3 tools/claude/cost.py sage --swiping --against main     a swipe, here and there
 ```
 
-The processor time of a win: a steadier number than frames per second, so it
-shows what a change to it saves. It also counts how often the browser worked out
+The processor time of a win, or of a finger going round the wheel: a steadier number
+than frames per second, so it shows what a change saves. It also counts how often the browser worked out
 all of its layers again (15 to 35 times in most wins), and names the animations
 that it can't run by itself; the top of the file says what was wrong each time.
 
