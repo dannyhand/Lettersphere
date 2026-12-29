@@ -203,6 +203,15 @@ body:has(.g-home) {
   background: var(--bg);
   box-shadow: 0 -4px 22px rgba(var(--shadow-color), 0.16);
 }
+/* (a theme with nothing but cards: they begin right under the bar) */
+.g-sheet.g-only {
+  padding-top: calc(62px + max(8px, var(--clear-top)));
+  border-radius: 0;
+  box-shadow: none;
+}
+.g-only .label {
+  margin-top: 14px;
+}
 .g-grid {
   display: grid;
   grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr)); /* (setColumns in gallery.js) */
@@ -316,6 +325,11 @@ body:has(.g-home) {
 .g-theme:active,
 .g-grid a:active {
   transform: scale(0.98);
+}
+
+/* (black on black there: a white line around each, as around the game's cards) */
+[data-theme='contrast'] :is(.g-grid a, .g-back, .g-caption, .g-suits) {
+  box-shadow: 0 0 0 2px #fff;
 }
 
 /* ---------- one thing, filling the window ---------- */

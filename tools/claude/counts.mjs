@@ -42,7 +42,7 @@ const tricks = Object.values(TRICKS).flat().length; // (the ones they learn)
 const trails = fs.readFileSync(path.join(ROOT, 'js/trails.js'), 'utf8');
 const table = trails.slice(trails.indexOf('const FAMILIES = {'));
 const looks = table.slice(0, table.indexOf('\n};')).match(/^ {2}\w+: \{$/gm).length;
-// (the themes with no scene, which aren't in the Gallery)
+// (the themes with no scene, which have only their cards in the Gallery)
 const backgrounds = fs.readFileSync(path.join(ROOT, 'js/backgrounds.js'), 'utf8');
 const bare = new Set(
   [...backgrounds.match(/const NONE = new Set\(\[([^\]]*)/)[1].matchAll(/'([\w-]+)'/g)].map((m) => m[1])
