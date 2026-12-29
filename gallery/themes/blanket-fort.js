@@ -896,14 +896,14 @@ function stitches(d, colour, w = 1, o = 1) {
   return `<path d="${d}" style="stroke:${colour};stroke-width:${w};stroke-dasharray:3 2.4;stroke-linecap:round;stroke-opacity:${o}"/>`;
 }
 
-/** A finger from (x0, y0) to its tip at (x1, y1), `w` thick there, and thicker where it begins. */
+/** A finger from (x0, y0) to its tip at (x1, y1), `w` thick there, and thicker where it begins (round there too, so no corner of it sticks out of the hand). */
 function finger(x0, y0, x1, y1, w) {
   const long = Math.hypot(x1 - x0, y1 - y0);
   const [ux, uy] = [(x1 - x0) / long, (y1 - y0) / long];
   /** A point `d` along it and `s` to its side. */
   const at = (d, s) => `${fx(x0 + ux * d - uy * s)} ${fx(y0 + uy * d + ux * s)}`;
   const q = w / 2;
-  return `M${at(0, q * 1.35)}C${at(long * 0.3, q * 1.3)} ${at(long * 0.42, q * 0.92)} ${at(long * 0.55, q * 1.12)}C${at(long * 0.7, q * 1.2)} ${at(long - q * 1.6, q * 0.95)} ${at(long - q * 0.7, q * 0.8)}Q${at(long + q * 0.35, q * 0.55)} ${at(long + q * 0.3, 0)}Q${at(long + q * 0.2, -q * 0.75)} ${at(long - q * 0.9, -q * 0.92)}C${at(long * 0.7, -q)} ${at(long * 0.3, -q * 1.25)} ${at(0, -q * 1.35)}Z`;
+  return `M${at(0, q * 1.35)}C${at(long * 0.3, q * 1.3)} ${at(long * 0.42, q * 0.92)} ${at(long * 0.55, q * 1.12)}C${at(long * 0.7, q * 1.2)} ${at(long - q * 1.6, q * 0.95)} ${at(long - q * 0.7, q * 0.8)}Q${at(long + q * 0.35, q * 0.55)} ${at(long + q * 0.3, 0)}Q${at(long + q * 0.2, -q * 0.75)} ${at(long - q * 0.9, -q * 0.92)}C${at(long * 0.7, -q)} ${at(long * 0.3, -q * 1.25)} ${at(0, -q * 1.35)}C${at(-q * 1.6, -q * 1.35)} ${at(-q * 1.6, q * 1.35)} ${at(0, q * 1.35)}Z`;
 }
 
 /** A shadow made of these shapes, with the soft edge that one has. */
@@ -983,7 +983,7 @@ const HANDS = {
         finger(34, 6, 78, 40, 13.5),
         finger(36, -2, 97, 8, 14.5),
         finger(34, -8, 92, -28, 14.5),
-        'M4 4C14-14 34-20 44-10C52 0 48 18 36 24C24 28 10 22 4 14Z'
+        'M4 4C10-8 20-14 30-17C40-19 46-10 45 0C44 9 42 15 37 19.5L30 25C22 27 10 22 4 14Z'
       ),
       at: [6, 8],
       cls: 'blanket-fort-wing',
@@ -995,7 +995,7 @@ const HANDS = {
         finger(-34, 6, -78, 40, 13.5),
         finger(-36, -2, -97, 8, 14.5),
         finger(-34, -8, -92, -28, 14.5),
-        'M-4 4C-14-14-34-20-44-10C-52 0-48 18-36 24C-24 28-10 22-4 14Z'
+        'M-4 4C-10-8-20-14-30-17C-40-19-46-10-45 0C-44 9-42 15-37 19.5L-30 25C-22 27-10 22-4 14Z'
       ),
       at: [-6, 8],
       cls: 'blanket-fort-wing2',

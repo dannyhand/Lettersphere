@@ -364,7 +364,8 @@
   inset: 0;
 }
 
-/* the dark lifts, a slice at a time from the floor up, and comes down again */
+/* the dark lifts, a slice at a time from the floor up, and comes down again (the later
+   a slice starts the quicker it is, so that they're all down when the win is over) */
 .pharaoh-gloom {
   position: absolute;
   left: 0;
@@ -372,7 +373,7 @@
 }
 
 .pharaoh-gloom:has(~ .pharaoh-win) {
-  animation: pharaoh-lift 4s ease-in-out backwards;
+  animation: pharaoh-lift calc(4s - var(--i) * 0.16s) ease-in-out backwards;
   animation-delay: calc(var(--i) * 0.16s);
 }
 @keyframes pharaoh-lift {
