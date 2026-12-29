@@ -1,9 +1,10 @@
 /*! Daylight, a theme from Lettersphere (https://lettersphere.net)
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
-// A bright windy morning above the clouds: two children and their dog on a
-// hilltop, flying kites, more kites on strings from somewhere below, the sun
-// turning its beams, and clouds going by. It's all SVG, moved by CSS.
+// A bright windy morning above the clouds: a raccoon and a skunk on a hilltop,
+// flying kites, an opossum hanging from a string by its tail, more kites on
+// strings from somewhere below, the sun turning its beams, and clouds going by.
+// It's all SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and daylight.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -21,8 +22,8 @@
 //
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
-// What's in it: background, win, kite, dragon, sun, cloud, clouds, hill, girl,
-// boy, dog.
+// What's in it: background, win, kite, dragon, sun, cloud, clouds, hill,
+// raccoon, skunk, opossum, girl, boy, dog.
 
 // ---------------- the whole background ----------------
 
@@ -37,9 +38,9 @@ export function background(W, H) {
 }
 
 /**
- * Daylight: a bright windy morning above the clouds: two children and their
- * dog on a hilltop, flying kites, more kites on strings from below, the sun,
- * clouds going by.
+ * Daylight: a bright windy morning above the clouds: a raccoon and a skunk on
+ * a hilltop, flying kites, an opossum hanging from a string by its tail, more
+ * kites on strings from below, the sun, clouds going by.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
@@ -92,49 +93,57 @@ function drawScene(r, W, H) {
       cloudRow(r, W, M, H * (wide ? 0.8 : 0.775), M * 0.24, 'url(#daylight-puff2)', 0.9),
     sky - M * 0.2
   );
-  // the near hill: the children stand a little either side of its top
+  // the near hill: the raccoon and the skunk stand a little either side of its top
   const [hx, hy, hw, hh] = [W * hill[0], H * hill[1], M * hill[2], M * hill[3]];
   /** A place on its ridge, `t` along it. */
   const ridge = (t) => [hx + (t - 0.5) * hw, hy - hh * domeAt(t) + M * 0.003];
-  const size = M * (wide ? 0.115 : 0.118); // (the children's)
-  const [girl, boy, dog] = [
-    wide ? ridge(0.42) : ridge(0.39),
-    wide ? ridge(0.54) : ridge(0.55),
-    wide ? ridge(0.63) : ridge(0.67),
-  ];
-  // the kites' strings, down to the children's hands or to somewhere below
+  const size = M * (wide ? 0.13 : 0.134); // (theirs)
+  const [left, right] = wide ? [ridge(0.385), ridge(0.545)] : [ridge(0.375), ridge(0.56)];
+  // the kites' strings, down to the two reels or to somewhere below
   const { blue, sun: gold, red, teal, white } = KITES;
-  const [her, his] = [
-    [girl[0] - size * 0.29, girl[1] - size * 0.86],
-    [boy[0] + size * 0.14, boy[1] - size * 0.49],
-  ];
+  const [first, second] = [reelOf(RACCOON, ...left, size), reelOf(SKUNK, ...right, size)];
+  // (on a tablet the hill's higher up, so the kite over the skunk goes higher too, clear of its tail,
+  // or where the sun would be in the way, over to the left, and further off)
+  const above = H * 0.79 - M * 0.78;
+  const over =
+    above > H * 0.13 + M * 0.16
+      ? [W * 0.9, Math.min(H * 0.385, above), 0.17]
+      : [W * 0.6, Math.max(M * 0.09, above), 0.13];
+  // (in a window that's hardly wide, the two on the left are smaller, to keep apart)
+  const apart = Math.min(1, W / H / 1.45);
   // the kites: [x, y, size, tilt, sail, colours, where its string goes to: x, y]
   const kites = wide
     ? [
-        [W * 0.12, H * 0.3, 0.25, -16, 'diamond', [blue, gold, red], ...her],
-        [W * 0.4, H * 0.31, 0.2, -13, 'carp', [red, white, gold], ...his],
+        [W * 0.12, H * 0.3, 0.25 * apart, -16, 'diamond', [blue, gold, red], ...first],
+        [
+          Math.min(W * 0.4, left[0] - size * (1.1 + apart)),
+          H * 0.31,
+          0.2 * apart,
+          -13,
+          'carp',
+          [red, white, gold],
+          ...second,
+        ],
         [W * 0.93, H * 0.56, 0.19, -8, 'six', [teal, white, gold], W * 1.03, H * 0.9],
         [W * 0.05, H * 0.74, 0.15, -12, 'butterfly', [gold, red, blue], W * 0.12, H * 1.02],
         [W * 0.62, H * 0.17, 0.12, -10, 'delta', [blue, white, red], W * 0.86, H * 1.02],
         [W * 0.255, H * 0.53, 0.05, -10, 'diamond', [red, white, blue], W * 0.262, H * 0.64],
       ]
     : [
-        [W * 0.17, H * 0.115, 0.25, -14, 'diamond', [blue, gold, red], ...her],
-        [W * 0.15, H * 0.5, 0.2, -16, 'carp', [red, white, gold], ...his],
-        [W * 0.9, H * 0.385, 0.17, -8, 'delta', [teal, gold, blue], W * 1.04, H * 0.66],
+        [W * 0.17, H * 0.115, 0.25, -14, 'diamond', [blue, gold, red], ...first],
+        [W * 0.15, H * 0.5, 0.2, -16, 'carp', [red, white, gold], ...second],
+        [...over, -8, 'delta', [teal, gold, blue], W * 1.04, H * 0.66],
         [W * 0.07, H * 0.8, 0.15, -10, 'butterfly', [gold, red, blue], W * 0.2, H * 1.02],
         [W * 0.94, H * 0.87, 0.14, -8, 'six', [blue, white, gold], W * 1.04, H * 1.02],
       ];
   let lines = '';
-  for (const [x, y, , , , , tx, ty] of kites)
-    lines += `M${fx(x)} ${fx(y)}Q${fx(x * 0.42 + tx * 0.58)} ${fx(y + (ty - y) * 0.68)} ${fx(tx)} ${fx(ty)}`;
+  for (const [x, y, , , , , ...end] of kites) lines += stringTo([x, y], end);
   h += screen(
     `<g transform="translate(${fx(hx)} ${fx(hy)})">${hilltop(r, hw, hh, M * 0.032)}</g><path d="${lines}" style="fill:none;stroke:#4d68ad;stroke-opacity:.42;stroke-width:1"/>`
   );
-  h +=
-    onHill(KITE_GIRL, ...girl, size, 2.8, 0) +
-    onHill(KITE_BOY, ...boy, size, 3.3, 1.7) +
-    kiteDog(dog[0], dog[1] + size * 0.04, size);
+  h += onHill(SKUNK, ...right, size, 3.3, 1.7) + onHill(RACCOON, ...left, size, 2.8, 0);
+  // the opossum, a little way up the raccoon's string
+  h += hanging(...upString(kites[0].slice(0, 2), first, size * (wide ? 0.72 : 1.12)), size * 0.92);
   for (const [i, [y, s]] of (wide
     ? [
         [1.02, 0.23],
@@ -385,16 +394,18 @@ export function clouds(w, h, seed = 11) {
   return box(w, h, out, 'daylight-cut');
 }
 
-/** The hilltop in a box of `w` x `h` px, the children and their dog on it. */
+/** The hilltop in a box of `w` x `h` px, the raccoon and the skunk on it, their kites somewhere out of the picture. */
 export function hill(w, h) {
   const r = seeded(7);
   const M = Math.min(w, h * 1.9);
   const [hw, hh] = [M * 0.98, M * 0.32];
   const [x, y] = [w / 2, Math.min(h * 1.02, h / 2 + M * 0.42)];
-  const size = M * 0.18;
+  const size = M * 0.186;
   /** A place on the hill, `t` along it. */
   const at = (t) => [x + (t - 0.5) * hw, y - hh * domeAt(t) + size * 0.02];
-  const [dogX, dogY] = at(0.7);
+  const [left, right] = [at(0.42), at(0.61)];
+  const [first, second] = [reelOf(RACCOON, ...left, size), reelOf(SKUNK, ...right, size)];
+  const kite = [-w * 0.05, -h * 0.16];
   // the clouds round its foot, and more in front of them down to the bottom
   let near = '';
   for (let cy = y + M * 0.02; cy < h + M * 0.14; cy += M * 0.1)
@@ -405,23 +416,37 @@ export function hill(w, h) {
     defs(cloudPaint() + grassPaint()) +
       screen(
         cloudRow(r, w, M, y - M * 0.05, M * 0.17, 'url(#daylight-puff3)') +
-          `<g transform="translate(${fx(x)} ${fx(y)})">${hilltop(r, hw, hh, M * 0.04)}</g>`
+          `<g transform="translate(${fx(x)} ${fx(y)})">${hilltop(r, hw, hh, M * 0.04)}</g>` +
+          string(stringTo(kite, first) + stringTo([w * 0.16, -h * 0.43], second), 1)
       ) +
-      onHill(KITE_GIRL, ...at(0.4), size, 2.8, 0) +
-      onHill(KITE_BOY, ...at(0.56), size, 3.3, 1.7) +
-      kiteDog(dogX, dogY + size * 0.02, size) +
+      onHill(SKUNK, ...right, size, 3.3, 1.7) +
+      onHill(RACCOON, ...left, size, 2.8, 0) +
+      hanging(...upString(kite, first, size * (w > h ? 0.92 : 1.12)), size * 0.92) +
       screen(near),
     'daylight-cut'
   );
 }
 
-/** The girl from the hilltop with the string of her kite, `size` px tall. */
-export const girl = (size) =>
-  box(size, size, onHill(KITE_GIRL, size * 0.53, size * 0.95, size * 0.9, 2.8, 0));
-/** The boy, `size` px tall. */
-export const boy = (size) => box(size, size, onHill(KITE_BOY, size * 0.53, size * 0.96, size * 0.86, 3.3, 0));
-/** Their dog, `size` px tall, wagging its tail. */
-export const dog = (size) => box(size, size, kiteDog(size * 0.45, size * 0.86, size * 1.55));
+/** The raccoon from the hilltop, `size` px tall, with the string of its kite. */
+export const raccoon = (size) => flyer(size, RACCOON, size * 0.9, 0.46);
+/** The skunk, `size` px tall. */
+export const skunk = (size) => flyer(size, SKUNK, size * 0.88, 0.43);
+
+/** The opossum swinging by its tail from a string across a box of `w` x `h` px. */
+export function opossum(w, h) {
+  const size = Math.min(w * 1.7, h * 0.94, 900);
+  const [x, y] = [w / 2, h * 0.5 - size * 0.38];
+  const thick = Math.max(1.2, size * 0.008);
+  // (one half of the string goes behind its tail and the other in front, so that it's through the loop)
+  const behind = `M0 ${fx(y - w * 0.09)}Q${fx(w / 4)} ${fx(y - w * 0.04)} ${fx(x)} ${fx(y)}`;
+  const inFront = `M${fx(x)} ${fx(y)}Q${fx(w * 0.75)} ${fx(y + w * 0.04)} ${fx(w)} ${fx(y + w * 0.07)}`;
+  return box(
+    w,
+    h,
+    screen(string(behind, thick)) + hanging(x, y, size) + screen(string(inFront, thick)),
+    'daylight-cut'
+  );
+}
 
 // ---------------- how they're drawn ----------------
 
@@ -694,55 +719,103 @@ function hilltop(r, w, h, s) {
   );
 }
 
-// A girl from behind, standing on (0, 0), 100 tall: one hand up with her kite's string on its reel, the other waving.
-const KITE_GIRL =
-  '<path d="M-5-2L-4.500-28M6-2L5-28" style="stroke:#eab58c;stroke-width:5.600;stroke-linecap:round"/><path d="M-9 0Q-9-6-5-6.500L-1.500-6Q-1-2-2 0ZM2.500 0Q2-6 5-6.500L9-6Q10-2 9.500 0Z" style="fill:#fff"/>' +
-  '<path d="M8.500-62L20-71L25-85" style="stroke:#eab58c;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/><path d="M25-86L23-91.500M25.500-86L26.500-92.500M26.500-85.500L30-90" style="stroke:#eab58c;stroke-width:2;stroke-linecap:round"/><circle cx="25.500" cy="-86" r="3.200" style="fill:#eab58c"/>' +
-  // her dress, with spots and a sash
-  '<path d="M-9.500-66Q0-70 9.500-66Q11-56 8.500-48Q12-34 17-25Q8-19-1-21Q-13-17-25-23Q-14-34-8.500-48Q-11-56-9.500-66Z" style="fill:#f2605a"/><path d="M8.500-48Q12-34 17-25Q12-21.500 7-20.800Q7-34 2-48Z" style="fill:#c9413f;fill-opacity:.55"/><path d="M-17.800-27.500a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M-8.800-34a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M-7.800-25a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M1.200-30a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M9.200-27a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M-3.800-41a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M-5.800-57a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M2.200-60a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0" style="fill:#fff"/>' +
-  '<path d="M-9.300-49.500Q0-46.500 9.300-49.500" style="stroke:#fff;stroke-width:3"/><path d="M-1-48C-10-55-20-50-28-54C-24-47-27-43-31-39C-21-39-10-42-1-46.500Z" style="fill:#fff"/><circle cx="0" cy="-47.500" r="2.400" style="fill:#fff"/>' +
-  // the hand with the reel
-  '<path d="M-8.500-62L-20-68L-28-82" style="stroke:#eab58c;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/><path d="M-34.500-90h11v8h-11Z" style="fill:#ffb020"/><path d="M-36-91h14M-36-81h14" style="stroke:#b8720a;stroke-width:2.400;stroke-linecap:round"/><circle cx="-28.500" cy="-83" r="3.300" style="fill:#eab58c"/>' +
-  // her head, and her hair in two bunches
-  '<path d="M-3-72H3V-64H-3Z" style="fill:#dda479"/><path d="M-9-84C-16-87-21-83-24-74C-20-75-17-73-15-70C-13-74-10-77-7-78ZM9-84C16-84 18-77 14-67C11-69 8-69 5-67C6-72 6-75 5-78Z" style="fill:#8a4f2a"/><path d="M0-93.500C8-93.500 12-87.500 11.400-80C11-73 6-69.500 0-69.500C-6-69.500-11-73-11.400-80C-12-87.500-8-93.500 0-93.500Z" style="fill:#8a4f2a"/>' +
-  '<path d="M0-93V-70" style="stroke:#6f3d1e;stroke-width:1.300;stroke-linecap:round"/><path d="M-7.500-88C-5.500-90.500-4-91-2.500-91.200M4-91C7-89.500 8.500-87 8.800-84" style="stroke:#b9763f;stroke-width:1.800;stroke-linecap:round"/><path d="M-12.500-85a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6.500-85a3 3 0 1 0 6 0a3 3 0 1 0-6 0" style="fill:#ffb020"/>';
+/** The reel a kite's string is wound on, its middle at (x, y), turned by `turn` degrees. c: its colour, ends: its ends'. */
+function reel(x, y, turn, c, ends) {
+  return `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M-5.500-4h11v8h-11Z" style="fill:${c}"/><path d="M-7-5h14M-7 5h14" style="stroke:${ends};stroke-width:2.400;stroke-linecap:round"/></g>`;
+}
 
-// A boy from behind, standing on (0, 0), 104 tall: pointing up at his kite, its reel in his other hand.
-const KITE_BOY =
-  '<path d="M-6-2L-6.500-32M7-2L7-32" style="stroke:#8d5636;stroke-width:6.400;stroke-linecap:round"/><path d="M-6-9.500V-5M7-9.500V-5" style="stroke:#fff;stroke-width:6.800"/><path d="M-11 0Q-11-6-6-6.500L-2-6Q-1.500-2-2.500 0ZM3 0Q2.500-6 7-6.500L11-6Q12-2 11.500 0Z" style="fill:#3d6df2"/>' +
-  '<path d="M-13-50H13L14.500-28H1.500L0-38L-1.500-28H-14.500Z" style="fill:#4a5a86"/><path d="M4-50H13L14.500-28H8Z" style="fill:#33416a"/>' +
-  '<path d="M11-73L19-60L14-50" style="stroke:#8d5636;stroke-width:5.600;stroke-linecap:round;stroke-linejoin:round"/><path d="M9.500-53h11v8h-11Z" style="fill:#f2605a"/><path d="M8-54h14M8-44h14" style="stroke:#a93632;stroke-width:2.400;stroke-linecap:round"/><circle cx="14" cy="-50" r="3.600" style="fill:#8d5636"/>' +
-  '<path d="M-10.500-73L-21-83L-29-97" style="stroke:#8d5636;stroke-width:5.600;stroke-linecap:round;stroke-linejoin:round"/><path d="M-29-97L-33.500-104" style="stroke:#8d5636;stroke-width:2.800;stroke-linecap:round"/><circle cx="-29" cy="-97" r="3.500" style="fill:#8d5636"/>' +
-  '<path d="M-10-79Q0-83 10-79L17-68L11-62.500L12.800-48Q0-45-12.800-48L-11-63L-17.500-74Z" style="fill:#fff"/><path d="M-13.400-75.500L10.600-77.500L14.500-72L-12.500-69.500ZM-11.300-62H11.200L11.900-56.500H-11.900ZM-12.300-52.500H12.400L12.800-48Q0-45-12.800-48Z" style="fill:#22b8a6"/><path d="M4-81Q8-80.500 10-79L17-68L11-62.500L12.800-48Q9-47 5-46.600Z" style="fill:#0b1c4a;fill-opacity:.12"/>' +
-  '<path d="M-3.500-86H3.500V-78H-3.500Z" style="fill:#7a4729"/><path d="M-11-92m-2.700 0a2.700 2.700 0 1 0 5.400 0a2.700 2.700 0 1 0-5.400 0M11-92m-2.700 0a2.700 2.700 0 1 0 5.400 0a2.700 2.700 0 1 0-5.400 0" style="fill:#8d5636"/><path d="M0-83C-7-83-12-87-11.700-94C-15-97-15-102-11-103C-10-108-3-109 0-106C5-109 11-106 11-102C15-100 14.500-96 11.700-93.500C12-87 7-83 0-83Z" style="fill:#2b2a38"/><path d="M-7-103C-4-105-1-104.500 1-103M5-103C8-102 9-99 9-96" style="stroke:#565570;stroke-width:1.800;stroke-linecap:round"/>';
+// Who's flying the kites, each standing on (0, 0), about 100 tall, leaning back as it looks up to
+// the left at its kite. body: all of it but its tail; tail: that, which grows from `root`;
+// reel: where its string leaves the reel.
+const RACCOON = {
+  root: [12, -14],
+  reel: [-31.4, -53.9],
+  body:
+    // its far arm and its feet
+    '<g transform="rotate(5)"><path d="M-6-50C-14-48-24-51-32-55" style="stroke:#77738a;stroke-width:7;stroke-linecap:round"/><path d="M-17 0Q-18-8-9-8.500L-2-8Q.500-3-1.500 0ZM3 0Q2-8 10-8.500L17-7Q20-3 18.500 0Z" style="fill:#35323f"/>' +
+    // its body, pale in front and in the shade behind
+    '<path d="M-16-43.500C-19.600-35.700-20.900-27.100-19.500-18C-18-8-12-4-2-4L0-20L-2-44Z" style="fill:#cdc9d6"/><path d="M-10-53C-12.400-50-14.400-46.800-16-43.500L-8-44C-12.500-29-13-13-8.700-4.800C-6.800-4.300-4.500-4-2-4C11-4 20.500-8 21.500-22C22.500-39 16-54 7-60C1-64-7-60-10-53Z" style="fill:#9a96a5"/><path d="M7-60C16-54 22.500-39 21.500-22C20.500-8 11-4-2-4C9-11 15-25 14-41C13.500-49 11-55.500 7-60Z" style="fill:#77738a;fill-opacity:.55"/>' +
+    reel(-36, -51, -14, '#ffb020', '#b8720a') +
+    '<path d="M-1-46C-9-39-20-42-30-48" style="stroke:#9a96a5;stroke-width:8;stroke-linecap:round"/><path d="M-28.500-47L-34-50" style="stroke:#35323f;stroke-width:7.500;stroke-linecap:round"/></g>' +
+    // its head: ears, fur, a pale face, the mask, an eye, its nose and its mouth
+    '<g transform="translate(2 -73) rotate(20)"><path d="M-13-13C-16-20.500-14-26-10-26C-5-25.500-1.500-21-1-16Z" style="fill:#77738a"/><path d="M-1-17C0-24.500 5-28.500 9.500-27.500C15.500-26 17-17.500 14.500-9.500Z" style="fill:#9a96a5"/><path d="M3.500-17.500C4.500-21.500 7-24.200 9.500-23.700C12.800-22.700 13.600-17.500 12.500-12.800Z" style="fill:#35323f"/>' +
+    '<path d="M15.500-2C16.500-13.500 8-20-2-19.500C-10-19-15.500-13.500-18-7L-27-1.500C-29.500.500-28.500 5-25 6L-15 8.500C-8 15.500 6 16 12.800 10.300C17 6.800 15.200 3 15.500-2Z" style="fill:#9a96a5"/><path d="M-18-7C-14-14-5-16 1.500-11C6.500-7 10 1 8.500 9C4 14.500-7 13.500-15 8.500L-25 6C-28.500 5-29.500.500-27-1.500Z" style="fill:#f4f2f7"/>' +
+    '<path d="M-20.500-2.500C-15.500-9.500-7.500-10-2.500-6C2-2.200 4.600 4 4 9.500C-3 11-9.500 8.500-13.500 5.200C-17 2.600-19.500.800-20.500-2.500Z" style="fill:#35323f"/><circle cx="-8.600" cy="-1.200" r="3" style="fill:#fff"/><circle cx="-9.400" cy="-1.800" r="1.800" style="fill:#1d1b26"/><circle cx="-28" cy="-.200" r="3.200" style="fill:#1d1b26"/><path d="M-24 6.200Q-20 6.600-17 4.800" style="stroke:#77738a;stroke-width:1.400;stroke-linecap:round"/></g>',
+  // (with rings)
+  tail: '<path d="M12-14C27-6 45-13 44-31C43.500-42 36-46 39-58" style="stroke:#9a96a5;stroke-width:16;stroke-linecap:round"/><path d="M12-14C27-6 45-13 44-31C43.500-42 36-46 39-58" style="stroke:#35323f;stroke-width:16;stroke-linecap:butt;stroke-dasharray:0 12 6.500 6.500 6.500 6.500 6.500 6.500 6.500 99"/><path d="M38.300-54.500L39-58" style="stroke:#35323f;stroke-width:16.600;stroke-linecap:round"/>',
+};
 
-// Their dog, sitting with its back to us on (0, 0), 46 tall, looking up. (Its tail wags, so it's apart.)
-const KITE_DOG =
-  '<path d="M-15 0C-17-12-11-26 0-26C11-26 17-12 15 0Q0 3-15 0Z" style="fill:#fff"/><path d="M-13-10C-12-20-6-26 0-26C5-26 9-23 11-19C4-20 1-10-6-8C-9-7-12-8-13-10Z" style="fill:#c98a4b"/><path d="M4-1C9-2 14-4 15.600-7Q16-3 15 0Q8 2 2 1.700Z" style="fill:#dfe7f5"/>' +
-  '<path d="M0-22C-8-22-11.500-28-11-34C-10.500-40-6-43.500 0-43.500C6-43.500 10.500-40 11-34C11.500-28 8-22 0-22Z" style="fill:#fff"/><path d="M-1.500-22.200C-9-22.500-11.500-28-11-34C-10.500-40-6-43.500 0-43.500C-3-37-3-29-1.500-22.200Z" style="fill:#c98a4b"/>' +
-  '<path d="M-9-40C-15-43-19-38-19-30C-19-26-16-25-14-28C-12-31-10-34-9-40ZM9-40C15-43 19-38 19-30C19-26 16-25 14-28C12-31 10-34 9-40Z" style="fill:#8f5a2b"/><path d="M-9.500-23.500Q0-18.500 9.500-23.500" style="stroke:#3d6df2;stroke-width:3.400;stroke-linecap:round"/>';
-
-const DOG_TAIL =
-  '<path d="M0 0C6-1 13-6 14-15C15-20 21-19 20-13C19-4 11 4 0 5Z" style="fill:#fff"/><path d="M14.200-15.500C15-20 21-19 20-13C19.600-11 18.500-9 17-7.500Q14-10 14.200-15.500Z" style="fill:#c98a4b"/>';
+const SKUNK = {
+  root: [12, -14],
+  reel: [-31.8, -46.3],
+  body:
+    '<g transform="rotate(4)"><path d="M-5-46C-13-42-22-43-30-47" style="stroke:#4a4760;stroke-width:6.500;stroke-linecap:round"/><path d="M-16 0Q-17-7-9-7.500L-2-7Q0-3-1.500 0ZM2 0Q1-7 9-7.500L15-6.500Q18-3 16.500 0Z" style="fill:#4a4760"/>' +
+    // its body, white all down its back
+    '<path d="M-9-50C-17-40-20-28-18-16C-16.500-7-11-3.500-2-3.500C10-3.500 18.500-7.500 19.500-20C20.500-36 14.500-50 6-56C0-60-6-57-9-50Z" style="fill:#2f2d3c"/><path d="M6.200-56.500C15-50.300 21-36 20-20C19.400-12 16-7.500 10-5.300C14-18 14-34 8-46C6-50 4-54 2-58C3.300-57.900 4.900-57.400 6.200-56.500Z" style="fill:#fff"/>' +
+    reel(-35, -44, -12, '#f2605a', '#a93632') +
+    '<path d="M-2-41C-10-35-20-37-29-42" style="stroke:#2f2d3c;stroke-width:7.500;stroke-linecap:round"/><path d="M-29-42L-32-43.500" style="stroke:#4a4760;stroke-width:7;stroke-linecap:round"/></g>' +
+    // its head: white over the top of it, an ear, an eye, a pink nose and cheek, and its mouth
+    '<g transform="translate(1 -67) rotate(22)"><path d="M14.500 0C15.500-12 7.500-18-2-17.500C-10-17-14.500-11-17.500-5.500L-26 0C-28.500 2-27.500 6-24 6.500L-13 8.500C-6 14 6 14 11.500 9C15 6 14.300 3.500 14.500 0Z" style="fill:#2f2d3c"/><path d="M-20-4.600C-15.500-14-9.500-18.700-1.500-18.200C8.200-18.600 16.300-12 15 1C10.500-7 4-10.500-3-10.500C-9-10.500-14.500-8.500-20-4.600Z" style="fill:#fff"/>' +
+    '<circle cx="5.500" cy="-14.500" r="5.200" style="fill:#2f2d3c"/><circle cx="5.200" cy="-14.200" r="2.700" style="fill:#f58ea2"/><circle cx="-10" cy="-1.800" r="3" style="fill:#fff"/><circle cx="-10.800" cy="-2.400" r="1.800" style="fill:#1d1b26"/><circle cx="-26.500" cy="1.400" r="3" style="fill:#f58ea2"/><ellipse cx="-4" cy="5" rx="3.200" ry="2.300" style="fill:#f58ea2;fill-opacity:.65"/><path d="M-22.500 6.600Q-18 7.600-15 5.400" style="stroke:#4a4760;stroke-width:1.400;stroke-linecap:round"/></g>',
+  // (straight up behind it, and over at the top)
+  tail: '<path d="M4-5C22 0 39-7 46-24C52-39 48-56 46.500-68C45.500-78 50-86 58-90C50-100 30-101 21.500-89C13-77 19-61 21-48C22.500-37 18-28 5-27Z" style="fill:#2f2d3c"/><path d="M8-11C24-7 35-16 39-29C43-43 39.500-57 38.500-69C38-78 41.500-86 48-91C40-95 31-93 27-84.500C22.500-74.500 27-61 28.500-49C30-35 25-22 8-20Z" style="fill:#fff"/>',
+};
 
 /**
- * One of the children on the hill (`picture`, drawn standing on (0, 0) in 100 units a `size`), at
- * (x, y), swaying and rocking on their feet.
+ * One of the two on the hill (RACCOON or SKUNK), standing at (x, y), `size` px for 100 of its
+ * units: it rocks on its feet, while its tail sways behind it.
  */
-const onHill = (picture, x, y, size, secs, delay) =>
-  sprite('daylight-kid', x - size * 0.5, y - size * 1.12, size, size * 1.16, '-50 -112 100 116', picture, {
-    '--d': `${secs}s`,
-    '--delay': `${-delay}s`,
-  });
-
-/** The dog at (x, y), `size` px for 100 of its units, its tail wagging. */
-const kiteDog = (x, y, size) => {
-  const k = size / 100;
-  return (
-    sprite('daylight-wag', x + 8 * k, y - 26 * k, 26 * k, 34 * k, '-2 -22 26 34', DOG_TAIL, {
-      'transform-origin': `${fx(3 * k)}px ${fx(23 * k)}px`,
-    }) + sprite('daylight-shape', x - 22 * k, y - 46 * k, 44 * k, 50 * k, '-22 -46 44 50', KITE_DOG)
+const onHill = ({ body, tail, root }, x, y, size, secs, delay) => {
+  const view = 'viewBox="-60 -110 120 116"';
+  return el(
+    'daylight-flyer',
+    {
+      left: `${fx(x - size * 0.6)}px`,
+      top: `${fx(y - size * 1.1)}px`,
+      width: `${fx(size * 1.2)}px`,
+      height: `${fx(size * 1.16)}px`,
+      '--d': `${secs}s`,
+      '--delay': `${-delay}s`,
+    },
+    `<svg class="daylight-brush" ${view} style="transform-origin:${fx((root[0] + 60) / 1.2)}% ${fx((root[1] + 110) / 1.16)}%">${tail}</svg><svg ${view}>${body}</svg>`
   );
+};
+
+/** Where one of them has its string, standing at (x, y), `size` px for 100 of its units. */
+const reelOf = ({ reel: [rx, ry] }, x, y, size) => [x + (size * rx) / 100, y + (size * ry) / 100];
+
+// An opossum hanging head down by its tail, which is wound round a string at (0, 0): 34 across, 64 long.
+const OPOSSUM =
+  '<path d="M0 3C-4 1-4-5 0-5C4-5 5 0 1 3C-1.500 6 2 12 0 18" style="stroke:#f0a9a6;stroke-width:3;stroke-linecap:round"/>' +
+  // its body and its feet, and its arms held out
+  '<path d="M-6 20L-8 16.500M7 20L9.500 16.500" style="stroke:#f0a9a6;stroke-width:3;stroke-linecap:round"/><path d="M-8 24C-9 17-4 14 1 14C7 14 11 18 10.500 26C10 36 7 42 1 42C-6 42-7.500 34-8 24Z" style="fill:#c9c6d1"/><path d="M-8 24C-9 17-4 14 1 14C-2 22-3 33-1 42C-6 41-7.500 34-8 24Z" style="fill:#e6e4ec"/><path d="M-6 30L-13 36M8 30L15 35" style="stroke:#8e8a98;stroke-width:3.600;stroke-linecap:round"/><circle cx="-14" cy="37" r="2.200" style="fill:#f0a9a6"/><circle cx="16" cy="36" r="2.200" style="fill:#f0a9a6"/>' +
+  // its face
+  '<g transform="translate(1 48)"><path d="M-10-2C-10-9-5-12 0-12C5-12 10-9 10-2C9 3 4 6 1 13Q0 15-1 13C-4 6-9 3-10-2Z" style="fill:#fff"/><circle cx="-9" cy="-8" r="4" style="fill:#3f3b4c"/><circle cx="9" cy="-8" r="4" style="fill:#3f3b4c"/><circle cx="-4" cy="-2" r="1.900" style="fill:#1d1b26"/><circle cx="4" cy="-2" r="1.900" style="fill:#1d1b26"/><circle cx="-5.200" cy="2.400" r="1.800" style="fill:#f58ea2;fill-opacity:.6"/><circle cx="5.200" cy="2.400" r="1.800" style="fill:#f58ea2;fill-opacity:.6"/><circle cy="12.500" r="2.400" style="fill:#f58ea2"/></g>';
+
+/** The opossum hanging from a string at (x, y), `size` px for 100 of its units, swinging. */
+const hanging = (x, y, size) =>
+  sprite(
+    'daylight-hang',
+    x - size * 0.24,
+    y - size * 0.08,
+    size * 0.48,
+    size * 0.74,
+    '-24 -8 48 74',
+    OPOSSUM
+  );
+
+/** The middle of the curve that a string hangs in, from a kite at (x, y) down to (tx, ty). */
+const sag = ([x, y], [tx, ty]) => [x * 0.42 + tx * 0.58, y + (ty - y) * 0.68];
+
+/** That curve, as path data. */
+const stringTo = (kite, end) =>
+  `M${kite.map(fx).join(' ')}Q${sag(kite, end).map(fx).join(' ')} ${end.map(fx).join(' ')}`;
+
+/** A place on it, `away` px or so from its lower end. */
+const upString = (kite, end, away) => {
+  const middle = sag(kite, end);
+  const t = 1 - away / (2 * Math.hypot(end[0] - middle[0], end[1] - middle[1]));
+  return [0, 1].map((i) => (1 - t) ** 2 * kite[i] + 2 * t * (1 - t) * middle[i] + t * t * end[i]);
 };
 
 // A hill far off, 124 wide, its foot 40 below (0, 0): two round trees and a cottage on it, pale with the distance.
@@ -1024,9 +1097,97 @@ function go(x, y, a, d) {
   return [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
 }
 
+/** A kite's string (path data), `w` px thick. */
+const string = (d, w) =>
+  `<path d="${d}" style="stroke:#4d68ad;stroke-opacity:.42;stroke-width:${fx(w)};stroke-linecap:butt"/>`;
+/**
+ * The raccoon or the skunk (`who`) by itself in a square of `size` px, `tall` px for 100 of its
+ * units, its feet `across` of the way over: its string goes up to the left and fades away.
+ */
+function flyer(size, who, tall, across) {
+  const feet = [size * across, size * 0.955];
+  const line = stringTo([0, size * 0.02], reelOf(who, ...feet, tall));
+  return box(
+    size,
+    size,
+    defs(
+      lin(
+        'daylight-away',
+        [
+          [0.15, '#4d68ad', 0],
+          [0.8, '#4d68ad', 0.6],
+        ],
+        [0, 0, 1, 1]
+      )
+    ) +
+      screen(
+        `<path d="${line}" style="stroke:url(#daylight-away);stroke-width:${fx(Math.max(1.2, size * 0.007))}"/>`
+      ) +
+      onHill(who, ...feet, tall, 3, 0)
+  );
+}
+
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
   own(`<div class="daylight ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
+
+// ---------------- extras ----------------
+// (These aren't in the scene, and nothing above needs them. To do without them, delete this part, the
+// one at the end of daylight.css, and their lines in the list of items below.)
+
+/** The girl who flew a kite on the hilltop, `size` px tall. */
+export const girl = (size) => box(size, size, child(KITE_GIRL, size * 0.53, size * 0.95, size * 0.9, 2.8));
+/** The boy, `size` px tall. */
+export const boy = (size) => box(size, size, child(KITE_BOY, size * 0.53, size * 0.96, size * 0.86, 3.3));
+/** Their dog, `size` px tall, wagging its tail. */
+export function dog(size) {
+  const [x, y, k] = [size * 0.45, size * 0.86, size * 0.0155];
+  return box(
+    size,
+    size,
+    sprite('daylight-wag', x + 8 * k, y - 26 * k, 26 * k, 34 * k, '-2 -22 26 34', DOG_TAIL, {
+      'transform-origin': `${fx(3 * k)}px ${fx(23 * k)}px`,
+    }) + sprite('daylight-shape', x - 22 * k, y - 46 * k, 44 * k, 50 * k, '-22 -46 44 50', KITE_DOG)
+  );
+}
+
+// How they're drawn.
+
+// A girl from behind, standing on (0, 0), 100 tall: one hand up with her kite's string on its reel, the other waving.
+const KITE_GIRL =
+  '<path d="M-5-2L-4.500-28M6-2L5-28" style="stroke:#eab58c;stroke-width:5.600;stroke-linecap:round"/><path d="M-9 0Q-9-6-5-6.500L-1.500-6Q-1-2-2 0ZM2.500 0Q2-6 5-6.500L9-6Q10-2 9.500 0Z" style="fill:#fff"/>' +
+  '<path d="M8.500-62L20-71L25-85" style="stroke:#eab58c;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/><path d="M25-86L23-91.500M25.500-86L26.500-92.500M26.500-85.500L30-90" style="stroke:#eab58c;stroke-width:2;stroke-linecap:round"/><circle cx="25.500" cy="-86" r="3.200" style="fill:#eab58c"/>' +
+  // her dress, with spots and a sash
+  '<path d="M-9.500-66Q0-70 9.500-66Q11-56 8.500-48Q12-34 17-25Q8-19-1-21Q-13-17-25-23Q-14-34-8.500-48Q-11-56-9.500-66Z" style="fill:#f2605a"/><path d="M8.500-48Q12-34 17-25Q12-21.500 7-20.800Q7-34 2-48Z" style="fill:#c9413f;fill-opacity:.55"/><path d="M-17.800-27.500a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M-8.800-34a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M-7.800-25a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M1.200-30a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M9.200-27a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M-3.800-41a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M-5.800-57a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0M2.200-60a1.800 1.800 0 1 0 3.600 0a1.800 1.800 0 1 0-3.600 0" style="fill:#fff"/>' +
+  '<path d="M-9.300-49.500Q0-46.500 9.300-49.500" style="stroke:#fff;stroke-width:3"/><path d="M-1-48C-10-55-20-50-28-54C-24-47-27-43-31-39C-21-39-10-42-1-46.500Z" style="fill:#fff"/><circle cx="0" cy="-47.500" r="2.400" style="fill:#fff"/>' +
+  // the hand with the reel
+  '<path d="M-8.500-62L-20-68L-28-82" style="stroke:#eab58c;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/><path d="M-34.500-90h11v8h-11Z" style="fill:#ffb020"/><path d="M-36-91h14M-36-81h14" style="stroke:#b8720a;stroke-width:2.400;stroke-linecap:round"/><circle cx="-28.500" cy="-83" r="3.300" style="fill:#eab58c"/>' +
+  // her head, and her hair in two bunches
+  '<path d="M-3-72H3V-64H-3Z" style="fill:#dda479"/><path d="M-9-84C-16-87-21-83-24-74C-20-75-17-73-15-70C-13-74-10-77-7-78ZM9-84C16-84 18-77 14-67C11-69 8-69 5-67C6-72 6-75 5-78Z" style="fill:#8a4f2a"/><path d="M0-93.500C8-93.500 12-87.500 11.400-80C11-73 6-69.500 0-69.500C-6-69.500-11-73-11.400-80C-12-87.500-8-93.500 0-93.500Z" style="fill:#8a4f2a"/>' +
+  '<path d="M0-93V-70" style="stroke:#6f3d1e;stroke-width:1.300;stroke-linecap:round"/><path d="M-7.500-88C-5.500-90.500-4-91-2.500-91.200M4-91C7-89.500 8.500-87 8.800-84" style="stroke:#b9763f;stroke-width:1.800;stroke-linecap:round"/><path d="M-12.500-85a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6.500-85a3 3 0 1 0 6 0a3 3 0 1 0-6 0" style="fill:#ffb020"/>';
+
+// A boy from behind, standing on (0, 0), 104 tall: pointing up at his kite, its reel in his other hand.
+const KITE_BOY =
+  '<path d="M-6-2L-6.500-32M7-2L7-32" style="stroke:#8d5636;stroke-width:6.400;stroke-linecap:round"/><path d="M-6-9.500V-5M7-9.500V-5" style="stroke:#fff;stroke-width:6.800"/><path d="M-11 0Q-11-6-6-6.500L-2-6Q-1.500-2-2.500 0ZM3 0Q2.500-6 7-6.500L11-6Q12-2 11.500 0Z" style="fill:#3d6df2"/>' +
+  '<path d="M-13-50H13L14.500-28H1.500L0-38L-1.500-28H-14.500Z" style="fill:#4a5a86"/><path d="M4-50H13L14.500-28H8Z" style="fill:#33416a"/>' +
+  '<path d="M11-73L19-60L14-50" style="stroke:#8d5636;stroke-width:5.600;stroke-linecap:round;stroke-linejoin:round"/><path d="M9.500-53h11v8h-11Z" style="fill:#f2605a"/><path d="M8-54h14M8-44h14" style="stroke:#a93632;stroke-width:2.400;stroke-linecap:round"/><circle cx="14" cy="-50" r="3.600" style="fill:#8d5636"/>' +
+  '<path d="M-10.500-73L-21-83L-29-97" style="stroke:#8d5636;stroke-width:5.600;stroke-linecap:round;stroke-linejoin:round"/><path d="M-29-97L-33.500-104" style="stroke:#8d5636;stroke-width:2.800;stroke-linecap:round"/><circle cx="-29" cy="-97" r="3.500" style="fill:#8d5636"/>' +
+  '<path d="M-10-79Q0-83 10-79L17-68L11-62.500L12.800-48Q0-45-12.800-48L-11-63L-17.500-74Z" style="fill:#fff"/><path d="M-13.400-75.500L10.600-77.500L14.500-72L-12.500-69.500ZM-11.300-62H11.200L11.900-56.500H-11.900ZM-12.300-52.500H12.400L12.800-48Q0-45-12.800-48Z" style="fill:#22b8a6"/><path d="M4-81Q8-80.500 10-79L17-68L11-62.500L12.800-48Q9-47 5-46.600Z" style="fill:#0b1c4a;fill-opacity:.12"/>' +
+  '<path d="M-3.500-86H3.500V-78H-3.500Z" style="fill:#7a4729"/><path d="M-11-92m-2.700 0a2.700 2.700 0 1 0 5.400 0a2.700 2.700 0 1 0-5.400 0M11-92m-2.700 0a2.700 2.700 0 1 0 5.400 0a2.700 2.700 0 1 0-5.400 0" style="fill:#8d5636"/><path d="M0-83C-7-83-12-87-11.700-94C-15-97-15-102-11-103C-10-108-3-109 0-106C5-109 11-106 11-102C15-100 14.500-96 11.700-93.500C12-87 7-83 0-83Z" style="fill:#2b2a38"/><path d="M-7-103C-4-105-1-104.500 1-103M5-103C8-102 9-99 9-96" style="stroke:#565570;stroke-width:1.800;stroke-linecap:round"/>';
+
+// Their dog, sitting with its back to us on (0, 0), 46 tall, looking up. (Its tail wags, so it's apart.)
+const KITE_DOG =
+  '<path d="M-15 0C-17-12-11-26 0-26C11-26 17-12 15 0Q0 3-15 0Z" style="fill:#fff"/><path d="M-13-10C-12-20-6-26 0-26C5-26 9-23 11-19C4-20 1-10-6-8C-9-7-12-8-13-10Z" style="fill:#c98a4b"/><path d="M4-1C9-2 14-4 15.600-7Q16-3 15 0Q8 2 2 1.700Z" style="fill:#dfe7f5"/>' +
+  '<path d="M0-22C-8-22-11.500-28-11-34C-10.500-40-6-43.500 0-43.500C6-43.500 10.500-40 11-34C11.500-28 8-22 0-22Z" style="fill:#fff"/><path d="M-1.500-22.200C-9-22.500-11.500-28-11-34C-10.500-40-6-43.500 0-43.500C-3-37-3-29-1.500-22.200Z" style="fill:#c98a4b"/>' +
+  '<path d="M-9-40C-15-43-19-38-19-30C-19-26-16-25-14-28C-12-31-10-34-9-40ZM9-40C15-43 19-38 19-30C19-26 16-25 14-28C12-31 10-34 9-40Z" style="fill:#8f5a2b"/><path d="M-9.500-23.500Q0-18.500 9.500-23.500" style="stroke:#3d6df2;stroke-width:3.400;stroke-linecap:round"/>';
+const DOG_TAIL =
+  '<path d="M0 0C6-1 13-6 14-15C15-20 21-19 20-13C19-4 11 4 0 5Z" style="fill:#fff"/><path d="M14.200-15.500C15-20 21-19 20-13C19.600-11 18.500-9 17-7.500Q14-10 14.200-15.500Z" style="fill:#c98a4b"/>';
+
+/** One of the children (`picture`, drawn standing on (0, 0) in 100 units a `size`), at (x, y), swaying and rocking on their feet. */
+const child = (picture, x, y, size, secs) =>
+  sprite('daylight-kid', x - size * 0.5, y - size * 1.12, size, size * 1.16, '-50 -112 100 116', picture, {
+    '--d': `${secs}s`,
+  });
 
 // ---------------- for Lettersphere's Gallery page ----------------
 // (not needed in a project of your own)
@@ -1050,17 +1211,34 @@ export const items = [
     draw: (w, h) => dragon(w, h),
   },
   {
-    id: 'carp-kite',
-    name: { en: 'Carp kite', es: 'Cometa carpa' },
-    draw: (s) => kite(s, 'carp', [KITES.red, KITES.white, KITES.sun], -1),
+    id: 'raccoon',
+    name: { en: 'Raccoon flying a kite', es: 'Mapache volando una cometa' },
+    draw: (s) => raccoon(s),
   },
-  { id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
+  {
+    id: 'skunk',
+    name: { en: 'Skunk flying a kite', es: 'Mofeta volando una cometa' },
+    draw: (s) => skunk(s),
+  },
   {
     id: 'hilltop',
     name: { en: 'Hilltop', es: 'Cima de la colina' },
     fills: true,
     wide: true,
     draw: (w, h) => hill(w, h),
+  },
+  {
+    id: 'carp-kite',
+    name: { en: 'Carp kite', es: 'Cometa carpa' },
+    draw: (s) => kite(s, 'carp', [KITES.red, KITES.white, KITES.sun], -1),
+  },
+  { id: 'cloud', name: { en: 'Cloud', es: 'Nube' }, draw: (s) => cloud(s) },
+  {
+    id: 'opossum',
+    name: { en: 'Opossum on a string', es: 'Zarigüeya en una cuerda' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => opossum(w, h),
   },
   {
     id: 'teal-delta-kite',
@@ -1072,13 +1250,15 @@ export const items = [
     name: { en: 'Butterfly kite', es: 'Cometa mariposa' },
     draw: (s) => kite(s, 'butterfly', [KITES.sun, KITES.red, KITES.blue], -1),
   },
-  { id: 'girl', name: { en: 'Girl flying a kite', es: 'Niña volando una cometa' }, draw: (s) => girl(s) },
-  { id: 'boy', name: { en: 'Boy flying a kite', es: 'Niño volando una cometa' }, draw: (s) => boy(s) },
-  { id: 'dog', name: { en: 'Dog', es: 'Perro' }, draw: (s) => dog(s) },
   {
     id: 'red-hexagon-kite',
     name: { en: 'Red hexagon kite', es: 'Cometa hexagonal roja' },
     draw: (s) => kite(s, 'six', [KITES.red, KITES.white, KITES.sun], -1),
+  },
+  {
+    id: 'gold-diamond-kite',
+    name: { en: 'Gold diamond kite', es: 'Cometa rombo dorada' },
+    draw: (s) => kite(s, 'diamond', [KITES.sun, KITES.red, KITES.blue], -1),
   },
   {
     id: 'clouds',
@@ -1086,11 +1266,6 @@ export const items = [
     fills: true,
     wide: true,
     draw: (w, h) => clouds(w, h),
-  },
-  {
-    id: 'gold-diamond-kite',
-    name: { en: 'Gold diamond kite', es: 'Cometa rombo dorada' },
-    draw: (s) => kite(s, 'diamond', [KITES.sun, KITES.red, KITES.blue], -1),
   },
   {
     id: 'navy-delta-kite',
@@ -1107,4 +1282,8 @@ export const items = [
     name: { en: 'Green carp kite', es: 'Cometa carpa verde' },
     draw: (s) => kite(s, 'carp', [KITES.teal, KITES.sun, KITES.blue]),
   },
+  // (the extras: they aren't in the scene)
+  { id: 'dog', name: { en: 'Dog', es: 'Perro' }, draw: (s) => dog(s) },
+  { id: 'girl', name: { en: 'Girl flying a kite', es: 'Niña volando una cometa' }, draw: (s) => girl(s) },
+  { id: 'boy', name: { en: 'Boy flying a kite', es: 'Niño volando una cometa' }, draw: (s) => boy(s) },
 ];

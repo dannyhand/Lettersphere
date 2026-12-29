@@ -5,7 +5,7 @@
 <h1 align="center">Lettersphere</h1>
 
 <strong>Crossword game where the words are swiped from a circle of letters.</strong>
-- 70+ Unique Themes, Pets to unlock and upgrade, 2000 Puzzles plus Daily Puzzles, Online Leaderboards, Cloud Saves, Controller Support, a full Dictionary, and more!
+- 80+ Unique Themes, Pets to unlock and upgrade, 2000 Puzzles plus Daily Puzzles, Online Leaderboards, Cloud Saves, Controller Support, a full Dictionary, and more!
 - Art is 100% Code!
 - Runs in any popular web browser!
 - Code is heavily commented for your enjoyment!
@@ -326,7 +326,7 @@ accessories and tricks; your own pets come back afterwards.
   The menu's rank pill opens **Your Sky** (`js/sky.js`), where the stars draw a
   constellation line by line on the way to the next rank. Earned by playing
   only, kept through Reset, and it changes no score.
-- **Pets** (`js/pets.js`): winning a level can turn up one of 12 animals, each
+- **Pets** (`js/pets.js`): winning a level can turn up one of 15 animals, each
   living in its own group of themes. More stars give a better chance, and the
   25th win in a row without one always finds one. A pet keeps you company on
   the crossword and the menu, and gets a heart for every win. Hearts earn it a

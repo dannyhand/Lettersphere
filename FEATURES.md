@@ -93,7 +93,7 @@ goes away.
 - 84 themes: 21 light, 24 semi-dark, 24 dark and 15 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
-  Most are moving scenes (Daylight: children flying kites above the clouds;
+  Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
   Sage: a honeycomb with bees); Neon Yellow's is a pinball table that plays by
   itself. Airmail is brown paper, envelopes and stamps whose pictures move (win:
   they leap out), Prehistoric two long-necked dinosaurs and a nest (win: the eggs
@@ -113,8 +113,9 @@ goes away.
   Shortwave (an old radio with glowing valves and a cat asleep on it, tuning
   from station to station, a lamp that says LETTERSPHERE in Morse code; win: it
   finds our station, and signals leap from city to city on a map of the world).
-  Museum (a T. rex skeleton that only moves while the guard's
-  flashlight is off it; win: it dances and the portraits clap) and Embroidery (silk
+  Museum (a T. rex skeleton that only moves while the guard's flashlight is off
+  it; the guard is a badger, and the portraits are two foxes, a hound, a goat and
+  a sheep; win: it dances and the portraits clap) and Embroidery (silk
   flowers and birds on black cloth, and a needle that sews; win: a peacock is
   sewn and fans its tail) have files of their own (`js/backgrounds-museum.js`,
   `js/backgrounds-embroidery.js`), and so do the last four, each with
@@ -220,7 +221,7 @@ goes away.
 - Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In
   it, a failed Play Games sign-in also shows the service's error and the
   keys the app is signed with.
-- Pet debug mode: code 937 there gives all 12 pets with every accessory and
+- Pet debug mode: code 937 there gives every pet with every accessory and
   trick (`petsDebug`, apart from the player's own, which come back when it's
   turned off; wins meanwhile still count). Either mode can be on without the
   other, and a code typed again undoes only its own.
@@ -250,13 +251,14 @@ goes away.
   line is always close; new lines draw themselves in when the page is opened.
   A finished picture shows the day it was finished (worked out from the
   player's scores for stars earned before ranks existed).
-- Pets (`js/pets.js`): 12 animals found by winning, one for each kind of place
+- Pets (`js/pets.js`): 15 animals found by winning, one for each kind of place
   the themes show: octopus (sea), penguin (ice), hedgehog (woods), rabbit
   (garden), turtle (pond), snail (rain), snake (desert), dragon (fire), bat
-  (caves), owl (night), mouse (town), parrot (bright lights). A win can find the
-  pet of the theme showing; in High contrast, Monochrome, Color-safe and Night
-  Red, any of them. Company only: no hints, rockets, points or stars, and
-  nothing about them can be bought.
+  (caves), owl (night), mouse (town), parrot (bright lights), otter (the water's
+  edge), skunk (sweet smells), goat (the farm). A win can find the pet of the
+  theme showing; in High contrast, Monochrome, Color-safe and Night Red, any of
+  them. Company only: no hints, rockets, points or stars, and nothing about them
+  can be bought.
   - Chance by the win's stars: 3% (under 7), 5% (7–9), 7% (10–11), 10% (12),
     and 5% more of that for each Star Rank (16.5% at the top). After 24 wins in
     a row with none, the next always finds one. A replay counts if it beats the
@@ -271,10 +273,11 @@ goes away.
     at 100 (`CONFIG.PET_REWARDS`). It puts a new thing straight on if it has
     nothing of that kind. The win card shows the pet with its new thing on either
     way, and a dot on the menu's Pets button and "New" on the pages lead to it.
-  - Hats, glasses, scarves and special items (12 of each: `js/pet-wear.js`,
-    `js/pet-rides.js`) can be used by every pet once one has earned them. The 36
+  - Hats, glasses, scarves and special items (15 of each: `js/pet-wear.js`,
+    `js/pet-rides.js`) can be used by every pet once one has earned them. The 45
     tricks (`js/pet-tricks.js`) are each pet's own: the parrot says the last word
-    found, the snake spells WOW, the penguin builds an igloo...
+    found and the goat eats it, the snake spells WOW, the penguin builds an
+    igloo...
   - Each pet's page (tap it on the Pets page): the pet, its hearts and the way to
     the next thing, everything to wear and ride (shadows for what isn't earned
     yet, saying who earns it), its tricks to see again, and the themes it lives
@@ -283,13 +286,14 @@ goes away.
     puzzle they stand on letter squares with nothing above them, never over a
     letter, and hop to others now and then; on the menu they stand on the
     game's name. Each breathes, blinks and fidgets, and has 4 tricks from the
-    start, played in a shuffled order with the ones it learns and its ride; a tap
+    start, played in a shuffled order with the ones it learns and its ride (the
+    widest, like the goat's mountain, only on words with room for them); a tap
     gets a trick and a heart, and a win gets a ride, or two jumps.
     With Reduce motion they hold still.
   - In the themes with only a few colours, pets wear those (`js/pet-colours.js`):
     black, yellow and white with a white outline in High contrast, greys in
-    Monochrome and Newspaper, blue, orange and grey in Color-safe, dim reds in
-    Night Red.
+    Monochrome and Newspaper, blue, orange and grey in Color-safe, dim reds with a
+    dim outline in Night Red.
   - Pets page (from the menu): every pet with its hearts, the ones not found yet
     as shadows with the themes they live in; "Take along" chooses who's out.
   - Kept through Reset, in backups and cloud saves; an older save never loses
@@ -451,5 +455,6 @@ goes away.
 - An iOS (App Store) version, bundled the same way as Android.
 - One more theme Danny liked the idea of: Balloons (light).
 - Mardi Gras is February 9 in 2027: its theme could be an event's gift then.
-- 12 rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
-  crocodile, duck, camel, phoenix, spider, alien, black cat, peacock).
+- Rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
+  crocodile, duck, camel, phoenix, spider, alien, black cat, peacock; none picked
+  yet for the otter's, skunk's and goat's homes).

@@ -86,7 +86,7 @@
 }
 @keyframes daylight-kite {
   from {
-    transform: rotate(calc(var(--tilt) - 5deg));
+    transform: translate(0, 0) rotate(calc(var(--tilt) - 5deg));
   }
   to {
     transform: translate(var(--dx), var(--dy)) rotate(calc(var(--tilt) + 5deg));
@@ -107,43 +107,67 @@
   }
 }
 
-/* one of the children on the hilltop, swaying and up on tiptoe by turns */
-.daylight-kid {
+/* one of the two flying kites on the hilltop, rocking on its feet and up on tiptoe by turns */
+.daylight-flyer {
+  position: absolute;
   will-change: transform;
-  transform-origin: 50% 96%;
-  animation: daylight-kid var(--d) ease-in-out var(--delay) infinite alternate;
+  transform-origin: 50% 95%;
+  animation: daylight-flyer var(--d) ease-in-out var(--delay) infinite alternate;
 }
-@keyframes daylight-kid {
+@keyframes daylight-flyer {
   from {
-    transform: rotate(-2deg);
+    transform: translateY(0) rotate(-1.6deg);
   }
   50% {
-    transform: translateY(-1.5%);
+    transform: translateY(-1.5%) rotate(0deg);
   }
   to {
-    transform: rotate(2deg);
+    transform: translateY(0) rotate(1.6deg);
   }
 }
 
-.daylight-kid > svg,
-.daylight-wag > svg,
+.daylight-flyer > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* (their tails swing out of it) */
+}
+
+.daylight-hang > svg,
 .daylight-swing > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* the dog's tail */
-.daylight-wag {
+/* its tail, swaying from where it grows */
+.daylight-brush {
   will-change: transform;
-  animation: daylight-wag 0.55s ease-in-out infinite alternate;
+  animation: daylight-brush calc(var(--d) * 0.7) ease-in-out var(--delay) infinite alternate;
 }
-@keyframes daylight-wag {
+@keyframes daylight-brush {
   from {
-    transform: rotate(-14deg);
+    transform: rotate(-5deg);
   }
   to {
-    transform: rotate(16deg);
+    transform: rotate(6deg);
+  }
+}
+
+/* the opossum, swinging from a string by its tail */
+.daylight-hang {
+  position: absolute;
+  will-change: transform;
+  transform-origin: 50% 10.8%;
+  animation: daylight-hang 1.7s ease-in-out infinite alternate;
+}
+@keyframes daylight-hang {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
   }
 }
 
@@ -215,7 +239,7 @@
 }
 @keyframes daylight-launch {
   0% {
-    transform: rotate(var(--tilt));
+    transform: translate(0, 0) rotate(var(--tilt));
     opacity: 1;
   }
   30% {
@@ -276,4 +300,42 @@
 }
 .reduce-motion .daylight * {
   animation: none !important;
+}
+
+/* ---------- extras: things that aren't in the scene (see the end of daylight.js) ---------- */
+/* one of the children, swaying and up on tiptoe by turns */
+.daylight-kid {
+  will-change: transform;
+  transform-origin: 50% 96%;
+  animation: daylight-kid var(--d) ease-in-out infinite alternate;
+}
+.daylight-kid > svg,
+.daylight-wag > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes daylight-kid {
+  from {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-1.5%) rotate(0deg);
+  }
+  to {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+/* the dog's tail */
+.daylight-wag {
+  will-change: transform;
+  animation: daylight-wag 0.55s ease-in-out infinite alternate;
+}
+@keyframes daylight-wag {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
 }

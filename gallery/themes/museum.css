@@ -285,7 +285,7 @@
   }
 }
 
-/* the guard laughs, bobs up and down, and his cap flies up; his light goes all over the place */
+/* the guard laughs, bobs up and down, and the cap flies up; the light goes all over the place */
 .museum-behind:not(:empty) ~ .museum-guard {
   animation: museum-bob 0.5s ease-in-out infinite alternate;
 }

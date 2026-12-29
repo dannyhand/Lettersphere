@@ -145,7 +145,7 @@
 }
 @keyframes bc-kite {
   from {
-    transform: rotate(calc(var(--tilt) - 5deg));
+    transform: translate(0, 0) rotate(calc(var(--tilt) - 5deg));
   }
   to {
     transform: translate(var(--dx), var(--dy)) rotate(calc(var(--tilt) + 5deg));
@@ -164,41 +164,63 @@
     transform: rotate(11deg);
   }
 }
-/* one of the children on the hilltop, swaying and up on tiptoe by turns */
-.bc-kid {
+/* one of the two flying kites on the hilltop, rocking on its feet and up on tiptoe by turns */
+.bc-flyer {
+  position: absolute;
   will-change: transform;
-  transform-origin: 50% 96%;
-  animation: bc-kid var(--d) ease-in-out var(--delay) infinite alternate;
+  transform-origin: 50% 95%;
+  animation: bc-flyer var(--d) ease-in-out var(--delay) infinite alternate;
 }
-.bc-kid > svg,
-.bc-wag > svg,
+.bc-flyer > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* (their tails swing out of it) */
+}
+.bc-hang > svg,
 .bc-swing > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-@keyframes bc-kid {
+@keyframes bc-flyer {
   from {
-    transform: rotate(-2deg);
+    transform: translateY(0) rotate(-1.6deg);
   }
   50% {
-    transform: translateY(-1.5%);
+    transform: translateY(-1.5%) rotate(0deg);
   }
   to {
-    transform: rotate(2deg);
+    transform: translateY(0) rotate(1.6deg);
   }
 }
-/* the dog's tail */
-.bc-wag {
+/* its tail, swaying from where it grows */
+.bc-brush {
   will-change: transform;
-  animation: bc-wag 0.55s ease-in-out infinite alternate;
+  animation: bc-brush calc(var(--d) * 0.7) ease-in-out var(--delay) infinite alternate;
 }
-@keyframes bc-wag {
+@keyframes bc-brush {
   from {
-    transform: rotate(-14deg);
+    transform: rotate(-5deg);
   }
   to {
-    transform: rotate(16deg);
+    transform: rotate(6deg);
+  }
+}
+/* the opossum, swinging from a string by its tail */
+.bc-hang {
+  position: absolute;
+  will-change: transform;
+  transform-origin: 50% 10.8%;
+  animation: bc-hang 1.7s ease-in-out infinite alternate;
+}
+@keyframes bc-hang {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
   }
 }
 /* the win: a kite going up, swinging as it climbs */
@@ -209,7 +231,7 @@
 }
 @keyframes bc-launch {
   0% {
-    transform: rotate(var(--tilt));
+    transform: translate(0, 0) rotate(var(--tilt));
     opacity: 1;
   }
   30% {

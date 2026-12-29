@@ -113,6 +113,8 @@ change, or a new one is added.
   may use the page (`document`, `window`, CSS variables).
 - **A new theme** also needs a home for the pets: add it to the list it suits in
   `PETS` in `js/pets.js`. Without one, any pet can turn up there.
+- **A new pet**: "Adding a pet" in `TOOLS.md` lists all it needs, and
+  `node tools/check-pets.mjs` names what's missing.
 - **The pets' drawings** (`js/pet-art.js`) are made by `tools/pet-art.mjs`:
   change that, not the file. How they move is `js/pet-moves.js`; the tricks they
   learn are `js/pet-tricks.js`, what they wear `js/pet-wear.js` and what they ride
@@ -136,8 +138,9 @@ change, or a new one is added.
   too faint for a word in over twenty themes. Never fade words with `opacity`. Words
   that stand right on a background need the veil in `css/backgrounds.css`.
   `tools/claude/readable.py` measures all of this.
-- **After adding a theme**, or merging one, run `node tools/claude/counts.mjs --fix`: it
-  corrects the numbers of themes and tokens in the docs.
+- **After adding a theme or a pet**, or merging one, run
+  `node tools/claude/counts.mjs --fix`: it corrects the numbers of themes, tokens and
+  pets in the docs.
 - **New saved progress** (a localStorage key, through `Store` in
   `js/storage.js`) usually belongs in `BACKUP_KEYS` in `js/progress.js`, so
   backups and cloud saves carry it. "Reset everything" keeps only settings,
@@ -209,13 +212,17 @@ change, or a new one is added.
   runs it too): every key the code asks for must be in `en-US.js`.
 - Check the Gallery's themes with `node tools/check-gallery.mjs` (the release
   runs it too).
+- Check the pets with `node tools/check-pets.mjs` (the release runs it too).
 - Test in a browser (Playwright works well), on a phone-sized window as well
   as a big one, and check for errors in the console. **`tools/claude/` has scripts
   for this**, made in earlier sessions: pictures of any theme, screen, size and
   language, whether everything fits, unusual situations, a player who taps at
   random, the server with PHP, speed on a slowed-down browser, memory leaks,
-  functions without a comment, and more. "Tools for Claude" in `TOOLS.md` lists
-  them, and which to run for what. A new script worth keeping goes there too.
+  functions without a comment, sketches of a drawing, sheets of pictures to show
+  Danny, and more. "Tools for Claude" in `TOOLS.md` lists them, and which to run for
+  what. **Save any script that may be useful again**, as an option of the tool that's
+  nearest to it or as a new one: in `tools/` if a person is likely to use it, or else
+  in `tools/claude/`. Write it up in `TOOLS.md`.
 - **Every change to what players see must fit at every size, from 256 px wide**
   (a folded Galaxy Fold is 280px) up to desktop, including phone landscape (e.g.
   740×360): nothing overlapping, nothing cut off or running off the screen, and

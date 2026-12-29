@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
-"""Render the README screenshots into docs/screenshots/. Needs: pip install playwright && playwright install chromium"""
-import asyncio, json, mimetypes, pathlib, random, glob
+"""Render the README screenshots into docs/screenshots/: all five, or the ones named.
+
+    python3 tools/make-screenshots.py                    all of them
+    python3 tools/make-screenshots.py phone-play         only this one (or several)
+
+Needs: pip install playwright && playwright install chromium
+"""
+import asyncio, json, mimetypes, pathlib, random, glob, sys
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent; BASE='https://lettersphere.local/'
 OUT = ROOT/'docs/screenshots'
@@ -52,8 +58,9 @@ async def swipe(page, word):
 async def shot(browser, name, w, h, dpr, script, hash_, action=None, wait=900):
     """One screenshot, saved as docs/screenshots/<name>.png: a w x h window at pixel density dpr,
     storage filled by `script`, the game opened at #/<hash_>, then `action(page)` if there is
-    one.
+    one. Nothing, if only others were asked for.
     """
+    if sys.argv[1:] and name not in sys.argv[1:]: return
     ctx = await browser.new_context(viewport={'width':w,'height':h}, device_scale_factor=dpr, has_touch=False)
     await ctx.route(BASE+'**', serve); await ctx.add_init_script(f'if(!sessionStorage.done){{{script};sessionStorage.done=1}}')
     page = await ctx.new_page(); await page.goto(BASE+'index.html#/'+hash_); await page.wait_for_timeout(wait)
@@ -63,16 +70,18 @@ async def main():
     """Take the five README screenshots: three phone-sized (a level with a swipe under way, the
     Level Complete card, Level Select) and two tablet-sized levels.
     """
+    unknown = set(sys.argv[1:]) - {f.stem for f in OUT.glob('*.png')}
+    if unknown: raise SystemExit(f'There is no screenshot called {", ".join(unknown)}')
     async with async_playwright() as p:
         b = await p.chromium.launch()
         # phone 1: mid-level, Daylight, with a swipe in progress
         n=24; l=LV[n]
         async def midswipe(page):
-            """Start swiping the first four letters of the level's last word and stop with the
-            mouse still down, a little past the last letter, so the picture shows a swipe in
-            progress.
+            """Swipe a word and stop with the mouse still down, a little past its last letter, so
+            the picture shows a swipe in progress.
             """
-            w = l['words'][-1]['word'][:4]
+            # (a short word: above the wheel, a longer one would cover the raccoon's face)
+            w = 'yet'
             pts = await page.evaluate('''(word) => { const nodes=[...document.querySelectorAll('#wheel .letter')]; const used=new Set(); const out=[];
               for (const ch of word.toUpperCase()) { const n=nodes.find((x,i)=>x.textContent===ch && !used.has(i)); used.add(nodes.indexOf(n));
               const r=n.getBoundingClientRect(); out.push([r.left+r.width/2, r.top+r.height/2]); } return out; }''', w)

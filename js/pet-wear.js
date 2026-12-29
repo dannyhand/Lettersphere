@@ -1,4 +1,4 @@
-// What the pets can wear: 12 hats, 12 glasses and 12 scarves. Each is earned
+// What the pets can wear: a hat, glasses and a scarf from each of them. Each is earned
 // from one pet and then fits every pet (js/pets.js has the rules).
 //
 //   clothes(id, look)   the drawings of what's in `look`, placed to fit pet `id`
@@ -34,9 +34,21 @@ const FIT = {
   owl: { hat: [64, 15.5, 0, 1.12], eyes: [79, 42, 49, 41, 10.6, 1], scarf: [64, 64.5, 0, 1.62] },
   mouse: { hat: [45, 43.5, -20, 0.7], eyes: [43, 58, 29.5, 58, 6, 0.7], scarf: [51, 72, -22, 0.84] },
   parrot: { hat: [40, 9.5, -4, 0.94], eyes: [39.5, 24.5, 24.5, 21.5, 7, 0.5], scarf: [43, 43, 8, 1, 'back'] },
+  otter: { hat: [21, 30, -25, 0.94], eyes: [38.5, 40.8, 19.3, 49.8, 7, 0.95], scarf: [44, 66, -36, 0.96] },
+  skunk: { hat: [31, 76, 16, 0.72], eyes: [30.6, 90, 17, 84.2, 5.8, 0.78], scarf: [41, 99, -14, 0.7] },
+  goat: { hat: [47, 29, -5, 0.86], eyes: [51.7, 47.6, 31, 43.5, 7.6, 0.55], scarf: [57, 66, -27, 1.02] },
 };
 
 // ---------- hats ----------
+/** A little flower round (x, y), `r` across from its middle, its petals in `colour`. */
+const bloom = (x, y, r, colour) =>
+  [0, 1, 2, 3, 4]
+    .map((i) => {
+      // (a petal)
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      return dot(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.52, colour);
+    })
+    .join('') + dot(x, y, r * 0.4, '#ffd34d');
 const HATS = {
   // a captain's hat
   octopus:
@@ -133,6 +145,50 @@ const HATS = {
     box(-2.6, -12.6, 5.2, 4, 1.2, '#ffffff') +
     dot(-1.8, -15.6, 1.2, '#262a38') +
     dot(1.8, -15.6, 1.2, '#262a38'),
+  // a fishing hat, with a float on it
+  otter:
+    shape('M-14-5C-15-21-10-24 0-24S15-21 14-5Z', '#93a35c') +
+    shape('M5-23.4C12-22.4 15-18 14-5H8C10-13 10-20 5-23.4Z', '#75854a') +
+    shape('M-14.6-10C-7-7 7-7 14.6-10L14-4C7-1-7-1-14-4Z', '#4f5c31') +
+    shape('M-14-5C-20-3-25 0-28 5C-16 9.4 16 9.4 28 5C25 0 20-3 14-5C8-2-8-2-14-5Z', '#a6b76f') +
+    shape('M-28 5C-16 9.4 16 9.4 28 5C18 13-18 13-28 5Z', '#75854a') +
+    line('M-20.6 1.8C-8 5.6 8 5.6 20.6 1.8', '#7f8f52', 1.1, 'stroke-dasharray="2.2 2.2"') +
+    dot(7, -9, 4.4, '#ffffff') +
+    shape('M2.6-9A4.4 4.4 0 0 1 11.4-9Z', '#e4483f') +
+    line('M7-13.4V-16.4M7-4.6V-2.6', '#3b2f2a', 1.4),
+  // a ring of flowers
+  skunk:
+    line('M-21-3C-12 4.6 12 4.6 21-3', '#4f9d42', 3.4) +
+    // (leaves, up and down by turns)
+    [-19, -12.5, -3.5, 6.5, 15.5, 20.5]
+      .map((x, i) =>
+        put(x, 1.8 - (x / 21) ** 2 * 5, i % 2 ? 24 : -30, 1, oval(0, i % 2 ? -5.5 : 4, 2.3, 4.4, '#6fbf5a'))
+      )
+      .join('') +
+    [
+      [-16.5, -1.8, 4.4, '#b48cff'],
+      [16.5, -1.8, 4.4, '#ff6f7d'],
+      [-8.4, 0.6, 5, '#ffffff'],
+      [9, 0.5, 5, '#ffb03a'],
+      [0.3, 1.4, 5.8, '#ff8fc0'],
+    ]
+      .map((flower) => bloom(...flower))
+      .join(''),
+  // an alpine hat, with a feather
+  goat:
+    shape('M10-7C10-20 17-31 28-37C29-26 23-13 14-6Z', '#fff3dd') +
+    shape('M18.5-14C22-20 25.5-29 28-37C29-26 23-13 14-6Z', '#e9d3ae') +
+    line('M12-6C15-17 20-27 26.5-34.5', '#b98a52', 1.2) +
+    shape('M-14-4C-16-16-13-24-5-22.5C-1-21.4 2-21.4 5-23C12-25.5 16-16 14-4Z', '#3f8a55') +
+    shape('M5-23C12-25.5 16-16 14-4H8C10.5-11 9-19 5-23Z', '#2f6d42') +
+    shape('M-14.8-9C-7-6 7-6 14.8-9L14-4C7-1-7-1-14-4Z', '#ffcf4a') +
+    line(
+      'M-12-7.4l2.2 3M-7.5-6.2l1.8 3.2M-2.6-5.6l1.4 3.4M2.6-5.6l1 3.4M7.5-6.2l.8 3.3M12-7.4l.5 3',
+      '#c98a12',
+      1.1
+    ) +
+    shape('M-25-1C-21-6-16-6.6-14-5C-7-2 7-2 14-5C17-7 23-8 26-6C25 2 14 6 0 6S-22 4-25-1Z', '#38794b') +
+    shape('M-25-1C-14 4 14 4 26-6C25 2 14 6 0 6S-22 4-25-1Z', '#2a5f3a'),
 };
 
 // ---------- glasses ----------
@@ -322,6 +378,83 @@ const GLASSES = {
       n2(r),
       shape('M-1.1-.95C-.3-1.15 .6-1 1.15-.5 1.1 .8 .4 1.25-.1 1.2-.9 1-1.3 0-1.1-.95Z', '#20232e')
     ),
+  // seashells
+  otter: pair(
+    (r) => {
+      // (a fan from the shell's hinge, under the eye: its edge in five waves, and a line between two of them)
+      const ribs = [0, 1, 2, 3, 4, 5].map((i) => ((-152 + i * 24.8) * Math.PI) / 180);
+      /** The point `far` from the hinge, at the angle `a`. */
+      const at = (a, far) => `${n2(Math.cos(a) * r * far)} ${n2(r * 0.85 + Math.sin(a) * r * far)}`;
+      const edge = ribs.slice(1).map((a) => `Q${at(a - 0.216, 1.92)} ${at(a, 1.56)}`);
+      return (
+        shape(
+          `M${n2(-r * 0.3)} ${n2(r * 1.08)}L${at(ribs[0], 1.56)}${edge.join('')}L${n2(r * 0.3)} ${n2(r * 1.08)}Z`,
+          '#ffa28f',
+          `fill-opacity=".74" stroke="#e0574a" stroke-width="${n2(r * 0.22)}" stroke-linejoin="round"`
+        ) +
+        line(
+          ribs
+            .slice(1, -1)
+            .map((a) => `M${at(a, 0.7)}L${at(a, 1.42)}`)
+            .join(''),
+          '#e0574a',
+          r * 0.11
+        ) +
+        shine(r)
+      );
+    },
+    '#e0574a',
+    1.8
+  ),
+  // a disguise: thick glasses, a big nose and a moustache
+  skunk: (eyes) => {
+    const [x1, y1, x2, y2, r] = eyes;
+    const turn = (Math.atan2(y1 - y2, x1 - x2) * 180) / Math.PI;
+    const lenses = pair(
+      // (a thick round lens, and the eyebrow over it)
+      (q) =>
+        dot(0, 0, q * 1.15, '#ffffff', `fill-opacity=".3" stroke="#20232e" stroke-width="${n2(q * 0.36)}"`) +
+        line(
+          `M${n2(-q * 1.2)} ${n2(-q * 1.55)}Q0 ${n2(-q * 2.3)} ${n2(q * 1.2)} ${n2(-q * 1.55)}`,
+          '#4a2f22',
+          q * 0.62
+        ),
+      '#20232e',
+      2.6
+    )(eyes);
+    return (
+      lenses +
+      put(
+        (x1 + x2) / 2,
+        (y1 + y2) / 2,
+        turn,
+        n2(r),
+        shape(
+          'M0 1.5C-.9 .8-2.2 1.1-3 2.2C-2.2 2.9-.9 2.9 0 2.25C.9 2.9 2.2 2.9 3 2.2C2.2 1.1 .9 .8 0 1.5Z',
+          '#4a2f22'
+        ),
+        oval(0, 0.75, 0.72, 0.95, '#ff9f80'),
+        oval(-0.2, 0.45, 0.2, 0.3, '#ffd0bd')
+      )
+    );
+  },
+  // sunglasses with the mountains in them
+  goat: pair(
+    (r) =>
+      dot(0, 0, r * 1.17, '#ffb072', `stroke="#2a9a82" stroke-width="${n2(r * 0.3)}"`) +
+      put(
+        0,
+        0,
+        0,
+        n2(r),
+        dot(0.35, -0.4, 0.26, '#fff0c0'),
+        shape('M-1 .4L-.42-.5 0 .05 .4-.3 1 .4A1.08 1.08 0 0 1-1 .4Z', '#4a5a9a'),
+        shape('M-.42-.5L-.72-.03-.5-.12-.38 .02-.22-.2ZM.4-.3L.18-.1 .36-.12 .48 0 .62-.04Z', '#ffffff')
+      ) +
+      shine(r * 1.1),
+    '#2a9a82',
+    2.4
+  ),
 };
 
 // ---------- scarves ----------
@@ -420,6 +553,13 @@ const flake = (x, y) =>
     0.9
   );
 
+/** A little fish, swimming to the left. */
+const littleFish = (x, y) =>
+  shape(
+    `M${n2(x - 3.4)} ${n2(y)}Q${n2(x - 0.6)} ${n2(y - 4)} ${n2(x + 2.2)} ${n2(y)}L${n2(x + 4.4)} ${n2(y - 2)}V${n2(y + 2)}L${n2(x + 2.2)} ${n2(y)}Q${n2(x - 0.6)} ${n2(y + 4)} ${n2(x - 3.4)} ${n2(y)}Z`,
+    '#ffd9a0'
+  );
+
 const SCARVES = {
   octopus: scarf('#f4f8fd', '#24406e', stripes('#2f62b4')),
   penguin: scarf('#2f8fd0', '#ffffff', few(flake)),
@@ -441,6 +581,31 @@ const SCARVES = {
   owl: scarf('#1f7a78', '#f3e6c4', stripes('#f3e6c4')),
   mouse: scarf('#ffd34d', '#c98a12', knit('#c98a12')),
   parrot: scarf('#28b88a', '#ff5a4d', stripes('#ff5a4d', '#ffd34d', '#3f8fe8')),
+  otter: scarf('#17998f', '#ffd9a0', few(littleFish)),
+  // (its own white stripe, all the way along)
+  skunk: scarf('#33313d', '#ffffff', (end) =>
+    line(end ? 'M12.6 4L16.2 34' : 'M-25-2C-10 8.6 10 8.6 25-2', '#ffffff', 5.2)
+  ),
+  // edelweiss, and a bell
+  goat:
+    scarf(
+      '#b92f3a',
+      '#ffffff',
+      scatter(
+        (x, y) => shape(starPath(x, y, 3.5, 0.46, 6), '#ffffff') + dot(x, y, 1.1, '#ffd34d'),
+        [[13.5, 28.4]],
+        [
+          [-17, 1],
+          [-7, 5.2],
+          [4, 5.6],
+          [14, 2],
+        ]
+      )
+    ) +
+    dot(13, 12.5, 1.7, 'none', 'stroke="#c98a12" stroke-width="1.1"') +
+    shape('M7.6 23C8.6 21.5 8.3 14 13 14S17.4 21.5 18.4 23Z', '#ffc83d') +
+    shape('M14.5 14.3C16.9 15.6 17.5 21.6 18.4 23H15C15.8 20 15.6 16.6 14.5 14.3Z', '#e09a12') +
+    dot(13, 24, 1.7, '#8a5a00'),
 };
 
 // ---------- putting them on ----------

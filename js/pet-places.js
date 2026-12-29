@@ -49,7 +49,8 @@ let run = 0; // counts refreshes: an older one still loading gives way
 
 /**
  * The squares a pet can stand on: { key, r, c, el, top (on the first row),
- * roomy, left and right (is there room beside it there?) }.
+ * roomy, left and right (is there room beside it there?), floor ({ left, right }:
+ * and a square to put something on, for the tricks that do) }.
  */
 function spots() {
   /** Is there a letter square here? */
@@ -61,7 +62,8 @@ function spots() {
     const roomy = !taken(r - 1, c - 1) && !taken(r - 1, c + 1) && !taken(r - 2, c);
     const left = c > 0 && !taken(r - 1, c - 1);
     const right = c < board.level.cols - 1 && !taken(r - 1, c + 1);
-    out.push({ key, r, c, el: cell.el, top: r === 0, roomy, left, right });
+    const floor = { left: left && taken(r, c - 1), right: right && taken(r, c + 1) };
+    out.push({ key, r, c, el: cell.el, top: r === 0, roomy, left, right, floor });
   }
   return out;
 }
@@ -86,7 +88,8 @@ const any = (list) => list[Math.floor(Math.random() * list.length)];
 
 /** Put a pet on its spot: its box is `size` squares wide, with its feet on the square's top edge. */
 function stand(it) {
-  const { el } = it.spot;
+  const { el, floor } = it.spot;
+  it.pet.floor = floor;
   const w = el.offsetWidth;
   const box = w * size;
   const s = it.pet.el.style;
@@ -153,7 +156,10 @@ function hop(it) {
   const free = list
     .filter((s) => onBoard.every((o) => (o === it ? s.key !== it.spot.key : apart(o.spot, s) >= 1.5)))
     .sort((a, b) => apart(it.spot, a) - apart(it.spot, b));
-  const to = any(free.slice(0, 4)); // one of the nearest few
+  // one of the nearest few; or, for a trick that needs more floor than there is
+  // here, the nearest two with a square on both sides
+  const wide = it.pet.needsRoom ? free.filter((s) => s.floor.left && s.floor.right) : [];
+  const to = any(wide.length ? wide.slice(0, 2) : free.slice(0, 4));
   if (!to) return;
   const { el } = it.pet;
   const from = { x: el.offsetLeft, y: el.offsetTop };
@@ -180,7 +186,8 @@ function hop(it) {
 
 // ---------- on the menu ----------
 // The places under the logo, filled in this order: right of it, left of it,
-// and in front of it. All of them stand on the game's name.
+// and in front of it. All of them stand on the game's name: the first two at its
+// ends, so there's only floor on one side of them.
 const MENU_SPOTS = ['right', 'left', 'middle'];
 let onMenu = [];
 
@@ -201,9 +208,11 @@ function fillMenu({ Pet, petPalette }, ids) {
   clearMenu();
   const box = document.getElementById('menu-pets');
   ids.forEach((id, i) => {
+    // (each in a place of its own, turned toward the middle)
     const pet = new Pet(id, petLook(id));
     pet.el.classList.add(`at-${MENU_SPOTS[i]}`);
     pet.face(MENU_SPOTS[i] === 'left');
+    pet.floor = { left: MENU_SPOTS[i] !== 'left', right: MENU_SPOTS[i] !== 'right' };
     pet.el.addEventListener('click', () => pet.pat());
     box.append(pet.el);
     onMenu.push(pet);

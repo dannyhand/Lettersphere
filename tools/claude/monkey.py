@@ -7,6 +7,7 @@ a page out of the window, a number that isn't one, a timer that runs where it sh
     python3 tools/claude/monkey.py --seeds 10-20 --engine webkit
     python3 tools/claude/monkey.py --app android
     python3 tools/claude/monkey.py --controller                    half of it with a controller
+    python3 tools/claude/monkey.py --themes lilac                  players who have this theme on, after a change to it
 
 A player's number (its seed) decides all it does, so the same one can be sent in again: with
 --seeds 7-7 the seventh. What it did just before something went wrong is printed, and a picture of
@@ -68,16 +69,20 @@ THINGS = r"""() => [...document.querySelectorAll('button, a[href], input, select
 })"""
 
 
-def someone(dice):
-    """A player to start with: their save, and what kind of player it is, in words."""
-    kind = dice.choice(['new', 'early', 'late', 'at the end', 'out of hints'])
+def someone(dice, themes):
+    """A player to start with: their save, and what kind of player it is, in words. themes: they have one of
+    these on (None: any of THEMES).
+    """
+    kind = dice.choice(['new', 'early', 'late', 'at the end', 'out of hints'][1 if themes else 0 :])  # (a new one has the first theme)
     lang = dice.choice(['en-US', 'es'])
     if kind == 'new':
         return {'settings': {'theme': 'midnight', 'language': lang}}, kind
     level = {'early': dice.randrange(3, 60), 'late': dice.randrange(100, 1900), 'at the end': dice.choice([1999, 2000, 2001]), 'out of hints': 15}[kind]
-    pets = lib.PETS[: dice.randrange(13)]
-    save = lib.save(theme=dice.choice(THEMES), lang=lang, level=level, stars=min(level, 1999) * 11, pets=pets, out=pets[:3],
-                    perks=lib.PERKS if dice.random() < 0.6 else [], settings={'themeShuffle': dice.random() < 0.4})
+    pets = dice.sample(lib.PETS, dice.randrange(len(lib.PETS) + 1))
+    save = lib.save(theme=dice.choice(themes or THEMES), lang=lang, level=level, stars=min(level, 1999) * 11, pets=pets, out=pets[:3],
+                    perks=lib.PERKS if dice.random() < 0.6 else [], settings={'themeShuffle': dice.random() < 0.4 and not themes})
+    if themes:
+        save['themeTokens']['free'] = themes  # (theirs without the Shop's pack too)
     if dice.random() < 0.5 or kind == 'out of hints':
         save['storePack'] = False
         save['wallet'] = {'points': 9.75, 'freeHints': 0 if kind == 'out of hints' else dice.choice([1, 12]), 'earned': 3, 'rockets': dice.choice([0, 1])}
@@ -162,7 +167,7 @@ async def with_controller(page, dice, pad):
 async def player(a, seed):
     """One player at random. Returns how many times something was wrong."""
     dice = random.Random(seed)
-    save, kind = someone(dice)
+    save, kind = someone(dice, a.themes)
     found, did = 0, []
     async with lib.browser(a.engine, dice.choice(SIZES), app=a.app) as (page, problems):
 
@@ -220,6 +225,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--seeds', default='1-4', help='the numbers of the first player and the last: 1-4')
     p.add_argument('--steps', type=int, default=250)
+    p.add_argument('--themes', type=lambda ids: ids.split(','), help='only these on, with commas between (any of a few)')
     p.add_argument('--engine', default='chromium', choices=['chromium', 'firefox', 'webkit'])
     p.add_argument('--app', choices=['android', 'desktop'], help='the game as it is in that app')
     p.add_argument('--controller', action='store_true', help='most of the steps with a controller (a stand-in for one)')
