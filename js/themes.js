@@ -14,6 +14,8 @@
 //   cell-empty  unsolved crossword squares cell-filled / cell-text  solved squares
 //   wheel-bg / wheel-letter               the letter circle
 //   shadow-color  "r, g, b" used for soft shadows
+// Words in some of these colours would be too faint on some of the others, so
+// textColours() below makes more from them, for text: --accent-ink, --muted-2...
 
 import { Native } from './native.js';
 import { tr } from './i18n.js';
@@ -1343,6 +1345,83 @@ export function getTheme(id) {
   return THEMES.find((t) => t.id === id) || THEMES.find((t) => t.id === 'midnight');
 }
 
+// ---------------- colours for text ----------------
+
+/** How bright a colour ("#rrggbb") is to the eye, from 0 to 1. */
+function brightness(hex) {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    // (each part of it as an amount of light: a screen's numbers aren't that)
+    const part = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The contrast between two colours, from 1 (the same) to 21 (black on white), as the web's guidelines (WCAG) work it out. */
+function contrast(one, other) {
+  const [dark, light] = [brightness(one), brightness(other)].sort((a, b) => a - b);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** A colour with some of another in it (`much`: 0 to 1). */
+function blend(colour, other, much) {
+  /** Its red, green or blue: the two digits from there on. */
+  const part = (at) => {
+    const [a, b] = [colour, other].map((hex) => parseInt(hex.slice(at, at + 2), 16));
+    return Math.round(a + (b - a) * much)
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${part(1)}${part(3)}${part(5)}`;
+}
+
+/**
+ * A colour that small text can be read in on each of `behind`: the colour itself if it has the 4.5 to 1
+ * that the guidelines ask for, or else with as little of the text colour in it as that takes.
+ */
+function toRead(colour, text, ...behind) {
+  for (let much = 0; much < 1; much += 0.04) {
+    const ink = blend(colour, text, much);
+    if (behind.every((back) => contrast(ink, back) >= 4.5)) return ink;
+  }
+  return text;
+}
+
+/**
+ * A colour for words that are switched off: the quiet one, faded toward a card's by a quarter of its
+ * contrast, but not so far that it can't be read. (In High contrast by more, or it would look the same.)
+ */
+function toFade({ muted, surface }) {
+  const least = Math.min(9, Math.max(3.6, contrast(muted, surface) * 0.75));
+  let faint = muted;
+  for (let much = 0; much < 1; much += 0.04) {
+    const ink = blend(muted, surface, much);
+    if (contrast(ink, surface) < least) break;
+    faint = ink;
+  }
+  return faint;
+}
+
+/**
+ * The colours a theme's words are written in, where its own would be too faint. (Its own are chosen for
+ * their looks: a yellow accent makes a fine button, but not a word on white.)
+ *   muted        quiet text on a card or the page     muted-2      the same on surface-2
+ *   accent-ink   a word in the accent on a card       accent-2-ink  one in the second accent
+ *   accent-2-text  text drawn on accent-2             off          words that are switched off
+ */
+function textColours(vars) {
+  const { bg, surface, text, muted, accent } = vars;
+  const second = vars['accent-2'];
+  return {
+    muted: toRead(muted, text, bg, surface),
+    'muted-2': toRead(muted, text, vars['surface-2']),
+    'accent-ink': toRead(accent, text, bg, surface),
+    'accent-2-ink': toRead(second, text, surface),
+    'accent-2-text': contrast(second, '#1c1c1c') >= contrast(second, '#ffffff') ? '#1c1c1c' : '#ffffff',
+    off: toFade(vars),
+  };
+}
+
 /**
  * Show a theme, given its id (an unknown one: Midnight) or, for one of EXTRAS, the theme itself: its
  * colours become CSS variables on <html> (--bg, --accent...), which the whole stylesheet uses. The
@@ -1351,7 +1430,8 @@ export function getTheme(id) {
 export function applyTheme(which) {
   const theme = which?.vars ? which : getTheme(which);
   const root = document.documentElement;
-  for (const [k, v] of Object.entries(theme.vars)) root.style.setProperty('--' + k, v);
+  const colours = { ...theme.vars, ...textColours(theme.vars) };
+  for (const [k, v] of Object.entries(colours)) root.style.setProperty('--' + k, v);
   root.style.colorScheme = theme.scheme; // browser widgets (scrollbars, inputs) match
   root.dataset.theme = theme.id; // lets CSS add extras for some themes (outlines, glow)
   root.toggleAttribute('data-premium', theme.premium); // the token themes: a lighter veil

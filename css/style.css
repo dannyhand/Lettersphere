@@ -55,7 +55,14 @@ html.text-wait body {
   --wheel-bg: #1a2338;
   --wheel-letter: #eef2fb;
   color-scheme: dark;
-  --danger: #e5484d;
+  /* (for words: js/themes.js, textColours) */
+  --muted-2: #8f9ab3;
+  --muted-firm: color-mix(in srgb, var(--muted) 45%, var(--text)); /* quiet words over a scene */
+  --accent-ink: #5d8bff;
+  --accent-2-ink: #ffc145;
+  --accent-2-text: #1c1c1c;
+  --off: #7c879f;
+  --danger: #d6363c;
   --shadow-color: 0, 0, 0;
   --shadow: 0 2px 6px rgba(var(--shadow-color), 0.14);
   --shadow-sm: 0 1px 3px rgba(var(--shadow-color), 0.16);
@@ -240,7 +247,6 @@ svg.star-solid {
 }
 .btn-primary small {
   color: var(--accent-text);
-  opacity: 0.8;
 }
 .btn-big {
   min-height: 72px;
@@ -253,7 +259,7 @@ svg.star-solid {
 /* a second choice under an accent-coloured first one: outlined, not filled */
 .btn-second {
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-ink);
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
@@ -513,6 +519,11 @@ svg {
 .text-input:focus {
   border-color: var(--accent);
 }
+/* (as quiet as other notes: the browser's own colour is fainter, and the same in every theme) */
+.text-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 
 .footer {
   display: flex;
@@ -530,7 +541,7 @@ svg {
   font-weight: 600;
 }
 .footer a:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .footer-links {
   display: flex;
@@ -538,7 +549,7 @@ svg {
   gap: 6px 16px;
 }
 .update-result a {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
@@ -751,7 +762,7 @@ svg {
 }
 .cell.hinted {
   background: var(--surface);
-  color: var(--accent);
+  color: var(--accent-ink);
   box-shadow:
     inset 0 0 0 2px var(--accent),
     var(--shadow-sm);
@@ -838,14 +849,14 @@ svg {
 }
 .preview.bonus {
   background: var(--accent-2);
-  color: #1c1c1c;
+  color: var(--accent-2-text);
 }
 .preview.bad {
   animation: shake 0.35s ease;
-  background: var(--muted);
 }
-.preview.dupe {
+.preview:is(.bad, .dupe) {
   background: var(--muted);
+  color: var(--bg);
 }
 @keyframes shake {
   20%,
@@ -980,7 +991,7 @@ svg {
 }
 #btn-hint {
   background: var(--accent-2);
-  color: #1c1c1c;
+  color: var(--accent-2-text);
 }
 #btn-hint.has-free {
   box-shadow:
@@ -1138,28 +1149,38 @@ svg {
 }
 /* its words would be lost over a bright win: they get a glow in the page's own
    darkness (or lightness), and the quiet ones are nearly as strong as the rest */
-#win-overlay.see-through .win-card {
+#win-overlay.see-through .win-card,
+[data-screen='themes'].see-through .card {
   --glow: color-mix(in srgb, var(--bg) 45%, #000);
   text-shadow:
     0 1px 2px var(--glow),
+    0 0 3px var(--glow),
     0 0 7px var(--glow),
     0 0 12px var(--glow);
 }
-:root[data-scheme='light'] #win-overlay.see-through .win-card {
+:root[data-scheme='light'] :is(#win-overlay.see-through .win-card, [data-screen='themes'].see-through .card) {
   --glow: color-mix(in srgb, var(--bg) 40%, #fff);
 }
-#win-overlay.see-through .win-card :is(button, .win-stats) {
+#win-overlay.see-through .win-card :is(button, .win-stats),
+[data-screen='themes'].see-through .card :is(.btn, .theme-swatch, .perk) {
   text-shadow: none;
 }
-#win-overlay.see-through :is(.win-level, .win-star-count, .win-note) {
+#win-overlay.see-through :is(.win-level, .win-star-count, .win-note),
+[data-screen='themes'].see-through .card > :is(.label, .muted),
+[data-screen='themes'].see-through #theme-groups .label {
   color: color-mix(in srgb, var(--muted) 25%, var(--text));
 }
-/* (the smallest gets something to stand on as well: a shadow all round it, not
+/* (the smallest get something to stand on as well: a shadow all round them, not
    padding, so nothing moves when the card turns solid) */
-#win-overlay.see-through .win-note:not(:empty) {
+#win-overlay.see-through .win-note:not(:empty),
+[data-screen='themes'].see-through #theme-groups .label {
   --under: color-mix(in srgb, var(--bg) 60%, transparent);
   background-color: var(--under);
   box-shadow: 0 0 0 5px var(--under);
+}
+[data-screen='themes'].see-through #theme-groups .label {
+  width: fit-content; /* (as wide as its words, which stay where they are) */
+  border-radius: 1px;
 }
 /* ...and the game behind it steps aside too, so the card floats over just the
    background (as in Options). It comes back when the card turns solid again,
@@ -1241,7 +1262,7 @@ svg {
   transform: rotate(90deg);
 }
 .win-dud .btn:disabled {
-  opacity: 0.5;
+  color: var(--muted);
   cursor: default;
 }
 .win-dud small {
@@ -1272,7 +1293,7 @@ svg {
   z-index: 30;
   padding: 8px 16px;
   border-radius: 19px; /* a pill on one line, rounded corners on two */
-  /* the letter wheel's look: its colour and letters, see-through like it
+  /* the letter wheel's look: its colour and letters, and a little see-through
      when the theme's background is on (backgrounds.css, body.bg-on) */
   background: var(--wheel-bg);
   color: var(--wheel-letter);
@@ -1500,7 +1521,7 @@ svg {
   font-size: 17px;
 }
 .dict-link {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
@@ -1747,11 +1768,11 @@ svg {
 }
 .lvl-tile.perfect {
   background: var(--accent-2);
-  color: #1c1c1c;
+  color: var(--accent-2-text);
 }
 .lvl-tile.perfect .tile-stars,
 .lvl-tile.perfect .tile-stars svg {
-  color: #1c1c1c;
+  color: var(--accent-2-text);
 }
 .lvl-tile.current {
   background: var(--accent);
@@ -1783,8 +1804,10 @@ svg {
   animation: none;
   opacity: 1;
 }
+/* (see-through, but only the tile: its number has the scene behind it, and still has to be read) */
 .lvl-tile.locked {
-  opacity: 0.4;
+  background: color-mix(in srgb, var(--surface) 45%, transparent);
+  color: var(--off);
   cursor: default;
   box-shadow: none;
 }
@@ -2459,7 +2482,7 @@ body.big-letters .preview {
   font-size: 22px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .def-body p {
   margin: 0 0 6px;
@@ -2481,7 +2504,7 @@ body.big-letters .preview {
   font-size: 16px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .def-credit {
   margin: 0;
@@ -2554,7 +2577,7 @@ body.big-letters .preview {
   margin: 8px 0 0;
 }
 #bonus-list .chip-before {
-  opacity: 0.55;
+  color: var(--muted-2);
 }
 
 /* two buttons side by side (win card: Share + Main menu) */
@@ -2700,7 +2723,7 @@ body.big-letters .preview {
   opacity: 1;
 }
 [data-theme='contrast'] .lvl-tile.locked {
-  opacity: 0.55;
+  border-color: var(--off);
 }
 [data-theme='contrast'] .ring-bg {
   stroke: #555;
@@ -2723,6 +2746,11 @@ body.big-letters .preview {
 }
 [data-theme='contrast'] .global-seg button:not(.on) {
   padding: 5px 2px; /* (the line takes the room of the rest) */
+}
+[data-theme='contrast'] .perk .btn:disabled {
+  background: #000000;
+  border: 2px solid var(--off);
+  color: var(--off);
 }
 [data-theme='contrast'] .switch:not(:checked) {
   background: #000000;
@@ -2987,8 +3015,7 @@ body.neon-everywhere .glow-layer {
 }
 .cal-day:disabled {
   background: transparent;
-  color: var(--muted);
-  opacity: 0.45;
+  color: var(--off);
   cursor: default;
 }
 .cal-day.today {
@@ -3005,7 +3032,7 @@ body.neon-everywhere .glow-layer {
   top: 1px;
   font-size: 10px;
   font-weight: 900;
-  color: var(--accent-2);
+  color: var(--accent-2-ink);
 }
 .cal-day.current.solved::after {
   color: var(--accent-text);
@@ -3015,7 +3042,7 @@ body.neon-everywhere .glow-layer {
   margin: 0;
 }
 .cal-card .btn:disabled {
-  opacity: 0.45;
+  color: var(--off);
   cursor: default;
 }
 /* short screens (landscape phones): flatter day buttons so the whole calendar fits */
@@ -3175,7 +3202,7 @@ svg.flame {
 }
 /* "Tap to show": quieter, in the body font */
 .cloud-code.hidden-code {
-  color: var(--muted);
+  color: var(--muted-2);
   font-family: inherit;
   font-weight: 600;
   font-size: 16px;
@@ -3200,8 +3227,7 @@ svg.flame {
   color: var(--text);
 }
 .cloud-load .text-input::placeholder {
-  color: var(--muted);
-  opacity: 1;
+  color: var(--muted-2);
 }
 .cloud-load .text-input:focus {
   border-color: var(--accent);
@@ -3244,10 +3270,9 @@ svg.flame {
 }
 /* "Tap to show": quieter and without the wide digit spacing */
 .player-id .text-input::placeholder {
-  color: var(--muted);
+  color: var(--muted-2);
   font-weight: 600;
   letter-spacing: normal;
-  opacity: 1;
 }
 #player-id-note {
   font-size: 11px;
@@ -3270,7 +3295,10 @@ svg.flame {
   font-weight: 800;
 }
 /* levels not beaten yet: listed for their leaderboards, a little quieter */
-.score-card.unbeaten:not(.open) .score-head {
+.score-card.unbeaten:not(.open) .score-head .lvl {
+  color: var(--muted);
+}
+.score-card.unbeaten:not(.open) .score-head svg {
   opacity: 0.6;
 }
 /* two icon buttons at the right of a top bar (Scores: daily scores + back to top) */
@@ -3355,6 +3383,7 @@ a.btn {
   font-weight: inherit; /* (as heavy as every button's words, not more) */
 }
 .gallery-link small {
+  color: var(--muted-2);
   text-wrap: balance; /* (on a narrow phone, no word is left alone on a line) */
 }
 .gallery-link svg {
@@ -3521,7 +3550,7 @@ a.btn {
 }
 .token-row b {
   font-size: 18px;
-  color: var(--accent-2);
+  color: var(--accent-2-ink);
 }
 #tok-note {
   margin: 0;
@@ -3565,7 +3594,7 @@ a.btn {
 }
 .perk.owned .perk-icon {
   background: var(--accent-2);
-  color: var(--bg);
+  color: var(--accent-2-text);
 }
 .perk-icon svg {
   width: 18px;
@@ -3592,7 +3621,7 @@ a.btn {
   }
 }
 .perk-about {
-  color: var(--muted);
+  color: var(--muted-2);
   font-size: 13px;
   line-height: 1.35;
 }
@@ -3608,6 +3637,7 @@ a.btn {
   font-weight: 800;
   font-size: 15px;
   margin-left: 4px;
+  color: var(--accent-2-ink);
 }
 .token-mini svg {
   display: block;
@@ -3615,8 +3645,15 @@ a.btn {
   height: 18px;
   stroke-width: 1.8;
 }
+/* (what can't be bought yet: its words say what's missing, so they're quiet, but
+   not faint; and nothing glows round it) */
 .perk .btn:disabled {
-  opacity: 0.55;
+  background-color: var(--surface-2);
+  color: var(--muted-2);
+}
+.perk .btn:disabled,
+:root body.neon-everywhere .perk .btn:disabled {
+  box-shadow: var(--shadow-sm);
 }
 /* a confirm box's text keeps its line breaks, and a long code wraps (the
    debug details after a failed Play Games sign-in) */
@@ -3667,7 +3704,7 @@ a.btn {
   font-weight: 800;
   line-height: 1.4;
   background: var(--accent-2);
-  color: var(--bg);
+  color: var(--accent-2-text);
 }
 /* picture | name over chips; on a narrow phone the chips get the full width */
 .shop-top {
@@ -3817,7 +3854,7 @@ a.btn {
 .bonus-left {
   margin: 0;
   font-weight: 800;
-  color: color-mix(in srgb, var(--accent-2) 70%, var(--text));
+  color: var(--accent-2-ink);
 }
 
 /* Golden Letters perk: the wheel's letters in gold, in an Art Deco lettering
@@ -4123,7 +4160,7 @@ body.golden-letters .letter.ghost:not(.sel) {
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 40%, transparent);
 }
 .achieve:not(.got) .achieve-text b {
-  color: color-mix(in srgb, var(--text) 75%, var(--surface));
+  color: var(--muted-firm);
 }
 .achieve-text {
   flex: 1;
@@ -4141,7 +4178,7 @@ body.golden-letters .letter.ghost:not(.sel) {
 }
 .achieve-when {
   font-weight: 700;
-  color: color-mix(in srgb, var(--accent-2) 70%, var(--text)) !important;
+  color: var(--accent-2-ink) !important;
 }
 .achieve-bar {
   display: block;
@@ -4521,9 +4558,7 @@ body.left-handed .right-bottom {
   padding: 4px 9px;
   border-radius: 999px;
   background: var(--accent-2);
-  /* dark as on the Hint button (the same colour), or white where a theme's
-     glow colour is dark: --ink is set by placeShopTip */
-  color: var(--ink, #1c1c1c);
+  color: var(--accent-2-text);
   font-size: 10.5px;
   font-weight: 800;
   line-height: 1.3;
@@ -4969,7 +5004,7 @@ body.help-new .stat-help svg {
   line-height: 1.45;
 }
 .help-list li::marker {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .help-row {
   display: grid;
@@ -5003,7 +5038,7 @@ body.help-new .stat-help svg {
 }
 .help-btn.hint {
   background: var(--accent-2);
-  color: #1c1c1c;
+  color: var(--accent-2-text);
 }
 .help-btn.rocket {
   background: var(--accent);
@@ -5072,7 +5107,7 @@ body.help-new .stat-help svg {
 }
 .help-sq.hinted {
   background: var(--bg);
-  color: var(--accent);
+  color: var(--accent-ink);
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 .help-sq.bulb::after,
@@ -5954,7 +5989,7 @@ body.help-new .stat-help svg {
   justify-content: center;
   gap: 10px;
   margin: 12px 0;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .pad-ask span {
   display: grid;

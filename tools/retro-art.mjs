@@ -8,7 +8,7 @@
 //
 // and for both, --rt-gold (the hint and rocket buttons), --rt-grain (a tile of
 // light and dark specks, laid over a colour to look like stone) and --rt-ring (a
-// lit tube in the wheel's groove, for the Neon Everywhere perk).
+// lit tube along the wheel's rim, for the Neon Everywhere perk).
 //
 //   node tools/retro-art.mjs           write them
 //   node tools/retro-art.mjs --check   only say whether they're up to date
@@ -118,14 +118,16 @@ function wheel({ line, rim, face }, n = 96, sides = 24) {
 }
 
 /**
- * A lit tube lying in the wheel's groove, and its light on the stone either side. n: how many dots
- * a side; sides: how many the wheel has.
+ * A lit tube lying along the middle of the wheel's rim, and its light on the stone either side.
+ * (No further in: the letters come up to the rim, and they're the same yellow.) n: how many dots a
+ * side; sides: how many the wheel has.
  */
 function ring(n = 96, sides = 24) {
   const mid = (n - 1) / 2;
+  // (a dot's colour: the less light, the further it is from the middle of the tube)
   return png(n, n, (x, y) => {
     const [, d] = fromMiddle(x, y, mid, sides);
-    const off = Math.abs(d - (mid - 7.8)); // from the middle of the groove
+    const off = Math.abs(d - (mid - 4.2)); // (where the middle of the rim is)
     if (off < 0.8) return [255, 246, 170];
     if (off < 1.8) return [255, 196, 60, 150];
     return off < 3 ? [255, 176, 40, 70] : null;
