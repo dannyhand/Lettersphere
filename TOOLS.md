@@ -608,7 +608,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures; and `fits.py` |
 | Text that's new or in another place, or a colour that text is in | `readable.py --themes all --only` that page (all the pages take two hours) |
-| A new theme, or its colours | `readable.py` for it, and `counts.mjs --fix` |
+| A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` (and `cost.py` where that's slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
@@ -778,14 +778,24 @@ that it can't run by itself; the top of the file says what was wrong each time.
 ### busy.py: does a theme keep the browser busy?
 
 ```
-python3 tools/claude/busy.py --themes all               at rest, and in the win
+python3 tools/claude/busy.py --themes all               by itself, in play, and in the win
 python3 tools/claude/busy.py --themes sage --who        and which of its animations it is
+python3 tools/claude/busy.py --themes sage --unseen     what glows where nobody can see it
 ```
 
-Counts how often the browser works out all of its layers again in four seconds: a
-number that doesn't depend on how fast the computer is. At rest it should be nearly
-0; 240 is once in every frame, which wears down a phone's battery. The top of the
-file says what was wrong each time.
+Three counts of four seconds each, which don't depend on how fast the computer is:
+
+- **By itself**: the frames that the page makes while nobody plays. Nearly every
+  theme has 0, so the page can sleep. Castle and Treasure have 48, as they're
+  painted 12 times a second. Near 240 it never sleeps, which wears down a battery.
+- **In play** and **in its win**: how often the browser works out all of its layers
+  again while something else moves, such as the line that follows a finger. In play
+  it should be nearly 0. 240 is once in every frame, and makes each swipe more work.
+
+The top of the file says what was wrong each time. Usually it's a glow that lies
+just outside the window, and whether there is one depends on the window's size
+(`--sizes`). `--unseen` looks for those at seven sizes, in about 15 seconds a theme:
+run it for a new theme.
 
 ### keyframes.py: animations written in the slow way
 

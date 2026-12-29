@@ -301,6 +301,8 @@ function drawWin(r, W, H) {
         x / W,
         r() < 0.6 ? PALE : r() < 0.5 ? SKY_BLUE : TEAL,
       ]),
+    W,
+    H,
     { secs: 1.6, o: 1, dur: 2.2 }
   );
   // the carp, and its light in the water
@@ -1005,12 +1007,17 @@ const ring = (x, y, q) =>
  * As litWave, for shapes that aren't boxes. Each is [its corners ([x, y] in
  * px), f (0..1, how far along the wave it lights), its colour]. (Boxes cut to
  * shape with clip-path came up at full strength in Safari's engine, however
- * faint their layer was.)
+ * faint their layer was.) Shapes that are wholly outside the window (W x H)
+ * are left out: to the browser, a layer with nothing but those isn't one, and it
+ * then looks at all the others again in every frame of the win.
  */
-function litShapes(shapes, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
+function litShapes(shapes, W, H, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
   const STEPS = 30;
   const steps = new Map(); // step -> { d: colour -> path, box: [left, top, right, bottom] }
   for (const [pts, f, colour] of shapes) {
+    const [xs, ys] = [0, 1].map((i) => pts.map((at) => at[i]));
+    if (Math.max(...xs) <= 0 || Math.min(...xs) >= W || Math.max(...ys) <= 0 || Math.min(...ys) >= H)
+      continue;
     const step = Math.round(Math.min(Math.max(f, 0), 1) * STEPS);
     if (!steps.has(step)) steps.set(step, { d: {}, box: [Infinity, Infinity, -Infinity, -Infinity] });
     const { d, box } = steps.get(step);

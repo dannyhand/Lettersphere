@@ -178,30 +178,23 @@
     transform: translate(var(--dx), var(--dy));
   }
 }
-/* two pictures of its wings, in turn */
-.bo-flap,
-.bo-flap2 {
-  animation: bo-flap var(--d) step-end infinite;
+/* two pictures of it side by side, its wings out and its wings down: an opening the size of one shows
+   them in turn */
+.bo-wings {
+  position: absolute;
+  overflow: hidden;
 }
-.bo-flap2 {
-  animation-name: bo-flap2;
+.bo-flap {
+  position: absolute;
+  animation: bo-flap var(--d) step-end infinite;
 }
 @keyframes bo-flap {
   0% {
-    opacity: 1;
+    transform: translateX(0);
   }
   50%,
   100% {
-    opacity: 0;
-  }
-}
-@keyframes bo-flap2 {
-  0% {
-    opacity: 0;
-  }
-  50%,
-  100% {
-    opacity: 1;
+    transform: translateX(-50%);
   }
 }
 .bo-float {
@@ -235,7 +228,7 @@
 @keyframes bo-ghost {
   0% {
     opacity: 0;
-    transform: scale(0.82);
+    transform: translate(0, 0) scale(0.82);
   }
   10%,
   66% {
@@ -244,7 +237,7 @@
   78%,
   100% {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy));
+    transform: translate(var(--dx), var(--dy)) scale(1);
   }
 }
 .bo-bob {
@@ -278,9 +271,6 @@
 }
 :root.reduce-motion #bg .bo-bat {
   transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
-}
-:root.reduce-motion #bg .bo-flap2 {
-  opacity: 0;
 }
 
 /* ---------- the win ---------- */
@@ -338,15 +328,18 @@
 }
 @keyframes bo-hop {
   from {
-    transform: scale(1.05, 0.93);
+    transform: translateY(0) scale(1.05, 0.93);
   }
   to {
     transform: translateY(-26%) scale(0.98, 1.03);
   }
 }
-/* those that were out by themselves have gone to the ball */
+/* those that were out by themselves have gone to the ball (and wait where they were, as nobody sees them) */
 .bo-loners:has(~ .bg-win) {
   animation: bo-away 4s linear;
+}
+.bo-loners:has(~ .bg-win) :is(.bo-ghost, .bo-bob) {
+  animation-play-state: paused;
 }
 @keyframes bo-away {
   0%,
@@ -393,10 +386,15 @@
 .bo-out {
   animation: bo-out 1.9s ease-in var(--t) both;
 }
+/* (they beat their wings only while they can be seen) */
+.bo-out .bo-flap {
+  animation-delay: var(--t);
+  animation-iteration-count: 12;
+}
 @keyframes bo-out {
   0% {
     opacity: 0;
-    transform: scale(0.3);
+    transform: translate(0, 0) scale(0.3);
   }
   8% {
     opacity: 1;
@@ -434,7 +432,7 @@
 @keyframes bo-note {
   0% {
     opacity: 0;
-    transform: scale(0.4);
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
   }
   16%,
   62% {
@@ -442,7 +440,7 @@
   }
   100% {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(1);
   }
 }
 .bo-come {
@@ -504,52 +502,104 @@
 @keyframes bo-partner {
   0%,
   100% {
-    transform: translateX(var(--by)) rotate(3deg);
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
   }
   12.5% {
     transform: translate(calc(var(--by) * 0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(2deg);
   }
   25% {
-    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1);
+    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1) rotate(0deg);
   }
   37.5% {
     transform: translate(calc(var(--by) * -0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(-2deg);
   }
   50% {
-    transform: translateX(calc(var(--by) * -1)) rotate(-3deg);
+    transform: translate(calc(var(--by) * -1), 0) scale(1) rotate(-3deg);
   }
   62.5% {
     transform: translate(calc(var(--by) * -0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(-2deg);
   }
   75% {
-    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9);
+    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9) rotate(0deg);
   }
   87.5% {
     transform: translate(calc(var(--by) * 0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(2deg);
   }
 }
-.bo-before,
-.bo-behind {
-  animation: bo-before var(--d) step-end var(--delay) infinite;
+/* (the same, but only seen while it's nearer, or while it's further away) */
+.bo-before {
+  animation-name: bo-before;
 }
 .bo-behind {
   animation-name: bo-behind;
 }
 @keyframes bo-before {
   0% {
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
     opacity: 1;
   }
-  50%,
+  12.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(2deg);
+  }
+  25% {
+    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1) rotate(0deg);
+  }
+  37.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(-2deg);
+  }
+  49.99% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--by) * -1), 0) scale(1) rotate(-3deg);
+    opacity: 0;
+  }
+  62.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(-2deg);
+  }
+  75% {
+    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9) rotate(0deg);
+  }
+  87.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(2deg);
+  }
   100% {
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
     opacity: 0;
   }
 }
 @keyframes bo-behind {
   0% {
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
     opacity: 0;
   }
-  50%,
+  12.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(2deg);
+  }
+  25% {
+    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1) rotate(0deg);
+  }
+  37.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(-2deg);
+  }
+  49.99% {
+    opacity: 0;
+  }
+  50% {
+    transform: translate(calc(var(--by) * -1), 0) scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+  62.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(-2deg);
+  }
+  75% {
+    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9) rotate(0deg);
+  }
+  87.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(2deg);
+  }
   100% {
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
     opacity: 1;
   }
 }

@@ -220,31 +220,24 @@
   }
 }
 
-/* two pictures of its wings, in turn */
-.haunted-flap,
-.haunted-flap2 {
+/* two pictures of it side by side, its wings out and its wings down: an opening the size of one shows
+   them in turn */
+.haunted-wings {
+  position: absolute;
+  overflow: hidden;
+}
+
+.haunted-flap {
+  position: absolute;
   animation: haunted-flap var(--d) step-end infinite;
 }
 @keyframes haunted-flap {
   0% {
-    opacity: 1;
+    transform: translateX(0);
   }
   50%,
   100% {
-    opacity: 0;
-  }
-}
-
-.haunted-flap2 {
-  animation-name: haunted-flap2;
-}
-@keyframes haunted-flap2 {
-  0% {
-    opacity: 0;
-  }
-  50%,
-  100% {
-    opacity: 1;
+    transform: translateX(-50%);
   }
 }
 
@@ -281,7 +274,7 @@
 @keyframes haunted-ghost {
   0% {
     opacity: 0;
-    transform: scale(0.82);
+    transform: translate(0, 0) scale(0.82);
   }
   10%,
   66% {
@@ -290,7 +283,7 @@
   78%,
   100% {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy));
+    transform: translate(var(--dx), var(--dy)) scale(1);
   }
 }
 
@@ -372,14 +365,14 @@
 }
 @keyframes haunted-hop {
   from {
-    transform: scale(1.05, 0.93);
+    transform: translateY(0) scale(1.05, 0.93);
   }
   to {
     transform: translateY(-26%) scale(0.98, 1.03);
   }
 }
 
-/* those that were out by themselves have gone to the ball */
+/* those that were out by themselves have gone to the ball (and wait where they were, as nobody sees them) */
 .haunted-loners:has(~ .haunted-win) {
   animation: haunted-away 4s linear;
 }
@@ -392,6 +385,16 @@
   93% {
     opacity: 0;
   }
+}
+
+.haunted-loners:has(~ .haunted-win) :is(.haunted-ghost, .haunted-bob) {
+  animation-play-state: paused;
+}
+
+/* (they beat their wings only while they can be seen) */
+.haunted-out .haunted-flap {
+  animation-delay: var(--t);
+  animation-iteration-count: 12;
 }
 
 /* ---------- the win ---------- */
@@ -457,7 +460,7 @@
 @keyframes haunted-out {
   0% {
     opacity: 0;
-    transform: scale(0.3);
+    transform: translate(0, 0) scale(0.3);
   }
   8% {
     opacity: 1;
@@ -497,7 +500,7 @@
 @keyframes haunted-note {
   0% {
     opacity: 0;
-    transform: scale(0.4);
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
   }
   16%,
   62% {
@@ -505,7 +508,7 @@
   }
   100% {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(1);
   }
 }
 
@@ -568,25 +571,25 @@
 @keyframes haunted-partner {
   0%,
   100% {
-    transform: translateX(var(--by)) rotate(3deg);
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
   }
   12.5% {
     transform: translate(calc(var(--by) * 0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(2deg);
   }
   25% {
-    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1);
+    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1) rotate(0deg);
   }
   37.5% {
     transform: translate(calc(var(--by) * -0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(-2deg);
   }
   50% {
-    transform: translateX(calc(var(--by) * -1)) rotate(-3deg);
+    transform: translate(calc(var(--by) * -1), 0) scale(1) rotate(-3deg);
   }
   62.5% {
     transform: translate(calc(var(--by) * -0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(-2deg);
   }
   75% {
-    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9);
+    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9) rotate(0deg);
   }
   87.5% {
     transform: translate(calc(var(--by) * 0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(2deg);
@@ -597,16 +600,42 @@
   position: absolute;
 }
 
-.haunted-before,
-.haunted-behind {
-  animation: haunted-before var(--d) step-end var(--delay) infinite;
+/* (the same, but only seen while it's nearer, or while it's further away) */
+.haunted-before {
+  animation-name: haunted-before;
 }
 @keyframes haunted-before {
   0% {
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
     opacity: 1;
   }
-  50%,
+  12.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(2deg);
+  }
+  25% {
+    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1) rotate(0deg);
+  }
+  37.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(-2deg);
+  }
+  49.99% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--by) * -1), 0) scale(1) rotate(-3deg);
+    opacity: 0;
+  }
+  62.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(-2deg);
+  }
+  75% {
+    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9) rotate(0deg);
+  }
+  87.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(2deg);
+  }
   100% {
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
     opacity: 0;
   }
 }
@@ -616,10 +645,36 @@
 }
 @keyframes haunted-behind {
   0% {
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
     opacity: 0;
   }
-  50%,
+  12.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(2deg);
+  }
+  25% {
+    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1) rotate(0deg);
+  }
+  37.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(-2deg);
+  }
+  49.99% {
+    opacity: 0;
+  }
+  50% {
+    transform: translate(calc(var(--by) * -1), 0) scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+  62.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(-2deg);
+  }
+  75% {
+    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9) rotate(0deg);
+  }
+  87.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(2deg);
+  }
   100% {
+    transform: translate(var(--by), 0) scale(1) rotate(3deg);
     opacity: 1;
   }
 }
@@ -665,9 +720,6 @@
   .haunted .haunted-bat {
     transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
   }
-  .haunted .haunted-flap2 {
-    opacity: 0;
-  }
 }
 .reduce-motion .haunted * {
   animation: none !important;
@@ -681,7 +733,4 @@
 }
 .reduce-motion .haunted .haunted-bat {
   transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
-}
-.reduce-motion .haunted .haunted-flap2 {
-  opacity: 0;
 }

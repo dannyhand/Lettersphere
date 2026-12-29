@@ -4377,9 +4377,11 @@ function potionShop(r) {
       line('M0-42V42M-42 0H42', '#2a1a28', 2.2) + ROOFS
     );
   }
-  // some of the bottles glow and fade, each in its own time
-  for (let i = 0; i < Math.min(7, stand.length); i++) {
-    const { middle, c } = stand[Math.floor(((i + r() * 0.8) / 7) * stand.length)];
+  // some of the bottles glow and fade, each in its own time (of those in the window: a glow that
+  // nobody can see makes every frame of a swipe or a win more work)
+  const inWindow = stand.filter(({ middle: [x, y] }) => x > 0 && x < W && y > 0 && y < H);
+  for (let i = 0; i < Math.min(7, inWindow.length); i++) {
+    const { middle, c } = inWindow[Math.floor(((i + r() * 0.8) / 7) * inWindow.length)];
     const q = bk * 46;
     h += el('bg-pulse', {
       left: `${fx(middle[0] - q)}px`,
