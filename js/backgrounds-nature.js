@@ -44,6 +44,9 @@ import {
 } from './bg-kit.js';
 import { drifter, butterfly } from './backgrounds-extra.js';
 
+/** A number cut to 1 decimal, for the many points of small shapes: it keeps their paths short. */
+const tenth = (n) => Math.round(n * 10) / 10;
+
 // Where things the win effects start from were drawn (set by the designs:
 // a win only plays over its own theme's background, so the design ran first).
 const layout = {};
@@ -1173,43 +1176,259 @@ const LILAC_LEAVES = [
 ];
 
 // The light round Lilac's moon.
-const MOONLIGHT = `<defs>${rad('bv-moonlight', [
+const MOONLIGHT = rad('bv-moonlight', [
   [0, '#ffd9c8', 0.5],
   [0.42, '#f3c3c8', 0.24],
   [1, '#f3c3c8', 0],
-])}</defs>`;
+]);
 
 /** The moon itself: a disc about (x, y), R its radius, with a few faint marks. */
 const moonDisc = (x, y, R) =>
   `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}" style="fill:#f6ddd2"/><path d="${ring(x - R * 0.3, y - R * 0.28, R * 0.2)}Z${ring(x + R * 0.36, y - R * 0.05, R * 0.13)}Z${ring(x + R * 0.05, y - R * 0.62, R * 0.1)}Z${ring(x + R * 0.1, y + R * 0.42, R * 0.24)}Z" style="fill:#e9c6c0;fill-opacity:.7"/>`;
+// The bushes far off have hundreds of florets and leaves each, so these are ready-made
+// pieces of a path, to go after an "M" to where one is: a floret is two short lines
+// crossed, whose thick round ends are its four petals; a leaf is heart-shaped, and grows
+// from there. A few sizes of them, turned a few ways.
+/** The floret `s` across from one line's end to the other's, turned `a` degrees. */
+const crossed = (s, a) => {
+  const [x, y] = go(0, 0, a, s).map(tenth);
+  return `m${tenth(-x / 2)} ${tenth(-y / 2)}l${x} ${y}m${tenth((-x - y) / 2)} ${tenth((x - y) / 2)}l${y} ${-x}`;
+};
+/** The leaf `L` long that points in direction `a`. */
+const heart = (L, a) => {
+  /** A point `along` its length and `side` of it, both in shares of L. */
+  const at = (side, along) => {
+    const [x, y] = go(0, 0, a, along * L);
+    return go(x, y, a + 90, side * L);
+  };
+  /** Where to go from `from` (a point): points one after another, each measured from there. */
+  const to = (from, ...points) =>
+    points.map(([x, y]) => `${tenth(x - from[0])} ${tenth(y - from[1])}`).join(' ');
+  const tip = at(0, 1);
+  return `c${to([0, 0], at(-0.56, -0.08), at(-0.44, 0.56), tip)}c${to(tip, at(0.44, 0.56), at(0.56, -0.08), [0, 0])}z`;
+};
+const FAR_TURNS = 18; // (how many ways a leaf can point)
+/** Those pieces for bushes with leaves about `L` long, in a smaller and a bigger size, and florets `s` across. */
+const farPieces = (L, s) => ({
+  leaves: [0.88, 1.12].map((k) =>
+    Array.from({ length: FAR_TURNS }, (_, i) => heart(L * k, (i * 360) / FAR_TURNS))
+  ),
+  florets: [0, 18, 36, 54, 72].map((a) => crossed(s, a)),
+});
+
 /**
- * A lilac bush far off, standing on (x, y), about s tall: round and green, and
- * covered in flower heads. colours: [its leaves, the heads in the shade, the ones
- * in the light].
+ * Where the florets are in a head of flowers standing up from (0, 0), about 27 tall and
+ * lit from the left: [x, y, shade] each, from 0 (in the shade) to 3. rows: how many
+ * rows of them.
  */
-function lilacBush(r, x, y, s, [green, shade, light]) {
-  const heads = ['', ''];
-  // rows of heads from the top down: [how far up, how far across each one is], as shares of its size
-  for (const [up, across] of [
-    [0.74, [-0.13, 0.15]],
-    [0.58, [-0.36, -0.1, 0.13, 0.35]],
-    [0.4, [-0.52, -0.25, 0, 0.26, 0.5]],
-    [0.22, [-0.6, -0.36, -0.12, 0.13, 0.38, 0.6]],
-    [0.05, [-0.46, -0.2, 0.05, 0.3, 0.52]],
-  ])
-    for (const a of across) {
-      const L = s * between(r, 0.21, 0.28);
-      const [hx, hy] = [x + s * (a + between(r, -0.03, 0.03)), y - s * (up + between(r, -0.03, 0.03))];
-      const [tx, ty] = go(hx, hy, a * 40 + between(r, -8, 8), L);
-      // (a cone: round at its foot, running to a point)
-      const w = L * 0.34;
-      heads[a + between(r, -0.35, 0.35) > 0 ? 1 : 0] +=
-        `M${fx(tx)} ${fx(ty)}Q${fx(hx + w * 1.3)} ${fx(hy - L * 0.4)} ${fx(hx + w)} ${fx(hy)}Q${fx(hx)} ${fx(hy + w * 1.1)} ${fx(hx - w)} ${fx(hy)}Q${fx(hx - w * 1.3)} ${fx(hy - L * 0.4)} ${fx(tx)} ${fx(ty)}Z`;
+function lilacHead(r, rows) {
+  const out = [];
+  const big = 21 / rows; // (a floret's size)
+  for (let j = 0; j < rows; j++) {
+    const t = j / (rows - 1); // (how far up)
+    const w = 6.6 * Math.sin(Math.PI * Math.min(1, t * 0.7 + 0.3)) ** 0.8;
+    const n = Math.max(1, Math.round((w * 2) / (big * 1.05)) + (j < rows - 1 ? 1 : 0));
+    for (let i = 0; i < n; i++) {
+      const u = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+      const lit = -u * 0.62 + t * 0.3 + between(r, -0.62, 0.5);
+      out.push([
+        u * w + between(r, -0.18, 0.18) * big,
+        -2.6 - t * 23 + Math.abs(u) * 1.7 + between(r, -0.2, 0.2) * big,
+        lit < -0.5 ? 0 : lit < 0.02 ? 1 : lit < 0.52 ? 2 : 3,
+      ]);
     }
+  }
+  return out;
+}
+
+/**
+ * A lilac bush far off, standing on (0, 0) and about 100 tall, lit from the left: a
+ * crown of leaves on a few stems, covered in heads of flowers. rx: half the crown's
+ * width; ry: how far it reaches up from its middle; lean: how lopsided it is; heads:
+ * how many it has; kinds: the florets of a few heads (lilacHead) to choose from, each
+ * `big`; leaves: how many, 1 being plenty; pieces: what they're made of (farPieces);
+ * deep: how many layers of flowers it may have.
+ * Its colours are given where it's used: --wood, --g0 to --g3 for the leaves and --f0
+ * to --f6 for the flowers, from the shade to the light.
+ *
+ * All the leaves, or florets, of one shade are a single path in each of its few
+ * layers: a browser works out the look of every shape in every bush it draws, and
+ * with a shape for each head's shades that took a slow phone half a second.
+ */
+function lilacBush(r, { rx, ry, lean, heads, kinds, big, leaves, pieces, deep }) {
+  const cy = -44; // (the crown's middle)
+  const phase = r() * 6;
+  /** A place in the crown: in direction `a` from its middle, `k` of the way to its edge. */
+  const at = (a, k) => {
+    const t = (a * Math.PI) / 180;
+    const [sx, sy] = [Math.sin(t), -Math.cos(t)];
+    const edge = 1 / Math.hypot(sx / rx, sy / (sy < 0 ? ry : 31));
+    return go(0, cy, a, edge * (1 + 0.05 * Math.sin(t * 5 + phase) + lean * Math.sin(t * 2 + 0.6)) * k);
+  };
+  /** How much light a place gets, 0 to 2: the left and the top get the most. more: added to it. */
+  const light = (x, y, more = 0) => {
+    const v = (-x / rx) * 0.75 + ((cy - y) / ry) * 0.75 + between(r, -0.4, 0.4) + more;
+    return v < -0.15 ? 0 : v < 0.55 ? 1 : 2;
+  };
+  /** A leaf at (x, y) pointing in direction `a`, for a path. size: 0 or 1, or either. */
+  const leaf = (x, y, a, size = r() < 0.5 ? 0 : 1) =>
+    `M${tenth(x)} ${tenth(y)}${pieces.leaves[size][((Math.round((a * FAR_TURNS) / 360) % FAR_TURNS) + FAR_TURNS) % FAR_TURNS]}`;
+  /** The shades of green (in `list`, from the darkest) as a path each. */
+  const greens = (list) => list.map((d, i) => d && `<path d="${d}" style="fill:var(--g${i + 1})"/>`).join('');
+  // its stems, fanning out from the ground: [where, which way, how long]
+  let stems = '';
+  for (const [x, a, L] of [
+    [-3, -34, 46],
+    [-1.5, -12, 50],
+    [1, 9, 52],
+    [2.5, 27, 48],
+    [4, 44, 40],
+  ]) {
+    const [mx, my] = go(x * 1.5, 0, a * 0.35, L * 0.4);
+    const [ex, ey] = go(mx, my, a, L * 0.6);
+    stems += `M${x} 1Q${fx(mx)} ${fx(my)} ${fx(ex)} ${fx(ey)}`;
+  }
+  // the dark inside the crown (a full turn is 26 points: with two more, the line that's
+  // drawn between them meets itself), leaves all round its edge, and more over the front
+  // of it (each a sunflower seed's turn from the last, which spreads them evenly)
+  const inside = Array.from({ length: 28 }, (_, i) => at((i * 360) / 26, 0.78));
+  const crown = ['', '', ''];
+  const n = Math.round(leaves * rx);
+  for (let i = 0; i < n; i++) {
+    const a = -156 + (312 * i) / (n - 1) + between(r, -3, 3);
+    const [x, y] = at(a, between(r, 0.76, 0.92));
+    crown[light(x, y, 0.05)] += leaf(x, y, a + between(r, -42, 42));
+  }
+  const m = Math.round(56 * leaves);
+  for (let i = 0; i < m; i++) {
+    const [x, y] = at(i * 137.5, Math.sqrt((i + 0.5) / m) * 0.86);
+    crown[light(x, y, 0.05)] += leaf(x, y, 180 - (x / rx) * 55 + between(r, -65, 65));
+  }
+  // where its heads of flowers are: spread in the same way, but not over the bottom
+  const spots = [];
+  for (let i = 0; spots.length < heads && i < heads * 1.5; i++) {
+    const [x, y] = at(i * 137.5 + 20, Math.sqrt((i + 0.5) / (heads * 1.42)) * 0.92);
+    if (y < cy + 16) spots.push([x + between(r, -3, 3), y + between(r, -3, 3)]);
+  }
+  // from the top down, each in the first layer that's in front of all the heads it covers
+  // (or in the last there may be)
+  const layers = [];
+  const placed = [];
+  const feet = ['', '', '']; // (leaves over the feet of the lowest ones, in front of it all)
+  /** Whether a head at (x, y) covers part of one higher up, at (hx, hy). */
+  const covers = ([x, y], [hx, hy]) => Math.abs(hx - x) < 10 && y > hy && y - hy < 25;
+  spots.sort((p, q) => p[1] - q[1]);
+  for (const spot of spots) {
+    const [x, y] = spot;
+    const l = Math.min(deep - 1, Math.max(0, ...placed.map((q) => (covers(spot, q.spot) ? q.l + 1 : 0))));
+    placed.push({ spot, l });
+    if (!layers[l]) layers[l] = { behind: ['', '', ''], cones: '', florets: ['', '', '', '', '', ''] };
+    const { behind, florets } = layers[l];
+    const t = light(x, y, 0.1);
+    const a = (x / rx) * 42 + between(r, -11, 11);
+    const k = between(r, 0.8, 1.08);
+    const [sin, cos] = [Math.sin((a * Math.PI) / 180) * k, Math.cos((a * Math.PI) / 180) * k];
+    /** A point of the head, where it is on the bush. */
+    const on = (px, py) => `${tenth(x + px * cos - py * sin)} ${tenth(y + px * sin + py * cos)}`;
+    // leaves on both sides of it, the dark between its florets, and the florets
+    const lowest = !spots.some((q) => covers(q, spot));
+    // (low down they're in the shade; higher up, one that dark looks like a hole)
+    const green = y > cy - 6 ? Math.max(0, t - 1) : Math.max(1, t);
+    for (const side of [-1, 1]) {
+      behind[Math.max(0, t - (r() < 0.45 ? 1 : 0))] += leaf(x, y - 1, a + side * between(r, 50, 95));
+      if (lowest)
+        feet[green] += leaf(
+          x + side * between(r, 0.5, 4),
+          y - between(r, 1, 4),
+          180 + a * 0.4 - side * between(r, 15, 62),
+          0
+        );
+    }
+    layers[l].cones +=
+      `M${on(-4, 0.5)}Q${on(-7, -3)} ${on(-5.8, -9)}Q${on(-4, -19)} ${on(0, -24)}Q${on(4, -19)} ${on(5.8, -9)}Q${on(7, -3)} ${on(4, 0.5)}Z`;
+    for (const [px, py, shade] of pick(r, kinds))
+      florets[t + shade] += `M${on(px, py)}${pick(r, pieces.florets)}`;
+  }
+  /** One layer: the leaves behind its heads of flowers, and the heads. */
+  const drawn = ({ behind, cones, florets }) =>
+    `${greens(behind)}<path d="${cones}" style="fill:var(--f0)"/>` +
+    `<g style="fill:none;stroke-width:${tenth(big * 0.72)};stroke-linecap:round">${florets.map((d, i) => d && `<path d="${d}" style="stroke:var(--f${i + 1})"/>`).join('')}</g>`;
   return (
-    `<path d="${ring(x - s * 0.36, y - s * 0.2, s * 0.32)}Z${ring(x + s * 0.36, y - s * 0.2, s * 0.32)}Z${ring(x, y - s * 0.48, s * 0.4)}Z${ring(x, y - s * 0.1, s * 0.3)}Z" style="fill:${green}"/>` +
-    `<path d="${heads[0]}" style="fill:${shade}"/><path d="${heads[1]}" style="fill:${light}"/>`
+    `<path d="${stems}" style="fill:none;stroke:var(--wood);stroke-width:3"/>` +
+    `<path d="${lumps(inside)}Z" style="fill:var(--g0)"/>${greens(crown)}${layers.map(drawn).join('')}${greens(feet)}`
   );
+}
+
+/**
+ * The bushes far off, for <defs>, each drawn once and used many times (lilacHill):
+ * three for the nearer hill (bv-near0 to 2), and two with less detail for the one
+ * behind it (bv-far0 and 1).
+ */
+function lilacBushes(r) {
+  /** What the bushes of one hill share. rows: how many rows of florets a head has. */
+  const detail = (heads, rows, leaves, deep) => ({
+    heads,
+    leaves,
+    deep,
+    big: 21 / rows,
+    kinds: [1, 2, 3].map(() => lilacHead(r, rows)),
+    pieces: farPieces(10.5 / Math.sqrt(leaves), (21 / rows) * 1.12),
+  });
+  const near = detail(17, 6, 0.9, 3);
+  const far = detail(12, 5, 0.45, 2);
+  const round = { rx: 55, ry: 40, lean: 0 };
+  const tall = { rx: 47, ry: 48, lean: 0.05 };
+  const wide = { rx: 62, ry: 35, lean: -0.05 };
+  return Object.entries({
+    'bv-near0': { ...round, ...near },
+    'bv-near1': { ...tall, ...near },
+    'bv-near2': { ...wide, ...near },
+    'bv-far0': { ...round, ...far },
+    'bv-far1': { ...tall, ...far },
+  })
+    .map(([id, looks]) => `<g id="${id}">${lilacBush(r, looks)}</g>`)
+    .join('');
+}
+
+// The bushes' colours on the nearer hill, and on the one behind it, paler in the
+// dusk: [the wood, the leaves, the flowers, those of a pinker kind of lilac], each from
+// the shade to the light.
+const NEAR_LILACS = [
+  '#2f2740',
+  ['#2b3448', '#354259', '#43556b', '#58707f'],
+  ['#4a3f78', '#584b8c', '#6a5ba2', '#7d6db8', '#9281ca', '#a998da', '#c3b3e6'],
+  ['#513b73', '#624886', '#77599c', '#8d6cb1', '#a281c3', '#b799d3', '#cdb5e0'],
+];
+const FAR_LILACS = [
+  '#453b5e',
+  ['#424a68', '#4a5472', '#56627e', '#66738c'],
+  ['#5d528a', '#675b95', '#7366a2', '#8174b0', '#9084bc', '#a295c8', '#b8a8d2'],
+  ['#634f87', '#705a92', '#7f67a0', '#8f76ad', '#9f87b9', '#af9ac5', '#c2aed0'],
+];
+
+/**
+ * The bushes on a hill, with their shadows on the ground. spots: for each, from the
+ * furthest to the nearest, [x, y, how tall, its number along the hill]; then their
+ * colours, as above (every fourth is a pinker one); kinds: the ids of the bushes
+ * (lilacBushes) for this hill, which take turns, so that no two of a kind stand side by
+ * side. The moon, at mx, lights them from its side, and warms the ones within `glow` px.
+ */
+function lilacHill(spots, [wood, leaves, violet, pink], kinds, mx, glow) {
+  let shadows = '';
+  let bushes = '';
+  for (const [x, y, s, n] of spots) {
+    const side = x < mx ? -1 : 1;
+    const warm = Math.max(0, 1 - Math.abs(x - mx) / glow) * 0.3;
+    /** A list of colours as variables (--g0, --g1...), the light ones warmed by the moon: `much` of it. */
+    const vars = (name, list, much) =>
+      list
+        .map((c, i) => `;--${name}${i}:${mix(c, '#ffd3c6', (much * warm * i) / (list.length - 1))}`)
+        .join('');
+    const k = s / 100;
+    shadows += oval(x + side * s * 0.12, y + s * 0.01, s * 0.52, s * 0.06);
+    bushes += `<use href="#${kinds[n % kinds.length]}" transform="translate(${fx(x)} ${fx(y)}) scale(${(side * k).toFixed(3)} ${k.toFixed(3)})" style="--wood:${wood}${vars('g', leaves, 0.4)}${vars('f', n % 4 === 1 ? pink : violet, 1)}"/>`;
+  }
+  return `<path d="${shadows}" style="fill:#2a2540;fill-opacity:.42"/>${bushes}`;
 }
 
 /**
@@ -1228,24 +1447,49 @@ function lilac(r) {
   let far =
     `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(mr * 2.4)}" style="fill:url(#bv-moonlight)"/>` +
     moonDisc(mx, my, mr);
-  // [how far down, the hill, its bushes' colours, their size]
-  for (const [y, colour, greens, size] of [
-    [0.79, '#574e74', ['#4b5470', '#6d619b', '#8071b0'], 0.075],
-    [0.87, '#474064', ['#3d4660', '#6f62a2', '#8a7ac2'], 0.115],
-  ]) {
-    const pts = [];
+  // the hills, the further one first: [how far down, its colour, its bushes' colours,
+  // which of them (lilacBushes), their size, how far apart they are, how far down the
+  // hill they go]
+  const hills = [
+    [0.79, '#574e74', FAR_LILACS, ['bv-far0', 'bv-far1'], 0.085, 0.13, 0.07],
+    [0.87, '#474064', NEAR_LILACS, ['bv-near0', 'bv-near1', 'bv-near2'], 0.135, 0.19, 0.12],
+  ].map(([y, ...rest]) => {
     const n = Math.round(W / (M * 0.13)) + 2;
-    for (let i = 0; i <= n; i++) pts.push([(W * i) / n, H * y + M * between(r, -0.05, 0.05)]);
-    far += land(pts, W, H, colour);
-    const m = Math.round((W / M) * (size < 0.08 ? 8 : 6));
-    const bushes = Array.from({ length: m }, (_, i) => [
-      ((i + between(r, 0.1, 0.9)) / m) * W,
-      H * y + M * between(r, 0.05, 0.12),
-      M * size * between(r, 0.8, 1.2),
-    ]).sort((a, b) => a[1] - b[1]);
-    for (const [x, by, s] of bushes) far += lilacBush(r, x, by, s, greens);
-  }
-  h += screen(MOONLIGHT + far);
+    const pts = Array.from({ length: n + 1 }, (_, i) => [(W * i) / n, H * y + M * between(r, -0.05, 0.05)]);
+    /** The height of point `i` (past either end: of the last one there). */
+    const point = (i) => pts[Math.min(n, Math.max(0, i))][1];
+    /** How high the hill is at x: on the same curve through its points as `lumps` draws. */
+    const top = (x) => {
+      const i = Math.floor((x / W) * n + 0.5);
+      const t = (x / W) * n + 0.5 - i;
+      return (point(i - 1) * (1 - t) ** 2 + point(i) * (1 + 2 * t - 2 * t * t) + point(i + 1) * t * t) / 2;
+    };
+    return [pts, top, ...rest];
+  });
+  hills.forEach(([pts, top, colour, lilacs, kinds, size, apart, down], i) => {
+    // a bush here and there, some with a smaller one beside them; further down the
+    // hill they're nearer to us, so bigger
+    const spots = [];
+    for (let x = M * between(r, -0.06, 0.06); x < W + M * 0.08; x += M * apart * between(r, 0.75, 1.45)) {
+      const low = r();
+      const s = M * size * (0.85 + low * 0.35) * between(r, 0.88, 1.12);
+      spots.push([x, top(x) + M * (0.035 + down * low), s, spots.length]);
+      if (r() < 0.4) {
+        const beside = x + s * between(r, 0.55, 0.85) * (r() < 0.5 ? -1 : 1);
+        spots.push([
+          beside,
+          top(beside) + M * (0.03 + down * low * 0.8),
+          s * between(r, 0.55, 0.75),
+          spots.length,
+        ]);
+      }
+    }
+    // (one that's nearly all behind the next hill would only leave scraps along its top)
+    const seen = spots.filter(([x, y, s]) => !hills[i + 1] || hills[i + 1][1](x) > y - s * 0.4);
+    seen.sort((p, q) => p[1] - q[1]);
+    far += land(pts, W, H, colour) + lilacHill(seen, lilacs, kinds, mx, M * 0.75);
+  });
+  h += screen(`<defs>${MOONLIGHT}${lilacBushes(r)}</defs>${far}`);
   // a branch: twigs, leaves and clusters, drawn about its foot (0, 0).
   // items: [distance along (x), how far down (y), kind, size, angle]
   // (three clusters are made, 100 long, and three more in the shade; each place
