@@ -11,7 +11,7 @@ A line for each page where something doesn't fit, and a picture of it (--out). L
 before changing anything: a thing can be over another one on purpose. It takes about half a minute
 for each size and language. Needs what lib.py needs.
 """
-import argparse, asyncio
+import argparse, asyncio, json
 import lib
 
 SIZES = '256x560,360x640,412x883,568x320,740x360,883x412,820x1180,1280x800'
@@ -64,6 +64,8 @@ MEASURE = r"""() => {
       if (t.left < q.left - 1.5 || t.right > q.right + 1.5 || (tight && (t.top < q.top - 3 || t.bottom > q.bottom + 3))) { wrong.push(`${t.words} sticks out of ${name(e)}`); break; }
     }
   }
+  // (a longer name than the others would make its row of themes uneven)
+  for (const t of texts) if (t.el.closest('.theme-swatch') && t.lines.length > 1) wrong.push(`${t.words} takes ${t.lines.length} lines on its theme`);
   const lines = texts.flatMap((t) => t.lines.map((r) => ({ t, r })));
   lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => {
     if (a.t === b.t || a.t.el.contains(b.t.el) || b.t.el.contains(a.t.el)) return;
@@ -81,7 +83,7 @@ MEASURE = r"""() => {
 
 def a_player(theme, lang):
     """Someone with a long name and long numbers, tokens to spend and themes still locked."""
-    save = lib.save(theme=theme, lang=lang, level=LEVEL, stars=13370, pets=lib.PETS[:9], out=['owl', 'mouse', 'snail'], perks=lib.PERKS)
+    save = lib.save(theme=theme, lang=lang, level=LEVEL, stars=13370, pets=lib.PETS[:9], out=['dragon', 'bat', 'snail'], perks=lib.PERKS)
     save.update(playerName='W' * 12, storePack=False, dailyBest=365, found=lib.level_words(LEVEL)[:2],
                 dailyDone=[f'2026-12-{day:02d}' for day in range(1, 27)], wallet={'points': 24.75, 'freeHints': 1288, 'earned': 3000, 'rockets': 128})
     save['themeTokens']['earned'] = 90
@@ -111,8 +113,13 @@ async def tour(page, look):
             await click('#scores-list .card-block .score-head')
             await look('scores, two open', 500)
         elif screen == 'pets':
-            await click('.pet-open')
-            await look('a pet', 600)
+            # (a few weren't found, for their long lists of themes: now they all are)
+            all_of_them = json.dumps(lib.save(pets=lib.PETS)['pets'])
+            await page.evaluate("(s) => localStorage.setItem('lettersphere:pets', s)", all_of_them)
+            for pet in lib.PETS:
+                await page.evaluate("location.hash = '#/pets'")
+                await lib.open_pet(page, pet)
+                await look(f'a pet ({pet})')
         elif screen == 'themes':
             await click('.theme-swatch.locked')
             await look('trying a theme')

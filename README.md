@@ -326,7 +326,7 @@ accessories and tricks; your own pets come back afterwards.
   The menu's rank pill opens **Your Sky** (`js/sky.js`), where the stars draw a
   constellation line by line on the way to the next rank. Earned by playing
   only, kept through Reset, and it changes no score.
-- **Pets** (`js/pets.js`): winning a level can turn up one of 12 animals, each
+- **Pets** (`js/pets.js`): winning a level can turn up one of 15 animals, each
   living in its own group of themes. More stars give a better chance, and the
   25th win in a row without one always finds one. A pet keeps you company on
   the crossword and the menu, and gets a heart for every win. Hearts earn it a

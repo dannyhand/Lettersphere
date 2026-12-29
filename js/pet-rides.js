@@ -1,4 +1,4 @@
-// The pets' special items: 12 things to ride, each earned from one pet at 100
+// The pets' special items: things to ride, each earned from one pet at 100
 // hearts (js/pets.js) and then good for any of them. The one a pet has chosen
 // comes out now and then, and when a level is won: the pet hops on, goes for a
 // ride and hops off again.
@@ -34,6 +34,9 @@ const FEET = {
   owl: [64, 121],
   mouse: [62, 104],
   parrot: [60, 120],
+  otter: [66, 117],
+  skunk: [58, 121],
+  goat: [68, 122],
 };
 
 /** Steps for the time it's riding (0 to 1 of that), with rest before and after. */
@@ -138,6 +141,11 @@ const PUFFS = [
   [98, 118, 16],
   [118, 123, 9.6],
 ];
+
+/** The strips of the balloon, from its left side to its right: where each starts and ends (-1 to 1). */
+const GORES = [-1, -0.8, -0.48, -0.16, 0.16, 0.48, 0.8, 1].flatMap((a, i, all) =>
+  i ? [[all[i - 1], a]] : []
+);
 
 const RIDES = {
   // a surfboard, and the wave it rides
@@ -513,6 +521,157 @@ const RIDES = {
     ),
     parts: { water: shuffleX(6, 6), sail: rock(5, 0.08, 0, 1, (v) => `scaleX(${1 + v})`) },
   },
+
+  // an inflatable duck
+  otter: {
+    ms: 5600,
+    seat: 114,
+    base: 135,
+    back: part(
+      'duck',
+      64,
+      124,
+      shape('M108 110C122 107 131 98 137 88C141 102 136 116 120 121Z', '#ffd34d') +
+        shape(
+          'M4 114C4 104 32 99 66 99S128 104 128 114L112 116C108 110 88 107 66 107S24 110 20 116Z',
+          '#e9ae2e'
+        )
+    ),
+    front:
+      part(
+        'duck',
+        64,
+        124,
+        shape(
+          'M1 109C1 126 30 133 66 133S131 126 131 109C124 114.5 97 117 66 117S8 114.5 1 109Z',
+          '#ffd34d'
+        ) +
+          shape(
+            'M3 118C8 128 34 133 66 133S124 128 129 118C120 124.5 96 128 66 128S12 124.5 3 118Z',
+            '#e9ae2e'
+          ) +
+          line('M36 119.6C56 121.4 82 121.2 102 118.8', '#fff3c4', 2.2) +
+          shape('M-4 118C-9 104-7 94-4 86H17C16 98 20 108 30 119C18 123 4 122-4 118Z', '#ffd34d') +
+          dot(6, 80, 16, '#ffd34d') +
+          shape('M21 85C20 98 23 109 30 119C25 121 19 121.6 14 121.4C20 110 20 96 16 92.5Z', '#e9ae2e') +
+          shape('M-7 78C-14 75-21 77-24 81.5C-20 87-12 89-6 87.5Z', '#ff8a2a') +
+          line('M-23 81.8C-17 83.6-12 83.6-7 82.6', '#d9660d', 1.5) +
+          dot(1.5, 75.5, 3, '#20232e') +
+          dot(0.5, 74.5, 1, '#ffffff')
+      ) +
+      part(
+        'water',
+        64,
+        130,
+        `<g transform="translate(0 6)">${shape(WAVE_SHAPE, '#4fb0f2')}${line('M20 121c7-4 13-4 20-1M78 122c8 3 14 1 22-2', '#d8f1ff', 2)}</g>`
+      ),
+    trip: thereAndBack(30, 5),
+    parts: { water: shuffleX(6, 6), duck: rock(6, 3) },
+  },
+
+  // a hot-air balloon, in its own black and white
+  skunk: {
+    ms: 6400,
+    seat: 101,
+    base: 131,
+    back:
+      line('M55 36L35 98M73 36L93 98M61 38L52 98M67 38L76 98', '#8f6440', 1.8) +
+      // (each strip of it, dark and light by turns)
+      GORES.map(([a, b], i) =>
+        shape(
+          `M64-58C${n2(64 + a * 62)}-58 ${n2(64 + a * 59)}-3 ${n2(64 + a * 11)} 33H${n2(64 + b * 11)}C${n2(64 + b * 59)}-3 ${n2(64 + b * 62)}-58 64-58Z`,
+          i % 2 ? '#f4f4f8' : '#4a4858'
+        )
+      ).join('') +
+      shape('M53 30H75L73 38H55Z', '#ff8fb8') +
+      part(
+        'flame',
+        64,
+        52,
+        shape('M57.5 50C56 43 63 41 63 33C68 39 72 43 70.5 50C68 55 60 55 57.5 50Z', '#ff8a2a') +
+          shape('M61 50C60.5 46 64 45 64.5 41C67 45 68 47 67 50C65.5 53 62.5 53 61 50Z', '#ffe27a')
+      ),
+    front:
+      shape('M30 97H98L91 131H37Z', '#c98f55') +
+      shape('M80 97H98L91 131H75Z', '#a8733d') +
+      line('M32 106H96M34 114H94.5M35.5 122.5H92.5', '#8f6440', 1.7) +
+      line('M44 100L48 130M58 100L59.5 130M71 100L70 130M85 100L81 130', '#8f6440', 1.3) +
+      box(26, 93, 76, 7.4, 3.7, '#8f6440') +
+      line('M31 95.4H97', '#c79a6a', 1.5) +
+      // (bags of sand)
+      [24, 104]
+        .map(
+          (x) =>
+            line(`M${x} 100V106`, '#8f6440', 1.6) +
+            oval(x, 112, 5.6, 7, '#e0c48e') +
+            line(`M${x - 3} 106.5H${x + 3}`, '#8f6440', 1.8)
+        )
+        .join(''),
+    // up and away, smaller and smaller, and home again
+    trip: [
+      [0, 'none'],
+      [0.06, 'translateY(1px) scale(1.01,.98)'],
+      [0.18, 'translate(-6px,-18px) scale(.92) rotate(-2deg)'],
+      [0.33, 'translate(-32px,-50px) scale(.72) rotate(2deg)'],
+      [0.46, 'translate(-44px,-68px) scale(.61) rotate(-1deg)'],
+      [0.58, 'translate(8px,-74px) scale(.57) rotate(1deg)'],
+      [0.7, 'translate(42px,-62px) scale(.63) rotate(-2deg)'],
+      [0.82, 'translate(26px,-34px) scale(.8) rotate(2deg)'],
+      [0.94, 'translate(3px,-4px) scale(.97)'],
+      [1, 'none'],
+    ],
+    parts: { flame: rock(15, 0.24, 0, 1, (v) => `scale(${1 - v / 2},${1 + v})`) },
+  },
+
+  // a unicycle: goats can stand on anything, but it isn't easy
+  goat: {
+    ms: 5600,
+    seat: 80,
+    base: 132,
+    back: '',
+    front:
+      part(
+        'wheel',
+        64,
+        110,
+        dot(64, 110, 19.8, 'none', 'stroke="#23262f" stroke-width="4.6"') +
+          dot(64, 110, 16.6, 'none', 'stroke="#dfe6f2" stroke-width="2"') +
+          line('M64 94V126M48 110H80M52.7 98.7L75.3 121.3M75.3 98.7L52.7 121.3', '#aab4c6', 1.2)
+      ) +
+      line('M64 110V84', '#d8344a', 5.2) +
+      shape(
+        'M38 79C45 74 56 78 66 77.4C78 76.8 89 71 93 75C95.5 82 84 87 74 87H58C47 87 38 85 38 79Z',
+        '#2b2d3a'
+      ) +
+      line('M44 79.5C52 78 62 80.6 70 79.8', '#5d6178', 1.8) +
+      part(
+        'pedals',
+        64,
+        110,
+        line('M52 105L76 115', '#8c98ad', 4.2) +
+          dot(64, 110, 4, '#dfe6f2') +
+          box(43, 101, 14, 5, 2.2, '#ffc83d') +
+          box(71, 114, 14, 5, 2.2, '#ffc83d')
+      ),
+    // it leans one way and the other all the way there and back
+    trip: [
+      [0, at(0)],
+      [0.07, at(5, 0, 1, 9)],
+      [0.16, at(-8, 0, 1, -9)],
+      [0.28, at(-34, 0, 1, 7)],
+      [0.36, at(-40, 0, 1, -13)],
+      [0.42, at(-37, 0, 1, 5)],
+      [0.47, at(-37, 0, -1, 0)],
+      [0.55, at(-26, 0, -1, 10)],
+      [0.67, at(10, 0, -1, -8)],
+      [0.78, at(34, 0, -1, 7)],
+      [0.85, at(39, 0, -1, -12)],
+      [0.9, at(36, 0, -1, 4)],
+      [0.94, at(36, 0, 1, 0)],
+      [1, at(0)],
+    ],
+    parts: { wheel: rolling, pedals: rolling },
+  },
 };
 
 /**
@@ -595,6 +754,9 @@ const VIEWS = {
   mouse: '-8 76 160 60',
   parrot: '-10 36 148 104',
   dragon: '2 86 128 52',
+  otter: '-28 60 172 80',
+  skunk: '4 -62 120 196',
+  goat: '26 66 76 70',
 };
 /** A ride by itself: { view (its viewBox), svg (what goes in it) }. */
 export const rideItem = (ride) => ({

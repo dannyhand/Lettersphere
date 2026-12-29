@@ -78,7 +78,7 @@ def someone(dice, themes):
     if kind == 'new':
         return {'settings': {'theme': 'midnight', 'language': lang}}, kind
     level = {'early': dice.randrange(3, 60), 'late': dice.randrange(100, 1900), 'at the end': dice.choice([1999, 2000, 2001]), 'out of hints': 15}[kind]
-    pets = lib.PETS[: dice.randrange(13)]
+    pets = dice.sample(lib.PETS, dice.randrange(len(lib.PETS) + 1))
     save = lib.save(theme=dice.choice(themes or THEMES), lang=lang, level=level, stars=min(level, 1999) * 11, pets=pets, out=pets[:3],
                     perks=lib.PERKS if dice.random() < 0.6 else [], settings={'themeShuffle': dice.random() < 0.4 and not themes})
     if themes:

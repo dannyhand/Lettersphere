@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// The numbers of themes, tokens and Swipe Trails looks that README.md, FEATURES.md and a few comments
-// give, checked against the game's own code. They're all over the place, and every new theme changes them.
+// The numbers of themes, tokens, Swipe Trails looks and pets that README.md, FEATURES.md and a few comments
+// give, checked against the game's own code. They're all over the place, and every new theme or pet changes
+// them.
 //
 //   node tools/claude/counts.mjs           what the code says, and each line that says otherwise
 //   node tools/claude/counts.mjs --fix     and puts the right numbers in those lines
 //
-// Run it after adding a theme or a perk, or taking one away, and after merging someone else's.
+// Run it after adding a theme, a perk or a pet, or taking one away, and after merging someone else's.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,6 +25,8 @@ const load = (file) => import(pathToFileURL(path.join(ROOT, 'js', file)));
 const { THEMES } = await load('themes.js');
 const { PERKS } = await load('unlocks.js');
 const { CONFIG } = await load('config.js');
+const { PETS } = await load('pets.js');
+const { TRICKS } = await load('pet-tricks.js');
 /** How many themes a group has: all of them, or only the free ones or the ones that cost a token. */
 const inGroup = (mode, premium) =>
   THEMES.filter((t) => (!mode || t.mode === mode) && (premium === undefined || t.premium === premium)).length;
@@ -33,6 +36,8 @@ const paid = inGroup(null, true);
 const perks = Object.values(PERKS).reduce((sum, perk) => sum + (perk.cost ?? 0), 0);
 const tokens = CONFIG.TOKEN_LEVELS.length;
 const spare = tokens - paid - perks;
+const pets = Object.keys(PETS).length;
+const tricks = Object.values(TRICKS).flat().length; // (the ones they learn)
 // (the looks aren't exported: they're the entries of a table in the file)
 const trails = fs.readFileSync(path.join(ROOT, 'js/trails.js'), 'utf8');
 const table = trails.slice(trails.indexOf('const FAMILIES = {'));
@@ -46,7 +51,8 @@ const plain = THEMES.filter((t) => bare.has(t.id) || t.id === 'color-safe').leng
 
 console.log(
   `${themes} themes: ${light} light, ${semi} semi-dark, ${dark} dark, ${special} special; ${paid} cost a token\n` +
-    `${tokens} tokens: ${paid} for the themes and ${perks} for the perks, ${spare} to spare\n${looks} looks of Swipe Trails\n`
+    `${tokens} tokens: ${paid} for the themes and ${perks} for the perks, ${spare} to spare\n${looks} looks of Swipe Trails\n` +
+    `${pets} pets, with ${tricks} tricks to learn\n`
 );
 
 /** A row of README.md's table of themes. */
@@ -76,6 +82,7 @@ const PLACES = [
     ],
     [/themes\.js +the (\d+) themes/, themes],
     [/`js\/unlocks\.js`\): \*\*(\d+)\*\* in all/, tokens],
+    [/can turn up one of (\d+) animals/, pets],
   ],
   [
     'FEATURES.md',
@@ -97,6 +104,9 @@ const PLACES = [
     [/(\d+) themes cost 1 token each/, paid],
     [/Special tokens: (\d+) earned/, tokens],
     [/(\d+) looks shared by the (\d+) themes/, looks, themes],
+    [/\(`js\/pets\.js`\): (\d+) animals found by winning/, pets],
+    [/scarves and special items \((\d+) of each/, pets],
+    [/The (\d+)\s+tricks \(`js\/pet-tricks\.js`\)/, tricks],
   ],
   [
     'js/config.js',

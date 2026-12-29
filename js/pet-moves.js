@@ -98,7 +98,7 @@ export const float = (a, b, dx = 6, dy = -26) => [
   [1, 'scale(.3)', 0],
 ];
 /** The three Zs of a nap, one after another, between `a` and `b`. */
-const snore = (a, b) => {
+export const snore = (a, b) => {
   const s = (b - a) / 4;
   return {
     z1: float(a, a + s * 2, 4, -10),
@@ -978,6 +978,333 @@ export const MOVES = {
         ],
         eyes: shut(0.16, 0.78),
         wing: rock(3, -7, 0.2, 0.75),
+      }),
+    },
+  },
+
+  otter: {
+    fidgets: [
+      blink,
+      move(700, { nose: bob(3, 1.1), whiskers: rock(3, 4) }),
+      move(1100, { tail: rock(1, 8) }),
+      move(800, { footA: rock(2, -7), footB: rock(2, 6) }),
+    ],
+    acts: {
+      // rocks like a little boat
+      rock: move(2800, {
+        all: rock(3, 9),
+        head: rock(3, -6),
+        tail: rock(3, -9),
+        footA: rock(3, 6),
+        footB: rock(3, 6),
+      }),
+      // taps its shell open with a pebble, and has what's inside
+      snack: move(3800, {
+        pebble: [
+          [0, 'translate(16px,-8px) scale(.3)', 0],
+          [0.08, 'translate(8px,-10px)', 1],
+          // (three knocks: up, and down on the shell)
+          ...[0.16, 0.26, 0.36].flatMap((a) => [
+            [a - 0.04, 'translate(8px,-12px)', 1],
+            [a, 'translate(-6px,4px)', 1],
+          ]),
+          [0.44, 'translate(8px,-10px)', 1],
+          [0.5, 'translate(18px,-8px) scale(.3)', 0],
+          [1, 'translate(16px,-8px) scale(.3)', 0],
+        ],
+        pawB: [
+          [0, 'none'],
+          // (the paw that has it goes along)
+          ...[0.16, 0.26, 0.36].flatMap((a) => [
+            [a - 0.04, 'rotate(13deg)'],
+            [a, 'rotate(-8deg)'],
+          ]),
+          [0.48, 'none'],
+          [1, 'none'],
+        ],
+        shell: [
+          [0, 'none', 1],
+          // (it jumps a little at each knock)
+          ...[0.16, 0.26, 0.36].flatMap((a) => [
+            [a, 'none', 1],
+            [a + 0.02, 'translateY(3px) scale(1.06,.9)', 1],
+            [a + 0.05, 'none', 1],
+          ]),
+          [0.48, 'none', 1],
+          [0.56, 'translate(-7px,-6px)', 1],
+          [0.8, 'translate(-7px,-6px)', 1],
+          [0.88, 'none', 1],
+          [1, 'none', 1],
+        ],
+        pawA: hold('rotate(-7deg)', 0.48, 0.88),
+        nose: bob(6, 1.7, 0.56, 0.86),
+        whiskers: rock(6, 5, 0.56, 0.86),
+        eyes: shut(0.6, 0.86),
+        footA: rock(3, -9, 0.6, 0.96),
+        footB: rock(3, 8, 0.6, 0.96),
+      }),
+      // right over and round, as otters do
+      roll: move(2000, {
+        all: [
+          [0, 'none'],
+          [0.12, 'scale(1.08,.86)'],
+          ...along(
+            (u) =>
+              `translate(${-14 * Math.sin(u * Math.PI)}px,${-88 * u * (1 - u) - 40}px) rotate(${-360 * u}deg) translateY(40px)`,
+            0.18,
+            0.76,
+            12
+          ),
+          [0.77, 'none'],
+          [0.84, 'scale(1.1,.86)'],
+          [1, 'none'],
+        ],
+        tail: hold('rotate(-14deg)', 0.1, 0.86, 0.1),
+        eyes: shut(0.2, 0.74),
+      }),
+      // claps, with its feet
+      clap: move(2200, {
+        footA: rock(5, 13, 0, 1, (v) => `rotate(${v ? -13 - v : 0}deg)`),
+        footB: rock(5, 11, 0, 1, (v) => `rotate(${v ? 11 + v : 0}deg)`),
+        head: rock(2, 5),
+        tail: rock(5, 4),
+        all: rock(5, 1.6),
+      }),
+    },
+  },
+
+  skunk: {
+    fidgets: [
+      blink,
+      move(700, { nose: bob(3, 1.2) }),
+      move(600, { ear: rock(2, 9) }),
+      move(1300, { tail: rock(1, 7) }),
+    ],
+    acts: {
+      // stamps its front feet, as skunks do for a warning
+      stomp: move(2100, {
+        legA: step(5, 8),
+        legB: step(5, 8, true),
+        all: rock(5, 1.8),
+        tail: hold('rotate(-12deg) scale(1.05)', 0, 1, 0.12),
+        head: hold('rotate(6deg)', 0, 1, 0.1),
+      }),
+      // ... and what comes after a warning. It fans it away, very sorry
+      whiff: move(3400, {
+        tail: [
+          [0, 'none'],
+          [0.12, 'rotate(-16deg)'],
+          [0.2, 'rotate(9deg)'],
+          [0.42, 'rotate(5deg)'],
+          ...[0.5, 0.58, 0.66, 0.74, 0.82].map((a, i) => [a, `rotate(${i % 2 ? -9 : 15}deg)`]),
+          [0.92, 'none'],
+          [1, 'none'],
+        ],
+        whiff: [
+          [0, 'translate(-26px,14px) scale(.1)', 0],
+          [0.17, 'translate(-26px,14px) scale(.1)', 0],
+          [0.27, 'none', 0.95],
+          [0.46, 'translate(4px,-6px) scale(1.12)', 0.95],
+          [0.62, 'translate(16px,-14px) scale(1.25)', 0.7],
+          [0.8, 'translate(36px,-24px) scale(1.4)', 0],
+          [1, 'translate(-26px,14px) scale(.1)', 0],
+        ],
+        all: [
+          [0, 'none'],
+          [0.14, 'scale(1.04,.95)'],
+          [0.2, 'translateX(-5px) scale(.98,1.03)'],
+          [0.3, 'none'],
+          [1, 'none'],
+        ],
+        eyes: shut(0.34, 0.84),
+        head: [
+          [0, 'none'],
+          [0.24, 'none'],
+          [0.36, 'rotate(9deg)'],
+          [0.84, 'rotate(9deg)'],
+          [1, 'none'],
+        ],
+        nose: bob(4, 1.3, 0.36, 0.7),
+      }),
+      // shows off its tail
+      swish: move(2400, {
+        tail: rock(3, 14),
+        all: rock(3, -2),
+        head: rock(3, 4),
+      }),
+      // a flower comes up, and it has to smell it
+      sniff: move(3600, {
+        flower: [
+          [0, 'scale(.05)', 0],
+          [0.05, 'scale(.05)', 1],
+          [0.18, 'scale(1.12)', 1],
+          [0.24, 'none', 1],
+          [0.42, 'rotate(5deg)', 1],
+          [0.56, 'rotate(-3deg)', 1],
+          [0.7, 'rotate(5deg)', 1],
+          [0.86, 'none', 1],
+          [0.95, 'scale(.05)', 0],
+          [1, 'scale(.05)', 0],
+        ],
+        head: [
+          [0, 'none'],
+          [0.26, 'none'],
+          [0.36, 'translate(-4px,3px) rotate(-7deg)'],
+          [0.68, 'translate(-4px,3px) rotate(-7deg)'],
+          [0.78, 'rotate(8deg)'],
+          [1, 'none'],
+        ],
+        nose: bob(7, 1.5, 0.34, 0.68),
+        eyes: shut(0.42, 0.9),
+        tail: [
+          [0, 'none'],
+          [0.68, 'none'],
+          [0.76, 'rotate(10deg)'],
+          [0.84, 'rotate(-8deg)'],
+          [0.92, 'rotate(6deg)'],
+          [1, 'none'],
+        ],
+      }),
+    },
+  },
+
+  goat: {
+    fidgets: [
+      blink,
+      move(600, { earA: rock(2, 11) }),
+      move(600, { earB: rock(2, -12) }),
+      move(1100, { mouth: shuffleX(3, 1.5), beard: rock(3, 5) }),
+      move(500, { tail: rock(3, 12) }),
+    ],
+    acts: {
+      // paws the ground, puts its head down and charges
+      charge: move(2600, {
+        legB: [
+          [0, 'none'],
+          // (three stamps, as a warning)
+          ...[0.08, 0.2, 0.32].flatMap((a) => [
+            [a, 'translateY(-6px) rotate(14deg)'],
+            [a + 0.06, 'rotate(-12deg)'],
+          ]),
+          [0.44, 'none'],
+          [1, 'none'],
+        ],
+        head: [
+          [0, 'none'],
+          [0.12, 'rotate(-13deg)'],
+          [0.42, 'rotate(-16deg)'],
+          [0.56, 'rotate(-20deg)'],
+          [0.62, 'rotate(6deg)'],
+          [0.74, 'none'],
+          [1, 'none'],
+        ],
+        all: [
+          [0, 'none'],
+          [0.38, 'none'],
+          [0.45, 'translateX(9px) scale(1.05,.94)'],
+          [0.56, 'translateX(-38px) rotate(-6deg)'],
+          [0.6, 'translateX(-33px) rotate(4deg)'],
+          [0.68, 'translateX(-33px)'],
+          [0.78, 'translate(-22px,-9px)'],
+          [0.86, 'translate(-10px,0)'],
+          [0.93, 'translate(-4px,-6px)'],
+          [1, 'none'],
+        ],
+        legA: rock(3, 12, 0.44, 0.6),
+        legC: rock(3, -14, 0.44, 0.6),
+        tail: rock(4, 12, 0.4, 0.8),
+      }),
+      // eats a tin can, as goats are said to
+      can: move(3800, {
+        can: [
+          [0, 'translate(-20px,14px) scale(.4)', 0],
+          [0.1, 'translate(-3px,-4px)', 1],
+          [0.26, 'translate(1px,-4px) scale(.84,1)', 1],
+          [0.42, 'translate(4px,-5px) scale(.64,.94)', 1],
+          [0.56, 'translate(7px,-6px) scale(.4,.8)', 1],
+          [0.64, 'translate(9px,-7px) scale(.1)', 0],
+          [1, 'translate(-20px,14px) scale(.4)', 0],
+        ],
+        mouth: shuffleX(9, 2, 0.1, 0.8),
+        beard: rock(9, 7, 0.1, 0.8),
+        head: [
+          [0, 'none'],
+          [0.1, 'rotate(-4deg)'],
+          [0.62, 'rotate(-3deg)'],
+          [0.8, 'none'],
+          // (and a small burp)
+          [0.86, 'rotate(9deg)'],
+          [0.9, 'rotate(-3deg)'],
+          [1, 'none'],
+        ],
+        eyes: shut(0.83, 0.96),
+        all: [
+          [0, 'none'],
+          [0.84, 'none'],
+          [0.88, 'scale(1.05,.95)'],
+          [0.93, 'scale(.98,1.02)'],
+          [1, 'none'],
+        ],
+        earA: rock(5, 6, 0.14, 0.76),
+      }),
+      // kicks up its heels
+      buck: move(2200, {
+        all: [
+          [0, 'none'],
+          [0.1, 'scale(1.06,.88)'],
+          [0.24, 'translateY(-20px) rotate(-17deg)'],
+          [0.36, 'scale(1.06,.9)'],
+          [0.5, 'translateY(-16px) rotate(13deg)'],
+          [0.62, 'scale(1.06,.9)'],
+          [0.76, 'translateY(-24px) rotate(-19deg)'],
+          [0.9, 'scale(1.06,.9)'],
+          [1, 'none'],
+        ],
+        legC: [
+          [0, 'none'],
+          [0.12, 'none'],
+          [0.24, 'rotate(-34deg)'],
+          [0.36, 'none'],
+          [0.64, 'none'],
+          [0.76, 'rotate(-38deg)'],
+          [0.88, 'none'],
+          [1, 'none'],
+        ],
+        legA: hold('rotate(20deg)', 0.38, 0.62, 0.1),
+        legB: hold('rotate(26deg)', 0.38, 0.62, 0.1),
+        beard: rock(5, 10),
+        tail: rock(6, 14),
+      }),
+      // says what goats say, at length
+      bleat: move(2200, {
+        head: [
+          [0, 'none'],
+          [0.14, 'rotate(15deg)'],
+          ...Array.from({ length: 14 }, (_, i) => [0.18 + i * 0.045, `rotate(${i % 2 ? 12 : 17}deg)`]),
+          [0.9, 'none'],
+          [1, 'none'],
+        ],
+        mouth: [
+          [0, 'none'],
+          [0.14, 'none'],
+          ...Array.from({ length: 14 }, (_, i) => [0.18 + i * 0.045, `scale(1.05,${i % 2 ? 1 : 1.5})`]),
+          [0.86, 'none'],
+          [1, 'none'],
+        ],
+        baa: [
+          [0, 'scale(.4)', 0],
+          [0.15, 'scale(.4)', 0],
+          // (the lines come out and fade, four times)
+          ...[0.2, 0.36, 0.52, 0.68].flatMap((a) => [
+            [a, 'scale(.8)', 1],
+            [a + 0.1, 'scale(1.15)', 1],
+            [a + 0.13, 'scale(1.25)', 0],
+          ]),
+          [1, 'scale(.4)', 0],
+        ],
+        beard: rock(8, 11, 0.16, 0.82),
+        eyes: shut(0.16, 0.8),
+        tail: rock(5, 9, 0.2, 0.8),
       }),
     },
   },

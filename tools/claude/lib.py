@@ -22,7 +22,7 @@ from playwright.async_api import async_playwright
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SITE = 'https://lettersphere.test/'  # (made up: nothing is ever asked of the real web)
-PETS = 'octopus penguin hedgehog rabbit turtle snail snake dragon bat owl mouse parrot'.split()
+PETS = 'octopus penguin hedgehog rabbit turtle snail snake dragon bat owl mouse parrot otter skunk goat'.split()
 PERKS = ['swipeTrails', 'bestTimePacer', 'secondPet', 'thirdPet', 'neonEverywhere']
 
 # Star totals that earn a Star Rank (js/ranks.js): a save says they were all shown already, so that
@@ -177,7 +177,9 @@ async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=No
         page.set_default_timeout(15000)
         page.on('pageerror', lambda e: noted('error', str(e), problems))
         page.on('console', lambda m: noted('console', m.text, problems) if m.type == 'error' else None)
-        page.on('response', lambda r: problems.append(f'not found: {r.url[len(SITE):]}') if r.status == 404 else None)
+        # (Firefox gets the icon for a phone's home screen too, which the apps haven't got and never ask for)
+        extra = {'img/apple-touch-icon.png'} if app else set()
+        page.on('response', lambda r: problems.append(f'not found: {r.url[len(SITE):]}') if r.status == 404 and r.url[len(SITE):] not in extra else None)
         yield page, problems
         await b.close()
 
@@ -218,6 +220,14 @@ def changed_code(text, value, root=REPO):
         raise SystemExit(f'"{text}" must be in the code once, and it\'s there {sum(times for _, times in found)} times')
     file = next(file for file, times in found if times)
     return {str(file.relative_to(root)): place.sub(lambda _: value, file.read_text())}
+
+
+def way_in(file):
+    """One of the game's files (such as 'js/pet-places.js') with a way in to what it keeps to itself, for
+    browser(changes=...): `const { __peek } = await import('/js/pet-places.js')` then gives a function that
+    runs code in there, such as __peek('onBoard').
+    """
+    return {file: (REPO / file).read_text() + '\nexport const __peek = (code) => eval(code);\n'}
 
 
 # Errors that say nothing about the game: a file that didn't come (the missing ones are noted by
@@ -302,6 +312,13 @@ async def wheel(page):
         """() => [...document.querySelectorAll('#wheel .letter')].map((n) => {
             const r = n.getBoundingClientRect(); return [n.textContent, r.left + r.width / 2, r.top + r.height / 2]; })"""
     )
+
+
+async def open_pet(page, pet):
+    """A pet's own page, from the Pets page."""
+    await page.wait_for_selector('.pet-open')  # (the pets' drawings are loaded the first time)
+    await page.evaluate("(id) => document.querySelector(`[data-pet='${id}'] .pet-open`).click()", pet)
+    await page.wait_for_timeout(600)
 
 
 async def open_clue(page, words=2):

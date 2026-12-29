@@ -79,6 +79,9 @@ jobs:
       - name: Check the Gallery's themes
         run: node tools/check-gallery.mjs
 
+      - name: Check the pets
+        run: node tools/check-pets.mjs
+
       - name: Check the definitions' manifest (the website's Offline dictionary)
         run: node tools/definitions-manifest.mjs --check
 
