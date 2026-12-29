@@ -98,7 +98,8 @@ const piece = (shape, how, n, size, life, reach = 0, more = {}) => ({
 // the swipe leaves behind, until the next letter. overLine: other colours for
 // what a swipe leaves behind, where that lies right on the wheel's line. The
 // line's own (ACCENT) isn't one: with Neon Everywhere the line is nearly solid,
-// and nothing in its colour shows on it.
+// and nothing in its colour shows on it. strung: what the swipe leaves is evenly
+// spaced however fast the finger goes, and takes the colours by turns.
 const FAMILIES = {
   // glints in the theme's own colours: the look for any theme without another
   sparkles: {
@@ -430,6 +431,18 @@ const FAMILIES = {
     oneColour: true,
     thread: true,
   },
+  // Mardi Gras: the swipe threads beads on the line, and each letter throws coins and paper
+  beads: {
+    colours: ['#a55cff', '#2bbd6c', '#ffc531'],
+    pick: [
+      piece('coin', 'burst', 2, [3.6, 5], [700, 1000], [8, 14], { spin: [20, 90], s: [0.6, 1] }),
+      piece('bead', 'burst', 2, [2, 2.8], [600, 900], [8, 15], { spin: [0, 0], s: [1, 0.8] }),
+      piece('strip', 'burst', 4, [1.7, 2.7], [600, 950], [7, 15], { spin: [180, 540], s: [1, 1] }),
+    ],
+    move: [piece('bead', 'down', 1, [3.5, 3.5], [900, 900], 0, { along: true, s: [1, 1] })],
+    step: 4.9,
+    strung: true,
+  },
   // the radio: a wave from each letter, and dots and dashes along the swipe
   signals: {
     colours: [ACCENT, ACCENT2, TEXT],
@@ -532,6 +545,7 @@ const THEMES = {
   blueprint: 'drafting',
   prism: ['crystals', ['#e5484d', '#f59e0b', '#22a559', '#2b82d9', '#7c4ddb']],
   'winter-lights': 'snow',
+  'mardi-gras': 'beads',
   // (High contrast, Monochrome, Color-safe, Night Red: 'sparkles', in their own colours)
 };
 
@@ -961,6 +975,43 @@ const SHAPES = {
       c.stroke();
     }
   },
+  // a bead, with a glint. (Its dark edge is what shows a green one on Mardi Gras' green line.)
+  bead(c, colour) {
+    for (const [r, x, y, shade] of [
+      [0.5, 0.5, 0.5, 'rgba(18,6,43,0.55)'],
+      [0.41, 0.48, 0.47, colour],
+      [0.12, 0.35, 0.32, 'rgba(255,255,255,0.85)'],
+    ]) {
+      c.fillStyle = shade;
+      c.beginPath();
+      c.arc(x, y, r, 0, TAU);
+      c.fill();
+    }
+  },
+  // a coin with a mask on it
+  coin(c, colour) {
+    SHAPES.dot(c);
+    c.strokeStyle = 'rgba(255,255,255,0.6)';
+    c.lineWidth = 0.07;
+    c.beginPath();
+    c.arc(0.5, 0.5, 0.4, 0, TAU);
+    c.stroke();
+    c.fillStyle = 'rgba(18,6,43,0.6)';
+    c.beginPath();
+    c.moveTo(0.2, 0.42);
+    c.quadraticCurveTo(0.34, 0.3, 0.5, 0.4);
+    c.quadraticCurveTo(0.66, 0.3, 0.8, 0.42);
+    c.quadraticCurveTo(0.8, 0.66, 0.64, 0.64);
+    c.quadraticCurveTo(0.54, 0.62, 0.5, 0.54);
+    c.quadraticCurveTo(0.46, 0.62, 0.36, 0.64);
+    c.quadraticCurveTo(0.2, 0.66, 0.2, 0.42);
+    c.fill();
+    c.fillStyle = colour;
+    c.beginPath();
+    c.ellipse(0.36, 0.48, 0.065, 0.045, 0, 0, TAU);
+    c.ellipse(0.64, 0.48, 0.065, 0.045, 0, 0, TAU);
+    c.fill();
+  },
   // a streak of light (the neon themes, Shortwave), glowing: it lies along the way it flies
   dash(c, colour) {
     c.shadowColor = colour;
@@ -1274,6 +1325,15 @@ const lying = (along) => stage.pieces.filter((q) => q.along === along);
 let last = null;
 // the colour of the last letter's pieces, for a family whose trail keeps to it (`thread`)
 let threadColour = null;
+// how many beads a `strung` trail has had: whose turn it is among its colours
+let beaded = 0;
+
+/** A piece of kind `p` that lies along the line, at (x, y). When there are as many as there may be, the oldest makes way. */
+function lay(p, x, y, colour, share, way) {
+  const others = lying(true);
+  if (others.length >= MAX_ALONG * share) stage.pieces.splice(stage.pieces.indexOf(others[0]), 1);
+  spawn(p, x, y, colour, 0, 1, 0, lasting(LINGER.move, share), way);
+}
 
 export const Trails = {
   /** The Swipe Trails perk is owned and switched on (set by js/app.js applyPerks). */
@@ -1297,27 +1357,34 @@ export const Trails = {
   /** The finger is at `spot` now: a piece is left for every `step` of the way since the last one. */
   move(layer, spot) {
     if (!ready(layer)) return;
-    const { move, overLine, step = 5.5, thread } = currentLook();
+    const { move, overLine, step = 5.5, thread, strung } = currentLook();
     if (!last) last = { ...spot };
     const far = Math.hypot(spot.x - last.x, spot.y - last.y);
     const share = richness();
-    if (far < step / share) return;
+    const gap = step / share;
+    if (far < gap) return;
     const from = last;
     last = { ...spot };
     // (off the wheel's square, where nothing shows; or too many already)
     if (spot.x < -4 || spot.x > 104 || spot.y < -4 || spot.y > 104) return;
     const p = any(move);
-    const others = lying(!!p.along);
-    if (others.length >= (p.along ? MAX_ALONG : MAX_PIECES) * share) {
-      if (!p.along) return;
-      stage.pieces.splice(stage.pieces.indexOf(others[0]), 1);
+    const way = (Math.atan2(spot.y - from.y, spot.x - from.x) * 180) / Math.PI;
+    if (strung) {
+      // beads: one for every gap since the last one, not one for every report of where the finger is
+      const [across, down] = [((spot.x - from.x) * gap) / far, ((spot.y - from.y) * gap) / far];
+      last = { ...from };
+      for (let n = Math.floor(far / gap); n > 0; n--) {
+        last = { x: last.x + across, y: last.y + down };
+        lay(p, last.x, last.y, overLine[beaded++ % overLine.length], share, way);
+      }
+      return;
     }
     // (a colour kept from another theme's look isn't one of these: then any will do)
     const colour = thread && overLine.includes(threadColour) ? threadColour : any(overLine);
-    const way = (Math.atan2(spot.y - from.y, spot.x - from.x) * 180) / Math.PI;
     // (what lies along the line goes half way back to the last one)
-    const [x, y] = p.along ? [(spot.x + from.x) / 2, (spot.y + from.y) / 2] : [spot.x, spot.y];
-    spawn(p, x, y, colour, 0, 1, 0, lasting(LINGER.move, share), way);
+    if (p.along) lay(p, (spot.x + from.x) / 2, (spot.y + from.y) / 2, colour, share, way);
+    else if (lying(false).length < MAX_PIECES * share)
+      spawn(p, spot.x, spot.y, colour, 0, 1, 0, lasting(LINGER.move, share), way);
   },
 
   /** Drop every piece in flight (a new level is put up). */

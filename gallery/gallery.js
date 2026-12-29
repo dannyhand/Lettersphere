@@ -106,6 +106,7 @@ const READY = [
   'blueprint',
   'prism',
   'winter-lights',
+  'mardi-gras',
   'night-red',
   'castle',
   'treasure',

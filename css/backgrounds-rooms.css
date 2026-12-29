@@ -718,11 +718,12 @@
   height: 100%;
 }
 
-/* ---------- all three, Museum, Embroidery, Pharaoh, Blanket Fort, Haunted and Lava Lamp ---------- */
-/* rooms full of things, right behind the letters: the veil behind the
-   crossword is firmer, its empty squares have an edge, and so do the menu's
-   buttons and the shuffle button (they're nearly the room's own colour), and the
-   game's name gets a veil of its own (as Temple's does) */
+/* ---------- all three, Museum, Embroidery, Pharaoh, Blanket Fort, Haunted, Lava Lamp and Mardi Gras ---------- */
+/* rooms (and a street) full of things, right behind the letters: the veil behind
+   the crossword is firmer, its empty squares have an edge (Mardi Gras' are glass:
+   css/themes-special.css), and so do the menu's buttons and the shuffle button
+   (they're nearly the room's own colour), and the game's name gets a veil of its
+   own (as Temple's does) */
 :root[data-theme='tavern'],
 :root[data-theme='theater'],
 :root[data-theme='potion-shop'],
@@ -731,7 +732,8 @@
 :root[data-theme='pharaoh'],
 :root[data-theme='blanket-fort'],
 :root[data-theme='haunted'],
-:root[data-theme='lava-lamp'] {
+:root[data-theme='lava-lamp'],
+:root[data-theme='mardi-gras'] {
   --veil: 68%;
 }
 :root:is(
@@ -760,7 +762,8 @@
     [data-theme='pharaoh'],
     [data-theme='blanket-fort'],
     [data-theme='haunted'],
-    [data-theme='lava-lamp']
+    [data-theme='lava-lamp'],
+    [data-theme='mardi-gras']
   )
   :is(#btn-shuffle, .menu-wrap .btn:not(.btn-primary, .btn-soft)) {
   box-shadow:
@@ -803,6 +806,9 @@
   --room-cell: #7c3153;
   --room-edge: rgba(255, 200, 190, 0.32);
 }
+:root[data-theme='mardi-gras'] {
+  --room-edge: rgba(214, 180, 255, 0.3);
+}
 :root:is(
     [data-theme='tavern'],
     [data-theme='theater'],
@@ -812,7 +818,8 @@
     [data-theme='pharaoh'],
     [data-theme='blanket-fort'],
     [data-theme='haunted'],
-    [data-theme='lava-lamp']
+    [data-theme='lava-lamp'],
+    [data-theme='mardi-gras']
   )
   body.bg-on
   .logo
@@ -828,7 +835,8 @@
     [data-theme='pharaoh'],
     [data-theme='blanket-fort'],
     [data-theme='haunted'],
-    [data-theme='lava-lamp']
+    [data-theme='lava-lamp'],
+    [data-theme='mardi-gras']
   )
   body.bg-on
   .logo
@@ -844,6 +852,24 @@
   pointer-events: none;
   --v: color-mix(in srgb, var(--bg) 80%, transparent);
   background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
+}
+
+/* (Mardi Gras has bright windows behind both of its ends on a phone) */
+:root[data-theme='mardi-gras'] body.bg-on .logo h1::before {
+  width: min(11em, 100vw);
+  background: radial-gradient(closest-side, var(--v), var(--v) 66%, transparent);
+}
+/* (and its moon and windows are behind the few lines of text that aren't on a card: how many
+   achievements are earned, how many words the Dictionary has) */
+:root[data-theme='mardi-gras'] body.bg-on .page > :is(.muted, .achieve-count) {
+  --dark: color-mix(in srgb, var(--bg) 70%, #000);
+  color: var(--text);
+  text-shadow:
+    0 1px 2px var(--dark),
+    0 0 3px var(--dark),
+    0 0 5px var(--dark),
+    0 0 8px var(--dark),
+    0 0 14px var(--dark);
 }
 
 /* With Neon Everywhere (css/style.css) the names on Museum, Embroidery and Blanket
@@ -883,7 +909,8 @@
     [data-theme='embroidery'],
     [data-theme='pharaoh'],
     [data-theme='haunted'],
-    [data-theme='lava-lamp']
+    [data-theme='lava-lamp'],
+    [data-theme='mardi-gras']
   )
   #win-overlay.see-through
   .win-card {
@@ -894,6 +921,10 @@
 :root[data-theme='embroidery'],
 :root[data-theme='lava-lamp'] {
   --shaded: 88%;
+}
+/* (Mardi Gras' beads fall behind it: they're not to be missed) */
+:root[data-theme='mardi-gras'] {
+  --shaded: 48%;
 }
 /* (and in Blanket Fort a circle of light, down to the first button) */
 :root[data-theme='blanket-fort'] #win-overlay.see-through .win-card {

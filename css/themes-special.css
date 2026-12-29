@@ -3,9 +3,10 @@
    Each block is one theme, switched on by <html data-theme="...">.
 
    Color-safe, Night Red       free   (so are Castle and Treasure: css/themes-retro.css)
-   Newspaper, Blueprint, Prism, Winter Lights   token themes
+   Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras   token themes
 
-   Their backgrounds: js/backgrounds-special.js, css/backgrounds-special.css. */
+   Their backgrounds: js/backgrounds-special.js, css/backgrounds-special.css
+   (and js/backgrounds-mardi-gras.js, css/backgrounds-mardi-gras.css). */
 
 /* ---------- Color-safe: squares differ by pattern, not only by colour ---------- */
 /* empty: white with a solid grey edge; found: solid blue; hinted: orange
@@ -231,6 +232,131 @@
   }
 }
 
+/* ---------- Mardi Gras: words in purple, green and gold glass, beads round the wheel ---------- */
+/* Every square is a slab of glass. A window's reflection lies across it (--sheen), its edges catch the
+   light (--edges: the insets), and what came through gathers at its foot. The parade shows through it.
+   (With plain see-through colours: a backdrop-filter on forty squares would have to look at what moves
+   behind them in every frame.) --c: the glass, --l: the light in it, --e: at its edges; --solid: how
+   much of what's behind it hides, at the top and at the foot. */
+:root[data-theme='mardi-gras'] .cell {
+  --sheen: linear-gradient(
+    116deg,
+    transparent 0 15%,
+    rgb(255 255 255 / 0.2) 15.5% 24%,
+    transparent 24.5% 28%,
+    rgb(255 255 255 / 0.13) 28.5% 36%,
+    transparent 36.5%
+  );
+}
+/* Each word found takes one of the three colours (data-w: which word found the
+   square first, js/board.js). */
+:root[data-theme='mardi-gras'] .cell.filled {
+  --c: #8a35f0;
+  --l: #dcbcff;
+  --e: #f4e9ff;
+  --solid: 66%;
+  --solid-foot: 82%;
+  --edges:
+    inset 0.04em 0.05em 0.02em color-mix(in srgb, var(--e) 92%, transparent),
+    inset -0.035em -0.04em 0.02em color-mix(in srgb, var(--e) 55%, transparent),
+    inset 0 0 0 0.1em color-mix(in srgb, var(--l) 16%, transparent),
+    inset 0 0 0.3em color-mix(in srgb, var(--l) 50%, transparent);
+  background:
+    var(--sheen),
+    radial-gradient(90% 52% at 56% 108%, color-mix(in srgb, var(--l) 88%, transparent), transparent),
+    linear-gradient(color-mix(in srgb, var(--l) 34%, transparent), transparent 26%),
+    linear-gradient(
+      color-mix(in srgb, var(--c) var(--solid), transparent),
+      color-mix(in srgb, var(--c) var(--solid-foot), transparent)
+    );
+  /* (the shadows outside it come first: the glow of a tapped word, css/style.css, is one too, and a browser
+     only goes smoothly from one list to another where both begin with the same kind) */
+  box-shadow:
+    0 0.14em 0.5em color-mix(in srgb, var(--c) 50%, transparent),
+    0 0.08em 0.18em rgb(0 0 0 / 0.5),
+    var(--edges);
+  color: #fff;
+  text-shadow: 0 0.05em 0.09em rgb(20 5 40 / 0.6);
+}
+:root[data-theme='mardi-gras'] .cell.filled:is([data-w='1'], [data-w='4'], [data-w='7']) {
+  --c: #088243;
+  --l: #8ff2ba;
+  --e: #e2ffef;
+}
+/* (gold hides more: over a night in purple it would turn brown) */
+:root[data-theme='mardi-gras'] .cell.filled:is([data-w='2'], [data-w='5']) {
+  --c: #ffc022;
+  --l: #fff3b0;
+  --e: #fffce8;
+  --solid: 80%;
+  --solid-foot: 92%;
+  color: #3a1256;
+  text-shadow: 0 0.04em 0.05em rgb(255 244 200 / 0.55);
+}
+/* the ones still empty: clear panes, a string of beads along the top of each */
+:root[data-theme='mardi-gras'] .cell:not(.void):not(.filled):not(.hinted) {
+  background:
+    0 0 / 100% 100% no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='5' cy='3.6' r='2.5' fill='%23a45cff'/%3E%3Ccircle cx='10' cy='7.04' r='2.5' fill='%232fce7b'/%3E%3Ccircle cx='15' cy='9.11' r='2.5' fill='%23ffc531'/%3E%3Ccircle cx='20' cy='9.8' r='2.5' fill='%23a45cff'/%3E%3Ccircle cx='25' cy='9.11' r='2.5' fill='%232fce7b'/%3E%3Ccircle cx='30' cy='7.04' r='2.5' fill='%23ffc531'/%3E%3Ccircle cx='35' cy='3.6' r='2.5' fill='%23a45cff'/%3E%3Cpath d='M3.6 2.7a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0M8.6 6.14a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0M13.6 8.21a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0M18.6 8.9a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0M23.6 8.21a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0M28.6 6.14a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0M33.6 2.7a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E"),
+    linear-gradient(
+      116deg,
+      transparent 0 15%,
+      rgb(255 255 255 / 0.1) 15.5% 24%,
+      transparent 24.5% 28%,
+      rgb(255 255 255 / 0.06) 28.5% 36%,
+      transparent 36.5%
+    ),
+    linear-gradient(170deg, rgb(235 220 255 / 0.2), rgb(235 220 255 / 0.05) 40%, rgb(235 220 255 / 0.13)),
+    rgb(82 46 150 / 0.36);
+  box-shadow:
+    0 0.08em 0.18em rgb(0 0 0 / 0.4),
+    inset 0.035em 0.045em 0.02em rgb(246 238 255 / 0.6),
+    inset -0.03em -0.035em 0.02em rgb(246 238 255 / 0.3),
+    inset 0 0 0.3em rgb(210 180 255 / 0.25);
+}
+/* a letter from a hint or a rocket: dark green glass with a green edge */
+:root[data-theme='mardi-gras'] .cell.hinted {
+  background:
+    var(--sheen), linear-gradient(rgb(47 206 123 / 0.1), rgb(47 206 123 / 0.26)), rgb(30 14 66 / 0.62);
+  box-shadow:
+    0 0.08em 0.18em rgb(0 0 0 / 0.45),
+    inset 0 0 0 0.07em #37d584,
+    inset 0.06em 0.08em 0.03em rgb(235 255 244 / 0.45),
+    inset 0 0 0.3em rgb(80 240 160 / 0.3);
+  color: #6ff0ab;
+}
+/* (a little less see-through than in other themes: a white pelican sits behind its letters) */
+[data-theme='mardi-gras'] body.bg-on .wheel {
+  background: color-mix(in srgb, var(--wheel-bg) 82%, transparent);
+}
+/* (the parade is bright behind the locked levels, so they're more solid) */
+:root[data-theme='mardi-gras'] body.bg-on .lvl-tile.locked {
+  opacity: 0.76;
+}
+/* The wheel's necklace (::before), and two lights that run round it from bead to bead (::after): there are 60. */
+[data-theme='mardi-gras'] .wheel::before,
+[data-theme='mardi-gras'] .wheel::after {
+  content: '';
+  position: absolute;
+  inset: -3.2%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+[data-theme='mardi-gras'] .wheel::before {
+  background: center / 100% 100% no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-103 -103 206 206'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle r='97' stroke='%23140733' stroke-width='10.6' stroke-opacity='.55'/%3E%3Ccircle r='97' stroke='%23a45cff' stroke-width='9.4' stroke-dasharray='.01 30.463' stroke-dashoffset='-0.000'/%3E%3Ccircle r='97' stroke='%232fce7b' stroke-width='9.4' stroke-dasharray='.01 30.463' stroke-dashoffset='-10.158'/%3E%3Ccircle r='97' stroke='%23ffc531' stroke-width='9.4' stroke-dasharray='.01 30.463' stroke-dashoffset='-20.316'/%3E%3Ccircle r='97' transform='translate(-1.3 -1.5)' stroke='%23fff' stroke-opacity='.75' stroke-width='2.5' stroke-dasharray='.01 10.148'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme='mardi-gras'] .wheel::after {
+  background: center / 100% 100% no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-103 -103 206 206' fill='%23fffbe6'%3E%3Ccircle cx='97' cy='0' r='4.7' opacity='0.85'/%3E%3Ccircle cx='96.47' cy='-10.14' r='4.7' opacity='0.73'/%3E%3Ccircle cx='94.88' cy='-20.17' r='4.7' opacity='0.61'/%3E%3Ccircle cx='92.25' cy='-29.97' r='4.7' opacity='0.5'/%3E%3Ccircle cx='88.61' cy='-39.45' r='4.7' opacity='0.4'/%3E%3Ccircle cx='84' cy='-48.5' r='4.7' opacity='0.3'/%3E%3Ccircle cx='78.47' cy='-57.02' r='4.7' opacity='0.2'/%3E%3Ccircle cx='72.09' cy='-64.91' r='4.7' opacity='0.12'/%3E%3Ccircle cx='64.91' cy='-72.09' r='4.7' opacity='0.05'/%3E%3Ccircle cx='-97' cy='0' r='4.7' opacity='0.85'/%3E%3Ccircle cx='-96.47' cy='10.14' r='4.7' opacity='0.73'/%3E%3Ccircle cx='-94.88' cy='20.17' r='4.7' opacity='0.61'/%3E%3Ccircle cx='-92.25' cy='29.97' r='4.7' opacity='0.5'/%3E%3Ccircle cx='-88.61' cy='39.45' r='4.7' opacity='0.4'/%3E%3Ccircle cx='-84' cy='48.5' r='4.7' opacity='0.3'/%3E%3Ccircle cx='-78.47' cy='57.02' r='4.7' opacity='0.2'/%3E%3Ccircle cx='-72.09' cy='64.91' r='4.7' opacity='0.12'/%3E%3Ccircle cx='-64.91' cy='72.09' r='4.7' opacity='0.05'/%3E%3C/svg%3E");
+  animation: ts-round 7.5s steps(60) infinite;
+}
+@keyframes ts-round {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* ---------- with the Neon Everywhere perk ---------- */
 /* (later than the perk's own rules in css/style.css, with the same weight,
    so these win) */
@@ -269,6 +395,14 @@
     0 0 0 1.5px color-mix(in srgb, var(--w) 85%, #000),
     0 0 12px var(--w),
     0 0 26px color-mix(in srgb, var(--w) 65%, transparent);
+}
+
+/* Mardi Gras: so do its three */
+:root[data-theme='mardi-gras'] body.neon-everywhere .cell.filled {
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--l) 55%, var(--c)),
+    0 0 24px color-mix(in srgb, var(--c) 75%, transparent),
+    var(--edges);
 }
 
 /* Night Red: a softer glow, so the letters stay sharp and the screen stays dim */
