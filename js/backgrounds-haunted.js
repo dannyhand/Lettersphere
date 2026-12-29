@@ -6,7 +6,21 @@
 //
 // Laid out in screen pixels, so it's in PIXEL_DESIGNS (js/backgrounds.js). Its
 // styles are in css/backgrounds-haunted.css: only transform and opacity animate.
-import { between, defs, deg, el, fx, lin, put, rad, screen, sprite, timing, view } from './bg-kit.js';
+import {
+  between,
+  defs,
+  deg,
+  el,
+  fx,
+  LETTERS,
+  lin,
+  put,
+  rad,
+  screen,
+  sprite,
+  timing,
+  view,
+} from './bg-kit.js';
 import { area, line, oval } from './backgrounds-rooms.js';
 
 // where the scene put things, for its win to line up with them
@@ -854,16 +868,6 @@ const LANTERN =
 const VANE = put(BATS[0].replaceAll('#0c130e', '#4d6047'), 0, -9, 0.62);
 const POLE = line('M0 14V-16M-9 3H9M0-3L0 3', '#4d6047', 2.6) + area('M0-30L-3-18H3Z', '#4d6047');
 
-// The letters of the arch, wrought in iron: each a line, about the middle of its place, 16 wide and 22 tall.
-const IRON = {
-  L: 'M-5-10V10H6',
-  E: 'M6-10H-5V10H6M-5 0H4',
-  T: 'M-7-10H7M0-10V10',
-  R: 'M-5 10V-10H1A5.6 5.6 0 0 1 1 1.2H-5M1 1.2L7 10',
-  S: 'M6-7C4-11.6-6-11.6-6-5C-6 1 6-1 6 5.4C6 11.6-5 11.6-7 6.4',
-  P: 'M-5 10V-10H1.6A6 6 0 0 1 1.6 2H-5',
-  H: 'M-6-10V10M6-10V10M-6 0H6',
-};
 /**
  * The fence along the front of a window W px wide, and the gate's posts with the arch over them, in
  * its middle at x = cx. foot: how low it stands. `u`: px a unit (a letter is 22 units tall).
@@ -909,7 +913,7 @@ function fence(W, cx, foot, u) {
       // (a letter)
       const a = ((i - (all.length - 1) / 2) / all.length) * wide * 1.84;
       const [x, y] = on(a, 0);
-      return `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx((a * 180) / Math.PI)}) scale(${fx(u)})">${put(line(IRON[c], iron, 5.4), -0.8, 1.2, 1)}${line(IRON[c], '#a9cf98', 3.8)}</g>`;
+      return `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx((a * 180) / Math.PI)}) scale(${fx(u)})">${put(line(LETTERS[c], iron, 5.4), -0.8, 1.2, 1)}${line(LETTERS[c], '#a9cf98', 3.8)}</g>`;
     })
     .join('');
   /** A curl of iron at each end of the arch, and one on top. */

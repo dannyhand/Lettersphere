@@ -363,6 +363,15 @@ const FAMILIES = {
     ],
     step: 7.6,
   },
+  // the lava lamp: drops of warm wax, rising
+  wax: {
+    colours: ['#ff2f78', '#ff4a5e', '#f0257f'],
+    pick: [piece('wax', 'up', 6, [2.4, 5.4], [900, 1400], [7, 17], { spread: 8, sway: [1, 3], s: [1, 0.7] })],
+    move: [
+      piece('wax', 'up', 1, [2.2, 4.4], [800, 1200], [4, 9], { spread: 2, sway: [0.8, 2.2], s: [1, 0.7] }),
+    ],
+    step: 5.6,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -486,6 +495,7 @@ const THEMES = {
   burrow: 'crumbs',
   needlework: ['stitches', ['#ffc64a', '#ff8d9c', '#7cc6f5', '#8fe08a', '#fff0da']], // (its threads)
   shortwave: 'signals',
+  'lava-lamp': 'wax',
   // dark
   midnight: 'stars',
   graphite: 'drafting',
@@ -896,6 +906,18 @@ const SHAPES = {
     c.quadraticCurveTo(0.86, 0.42, 0.83, 0.62);
     c.quadraticCurveTo(0.74, 0.52, 0.64, 0.66);
     c.quadraticCurveTo(0.58, 0.6, 0.5, 0.7);
+    c.fill();
+  },
+  // a drop of wax, glowing in its middle
+  wax(c, colour) {
+    const g = c.createRadialGradient(0.5, 0.56, 0, 0.5, 0.5, 0.5);
+    g.addColorStop(0, '#ffc057');
+    g.addColorStop(0.4, '#ff8a45');
+    g.addColorStop(0.72, colour);
+    g.addColorStop(1, colour);
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0.5, 0.5, 0.5, 0, TAU);
     c.fill();
   },
   // a cog: eight teeth round a hub with a hole

@@ -718,7 +718,7 @@
   height: 100%;
 }
 
-/* ---------- all three, Museum, Embroidery, Pharaoh, Blanket Fort and Haunted ---------- */
+/* ---------- all three, Museum, Embroidery, Pharaoh, Blanket Fort, Haunted and Lava Lamp ---------- */
 /* rooms full of things, right behind the letters: the veil behind the
    crossword is firmer, its empty squares have an edge, and so do the menu's
    buttons and the shuffle button (they're nearly the room's own colour), and the
@@ -730,7 +730,8 @@
 :root[data-theme='embroidery'],
 :root[data-theme='pharaoh'],
 :root[data-theme='blanket-fort'],
-:root[data-theme='haunted'] {
+:root[data-theme='haunted'],
+:root[data-theme='lava-lamp'] {
   --veil: 68%;
 }
 :root:is(
@@ -741,7 +742,8 @@
     [data-theme='embroidery'],
     [data-theme='pharaoh'],
     [data-theme='blanket-fort'],
-    [data-theme='haunted']
+    [data-theme='haunted'],
+    [data-theme='lava-lamp']
   )
   .cell:not(.void):not(.filled):not(.hinted) {
   background: var(--room-cell);
@@ -757,7 +759,8 @@
     [data-theme='embroidery'],
     [data-theme='pharaoh'],
     [data-theme='blanket-fort'],
-    [data-theme='haunted']
+    [data-theme='haunted'],
+    [data-theme='lava-lamp']
   )
   :is(#btn-shuffle, .menu-wrap .btn:not(.btn-primary, .btn-soft)) {
   box-shadow:
@@ -796,6 +799,10 @@
   --room-cell: #3b4c35;
   --room-edge: rgba(190, 240, 180, 0.28);
 }
+:root[data-theme='lava-lamp'] {
+  --room-cell: #7c3153;
+  --room-edge: rgba(255, 200, 190, 0.32);
+}
 :root:is(
     [data-theme='tavern'],
     [data-theme='theater'],
@@ -804,7 +811,8 @@
     [data-theme='embroidery'],
     [data-theme='pharaoh'],
     [data-theme='blanket-fort'],
-    [data-theme='haunted']
+    [data-theme='haunted'],
+    [data-theme='lava-lamp']
   )
   body.bg-on
   .logo
@@ -819,7 +827,8 @@
     [data-theme='embroidery'],
     [data-theme='pharaoh'],
     [data-theme='blanket-fort'],
-    [data-theme='haunted']
+    [data-theme='haunted'],
+    [data-theme='lava-lamp']
   )
   body.bg-on
   .logo
@@ -869,14 +878,21 @@
 
 /* While a win plays, the Level Complete card is see-through. Where the win is as
    bright as the card's stars, they get some of the dark to stand on. */
-:root:is([data-theme='museum'], [data-theme='embroidery'], [data-theme='pharaoh'], [data-theme='haunted'])
+:root:is(
+    [data-theme='museum'],
+    [data-theme='embroidery'],
+    [data-theme='pharaoh'],
+    [data-theme='haunted'],
+    [data-theme='lava-lamp']
+  )
   #win-overlay.see-through
   .win-card {
   --shade: color-mix(in srgb, var(--bg) var(--shaded, 72%), transparent);
   background-image: radial-gradient(ellipse 50% 21% at 50% 21%, var(--shade), var(--shade) 62%, transparent);
 }
-/* (a peacock's tail is all behind it) */
-:root[data-theme='embroidery'] {
+/* (a peacock's tail is all behind it, or wax as pink as the stars) */
+:root[data-theme='embroidery'],
+:root[data-theme='lava-lamp'] {
   --shaded: 88%;
 }
 /* (and in Blanket Fort a circle of light, down to the first button) */

@@ -1242,6 +1242,7 @@ export default {
   'theme.burrow': 'Madriguera',
   'theme.needlework': 'Bordado',
   'theme.shortwave': 'Onda corta',
+  'theme.lava-lamp': 'Lámpara de lava',
   'theme.temple': 'Templo',
   'theme.museum': 'Museo',
   'theme.codebreaker': 'Descifrador',

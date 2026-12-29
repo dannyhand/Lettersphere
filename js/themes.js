@@ -647,6 +647,19 @@ export const THEMES = [
     cellEmpty: '#6d714c',
     shadow: '17, 18, 6',
   }),
+  theme('lava-lamp', 'Lava Lamp', 'semi', {
+    premium: true,
+    bg: '#43132e',
+    surface: '#5e1f40',
+    surface2: '#7a2b50',
+    text: '#fff2ea',
+    muted: '#e6b6bf',
+    accent: '#ffa552',
+    accentText: '#451126',
+    accent2: '#ff7cb0',
+    cellEmpty: '#7c3153',
+    shadow: '28, 4, 16',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -1295,6 +1308,7 @@ const THEME_CODES = {
   pharaoh: '81',
   'blanket-fort': '82',
   haunted: '83',
+  'lava-lamp': '84',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

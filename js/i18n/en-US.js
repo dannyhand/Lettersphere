@@ -1221,6 +1221,7 @@ export default {
   'theme.burrow': 'Burrow',
   'theme.needlework': 'Needlework',
   'theme.shortwave': 'Shortwave',
+  'theme.lava-lamp': 'Lava Lamp',
   'theme.temple': 'Temple',
   'theme.museum': 'Museum',
   'theme.codebreaker': 'Codebreaker',

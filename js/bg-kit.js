@@ -208,6 +208,20 @@ export function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 
+/**
+ * The letters of the game's name, each a line about the middle of its place, 16 wide and 22 tall: for
+ * a scene that has LETTERSPHERE on something (an arch, a lamp).
+ */
+export const LETTERS = {
+  L: 'M-5-10V10H6',
+  E: 'M6-10H-5V10H6M-5 0H4',
+  T: 'M-7-10H7M0-10V10',
+  R: 'M-5 10V-10H1A5.6 5.6 0 0 1 1 1.2H-5M1 1.2L7 10',
+  S: 'M6-7C4-11.6-6-11.6-6-5C-6 1 6-1 6 5.4C6 11.6-5 11.6-7 6.4',
+  P: 'M-5 10V-10H1.6A6 6 0 0 1 1.6 2H-5',
+  H: 'M-6-10V10M6-10V10M-6 0H6',
+};
+
 /** An <img> of a picture already made (a blob or data URL), to put in place of the canvas it was painted on. */
 export function pictureOf(url) {
   const img = new Image();
