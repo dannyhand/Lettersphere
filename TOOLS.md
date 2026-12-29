@@ -501,7 +501,9 @@ python3 tools/claude/pets.py shapes goat         the same, with a picture: the e
 8. Look at it in High contrast, Monochrome, Color-safe, Night Red and Newspaper
    (`pets.py … --theme contrast`), which have colours of their own for it
    (`js/pet-colours.js`; `BY_HAND` there is for two parts that turn out the same),
-   facing right (`--right`), and in the other browsers (`--engine webkit`).
+   facing right (`--right`), and in the other browsers (`--engine webkit`). In High
+   contrast its hat, glasses and scarf need two colours each, to show on yellow,
+   white and black pets: `pets.py clothes all --items <id> --theme contrast`.
 9. Its id in `PETS` in `tools/claude/lib.py`, for the tests; and the numbers in
    the docs (`node tools/claude/counts.mjs --fix`).
 
