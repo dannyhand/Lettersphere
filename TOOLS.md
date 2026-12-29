@@ -835,7 +835,9 @@ python3 tools/claude/speed.py opening --themes lilac         how soon a level ca
 Slows the browser's processor down 4 times, about a mid-range Android phone of
 2020. Swiping should stay near 60 frames per second, and a win over 55. Two runs
 can differ by several, so compare versions with `--against`, which takes turns
-between them, and run nothing else at the time.
+between them, and run nothing else at the time. `game` ends with the averages:
+with `--times 8` they say much more than with 2. (Three hiccups in a row have
+been chance.)
 
 `showing` adds up the work of all the browser's threads, on a phone's screen. It
 settles which way to draw a scene is the cheapest: a big blur or gradient that

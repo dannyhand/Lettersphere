@@ -372,7 +372,7 @@
   }
 }
 
-/* those that were out by themselves have gone to the ball (and wait where they were, as nobody sees them) */
+/* those that were out by themselves have gone to the ball */
 .haunted-loners:has(~ .haunted-win) {
   animation: haunted-away 4s linear;
 }
@@ -385,16 +385,6 @@
   93% {
     opacity: 0;
   }
-}
-
-.haunted-loners:has(~ .haunted-win) :is(.haunted-ghost, .haunted-bob) {
-  animation-play-state: paused;
-}
-
-/* (they beat their wings only while they can be seen) */
-.haunted-out .haunted-flap {
-  animation-delay: var(--t);
-  animation-iteration-count: 12;
 }
 
 /* ---------- the win ---------- */

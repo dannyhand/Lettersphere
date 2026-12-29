@@ -16,7 +16,7 @@ server (api/) isn't there either, which is what the game sees when it's offline.
 Needs: pip install playwright pillow numpy && playwright install chromium
 (and `playwright install firefox webkit` for the options that ask for those)
 """
-import asyncio, atexit, contextlib, io, json, mimetypes, pathlib, re, shutil, subprocess, tarfile, tempfile
+import asyncio, atexit, contextlib, io, json, math, mimetypes, pathlib, re, shutil, subprocess, tarfile, tempfile
 from PIL import Image, ImageDraw, ImageOps
 from playwright.async_api import async_playwright
 
@@ -358,6 +358,23 @@ async def swipe(page, word):
         await page.mouse.move(x, y, steps=5)
     await page.mouse.up()
     await page.wait_for_timeout(250)
+
+
+async def round_and_round(page, seconds):
+    """Swipe over the letters in circles, as fast as fingers go."""
+    letters = [n[1:] for n in await wheel(page)]
+    cx, cy = (sum(n[i] for n in letters) / len(letters) for i in (0, 1))
+    far = math.dist(letters[0], (cx, cy))
+    await page.mouse.move(*letters[0])
+    await page.mouse.down()
+    clock = asyncio.get_running_loop().time
+    end = clock() + seconds
+    turn = 0
+    while clock() < end:
+        turn += 0.13
+        await page.mouse.move(cx + far * math.cos(turn), cy + far * math.sin(turn))
+        await asyncio.sleep(0.012)
+    await page.mouse.up()
 
 
 async def typed(page, word):

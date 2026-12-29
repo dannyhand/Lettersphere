@@ -31,10 +31,10 @@ once (big gradients, blurs and see-through shapes cost the most).
 
 Two runs of the same thing can differ by several frames per second, as other work on the computer
 gets in the way. So run nothing else meanwhile, and compare two versions with --against, which takes
-turns between them. There's no graphics chip here to help with the drawing, as a phone has.
+turns between them. game gives the averages at the end: with --times 8 they say much more than with 2. There's no graphics chip here to help with the drawing, as a phone has.
 Needs what lib.py needs (Chromium only).
 """
-import argparse, asyncio, collections, math, statistics
+import argparse, asyncio, collections, statistics
 import lib
 
 
@@ -46,14 +46,15 @@ def told(f, moments=False):
 
 
 async def each(a, copies):
-    """Every theme asked for in every copy of the repo, taking turns, each time in a browser of its
-    own (one that's still open, moving, would slow the other down): theme, copy's name, page.
+    """Every theme asked for in every copy of the repo, taking turns (and turns at being the first), each
+    time in a browser of its own (one that's still open, moving, would slow the other down): theme,
+    copy's name, page.
     """
     async with lib.browser() as (page, _):
         themes = await lib.theme_ids(page, a.themes)
     for theme in themes:
-        for _ in range(a.times):
-            for name, root in copies:
+        for turn in range(a.times):
+            for name, root in reversed(copies) if turn % 2 else copies:
                 async with lib.browser(size=lib.sizes(a.size)[0], scale=a.scale, root=root) as (page, problems):
                     yield theme, name if len(copies) > 1 else '', page
                 for problem in problems[:5]:
@@ -63,42 +64,32 @@ async def each(a, copies):
 # ---------------- the game ----------------
 
 
-async def round_and_round(page, seconds):
-    """Swipe over the letters in circles, as fast as fingers go."""
-    letters = [n[1:] for n in await lib.wheel(page)]
-    cx, cy = (sum(n[i] for n in letters) / len(letters) for i in (0, 1))
-    far = math.dist(letters[0], (cx, cy))
-    await page.mouse.move(*letters[0])
-    await page.mouse.down()
-    clock = asyncio.get_running_loop().time
-    end = clock() + seconds
-    turn = 0
-    while clock() < end:
-        turn += 0.13
-        await page.mouse.move(cx + far * math.cos(turn), cy + far * math.sin(turn))
-        await asyncio.sleep(0.012)
-    await page.mouse.up()
-
-
 async def game(a, copies):
     """Each theme while a finger goes round and round on the wheel, and then while its win plays, with three pets
     out and every perk on: the most there can be on the screen. Then the win again behind Themes & Perks, whose cards
-    go see-through for it (as they do when a theme is tapped there).
+    go see-through for it (as they do when a theme is tapped there). At the end the averages, if it's done more than once.
     """
+    every = collections.defaultdict(list)  # (theme, the copy's name, what was going on) -> its frames, each time
     async for theme, name, page in each(a, copies):
         data = lib.save(theme, level=300, stars=2500, pets=lib.PETS, out=['octopus', 'mouse', 'dragon'], perks=lib.PERKS)
         await lib.open_game(page, data, 'play')
         await lib.slow_down(page, a.rate)
         await page.wait_for_timeout(500)
-        print(f'{theme:14s}{name:9s}swiping {told(await lib.frames(page, during=lambda: round_and_round(page, 2.2)))}')
+        swipe = await lib.frames(page, during=lambda: lib.round_and_round(page, 2.2))
+        print(f'{theme:14s}{name:9s}swiping {told(swipe)}')
         await page.wait_for_timeout(600)
         win = await lib.frames(page, 4200, lambda: lib.play_win(page, theme))
         print(f'{"":14s}{name:9s}its win {told(win, a.moments)}', flush=True)
         await page.evaluate("location.hash = '#/themes'")
         await page.wait_for_timeout(1500)
         await page.evaluate("document.querySelector('[data-screen=themes]').classList.add('see-through')")
-        win = await lib.frames(page, 4200, lambda: lib.play_win(page, theme))
-        print(f'{"":14s}{name:9s}Themes  {told(win, a.moments)}', flush=True)
+        behind = await lib.frames(page, 4200, lambda: lib.play_win(page, theme))
+        print(f'{"":14s}{name:9s}Themes  {told(behind, a.moments)}', flush=True)
+        for what, frames in (('swiping', swipe), ('its win', win), ('Themes', behind)):
+            every[theme, what, name].append(frames)
+    for (theme, what, name), times in sorted(every.items()) if a.times > 1 else []:
+        fps, longest = (statistics.mean(frames[of] for frames in times) for of in ('fps', 'worst'))
+        print(f'{theme:14s}{what:8s}{name:9s}on average {fps:.1f} fps, longest frame {longest:.0f} ms ({len(times)} times)')
 
 
 # ---------------- the Gallery ----------------

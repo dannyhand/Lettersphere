@@ -334,12 +334,9 @@
     transform: translateY(-26%) scale(0.98, 1.03);
   }
 }
-/* those that were out by themselves have gone to the ball (and wait where they were, as nobody sees them) */
+/* those that were out by themselves have gone to the ball */
 .bo-loners:has(~ .bg-win) {
   animation: bo-away 4s linear;
-}
-.bo-loners:has(~ .bg-win) :is(.bo-ghost, .bo-bob) {
-  animation-play-state: paused;
 }
 @keyframes bo-away {
   0%,
@@ -385,11 +382,6 @@
 }
 .bo-out {
   animation: bo-out 1.9s ease-in var(--t) both;
-}
-/* (they beat their wings only while they can be seen) */
-.bo-out .bo-flap {
-  animation-delay: var(--t);
-  animation-iteration-count: 12;
 }
 @keyframes bo-out {
   0% {

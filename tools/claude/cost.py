@@ -32,26 +32,12 @@ thread has to work in every frame. What was wrong when there were:
     the second one.
 Needs what lib.py needs (Chromium only).
 """
-import argparse, asyncio, collections, math, time
+import argparse, asyncio, collections
 import lib
 
 THREADS = {'CrRendererMain': 'main', 'Compositor': 'moving layers', 'VizCompositorThread': 'drawing'}
 # Why the browser says it can't run an animation by itself: only the reasons met so far.
 REASONS = {64: 'two on one property', 1 << 17: 'it changes nothing'}
-
-
-async def swipe(page, seconds):
-    """A finger that goes round and round the wheel for so long, with its line behind it."""
-    letters = [(x, y) for _, x, y in await lib.wheel(page)]
-    x, y = (sum(at) / len(letters) for at in zip(*letters))
-    far = math.dist((x, y), letters[0])
-    begun = time.monotonic()
-    await page.mouse.move(*letters[0])
-    await page.mouse.down()
-    while (gone := time.monotonic() - begun) < seconds:
-        await page.mouse.move(x + far * math.sin(4 * gone), y - far * math.cos(4 * gone))
-        await page.wait_for_timeout(12)  # (with the time that a move takes, about 60 a second)
-    await page.mouse.up()
 
 
 async def measure(theme, css, a, root):
@@ -66,7 +52,7 @@ async def measure(theme, css, a, root):
         cdp = await page.context.new_cdp_session(page)
         kinds = 'devtools.timeline,disabled-by-default-devtools.timeline,blink.animations,blink'
         win = lambda: lib.frames(page, 4000, lambda: lib.play_win(page, theme))
-        events = await lib.traced(cdp, kinds, (lambda: swipe(page, 4)) if a.swiping else win)
+        events = await lib.traced(cdp, kinds, (lambda: lib.round_and_round(page, 4)) if a.swiping else win)
     thread = {(e['pid'], e['tid']): e['args']['name'] for e in events if e.get('name') == 'thread_name'}
     ms, names, stuck, layers = collections.Counter(), {}, collections.Counter(), 0
     for e in events:
