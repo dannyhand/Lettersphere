@@ -5,7 +5,7 @@
 <h1 align="center">Lettersphere</h1>
 
 <strong>Crossword game where the words are swiped from a circle of letters.</strong>
-- 70+ Unique Themes, Pets to unlock and upgrade, A full Dictionary, and more!
+- 70+ Unique Themes, Pets to unlock and upgrade, 2000 Puzzles plus Daily Puzzles, Online Leaderboards, Cloud Saves, Controller Support, a full Dictionary, and more!
 - Art is 100% Code!
 - Runs in any popular web browser!
 - Code is heavily commented for your enjoyment!
