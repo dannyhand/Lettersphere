@@ -1287,6 +1287,7 @@ export default {
   'theme.blueprint': 'Plano',
   'theme.prism': 'Prisma',
   'theme.winter-lights': 'Luces de invierno',
+  'theme.mardi-gras': 'Mardi Gras',
   // ---- Ventajas ----
   'perk.themeShuffle': 'Temas al azar',
   'perk.themeShuffle.about':

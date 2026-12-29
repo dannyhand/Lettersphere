@@ -1,5 +1,5 @@
 @@about
-A fair on a summer afternoon: a big wheel turning with its cars hanging level, a roundabout whose horses rise and fall, a slide tower with someone always on their way down, striped tents, stalls, toy ducks to hook, pennants, bunting, bulbs, and hot-air balloons over it all. It's all SVG, moved by CSS.
+The animals' day out at the fair: a big wheel turning with its cars hanging level, a roundabout whose horses rise and fall, a slide tower with a penguin always on its way down, striped tents, stalls, toy ducks to hook, pennants, bunting, bulbs, and hot-air balloons over it all. It's all SVG, moved by CSS.
 @@one bigWheelOnLegs
 @@call bigWheelOnLegs(320)
 @@win Confetti bursts up from both sides, streamers fly and balloons are let go all over the fair, while the wheel and the horses race.
@@ -37,13 +37,13 @@ export const carouselHorse = (size, color = FAIR[1]) =>
       sprite('fairground-canter', size * 0.03, size * 0.145, size * 0.94, size * 0.705, '0 0 40 30', horse(color))
   );
 
-/** The slide tower, `size` px tall, with someone going down it over and over. */
+/** The slide tower, `size` px tall, with a penguin going down it over and over. */
 export const slideTower = (size) =>
   box(
     size,
     size,
     screen(put(helterSkelter(size * 0.75), size * 0.52, size * 0.96, 1)) +
-      slider(size * 0.52, size * 0.96, size * 0.75, 5, 7, 1.2) +
+      slider(size * 0.52, size * 0.96, size * 0.75, 7, 1.2) +
       pennant(size * 0.52, size * 0.96 - size * 0.75 * 1.235, size * 0.12, FAIR[1], 1.2)
   );
 
@@ -56,25 +56,25 @@ export const showTent = (size, color = FAIR[0]) =>
       pennant(size / 2, size * 0.94 - size * 0.84 * 1.02, size * 0.13, color, 1.2)
   );
 
-/** One of the big wheel's cars, `size` px tall, rocking, with one or two people in it. Another `who` is somebody else. */
-export const wheelCabin = (size, color = FAIR[2], who = 1) =>
+/** One of the big wheel's cars, `size` px tall, rocking, with one or two animals in it. Another `which` (0 to 9) is another car: 7 is the giraffe's, whose neck sticks out of it. */
+export const wheelCabin = (size, color = FAIR[2], which = 8) =>
   box(
     size,
     size,
     el(
       'fairground-rock',
       { left: `${fx(size * 0.105)}px`, top: '0', width: `${fx(size * 0.79)}px`, height: `${fx(size * 0.96)}px` },
-      wheelCar(color, who)
+      wheelCar(color, which)
     )
   );
 
-/** A fair stall with someone at the counter, `size` px tall. kind: 'popcorn' or 'floss' (candy floss on sticks). */
+/** A fair stall, `size` px tall. kind: 'popcorn', which an elephant sells, or 'floss' (candy floss on sticks), which a sheep does. */
 export const stall = (size, kind = 'popcorn') =>
   box(
     size,
     size,
     screen(
-      put(booth(seeded(3), size * 0.76, FAIR[kind === 'popcorn' ? 0 : 2], kind, kind === 'popcorn' ? 4 : 1), size / 2, size * 0.96, 1)
+      put(booth(seeded(3), size * 0.76, FAIR[kind === 'popcorn' ? 0 : 2], kind), size / 2, size * 0.96, 1)
     )
   );
 

@@ -1,0 +1,744 @@
+/*! Mardi Gras, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for mardi-gras.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.mardi-gras {
+  position: relative;
+}
+.mardi-gras-scene,
+.mardi-gras-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.mardi-gras-scene {
+  background: #1c0c3a;
+}
+.mardi-gras > * {
+  position: absolute;
+}
+.mardi-gras svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mardi-gras-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mardi-gras-glow {
+  inset: 0;
+}
+
+/* a piece that turns about a point (its own transform-origin says which), or a
+   place, with no size, that several of them turn about together */
+.mardi-gras-piece {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+.mardi-gras-piece > svg {
+  display: block;
+}
+
+/* Where the win puts what isn't on top of everything (js/backgrounds.js, `into`).
+   They have no box of their own: one as big as the screen would cost a phone a
+   picture that size. */
+.mardi-gras-behind,
+.mardi-gras-stage,
+.mardi-gras-boughs {
+  display: contents;
+}
+
+.mardi-gras-hang {
+  transform: rotate(-3.5deg);
+  will-change: transform;
+  animation: mardi-gras-hang var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes mardi-gras-hang {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
+
+.mardi-gras-head {
+  will-change: transform;
+  animation: mardi-gras-nod 6s ease-in-out infinite;
+}
+@keyframes mardi-gras-nod {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-3deg);
+  }
+  46%,
+  60% {
+    transform: rotate(3deg);
+  }
+}
+
+.mardi-gras-bill {
+  transform: rotate(5deg);
+  will-change: transform;
+  animation: mardi-gras-bill 6s ease-in-out infinite;
+}
+@keyframes mardi-gras-bill {
+  0%,
+  40%,
+  100% {
+    transform: rotate(5deg);
+  }
+  47%,
+  56% {
+    transform: rotate(12deg);
+  }
+  51.5% {
+    transform: rotate(4deg);
+  }
+  62% {
+    transform: rotate(5deg);
+  }
+}
+
+.mardi-gras-wing {
+  will-change: transform;
+  animation: mardi-gras-wing 3s ease-in-out infinite alternate;
+}
+@keyframes mardi-gras-wing {
+  from {
+    transform: rotate(1.5deg);
+  }
+  to {
+    transform: rotate(-3deg);
+  }
+}
+
+.mardi-gras-rider {
+  will-change: transform;
+  animation: mardi-gras-rider 0.8s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes mardi-gras-rider {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-5%) rotate(-3deg);
+  }
+}
+
+.mardi-gras-bulbs {
+  will-change: opacity;
+  animation: mardi-gras-bulbs 1.5s linear var(--delay) infinite;
+}
+@keyframes mardi-gras-bulbs {
+  0%,
+  42%,
+  100% {
+    opacity: 1;
+  }
+  50%,
+  92% {
+    opacity: 0.12;
+  }
+}
+
+/* his great wings, for when he flies */
+.mardi-gras-flap {
+  visibility: hidden;
+}
+
+.mardi-gras-march > * {
+  position: absolute;
+}
+
+.mardi-gras-march svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mardi-gras-march {
+  position: absolute;
+  transform: translateX(var(--rest));
+  will-change: transform;
+  animation: mardi-gras-march var(--d) linear var(--delay) infinite;
+}
+@keyframes mardi-gras-march {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+/* their legs: two pictures that take turns */
+.mardi-gras-step {
+  will-change: opacity;
+  animation: mardi-gras-step 1s steps(1) var(--delay) infinite;
+}
+@keyframes mardi-gras-step {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* and a bounce in every step */
+.mardi-gras-sway {
+  will-change: transform;
+  animation: mardi-gras-sway 0.5s ease-in-out var(--delay) infinite;
+}
+@keyframes mardi-gras-sway {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-2.4%);
+  }
+}
+
+.mardi-gras-paper {
+  transform: translate3d(
+    calc(var(--drift) * var(--rest)),
+    calc(var(--from) + (var(--to) - var(--from)) * var(--rest)),
+    0
+  );
+  will-change: transform;
+  animation: mardi-gras-paper var(--d) linear var(--delay) infinite;
+}
+@keyframes mardi-gras-paper {
+  from {
+    transform: translate3d(0, var(--from), 0);
+  }
+  to {
+    transform: translate3d(var(--drift), var(--to), 0) rotate(var(--turn));
+  }
+}
+
+/* the king: he ducks, leaps, hovers over the rooftops, and comes down on his beads again */
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king {
+  animation: mardi-gras-fly 4s ease-in-out;
+}
+@keyframes mardi-gras-fly {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  6.25% {
+    transform: translate(0, calc(var(--u) * 10)) rotate(0) scale(1.06, 0.9);
+    animation-timing-function: ease-in;
+  }
+  10% {
+    transform: translate(0, calc(var(--u) * -14)) rotate(3deg) scale(0.96, 1.07);
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.3, 1);
+  }
+  25% {
+    transform: translate(var(--to-x), var(--to-y)) rotate(-5deg) scale(var(--grow), var(--grow));
+  }
+  37.5% {
+    transform: translate(calc(var(--to-x) - var(--u) * 40), calc(var(--to-y) + var(--u) * 10)) rotate(3deg)
+      scale(var(--grow), var(--grow));
+  }
+  52% {
+    transform: translate(calc(var(--to-x) + var(--u) * 34), calc(var(--to-y) - var(--u) * 4)) rotate(-4deg)
+      scale(var(--grow), var(--grow));
+  }
+  68% {
+    transform: translate(calc(var(--to-x) - var(--u) * 10), var(--to-y)) rotate(2deg)
+      scale(var(--grow), var(--grow));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.7, 1);
+  }
+  87.5% {
+    transform: translate(0, 0) rotate(0) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  91% {
+    transform: translate(0, calc(var(--u) * 9)) rotate(0) scale(1.05, 0.92);
+  }
+  95% {
+    transform: translate(0, calc(var(--u) * -4)) rotate(0) scale(0.99, 1.03);
+  }
+}
+
+/* (he sinks a little as his wings go up, and rises as they come down) */
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king > .mardi-gras-bob {
+  animation: mardi-gras-bob 0.5s ease-in-out 0.375s 6;
+}
+@keyframes mardi-gras-bob {
+  45% {
+    transform: translateY(calc(var(--u) * -13));
+  }
+}
+
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king .mardi-gras-flap {
+  visibility: visible;
+  animation:
+    mardi-gras-flap 0.5s ease-in-out 0.375s 7,
+    mardi-gras-spread 4s linear;
+}
+@keyframes mardi-gras-flap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(-0.72);
+  }
+}
+@keyframes mardi-gras-spread {
+  0%,
+  8% {
+    opacity: 0;
+  }
+  10.5%,
+  86% {
+    opacity: 1;
+  }
+  89%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king .mardi-gras-far {
+  animation-delay: 0.4375s, 0s;
+}
+
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king .mardi-gras-wing {
+  animation:
+    mardi-gras-wing 3s ease-in-out infinite alternate,
+    mardi-gras-fold 4s linear;
+}
+@keyframes mardi-gras-fold {
+  0%,
+  8% {
+    opacity: 1;
+  }
+  10.5%,
+  86% {
+    opacity: 0;
+  }
+  89%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* he shakes the beads out of his bill: once on every beat while he's up there */
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king .mardi-gras-toss {
+  animation: mardi-gras-toss 4s ease-in-out;
+}
+@keyframes mardi-gras-toss {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  6.25% {
+    transform: rotate(-12deg);
+  }
+  11.5% {
+    transform: rotate(18deg);
+  }
+  16%,
+  28.25%,
+  40.75%,
+  53.25%,
+  66% {
+    transform: rotate(4deg);
+  }
+  22%,
+  34.5%,
+  47%,
+  59.5% {
+    transform: rotate(-26deg);
+  }
+  91% {
+    transform: rotate(-6deg);
+  }
+}
+
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king .mardi-gras-gape {
+  animation: mardi-gras-gape 4s ease-in-out;
+}
+@keyframes mardi-gras-gape {
+  0%,
+  6.25%,
+  78%,
+  100% {
+    transform: rotate(0);
+  }
+  11.5% {
+    transform: rotate(20deg);
+  }
+  16%,
+  28.25%,
+  40.75%,
+  53.25%,
+  66% {
+    transform: rotate(10deg);
+  }
+  22%,
+  34.5%,
+  47%,
+  59.5% {
+    transform: rotate(32deg);
+  }
+}
+
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king .mardi-gras-pouch {
+  animation: mardi-gras-jiggle 0.25s ease-in-out 0.375s 13 alternate;
+}
+@keyframes mardi-gras-jiggle {
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* the crown stays behind for a moment when he sets off, and again when he lands */
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-king .mardi-gras-crown {
+  animation: mardi-gras-crown 4s ease-in-out;
+}
+@keyframes mardi-gras-crown {
+  0%,
+  19%,
+  33%,
+  85%,
+  94%,
+  100% {
+    transform: none;
+  }
+  26% {
+    transform: translateY(calc(var(--u) * -30)) rotate(-12deg);
+  }
+  89% {
+    transform: translateY(calc(var(--u) * -22)) rotate(8deg);
+  }
+}
+
+/* everyone who's watching jumps, in time with the band */
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-watcher {
+  animation: mardi-gras-cheer 0.5s ease-in-out var(--delay) 7;
+}
+@keyframes mardi-gras-cheer {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-crowd {
+  animation: mardi-gras-crowd 0.5s ease-in-out var(--delay) 7;
+}
+@keyframes mardi-gras-crowd {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-11px);
+  }
+}
+
+/* the band on the march makes way for the band that's playing */
+.mardi-gras-behind:not(:empty) ~ .mardi-gras-march {
+  animation:
+    mardi-gras-march var(--d) linear var(--delay) infinite,
+    mardi-gras-clear 4s linear;
+}
+@keyframes mardi-gras-clear {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  8%,
+  84% {
+    opacity: 0;
+  }
+}
+
+/* What the win adds. Each piece of it comes and goes by itself, so its lots needn't
+   fade in and out as a whole (.mardi-gras-win in css/backgrounds.css): to do that a phone
+   first puts each lot together in a picture as big as the screen, in every frame. */
+:is(.mardi-gras-behind, .mardi-gras-boughs, .mardi-gras-stage) > .mardi-gras-win,
+.mardi-gras-king ~ .mardi-gras-win {
+  animation: none;
+}
+
+/* the band, hopping by turns with their horns up */
+.mardi-gras-jam {
+  opacity: 0;
+  animation:
+    mardi-gras-jam 0.5s ease-in-out var(--delay) infinite,
+    mardi-gras-here 4s linear;
+}
+@keyframes mardi-gras-here {
+  8%,
+  84% {
+    opacity: 1;
+  }
+}
+@keyframes mardi-gras-jam {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-15px) rotate(6deg);
+  }
+}
+
+/* its music */
+.mardi-gras-note {
+  opacity: 0;
+  animation: mardi-gras-note 1.25s ease-out var(--t);
+}
+@keyframes mardi-gras-note {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--up)) rotate(var(--turn));
+  }
+}
+
+/* what he shakes out: up and out of his bill, and down on the street */
+.mardi-gras-loop,
+.mardi-gras-coin {
+  opacity: 0;
+  animation: mardi-gras-loop var(--d) linear var(--t) both;
+}
+@keyframes mardi-gras-loop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.25);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate(calc(var(--dx) * 0.42), var(--up)) rotate(calc(var(--turn) * 0.3)) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.8, 0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1);
+  }
+}
+
+.mardi-gras-coin {
+  animation-name: mardi-gras-coin;
+}
+@keyframes mardi-gras-coin {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) rotateY(0) scale(0.25);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate(calc(var(--dx) * 0.42), var(--up)) rotate(20deg) rotateY(420deg) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.8, 0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(-20deg) rotateY(1620deg) scale(1);
+  }
+}
+
+/* paper, thrown out and falling */
+.mardi-gras-burst {
+  opacity: 0;
+  animation: mardi-gras-burst 1.75s linear var(--t) both;
+}
+@keyframes mardi-gras-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.06);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.96) rotate(8deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(90px) scale(1.04) rotate(22deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.mardi-gras-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: mardi-gras-win 4s ease-in-out both;
+}
+@keyframes mardi-gras-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.mardi-gras-win > * {
+  position: absolute;
+}
+
+/* beams of light from the far side of the street */
+.mardi-gras-ray {
+  opacity: 0;
+  animation:
+    mardi-gras-ray 1s ease-in-out var(--delay) infinite alternate,
+    mardi-gras-lit 4s linear;
+}
+@keyframes mardi-gras-lit {
+  12%,
+  76% {
+    opacity: 1;
+  }
+}
+@keyframes mardi-gras-ray {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(calc(var(--a) + 13deg));
+  }
+}
+
+/* the strings that catch in the oak, and swing there */
+.mardi-gras-caught {
+  opacity: 0;
+  animation: mardi-gras-caught var(--d) ease-in-out var(--t) both;
+}
+@keyframes mardi-gras-caught {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(0.3);
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
+  }
+  3% {
+    opacity: 1;
+  }
+  18% {
+    transform: translate(0, 0) rotate(26deg) scale(1);
+  }
+  33% {
+    transform: translate(0, 0) rotate(-17deg) scale(1);
+  }
+  48% {
+    transform: translate(0, 0) rotate(10deg) scale(1);
+  }
+  64% {
+    transform: translate(0, 0) rotate(-5deg) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(1deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(1);
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.mardi-gras-cut {
+  overflow: hidden;
+}
+/* the beads that he shakes out: gone at the foot of the box, but not all at once */
+.mardi-gras-shower {
+  mask-image: linear-gradient(#000 88%, transparent);
+}
+/* (notes may float out of the box) */
+.mardi-gras-music {
+  overflow: visible;
+}
+/* one of the band: hopping on the beat while they play */
+.mardi-gras-playing {
+  animation: mardi-gras-jam 0.5s ease-in-out infinite;
+}
+/* one of the strings on a nail, hanging at an angle of its own */
+.mardi-gras-tilt {
+  position: absolute;
+}
+/* a coin that turns, and shows both of its sides */
+.mardi-gras-turning {
+  position: absolute;
+  will-change: transform;
+  animation: mardi-gras-turning 5s ease-in-out infinite;
+}
+.mardi-gras-turning > svg {
+  display: block;
+}
+@keyframes mardi-gras-turning {
+  0%,
+  30% {
+    transform: rotateY(0);
+  }
+  50%,
+  80% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .mardi-gras * {
+    animation: none !important;
+  }
+  .mardi-gras .mardi-gras-step + .mardi-gras-step {
+    opacity: 0;
+  }
+}
+.reduce-motion .mardi-gras * {
+  animation: none !important;
+}
+.reduce-motion .mardi-gras .mardi-gras-step + .mardi-gras-step {
+  opacity: 0;
+}

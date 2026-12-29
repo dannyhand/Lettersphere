@@ -1266,6 +1266,7 @@ export default {
   'theme.blueprint': 'Blueprint',
   'theme.prism': 'Prism',
   'theme.winter-lights': 'Winter Lights',
+  'theme.mardi-gras': 'Mardi Gras',
   // ---- Perks ----
   'perk.themeShuffle': 'Theme Shuffle',
   'perk.themeShuffle.about':

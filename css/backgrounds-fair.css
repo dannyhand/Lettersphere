@@ -706,6 +706,11 @@
 
 /* With motion reduced nothing runs: things that only show while moving are
    given a place to rest, so the picture is still complete. */
+/* (the penguin, halfway down its slide) */
+:root.reduce-motion #bg .bf-slider {
+  transform: translateY(47.57%);
+  opacity: 1;
+}
 :root.reduce-motion #bg .bf-burst.bf-rest {
   transform: scale(0.92);
   opacity: 0.85;
