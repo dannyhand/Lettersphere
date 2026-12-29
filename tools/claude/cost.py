@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""What a theme's win costs the processor, and which part of it: a steadier number than speed.py's
-frames per second, which change with whatever else the computer is doing.
+"""What a theme's win costs the processor, or a swipe on the wheel, and which part of it: a steadier number
+than speed.py's frames per second, which change with whatever else the computer is doing.
 
     python3 tools/claude/cost.py reef                          its win, beside another theme's (Picnic's)
     python3 tools/claude/cost.py reef --beside volcano,mint
     python3 tools/claude/cost.py reef --without .bn-crab .bg-win    and with those parts left out, one at a time
     python3 tools/claude/cost.py reef --css 'still weed=.bv-sway{animation:none!important}'
                                                                and with some CSS added (its name=the CSS)
+    python3 tools/claude/cost.py sage --swiping --against main      a finger that goes round the wheel instead
+                                                               of the win, here and on main, in turns
 
 Prints the processor time (ms, over 4 seconds) of each: the page's own thread (main), the browser's
 that moves layers, and the one that draws them; and the total, the middle one of --times runs. Two
-of those can still differ by a tenth, so believe only a bigger difference. .bg-win is all that a
-win adds; without it, only what's always in the scene is left.
+of those can still differ by a tenth, so believe only a bigger difference (or --times 9). .bg-win is all
+that a win adds; without it, only what's always in the scene is left. A phone's graphics chip does most
+of the drawing, so the first two numbers say the most.
 
 The last number is how often the browser worked out all of its layers again, which costs it a frame on
-a slow phone: 15 to 35 times in most wins. It's always about the same, so it shows at once whether a
-change helped. It goes up when pieces start or end at many different moments (put them on quarters of a
-second), and with animations whose steps are written in different kinds of movement: keyframes.py finds
-those.
+a slow phone: 15 to 35 times in most wins, and 40 to 60 while swiping. It's always about the same, so it
+shows at once whether a change helped. It goes up when pieces start or end at many different moments (put
+them on quarters of a second), and with animations whose steps are written in different kinds of movement:
+keyframes.py finds those.
 
 Then come the animations that the browser can't run by itself, if there are any: for those the page's
 thread has to work in every frame. What was wrong when there were:
@@ -37,18 +40,19 @@ THREADS = {'CrRendererMain': 'main', 'Compositor': 'moving layers', 'VizComposit
 REASONS = {64: 'two on one property', 1 << 17: 'it changes nothing'}
 
 
-async def win(theme, css, seconds):
-    """The win once, with some CSS added: ms for each thread (and how often all of the layers were worked
-    out), and [(an animation, why the page's thread runs it)].
+async def measure(theme, css, a, root):
+    """The win once (or a swipe), with some CSS added, in this copy of the game: ms for each thread (and how
+    often all of the layers were worked out), and [(an animation, why the page's thread runs it)].
     """
-    async with lib.browser() as (page, _):
+    async with lib.browser(size=lib.sizes(a.size)[0], root=root) as (page, _):
         await lib.open_game(page, lib.save(theme, level=300), 'play', 2000)
         if css:
             await page.add_style_tag(content=css)
         await page.wait_for_timeout(300)
         cdp = await page.context.new_cdp_session(page)
         kinds = 'devtools.timeline,disabled-by-default-devtools.timeline,blink.animations,blink'
-        events = await lib.traced(cdp, kinds, lambda: lib.frames(page, seconds * 1000, lambda: lib.play_win(page, theme)))
+        win = lambda: lib.frames(page, 4000, lambda: lib.play_win(page, theme))
+        events = await lib.traced(cdp, kinds, (lambda: lib.round_and_round(page, 4)) if a.swiping else win)
     thread = {(e['pid'], e['tid']): e['args']['name'] for e in events if e.get('name') == 'thread_name'}
     ms, names, stuck, layers = collections.Counter(), {}, collections.Counter(), 0
     for e in events:
@@ -68,14 +72,16 @@ async def win(theme, css, seconds):
 
 async def main(a):
     """Every version in turn, again and again, so that a slow moment doesn't hit only one of them."""
-    versions = [(a.theme, a.theme, '')]
-    versions += [(other, other, '') for other in a.beside.split(',') if other]
-    versions += [(f'without {part}', a.theme, f'{part}{{display:none!important}}') for part in a.without]
-    versions += [(name, a.theme, css) for name, css in (one.split('=', 1) for one in a.css)]
+    versions = [(a.theme, a.theme, '', lib.REPO)]
+    if a.against:
+        versions.insert(0, (f'{a.theme} ({a.against[:12]})', a.theme, '', lib.old_copy(a.against)))
+    versions += [(other, other, '', lib.REPO) for other in a.beside.split(',') if other and not a.against]
+    versions += [(f'without {part}', a.theme, f'{part}{{display:none!important}}', lib.REPO) for part in a.without]
+    versions += [(name, a.theme, css, lib.REPO) for name, css in (one.split('=', 1) for one in a.css)]
     runs, stuck = collections.defaultdict(list), collections.Counter()
     for _ in range(a.times):
-        for name, theme, css in versions:
-            ms, layers, more = await win(theme, css, 4)
+        for name, theme, css, root in versions:
+            ms, layers, more = await measure(theme, css, a, root)
             runs[name].append((ms, layers))
             if name == a.theme:
                 stuck.update(more)
@@ -84,7 +90,7 @@ async def main(a):
         parts = ', '.join(f'{what} {ms:.0f}' for what, ms in middle.items())
         print(f'{name:28s}{sum(middle.values()):6.0f} ms ({parts}), all layers worked out {layers} times')
     for (name, why), times in stuck.most_common():
-        print(f'not run by the browser itself: {name} ({why}), {times / a.times:.0f} times in a win')
+        print(f'not run by the browser itself: {name} ({why}), {times / a.times:.0f} times')
 
 
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -92,5 +98,8 @@ options.add_argument('theme')
 options.add_argument('--beside', default='picnic', help='other themes, with commas between, or nothing')
 options.add_argument('--without', nargs='+', default=[], metavar='SELECTOR', help='parts to leave out, one at a time')
 options.add_argument('--css', nargs='+', default=[], metavar='NAME=CSS', help='some CSS to add, one at a time')
+options.add_argument('--swiping', action='store_true', help='a finger on the wheel, instead of the win')
+options.add_argument('--against', metavar='BRANCH', help='and as it was there (without --beside)')
+options.add_argument('--size', default='411x860', help='the window, in CSS pixels')
 options.add_argument('--times', type=int, default=5, help='how often each one is played')
 asyncio.run(main(options.parse_args()))

@@ -104,6 +104,10 @@ change, or a new one is added.
   in the same order, also those that do nothing there (`translateY(0) scale(1.1)`):
   mixing them makes the browser work out all of its layers again and again, which
   costs frames in a win. `tools/claude/keyframes.py` finds those that don't.
+- **What glows or twinkles in a scene must be in the window** (a cell, a star, a
+  bottle: anything that changes without moving). With one that lies wholly outside
+  it, the browser works out all of its layers again in every frame of a swipe or a
+  win. `tools/claude/busy.py --unseen` looks for them at seven sizes.
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs
   in a worker (`js/painter.js`) so the game never waits for it: nothing there
   may use the page (`document`, `window`, CSS variables).

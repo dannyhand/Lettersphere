@@ -1586,16 +1586,19 @@ function sage(r) {
       background:
         'radial-gradient(circle at 50% 108%, rgba(246, 194, 107, 0.42), transparent 58%), linear-gradient(#36483f, #44594e 55%, #4d6353)',
     });
+  /** Is this cell's middle in the window? (A glow that nobody can see makes every frame of a swipe or a win more work.) */
+  const seen = ([x, y]) => x < W && y < H;
   // the faint comb behind everything, a few of its cells glowing in turn
   const s = M * 0.075;
   let faint = '';
   const spots = [];
+  // (one cell: the three of its sides that no other cell draws, and is it one of those that glow?)
   eachCell(W, 0, H, s, (x, y) => {
     faint += `M${hexagon(x, y, s)
       .slice(0, 4)
       .map(([px, py]) => `${fx(px)} ${fx(py)}`)
       .join('L')}`;
-    if (r() < 0.12) spots.push([x, y]);
+    if (r() < 0.12 && seen([x, y])) spots.push([x, y]);
   });
   h += screen(`<path d="${faint}" style="fill:none;stroke:#dff0e4;stroke-opacity:.1;stroke-width:1.2"/>`);
   // a cell lit up: honey-coloured light in the shape of it, which swells to the opacity `o` and
@@ -1630,8 +1633,9 @@ function sage(r) {
     y0
   );
   const honey = [...full]; // (for the win)
-  for (let i = 0; i < 6 && full.length; i++)
-    h += lit(full.splice(Math.floor(r() * full.length), 1)[0], cs * 0.92, 0.75, '#fff0b0', 5, 9);
+  const glowing = full.filter(seen);
+  for (let i = 0; i < 6 && glowing.length; i++)
+    h += lit(glowing.splice(Math.floor(r() * glowing.length), 1)[0], cs * 0.92, 0.75, '#fff0b0', 5, 9);
   const [cw, ch] = [M * 0.62, M * 0.5];
   // how deep a place is inside the corner piece: 0 its edge, more further in
   const hang = (x, y) =>
@@ -1731,8 +1735,8 @@ function sageWin(r, W, H) {
     });
   }
   return [
-    litShapes(cells, { secs: 2.1, o: 0.6, dur: 1.2 }),
-    litShapes(shining, { secs: 2.1, o: 0.75, dur: 1.2 }),
+    litShapes(cells, W, H, { secs: 2.1, o: 0.6, dur: 1.2 }),
+    litShapes(shining, W, H, { secs: 2.1, o: 0.75, dur: 1.2 }),
     swarm,
   ];
 }
@@ -2311,9 +2315,10 @@ function stone(r) {
     '--rs': 0.7,
     '--d': '7s',
   });
-  // the carvings glowing, each in its own time (a dozen of them: the rest stay dim)
-  for (let k = 0; k < 12 && glows.length; k++) {
-    const [x, y, art] = glows.splice(Math.floor(r() * glows.length), 1)[0];
+  // the carvings glowing, each in its own time (a dozen of those in the window: the rest stay dim)
+  const glowing = glows.filter(([x, y]) => x + u / 2 > 0 && x + u / 2 < W && y + v / 2 > 0 && y + v / 2 < H);
+  for (let k = 0; k < 12 && glowing.length; k++) {
+    const [x, y, art] = glowing.splice(Math.floor(r() * glowing.length), 1)[0];
     h += sprite('bg-pulse', x, y, u, v + z, `${fx(x)} ${fx(y)} ${fx(u)} ${fx(v + z)}`, art, {
       '--o': 1,
       '--rs': 0.7,
@@ -2399,6 +2404,8 @@ function stoneWin(r, W, H) {
       1 - (y - low) / (H - low),
       '#ffdb8f',
     ]),
+    W,
+    H,
     { secs: 2, o: 0.72, dur: 1.2 }
   );
   let sparks = '';
@@ -3543,6 +3550,8 @@ function noirWin(r, W, H) {
       x / W,
       r() < 0.75 ? '#ffd54f' : '#9fe9f3',
     ]),
+    W,
+    H,
     { secs: 2, o: 0.95, dur: 1.5 }
   );
   const S = M * 0.9;

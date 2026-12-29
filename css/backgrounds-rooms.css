@@ -80,7 +80,7 @@
 .br-aisle ~ .bg-win {
   animation: none;
 }
-/* ...the fire's light swells over the room */
+/* the win: the fire's light swells over the room */
 .br-blaze {
   border-radius: 50%;
   background: radial-gradient(

@@ -1028,6 +1028,8 @@ function neonBlueWin(r, W, H) {
         x / W,
         r() < 0.6 ? PALE : r() < 0.5 ? SKY_BLUE : TEAL,
       ]),
+    W,
+    H,
     { secs: 1.6, o: 1, dur: 2.2 }
   );
   // the carp, and its light in the water

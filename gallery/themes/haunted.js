@@ -176,12 +176,7 @@ function drawScene(r, W, H) {
         '--delay': `${fx(-i * 2.9)}s`,
         '--rest': fx(0.2 + i * 0.13),
       },
-      BATS.map((bat, j) =>
-        // (one of its two pictures)
-        sprite(j ? 'haunted-flap2' : 'haunted-flap', -46 * q, -18 * q, 92 * q, 42 * q, '-46 -18 92 42', bat, {
-          '--d': `${fx(0.24 + i * 0.03)}s`,
-        })
-      ).join('')
+      beating(q, 0.24 + i * 0.03)
     );
   }
   // candles that float about
@@ -361,12 +356,7 @@ function drawWin(r, W, H) {
         '--dy': `${fx(-Math.cos(a) * far)}px`,
         '--t': `${fx(0.1 + between(r, 0, 1.1))}s`,
       },
-      BATS.map((bat, j) =>
-        // (one of its two pictures)
-        sprite(j ? 'haunted-flap2' : 'haunted-flap', -46 * q, -18 * q, 92 * q, 42 * q, '-46 -18 92 42', bat, {
-          '--d': `${fx(0.17 + i * 0.012)}s`,
-        })
-      ).join('')
+      beating(q, 0.17 + i * 0.012)
     );
   }
   // candles rise from the lawn
@@ -418,15 +408,12 @@ function drawWin(r, W, H) {
   COUPLES.forEach(([one, other], i) => {
     const q = u * (wide ? 1.15 : 0.92);
     const from = i / COUPLES.length;
-    /** A dancer: `art`, `late` seconds behind. cls: when it's seen. */
+    /** A dancer: `art`, `late` seconds behind. cls: which of them, and so when it's seen. */
     const dancer = (cls, art, late) =>
       el(
-        'haunted-partner',
+        cls,
         { '--by': `${fx(27 * q)}px`, '--d': `${spin}s`, '--delay': `${fx(-0.4 * i - late)}s` },
-        sprite(cls, -58 * q, -80 * q, 116 * q, 146 * q, '-58 -80 116 146', art, {
-          '--d': `${spin}s`,
-          '--delay': `${fx(-0.4 * i - late)}s`,
-        })
+        sprite('', -58 * q, -80 * q, 116 * q, 146 * q, '-58 -80 116 146', art)
       );
     h += el(
       'haunted-come',
@@ -444,7 +431,9 @@ function drawWin(r, W, H) {
           'haunted-updown',
           { '--by': `${fx(ry)}px`, '--d': `${round / 2}s`, '--delay': `${fx(-round * (from + 0.27))}s` },
           // (one of the two is there twice, behind the other and in front, and seen where it should be)
-          dancer('haunted-behind', other, 0) + dancer('', one, spin / 2) + dancer('haunted-before', other, 0)
+          dancer('haunted-partner haunted-behind', other, 0) +
+            dancer('haunted-partner', one, spin / 2) +
+            dancer('haunted-partner haunted-before', other, 0)
         )
       )
     );
@@ -535,17 +524,16 @@ export function waltz(size, couple = 0) {
   /** A dancer: `late` seconds behind. cls: when it's seen (one is there twice, behind the other and in front). */
   const dancer = (cls, art, late) =>
     el(
-      'haunted-partner',
+      cls,
       { left: '50%', top: '53%', '--by': `${fx(27 * q)}px`, '--d': '2.6s', '--delay': `${-late}s` },
-      sprite(cls, -58 * q, -80 * q, 116 * q, 146 * q, '-58 -80 116 146', art, {
-        '--d': '2.6s',
-        '--delay': `${-late}s`,
-      })
+      sprite('', -58 * q, -80 * q, 116 * q, 146 * q, '-58 -80 116 146', art)
     );
   return painted(
     size,
     size,
-    dancer('haunted-behind', other, 0) + dancer('', one, 1.3) + dancer('haunted-before', other, 0)
+    dancer('haunted-partner haunted-behind', other, 0) +
+      dancer('haunted-partner', one, 1.3) +
+      dancer('haunted-partner haunted-before', other, 0)
   );
 }
 
@@ -592,24 +580,8 @@ export function floatingCandle(size) {
 
 /** A bat, `size` px across, flying on the spot. */
 export function bat(size) {
-  const k = (size * 0.94) / 92;
-  const y = size * 0.5;
-  const flaps = BATS
-    // (its wings up, or its wings down)
-    .map((art, j) =>
-      sprite(
-        j ? 'haunted-flap2' : 'haunted-flap',
-        size / 2 - 46 * k,
-        y - 18 * k,
-        92 * k,
-        42 * k,
-        '-46 -18 92 42',
-        art,
-        { '--d': '.32s' }
-      )
-    )
-    .join('');
-  return painted(size, size, flaps);
+  const middle = `${fx(size / 2)}px`;
+  return painted(size, size, el('', { left: middle, top: middle }, beating((size * 0.94) / 92, 0.32)));
 }
 
 /** A spider on its thread, `size` px tall, going down and up again. */
@@ -1547,6 +1519,24 @@ const BATS = [
   'M0 9C-6 9-8 2-8-3L-7-13L-3-8H3L7-13L8-3C14-12 28-20 45-15C38-10 37-3 38 4C31-1 25 1 22 8C18 3 12 4 8 8C6 12 3 10 0 14C-3 10-6 12-8 8C-12 4-18 3-22 8C-25 1-31-1-38 4C-37-3-38-10-45-15C-28-20-14-12-8-3C-8 2-6 9 0 9Z',
   'M0 9C-6 9-8 2-8-3L-7-13L-3-8H3L7-13L8-3C14-4 26 0 36 14C30 13 26 15 25 21C21 16 17 16 14 20C13 15 10 13 7 12C5 14 2 12 0 15C-2 12-5 14-7 12C-10 13-13 15-14 20C-17 16-21 16-25 21C-26 15-30 13-36 14C-26 0-14-4-8-3C-8 2-6 9 0 9Z',
 ].map((d) => area(d, '#0c130e') + oval(-3.2, -3.4, 1.1, '#ffcf6b') + oval(3.2, -3.4, 1.1, '#ffcf6b'));
+
+/**
+ * A bat about (0, 0) whose wings beat, once in `secs` seconds, `q` px to a unit: its two pictures lie
+ * side by side, and an opening the size of one shows them in turn.
+ */
+const beating = (q, secs) =>
+  el(
+    'haunted-wings',
+    {
+      left: `${fx(-46 * q)}px`,
+      top: `${fx(-18 * q)}px`,
+      width: `${fx(92 * q)}px`,
+      height: `${fx(42 * q)}px`,
+    },
+    sprite('haunted-flap', 0, 0, 200 * q, 42 * q, '-46 -18 200 42', BATS[0] + put(BATS[1], 100, 0, 1), {
+      '--d': `${fx(secs)}s`,
+    })
+  );
 
 /** Two eyes in the dark, `w` from their middle, in this colour. */
 const eyes = (w, colour) =>

@@ -49,16 +49,19 @@ function drawScene(r, W, H) {
       background:
         'radial-gradient(circle at 50% 108%, rgba(246, 194, 107, 0.42), transparent 58%), linear-gradient(#36483f, #44594e 55%, #4d6353)',
     });
+  /** Is this cell's middle in the window? (A glow that nobody can see makes every frame of a swipe or a win more work.) */
+  const seen = ([x, y]) => x < W && y < H;
   // the faint comb behind everything, a few of its cells glowing in turn
   const s = M * 0.075;
   let faint = '';
   const spots = [];
+  // (one cell: the three of its sides that no other cell draws, and is it one of those that glow?)
   eachCell(W, 0, H, s, (x, y) => {
     faint += `M${hexagon(x, y, s)
       .slice(0, 4)
       .map(([px, py]) => `${fx(px)} ${fx(py)}`)
       .join('L')}`;
-    if (r() < 0.12) spots.push([x, y]);
+    if (r() < 0.12 && seen([x, y])) spots.push([x, y]);
   });
   h += screen(`<path d="${faint}" style="fill:none;stroke:#dff0e4;stroke-opacity:.1;stroke-width:1.2"/>`);
   // a cell lit up: honey-coloured light in the shape of it, which swells to the opacity `o` and
@@ -95,8 +98,9 @@ function drawScene(r, W, H) {
     y0
   );
   const honey = [...full]; // (for the win)
-  for (let i = 0; i < 6 && full.length; i++)
-    h += lit(full.splice(Math.floor(r() * full.length), 1)[0], cs * 0.92, 0.75, '#fff0b0', 5, 9);
+  const glowing = full.filter(seen);
+  for (let i = 0; i < 6 && glowing.length; i++)
+    h += lit(glowing.splice(Math.floor(r() * glowing.length), 1)[0], cs * 0.92, 0.75, '#fff0b0', 5, 9);
   const [cw, ch] = [M * 0.62, M * 0.5];
   // how deep a place is inside the corner piece: 0 its edge, more further in
   const hang = (x, y) =>
@@ -266,8 +270,8 @@ function drawWin(r, W, H) {
     });
   }
   return [
-    litShapes(cells, { secs: 2.1, o: 0.6, dur: 1.2 }),
-    litShapes(shining, { secs: 2.1, o: 0.75, dur: 1.2 }),
+    litShapes(cells, W, H, { secs: 2.1, o: 0.6, dur: 1.2 }),
+    litShapes(shining, W, H, { secs: 2.1, o: 0.75, dur: 1.2 }),
     swarm,
   ];
 }
@@ -679,12 +683,17 @@ function rocker(x, y, box, inner, { turn = 1.2, secs = 7, delay = 0 } = {}) {
  * As litWave, for shapes that aren't boxes. Each is [its corners ([x, y] in
  * px), f (0..1, how far along the wave it lights), its colour]. (Boxes cut to
  * shape with clip-path came up at full strength in Safari's engine, however
- * faint their layer was.)
+ * faint their layer was.) Shapes that are wholly outside the window (W x H)
+ * are left out: to the browser, a layer with nothing but those isn't one, and it
+ * then looks at all the others again in every frame of the win.
  */
-function litShapes(shapes, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
+function litShapes(shapes, W, H, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
   const STEPS = 30;
   const steps = new Map(); // step -> { d: colour -> path, box: [left, top, right, bottom] }
   for (const [pts, f, colour] of shapes) {
+    const [xs, ys] = [0, 1].map((i) => pts.map((at) => at[i]));
+    if (Math.max(...xs) <= 0 || Math.min(...xs) >= W || Math.max(...ys) <= 0 || Math.min(...ys) >= H)
+      continue;
     const step = Math.round(Math.min(Math.max(f, 0), 1) * STEPS);
     if (!steps.has(step)) steps.set(step, { d: {}, box: [Infinity, Infinity, -Infinity, -Infinity] });
     const { d, box } = steps.get(step);
