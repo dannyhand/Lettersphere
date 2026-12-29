@@ -2,8 +2,8 @@
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
 // A festival by a lake at nightfall: lanterns rising into the sky and floating
-// on the water, pagodas on the far shore and a boat going by. It's all SVG,
-// moved by CSS.
+// on the water, pagodas on the far shore and a fox going by in a boat. It's all
+// SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and lantern.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -39,7 +39,7 @@ export function background(W, H) {
 /**
  * Lantern: a festival by a lake at nightfall: lanterns rising into the sky and
  * floating on the water, every light doubled in it, pagodas on the far shore
- * and a boat going by.
+ * and a fox going by in a boat.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
@@ -385,7 +385,7 @@ export function pagodaAt(size, roofs = 5) {
   );
 }
 
-/** The boat, `size` px across, rocking on the water. */
+/** The boat, with the fox at its oar, `size` px across, rocking on the water. */
 export const boat = (size) =>
   box(
     size,
@@ -604,14 +604,20 @@ function pagoda(n, w) {
   return `${s}<path d="M0 ${fx(y)}V${fx(y - 16)}M-3 ${fx(y - 6)}H3M-2 ${fx(y - 10)}H2" style="stroke:#2c1a35;stroke-width:2"/>`;
 }
 
-// A boat with an awning, 130 long on (0, 0): someone in a straw hat with an oar, a lantern on a pole.
+// The fox in the boat, facing us, sitting at (0, 9.6): its tail behind it, then its robe, a paw and its head.
+const BOAT_FOX =
+  '<path d="M5 9Q19.6 9 20.6 -4Q21 -11 16 -15Q9.8 -10.4 10.8 -3Q10.8 3 4 4Z" style="fill:#ea7a34"/><path d="M16 -15Q10.6 -11 10.5 -5.4L14.6 -7.6L16.6 -5.2L20.7 -7.2Q20 -12 16 -15Z" style="fill:#ffe9d2"/>' +
+  '<path d="M-8.4 9.6Q-8.4 -5 -4 -11.4H4Q8.4 -5 8.4 9.6Z" style="fill:#5d3a6b"/><path d="M-4.4 -10L0 -1.6L4.4 -10" style="fill:none;stroke:#c9a0c4;stroke-width:1.3"/><path d="M-5.6 -8Q-11 -4.6 -16.6 -3.6L-15 -.2Q-8 -2 -5 -4Z" style="fill:#4d2f5a"/>' +
+  '<g transform="translate(0 -16) scale(1.12)"><path d="M-7.6 -2.4L-8.4 -11.6L-1.8 -6.6H1.8L8.4 -11.6L7.6 -2.4Q7.4 1.6 0 7Q-7.4 1.6 -7.6 -2.4Z" style="fill:#ea7a34"/><path d="M-6.9 -8.6L-6.3 -5L-4 -6.4ZM6.9 -8.6L6.3 -5L4 -6.4Z" style="fill:#2c1a35"/>' +
+  '<path d="M-7.5 -.9Q-3 -1.2 0 3.4Q3 -1.2 7.5 -.9Q6.4 2.6 0 7Q-6.4 2.6 -7.5 -.9Z" style="fill:#ffe9d2"/><path d="M-3.4 -1.8h.01M3.4 -1.8h.01" style="stroke:#2c1a35;stroke-width:2.1;stroke-linecap:round"/><circle cx="0" cy="5.4" r="1.5" style="fill:#2c1a35"/></g>';
+
+// A boat with an awning, 130 long on (0, 0): a fox in a robe with an oar, and a pole for a lantern.
 const BOAT =
   '<ellipse cx="0" cy="18" rx="46" ry="3.4" style="fill:#160d22;fill-opacity:.4"/><path d="M-60 -6Q-40 10 0 10T60 -8Q50 16 30 18H-32Q-52 16 -60 -6Z" style="fill:#241531"/><path d="M-50 6Q-30 14 0 14T50 4" style="fill:none;stroke:#4d2f5a;stroke-width:1.4"/><path d="M-60 -6Q-40 10 0 10T60 -8" style="fill:none;stroke:#ff9f43;stroke-opacity:.6;stroke-width:1.6"/>' +
-  '<path d="M-26 8V-20M26 8V-20" style="stroke:#241531;stroke-width:3"/><path d="M40 4V-30" style="stroke:#241531;stroke-width:2"/>' +
-  '<path d="M-8.4 9.6Q-8.4 -7 -4 -14.4H4Q8.4 -7 8.4 9.6Z" style="fill:#5d3a6b"/><path d="M-3 -15L0 -8L3 -15" style="fill:none;stroke:#c9a0c4;stroke-width:1.2"/><path d="M-5.6 -11Q-11 -6 -16.6 -3.6L-15 -.2Q-8 -2.6 -5 -6Z" style="fill:#4d2f5a"/><circle cx="0" cy="-18.6" r="4.6" style="fill:#e8b48c"/>' +
-  '<path d="M-10 -20.4Q-3 -24 0 -29.4Q3 -24 10 -20.4Q0 -18 -10 -20.4Z" style="fill:#d6a064"/><path d="M-10 -20.4Q0 -18 10 -20.4" style="fill:none;stroke:#9c6a3c;stroke-width:.9"/>' +
-  '<path d="M-7 -6L-58 14.6" style="stroke:#3a2146;stroke-width:1.9;stroke-linecap:round"/><path d="M-55 11.4Q-66 14 -72 21.4Q-62 22 -53.6 16Z" style="fill:#3a2146"/>' +
-  '<path d="M-36 -18Q0 -44 36 -18Q0 -26 -36 -18Z" style="fill:#3a2146"/>';
+  '<path d="M-26 8V-28M26 8V-28" style="stroke:#241531;stroke-width:3"/><path d="M40 4V-30" style="stroke:#241531;stroke-width:2"/>' +
+  BOAT_FOX +
+  '<path d="M-10 -4.8L-58 14.6" style="stroke:#3a2146;stroke-width:1.9;stroke-linecap:round"/><path d="M-55 11.4Q-66 14 -72 21.4Q-62 22 -53.6 16Z" style="fill:#3a2146"/><circle cx="-16" cy="-2.2" r="2.1" style="fill:#2c1a35"/>' +
+  '<path d="M-36 -26Q0 -52 36 -26Q0 -34 -36 -26Z" style="fill:#3a2146"/>';
 
 // The paints of Lantern's drawings: lit paper, the light round it, and the lake.
 const LANTERN_PAINT = defs(
@@ -795,7 +801,7 @@ export const items = [
     draw: (w, h) => lanternSky(w, h),
   },
   { id: 'pagoda', name: { en: 'Pagoda', es: 'Pagoda' }, draw: (s) => pagodaAt(s) },
-  { id: 'boat', name: { en: 'Boat', es: 'Barca' }, draw: (s) => boat(s) },
+  { id: 'boat', name: { en: 'Fox in a boat', es: 'Zorro en una barca' }, draw: (s) => boat(s) },
   {
     id: 'lake',
     name: { en: 'Lanterns on the lake', es: 'Farolillos en el lago' },

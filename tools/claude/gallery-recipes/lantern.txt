@@ -1,5 +1,5 @@
 @@about
-A festival by a lake at nightfall: lanterns rising into the sky and floating on the water, pagodas on the far shore and a boat going by. It's all SVG, moved by CSS.
+A festival by a lake at nightfall: lanterns rising into the sky and floating on the water, pagodas on the far shore and a fox going by in a boat. It's all SVG, moved by CSS.
 @@one skyLantern
 @@call skyLantern(200)
 @@win Everyone lets go at once: lanterns by the dozen climb into the sky, and the sky and the lake warm with their light.
@@ -49,7 +49,7 @@ export function pagodaAt(size, roofs = 5) {
   );
 }
 
-/** The boat, `size` px across, rocking on the water. */
+/** The boat, with the fox at its oar, `size` px across, rocking on the water. */
 export const boat = (size) =>
   box(
     size,
@@ -288,7 +288,7 @@ function nightSky(r, w, h, y) {
 { id: 'lotus-lantern', name: { en: 'Lotus lantern', es: 'Farolillo de loto' }, draw: (s) => lotusLantern(s) },
 { id: 'sky', name: { en: 'Lanterns in the sky', es: 'Farolillos en el cielo' }, fills: true, wide: true, draw: (w, h) => lanternSky(w, h) },
 { id: 'pagoda', name: { en: 'Pagoda', es: 'Pagoda' }, draw: (s) => pagodaAt(s) },
-{ id: 'boat', name: { en: 'Boat', es: 'Barca' }, draw: (s) => boat(s) },
+{ id: 'boat', name: { en: 'Fox in a boat', es: 'Zorro en una barca' }, draw: (s) => boat(s) },
 { id: 'lake', name: { en: 'Lanterns on the lake', es: 'Farolillos en el lago' }, fills: true, wide: true, draw: (w, h) => lanternLake(w, h) },
 { id: 'pole-lantern', name: { en: 'Lantern on a pole', es: 'Farolillo colgado' }, draw: (s) => poleLantern(s) },
 { id: 'tea-house', name: { en: 'Tea house', es: 'Casa de té' }, draw: (s) => pagodaAt(s, 1) },

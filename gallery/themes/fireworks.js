@@ -3,8 +3,8 @@
 //
 // Fireworks over a river at night: shells bursting in balls, rings, palms,
 // hearts and gold willows, each one mirrored in the water, with a lit-up city,
-// a big wheel, a bridge hung with lamps, a river boat, and people watching.
-// It's all SVG, moved by CSS.
+// a big wheel, a bridge hung with lamps, a river boat, and animals watching
+// from the bank. It's all SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and fireworks.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -23,7 +23,7 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, firework, riverCity, bigWheel, riverBoat,
-// crowd, sparkler.
+// animals, watcher, sparkler, crowd.
 
 // ---------------- the whole background ----------------
 
@@ -41,7 +41,7 @@ export function background(W, H) {
  * Fireworks: a display over a river at night: rockets climbing and bursting
  * above the city in balls, rings, hearts and willows of light, each one
  * mirrored in the water; a big wheel, a bridge hung with lamps, a river boat,
- * and people watching from the near bank.
+ * and animals watching from the near bank.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
@@ -426,31 +426,37 @@ export const riverBoat = (size) =>
     )
   );
 
-/** People watching the fireworks, seen from behind, the sky flashing over them, filling a box of `w` x `h` px. */
-export function crowd(w, h, seed = 4) {
-  const r = seeded(seed);
-  const m = Math.min(w, h);
-  let glow = '';
-  for (const [colour, x, delay] of [
-    ['rose', 0.25, 0],
-    ['gold', 0.72, -1.6],
-    ['ice', 0.48, -3.2],
-  ])
-    glow += el('fireworks-skylight', {
-      left: `${fx(w * x - m * 0.7)}px`,
-      top: `${fx(-m * 0.35)}px`,
-      width: `${fx(m * 1.4)}px`,
-      height: `${fx(m * 1.4)}px`,
-      background: `radial-gradient(closest-side, rgba(${SHELLS[colour].rgb}, .55), rgba(${SHELLS[colour].rgb}, .16) 55%, transparent)`,
-      '--delay': `${delay}s`,
-    });
-  return box(
+/** Animals watching the fireworks, seen from behind, the sky flashing over them, filling a box of `w` x `h` px. */
+export const animals = (w, h, seed = 4) =>
+  box(
     w,
     h,
-    el('fireworks-full', { background: 'linear-gradient(#0b0920, #1d1744)' }) +
-      glow +
-      screen(watchers(r, w, h * 1.01, m * 0.0072)),
+    litSky(w, h) + screen(watchers(seeded(seed), w, h * 1.03, Math.min(w, h) * 0.0072)),
     'fireworks-cut'
+  );
+
+/**
+ * One of them by itself on a little hill, `size` px tall: 'bears', 'cats', 'deer', 'dog', 'elephant', 'fox',
+ * 'giraffe', 'hedgehog', 'lion', 'penguin', 'rabbit', 'raccoon' or 'squirrel'.
+ */
+export function watcher(size, who = 'bears') {
+  const [drawing, left, right] = WATCHERS[who];
+  const s = size / 84;
+  const { rgb } = SHELLS.gold;
+  return box(
+    size,
+    size,
+    el('fireworks-skylight', {
+      left: '0',
+      top: '0',
+      width: `${fx(size)}px`,
+      height: `${fx(size)}px`,
+      background: `radial-gradient(closest-side, rgba(${rgb}, .5), rgba(${rgb}, .14) 55%, transparent)`,
+      '--delay': '-0.600s',
+    }) +
+      screen(
+        `<g style="${INKED}">${put(drawing + `<path d="M${fx(-37 + (right - left) / 2)} 0q37-10 74 0q-37 11-74 0Z"/>`, size / 2 + (s * (left - right)) / 2, size * 0.93, s)}</g>`
+      )
   );
 }
 
@@ -844,60 +850,209 @@ const RIVER_BOAT =
   // its lights on the water
   '<path d="M16 33.500h14M34 33.500h20M60 33.500h14M24 36h18M50 36h16M32 38.500h12M56 38.500h6" style="stroke:#ffd98a;stroke-opacity:.6;stroke-width:1;stroke-linecap:round"/><path d="M0 32Q4 30.500 8 32M80 32Q86 30.500 91 32.500" style="fill:none;stroke:#8f88cc;stroke-opacity:.8;stroke-width:.8;stroke-linecap:round"/>';
 
-// The people watching, seen from behind, each standing on y = 0 (their feet out
-// of sight): [their shape, what shines on them (a phone, a balloon...)].
-const WATCHERS = [
-  // a man, a hand in his hair
-  ['M-17 2C-18-17-14-26-5-28V-31A8 8.500 0 1 1 5-31V-28C14-26 18-17 17 2Z'],
-  // a woman, her hair up
-  [
-    'M-13 2C-14-15-11-23-4-25V-28A7 7.500 0 1 1 4-28V-25C11-23 14-15 13 2ZM-4-41A4.200 4.200 0 1 1 4-41A4.200 4.200 0 1 1-4-41',
-  ],
-  // a child on somebody's shoulders, arms in the air
-  [
-    'M-18 2C-19-17-15-27-6-29V-32A8 8.500 0 1 1 6-32V-29C15-27 19-17 18 2ZM-8-34C-9-46-7-53-3-54V-56A5.500 6 0 1 1 3-56V-54C7-53 9-46 8-34ZM-6-50L-16-66L-13-68L-2-52ZM6-50L15-67L12-69L2-52Z',
-  ],
-  // someone filming it on a phone
-  [
-    'M-15 2C-16-16-13-25-5-27V-30A7.500 8 0 1 1 5-30V-27C13-25 17-16 16 2ZM10-22L19-39L16-41L6-26ZM13-49H23V-37H13Z',
-    '<path d="M14.500-47.500H21.500V-39H14.500Z" style="fill:#8fdcff"/>',
-  ],
-  // a couple, their heads together
-  ['M-25 2C-26-15-22-24-13-26L-12-29A7.500 8 0 1 1-2-33L-1-27A7 7.500 0 1 1 11-29L11-26C20-24 24-15 23 2Z'],
-  // long hair
-  ['M-13 2C-14-14-12-21-8-23C-11-30-9-42 0-42C9-42 11-30 8-23C12-21 14-14 13 2Z'],
-  // a child with a balloon
-  [
-    'M-9 2C-10-10-8-16-3-17.500V-19A5.500 6 0 1 1 3-19V-17.500C8-16 10-10 9 2ZM7-10L14-24L16-23L9-7Z',
-    '<path d="M15-23.500Q18-38 14-50" style="fill:none;stroke:#8f88cc;stroke-width:.6"/><path d="M14-50C7-53 5-60 8-65C11-70 19-69 21-63C23-57 19-51 14-50Z" style="fill:#e0445c"/><path d="M10-62Q11-66 14.500-66.500" style="fill:none;stroke:#ffc2cb;stroke-width:1.200;stroke-linecap:round"/>',
-  ],
-  // a man in a cap, pointing up
-  [
-    'M-17 2C-18-17-14-26-5-28V-31C-9-34-9-42-2-44H12L6-40C9-36 8-33 5-31V-28C14-26 18-17 17 2ZM11-21L24-46L27-45L17-16Z',
-  ],
-  // a dog, sitting
-  ['M-8 2C-10-8-7-15-2-17C-4-21-3-26 1-27L1-31L5-28C10-27 12-23 11-19C14-13 13-5 12 2Z'],
-];
+const UNLIT = '#07060f';
 
-/** The people along the near bank, w px of them, standing on `base` and `s` times as big as they're drawn. */
+const EDGE = 0.9;
+
+const INKED = `fill:${UNLIT};stroke:#4a4486;stroke-opacity:.75;stroke-width:${EDGE};stroke-linejoin:round`;
+
+/** A tail, an arm or an antler along the line `d`, `w` thick, with the same edge as the rest of a watcher. */
+function limb(d, w) {
+  return (
+    `<path d="${d}" style="fill:none;stroke-width:${fx(w + EDGE * 2)};stroke-linecap:round"/>` +
+    `<path d="${d}" style="fill:none;stroke:${UNLIT};stroke-opacity:1;stroke-width:${w};stroke-linecap:round"/>`
+  );
+}
+
+/** Lines on a watcher's fur, along `d`. */
+function markings(d) {
+  return `<path d="${d}" style="fill:none;stroke-linecap:round"/>`;
+}
+
+/** Something woolly, round about (x, y): `n` tufts on a circle `q` in size. */
+function tufts(x, y, q, n) {
+  const bend = fx((Math.PI / n) * q * 1.15);
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const a = ((i + 0.5) / n) * Math.PI * 2;
+    d += `${i ? `A${bend} ${bend} 0 0 1 ` : 'M'}${fx(x + Math.cos(a) * q)} ${fx(y + Math.sin(a) * q)}`;
+  }
+  return d + 'Z';
+}
+
+// a hedgehog's back, 24 high, all spines
+const SPINES = (() => {
+  const n = 15;
+  let d = '';
+  /** The point at the angle `a` on its back (0: the right), `far` times as far out. */
+  const at = (a, far) => `${fx(Math.cos(a) * 17 * far)} ${fx(-2 - Math.sin(a) * 24 * far)}`;
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI * (1.08 - (i / n) * 1.16);
+    d += `${i ? 'L' : 'M'}${at(a, 0.88)}${i < n ? `L${at(a - (Math.PI * 0.5) / n, 1.1)}` : ''}`;
+  }
+  return d + 'V2H-15Z';
+})();
+
+// a cat, its tail out to the left
+const SITTING_CAT =
+  limb('M-8-6C-20-3-25-11-22-18C-20-23-23-27-26.5-24.5', 3.2) +
+  '<path d="M-11 2C-13-10-10-20-4.5-23C-8-25.5-9.3-29-9-32.5L-9.8-42.5L-3.5-38.2Q0-39 3.5-38.2L9.8-42.5L9-32.5C9.3-29 8-25.5 4.5-23C10-20 13-10 11 2Z"/>';
+
+// The animals watching, seen from behind, each standing on y = 0 (their feet
+// out of sight) and up to 76 tall: [the drawing, how far it reaches to the left
+// and to the right, how near it is: 1 for those with something on their right
+// that shouldn't be hidden, and 2 for the small ones, in front of everyone].
+// They stand in this order, from the left: on a phone there's one of each.
+const WATCHERS = {
+  // a dog, wagging its tail
+  dog: [
+    limb('M10-6C20-6 25-14 23-24', 3.4) +
+      '<path d="M-14 2C-16-12-12-21-5-24H5C12-21 16-12 14 2Z"/><path d="M-9-33C-9-40-5-43 0-43S9-40 9-33C9-26 5-22.5 0-22.5S-9-26-9-33Z"/><path d="M-6-41.5C-11-43.5-14.5-39-15.5-32C-16-26-13.5-22-11-23C-8-25-7.5-34-6-41.5ZM6-41.5C11-43.5 14.5-39 15.5-32C16-26 13.5-22 11-23C8-25 7.5-34 6-41.5Z"/>' +
+      markings('M-6-21.5Q0-19 6-21.5'),
+    15,
+    22,
+  ],
+  // two cats, their heads together
+  cats: [
+    `<g transform="translate(-11.5 1) rotate(8)">${SITTING_CAT}</g><g transform="translate(11.5 1) rotate(-8) scale(-1 1)">${SITTING_CAT}</g>`,
+    33,
+    33,
+    2,
+  ],
+  // a giraffe
+  giraffe: [
+    limb('M-3.5-66V-71M3.5-66V-71', 1.6) +
+      '<path d="M-15 2C-17-11-13-19-5.5-24L-4-53H4L5.5-24C13-19 17-11 15 2Z"/><path d="M-5.5-60C-10-64-14-63.5-16-61C-14-57.5-10-56-5.5-57.5ZM5.5-60C10-64 14-63.5 16-61C14-57.5 10-56 5.5-57.5Z"/><path d="M-6-59C-6-64.5-3.5-67 0-67S6-64.5 6-59C6-54 4-50.5 0-50.5S-6-54-6-59Z"/>' +
+      '<path d="M-5.6-73.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0M1.4-73.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0"/>' +
+      markings(
+        'M-2.7-45L.5-46.5L1.2-42.5L-1.8-41ZM1.8-38L4-39M1.6-38L1.4-34L4.3-32.5M-3.6-36.5L-1.2-35.5L-1.5-31L-3.9-30.5M-.5-27.5L3-28L4-23.5L.5-21L-2.5-23.5ZM-9-19L-5-20.5L-3.5-16L-7-12.5L-10.5-14.5ZM3.5-16L8-18.5L11-14L8-10.5L4.5-11.5Z'
+      ),
+    15,
+    15,
+  ],
+  // a fox filming it on a phone (its screen turned well down, so that it doesn't draw the eye)
+  fox: [
+    '<path d="M-8 2C-24 1-33-9-31.5-22C-30.5-29-27-34-22.5-37.5C-21.5-32-16.5-28-15-20C-14-13-11-9-6-7Z"/>' +
+      markings('M-30.5-26L-27.5-24L-25.5-27L-22.5-24.5L-19.8-27.5') +
+      '<path d="M-14 2C-16-13-13-22-5-25L-13-31.5C-12.3-35-12-38-11.5-41L-12-54L-3.8-45Q0-46 3.8-45L12-54L11.5-41C12-38 12.3-35 13-31.5L5-25C13-22 16-13 14 2Z"/>' +
+      limb('M8-19L17.5-35', 3.4) +
+      '<path d="M13-49.5H23.5V-36.5H13Z"/><path d="M14.6-48H21.9V-38.5H14.6Z" style="fill:#8fdcff;fill-opacity:.2;stroke:none"/>',
+    30,
+    24,
+    1,
+  ],
+  // a hedgehog
+  hedgehog: [
+    `<path d="${SPINES}"/>` +
+      markings(
+        'M-7-15l1.5-4M0-19v-4.5M7-15l-1.5-4M-3.5-10l.8-4M3.5-10l-.8-4M-10.5-8l1.5-3.5M10.5-8l-1.5-3.5'
+      ),
+    17,
+    17,
+    2,
+  ],
+  // a bear with a cub on its shoulders, arms in the air
+  bears: [
+    '<path d="M-22 2C-24-15-19-26-9.5-29.5C-12-33-12.8-37-11.5-41A4.7 4.7 0 1 1-6-47.5Q0-49.5 6-47.5A4.7 4.7 0 1 1 11.5-41C12.8-37 12-33 9.5-29.5C19-26 24-15 22 2Z"/>' +
+      limb('M-5.5-55L-13.5-68', 3.4) +
+      limb('M5.5-55L14.5-67', 3.4) +
+      '<path d="M-8.5-40C-10-49-8-56-4-58C-6-60.5-6.5-63-5.9-65.3A2.7 2.7 0 1 1-2.9-69Q0-70 2.9-69A2.7 2.7 0 1 1 5.9-65.3C6.5-63 6-60.5 4-58C8-56 10-49 8.5-40Q0-36-8.5-40Z"/>',
+    22,
+    22,
+  ],
+  // a rabbit, one ear folded over
+  rabbit: [
+    '<path d="M-13 2C-15-13-11-22-5-24.5C-8.8-28-9-34-5.8-37.5C-9-46-9.5-57-6-60C-2-59-.8-48-1-39.7H1C1.2-47 3.5-55.5 8-58C13-57.5 17-52 18-46.5C14.5-48.8 11-49.5 9-48C8-44.5 7-41 5.8-37.5C9-34 8.8-28 5-24.5C11-22 15-13 13 2Z"/>' +
+      markings('M9-48C9.2-51 9.2-53 8.6-55') +
+      `<path d="${tufts(0, -13.5, 3.8, 7)}"/>`,
+    13,
+    15,
+  ],
+  // a young elephant, a balloon's string round its trunk
+  elephant: [
+    limb('M4-31C15-28 22-32 21.5-40C21-44 23-46 26-45', 5) +
+      '<path d="M-17 2C-19-12-15-21-8-23.5H8C15-21 19-12 17 2Z"/><path d="M-8-36C-14-43-25-41-26.5-32C-27.5-24-21-17-13-20C-9-22-7-26-7-29ZM8-36C14-43 25-41 26.5-32C27.5-24 21-17 13-20C9-22 7-26 7-29Z"/><path d="M-9.5-30C-9.5-38-5-42 0-42S9.5-38 9.5-30C9.5-24 6-20.5 0-20.5S-9.5-24-9.5-30Z"/>' +
+      markings('M0-20.5V-11M0-11L-1.6-7.5M0-11L1.6-7.5') +
+      '<path d="M25-45.5Q28-50 25.5-55" style="fill:none;stroke:#8f88cc;stroke-width:.7"/><path d="M25.5-54.5C18.5-57.5 16.5-64 19.5-69C21.5-74 30.5-73 32.5-67C34.5-61 30.5-55.5 25.5-54.5Z" style="fill:#e0445c;stroke:none"/><path d="M21.5-66Q22.5-70 26-70.5" style="fill:none;stroke:#ffc2cb;stroke-width:1.2;stroke-linecap:round"/>',
+    25,
+    26,
+    1,
+  ],
+  // a squirrel
+  squirrel: [
+    '<path d="M1 2C-2-6 2-13 6-18C10-24 6-32 10-40C14-48 26-49 30-41C33-34 28-28 22.5-31C27-26 29-15 25-7C22 0 14 3 1 2Z"/>' +
+      markings('M12-5C20-9 19-18 16.5-26C15-32 17.5-38 22-38') +
+      '<path d="M-14 2C-16-9-13-16-7.5-18.5C-10.5-21-11.5-24.5-10.5-28C-12-31-12.3-34-11-36.5C-8.5-36-7-34.5-6-32Q-3-33 0-32C1-34.5 2.5-36 5-36.5C6.3-34 6-31 4.5-28C5.5-24.5 4.5-21 1.5-18.5C7-16 9-9 7 2Z"/>',
+    14,
+    27,
+    1,
+  ],
+  // a lion
+  lion: [
+    limb('M12-6C24-4 30-14 25.5-24C24-28 25-31 27-33', 3) +
+      '<path d="M27-31C22.5-34 23-40 27.5-43.5C31.5-41 33.5-35 30.5-31.5Z"/><path d="M-18 2C-19-14-15-24-7-27H7C15-24 19-14 18 2ZM-12-45A4.5 4.5 0 1 1-5-52ZM12-45A4.5 4.5 0 1 0 5-52Z"/>' +
+      `<path d="${tufts(0, -37, 14, 12)}"/>` +
+      markings('M-7-37Q-6-44 0-45Q6-44 7-37M-3-34Q-2.5-38 0-38.5Q2.5-38 3-34'),
+    18,
+    27,
+  ],
+  // a penguin, pointing up
+  penguin: [
+    limb('M8-22L21.5-37.5', 4.8) +
+      '<path d="M-10-24C-17-20-22-12-21.5-5C-16-6-11-11-10-17Z"/><path d="M-13 2C-17.5-11-15.5-22-9.5-27.5C-11.5-33-10.5-41-4-44.5C1-47 6.5-45.5 9-42L18-47.5C17-43 13.5-39 9.8-37.5C10-33.5 9.6-30 8.7-27.5C14.5-22 16.5-11 13 2Z"/>' +
+      markings('M-9.5-27.5Q-6-25.5-3-27.5M9.7-34Q6-33 5.5-29'),
+    19,
+    19,
+    1,
+  ],
+  // a deer
+  deer: [
+    limb(
+      'M-4-42C-7-48-13-50-13.5-60M-9.5-50C-9-54-7.5-56-7.5-59.5M-12.5-54.5C-15.5-55-18-57-18.5-61M4-42C7-48 13-50 13.5-60M9.5-50C9-54 7.5-56 7.5-59.5M12.5-54.5C15.5-55 18-57 18.5-61',
+      1.6
+    ) +
+      '<path d="M-14 2C-16-13-12-21-5.5-24V-27C-8-30-8.5-34-7.5-38C-12-36.5-17.5-38-19.5-42C-16-45.5-10-45-6-41.5Q0-45.5 6-41.5C10-45 16-45.5 19.5-42C17.5-38 12-36.5 7.5-38C8.5-34 8-30 5.5-27V-24C12-21 16-13 14 2Z"/><path d="M0-7C-4-10-3.5-15 0-17.5C3.5-15 4-10 0-7Z"/>',
+    17,
+    17,
+  ],
+  // a raccoon
+  raccoon: [
+    '<path d="M-8 2C-20 3-28-5-27-17C-26.5-25-23-31-18-33C-13-31-13.5-23-14-17C-14-10-10-7-6-7Z"/>' +
+      markings('M-26.5-20Q-20-17.5-14-20M-24.5-26.5Q-19-24.5-13.8-26.5M-26-12.5Q-19-10.5-13.3-13') +
+      '<path d="M-13 2C-15-11-11-19-5-21.5C-9-23-12-25-13-27C-11.5-29-11-31-10.5-33C-13-38-11.5-41-9-41.5C-6-41.5-4-40-3-38Q0-38.7 3-38C4-40 6-41.5 9-41.5C11.5-41 13-38 10.5-33C11-31 11.5-29 13-27C12-25 9-23 5-21.5C11-19 15-11 13 2Z"/>',
+    26,
+    13,
+    2,
+  ],
+};
+
+/** The animals along the near bank, w px of them, standing on `base` and `s` times as big as they're drawn. */
 function watchers(r, w, base, s) {
-  let shapes = '';
-  let last = -1;
-  for (let x = s * between(r, 4, 20); x < w + s * 10;) {
-    let which = Math.floor(r() * WATCHERS.length);
-    if (which === last) which = (which + 1) % WATCHERS.length;
-    last = which;
-    const [d, shine = ''] = WATCHERS[which];
-    shapes += put(
-      `<path d="${d}"/>${shine}`,
+  const everyone = Object.values(WATCHERS);
+  const row = [];
+  const rows = ['', '', '']; // (from the back to the front)
+  for (let x = -s * between(r, 0, 8); x < w + s * 4;) {
+    // one of each, and then anybody who isn't close by already
+    const one =
+      everyone[row.length] ??
+      pick(
+        r,
+        everyone.filter((other) => !row.slice(-7).includes(other))
+      );
+    row.push(one);
+    const [drawing, left, right, near = 0] = one;
+    const flip = r() < 0.5 && near !== 1;
+    x += s * (flip ? right : left);
+    rows[near] += put(
+      drawing,
       x,
-      base + s * between(r, 0, 7),
-      r() < 0.5 && !shine ? -s : s,
+      base + s * (near === 2 ? between(r, -5, -2) : between(r, 0, 6)),
+      flip ? -s : s,
       s
     );
-    x += s * between(r, 27, 46);
+    x += s * ((flip ? left : right) - (near === 1 ? 0 : between(r, 2, 9)));
   }
-  return `<g style="fill:#07060f;stroke:#4a4486;stroke-opacity:.75;stroke-width:.9">${shapes}</g>`;
+  return `<g style="${INKED}">${rows.join('')}</g>`;
 }
 
 /**
@@ -969,7 +1124,9 @@ function shuffled(r, list) {
   return out;
 }
 /** A number cut to 2 decimals, to keep the HTML short. */
-const fx = (n) => Math.round(n * 100) / 100;
+function fx(n) {
+  return Math.round(n * 100) / 100;
+}
 /**
  * An ellipse as path data (its middle, its radii, and how far it's turned, in
  * degrees). Many of one colour can then be a single <path>, which a phone
@@ -1096,9 +1253,100 @@ function starDust(r, n, spot, size, light, colours = STARLIGHT) {
   return `<g style="fill:none;stroke-linecap:round">${h}</g>`;
 }
 
+/** A night sky that lights up in one colour after another, in a box of `w` x `h` px. */
+function litSky(w, h) {
+  const m = Math.min(w, h);
+  let glow = '';
+  for (const [colour, x, delay] of [
+    ['rose', 0.25, 0],
+    ['gold', 0.72, -1.6],
+    ['ice', 0.48, -3.2],
+  ])
+    glow += el('fireworks-skylight', {
+      left: `${fx(w * x - m * 0.7)}px`,
+      top: `${fx(-m * 0.35)}px`,
+      width: `${fx(m * 1.4)}px`,
+      height: `${fx(m * 1.4)}px`,
+      background: `radial-gradient(closest-side, rgba(${SHELLS[colour].rgb}, .55), rgba(${SHELLS[colour].rgb}, .16) 55%, transparent)`,
+      '--delay': `${delay}s`,
+    });
+  return el('fireworks-full', { background: 'linear-gradient(#0b0920, #1d1744)' }) + glow;
+}
+
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
   own(`<div class="fireworks ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
+
+// ---------------- extras ----------------
+// (These aren't in the scene, and nothing above needs them. To do without them, delete this part, the
+// one at the end of fireworks.css, and their lines in the list of items below.)
+
+/** The people who watched before the animals came, filling a box of `w` x `h` px. */
+export const crowd = (w, h, seed = 4) =>
+  box(
+    w,
+    h,
+    litSky(w, h) + screen(onlookers(seeded(seed), w, h * 1.01, Math.min(w, h) * 0.0072)),
+    'fireworks-cut'
+  );
+
+// How they're drawn.
+
+// The people watching, seen from behind, each standing on y = 0 (their feet out
+// of sight): [their shape, what shines on them (a phone, a balloon...)].
+const PEOPLE = [
+  // a man, a hand in his hair
+  ['M-17 2C-18-17-14-26-5-28V-31A8 8.500 0 1 1 5-31V-28C14-26 18-17 17 2Z'],
+  // a woman, her hair up
+  [
+    'M-13 2C-14-15-11-23-4-25V-28A7 7.500 0 1 1 4-28V-25C11-23 14-15 13 2ZM-4-41A4.200 4.200 0 1 1 4-41A4.200 4.200 0 1 1-4-41',
+  ],
+  // a child on somebody's shoulders, arms in the air
+  [
+    'M-18 2C-19-17-15-27-6-29V-32A8 8.500 0 1 1 6-32V-29C15-27 19-17 18 2ZM-8-34C-9-46-7-53-3-54V-56A5.500 6 0 1 1 3-56V-54C7-53 9-46 8-34ZM-6-50L-16-66L-13-68L-2-52ZM6-50L15-67L12-69L2-52Z',
+  ],
+  // someone filming it on a phone
+  [
+    'M-15 2C-16-16-13-25-5-27V-30A7.500 8 0 1 1 5-30V-27C13-25 17-16 16 2ZM10-22L19-39L16-41L6-26ZM13-49H23V-37H13Z',
+    '<path d="M14.500-47.500H21.500V-39H14.500Z" style="fill:#8fdcff"/>',
+  ],
+  // a couple, their heads together
+  ['M-25 2C-26-15-22-24-13-26L-12-29A7.500 8 0 1 1-2-33L-1-27A7 7.500 0 1 1 11-29L11-26C20-24 24-15 23 2Z'],
+  // long hair
+  ['M-13 2C-14-14-12-21-8-23C-11-30-9-42 0-42C9-42 11-30 8-23C12-21 14-14 13 2Z'],
+  // a child with a balloon
+  [
+    'M-9 2C-10-10-8-16-3-17.500V-19A5.500 6 0 1 1 3-19V-17.500C8-16 10-10 9 2ZM7-10L14-24L16-23L9-7Z',
+    '<path d="M15-23.500Q18-38 14-50" style="fill:none;stroke:#8f88cc;stroke-width:.6"/><path d="M14-50C7-53 5-60 8-65C11-70 19-69 21-63C23-57 19-51 14-50Z" style="fill:#e0445c"/><path d="M10-62Q11-66 14.500-66.500" style="fill:none;stroke:#ffc2cb;stroke-width:1.200;stroke-linecap:round"/>',
+  ],
+  // a man in a cap, pointing up
+  [
+    'M-17 2C-18-17-14-26-5-28V-31C-9-34-9-42-2-44H12L6-40C9-36 8-33 5-31V-28C14-26 18-17 17 2ZM11-21L24-46L27-45L17-16Z',
+  ],
+  // and a dog, sitting
+  ['M-8 2C-10-8-7-15-2-17C-4-21-3-26 1-27L1-31L5-28C10-27 12-23 11-19C14-13 13-5 12 2Z'],
+];
+
+/** The people along the near bank, w px of them, standing on `base` and `s` times as big as they're drawn. */
+function onlookers(r, w, base, s) {
+  let shapes = '';
+  let last = -1;
+  for (let x = s * between(r, 4, 20); x < w + s * 10;) {
+    let which = Math.floor(r() * PEOPLE.length);
+    if (which === last) which = (which + 1) % PEOPLE.length;
+    last = which;
+    const [d, shine = ''] = PEOPLE[which];
+    shapes += put(
+      `<path d="${d}"/>${shine}`,
+      x,
+      base + s * between(r, 0, 7),
+      r() < 0.5 && !shine ? -s : s,
+      s
+    );
+    x += s * between(r, 27, 46);
+  }
+  return `<g style="fill:#07060f;stroke:#4a4486;stroke-opacity:.75;stroke-width:.9">${shapes}</g>`;
+}
 
 // ---------------- for Lettersphere's Gallery page ----------------
 // (not needed in a project of your own)
@@ -1127,18 +1375,28 @@ export const items = [
   },
   { id: 'aster', name: { en: 'Aster', es: 'Áster' }, draw: (s) => firework(s, 'aster', 'amber') },
   {
-    id: 'crowd',
-    name: { en: 'The crowd', es: 'El público' },
+    id: 'animals',
+    name: { en: 'Animals watching', es: 'Animales mirando' },
     fills: true,
     wide: true,
-    draw: (w, h) => crowd(w, h),
+    draw: (w, h) => animals(w, h),
   },
   { id: 'crackle', name: { en: 'Crackle', es: 'Chisporroteo' }, draw: (s) => firework(s, 'crackle', 'mint') },
+  { id: 'bears', name: { en: 'Bear and cub', es: 'Oso y osezno' }, draw: (s) => watcher(s, 'bears') },
   { id: 'boat', name: { en: 'River boat', es: 'Barco de río' }, draw: (s) => riverBoat(s) },
   {
     id: 'ball',
     name: { en: 'Ball of stars', es: 'Bola de estrellas' },
     draw: (s) => firework(s, 'ball', 'rose', 5),
   },
+  { id: 'elephant', name: { en: 'Little elephant', es: 'Elefantito' }, draw: (s) => watcher(s, 'elephant') },
   { id: 'daisy', name: { en: 'Daisy', es: 'Margarita' }, draw: (s) => firework(s, 'daisy', 'gold') },
+  { id: 'cats', name: { en: 'Two cats', es: 'Dos gatos' }, draw: (s) => watcher(s, 'cats') },
+  {
+    id: 'crowd',
+    name: { en: 'The crowd', es: 'El público' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => crowd(w, h),
+  },
 ];
