@@ -13,6 +13,12 @@ that moves layers, and the one that draws them; and the total, the middle one of
 of those can still differ by a tenth, so believe only a bigger difference. .bg-win is all that a
 win adds; without it, only what's always in the scene is left.
 
+The last number is how often the browser worked out all of its layers again, which costs it a frame on
+a slow phone: 15 to 35 times in most wins. It's always about the same, so it shows at once whether a
+change helped. It goes up when pieces start or end at many different moments (put them on quarters of a
+second), and with animations whose steps are written in different kinds of movement: keyframes.py finds
+those.
+
 Then come the animations that the browser can't run by itself, if there are any: for those the page's
 thread has to work in every frame. What was wrong when there were:
   - "changes nothing": an animation from a value to the same one (opacity 1 to 1, to make something
@@ -32,8 +38,8 @@ REASONS = {64: 'two on one property', 1 << 17: 'it changes nothing'}
 
 
 async def win(theme, css, seconds):
-    """The win once, with some CSS added: ms for each thread, and [(an animation, why the page's
-    thread runs it)].
+    """The win once, with some CSS added: ms for each thread (and how often all of the layers were worked
+    out), and [(an animation, why the page's thread runs it)].
     """
     async with lib.browser() as (page, _):
         await lib.open_game(page, lib.save(theme, level=300), 'play', 2000)
@@ -41,13 +47,15 @@ async def win(theme, css, seconds):
             await page.add_style_tag(content=css)
         await page.wait_for_timeout(300)
         cdp = await page.context.new_cdp_session(page)
-        kinds = 'devtools.timeline,disabled-by-default-devtools.timeline,blink.animations'
+        kinds = 'devtools.timeline,disabled-by-default-devtools.timeline,blink.animations,blink'
         events = await lib.traced(cdp, kinds, lambda: lib.frames(page, seconds * 1000, lambda: lib.play_win(page, theme)))
     thread = {(e['pid'], e['tid']): e['args']['name'] for e in events if e.get('name') == 'thread_name'}
-    ms, names, stuck = collections.Counter(), {}, collections.Counter()
+    ms, names, stuck, layers = collections.Counter(), {}, collections.Counter(), 0
     for e in events:
         if e.get('ph') == 'X' and e['name'] == 'RunTask':
             ms[THREADS.get(thread.get((e['pid'], e['tid'])))] += e.get('tdur', 0) / 1000
+        if e.get('ph') == 'X' and e['name'] == 'PaintArtifactCompositor::Update':
+            layers += 1
         if e.get('name') == 'Animation':
             told = e.get('args', {}).get('data') or {}
             it = e.get('id2', {}).get('local') or e.get('id')
@@ -55,7 +63,7 @@ async def win(theme, css, seconds):
             why = told.get('compositeFailed')
             if why:
                 stuck[names.get(it), REASONS.get(why, f'reason {why}')] += 1
-    return {name: ms[name] for name in THREADS.values()}, stuck
+    return {name: ms[name] for name in THREADS.values()}, layers, stuck
 
 
 async def main(a):
@@ -67,14 +75,14 @@ async def main(a):
     runs, stuck = collections.defaultdict(list), collections.Counter()
     for _ in range(a.times):
         for name, theme, css in versions:
-            ms, more = await win(theme, css, 4)
-            runs[name].append(ms)
+            ms, layers, more = await win(theme, css, 4)
+            runs[name].append((ms, layers))
             if name == a.theme:
                 stuck.update(more)
-    for name, all_ms in runs.items():
-        middle = sorted(all_ms, key=lambda ms: sum(ms.values()))[len(all_ms) // 2]
+    for name, each in runs.items():
+        middle, layers = sorted(each, key=lambda run: sum(run[0].values()))[len(each) // 2]
         parts = ', '.join(f'{what} {ms:.0f}' for what, ms in middle.items())
-        print(f'{name:28s}{sum(middle.values()):6.0f} ms ({parts})')
+        print(f'{name:28s}{sum(middle.values()):6.0f} ms ({parts}), all layers worked out {layers} times')
     for (name, why), times in stuck.most_common():
         print(f'not run by the browser itself: {name} ({why}), {times / a.times:.0f} times in a win')
 

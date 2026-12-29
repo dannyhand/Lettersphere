@@ -100,10 +100,12 @@ goes away.
   hatch), and Sonata the inside of a piano that plays the start of a Bach prelude,
   without sound (win: a mouse runs up the keys): `js/backgrounds-bright.js`.
   Three are
-  rooms (`js/backgrounds-rooms.js`): Tavern (a hearth, a sleeping cat; win: mugs
-  clink), Theater (velvet, gold boxes; win: the curtain opens on a painted sea
-  and roses fall) and Potion Shop (glowing bottles, a cauldron; win: it boils
-  over and corks pop). Three more are seen close to (`js/backgrounds-cozy.js`):
+  rooms (`js/backgrounds-rooms.js`): Tavern (a hearth, a sleeping cat; win: the
+  mugs on the table jump up and clink by themselves, the dice come down on two
+  sixes, the fish on the wall sings and fireworks go off outside), Theater
+  (velvet, gold boxes; win: the curtain opens on a painted sea and roses fall)
+  and Potion Shop (glowing bottles, a cauldron; win: it boils over and corks
+  pop). Three more are seen close to (`js/backgrounds-cozy.js`):
   Burrow (a hillside cut open, animals at home in lamplit rooms, ants in the
   tunnels; win: acorns roll down to the store and moles pop up), Needlework
   (flowers, birds and hares sewn on cloth, and a needle that sews in one flower

@@ -2,7 +2,7 @@
 An inn on a snowy night: a fire in a stone hearth, mugs on the long table, a cat asleep on the rug, candles, barrels, and snow falling past the window. It's all SVG, moved by CSS.
 @@one sleepingCat
 @@call sleepingCat(240)
-@@win The fire roars up, two pairs of mugs are raised and clinked, foam flies, and the cat wakes to see what the noise is.
+@@win The mugs on the table jump up and clink, one more comes sliding along to join them, and the dice come down on two sixes. The fire roars, every candle flares up, fireworks go off outside, there's music, and the cat wakes to see what the noise is.
 @@rename
 box block
 @@things
@@ -14,7 +14,7 @@ export function sleepingCat(size) {
     size,
     size,
     sprite('br-breathe', x, y, w, w * 0.51, '0 0 120 61', CAT) +
-      sprite('br-breathe tavern-awake', x, y, w, w * 0.51, '0 0 120 61', CAT_AWAKE)
+      sprite('br-breathe tavern-peeks', x, y, w, w * 0.51, '0 0 120 61', CAT_AWAKE + CAT_EYES)
   );
 }
 
@@ -29,27 +29,30 @@ export const foamingMug = (size, kind = 'oak') =>
     `<svg class="tavern-whole" viewBox="-9 -24 90 90">${oval(27, 60.5, 33, '#1a0c05', 3, 0.45)}${MUGS[kind]}${put(FOAM, 1, 2, 1)}</svg>`
   );
 
-/** Two mugs being clinked, over a box of `w` x `h` px: the arms that raise them come up from its foot. */
+/** Two mugs that jump up and clink by themselves, over and over, in a box of `w` x `h` px. */
 export function cheers(w, h) {
   const r = seeded(8);
-  const k = Math.min(w / 215, (h * 0.8) / 96);
-  const [x, foot] = [w / 2, h * 0.5 + k * 42];
-  const [bw, bh] = [140 * k, 252 * k];
-  let out = el('bw-firelight', { left: `${fx(x - k * 130)}px`, top: `${fx(foot - k * 150)}px`, width: `${fx(k * 260)}px`, height: `${fx(k * 220)}px` });
-  for (const side of [1, -1]) {
-    const [skin, sleeve] = [HANDS[side > 0 ? 0 : 1], SLEEVES[side > 0 ? 1 : 3]];
-    // (the sleeve goes on down for as far as there is to go)
-    const arm = `${raised(side > 0 ? 'pewter' : 'oak', skin, sleeve)}<path d="M60 229H97V900H60Z" style="fill:${sleeve[0]}"/><path d="M96 229H119V900H96Z" style="fill:${sleeve[1]}"/>`;
-    out += sprite('tavern-cheers', side > 0 ? x : x - bw, foot - 84 * k, bw, bh, '-1 -24 140 252', side > 0 ? arm : put(arm, 138, 0, -1, 1), {
-      '--m': side,
-      'transform-origin': side > 0 ? '45% 60%' : '55% 60%',
-    });
-  }
-  out += cluster('tavern-spill', x, foot - 58 * k, foamBits(r, 18, k * 56, 1.1, k * 9), { '--fall': `${fx(k * 34)}px` });
-  return painted(w, h, out, 'tavern-cut');
+  const k = Math.min(w / 180, h / 186); // (px to a unit: a mug is 60 tall)
+  const [x, foot, up, q] = [w / 2, h / 2 + 72 * k, 52 * k, 54 * k];
+  const rims = foot - up - 54 * k;
+  // [what it's made of, where it stands, and on which side the other one is]
+  const mugs = [
+    ['clay', x + 33 * k, -1],
+    ['oak', x - 33 * k, 1],
+  ];
+  return painted(
+    w,
+    h,
+    el('bw-firelight', { left: `${fx(x - k * 130)}px`, top: `${fx(foot - k * 170)}px`, width: `${fx(k * 260)}px`, height: `${fx(k * 220)}px` }) +
+      screen(mugs.map(([, mx]) => oval(mx, foot, 28 * k, '#1a0c05', 4 * k, 0.4)).join('')) +
+      mugs.map(([kind, mx, m]) => mugOf(kind, mx, foot, 60 * k, m, { '--up': `${fx(up)}px` }, 'tavern-jump')).join('') +
+      sprite('tavern-foam', x - q * 0.6, rims - q * 0.85, q * 1.2, q, '-60 -85 120 100', splashCrown(r)) +
+      sprite('tavern-drops', x - q, rims - q, q * 2, q * 2, '-100 -100 200 200', splashDrops(r, 26, 96), { '--fall': `${fx(q * 1.5)}px` }),
+    'tavern-cut'
+  );
 }
 
-/** A leaded window with the snow coming down outside, `size` px tall. */
+/** A leaded window with the snow coming down outside, `size` px tall. (`fireworks` lets some off out there.) */
 export function snowyWindow(size) {
   const r = seeded(5);
   const k = (size * 0.96) / 162;
@@ -60,6 +63,12 @@ export function snowyWindow(size) {
     `<div class="br-pane" style="left:${fx(x + 12 * k)}px;top:${fx(y + 12 * k)}px;width:${fx(100 * k)}px;height:${fx(124 * k)}px"><svg class="tavern-whole" viewBox="0 0 100 124">${WINTER}</svg>${snowSheet(r, 100 * k, 124 * k, 9, k * 0.75, 0.75, 9)}${snowSheet(r, 100 * k, 124 * k, 6, k * 1.25, 0.95, 6)}</div>` +
       sprite('br-still', x - 12 * k, y, 148 * k, 162 * k, '-12 0 148 162', WINDOW_FRAME)
   );
+}
+
+/** Fireworks in the sky outside the window, for four seconds: place is the element it was put in. */
+export function fireworks(place) {
+  const pane = place.querySelector('.br-pane');
+  if (pane) party(place, fireworksOutside(anyhow(), pane.clientWidth / 100), '.br-pane');
 }
 
 /** A chandelier made from a cart wheel, `size` px across, its candles lit. */
@@ -84,10 +93,9 @@ export const barrels = (size) =>
 /** A little ship in a bottle, `size` px across. */
 export const shipInABottle = (size) => painted(size, size, `<svg class="tavern-whole" viewBox="-32 -46 72 72">${oval(0, 0.4, 28, '#1a0c05', 2, 0.45)}${SHIP}</svg>`);
 
-/** The landlord's big fish on its board, hung on a wall of old stones, filling a box of `w` x `h` px. */
+/** The landlord's big fish on its board, hung on a wall of old stones, filling a box of `w` x `h` px. (`sing` makes it sing.) */
 export function mountedFish(w, h) {
-  const k = Math.min((w * 0.84) / 128, (h * 0.68) / 56);
-  const [x, y] = [w / 2 - 64 * k, h / 2 - 28 * k];
+  const [x, y, k] = fishAt(w, h);
   return painted(
     w,
     h,
@@ -98,6 +106,13 @@ export function mountedFish(w, h) {
     ),
     'tavern-cut'
   );
+}
+/** The mounted fish sings for four seconds, its head and its tail coming off the board in turn: place is the element it was put in. */
+export function sing(place) {
+  const one = place.querySelector('.tavern');
+  if (!one) return;
+  const fish = fishAt(one.clientWidth, one.clientHeight);
+  party(place, tavernMusic(anyhow(), { M: 480 * fish[2], wide: true, fish }));
 }
 
 /** A candle burning in an old bottle, `size` px tall. */
@@ -112,8 +127,14 @@ export function candleInABottle(size) {
   );
 }
 
-/** Two dice, `size` px across. */
-export const dice = (size) => painted(size, size, `<svg class="tavern-whole" viewBox="-15 -40 61 61">${DICE}</svg>`);
+/** Two dice, `size` px across. (`roll` throws them.) */
+export function dice(size) {
+  const k = size / 61;
+  const shade = DICE.map(([x, y]) => oval((x + 20) * k, (y + 40) * k, 15 * k, '#2a1407', 2.6 * k, 0.5)).join('');
+  return painted(size, size, screen(shade) + diceAt(15 * k, 40 * k, k), 'tavern-low');
+}
+/** Throw the dice: they come down on two sixes, for a moment. place is the element they were put in. */
+export const roll = (place) => party(place);
 
 /** Bread and cheese on a board, `size` px across. */
 export const breadAndCheese = (size) =>
@@ -150,6 +171,23 @@ gloom('tavernDark',
 @@helpers
 /** A box with the colours that shade the drawings in it. */
 const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
+/** Where the fish hangs in a box of `w` x `h` px: [its left, its top, px to a unit]. */
+const fishAt = (w, h) => {
+  const k = Math.min((w * 0.84) / 128, (h * 0.68) / 56);
+  return [w / 2 - 64 * k, h / 2 - 28 * k, k];
+};
+/** Random numbers that aren't the same ones every time. */
+const anyhow = () => seeded(Math.floor(Math.random() * 1e9));
+/**
+ * For four seconds, put `html` in a layer over a thing, or in the part of it that `part` names. The
+ * pieces that a win moves (the dice) move by themselves while that layer comes after them.
+ */
+function party(place, html = '', part = '.tavern') {
+  const spot = place.querySelector(part);
+  if (!spot || spot.querySelector('.bg-win') || still()) return;
+  spot.insertAdjacentHTML('beforeend', `<div class="bg-win tavern-party">${html}</div>`);
+  setTimeout(() => spot.querySelector('.bg-win')?.remove(), WIN_MS + 100);
+}
 @@css
 /* a picture filling its place */
 .tavern-whole {
@@ -161,14 +199,26 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
 .tavern-plaster {
   background: #7d5c3e;
 }
+/* (what a tap starts doesn't fade in and out as a whole) */
+.bg-win.tavern-party {
+  animation: none;
+}
+/* the dice don't jump as high as on the inn's table, and don't wait for the mugs there to land */
+.tavern-low {
+  --high: 0.8;
+}
+.tavern-low .br-die,
+.tavern-low .br-die > svg + svg {
+  animation-delay: -0.9s;
+}
 /* the cat's open eyes, over its shut ones for a moment */
-.tavern-awake {
+.tavern-peeks {
   opacity: 0;
   animation:
     tavern-breathe 4.6s ease-in-out infinite,
-    tavern-awake 11s steps(1) infinite;
+    tavern-peeks 11s steps(1) infinite;
 }
-@keyframes tavern-awake {
+@keyframes tavern-peeks {
   0% {
     opacity: 0;
   }
@@ -186,50 +236,109 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
     opacity: 0;
   }
 }
-/* mugs clinked again and again (--m: which side of the pair one is on, 1 or -1), and the foam that flies */
-.tavern-cheers {
+/* mugs that jump and clink again and again (as in the win), and the foam that flies */
+.tavern-jump {
   will-change: transform;
-  animation: tavern-cheers 2.8s ease-in-out infinite;
+  animation: tavern-jump 2.8s infinite;
 }
-.tavern-cheers > svg {
-  display: block;
-}
-@keyframes tavern-cheers {
+@keyframes tavern-jump {
   0%,
-  8%,
+  12% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+    animation-timing-function: ease-in-out;
+  }
+  17% {
+    transform: translate(0, 0) rotate(0deg) scale(1.1, 0.85);
+    animation-timing-function: ease-in;
+  }
+  20% {
+    transform: translate(0, 0) rotate(0deg) scale(0.93, 1.09);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  34% {
+    transform: translate(calc(var(--m) * var(--up) * -0.12), calc(var(--up) * -0.97)) rotate(calc(var(--m) * -12deg))
+      scale(1, 1);
+    animation-timing-function: ease-in;
+  }
+  39% {
+    transform: translate(0, calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg)) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  43% {
+    transform: translate(calc(var(--m) * var(--up) * -0.04), calc(var(--up) * -0.97)) rotate(calc(var(--m) * -5deg))
+      scale(1, 1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
+  }
+  54% {
+    transform: translate(0, 0) rotate(0deg) scale(1.1, 0.86);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: translate(0, 0) rotate(0deg) scale(0.98, 1.03);
+  }
+  65%,
   100% {
-    transform: translate(calc(var(--m) * 13%), 3%) rotate(calc(var(--m) * 9deg));
-  }
-  30% {
-    transform: translate(0, 0) rotate(calc(var(--m) * -1deg));
-  }
-  42% {
-    transform: translate(calc(var(--m) * 4%), 0) rotate(calc(var(--m) * 4deg));
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
   }
 }
-.tavern-spill {
+.tavern-foam,
+.tavern-drops {
   opacity: 0;
   will-change: transform, opacity;
-  animation: tavern-spill 2.8s ease-out infinite;
 }
-@keyframes tavern-spill {
+.tavern-foam {
+  transform-origin: 50% 85%;
+  animation: tavern-foam 2.8s infinite;
+}
+@keyframes tavern-foam {
   0%,
-  28% {
-    transform: scale(calc(var(--s) * 0.25));
+  38.9% {
+    transform: translateY(0) scale(0.4, 0);
     opacity: 0;
   }
-  31% {
+  39% {
+    transform: translateY(0) scale(0.4, 0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  48% {
+    transform: translateY(0) scale(1, 1);
+    animation-timing-function: ease-in;
+  }
+  58% {
     opacity: 1;
   }
-  45% {
-    transform: scale(var(--s));
-  }
-  52% {
-    opacity: 1;
-  }
-  64%,
+  61%,
   100% {
-    transform: translateY(var(--fall)) scale(calc(var(--s) * 1.08));
+    transform: translateY(45%) scale(1.15, 0.12);
+    opacity: 0;
+  }
+}
+.tavern-drops {
+  animation: tavern-drops 2.8s linear infinite;
+}
+@keyframes tavern-drops {
+  0%,
+  39% {
+    transform: translateY(0) scale(0.1);
+    opacity: 0;
+  }
+  41% {
+    opacity: 1;
+  }
+  48.5% {
+    transform: translateY(calc(var(--fall) * 0.06)) scale(0.62);
+  }
+  58% {
+    transform: translateY(calc(var(--fall) * 0.25)) scale(0.88);
+  }
+  67.5% {
+    transform: translateY(calc(var(--fall) * 0.56)) scale(0.98);
+    opacity: 1;
+  }
+  77%,
+  100% {
+    transform: translateY(var(--fall)) scale(1);
     opacity: 0;
   }
 }
@@ -239,7 +348,7 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
 }
 @keyframes tavern-drip {
   0% {
-    transform: scale(0.98);
+    transform: translateY(0) scale(0.98);
     opacity: 0;
   }
   20%,
@@ -248,12 +357,12 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
     opacity: 1;
   }
   88% {
-    transform: translateY(42%);
+    transform: translateY(42%) scale(1);
     opacity: 1;
   }
   89%,
   100% {
-    transform: translateY(42%);
+    transform: translateY(42%) scale(1);
     opacity: 0;
   }
 }
@@ -263,15 +372,15 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
 { id: 'fire', name: { en: 'Fire', es: 'Fuego' }, draw: (s) => hearth(s) },
 { id: 'cheers', name: { en: 'Cheers!', es: '¡Salud!' }, fills: true, wide: true, draw: (w, h) => cheers(w, h) },
 { id: 'mug', name: { en: 'Mug', es: 'Jarra' }, draw: (s) => foamingMug(s) },
-{ id: 'window', name: { en: 'Snowy window', es: 'Ventana nevada' }, draw: (s) => snowyWindow(s) },
+{ id: 'window', name: { en: 'Snowy window', es: 'Ventana nevada' }, draw: (s) => snowyWindow(s), win: fireworks },
 { id: 'chandelier', name: { en: 'Chandelier', es: 'Lámpara de araña' }, draw: (s) => chandelier(s) },
 { id: 'lute', name: { en: 'Lute', es: 'Laúd' }, draw: (s) => lute(s) },
 { id: 'shelves', name: { en: 'Shelves', es: 'Estantes' }, fills: true, wide: true, draw: (w, h) => innShelves(w, h) },
 { id: 'barrels', name: { en: 'Barrels', es: 'Barriles' }, draw: (s) => barrels(s) },
 { id: 'ship', name: { en: 'Ship in a bottle', es: 'Barco en una botella' }, draw: (s) => shipInABottle(s) },
-{ id: 'fish', name: { en: 'Mounted fish', es: 'Pez disecado' }, fills: true, wide: true, draw: (w, h) => mountedFish(w, h) },
+{ id: 'fish', name: { en: 'Mounted fish', es: 'Pez disecado' }, fills: true, wide: true, draw: (w, h) => mountedFish(w, h), win: sing },
 { id: 'candle', name: { en: 'Candle', es: 'Vela' }, draw: (s) => candleInABottle(s) },
 { id: 'bread', name: { en: 'Bread and cheese', es: 'Pan y queso' }, draw: (s) => breadAndCheese(s) },
 { id: 'stones', name: { en: 'Stone wall', es: 'Muro de piedra' }, fills: true, wide: true, draw: (w, h) => stoneWall(w, h) },
 { id: 'larder', name: { en: 'Larder', es: 'Despensa' }, draw: (s) => larder(s) },
-{ id: 'dice', name: { en: 'Dice', es: 'Dados' }, draw: (s) => dice(s) },
+{ id: 'dice', name: { en: 'Dice', es: 'Dados' }, draw: (s) => dice(s), win: roll },

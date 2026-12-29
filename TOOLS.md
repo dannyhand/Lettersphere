@@ -606,7 +606,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures; and `fits.py` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` (and `cost.py` where that's slow) and `tiles.py` for it, and `clashes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` (and `cost.py` where that's slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
@@ -721,6 +721,7 @@ python3 tools/claude/speed.py gallery --themes reef          its page in the Gal
 python3 tools/claude/speed.py game --themes reef --moments   and when its win's late frames came
 python3 tools/claude/speed.py trace --themes autumn          what takes the time in its win
 python3 tools/claude/speed.py idle --themes autumn           and while nothing happens
+python3 tools/claude/speed.py start --themes autumn          what its win's first moment costs
 python3 tools/claude/speed.py layers --themes autumn         the pictures the browser keeps for it
 python3 tools/claude/speed.py making --themes dark           how long the code takes to make each
 ```
@@ -740,8 +741,30 @@ python3 tools/claude/cost.py reef --css 'name=some CSS'
 ```
 
 The processor time of a win: a steadier number than frames per second, so it
-shows what a change to it saves. It also names the animations that the browser
-can't run by itself; the top of the file says what was wrong each time.
+shows what a change to it saves. It also counts how often the browser worked out
+all of its layers again (15 to 35 times in most wins), and names the animations
+that it can't run by itself; the top of the file says what was wrong each time.
+
+### busy.py: does a theme keep the browser busy?
+
+```
+python3 tools/claude/busy.py --themes all               at rest, and in the win
+python3 tools/claude/busy.py --themes sage --who        and which of its animations it is
+```
+
+Counts how often the browser works out all of its layers again in four seconds: a
+number that doesn't depend on how fast the computer is. At rest it should be nearly
+0; 240 is once in every frame, which wears down a phone's battery. The top of the
+file says what was wrong each time.
+
+### keyframes.py: animations written in the slow way
+
+`python3 tools/claude/keyframes.py`, or with the `.css` files to look in. Every step
+of an animation should have the same `transform` functions in the same order, also
+those that do nothing there: `translateY(0) rotate(0deg) scale(1.1, 0.9)`. Where
+they differ, the browser works out all of its layers again while it plays. This
+lists those that do, and the themes that have them. (`cost.py` says whether it
+matters.)
 
 ### leaks.py: does anything keep growing?
 
@@ -843,10 +866,15 @@ Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 python3 tools/claude/film.py volcano                    its scene, then its win (a .gif)
 python3 tools/claude/film.py volcano --out volcano.mp4
 python3 tools/claude/film.py reef --thing crab          one of its things in the Gallery
+python3 tools/claude/film.py tavern --thing dice --tap  what it does when it's tapped
+python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --from 1000 --seconds 2.2 --part 0,660,200,870
+                                                        a movement, step by step
 ```
 
 To show someone how something moves. It's smooth however slow the computer is.
-Needs `ffmpeg`.
+Needs `ffmpeg`. A `.png` is for looking at a movement yourself: all the pictures
+on one sheet, each with its moment in ms. `--part` keeps to one corner of the
+window, and `--from` leaves out what comes before.
 
 ### icon.py: the app's icon, as players see it
 
