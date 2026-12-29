@@ -36,8 +36,6 @@ import argparse, asyncio, collections
 import lib
 
 THREADS = {'CrRendererMain': 'main', 'Compositor': 'moving layers', 'VizCompositorThread': 'drawing'}
-# Why the browser says it can't run an animation by itself: only the reasons met so far.
-REASONS = {64: 'two on one property', 1 << 17: 'it changes nothing'}
 
 
 async def measure(theme, css, a, root):
@@ -54,20 +52,13 @@ async def measure(theme, css, a, root):
         win = lambda: lib.frames(page, 4000, lambda: lib.play_win(page, theme))
         events = await lib.traced(cdp, kinds, (lambda: lib.round_and_round(page, 4)) if a.swiping else win)
     thread = {(e['pid'], e['tid']): e['args']['name'] for e in events if e.get('name') == 'thread_name'}
-    ms, names, stuck, layers = collections.Counter(), {}, collections.Counter(), 0
+    ms, layers = collections.Counter(), 0
     for e in events:
         if e.get('ph') == 'X' and e['name'] == 'RunTask':
             ms[THREADS.get(thread.get((e['pid'], e['tid'])))] += e.get('tdur', 0) / 1000
         if e.get('ph') == 'X' and e['name'] == 'PaintArtifactCompositor::Update':
             layers += 1
-        if e.get('name') == 'Animation':
-            told = e.get('args', {}).get('data') or {}
-            it = e.get('id2', {}).get('local') or e.get('id')
-            names[it] = told.get('displayName') or names.get(it)
-            why = told.get('compositeFailed')
-            if why:
-                stuck[names.get(it), REASONS.get(why, f'reason {why}')] += 1
-    return {name: ms[name] for name in THREADS.values()}, layers, stuck
+    return {name: ms[name] for name in THREADS.values()}, layers, lib.left_to_page(events)
 
 
 async def main(a):

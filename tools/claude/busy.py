@@ -17,7 +17,10 @@ Each is for four seconds:
   - in its win: the same, in the win. 10 to 40 is usual.
 
 --who stops one animation at a time and counts again, and prints those without which it's a fifth lower
-or more. What was wrong with the layers when there was one:
+or more. It also names the animations that the browser left to the page while nobody played, which has to do
+them 60 times a second then, and why. (Which ones is partly chance: Needlework's needle began a stitch while
+the last one hadn't quite ended, "two on one property". Have a script cancel the old animation first.)
+What was wrong with the layers when there was one:
   - a piece that glows or fades wholly outside the window: the browser gives it no layer, and looks again at
     all the others in every frame. (Sage: one glowing cell of its honeycomb.) Leave those out where the scene
     is made. It depends on the window's size, so --unseen looks for them at seven sizes. (One that moves as
@@ -73,7 +76,8 @@ async def start_win(page, theme):
 
 
 async def count(theme, size, when, without=None):
-    """Four seconds of a theme without one of its animations: a count, and the names of its animations.
+    """Four seconds of a theme without one of its animations: a count, the names of its animations, and those
+    that the browser left to the page (only for 'by itself').
     when: 'by itself' counts the frames that the page makes; 'in play' and 'in its win' how often the
     browser worked out its layers again.
     """
@@ -90,11 +94,14 @@ async def count(theme, size, when, without=None):
             names[0] = await page.evaluate(STOP, without)
 
         if when == 'by itself':  # (without the loop of lib.frames, which would keep the page awake)
-            what, events = 'PrePaint', await lib.traced(cdp, 'devtools.timeline', lambda: page.wait_for_timeout(4000))
+            what = 'PrePaint'
+            kinds = 'devtools.timeline,blink.animations'
+            events = await lib.traced(cdp, kinds, lambda: page.wait_for_timeout(4000))
         else:
             what = 'PaintArtifactCompositor::Update'
             events = await lib.traced(cdp, 'blink', lambda: lib.frames(page, 4000, play if win else None))
-    return sum(e.get('name') == what and e.get('ph') == 'X' for e in events), names[0]
+    times = sum(e.get('name') == what and e.get('ph') == 'X' for e in events)
+    return times, names[0], lib.left_to_page(events)
 
 
 async def unseen(theme, sizes):
@@ -113,18 +120,20 @@ async def unseen(theme, sizes):
 
 async def busy(theme, size, who):
     """How busy a theme keeps the browser in a window of this size, and (who) with what."""
-    alone, names = await count(theme, size, 'by itself')
-    layers, _ = await count(theme, size, 'in play')
-    win, in_win = await count(theme, size, 'in its win')
+    alone, names, left = await count(theme, size, 'by itself')
+    layers, _, _ = await count(theme, size, 'in play')
+    win, in_win, _ = await count(theme, size, 'in its win')
     look = ' <-- look' if alone > 60 or layers > 25 or win > 50 else ''
     print(
         f'{theme:16s}{size[0]}x{size[1]}  by itself {alone:3d} frames, layers {layers:3d} times in play, '
         f'{win:3d} in its win{look}',
         flush=True,
     )
+    for (name, why), times in left.items() if who else []:
+        print(f'  left to the page: {name or "one from a script"} ({why}), {times} times')
     for of, when, those in ((alone, 'by itself', names), (layers, 'in play', names), (win, 'in its win', in_win)):
         for name in those if who and of > 15 else []:
-            now, _ = await count(theme, size, when, name)
+            now, _, _ = await count(theme, size, when, name)
             if now < of * 0.8:
                 print(f'  without {name:18s}{now:3d} {when}', flush=True)
 
