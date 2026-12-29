@@ -91,7 +91,7 @@ export const oliveTree = (size) =>
   box(size, size, `<svg viewBox="-23 -40 46 46"><ellipse cy="0" rx="16" ry="2.200" style="fill:#a3b28c"/>${OLIVE}</svg>`);
 
 /** A bicycle with its basket full of lavender, `size` px across. */
-export const bicycle = (size) => box(size, size, `<svg viewBox="-68 -106 138 138">${BICYCLE}</svg>`);
+export const bicycle = (size) => box(size, size, `<svg viewBox="-74 -92 144 144">${BICYCLE_SHADOW}${BICYCLE}</svg>`);
 
 /** A village on its hill, `size` px across. */
 export const village = (size, seed = 2) => box(size, size, screen(hillVillage(seeded(seed), size / 2, size * 0.74, size * 0.98)));
