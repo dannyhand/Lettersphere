@@ -410,7 +410,8 @@ Both need Playwright and Chromium (see [Setup](#setup)):
 python3 tools/make-images.py                all of it
 python3 tools/make-images.py icons          only the icons
 python3 tools/make-images.py website        only the website's pictures of the game
-python3 tools/make-screenshots.py
+python3 tools/make-screenshots.py           all five
+python3 tools/make-screenshots.py phone-play    only this one, when its theme has changed
 ```
 
 **To change the icon:** edit `icon.svg`, and `favicon.svg` (a plainer one for
@@ -596,7 +597,8 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 - Pictures go in a folder called `lettersphere` in the computer's temporary
   folder, or wherever `--out` says.
 - `--themes` takes ids (`reef,swamp`), groups (`light`, `semi-dark`, `dark`,
-  `special`) or `all`; `--sizes` takes windows (`412x883,1280x800`).
+  `special`) or `all`; `--sizes` takes windows (`412x883,1280x800`), kinds of them
+  (`phones`, `sideways`, `folding`, `tablets`, `square`, `wide`) or `all` (26).
 - They need Playwright, Pillow and numpy (see [Setup](#setup)), and
   `playwright install firefox webkit` to try the other browsers.
 
@@ -606,7 +608,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures; and `fits.py` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` (and `cost.py` where that's slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
@@ -635,6 +637,7 @@ python3 tools/claude/pictures.py --themes volcano --scene                   its 
 python3 tools/claude/pictures.py --themes volcano --win 1500,2300           moments of its win
 python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'         something tapped first
 python3 tools/claude/pictures.py --themes all --scene --still --against main
+python3 tools/claude/pictures.py --themes mint --screens menu --player new  as a new player has it (or early, some way in)
 ```
 
 Puts every picture on one `sheet.png`, and prints what looks wrong: errors,
@@ -642,6 +645,26 @@ files that are missing, a page that isn't in the window, sideways scrolling, tex
 cut off or running off the screen. `--engine firefox` or `webkit` tries another browser. `--against` takes
 the same pictures as things were on a branch, and says how much of each changed:
 0% shows that tidying up some code changed nothing to look at.
+
+For a scene that's being made, or changed:
+
+```
+python3 tools/claude/pictures.py --themes reef --scene --still --sizes all --tall 500 --names
+                                        in windows of every shape, all as tall on the sheet
+python3 tools/claude/pictures.py --themes reef --at 0,1.5,3 --part 40%,50%,85%,70% --scale 4
+                                        a part of it, close up, at these moments (seconds)
+python3 tools/claude/pictures.py --themes daylight --scene --try 'left[0] - size * ({} + apart)=0.8,1.1,1.5'
+                                        with other values for a number in its code
+python3 tools/claude/pictures.py --themes reef --css 'pale=.board { opacity: .5 }'
+                                        as it is, and with some CSS added
+python3 tools/claude/pictures.py --themes reef --scene --copy /tmp/idea
+                                        from another copy of the repo
+```
+
+`--try` takes a piece of the code that's in `js/` or `css/` just once, with `{}` where
+the number is (or a colour, or the seed of its random numbers), and the values to
+try. No file is changed: only what the browser gets. `--at` stops the browser's own
+animations, but not what a script paints, as in Castle.
 
 ### fits.py: does everything fit?
 
@@ -692,6 +715,7 @@ python3 tools/claude/monkey.py                         four players of 250 steps
 python3 tools/claude/monkey.py --seeds 10-20 --engine webkit
 python3 tools/claude/monkey.py --app android
 python3 tools/claude/monkey.py --controller            most of the steps with a controller
+python3 tools/claude/monkey.py --themes lilac          players with this theme on, after a change to it
 ```
 
 Taps on anything, swipes, types, goes back, changes the window's size and loads
@@ -724,12 +748,18 @@ python3 tools/claude/speed.py idle --themes autumn           and while nothing h
 python3 tools/claude/speed.py start --themes autumn          what its win's first moment costs
 python3 tools/claude/speed.py layers --themes autumn         the pictures the browser keeps for it
 python3 tools/claude/speed.py making --themes dark           how long the code takes to make each
+python3 tools/claude/speed.py showing --themes lilac --against main     and all it takes to show it the first time
+python3 tools/claude/speed.py opening --themes lilac         how soon a level can be played, and the longest pause
 ```
 
 Slows the browser's processor down 4 times, about a mid-range Android phone of
 2020. Swiping should stay near 60 frames per second, and a win over 55. Two runs
 can differ by several, so compare versions with `--against`, which takes turns
 between them, and run nothing else at the time.
+
+`showing` adds up the work of all the browser's threads, on a phone's screen. It
+settles which way to draw a scene is the cheapest: a big blur or gradient that
+moves can cost more than all the rest.
 
 ### cost.py: what a win costs, and which part of it
 
@@ -778,6 +808,18 @@ timers and animations left after each. Names what goes on growing. `levels` also
 plays 42 levels through to the end, and `screens` opens every screen, so they
 find errors too. `gallery` is the Gallery as a page of its own; `apps` opens and
 closes it over the game, as it is in the apps.
+
+### nearest.py: do two moving things touch?
+
+```
+python3 tools/claude/nearest.py daylight '.bc-hang' '.bc-kite' --sizes all
+python3 tools/claude/nearest.py daylight '.bc-hang' ':nth-child(2 of .bc-kite)'      only the second kite
+```
+
+Two things that swing can be well apart in a picture and still touch now and then.
+This follows both through 40 seconds of their animations, in each window, and
+prints how near they come to each other, and when: `pictures.py --at` shows that
+moment. For what's drawn as SVG and moved by CSS (but not with `<use>`).
 
 ### tiles.py: can the empty tiles be seen?
 
@@ -866,6 +908,8 @@ Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 python3 tools/claude/film.py volcano                    its scene, then its win (a .gif)
 python3 tools/claude/film.py volcano --out volcano.mp4
 python3 tools/claude/film.py reef --thing crab          one of its things in the Gallery
+python3 tools/claude/film.py reef --before 6 --seconds 6 --part 40%,50%,85%,70% --scale 4
+                                                        a part of its scene, close up, without the win
 python3 tools/claude/film.py tavern --thing dice --tap  what it does when it's tapped
 python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --from 1000 --seconds 2.2 --part 0,660,200,870
                                                         a movement, step by step
@@ -873,8 +917,34 @@ python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --from 100
 
 To show someone how something moves. It's smooth however slow the computer is.
 Needs `ffmpeg`. A `.png` is for looking at a movement yourself: all the pictures
-on one sheet, each with its moment in ms. `--part` keeps to one corner of the
-window, and `--from` leaves out what comes before.
+on one sheet, each with its moment in ms. `--part` keeps to one part of the window
+(two corners of it, in CSS pixels or in %), and `--from` leaves out what comes before.
+
+### show.py: pictures to show someone
+
+```
+python3 tools/claude/show.py Lilac.jpg phone.png wide.png                         side by side
+python3 tools/claude/show.py Bicycle.jpg Before=old.png After=new.png --rows      before and after
+python3 tools/claude/show.py Ideas.jpg --numbers "Sheep=a.png" "Birds=b.png" / c.png d.png
+                                                                                  numbered, to choose from
+```
+
+Puts pictures (from `pictures.py`, say, with `--scale 2` or more) on one tidy sheet: each row
+at one height, round corners, a dark ground, and a line above each if it's given one. `/`
+starts a new row. The `sheet.png` that the other scripts make is only for looking through.
+
+### sketch.py: a drawing before it goes into the game
+
+```
+python3 tools/claude/sketch.py animals.mjs                                        every drawing in the file
+python3 tools/claude/sketch.py animals.mjs raccoon,skunk --small 55,104 --grid 10
+```
+
+Shows pieces of SVG big, with numbered lines over them if you like, and as small as they'll
+be in the game: a drawing has to read well at both. The top of the script says how to write
+the file. To see it in its scene next, without touching the repo, unpack a copy
+(`mkdir /tmp/idea && git archive HEAD | tar x -C /tmp/idea`), put the drawing in that one, and use
+`pictures.py --copy /tmp/idea`. Several copies make several ideas, for `show.py --numbers`.
 
 ### icon.py: the app's icon, as players see it
 
@@ -998,9 +1068,14 @@ the world), `save()` makes a player's save,
 `open_game()` goes to a screen with it, `swipe()` or `typed()` plays a word (typing
 is surer: a straight swipe can pass over other letters), `Pad` is a stand-in for a
 controller (nothing here can press a real one's buttons), `slow_down()` and
-`frames()` measure, `old_copy()` gets an older version, and `sheet()` puts
-pictures together. The comment at its top has an example. A script worth keeping
-goes in this folder, with its lines here.
+`frames()` measure, `old_copy()` gets an older version, `hold_at()` stops a scene at
+a moment, `changed_code()` tries another value in the code without changing a file,
+and `sheet()` puts pictures together. `SIZES` has the windows by name. The comment
+at its top has an example.
+
+**Save a script that may be useful again**, even one made for a single job: as an
+option of the tool here that's nearest to it, or else as a new one, with its lines
+in this file.
 
 ---
 

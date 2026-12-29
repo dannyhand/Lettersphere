@@ -12,6 +12,10 @@ slowed down 4 times, which is about a mid-range Android phone of 2020.
     python3 tools/claude/speed.py start --themes autumn         the win's first moment, when its pieces are made
     python3 tools/claude/speed.py layers --themes autumn        the pictures it keeps for a background
     python3 tools/claude/speed.py making --themes dark          how long the code takes to make one
+    python3 tools/claude/speed.py showing --themes lilac --against main     and all that the browser has
+                                                                to do to show it for the first time
+    python3 tools/claude/speed.py opening --themes lilac        from opening the game until a level can
+                                                                be played, and the longest pause
 
 game and gallery print frames per second, the share of frames that came late (over 25 ms), the
 longest one, and the tasks that held the page up for over 50 ms; what's worth a look is marked.
@@ -19,14 +23,17 @@ trace and idle print how long each kind of work takes. Much time in style, layou
 that something other than transform and opacity is animated, or too many pieces are; much in raster
 or drawing means that what moves is too big. In layers, anything big that moves by itself, or that
 stands in front of something that does, is a picture of its own: put together what can be. In start,
-"held up" is the one long frame that a win begins with: 25 to 45 ms in most themes.
+"held up" is the one long frame that a win begins with: 25 to 45 ms in most themes. showing adds up
+the work of all the browser's threads, on a phone's screen but without slowing it down: the numbers
+are for comparing two ways to draw a scene. Much in raster there means that it has a lot to draw at
+once (big gradients, blurs and see-through shapes cost the most).
 
 Two runs of the same thing can differ by several frames per second, as other work on the computer
 gets in the way. So run nothing else meanwhile, and compare two versions with --against, which takes
 turns between them. There's no graphics chip here to help with the drawing, as a phone has.
 Needs what lib.py needs (Chromium only).
 """
-import argparse, asyncio, collections, math
+import argparse, asyncio, collections, math, statistics
 import lib
 
 
@@ -46,7 +53,7 @@ async def each(a, copies):
     for theme in themes:
         for _ in range(a.times):
             for name, root in copies:
-                async with lib.browser(size=lib.sizes(a.size)[0], root=root) as (page, problems):
+                async with lib.browser(size=lib.sizes(a.size)[0], scale=a.scale, root=root) as (page, problems):
                     yield theme, name if len(copies) > 1 else '', page
                 for problem in problems[:5]:
                     print(f'{theme} {name}: {problem}')
@@ -173,13 +180,15 @@ START = {
 }
 
 
-def by_itself(events):
-    """How many ms each kind of work (START) took in one thread's events, without the work that was done inside it."""
+def by_itself(events, named=START):
+    """How many ms each kind of work (START, or others that are `named`) took in one thread's events, without the
+    work that was done inside it.
+    """
     ms, inside = collections.Counter(), []  # (inside: what the event at hand is a part of, as [when it ends, its name])
     for e in sorted(events, key=lambda e: (e['ts'], -e.get('dur', 0))):
         while inside and inside[-1][0] <= e['ts']:
             inside.pop()
-        if e['name'] in START:
+        if e['name'] in named:
             if inside:
                 ms[inside[-1][1]] -= e['dur'] / 1000
             ms[e['name']] += e['dur'] / 1000
@@ -261,22 +270,95 @@ async def making(a, copies):
                 print(f'{size[0]}x{size[1]} {name}: ' + ', '.join(f'{t} {took[t][0]:.0f} ({min(took[t]):.0f}) ms' for t in ids), flush=True)
 
 
+# ---------------- a theme's first time on the screen ----------------
+
+SHOWN = {
+    'EvaluateScript': 'scripts', 'FunctionCall': 'scripts', 'ParseHTML': 'reading its HTML', 'UpdateLayoutTree': 'style', 'Layout': 'layout',
+    'PrePaint': 'paint', 'Paint': 'paint', 'Layerize': 'paint', 'Commit': 'paint', 'RasterTask': 'raster', 'ImageDecodeTask': 'raster',
+}
+
+
+async def showing(a, copies):
+    """What it costs to show each theme for the first time, in the middle of a level: how long its code is, how
+    many elements it has, and the ms of each kind of work until it's drawn (the middle one of several times).
+    """
+    a.times = max(a.times, 3)
+    a.scale = max(a.scale, 2.6)
+    took = {}
+    async for theme, name, page in each(a, copies):
+        await lib.open_game(page, lib.save('mono', level=30), 'play')
+        cdp = await page.context.new_cdp_session(page)
+        events = await lib.traced(cdp, 'devtools.timeline,disabled-by-default-devtools.timeline', lambda: lib.show_theme(page, theme, 1200))
+        ms, threads = collections.Counter(), collections.defaultdict(list)
+        for e in events:
+            if e.get('ph') == 'X' and e['name'] in SHOWN:
+                threads[e['pid'], e['tid']].append(e)
+        for did in threads.values():
+            for what, took_it in by_itself(did, SHOWN).items():
+                ms[SHOWN[what]] += took_it
+        size = await page.evaluate("[document.getElementById('bg').innerHTML.length / 1000, document.querySelectorAll('#bg *').length]")
+        took.setdefault((theme, name), []).append((ms, size))
+    for (theme, name), times in took.items():
+        kinds = {kind: statistics.median(ms[kind] for ms, _ in times) for kind in dict.fromkeys(SHOWN.values())}
+        (kb, elements) = times[0][1]
+        print(f'{theme:14s}{name:9s}{kb:.0f} kB, {elements} elements: {", ".join(f"{kind} {ms:.0f}" for kind, ms in kinds.items())}; {sum(kinds.values()):.0f} ms in all')
+
+
+# Put in the page before the game: notes when each frame comes, and the first with the level's letters and
+# the first with the theme's scene.
+OPENING = """(() => {
+  const frames = [], first = {};
+  /** Note this frame, and what has come with it. */
+  const tick = () => {
+    const now = performance.now();
+    frames.push(now);
+    if (!first.letters && document.querySelector('#wheel .letter')) first.letters = now;
+    if (!first.scene && document.querySelector('#bg > *')) first.scene = now;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  /** [when the letters came, when the scene came, the longest time between two frames, when that began], in ms. */
+  window.__opening = () => {
+    const pauses = frames.slice(1).map((t, i) => [t - frames[i], frames[i]]).sort((a, b) => b[0] - a[0]);
+    return [first.letters ?? 0, first.scene ?? 0, ...pauses[0]];
+  };
+})();"""
+
+
+async def opening(a, copies):
+    """How long it is from opening the game at a level until its letters are there, and each theme's scene; and
+    the longest that the page stood still in the first 6 seconds (the middle one of several times).
+    """
+    a.times = max(a.times, 3)
+    took = {}
+    async for theme, name, page in each(a, copies):
+        await page.add_init_script(OPENING)
+        await lib.slow_down(page, a.rate)
+        await lib.open_game(page, lib.save(theme, level=30), 'play', 6000)
+        took.setdefault((theme, name), []).append(await page.evaluate('__opening()'))
+    for (theme, name), times in took.items():
+        letters, scene, pause, when = (statistics.median(measured) / 1000 for measured in zip(*times))
+        drawn = f'its scene after {scene:.2f} s' if scene else 'no scene'
+        print(f'{theme:14s}{name:9s}letters after {letters:.2f} s, {drawn}; longest pause {1000 * pause:.0f} ms, at {when:.2f} s')
+
+
 def main(a):
     """Measure what was asked for, here and in the version to compare with."""
     copies = [('now', lib.REPO)]
     if a.against:
         copies.insert(0, (a.against[:8], lib.old_copy(a.against)))
         a.times = max(a.times, 2)
-    parts = dict(game=game, gallery=gallery, trace=trace, idle=trace, start=start, layers=layers, making=making)
+    parts = dict(game=game, gallery=gallery, trace=trace, idle=trace, start=start, layers=layers, making=making, showing=showing, opening=opening)
     asyncio.run(parts[a.what](a, copies))
 
 
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-options.add_argument('what', choices=['game', 'gallery', 'trace', 'idle', 'start', 'layers', 'making'])
+options.add_argument('what', choices=['game', 'gallery', 'trace', 'idle', 'start', 'layers', 'making', 'showing', 'opening'])
 options.add_argument('--themes', default='all', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--against', metavar='REF', help='a branch, tag or commit to compare with, taking turns')
 options.add_argument('--times', type=int, default=1, help='measure each this many times')
 options.add_argument('--rate', type=float, default=4, help='how many times slower the processor is made')
 options.add_argument('--size', default='411x860', help='the window, in CSS pixels')
+options.add_argument('--scale', type=float, default=1, help='pixels to a CSS pixel (a phone has 2.6 or more: showing takes at least that)')
 options.add_argument('--moments', action='store_true', help="in game: when the win's late frames came")
 main(options.parse_args())

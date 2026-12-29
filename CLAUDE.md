@@ -201,8 +201,11 @@ change, or a new one is added.
   for this**, made in earlier sessions: pictures of any theme, screen, size and
   language, whether everything fits, unusual situations, a player who taps at
   random, the server with PHP, speed on a slowed-down browser, memory leaks,
-  functions without a comment, and more. "Tools for Claude" in `TOOLS.md` lists
-  them, and which to run for what. A new script worth keeping goes there too.
+  functions without a comment, sketches of a drawing, sheets of pictures to show
+  Danny, and more. "Tools for Claude" in `TOOLS.md` lists them, and which to run for
+  what. **Save any script that may be useful again**, as an option of the tool that's
+  nearest to it or as a new one: in `tools/` if a person is likely to use it, or else
+  in `tools/claude/`. Write it up in `TOOLS.md`.
 - **Every change to what players see must fit at every size, from 256 px wide**
   (a folded Galaxy Fold is 280px) up to desktop, including phone landscape (e.g.
   740×360): nothing overlapping, nothing cut off or running off the screen, and

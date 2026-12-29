@@ -17,7 +17,7 @@ Needs: pip install playwright pillow numpy && playwright install chromium
 (and `playwright install firefox webkit` for the options that ask for those)
 """
 import asyncio, atexit, contextlib, io, json, mimetypes, pathlib, re, shutil, subprocess, tarfile, tempfile
-from PIL import Image
+from PIL import Image, ImageDraw, ImageOps
 from playwright.async_api import async_playwright
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -33,10 +33,12 @@ RANKS = [50, 150, 300, 600, 1000, 1337, 2000, 3500, 5000, 7500, 10000, 15000, 20
 # ---------------- a player's save ----------------
 
 
-def save(theme='midnight', lang='en-US', level=188, stars=1500, pets=(), out=(), perks=(), settings=None):
+def save(theme='midnight', lang='en-US', level=188, stars=1500, pets=(), out=(), perks=(), settings=None, tokens=300, pack=True):
     """What the browser's storage holds for a player who is on `level` with this many stars and
     every theme bought. pets: the ones found (all their hearts); out: the ones out; perks: ids
-    from PERKS (a bought perk is also switched on). settings: any more of the game's settings.
+    from PERKS (a bought perk is also switched on). settings: any more of the game's settings. tokens:
+    how many were earned (js/config.js says at which levels). pack: whether the Shop's pack, with every
+    theme, was bought; without it, this theme was a gift.
 
     Change or add keys in the result for anything else: they're named as in js/storage.js, without
     the "lettersphere:" in front.
@@ -52,8 +54,8 @@ def save(theme='midnight', lang='en-US', level=188, stars=1500, pets=(), out=(),
         'scores': scores,
         'wallet': {'points': 3, 'freeHints': 40, 'earned': 300, 'rockets': 12},
         'stats': {'wordsFound': 3000, 'bonusFound': 600, 'hintsUsed': 50, 'freeHintsUsed': 26, 'levelsCompleted': full, 'playMs': 9e7, 'shuffles': 400},
-        'themeTokens': {'earned': 300, 'unlocked': [], 'perks': list(perks)},
-        'storePack': True,
+        'themeTokens': {'earned': tokens, 'unlocked': [], 'free': [] if pack else [theme], 'perks': list(perks)},
+        'storePack': pack,
         'starter': True,
         'starRank': {
             'best': stars,
@@ -145,12 +147,14 @@ def app_files(app):
 
 
 @contextlib.asynccontextmanager
-async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=None, zone=None, now=None):
+async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=None, zone=None, now=None, changes=None):
     """A page that the game, or the Gallery, can be opened in. Gives (page, problems): problems
     fills with the errors the page has. engine: 'chromium', 'firefox' or 'webkit'. scale: how many
     pixels to a CSS pixel in its pictures. root: another copy of the repo, to test that instead.
     app: 'android' or 'desktop', for the game as it is in that app. now, zone: the time on its
     clock (a datetime; page.clock.fast_forward(ms) moves it on), and where in the world it is.
+    changes: files to give the page instead of the ones on the disk ({'js/pets.js': text}; see
+    changed_code). It can be filled or emptied later, for the next time the game is opened.
     """
     problems = []
     if app:
@@ -163,7 +167,7 @@ async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=No
         )
         # (nothing goes to the real web: the apps ask the game's real server. "blob:" addresses are pictures the game made itself)
         await context.route(lambda url: url.startswith('http') and not url.startswith(SITE), lambda route: route.abort())
-        await context.route(SITE + '**', lambda route: serve(route, root, app))
+        await context.route(SITE + '**', lambda route: serve(route, root, app, changes))
         await context.add_init_script(WATCH)
         if app:
             await context.add_init_script(APPS[app])
@@ -178,9 +182,11 @@ async def browser(engine='chromium', size=(412, 883), scale=1, root=REPO, app=No
         await b.close()
 
 
-async def serve(route, root, app=None):
+async def serve(route, root, app=None, changes=None):
     """Answer a request from the files in `root`: 404 for what isn't there, and "not available" for the game's
-    server. app: 'android' answers as that app does. (empty.html is a page with nothing on it.)
+    server. app: 'android' answers as that app does. changes: files that are as they are here instead (or
+    that are only here).
+    (empty.html is a page with nothing on it.)
     """
     path = route.request.url[len(SITE):].split('?')[0].split('#')[0]
     if app == 'android' and '.' not in path.rstrip('/').split('/')[-1]:
@@ -192,11 +198,26 @@ async def serve(route, root, app=None):
         await route.fulfill(status=503, body='')
     elif path == 'empty.html':
         await route.fulfill(body='<!doctype html><html lang="en"><body></body></html>', content_type='text/html')
-    elif file.is_file():
+    elif path in (changes or {}) or file.is_file():
         kind = mimetypes.guess_type(file.name)[0] or 'application/octet-stream'
-        await route.fulfill(body=file.read_bytes(), content_type=kind)
+        await route.fulfill(body=(changes or {}).get(path) or file.read_bytes(), content_type=kind)
     else:
         await route.fulfill(status=404, body='')
+
+
+def changed_code(text, value, root=REPO):
+    """The game's code with another value in one place, without changing the files: {file: its text}, for
+    browser(changes=...). text: the code round the value, with {} for the value itself, as in
+    'size * {}'. It must be in js/ or css/ exactly once.
+    """
+    before, after = text.split('{}')
+    place = re.compile(f'(?<={re.escape(before)})[-+\\w.#%]+(?={re.escape(after)})')
+    files = [*sorted((root / 'js').rglob('*.js')), *sorted((root / 'css').rglob('*.css'))]
+    found = [(file, len(place.findall(file.read_text()))) for file in files]
+    if sum(times for _, times in found) != 1:
+        raise SystemExit(f'"{text}" must be in the code once, and it\'s there {sum(times for _, times in found)} times')
+    file = next(file for file, times in found if times)
+    return {str(file.relative_to(root)): place.sub(lambda _: value, file.read_text())}
 
 
 # Errors that say nothing about the game: a file that didn't come (the missing ones are noted by
@@ -260,6 +281,14 @@ async def only_scene(page):
     """Hide everything but the background (and wait for what fades away to be gone)."""
     await page.evaluate("document.getElementById('app').style.visibility = 'hidden'")
     await page.wait_for_timeout(500)
+
+
+async def hold_at(page, seconds):
+    """Stop everything that moves in a background as it is this many seconds after it started. (Not what a
+    script draws, as in Castle: only the browser's own animations.)
+    """
+    await page.evaluate("(ms) => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = ms; })", seconds * 1000)
+    await page.wait_for_timeout(80)
 
 
 async def play_win(page, theme):
@@ -517,11 +546,27 @@ class Checks:
 # ---------------- pictures ----------------
 
 
-def sheet(pictures, out, columns=6, shrink=1.0):
-    """Put pictures side by side on one, `columns` to a row, each made smaller by `shrink`."""
-    images = [Image.open(p).convert('RGB') for p in pictures]
-    images = [i.resize((max(1, round(i.width * shrink)), max(1, round(i.height * shrink))), Image.LANCZOS) for i in images]
+def sheet(pictures, out, columns=6, shrink=1.0, tall=0, names=False):
+    """Put pictures side by side on one, `columns` to a row, each made smaller by `shrink`. tall: make each
+    of them this many pixels tall instead, with as many to a row as fit in 2600. names: with its file's
+    name above each.
+    """
+    images = []
+    for picture in pictures:
+        image = Image.open(picture).convert('RGB')
+        by = tall / image.height if tall else shrink
+        image = image.resize((max(1, round(image.width * by)), max(1, round(image.height * by))), Image.LANCZOS)
+        if names:
+            image = ImageOps.expand(image, (0, 24, 0, 0), (30, 30, 30))
+            ImageDraw.Draw(image).text((6, 3), pathlib.Path(picture).stem, fill=(255, 255, 255), font_size=15)
+        images.append(image)
     rows = [images[i:i + columns] for i in range(0, len(images), columns)]
+    if tall:
+        rows = [[]]
+        for image in images:
+            if rows[-1] and sum(i.width + 6 for i in rows[-1]) + image.width > 2600:
+                rows.append([])
+            rows[-1].append(image)
     width = max(sum(i.width + 6 for i in row) for row in rows)
     whole = Image.new('RGB', (width, sum(max(i.height for i in row) + 6 for row in rows)), (255, 0, 255))
     y = 0
@@ -538,9 +583,30 @@ def sheet(pictures, out, columns=6, shrink=1.0):
 # ---------------- options ----------------
 
 
+# Windows of every shape, by name: --sizes takes these too, and 'all' for the lot.
+SIZES = {
+    'phones': '256x560,280x653,320x568,360x640,360x740,412x883,430x932',
+    'sideways': '568x320,640x360,740x360,915x412',  # (phones on their side)
+    'folding': '673x841,841x701,717x512',  # (opened out)
+    'tablets': '600x960,768x1024,820x1180,1024x768,1180x820',
+    'square': '800x800,960x900,1000x900',  # (a window on a computer can be any shape)
+    'wide': '1280x800,1366x768,1920x1080,2560x1080',
+}
+
+
 def sizes(text):
-    """'412x883,1280x800' as [(412, 883), (1280, 800)]."""
-    return [tuple(int(n) for n in size.split('x')) for size in text.split(',')]
+    """'412x883,1280x800' as [(412, 883), (1280, 800)]. A name from SIZES stands for all of its windows."""
+    named = {**SIZES, 'all': ','.join(SIZES.values())}
+    return [tuple(int(n) for n in size.split('x')) for part in text.split(',') for size in named.get(part, part).split(',')]
+
+
+def part(text, size):
+    """A part of a window of this size, the way page.screenshot(clip=...) wants it. text: 'x0,y0,x1,y1', two of
+    its corners, in CSS pixels or in % of the window ('40%,50%,85%,70%'), which suits any size; None for all of it.
+    """
+    corners = (text or '0,0,100%,100%').split(',')
+    x0, y0, x1, y1 = (float(n[:-1]) / 100 * size[i % 2] if n.endswith('%') else float(n) for i, n in enumerate(corners))
+    return {'x': x0, 'y': y0, 'width': x1 - x0, 'height': y1 - y0}
 
 
 def folder(path):

@@ -16,16 +16,40 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes all --scene --still --against main
                                             each beside the same one on that branch, and how much
                                             of it differs (--still: or it's only moved)
+    python3 tools/claude/pictures.py --themes mint --screens menu --player new
+                                            as a new player has it (or early: some way in)
+
+A scene that's being made:
+
+    python3 tools/claude/pictures.py --themes reef --scene --still --sizes all --tall 500 --names
+                                            in windows of every shape, all as tall on the sheet (or
+                                            phones, sideways, folding, tablets, square, wide)
+    python3 tools/claude/pictures.py --themes reef --at 0,1.5,3 --part 40%,50%,85%,70% --scale 4
+                                            a part of it, close up, stopped at these seconds
+    python3 tools/claude/pictures.py --themes daylight --scene --try 'left[0] - size * ({} + apart)=0.8,1.1,1.5'
+                                            with other values for a number in its code ({}), and the
+                                            files left alone
+    python3 tools/claude/pictures.py --themes reef --css 'pale=.board { opacity: .5 }'
+                                            as it is, and with some CSS added
+    python3 tools/claude/pictures.py --themes reef --scene --copy /tmp/idea
+                                            from another copy of the repo, with an idea tried out in it
 
 Pictures go in --out (a folder in the temporary folder), with sheet.png holding all of them. Look at
 them: the list only finds the plainest mistakes. Needs what lib.py needs.
 """
-import argparse, asyncio
+import argparse, asyncio, itertools, pathlib, re
 import numpy as np
 from PIL import Image
 import lib
 
 SCREENS = 'menu play levels scores daily-scores stats sky pets global achievements dictionary themes options name'.split()
+
+# Players whose menu, for one, looks different: the chips on it, and the buttons.
+PLAYERS = {
+    'new': dict(level=1, stars=0, tokens=0, pack=False),
+    'early': dict(level=30, stars=340, tokens=6, pack=False, pets=lib.PETS[:2]),
+    'late': dict(pets=lib.PETS[:5]),
+}
 
 # What's wrong with what's on screen: the game's page isn't where it belongs (or can't be seen at
 # all), or some text can't be read whole: outside the window, or cut off in its own box.
@@ -47,6 +71,33 @@ LOOK = """() => {
   }
   return [...new Set(found)];
 }"""
+
+
+def ways(a, root):
+    """The ways it's to be shown in: the name of each, the CSS to add, and the files that it changes. Only as it
+    is, if nothing was asked for with --css or --try.
+    """
+    found = [('', '', {})] if a.css or not a.tries else []
+    for text in a.css:
+        name, css = text.split('=', 1)
+        found.append((name, css, {}))
+    for text in a.tries:
+        place, values = text.rsplit('=', 1)
+        found += [(value, '', lib.changed_code(place, value, root)) for value in values.split(',')]
+    return [(re.sub(r'[^\w.-]+', '_', name), css, changes) for name, css, changes in found]
+
+
+def moments(a):
+    """The moments to show: ('win', ms) of a win or ('at', seconds) of a scene, or ('', 0) for just as it is."""
+    if a.win:
+        return [('win', int(ms)) for ms in a.win.split(',')]
+    return [('at', float(seconds)) for seconds in a.at.split(',')] if a.at else [('', 0)]
+
+
+def cut(file, part, scale):
+    """Keep only this part of a picture (as lib.part gives it), which has `scale` pixels to a CSS pixel."""
+    x, y, w, h = (part[side] * scale for side in ('x', 'y', 'width', 'height'))
+    Image.open(file).crop([round(n) for n in (x, y, x + w, y + h)]).save(file)
 
 
 async def finish(page, level, winning=False):
@@ -80,21 +131,27 @@ async def take(a, out, root=lib.REPO, more=''):
     """
     files = []
     screens = SCREENS if a.screens == 'all' else a.screens.split(',')
-    moments = [int(ms) for ms in a.win.split(',')] if a.win else [None]
-    bare = a.scene or a.win
-    async with lib.browser(a.engine, scale=a.scale, root=root) as (page, problems):
+    bare = a.scene or a.win or a.at
+    player = {**PLAYERS[a.player], **({'level': a.level} if a.level else {})}
+    changes = {}
+    async with lib.browser(a.engine, scale=a.scale, root=root, changes=changes) as (page, problems):
         for theme in await lib.theme_ids(page, a.themes):
             for w, h in lib.sizes(a.sizes):
                 await page.set_viewport_size(dict(width=w, height=h))
-                for screen in ['play'] if bare else screens:
+                for screen, (way, css, changed) in itertools.product(['play'] if bare else screens, ways(a, root)):
+                    changes.clear()
+                    changes.update(changed)
                     perks = [perk for perk in a.perks.split(',') if perk]
-                    data = lib.save(theme, a.lang, a.level, pets=lib.PETS[:5], perks=perks, settings={'reduceMotion': a.still})
+                    data = lib.save(theme, a.lang, perks=perks, settings={'reduceMotion': a.still}, **player)
                     ends = screen in ('won', 'winning')
                     if ends:
-                        data['scores'].pop(str(a.level), None)  # (as a first win)
-                    await lib.open_game(page, data, 'play' if ends or screen in ('swiping', 'clue') else screen, a.wait)
+                        data['scores'].pop(str(data['currentLevel']), None)  # (as a first win)
+                    await lib.open_game(page, data, 'play' if ends or screen in ('swiping', 'clue') else screen, 100 if css else a.wait)
+                    if css:
+                        await page.add_style_tag(content=css)
+                        await page.wait_for_timeout(a.wait)
                     if ends:
-                        await finish(page, a.level, screen == 'winning')
+                        await finish(page, data['currentLevel'], screen == 'winning')
                     if screen == 'swiping':
                         await start_swipe(page)
                     if screen == 'clue':
@@ -104,19 +161,23 @@ async def take(a, out, root=lib.REPO, more=''):
                     for selector in a.click:
                         await page.click(selector)
                         await page.wait_for_timeout(500)
-                    for ms in moments:
-                        if ms is not None:
+                    for kind, when in moments(a):
+                        if kind == 'win':
                             await lib.play_win(page, theme)
-                            await page.wait_for_timeout(ms)
-                        parts = [theme, '' if bare else screen, f'{w}x{h}', a.lang if a.lang != 'en-US' else '', f'win{ms}' if ms else '', more]
+                            await page.wait_for_timeout(when)
+                        if kind == 'at':
+                            await lib.hold_at(page, when)
+                        parts = [theme, '' if bare else screen, f'{w}x{h}', a.lang if a.lang != 'en-US' else '', way, f'{kind}{when:g}' if kind else '', more]
                         name = '-'.join(part for part in parts if part)
                         files.append(out / f'{name}.png')
                         await page.screenshot(path=files[-1])
                         for note in problems + ([] if bare else await page.evaluate(LOOK)):
                             print(f'{name}: {note}')
                         problems.clear()
-                        if ms is not None:
-                            await page.wait_for_timeout(4300 - ms)  # (to its end, before the next one)
+                        if a.part:
+                            cut(files[-1], lib.part(a.part, (w, h)), a.scale)
+                        if kind == 'win':
+                            await page.wait_for_timeout(4300 - when)  # (to its end, before the next one)
                     if screen == 'swiping':
                         await page.mouse.up()
     return files
@@ -125,7 +186,7 @@ async def take(a, out, root=lib.REPO, more=''):
 async def main(a):
     """Take the pictures, compare them if that's asked for, and put them all on one sheet."""
     out = lib.folder(a.out)
-    files = await take(a, out)
+    files = await take(a, out, pathlib.Path(a.copy).resolve() if a.copy else lib.REPO)
     if a.against:
         before = await take(a, out, lib.old_copy(a.against), 'before')
         for old, new in zip(before, files):
@@ -133,19 +194,25 @@ async def main(a):
             print(f'{new.stem}: {100 * (np.abs(one - two).max(axis=2) > 8).mean():.3f}% of it differs')
         files = [f for pair in zip(before, files) for f in pair]
     print(f'{len(files)} pictures in {out}')
-    print(lib.sheet(files, out / 'sheet.png', a.columns, a.shrink / a.scale))
+    print(lib.sheet(files, out / 'sheet.png', a.columns, a.shrink / a.scale, a.tall, a.names or a.css or a.tries))
 
 
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
-options.add_argument('--sizes', default='412x883,1280x800', help='windows, in CSS pixels')
+options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
 options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} swiping clue won winning, or all')
 options.add_argument('--lang', default='en-US', help='en-US or es')
-options.add_argument('--level', type=int, default=188, help='the level being played')
+options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
+options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')
 options.add_argument('--perks', default='', help='perks switched on, such as neonEverywhere,swipeTrails (js/unlocks.js)')
 options.add_argument('--scene', action='store_true', help='only the background')
 options.add_argument('--win', help='only the background, this many ms into its win (or several: 700,1500)')
+options.add_argument('--at', help='only the background, stopped this many seconds after it started to move (or several: 0,1.5)')
+options.add_argument('--part', metavar='X0,Y0,X1,Y1', help='only this part of the window, in CSS pixels or in %% of it (40%%,50%%,85%%,70%%)')
 options.add_argument('--still', action='store_true', help='with Reduce Motion on')
+options.add_argument('--css', action='append', default=[], metavar='NAME=CSS', help='also with this added (can be repeated)')
+options.add_argument('--try', action='append', default=[], dest='tries', metavar='CODE=VALUES', help='with other values where {} is in this piece of the code (can be repeated)')
+options.add_argument('--copy', metavar='FOLDER', help='from another copy of the repo')
 options.add_argument('--against', metavar='REF', help='also as it is on this branch, tag or commit')
 options.add_argument('--click', action='append', default=[], metavar='SELECTOR', help='tap this first (can be repeated)')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')
@@ -153,5 +220,7 @@ options.add_argument('--scale', type=float, default=1, help='pixels to a CSS pix
 options.add_argument('--wait', type=int, default=1800, help='ms from opening to the picture')
 options.add_argument('--columns', type=int, default=7, help='pictures in a row of the sheet')
 options.add_argument('--shrink', type=float, default=0.6, help='how big they are on the sheet')
+options.add_argument('--tall', type=int, default=0, help='or: all of them this many pixels tall on it, whatever their shapes')
+options.add_argument('--names', action='store_true', help='with their names on the sheet')
 options.add_argument('--out', default=lib.OUT, help='the folder for the pictures')
 asyncio.run(main(options.parse_args()))

@@ -6,6 +6,9 @@ things from the Gallery.
     python3 tools/claude/film.py volcano --out volcano.mp4     as a video (a .gif when nothing's said)
     python3 tools/claude/film.py reef --thing crab             one thing, for four seconds
     python3 tools/claude/film.py tavern --thing dice --tap     what it does when it's tapped
+    python3 tools/claude/film.py reef --before 6 --seconds 6 --part 40%,50%,85%,70% --scale 4
+                                                               six seconds of a part of its scene, close up, without
+                                                               the win
     python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --part 0,660,200,870
                                                                every picture of a part of it, on one sheet
 
@@ -38,8 +41,7 @@ def sheet(files, out, a):
 async def main(a):
     """Take the pictures one by one, and put them together."""
     w, h = lib.sizes(a.size or ('360x360' if a.thing else '412x883'))[0]
-    x0, y0, x1, y1 = map(int, a.part.split(',')) if a.part else (0, 0, w, h)
-    part = {'x': x0, 'y': y0, 'width': x1 - x0, 'height': y1 - y0}
+    part = lib.part(a.part, (w, h))
     first = round(a.skip / 1000 * a.fps)
     with tempfile.TemporaryDirectory() as folder:
         async with lib.browser(size=(w, h), scale=a.scale) as (page, problems):
@@ -104,7 +106,7 @@ options.add_argument('--size', help='the window, in CSS pixels (412x883, or 360x
 options.add_argument('--scale', type=float, default=1, help='pixels to a CSS pixel')
 options.add_argument('--fps', type=int, default=20, help='pictures a second')
 options.add_argument('--slow', type=float, default=6, help='how many times slower than life the page runs')
-options.add_argument('--part', metavar='X0,Y0,X1,Y1', help='only this part of the window, in CSS pixels')
+options.add_argument('--part', metavar='X0,Y0,X1,Y1', help='only this part of the window, in CSS pixels or in %% of it')
 options.add_argument('--from', dest='skip', type=float, default=0, metavar='MS', help='leave out the first so many ms')
 options.add_argument('--columns', type=int, default=8, help='for a .png: pictures in a row')
 options.add_argument('--out', help='the .gif or .mp4 to write, or a .png with every picture on it')
