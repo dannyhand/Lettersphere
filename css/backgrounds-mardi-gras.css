@@ -116,9 +116,11 @@
   }
 }
 
-/* his great wings, for when he flies */
+/* his great wings, for when he flies. (Without a colour of their own as well: the win's
+   pieces are there a tenth of a second longer than its animations, and he has landed then.) */
 .bq-flap {
   visibility: hidden;
+  opacity: 0;
 }
 
 /* ---------- the band ---------- */

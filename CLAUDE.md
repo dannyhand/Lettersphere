@@ -108,6 +108,10 @@ change, or a new one is added.
   bottle: anything that changes without moving). With one that lies wholly outside
   it, the browser works out all of its layers again in every frame of a swipe or a
   win. `tools/claude/busy.py --unseen` looks for them at seven sizes.
+- **What a win's animation hides must be hidden by its own style as well** (`opacity: 0`),
+  and nothing of a win may still be on its way after 4 seconds: the animations stop a
+  tenth of a second before the win's pieces go, and what they hid flashes up in between.
+  `tools/claude/wins.py --end` looks for that.
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs
   in a worker (`js/painter.js`) so the game never waits for it: nothing there
   may use the page (`document`, `window`, CSS variables).

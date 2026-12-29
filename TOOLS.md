@@ -655,7 +655,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Text that's new or in another place, or a colour that text is in | `readable.py --themes all --only` that page (all the pages take two hours) |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
 | The swipe's line, trails or light (`js/trails.js`, Neon Everywhere), or a new theme's | `swipes.py` |
 | A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one |
@@ -931,16 +931,23 @@ Swipes in each theme with Swipe Trails and Neon Everywhere on, counts the pieces
 in the air, and measures how different the wheel looks beside the line with its
 light and without. A ✗ where either is hard to see.
 
-### wins.py: is every win still the same?
+### wins.py: is every win still the same, and does it end well?
 
 ```
 python3 tools/claude/wins.py                                every theme, against main (about eight minutes)
 python3 tools/claude/wins.py --themes volcano,reef --against HEAD~1
+python3 tools/claude/wins.py --end                          does anything flash or jump as a win ends? (about ten)
 ```
 
 For a change to the code that the wins share. It plays each win here and as it was
 there, with the same "random" numbers, and compares every animation: what moves,
 how, and how fast. It also sees whether anything stays behind afterwards.
+
+`--end` is for a new win, or a changed one. A win's animations stop a tenth of a second
+before its pieces are taken away, and what only an animation kept hidden is seen in
+between. It holds the win still before, between and after, says how much is different,
+and puts the three pictures side by side where that's a lot. (Castle and Treasure are
+always on its list: they're painted anew all the time.)
 
 ### pets.py: the pets, move by move
 
