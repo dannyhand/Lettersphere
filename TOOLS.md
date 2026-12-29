@@ -606,7 +606,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures; and `fits.py` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` (and `cost.py` where that's slow) and `tiles.py` for it, `clashes.py` and `keyframes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` (and `cost.py` where that's slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
@@ -744,6 +744,18 @@ The processor time of a win: a steadier number than frames per second, so it
 shows what a change to it saves. It also counts how often the browser worked out
 all of its layers again (15 to 35 times in most wins), and names the animations
 that it can't run by itself; the top of the file says what was wrong each time.
+
+### busy.py: does a theme keep the browser busy?
+
+```
+python3 tools/claude/busy.py --themes all               at rest, and in the win
+python3 tools/claude/busy.py --themes sage --who        and which of its animations it is
+```
+
+Counts how often the browser works out all of its layers again in four seconds: a
+number that doesn't depend on how fast the computer is. At rest it should be nearly
+0; 240 is once in every frame, which wears down a phone's battery. The top of the
+file says what was wrong each time.
 
 ### keyframes.py: animations written in the slow way
 
