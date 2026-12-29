@@ -224,7 +224,7 @@ way round, there's a switch in Options.
 
 ## Themes, tokens and perks
 
-**79 themes** (`js/themes.js`), all original designs. All but three have their
+**83 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
 small 3D scenes in big pixels), with no image files. The three without are High
@@ -236,9 +236,9 @@ or the device's own setting) holds every background still.
 | --------- | ------ | ---- | --------------------- |
 | Light     | 21     | 3    | 18                    |
 | Semi-dark | 24     | 6    | 18                    |
-| Dark      | 20     | 6    | 14                    |
+| Dark      | 24     | 6    | 18                    |
 | Special   | 14     | 7    | 7                     |
-| **All**   | **79** | **22** | **57**              |
+| **All**   | **83** | **22** | **61**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
@@ -270,7 +270,7 @@ through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-57 themes + 18 for the perks = **75 tokens**, so earning all 149 leaves 74 spare
+61 themes + 18 for the perks = **79 tokens**, so earning all 149 leaves 70 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -531,7 +531,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 79 themes
+  themes.js             the 83 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements
